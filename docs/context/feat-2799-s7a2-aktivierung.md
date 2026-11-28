@@ -93,3 +93,11 @@ Keine offenen Produktfragen: Färbung, Grenzen und Alarm-Verhalten sind in der f
 
 ### Reihenfolge
 Teil-Spec → RED-Tests je Kanal → `ampel.py` → `metrics.py` → `builder.py` → `narrow.py` → Validator + Lauf gegen frische Mail → Goldens regenerieren und prüfen → Docs → Adversary mit Mutationen (Sunshine-Ausnahme entfernen, `stufe_fn` weglassen, SU-Ampel weglassen).
+
+## Nachtrag RED-Phase (2026-11-28)
+- **Token-Schreibweise:** Die Spec schreibt `DP:-`, `SU:0`, `SU:-`; das echte Format dieser Kürzel hat keinen Doppelpunkt (`sms_format.md` §3.2a). Maßgeblich und getestet: `DP-`, `SU0`, `SU-`, Null-Form CT `CT-`; CT/CL-Einfach-Form behält den Doppelpunkt (`CT:SCT@10`). Doku-Nachzug in dieser Schreibweise.
+- **Exakte Erwartungen aus dem Code:** AC-2 `CL:SCT@4(BKN@10)`, AC-3 `DP17@4(19@10)` (erste gelbe Stunde = Beginn Tagesfenster 04).
+- **Telegram-Sonnenstunden:** Tageswert orange → SU-Zeile mit `@`; grüner Tag → kein `@`; nie `@` an stündlichem 0.0.
+- **Kippende Bestandstests** (in /50-implement anpassen): `test_renderer_katalog_schwellen.py::test_ac8_dewpoint_and_sunshine_pill_stay_neutral`; in `test_2799_s7a1_ampel_ableitung.py` die Goldens ac22 trip/orte, `test_naht_pille_ohne_aktivierung_neutral`, `test_naht_sms_ohne_aktivierung_unveraendert`, `test_naht_telegram_paritaet_taupunkt_als_ampelmetrik`, `test_ratsche_ausnahmen_benannt_und_teilmenge_der_leser`, `test_ratsche_faerbt_an_liest_leser_zur_laufzeit`, `test_ratsche_stundentabelle_heute_getoente_menge`, `test_ratsche_stundentabelle_toenung_folgt_faerbt_an`; Goldens `tests/fixtures/s7a1_ampel/*` (`GOLDEN_S7A1_SCHREIBEN=1`); ggf. `tests/helpers/metrik_listen_scan.py`.
+- Die neue Testdatei importiert private Helfer aus `test_2799_s7a1_ampel_ableitung.py` und `test_einstellung_gleich_mail_validatoren.py` — beim Anpassen erhalten.
+- AC-11: `email_spec_validator.py` läuft erst in `/e2e-verify` gegen Staging; Kern-Test prüft den Orte-Renderer direkt.
