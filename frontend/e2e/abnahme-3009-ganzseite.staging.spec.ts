@@ -122,13 +122,13 @@ async function wegwerfAbo(api: APIRequestContext): Promise<Abo> {
 	}
 }
 
-/** Entfernt alle Vergleiche mit Präfix und ihre Test-Orte (E2E-Präfix). Liefert Restbefunde. */
+/** Entfernt alle Vergleiche mit Präfix und deren Test-Orte (Namen `E2E-GZ-` oder `WSW-Helfer-` aus seedAbo), nur Orte aus location_ids eines Präfix-Vergleichs. Liefert Restbefunde. */
 async function raeumePraefixAuf(api: APIRequestContext): Promise<string[]> {
 	const befunde: string[] = [];
 	const presets = await api.get('/api/compare/presets');
 	if (!presets.ok()) return [`GET /api/compare/presets: HTTP ${presets.status()}`];
 	const orte = alsListe(await (await api.get('/api/locations')).json().catch(() => []));
-	const testOrt = new Set(orte.filter((o) => String(o.name ?? '').startsWith('E2E-GZ-')).map((o) => String(o.id)));
+	const testOrt = new Set(orte.filter((o) => /^(E2E-GZ-|WSW-Helfer-)/.test(String(o.name ?? ''))).map((o) => String(o.id)));
 	for (const p of alsListe(await presets.json()).filter((x) => String(x.name ?? '').startsWith(PRAEFIX))) {
 		const d = await api.delete(`/api/compare/presets/${p.id}`);
 		if (!d.ok() && d.status() !== 404) befunde.push(`DELETE Vergleich ${p.id}: HTTP ${d.status()}`);
@@ -231,6 +231,8 @@ test.beforeAll(async ({}, info) => {
 	pruefkontoCookies ??= await einmalAnmelden(info, konto.user, konto.pass, 'Prüfkonto');
 	const api = await neuerZugang(info, pruefkontoCookies);
 	try {
+		// Reste eines abgebrochenen Vorlaufs wegräumen, bevor pruefeQuota greift
+		for (const b of await raeumePraefixAuf(api)) console.error(`#3009 Vor-Aufräumen: ${b}`);
 		seed = await seedIds(api);
 	} finally {
 		await api.dispose();

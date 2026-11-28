@@ -52,6 +52,15 @@ Playwright statisch (Live-Lauf blockiert: Staging-Zugangsdaten fehlen im Adversa
 - Live (AC-1, AC-6, AC-7, AC-8, Live-Teile AC-2..5): Prozessschritte nach Staging-Deploy (/e2e-verify), Prueffehle benannt, Werkzeug bereit.
 **Implementierer:** F001/F002 umgesetzt.
 
+### Runde 4
+**Adversary:** Nachpruefung der Aenderung an `raeumePraefixAuf` (Code reference: frontend/e2e/abnahme-3009-ganzseite.staging.spec.ts:126-141, beforeAll :229-241). Nur diese Datei geaendert; Playwright --list mit Dummy-Zugang: 6 Tests laden (kein Lauf gegen Staging).
+- Sicherheit PROVEN (statisch): geloescht wird nur, was (1) in `location_ids` eines Vergleichs mit Praefix `ABN-3009-` steht (:134-137) UND (2) Namen `E2E-GZ-`/`WSW-Helfer-` traegt (:131). Prueffkonto-Seed des PO ist nur betroffen, wenn ein `ABN-3009-`-Vergleich ihn enthaelt - nicht erzeugbar. Vor-Aufraeumen laeuft in beforeAll nach `einmalAnmelden` (:231) mit gueltigen Cookies; kein Login = Wurf vorher. workers:1 (playwright.3009-abnahme.staging.config.ts:14) + serial (:50): kein Wettlauf zwischen Vor-Aufraeumen und laufendem Wegwerf-Abo.
+- Fehler im Vor-Aufraeumen: Befunde nur console.error (:235). Vertretbar, weil `presets.json()`-Fehler werfen (beforeAll rot) und der AC-5-Abschlusstest den Endzustand hart prueft: expect(raeumePraefixAuf).toEqual([]) (:335) und Praefix-Rest-Vergleiche (:341). Befunde werden nicht verschluckt, nur verschoben.
+- Mutation M4 (Regex zurueck auf `E2E-GZ-`): KEIN Test rot (statisch). AC-5 (:335) prueft nur Loesch-Befunde und Vergleichs-Reste, nie Rest-ORTE; die Mutation laesst `WSW-Helfer-`-Orte still liegen. Finding F003-Rest: siehe F004. Mutation M5 (beforeAll-Aufruf entfernt): nur indirekt gefangen, wenn Reste die Quota fuellen (pruefeQuota :100-111 wirft), sonst nicht.
+- Restluecke: Orte, deren Vergleichsanlage in seedAbo scheiterte, haengen an keinem Vergleich und werden nie geloescht (location_ids-Bindung :134).
+- Live NACH DEPLOY (/e2e-verify): Zusicherung greift erst im AC-5-Abschlusstest, nicht lokal beobachtbar (Staging-Zugang fehlt).
+**Implementierer:** F003 (Regex + Vor-Aufraeumen) umgesetzt; F004 als Rest-Risiko dokumentiert.
+
 ## Herkunft der Vorbedingungen
 
 Staging-Zugangsdaten und Prüfkonto-Seed: nicht verfügbar im Adversary-Lauf; Herkunft: GZ_VALIDATOR_* aus .claude/validator.env, GZ_AUTH_* aus Staging-.env (operations_playbook.md). Live-ACs NACH DEPLOY.
@@ -61,6 +70,8 @@ Staging-Zugangsdaten und Prüfkonto-Seed: nicht verfügbar im Adversary-Lauf; He
 Findings:
 - F001 (behoben, Runde 3) MEDIUM edge_case: hubUebersichtModell.ts:365 Filter `({loc})=>loc` ungeprueft (Mutation M2/M3 gruen).
 - F002 (behoben, Runde 3) LOW edge_case: transienter Plural-Text bei noch ladenden Orten (HubUebersicht.svelte:91) kann Live-Messung falsch rot machen.
+- F003 (behoben, Runde 4) LOW edge_case: Wegwerf-Orte `WSW-Helfer-` aus seedAbo blieben bei abgebrochenem Abbau liegen (frontend/e2e/abnahme-3009-ganzseite.staging.spec.ts:131); Regex und Vor-Aufraeumen (:235) ergaenzt, Loeschumfang auf ABN-3009-Vergleiche begrenzt.
+- F004 (offen, Rest-Risiko, nicht blockierend) MEDIUM edge_case: Mutation M4 (Regex zurueck) und M5 (beforeAll-Aufruf entfernt) faengt kein Test; AC-5 :335-341 prueft keine Rest-Orte. Code reference: frontend/e2e/abnahme-3009-ganzseite.staging.spec.ts:335. Vorschlag: im AC-5-Test Orte mit Namen `WSW-Helfer-`/`E2E-GZ-` nach dem Aufraeumen auf Anzahl wie vor dem Lauf pruefen.
 
 VERDICT: VERIFIED — alle Punkte außer den Live-Messungen nach dem Staging-Deploy bestätigt.
 Bestätigt (Code, Unit-Test 8/8, Mutationen M1–M3 rot, Werkzeug bereit): Input, Output, Side effects, AC-4 (Produktfix).
@@ -112,6 +123,25 @@ Code reference: frontend/src/lib/i18n/messages/en/vergleich.json:29
 
 - base: bd6342793add4034938bfd104171728eeb8b60d4
 - blob:ff0536f03c8defc298af104d5d51681713ff970a  frontend/e2e/abnahme-3009-ganzseite.staging.spec.ts
+- blob:cbc63584ea3e6311f816d2ad325a8225b3472b1c  frontend/playwright.3009-abnahme.staging.config.ts
+- blob:3e8e187907b5f810d43de3317f59adee7f578279  frontend/src/lib/components/shared/__tests__/abnahme3009_ein_ort_wertebereiche.test.ts
+- blob:48bb33e631240cc99a3927a21331c49331faedcb  frontend/src/lib/components/shared/hub-uebersicht/hubUebersichtModell.ts
+- blob:ae24951c165d3c7ac821d486b7dfd9790ac938ad  frontend/src/lib/i18n/messages/de/vergleich.json
+- blob:e987b564e363ca66faa73c18ff2d425e7097e25b  frontend/src/lib/i18n/messages/en/vergleich.json
+
+## Geprüfte Dateien
+
+- sha256:15b44d9f90a8666a71e5a1e91d6927784df1f53c23a0781af0394621fd0db2e9  frontend/e2e/abnahme-3009-ganzseite.staging.spec.ts
+- sha256:bad827af79d655076b8da97c6d16f07ba92de68ce9d98791bf1a61f67ef1d77c  frontend/playwright.3009-abnahme.staging.config.ts
+- sha256:c2ae884d4aa1cdf6ee5fdc5f34ff4f5fccf00fbcc66ad4326e40e610e0301a83  frontend/src/lib/components/shared/__tests__/abnahme3009_ein_ort_wertebereiche.test.ts
+- sha256:fbdba91dfc9dd19e8b692bfb16dd6ff1c210cfd786b004afa9d3a83863749e0c  frontend/src/lib/components/shared/hub-uebersicht/hubUebersichtModell.ts
+- sha256:bfd9461cbaa5563ee6de50eee83246cbb54fc129dae585097fbd4cfe4d3d30b6  frontend/src/lib/i18n/messages/de/vergleich.json
+- sha256:38de55bbb8ec8a81e58d7493a197ab2ca322a2aa30d40da6cefad84e797eac97  frontend/src/lib/i18n/messages/en/vergleich.json
+
+## Prüfbasis
+
+- base: bd6342793add4034938bfd104171728eeb8b60d4
+- blob:93ac45d2274da29197e4e866050f9039d8c11e2c  frontend/e2e/abnahme-3009-ganzseite.staging.spec.ts
 - blob:cbc63584ea3e6311f816d2ad325a8225b3472b1c  frontend/playwright.3009-abnahme.staging.config.ts
 - blob:3e8e187907b5f810d43de3317f59adee7f578279  frontend/src/lib/components/shared/__tests__/abnahme3009_ein_ort_wertebereiche.test.ts
 - blob:48bb33e631240cc99a3927a21331c49331faedcb  frontend/src/lib/components/shared/hub-uebersicht/hubUebersichtModell.ts
