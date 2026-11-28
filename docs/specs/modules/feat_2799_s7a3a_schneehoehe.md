@@ -97,7 +97,7 @@ Keine Änderung nötig: `email/html.py`, `email/compare_html.py`, `narrow.py`, `
 
 - **Input:** Wetterdaten mit `snow_depth_cm`, aufgelöste Ampel des Nutzers (Vorlage), gewählte Metriken.
 - **Output:** Die Schneehöhe trägt in E-Mail (Trip und Orte), Telegram (Trip), SMS und Premium-SMS dieselbe Stufe; SMS und Premium-SMS zeigen `SDxx` mit Wert bei Gelb oder schlechter bzw. bei Vorlage ohne Grenze, sonst `SD-`.
-- **Side effects:** SMS-/Premium-SMS-Token `SD` zeigt unter Skitouren/Wintersport bei grüner Stufe `SD-` statt des Werts (sichtbare Formatänderung, dokumentiert); in Vorlagen ohne Schneehöhen-Grenze verliert die Telegram-Trip-Zeile `SD` ihre bisherige Spitzenmarke (`SD 5-45@13` wird `SD 5-45`, Folge von AC-7 und der Ampel-Regel „Marke nur ab Gelb“ aus S1c-4b); keine Datenmigration, keine neuen Alarme.
+- **Side effects:** SMS-/Premium-SMS-Token `SD` zeigt unter Skitouren/Wintersport bei grüner Stufe `SD-` statt des Werts (sichtbare Formatänderung, dokumentiert); keine Datenmigration, keine neuen Alarme.
 
 ## Acceptance Criteria
 
@@ -173,7 +173,6 @@ Keine Änderung nötig: `email/html.py`, `email/compare_html.py`, `narrow.py`, `
 - Der Tageswert ist das Tagesmaximum; die Stunde des Minimums erscheint nur in der Telegram-Trip-Marke, nicht in der SMS.
 - Die Nacht-Tiefsttemperatur ist nicht Teil dieses Teils (S7a3b, PO-Entscheid zur Pille „Nacht“ offen).
 - Schneehöhe als Alarmgröße folgt erst in S7c2.
-- Telegram-Trip: In Vorlagen ohne Schneehöhen-Grenze (allgemein, wandern usw.) trägt die Zeile `SD` keine Spitzenmarke `@h` mehr (vorher Stunde des Maximums); eine Marke gibt es nur bei Stufe gelb oder schlechter, an der Stunde des Minimums (Tech-Lead-Entscheid, Verhalten bleibt).
 
 ## Architektur-Entscheidung (ADR)
 
@@ -183,4 +182,3 @@ Keine Änderung nötig: `email/html.py`, `email/compare_html.py`, `narrow.py`, `
 ## Changelog
 
 - 2026-11-28: Teil-Spec S7a3a (Schneehöhe) aus Analyse `docs/context/feat-2799-s7a3-nacht-schnee.md` und Lieferplan der Gesamt-Spec abgeleitet; S7a3 in S7a3a/S7a3b geteilt
-- 2026-11-28: Fix-Loop 1 (Adversary F001): Wegfall der Telegram-Spitzenmarke `SD` in Vorlagen ohne Schneehöhen-Grenze unter Side effects und Known Limitations dokumentiert; Verhalten unverändert

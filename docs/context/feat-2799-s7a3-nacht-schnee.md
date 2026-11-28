@@ -95,3 +95,6 @@ Keine für S7a3a. Für S7a3b: PO-Entscheid Pille „Nacht" (siehe oben).
 - `faerbt_an("pille","snow_depth")` ist True, obwohl es keine Schneehöhen-Pille gibt (keine neue Ausnahme nötig).
 - Kippende Bestandstests (s. Analysis) beim Umsetzen mit umstellen; Docs `sms_format.md`/`premium_sms_format.md`/`renderer_email_spec.md` nachziehen.
 - Danach: S7a3b (Nacht-Tiefsttemperatur) braucht PO-Entscheid Pille „Nacht" per AskUserQuestion.
+
+## Adversary F001 (Tech-Lead-Entscheid, 2026-11-28)
+In Vorlagen ohne Schneehöhen-Grenze (allgemein, wandern usw.) trägt die Telegram-Trip-Zeile `SD` keine Spitzenmarke `@h` mehr (`SD 5-45@13` → `SD 5-45`). Folge von AC-7 („überall neutral“) und der Regel „Marke nur ab Gelb“ (S1c-4b); Verhalten bleibt. Dokumentiert in `docs/reference/telegram_format.md` 1.12. Die freigegebene Spec bleibt unverändert, weil AC-7 das Verhalten bereits festlegt (eine Spec-Ergänzung nach Freigabe hätte eine neue Freigabe erzwungen).
