@@ -1,0 +1,68 @@
+{
+  "verified_commit": "a2c29bec564f128bf384185d5809bdb3ccab22e4",
+  "findings": [
+    {
+      "ac": "AC-11",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Staging a2c29be, Pr\u00fcfkonto frisch geseedet (Seed Exit 0). elementliste:abgleich --strict --abnahme DE: gefunden 2908, abweichend 0, nicht_pruefbar 0, freigegeben 90, zusaetzlich 0, ohne Besitzer 0, Exit 0",
+      "workflow": "feat-3439-abgleich-freigaben"
+    },
+    {
+      "ac": "AC-11",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "dasselbe --sprache en: gefunden 2900, abweichend 0, nicht_pruefbar 0, freigegeben 98, zusaetzlich 0, ohne Besitzer 0, Exit 0",
+      "workflow": "feat-3439-abgleich-freigaben"
+    },
+    {
+      "ac": "AC-10",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Messung nach Besitzer-Bereinigung: keine neue Abweichung in DE und EN, 0 ohne Besitzer",
+      "workflow": "feat-3439-abgleich-freigaben"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Seed mit group-Feld lief idempotent gegen Staging-API (Exit 0, IDs gz2967-gr221-mallorca / cp-cc798e8ca9d34a15); Orte-Zweitzeile ohne Abweichung im Abgleich",
+      "workflow": "feat-3439-abgleich-freigaben"
+    }
+  ],
+  "verified_at": "2026-11-28T13:49:21.355838+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Abgleich --strict --abnahme DE und EN auf Staging gr\u00fcn (0 abweichend, 0 nicht pr\u00fcfbar, 0 ohne Besitzer)",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "feat-3439-abgleich-freigaben": {
+      "verdict": "VERIFIED: Abgleich --strict --abnahme DE und EN auf Staging gr\u00fcn (0 abweichend, 0 nicht pr\u00fcfbar, 0 ohne Besitzer)",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-11-28T13:49:21.355838+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
