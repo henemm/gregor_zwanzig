@@ -1,0 +1,52 @@
+{
+  "verified_commit": "efe02a83f6ce43b8238be15bca79fc033778db3b",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "staging trip-briefing de/en",
+      "evidence": "Echte Staging-Trip-Mail GZM 282251-35baaf66 (de) und GZM 282253-2b46fd7c (en) zugestellt, briefing_mail_validator Exit 0 inkl. Ampel-Spalten mit Schneehoehe (_AMPEL_SPALTEN).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "staging compare de/en",
+      "evidence": "Echte Orts-Vergleich-Mails de/en zugestellt, email_spec_validator Exit 0 (Ampel-Soll inkl. snow_depth).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-9",
+      "status": "PASS",
+      "url": "staging trip-briefing",
+      "evidence": "Validator mit snow_depth in _AMPEL_SPALTEN besteht gegen echt zugestellte Staging-Mail in beiden Sprachen.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3..AC-8, AC-10..AC-13",
+      "status": "PASS",
+      "url": "Kern-Tests",
+      "evidence": "Kurzkanaele (Telegram, SMS, Premium-SMS) und Zwei-Nutzer-Isolation per Kern-Tests belegt; Adversary VERIFIED mit Mutationsproben; CI 6/6 gruen.",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-11-28T22:53:41.906665+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Trip- und Vergleichsmail de/en echt auf Staging zugestellt, beide Validatoren Exit 0 (Ampel inkl. Schneehoehe); Kurzkanaele per Kern-Tests, CI gruen",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Trip- und Vergleichsmail de/en echt auf Staging zugestellt, beide Validatoren Exit 0 (Ampel inkl. Schneehoehe); Kurzkanaele per Kern-Tests, CI gruen",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-11-28T22:53:41.906665+00:00"
+    }
+  }
+}
