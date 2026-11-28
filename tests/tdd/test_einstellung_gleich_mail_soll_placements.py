@@ -27,11 +27,12 @@ import pytest
 _ROOT = Path(__file__).resolve().parents[2]
 _FIXTURES = _ROOT / "tests" / "fixtures" / "einstellung_gleich_mail"
 
-ZAHL, WORT, AMPEL = "zahl", "wort", "ampel"
-#: Erwartete Zellformen der Trip-Stundentabelle, von Hand (Spec §2 Punkt 3).
-AMPEL_EINFACH = {"HTML": (AMPEL,), "Klartext": (WORT,)}      # Regen-W. Einfach
-EINFACH = {"HTML": (WORT, AMPEL), "Klartext": (WORT,)}        # Bewoelkung Einfach
-ROH = {"HTML": (ZAHL,), "Klartext": (ZAHL,)}
+ZAHL, WORT, SYMBOL, AMPEL = "zahl", "wort", "symbol", "ampel"
+#: Erwartete Zellformen der Trip-Stundentabelle, von Hand (Spec §2 Punkt 3;
+#: #3260 S1d: genau EINE Form je Teil, Tabelle feat_3122 Teil A Nr. 4).
+AMPEL_EINFACH = {"HTML": AMPEL, "Klartext": WORT}      # Regen-W. Einfach
+EINFACH = {"HTML": SYMBOL, "Klartext": SYMBOL}         # Bewoelkung Einfach = Symbol
+ROH = {"HTML": ZAHL, "Klartext": ZAHL}
 
 #: Spaltenkuerzel (Register ``col_label``), von Hand.
 RAIN_P, CLOUD, WIND, WDIR = "Rain%", "Cloud", "Wind", "WDir"
@@ -121,7 +122,7 @@ def test_ac1_ampel_groesse_tabelle_einfach_schlaegt_altfeld_roh(soll):
 
 def test_ac2_nicht_ampel_groesse_tabelle_einfach_schlaegt_altfeld_roh(soll):
     """AC-2: Bewoelkung (zwei Formen, keine Ampel) ``formats.email=simplified``,
-    Altfeld Roh -> Einfach (Symbol/Wort), ohne Ampel-Sonderfall."""
+    Altfeld Roh -> Einfach (Symbol, #3260 S1d), ohne Ampel-Sonderfall."""
     trip = _trip([_eintrag("temperature", 0), _eintrag("cloud_total", 1, modus="raw")],
                  zeilen=[_zeile("temperature"), _zeile("cloud_total", email="simplified")])
     s = soll.trip_soll(trip, "evening")

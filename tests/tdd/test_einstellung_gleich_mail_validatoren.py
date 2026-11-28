@@ -595,6 +595,24 @@ def test_trip_darstellung_einfach_als_zahl_klartext_scheitert(tmp_path, darstell
     assert "SOLL: Darstellung Etappen-Stundentabelle (Klartext)" in aus and "'Cloud'" in aus, aus
 
 
+@pytest.mark.parametrize("teil", ["HTML", "Klartext"])
+def test_trip_darstellung_wolke_einfach_als_wort_scheitert(tmp_path, darstellung_mail, teil):
+    """#3260 S1d: Wolken auf Einfach verlangen genau das Symbol -- die Wortstufe
+    ("wolkig") ist die falsche der frueher zwei erlaubten Formen."""
+    eml, konfig = darstellung_mail
+    if teil == "HTML":
+        # alle Wolken-Zellen: identische Desktop-/Mobil-Tabellen bleiben identisch
+        falsch = _aendere(eml, html=lambda h: re.sub(r'(data-label="Cloud">)⛅', r"\g<1>wolkig", h))
+    else:
+        # spaltentreu: gleiche Zeichenzahl wie Symbol + Fuellraum
+        falsch = _aendere(eml, plain=lambda p: re.sub(
+            r"⛅( {5,})", lambda t: "wolkig".ljust(1 + len(t.group(1))), p, count=1))
+    code, aus = _lauf(tmp_path, TRIP, falsch, "--konfig", konfig, *_ampel_rohwerte())
+    assert code == 1, aus
+    assert f"SOLL: Darstellung Etappen-Stundentabelle ({teil})" in aus and "'Cloud' soll Symbol" in aus, aus
+    assert " oder " not in aus, aus
+
+
 def test_trip_darstellung_ampel_fehlt_html_scheitert(tmp_path, darstellung_mail):
     """Punkt 5: Boeen auf Einfach, das HTML zeigt die Zahl statt des Ampelpunkts."""
     eml, konfig = darstellung_mail
@@ -665,8 +683,9 @@ def test_trip_ampel_einfach_klartext_zahl_scheitert(tmp_path, ampel_einfach_mail
         lambda t: "40".ljust(len(t.group(0))), p))
     code, aus = _lauf(tmp_path, TRIP, falsch, "--konfig", konfig)
     assert code == 1, aus
+    # #3260 S1d: die Meldung nennt genau eine Soll-Form (Wortstufe), kein "oder".
     assert ("SOLL: Darstellung Etappen-Stundentabelle (Klartext) 1: Spalte 'Rain%' soll "
-            "Symbol/Wort (Einfach) zeigen") in aus, aus
+            "Wortstufe") in aus and " oder " not in aus, aus
     assert "Spalte 'Rain' soll" not in aus and "Spalte 'Wind' soll" not in aus, aus
 
 
@@ -682,18 +701,16 @@ def _soll_modul():
 
 
 @pytest.mark.parametrize("freundlich, modus, html, klartext", [
-    (True, "simplified", ("ampel",), ("wort",)),
-    (True, "raw", ("ampel",), ("zahl",)),
-    (False, "simplified", ("zahl",), ("wort",)),
-    (False, "raw", ("zahl",), ("zahl",)),
+    (True, "simplified", "ampel", "wort"),
+    (False, "raw", "zahl", "zahl"),
 ])
 def test_trip_stunden_soll_regenwahrscheinlichkeit_ampelzweig_3156(freundlich, modus, html,
                                                                      klartext):
-    """#3156 F002: Die Regenwahrscheinlichkeit gehoert im Soll der Trip-
-    Stundenzeilen zum Ampel-Zweig -- HTML folgt ``use_friendly_format``
-    (Ampel bzw. Zahl), der Klartext dem ``format_mode`` (Einfach = Wortstufe,
-    Roh = Zahl). Exakter Vergleich: der allgemeine Einfach-Zweig liesse im
-    HTML auch das Wort zu bzw. zeigte bei Roh keine Ampel."""
+    """#3156 F002, #3260 S1d: Die Regenwahrscheinlichkeit gehoert im Soll der
+    Trip-Stundenzeilen zum Ampel-Zweig -- Einfach: HTML Ampelpunkt, Klartext
+    Wortstufe; Roh: Zahl in beiden Teilen. Je Teil genau EINE Form (Tabelle
+    feat_3122 Teil A Nr. 4); die gemischten Altfeld-Paare entfallen, weil das
+    Soll die Form allein aus der Tabelle ``placements`` liest (#3237)."""
     soll = _soll_modul()
     eintrag = {"metric_id": "rain_probability", "enabled": True, "bucket": "primary",
                "order": 0, "use_friendly_format": freundlich, "format_mode": modus}
@@ -703,11 +720,10 @@ def test_trip_stunden_soll_regenwahrscheinlichkeit_ampelzweig_3156(freundlich, m
 
 
 def _ampel_zwei_formen() -> list[str]:
-    """Ampelgroessen aus der Quelle (``AMPEL_METRIC_IDS``), die laut Katalog
-    zwei Darstellungen kennen (nur dort wirkt Einfach)."""
-    from app.metric_catalog import AMPEL_METRIC_IDS, get_metric
-
-    return sorted(m for m in AMPEL_METRIC_IDS if len(get_metric(m).format_modes) > 1)
+    """#3260 S1d: Ampelgroessen mit Einfach-Form von Hand aus der Tabelle
+    feat_3122 Teil A Nr. 4 (Ampelpunkt in der HTML-Mail, sonst Wortstufe) --
+    nicht aus der Produktmenge ``AMPEL_METRIC_IDS`` (ADR-0127 Nr. 5)."""
+    return sorted(("wind", "gust", "precipitation", "rain_probability"))
 
 
 def test_orte_soll_ampelmenge_enthaelt_regenwahrscheinlichkeit_3156():
@@ -717,14 +733,13 @@ def test_orte_soll_ampelmenge_enthaelt_regenwahrscheinlichkeit_3156():
 
 @pytest.mark.parametrize("metrik", _ampel_zwei_formen())
 @pytest.mark.parametrize("modus, html, klartext", [
-    ("simplified", ("ampel",), ("wort",)),
-    ("raw", ("zahl",), ("zahl",)),
+    ("simplified", "ampel", "wort"),
+    ("raw", "zahl", "zahl"),
 ])
 def test_orte_soll_ampelgroessen_einfach_nur_ampelpunkt_3156(metrik, modus, html, klartext):
-    """#3156 F005: Im Soll der Orte-Vergleichstabelle zeigt eine Ampelgroesse
-    (aus ``AMPEL_METRIC_IDS``) auf Einfach im HTML NUR den Ampelpunkt -- das
-    Wort scheitert --, im Klartext die Wortstufe; Roh = Zahl in beiden Teilen.
-    Exakter Vergleich: der allgemeine Einfach-Zweig liesse (Wort, Ampel) zu."""
+    """#3156 F005, #3260 S1d: Im Soll der Orte-Vergleichstabelle zeigt eine
+    Ampelgroesse auf Einfach im HTML genau den Ampelpunkt, im Klartext genau
+    die Wortstufe; Roh = Zahl in beiden Teilen (je Teil eine Form, kein Paar)."""
     soll = _soll_modul()
     # #3237: die Form steht in der Tabelle (``formats.email``), nicht mehr im
     # Altfeld ``channel_layouts``.
@@ -1589,6 +1604,11 @@ _DARSTELLUNG_FAELLE = {
         r"Niederschlag: [a-zäöü]+", "Niederschlag: 8.4 mm", p)}),
     "klartext_wort_statt_zahl": ("Klartext", "Wind", {"plain": lambda p: re.sub(
         r"Wind: \d+ km/h", "Wind: stark", p)}),
+    # #3260 S1d: Niederschlag Einfach im HTML ist genau der Ampelpunkt, die
+    # Wortstufe ist dort falsch.
+    "html_wort_statt_ampel": ("HTML", "Niederschlag", {"html": lambda h: re.sub(
+        r"(>Niederschlag</td>(?:<td[^>]*>)?)<span[^>]*border-radius:50%[^>]*></span>",
+        r"\g<1>leicht", h)}),
 }
 
 
@@ -1599,6 +1619,7 @@ def test_r7_orte_vergleich_falsche_darstellung_scheitert(tmp_path, orte_darstell
     code, aus = _lauf(tmp_path, ORTE, _aendere(eml, **aenderung), "--konfig", konfig)
     assert code == 1, aus
     assert f"SOLL: Darstellung Vergleichstabelle ({teil})" in aus and f"'{spalte}'" in aus, aus
+    assert " oder " not in aus, f"#3260 S1d: Meldung nennt mehr als eine Soll-Form: {aus}"
 
 
 # ---- B-V4 Klartext-Stundenverlauf: jede Stundenzeile ---- #
