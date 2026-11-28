@@ -1,0 +1,78 @@
+
+Running 6 tests using 1 worker
+
+[1A[2K[1/6] [setup] › e2e/fix-1895-modus-rueckbau.staging.setup.ts:11:1 › authenticate via API (staging) — 1895_modus_rueckbau
+[1A[2K[2/6] [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:102:1 › U-1: 1280 px — Zeilengrenzen nur an Leerzeichen, Bindestrich oder Silbengrenze (Orte und Trip)
+[1A[2K  1) [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:102:1 › U-1: 1280 px — Zeilengrenzen nur an Leerzeichen, Bindestrich oder Silbengrenze (Orte und Trip) 
+
+    Error: Orte: „Regenwahrscheinlichkeit 60%“ bricht mitten im Wort um („Regenwahrsch / einlichkeit 60%“)
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mtrue[39m
+    Received: [31mfalse[39m
+
+      90 | 		if (brueche.length) mitBruch++;
+      91 | 		for (const b of brueche) {
+    > 92 | 			expect(erlaubt(b), `${wo}: „${b.text}“ bricht mitten im Wort um („${b.text.slice(0, b.index)} / ${b.text.slice(b.index)}“)`).toBe(true);
+         | 			                                                                                                                             ^
+      93 | 		}
+      94 | 		const t = (await el.textContent()) ?? '';
+      95 | 		expect(t, `${wo}: Beispielwert mit „…“`).not.toContain('…');
+        at pruefeBrueche (/home/hem/gregor_zwanzig/.claude/worktrees/delightful-rolling-muffin/frontend/e2e/einstelltabelle-umbruch-griff-3510.spec.ts:92:129)
+        at /home/hem/gregor_zwanzig/.claude/worktrees/delightful-rolling-muffin/frontend/e2e/einstelltabelle-umbruch-griff-3510.spec.ts:107:19
+
+    Error Context: test-results/einstelltabelle-umbruch-gr-6f98a-Silbengrenze-Orte-und-Trip--tests/error-context.md
+
+
+[1A[2K[3/6] [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:115:1 › U-2: Wort ohne Trennstelle, länger als die Zelle — vollständig sichtbar, nichts abgeschnitten
+[1A[2K[4/6] [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:127:1 › U-3: Mockup — Beispielwert ohne „…“, mit Silbentrennung (gleiche Regel wie das Produkt)
+[1A[2K  2) [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:127:1 › U-3: Mockup — Beispielwert ohne „…“, mit Silbentrennung (gleiche Regel wie das Produkt) 
+
+    Error: Mockup ohne lang="de"
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m"de"[39m
+    Received: [31m""[39m
+
+      128 | 	await page.setViewportSize(DESKTOP);
+      129 | 	await page.goto(MOCKUP);
+    > 130 | 	expect(await page.evaluate(() => document.documentElement.lang), 'Mockup ohne lang="de"').toBe('de');
+          | 	                                                                                          ^
+      131 | 	const kex = page.locator('[data-abschnitt="was-steht-wo"] .kex').filter({ hasText: /\S/ });
+      132 | 	await expect(kex.first()).toBeVisible();
+      133 | 	const stil = await kex.first().evaluate((x) => {
+        at /home/hem/gregor_zwanzig/.claude/worktrees/delightful-rolling-muffin/frontend/e2e/einstelltabelle-umbruch-griff-3510.spec.ts:130:92
+
+    Error Context: test-results/einstelltabelle-umbruch-gr-bf356-iche-Regel-wie-das-Produkt--tests/error-context.md
+
+
+[1A[2K[5/6] [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:163:1 › G-1: Griff bei DSF 1 — Deckung mindestens wie Mockup-⋮⋮, höchstens ~30 % darüber
+[1A[2K  3) [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:163:1 › G-1: Griff bei DSF 1 — Deckung mindestens wie Mockup-⋮⋮, höchstens ~30 % darüber 
+
+    Error: Griff blasser als Mockup (Produkt 12 px, Mockup 24 px)
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m24[39m
+    Received:    [31m12[39m
+
+      172 | 	const ist = await deckung(page, griff);
+      173 | 	expect(soll, 'Mockup-Griff nicht messbar').toBeGreaterThan(0);
+    > 174 | 	expect(ist, `Griff blasser als Mockup (Produkt ${ist} px, Mockup ${soll} px)`).toBeGreaterThanOrEqual(soll);
+          | 	                                                                               ^
+      175 | 	expect(ist, `Griff deutlich kräftiger als Mockup (Produkt ${ist} px, Mockup ${soll} px)`).toBeLessThanOrEqual(Math.ceil(soll * 1.3));
+      176 | });
+      177 |
+        at /home/hem/gregor_zwanzig/.claude/worktrees/delightful-rolling-muffin/frontend/e2e/einstelltabelle-umbruch-griff-3510.spec.ts:174:81
+
+    Error Context: test-results/einstelltabelle-umbruch-gr-d8ceb-kup-⋮⋮-höchstens-30-darüber-tests/error-context.md
+
+
+[1A[2K[6/6] [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:178:1 › U-4: 390 px — Beispielwerte bleiben ausgeblendet
+[1A[2K  3 failed
+    [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:102:1 › U-1: 1280 px — Zeilengrenzen nur an Leerzeichen, Bindestrich oder Silbengrenze (Orte und Trip) 
+    [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:127:1 › U-3: Mockup — Beispielwert ohne „…“, mit Silbentrennung (gleiche Regel wie das Produkt) 
+    [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:163:1 › G-1: Griff bei DSF 1 — Deckung mindestens wie Mockup-⋮⋮, höchstens ~30 % darüber 
+  3 passed (7.3s)

@@ -165,8 +165,10 @@ const ALT_ANZAHL_3419 = ALT_ANZAHL - 24 + 46 + 2 - 8 + 32;
 // #3439 (28.11.; vorher 192bbff7…350a51): der Generator sucht den Katalogschlüssel ohne Auswahlpfeil „▾ “
 // (feat_3439_abgleich_freigaben.md AC-7); 4 Zeilen der Vorlagenkarte („▾ 1 Abweichung“ Trip, „▾ unverändert“ Orte,
 // je normal/luecken) tragen jetzt i18n_key, text_en mit Pfeil und luecke false. Keine ID neu oder entfallen.
+// #3510 (28.11.): Pin nachgezogen (vorher Mockup-Hash b459c4b5…849f58). Mockup .kex/.cutn ohne nowrap/Ellipse, mit
+// Silbentrennung; Liste neu erzeugt, nur mockup_hash anders, alle Einträge byte-gleich (ALT_SHA unverändert).
 const ALT_SHA = 'd61aa2198485ffb03e7d8ce8e681edeeeaee406636de8aa806987fb0669a242f';
-const MOCKUP_HASH = 'sha256:b459c4b5ea53803a86e33b0b910105ca71dfead51edff71eb341c2e173849f58';
+const MOCKUP_HASH = 'sha256:c6f099259faadb83f670123b0270de19c45bcb35e847454181e7c9cf4eea5c33';
 
 test('AC-1: 16 Übersicht-Einträge (Trip/Orte × 4 Zustände × Titel/Satz), Abschnitt abschnittskopf, DE/EN aus dem Katalog', () => {
 	const e = uebersicht();

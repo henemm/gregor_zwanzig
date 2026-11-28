@@ -1,0 +1,688 @@
+
+> frontend@0.0.1 test
+> node --import ./test-lib-loader.mjs --experimental-strip-types --experimental-test-module-mocks --test src/lib/components/organisms/__tests__/was_steht_wo_karte.test.ts src/lib/components/molecules/__tests__/einstell_tabelle.test.ts src/lib/components/trip-detail/waypoints/__tests__/etappen_strip_sortierbaustein.test.ts
+
+TAP version 13
+# Subtest: Spalten kommen als Props: vier (Trip) und fünf (Orte)
+    # Subtest: Trip: 4 Spaltenköpfe mit Titel und Unterzeile in Prop-Reihenfolge
+    ok 1 - Trip: 4 Spaltenköpfe mit Titel und Unterzeile in Prop-Reihenfolge
+      ---
+      duration_ms: 348.149789
+      type: 'test'
+      ...
+    # Subtest: Orte: 5 Spaltenköpfe mit Titel und Unterzeile in Prop-Reihenfolge
+    ok 2 - Orte: 5 Spaltenköpfe mit Titel und Unterzeile in Prop-Reihenfolge
+      ---
+      duration_ms: 3.979874
+      type: 'test'
+      ...
+    # Subtest: Kurztitel fürs Handy steht zusätzlich im Kopf, wenn gesetzt
+    ok 3 - Kurztitel fürs Handy steht zusätzlich im Kopf, wenn gesetzt
+      ---
+      duration_ms: 1.188602
+      type: 'test'
+      ...
+    1..3
+ok 1 - Spalten kommen als Props: vier (Trip) und fünf (Orte)
+  ---
+  duration_ms: 354.305645
+  type: 'suite'
+  ...
+# Subtest: Feste Zeile: an erster Stelle, ohne Griff, ohne Abwahl
+    # Subtest: steht vor der ersten Metrik-Zeile, zeigt Name und Hinweis
+    ok 1 - steht vor der ersten Metrik-Zeile, zeigt Name und Hinweis
+      ---
+      duration_ms: 1.479901
+      type: 'test'
+      ...
+    # Subtest: kein Griff, kein Kontrollkästchen; fester Haken genau in den genannten Stellen
+    ok 2 - kein Griff, kein Kontrollkästchen; fester Haken genau in den genannten Stellen
+      ---
+      duration_ms: 1.351932
+      type: 'test'
+      ...
+    # Subtest: ohne festeZeile gibt es die Zeile nicht
+    ok 3 - ohne festeZeile gibt es die Zeile nicht
+      ---
+      duration_ms: 0.813411
+      type: 'test'
+      ...
+    1..3
+ok 2 - Feste Zeile: an erster Stelle, ohne Griff, ohne Abwahl
+  ---
+  duration_ms: 3.850063
+  type: 'suite'
+  ...
+# Subtest: Metrik-Zeilen: Griff, Name, je Stelle eine Zelle
+    # Subtest: Reihenfolge wie die Prop, jede Zeile mit Griff, dessen Name die Metrik nennt
+    ok 1 - Reihenfolge wie die Prop, jede Zeile mit Griff, dessen Name die Metrik nennt
+      ---
+      duration_ms: 1.882402
+      type: 'test'
+      ...
+    # Subtest: Haken: Name aus zellenName, Zustand an/aus
+    ok 2 - Haken: Name aus zellenName, Zustand an/aus
+      ---
+      duration_ms: 4.830144
+      type: 'test'
+      ...
+    # Subtest: Beispielwert nur bei gesetztem Haken
+    ok 3 - Beispielwert nur bei gesetztem Haken
+      ---
+      duration_ms: 6.432726
+      type: 'test'
+      ...
+    # Subtest: Roh/Einfach-Knopf nur bei gesetztem Haken und zwei Formen
+    ok 4 - Roh/Einfach-Knopf nur bei gesetztem Haken und zwei Formen
+      ---
+      duration_ms: 1.714982
+      type: 'test'
+      ...
+    # Subtest: Marken erscheinen in ihrer Zelle mit Ton
+    ok 5 - Marken erscheinen in ihrer Zelle mit Ton
+      ---
+      duration_ms: 0.962811
+      type: 'test'
+      ...
+    # Subtest: gesperrt und nicht in der E-Mail: Strich mit Grund statt Kontrollkästchen
+    ok 6 - gesperrt und nicht in der E-Mail: Strich mit Grund statt Kontrollkästchen
+      ---
+      duration_ms: 3.462132
+      type: 'test'
+      ...
+    1..6
+ok 3 - Metrik-Zeilen: Griff, Name, je Stelle eine Zelle
+  ---
+  duration_ms: 19.696027
+  type: 'suite'
+  ...
+# Subtest: \#3373: gesperrte Zelle mit Beispielwert (SMS-Zeile „Temperatur“)
+    # Subtest: zeigt den Beispielwert neben dem gesperrten Haken, ohne Kontrollkästchen, Knopf und Marke
+    ok 1 - zeigt den Beispielwert neben dem gesperrten Haken, ohne Kontrollkästchen, Knopf und Marke
+      ---
+      duration_ms: 0.760461
+      type: 'test'
+      ...
+    # Subtest: gesperrte Zelle ohne Beispielwert bleibt unverändert; nicht bedienbare Spalte zeigt keinen
+    ok 2 - gesperrte Zelle ohne Beispielwert bleibt unverändert; nicht bedienbare Spalte zeigt keinen
+      ---
+      duration_ms: 1.850571
+      type: 'test'
+      ...
+    # Subtest: Farbe des gesperrten Beispielwerts nur über das Token --g-ink-3 (wie der Grund des gesperrten Hakens)
+    ok 3 - Farbe des gesperrten Beispielwerts nur über das Token --g-ink-3 (wie der Grund des gesperrten Hakens)
+      ---
+      duration_ms: 0.21882
+      type: 'test'
+      ...
+    1..3
+ok 4 - \#3373: gesperrte Zelle mit Beispielwert (SMS-Zeile „Temperatur“)
+  ---
+  duration_ms: 2.960923
+  type: 'suite'
+  ...
+# Subtest: Nicht bedienbare Spalte (Block aus, Telegram-Kurzstil)
+    # Subtest: alle Haken der Spalte gesperrt für Eingaben, kein Knopf, kein Beispielwert, keine Marke; andere Spalten unberührt
+    ok 1 - alle Haken der Spalte gesperrt für Eingaben, kein Knopf, kein Beispielwert, keine Marke; andere Spalten unberührt
+      ---
+      duration_ms: 1.052041
+      type: 'test'
+      ...
+    1..1
+ok 5 - Nicht bedienbare Spalte (Block aus, Telegram-Kurzstil)
+  ---
+  duration_ms: 1.174151
+  type: 'suite'
+  ...
+# Subtest: Aufbau: Sortierung über SortableList, kein eigener Sortier-Code
+    # Subtest: die Metrik-Zeilen liegen als Einträge in der Zone des geteilten Sortier-Bausteins, die feste Zeile nicht
+    ok 1 - die Metrik-Zeilen liegen als Einträge in der Zone des geteilten Sortier-Bausteins, die feste Zeile nicht
+      ---
+      duration_ms: 1.479561
+      type: 'test'
+      ...
+    # Subtest: im Barrel molecules/index.ts
+    ok 2 - im Barrel molecules/index.ts
+      ---
+      duration_ms: 0.217711
+      type: 'test'
+      ...
+    1..2
+ok 6 - Aufbau: Sortierung über SortableList, kein eigener Sortier-Code
+  ---
+  duration_ms: 1.780502
+  type: 'suite'
+  ...
+# Subtest: B3b: Ampelpunkt
+    # Subtest: nur bei gesetztem Haken und bedienbarer Spalte, mit Farbe und Namen
+    ok 1 - nur bei gesetztem Haken und bedienbarer Spalte, mit Farbe und Namen
+      ---
+      duration_ms: 7.240477
+      type: 'test'
+      ...
+    1..1
+ok 7 - B3b: Ampelpunkt
+  ---
+  duration_ms: 7.353167
+  type: 'suite'
+  ...
+# Subtest: \#3283: schmale Zusatzspalten ohne Beispielwert, Raster nach Soll-Bild
+    # Subtest: Stundenverlauf und Ausblick (schmal): kein et-beispiel, Knopf bleibt; Kanalspalten zeigen ihn
+    ok 1 - Stundenverlauf und Ausblick (schmal): kein et-beispiel, Knopf bleibt; Kanalspalten zeigen ihn
+      ---
+      duration_ms: 1.180331
+      type: 'test'
+      ...
+    # Subtest: Raster: Kanalspalten minmax(150px, 1fr), schmale Spalten 118px, nur über Tokens
+    ok 2 - Raster: Kanalspalten minmax(150px, 1fr), schmale Spalten 118px, nur über Tokens
+      ---
+      duration_ms: 2.182411
+      type: 'test'
+      ...
+    1..2
+ok 8 - \#3283: schmale Zusatzspalten ohne Beispielwert, Raster nach Soll-Bild
+  ---
+  duration_ms: 3.498922
+  type: 'suite'
+  ...
+# Subtest: Aufbau und Spalten je Kontext (AC-22)
+    # Subtest: Trip: Abschnitt-Marker, Kartentext, vier Spalten mit Unterzeile, kein Stundenverlauf, keine Premium-SMS-Spalte
+    ok 1 - Trip: Abschnitt-Marker, Kartentext, vier Spalten mit Unterzeile, kein Stundenverlauf, keine Premium-SMS-Spalte
+      ---
+      duration_ms: 2852.749123
+      type: 'test'
+      ...
+    # Subtest: Orte: fünf Spalten, E-Mail „Übersicht“, Stundenverlauf „nur E-Mail“, Telegram im engen Raster „Telegr.“
+    ok 2 - Orte: fünf Spalten, E-Mail „Übersicht“, Stundenverlauf „nur E-Mail“, Telegram im engen Raster „Telegr.“
+      ---
+      duration_ms: 2.049481
+      type: 'test'
+      ...
+    # Subtest: Kartentext nennt die Abwahl-Regel: Zeilen aus der Grundauswahl, hier nur abwählen (route, de)
+    ok 3 - Kartentext nennt die Abwahl-Regel: Zeilen aus der Grundauswahl, hier nur abwählen (route, de)
+      ---
+      duration_ms: 1.595131
+      type: 'test'
+      ...
+    # Subtest: Kartentext nennt die Abwahl-Regel: Zeilen aus der Grundauswahl, hier nur abwählen (route, en)
+    ok 4 - Kartentext nennt die Abwahl-Regel: Zeilen aus der Grundauswahl, hier nur abwählen (route, en)
+      ---
+      duration_ms: 1.579383
+      type: 'test'
+      ...
+    # Subtest: Kartentext nennt die Abwahl-Regel: Zeilen aus der Grundauswahl, hier nur abwählen (vergleich, de)
+    ok 5 - Kartentext nennt die Abwahl-Regel: Zeilen aus der Grundauswahl, hier nur abwählen (vergleich, de)
+      ---
+      duration_ms: 1.235821
+      type: 'test'
+      ...
+    # Subtest: Kartentext nennt die Abwahl-Regel: Zeilen aus der Grundauswahl, hier nur abwählen (vergleich, en)
+    ok 6 - Kartentext nennt die Abwahl-Regel: Zeilen aus der Grundauswahl, hier nur abwählen (vergleich, en)
+      ---
+      duration_ms: 1.451541
+      type: 'test'
+      ...
+    # Subtest: Zeilen in der Folge der Antwort mit Namen aus der Antwort
+    ok 7 - Zeilen in der Folge der Antwort mit Namen aus der Antwort
+      ---
+      duration_ms: 1.460921
+      type: 'test'
+      ...
+    1..7
+ok 9 - Aufbau und Spalten je Kontext (AC-22)
+  ---
+  duration_ms: 2863.168551
+  type: 'suite'
+  ...
+# Subtest: Feste Zeile „Amtliche Warnungen“ (AC-18, Oberflächen-Teil)
+    # Subtest: steht da, wenn die Antwort sie liefert; mit festem Haken in E-Mail, Telegram, SMS
+    ok 1 - steht da, wenn die Antwort sie liefert; mit festem Haken in E-Mail, Telegram, SMS
+      ---
+      duration_ms: 1.564731
+      type: 'test'
+      ...
+    # Subtest: fehlt ohne Eintrag in fixed_rows
+    ok 2 - fehlt ohne Eintrag in fixed_rows
+      ---
+      duration_ms: 1.871861
+      type: 'test'
+      ...
+    1..2
+ok 10 - Feste Zeile „Amtliche Warnungen“ (AC-18, Oberflächen-Teil)
+  ---
+  duration_ms: 3.798694
+  type: 'suite'
+  ...
+# Subtest: Zustände der Zellen (AC-26)
+    # Subtest: gesperrt mit Grundtext je reason, nicht in der E-Mail, ab
+    ok 1 - gesperrt mit Grundtext je reason, nicht in der E-Mail, ab
+      ---
+      duration_ms: 13.554701
+      type: 'test'
+      ...
+    # Subtest: Spalte eines ausgeschalteten Blocks ist nicht bedienbar (Stundenverlauf aus, Ausblick in keinem Briefing)
+    ok 2 - Spalte eines ausgeschalteten Blocks ist nicht bedienbar (Stundenverlauf aus, Ausblick in keinem Briefing)
+      ---
+      duration_ms: 1.26173
+      type: 'test'
+      ...
+    1..2
+ok 11 - Zustände der Zellen (AC-26)
+  ---
+  duration_ms: 14.966433
+  type: 'suite'
+  ...
+# Subtest: Roh/Einfach nur wo erlaubt (AC-25)
+    # Subtest: Knopf nur bei Haken und zwei Formen, nie in der SMS-Spalte
+    ok 1 - Knopf nur bei Haken und zwei Formen, nie in der SMS-Spalte
+      ---
+      duration_ms: 5.375684
+      type: 'test'
+      ...
+    # Subtest: Ampelpunkt aus der Antwort mit Farbwort
+    ok 2 - Ampelpunkt aus der Antwort mit Farbwort
+      ---
+      duration_ms: 1.364921
+      type: 'test'
+      ...
+    1..2
+ok 12 - Roh/Einfach nur wo erlaubt (AC-25)
+  ---
+  duration_ms: 6.883435
+  type: 'suite'
+  ...
+# Subtest: Marken und SMS-Beispiel (AC-27, AC-28)
+    # Subtest: Trip: „nur Tageswert“, „passt nicht mehr“, Zeile mit max_length und Hinweissatz für Trip
+    ok 1 - Trip: „nur Tageswert“, „passt nicht mehr“, Zeile mit max_length und Hinweissatz für Trip
+      ---
+      duration_ms: 7.132576
+      type: 'test'
+      ...
+    # Subtest: Trip mit neun Zeilen: Telegram-Marke „nur Tageswert“ erst ab der achten Zeile
+    ok 2 - Trip mit neun Zeilen: Telegram-Marke „nur Tageswert“ erst ab der achten Zeile
+      ---
+      duration_ms: 5.366926
+      type: 'test'
+      ...
+    # Subtest: drei Orte: Grenze aus der Antwort (160), Fassung für mehrere Orte ohne „+N“ je Ort (\#3172)
+    ok 3 - drei Orte: Grenze aus der Antwort (160), Fassung für mehrere Orte ohne „+N“ je Ort (\#3172)
+      ---
+      duration_ms: 1.108972
+      type: 'test'
+      ...
+    # Subtest: ein Ort: Fassung wie Trip, SMS beginnt mit O1 (keine Ortsnamen, \#3172)
+    ok 4 - ein Ort: Fassung wie Trip, SMS beginnt mit O1 (keine Ortsnamen, \#3172)
+      ---
+      duration_ms: 10.019038
+      type: 'test'
+      ...
+    # Subtest: ohne SMS-Beispiel keine Zeile
+    ok 5 - ohne SMS-Beispiel keine Zeile
+      ---
+      duration_ms: 1.065231
+      type: 'test'
+      ...
+    # Subtest: Kurzstil: Telegram-Spalte „Kurzstil: wie SMS“, Haken nicht bedienbar, keine Marke
+    ok 6 - Kurzstil: Telegram-Spalte „Kurzstil: wie SMS“, Haken nicht bedienbar, keine Marke
+      ---
+      duration_ms: 1.154752
+      type: 'test'
+      ...
+    1..6
+ok 13 - Marken und SMS-Beispiel (AC-27, AC-28)
+  ---
+  duration_ms: 26.228833
+  type: 'suite'
+  ...
+# Subtest: „Kürzel erklärt“ (AC-31)
+    # Subtest: beim Öffnen geschlossen; Kürzel der Metriken mit SMS-Haken und feste Einträge; kein Legenden-Satz
+    ok 1 - beim Öffnen geschlossen; Kürzel der Metriken mit SMS-Haken und feste Einträge; kein Legenden-Satz
+      ---
+      duration_ms: 1.446882
+      type: 'test'
+      ...
+    # Subtest: dasselbe Kürzel zweier Zeilen und ein Kürzel gleich einem festen Token rendern ohne Abbruch
+    ok 2 - dasselbe Kürzel zweier Zeilen und ein Kürzel gleich einem festen Token rendern ohne Abbruch
+      ---
+      duration_ms: 1.152641
+      type: 'test'
+      ...
+    # Subtest: \#3172: fester Eintrag mit Bedeutung aus der Antwort (O1 der Orte-SMS) erscheint, ohne Bedeutung und Schlüssel nicht
+    ok 3 - \#3172: fester Eintrag mit Bedeutung aus der Antwort (O1 der Orte-SMS) erscheint, ohne Bedeutung und Schlüssel nicht
+      ---
+      duration_ms: 1.14674
+      type: 'test'
+      ...
+    # Subtest: Kürzel einer Metrik ohne SMS-Haken fehlt; Eintrag ohne Bedeutung zeigt nur das Kürzel
+    ok 4 - Kürzel einer Metrik ohne SMS-Haken fehlt; Eintrag ohne Bedeutung zeigt nur das Kürzel
+      ---
+      duration_ms: 1.259992
+      type: 'test'
+      ...
+    1..4
+ok 14 - „Kürzel erklärt“ (AC-31)
+  ---
+  duration_ms: 5.237254
+  type: 'suite'
+  ...
+# Subtest: Blöcke und Einstellungen je Kanal (AC-29, AC-30, AC-37)
+    # Subtest: Trip: Ausblick Morgen/Abend, Etappen-Kennzahlen, Vortag-Vergleich, Nacht-Stundentabelle, E-Mail-Format, Kurzstil, Premium-SMS
+    ok 1 - Trip: Ausblick Morgen/Abend, Etappen-Kennzahlen, Vortag-Vergleich, Nacht-Stundentabelle, E-Mail-Format, Kurzstil, Premium-SMS
+      ---
+      duration_ms: 2.081281
+      type: 'test'
+      ...
+    # Subtest: Trip: alle Blöcke, Ausblick und E-Mail-Format mit Titel und Hinweis aus dem Katalog (de)
+    ok 2 - Trip: alle Blöcke, Ausblick und E-Mail-Format mit Titel und Hinweis aus dem Katalog (de)
+      ---
+      duration_ms: 5.592156
+      type: 'test'
+      ...
+    # Subtest: Trip: alle Blöcke, Ausblick und E-Mail-Format mit Titel und Hinweis aus dem Katalog (en)
+    ok 3 - Trip: alle Blöcke, Ausblick und E-Mail-Format mit Titel und Hinweis aus dem Katalog (en)
+      ---
+      duration_ms: 4.574894
+      type: 'test'
+      ...
+    # Subtest: Fix-Loop T2: Kurzstil ohne verbundenes Telegram gesperrt; ein eingeschalteter Kurzstil bleibt abschaltbar (AC-28)
+    ok 4 - Fix-Loop T2: Kurzstil ohne verbundenes Telegram gesperrt; ein eingeschalteter Kurzstil bleibt abschaltbar (AC-28)
+      ---
+      duration_ms: 7.688507
+      type: 'test'
+      ...
+    # Subtest: drei Orte: Stundenverlauf „je Ort“, E-Mail-Format, keine Trip-Blöcke
+    ok 5 - drei Orte: Stundenverlauf „je Ort“, E-Mail-Format, keine Trip-Blöcke
+      ---
+      duration_ms: 1.889322
+      type: 'test'
+      ...
+    # Subtest: ein Ort: „Stunden-Tabelle unter der Übersicht, nur in der E-Mail.“ ohne „je Ort“ (AC-37)
+    ok 6 - ein Ort: „Stunden-Tabelle unter der Übersicht, nur in der E-Mail.“ ohne „je Ort“ (AC-37)
+      ---
+      duration_ms: 2.080121
+      type: 'test'
+      ...
+    1..6
+ok 15 - Blöcke und Einstellungen je Kanal (AC-29, AC-30, AC-37)
+  ---
+  duration_ms: 24.433611
+  type: 'suite'
+  ...
+# Subtest: Zustände der Karte
+    # Subtest: Laden und Fehler mit erneutem Versuch
+    ok 1 - Laden und Fehler mit erneutem Versuch
+      ---
+      duration_ms: 11.3681
+      type: 'test'
+      ...
+    # Subtest: leere Grundauswahl: sachlicher Leertext statt Tabelle
+    ok 2 - leere Grundauswahl: sachlicher Leertext statt Tabelle
+      ---
+      duration_ms: 1.684131
+      type: 'test'
+      ...
+    1..2
+ok 16 - Zustände der Karte
+  ---
+  duration_ms: 13.349892
+  type: 'suite'
+  ...
+# Subtest: Englisch (AC-33)
+    # Subtest: alle Texte englisch, Namen und Kürzel aus der Antwort unverändert
+    ok 1 - alle Texte englisch, Namen und Kürzel aus der Antwort unverändert
+      ---
+      duration_ms: 2.457962
+      type: 'test'
+      ...
+    1..1
+ok 17 - Englisch (AC-33)
+  ---
+  duration_ms: 2.642293
+  type: 'suite'
+  ...
+# Subtest: \#3283 B2: Zusatzspalten zeigen nur Haken und Roh/Einfach, keinen Beispielwert (AC-2)
+    # Subtest: Trip: Ausblick ohne Beispielwert, obwohl die Antwort einen liefert; Kanalspalten behalten ihn
+    ok 1 - Trip: Ausblick ohne Beispielwert, obwohl die Antwort einen liefert; Kanalspalten behalten ihn
+      ---
+      duration_ms: 2.248932
+      type: 'test'
+      ...
+    # Subtest: Orte (3): Stundenverlauf und Ausblick ohne Beispielwert, E-Mail mit
+    ok 2 - Orte (3): Stundenverlauf und Ausblick ohne Beispielwert, E-Mail mit
+      ---
+      duration_ms: 1.393361
+      type: 'test'
+      ...
+    # Subtest: Orte (1): Stundenverlauf und Ausblick ohne Beispielwert, E-Mail mit
+    ok 3 - Orte (1): Stundenverlauf und Ausblick ohne Beispielwert, E-Mail mit
+      ---
+      duration_ms: 1.20859
+      type: 'test'
+      ...
+    1..3
+ok 18 - \#3283 B2: Zusatzspalten zeigen nur Haken und Roh/Einfach, keinen Beispielwert (AC-2)
+  ---
+  duration_ms: 5.075174
+  type: 'suite'
+  ...
+# Subtest: \#3283 B1: Spaltenbreiten nach Soll-Bild, kein abgeschnittener Beispielwert (AC-1)
+    # Subtest: Trip: drei Kanalspalten mindestens 150 px, Ausblick 118 px
+    ok 1 - Trip: drei Kanalspalten mindestens 150 px, Ausblick 118 px
+      ---
+      duration_ms: 1.459382
+      type: 'test'
+      ...
+    # Subtest: Orte: drei Kanalspalten mindestens 150 px, Stundenverlauf und Ausblick je 118 px
+    ok 2 - Orte: drei Kanalspalten mindestens 150 px, Stundenverlauf und Ausblick je 118 px
+      ---
+      duration_ms: 1.212591
+      type: 'test'
+      ...
+    # Subtest: Tokens 150px/118px existieren; Beispielwert ohne Auslassungspunkte (doc-compliance-test)
+    ok 3 - Tokens 150px/118px existieren; Beispielwert ohne Auslassungspunkte (doc-compliance-test)
+      ---
+      duration_ms: 34.74799
+      type: 'test'
+      ...
+    1..3
+ok 19 - \#3283 B1: Spaltenbreiten nach Soll-Bild, kein abgeschnittener Beispielwert (AC-1)
+  ---
+  duration_ms: 37.579862
+  type: 'suite'
+  ...
+# Subtest: \#3283 B6: Einfach-Symbol als E-Mail-Beispiel lesbar (AC-8)
+    # Subtest: reines Symbol trägt das Kennzeichen data-art="symbol", Text mit Buchstaben oder Ziffern nicht
+    ok 1 - reines Symbol trägt das Kennzeichen data-art="symbol", Text mit Buchstaben oder Ziffern nicht
+      ---
+      duration_ms: 1.885751
+      type: 'test'
+      ...
+    # Subtest: Symbol in --g-text-sm und --g-ink, Kontrast AA gegen die Karte (doc-compliance-test)
+    ok 2 - Symbol in --g-text-sm und --g-ink, Kontrast AA gegen die Karte (doc-compliance-test)
+      ---
+      duration_ms: 14.107972
+      type: 'test'
+      ...
+    1..2
+ok 20 - \#3283 B6: Einfach-Symbol als E-Mail-Beispiel lesbar (AC-8)
+  ---
+  duration_ms: 16.105053
+  type: 'suite'
+  ...
+# Subtest: \#3283 B7: Legende als Raster, Kürzel mono ohne Fettdruck (AC-9)
+    # Subtest: dl: Grid auto 1fr, Abstand 4px/14px; dt: Mono, normales Gewicht, keine Mindestbreite (doc-compliance-test)
+    ok 1 - dl: Grid auto 1fr, Abstand 4px/14px; dt: Mono, normales Gewicht, keine Mindestbreite (doc-compliance-test)
+      ---
+      duration_ms: 18.185976
+      type: 'test'
+      ...
+    1..1
+ok 21 - \#3283 B7: Legende als Raster, Kürzel mono ohne Fettdruck (AC-9)
+  ---
+  duration_ms: 18.255535
+  type: 'suite'
+  ...
+# Subtest: \#3020 G02: der 3-Tages-Ausblick heißt überall gleich
+    # Subtest: Ausblick trägt überall den einen Namen, kein alter Name (DE und EN, Trip und Orte)
+    ok 1 - Ausblick trägt überall den einen Namen, kein alter Name (DE und EN, Trip und Orte)
+      ---
+      duration_ms: 12.479731
+      type: 'test'
+      ...
+    1..1
+ok 22 - \#3020 G02: der 3-Tages-Ausblick heißt überall gleich
+  ---
+  duration_ms: 12.640471
+  type: 'suite'
+  ...
+# Subtest: \#3020 G49/G50: die Telegram-Spalte behauptet nur, was Telegram tut
+    # Subtest: Orte, de: neun Metriken stehen alle in der Telegram-Spalte, ohne Marke und ohne Grenz-Text
+    ok 1 - Orte, de: neun Metriken stehen alle in der Telegram-Spalte, ohne Marke und ohne Grenz-Text
+      ---
+      duration_ms: 4.780233
+      type: 'test'
+      ...
+    # Subtest: Orte, de: fünf Metriken, keine Marke in der Telegram-Spalte
+    ok 2 - Orte, de: fünf Metriken, keine Marke in der Telegram-Spalte
+      ---
+      duration_ms: 2.165641
+      type: 'test'
+      ...
+    # Subtest: Orte, en: neun Metriken stehen alle in der Telegram-Spalte, ohne Marke und ohne Grenz-Text
+    ok 3 - Orte, en: neun Metriken stehen alle in der Telegram-Spalte, ohne Marke und ohne Grenz-Text
+      ---
+      duration_ms: 3.336013
+      type: 'test'
+      ...
+    # Subtest: Orte, en: fünf Metriken, keine Marke in der Telegram-Spalte
+    ok 4 - Orte, en: fünf Metriken, keine Marke in der Telegram-Spalte
+      ---
+      duration_ms: 1.867882
+      type: 'test'
+      ...
+    # Subtest: Orte: die E-Mail-Spalte trägt nie eine Telegram-Marke
+    ok 5 - Orte: die E-Mail-Spalte trägt nie eine Telegram-Marke
+      ---
+      duration_ms: 4.711795
+      type: 'test'
+      ...
+    # Subtest: Trip, de: neun Metriken, „nur Tageswert“ genau an Platz 8 und 9, keine Zeile fehlt
+    ok 6 - Trip, de: neun Metriken, „nur Tageswert“ genau an Platz 8 und 9, keine Zeile fehlt
+      ---
+      duration_ms: 4.367593
+      type: 'test'
+      ...
+    # Subtest: Trip, en: neun Metriken, „nur Tageswert“ genau an Platz 8 und 9, keine Zeile fehlt
+    ok 7 - Trip, en: neun Metriken, „nur Tageswert“ genau an Platz 8 und 9, keine Zeile fehlt
+      ---
+      duration_ms: 3.997524
+      type: 'test'
+      ...
+    1..7
+ok 23 - \#3020 G49/G50: die Telegram-Spalte behauptet nur, was Telegram tut
+  ---
+  duration_ms: 25.560303
+  type: 'suite'
+  ...
+# Subtest: \#3020 G44: nur morgens / nur abends (Altbestand)
+    # Subtest: n3_semantik_wie_mail
+    ok 1 - n3_semantik_wie_mail
+      ---
+      duration_ms: 3606.202708
+      type: 'test'
+      ...
+    # Subtest: n3_editor_kennzeichnet_je_zeile
+    ok 2 - n3_editor_kennzeichnet_je_zeile
+      ---
+      duration_ms: 1399.033571
+      type: 'test'
+      ...
+    # Subtest: n3_kennzeichnung_folgt_dem_editorstand
+    ok 3 - n3_kennzeichnung_folgt_dem_editorstand
+      ---
+      duration_ms: 2770.498201
+      type: 'test'
+      ...
+    1..3
+ok 24 - \#3020 G44: nur morgens / nur abends (Altbestand)
+  ---
+  duration_ms: 7776.407111
+  type: 'suite'
+  ...
+# Subtest: \#2288 AC-3: Strip-Aufbau um die Sortier-Zone
+    # Subtest: Strip rendert genau eine Sortier-Zone und kein natives draggable
+    ok 1 - Strip rendert genau eine Sortier-Zone und kein natives draggable
+      ---
+      duration_ms: 5.478784
+      type: 'test'
+      ...
+    # Subtest: je Etappe ein Griff (DragHandle) im Item
+    ok 2 - je Etappe ein Griff (DragHandle) im Item
+      ---
+      duration_ms: 0.527551
+      type: 'test'
+      ...
+    # Subtest: Pause-Lücken: nach 0 und 1, NICHT nach der letzten Etappe
+    ok 3 - Pause-Lücken: nach 0 und 1, NICHT nach der letzten Etappe
+      ---
+      duration_ms: 0.63733
+      type: 'test'
+      ...
+    # Subtest: Pause-Lücken liegen INNERHALB der Zone, im Item-Wrapper (sonst entfernt dndzone sie)
+    ok 4 - Pause-Lücken liegen INNERHALB der Zone, im Item-Wrapper (sonst entfernt dndzone sie)
+      ---
+      duration_ms: 0.770171
+      type: 'test'
+      ...
+    # Subtest: „+ Etappe" liegt AUSSERHALB der Zone, hinter ihr, im Strip
+    ok 5 - „+ Etappe" liegt AUSSERHALB der Zone, hinter ihr, im Strip
+      ---
+      duration_ms: 0.50672
+      type: 'test'
+      ...
+    # Subtest: Eyebrow „DRAG ZUM SORTIEREN" und Zone-Beschriftung vorhanden
+    ok 6 - Eyebrow „DRAG ZUM SORTIEREN" und Zone-Beschriftung vorhanden
+      ---
+      duration_ms: 0.341311
+      type: 'test'
+      ...
+    1..6
+ok 25 - \#2288 AC-3: Strip-Aufbau um die Sortier-Zone
+  ---
+  duration_ms: 9.028227
+  type: 'suite'
+  ...
+# Subtest: \#2288 AC-6: SortableList direction
+    # Subtest: ohne Prop identisch mit explizit „vertical" (Bestandskonsumenten unverändert)
+    ok 1 - ohne Prop identisch mit explizit „vertical" (Bestandskonsumenten unverändert)
+      ---
+      duration_ms: 0.475871
+      type: 'test'
+      ...
+    # Subtest: mit direction="horizontal" unterscheidet sich die Zone sichtbar vom Default
+    ok 2 - mit direction="horizontal" unterscheidet sich die Zone sichtbar vom Default
+      ---
+      duration_ms: 0.52894
+      type: 'test'
+      ...
+    # Subtest: Default ist nicht waagerecht
+    ok 3 - Default ist nicht waagerecht
+      ---
+      duration_ms: 0.25103
+      type: 'test'
+      ...
+    1..3
+ok 26 - \#2288 AC-6: SortableList direction
+  ---
+  duration_ms: 1.57093
+  type: 'suite'
+  ...
+1..26
+# tests 82
+# suites 26
+# pass 82
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11451.44542

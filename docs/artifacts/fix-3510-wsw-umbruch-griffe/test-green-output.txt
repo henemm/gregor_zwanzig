@@ -1,0 +1,12 @@
+
+Running 7 tests using 1 worker
+
+  ✓  1 [setup] › e2e/fix-1895-modus-rueckbau.staging.setup.ts:11:1 › authenticate via API (staging) — 1895_modus_rueckbau (283ms)
+  ✓  2 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:123:1 › U-1: 1280 px — Zeilengrenzen nur an Leerzeichen, Bindestrich oder Silbengrenze (Orte und Trip) (2.9s)
+  ✓  3 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:142:1 › U-1-EN: 1280 px, Seitensprache Englisch — Zeilengrenzen nur an Leerzeichen, Bindestrich oder Silbengrenze (2.5s)
+  ✓  4 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:186:1 › U-2: Wort ohne Trennstelle, länger als die Zelle — vollständig sichtbar, nichts abgeschnitten (1.2s)
+  ✓  5 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:198:1 › U-3: Mockup — Beispielwert ohne „…“, mit Silbentrennung (gleiche Regel wie das Produkt) (1.4s)
+  ✓  6 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:234:1 › G-1: Griff bei DSF 1 — Deckung mindestens wie Mockup-⋮⋮, höchstens ~30 % darüber (1.6s)
+  ✓  7 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:249:1 › U-4: 390 px — Beispielwerte bleiben ausgeblendet (776ms)
+
+  7 passed (12.5s)

@@ -1,0 +1,132 @@
+== Baseline Playwright
+
+Running 6 tests using 1 worker
+
+  ✓  1 [setup] › e2e/fix-1895-modus-rueckbau.staging.setup.ts:11:1 › authenticate via API (staging) — 1895_modus_rueckbau (289ms)
+  ✓  2 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:102:1 › U-1: 1280 px — Zeilengrenzen nur an Leerzeichen, Bindestrich oder Silbengrenze (Orte und Trip) (10.3s)
+  ✓  3 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:115:1 › U-2: Wort ohne Trennstelle, länger als die Zelle — vollständig sichtbar, nichts abgeschnitten (1.2s)
+  ✓  4 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:127:1 › U-3: Mockup — Beispielwert ohne „…“, mit Silbentrennung (gleiche Regel wie das Produkt) (1.4s)
+  ✓  5 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:163:1 › G-1: Griff bei DSF 1 — Deckung mindestens wie Mockup-⋮⋮, höchstens ~30 % darüber (1.6s)
+  ✓  6 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:178:1 › U-4: 390 px — Beispielwerte bleiben ausgeblendet (1.3s)
+
+  6 passed (17.5s)
+=== MUT: hyphens entfernt
+  ✓  1 [setup] › e2e/fix-1895-modus-rueckbau.staging.setup.ts:11:1 › authenticate via API (staging) — 1895_modus_rueckbau (325ms)
+  ✘  2 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:102:1 › U-1: 1280 px — Zeilengrenzen nur an Leerzeichen, Bindestrich oder Silbengrenze (Orte und Trip) (2.2s)
+  ✓  3 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:115:1 › U-2: Wort ohne Trennstelle, länger als die Zelle — vollständig sichtbar, nichts abgeschnitten (1.3s)
+  ✓  4 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:127:1 › U-3: Mockup — Beispielwert ohne „…“, mit Silbentrennung (gleiche Regel wie das Produkt) (1.3s)
+  ✓  5 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:163:1 › G-1: Griff bei DSF 1 — Deckung mindestens wie Mockup-⋮⋮, höchstens ~30 % darüber (1.5s)
+  ✓  6 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:178:1 › U-4: 390 px — Beispielwerte bleiben ausgeblendet (1.2s)
+  1 FAIL-count
+  5 passed (10.1s)
+=== MUT: overflow-wrap anywhere
+  ✓  1 [setup] › e2e/fix-1895-modus-rueckbau.staging.setup.ts:11:1 › authenticate via API (staging) — 1895_modus_rueckbau (313ms)
+  ✓  2 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:102:1 › U-1: 1280 px — Zeilengrenzen nur an Leerzeichen, Bindestrich oder Silbengrenze (Orte und Trip) (3.1s)
+  ✓  3 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:115:1 › U-2: Wort ohne Trennstelle, länger als die Zelle — vollständig sichtbar, nichts abgeschnitten (1.2s)
+  ✓  4 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:127:1 › U-3: Mockup — Beispielwert ohne „…“, mit Silbentrennung (gleiche Regel wie das Produkt) (1.0s)
+  ✓  5 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:163:1 › G-1: Griff bei DSF 1 — Deckung mindestens wie Mockup-⋮⋮, höchstens ~30 % darüber (1.6s)
+  ✓  6 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:178:1 › U-4: 390 px — Beispielwerte bleiben ausgeblendet (1.2s)
+  6 passed (9.9s)
+=== MUT: ellipsis+nowrap
+  ✓  1 [setup] › e2e/fix-1895-modus-rueckbau.staging.setup.ts:11:1 › authenticate via API (staging) — 1895_modus_rueckbau (277ms)
+  ✘  2 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:102:1 › U-1: 1280 px — Zeilengrenzen nur an Leerzeichen, Bindestrich oder Silbengrenze (Orte und Trip) (1.6s)
+  ✘  3 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:115:1 › U-2: Wort ohne Trennstelle, länger als die Zelle — vollständig sichtbar, nichts abgeschnitten (1.3s)
+  ✓  4 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:127:1 › U-3: Mockup — Beispielwert ohne „…“, mit Silbentrennung (gleiche Regel wie das Produkt) (1.2s)
+  ✓  5 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:163:1 › G-1: Griff bei DSF 1 — Deckung mindestens wie Mockup-⋮⋮, höchstens ~30 % darüber (1.5s)
+  ✓  6 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:178:1 › U-4: 390 px — Beispielwerte bleiben ausgeblendet (1.2s)
+  2 FAIL-count
+  4 passed (9.9s)
+=== MUT: r=1.6
+  ✓  1 [setup] › e2e/fix-1895-modus-rueckbau.staging.setup.ts:11:1 › authenticate via API (staging) — 1895_modus_rueckbau (279ms)
+  ✓  2 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:102:1 › U-1: 1280 px — Zeilengrenzen nur an Leerzeichen, Bindestrich oder Silbengrenze (Orte und Trip) (2.5s)
+  ✓  3 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:115:1 › U-2: Wort ohne Trennstelle, länger als die Zelle — vollständig sichtbar, nichts abgeschnitten (1.2s)
+  ✓  4 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:127:1 › U-3: Mockup — Beispielwert ohne „…“, mit Silbentrennung (gleiche Regel wie das Produkt) (929ms)
+  ✘  5 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:163:1 › G-1: Griff bei DSF 1 — Deckung mindestens wie Mockup-⋮⋮, höchstens ~30 % darüber (1.5s)
+  ✓  6 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:178:1 › U-4: 390 px — Beispielwerte bleiben ausgeblendet (1.3s)
+  1 FAIL-count
+  5 passed (10.1s)
+=== MUT: r=2.6
+  ✓  1 [setup] › e2e/fix-1895-modus-rueckbau.staging.setup.ts:11:1 › authenticate via API (staging) — 1895_modus_rueckbau (314ms)
+  ✓  2 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:102:1 › U-1: 1280 px — Zeilengrenzen nur an Leerzeichen, Bindestrich oder Silbengrenze (Orte und Trip) (2.9s)
+  ✓  3 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:115:1 › U-2: Wort ohne Trennstelle, länger als die Zelle — vollständig sichtbar, nichts abgeschnitten (1.2s)
+  ✓  4 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:127:1 › U-3: Mockup — Beispielwert ohne „…“, mit Silbentrennung (gleiche Regel wie das Produkt) (908ms)
+  ✘  5 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:163:1 › G-1: Griff bei DSF 1 — Deckung mindestens wie Mockup-⋮⋮, höchstens ~30 % darüber (1.6s)
+  ✓  6 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:178:1 › U-4: 390 px — Beispielwerte bleiben ausgeblendet (1.2s)
+  1 FAIL-count
+  5 passed (10.3s)
+=== MUT: r=2.4
+  ✓  1 [setup] › e2e/fix-1895-modus-rueckbau.staging.setup.ts:11:1 › authenticate via API (staging) — 1895_modus_rueckbau (282ms)
+  ✓  2 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:102:1 › U-1: 1280 px — Zeilengrenzen nur an Leerzeichen, Bindestrich oder Silbengrenze (Orte und Trip) (2.7s)
+  ✓  3 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:115:1 › U-2: Wort ohne Trennstelle, länger als die Zelle — vollständig sichtbar, nichts abgeschnitten (1.2s)
+  ✓  4 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:127:1 › U-3: Mockup — Beispielwert ohne „…“, mit Silbentrennung (gleiche Regel wie das Produkt) (1.2s)
+  ✘  5 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:163:1 › G-1: Griff bei DSF 1 — Deckung mindestens wie Mockup-⋮⋮, höchstens ~30 % darüber (1.6s)
+  ✓  6 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:178:1 › U-4: 390 px — Beispielwerte bleiben ausgeblendet (1.4s)
+  1 FAIL-count
+  5 passed (10.7s)
+=== MUT: Mockup .kex ellipsis
+  ✓  1 [setup] › e2e/fix-1895-modus-rueckbau.staging.setup.ts:11:1 › authenticate via API (staging) — 1895_modus_rueckbau (281ms)
+  ✓  2 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:102:1 › U-1: 1280 px — Zeilengrenzen nur an Leerzeichen, Bindestrich oder Silbengrenze (Orte und Trip) (3.0s)
+  ✓  3 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:115:1 › U-2: Wort ohne Trennstelle, länger als die Zelle — vollständig sichtbar, nichts abgeschnitten (1.2s)
+  ✘  4 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:127:1 › U-3: Mockup — Beispielwert ohne „…“, mit Silbentrennung (gleiche Regel wie das Produkt) (438ms)
+  ✓  5 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:163:1 › G-1: Griff bei DSF 1 — Deckung mindestens wie Mockup-⋮⋮, höchstens ~30 % darüber (1.7s)
+  ✓  6 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:178:1 › U-4: 390 px — Beispielwerte bleiben ausgeblendet (1.3s)
+  1 FAIL-count
+  5 passed (10.1s)
+=== MUT: Mockup ohne lang
+  ✓  1 [setup] › e2e/fix-1895-modus-rueckbau.staging.setup.ts:11:1 › authenticate via API (staging) — 1895_modus_rueckbau (303ms)
+  ✓  2 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:102:1 › U-1: 1280 px — Zeilengrenzen nur an Leerzeichen, Bindestrich oder Silbengrenze (Orte und Trip) (3.2s)
+  ✓  3 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:115:1 › U-2: Wort ohne Trennstelle, länger als die Zelle — vollständig sichtbar, nichts abgeschnitten (1.2s)
+  ✘  4 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:127:1 › U-3: Mockup — Beispielwert ohne „…“, mit Silbentrennung (gleiche Regel wie das Produkt) (408ms)
+  ✓  5 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:163:1 › G-1: Griff bei DSF 1 — Deckung mindestens wie Mockup-⋮⋮, höchstens ~30 % darüber (1.7s)
+  ✓  6 [tests] › e2e/einstelltabelle-umbruch-griff-3510.spec.ts:178:1 › U-4: 390 px — Beispielwerte bleiben ausgeblendet (1.3s)
+  1 FAIL-count
+  5 passed (10.4s)
+== node tests
+# tests 73
+# pass 73
+# keine Fehler
+== abgleich
+== MUT anywhere node
+not ok 11 - \#3283 B1: Spaltenbreiten nach Soll-Bild, kein abgeschnittener Beispielwert (AC-1)
+# pass 51
+# fail 1
+== elementliste_aktuell
+# tests 33
+# pass 33
+# fail 0
+
+
+  1) e2e/elementliste-abgleich.staging.spec.ts:381:1 › Elementliste gegen Staging: Bericht je Element (gefunden / abweichend / nicht_pruefbar) 
+
+    Error: gefunden 1515, abweichend 833, nicht_pruefbar 0, freigegeben 36, zusaetzlich 101 (strict) → Exit 1
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m0[39m
+    Received: [31m1[39m
+
+      556 | 	// Fix-Loop F002 (b): kein Prüf-Datensatz (Trip, Vergleich, Ort, eigene Vorlage) darf das Laufende überleben.
+      557 | 	expect(leckBefunde, `Prüf-Reste nach dem Aufräumen:\n${leckBefunde.join('\n')}`).toEqual([]);
+    > 558 | 	expect(ende.exit, ende.meldung).toBe(0);
+          | 	                                ^
+      559 | });
+      560 |
+        at /home/hem/gregor_zwanzig/.claude/worktrees/delightful-rolling-muffin/frontend/e2e/elementliste-abgleich.staging.spec.ts:558:34
+
+    Error Context: test-results/elementliste-abgleich.stag-fe76d--abweichend-nicht-pruefbar-/error-context.md
+
+  Slow test file: e2e/elementliste-abgleich.staging.spec.ts (10.2m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 failed
+    e2e/elementliste-abgleich.staging.spec.ts:381:1 › Elementliste gegen Staging: Bericht je Element (gefunden / abweichend / nicht_pruefbar) 
+    not ok 3 - Tokens 150px/118px existieren; Beispielwert ohne Auslassungspunkte (doc-compliance-test)
+not ok 11 - \#3283 B1: Spaltenbreiten nach Soll-Bild, kein abgeschnittener Beispielwert (AC-1)
+# pass 51
+# fail 1
+
+=== Runde 3 (Adversary, lokal, Vite 5391, API Staging 8091) ===
+Playwright playwright.3510-wsw-umbruch-griff.staging.config.ts: 7 passed (13.1s) [setup, U-1, U-1-EN, U-2, U-3, G-1, U-4]
+Node-Tests was_steht_wo_karte, einstell_tabelle, etappen_strip_sortierbaustein: 82 passed
+Mutation hyphens:auto entfernt: U-1 und U-1-EN rot ("Mixed precipitation" bricht mitten im Wort um: „precipitatio / n“); Rueckspiel diff identisch.
+Mutation EN-Umschaltung entfernt: U-1-EN rot ("EN-Lauf ohne <html lang=en>"); Rueckspiel diff identisch.
+Profil danach: language=de.
