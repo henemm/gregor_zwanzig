@@ -1,0 +1,66 @@
+{
+  "verified_commit": "e3993ed846e3289c01549486ba6f2e1b38364a56",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "staging radar-alert mail",
+      "evidence": "Staging e3993ed, echte Radar-Alarm-Mail DE (Token c120d527) und EN (77940ef8) zugestellt; HTML enthaelt font-size:14px (Hinweiskasten)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "staging radar-alert mail",
+      "evidence": "Fusszeile font-size:13px in DE- und EN-Mail per IMAP gelesen",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "staging radar-alert mail",
+      "evidence": "Body traegt -webkit-text-size-adjust:100% in DE und EN",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "staging radar-alert mail",
+      "evidence": "radar_alert_mail_validator Exit 0 DE und EN (Klartext/Inhalt); Text-Goldens im CI gruen",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "staging radar-alert mail",
+      "evidence": "Groessen identisch in DE (gregor-test@) und EN (gregor-test+en@)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "n/a",
+      "evidence": "render_deviation_alert unveraendert (Diff), Kern-Tests gruen",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-11-28T21:03:38.451535+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Radar-Alarm-Mail DE+EN auf Staging zugestellt, Validator Exit 0, feste Groessen 14px/13px und text-size-adjust im HTML gemessen",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Radar-Alarm-Mail DE+EN auf Staging zugestellt, Validator Exit 0, feste Groessen 14px/13px und text-size-adjust im HTML gemessen",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-11-28T21:03:38.451535+00:00"
+    }
+  }
+}
