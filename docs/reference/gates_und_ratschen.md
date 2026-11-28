@@ -931,6 +931,13 @@ Startstand 2026-11-21: 457 Funde (`GO_SCHWELLE` ohne Bestand; ihre Wirksamkeit b
 Liste; am Ende von Schritt 6 ist sie leer. Grenzfälle werden durch Umbau oder Umbenennung aufgelöst,
 nie durch Nachsicht in der Erkennung.
 
+Stand 2026-11-28 (Scheibe D1, #3260): die Validatoren importieren `AMPEL_METRIC_IDS` und
+`OUTLOOK_FRIENDLY_CAPABLE` nicht mehr; `hoechststand` in `ein_katalog_ausnahmen.json` ist 406.
+Zweiter Zähler, derselbe Grundsatz: die benannten Renderer-Ausnahmen der Form-Prüfung
+(`RENDERER_AUSNAHMEN` in `.claude/hooks/_soll_aus_konfiguration.py`) zählt
+`tests/tdd/test_validator_genau_eine_form.py` über `HOECHSTSTAND_AUSNAHMEN` (aktuell 2, nur sinkend).
+Inhalt und Soll: `docs/reference/mail_validators.md`, Abschnitt „Eine Form je Stelle“.
+
 **Blinde Flecken (bekannt, musterbasiert):** Messwerte mit neutralem Namen (`x > 40`, `v`, `hours`), Schwellen
 über benannte Konstanten (`wind > STURM_AB`), Einzel-Nachschläge auf eine Kennung (`d["wind"]`, `.get("gust")`,
 TS/Go `obj['wind'] > 3`), per String-Verkettung oder zur Laufzeit gebaute Kennungen und Sammlungen sowie

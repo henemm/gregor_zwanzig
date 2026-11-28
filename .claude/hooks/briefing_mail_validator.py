@@ -851,8 +851,9 @@ def _soll_kompakt(text: str, s: dict, lang: str) -> list[str]:
     ascii_ = _soll_modul()._ASCII_KUERZEL
     zellen = [[(ascii_.get(k, k), wert) for k, wert in z]
               for z in _ausblick_zellen(_block_zeilen(text, ueberschrift))]
+    # #3260 S1d: eigenes Soll der Kompakt-Mail (ASCII, ``formen_kompakt``).
     return fehler + [m.replace("(Klartext)", "(Kompakt)") for m in _darstellung_meldungen(
-        "Ausblick", [zellen], s["ausblick"]["formen"], "Klartext", False)]
+        "Ausblick", [zellen], s["ausblick"]["formen_kompakt"], "Klartext", False)]
 
 
 _DATUM_RE = re.compile(r"(?m)^(\d{2})\.(\d{2})\.(\d{4})\s*$")

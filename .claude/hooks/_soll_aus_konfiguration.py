@@ -69,6 +69,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+import unicodedata
 from html import unescape
 from pathlib import Path
 
@@ -78,8 +79,7 @@ if str(_SRC) not in sys.path:
 
 from app.loader import _DERIVED_METRIC_RULES  # noqa: E402
 from app.metric_catalog import (  # noqa: E402
-    _METRICS, AMPEL_METRIC_IDS, OUTLOOK_FRIENDLY_CAPABLE, aggregation_label, standard_form,
-    zwei_formen_stellen,
+    _METRICS, aggregation_label, standard_form, zwei_formen_stellen,
 )
 from i18n import t  # noqa: E402
 from output.renderers.compare_hourly_metric_ids import (  # noqa: E402
@@ -101,10 +101,10 @@ _FEST = ("temperature", "precipitation", "rain_probability", "wind", "gust", "th
 #: -- Grundauswahl eines Trip-Altbestands Fall A (#1394, #3068).
 _TRIP_STANDARD = tuple(m.id for m in sorted(
     (m for m in _METRICS if m.trip_default_rank is not None), key=lambda m: m.trip_default_rank))
-#: Roh zeigt bereits ein Wort (Gewitter-Stufe, Niederschlagsart), keine Zahl.
-_ROH_WORT = frozenset({"thunder", "precip_type"})
-#: Zellformen der Darstellung (Spec §2 Punkt 3): Roh = Zahl, Einfach = Symbol/Wort oder Ampelpunkt.
-ZAHL, WORT, AMPEL = "zahl", "wort", "ampel"
+#: Zellformen der Darstellung (#3260 S1d): je Stelle genau eine (``soll_form``).
+ZAHL, WORT, SYMBOL, AMPEL, KOMPASS = "zahl", "wort", "symbol", "ampel", "kompass"
+#: Himmelsrichtungen (8 Punkte, EN und DE), von Hand.
+KOMPASS_RICHTUNGEN = ("N", "NE", "NO", "E", "O", "SE", "SO", "S", "SW", "W", "NW")
 #: Alle waehlbaren Spaltenkuerzel -- erkennt im Klartext auch eine Spalte zu viel.
 #: Das Kompaktformat ist reines ASCII ohne Gradzeichen (``compact._ASCII_MAP``:
 #: ``0°Line`` -> ``0Line``); diese Form ist dieselbe Spalte.
@@ -173,7 +173,10 @@ def ausblick_zellen(zeilen: list[str], mit_name: bool = False, namen: tuple | li
 # --------------------------------------------------------------------------- #
 _TAG_RE = re.compile(r"<[^>]+>")
 _AMPELPUNKT_RE = re.compile(r"<span[^>]*border-radius:\s*50%", re.IGNORECASE)
-_FORM_NAME = {ZAHL: "Zahl (Roh)", WORT: "Symbol/Wort (Einfach)", AMPEL: "Ampelpunkt (Einfach)"}
+_FORM_NAME = {ZAHL: "Zahl", WORT: "Wortstufe", SYMBOL: "Symbol", AMPEL: "Ampelpunkt",
+              KOMPASS: "Kompass"}
+#: Leer bzw. ohne Wert ("·" = trocken im Roh-Stundenverlauf): keine Form.
+_PLATZHALTER = ("–", "-", "—", "·")
 
 
 def zelltext(zelle: str, html: bool) -> str:
@@ -182,31 +185,113 @@ def zelltext(zelle: str, html: bool) -> str:
 
 
 def zellform(zelle: str, html: bool) -> str | None:
-    """Form einer Zelle: ``ampel`` / ``zahl`` / ``wort``; leer bzw. "–" = None."""
+    """Form einer Zelle (#3260 S1d, von Hand): ``ampel`` (Punkt), ``zahl``
+    (Ziffern), ``kompass`` (Himmelsrichtung), ``symbol`` (nur Bildzeichen wie
+    ⛅ ☀️), sonst ``wort``; leer bzw. Platzhalter = None."""
     if html and _AMPELPUNKT_RE.search(zelle):
         return AMPEL
     text = zelltext(zelle, html)
-    if not text or text in ("–", "-", "—"):
+    if not text or text in _PLATZHALTER:
         return None
-    return ZAHL if re.search(r"\d", text) else WORT
+    if re.search(r"\d", text):
+        return ZAHL
+    if text in KOMPASS_RICHTUNGEN:
+        return KOMPASS
+    if not any(c.isalpha() for c in text) and any(unicodedata.category(c) == "So" for c in text):
+        return SYMBOL
+    return WORT
 
 
 def darstellung_meldungen(was: str, tabellen: list, formen: dict, teil: str, html: bool) -> list[str]:
     """``tabellen``: je Tabelle eine Liste Zeilen aus (Spalte, Zelle). Meldet je
-    Tabelle und Spalte die erste Zelle in falscher Form, mit Spaltennamen."""
+    Tabelle und Spalte die erste Zelle in falscher Form, mit Spaltennamen und
+    genau einer Soll-Form; eine benannte Renderer-Ausnahme (``toleriert`` der
+    ``FormTabelle``, AC-10) laesst deren Ist-Form zusaetzlich durch."""
+    toleriert = getattr(formen, "toleriert", {})
     meldungen = []
     for i, zeilen in enumerate(tabellen):
         gemeldet: set[str] = set()
         for spalte, zelle in (paar for zeile in zeilen for paar in zeile):
-            erlaubt = (formen.get(spalte) or {}).get(teil)
+            soll = (formen.get(spalte) or {}).get(teil)
             form = zellform(zelle, html)
-            if erlaubt is None or form is None or form in erlaubt or spalte in gemeldet:
+            if soll is None or form is None or form == soll or spalte in gemeldet \
+                    or form == toleriert.get(spalte, {}).get(teil):
                 continue
             gemeldet.add(spalte)
-            soll = " oder ".join(_FORM_NAME[f] for f in erlaubt)
             meldungen.append(f"SOLL: Darstellung {was} ({teil}) {i + 1}: Spalte '{spalte}' soll "
-                             f"{soll} zeigen, zeigt {_FORM_NAME[form]} ('{zelltext(zelle, html)}')")
+                             f"{_FORM_NAME[soll]} zeigen, zeigt {_FORM_NAME[form]} "
+                             f"('{zelltext(zelle, html)}')")
     return meldungen
+
+
+# --------------------------------------------------------------------------- #
+# Soll-Form je Metrik, Stelle, Teil und Modus (#3260 S1d) -- von Hand aus
+# feat_3122 Teil A Nr. 4 (ADR-0127 Nr. 5: kein Produktimport)
+# --------------------------------------------------------------------------- #
+_AMPEL_GROESSEN = frozenset({"wind", "gust", "precipitation", "rain_probability"})
+_WOLKEN = frozenset({"cloud_total", "cloud_low", "cloud_mid", "cloud_high"})
+#: Gewitter: Ampelpunkt (HTML) bzw. Stufenwort (Text) nur an diesen Stellen.
+_GEWITTER_STELLEN = ("trip_stunden", "orte_uebersicht")
+#: Kompakt-Mail = ein reiner ASCII-Textteil (ADR-0124 Nachtrag 2026-11-24
+#: Nr. 6/9, Spec #722 ``_ascii``): ein Bildzeichen gibt es dort nicht, die
+#: Einfach-Form der Bewoelkung (feat_3122 Teil A Nr. 4 "Symbol") steht als
+#: Wortstufe. Von Hand, keine Renderer-Ausnahme (keine Abweichung).
+_KOMPAKT_STELLEN = ("trip_ausblick_kompakt",)
+
+#: AC-10: nachgewiesene Abweichungen des Renderers vom Soll. Das Soll bleibt;
+#: die Ausnahme laesst beim Pruefen der Zelle die Ist-Form zu. Nur schrumpfen
+#: (``HOECHSTSTAND_AUSNAHMEN`` in tests/tdd/test_validator_genau_eine_form.py).
+RENDERER_AUSNAHMEN = {
+    "gewitter_roh_html_trip_stunden": {
+        "stelle": "trip_stunden", "metrik": "thunder", "teil": "HTML", "modus": "roh",
+        "ist": WORT, "issue": "#3515"},
+    "gewitter_roh_html_orte_uebersicht": {
+        "stelle": "orte_uebersicht", "metrik": "thunder", "teil": "HTML", "modus": "roh",
+        "ist": WORT, "issue": "#3515"},
+}
+
+
+class FormTabelle(dict):
+    """Spalte -> {"HTML": Form, "Klartext": Form}; ``toleriert`` traegt die
+    benannten Renderer-Ausnahmen je Spalte und Teil (AC-10)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.toleriert: dict[str, dict[str, str]] = {}
+
+
+def soll_form(mid: str, stelle: str, einfach: bool) -> dict | None:
+    """Genau eine Form je Teil; ``None`` = an dieser Stelle ungeprueft
+    (Niederschlagsart, Gewitter ausserhalb ``_GEWITTER_STELLEN``)."""
+    if mid == "thunder":
+        return {"HTML": AMPEL, "Klartext": WORT} if stelle in _GEWITTER_STELLEN else None
+    if mid == "precip_type":
+        return None
+    if not einfach:
+        return {"HTML": ZAHL, "Klartext": ZAHL}
+    if mid in _AMPEL_GROESSEN:
+        return {"HTML": AMPEL, "Klartext": WORT}
+    if mid in _WOLKEN and stelle in _KOMPAKT_STELLEN:
+        return {"HTML": WORT, "Klartext": WORT}
+    if mid in _WOLKEN or (mid == "sunshine" and stelle == "trip_stunden"):
+        return {"HTML": SYMBOL, "Klartext": SYMBOL}
+    if mid == "sunshine":
+        return {"HTML": WORT, "Klartext": WORT}
+    if mid == "wind_direction":
+        return {"HTML": KOMPASS, "Klartext": KOMPASS}
+    return {"HTML": ZAHL, "Klartext": ZAHL}
+
+
+def _form_eintragen(tabelle: FormTabelle, spalte: str, mid: str, stelle: str, einfach: bool) -> None:
+    """Soll-Form der Spalte (erste gewinnt) samt passender Renderer-Ausnahmen."""
+    form = soll_form(mid, stelle, einfach)
+    if form is None or spalte in tabelle:
+        return
+    tabelle[spalte] = form
+    modus = "einfach" if einfach else "roh"
+    for a in RENDERER_AUSNAHMEN.values():
+        if a["stelle"] == stelle and a["metrik"] == mid and a["modus"] in (None, modus):
+            tabelle.toleriert.setdefault(spalte, {})[a["teil"]] = a["ist"]
 
 
 def _waehlbar(mid: object) -> bool:
@@ -313,46 +398,28 @@ def _trip_stundenspalten(liste: list[dict]) -> list[str]:
 
 
 def _formen_stunden(liste: list[dict]) -> dict[str, dict]:
-    """Spalte -> erlaubte Zellformen je Teil (``None`` = nicht pruefbar).
-    Gewollte Ausnahmen (Spec §2 Punkt 3): Ampel-faehige Groessen
-    (``AMPEL_METRIC_IDS``: Wind, Boeen, Regen, Regen-W.) zeigen im HTML die
-    Ampel (``use_friendly_format``, #814), im Klartext folgt die Form dem
-    ``format_mode``: Einfach = Wortstufe, Roh = Zahl (#435, #3156); Gewitter zeigt
-    roh schon das Stufenwort (Klartext in beiden Formen gleich); die
+    """Spalte -> genau eine Zellform je Teil (Etappen- und Nachttabelle,
+    #3260 S1d, ``soll_form``); Einfach = ``format_mode`` nicht roh. Die
     verschmolzene Windrichtung hat keine eigene Spalte (#435)."""
-    formen: dict[str, dict] = {}
+    formen = FormTabelle()
     for e in liste:
         mid = e["metric_id"]
-        if mid == "precip_type" or mid in NO_HOURLY_COLUMN_METRIC_IDS:
+        if mid in NO_HOURLY_COLUMN_METRIC_IDS:
             continue
-        if mid in AMPEL_METRIC_IDS:
-            html = (AMPEL,) if e.get("use_friendly_format", True) else (ZAHL,)
-            # #3156: Klartext wie ``helpers.fmt_val`` (Einfach -> Wortstufe).
-            klartext: tuple | None = (WORT,) if _modus(e) == "simplified" else (ZAHL,)
-        elif mid == "thunder":
-            html, klartext = ((AMPEL,) if _modus(e) != "raw" else (ZAHL, WORT)), None
-        else:
-            einfach = _modus(e) != "raw"
-            html, klartext = ((WORT, AMPEL), (WORT,)) if einfach else ((ZAHL,), (ZAHL,))
-        formen.setdefault(_REG[mid].col_label, {"HTML": html, "Klartext": klartext})
+        _form_eintragen(formen, _REG[mid].col_label, mid, "trip_stunden", _modus(e) != "raw")
     return formen
 
 
-def _formen_ausblick(ids: list[str], einfach: dict) -> dict[str, dict]:
-    """Ausblick: Einfach nur fuer ``OUTLOOK_FRIENDLY_CAPABLE`` (Visibility,
-    Temperatur ohne Einfach-Form, #814 AC-5); Gewitter zeigt roh schon das
-    Stufenwort und wird nicht geprueft."""
-    formen: dict[str, dict] = {}
+def _formen_ausblick(ids: list[str], einfach: dict, stelle: str) -> dict[str, dict]:
+    """Ausblick (``trip_ausblick``/``orte_ausblick``): genau eine Form je Teil;
+    Gewitter und Niederschlagsart ungeprueft (``soll_form``)."""
+    formen = FormTabelle()
     for m in ids:
-        if m in _ROH_WORT:
-            continue
-        an = m in OUTLOOK_FRIENDLY_CAPABLE and einfach.get(m)
-        formen[_REG[m].col_label] = ({"HTML": (WORT, AMPEL), "Klartext": (WORT,)} if an
-                                     else {"HTML": (ZAHL,), "Klartext": (ZAHL,)})
+        _form_eintragen(formen, _REG[m].col_label, m, stelle, bool(einfach.get(m)))
     return formen
 
 
-def _ausblick_spalten(ids: list[str] | None, formate: object) -> dict:
+def _ausblick_spalten(ids: list[str] | None, formate: object, stelle: str) -> dict:
     if ids is None:
         temp = _REG["temperature"].col_label
         html = [f"{temp} {aggregation_label(a, 'de')}" for a in ("min", "max")]
@@ -360,9 +427,12 @@ def _ausblick_spalten(ids: list[str] | None, formate: object) -> dict:
                 "klartext": [_REG[m].col_label for m in _FEST], "darstellung": {}, "formen": {}}
     labels = [_REG[m].col_label for m in ids]
     einfach = {m: bool(v) for m, v in (formate or {}).items()} if isinstance(formate, dict) else {}
-    return {"fest": False, "html": labels, "klartext": labels,
-            "darstellung": {m: "einfach" if einfach.get(m) else "roh" for m in ids},
-            "formen": _formen_ausblick(ids, einfach)}
+    spalten = {"fest": False, "html": labels, "klartext": labels,
+               "darstellung": {m: "einfach" if einfach.get(m) else "roh" for m in ids},
+               "formen": _formen_ausblick(ids, einfach, stelle)}
+    if stelle == "trip_ausblick":  # Trip-Kompakt-Mail (ASCII, ``_KOMPAKT_STELLEN``)
+        spalten["formen_kompakt"] = _formen_ausblick(ids, einfach, "trip_ausblick_kompakt")
+    return spalten
 
 
 def _altformat_folge(metrics: list) -> list[dict]:
@@ -686,7 +756,8 @@ def trip_soll(trip: dict, report: str = "evening") -> dict:
         "ausblick_an_kompakt": ausblick_an,
         # #3155 (AC-12): in welchen Briefings der Ausblick laut Konfiguration steht.
         "ausblick_briefings": tuple(r for r in _REPORTS if briefings[r]),
-        "ausblick": None if ids == [] else _ausblick_spalten(ids, _ausblick_formate(dc, ids)),
+        "ausblick": None if ids == [] else _ausblick_spalten(ids, _ausblick_formate(dc, ids),
+                                                             "trip_ausblick"),
         # #3047 Runde 7 (B-V1): Etappendaten verankern die Zahl der Ausblick-
         # Zeilen (``ausblick_zeilen_trip``) am Datum der Mail.
         "etappen_daten": [s["date"] for s in trip.get("stages") or []
@@ -756,22 +827,25 @@ def _stuendlich(mid: object) -> bool:
 
 
 def _orte_formen(dc: dict, paare: list[tuple[str, str]] | None, lang: str) -> dict[str, dict]:
-    """#3047 Runde 7 (B-V3): erlaubte Zellform je Zeile der Vergleichstabelle.
-    Einfach (``channel_layouts.email``, erster eingeschalteter Eintrag je
-    Kennung, nur bei mehr als einer Darstellung): HTML Ampelpunkt bzw.
-    Wort, Klartext Wort. Sonst Roh = Zahl. Ausnahmen wie im Trip: Gewitter und
-    Niederschlagsart zeigen roh ein Wort, die Windrichtung eine Himmelsrichtung
-    -- ungeprueft."""
+    """#3047 Runde 7 (B-V3), #3260 S1d: genau eine Zellform je Zeile der
+    Vergleichstabelle (``soll_form``, Stelle ``orte_uebersicht``); Einfach laut
+    ``formats.email`` der Tabelle (``_orte_einfach``)."""
+    formen = FormTabelle()
     if not paare:
-        return {}
+        return formen
     einfach = set(_orte_einfach(dc, paare, lang))
-    formen: dict[str, dict] = {}
     for label, (m, _a) in zip(_uebersicht_labels(paare, lang), paare):
-        if label in einfach:
-            html = (AMPEL,) if m in AMPEL_METRIC_IDS else (WORT, AMPEL)
-            formen[label] = {"HTML": html, "Klartext": (WORT,)}
-        elif m not in _ROH_WORT and m != "wind_direction":
-            formen[label] = {"HTML": (ZAHL,), "Klartext": (ZAHL,)}
+        _form_eintragen(formen, label, m, "orte_uebersicht", label in einfach)
+    return formen
+
+
+def _orte_stunden_formen(dc: dict, stunden_ids: list[str]) -> dict[str, dict]:
+    """#3260 S1d (AC-1/AC-2): genau eine Zellform je Spalte des Orte-
+    Stundenverlaufs; Einfach laut ``formats.hourly`` der Tabelle."""
+    formen = FormTabelle()
+    for m in stunden_ids:
+        _form_eintragen(formen, _REG[m].col_label, m, "orte_stunden",
+                        _form(dc, m, "hourly") == "simplified")
     return formen
 
 
@@ -946,7 +1020,7 @@ def _orte_aus_tabelle(dc: dict, grundpaare: list[tuple[str, str]] | None) -> tup
     grund = orte_standardzeilen() if grundpaare is None else grundpaare
     grund_ids = list(dict.fromkeys(m for m, _a in grund))
     paare = _orte_paare_aus_folge(_tabellen_folge(dc, grund_ids, "email", "compare"), grund)
-    stunden = [_REG[m].col_label for m in _tabellen_folge(dc, grund_ids, "hourly", "compare")
+    stunden = [m for m in _tabellen_folge(dc, grund_ids, "hourly", "compare")
                if _stuendlich(m) and m not in HOURLY_MERGE_ONLY_METRIC_IDS]
     return paare, _tabellen_folge(dc, grund_ids, "outlook", "compare"), stunden
 
@@ -958,7 +1032,8 @@ def orte_soll(preset: dict, lang: str = "de", ortsnamen: dict | None = None) -> 
     # #3237: Tabelle zuerst; ohne ``rows`` die Grundauswahl-Tabelle (keine
     # Zeile: alles an) -- ``channel_layouts``/``channel_active_metrics``/
     # ``outlook_metrics``/``hourly_metrics`` wirken nicht.
-    paare, ids, stunden = _orte_aus_tabelle(dc, grundpaare)
+    paare, ids, stunden_ids = _orte_aus_tabelle(dc, grundpaare)
+    stunden = [_REG[m].col_label for m in stunden_ids]
     an = orte_ausblick_briefings(preset)
     briefings = tuple(r for r in _REPORTS if an[r])
     stunden_an = preset.get("hourly_enabled", True) is not False and stunden != []
@@ -990,12 +1065,14 @@ def orte_soll(preset: dict, lang: str = "de", ortsnamen: dict | None = None) -> 
         "ausblick_zeilen": (2, 3) if fenster[0] > fenster[1] else (3,),
         "stunden_an": stunden_an,
         "stunden": stunden if stunden_an else [],
+        "stunden_formen": _orte_stunden_formen(dc, stunden_ids),
         # #3155 (AC-12): Ausblick je Briefing aus der EINEN Regel;
         # ``ausblick_an`` = in irgendeinem Briefing, der Validator setzt es
         # je Briefing der Mail (``ausblick_im_briefing``).
         "ausblick_briefings": briefings,
         "ausblick_an": bool(briefings),
-        "ausblick": None if ids == [] else _ausblick_spalten(ids, _ausblick_formate(dc, ids)),
+        "ausblick": None if ids == [] else _ausblick_spalten(ids, _ausblick_formate(dc, ids),
+                                                             "orte_ausblick"),
         # #3059: E-Mail-Format der Orte steht in ``display_config`` (wie
         # ``telegram_style``); fehlend oder unbekannt = ausfuehrlich.
         "email_format": orte_email_format(preset),

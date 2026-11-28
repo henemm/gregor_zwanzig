@@ -1475,6 +1475,7 @@ def pruefe_soll(msg, soll: dict, lang: str = "de", briefing: "str | None" = None
     fehler += _soll_ausblick_zeilen(body, lang, ausblick_je_ort, len(html[1]), soll)
     fehler += _soll_darstellung_uebersicht(body, plain, lang, soll, set(html[1]))
     fehler += _soll_stundenzeilen(stunden_alle, soll)
+    fehler += _soll_darstellung_stunden(body, plain, lang, soll)
     fehler += _soll_hinweis_warnungen(body, plain, lang, soll)
     fehler += _soll_zieltag(plain, lang, soll) + _soll_ampel_orte(body, lang, soll)
     fehler += _soll_ortsabschnitte(plain, lang, soll, html[1], fehlerorte)
@@ -1689,6 +1690,57 @@ def _soll_darstellung_uebersicht(body: str, plain: str, lang: str, soll: dict, b
     return (m.darstellung_meldungen("Vergleichstabelle", [_uebersicht_html_zellen(body, lang)], formen,
                                     "HTML", True)
             + m.darstellung_meldungen("Vergleichstabelle", [[z for b in klartext for z in b]], formen,
+                                      "Klartext", False))
+
+
+def _ohne_richtung(spalte: str, zelle: str, m) -> str:
+    """Wind-Zelle ohne angehaengte Himmelsrichtung: die Richtung zaehlt nicht
+    gegen die Wind-Form (#3260 S1d, AC-1)."""
+    if spalte != m._REG["wind"].col_label:
+        return zelle
+    return re.sub(r"\s+(?:" + "|".join(m.KOMPASS_RICHTUNGEN) + r")\s*$", "", zelle)
+
+
+def _html_stunden_zellen(body: str, lang: str, m) -> List[list]:
+    """Je Ort die Stundenzeilen als [(Spalte, rohe Zelle), ...] (ohne Zeit)."""
+    tabellen, vorkommen = [], {}
+    for name in extract_locations(body, lang):
+        nr = vorkommen.get(name, 0)
+        vorkommen[name] = nr + 1
+        roh = _find_location_hour_table(body, name, nr, lang, roh=True)
+        if roh is None:
+            continue
+        kopf = [unescape(re.sub(r"<[^>]+>", "", k)).strip()
+                for k in re.findall(r"<th[^>]*>(.*?)</th>", roh, re.DOTALL)][1:]
+        tabellen.append([[(k, _ohne_richtung(k, z, m)) for k, z in zip(kopf, _TD_ROH_RE.findall(r)[1:])]
+                         for r in _TR_RE.findall(roh) if _TD_ROH_RE.search(r)])
+    return tabellen
+
+
+def _klartext_stunden_zellen(plain: str, m) -> List[list]:
+    """Je Ort die Klartext-Stundenzeilen als [(Kuerzel, Wert), ...]; der Wert
+    reicht bis zum naechsten Kuerzel ("Gust sehr stark", "Rain" != "Rain%")."""
+    tabellen, vorher = [], False
+    for zeile in plain.splitlines():
+        stunde = bool(_STUNDE_RE.match(zeile))
+        if stunde:
+            if not vorher:
+                tabellen.append([])
+            tabellen[-1].append([(k, _ohne_richtung(k, w, m)) for k, w in m.ausblick_zellen([zeile])[0]])
+        vorher = stunde
+    return tabellen
+
+
+def _soll_darstellung_stunden(body: str, plain: str, lang: str, soll: dict) -> List[str]:
+    """#3260 S1d (AC-1/AC-2): genau eine Zellform je Spalte des Orte-
+    Stundenverlaufs, im HTML und im Klartext (``stunden_formen``)."""
+    formen = soll.get("stunden_formen") or {}
+    if not soll.get("stunden_an") or not formen:
+        return []
+    m = _soll_modul()
+    return (m.darstellung_meldungen("Stundenverlauf", _html_stunden_zellen(body, lang, m), formen,
+                                    "HTML", True)
+            + m.darstellung_meldungen("Stundenverlauf", _klartext_stunden_zellen(plain, m), formen,
                                       "Klartext", False))
 
 
