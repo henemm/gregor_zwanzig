@@ -4,7 +4,9 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Iterable, Optional
 
-from app.ampel import ampel_schaerfe, ampel_stufe, faerbt_an, gelb_oder_schlechter
+from app.ampel import (
+    ampel_schaerfe, ampel_stufe, faerbt_an, gelb_oder_schlechter, schwellen_aus_ampel,
+)
 from utils.ascii_fold import fold_ascii
 
 from output.tokens.dto import (
@@ -363,8 +365,18 @@ def _fire(fc: NormalizedForecast) -> list[Token]:
     return out
 
 
+def _sd_null_form(val: float, *, ampel: dict) -> bool:
+    """Issue #2799 S7a3a, Regel C: ``SD`` steht als Null-Form ``SD-``, wenn
+    die Vorlage fuer die Schneehoehe Grenzen hat und die Stufe gruen ist; ohne
+    Grenze bleibt der Wert wie bisher (kein ``@h``, Tageswert = Maximum)."""
+    metrik = ampel_metrik_je_kuerzel("SD")
+    if not metrik or not schwellen_aus_ampel(ampel, metrik):
+        return False
+    return not gelb_oder_schlechter(ampel, metrik, val)
+
+
 def _wintersport(day: DailyForecast, by_sym: dict[str, MetricSpec],
-                 rt: ReportType) -> list[Token]:
+                 rt: ReportType, *, ampel: dict) -> list[Token]:
     pairs = [
         # Issue #1435 E3b: Kuerzel aus dem Wetter-Register (SD/NS/SL); das
         # '24+'-Suffix beim Neuschnee bleibt Grammatik (24-Stunden-Fenster).
@@ -390,7 +402,8 @@ def _wintersport(day: DailyForecast, by_sym: dict[str, MetricSpec],
             else:
                 if val < spec.threshold:
                     continue
-        out.append(Token(sym, render_int(val), "wintersport", PRIORITY[sym]))
+        wert = "-" if sym == "SD" and _sd_null_form(val, ampel=ampel) else render_int(val)
+        out.append(Token(sym, wert, "wintersport", PRIORITY[sym]))
     return out
 
 
@@ -615,7 +628,7 @@ def build_token_line(
     tokens.extend(_fire(forecast))
     # Issue #1450: kein Profil-Gate mehr -- Wintersport-Token entstehen wie
     # jeder andere Block, Sichtbarkeit steuert allein _visible() je Symbol.
-    tokens.extend(_wintersport(today, by_sym, report_type))
+    tokens.extend(_wintersport(today, by_sym, report_type, ampel=ampel))
 
     # Friendly-format companion tokens (custom symbols only).
     handled = {t.symbol for t in tokens}

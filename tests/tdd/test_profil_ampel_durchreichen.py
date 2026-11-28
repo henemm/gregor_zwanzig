@@ -199,6 +199,8 @@ def test_vergleich_stundenzeilen_mit_ampel_sind_dieselben_wie_heute(ampel):
         "temperature", "thunder", "uv_index", "visibility", "wind",
         # #2799 S7a2 (AC-11): Orte-Stunden faerben Bewoelkung, tiefe Wolken, Taupunkt
         "cloud_total", "cloud_low", "dewpoint",
+        # #2799 S7a3a (AC-2): Orte-Stunden faerben Schneehoehe
+        "snow_depth",
     }
 
 
@@ -208,7 +210,9 @@ def test_vergleich_uebersichtszeilen_mit_ampel_sind_dieselben_wie_heute():
     # #2799 S7a2 (AC-11): dazu Sonnenstunden, Bewoelkung, tiefe Wolken, Taupunkt
     assert mit_sev == [
         "temp_max", "wind_max", "precip_sum", "pop_max", "thunder_max",
-        "sunny_hours", "cloud_avg", "uv_max", "visibility_min", "temp_min", "gust_max",
+        # #2799 S7a3a (AC-2): Schneehoehe in der Orte-Uebersicht
+        "sunny_hours", "cloud_avg", "uv_max", "visibility_min", "snow_depth_cm",
+        "temp_min", "gust_max",
         "cloud_low_avg", "dewpoint_avg",
     ]
 

@@ -344,7 +344,7 @@ Emoji-Kurznamens.
 | **Severity-Ampel** 🟢🟡🟠🔴 | wind, gust, precip, pop | Ampelpunkt nach Profil-Ampel des Abos (seit #2792 S1c-4b) | Zahl + Einheit; bei gespeichertem `format_mode="simplified"` die Wortstufe (pop seit #3156: Skala 25/50/75 wie Orts-Vergleich und Ausblick) | Zahl + Einheit, **keine Markierung** | Zahl + Einheit | Nur HTML hat Ampel. Die Menge ist `metric_catalog.AMPEL_METRIC_IDS` (abgeleitet aus `STELLEN_ZWEI_FORMEN`, E-Mail-Stelle, plus Ampel-Schwellen; #3156); im Orts-Vergleich zeigt Einfach bei allen vier den Ampelpunkt. **CAPE trägt keine Farbe** (nackte Zahl, nie „–“) |
 | **Wetterbild-Piktogramm** | cloud_total, cloud_low, cloud_mid, cloud_high, sunshine | Emoji (☀️🌤️⛅🌥️☁️) | Emoji (gleich) | Zahl | Zahl | Emoji in Einfach (HTML+Plain), Zahl in Roh — unverändert seit #435 |
 | **Severity-Ampel** 🟢🟡🟠🔴 | thunder | Ampelpunkt (NONE=grün, LOW=gelb, MED=orange, HIGH=rot); **keine Aussage (`None`) = „–"** | deutsches Wort (kein / leicht / mittel / hoch) | deutsches Wort | deutsches Wort | Seit #1491 reguläre Ampel-Spalte: kein ⚡, kein „mögl." mehr. „–" heißt ausschließlich „keine Aussage", nie „keine Gefahr" (`thunder_ampel_band()` liefert für `None` bewusst `None`). Die Gewitter-Pille im Prosa-Block (Zeile 87) behält ihr ⚡ — sie ist nicht Teil der Spalte. 🔴 **Nur die Trip-Stundentabelle zeigt bei `NONE` einen grünen Punkt** — die Übersichtsmatrix des **Orts-Vergleichs** lässt `NONE` bewusst **unmarkiert** (`compare_html._sev_thunder` liefert dort `None`). Bewusste Unterscheidung, kein Versehen: die Trip-Tabelle listet jede Stunde und braucht die Aussage „geprüft, ruhig"; die Vergleichsmatrix zeigt Tageswerte und würde sonst flächig grün markiert. Ein Umbau, der `NONE` über die geteilte Bandzuordnung laufen lässt, kippt das still um (passiert in #1491, korrigiert in `99da3131`) |
-| **Zahl (kein Modus-Unterschied)** | visibility, temperature, wind_chill, dewpoint, humidity, pressure, uv_index, freezing_level, snowfall_limit, snow_depth, fresh_snow | Zahl + Einheit | Zahl + Einheit | Zahl + Einheit | Zahl + Einheit | Unverändert in beiden Modi |
+| **Zahl (kein Modus-Unterschied)** | visibility, temperature, wind_chill, dewpoint, humidity, pressure, uv_index, freezing_level, snowfall_limit, snow_depth, fresh_snow | Zahl + Einheit | Zahl + Einheit | Zahl + Einheit | Zahl + Einheit | Unverändert in beiden Modi; Zelltönung nach Abo-Ampel (snow_depth seit #2799 S7a3a, 0 cm als „–“ getönt) |
 | **Wort (kein Modus-Unterschied, seit #3139)** | precip_type | Wort der Nutzersprache (Regen / Schnee / Mischniederschlag / Eisregen; EN Rain / Snow / Mixed precipitation / Freezing rain) | gleich | gleich | gleich | Keine Ampel. Fehlender oder unbekannter Wert `–`. Quelle `precip_type_label()` in `src/output/metric_format.py`, geteilt mit Telegram und Orts-Vergleich |
 
 ### Best-Practice-Schwellen (Ampelpunkte für Severity-Metriken)
@@ -421,6 +421,16 @@ Trip-Stundentabelle bleibt ungefärbt (Bestandsausnahme `stundentabelle`, die Sp
 die Direktstrahlung), ebenso die Telegram-Stundenzeilen; die Sonnen-Pille färbt die Tagessumme.
 Alarm bleibt für alle vier stumm (ADR-0010, `alarm_ab` = nie). Spec:
 `docs/specs/modules/feat_2799_s7a2_ampel_aktivierung.md`.
+
+### Ampel-Metrik Schneehöhe seit #2799 S7a3a
+
+`snow_depth` gehört zu `AMPEL_LESER`, ohne Bestandsausnahme: Trip-Stundentabelle (Spalte
+„SnowH“), Orte-Übersicht (Tageswert), Orte-Stunden und Ausblick tragen die Stufe der Abo-Vorlage
+(Grenze „unten“, `Wert < Grenze`: Skitouren 15/30/50 cm, Wintersport 10/20/40 cm, übrige Vorlagen
+ohne Grenze, also ungefärbt). Eine Schneehöhen-Pille gibt es nicht. **0 cm:** die Zelle zeigt den
+Text „–“, wird aber nach der Stufe getönt (unter Skitouren rot, 0 < 15); die Tönung hängt am Wert,
+nicht am Text. Fehlt der Wert (`None`), bleibt die Zelle neutral. Alarm bleibt stumm (kein
+`AmpelFeld`, folgt in S7c2). Spec: `docs/specs/modules/feat_2799_s7a3a_schneehoehe.md`.
 
 ### Windrichtung: Färbung nach Gegenwind bzw. Sektor (seit Issue #3228, 2026-11-20)
 

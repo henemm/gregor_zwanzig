@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
+from tests.helpers.ampel_allgemein import AMPEL_ALLGEMEIN
 from tests.helpers.avalanche_report_support import notice, parse_alert
 
 UTC = timezone.utc
@@ -208,7 +209,8 @@ def test_ac21_wintersport_baut_kein_av_token_mehr_auch_nicht_bei_sichtbarer_metr
 
     day = DailyForecast(avalanche_level=4, snow_depth_cm=80.0)
     tokens = _wintersport(day, {"AV": MetricSpec(symbol="AV", enabled=True),
-                                "SD": MetricSpec(symbol="SD", enabled=True)}, "evening")
+                                "SD": MetricSpec(symbol="SD", enabled=True)}, "evening",
+                          ampel=AMPEL_ALLGEMEIN)
 
     symbole = [t.symbol for t in tokens]
     assert "SD" in symbole, "Gegenprobe: die uebrigen Wintersport-Token funktionieren weiter"
@@ -219,7 +221,8 @@ def test_ac21_wintersport_ohne_av_spec_baut_ebenfalls_kein_av_token():
     from output.tokens.builder import _wintersport
     from output.tokens.dto import DailyForecast
 
-    tokens = _wintersport(DailyForecast(avalanche_level=3, snow_depth_cm=10.0), {}, "morning")
+    tokens = _wintersport(DailyForecast(avalanche_level=3, snow_depth_cm=10.0), {}, "morning",
+                          ampel=AMPEL_ALLGEMEIN)
 
     assert all(t.symbol != "AV" for t in tokens)
 

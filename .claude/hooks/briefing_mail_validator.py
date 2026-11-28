@@ -1141,7 +1141,7 @@ def _soll_kachelfolge(teile: dict, s: dict, lang: str) -> list[str]:
 #: ``faerbt_an("stundentabelle", …)`` sichert die pytest-Ratsche
 #: ``test_ac10_validator_prueft_genau_die_stundentabellen_menge`` (keine Drift).
 _AMPEL_SPALTEN = ("temperature", "wind", "gust", "precipitation", "rain_probability",
-                  "visibility", "cloud_total", "cloud_low", "dewpoint")
+                  "visibility", "cloud_total", "cloud_low", "dewpoint", "snow_depth")
 
 
 def _etappen_tabellen_attrs(html: str, lang: str) -> list[tuple[list, list]]:

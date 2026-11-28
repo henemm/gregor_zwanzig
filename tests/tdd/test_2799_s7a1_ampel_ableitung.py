@@ -66,6 +66,11 @@ SOLL_AUSNAHMEN = {
 
 #: In der Trip-Stundentabelle (Roh-Modus) getoente Metriken (Nachtrag S7a1;
 #: seit #2799 S7a2 dazu Bewoelkung, tiefe Wolken, Taupunkt).
+#: #2799 S7a3a: gefaerbte Metriken, die in der Vorlage "allgemein" KEINE Grenze
+#: haben und im Extremwert-Szenario daher nie getoent sind. Schneehoehe: ihre
+#: Toenung pruefen die Tests in ``test_2799_s7a3a_schneehoehe.py``.
+OHNE_GRENZE_IN_ALLGEMEIN = frozenset({"snow_depth"})
+
 HEUTE_GETOENT_STUNDENTABELLE = frozenset({
     "temperature", "wind", "gust", "precipitation", "rain_probability", "visibility",
     "cloud_total", "cloud_low", "dewpoint",
@@ -629,11 +634,15 @@ def test_ratsche_stundentabelle_heute_getoente_menge(monkeypatch):
 
 
 def test_ratsche_stundentabelle_toenung_folgt_faerbt_an(monkeypatch):
-    """Die gerenderte Toenung der Stundentabelle ist genau ``faerbt_an``."""
+    """Die gerenderte Toenung der Stundentabelle ist genau ``faerbt_an``
+    (ohne die benannten Metriken ohne Grenze in "allgemein")."""
     from app.ampel import faerbt_an
 
     getoent = _getoente_stundenspalten(monkeypatch)
-    soll = {m for m in FOLGE if faerbt_an("stundentabelle", m)}
+    # Ausnahme benannt, keine Filterung nach Schwellen -- eine neue Metrik
+    # faellt nicht still aus der Ratsche.
+    soll = {m for m in FOLGE if faerbt_an("stundentabelle", m)} - OHNE_GRENZE_IN_ALLGEMEIN
+    assert faerbt_an("stundentabelle", "snow_depth")
     assert getoent == soll == HEUTE_GETOENT_STUNDENTABELLE, (getoent, soll)
 
 
