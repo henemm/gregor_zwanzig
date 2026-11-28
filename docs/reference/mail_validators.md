@@ -168,8 +168,9 @@ das Soll ab — nur aus der Datei und dem statischen Register (`col_label`,
   Spalte** (Stunden-, Nacht-, Ausblick-Tabelle, HTML und Klartext): Roh = Zahl,
   Einfach = Symbol/Wort oder Ampelpunkt. Gewollte Ausnahmen (Spec §2 Punkt 3):
   Wind/Böen/Regen/Regen-W. zeigen Einfach im HTML als Ampelpunkt (#814), im
-  Klartext als Wortstufe (Regen-W. Skala 25/50/75, #435/#3156); Gewitter zeigt roh schon das Stufenwort (im Klartext und im
-  Ausblick ungeprüft); Visibility/Temperatur haben im Ausblick keine
+  Klartext als Wortstufe (Regen-W. Skala 25/50/75, #435/#3156); Gewitter: HTML Ampelpunkt, Klartext Stufenwort, in Roh und Einfach
+  gleich, nur in Trip-Etappen und Orte-Übersicht geprüft (Ausblick ungeprüft; Roh-HTML-Abweichung
+  des Renderers: Abschnitt „Eine Form je Stelle“); Visibility/Temperatur haben im Ausblick keine
   Einfach-Form (immer Zahl); die verschmolzene Windrichtung hat keine eigene
   Spalte (#435). Die Meldung nennt Tabelle und Spalte („Darstellung
   Etappen-Stundentabelle (Klartext) 1: Spalte 'Cloud' soll Symbol/Wort
@@ -514,6 +515,51 @@ bzw. `--only compare`, Zeilen `Token fuer diesen Lauf: …` und `Soll Windrichtu
 Tag-Betreff aus `staging_mail_pruefen.py` haben kein festes Soll; dort kein `--windrichtung`.
 
 Nachweis ohne Netz: `tests/tdd/test_feat_3228_windrichtung_validatoren.py`.
+
+## Eine Form je Stelle — Soll je Zelle (#3260 Scheibe D1, ADR-0127)
+
+Nur mit `--konfig`. Je Stelle und Zelle
+erwarten die Validatoren **genau eine** Darstellungsform, abhängig von Einstellung
+Einfach (nicht roh) bzw. Roh. Die Soll-Tabelle ist im Prüfcode **von Hand** geschrieben
+(`soll_form()` in `_soll_aus_konfiguration.py`, aus `feat_3122` Teil A Nr. 4), kein Import aus
+dem Produkt. Klassen der Zellform (`zellform()`): `ampel` (Punkt, `border-radius:50%`),
+`zahl` (Ziffern), `kompass` (Himmelsrichtung DE/EN), `symbol` (nur Bildzeichen), sonst `wort`;
+leer oder Platzhalter (`–`, `-`, `—`, `·`) = keine Form, ungeprüft.
+
+| Metrik | Stelle | Einfach HTML | Einfach Klartext | Roh (HTML + Klartext) |
+|---|---|---|---|---|
+| Wind, Böen, Niederschlag, Regenwahrscheinlichkeit | Trip-Etappe, Nacht, Orte-Stunden, Orte-Übersicht, Ausblick | Ampelpunkt | Wort | Zahl |
+| Gewitter | Trip-Etappe, Orte-Übersicht | Ampelpunkt | Wort | wie Einfach (HTML-Ausnahme, siehe unten) |
+| Gewitter | Ausblick, Kompakt | ungeprüft | ungeprüft | ungeprüft |
+| Bewölkung | Trip-Etappe, Nacht, Orte-Stunden, Orte-Übersicht, Ausblick (Vollformat) | Symbol | Symbol | Zahl |
+| Bewölkung | Ausblick Kompakt (ASCII) | Wort | Wort | Zahl |
+| Sonnenstunden | Trip-Etappe, Nacht | Symbol | Symbol | Zahl |
+| Sonnenstunden | Orte-Stunden, Orte-Übersicht, Ausblick | Wort | Wort | Zahl |
+| Windrichtung | eigene Spalte bzw. Übersicht | Kompass | Kompass | Zahl |
+| übrige Metriken (z. B. Temperatur, Sicht, UV) | alle | Zahl | Zahl | Zahl |
+| Niederschlagsart | alle | ungeprüft | ungeprüft | ungeprüft |
+
+- **Genau eine Form:** `darstellung_meldungen()` meldet je Tabelle und Spalte die erste Zelle in
+  falscher Form. Die Meldung nennt genau eine Soll-Form ohne „oder“, z. B.
+  „SOLL: Darstellung Etappen-Stundentabelle (HTML) 1: Spalte 'Wind' soll Ampelpunkt zeigen, zeigt Zahl ('12')“.
+- **Windrichtung in der Wind-Zelle:** eine angehängte Himmelsrichtung (z. B. „12 W“) zählt nicht
+  gegen die Wind-Form (`_ohne_richtung()`).
+- **Orte-Stundenverlauf (neu in D1):** HTML-Zellen je Spalte (`_find_location_hour_table`,
+  Roh-Tabelle) und Klartext-Zellen über die Kürzel der Spalte (Wert reicht bis zum nächsten
+  Kürzel) werden gegen `stunden_formen` geprüft. Prüfer in `email_spec_validator.py`:
+  `_soll_darstellung_stunden()`. Ohne Stundenverlauf (`stunden_an` aus) keine Prüfung.
+- **Stellen, die geprüft werden:** Trip-Etappen-Stundentabelle, Nachttabelle, Ausblick (Vollformat
+  und Kompakt), Orte-Übersicht (HTML + Klartext), Orte-Stundenverlauf (HTML + Klartext).
+- **Benannte Renderer-Ausnahmen (AC-10):** `RENDERER_AUSNAHMEN` in `_soll_aus_konfiguration.py`.
+  Das Soll bleibt; die Ist-Form der Ausnahme wird zusätzlich toleriert. Aktuell zwei Einträge, beide
+  Gewitter roh im HTML (Ist: Wort statt Ampelpunkt): Trip-Etappen und Orte-Übersicht, Issue #3515.
+  Der Zähltest `tests/tdd/test_validator_genau_eine_form.py` (`HOECHSTSTAND_AUSNAHMEN = 2`)
+  schlägt bei mehr Ausnahmen an; jede Ausnahme braucht eine Issue-Nummer (`#<Nummer>`).
+- **Ratsche (ADR-0127 Nr. 4/5):** `AMPEL_METRIC_IDS` und `OUTLOOK_FRIENDLY_CAPABLE` werden nicht
+  mehr importiert; `tests/unit/ein_katalog_ausnahmen.json` ist um diese Importe kleiner (Gate:
+  `docs/reference/gates_und_ratschen.md`, Abschnitt „Ratsche Ein Katalog“).
+- **Nachweis:** `tests/tdd/test_validator_genau_eine_form.py` (in-process, echte Renderer, keine Mocks).
+  Der Nachweis „E2E bestanden" bleibt die echt zugestellte Staging-Mail (DE und EN).
 
 ## 1. `email_spec_validator.py` — Orts-Vergleich-Mail (ZWINGEND)
 
