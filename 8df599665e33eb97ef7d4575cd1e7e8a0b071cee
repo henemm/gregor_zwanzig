@@ -1,0 +1,52 @@
+{
+  "verified_commit": "8df599665e33eb97ef7d4575cd1e7e8a0b071cee",
+  "findings": [
+    {
+      "ac": "AC-10",
+      "status": "PASS",
+      "url": "staging trip-briefing",
+      "evidence": "mail-pruefen beide (de): Trip-Mail GZM 282106-2b359153 echt zugestellt, briefing_mail_validator Exit 0 inkl. Ampel-Spalten Bewoelkung/tiefe Wolken/Taupunkt/Temperatur/Sicht ohne Fehlalarm",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-11",
+      "status": "PASS",
+      "url": "staging compare",
+      "evidence": "mail-pruefen beide (de): Vergleichs-Mail GZM 282106-2b359153 Vergleich, email_spec_validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-8",
+      "status": "PASS",
+      "url": "staging trip+compare en",
+      "evidence": "mail-pruefen beide en: Trip GZM 282107-c4879b27 und Vergleich zugestellt an +en@, beide Validatoren Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1..AC-7,AC-9,AC-12",
+      "status": "PASS",
+      "url": "CI test (Kern-Schicht)",
+      "evidence": "Kanal-Faerbung SMS/Premium-SMS/Telegram, kein Alarm, Ratsche, Zwei-Nutzer: tests/tdd/test_2799_s7a2_ampel_aktivierung.py 39/39 gruen, CI 6/6 gruen auf PR #3525",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-11-28T21:08:17.199300+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: S7a2: Trip- und Vergleichs-Mail de+en echt auf Staging zugestellt, Validatoren Exit 0 (Ampel-Spalten inkl. Bewoelkung, tiefe Wolken, Taupunkt); Kanal-Logik per Kern-Tests",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: S7a2: Trip- und Vergleichs-Mail de+en echt auf Staging zugestellt, Validatoren Exit 0 (Ampel-Spalten inkl. Bewoelkung, tiefe Wolken, Taupunkt); Kanal-Logik per Kern-Tests",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-11-28T21:08:17.199300+00:00"
+    }
+  }
+}
