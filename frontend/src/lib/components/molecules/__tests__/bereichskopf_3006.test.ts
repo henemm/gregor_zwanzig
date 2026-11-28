@@ -128,12 +128,8 @@ const LOCS = [
 ];
 const PRESET = { id: 'p1', name: 'Vergleich', location_ids: ['l1', 'l2'], display_config: {} };
 const TRIP_TAB_START = "let activeTab = $state<string>('uebersicht');";
-const ENTSPERRT: [string, string][] = [
-	['let versandHydrated = $state(false);', 'let versandHydrated = $state(true);'],
-	['let alarmeHydrated = $state(false);', 'let alarmeHydrated = $state(true);'],
-	['let wetterMetrikenHydrated = $state(false);', 'let wetterMetrikenHydrated = $state(true);'],
-	['let layoutHydrated = $state(false);', 'let layoutHydrated = $state(true);']
-];
+// #3495: die Hydrations-Flags des Orte-Hubs sind entfallen — nichts mehr zu entsperren.
+const ENTSPERRT: [string, string][] = [];
 
 // `ohneTrip`: Zustand „Trip lädt noch“ — TripTabs bekommt `trip` nicht gesetzt (Prop `trip?: Trip`).
 // Bewusst ein Schalter statt eines Default-Parameters, denn ein übergebenes `undefined` würde

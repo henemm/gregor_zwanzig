@@ -292,11 +292,16 @@ Untertitel-Block: Eyebrow oben, Title 22 px / `font-weight: 600` / `letter-spaci
   war beim langsamen Tippen schon ein stimmiger Zwischenstand draußen, wird er auf den Wert vor Tippbeginn
   zurückgenommen; Spec `docs/specs/modules/fix_2999_datumfeld_tag_31.md`, #2999)), Uhrzeit
   `molecules/UhrzeitFeld.svelte` (bits-ui TimeField, immer 24 h); Werte nach außen weiter `YYYY-MM-DD`
-  bzw. `HH:MM`. Auswahl `ui/select/Select.svelte` (bits-ui Select, Rolle listbox, `options: {value,label}[]`,
+  bzw. `HH:MM`. Darstellung „07:00“ ohne Lücke um den Doppelpunkt (#3030, 2026-11-28): der Doppelpunkt
+  trägt kein waagerechtes Padding, Stunde rechts-, Minute linksbündig am Handy; die Tippziele bleiben
+  (≥ 24 px am Handy, Höhe unverändert). Auswahl `ui/select/Select.svelte` (bits-ui Select, Rolle listbox, `options: {value,label}[]`,
   `onValueChange`). Zwei bis drei feste Möglichkeiten (Mail-Format, Berichtsart im Sende-Dialog):
   `Segmented` mit `rolle="radio"` (radiogroup, Pfeiltasten).
 - **Zustände ohne ✓/⊘** (ADR-0111 Punkt 7): `Dot` plus Text — erledigt `--g-good`, gesperrt
   `aria-disabled` und Punkt `--g-ink-4` (Speicher-Chip, Anlege-Reiter, Anlege-Hinweise, Startklar-Liste).
+- **Seitenrand am Handy (< 900 px) 16 px, nur einmal:** den Rand liefert `<main px-4>` im Layout. Reiterflächen des
+  Hubs (Zustellung, `hub-reiterflaeche`, Übersicht/Orte/Etappen) setzen mobil seitlich 0, sonst entstehen ca. 32 px
+  (#3030, 2026-11-28). Desktop (≥ 900 px) behält die eigenen seitlichen Abstände.
 - **Tippflächen am Handy (< 900 px) mindestens 44 × 44:** Zurück-Link, „Mit Standardwerten speichern",
   Schnellwahl-Chips der Zustellung, ⓘ (unsichtbar vergrößert, negative Ränder halten die Zeile).
   Die 44-px-Regel gilt für **Fingerbedienung** (`@media (pointer: coarse)`). Bei Mausbedienung darf der Vorlagen-Wähler

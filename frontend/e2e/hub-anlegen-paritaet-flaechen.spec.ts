@@ -11,7 +11,8 @@
 //             Reiter eine Reiterfläche hat, zusätzlich ihr erstes sichtbares INHALTSELEMENT (Kind mit
 //             Text oder Bild/Eingabe; leere Abstandhalter zählen nicht): gleicher linker Rand und
 //             gleicher Abstand zur Oberkante der Reiterfläche (Adversary F001).
-//   PF-3      Reiterfläche (Übersicht, Etappen/Orte): Innenrand 28/40/60 bzw. 20/16/48 px, und sie
+//   PF-3      Reiterfläche (Übersicht, Etappen/Orte): Innenrand 28/40/60 bzw. am Handy 20/0/48 px
+//             (#3030 B3: seitlich 0, den 16-px-Rand liefert <main px-4> wie im Wetter-Reiter), und sie
 //             beginnt direkt an der Leiste und am linken Panelrand (kein Zusatzrand drumherum);
 //             bei 1920 px höchstens 1480 px breit, Trip und Vergleich gleich breit (Adversary F004).
 //   PF-4/PF-5 Feldbeschriftung „Name"/„Region" beim Anlegen: gleiche Optik, Pflicht-Sternchen
@@ -195,7 +196,8 @@ for (const [ac, vp] of [
 
 for (const [vp, pad] of [
 	[DESKTOP, [28, 40, 60, 40]],
-	[MOBIL, [20, 16, 48, 16]],
+	// #3030 B3: am Handy seitlich 0 — den 16-px-Seitenrand liefert <main px-4>.
+	[MOBIL, [20, 0, 48, 0]],
 	[BREIT, [28, 40, 60, 40]]
 ] as const) {
 	for (const r of REITER.slice(0, 2)) {

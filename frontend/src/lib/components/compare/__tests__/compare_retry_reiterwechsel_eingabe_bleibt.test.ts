@@ -1,13 +1,13 @@
 // Fix-Loop 3, Issue #1433 — F201 (Compare-Paritaet) und F207 (Compare 'wiederholt' nur bei frischem Stand).
 //
-// F201 (Compare): der Hub haelt `wizardState` ueber Reiterwechsel hinweg; verloren geht die
-// Eingabe, wenn ein ERSTMALS geoeffneter Nachbar-Reiter (Versand teilt Abkuehlzeit/Ruhezeit
-// mit Alarme) `wizardState` aus dem veralteten Hub-`currentPreset` hydriert. Invariante:
+// F201 (Compare): verloren geht die Eingabe, wenn ein ERSTMALS geoeffneter Nachbar-Reiter
+// (teilt Abkuehlzeit/Ruhezeit mit Alarme) seinen Stand aus dem veralteten Hub-`currentPreset`
+// liest (#3495: der Hub selbst hydriert keinen Feldsatz mehr, der Reiter liest das Preset). Invariante:
 // Seitenstand = Server ⊕ ausstehende Eigenfeld-Nutzlasten — der Hub schreibt sein
 // `currentPreset` beim 412 lokal fort (ohne die Seiten-Prop zu aendern: deren Wechsel
 // ruehrt Hydrations-Flags und den offenen Reiter an).
 // Gemessen am ECHTEN CompareTabs-Skript (`umgebungFuer` + `effekteVon`: die echte
-// Registrierung am Controller und der echte Versand-Hydrationseffekt), echtem Controller,
+// Registrierung am Controller), echtem Controller,
 // echtem Alarme-Speicherweg und dem Go-Merge-Server.
 //
 // F207: die Seite uebernimmt bei 'wiederholt' den frisch geholten Stand nur, wenn seit
@@ -98,12 +98,11 @@ function alarmeReiter(h: Awaited<ReturnType<typeof hub>>, ctl: ReturnType<typeof
 	});
 }
 
-/** Versand zum ERSTEN Mal oeffnen: der echte Hydrationseffekt liest den Hub-Stand. */
-function versandErstmalsOeffnen(h: Awaited<ReturnType<typeof hub>>): void {
-	h.u.activeTab = 'versand';
-	const effekte = effekteVon(h.ast, h.quelle, h.u, 'hydrateVersandFieldsFromPreset');
-	assert.equal(effekte.length, 1, 'Messaufbau: genau ein Versand-Hydrationseffekt');
-	effekte[0]();
+/** Nachbar-Reiter zum ERSTEN Mal oeffnen. #3495: der Hub hydriert nichts mehr selbst — ein
+ * frisch gemounteter Reiter liest seinen Stand aus `preset={currentPreset}` (dem Hub-Stand). */
+function nachbarErstmalsOeffnen(h: Awaited<ReturnType<typeof hub>>): void {
+	h.u.activeTab = 'zustellung';
+	hydrateAlarmFieldsFromPreset(h.wizardState, h.u.currentPreset as ComparePreset, []);
 }
 
 describe('F201 (Compare): Reiterwechsel nach einem Konflikt verliert die Eingabe nicht', () => {
@@ -119,9 +118,9 @@ describe('F201 (Compare): Reiterwechsel nach einem Konflikt verliert die Eingabe
 		await fertig(ctl);
 		assert.equal(ctl.state, 'conflict', 'Vorbedingung: 412');
 
-		versandErstmalsOeffnen(h);
+		nachbarErstmalsOeffnen(h);
 		const zurueck = alarmeReiter(h, ctl); // Rueckkehr in Alarme: neuer Reiter, gleicher wizardState
-		assert.equal(h.wizardState.alertCooldownMinutes, 77, 'der Hub-Stand traegt die ungesicherte Eingabe, Versand ueberschreibt sie nicht');
+		assert.equal(h.wizardState.alertCooldownMinutes, 77, 'der Hub-Stand traegt die ungesicherte Eingabe, der Nachbar-Reiter ueberschreibt sie nicht');
 
 		h.wizardState.alertQuietFrom = '21:00';
 		zurueck.aenderungMelden();
@@ -146,7 +145,7 @@ describe('F201 (Compare): Reiterwechsel nach einem Konflikt verliert die Eingabe
 		erster.aenderungMelden();
 		await fertig(ctl);
 
-		versandErstmalsOeffnen(h);
+		nachbarErstmalsOeffnen(h);
 		alarmeReiter(h, ctl);
 		const angezeigt = h.wizardState.alertCooldownMinutes;
 

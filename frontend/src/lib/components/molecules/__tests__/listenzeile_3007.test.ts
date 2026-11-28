@@ -166,12 +166,8 @@ describe('#3007 AC-1/AC-2: Baustein Listenzeile', () => {
 
 // ═══ Orte (Teilschritt 1) ═══════════════════════════════════════════════════════════════
 const VERGLEICH_HUB = path.join(KOMP, 'compare', 'CompareTabs.svelte');
-const ENTSPERRT: [string, string][] = [
-	['let versandHydrated = $state(false);', 'let versandHydrated = $state(true);'],
-	['let alarmeHydrated = $state(false);', 'let alarmeHydrated = $state(true);'],
-	['let wetterMetrikenHydrated = $state(false);', 'let wetterMetrikenHydrated = $state(true);'],
-	['let layoutHydrated = $state(false);', 'let layoutHydrated = $state(true);']
-];
+// #3495: die Hydrations-Flags des Orte-Hubs sind entfallen — nichts mehr zu entsperren.
+const ENTSPERRT: [string, string][] = [];
 const ORTE = [
 	{ id: 'l1', name: 'Münster', group: 'Stadt', elevation_m: 60, lat: 51.96, lon: 7.63 },
 	{ id: 'l2', name: 'Telgte', group: 'Ems', elevation_m: 52, lat: 51.98, lon: 7.78 },

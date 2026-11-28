@@ -4,8 +4,9 @@
 // Die Zusicherung wirkt dort, wo die Basis GELESEN wird: die naechste
 // Hydration/Nutzlast eines ANDEREN Reiters rechnet mit dem Serverstand, nicht
 // mit der veralteten Prop. Gemessen wird deshalb der Reiter-Aufbau danach
-// (`hydrateWetterMetrikenTab` liest `official_alerts_enabled` aus
-// `currentPreset`). Der Server liefert einen gemergten Stand mit einem
+// (#3495: der Hub hydriert nichts mehr selbst; der Reiter bekommt `preset={…}` — gemessen
+// wird der ECHTE `preset`-Attribut-Ausdruck der WetterTab-Einbettung, ausgewertet gegen die
+// Instanz, und daraus `official_alerts_enabled`). Der Server liefert einen gemergten Stand mit einem
 // Fremdfeld-Wert (`official_alerts_enabled: false`), der von der Basis (true)
 // abweicht.
 //
@@ -51,61 +52,58 @@ function serverstand(extra: Record<string, unknown> = {}): Record<string, unknow
 async function hub(putAntwort: Record<string, unknown>) {
 	const api = { put: async () => ({ ...putAntwort }) };
 	const saveController = { setSaving() {}, setSaved() {}, setError() {}, flush: async () => {} };
-	const wizardState: Knoten = {};
 	const { u, ast, quelle } = await umgebungFuer(HUB, {
 		preset: basisPreset(),
 		locations: [],
 		saveController,
-		wizardState,
 		api,
 		onScheduleChange: undefined
 	});
-	return { u, wizardState, ast, quelle };
+	return { u, ast, quelle };
 }
 
-/** Der NAECHSTE Reiter-Aufbau liest die Basis — hier: Wetter-Metriken. */
-async function naechsterReiterLiest(u: Knoten, wizardState: Knoten): Promise<unknown> {
-	assert.strictEqual(
-		typeof u.hydrateWetterMetrikenTab,
-		'function',
-		'Messaufbau: hydrateWetterMetrikenTab fehlt.'
-	);
-	await (u.hydrateWetterMetrikenTab as () => Promise<void>)();
-	return wizardState.officialAlertsEnabled;
+/** Der NAECHSTE Reiter-Aufbau liest die Basis — hier: das `preset`, das der Hub dem Reiter Wetter reicht. */
+async function naechsterReiterLiest(h: { u: Knoten; ast: Knoten; quelle: string }): Promise<unknown> {
+	const { u, ast, quelle } = h;
+	const einbettungen = findeKomponenten(ast, 'WetterTab');
+	assert.strictEqual(einbettungen.length, 1, 'Messaufbau: genau eine WetterTab-Einbettung erwartet.');
+	const ausdruck = attributAusdruck(einbettungen[0], quelle, 'preset');
+	assert.ok(ausdruck, 'Messaufbau: WetterTab bekommt kein preset.');
+	return (werte(ausdruck as string, u) as Knoten).official_alerts_enabled;
 }
 
 describe('#2375 AC-10: erfolgreiche PUT-Antwort wird Basis fuer die naechste Nutzlast', () => {
 	test('Vorbedingung: ohne PUT rechnet der naechste Reiter mit der Ausgangsbasis', async () => {
-		const { u, wizardState } = await hub(serverstand());
-		assert.strictEqual(await naechsterReiterLiest(u, wizardState), true);
+		const h = await hub(serverstand());
+		assert.strictEqual(await naechsterReiterLiest(h), true);
 	});
 
 	test('uebernehmeHubAntwort: der naechste Reiter rechnet mit der Serverantwort', async () => {
-		const { u, wizardState } = await hub(serverstand());
-		(u.uebernehmeHubAntwort as (p: unknown) => void)(serverstand());
+		const h = await hub(serverstand());
+		(h.u.uebernehmeHubAntwort as (p: unknown) => void)(serverstand());
 		assert.strictEqual(
-			await naechsterReiterLiest(u, wizardState),
+			await naechsterReiterLiest(h),
 			false,
 			'uebernehmeHubAntwort muss currentPreset auf die Serverantwort setzen.'
 		);
 	});
 
 	test('persistPickedIds: der naechste Reiter rechnet mit der Serverantwort', async () => {
-		const { u, wizardState } = await hub(serverstand({ location_ids: ['a', 'b'] }));
-		await (u.persistPickedIds as (ids: string[]) => Promise<void>)(['a', 'b']);
+		const h = await hub(serverstand({ location_ids: ['a', 'b'] }));
+		await (h.u.persistPickedIds as (ids: string[]) => Promise<void>)(['a', 'b']);
 		assert.strictEqual(
-			await naechsterReiterLiest(u, wizardState),
+			await naechsterReiterLiest(h),
 			false,
 			'persistPickedIds muss currentPreset auf die Serverantwort setzen.'
 		);
 	});
 
 	test('handleToggleActive: der naechste Reiter rechnet mit der Serverantwort', async () => {
-		const { u, wizardState } = await hub(serverstand({ schedule: 'manual' }));
-		const ok = await (u.handleToggleActive as () => Promise<boolean>)();
+		const h = await hub(serverstand({ schedule: 'manual' }));
+		const ok = await (h.u.handleToggleActive as () => Promise<boolean>)();
 		assert.strictEqual(ok, true);
 		assert.strictEqual(
-			await naechsterReiterLiest(u, wizardState),
+			await naechsterReiterLiest(h),
 			false,
 			'handleToggleActive muss currentPreset auf die Serverantwort setzen.'
 		);
@@ -123,7 +121,8 @@ describe('#2375 AC-10: erfolgreiche PUT-Antwort wird Basis fuer die naechste Nut
 	// Reiter Zustellung, dessen onCompareUpdate hier mitgeprueft wird.
 	for (const komponente of ['ZustellungTab', 'WetterTab']) {
 		test(`${komponente}-Einbettung: onCompareUpdate uebernimmt die Serverantwort als Basis`, async () => {
-			const { u, wizardState, ast, quelle } = await hub(serverstand());
+			const h = await hub(serverstand());
+			const { u, ast, quelle } = h;
 			const einbettungen = findeKomponenten(ast, komponente);
 			assert.strictEqual(einbettungen.length, 1, `Messaufbau: genau eine ${komponente}-Einbettung erwartet.`);
 			const ausdruck = attributAusdruck(einbettungen[0], quelle, 'onCompareUpdate');
@@ -132,7 +131,7 @@ describe('#2375 AC-10: erfolgreiche PUT-Antwort wird Basis fuer die naechste Nut
 			assert.strictEqual(typeof handler, 'function');
 			handler(serverstand());
 			assert.strictEqual(
-				await naechsterReiterLiest(u, wizardState),
+				await naechsterReiterLiest(h),
 				false,
 				`onCompareUpdate der ${komponente}-Einbettung muss currentPreset auf die Serverantwort setzen.`
 			);
