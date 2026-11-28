@@ -4179,6 +4179,10 @@ def test_ac_s7_6_kurz_email_pillen_folgen_der_eingestellten_reihenfolge(metric_i
 # 1 mm) statt der SMS-Standardwerte 10/20/0,2/20 -- Erwaehnungsgrenze und
 # Einsatzstunde der Wind-/Böen-/Regen-/Regen-W.-Pille aendern sich; Auswahl,
 # Abwahl, Ampelpraefix und Reihenfolge (Pruefzweck) sind unveraendert.
+#
+# Issue #2799 S7a2 -- BEWUSST FORTGESCHRIEBEN: Sonnenstunden folgen der Ampel
+# („allgemein" gelb unter 3 h) -> 2.5 h traegt das Gelb-Praefix "!". Bewoelkung
+# 50 % (gelb erst ab 60) bleibt ohne Praefix.
 _S7_PILLEN_BASIS_KATALOGORDNUNG = [
     "3-20C - Max 11:00",
     "gef. 1.0-18.0C - Max 11:00",
@@ -4190,7 +4194,7 @@ _S7_PILLEN_BASIS_KATALOGORDNUNG = [
     "!! Gewitter mittel ab 11:00 - staerkste 11:00",
     "50% bewoelkt - Max 08:00",
     "Feuchte 55-55% - Max 08:00",
-    "Sonne 2.5h",
+    "! Sonne 2.5h",
 ]
 
 

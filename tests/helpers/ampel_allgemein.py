@@ -22,3 +22,15 @@ PRESET_ALLGEMEIN: dict = {
     "schedule": "manual",
     "display_config": {"ampel": {"template": "allgemein"}},
 }
+
+
+def ampel_s7a2_immer_gelb(basis: dict | None = None) -> dict:
+    """#2799 S7a2: aufgeloeste Ampel („allgemein" bzw. ``basis``), unter der
+    Bewoelkung, tiefe Wolken, Taupunkt und Sonnenstunden fuer JEDEN Wert gelb
+    sind -- fuer Kuerzungs-/Budgettests, die lange Token brauchen (seit S7a2
+    zeigen diese Kuerzel ihren Wert erst ab Gelb)."""
+    ampel = copy.deepcopy(AMPEL_ALLGEMEIN if basis is None else basis)
+    for mid, seite, grenze in (("cloud_total", "upper", 0), ("cloud_low", "upper", 0),
+                               ("dewpoint", "upper", -60), ("sunshine", "lower", 100)):
+        ampel["metrics"][mid][seite] = {"yellow": grenze, "orange": None, "red": None}
+    return ampel

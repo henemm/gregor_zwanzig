@@ -10,9 +10,9 @@ W 15-50@11
 G 22-75@11
 R 0.1-3.0@16
 TH mittel
-CT ⛅
+CT ⛅@14
 VS 7.0-9.0
-SU ⛅
+SU sonnig
 SD 5-45@14
 NS24+ –
 

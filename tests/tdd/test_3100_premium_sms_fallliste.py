@@ -79,10 +79,22 @@ PREMIUM_ABWEICHEND = ["humidity", "uv_index", "temperature"]
 # Trip-Aufbau: echte Dateien, Etappen gestern/heute/morgen am Fixture-Standort
 # ---------------------------------------------------------------------------
 
+#: #2799 S7a2: CT/CL/DP/SU zeigen ihren Wert erst ab Gelb. Abo-Grenzen, unter
+#: denen jeder Wert gelb ist -- damit die lange SMS-Liste ueber 153 Zeichen bleibt.
+_AMPEL_S7A2_IMMER_GELB = {
+    "cloud_total": {"upper": {"yellow": 0}}, "cloud_low": {"upper": {"yellow": 0}},
+    "dewpoint": {"upper": {"yellow": -60}}, "sunshine": {"lower": {"yellow": 100}},
+}
+
+
 def _trip_anlegen(uid: str, *, sms: list[dict] | None, premium: list[dict] | None,
-                  grund: list[str] = GRUNDAUSWAHL, warnungen: bool = False) -> Trip:
+                  grund: list[str] = GRUNDAUSWAHL, warnungen: bool = False,
+                  ampel_metriken: dict | None = None) -> Trip:
     """``premium is None`` = Kanal-Ebene nie gesetzt, ``[]`` = leer."""
     d = golden_dict("golden_c")
+    if ampel_metriken:
+        d["display_config"]["ampel"] = {**(d["display_config"].get("ampel") or {}),
+                                        "metrics": ampel_metriken}
     d["display_config"]["metrics"] = [_mc(m, i) for i, m in enumerate(grund)]
     layouts: dict = {}
     if sms is not None:
@@ -219,7 +231,8 @@ def test_ac2_orte_eingang_premium_gleich_sms(monkeypatch, mit, cloud_fmt):
     sms_text = _orte_sms_text(mit, uid, p["id"])
 
     # #3172 (ADR-0125): Bewoelkung als Token der Token-Zeile (``CT35@11``/``CT:SCT@11``).
-    assert re.search(r" CT(?::[A-Z]+|\d)", sms_text), sms_text
+    # #2799 S7a2: 35 % liegt unter Gelb (allgemein 60) -> Null-Form ``CT-``.
+    assert re.search(r" CT(?::[A-Z]+|\d|-)", sms_text), sms_text
     assert texte[0] == sms_text, (texte[0], sms_text)
     assert len(texte[0]) <= PREMIUM_GRENZE, texte[0]
 
@@ -302,7 +315,7 @@ def test_ac4_ueberlaenge_premium_kuerzt_vom_listenende_warnung_bleibt(monkeypatc
     uid = frisches_profil()
     trip = _trip_anlegen(uid, sms=_liste(LANGE_LISTE), premium=_liste(["gust"]),
                          grund=GRUNDAUSWAHL + [m for m in LANGE_LISTE if m not in GRUNDAUSWAHL],
-                         warnungen=True)
+                         warnungen=True, ampel_metriken=_AMPEL_S7A2_IMMER_GELB)
 
     premium_text = _trip_premium_ueber_eingang(monkeypatch, mit, uid, "heute")
     sms_text = _trip_sms(mit, uid, trip, "morning")

@@ -410,6 +410,18 @@ Seit dem #888-Fix folgt die Tönung bei Ampel-Zellen dem Katalog-Ampel-Level, im
 Roh-Modus den bestehenden Legacy-Schwellen. Die frühere Absolutform „Roh ist Roh =
 gar kein Styling" ist damit überholt (Doku-Abgleich #985/#1198).
 
+### Ampel-Metriken seit #2799 S7a2 (Bewölkung, tiefe Wolken, Taupunkt, Sonnenstunden)
+
+Gefärbt wird je Stelle `AMPEL_LESER` minus Bestandsausnahme (`app.ampel.faerbt_an`). Seit S7a2
+gehören `cloud_total`, `cloud_low`, `dewpoint` und `sunshine` zu `AMPEL_LESER`: Pille (schärfster
+Tageswert), Orte-Übersicht (`cloud_avg`, `cloud_low_avg`, `dewpoint_avg`, `sunny_hours`),
+Orte-Stunden (Bewölkung, tiefe Wolken, Taupunkt), 3-Tages-Ausblick und Trip-Stundentabelle tragen
+die Stufe der Abo-Vorlage. **Sonnenstunden nur als Tageswert:** die Spalte „Sonne“ der
+Trip-Stundentabelle bleibt ungefärbt (Bestandsausnahme `stundentabelle`, die Spalte trägt stündlich
+die Direktstrahlung), ebenso die Telegram-Stundenzeilen; die Sonnen-Pille färbt die Tagessumme.
+Alarm bleibt für alle vier stumm (ADR-0010, `alarm_ab` = nie). Spec:
+`docs/specs/modules/feat_2799_s7a2_ampel_aktivierung.md`.
+
 ### Windrichtung: Färbung nach Gegenwind bzw. Sektor (seit Issue #3228, 2026-11-20)
 
 Die Windrichtung ist eine abgeleitete Ampelgröße (ADR-0126). Gefärbt wird nicht nach der Gradzahl,

@@ -355,7 +355,9 @@ def test_ac12_reihenfolge_platzmangel_vor_fehlend_exakt():
     gewaehlt = ["temp_max", "wind_max", "cloud_avg", "sunny_hours", "precip_sum",
                 "pop_max", "uv_max", OHNE_WERT]
     sms = render_compare_sms(_make_comparison_result([name]), enabled_metrics=gewaehlt)
-    assert sms == "O1 D20 W- CT30@11 SU5 R- PR- UV4@11", sms
+    # #2799 S7a2: Bewoelkung (30 %) und Sonnenstunden (5 h) liegen unter Gelb
+    # der Ampel -> Null-Form ``CT-``/``SU-`` (vorher ``CT30@11``/``SU5``).
+    assert sms == "O1 D20 W- CT- SU- R- PR- UV4@11", sms
 
 
 def _sms_ueber_echten_eingang(display_config: dict):

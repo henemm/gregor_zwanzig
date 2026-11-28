@@ -17,7 +17,7 @@ Delivered late — the weather service was unavailable at 06:00
 ----- nachlieferung.komplett.telegram -----
 Delivered late — the weather service was unavailable at 06:00
 ----- nachlieferung.komplett.sms -----
-E1 TF- W- G- R- CT:SCT@4 VS- SU16 SD5
+E1 TF- W- G- R- CT- VS- SU- SD5
 ----- nachlieferung.vollstaendig.ergebnis -----
 (1, 0)
 ----- nachlieferung.vollstaendig.betreff -----
@@ -29,7 +29,7 @@ Updated — now with complete data
 ----- nachlieferung.vollstaendig.telegram -----
 Updated — now with complete data
 ----- nachlieferung.vollstaendig.sms -----
-E1 TF- W- G- R- CT:SCT@4 VS- SU16 SD5
+E1 TF- W- G- R- CT- VS- SU- SD5
 ----- nachlieferung.unvollstaendig.ergebnis -----
 (1, 0)
 ----- nachlieferung.unvollstaendig.betreff -----
@@ -41,7 +41,7 @@ Updated — still incomplete, see the note for details
 ----- nachlieferung.unvollstaendig.telegram -----
 Updated — still incomplete, see the note for details
 ----- nachlieferung.unvollstaendig.sms -----
-E1 TF? W? G? R? CT:SCT@4 VS? SU9 SD5
+E1 TF? W? G? R? CT? VS? SU? SD5
 ----- nachlieferung.versandfehler.ergebnis -----
 (1, 0)
 ----- nachlieferung.versandfehler.betreff -----
@@ -53,7 +53,7 @@ Delivered late — delivery at 06:00 failed
 ----- nachlieferung.versandfehler.telegram -----
 Delivered late — delivery at 06:00 failed
 ----- nachlieferung.versandfehler.sms -----
-E1 TF- W- G- R- CT:SCT@4 VS- SU16 SD5
+E1 TF- W- G- R- CT- VS- SU- SD5
 ----- ausfall.ausgang -----
 no_weather
 ----- ausfall.betreff -----
@@ -79,7 +79,7 @@ Note: weather data is currently missing for the following sections (Segment Dest
 ----- teilausfall.telegram -----
 Note: weather data is currently missing for the following sections (Segment Destination) — an update will follow.
 ----- teilausfall.sms -----
-E1 D2/2 TF? FD?/? W? G? R? TH:? TH+:- SL2200 CT:SCT@4 SU9
+E1 D2/2 TF? FD?/? W? G? R? TH:? TH+:- SL2200 CT? SU?
 ----- servicefehler.betreff -----
 [GR20] Weather data unavailable
 ----- servicefehler.header -----
@@ -223,7 +223,7 @@ Zillertal
    Clouds 40% · UV max 2 · Visibility min 9.0 km · Gusts 25 km/h
    … +14 selected weather values without data at this location
 ----- vergleich.sms -----
-O1 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ? O2 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ? O3 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ?
+O1 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O2 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O3 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:?
 ----- vergleich_nachgeholt.betreff -----
 Locations: Tirol (29 Oct 2026)
 ----- vergleich_nachgeholt.header -----
@@ -233,7 +233,7 @@ Delivered late — delivery at 06:00 failed
 ----- vergleich_nachgeholt.telegram -----
 Delivered late — delivery at 06:00 failed
 ----- vergleich_nachgeholt.sms -----
-O1 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ? O2 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ? O3 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ?
+O1 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O2 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O3 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:?
 ----- vergleich_kurzform.betreff -----
 Locations: Tirol (29 Oct 2026)
 ----- vergleich_kurzform.header -----
@@ -244,9 +244,9 @@ LOCATIONS
 Date: Thursday, 29 Oct 2026
 Created: 29 Oct 2026 05:00 (CET)
 ----- vergleich_kurzform.telegram -----
-O1 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ? O2 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ? O3 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ?
+O1 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O2 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O3 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:?
 ----- vergleich_kurzform.sms -----
-O1 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ? O2 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ? O3 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ?
+O1 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O2 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O3 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:?
 ----- vorschau.subject -----
 Locations: Tirol (29 Oct 2026)
 ----- vorschau.telegram -----
@@ -266,7 +266,7 @@ Zillertal
    Clouds 40% · UV max 2 · Visibility min 9.0 km · Gusts 25 km/h
    … +14 selected weather values without data at this location
 ----- vorschau.sms -----
-O1 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ? O2 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ? O3 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ?
+O1 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O2 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O3 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:?
 ----- alarm.gesendet -----
 1
 ----- alarm.0.betreff -----

@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     from output.renderers.email.outlook_state_hint import OutlookState
     from services.day_comparison import DayComparison
 
-from app.ampel import gelb_oder_schlechter, hat_ampel, resolve_ampel
+from app.ampel import faerbt_an, gelb_oder_schlechter, hat_ampel, resolve_ampel
 from app.metric_catalog import get_metric
 from i18n import Lang, fmt_date, t, tn
 from app.models import SegmentWeatherData, StabilityResult, ThunderLevel, UnifiedWeatherDisplayConfig
@@ -511,13 +511,37 @@ def _official_alert_bubble(
     ))
 
 
-def _gelb(metric_id: str, value: float, *, ampel: dict) -> bool:
-    """Issue #2792 S1c-4b: das gemeinsame Praedikat „gelb oder schlechter".
-    Fix-Loop 1 (F003): Sicht steht in den Zeilen in METERN (``_dp_to_row``,
-    Anzeige in km erst in ``fmt_val``) -- dieselbe Einheit wie die Ampel-
-    Grenzen, keine Umrechnung (eine „<= 100 heisst km"-Vermutung machte
-    dichten Nebel unter 100 m gruen)."""
-    return gelb_oder_schlechter(ampel, metric_id, value)
+# Issue #2792 S1c-4b: das gemeinsame Praedikat „gelb oder schlechter" ist
+# ``app.ampel.gelb_oder_schlechter`` (#2799 S7a2: frueherer Durchreicher
+# ``_gelb`` entfernt, ADR-0127). Fix-Loop 1 (F003): Sicht steht in den Zeilen
+# in METERN (``_dp_to_row``, Anzeige in km erst in ``fmt_val``) -- dieselbe
+# Einheit wie die Ampel-Grenzen, keine Umrechnung.
+
+
+def _sonnen_tageswert(metric_id: str, label: str, seg_tables: list[list[dict]], fkeys: set[str],
+                      *, ampel: dict, lang: Lang, format_modes: Optional[dict[str, str]]) -> str:
+    """Issue #2799 S7a2: Sonnenstunden nur als Tageswert (Summe der Stunden-
+    anteile ``_sunny_hours`` im Tagesfenster) in der Form des Katalogs
+    (Roh: Zahl, Einfach: Tageswort); Marke ``@hh`` = sonnigste Stunde, nur wenn
+    der Tageswert nach der Ampel gelb oder schlechter ist."""
+    from output.metric_format import darstellung
+
+    rows = [r for rows in seg_tables for r in rows]
+    if not rows:
+        return f"{label} {NO_VALUE}"
+    total = round(sum(float(r.get("_sunny_hours") or 0.0) for r in rows), 1)
+    key = _col_key(metric_id)
+    mode = (format_modes or {}).get(key)
+    einfach = (mode is not None and mode != "raw") or (mode is None and key in fkeys)
+    text = darstellung(metric_id, total, stelle="telegram", ausgabeart="text",
+                       fmt="simplified" if einfach else "raw", ampel=ampel,
+                       wertart="tag", lang=lang).text
+    if not gelb_oder_schlechter(ampel, metric_id, total):
+        return f"{label} {text}"
+    peak = max(rows, key=lambda r: float(r.get("_sunny_hours") or 0.0))
+    # Ohne jede Sonnenstunde gibt es keine sonnigste Stunde -> keine Marke.
+    stunde = peak.get("time", "") if peak.get("_sunny_hours") else ""
+    return f"{label} {text}@{stunde}" if stunde else f"{label} {text}"
 
 
 def _overview_line(
@@ -586,6 +610,9 @@ def _overview_line(
     key = _col_key(metric_id)
     if key is None:
         return f"{label} {NO_VALUE}"
+    if hat_ampel(metric_id) and not faerbt_an("telegram_stunde", metric_id):
+        return _sonnen_tageswert(metric_id, label, seg_tables, fkeys, ampel=ampel, lang=lang,
+                                 format_modes=format_modes)
 
     hiking = None
     if metric_id == "temperature":
@@ -624,13 +651,14 @@ def _overview_line(
             if _night_val is not None:
                 lo = f"{_night_val:.1f}"
                 lo_is_night = True
-        if hat_ampel(metric_id):
+        if faerbt_an("telegram_stunde", metric_id):
             # Issue #2792 S1c-4b (AC-1/AC-7, §5): `@h` nur an einer Haelfte,
             # die nach der Abo-Ampel gelb oder schlechter ist (beidseitig);
             # der Nachtwert am Ziel traegt nie eine Stunde (wie N/FN).
             lo_tag = (f"@{min_hour}" if min_hour and not lo_is_night
-                      and _gelb(metric_id, lo_num, ampel=ampel) else "")
-            hi_tag = f"@{peak_hour}" if peak_hour and _gelb(metric_id, hi_num, ampel=ampel) else ""
+                      and gelb_oder_schlechter(ampel, metric_id, lo_num) else "")
+            hi_tag = (f"@{peak_hour}" if peak_hour
+                      and gelb_oder_schlechter(ampel, metric_id, hi_num) else "")
             if lo == hi:
                 value = f"{hi}{hi_tag or lo_tag}"
             else:

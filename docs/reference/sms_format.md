@@ -1,7 +1,7 @@
 ---
 entity_id: sms_format
 type: reference
-version: "2.49"
+version: "2.51"
 status: active
 created: 2025-12-27
 updated: 2026-11-20
@@ -249,7 +249,7 @@ Levels für `TH`/`TH+`:
   - „Verschieden“ heißt: der **angezeigte** (gerundete) Wert unterscheidet sich. Sind erster und schlimmster Wert nach dem Runden gleich, entfällt die Klammer bewusst, z. B. Böen 35.1 um 8 und 35.4 um 10 Uhr ⇒ `G35@8` statt `G35@8(35@10)` (Issue #2792 S1c-4b).
   - Dieselbe Regel gilt für Premium-SMS, den 3-Tages-Ausblick und die Mail-Kachel (`app.ampel.schlimmster_index`).
 - Ist keine Stunde gelb oder schlechter, bleibt es bei der Null-Form (`R-`, `TH:-`, …).
-- Die Ampel-Hervorhebung gilt für `R`, `PR`, `W`, `G`, `UV`, `TH:`/`TH+:` sowie `L`/`D`/`FL`/`FD` (Temperatur, s. unten). Für `HU` gilt die feste Grenze 90 % (§3.2a). Die übrigen Klasse-(a)-Größen haben keinen Ampel-Leser (§3.2a).
+- Die Ampel-Hervorhebung gilt für `R`, `PR`, `W`, `G`, `UV`, `TH:`/`TH+:` sowie `L`/`D`/`FL`/`FD` (Temperatur, s. unten), seit #2799 S7a2 auch für `CT`, `CL`, `DP` und `SU` (§3.2a). Für `HU` gilt die feste Grenze 90 % (§3.2a). `CP`, `CM`, `CH` haben keinen Ampel-Leser (§3.2a).
 - `render_compare_sms` (Orte) schreibt seit v2.47 (#3172, ADR-0125) dieselbe Token-Zeile und liest dafür die Abo-Ampel des Orte-Abos; die Hervorhebung gilt dort genauso (§5b). Bis v2.46 hatte die Orte-SMS keinen Hervorhebungsleser.
 - `sms_threshold` und die früheren Standardwerte (`DEFAULTS`) wirken **nicht mehr**. Die Werte bleiben gespeichert, werden aber nicht ausgewertet (E1).
 - Die Mail-Erwähnungen nutzen dasselbe Prädikat „gelb oder schlechter“, damit Mail und Kurzkanal bei jedem Wert gleich entscheiden.
@@ -262,9 +262,9 @@ Levels für `TH`/`TH+`:
 
 Drei Wertegrammatik-Klassen:
 
-- **(a) Threshold-Peak** (ganzzahlig): `HU` (Luftfeuchtigkeit %), `DP` (Taupunkt °C), `CP` (CAPE J/kg), `UV` (UV-Index), `CT`/`CL`/`CM`/`CH` (Bewölkung gesamt/tief/mittel/hoch %). Beispiel: `HU88@14(92@17)`. **Stand #2792 S1c-4b:** `UV` ist Ampel-gesteuert (gelb oder schlechter, Form wie bei `W`). `HU` erwähnt ab **fest 90 %** (benannte Konstante, keine Ampel-Grenze). `DP`, `CP`, `CT`, `CL`, `CM`, `CH` haben keinen Ampel-Leser: sie zeigen immer den **Spitzenwert mit Stunde** (`{max}@{h}`, z. B. `CT:SCT@4`), ohne Hervorhebung; nur bei fehlenden bzw. nicht positiven Werten die Null-Form.
+- **(a) Threshold-Peak** (ganzzahlig): `HU` (Luftfeuchtigkeit %), `DP` (Taupunkt °C), `CP` (CAPE J/kg), `UV` (UV-Index), `CT`/`CL`/`CM`/`CH` (Bewölkung gesamt/tief/mittel/hoch %). Beispiel: `HU88@14(92@17)`. **Stand #2792 S1c-4b:** `UV` ist Ampel-gesteuert (gelb oder schlechter, Form wie bei `W`). `HU` erwähnt ab **fest 90 %** (benannte Konstante, keine Ampel-Grenze). `CP`, `CM`, `CH` haben keinen Ampel-Leser: sie zeigen immer den **Spitzenwert mit Stunde** (`{max}@{h}`, z. B. `CM:FEW@4`), ohne Hervorhebung; nur bei fehlenden bzw. nicht positiven Werten die Null-Form. **Seit #2799 S7a2** folgen `DP`, `CT` und `CL` der Profil-Ampel wie `W`: Wert erst ab Gelb, `@hh` der ersten gelben Stunde, schlimmster Wert in Klammern, sonst Null-Form. `CT`/`CL` behalten die Einfach-Form (Stufe statt Zahl): `CT:SCT@10`, bei Verschlechterung `CT:SCT@10(OVC@14)`; gleiche Stufe ohne Klammer. Beispiele: `DP17@4(19@10)`, unter Gelb `DP-`, `CT-`, `CL-`.
 - **(b) Invers-Min** (wie `SL`, aber MIT Stunde und Null-Form statt Weglassen): `VS` (Sichtweite, angezeigt in km mit einer Dezimale, DTO-Feld ist Meter), `FZ` (Nullgradgrenze, m ganzzahlig; bis 2026-08-17 `NL`, wegen Kollisionsvermeidung mit dem Schnee-/`SL`-Bereich auf `FZ` umgestellt, Fix #1926). Zeigt den Tages-**Tiefst**wert mit Stunde. Die frühere schwellenabhängige Anzeige über `sms_threshold` entfällt mit #2792 S1c-4b. Beispiel: `VS0.6@11`. Die Sicht-Erwähnung in der Mail folgt der Ampel (untere Seite, gelb oder schlechter).
-- **(c) Tageswert ohne Stunde:** `WD:` (dominante 8-Sektor-Windrichtung N/NO/O/SO/S/SW/W/NW, Beispiel `WD:NW`), `PT:` (dominante Niederschlagsart, Rang `FREEZING_RAIN`>`SNOW`>`MIXED`>`RAIN`, Codes `G`/`S`/`M`/`R`, Beispiel `PT:S`), `SU` (Sonnenstunden, gerundet), `HP` (Luftdruck-Tagesmittel hPa, gerundet).
+- **(c) Tageswert ohne Stunde:** `WD:` (dominante 8-Sektor-Windrichtung N/NO/O/SO/S/SW/W/NW, Beispiel `WD:NW`), `PT:` (dominante Niederschlagsart, Rang `FREEZING_RAIN`>`SNOW`>`MIXED`>`RAIN`, Codes `G`/`S`/`M`/`R`, Beispiel `PT:S`), `SU` (Sonnenstunden, gerundet), `HP` (Luftdruck-Tagesmittel hPa, gerundet). **Seit #2799 S7a2** folgt `SU` der Profil-Ampel (untere Grenze, Tageswert): Wert nur, wenn der Tageswert gelb oder schlechter ist (z. B. `SU0` bei 0,5 h), sonst `SU-` (z. B. 8 h in „Wandern“).
 
 **Doppelpunkt bei Buchstaben-Werten (Issue #1824, 2026-08-14):** `WD` und `PT` sind die einzigen beiden Kürzel, deren Wert mit einem **Buchstaben** beginnt — ohne Trenner verschmolzen Kürzel und Wert zu einem Wort (`WDNW`, `PTS`) und waren nicht mehr auseinanderzulesen. Sie tragen jetzt denselben Doppelpunkt wie `TH:`/`HR:`: der Trenner gehört zum **Symbol**, nicht zum Wert, wodurch Null- und Lückenform ihn automatisch mitziehen (`WD:-`, `WD:?`, `PT:-`, `PT:?`). Für den Trip-Editor ändert sich nichts — `/api/sms-symbols` schneidet den Doppelpunkt ab, die Badge bleibt `WD`/`PT`. Unberührt bleiben `DBG[...]` (Wert beginnt mit `[`) und `CL` (amtliches `access_ban`-Flag ohne Wert, §3.4c).
 
@@ -550,9 +550,9 @@ Nur in Dry-Run / Debug-Modus angehängt, ansonsten weggelassen.
 | `TH` / `TH+` | `TH:-` / `TH+:-` | Bei fehlendem Gewitter oder keiner Stunde ab „leicht“ — zur zusätzlichen `?`-Form bei Datenlücke s. Hinweis unten |
 | `UV` | `UV-` | Bei fehlendem Wert oder keiner Stunde gelb oder schlechter (Ampel) |
 | `HU` | `HU-` | Bei fehlendem Wert oder keiner Stunde ab 90 % (fest) — zusätzliche `?`-Form bei Datenlücke s. Hinweis unten |
-| `DP`/`CP`/`CT`/`CL`/`CM`/`CH` | `DP-` usw. | Nur bei fehlendem Wert bzw. nicht positivem Spitzenwert (keine Ampel-Gate, s. §3.2a) — zusätzliche `?`-Form bei Datenlücke s. Hinweis unten |
+| `DP`/`CP`/`CT`/`CL`/`CM`/`CH` | `DP-` usw. | Bei fehlendem Wert bzw. nicht positivem Spitzenwert; `DP`/`CT`/`CL` zusätzlich unter Gelb (Profil-Ampel seit #2799 S7a2, s. §3.2a). `CP`/`CM`/`CH` ohne Ampel-Gate — zusätzliche `?`-Form bei Datenlücke s. Hinweis unten |
 | `VS` / `FZ` (bis 2026-08-17 `NL`, Fix #1926) | `VS-` / `FZ-` | Klasse (b), bei fehlenden Stundenwerten (das frühere Invers-Gate über `sms_threshold` entfällt mit #2792 S1c-4b) |
-| `WD:` / `PT:` / `SU` / `HP` | `WD:-` / `PT:-` / `SU-` / `HP-` | Klasse (c), bei fehlendem Tageswert — anders als bei den Wintersport-Token (unten) gibt es hier eine Null-Form, kein komplettes Weglassen (DEC-3, `fix_1660b_sms_token_wiring.md`). Der Doppelpunkt bei `WD:`/`PT:` gehört zum Symbol und steht deshalb auch in Null- und Lückenform (Issue #1824, Muster `TH:-`) |
+| `WD:` / `PT:` / `SU` / `HP` | `WD:-` / `PT:-` / `SU-` / `HP-` | Klasse (c), bei fehlendem Tageswert (`SU` zusätzlich bei Tageswert unter Gelb, seit #2799 S7a2) — anders als bei den Wintersport-Token (unten) gibt es hier eine Null-Form, kein komplettes Weglassen (DEC-3, `fix_1660b_sms_token_wiring.md`). Der Doppelpunkt bei `WD:`/`PT:` gehört zum Symbol und steht deshalb auch in Null- und Lückenform (Issue #1824, Muster `TH:-`) |
 | `VR` / `VT` (Vigilance) | `VR:-VT:-` | Bei keiner Vigilance-Warnung; immer paarweise |
 | `Z` / `M` (Fire) | komplett weglassen | Kein `Z:-`, einfach Block entfernen |
 | `SD`/`NS24+`/`SL` | komplett weglassen | Wintersport-Tokens nicht zwingend |
@@ -819,10 +819,11 @@ Ballone N9 D16 R- PR- W- G- TH:- TH+:-
 | `FN` / `FL` / `FD` (bis 2026-08-17 `FK`, Fix #1926) | `night_wind_chill_min_c` / `wind_chill_min_c` / `wind_chill_max_c` | Open-Meteo `apparent_temperature`, GeoSphere | ✅ vorhanden (Issue #1410) — `FL`/`FD` seit #1728 (2026-08-15) über die eigenen Metriken `wind_chill_day_low`/`wind_chill_day_high` gegated (s. §2) |
 | `L` (bis 2026-08-17 `K`, Fix #1926) | `temp_min_c` (Gehzeit-Fenster) | Provider | ✅ vorhanden (Issue #1410) — seit #1728 (2026-08-15) nur bei aktivierter Metrik „Tages-Tiefsttemperatur (Gehzeit)“ (`temperature_day_low`); bis dahin hing das Kürzel an der Auswertungswahl „nur Tiefstwert“ von „Temperatur“. Ist zusätzlich `temperature_day_high` aktiv, trägt `D{min}/{max}` denselben Wert in der ersten Hälfte (Issue #1824) |
 | `HU` | `humidity_pct` hourly | Spitze + MAX (Klasse a; Erwähnung fest ab 90 %, #2792 S1c-4b) | ✅ vorhanden (Issue #1660 Scheibe B) |
-| `DP` | `dewpoint_c` hourly | Spitze + MAX (Klasse a, nur `> 0`, kein Ampel-Leser, s. §3.2a) | ✅ vorhanden (Issue #1660 Scheibe B) |
+| `DP` | `dewpoint_c` hourly | Ampel-Hervorhebung + MAX (Klasse a, seit #2799 S7a2, s. §3.2a) | ✅ vorhanden (Issue #1660 Scheibe B) |
 | `CP` | `cape_jkg` hourly | Spitze + MAX (Klasse a, kein Ampel-Leser, s. §3.2a) | ✅ vorhanden (Issue #1660 Scheibe B) |
 | `UV` | `uv_index` hourly | Ampel-Hervorhebung + MAX (Klasse a) | ✅ vorhanden (Issue #1660 Scheibe B) |
-| `CT`/`CL`/`CM`/`CH` | `cloud_total_pct`/`cloud_low_pct`/`cloud_mid_pct`/`cloud_high_pct` hourly | Spitze + MAX (Klasse a, kein Ampel-Leser, s. §3.2a) | ✅ vorhanden (Issue #1660 Scheibe B) |
+| `CT`/`CL` | `cloud_total_pct`/`cloud_low_pct` hourly | Ampel-Hervorhebung + MAX (Klasse a, seit #2799 S7a2, Einfach-Form, s. §3.2a) |
+| `CM`/`CH` | `cloud_mid_pct`/`cloud_high_pct` hourly | Spitze + MAX (Klasse a, kein Ampel-Leser, s. §3.2a) | ✅ vorhanden (Issue #1660 Scheibe B) |
 | `VS` | `visibility_m` hourly | Tages-MIN + Stunde, Anzeige in km (Klasse b, Invers-Gate) | ✅ vorhanden (Issue #1660 Scheibe B) |
 | `FZ` (bis 2026-08-17 `NL`, Fix #1926) | `freezing_level_m` hourly | Tages-MIN + Stunde (Klasse b, Invers-Gate) | ✅ vorhanden (Issue #1660 Scheibe B) |
 | `WD:` | `wind_direction_deg` hourly | dominanter 8-Sektor, Gleichstand → Sektor des Wind-Peaks (Klasse c) | ✅ vorhanden (Issue #1660 Scheibe B; Doppelpunkt seit #1824) |
@@ -921,6 +922,7 @@ Implementationen, die SMS-Text und E-Mail-Subject getrennt erzeugen, sind als **
 | 2.48 | 2026-11-19 | **Trip-SMS ohne Doppelpunkt nach dem Präfix (Issue #3174, PO-Auswahl „Beide ohne“ 2026-11-19, ADR-0125 Nr. 2).** Kopf `{Name}` statt `{Name}:` — `E3 N12 D17 …`, `GR221 km0-11 …`, `Ballone …`; ohne Token steht nur das Präfix. Ein Zeichen mehr Platz für Werte (§6 misst denselben Text). Kürzel-Doppelpunkte (`TH:`, `WD:`, `PT:`, `VR:`/`VT:` …) bleiben. Gilt für SMS, Premium-SMS und Telegram-Kurzstil des Trips; damit schreiben Trip und Orte (`O1 …`, v2.47) wieder eine Form. Betrifft §2, §3.1, §5, §5b, §6, §7, §8. Spec: `docs/specs/modules/feat_3174_trip_sms_ohne_doppelpunkt.md`. |
 | 2.49 | 2026-11-20 | **§5a: Premium-SMS-Grenze 153 statt 160 (Issue #3133).** Die Kürzung des Ad-hoc-Verlaufs liest die Grenze kanalabhängig aus `CHANNEL_LIMITS` (`premium_sms` 153, `sms` unverändert 160). Premium-Befehlsantworten sind je genau eine Nachricht ≤ 153 (HILFE/KUERZEL seitenweise, Rest mit `~` gekürzt), s. `premium_sms_format.md` §4. Spec: `docs/specs/modules/fix_3133_premium_antwort_laenge.md`. |
 | 2.50 | 2026-11-28 | **Vorbelegung der Alarm-Schwelle je Kanal (Issue #2801, [ADR-0131](../adr/0131-alarm-schwelle-vorbelegung-je-kanal.md)).** Ohne gesetzten Wert gilt für die SMS die Schwelle „mittel“ (`MODERATE`), für die Premium-SMS „hoch“ (`HIGH`), für E-Mail und Telegram weiter „gering“. Folge für das Trip-Briefing: die niedrigste amtliche Warnstufe im SMS-Text folgt der SMS-Schwelle (ADR-0046), ohne gesetzten Wert fehlen Warnungen der Stufe gering in SMS und Premium-SMS. Ein gesetzter Wert (auch „gering“) gilt unverändert. Die Premium-SMS bekommt endgültig den SMS-Inhalt (153 Zeichen). |
+| 2.51 | 2026-11-28 | **§3.2/§3.2a: `CT`, `CL`, `DP`, `SU` folgen der Profil-Ampel (Issue #2799 S7a2).** Wert erst ab Gelb, sonst Null-Form (`DP-`, `SU-`, `CT-`, `CL-`); `CT`/`CL` in Einfach-Form mit der ersten gelben Stunde (`CT:SCT@10`, `CT:SCT@10(OVC@14)`), `DP` mit Spitze (`DP17@4(19@10)`), `SU` als Tageswert ohne Stunde (`SU0`). Bewusste Änderung gegenüber `SU8`/`DP19@14` (Kanal-Parität, ADR-0095). Gilt für SMS, Premium-SMS und Orte-SMS. Spec: `docs/specs/modules/feat_2799_s7a2_ampel_aktivierung.md`. |
 | 2.41 | 2026-11-16 | §6: Orts-Überlauf im Ortsvergleich — ein Ort mit amtlicher Warnung fällt nie in ` +k Orte`, er bleibt mit Marker sichtbar; zuerst werden die Zellen aller gezeigten Orte vom Listenende gekürzt (gleiches Budget je Ort), dann entfallen Orte ohne Warnung (#3047 Runde 7, AC-23). |
 
 **Quellen für v2.0:**

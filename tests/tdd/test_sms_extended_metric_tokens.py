@@ -262,7 +262,9 @@ def test_ac8_sunshine_and_pressure_daily_values():
     pressures = [1010.0, 1012.0, 1013.0, 1015.0, 1017.0, 1014.0]
     points = []
     for i, h in enumerate(range(4, 20)):
-        dni = 200.0 if 9 <= h <= 16 else 0.0
+        # #2799 S7a2: SU folgt der Ampel (Wert erst ab Gelb, allgemein gelb < 3 h)
+        # -- zwei Sonnenstunden, damit der Tageswert im Token steht.
+        dni = 200.0 if 9 <= h <= 10 else 0.0
         pressure = pressures[i % len(pressures)]
         points.append(_dp(h, dni_wm2=dni, pressure_msl_hpa=pressure))
     segments = [_single_day_segment(points)]
@@ -273,6 +275,7 @@ def test_ac8_sunshine_and_pressure_daily_values():
     sms = SMSTripFormatter().format_sms(
         segments, stage_name="Etappe1", report_type="evening", tz=_TZ, ampel=AMPEL_ALLGEMEIN,
     )
+    assert expected_sunny_hours < 3, "Vorbedingung: Tageswert gelb oder schlechter"
     assert f"SU{round(expected_sunny_hours)}" in sms, (
         f"SU-Token fehlt/falsch (erwartet SU{round(expected_sunny_hours)}): {sms!r}"
     )
