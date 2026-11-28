@@ -252,6 +252,29 @@ describe('B4 AC-5: Uhrzeit „07:00“ ohne sichtbare Luecke um den Doppelpunkt'
 			});
 		}
 	}
+
+	for (const [vname, props] of VARIANTEN) {
+		for (const [kname, ctx] of KONTEXTE) {
+			test(`AC-5: GIVEN Uhrzeitfeld ${vname} am ${kname} THEN bleibt das waagerechte Padding von Stunde/Minute zum Doppelpunkt hin hoechstens 1 px`, async () => {
+				const f = await uhrzeitfeld(props);
+				const stunden = teil(f, 'hour');
+				const minuten = teil(f, 'minute');
+				assert.strictEqual(stunden.length, 1, 'Messaufbau: genau ein Stunden-Segment erwartet.');
+				// Stundenraster zeigt die Minute nicht als Segment — dann nur die Stunde pruefen.
+				assert.strictEqual(minuten.length, props.stundenraster ? 0 : 1, 'Messaufbau: Anzahl Minuten-Segmente unerwartet.');
+				// Stunde: rechte Seite zeigt zum Doppelpunkt; Minute: linke Seite.
+				const paare: Array<[Knoten, string]> = [[stunden[0], 'padding-right'], ...minuten.map((m): [Knoten, string] => [m, 'padding-left'])];
+				for (const [s, seite] of paare) {
+					const wert = messe(s, seite, ctx);
+					assert.ok(
+						wert <= 1,
+						`AC-5: ${s.attrs['data-segment']}-Segment ${seite} = ${stil(q, s, seite, ctx)} (${wo(s, seite, ctx)}) — ` +
+							'Luecke zum Doppelpunkt, „07 : 00“ statt „07:00“.'
+					);
+				}
+			});
+		}
+	}
 });
 
 describe('B4 AC-6: Tippziel mindestens so hoch wie heute', () => {

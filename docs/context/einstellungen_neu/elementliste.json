@@ -1,7 +1,7 @@
 {
 "schema": 1,
 "mockup": "docs/context/einstellungen_neu/seiten/mockup-hub-fassung4.html",
-"mockup_hash": "sha256:c6f099259faadb83f670123b0270de19c45bcb35e847454181e7c9cf4eea5c33",
+"mockup_hash": "sha256:3e7346b380fda1a55012438a4af6485ad71d9145e01b153fdb4389e111093cfb",
 "elemente": [
 {"id":"trip.wetter.normal.-.kopf.aa178223ac","ctx":"trip","reiter":"wetter","zustand":"normal","segment":null,"abschnitt":"kopf","ordnung":1,"rolle":"text","text_de":"Trips /","muster":null,"i18n_key":"listen.trips.titel","text_en":"Trips /","luecke":false},
 {"id":"trip.wetter.normal.-.kopf.ac0cbd7964","ctx":"trip","reiter":"wetter","zustand":"normal","segment":null,"abschnitt":"kopf","ordnung":2,"rolle":"text","text_de":"GR221 Mallorca","muster":"GR{zahl} Mallorca","i18n_key":null,"text_en":"GR{zahl} Mallorca","luecke":false,"sprachneutral":true},

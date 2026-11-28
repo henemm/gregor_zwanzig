@@ -524,30 +524,18 @@ const LEBEND_3389: Record<string, string[]> = {
 	[MODUL_WETTER_3389]: [
 		'hydrateDayWindowFromPreset',
 		'hydrateWeatherMetricsFromPreset',
-		'hydrateLayoutFieldsFromPreset',
-		'wetterMetrikenHydrationAbgeschlossen'
+		'hydrateLayoutFieldsFromPreset'
+		// #3495: `wetterMetrikenHydrationAbgeschlossen` mit den Hydrations-Effekten des Orte-Hubs entfernt.
 	]
 };
 
-/** Produktionsaufrufer der fünf lebenden Exporte (Schutz gegen „aus Versehen mitgelöscht“). */
+/** Produktionsaufrufer der vier lebenden Exporte (Schutz gegen „aus Versehen mitgelöscht“). */
+// #3495: CompareTabs hydriert nichts mehr selbst (Rückbau `wizardState`); die Leser liegen im Anlegen-Pfad.
 const AUFRUFER_3389: Record<string, string[]> = {
-	hydrateVersandFieldsFromPreset: [
-		'lib/components/compare/CompareTabs.svelte',
-		'lib/components/compare-new/compareNewVorlage.ts'
-	],
-	hydrateDayWindowFromPreset: [
-		'lib/components/compare/CompareTabs.svelte',
-		'lib/components/compare-new/compareNewVorlage.ts'
-	],
-	hydrateWeatherMetricsFromPreset: [
-		'lib/components/compare/CompareTabs.svelte',
-		'lib/components/compare/compareHubHydration.ts'
-	],
-	hydrateLayoutFieldsFromPreset: [
-		'lib/components/compare/CompareTabs.svelte',
-		'lib/components/compare-new/compareNewVorlage.ts'
-	],
-	wetterMetrikenHydrationAbgeschlossen: ['lib/components/compare/CompareTabs.svelte']
+	hydrateVersandFieldsFromPreset: ['lib/components/compare-new/compareNewVorlage.ts'],
+	hydrateDayWindowFromPreset: ['lib/components/compare-new/compareNewVorlage.ts'],
+	hydrateWeatherMetricsFromPreset: ['lib/components/compare/compareHubHydration.ts'],
+	hydrateLayoutFieldsFromPreset: ['lib/components/compare-new/compareNewVorlage.ts']
 };
 
 const GELOESCHTE_DATEIEN_3389 = [

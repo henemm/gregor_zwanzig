@@ -101,6 +101,16 @@ describe('AC-7: Mockup Fassung 4 — Handyfassung der Kanal-Tabelle gestapelt zw
 			const gc = s(td[i], 'grid-column', HANDY);
 			assert.ok(gc === undefined || !/(-1|span\s*2)/.test(gc), `AC-7: Zelle ${name} spannt ueber die volle Breite (${gc}) — dann stuende Briefing nicht neben dem Kanal.`);
 		}
+		// Alarme und Dringlichkeit stehen darunter je ueber die volle Breite (wie live).
+		for (const [i, name] of [[2, 'Alarme'], [3, 'Dringlichkeit']] as const) {
+			const gc = s(td[i], 'grid-column', HANDY);
+			assert.strictEqual(
+				gc?.replace(/\s+/g, ''),
+				'1/-1',
+				`AC-7: Zelle ${name} hat am Handy grid-column ${gc ?? '(keins)'} (${wo(td[i], 'grid-column', HANDY)}) statt 1 / -1 — ` +
+					'sie steht dann nicht ueber die volle Breite unter Kanal | Briefing.'
+			);
+		}
 		// Zellen als Bloecke (keine Tabellenzellen mehr), damit das Raster greift.
 		for (const z of td) assert.notStrictEqual(s(z, 'display', HANDY), 'table-cell', 'AC-7: Zellen bleiben Tabellenzellen.');
 	});

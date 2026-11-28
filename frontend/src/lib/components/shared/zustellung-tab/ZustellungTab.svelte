@@ -123,7 +123,8 @@
 	@media (max-width: 899px) {
 		.zustellung-tab {
 			gap: var(--g-s-4);
-			padding: var(--g-s-5) var(--g-s-4) var(--g-s-10);
+			/* #3030 B3: seitlich 0 — den 16-px-Rand liefert am Handy <main> (Vorbild Wetter-Reiter). */
+			padding: var(--g-s-5) 0 var(--g-s-10);
 		}
 	}
 </style>

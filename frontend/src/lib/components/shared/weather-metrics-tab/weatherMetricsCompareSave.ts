@@ -74,14 +74,3 @@ interface LayoutSnapshot {
 export function hydrateLayoutFieldsFromPreset(preset: ComparePreset): LayoutSnapshot {
 	return { hourlyEnabled: preset.hourly_enabled ?? true };
 }
-
-/** AC-3-Gate: der Hub nimmt den Grundzustand erst auf, wenn BEIDE
- *  Katalog-Ladevorgaenge (Wetter-Metriken-Auswahl, Stundenverlauf/Ausblick)
- *  abgeschlossen sind — sonst erschiene die spaeter eintreffende zweite
- *  Hydration als Nutzeraenderung (Kontext-Dokument Abschnitt 1.2/4.2). */
-export function wetterMetrikenHydrationAbgeschlossen(p: {
-	wetterMetrikenHydrated: boolean;
-	layoutHydrated: boolean;
-}): boolean {
-	return p.wetterMetrikenHydrated && p.layoutHydrated;
-}

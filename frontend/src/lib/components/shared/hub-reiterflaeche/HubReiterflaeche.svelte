@@ -24,7 +24,8 @@
 	}
 	@media (max-width: 899px) {
 		.hub-reiterflaeche {
-			padding: 20px 16px 48px;
+			/* #3030 B3: seitlich 0 — den 16-px-Rand liefert am Handy <main> (wie der Wetter-Reiter). */
+			padding: 20px 0 48px;
 		}
 	}
 </style>
