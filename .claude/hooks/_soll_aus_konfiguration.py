@@ -232,6 +232,11 @@ _AMPEL_GROESSEN = frozenset({"wind", "gust", "precipitation", "rain_probability"
 _WOLKEN = frozenset({"cloud_total", "cloud_low", "cloud_mid", "cloud_high"})
 #: Gewitter: Ampelpunkt (HTML) bzw. Stufenwort (Text) nur an diesen Stellen.
 _GEWITTER_STELLEN = ("trip_stunden", "orte_uebersicht")
+#: Kompakt-Mail = ein reiner ASCII-Textteil (ADR-0124 Nachtrag 2026-11-24
+#: Nr. 6/9, Spec #722 ``_ascii``): ein Bildzeichen gibt es dort nicht, die
+#: Einfach-Form der Bewoelkung (feat_3122 Teil A Nr. 4 "Symbol") steht als
+#: Wortstufe. Von Hand, keine Renderer-Ausnahme (keine Abweichung).
+_KOMPAKT_STELLEN = ("trip_ausblick_kompakt",)
 
 #: AC-10: nachgewiesene Abweichungen des Renderers vom Soll. Das Soll bleibt;
 #: die Ausnahme laesst beim Pruefen der Zelle die Ist-Form zu. Nur schrumpfen
@@ -266,6 +271,8 @@ def soll_form(mid: str, stelle: str, einfach: bool) -> dict | None:
         return {"HTML": ZAHL, "Klartext": ZAHL}
     if mid in _AMPEL_GROESSEN:
         return {"HTML": AMPEL, "Klartext": WORT}
+    if mid in _WOLKEN and stelle in _KOMPAKT_STELLEN:
+        return {"HTML": WORT, "Klartext": WORT}
     if mid in _WOLKEN or (mid == "sunshine" and stelle == "trip_stunden"):
         return {"HTML": SYMBOL, "Klartext": SYMBOL}
     if mid == "sunshine":
@@ -420,9 +427,12 @@ def _ausblick_spalten(ids: list[str] | None, formate: object, stelle: str) -> di
                 "klartext": [_REG[m].col_label for m in _FEST], "darstellung": {}, "formen": {}}
     labels = [_REG[m].col_label for m in ids]
     einfach = {m: bool(v) for m, v in (formate or {}).items()} if isinstance(formate, dict) else {}
-    return {"fest": False, "html": labels, "klartext": labels,
-            "darstellung": {m: "einfach" if einfach.get(m) else "roh" for m in ids},
-            "formen": _formen_ausblick(ids, einfach, stelle)}
+    spalten = {"fest": False, "html": labels, "klartext": labels,
+               "darstellung": {m: "einfach" if einfach.get(m) else "roh" for m in ids},
+               "formen": _formen_ausblick(ids, einfach, stelle)}
+    if stelle == "trip_ausblick":  # Trip-Kompakt-Mail (ASCII, ``_KOMPAKT_STELLEN``)
+        spalten["formen_kompakt"] = _formen_ausblick(ids, einfach, "trip_ausblick_kompakt")
+    return spalten
 
 
 def _altformat_folge(metrics: list) -> list[dict]:

@@ -193,21 +193,23 @@ def trip_mail(monkeypatch, fmt: str) -> dict:
     return _CACHE[("trip", fmt)]
 
 
-def _msg(subject: str, html: str, plain: str, mail_type: str, mail_format: str | None = None):
+def _msg(subject: str, html: str, plain: str, mail_type: str, mail_format: str | None = None,
+         lang: str = "de"):
     from output.channels.email import build_mime_message
 
     m = build_mime_message(subject=subject, body=html, from_addr="gregor@example.invalid",
                            to_header="gregor-test@example.invalid", reply_to=None, html=True,
                            plain_text_body=plain, mail_type=mail_type, mail_format=mail_format,
                            compare_hourly_enabled=True if mail_type == "compare" else None,
-                           lang="de")
+                           lang=lang)
     return email.message_from_bytes(m.as_bytes())
 
 
 def pruefe_orte(esv, mail: dict, *, html: str | None = None, plain: str | None = None,
                 konfig: dict | None = None) -> tuple[bool, list[str]]:
     msg = _msg(mail["subject"], html if html is not None else mail["html"],
-               plain if plain is not None else mail["plain"], "compare")
+               plain if plain is not None else mail["plain"], "compare",
+               lang=mail.get("lang", "de"))
     return esv.validate_message(msg, konfig=copy.deepcopy(konfig or mail["konfig"]))
 
 
@@ -739,3 +741,147 @@ def test_ac10_soll_bleibt_bei_ausnahme_unveraendert(soll):
     assert {"trip_stunden", "orte_uebersicht"} <= stellen, (
         f"Gewitter Roh (HTML-Wort) ohne benannte Ausnahme an: "
         f"{sorted({'trip_stunden', 'orte_uebersicht'} - stellen)}")
+
+
+# =========================================================================== #
+# Nachbesserung Adversary F001: Kompakt-Ausblick (ASCII) -- eigenes Soll
+# =========================================================================== #
+def kompakt_mail(monkeypatch, fmt: str) -> dict:
+    """Trip-Kompakt-Mail (ein ASCII-Textteil) ueber den echten Versandweg."""
+    if ("kompakt", fmt) not in _CACHE:
+        from tests.tdd._einstellung_gleich_mail_trip_fixtures import mail_sendung
+        from tests.tdd.test_einstellung_gleich_mail_trip_tabelle import senden, tabelle, trip, zeile
+
+        zeilen = [zeile(m, email=fmt, telegram=fmt, outlook=fmt) for m in TRIP_GRUPPE]
+        daten = trip(tabelle(zeilen, outlook_reports=["evening"]), folge=list(TRIP_GRUPPE),
+                     report_config={"email_format": "compact"})
+        s = mail_sendung(senden(monkeypatch, copy.deepcopy(daten), "evening"))
+        assert s["mail_format"] == "compact", "Vorbedingung: Kompakt-Mail"
+        _CACHE[("kompakt", fmt)] = {"text": s["body"], "subject": s["subject"],
+                                    "mail_type": s["mail_type"], "konfig": daten}
+    return _CACHE[("kompakt", fmt)]
+
+
+def pruefe_kompakt(bmv, soll, mail: dict, text: str | None = None) -> list[str]:
+    from output.channels.email import build_mime_message
+
+    m = build_mime_message(subject=mail["subject"], body=text if text is not None else mail["text"],
+                           from_addr="gregor@example.invalid", to_header="gregor-test@example.invalid",
+                           reply_to=None, html=False, plain_text_body=None,
+                           mail_type=mail["mail_type"], mail_format="compact", lang="de")
+    msg = email.message_from_bytes(m.as_bytes())
+    _ok, fehler = bmv.validate_message(msg, soll=soll.soll_aus_daten(copy.deepcopy(mail["konfig"]), "de"))
+    return [f for f in fehler if f.startswith("SOLL: Darstellung")]
+
+
+def test_f001_kompakt_soll_bewoelkung_einfach_ist_wortstufe(soll):
+    """Kompakt ist reines ASCII (ADR-0124 Nachtrag 2026-11-24 Nr. 6/9): dort
+    steht die Bewoelkung Einfach als Wortstufe; HTML/Klartext bleiben Symbol."""
+    s = soll.soll_aus_daten(trip_daten("simplified"), "de")["je_report"]["evening"]["ausblick"]
+    assert s["formen_kompakt"]["Cloud"] == {"HTML": WORT, "Klartext": WORT}, s["formen_kompakt"]
+    assert s["formen"]["Cloud"] == {"HTML": SYMBOL, "Klartext": SYMBOL}, s["formen"]
+
+
+@pytest.mark.parametrize("modus", MODI)
+def test_f001_echte_kompakt_mail_besteht(monkeypatch, bmv, soll, modus):
+    mail = kompakt_mail(monkeypatch, FMT[modus])
+    if modus == "einfach":
+        assert "Cloud wolkig" in mail["text"], "Testaufbau: Kompakt-Ausblick ohne 'Cloud wolkig'"
+    assert pruefe_kompakt(bmv, soll, mail) == []
+
+
+@pytest.mark.parametrize("neu", ["Cloud 70", "Cloud ⛅"])
+def test_f001_kompakt_bewoelkung_einfach_als_zahl_oder_symbol_rot(monkeypatch, bmv, soll, neu):
+    mail = kompakt_mail(monkeypatch, "simplified")
+    fehler = pruefe_kompakt(bmv, soll, mail, einmal(mail["text"], "Cloud wolkig", neu))
+    treffer = [f for f in fehler if "Ausblick (Kompakt)" in f and "'Cloud'" in f]
+    assert treffer and soll_teil(treffer[0]) == "Wortstufe", fehler
+
+
+# =========================================================================== #
+# Nachbesserung Adversary F003: Windrichtung in der Wind-Zelle zaehlt nicht
+# =========================================================================== #
+@pytest.mark.parametrize("modus", MODI)
+def test_f003_wind_zelle_nur_mit_richtung_ohne_wert_besteht(esv, modus):
+    """Fehlt der Windwert, haengt der Renderer die Richtung an den Strich an
+    ("– S", compare_html ``hour_cell_texts``): die Richtung ist keine
+    Wind-Form, die Zelle ist leer -- kein Darstellungsfehler (HTML und Text)."""
+    mail = orte_mail(FMT[modus])
+    html = tabelle_zelle(mail["html"], "Zeit", "Wind", "– SW", tabelle=1, zeile=2)
+    alt = "Wind mäßig SW" if modus == "einfach" else "Wind 20 SW"
+    ok, fehler = pruefe_orte(esv, mail, html=html, plain=stundenzeile(mail["plain"], alt, "Wind – SW"))
+    assert ok, fehler
+
+
+@pytest.mark.parametrize("modus, zelle", [("einfach", PUNKT_SPAN + " SW"), ("roh", "18 SW")])
+def test_f003_wind_zelle_mit_richtung_besteht(esv, modus, zelle):
+    mail = orte_mail(FMT[modus])
+    ok, fehler = pruefe_orte(esv, mail, html=tabelle_zelle(mail["html"], "Zeit", "Wind", zelle,
+                                                           tabelle=1, zeile=2))
+    assert ok, fehler
+
+
+# =========================================================================== #
+# Nachbesserung Adversary F002: Wolkenarten und englische Mail
+# =========================================================================== #
+_WOLKENARTEN = ("cloud_low", "cloud_mid", "cloud_high")
+
+
+@pytest.mark.parametrize("modus", MODI)
+def test_f002_wolkenarten_soll_einfach_symbol_roh_zahl(soll, modus):
+    erwartet = ({"HTML": SYMBOL, "Klartext": SYMBOL} if modus == "einfach"
+                else {"HTML": ZAHL, "Klartext": ZAHL})
+    trip = soll.soll_aus_daten(trip_daten(FMT[modus], ("temperature", *_WOLKENARTEN)),
+                               "de")["je_report"]["evening"]
+    p = preset_dict("basis")
+    p["display_config"] = {
+        "active_metrics": [{"metric_id": m, "aggregation": "avg"} for m in _WOLKENARTEN],
+        "placements": {"version": 1, "rows": [
+            {"metric_id": m, "places": dict(_AN), "formats": {"email": FMT[modus], "hourly": FMT[modus],
+                                                              "outlook": FMT[modus]}}
+            for m in _WOLKENARTEN]}}
+    orte = soll.orte_soll(p, "de")
+    abweichung = []
+    for mid in _WOLKENARTEN:
+        kurz, lang = soll._REG[mid].col_label, soll._uebersicht_labels([(mid, "avg")], "de")[0]
+        for stelle, wert in (("trip_stunden", trip["formen_stunden"].get(kurz)),
+                             ("trip_ausblick", trip["ausblick"]["formen"].get(kurz)),
+                             ("orte_stunden", orte["stunden_formen"].get(kurz)),
+                             ("orte_ausblick", orte["ausblick"]["formen"].get(kurz)),
+                             ("orte_uebersicht", orte["uebersicht_formen"].get(lang))):
+            if wert != erwartet:
+                abweichung.append(f"{mid} {stelle}: {wert}")
+    assert not abweichung, "\n".join(abweichung)
+
+
+def orte_mail_en(fmt: str) -> dict:
+    if ("orte_en", fmt) not in _CACHE:
+        m = sende_orte_mail(orte_preset(fmt), language="en")
+        _CACHE[("orte_en", fmt)] = {"html": m.html, "plain": m.plain, "subject": m.subject,
+                                    "lang": "en", "konfig": {"preset": m.roh, "orte": dict(ORTSNAMEN)}}
+    return _CACHE[("orte_en", fmt)]
+
+
+@pytest.mark.parametrize("modus", MODI)
+def test_f002_englische_compare_mail_besteht(esv, modus):
+    ok, fehler = pruefe_orte(esv, orte_mail_en(FMT[modus]))
+    assert ok, fehler
+
+
+@pytest.mark.parametrize("richtung", ["E", "NE"])
+def test_f002_englische_kompassrichtung_in_wind_zelle_besteht(esv, richtung):
+    mail = orte_mail_en("simplified")
+    ok, fehler = pruefe_orte(esv, mail, plain=stundenzeile(mail["plain"], "Wind moderate SW",
+                                                            f"Wind moderate {richtung}"))
+    assert ok, fehler
+
+
+@pytest.mark.parametrize("alt, neu, spalte", [
+    ("Wind moderate SW", "Wind 20 NE", "Wind"),
+    ("Gust strong", "Gust 37", "Gust"),
+    ("Cloud ⛅", "Cloud cloudy", "Cloud"),
+])
+def test_f002_englische_klartext_stundenzelle_in_falscher_form_rot(esv, alt, neu, spalte):
+    mail = orte_mail_en("simplified")
+    ok, fehler = pruefe_orte(esv, mail, plain=stundenzeile(mail["plain"], alt, neu))
+    assert not ok and _darstellung(fehler, "Stundenverlauf", "Klartext", spalte), fehler
