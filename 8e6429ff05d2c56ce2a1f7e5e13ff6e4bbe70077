@@ -1,0 +1,104 @@
+{
+  "verified_commit": "8e6429ff05d2c56ce2a1f7e5e13ff6e4bbe70077",
+  "findings": [
+    {
+      "check": "AC-7 trip de",
+      "ac": "AC-7",
+      "result": "PASS",
+      "lang": "de",
+      "context": "route",
+      "evidence": "E-Mail-Zeile gesperrt: Status 'unbest\u00e4tigt', Warnpunkt=True, Grund+Link 'Adresse noch nicht best\u00e4tigt. Im Konto best\u00e4tigen \u2192', href=/account, Briefing aria-disabled=true, Klick aendert nichts (false->false, 0 Schreibvorgaenge), Alarm 'gesperrt' ohne Schalter, Dringlichkeit '\u2013', html lang=de",
+      "method": "Staging 8e6429ff, echter Browser (Playwright/Chromium), Wegwerf-Testkonto mit eigenem Trip und Ortsvergleich; Zustand 'unbestaetigt' durch Umschreiben des Profilfelds E-Mail-bestaetigt=false in den lesenden Konto-Abrufen (GET /api/auth/profile, __data.json) im Browser, weil ein echt unbestaetigtes Konto sich nicht anmelden kann (Login 403 email_not_verified). Schreibzugriffe waehrend der Klickprobe abgebrochen.",
+      "screenshot": "/tmp/claude-1000/-home-hem-gregor-zwanzig--claude-worktrees-splendid-spinning-graham/9944dffb-e1c6-4de3-a6c2-202e9b3e8f67/scratchpad/shots3/ac7-route-de-unbestaetigt.png",
+      "workflow": "fix-3365-email-unbestaetigt-gesperrt"
+    },
+    {
+      "check": "AC-7 vergleich de",
+      "ac": "AC-7",
+      "result": "PASS",
+      "lang": "de",
+      "context": "vergleich",
+      "evidence": "E-Mail-Zeile gesperrt: Status 'unbest\u00e4tigt', Warnpunkt=True, Grund+Link 'Adresse noch nicht best\u00e4tigt. Im Konto best\u00e4tigen \u2192', href=/account, Briefing aria-disabled=true, Klick aendert nichts (false->false, 0 Schreibvorgaenge), Alarm 'gesperrt' ohne Schalter, Dringlichkeit '\u2013', html lang=de",
+      "method": "Staging 8e6429ff, echter Browser (Playwright/Chromium), Wegwerf-Testkonto mit eigenem Trip und Ortsvergleich; Zustand 'unbestaetigt' durch Umschreiben des Profilfelds E-Mail-bestaetigt=false in den lesenden Konto-Abrufen (GET /api/auth/profile, __data.json) im Browser, weil ein echt unbestaetigtes Konto sich nicht anmelden kann (Login 403 email_not_verified). Schreibzugriffe waehrend der Klickprobe abgebrochen.",
+      "screenshot": "/tmp/claude-1000/-home-hem-gregor-zwanzig--claude-worktrees-splendid-spinning-graham/9944dffb-e1c6-4de3-a6c2-202e9b3e8f67/scratchpad/shots3/ac7-vergleich-de-unbestaetigt.png",
+      "workflow": "fix-3365-email-unbestaetigt-gesperrt"
+    },
+    {
+      "check": "AC-7 trip en",
+      "ac": "AC-7",
+      "result": "PASS",
+      "lang": "en",
+      "context": "route",
+      "evidence": "E-Mail-Zeile gesperrt: Status 'unconfirmed', Warnpunkt=True, Grund+Link 'Address not confirmed yet. Confirm in your account \u2192', href=/account, Briefing aria-disabled=true, Klick aendert nichts (false->false, 0 Schreibvorgaenge), Alarm 'locked' ohne Schalter, Dringlichkeit '\u2013', html lang=en",
+      "method": "Staging 8e6429ff, echter Browser (Playwright/Chromium), Wegwerf-Testkonto mit eigenem Trip und Ortsvergleich; Zustand 'unbestaetigt' durch Umschreiben des Profilfelds E-Mail-bestaetigt=false in den lesenden Konto-Abrufen (GET /api/auth/profile, __data.json) im Browser, weil ein echt unbestaetigtes Konto sich nicht anmelden kann (Login 403 email_not_verified). Schreibzugriffe waehrend der Klickprobe abgebrochen.",
+      "screenshot": "/tmp/claude-1000/-home-hem-gregor-zwanzig--claude-worktrees-splendid-spinning-graham/9944dffb-e1c6-4de3-a6c2-202e9b3e8f67/scratchpad/shots3/ac7-route-en-unbestaetigt.png",
+      "workflow": "fix-3365-email-unbestaetigt-gesperrt"
+    },
+    {
+      "check": "AC-7 vergleich en",
+      "ac": "AC-7",
+      "result": "PASS",
+      "lang": "en",
+      "context": "vergleich",
+      "evidence": "E-Mail-Zeile gesperrt: Status 'unconfirmed', Warnpunkt=True, Grund+Link 'Address not confirmed yet. Confirm in your account \u2192', href=/account, Briefing aria-disabled=true, Klick aendert nichts (false->false, 0 Schreibvorgaenge), Alarm 'locked' ohne Schalter, Dringlichkeit '\u2013', html lang=en",
+      "method": "Staging 8e6429ff, echter Browser (Playwright/Chromium), Wegwerf-Testkonto mit eigenem Trip und Ortsvergleich; Zustand 'unbestaetigt' durch Umschreiben des Profilfelds E-Mail-bestaetigt=false in den lesenden Konto-Abrufen (GET /api/auth/profile, __data.json) im Browser, weil ein echt unbestaetigtes Konto sich nicht anmelden kann (Login 403 email_not_verified). Schreibzugriffe waehrend der Klickprobe abgebrochen.",
+      "screenshot": "/tmp/claude-1000/-home-hem-gregor-zwanzig--claude-worktrees-splendid-spinning-graham/9944dffb-e1c6-4de3-a6c2-202e9b3e8f67/scratchpad/shots3/ac7-vergleich-en-unbestaetigt.png",
+      "workflow": "fix-3365-email-unbestaetigt-gesperrt"
+    },
+    {
+      "check": "AC-7 gegenprobe bestaetigt trip",
+      "ac": "AC-7",
+      "result": "PASS",
+      "lang": "de",
+      "context": "route",
+      "evidence": "Pruefkonto (Adresse bestaetigt, unveraendert): Status 'best\u00e4tigt', kein Hinweis, Briefing-Schalter bedienbar (kein aria-disabled, tabindex 0), Alarm-Schalter vorhanden; nicht geklickt",
+      "screenshot": "/tmp/claude-1000/-home-hem-gregor-zwanzig--claude-worktrees-splendid-spinning-graham/9944dffb-e1c6-4de3-a6c2-202e9b3e8f67/scratchpad/shots3/ac7-route-gegenprobe-bestaetigt.png",
+      "workflow": "fix-3365-email-unbestaetigt-gesperrt"
+    },
+    {
+      "check": "AC-7 gegenprobe bestaetigt vergleich",
+      "ac": "AC-7",
+      "result": "PASS",
+      "lang": "de",
+      "context": "vergleich",
+      "evidence": "Pruefkonto (Adresse bestaetigt, unveraendert): Status 'best\u00e4tigt', kein Hinweis, Briefing-Schalter bedienbar (kein aria-disabled, tabindex 0), Alarm-Schalter vorhanden; nicht geklickt",
+      "screenshot": "/tmp/claude-1000/-home-hem-gregor-zwanzig--claude-worktrees-splendid-spinning-graham/9944dffb-e1c6-4de3-a6c2-202e9b3e8f67/scratchpad/shots3/ac7-vergleich-gegenprobe-bestaetigt.png",
+      "workflow": "fix-3365-email-unbestaetigt-gesperrt"
+    }
+  ],
+  "verified_at": "2026-11-28T23:24:46.757545+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: AC-7 E-Mail-Zeile bei unbestaetigter Adresse in Trip und Ortsvergleich gesperrt (DE/EN), bestaetigtes Pruefkonto bedienbar; Zustand unbestaetigt per Umschreiben der Konto-Abrufe im Browser, da unbestaetigte Konten sich nicht anmelden koennen",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "fix-3365-email-unbestaetigt-gesperrt": {
+      "verdict": "VERIFIED: AC-7 E-Mail-Zeile bei unbestaetigter Adresse in Trip und Ortsvergleich gesperrt (DE/EN), bestaetigtes Pruefkonto bedienbar; Zustand unbestaetigt per Umschreiben der Konto-Abrufe im Browser, da unbestaetigte Konten sich nicht anmelden koennen",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-11-28T23:24:46.757545+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
