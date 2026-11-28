@@ -82,12 +82,8 @@ describe('#3007 V-1: Etappen-Reiter im Hub trägt den Listen-Marker auch beim La
 		assert.equal(listen(panel).length, 1);
 	});
 	test('Orte-Gegenprobe: gefüllt, leer, gesperrt je genau ein Marker', async () => {
-		const ENTSPERRT: [string, string][] = [
-			['let versandHydrated = $state(false);', 'let versandHydrated = $state(true);'],
-			['let alarmeHydrated = $state(false);', 'let alarmeHydrated = $state(true);'],
-			['let wetterMetrikenHydrated = $state(false);', 'let wetterMetrikenHydrated = $state(true);'],
-			['let layoutHydrated = $state(false);', 'let layoutHydrated = $state(true);']
-		];
+		// #3495: die Hydrations-Flags des Orte-Hubs sind entfallen — nichts mehr zu entsperren.
+		const ENTSPERRT: [string, string][] = [];
 		const ORTE = [{ id: 'l1', name: 'Münster', group: 'Stadt', elevation_m: 60, lat: 51.96, lon: 7.63 }];
 		for (const [orte, start, was] of [[ORTE, ENTSPERRT, 'gefüllt'], [[], ENTSPERRT, 'leer'], [ORTE, [], 'gesperrt']] as const) {
 			const C = await lade(VERGLEICH_HUB, start as [string, string][]);

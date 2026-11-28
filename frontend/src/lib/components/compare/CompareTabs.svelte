@@ -37,34 +37,7 @@
 	import DragHandle from '$lib/components/shared/dnd/DragHandle.svelte';
 	// Issue #2795 S3b Teilschritt 1b: Reiter Zustellung (Neubau nach Mockup Fassung 3).
 	import ZustellungTab from '$lib/components/shared/zustellung-tab/ZustellungTab.svelte';
-	// Issue #1311 (C1 von Epic #1301): geteilter Wetter-Metriken-Tab (Grundauswahl,
-	// vergleich-Kontext) — seit #1743 ueber WetterMetrikenVersandPanel (gelöscht, #3297) eingebettet.
-	import {
-		hydrateWeatherMetricsFromPreset,
-		hydrateDayWindowFromPreset,
-		hydrateLayoutFieldsFromPreset,
-		wetterMetrikenHydrationAbgeschlossen
-	} from '../shared/weather-metrics-tab/weatherMetricsCompareSave.ts';
-	// Issue #1373 (S2 Scheibe B, Fix-Runde 1): die Metrik-Auswahl liegt im
-	// Speicherformat Größe + Auswertung — die Hydration dieses Reiters muss die
-	// Katalogantwort (Übersetzung auf Auswahl-Schlüssel) abwarten, BEVOR sie den
-	// Dirty-Check-Grundzustand aufnimmt. Geteilter Promise-Cache: eine Anfrage
-	// pro Seiten-Load für alle Verbraucher.
-	import {
-		loadCompareSelectionEntries,
-		loadMetricRegister,
-		mitRegisterNamen
-	} from '../shared/wetter-tab/compareMetricCatalogLoader.ts';
-	import type { CompareSelectionEntry } from '../shared/weather-metrics-tab/compareMetricSelection.ts';
-	import type { MetricLabelFields } from '../../i18n/metricLabel.ts';
-	// Issue #1299/#1291/#1287 (C2 von Epic #1301): Stundenverlauf-Steuerung im
-	// Hub-Layout-Tab — geteiltes ChannelToggle-Bedienelement + eigenstaendiges
-	// Compare-Vokabular (kein Reuse von compareMetricDefs.ts).
-	import ChannelToggle from '$lib/components/shared/ChannelToggle.svelte';
-	// Epic #1301 Scheibe F2a: Stundenverlauf-Steuerung als geteilte Komponente
-	// (Hub + Anlege-Seite /compare/new). Inline-Markup + Handler wanderten dorthin.
-	import { hydrateHubFieldsFromPreset, hydrateAlarmFieldsFromPreset, hydrateWetterAlarmFelder } from './compareHubHydration.ts';
-	import { buildComparePresetPartialPayload, compareFeldsatzStandard } from './compareEditorSave.ts';
+	import { buildComparePresetPartialPayload } from './compareEditorSave.ts';
 	import {
 		snapshotForRollback,
 		buildToggleActivePutPayload,
@@ -78,10 +51,6 @@
 		speichereOderMeldeKonflikt,
 		type PutClient
 	} from '../shared/tripSpeicherung.ts';
-	// Issue #2276 S5: der Versand-Reiter speichert selbst — Snapshot, Diff-Gate,
-	// Nutzlast und Rollback liegen im geteilten Baustein; hier bleibt nur die
-	// Hydration des Wizard-Zustands vor dem Mount.
-	import { hydrateVersandFieldsFromPreset } from '../shared/versandVergleichSpeicherung.ts';
 	import { sichereSelbstSpeichererVorReiterwechsel } from '../shared/wetter-tab/wertebereicheVergleichSpeicherung.ts';
 	import { groupLocations } from './locationHelpers.js';
 	// #3047 p10: Orts-Aufloesung des Orte-Reiters als reine Funktionen (Ortsfolge = Mail-Folge).
@@ -221,10 +190,8 @@
 	// Fix-Loop 3 (#1433, F201): Hydrationsquelle der Reiter ist dieser Stand. Bei einem 412
 	// wird er lokal um die abgelehnte Eigenfeld-Nutzlast fortgeschrieben (Seitenstand =
 	// Server ⊕ ausstehende Nutzlasten) — so liest ein ERSTMALS geoeffneter Reiter (z. B.
-	// Versand, teilt Abkuehlzeit/Ruhezeit mit Alarme) die Eingabe und setzt `wizardState`
-	// nicht auf den Altstand zurueck. Bewusst NUR dieser interne Stand, nicht die Seiten-
-	// Prop `preset`: deren Wechsel loest den Effekt unten aus, der die Hydrations-Flags
-	// zuruecksetzt und den OFFENEN Reiter ueber seine Eingabe neu hydrieren wuerde.
+	// Zustellung, teilt Abkuehlzeit/Ruhezeit mit Alarme) die Eingabe und nicht den Altstand.
+	// Bewusst NUR dieser interne Stand, nicht die Seiten-Prop `preset` (Preset-Sync unten).
 	$effect(() => saveController?.registriereAbgelehnt((nutzlast) => {
 		currentPreset = wendeNutzlastAn(currentPreset, nutzlast);
 	}));
@@ -354,44 +321,6 @@
 		await persistPickedIds([...currentLocationIds, locId]);
 	}
 
-	// Issue #1256 Scheibe 6 (AC-16/33/34): geteilter CorridorEditor im
-	// Idealwerte-Tab statt Bespoke-Liste — Bridge hydratisiert die 6 Felder,
-	// die der Organism im vergleich-Kontext aus dem Wizard-State liest
-	// (Entscheidung 1, C0: 0 Zeilen Diff im Organism selbst).
-	// Issue #2727 (Epic #2345, DoD-1): komponentenlokaler Feldsatz statt der
-	// geloeschten Zustandsklasse (Variante A: Versand und Alarme teilen weiter
-	// Cooldown/Ruhezeit, Rollback-Ziel bleibt erhalten).
-	const wizardState = $state(compareFeldsatzStandard());
-	let idealwerteHydrated = $state(false);
-	// Issue #1373 (S2 Scheibe B, Fix-Runde 1): dritte Hydrationsstelle mit
-	// derselben Wurzel — auch hier wird die Katalogantwort abgewartet, BEVOR
-	// hydriert und der Grundzustand aufgenommen wird. Ohne Aufloesung traefe das
-	// ✕-Entfernen einer Metrik-Zeile die Auswahl nicht mehr.
-	let idealwerteHydrating = false;
-
-	async function hydrateIdealwerteTab(): Promise<void> {
-		const catalog = await loadCompareSelectionEntries().catch(() => []);
-		// Fix-Loop 2 (F005): aus currentPreset statt preset hydrieren, damit ein
-		// vorheriger Orte-Edit in derselben Sitzung nicht ueberschrieben wird.
-		const hydrated = hydrateHubFieldsFromPreset(currentPreset, catalog);
-		wizardState.isEditMode = hydrated.isEditMode;
-		wizardState.corridors = hydrated.corridors;
-		wizardState.activityProfile = hydrated.activityProfile;
-		wizardState.idealRanges = hydrated.idealRanges;
-		if (hydrated.activeMetricKeys !== null) wizardState.activeMetricKeys = hydrated.activeMetricKeys;
-		wizardState.metricAlertLevels = hydrated.metricAlertLevels;
-		idealwerteHydrated = true;
-	}
-
-	$effect(() => {
-		// #2794 S3a: die Wertebereiche-Ansicht steht unter dem Reiter Wetter.
-		if (activeTab !== 'wetter' || idealwerteHydrated || idealwerteHydrating) return;
-		idealwerteHydrating = true;
-		void hydrateIdealwerteTab().finally(() => {
-			idealwerteHydrating = false;
-		});
-	});
-
 	// Issue #2276 S3: der Wertebereiche-Reiter speichert selbst (CorridorEditor/
 	// Mobile -> shared/wetter-tab/wertebereicheVergleichSpeicherung.ts) —
 	// EIN Speicherweg, kein Wrapper und kein fensterweiter pointerup-Auffang mehr.
@@ -402,165 +331,6 @@
 	function uebernehmeHubAntwort(updated: ComparePreset): void {
 		currentPreset = updated;
 	}
-	// #2794 S3a Teil-PR 3: nach einem Speichern des Reiters Wetter den Feldsatz des Reiters
-	// Zustellung (Auswahl, amtliche Warnungen, Tagesfenster) aus der Antwort nachziehen —
-	// sonst schriebe dessen Metrik-Oberflaeche einen veralteten Stand zurueck.
-	function uebernehmeWetterAntwort(updated: ComparePreset): void {
-		uebernehmeHubAntwort(updated);
-		void hydrateWetterMetrikenTab();
-		// Fix-Loop 2 (F-A3): der Alarme-Speicherer sendet Warnungen/Radar aus `wizardState` mit —
-		// nach dem Speichern des Reiters Wetter muss er den neuen Stand haben.
-		if (alarmeHydrated) hydrateWetterAlarmFelder(wizardState, updated);
-	}
-
-	// Issue #1256 Scheibe 7 (AC-35/36): eingebetteter VersandTab (gelöscht, #3297) (context="vergleich")
-	// — gleicher `wizardState`/gleiche `currentPreset`-Baseline wie die Nachbar-Reiter.
-	// Seit #2276 S5 speichert der Abschnitt selbst (Baseline + Diff-Gate in
-	// shared/versandVergleichSpeicherung.ts); hier bleibt nur die Hydration, die
-	// `wizardState` VOR dem Mount befuellt. Issue #1743: der Versand-Abschnitt steht
-	// unten im Reiter Wetter-Metriken — die Hydration haengt an diesem Reiter.
-	let versandHydrated = $state(false);
-
-	$effect(() => {
-		// #2794 S3a: der Versand-Abschnitt steht im Reiter Zustellung.
-		if (activeTab !== 'zustellung' || versandHydrated) return;
-		// F005-Muster: aus currentPreset hydrieren, damit ein vorheriger
-		// Orte-/Idealwerte-Edit in derselben Sitzung nicht ueberschrieben wird.
-		const hydrated = hydrateVersandFieldsFromPreset(currentPreset);
-		wizardState.sendEmail = hydrated.sendEmail;
-		wizardState.sendTelegram = hydrated.sendTelegram;
-		wizardState.sendSms = hydrated.sendSms;
-		wizardState.morningEnabled = hydrated.morningEnabled;
-		wizardState.morningTime = hydrated.morningTime;
-		wizardState.eveningEnabled = hydrated.eveningEnabled;
-		wizardState.eveningTime = hydrated.eveningTime;
-		wizardState.endDate = hydrated.endDate;
-		wizardState.alertCooldownMinutes = hydrated.alertCooldownMinutes;
-		wizardState.alertQuietFrom = hydrated.alertQuietFrom;
-		wizardState.alertQuietTo = hydrated.alertQuietTo;
-		versandHydrated = true;
-	});
-
-	// Issue #1258 Scheibe 5 (AC-19, AC-29, H2/H3): eingebetteter AlarmeTab
-	// (context="vergleich") im 7. Hub-Tab — analog Idealwerte-/Versand-Bridge
-	// oben (gleicher `wizardState`/gleiche `currentPreset`-Baseline). Seit
-	// #2276 S2 speichert der Reiter selbst (Baseline + Diff-Gate in
-	// shared/alarmeVergleichSpeicherung.ts). H3: der Alarme-Tab kann
-	// als ERSTER Tab geoeffnet werden (Deep-Link `?tab=alarme`) — der
-	// Hydrations-Effekt hydriert deshalb ALLE Alarm-Felder eigenstaendig ueber
-	// `hydrateAlarmFieldsFromPreset` (statt sich auf einen bereits gelaufenen
-	// Wertebereiche-/Versand-Effekt zu verlassen).
-	let alarmeHydrated = $state(false);
-	// Issue #1373 (S2 Scheibe B, Fix-Runde 1): derselbe Grund wie beim
-	// Wetter-Metriken-Reiter unten — `hydrateAlarmFieldsFromPreset` hydriert
-	// `activeMetricKeys` mit (#1320, sonst zeigt die Empfindlichkeits-Tabelle
-	// bei Deep-Link `?tab=alarme` faelschlich "keine Metriken"), und das braucht
-	// die Katalogantwort zur Uebersetzung des Speicherformats.
-	let alarmeHydrating = false;
-	// #1435 E1a-2: derselbe geladene Katalog speist die Empfindlichkeits-Tabelle
-	// (Alarm-Zeilen aus dem Register). Als $state festgehalten und als Prop
-	// durchgereicht — der Modul-Getter waere nicht reaktiv.
-	let alarmeCatalog = $state<CompareSelectionEntry[]>([]);
-	// Issue #2659 (i18n F10): englische Groessennamen (label_en) aus dem Register — nicht
-	// blockierend nachgeladen; ohne Register bleiben die deutschen Namen der Vergleichs-Antwort.
-	let alarmeRegister = $state<Record<string, MetricLabelFields>>({});
-	const alarmeCatalogMitNamen = $derived(mitRegisterNamen(alarmeCatalog, alarmeRegister));
-
-	async function hydrateAlarmeTab(): Promise<void> {
-		void loadMetricRegister().then((r) => (alarmeRegister = r), () => {});
-		const catalog = await loadCompareSelectionEntries().catch(() => []);
-		alarmeCatalog = catalog;
-		// F005-Muster: aus currentPreset hydrieren, damit ein vorheriger
-		// Orte-/Idealwerte-/Versand-Edit in derselben Sitzung nicht
-		// ueberschrieben wird (H3: eigenstaendige Hydration ALLER Alarm-Felder,
-		// setzt KEINEN vorherigen Wertebereiche-/Versand-Effekt voraus).
-		hydrateAlarmFieldsFromPreset(wizardState, currentPreset, catalog);
-		alarmeHydrated = true;
-	}
-
-	$effect(() => {
-		// #2794 S3a: der Alarm-Baustein steht im Reiter Zustellung.
-		if (activeTab !== 'zustellung' || alarmeHydrated || alarmeHydrating) return;
-		alarmeHydrating = true;
-		void hydrateAlarmeTab().finally(() => {
-			alarmeHydrating = false;
-		});
-	});
-
-	// Issue #1311 (C1) / Issue #2276 S4: eingebetteter WeatherMetricsTab (gelöscht, #3297)
-	// (context="vergleich") im Hub-Tab "Wetter-Metriken" — analog Alarme-/
-	// Idealwerte-Bridge oben. Seit S4 speichert der Reiter SELBST (Baseline +
-	// Diff-Gate + kombinierte Wetter-Metriken/Layout-Orchestrierung liegen in
-	// WeatherMetricsTab.svelte (gelöscht, #3297)/weatherMetricsCompareSave.ts) — CompareTabs
-	// traegt nur noch die BEIDEN Hydrations-Flags (der Reiter bedient zwei
-	// Domaenen, die zu unterschiedlichen Zeitpunkten fertig laden koennen,
-	// AC-3) und mountet WeatherMetricsTab (gelöscht, #3297) ERST, wenn
-	// `wetterMetrikenHydrationAbgeschlossen()` beide meldet — die Orchestrierung
-	// entsteht dann per `untrack()` INNERHALB von WeatherMetricsTab (gelöscht, #3297) bereits
-	// gegen die vollstaendig hydrierte Baseline (kein PUT ohne Nutzergeste).
-	let wetterMetrikenHydrated = $state(false);
-	let wetterMetrikenHydrating = false;
-	let layoutHydrated = $state(false);
-	const wetterMetrikenLayoutHydrationBereit = $derived(
-		wetterMetrikenHydrationAbgeschlossen({ wetterMetrikenHydrated, layoutHydrated })
-	);
-
-	async function hydrateWetterMetrikenTab(): Promise<void> {
-		// Katalogfehler darf den Reiter nicht unbenutzbar machen: ohne Katalog
-		// bleibt die gespeicherte Auswahl unveraendert stehen (verlustfreier
-		// Durchlauf, heutiges Verhalten fuer unbekannte Schluessel).
-		const catalog = await loadCompareSelectionEntries().catch(() => []);
-		// Issue #3061: fehlendes `active_metrics` bleibt `null` („nie
-		// eingestellt") — sonst ist eine gespeicherte Vollauswahl im Ausblick
-		// vom Altbestand nicht zu unterscheiden. Leser materialisieren selbst.
-		wizardState.activeMetricKeys = hydrateWeatherMetricsFromPreset(currentPreset, catalog);
-		// Issue #3298: die Kanal-Overrides werden nicht mehr aus dem Altschluessel
-		// gelesen (Backend liefert ihn nicht mehr, ADR-0124).
-		// D2-Fix-Loop 2 (AC-6): officialAlertsEnabled beim Erst-Oeffnen
-		// mit-hydrieren (analog hydrateAlarmFieldsFromPreset) — sonst zeigt der
-		// Toggle bei einem Deep-Link ?tab=wetter-metriken den Klassen-Default
-		// (true) statt des echten Preset-Werts.
-		wizardState.officialAlertsEnabled = currentPreset.official_alerts_enabled ?? true;
-		// Issue #1361/#1372 S1b: Tagesfenster mit-hydrieren (analog oben) —
-		// sonst zeigt ein Deep-Link ?tab=wetter-metriken den Wizard-Default
-		// statt des echten Preset-Werts.
-		const dayWindow = hydrateDayWindowFromPreset(currentPreset);
-		wizardState.dayWindowStartHour = dayWindow.dayWindowStartHour;
-		wizardState.dayWindowEndHour = dayWindow.dayWindowEndHour;
-		wetterMetrikenHydrated = true;
-	}
-
-	$effect(() => {
-		// #2794 S3a: die Metrik-Oberflaeche erscheint in Wetter UND Zustellung (je ein bereich).
-		if ((activeTab !== 'wetter' && activeTab !== 'zustellung') || wetterMetrikenHydrated || wetterMetrikenHydrating) return;
-		wetterMetrikenHydrating = true;
-		void hydrateWetterMetrikenTab().finally(() => {
-			wetterMetrikenHydrating = false;
-		});
-	});
-
-	// Issue #1299/#1291/#1287 (C2) / Issue #2276 S4: eingebetteter Stundenverlauf-
-	// /Ausblick-Bereich — teilt sich den Reiter "Wetter-Metriken" mit der
-	// Domaene oben, eigene Hydrations-Baseline (kann zeitversetzt fertig
-	// werden, AC-3).
-	//
-	// Issue #1361/#1368: die Hydration wartet jetzt auf die Katalogantwort — die
-	// Ausblick-Auswahl liegt im Neuformat (Groesse + Auswertung) und ist ohne
-	// Katalog nicht auf Auswahl-Schluessel aufloesbar. Ohne das Abwarten stuende
-	// im Dirty-Check-Grundzustand die Rohform (Scheindiff + Ruecksetzen auf die
-	// Rohform, Adversary-Befund F001 aus #1373). Die Anfrage ist geteilt
-	// zwischengespeichert (compareMetricCatalogLoader) — kein zweiter Abruf.
-	// Issue #3298: nur noch `hourlyEnabled` (Ausblick folgt `placements.outlook_reports`);
-	// ohne Ausblick-Auswahl braucht diese Hydration den Katalog nicht mehr.
-	// #3298 Fix: die Hydration laeuft jetzt SYNCHRON im Effekt, ohne `layoutHydrating`-Sperre. Mit
-	// der alten Sperre (aufgehoben erst im Microtask) setzte der Preset-Sync-Effekt weiter unten
-	// `layoutHydrated` im selben Durchlauf wieder auf false, der Re-Run traf die noch stehende
-	// Sperre, und der Reiter blieb fuer immer in der Hydrations-Sperre (Tabelle nie gerendert).
-	$effect(() => {
-		if ((activeTab !== 'wetter' && activeTab !== 'zustellung') || layoutHydrated) return;
-		wizardState.hourlyEnabled = hydrateLayoutFieldsFromPreset(currentPreset).hourlyEnabled;
-		layoutHydrated = true;
-	});
 
 	// Issue #1360 (Scheibe S1a von Epic #1372): CHANNEL_COLS/channels/
 	// layoutLocationNames/layoutChipNamesFor sind ersatzlos entfallen. Sie
@@ -653,8 +423,8 @@
 	// eingefuehrter invalidateAll()-Pfad ausserhalb dieser Komponente — nach
 	// F004 gibt es im Compare-Hub aktuell KEINEN solchen Pfad mehr, dieser
 	// Effekt ist Verteidigung gegen zukuenftige Regressionen), synchronisiert
-	// dieser Effekt `currentPreset` und setzt die Lazy-Hydration-Flags
-	// zurueck. Alle Hub-Edits sind event-diskretisiert UND ueber `hubPutQueue`
+	// dieser Effekt `currentPreset` (#3495: die frueheren Hydrations-Flags samt
+	// `wizardState` sind entfallen, die Reiter lesen das Preset selbst). Alle Hub-Edits sind event-diskretisiert UND ueber `hubPutQueue`
 	// serialisiert persistiert — ein frischer Prop-Stand traegt daher immer
 	// den Server-Superset (nie einen Stand, der einen bereits bestaetigten
 	// Hub-Edit rueckgaengig macht). Reagiert NUR auf `preset` (die Prop),
@@ -663,11 +433,6 @@
 	// nicht aus.
 	$effect(() => {
 		currentPreset = snapshotForRollback(preset);
-		idealwerteHydrated = false;
-		versandHydrated = false;
-		alarmeHydrated = false;
-		wetterMetrikenHydrated = false;
-		layoutHydrated = false;
 	});
 </script>
 
@@ -780,7 +545,7 @@
 				preset={currentPreset}
 				{saveController}
 				enqueueHubWrite={reiheHubSchreibvorgangEin}
-				onCompareUpdate={uebernehmeWetterAntwort}
+				onCompareUpdate={uebernehmeHubAntwort}
 			/>
 		</div>
 	{/if}

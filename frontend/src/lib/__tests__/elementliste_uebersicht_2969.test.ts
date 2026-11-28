@@ -168,7 +168,8 @@ const ALT_ANZAHL_3419 = ALT_ANZAHL - 24 + 46 + 2 - 8 + 32;
 // #3510 (28.11.): Pin nachgezogen (vorher Mockup-Hash b459c4b5…849f58). Mockup .kex/.cutn ohne nowrap/Ellipse, mit
 // Silbentrennung; Liste neu erzeugt, nur mockup_hash anders, alle Einträge byte-gleich (ALT_SHA unverändert).
 const ALT_SHA = 'd61aa2198485ffb03e7d8ce8e681edeeeaee406636de8aa806987fb0669a242f';
-const MOCKUP_HASH = 'sha256:c6f099259faadb83f670123b0270de19c45bcb35e847454181e7c9cf4eea5c33';
+// #3030 B5: Mockup-Pin nach Handyfassung der Kanal-Tabelle nachgezogen (Elemente unverändert, nur CSS).
+const MOCKUP_HASH = 'sha256:3e7346b380fda1a55012438a4af6485ad71d9145e01b153fdb4389e111093cfb';
 
 test('AC-1: 16 Übersicht-Einträge (Trip/Orte × 4 Zustände × Titel/Satz), Abschnitt abschnittskopf, DE/EN aus dem Katalog', () => {
 	const e = uebersicht();

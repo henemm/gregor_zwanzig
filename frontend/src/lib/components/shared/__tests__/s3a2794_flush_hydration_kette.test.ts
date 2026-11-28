@@ -7,9 +7,6 @@
 //     (Muster hub_reiter_gemeinsame_aufloesung.test.ts): Reiterwechsel weg von `wetter` bzw.
 //     `zustellung` mit ausstehender Speicherung flusht VOR dem Wechsel (echter SaveStatus-Controller).
 //   - SELBST_SPEICHERNDE_VERGLEICH_REITER + sichereSelbstSpeichererVorReiterwechsel (echte Funktion).
-//   - Lazy-Hydration des Vergleichs: die echten $effect-Rumpfe von CompareTabs laufen mit
-//     `activeTab = 'wetter'` bzw. `'zustellung'`; danach muessen die Hydrations-Flags der dort
-//     gezeigten Bausteine gesetzt sein (sonst zeigt der Reiter Standard- statt gespeicherter Werte).
 //   - anlegeLockEngine.canFinish (letzterId), tripNewLogic PROGRESS_STEPS/canSave, infoboxKey.
 //
 // RED heute: `wetter`/`zustellung` sind keine Reiter; die Listen/Effekte haengen an den alten Kennungen.
@@ -142,53 +139,8 @@ describe('AC-2.T3: SELBST_SPEICHERNDE_VERGLEICH_REITER auf die neuen Kennungen',
 });
 
 // ── AC-2.T3: Lazy-Hydration des Vergleichs an wetter/zustellung ──────────────
-
-async function hydrationNach(tab: string): Promise<{ u: Knoten; fehler: string[] }> {
-	const { u, ast, quelle, fehler } = await hubOeffnen('vergleich', tab);
-	// alle Effekte, die `activeTab` nennen (Hydrations-Weichen), einmal laufen lassen
-	for (const e of effekteVon(ast, quelle, u, 'activeTab')) {
-		try {
-			e();
-		} catch (err) {
-			fehler.push(String(err));
-		}
-	}
-	for (let i = 0; i < 30; i++) await new Promise((r) => setTimeout(r, 0));
-	return { u, fehler };
-}
-
-describe('AC-2.T3: CompareTabs hydriert die Bausteine des geöffneten Reiters', () => {
-	test('s3a2794_t3_positivkontrolle_pruefstand_misst_hydration_alt_link_alarme', async () => {
-		// Positivkontrolle (heute UND nach der Umsetzung gruen): `?tab=alarme` oeffnet heute den
-		// Reiter alarme, danach (Umleitung) zustellung — beide Male muss die Alarm-Hydration laufen.
-		// Bleibt das rot, misst der Pruefstand nichts, und die Faelle unten waeren wertlos.
-		const { u, fehler } = await hydrationNach('alarme');
-		assert.equal(u.alarmeHydrated, true, `Prüfstand: Alarm-Hydration nicht beobachtbar; ${JSON.stringify(fehler)}`);
-	});
-
-	test('s3a2794_t3_hydration_wetter_metriken_layout_und_wertebereiche', async () => {
-		const { u, fehler } = await hydrationNach('wetter');
-		assert.equal(u.activeTab, 'wetter', `Vorbedingung: Reiter wetter offen (aktiv: ${String(u.activeTab)})`);
-		assert.equal(u.wetterMetrikenHydrated, true, `Metrik-Auswahl im Reiter wetter nicht hydriert; ${JSON.stringify(fehler)}`);
-		assert.equal(u.layoutHydrated, true, 'Layout-Hydration (Gate der WetterTab-Montage, F012) im Reiter wetter nicht gelaufen');
-		// Teil-PR 3: der WetterTab mountet erst, wenn dieses Gate offen ist (AC-38/F012) — das Gate
-		// selbst muss nach dem Oeffnen des Reiters wetter offen sein, sonst bliebe der Reiter leer.
-		// (Der Pruefstand rechnet $derived nicht nach — das Gate wird mit der echten Gate-Funktion
-		// des Hubs aus den hydrierten Flags bestimmt.)
-		const gate = (u.wetterMetrikenHydrationAbgeschlossen as (f: object) => boolean)({ wetterMetrikenHydrated: u.wetterMetrikenHydrated, layoutHydrated: u.layoutHydrated });
-		assert.equal(gate, true, 'Gate wetterMetrikenLayoutHydrationBereit nach Hydration im Reiter wetter zu (WetterTab erschiene nie)');
-		assert.equal(u.idealwerteHydrated, true, 'Wertebereiche-Feldsatz unter Wetter nicht hydriert');
-	});
-
-	test('s3a2794_t3_hydration_zustellung_versand_alarme_und_wmt', async () => {
-		const { u, fehler } = await hydrationNach('zustellung');
-		assert.equal(u.activeTab, 'zustellung', `Vorbedingung: Reiter zustellung offen (aktiv: ${String(u.activeTab)})`);
-		assert.equal(u.versandHydrated, true, `Versand-Abschnitt im Reiter zustellung nicht hydriert; ${JSON.stringify(fehler)}`);
-		assert.equal(u.alarmeHydrated, true, 'AlarmeTab im Reiter zustellung nicht hydriert');
-		assert.equal(u.wetterMetrikenHydrated, true, 'WMT (bereich=zustellung) ohne hydrierte Metrik-Auswahl gemountet');
-		assert.equal(u.layoutHydrated, true, 'Layout je Kanal / Ausblick / Stundenverlauf im Reiter zustellung nicht hydriert');
-	});
-});
+// #3495: entfallen — CompareTabs hydriert keinen Feldsatz mehr; WetterTab und ZustellungTab lesen
+// ihren Stand selbst aus dem Preset (kein Hydrations-Gate, #3022).
 
 // ── AC-6 / §5: Anlege-Ketten-Logik ──────────────────────────────────────────
 

@@ -255,6 +255,21 @@ function compound(c: string, k: Knoten, ctx: Kontext): [boolean, number] {
 			if (m[1] === 'last-child' && g[g.length - 1] !== k) return [false, 0];
 			if (m[1] === 'only-child' && g.length !== 1) return [false, 0];
 			spez += 100;
+		} else if ((m = /^:nth-child\(\s*([^)]*?)\s*\)/.exec(rest))) {
+			// An+B (odd/even, n+3, 2n+1, -n+3, 2) — ohne „of S“.
+			if (istRoot) return [false, 0];
+			const pos = geschwister(k).indexOf(k) + 1;
+			const ausdruck = m[1].replace(/\s+/g, '').toLowerCase();
+			const anb = ausdruck === 'odd' ? [2, 1] : ausdruck === 'even' ? [2, 0] : (() => {
+				const t = /^([+-]?\d*)n([+-]\d+)?$/.exec(ausdruck);
+				if (t) return [t[1] === '' || t[1] === '+' ? 1 : t[1] === '-' ? -1 : Number(t[1]), t[2] ? Number(t[2]) : 0];
+				return /^[+-]?\d+$/.test(ausdruck) ? [0, Number(ausdruck)] : null;
+			})();
+			if (!anb) return [false, 0];
+			const [a, b] = anb;
+			const passt = a === 0 ? pos === b : (pos - b) / a >= 0 && (pos - b) % a === 0;
+			if (!passt) return [false, 0];
+			spez += 100;
 		} else if (ZUSTAND.test(rest)) {
 			return [false, 0];
 		} else {

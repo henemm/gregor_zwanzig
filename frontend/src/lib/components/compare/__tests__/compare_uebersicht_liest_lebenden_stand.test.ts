@@ -47,7 +47,6 @@ async function hub(putAntwort: Record<string, unknown> = basisPreset()) {
 		preset: basisPreset(),
 		locations: [],
 		saveController,
-		wizardState: {},
 		api,
 		onScheduleChange: undefined
 	}, { jsAlsTs: true });

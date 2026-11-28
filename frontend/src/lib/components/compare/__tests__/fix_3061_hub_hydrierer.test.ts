@@ -6,8 +6,9 @@
 //
 // Gemessen an den ECHTEN Hub-Hydrierern:
 //   * `hydrateAlarmFieldsFromPreset` (compareHubHydration.ts, Reiter Zustellung/Alarme),
-//   * `hydrateWetterMetrikenTab` aus dem Instanz-Skript von CompareTabs.svelte
-//     (svelteInstanzPruefstand.ts, Ladefunktion des Katalogs gesaet),
+//   * `hydrateWeatherMetricsFromPreset` (weatherMetricsCompareSave.ts) — #3495: der fruehere
+//     Hub-Wrapper `hydrateWetterMetrikenTab` in CompareTabs.svelte ist mit `wizardState` entfallen,
+//     die Lesenormalisierung lebt in diesem Helfer (Leser: hydrateAlarmFieldsFromPreset, Anlegen),
 // und am ECHTEN Attribut-Ausdruck `grundauswahl={...}` der beiden
 // OutlookLayoutControls-Einbettungen in WeatherMetricsTab.svelte. Der Ausblick
 // wird mit svelte/server gerendert und aus dem DOM gelesen. Kein Mock.
@@ -27,7 +28,10 @@ import { hydrateAlarmFieldsFromPreset } from '../compareHubHydration.ts';
 import { alarmePropsAus } from '../alarmePropsAus.ts';
 import { toCompareSelectionEntries } from '../../shared/weather-metrics-tab/compareMetricSelection.ts';
 import { materializeActiveMetricKeys } from '../../shared/weather-metrics-tab/compareMetricOrder.ts';
-import { hydrateLayoutFieldsFromPreset } from '../../shared/weather-metrics-tab/weatherMetricsCompareSave.ts';
+import {
+	hydrateLayoutFieldsFromPreset,
+	hydrateWeatherMetricsFromPreset
+} from '../../shared/weather-metrics-tab/weatherMetricsCompareSave.ts';
 import { deriveActiveAlertMetricsFromCatalog } from '../../shared/alarme-tab/activeAlertMetricsFromCatalog.ts';
 import { getCompareDefaultOrder, loadCompareMetricCatalog } from '../../shared/wetter-tab/compareMetricCatalogLoader.ts';
 import { endpointFetch } from '../../shared/wetter-tab/__tests__/compareDefaultOrder2989Daten.ts';
@@ -84,14 +88,9 @@ function preset(displayConfig: Record<string, unknown>): ComparePreset {
 const ALTBESTAND = () => preset({});
 const VOLLAUSWAHL = () => preset({ active_metrics: [...STANDARD] });
 
-/** Wetter-Metriken-Hydrierer des Hubs (CompareTabs.svelte), auf `wizardState`. */
-async function wetterHydrierer(wizardState: Record<string, unknown>, p: ComparePreset): Promise<void> {
-	const { u } = await umgebungFuer(HUB, { preset: p, locations: [], wizardState, onScheduleChange: undefined });
-	assert.equal(typeof u.hydrateWetterMetrikenTab, 'function', 'Messaufbau: hydrateWetterMetrikenTab nicht herleitbar');
-	u.currentPreset = p;
-	u.wizardState = wizardState;
-	u.loadCompareSelectionEntries = async () => KATALOG;
-	await u.hydrateWetterMetrikenTab();
+/** Wetter-Metriken-Hydrierer (Lesenormalisierung der Metrik-Auswahl mit geladenem Katalog). */
+async function wetterHydrierer(zustand: Record<string, unknown>, p: ComparePreset): Promise<void> {
+	zustand.activeMetricKeys = hydrateWeatherMetricsFromPreset(p, KATALOG);
 }
 function alarmHydrierer(wizardState: Record<string, unknown>, p: ComparePreset): void {
 	hydrateAlarmFieldsFromPreset(wizardState as never, p, KATALOG);
@@ -114,7 +113,7 @@ describe('#3061 Hub-Hydrierer behalten „nie eingestellt"', () => {
 		);
 	});
 
-	test('AC-2: Wetter-Metriken-Hydrierer (CompareTabs) laesst activeMetricKeys bei Altbestand null', async () => {
+	test('AC-2: Wetter-Metriken-Hydrierer laesst activeMetricKeys bei Altbestand null', async () => {
 		const s: Record<string, unknown> = {};
 		await wetterHydrierer(s, ALTBESTAND());
 		assert.equal(s.activeMetricKeys, null, `Altbestand hydriert zu ${JSON.stringify(s.activeMetricKeys)} statt null`);

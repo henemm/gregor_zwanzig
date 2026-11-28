@@ -19,3 +19,10 @@ Stand ihrer Zeit und werden nicht umgeschrieben. Wer eine solche Stelle nachschl
 
 Die Entscheidungsvorlage vom 2026-11-17 (Varianten-Mockup und Bildseite) liegt ebenfalls nur noch im Git-Verlauf, Commit `d5e57ca4b`.
 Bilder der Karte in der gültigen Fassung: `../bilder-fassung4/`.
+
+## Nachträge in Fassung 4
+
+- **Handyfassung der Kanal-Tabelle (Reiter Zustellung, 2026-11-28, Issue #3030 B5):** Bis 760 px Breite steht die Kanal-Tabelle
+  gestapelt zweizeilig wie live (`KanalTabelle.svelte`): je Kanal oben Kanal und Briefing, darunter Alarme und Dringlichkeit über
+  die volle Breite; der Tabellenkopf bleibt nur für Screenreader, es gibt kein waagerechtes Wischen mehr. Die Desktop-Tabelle ist
+  unverändert.

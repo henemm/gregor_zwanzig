@@ -13,8 +13,9 @@
 //
 // Messweise: AST der echten Komponente (svelte/compiler.parse, Helfer s3a2794Ast.ts). Die
 // Weichen, unter denen ZustellungTab steht, werden zur Gesamtbedingung verknuepft
-// ({#if}-Zweig = Bedingung, {:else}-Zweig = Negation) und fuer alle Kombinationen der drei
-// Hydrations-Flags ausgewertet. Keine Textmuster-Suche.
+// ({#if}-Zweig = Bedingung, {:else}-Zweig = Negation) und je Reiter ausgewertet (#3495: die
+// Hydrations-Flags gibt es nicht mehr; eine Weiche auf ein unbekanntes Flag wuerde hier werfen).
+// Keine Textmuster-Suche.
 //
 // Ausfuehren (aus frontend/):
 //   npm test -- src/lib/components/shared/__tests__/s3a2794_zustellung_vergleich_mount_hydration.test.ts
@@ -31,8 +32,6 @@ const HIER = dirname(fileURLToPath(import.meta.url));
 const KOMP = join(HIER, '..', '..');
 const VERGLEICH_HUB = join(KOMP, 'compare', 'CompareTabs.svelte');
 
-const FLAGS = ['wetterMetrikenLayoutHydrationBereit', 'versandHydrated', 'alarmeHydrated'] as const;
-
 function zustellungEinbettung() {
 	const { ast, quelle } = svelteAst(VERGLEICH_HUB);
 	const z = einbettungenMitWeichen(ast, quelle, ['ZustellungTab']);
@@ -41,42 +40,25 @@ function zustellungEinbettung() {
 	return z[0];
 }
 
-/** Ist ZustellungTab bei diesem Reiter und diesen Flag-Werten gemountet? (Gesamtbedingung aller Weichen) */
-function gemountet(activeTab: string, flags: Record<string, boolean>): boolean {
+/** Ist ZustellungTab bei diesem Reiter gemountet? (Gesamtbedingung aller Weichen) */
+function gemountet(activeTab: string): boolean {
 	const z = zustellungEinbettung();
-	const u = { activeTab, ...flags };
+	const u = { activeTab };
 	return z.weichen.every((w) => {
 		const ergebnis = Boolean(werte(w.test, u));
 		return w.zweig === 'dann' ? ergebnis : !ergebnis;
 	});
 }
 
-function alleKombinationen(): Record<string, boolean>[] {
-	const out: Record<string, boolean>[] = [];
-	for (let maske = 0; maske < 1 << FLAGS.length; maske++) out.push(Object.fromEntries(FLAGS.map((f, i) => [f, Boolean(maske & (1 << i))])));
-	return out;
-}
-
+// #3495: die Hydrations-Flags des Hubs sind entfallen — die Weiche haengt nur noch am Reiter.
 describe('#3022: ZustellungTab im Vergleich mountet allein nach aktivem Reiter (wie im Trip)', () => {
-	test('i3022_zustellung_vergleich_mountet_bei_haengender_hydration', () => {
-		assert.equal(
-			gemountet('zustellung', { wetterMetrikenLayoutHydrationBereit: false, versandHydrated: false, alarmeHydrated: false }),
-			true,
-			'#3022: ZustellungTab mountet nicht, solange die Hydration (Metrik-Katalog) haengt — der Reiter bleibt leer'
-		);
-	});
-
-	test('i3022_zustellung_vergleich_mountet_bei_jeder_flag_kombination', () => {
-		for (const flags of alleKombinationen()) {
-			assert.equal(gemountet('zustellung', flags), true, `#3022: ZustellungTab nicht gemountet bei ${JSON.stringify(flags)}`);
-		}
+	test('i3022_zustellung_vergleich_mountet_im_reiter_zustellung', () => {
+		assert.equal(gemountet('zustellung'), true, '#3022: ZustellungTab mountet im Reiter zustellung nicht');
 	});
 
 	test('i3022_zustellung_vergleich_nicht_gemountet_in_anderem_reiter', () => {
 		for (const tab of ['uebersicht', 'orte', 'wetter']) {
-			for (const flags of alleKombinationen()) {
-				assert.equal(gemountet(tab, flags), false, `#3022: ZustellungTab gemountet im Reiter ${tab} bei ${JSON.stringify(flags)}`);
-			}
+			assert.equal(gemountet(tab), false, `#3022: ZustellungTab gemountet im Reiter ${tab}`);
 		}
 	});
 });

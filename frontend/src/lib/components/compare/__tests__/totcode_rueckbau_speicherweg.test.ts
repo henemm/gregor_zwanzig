@@ -180,12 +180,9 @@ describe('AC-1 / Teil B: die fuenf dateiinternen Signaturtypen bleiben stehen', 
 // zweiteilig zusammengesetzt (Waechter compare_wizard_state_entfernt.test.ts zaehlt Code-Zeilen).
 const WIZARD_SCHLUESSEL = 'compare-wizard' + '-state';
 describe('AC-4 (S6f): toter setContext-Aufruf ist aus CompareTabs.svelte entfernt', () => {
-	test('setContext(<Wizard-Schluessel>, …) ist weg, der lokale Feldsatz und onMount bleiben', () => {
+	// #3495: auch der lokale Feldsatz `$state(compareFeldsatzStandard())` ist entfallen (kein Reiter las ihn).
+	test('setContext(<Wizard-Schluessel>, …) ist weg, onMount bleibt', () => {
 		const quelle = lies('compare', 'CompareTabs.svelte');
-		assert.ok(
-			/\$state\s*\(\s*compareFeldsatzStandard\s*\(\s*\)\s*\)/.test(quelle),
-			'Positiv-Kontrolle (#2727): der Hub haelt seinen Feldsatz lokal als $state(compareFeldsatzStandard())'
-		);
 		assert.ok(
 			/\bonMount\s*\(/.test(quelle),
 			'Positiv-Kontrolle: onMount() wird weiterhin gebraucht (:140) — nur setContext entfaellt'

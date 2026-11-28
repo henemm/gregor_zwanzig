@@ -140,6 +140,11 @@
 		border-radius: 3px;
 		outline: none;
 	}
+	/* #3030 B4: „07:00“ ohne Lücke — der Doppelpunkt trägt kein waagerechtes Padding. */
+	.uhrzeit-feld :global([data-segment='literal']) {
+		padding-left: 0;
+		padding-right: 0;
+	}
 	.uhrzeit-feld :global([data-segment]:focus) {
 		background: var(--g-ink);
 		color: var(--g-paper);
@@ -156,13 +161,20 @@
 		.uhrzeit-feld[data-groesse] {
 			font-size: 16px;
 		}
-		/* #2601 Runde 2 (AC-7): Stunde/Minute als ≥ 24×24-px-Tippziel (echte Breite, kein ::after). */
+		/* #2601 Runde 2 (AC-7): Stunde/Minute als ≥ 24×24-px-Tippziel (echte Breite, kein ::after).
+		   #3030 B4: die Ziffern liegen am Doppelpunkt an (Stunde rechts-, Minute linksbündig) statt
+		   mittig — sonst entsteht „07 : 00“; die Tippziel-Breite bleibt. */
 		.uhrzeit-feld :global(:is([data-segment='hour'], [data-segment='minute'])) {
 			display: inline-block;
 			box-sizing: border-box;
 			min-width: var(--g-s-6);
 			min-height: var(--g-s-6);
-			text-align: center;
+		}
+		.uhrzeit-feld :global([data-segment='hour']) {
+			text-align: right;
+		}
+		.uhrzeit-feld :global([data-segment='minute']) {
+			text-align: left;
 		}
 	}
 </style>
