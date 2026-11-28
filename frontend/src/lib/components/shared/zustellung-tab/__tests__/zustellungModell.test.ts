@@ -177,7 +177,7 @@ describe('AC-16: Sperrgruende und Konto-Verb je Lage', () => {
 	// #3020 R1 (Befund B7, #1510 AC-4): unbestätigte Adresse ⇒ Briefing-Kanal E-Mail nicht bedienbar, im Trip wie in
 	// Orten; der Versand weist sie ab. Nutzer B (bestätigt) als Gegenprobe, Nutzer A unbestätigt.
 	for (const context of ['route', 'vergleich'] as const) {
-		test(`email_unbestaetigt_briefing_nicht_bedienbar (${context})`, { todo: 'Fehler #3365: unbestätigte Adresse ist als Briefing-Kanal bedienbar' }, async () => {
+		test(`email_unbestaetigt_briefing_nicht_bedienbar (${context})`, async () => {
 			const m = await zustellungModell();
 			const basis = context === 'route' ? m.standAusTrip(tripVoll()) : m.standAusPreset(presetVoll());
 			const stand = { ...basis, briefing: { email: true, telegram: true, sms: false, premium_sms: false } };
@@ -191,6 +191,43 @@ describe('AC-16: Sperrgruende und Konto-Verb je Lage', () => {
 			assert.equal(A.telegram.briefingGesperrt, false, 'andere Kanäle bleiben bedienbar');
 		});
 	}
+
+	// #3365 AC-1/AC-2: unbestätigte Adresse nach dem Muster SMS-unbestätigt — Warnpunkt, „unbestätigt“, gekürztes Ziel,
+	// Grund und Konto-Verb „bestätigen“; Briefing UND Alarm gesperrt (der Versand weist die Adresse für beides ab).
+	test('email_unbestaetigt_zeile_wie_sms_unbestaetigt (DE/EN)', async () => {
+		const m = await zustellungModell();
+		for (const [lang, grund, status, link] of [
+			['de', 'Adresse noch nicht bestätigt.', 'unbestätigt', 'Im Konto bestätigen →'],
+			['en', 'Address not confirmed yet.', 'unconfirmed', trFor('en', 'zustellung.konto.bestaetigen' as never)]
+		] as const) {
+			locale.set(lang);
+			const e = m.kanalStatus(profilMit({ mail_to: 'anna.wanderer@example.org', email_verified: false })).email;
+			assert.equal(e.verbunden, false, `${lang}: nicht sendebereit`);
+			assert.equal(e.ton, 'warn', `${lang}: Warnpunkt`);
+			assert.equal(e.statusText, status, `${lang}: Statustext`);
+			assert.equal(e.ziel, m.adresseGekuerzt('anna.wanderer@example.org'), `${lang}: gekürzte Adresse als Ziel`);
+			assert.ok(e.ziel.length > 0, `${lang}: Ziel nicht leer`);
+			assert.equal(e.grund, grund, `${lang}: Grund`);
+			assert.equal(e.briefingGesperrt, true, `${lang}: Briefing gesperrt`);
+			assert.equal(e.alarmGesperrt, true, `${lang}: Alarm gesperrt`);
+			assert.deepEqual(e.kontoLink, { verb: 'bestaetigen', text: link }, `${lang}: Konto-Link`);
+		}
+	});
+
+	test('email_bestaetigt_bleibt_bedienbar_email_fehlt_unveraendert', async () => {
+		const m = await zustellungModell();
+		const ok = m.kanalStatus(profilMit({ mail_to: 'b@example.com', email_verified: true })).email;
+		assert.equal(ok.verbunden, true);
+		assert.equal(ok.briefingGesperrt, false);
+		assert.equal(ok.alarmGesperrt, false);
+		assert.equal(ok.ton, 'ok');
+		assert.equal(ok.statusText, 'bestätigt');
+		assert.equal(ok.kontoLink, null);
+		const fehlt = m.kanalStatus(profilMit({ mail_to: '', email_verified: false })).email;
+		assert.equal(fehlt.grund, 'E-Mail-Adresse fehlt.');
+		assert.equal(fehlt.kontoLink?.verb, 'verbinden');
+		assert.equal(fehlt.ton, 'off');
+	});
 
 	test('ac16_sms_tarif_zu_niedrig', async () => {
 		const m = await zustellungModell();
@@ -303,6 +340,7 @@ const NACKT_GESPERRT: [fall: string, kanal: string, profil: () => Json][] = [
 	['sms_fehlt', 'sms', () => profilMit({ sms_to: '', pending_sms_to: '' })],
 	['sms_tarif', 'sms', () => profilMit({ tier: 'free', sms_allowed: false })],
 	['email_fehlt', 'email', () => profilMit({ mail_to: '' })],
+	['email_unbestaetigt', 'email', () => profilMit({ email_verified: false })],
 	['premium_tarif_gate', 'premium_sms', () => profilMit({ tier: 'standard', premium_sms_allowed: false })],
 	['premium_nie_gemeldet', 'premium_sms', () => profilMit({ premium_sms_reply_state: 'none', premium_sms_reply_at: undefined })]
 ];

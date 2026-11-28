@@ -192,8 +192,8 @@ describe('#3440 AC-5 — E-Mail unbestätigt ist im Menü gesperrt (ADR-0092)', 
 		assert.equal(z.grund, 'Adresse noch nicht bestätigt.');
 		assert.equal(z.sperrText, 'gesperrt: Adresse noch nicht bestätigt.');
 		assert.deepEqual(z.kontoLink, { verb: 'bestaetigen', text: 'Im Konto bestätigen →', href: '/account' });
-		// Die Zustellung bleibt unverändert (Warnpunkt, bedienbar) — die Sperre lebt nur im Menü-Modell.
-		assert.equal(kanalStatus(profilNormal({ email_verified: false })).email.briefingGesperrt, false);
+		// #3365: die Sperre kommt jetzt aus kanalStatus (Zustellung gesperrt, Versand weist die Adresse ab); Menü-Texte unverändert.
+		assert.equal(kanalStatus(profilNormal({ email_verified: false })).email.briefingGesperrt, true);
 	});
 
 	test('ohne mail_to: E-Mail gesperrt mit dem Grund aus kanalStatus (Verb „verbinden“)', async () => {
