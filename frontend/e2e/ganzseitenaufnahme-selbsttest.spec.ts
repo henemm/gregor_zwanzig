@@ -318,3 +318,235 @@ test('#3013 AX-5: ohne sichtbare fixed-Elemente ändert der Helfer weder Foto no
 	expect(readFileSync(neuB).equals(altB), 'Foto 1280 px byte-gleich zum Ablauf ohne Ausblende-Schritt').toBe(true);
 	expect(await alleStile(page), 'Stile 1280 px unverändert').toEqual(vorherB);
 });
+
+// ─────────────────────────────────────────────────────────────────────────────────────────────────
+// Issue #3516 — vollständige Höhe: innerer Scroller, nachladender Inhalt, verborgener Überlauf,
+// Nachkontrolle der Bildhöhe.
+// Spec: docs/specs/modules/fix_3516_ganzseite_hoehe.md (AC-1 bis AC-8)
+// Kontext: docs/context/fix-3516-ganzseite-hoehe.md (Sonde: Wettlauf mit nachladendem Reiter-Inhalt)
+//
+// VERTRAG FÜR /50-implement: `ganzseite(page, datei)` behält Signatur und Rückgabe { breite, hoehe }
+// und macht im `try` nach Rahmen-Aufheben und fixed-Ausblenden (#2953/#3013):
+//   - Höhenstabilität: `document.documentElement.scrollHeight` alle 100 ms lesen, stabil nach 1000 ms
+//     ohne Änderung; Zeitgrenze gesamt 15 s, danach Fehler mit „Höhe" und „nicht stabil" (AC-4, AC-5);
+//   - generisches Aufklappen jedes Elements unter `body` ohne berechnetes fixed mit `overflow-y` in
+//     {auto, scroll, hidden, clip} und `scrollHeight > clientHeight` (height:auto, max-height:none,
+//     overflow:visible je !important, Marker `data-gz-aufnahme` nur, wenn noch nicht gesetzt), bis zu
+//     10 Durchläufe, danach erneut Stabilität (AC-2);
+//   - Überlauf-Zusicherung: bleibt ein Element (ohne fixed) mit `overflow-y ≠ visible` und
+//     `scrollHeight > clientHeight + 1` übrig, Fehler mit „Überlauf" und Elementname (AC-6);
+//   - Foto, danach Nachkontrolle: PNG-Höhe (IHDR 20–23) gleich aktueller Dokumenthöhe (±1 px), sonst
+//     Fehler mit „hoch" (AC-7); Breitenprüfung „breit" unverändert (AC-8);
+//   - Wiederherstellung im `finally` wie bisher, auch nach jedem Fehlschlag und jeder Zeitüberschreitung.
+// RED: AC-2, AC-4, AC-5, AC-6, AC-7 scheitern am heutigen Helfer (fotografiert sofort, klappt nur
+// html/body/.h-screen/main auf, prüft weder Höhe noch Überlauf). AC-1 und AC-3 sind Gegenproben des
+// Aufbaus und grün; AC-8 sichert das Bestandsverhalten und ist heute schon grün.
+//
+// Wahl der Konstrukte (echte setContent-Seiten, echte Seiten-Skripte, kein Mock):
+//   - AC-6: Ein `MutationObserver` auf dem `style`-Attribut verhält sich wie ein Framework, das fremde
+//     Stiländerungen zurücknimmt: sobald der berechnete Stil nicht mehr `overflow-y: hidden` / 100 px
+//     hoch ist, setzt er beides per Inline-!important wieder ein. Stimmt der berechnete Stil, tut er
+//     nichts — so bleibt die Wiederherstellung des Helfers byte-identisch. Der Test prüft vorab im
+//     Browser, dass ein Aufklapp-Versuch wirklich zurückgenommen wird (sonst wäre die Ausweichwahl
+//     textarea aus der Spec nötig; im Chromium der Tests ist der Observer-Fall stabil).
+//   - AC-7: Playwright vergrößert bei `fullPage` (Seite höher als der Viewport) den Viewport intern.
+//     Per Sonde belegt (6 von 6 Läufen): der `resize`-Event der Seite feuert dabei WÄHREND
+//     `page.screenshot` läuft; das Bild hat die alte Höhe, die Dokumenthöhe danach ist größer. Der
+//     Auslöser wird erst nach dem Laden scharf geschaltet, damit der `resize` aus dem Seitenaufbau
+//     (setViewportSize/Laden) ihn nicht vorzeitig zündet (in der Sonde sonst 2 von 3 Läufen); er hängt
+//     genau einmal Inhalt an. Das Ruhefenster des Helfers ändert den Viewport nicht, zündet also nicht.
+// ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+const pngHoehe = (b: Buffer): number => b.readUInt32BE(20);
+
+/** Auffällige Farbe des untersten bzw. zuletzt nachgeladenen Blocks (kommt sonst nirgends vor). */
+const UNTEN = { r: 255, g: 140, b: 0 };
+const farbe = (f: Farbe): string => `rgb(${f.r},${f.g},${f.b})`;
+
+/** Innerer Scroll-Container: 300 px hoch, 1500 px Inhalt, unterster Block (100 px) in UNTEN. */
+const SCROLL_INHALT = 1500;
+const SCROLLBOX = `
+	<div data-testid="scrollbox" style="height:300px;overflow-y:auto">
+		<div style="height:${SCROLL_INHALT - 100}px;background:${farbe(INHALT)}">Scroll-Inhalt</div>
+		<div data-testid="unterst" style="height:100px;background:${farbe(UNTEN)}">unterster Block</div>
+	</div>`;
+
+/** Nachladen wie der Wetter-Reiter: 200 px sofort, ab 600 ms drei Stufen à 700 px, die letzte in UNTEN. */
+const NACHLADE_ENDE = 200 + 3 * 700;
+const NACHLADEND = `
+	<div style="height:200px;background:${farbe(INHALT)}">Reiterleiste</div>
+	<div data-testid="nachlade-ziel"></div>
+	<script>
+		[600, 900, 1200].forEach((ms, i) => setTimeout(() => {
+			const d = document.createElement('div');
+			d.setAttribute('data-testid', 'nachgeladen-' + i);
+			d.className = i === 2 ? 'stufe letzte' : 'stufe';
+			document.querySelector('[data-testid="nachlade-ziel"]').appendChild(d);
+		}, ms));
+	</script>`;
+const NACHLADE_CSS = `.stufe { height: 700px; background: ${farbe(INHALT)}; } .letzte { background: ${farbe(UNTEN)}; }`;
+
+/** Stile ohne die vom Seiten-Skript angehängten Elemente (testid `wachs`) — die gab es vorher nicht. */
+const stileOhneWachs = async (page: Page) => (await alleStile(page)).filter((e) => e.testid !== 'wachs');
+
+/** Wirft der Aufruf, wird der Fehler zurückgegeben, sonst null. */
+async function fehlerVon(lauf: Promise<unknown>): Promise<Error | null> {
+	try {
+		await lauf;
+		return null;
+	} catch (e) {
+		return e as Error;
+	}
+}
+
+test('#3516 AC-1 Gegenprobe: alter Ablauf schneidet den inneren Scroll-Container ab', async ({ page }) => {
+	await rahmen(page, SCROLLBOX);
+	const bild = await fotoOhneAusblenden(page);
+	expect(pngHoehe(bild), 'Bild nur so hoch wie der Bildschirm').toBe(VIEWPORT.height);
+	expect((await pixel(page, bild, UNTEN)).treffer, 'unterster Block fehlt (der Aufbau bildet den Fehler nach)').toBe(0);
+});
+
+test('#3516 AC-2: ganzseite() klappt den inneren Scroll-Container auf, Stile danach byte-identisch', async ({ page }) => {
+	await rahmen(page, SCROLLBOX);
+	const vorher = await alleStile(page);
+	const datei = test.info().outputPath('scrollbox-390.png');
+	const { hoehe } = await ganzseite(page, datei);
+	const bild = readFileSync(datei);
+	expect(hoehe, 'Rückgabe-Höhe = volle Seite').toBe(SCROLL_INHALT);
+	expect(pngHoehe(bild), 'PNG-Höhe = volle Seite').toBe(SCROLL_INHALT);
+	const { treffer, werte } = await pixel(page, bild, UNTEN, [{ x: Math.floor(VIEWPORT.width / 2), y: SCROLL_INHALT - 50 }]);
+	expect(treffer, 'unterster Block im Bild').toBeGreaterThan(1000);
+	expect(werte[0], 'unterster Block liegt am Bildende').toEqual(UNTEN);
+	expect(await alleStile(page), 'style-Attribute exakt wie vorher, keine Marker übrig').toEqual(vorher);
+});
+
+test('#3516 AC-3 Gegenprobe: sofortiges Ganzseitenfoto einer nachladenden Seite ist nur bildschirmhoch', async ({ page }) => {
+	await rahmenMitFixed(page, NACHLADEND, '', NACHLADE_CSS);
+	const bild = await fotoOhneAusblenden(page);
+	expect(pngHoehe(bild), 'Wettlauf aus #3009 nachgestellt: Bild = Viewport-Höhe').toBe(VIEWPORT.height);
+	// Aufbau: die Seite wächst danach wirklich auf die Endhöhe (sonst bewiese AC-4 nichts).
+	await expect(page.getByTestId('nachgeladen-2')).toBeAttached({ timeout: 5000 });
+	expect(await page.getByTestId('nachlade-ziel').evaluate((el) => el.getBoundingClientRect().height), 'nachgeladener Inhalt').toBe(3 * 700);
+});
+
+test('#3516 AC-4: ganzseite() wartet auf ruhige Höhe und zeigt den zuletzt nachgeladenen Inhalt', async ({ page }) => {
+	await rahmenMitFixed(page, NACHLADEND, '', NACHLADE_CSS);
+	expect(await page.getByTestId('nachgeladen-0').count(), 'Aufbau: beim Aufruf ist noch nichts nachgeladen').toBe(0);
+	const vorher = await stileOhneWachs(page);
+	const datei = test.info().outputPath('nachladend-390.png');
+	const { hoehe } = await ganzseite(page, datei);
+	const bild = readFileSync(datei);
+	expect(hoehe, 'Rückgabe-Höhe = Endhöhe').toBe(NACHLADE_ENDE);
+	expect(pngHoehe(bild), 'PNG-Höhe = Endhöhe').toBe(NACHLADE_ENDE);
+	const { werte } = await pixel(page, bild, UNTEN, [{ x: Math.floor(VIEWPORT.width / 2), y: NACHLADE_ENDE - 50 }]);
+	expect(werte[0], 'zuletzt nachgeladener Block im Bild').toEqual(UNTEN);
+	const nachher = (await alleStile(page)).filter((e) => !e.testid?.startsWith('nachgeladen-'));
+	expect(nachher, 'style-Attribute der Ausgangsseite exakt wie vorher, keine Marker übrig').toEqual(vorher);
+});
+
+test('#3516 AC-5: dauerhaft wachsende Seite ⇒ Fehler „Höhe … nicht stabil" nach höchstens ~15 s, Stile zurück', async ({ page }) => {
+	test.setTimeout(60_000);
+	await rahmenMitFixed(
+		page,
+		`<div data-testid="wachs-ziel" style="background:${farbe(INHALT)}"></div>
+		<script>
+			setInterval(() => {
+				const d = document.createElement('div');
+				d.setAttribute('data-testid', 'wachs');
+				d.className = 'wachs';
+				document.querySelector('[data-testid="wachs-ziel"]').appendChild(d);
+			}, 200);
+		</script>`,
+		'',
+		'.wachs { height: 50px; }'
+	);
+	await page.waitForTimeout(300);
+	const vorher = await stileOhneWachs(page);
+	const start = Date.now();
+	const fehler = await fehlerVon(ganzseite(page, test.info().outputPath('wachsend-390.png')));
+	const dauer = Date.now() - start;
+	expect(fehler, 'Helfer muss scheitern, statt eine nie ruhige Seite zu fotografieren').not.toBeNull();
+	expect(fehler?.message, 'Meldung nennt die Höhe').toMatch(/Höhe/);
+	expect(fehler?.message, 'Meldung sagt „nicht stabil"').toMatch(/nicht stabil/);
+	expect(dauer, 'Zeitgrenze ~15 s, nicht endlos').toBeLessThan(20_000);
+	expect(await stileOhneWachs(page), 'style-Attribute nach Zeitüberschreitung exakt wie vorher').toEqual(vorher);
+});
+
+test('#3516 AC-6: nicht aufklappbarer verborgener Überlauf ⇒ Fehler „Überlauf", Stile zurück', async ({ page }) => {
+	const ORIGINAL = 'height:100px;overflow-y:hidden';
+	await rahmen(
+		page,
+		`<div data-testid="trotzig" style="${ORIGINAL}"><div style="height:400px;background:${farbe(UNTEN)}">400 px</div></div>
+		<script>
+			const el = document.querySelector('[data-testid="trotzig"]');
+			new MutationObserver(() => {
+				const cs = getComputedStyle(el);
+				if (cs.overflowY === 'hidden' && cs.height === '100px') return;
+				el.style.setProperty('overflow-y', 'hidden', 'important');
+				el.style.setProperty('height', '100px', 'important');
+			}).observe(el, { attributes: true, attributeFilter: ['style'] });
+		</script>`
+	);
+	// Aufbau: ein Aufklapp-Versuch wird vom Seiten-Skript zurückgenommen, die Wiederherstellung nicht.
+	const versuch = await page.getByTestId('trotzig').evaluate(async (el) => {
+		el.style.setProperty('height', 'auto', 'important');
+		el.style.setProperty('max-height', 'none', 'important');
+		el.style.setProperty('overflow', 'visible', 'important');
+		await new Promise((r) => setTimeout(r, 50));
+		return { overflowY: getComputedStyle(el).overflowY, scroll: el.scrollHeight, client: el.clientHeight };
+	});
+	expect(versuch.overflowY, 'Aufbau: Seiten-Skript setzt overflow-y:hidden wieder ein').toBe('hidden');
+	expect(versuch.scroll, 'Aufbau: echter verborgener Überlauf bleibt').toBeGreaterThan(versuch.client + 1);
+	await page.getByTestId('trotzig').evaluate(async (el, alt) => {
+		el.setAttribute('style', alt);
+		await new Promise((r) => setTimeout(r, 50));
+	}, ORIGINAL);
+	expect(await page.getByTestId('trotzig').getAttribute('style'), 'Aufbau: Originalstil bleibt stehen').toBe(ORIGINAL);
+
+	const vorher = await alleStile(page);
+	const fehler = await fehlerVon(ganzseite(page, test.info().outputPath('ueberlauf-390.png')));
+	expect(fehler, 'Helfer muss scheitern, statt ein abgeschnittenes Bild zu liefern').not.toBeNull();
+	expect(fehler?.message, 'Meldung nennt den Überlauf').toMatch(/Überlauf/);
+	expect(await alleStile(page), 'style-Attribute nach Fehlschlag exakt wie vorher').toEqual(vorher);
+});
+
+test('#3516 AC-7: Seite wächst während des Fotos ⇒ Fehler „hoch", Stile zurück', async ({ page }) => {
+	await rahmenMitFixed(
+		page,
+		`<div style="height:2000px;background:${farbe(INHALT)}">langer Inhalt</div>
+		<script>
+			window.__gzScharf = () => addEventListener('resize', () => {
+				if (window.__gzGewachsen) return;
+				window.__gzGewachsen = true;
+				const d = document.createElement('div');
+				d.setAttribute('data-testid', 'wachs');
+				d.className = 'wachs';
+				document.querySelector('main').appendChild(d);
+			});
+		</script>`,
+		'',
+		`.wachs { height: 600px; background: ${farbe(UNTEN)}; }`
+	);
+	await page.waitForTimeout(500);
+	await page.evaluate(() => (window as unknown as { __gzScharf: () => void }).__gzScharf());
+	const vorher = await stileOhneWachs(page);
+	const fehler = await fehlerVon(ganzseite(page, test.info().outputPath('waehrend-foto-390.png')));
+	// Aufbau: das Foto hat das Wachstum wirklich ausgelöst (sonst bewiese der Fall nichts).
+	expect(await page.getByTestId('wachs').count(), 'Aufbau: resize während des Fotos hat Inhalt angehängt').toBe(1);
+	expect(fehler, 'Helfer darf das verfälschte Bild nicht zurückgeben').not.toBeNull();
+	expect(fehler?.message, 'Meldung sagt „hoch"').toMatch(/hoch/);
+	expect(await stileOhneWachs(page), 'style-Attribute nach Fehlschlag exakt wie vorher').toEqual(vorher);
+});
+
+test('#3516 AC-8: statische Desktop-Seite ⇒ Foto byte-gleich zum bisherigen Ablauf, Stile unverändert', async ({ page }) => {
+	await rahmen(page, WISCHLEISTE);
+	await page.setViewportSize({ width: 1280, height: 900 });
+	const vorher = await alleStile(page);
+	const alt = await fotoOhneAusblenden(page);
+	const datei = test.info().outputPath('statisch-1280.png');
+	const { breite, hoehe } = await ganzseite(page, datei);
+	expect(breite, 'Breitenprüfung #2953 unverändert').toBe(1280);
+	expect(hoehe, 'volle Seite wie im bisherigen Ablauf').toBe(pngHoehe(alt));
+	expect(readFileSync(datei).equals(alt), 'Foto byte-gleich zum bisherigen Ablauf').toBe(true);
+	expect(await alleStile(page), 'Stile unverändert').toEqual(vorher);
+});
