@@ -87,3 +87,11 @@ AC-2 (Skitouren 25 cm → orange, alle Kanäle), AC-3 (Allgemein 80 cm → neutr
 
 ### Open Questions
 Keine für S7a3a. Für S7a3b: PO-Entscheid Pille „Nacht" (siehe oben).
+
+## Stand nach TDD RED (Übergabe)
+- RED-Commit 64c7a57e2: `tests/tdd/test_2799_s7a3a_schneehoehe.py`, 19/29 rot (AC-1,2,3,5,6,8,9,10,11,13), Artefakt registriert, mark-red gesetzt; Phase `phase6_implement`.
+- Telegram-Soll: `SD 25@10-60` (Marke an Stunde des Minimums, unten-Seite).
+- Fixture-Hinweis: Trip-SMS liest `segment.aggregated.snow_depth_cm`; Tests setzen ihn auf das Stundenmaximum; kürzere Metrikliste wegen 160-Zeichen-Budget.
+- `faerbt_an("pille","snow_depth")` ist True, obwohl es keine Schneehöhen-Pille gibt (keine neue Ausnahme nötig).
+- Kippende Bestandstests (s. Analysis) beim Umsetzen mit umstellen; Docs `sms_format.md`/`premium_sms_format.md`/`renderer_email_spec.md` nachziehen.
+- Danach: S7a3b (Nacht-Tiefsttemperatur) braucht PO-Entscheid Pille „Nacht" per AskUserQuestion.

@@ -293,6 +293,8 @@ AMPEL_LESER = frozenset({
     "rain_probability", "visibility", "uv_index", "fresh_snow",
     # Issue #2799 S7a2: Aktivierung (Sonnenstunden nur als Tageswert, s. u.).
     "cloud_total", "cloud_low", "dewpoint", "sunshine",
+    # Issue #2799 S7a3a: Schneehoehe, ohne Bestandsausnahme.
+    "snow_depth",
 })
 
 

@@ -767,11 +767,16 @@ def test_ac9_gefaerbt_je_stelle_gleich_leser_minus_ausnahme(stelle):
 def test_ac9_stundentabelle_toenung_gerendert_gleich_faerbt_an(monkeypatch):
     """AC-9 an der Wirkstelle: bei Extremwerten getoent sind in der
     Trip-Stundentabelle genau die Spalten mit ``faerbt_an("stundentabelle")``
-    -- inklusive Bewoelkung, tiefe Wolken, Taupunkt, ohne Sonnenstunden."""
+    -- inklusive Bewoelkung, tiefe Wolken, Taupunkt, ohne Sonnenstunden.
+    Die Schneehoehe (S7a3a) hat in "allgemein" keine Grenze und bleibt dort
+    ungetoent; ihre Toenung pruefen ``test_2799_s7a3a_schneehoehe``."""
     from app.ampel import faerbt_an
+    from tests.tdd.test_2799_s7a1_ampel_ableitung import OHNE_GRENZE_IN_ALLGEMEIN
 
     getoent = _getoente_stundenspalten(monkeypatch)
-    soll = {m for m in FOLGE if faerbt_an("stundentabelle", m)}
+    # Ausnahme benannt (Schneehoehe ohne Grenze in "allgemein", Toenung in
+    # test_2799_s7a3a geprueft) -- eine neue Metrik faellt nicht still heraus.
+    soll = {m for m in FOLGE if faerbt_an("stundentabelle", m)} - OHNE_GRENZE_IN_ALLGEMEIN
     assert {"cloud_total", "cloud_low", "dewpoint"} <= getoent, sorted(getoent)
     assert "sunshine" not in getoent, sorted(getoent)
     assert getoent == soll, (sorted(getoent), sorted(soll))

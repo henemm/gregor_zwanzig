@@ -13,7 +13,7 @@ TH mittel
 CT ⛅@14
 VS 7.0-9.0
 SU sonnig
-SD 5-45@14
+SD 5-45
 NS24+ –
 
 ⚡ mittel · Sicht mäßig

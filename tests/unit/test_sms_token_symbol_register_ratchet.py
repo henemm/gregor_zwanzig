@@ -132,7 +132,7 @@ def _wintersport_symbol_by_field() -> dict[str, str]:
         if value is None:
             continue
         day = DailyForecast(**{field.name: value})
-        tokens = _wintersport(day, {}, "evening")
+        tokens = _wintersport(day, {}, "evening", ampel=AMPEL_ALLGEMEIN)
         if not tokens:
             continue
         assert len(tokens) == 1, (

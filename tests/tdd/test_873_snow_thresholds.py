@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from src.output.tokens.builder import _wintersport
 from src.output.tokens.dto import DailyForecast, MetricSpec
+from tests.helpers.ampel_allgemein import AMPEL_ALLGEMEIN
 
 
 def _day(snow_depth_cm=None, snowfall_limit_m=None) -> DailyForecast:
@@ -36,7 +37,7 @@ def test_ac1_snow_depth_token_absent_below_threshold():
     day = _day(snow_depth_cm=5.0)
     by_sym = {"SD": MetricSpec(symbol="SD", threshold=20.0)}
 
-    tokens = _wintersport(day, by_sym, "morning")
+    tokens = _wintersport(day, by_sym, "morning", ampel=AMPEL_ALLGEMEIN)
 
     assert "SD" not in _symbols(tokens), (
         "AC-1: SD darf NICHT erscheinen wenn snow_depth (5) < threshold (20)"
@@ -49,7 +50,7 @@ def test_ac2_snow_depth_token_present_at_or_above_threshold():
     day = _day(snow_depth_cm=25.0)
     by_sym = {"SD": MetricSpec(symbol="SD", threshold=20.0)}
 
-    tokens = _wintersport(day, by_sym, "morning")
+    tokens = _wintersport(day, by_sym, "morning", ampel=AMPEL_ALLGEMEIN)
 
     assert "SD" in _symbols(tokens), (
         "AC-2: SD MUSS erscheinen wenn snow_depth (25) >= threshold (20)"
@@ -60,7 +61,7 @@ def test_ac2_snow_depth_token_present_exactly_at_threshold():
     day = _day(snow_depth_cm=20.0)
     by_sym = {"SD": MetricSpec(symbol="SD", threshold=20.0)}
 
-    tokens = _wintersport(day, by_sym, "morning")
+    tokens = _wintersport(day, by_sym, "morning", ampel=AMPEL_ALLGEMEIN)
 
     assert "SD" in _symbols(tokens), (
         "AC-2: SD MUSS erscheinen wenn snow_depth (20) == threshold (20)"
@@ -74,7 +75,7 @@ def test_ac3_snowfall_limit_token_absent_above_threshold_inverse():
     day = _day(snowfall_limit_m=3000.0)
     by_sym = {"SL": MetricSpec(symbol="SL", threshold=2000.0)}
 
-    tokens = _wintersport(day, by_sym, "morning")
+    tokens = _wintersport(day, by_sym, "morning", ampel=AMPEL_ALLGEMEIN)
 
     assert "SL" not in _symbols(tokens), (
         "AC-3: SL darf NICHT erscheinen wenn snowfall_limit (3000) "
@@ -89,7 +90,7 @@ def test_ac4_snowfall_limit_token_present_at_or_below_threshold_inverse():
     day = _day(snowfall_limit_m=1500.0)
     by_sym = {"SL": MetricSpec(symbol="SL", threshold=2000.0)}
 
-    tokens = _wintersport(day, by_sym, "morning")
+    tokens = _wintersport(day, by_sym, "morning", ampel=AMPEL_ALLGEMEIN)
 
     assert "SL" in _symbols(tokens), (
         "AC-4: SL MUSS erscheinen wenn snowfall_limit (1500) "
@@ -101,7 +102,7 @@ def test_ac4_snowfall_limit_token_present_exactly_at_threshold_inverse():
     day = _day(snowfall_limit_m=2000.0)
     by_sym = {"SL": MetricSpec(symbol="SL", threshold=2000.0)}
 
-    tokens = _wintersport(day, by_sym, "morning")
+    tokens = _wintersport(day, by_sym, "morning", ampel=AMPEL_ALLGEMEIN)
 
     assert "SL" in _symbols(tokens), (
         "AC-4: SL MUSS erscheinen wenn snowfall_limit (2000) == threshold (2000)"
@@ -115,7 +116,7 @@ def test_ac5_snow_depth_present_without_threshold():
     # threshold default None -> kein Filter, alter Wert (5 < 20) darf erscheinen.
     by_sym = {"SD": MetricSpec(symbol="SD")}
 
-    tokens = _wintersport(day, by_sym, "morning")
+    tokens = _wintersport(day, by_sym, "morning", ampel=AMPEL_ALLGEMEIN)
 
     assert "SD" in _symbols(tokens), (
         "AC-5: Ohne Schwellwert MUSS SD unveraendert erscheinen (Regress)"
@@ -127,7 +128,7 @@ def test_ac5_snowfall_limit_present_without_threshold():
     # threshold default None -> kein Filter, hohe SL (3000) darf erscheinen.
     by_sym = {"SL": MetricSpec(symbol="SL")}
 
-    tokens = _wintersport(day, by_sym, "morning")
+    tokens = _wintersport(day, by_sym, "morning", ampel=AMPEL_ALLGEMEIN)
 
     assert "SL" in _symbols(tokens), (
         "AC-5: Ohne Schwellwert MUSS SL unveraendert erscheinen (Regress)"
@@ -139,7 +140,7 @@ def test_ac5_no_spec_at_all_present():
     day = _day(snow_depth_cm=5.0, snowfall_limit_m=3000.0)
     by_sym: dict[str, MetricSpec] = {}
 
-    tokens = _wintersport(day, by_sym, "morning")
+    tokens = _wintersport(day, by_sym, "morning", ampel=AMPEL_ALLGEMEIN)
 
     syms = _symbols(tokens)
     assert "SD" in syms and "SL" in syms, (

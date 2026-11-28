@@ -266,10 +266,12 @@ _WINTERSPORT_CONFIG = [
 def test_wintersport_never_shows_unknown_marker_on_gap():
     """Issue #1483 AC-4 (Isolation, PFLICHT): der Fix fuer die Temperatur-
     Kuerzel (N/K/D/FN/FK/FD) darf die Wintersport-Kuerzel NICHT beruehren.
-    ``_wintersport()`` kennt anders als ``_mk_metric()`` gar keine `-`-Null-
-    form -- ein fehlender Rohwert laesst das Kuerzel komplett verschwinden
-    (kein Token), ein vorhandener zeigt die Zahl. In BEIDEN Faellen darf
-    trotz ``has_data_gap=True`` niemals `?` erscheinen.
+    Ein fehlender Rohwert laesst das Wintersport-Kuerzel komplett
+    verschwinden (kein Token, keine `-`-Nullform), ein vorhandener zeigt die
+    Zahl. Seit #2799 S7a3a hat nur ``SD`` eine Null-Form ``SD-`` (Regel C:
+    Wert vorhanden, Vorlage mit Schneehoehen-Grenze, Stufe gruen); unter
+    „allgemein" (ohne Grenze) bleibt die Zahl. In BEIDEN Faellen darf trotz
+    ``has_data_gap=True`` niemals `?` erscheinen.
 
     Direkter Aufruf von ``build_token_line()`` statt der SMS-Pipeline: die
     bestehenden Segment-Fixtures in ``test_sms_unknown_on_missing_data.py``
@@ -289,7 +291,8 @@ def test_wintersport_never_shows_unknown_marker_on_gap():
         )
         assert sym not in rendered_missing, (
             f"Wintersport-Kuerzel `{sym}` ohne Rohwert muss komplett "
-            f"fehlen (keine `-`-Nullform in _wintersport()).\n"
+            f"fehlen (bei fehlendem Wert keine `-`-Nullform; `SD-` nur bei "
+            f"vorhandenem Wert unter Vorlage mit Grenze, #2799 S7a3a).\n"
             f"{rendered_missing!r}"
         )
 

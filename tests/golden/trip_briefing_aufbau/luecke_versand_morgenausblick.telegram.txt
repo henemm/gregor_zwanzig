@@ -11,7 +11,7 @@ R 0.1-0.3
 CT ⛅@13
 VS 7.0-9.0
 SU sonnig
-SD 5-45@13
+SD 5-45
 NS24+ –
 
 Sicht mäßig
