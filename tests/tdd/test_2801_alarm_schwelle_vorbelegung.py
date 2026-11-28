@@ -409,8 +409,15 @@ def test_t5_ac5_bestand_trip_gering_protokoll_nennt_beide_mit_grund(monkeypatch)
 def _radar_trip(trip_id: str) -> Trip:
     from tests.helpers.arrival_window_fixtures import active_window_offsets, stage_date
 
+    from datetime import time as _time
+
     arr0, arr1 = active_window_offsets(LAT, LON, -60, 120)
-    stage = Stage(id="S1", name="Tag 1", date=stage_date(LAT, LON), waypoints=[
+    # #3520: app.loader.save_trip rechnet die Ankunftszeiten beim Speichern
+    # neu (Compute-on-Save, #802) und startet ohne start_time bei 08:00
+    # Ortszeit -- das Segment laege dann fest am Vormittag und waere abends
+    # nicht aktiv. Daher die Etappe zur Fixture-Startzeit beginnen lassen.
+    stage = Stage(id="S1", name="Tag 1", date=stage_date(LAT, LON),
+                  start_time=_time.fromisoformat(arr0), waypoints=[
         Waypoint(id="WP0", name="Start", lat=LAT, lon=LON, elevation_m=500.0, arrival_calculated=arr0),
         Waypoint(id="WP1", name="Ziel", lat=LAT + 0.1, lon=LON + 0.1, elevation_m=600.0,
                  arrival_calculated=arr1),
