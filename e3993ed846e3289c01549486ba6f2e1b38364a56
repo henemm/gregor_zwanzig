@@ -42,15 +42,151 @@
       "url": "n/a",
       "evidence": "render_deviation_alert unveraendert (Diff), Kern-Tests gruen",
       "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/trips/<Wegwerf>?tab=zustellung",
+      "lang": "de",
+      "evidence": "390px: Zustellung Trip, Rand links 16 px / rechts 16 px, Kartenbreite 358; zustellung-tab Eigenpadding 0; scrollWidth 390; Bild docs/artifacts/s3b-3030-3495-zustellung-rest/staging/handy-trip-zustellung-de.png",
+      "workflow": "s3b-3030-3495-zustellung-rest"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/compare/<Wegwerf>?tab=zustellung",
+      "lang": "de",
+      "evidence": "390px: Zustellung Orte, Rand links 16 / rechts 16, Breite 358, identisch zum Trip; Bild docs/artifacts/s3b-3030-3495-zustellung-rest/staging/handy-orte-zustellung-de.png",
+      "workflow": "s3b-3030-3495-zustellung-rest"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/trips|compare/<Wegwerf>?tab=uebersicht|etappen|orte",
+      "lang": "de",
+      "evidence": "390px: Hub Uebersicht Trip 16/16, Etappen Trip 16/16 (x=16), Uebersicht Orte 16/16, Orte-Reiter 16/16 (gleiche x-Position 16 wie Trip-Etappen); scrollWidth 390 = Viewport; kein innerer Scroll-Container mit scrollLeft != 0; Reiterflaeche seitliches Eigenpadding 0; Bilder docs/artifacts/s3b-3030-3495-zustellung-rest/staging/handy-trip-uebersicht-de.png, docs/artifacts/s3b-3030-3495-zustellung-rest/staging/handy-trip-etappen-de.png, docs/artifacts/s3b-3030-3495-zustellung-rest/staging/handy-orte-uebersicht-de.png, docs/artifacts/s3b-3030-3495-zustellung-rest/staging/handy-orte-orte-de.png",
+      "workflow": "s3b-3030-3495-zustellung-rest"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com",
+      "lang": "de",
+      "evidence": "1440px: Hub-Reiterflaeche Padding 28/40/60/40 px (Trip und Orte Uebersicht), Zustellung-Tab Padding links/rechts 40 px, scrollWidth 1440; Anlege-Seiten 390px: /trips/new main-Rand 16 px, Inhalt x=16; /compare/new main-Rand 16 px, Inhalt x=16 (innere Karten 32); Bild docs/artifacts/s3b-3030-3495-zustellung-rest/staging/desktop-trip-zustellung-de.png, docs/artifacts/s3b-3030-3495-zustellung-rest/staging/handy-anlegen-trips-de.png, docs/artifacts/s3b-3030-3495-zustellung-rest/staging/handy-anlegen-compare-de.png",
+      "workflow": "s3b-3030-3495-zustellung-rest"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/trips|compare/<Wegwerf>?tab=zustellung",
+      "lang": "de",
+      "evidence": "Briefing-Zeit Morgen zeigt '07:00'; Luecke Stunde->Doppelpunkt 0 px, Doppelpunkt->Minute 0 px (Trip und Orte, 390 und 1440 px); Segmentbreiten 390px: 24/10/24, 1440px: 18/8/18; Bilder uhrzeit-*-de.png",
+      "workflow": "s3b-3030-3495-zustellung-rest"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/trips/<Wegwerf>?tab=zustellung",
+      "lang": "de",
+      "evidence": "Tippziel-Hoehe 390px: 26 px (>=24); 1440px: 23 px, unveraendert gegenueber vorher (Diff aendert nur Literal-Padding/text-align, keine Hoehe; 24-px-Regel #2601 gilt nur Handy/coarse). Tastatur: Stunde anklicken, '0745' getippt -> gespeichert 07:45 (API), zurueck '0700' -> gespeichert 07:00",
+      "workflow": "s3b-3030-3495-zustellung-rest"
+    },
+    {
+      "ac": "AC-9",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/compare/<Wegwerf>?tab=wetter|zustellung",
+      "lang": "de",
+      "evidence": "Orte-Hub Reiter Zustellung (frischer Seitenaufruf): 1 API-Abruf (GET /api/auth/profile), keine Metrik-/Register-/Selection-Abrufe. Reiter Wetter: 7 Abrufe, davon /api/metrics, /api/metric-presets, /api/compare/metrics vom Wetter-Reiter selbst geladen",
+      "workflow": "s3b-3030-3495-zustellung-rest"
+    },
+    {
+      "ac": "AC-10",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/compare/<Wegwerf>?tab=zustellung",
+      "lang": "de",
+      "evidence": "Abendzeit 18:00 -> 19:30 per Tastatur, PUT ok, Neuladen zeigt 19:30; einziges geaendertes Feld evening_time, display_config/active_metrics identisch; Zurueck auf 18:00: 0 Feldabweichungen zum Ausgangsstand; Bild docs/artifacts/s3b-3030-3495-zustellung-rest/staging/hub-orte-zustellung-nach-reload-de.png",
+      "workflow": "s3b-3030-3495-zustellung-rest"
+    },
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/trips/<Wegwerf>?tab=zustellung",
+      "lang": "en",
+      "evidence": "390px: Zustellung Trip, Rand links 16 px / rechts 16 px, Kartenbreite 358; zustellung-tab Eigenpadding 0; scrollWidth 390; Bild docs/artifacts/s3b-3030-3495-zustellung-rest/staging/handy-trip-zustellung-en.png",
+      "workflow": "s3b-3030-3495-zustellung-rest"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/compare/<Wegwerf>?tab=zustellung",
+      "lang": "en",
+      "evidence": "390px: Zustellung Orte, Rand links 16 / rechts 16, Breite 358, identisch zum Trip; Bild docs/artifacts/s3b-3030-3495-zustellung-rest/staging/handy-orte-zustellung-en.png",
+      "workflow": "s3b-3030-3495-zustellung-rest"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/trips|compare/<Wegwerf>?tab=uebersicht|etappen|orte",
+      "lang": "en",
+      "evidence": "390px: Hub Uebersicht Trip 16/16, Etappen Trip 16/16 (x=16), Uebersicht Orte 16/16, Orte-Reiter 16/16 (gleiche x-Position 16 wie Trip-Etappen); scrollWidth 390 = Viewport; kein innerer Scroll-Container mit scrollLeft != 0; Reiterflaeche seitliches Eigenpadding 0; Bilder docs/artifacts/s3b-3030-3495-zustellung-rest/staging/handy-trip-uebersicht-en.png, docs/artifacts/s3b-3030-3495-zustellung-rest/staging/handy-trip-etappen-en.png, docs/artifacts/s3b-3030-3495-zustellung-rest/staging/handy-orte-uebersicht-en.png, docs/artifacts/s3b-3030-3495-zustellung-rest/staging/handy-orte-orte-en.png",
+      "workflow": "s3b-3030-3495-zustellung-rest"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com",
+      "lang": "en",
+      "evidence": "1440px: Hub-Reiterflaeche Padding 28/40/60/40 px (Trip und Orte Uebersicht), Zustellung-Tab Padding links/rechts 40 px, scrollWidth 1440; Anlege-Seiten 390px: /trips/new main-Rand 16 px, Inhalt x=16; /compare/new main-Rand 16 px, Inhalt x=16 (innere Karten 32); Bild docs/artifacts/s3b-3030-3495-zustellung-rest/staging/desktop-trip-zustellung-en.png, docs/artifacts/s3b-3030-3495-zustellung-rest/staging/handy-anlegen-trips-en.png, docs/artifacts/s3b-3030-3495-zustellung-rest/staging/handy-anlegen-compare-en.png",
+      "workflow": "s3b-3030-3495-zustellung-rest"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/trips|compare/<Wegwerf>?tab=zustellung",
+      "lang": "en",
+      "evidence": "Briefing-Zeit Morgen zeigt '07:00'; Luecke Stunde->Doppelpunkt 0 px, Doppelpunkt->Minute 0 px (Trip und Orte, 390 und 1440 px); Segmentbreiten 390px: 24/10/24, 1440px: 18/8/18; Bilder uhrzeit-*-en.png",
+      "workflow": "s3b-3030-3495-zustellung-rest"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/trips/<Wegwerf>?tab=zustellung",
+      "lang": "en",
+      "evidence": "Tippziel-Hoehe 390px: 26 px (>=24); 1440px: 23 px, unveraendert gegenueber vorher (Diff aendert nur Literal-Padding/text-align, keine Hoehe; 24-px-Regel #2601 gilt nur Handy/coarse). Tastatur: Stunde anklicken, '0745' getippt -> gespeichert 07:45 (API), zurueck '0700' -> gespeichert 07:00",
+      "workflow": "s3b-3030-3495-zustellung-rest"
+    },
+    {
+      "ac": "AC-9",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/compare/<Wegwerf>?tab=wetter|zustellung",
+      "lang": "en",
+      "evidence": "Orte-Hub Reiter Zustellung (frischer Seitenaufruf): 1 API-Abruf (GET /api/auth/profile), keine Metrik-/Register-/Selection-Abrufe. Reiter Wetter: 7 Abrufe, davon /api/metrics, /api/metric-presets, /api/compare/metrics vom Wetter-Reiter selbst geladen",
+      "workflow": "s3b-3030-3495-zustellung-rest"
+    },
+    {
+      "ac": "AC-10",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/compare/<Wegwerf>?tab=zustellung",
+      "lang": "en",
+      "evidence": "Abendzeit 18:00 -> 19:30 per Tastatur, PUT ok, Neuladen zeigt 19:30; einziges geaendertes Feld evening_time, display_config/active_metrics identisch; Zurueck auf 18:00: 0 Feldabweichungen zum Ausgangsstand; Bild docs/artifacts/s3b-3030-3495-zustellung-rest/staging/hub-orte-zustellung-nach-reload-en.png",
+      "workflow": "s3b-3030-3495-zustellung-rest"
     }
   ],
-  "verified_at": "2026-11-28T21:03:38.451535+00:00",
+  "verified_at": "2026-11-28T21:06:48.126495+00:00",
   "environment": "staging",
-  "staging_verdict": "VERIFIED: Radar-Alarm-Mail DE+EN auf Staging zugestellt, Validator Exit 0, feste Groessen 14px/13px und text-size-adjust im HTML gemessen",
-  "scope": "backend",
+  "staging_verdict": "VERIFIED: Handy-Rand 16 px, Uhrzeit ohne L\u00fccke, Orte-Hub ohne Altfeld-Abrufe auf Staging gemessen (de/en)",
+  "scope": "full-stack",
   "langs": [
     "de",
     "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
   ],
   "verdicts": {
     "unknown": {
@@ -61,6 +197,23 @@
         "en"
       ],
       "at": "2026-11-28T21:03:38.451535+00:00"
+    },
+    "s3b-3030-3495-zustellung-rest": {
+      "verdict": "VERIFIED: Handy-Rand 16 px, Uhrzeit ohne L\u00fccke, Orte-Hub ohne Altfeld-Abrufe auf Staging gemessen (de/en)",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-11-28T21:06:48.126495+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
     }
   }
 }
