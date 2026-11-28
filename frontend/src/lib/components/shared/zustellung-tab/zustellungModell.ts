@@ -190,10 +190,21 @@ export function kanalStatus(profil: ZustellungProfil | null | undefined): Record
 		email = gesperrt('email', { ton: 'off', statusText: nichtVerbunden, ziel: '', grund, sperre: ohnePunkt(grund), verb: 'verbinden' });
 	} else {
 		const ziel = adresseGekuerzt(p.mail_to);
-		// Unbestaetigte Adresse wird beliefert (Bestandsverhalten), daher bedienbar mit Warnpunkt.
-		email = p.email_verified
-			? bedienbar('email', 'ok', tr('zustellung.status.bestaetigt'), ziel)
-			: bedienbar('email', 'warn', tr('zustellung.status.unbestaetigt'), ziel);
+		if (p.email_verified) {
+			email = bedienbar('email', 'ok', tr('zustellung.status.bestaetigt'), ziel);
+		} else {
+			// #3365: Der Versand weist unbestaetigte Adressen ab (email.py, Allowlist nach email_verified_at) —
+			// Zeile gesperrt nach dem Muster „SMS unbestaetigt“ (#1510 AC-4).
+			const grund = tr('zustellung.grund.email_unbestaetigt');
+			email = gesperrt('email', {
+				ton: 'warn',
+				statusText: tr('zustellung.status.unbestaetigt'),
+				ziel,
+				grund,
+				sperre: ohnePunkt(grund),
+				verb: 'bestaetigen'
+			});
+		}
 	}
 
 	let telegram: KanalStatus;

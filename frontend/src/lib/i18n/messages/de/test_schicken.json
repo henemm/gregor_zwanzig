@@ -3,7 +3,6 @@
 	"test_schicken.berichtsart_aria": "Briefing-Art",
 	"test_schicken.ziel.premium_sms": "inReach · über Satellit",
 	"test_schicken.alle": "Alle eingerichteten Kanäle",
-	"test_schicken.grund.email_unbestaetigt": "Adresse noch nicht bestätigt.",
 	"test_schicken.grund.im_briefing_aus": "im Briefing aus",
 	"test_schicken.briefing": "Briefing",
 	"test_schicken.rueckmeldung.einzel": "{briefing} an {kanal} geschickt · {ziel} · {zeit}",

@@ -214,6 +214,26 @@ describe('AC-16: Sperrgruende und Konto-Verb je Lage', () => {
 		}
 	});
 
+	// #3365 (Adversary F001): fehlt das Feld email_verified ganz (altes Profil, Teilantwort), gilt die Adresse als
+	// unbestätigt — gesperrt wie bei email_verified=false, nicht stillschweigend bedienbar. Trip wie Orte.
+	for (const context of ['route', 'vergleich'] as const) {
+		test(`email_verified_fehlt_gilt_als_unbestaetigt (${context})`, async () => {
+			const m = await zustellungModell();
+			locale.set('de');
+			const basis = context === 'route' ? m.standAusTrip(tripVoll()) : m.standAusPreset(presetVoll());
+			const stand = { ...basis, briefing: { email: true, telegram: true, sms: false, premium_sms: false } };
+			const profil = profilMit({ mail_to: 'a@example.com' });
+			delete profil.email_verified;
+			assert.equal('email_verified' in profil, false, 'Messaufbau: Feld email_verified fehlt');
+			const st = m.kanalStatus(profil);
+			assert.equal(st.email.verbunden, false, 'ohne email_verified nicht sendebereit');
+			assert.equal(st.email.briefingGesperrt, true, 'Briefing gesperrt');
+			assert.equal(st.email.alarmGesperrt, true, 'Alarm gesperrt');
+			assert.equal(st.email.kontoLink?.verb, 'bestaetigen', 'Konto-Verb „bestätigen“');
+			assert.equal(m.zaehler(stand, st).briefing, 1, 'E-Mail zählt nicht als Briefing-Kanal');
+		});
+	}
+
 	test('email_bestaetigt_bleibt_bedienbar_email_fehlt_unveraendert', async () => {
 		const m = await zustellungModell();
 		const ok = m.kanalStatus(profilMit({ mail_to: 'b@example.com', email_verified: true })).email;
