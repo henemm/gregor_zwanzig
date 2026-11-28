@@ -308,7 +308,8 @@ function wertebereicheKarte(
 	preset: ComparePreset,
 	vorlagen: VorlagenAmpeln | null | undefined,
 	alt: AltSchluessel | null | undefined,
-	vorlageId: string | null
+	vorlageId: string | null,
+	anzahlOrte: number
 ): Karte {
 	const dc = preset.display_config as Parameters<typeof auswahlLesen>[1];
 	const katalog = new Set(vergleichsKatalogIds(alt ?? {}));
@@ -319,7 +320,13 @@ function wertebereicheKarte(
 		// #3399 S3a (AC-2, AC-9): Name der vom Server aufgeloesten Vorlage; ohne ID „—".
 		titel: vorlagenNameAusId(get(locale), vorlageId),
 		beschreibungKurz: anzahl === null ? '—' : trn('vergleich.hub.wertebereiche_kurz', anzahl),
-		beschreibungLang: anzahl === null ? '—' : trn('vergleich.hub.wertebereiche_lang', anzahl),
+		// #3009 AC-4: bei genau einem Ort keine Mehrzahlformulierung („alle Orte").
+		beschreibungLang:
+			anzahl === null
+				? '—'
+				: anzahlOrte === 1
+					? trn('vergleich.hub.wertebereiche_lang_ein_ort', anzahl)
+					: trn('vergleich.hub.wertebereiche_lang', anzahl),
 		sprungziel: { tab: 'wetter' }
 	};
 }
@@ -354,6 +361,7 @@ export function deriveVergleichKennzahlen(
 		rasterTestid: 'compare-detail-monitoring-mobile',
 		stapelTestid: 'compare-detail-summary-mobile',
 		orteKarte: orteKarte(aufgeloesteOrte),
-		wertebereicheKarte: wertebereicheKarte(preset, vorlagen, alt, vorlageId ?? null)
+		// Ortszahl wie die Orte-Karte: nur auflösbare Orte.
+		wertebereicheKarte: wertebereicheKarte(preset, vorlagen, alt, vorlageId ?? null, aufgeloesteOrte.filter(({ loc }) => loc).length)
 	};
 }

@@ -1,0 +1,15 @@
+$ npx playwright test --config playwright.3009-abnahme.staging.config.ts
+ls: cannot access 'playwright.3009-abnahme.staging.config.ts': No such file or directory
+ls: cannot access 'e2e/abnahme-3009-ganzseite.staging.spec.ts': No such file or directory
+    at resolveConfigLocation (/home/hem/gregor_zwanzig/frontend/node_modules/playwright/lib/common/configLoader.js:302:30)
+    at loadConfigFromFile (/home/hem/gregor_zwanzig/frontend/node_modules/playwright/lib/common/configLoader.js:331:27)
+    at runTests (/home/hem/gregor_zwanzig/frontend/node_modules/playwright/lib/testActions.js:51:67)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async i.<anonymous> (/home/hem/gregor_zwanzig/frontend/node_modules/playwright/lib/program.js:56:7)
+EXIT=1
+
+$ uv run pytest tests/tdd/test_soll_ist_bild.py -q
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+Kern: tests/tdd/test_soll_ist_bild.py 10 passed (bleibt grün, Regression)

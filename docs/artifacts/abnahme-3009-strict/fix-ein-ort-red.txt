@@ -1,0 +1,131 @@
+
+> frontend@0.0.1 test
+> node --import ./test-lib-loader.mjs --experimental-strip-types --experimental-test-module-mocks --test src/lib/components/shared/__tests__/abnahme3009_ein_ort_wertebereiche.test.ts
+
+TAP version 13
+# Subtest: \#3009 AC-4: Karte „Wetter" im Ein-Ort-Vergleich ohne Mehrzahlformulierung
+    # Subtest: DE, 1 Ort, 3 Metriken ⇒ „3 Metriken im Briefing für diesen Ort."
+    not ok 1 - DE, 1 Ort, 3 Metriken ⇒ „3 Metriken im Briefing für diesen Ort."
+      ---
+      duration_ms: 1624.000379
+      type: 'test'
+      location: '/home/hem/gregor_zwanzig/.claude/worktrees/wise-cuddling-kitten/frontend/src/lib/components/shared/__tests__/abnahme3009_ein_ort_wertebereiche.test.ts:88:2'
+      failureType: 'testCodeFailure'
+      error: |-
+        The input was expected to not match the regular expression /alle Orte/i. Input:
+        
+        '3 Metriken im Briefing, für alle Orte nebeneinander. Kein Score, kein Ranking.'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+      actual: '3 Metriken im Briefing, für alle Orte nebeneinander. Kein Score, kein Ranking.'
+      operator: 'doesNotMatch'
+      stack: |-
+        TestContext.<anonymous> (file:///home/hem/gregor_zwanzig/.claude/worktrees/wise-cuddling-kitten/frontend/src/lib/components/shared/__tests__/abnahme3009_ein_ort_wertebereiche.test.ts:90:36)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Promise.all (index 0)
+        async Suite.run (node:internal/test_runner/test:1442:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: DE, 1 Ort, 1 Metrik ⇒ echter Singular
+    not ok 2 - DE, 1 Ort, 1 Metrik ⇒ echter Singular
+      ---
+      duration_ms: 12.538465
+      type: 'test'
+      location: '/home/hem/gregor_zwanzig/.claude/worktrees/wise-cuddling-kitten/frontend/src/lib/components/shared/__tests__/abnahme3009_ein_ort_wertebereiche.test.ts:94:2'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        + actual - expected
+        
+        + '1 Metrik im Briefing, für alle Orte nebeneinander. Kein Score, kein Ranking.'
+        - '1 Metrik im Briefing für diesen Ort.'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: '1 Metrik im Briefing für diesen Ort.'
+      actual: '1 Metrik im Briefing, für alle Orte nebeneinander. Kein Score, kein Ranking.'
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///home/hem/gregor_zwanzig/.claude/worktrees/wise-cuddling-kitten/frontend/src/lib/components/shared/__tests__/abnahme3009_ein_ort_wertebereiche.test.ts:96:10)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: EN, 1 Ort, 3 Metriken ⇒ „3 metrics in the briefing for this location."
+    not ok 3 - EN, 1 Ort, 3 Metriken ⇒ „3 metrics in the briefing for this location."
+      ---
+      duration_ms: 13.543965
+      type: 'test'
+      location: '/home/hem/gregor_zwanzig/.claude/worktrees/wise-cuddling-kitten/frontend/src/lib/components/shared/__tests__/abnahme3009_ein_ort_wertebereiche.test.ts:99:2'
+      failureType: 'testCodeFailure'
+      error: |-
+        The input was expected to not match the regular expression /all locations/i. Input:
+        
+        '3 metrics in the briefing, side by side for all locations. No score, no ranking.'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+      actual: '3 metrics in the briefing, side by side for all locations. No score, no ranking.'
+      operator: 'doesNotMatch'
+      stack: |-
+        TestContext.<anonymous> (file:///home/hem/gregor_zwanzig/.claude/worktrees/wise-cuddling-kitten/frontend/src/lib/components/shared/__tests__/abnahme3009_ein_ort_wertebereiche.test.ts:101:36)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: EN, 1 Ort, 1 Metrik ⇒ echter Singular
+    not ok 4 - EN, 1 Ort, 1 Metrik ⇒ echter Singular
+      ---
+      duration_ms: 10.234057
+      type: 'test'
+      location: '/home/hem/gregor_zwanzig/.claude/worktrees/wise-cuddling-kitten/frontend/src/lib/components/shared/__tests__/abnahme3009_ein_ort_wertebereiche.test.ts:105:2'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        + actual - expected
+        
+        + '1 metric in the briefing, side by side for all locations. No score, no ranking.'
+        - '1 metric in the briefing for this location.'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: '1 metric in the briefing for this location.'
+      actual: '1 metric in the briefing, side by side for all locations. No score, no ranking.'
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///home/hem/gregor_zwanzig/.claude/worktrees/wise-cuddling-kitten/frontend/src/lib/components/shared/__tests__/abnahme3009_ein_ort_wertebereiche.test.ts:107:10)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: DE/EN, 3 Orte ⇒ bisheriger Text bleibt
+    ok 5 - DE/EN, 3 Orte ⇒ bisheriger Text bleibt
+      ---
+      duration_ms: 32.140177
+      type: 'test'
+      ...
+    # Subtest: 1 Ort in location_ids, aber nicht auflösbar (0 Orte in der Orte-Karte) ⇒ bisheriger Text
+    ok 6 - 1 Ort in location_ids, aber nicht auflösbar (0 Orte in der Orte-Karte) ⇒ bisheriger Text
+      ---
+      duration_ms: 8.739217
+      type: 'test'
+      ...
+    1..6
+not ok 1 - \#3009 AC-4: Karte „Wetter" im Ein-Ort-Vergleich ohne Mehrzahlformulierung
+  ---
+  duration_ms: 1702.845059
+  type: 'suite'
+  location: '/home/hem/gregor_zwanzig/.claude/worktrees/wise-cuddling-kitten/frontend/src/lib/components/shared/__tests__/abnahme3009_ein_ort_wertebereiche.test.ts:87:1'
+  failureType: 'subtestsFailed'
+  error: '4 subtests failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 6
+# suites 1
+# pass 2
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1883.353358

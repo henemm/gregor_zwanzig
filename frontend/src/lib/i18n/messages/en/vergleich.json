@@ -26,6 +26,8 @@
 	"vergleich.hub.wertebereiche_kurz.other": "{count} metrics in the briefing",
 	"vergleich.hub.wertebereiche_lang.one": "{count} metric in the briefing, side by side for all locations. No score, no ranking.",
 	"vergleich.hub.wertebereiche_lang.other": "{count} metrics in the briefing, side by side for all locations. No score, no ranking.",
+	"vergleich.hub.wertebereiche_lang_ein_ort.one": "{count} metric in the briefing for this location.",
+	"vergleich.hub.wertebereiche_lang_ein_ort.other": "{count} metrics in the briefing for this location.",
 	"vergleich.hub.tabs_aria": "Comparison details",
 	"vergleich.hub.verglichene_orte": "Compared locations",
 	"vergleich.hub.ziehen_sortieren": "drag to sort",

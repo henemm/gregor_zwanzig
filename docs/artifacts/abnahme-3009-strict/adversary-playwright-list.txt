@@ -1,0 +1,8 @@
+Listing tests:
+  abnahme-3009-ganzseite.staging.spec.ts:237:1 › #3009 AC-2: Mockup Fassung 4 — trip/orte/ort1 × vier Reiter × 1280/390
+  abnahme-3009-ganzseite.staging.spec.ts:255:2 › #3009 AC-3 Staging trip: vier Reiter × DE/EN × 1280/390
+  abnahme-3009-ganzseite.staging.spec.ts:255:2 › #3009 AC-3 Staging orte: vier Reiter × DE/EN × 1280/390
+  abnahme-3009-ganzseite.staging.spec.ts:255:2 › #3009 AC-3 Staging ort1: vier Reiter × DE/EN × 1280/390 (AC-4, AC-5)
+  abnahme-3009-ganzseite.staging.spec.ts:288:1 › #3009 AC-2/AC-3: 24 Mockup- und 48 Staging-Bilder, Bildbreite = Fensterbreite
+  abnahme-3009-ganzseite.staging.spec.ts:308:1 › #3009 AC-5: kein Wegwerf-Abo mehr, Prüfkonto-Sprache DE, Zweitkonto sieht nichts
+Total: 6 tests in 1 file

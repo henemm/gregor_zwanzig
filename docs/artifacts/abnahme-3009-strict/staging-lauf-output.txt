@@ -1,0 +1,64 @@
+
+Running 6 tests using 1 worker
+
+[1/6] e2e/abnahme-3009-ganzseite.staging.spec.ts:237:1 › #3009 AC-2: Mockup Fassung 4 — trip/orte/ort1 × vier Reiter × 1280/390
+[2/6] e2e/abnahme-3009-ganzseite.staging.spec.ts:255:2 › #3009 AC-3 Staging trip: vier Reiter × DE/EN × 1280/390
+[3/6] e2e/abnahme-3009-ganzseite.staging.spec.ts:255:2 › #3009 AC-3 Staging orte: vier Reiter × DE/EN × 1280/390
+[4/6] e2e/abnahme-3009-ganzseite.staging.spec.ts:255:2 › #3009 AC-3 Staging ort1: vier Reiter × DE/EN × 1280/390 (AC-4, AC-5)
+  1) e2e/abnahme-3009-ganzseite.staging.spec.ts:255:2 › #3009 AC-3 Staging ort1: vier Reiter × DE/EN × 1280/390 (AC-4, AC-5) 
+
+    Error: AC-4 uebersicht de: Mehrzahl-Formulierung bei einem Ort
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "alle Orte",
+    + ]
+
+      178 | 	const klein = (await page.locator('body').innerText()).toLowerCase();
+      179 | 	// soft: alle Reiter, Sprachen und Breiten werden trotzdem aufgenommen, jeder Befund steht im Bericht.
+    > 180 | 	expect.soft(VERBOTEN_EIN_ORT.filter((v) => klein.includes(v.toLowerCase())), `AC-4 ${reiter} ${lang}: Mehrzahl-Formulierung bei einem Ort`).toEqual([]);
+          | 	                                                                                                                                            ^
+      181 | }
+      182 |
+      183 | /** Klickt einen Mockup-Knopf per DOM (die Rahmenknöpfe liegen am Handy teils außerhalb des Fensters). */
+        at einOrtTexte (/home/hem/gregor_zwanzig/.claude/worktrees/wise-cuddling-kitten/frontend/e2e/abnahme-3009-ganzseite.staging.spec.ts:180:142)
+        at /home/hem/gregor_zwanzig/.claude/worktrees/wise-cuddling-kitten/frontend/e2e/abnahme-3009-ganzseite.staging.spec.ts:274:27
+
+    Error: AC-4 uebersicht en: Mehrzahl-Formulierung bei einem Ort
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "all locations",
+    + ]
+
+      178 | 	const klein = (await page.locator('body').innerText()).toLowerCase();
+      179 | 	// soft: alle Reiter, Sprachen und Breiten werden trotzdem aufgenommen, jeder Befund steht im Bericht.
+    > 180 | 	expect.soft(VERBOTEN_EIN_ORT.filter((v) => klein.includes(v.toLowerCase())), `AC-4 ${reiter} ${lang}: Mehrzahl-Formulierung bei einem Ort`).toEqual([]);
+          | 	                                                                                                                                            ^
+      181 | }
+      182 |
+      183 | /** Klickt einen Mockup-Knopf per DOM (die Rahmenknöpfe liegen am Handy teils außerhalb des Fensters). */
+        at einOrtTexte (/home/hem/gregor_zwanzig/.claude/worktrees/wise-cuddling-kitten/frontend/e2e/abnahme-3009-ganzseite.staging.spec.ts:180:142)
+        at /home/hem/gregor_zwanzig/.claude/worktrees/wise-cuddling-kitten/frontend/e2e/abnahme-3009-ganzseite.staging.spec.ts:274:27
+
+    Error Context: test-results/abnahme-3009-ganzseite.sta-f5141-DE-EN-×-1280-390-AC-4-AC-5-/error-context.md
+
+    Error Context: test-results/abnahme-3009-ganzseite.sta-f5141-DE-EN-×-1280-390-AC-4-AC-5-/error-context.md
+
+
+[5/6] e2e/abnahme-3009-ganzseite.staging.spec.ts:288:1 › #3009 AC-2/AC-3: 24 Mockup- und 48 Staging-Bilder, Bildbreite = Fensterbreite
+[6/6] e2e/abnahme-3009-ganzseite.staging.spec.ts:308:1 › #3009 AC-5: kein Wegwerf-Abo mehr, Prüfkonto-Sprache DE, Zweitkonto sieht nichts
+  1 failed
+    e2e/abnahme-3009-ganzseite.staging.spec.ts:255:2 › #3009 AC-3 Staging ort1: vier Reiter × DE/EN × 1280/390 (AC-4, AC-5) 
+  2 did not run
+  3 passed (23.6s)
