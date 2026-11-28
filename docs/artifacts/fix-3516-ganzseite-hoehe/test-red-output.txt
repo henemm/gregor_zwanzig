@@ -1,0 +1,126 @@
+
+Running 17 tests using 1 worker
+
+  ✓   1 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:67:1 › Gegenprobe Aufbau: nur overflow:visible (alter Helfer) lässt <main> über 390 px wachsen (198ms)
+  ✓   2 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:81:1 › #2953: Ganzseitenaufnahme mit wischbarer Leiste ist genau 390 px breit und höher als der Bildschirm (146ms)
+  ✓   3 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:90:1 › #2953: Breitenprüfung — eine wirklich zu breite Aufnahme lässt den Helfer fehlschlagen (161ms)
+  ✓   4 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:95:1 › #2953: nach der Aufnahme sind alle Stile exakt wie vorher (auch nach Fehlschlag) (339ms)
+  ✓   5 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:229:1 › #3013 AX-1 Gegenprobe: ohne Ausblenden liegt die fixed-Leiste im Ganzseitenfoto (310ms)
+  ✓   6 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:241:1 › #3013 AX-2: ganzseite() zeigt keine fixed-Leiste, der Inhalt darunter ist sichtbar (303ms)
+  ✓   7 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:268:1 › #3013 AX-3: nach ganzseite() sind alle style-Attribute byte-identisch und die Leisten wieder sichtbar (236ms)
+  ✓   8 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:292:1 › #3013 AX-4: scheitert die Breitenprüfung, ist die fixed-Leiste trotzdem wiederhergestellt (300ms)
+  ✓   9 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:301:1 › #3013 AX-5: ohne sichtbare fixed-Elemente ändert der Helfer weder Foto noch Stile (434ms)
+  ✓  10 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:402:1 › #3516 AC-1 Gegenprobe: alter Ablauf schneidet den inneren Scroll-Container ab (196ms)
+  ✘  11 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:409:1 › #3516 AC-2: ganzseite() klappt den inneren Scroll-Container auf, Stile danach byte-identisch (104ms)
+  ✓  12 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:423:1 › #3516 AC-3 Gegenprobe: sofortiges Ganzseitenfoto einer nachladenden Seite ist nur bildschirmhoch (2.1s)
+  ✘  13 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:432:1 › #3516 AC-4: ganzseite() wartet auf ruhige Höhe und zeigt den zuletzt nachgeladenen Inhalt (118ms)
+  ✘  14 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:447:1 › #3516 AC-5: dauerhaft wachsende Seite ⇒ Fehler „Höhe … nicht stabil" nach höchstens ~15 s, Stile zurück (494ms)
+  ✘  15 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:475:1 › #3516 AC-6: nicht aufklappbarer verborgener Überlauf ⇒ Fehler „Überlauf", Stile zurück (325ms)
+  ✘  16 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:513:1 › #3516 AC-7: Seite wächst während des Fotos ⇒ Fehler „hoch", Stile zurück (761ms)
+  ✓  17 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:541:1 › #3516 AC-8: statische Desktop-Seite ⇒ Foto byte-gleich zum bisherigen Ablauf, Stile unverändert (302ms)
+
+
+  1) [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:409:1 › #3516 AC-2: ganzseite() klappt den inneren Scroll-Container auf, Stile danach byte-identisch 
+
+    Error: Rückgabe-Höhe = volle Seite
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m1500[39m
+    Received: [31m844[39m
+
+      413 | 	const { hoehe } = await ganzseite(page, datei);
+      414 | 	const bild = readFileSync(datei);
+    > 415 | 	expect(hoehe, 'Rückgabe-Höhe = volle Seite').toBe(SCROLL_INHALT);
+          | 	                                             ^
+      416 | 	expect(pngHoehe(bild), 'PNG-Höhe = volle Seite').toBe(SCROLL_INHALT);
+      417 | 	const { treffer, werte } = await pixel(page, bild, UNTEN, [{ x: Math.floor(VIEWPORT.width / 2), y: SCROLL_INHALT - 50 }]);
+      418 | 	expect(treffer, 'unterster Block im Bild').toBeGreaterThan(1000);
+        at /home/hem/gregor_zwanzig/.claude/worktrees/sparkling-floating-haven/frontend/e2e/ganzseitenaufnahme-selbsttest.spec.ts:415:47
+
+    Error Context: test-results/ganzseitenaufnahme-selbstt-da8a2-Stile-danach-byte-identisch-tests/error-context.md
+
+  2) [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:432:1 › #3516 AC-4: ganzseite() wartet auf ruhige Höhe und zeigt den zuletzt nachgeladenen Inhalt 
+
+    Error: Rückgabe-Höhe = Endhöhe
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m2300[39m
+    Received: [31m844[39m
+
+      437 | 	const { hoehe } = await ganzseite(page, datei);
+      438 | 	const bild = readFileSync(datei);
+    > 439 | 	expect(hoehe, 'Rückgabe-Höhe = Endhöhe').toBe(NACHLADE_ENDE);
+          | 	                                         ^
+      440 | 	expect(pngHoehe(bild), 'PNG-Höhe = Endhöhe').toBe(NACHLADE_ENDE);
+      441 | 	const { werte } = await pixel(page, bild, UNTEN, [{ x: Math.floor(VIEWPORT.width / 2), y: NACHLADE_ENDE - 50 }]);
+      442 | 	expect(werte[0], 'zuletzt nachgeladener Block im Bild').toEqual(UNTEN);
+        at /home/hem/gregor_zwanzig/.claude/worktrees/sparkling-floating-haven/frontend/e2e/ganzseitenaufnahme-selbsttest.spec.ts:439:43
+
+    Error Context: test-results/ganzseitenaufnahme-selbstt-3a59c-uletzt-nachgeladenen-Inhalt-tests/error-context.md
+
+  3) [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:447:1 › #3516 AC-5: dauerhaft wachsende Seite ⇒ Fehler „Höhe … nicht stabil" nach höchstens ~15 s, Stile zurück 
+
+    Error: Helfer muss scheitern, statt eine nie ruhige Seite zu fotografieren
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mnot[2m.[22mtoBeNull[2m()[22m
+
+    Received: [31mnull[39m
+
+      466 | 	const fehler = await fehlerVon(ganzseite(page, test.info().outputPath('wachsend-390.png')));
+      467 | 	const dauer = Date.now() - start;
+    > 468 | 	expect(fehler, 'Helfer muss scheitern, statt eine nie ruhige Seite zu fotografieren').not.toBeNull();
+          | 	                                                                                          ^
+      469 | 	expect(fehler?.message, 'Meldung nennt die Höhe').toMatch(/Höhe/);
+      470 | 	expect(fehler?.message, 'Meldung sagt „nicht stabil"').toMatch(/nicht stabil/);
+      471 | 	expect(dauer, 'Zeitgrenze ~15 s, nicht endlos').toBeLessThan(20_000);
+        at /home/hem/gregor_zwanzig/.claude/worktrees/sparkling-floating-haven/frontend/e2e/ganzseitenaufnahme-selbsttest.spec.ts:468:92
+
+    Error Context: test-results/ganzseitenaufnahme-selbstt-44fd9-höchstens-15-s-Stile-zurück-tests/error-context.md
+
+  4) [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:475:1 › #3516 AC-6: nicht aufklappbarer verborgener Überlauf ⇒ Fehler „Überlauf", Stile zurück 
+
+    Error: Helfer muss scheitern, statt ein abgeschnittenes Bild zu liefern
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mnot[2m.[22mtoBeNull[2m()[22m
+
+    Received: [31mnull[39m
+
+      506 | 	const vorher = await alleStile(page);
+      507 | 	const fehler = await fehlerVon(ganzseite(page, test.info().outputPath('ueberlauf-390.png')));
+    > 508 | 	expect(fehler, 'Helfer muss scheitern, statt ein abgeschnittenes Bild zu liefern').not.toBeNull();
+          | 	                                                                                       ^
+      509 | 	expect(fehler?.message, 'Meldung nennt den Überlauf').toMatch(/Überlauf/);
+      510 | 	expect(await alleStile(page), 'style-Attribute nach Fehlschlag exakt wie vorher').toEqual(vorher);
+      511 | });
+        at /home/hem/gregor_zwanzig/.claude/worktrees/sparkling-floating-haven/frontend/e2e/ganzseitenaufnahme-selbsttest.spec.ts:508:89
+
+    Error Context: test-results/ganzseitenaufnahme-selbstt-9fa9b-hler-„Überlauf-Stile-zurück-tests/error-context.md
+
+  5) [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:513:1 › #3516 AC-7: Seite wächst während des Fotos ⇒ Fehler „hoch", Stile zurück 
+
+    Error: Helfer darf das verfälschte Bild nicht zurückgeben
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mnot[2m.[22mtoBeNull[2m()[22m
+
+    Received: [31mnull[39m
+
+      534 | 	// Aufbau: das Foto hat das Wachstum wirklich ausgelöst (sonst bewiese der Fall nichts).
+      535 | 	expect(await page.getByTestId('wachs').count(), 'Aufbau: resize während des Fotos hat Inhalt angehängt').toBe(1);
+    > 536 | 	expect(fehler, 'Helfer darf das verfälschte Bild nicht zurückgeben').not.toBeNull();
+          | 	                                                                         ^
+      537 | 	expect(fehler?.message, 'Meldung sagt „hoch"').toMatch(/hoch/);
+      538 | 	expect(await stileOhneWachs(page), 'style-Attribute nach Fehlschlag exakt wie vorher').toEqual(vorher);
+      539 | });
+        at /home/hem/gregor_zwanzig/.claude/worktrees/sparkling-floating-haven/frontend/e2e/ganzseitenaufnahme-selbsttest.spec.ts:536:75
+
+    Error Context: test-results/ganzseitenaufnahme-selbstt-a4154-⇒-Fehler-„hoch-Stile-zurück-tests/error-context.md
+
+  5 failed
+    [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:409:1 › #3516 AC-2: ganzseite() klappt den inneren Scroll-Container auf, Stile danach byte-identisch 
+    [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:432:1 › #3516 AC-4: ganzseite() wartet auf ruhige Höhe und zeigt den zuletzt nachgeladenen Inhalt 
+    [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:447:1 › #3516 AC-5: dauerhaft wachsende Seite ⇒ Fehler „Höhe … nicht stabil" nach höchstens ~15 s, Stile zurück 
+    [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:475:1 › #3516 AC-6: nicht aufklappbarer verborgener Überlauf ⇒ Fehler „Überlauf", Stile zurück 
+    [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:513:1 › #3516 AC-7: Seite wächst während des Fotos ⇒ Fehler „hoch", Stile zurück 
+  12 passed (38.0s)
