@@ -85,3 +85,9 @@ oder Staging), für jede `et-beispiel`-Zelle prüfen, dass jede Zeilengrenze an 
 (Range-Rects je Zeichen), und die Griff-Deckung bei DSF 1 gegen das Mockup-Glyph messen.
 
 **Open Questions:** keine. Punkt 1 folgt der freigegebenen Entscheidung #3283 B1 (kein „…“); keine Produktfrage offen.
+
+## Stand Phase 5 (RED) — Hinweise für die Umsetzung
+
+- RED-Lauf gegen Staging (alter Stand): `cd frontend && set -a && . /home/hem/gregor_zwanzig/.claude/validator.env && . /home/hem/gregor_zwanzig_staging/.env && set +a && npx playwright test --config playwright.3510-wsw-umbruch-griff.staging.config.ts` → U-1, U-3, G-1 rot; U-2, U-4 grün. Im Worktree ist `frontend/node_modules` ein Symlink auf den Hauptordner (nicht einchecken).
+- Regel-Test: `npm test -- src/lib/components/organisms/__tests__/was_steht_wo_karte.test.ts` (Test 3 rot).
+- Umsetzung: `.et-beispiel` → `hyphens: auto; overflow-wrap: break-word`; DragHandle `r` so wählen, dass G-1 (≥24 px, ≤32 px bei DSF 1) passt (r=2.2 gemessen 28 px); Mockup `<html lang="de">` und `.kex` ohne nowrap/overflow/ellipsis mit derselben Umbruchregel; danach Elementliste neu erzeugen (`scripts/elementliste_aus_mockup.ts`). Grün-Nachweis erst nach Push gegen Staging (Staging-Bildabgleich + `mockup-bildpruefer`, AC-5).

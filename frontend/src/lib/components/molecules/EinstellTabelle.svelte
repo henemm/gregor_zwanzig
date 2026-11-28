@@ -231,7 +231,10 @@
 		color: var(--g-ink-2);
 		font-family: var(--g-font-mono);
 		font-size: var(--g-text-xs);
-		overflow-wrap: anywhere;
+		/* #3510: Umbruch an Leerzeichen und Silbengrenzen (Sprache aus <html lang>), nie mitten in der Silbe;
+		   nur ein Wort ohne Trennstelle, länger als die Zelle, bricht hart um. Vollständig, kein „…" (#3283 B1). */
+		hyphens: auto;
+		overflow-wrap: break-word;
 	}
 	/* #3373: Beispielwert einer gesperrten Zelle in der Farbe des gesperrten Hakens (--g-ink-3, wie dessen Grund). */
 	.et-beispiel[data-zustand='gesperrt'] {

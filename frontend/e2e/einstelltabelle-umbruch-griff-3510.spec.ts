@@ -5,6 +5,8 @@
 //
 //   U-1  1280 px, Orte und Trip: jede Zeilengrenze in einem Beispielwert liegt an einem Leerzeichen, nach einem
 //        Bindestrich oder an einer Silbengrenze eines bekannten Worts (Silbentrennung); nie mitten in einer Silbe.
+//   U-1-EN  dasselbe mit Profilsprache Englisch (<html lang="en">), englischen Katalog-Werten und einem Wort über
+//        Zeilenlänge („Mixed precipitation“); Profilsprache danach zurück auf Deutsch.
 //   U-2  Ein Wort ohne Trennstelle, länger als die Zelle: nichts wird abgeschnitten (kein „…“, kein Überlauf).
 //   U-3  Mockup: Beispielwert (.kex) einzeilig-mit-„…“ ist aufgegeben, es gilt dieselbe Umbruchregel (Silbentrennung).
 //   G-1  Griff bei Gerätepixelfaktor 1: deutlich sichtbare Pixel ≥ Mockup-⋮⋮ und höchstens ~30 % darüber.
@@ -33,6 +35,25 @@ const SILBEN: Record<string, number[]> = {
 	Sonnenstunden: [3, 6, 11, 13]
 };
 
+// Englische Silbengrenzen (Merriam-Webster) für die langen Wörter der englischen Beispielwerte (U-1-EN).
+const SILBEN_EN: Record<string, number[]> = {
+	precipitation: [3, 6, 7, 9], // pre·cip·i·ta·tion
+	probability: [4, 5, 8, 9], // prob·a·bil·i·ty
+	Thunderstorm: [4, 7] // thun·der·storm
+};
+
+// Englische Beispielwerte der Spalte Telegram (Orte) aus dem Sprachkatalog (src/i18n/messages/en/vergleich.json,
+// vergleich.zeile.*), gleiche Zahlen wie die deutschen Beispieldaten der Vorschauseite. Die Vorschauseite hat keine
+// eigenen englischen Beispieldaten (beispieldaten.ts ist deutsch); der EN-Lauf setzt diese Texte in die Zellen.
+const ORTE_EN: Record<string, string> = {
+	'Böen 51 km/h': 'Gusts 51 km/h',
+	'Regen 1.8 mm': 'Rain 1.8 mm',
+	'Gewitter –': 'Thunderstorm –',
+	'Regenwahrscheinlichkeit 60%': 'Rain probability 60%',
+	'Wolken 70%': 'Clouds 70%',
+	'Sonne 3.0h': 'Sun 3.0h'
+};
+
 type Bruch = { text: string; index: number };
 
 /** Zeichen-Indizes, an denen im gerenderten Element eine neue Zeile beginnt (Range-Rect je Zeichen). */
@@ -58,7 +79,7 @@ async function zeilenbrueche(el: Locator): Promise<Bruch[]> {
 }
 
 /** Ist der Zeilenbeginn an `index` erlaubt: Leerzeichen/Bindestrich davor, Leerzeichen selbst, oder Silbengrenze. */
-function erlaubt({ text, index }: Bruch): boolean {
+function erlaubt({ text, index }: Bruch, silben: Record<string, number[]> = SILBEN): boolean {
 	const vor = text[index - 1] ?? ' ';
 	const an = text[index] ?? ' ';
 	if (/\s/.test(vor) || /\s/.test(an) || vor === '-' || vor === '·' || vor === '/') return true;
@@ -68,7 +89,7 @@ function erlaubt({ text, index }: Bruch): boolean {
 	let e = index;
 	while (e < text.length && /[\p{L}]/u.test(text[e])) e++;
 	const wort = text.slice(a, e);
-	const grenzen = SILBEN[wort];
+	const grenzen = silben[wort];
 	return Boolean(grenzen && grenzen.includes(index - a));
 }
 
@@ -79,7 +100,7 @@ async function oeffne(page: Page, viewport = DESKTOP): Promise<void> {
 	await expect(page.getByTestId('demo-ereignisse')).toHaveAttribute('data-bereit', 'true');
 }
 
-async function pruefeBrueche(beispiele: Locator, wo: string): Promise<number> {
+async function pruefeBrueche(beispiele: Locator, wo: string, silben: Record<string, number[]> = SILBEN): Promise<number> {
 	const n = await beispiele.count();
 	expect(n, `${wo}: keine Beispielwerte gefunden`).toBeGreaterThan(0);
 	let mitBruch = 0;
@@ -89,7 +110,7 @@ async function pruefeBrueche(beispiele: Locator, wo: string): Promise<number> {
 		const brueche = await zeilenbrueche(el);
 		if (brueche.length) mitBruch++;
 		for (const b of brueche) {
-			expect(erlaubt(b), `${wo}: „${b.text}“ bricht mitten im Wort um („${b.text.slice(0, b.index)} / ${b.text.slice(b.index)}“)`).toBe(true);
+			expect(erlaubt(b, silben), `${wo}: „${b.text}“ bricht mitten im Wort um („${b.text.slice(0, b.index)} / ${b.text.slice(b.index)}“)`).toBe(true);
 		}
 		const t = (await el.textContent()) ?? '';
 		expect(t, `${wo}: Beispielwert mit „…“`).not.toContain('…');
@@ -110,6 +131,56 @@ test('U-1: 1280 px — Zeilengrenzen nur an Leerzeichen, Bindestrich oder Silben
 	expect(mitBruch, 'kein Beispielwert bricht um — Prüfung ohne Wirkung').toBeGreaterThan(0);
 	const trip = page.getByTestId('demo-trip').locator('[data-slot="et-beispiel"]');
 	if ((await trip.count()) > 0) await pruefeBrueche(trip, 'Trip');
+});
+
+/** Profilsprache des gemeinsamen Staging-Kontos (Profil schlägt Cookie, +layout.server.ts → <html lang>). */
+async function sprache(page: Page, lang: 'de' | 'en'): Promise<void> {
+	const res = await page.request.put('/api/auth/profile', { data: { language: lang } });
+	expect(res.ok(), `Sprache ${lang}: HTTP ${res.status()}`).toBeTruthy();
+}
+
+test('U-1-EN: 1280 px, Seitensprache Englisch — Zeilengrenzen nur an Leerzeichen, Bindestrich oder Silbengrenze', async ({ page }) => {
+	await sprache(page, 'en');
+	try {
+		await oeffne(page);
+		const lang = await page.evaluate(() => document.documentElement.lang);
+		expect(lang, 'EN-Lauf ohne <html lang="en"> — englische Silbentrennung wirkt nicht, Lauf wertlos').toBe('en');
+		const orte = page.getByTestId('demo-orte').locator('[data-slot="et-beispiel"]');
+		const ersetzt = await orte.evaluateAll((els, karte) => {
+			let n = 0;
+			for (const el of els) {
+				const en = karte[(el.textContent ?? '').trim()];
+				if (en) {
+					el.textContent = en;
+					n++;
+				}
+			}
+			return n;
+		}, ORTE_EN);
+		expect(ersetzt, 'englische Beispielwerte nicht eingesetzt').toBe(Object.keys(ORTE_EN).length);
+		const mitBruch = await pruefeBrueche(orte, 'Orte EN', SILBEN_EN);
+		expect(mitBruch, 'kein englischer Beispielwert bricht um — Prüfung ohne Wirkung').toBeGreaterThan(0);
+		const trip = page.getByTestId('demo-trip').locator('[data-slot="et-beispiel"]');
+		if ((await trip.count()) > 0) await pruefeBrueche(trip, 'Trip EN', SILBEN_EN);
+		// Kein Wort der Katalog-Werte oben ist länger als eine Zeile der Zelle (12 Zeichen); erst ein längeres Wort
+		// unterscheidet Silbentrennung von einem Bruch an beliebiger Stelle. Katalog-Wert „Mixed precipitation“
+		// (vergleich.niederschlagsart.mixed) in der Zelle der Regenwahrscheinlichkeit: muss innerhalb von
+		// „precipitation“ umbrechen, und zwar an einer Silbengrenze.
+		const texte = await orte.allTextContents();
+		const idx = texte.findIndex((t) => t.trim() === 'Rain probability 60%');
+		expect(idx, 'Zelle „Rain probability 60%“ nicht gefunden').toBeGreaterThanOrEqual(0);
+		const zelle = orte.nth(idx);
+		await zelle.evaluate((x) => (x.textContent = 'Mixed precipitation'));
+		const imWort = (await zeilenbrueche(zelle)).filter((b) => !/\s/.test(b.text[b.index - 1]) && !/\s/.test(b.text[b.index]));
+		expect(imWort.length, '„Mixed precipitation“ bricht nicht innerhalb von „precipitation“ um — Prüfung ohne Wirkung').toBeGreaterThan(0);
+		await pruefeBrueche(zelle, 'Orte EN (langes Wort)', SILBEN_EN);
+	} finally {
+		await sprache(page, 'de');
+	}
+});
+
+test.afterAll(async ({ request }) => {
+	await request.put('/api/auth/profile', { data: { language: 'de' } }).catch(() => {});
 });
 
 test('U-2: Wort ohne Trennstelle, länger als die Zelle — vollständig sichtbar, nichts abgeschnitten', async ({ page }) => {
