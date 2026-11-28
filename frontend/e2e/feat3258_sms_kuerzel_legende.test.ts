@@ -57,7 +57,7 @@ const BESITZER_PFAD = 'docs/context/einstellungen_neu/elementliste_besitzer.json
 const LISTE: { elemente: Eintrag[] } = lese(LISTE_PFAD);
 const KAT_DE: Record<string, string> = lese('frontend/src/lib/i18n/messages/de/wetter.json');
 const KAT_EN: Record<string, string> = lese('frontend/src/lib/i18n/messages/en/wetter.json');
-const BESITZER_ROH: { besitzer: Array<Record<string, string | undefined>> } = lese(BESITZER_PFAD);
+const BESITZER_ROH: { besitzer: Array<Record<string, string | undefined>>; ausnahmen: Array<Record<string, string | undefined>> } = lese(BESITZER_PFAD);
 
 const ABSCHNITT = 'was-steht-wo';
 const TITEL_DE = KAT_DE['wetter.wsw.legende.titel'];
@@ -288,7 +288,7 @@ describe('#3258 AC-4: Texte der Legende sind im Abgleich nicht mehr herrenlos (D
 	}
 });
 
-describe('#3258 AC-3: SMS-Beispielwerte als Zahl-Muster, Besitzer #3258', () => {
+describe('#3258 AC-3: SMS-Beispielwerte als Zahl-Muster (Ausnahme seit #3439, vorher Besitzer #3258)', () => {
 	for (const sprache of ['de', 'en'] as const) {
 		test(`${sprache}/trip: FN12, FD12/16 und die ganze SMS-Zeile sind erklärt; dieselben Texte mit Buchstaben statt Zahlen nicht`, () => {
 			const rest = herrenloseTexte('trip', sprache, SMS_WERTE[sprache]);
@@ -300,10 +300,13 @@ describe('#3258 AC-3: SMS-Beispielwerte als Zahl-Muster, Besitzer #3258', () => 
 		});
 	}
 
-	test('Besitzerliste: mindestens ein Muster-Eintrag mit {zahl}, verweis #3258 und Grund „hängt vom Prüf-Datensatz ab“', () => {
-		const eigene = BESITZER_ROH.besitzer.filter((b) => b.art === 'zusaetzlich' && b.verweis === '#3258');
+	// #3439 (feat_3439_abgleich_freigaben.md AC-10): #3258 ist geschlossen, Besitzer zeigen nie auf geschlossene
+	// Issues; die vier Muster sind seitdem Ausnahmen mit Spec-Stelle feat_3258 AC-3 (gleiche Muster, gleicher Grund).
+	test('Ausnahmen: mindestens ein Muster-Eintrag mit {zahl}, Spec feat_3258 AC-3 und Grund „hängt vom Prüf-Datensatz ab“', () => {
+		assert.deepEqual(BESITZER_ROH.besitzer.filter((b) => b.verweis === '#3258'), [], 'Besitzer mit Verweis auf das geschlossene #3258');
+		const eigene = BESITZER_ROH.ausnahmen.filter((a) => (a.spec ?? '').includes('feat_3258_sms_kuerzel_legende.md AC-3'));
 		const muster = eigene.filter((b) => (b.muster ?? '').includes('{zahl}'));
-		assert.ok(muster.length > 0, 'kein zusaetzlich-Besitzer mit Muster {zahl} und verweis #3258');
+		assert.ok(muster.length > 0, 'keine Ausnahme mit Muster {zahl} und Spec feat_3258 AC-3');
 		for (const b of muster) {
 			assert.ok((b.grund ?? '').includes('hängt vom Prüf-Datensatz ab'), `Grund ohne Datensatz-Bezug: ${b.grund}`);
 			assert.doesNotMatch(b.muster ?? '', /\{(?!zahl\})[^}]*\}/, `Muster mit anderem Platzhalter als {zahl}: ${b.muster}`);

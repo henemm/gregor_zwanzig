@@ -45,27 +45,31 @@ const ersterIndex = (art: string): number => {
 };
 
 describe('#3008 F001: Besitzerliste gegen die Elementliste (Kern)', () => {
+	// #3439 (feat_3439_abgleich_freigaben.md AC-9/AC-10): nach der Bereinigung führt der Bestand keine
+	// element-Besitzer mehr (die #2913-Einträge sind Ausnahmen bzw. Freigaben mit Spec-Stelle). Geprüft wird jede
+	// vorhandene Art; der Element-Fall (AC-2) läuft an einem in die Kopie eingefügten Eintrag.
 	test('AC-1: echter Bestand — leseBesitzer wirft nicht und liefert alle Besitzer-Einträge', () => {
 		const besitzer = L.leseBesitzer(BESITZER_TEXT, LISTE);
 		assert.equal(besitzer.length, ROH().besitzer.length, 'nicht alle Besitzer-Einträge geliefert');
 		const arten = new Set(besitzer.map((b: { art: string }) => b.art));
-		for (const art of ['element', 'abschnitt', 'zusaetzlich']) assert.ok(arten.has(art), `Art „${art}“ fehlt im Ergebnis`);
+		for (const art of new Set(ROH().besitzer.map((b) => b.art))) assert.ok(arten.has(art), `Art „${art}“ fehlt im Ergebnis`);
 	});
 
-	test('AC-1 (F001 wörtlich): jede Element-ID mit Verweis „#2913“ steht in der Elementliste', () => {
+	test('AC-1 (F001): jede Element-ID der Besitzerliste steht in der Elementliste; keine mehr mit Verweis „#2913“', () => {
 		const ids = new Set(LISTE.map((e) => e.id));
-		const mit2913 = ROH().besitzer.filter((b) => b.art === 'element' && b.verweis === '#2913');
-		assert.ok(mit2913.length > 0, 'keine element-Besitzer mit Verweis #2913 im Bestand');
-		const verwaist = mit2913.map((b) => String(b.id)).filter((id) => !ids.has(id));
-		assert.deepEqual(verwaist, [], `verwaiste Element-IDs (#2913): ${verwaist.join(', ')}`);
+		const elemente = ROH().besitzer.filter((b) => b.art === 'element');
+		const verwaist = elemente.map((b) => String(b.id)).filter((id) => !ids.has(id));
+		assert.deepEqual(verwaist, [], `verwaiste Element-IDs: ${verwaist.join(', ')}`);
+		assert.deepEqual(elemente.filter((b) => b.verweis === '#2913'), [], 'element-Besitzer mit Verweis #2913 (#3439 AC-9)');
 	});
 
 	test('AC-2: Kopie mit erfundener Element-ID ⇒ Fehler nennt die ID', () => {
 		const erfunden = 'trip.wetter.normal.-.kopf.gibtesnicht3008';
-		const text = verfaelscht(ersterIndex('element'), (b) => {
-			b.id = erfunden;
-		});
-		assert.throws(() => L.leseBesitzer(text, LISTE), (err: Error) => err.message.includes(erfunden));
+		const daten = ROH();
+		daten.besitzer.push({ art: 'element', id: LISTE[0].id, grund: 'Kopie', verweis: '#3009' });
+		assert.doesNotThrow(() => L.leseBesitzer(JSON.stringify(daten), LISTE), 'Messaufbau: gültige Element-ID muss gelten');
+		daten.besitzer[daten.besitzer.length - 1].id = erfunden;
+		assert.throws(() => L.leseBesitzer(JSON.stringify(daten), LISTE), (err: Error) => err.message.includes(erfunden));
 	});
 
 	test('AC-3: Kopie mit erfundenem Abschnitt ⇒ Fehler nennt den Abschnitt', () => {

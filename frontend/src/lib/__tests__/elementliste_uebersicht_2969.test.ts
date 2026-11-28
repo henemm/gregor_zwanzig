@@ -20,6 +20,7 @@ const KONTEXT = path.resolve(FRONTEND, '..', 'docs/context/einstellungen_neu');
 const LISTE = path.join(KONTEXT, 'elementliste.json');
 const BESITZER = path.join(KONTEXT, 'elementliste_besitzer.json');
 const SPEC = 'docs/specs/modules/feat_2969_elementliste_uebersicht.md';
+const SPEC_3439_AC8 = 'docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8';
 
 function katalog(lang: 'de' | 'en'): Record<string, string> {
 	const dir = path.join(FRONTEND, 'src/lib/i18n/messages', lang);
@@ -161,7 +162,10 @@ const ALT_ANZAHL_3419 = ALT_ANZAHL - 24 + 46 + 2 - 8 + 32;
 // #2801 (Alarm-Vorbelegung je Kanal, 28.11.; vorher b5aa0fa5…c1956a, Mockup ad2e02da…4ca427): das Mockup trägt
 // den neuen Premium-Hinweis (wetter.wsw.kanal.premium_hinweis, 4 Zeilen) und die neue Fußzeile der Kanal-Tabelle
 // (zustellung.legende, 8 Zeilen); diese 12 IDs wechseln mit dem Text, Anzahl gleich, sonst byte-gleich.
-const ALT_SHA = '192bbff7cd1ee8e3bc0025cbf5adb0a578efc77725a06406915689b09a350a51';
+// #3439 (28.11.; vorher 192bbff7…350a51): der Generator sucht den Katalogschlüssel ohne Auswahlpfeil „▾ “
+// (feat_3439_abgleich_freigaben.md AC-7); 4 Zeilen der Vorlagenkarte („▾ 1 Abweichung“ Trip, „▾ unverändert“ Orte,
+// je normal/luecken) tragen jetzt i18n_key, text_en mit Pfeil und luecke false. Keine ID neu oder entfallen.
+const ALT_SHA = 'd61aa2198485ffb03e7d8ce8e681edeeeaee406636de8aa806987fb0669a242f';
 const MOCKUP_HASH = 'sha256:b459c4b5ea53803a86e33b0b910105ca71dfead51edff71eb341c2e173849f58';
 
 test('AC-1: 16 Übersicht-Einträge (Trip/Orte × 4 Zustände × Titel/Satz), Abschnitt abschnittskopf, DE/EN aus dem Katalog', () => {
@@ -208,8 +212,9 @@ test('AC-4: Keine Pauschal-Ausnahme für die Übersicht; Einzel-Ausnahmen je ctx
 	for (const ctx of ['trip', 'orte']) {
 		assert.ok(u.some((a) => a.ctx === ctx), `keine Einzel-Ausnahme für ${ctx}/uebersicht`);
 	}
-	const ohne = u.filter((a) => !a.grund.includes('unverändert') || a.spec !== SPEC);
-	assert.deepEqual(ohne, [], `jede Übersicht-Ausnahme braucht Grund („unverändert“) und spec=${SPEC}`);
+	// #3439 (AC-8): Versandprotokoll-Texte der Übersicht sind Ausnahmen mit Spec-Stelle feat_3439 AC-8.
+	const ohne = u.filter((a) => !a.grund.includes('unverändert') || (a.spec !== SPEC && a.spec !== SPEC_3439_AC8));
+	assert.deepEqual(ohne, [], `jede Übersicht-Ausnahme braucht Grund („unverändert“) und spec=${SPEC} bzw. ${SPEC_3439_AC8}`);
 });
 
 test('AC-5: Gegenrichtung Übersicht — Kopf, Bereichskopf und bekannter Inhalt erklärt, unbekannter Text zusaetzlich', () => {

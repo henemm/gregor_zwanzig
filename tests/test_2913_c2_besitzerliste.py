@@ -54,9 +54,10 @@ def test_ac12_kein_eintrag_mehr_mit_verweis_2913_c2(daten):
     assert rest == [], f"{len(rest)} Besitzer-Einträge tragen noch #2913-c2"
 
 
-def test_ac12_tempo_karte_haengt_an_3436(daten):
-    # #3436: #2796 ist geschlossen; die Tempo-Karte hängt jetzt am offenen #3436
-    # (Spec docs/specs/modules/fix_3436_tempo_abschnitt.md, AC-5).
+def test_ac12_tempo_karte_ohne_geschlossenen_verweis(daten):
+    # #3436 hängte die Tempo-Karte an #3436 (fix_3436_tempo_abschnitt.md, AC-5). #3439 (feat_3439_abgleich_freigaben.md
+    # AC-10): #3436 ist geschlossen, der Eintrag hatte in der Staging-Messung keinen Treffer (Freigabe fix_3436 AC-3
+    # deckt die Abweichungen) und ist entfernt; kein Tempo-Eintrag zeigt auf ein geschlossenes Issue.
     treffer = [
         b
         for b in daten["besitzer"]
@@ -65,9 +66,7 @@ def test_ac12_tempo_karte_haengt_an_3436(daten):
         and b.get("reiter") == "etappen"
         and b.get("abschnitt") == "tempo"
     ]
-    assert len(treffer) == 1, f"Tempo-Abschnitt {len(treffer)}× in der Besitzerliste (erwartet 1, nicht gelöscht)"
-    assert treffer[0]["verweis"] == "#3436", f"Tempo verweist auf {treffer[0]['verweis']}"
-    assert "fix_3436_tempo_abschnitt.md" in treffer[0]["grund"], f"Grund ohne Spec-Verweis: {treffer[0]['grund']}"
+    assert [b for b in treffer if b["verweis"] in ("#2796", "#3436")] == []
 
 
 PROFIL_TEXTE = {
@@ -85,19 +84,18 @@ PROFIL_TEXTE = {
 @pytest.mark.parametrize(
     "ctx,text", [(c, t) for c, liste in PROFIL_TEXTE.items() for t in liste]
 )
-def test_ac12_profil_texte_haengen_an_2796(daten, ctx, text):
+def test_ac12_profil_texte_ohne_besitzer_2796(daten, ctx, text):
+    # Bis #3439 hingen die Profil-Texte an #2796 (AC-12 „umhängen, nicht löschen“). #3439 (AC-10): #2796 ist
+    # geschlossen, die Profil-Zeile ist entfallen (kein Treffer in der Staging-Messung 28.11.); „Allgemein“/„General“
+    # der Orte-Übersicht sind Ausnahmen mit Spec-Stelle feat_3439 AC-8.
     treffer = [
         b
         for b in daten["besitzer"]
         if b["art"] == "zusaetzlich"
         and b.get("ctx") == ctx
-        and b.get("reiter") is None
         and (b.get("text") == text or b.get("muster") == text)
     ]
-    assert treffer, f"Profil-Text „{text}“ ({ctx}) fehlt in der Besitzerliste — umhängen, nicht löschen (AC-12)"
-    for b in treffer:
-        assert b["verweis"] == "#2796", f"„{text}“ ({ctx}) verweist auf {b['verweis']}, erwartet #2796"
-        assert S4_GRUND in b["grund"], f"„{text}“ ({ctx}): Grund ohne „{S4_GRUND}“"
+    assert [b for b in treffer if b["verweis"] == "#2796"] == [], f"„{text}“ ({ctx}) zeigt noch auf das geschlossene #2796"
 
 
 # #3442 (AC-15): die Kebab-Abschnitte (kebab-menue, kebab-bestaetigung-*) sind gebaut, ihre Besitzer-Einträge
@@ -107,11 +105,10 @@ MENUE_2797 = {(ctx, "wetter", "test-menue") for ctx in ("trip", "orte")}
 
 # #3036 (24.11., AC-9): Beispiel-Alarm (Trip und Orte) und Pausieren/Aktivieren-Karte (Orte) bleiben bis #2797
 # als eigene Abschnitte im Reiter Zustellung; genau diese Live-Texte (DE/EN) hängen als Text-Besitzer an #2797.
+# #3439 (feat_3439_abgleich_freigaben.md AC-3): die Pausieren/Aktivieren-Texte des aktiven Orts-Vergleichs sind
+# Ausnahmen mit Spec-Stelle feat_3439 AC-3 (ein Entwurf mit Orten ist im Datenmodell unmöglich), nicht mehr #2797.
 ZUSTELLUNG_2797 = {
     (None, "Beispiel-Warnung"), (None, "Example warning"), (None, "Vorschau laden"), (None, "Load preview"),
-    ("orte", "Pausieren"), ("orte", "Pause"),
-    ("orte", "Läuft automatisch — unbegrenzt, bis du pausierst. Das Briefing geht zu den konfigurierten Zeiten in die Kanäle."),
-    ("orte", "Runs automatically — with no end date until you pause it. The briefing goes out to the channels at the configured times."),
 }
 
 
@@ -198,19 +195,23 @@ def test_ac12_eintraege_anderer_scheiben_unveraendert(daten):
     # #3437 (Spec fix_3437 AC-10): Orte-Erklärtext (4) und gesperrt (4) abgeräumt, 12 → 4, Rest Meta-Zeile Orte.
     # #3438 (Spec fix_3438 AC-6): Meta-Zeile Orte ohne „Vergleichstabelle“ in App und Mockup, der Rückbau-Vermerk
     # #3122 entfällt; die 4 Einträge (Mockup-Beispieldaten) hängen an #3438, #3122 4 → 0.
+    # #3439 (Spec feat_3439_abgleich_freigaben.md AC-2 bis AC-10, 28.11.): aria-Beschriftungen → Freigaben/Ausnahmen
+    # AC-4 (#2795 40 → 0); Prüfkonto-Adresse und „Mallorca Frühling“ → Freigabe/Ausnahme AC-5/AC-7 (#3009 12 → 0);
+    # Pausieren/Läuft automatisch → Ausnahmen AC-3 (#2797 10 → 6); geschlossene Verweise entfernt bzw. umgewandelt:
+    # #3151 2 → 0 (Freigabe AC-7), #3258 4 → 0 (Ausnahmen mit Spec feat_3258 AC-3), #2796/#3436/#3438/#3419 → 0;
+    # #2913 und #2913-e → 0 (AC-9, Ausnahmen/Freigaben bzw. geteilte Textknoten AC-1).
     soll = {
-        "#2967": 0, "#2966": 0, "#2913-d": 0, "#2795": 40, "#2797": 10, "#2968": 0, "#3022": 0,
-        "#3111": 0, "#3194": 0, "#3241": 0, "#3009": 12, "#3151": 2, "#3122": 0, "#3202": 0, "#3203": 0, "#3204": 0,
-        "#3205": 0, "#3145": 0, "#3258": 4,
+        "#2967": 0, "#2966": 0, "#2913-d": 0, "#2795": 0, "#2797": 6, "#2968": 0, "#3022": 0,
+        "#3111": 0, "#3194": 0, "#3241": 0, "#3009": 0, "#3151": 0, "#3122": 0, "#3202": 0, "#3203": 0, "#3204": 0,
+        "#3205": 0, "#3145": 0, "#3258": 0, "#2913": 0, "#2913-e": 0, "#2796": 0, "#3436": 0, "#3438": 0, "#3419": 0,
     }
     ist = _verweise(daten)
     assert {k: ist.get(k, 0) for k in soll} == soll
 
 
-def test_ac12_umgehaengte_eintraege_mindestens_profil_plus_tempo(daten):
-    anzahl = _verweise(daten).get("#2796", 0)
-    mindest = sum(len(v) for v in PROFIL_TEXTE.values()) + 1
-    assert anzahl >= mindest, f"#2796: {anzahl} Einträge, erwartet mindestens {mindest} (20 Profil-Texte + Tempo)"
+def test_ac12_kein_eintrag_mehr_auf_geschlossenem_2796(daten):
+    # Bis #3439: mindestens 20 Profil-Texte + Tempo an #2796. #3439 (AC-10): #2796 ist geschlossen ⇒ 0.
+    assert _verweise(daten).get("#2796", 0) == 0
 
 
 def test_ac12_jeder_eintrag_hat_grund_und_gueltigen_verweis(daten):

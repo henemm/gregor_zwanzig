@@ -141,7 +141,10 @@ describe('Trip-Radar: keine freigegebene Abweichung mehr (#2800 AC-9)', () => {
 	const ELEMENTE = (JSON.parse(readFileSync(join(REPO, 'docs/context/einstellungen_neu/elementliste.json'), 'utf8')) as { elemente: ListenElement[] }).elemente;
 
 	test('Datei: jede Freigabe mit Grund und Spec-Verweis (Liste darf leer sein)', () => {
-		assert.ok(freigaben.length <= 5, 'Liste klein halten');
+		// #3439 (feat_3439_abgleich_freigaben.md AC-2 bis AC-5, AC-7): elf neue Freigaben für bewusste, je mit
+		// einer AC-Stelle begründete Abweichungen (Status, Entwurf, aria-Beschriftungen, Prüfkonto-Adresse, EN-Lücken);
+		// Obergrenze = aktueller Bestand, nur Senkung. Jede Freigabe trägt weiter eine Spec-Stelle mit AC (unten).
+		assert.ok(freigaben.length <= 14, 'Liste klein halten');
 		for (const f of freigaben) assert.match(f.spec, /docs\/specs\/.+AC-\d+/);
 		assert.throws(() => leseFreigaben('{"freigaben":[{"ctx":"trip","reiter":"wetter","abschnitt":"x","i18n_keys":["a"],"grund":"","spec":"s"}]}'), /grund/);
 	});

@@ -114,5 +114,8 @@ Optionen: `--basis-url URL` (nur `https://staging.gregor20.henemm.com`), `--inte
   weicht von vorlage „Alpen-Trekking“ genau in der Bewölkung ab (`cloud_total`), weil das freigegebene Soll-Bild
   diese Metrik im Trip nicht im Briefing führt; der Vorlagen-Picker des Soll-Bilds zeigt dafür „1 Abweichung“.
   Ein zweiter Lauf ändert nichts.
+- **Orte-Zweitzeile (#3439, Stand 2026-11-28):** Jeder Seed-Ort bekommt die Gruppe (Stadt, Ems, Teutoburger Wald)
+  als Feld `group`, damit die Zweitzeile „Stadt · 60 m“ im Abgleich passt. Das Setzen läuft per Read-Modify-Write mit Merge;
+  fremde Felder eines vorhandenen Orts bleiben erhalten.
 - Die Rückadresse der Premium-SMS wird bei Bedarf neu gelernt (Stempel = Laufzeit), damit sie
   „frisch“ bleibt; die Datumswerte im Mockup-Text sind Beispielwerte.

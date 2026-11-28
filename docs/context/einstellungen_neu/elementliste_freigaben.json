@@ -24,6 +24,94 @@
 		"i18n_keys": ["text:Tempo flach", "text:{zahl} km/h", "trip.etappe.aufstieg", "text:{zahl} Hm/h", "text:Gilt für alle Etappen, je Etappe überschreibbar (z.B. Ruhetag, Bergetappe)."],
 		"grund": "Tempo-Karte im Reiter Etappen: Grundtempo statt „Tempo flach“ + „Aufstieg“, Pausentag ohne Tempo (ADR-0108 Nr. 2, Anpassung 2026-11-20; PO-Entscheidung #3196/#3197)",
 		"spec": "docs/specs/modules/fix_3436_tempo_abschnitt.md AC-3"
+	},
+	{
+		"ctx": "trip",
+		"reiter": "wetter",
+		"abschnitt": "kopf",
+		"i18n_keys": ["listen.status.fertig"],
+		"grund": "Status-Schild: live das gemeinsame StatusSchild „Fertig“/„Finished“ (trip.status.finished, Trip und Orte gleich), Mockup klein „fertig“; der Produkttext bleibt „Fertig“ (#3439)",
+		"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-2"
+	},
+	{
+		"ctx": "orte",
+		"reiter": "wetter",
+		"abschnitt": "kopf",
+		"i18n_keys": ["trip.status.draft", "aktionen.kopf.aktivieren"],
+		"grund": "Orts-Vergleich im Mockup als Entwurf mit Orten; ein Entwurf mit Orten ist im Datenmodell unmöglich (feat_3443_entwurf_aktivieren.md Z.81), der Seed legt den Vergleich aktiv an (#3439)",
+		"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-3"
+	},
+	{
+		"ctx": "orte",
+		"reiter": "wetter",
+		"abschnitt": "kebab-menue",
+		"i18n_keys": ["aktionen.kopf.aktivieren"],
+		"grund": "Orts-Vergleich im Mockup als Entwurf mit Orten; ein Entwurf mit Orten ist im Datenmodell unmöglich (feat_3443_entwurf_aktivieren.md Z.81), der Seed legt den Vergleich aktiv an (#3439)",
+		"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-3"
+	},
+	{
+		"ctx": "trip",
+		"reiter": "zustellung",
+		"abschnitt": "briefing-zeiten",
+		"i18n_keys": ["text:Uhrzeit Morgen", "text:Uhrzeit Abend"],
+		"grund": "Eingabefelder Briefing-Zeiten/Stille Stunden: im Mockup reine aria-label („Uhrzeit Morgen“, „von“), live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von“, WCAG 2.4.6; Tech-Lead-Entscheidung 15.11.); deckt auch die EN-Lücke (#3439)",
+		"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-4"
+	},
+	{
+		"ctx": "orte",
+		"reiter": "zustellung",
+		"abschnitt": "briefing-zeiten",
+		"i18n_keys": ["text:Uhrzeit Morgen", "text:Uhrzeit Abend"],
+		"grund": "Eingabefelder Briefing-Zeiten/Stille Stunden: im Mockup reine aria-label („Uhrzeit Morgen“, „von“), live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von“, WCAG 2.4.6; Tech-Lead-Entscheidung 15.11.); deckt auch die EN-Lücke (#3439)",
+		"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-4"
+	},
+	{
+		"ctx": "trip",
+		"reiter": "zustellung",
+		"abschnitt": "stille-stunden",
+		"i18n_keys": ["wetter.anpassen.von", "wetter.anpassen.bis"],
+		"grund": "Eingabefelder Briefing-Zeiten/Stille Stunden: im Mockup reine aria-label („Uhrzeit Morgen“, „von“), live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von“, WCAG 2.4.6; Tech-Lead-Entscheidung 15.11.); deckt auch die EN-Lücke (#3439)",
+		"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-4"
+	},
+	{
+		"ctx": "orte",
+		"reiter": "zustellung",
+		"abschnitt": "stille-stunden",
+		"i18n_keys": ["wetter.anpassen.von", "wetter.anpassen.bis"],
+		"grund": "Eingabefelder Briefing-Zeiten/Stille Stunden: im Mockup reine aria-label („Uhrzeit Morgen“, „von“), live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von“, WCAG 2.4.6; Tech-Lead-Entscheidung 15.11.); deckt auch die EN-Lücke (#3439)",
+		"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-4"
+	},
+	{
+		"ctx": "trip",
+		"reiter": "zustellung",
+		"abschnitt": "kanaele",
+		"i18n_keys": ["text:bestätigt · henning@…"],
+		"grund": "Kanalzeile E-Mail zeigt die gekürzte Adresse des Prüfkontos („bestätigt · gregor-test+…“) statt der Mockup-Adresse; der Live-Text ist per Ausnahme mit festem Präfix „bestätigt · gregor-test+“ gedeckt (#3439)",
+		"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-5"
+	},
+	{
+		"ctx": "orte",
+		"reiter": "zustellung",
+		"abschnitt": "kanaele",
+		"i18n_keys": ["text:bestätigt · henning@…"],
+		"grund": "Kanalzeile E-Mail zeigt die gekürzte Adresse des Prüfkontos („bestätigt · gregor-test+…“) statt der Mockup-Adresse; der Live-Text ist per Ausnahme mit festem Präfix „bestätigt · gregor-test+“ gedeckt (#3439)",
+		"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-5"
+	},
+	{
+		"ctx": "trip",
+		"reiter": "wetter",
+		"abschnitt": "kopf",
+		"i18n_keys": ["text:{zahl}.–{zahl}. Februar {zahl} · {zahl} Etappen · {zahl} km · ↑{zahl} m"],
+		"grund": "Meta-Zeile des Kopfs: EN-Lücke (Datum, Etappen, km, Höhenmeter sind Kontodaten); der EN-Live-Text ist per Ausnahme mit Muster gedeckt (#3439)",
+		"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-7"
+	},
+	{
+		"ctx": "trip",
+		"reiter": "wetter",
+		"abschnitt": "vorlage-auswahl",
+		"i18n_keys": ["text:Mallorca Frühling", "text:eigene · aus GR{zahl} gespeichert"],
+		"grund": "Vorlagen-Auswahl: Name „Mallorca Frühling“ (Eigenname einer Konto-Vorlage) und Herkunftszeile „eigene · aus GR221 gespeichert“ haben keinen Katalogtext (EN-Lücke, Mockup-Beispieldaten) (#3439)",
+		"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-7"
 	}
 ]
 }

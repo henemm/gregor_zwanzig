@@ -2,198 +2,6 @@
 	"zweck": "Besitzer und Ausnahmen für den Ganzseiten-Abgleich der Elementliste (frontend/e2e/elementliste_abgleich_logik.ts: leseBesitzer, wendeBesitzerAn, leseAusnahmen, findeZusaetzliche; Spec docs/specs/modules/feat_2913_abgleich_ganzseite.md). 'besitzer': jede Abweichung (abweichend, nicht_pruefbar, zusaetzlich) braucht einen Verantwortlichen, sonst ist der Lauf mit --abnahme rot. Ziel-Art 'element' (id), 'abschnitt' (ctx, reiter, abschnitt) oder 'zusaetzlich' (text oder muster, optional ctx/reiter); Pflicht sind 'grund' und 'verweis' (#2913-c2, #2913-d, #2913-e oder #NNNN). 'ausnahmen': Live-Texte, die bewusst nicht in der Elementliste stehen (z. B. Kontodaten ohne Muster), je mit 'text' oder 'muster', 'grund' und 'spec'. Eine Freigabe aus elementliste_freigaben.json zählt bereits als Besitzer.",
 	"besitzer": [
 		{
-			"art": "element",
-			"id": "trip.zustellung.normal.-.briefing-zeiten.fe812ea57c",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "trip.zustellung.normal.-.briefing-zeiten.6d7416f662",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "trip.zustellung.normal.-.stille-stunden.44e4d2a466",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "trip.zustellung.normal.-.stille-stunden.0810d8ab9e",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "trip.zustellung.laedt.-.briefing-zeiten.83ef98acff",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "trip.zustellung.laedt.-.briefing-zeiten.76c35674bb",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "trip.zustellung.laedt.-.stille-stunden.1c5fc3efbe",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "trip.zustellung.laedt.-.stille-stunden.686208250e",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "trip.zustellung.fehler.-.briefing-zeiten.68f922afd4",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "trip.zustellung.fehler.-.briefing-zeiten.4c1750c12e",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "trip.zustellung.fehler.-.stille-stunden.9df43c250b",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "trip.zustellung.fehler.-.stille-stunden.fb3c3c2006",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "trip.zustellung.luecken.-.briefing-zeiten.5a8ef3b3a2",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "trip.zustellung.luecken.-.briefing-zeiten.507d675276",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "trip.zustellung.luecken.-.stille-stunden.a9424ed34b",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "trip.zustellung.luecken.-.stille-stunden.6ac8e7ccc3",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "orte.zustellung.normal.-.briefing-zeiten.771c842bab",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "orte.zustellung.normal.-.briefing-zeiten.4fce26a639",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "orte.zustellung.laedt.-.briefing-zeiten.84ea43d19c",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "orte.zustellung.laedt.-.briefing-zeiten.b169a32cfd",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "orte.zustellung.normal.-.stille-stunden.c59d70c661",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "orte.zustellung.laedt.-.stille-stunden.c7e410e9f4",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "orte.zustellung.normal.-.stille-stunden.c10e9c4483",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "orte.zustellung.laedt.-.stille-stunden.4c896d9b72",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "orte.zustellung.fehler.-.briefing-zeiten.71477941a1",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "orte.zustellung.fehler.-.briefing-zeiten.e430a8693a",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "orte.zustellung.fehler.-.stille-stunden.5bb6488a9b",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "orte.zustellung.fehler.-.stille-stunden.0700d4bc5c",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "orte.zustellung.luecken.-.briefing-zeiten.4b085ef60d",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "orte.zustellung.luecken.-.briefing-zeiten.e65fc73f7d",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "orte.zustellung.luecken.-.stille-stunden.e49d21056f",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "orte.zustellung.luecken.-.stille-stunden.74d4e35128",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig („Uhrzeit Morgen-Briefing“, „Stille Stunden von/bis“, WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
 			"art": "abschnitt",
 			"ctx": "trip",
 			"reiter": "wetter",
@@ -203,928 +11,11 @@
 		},
 		{
 			"art": "abschnitt",
-			"ctx": "trip",
-			"reiter": "etappen",
-			"abschnitt": "abschnittskopf",
-			"grund": "Reiter Etappen wird in Scheibe e neu gebaut. Ursachen: Text nicht sichtbar, EN-Lücke (Text weicht vom Mockup ab oder ist ungebaut)",
-			"verweis": "#2913-e"
-		},
-		{
-			"art": "element",
-			"id": "trip.etappen.fehler.-.liste.08723778e3",
-			"grund": "Knopf „Tempo ändern“ je Etappenzeile öffnet die Tempo-Einstellung; die braucht persistente Tempo-Felder: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108). Die Listenzeile (#3007) zeigt ihn bis dahin nicht; Spec docs/specs/modules/feat_3007_etappen_orte_listen.md (AC-16)",
-			"verweis": "#2796"
-		},
-		{
-			"art": "element",
-			"id": "trip.etappen.fehler.-.liste.1969ce724e",
-			"grund": "Knopf „Tempo ändern“ je Etappenzeile öffnet die Tempo-Einstellung; die braucht persistente Tempo-Felder: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108). Die Listenzeile (#3007) zeigt ihn bis dahin nicht; Spec docs/specs/modules/feat_3007_etappen_orte_listen.md (AC-16)",
-			"verweis": "#2796"
-		},
-		{
-			"art": "element",
-			"id": "trip.etappen.fehler.-.liste.79bc834b3d",
-			"grund": "Knopf „Tempo ändern“ je Etappenzeile öffnet die Tempo-Einstellung; die braucht persistente Tempo-Felder: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108). Die Listenzeile (#3007) zeigt ihn bis dahin nicht; Spec docs/specs/modules/feat_3007_etappen_orte_listen.md (AC-16)",
-			"verweis": "#2796"
-		},
-		{
-			"art": "element",
-			"id": "trip.etappen.fehler.-.liste.c413f3e67a",
-			"grund": "Knopf „Tempo ändern“ je Etappenzeile öffnet die Tempo-Einstellung; die braucht persistente Tempo-Felder: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108). Die Listenzeile (#3007) zeigt ihn bis dahin nicht; Spec docs/specs/modules/feat_3007_etappen_orte_listen.md (AC-16)",
-			"verweis": "#2796"
-		},
-		{
-			"art": "element",
-			"id": "trip.etappen.laedt.-.liste.0853ab711f",
-			"grund": "Knopf „Tempo ändern“ je Etappenzeile öffnet die Tempo-Einstellung; die braucht persistente Tempo-Felder: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108). Die Listenzeile (#3007) zeigt ihn bis dahin nicht; Spec docs/specs/modules/feat_3007_etappen_orte_listen.md (AC-16)",
-			"verweis": "#2796"
-		},
-		{
-			"art": "element",
-			"id": "trip.etappen.laedt.-.liste.1b86fd63a8",
-			"grund": "Knopf „Tempo ändern“ je Etappenzeile öffnet die Tempo-Einstellung; die braucht persistente Tempo-Felder: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108). Die Listenzeile (#3007) zeigt ihn bis dahin nicht; Spec docs/specs/modules/feat_3007_etappen_orte_listen.md (AC-16)",
-			"verweis": "#2796"
-		},
-		{
-			"art": "element",
-			"id": "trip.etappen.laedt.-.liste.4470d60542",
-			"grund": "Knopf „Tempo ändern“ je Etappenzeile öffnet die Tempo-Einstellung; die braucht persistente Tempo-Felder: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108). Die Listenzeile (#3007) zeigt ihn bis dahin nicht; Spec docs/specs/modules/feat_3007_etappen_orte_listen.md (AC-16)",
-			"verweis": "#2796"
-		},
-		{
-			"art": "element",
-			"id": "trip.etappen.laedt.-.liste.a95b684cb4",
-			"grund": "Knopf „Tempo ändern“ je Etappenzeile öffnet die Tempo-Einstellung; die braucht persistente Tempo-Felder: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108). Die Listenzeile (#3007) zeigt ihn bis dahin nicht; Spec docs/specs/modules/feat_3007_etappen_orte_listen.md (AC-16)",
-			"verweis": "#2796"
-		},
-		{
-			"art": "element",
-			"id": "trip.etappen.luecken.-.liste.04d595eae4",
-			"grund": "Knopf „Tempo ändern“ je Etappenzeile öffnet die Tempo-Einstellung; die braucht persistente Tempo-Felder: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108). Die Listenzeile (#3007) zeigt ihn bis dahin nicht; Spec docs/specs/modules/feat_3007_etappen_orte_listen.md (AC-16)",
-			"verweis": "#2796"
-		},
-		{
-			"art": "element",
-			"id": "trip.etappen.luecken.-.liste.134e3304f0",
-			"grund": "Knopf „Tempo ändern“ je Etappenzeile öffnet die Tempo-Einstellung; die braucht persistente Tempo-Felder: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108). Die Listenzeile (#3007) zeigt ihn bis dahin nicht; Spec docs/specs/modules/feat_3007_etappen_orte_listen.md (AC-16)",
-			"verweis": "#2796"
-		},
-		{
-			"art": "element",
-			"id": "trip.etappen.luecken.-.liste.31c40d3e0b",
-			"grund": "Knopf „Tempo ändern“ je Etappenzeile öffnet die Tempo-Einstellung; die braucht persistente Tempo-Felder: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108). Die Listenzeile (#3007) zeigt ihn bis dahin nicht; Spec docs/specs/modules/feat_3007_etappen_orte_listen.md (AC-16)",
-			"verweis": "#2796"
-		},
-		{
-			"art": "element",
-			"id": "trip.etappen.luecken.-.liste.aefbd3fd74",
-			"grund": "Knopf „Tempo ändern“ je Etappenzeile öffnet die Tempo-Einstellung; die braucht persistente Tempo-Felder: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108). Die Listenzeile (#3007) zeigt ihn bis dahin nicht; Spec docs/specs/modules/feat_3007_etappen_orte_listen.md (AC-16)",
-			"verweis": "#2796"
-		},
-		{
-			"art": "element",
-			"id": "trip.etappen.normal.-.liste.215b8fdc26",
-			"grund": "Knopf „Tempo ändern“ je Etappenzeile öffnet die Tempo-Einstellung; die braucht persistente Tempo-Felder: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108). Die Listenzeile (#3007) zeigt ihn bis dahin nicht; Spec docs/specs/modules/feat_3007_etappen_orte_listen.md (AC-16)",
-			"verweis": "#2796"
-		},
-		{
-			"art": "element",
-			"id": "trip.etappen.normal.-.liste.2e4760e8f5",
-			"grund": "Knopf „Tempo ändern“ je Etappenzeile öffnet die Tempo-Einstellung; die braucht persistente Tempo-Felder: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108). Die Listenzeile (#3007) zeigt ihn bis dahin nicht; Spec docs/specs/modules/feat_3007_etappen_orte_listen.md (AC-16)",
-			"verweis": "#2796"
-		},
-		{
-			"art": "element",
-			"id": "trip.etappen.normal.-.liste.3dd383a647",
-			"grund": "Knopf „Tempo ändern“ je Etappenzeile öffnet die Tempo-Einstellung; die braucht persistente Tempo-Felder: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108). Die Listenzeile (#3007) zeigt ihn bis dahin nicht; Spec docs/specs/modules/feat_3007_etappen_orte_listen.md (AC-16)",
-			"verweis": "#2796"
-		},
-		{
-			"art": "element",
-			"id": "trip.etappen.normal.-.liste.b24b3f85da",
-			"grund": "Knopf „Tempo ändern“ je Etappenzeile öffnet die Tempo-Einstellung; die braucht persistente Tempo-Felder: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108). Die Listenzeile (#3007) zeigt ihn bis dahin nicht; Spec docs/specs/modules/feat_3007_etappen_orte_listen.md (AC-16)",
-			"verweis": "#2796"
-		},
-		{
-			"art": "abschnitt",
-			"ctx": "trip",
-			"reiter": "etappen",
-			"abschnitt": "tempo",
-			"grund": "Tempo-Karte im Reiter Etappen: Abschnitt-Haken und Freigabe der durch ADR-0108 Nr. 2 (Anpassung 2026-11-20, #3196/#3197) überholten Mockup-Elemente (Tempo flach, Aufstieg); Spec docs/specs/modules/fix_3436_tempo_abschnitt.md",
-			"verweis": "#3436"
-		},
-		{
-			"art": "abschnitt",
 			"ctx": "orte",
 			"reiter": "wetter",
 			"abschnitt": "test-menue",
 			"grund": "Menü „Test schicken ▾“ wird seit #3440 bedient; offene Restlücken (EN-Text fehlt, Mockup-Ziele) gehören zum Bau von „Test schicken“ (S5)",
 			"verweis": "#2797"
-		},
-		{
-			"art": "abschnitt",
-			"ctx": "orte",
-			"reiter": "orte",
-			"abschnitt": "abschnittskopf",
-			"grund": "Reiter Orte wird in Scheibe e neu gebaut. Ursachen: Abschnitt-Haken fehlt, Text nicht sichtbar, EN-Lücke (Text weicht vom Mockup ab oder ist ungebaut)",
-			"verweis": "#2913-e"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"text": "Trekking",
-			"grund": "Profil-Zeile (Profil-Optionen) entfällt erst, wenn die Vorlage das Profil ersetzt: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108), aus c2 umgehängt; Spec docs/specs/modules/feat_2913_c2_seitenkopf.md",
-			"verweis": "#2796"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"text": "Skitour",
-			"grund": "Profil-Zeile (Profil-Optionen) entfällt erst, wenn die Vorlage das Profil ersetzt: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108), aus c2 umgehängt; Spec docs/specs/modules/feat_2913_c2_seitenkopf.md",
-			"verweis": "#2796"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"text": "Hochtour",
-			"grund": "Profil-Zeile (Profil-Optionen) entfällt erst, wenn die Vorlage das Profil ersetzt: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108), aus c2 umgehängt; Spec docs/specs/modules/feat_2913_c2_seitenkopf.md",
-			"verweis": "#2796"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"text": "Klettersteig",
-			"grund": "Profil-Zeile (Profil-Optionen) entfällt erst, wenn die Vorlage das Profil ersetzt: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108), aus c2 umgehängt; Spec docs/specs/modules/feat_2913_c2_seitenkopf.md",
-			"verweis": "#2796"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"muster": "Fahrrad ({zahl} km/h)",
-			"grund": "Profil-Zeile (Profil-Optionen) entfällt erst, wenn die Vorlage das Profil ersetzt: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108), aus c2 umgehängt; Spec docs/specs/modules/feat_2913_c2_seitenkopf.md",
-			"verweis": "#2796"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"text": "MTB",
-			"grund": "Profil-Zeile (Profil-Optionen) entfällt erst, wenn die Vorlage das Profil ersetzt: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108), aus c2 umgehängt; Spec docs/specs/modules/feat_2913_c2_seitenkopf.md",
-			"verweis": "#2796"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"text": "Ski touring",
-			"grund": "Profil-Zeile (Profil-Optionen) entfällt erst, wenn die Vorlage das Profil ersetzt: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108), aus c2 umgehängt; Spec docs/specs/modules/feat_2913_c2_seitenkopf.md",
-			"verweis": "#2796"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"text": "Mountaineering",
-			"grund": "Profil-Zeile (Profil-Optionen) entfällt erst, wenn die Vorlage das Profil ersetzt: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108), aus c2 umgehängt; Spec docs/specs/modules/feat_2913_c2_seitenkopf.md",
-			"verweis": "#2796"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"text": "Via ferrata",
-			"grund": "Profil-Zeile (Profil-Optionen) entfällt erst, wenn die Vorlage das Profil ersetzt: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108), aus c2 umgehängt; Spec docs/specs/modules/feat_2913_c2_seitenkopf.md",
-			"verweis": "#2796"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"muster": "Bike ({zahl} km/h)",
-			"grund": "Profil-Zeile (Profil-Optionen) entfällt erst, wenn die Vorlage das Profil ersetzt: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108), aus c2 umgehängt; Spec docs/specs/modules/feat_2913_c2_seitenkopf.md",
-			"verweis": "#2796"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"text": "Sommer-Trekking",
-			"grund": "Profil-Zeile (Profil-Optionen) entfällt erst, wenn die Vorlage das Profil ersetzt: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108), aus c2 umgehängt; Spec docs/specs/modules/feat_2913_c2_seitenkopf.md",
-			"verweis": "#2796"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"text": "· Wandern",
-			"grund": "Profil-Zeile (Profil-Optionen) entfällt erst, wenn die Vorlage das Profil ersetzt: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108), aus c2 umgehängt; Spec docs/specs/modules/feat_2913_c2_seitenkopf.md",
-			"verweis": "#2796"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"text": "Allgemein",
-			"grund": "Profil-Zeile (Profil-Optionen) entfällt erst, wenn die Vorlage das Profil ersetzt: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108), aus c2 umgehängt; Spec docs/specs/modules/feat_2913_c2_seitenkopf.md",
-			"verweis": "#2796"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"text": "Wandern",
-			"grund": "Profil-Zeile (Profil-Optionen) entfällt erst, wenn die Vorlage das Profil ersetzt: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108), aus c2 umgehängt; Spec docs/specs/modules/feat_2913_c2_seitenkopf.md",
-			"verweis": "#2796"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"text": "Wintersport",
-			"grund": "Profil-Zeile (Profil-Optionen) entfällt erst, wenn die Vorlage das Profil ersetzt: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108), aus c2 umgehängt; Spec docs/specs/modules/feat_2913_c2_seitenkopf.md",
-			"verweis": "#2796"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"text": "Summer trekking",
-			"grund": "Profil-Zeile (Profil-Optionen) entfällt erst, wenn die Vorlage das Profil ersetzt: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108), aus c2 umgehängt; Spec docs/specs/modules/feat_2913_c2_seitenkopf.md",
-			"verweis": "#2796"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"text": "· Hiking",
-			"grund": "Profil-Zeile (Profil-Optionen) entfällt erst, wenn die Vorlage das Profil ersetzt: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108), aus c2 umgehängt; Spec docs/specs/modules/feat_2913_c2_seitenkopf.md",
-			"verweis": "#2796"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"text": "General",
-			"grund": "Profil-Zeile (Profil-Optionen) entfällt erst, wenn die Vorlage das Profil ersetzt: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108), aus c2 umgehängt; Spec docs/specs/modules/feat_2913_c2_seitenkopf.md",
-			"verweis": "#2796"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"text": "Hiking",
-			"grund": "Profil-Zeile (Profil-Optionen) entfällt erst, wenn die Vorlage das Profil ersetzt: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108), aus c2 umgehängt; Spec docs/specs/modules/feat_2913_c2_seitenkopf.md",
-			"verweis": "#2796"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"text": "Winter sports",
-			"grund": "Profil-Zeile (Profil-Optionen) entfällt erst, wenn die Vorlage das Profil ersetzt: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108), aus c2 umgehängt; Spec docs/specs/modules/feat_2913_c2_seitenkopf.md",
-			"verweis": "#2796"
-		},
-		{
-			"art": "zusaetzlich",
-			"reiter": "wetter",
-			"text": "Allgemein",
-			"grund": "Vorlage-Zeile zeigt beim Orts-Vergleich noch den Profilnamen statt eines Vorlagennamens: Scheibe S4, Datenmodell+Migration (#2796, ADR-0108), aus c2 umgehängt",
-			"verweis": "#2796"
-		},
-		{
-			"art": "zusaetzlich",
-			"reiter": "zustellung",
-			"text": "Uhrzeit Morgen-Briefing",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig (WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "zusaetzlich",
-			"reiter": "zustellung",
-			"text": "Uhrzeit Abend-Briefing",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig (WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "zusaetzlich",
-			"reiter": "zustellung",
-			"text": "Stille Stunden von",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig (WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "zusaetzlich",
-			"reiter": "zustellung",
-			"text": "Stille Stunden bis",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig (WCAG 2.4.6). Bleibt so.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "zusaetzlich",
-			"reiter": "zustellung",
-			"text": "Quiet hours from",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig (WCAG 2.4.6). Bleibt so. Englische Fassung des Live-Texts.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "zusaetzlich",
-			"reiter": "zustellung",
-			"text": "Quiet hours to",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig (WCAG 2.4.6). Bleibt so. Englische Fassung des Live-Texts.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "zusaetzlich",
-			"reiter": "zustellung",
-			"text": "Time of the evening briefing",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig (WCAG 2.4.6). Bleibt so. Englische Fassung des Live-Texts.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "zusaetzlich",
-			"reiter": "zustellung",
-			"text": "Time of the morning briefing",
-			"grund": "Bewusste Abweichung (Tech-Lead-Entscheidung 15.11.): im Mockup reine aria-label der Eingabe (unsichtbar); live ausführlicher und ohne Kartenkontext eindeutig (WCAG 2.4.6). Bleibt so. Englische Fassung des Live-Texts.",
-			"verweis": "#2795"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.normal.-.kopf.aa178223ac",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Mockup-Pfad „Trips / <Name>“ ist ein Textknoten; live sind Elternteil-Link „Trips“ und Trenner „/“ eigene Elemente; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.normal.-.kopf.ac0cbd7964",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Name des Trips in Brotkrumen und Titel; live der Name des Prüf-Trips (Konto-Text); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.normal.-.kopf.15736ec25a",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Name des Trips in Brotkrumen und Titel; live der Name des Prüf-Trips (Konto-Text); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.normal.-.kopf.13d5f81e5a",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Status-Pill folgt dem Zustand des Datensatzes; der Prüf-Trip ist aktiv; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.normal.-.kopf.6bd845aa45",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Meta-Zeile (Datum, Etappenzahl mit Einzahl/Mehrzahl, km, Höhenmeter) folgt den Daten; kein Katalogtext für die ganze Zeile (EN-Lücke); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.normal.-.reiterleiste.e8f72e1252",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Zähler im Reiter Etappen ist eine Zahl ohne Katalogtext (EN-Lücke strukturell, sprachneutral); DE prüft das Muster {zahl}; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.normal.-.vorlage.b6b8686222",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Name der gewählten Vorlage folgt dem Prüf-Datensatz (Konto-Text); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.normal.-.vorlage.dd7c0bde22",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Mockup-Text „▾ 1 Abweichung“ ist ein Knoten; live sind Auswahlpfeil „▾“ und Stand „1 Abweichung“ eigene Elemente (#3419: Seed-Trip weicht wie das Soll-Bild in Bewölkung von „Alpen-Trekking“ ab); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.laedt.-.kopf.3cd3444b0d",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Mockup-Pfad „Trips / <Name>“ ist ein Textknoten; live sind Elternteil-Link „Trips“ und Trenner „/“ eigene Elemente; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.laedt.-.kopf.8d380d0b89",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Name des Trips in Brotkrumen und Titel; live der Name des Prüf-Trips (Konto-Text); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.laedt.-.kopf.f390b2e094",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Name des Trips in Brotkrumen und Titel; live der Name des Prüf-Trips (Konto-Text); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.laedt.-.kopf.a864de237e",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Status-Pill folgt dem Zustand des Datensatzes; der Prüf-Trip ist aktiv; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.laedt.-.kopf.c8bba9d371",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Meta-Zeile (Datum, Etappenzahl mit Einzahl/Mehrzahl, km, Höhenmeter) folgt den Daten; kein Katalogtext für die ganze Zeile (EN-Lücke); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.laedt.-.reiterleiste.54baef5c02",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Zähler im Reiter Etappen ist eine Zahl ohne Katalogtext (EN-Lücke strukturell, sprachneutral); DE prüft das Muster {zahl}; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.fehler.-.kopf.d4d6c0ca4d",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Mockup-Pfad „Trips / <Name>“ ist ein Textknoten; live sind Elternteil-Link „Trips“ und Trenner „/“ eigene Elemente; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.fehler.-.kopf.f505b75c7b",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Name des Trips in Brotkrumen und Titel; live der Name des Prüf-Trips (Konto-Text); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.fehler.-.kopf.0e86286caa",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Name des Trips in Brotkrumen und Titel; live der Name des Prüf-Trips (Konto-Text); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.fehler.-.kopf.b363d7d60a",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Status-Pill folgt dem Zustand des Datensatzes; der Prüf-Trip ist aktiv; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.fehler.-.kopf.f2a19b02e0",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Meta-Zeile (Datum, Etappenzahl mit Einzahl/Mehrzahl, km, Höhenmeter) folgt den Daten; kein Katalogtext für die ganze Zeile (EN-Lücke); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.fehler.-.reiterleiste.5f61d6b0e7",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Zähler im Reiter Etappen ist eine Zahl ohne Katalogtext (EN-Lücke strukturell, sprachneutral); DE prüft das Muster {zahl}; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.luecken.-.kopf.bfca5341dd",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Mockup-Pfad „Trips / <Name>“ ist ein Textknoten; live sind Elternteil-Link „Trips“ und Trenner „/“ eigene Elemente; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.luecken.-.kopf.479809d591",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Name des Trips in Brotkrumen und Titel; live der Name des Prüf-Trips (Konto-Text); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.luecken.-.kopf.2347bed0b8",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Name des Trips in Brotkrumen und Titel; live der Name des Prüf-Trips (Konto-Text); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.luecken.-.kopf.378627256d",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Status-Pill folgt dem Zustand des Datensatzes; der Prüf-Trip ist aktiv; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.luecken.-.kopf.8fecfee0e5",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Meta-Zeile (Datum, Etappenzahl mit Einzahl/Mehrzahl, km, Höhenmeter) folgt den Daten; kein Katalogtext für die ganze Zeile (EN-Lücke); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.luecken.-.reiterleiste.d20bd38160",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Zähler im Reiter Etappen ist eine Zahl ohne Katalogtext (EN-Lücke strukturell, sprachneutral); DE prüft das Muster {zahl}; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.luecken.-.vorlage.cf48186abc",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Name der gewählten Vorlage folgt dem Prüf-Datensatz (Konto-Text); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.luecken.-.vorlage.5c3e5320bc",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Mockup-Text „▾ 1 Abweichung“ ist ein Knoten; live sind Auswahlpfeil „▾“ und Stand „1 Abweichung“ eigene Elemente (#3419: Seed-Trip weicht wie das Soll-Bild in Bewölkung von „Alpen-Trekking“ ab); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.normal.-.kopf.cf67d35b49",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Mockup-Pfad „Orte / <Name>“ ist ein Textknoten; live sind Elternteil-Link „Orte“ und Trenner „/“ eigene Elemente; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.normal.-.kopf.e073244c40",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Name des Vergleichs in Brotkrumen und Titel; live der Name des Prüf-Vergleichs (Konto-Text); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.normal.-.kopf.e443d8d8bd",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Name des Vergleichs in Brotkrumen und Titel; live der Name des Prüf-Vergleichs (Konto-Text); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.normal.-.kopf.a7b33b9a93",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Status-Pill folgt dem Zustand des Datensatzes; der Prüf-Vergleich ist aktiv; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.normal.-.kopf.696e8f34bc",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: „Aktivieren“ erscheint nur im Entwurf; der Prüf-Vergleich ist aktiv; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.normal.-.kopf.0e2ce0d40d",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Meta-Zeile (Anzahl Orte mit Einzahl/Mehrzahl, Briefing-Zeit) folgt den Daten; kein Katalogtext für die ganze Zeile (EN-Lücke); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts; App und Mockup Fassung 4 ohne Zusatz in der Zeile (#3438, ADR-0124 Nr. 10).",
-			"verweis": "#3438"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.normal.-.reiterleiste.0b604bc6be",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Zähler im Reiter Orte ist eine Zahl ohne Katalogtext (EN-Lücke strukturell, sprachneutral); DE prüft das Muster {zahl}; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.normal.-.vorlage.3fada7f944",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Name der gewählten Vorlage folgt dem Prüf-Datensatz (Konto-Text); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.normal.-.vorlage.0db8518e85",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Mockup-Text „▾ unverändert“ ist ein Knoten; live sind Auswahlpfeil „▾“ und Stand „unverändert“ eigene Elemente; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.laedt.-.kopf.eb43f72416",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Mockup-Pfad „Orte / <Name>“ ist ein Textknoten; live sind Elternteil-Link „Orte“ und Trenner „/“ eigene Elemente; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.laedt.-.kopf.72c9e6cf76",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Name des Vergleichs in Brotkrumen und Titel; live der Name des Prüf-Vergleichs (Konto-Text); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.laedt.-.kopf.3fcc60a0e6",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Name des Vergleichs in Brotkrumen und Titel; live der Name des Prüf-Vergleichs (Konto-Text); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.laedt.-.kopf.649494b243",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Status-Pill folgt dem Zustand des Datensatzes; der Prüf-Vergleich ist aktiv; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.laedt.-.kopf.85460241a3",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: „Aktivieren“ erscheint nur im Entwurf; der Prüf-Vergleich ist aktiv; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.laedt.-.kopf.4614f543dc",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Meta-Zeile (Anzahl Orte mit Einzahl/Mehrzahl, Briefing-Zeit) folgt den Daten; kein Katalogtext für die ganze Zeile (EN-Lücke); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts; App und Mockup Fassung 4 ohne Zusatz in der Zeile (#3438, ADR-0124 Nr. 10).",
-			"verweis": "#3438"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.laedt.-.reiterleiste.13ac048eff",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Zähler im Reiter Orte ist eine Zahl ohne Katalogtext (EN-Lücke strukturell, sprachneutral); DE prüft das Muster {zahl}; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.fehler.-.kopf.bb678a85ba",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Mockup-Pfad „Orte / <Name>“ ist ein Textknoten; live sind Elternteil-Link „Orte“ und Trenner „/“ eigene Elemente; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.fehler.-.kopf.a191fc26da",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Name des Vergleichs in Brotkrumen und Titel; live der Name des Prüf-Vergleichs (Konto-Text); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.fehler.-.kopf.3ad0644fdd",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Name des Vergleichs in Brotkrumen und Titel; live der Name des Prüf-Vergleichs (Konto-Text); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.fehler.-.kopf.10f27c820f",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Status-Pill folgt dem Zustand des Datensatzes; der Prüf-Vergleich ist aktiv; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.fehler.-.kopf.1c305978a5",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: „Aktivieren“ erscheint nur im Entwurf; der Prüf-Vergleich ist aktiv; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.fehler.-.kopf.0625c47673",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Meta-Zeile (Anzahl Orte mit Einzahl/Mehrzahl, Briefing-Zeit) folgt den Daten; kein Katalogtext für die ganze Zeile (EN-Lücke); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts; App und Mockup Fassung 4 ohne Zusatz in der Zeile (#3438, ADR-0124 Nr. 10).",
-			"verweis": "#3438"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.fehler.-.reiterleiste.e7c659b5f6",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Zähler im Reiter Orte ist eine Zahl ohne Katalogtext (EN-Lücke strukturell, sprachneutral); DE prüft das Muster {zahl}; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.luecken.-.kopf.f353d25f5a",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Mockup-Pfad „Orte / <Name>“ ist ein Textknoten; live sind Elternteil-Link „Orte“ und Trenner „/“ eigene Elemente; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.luecken.-.kopf.d991a3f8d2",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Name des Vergleichs in Brotkrumen und Titel; live der Name des Prüf-Vergleichs (Konto-Text); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.luecken.-.kopf.a04f868b79",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Name des Vergleichs in Brotkrumen und Titel; live der Name des Prüf-Vergleichs (Konto-Text); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.luecken.-.kopf.9f9b041132",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Status-Pill folgt dem Zustand des Datensatzes; der Prüf-Vergleich ist aktiv; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.luecken.-.kopf.8faaba4255",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: „Aktivieren“ erscheint nur im Entwurf; der Prüf-Vergleich ist aktiv; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.luecken.-.kopf.0ff6feddaa",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Meta-Zeile (Anzahl Orte mit Einzahl/Mehrzahl, Briefing-Zeit) folgt den Daten; kein Katalogtext für die ganze Zeile (EN-Lücke); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts; App und Mockup Fassung 4 ohne Zusatz in der Zeile (#3438, ADR-0124 Nr. 10).",
-			"verweis": "#3438"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.luecken.-.reiterleiste.dcef62555d",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Zähler im Reiter Orte ist eine Zahl ohne Katalogtext (EN-Lücke strukturell, sprachneutral); DE prüft das Muster {zahl}; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.luecken.-.vorlage.e62995e381",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Name der gewählten Vorlage folgt dem Prüf-Datensatz (Konto-Text); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.luecken.-.vorlage.838528f726",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Mockup-Text „▾ unverändert“ ist ein Knoten; live sind Auswahlpfeil „▾“ und Stand „unverändert“ eigene Elemente; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"text": "Trips",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Elternteil-Link der Brotkrumen, im Mockup Teil des Textknotens „Trips /“; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"text": "/",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Trenner der Brotkrumen, im Mockup Teil des Textknotens „Trips /“ bzw. „Orte /“; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"text": "/",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Trenner der Brotkrumen, im Mockup Teil des Textknotens „Trips /“ bzw. „Orte /“; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"text": "Aktiv",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Status-Pill des Prüf-Datensatzes (aktiv); Mockup zeigt „fertig“ bzw. „Entwurf“; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"text": "Aktiv",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Status-Pill des Prüf-Datensatzes (aktiv); Mockup zeigt „fertig“ bzw. „Entwurf“; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"text": "Active",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Status-Pill des Prüf-Datensatzes (aktiv); Mockup zeigt „fertig“ bzw. „Entwurf“; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"text": "Active",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Status-Pill des Prüf-Datensatzes (aktiv); Mockup zeigt „fertig“ bzw. „Entwurf“; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"muster": "{datum} · {etappen} · {km} km · ↑{hm} m",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Meta-Zeile des Prüf-Trips (Datum, Etappenzahl, km, Höhenmeter); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"text": "Gespeichert",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Speicher-Anzeige des Hub-Kopfs (#2284 S2) nach dem Anlegen des Prüf-Datensatzes; im Mockup ein kurzzeitiger Hinweis ohne festen Text; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"text": "Gespeichert",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Speicher-Anzeige des Hub-Kopfs (#2284 S2) nach dem Anlegen des Prüf-Datensatzes; im Mockup ein kurzzeitiger Hinweis ohne festen Text; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"text": "Saved",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Speicher-Anzeige des Hub-Kopfs (#2284 S2) nach dem Anlegen des Prüf-Datensatzes; im Mockup ein kurzzeitiger Hinweis ohne festen Text; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"text": "Saved",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Speicher-Anzeige des Hub-Kopfs (#2284 S2) nach dem Anlegen des Prüf-Datensatzes; im Mockup ein kurzzeitiger Hinweis ohne festen Text; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"text": "1",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Zähler im Reiter (1 Etappe bzw. 1 Ort im Prüf-Datensatz); in EN ohne Listeneintrag, weil der Zähler keinen Katalogtext hat; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"text": "1",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Zähler im Reiter (1 Etappe bzw. 1 Ort im Prüf-Datensatz); in EN ohne Listeneintrag, weil der Zähler keinen Katalogtext hat; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"reiter": "wetter",
-			"text": "▾",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Auswahlpfeil der Vorlage-Karte, im Mockup Teil des Textknotens „▾ unverändert“; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"reiter": "wetter",
-			"text": "1 Abweichung",
-			"grund": "Stand der Vorlage-Karte, im Mockup Teil des Textknotens „▾ 1 Abweichung“ (Element trip.wetter.normal.-.vorlage.dd7c0bde22); Seed-Trip weicht wie das Soll-Bild in Bewölkung von „Alpen-Trekking“ ab",
-			"verweis": "#3419"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"reiter": "wetter",
-			"text": "1 change",
-			"grund": "EN-Stand der Vorlage-Karte (wetter.vorlage.abweichungen.one), im Mockup Teil des Textknotens „▾ 1 Abweichung“ (Element trip.wetter.normal.-.vorlage.dd7c0bde22)",
-			"verweis": "#3419"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"reiter": "wetter",
-			"text": "▾",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Auswahlpfeil der Vorlage-Karte, im Mockup Teil des Textknotens „▾ unverändert“; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"reiter": "wetter",
-			"text": "unverändert",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Stand der Vorlage-Karte, im Mockup Teil des Textknotens „▾ unverändert“; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"reiter": "wetter",
-			"text": "unverändert",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Stand der Vorlage-Karte, im Mockup Teil des Textknotens „▾ unverändert“; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"reiter": "wetter",
-			"text": "unchanged",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Stand der Vorlage-Karte, im Mockup Teil des Textknotens „▾ unverändert“; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"reiter": "wetter",
-			"text": "unchanged",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Stand der Vorlage-Karte, im Mockup Teil des Textknotens „▾ unverändert“; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"reiter": "wetter",
-			"text": "−",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Knopftext „−“ der Metrik-Zeile; im Mockup derselbe Knopf (mockup-hub-fassung4.html Z. 469), die Elementliste führt nur seine Beschriftung für Screenreader; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"reiter": "wetter",
-			"text": "−",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Knopftext „−“ der Metrik-Zeile; im Mockup derselbe Knopf (mockup-hub-fassung4.html Z. 469), die Elementliste führt nur seine Beschriftung für Screenreader; Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.luecken.-.vorlage-auswahl.0f1ef50ff0",
-			"grund": "Mockup-Beispieldaten: Herkunftszeile der eigenen Vorlage („aus GR221 gespeichert“) enthält einen Trip-Namen aus dem Mockup; kein Katalogtext, EN-Sollwert nicht ableitbar. DE im Staging-Abgleich #3192 gefunden (Mockup-Lage); nur das Englisch fehlt.",
-			"verweis": "#3151"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.luecken.-.vorlage-auswahl.72bcb169cc",
-			"grund": "EN-Lücke: Name der eigenen Vorlage „Mallorca Frühling“ hat keinen Katalogtext (Kontodaten, DE gefunden) (#3151-Abgleich 20.11.); Kontoname im Prüfkonto, kein Übersetzungsfall — bleibt bis zur Abnahme DE+EN (#3009) bewusst stehen (#3203: von geschlossenem #3194 umgehängt)",
-			"verweis": "#3009"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.normal.-.vorlage-auswahl.606434af83",
-			"grund": "Mockup-Beispieldaten: Herkunftszeile der eigenen Vorlage („aus GR221 gespeichert“) enthält einen Trip-Namen aus dem Mockup; kein Katalogtext, EN-Sollwert nicht ableitbar. DE im Staging-Abgleich #3192 gefunden (Mockup-Lage); nur das Englisch fehlt.",
-			"verweis": "#3151"
-		},
-		{
-			"art": "element",
-			"id": "trip.wetter.normal.-.vorlage-auswahl.eda27b7726",
-			"grund": "EN-Lücke: Name der eigenen Vorlage „Mallorca Frühling“ hat keinen Katalogtext (Kontodaten, DE gefunden) (#3151-Abgleich 20.11.); Kontoname im Prüfkonto, kein Übersetzungsfall — bleibt bis zur Abnahme DE+EN (#3009) bewusst stehen (#3203: von geschlossenem #3194 umgehängt)",
-			"verweis": "#3009"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"reiter": "wetter",
-			"muster": "FN{zahl}",
-			"grund": "SMS-Beispielwert in „Was steht wo“: Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab (Mockup FN7, live FN12); {zahl} erklärt nur Zahlen",
-			"verweis": "#3258"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"reiter": "wetter",
-			"muster": "FD{zahl}/{zahl}",
-			"grund": "SMS-Beispielwert in „Was steht wo“: Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab (Mockup FD7/12, live FD12/16); {zahl} erklärt nur Zahlen",
-			"verweis": "#3258"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"reiter": "wetter",
-			"muster": "TF- FN{zahl} FD{zahl}/{zahl}",
-			"grund": "SMS-Beispielzelle der gefühlten Temperatur (EN-Lauf): Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab; Token sprachneutral, {zahl} erklärt nur Zahlen",
-			"verweis": "#3258"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"reiter": "wetter",
-			"muster": "Port d'And D{zahl}/{zahl} W{zahl}@{zahl}({zahl}@{zahl}) G{zahl}@{zahl}({zahl}@{zahl}) PR{zahl}%@{zahl} R{zahl}@{zahl} TF- FN{zahl} FD{zahl}/{zahl} TH:L@{zahl}(M@{zahl}) TH+:- VS- FZ{zahl}@{zahl} UV{zahl}@{zahl}({zahl}@{zahl}) SL{zahl} CL:SCT@{zahl} N{zahl}",
-			"grund": "ganze SMS-Beispielzeile in „Was steht wo“: Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab (Etappe, Metrik-Reihenfolge und Werte des Prüf-Trips); {zahl} erklärt nur Zahlen",
-			"verweis": "#3258"
 		},
 		{
 			"art": "zusaetzlich",
@@ -1153,152 +44,6 @@
 			"text": "Load preview",
 			"grund": "Beispiel-Alarm bleibt bis #2797 als eigener Abschnitt im Reiter Zustellung (#3036, Spec rework_3036_uebergangsblock_aufloesen.md); #2797 holt ihn in den Hub-Kopf („Test schicken ▾“, Test-Alarm)",
 			"verweis": "#2797"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"reiter": "zustellung",
-			"text": "Pausieren",
-			"grund": "Pausieren/Aktivieren-Karte des Orts-Vergleichs bleibt bis #2797 als eigener Abschnitt im Reiter Zustellung (#3036, Spec rework_3036_uebergangsblock_aufloesen.md); #2797 holt sie in den Hub-Kopf",
-			"verweis": "#2797"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"reiter": "zustellung",
-			"text": "Pause",
-			"grund": "Pausieren/Aktivieren-Karte des Orts-Vergleichs bleibt bis #2797 als eigener Abschnitt im Reiter Zustellung (#3036, Spec rework_3036_uebergangsblock_aufloesen.md); #2797 holt sie in den Hub-Kopf",
-			"verweis": "#2797"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"reiter": "zustellung",
-			"text": "Läuft automatisch — unbegrenzt, bis du pausierst. Das Briefing geht zu den konfigurierten Zeiten in die Kanäle.",
-			"grund": "Pausieren/Aktivieren-Karte des Orts-Vergleichs bleibt bis #2797 als eigener Abschnitt im Reiter Zustellung (#3036, Spec rework_3036_uebergangsblock_aufloesen.md); #2797 holt sie in den Hub-Kopf",
-			"verweis": "#2797"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"reiter": "zustellung",
-			"text": "Runs automatically — with no end date until you pause it. The briefing goes out to the channels at the configured times.",
-			"grund": "Pausieren/Aktivieren-Karte des Orts-Vergleichs bleibt bis #2797 als eigener Abschnitt im Reiter Zustellung (#3036, Spec rework_3036_uebergangsblock_aufloesen.md); #2797 holt sie in den Hub-Kopf",
-			"verweis": "#2797"
-		},
-		{
-			"art": "element",
-			"id": "trip.zustellung.normal.-.kanaele.906f179082",
-			"grund": "Kontodaten des Prüfkontos: die Kanalzeile E-Mail zeigt die gekürzte Adresse des angemeldeten Kontos (Format „{status} · {lokalteil}@…“ aus #3202); Mockup-Beispieladresse „henning@…“, Prüfkonto „gregor-test+pruefkonto@…“; kein Übersetzungs- oder Produktfehler",
-			"verweis": "#3009"
-		},
-		{
-			"art": "element",
-			"id": "trip.zustellung.laedt.-.kanaele.595987e4e7",
-			"grund": "Kontodaten des Prüfkontos: die Kanalzeile E-Mail zeigt die gekürzte Adresse des angemeldeten Kontos (Format „{status} · {lokalteil}@…“ aus #3202); Mockup-Beispieladresse „henning@…“, Prüfkonto „gregor-test+pruefkonto@…“; kein Übersetzungs- oder Produktfehler",
-			"verweis": "#3009"
-		},
-		{
-			"art": "element",
-			"id": "trip.zustellung.fehler.-.kanaele.4762809827",
-			"grund": "Kontodaten des Prüfkontos: die Kanalzeile E-Mail zeigt die gekürzte Adresse des angemeldeten Kontos (Format „{status} · {lokalteil}@…“ aus #3202); Mockup-Beispieladresse „henning@…“, Prüfkonto „gregor-test+pruefkonto@…“; kein Übersetzungs- oder Produktfehler",
-			"verweis": "#3009"
-		},
-		{
-			"art": "element",
-			"id": "trip.zustellung.luecken.-.kanaele.87baaef1fe",
-			"grund": "Kontodaten des Prüfkontos: die Kanalzeile E-Mail zeigt die gekürzte Adresse des angemeldeten Kontos (Format „{status} · {lokalteil}@…“ aus #3202); Mockup-Beispieladresse „henning@…“, Prüfkonto „gregor-test+pruefkonto@…“; kein Übersetzungs- oder Produktfehler",
-			"verweis": "#3009"
-		},
-		{
-			"art": "element",
-			"id": "orte.zustellung.normal.-.kanaele.3be2812fc6",
-			"grund": "Kontodaten des Prüfkontos: die Kanalzeile E-Mail zeigt die gekürzte Adresse des angemeldeten Kontos (Format „{status} · {lokalteil}@…“ aus #3202); Mockup-Beispieladresse „henning@…“, Prüfkonto „gregor-test+pruefkonto@…“; kein Übersetzungs- oder Produktfehler",
-			"verweis": "#3009"
-		},
-		{
-			"art": "element",
-			"id": "orte.zustellung.laedt.-.kanaele.ff74005db4",
-			"grund": "Kontodaten des Prüfkontos: die Kanalzeile E-Mail zeigt die gekürzte Adresse des angemeldeten Kontos (Format „{status} · {lokalteil}@…“ aus #3202); Mockup-Beispieladresse „henning@…“, Prüfkonto „gregor-test+pruefkonto@…“; kein Übersetzungs- oder Produktfehler",
-			"verweis": "#3009"
-		},
-		{
-			"art": "element",
-			"id": "orte.zustellung.fehler.-.kanaele.46a0b8fc48",
-			"grund": "Kontodaten des Prüfkontos: die Kanalzeile E-Mail zeigt die gekürzte Adresse des angemeldeten Kontos (Format „{status} · {lokalteil}@…“ aus #3202); Mockup-Beispieladresse „henning@…“, Prüfkonto „gregor-test+pruefkonto@…“; kein Übersetzungs- oder Produktfehler",
-			"verweis": "#3009"
-		},
-		{
-			"art": "element",
-			"id": "orte.zustellung.luecken.-.kanaele.5d3903c14a",
-			"grund": "Kontodaten des Prüfkontos: die Kanalzeile E-Mail zeigt die gekürzte Adresse des angemeldeten Kontos (Format „{status} · {lokalteil}@…“ aus #3202); Mockup-Beispieladresse „henning@…“, Prüfkonto „gregor-test+pruefkonto@…“; kein Übersetzungs- oder Produktfehler",
-			"verweis": "#3009"
-		},
-		{
-			"art": "zusaetzlich",
-			"reiter": "zustellung",
-			"text": "bestätigt · gregor-test+pruefkonto@…",
-			"grund": "Kontodaten des Prüfkontos: die Kanalzeile E-Mail zeigt die gekürzte Adresse des angemeldeten Kontos (Format „{status} · {lokalteil}@…“ aus #3202); Mockup-Beispieladresse „henning@…“, Prüfkonto „gregor-test+pruefkonto@…“; kein Übersetzungs- oder Produktfehler",
-			"verweis": "#3009"
-		},
-		{
-			"art": "zusaetzlich",
-			"reiter": "zustellung",
-			"text": "confirmed · gregor-test+pruefkonto@…",
-			"grund": "Kontodaten des Prüfkontos: die Kanalzeile E-Mail zeigt die gekürzte Adresse des angemeldeten Kontos (Format „{status} · {lokalteil}@…“ aus #3202); Mockup-Beispieladresse „henning@…“, Prüfkonto „gregor-test+pruefkonto@…“; kein Übersetzungs- oder Produktfehler",
-			"verweis": "#3009"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"text": "Fertig",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Status-Pill des Prüf-Trips (Etappen 23.–26.2.2026 liegen in der Vergangenheit, daher „fertig“); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "trip",
-			"text": "Finished",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Status-Pill des Prüf-Trips (Etappen 23.–26.2.2026 liegen in der Vergangenheit, daher „fertig“); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"text": "Orte · Westfalen",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Eyebrow des Hub-Kopfs mit der Region des Prüf-Vergleichs (aktionen.kopf.eyebrow_orte); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "zusaetzlich",
-			"ctx": "orte",
-			"text": "Locations · Westfalen",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: Eyebrow des Hub-Kopfs mit der Region des Prüf-Vergleichs (aktionen.kopf.eyebrow_orte); Kopf-Inhalt belegt durch e2e/hub-kopf-c2-mockup.staging.spec.ts",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.normal.-.kebab-menue.14ed10da31",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: „Aktivieren“ steht im Kebab-Menü nur beim Entwurf (#3443); der Prüf-Vergleich ist nicht im Entwurf, sein Menü zeigt Fortsetzen/Archivieren/Löschen; Bedienplan #3435",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.laedt.-.kebab-menue.44296f98c4",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: „Aktivieren“ steht im Kebab-Menü nur beim Entwurf (#3443); der Prüf-Vergleich ist nicht im Entwurf, sein Menü zeigt Fortsetzen/Archivieren/Löschen; Bedienplan #3435",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.fehler.-.kebab-menue.c91bcca8cf",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: „Aktivieren“ steht im Kebab-Menü nur beim Entwurf (#3443); der Prüf-Vergleich ist nicht im Entwurf, sein Menü zeigt Fortsetzen/Archivieren/Löschen; Bedienplan #3435",
-			"verweis": "#2913"
-		},
-		{
-			"art": "element",
-			"id": "orte.wetter.luecken.-.kebab-menue.dd68bfe160",
-			"grund": "Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab: „Aktivieren“ steht im Kebab-Menü nur beim Entwurf (#3443); der Prüf-Vergleich ist nicht im Entwurf, sein Menü zeigt Fortsetzen/Archivieren/Löschen; Bedienplan #3435",
-			"verweis": "#2913"
 		}
 	],
 	"ausnahmen": [
@@ -2042,6 +787,376 @@
 			"text": ":00",
 			"grund": "Tagesfenster im Stundenraster mit fester Minute 00 (Felder day_window_*_hour): die Uhrzeit-Auswahl zeigt die Minute als festen Text „:00“, das Mockup Fassung 4 freie Eingaben „06:00“/„20:00“; bewusste, freigegebene Abweichung (#3203)",
 			"spec": "docs/specs/modules/feat_2913_scheibe_c_wetter_rest.md"
+		},
+		{
+			"ctx": "trip",
+			"text": "Fertig",
+			"grund": "Status-Schild live „Fertig“/„Finished“ (gemeinsames StatusSchild, trip.status.finished) statt Mockup „fertig“; der Produkttext bleibt „Fertig“ (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-2"
+		},
+		{
+			"ctx": "trip",
+			"text": "Finished",
+			"grund": "Status-Schild live „Fertig“/„Finished“ (gemeinsames StatusSchild, trip.status.finished) statt Mockup „fertig“; der Produkttext bleibt „Fertig“ (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-2"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "zustellung",
+			"text": "Läuft automatisch — unbegrenzt, bis du pausierst. Das Briefing geht zu den konfigurierten Zeiten in die Kanäle.",
+			"grund": "Orts-Vergleich ist aktiv statt Entwurf: ein Entwurf mit Orten ist im Datenmodell unmöglich (feat_3443_entwurf_aktivieren.md Z.81); die Pausieren-Karte zeigt darum Laufzeit-Text und „Pausieren“ (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-3"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "zustellung",
+			"text": "Runs automatically — with no end date until you pause it. The briefing goes out to the channels at the configured times.",
+			"grund": "Orts-Vergleich ist aktiv statt Entwurf: ein Entwurf mit Orten ist im Datenmodell unmöglich (feat_3443_entwurf_aktivieren.md Z.81); die Pausieren-Karte zeigt darum Laufzeit-Text und „Pausieren“ (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-3"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "zustellung",
+			"text": "Pausieren",
+			"grund": "Orts-Vergleich ist aktiv statt Entwurf: ein Entwurf mit Orten ist im Datenmodell unmöglich (feat_3443_entwurf_aktivieren.md Z.81); die Pausieren-Karte zeigt darum Laufzeit-Text und „Pausieren“ (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-3"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "zustellung",
+			"text": "Pause",
+			"grund": "Orts-Vergleich ist aktiv statt Entwurf: ein Entwurf mit Orten ist im Datenmodell unmöglich (feat_3443_entwurf_aktivieren.md Z.81); die Pausieren-Karte zeigt darum Laufzeit-Text und „Pausieren“ (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-3"
+		},
+		{
+			"reiter": "zustellung",
+			"text": "Uhrzeit Morgen-Briefing",
+			"grund": "aria-Beschriftung der Eingabefelder Briefing-Zeiten/Stille Stunden: live ausführlicher als im Mockup und ohne Kartenkontext eindeutig (WCAG 2.4.6, Tech-Lead-Entscheidung 15.11.) (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-4"
+		},
+		{
+			"reiter": "zustellung",
+			"text": "Uhrzeit Abend-Briefing",
+			"grund": "aria-Beschriftung der Eingabefelder Briefing-Zeiten/Stille Stunden: live ausführlicher als im Mockup und ohne Kartenkontext eindeutig (WCAG 2.4.6, Tech-Lead-Entscheidung 15.11.) (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-4"
+		},
+		{
+			"reiter": "zustellung",
+			"text": "Stille Stunden von",
+			"grund": "aria-Beschriftung der Eingabefelder Briefing-Zeiten/Stille Stunden: live ausführlicher als im Mockup und ohne Kartenkontext eindeutig (WCAG 2.4.6, Tech-Lead-Entscheidung 15.11.) (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-4"
+		},
+		{
+			"reiter": "zustellung",
+			"text": "Stille Stunden bis",
+			"grund": "aria-Beschriftung der Eingabefelder Briefing-Zeiten/Stille Stunden: live ausführlicher als im Mockup und ohne Kartenkontext eindeutig (WCAG 2.4.6, Tech-Lead-Entscheidung 15.11.) (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-4"
+		},
+		{
+			"reiter": "zustellung",
+			"text": "Time of the morning briefing",
+			"grund": "aria-Beschriftung der Eingabefelder Briefing-Zeiten/Stille Stunden: live ausführlicher als im Mockup und ohne Kartenkontext eindeutig (WCAG 2.4.6, Tech-Lead-Entscheidung 15.11.) (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-4"
+		},
+		{
+			"reiter": "zustellung",
+			"text": "Time of the evening briefing",
+			"grund": "aria-Beschriftung der Eingabefelder Briefing-Zeiten/Stille Stunden: live ausführlicher als im Mockup und ohne Kartenkontext eindeutig (WCAG 2.4.6, Tech-Lead-Entscheidung 15.11.) (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-4"
+		},
+		{
+			"reiter": "zustellung",
+			"text": "Quiet hours from",
+			"grund": "aria-Beschriftung der Eingabefelder Briefing-Zeiten/Stille Stunden: live ausführlicher als im Mockup und ohne Kartenkontext eindeutig (WCAG 2.4.6, Tech-Lead-Entscheidung 15.11.) (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-4"
+		},
+		{
+			"reiter": "zustellung",
+			"text": "Quiet hours to",
+			"grund": "aria-Beschriftung der Eingabefelder Briefing-Zeiten/Stille Stunden: live ausführlicher als im Mockup und ohne Kartenkontext eindeutig (WCAG 2.4.6, Tech-Lead-Entscheidung 15.11.) (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-4"
+		},
+		{
+			"reiter": "zustellung",
+			"muster": "bestätigt · gregor-test+{adresse}",
+			"grund": "Kontodaten des Prüfkontos: die Kanalzeile E-Mail zeigt die gekürzte Prüfkonto-Adresse; nur mit festem Präfix „gregor-test+“ gedeckt, jede andere Adresse bleibt zusätzlich (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-5"
+		},
+		{
+			"reiter": "zustellung",
+			"muster": "confirmed · gregor-test+{adresse}",
+			"grund": "Kontodaten des Prüfkontos: die Kanalzeile E-Mail zeigt die gekürzte Prüfkonto-Adresse; nur mit festem Präfix „gregor-test+“ gedeckt, jede andere Adresse bleibt zusätzlich (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-5"
+		},
+		{
+			"ctx": "trip",
+			"muster": "{zahl}–{zahl} {monat} {zahl} · {zahl} stages · {zahl} km · ↑{zahl} m",
+			"grund": "Meta-Zeile des Kopfs im EN-Lauf (Datum, Etappen, km, Höhenmeter sind Kontodaten des Prüf-Trips); Zahlen und Monat als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-7"
+		},
+		{
+			"ctx": "trip",
+			"reiter": "uebersicht",
+			"text": "Email · Telegram",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "trip",
+			"reiter": "uebersicht",
+			"text": "✈",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "trip",
+			"reiter": "uebersicht",
+			"text": "·",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "trip",
+			"reiter": "uebersicht",
+			"text": "◆",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "trip",
+			"reiter": "uebersicht",
+			"text": "Morgen",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "trip",
+			"reiter": "uebersicht",
+			"text": "Morning",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "trip",
+			"reiter": "uebersicht",
+			"text": "· von Hand",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "trip",
+			"reiter": "uebersicht",
+			"text": "· sent manually",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "trip",
+			"reiter": "uebersicht",
+			"text": "email, telegram",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "trip",
+			"reiter": "uebersicht",
+			"text": "telegram",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "trip",
+			"reiter": "uebersicht",
+			"text": "email",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "trip",
+			"reiter": "uebersicht",
+			"muster": "{zahl}.{zahl}.20{zahl} {zahl}:{zahl}",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "trip",
+			"reiter": "uebersicht",
+			"muster": "{wochentag} {zahl} {monat} 20{zahl} {zahl}:{zahl}",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "trip",
+			"reiter": "uebersicht",
+			"muster": "{zahl} {monat} 20{zahl}",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "uebersicht",
+			"text": "Email · Telegram",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "uebersicht",
+			"text": "✈",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "uebersicht",
+			"text": "·",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "uebersicht",
+			"text": "◆",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "uebersicht",
+			"text": "Morgen",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "uebersicht",
+			"text": "Morning",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "uebersicht",
+			"text": "· von Hand",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "uebersicht",
+			"text": "· sent manually",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "uebersicht",
+			"text": "email, telegram",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "uebersicht",
+			"text": "telegram",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "uebersicht",
+			"text": "email",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "uebersicht",
+			"text": "Allgemein",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "uebersicht",
+			"text": "General",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "uebersicht",
+			"muster": "{zahl}.{zahl}.20{zahl} {zahl}:{zahl}",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "uebersicht",
+			"muster": "{wochentag} {zahl} {monat} 20{zahl} {zahl}:{zahl}",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "uebersicht",
+			"muster": "{zahl} {monat} 20{zahl}",
+			"grund": "Übersicht: Versandprotokoll (Kanäle, Zeitpunkt, Art, Vorlage) ist datenabhängig und bewusst nicht in der Elementliste (Mockup-Notiz, #2969); Inhalt der Übersicht unverändert, Zeitstempel als Muster (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-8"
+		},
+		{
+			"text": "Gespeichert",
+			"grund": "Zusatztext, der bis zur Abnahme am Besitzer #2913 hing (Speicheranzeige „Gespeichert“, Minus-Knopf „−“, Status „Aktiv“): bewusst kein eigener Soll-Eintrag (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-9"
+		},
+		{
+			"text": "Saved",
+			"grund": "Zusatztext, der bis zur Abnahme am Besitzer #2913 hing (Speicheranzeige „Gespeichert“, Minus-Knopf „−“, Status „Aktiv“): bewusst kein eigener Soll-Eintrag (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-9"
+		},
+		{
+			"reiter": "wetter",
+			"text": "−",
+			"grund": "Zusatztext, der bis zur Abnahme am Besitzer #2913 hing (Speicheranzeige „Gespeichert“, Minus-Knopf „−“, Status „Aktiv“): bewusst kein eigener Soll-Eintrag (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-9"
+		},
+		{
+			"text": "Aktiv",
+			"grund": "Zusatztext, der bis zur Abnahme am Besitzer #2913 hing (Speicheranzeige „Gespeichert“, Minus-Knopf „−“, Status „Aktiv“): bewusst kein eigener Soll-Eintrag (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-9"
+		},
+		{
+			"text": "Active",
+			"grund": "Zusatztext, der bis zur Abnahme am Besitzer #2913 hing (Speicheranzeige „Gespeichert“, Minus-Knopf „−“, Status „Aktiv“): bewusst kein eigener Soll-Eintrag (#3439)",
+			"spec": "docs/specs/modules/feat_3439_abgleich_freigaben.md AC-9"
+		},
+		{
+			"ctx": "trip",
+			"reiter": "wetter",
+			"muster": "FN{zahl}",
+			"grund": "SMS-Beispielwert in „Was steht wo“: Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab (Mockup FN7, live FN12); {zahl} erklärt nur Zahlen — #3439: von Besitzer #3258 (geschlossen) in eine Ausnahme umgewandelt",
+			"spec": "docs/specs/modules/feat_3258_sms_kuerzel_legende.md AC-3"
+		},
+		{
+			"ctx": "trip",
+			"reiter": "wetter",
+			"muster": "FD{zahl}/{zahl}",
+			"grund": "SMS-Beispielwert in „Was steht wo“: Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab (Mockup FD7/12, live FD12/16); {zahl} erklärt nur Zahlen — #3439: von Besitzer #3258 (geschlossen) in eine Ausnahme umgewandelt",
+			"spec": "docs/specs/modules/feat_3258_sms_kuerzel_legende.md AC-3"
+		},
+		{
+			"ctx": "trip",
+			"reiter": "wetter",
+			"muster": "TF- FN{zahl} FD{zahl}/{zahl}",
+			"grund": "SMS-Beispielzelle der gefühlten Temperatur (EN-Lauf): Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab; Token sprachneutral, {zahl} erklärt nur Zahlen — #3439: von Besitzer #3258 (geschlossen) in eine Ausnahme umgewandelt",
+			"spec": "docs/specs/modules/feat_3258_sms_kuerzel_legende.md AC-3"
+		},
+		{
+			"ctx": "trip",
+			"reiter": "wetter",
+			"muster": "Port d'And D{zahl}/{zahl} W{zahl}@{zahl}({zahl}@{zahl}) G{zahl}@{zahl}({zahl}@{zahl}) PR{zahl}%@{zahl} R{zahl}@{zahl} TF- FN{zahl} FD{zahl}/{zahl} TH:L@{zahl}(M@{zahl}) TH+:- VS- FZ{zahl}@{zahl} UV{zahl}@{zahl}({zahl}@{zahl}) SL{zahl} CL:SCT@{zahl} N{zahl}",
+			"grund": "ganze SMS-Beispielzeile in „Was steht wo“: Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab (Etappe, Metrik-Reihenfolge und Werte des Prüf-Trips); {zahl} erklärt nur Zahlen — #3439: von Besitzer #3258 (geschlossen) in eine Ausnahme umgewandelt",
+			"spec": "docs/specs/modules/feat_3258_sms_kuerzel_legende.md AC-3"
 		}
 	]
 }

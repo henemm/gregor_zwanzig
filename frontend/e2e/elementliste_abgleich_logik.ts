@@ -1303,9 +1303,11 @@ export function findeZusaetzliche(
 	const angenommen = (zusatz.angenommen ?? []).filter((a) => a.ctx === ctx && a.reiter === reiter).map((a) => normalisiere(a.text));
 	const konto = new Set([...kontoTexte.map(normalisiere), ...angenommen]);
 	const out = new Map<string, ZusaetzlichEintrag>();
-	for (const roh of befund.texte) {
-		const t = normalisiere(roh);
-		if (!t || konto.has(t) || regeln.some((re) => re.test(t))) continue;
+	const norm = befund.texte.map(normalisiere);
+	// #3439 (AC-1): Blöcke, die zusammen genau ein Soll treffen (geteilter Textknoten), sind kein Zusatztext.
+	const verbraucht = verbrauchteBloecke(norm, regeln);
+	for (const [i, t] of norm.entries()) {
+		if (!t || verbraucht.has(i) || konto.has(t) || regeln.some((re) => re.test(t))) continue;
 		if (ausnahmen.some((a) => trifftZiel(a, ctx, reiter, t))) continue;
 		const id = zusaetzlichId(ctx, reiter, t);
 		if (!out.has(id)) out.set(id, { id, ctx, reiter, text: t, status: 'zusaetzlich' });
@@ -1653,12 +1655,51 @@ function bewerteZelle(lauf: Lauf, re: RegExp, z: { zeile: string; vor: string; n
 	return { status: 'abweichend', grund: 'Text nicht sichtbar', ist: `kein Treffer mit Metrik „${gebunden}“ in der Zeile` };
 }
 
-/** Freie Suche hinter dem Cursor (Reihenfolge), sonst seitenweit (Reihenfolge) bzw. nicht sichtbar. */
+/**
+ * Freie Suche hinter dem Cursor (Reihenfolge), sonst seitenweit (Reihenfolge) bzw. nicht sichtbar.
+ * #3439 (AC-1): trifft kein Einzelblock, zählt ein geteilter Textknoten (2–3 direkt benachbarte Blöcke, deren
+ * Verkettung das Soll trifft) als ein Treffer; der Cursor rückt hinter den letzten verbrauchten Block.
+ */
 function bewerteFrei(lauf: Lauf, re: RegExp, ordnung: number): Ergebnis {
 	const nachher = lauf.norm.findIndex((t, i) => i > lauf.zuletzt && re.test(t));
 	if (nachher >= 0) return nimmTreffer(lauf, nachher);
-	if (lauf.norm.some((t) => re.test(t))) return { status: 'abweichend', grund: 'Reihenfolge im Abschnitt', ist: `vor Element Nr. ${ordnung - 1}` };
+	const reihenfolge: Ergebnis = { status: 'abweichend', grund: 'Reihenfolge im Abschnitt', ist: `vor Element Nr. ${ordnung - 1}` };
+	if (lauf.norm.some((t) => re.test(t))) return reihenfolge;
+	const spannen = geteilteSpannen(lauf.norm, re);
+	const geteilt = spannen.find(([von]) => von > lauf.zuletzt);
+	if (geteilt) return nimmTreffer(lauf, geteilt[1]);
+	if (spannen.length > 0) return reihenfolge;
 	return { status: 'abweichend', grund: 'Text nicht sichtbar', ist: 'nicht gefunden' };
+}
+
+/** #3439 (AC-1): höchstens so viele direkt benachbarte Textblöcke bilden einen geteilten Textknoten. */
+const MAX_GETEILTE_BLOECKE = 3;
+
+/**
+ * #3439 (AC-1): Spannen [von, bis] aus 2–3 direkt benachbarten Blöcken, deren Verkettung (mit Leerzeichen)
+ * `re` trifft — kürzeste zuerst, ohne Überlappung. Trifft schon ein Einzelblock `re`, keine (Einzelblock-Vorrang).
+ */
+function geteilteSpannen(norm: string[], re: RegExp): Array<[number, number]> {
+	if (norm.some((t) => re.test(t))) return [];
+	const out: Array<[number, number]> = [];
+	for (let i = 0; i < norm.length; i++) {
+		for (let n = 2; n <= MAX_GETEILTE_BLOECKE && i + n <= norm.length; n++) {
+			if (!re.test(normalisiere(norm.slice(i, i + n).join(' ')))) continue;
+			out.push([i, i + n - 1]);
+			i += n - 1;
+			break;
+		}
+	}
+	return out;
+}
+
+/** #3439 (AC-1): Indizes aller Blöcke, die in einem geteilten Textknoten einer der Regeln aufgehen. */
+function verbrauchteBloecke(norm: string[], regeln: RegExp[]): Set<number> {
+	const out = new Set<number>();
+	for (const re of regeln) {
+		for (const [von, bis] of geteilteSpannen(norm, re)) for (let i = von; i <= bis; i++) out.add(i);
+	}
+	return out;
 }
 
 /**
