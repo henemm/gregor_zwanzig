@@ -45,6 +45,7 @@
 	"zustellung.status.unbestaetigt": "unbestätigt",
 	"zustellung.status.nicht_verbunden": "nicht verbunden",
 	"zustellung.grund.email_fehlt": "E-Mail-Adresse fehlt.",
+	"zustellung.grund.email_unbestaetigt": "Adresse noch nicht bestätigt.",
 	"zustellung.grund.telegram_fehlt": "Telegram-Chat fehlt.",
 	"zustellung.grund.sms_fehlt": "SMS-Nummer fehlt.",
 	"zustellung.grund.sms_unbestaetigt": "Nummer noch nicht bestätigt.",

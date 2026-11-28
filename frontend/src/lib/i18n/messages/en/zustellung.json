@@ -45,6 +45,7 @@
 	"zustellung.status.unbestaetigt": "unconfirmed",
 	"zustellung.status.nicht_verbunden": "not connected",
 	"zustellung.grund.email_fehlt": "Email address missing.",
+	"zustellung.grund.email_unbestaetigt": "Address not confirmed yet.",
 	"zustellung.grund.telegram_fehlt": "Telegram chat missing.",
 	"zustellung.grund.sms_fehlt": "SMS number missing.",
 	"zustellung.grund.sms_unbestaetigt": "Number not confirmed yet.",

@@ -202,3 +202,4 @@ Der Kopf-Knopf „Test schicken ▾“ im Trip-Hub und im Orte-Hub öffnet statt
 
 - 2026-11-27: Initial spec created (Issue #3440, Scheibe S5a von #2797, Epic #2791)
 - 2026-11-27: AC-10 präzisiert nach Adversary F001 (im Abo ausgeschalteter Kanal = übersprungen, nicht fehlgeschlagen)
+- 2026-11-28: Nachtrag (Issue #3365): Die E-Mail-Sperre bei unbestätigter Adresse wird nicht mehr über ein Test-Flag im Modell gesetzt, sondern aus `kanalStatus` abgeleitet (der Sonderzweig in `testSchickenModell.ts` entfällt). Wortlaut und Verhalten im Menü unverändert (AC-5). Siehe `docs/specs/modules/fix_3365_email_unbestaetigt_gesperrt.md`.

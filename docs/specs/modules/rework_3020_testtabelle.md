@@ -564,3 +564,7 @@ eigenen Lauf wie zuvor: K5, R13, R14, R17, R18, R19, GS14 (jeder von einem ander
 | U6 | Schalter der Karte: erste Antwort bleibt (`wasStehtWoSpeicherung.ts`) | 7 |
 | V1 | Vollkopie report_config im Reiter Wetter (#3355) (`wetterTabSpeicherung.ts`) | 10 |
 | V2 | V1 und M8 zusammen (Vollkopie ohne If-Match) (`wetterTabSpeicherung.ts`) | 81 |
+
+## Changelog
+
+- 2026-11-28: Nachtrag zu #3365 (Abschnitt „Ohne eigene Zeile“): Der dortige `todo`-Fall `email_unbestaetigt_briefing_nicht_bedienbar` ist mit dem Fix ohne `todo` grün; die E-Mail-Zeile ist bei unbestätigter Adresse gesperrt. Die Beschreibung oben ist damit überholt.

@@ -2,9 +2,9 @@
 // Spec: docs/specs/modules/feat_3440_test_schicken_menue.md (Implementation Details „Frontend“).
 //
 // Reine Funktionen für Trip (`context="route"`) und Orte (`context="vergleich"`), EIN Code (ADR-0097).
-// Bedienbar/gesperrt, Grund und Konto-Verb kommen ausschließlich aus `kanalStatus(profil)` (#3202);
-// einzige Abweichung: eine unbestätigte E-Mail-Adresse ist im Menü gesperrt (ADR-0092), in der
-// Zustellung bleibt sie bedienbar mit Warnpunkt. Texte nur über den Katalog in der aktuellen Sprache.
+// Bedienbar/gesperrt, Grund und Konto-Verb kommen ausschließlich aus `kanalStatus(profil)` (#3202),
+// auch für die unbestätigte E-Mail-Adresse (ADR-0092, seit #3365 auch in der Zustellung gesperrt).
+// Texte nur über den Katalog in der aktuellen Sprache.
 // Kein Netz-/DOM-Zugriff — node:testbar.
 
 import { tr, type MessageKey } from '../../i18n/index.ts';
@@ -93,25 +93,8 @@ function zielVon(s: KanalStatus): string {
 	return s.ziel;
 }
 
-/** ADR-0092: Testmail nur an eine bestätigte Adresse — Sperre nur im Menü, nicht in der Zustellung. */
-function emailUnbestaetigt(profil: ZustellungProfil | null | undefined, s: KanalStatus): boolean {
-	return s.kanal === 'email' && !s.briefingGesperrt && profil?.email_verified !== true;
-}
-
-function zeileAus(profil: ZustellungProfil | null | undefined, s: KanalStatus): TestZeile {
+function zeileAus(s: KanalStatus): TestZeile {
 	const name = tr(KANAL_NAME_KEYS[s.kanal]);
-	if (emailUnbestaetigt(profil, s)) {
-		const grund = tr('test_schicken.grund.email_unbestaetigt');
-		return {
-			kanal: s.kanal,
-			name,
-			bedienbar: false,
-			ziel: '',
-			grund,
-			sperrText: tr('zustellung.gesperrt', { grund }),
-			kontoLink: { verb: 'bestaetigen', text: tr('zustellung.konto.bestaetigen'), href: '/account' }
-		};
-	}
 	if (s.briefingGesperrt) {
 		const grund = s.grund ?? '';
 		return {
@@ -141,7 +124,7 @@ export function testMenueModell(
 					optionen: (['morning', 'evening'] as const).map((wert) => ({ wert, text: tr(BERICHTSART_KEYS[wert]) }))
 				}
 			: null,
-		zeilen: KANAELE.map((k) => zeileAus(profil, status[k])),
+		zeilen: KANAELE.map((k) => zeileAus(status[k])),
 		alle: { text: tr('test_schicken.alle') },
 		erweiterungen: [
 			{
