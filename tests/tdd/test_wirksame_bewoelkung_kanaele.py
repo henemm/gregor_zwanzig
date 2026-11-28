@@ -142,9 +142,11 @@ def test_trip_schleierwolken_in_allen_vier_kanaelen(monkeypatch, tmp_path):
 
     for kanal in ("sms", "premium_sms"):
         text = mit.sendungen(kanal)[0]["body"]
-        # Spitze der wirksamen Bewoelkung 52 % (Modell 100 %) -> Stufe des 52-%-Bands.
+        # Spitze der wirksamen Bewoelkung 52 % (Modell 100 %). #2799 S7a2: CT
+        # folgt der Ampel -- 52 % liegt unter Gelb (60) -> Null-Form ``CT-``;
+        # der Modellwert 100 % waere orange und stuende als ``CT:OVC@h`` da.
         assert stufe_aus_email_band(52) != stufe_aus_email_band(100)
-        assert _ct_stufe(text) == stufe_aus_email_band(52), (
+        assert _ct_stufe(text) == "CT-", (
             f"{kanal}: Spitze der wirksamen Bewölkung: {text}")
 
     telegram = "\n".join(s["body"] for s in mit.sendungen("telegram"))
@@ -238,8 +240,9 @@ def test_vergleich_schleierwolken_in_allen_kanaelen(monkeypatch, tmp_path):
     assert not re.search(r">(84|92|100)%?</td>", k["html"]), "kein Modellwert in der Mail"
     assert "Wolken 51%" in k["telegram"], k["telegram"]
     # #3172 (ADR-0125): Token-Zeile der Trip-SMS -- Spitze der WIRKSAMEN
-    # Stundenwerte (52 %), nie ein Modellwert.
-    assert re.search(r"CT52@\d+", k["sms"]), k["sms"]
+    # Stundenwerte (52 %), nie ein Modellwert. #2799 S7a2: 52 % liegt unter
+    # Gelb -> Null-Form ``CT-`` (der Modellwert 100 % waere hervorgehoben).
+    assert re.search(r"CT-(?= |$)", k["sms"]), k["sms"]
     assert not re.search(r"CT(84|92|100)", k["sms"]), k["sms"]
     # AC-8: unterhalb der gelben Grenze -> keine Ampel-Stundenmarke (``@h``).
     from app.ampel import gelb_oder_schlechter

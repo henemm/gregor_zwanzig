@@ -293,23 +293,25 @@ def test_ac7_thunder_cell_tint_follows_level():
 # AC-8 (Regressionsschutz): Groessen ohne Katalog-Schwellen bleiben neutral
 # ===========================================================================
 
-def test_ac8_dewpoint_and_sunshine_pill_stay_neutral():
-    """AC-8 (Regressionsschutz): Given Taupunkt und Sonnenscheindauer haben
-    keine `display_thresholds` im Katalog / When die Klartext-Kachel dafuer
-    gerendert wird / Then bleibt sie `_PILL_NEUTRAL_TONE`, obwohl ein
-    gueltiger Messwert vorliegt — sie wird NIE gruen/eingefaerbt."""
-    assert severity_for("dewpoint", 12.0, ampel=resolve_ampel(None)) is None
-    assert severity_for("sunshine", 3.0, ampel=resolve_ampel(None)) is None
+def test_ac8_dewpoint_and_sunshine_pill_folgen_der_ampel():
+    """AC-8, abgeloest durch #2799 S7a2 (Spec feat_2799_s7a2_ampel_aktivierung,
+    AC-3/AC-4): Taupunkt und Sonnenstunden tragen seit der Aktivierung die
+    Ampelfarbe der Vorlage (allgemein: Taupunkt oben 16/18/21 °C, Sonnenstunden
+    unten orange <1 h, gelb <3 h) statt `_PILL_NEUTRAL_TONE`."""
+    assert severity_for("dewpoint", 12.0, ampel=resolve_ampel(None)) == "green"
+    assert severity_for("sunshine", 3.0, ampel=resolve_ampel(None)) == "green"
 
-    dp = _dp(dewpoint_c=12.0)
-    pill_dew = _pill_for_metric("dewpoint", {}, [dp], tz=TZ, ampel=resolve_ampel(None))
-    assert pill_dew is not None
-    assert pill_dew[1] == _PILL_NEUTRAL_TONE
+    pill_dew = _pill_for_metric("dewpoint", {}, [_dp(dewpoint_c=12.0)], tz=TZ,
+                                ampel=resolve_ampel(None))
+    assert pill_dew is not None and pill_dew[1] == "ampel_green", pill_dew
+    pill_dew = _pill_for_metric("dewpoint", {}, [_dp(dewpoint_c=19.0)], tz=TZ,
+                                ampel=resolve_ampel(None))
+    assert pill_dew is not None and pill_dew[1] == "ampel_orange", pill_dew
 
     dp_sun = _dp(dni_wm2=800.0, cloud_total_pct=10)
     pill_sun = _pill_for_metric("sunshine", {}, [dp_sun], tz=TZ, ampel=resolve_ampel(None))
     assert pill_sun is not None, "Erwartungs-Grundlage: DNI-Wert erzeugt eine Sonnenschein-Kachel"
-    assert pill_sun[1] == _PILL_NEUTRAL_TONE
+    assert pill_sun[1] == "ampel_yellow", pill_sun  # Tageswert 1.0 h < 3 h
 
 
 def test_sunshine_pill_zeigt_stunden_nicht_minuten():

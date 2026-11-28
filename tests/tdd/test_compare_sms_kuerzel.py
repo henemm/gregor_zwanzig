@@ -137,11 +137,21 @@ def _result(locations: list[LocationResult]) -> ComparisonResult:
     )
 
 
-def _token_texte(loc_result: LocationResult, renderer_ids: list[str]) -> list[str]:
+#: #2799 S7a2: CT/CL/DP/SU zeigen ihren Wert erst ab Gelb. Abo-Grenzen, unter
+#: denen sie immer gelb sind (lange Token fuer den Ueberlauf-Test).
+_PRESET_S7A2_GELB = {"schedule": "manual", "display_config": {"ampel": {
+    "template": "allgemein", "metrics": {
+        "cloud_total": {"upper": {"yellow": 0}}, "cloud_low": {"upper": {"yellow": 0}},
+        "dewpoint": {"upper": {"yellow": -60}}, "sunshine": {"lower": {"yellow": 100}}}}}}
+
+
+def _token_texte(loc_result: LocationResult, renderer_ids: list[str],
+                 preset: dict | None = None) -> list[str]:
     """Erwartete Token der Token-Zeile fuer genau diese Auswahl, aus dem
     Produktiv-Baustein ``orte_sms.orte_token_reihen`` (alle Listenzeilen) --
     keine zweite, im Test erfundene Formatierungsquelle (#3172, ADR-0125)."""
-    tokens = orte_token_reihen(loc_result, renderer_ids, None, ampel=resolve_ampel({}))[0]
+    tokens = orte_token_reihen(loc_result, renderer_ids, None,
+                               ampel=resolve_ampel(preset or {}))[0]
     return [t.render() for t in tokens if t.category in ("forecast", "wintersport")]
 
 
@@ -238,7 +248,7 @@ def test_sms_cuts_whole_metrics_not_mid_token_when_selection_exceeds_budget():
         "wind_chill_min", "wind_chill_max", "wind_direction_avg",
         "cloud_low_avg", "cloud_mid_avg", "cloud_high_avg",
     ]
-    cells = _token_texte(loc, enabled)
+    cells = _token_texte(loc, enabled, _PRESET_S7A2_GELB)
     # Tiefst- und Hoechstwert stehen als EIN Bereichs-Token ``D6/16``, ebenso
     # die gefuehlten ``FD5/28`` (#3172).
     assert len(cells) == len(enabled) - 2 and not any(c.endswith("?") for c in cells), (
@@ -253,7 +263,7 @@ def test_sms_cuts_whole_metrics_not_mid_token_when_selection_exceeds_budget():
         "Ueberlauf. Mehr/laengere Groessen waehlen, damit AC-3 echt greift."
     )
 
-    sms = render_compare_sms(_result([loc]), enabled_metrics=enabled)
+    sms = render_compare_sms(_result([loc]), enabled_metrics=enabled, preset=_PRESET_S7A2_GELB)
 
     assert len(sms) <= SMS_LIMIT, (
         f"Compare-SMS ueberschreitet das {SMS_LIMIT}-Zeichen-Budget: "
@@ -519,14 +529,16 @@ def test_regression_original_six_metrics_values_unchanged_in_sms():
     # #3172 (ADR-0125): Token-Zeile -- die Tageswerte der Mail stehen
     # unveraendert als Zahl am Kuerzel (gerundet, ohne Einheit), Wind und
     # Bewoelkung kommen wie im Trip aus den Stundenwerten.
-    expected_values = ["D16", "SU5", "SD30", "NS24+4", "W-"]
+    # #2799 S7a2: Sonnenstunden (5 h, gruen) und Bewoelkung (50 %, unter Gelb
+    # 60) folgen der Ampel -> Null-Form ``SU-``/``CT-`` statt ``SU5``/``CT50@h``.
+    expected_values = ["D16", "SU-", "SD30", "NS24+4", "W-"]
     for value in expected_values:
         assert value in part.split(" "), (
             f"Ortsteil {part!r} enthaelt den erwarteten Token {value!r} nicht "
             "-- AC-7 verlangt unveraenderte WERTE fuer die heutigen sechs "
             "Groessen auch im SMS-Kanal."
         )
-    assert re.search(r" CT50@\d+", part), part
+    assert re.search(r" CT-(?= |$)", part), part
 
 
 # ---------------------------------------------------------------------------

@@ -143,7 +143,8 @@ AMPEL_REIHENFOLGE = ("green", "yellow", "orange", "red")
 AMPEL_ZU_STUFE = dict(zip(AMPEL_REIHENFOLGE, ("-", "L", "M", "H")))
 
 
-def zeile(forecast_kwargs: dict, specs, *, max_length: int = 160) -> str:
+def zeile(forecast_kwargs: dict, specs, *, max_length: int = 160,
+          ampel: dict | None = None) -> str:
     """Echter Token-Builder + Renderer mit echten ``DailyForecast``-Werten. Ein
     (noch) fehlendes Produkt-Feld scheitert als Fehlschlag mit klarer Meldung."""
     import pytest
@@ -157,7 +158,8 @@ def zeile(forecast_kwargs: dict, specs, *, max_length: int = 160) -> str:
     except TypeError as exc:
         pytest.fail(f"DailyForecast kennt das Feld noch nicht: {exc}")
     line = build_token_line(
-        NormalizedForecast(days=(tag,)), specs, report_type="evening", stage_name="E1", ampel=AMPEL_ALLGEMEIN,
+        NormalizedForecast(days=(tag,)), specs, report_type="evening", stage_name="E1",
+        ampel=AMPEL_ALLGEMEIN if ampel is None else ampel,
     )
     return render_line(line, max_length)
 

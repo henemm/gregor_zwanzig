@@ -217,7 +217,15 @@ def test_bl4_nie_eingestellt_sms_folgt_mail(mit):
                       "FZ", "WD", "FD", "CL", "CM", "CH", "HU", "DP", "HP", "PT", "SL"]
         assert kuerzel == mail_folge[:len(kuerzel)] and len(kuerzel) < len(mail_folge), ort
         assert not re.search(r" [+?]\d", ort), f"Zaehler in der SMS: {ort}"
-        assert text(snap, "premium_sms") == sms
+        # #3100: Premium-SMS folgt dem SMS-Text, Grenze 153. #2799 S7a2: die SMS
+        # ist durch die kuerzeren Null-Formen (SU-, CT-) jetzt laenger als 153.
+        premium = text(snap, "premium_sms")
+        if len(sms) <= 153:
+            assert premium == sms
+        else:
+            assert len(premium) <= 153, premium
+            p_tok = _sms_ort(premium, "Innsbruck").split(" ")
+            assert p_tok == ort.split(" ")[:len(p_tok)], (premium, sms)
 
 
 # ---------------------------------------------------------------------------

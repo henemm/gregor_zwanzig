@@ -809,7 +809,7 @@ def test_cape_traegt_keine_eigene_farbe():
     from app.ampel import hat_ampel
     assert hat_ampel("cape") is False
     assert hat_ampel("gust") is True
-    assert hat_ampel("dewpoint") is False
+    assert hat_ampel("humidity") is False  # #2799 S7a2: dewpoint ist seither aktiviert
 
 
 # ---------------------------------------------------------------------------

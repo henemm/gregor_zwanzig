@@ -135,7 +135,9 @@ def _zeile(ampel, wolke, sonne, richtung, gewitter) -> dict:
 SOLL: dict[tuple[str, str, str], dict] = {
     ("trip", "email", "html"): _zeile(A4, WOLKE, WOLKE, RICHTUNG, ("wort", "ampelpunkt")),
     ("trip", "email", "text"): _zeile(W4, WOLKE, WOLKE, RICHTUNG, GEW_WORT),
-    ("trip", "telegram", "text"): _zeile(W4, WOLKE, WOLKE, RICHTUNG, GEW_WORT),
+    # #2799 S7a2: die Telegram-Kurzuebersicht zeigt Sonnenstunden als Tageswert
+    # (Tagessumme, Katalog: Tageswert Einfach = Wort) wie das Orte-Telegram.
+    ("trip", "telegram", "text"): _zeile(W4, WOLKE, W4, RICHTUNG, GEW_WORT),
     ("trip", "outlook", "html"): _zeile(A4, WOLKE, W4, RICHTUNG, GEW_WORT),
     ("trip", "outlook", "text"): _zeile(W4, WOLKE, W4, RICHTUNG, GEW_WORT),
     ("trip", "outlook", "telegram"): _zeile(W4, WOLKE, W4, RICHTUNG, GEW_WORT),

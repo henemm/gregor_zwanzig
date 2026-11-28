@@ -124,7 +124,7 @@ def _warnung(level: int = 3):
 
 
 def _sms(trip_or_dc, report_type: str = "evening", *, warnung: int | None = None,
-         lang: str = "de") -> str:
+         lang: str = "de", wetter: dict | None = None) -> str:
     """Echte Trip-SMS (``sms_text``). ``trip_or_dc``: Trip (mit Kanal-Schwelle)
     oder blosse Display-Config (fuer die Unterklasse aus AC-9)."""
     if isinstance(trip_or_dc, UnifiedWeatherDisplayConfig):
@@ -132,6 +132,9 @@ def _sms(trip_or_dc, report_type: str = "evening", *, warnung: int | None = None
     else:
         trip, dc = trip_or_dc, trip_or_dc.display_config
     seg = segment()
+    if wetter:  # #2799 S7a2: Werte ab Gelb fuer die Kuerzungstests
+        import dataclasses
+        seg.timeseries.data = [dataclasses.replace(dp, **wetter) for dp in seg.timeseries.data]
     if warnung is not None:
         seg.official_alerts = [_warnung(warnung)]
     return TripReportFormatter().format_email(
@@ -271,7 +274,11 @@ def test_ac3_alle_vier_format_metriken_roh_und_einfach(mid, sym, roh_wert):
     roh = _sms(_trip(_trip_dict([_mc(mid, 0, "raw")], grund=grund)))
     einfach = _sms(_trip(_trip_dict([_mc(mid, 0, "symbol")], grund=grund)))
     ohne = _sms(_trip(_trip_dict([_ohne_angabe(mid, 0)], grund=grund)))
-    assert re.fullmatch(rf"E1 {sym}:[A-Z]+@\d+", einfach), einfach
+    if mid == "cloud_low":
+        # #2799 S7a2: tiefe Wolken 40 % liegen unter Gelb (allgemein 50) -> Null-Form
+        assert einfach == "E1 CL-", einfach
+    else:
+        assert re.fullmatch(rf"E1 {sym}:[A-Z]+@\d+", einfach), einfach
     assert not re.search(rf"{sym}{roh_wert}@", roh), roh
     assert roh == ohne == einfach, (roh, ohne, einfach)
 
@@ -337,11 +344,13 @@ def test_ac5_kuerzung_vom_listenende_warnblock_bleibt_hinten(umgekehrt):
     """AC-5 / AC-1: ueberlange SMS-Liste -- hoechstens 160 Zeichen, gekuerzt wird
     vom Ende der SMS-Liste (erhalten bleibt ein lueckenloser Listenanfang), der
     Warnblock bleibt in beiden Folgen am Ende."""
-    from tests.tdd.test_3047_r7_kanaele_trip import _EXTRA, _LANGE_LISTE, _listenplaetze
+    from tests.tdd.test_3047_r7_kanaele_trip import (
+        _EXTRA, _LANGE_LISTE, _WETTER_AB_GELB, _listenplaetze,
+    )
 
     liste = list(reversed(_LANGE_LISTE)) if umgekehrt else list(_LANGE_LISTE)
     grund = _liste(GRUNDAUSWAHL + list(_EXTRA))
-    sms = _sms(_trip(_trip_dict(_liste(liste), grund=grund)), warnung=3)
+    sms = _sms(_trip(_trip_dict(_liste(liste), grund=grund)), warnung=3, wetter=_WETTER_AB_GELB)
     assert len(sms) <= 160, sms
     assert sms.endswith(" !TS:M@10"), sms
     erhalten = sorted(set(_listenplaetze(sms, liste)))
@@ -502,7 +511,9 @@ def _orte_wolke(ortsteil: str) -> str:
 #: (Spec #3122 Nr. 4/Nr. 8, AC-6): die SMS hat keine Wahl, ein Format fuer die
 #: SMS bleibt ohne Wirkung -- Orte zeigen fest die Form ohne Einstellung (Zahl).
 #: Bis #3237: Einfach = Stufe ``CT:SCT@11``.
-ORTE_WOLKE = {"raw": "35@11", "simplified": "35@11"}
+#: #2799 S7a2: Bewoelkung folgt der Ampel (allgemein gelb ab 60) -- 35 % ist
+#: unauffaellig, das Token zeigt die Null-Form (vorher ``35@11``).
+ORTE_WOLKE = {"raw": "-", "simplified": "-"}
 
 
 @pytest.mark.parametrize("cloud_fmt", ["raw", "simplified"], ids=["roh", "einfach"])
@@ -557,7 +568,7 @@ def test_ac8_orte_zwei_nutzer_je_eigene_sms(mit, reihenfolge):
     pb = preset({"sms": _orte_liste([
         {"metric_id": "cloud_total", "enabled": True, "format": "simplified"},
         {"metric_id": "precipitation", "enabled": True}])})
-    soll = {"a": (["G", "CT"], "35@11"), "b": (["CT", "R"], ORTE_WOLKE["simplified"])}
+    soll = {"a": (["G", "CT"], ORTE_WOLKE["raw"]), "b": (["CT", "R"], ORTE_WOLKE["simplified"])}
     folge = [("a", pa), ("b", pb)] if reihenfolge == "ab" else [("b", pb), ("a", pa)]
     for name, p in folge:
         for _uid, snap in zwei_nutzer(mit, p):

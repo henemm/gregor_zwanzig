@@ -48,9 +48,9 @@ _HEUTIGE_LESER = (
     "rain_probability", "visibility", "uv_index", "fresh_snow",
 )
 # Vorlagen-Zeilen ohne heutigen Leser (Spec §2): dürfen in S1 nichts färben.
+# #2799 S7a2: dewpoint, cloud_total, cloud_low, sunshine sind seither aktiviert.
 _OHNE_LESER = (
-    "temperature_night", "dewpoint", "cloud_total", "cloud_low", "sunshine",
-    "freezing_level", "snowfall_limit",
+    "temperature_night", "freezing_level", "snowfall_limit",
 )
 
 
@@ -197,15 +197,19 @@ def test_vergleich_stundenzeilen_mit_ampel_sind_dieselben_wie_heute(ampel):
     assert mit_sev == {
         "fresh_snow", "gust", "precipitation", "rain_probability",
         "temperature", "thunder", "uv_index", "visibility", "wind",
+        # #2799 S7a2 (AC-11): Orte-Stunden faerben Bewoelkung, tiefe Wolken, Taupunkt
+        "cloud_total", "cloud_low", "dewpoint",
     }
 
 
 def test_vergleich_uebersichtszeilen_mit_ampel_sind_dieselben_wie_heute():
     from output.renderers.email.compare_html import build_cv2_metrics
     mit_sev = [r["key"] for r in build_cv2_metrics(ampel=ALLG) if "sev" in r]
+    # #2799 S7a2 (AC-11): dazu Sonnenstunden, Bewoelkung, tiefe Wolken, Taupunkt
     assert mit_sev == [
         "temp_max", "wind_max", "precip_sum", "pop_max", "thunder_max",
-        "uv_max", "visibility_min", "temp_min", "gust_max",
+        "sunny_hours", "cloud_avg", "uv_max", "visibility_min", "temp_min", "gust_max",
+        "cloud_low_avg", "dewpoint_avg",
     ]
 
 

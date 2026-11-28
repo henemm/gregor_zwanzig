@@ -17,7 +17,7 @@ Nachgeliefert — der Wetterdienst war um 06:00 nicht erreichbar
 ----- nachlieferung.komplett.telegram -----
 Nachgeliefert — der Wetterdienst war um 06:00 nicht erreichbar
 ----- nachlieferung.komplett.sms -----
-E1 TF- W- G- R- CT:SCT@4 VS- SU16 SD5
+E1 TF- W- G- R- CT- VS- SU- SD5
 ----- nachlieferung.vollstaendig.ergebnis -----
 (1, 0)
 ----- nachlieferung.vollstaendig.betreff -----
@@ -29,7 +29,7 @@ Aktualisiert — jetzt mit vollständigen Daten
 ----- nachlieferung.vollstaendig.telegram -----
 Aktualisiert — jetzt mit vollständigen Daten
 ----- nachlieferung.vollstaendig.sms -----
-E1 TF- W- G- R- CT:SCT@4 VS- SU16 SD5
+E1 TF- W- G- R- CT- VS- SU- SD5
 ----- nachlieferung.unvollstaendig.ergebnis -----
 (1, 0)
 ----- nachlieferung.unvollstaendig.betreff -----
@@ -41,7 +41,7 @@ Aktualisiert — weiterhin unvollständig, Details im Hinweis
 ----- nachlieferung.unvollstaendig.telegram -----
 Aktualisiert — weiterhin unvollständig, Details im Hinweis
 ----- nachlieferung.unvollstaendig.sms -----
-E1 TF? W? G? R? CT:SCT@4 VS? SU9 SD5
+E1 TF? W? G? R? CT? VS? SU? SD5
 ----- nachlieferung.versandfehler.ergebnis -----
 (1, 0)
 ----- nachlieferung.versandfehler.betreff -----
@@ -53,7 +53,7 @@ Nachgeliefert — die Zustellung um 06:00 ist fehlgeschlagen
 ----- nachlieferung.versandfehler.telegram -----
 Nachgeliefert — die Zustellung um 06:00 ist fehlgeschlagen
 ----- nachlieferung.versandfehler.sms -----
-E1 TF- W- G- R- CT:SCT@4 VS- SU16 SD5
+E1 TF- W- G- R- CT- VS- SU- SD5
 ----- ausfall.ausgang -----
 no_weather
 ----- ausfall.betreff -----
@@ -79,7 +79,7 @@ Hinweis: Für folgende Abschnitte liegen aktuell keine Wetterdaten vor (Segment 
 ----- teilausfall.telegram -----
 Hinweis: Für folgende Abschnitte liegen aktuell keine Wetterdaten vor (Segment Ziel) — eine Aktualisierung wird nachgeliefert.
 ----- teilausfall.sms -----
-E1 D2/2 TF? FD?/? W? G? R? TH:? TH+:- SL2200 CT:SCT@4 SU9
+E1 D2/2 TF? FD?/? W? G? R? TH:? TH+:- SL2200 CT? SU?
 ----- servicefehler.betreff -----
 [GR20] Wetterdaten nicht verfuegbar
 ----- servicefehler.header -----
@@ -223,7 +223,7 @@ Zillertal
    Wolken 40% · UV max 2 · Sicht min 9.0 km · Böen 25 km/h
    … +14 gewählte Wettergrößen ohne Wert an diesem Ort
 ----- vergleich.sms -----
-O1 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ? O2 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ? O3 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ?
+O1 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O2 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O3 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:?
 ----- vergleich_nachgeholt.betreff -----
 Orte: Tirol (29.10.2026)
 ----- vergleich_nachgeholt.header -----
@@ -233,7 +233,7 @@ Nachgeliefert — die Zustellung um 06:00 ist fehlgeschlagen
 ----- vergleich_nachgeholt.telegram -----
 Nachgeliefert — die Zustellung um 06:00 ist fehlgeschlagen
 ----- vergleich_nachgeholt.sms -----
-O1 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ? O2 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ? O3 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ?
+O1 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O2 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O3 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:?
 ----- vergleich_kurzform.betreff -----
 Orte: Tirol (29.10.2026)
 ----- vergleich_kurzform.header -----
@@ -244,9 +244,9 @@ ORTE
 Datum: Donnerstag, 29.10.2026
 Erstellt: 29.10.2026 05:00 (CET)
 ----- vergleich_kurzform.telegram -----
-O1 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ? O2 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ? O3 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ?
+O1 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O2 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O3 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:?
 ----- vergleich_kurzform.sms -----
-O1 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ? O2 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ? O3 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ?
+O1 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O2 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O3 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:?
 ----- vorschau.subject -----
 Orte: Tirol (29.10.2026)
 ----- vorschau.telegram -----
@@ -266,7 +266,7 @@ Zillertal
    Wolken 40% · UV max 2 · Sicht min 9.0 km · Böen 25 km/h
    … +14 gewählte Wettergrößen ohne Wert an diesem Ort
 ----- vorschau.sms -----
-O1 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ? O2 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ? O3 D4/14 W- R- PR- TH:- SU4 CT40@9 UV- VS- G- FZ?
+O1 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O2 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O3 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:?
 ----- alarm.gesendet -----
 1
 ----- alarm.0.betreff -----

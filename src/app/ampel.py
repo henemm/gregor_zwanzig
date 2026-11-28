@@ -291,6 +291,8 @@ def ampel_for(subscription: Any) -> dict[str, dict]:
 AMPEL_LESER = frozenset({
     "temperature", "wind_chill", "wind", "gust", "precipitation",
     "rain_probability", "visibility", "uv_index", "fresh_snow",
+    # Issue #2799 S7a2: Aktivierung (Sonnenstunden nur als Tageswert, s. u.).
+    "cloud_total", "cloud_low", "dewpoint", "sunshine",
 })
 
 
@@ -310,10 +312,13 @@ def hat_ampel(metric_id: Optional[str]) -> bool:
 # die Metriken, die trotz ``AMPEL_LESER`` bewusst NICHT gefaerbt werden
 # (Bestand vor S7). Gefaerbt ist je Stelle ``AMPEL_LESER`` minus Ausnahme.
 AMPEL_BESTANDSAUSNAHMEN: dict[str, frozenset] = {
-    "stundentabelle": frozenset({"wind_chill", "uv_index", "fresh_snow"}),
+    # S7a2: ``sunshine`` traegt stuendlich ``dni_wm2`` -- nur der Tageswert
+    # wird gefaerbt, nie eine Stundenzelle bzw. Telegram-Stundenzeile.
+    "stundentabelle": frozenset({"wind_chill", "uv_index", "fresh_snow", "sunshine"}),
     "orte_uebersicht": frozenset({"wind_chill", "fresh_snow"}),
     "pille": frozenset(),
     "sms": frozenset(),
+    "telegram_stunde": frozenset({"sunshine"}),
 }
 
 

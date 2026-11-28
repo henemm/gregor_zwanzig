@@ -772,9 +772,12 @@ def test_kein_befehlswort_kollidiert_mit_verknuepfungscode():
 #: Kuerzel-Bestand (``D`` = Tageshoechst) -- Pruefzweck von AC-22 -- ist
 #: unveraendert. Nachtrag VS: Sicht 8 km liegt ueber Gelb (2 km) -> ``VS-``;
 #: FZ hat keinen Ampel-Leser und bleibt.
+#: #2799 S7a2 -- BEWUSST NEU EINGEFROREN: Taupunkt (6 °C), tiefe Wolken (40 %)
+#: und Sonnenstunden (12 h) liegen unter Gelb der Ampel -> ``DP-``/``CL-``/``SU-``;
+#: Bewoelkung 60 % ist gelb und bleibt ``CT60@0``. Kuerzel-Bestand unveraendert.
 BRIEFING_ZEILE_VORHER = (
     "Heute N5 D5/28@23 FN1 FD1/24 R- PR40%@0 W- G30@0 TH:M@0 TH+:- "
-    "HU- DP6@0 WD:SW PT:R CT60@0 CL40@0 CM20@0 CH10@0 VS- SU12 HP1013 "
+    "HU- DP- WD:SW PT:R CT60@0 CL- CM20@0 CH10@0 VS- SU- HP1013 "
     "FZ2200@0"
 )
 

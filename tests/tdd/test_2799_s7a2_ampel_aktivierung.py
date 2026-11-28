@@ -473,6 +473,18 @@ def test_ac5_sonnenstunden_gruener_tag_ohne_stundenfaerbung(monkeypatch):
     assert "@" not in su, f"Telegram-Überblickszeile: grüner Tageswert, keine Stundenmarke: {su!r}"
 
 
+def test_ac5_sonnenstunden_null_ohne_beliebige_stundenmarke(monkeypatch):
+    """AC-5 / Adversary F001: an einem Tag ganz ohne Sonne (DNI 0, Tageswert
+    0.0 h, orange) gibt es keine sonnigste Stunde -- die Telegram-
+    Ueberblickszeile zeigt den Tageswert ohne Marke statt ``SU 0.0 h@04``
+    (Marke auf einer beliebigen Stunde). SMS/Premium-SMS bleiben ``SU0``."""
+    aus = _trip(monkeypatch, "wandern", dni_wm2=0)
+    su = _tg_zeile(aus["telegram"], "SU")
+    assert "0.0" in su and "@" not in su, (
+        f"Telegram-Überblickszeile: Tageswert 0 h ohne Stundenmarke erwartet: {su!r}")
+    assert _sms_beide(aus, "SU") == "0", aus["sms"]
+
+
 # ---------------------------------------------------------------------------
 # AC-6 / AC-7 Alarm bleibt stumm (Verhaltenstest ueber die echte Alarm-Pipeline)
 # ---------------------------------------------------------------------------
@@ -792,34 +804,41 @@ def _akzeptiert_ampel_werte(mod, metrik: str) -> bool:
     return True
 
 
+def _validator_drift(mod) -> set[str]:
+    """Abweichung der vom Validator geprueften Ampel-Groessen von
+    ``faerbt_an("stundentabelle", …)`` (symmetrische Differenz)."""
+    from app.ampel import faerbt_an
+
+    geprueft = {m for m in _alle_metrik_ids() if _akzeptiert_ampel_werte(mod, m)}
+    return geprueft ^ {m for m in _alle_metrik_ids() if faerbt_an("stundentabelle", m)}
+
+
 def test_ac10_validator_prueft_genau_die_stundentabellen_menge():
     """AC-10: die vom Validator geprueften Ampel-Groessen sind genau
     ``faerbt_an("stundentabelle", …)`` -- Bewoelkung, tiefe Wolken, Taupunkt,
     Temperatur, Sicht ja, Sonnenstunden und die Bestandsausnahmen nein.
-    RED heute: feste Liste (Wind, Boeen, Regen, Regenwahrscheinlichkeit)."""
-    from app.ampel import faerbt_an
-
+    Seit dem Rebase auf #3260 S1d fuehrt der Validator die Liste von Hand
+    (kein Produktimport); diese Gleichheit ist die Drift-Ratsche."""
     mod = _validator_frisch()
     geprueft = {m for m in _alle_metrik_ids() if _akzeptiert_ampel_werte(mod, m)}
-    soll = {m for m in _alle_metrik_ids() if faerbt_an("stundentabelle", m)}
     assert {"cloud_total", "cloud_low", "dewpoint", "temperature", "visibility"} <= geprueft, \
         sorted(geprueft)
     assert not geprueft & {"sunshine", "wind_chill", "uv_index", "fresh_snow"}, sorted(geprueft)
-    assert geprueft == soll, (sorted(geprueft), sorted(soll))
+    assert not _validator_drift(mod), sorted(_validator_drift(mod))
 
 
-def test_ac10_validator_ohne_drift_nachgeruestete_metrik(monkeypatch):
-    """AC-10 (keine Drift): eine nachtraeglich in ``AMPEL_LESER`` aufgenommene
-    Metrik (hier Luftfeuchte) erscheint ohne Validator-Aenderung in seiner
-    Pruefung. Einzige Naht: ``AMPEL_LESER`` zur Laufzeit erweitert, danach
-    wird der Validator frisch geladen."""
+def test_ac10_drift_ratsche_meldet_nachgeruestete_metrik(monkeypatch):
+    """AC-10 (keine Drift, pytest-Schicht nach #3260 S1d): wird eine Metrik
+    (hier Luftfeuchte) nur in ``AMPEL_LESER`` aufgenommen und nicht in die
+    handgeschriebene Validator-Liste, meldet die Gleichheitsratsche genau
+    diese Metrik -- die Drift bleibt nicht unbemerkt."""
     import app.ampel
 
-    assert not _akzeptiert_ampel_werte(_validator_frisch(), "humidity"), "Vorbedingung"
+    mod = _validator_frisch()
+    assert not _validator_drift(mod), "Vorbedingung: keine Drift"
     monkeypatch.setattr(app.ampel, "AMPEL_LESER", app.ampel.AMPEL_LESER | {"humidity"})
-    assert _akzeptiert_ampel_werte(_validator_frisch(), "humidity"), (
-        "Validator übernimmt eine neu aufgenommene Ampel-Metrik nicht (feste Liste statt "
-        "faerbt_an('stundentabelle', …))")
+    assert _validator_drift(_validator_frisch()) == {"humidity"}, (
+        "Gleichheitsratsche erkennt eine nur im Produkt nachgeruestete Ampel-Metrik nicht")
 
 
 _VALIDATOR_FOLGE = ["temperature", "wind", "gust", "precipitation", "cloud_total", "cloud_low",
@@ -896,6 +915,30 @@ def test_ac10_validator_erkennt_falsch_getoente_zelle(tmp_path, validator_mail, 
     code, aus = _lauf(tmp_path, TRIP, falsch, "--konfig", konfig)
     assert code == 1 and "Ampelfarbe" in aus and f"'{label}'" in aus, (
         f"Validator erkennt die falsch getönte Spalte {label} nicht (Exit {code}):\n{aus[-2000:]}")
+
+
+def test_ac10_validator_wortzelle_ohne_vergleichswert_ist_befund(tmp_path, validator_mail):
+    """AC-10 / Adversary F002: nur Groessen mit Symbolform (Wolken, Einfach)
+    duerfen ohne Vergleichswert uebersprungen werden. Eine Wortzelle einer
+    anderen Ampel-Groesse (Temperatur) ohne Zahl in HTML und Klartext ist ein
+    Befund "kein Vergleichswert", nie stilles Bestehen."""
+    import email as em
+
+    from tests.tdd.test_einstellung_gleich_mail_validatoren import TRIP
+
+    eml, _konfig = validator_mail()
+    html = next(t.get_payload(decode=True).decode() for t in em.message_from_bytes(eml).walk()
+                if t.get_content_type() == "text/html")
+    wort = re.sub(r'(<td\b[^>]*data-label="Temp"[^>]*>)(.*?)(</td>)', r"\1warm\3", html,
+                  flags=re.DOTALL)
+    assert wort != html, "Testaufbau: Temperatur-Zellen ersetzt"
+    mod = _validator_frisch()
+    grenzen = mod._soll_modul().ampel_grenzen({"ampel": {"template": "allgemein"}})
+    fehler = mod._soll_ampel(wort, "", {"ampel": grenzen, "etappen": ()}, "de")
+    assert any("'Temp'" in f and "kein Vergleichswert" in f for f in fehler), (TRIP, fehler)
+    # Gegenprobe: dieselbe Mail ohne Aenderung meldet an der Temperatur nichts.
+    sauber = mod._soll_ampel(html, "", {"ampel": grenzen, "etappen": ()}, "de")
+    assert not any("'Temp'" in f for f in sauber), sauber
 
 
 # ---------------------------------------------------------------------------

@@ -66,7 +66,13 @@ def _warnung():
                          valid_to=datetime(2026, 7, 20, 20, 0, tzinfo=TZ))
 
 
-def _senden(monkeypatch, data: dict, *, lang: str | None = None, warn: bool = False):
+#: #2799 S7a2: DP/CL/SU zeigen ihren Wert erst ab Gelb (Ampel-Form). Damit die lange
+#: SMS-Liste weiter ueber 160 Zeichen liegt, tragen die Kuerzungstests Werte ab Gelb.
+_WETTER_AB_GELB = {"dewpoint_c": 19.0, "cloud_low_pct": 60, "dni_wm2": 0.0}
+
+
+def _senden(monkeypatch, data: dict, *, lang: str | None = None, warn: bool = False,
+            wetter: dict | None = None):
     for k, v in TRANSPORT_ENV.items():
         monkeypatch.setenv(k, v)
     mit = aufzeichner_installieren(monkeypatch)
@@ -78,6 +84,9 @@ def _senden(monkeypatch, data: dict, *, lang: str | None = None, warn: bool = Fa
         pfad.write_text(json.dumps(profil))
     trip = load_trip(data, user_id=uid)
     seg = segment()
+    if wetter:
+        import dataclasses
+        seg.timeseries.data = [dataclasses.replace(dp, **wetter) for dp in seg.timeseries.data]
     if warn:
         seg.official_alerts = [_warnung()]
     rc = trip.report_config
@@ -142,7 +151,8 @@ def test_ac22_telegram_windrichtung_roh_zeigt_grad_wie_mail(monkeypatch, lang):
         assert kopf[1] == "WD", kopf
         assert {z[1] for z in zeilen} == {"250°"}, zeilen
         # Bewoelkung Roh: Prozentzahl statt Symbol (dieselbe Regel, andere Metrik).
-        assert re.fullmatch(r"CT 70", _zeile(uebersicht, "CT")), uebersicht
+        # #2799 S7a2: 70 % ist gelb (allgemein ab 60) -> Marke der ersten Stunde.
+        assert re.fullmatch(r"CT 70@04", _zeile(uebersicht, "CT")), uebersicht
         assert {z[kopf.index("CT")] for z in zeilen} == {"70"}, zeilen
 
 
@@ -234,7 +244,7 @@ def test_ac23_sms_kuerzt_vom_listenende_warnung_bleibt(monkeypatch):
     SMS-Text, Grenze 153 (#3100): passt die SMS, gleicher Text, sonst Kuerzung nach derselben Regel."""
     data = _trip(sms=[_mc(m, i) for i, m in enumerate(_LANGE_LISTE)], extra=_EXTRA)
     data["official_alerts_enabled"] = True
-    for _uid, mit in _zwei_nutzer(monkeypatch, data, warn=True):
+    for _uid, mit in _zwei_nutzer(monkeypatch, data, warn=True, wetter=_WETTER_AB_GELB):
         sms = mit.sendungen("sms")[0]["body"]
         assert len(sms) <= 160, sms
         assert re.search(r" !TS:", sms), f"amtliche Warnung muss bleiben: {sms}"
@@ -261,7 +271,7 @@ def test_ac23_sms_umgekehrte_liste_kuerzt_andere_seite(monkeypatch):
     liste = list(reversed(_LANGE_LISTE))
     data = _trip(sms=[_mc(m, i) for i, m in enumerate(liste)], extra=_EXTRA)
     data["official_alerts_enabled"] = True
-    for _uid, mit in _zwei_nutzer(monkeypatch, data, warn=True):
+    for _uid, mit in _zwei_nutzer(monkeypatch, data, warn=True, wetter=_WETTER_AB_GELB):
         sms = mit.sendungen("sms")[0]["body"]
         assert len(sms) <= 160, sms
         assert sms.endswith(" !TS:M@10"), f"amtliche Warnung muss bleiben: {sms}"

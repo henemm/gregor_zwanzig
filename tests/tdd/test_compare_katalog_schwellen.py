@@ -278,7 +278,10 @@ def test_no_sev_wired_to_metric_without_catalog_thresholds():
             if sev_fn is None or metric_id is None or metric_id == "thunder":
                 continue
             thresholds = get_metric(metric_id).display_thresholds
-            assert thresholds, (
+            # #2799 S7a2: Sonnenstunden haben keine Katalog-Schwellen, aber eine
+            # Ampel der Vorlage (``hat_ampel``) -- die Stufe kommt von dort.
+            from app.ampel import hat_ampel
+            assert thresholds or hat_ampel(metric_id), (
                 f"{registry_name} Zeile key={row['key']!r} hat eine 'sev'-"
                 f"Funktion fuer metric_id={metric_id!r}, aber der Katalog "
                 f"fuehrt dafuer KEINE display_thresholds. Das verbotene "

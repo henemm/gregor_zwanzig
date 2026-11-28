@@ -152,7 +152,7 @@
     "src/output/renderers/narrow.py": {
       "ID_SAMMLUNG": 1,
       "ID_VERZWEIGUNG": 7,
-      "VERARBEITUNG_AUSSEN": 16
+      "VERARBEITUNG_AUSSEN": 13
     },
     "src/output/renderers/orte_sms.py": {
       "SCHWELLE": 1
@@ -219,5 +219,5 @@
       "VERARBEITUNG_AUSSEN": 1
     }
   },
-  "hoechststand": 406
+  "hoechststand": 403
 }

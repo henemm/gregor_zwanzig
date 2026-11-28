@@ -224,7 +224,9 @@ _GENERATED_PLACEHOLDER = "Generated: <normalized-for-characterization-test>"
 # zum Vorher-Digest (ba0f7521…) ist die Kompassrichtung „ SW" hinter dem
 # Ampelpunkt der HTML-Windzelle (2x: Etappe, Nacht), wie im Klartext; mit dem
 # alten frueh zurueckkehrenden Ampel-Zweig ergibt der Output exakt den alten Digest.
-_EXPECTED_SHA256 = "67fa6537c427b1a2574ef96b4035673738fdbb7e09e68e6a51c2305db5fac031"
+# #2799 S7a2: Bewoelkung (60 %, gelb) und Sonnenstunden (0.4 h, orange) tragen
+# jetzt die Ampelfarbe in Pille und Stundenzelle (nachgemessen: sonst byte-gleich).
+_EXPECTED_SHA256 = "04a942d6970a7f0117fb6d15456724bfbe70663746e3a4d87444d85af16aa67d"
 
 _ENABLED_METRICS = {
     "temperature", "wind", "wind_direction", "gust", "precipitation",

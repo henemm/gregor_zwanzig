@@ -8,14 +8,14 @@ cloud_high	137.0	137%	137	None
 cloud_high	1013.0	1013%	1013	None
 cloud_high	20000	20000%	20000	None
 cloud_low	None	–	–	None
-cloud_low	-12.5	-12%	-12	None
-cloud_low	0	0%	0	None
-cloud_low	0.4	0%	0	None
-cloud_low	7.5	8%	8	None
-cloud_low	42	42%	42	None
-cloud_low	137.0	137%	137	None
-cloud_low	1013.0	1013%	1013	None
-cloud_low	20000	20000%	20000	None
+cloud_low	-12.5	-12%	-12	green
+cloud_low	0	0%	0	green
+cloud_low	0.4	0%	0	green
+cloud_low	7.5	8%	8	green
+cloud_low	42	42%	42	green
+cloud_low	137.0	137%	137	orange
+cloud_low	1013.0	1013%	1013	orange
+cloud_low	20000	20000%	20000	orange
 cloud_mid	None	–	–	None
 cloud_mid	-12.5	-12%	-12	None
 cloud_mid	0	0%	0	None
@@ -26,23 +26,23 @@ cloud_mid	137.0	137%	137	None
 cloud_mid	1013.0	1013%	1013	None
 cloud_mid	20000	20000%	20000	None
 cloud_total	None	–	–	None
-cloud_total	-12.5	-12%	-12	None
-cloud_total	0	0%	0	None
-cloud_total	0.4	0%	0	None
-cloud_total	7.5	8%	8	None
-cloud_total	42	42%	42	None
-cloud_total	137.0	137%	137	None
-cloud_total	1013.0	1013%	1013	None
-cloud_total	20000	20000%	20000	None
+cloud_total	-12.5	-12%	-12	green
+cloud_total	0	0%	0	green
+cloud_total	0.4	0%	0	green
+cloud_total	7.5	8%	8	green
+cloud_total	42	42%	42	green
+cloud_total	137.0	137%	137	orange
+cloud_total	1013.0	1013%	1013	orange
+cloud_total	20000	20000%	20000	orange
 dewpoint	None	–	–	None
-dewpoint	-12.5	-12°C	-12	None
-dewpoint	0	0°C	0	None
-dewpoint	0.4	0°C	0	None
-dewpoint	7.5	8°C	8	None
-dewpoint	42	42°C	42	None
-dewpoint	137.0	137°C	137	None
-dewpoint	1013.0	1013°C	1013	None
-dewpoint	20000	20000°C	20000	None
+dewpoint	-12.5	-12°C	-12	green
+dewpoint	0	0°C	0	green
+dewpoint	0.4	0°C	0	green
+dewpoint	7.5	8°C	8	green
+dewpoint	42	42°C	42	red
+dewpoint	137.0	137°C	137	red
+dewpoint	1013.0	1013°C	1013	red
+dewpoint	20000	20000°C	20000	red
 freezing_level	None	–	–	None
 freezing_level	-12.5	-12 m	-12	None
 freezing_level	0	0 m	0	None
@@ -134,14 +134,14 @@ snowfall_limit	137.0	137 m	137	None
 snowfall_limit	1013.0	1013 m	1013	None
 snowfall_limit	20000	20000 m	20000	None
 sunshine	None	–	–	None
-sunshine	-12.5	-12.5 h	-12.5	None
-sunshine	0	0.0 h	0.0	None
-sunshine	0.4	0.4 h	0.4	None
-sunshine	7.5	7.5 h	7.5	None
-sunshine	42	42.0 h	42.0	None
-sunshine	137.0	137.0 h	137.0	None
-sunshine	1013.0	1013.0 h	1013.0	None
-sunshine	20000	20000.0 h	20000.0	None
+sunshine	-12.5	-12.5 h	-12.5	orange
+sunshine	0	0.0 h	0.0	orange
+sunshine	0.4	0.4 h	0.4	orange
+sunshine	7.5	7.5 h	7.5	green
+sunshine	42	42.0 h	42.0	green
+sunshine	137.0	137.0 h	137.0	green
+sunshine	1013.0	1013.0 h	1013.0	green
+sunshine	20000	20000.0 h	20000.0	green
 temperature	None	–	–	None
 temperature	-12.5	-12°C	-12	orange
 temperature	0	0°C	0	green

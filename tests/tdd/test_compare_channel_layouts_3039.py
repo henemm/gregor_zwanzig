@@ -337,7 +337,8 @@ def test_ac7_eintrag_ohne_einfach_angabe_zeigt_die_zahl(mit):
         assert "19 km/h" in html_zeile and _AMPEL_PUNKT not in html_zeile
         assert _telegram_zelle(_text(lauf.snap, "telegram"), "Innsbruck", "Böen") == "19 km/h"
         # #3172 (ADR-0125): Token-Zeile -- Roh = Zahl der Stundenspitze (``CT35@11``).
-        assert re.search(r" CT35@\d+\b", _text(lauf.snap, "sms")), _text(lauf.snap, "sms")
+        # #2799 S7a2: Bewoelkung folgt der Ampel, 35 % liegt unter Gelb -> ``CT-``.
+        assert re.search(r" CT-(?= |$)", _text(lauf.snap, "sms")), _text(lauf.snap, "sms")
 
 
 def test_ac8_einfach_bei_metrik_ohne_zweite_darstellung_wie_roh(mit):
@@ -370,7 +371,8 @@ def test_ac9_sms_einfach_nur_fuer_wolken_gsm7_und_hoechstens_160(mit):
     for lauf in _zwei(mit, _vorlage(layouts)):
         sms = _text(lauf.snap, "sms")
         # #3172 (ADR-0125): Token-Zeile; Wolken fest als Zahl der Spitzenstunde.
-        assert re.search(r"^O1 CT35@\d+", sms) and "CT:" not in sms, (
+        # #2799 S7a2: 35 % liegt unter Gelb (allgemein 60) -> Null-Form ``CT-``.
+        assert re.search(r"^O1 CT- ", sms) and "CT:" not in sms, (
             f"SMS: Wolken erscheinen fest als Zahl\n{sms}")
         # Boeen haben keine Einfachform: Zahl bzw. Leerwert unter Gelb, nie Stufe.
         assert re.search(r"(?:: | )G(?:-|\d+@)", sms) and "G:" not in sms, (
@@ -388,7 +390,7 @@ def test_ac10_premium_sms_text_gleich_sms_text_mit_kanal_einstellungen(mit):
         assert _text(lauf.snap, "premium_sms") == sms
         # #3237 (Spec #3122 Teil A Nr. 4): Einfach wirkt in der SMS nicht --
         # Wolken fest als Zahl; Auswahl und Folge der Einstellung wirken.
-        assert re.search(r"CT35@\d+", sms), (
+        assert re.search(r" CT-(?= |$)", sms), (  # #2799 S7a2: 35 % unter Gelb
             f"Vorbedingung: SMS muss die Kanal-Einstellung tragen\n{sms}")
         assert sms.index(" SU") < sms.index(" CT") < sms.index(" G"), sms
 

@@ -54,17 +54,21 @@ JETZT_UTC = "2026-07-20T04:00:00+00:00"
 #: Die vier Metriken, die S7a2 aktiviert (Spec, Lieferplan S7a2).
 S7A2_METRIKEN = frozenset({"cloud_total", "cloud_low", "dewpoint", "sunshine"})
 
-#: Bestandsausnahmen je Stelle, von Hand aus dem Nachtrag S7a1 (Punkt 1).
+#: Bestandsausnahmen je Stelle, von Hand aus dem Nachtrag S7a1 (Punkt 1);
+#: #2799 S7a2: Sonnenstunden nur als Tageswert (Stundentabelle, Telegram-Stunde).
 SOLL_AUSNAHMEN = {
-    "stundentabelle": frozenset({"wind_chill", "uv_index", "fresh_snow"}),
+    "stundentabelle": frozenset({"wind_chill", "uv_index", "fresh_snow", "sunshine"}),
     "orte_uebersicht": frozenset({"wind_chill", "fresh_snow"}),
     "pille": frozenset(),
     "sms": frozenset(),
+    "telegram_stunde": frozenset({"sunshine"}),
 }
 
-#: Heute in der Trip-Stundentabelle (Roh-Modus) getoente Metriken (Nachtrag S7a1).
+#: In der Trip-Stundentabelle (Roh-Modus) getoente Metriken (Nachtrag S7a1;
+#: seit #2799 S7a2 dazu Bewoelkung, tiefe Wolken, Taupunkt).
 HEUTE_GETOENT_STUNDENTABELLE = frozenset({
     "temperature", "wind", "gust", "precipitation", "rain_probability", "visibility",
+    "cloud_total", "cloud_low", "dewpoint",
 })
 
 #: Trip-Grundauswahl der Fixture: S7-Metriken plus die Bestands-Ampelmetriken.
@@ -94,6 +98,11 @@ ZELLE_BG = {"yellow": "#fdf4cd", "orange": "#fbe3cc", "red": "#f7d3e2"}
 def _aktiviert(monkeypatch, extra=S7A2_METRIKEN) -> None:
     """Simuliert die Aktivierung (S7a2): ``AMPEL_LESER`` zur Laufzeit erweitern."""
     monkeypatch.setattr(app.ampel, "AMPEL_LESER", app.ampel.AMPEL_LESER | frozenset(extra))
+
+
+def _deaktiviert(monkeypatch, weg=S7A2_METRIKEN) -> None:
+    """Gegenprobe seit S7a2 (aktiviert): ``AMPEL_LESER`` zur Laufzeit ohne ``weg``."""
+    monkeypatch.setattr(app.ampel, "AMPEL_LESER", app.ampel.AMPEL_LESER - frozenset(weg))
 
 
 # ---------------------------------------------------------------------------
@@ -437,8 +446,9 @@ def test_naht_pille_folgt_der_vorlage_nicht_einer_festen_farbe(monkeypatch):
 
 
 def test_naht_pille_ohne_aktivierung_neutral(monkeypatch):
-    """Gegenprobe (heute gruen): ohne Aufnahme in AMPEL_LESER bleiben die vier
-    Pillen neutral (keine sichtbare Aenderung in S7a1)."""
+    """Gegenprobe: ohne Aufnahme in AMPEL_LESER bleiben die vier Pillen neutral
+    (seit S7a2 aktiviert, daher zur Laufzeit herausgenommen)."""
+    _deaktiviert(monkeypatch)
     aus = _trip_senden(monkeypatch, _trip_daten("allgemein"))
     for anfang in ("50–70% bewölkt", "Tiefe Wolken", "Taupunkt", "Sonne"):
         text, bg = _pille(aus["html"], anfang)
@@ -524,7 +534,9 @@ def test_naht_orte_sms_kuerzel_hervorgehoben_wie_wind(monkeypatch):
 
 
 def test_naht_sms_ohne_aktivierung_unveraendert(monkeypatch):
-    """Gegenprobe (heute gruen): ohne Aktivierung zeigt CT die Spitze (10 Uhr)."""
+    """Gegenprobe: ohne Aktivierung (seit S7a2 zur Laufzeit herausgenommen)
+    zeigt CT die Spitze (10 Uhr)."""
+    _deaktiviert(monkeypatch)
     aus = _trip_senden(monkeypatch, _trip_daten("allgemein"))
     assert not re.search(r"@9(?!\d)", _sms_token(aus["sms"], "CT")), aus["sms"]
 
@@ -537,6 +549,7 @@ def test_naht_telegram_paritaet_taupunkt_als_ampelmetrik(monkeypatch):
         assert z, f"Vorbedingung: Telegram-Zeile DP: {tg!r}"
         return z[0]
 
+    _deaktiviert(monkeypatch)
     vorher = dp_zeile(_trip_senden(monkeypatch, _trip_daten("allgemein"))["telegram"])
     _aktiviert(monkeypatch)
     nachher = dp_zeile(_trip_senden(monkeypatch, _trip_daten("allgemein"))["telegram"])
@@ -550,7 +563,7 @@ def test_naht_telegram_paritaet_taupunkt_als_ampelmetrik(monkeypatch):
 # (c) Ratsche AC-18 -- rot bis S7a1 (``faerbt_an`` fehlt)
 # ---------------------------------------------------------------------------
 
-STELLEN = ("stundentabelle", "orte_uebersicht", "pille", "sms")
+STELLEN = ("stundentabelle", "orte_uebersicht", "pille", "sms", "telegram_stunde")
 
 
 def _alle_metrik_ids() -> list[str]:
@@ -583,9 +596,10 @@ def test_ratsche_ausnahmen_benannt_und_teilmenge_der_leser():
 def test_ratsche_faerbt_an_liest_leser_zur_laufzeit(monkeypatch):
     from app.ampel import faerbt_an
 
-    assert not any(faerbt_an(s, "cloud_total") for s in STELLEN), "Vorbedingung: heute ungefaerbt"
-    _aktiviert(monkeypatch, {"cloud_total"})
-    assert all(faerbt_an(s, "cloud_total") for s in STELLEN), (
+    # seit S7a2 ist cloud_total aktiviert -> Probe mit der (ungefaerbten) Luftfeuchte
+    assert not any(faerbt_an(s, "humidity") for s in STELLEN), "Vorbedingung: heute ungefaerbt"
+    _aktiviert(monkeypatch, {"humidity"})
+    assert all(faerbt_an(s, "humidity") for s in STELLEN), (
         "faerbt_an muss AMPEL_LESER beim Aufruf lesen (S7a2 aktiviert nur ueber die Konstante)")
 
 
@@ -609,7 +623,8 @@ def _getoente_stundenspalten(monkeypatch) -> set[str]:
 
 
 def test_ratsche_stundentabelle_heute_getoente_menge(monkeypatch):
-    """Waechter (heute gruen): heute getoent sind genau die sechs Bestandsmetriken."""
+    """Waechter: getoent sind genau die sechs Bestandsmetriken plus die drei
+    Stunden-Metriken von S7a2 (Sonnenstunden nie als Stundenzelle)."""
     assert _getoente_stundenspalten(monkeypatch) == HEUTE_GETOENT_STUNDENTABELLE
 
 
