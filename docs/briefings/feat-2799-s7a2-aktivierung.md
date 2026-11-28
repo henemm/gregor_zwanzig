@@ -1,7 +1,7 @@
 ---
 spec_file: docs/specs/modules/feat_2799_s7a2_ampel_aktivierung.md
-spec_sha256: f9e84c0bfb8e9628fc0da13115ec56c9cbef37ff896e5502fc1638540a1eb807
-spec_frozen_sha256: ffb20ab6c26cc7e336e7579eab82676deecbc6e8083174a765b25ddecae0dd1c
+spec_sha256: 0771fd57e8b5d9047de419cc7643eea945b7abc696759b38d13f4ae08299c6df
+spec_frozen_sha256: d6b7a5959f25597cdeba2e2e2fc5c29d1b1b7dbf84bf1c2212b5b3f243c3c2b1
 ---
 
 # PO-Briefing: feat-2799-s7a2-aktivierung
@@ -24,9 +24,9 @@ Automatische Tests über die echten Ausgaben aller Kanäle, Zwei-Nutzer-Test und
 
 ## Kritische Anmerkungen
 
-- Sichtbare SMS-Änderung (#2799): Taupunkt und Sonnenstunden zeigen unter Gelb nur „-“ statt Wert, etwa „SU:-“ statt „SU:8“.
-- Bewölkung und tiefe Wolken behalten die bisherige Kurzform; Zeitangabe nennt nun die erste gelbe Stunde.
+- Sichtbare SMS-Änderung: Taupunkt und Sonnenstunden zeigen unter Gelb nur „-“ statt Wert, etwa „SU:-“ statt „SU:8“.
 - Der 3-Tage-Ausblick färbt die vier Tageswerte ebenfalls mit, ohne dass dies verlangt war.
+- Mail-Prüfer führt seine Spalten handgepflegt statt abgeleitet; ein Test fängt Abweichungen.
 
 ## Freigabe-Frage
 
