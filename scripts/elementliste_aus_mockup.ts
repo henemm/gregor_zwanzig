@@ -487,6 +487,28 @@ export function ohneAuswahlpfeil(r: Roh): Roh {
 }
 
 /**
+ * #3439 (AC-7): Texte mit führendem Auswahlpfeil „▾ “ (Kopf/Vorlage, z. B. „▾ 1 Abweichung“, „▾ unverändert“)
+ * stehen so nicht im Katalog. Der Katalogschlüssel wird ohne Pfeil gesucht; EN-Soll und Muster tragen den Pfeil
+ * wieder (live „▾ 1 change“). Ohne Pfeil oder ohne Katalogtreffer des Rests: bisherige Ermittlung. Ein
+ * Zahl-Muster des Rests bleibt erhalten (DE wie bisher „▾ {zahl} …“, nicht exakt).
+ */
+export function mitAuswahlpfeil(text: string, berechne: (t: string) => EnErgebnis): EnErgebnis {
+	const pfeil = /^▾\s+/u.exec(text);
+	if (!pfeil) return berechne(text);
+	const rest = text.slice(pfeil[0].length);
+	const en = berechne(rest);
+	if (en.luecke || !en.text_en) return berechne(text);
+	const vor = (t: string) => `▾ ${t}`;
+	const muster = en.muster ?? (/\d/.test(rest) ? rest.replace(ZAHL, '{zahl}') : null);
+	return {
+		...en,
+		text_en: vor(en.text_en),
+		muster: muster === null ? null : vor(muster),
+		...(en.text_en_alternativen ? { text_en_alternativen: en.text_en_alternativen.map(vor) } : {})
+	};
+}
+
+/**
  * #3251 (Fix-Loop 2, F001): Die Abweichungszahl der Vorlagenkarte hängt live am Prüf-Datensatz mit Abweichung
  * (gemessen 21.11.: Trip „14 Abweichungen“, Orte „8 Abweichungen“), im Mockup ist sie „1 Abweichung“. Der
  * Soll-Eintrag führt darum die Zahl als Platzhalter in der Mehrzahl-Form des Katalogs (wie „{count} Metriken“):
@@ -721,7 +743,8 @@ export function baueElemente(gruppen: Rohgruppe[], katalog: Katalog): ListenEint
 					[g.ctx, g.reiter, g.zustand, g.segment ?? '-', abschnitt].join('.') +
 					'.' +
 					createHash('sha256').update(identitaet + '|' + nr).digest('hex').slice(0, 10);
-				const en = r.rolle === BEISPIEL ? beispielEn() : abweichungsZahlAlsMuster(abschnitt, chipEn(r.rolle, r.text, katalog) ?? legendeEn(r.rolle, r.text, katalog) ?? metrikZeileEn(abschnitt, r.text, katalog, listenzeileEn(g.reiter, abschnitt, r.text, katalog, ermittleEn(r.text, katalog))), katalog);
+				const berechne = (t: string) => abweichungsZahlAlsMuster(abschnitt, chipEn(r.rolle, t, katalog) ?? legendeEn(r.rolle, t, katalog) ?? metrikZeileEn(abschnitt, t, katalog, listenzeileEn(g.reiter, abschnitt, t, katalog, ermittleEn(t, katalog))), katalog);
+				const en = r.rolle === BEISPIEL ? beispielEn() : mitAuswahlpfeil(r.text, berechne);
 				// Muster: aus dem Katalog (Platzhalter) oder, ohne Katalogtreffer, Zahlen als {zahl}.
 				// Ein exakter Katalogtreffer ist fester Text (z. B. „3-Tages-Ausblick“), kein Muster.
 				const zahlMuster = !en.i18n_key && /\d/.test(r.text) ? r.text.replace(ZAHL, '{zahl}') : null;
@@ -930,15 +953,35 @@ export function lueckenKlasse(b: BesitzerRoh | undefined): string {
 	return 'Mockup≠App-Abweichung';
 }
 
+export const STANDARD_FREIGABEN = join(REPO, 'docs/context/einstellungen_neu/elementliste_freigaben.json');
+type FreigabeRoh = { ctx: string; reiter: string; abschnitt: string; i18n_keys: string[]; grund: string; spec: string };
+
+/**
+ * #3439 (AC-10): Freigabe, die eine EN-Lücke deckt (wie wendeFreigabenAn im Abgleich: Katalogschlüssel, sonst
+ * „text:<Muster bzw. Text>“), als Besitzer-Ersatz mit Verweis = Spec-Stelle; sonst undefined.
+ */
+function freigabeAlsBesitzer(e: ListenEintrag, freigaben: FreigabeRoh[]): BesitzerRoh | undefined {
+	const schluessel = e.i18n_key ?? `text:${e.muster ?? e.text_de}`;
+	const f = freigaben.find((x) => x.ctx === e.ctx && x.reiter === e.reiter && x.abschnitt === e.abschnitt && x.i18n_keys.includes(schluessel));
+	return f ? { art: 'freigabe', grund: f.grund, verweis: f.spec } : undefined;
+}
+
 /**
  * #2968 (AC-10): verbleibende EN-Lücken je Grund (Klasse) und Besitzer-Verweis; Besitzer wie im Abgleich
- * (Element-ID vor Abschnitt). Rückgabe absteigend nach Anzahl, eine Zeile je Klasse und Verweis.
+ * (Freigabe vor Element-ID vor Abschnitt; #3439: eine Freigabe zählt als Besitzer, Verweis = Spec-Stelle).
+ * Rückgabe absteigend nach Anzahl, eine Zeile je Klasse und Verweis.
  */
-export function lueckenJeGrund(elemente: ListenEintrag[], besitzerJson: string): Array<{ klasse: string; verweis: string; anzahl: number }> {
+export function lueckenJeGrund(
+	elemente: ListenEintrag[],
+	besitzerJson: string,
+	freigabenJson = '{"freigaben": []}'
+): Array<{ klasse: string; verweis: string; anzahl: number }> {
 	const besitzer = (JSON.parse(besitzerJson) as { besitzer: BesitzerRoh[] }).besitzer;
+	const freigaben = (JSON.parse(freigabenJson) as { freigaben: FreigabeRoh[] }).freigaben;
 	const zaehler = new Map<string, { klasse: string; verweis: string; anzahl: number }>();
 	for (const e of elemente.filter((x) => x.luecke)) {
 		const b =
+			freigabeAlsBesitzer(e, freigaben) ??
 			besitzer.find((x) => x.art === 'element' && x.id === e.id) ??
 			besitzer.find((x) => x.art === 'abschnitt' && x.ctx === e.ctx && x.reiter === e.reiter && x.abschnitt === e.abschnitt);
 		const klasse = lueckenKlasse(b);
@@ -956,8 +999,8 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
 	const luecken = liste.elemente.filter((e) => e.luecke).length;
 	const neutral = liste.elemente.filter((e) => e.sprachneutral).length;
 	console.log(`${relative(REPO, STANDARD_LISTE)}: ${liste.elemente.length} Elemente, ${luecken} EN-Lücken, ${neutral} sprachneutral, ${liste.mockup_hash}`);
-	console.log('Verbleibende EN-Lücken je Grund (Besitzer aus elementliste_besitzer.json):');
-	for (const z of lueckenJeGrund(liste.elemente, readFileSync(STANDARD_BESITZER, 'utf8'))) {
+	console.log('Verbleibende EN-Lücken je Grund (Freigaben und Besitzer aus elementliste_freigaben.json/elementliste_besitzer.json):');
+	for (const z of lueckenJeGrund(liste.elemente, readFileSync(STANDARD_BESITZER, 'utf8'), readFileSync(STANDARD_FREIGABEN, 'utf8'))) {
 		console.log(`  ${String(z.anzahl).padStart(4)}  ${z.klasse} · ${z.verweis}`);
 	}
 }

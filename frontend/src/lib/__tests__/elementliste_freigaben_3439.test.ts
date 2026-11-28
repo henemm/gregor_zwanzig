@@ -133,6 +133,11 @@ describe('AC-3: Orts-Vergleich „Entwurf“/„Aktivieren“ (Mockup) vs. aktiv
 			'en'
 		);
 	});
+	test('Kebab-Menü: „Aktivieren“/„Activate“ bei live nur „Archivieren …“, „Löschen …“ ⇒ freigegeben mit AC-3', () => {
+		const kebab = soll('orte', 'wetter', 'kebab-menue', (e) => e.i18n_key === 'aktionen.kopf.aktivieren');
+		istFreigegeben(hin(kebab, ['Archivieren …', 'Löschen …'], 'de'), 3, 'Kebab „Aktivieren“');
+		istFreigegeben(hin(kebab, ['Archive …', 'Delete …'], 'en'), 3, 'Kebab „Activate“');
+	});
 	test('Fremdtexte „Fortsetzen“ und „Läuft manuell“ bleiben zusätzlich', () => {
 		fremdBleibt('orte', 'zustellung', 'Fortsetzen', 'de');
 		fremdBleibt('orte', 'zustellung', 'Läuft manuell', 'de');
@@ -230,6 +235,7 @@ describe('AC-7: EN-Lücken — Generator findet den Katalogschlüssel trotz „�
 			assert.equal(abw.text_de, '▾ 1 Abweichung', 'text_de bleibt der Mockup-Text');
 			assert.equal(abw.luecke, false, `AC-7: EN-Lücke für „▾ 1 Abweichung“ (${abschnitt}): ${JSON.stringify(abw)}`);
 			assert.equal(unv.luecke, false, `AC-7: EN-Lücke für „▾ unverändert“ (${abschnitt}): ${JSON.stringify(unv)}`);
+			assert.equal(abw.muster, '▾ {zahl} Abweichung', `AC-7: Muster trägt den Pfeil nicht (${abschnitt}): ${abw.muster}`);
 			assert.ok(erwartung(abw, 'en')?.test('▾ 1 change'), `AC-7: EN-Soll trifft live „▾ 1 change“ nicht: ${abw.text_en}`);
 			assert.ok(erwartung(unv, 'en')?.test('▾ unchanged'), `AC-7: EN-Soll trifft live „▾ unchanged“ nicht: ${unv.text_en}`);
 			assert.ok(erwartung(abw, 'de')?.test('▾ 1 Abweichung'), 'DE-Soll bleibt erfüllt');
@@ -273,6 +279,47 @@ describe('AC-8: Übersicht — datenabhängige Versandprotokoll-Texte als Ausnah
 			fremdBleibt(ctx, 'uebersicht', 'Some arbitrary text', 'en');
 		});
 	}
+	// Fix-Loop 1 (Adversary F002): je ctx und Ausnahme ein Beispieltext; jeder ist von GENAU EINER Ausnahme mit
+	// Spec-Stelle dieser Spec gedeckt (keine Überdeckung), also macht das Löschen jedes Eintrags diesen Test rot.
+	const VERSANDPROTOKOLL: Array<[string, Sprache]> = [
+		['Email · Telegram', 'de'],
+		['✈', 'de'],
+		['·', 'de'],
+		['◆', 'de'],
+		['Morgen', 'de'],
+		['Morning', 'en'],
+		['· von Hand', 'de'],
+		['· sent manually', 'en'],
+		['email, telegram', 'de'],
+		['email', 'de'],
+		['telegram', 'en'],
+		['27.11.2026 17:56', 'de'],
+		['Fri 27 Nov 2026 17:56', 'en'],
+		['27 Nov 2026', 'en']
+	];
+	const NUR_ORTE: Array<[string, Sprache]> = [
+		['Allgemein', 'de'],
+		['General', 'en']
+	];
+	for (const ctx of ['trip', 'orte']) {
+		const faelle = ctx === 'orte' ? [...VERSANDPROTOKOLL, ...NUR_ORTE] : VERSANDPROTOKOLL;
+		for (const [text, sprache] of faelle) {
+			test(`${ctx}: Übersicht „${text}“ (${sprache}) ⇒ genau eine Ausnahme mit Spec-Stelle AC-8, kein Zusatztext`, () => {
+				assert.deepEqual(zusaetzlich(ctx, 'uebersicht', [text], sprache, []), [text], `Messaufbau: „${text}“ ist schon ohne Ausnahme gedeckt`);
+				keinZusatz(8, ctx, 'uebersicht', [text], sprache);
+				const deckend = AUSNAHMEN_3439.filter((a) => zusaetzlich(ctx, 'uebersicht', [text], sprache, [a]).length === 0);
+				assert.equal(deckend.length, 1, `AC-8: „${text}“ (${ctx}) von ${deckend.length} Ausnahmen gedeckt: ${JSON.stringify(deckend)}`);
+				assert.ok(deckend[0].spec.endsWith(`${SPEC_DATEI} AC-8`), `AC-8: deckende Ausnahme nennt nicht AC-8: ${deckend[0].spec}`);
+			});
+		}
+		test(`${ctx}: Fremdtexte der Übersicht („Email · SMS“, „Mittag“, „· automatisch“, „27 Nov 1999“) bleiben zusätzlich`, () => {
+			for (const text of ['Email · SMS', 'Mittag', '· automatisch', '27 Nov 1999']) fremdBleibt(ctx, 'uebersicht', text, 'de');
+		});
+	}
+	test('trip: „Allgemein“/„General“ sind nur im Orts-Vergleich Ausnahme', () => {
+		fremdBleibt('trip', 'uebersicht', 'Allgemein', 'de');
+		fremdBleibt('trip', 'uebersicht', 'General', 'en');
+	});
 	test('trip: Zeile des Versandprotokolls („Morgen“, „· von Hand“, „email, telegram“, „Email · Telegram“; EN) ⇒ Ausnahmen', () => {
 		keinZusatz(8, 'trip', 'uebersicht', ['Morgen', '· von Hand', 'email, telegram', 'Email · Telegram'], 'de');
 		keinZusatz(8, 'trip', 'uebersicht', ['Morning', '· sent manually', 'email, telegram'], 'en');

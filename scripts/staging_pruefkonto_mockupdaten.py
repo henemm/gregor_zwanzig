@@ -122,9 +122,10 @@ _ARCHIV_ETAPPEN = (
     ("2026-06-13", ("Leuchtturm", 54.1265, 8.6511, 12), ("Deichkrug", 54.1508, 8.7023, 6)),
     ("2026-06-14", ("Deichkrug", 54.1508, 8.7023, 6), ("Fährhafen", 54.1741, 8.7489, 3)),
 )
-_ORTE = (("gz2967-muenster", "Münster", 51.9607, 7.6261, 60),
-         ("gz2967-telgte", "Telgte", 51.9819, 7.7856, 52),
-         ("gz2967-tecklenburg", "Tecklenburg", 52.2196, 7.8126, 235))
+# #3439 (AC-6): ``group`` = Mockup-Zweitzeile der Orte-Liste („Stadt · 60 m“ usw.).
+_ORTE = (("gz2967-muenster", "Münster", 51.9607, 7.6261, 60, "Stadt"),
+         ("gz2967-telgte", "Telgte", 51.9819, 7.7856, 52, "Ems"),
+         ("gz2967-tecklenburg", "Tecklenburg", 52.2196, 7.8126, 235, "Teutoburger Wald"))
 
 # #3151: Kanalauswahl laut Mockup (mockup-hub-fassung4.html Z.373-374, ``st[ctx].sw.ch``):
 # Briefing E-Mail + Telegram, Alarme auf allen vier Kanaelen; Dringlichkeit
@@ -542,7 +543,8 @@ def fuehre_seed(seed: PruefkontoSeed, nutzer: str, passwort: str) -> tuple[str, 
     seed.sichere_vorlage(seed.sichere_wetter(trip))
     orte = [seed.sichere_datensatz("/api/locations", {
         "id": oid, "name": name, "lat": lat, "lon": lon, "elevation_m": hoehe,
-        "region": "Westfalen"})["id"] for oid, name, lat, lon, hoehe in _ORTE]
+        "region": "Westfalen", "group": gruppe})["id"]
+        for oid, name, lat, lon, hoehe, gruppe in _ORTE]
     vergleich_id = seed.sichere_vergleich(orte, empfaenger)
     seed.sichere_tabelle(TRIP_ID, "route", tabelle_trip_soll())
     seed.sichere_tabelle(vergleich_id, "vergleich", tabelle_orte_soll())

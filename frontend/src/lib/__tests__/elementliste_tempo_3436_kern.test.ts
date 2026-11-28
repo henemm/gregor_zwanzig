@@ -137,16 +137,17 @@ describe('#3436 AC-4: Grundtempo und Hinweis sind keine herrenlosen Zusatztexte'
 	});
 });
 
-describe('#3436 AC-5: Besitzer des Abschnitts tempo ist #3436', () => {
-	test('Eintrag art abschnitt trip/etappen/tempo verweist auf #3436, keiner mehr auf #2796', () => {
+// #3439 (feat_3439_abgleich_freigaben.md AC-10): #3436 ist geschlossen, Besitzer zeigen nie auf geschlossene
+// Issues. Der Abschnitts-Besitzer tempo hatte in der Staging-Messung vom 28.11. keinen Treffer (die Abweichungen
+// deckt die Freigabe fix_3436 AC-3) und ist entfernt.
+describe('#3436 AC-5 / #3439 AC-10: Abschnitt tempo ohne Besitzer auf geschlossene Issues', () => {
+	test('kein Besitzer für den Abschnitt tempo oder seine Elemente verweist auf #3436 oder #2796', () => {
 		const text = readFileSync(BESITZER_DATEI, 'utf8');
 		const besitzer: Array<Record<string, string>> = L.leseBesitzer(text, ALLE);
 		const tempoIds = new Set(ALLE.filter((e) => e.ctx === 'trip' && e.reiter === 'etappen' && e.abschnitt === 'tempo').map((e) => e.id));
 		const abschnitt = besitzer.filter((b) => b.art === 'abschnitt' && b.ctx === 'trip' && b.reiter === 'etappen' && b.abschnitt === 'tempo');
 		const elemente = besitzer.filter((b) => b.art === 'element' && tempoIds.has(b.id));
-		assert.equal(abschnitt.length, 1, `Abschnitt tempo ${abschnitt.length}× in der Besitzerliste (erwartet 1)`);
-		assert.equal(abschnitt[0].verweis, '#3436', `Abschnitt tempo verweist auf ${abschnitt[0].verweis}`);
-		const alt = [...abschnitt, ...elemente].filter((b) => b.verweis === '#2796');
-		assert.deepEqual(alt, [], 'Einträge für den Abschnitt tempo zeigen noch auf das geschlossene #2796');
+		const alt = [...abschnitt, ...elemente].filter((b) => b.verweis === '#2796' || b.verweis === '#3436');
+		assert.deepEqual(alt, [], 'Einträge für den Abschnitt tempo zeigen noch auf ein geschlossenes Issue');
 	});
 });

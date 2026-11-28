@@ -115,3 +115,39 @@ describe('AC-1 Negativ: bisherige Bewertung, nichts wird maskiert', () => {
 		assert.ok(z.includes('Trips') && z.includes('/'), `Einzelblock trifft bereits, nichts darf maskiert werden: ${JSON.stringify(z)}`);
 	});
 });
+
+// Fix-Loop 1 (Adversary F001): Lage des geteilten Knotens zum Cursor und Cursor-Vorschub hinter den LETZTEN Block.
+describe('AC-1 Cursor: geteilter Knoten nur in Reihenfolge, Cursor hinter dem letzten verbrauchten Block', () => {
+	const ALPHA = el('alpha', 1, 'Alpha');
+	const TRIPS_2 = el('trips2', 2, 'Trips /', { i18n_key: 'listen.trips.titel', text_en: 'Trips /' });
+	const SLASH = el('slash', 2, '/');
+	test('geteilter Knoten VOR dem Cursor (Soll „Alpha“, „Trips /“; live „Trips“, „/“, „Alpha“) ⇒ „Reihenfolge im Abschnitt“', () => {
+		const r = hin([ALPHA, TRIPS_2], ['Trips', '/', 'Alpha']);
+		assert.equal(r.get('alpha')?.status, 'gefunden', JSON.stringify(r.get('alpha')));
+		const t = r.get('trips2');
+		assert.equal(t?.status, 'abweichend', `AC-1: geteilter Knoten vor dem Cursor darf kein Treffer sein: ${JSON.stringify(t)}`);
+		assert.equal(t?.grund, 'Reihenfolge im Abschnitt', `AC-1: bisherige Bewertung „Reihenfolge im Abschnitt“ erwartet: ${JSON.stringify(t)}`);
+	});
+	test('zweites Vorkommen hinter dem Cursor wird genommen (live „Trips“, „/“, „Alpha“, „Trips“, „/“) ⇒ gefunden', () => {
+		const r = hin([ALPHA, TRIPS_2], ['Trips', '/', 'Alpha', 'Trips', '/']);
+		assert.equal(r.get('trips2')?.status, 'gefunden', `AC-1: Knoten hinter dem Cursor nicht erkannt: ${JSON.stringify(r.get('trips2'))}`);
+	});
+	test('Folge-Soll „/“ nach geteiltem Knoten „Trips“ + „/“ wird nicht aus dem verbrauchten Block gefunden', () => {
+		const r = hin([TRIPS, SLASH], ['Trips', '/']);
+		assert.equal(r.get('trips')?.status, 'gefunden', JSON.stringify(r.get('trips')));
+		const s = r.get('slash');
+		assert.equal(s?.status, 'abweichend', `AC-1: Cursor steht nicht hinter dem letzten verbrauchten Block: ${JSON.stringify(s)}`);
+		assert.equal(s?.grund, 'Reihenfolge im Abschnitt', JSON.stringify(s));
+	});
+	test('Cursor nach 3-Block-Knoten steht hinter dem dritten Block (Folge-Soll „Abweichung“ nicht aus dem Knoten)', () => {
+		const folge = el('folge', 2, 'Abweichung', { abschnitt: 'vorlage' });
+		const r = hin([ABWEICHUNG, folge], ['▾', '1', 'Abweichung'], 'vorlage');
+		assert.equal(r.get('abw')?.status, 'gefunden', JSON.stringify(r.get('abw')));
+		assert.equal(r.get('folge')?.status, 'abweichend', `AC-1: Folge-Soll aus verbrauchtem Block gefunden: ${JSON.stringify(r.get('folge'))}`);
+	});
+	test('Folge-Soll hinter dem Knoten wird gefunden (live „Trips“, „/“, „/“) ⇒ beide gefunden', () => {
+		const r = hin([TRIPS, SLASH], ['Trips', '/', '/']);
+		assert.equal(r.get('trips')?.status, 'gefunden', JSON.stringify(r.get('trips')));
+		assert.equal(r.get('slash')?.status, 'gefunden', JSON.stringify(r.get('slash')));
+	});
+});

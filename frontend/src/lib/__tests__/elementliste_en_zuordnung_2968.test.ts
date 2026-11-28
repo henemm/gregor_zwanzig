@@ -50,6 +50,9 @@ const METRIKNAMEN = join(DATEN, 'metriknamen.json');
 const MOCKUP = join(REPO, 'docs/context/einstellungen_neu/seiten/mockup-hub-fassung4.html');
 const LISTE = join(REPO, 'docs/context/einstellungen_neu/elementliste.json');
 const BESITZER = join(REPO, 'docs/context/einstellungen_neu/elementliste_besitzer.json');
+// #3439 (AC-10): eine Freigabe deckt eine EN-Lücke wie ein Besitzer (wendeFreigabenAn, #3436); die Besitzer-
+// Einträge, die nur noch eine Freigabe doppelten (#2795, #3009, #3151, #3436, #2913), sind entfernt.
+const FREIGABEN = join(REPO, 'docs/context/einstellungen_neu/elementliste_freigaben.json');
 
 const katalog = gen.ladeKatalog(join(REPO, 'frontend/src/lib/i18n/messages'));
 const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
@@ -318,11 +321,15 @@ describe('#2968 AC-8/AC-9 Messgröße und Besitzer über die eingecheckte Elemen
 			assert.equal(e.text_en, e.rolle === 'beispiel' ? '{wert}' : e.text_de.replace(/\d+([.,]\d+)?/g, '{zahl}'), e.id);
 		}
 	});
-	test('jede Lücke hat einen Besitzer (Element-ID oder Abschnitt) mit Verweis ≠ #2968', () => {
+	test('jede Lücke hat einen Besitzer (Freigabe, Element-ID oder Abschnitt) mit Verweis ≠ #2968', () => {
 		const besitzer = logik.leseBesitzer(readFileSync(BESITZER, 'utf8'), liste.elemente);
+		const freigaben = logik.leseFreigaben(readFileSync(FREIGABEN, 'utf8'));
+		const lueckenErgebnis = new Map(luecken.map((e) => [e.id, { status: 'nicht_pruefbar' as const, grund: 'EN-Lücke: kein Katalogtext' }]));
+		const freigegeben = logik.wendeFreigabenAn(luecken, lueckenErgebnis, freigaben);
 		const ohne: string[] = [];
 		const mit2968: string[] = [];
 		for (const e of luecken) {
+			if (freigegeben.get(e.id)?.status === 'freigegeben') continue;
 			const b =
 				besitzer.find((x) => x.art === 'element' && x.id === e.id) ??
 				besitzer.find((x) => x.art === 'abschnitt' && x.ctx === e.ctx && x.reiter === e.reiter && x.abschnitt === e.abschnitt);
@@ -505,21 +512,21 @@ describe('#2968 AC-12 Regel f: mehrdeutiges EN als Alternativen', () => {
 describe('#2968 AC-8 Restlücken nur in den Klassen Mockup≠App / ungebaut / Kontodaten', () => {
 	test('keine Restlücke der Klasse „Zusammensetzung im Code“ oder anderer Klassen', () => {
 		const liste = JSON.parse(readFileSync(LISTE, 'utf8')) as { elemente: unknown[] };
-		const jeGrund = (gen as Record<string, unknown>).lueckenJeGrund as (e: unknown[], b: string) => Array<{ klasse: string; verweis: string; anzahl: number }>;
+		const jeGrund = (gen as Record<string, unknown>).lueckenJeGrund as (e: unknown[], b: string, f?: string) => Array<{ klasse: string; verweis: string; anzahl: number }>;
 		const erlaubt = new Set(['Mockup≠App-Abweichung', 'ungebautes Pendant', 'Kontodaten/Eigennamen ohne Listeneintrag']);
-		const fremd = jeGrund(liste.elemente, readFileSync(BESITZER, 'utf8')).filter((z) => !erlaubt.has(z.klasse));
+		const fremd = jeGrund(liste.elemente, readFileSync(BESITZER, 'utf8'), readFileSync(FREIGABEN, 'utf8')).filter((z) => !erlaubt.has(z.klasse));
 		assert.deepEqual(fremd, [], `Restlücken außerhalb der erlaubten Klassen: ${JSON.stringify(fremd)}`);
 	});
 });
 
 describe('#2968 AC-10 Lücken je Grund und Doku', () => {
 	const liste = JSON.parse(readFileSync(LISTE, 'utf8')) as { elemente: Array<ListenElement & { sprachneutral?: boolean }> };
-	type JeGrund = (e: unknown[], b: string) => Array<{ klasse: string; verweis: string; anzahl: number }>;
+	type JeGrund = (e: unknown[], b: string, f?: string) => Array<{ klasse: string; verweis: string; anzahl: number }>;
 	const jeGrund = (gen as Record<string, unknown>).lueckenJeGrund as JeGrund | undefined;
 
 	test('Zusammenfassung zählt jede Lücke genau einmal, je Klasse und Besitzer, keine ohne Besitzer', () => {
 		assert.equal(typeof jeGrund, 'function', 'lueckenJeGrund fehlt in scripts/elementliste_aus_mockup.ts');
-		const zeilen = jeGrund!(liste.elemente, readFileSync(BESITZER, 'utf8'));
+		const zeilen = jeGrund!(liste.elemente, readFileSync(BESITZER, 'utf8'), readFileSync(FREIGABEN, 'utf8'));
 		const summe = zeilen.reduce((s, z) => s + z.anzahl, 0);
 		assert.equal(summe, liste.elemente.filter((e) => e.luecke).length);
 		assert.deepEqual(zeilen.filter((z) => z.klasse === 'ohne Besitzer'), []);
