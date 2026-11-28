@@ -1644,3 +1644,94 @@ def test_3419_ac6_seed_trip_weicht_von_alpen_trekking_genau_in_bewoelkung_ab():
     assert sorted(an_liste ^ vorlage) == ["cloud_total"]
     assert sorted(an_ampel ^ vorlage) == ["cloud_total"]
     assert "cloud_total" in vorlage and "cloud_total" not in an_liste
+
+
+# --- Issue #3439 (AC-6, AC-3): Orte-Gruppe und aktiver Vergleich -------------------------
+# Spec: docs/specs/modules/feat_3439_abgleich_freigaben.md (AC-6, AC-3).
+# Mockup-Zweitzeile der Orte-Liste: „Stadt · 60 m“, „Ems · 52 m“, „Teutoburger Wald · 235 m“.
+GRUPPE_3439 = {"Münster": "Stadt", "Telgte": "Ems", "Tecklenburg": "Teutoburger Wald"}
+ORT_IDS_3439 = {"Münster": "gz2967-muenster", "Telgte": "gz2967-telgte",
+                "Tecklenburg": "gz2967-tecklenburg"}
+
+
+def _orte_des_vergleichs(server, orte_id):
+    daten = _seed_daten(server)
+    return [daten["locations"][i] for i in daten["compare"][orte_id]["location_ids"]]
+
+
+def test_3439_ac6_seed_orte_tragen_gruppe_und_hoehe_wie_mockup(fake, capsys):
+    """GIVEN ein leeres Pruefkonto  WHEN der Seed laeuft
+    THEN traegt jeder Seed-Ort ``group`` (Stadt, Ems, Teutoburger Wald) und seine Hoehe,
+    damit die Orte-Liste die Zweitzeile „Gruppe · Hoehe m“ zeigt."""
+    mod = _modul()
+    server, env = fake
+    assert _lauf(mod, server, env) == 0
+    _, orte_id = _ausgabe_ids(capsys.readouterr().out)
+    ist = {o["name"]: (o.get("group"), o.get("elevation_m")) for o in _orte_des_vergleichs(server, orte_id)}
+    soll = {name: (GRUPPE_3439[name], hoehe) for name, hoehe in ORTE.items()}
+    assert ist == soll, f"AC-6: Seed-Orte ohne Mockup-Gruppe: {ist}"
+
+
+def test_3439_ac6_erneutes_seeden_setzt_gruppe_und_erhaelt_fremdfelder(fake):
+    """GIVEN die Seed-Orte existieren schon (ohne ``group``, mit Fremdfeldern)
+    WHEN der Seed erneut laeuft  THEN setzt er ``group`` per Read-Modify-Write mit Merge und
+    alle Fremdfelder des vorhandenen Orts bleiben erhalten (nie Replace)."""
+    mod = _modul()
+    server, env = fake
+    orte = _seed_daten(server)["locations"]
+    for name, oid in ORT_IDS_3439.items():
+        orte[oid] = {"id": oid, "name": name, "lat": 1.0, "lon": 2.0, "elevation_m": ORTE[name],
+                     "region": "Westfalen", "activity_profile": "wandern",
+                     "bergfex_slug": f"slug-{oid}", "notiz": "fremd"}
+    assert _lauf(mod, server, env) == 0
+    for name, oid in ORT_IDS_3439.items():
+        o = orte[oid]
+        assert o.get("group") == GRUPPE_3439[name], f"AC-6: {name} ohne Gruppe nach erneutem Seeden: {o}"
+        assert (o.get("activity_profile"), o.get("bergfex_slug"), o.get("notiz")) == (
+            "wandern", f"slug-{oid}", "fremd"), f"AC-6: Fremdfelder von {name} verloren: {o}"
+
+
+def test_3439_ac6_falsche_gruppe_wird_korrigiert_zweiter_lauf_schreibt_nichts(fake):
+    """GIVEN ein Seed-Ort mit verstellter Gruppe  WHEN der Seed laeuft  THEN steht die
+    Mockup-Gruppe wieder da; ein weiterer Lauf schreibt keinen Datensatz (idempotent)."""
+    mod = _modul()
+    server, env = fake
+    assert _lauf(mod, server, env) == 0
+    orte = _seed_daten(server)["locations"]
+    orte["gz2967-telgte"]["group"] = "verstellt"
+    assert _lauf(mod, server, env) == 0
+    assert orte["gz2967-telgte"].get("group") == "Ems", orte["gz2967-telgte"]
+    server.aufrufe.clear()
+    assert _lauf(mod, server, env) == 0
+    assert _datenschreiber(server) == []
+
+
+def test_3439_ac6_zweiter_nutzer_ort_gleicher_id_bleibt_unveraendert(fake):
+    """GIVEN ein anderer Nutzer hat einen Ort mit derselben ID und eigener Gruppe
+    WHEN der Seed fuer das Pruefkonto laeuft  THEN bleibt dessen Ort unveraendert, das
+    Pruefkonto bekommt die Mockup-Gruppe (keine Vermischung)."""
+    mod = _modul()
+    server, env = fake
+    b = server.neues_konto("nutzer-b", "b@example.invalid")
+    b["daten"]["locations"]["gz2967-muenster"] = {"id": "gz2967-muenster", "name": "Münster",
+                                                 "lat": 1.0, "lon": 2.0, "group": "B-Gruppe"}
+    vorher = server.zustand("nutzer-b")
+    assert _lauf(mod, server, env) == 0
+    assert server.zustand("nutzer-b") == vorher
+    assert _seed_daten(server)["locations"]["gz2967-muenster"].get("group") == "Stadt"
+
+
+def test_3439_ac3_vergleich_bleibt_aktiv_kein_entwurf(fake, capsys):
+    """GIVEN der Seed  WHEN der Orts-Vergleich angelegt ist  THEN ist er aktiv (Name, drei Orte,
+    taeglicher Versand, Morgen-Briefing an), kein Entwurf und nicht pausiert (AC-3: Entwurf
+    mit Orten ist im Datenmodell unmoeglich, die Abweichung ist per Freigabe gedeckt)."""
+    mod = _modul()
+    soll = mod.soll_vergleich(["o1", "o2", "o3"], ["a@example.invalid"])
+    assert soll.get("status") in (None, "active") and not soll.get("paused")
+    server, env = fake
+    assert _lauf(mod, server, env) == 0
+    _, orte_id = _ausgabe_ids(capsys.readouterr().out)
+    vgl = _seed_daten(server)["compare"][orte_id]
+    assert vgl["name"] == "Münsterland" and len(vgl["location_ids"]) == 3
+    assert vgl.get("schedule") == "daily" and vgl.get("morning_enabled") is True
+    assert vgl.get("status") in (None, "active") and not vgl.get("paused") and not vgl.get("paused_at")
