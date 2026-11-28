@@ -31,6 +31,11 @@ verschiebt sich NUR die Ende-Uhrzeit um 5 Min auf die Deckungsgrenze des
 letzten nassen Frames (00:40 -> 00:45, 23:10 -> 23:15); alle anderen Zeichen
 unveraendert.
 
+Zweite bewusste Nachfuehrung: #2924 (freigegebene Spec
+``fix_2924_alarm_mail_schriftgroesse.md``) -- in ``email_html`` kommen NUR
+Stilattribute hinzu (Body ``text-size-adjust``, Hinweiskasten 14 px,
+Fusszeile 13 px); alle Texte und Klartext-Teile unveraendert.
+
 Kein Mock: echte Renderer, echte Bauwege, gestellte Uhr (freezegun).
 """
 from __future__ import annotations

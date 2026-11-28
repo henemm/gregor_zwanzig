@@ -77,3 +77,27 @@ def test_ac6_legacy_deviation_alert_unveraendert():
     assert html.startswith('<html><body style="font-family:sans-serif;">')
     assert "text-size-adjust" not in html
     assert "font-size" not in html
+
+
+@pytest.mark.parametrize("lang", SPRACHEN)
+def test_ac2_ac3_nur_verschiebung_mail(lang):
+    """AC-2/AC-3 im Pfad `_render_email_onset_shift_only`: Nachricht NUR mit
+    Beginn-Verschiebung (keine events), echter Renderer ueber render_email."""
+    from app.ampel import resolve_ampel
+    from output.renderers.alert.model import AlertMessage
+    from output.renderers.alert.render import render_email
+    from tests.helpers.alarm_fixture import _verschiebung
+
+    msg = AlertMessage(
+        trip_short="GR20 Golden", stand_at="06:00", events=(),
+        onset_shift_events=(_verschiebung(),), ampel=resolve_ampel(None),
+    )
+    html, _plain = render_email(msg, lang=lang)
+    m = _BODY.search(html)
+    assert m, f"{lang}: kein <body style>"
+    assert "-webkit-text-size-adjust:100%" in m.group(1)
+    assert "text-size-adjust:100%" in m.group(1).replace("-webkit-text-size-adjust", "")
+    fuesse = _FUSS.findall(html)
+    assert fuesse, f"{lang}: keine Stand-Fusszeile gefunden"
+    for stil in fuesse:
+        assert "font-size:13px" in stil, f"{lang}: Fusszeile ohne 13px: {stil}"
