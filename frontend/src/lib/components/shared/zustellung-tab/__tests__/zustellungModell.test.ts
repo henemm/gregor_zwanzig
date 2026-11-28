@@ -234,6 +234,32 @@ describe('AC-16: Sperrgruende und Konto-Verb je Lage', () => {
 		});
 	}
 
+	// #3365 AC-4: die Sperre ist reine Anzeige/Bedienbarkeit — der gespeicherte Abo-Stand (E-Mail für Briefing UND
+	// Alarm an) bleibt nach kanalStatus und allen stand-konsumierenden Modellfunktionen unverändert (kein Replace,
+	// kein stilles Abschalten), im Trip wie in Orten.
+	for (const context of ['route', 'vergleich'] as const) {
+		test(`email_unbestaetigt_abo_stand_bleibt_unveraendert (${context})`, async () => {
+			const m = await zustellungModell();
+			locale.set('de');
+			const basis = context === 'route' ? m.standAusTrip(tripVoll()) : m.standAusPreset(presetVoll());
+			const stand = {
+				...basis,
+				briefing: { email: true, telegram: true, sms: false, premium_sms: false },
+				alarme: { email: true, telegram: true, sms: false, premium_sms: false }
+			};
+			const kopie = structuredClone(stand);
+			const st = m.kanalStatus(profilMit({ mail_to: 'a@example.com', email_verified: false }));
+			assert.equal(st.email.briefingGesperrt, true, 'Messaufbau: E-Mail gesperrt');
+			const z = m.zaehler(stand, st);
+			m.tabellenKopf(z);
+			m.warnboxen(z);
+			for (const k of KANAELE) m.dringlichkeitZelle(k, stand, st);
+			assert.deepStrictEqual(stand, kopie, 'gespeicherter Abo-Stand darf durch die Modellberechnung nicht verändert werden');
+			assert.equal(stand.briefing.email, true, 'E-Mail-Briefing bleibt im Stand eingeschaltet');
+			assert.equal(stand.alarme.email, true, 'E-Mail-Alarm bleibt im Stand eingeschaltet');
+		});
+	}
+
 	test('email_bestaetigt_bleibt_bedienbar_email_fehlt_unveraendert', async () => {
 		const m = await zustellungModell();
 		const ok = m.kanalStatus(profilMit({ mail_to: 'b@example.com', email_verified: true })).email;
