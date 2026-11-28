@@ -1,7 +1,7 @@
 ---
 entity_id: sms_format
 type: reference
-version: "2.49"
+version: "2.51"
 status: active
 created: 2025-12-27
 updated: 2026-11-20
@@ -550,9 +550,9 @@ Nur in Dry-Run / Debug-Modus angehängt, ansonsten weggelassen.
 | `TH` / `TH+` | `TH:-` / `TH+:-` | Bei fehlendem Gewitter oder keiner Stunde ab „leicht“ — zur zusätzlichen `?`-Form bei Datenlücke s. Hinweis unten |
 | `UV` | `UV-` | Bei fehlendem Wert oder keiner Stunde gelb oder schlechter (Ampel) |
 | `HU` | `HU-` | Bei fehlendem Wert oder keiner Stunde ab 90 % (fest) — zusätzliche `?`-Form bei Datenlücke s. Hinweis unten |
-| `DP`/`CP`/`CT`/`CL`/`CM`/`CH` | `DP-` usw. | Nur bei fehlendem Wert bzw. nicht positivem Spitzenwert (keine Ampel-Gate, s. §3.2a) — zusätzliche `?`-Form bei Datenlücke s. Hinweis unten |
+| `DP`/`CP`/`CT`/`CL`/`CM`/`CH` | `DP-` usw. | Bei fehlendem Wert bzw. nicht positivem Spitzenwert; `DP`/`CT`/`CL` zusätzlich unter Gelb (Profil-Ampel seit #2799 S7a2, s. §3.2a). `CP`/`CM`/`CH` ohne Ampel-Gate — zusätzliche `?`-Form bei Datenlücke s. Hinweis unten |
 | `VS` / `FZ` (bis 2026-08-17 `NL`, Fix #1926) | `VS-` / `FZ-` | Klasse (b), bei fehlenden Stundenwerten (das frühere Invers-Gate über `sms_threshold` entfällt mit #2792 S1c-4b) |
-| `WD:` / `PT:` / `SU` / `HP` | `WD:-` / `PT:-` / `SU-` / `HP-` | Klasse (c), bei fehlendem Tageswert — anders als bei den Wintersport-Token (unten) gibt es hier eine Null-Form, kein komplettes Weglassen (DEC-3, `fix_1660b_sms_token_wiring.md`). Der Doppelpunkt bei `WD:`/`PT:` gehört zum Symbol und steht deshalb auch in Null- und Lückenform (Issue #1824, Muster `TH:-`) |
+| `WD:` / `PT:` / `SU` / `HP` | `WD:-` / `PT:-` / `SU-` / `HP-` | Klasse (c), bei fehlendem Tageswert (`SU` zusätzlich bei Tageswert unter Gelb, seit #2799 S7a2) — anders als bei den Wintersport-Token (unten) gibt es hier eine Null-Form, kein komplettes Weglassen (DEC-3, `fix_1660b_sms_token_wiring.md`). Der Doppelpunkt bei `WD:`/`PT:` gehört zum Symbol und steht deshalb auch in Null- und Lückenform (Issue #1824, Muster `TH:-`) |
 | `VR` / `VT` (Vigilance) | `VR:-VT:-` | Bei keiner Vigilance-Warnung; immer paarweise |
 | `Z` / `M` (Fire) | komplett weglassen | Kein `Z:-`, einfach Block entfernen |
 | `SD`/`NS24+`/`SL` | komplett weglassen | Wintersport-Tokens nicht zwingend |
@@ -819,10 +819,11 @@ Ballone N9 D16 R- PR- W- G- TH:- TH+:-
 | `FN` / `FL` / `FD` (bis 2026-08-17 `FK`, Fix #1926) | `night_wind_chill_min_c` / `wind_chill_min_c` / `wind_chill_max_c` | Open-Meteo `apparent_temperature`, GeoSphere | ✅ vorhanden (Issue #1410) — `FL`/`FD` seit #1728 (2026-08-15) über die eigenen Metriken `wind_chill_day_low`/`wind_chill_day_high` gegated (s. §2) |
 | `L` (bis 2026-08-17 `K`, Fix #1926) | `temp_min_c` (Gehzeit-Fenster) | Provider | ✅ vorhanden (Issue #1410) — seit #1728 (2026-08-15) nur bei aktivierter Metrik „Tages-Tiefsttemperatur (Gehzeit)“ (`temperature_day_low`); bis dahin hing das Kürzel an der Auswertungswahl „nur Tiefstwert“ von „Temperatur“. Ist zusätzlich `temperature_day_high` aktiv, trägt `D{min}/{max}` denselben Wert in der ersten Hälfte (Issue #1824) |
 | `HU` | `humidity_pct` hourly | Spitze + MAX (Klasse a; Erwähnung fest ab 90 %, #2792 S1c-4b) | ✅ vorhanden (Issue #1660 Scheibe B) |
-| `DP` | `dewpoint_c` hourly | Spitze + MAX (Klasse a, nur `> 0`, kein Ampel-Leser, s. §3.2a) | ✅ vorhanden (Issue #1660 Scheibe B) |
+| `DP` | `dewpoint_c` hourly | Ampel-Hervorhebung + MAX (Klasse a, seit #2799 S7a2, s. §3.2a) | ✅ vorhanden (Issue #1660 Scheibe B) |
 | `CP` | `cape_jkg` hourly | Spitze + MAX (Klasse a, kein Ampel-Leser, s. §3.2a) | ✅ vorhanden (Issue #1660 Scheibe B) |
 | `UV` | `uv_index` hourly | Ampel-Hervorhebung + MAX (Klasse a) | ✅ vorhanden (Issue #1660 Scheibe B) |
-| `CT`/`CL`/`CM`/`CH` | `cloud_total_pct`/`cloud_low_pct`/`cloud_mid_pct`/`cloud_high_pct` hourly | Spitze + MAX (Klasse a, kein Ampel-Leser, s. §3.2a) | ✅ vorhanden (Issue #1660 Scheibe B) |
+| `CT`/`CL` | `cloud_total_pct`/`cloud_low_pct` hourly | Ampel-Hervorhebung + MAX (Klasse a, seit #2799 S7a2, Einfach-Form, s. §3.2a) |
+| `CM`/`CH` | `cloud_mid_pct`/`cloud_high_pct` hourly | Spitze + MAX (Klasse a, kein Ampel-Leser, s. §3.2a) | ✅ vorhanden (Issue #1660 Scheibe B) |
 | `VS` | `visibility_m` hourly | Tages-MIN + Stunde, Anzeige in km (Klasse b, Invers-Gate) | ✅ vorhanden (Issue #1660 Scheibe B) |
 | `FZ` (bis 2026-08-17 `NL`, Fix #1926) | `freezing_level_m` hourly | Tages-MIN + Stunde (Klasse b, Invers-Gate) | ✅ vorhanden (Issue #1660 Scheibe B) |
 | `WD:` | `wind_direction_deg` hourly | dominanter 8-Sektor, Gleichstand → Sektor des Wind-Peaks (Klasse c) | ✅ vorhanden (Issue #1660 Scheibe B; Doppelpunkt seit #1824) |

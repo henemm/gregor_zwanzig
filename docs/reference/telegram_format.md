@@ -1,7 +1,7 @@
 ---
 entity_id: telegram_format
 type: reference
-version: "1.8"
+version: "1.11"
 status: active
 created: 2026-10-21
 updated: 2026-11-20

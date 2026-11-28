@@ -406,7 +406,13 @@ Lückenschluss Runde 7 (#3047 B-L5, Paket p4b), alle nur mit `--konfig`:
 - **Ampelfarbe (Trip und Orte):** Grenzen nach der Rückfallkette ADR-0106
   (`ampel.template` > `preset_name` > Profil > „allgemein", Abo-Grenzen je
   Metrik überschreiben; gelesen wird nur die statische Vorlagentabelle). Trip:
-  je Stunde für Wind, Böen, Regen, Regen-W. — Zahl-Zelle (Roh) gegen ihre Tönung
+  je Stunde für die Ampel-Spalten `_AMPEL_SPALTEN` (seit #2799 S7a2: Temperatur,
+  Wind, Böen, Regen, Regen-W., Sicht, Bewölkung, tiefe Wolken, Taupunkt; Sicht
+  Zelle in km gegen Grenzen in m, `_ANZEIGE_FAKTOR`; Sonnenstunden-Stundenspalte
+  bewusst nicht, nur Tageswert). Die Liste ist von Hand gepflegt und per pytest-
+  Ratsche an `faerbt_an("stundentabelle", …)` gebunden
+  (`test_ac10_validator_prueft_genau_die_stundentabellen_menge`). Wolken-Symbol
+  (Einfach) ist kein Vergleichswert. Zahl-Zelle (Roh) gegen ihre Tönung
   (ungetönt = grün); Ampelpunkt (Einfach) gegen die Klartext-Zahl derselben
   Stunde, sonst gegen den Rohwert aus `--ampel-werte JSON` (Prüfdaten, nur mit
   `--konfig`: `{"gust": {"1": [45, …]}}`, Größe → Segment N = N-te
