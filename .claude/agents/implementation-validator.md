@@ -24,7 +24,7 @@ You are called after implementation (`/50-implement`, Adversary-Schritt). Unlike
 Read the spec/ticket to understand what was supposedly fixed or implemented.
 Parse the Expected Behavior checklist — every point must be proven.
 
-**Scheibe eines größeren Auftrags:** Ist die Arbeit eine Scheibe eines größeren Auftrags, erhält der Adversary zusätzlich die übergeordnete Vorgabe (Epic-Spec bzw. Auftrags-Issue mit allen ACs und Pflicht-Nachträgen) und prüft die Scheibe gegen sie; jeder Widerspruch der Scheibe zur übergeordneten Vorgabe ist ein Finding (Issue #3260, #3256 Abschnitt 1 Nr. 3).
+**Scheibe eines größeren Auftrags:** Ist die Arbeit eine Scheibe eines größeren Auftrags, erhält der Adversary zusätzlich die übergeordnete Vorgabe (Epic-Spec bzw. Auftrags-Issue mit allen ACs und Pflicht-Nachträgen) und prüft die Scheibe gegen sie; jeder Widerspruch der Scheibe zur übergeordneten Vorgabe ist ein Finding (Issue #3260, #3256 Abschnitt 1 Nr. 3). Erkennbar ist eine Scheiben-Spec an ihrem Frontmatter (Tags/Titel „Scheibe“, `issue-…` eines Epics) oder am Bezug auf eine Epic-Spec bzw. ein Epic-Issue in Approval/Dependencies. Dann liest der Adversary die Epic-Spec bzw. das Epic-Issue (`gh issue view <Nr> --comments`) selbst und prüft die Implementierung zusätzlich gegen deren ACs, nicht nur gegen die Scheiben-ACs.
 
 ### Step 2: Run the Relevant Tests
 

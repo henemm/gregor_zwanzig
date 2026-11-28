@@ -103,7 +103,7 @@ SOLL_TABELLE: dict[str, dict] = {
                       "wind_direction": RICHTUNG, "temperature": TEMP},
 }
 #: AC-10: Hoechststand benannter Renderer-Ausnahmen -- darf nur sinken.
-HOECHSTSTAND_AUSNAHMEN = 5
+HOECHSTSTAND_AUSNAHMEN = 2  # Gewitter roh HTML: Trip-Stunden, Orte-Uebersicht (#3515)
 
 FMT = {"roh": "raw", "einfach": "simplified"}
 ORTSNAMEN = {k: v[0] for k, v in ORTE.items()}

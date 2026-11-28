@@ -848,11 +848,16 @@ def _soll_kompakt(text: str, s: dict, lang: str) -> list[str]:
     fehler += _soll_vergleich("Ausblick (Kompakt) Zeile", zeilen, s["ausblick"]["klartext"])
     # #3047 N7: Roh/Einfach je Ausblick-Spalte auch im Kompaktformat (ASCII:
     # "0Line" ist die Spalte "0°Line"; Einfach = Wort, Roh = Zahl).
-    ascii_ = _soll_modul()._ASCII_KUERZEL
+    soll_mod = _soll_modul()
+    ascii_ = soll_mod._ASCII_KUERZEL
     zellen = [[(ascii_.get(k, k), wert) for k, wert in z]
               for z in _ausblick_zellen(_block_zeilen(text, ueberschrift))]
+    # #3260 S1d: Kompakt ist reines ASCII -- das Symbol des Klartexts steht
+    # dort als Wortstufe (genau eine Form, nur die Ausgabeart unterscheidet).
+    formen = {k: {**v, "Klartext": soll_mod.WORT if v.get("Klartext") == soll_mod.SYMBOL
+                  else v.get("Klartext")} for k, v in s["ausblick"]["formen"].items()}
     return fehler + [m.replace("(Klartext)", "(Kompakt)") for m in _darstellung_meldungen(
-        "Ausblick", [zellen], s["ausblick"]["formen"], "Klartext", False)]
+        "Ausblick", [zellen], formen, "Klartext", False)]
 
 
 _DATUM_RE = re.compile(r"(?m)^(\d{2})\.(\d{2})\.(\d{4})\s*$")
