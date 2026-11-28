@@ -99,6 +99,17 @@ _CLOUD_FELD = {
 _CLOUD_ID = {"CT": "cloud_total", "CL": "cloud_low", "CM": "cloud_mid", "CH": "cloud_high"}
 
 
+def _ampel_wolken_ab_1() -> dict:
+    """#2799 S7a2: CT/CL zeigen ihren Wert erst ab Gelb. Fuer die Bandpruefung
+    ueber 1..100 % ist jede Bewoelkung ab 1 % gelb (Abo-Grenze je Metrik)."""
+    import copy
+
+    ampel = copy.deepcopy(AMPEL_ALLGEMEIN)
+    for mid in ("cloud_total", "cloud_low"):
+        ampel["metrics"][mid]["upper"] = {"yellow": 1, "orange": None, "red": None}
+    return ampel
+
+
 @pytest.mark.parametrize("symbol", ["CT", "CL", "CM", "CH"])
 def test_ac5_wolken_bandgrenzen_roh_und_einfach(symbol):
     """AC-5: Given eine Wolken-Metrik mit Spitzenwert ``v`` % um 4 Uhr, When
@@ -113,9 +124,11 @@ def test_ac5_wolken_bandgrenzen_roh_und_einfach(symbol):
     (rot); Emoji-``friendly_label`` statt Stufe -> rot."""
     feld = _CLOUD_FELD[symbol]
     falsch: list[str] = []
+    ampel = _ampel_wolken_ab_1()
     for v in range(1, 101):
-        roh = zeile({feld: (_hv(4, v),)}, [spec(symbol, "raw", _CLOUD_ID[symbol])])
-        einfach = zeile({feld: (_hv(4, v),)}, [spec(symbol, "symbol", _CLOUD_ID[symbol])])
+        roh = zeile({feld: (_hv(4, v),)}, [spec(symbol, "raw", _CLOUD_ID[symbol])], ampel=ampel)
+        einfach = zeile({feld: (_hv(4, v),)}, [spec(symbol, "symbol", _CLOUD_ID[symbol])],
+                        ampel=ampel)
         soll_roh, soll_einfach = f"{symbol}{v}@4", f"{symbol}:{stufe_aus_email_band(v)}@4"
         if soll_roh not in tokens_von(roh):
             falsch.append(f"v={v} roh: {soll_roh!r} fehlt in {roh!r}")
@@ -143,22 +156,22 @@ def test_ac5_wolken_erst_und_spitzenwert_als_stufen():
     ``CT:BKN@4(OVC@9)`` (Worst-Case-Beispiel der Spec). Gleiche Stufe an
     verschiedenen Stunden kollabiert NICHT (``CT:SCT@4(SCT@9)``); die Schwelle
     selbst arbeitet weiter auf den ZAHLEN."""
-    # Issue #2792 S1c-4b (E1) -- umgestellt: die eingestellte Schwelle
-    # (`threshold=`) wirkt nicht mehr; Bewoelkung hat keinen Ampel-Leser,
-    # das Token zeigt deshalb in beiden Modi die Spitze (frueher
-    # CT75@4(95@9) / CT:BKN@4(OVC@9) / CT:SCT@4(SCT@9) / CT:SCT@9).
+    # Issue #2792 S1c-4b (E1): die eingestellte Schwelle (`threshold=`) wirkt
+    # nicht mehr. #2799 S7a2: Bewoelkung folgt der Ampel (allgemein gelb 60,
+    # orange 85) -- erste gelbe Stunde und schlimmster Wert, Einfach-Form mit
+    # Stufe; gleiche Stufe kollabiert (Klammer nur bei Verschlechterung).
     serie = (_hv(4, 75), _hv(9, 95))
     roh = zeile({"cloud_total_hourly": serie}, [spec("CT", "raw", "cloud_total", threshold=50.0)])
     einfach = zeile({"cloud_total_hourly": serie}, [spec("CT", "symbol", "cloud_total", threshold=50.0)])
-    assert "CT95@9" in tokens_von(roh), roh
-    assert "CT:OVC@9" in tokens_von(einfach), (
-        f"AC-5: erwartet 'CT:OVC@9', erhalten {einfach!r}"
+    assert "CT75@4(95@9)" in tokens_von(roh), roh
+    assert "CT:BKN@4(OVC@9)" in tokens_von(einfach), (
+        f"AC-5: erwartet 'CT:BKN@4(OVC@9)', erhalten {einfach!r}"
     )
     gleich = (_hv(4, 60), _hv(9, 70))
     for thr in (50.0, 65.0):
         einfach2 = zeile({"cloud_total_hourly": gleich},
                          [spec("CT", "symbol", "cloud_total", threshold=thr)])
-        assert "CT:SCT@9" in tokens_von(einfach2), (thr, einfach2)
+        assert "CT:SCT@4" in tokens_von(einfach2), (thr, einfach2)
 
 
 def test_ac5_orakel_liest_roh_als_raw_und_einfach_als_friendly():
@@ -193,6 +206,10 @@ def test_ac5_produktpfad_wolken_roh_und_einfach_in_allen_drei_kanaelen(monkeypat
         )
         for mid, pct in werte.items():
             sym = WOLKEN_SYMBOL[mid]
+            if mid == "cloud_low":
+                # #2799 S7a2: tiefe Wolken 40 % liegen unter Gelb (allgemein 50) -> Null-Form
+                assert token(einfach_texte[kanal], sym) == "CL-", einfach_texte[kanal]
+                continue
             assert token(einfach_texte[kanal], sym) == f"{sym}:{stufe_aus_email_band(pct)}@4", (
                 f"AC-5 ({kanal}, einfach): {sym} erwartet "
                 f"{sym}:{stufe_aus_email_band(pct)}@4 in {einfach_texte[kanal]!r}"
@@ -408,9 +425,10 @@ def test_ac7_wolken_produktpfad_sms_stufe_gleich_email_emoji_band(monkeypatch):
             f"Testaufbau: E-Mail-Zelle {mid} = {zelle!r}, erwartet {cloud_emoji(float(pct))!r}"
         )
         sym = WOLKEN_SYMBOL[mid]
-        assert token(mit.sendungen("sms")[0]["body"], sym) == (
-            f"{sym}:{stufe_aus_email_band(pct)}@4"
-        ), f"AC-7: SMS-Stufe weicht vom E-Mail-Band ab: {mit.sendungen('sms')[0]['body']!r}"
+        # #2799 S7a2: tiefe Wolken 40 % unter Gelb (allgemein 50) -> SMS Null-Form
+        soll = "CL-" if mid == "cloud_low" else f"{sym}:{stufe_aus_email_band(pct)}@4"
+        assert token(mit.sendungen("sms")[0]["body"], sym) == soll, (
+            f"AC-7: SMS-Stufe weicht vom E-Mail-Band ab: {mit.sendungen('sms')[0]['body']!r}")
 
 
 # ═══════════════════════════ AC-8: eine Quelle ══════════════════════════════
@@ -549,6 +567,10 @@ def test_ac8_vakuum_schutz_jede_produkterreichbare_groesse_hat_einen_geprueften_
         _, modi_roh = parse_sms_artig(roh[kanal])
         _, modi_einfach = parse_sms_artig(einfach[kanal])
         for mid in WOLKEN:
+            if mid == "cloud_low":
+                # #2799 S7a2: tiefe Wolken 40 % unter Gelb -> Null-Form (Stufenform: AC-2 S7a2)
+                assert token(roh[kanal], "CL") == token(einfach[kanal], "CL") == "CL-", roh[kanal]
+                continue
             assert modi_roh.get(mid) == "friendly", (
                 f"({kanal}) {mid} roh-Wunsch: {modi_roh.get(mid)!r} -- Text {roh[kanal]!r}"
             )
@@ -564,7 +586,9 @@ def test_ac8_vakuum_schutz_jede_produkterreichbare_groesse_hat_einen_geprueften_
 #: Issue #2792 S1c-4b (E1, AC-19 e): Wind 20 liegt unter Gelb der Ampel
 #: „allgemein" (30) -> ``W-`` statt ``W20@4`` (61 Zeichen).
 #: #3174: Kopf ohne Doppelpunkt (``E1 ``) -> 60 Zeichen.
-GOLDEN_SMS_NACH_S6 = "E1 TF-3@6 W- R2.0@4 PR60%@4 G45@4 TH:M@4 TH+:- CT:SCT@4 SU16"
+#: #2799 S7a2: Sonnenstunden folgen der Ampel, 16 h liegen nicht unter Gelb
+#: (allgemein gelb < 3 h) -> ``SU-`` statt ``SU16`` (59 Zeichen).
+GOLDEN_SMS_NACH_S6 = "E1 TF-3@6 W- R2.0@4 PR60%@4 G45@4 TH:M@4 TH+:- CT:SCT@4 SU-"
 
 
 def test_ac9_golden_sms_text_und_laenge_nach_s6(monkeypatch):
@@ -574,7 +598,7 @@ def test_ac9_golden_sms_text_und_laenge_nach_s6(monkeypatch):
     64 Zeichen, in SMS, Premium-SMS und Telegram-Kurzform. HANDGESCHRIEBENE
     Soll-Werte (nicht aus dem aktuellen Output eingefroren). Die unveraenderten
     Goldens tragen ``cloud_total`` mit ``use_friendly_format: true``."""
-    assert len(GOLDEN_SMS_NACH_S6) == 60
+    assert len(GOLDEN_SMS_NACH_S6) == 59
     # #3237: die Kanal-Listen der Goldens wirken nur als Tabelle "Was steht wo".
     from tests.helpers.tabelle_aus_wunsch import trip_wunsch_als_tabelle
     from tests.tdd._einstellung_auslieferung_fixtures import golden_dict
@@ -590,7 +614,7 @@ def test_ac9_golden_sms_text_und_laenge_nach_s6(monkeypatch):
         ("telegram_kurzform", kurz),
     ):
         assert text == GOLDEN_SMS_NACH_S6, (
-            f"AC-9 ({kanal}): erwartet {GOLDEN_SMS_NACH_S6!r} (60 Zeichen), "
+            f"AC-9 ({kanal}): erwartet {GOLDEN_SMS_NACH_S6!r} (59 Zeichen), "
             f"erhalten {text!r} ({len(text)} Zeichen)"
         )
 
@@ -605,7 +629,8 @@ def test_ac9_gsm7_und_laenge_jede_roh_einfach_kombination(monkeypatch, standard)
         assert_gsm7_clean(text, f"{kanal} ({standard})")
         assert len(text) <= 160, f"AC-9 ({kanal}, {standard}): {len(text)} Zeichen"
         if standard == "einfach":
-            assert "CT:" in text and "CL:" in text, (
+            # #2799 S7a2: CL 40 % liegt unter Gelb (Null-Form), CT 70 % traegt die Stufe
+            assert "CT:" in text and "CL-" in text, (
                 f"AC-9 ({kanal}): die Einfach-Variante traegt keine Stufen-Token "
                 f"(Vakuum): {text!r}"
             )
@@ -658,5 +683,7 @@ def test_ac11_vorschau_und_versand_tragen_dieselben_wolken_token(monkeypatch):
             f"AC-11: {sym} weicht ab -- Vorschau {token(vorschau, sym)!r} vs Versand "
             f"{token(real, sym)!r}.\nVorschau: {vorschau!r}\nVersand:  {real!r}"
         )
-    for sym in ("CT", "CL", "CM", "CH"):
+    for sym in ("CT", "CM", "CH"):
         assert token(real, sym).startswith(f"{sym}:"), f"AC-11: {sym} -- Versand ohne Stufe: {real!r}"
+    # #2799 S7a2: tiefe Wolken 40 % unter Gelb (allgemein 50) -> Null-Form in beiden Wegen
+    assert token(real, "CL") == "CL-", real

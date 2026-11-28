@@ -104,11 +104,13 @@ def test_ac12_ohne_liste_faellt_standardfolge_von_hinten():
     today_with_new = dataclasses.replace(
         _baseline_today(),
         humidity_hourly=(HourlyValue(14, 88), HourlyValue(17, 92)),
-        dewpoint_hourly=(HourlyValue(5, 3), HourlyValue(9, 7)),
+        # #2799 S7a2: DP/CL folgen der Ampel (Wert erst ab Gelb) -- Werte ab Gelb,
+        # damit die ungekuerzte Zeile weiter ueber 160 Zeichen liegt.
+        dewpoint_hourly=(HourlyValue(5, 17), HourlyValue(9, 19)),
         cape_hourly=(HourlyValue(16, 1200),),
         uv_hourly=(HourlyValue(13, 8),),
         cloud_total_hourly=(HourlyValue(12, 80),),
-        cloud_low_hourly=(HourlyValue(10, 40),),
+        cloud_low_hourly=(HourlyValue(10, 60),),
         cloud_mid_hourly=(HourlyValue(11, 55),),
         cloud_high_hourly=(HourlyValue(9, 20),),
         visibility_hourly=(HourlyValue(9, 3000), HourlyValue(11, 600)),

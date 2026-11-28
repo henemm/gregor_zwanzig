@@ -437,7 +437,11 @@ def test_sms_budget_lets_more_metrics_through_than_the_old_140():
     # von "alle Listenzeilen" bis "keine" (Kuerzung vom Listenende), ohne Kopf;
     # gezeigt wird die zeilenreichste Form im Budget -- dieselbe Auswahl wie
     # ``_sms_fit_locations``.
-    formen = _sms_location_variants(loc, enabled, nummer=1, ampel=resolve_ampel({}))
+    # #2799 S7a2: CT/CL/DP/SU zeigen ihren Wert erst ab Gelb -- Ampel, unter der
+    # sie immer gelb sind, damit die Beispielzeile bei beiden Budgets ueberlaeuft.
+    from tests.helpers.ampel_allgemein import ampel_s7a2_immer_gelb
+    formen = _sms_location_variants(loc, enabled, nummer=1,
+                                    ampel=ampel_s7a2_immer_gelb(resolve_ampel({})))
     part_140 = next(f for f in formen if len(f) <= 140)
     part_153 = next(f for f in formen if len(f) <= 153)
 

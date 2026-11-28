@@ -581,6 +581,10 @@ def build_token_line(
             continue
         if not _visible(spec, report_type):
             continue
+        # Issue #2799 S7a2: Tageswert mit Ampel (SU) erst ab Gelb, sonst '-'.
+        metrik = ampel_metrik_je_kuerzel(sym)
+        if metrik and num_val is not None and not gelb_oder_schlechter(ampel, metrik, num_val):
+            num_val = None
         tokens.append(Token(
             symbol=sym, value=_gap_or(render_int(num_val), today.has_data_gap),
             category="forecast", priority=PRIORITY.get(sym, 5),

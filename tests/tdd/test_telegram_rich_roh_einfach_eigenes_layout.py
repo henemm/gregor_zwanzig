@@ -112,7 +112,10 @@ def test_ac12_kurzuebersicht_folgt_derselben_telegram_wahl(monkeypatch):
         assert kurz is not None, (
             f"Testaufbau: die Kurzuebersicht fuehrt CT nicht: {bodies!r}"
         )
-        assert kurz == z["telegram_rich"], (
+        # #2799 S7a2: Bewoelkung traegt nach der Ampel ggf. die Stundenmarke
+        # ``@hh`` (gelb oder schlechter) -- verglichen wird der Wert davor.
+        import re
+        assert re.sub(r"@\d\d$", "", kurz) == z["telegram_rich"], (
             f"AC-12: Kurzuebersicht {kurz!r} weicht von der Telegram-Zelle "
             f"{z['telegram_rich']!r} ab (E-Mail einfach={email_einfach}, "
             f"Telegram einfach={telegram_einfach})"

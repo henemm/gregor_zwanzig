@@ -1136,7 +1136,12 @@ def _soll_kachelfolge(teile: dict, s: dict, lang: str) -> list[str]:
     return fehler
 
 
-_AMPEL_SPALTEN = ("wind", "gust", "precipitation", "rain_probability")
+#: #2799 S7a2 (AC-10, nach #3260 S1d: Soll von Hand, kein Produktimport): die
+#: Ampel-Farbspalten der Trip-Stundentabelle, von Hand. Gleichheit mit
+#: ``faerbt_an("stundentabelle", …)`` sichert die pytest-Ratsche
+#: ``test_ac10_validator_prueft_genau_die_stundentabellen_menge`` (keine Drift).
+_AMPEL_SPALTEN = ("temperature", "wind", "gust", "precipitation", "rain_probability",
+                  "visibility", "cloud_total", "cloud_low", "dewpoint")
 
 
 def _etappen_tabellen_attrs(html: str, lang: str) -> list[tuple[list, list]]:
@@ -1176,9 +1181,27 @@ def pruefe_windrichtung(html: str, soll_w: dict, lang: str = "de") -> list[str]:
     return fehler
 
 
+#: #2799 S7a2: Anzeige-Faktor Zelle -> Einheit der Ampel-Grenzen (Sicht: Zelle km, Grenzen m).
+_ANZEIGE_FAKTOR = {"visibility": 1000.0}
+
+
+def _ampel_diff(m, grenzen: dict, mid: str, text: str, ist: str) -> str | None:
+    """``ampel_abweichung`` mit Einheiten-Umrechnung der angezeigten Zahl
+    (halbe letzte Stelle als Toleranz, wie ``ampel_erlaubt``)."""
+    faktor = _ANZEIGE_FAKTOR.get(mid)
+    zahl = re.search(r"-?\d+(?:\.(\d+))?", text)
+    if faktor is None or not zahl:
+        return m.ampel_abweichung(grenzen, mid, text, ist)
+    wert, halb = float(zahl.group()), 0.5 * 10 ** -len(zahl.group(1) or "")
+    stufen = {m.ampel_stufe(grenzen, mid, w * faktor) for w in (wert - halb, wert, wert + halb - 1e-9)}
+    if None in stufen or ist in stufen:
+        return None
+    return f"{ist} statt {m.ampel_stufe(grenzen, mid, wert * faktor)}"
+
+
 def ampel_werte_parsen(text: str) -> dict:
-    """#3237: ``--ampel-werte`` (JSON-Objekt) frueh pruefen: Groesse (``wind``,
-    ``gust``, ``precipitation``, ``rain_probability``) -> Segment-ID (Zahl-Text,
+    """#3237: ``--ampel-werte`` (JSON-Objekt) frueh pruefen: Groesse (Ampel-Spalte
+    der Stundentabelle, ``_AMPEL_SPALTEN``) -> Segment-ID (Zahl-Text,
     Segment N = N-te Etappen-Stundentabelle) -> Rohwert je Stunde (Zahl oder
     ``null``). ``ValueError`` mit Grund bei ungueltiger Eingabe."""
     try:
@@ -1235,10 +1258,12 @@ def _soll_ampel(html: str, plain: str, s: dict, lang: str, roh: dict | None = No
                 liste = (roh.get(mid) or {}).get(str(i + 1)) or []
                 if form == m.ZAHL or re.search(r"\d", werte.get(spalte, "")):
                     text = _strip_tags(inhalt) if form == m.ZAHL else werte[spalte]
-                    diff = m.ampel_abweichung(s["ampel"], mid, text, ist)
+                    diff = _ampel_diff(m, s["ampel"], mid, text, ist)
                 elif j < len(liste) and liste[j] is not None:
                     stufe = m.ampel_stufe(s["ampel"], mid, float(liste[j]))
                     diff = f"{ist} statt {stufe}" if stufe is not None and ist != stufe else None
+                elif form == m.SYMBOL:
+                    continue  # #2799 S7a2: Symbol (Wolken Einfach) ist kein Vergleichswert
                 else:
                     diff = ("kein Vergleichswert (Ampelpunkt, Klartext ohne Zahl, kein Rohwert "
                             "in --ampel-werte) -- Farbe nicht pruefbar")

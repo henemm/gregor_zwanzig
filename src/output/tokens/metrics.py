@@ -53,6 +53,7 @@ def _peak_per_ampel_stufe(
     symbol: str, samples: tuple[HourlyValue, ...],
     ampel_stufe: Callable[[float], Optional[str]],
     ampel_schaerfe: Callable[[float], tuple],
+    stufe_fn: Optional[Callable[[float], str]] = None,
 ) -> str:
     """Hervorhebung nach Ampelstufe (Issue #2792, E1/AC-7): beidseitig ab
     Gelb, erste Stunde ab Gelb. Ein Wert 0 wird nicht verschluckt (Windstille
@@ -63,7 +64,10 @@ def _peak_per_ampel_stufe(
     (``app.ampel.schlimmster_index``: hoechste Stufe, dann weiter vom gruenen
     Bereich, dann die frueheste Stunde), wenn er vom ersten Wert verschieden
     ist. Obere Grenze = Maximum (``G70@8(110@13)``), untere = Minimum
-    (Wassersport-Wind ``7@9(3@12)``)."""
+    (Wassersport-Wind ``7@9(3@12)``).
+
+    ``stufe_fn`` (Issue #2799 S7a2): Einfachform (``CT:SCT@10``) -- Stufe statt
+    Zahl, Zeitpunkt bleibt die erste Stunde ab Gelb."""
     from app.ampel import schlimmster_index
     ordnung = sorted(samples, key=lambda s: s.hour)
     getroffen = [s for s in ordnung if _STUFEN_RANG.get(ampel_stufe(s.value), 0) > 0]
@@ -71,10 +75,12 @@ def _peak_per_ampel_stufe(
         return "-"
     first = getroffen[0]
     peak = getroffen[schlimmster_index([s.value for s in getroffen], ampel_schaerfe)]
-    f_str, p_str = _fmt_num(symbol, first.value), _fmt_num(symbol, peak.value)
+    fmt = stufe_fn or (lambda v: _fmt_num(symbol, v))
+    pre = ":" if stufe_fn else ""
+    f_str, p_str = fmt(first.value), fmt(peak.value)
     if peak is first or f_str == p_str:
-        return f"{f_str}@{first.hour}"
-    return f"{f_str}@{first.hour}({p_str}@{peak.hour})"
+        return f"{pre}{f_str}@{first.hour}"
+    return f"{pre}{f_str}@{first.hour}({p_str}@{peak.hour})"
 
 
 def render_threshold_peak_value(
@@ -113,7 +119,7 @@ def render_threshold_peak_value(
     if ampel_stufe is not None:
         if ampel_schaerfe is None:
             raise ValueError("ampel_stufe ohne ampel_schaerfe: Klammer je Seite nicht bestimmbar")  # i18n-log
-        return _peak_per_ampel_stufe(symbol, samples, ampel_stufe, ampel_schaerfe)
+        return _peak_per_ampel_stufe(symbol, samples, ampel_stufe, ampel_schaerfe, stufe_fn)
     peak = max(samples, key=lambda s: (s.value, -s.hour))
     if peak.value <= 0:
         return "-"
