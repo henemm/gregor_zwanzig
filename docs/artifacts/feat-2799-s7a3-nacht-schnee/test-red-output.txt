@@ -1,0 +1,431 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.6.0
+rootdir: /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/feat-3431-klartext
+configfile: pyproject.toml
+plugins: socket-0.8.0, xdist-3.8.0, timeout-2.4.0, anyio-4.14.2
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+collected 29 items
+
+tests/tdd/test_2799_s7a3a_schneehoehe.py FFFF..FFFF....FF..FFFF..FFFFF   [100%]
+
+=================================== FAILURES ===================================
+_____________ test_ac1_trip_mail_schneehoehe_25_orange_ohne_pille ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b370bc0>
+
+    def test_ac1_trip_mail_schneehoehe_25_orange_ohne_pille(monkeypatch):
+        """AC-1: Schneehoehe 25 cm (Skitouren orange <30) -> jede Stundenzelle der
+        Spalte Schneehoehe orange; keine Schneehoehen-Pille im Kopf.
+        RED heute: Zellen ungetoent."""
+        aus = _trip(monkeypatch, "skitouren", snow_depth_cm=25)
+        zellen = _sd_zellen(aus["html"])
+>       assert {h: s for h, (_t, s) in zellen.items()} == {h: "orange" for h in zellen}, (
+            f"Stundentabelle Schneehöhe 25 cm unter Skitouren nicht orange: {zellen}")
+E       AssertionError: Stundentabelle Schneehöhe 25 cm unter Skitouren nicht orange: {'08': ('25', 'ungetoent'), '09': ('25', 'ungetoent'), '10': ('25', 'ungetoent'), '11': ('25', 'ungetoent'), '12': ('25', 'ungetoent')}
+E       assert {'08': 'unget...getoent', ...} == {'08': 'orang...'orange', ...}
+E         
+E         Differing items:
+E         {'09': 'ungetoent'} != {'09': 'orange'}
+E         {'11': 'ungetoent'} != {'11': 'orange'}
+E         {'10': 'ungetoent'} != {'10': 'orange'}
+E         {'08': 'ungetoent'} != {'08': 'orange'}
+E         {'12': 'ungetoent'} != {'12': 'orange'}
+E         Use -v to get more diff
+
+tests/tdd/test_2799_s7a3a_schneehoehe.py:233: AssertionError
+_______________ test_ac2_orte_mail_uebersicht_und_stunden_orange _______________
+
+    def test_ac2_orte_mail_uebersicht_und_stunden_orange():
+        """AC-2: 25 cm unter Skitouren -> Orte-Uebersicht (Tageswert) und
+        Orte-Stundenansicht orange. RED heute: ungetoent. (``email_spec_validator``
+        gegen die Staging-Mail laeuft in ``/e2e-verify``.)"""
+        aus = _orte("skitouren", sd_tag=25, sd_stunde=25)
+        fehler = []
+        if _orte_sd_uebersicht(aus) != ["orange", "orange"]:
+            fehler.append(f"Übersicht Schneehöhe: {_orte_sd_uebersicht(aus)} statt orange/orange")
+        if _orte_sd_stunden(aus) != {"orange"}:
+            fehler.append(f"Orte-Stunden Schneehöhe: {_orte_sd_stunden(aus)} statt orange")
+>       assert not fehler, "AC-2 Orte-Mail:\n" + "\n".join(fehler)
+E       AssertionError: AC-2 Orte-Mail:
+E         Übersicht Schneehöhe: ['ungetoent', 'ungetoent'] statt orange/orange
+E         Orte-Stunden Schneehöhe: {'ungetoent'} statt orange
+E       assert not ["Übersicht Schneehöhe: ['ungetoent', 'ungetoent'] statt orange/orange", "Orte-Stunden Schneehöhe: {'ungetoent'} statt orange"]
+
+tests/tdd/test_2799_s7a3a_schneehoehe.py:254: AssertionError
+_____________ test_ac3_telegram_trip_marke_an_stunde_des_minimums ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1096538f0>
+
+    def test_ac3_telegram_trip_marke_an_stunde_des_minimums(monkeypatch):
+        """AC-3: Schneehoehe 60 cm (gruen), um 10 Uhr 25 cm (orange) -> die
+        Telegram-Zeile ``SD`` markiert die untere Haelfte mit der Stunde des
+        Minimums (``SD 25@10-60``); die gruene obere Haelfte bleibt ohne Marke.
+        RED heute: ``SD 25-60@08`` (Spitze, keine Ampel)."""
+        aus = _trip(monkeypatch, "skitouren", snow_depth_cm=60, stunden={10: {"snow_depth_cm": 25}})
+        zeile = _tg_zeile(aus["telegram"], "SD")
+>       assert zeile == "SD 25@10-60", f"Telegram-Zeile Schneehöhe: {zeile!r} statt 'SD 25@10-60'"
+E       AssertionError: Telegram-Zeile Schneehöhe: 'SD 25-60@04' statt 'SD 25@10-60'
+E       assert 'SD 25-60@04' == 'SD 25@10-60'
+E         
+E         - SD 25@10-60
+E         + SD 25-60@04
+
+tests/tdd/test_2799_s7a3a_schneehoehe.py:268: AssertionError
+____________ test_ac3_telegram_trip_gleichbleibend_25_traegt_marke _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b3cf3b0>
+
+    def test_ac3_telegram_trip_gleichbleibend_25_traegt_marke(monkeypatch):
+        """AC-3: ganztags 25 cm (orange) -> die Zeile ``SD 25`` traegt eine Marke.
+        RED heute: ``SD 25`` ohne Marke."""
+        aus = _trip(monkeypatch, "skitouren", snow_depth_cm=25)
+        zeile = _tg_zeile(aus["telegram"], "SD")
+>       assert re.fullmatch(r"SD 25@\d\d", zeile), f"Telegram: 25 cm orange ohne Marke: {zeile!r}"
+E       AssertionError: Telegram: 25 cm orange ohne Marke: 'SD 25'
+E       assert None
+E        +  where None = <function fullmatch at 0x107f61a80>('SD 25@\\d\\d', 'SD 25')
+E        +    where <function fullmatch at 0x107f61a80> = re.fullmatch
+
+tests/tdd/test_2799_s7a3a_schneehoehe.py:276: AssertionError
+_________________ test_ac5_wintersport_15_orange_alle_kanaele __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10960daf0>
+
+    def test_ac5_wintersport_15_orange_alle_kanaele(monkeypatch):
+        """AC-5: 15 cm unter Wintersport (orange <20) -> Zellen orange, Telegram
+        mit Marke, SMS/Premium-SMS ``SD15``. RED heute: ungetoent, ohne Marke."""
+        aus = _trip(monkeypatch, "wintersport", snow_depth_cm=15)
+        fehler = []
+        if _sd_stufen(aus["html"]) != {"orange"}:
+            fehler.append(f"E-Mail Stundentabelle: {_sd_zellen(aus['html'])} statt orange")
+        zeile = _tg_zeile(aus["telegram"], "SD")
+        if not re.fullmatch(r"SD 15@\d\d", zeile):
+            fehler.append(f"Telegram: {zeile!r} ohne Marke")
+        if _sd_sms(aus) != "15":
+            fehler.append(f"SMS: SD{_sms_token(aus['sms'], 'SD')} statt SD15")
+>       assert not fehler, "AC-5 Wintersport 15 cm:\n" + "\n".join(fehler)
+E       AssertionError: AC-5 Wintersport 15 cm:
+E         E-Mail Stundentabelle: {'08': ('15', 'ungetoent'), '09': ('15', 'ungetoent'), '10': ('15', 'ungetoent'), '11': ('15', 'ungetoent'), '12': ('15', 'ungetoent')} statt orange
+E         Telegram: 'SD 15' ohne Marke
+E       assert not ["E-Mail Stundentabelle: {'08': ('15', 'ungetoent'), '09': ('15', 'ungetoent'), '10': ('15', 'ungetoent'), '11': ('15', 'ungetoent'), '12': ('15', 'ungetoent')} statt orange", "Telegram: 'SD 15' ohne Marke"]
+
+tests/tdd/test_2799_s7a3a_schneehoehe.py:316: AssertionError
+___________________ test_ac5_wintersport_60_gruen_null_form ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a0e8da0>
+
+    def test_ac5_wintersport_60_gruen_null_form(monkeypatch):
+        """AC-5: 60 cm unter Wintersport (gruen, >= 40) -> Zellen ungetoent,
+        Telegram ohne Marke, SMS/Premium-SMS ``SD-``. RED heute: ``SD60``."""
+        aus = _trip(monkeypatch, "wintersport", snow_depth_cm=60)
+        fehler = []
+        if _sd_stufen(aus["html"]) != {"ungetoent"}:
+            fehler.append(f"E-Mail Stundentabelle: {_sd_zellen(aus['html'])} statt ungetönt")
+        if "@" in _tg_zeile(aus["telegram"], "SD"):
+            fehler.append(f"Telegram: {_tg_zeile(aus['telegram'], 'SD')!r} mit Marke trotz grün")
+        if _sd_sms(aus) != "-":
+            fehler.append(f"SMS: SD{_sms_token(aus['sms'], 'SD')} statt SD-")
+>       assert not fehler, "AC-5 Wintersport 60 cm:\n" + "\n".join(fehler)
+E       AssertionError: AC-5 Wintersport 60 cm:
+E         SMS: SD60 statt SD-
+E       assert not ['SMS: SD60 statt SD-']
+
+tests/tdd/test_2799_s7a3a_schneehoehe.py:330: AssertionError
+______________ test_ac6_skitouren_60_gruen_null_form_alle_kanaele ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10960c0e0>
+
+    def test_ac6_skitouren_60_gruen_null_form_alle_kanaele(monkeypatch):
+        """AC-6: 60 cm unter Skitouren (gruen) -> ``SD-`` in SMS und Premium-SMS
+        (kein Wert, kein ``@``), Mail ungetoent, Telegram ohne Marke.
+        RED heute: ``SD60``."""
+        aus = _trip(monkeypatch, "skitouren", snow_depth_cm=60)
+        fehler = []
+        if _sd_sms(aus) != "-":
+            fehler.append(f"SMS: SD{_sms_token(aus['sms'], 'SD')} statt SD-")
+        if _sd_stufen(aus["html"]) != {"ungetoent"}:
+            fehler.append(f"E-Mail: {_sd_zellen(aus['html'])} statt ungetönt")
+        if "@" in _tg_zeile(aus["telegram"], "SD"):
+            fehler.append(f"Telegram: {_tg_zeile(aus['telegram'], 'SD')!r} mit Marke")
+>       assert not fehler, "AC-6 Skitouren 60 cm:\n" + "\n".join(fehler)
+E       AssertionError: AC-6 Skitouren 60 cm:
+E         SMS: SD60 statt SD-
+E       assert not ['SMS: SD60 statt SD-']
+
+tests/tdd/test_2799_s7a3a_schneehoehe.py:349: AssertionError
+___________________ test_ac6_orte_sms_skitouren_60_null_form ___________________
+
+    def test_ac6_orte_sms_skitouren_60_null_form():
+        """AC-6 (Orte-SMS, gleicher Token-Baukasten): 60 cm unter Skitouren ->
+        ``SD-`` je Ort; Orte-Uebersicht nicht gelb oder schlechter.
+        RED heute: ``SD60``."""
+        aus = _orte("skitouren", sd_tag=60, sd_stunde=60)
+>       assert _orte_sd_sms(aus["sms"]) == ["-", "-"], aus["sms"]
+E       AssertionError: O1 D15@8 W35@8 R2.0@8 CT70@10 CL40@8(60@10) DP19@8 SU0 SD60 O2 D15@8 W35@8 R2.0@8 CT70@10 CL40@8(60@10) DP19@8 SU0 SD60
+E       assert ['60', '60'] == ['-', '-']
+E         
+E         At index 0 diff: '60' != '-'
+E         Use -v to get more diff
+
+tests/tdd/test_2799_s7a3a_schneehoehe.py:357: AssertionError
+_________________ test_ac8_null_cm_trip_zelle_strich_aber_rot __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a0e92e0>
+
+    def test_ac8_null_cm_trip_zelle_strich_aber_rot(monkeypatch):
+        """AC-8: 0 cm unter Skitouren -> Zellentext "–", Zelle rot (0 < 15), die
+        Stufe wird nicht von einem Null-Guard verschluckt. RED heute: ungetoent."""
+        aus = _trip(monkeypatch, "skitouren", snow_depth_cm=0)
+        zellen = _sd_zellen(aus["html"])
+        assert {t for t, _s in zellen.values()} == {"–"}, f"Zellentext bei 0 cm: {zellen}"
+>       assert {s for _t, s in zellen.values()} == {"red"}, f"0 cm unter Skitouren nicht rot: {zellen}"
+E       AssertionError: 0 cm unter Skitouren nicht rot: {'08': ('–', 'ungetoent'), '09': ('–', 'ungetoent'), '10': ('–', 'ungetoent'), '11': ('–', 'ungetoent'), '12': ('–', 'ungetoent')}
+E       assert {'ungetoent'} == {'red'}
+E         
+E         Extra items in the left set:
+E         'ungetoent'
+E         Extra items in the right set:
+E         'red'
+E         Use -v to get more diff
+
+tests/tdd/test_2799_s7a3a_schneehoehe.py:411: AssertionError
+__________________________ test_ac8_null_cm_orte_rot ___________________________
+
+    def test_ac8_null_cm_orte_rot():
+        """AC-8 (Orte-Mail): 0 cm unter Skitouren -> Uebersicht und Orte-Stunden
+        rot. RED heute: ungetoent."""
+        aus = _orte("skitouren", sd_tag=0, sd_stunde=0)
+        fehler = []
+        if _orte_sd_uebersicht(aus) != ["red", "red"]:
+            fehler.append(f"Übersicht: {_orte_sd_uebersicht(aus)} statt rot")
+        if _orte_sd_stunden(aus) != {"red"}:
+            fehler.append(f"Orte-Stunden: {_orte_sd_stunden(aus)} statt rot")
+>       assert not fehler, "AC-8 Orte 0 cm:\n" + "\n".join(fehler)
+E       AssertionError: AC-8 Orte 0 cm:
+E         Übersicht: ['ungetoent', 'ungetoent'] statt rot
+E         Orte-Stunden: {'ungetoent'} statt rot
+E       assert not ["Übersicht: ['ungetoent', 'ungetoent'] statt rot", "Orte-Stunden: {'ungetoent'} statt rot"]
+
+tests/tdd/test_2799_s7a3a_schneehoehe.py:423: AssertionError
+____________ test_ac9_validator_nimmt_schneehoehe_als_ampel_groesse ____________
+
+    def test_ac9_validator_nimmt_schneehoehe_als_ampel_groesse():
+        """AC-9: ``briefing_mail_validator`` prueft die Schneehoehe als
+        Ampel-Spalte (``--ampel-werte`` akzeptiert ``snow_depth``), und seine Menge
+        ist gleich ``faerbt_an("stundentabelle", …)`` (Gleichheitsratsche, s. a.
+        ``test_ac10_validator_prueft_genau_die_stundentabellen_menge``).
+        RED heute: ``snow_depth`` fehlt in ``_AMPEL_SPALTEN``."""
+        mod = _validator_frisch()
+>       assert _akzeptiert_ampel_werte(mod, "snow_depth"), "Validator prüft die Schneehöhe nicht"
+E       AssertionError: Validator prüft die Schneehöhe nicht
+E       assert False
+E        +  where False = _akzeptiert_ampel_werte(<module 'bmv_s7a2_108351' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/feat-3431-klartext/.claude/hooks/briefing_mail_validator.py'>, 'snow_depth')
+
+tests/tdd/test_2799_s7a3a_schneehoehe.py:454: AssertionError
+______ test_ac9_validator_besteht_echte_mail_und_erkennt_falsche_toenung _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110393980>
+
+    def test_ac9_validator_besteht_echte_mail_und_erkennt_falsche_toenung(monkeypatch):
+        """AC-9: die echt gerenderte Trip-Mail (Skitouren, Schneehoehe 25 cm
+        orange) besteht die Ampel-Pruefung des Validators ohne Befund an der
+        Schneehoehe; eine rot verfaelschte Schneehoehen-Zelle bei 60 cm (gruen)
+        meldet er mit Spaltennamen. RED heute: der Validator prueft die Spalte
+        ``SnowH`` nicht."""
+        mod = _validator_frisch()
+        grenzen = mod._soll_modul().ampel_grenzen({"ampel": {"template": "skitouren"}})
+        soll = {"ampel": grenzen, "etappen": ()}
+    
+        orange = _trip(monkeypatch, "skitouren", snow_depth_cm=25)
+>       assert _sd_stufen(orange["html"]) == {"orange"}, (
+            f"Vorbedingung: Schneehöhe 25 cm in der Mail orange: {_sd_zellen(orange['html'])}")
+E       AssertionError: Vorbedingung: Schneehöhe 25 cm in der Mail orange: {'08': ('25', 'ungetoent'), '09': ('25', 'ungetoent'), '10': ('25', 'ungetoent'), '11': ('25', 'ungetoent'), '12': ('25', 'ungetoent')}
+E       assert {'ungetoent'} == {'orange'}
+E         
+E         Extra items in the left set:
+E         'ungetoent'
+E         Extra items in the right set:
+E         'orange'
+E         Use -v to get more diff
+
+tests/tdd/test_2799_s7a3a_schneehoehe.py:478: AssertionError
+________________ test_ac10_zwei_nutzer_skitouren_und_allgemein _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110369d30>
+
+    def test_ac10_zwei_nutzer_skitouren_und_allgemein(monkeypatch):
+        """AC-10: Nutzer A (Skitouren) und B (Allgemein), beide 25 cm -> A orange,
+        B ungetoent; SMS bei beiden ``SD25``; je an die eigenen Empfaenger, keine
+        Kennung ``default``. RED heute: A ungetoent."""
+        aus_a, uid_a, mit_a = _senden(monkeypatch, _daten("skitouren", FOLGE_SD, trip_id="s7a3a-a"),
+                                      snow_depth_cm=25)
+        aus_b, uid_b, mit_b = _senden(monkeypatch, _daten("allgemein", FOLGE_SD, trip_id="s7a3a-b"),
+                                      snow_depth_cm=25)
+        assert uid_a != uid_b and "default" not in (uid_a, uid_b), (uid_a, uid_b)
+        assert mit_a.empfaenger("email") == [f"{uid_a}@example.invalid"], mit_a
+        assert mit_b.empfaenger("email") == [f"{uid_b}@example.invalid"], mit_b
+        fehler = []
+        if _sd_stufen(aus_a["html"]) != {"orange"}:
+            fehler.append(f"A (Skitouren): {_sd_zellen(aus_a['html'])} statt orange")
+        if _sd_stufen(aus_b["html"]) != {"ungetoent"}:
+            fehler.append(f"B (Allgemein): {_sd_zellen(aus_b['html'])} statt ungetönt")
+        if "@" not in _tg_zeile(aus_a["telegram"], "SD"):
+            fehler.append(f"A Telegram ohne Marke: {_tg_zeile(aus_a['telegram'], 'SD')!r}")
+        if "@" in _tg_zeile(aus_b["telegram"], "SD"):
+            fehler.append(f"B Telegram mit Marke: {_tg_zeile(aus_b['telegram'], 'SD')!r}")
+        if _sd_sms(aus_a) != "25" or _sd_sms(aus_b) != "25":
+            fehler.append(f"SMS A {aus_a['sms']!r} / B {aus_b['sms']!r}: beide SD25 erwartet")
+>       assert not fehler, "AC-10 zwei Nutzer:\n" + "\n".join(fehler)
+E       AssertionError: AC-10 zwei Nutzer:
+E         A (Skitouren): {'08': ('25', 'ungetoent'), '09': ('25', 'ungetoent'), '10': ('25', 'ungetoent'), '11': ('25', 'ungetoent'), '12': ('25', 'ungetoent')} statt orange
+E         A Telegram ohne Marke: 'SD 25'
+E       assert not ["A (Skitouren): {'08': ('25', 'ungetoent'), '09': ('25', 'ungetoent'), '10': ('25', 'ungetoent'), '11': ('25', 'ungetoent'), '12': ('25', 'ungetoent')} statt orange", "A Telegram ohne Marke: 'SD 25'"]
+
+tests/tdd/test_2799_s7a3a_schneehoehe.py:515: AssertionError
+___________________ test_ac11_paritaet_trip_und_orte_orange ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1103905f0>
+
+    def test_ac11_paritaet_trip_und_orte_orange(monkeypatch):
+        """AC-11: Skitouren, 25 cm -> Trip-Mail orange, Telegram mit Marke,
+        SMS = Premium-SMS ``SD25``, Orte-Uebersicht orange, Orte-SMS ``SD25``.
+        RED heute: Mail und Orte-Uebersicht ungetoent, Telegram ohne Marke."""
+        trip = _trip(monkeypatch, "skitouren", snow_depth_cm=25)
+        orte = _orte("skitouren", sd_tag=25, sd_stunde=25)
+        ist = {
+            "E-Mail Trip": "orange" if _sd_stufen(trip["html"]) == {"orange"} else str(_sd_zellen(trip["html"])),
+            "Telegram Trip": "Marke" if "@" in _tg_zeile(trip["telegram"], "SD") else "ohne Marke",
+            "SMS/Premium-SMS": _sd_sms(trip),
+            "E-Mail Orte": _orte_sd_uebersicht(orte),
+            "Orte-SMS": _orte_sd_sms(orte["sms"]),
+        }
+        soll = {"E-Mail Trip": "orange", "Telegram Trip": "Marke", "SMS/Premium-SMS": "25",
+                "E-Mail Orte": ["orange", "orange"], "Orte-SMS": ["25", "25"]}
+>       assert ist == soll, f"AC-11 Kanal-Parität: {ist} statt {soll}"
+E       AssertionError: AC-11 Kanal-Parität: {'E-Mail Trip': "{'08': ('25', 'ungetoent'), '09': ('25', 'ungetoent'), '10': ('25', 'ungetoent'), '11': ('25', 'ungetoent'), '12': ('25', 'ungetoent')}", 'Telegram Trip': 'ohne Marke', 'SMS/Premium-SMS': '25', 'E-Mail Orte': ['ungetoent', 'ungetoent'], 'Orte-SMS': ['25', '25']} statt {'E-Mail Trip': 'orange', 'Telegram Trip': 'Marke', 'SMS/Premium-SMS': '25', 'E-Mail Orte': ['orange', 'orange'], 'Orte-SMS': ['25', '25']}
+E       assert {'E-Mail Trip...etoent'], ...} == {'E-Mail Trip...orange'], ...}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'Telegram Trip': 'ohne Marke'} != {'Telegram Trip': 'Marke'}
+E         {'E-Mail Trip': "{'08': ('25', 'ungetoent'), '09': ('25', 'ungetoent'), '10': ('25', 'ungetoent'), '11': ('25', 'ungetoent'), '12': ('25', 'ungetoent')}"} != {'E-Mail Trip': 'orange'}
+E         {'E-Mail Orte': ['ungetoent', 'ungetoent']} != {'E-Mail Orte': ['orange', 'orange']}
+E         Use -v to get more diff
+
+tests/tdd/test_2799_s7a3a_schneehoehe.py:542: AssertionError
+__________ test_ac13_schneehoehe_in_ampel_leser_ohne_bestandsausnahme __________
+
+    def test_ac13_schneehoehe_in_ampel_leser_ohne_bestandsausnahme():
+        """AC-13: ``snow_depth`` ist in ``AMPEL_LESER``, die Bestandsausnahmen
+        bleiben die von S7a2 (keine neue Ausnahme). RED heute: fehlt."""
+        from app.ampel import AMPEL_BESTANDSAUSNAHMEN, AMPEL_LESER
+    
+>       assert "snow_depth" in AMPEL_LESER, sorted(AMPEL_LESER)
+E       AssertionError: ['cloud_low', 'cloud_total', 'dewpoint', 'fresh_snow', 'gust', 'precipitation', ...]
+E       assert 'snow_depth' in frozenset({'cloud_low', 'cloud_total', 'dewpoint', 'fresh_snow', 'gust', 'precipitation', ...})
+
+tests/tdd/test_2799_s7a3a_schneehoehe.py:577: AssertionError
+___________ test_ac13_schneehoehe_gefaerbt_je_stelle[stundentabelle] ___________
+
+stelle = 'stundentabelle'
+
+    @pytest.mark.parametrize("stelle", ["stundentabelle", "orte_uebersicht", "sms", "telegram_stunde"])
+    def test_ac13_schneehoehe_gefaerbt_je_stelle(stelle):
+        """AC-13: Schneehoehe an Stundentabelle, Orte-Uebersicht, SMS und
+        Telegram-Stunde gefaerbt; die gefaerbte Menge je Stelle bleibt
+        ``AMPEL_LESER`` minus Bestandsausnahme. RED heute: nicht gefaerbt."""
+        from app.ampel import AMPEL_LESER, faerbt_an
+    
+>       assert faerbt_an(stelle, "snow_depth"), f"Stelle {stelle} färbt die Schneehöhe nicht"
+E       AssertionError: Stelle stundentabelle färbt die Schneehöhe nicht
+E       assert False
+E        +  where False = <function faerbt_an at 0x109ae8400>('stundentabelle', 'snow_depth')
+
+tests/tdd/test_2799_s7a3a_schneehoehe.py:588: AssertionError
+__________ test_ac13_schneehoehe_gefaerbt_je_stelle[orte_uebersicht] ___________
+
+stelle = 'orte_uebersicht'
+
+    @pytest.mark.parametrize("stelle", ["stundentabelle", "orte_uebersicht", "sms", "telegram_stunde"])
+    def test_ac13_schneehoehe_gefaerbt_je_stelle(stelle):
+        """AC-13: Schneehoehe an Stundentabelle, Orte-Uebersicht, SMS und
+        Telegram-Stunde gefaerbt; die gefaerbte Menge je Stelle bleibt
+        ``AMPEL_LESER`` minus Bestandsausnahme. RED heute: nicht gefaerbt."""
+        from app.ampel import AMPEL_LESER, faerbt_an
+    
+>       assert faerbt_an(stelle, "snow_depth"), f"Stelle {stelle} färbt die Schneehöhe nicht"
+E       AssertionError: Stelle orte_uebersicht färbt die Schneehöhe nicht
+E       assert False
+E        +  where False = <function faerbt_an at 0x109ae8400>('orte_uebersicht', 'snow_depth')
+
+tests/tdd/test_2799_s7a3a_schneehoehe.py:588: AssertionError
+________________ test_ac13_schneehoehe_gefaerbt_je_stelle[sms] _________________
+
+stelle = 'sms'
+
+    @pytest.mark.parametrize("stelle", ["stundentabelle", "orte_uebersicht", "sms", "telegram_stunde"])
+    def test_ac13_schneehoehe_gefaerbt_je_stelle(stelle):
+        """AC-13: Schneehoehe an Stundentabelle, Orte-Uebersicht, SMS und
+        Telegram-Stunde gefaerbt; die gefaerbte Menge je Stelle bleibt
+        ``AMPEL_LESER`` minus Bestandsausnahme. RED heute: nicht gefaerbt."""
+        from app.ampel import AMPEL_LESER, faerbt_an
+    
+>       assert faerbt_an(stelle, "snow_depth"), f"Stelle {stelle} färbt die Schneehöhe nicht"
+E       AssertionError: Stelle sms färbt die Schneehöhe nicht
+E       assert False
+E        +  where False = <function faerbt_an at 0x109ae8400>('sms', 'snow_depth')
+
+tests/tdd/test_2799_s7a3a_schneehoehe.py:588: AssertionError
+__________ test_ac13_schneehoehe_gefaerbt_je_stelle[telegram_stunde] ___________
+
+stelle = 'telegram_stunde'
+
+    @pytest.mark.parametrize("stelle", ["stundentabelle", "orte_uebersicht", "sms", "telegram_stunde"])
+    def test_ac13_schneehoehe_gefaerbt_je_stelle(stelle):
+        """AC-13: Schneehoehe an Stundentabelle, Orte-Uebersicht, SMS und
+        Telegram-Stunde gefaerbt; die gefaerbte Menge je Stelle bleibt
+        ``AMPEL_LESER`` minus Bestandsausnahme. RED heute: nicht gefaerbt."""
+        from app.ampel import AMPEL_LESER, faerbt_an
+    
+>       assert faerbt_an(stelle, "snow_depth"), f"Stelle {stelle} färbt die Schneehöhe nicht"
+E       AssertionError: Stelle telegram_stunde färbt die Schneehöhe nicht
+E       assert False
+E        +  where False = <function faerbt_an at 0x109ae8400>('telegram_stunde', 'snow_depth')
+
+tests/tdd/test_2799_s7a3a_schneehoehe.py:588: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/feat-3431-klartext/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/feat-3431-klartext/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_2799_s7a3a_schneehoehe.py::test_ac1_trip_mail_schneehoehe_25_orange_ohne_pille
+FAILED tests/tdd/test_2799_s7a3a_schneehoehe.py::test_ac2_orte_mail_uebersicht_und_stunden_orange
+FAILED tests/tdd/test_2799_s7a3a_schneehoehe.py::test_ac3_telegram_trip_marke_an_stunde_des_minimums
+FAILED tests/tdd/test_2799_s7a3a_schneehoehe.py::test_ac3_telegram_trip_gleichbleibend_25_traegt_marke
+FAILED tests/tdd/test_2799_s7a3a_schneehoehe.py::test_ac5_wintersport_15_orange_alle_kanaele
+FAILED tests/tdd/test_2799_s7a3a_schneehoehe.py::test_ac5_wintersport_60_gruen_null_form
+FAILED tests/tdd/test_2799_s7a3a_schneehoehe.py::test_ac6_skitouren_60_gruen_null_form_alle_kanaele
+FAILED tests/tdd/test_2799_s7a3a_schneehoehe.py::test_ac6_orte_sms_skitouren_60_null_form
+FAILED tests/tdd/test_2799_s7a3a_schneehoehe.py::test_ac8_null_cm_trip_zelle_strich_aber_rot
+FAILED tests/tdd/test_2799_s7a3a_schneehoehe.py::test_ac8_null_cm_orte_rot - ...
+FAILED tests/tdd/test_2799_s7a3a_schneehoehe.py::test_ac9_validator_nimmt_schneehoehe_als_ampel_groesse
+FAILED tests/tdd/test_2799_s7a3a_schneehoehe.py::test_ac9_validator_besteht_echte_mail_und_erkennt_falsche_toenung
+FAILED tests/tdd/test_2799_s7a3a_schneehoehe.py::test_ac10_zwei_nutzer_skitouren_und_allgemein
+FAILED tests/tdd/test_2799_s7a3a_schneehoehe.py::test_ac11_paritaet_trip_und_orte_orange
+FAILED tests/tdd/test_2799_s7a3a_schneehoehe.py::test_ac13_schneehoehe_in_ampel_leser_ohne_bestandsausnahme
+FAILED tests/tdd/test_2799_s7a3a_schneehoehe.py::test_ac13_schneehoehe_gefaerbt_je_stelle[stundentabelle]
+FAILED tests/tdd/test_2799_s7a3a_schneehoehe.py::test_ac13_schneehoehe_gefaerbt_je_stelle[orte_uebersicht]
+FAILED tests/tdd/test_2799_s7a3a_schneehoehe.py::test_ac13_schneehoehe_gefaerbt_je_stelle[sms]
+FAILED tests/tdd/test_2799_s7a3a_schneehoehe.py::test_ac13_schneehoehe_gefaerbt_je_stelle[telegram_stunde]
+================== 19 failed, 10 passed, 2 warnings in 1.03s ===================
