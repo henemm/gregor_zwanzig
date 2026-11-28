@@ -109,7 +109,10 @@ describe('AC-6: Deutsch byte-gleich zum Ist-Stand vor der Umstellung (Golden gol
 			// #2794 Fix-Loop B4: die Karte „Wetter" zählt erst mit im Browser geladenen Vorlagen;
 			// im SSR-Golden steht „—". Die Zahl prüft shared/__tests__/s3a2794_teil4b_befunde.test.ts.
 			'vergleich.hub.wertebereiche_kurz.one', 'vergleich.hub.wertebereiche_kurz.other',
-			'vergleich.hub.wertebereiche_lang.one', 'vergleich.hub.wertebereiche_lang.other']);
+			'vergleich.hub.wertebereiche_lang.one', 'vergleich.hub.wertebereiche_lang.other',
+			// #3009 AC-4: Ein-Ort-Fassung derselben Karte, im SSR-Golden ebenfalls „—"; Prüfung in
+			// shared/__tests__/abnahme3009_ein_ort_wertebereiche.test.ts.
+			'vergleich.hub.wertebereiche_lang_ein_ort.one', 'vergleich.hub.wertebereiche_lang_ein_ort.other']);
 			// #3276: 'vergleich.stundenverlauf.nicht_in_grundauswahl' entfiel mit CompareHourlyLayoutControls.
 		const fehlt: string[] = [];
 		for (const [k, de] of F10_ANKER) {

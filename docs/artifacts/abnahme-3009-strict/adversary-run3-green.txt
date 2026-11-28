@@ -1,0 +1,69 @@
+
+> frontend@0.0.1 test
+> node --import ./test-lib-loader.mjs --experimental-strip-types --experimental-test-module-mocks --test src/lib/components/shared/__tests__/abnahme3009_ein_ort_wertebereiche.test.ts
+
+TAP version 13
+# Subtest: \#3009 AC-4: Karte „Wetter" im Ein-Ort-Vergleich ohne Mehrzahlformulierung
+    # Subtest: DE, 1 Ort, 3 Metriken ⇒ „3 Metriken im Briefing für diesen Ort."
+    ok 1 - DE, 1 Ort, 3 Metriken ⇒ „3 Metriken im Briefing für diesen Ort."
+      ---
+      duration_ms: 1226.857424
+      type: 'test'
+      ...
+    # Subtest: DE, 1 Ort, 1 Metrik ⇒ echter Singular
+    ok 2 - DE, 1 Ort, 1 Metrik ⇒ echter Singular
+      ---
+      duration_ms: 7.562184
+      type: 'test'
+      ...
+    # Subtest: EN, 1 Ort, 3 Metriken ⇒ „3 metrics in the briefing for this location."
+    ok 3 - EN, 1 Ort, 3 Metriken ⇒ „3 metrics in the briefing for this location."
+      ---
+      duration_ms: 5.372482
+      type: 'test'
+      ...
+    # Subtest: EN, 1 Ort, 1 Metrik ⇒ echter Singular
+    ok 4 - EN, 1 Ort, 1 Metrik ⇒ echter Singular
+      ---
+      duration_ms: 6.764582
+      type: 'test'
+      ...
+    # Subtest: DE/EN, 3 Orte ⇒ bisheriger Text bleibt
+    ok 5 - DE/EN, 3 Orte ⇒ bisheriger Text bleibt
+      ---
+      duration_ms: 22.660821
+      type: 'test'
+      ...
+    # Subtest: 1 Ort in location_ids, aber nicht auflösbar (0 Orte in der Orte-Karte) ⇒ bisheriger Text
+    ok 6 - 1 Ort in location_ids, aber nicht auflösbar (0 Orte in der Orte-Karte) ⇒ bisheriger Text
+      ---
+      duration_ms: 8.416065
+      type: 'test'
+      ...
+    # Subtest: Eintrag ohne loc plus ein auflösbarer Ort ⇒ Ein-Ort-Text (Rohliste zählt nicht)
+    ok 7 - Eintrag ohne loc plus ein auflösbarer Ort ⇒ Ein-Ort-Text (Rohliste zählt nicht)
+      ---
+      duration_ms: 6.628394
+      type: 'test'
+      ...
+    # Subtest: zwei location_ids, nur eine auflösbar ⇒ Ein-Ort-Text (location_ids zählen nicht)
+    ok 8 - zwei location_ids, nur eine auflösbar ⇒ Ein-Ort-Text (location_ids zählen nicht)
+      ---
+      duration_ms: 5.876004
+      type: 'test'
+      ...
+    1..8
+ok 1 - \#3009 AC-4: Karte „Wetter" im Ein-Ort-Vergleich ohne Mehrzahlformulierung
+  ---
+  duration_ms: 1291.533965
+  type: 'suite'
+  ...
+1..1
+# tests 8
+# suites 1
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1463.099046

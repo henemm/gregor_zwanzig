@@ -53,6 +53,9 @@ export const F10_ANKER: [schluessel: string, de: string, en: string][] = [
 	['vergleich.hub.wertebereiche_kurz.other', '<count> Metriken im Briefing', '<count> metrics in the briefing'],
 	['vergleich.hub.wertebereiche_lang.one', '<count> Metrik im Briefing, für alle Orte nebeneinander. Kein Score, kein Ranking.', '<count> metric in the briefing, side by side for all locations. No score, no ranking.'],
 	['vergleich.hub.wertebereiche_lang.other', '<count> Metriken im Briefing, für alle Orte nebeneinander. Kein Score, kein Ranking.', '<count> metrics in the briefing, side by side for all locations. No score, no ranking.'],
+	// #3009 AC-4: Ein-Ort-Vergleich ohne Mehrzahlformulierung (Mockup-Sprache „für diesen Ort").
+	['vergleich.hub.wertebereiche_lang_ein_ort.one', '<count> Metrik im Briefing für diesen Ort.', '<count> metric in the briefing for this location.'],
+	['vergleich.hub.wertebereiche_lang_ein_ort.other', '<count> Metriken im Briefing für diesen Ort.', '<count> metrics in the briefing for this location.'],
 	['vergleich.hub.tabs_aria', 'Vergleich-Detail', 'Comparison details'],
 	['vergleich.hub.verglichene_orte', 'Verglichene Orte', 'Compared locations'],
 	['vergleich.hub.ziehen_sortieren', 'ziehen zum Sortieren', 'drag to sort'],

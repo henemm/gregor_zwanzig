@@ -1,0 +1,2492 @@
+
+> frontend@0.0.1 test
+> node --import ./test-lib-loader.mjs --experimental-strip-types --experimental-test-module-mocks --test src/lib/components/compare/__tests__/vergleich_hub_sprache.test.ts src/lib/components/shared/hub-uebersicht/__tests__/hub_uebersicht_aufloesung_2988.test.ts src/lib/components/shared/hub-uebersicht/__tests__/hub_uebersicht_modell.test.ts src/lib/components/shared/hub-uebersicht/__tests__/hub_uebersicht_verdrahtung_laufzeit.test.ts src/lib/components/shared/hub-uebersicht/__tests__/hub_uebersicht_vorlagenrang_2988.test.ts src/lib/components/shared/hub-uebersicht/__tests__/s3a2794_teil4b_karten_raster.test.ts src/lib/components/shared/hub-uebersicht/__tests__/s3a2794_teil4b_uebersicht.test.ts src/lib/components/shared/hub-uebersicht/__tests__/spiegel_entfernt_2988.test.ts src/lib/components/shared/hub-uebersicht/__tests__/vorlage_statt_profil_2796.test.ts src/lib/components/shared/hub-uebersicht/__tests__/wertebereiche_karte_2988.test.ts
+
+TAP version 13
+# (node:2642891) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: AC-6: Deutsch byte-gleich zum Ist-Stand vor der Umstellung (Golden golden-de)
+    # Subtest: hub_uebersicht.de.html
+    ok 1 - hub_uebersicht.de.html
+      ---
+      duration_ms: 20.853624
+      type: 'test'
+      ...
+    # Subtest: hub_orte.de.html
+    ok 2 - hub_orte.de.html
+      ---
+      duration_ms: 9.045981
+      type: 'test'
+      ...
+    # Subtest: hub_seite.de.html
+    ok 3 - hub_seite.de.html
+      ---
+      duration_ms: 40.428467
+      type: 'test'
+      ...
+    # Subtest: bausteine.de.html
+    ok 4 - bausteine.de.html
+      ---
+      duration_ms: 0.697129
+      type: 'test'
+      ...
+    # Subtest: ort_neu.de.html
+    ok 5 - ort_neu.de.html
+      ---
+      duration_ms: 5.051542
+      type: 'test'
+      ...
+    # Subtest: orte_schritt.de.html
+    ok 6 - orte_schritt.de.html
+      ---
+      duration_ms: 5.988251
+      type: 'test'
+      ...
+    # Subtest: anlegen_vergleich.de.html
+    ok 7 - anlegen_vergleich.de.html
+      ---
+      duration_ms: 17.082534
+      type: 'test'
+      ...
+    # Subtest: anlegen_orte.de.html
+    ok 8 - anlegen_orte.de.html
+      ---
+      duration_ms: 9.258731
+      type: 'test'
+      ...
+    # Subtest: anlegen_weiter.de.html
+    ok 9 - anlegen_weiter.de.html
+      ---
+      duration_ms: 36.177026
+      type: 'test'
+      ...
+    # Subtest: anlegen_toast.de.html
+    ok 10 - anlegen_toast.de.html
+      ---
+      duration_ms: 3.899081
+      type: 'test'
+      ...
+    # Subtest: funktionen.de.txt: Helfer, Aktivierungs-Karte, Uebersicht-Modell unveraendert (byte-gleich)
+    ok 11 - funktionen.de.txt: Helfer, Aktivierungs-Karte, Uebersicht-Modell unveraendert (byte-gleich)
+      ---
+      duration_ms: 3.405001
+      type: 'test'
+      ...
+    # Subtest: Messaufbau: Golden enthaelt die deutschen Texte der Flaechen
+    ok 12 - Messaufbau: Golden enthaelt die deutschen Texte der Flaechen
+      ---
+      duration_ms: 3.044781
+      type: 'test'
+      ...
+    # Subtest: Messaufbau: jeder deutsche Anker-Text (Festteile) steht im Golden oder in der Funktionstabelle
+    ok 13 - Messaufbau: jeder deutsche Anker-Text (Festteile) steht im Golden oder in der Funktionstabelle
+      ---
+      duration_ms: 9.794422
+      type: 'test'
+      ...
+    1..13
+ok 1 - AC-6: Deutsch byte-gleich zum Ist-Stand vor der Umstellung (Golden golden-de)
+  ---
+  duration_ms: 165.736874
+  type: 'suite'
+  ...
+# Subtest: AC-1: Ortsvergleich-Hub englisch, Namen unveraendert, Aktionen wie im Trip-Hub
+    # Subtest: Uebersicht und Seite: Kennzahlen, Karten, Kopf englisch (erst de, dann ohne Neuladen en)
+    ok 1 - Uebersicht und Seite: Kennzahlen, Karten, Kopf englisch (erst de, dann ohne Neuladen en)
+      ---
+      duration_ms: 25.861446
+      type: 'test'
+      ...
+    # Subtest: Reiterleiste: Kennungen gleich, Namen englisch wie im Trip-Hub (aktionen.reiter.*)
+    ok 2 - Reiterleiste: Kennungen gleich, Namen englisch wie im Trip-Hub (aktionen.reiter.*)
+      ---
+      duration_ms: 2.301541
+      type: 'test'
+      ...
+    # Subtest: Edit/Delete/Pause tragen im Vergleich denselben Text wie im Trip (gleicher Schluessel)
+    ok 3 - Edit/Delete/Pause tragen im Vergleich denselben Text wie im Trip (gleicher Schluessel)
+      ---
+      duration_ms: 1.561161
+      type: 'test'
+      ...
+    # Subtest: Fehler ohne Server-Text: Seite haelt nur Schluessel/Flag, Text entsteht beim Rendern
+    ok 4 - Fehler ohne Server-Text: Seite haelt nur Schluessel/Flag, Text entsteht beim Rendern
+      ---
+      duration_ms: 1.6353
+      type: 'test'
+      ...
+    # Subtest: Meldungen ohne Server-Text: Schluessel wird beim Rendern aufgeloest (Seite, Orte-Schritt, Neuer Ort)
+    ok 5 - Meldungen ohne Server-Text: Schluessel wird beim Rendern aufgeloest (Seite, Orte-Schritt, Neuer Ort)
+      ---
+      duration_ms: 9.122851
+      type: 'test'
+      ...
+    # Subtest: Anlegen-Toast (mobil): Sperr-Hinweis aus der Anlege-Kette, beim Rendern aufgeloest
+    ok 6 - Anlegen-Toast (mobil): Sperr-Hinweis aus der Anlege-Kette, beim Rendern aufgeloest
+      ---
+      duration_ms: 0.996111
+      type: 'test'
+      ...
+    1..6
+ok 2 - AC-1: Ortsvergleich-Hub englisch, Namen unveraendert, Aktionen wie im Trip-Hub
+  ---
+  duration_ms: 41.694228
+  type: 'suite'
+  ...
+# Subtest: AC-2: Compare-Helfer in Deutsch und Englisch (Eingabe -> Ausgabe)
+    # Subtest: presetScheduleLabel daily 7–9
+    ok 1 - presetScheduleLabel daily 7–9
+      ---
+      duration_ms: 0.269519
+      type: 'test'
+      ...
+    # Subtest: presetScheduleLabel weekly
+    ok 2 - presetScheduleLabel weekly
+      ---
+      duration_ms: 0.10201
+      type: 'test'
+      ...
+    # Subtest: presetScheduleLabel manual
+    ok 3 - presetScheduleLabel manual
+      ---
+      duration_ms: 0.09666
+      type: 'test'
+      ...
+    # Subtest: presetTileScheduleLabel daily
+    ok 4 - presetTileScheduleLabel daily
+      ---
+      duration_ms: 0.13164
+      type: 'test'
+      ...
+    # Subtest: presetTileScheduleLabel weekly Mo
+    ok 5 - presetTileScheduleLabel weekly Mo
+      ---
+      duration_ms: 0.10711
+      type: 'test'
+      ...
+    # Subtest: presetTileScheduleLabel weekly So
+    ok 6 - presetTileScheduleLabel weekly So
+      ---
+      duration_ms: 0.11331
+      type: 'test'
+      ...
+    # Subtest: presetTileScheduleLabel manual
+    ok 7 - presetTileScheduleLabel manual
+      ---
+      duration_ms: 0.08352
+      type: 'test'
+      ...
+    # Subtest: presetLocationsLabel 3
+    ok 8 - presetLocationsLabel 3
+      ---
+      duration_ms: 0.08563
+      type: 'test'
+      ...
+    # Subtest: presetLocationsLabel 1
+    ok 9 - presetLocationsLabel 1
+      ---
+      duration_ms: 0.15723
+      type: 'test'
+      ...
+    # Subtest: relativeLastSent heute
+    ok 10 - relativeLastSent heute
+      ---
+      duration_ms: 0.160291
+      type: 'test'
+      ...
+    # Subtest: relativeLastSent gestern
+    ok 11 - relativeLastSent gestern
+      ---
+      duration_ms: 0.123391
+      type: 'test'
+      ...
+    # Subtest: relativeLastSent Montag
+    ok 12 - relativeLastSent Montag
+      ---
+      duration_ms: 0.10104
+      type: 'test'
+      ...
+    # Subtest: relativeLastSent 1 Woche
+    ok 13 - relativeLastSent 1 Woche
+      ---
+      duration_ms: 0.104819
+      type: 'test'
+      ...
+    # Subtest: relativeLastSent 2 Wochen
+    ok 14 - relativeLastSent 2 Wochen
+      ---
+      duration_ms: 0.13519
+      type: 'test'
+      ...
+    # Subtest: formatLastSent leer
+    ok 15 - formatLastSent leer
+      ---
+      duration_ms: 0.10795
+      type: 'test'
+      ...
+    # Subtest: formatLastSent Datum
+    ok 16 - formatLastSent Datum
+      ---
+      duration_ms: 0.22204
+      type: 'test'
+      ...
+    # Subtest: formatNextSend null
+    ok 17 - formatNextSend null
+      ---
+      duration_ms: 0.09477
+      type: 'test'
+      ...
+    # Subtest: formatNextSend Datum
+    ok 18 - formatNextSend Datum
+      ---
+      duration_ms: 0.09054
+      type: 'test'
+      ...
+    # Subtest: presetProfileLabel wintersport
+    ok 19 - presetProfileLabel wintersport
+      ---
+      duration_ms: 0.081361
+      type: 'test'
+      ...
+    # Subtest: presetBriefingTimesLabel
+    ok 20 - presetBriefingTimesLabel
+      ---
+      duration_ms: 0.078299
+      type: 'test'
+      ...
+    # Subtest: Status-Pille und Aktivierungs-Karte je Sprache
+    ok 21 - Status-Pille und Aktivierungs-Karte je Sprache
+      ---
+      duration_ms: 0.458739
+      type: 'test'
+      ...
+    1..21
+ok 3 - AC-2: Compare-Helfer in Deutsch und Englisch (Eingabe -> Ausgabe)
+  ---
+  duration_ms: 3.289181
+  type: 'suite'
+  ...
+# Subtest: AC-3: Orte-Reiter, Orte-Schritt, Neuer Ort englisch; Nutzlast nur Ort-IDs
+    # Subtest: Orte-Reiter: Kopf, Zeilen, Leerfall, Hinzufuegen-Panel englisch; Reihenfolge der Orte gleich
+    ok 1 - Orte-Reiter: Kopf, Zeilen, Leerfall, Hinzufuegen-Panel englisch; Reihenfolge der Orte gleich
+      ---
+      duration_ms: 4.134612
+      type: 'test'
+      ...
+    # Subtest: Orte-Schritt und Neuer Ort: Hinweise, Platzhalter, Schaltflaechen englisch; Koordinaten gleich
+    ok 2 - Orte-Schritt und Neuer Ort: Hinweise, Platzhalter, Schaltflaechen englisch; Koordinaten gleich
+      ---
+      duration_ms: 8.449681
+      type: 'test'
+      ...
+    # Subtest: Hinzufuegen, Entfernen, Sortieren: PUT-Nutzlast nur `location_ids`, in en und de identisch
+    ok 3 - Hinzufuegen, Entfernen, Sortieren: PUT-Nutzlast nur `location_ids`, in en und de identisch
+      ---
+      duration_ms: 239.104167
+      type: 'test'
+      ...
+    1..3
+ok 4 - AC-3: Orte-Reiter, Orte-Schritt, Neuer Ort englisch; Nutzlast nur Ort-IDs
+  ---
+  duration_ms: 251.896459
+  type: 'suite'
+  ...
+# Subtest: AC-7: Groessennamen im Alarme-Reiter des Vergleichs (Register-Ergaenzung)
+    # Subtest: mitRegisterNamen + registerAusKatalog: unalertable Groessen englisch, ohne label_en deutsch
+    ok 1 - mitRegisterNamen + registerAusKatalog: unalertable Groessen englisch, ohne label_en deutsch
+      ---
+      duration_ms: 2.73614
+      type: 'test'
+      ...
+    # Subtest: Vorlage (?from=): Vorschlagsname in der Sprache des Nutzers
+    ok 2 - Vorlage (?from=): Vorschlagsname in der Sprache des Nutzers
+      ---
+      duration_ms: 1.455171
+      type: 'test'
+      ...
+    1..2
+ok 5 - AC-7: Groessennamen im Alarme-Reiter des Vergleichs (Register-Ergaenzung)
+  ---
+  duration_ms: 4.329042
+  type: 'suite'
+  ...
+# Subtest: AC-7: Anlege-Flaechen englisch
+    # Subtest: Anlegen: Texte englisch, ohne Profil-Kacheln (\#3198)
+    ok 1 - Anlegen: Texte englisch, ohne Profil-Kacheln (\#3198)
+      ---
+      duration_ms: 4.5832
+      type: 'test'
+      ...
+    # Subtest: Anlegen Orte/weiter: Reiter, Fortschritt, Schaltflaechen englisch; Plural exakt
+    ok 2 - Anlegen Orte/weiter: Reiter, Fortschritt, Schaltflaechen englisch; Plural exakt
+      ---
+      duration_ms: 23.855685
+      type: 'test'
+      ...
+    1..2
+ok 6 - AC-7: Anlege-Flaechen englisch
+  ---
+  duration_ms: 28.569756
+  type: 'suite'
+  ...
+# Subtest: AC-4: zwei Nutzer, zwei Sprachen, eigener Vergleich, sprachunabhaengige Nutzlast
+    # Subtest: A englisch, B deutsch; jeder nur eigener Vergleich (fremder 404 in eigener Sprache); Nutzlast ohne Anzeigetexte
+    ok 1 - A englisch, B deutsch; jeder nur eigener Vergleich (fremder 404 in eigener Sprache); Nutzlast ohne Anzeigetexte
+      ---
+      duration_ms: 103.08136
+      type: 'test'
+      ...
+    1..1
+ok 7 - AC-4: zwei Nutzer, zwei Sprachen, eigener Vergleich, sprachunabhaengige Nutzlast
+  ---
+  duration_ms: 103.23653
+  type: 'suite'
+  ...
+# Subtest: Anker: jeder F10-Katalogwert ist als festes de/en-Literal verankert
+    # Subtest: aktionen.uebersicht.status
+    ok 1 - aktionen.uebersicht.status
+      ---
+      duration_ms: 0.75026
+      type: 'test'
+      ...
+    # Subtest: aktionen.uebersicht.briefings
+    ok 2 - aktionen.uebersicht.briefings
+      ---
+      duration_ms: 0.05844
+      type: 'test'
+      ...
+    # Subtest: aktionen.uebersicht.zuletzt_raus
+    ok 3 - aktionen.uebersicht.zuletzt_raus
+      ---
+      duration_ms: 0.04219
+      type: 'test'
+      ...
+    # Subtest: aktionen.uebersicht.noch_nicht_geplant
+    ok 4 - aktionen.uebersicht.noch_nicht_geplant
+      ---
+      duration_ms: 0.03936
+      type: 'test'
+      ...
+    # Subtest: aktionen.uebersicht.nicht_geplant
+    ok 5 - aktionen.uebersicht.nicht_geplant
+      ---
+      duration_ms: 0.041031
+      type: 'test'
+      ...
+    # Subtest: aktionen.uebersicht.uhrzeiten_festlegen
+    ok 6 - aktionen.uebersicht.uhrzeiten_festlegen
+      ---
+      duration_ms: 0.037779
+      type: 'test'
+      ...
+    # Subtest: aktionen.uebersicht.aktivierung_offen
+    ok 7 - aktionen.uebersicht.aktivierung_offen
+      ---
+      duration_ms: 0.03629
+      type: 'test'
+      ...
+    # Subtest: aktionen.uebersicht.briefings_zeiten
+    ok 8 - aktionen.uebersicht.briefings_zeiten
+      ---
+      duration_ms: 0.130499
+      type: 'test'
+      ...
+    # Subtest: aktionen.uebersicht.briefings_naechster
+    ok 9 - aktionen.uebersicht.briefings_naechster
+      ---
+      duration_ms: 0.056461
+      type: 'test'
+      ...
+    # Subtest: vergleich.zeitplan.taeglich
+    ok 10 - vergleich.zeitplan.taeglich
+      ---
+      duration_ms: 0.146891
+      type: 'test'
+      ...
+    # Subtest: vergleich.zeitplan.woechentlich
+    ok 11 - vergleich.zeitplan.woechentlich
+      ---
+      duration_ms: 0.08645
+      type: 'test'
+      ...
+    # Subtest: vergleich.zeitplan.manuell
+    ok 12 - vergleich.zeitplan.manuell
+      ---
+      duration_ms: 0.052641
+      type: 'test'
+      ...
+    # Subtest: vergleich.zeitplan.kachel_taeglich
+    ok 13 - vergleich.zeitplan.kachel_taeglich
+      ---
+      duration_ms: 0.058429
+      type: 'test'
+      ...
+    # Subtest: vergleich.zeitplan.kachel_taeglich_kurz
+    ok 14 - vergleich.zeitplan.kachel_taeglich_kurz
+      ---
+      duration_ms: 0.072339
+      type: 'test'
+      ...
+    # Subtest: vergleich.zeitplan.kachel_woechentlich
+    ok 15 - vergleich.zeitplan.kachel_woechentlich
+      ---
+      duration_ms: 0.03793
+      type: 'test'
+      ...
+    # Subtest: vergleich.relativ.gestern
+    ok 16 - vergleich.relativ.gestern
+      ---
+      duration_ms: 0.03393
+      type: 'test'
+      ...
+    # Subtest: vergleich.relativ.diese_woche
+    ok 17 - vergleich.relativ.diese_woche
+      ---
+      duration_ms: 0.032431
+      type: 'test'
+      ...
+    # Subtest: vergleich.relativ.wochen.one
+    ok 18 - vergleich.relativ.wochen.one
+      ---
+      duration_ms: 0.047059
+      type: 'test'
+      ...
+    # Subtest: vergleich.relativ.wochen.other
+    ok 19 - vergleich.relativ.wochen.other
+      ---
+      duration_ms: 0.038471
+      type: 'test'
+      ...
+    # Subtest: vergleich.relativ.noch_kein_versand
+    ok 20 - vergleich.relativ.noch_kein_versand
+      ---
+      duration_ms: 0.034751
+      type: 'test'
+      ...
+    # Subtest: vergleich.aktivierung.aktiv_text
+    ok 21 - vergleich.aktivierung.aktiv_text
+      ---
+      duration_ms: 0.04786
+      type: 'test'
+      ...
+    # Subtest: vergleich.aktivierung.pausiert_text
+    ok 22 - vergleich.aktivierung.pausiert_text
+      ---
+      duration_ms: 0.04459
+      type: 'test'
+      ...
+    # Subtest: vergleich.aktivierung.entwurf_text
+    ok 23 - vergleich.aktivierung.entwurf_text
+      ---
+      duration_ms: 0.034659
+      type: 'test'
+      ...
+    # Subtest: aktionen.kopf.aktivieren
+    ok 24 - aktionen.kopf.aktivieren
+      ---
+      duration_ms: 0.03393
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.laeuft_autom
+    ok 25 - vergleich.hub.laeuft_autom
+      ---
+      duration_ms: 0.033849
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.laeuft_automatisch
+    ok 26 - vergleich.hub.laeuft_automatisch
+      ---
+      duration_ms: 0.055471
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.entwurf
+    ok 27 - vergleich.hub.entwurf
+      ---
+      duration_ms: 0.037129
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.kandidaten.one
+    ok 28 - vergleich.hub.kandidaten.one
+      ---
+      duration_ms: 0.06937
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.kandidaten.other
+    ok 29 - vergleich.hub.kandidaten.other
+      ---
+      duration_ms: 0.045951
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.weitere
+    ok 30 - vergleich.hub.weitere
+      ---
+      duration_ms: 0.047479
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.wertebereiche_kurz.one
+    ok 31 - vergleich.hub.wertebereiche_kurz.one
+      ---
+      duration_ms: 0.04193
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.wertebereiche_kurz.other
+    ok 32 - vergleich.hub.wertebereiche_kurz.other
+      ---
+      duration_ms: 0.036221
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.wertebereiche_lang.one
+    ok 33 - vergleich.hub.wertebereiche_lang.one
+      ---
+      duration_ms: 0.03621
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.wertebereiche_lang.other
+    ok 34 - vergleich.hub.wertebereiche_lang.other
+      ---
+      duration_ms: 0.037859
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.wertebereiche_lang_ein_ort.one
+    ok 35 - vergleich.hub.wertebereiche_lang_ein_ort.one
+      ---
+      duration_ms: 0.035531
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.wertebereiche_lang_ein_ort.other
+    ok 36 - vergleich.hub.wertebereiche_lang_ein_ort.other
+      ---
+      duration_ms: 0.034979
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.tabs_aria
+    ok 37 - vergleich.hub.tabs_aria
+      ---
+      duration_ms: 0.03454
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.verglichene_orte
+    ok 38 - vergleich.hub.verglichene_orte
+      ---
+      duration_ms: 0.03785
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.ziehen_sortieren
+    ok 39 - vergleich.hub.ziehen_sortieren
+      ---
+      duration_ms: 0.05863
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.kopf.orte_erklaer
+    ok 40 - vergleich.hub.kopf.orte_erklaer
+      ---
+      duration_ms: 0.059201
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.kopf.ort_hinzufuegen
+    ok 41 - vergleich.hub.kopf.ort_hinzufuegen
+      ---
+      duration_ms: 0.03393
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.ort_name
+    ok 42 - vergleich.hub.ort_name
+      ---
+      duration_ms: 0.038961
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.ort_gruppe_hoehe
+    ok 43 - vergleich.hub.ort_gruppe_hoehe
+      ---
+      duration_ms: 0.04675
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.ort_entfernen
+    ok 44 - vergleich.hub.ort_entfernen
+      ---
+      duration_ms: 0.034371
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.keine_orte
+    ok 45 - vergleich.hub.keine_orte
+      ---
+      duration_ms: 0.06256
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.keine_weiteren
+    ok 46 - vergleich.hub.keine_weiteren
+      ---
+      duration_ms: 0.033899
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.laufzeit_ueberschritten
+    ok 47 - vergleich.hub.laufzeit_ueberschritten
+      ---
+      duration_ms: 0.03594
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.setup_abschliessen
+    ok 48 - vergleich.hub.setup_abschliessen
+      ---
+      duration_ms: 0.033579
+      type: 'test'
+      ...
+    # Subtest: vergleich.hub.nicht_gefunden
+    ok 49 - vergleich.hub.nicht_gefunden
+      ---
+      duration_ms: 0.033271
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.weitere
+    ok 50 - vergleich.orte.weitere
+      ---
+      duration_ms: 0.03205
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.min_erforderlich
+    ok 51 - vergleich.orte.min_erforderlich
+      ---
+      duration_ms: 0.03184
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.passt
+    ok 52 - vergleich.orte.passt
+      ---
+      duration_ms: 0.0305
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.viel
+    ok 53 - vergleich.orte.viel
+      ---
+      duration_ms: 0.033349
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.min_kurz
+    ok 54 - vergleich.orte.min_kurz
+      ---
+      duration_ms: 0.03181
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.viel_kurz
+    ok 55 - vergleich.orte.viel_kurz
+      ---
+      duration_ms: 0.03089
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.format_unbekannt
+    ok 56 - vergleich.orte.format_unbekannt
+      ---
+      duration_ms: 0.03209
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.fehler_hinzufuegen
+    ok 57 - vergleich.orte.fehler_hinzufuegen
+      ---
+      duration_ms: 0.032519
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.neuen_ort
+    ok 58 - vergleich.orte.neuen_ort
+      ---
+      duration_ms: 0.033341
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.smart_import
+    ok 59 - vergleich.orte.smart_import
+      ---
+      duration_ms: 0.03315
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.import_platzhalter
+    ok 60 - vergleich.orte.import_platzhalter
+      ---
+      duration_ms: 0.03143
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.aufloesen
+    ok 61 - vergleich.orte.aufloesen
+      ---
+      duration_ms: 0.03309
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.manuell
+    ok 62 - vergleich.orte.manuell
+      ---
+      duration_ms: 0.03613
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.breitengrad
+    ok 63 - vergleich.orte.breitengrad
+      ---
+      duration_ms: 0.059429
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.laengengrad
+    ok 64 - vergleich.orte.laengengrad
+      ---
+      duration_ms: 0.03724
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.wird_hinzugefuegt
+    ok 65 - vergleich.orte.wird_hinzugefuegt
+      ---
+      duration_ms: 0.03287
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.hinzufuegen
+    ok 66 - vergleich.orte.hinzufuegen
+      ---
+      duration_ms: 0.032781
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.erkannt
+    ok 67 - vergleich.orte.erkannt
+      ---
+      duration_ms: 0.037978
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.name_platzhalter
+    ok 68 - vergleich.orte.name_platzhalter
+      ---
+      duration_ms: 0.03253
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.zum_vergleich
+    ok 69 - vergleich.orte.zum_vergleich
+      ---
+      duration_ms: 0.03254
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.im_vergleich
+    ok 70 - vergleich.orte.im_vergleich
+      ---
+      duration_ms: 0.03741
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.noch_keine
+    ok 71 - vergleich.orte.noch_keine
+      ---
+      duration_ms: 0.03014
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.links_oder_unten
+    ok 72 - vergleich.orte.links_oder_unten
+      ---
+      duration_ms: 0.031521
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.aus_gespeicherten
+    ok 73 - vergleich.orte.aus_gespeicherten
+      ---
+      duration_ms: 0.0323
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.keine_gespeichert
+    ok 74 - vergleich.orte.keine_gespeichert
+      ---
+      duration_ms: 0.03267
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.keine_gewaehlt
+    ok 75 - vergleich.orte.keine_gewaehlt
+      ---
+      duration_ms: 0.02987
+      type: 'test'
+      ...
+    # Subtest: vergleich.orte.aus_bibliothek
+    ok 76 - vergleich.orte.aus_bibliothek
+      ---
+      duration_ms: 0.03263
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.modul
+    ok 77 - vergleich.ort.modul
+      ---
+      duration_ms: 0.032701
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.import_hinweis
+    ok 78 - vergleich.ort.import_hinweis
+      ---
+      duration_ms: 0.03086
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.verortung
+    ok 79 - vergleich.ort.verortung
+      ---
+      duration_ms: 0.030661
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.import_platzhalter
+    ok 80 - vergleich.ort.import_platzhalter
+      ---
+      duration_ms: 0.034129
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.erkannt_quelle
+    ok 81 - vergleich.ort.erkannt_quelle
+      ---
+      duration_ms: 0.044471
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.format_komoot
+    ok 82 - vergleich.ort.format_komoot
+      ---
+      duration_ms: 0.03224
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.format_dms
+    ok 83 - vergleich.ort.format_dms
+      ---
+      duration_ms: 0.04177
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.format_dezimal
+    ok 84 - vergleich.ort.format_dezimal
+      ---
+      duration_ms: 0.04162
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.format_gpx
+    ok 85 - vergleich.ort.format_gpx
+      ---
+      duration_ms: 0.04231
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.format_gpx_beispiel
+    ok 86 - vergleich.ort.format_gpx_beispiel
+      ---
+      duration_ms: 0.033671
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.erkannt_vorschau
+    ok 87 - vergleich.ort.erkannt_vorschau
+      ---
+      duration_ms: 0.0613
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.quelle
+    ok 88 - vergleich.ort.quelle
+      ---
+      duration_ms: 0.053281
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.hoehe_dem
+    ok 89 - vergleich.ort.hoehe_dem
+      ---
+      duration_ms: 0.032269
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.hoehe_wert
+    ok 90 - vergleich.ort.hoehe_wert
+      ---
+      duration_ms: 0.03973
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.zeitzone
+    ok 91 - vergleich.ort.zeitzone
+      ---
+      duration_ms: 0.032508
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.land_region
+    ok 92 - vergleich.ort.land_region
+      ---
+      duration_ms: 0.03028
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.benennung
+    ok 93 - vergleich.ort.benennung
+      ---
+      duration_ms: 0.03619
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.eindeutiger_name
+    ok 94 - vergleich.ort.eindeutiger_name
+      ---
+      duration_ms: 0.0314
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.name_beispiel
+    ok 95 - vergleich.ort.name_beispiel
+      ---
+      duration_ms: 0.032039
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.gruppe_optional
+    ok 96 - vergleich.ort.gruppe_optional
+      ---
+      duration_ms: 0.02998
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.neue_gruppe_tippen
+    ok 97 - vergleich.ort.neue_gruppe_tippen
+      ---
+      duration_ms: 0.03374
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.brille
+    ok 98 - vergleich.ort.brille
+      ---
+      duration_ms: 0.168782
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.brille_frage
+    ok 99 - vergleich.ort.brille_frage
+      ---
+      duration_ms: 0.033249
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.kandidat_vormerken
+    ok 100 - vergleich.ort.kandidat_vormerken
+      ---
+      duration_ms: 0.02963
+      type: 'test'
+      ...
+    # Subtest: vergleich.ort.speichern
+    ok 101 - vergleich.ort.speichern
+      ---
+      duration_ms: 0.029349
+      type: 'test'
+      ...
+    # Subtest: vergleich.gruppe.kein_profil
+    ok 102 - vergleich.gruppe.kein_profil
+      ---
+      duration_ms: 0.048871
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.neuer_vergleich
+    ok 103 - vergleich.neu.neuer_vergleich
+      ---
+      duration_ms: 0.039591
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.bereit_titel
+    ok 104 - vergleich.neu.bereit_titel
+      ---
+      duration_ms: 0.030811
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.bereit_zeile.one
+    ok 105 - vergleich.neu.bereit_zeile.one
+      ---
+      duration_ms: 0.045
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.bereit_zeile.other
+    ok 106 - vergleich.neu.bereit_zeile.other
+      ---
+      duration_ms: 0.0341
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.bereit_text
+    ok 107 - vergleich.neu.bereit_text
+      ---
+      duration_ms: 0.03545
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.alarme_zum_aktivieren_punkt
+    ok 108 - vergleich.neu.alarme_zum_aktivieren_punkt
+      ---
+      duration_ms: 0.028929
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.alarme_zum_aktivieren
+    ok 109 - vergleich.neu.alarme_zum_aktivieren
+      ---
+      duration_ms: 0.02911
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.aktivieren
+    ok 110 - vergleich.neu.aktivieren
+      ---
+      duration_ms: 0.031591
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.eckdaten
+    ok 111 - vergleich.neu.eckdaten
+      ---
+      duration_ms: 0.03643
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.name
+    ok 112 - vergleich.neu.name
+      ---
+      duration_ms: 0.031261
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.name_hinweis
+    ok 113 - vergleich.neu.name_hinweis
+      ---
+      duration_ms: 0.071851
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.name_beispiel
+    ok 114 - vergleich.neu.name_beispiel
+      ---
+      duration_ms: 0.06283
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.optional_max
+    ok 115 - vergleich.neu.optional_max
+      ---
+      duration_ms: 0.03636
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.region_beispiel
+    ok 116 - vergleich.neu.region_beispiel
+      ---
+      duration_ms: 0.03165
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.aktivitaetsprofil
+    ok 117 - vergleich.neu.aktivitaetsprofil
+      ---
+      duration_ms: 0.065061
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.name_fehlt
+    ok 118 - vergleich.neu.name_fehlt
+      ---
+      duration_ms: 0.03854
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.orte_hinzufuegen
+    ok 119 - vergleich.neu.orte_hinzufuegen
+      ---
+      duration_ms: 0.032159
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.min_orte
+    ok 120 - vergleich.neu.min_orte
+      ---
+      duration_ms: 0.036271
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.wetter_metriken
+    ok 121 - vergleich.neu.wetter_metriken
+      ---
+      duration_ms: 0.08032
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.tab_gesperrt
+    ok 122 - vergleich.neu.tab_gesperrt
+      ---
+      duration_ms: 0.031379
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.name_eingeben
+    ok 123 - vergleich.neu.name_eingeben
+      ---
+      duration_ms: 0.028659
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.noch_orte.one
+    ok 124 - vergleich.neu.noch_orte.one
+      ---
+      duration_ms: 0.04982
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.noch_orte.other
+    ok 125 - vergleich.neu.noch_orte.other
+      ---
+      duration_ms: 0.033569
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.ort_waehlen
+    ok 126 - vergleich.neu.ort_waehlen
+      ---
+      duration_ms: 0.03864
+      type: 'test'
+      ...
+    # Subtest: vergleich.neu.kopie
+    ok 127 - vergleich.neu.kopie
+      ---
+      duration_ms: 0.03613
+      type: 'test'
+      ...
+    # Subtest: statischer Gegencheck: vergleich.json = vergleich.anlegen.* (F9) + F10-Anker; aktionen.uebersicht.* verankert
+    ok 128 - statischer Gegencheck: vergleich.json = vergleich.anlegen.* (F9) + F10-Anker; aktionen.uebersicht.* verankert
+      ---
+      duration_ms: 0.680619
+      type: 'test'
+      ...
+    # Subtest: Plural exakt: Kandidaten, Wochen, fehlende Orte, Bereit-Zeile
+    ok 129 - Plural exakt: Kandidaten, Wochen, fehlende Orte, Bereit-Zeile
+      ---
+      duration_ms: 0.136321
+      type: 'test'
+      ...
+    1..129
+ok 8 - Anker: jeder F10-Katalogwert ist als festes de/en-Literal verankert
+  ---
+  duration_ms: 8.38503
+  type: 'suite'
+  ...
+# Subtest: AC-16 (\#2988 S4): Modell der Alarm-Zeile mit aufgelöster Ampel
+    # Subtest: messaufbau_vorlagen_unterscheiden_sich
+    ok 1 - messaufbau_vorlagen_unterscheiden_sich
+      ---
+      duration_ms: 505.159201
+      type: 'test'
+      ...
+    # Subtest: ohne_aufloesung_strich
+    ok 2 - ohne_aufloesung_strich
+      ---
+      duration_ms: 724.940873
+      type: 'test'
+      ...
+    # Subtest: zahl_gleich_reiter_wetter_nur_vorlage_a
+    ok 3 - zahl_gleich_reiter_wetter_nur_vorlage_a
+      ---
+      duration_ms: 0.66119
+      type: 'test'
+      ...
+    # Subtest: zahl_gleich_reiter_wetter_nur_vorlage_b
+    ok 4 - zahl_gleich_reiter_wetter_nur_vorlage_b
+      ---
+      duration_ms: 0.28533
+      type: 'test'
+      ...
+    # Subtest: zahl_gleich_reiter_wetter_vorlage_mit_abweichungen
+    ok 5 - zahl_gleich_reiter_wetter_vorlage_mit_abweichungen
+      ---
+      duration_ms: 63.679264
+      type: 'test'
+      ...
+    # Subtest: zahl_gleich_reiter_wetter_nur_preset_name
+    ok 6 - zahl_gleich_reiter_wetter_nur_preset_name
+      ---
+      duration_ms: 47.90164
+      type: 'test'
+      ...
+    # Subtest: zahl_gleich_reiter_wetter_nur_profil
+    ok 7 - zahl_gleich_reiter_wetter_nur_profil
+      ---
+      duration_ms: 33.992367
+      type: 'test'
+      ...
+    # Subtest: zahl_gleich_reiter_wetter_ohne_ampel_altbestand
+    ok 8 - zahl_gleich_reiter_wetter_ohne_ampel_altbestand
+      ---
+      duration_ms: 34.066737
+      type: 'test'
+      ...
+    # Subtest: zahl_gleich_reiter_wetter_ungueltige_ampel
+    ok 9 - zahl_gleich_reiter_wetter_ungueltige_ampel
+      ---
+      duration_ms: 25.239745
+      type: 'test'
+      ...
+    # Subtest: zahl_gleich_reiter_wetter_nie_eingestellt
+    ok 10 - zahl_gleich_reiter_wetter_nie_eingestellt
+      ---
+      duration_ms: 30.544816
+      type: 'test'
+      ...
+    # Subtest: zahl_folgt_der_hereingereichten_aufloesung
+    ok 11 - zahl_folgt_der_hereingereichten_aufloesung
+      ---
+      duration_ms: 372.460995
+      type: 'test'
+      ...
+    # Subtest: aktiv_ohne_aufloesung_wie_ohne_vorlagen
+    ok 12 - aktiv_ohne_aufloesung_wie_ohne_vorlagen
+      ---
+      duration_ms: 336.421937
+      type: 'test'
+      ...
+    # Subtest: aktiv_folgt_der_hereingereichten_aufloesung
+    ok 13 - aktiv_folgt_der_hereingereichten_aufloesung
+      ---
+      duration_ms: 759.382792
+      type: 'test'
+      ...
+    1..13
+ok 9 - AC-16 (\#2988 S4): Modell der Alarm-Zeile mit aufgelöster Ampel
+  ---
+  duration_ms: 2936.647172
+  type: 'suite'
+  ...
+# Subtest: AC-16 (\#2988 S4): Lademodul der Trip-Übersicht
+    # Subtest: oeffnen_ein_aufruf_mit_dem_eintrag_des_trips
+    ok 1 - oeffnen_ein_aufruf_mit_dem_eintrag_des_trips
+      ---
+      duration_ms: 14.501583
+      type: 'test'
+      ...
+    # Subtest: waehrend_der_abfrage_strich
+    ok 2 - waehrend_der_abfrage_strich
+      ---
+      duration_ms: 0.80336
+      type: 'test'
+      ...
+    # Subtest: scheitert_503_strich_und_nicht_aktiv
+    ok 3 - scheitert_503_strich_und_nicht_aktiv
+      ---
+      duration_ms: 0.57052
+      type: 'test'
+      ...
+    # Subtest: scheitert_netzfehler_strich_und_nicht_aktiv
+    ok 4 - scheitert_netzfehler_strich_und_nicht_aktiv
+      ---
+      duration_ms: 0.52635
+      type: 'test'
+      ...
+    # Subtest: scheitert_unbrauchbare_antwort_strich_und_nicht_aktiv
+    ok 5 - scheitert_unbrauchbare_antwort_strich_und_nicht_aktiv
+      ---
+      duration_ms: 0.494201
+      type: 'test'
+      ...
+    # Subtest: scheitert_antwort_ohne_ampel_strich_und_nicht_aktiv
+    ok 6 - scheitert_antwort_ohne_ampel_strich_und_nicht_aktiv
+      ---
+      duration_ms: 0.48
+      type: 'test'
+      ...
+    # Subtest: nach_fehler_wird_dieselbe_ampel_neu_angefragt
+    ok 7 - nach_fehler_wird_dieselbe_ampel_neu_angefragt
+      ---
+      duration_ms: 0.68837
+      type: 'test'
+      ...
+    # Subtest: aenderung_ampel_wird_neu_aufgeloest
+    ok 8 - aenderung_ampel_wird_neu_aufgeloest
+      ---
+      duration_ms: 580.548357
+      type: 'test'
+      ...
+    # Subtest: aenderung_preset_name_wird_neu_aufgeloest
+    ok 9 - aenderung_preset_name_wird_neu_aufgeloest
+      ---
+      duration_ms: 34.930927
+      type: 'test'
+      ...
+    # Subtest: aenderung_profil_wird_neu_aufgeloest
+    ok 10 - aenderung_profil_wird_neu_aufgeloest
+      ---
+      duration_ms: 33.354107
+      type: 'test'
+      ...
+    # Subtest: messaufbau_aenderung_der_ampel_aendert_die_zahl
+    ok 11 - messaufbau_aenderung_der_ampel_aendert_die_zahl
+      ---
+      duration_ms: 0.22072
+      type: 'test'
+      ...
+    # Subtest: gleiche_ampel_kein_neuer_aufruf
+    ok 12 - gleiche_ampel_kein_neuer_aufruf
+      ---
+      duration_ms: 1.559762
+      type: 'test'
+      ...
+    # Subtest: zurueck_zur_alten_ampel_wird_neu_aufgeloest
+    ok 13 - zurueck_zur_alten_ampel_wird_neu_aufgeloest
+      ---
+      duration_ms: 1.1896
+      type: 'test'
+      ...
+    # Subtest: veraltete_antwort_kommt_spaeter_und_wird_nicht_uebernommen
+    ok 14 - veraltete_antwort_kommt_spaeter_und_wird_nicht_uebernommen
+      ---
+      duration_ms: 5.830601
+      type: 'test'
+      ...
+    # Subtest: veraltete_antwort_kommt_frueher_und_wird_nicht_uebernommen
+    ok 15 - veraltete_antwort_kommt_frueher_und_wird_nicht_uebernommen
+      ---
+      duration_ms: 8.512001
+      type: 'test'
+      ...
+    # Subtest: veralteter_fehler_ueberschreibt_die_neue_antwort_nicht
+    ok 16 - veralteter_fehler_ueberschreibt_die_neue_antwort_nicht
+      ---
+      duration_ms: 5.54065
+      type: 'test'
+      ...
+    1..16
+ok 10 - AC-16 (\#2988 S4): Lademodul der Trip-Übersicht
+  ---
+  duration_ms: 690.440968
+  type: 'suite'
+  ...
+# (node:2642892) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: AC-16 (\#2988 S4): Alarm-Zeile der Trip-Übersicht am Wirkort
+    # Subtest: oeffnen_strich_dann_zahl_des_reiters_und_aktiv_wie_der_server
+    ok 1 - oeffnen_strich_dann_zahl_des_reiters_und_aktiv_wie_der_server
+      ---
+      duration_ms: 486.280738
+      type: 'test'
+      ...
+    # Subtest: aufloesung_scheitert_strich_und_nicht_aktiv
+    ok 2 - aufloesung_scheitert_strich_und_nicht_aktiv
+      ---
+      duration_ms: 36.104948
+      type: 'test'
+      ...
+    # Subtest: aenderung_der_trip_ampel_neu_aufgeloest
+    ok 3 - aenderung_der_trip_ampel_neu_aufgeloest
+      ---
+      duration_ms: 114.623483
+      type: 'test'
+      ...
+    # Subtest: gleiche_ampel_kein_zweiter_aufruf
+    ok 4 - gleiche_ampel_kein_zweiter_aufruf
+      ---
+      duration_ms: 58.466382
+      type: 'test'
+      ...
+    # Subtest: aenderung_strich_bis_die_neue_antwort_kommt
+    ok 5 - aenderung_strich_bis_die_neue_antwort_kommt
+      ---
+      duration_ms: 89.973399
+      type: 'test'
+      ...
+    # Subtest: wirkort_nur_profil_zahl_gleich_reiter_wetter
+    ok 6 - wirkort_nur_profil_zahl_gleich_reiter_wetter
+      ---
+      duration_ms: 146.69046
+      type: 'test'
+      ...
+    # Subtest: wirkort_nur_preset_name_zahl_gleich_reiter_wetter
+    ok 7 - wirkort_nur_preset_name_zahl_gleich_reiter_wetter
+      ---
+      duration_ms: 90.403658
+      type: 'test'
+      ...
+    1..7
+ok 11 - AC-16 (\#2988 S4): Alarm-Zeile der Trip-Übersicht am Wirkort
+  ---
+  duration_ms: 1023.189637
+  type: 'suite'
+  ...
+# Subtest: AC-9: Kanal-Kennzahl des Trips folgt report_config.send_*
+    # Subtest: send_premium_sms=true ⇒ „Premium-SMS" neben E-Mail (Desktop und mobil)
+    ok 1 - send_premium_sms=true ⇒ „Premium-SMS" neben E-Mail (Desktop und mobil)
+      ---
+      duration_ms: 57.940791
+      type: 'test'
+      ...
+    # Subtest: alle vier Kanaele an ⇒ alle vier genannt
+    ok 2 - alle vier Kanaele an ⇒ alle vier genannt
+      ---
+      duration_ms: 1.57553
+      type: 'test'
+      ...
+    # Subtest: send_email fehlt ⇒ E-Mail gilt als aktiv (send_email !== false)
+    ok 3 - send_email fehlt ⇒ E-Mail gilt als aktiv (send_email !== false)
+      ---
+      duration_ms: 2.79903
+      type: 'test'
+      ...
+    # Subtest: AC-15: send_email=false, nur Telegram ⇒ kein E-Mail, Telegram genannt (Anzeige folgt der Eingabe)
+    ok 4 - AC-15: send_email=false, nur Telegram ⇒ kein E-Mail, Telegram genannt (Anzeige folgt der Eingabe)
+      ---
+      duration_ms: 0.75971
+      type: 'test'
+      ...
+    # Subtest: Vergleich: Kanal-Kennzahl wortgleich channelNamesLabel(preset) (verhaltensgleicher Umzug)
+    ok 5 - Vergleich: Kanal-Kennzahl wortgleich channelNamesLabel(preset) (verhaltensgleicher Umzug)
+      ---
+      duration_ms: 3.093821
+      type: 'test'
+      ...
+    1..5
+ok 12 - AC-9: Kanal-Kennzahl des Trips folgt report_config.send_*
+  ---
+  duration_ms: 67.256892
+  type: 'suite'
+  ...
+# Subtest: AC-15: tripWetterAlarmAktiv folgt der Backend-Regel (kein fest „aktiv")
+    # Subtest: alle Quellen aus ⇒ false
+    ok 1 - alle Quellen aus ⇒ false
+      ---
+      duration_ms: 1.739169
+      type: 'test'
+      ...
+    # Subtest: kein report_config, keine Quelle ⇒ false
+    ok 2 - kein report_config, keine Quelle ⇒ false
+      ---
+      duration_ms: 0.56176
+      type: 'test'
+      ...
+    # Subtest: alert_on_changes=true ⇒ true
+    ok 3 - alert_on_changes=true ⇒ true
+      ---
+      duration_ms: 3.084801
+      type: 'test'
+      ...
+    # Subtest: report_config ohne alert_on_changes ⇒ true (Backend-Default beim Laden)
+    ok 4 - report_config ohne alert_on_changes ⇒ true (Backend-Default beim Laden)
+      ---
+      duration_ms: 0.85833
+      type: 'test'
+      ...
+    # Subtest: alert_preset gesetzt ⇒ true; alert_preset "deaktiviert" ⇒ false
+    ok 5 - alert_preset gesetzt ⇒ true; alert_preset "deaktiviert" ⇒ false
+      ---
+      duration_ms: 1.444951
+      type: 'test'
+      ...
+    # Subtest: metric_alert_levels nicht leer ⇒ true; leer ⇒ false
+    ok 6 - metric_alert_levels nicht leer ⇒ true; leer ⇒ false
+      ---
+      duration_ms: 1.20278
+      type: 'test'
+      ...
+    # Subtest: Regel enabled=true ⇒ true; nur Regeln mit enabled=false ⇒ false
+    ok 7 - Regel enabled=true ⇒ true; nur Regeln mit enabled=false ⇒ false
+      ---
+      duration_ms: 4.958571
+      type: 'test'
+      ...
+    # Subtest: amtliche Warnungen zaehlen nicht als Wetter-Alarm
+    ok 8 - amtliche Warnungen zaehlen nicht als Wetter-Alarm
+      ---
+      duration_ms: 7.531931
+      type: 'test'
+      ...
+    1..8
+ok 13 - AC-15: tripWetterAlarmAktiv folgt der Backend-Regel (kein fest „aktiv")
+  ---
+  duration_ms: 21.939404
+  type: 'suite'
+  ...
+# Subtest: Entscheidung 7: Desktop fuenf, mobil vier Kennzahlen — fuer beide Arten
+    # Subtest: route: Reihenfolge und mobiler Umfang
+    ok 1 - route: Reihenfolge und mobiler Umfang
+      ---
+      duration_ms: 2.21452
+      type: 'test'
+      ...
+    # Subtest: vergleich: Reihenfolge und mobiler Umfang
+    ok 2 - vergleich: Reihenfolge und mobiler Umfang
+      ---
+      duration_ms: 1.379511
+      type: 'test'
+      ...
+    1..2
+ok 14 - Entscheidung 7: Desktop fuenf, mobil vier Kennzahlen — fuer beide Arten
+  ---
+  duration_ms: 3.74394
+  type: 'suite'
+  ...
+# Subtest: AC-6: „Zuletzt raus" = neuester PLANMAESSIGER Log-Eintrag (on_demand !== true)
+    # Subtest: planmaessig 28.10.2026 + spaeter von Hand 30.10.2026 ⇒ „28.10.2026"
+    ok 1 - planmaessig 28.10.2026 + spaeter von Hand 30.10.2026 ⇒ „28.10.2026"
+      ---
+      duration_ms: 0.698411
+      type: 'test'
+      ...
+    # Subtest: zwei planmaessige Eintraege ⇒ der neueste (letzter im chronologischen Log)
+    ok 2 - zwei planmaessige Eintraege ⇒ der neueste (letzter im chronologischen Log)
+      ---
+      duration_ms: 0.577589
+      type: 'test'
+      ...
+    # Subtest: on_demand fehlt im Eintrag ⇒ zaehlt als planmaessig (!== true)
+    ok 3 - on_demand fehlt im Eintrag ⇒ zaehlt als planmaessig (!== true)
+      ---
+      duration_ms: 0.54911
+      type: 'test'
+      ...
+    # Subtest: neuesterPlanmaessigerEintrag: EINE Regel, vom Lader mitbenutzt
+    ok 4 - neuesterPlanmaessigerEintrag: EINE Regel, vom Lader mitbenutzt
+      ---
+      duration_ms: 2.070391
+      type: 'test'
+      ...
+    1..4
+ok 15 - AC-6: „Zuletzt raus" = neuester PLANMAESSIGER Log-Eintrag (on_demand !== true)
+  ---
+  duration_ms: 4.04728
+  type: 'suite'
+  ...
+# Subtest: AC-7: Lade-, Leer- und Fehlerzustand — nie ein erfundenes Datum
+    # Subtest: noch nicht geladen ⇒ „—"
+    ok 1 - noch nicht geladen ⇒ „—"
+      ---
+      duration_ms: 0.51899
+      type: 'test'
+      ...
+    # Subtest: geladen, leer ⇒ „Noch kein Versand" (Wortlaut formatLastSent)
+    ok 2 - geladen, leer ⇒ „Noch kein Versand" (Wortlaut formatLastSent)
+      ---
+      duration_ms: 0.47106
+      type: 'test'
+      ...
+    # Subtest: geladen, nur Eintraege von Hand ⇒ „Noch kein Versand"
+    ok 3 - geladen, nur Eintraege von Hand ⇒ „Noch kein Versand"
+      ---
+      duration_ms: 0.41808
+      type: 'test'
+      ...
+    # Subtest: Ladefehler ⇒ „—" (auch wenn veraltete Eintraege mitkommen)
+    ok 4 - Ladefehler ⇒ „—" (auch wenn veraltete Eintraege mitkommen)
+      ---
+      duration_ms: 0.647611
+      type: 'test'
+      ...
+    # Subtest: Vergleich: „Zuletzt raus" aus preset.letzter_versand (formatLastSent)
+    ok 5 - Vergleich: „Zuletzt raus" aus preset.letzter_versand (formatLastSent)
+      ---
+      duration_ms: 4.232751
+      type: 'test'
+      ...
+    1..5
+ok 16 - AC-7: Lade-, Leer- und Fehlerzustand — nie ein erfundenes Datum
+  ---
+  duration_ms: 6.528212
+  type: 'suite'
+  ...
+# Subtest: Naechster Versand und Briefings-Zeiten aus echten Quellen
+    # Subtest: route: Naechster Versand = formatNextBriefing(wert, "route"); nicht geladen ⇒ „—"
+    ok 1 - route: Naechster Versand = formatNextBriefing(wert, "route"); nicht geladen ⇒ „—"
+      ---
+      duration_ms: 8.478772
+      type: 'test'
+      ...
+    # Subtest: \#2869 AC-8: route + vergleich, Backend 2026-11-08 06:00 CET ⇒ „So 08.11. 06:00 (CET)"
+    ok 2 - \#2869 AC-8: route + vergleich, Backend 2026-11-08 06:00 CET ⇒ „So 08.11. 06:00 (CET)"
+      ---
+      duration_ms: 1.093441
+      type: 'test'
+      ...
+    # Subtest: vergleich: Naechster Versand = formatNextBriefing(wert, "vergleich")
+    ok 3 - vergleich: Naechster Versand = formatNextBriefing(wert, "vergleich")
+      ---
+      duration_ms: 0.613481
+      type: 'test'
+      ...
+    # Subtest: route: Briefings folgen report_config + reportSlotAktiv (Abend aus ⇒ nicht genannt)
+    ok 4 - route: Briefings folgen report_config + reportSlotAktiv (Abend aus ⇒ nicht genannt)
+      ---
+      duration_ms: 3.35557
+      type: 'test'
+      ...
+    # Subtest: route: Altbestand 06:30 ⇒ „Morgen 06:00" (tatsaechliche Versandstunde, keine Minuten-Fiktion)
+    ok 5 - route: Altbestand 06:30 ⇒ „Morgen 06:00" (tatsaechliche Versandstunde, keine Minuten-Fiktion)
+      ---
+      duration_ms: 0.434229
+      type: 'test'
+      ...
+    # Subtest: vergleich: Briefings = presetBriefingTimesLabel(preset), testid compare-detail-stat-briefings
+    ok 6 - vergleich: Briefings = presetBriefingTimesLabel(preset), testid compare-detail-stat-briefings
+      ---
+      duration_ms: 1.298501
+      type: 'test'
+      ...
+    1..6
+ok 17 - Naechster Versand und Briefings-Zeiten aus echten Quellen
+  ---
+  duration_ms: 15.526394
+  type: 'suite'
+  ...
+# Subtest: AC-3: Vergleich behaelt Status-Kurz-/Langform
+    # Subtest: active ⇒ kurz „Läuft autom.", lang „Läuft automatisch"
+    ok 1 - active ⇒ kurz „Läuft autom.", lang „Läuft automatisch"
+      ---
+      duration_ms: 0.59055
+      type: 'test'
+      ...
+    # Subtest: draft ⇒ kurz „Entwurf", lang „Entwurf · nicht aktiv"; paused ⇒ „Pausiert"
+    ok 2 - draft ⇒ kurz „Entwurf", lang „Entwurf · nicht aktiv"; paused ⇒ „Pausiert"
+      ---
+      duration_ms: 2.28652
+      type: 'test'
+      ...
+    1..2
+ok 18 - AC-3: Vergleich behaelt Status-Kurz-/Langform
+  ---
+  duration_ms: 3.004791
+  type: 'suite'
+  ...
+# Subtest: AC-5: Trip-Status wortgleich zum Status-Badge im Trip-Kopf
+    # Subtest: draft: Kennzahl-Text = gerenderter StatusSchild-Text, Kurz = Lang
+    ok 1 - draft: Kennzahl-Text = gerenderter StatusSchild-Text, Kurz = Lang
+      ---
+      duration_ms: 268.062901
+      type: 'test'
+      ...
+    # Subtest: planned: Kennzahl-Text = gerenderter StatusSchild-Text, Kurz = Lang
+    ok 2 - planned: Kennzahl-Text = gerenderter StatusSchild-Text, Kurz = Lang
+      ---
+      duration_ms: 1.37076
+      type: 'test'
+      ...
+    # Subtest: active: Kennzahl-Text = gerenderter StatusSchild-Text, Kurz = Lang
+    ok 3 - active: Kennzahl-Text = gerenderter StatusSchild-Text, Kurz = Lang
+      ---
+      duration_ms: 2.40942
+      type: 'test'
+      ...
+    # Subtest: paused: Kennzahl-Text = gerenderter StatusSchild-Text, Kurz = Lang
+    ok 4 - paused: Kennzahl-Text = gerenderter StatusSchild-Text, Kurz = Lang
+      ---
+      duration_ms: 1.637271
+      type: 'test'
+      ...
+    # Subtest: finished: Kennzahl-Text = gerenderter StatusSchild-Text, Kurz = Lang
+    ok 5 - finished: Kennzahl-Text = gerenderter StatusSchild-Text, Kurz = Lang
+      ---
+      duration_ms: 0.98234
+      type: 'test'
+      ...
+    # Subtest: archived: Kennzahl-Text = gerenderter StatusSchild-Text, Kurz = Lang
+    ok 6 - archived: Kennzahl-Text = gerenderter StatusSchild-Text, Kurz = Lang
+      ---
+      duration_ms: 1.40388
+      type: 'test'
+      ...
+    1..6
+ok 19 - AC-5: Trip-Status wortgleich zum Status-Badge im Trip-Kopf
+  ---
+  duration_ms: 276.181133
+  type: 'suite'
+  ...
+# Subtest: AC-8: Versand-Karte mit Sprung in Zustellung › Versand
+    # Subtest: route Entwurf ⇒ „Noch nicht geplant"; testid hub-uebersicht-versand-edit
+    ok 1 - route Entwurf ⇒ „Noch nicht geplant"; testid hub-uebersicht-versand-edit
+      ---
+      duration_ms: 0.558229
+      type: 'test'
+      ...
+    # Subtest: route geplant ⇒ Karte nennt die Briefing-Zeiten, nicht „Noch nicht geplant"
+    ok 2 - route geplant ⇒ Karte nennt die Briefing-Zeiten, nicht „Noch nicht geplant"
+      ---
+      duration_ms: 1.439651
+      type: 'test'
+      ...
+    # Subtest: vergleich Entwurf ⇒ lang „Noch nicht geplant", kurz „Nicht geplant"; testid compare-hub-versand-edit
+    ok 3 - vergleich Entwurf ⇒ lang „Noch nicht geplant", kurz „Nicht geplant"; testid compare-hub-versand-edit
+      ---
+      duration_ms: 0.812559
+      type: 'test'
+      ...
+    # Subtest: vergleich aktiv ⇒ Titel = presetBriefingTimesLabel
+    ok 4 - vergleich aktiv ⇒ Titel = presetBriefingTimesLabel
+      ---
+      duration_ms: 0.629559
+      type: 'test'
+      ...
+    1..4
+ok 20 - AC-8: Versand-Karte mit Sprung in Zustellung › Versand
+  ---
+  duration_ms: 3.593451
+  type: 'suite'
+  ...
+# Subtest: AC-4: Orte-Karte nennt die Zahl der AUFLOESBAREN Orte
+    # Subtest: drei Kennungen, zwei aufloesbar ⇒ „2 Kandidaten", Namen nur der aufloesbaren
+    ok 1 - drei Kennungen, zwei aufloesbar ⇒ „2 Kandidaten", Namen nur der aufloesbaren
+      ---
+      duration_ms: 2.85378
+      type: 'test'
+      ...
+    # Subtest: alle aufloesbar ⇒ Zahl wie bisher
+    ok 2 - alle aufloesbar ⇒ Zahl wie bisher
+      ---
+      duration_ms: 0.935931
+      type: 'test'
+      ...
+    1..2
+ok 21 - AC-4: Orte-Karte nennt die Zahl der AUFLOESBAREN Orte
+  ---
+  duration_ms: 3.94201
+  type: 'suite'
+  ...
+# Subtest: Stabile testids: Praefix kommt aus dem Modell
+    # Subtest: vergleich behaelt compare-*, route bekommt hub-uebersicht-*
+    ok 1 - vergleich behaelt compare-*, route bekommt hub-uebersicht-*
+      ---
+      duration_ms: 1.03276
+      type: 'test'
+      ...
+    # Subtest: mobile Container-testids je Art (E2E HT-10 / s8c laufen per HUB_KINDS)
+    ok 2 - mobile Container-testids je Art (E2E HT-10 / s8c laufen per HUB_KINDS)
+      ---
+      duration_ms: 1.234451
+      type: 'test'
+      ...
+    # Subtest: route: kein testid traegt den Vergleichs-Praefix (keine Kollision in E2E-Zaehlungen)
+    ok 3 - route: kein testid traegt den Vergleichs-Praefix (keine Kollision in E2E-Zaehlungen)
+      ---
+      duration_ms: 1.62422
+      type: 'test'
+      ...
+    1..3
+ok 22 - Stabile testids: Praefix kommt aus dem Modell
+  ---
+  duration_ms: 4.087211
+  type: 'suite'
+  ...
+# Subtest: F004/M09: Slot ohne Uhrzeit ⇒ Standardstunde des Schedulers (Morgen 7, Abend 18)
+    # Subtest: morning_time/evening_time fehlen, beide Slots aktiv ⇒ „Morgen 07:00 · Abend 18:00"
+    ok 1 - morning_time/evening_time fehlen, beide Slots aktiv ⇒ „Morgen 07:00 · Abend 18:00"
+      ---
+      duration_ms: 1.16531
+      type: 'test'
+      ...
+    1..1
+ok 23 - F004/M09: Slot ohne Uhrzeit ⇒ Standardstunde des Schedulers (Morgen 7, Abend 18)
+  ---
+  duration_ms: 1.269831
+  type: 'suite'
+  ...
+# Subtest: F004/M14: Ton des Status-Punkts im Trip
+    # Subtest: active ⇒ „good"; draft/planned/paused/finished ⇒ „neutral"
+    ok 1 - active ⇒ „good"; draft/planned/paused/finished ⇒ „neutral"
+      ---
+      duration_ms: 6.44766
+      type: 'test'
+      ...
+    1..1
+ok 24 - F004/M14: Ton des Status-Punkts im Trip
+  ---
+  duration_ms: 6.721081
+  type: 'suite'
+  ...
+# (node:2642970) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: F001 / AC-12: HubUebersicht ruft die Versand-Historie genau einmal ab
+    # Subtest: route: genau EIN Aufruf /api/briefings/t-2682/briefing-history?kind=route (Kennzahl + eingebettete Liste)
+    ok 1 - route: genau EIN Aufruf /api/briefings/t-2682/briefing-history?kind=route (Kennzahl + eingebettete Liste)
+      ---
+      duration_ms: 184.708957
+      type: 'test'
+      ...
+    # Subtest: vergleich: genau EIN Aufruf /api/briefings/cp-2682/briefing-history?kind=vergleich (Kennzahl + eingebettete Liste)
+    ok 2 - vergleich: genau EIN Aufruf /api/briefings/cp-2682/briefing-history?kind=vergleich (Kennzahl + eingebettete Liste)
+      ---
+      duration_ms: 74.065665
+      type: 'test'
+      ...
+    # Subtest: route: „Zuletzt raus" zeigt den neuesten PLANMAESSIGEN Eintrag derselben Antwort
+    ok 3 - route: „Zuletzt raus" zeigt den neuesten PLANMAESSIGEN Eintrag derselben Antwort
+      ---
+      duration_ms: 43.950889
+      type: 'test'
+      ...
+    # Subtest: B02: Abruf scheitert ⇒ Versand-Historie zeigt ihren Fehlertext (Lader-Zustand „fehler")
+    ok 4 - B02: Abruf scheitert ⇒ Versand-Historie zeigt ihren Fehlertext (Lader-Zustand „fehler")
+      ---
+      duration_ms: 71.951154
+      type: 'test'
+      ...
+    1..4
+ok 25 - F001 / AC-12: HubUebersicht ruft die Versand-Historie genau einmal ab
+  ---
+  duration_ms: 375.759794
+  type: 'suite'
+  ...
+# Subtest: F002 / AC-12: Trip — /api/next-briefings genau einmal, HubOverview zeigt das Zonenkuerzel
+    # Subtest: TripTabs → HubUebersicht (children-Snippet) → HubOverview: ein Abruf, „07:00 (CET)"
+    ok 1 - TripTabs → HubUebersicht (children-Snippet) → HubOverview: ein Abruf, „07:00 (CET)"
+      ---
+      duration_ms: 74.449905
+      type: 'test'
+      ...
+    1..1
+ok 26 - F002 / AC-12: Trip — /api/next-briefings genau einmal, HubOverview zeigt das Zonenkuerzel
+  ---
+  duration_ms: 74.667324
+  type: 'suite'
+  ...
+# Subtest: F003 / AC-3: CompareTabs reicht den lokalen Status an HubUebersicht
+    # Subtest: echter Pause-Weg (handleToggleActive, PUT) ⇒ Status-Kennzahl „Pausiert", obwohl das Preset noch „daily" traegt
+    ok 1 - echter Pause-Weg (handleToggleActive, PUT) ⇒ Status-Kennzahl „Pausiert", obwohl das Preset noch „daily" traegt
+      ---
+      duration_ms: 192.464379
+      type: 'test'
+      ...
+    1..1
+ok 27 - F003 / AC-3: CompareTabs reicht den lokalen Status an HubUebersicht
+  ---
+  duration_ms: 192.853968
+  type: 'suite'
+  ...
+# Subtest: \#2794 teil4b F001 / AC-8, AC-10: HubUebersicht lädt die Vorlagen und zählt die Metriken im Briefing
+    # Subtest: Vergleich mit 3 gewählten Metriken ⇒ genau EIN Abruf /api/templates, Karte „3 Metriken im Briefing"
+    ok 1 - Vergleich mit 3 gewählten Metriken ⇒ genau EIN Abruf /api/templates, Karte „3 Metriken im Briefing"
+      ---
+      duration_ms: 48.40709
+      type: 'test'
+      ...
+    # Subtest: Vorlagen-Abruf scheitert ⇒ Zustand null, Karte „—" (keine erfundene Zahl)
+    ok 2 - Vorlagen-Abruf scheitert ⇒ Zustand null, Karte „—" (keine erfundene Zahl)
+      ---
+      duration_ms: 36.393047
+      type: 'test'
+      ...
+    # Subtest: Trip-Übersicht (kein Preset) ⇒ kein Abruf von /api/templates
+    ok 3 - Trip-Übersicht (kein Preset) ⇒ kein Abruf von /api/templates
+      ---
+      duration_ms: 44.674418
+      type: 'test'
+      ...
+    # Subtest: Vergleich nie eingestellt ⇒ Karte zaehlt die Groessen des Vergleichs-Katalogs, nicht die Vorlage
+    ok 4 - Vergleich nie eingestellt ⇒ Karte zaehlt die Groessen des Vergleichs-Katalogs, nicht die Vorlage
+      ---
+      duration_ms: 30.978697
+      type: 'test'
+      ...
+    1..4
+ok 28 - \#2794 teil4b F001 / AC-8, AC-10: HubUebersicht lädt die Vorlagen und zählt die Metriken im Briefing
+  ---
+  duration_ms: 160.846311
+  type: 'suite'
+  ...
+# Subtest: \#3399 S3a AC-2/AC-9: HubUebersicht fragt die Server-Aufloesung und zeigt deren Vorlagenname
+    # Subtest: Vergleich ⇒ genau EIN POST mit dem Eintrag des Presets; Antwort-ID ⇒ Kartentitel = deren Name
+    ok 1 - Vergleich ⇒ genau EIN POST mit dem Eintrag des Presets; Antwort-ID ⇒ Kartentitel = deren Name
+      ---
+      duration_ms: 433.298075
+      type: 'test'
+      ...
+    # Subtest: ein Seitenaufruf ⇒ genau EIN POST, auch wenn die Seite das Preset beim Mount neu zuweist
+    ok 2 - ein Seitenaufruf ⇒ genau EIN POST, auch wenn die Seite das Preset beim Mount neu zuweist
+      ---
+      duration_ms: 389.323528
+      type: 'test'
+      ...
+    # Subtest: vor der Antwort „—" (laedt)
+    ok 3 - vor der Antwort „—" (laedt)
+      ---
+      duration_ms: 394.683228
+      type: 'test'
+      ...
+    # Subtest: Antwort 500 ⇒ Kartentitel „—", nie „Allgemein"
+    ok 4 - Antwort 500 ⇒ Kartentitel „—", nie „Allgemein"
+      ---
+      duration_ms: 23.344365
+      type: 'test'
+      ...
+    # Subtest: Trip ⇒ kein POST an die Aufloesung
+    ok 5 - Trip ⇒ kein POST an die Aufloesung
+      ---
+      duration_ms: 28.015857
+      type: 'test'
+      ...
+    1..5
+ok 29 - \#3399 S3a AC-2/AC-9: HubUebersicht fragt die Server-Aufloesung und zeigt deren Vorlagenname
+  ---
+  duration_ms: 1269.078121
+  type: 'suite'
+  ...
+# Subtest: F001 (\#2988): Rangfolge der Vorlagen-Wahl in der Alarm-Zeile der Trip-Übersicht
+    # Subtest: messaufbau_zahlen_unterscheiden_sich
+    ok 1 - messaufbau_zahlen_unterscheiden_sich
+      ---
+      duration_ms: 1.78848
+      type: 'test'
+      ...
+    # Subtest: alarm_zeile_nur_template
+    ok 2 - alarm_zeile_nur_template
+      ---
+      duration_ms: 0.36329
+      type: 'test'
+      ...
+    # Subtest: alarm_zeile_nur_preset_name
+    ok 3 - alarm_zeile_nur_preset_name
+      ---
+      duration_ms: 412.359582
+      type: 'test'
+      ...
+    # Subtest: alarm_zeile_nur_profil
+    ok 4 - alarm_zeile_nur_profil
+      ---
+      duration_ms: 431.301258
+      type: 'test'
+      ...
+    # Subtest: alarm_zeile_template_vor_preset_name
+    ok 5 - alarm_zeile_template_vor_preset_name
+      ---
+      duration_ms: 377.704766
+      type: 'test'
+      ...
+    # Subtest: alarm_zeile_template_vor_profil
+    ok 6 - alarm_zeile_template_vor_profil
+      ---
+      duration_ms: 412.450243
+      type: 'test'
+      ...
+    # Subtest: alarm_zeile_preset_name_vor_profil
+    ok 7 - alarm_zeile_preset_name_vor_profil
+      ---
+      duration_ms: 366.195434
+      type: 'test'
+      ...
+    # Subtest: alarm_zeile_preset_name_vor_profil_umgekehrt
+    ok 8 - alarm_zeile_preset_name_vor_profil_umgekehrt
+      ---
+      duration_ms: 408.911173
+      type: 'test'
+      ...
+    # Subtest: alarm_zeile_template_vor_preset_name_vor_profil
+    ok 9 - alarm_zeile_template_vor_preset_name_vor_profil
+      ---
+      duration_ms: 402.050951
+      type: 'test'
+      ...
+    # Subtest: alarm_zeile_nichts_gesetzt_allgemein
+    ok 10 - alarm_zeile_nichts_gesetzt_allgemein
+      ---
+      duration_ms: 404.504224
+      type: 'test'
+      ...
+    1..10
+ok 30 - F001 (\#2988): Rangfolge der Vorlagen-Wahl in der Alarm-Zeile der Trip-Übersicht
+  ---
+  duration_ms: 3219.1659
+  type: 'suite'
+  ...
+# Subtest: F001 (\#2988): Rangfolge in „Wetter-Alarm aktiv“
+    # Subtest: messaufbau_paar_vorhanden
+    ok 1 - messaufbau_paar_vorhanden
+      ---
+      duration_ms: 0.17389
+      type: 'test'
+      ...
+    # Subtest: aktiv_nur_template
+    ok 2 - aktiv_nur_template
+      ---
+      duration_ms: 0.31811
+      type: 'test'
+      ...
+    # Subtest: aktiv_nur_preset_name
+    ok 3 - aktiv_nur_preset_name
+      ---
+      duration_ms: 364.461606
+      type: 'test'
+      ...
+    # Subtest: aktiv_nur_profil
+    ok 4 - aktiv_nur_profil
+      ---
+      duration_ms: 361.919485
+      type: 'test'
+      ...
+    # Subtest: aktiv_template_vor_preset_name
+    ok 5 - aktiv_template_vor_preset_name
+      ---
+      duration_ms: 430.956969
+      type: 'test'
+      ...
+    # Subtest: aktiv_template_vor_preset_name_umgekehrt
+    ok 6 - aktiv_template_vor_preset_name_umgekehrt
+      ---
+      duration_ms: 414.010905
+      type: 'test'
+      ...
+    # Subtest: aktiv_preset_name_vor_profil
+    ok 7 - aktiv_preset_name_vor_profil
+      ---
+      duration_ms: 602.111744
+      type: 'test'
+      ...
+    # Subtest: aktiv_preset_name_vor_profil_umgekehrt
+    ok 8 - aktiv_preset_name_vor_profil_umgekehrt
+      ---
+      duration_ms: 394.701883
+      type: 'test'
+      ...
+    1..8
+ok 31 - F001 (\#2988): Rangfolge in „Wetter-Alarm aktiv“
+  ---
+  duration_ms: 2569.054679
+  type: 'suite'
+  ...
+# Subtest: \#3399 S3a AC-2: Karte „Wetter" = Name der Server-Vorlage
+    # Subtest: ampel.template skitouren, profil wandern: DE und EN zeigen den Katalognamen der Python-ID
+    ok 1 - ampel.template skitouren, profil wandern: DE und EN zeigen den Katalognamen der Python-ID
+      ---
+      duration_ms: 369.554086
+      type: 'test'
+      ...
+    # Subtest: preset_name wintersport: DE und EN zeigen den Katalognamen der Python-ID
+    ok 2 - preset_name wintersport: DE und EN zeigen den Katalognamen der Python-ID
+      ---
+      duration_ms: 364.822366
+      type: 'test'
+      ...
+    # Subtest: nur profil summer_trekking: DE und EN zeigen den Katalognamen der Python-ID
+    ok 3 - nur profil summer_trekking: DE und EN zeigen den Katalognamen der Python-ID
+      ---
+      duration_ms: 518.448888
+      type: 'test'
+      ...
+    # Subtest: ID null oder weggelassen ⇒ „—", nie „Allgemein"/„General"
+    ok 4 - ID null oder weggelassen ⇒ „—", nie „Allgemein"/„General"
+      ---
+      duration_ms: 0.54867
+      type: 'test'
+      ...
+    1..4
+ok 32 - \#3399 S3a AC-2: Karte „Wetter" = Name der Server-Vorlage
+  ---
+  duration_ms: 1253.591241
+  type: 'suite'
+  ...
+# Subtest: \#3399 S3a AC-9: preset_name gilt im Hub wie in Python
+    # Subtest: preset_name wintersport, profil wandern, ohne ampel.template ⇒ Name der Python-Vorlage
+    ok 1 - preset_name wintersport, profil wandern, ohne ampel.template ⇒ Name der Python-Vorlage
+      ---
+      duration_ms: 385.298921
+      type: 'test'
+      ...
+    1..1
+ok 33 - \#3399 S3a AC-9: preset_name gilt im Hub wie in Python
+  ---
+  duration_ms: 385.390091
+  type: 'suite'
+  ...
+# Subtest: \#3399 S3a: vorlagenNameAusId
+    # Subtest: bekannte ID ⇒ Katalogname (DE/EN), null ⇒ „—"
+    ok 1 - bekannte ID ⇒ Katalogname (DE/EN), null ⇒ „—"
+      ---
+      duration_ms: 0.18107
+      type: 'test'
+      ...
+    1..1
+ok 34 - \#3399 S3a: vorlagenNameAusId
+  ---
+  duration_ms: 0.2598
+  type: 'suite'
+  ...
+# (node:2643292) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: \#2794 B3: Karten-Raster der Übersicht füllt jede Zeile (Desktop)
+    # Subtest: AC-7 Orts-Vergleich: drei Karten — keine Karte allein in halber Breite, bei keiner Rasterbreite 560–1400 px
+    ok 1 - AC-7 Orts-Vergleich: drei Karten — keine Karte allein in halber Breite, bei keiner Rasterbreite 560–1400 px
+      ---
+      duration_ms: 12.486773
+      type: 'test'
+      ...
+    # Subtest: AC-6 Trip: die Versand-Karte füllt die Zeile, bei jeder Rasterbreite 560–1400 px
+    ok 2 - AC-6 Trip: die Versand-Karte füllt die Zeile, bei jeder Rasterbreite 560–1400 px
+      ---
+      duration_ms: 1.505311
+      type: 'test'
+      ...
+    # Subtest: Gegenprobe des Rechners: `1fr 1fr` mit einer Karte ist rot (halbe Breite)
+    ok 3 - Gegenprobe des Rechners: `1fr 1fr` mit einer Karte ist rot (halbe Breite)
+      ---
+      duration_ms: 0.2456
+      type: 'test'
+      ...
+    1..3
+ok 35 - \#2794 B3: Karten-Raster der Übersicht füllt jede Zeile (Desktop)
+  ---
+  duration_ms: 15.068524
+  type: 'suite'
+  ...
+# Subtest: AC-32 U3: Karte der Wertebereiche im Orts-Briefing nennt den Reiter Wetter
+    # Subtest: Eyebrow = Reitername „Wetter", Sprungziel = Reiter wetter
+    ok 1 - Eyebrow = Reitername „Wetter", Sprungziel = Reiter wetter
+      ---
+      duration_ms: 313.625653
+      type: 'test'
+      ...
+    1..1
+ok 36 - AC-32 U3: Karte der Wertebereiche im Orts-Briefing nennt den Reiter Wetter
+  ---
+  duration_ms: 314.560502
+  type: 'suite'
+  ...
+# Subtest: AC-32 U4: Alarm-Zeile der Trip-Übersicht = „Alarm ab"-Zähler des Reiters Wetter
+    # Subtest: tripAlarmAbText existiert
+    ok 1 - tripAlarmAbText existiert
+      ---
+      duration_ms: 2.867549
+      type: 'test'
+      ...
+    # Subtest: ohne ampel-Schlüssel (Altbestand): Zahlen wie der Reiter Wetter (alarmZaehler auf standAusAbo)
+    ok 2 - ohne ampel-Schlüssel (Altbestand): Zahlen wie der Reiter Wetter (alarmZaehler auf standAusAbo)
+      ---
+      duration_ms: 730.963317
+      type: 'test'
+      ...
+    # Subtest: nur Vorlage „allgemein" (Böen Alarm ab Orange): Zahlen wie der Reiter Wetter (alarmZaehler auf standAusAbo)
+    ok 3 - nur Vorlage „allgemein" (Böen Alarm ab Orange): Zahlen wie der Reiter Wetter (alarmZaehler auf standAusAbo)
+      ---
+      duration_ms: 7.747723
+      type: 'test'
+      ...
+    # Subtest: Böen „Alarm ab" nie: Zahlen wie der Reiter Wetter (alarmZaehler auf standAusAbo)
+    ok 4 - Böen „Alarm ab" nie: Zahlen wie der Reiter Wetter (alarmZaehler auf standAusAbo)
+      ---
+      duration_ms: 387.10296
+      type: 'test'
+      ...
+    # Subtest: Böen Alarm ab Rot: Zahlen wie der Reiter Wetter (alarmZaehler auf standAusAbo)
+    ok 5 - Böen Alarm ab Rot: Zahlen wie der Reiter Wetter (alarmZaehler auf standAusAbo)
+      ---
+      duration_ms: 393.28513
+      type: 'test'
+      ...
+    # Subtest: Böen abgewählt: Zahlen wie der Reiter Wetter (alarmZaehler auf standAusAbo)
+    ok 6 - Böen abgewählt: Zahlen wie der Reiter Wetter (alarmZaehler auf standAusAbo)
+      ---
+      duration_ms: 380.896747
+      type: 'test'
+      ...
+    # Subtest: Auflösung oder Katalog fehlt ⇒ „—", nie eine geratene Zahl
+    ok 7 - Auflösung oder Katalog fehlt ⇒ „—", nie eine geratene Zahl
+      ---
+      duration_ms: 4.352451
+      type: 'test'
+      ...
+    1..7
+ok 37 - AC-32 U4: Alarm-Zeile der Trip-Übersicht = „Alarm ab"-Zähler des Reiters Wetter
+  ---
+  duration_ms: 1908.087818
+  type: 'suite'
+  ...
+# Subtest: AC-32 U4: „Alarm aktiv" folgt der Server-Regel ampel_alarmquelle_aktiv
+    # Subtest: Parität je Fall mit der echten Python-Funktion
+    ok 1 - Parität je Fall mit der echten Python-Funktion
+      ---
+      duration_ms: 375.489947
+      type: 'test'
+      ...
+    # Subtest: einparametriger Aufruf bleibt gültig (bisherige Quellen unverändert)
+    ok 2 - einparametriger Aufruf bleibt gültig (bisherige Quellen unverändert)
+      ---
+      duration_ms: 1.03706
+      type: 'test'
+      ...
+    1..2
+ok 38 - AC-32 U4: „Alarm aktiv" folgt der Server-Regel ampel_alarmquelle_aktiv
+  ---
+  duration_ms: 376.716147
+  type: 'suite'
+  ...
+# Subtest: AC-18 (\#2988 S4): kein Spiegel der Auflösung im Frontend
+    # Subtest: ampelModell_exportiert_verschmelzen_nicht
+    ok 1 - ampelModell_exportiert_verschmelzen_nicht
+      ---
+      duration_ms: 0.797511
+      type: 'test'
+      ...
+    # Subtest: ampelModell_exportiert_vorlageIdVon_nicht
+    ok 2 - ampelModell_exportiert_vorlageIdVon_nicht
+      ---
+      duration_ms: 0.12349
+      type: 'test'
+      ...
+    # Subtest: ampelModell_exportiert_zaehleAbweichungen_nicht
+    ok 3 - ampelModell_exportiert_zaehleAbweichungen_nicht
+      ---
+      duration_ms: 0.070211
+      type: 'test'
+      ...
+    # Subtest: ampelModell_exportiert_zaehleAbweichungenGegen_nicht
+    ok 4 - ampelModell_exportiert_zaehleAbweichungenGegen_nicht
+      ---
+      duration_ms: 0.068959
+      type: 'test'
+      ...
+    # Subtest: ampelModell_exportiert_eigeneVorlageAmpel_nicht
+    ok 5 - ampelModell_exportiert_eigeneVorlageAmpel_nicht
+      ---
+      duration_ms: 0.05452
+      type: 'test'
+      ...
+    # Subtest: ampelModell_exportiert_ampelFehler_nicht
+    ok 6 - ampelModell_exportiert_ampelFehler_nicht
+      ---
+      duration_ms: 0.051099
+      type: 'test'
+      ...
+    # Subtest: ampelModell_exportiert_metrikFehler_nicht
+    ok 7 - ampelModell_exportiert_metrikFehler_nicht
+      ---
+      duration_ms: 0.115641
+      type: 'test'
+      ...
+    # Subtest: ampelModell_exportiert_windrichtungUngueltig_nicht
+    ok 8 - ampelModell_exportiert_windrichtungUngueltig_nicht
+      ---
+      duration_ms: 0.10161
+      type: 'test'
+      ...
+    # Subtest: ampelModell_exportiert_zeileWeichtAb_nicht
+    ok 9 - ampelModell_exportiert_zeileWeichtAb_nicht
+      ---
+      duration_ms: 0.14499
+      type: 'test'
+      ...
+    # Subtest: ampelModell_exportiert_richtungWeichtAb_nicht
+    ok 10 - ampelModell_exportiert_richtungWeichtAb_nicht
+      ---
+      duration_ms: 0.26629
+      type: 'test'
+      ...
+    # Subtest: ampelModell_exportiert_WIND_MODI_nicht
+    ok 11 - ampelModell_exportiert_WIND_MODI_nicht
+      ---
+      duration_ms: 0.069319
+      type: 'test'
+      ...
+    # Subtest: ampelModell_exportiert_WIND_SEKTOREN_nicht
+    ok 12 - ampelModell_exportiert_WIND_SEKTOREN_nicht
+      ---
+      duration_ms: 0.05119
+      type: 'test'
+      ...
+    # Subtest: uebersicht_exportiert_keine_lokale_aufloesung
+    ok 13 - uebersicht_exportiert_keine_lokale_aufloesung
+      ---
+      duration_ms: 0.09216
+      type: 'test'
+      ...
+    # Subtest: messaufbau_genutzte_funktionen_bleiben
+    ok 14 - messaufbau_genutzte_funktionen_bleiben
+      ---
+      duration_ms: 0.08347
+      type: 'test'
+      ...
+    # Subtest: zuruecksetzen_kopiert_die_vorlage_ohne_verschmelzen
+    ok 15 - zuruecksetzen_kopiert_die_vorlage_ohne_verschmelzen
+      ---
+      duration_ms: 0.76244
+      type: 'test'
+      ...
+    1..15
+ok 39 - AC-18 (\#2988 S4): kein Spiegel der Auflösung im Frontend
+  ---
+  duration_ms: 3.934861
+  type: 'suite'
+  ...
+# Subtest: \#2796 AC-7: Karte „Wetter" = Name der aufgelösten Vorlage
+    # Subtest: Vorlage weicht vom Profil ab (Vorlagen geladen): DE „Wintersport", EN „Winter sports"
+    ok 1 - Vorlage weicht vom Profil ab (Vorlagen geladen): DE „Wintersport", EN „Winter sports"
+      ---
+      duration_ms: 634.39534
+      type: 'test'
+      ...
+    # Subtest: Vorlage weicht vom Profil ab (Vorlagen nicht geladen): DE „Wintersport", EN „Winter sports"
+    ok 2 - Vorlage weicht vom Profil ab (Vorlagen nicht geladen): DE „Wintersport", EN „Winter sports"
+      ---
+      duration_ms: 202.597461
+      type: 'test'
+      ...
+    # Subtest: nur Profil summer_trekking (Vorlagen geladen): DE „Alpen-Trekking", EN „Alpine trekking"
+    ok 3 - nur Profil summer_trekking (Vorlagen geladen): DE „Alpen-Trekking", EN „Alpine trekking"
+      ---
+      duration_ms: 1278.471934
+      type: 'test'
+      ...
+    # Subtest: nur Profil summer_trekking (Vorlagen nicht geladen): DE „Alpen-Trekking", EN „Alpine trekking"
+    ok 4 - nur Profil summer_trekking (Vorlagen nicht geladen): DE „Alpen-Trekking", EN „Alpine trekking"
+      ---
+      duration_ms: 988.795434
+      type: 'test'
+      ...
+    # Subtest: weder Profil noch Vorlage (Vorlagen geladen): DE „Allgemein", EN „General"
+    ok 5 - weder Profil noch Vorlage (Vorlagen geladen): DE „Allgemein", EN „General"
+      ---
+      duration_ms: 442.927672
+      type: 'test'
+      ...
+    # Subtest: weder Profil noch Vorlage (Vorlagen nicht geladen): DE „Allgemein", EN „General"
+    ok 6 - weder Profil noch Vorlage (Vorlagen nicht geladen): DE „Allgemein", EN „General"
+      ---
+      duration_ms: 78.814706
+      type: 'test'
+      ...
+    1..6
+ok 40 - \#2796 AC-7: Karte „Wetter" = Name der aufgelösten Vorlage
+  ---
+  duration_ms: 3627.304539
+  type: 'suite'
+  ...
+# Subtest: \#2796 AC-7: Listenkarte „{n} Orte · {Vorlagenname}"
+    # Subtest: Vorlage weicht vom Profil ab: DE „3 Orte · Wintersport", EN „3 locations · Winter sports"
+    ok 1 - Vorlage weicht vom Profil ab: DE „3 Orte · Wintersport", EN „3 locations · Winter sports"
+      ---
+      duration_ms: 2.89339
+      type: 'test'
+      ...
+    # Subtest: nur Profil summer_trekking: DE „3 Orte · Alpen-Trekking", EN „3 locations · Alpine trekking"
+    ok 2 - nur Profil summer_trekking: DE „3 Orte · Alpen-Trekking", EN „3 locations · Alpine trekking"
+      ---
+      duration_ms: 0.49046
+      type: 'test'
+      ...
+    # Subtest: weder Profil noch Vorlage: DE „3 Orte · Allgemein", EN „3 locations · General"
+    ok 3 - weder Profil noch Vorlage: DE „3 Orte · Allgemein", EN „3 locations · General"
+      ---
+      duration_ms: 0.5424
+      type: 'test'
+      ...
+    1..3
+ok 41 - \#2796 AC-7: Listenkarte „{n} Orte · {Vorlagenname}"
+  ---
+  duration_ms: 4.200872
+  type: 'suite'
+  ...
+# Subtest: \#2796 F4: Vorlagenname mit/ohne Vorlagenliste, unbekannte ID wie die Mail
+    # Subtest: jede Systemvorlage: mit Liste == ohne Liste, in DE und EN
+    ok 1 - jede Systemvorlage: mit Liste == ohne Liste, in DE und EN
+      ---
+      duration_ms: 0.42606
+      type: 'test'
+      ...
+    # Subtest: unbekannte Vorlagen-ID ⇒ „Allgemein"/„General" (wie die Mail), mit und ohne Liste
+    ok 2 - unbekannte Vorlagen-ID ⇒ „Allgemein"/„General" (wie die Mail), mit und ohne Liste
+      ---
+      duration_ms: 0.13663
+      type: 'test'
+      ...
+    1..2
+ok 42 - \#2796 F4: Vorlagenname mit/ohne Vorlagenliste, unbekannte ID wie die Mail
+  ---
+  duration_ms: 0.63956
+  type: 'suite'
+  ...
+# (node:2643619) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: AC-17 (\#2988 S4): Karte „Wetter" zählt wie vor dem Umbau
+    # Subtest: messaufbau_referenz_und_katalog
+    ok 1 - messaufbau_referenz_und_katalog
+      ---
+      duration_ms: 1.40417
+      type: 'test'
+      ...
+    # Subtest: zahl_gleich_referenz_drei_metriken
+    ok 2 - zahl_gleich_referenz_drei_metriken
+      ---
+      duration_ms: 1.490121
+      type: 'test'
+      ...
+    # Subtest: zahl_gleich_referenz_drei_im_neuformat
+    ok 3 - zahl_gleich_referenz_drei_im_neuformat
+      ---
+      duration_ms: 0.44107
+      type: 'test'
+      ...
+    # Subtest: zahl_gleich_referenz_doppelte_zaehlen_einmal
+    ok 4 - zahl_gleich_referenz_doppelte_zaehlen_einmal
+      ---
+      duration_ms: 0.371129
+      type: 'test'
+      ...
+    # Subtest: zahl_gleich_referenz_nicht_ausgebbare_zaehlen_nicht
+    ok 5 - zahl_gleich_referenz_nicht_ausgebbare_zaehlen_nicht
+      ---
+      duration_ms: 0.616131
+      type: 'test'
+      ...
+    # Subtest: zahl_gleich_referenz_nur_nicht_ausgebbare
+    ok 6 - zahl_gleich_referenz_nur_nicht_ausgebbare
+      ---
+      duration_ms: 0.388419
+      type: 'test'
+      ...
+    # Subtest: zahl_gleich_referenz_altschluessel
+    ok 7 - zahl_gleich_referenz_altschluessel
+      ---
+      duration_ms: 0.34655
+      type: 'test'
+      ...
+    # Subtest: zahl_gleich_referenz_leere_liste
+    ok 8 - zahl_gleich_referenz_leere_liste
+      ---
+      duration_ms: 0.23662
+      type: 'test'
+      ...
+    # Subtest: zahl_gleich_referenz_nie_eingestellt
+    ok 9 - zahl_gleich_referenz_nie_eingestellt
+      ---
+      duration_ms: 0.407891
+      type: 'test'
+      ...
+    # Subtest: zahl_gleich_referenz_ohne_display_config
+    ok 10 - zahl_gleich_referenz_ohne_display_config
+      ---
+      duration_ms: 0.49948
+      type: 'test'
+      ...
+    # Subtest: zahl_gleich_referenz_nie_eingestellt_mit_vorlage_wandern
+    ok 11 - zahl_gleich_referenz_nie_eingestellt_mit_vorlage_wandern
+      ---
+      duration_ms: 1.04205
+      type: 'test'
+      ...
+    # Subtest: zahl_gleich_referenz_nie_eingestellt_profil_radtour
+    ok 12 - zahl_gleich_referenz_nie_eingestellt_profil_radtour
+      ---
+      duration_ms: 0.287479
+      type: 'test'
+      ...
+    # Subtest: zahl_gleich_referenz_liste_mit_ampel_abweichungen
+    ok 13 - zahl_gleich_referenz_liste_mit_ampel_abweichungen
+      ---
+      duration_ms: 0.20249
+      type: 'test'
+      ...
+    # Subtest: zahl_gleich_referenz_liste_mit_ungueltiger_ampel
+    ok 14 - zahl_gleich_referenz_liste_mit_ungueltiger_ampel
+      ---
+      duration_ms: 0.187051
+      type: 'test'
+      ...
+    # Subtest: zahl_gleich_referenz_liste_mit_preset_name
+    ok 15 - zahl_gleich_referenz_liste_mit_preset_name
+      ---
+      duration_ms: 0.210501
+      type: 'test'
+      ...
+    # Subtest: ampel_greift_bei_geladenem_katalog_nie
+    ok 16 - ampel_greift_bei_geladenem_katalog_nie
+      ---
+      duration_ms: 1.34057
+      type: 'test'
+      ...
+    # Subtest: strich_bis_katalog_und_vorlagen_geladen
+    ok 17 - strich_bis_katalog_und_vorlagen_geladen
+      ---
+      duration_ms: 0.442961
+      type: 'test'
+      ...
+    1..17
+ok 43 - AC-17 (\#2988 S4): Karte „Wetter" zählt wie vor dem Umbau
+  ---
+  duration_ms: 11.597783
+  type: 'suite'
+  ...
+# Subtest: AC-17 (\#2988 S4): die Vergleichs-Übersicht fragt die Auflösung nie an
+    # Subtest: kein_aufloesungs_aufruf_drei_metriken
+    ok 1 - kein_aufloesungs_aufruf_drei_metriken
+      ---
+      duration_ms: 390.276191
+      type: 'test'
+      ...
+    # Subtest: kein_aufloesungs_aufruf_nie_eingestellt
+    ok 2 - kein_aufloesungs_aufruf_nie_eingestellt
+      ---
+      duration_ms: 63.226695
+      type: 'test'
+      ...
+    # Subtest: kein_aufloesungs_aufruf_liste_mit_ampel_abweichungen
+    ok 3 - kein_aufloesungs_aufruf_liste_mit_ampel_abweichungen
+      ---
+      duration_ms: 42.268049
+      type: 'test'
+      ...
+    1..3
+ok 44 - AC-17 (\#2988 S4): die Vergleichs-Übersicht fragt die Auflösung nie an
+  ---
+  duration_ms: 496.073243
+  type: 'suite'
+  ...
+1..44
+# tests 360
+# suites 44
+# pass 360
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13946.601973
