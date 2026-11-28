@@ -55,7 +55,7 @@ EXPECTED_PLAIN = (
 )
 EXPECTED_HTML = (
     '<html><body style="font-family:\'Inter Tight\', -apple-system, BlinkMacSystemFont, '
-    '\'Segoe UI\', Roboto, sans-serif;color:#1a1a18;">'
+    '\'Segoe UI\', Roboto, sans-serif;color:#1a1a18;-webkit-text-size-adjust:100%;text-size-adjust:100%;">'
     '<div style="display:inline-block;padding:4px 12px;border-radius:12px;'
     'background:#c45a2a1f;color:#c45a2a;font-family:\'Inter Tight\', -apple-system, '
     'BlinkMacSystemFont, \'Segoe UI\', Roboto, sans-serif;margin-bottom:12px;">'
@@ -89,11 +89,11 @@ EXPECTED_HTML = (
     # Issue #2018 Teil C (AC-C2): dieselbe eine Aussage wie in EXPECTED_PLAIN,
     # nur in der HTML-Darstellung — der Zusatz sitzt IM SELBEN Cooldown-Block,
     # nicht in einem eigenen (analog: im Klartext dieselbe Zeile).
-    'sans-serif;color:#5c5a52;">Cooldown: Du erhältst diese Warnung höchstens einmal in '
+    'sans-serif;color:#5c5a52;font-size:14px;line-height:1.4;">Cooldown: Du erhältst diese Warnung höchstens einmal in '
     '2 Stunden. Bei Meldungen aus anderen Quellen (amtliche Warnung/Radar) greift '
     'dieser Cooldown nicht.</div>'
     '<p style="color:#5c5a52;margin-top:16px;font-family:\'Inter Tight\', -apple-system, '
-    'BlinkMacSystemFont, \'Segoe UI\', Roboto, sans-serif;">'
+    'BlinkMacSystemFont, \'Segoe UI\', Roboto, sans-serif;font-size:13px;line-height:1.4;">'
     'Stand: heute 14:23</p>'
     # ADR-0034 (löst #1241 ab): geteilte Herkunfts-Fußzeile (radar-alert)
     # zeigt die reale Quelle (OnsetEvent.source_label), nie mehr

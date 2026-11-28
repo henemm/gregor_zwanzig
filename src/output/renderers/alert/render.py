@@ -576,10 +576,10 @@ def _render_email_onset_shift_only(msg: AlertMessage, lang: Lang = "de") -> tupl
         for i, oe in enumerate(msg.onset_shift_events)
     ]
     html = (
-        "<html><body style=\"font-family:" + FONT_UI + ";color:" + G_INK + ";\">"
+        "<html><body style=\"font-family:" + FONT_UI + ";color:" + G_INK + ";-webkit-text-size-adjust:100%;text-size-adjust:100%;\">"
         f"<h1 style=\"margin:0 0 12px;font-family:{FONT_UI};color:{G_INK};\">{_esc(h1)}</h1>"
         f"<div style=\"border-bottom:1px solid #d8d5c9;\">{''.join(rows)}</div>"
-        f"<p style=\"color:{G_INK_MUTED};margin-top:16px;font-family:{FONT_UI};\">{_esc(footer)}</p>"
+        f"<p style=\"color:{G_INK_MUTED};margin-top:16px;font-family:{FONT_UI};font-size:13px;line-height:1.4;\">{_esc(footer)}</p>"
         "</body></html>"
     )
     return _with_origin(html, plain, "deviation-alert", "Open-Meteo", lang=lang)
@@ -890,7 +890,7 @@ def _sms_verschaerfung_token(msg: AlertMessage) -> str:
 def _box_html(text: str) -> str:
     return (
         f"<div style=\"border-left:4px solid {G_ACCENT};padding:8px 12px;margin-top:12px;"
-        f"font-family:{FONT_UI};color:{G_INK_MUTED};\">{_esc(text)}</div>"
+        f"font-family:{FONT_UI};color:{G_INK_MUTED};font-size:14px;line-height:1.4;\">{_esc(text)}</div>"
     )
 
 
@@ -915,7 +915,7 @@ def _onset_mail(msg: AlertMessage, h1: str, data_rows, footer: str, lang: Lang) 
         for i, (label_, value) in enumerate(data_rows)
     ]
     html = (
-        "<html><body style=\"font-family:" + FONT_UI + ";color:" + G_INK + ";\">"
+        "<html><body style=\"font-family:" + FONT_UI + ";color:" + G_INK + ";-webkit-text-size-adjust:100%;text-size-adjust:100%;\">"
         f"<div style=\"display:inline-block;padding:4px 12px;border-radius:12px;"
         f"background:{G_ACCENT}1f;color:{G_ACCENT};font-family:{FONT_UI};margin-bottom:12px;\">"
         f"{_esc(badge_text)}</div>"
@@ -929,7 +929,7 @@ def _onset_mail(msg: AlertMessage, h1: str, data_rows, footer: str, lang: Lang) 
     if verschaerfung:  # Issue #2848, additiv
         html += _box_html(verschaerfung)
     html += (
-        f"<p style=\"color:{G_INK_MUTED};margin-top:16px;font-family:{FONT_UI};\">{_esc(footer)}</p>"
+        f"<p style=\"color:{G_INK_MUTED};margin-top:16px;font-family:{FONT_UI};font-size:13px;line-height:1.4;\">{_esc(footer)}</p>"
         "</body></html>"
     )
     return html, "\n".join(plain_parts)
@@ -1704,13 +1704,13 @@ def render_email(msg: AlertMessage, *, lang: Lang = "de") -> tuple[str, str]:
         rows.append(_onset_shift_row(oe, not rows, lang, msg.location_label))
 
     html = (
-        "<html><body style=\"font-family:" + FONT_UI + ";color:" + G_INK + ";\">"
+        "<html><body style=\"font-family:" + FONT_UI + ";color:" + G_INK + ";-webkit-text-size-adjust:100%;text-size-adjust:100%;\">"
         f"<h1 style=\"margin:0 0 12px;font-family:{FONT_UI};color:{G_INK};\">{_esc(h1)}</h1>"
         f"<div style=\"display:inline-block;padding:4px 12px;border-radius:12px;"
         f"background:{verdict_bg};color:#ffffff;font-family:{FONT_UI};margin-bottom:12px;\">"
         f"{_esc(verdict_text)}</div>"
         f"<div style=\"border-bottom:1px solid #d8d5c9;\">{''.join(rows)}</div>"
-        f"<p style=\"color:{G_INK_MUTED};margin-top:16px;font-family:{FONT_UI};\">{_esc(footer)}</p>"
+        f"<p style=\"color:{G_INK_MUTED};margin-top:16px;font-family:{FONT_UI};font-size:13px;line-height:1.4;\">{_esc(footer)}</p>"
         "</body></html>"
     )
     # AC-5 (Befund 4a, Known Limitation): kein per-Event-Provider im Modell --
