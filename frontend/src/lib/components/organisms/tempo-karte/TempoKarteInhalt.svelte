@@ -165,8 +165,8 @@
 		   keinen eigenen Seitenrand mehr hat, verschob das die Trip-Etappen um 4 px nach links. */
 		.tempo-label {
 			position: absolute;
-			width: 1px;
-			height: 1px;
+			width: 1px; /* audit:exempt sr-only-Muster: 1 × 1 px, damit Screenreader die Beschriftung lesen (#3030) */
+			height: 1px; /* audit:exempt sr-only-Muster: 1 × 1 px, damit Screenreader die Beschriftung lesen (#3030) */
 			clip-path: inset(50%);
 			overflow: hidden;
 			white-space: nowrap;
