@@ -160,8 +160,13 @@
 			flex-direction: row;
 			align-items: center;
 		}
+		/* #3030 B3: 1 × 1 px wie das übliche sr-only-Muster. In voller Textbreite ragte die
+		   unsichtbare Beschriftung rechts über die Reiterfläche hinaus; seit diese am Handy
+		   keinen eigenen Seitenrand mehr hat, verschob das die Trip-Etappen um 4 px nach links. */
 		.tempo-label {
 			position: absolute;
+			width: 1px;
+			height: 1px;
 			clip-path: inset(50%);
 			overflow: hidden;
 			white-space: nowrap;
