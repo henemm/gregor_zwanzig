@@ -1,0 +1,82 @@
+{
+  "verified_commit": "bd6342793add4034938bfd104171728eeb8b60d4",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/_design-system/einstelltabelle",
+      "evidence": "Playwright gegen Staging bd63427: U-1 (DE) und U-1-EN gruen, Zeilengrenzen nur an Leerzeichen/Trennstrich, kein Ellipsenzeichen; Bildpruefer Trip/Orte/Ort1 DE+EN: gleich",
+      "workflow": "fix-3510-wsw-umbruch-griffe"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/_design-system/einstelltabelle",
+      "evidence": "U-2 gegen Staging gruen: Wort ohne Trennstelle vollstaendig, kein Ueberlauf",
+      "workflow": "fix-3510-wsw-umbruch-griffe"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/_design-system/einstelltabelle",
+      "evidence": "G-1 gegen Staging gruen: Griffdeckung DSF1 >= Mockup und <= +30 %",
+      "workflow": "fix-3510-wsw-umbruch-griffe"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "CI frontend-test",
+      "evidence": "Sortier-/Griff-Tests und f9/f10-Goldens (nur r 1.6->2.2) gruen in CI PR #3512",
+      "workflow": "fix-3510-wsw-umbruch-griffe"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "Reiter Wetter, Was steht wo",
+      "evidence": "was-steht-wo-bildabgleich.staging 8/8, mockup-bildpruefer Trip/drei Orte/ein Ort DE+EN: Umbruch und Griffkraft gleich; Befund niedrig: Punktspalten bei Orte etwas enger als Mockup (nicht Gegenstand der AC)",
+      "workflow": "fix-3510-wsw-umbruch-griffe"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "/_design-system/einstelltabelle",
+      "evidence": "U-4 gegen Staging gruen: bei 390 px Beispielwerte ausgeblendet",
+      "workflow": "fix-3510-wsw-umbruch-griffe"
+    }
+  ],
+  "verified_at": "2026-11-28T15:30:58.374234+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: #3510 Umbruch an Silbengrenzen und kraeftigerer Griff auf Staging gemessen, DE/EN, Bildabgleich gleich",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "fix-3510-wsw-umbruch-griffe": {
+      "verdict": "VERIFIED: #3510 Umbruch an Silbengrenzen und kraeftigerer Griff auf Staging gemessen, DE/EN, Bildabgleich gleich",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-11-28T15:30:58.374234+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
