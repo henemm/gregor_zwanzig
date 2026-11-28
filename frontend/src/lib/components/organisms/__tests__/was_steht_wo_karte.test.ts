@@ -531,6 +531,10 @@ describe('#3283 B1: Spaltenbreiten nach Soll-Bild, kein abgeschnittener Beispiel
 		const r = regeln(TABELLE_DATEI).find((x) => x.selektor === '.et-beispiel');
 		assert.ok(r, 'Regel .et-beispiel fehlt');
 		assert.notEqual(r.decl['text-overflow'], 'ellipsis', 'Beispielwert wird mit „…“ abgeschnitten');
+		// #3510: Umbruch an Leerzeichen und Silbengrenzen statt mitten im Wort (Verhaltensnachweis im Browser:
+		// e2e/einstelltabelle-umbruch-griff-3510.spec.ts U-1).
+		assert.equal(r.decl['hyphens'], 'auto', '#3510: Beispielwert ohne Silbentrennung');
+		assert.equal(r.decl['overflow-wrap'], 'break-word', '#3510: Beispielwert bricht mitten im Wort um (anywhere)');
 	});
 });
 
