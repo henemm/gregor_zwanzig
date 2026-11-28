@@ -249,7 +249,7 @@ Levels für `TH`/`TH+`:
   - „Verschieden“ heißt: der **angezeigte** (gerundete) Wert unterscheidet sich. Sind erster und schlimmster Wert nach dem Runden gleich, entfällt die Klammer bewusst, z. B. Böen 35.1 um 8 und 35.4 um 10 Uhr ⇒ `G35@8` statt `G35@8(35@10)` (Issue #2792 S1c-4b).
   - Dieselbe Regel gilt für Premium-SMS, den 3-Tages-Ausblick und die Mail-Kachel (`app.ampel.schlimmster_index`).
 - Ist keine Stunde gelb oder schlechter, bleibt es bei der Null-Form (`R-`, `TH:-`, …).
-- Die Ampel-Hervorhebung gilt für `R`, `PR`, `W`, `G`, `UV`, `TH:`/`TH+:` sowie `L`/`D`/`FL`/`FD` (Temperatur, s. unten), seit #2799 S7a2 auch für `CT`, `CL`, `DP` und `SU` (§3.2a). Für `HU` gilt die feste Grenze 90 % (§3.2a). `CP`, `CM`, `CH` haben keinen Ampel-Leser (§3.2a).
+- Die Ampel-Hervorhebung gilt für `R`, `PR`, `W`, `G`, `UV`, `TH:`/`TH+:` sowie `L`/`D`/`FL`/`FD` (Temperatur, s. unten), seit #2799 S7a2 auch für `CT`, `CL`, `DP` und `SU` (§3.2a), seit #2799 S7a3a auch für `SD` (§3.6, Regel C). Für `HU` gilt die feste Grenze 90 % (§3.2a). `CP`, `CM`, `CH` haben keinen Ampel-Leser (§3.2a).
 - `render_compare_sms` (Orte) schreibt seit v2.47 (#3172, ADR-0125) dieselbe Token-Zeile und liest dafür die Abo-Ampel des Orte-Abos; die Hervorhebung gilt dort genauso (§5b). Bis v2.46 hatte die Orte-SMS keinen Hervorhebungsleser.
 - `sms_threshold` und die früheren Standardwerte (`DEFAULTS`) wirken **nicht mehr**. Die Werte bleiben gespeichert, werden aber nicht ausgewertet (E1).
 - Die Mail-Erwähnungen nutzen dasselbe Prädikat „gelb oder schlechter“, damit Mail und Kurzkanal bei jedem Wert gleich entscheiden.

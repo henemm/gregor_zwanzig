@@ -407,7 +407,7 @@ Lückenschluss Runde 7 (#3047 B-L5, Paket p4b), alle nur mit `--konfig`:
   (`ampel.template` > `preset_name` > Profil > „allgemein", Abo-Grenzen je
   Metrik überschreiben; gelesen wird nur die statische Vorlagentabelle). Trip:
   je Stunde für die Ampel-Spalten `_AMPEL_SPALTEN` (seit #2799 S7a2: Temperatur,
-  Wind, Böen, Regen, Regen-W., Sicht, Bewölkung, tiefe Wolken, Taupunkt; Sicht
+  Wind, Böen, Regen, Regen-W., Sicht, Bewölkung, tiefe Wolken, Taupunkt, seit #2799 S7a3a Schneehöhe; Sicht
   Zelle in km gegen Grenzen in m, `_ANZEIGE_FAKTOR`; Sonnenstunden-Stundenspalte
   bewusst nicht, nur Tageswert). Die Liste ist von Hand gepflegt und per pytest-
   Ratsche an `faerbt_an("stundentabelle", …)` gebunden
