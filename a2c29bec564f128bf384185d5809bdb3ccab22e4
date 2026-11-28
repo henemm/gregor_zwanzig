@@ -2,67 +2,58 @@
   "verified_commit": "a2c29bec564f128bf384185d5809bdb3ccab22e4",
   "findings": [
     {
-      "ac": "AC-11",
+      "ac": "AC-1",
       "status": "PASS",
-      "url": "/",
-      "evidence": "Staging a2c29be, Pr\u00fcfkonto frisch geseedet (Seed Exit 0). elementliste:abgleich --strict --abnahme DE: gefunden 2908, abweichend 0, nicht_pruefbar 0, freigegeben 90, zusaetzlich 0, ohne Besitzer 0, Exit 0",
-      "workflow": "feat-3439-abgleich-freigaben"
+      "url": "mail:compare en",
+      "evidence": "Staging a2c29bec5 (enthaelt 5574bc7d1): EN-Vergleichs-Mail GZM 281501-99e23038 an +en@ zugestellt, email_spec_validator --lang en Exit 0, Ortskoepfe erkannt; Etikett LOCATION per Golden/Fixture-Test belegt",
+      "workflow": "unknown"
     },
     {
-      "ac": "AC-11",
+      "ac": "AC-2",
       "status": "PASS",
-      "url": "/",
-      "evidence": "dasselbe --sprache en: gefunden 2900, abweichend 0, nicht_pruefbar 0, freigegeben 98, zusaetzlich 0, ohne Besitzer 0, Exit 0",
-      "workflow": "feat-3439-abgleich-freigaben"
+      "url": "mail:compare de",
+      "evidence": "DE-Vergleichs-Mail GZM 281500-a879ff02 zugestellt, Validator Exit 0; DE-Goldens unveraendert",
+      "workflow": "unknown"
     },
     {
-      "ac": "AC-10",
+      "ac": "AC-3",
       "status": "PASS",
-      "url": "/",
-      "evidence": "Messung nach Besitzer-Bereinigung: keine neue Abweichung in DE und EN, 0 ohne Besitzer",
-      "workflow": "feat-3439-abgleich-freigaben"
+      "url": "mail:compare de+en",
+      "evidence": "mail-pruefen compare / compare en auf a2c29bec5: beide PASS, Validator Exit 0",
+      "workflow": "unknown"
     },
     {
-      "ac": "AC-6",
+      "ac": "AC-4",
       "status": "PASS",
-      "url": "/",
-      "evidence": "Seed mit group-Feld lief idempotent gegen Staging-API (Exit 0, IDs gz2967-gr221-mallorca / cp-cc798e8ca9d34a15); Orte-Zweitzeile ohne Abweichung im Abgleich",
-      "workflow": "feat-3439-abgleich-freigaben"
+      "url": "-",
+      "evidence": "Kern-Test TypeError ohne eyebrow gruen, CI 6/6 gruen",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "Klartext-Goldens unveraendert, CI gruen; Telegram-Live 10/10 passed auf a2c29bec5",
+      "workflow": "unknown"
     }
   ],
-  "verified_at": "2026-11-28T13:49:21.355838+00:00",
+  "verified_at": "2026-11-28T15:02:09.020326+00:00",
   "environment": "staging",
-  "staging_verdict": "VERIFIED: Abgleich --strict --abnahme DE und EN auf Staging gr\u00fcn (0 abweichend, 0 nicht pr\u00fcfbar, 0 ohne Besitzer)",
-  "scope": "full-stack",
+  "staging_verdict": "VERIFIED: Vergleichs-Mail DE und EN auf Staging a2c29bec5 zugestellt, Validator beide Exit 0; Telegram-Live 10/10; AC-1..AC-5 belegt",
+  "scope": "backend",
   "langs": [
     "de",
     "en"
   ],
-  "frontend_pages_checked": [
-    "/",
-    "/trips",
-    "/trips/new",
-    "/compare",
-    "/compare/new",
-    "/locations"
-  ],
   "verdicts": {
-    "feat-3439-abgleich-freigaben": {
-      "verdict": "VERIFIED: Abgleich --strict --abnahme DE und EN auf Staging gr\u00fcn (0 abweichend, 0 nicht pr\u00fcfbar, 0 ohne Besitzer)",
-      "scope": "full-stack",
+    "unknown": {
+      "verdict": "VERIFIED: Vergleichs-Mail DE und EN auf Staging a2c29bec5 zugestellt, Validator beide Exit 0; Telegram-Live 10/10; AC-1..AC-5 belegt",
+      "scope": "backend",
       "langs": [
         "de",
         "en"
       ],
-      "at": "2026-11-28T13:49:21.355838+00:00",
-      "frontend_pages_checked": [
-        "/",
-        "/trips",
-        "/trips/new",
-        "/compare",
-        "/compare/new",
-        "/locations"
-      ]
+      "at": "2026-11-28T15:02:09.020326+00:00"
     }
   }
 }
