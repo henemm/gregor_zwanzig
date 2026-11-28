@@ -219,7 +219,7 @@ const alleStile = (page: Page) =>
 			tag: el.tagName,
 			testid: el.getAttribute('data-testid'),
 			style: el.getAttribute('style'),
-			marker: el.hasAttribute('data-gz-aufnahme') || el.hasAttribute('data-gz-aufnahme-fixed')
+			marker: el.hasAttribute('data-gz-aufnahme') || el.hasAttribute('data-gz-aufnahme-fixed') || el.hasAttribute('data-gz-aufnahme-feld')
 		}))
 	);
 
@@ -549,4 +549,129 @@ test('#3516 AC-8: statische Desktop-Seite ⇒ Foto byte-gleich zum bisherigen Ab
 	expect(hoehe, 'volle Seite wie im bisherigen Ablauf').toBe(pngHoehe(alt));
 	expect(readFileSync(datei).equals(alt), 'Foto byte-gleich zum bisherigen Ablauf').toBe(true);
 	expect(await alleStile(page), 'Stile unverändert').toEqual(vorher);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────────────────────────
+// Issue #3516 — Adversary-Findings F001–F005 (docs/artifacts/fix-3516-ganzseite-hoehe/adversary-dialog.md)
+// Jeder Fall ist gegen die zugehörige Verfälschung des Helfers rot nachgewiesen:
+//   - F001: fixed-Ausnahme beim Aufklappen entfernt ⇒ die fixed-Seitenleiste wird aufgeklappt
+//     (Seiten-Skript misst Höhenzuwachs) und ihr style endet mit `visibility: hidden` (der Aufklapp-
+//     Marker sichert den schon ausgeblendeten Stil und überschreibt die #3013-Wiederherstellung).
+//   - F002: `hidden`/`clip` aus der Kandidatenliste ⇒ Container bleibt zu, Farbe fehlt / Fehler.
+//   - F003: MAX_DURCHLAEUFE = 1 ⇒ der äußere Scroller läuft erst nach dem Aufklappen des inneren über
+//     und bleibt zu ⇒ Fehler „Überlauf" statt vollem Bild.
+//   - F004: Formularfeld-Ausnahme entfernt ⇒ Falschalarm „Überlauf in textarea".
+//   - F005: Überlauf-Zusicherung nach dem Foto entfernt ⇒ das verfälschte Bild kommt zurück. Auslöser
+//     wie AC-7: der `resize` beim internen Vergrößern des Viewports während `fullPage` lädt Inhalt in
+//     ein bis dahin nicht überlaufendes `overflow: hidden`-Element nach (Dokumenthöhe bleibt gleich).
+// ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+test('#3516 F001: fixed-Seitenleiste mit eigenem Überlauf wird nicht aufgeklappt, style byte-identisch', async ({ page }) => {
+	await rahmenMitFixed(
+		page,
+		MIT_LEISTE,
+		`<aside data-testid="seitenleiste" style="position:fixed;top:0;left:0;width:120px;height:200px;overflow-y:auto">
+			<div style="height:2000px;background:${farbe(LEISTE)}">Seitenleiste</div>
+		</aside>
+		<script>
+			window.__gzLeisteMax = 0;
+			new ResizeObserver(() => {
+				window.__gzLeisteMax = Math.max(window.__gzLeisteMax, document.querySelector('[data-testid="seitenleiste"]').getBoundingClientRect().height);
+			}).observe(document.querySelector('[data-testid="seitenleiste"]'));
+		</script>`
+	);
+	await page.waitForTimeout(100);
+	const vorher = await alleStile(page);
+	await ganzseite(page, test.info().outputPath('fixed-scroller-390.png'));
+	expect(await page.evaluate(() => (window as unknown as { __gzLeisteMax: number }).__gzLeisteMax), 'fixed-Seitenleiste blieb 200 px hoch').toBe(200);
+	expect(await page.getByTestId('seitenleiste').getAttribute('style'), 'style der Seitenleiste byte-identisch').toBe(
+		vorher.find((e) => e.testid === 'seitenleiste')?.style
+	);
+	expect(await sichtbarkeit(page, 'seitenleiste'), 'Seitenleiste wieder sichtbar').toBe('visible');
+	expect(await alleStile(page), 'alle style-Attribute exakt wie vorher').toEqual(vorher);
+});
+
+for (const art of ['hidden', 'clip'] as const) {
+	test(`#3516 F002: overflow-y:${art}-Container wird aufgeklappt, unterster Block im Bild`, async ({ page }) => {
+		await rahmen(page, SCROLLBOX.replace('overflow-y:auto', `overflow-y:${art}`));
+		const vorher = await alleStile(page);
+		const datei = test.info().outputPath(`${art}-390.png`);
+		const { hoehe } = await ganzseite(page, datei);
+		const bild = readFileSync(datei);
+		expect(hoehe, 'Rückgabe-Höhe = volle Seite').toBe(SCROLL_INHALT);
+		const { treffer, werte } = await pixel(page, bild, UNTEN, [{ x: Math.floor(VIEWPORT.width / 2), y: SCROLL_INHALT - 50 }]);
+		expect(treffer, 'unterster Block im Bild').toBeGreaterThan(1000);
+		expect(werte[0], 'unterster Block liegt am Bildende').toEqual(UNTEN);
+		expect(await alleStile(page), 'style-Attribute exakt wie vorher').toEqual(vorher);
+	});
+}
+
+test('#3516 F003: verschachtelte Scroller (400 px > 300 px > 1500 px) werden beide aufgeklappt', async ({ page }) => {
+	await rahmen(
+		page,
+		`<div data-testid="aussen" style="height:400px;overflow-y:auto">
+			<div data-testid="innen" style="height:300px;overflow-y:auto">
+				<div style="height:${SCROLL_INHALT - 100}px;background:${farbe(INHALT)}">innerster Inhalt</div>
+				<div style="height:100px;background:${farbe(UNTEN)}">unterster Block</div>
+			</div>
+		</div>`
+	);
+	const vorher = await alleStile(page);
+	const datei = test.info().outputPath('verschachtelt-390.png');
+	const { hoehe } = await ganzseite(page, datei);
+	const bild = readFileSync(datei);
+	expect(hoehe, 'Rückgabe-Höhe = volle Seite').toBe(SCROLL_INHALT);
+	expect(pngHoehe(bild), 'PNG-Höhe = volle Seite').toBe(SCROLL_INHALT);
+	const { werte } = await pixel(page, bild, UNTEN, [{ x: Math.floor(VIEWPORT.width / 2), y: SCROLL_INHALT - 50 }]);
+	expect(werte[0], 'unterster Block des innersten Inhalts im Bild').toEqual(UNTEN);
+	expect(await alleStile(page), 'style-Attribute exakt wie vorher').toEqual(vorher);
+});
+
+test('#3516 F004: textarea mit internem Scrollen ist kein verborgener Überlauf, Stile zurück', async ({ page }) => {
+	const text = Array.from({ length: 60 }, (_, i) => `Zeile ${i + 1}`).join('\n');
+	// Zwei Felder: Chromium schreibt beim fullPage-Foto das style-Attribut einer textarea selbst um (fehlendes
+	// wird "", `width:200px` wird `width: 200px;`; per Sonde mit bloßem page.screenshot belegt). Der Helfer
+	// sichert es vorab; beide Fälle (ohne und mit Inline-style) müssen danach byte-identisch sein.
+	await rahmen(
+		page,
+		`<textarea data-testid="feld" rows="3" cols="24">${text}</textarea>
+		<textarea data-testid="feld-stil" rows="3" style="width:200px">${text}</textarea>${MIT_LEISTE}`
+	);
+	const umfang = await page.getByTestId('feld').evaluate((el) => ({ scroll: el.scrollHeight, client: el.clientHeight }));
+	expect(umfang.scroll, 'Aufbau: textarea scrollt intern').toBeGreaterThan(umfang.client + 100);
+	const vorher = await alleStile(page);
+	const fehler = await fehlerVon(ganzseite(page, test.info().outputPath('textarea-390.png')));
+	expect(fehler?.message ?? null, 'kein Falschalarm wegen des Textfelds').toBeNull();
+	expect(await alleStile(page), 'style-Attribute exakt wie vorher').toEqual(vorher);
+});
+
+test('#3516 F005: Inhalt lädt während des Fotos in ein verborgenes Element ⇒ Fehler „Überlauf", Stile zurück', async ({ page }) => {
+	await rahmenMitFixed(
+		page,
+		`<div style="height:2000px;background:${farbe(INHALT)}">langer Inhalt</div>
+		<div data-testid="versteck" style="height:300px;overflow-y:hidden"><div style="height:100px">kurz</div></div>
+		<script>
+			window.__gzScharf = () => addEventListener('resize', () => {
+				if (window.__gzGewachsen) return;
+				window.__gzGewachsen = true;
+				const d = document.createElement('div');
+				d.setAttribute('data-testid', 'wachs');
+				d.className = 'wachs';
+				document.querySelector('[data-testid="versteck"]').appendChild(d);
+			});
+		</script>`,
+		'',
+		`.wachs { height: 600px; background: ${farbe(UNTEN)}; }`
+	);
+	await page.waitForTimeout(500);
+	await page.evaluate(() => (window as unknown as { __gzScharf: () => void }).__gzScharf());
+	const vorher = await stileOhneWachs(page);
+	const inhaltVorher = await page.getByTestId('main').evaluate((el) => el.scrollHeight);
+	const fehler = await fehlerVon(ganzseite(page, test.info().outputPath('versteck-390.png')));
+	// Aufbau: das Foto hat das Nachladen ausgelöst, die Dokumenthöhe blieb gleich (die Höhen-Nachkontrolle greift nicht).
+	expect(await page.getByTestId('wachs').count(), 'Aufbau: resize während des Fotos hat Inhalt angehängt').toBe(1);
+	expect(await page.getByTestId('main').evaluate((el) => el.scrollHeight), 'Aufbau: Seiteninhalt nicht höher geworden').toBe(inhaltVorher);
+	expect(fehler, 'Helfer darf das verfälschte Bild nicht zurückgeben').not.toBeNull();
+	expect(fehler?.message, 'Meldung nennt den Überlauf').toMatch(/Überlauf/);
+	expect(await stileOhneWachs(page), 'style-Attribute nach Fehlschlag exakt wie vorher').toEqual(vorher);
 });

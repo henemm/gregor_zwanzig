@@ -1,0 +1,28 @@
+
+Running 23 tests using 1 worker
+
+  ✓   1 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:67:1 › Gegenprobe Aufbau: nur overflow:visible (alter Helfer) lässt <main> über 390 px wachsen (193ms)
+  ✓   2 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:81:1 › #2953: Ganzseitenaufnahme mit wischbarer Leiste ist genau 390 px breit und höher als der Bildschirm (1.3s)
+  ✓   3 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:90:1 › #2953: Breitenprüfung — eine wirklich zu breite Aufnahme lässt den Helfer fehlschlagen (1.3s)
+  ✓   4 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:95:1 › #2953: nach der Aufnahme sind alle Stile exakt wie vorher (auch nach Fehlschlag) (2.5s)
+  ✓   5 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:229:1 › #3013 AX-1 Gegenprobe: ohne Ausblenden liegt die fixed-Leiste im Ganzseitenfoto (211ms)
+  ✓   6 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:241:1 › #3013 AX-2: ganzseite() zeigt keine fixed-Leiste, der Inhalt darunter ist sichtbar (1.5s)
+  ✓   7 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:268:1 › #3013 AX-3: nach ganzseite() sind alle style-Attribute byte-identisch und die Leisten wieder sichtbar (1.4s)
+  ✓   8 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:292:1 › #3013 AX-4: scheitert die Breitenprüfung, ist die fixed-Leiste trotzdem wiederhergestellt (1.3s)
+  ✓   9 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:301:1 › #3013 AX-5: ohne sichtbare fixed-Elemente ändert der Helfer weder Foto noch Stile (2.7s)
+  ✓  10 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:402:1 › #3516 AC-1 Gegenprobe: alter Ablauf schneidet den inneren Scroll-Container ab (208ms)
+  ✓  11 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:409:1 › #3516 AC-2: ganzseite() klappt den inneren Scroll-Container auf, Stile danach byte-identisch (2.4s)
+  ✓  12 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:423:1 › #3516 AC-3 Gegenprobe: sofortiges Ganzseitenfoto einer nachladenden Seite ist nur bildschirmhoch (2.0s)
+  ✓  13 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:432:1 › #3516 AC-4: ganzseite() wartet auf ruhige Höhe und zeigt den zuletzt nachgeladenen Inhalt (2.7s)
+  ✓  14 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:447:1 › #3516 AC-5: dauerhaft wachsende Seite ⇒ Fehler „Höhe … nicht stabil" nach höchstens ~15 s, Stile zurück (15.4s)
+  ✓  15 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:475:1 › #3516 AC-6: nicht aufklappbarer verborgener Überlauf ⇒ Fehler „Überlauf", Stile zurück (2.3s)
+  ✓  16 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:513:1 › #3516 AC-7: Seite wächst während des Fotos ⇒ Fehler „hoch", Stile zurück (1.8s)
+  ✓  17 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:541:1 › #3516 AC-8: statische Desktop-Seite ⇒ Foto byte-gleich zum bisherigen Ablauf, Stile unverändert (1.4s)
+  ✓  18 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:569:1 › #3516 F001: fixed-Seitenleiste mit eigenem Überlauf wird nicht aufgeklappt, style byte-identisch (1.4s)
+  ✓  19 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:595:2 › #3516 F002: overflow-y:hidden-Container wird aufgeklappt, unterster Block im Bild (2.4s)
+  ✓  20 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:595:2 › #3516 F002: overflow-y:clip-Container wird aufgeklappt, unterster Block im Bild (2.4s)
+  ✓  21 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:609:1 › #3516 F003: verschachtelte Scroller (400 px > 300 px > 1500 px) werden beide aufgeklappt (3.5s)
+  ✓  22 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:630:1 › #3516 F004: textarea mit internem Scrollen ist kein verborgener Überlauf, Stile zurück (1.2s)
+  ✓  23 [tests] › e2e/ganzseitenaufnahme-selbsttest.spec.ts:648:1 › #3516 F005: Inhalt lädt während des Fotos in ein verborgenes Element ⇒ Fehler „Überlauf", Stile zurück (1.8s)
+
+  23 passed (1.2m)

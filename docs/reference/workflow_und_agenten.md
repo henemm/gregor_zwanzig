@@ -61,7 +61,10 @@ Breite des PNG gegen den Viewport und lässt zu breite Aufnahmen fehlschlagen; S
 `frontend/e2e/ganzseitenaufnahme-selbsttest.spec.ts`. Seit #3013 blendet er während der Aufnahme alle
 sichtbaren `position: fixed`-Elemente aus (Marker `data-gz-aufnahme-fixed`, Rückbau im `finally`), damit
 die mobile Navigation nicht mitten im Bild schwebt; sticky bleibt sichtbar, offene Dialoge verschwinden
-mit (für Dialoge ein Viewport-Foto nehmen).
+mit (für Dialoge ein Viewport-Foto nehmen). Seit #3516 wartet er vor dem Foto, bis die Seitenhöhe eine
+Sekunde lang unverändert blieb (nachladende Reiter-Inhalte, Grenze 15 s), und klappt innere Scroll-Bereiche
+auf. Er schlägt fehl, statt ein unvollständiges Bild zu liefern: wenn die Höhe nicht zur Ruhe kommt, ein
+verborgener Überlauf bleibt oder die Seite während des Fotos gewachsen ist (Bildhöhe ≠ Dokumenthöhe).
 
 ## Product Owner Pattern
 
