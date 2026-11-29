@@ -470,6 +470,15 @@ der Anfragen und **66 % des Verbrauchs** aus. Daraus folgt, **unabhängig von de
 bei jeder Nutzereingabe eine `⚑`-Zeile mit Kontextgröße und bisherigen Sitzungskosten, ab 260k
 mit der Aufforderung, `/clear` **selbst** vorzuschlagen. Darunter schweigt er. Er blockiert nie.
 
+**Arbeitsumgebung (Stand 27.11.2026, #3460).** Sitzungen laufen in herdr, auf dem Server und
+auf dem iMac (Quelle: `henemm-infra`, `herdr/README.md`); Cloud-Sitzungen kommen hinzu. Ein
+`/clear` löst nur der Mensch bzw. die Sitzung selbst aus: der Guard oben schlägt es vor, die
+Übergabe an eine frische Sitzung geht über `workflow.py handoff` (`80-workflow.md`). Ein
+automatisches `/clear` nach der Fußzeile (`herdr.auto_clear` in `openspec.yaml`, #467) ist
+**nicht** als Ist-Zustand belegt (Befehl `workflow.py autoclear` liegt nicht im Repo, sondern
+im Plugin `agent-os-openspec`); nicht darauf verlassen, `/clear` nach Ticketende selbst
+vorschlagen.
+
 ### Abschluss einer parallelen Session — NIE „ich warte auf die andere Session"
 
 Jede Session liefert **unabhängig** aus. Kein Warten aufeinander, keine Koordination über den
