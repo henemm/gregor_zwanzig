@@ -118,4 +118,4 @@ def schreibe_mitschrift(settings, *, kanal: str, user_id: object, empfaenger: ob
         _verzeichnis_anlegen(pfad.parent)
         _anhaengen_und_begrenzen(pfad, zeile)
     except Exception as exc:  # noqa: BLE001 -- Versand darf nie scheitern
-        logger.warning("Staging-Mitschrift (%s) nicht geschrieben: %s", kanal, exc)
+        logger.warning("Staging-Mitschrift (%s) nicht geschrieben: %s", kanal, exc)  # i18n-log

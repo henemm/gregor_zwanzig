@@ -5,8 +5,8 @@ Kanal-Pruefers (``.claude/hooks/_kanal_parser.py``) gegen das Produkt
 Der Pruefer darf das Register nicht aus dem Produkt importieren (ADR-0127
 "Ein Katalog", Fund-Art VALIDATOR_IMPORT); damit seine Handtabelle nicht
 unbemerkt vom Produkt abweicht, vergleicht dieser Test beide -- echte
-Objekte, ohne Mock. Weicht ein Kuerzel, eine Groesse oder die Reihenfolge ab,
-ist der Test rot: dann ist entweder das Produkt (bewusst) geaendert und der
+Objekte, ohne Mock. Weicht ein Kuerzel, eine Groesse oder eine fachliche
+Reihenfolge ab, ist der Test rot: dann ist entweder das Produkt (bewusst) geaendert und der
 Pruefer nachzuziehen, oder der Pruefer falsch.
 """
 from __future__ import annotations
@@ -41,11 +41,17 @@ def test_einzel_kuerzel_gleich_produkt_inklusive_reihenfolge():
         f"Pruefer-Register weicht vom Produkt ab:\n hand    {hand}\n produkt {SMS_SYMBOL_BY_METRIC}")
 
 
-def test_mehrfach_kuerzel_gleich_produkt_inklusive_reihenfolge():
+def test_mehrfach_kuerzel_gleich_produkt_inklusive_kuerzel_reihenfolge_je_eintrag():
+    """Mehr-Kuerzel-Register: gleiche Groessen, gleiche Kuerzel, gleiche
+    Kuerzel-Reihenfolge JE Eintrag (z. B. thunder ('TH:', 'TH+:')). Die
+    Schluessel-Reihenfolge des Dicts ist fachlich bedeutungslos und wird
+    bewusst nicht verglichen (sie kippt, wenn ein anderer Test per
+    monkeypatch.delitem einen Eintrag entfernt und wieder anhaengt)."""
     hand = _parser().SMS_KUERZEL_MEHRFACH
     produkt = {k: tuple(v) for k, v in SMS_MULTI_SYMBOLS_BY_METRIC.items()}
-    assert list(hand.items()) == list(produkt.items()), (
-        f"Pruefer-Mehrfachregister weicht vom Produkt ab:\n hand    {hand}\n produkt {produkt}")
+    assert dict(hand) == produkt, (
+        "Pruefer-Mehrfachregister weicht vom Produkt ab (Groessen, Kuerzel oder "
+        f"Kuerzel-Reihenfolge je Eintrag):\n hand    {hand}\n produkt {produkt}")
 
 
 def test_einfachform_groessen_gleich_produkt():
