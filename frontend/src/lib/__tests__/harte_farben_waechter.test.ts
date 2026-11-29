@@ -8,7 +8,8 @@
 //
 // Regeln:
 //  - Treffer: `background(-color): #fff/#ffffff`, `bg-white`, Tailwind-Palettenfarben
-//    `bg-|text-|border-<farbe>-NN(N)`, `rgba(26,26,24,…)` (heller Ink-Schatten/-Tint)
+//    `bg-|text-|border-<farbe>-NN(N)`, `rgba(26,26,24,…)` (heller Ink-Schatten/-Tint);
+//    #2904 F008: `text-white`, SVG `stroke=/fill=` weiss, `stroke:/fill:` weiss, Schrift `rgba(255,255,255,…)`
 //  - Scope-Dateien der Spec (Abschnitt Scope Nr. 7) haben 0 Treffer UND keine Hex-Farbe in einer
 //    Farb-Eigenschaft (auch nicht als var()-Fallback) — sie gehen vollständig auf Tokens
 //  - übrige Dateien: AUSNAHMEN[datei] ist die Obergrenze (Stand dieser Spec), darf nur sinken;
@@ -40,7 +41,17 @@ const TREFFER: RegExp[] = [
 	// Staging-Messlauf 2026-11-10: Hell-Akzent als rgba-Literal (Inline-Style, Tailwind-Arbitrary,
 	// <style>) folgt dem Dark-Block nicht — so rutschte die Toenung des aktiven
 	// Seitenleisten-Eintrags durch (4,38:1). Auf Tokens (--g-accent-tint, --g-sidebar-active-bg …).
-	/rgba\(\s*196\s*,\s*90\s*,\s*42\b/g
+	/rgba\(\s*196\s*,\s*90\s*,\s*42\b/g,
+	// Issue #2904 (F008): weitere weisse Festfarben, die dem Dunklen nicht folgen —
+	// Tailwind-Schrift (auch mit Praefix wie hover: und mit Deckkraft /NN) …
+	/(?<![-\w])text-white\b/g,
+	// … SVG-Attribute stroke=/fill= weiss sowie stroke:/fill: weiss in CSS …
+	/(?<![-\w])(?:stroke|fill)=["'](?:#fff(?:fff)?|white)["']/gi,
+	/(?<![-\w])(?:stroke|fill)\s*:\s*(?:#fff(?:fff)?|white)\b/gi,
+	// … und weisse Schrift als rgba (CSS/Inline-Style bzw. style:color). Lookbehind haelt
+	// border-color/background-color heraus; background: rgba(255,…) zaehlt oben (keine Doppelzaehlung).
+	/(?<![-\w])color\s*:\s*rgba\(\s*255\s*,\s*255\s*,\s*255\b/gi,
+	/style:color=["']rgba\(\s*255\s*,\s*255\s*,\s*255\b/gi
 ];
 /** Hex-Farbe in einer Farb-Eigenschaft (auch `var(--g-x, #abc)`-Fallback) — nur für Scope-Dateien. */
 const HEX_IN_FARBE = /(?:^|[\s;"'{])(?:color|background(?:-color)?|border(?:-[a-z]+)*|outline(?:-color)?|fill|stroke)\s*:\s*[^;"]*#[0-9a-fA-F]{3,8}\b/g;
@@ -172,6 +183,26 @@ describe('Gegenproben der Zählregel', () => {
 		assert.equal(zaehleHarteFarben('class="hover:bg-[rgba(196,90,42,0.10)]"'), 1);
 		assert.equal(zaehleHarteFarben('  background: rgba(196, 90, 42, 0.1);'), 1);
 		assert.equal(zaehleHarteFarben("background: {active ? 'var(--g-sidebar-active-bg)' : 'transparent'};"), 0);
+	});
+	test('#2904 F008: text-white wird gezählt (auch mit Präfix und Deckkraft)', () => {
+		assert.equal(zaehleHarteFarben('<span class="text-white">'), 1);
+		assert.equal(zaehleHarteFarben('<a class="hover:text-white text-white/50">'), 2);
+		assert.equal(zaehleHarteFarben('<p class="text-ink context-white">'), 0);
+	});
+	test('#2904 F008: SVG stroke/fill weiss wird gezählt, currentColor und Tokens nicht', () => {
+		assert.equal(zaehleHarteFarben('<path stroke="#fff" fill=\'white\' />'), 2);
+		assert.equal(zaehleHarteFarben('<circle fill="#ffffff" stroke="white" />'), 2);
+		assert.equal(zaehleHarteFarben('.ring { stroke: #fff; } .dot { fill: white; }'), 2);
+		assert.equal(zaehleHarteFarben('<path stroke="currentColor" fill="var(--g-card)" />'), 0);
+		assert.equal(zaehleHarteFarben('.ring { stroke: var(--g-on-accent); fill: #fff8e1; }'), 0);
+	});
+	test('#2904 F008: weisse Schrift als rgba wird gezählt, ohne Doppelzählung', () => {
+		assert.equal(zaehleHarteFarben('.x { color: rgba(255, 255, 255, 0.8); }'), 1);
+		assert.equal(zaehleHarteFarben('<span style="color:rgba(255,255,255,.7)">'), 1);
+		assert.equal(zaehleHarteFarben('<span style:color="rgba(255,255,255,0.9)">'), 1);
+		assert.equal(zaehleHarteFarben('background: rgba(255,255,255,0.4);'), 1);
+		assert.equal(zaehleHarteFarben('border-color: rgba(255,255,255,0.2); background-color: rgba(255,255,255,0.1);'), 1);
+		assert.equal(zaehleHarteFarben('color: var(--g-on-accent); color: rgba(20,20,18,0.8);'), 0);
 	});
 	test('Token-Nutzung zählt nicht', () => {
 		assert.equal(zaehleHarteFarben('style="background: var(--g-card); color: var(--g-ink)"'), 0);

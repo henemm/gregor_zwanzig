@@ -801,7 +801,7 @@
 									style="width: 100%; box-sizing: border-box; background: transparent; border: 1.5px solid transparent; border-radius: var(--g-r-1); padding: 4px 2px; font-size: 13.5px; font-weight: {s.name ? 500 : 400}; font-family: var(--g-font-sans); color: {s.name ? 'var(--g-ink)' : 'var(--g-ink-3)'}; outline: none;" />
 
 								<!-- Auto-Datum -->
-								<span class="mono" style="font-size: 11px; color: {dateStr ? 'var(--g-ink-3)' : 'var(--g-ink-3)'}; white-space: nowrap;">
+								<span class="mono" style="font-size: 11px; color: var(--g-ink-3); white-space: nowrap;">
 									{dateStr || '–'}
 								</span>
 
