@@ -19,7 +19,7 @@
 	"vergleich.hub.laeuft_autom": "Läuft autom.",
 	"vergleich.hub.laeuft_automatisch": "Läuft automatisch",
 	"vergleich.hub.entwurf": "Entwurf · nicht aktiv",
-	"vergleich.hub.kandidaten.one": "{count} Kandidaten",
+	"vergleich.hub.kandidaten.one": "{count} Kandidat",
 	"vergleich.hub.kandidaten.other": "{count} Kandidaten",
 	"vergleich.hub.weitere": "+{anzahl} weitere",
 	"vergleich.hub.wertebereiche_kurz.one": "{count} Metrik im Briefing",

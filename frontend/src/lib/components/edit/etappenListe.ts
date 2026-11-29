@@ -43,8 +43,9 @@ export function dauerText(min: number): string {
 }
 
 /** Zweitzeile „x km · ↑y m“ (AC-12): fehlt ein Teil, entfällt nur er (kein verwaistes „·“);
- *  fehlen beide, keine Zweitzeile. Maßgeblich ist der angezeigte, gerundete Wert. */
-function kennzahlen(stage: Stage, lang: Lang, t: Katalog): string | undefined {
+ *  fehlen beide, keine Zweitzeile. Maßgeblich ist der angezeigte, gerundete Wert.
+ *  #3527: auch Quelle der Handy-Etappenkarte (StageCardM), damit das Zahlformat sprachrichtig ist. */
+export function kennzahlen(stage: Stage, lang: Lang, t: Katalog): string | undefined {
 	const s = computeHeaderStats(stage);
 	const hatKm = Math.round(s.distanceKm * 10) > 0;
 	const aufstieg = Math.round(s.ascentM);

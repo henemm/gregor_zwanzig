@@ -172,18 +172,20 @@ Komplexe Zusammenbauten aus Atoms und Molecules, kanonisch im Barrel `$lib/compo
 | `<WeatherMetricsTab>` | `$lib/components/organisms` | `trip`, `stage?` | Tab-Inhalt mit Wetter-Metrik-Auswahl. Physisch in `shared/WeatherMetricsTab.svelte` (geteilt Trip/Compare). Bis #1719 S3 (2026-08-11) lief die Kanal-Vorschau (E-Mail/Telegram/SMS) über die eingebettete `WeatherV2MailPreview.svelte` — diese Live-Vorschau ist auf PO-Entscheid ersatzlos entfernt; der Tab zeigt seither nur noch Kanal-Wähler + Reihenfolge ohne Vorschau-Spalte (`docs/specs/modules/fix_1719_s3_aus_ist_ein_zustand.md`). |
 | `<MetricGroup>` | `$lib/components/organisms` | `group`, `metrics`, `onChange` | Gruppen-Sektion in der Metrik-Auswahl. Physisch in `trip-detail/MetricGroup.svelte`. **Entfernt seit #2794 S3a Teil-PR 4a.** |
 | `<MetricCheckbox>` | `$lib/components/organisms` | `metric`, `checked`, `onChange` | Metrik-Checkbox mit Horizon-Chip. Physisch in `trip-detail/MetricCheckbox.svelte`. ⚠ C2-Verstoß (ui/horizon-chip) — Folge-Issue offen. **Entfernt seit #2794 S3a Teil-PR 4a.** |
+| `<TempoKarteInhalt>` | `organisms/tempo-karte/TempoKarteInhalt.svelte` | `tempo`, `onchange?`, `nurGrundtempo?`, `ontriptempo?` | Tempo-Karte der Etappen: Fortbewegung und Grundtempo. Grundtempo-Feld 96 × 36 px (`--g-size-96px`, `--g-size-36px`), Labels auch am Handy sichtbar. Eingabe nimmt nur gültige km/h-Werte (Komma oder Punkt), sonst zeigt das Feld wieder den gültigen Wert (#3527). |
 
 **Wetter-Reiter (#2913, ADR-0112):** physisch in `organisms/wetter-tab/`, im Barrel exportiert; Trip und Orts-Briefing nutzen dieselben Dateien (`context="route"|"vergleich"`, ADR-0097). Logik-Module (`ampelModell.ts`, `ampelLeiste.ts`, `wetterTabSpeicherung.ts` …) bleiben in `shared/wetter-tab/`. Styles nur über `--g-*`-Tokens (Regel b des Bausteine-Wächters).
 
 | Komponente | Was sie tut |
 |---|---|
 | `<WetterTabInhalt>` | Reiter „Wetter“: lädt Daten, hält den Zustand, speichert; setzt die übrigen acht zusammen. Ladeanzeige aus `Skelett`, „Erneut laden“ als `Btn`. Die Seite dazu ist `shared/WetterTab.svelte` (dünne Durchreichung, `SEITEN_SCOPE`, Regel a; #2913 Teil 2). |
-| `<VorlageKarte>` | Vorlagen-Auswahl und „als Vorlage speichern“; alle Knöpfe `Btn` (`size="tap"`). Der Vorlagen-Wähler ist mit Maus ca. 38 px hoch (Mockup), mit Finger mindestens 44 px (`pointer: coarse`, #3003). |
-| `<AlarmAbKopf>` | „Alarm ab“ für alle Metriken als `Einstellungszeile` (Segmente Nie/Gelb/Orange/Rot mit Farbpunkt). |
-| `<MetrikZeile>` | Eine Metrik: Name, Ampel-Leiste, Erklärsatz, Alarm-ab (`Segmented` mit Farbpunkt), Entfernen und Grenzen bearbeiten (`Btn`). |
+| `<VorlageKarte>` | Vorlagen-Auswahl und „als Vorlage speichern“; alle Knöpfe `Btn` (`size="tap"`). Der Vorlagen-Wähler ist mit Maus ca. 38 px hoch (Mockup), mit Finger mindestens 44 px (`pointer: coarse`, #3003). „Auf ‚…‘ zurücksetzen“ ist ein leiser Textknopf (`quiet`: ohne Rahmen, transparent, Farbe ink-2) und stapelt am Handy nicht (#3528). |
+| `<AlarmAbKopf>` | „Alarm ab“ für alle Metriken als `Einstellungszeile` (Segmente Nie/Gelb/Orange/Rot mit Farbpunkt). Ruhige Box wie das Einzelmetrik-Segment, ohne harte Trennlinien zwischen den Segmenten (#3528). |
+| `<MetrikZeile>` | Eine Metrik: Name, Ampel-Leiste, Erklärsatz, Alarm-ab (`Segmented` mit Farbpunkt), Entfernen und Grenzen bearbeiten (`Btn`). Am Handy Innenabstand wie Mockup `.mr` (12 px oben/unten), Name 14,5 px (`--g-size-14-5px`), kein Touch-Ziel unter 44 px (#3528). |
 | `<AmpelLeiste>` | Farbband der Ampelstufen einer Metrik aus `--g-ampel-*`; je Segment `role="img"` mit Farbnamen, feste Reihenfolge und Trennfuge (ohne Farbe erkennbar). |
 | `<GrenzenEditor>` | Eingabe der Ampel-Grenzen einer Metrik (`Input` mit `ampel` = Feldfarbe). |
-| `<NichtImBriefing>` | Metriken, die nicht im Briefing sind, zum Hinzufügen: Label und `ChipLeiste` in einer waagrechten, umbrechenden Zeile (Mockup `.more`). |
+| `<NichtImBriefing>` | Metriken, die nicht im Briefing sind, zum Hinzufügen: Label und `ChipLeiste` in einer waagrechten, umbrechenden Zeile (Mockup `.more`). Kartenhintergrund `--g-card` (nicht getönt); Chip-Zeilenabstand 18 px, damit sich die 44-px-Trefferflächen umbrochener Zeilen nicht überlappen (#3528, Freigabe-Abweichung zum engeren Mockup-Abstand). |
+| `<EinstellTabelle>` | Tabelle „Was steht wo“ (`molecules/EinstellTabelle.svelte`). Am Handy Raster mit Spaltenköpfen 9,5 px, Kanalspalten 45/50 px (`--g-size-45px`, `--g-size-50px`) und ausgeblendeter Beispiel-Spalte; Metrikname mit `hyphens` nicht `auto`, damit kein Wort mitten im Wort getrennt wird (#3528). |
 | `<WarnungenRadarKarte>` | Schalter amtliche Warnungen / Radar (Radar nur im Orts-Briefing), Zeilen als `Einstellungszeile`, Schalter aus dem Atom `Switch` (`tap`, eigene Testids). #2913 Scheibe (c). |
 | `<AnpassenKarte>` | `Aufklapper` „Anpassen“ mit der `Einstellungszeile` „Tagesfenster“ und zwei `UhrzeitFeld` im Stundenraster (von/bis); Ende = Start verhindert `dayWindowClamp`, Über-Mitternacht-Hinweis. #2913 Scheibe (c). |
 
@@ -244,6 +246,7 @@ Neue Komponente braucht:
 
 | Version | Datum | Anmerkung |
 |---|---|---|
+| v1.9 | 2026-11-29 | Optik-Angleichung an Mockup Fassung 4 (#3527–#3528, Spec `feat_3527_optik_paket`): `TempoKarteInhalt` (Grundtempo-Feld, Labels), `AlarmAbKopf` (ruhige Box), `NichtImBriefing` (Kartenhintergrund), `VorlageKarte` (leiser Zurücksetzen-Knopf), `MetrikZeile` und `EinstellTabelle` (Handy-Maße) |
 | v1.8 | 2026-11-14 | `VorlageKarte`: Vorlagen-Wähler mittig, Höhe nach Bedienart (Maus ca. 38 px, Finger ≥ 44 px); `MTabBar` Handy-Reiter füllen die Breite (#3003, Spec `feat_2913_c2_seitenkopf`) |
 | v1.7 | 2026-10-05 | `StageCardM` Editier-Modus ergänzt (#2496: inline-Datums-/Zeitfelder via `onDateChange`/`onStartTimeChange`, statisch ohne; Spec `mobile_stage_datum_zeit_edit`) |
 | v1.6 | 2026-10-03 | `MapControl`, `ProfileSheetEmbedded`, `EditorProfileSVG` entfernt — keine Aufrufer mehr seit PO-Entscheid F5 (Karte/Höhenprofil entfallen auf Mobile, Spec `mobile_stages_tab_listen_only`) |

@@ -6,7 +6,7 @@
 //     Hinweis „Gilt für alle Etappen.“, Auf-/Abstieg nirgends sichtbar, DE/EN.
 //     Vertrag: props { tempo: Tempo, onchange?: (t: Tempo) => void }
 //     Testids: tempo-karte, tempo-fortbewegung-<fuss|rad|mtb|ski> (aria-pressed),
-//              tempo-grundtempo (input type=number)
+//              tempo-grundtempo (seit #3527 input type=text inputmode=decimal, Wert „4,0“/„4.0“)
 //   - trip-detail/TripHeader.svelte: keine Aktivitäts-Chips und kein Aktivitäts-Zusatz mehr.
 //   - Katalog DE/EN: neue Schlüssel vollständig in beiden Sprachen.
 //
@@ -47,8 +47,10 @@ test('AC-1: Karte zeigt Rad gewählt und 20 km/h', () => {
 		assert.equal(gedrueckt, f === 'rad', `Chip ${f}: aria-pressed falsch (${chip})`);
 	}
 	const feld = tagMit(h, 'tempo-grundtempo');
-	assert.match(feld, /type="number"/);
-	assert.match(feld, /value="20"/);
+	// #3527: Textfeld mit Dezimaltastatur, Wert sprachrichtig mit einer Nachkommastelle („20,0“).
+	assert.match(feld, /type="text"/);
+	assert.match(feld, /inputmode="decimal"/);
+	assert.match(feld, /value="20,0"/);
 });
 
 test('AC-9 DE: Fortbewegung, Grundtempo, Hinweis; kein Aufstieg/Abstieg sichtbar', () => {

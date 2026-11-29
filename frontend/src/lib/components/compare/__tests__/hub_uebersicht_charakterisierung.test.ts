@@ -249,6 +249,6 @@ describe('AC-3/AC-13: tragende Texte und Kennungen der Uebersicht', () => {
 		assert.ok(t.includes('Zuletzt raus Noch kein Versand'), t);
 		assert.ok(t.includes('Briefings —'), t);
 		assert.ok(t.includes('Kanäle Email'), t);
-		assert.ok(t.includes('1 Kandidaten'), t);
+		assert.ok(/\b1 Kandidat\b(?!en)/.test(t), t); // #3529: Einzahl korrigiert
 	});
 });

@@ -145,10 +145,10 @@ describe('F004 (AC-2): Etappen-Karte zeigt beim Öffnen das Etappen-Tempo', () =
 	}
 
 	test('S2 (eigenes Tempo 3 km/h) ⇒ Feld zeigt 3, nicht das Trip-Tempo 4', async () => {
-		assert.deepEqual(await karteBei('S2'), ['3']);
+		assert.deepEqual(await karteBei('S2'), ['3,0']); // #3527: sprachrichtig (DE), eine Nachkommastelle
 	});
 
 	test('S1 (folgt dem Trip) ⇒ Feld zeigt das Trip-Tempo 4', async () => {
-		assert.deepEqual(await karteBei('S1'), ['4']);
+		assert.deepEqual(await karteBei('S1'), ['4,0']);
 	});
 });

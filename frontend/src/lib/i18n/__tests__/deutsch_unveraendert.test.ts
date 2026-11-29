@@ -340,7 +340,7 @@ const NEU_IN_FOLGEPAKETEN = [
 	'bausteine.wordmark.home',
 	'bausteine.etappe.pausentag',
 	'bausteine.etappe.pause',
-	'bausteine.etappe.km',
+	// #3527: bausteine.etappe.km entfällt — StageCardM nutzt die sprachrichtigen Kennzahlen (etappenListe).
 	'bausteine.etappe.wegpunkte',
 	'bausteine.etappe.hoehe',
 	'bausteine.etappe.eta',

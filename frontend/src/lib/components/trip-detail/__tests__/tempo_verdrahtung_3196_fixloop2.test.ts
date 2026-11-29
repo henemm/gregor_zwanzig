@@ -62,7 +62,7 @@ describe('F002 (AC-1): der Reiter Etappen zeigt das Tempo des geladenen Trips', 
 	test('gespeichertes tempo Rad/20 ⇒ Rad gewaehlt, 20 km/h', async () => {
 		const k = await karte(T.tripLaufend({ activity: 'trekking', tempo: { fortbewegung: 'rad', grundtempo_kmh: 20 } }));
 		assert.deepEqual(k.gedrueckt, ['rad']);
-		assert.equal(k.wert, '20');
+		assert.equal(k.wert, '20,0'); // #3527: sprachrichtig (DE), eine Nachkommastelle
 	});
 
 	test('nur activity fahrrad_20 (ohne tempo) ⇒ Rad gewaehlt, 20 km/h', async () => {
@@ -70,7 +70,7 @@ describe('F002 (AC-1): der Reiter Etappen zeigt das Tempo des geladenen Trips', 
 		delete (trip as Record<string, unknown>).tempo;
 		const k = await karte(trip);
 		assert.deepEqual(k.gedrueckt, ['rad']);
-		assert.equal(k.wert, '20');
+		assert.equal(k.wert, '20,0');
 	});
 });
 

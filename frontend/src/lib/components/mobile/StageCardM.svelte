@@ -10,14 +10,13 @@
 	// F7: Tap auf die Karte klappt die Wegpunkt-Zeilen auf (auf/zu via `open`).
 	import { Pill } from '$lib/components/atoms';
 	import { t, locale } from '$lib/i18n';
-	import { etappenZeile } from '$lib/components/edit/etappenListe';
+	import { etappenZeile, kennzahlen } from '$lib/components/edit/etappenListe';
 	import TempoKarteInhalt from '$lib/components/organisms/tempo-karte/TempoKarteInhalt.svelte';
 	import { isPauseStage, formatStageNumber } from '$lib/components/shared/wizardHelpers';
 	import StageDateField from '$lib/components/edit/StageDateField.svelte';
 	import StageTimeField from '$lib/components/edit/StageTimeField.svelte';
 	import { riskToPill, type StageRisk } from '$lib/utils/stageRisk';
 	import { computeArrivalTimes, stageTempo } from '$lib/utils/naismith';
-	import { computeHeaderStats } from '$lib/components/email-preview/headerStats';
 	import type { Stage, Tempo } from '$lib/types';
 
 	interface Props {
@@ -74,23 +73,10 @@
 		computeArrivalTimes(stage, stage.start_time, tempo ? stageTempo(stage, tempo) : tempo)
 	);
 
-	const stats = $derived(
-		(() => {
-			const wps = stage.waypoints ?? [];
-			let km: number | null = null;
-			let ascent: number | null = null;
-			if (wps.length >= 2) {
-				let up = 0;
-				for (let i = 1; i < wps.length; i++) {
-					const diff = (wps[i].elevation_m ?? 0) - (wps[i - 1].elevation_m ?? 0);
-					if (diff > 0) up += diff;
-				}
-				km = computeHeaderStats(stage).distanceKm;
-				ascent = up > 0 ? up : null;
-			}
-			return { km, ascent, wpCount: wps.length };
-		})()
-	);
+	const stats = $derived({ wpCount: (stage.waypoints ?? []).length });
+	// #3527: „7,8 km · ↑520 m“ sprachrichtig aus derselben Quelle wie die Desktop-Liste
+	// (etappenListe.kennzahlen); unter 2 Wegpunkten keine Kennzahlen.
+	const kennzahlText = $derived(stats.wpCount >= 2 ? kennzahlen(stage, $locale, $t) : undefined);
 </script>
 
 <div
@@ -128,8 +114,7 @@
 		{:else}
 			<div class="title">{stage.name}</div>
 			<div class="meta">
-				{#if stats.km !== null}{$t('bausteine.etappe.km', { km: stats.km.toFixed(1) })}{/if}{#if stats.km !== null && stats.ascent !== null} · {/if}{#if stats.ascent !== null}↑{Math.round(stats.ascent)}{/if}
-				{#if stats.wpCount > 0} · {$t('bausteine.etappe.wegpunkte', { anzahl: stats.wpCount })}{/if}
+				{#if kennzahlText}{kennzahlText}{/if}{#if kennzahlText && stats.wpCount > 0}{' · '}{/if}{#if stats.wpCount > 0}{$t('bausteine.etappe.wegpunkte', { anzahl: stats.wpCount })}{/if}
 			</div>
 			<!-- Issue #3197: Gehzeit mit Etappen-Tempo, Kennzeichen, Knopf „Tempo ändern" und die Karte
 			     (nurGrundtempo). Taps hier dürfen den Karten-Toggle der Zeile nicht auslösen. -->

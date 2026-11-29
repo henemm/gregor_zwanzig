@@ -372,14 +372,20 @@ test.describe('HP Parität — beide Arten nebeneinander gemessen', () => {
 			});
 			try {
 				await openHub(page, kind, lang.id);
-				// #2980 AC-24 (ADR-0118): der volle Name bricht im Breadcrumb um statt mit „…" gekürzt zu
-				// werden — die Leiste darf dafür höher werden (vormals: einzeilig), bleibt aber oben.
+				// #2980 AC-24 (ADR-0118): auf dem Computer bricht der volle Name im Breadcrumb um. Am Handy
+				// (dieser Fall, 390 px) gilt seit feat_3527 AC-14 (freigegeben, Mockup Fassung 4 `.crumbs`):
+				// einzeilig mit Auslassungspunkten; der volle Name steht weiter im Dokument. Die Leiste bleibt oben.
 				const l = await box(leiste(page), 'Leiste (langer Name)');
 				expect(l.height, 'HP-5: Leiste niedriger als mit kurzem Namen').toBeGreaterThanOrEqual(kurzLeiste!.height - 1);
 				expect(Math.abs(l.y - kurzLeiste!.y), 'HP-8: Leiste verschoben').toBeLessThanOrEqual(1);
 				const krumen = page.getByTestId(HUB_KOPF_SEL.breadcrumb);
 				await expect(krumen, 'HP-5: voller Name steht nicht im Breadcrumb').toContainText('niemals in eine Zeile passt und umbrechen muss');
-				expect(await krumen.evaluate((el) => getComputedStyle(el).textOverflow), 'HP-5: Breadcrumb kürzt mit Auslassungspunkten').not.toBe('ellipsis');
+				const krumenStil = await krumen.evaluate((el) => {
+					const cs = getComputedStyle(el);
+					return { textOverflow: cs.textOverflow, whiteSpace: cs.whiteSpace };
+				});
+				expect(krumenStil.textOverflow, 'HP-5/feat_3527 AC-14: Breadcrumb am Handy kürzt nicht mit Auslassungspunkten').toBe('ellipsis');
+				expect(krumenStil.whiteSpace, 'HP-5/feat_3527 AC-14: Breadcrumb am Handy bricht um').toBe('nowrap');
 				await expect(senden(page)).toBeInViewport();
 				const b = await box(page.getByTestId(HUB_KOPF_SEL.status).filter({ visible: true }), 'Status');
 				expect(b.x).toBeGreaterThanOrEqual(0);

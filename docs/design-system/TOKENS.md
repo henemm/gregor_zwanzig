@@ -154,6 +154,14 @@ Reine Maße, **Light = Dark** (kein Wert im Dark-Block). Regel: Ein Maß im 4px-
 | `--g-size-190px` | 190 px | Spalten-Höchstbreite Metrik-Name (Mockup `.mr`) |
 | `--g-size-150px` | 150 px | Mindestbreite Kanalspalte der Einstell-Tabelle „Was steht wo“ (#3283) |
 | `--g-size-118px` | 118 px | Breite der Zusatzspalten Stundenverlauf/Ausblick der Einstell-Tabelle (#3283) |
+| `--g-size-9-5px` | 9.5 px | Spaltenköpfe der Einstell-Tabelle am Handy (#3528) |
+| `--g-size-13-5px` | 13.5 px | Metrikname der Einstell-Tabelle am Handy (#3528) |
+| `--g-size-14-5px` | 14.5 px | Metrikname der Metrikzeile am Handy (#3528) |
+| `--g-size-36px` | 36 px | Höhe des Grundtempo-Felds der Tempo-Karte (#3527) |
+| `--g-size-45px` | 45 px | Kanalspalten der Einstell-Tabelle mit fünf Stellen am Handy (#3528) |
+| `--g-size-50px` | 50 px | Kanalspalten der Einstell-Tabelle am Handy (#3528) |
+| `--g-size-96px` | 96 px | Breite des Grundtempo-Felds der Tempo-Karte (#3527) |
+| `--g-text-titel-handy` | `clamp(28px, 5vw, 38px)` | Seitentitel des Hub-Kopfs am Handy (#3529) |
 | `--g-size-5px` | 5 px | Radius halbhoher Balken (Ampel-Leiste) |
 | `--g-size-6px` | 6 px | enge Abstände/Polster |
 | `--g-size-10px` | 10 px | Abstände/Polster, Balkenhöhe |
