@@ -1,5 +1,7 @@
 package model
 
+// PARITAET-BEGRUENDUNG: Drei Prozesse rechnen dieselbe Ankunftszeit: Go speichert sie beim Speichern (store.SaveTrip), Python rechnet sie beim Laden und fuer Selbstheilung der Segmente, das Frontend zeigt sie live im Editor ohne Server-Roundtrip; die gemeinsame Fixture erzwingt dasselbe HH:MM-Wrap.
+
 // Issue #1667 S2 — Paritaet der HH:MM-Formatierung (Go-Seite).
 //
 // Spec: docs/specs/modules/fix_1667_s2_naismith_wrap.md
