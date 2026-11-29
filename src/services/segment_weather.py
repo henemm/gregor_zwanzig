@@ -387,13 +387,19 @@ class SegmentWeatherService:
         #
         # Der Segment-Vorschnitt oben ersetzt den Fensterschnitt NICHT -- die
         # Etappengrenzen folgen den Gehzeiten, nicht dem Fenster.
+        #
+        # Issue #2015 (C5-14): Rechenpfad, keine Anzeige -- ein UTC-Rueckfall
+        # bliebe hier unsichtbar (kein ``local_stamp()``). Deshalb
+        # ``first_resolvable_tz`` mit Label: der Rueckfall wird entprellt
+        # protokolliert statt still hingenommen.
         from app.day_window import resolve_configured_window
-        from utils.timezone import location_tz
+        from utils.timezone import first_resolvable_tz
         window_start, window_end = resolve_configured_window(
             segment.day_window_start_hour, segment.day_window_end_hour,
         )
         basis_summary = metrics_service.compute_basis_metrics(
-            filtered_ts, tz=location_tz(segment.start_point),
+            filtered_ts,
+            tz=first_resolvable_tz([segment.start_point], context_label="segment_weather"),
             day_window_start_hour=window_start, day_window_end_hour=window_end,
         )
         extended_summary = metrics_service.compute_extended_metrics(filtered_ts, basis_summary)

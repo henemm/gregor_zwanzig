@@ -22,6 +22,8 @@ import logging
 from datetime import datetime, timedelta, timezone
 from typing import TYPE_CHECKING, Dict, Optional, Tuple
 
+from utils.timezone import to_utc
+
 if TYPE_CHECKING:
     from app.config import Location
     from app.models import NormalizedTimeseries
@@ -73,9 +75,7 @@ def _bekannte_felder() -> tuple:
 def _naiv_utc(ts: datetime) -> datetime:
     """Zeitstempel auf naive UTC bringen — Vorhersagereihen mischen naive
     (Open-Meteo) und zeitzonenbehaftete (Direktquellen) Zeitstempel."""
-    if ts.tzinfo is None:
-        return ts
-    return ts.astimezone(timezone.utc).replace(tzinfo=None)
+    return to_utc(ts).replace(tzinfo=None)
 
 
 def _bezugszeitpunkt(reihe: "NormalizedTimeseries") -> datetime:

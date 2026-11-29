@@ -57,6 +57,7 @@ from tenacity import (
 )
 
 from app.models import ForecastDataPoint, ForecastMeta, NormalizedTimeseries, Provider
+from utils.timezone import to_utc
 from providers.base import ProviderRequestError, ThunderSourceUnavailableError
 from providers.enrichment_health import (
     OUTCOME_FALLBACK,
@@ -218,9 +219,7 @@ def _thunder_run_candidates(now: datetime) -> List[datetime]:
 
 def _as_utc(ts: datetime) -> datetime:
     """Zeitstempel auf UTC-bewusst bringen; naive Werte gelten als UTC."""
-    if ts.tzinfo is None:
-        return ts.replace(tzinfo=timezone.utc)
-    return ts.astimezone(timezone.utc)
+    return to_utc(ts)
 
 
 def _thunder_offsets(base: datetime, end: Optional[datetime]) -> List[int]:

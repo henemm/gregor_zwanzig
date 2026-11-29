@@ -14,11 +14,12 @@ Aufrufer uebergeben) — hier steht kein eigener Zahlenwert.
 from __future__ import annotations
 
 from collections.abc import Collection
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from typing import Optional
 
 from app.models import ThunderLevel
 from app.thunder_scale import thunder_ordinal
+from utils.timezone import to_utc
 
 # Quellen-Teilmengen (Spec, Abschnitt "Teilmengen-Festlegung")
 TEILMENGE_PRIMAER: frozenset = frozenset({"briefing", "briefing_nacht"})
@@ -57,7 +58,7 @@ def etappentag(zeile: dict) -> str:
     """UTC-Kalenderdatum von ``fenster_start`` als ISO-Datum."""
     beginn = datetime.fromisoformat(zeile["fenster_start"])
     if beginn.tzinfo is not None:
-        beginn = beginn.astimezone(timezone.utc)
+        beginn = to_utc(beginn)
     return beginn.date().isoformat()
 
 

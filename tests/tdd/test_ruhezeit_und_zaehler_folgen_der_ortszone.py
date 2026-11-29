@@ -1298,7 +1298,18 @@ def test_ac13_waechter_restliste_verliert_genau_die_vier_eintraege():
         "src/services/alert_daily_limit.py::_vienna_date_str::0",
         "src/services/deviation_alert_engine.py::is_quiet_hours::0",
     ]
-    verblieben = [k for k in zu_entfernen if k in KNOWN_VIOLATIONS]
+    # Issue #2015: seit Muster B auch String-Konstanten erkennt, belegt der
+    # Schluessel `alert_daily_limit.py::<module>::0` eine ANDERE Codestelle
+    # (`_LEGACY_ZONE_KEY`, Altdaten-Migration) mit eigener DAUERHAFT-
+    # Einordnung. Genau DIESER eine Schluessel ist ausgenommen, und nur,
+    # solange sein Wert die neue Codestelle `_LEGACY_ZONE_KEY` benennt.
+    neu_belegt = "src/services/alert_daily_limit.py::<module>::0"
+    if neu_belegt in KNOWN_VIOLATIONS:
+        assert "_LEGACY_ZONE_KEY" in KNOWN_VIOLATIONS[neu_belegt], (
+            f"{neu_belegt} ist registriert, nennt aber nicht _LEGACY_ZONE_KEY — "
+            "dann ist es wieder der alte #1726-Eintrag."
+        )
+    verblieben = [k for k in zu_entfernen if k in KNOWN_VIOLATIONS and k != neu_belegt]
 
     assert not verblieben, (
         "Diese Einträge gehören zu #1726 und müssen mit dem Fix verschwinden "

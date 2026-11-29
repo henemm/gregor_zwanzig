@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 
 # Re-export Location for convenience. Canonical definition lives in app.config.
 from app.config import Location  # noqa: F401
+from utils.timezone import to_utc
 
 if TYPE_CHECKING:
     from services.official_alerts.models import OfficialAlert
@@ -250,7 +251,7 @@ class ForecastDataPoint:
         # konsistent mit naiv/UTC-Vergleichen (z.B. segment_weather.py) bleibt.
         if self.ts.tzinfo is not None:
             object.__setattr__(
-                self, "ts", self.ts.astimezone(timezone.utc).replace(tzinfo=None)
+                self, "ts", to_utc(self.ts).replace(tzinfo=None)
             )
 
 
