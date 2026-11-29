@@ -417,7 +417,7 @@ test.describe('Issue #2284 S2 — Trip-Hub-Kopf: Name, Region, Aktivitaet im get
 				const karte = page.getByTestId('tempo-karte').filter({ visible: true });
 				await expect(karte).toHaveCount(1, { timeout: 10_000 });
 				await expect(page.getByTestId('tempo-fortbewegung-fuss').filter({ visible: true })).toHaveAttribute('aria-pressed', 'true');
-				await expect(page.getByTestId('tempo-grundtempo').filter({ visible: true })).toHaveValue('4');
+				await expect(page.getByTestId('tempo-grundtempo').filter({ visible: true })).toHaveValue('4,0'); // #3527: sprachrichtig (DE)
 				// Trefferflaeche der Segmente ≥ 44 px liefert der Baustein per ::before (app.css, segmented).
 				for (const f of ['fuss', 'rad', 'mtb', 'ski']) {
 					await expect(page.getByTestId(`tempo-fortbewegung-${f}`).filter({ visible: true })).toBeVisible();
@@ -437,7 +437,7 @@ test.describe('Issue #2284 S2 — Trip-Hub-Kopf: Name, Region, Aktivitaet im get
 			await openTripHub(page, id, 'etappen');
 			const puts = collectTripPuts(page, id);
 			await page.getByTestId('tempo-fortbewegung-ski').filter({ visible: true }).click();
-			await expect(page.getByTestId('tempo-grundtempo').filter({ visible: true })).toHaveValue('3');
+			await expect(page.getByTestId('tempo-grundtempo').filter({ visible: true })).toHaveValue('3,0'); // #3527: sprachrichtig (DE)
 			await expect
 				.poll(async () => (await getTrip(page, id)).tempo, { timeout: 8_000 })
 				.toEqual({ fortbewegung: 'ski', grundtempo_kmh: 3 });
@@ -845,7 +845,12 @@ test.describe('Issue #2284 S2 — Trip-Hub-Kopf: Name, Region, Aktivitaet im get
 	// Bereichskopf — auf dem Handy einzeilig (Segmente + Zahl + Einheit) 66 px hoch plus 16 px Abstand =
 	// 82 px, in allen drei Faellen gleich (lokaler CI-Stack 2026-11-20). Die Liste beginnt weiter ueber der
 	// Navigation (375x667: 542 px < 597 px). Grenze und Bereichskopf-Messung wachsen genau um diesen Betrag.
-	const AC13_TEMPO_KARTE_3196 = 82;
+	// feat_3527 AC-3, auf Staging nachgemessen: am Handy stehen „Fortbewegung“ und „Grundtempo“ wie im
+	// Mockup Fassung 4 nebeneinander mit Beschriftung darüber, der Hinweis in eigener Zeile darunter.
+	// Aus dem CSS berechnet: 2 Rahmen + 2 × 12 Innenabstand + Feldzeile (15 Label + 4 + 44 Feld) + 8 +
+	// Hinweis 18,75 (12,5px × 1,5, eine Zeile) = 115,75 px Karte + 16 px Abstand = 131,75 ≈ 132 px.
+	// Die Liste bleibt über der Navigation (375x667: 542 − 82 + 131,75 = 591,75 px < 597 px).
+	const AC13_TEMPO_KARTE_3196 = 132;
 	const AC13_UEBER_DER_LISTE = AC13_BEREICHSKOPF_3006 + AC13_TEMPO_KARTE_3196;
 	const AC13_GRENZE = AC13_BASIS_VOR_S2 + AC13_UEBER_DER_LISTE + 2;
 

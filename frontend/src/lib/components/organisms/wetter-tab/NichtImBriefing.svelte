@@ -41,7 +41,8 @@
 	/* #2913 Scheibe (c) (AC-1): Label und Chips in EINER waagrechten, umbrechenden Zeile (Mockup `.more`).
 	   Fix-Loop 2: die Chips fließen direkt in diese Zeile (ChipLeiste imFluss), Umbruch läuft unter dem
 	   Label weiter; Zeilenabstand 18 px hält die 44-px-Trefferflächen der kompakten Chips auseinander;
-	   graue Fläche wie im Mockup-Bild. */
+	   #3528 (Mockup Fassung 4 `.more`): Kartenhintergrund statt grauer Fläche. Der engere Zeilenabstand des
+	   Mockups ist Freigabe (elementliste_besitzer.json, feat_2794_s3a_teil3_wetter.md AC-40): 18 px bleiben. */
 	.wt-mehr {
 		display: flex;
 		flex-wrap: wrap;
@@ -50,7 +51,7 @@
 		row-gap: var(--g-size-18px);
 		padding: var(--g-s-3) var(--g-s-5);
 		border-top: 1px solid var(--g-rule-soft);
-		background: var(--g-card-alt);
+		background: var(--g-card);
 	}
 	.wt-titel {
 		font-size: var(--g-size-12-5px);

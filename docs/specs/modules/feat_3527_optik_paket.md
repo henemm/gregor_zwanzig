@@ -95,10 +95,12 @@ Maße und Farben laufen über Design-Tokens (Wächter `bausteine_waechter*`), Nu
 - **AC-1:** Given die Tempo-Karte wird gerendert (Desktop und Handy) / When das Feld-Label betrachtet wird / Then es nutzt die Mono-Schriftfamilie, 10px, Versalien, Buchstabenabstand .08em und die Farbe ink-3, und die Labels sind auch am Handy sichtbar (nicht mehr nur für Screenreader).
   - Test: SSR-Test `node --test` rendert `TempoKarteInhalt` und prüft Klasse und CSS-Regel von `.tempo-label` inklusive der Handy-`@media`-Regel (kein `sr-only` auf Labels).
 
+- **AC-2a:** Given die Tempo-Eingabe (Hub und Anlegen, DE und EN) / When der Nutzer „4,5“ oder „4.5“ eingibt / Then wird 4,5 km/h übernommen; „abc“, leer, „1e1“, „0x1“, Werte außerhalb des erlaubten Bereichs werden nicht übernommen und das Feld zeigt danach wieder den gültigen Wert (Adversary F001/F005).
+  - Test: `node --test` auf die Parse-Funktion und das change-Ereignis des gerenderten Felds.
 - **AC-2:** Given die Tempo-Karte zeigt das Grundtempo / When das Eingabefeld gerendert wird / Then es ist 36px hoch, 96px breit, Mono 14px, Hintergrund `--g-paper`, Rahmen `rule`, Radius 4, und der Wert erscheint als „4,0 km/h“ (DE) bzw. „4.0 km/h“ (EN).
   - Test: SSR-Test prüft CSS-Regeln von `.tempo-zahl` und den gerenderten Wert in DE und EN.
 
-- **AC-3:** Given die Tempo-Karte am Handy / When der Hinweistext gerendert wird / Then er ist sichtbar (gestapelt unter dem Feld, 12,5px, Farbe muted) und das Feld bleibt als Touch-Ziel bedienbar.
+- **AC-3:** Given die Tempo-Karte am Handy / When der Hinweistext gerendert wird / Then er ist sichtbar (unter den Feldern, 12,5px, Farbe muted), „Fortbewegung“ und „Grundtempo“ stehen wie im Mockup bei 390 px nebeneinander in einer Zeile (Labels darüber), das Feld bleibt als Touch-Ziel ≥44px bedienbar, und die Höhen-Ratsche der Tempo-Karte (`AC13_TEMPO_KARTE_3196` in `e2e/trip-hub-kopf-region-aktivitaet.spec.ts`) wird auf die neue, auf Staging gemessene Höhe mit Verweis auf diese AC gesetzt; die Prüfung „Etappenliste oberhalb der unteren Navigation“ bleibt unverändert grün (Adversary F002).
   - Test: SSR-Test prüft, dass die Handy-`@media`-Regel den Hinweis nicht ausblendet und die Größe 12,5px gilt; bestehende Tests #3196/#3197 sind entsprechend angepasst.
 
 - **AC-4:** Given die Desktop-Etappenliste / When der Knopf „Tempo ändern“ gerendert wird / Then er hat keinen Rahmen, transparenten Hintergrund, 12px, Farbe ink-2 und ein Touch-Ziel von mindestens 44px.
@@ -115,8 +117,8 @@ Maße und Farben laufen über Design-Tokens (Wächter `bausteine_waechter*`), Nu
 - **AC-7:** Given der Kopf „Alarm ab“ (AlarmAbKopf) / When er gerendert wird / Then er erscheint als ruhige Box wie das Einzelmetrik-Segment, ohne harte Trennlinien zwischen den Optionen.
   - Test: SSR-Test prüft die CSS-Regeln: kein `border-left`/`border-right` zwischen Segmenten, gleiche Rahmen-/Hintergrund-Tokens wie das Einzelmetrik-Segment.
 
-- **AC-8:** Given der Bereich „Nicht im Briefing“ / When er gerendert wird / Then er hat den Kartenhintergrund und einen engeren Chip-Zeilenabstand.
-  - Test: SSR-Test prüft `.wt-mehr` (Karten-Token als Hintergrund, `row-gap` kleiner als zuvor).
+- **AC-8:** Given der Bereich „Nicht im Briefing“ / When er gerendert wird / Then er hat den Kartenhintergrund (`--g-card`, nicht getönt); der Chip-Zeilenabstand bleibt 18px, damit sich die 44px-Trefferflächen der 26px-Chips umbrochener Zeilen nicht überlappen (`feat_2794_s3a_teil3_wetter.md` AC-40, Touch-Ziele). Der im Mockup engere Abstand wird als Freigabe mit dieser Spec-Stelle in `elementliste_besitzer.json` geführt (Adversary F003, 29.11.2026).
+  - Test: SSR-Test prüft `.wt-mehr` (Karten-Token als Hintergrund, `row-gap` 18px) und den Freigabe-Eintrag.
 
 - **AC-9:** Given die Vorlagenkarte mit Abweichung von der Vorlage / When der Zurücksetzen-Knopf „Auf ‚…‘ zurücksetzen“ gerendert wird / Then er ist ein leiser Textknopf (ohne Rahmen, transparent, ink-2), nicht gleichrangig zum Hauptknopf, und stapelt am Handy nicht hoch.
   - Test: SSR-Test prüft die Knopf-Klasse (`quiet`) und die CSS-Regeln; Text unverändert über den Katalog.
@@ -200,3 +202,4 @@ Maße und Farben laufen über Design-Tokens (Wächter `bausteine_waechter*`), Nu
 ## Changelog
 
 - 2026-11-28: Initial spec created
+- 2026-11-29: Nach Adversary (BROKEN, F001–F003): AC-2a Tempo-Eingabe-Parsing, AC-3 Handy-Tempo nebeneinander + Höhen-Ratsche, AC-8 Chip-Abstand bleibt 18px (Touch-Ziele) als Freigabe

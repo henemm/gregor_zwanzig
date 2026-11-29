@@ -95,3 +95,9 @@ MODIFY: `organisms/tempo-karte/TempoKarteInhalt.svelte`, `edit/EditStagesPanelNe
 
 ### Open Questions
 Keine Produktfrage: alle Freigaben stützen sich auf frühere PO-Entscheide/Specs. Sonnenstunden-Farbe als Datenprüfung auf Staging.
+
+## Stand 29.11.2026 (Übergabe)
+- Implementierung + Fix F001–F005 gestaged (nicht committet; Commit-Gate wartet auf Adversary VERIFIED). Adversary Runde 1: BROKEN (F001 Komma-Parsing ungetestet, F002 Höhen-Ratsche, F003 Chip-Abstand) → Spec-Nachtrag (AC-2a, AC-3, AC-8), neu freigegeben (Ampel grün), Fixes umgesetzt, 63/63 + npm test grün.
+- Nächster Schritt: Adversary Runde 2 (neuer Dialog, scaffold neu), dann Commit, `/60-validate`, `/70-deploy` (inkl. `/e2e-verify`).
+- **Live-Risiko F002:** Ratsche `AC13_TEMPO_KARTE_3196` = 132 (lokal gerechnet, nicht gemessen); Reserve bis zur unteren Navigation bei 375×667 nur ~5 px — die Rechnung berücksichtigt den größeren Handy-Titel (AC-13, 20→28 px) NICHT. Auf Staging messen; liegt die erste Etappe unter der Navigation, Abstände der Tempo-Karte/Kopf nachziehen (Tech-Lead-Entscheid, kein Halt); Kommentar „auf Staging nachgemessen“ erst dann wahr.
+- AC-12 (Sonnenstunden-Farbe), AC-17 Einzeilen-Messung, AC-20–22 (Abnahme-Lauf + Bildprüfer mit Streifen) live nach Deploy; danach #3009 (Soll/Ist an PO, AC-8).

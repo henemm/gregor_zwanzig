@@ -260,6 +260,17 @@
 		.hub-kopf-leiste {
 			padding: 12px 16px;
 		}
+		/* #3529 (Mockup Fassung 4 `.crumbs`): am Handy einzeilig mit Auslassungspunkten statt
+		   zweizeilig. Das Block-Polster (13 px) hält die 44-px-Trefferfläche des Links innerhalb
+		   des beschnittenen Bereichs, das Inline-Polster links (12 px, wie .g-link-tap) ebenso;
+		   der negative Rand hebt es im Layout auf. Desktop bricht weiter um (#2980 AC-24). */
+		.breadcrumb-path {
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			padding-inline-start: var(--g-s-3);
+			margin-inline-start: calc(-1 * var(--g-s-3));
+		}
 		.hub-actions > :global([data-slot='btn']),
 		.hub-actions > :global([data-testid='subscription-kebab']) {
 			min-height: 44px;

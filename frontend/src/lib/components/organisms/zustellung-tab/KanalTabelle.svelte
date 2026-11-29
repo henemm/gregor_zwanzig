@@ -170,6 +170,11 @@
 		gap: var(--g-size-2px);
 		padding: var(--g-size-14px) var(--g-s-5);
 	}
+	/* #3529 (Mockup `.lrow .t b`): Überschrift 14px/600 statt geerbter größerer Schrift. */
+	.zt-kopf b {
+		font-size: var(--g-size-14px);
+		font-weight: 600;
+	}
 	.zt-kopf small,
 	.zt-laedt {
 		font-size: var(--g-size-12-5px);

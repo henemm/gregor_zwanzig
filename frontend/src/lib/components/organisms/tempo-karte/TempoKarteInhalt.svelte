@@ -6,8 +6,9 @@
 	// `onchange` meldet den neuen Stand, der Aufrufer speichert (Autosave/ETag-Pfad).
 	// Spec: docs/specs/modules/feat_3196_trip_tempo_etappen.md (AC-1, AC-4, AC-7, AC-9).
 	import type { Fortbewegung, Tempo } from '$lib/types';
-	import { FORTBEWEGUNGEN, MIN_GRUNDTEMPO_KMH, MAX_GRUNDTEMPO_KMH, wechsleFortbewegung } from '$lib/utils/naismith';
-	import { t, type MessageKey } from '$lib/i18n';
+	import { FORTBEWEGUNGEN, wechsleFortbewegung } from '$lib/utils/naismith';
+	import { formatGrundtempo, grundtempoEingabe } from '$lib/components/organisms/tempo-karte/grundtempoEingabe';
+	import { t, locale, type MessageKey } from '$lib/i18n';
 
 	// Issue #3197: `nurGrundtempo` = Karte „Tempo ändern" einer Etappe — ohne Fortbewegung (bleibt
 	// trip-weit, ADR-0108), mit der Aktion „Trip-Tempo verwenden" (`ontriptempo`).
@@ -30,10 +31,12 @@
 		if (f === tempo.fortbewegung) return;
 		onchange?.(wechsleFortbewegung(tempo, f));
 	}
+	// #3527 (Mockup Fassung 4 „4,0 km/h“): Wert sprachrichtig mit einer Nachkommastelle; daher
+	// Textfeld mit Dezimaltastatur statt type=number (das nimmt kein Komma als Wert an). Die Eingabe
+	// prüft grundtempoEingabe strikt (AC-2a): ungültig ⇒ Feld zeigt wieder den gültigen Wert.
+	const wertText = $derived(formatGrundtempo(tempo.grundtempo_kmh, $locale));
 	function grundtempo(e: Event): void {
-		const v = Number((e.currentTarget as HTMLInputElement).value);
-		if (!Number.isFinite(v) || v < MIN_GRUNDTEMPO_KMH || v > MAX_GRUNDTEMPO_KMH) return;
-		onchange?.({ ...tempo, grundtempo_kmh: v });
+		grundtempoEingabe(e.currentTarget as HTMLInputElement, tempo, $locale, onchange);
 	}
 </script>
 
@@ -55,19 +58,20 @@
 	</div>{/if}
 	<label class="tempo-feld">
 		<span class="tempo-label">{$t('trip.tempo.grundtempo')}</span>
-		<input
-			class="tempo-zahl"
-			type="number"
-			min={MIN_GRUNDTEMPO_KMH}
-			max={MAX_GRUNDTEMPO_KMH}
-			step="0.5"
-			inputmode="decimal"
-			value={tempo.grundtempo_kmh}
-			data-testid="tempo-grundtempo"
-			onchange={grundtempo}
-		/>
-		<!-- Handy: Beschriftung nur für Screenreader, die Einheit steht sichtbar hinter der Zahl. -->
-		<span class="tempo-einheit" aria-hidden="true">{$t('trip.tempo.einheit')}</span>
+		<span class="tempo-eingabe">
+			<input
+				class="tempo-zahl"
+				type="text"
+				inputmode="decimal"
+				autocomplete="off"
+				value={wertText}
+				data-testid="tempo-grundtempo"
+				onchange={grundtempo}
+				onblur={grundtempo}
+			/>
+			<!-- #3527: Einheit sichtbar hinter der Zahl („4,0 km/h“), Desktop und Handy. -->
+			<span class="tempo-einheit" aria-hidden="true">{$t('trip.tempo.einheit')}</span>
+		</span>
 	</label>
 	{#if nurGrundtempo}
 		<button type="button" class="tempo-trip-verwenden" data-testid="tempo-trip-verwenden" onclick={() => ontriptempo?.()}
@@ -99,24 +103,36 @@
 		flex-direction: column;
 		gap: var(--g-size-6px);
 	}
+	/* #3527: Feld-Label wie Mockup `.field label` (Mono 10px, Versal, .08em, ink-3). */
 	.tempo-label {
-		font-size: var(--g-size-12-5px);
-		font-weight: 600;
-		color: var(--g-ink-2);
+		font-family: var(--g-font-mono);
+		font-size: var(--g-size-10px);
+		letter-spacing: var(--g-size-0-08em);
+		text-transform: uppercase;
+		color: var(--g-ink-3);
 	}
+	.tempo-eingabe {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--g-s-2);
+	}
+	/* #3527: Eingabefeld wie Mockup `.input` (36 × 96, Mono 14px, paper, Rahmen rule, Radius 4). */
 	.tempo-zahl {
-		width: var(--g-size-120px);
-		min-height: var(--g-tap-min);
-		padding: 0 var(--g-s-3);
+		box-sizing: border-box;
+		width: var(--g-size-96px);
+		height: var(--g-size-36px);
+		padding: 0 var(--g-size-10px);
 		border: 1px solid var(--g-rule);
 		border-radius: var(--g-r-2);
-		background: var(--g-card);
+		background: var(--g-paper);
 		color: var(--g-ink);
-		font: inherit;
+		font-family: var(--g-font-mono);
+		font-size: var(--g-size-14px);
+		font-variant-numeric: tabular-nums;
 	}
 	.tempo-hinweis {
 		font-size: var(--g-size-12-5px);
-		color: var(--g-ink-2);
+		color: var(--g-ink-3);
 		max-width: var(--g-size-420px);
 	}
 	.tempo-trip-verwenden {
@@ -130,25 +146,34 @@
 		cursor: pointer;
 	}
 	.tempo-einheit {
-		display: none;
-		font-size: var(--g-text-sm);
+		font-family: var(--g-font-mono);
+		font-size: var(--g-size-14px);
 		color: var(--g-ink-2);
 	}
-	/* Handy: eine Zeile (Segmente + Zahl + Einheit), damit die Etappen-Liste über der
-	   Navigation beginnt (Messung trip-hub-kopf-region-aktivitaet AC-13). Die Beschriftungen
-	   bleiben für Screenreader im Baum (weggeschnitten, nicht entfernt); der Hinweis entfällt. */
+	/* #3527 Handy (Mockup Fassung 4, AC-3): „Fortbewegung“ und „Grundtempo“ nebeneinander in EINER
+	   Zeile (Beschriftungen darüber), der Hinweis bzw. „Trip-Tempo verwenden“ in eigener Zeile darunter.
+	   Raster statt umbrechendem Flex: die Zeile bricht nicht still um (Höhen-Ratsche AC13_TEMPO_KARTE_3196).
+	   Das Zahlenfeld behält die Touch-Höhe 44px und 16px Schrift (kein Zoom beim Fokus auf iOS, #3010);
+	   56px Breite (wie vor #3527) fassen „60,0“, damit beide Felder bei 375 px nebeneinander passen.
+	   Abstände knapp (12/8/4px), damit die Etappenliste bei 375×667 über der Navigation beginnt. */
 	@media (max-width: 899px) {
 		.tempo-karte {
-			flex-wrap: nowrap;
-			align-items: center;
-			justify-content: space-between;
-			gap: var(--g-s-3);
-			padding: var(--g-size-10px) var(--g-s-4);
+			display: grid;
+			grid-template-columns: auto auto;
+			justify-content: start;
+			align-items: end;
+			gap: var(--g-s-2) var(--g-s-3);
+			padding: var(--g-s-3) var(--g-s-4);
 		}
+		/* Beschriftung 4px über dem Feld wie Mockup `.field label` (margin-bottom 4px). */
 		.tempo-feld {
-			position: relative;
+			gap: var(--g-s-1);
 		}
-		/* Vier Segmente in EINER Reihe neben der Zahl (sonst bricht die Gruppe auf 375 px um). */
+		.tempo-hinweis,
+		.tempo-trip-verwenden {
+			grid-column: 1 / -1;
+		}
+		/* Vier Segmente in EINER Reihe (sonst bricht die Gruppe auf 375 px um). */
 		.tempo-karte [data-slot='segmented'] {
 			flex-wrap: nowrap;
 		}
@@ -156,30 +181,17 @@
 			padding: var(--g-s-1) var(--g-size-6px);
 			white-space: nowrap;
 		}
-		label.tempo-feld {
-			flex-direction: row;
-			align-items: center;
-		}
-		/* #3030 B3: 1 × 1 px wie das übliche sr-only-Muster. In voller Textbreite ragte die
-		   unsichtbare Beschriftung rechts über die Reiterfläche hinaus; seit diese am Handy
-		   keinen eigenen Seitenrand mehr hat, verschob das die Trip-Etappen um 4 px nach links. */
 		.tempo-label {
-			position: absolute;
-			width: 1px; /* audit:exempt sr-only-Muster: 1 × 1 px, damit Screenreader die Beschriftung lesen (#3030) */
-			height: 1px; /* audit:exempt sr-only-Muster: 1 × 1 px, damit Screenreader die Beschriftung lesen (#3030) */
-			clip-path: inset(50%);
-			overflow: hidden;
 			white-space: nowrap;
-		}
-		.tempo-hinweis {
-			display: none;
-		}
-		.tempo-einheit {
-			display: inline;
 		}
 		.tempo-zahl {
 			width: var(--g-size-56px);
+			height: var(--g-tap-min);
 			padding: 0 var(--g-size-6px);
+			font-size: var(--g-text-16px);
+		}
+		.tempo-trip-verwenden {
+			justify-self: start;
 		}
 	}
 </style>

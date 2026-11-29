@@ -159,7 +159,7 @@
 	<div class="wt-reihe wt-aktionen">
 		<Btn variant="ghost" size="tap" data-testid="wetter-vorlage-als-eigene" aria-expanded={dialogOffen} aria-controls={kartenId} onclick={umschalten}>{$t('wetter.vorlage.speichern')}</Btn>
 		{#if abweichungen > 0}
-			<Btn variant="ghost" size="tap" data-testid="wetter-vorlage-zuruecksetzen" onclick={onZuruecksetzen}>{$t('wetter.vorlage.zuruecksetzen', { vorlage: label })}</Btn>
+			<Btn variant="quiet" size="tap" data-testid="wetter-vorlage-zuruecksetzen" onclick={onZuruecksetzen}>{$t('wetter.vorlage.zuruecksetzen', { vorlage: label })}</Btn>
 		{/if}
 	</div>
 	{#if gespeichert}
@@ -294,14 +294,21 @@
 		flex-wrap: wrap;
 		gap: var(--g-s-2);
 	}
-	.wt-aktionen :global([data-slot='btn']),
+	.wt-aktionen :global([data-slot='btn']:not([data-variant='quiet'])),
 	.wt-frage :global([data-slot='btn'][data-variant='ghost']) {
 		background: var(--g-card);
 		font-weight: 400;
 	}
-	.wt-aktionen :global([data-slot='btn']:hover),
+	.wt-aktionen :global([data-slot='btn']:not([data-variant='quiet']):hover),
 	.wt-frage :global([data-slot='btn'][data-variant='ghost']:hover) {
 		background: var(--g-surface-2);
+	}
+	/* #3528 (Mockup `btn sm quiet`): „Auf ‚…‘ zurücksetzen“ als leiser Textknopf ohne Rahmen und
+	   Grund, 12 px, ink-2; Trefferfläche bleibt 44 px (size tap). */
+	.wt-aktionen :global([data-slot='btn'][data-variant='quiet']) {
+		padding-inline: var(--g-s-1);
+		font-size: var(--g-text-12px);
+		font-weight: 400;
 	}
 	.wt-meldung {
 		flex-basis: 100%;

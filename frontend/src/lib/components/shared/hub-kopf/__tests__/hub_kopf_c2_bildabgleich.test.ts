@@ -401,6 +401,13 @@ for (const art of ARTEN) {
 			assert.equal(zurueck.length, 0, 'Element back-mobil (Zurück-Pfeil) ist noch da');
 			const links = alle(leiste, (n) => n.tag === 'a');
 			assert.equal(links.length, 1, `Leiste hat ${links.length} Links (erwartet nur den Elternteil): ${links.map((l) => l.attrs['aria-label'] ?? text(l)).join(', ')}`);
+			// #3529 AC-14 (Optik-Paket, Mockup Fassung 4): am Handy bleibt die Brotkrume einzeilig mit
+			// Auslassungspunkten; das Umbruch-Gebot von #2980 AC-24 gilt seither nur am Desktop.
+			if (ctx === HANDY) {
+				assert.equal(s(krumen, 'white-space', ctx), 'nowrap', `Breadcrumb am Handy nicht einzeilig — Kaskade: ${herkunft(Q, krumen, 'white-space', ctx)}`);
+				assert.equal(s(krumen, 'text-overflow', ctx), 'ellipsis', `Breadcrumb am Handy ohne Ellipsis — Kaskade: ${herkunft(Q, krumen, 'text-overflow', ctx)}`);
+				return;
+			}
 			for (const [k, was] of [[krumen, 'Breadcrumb'], [name, 'Name']] as const) {
 				const ws = s(k, 'white-space', ctx);
 				assert.notEqual(ws, 'nowrap', `${was}: white-space nowrap (kein Umbruch) — Kaskade: ${herkunft(Q, k, 'white-space', ctx)}`);

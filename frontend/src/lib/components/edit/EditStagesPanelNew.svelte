@@ -1145,16 +1145,21 @@
 		font-weight: 600;
 		color: var(--g-ink-2);
 	}
+	/* #3527: leiser Knopf wie Mockup `btn sm quiet` (ohne Rahmen, transparent, 12px, ink-2);
+	   das Touch-Ziel bleibt 44px. */
 	.etappen-tempo-knopf {
 		min-height: var(--g-tap-min);
-		padding: 0 var(--g-s-3);
-		border: 1px solid var(--g-rule);
+		padding: 0 var(--g-s-1);
+		border: none;
 		border-radius: var(--g-r-2);
-		background: var(--g-card);
-		color: var(--g-ink);
+		background: transparent;
+		color: var(--g-ink-2);
 		font: inherit;
-		font-size: var(--g-size-13px);
+		font-size: var(--g-text-12px);
 		cursor: pointer;
+	}
+	.etappen-tempo-knopf:hover {
+		color: var(--g-ink);
 	}
 	.etappen-tempo-knopf:focus-visible {
 		outline: var(--g-size-2px) solid var(--g-accent);

@@ -216,6 +216,17 @@
     /* #3283 B1: Einstell-Tabelle „Was steht wo“ (Mockup Fassung 4): Kanalspalten mindestens 150 px, Zusatzspalten 118 px. */
     --g-size-150px:     150px;
     --g-size-118px:     118px;
+    /* #3527–#3529 Optik-Paket (Mockup Fassung 4): Tempo-Feld (.input 36 × 96), „Was steht wo“ am
+       Handy (Kopf 9,5px, Name 13,5px, Spalten 50px), Metrikname Handy 14,5px. */
+    --g-size-9-5px:     9.5px;
+    --g-size-13-5px:    13.5px;
+    --g-size-14-5px:    14.5px;
+    --g-size-36px:      36px;
+    --g-size-45px:      45px;
+    --g-size-50px:      50px;
+    --g-size-96px:      96px;
+    /* #3529: Seitentitel des Hub-Kopfs am Handy (Mockup h1). */
+    --g-text-titel-handy: clamp(28px, 5vw, 38px);
 
     /* #2913 Teil 2 (AC-11, K-3): Ampelfarben des Wetter-Reiters (Mockup Fassung 3). Grafische
        Elemente, je >= 3:1 gegen --g-card. Gelb ist gegenüber dem Mockup (#d69500, nur 2,6:1 auf Weiß)

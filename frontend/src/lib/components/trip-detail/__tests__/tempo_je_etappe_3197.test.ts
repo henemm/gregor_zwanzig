@@ -186,7 +186,7 @@ describe('#3197 TempoKarteInhalt nurGrundtempo', () => {
 			for (const f of ['fuss', 'rad', 'mtb', 'ski']) assert.equal(mitTestid(b, `tempo-fortbewegung-${f}`).length, 0, `Chip ${f} sichtbar`);
 			const [feld] = mitTestid(b, 'tempo-grundtempo');
 			assert.ok(feld, 'Grundtempo-Feld fehlt');
-			assert.equal(feld.attrs.value, '3');
+			assert.equal(feld.attrs.value, lang === 'de' ? '3,0' : '3.0'); // #3527: sprachrichtig, eine Nachkommastelle
 			const knopf = mitTestid(b, 'tempo-trip-verwenden');
 			assert.equal(knopf.length, 1, 'Knopf „Trip-Tempo verwenden" fehlt');
 			assert.equal(knopf[0].tag, 'button');

@@ -244,6 +244,134 @@ describe('#3527 Tempo-Karte (TempoKarteInhalt)', () => {
 	});
 });
 
+describe('#3527 AC-3 Handy: Fortbewegung und Grundtempo nebeneinander (Adversary F002)', () => {
+	const css = () => cssVon(TEMPO_KARTE);
+	test('AC-3: Karte am Handy als Raster mit zwei Spalten (Felder in EINER Zeile, bricht nicht um)', () => {
+		const d = wirksam(css(), endetMit('.tempo-karte'), HANDY);
+		assert.equal(aufl(d.display), 'grid', `Handy-Karte display ${aufl(d.display)} statt grid (gestapelt/umbrechend)`);
+		assert.equal(aufl(d['grid-template-columns']), 'auto auto', `Handy-Spalten ${aufl(d['grid-template-columns'])} statt „auto auto“`);
+		assert.notEqual(aufl(d['flex-direction']), 'column', 'Handy-Karte gestapelt (flex-direction: column)');
+	});
+	test('AC-3: Hinweis und „Trip-Tempo verwenden“ am Handy in eigener Zeile darunter (volle Breite)', () => {
+		for (const kl of ['.tempo-hinweis', '.tempo-trip-verwenden']) {
+			const d = wirksam(css(), endetMit(kl), HANDY);
+			assert.equal(aufl(d['grid-column']), '1 / -1', `${kl} am Handy grid-column ${aufl(d['grid-column'])} statt 1 / -1`);
+		}
+	});
+	test('AC-3: Beschriftungen über dem Feld (Feld-Spalte column), Segmente und Label brechen nicht um', () => {
+		assert.equal(aufl(wirksam(css(), endetMit('.tempo-feld'), HANDY)['flex-direction']), 'column', 'Label nicht über dem Feld');
+		assert.equal(aufl(wirksam(css(), (t) => /\.tempo-karte \[data-slot='segmented'\]$/.test(t), HANDY)['flex-wrap']), 'nowrap', 'Segmente brechen um');
+		assert.equal(aufl(wirksam(css(), endetMit('.tempo-label'), HANDY)['white-space']), 'nowrap', 'Label bricht um');
+	});
+	test('AC-3: Grundtempo-Feld am Handy Touch-Ziel ≥ 44px, 16px Schrift (kein iOS-Zoom)', () => {
+		const d = wirksam(css(), endetMit('.tempo-zahl'), HANDY);
+		assert.ok(px(d.height) >= 44, `Feldhöhe am Handy ${aufl(d.height)} < 44px`);
+		assert.equal(px(d['font-size']), 16, `Feldschrift am Handy ${aufl(d['font-size'])} statt 16px`);
+	});
+	test('AC-3: Desktop bleibt umbrechendes Flex (Mockup `.card.pad` flex-wrap)', () => {
+		const d = wirksam(css(), endetMit('.tempo-karte'), DESKTOP);
+		assert.equal(aufl(d.display), 'flex');
+		assert.equal(aufl(d['flex-wrap']), 'wrap');
+	});
+});
+
+// AC-2a (Adversary F001/F005): strikte Eingabe. Kein DOM im Repo (kein jsdom): geprüft werden die reine
+// Parse-Funktion, der change/blur-Handler an einem Feld-Objekt mit `value` (wie e.currentTarget) und per
+// Svelte-AST, dass das gerenderte Feld genau diesen Handler an change UND blur bindet.
+const GE = await import('../components/organisms/tempo-karte/grundtempoEingabe.ts');
+describe('#3527 AC-2a Tempo-Eingabe (grundtempoEingabe)', () => {
+	test('AC-2a: Komma und Punkt werden übernommen, auf 0,1 gerundet', () => {
+		for (const [roh, soll] of [['4,5', 4.5], ['4.5', 4.5], [' 4,5 ', 4.5], ['4', 4], ['4,56', 4.6], ['4,55', 4.6], ['0,5', 0.5], ['60', 60], ['12.04', 12]] as const) {
+			assert.equal(GE.parseGrundtempo(roh), soll, `„${roh}“ → ${GE.parseGrundtempo(roh)} statt ${soll}`);
+		}
+	});
+	test('AC-2a: ungültige Eingaben werden abgelehnt (abc, leer, 1e1, 0x1, negativ, außerhalb des Bereichs)', () => {
+		for (const roh of ['abc', '', '   ', '1e1', '0x1', '-1', '-4,5', '+4', '0', '0,4', '61', '60,1', '4,5,5', '4.', ',5', '4 5', 'Infinity', 'NaN']) {
+			assert.equal(GE.parseGrundtempo(roh), null, `„${roh}“ wurde als ${GE.parseGrundtempo(roh)} übernommen`);
+		}
+	});
+	for (const [lang, eingabe, anzeige] of [['de', '4,5', '4,5'], ['de', '4.5', '4,5'], ['en', '4.5', '4.5'], ['en', '4,5', '4.5'], ['de', '4,55', '4,6'], ['en', '4.55', '4.6']] as const) {
+		test(`AC-2a: change „${eingabe}“ (${lang.toUpperCase()}) übernimmt den Wert und zeigt „${anzeige}“ = gespeicherter Wert`, () => {
+			const feld = { value: eingabe };
+			const gemeldet: unknown[] = [];
+			GE.grundtempoEingabe(feld, { fortbewegung: 'fuss', grundtempo_kmh: 4 }, lang, (t: unknown) => gemeldet.push(t));
+			assert.equal(gemeldet.length, 1, 'onchange nicht genau einmal');
+			const neu = gemeldet[0] as { fortbewegung: string; grundtempo_kmh: number };
+			assert.deepEqual(neu, { fortbewegung: 'fuss', grundtempo_kmh: Number(anzeige.replace(',', '.')) });
+			assert.equal(feld.value, anzeige, `Feld zeigt „${feld.value}“ statt „${anzeige}“`);
+			assert.equal(GE.formatGrundtempo(neu.grundtempo_kmh, lang), feld.value, 'Anzeige ≠ gespeicherter Wert');
+		});
+	}
+	for (const lang of ['de', 'en'] as const) {
+		test(`AC-2a: ungültige Eingabe (${lang.toUpperCase()}) wird nicht übernommen, Feld zeigt wieder den gültigen Wert`, () => {
+			const gueltig = lang === 'de' ? '4,0' : '4.0';
+			for (const roh of ['abc', '', '1e1', '0x1', '-1', '0', '61']) {
+				const feld = { value: roh };
+				let aufrufe = 0;
+				GE.grundtempoEingabe(feld, { fortbewegung: 'fuss', grundtempo_kmh: 4 }, lang, () => aufrufe++);
+				assert.equal(aufrufe, 0, `„${roh}“ wurde übernommen`);
+				assert.equal(feld.value, gueltig, `nach „${roh}“ zeigt das Feld „${feld.value}“ statt „${gueltig}“`);
+			}
+		});
+	}
+	// Adversary F-R2-01: Gleichheitsschutz — ein unveränderter Wert meldet nichts, ein geänderter genau einmal.
+	for (const [lang, gleich, gleichAnders, anders] of [['de', '4,0', '4', '4,1'], ['en', '4.0', '4,0', '4.1']] as const) {
+		test(`AC-2a: unveränderter Wert „${gleich}“/„${gleichAnders}“ (${lang.toUpperCase()}) löst kein onchange aus, „${anders}“ genau eines`, () => {
+			const tempo = { fortbewegung: 'fuss', grundtempo_kmh: 4 };
+			for (const roh of [gleich, gleichAnders, '4,04']) {
+				const feld = { value: roh };
+				let aufrufe = 0;
+				GE.grundtempoEingabe(feld, tempo, lang, () => aufrufe++);
+				assert.equal(aufrufe, 0, `unveränderter Wert „${roh}“ wurde gemeldet`);
+				assert.equal(feld.value, gleich, `Feld zeigt „${feld.value}“ statt „${gleich}“`);
+			}
+			const feld = { value: anders };
+			const gemeldet: unknown[] = [];
+			GE.grundtempoEingabe(feld, tempo, lang, (t: unknown) => gemeldet.push(t));
+			assert.deepEqual(gemeldet, [{ fortbewegung: 'fuss', grundtempo_kmh: 4.1 }]);
+		});
+	}
+	// Das ECHTE Instanz-Skript der Karte (svelteInstanzPruefstand, wie tempo_verdrahtung_3196_fixloop2):
+	// der Handler, den das gerenderte Feld an change und blur bindet, wird mit einem Ereignis aufgerufen.
+	async function feldHandler(lang: 'de' | 'en') {
+		locale.set(lang);
+		const P = await import('../components/shared/__tests__/svelteInstanzPruefstand.ts');
+		const gemeldet: unknown[] = [];
+		const { ast, quelle, u } = await P.umgebungFuer(TEMPO_KARTE, { tempo: { fortbewegung: 'fuss', grundtempo_kmh: 4 }, onchange: (t: unknown) => gemeldet.push(t) });
+		const inputs: Knoten[] = [];
+		const lauf = (n: unknown): void => {
+			if (!n || typeof n !== 'object') return;
+			const k2 = n as Knoten;
+			if (k2.type === 'RegularElement' && k2.name === 'input' && (k2.attributes ?? []).some((x: Knoten) => x.name === 'data-testid' && JSON.stringify(x.value).includes('tempo-grundtempo'))) inputs.push(k2);
+			for (const v of Object.values(k2)) if (v && typeof v === 'object') lauf(v);
+		};
+		lauf(ast.fragment);
+		assert.equal(inputs.length, 1, 'Messaufbau: genau ein Grundtempo-Feld im Template');
+		const beiChange = P.attributAusdruck(inputs[0], quelle, 'onchange');
+		const beiBlur = P.attributAusdruck(inputs[0], quelle, 'onblur');
+		assert.ok(beiChange, 'Feld ohne onchange');
+		assert.equal(beiBlur, beiChange, 'blur nutzt nicht denselben Handler wie change');
+		const handler = P.werte(beiChange!, u) as (e: unknown) => void;
+		assert.equal(typeof handler, 'function', 'Messaufbau: Handler nicht herleitbar');
+		return { handler, gemeldet };
+	}
+	for (const [lang, ok, okAnzeige, gueltig] of [['de', '4,5', '4,5', '4,0'], ['en', '4.5', '4.5', '4.0']] as const) {
+		test(`AC-2a: change/blur am gerenderten Feld (${lang.toUpperCase()}): „${ok}“ übernommen, „abc“/„1e1“ zurückgesetzt auf „${gueltig}“`, async () => {
+			const { handler, gemeldet } = await feldHandler(lang);
+			const feld = { value: ok };
+			handler({ currentTarget: feld });
+			assert.deepEqual(gemeldet, [{ fortbewegung: 'fuss', grundtempo_kmh: 4.5 }]);
+			assert.equal(feld.value, okAnzeige);
+			for (const roh of ['abc', '1e1', '', '61']) {
+				const f2 = { value: roh };
+				handler({ currentTarget: f2 });
+				assert.equal(f2.value, gueltig, `nach „${roh}“ zeigt das Feld „${f2.value}“ statt „${gueltig}“`);
+			}
+			assert.equal(gemeldet.length, 1, `ungültige Eingaben wurden gemeldet: ${JSON.stringify(gemeldet)}`);
+		});
+	}
+});
+
 describe('#3527 Knopf „Tempo ändern“ (EditStagesPanelNew, Desktop-Liste)', () => {
 	test('AC-4: .etappen-tempo-knopf ohne Rahmen, transparent, 12px, ink-2, Touch-Ziel ≥ 44px', () => {
 		const d = wirksam(cssVon(PANEL), endetMit('.etappen-tempo-knopf'), DESKTOP);
@@ -275,6 +403,26 @@ describe('#3527 Handy-Etappenkarte (StageCardM)', () => {
 			assert.ok(sichtbar(h).includes(soll), `TDD RED: Karte zeigt nicht „${soll}“: ${sichtbar(h).slice(0, 200)}`);
 		});
 	}
+});
+
+describe('#3527 Handy-Etappenkarte: zusammengesetzte Meta-Zeile (Adversary F004)', () => {
+	for (const [lang, soll] of [['de', '7,8 km · ↑520 m · 3 WP'], ['en', '7.8 km · ↑520 m · 3 WP']] as const) {
+		test(`AC-5: Meta-Zeile „${soll}“ (${lang.toUpperCase()}, Trenner auch vor WP)`, async () => {
+			locale.set(lang);
+			const K = await T.komp(STAGE_CARD_M);
+			const b = baum(ohneKommentare(render(K as never, { props: { stage: structuredClone(STAGE_78), index: 0 } } as never).body));
+			const metas = alle(b as never, (n: Knoten) => /\bmeta\b/.test(n.attrs?.class ?? '')).map((n: Knoten) => textVon(n).replace(/\s+/g, ' ').trim());
+			assert.ok(metas.includes(soll), `Meta-Zeile nicht „${soll}“: ${JSON.stringify(metas)}`);
+		});
+	}
+	test('AC-5: ohne Kennzahlen (< 2 Wegpunkte) nur „1 WP“ ohne führenden Trenner', async () => {
+		locale.set('de');
+		const K = await T.komp(STAGE_CARD_M);
+		const stage = { ...structuredClone(STAGE_78), waypoints: [structuredClone(STAGE_78.waypoints[0])] };
+		const b = baum(ohneKommentare(render(K as never, { props: { stage, index: 0 } } as never).body));
+		const metas = alle(b as never, (n: Knoten) => /\bmeta\b/.test(n.attrs?.class ?? '')).map((n: Knoten) => textVon(n).replace(/\s+/g, ' ').trim());
+		assert.ok(metas.includes('1 WP'), `Meta-Zeile nicht „1 WP“: ${JSON.stringify(metas)}`);
+	});
 });
 
 describe('#3527 Freigabe F5: Handy-Zweig und Anlegen-Editor bleiben', () => {
@@ -324,14 +472,23 @@ describe('#3528 AlarmAbKopf als ruhige Box', () => {
 });
 
 describe('#3528 „Nicht im Briefing“', () => {
-	test('AC-8: .wt-mehr auf Kartenhintergrund (nicht getönt), Chip-Zeilenabstand enger als 18px', () => {
+	test('AC-8: .wt-mehr auf Kartenhintergrund (nicht getönt), Chip-Zeilenabstand bleibt 18px (44px-Trefferflächen, AC-40)', () => {
 		const regeln = cssVon(path.join(WT, 'NichtImBriefing.svelte'));
 		for (const breite of [DESKTOP, HANDY]) {
 			const d = wirksam(regeln, endetMit('.wt-mehr'), breite);
 			const grund = aufl(d.background ?? d['background-color'] ?? 'transparent');
 			assert.ok(grund === 'transparent' || grund === tok('--g-card'), `TDD RED: Hintergrund ${grund} statt Karte (getönt card-alt = ${tok('--g-card-alt')})`);
-			assert.ok(px(d['row-gap'] ?? d.gap?.split(' ')[0]) < 18, `TDD RED: Zeilenabstand ${aufl(d['row-gap'])} nicht enger als 18px`);
+			assert.equal(px(d['row-gap'] ?? d.gap?.split(' ')[0]), 18, `Zeilenabstand ${aufl(d['row-gap'])} statt 18px (sonst überlappen die 44px-Trefferflächen der 26px-Chips)`);
 		}
+	});
+});
+
+describe('#3528 AC-8 Freigabe engerer Chip-Abstand', () => {
+	test('AC-8: elementliste_besitzer.json führt den Mockup-Abstand als Freigabe (#3528, feat_2794 AC-40)', () => {
+		const ausnahmen = (JSON.parse(readFileSync(path.join(REPO, 'docs/context/einstellungen_neu/elementliste_besitzer.json'), 'utf8')).ausnahmen ?? []) as J[];
+		const treffer = ausnahmen.filter((e) => /#3528\b/.test(String(e.grund)) && /18px/.test(String(e.grund)) && String(e.spec) === 'docs/specs/modules/feat_2794_s3a_teil3_wetter.md AC-40');
+		assert.ok(treffer.length >= 1, 'kein Freigabe-Eintrag für den Chip-Zeilenabstand');
+		assert.ok(treffer.some((e) => e.text === 'Nicht im Briefing:'), 'Freigabe nicht am DE-Titel „Nicht im Briefing:“');
 	});
 });
 
@@ -384,6 +541,15 @@ describe('#3528 „Was steht wo“ (EinstellTabelle)', () => {
 		const passt = (teil: string) => /\.et-raster$/.test(teil) && (!/data-stellen/.test(teil) || /data-stellen='4'/.test(teil));
 		const d = wirksam(regeln(), passt, HANDY);
 		assert.equal(aufl(d['grid-template-columns']), '14px minmax(0,1fr) 50px 50px 36px 50px', `TDD RED: Handy-Raster ${aufl(d['grid-template-columns'])}`);
+	});
+	test('AC-10: Handy (5 Stellen, Orte) Spalten 14px minmax(0,1fr) 45px 45px 32px 45px 45px, Abstand 4px 3px', () => {
+		const passt = (teil: string) => /\.et-raster$/.test(teil) && (!/data-stellen/.test(teil) || /data-stellen='5'/.test(teil));
+		const d = wirksam(regeln(), passt, HANDY);
+		assert.equal(aufl(d['grid-template-columns']), '14px minmax(0,1fr) 45px 45px 32px 45px 45px', `Handy-Raster (5 Stellen) ${aufl(d['grid-template-columns'])}`);
+		assert.equal(aufl(d.gap), '4px 3px', `Handy-Abstand (5 Stellen) ${aufl(d.gap)}`);
+		// Gegenprobe: das 4-Stellen-Raster bleibt unberührt.
+		const vier = wirksam(regeln(), (t) => /\.et-raster$/.test(t) && (!/data-stellen/.test(t) || /data-stellen='4'/.test(t)), HANDY);
+		assert.equal(aufl(vier['grid-template-columns']), '14px minmax(0,1fr) 50px 50px 36px 50px');
 	});
 	test('AC-10: Handy Kopf 9,5px, Kennzahl (Metrikname) 13,5px, Beispiel ausgeblendet', () => {
 		assert.equal(px(wirksam(regeln(), endetMit('.et-kopf'), HANDY)['font-size']), 9.5, 'TDD RED: Kopf am Handy nicht 9.5px');
@@ -457,6 +623,15 @@ describe('#3529 Brotkrume am Handy (HubKopf)', () => {
 		assert.match(aufl(d['font-family']), MONO);
 		assert.equal(px(d['font-size']), 11);
 		assert.equal(aufl(d['letter-spacing']).replace(/^0\./, '.'), '.06em');
+	});
+	test('AC-14/AC-20 (Adversary F-R2-02): Polster der Brotkrume am Handy aus dem Abstands-Token --g-s-3, nicht hartkodiert', () => {
+		const d = wirksam(cssVon(HUB_KOPF), endetMit('.breadcrumb-path'), HANDY);
+		const pad = (d['padding-inline-start'] ?? '').replace(/\s+/g, ' ').trim();
+		const rand = (d['margin-inline-start'] ?? '').replace(/\s+/g, ' ').trim();
+		assert.equal(pad, 'var(--g-s-3)', `padding-inline-start „${pad || '–'}“ statt var(--g-s-3)`);
+		assert.equal(rand, 'calc(-1 * var(--g-s-3))', `margin-inline-start „${rand || '–'}“ statt calc(-1 * var(--g-s-3))`);
+		assert.ok(!/\d+px/.test(pad) && !/\d+px/.test(rand), 'hartkodierte px-Werte im Polster der Brotkrume');
+		assert.equal(px(d['padding-inline-start']), 12, 'Messaufbau: --g-s-3 ist nicht 12px');
 	});
 });
 

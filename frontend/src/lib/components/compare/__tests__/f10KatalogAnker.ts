@@ -45,7 +45,7 @@ export const F10_ANKER: [schluessel: string, de: string, en: string][] = [
 	['vergleich.hub.laeuft_autom', 'Läuft autom.', 'Runs auto.'],
 	['vergleich.hub.laeuft_automatisch', 'Läuft automatisch', 'Runs automatically'],
 	['vergleich.hub.entwurf', 'Entwurf · nicht aktiv', 'Draft · not active'],
-	['vergleich.hub.kandidaten.one', '<count> Kandidaten', '<count> candidate'],
+	['vergleich.hub.kandidaten.one', '<count> Kandidat', '<count> candidate'], // #3529: Einzahl korrigiert
 	['vergleich.hub.kandidaten.other', '<count> Kandidaten', '<count> candidates'],
 	['vergleich.hub.weitere', '+<anzahl> weitere', '+<anzahl> more'],
 	// #2794 Fix-Loop B4: Karte „Wetter" zählt die Metriken im Briefing, echter Singular/Plural.

@@ -36,7 +36,7 @@
 	>
 		{#if mitSegmenten}
 			<div class="wt-seg">
-				<Segmented rolle="radio" ariaLabel={$t('wetter.alarm_ab.fuer_alle')} options={optionen} value="" onChange={(s: string) => onAlle(s as AlarmAb)} />
+				<Segmented variant="kompakt" rolle="radio" ariaLabel={$t('wetter.alarm_ab.fuer_alle')} options={optionen} value="" onChange={(s: string) => onAlle(s as AlarmAb)} />
 			</div>
 		{/if}
 	</Einstellungszeile>
@@ -46,9 +46,6 @@
 	.aa-kopf {
 		background: var(--g-card-alt);
 	}
-	.wt-seg :global([data-slot='segmented-item']) {
-		min-height: var(--g-tap-min);
-		min-width: var(--g-tap-min);
-		color: var(--g-ink-2);
-	}
+	/* #3528: Die Segmente stehen als ruhige Box wie das Einzelmetrik-Segment (Segmented-Variante
+	   „kompakt“, Mockup `.seg`) ohne Trennlinien; die 44-px-Trefferfläche liefert die Variante per ::before. */
 </style>

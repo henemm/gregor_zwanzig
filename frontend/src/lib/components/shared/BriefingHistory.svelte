@@ -83,8 +83,8 @@
 						class="bh-row"
 					>
 						<span class="bh-slot">
-							{SLOT_LABELS[entry.kind] ? $t(SLOT_LABELS[entry.kind]) : entry.kind}{#if entry.on_demand === true}<span class="bh-hand">
-									{$t('aktionen.historie.von_hand')}</span
+							{SLOT_LABELS[entry.kind] ? $t(SLOT_LABELS[entry.kind]) : entry.kind}{#if entry.on_demand === true}{' '}<span class="bh-hand"
+									>{$t('aktionen.historie.von_hand')}</span
 								>{/if}
 						</span>
 						<time datetime={entry.sent_at} class="bh-meta">{formatDate(entry.sent_at, $locale)}</time>

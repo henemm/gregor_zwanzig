@@ -1,14 +1,14 @@
 ---
 spec_file: docs/specs/modules/feat_3527_optik_paket.md
-spec_sha256: fb274233d6bdc28adc5f43918318a7fca3cd7b0219fe16c1178cbfcb8ffce42e
-spec_frozen_sha256: 238f8082d801cdce4a7d743b7d8fb45e747f07bf2fb3245bf80c2b51930d48a3
+spec_sha256: 988383d100194983012dbb1329eedd502b635922734e586c65c54d5fbc042e95
+spec_frozen_sha256: 54d9f4dd895415f140fa92a2f3140ceb7ebffb54f951ef9e6bf9558c4845bc35
 ---
 
 # PO-Briefing: feat-3527-optik-paket
 
 - **Spec:** docs/specs/modules/feat_3527_optik_paket.md
 - **Issue:** #3527 (zusammen mit #3528, #3529, #3530)
-- **Erstellt:** 2026-11-28
+- **Erstellt:** 2026-11-29
 
 ## Was gebaut wird
 
@@ -24,8 +24,8 @@ Automatische Tests prüfen Texte und Maße einzeln; das Gesamtbild belegt nur de
 
 ## Kritische Anmerkungen
 
-- Statt Umbau bleiben bewusst: Handy-Etappenkarten, Ziehgriff, Ampel-Gelb und -Felderteilung, Dringlichkeit „–“, Oberzeile „ORTE“. Alles bestehende Entscheide.
-- Zustellung-Überschrift am Handy wird einzeilig wie im Mockup; das Ticket beschreibt „zweizeilig“ nur als Ist-Zustand.
+- Statt Umbau bleiben bewusst: Handy-Etappenkarten, Ziehgriff, Ampel-Gelb und -Felderteilung, Dringlichkeit „–“, Oberzeile „ORTE“, Chip-Zeilenabstand 18px (Touch-Ziele).
+- Neu: Tempo-Eingabe akzeptiert „4,5“ und „4.5“, ungültige Werte werden verworfen; Handy-Tempo-Felder stehen nebeneinander.
 - Sonnenstunden-Farbe wird erst auf Staging geprüft; nur bei Codefehler gibt es eine Korrektur.
 
 ## Freigabe-Frage
