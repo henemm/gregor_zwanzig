@@ -136,6 +136,8 @@ frisch vorliegen: (1) `tests/tdd/test_issue_811_mode_matrix.py` grün, (2) erfol
 `briefing_mail_validator.py`-Lauf. Abhilfe bei Blockade: den Test ausführen, dann Validator grün
 bekommen.
 
+Seit #3260 (S1e2) prüft die Modus-Matrix auch den Orte-Renderer in Roh und Einfach (Übersicht, Stundenverlauf, 3-Tages-Ausblick, DE und EN), und ein roter Matrix-Test sperrt den Matrix-Nachweis; reine `compare_html.py`-Commits verlangen weiterhin keinen Matrix-Nachweis (Grenze, siehe Known Limitations in `docs/specs/modules/feat_3260_s1e2_orte_modus_matrix.md`).
+
 *Compare-Mail-Nachweis (#1282, Herkunft und lokaler Weg seit #3503):* ist `compare_html.py` oder ein
 geteilter Helfer (`helpers`, `design_tokens`, `profile_signature`) gestaged, verlangt das Gate einen
 von **zwei** Nachweisen:
