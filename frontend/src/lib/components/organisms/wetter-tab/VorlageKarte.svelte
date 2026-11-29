@@ -157,7 +157,7 @@
 		{/if}
 	</div>
 	<div class="wt-reihe wt-aktionen">
-		<Btn variant="ghost" size="tap" data-testid="wetter-vorlage-als-eigene" aria-expanded={dialogOffen} aria-controls={kartenId} onclick={umschalten}>{$t('wetter.vorlage.speichern')}</Btn>
+		<Btn variant="ghost" size="tap" data-tap="true" data-testid="wetter-vorlage-als-eigene" aria-expanded={dialogOffen} aria-controls={kartenId} onclick={umschalten}>{$t('wetter.vorlage.speichern')}</Btn>
 		{#if abweichungen > 0}
 			<Btn variant="quiet" size="tap" data-testid="wetter-vorlage-zuruecksetzen" onclick={onZuruecksetzen}>{$t('wetter.vorlage.zuruecksetzen', { vorlage: label })}</Btn>
 		{/if}
@@ -302,6 +302,13 @@
 	.wt-aktionen :global([data-slot='btn']:not([data-variant='quiet']):hover),
 	.wt-frage :global([data-slot='btn'][data-variant='ghost']:hover) {
 		background: var(--g-surface-2);
+	}
+	/* Abnahme #3009 (Mockup `btn sm ghost`): „Als eigene Vorlage speichern“ sichtbar 28 px wie die
+	   kompakten Knöpfe der MetrikZeile; Trefferfläche 44 px über data-tap (app.css). */
+	.wt-aktionen :global([data-slot='btn'][data-tap='true']) {
+		height: var(--g-size-28px);
+		min-height: var(--g-size-28px);
+		font-size: var(--g-text-12px);
 	}
 	/* #3528 (Mockup `btn sm quiet`): „Auf ‚…‘ zurücksetzen“ als leiser Textknopf ohne Rahmen und
 	   Grund, 12 px, ink-2; Trefferfläche bleibt 44 px (size tap). */

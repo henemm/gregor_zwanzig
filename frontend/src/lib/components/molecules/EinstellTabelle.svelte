@@ -181,7 +181,9 @@
 	}
 	.et-kopfzelle {
 		min-width: 0;
-		overflow-wrap: anywhere;
+		/* Abnahme #3009: Umbruch am Leerzeichen bzw. an Silbengrenzen; `anywhere` ließ die Spalte schrumpfen. */
+		hyphens: auto;
+		overflow-wrap: break-word;
 	}
 	.et-kopf small {
 		display: block;
@@ -200,8 +202,9 @@
 		color: var(--g-ink);
 		font-size: var(--g-size-14px);
 		font-weight: 600;
-		/* #3528: Metrikname nie an Silben getrennt; nur ein Wort, länger als die Spalte, bricht um. */
-		hyphens: manual;
+		/* Abnahme #3009 (Mockup Fassung 4): Trennung mit Trennstrich an Silbengrenzen (Sprache aus
+		   <html lang>); nur ein Wort ohne Trennstelle, länger als die Spalte, bricht hart um. */
+		hyphens: auto;
 		overflow-wrap: break-word;
 	}
 	.et-name small {
@@ -212,10 +215,6 @@
 	}
 	.et-fest {
 		background: var(--g-card-alt);
-	}
-	.et-fest .et-name {
-		color: var(--g-ink-2);
-		font-weight: 500;
 	}
 	.et-zelle {
 		display: flex;
@@ -276,7 +275,9 @@
 		font-style: normal;
 		font-weight: 600;
 		line-height: 1.2;
-		overflow-wrap: anywhere;
+		/* Abnahme #3009: „nur Tageswert“ bricht am Leerzeichen, nicht mitten im Wort. */
+		hyphens: auto;
+		overflow-wrap: break-word;
 	}
 	.et-marke[data-ton='leise'] {
 		color: var(--g-ink-3);
@@ -338,7 +339,7 @@
 			text-align: center;
 			white-space: normal;
 			hyphens: auto;
-			overflow-wrap: anywhere;
+			overflow-wrap: break-word;
 		}
 	}
 	/* Handy: feste Spaltenbreite = Tippfläche, der Name bekommt den Rest (Mockup `.kx.s5`). */

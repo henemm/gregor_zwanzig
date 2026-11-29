@@ -123,8 +123,8 @@ Maße und Farben laufen über Design-Tokens (Wächter `bausteine_waechter*`), Nu
 - **AC-9:** Given die Vorlagenkarte mit Abweichung von der Vorlage / When der Zurücksetzen-Knopf „Auf ‚…‘ zurücksetzen“ gerendert wird / Then er ist ein leiser Textknopf (ohne Rahmen, transparent, ink-2), nicht gleichrangig zum Hauptknopf, und stapelt am Handy nicht hoch.
   - Test: SSR-Test prüft die Knopf-Klasse (`quiet`) und die CSS-Regeln; Text unverändert über den Katalog.
 
-- **AC-10:** Given die Karte „Was steht wo“ am Handy / When Spalten und Namen gerendert werden / Then gilt Spaltenraster 14px 1fr 50 50 36 50, Kopf 9,5px, Kennzahl 13,5px, das Beispiel ist ausgeblendet, und Metrikname in der Metrik-Spalte wird nicht mitten im Wort getrennt (`hyphens` nicht `auto`); am Desktop gilt 22px | minmax(130px,.9fr) | 3×minmax(150px,1fr) | 118px.
-  - Test: SSR-Test von `WasStehtWoKarte` und `EinstellTabelle` prüft die Grid-Regeln in beiden `@media`-Zweigen und das Fehlen von `hyphens:auto` am `.et-name`; `was_steht_wo_karte*` angepasst.
+- **AC-10:** Given die Karte „Was steht wo“ am Handy / When Spalten und Namen gerendert werden / Then gilt Spaltenraster 14px 1fr 50 50 36 50, Kopf 9,5px, Kennzahl 13,5px, das Beispiel ist ausgeblendet, und Metrikname in der Metrik-Spalte wird nur an Silbengrenzen mit Trennstrich getrennt (`hyphens: auto`), Zellen brechen am Leerzeichen (kein `overflow-wrap: anywhere`); am Desktop gilt 22px | minmax(130px,.9fr) | 3×minmax(150px,1fr) | 118px.
+  - Test: SSR-Test von `WasStehtWoKarte` und `EinstellTabelle` prüft die Grid-Regeln in beiden `@media`-Zweigen und `hyphens: auto` am `.et-name` sowie das Fehlen von `overflow-wrap: anywhere` in allen Regeln; `was_steht_wo_karte*` angepasst.
 
 - **AC-11:** Given Metrikzeilen im Wetter-Reiter am Handy / When sie gerendert werden / Then haben sie den Innenabstand des Mockups (`.mr` padding 12px oben/unten, Name 14,5px Gewicht 600, Zweitzeile 12px) statt der heute engeren Handy-Abstände (Bildprüfer: „Metrik-Zeilen am Handy kompakter als im Mockup“), und kein Touch-Ziel fällt unter 44px.
   - Test: SSR-Test prüft die Handy-`@media`-Regel der Metrikzeile.
@@ -203,3 +203,4 @@ Maße und Farben laufen über Design-Tokens (Wächter `bausteine_waechter*`), Nu
 
 - 2026-11-28: Initial spec created
 - 2026-11-29: Nach Adversary (BROKEN, F001–F003): AC-2a Tempo-Eingabe-Parsing, AC-3 Handy-Tempo nebeneinander + Höhen-Ratsche, AC-8 Chip-Abstand bleibt 18px (Touch-Ziele) als Freigabe
+- 2026-11-29: AC-10 nach Abnahme #3009 korrigiert (Umbruch ohne Trennstrich)
