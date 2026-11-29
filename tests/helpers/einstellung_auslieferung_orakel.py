@@ -19,13 +19,36 @@ niemals zur Erwartungsbildung (AC-4).
 """
 from __future__ import annotations
 
+import importlib.util
 import re
+import sys
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Optional
 
-from app.metric_catalog import (
-    SMS_MULTI_SYMBOLS_BY_METRIC, SMS_SYMBOL_BY_METRIC, _METRICS, get_metric,
-)
+from app.metric_catalog import _METRICS, get_metric
+
+
+def _lade_kanal_parser():
+    """#3571 AC-11: die reinen SMS-Textparser leben im Hook
+    ``.claude/hooks/_kanal_parser.py`` (der Validator nutzt sie, ohne aus
+    ``tests/`` zu importieren); das Orakel laedt genau diese Datei."""
+    name = "_kanal_parser"
+    pfad = Path(__file__).resolve().parents[2] / ".claude" / "hooks" / "_kanal_parser.py"
+    vorhanden = sys.modules.get(name)
+    if vorhanden is not None and Path(getattr(vorhanden, "__file__", "")).resolve() == pfad:
+        return vorhanden
+    spec = importlib.util.spec_from_file_location(name, pfad)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    sys.modules[name] = mod
+    return mod
+
+
+_kanal_parser = _lade_kanal_parser()
+_ist_numerisch = _kanal_parser._ist_numerisch
+_sms_treffer = _kanal_parser._sms_treffer
+parse_sms_artig = _kanal_parser.parse_sms_artig
 
 # ---------------------------------------------------------------------------
 # Ausnahme-Register
@@ -193,14 +216,6 @@ _COL_LABEL_TO_ID: dict[str, str] = {m.col_label: m.id for m in _METRICS}
 _COMPACT_LABEL_TO_ID: dict[str, str] = {m.compact_label: m.id for m in _METRICS}
 _HAS_FRIENDLY: dict[str, bool] = {m.id: m.has_friendly_format for m in _METRICS}
 
-#: Symbol -> metric_id (invers zu SMS_SYMBOL_BY_METRIC/SMS_MULTI_SYMBOLS_BY_METRIC).
-_SMS_SYMBOL_TO_METRIC: dict[str, str] = {}
-for _mid, _sym in SMS_SYMBOL_BY_METRIC.items():
-    _SMS_SYMBOL_TO_METRIC[_sym] = _mid
-for _mid, _syms in SMS_MULTI_SYMBOLS_BY_METRIC.items():
-    for _sym in _syms:
-        _SMS_SYMBOL_TO_METRIC[_sym] = _mid
-
 
 def alle_waehlbaren_metrik_ids() -> tuple[str, ...]:
     """AC-11: alle Katalog-Metriken mit ``selectable=true`` (Issue #710:
@@ -334,10 +349,6 @@ _PLATZHALTER = {"-", "–", "?", ""}
 #: ist (should_merge_wind_dir). Fuer die Tabellen-Tokenisierung wird ein
 #: solches Kuerzel wieder an sein Zahlwort angehaengt.
 _HIMMELSRICHTUNGEN = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"}
-
-
-def _ist_numerisch(wert: str) -> bool:
-    return bool(re.fullmatch(r"-?\d+(\.\d+)?%?", wert))
 
 
 def _zell_modus(wert: str) -> Optional[str]:
@@ -483,59 +494,10 @@ def parse_telegram_rich(bodies: list[str]) -> tuple[list[str], dict[str, Optiona
     raise AssertionError("Kein Telegram-Tabellenkopf ('Zt ...') in den Bubbles gefunden")
 
 
-#: Wert-Grammatik der SMS-/Kurzform-Tokens (Vorbild test_sms_user_metric_order.py).
-_RANGE_HALF = r"-?\d+|-|\?"
-#: #2422 S6: Einfach-Stufenwerte der SMS (Doppelpunkt gehoert ins Kuerzel, #1824 B:
-#: ``CT:SCT@4``) und optionales Minus vor Zahlen (``TF-3@6``).
-_STUFE = r"(?:CLR|FEW|SCT|BKN|OVC|[LMH]|-)"
-_VALUE_GRAMMAR = (
-    rf"(?:(?:{_RANGE_HALF})/(?:{_RANGE_HALF})"
-    rf"|:{_STUFE}(?:@\d+(?:\({_STUFE}@\d+\))?)?"
-    r"|(?:-?\d+(?:\.\d+)?%?|[LMH])(?:@\d+(?:\((?:-?\d+(?:\.\d+)?%?|[LMH])@\d+\))?)?|-|\?)"
-)
-
-
-def _sms_treffer(text: str) -> list[tuple[int, str, str]]:
-    """(index, metric_id, roher Wert) je erkanntem Kuerzel-Token in
-    Token-Reihenfolge -- gemeinsame Grundlage fuer ``parse_sms_artig``
-    (Modus) und ``roh_wert_der_metrik`` (Rohwert, AC-13)."""
-    # #3174: der Kopf (``E3``, ``GR221 km0-11``) traegt keinen Doppelpunkt
-    # mehr. Das erste Wort ist immer das Praefix und wird nie zugeordnet (auch
-    # ein kuerzelartiger Name wie ``W99`` nicht); weitere Kopf-Woerter
-    # (``km0-11``) entsprechen nicht der Token-Grammatik.
-    tokens = text.split(" ")[1:]
-    treffer: list[tuple[int, str, str]] = []  # (index, metric_id, wert)
-    for i, tok in enumerate(tokens):
-        for symbol, mid in _SMS_SYMBOL_TO_METRIC.items():
-            m = re.fullmatch(rf"{re.escape(symbol)}({_VALUE_GRAMMAR})", tok)
-            if m:
-                treffer.append((i, mid, m.group(1)))
-                break
-    treffer.sort(key=lambda t: t[0])
-    return treffer
-
-
-def parse_sms_artig(text: str) -> tuple[list[str], dict[str, Optional[str]]]:
-    """(metric_ids in Token-Reihenfolge, {metric_id: Modus|None}) aus einem
-    SMS-/Kurzform-/Premium-SMS-Text -- Kuerzel-Register NUR zum Parsen
-    (AC-4), niemals zur Erwartungsbildung."""
-    treffer = _sms_treffer(text)
-    ids: list[str] = []
-    modi: dict[str, Optional[str]] = {}
-    for _, mid, wert in treffer:
-        if mid in ids:
-            continue  # Mehrfachsymbole (TH:/TH+:) -> erste Fundstelle zaehlt
-        ids.append(mid)
-        if wert in ("-", "?") or re.fullmatch(r":-(?:@\d+)?", wert):
-            modi[mid] = None
-        elif wert.startswith(":"):
-            modi[mid] = "friendly"  # #2422 S6: Einfach-Stufe (CT:SCT@4)
-        elif re.fullmatch(r"[LMH]", wert):
-            modi[mid] = "friendly"
-        else:
-            modi[mid] = "raw" if _ist_numerisch(wert.split("@")[0].split("/")[0]) else "friendly"
-    return ids, modi
-
+# Die SMS-Textparser (``_sms_treffer``, ``parse_sms_artig``) liegen seit #3571 in
+# ``.claude/hooks/_kanal_parser.py`` -- eine Quelle fuer Orakel und Kanal-Validator,
+# kein Hook importiert aus ``tests/``. Sie werden oben geladen und hier
+# unveraendert weitergereicht.
 
 def _kanal_texte(mitschrift, kanal: str) -> tuple[list[str], Optional[str]]:
     """(telegram_bodies_liste, einzeltext) -- fuer telegram_rich die Liste

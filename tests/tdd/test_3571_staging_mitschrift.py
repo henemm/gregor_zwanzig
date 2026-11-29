@@ -260,7 +260,7 @@ def test_ac2_direktaufruf_ausserhalb_staging_schreibt_nichts(tmp_path):
     from output.channels.staging_mitschrift import schreibe_mitschrift
 
     for env in ("production", "development", ""):
-        pfad = tmp_path / env / "m.jsonl"
+        pfad = tmp_path / (env or "leer") / "m.jsonl"
         schreibe_mitschrift(_settings(pfad, env=env), kanal="sms", user_id=KUNDE_A,
                             empfaenger=NUMMER_A, text="x")
         assert not pfad.parent.exists(), env
@@ -310,7 +310,7 @@ def test_ac3_standardpfad_liegt_unter_der_datenwurzel(tmp_path):
     s = Settings(_env_file=None, env="staging")
     p = mitschrift_pfad(s)
     assert get_data_root().resolve() in p.resolve().parents, p
-    assert not str(p).startswith("/tmp/"), p
+    assert p.parent != Path("/tmp") and p.parent.name == "staging_mitschrift", p
 
 
 # ═══════════════════════════ AC-4 ════════════════════════════════════════════
@@ -390,3 +390,55 @@ def test_ac4_eintrag_erst_nach_dem_gateway(tmp_path, monkeypatch):
     sms_ausgang(_settings(pfad), KUNDE_A, NUMMER_A).send("", TEXT_SMS)
     assert beim_aufruf == [0], beim_aufruf
     assert len(_zeilen(pfad)) == 1
+
+
+# ═══════════════ Fix-Runde 1, F001: Telegram-400-Fallback ════════════════════
+
+
+class _FallbackSink:
+    """Telegram lehnt die HTML-Fassung mit 400 ab; die Fallback-Fassung (ohne
+    parse_mode) beantwortet ``fallback_status``. Zeichnet die Mitschrift-Zeilen
+    im Moment jedes Aufrufs mit auf."""
+
+    def __init__(self, pfad: Path, fallback_status: int = 200) -> None:
+        self.pfad, self.fallback_status = pfad, fallback_status
+        self.calls: list[dict] = []
+        self.zeilen_beim_aufruf: list[int] = []
+
+    def __call__(self, url, headers=None, data=None, json=None, timeout=None, **kwargs):
+        req = httpx.Request("POST", url)
+        self.calls.append(dict(json or {}))
+        self.zeilen_beim_aufruf.append(len(_zeilen(self.pfad)))
+        if (json or {}).get("parse_mode") == "HTML":
+            return httpx.Response(400, json={"ok": False}, request=req)
+        if self.fallback_status != 200:
+            return httpx.Response(self.fallback_status, json={"ok": False}, request=req)
+        return httpx.Response(200, json={"ok": True, "result": {"message_id": 99}}, request=req)
+
+
+def test_f001_fallback_schreibt_genau_den_gesendeten_fallback_text(tmp_path, monkeypatch):
+    """F001: HTML abgelehnt (400), Fallback ohne parse_mode erfolgreich -> genau
+    EIN Eintrag mit dem tatsaechlich gesendeten Fallback-Text (Tags weg,
+    Entities aufgeloest), erst nach dem Erfolg."""
+    pfad = tmp_path / "m.jsonl"
+    sink = _FallbackSink(pfad)
+    monkeypatch.setattr(httpx, "post", sink)
+    mid = profil_ausgang(_settings(pfad), KUNDE_A, numerische_chat_id(KUNDE_A)).send(
+        "B", "<b>E1</b> G45@4 &amp; R2", parse_mode="HTML", suppress_subject_line=True)
+    assert mid == 99
+    assert len(sink.calls) == 2 and "parse_mode" not in sink.calls[1], sink.calls
+    eintraege = _zeilen(pfad)
+    assert [e["text"] for e in eintraege] == [sink.calls[1]["text"]] == ["E1 G45@4 & R2"]
+    assert eintraege[0]["kanal"] == "telegram" and eintraege[0]["user_id"] == KUNDE_A
+    assert sink.zeilen_beim_aufruf == [0, 0], "Eintrag erst nach dem erfolgreichen Fallback"
+
+
+def test_f001_gescheiterter_fallback_schreibt_nichts(tmp_path, monkeypatch):
+    pfad = tmp_path / "m.jsonl"
+    sink = _FallbackSink(pfad, fallback_status=500)
+    monkeypatch.setattr(httpx, "post", sink)
+    with pytest.raises(OutputError):
+        profil_ausgang(_settings(pfad), KUNDE_A, numerische_chat_id(KUNDE_A)).send(
+            "B", "<b>E1</b>", parse_mode="HTML", suppress_subject_line=True)
+    assert len(sink.calls) == 2
+    assert _zeilen(pfad) == []

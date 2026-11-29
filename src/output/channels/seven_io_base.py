@@ -29,6 +29,7 @@ import httpx
 from app.config import Settings
 from app.origin_guard import running_origin
 from output.channels.base import ChannelBlockedError, OutputConfigError, OutputError
+from output.channels.staging_mitschrift import schreibe_mitschrift
 
 logger = logging.getLogger(__name__)
 
@@ -219,4 +220,9 @@ class SevenIoChannelBase:
             raise OutputError(self.name, f"seven.io Fehler-Code: {status_code!r}")
         logger.info(
             "%s fuer Nutzer %s ueber seven.io gesendet", self.name, self._recipient.user_id,
+        )
+        # Issue #3571: erst nach Gateway-Erfolg, nur auf Staging, nie mit Ausnahme.
+        schreibe_mitschrift(
+            self._settings, kanal=self.name, user_id=self._recipient.user_id,
+            empfaenger=recipient, text=body,
         )

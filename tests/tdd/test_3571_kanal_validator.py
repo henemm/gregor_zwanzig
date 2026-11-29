@@ -215,9 +215,8 @@ def test_ac5_soll_ohne_produkt_resolver():
                 "services.placements_resolver", "tests")
     for datei in (VALIDATOR, PARSER):
         assert datei.exists(), f"{datei.name} fehlt"
-    for datei in (VALIDATOR, PARSER, SOLL):
-        baum = ast.parse(datei.read_text(encoding="utf-8"))
-        for knoten in ast.walk(baum):
+    def _importe_pruefen(knoten_wurzel, name: str) -> None:
+        for knoten in ast.walk(knoten_wurzel):
             namen = []
             if isinstance(knoten, ast.Import):
                 namen = [a.name for a in knoten.names]
@@ -225,8 +224,30 @@ def test_ac5_soll_ohne_produkt_resolver():
                 namen = [knoten.module]
             for n in namen:
                 assert not any(n == v or n.startswith(v + ".") for v in verboten), (
-                    f"{datei.name} importiert {n}")
-    assert "resolve_channel_lists" not in VALIDATOR.read_text(encoding="utf-8")
+                    f"{name} importiert {n}")
+
+    for datei in (VALIDATOR, PARSER):
+        _importe_pruefen(ast.parse(datei.read_text(encoding="utf-8")), datei.name)
+        assert "resolve_channel_lists" not in datei.read_text(encoding="utf-8"), datei.name
+
+    # SOLL: das Modul liest fuer die Mail-Pruefung Bestandsregister/-funktionen;
+    # geprueft wird deshalb genau der SMS-Soll-Pfad -- ``sms_soll`` und die
+    # Modul-Funktionen, die es direkt aufruft (eine Ebene).
+    quelle = SOLL.read_text(encoding="utf-8")
+    baum = ast.parse(quelle)
+    funktionen = {k.name: k for k in baum.body if isinstance(k, ast.FunctionDef)}
+    assert "sms_soll" in funktionen, "_soll_aus_konfiguration.sms_soll fehlt"
+    pfad = [funktionen["sms_soll"]]
+    for k in ast.walk(funktionen["sms_soll"]):
+        if (isinstance(k, ast.Call) and isinstance(k.func, ast.Name)
+                and k.func.id in funktionen and funktionen[k.func.id] not in pfad):
+            pfad.append(funktionen[k.func.id])
+    for fn in pfad:
+        _importe_pruefen(fn, f"{SOLL.name}:{fn.name}")
+        segment = ast.get_source_segment(quelle, fn) or ""
+        for wort in ("channel_list_resolver", "grundauswahl", "resolve_channel_lists",
+                     "placements_resolver"):
+            assert wort not in segment, f"{SOLL.name}:{fn.name} nutzt {wort}"
 
 
 # ═══════════════════════════ AC-6: Premium ═══════════════════════════════════
@@ -579,3 +600,163 @@ def test_ac11_kein_hook_importiert_tests():
             if isinstance(k, ast.Import):
                 for a in k.names:
                     assert not re.match(r"tests(\.|$)", a.name), f"{datei.name} importiert {a.name}"
+
+
+# ═══════════════ Fix-Runde 1, F005: weitere Validator-Zweige ═════════════════
+
+
+def _hook_modul(datei: Path, name: str):
+    """Hook-Modul im Prozess laden (fuer reine Funktionen wie ``kuerze``)."""
+    import importlib.util
+
+    if str(datei.parent) not in sys.path:
+        sys.path.insert(0, str(datei.parent))
+    spec = importlib.util.spec_from_file_location(name, datei)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _soll_von(data: dict) -> list[dict]:
+    return _hook_modul(SOLL, "_soll_3571").sms_soll({k: v for k, v in data.items() if k != "_lang"})
+
+
+def _zeile_aus(data: dict, mid: str) -> dict:
+    data = copy.deepcopy(data)
+    for zeile in data["display_config"]["placements"]["rows"]:
+        if zeile["metric_id"] == mid:
+            zeile["places"]["sms"] = False
+    return data
+
+
+def test_f005_fremdes_token_allein_ist_verstoss(tmp_path):
+    """Ein Token ohne Register-Kuerzel (``FOO3``) ist allein schon ein Verstoss."""
+    data, sms = _gueltig(tmp_path)
+    _verstoss(_pruefe(tmp_path, "sms", data, sms + " FOO3"), nennt=("FOO3",))
+
+
+def test_f005_doppeltes_ausrufezeichen_ist_verstoss(tmp_path):
+    from tests.tdd.test_3099_sms_resolver import _mc
+
+    data = _trip_dict([_mc("gust", 0), _mc("precipitation", 1)])
+    sms, _ = _texte(data, warnung=True)
+    assert sms.endswith(" !TS:M@10"), sms
+    _verstoss(_pruefe(tmp_path, "sms", data, sms + " !RA:M@12"), nennt=("mehr als einmal",))
+
+
+def test_f005_bereich_erwartet_wenn_beide_tageswerte_gewaehlt(tmp_path):
+    data, sms = _gueltig(tmp_path)
+    _verstoss(_pruefe(tmp_path, "sms", data, sms.replace("D15/15", "D15")), nennt=("Bereich",))
+
+
+def test_f005_kein_bereich_ohne_tiefstwert_zeile(tmp_path):
+    data = _zeile_aus(_trip_dict(_liste(SMS_FOLGE)), "temperature_day_low")
+    sms, _ = _texte(data)
+    assert sms.endswith(" D15") and "/" not in sms, f"Vorbedingung: {sms!r}"
+    _bestanden(_pruefe(tmp_path / "ok", "sms", data, sms), sms)
+    _verstoss(_pruefe(tmp_path / "f", "sms", data, sms.replace(" D15", " D15/15")),
+              nennt=("Bereich",))
+
+
+def test_f005_mehrkuerzel_zeile_faellt_nur_als_ganzes(tmp_path):
+    data = _trip_dict(_liste(["gust", "thunder"]))
+    sms, _ = _texte(data)
+    assert "TH:M@4 TH+:-" in sms, f"Vorbedingung: {sms!r}"
+    _bestanden(_pruefe(tmp_path / "ok", "sms", data, sms), sms)
+    _verstoss(_pruefe(tmp_path / "f", "sms", data, sms.replace("TH:M@4 ", "")),
+              nennt=("unvollstaendig",))
+
+
+def test_f005_platznot_grenze_haengt_an_der_wertobergrenze(tmp_path):
+    """Fehlt die letzte Pflichtzeile (``D``), gilt das nur dann als Kuerzung,
+    wenn selbst ein maximal langer Wert (Kuerzel + 14 Zeichen + Leerzeichen)
+    nicht mehr gepasst haette."""
+    kv = _hook_modul(VALIDATOR, "_kv_3571")
+    data, _sms = _gueltig(tmp_path)
+    soll = _soll_von(data)
+    text = "E1 CT:SCT@4 R2.0@4 G45@4 W-"
+    obergrenze = len("D") + 14 + 1
+    assert kv.pruefe_struktur(text, soll, len(text) + obergrenze - 1) == []
+    meldungen = kv.pruefe_struktur(text, soll, len(text) + obergrenze)
+    assert any("obwohl Platz" in m and "temperature_day_high" in m for m in meldungen), meldungen
+
+
+def test_f005_mitschrift_juengster_eintrag_gewinnt_nicht_die_dateifolge(tmp_path):
+    data, sms = _gueltig(tmp_path)
+    falsch = sms.replace(" R2.0@4", "")
+    seit = "2026-11-29T10:00:00+00:00"
+
+    def lauf(neu_text, alt_text, ordner):
+        m = _mitschrift(tmp_path / f"{ordner}.jsonl", [
+            {"zeit": "2026-11-29T10:00:09+00:00", "kanal": "sms", "user_id": "u1",
+             "empfaenger": "*********123", "text": neu_text},
+            {"zeit": "2026-11-29T10:00:01+00:00", "kanal": "sms", "user_id": "u1",
+             "empfaenger": "*********123", "text": alt_text}])
+        return _pruefe(tmp_path / ordner, "sms", data, None,
+                       extra=["--mitschrift", str(m), "--user-id", "u1", "--seit", seit])
+
+    _bestanden(lauf(sms, falsch, "a"), sms)
+    assert lauf(falsch, sms, "b").code == 1
+
+
+def test_f008_mitschrift_juengster_eintrag_auch_wenn_er_zuletzt_in_der_datei_steht(tmp_path):
+    """F008: aelterer (falscher) Eintrag zuerst in der Datei, juengerer (richtiger)
+    danach -> Exit 0; umgekehrt -> Exit 1. Zusammen mit dem Test davor ist die
+    Wahl weder an die erste noch an die letzte Dateizeile gebunden."""
+    data, sms = _gueltig(tmp_path)
+    falsch = sms.replace(" R2.0@4", "")
+    seit = "2026-11-29T10:00:00+00:00"
+
+    def lauf(alt_text, neu_text, ordner):
+        m = _mitschrift(tmp_path / f"{ordner}.jsonl", [
+            {"zeit": "2026-11-29T10:00:01+00:00", "kanal": "sms", "user_id": "u1",
+             "empfaenger": "*********123", "text": alt_text},
+            {"zeit": "2026-11-29T10:00:09+00:00", "kanal": "sms", "user_id": "u1",
+             "empfaenger": "*********123", "text": neu_text}])
+        return _pruefe(tmp_path / ordner, "sms", data, None,
+                       extra=["--mitschrift", str(m), "--user-id", "u1", "--seit", seit])
+
+    _bestanden(lauf(falsch, sms, "a"), sms)
+    assert lauf(sms, falsch, "b").code == 1
+
+
+def test_f005_kuerze_streicht_dbg_zuerst():
+    kv = _hook_modul(VALIDATOR, "_kv_3571")
+    soll = _soll_von(_trip_dict(_liste(["gust", "precipitation"])))
+    assert kv.kuerze("E1 G45@4 R2.0@4 DBG[om 80]", 15, soll) == "E1 G45@4 R2.0@4"
+
+
+def test_f005_kuerze_amtliche_bausteine_zuletzt_einer_bleibt_x_nie():
+    kv = _hook_modul(VALIDATOR, "_kv_3571")
+    soll = _soll_von(_trip_dict(_liste(["gust"])))
+    assert kv.kuerze("E1 G45@4 !TS:M@10 RA:M@12", 20, soll) == "E1 !TS:M@10 RA:M@12"
+    assert kv.kuerze("E1 G45@4 !TS:M@10 RA:M@12", 12, soll) == "E1 !RA:M@12"
+    assert kv.kuerze("E1 G45@4 !TS:M@10 RA:M@12", 5, soll) == "E1 !RA:M@12"
+    assert kv.kuerze("E1 G45@4 !TS:M@10 Z:3", 11, soll) == "E1 !TS:M@10"
+    assert kv.kuerze("E1 G45@4 X?", 3, soll) == "E1 X?"
+
+
+def test_f005_premium_wird_auch_strukturell_geprueft(tmp_path):
+    """Premium gleich dem (falschen) SMS-Text besteht nicht: die Zeile, die nicht
+    gewaehlt ist, faellt auch in der Premium-Pruefung auf."""
+    data, sms = _gueltig(tmp_path)
+    falsch = sms + " HU-"
+    _verstoss(_pruefe(tmp_path, "premium_sms", data, falsch, sms_text=falsch),
+              nennt=("humidity",))
+
+
+def test_f005_doppelte_tabellenzeile_zaehlt_einmal(tmp_path):
+    data, sms = _gueltig(tmp_path)
+    data = copy.deepcopy(data)
+    rows = data["display_config"]["placements"]["rows"]
+    rows.append(copy.deepcopy(rows[0]))
+    assert rows[0]["metric_id"] == rows[-1]["metric_id"] == "cloud_total"
+    _bestanden(_pruefe(tmp_path, "sms", data, sms), sms)
+
+
+def test_f005_konfiguration_ohne_tabelle_ist_exit_2(tmp_path):
+    data, sms = _gueltig(tmp_path)
+    data = copy.deepcopy(data)
+    del data["display_config"]["placements"]
+    lauf = _pruefe(tmp_path, "sms", data, sms)
+    assert lauf.code == 2 and "placements.rows" in lauf.ausgabe, lauf.ausgabe

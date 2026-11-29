@@ -36,12 +36,19 @@ dem gesendeten Text anlegt.
 from __future__ import annotations
 
 import importlib.util
+import json
+import os
 import stat
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
+
+from app.config import Settings
+from app.loader import get_data_dir
+from output.channels.base import ChannelBlockedError
+from output.channels.recipient import PremiumSmsRecipient, SmsRecipient
 
 WERKZEUG = Path(__file__).resolve().parents[2] / ".claude" / "tools" / "staging_kanal_pruefen.py"
 
@@ -71,7 +78,12 @@ class _Staging:
         self.nutzer: dict[str, dict] = {}
         self.mitschrift: list[dict] = []
         self.versand: list[tuple[str, str, str]] = []   # (user, trip, kanal)
-        self.fehler_bei: set[str] = set()                # "sende_test", "loesche_nutzer"
+        self.fehler_bei: set[str] = set()                # "sende_test", "loesche_nutzer", ...
+        self.schritte: list[str] = []
+        self.empfaenger: dict[str, str] = {}
+        self.sprache_beim_versand: dict[str, str | None] = {}
+        self.geloeschte_trips: list[str] = []
+        self.alte_eintraege: list[dict] = []
         # vorab: ein Eintrag eines fremden Nutzers, juenger als jede Ausloesung
         self._fremd_zeit = datetime.now(timezone.utc) + timedelta(hours=1)
 
@@ -83,11 +95,31 @@ class _Staging:
             fremd = [{"zeit": self._fremd_zeit.isoformat(), "kanal": k, "user_id": "u-fremd",
                       "empfaenger": "*********999", "text": FREMD_TEXT}
                      for k in ("sms", "premium_sms")]
-            return list(self.mitschrift) + fremd
+            return list(self.alte_eintraege) + list(self.mitschrift) + fremd
         return lies
 
 
+def _profil_lesen(uid: str) -> dict:
+    datei = get_data_dir(uid) / "user.json"
+    return json.loads(datei.read_text()) if datei.exists() else {}
+
+
+def _profil_aendern(uid: str, **felder) -> None:
+    """Read-Modify-Write auf ``user.json`` unter der isolierten Datenwurzel --
+    dieselbe Datei, die die echten Empfaenger-Fabriken lesen."""
+    ordner = get_data_dir(uid)
+    ordner.mkdir(parents=True, exist_ok=True)
+    profil = _profil_lesen(uid)
+    profil.update(felder)
+    (ordner / "user.json").write_text(json.dumps(profil))
+
+
 class _Api:
+    """Ersatz der Staging-Go-API: Konto-Einrichtung schreibt wie die Go-Routen in
+    ``user.json``; der Testversand laeuft durch die ECHTEN Empfaenger-Fabriken
+    (``SmsRecipient.for_user`` / ``PremiumSmsRecipient.for_user``) -- ohne
+    bestaetigte Nummer bzw. gelernte Rueckadresse blockt er wie das Produkt."""
+
     def __init__(self, st: _Staging) -> None:
         self._st = st
         self._uid: str | None = None
@@ -97,9 +129,38 @@ class _Api:
         return self._uid
 
     def registriere(self, email_adresse: str) -> str:
-        self._uid = f"u-{len(self._st.nutzer) + 1}"
+        self._uid = f"u-kanal-{len(self._st.nutzer) + 1}"
         self._st.nutzer[self._uid] = {"email": email_adresse, "trips": {}}
+        _profil_aendern(self._uid, id=self._uid, email=email_adresse, language="de",
+                        tier="free")
         return self._uid
+
+    # --- Konto-Einrichtung (Go: staging-seed, profile, sms/*, premium-sms-*) ---------
+
+    def profil(self) -> dict:
+        return _profil_lesen(self._uid)
+
+    def setze_tarif_premium(self) -> None:
+        _profil_aendern(self._uid, tier="premium")
+
+    def setze_sprache(self, lang: str) -> None:
+        if "sprache_wirkungslos" in self._st.fehler_bei:
+            return
+        _profil_aendern(self._uid, language=lang)
+
+    def bestaetige_sms_nummer(self, nummer: str) -> None:
+        _profil_aendern(self._uid, sms_to=nummer)
+        _profil_aendern(self._uid, sms_verified_number=nummer, sms_verified=True)
+        self._st.schritte.append("sms_bestaetigt")
+
+    def lerne_premium_rueckadresse(self, von: str) -> None:
+        # Wie premium_sms_connect.go: ohne Tarif premium ergibt der Trockenlauf
+        # ``would_skip`` -- das echte KanalApi bricht dann ab.
+        if _profil_lesen(self._uid).get("tier") != "premium":
+            raise RuntimeError("premium-sms-learn Trockenlauf ohne would_learn (would_skip)")
+        _profil_aendern(self._uid, premium_sms_reply_to=von,
+                        premium_sms_reply_at=datetime.now(timezone.utc).isoformat())
+        self._st.schritte.append("premium_gelernt")
 
     def lege_trip_an(self, trip: dict) -> None:
         tid = trip.get("id") or f"t-{len(self._st.nutzer[self._uid]['trips']) + 1}"
@@ -114,7 +175,15 @@ class _Api:
         if "sende_test" in self._st.fehler_bei:
             raise RuntimeError("Testversand abgelehnt (HTTP 500)")
         assert trip_id in self._st.nutzer[self._uid]["trips"], "nur eigener Trip"
+        # Echtes Empfaenger-Gate (wirft ChannelBlockedError wie der Versandweg).
+        settings = Settings(_env_file=None)
+        empfaenger = (SmsRecipient.for_user(self._uid, settings) if kanal == "sms"
+                      else PremiumSmsRecipient.for_user(self._uid, settings))
+        self._st.empfaenger[kanal] = empfaenger.number
+        self._st.sprache_beim_versand[kanal] = _profil_lesen(self._uid).get("language")
         self._st.versand.append((self._uid, trip_id, kanal))
+        if "ohne_mitschrift" in self._st.fehler_bei:
+            return {"ok": True}
         self._st.mitschrift.append({
             "zeit": datetime.now(timezone.utc).isoformat(), "kanal": kanal,
             "user_id": self._uid, "empfaenger": "*********123",
@@ -123,6 +192,7 @@ class _Api:
 
     def loesche_trip(self, trip_id: str) -> None:
         self._st.nutzer[self._uid]["trips"].pop(trip_id, None)
+        self._st.geloeschte_trips.append(trip_id)
 
     def loesche_nutzer(self) -> None:
         if "loesche_nutzer" in self._st.fehler_bei:
@@ -241,3 +311,271 @@ def test_ac10_uebrig_gebliebener_nutzer_wird_mit_kennung_gemeldet(staging, capsy
     (uebrig,) = staging.nutzer
     assert rc == 2, rc
     assert uebrig in aus.out + aus.err
+
+
+# ═══════════════ Fix-Runde 1 (Adversary F002-F006) ═══════════════════════════
+
+
+def test_f002_ohne_einrichtung_blockt_das_echte_empfaenger_gate(staging):
+    """Gegenprobe des Ersatz-Staging: ein frisch registrierter Nutzer ohne
+    bestaetigte Nummer/Rueckadresse wird von den ECHTEN Fabriken geblockt."""
+    api = staging.api()
+    uid = api.registriere("gregor-test+t3571-roh@henemm.com")
+    api.lege_trip_an({"id": "t-roh"})
+    for kanal in ("sms", "premium_sms"):
+        with pytest.raises(ChannelBlockedError):
+            api.sende_test("t-roh", kanal)
+    assert uid not in {u for u, _t, _k in staging.versand}
+
+
+def test_f002_werkzeug_bestaetigt_nummer_und_lernt_rueckadresse_vor_dem_versand(staging):
+    """F002: das Werkzeug richtet das Konto ein, BEVOR es ausloest: beide
+    Testversaende passieren das echte Empfaenger-Gate, mit den erfundenen
+    Testnummern des Laufs (Sandbox, keine echte Zustellung)."""
+    w = _werkzeug()
+    tag = "t3571-gate"
+    assert _lauf(staging, _Runner(0), tag=tag) == 0
+    sms_nummer, rueckadresse = w.test_nummern(tag)
+    assert staging.empfaenger == {"sms": sms_nummer, "premium_sms": rueckadresse}
+    assert staging.schritte == ["sms_bestaetigt", "premium_gelernt"]
+    assert [k for _, _, k in staging.versand] == ["sms", "premium_sms"]
+
+
+def test_f002_testnummern_je_lauf_eindeutig_und_wohlgeformt():
+    w = _werkzeug()
+    a, b = w.test_nummern("t3571-a"), w.test_nummern("t3571-b")
+    assert a != b and a[0] != a[1]
+    for nummer in a + b:
+        assert nummer.startswith("+49") and nummer[1:].isdigit() and len(nummer) == 15, nummer
+
+
+def test_f002_live_schluessel_in_der_staging_env_bricht_ab():
+    w = _werkzeug()
+    w.pruefe_kein_live_versand({"GZ_SEVEN_SANDBOX_KEY": "x", "GZ_SEVEN_API_KEY": ""})
+    for schluessel in ("GZ_SEVEN_API_KEY", "gz_seven_api_key"):
+        with pytest.raises(RuntimeError):
+            w.pruefe_kein_live_versand({schluessel: "live"})
+
+
+def test_f003_englisches_konto_traegt_language_en_beim_versand(staging):
+    """F003: ``lang=en`` stellt das KONTO auf Englisch (Profil ``language``), nicht
+    nur ein Etikett am Validator."""
+    assert _lauf(staging, _Runner(0), lang="en") == 0
+    assert staging.sprache_beim_versand == {"sms": "en", "premium_sms": "en"}
+
+
+def test_f003_deutsches_konto_traegt_language_de(staging):
+    assert _lauf(staging, _Runner(0), lang="de") == 0
+    assert staging.sprache_beim_versand == {"sms": "de", "premium_sms": "de"}
+
+
+def test_f003_wirkungslose_spracheinstellung_bricht_ab_und_raeumt_auf(staging):
+    staging.fehler_bei.add("sprache_wirkungslos")
+    runner = _Runner(0)
+    assert _lauf(staging, runner, lang="en") == 2
+    assert staging.versand == [] and runner.aufrufe == []
+    assert staging.nutzer == {}
+
+
+def test_f004_alter_eigener_eintrag_vor_der_ausloesung_zaehlt_nicht(staging):
+    """F004: ein Eintrag DESSELBEN Nutzers von vor der Ausloesezeit wird nie
+    geprueft; ohne neuen Eintrag ist der Lauf nicht bestanden."""
+    alt = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    staging.alte_eintraege = [{"zeit": alt, "kanal": k, "user_id": "u-kanal-1",
+                               "empfaenger": "*********123", "text": "E1 G45@4 [alt]"}
+                              for k in ("sms", "premium_sms")]
+    staging.fehler_bei.add("ohne_mitschrift")
+    runner = _Runner(0)
+    assert _lauf(staging, runner) != 0
+    assert runner.aufrufe == [], [a["text"] for a in runner.aufrufe]
+
+
+def test_f004_eigener_eintrag_filtert_zeit_nutzer_und_kanal():
+    w = _werkzeug()
+    seit = datetime(2026, 11, 29, 10, 0, tzinfo=timezone.utc)
+    e = [{"zeit": "2026-11-29T09:59:59+00:00", "kanal": "sms", "user_id": "u", "text": "alt"},
+         {"zeit": "2026-11-29T10:00:05+00:00", "kanal": "sms", "user_id": "u", "text": "neu"},
+         {"zeit": "2026-11-29T10:00:01+00:00", "kanal": "sms", "user_id": "u", "text": "mitte"},
+         {"zeit": "2026-11-29T10:00:09+00:00", "kanal": "sms", "user_id": "x", "text": "fremd"},
+         {"zeit": "2026-11-29T10:00:09+00:00", "kanal": "premium_sms", "user_id": "u",
+          "text": "anderer Kanal"}]
+    assert w.eigener_eintrag(e, "sms", "u", seit)["text"] == "neu"
+    assert w.eigener_eintrag(e[:1], "sms", "u", seit) is None
+
+
+def test_f006_premium_bekommt_den_sms_text_des_eigenen_nutzers_als_bezug(staging):
+    runner = _Runner(0)
+    assert _lauf(staging, runner) == 0
+    sms, premium = runner.aufrufe
+    assert "--sms-text-datei" not in sms["argv"]
+    bezug = Path(premium["argv"][premium["argv"].index("--sms-text-datei") + 1])
+    assert not bezug.exists(), "privater Bezug muss im finally weg sein"
+    assert sms["text"].endswith(":sms]") and premium["text"].endswith(":premium_sms]")
+
+
+def test_f006_premium_bezugstext_ist_der_sms_text(staging):
+    """Der Bezug wird beim Validator-Aufruf gelesen (Inhalt = SMS-Text des Laufs)."""
+    gelesen: dict[str, str] = {}
+
+    class _BezugRunner(_Runner):
+        def __call__(self, argv):
+            if "--sms-text-datei" in argv:
+                gelesen["bezug"] = Path(argv[argv.index("--sms-text-datei") + 1]).read_text()
+            return super().__call__(argv)
+
+    runner = _BezugRunner(0)
+    assert _lauf(staging, runner) == 0
+    assert gelesen["bezug"] == runner.aufrufe[0]["text"]
+
+
+def test_f006_trip_wird_auch_bei_stehen_gebliebenem_nutzer_geloescht(staging, capsys):
+    staging.fehler_bei.add("loesche_nutzer")
+    assert _lauf(staging, _Runner(0), tag="t3571-rest") == 2
+    (uebrig,) = staging.nutzer
+    assert staging.geloeschte_trips == ["gzk-t3571-rest-trip"]
+    assert staging.nutzer[uebrig]["trips"] == {}
+    fehler = capsys.readouterr().err
+    assert f"uebrig geblieben: {uebrig}" in fehler, fehler
+
+
+def test_f006_echte_api_loest_kind_route_mit_kanal_aus():
+    """Der echte HTTP-Rand: ``POST /api/briefings/{id}/send?kind=route&channel=..``
+    am Netzrand aufgezeichnet (Transport), nicht im Werkzeug nachgebildet."""
+    w = _werkzeug()
+    aufrufe: list[tuple] = []
+
+    def transport(methode, url, headers, body):
+        aufrufe.append((methode, url, dict(headers), body))
+        return 200, {"ok": True}
+
+    api = w._kanal_api_klasse()("https://staging.invalid", "", "geheim", transport,
+                                intern_url="http://localhost:8091")
+    api._username = "u-echt"
+    api.sende_test("gzk-x-trip", "premium_sms")
+    ((methode, url, _h, _b),) = aufrufe
+    assert methode == "POST"
+    assert url == ("https://staging.invalid/api/briefings/gzk-x-trip/send"
+                   "?kind=route&channel=premium_sms"), url
+
+
+def test_f002_echte_api_lernroute_mit_core_auth_am_loopback():
+    """Die Premium-Rueckadresse wird ueber die interne Lernroute gelernt: erst
+    Trockenlauf, nur bei ``would_learn`` fuer DIESEN Nutzer scharf."""
+    w = _werkzeug()
+    aufrufe: list[tuple] = []
+
+    def transport(methode, url, headers, body):
+        aufrufe.append((methode, url, dict(headers), body))
+        if url.endswith("/premium-sms-link-code"):
+            return 200, {"code": "K1"}
+        if url.endswith("/premium-sms-learn") and body.get("dry_run"):
+            return 200, {"outcome": "would_learn", "user_id": "u-echt"}
+        return 200, {}
+
+    api = w._kanal_api_klasse()("https://staging.invalid", "", "geheim", transport,
+                                intern_url="http://localhost:8091")
+    api._username = "u-echt"
+    api.lerne_premium_rueckadresse("+4917136000001")
+    lern = [a for a in aufrufe if a[1].endswith("/premium-sms-learn")]
+    assert [a[3]["dry_run"] for a in lern] == [True, False]
+    for _m, url, headers, body in lern:
+        assert url.startswith("http://localhost:8091/") and headers == {"X-GZ-Core-Auth": "geheim"}
+        assert body["from"] == "+4917136000001" and body["code"] == "K1"
+
+    fremd: list[tuple] = []
+
+    def transport_fremd(methode, url, headers, body):
+        fremd.append(url)
+        if url.endswith("/premium-sms-link-code"):
+            return 200, {"code": "K1"}
+        return 200, {"outcome": "would_learn", "user_id": "jemand-anders"}
+
+    api2 = w._kanal_api_klasse()("https://staging.invalid", "", "geheim", transport_fremd,
+                                 intern_url="http://localhost:8091")
+    api2._username = "u-echt"
+    with pytest.raises(Exception):
+        api2.lerne_premium_rueckadresse("+4917136000001")
+    assert sum(u.endswith("/premium-sms-learn") for u in fremd) == 1, "nie scharf fuer Fremde"
+
+
+# ═══════════════ Fix-Runde 2 (Adversary F009-F011) ═══════════════════════════
+
+
+def test_f010_rueckadresse_braucht_vorher_den_premium_tarif(staging):
+    """Die Lernroute lernt nur im Tarif premium (premium_sms_connect.go:
+    sonst would_skip); das Werkzeug setzt den Tarif VOR dem Lernen."""
+    api = staging.api()
+    api.registriere("gregor-test+t3571-tarif@henemm.com")
+    with pytest.raises(RuntimeError):
+        api.lerne_premium_rueckadresse("+4917136000002")
+    assert _lauf(staging, _Runner(0)) == 0
+    assert staging.empfaenger["premium_sms"] == _werkzeug().test_nummern("t3571-aaaa")[1]
+
+
+def test_f009_main_bricht_bei_aktivem_live_schluessel_vor_jedem_schreibzugriff(tmp_path, monkeypatch,
+                                                                               capsys):
+    """F009: ``main()`` liest die Staging-.env; fuehrt sie einen aktiven
+    ``GZ_SEVEN_API_KEY``, endet es mit Exit 2, ohne einen Nutzer anzulegen (kein
+    einziger HTTP-Aufruf am Netzrand)."""
+    w = _werkzeug()
+    pw = w._lade_modul("_gz_staging_befehl_pruefen", "staging_befehl_pruefen.py")
+    env_datei = tmp_path / "staging.env"
+    env_datei.write_text("GZ_AUTH_USER=helfer\nGZ_AUTH_PASS=pw\nGZ_CORE_SHARED_SECRET=geheim\n"
+                         "GZ_SEVEN_API_KEY=live-schluessel\n"
+                         "GZ_STAGING_BASE_URL=https://staging.invalid\n")
+    monkeypatch.setattr(pw, "STAGING_ENV", env_datei)
+    for key in [k for k in list(os.environ) if k.startswith("GZ_")]:
+        monkeypatch.delenv(key, raising=False)
+    aufrufe: list = []
+
+    def transport_fabrik():
+        def transport(methode, url, headers, body):
+            aufrufe.append((methode, url))
+            return 500, {}
+        return transport
+
+    monkeypatch.setattr(pw, "http_transport", transport_fabrik)
+    assert w.main(["--kanal", "beide"]) == 2
+    assert aufrufe == [], aufrufe
+    fehler = capsys.readouterr().err
+    assert "GZ_SEVEN_API_KEY" in fehler and "live-schluessel" not in fehler, fehler
+
+
+def test_f011_echte_api_richtet_tarif_sprache_und_sms_nummer_ueber_die_go_routen_ein():
+    """F011: am echten HTTP-Rand aufgezeichnet -- Tarif (staging-seed), Sprache
+    (``language``), Nummer (``sms_to``), Staging-Code und Bestaetigung mit genau
+    diesem Code."""
+    w = _werkzeug()
+    aufrufe: list[tuple] = []
+
+    def transport(methode, url, headers, body):
+        aufrufe.append((methode, url.replace("https://staging.invalid", ""), body))
+        if url.endswith("/api/auth/sms/staging-code"):
+            return 200, {"code": "481516"}
+        return 200, {}
+
+    api = w._kanal_api_klasse()("https://staging.invalid", "", "geheim", transport,
+                                intern_url="http://localhost:8091")
+    api._username = "u-echt"
+    api.setze_tarif_premium()
+    api.setze_sprache("en")
+    api.bestaetige_sms_nummer("+4917135000001")
+    assert aufrufe == [
+        ("POST", "/api/auth/staging-seed", {"tier": "premium", "sms": 0, "premium_sms": 0}),
+        ("PUT", "/api/auth/profile", {"language": "en"}),
+        ("PUT", "/api/auth/profile", {"sms_to": "+4917135000001"}),
+        ("POST", "/api/auth/sms/staging-code", None),
+        ("POST", "/api/auth/sms/verify", {"code": "481516"}),
+    ], aufrufe
+
+
+def test_f011_staging_code_ohne_code_bricht_ab():
+    w = _werkzeug()
+
+    def transport(methode, url, headers, body):
+        return 200, {}
+
+    api = w._kanal_api_klasse()("https://staging.invalid", "", "geheim", transport)
+    api._username = "u-echt"
+    with pytest.raises(Exception):
+        api.bestaetige_sms_nummer("+4917135000001")
