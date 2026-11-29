@@ -222,11 +222,18 @@ def _briefing_value(col: str, raw):
     return ThunderLevel[raw] if col == "thunder" else raw
 
 
+_REINE_ZAHL = re.compile(r"-?\d+\.\d+")
+
+
 def _cell(col: str, raw, mode: str) -> str:
-    """Zelle wie das Briefing (Klartext/Telegram, ohne HTML)."""
+    """Zelle wie das Briefing (Klartext/Telegram, ohne HTML) -- im deutschen
+    Alarm mit Dezimalkomma fuer reine Zahlen (Issue #3556 AC-12, Spec
+    ``fix_3556_alarm_schwellen_puffer.md`` §6; das Briefing selbst behaelt den
+    Punkt). Die Alarme dieser Datei rendern ohne ``lang`` = Deutsch."""
     from output.renderers.email.helpers import fmt_val
 
-    return fmt_val(col, _briefing_value(col, raw), format_modes={col: mode}, ampel=resolve_ampel(None))
+    zelle = fmt_val(col, _briefing_value(col, raw), format_modes={col: mode}, ampel=resolve_ampel(None))
+    return zelle.replace(".", ",") if _REINE_ZAHL.fullmatch(zelle) else zelle
 
 
 def _html_cell(col: str, raw, mode: str) -> str:
