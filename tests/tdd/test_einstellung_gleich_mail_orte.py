@@ -1175,3 +1175,81 @@ def test_b4_orte_keine_alten_ausblick_namen(fall):
     assert _b4_ausblick_da(fall, mail), f"{fall['id']}: Vorbedingung Ausblick"
     funde = alte_namen_in(_b4_texte(fall, mail))
     assert not funde, f"{fall['id']}: alte Namen in der Ausgabe: {funde}"
+
+
+
+# --- #3260 S1e (E1): erwartete Form der Vergleichstabelle aus SOLL ---
+
+_E1_ZEILEN = ("temperature", "wind", "cloud_total")
+_E1_KONKRET = {("html", "roh"): {"wind": "zahl", "cloud_total": "zahl"},  # von Hand
+               ("html", "einfach"): {"wind": "ampelpunkt", "cloud_total": "symbol"},
+               ("text", "roh"): {"wind": "zahl", "cloud_total": "zahl"},
+               ("text", "einfach"): {"wind": "wort", "cloud_total": "symbol"}}
+
+
+def _e1_preset(modus: str) -> dict:
+    p = preset_dict("basis")
+    p["display_config"]["active_metrics"] += [{"metric_id": "cloud_total", "aggregation": "avg"}]
+    p["display_config"]["channel_layouts"] = {"email": [
+        {"metric_id": m, "enabled": True, "use_friendly_format": modus == "einfach"} for m in _E1_ZEILEN]}
+    return p
+
+
+def _e1_zellen(mail) -> dict:
+    werte = klartext_vergleichswerte(mail.plain)
+    return {"html": html_vergleichszellen(mail.html),
+            "text": {m: [(werte[o][m], None) for o in _orte(mail.roh)] for m in _E1_ZEILEN}}
+
+
+def _e1_soll(mail, ausgabe: str) -> dict:
+    """Soll aus der abgelegten Konfiguration DIESES Nutzers (AC-7)."""
+    from tests.helpers.einstellung_gleich_mail_trip import erwartete_form
+
+    eintraege = mail.roh["display_config"]["channel_layouts"]["email"]
+    modus = "einfach" if all(e.get("use_friendly_format") for e in eintraege) else "roh"
+    return {m: erwartete_form(("orte", "email", ausgabe), m, modus) for m in ("wind", "cloud_total")}
+
+
+@pytest.mark.parametrize("modus", ["roh", "einfach"])
+def test_e1_fuenf_formen_vergleichstabelle(modus):
+    """AC-2: Vergleichstabelle HTML/Klartext zeigt je Zeile die Form aus SOLL (Hand-Erwartung)."""
+    from tests.tdd.test_feat_3260_tabelle_form_je_stelle import form_von
+
+    mail = sende_orte_mail(_e1_preset(modus))
+    zellen = _e1_zellen(mail)
+    for ausgabe in ("html", "text"):
+        konkret = _E1_KONKRET[(ausgabe, modus)]
+        ist = {m: {form_von(t, f) for t, f in zellen[ausgabe][m]} for m in konkret}
+        assert ist == {m: {f} for m, f in konkret.items()}, f"{ausgabe}/{modus}: Ist {ist}"
+    from tests.helpers.einstellung_gleich_mail_trip import pruefe_formen_genau
+
+    for ausgabe in ("html", "text"):
+        assert _e1_soll(mail, ausgabe) == _E1_KONKRET[(ausgabe, modus)], ausgabe
+        pruefe_formen_genau(zellen[ausgabe], _e1_soll(mail, ausgabe), f"orte {ausgabe} {modus}")
+
+
+def test_e1_soll_vergleichsformen_folgt_der_tabelle(monkeypatch):
+    """AC-3 (Verhalten): Wind Einfach in SOLL auf Zahl -> ``soll_vergleichsformen`` folgt."""
+    from tests.tdd.test_feat_3260_tabelle_form_je_stelle import SOLL
+
+    roh = {"display_config": {"channel_layouts": {"email": [
+        {"metric_id": "wind", "enabled": True, "use_friendly_format": True}]}}}
+    assert soll_vergleichsformen(roh)["wind"] != "zahl", "Vorbedingung"
+    for k in [k for k in SOLL if k[:2] == ("orte", "email")]:
+        monkeypatch.setitem(SOLL, k, {**SOLL[k], "wind": ("zahl", "zahl")})
+    assert soll_vergleichsformen(roh)["wind"] == "zahl"
+
+
+def test_e1_zwei_nutzer_je_eigenes_soll():
+    """AC-7: A Einfach, B Roh, je eigene Mail; je gruen gegen eigenes Soll, B gegen Soll A rot."""
+    mails = {uid: sende_orte_mail(_e1_preset(modus), uid=uid)
+             for uid, modus in (("nutzer-a", "einfach"), ("nutzer-b", "roh"))}
+    assert [m.uid for m in mails.values()] == ["nutzer-a", "nutzer-b"]
+    from tests.helpers.einstellung_gleich_mail_trip import pruefe_formen_genau
+
+    soll = {uid: _e1_soll(m, "html") for uid, m in mails.items()}
+    assert (soll["nutzer-a"]["wind"], soll["nutzer-b"]["wind"]) == ("ampelpunkt", "zahl")
+    for uid, mail in mails.items():
+        pruefe_formen_genau(_e1_zellen(mail)["html"], soll[uid], uid)
+    with pytest.raises(AssertionError, match="wind"):
+        pruefe_formen_genau(_e1_zellen(mails["nutzer-b"])["html"], soll["nutzer-a"], "B gegen A")
