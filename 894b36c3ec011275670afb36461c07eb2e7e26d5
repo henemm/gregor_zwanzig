@@ -1,0 +1,68 @@
+{
+  "verified_commit": "894b36c3ec011275670afb36461c07eb2e7e26d5",
+  "findings": [
+    {
+      "ac": "AC-2/AC-3/AC-4/AC-5",
+      "status": "PASS",
+      "url": "/trips/gz2967-gr221-mallorca, /compare/\u2026",
+      "evidence": "abnahme-3009-ganzseite.staging.spec.ts gegen Staging 894b36c3e: 6/6 gr\u00fcn (DE+EN, 1280/390), 24 Mockup- + 48 Staging-Bilder, Wegwerf-Abo aufger\u00e4umt, Zweitkonto sah nichts, Sprache DE",
+      "workflow": "abnahme-3009-abschluss"
+    },
+    {
+      "ac": "Fix Worttrennung",
+      "status": "PASS",
+      "url": "Reiter Wetter, Karte Was steht wo",
+      "evidence": "Bildpr\u00fcfer Runde 2 (4 L\u00e4ufe): Metriknamen trennen mit Trennstrich wie Mockup, kein Umbruch mitten im Wort ohne Strich; Rest-Befund Hinweiszellen mit Trennstrich -> #3560",
+      "workflow": "abnahme-3009-abschluss"
+    },
+    {
+      "ac": "Fix Vorlage-Knopf",
+      "status": "PASS",
+      "url": "Reiter Wetter, Vorlage-Karte",
+      "evidence": "Bildpr\u00fcfer Runde 2: Knopf 'Als eigene Vorlage speichern' ca. 28 px wie Mockup (Trip/Orte, 1280/390)",
+      "workflow": "abnahme-3009-abschluss"
+    },
+    {
+      "ac": "Fix feste Zeile",
+      "status": "PASS",
+      "url": "Reiter Wetter, Was steht wo",
+      "evidence": "Bildpr\u00fcfer Runde 2: 'Amtliche Warnungen' Gewicht/Farbe wie Mockup",
+      "workflow": "abnahme-3009-abschluss"
+    }
+  ],
+  "verified_at": "2026-11-29T11:25:53.459140+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Abnahme-Lauf 6/6 DE+EN auf 894b36c3e, Bildpr\u00fcfer Runde 2 best\u00e4tigt die drei Korrekturen",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "abnahme-3009-abschluss": {
+      "verdict": "VERIFIED: Abnahme-Lauf 6/6 DE+EN auf 894b36c3e, Bildpr\u00fcfer Runde 2 best\u00e4tigt die drei Korrekturen",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-11-29T11:25:53.459140+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
