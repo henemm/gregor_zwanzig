@@ -1014,3 +1014,44 @@ def test_2503_f007_bestehende_frontend_datei_bricht_beim_import_blockiert(tmp_pa
         "Eine bestehende Testdatei, die nicht mehr laedt, darf in Phase RED nicht als "
         f"'neu angelegt' durchgehen (Exit {r.returncode})\n{r.stderr}"
     )
+
+
+# --- #3352: Node >= 23 nutzt ohne TTY den spec-Reporter statt TAP ------------
+
+def _node26_shim(tmp_path: Path) -> dict[str, str]:
+    """PATH-Vorsatz, der das Node-26-Verhalten nachstellt: ohne ausdruecklichen
+    `--test-reporter` gibt `node --test` das spec-Format aus (nicht TAP)."""
+    echt = shutil.which("node")
+    shim = tmp_path / "shim"
+    shim.mkdir()
+    (shim / "node").write_text(
+        "#!/bin/sh\n"
+        'case " $* " in *" --test-reporter"*) exec "' + echt + '" "$@";; esac\n'
+        'exec "' + echt + '" --test-reporter=spec "$@"\n')
+    (shim / "node").chmod(0o755)
+    return {"PATH": f"{shim}{os.pathsep}{os.environ.get('PATH', '')}"}
+
+
+def test_3352_neuer_roter_frontend_test_in_red_laesst_durch_unter_node26(
+        tmp_path, monkeypatch):
+    """Unter spec-Standard-Reporter muss die RED-Ausnahme trotzdem je Test greifen."""
+    repo = _frontend_repo(tmp_path)
+    for k, v in _node26_shim(tmp_path).items():
+        monkeypatch.setenv(k, v)
+    _phase_setzen(repo, "phase5_tdd_red")
+    r = _hook(repo)
+    assert r.returncode == 0, (
+        f"Neuer roter Frontend-Test in RED muss auch unter Node 26 durch "
+        f"(Exit {r.returncode})\n{r.stderr}")
+    assert "verdopple neu rot" in r.stderr, r.stderr
+
+
+def test_3352_gruen_wird_rot_blockiert_unter_node26(tmp_path, monkeypatch):
+    """Gegenprobe: vorher gruener, jetzt roter Frontend-Test blockiert auch in RED."""
+    repo = _frontend_repo_mit(tmp_path, FE_TEST_ALT, FE_TEST_ALT, FE_QUELLE_KAPUTT)
+    for k, v in _node26_shim(tmp_path).items():
+        monkeypatch.setenv(k, v)
+    _phase_setzen(repo, "phase5_tdd_red")
+    r = _hook(repo)
+    assert r.returncode == 2, f"Exit {r.returncode}\n{r.stderr}"
+    assert "verdopple" in r.stderr, r.stderr
