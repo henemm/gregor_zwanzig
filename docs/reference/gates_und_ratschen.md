@@ -995,8 +995,8 @@ Kontrast- und Paritätstests `kontrast-trip-vergleich.spec.ts` (#2879), `hub-anl
 (#2880), `hub-tab-bar.spec.ts` und `design-system-trip-vergleich.spec.ts` (#2881) im CI-Check `e2e`.
 **Stillgelegt am 2026-11-12 (#2940):** das Datei-Claim-Gate `file_claim_gate.py` (PreToolUse
 `Write|Edit`, trug bearbeitete Dateien in `.claude/file_claims.json` ein und blockte bei Belegung
-durch eine andere Sitzung; PO-go 2026-08-13). Skript und Tests sind entfernt; ein noch verbliebener
-Hook-Eintrag in `.claude/settings.json` läuft wegen seiner Existenzprüfung (`if [ -f … ]`) ins Leere. Grund:
+durch eine andere Sitzung; PO-go 2026-08-13). Skript, Tests und (2026-11-29) der Hook-Eintrag in
+`.claude/settings.json` sind entfernt; `tests/test_settings_hook_pfade.py` verhindert neue tote Einträge. Grund:
 Prüfdatum 2026-11-11 erreicht, kein Fang-Nachweis in `gate-events.jsonl`, strukturell umgehbar
 (nur `Write|Edit`, nicht Bash; #1197), und parallele Sitzungen arbeiten seit dem Worktree-Modell
 isoliert, Kollisionen zeigen sich als Merge-Konflikt im PR.
