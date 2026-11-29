@@ -16,7 +16,7 @@ tags: [ampel, aktivierung, nacht-tiefsttemperatur, pille, kanal-paritaet, epic-2
 
 ## Approval
 
-- [ ] Approved
+- [x] Approved (PO, 2026-11-29)
 
 ## Purpose
 
