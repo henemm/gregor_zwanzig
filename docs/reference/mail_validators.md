@@ -130,8 +130,10 @@ zugleich die Validator-Erwartung (gewollte Kopplung).
     `_RECOMMENDATION_WORDS`) in `official_alert_mail_validator.py`;
   - der Ortskopf `ORT` im Ortsvergleich (`email_spec_validator.py`,
     `_find_location_hour_table`);
-  - die Compact-Blöcke `== Metriken-Ueberblick ==`, `Report`, `Generated:`
-    (`briefing_mail_validator.py`, `_check_compact_blocks`);
+  - die Compact-Blöcke `== Metriken-Ueberblick ==`, `Report`
+    (`briefing_mail_validator.py`, `_check_compact_blocks`); der Fuß-Präfix
+    `Generated:` ist seit 2026-11-29 (#3074) nicht mehr fest, sondern kommt aus
+    `mail.fusszeile.erstellt` in der Mailsprache;
   - die Pille `Sonne Xh` (`briefing_mail_validator.py`, `_check_metric_plausibility`).
 - **Datei-Modus `--eml PFAD`** (alle vier Validatoren): prüft eine gespeicherte
   Mail statt der IMAP-Mail, Exit-Codes unverändert (0/1/2). Damit laufen die
@@ -714,7 +716,10 @@ Validator verlässlich gegen `gregor-test@henemm.com` prüft. Kein Mock, kein Gm
 - **compact:** single `text/plain`, 7bit (oder QP bei reinem ASCII), `isascii`,
   < 2 KB, HART: Kopf + `== Metriken-Ueberblick ==` + Footer; Ausblick ist
   **optional** (der Renderer lässt ihn legitim weg, wenn keine Stabilität/Trend-
-  Daten vorliegen); **keine** Stundentabelle.
+  Daten vorliegen); **keine** Stundentabelle. Der Footer ist sprachabhängig
+  (seit 2026-11-29, #3074): DE `Erstellt: <ts> UTC` / `Daten: <Provider> (<Modell>)`,
+  EN `Generated: <ts> UTC` / `Data: <Provider> (<Modell>)`. Der Validator bildet den
+  Präfix aus dem Katalog in der Mailsprache.
 
 **Dispatch-Verhalten:** `compare`-getaggte Mail → sauberes No-Op (Exit 0, falscher
 Validator). Fehlender Marker-Header → Exit 1 (Mail nicht vom getaggten Renderer).

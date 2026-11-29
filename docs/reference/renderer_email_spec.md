@@ -484,7 +484,7 @@ alle Mail-Arten; der Kopf `X-GZ-Lang` nennt sie (`de` oder `en`).
 
 **Was wechselt:** Betreff, Abschnitts- und Tabellenüberschriften, Hinweise und Legendenzeilen aus den
 Katalogbereichen `mail.*`, `vergleich.*`, `alarm.*` und `warnung.*` (`src/i18n/messages/{de,en}/`);
-Wettergrößen in voller Form über `label(lang)` aus dem Metrik-Register (`src/app/metric_catalog.py`). Die Niederschlagsart (`precip_type`) ist ein Wort aus `vergleich.niederschlagsart.*` über `precip_type_label()` (`src/output/metric_format.py`, seit 2026-11-21, #3139); Trip-Mail und Orts-Vergleich nutzen dieselbe Quelle.
+Die Fußzeile der Trip-Klartextmail (`mail.fusszeile.erstellt` / `mail.fusszeile.daten`: DE „Erstellt:“ / „Daten:“, EN „Generated:“ / „Data:“, seit 2026-11-29, #3074); Wettergrößen in voller Form über `label(lang)` aus dem Metrik-Register (`src/app/metric_catalog.py`). Die Niederschlagsart (`precip_type`) ist ein Wort aus `vergleich.niederschlagsart.*` über `precip_type_label()` (`src/output/metric_format.py`, seit 2026-11-21, #3139); Trip-Mail und Orts-Vergleich nutzen dieselbe Quelle.
 
 **Was bleibt:** Spaltenkürzel `col_label` und `compact_label`, Kürzel und Token-Zeile, `sms_code`,
 Kanal- und Providernamen, Orte, Trip-Namen. Amtliche Warntexte bleiben in ihrer Quellsprache.
