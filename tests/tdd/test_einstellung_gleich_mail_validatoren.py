@@ -1549,6 +1549,46 @@ def test_r7_orte_ausblick_eines_orts_fehlt_im_html_scheitert(tmp_path, orte_mail
     assert "SOLL: Ausblick (HTML): 2 Orts-Abschnitte statt 3" in aus, aus
 
 
+def _ausblick_spalten_tauschen_klartext(nur: str = ""):
+    """Wind und Temp in den Klartext-Ausblickzeilen tauschen (``nur``: nur Zeilen mit diesem Text)."""
+    return lambda p: re.sub(r"(?m)^(?=.*" + re.escape(nur) + r")((?:Fr|Sa|So)  )(Wind [^ ]+ km/h)  (Temp [^ ]+)(.*)$",
+                            r"\1\3  \2\4", p)
+
+
+def _ausblick_spalten_tauschen_html(nur_letzte: bool = False):
+    """Wind und Temp im Kopf der Ausblick-Tabellen (erste Kopfzelle ``Tag``) tauschen."""
+    def tauschen(h: str) -> str:
+        kopf = re.compile(r"(<th[^>]*>Tag</th>\s*)(<th[^>]*>Wind</th>)(\s*)(<th[^>]*>Temp</th>)")
+        treffer = list(kopf.finditer(h))
+        for m in (treffer[-1:] if nur_letzte else treffer[::-1]):
+            h = h[:m.start()] + m.group(1) + m.group(4) + m.group(3) + m.group(2) + h[m.end():]
+        return h
+    return tauschen
+
+
+def test_r7_orte_ausblick_spalten_vertauscht_scheitert(tmp_path, orte_mail):
+    """#3083 H3 (Adversary F001): Spaltenfolge des Orte-Ausblicks, HTML und Klartext."""
+    eml, konfig = orte_mail
+    falsch = _aendere(eml, html=_ausblick_spalten_tauschen_html(),
+                      plain=_ausblick_spalten_tauschen_klartext())
+    code, aus = _lauf(tmp_path, ORTE, falsch, "--konfig", konfig)
+    assert code == 1, aus
+    assert "SOLL: Ausblick (HTML) Zeile 1:" in aus, aus
+    assert "SOLL: Ausblick (Klartext) Zeile 1:" in aus, aus
+
+
+def test_r7_orte_ausblick_nur_letzter_ort_falsch_scheitert(tmp_path, orte_mail):
+    """#3083 H3 (Adversary F002): nur der letzte Ort weicht ab -> gemeldet, nicht nur der erste geprueft."""
+    eml, konfig = orte_mail
+    falsch = _aendere(eml, html=_ausblick_spalten_tauschen_html(nur_letzte=True),
+                      plain=_ausblick_spalten_tauschen_klartext(nur="Temp 7/12"))
+    code, aus = _lauf(tmp_path, ORTE, falsch, "--konfig", konfig)
+    assert code == 1, aus
+    assert "SOLL: Ausblick (HTML) Zeile 2:" in aus and "SOLL: Ausblick (HTML) Zeile 1:" not in aus, aus
+    assert "SOLL: Ausblick (Klartext) Zeile 4:" in aus, aus
+    assert "SOLL: Ausblick (Klartext) Zeile 1:" not in aus, aus
+
+
 # ---- B-V2 Zusatzbloecke (Vollformat); Kompakt ignoriert die Schalter (#722) ---- #
 _KENNZAHLEN = {"distance_km": 12.3, "ascent_m": 800, "descent_m": 400, "max_elevation_m": 2100}
 
