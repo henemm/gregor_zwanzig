@@ -1,0 +1,52 @@
+{
+  "verified_commit": "6976cada32b3552e4378d6c6a1f721db3589a187",
+  "findings": [
+    {
+      "ac": "Regression Trip-Mail de",
+      "status": "PASS",
+      "url": "staging mail-pruefen trip de evening",
+      "evidence": "Staging 6976cad, echte Zustellung GZM 290118-83d722ed, briefing_mail_validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Regression Trip-Mail en",
+      "status": "PASS",
+      "url": "staging mail-pruefen trip en evening",
+      "evidence": "Staging 6976cad, echte Zustellung GZM 290118-25ed2367, briefing_mail_validator --lang en Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1..AC-3",
+      "status": "PASS",
+      "url": "core tests",
+      "evidence": "Befehlsantwort ueber echten TripCommandProcessor._report_reply_body de/en/Kurzform in tests/tdd/test_briefing_art_in_nutzersprache.py gruen, CI gruen; Live-Mail-Eingang nicht ueber Pruefzugang moeglich",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "core tests + golden",
+      "evidence": "build_service_error_email_html de=Abend, en=Evening; Golden scheduler_texte de/en gruen",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-11-29T06:38:43.792419+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging 6976cad: Trip-Mail de/en zugestellt, Validator Exit 0; Telegram-Live 10/10; Befehlsantwort und Servicefehler-Mail in Kerntests de/en belegt",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging 6976cad: Trip-Mail de/en zugestellt, Validator Exit 0; Telegram-Live 10/10; Befehlsantwort und Servicefehler-Mail in Kerntests de/en belegt",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-11-29T06:38:43.792419+00:00"
+    }
+  }
+}
