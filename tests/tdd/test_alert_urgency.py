@@ -409,7 +409,7 @@ def test_bundled_official_and_minor_delta_logs_highest():
 
     sent = _service(uid, mails).check_and_send_alerts(
         trip, [weather(1, gust_max_kmh=_GUST_STANDARD_THRESHOLD_KMH)],
-        fresh_weather=[weather(1, gust_max_kmh=45.0)],
+        fresh_weather=[weather(1, gust_max_kmh=48.0)],  # orange 45 + Puffer 3 (#3556)
         official_notices=[(_official_alert(level=4), ["1"])],
     )
 

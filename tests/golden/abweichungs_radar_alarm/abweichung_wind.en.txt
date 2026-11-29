@@ -9,6 +9,7 @@ Gusts 45 km/h → 72 km/h since the briefing
 Gusts · km/h: 45 km/h ↑ 72 km/h
 Change 27 km/h: above alert threshold 20 km/h ✗
 Where & when: Segment 3 · peak hour tomorrow 15:00
+Hours (before → now)
 14:00 | 40 → 66
 15:00 | 45 → 72
 affected 13:00–18:00
@@ -20,6 +21,7 @@ Deviation alert · Open-Meteo
 <b>GR20 Golden · Segment 3 · ↑ Gusts</b>
 Gusts · Threshold 20 km/h · 45 km/h ↑ 72 km/h · Change above
 Segment 3 · peak hour tomorrow 15:00
+Hours (before → now)
 14:00 | 40 → 66
 15:00 | 45 → 72
 affected 13:00–18:00

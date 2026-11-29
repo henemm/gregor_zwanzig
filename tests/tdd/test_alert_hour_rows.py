@@ -222,11 +222,18 @@ def _briefing_value(col: str, raw):
     return ThunderLevel[raw] if col == "thunder" else raw
 
 
+_REINE_ZAHL = re.compile(r"-?\d+\.\d+")
+
+
 def _cell(col: str, raw, mode: str) -> str:
-    """Zelle wie das Briefing (Klartext/Telegram, ohne HTML)."""
+    """Zelle wie das Briefing (Klartext/Telegram, ohne HTML) -- im deutschen
+    Alarm mit Dezimalkomma fuer reine Zahlen (Issue #3556 AC-12, Spec
+    ``fix_3556_alarm_schwellen_puffer.md`` §6; das Briefing selbst behaelt den
+    Punkt). Die Alarme dieser Datei rendern ohne ``lang`` = Deutsch."""
     from output.renderers.email.helpers import fmt_val
 
-    return fmt_val(col, _briefing_value(col, raw), format_modes={col: mode}, ampel=resolve_ampel(None))
+    zelle = fmt_val(col, _briefing_value(col, raw), format_modes={col: mode}, ampel=resolve_ampel(None))
+    return zelle.replace(".", ",") if _REINE_ZAHL.fullmatch(zelle) else zelle
 
 
 def _html_cell(col: str, raw, mode: str) -> str:
@@ -931,6 +938,9 @@ def test_ac9_summe_bleibt_in_der_kopfzeile_zeilen_zeigen_stundenwerte():
     msg = _trip_msg(fx, fm=modes(RAW))
     _html, plain = render_email(msg)
     assert _rows(plain) == erwartet
+    # Literales Orakel (Issue #3556 Fixloop 2, Befund 2): deutsches Dezimalkomma,
+    # unabhaengig vom Komma-Ersatz in ``_cell``.
+    assert [r for _t, r in _rows(plain)] == ["0,4 → 1,1", "0,4 → 2,3", "0,4 → 7,4"]
     summe_neu = _val(msg.events[0], 10.8)
     kopf = "\n".join(ln for ln in plain.splitlines() if not _ROW.match(ln))
     assert summe_neu in kopf, f"Summe {summe_neu!r} fehlt in der Kopfzeile: {kopf!r}"

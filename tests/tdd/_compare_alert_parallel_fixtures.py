@@ -196,7 +196,7 @@ class WetterRand:
     """Echte ``LocationWeatherSource`` am Provider-Rand (Konstruktor-Naht)."""
 
     def __init__(self, *, verzoegerung: Optional[dict] = None, fehler=(),
-                 wind: float = 50.0, treffpunkt: bool = False,
+                 wind: float = 53.0, treffpunkt: bool = False,  # orange 50 + Puffer 3 (#3556)
                  beim_abruf=None) -> None:
         self.verzoegerung = dict(verzoegerung or {})
         self.fehler = set(fehler)

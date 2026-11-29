@@ -269,10 +269,11 @@ def _trip_alarm(monkeypatch, uid: str, trip: Trip, severity: ChangeSeverity, stu
 
 
 #: Boeen-Ampel des Trips (Muster der Orts-Vergleich-Niederschlags-Ampel):
-#: 40 km/h gelb = "gering", 45 orange = "mittel", 60 rot = "hoch" gegen 20 km/h.
+#: 40 km/h gelb = "gering", 47 orange = "mittel", 62 rot = "hoch" gegen 20 km/h
+#: (Schwelle + Puffer 3 km/h, Issue #3556 D5).
 _AMPEL_BOEEN = {"template": "allgemein", "metrics": {"gust": {
     "upper": {"yellow": 30, "orange": 44, "red": 59}, "alarm_ab": "yellow"}}}
-BOE_GERING, BOE_MITTEL, BOE_HOCH = 40.0, 45.0, 60.0
+BOE_GERING, BOE_MITTEL, BOE_HOCH = 40.0, 47.0, 62.0
 
 
 def _trip_lauf(monkeypatch, uid: str, thresholds: dict | None, boe: float, stub, sms: str) -> str:

@@ -8,6 +8,7 @@ Nur Daten -- keine Empfehlung, keine berechnete Prozentangabe.
 from __future__ import annotations
 
 import logging
+import re
 
 from app.metric_catalog import get_metric
 from i18n import Lang
@@ -150,6 +151,9 @@ def affected_hours(
     }
 
 
+_REINE_ZAHL = re.compile(r"-?\d+\.\d+")
+
+
 def format_cell(
     metric_id: str, value, mode: str, *, html: bool, indicators: frozenset = frozenset(),
     ampel: dict, lang: Lang = "de",
@@ -164,12 +168,16 @@ def format_cell(
     if col == "thunder":
         value = _THUNDER_JE_ORDINAL.get(int(round(value)))
     if html:
-        return fmt_val(
+        zelle = fmt_val(
             key, value, format_modes={key: mode},
             indicator_keys=({key} if mode != "raw" or col in indicators else set()),
             html=True, lang=lang, ampel=ampel,
         )
-    return fmt_val(key, value, format_modes={key: mode}, lang=lang, ampel=ampel)
+    else:
+        zelle = fmt_val(key, value, format_modes={key: mode}, lang=lang, ampel=ampel)
+    # Issue #3556 §6: im deutschen Alarm Dezimalkomma fuer reine Zahlen; das
+    # Briefing (`fmt_val`) behaelt den Punkt.
+    return zelle.replace(".", ",") if lang == "de" and _REINE_ZAHL.fullmatch(zelle) else zelle
 
 
 def mode_for(metric_id: str, modes: dict | None) -> str:

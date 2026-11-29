@@ -101,6 +101,8 @@ Rangfolge der Farben: grün 0 < gelb 1 < orange 2 < rot 3; `alarm_ab` als Rang: 
 | **Entwarnung** | Rang Anker ≥ `alarm_ab` **und** Rang neu < `alarm_ab` | Entwarnung „von {alt} auf {neu} zurückgegangen“ |
 | sonst | u. a. Rückgang innerhalb des Alarmbereichs (D2), Anstieg unterhalb von `alarm_ab`, unveränderter Wert, Sprung nach unten | kein Alarm |
 
+> **Nachtrag D2 · Hysterese (Issue #3556, 2026-11-29, ADR-0106 Nachtrag D5, Spec `fix_3556_alarm_schwellen_puffer.md`):** „Rang neu“ in der Tabelle ist der Rang **relativ zum Bezugsrang** (zuletzt gemeldet, sonst Anker): eine höhere Farbe gilt erst ab Schwelle + Puffer der Metrik, die bisherige bleibt bis unter Schwelle − Puffer (bei Tagestief und Sicht gespiegelt). Puffer: Niederschlag 0,5 mm, Wind/Böen 3 km/h, Temperatur 1 °C, Neuschnee 1 cm, Sicht 100 m, UV 1, Gewitter keiner; höchstens 50 % des Abstands zur Nachbarschwelle. Verschärfung und Entwarnung mit gleich gerundeten Von-/Bis-Werten (`get_decimals`) entstehen nicht. Sprung-Zweig (D1) unverändert. Beispiel Niederschlag, Orange ab 5 mm: Alarm erst ab 5,5 mm, Entwarnung erst unter 4,5 mm.
+
 - **Gewitter:** Ordinal über `thunder_color` (keins grün, „leicht“ fest gelb, mittel/hoch nach `ampel.thunder`, Wassersport mittel = rot). „Leicht“ alarmiert nie (P2): da `alarm_ab` bei Gewitter nie `yellow` ist, ergibt sich das aus der Tabelle.
 - **Prüfung `alarm_ab` bei Gewitter** (Lücke aus S1): erlaubt sind `never`, `orange`, `red`; `yellow` wird in Go beim Speichern mit `ampel_ungueltig` abgelehnt und in Python beim Laden protokolliert und durch die Vorgabe der Vorlage ersetzt (wie jede ungültige Ampel).
 - **Gate:** Das bestehende Gate „Abo hat eine aktive Alarmquelle“ (`trip_alert.py:686-700`, `:1187-1219`; Gate-Fälle 1–4 der #1895-Übergabe) bleibt unverändert. Zusätzlich: Hat keine aktive, alarmfähige Metrik ein `alarm_ab` ≠ `never` und ist keine D4-Metrik aktiv, entsteht kein Alarm.
@@ -253,3 +255,4 @@ Die alte Tabelle „Alarm-Empfindlichkeit“ (`AlertMetricLevelTable`/`AlertMetr
 - 2026-11-08: v1.1 Präzisierung nach Adversary S2a: V = reine Vorlage (F1), Exit 2 bei ungültiger Ampel mit Altstufen (F2)
 - 2026-11-08: v1.2 Abschnitte Scope, Definition of Done, Test Plan ergänzt (Pflicht des Spec-Gates); nur Zusammenfassung bestehender Festlegungen aus Spec und #2860, keine neue Anforderung
 - 2026-11-09: v1.3 Ist-Stand S2b (#2860) ergänzt: Implementation Details 7, Known Limitations, Test Plan; freigegebener Teil unverändert
+- 2026-11-29: v1.4 Nachtrag D2 Hysterese (Puffer an der Schwelle, Rundungsnetz), Issue #3556, Spec `fix_3556_alarm_schwellen_puffer.md`

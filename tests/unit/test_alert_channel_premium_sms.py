@@ -843,8 +843,8 @@ def test_deviation_alarm_run_logs_specific_premium_sms_block_reason():
         mail_sink=lambda subject, body: mails.append((subject, body)),
     )
     sent = svc.check_and_send_alerts(
-        trip, [weather(1, gust_max_kmh=20.0)], fresh_weather=[weather(1, gust_max_kmh=60.0)],
-    )
+        trip, [weather(1, gust_max_kmh=20.0)], fresh_weather=[weather(1, gust_max_kmh=65.0)],
+    )  # #3556 D5: Boeen rot 60 + Puffer 3 -> klar darueber (65)
 
     assert sent is True, f"Voraussetzung: der Boeen-Alarm muss ausgeloest worden sein, sent={sent}"
     assert mails, "Voraussetzung: E-Mail muss trotz gesperrtem Premium-Versand ankommen"

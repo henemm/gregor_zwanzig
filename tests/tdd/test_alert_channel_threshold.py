@@ -411,7 +411,8 @@ def test_ac4_alle_kanaele_unter_schwelle_landet_im_protokoll_und_briefing(
         )
         sent = svc.check_and_send_alerts(
             trip, [weather(1, gust_max_kmh=20.0)],
-            fresh_weather=[weather(1, gust_max_kmh=45.0)],
+            # #3556 D5: Boeen-Schwelle orange 45 + Puffer 3 -> klar darueber (50)
+            fresh_weather=[weather(1, gust_max_kmh=50.0)],
         )
     finally:
         stub.stop()
@@ -765,7 +766,8 @@ def test_ac9_kachel_und_archiv_quelle_entries_unveraendert_bei_normalem_alarm(
         )
         sent = svc.check_and_send_alerts(
             trip, [weather(1, gust_max_kmh=20.0)],
-            fresh_weather=[weather(1, gust_max_kmh=45.0)],
+            # #3556 D5: Boeen-Schwelle orange 45 + Puffer 3 -> klar darueber (50)
+            fresh_weather=[weather(1, gust_max_kmh=50.0)],
         )
     finally:
         stub.stop()
@@ -996,7 +998,8 @@ def test_f001_below_threshold_grund_im_echten_delta_wetter_dispatch(monkeypatch)
         )
         sent = svc.check_and_send_alerts(
             trip, [weather(1, gust_max_kmh=20.0)],
-            fresh_weather=[weather(1, gust_max_kmh=45.0)],
+            # #3556 D5: Boeen-Schwelle orange 45 + Puffer 3 -> klar darueber (50)
+            fresh_weather=[weather(1, gust_max_kmh=50.0)],
         )
     finally:
         stub.stop()

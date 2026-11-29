@@ -200,13 +200,14 @@ _TAGESTIEF = {"de": ("Tagestief", "Tageshöchst"), "en": ("Daily low", "Daily hi
 @pytest.mark.parametrize("lang", ["de", "en"])
 def test_tagestief_entwarnung_orange_auf_gruen_nennt_tagestief_und_o_g(rig, lang):
     """AC-11 / §4: GIVEN Temperatur „Alarm ab Orange", Allgemein (unten orange
-    < -5) / WHEN das Tagestief von -7 auf 1 °C steigt (orange -> gruen) /
+    < -5) / WHEN das Tagestief von -7 auf 2 °C steigt (orange -> gruen;
+    1 °C laege im Puffer der Gelb-Schwelle 0 + 1, Issue #3556 D5) /
     THEN eine Entwarnung, deren Mail das Tagestief nennt (nicht das
     Tageshoechst) und deren SMS das Farbpaar ``:O>G`` traegt."""
     trip = _trip(f"trip-tt-{lang}", alarm_ab={"temperature": "orange"},
                  metrics=("temperature",))
     trip.alert_channels = kanal_auswahl("email", "sms")
-    texte = _rig_lauf(rig, lang, trip, {"temp_min_c": -7.0}, {"temp_min_c": 1.0})
+    texte = _rig_lauf(rig, lang, trip, {"temp_min_c": -7.0}, {"temp_min_c": 2.0})
     richtig, falsch = _TAGESTIEF[lang]
     assert "email" in texte, f"Entwarnung nicht per Mail zugestellt: {rig!r}"
     assert richtig in texte["email"], texte["email"]

@@ -804,8 +804,8 @@ def test_ac8b_wind_gust_metric_level_trip_gets_delta_alert(telegram_sink, clean_
     cached = [_data(gust_max_kmh=20.0)]
     _save_briefing_snapshot(user_id, trip.id, cached)
 
-    # Frischer Wert: Böen 45 km/h → Δ=25 ≥ Standard-Schwelle 20 → Alert MUSS fallen
-    fresh = [_data(gust_max_kmh=45.0)]
+    # Frischer Wert: Böen 48 km/h (orange 45 + Puffer 3, Issue #3556) → Alert MUSS fallen
+    fresh = [_data(gust_max_kmh=48.0)]
     service = TripAlertService(settings=_settings_telegram_only(), user_id=mit_profil_chat(user_id, _settings_telegram_only()))
     result = service.check_and_send_alerts(trip, cached, fresh_weather=fresh)
 
