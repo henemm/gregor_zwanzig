@@ -104,3 +104,4 @@ weiterhin rein additiv (max-only, wie ADR-0025 sie beschreibt).
   - `fetch_forecast(enrich_ensemble=True)` (`trip_forecast.py`, `services/forecast.py`) bleibt
     von `modelllauf` unberührt (nur Typanpassung an `EnsembleHourStats`, keine neue Semantik) —
     s. Known Limitation 1 der Spec.
+  - *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

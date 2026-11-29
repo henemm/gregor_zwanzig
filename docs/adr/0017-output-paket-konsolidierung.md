@@ -86,6 +86,7 @@ Kimi liefert den Umzug, Claude zieht die Gate-Muster im Integrations-Commit nach
 - **Folgepflichten:** `AGENTS.md`/`architecture.md`-Pfadangaben (Slice 3); Merge-Fenster
   koordinieren (breite Renames kollidieren mit parallelen Sessions — Slices zügig
   integrieren); `docs/reference/mail_validators.md` Pfadangaben aktualisieren.
+  *Stand: erledigt — Slices 1–3 umgesetzt; `src/formatters/` und `src/outputs/` gibt es nicht mehr, alte Pfade stehen nur noch als Historie.*
 
 ## Umsetzungsvermerk
 

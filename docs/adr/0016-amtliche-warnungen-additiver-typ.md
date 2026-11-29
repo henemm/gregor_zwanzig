@@ -73,3 +73,4 @@ Amtliche Warnungen bekommen einen **eigenen, additiven Datentyp** `OfficialAlert
   `WeatherProvider` und nicht im Δ-Alert-Pfad. Jede neue Quelle MUSS `covers()` fail-soft
   implementieren und `fetch()`-Fehler intern abfangen, damit die Fail-soft-Garantie
   systemweit gilt.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

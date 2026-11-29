@@ -41,3 +41,4 @@ nachvollziehbar protokolliert (`source.decision`, `source.chosen`, `source.confi
 - **Folgepflichten:** Die Gate-Schwellen (25 km / 150 m / Land-See) sind bewusst gesetzt — Änderungen
   daran sind selbst ADR-würdig. Hinweis: **Confidence** als *Anzeigegröße* ist bewusst **keine**
   wählbare Metrik — siehe [ADR-0005](0005-confidence-not-selectable-metric.md).
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

@@ -39,6 +39,7 @@ bewusst getragen.
   des 15-s-Timeouts erreicht, ist das Raster neu abzuwägen — ein Timeout erzeugt „nicht abrufbar"
   und darf nicht zum Normalfall werden. Jedes weitere Land braucht dieselbe Abwägung mit eigener
   Messung.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*
 
 ## Lizenz-Prüfergebnis zur Feed-TTL (Nachtrag 2026-10-27, Issue #2266)
 

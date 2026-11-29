@@ -50,3 +50,4 @@ als Text in CLAUDE.md. #1170 ist das in CLAUDE.md benannte Anti-Pattern dafür.
   ausgenommen (`gates_und_ratschen.md` §„Pendant-Sperre").
 - **Folgepflichten:** Die Sperre trägt Prüfdatum 2027-01-21 (verlängert 2026-10-23, vorher 2026-11-03; Regel-Budget, ADR-0100) — ohne
   belegten Fang Rückbau der Mechanik, nicht der Regel.
+  *Stand: Dauerregel; Prüfdatum der Sperre wird im Gate-Audit #1197 entschieden.*

@@ -112,3 +112,4 @@ Bestandsnutzer ausgesperrt.
   - `session_allowlist.md` (AC-13/AC-18) ist entsprechend fortgeschrieben — die Sechs-Wege-
     Zusage gilt nur noch für die Form des Merkmals, nicht mehr für die Frage, ob eines
     ausgestellt wird.
+  - *Stand: erledigt (Punkt 3, `session_allowlist.md` fortgeschrieben); Punkte 1–2 Dauerregel.*

@@ -112,3 +112,4 @@ Das Sicherheits-Review 2026-11 fand:
   `src/services/premium_sms_aenderungshinweis.py` ein (Wächter-Test). Code-Format in Go
   (`premium_sms_link_code.go`) und Python (`inbound_sms_reader.py::_LINK_CODE_PATTERN`) gemeinsam
   ändern.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

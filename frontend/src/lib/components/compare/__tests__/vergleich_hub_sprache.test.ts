@@ -424,7 +424,7 @@ describe('Anker: jeder F10-Katalogwert ist als festes de/en-Literal verankert', 
 	test('Plural exakt: Kandidaten, Wochen, fehlende Orte, Bereit-Zeile', () => {
 		assert.equal(trnFor('en', 'vergleich.hub.kandidaten', 1), '1 candidate');
 		assert.equal(trnFor('en', 'vergleich.hub.kandidaten', 3), '3 candidates');
-		assert.equal(trnFor('de', 'vergleich.hub.kandidaten', 1), '1 Kandidaten');
+		assert.equal(trnFor('de', 'vergleich.hub.kandidaten', 1), '1 Kandidat'); // #3529: Einzahl korrigiert
 		assert.equal(trnFor('de', 'vergleich.relativ.wochen', 1), 'vor 1 Woche');
 		assert.equal(trnFor('en', 'vergleich.relativ.wochen', 1), '1 week ago');
 		assert.equal(trnFor('de', 'vergleich.neu.noch_orte', 1), 'noch 1 Ort nötig');

@@ -46,6 +46,7 @@ fachlich bedeutungslos: leichter Wind aus der „falschen" Richtung stört nicht
 - **Negativ / Preis:** Luftlinien-Peilung ist bei Serpentinen und langen Segmenten grob; Stundenfeinheit über den GPX-Track folgt später.
 - **Folgepflichten:** Neue Felder der Ampel müssen in `_verschmelzen`, `deviation_count`, Go-Validierung und TS-Spiegel gleichzeitig
   ergänzt werden. Winkel werden nie arithmetisch gemittelt, nur vektoriell.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*
 
 ## Nachtrag (2026-11-26, #2988)
 

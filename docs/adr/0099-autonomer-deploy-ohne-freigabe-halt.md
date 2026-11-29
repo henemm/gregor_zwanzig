@@ -35,3 +35,4 @@ beide unverbindlich (Commit-Text `22e219d88`). Zusätzlich überdeckte eine glob
   `.claude/e2e_verified/<sha>.json`, `prod_selftest.py`).
 - **Folgepflichten:** Issue-Close nur bei Selftest-Exit 0. Neue Prozess-Halte vor dem Deploy
   brauchen ein neues ADR.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

@@ -1080,7 +1080,7 @@ test('DS-4 Tempo Standard (1280 px): ohne Eingriff anlegen ⇒ tempo zu Fuß 4 g
 		const karte = page.locator('.tn-desktop').getByTestId('tempo-karte');
 		await expect(karte).toBeVisible({ timeout: 10_000 });
 		await expect(karte.getByTestId('tempo-fortbewegung-fuss')).toHaveAttribute('aria-pressed', 'true');
-		await expect(karte.getByTestId('tempo-grundtempo')).toHaveValue('4');
+		await expect(karte.getByTestId('tempo-grundtempo')).toHaveValue('4,0'); // #3527: sprachrichtig (DE)
 		const knopf = ANLEGE_SEL.route.standardwerte(page);
 		await expect(knopf).toBeEnabled({ timeout: 15_000 });
 		const id = await postId(page, '/api/trips', () => knopf.click());
@@ -1207,7 +1207,7 @@ test('DS-4 Tempo: Karte beim Trip-Anlegen ist eine Segment-Gruppe, per Maus und 
 		await karte.getByTestId('tempo-fortbewegung-rad').click();
 		await expect(karte.getByTestId('tempo-fortbewegung-rad')).toHaveAttribute('aria-pressed', 'true');
 		await expect(karte.getByTestId('tempo-fortbewegung-fuss')).toHaveAttribute('aria-pressed', 'false');
-		await expect(karte.getByTestId('tempo-grundtempo')).toHaveValue('20');
+		await expect(karte.getByTestId('tempo-grundtempo')).toHaveValue('20,0'); // #3527: sprachrichtig (DE)
 		// Tastatur: Tab auf das nächste Segment (MTB), Enter wählt
 		await karte.getByTestId('tempo-fortbewegung-rad').focus();
 		await page.keyboard.press('Tab');
@@ -1215,7 +1215,7 @@ test('DS-4 Tempo: Karte beim Trip-Anlegen ist eine Segment-Gruppe, per Maus und 
 		await expect(mtb).toBeFocused();
 		await page.keyboard.press('Enter');
 		await expect(mtb).toHaveAttribute('aria-pressed', 'true');
-		await expect(karte.getByTestId('tempo-grundtempo')).toHaveValue('12');
+		await expect(karte.getByTestId('tempo-grundtempo')).toHaveValue('12,0');
 		const fokus = await mtb.evaluate((el) => {
 			const s = getComputedStyle(el);
 			return { sichtbar: el.matches(':focus-visible'), stil: s.outlineStyle, breite: s.outlineWidth };

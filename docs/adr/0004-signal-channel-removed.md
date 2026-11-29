@@ -35,3 +35,4 @@ bestehen und wird von **anderen** Diensten genutzt — aber nicht mehr von Grego
 - **Negativ / Preis:** Eine etwaige Wiedereinführung von Signal müsste **neu spezifiziert** werden.
 - **Folgepflichten:** Neue Features dürfen Signal nicht als Briefing-Kanal annehmen. Eine
   Reaktivierung erfordert ein neues ADR (das dieses hier ablöst).
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

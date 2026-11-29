@@ -34,3 +34,4 @@ allem ein Speicherfehler) ist dann nicht zu sehen; zusätzlich verschwand „Ges
   verdecken (Befund aus #2913); bewusst in Kauf genommen.
 - **Folgepflichten:** Eine erneute Verlegung des Hinweises braucht ein neues ADR, das das
   Sichtbarkeitsproblem beim Scrollen löst.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

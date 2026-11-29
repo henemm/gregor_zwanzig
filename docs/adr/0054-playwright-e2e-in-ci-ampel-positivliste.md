@@ -96,6 +96,7 @@ dass jemand etwas geändert hätte.
   `ci_tdd_excludes.txt`-Lektion nicht als Beleg für CI-Grün. Regel-Budget-Prüfdatum
   2026-11-11: mindestens ein PR, in dem die Lane eine Regression fängt, die die anderen fünf
   Checks durchlassen — sonst Rückbau.
+  *Stand: Dauerregel; das Prüfdatum 2026-11-11 ist überschritten, Entscheidung behalten/Rückbau im Gate-Audit #1197.*
 
 ## Nachtrag 2026-08-14 (#1771 Scheibe 3): der Bestand hat keine gemeinsame Fehlerwurzel
 
