@@ -835,3 +835,129 @@ def test_ac11_grenzfaelle_null_negativ_ganzzahl_liefern_200(client, delta):
     _lege_trip_an(uid)
     daten = _ok(_trip_anker(client, uid, "trip-2244", delta=delta), "AC-11")
     _pruefe_antwort_form(daten, float(delta), "AC-11")
+
+
+# ═════════════════════ Fix-Loop 1 (Adversary F002, F003, F005) ═══════════════
+
+
+def test_ac5_f002_eigener_ort_ausserhalb_des_vergleichs_404_und_nichts_geschrieben(client):
+    """AC-5 / F002: GIVEN Nutzer A mit Vergleich ``cp-2244`` (Orte I, S, Z) und
+    einem EIGENEN weiteren Ort X, der NICHT im Vergleich liegt / WHEN A den
+    Anker fuer Vergleich ``cp-2244`` und Ort X setzen will / THEN 404
+    ``vergleich_orte_fremd`` und keine Datei aendert sich (kein Anker fuer
+    einen Ort, den der Vergleich gar nicht beobachtet). Positivkontrolle: ein
+    Ort des Vergleichs liefert 200."""
+    uid = _nutzer("f002")
+    _lege_vergleich_an(uid)
+    ort_x = ("loc-2244-x", "Achensee", 47.4500, 11.7100)
+    save_location(SavedLocation(id=ort_x[0], name=ort_x[1], lat=ort_x[2], lon=ort_x[3],
+                                elevation_m=930), user_id=uid)
+    vorher = _stand(uid)
+
+    antwort = _vergleich_anker(client, uid, "cp-2244", ort_x[0])
+
+    _fehler(antwort, 404, "vergleich_orte_fremd", "AC-5 / F002")
+    assert _stand(uid) == vorher, "AC-5 / F002: fuer einen Ort ausserhalb des Vergleichs wurde geschrieben"
+    _ok(_vergleich_anker(client, uid, "cp-2244", ORT_S[0]), "AC-5 / F002 Positivkontrolle")
+
+
+def test_ac8_f003_vergleich_ruhezeit_wird_als_warnung_gemeldet(client):
+    """AC-8 / F003 (Vergleich): GIVEN ein Preset, dessen Ruhezeit gerade laeuft
+    (Ortszeit der Vergleichsorte) / WHEN der Anker fuer einen Ort gesetzt wird
+    / THEN 200 mit ``quiet_hours_active`` in ``warnings`` (Gate gemeldet, nicht
+    umgangen); die Gegenprobe ohne Ruhezeit steht in
+    ``test_ac8_stummes_preset_wird_als_warnung_gemeldet``."""
+    uid = _nutzer("f003")
+    _lege_vergleich_an(uid, alert_quiet_from=_uhr(VERGLEICH_ZONE, -1),
+                       alert_quiet_to=_uhr(VERGLEICH_ZONE, 1))
+
+    daten = _ok(_vergleich_anker(client, uid, "cp-2244", ORT_S[0]), "AC-8 / F003")
+
+    _pruefe_antwort_form(daten, DELTA_ALARM, "AC-8 / F003")
+    assert "quiet_hours_active" in daten["warnings"], (
+        f"AC-8 / F003: Ruhezeit des Vergleichs fehlt in warnings, war {daten['warnings']}"
+    )
+    assert set(daten["warnings"]) <= WARNUNGEN, daten["warnings"]
+
+
+def test_f005_dienst_lehnt_user_default_ab_und_schreibt_nichts():
+    """F005 (Mandantentrennung, Dienst-Ebene): GIVEN unter ``default`` liegt ein
+    gueltiger Trip mit Etappe heute (genau der Fall, in dem ein stiller
+    Rueckfall SCHREIBEN wuerde) / WHEN ``set_weather_anchor`` mit
+    ``user_id="default"`` gerufen wird / THEN ``ValueError`` (keine
+    Fachantwort wie 404) und keine Datei unter ``default`` aendert sich."""
+    from services.staging_weather_anchor import AnkerFehler, set_weather_anchor
+
+    _lege_trip_an("default")
+    vorher = _stand("default", mit_diagnose=True)
+    assert vorher, "Fixtur-Schutz: der Trip unter default muss existieren"
+
+    with pytest.raises(ValueError) as fehler:
+        set_weather_anchor("default", "trip", "trip-2244", None, {"gust_max_kmh": DELTA_ALARM})
+
+    assert not isinstance(fehler.value, AnkerFehler), fehler.value
+    assert _stand("default", mit_diagnose=True) == vorher, "F005: unter default wurde geschrieben"
+
+
+@pytest.mark.parametrize("delta", [10, 2, -10])
+def test_f005_gewitterstufe_bleibt_bei_grossem_delta_auf_der_skala(client, delta):
+    """F005 (Gewitterstufe): GIVEN ein Trip mit Etappe heute / WHEN ein Delta
+    auf ``thunder_level_max`` die Ordinalskala NONE=0..HIGH=3 verlassen wuerde
+    (frisch - Delta < 0 bzw. > 3) / THEN 200, der Anker liegt auf der Skala
+    (auf 0 bzw. 3 begrenzt), und der Produktions-Lesepfad liefert genau diese
+    Stufe (kein Ringschluss ueber negative Listenindizes)."""
+    from app.models import ThunderLevel
+    from services.trip_alert import TripAlertService
+
+    uid = _nutzer("f005t")
+    trip = _lege_trip_an(uid)
+    daten = _ok(_setze(client, uid, surface="trip", entity_id="trip-2244",
+                       deltas={"thunder_level_max": delta}), "F005")
+    frisch, anker = daten["fresh"]["thunder_level_max"], daten["anchor"]["thunder_level_max"]
+    assert isinstance(frisch, (int, float)), f"Fixtur-Schutz: Frischwert der Gewitterstufe fehlt ({daten})"
+
+    erwartet = min(max(frisch - delta, 0), 3)
+    assert anker == erwartet, f"F005: Anker {anker}, erwartet auf 0..3 begrenzt {erwartet} (frisch {frisch})"
+    gelesen = TripAlertService(settings=settings_email_only(), user_id=uid)._get_cached_weather(
+        trip, tagesgleicher_anker_noetig=True,
+    )
+    stufen = list(ThunderLevel)
+    assert gelesen and all(
+        s.aggregated.thunder_level_max is not None
+        and stufen.index(ThunderLevel(s.aggregated.thunder_level_max)) in (0, 1, 2, 3)
+        for s in gelesen
+    ), [s.aggregated.thunder_level_max for s in gelesen or []]
+    assert stufen.index(ThunderLevel(gelesen[0].aggregated.thunder_level_max)) == erwartet
+
+
+def test_ac9_f005_vergleichsanker_ist_frisch_gestempelt_auch_bei_cache_treffer(client):
+    """AC-9 / F005 (``fetched_at``): GIVEN der geteilte Wetter-Cache haelt fuer
+    den Ort einen Eintrag, der vor 8 Minuten geholt wurde (noch im
+    10-Minuten-TTL, der Abruf ist ein Cache-Treffer mit altem Zeitstempel) /
+    WHEN der Anker gesetzt wird / THEN liefert der Produktions-Lesepfad
+    ``resolve_compare_anchor`` einen Anker, der zum Zeitpunkt des Setzens
+    gestempelt ist -- nicht mit dem Alter des Cache-Eintrags."""
+    from services.compare_alert import resolve_compare_anchor
+    from services.compare_weather_snapshot import CompareWeatherSnapshotService
+    from services.weather_cache import get_shared_weather_cache
+
+    uid = _nutzer("f005f")
+    _lege_vergleich_an(uid)
+    _ok(_vergleich_anker(client, uid, "cp-2244", ORT_S[0]), "F005 Cache fuellen")
+    eintraege = list(get_shared_weather_cache()._cache.values())
+    assert eintraege, "Fixtur-Schutz: der erste Abruf muss den geteilten Cache fuellen"
+    for eintrag in eintraege:
+        eintrag.cached_at -= timedelta(minutes=8)
+
+    vor_dem_setzen = datetime.now(timezone.utc)
+    _ok(_vergleich_anker(client, uid, "cp-2244", ORT_S[0]), "F005")
+    basis, _ = resolve_compare_anchor(
+        CompareWeatherSnapshotService(user_id=uid), "cp-2244", ORT_S[0], {"email"},
+    )
+
+    assert basis, "F005: resolve_compare_anchor liefert keine Basis"
+    gestempelt = basis[0].fetched_at.astimezone(timezone.utc)
+    assert gestempelt >= vor_dem_setzen - timedelta(seconds=1), (
+        f"F005: Anker traegt {gestempelt}, gesetzt wurde ab {vor_dem_setzen} -- "
+        "der Zeitstempel des Cache-Eintrags darf nicht durchschlagen"
+    )

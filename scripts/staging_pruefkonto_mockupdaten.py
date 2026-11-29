@@ -38,6 +38,7 @@ import argparse
 import importlib.util
 import re
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -122,6 +123,16 @@ _ARCHIV_ETAPPEN = (
     ("2026-06-13", ("Leuchtturm", 54.1265, 8.6511, 12), ("Deichkrug", 54.1508, 8.7023, 6)),
     ("2026-06-14", ("Deichkrug", 54.1508, 8.7023, 6), ("Fährhafen", 54.1741, 8.7489, 3)),
 )
+# #2244 (AC-10): Alarm-Pruef-Trip fuer den Staging-Wetter-Anker. Etappen heute und
+# morgen relativ zum Laufdatum (erneuter Lauf an einem spaeteren Tag frischt sie auf),
+# je zwei Wegpunkte mit Ganztagesfenster 00:05-23:55 Ortszeit, damit der echte
+# Alarm-Lauf zu jeder Tageszeit eine noch nicht beendete Etappe abruft. Alarme nur per
+# E-Mail (Stalwart-Test-Postfach), kein SMS-/Telegram-Versand.
+ALARM_TRIP_ID = "gz2244-alarm-pruef"
+ALARM_TRIP_NAME = "Alarm-Prüftrip"
+_ALARM_START = ("Innsbruck", 47.2692, 11.4041, 574)
+_ALARM_ZIEL = ("Patscherkofel", 47.2089, 11.4606, 1964)
+_ALARM_KANAELE_NUR_MAIL = {"email": True, "telegram": False, "sms": False, "premium_sms": False}
 # #3439 (AC-6): ``group`` = Mockup-Zweitzeile der Orte-Liste („Stadt · 60 m“ usw.).
 _ORTE = (("gz2967-muenster", "Münster", 51.9607, 7.6261, 60, "Stadt"),
          ("gz2967-telgte", "Telgte", 51.9819, 7.7856, 52, "Ems"),
@@ -279,6 +290,26 @@ def soll_archiv_trip() -> dict:
                         "waypoints": [_wegpunkt(sid, 1, *von), _wegpunkt(sid, 2, *bis)]})
     return {"id": ARCHIV_TRIP_ID, "name": ARCHIV_TRIP_NAME, "region": "Nordsee (fiktiv)",
             "stages": etappen}
+
+
+def soll_alarm_trip(heute: date) -> dict:
+    """#2244 (AC-10): Alarm-Pruef-Trip mit Etappen an ``heute`` und ``heute + 1``.
+
+    Feste ID: derselbe Trip wird bei jedem Lauf abgeglichen (kein Duplikat). Nie
+    ``archived_at``/``paused_at`` im Soll. ``alert_on_changes`` haelt den Trip im
+    Abweichungs-Alarmlauf; Alarme gehen nur an die E-Mail des Kontos."""
+    etappen = []
+    for n, tag in enumerate((heute, heute + timedelta(days=1)), start=1):
+        sid = f"{ALARM_TRIP_ID}-e{n}"
+        start, ziel = _wegpunkt(sid, 1, *_ALARM_START), _wegpunkt(sid, 2, *_ALARM_ZIEL)
+        start["arrival_override"], ziel["arrival_override"] = "00:05", "23:55"
+        etappen.append({"id": sid, "name": f"Prüftag {n}", "date": tag.isoformat(),
+                        "waypoints": [start, ziel]})
+    return {"id": ALARM_TRIP_ID, "name": ALARM_TRIP_NAME, "region": "Tirol (Prüfkonto)",
+            "stages": etappen,
+            "report_config": {"send_email": True, "send_telegram": False, "send_sms": False,
+                              "send_premium_sms": False, "alert_on_changes": True},
+            "alert_channels": dict(_ALARM_KANAELE_NUR_MAIL)}
 
 
 def soll_kanalauswahl_trip() -> dict:
@@ -532,14 +563,17 @@ class PruefkontoSeed:
         self._rufe("POST", pfad, {"from": INREACH_FROM, "code": code, "dry_run": False}, intern=True)
 
 
-def fuehre_seed(seed: PruefkontoSeed, nutzer: str, passwort: str) -> tuple[str, str]:
-    """Gesamtlauf; liefert (Trip-ID, Orts-Vergleich-ID)."""
+def fuehre_seed(seed: PruefkontoSeed, nutzer: str, passwort: str,
+                heute: date | None = None) -> tuple[str, str]:
+    """Gesamtlauf; liefert (Trip-ID, Orts-Vergleich-ID). ``heute`` = Laufdatum
+    (Etappen des Alarm-Pruef-Trips), ohne Angabe der heutige Tag."""
     profil = seed.anmelden(nutzer, passwort)
     pruefe_email_bestaetigt(profil)  # vor jedem Schreibzugriff
     empfaenger = soll_empfaenger(profil)  # vor jedem Schreibzugriff
     seed.sichere_tarif()  # vor den Datensaetzen: sonst Free-Quote (409 quota_exceeded)
     trip = seed.sichere_datensatz("/api/trips", {**soll_trip(), **soll_kanalauswahl_trip()})
     seed.sichere_archiviert(seed.sichere_datensatz("/api/trips", soll_archiv_trip()))
+    seed.sichere_datensatz("/api/trips", soll_alarm_trip(heute or date.today()))  # #2244
     seed.sichere_vorlage(seed.sichere_wetter(trip))
     orte = [seed.sichere_datensatz("/api/locations", {
         "id": oid, "name": name, "lat": lat, "lon": lon, "elevation_m": hoehe,
@@ -559,8 +593,9 @@ def _bereinigt(text: str, secret: str) -> str:
     return text.replace(secret, "***") if secret else text
 
 
-def main(argv=None, *, transport=None) -> int:
-    """Netzrand injizierbar (Tests); ohne Angabe gilt echtes HTTP."""
+def main(argv=None, *, transport=None, heute: date | None = None) -> int:
+    """Netzrand und Laufdatum injizierbar (Tests); ohne Angabe gelten echtes HTTP
+    und der heutige Tag."""
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--basis-url", default=BASIS_URL)
     p.add_argument("--intern-url", default=INTERN_URL)
@@ -573,7 +608,7 @@ def main(argv=None, *, transport=None) -> int:
         nutzer, passwort, secret = zugang_aus_env(env)
         pruefe_kein_live_versand(env)
         seed = PruefkontoSeed(basis, intern, secret, transport or _http_transport())
-        trip_id, orte_id = fuehre_seed(seed, nutzer, passwort)
+        trip_id, orte_id = fuehre_seed(seed, nutzer, passwort, heute)
     except AufrufFehler as exc:
         print(f"FEHLER: {_bereinigt(str(exc), secret)}", file=sys.stderr)
         return 2

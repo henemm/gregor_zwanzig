@@ -93,6 +93,8 @@ func (f *fakeAnchorCore) antwort(body map[string]any) (int, map[string]any) {
 		return http.StatusNotFound, map[string]any{"detail": "Not Found"}
 	case "nur-morgen":
 		return http.StatusConflict, map[string]any{"detail": "kein Tag", "code": "trip_not_active_today"}
+	case "core-kaputt":
+		return http.StatusInternalServerError, map[string]any{"detail": "Internal Server Error", "code": "interner_fehler"}
 	}
 	return http.StatusOK, map[string]any{
 		"surface": surface, "entity_id": entity, "target_date": "2026-11-29",
@@ -292,6 +294,25 @@ func TestStagingWeatherAnchorToterCoreLiefert502CoreUnavailable(t *testing.T) {
 	}
 	if !anchorHatKennung(t, rr, "core_unavailable") {
 		t.Errorf("AC-12: Fehlerkennung core_unavailable fehlt: %s", rr.Body.String())
+	}
+}
+
+// AC-12 / F004: ein erreichbarer Core, der 5xx liefert, ergibt 502
+// core_unavailable -- der Core-Fehler wird nicht durchgereicht.
+func TestStagingWeatherAnchorCore5xxLiefert502CoreUnavailable(t *testing.T) {
+	r, _, secret, core := newAnchorRouter(t, "staging", false)
+	rr := postAnchor(t, r, "anchorA", secret, `{"surface":"trip","entity_id":"core-kaputt","deltas":{"gust_max_kmh":40}}`)
+	if calls := core.snapshot(); len(calls) != 1 || calls[0].status != http.StatusInternalServerError {
+		t.Fatalf("Fixtur-Schutz: Core muss genau einmal mit 500 geantwortet haben, Aufrufe=%v", calls)
+	}
+	if rr.Code != http.StatusBadGateway {
+		t.Fatalf("AC-12 / F004: Core-5xx erwartet 502, bekam %d body=%s", rr.Code, rr.Body.String())
+	}
+	if !anchorHatKennung(t, rr, "core_unavailable") {
+		t.Errorf("AC-12 / F004: Fehlerkennung core_unavailable fehlt: %s", rr.Body.String())
+	}
+	if anchorHatKennung(t, rr, "interner_fehler") {
+		t.Errorf("AC-12 / F004: Core-Fehlerrumpf darf nicht durchgereicht werden: %s", rr.Body.String())
 	}
 }
 

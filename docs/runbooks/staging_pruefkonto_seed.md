@@ -119,3 +119,70 @@ Optionen: `--basis-url URL` (nur `https://staging.gregor20.henemm.com`), `--inte
   fremde Felder eines vorhandenen Orts bleiben erhalten.
 - Die Rückadresse der Premium-SMS wird bei Bedarf neu gelernt (Stempel = Laufzeit), damit sie
   „frisch“ bleibt; die Datumswerte im Mockup-Text sind Beispielwerte.
+
+## Alarm-Prüfung mit dem Wetter-Anker (Issue #2244)
+
+Spec: `docs/specs/modules/feat_2244_staging_wetter_anker.md`
+
+Seit #2244 legt der Seed zusätzlich den **Alarm-Prüf-Trip** „Alarm-Prüftrip“ an (ID
+`gz2244-alarm-pruef`, Innsbruck → Patscherkofel). Er hat zwei Etappen, **heute und morgen
+relativ zum Laufdatum**, je zwei Wegpunkte mit Zeitfenster 00:05–23:55 Ortszeit; Alarme gehen nur
+per E-Mail (Test-Postfach), Briefing-Schalter nur E-Mail. Ein zweiter Lauf am selben Tag ändert
+nichts, ein Lauf an einem späteren Tag frischt die Etappen desselben Trips auf (kein Duplikat).
+GR221 und „Münsterland“ bleiben unverändert. Ohne erneuten Seed an einem späteren Tag antwortet
+der Anker-Endpunkt mit 409 `trip_not_active_today`.
+
+Der Endpunkt `POST /api/auth/staging-weather-anchor` (nur Staging, anmeldepflichtig, nur das
+eigene Konto) schreibt einen Anker = frische Werte − Delta. Der danach ausgelöste **echte**
+Alarm-Lauf sieht „frisch“ also um genau das Delta höher. Ruhezeit, anstehendes Briefing,
+pausierter Trip und stummer Vergleich werden nur in `warnings` gemeldet, nie umgangen.
+
+### Ablauf für den Validator
+
+1. **Seed ausführen** (Abschnitt „Aufruf“), damit der Alarm-Prüf-Trip Etappen heute/morgen hat.
+2. **Anker setzen**, angemeldet als Prüfkonto (Sitzungs-Cookie aus dem Login):
+
+   ```bash
+   B=https://staging.gregor20.henemm.com; J=$(mktemp -d)/jar     # privates Verzeichnis
+   curl -s -c "$J" -H 'Content-Type: application/json' \
+     -d "{\"username\":\"$GZ_PRUEFKONTO_USER\",\"password\":\"$GZ_PRUEFKONTO_PASS\"}" "$B/api/auth/login" >/dev/null
+   curl -s -b "$J" -H 'Content-Type: application/json' "$B/api/auth/staging-weather-anchor" \
+     -d '{"surface":"trip","entity_id":"gz2244-alarm-pruef","deltas":{"freezing_level_m":800}}'
+   # Ortsvergleich: {"surface":"compare","entity_id":"<preset_id>","location_id":"gz2967-telgte",
+   #                 "deltas":{"cape_max_jkg":1500}}
+   ```
+
+3. **Antwort lesen:** `warnings` muss leer sein (sonst Zeitpunkt bzw. Konfiguration ändern),
+   `target_date` ist der Ortstag, `fresh`/`anchor` die Referenzwerte (`anchor = fresh − Delta`;
+   beim Trip der Wert des ersten Segments).
+4. **Echten Lauf auslösen** für das Prüfkonto (der Go-Cron überspringt Prüfkonten), am Kern auf
+   dem Staging-Host mit Core-Secret:
+
+   ```bash
+   curl -s -X POST -H "X-GZ-Core-Auth: $GZ_CORE_SHARED_SECRET" \
+     "http://127.0.0.1:8001/api/scheduler/alert-checks?user_id=<uid>"           # Trip
+   # bzw. /api/scheduler/compare-alert-checks?user_id=<uid>                      # Ortsvergleich
+   ```
+
+5. **Prüfen:** Alarm-Mail im Stalwart-Test-Postfach und Eintrag im Alarm-Protokoll des Kontos
+   (erkannte Änderung = gesetztes Delta).
+6. **Gegenprobe:** Anker mit Delta 0 setzen und erneut auslösen ⇒ kein Alarm (Lauf-Log
+   `no_significant_changes`, keine Mail).
+
+`reset` ist standardmäßig `true` und setzt Sperrzeit, Melde-Gedächtnis und Tageszähler des Ziels
+zurück, damit mehrere Durchgänge hintereinander möglich sind; mit `"reset": false` bleibt der
+Unterdrückungs-Zustand stehen (Prüfung der Unterdrückung).
+
+### Ampel-Befund: Delta allein genügt nicht immer
+
+Seit #2793 S2b bewerten Böe, Niederschlag, Temperatur, Wind, Neuschnee, Sicht und Gewitter die
+**Profil-Ampel** (Farbwechsel) statt eines Zahlen-Deltas. Gemessen: frisch 30 km/h Böe gegen einen
+Anker von −10 km/h ist in der Vorlagen-Ampel grün → grün, Delta 40 löst dort **keinen** Alarm aus.
+Für einen sicheren Alarm deshalb entweder
+
+- eine **Delta-Logik-Metrik** wählen (z. B. `freezing_level_m`, `cape_max_jkg`), Delta mindestens
+  doppelte Schwelle, oder
+- ein Delta wählen, das zwischen Anker und frischem Wert eine **Farbgrenze der Ampel** des Trips
+  bzw. Vergleichs überquert (bzw. dem Prüfkonto eine passende Profil-Ampel geben).
+
+Die Faustregel „Delta ≥ 2× Schwelle“ allein reicht für Ampel-Metriken nicht.

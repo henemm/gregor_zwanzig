@@ -1,0 +1,5 @@
+('G3b Go user aus Body (Strip aus + Body zuerst)', 'GEFANGEN', '--- FAIL: TestStagingWeatherAnchorNutzerStammtNurAusDerSitzung (0.00s)')
+('G2', 'GEFANGEN', '--- FAIL: TestStagingWeatherAnchorFremdeIdLiefert404 (0.00s) --- FAIL: TestStagingWeatherAnchorTripNichtAktivLiefert409 (0.00s) --- FAIL: TestStagingWeatherAnchorFehlfaelleLiefern400MitKennung (0.02s)')
+('G4', 'GEFANGEN', '--- FAIL: TestStagingWeatherAnchorNutzerStammtNurAusDerSitzung (0.00s)')
+('G5', 'GEFANGEN', '--- FAIL: TestStagingWeatherAnchorToterCoreLiefert502CoreUnavailable (0.01s)')
+('G7', 'GEFANGEN', '--- FAIL: TestStagingWeatherAnchorIstInProduktionslageNichtRegistriert (0.01s)')

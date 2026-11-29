@@ -1,0 +1,17 @@
+ok  	github.com/henemm/gregor-api/internal/config	0.009s
+ok  	github.com/henemm/gregor-api/internal/coreauth	0.007s
+ok  	github.com/henemm/gregor-api/internal/egress	0.005s
+ok  	github.com/henemm/gregor-api/internal/fsmode	0.007s
+ok  	github.com/henemm/gregor-api/internal/handler	140.525s
+ok  	github.com/henemm/gregor-api/internal/i18n	0.145s
+ok  	github.com/henemm/gregor-api/internal/mail	0.244s
+ok  	github.com/henemm/gregor-api/internal/mcp	1.277s
+ok  	github.com/henemm/gregor-api/internal/middleware	0.637s
+ok  	github.com/henemm/gregor-api/internal/model	0.017s
+ok  	github.com/henemm/gregor-api/internal/notify	0.009s
+ok  	github.com/henemm/gregor-api/internal/provider/fixture	0.018s
+ok  	github.com/henemm/gregor-api/internal/provider/openmeteo	0.950s
+ok  	github.com/henemm/gregor-api/internal/resolver	1.082s
+ok  	github.com/henemm/gregor-api/internal/router	6.449s
+ok  	github.com/henemm/gregor-api/internal/scheduler	19.533s
+ok  	github.com/henemm/gregor-api/internal/store	3.276s

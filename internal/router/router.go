@@ -195,6 +195,8 @@ func New(deps Deps) chi.Router {
 		r.Post("/api/auth/sms/staging-code", handler.StagingSmsCodeHandler(deps.Store))
 		// Issue #2423 — Tarif/SMS-Tageszaehler des EIGENEN Kontos setzen.
 		r.Post("/api/auth/staging-seed", handler.StagingSeedHandler(deps.Store, *deps.Config))
+		// Issue #2244 — Wetter-Anker des EIGENEN Kontos fuer echte Alarm-Laeufe.
+		r.Post("/api/auth/staging-weather-anchor", handler.StagingWeatherAnchorHandler(*deps.Config))
 	}
 	r.Put("/api/auth/password", handler.ChangePasswordHandler(deps.Store, bcrypt.DefaultCost, deps.Config.SessionSecret, deps.Config.PublicHost))
 	// Issue #1071 — Level-Änderungs-Antrag (authentifiziert, NICHT in Public-Allowlist)

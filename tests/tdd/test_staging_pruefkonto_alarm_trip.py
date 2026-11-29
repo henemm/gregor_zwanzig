@@ -125,3 +125,56 @@ def test_ac10_lauf_an_spaeterem_tag_frischt_auf_ohne_duplikate_und_laesst_bestan
     )
     assert _daten(server)["trips"][GR221_ID] == gr221_vorher, "AC-10: Trip gz2967-gr221-mallorca veraendert"
     assert _muensterland(server) == muenster_vorher, "AC-10: Preset Münsterland veraendert"
+
+
+def _alarm_lauf(trip) -> tuple[bool, list]:
+    """Echte Alarm-Entscheidung der Produktion (``TripAlertService.
+    check_and_send_alerts``) mit einer starken Boeen-Verschaerfung 5 -> 90 km/h;
+    Zustellung ueber die ``mail_sink``-Naht statt SMTP."""
+    from services.trip_alert import TripAlertService
+    from tests.helpers.alert_log_fixtures import settings_email_only, weather
+
+    mails: list = []
+    gesendet = TripAlertService(
+        settings=settings_email_only(), user_id=f"tdd-2244-seed-{TAG.isoformat()}",
+        mail_sink=lambda subject, body: mails.append((subject, body)),
+    ).check_and_send_alerts(
+        trip, [weather(1, gust_max_kmh=5.0)], fresh_weather=[weather(1, gust_max_kmh=90.0)],
+    )
+    return gesendet, mails
+
+
+def test_ac10_f001_seed_alarm_trip_ist_fuer_den_echten_alarmlauf_alarmfaehig(fake):
+    """AC-10 / F001: GIVEN der vom Seed angelegte Alarm-Pruef-Trip (so, wie der
+    Go-Store ihn haelt, ueber den Produktions-Parser geladen) / WHEN die echte
+    Alarm-Entscheidung eine starke Verschaerfung sieht / THEN wird ein Alarm
+    zugestellt -- der Trip hat KEINE andere Alarmquelle (keine Regeln, kein
+    Preset, keine Stufen), seine Alarmfaehigkeit haengt also allein an dem,
+    was der Seed schreibt. Gegenprobe: derselbe Trip mit abgeschaltetem
+    ``alert_on_changes`` alarmiert nicht (der Test misst die Seed-Einstellung)."""
+    from app.loader import load_trip_from_dict
+    from tests.helpers.briefing_zeiten import briefing_zeiten_fuer_trip
+
+    mod = _modul()
+    server, env = fake
+    assert _lauf_am(mod, server, env, TAG) == 0
+    alarm = _alarm_trips(server)
+    assert len(alarm) == 1, f"Fixtur-Schutz: genau ein Alarm-Pruef-Trip erwartet, {sorted(alarm)}"
+    trip = load_trip_from_dict(copy.deepcopy(next(iter(alarm.values()))))
+    # Vorbedingung, keine Zusicherung: Briefing-Zeiten ausserhalb des
+    # 60-Minuten-Vorlaufs (#1594), sonst haengt das Ergebnis an der Wanduhr.
+    trip.report_config.morning_time, trip.report_config.evening_time = briefing_zeiten_fuer_trip(trip)
+
+    gesendet, mails = _alarm_lauf(trip)
+
+    assert gesendet and mails, (
+        "AC-10 / F001: der Seed-Alarm-Trip muss fuer den echten Abweichungs-Alarm "
+        f"alarmfaehig sein (report_config={trip.report_config})"
+    )
+
+    gegenprobe = copy.deepcopy(trip)
+    gegenprobe.report_config.alert_on_changes = False
+    assert _alarm_lauf(gegenprobe) == (False, []), (
+        "Fixtur-Schutz: ohne alert_on_changes darf der Trip nicht alarmieren -- "
+        "sonst misst dieser Test nicht die Seed-Einstellung"
+    )

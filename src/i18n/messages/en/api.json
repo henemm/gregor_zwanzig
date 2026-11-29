@@ -58,5 +58,10 @@
   "api.skala.wolken.heiter": "mostly clear",
   "api.skala.wolken.wolkig": "partly cloudy",
   "api.skala.wolken.stark_bewoelkt": "mostly cloudy",
-  "api.skala.wolken.bedeckt": "overcast"
+  "api.skala.wolken.bedeckt": "overcast",
+  "api.fehler.invalid_surface": "Unknown surface '{surface}', allowed are trip and compare",
+  "api.fehler.location_id_required": "A location comparison needs a location_id",
+  "api.fehler.unknown_metric": "Unknown metric {metric} in deltas, allowed are: {erlaubt}",
+  "api.fehler.invalid_delta": "The delta for {metric} is not a finite number",
+  "api.fehler.trip_not_active_today": "Trip '{trip_id}' has no stage today ({datum})"
 }

@@ -240,6 +240,7 @@ Fehlerantworten der Go-API, die über `handler.WriteError`/`WriteErrorWith` lauf
 | `/api/auth/sms/resend` | POST (Issue #2406 — stellt den Bestätigungscode für die ausstehende Nummer erneut zu; Mengenbremse 3/h je Nutzer, sonst 429 mit `Retry-After`) |
 | `/api/auth/sms/staging-code` | POST (nur `GZ_ENV=staging`, sonst nicht registriert → 404; liefert den Klartext-Code der angemeldeten Sitzung, ignoriert den Body) |
 | `/api/auth/staging-seed` | POST (Issue #2423 — nur `GZ_ENV=staging`, sonst nicht registriert → 404; setzt für das EIGENE Konto `tier` (`free`/`standard`/`premium`) und/oder `sms`/`premium_sms` (Ganzzahl 0..1000, Tageszähler); Nutzerfelder im Body werden ignoriert; 400 `nothing_to_set`/`validation_error`, 502 `core_unavailable`; Antwort `{tier, sms, premium_sms}`. Intern: Python `POST /api/_internal/sms/seed-daily-usage`, ebenfalls nur bei `GZ_ENV=staging`) |
+| `/api/auth/staging-weather-anchor` | POST (Issue #2244 — nur `GZ_ENV=staging`, sonst nicht registriert → 404; anmeldepflichtig (401 ohne Sitzung); setzt für das EIGENE Konto einen Wetter-Anker = frische Werte − Delta, damit der echte Alarm-Lauf (`/api/scheduler/alert-checks` bzw. `/compare-alert-checks`) deterministisch auslöst. Body `{surface: "trip"\|"compare", entity_id, location_id (Pflicht bei compare), deltas: {<Summary-Feld>: Zahl}, reset (Default true)}`; erlaubte Felder: `gust_max_kmh`, `precip_sum_mm`, `temp_min_c`, `temp_max_c`, `thunder_level_max` (Stufe als Ordinalzahl 0..3), `freezing_level_m`, `snow_new_sum_cm`, `cape_max_jkg`, `visibility_min_m`. Nutzerfelder im Body (`user_id`, `username`) werden entfernt. Antwort 200 `{surface, entity_id, target_date, fresh, anchor, reset: {throttle, alert_state, daily_count}, warnings: [quiet_hours_active\|briefing_due\|trip_paused\|preset_muted]}`; `fresh`/`anchor` beim Trip = Wert des ersten Segments. 400 `invalid_surface`/`location_id_required`/`unknown_metric`/`invalid_delta`, 404 fremde/unbekannte ID, 409 `trip_not_active_today`, 502 `core_unavailable`. Intern: Python `POST /api/_internal/staging/weather-anchor?user_id=…`, Laufzeitprüfung exakt `GZ_ENV == "staging"`, sonst 404) |
 | `/api/auth/sms/verify` | POST (Issue #2406 — löst den Code ein; erst danach wandert die Nummer nach `sms_to`) |
 | `/api/auth/telegram-link` | GET |
 | `/api/auth/telegram-status` | GET |
@@ -312,7 +313,9 @@ Fehlerantworten der Go-API, die über `handler.WriteError`/`WriteErrorWith` lauf
 (Stand 2026-10-08: 101 Pfade, 123 Routen-Registrierungen; #2439 fügt die zwei Webhook-Pfade
 `/api/webhooks/sms/{secret}` und `/api/webhooks/mail/{secret}` hinzu, nicht neu nachgezählt; nachgezählt per `chi.Walk` und
 Router-Quelltext; davon 4 Pfade/4 Registrierungen nur bei `GZ_ENV=staging`, ohne sie
-97 Pfade/119 Registrierungen — #2155 S2 fügt `GET /api/scheduler/status/me`
+97 Pfade/119 Registrierungen; #2244 fügt den fünften Staging-Pfad
+`/api/auth/staging-weather-anchor` hinzu (seither 5 Pfade/5 Registrierungen nur bei
+`GZ_ENV=staging`) — #2155 S2 fügt `GET /api/scheduler/status/me`
 hinzu, #2155 S3 die drei Pfade unter `/api/admin/users`; #2519 ergänzt `/api/admin/invites`,
 `/api/admin/invites/{id}/revoke` und `/api/auth/invite/check`; #2218 Scheibe C die vier
 Admin-Trigger `radar-alert-checks`, `compare-alert-checks`, `compare-radar-alert-checks`,
