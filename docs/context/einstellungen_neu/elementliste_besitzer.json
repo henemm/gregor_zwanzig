@@ -1157,6 +1157,68 @@
 			"muster": "Port d'And D{zahl}/{zahl} W{zahl}@{zahl}({zahl}@{zahl}) G{zahl}@{zahl}({zahl}@{zahl}) PR{zahl}%@{zahl} R{zahl}@{zahl} TF- FN{zahl} FD{zahl}/{zahl} TH:L@{zahl}(M@{zahl}) TH+:- VS- FZ{zahl}@{zahl} UV{zahl}@{zahl}({zahl}@{zahl}) SL{zahl} CL:SCT@{zahl} N{zahl}",
 			"grund": "ganze SMS-Beispielzeile in „Was steht wo“: Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab (Etappe, Metrik-Reihenfolge und Werte des Prüf-Trips); {zahl} erklärt nur Zahlen — #3439: von Besitzer #3258 (geschlossen) in eine Ausnahme umgewandelt",
 			"spec": "docs/specs/modules/feat_3258_sms_kuerzel_legende.md AC-3"
+		},
+		{
+			"ctx": "trip",
+			"reiter": "etappen",
+			"text": "Karte & Höhenprofil",
+			"grund": "Freigabe #3527 (Abnahme #3009): Handy-Etappen als Einzelkarten mit Datum/Uhrzeit, Ziehgriff, „+ Etappe“, Desktop-Hinweis und Eyebrow bleiben (PO-Entscheid F5); Mockup Fassung 4 hat keine eigene Handy-Ausprägung der Etappen",
+			"spec": "docs/specs/modules/mobile_stages_tab_listen_only.md F5"
+		},
+		{
+			"ctx": "trip",
+			"reiter": "etappen",
+			"text": "Map & elevation profile",
+			"grund": "Freigabe #3527 (Abnahme #3009): Handy-Etappen als Einzelkarten mit Desktop-Hinweis (EN-Lauf) bleiben (PO-Entscheid F5); Mockup Fassung 4 hat keine eigene Handy-Ausprägung der Etappen",
+			"spec": "docs/specs/modules/mobile_stages_tab_listen_only.md F5"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "orte",
+			"text": "ziehen zum Sortieren",
+			"grund": "Freigabe #3530 (Abnahme #3009): Ziehgriff der Orte-Liste bleibt textlos mit aria-label; er ist der einzige Tastaturweg zum Sortieren (Leertaste/Pfeile, WCAG 2.1.1)",
+			"spec": "docs/specs/modules/feat_3007_etappen_orte_listen.md AC-8"
+		},
+		{
+			"reiter": "wetter",
+			"text": "gelb",
+			"grund": "Freigabe #3528 (Abnahme #3009): Ampel-Gelb bleibt das Token --g-ampel-gelb #b98100 statt Mockup-Gelb #d69500 (nur 2,6:1 auf Weiß, unter 3:1 für Grafik; WCAG-AA)",
+			"spec": "docs/specs/modules/feat_2913_s3_bausteine.md AC-11"
+		},
+		{
+			"reiter": "wetter",
+			"text": "grün",
+			"grund": "Freigabe #3528 (Abnahme #3009): Ampel-Leiste teilt die Felder nach den Grenzen der Metrik (Variante B) statt nach der festen Mockup-Skala je Metrik; keine Frontend-Kopie fester Skalen",
+			"spec": "docs/specs/modules/feat_2794_s3a_teil3_wetter.md §4"
+		},
+		{
+			"reiter": "wetter",
+			"text": "Nicht im Briefing:",
+			"grund": "Freigabe #3528 (Abnahme #3009): „Nicht im Briefing“ hat den Kartenhintergrund wie im Mockup, der Chip-Zeilenabstand bleibt aber 18px statt des engeren Mockup-Abstands, damit sich die 44px-Trefferflächen der 26px-Chips umbrochener Zeilen nicht überlappen (Touch-Ziele)",
+			"spec": "docs/specs/modules/feat_2794_s3a_teil3_wetter.md AC-40"
+		},
+		{
+			"reiter": "wetter",
+			"text": "Not in the briefing:",
+			"grund": "Freigabe #3528 (Abnahme #3009, EN-Lauf): Chip-Zeilenabstand von „Not in the briefing“ bleibt 18px statt des engeren Mockup-Abstands, damit sich die 44px-Trefferflächen der 26px-Chips umbrochener Zeilen nicht überlappen (Touch-Ziele)",
+			"spec": "docs/specs/modules/feat_2794_s3a_teil3_wetter.md AC-40"
+		},
+		{
+			"reiter": "zustellung",
+			"text": "–",
+			"grund": "Freigabe #3529 (Abnahme #3009): Dringlichkeit zeigt „–“, wenn der Kanal nicht verbunden oder der Alarm aus ist (Mockup selbst: Wahl nur bei Alarm an und verbundenem Kanal)",
+			"spec": "docs/specs/modules/feat_2795_s3b_teil1_zustellung.md AC-17"
+		},
+		{
+			"ctx": "orte",
+			"text": "Orte",
+			"grund": "Freigabe #3529 (Abnahme #3009): Oberzeile eines Orts-Vergleichs lautet „Orte · Region“, ohne Region nur „Orte“ (Region ist ein Nutzerfeld); „Tecklenburg“ im Mockup ist Platzhalter, der Ortsname stünde doppelt zum Titel",
+			"spec": "docs/specs/modules/fix_3438_wetter_ganzseite.md Punkt 2c"
+		},
+		{
+			"text": "✎",
+			"grund": "Freigabe #3529 (Abnahme #3009): Stift als Linien-Symbol aus dem gemeinsamen Icon-Baustein statt Zeichen „✎“, gleiche Bedeutung; die Beschriftungen „Name bearbeiten“/„Region bearbeiten“ stehen im Soll (fix_3438 AC-3/AC-10) und brauchen keine Ausnahme",
+			"spec": "docs/specs/modules/feat_3527_optik_paket.md AC-19"
 		}
 	]
 }

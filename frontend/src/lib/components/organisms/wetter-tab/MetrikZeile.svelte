@@ -136,8 +136,10 @@
 		flex-direction: column;
 		min-width: 0;
 	}
+	/* #3528 (Mockup `.mr .nm b`): Name 14,5px/600, auch am Handy. */
 	.wt-name b {
-		font-size: var(--g-size-14px);
+		font-size: var(--g-size-14-5px);
+		font-weight: 600;
 		color: var(--g-ink);
 	}
 	.wt-name small,

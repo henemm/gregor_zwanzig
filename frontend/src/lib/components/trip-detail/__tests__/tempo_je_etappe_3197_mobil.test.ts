@@ -88,7 +88,7 @@ describe('#3197 mobil: Gehzeit, Kennzeichen und „Tempo ändern" in StageCardM'
 		const [karte] = mitTestid(k2, 'tempo-karte');
 		assert.ok(karte, 'S2: Tempo-Karte fehlt');
 		for (const f of ['fuss', 'rad', 'mtb', 'ski']) assert.equal(mitTestid(karte, `tempo-fortbewegung-${f}`).length, 0, `Chip ${f} sichtbar`);
-		assert.equal(mitTestid(karte, 'tempo-grundtempo')[0]?.attrs.value, '3');
+		assert.equal(mitTestid(karte, 'tempo-grundtempo')[0]?.attrs.value, '3,0'); // #3527: sprachrichtig (DE)
 		const zurueck = mitTestid(karte, 'tempo-trip-verwenden');
 		assert.equal(zurueck.length, 1, 'Knopf „Trip-Tempo verwenden" fehlt');
 		assert.equal(text(zurueck[0]), 'Trip-Tempo verwenden');

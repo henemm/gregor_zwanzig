@@ -200,8 +200,9 @@
 		color: var(--g-ink);
 		font-size: var(--g-size-14px);
 		font-weight: 600;
-		hyphens: auto;
-		overflow-wrap: anywhere;
+		/* #3528: Metrikname nie an Silben getrennt; nur ein Wort, länger als die Spalte, bricht um. */
+		hyphens: manual;
+		overflow-wrap: break-word;
 	}
 	.et-name small {
 		display: block;
@@ -348,8 +349,22 @@
 			column-gap: var(--g-size-2px);
 			padding-block: var(--g-s-1);
 		}
+		/* #3528 (Mockup `.kx.s4` am Handy): vier Stellen mit festen Spalten 50 | 50 | 36 | 50. */
+		.et[data-stellen='4'] .et-raster {
+			grid-template-columns: var(--g-size-14px) minmax(0, 1fr) var(--g-size-50px) var(--g-size-50px) var(--g-size-36px) var(--g-size-50px) !important;
+			column-gap: var(--g-size-5px);
+		}
+		/* #3528 (Mockup `.kx.s5` am Handy, Orte): fünf Stellen mit festen Spalten 45 | 45 | 44 | 45 | 45.
+		   Die dritte Spalte ist im Mockup 32 px; dort trägt sie aber bedienbare Haken, und deren
+		   44-px-Tippfläche würde bei 3 px Abstand in die Nachbarspalten ragen (ET-8). Deshalb 44 px. */
+		.et[data-stellen='5'] .et-raster {
+			grid-template-columns: var(--g-size-14px) minmax(0, 1fr) var(--g-size-45px) var(--g-size-45px) var(--g-tap-min) var(--g-size-45px) var(--g-size-45px) !important;
+			gap: var(--g-s-1) var(--g-size-3px);
+		}
+		/* #3528 (Mockup `.kxh` 9,5px): Spaltenköpfe am Handy. */
 		.et-kopf {
 			padding-block: var(--g-s-2);
+			font-size: var(--g-size-9-5px);
 		}
 		/* Kurztitel bleiben einzeilig und mittig über ihrer Spalte (bis etwa acht Zeichen). */
 		.et-kopfzelle {
@@ -357,8 +372,9 @@
 			justify-content: center;
 			white-space: nowrap;
 		}
+		/* #3528 (Mockup `.kn` 13,5px). */
 		.et-name {
-			font-size: var(--g-size-13px);
+			font-size: var(--g-size-13-5px);
 		}
 		/* Haken und Knopf rücken optisch zusammen, ihre Tippflächen bleiben getrennt je 44 px. */
 		.et-zelle:has(:global([data-slot='roh-einfach'])) :global([data-slot='haken']) {

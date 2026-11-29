@@ -55,13 +55,14 @@ describe('#2119 Etappen-Kachel: GPX-Track-Distanz', () => {
 		assert.match(desktop(VERMESSEN), /17\.5\s*km/);
 	});
 
+	// #3527: die mobile Kachel formatiert sprachrichtig (Standard-Locale DE: Dezimalkomma).
 	test('AC-2: mobile Kachel zeigt dieselbe Track-Distanz wie die Desktop-Kachel', () => {
-		assert.match(mobil(VERMESSEN), /17\.5\s*km/);
+		assert.match(mobil(VERMESSEN), /17,5\s*km/);
 	});
 
 	test('AC-3: ohne Messwerte weiterhin Naeherungs-Distanz (beide Kacheln)', () => {
 		assert.match(desktop(OHNE_MESSUNG), /\d+\.\d\s*km/);
-		assert.match(mobil(OHNE_MESSUNG), /\d+\.\d\s*km/);
+		assert.match(mobil(OHNE_MESSUNG), /\d+,\d\s*km/);
 	});
 
 	test('AC-3: unter 2 Wegpunkten keine km-Angabe (beide Kacheln)', () => {

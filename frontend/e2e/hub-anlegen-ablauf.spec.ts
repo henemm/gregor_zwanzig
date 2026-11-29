@@ -113,7 +113,7 @@ const AN_SEL: Record<
 		erwarteProfil: async (page) => {
 			const karte = page.locator('.tn-desktop');
 			await expect(karte.getByTestId('tempo-fortbewegung-ski')).toHaveAttribute('aria-pressed', 'true');
-			await expect(karte.getByTestId('tempo-grundtempo')).toHaveValue('3');
+			await expect(karte.getByTestId('tempo-grundtempo')).toHaveValue('3,0'); // #3527: sprachrichtig (DE)
 		}
 	},
 	vergleich: {

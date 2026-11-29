@@ -29,7 +29,6 @@
 	"bausteine.wordmark.caption": "V0.20 · Weather briefing",
 	"bausteine.etappe.pausentag": "Rest day",
 	"bausteine.etappe.pause": "Rest",
-	"bausteine.etappe.km": "{km} km",
 	"bausteine.etappe.wegpunkte": "{anzahl} WP",
 	"bausteine.etappe.hoehe": "{hoehe} m",
 	"bausteine.etappe.eta": "ETA {zeit}",
