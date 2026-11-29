@@ -23,4 +23,4 @@ Was wurde konkret beschlossen? In klaren Aussagesätzen ("Wir verwenden X", "Y w
 
 - **Positiv:** Was wird dadurch besser/einfacher.
 - **Negativ / Preis:** Was wird dadurch schwerer, welche Schulden entstehen.
-- **Folgepflichten:** Was muss dauerhaft beachtet werden, damit die Entscheidung trägt.
+- **Folgepflichten:** Was muss dauerhaft beachtet werden, damit die Entscheidung trägt. Offener Auftrag ⇒ Issue `#NNNN` nennen; sonst `*Stand: Dauerregel|erledigt|gegenstandslos — …*` (Pflicht, `tests/test_adr_index_drift.py`).

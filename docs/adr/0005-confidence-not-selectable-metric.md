@@ -43,6 +43,7 @@ Spalte, keine Vorschau-Werte).
   Render-Ignorierung für Alt-Trips) muss dauerhaft bestehen bleiben.
 - **Folgepflichten:** **PO-Entscheidung, final.** Kein Fix und kein Feature darf `confidence` wieder
   selektierbar machen. Bei Berührung der Metrik-Auswahl ist diese Regel zu prüfen.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*
 - **Vertrags-Umfang, nachgewiesen durch den zweiten Fall (#1585, 2026-08-10):** Bei der
   `confidence`-Erstimplementierung (#710/#715) deckte `selectable=False` nur `GET /api/metrics`
   und die Render-Ignorierung ab. Issue #1585 (CAPE als zweite `selectable=False`-Metrik) zeigte,

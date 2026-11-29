@@ -120,3 +120,4 @@ im Text verlangt).
   `radar_alert_mail_validator.py`), wird bei künftigen Umbauten **additiv
   erweitert**, nie durch Streichen bestehender Formen „gelockert" —
   Präzedenzfall bereits in A1 (`_SEGMENT_RE`).
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

@@ -84,3 +84,4 @@ Schwächen, die einzeln klein, zusammen aber relevant sind:
   der Reverse-Proxy reicht `Origin` unverändert durch. Neue Browser-Ursprünge (zweite
   Domain) gehören in `GZ_PUBLIC_HOST`/`GZ_WEBAUTHN_RP_ORIGINS`. Ein Testkonto in Produktion
   entsteht nur über eine Admin-Sitzung.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

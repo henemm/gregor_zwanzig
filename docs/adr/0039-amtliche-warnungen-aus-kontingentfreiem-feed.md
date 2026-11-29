@@ -59,3 +59,4 @@ Der EDR-Apparat bleibt vorerst als Code erhalten, weil der ausstehende Äquivale
   2. **Die Absicherung dagegen darf keinen Daueralarm erzeugen.** Ein Wächter, der an guten Tagen anschlägt, wird abgeschaltet und schützt dann gar nicht mehr — Prüfungen auf beschädigte Daten greifen erst **nach** der Zonenfilterung.
   3. **Der Äquivalenznachweis ist nachzuziehen** (zeitgleiche Aufzeichnung beider Wege je Land). Bis dahin tragen die Gate-Tests eine Markierung, die sich meldet, sobald sie bestehen.
   4. Ein Wechsel zurück oder auf einen weiteren Bezugsweg erfordert ein neues ADR.
+  - *Stand: erledigt (Punkt 3, #2266, Kern-Test `tests/tdd/test_meteoalarm_feed_aequivalenz_snapshots.py`); Punkte 1, 2, 4 Dauerregel.*

@@ -52,3 +52,4 @@ keine Begründung.
   auf den laufenden Job warten; Fallback-Poll bleibt vorerst `*/5`.
 - **Folgepflichten:** neue Eingangskanäle dieser Art folgen „Push weckt, Poll bleibt Wahrheit“;
   eine spätere Absenkung des Poll-Intervalls ist eine eigene Entscheidung nach Prod-Beleg.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

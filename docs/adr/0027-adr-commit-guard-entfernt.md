@@ -53,3 +53,4 @@ hinfällig.
   flächen in der Praxis über Specs laufen.
 - **Folgepflicht:** Eine Wiedereinführung eines Commit-Zeit-ADR-Gates erfordert
   ein neues ADR (das dieses hier ablöst) samt Fang-Nachweis.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

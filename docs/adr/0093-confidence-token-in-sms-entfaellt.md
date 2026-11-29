@@ -48,3 +48,4 @@ aber weiter. Das war eine stille Rücknahme: Die Regel „Abweichung ⇒ neues A
 - **Folgepflichten:** Specs, die das Token noch als Soll führen, sind veraltet
   (`forecast_confidence.md`, `warn_unavailable_hint.md`, Doku-Audit 2026-10 Punkt 4). Eine
   Wiedereinführung braucht ein neues ADR.
+  *Stand: erledigt — `forecast_confidence.md` und `warn_unavailable_hint.md` tragen den Abgelöst-Vermerk (#2233); Wiedereinführungs-Satz Dauerregel.*

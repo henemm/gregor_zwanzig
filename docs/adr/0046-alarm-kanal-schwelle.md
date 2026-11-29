@@ -107,6 +107,7 @@ gilt jetzt die Startschwelle „gering" statt der vormals festen Stufe 3.
   Radar-Inline-Kopie), muss die Schwelle ebenfalls anwenden — sonst bleibt sie
   für den betroffenen Alarm-Typ wirkungslos, ohne dass der Nutzer das sieht
   (das exakte Risiko, das die Radar-Inline-Kopie in dieser Scheibe war).
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*
 - **Scope dieser Scheibe (S3b-2a):** nur Trips. Der Ortsvergleich hat noch
   kein Pendant zum Datenfeld und folgt als S3b-2b — bis dahin ändert sich am
   Ortsvergleich nichts.

@@ -79,3 +79,4 @@ es, und `SaveUser` verschluckte es bei jedem Speichern.
   Schichten. ADR-0028 bleibt in Kraft; nur seine Known Limitation ist abgelöst.
   `docs/specs/modules/password_reset_mail.md` (Known Limitation „IsTestUser
   substring match") ist mit diesem ADR revidiert.
+  *Stand: erledigt (Spec-Revision `password_reset_mail.md`); Rest Dauerregel.*

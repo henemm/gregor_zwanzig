@@ -61,3 +61,4 @@ CAPE, Schneefallgrenze, Neuschnee, Schneehöhe, Sicht, UV) bleiben unverändert.
   erhalten, wenn die Metrik **eigenständig entscheidungsrelevant** für Wanderentscheidungen
   ist — nicht wenn sie Vorbote einer bereits abgedeckten Größe ist. Bei Berührung von
   `metric_catalog.py` oder `alert_preset.py` ist diese Regel zu prüfen.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

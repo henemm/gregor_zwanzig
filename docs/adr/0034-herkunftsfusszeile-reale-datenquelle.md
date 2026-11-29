@@ -62,3 +62,4 @@ verbaut.
 - **Folgepflichten:** Echtes per-Event-Provider-Tracking für Abweichungs-Alarme
   erfordert eine `AlertMessage`-Modelländerung (additives Feld analog
   `location_label`/`cooldown_display`) — eigenes Issue, nicht Teil dieses ADRs.
+  *Stand: Dauerregel — bedingte Vorgabe für den Fall, dass Per-Event-Herkunft gebraucht wird; kein offener Auftrag.*

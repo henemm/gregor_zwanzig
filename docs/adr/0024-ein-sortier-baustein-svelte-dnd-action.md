@@ -133,6 +133,7 @@ Nicht-Teilung eine dokumentierte Begründung.
   - Der Griff bleibt ein `<span role="button">`. Wird er je zu einem `<button>`, fällt der
     Tastatur-Pfad still aus (`keyboardAction.js:178`) — ohne dass ein Test es merkt, solange
     keiner den Tastatur-Pfad prüft. AC-4 ist genau dieser Test.
+  - *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*
 
 ## Changelog
 
