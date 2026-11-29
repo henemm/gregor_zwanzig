@@ -26,6 +26,7 @@ from tests.tdd._einstellung_gleich_mail_trip_fixtures import (
     mail_teile, render_trip_mit_ausblick, trip_json,
 )
 from tests.helpers.transport_mitschrift import aufzeichner_installieren
+from tests.helpers.mail_zeitstempel import ist_erstellt_zeile
 
 #: Grundauswahl in einer Folge ungleich der Katalogfolge.
 FOLGE = ["gust", "precipitation", "temperature", "wind"]
@@ -92,7 +93,7 @@ SCHALTER = ("show_outlook", "show_stage_stats", "show_yesterday_comparison")
 
 
 def _ohne_zeitstempel(text: str) -> str:
-    return "\n".join(z for z in text.splitlines() if not z.startswith("Generated:"))
+    return "\n".join(z for z in text.splitlines() if not ist_erstellt_zeile(z))
 
 
 @pytest.mark.parametrize("lang", ["de", "en"])

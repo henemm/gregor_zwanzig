@@ -179,10 +179,12 @@ def _build_seg_weather(
 # datetime.now()). Dieser ist bewusst nicht-deterministisch und kein
 # Renderer-Inhalt; fuer den Bit-Vergleich wird er auf einen festen Platzhalter
 # normalisiert (Test-seitig, kein Prod-Verhalten). Issue #355.
+# #3074: Praefix aus dem Katalog, DE "Erstellt:" / EN "Generated:"; das
+# Praefix bleibt erhalten (DE-Golden mit EN-Fuss waere sonst still gleich).
 _GENERATED_RE = re.compile(
-    r"^Generated: \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC", flags=re.MULTILINE
+    r"^(Generated|Erstellt): \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC", flags=re.MULTILINE
 )
-_GENERATED_PLACEHOLDER = "Generated: <TIMESTAMP> UTC"
+_GENERATED_PLACEHOLDER = r"\1: <TIMESTAMP> UTC"
 
 
 def _normalize(text: str) -> str:

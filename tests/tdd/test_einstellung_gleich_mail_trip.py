@@ -38,6 +38,7 @@ from tests.helpers.einstellung_gleich_mail_trip import (
     soll_grundauswahl, soll_stundenformen, soll_stundenspalten, stundenformen_genau,
 )
 from tests.helpers.transport_mitschrift import aufzeichner_installieren
+from tests.helpers.mail_zeitstempel import ist_erstellt_zeile
 from tests.tdd._einstellung_gleich_mail_trip_fixtures import (
     AUSBLICK_TAGE, BASIS_KATALOG, STAGE_NAME, eml_aus_mitschrift, mail_sendung, mail_teile,
     metrik_eintraege, render_trip_mit_ausblick, trip_json,
@@ -597,7 +598,7 @@ _SCHALTER = {
 
 
 def _zeilen(text: str) -> list[str]:
-    return [z for z in text.splitlines() if z.strip() and not z.startswith("Generated:")]
+    return [z for z in text.splitlines() if z.strip() and not ist_erstellt_zeile(z)]
 
 
 @pytest.mark.parametrize("fall", _faelle("test_ac9_zusatzblock_aus"))

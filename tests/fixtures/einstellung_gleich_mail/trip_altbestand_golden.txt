@@ -67,6 +67,6 @@ Mi  Etappe 3                   Temp 15/15  Wind 20 km/h  Gust 45 km/h  WDir 250 
 Einheiten: Temp °C · Wind, Gust km/h · WDir ° · Rain mm · Rain%, Cloud %
 Spalten: Temp = Temperatur · Gust = Böen · WDir = Windrichtung · Rain = Niederschlag · Rain% = Regenwahrscheinlichkeit · Thdr = Gewitter · Cloud = Bewölkung
 ------------------------------------------------------------
-Generated: 2026-07-20 16:00 UTC
-Data: openmeteo (test)
+Erstellt: 2026-07-20 16:00 UTC
+Daten: openmeteo (test)
 Etappen-Briefing · Vollversion · openmeteo

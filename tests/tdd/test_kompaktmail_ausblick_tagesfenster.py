@@ -37,6 +37,7 @@ NACHWEISLICH entstehen muss, nicht nur behauptet werden darf.
 """
 from __future__ import annotations
 from tests.helpers.ampel_allgemein import AMPEL_ALLGEMEIN
+from tests.helpers.mail_zeitstempel import ist_erstellt_zeile
 
 import re
 import sys
@@ -159,7 +160,7 @@ def _mail(zeilen: list[dict], *, report_config: TripReportConfig | None = None,
 def _ohne_zeitstempel(text: str) -> str:
     """Blendet die einzige laufzeitabhaengige Zeile der Kompakt-Mail aus."""
     return "\n".join(
-        ln for ln in text.splitlines() if not ln.startswith("Generated:")
+        ln for ln in text.splitlines() if not ist_erstellt_zeile(ln)
     )
 
 

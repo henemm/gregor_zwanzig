@@ -167,7 +167,8 @@ def render_compact(
             guard_lines.append(stage_name)
         guard_lines.append("")
         guard_lines.append("-" * 40)
-        guard_lines.append(f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}")
+        guard_lines.append(t("mail.fusszeile.erstellt", lang,
+                             zeit=datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')))
         return _ascii("\n".join(guard_lines))
 
     lines: list[str] = []
@@ -315,9 +316,11 @@ def render_compact(
 
     # --- Footer ---
     lines.append("-" * 40)
-    lines.append(f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}")
+    lines.append(t("mail.fusszeile.erstellt", lang,
+                   zeit=datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')))
     model_name = segments[0].timeseries.meta.model if segments[0].timeseries else "n/a"
-    lines.append(f"Data: {segments[0].provider} ({model_name})")
+    lines.append(t("mail.fusszeile.daten", lang, provider=segments[0].provider,
+                   modell=model_name))
 
     # Issue #1492 S2b AC-2: Herkunfts-Vertretung war in der Kompakt-Mail
     # bisher gar nicht sichtbar (0 von 7 Ausgaben) — dieselben Zeilen wie in

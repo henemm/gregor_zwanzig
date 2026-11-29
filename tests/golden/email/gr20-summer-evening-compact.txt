@@ -14,6 +14,6 @@ GR20 E3
   Sonne 4.0h
 
 ----------------------------------------
-Generated: 2026-04-28 12:00 UTC
-Data: openmeteo (arome_france)
+Erstellt: 2026-04-28 12:00 UTC
+Daten: openmeteo (arome_france)
 Etappen-Briefing - Kompakt - openmeteo

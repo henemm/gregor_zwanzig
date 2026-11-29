@@ -682,8 +682,12 @@ def _check_compact_blocks(text: str, lang: str = "de", ueberblick: bool = True) 
     elif not ueberblick and pille in text:
         errors.append(f"SOLL: COMPACT: Block '{pille}' erscheint, obwohl die Grundauswahl "
                       "bewusst leer ist bzw. keine gewaehlte Groesse eine Kachel traegt")
-    if "----" not in text or "Generated:" not in text:
-        errors.append("COMPACT: Footer (Trennlinie + Generated:) fehlt")
+    # #3074: Fuss-Praefix in Mailsprache aus dem Katalog („Erstellt:" /
+    # „Generated:"), Teil vor dem Platzhalter {zeit}; am Zeilenanfang.
+    fuss = _ml().marker("mail.fusszeile.erstellt", lang, trenner="{").strip()
+    if "----" not in text or not re.search(
+            r"^" + re.escape(fuss) + r" ", text, re.MULTILINE):
+        errors.append(f"COMPACT: Footer (Trennlinie + {fuss}) fehlt")
     return errors
 
 

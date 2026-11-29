@@ -24,7 +24,9 @@ FORMATE = ["briefing_full_de.eml", "briefing_compact_de.eml"]
 @pytest.mark.parametrize("fixture", FORMATE)
 def test_ac4_englische_mail_mit_kopf_en_besteht(tmp_path, fixture):
     # #3047 AC-17: Kopfzeile ist Katalogtext (mail.kopf.bericht_evening).
-    eml = als_englisch(lade(fixture), SCHLUESSEL,
+    # #3074: Klartext-Fuss kommt aus dem Katalog (Erstellt:/Daten: -> Generated:/Data:).
+    eml = als_englisch(lade(fixture),
+                      SCHLUESSEL + ["mail.fusszeile.erstellt", "mail.fusszeile.daten"],
                       {"Metriken-Ueberblick": "Metrics overview",
                        "Abend-Briefing": "Evening Report"})
     lauf, _ = validator_lauf(tmp_path, VALIDATOR, eml)

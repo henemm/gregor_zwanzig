@@ -420,9 +420,11 @@ def render_plain(
     if column_legend_text:
         lines.append(column_legend_text)
     lines.append("-" * 60)
-    lines.append(f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}")
+    lines.append(t("mail.fusszeile.erstellt", lang,
+                   zeit=datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')))
     model_name = segments[0].timeseries.meta.model if segments[0].timeseries else "n/a"
-    lines.append(f"Data: {segments[0].provider} ({model_name})")
+    lines.append(t("mail.fusszeile.daten", lang, provider=segments[0].provider,
+                   modell=model_name))
     # Issue #1492 S2b: Herkunfts-Vertretung in Klartext, aus dem geteilten
     # Modul (R6) statt zweier gespiegelter Kopien hier und in html.py. Liefert
     # 0-2 Zeilen (Gewitter- und/oder Wetterzeile, R1) — der frueher hier
