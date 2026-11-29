@@ -618,9 +618,14 @@ _ORTE_KOPF = {"uebersicht": "vergleich.uebersicht.spalte_metrik",
               "stunden": "vergleich.stunden.zeit", "ausblick": "mail.ausblick.spalte_tag"}
 _ORTE_MINDEST = {"uebersicht": 3, "stunden": 24, "ausblick": 9}  # 3 Orte x 8 h / 3 Tage
 _PUNKT_RE = re.compile(r"border-radius:\s*50%;\s*background:\s*#[0-9a-fA-F]{6}")
-_EMOJI_KURZ_RE = re.compile(r":[a-z_]+:")
+_ORTE_MARKUP_RE = re.compile(r"border-radius|:[a-z_]+:|" + "|".join(_AMPEL_EMOJIS))
 _ORTE_ZAHL_RE = re.compile(r"(?:[NESWO]{1,3}\s?)?-?\d+(?:[.,]\d+)?\s?(?:km/h|mm|%)?(?:\s[NESWO]{1,3})?")
-_ORTE_WORT_RE = re.compile(r"[^\W\d_]+(?: [^\W\d_]+)*")
+_W_DE, _W_EN = {"schwach", "mäßig", "stark", "sehr stark"}, {"weak", "moderate", "strong", "very strong"}
+_ORTE_STUFEN = {  # Einfach-Klartext: erlaubte Wortstufen, von Hand abgeschrieben (ADR-0127 Nr. 5)
+    "de": {"wind": _W_DE, "gust": _W_DE, "precipitation": {"trocken", "leicht", "mäßig", "stark"},
+           "rain_probability": {"unwahrscheinlich", "möglich", "wahrscheinlich", "sehr wahrscheinlich"}},
+    "en": {"wind": _W_EN, "gust": _W_EN, "precipitation": {"dry", "light", "moderate", "heavy"},
+           "rain_probability": {"unlikely", "possible", "likely", "very likely"}}}
 _ORTE_CACHE: dict = {}
 
 
@@ -744,12 +749,9 @@ def test_orte_matrix_html_ampelpunkt_bzw_zahl(modus, lang, flaeche):
     """AC-1/AC-2: Einfach-HTML Ampelpunkt ohne Ziffer; Roh-HTML Zahl ohne Punkt."""
     html, _ = _orte_mail(modus, lang)
     zellen = _orte_lesen(html, flaeche, lang, html=True)
-    if modus == "einfach":
-        falsch = [(mid, t) for mid in _ORTE_METRIKEN for t, f in zellen[mid]
-                  if not _PUNKT_RE.search(f) or re.search(r"\d", t)]
-    else:
-        falsch = [(mid, t) for mid in _ORTE_METRIKEN for t, f in zellen[mid]
-                  if _PUNKT_RE.search(f) or not _ORTE_ZAHL_RE.fullmatch(t)]
+    falsch = [(mid, t) for mid in _ORTE_METRIKEN for t, f in zellen[mid] if (
+        (not _PUNKT_RE.search(f) or re.search(r"\d", t)) if modus == "einfach"
+        else (_PUNKT_RE.search(f) or not _ORTE_ZAHL_RE.fullmatch(t)))]
     assert not falsch, f"AC-1/2 {modus} {flaeche} ({lang}): falsche Form {falsch[:6]!r}"
 
 
@@ -759,11 +761,12 @@ def test_orte_matrix_html_ampelpunkt_bzw_zahl(modus, lang, flaeche):
 def test_orte_matrix_klartext_wortstufe_bzw_zahl(modus, lang, flaeche):
     """AC-3: Klartext ohne Punkt-Markup/Emoji; Einfach Wortstufe, Roh Zahl."""
     _, plain = _orte_mail(modus, lang)
-    markup = "border-radius" in plain or _EMOJI_KURZ_RE.search(plain) or any(e in plain for e in _AMPEL_EMOJIS)
-    assert not markup, f"AC-3 {modus} ({lang}): Ampelpunkt-Markup, :name:- oder Kreis-Emoji im Klartext"
-    soll = _ORTE_WORT_RE if modus == "einfach" else _ORTE_ZAHL_RE
+    for nr, zeile in enumerate(plain.splitlines(), 1):
+        t = _ORTE_MARKUP_RE.search(zeile)
+        assert not t, f"AC-3 {modus} ({lang}): Markup/Emoji {t.group(0)!r} im Klartext, Zeile {nr}: {zeile!r}"
     zellen = _orte_lesen(plain, flaeche, lang, html=False)
-    falsch = [(mid, w) for mid in _ORTE_METRIKEN for w, _f in zellen[mid] if not soll.fullmatch(w)]
+    falsch = [(mid, w) for mid in _ORTE_METRIKEN for w, _f in zellen[mid]
+              if (w not in _ORTE_STUFEN[lang][mid] if modus == "einfach" else not _ORTE_ZAHL_RE.fullmatch(w))]
     assert not falsch, f"AC-3 {modus} {flaeche} ({lang}): falsche Form {falsch[:6]!r}"
 
 
@@ -783,7 +786,6 @@ def test_orte_matrix_fehler_sperrt_matrix_nachweis(tmp_path):
     import subprocess
     import sys
     from pathlib import Path
-
     root = Path(__file__).resolve().parents[2]
     probe = tmp_path / "test_orte_rot.py"
     probe.write_text(
@@ -842,3 +844,17 @@ def _record_matrix_on_success():
         [sys.executable, str(gate), "record-matrix"],
         capture_output=True, text=True,
     )
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _merke_modulfehler(request, _record_matrix_on_success):
+    """Setzt _module_failed bei gestiegener Fehlerzahl der Sitzung.
+
+    Haengt vom Recorder ab und raeumt deshalb VOR ihm ab (AC-5); xfail zaehlt
+    nicht in ``testsfailed``.
+    """
+    global _module_failed
+    vorher = request.session.testsfailed
+    yield
+    if request.session.testsfailed > vorher:
+        _module_failed = True
