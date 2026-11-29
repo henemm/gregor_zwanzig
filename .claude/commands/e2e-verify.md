@@ -341,6 +341,9 @@ blockt jeden Nachweis ohne `"langs": ["de","en"]`.
 `--write-verdict` jede andere Form **hart** ab: Exit ≠ 0, kein Artefakt, und die
 Meldung nennt den vorgefundenen Typ (`gefunden: dict statt list`) bzw. Index und Typ
 des ersten unbrauchbaren Elements. Abhilfe: Datei korrigieren, Aufruf wiederholen.
+Ebenso hart (#2773): fehlt die mit `--findings-json` genannte Datei oder fehlt
+`--findings-json` ganz, entsteht kein Artefakt (Exit ≠ 0) — ein Nachweis ohne Belege
+ist keiner. Die Findings-Datei also **vor** dem Aufruf schreiben.
 
 **Exit ≠ 0 heißt also zweierlei** — entweder das Verdict war BROKEN, oder die
 Findings-Datei hatte die falsche Form. Die Meldung lesen, bevor man auf BROKEN

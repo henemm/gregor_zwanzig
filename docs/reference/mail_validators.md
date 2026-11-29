@@ -116,7 +116,8 @@ zugleich die Validator-Erwartung (gewollte Kopplung).
   `+en@`, `de`: nicht) — `_e2e_paths.mail_passt_zu_sprache`. Eine Mail **ohne**
   Kopf an die Adresse des Nutzers bleibt wählbar und scheitert dann an der Pflicht
   (kein stilles Ausweichen auf eine ältere Mail). Mit `--eml` gelten `--lang`/
-  `--to-contains` als Prüfung der Datei (passt sie nicht: Exit 1).
+  `--to-contains` und `--subject-contains` als Prüfung der Datei (passt sie nicht:
+  Exit 1; leeres Betreff-Fragment: Exit 2), zentral in `_e2e_paths.eml_auswahl_fehler` (#2816).
   Zwei Staging-Nutzer: `de` = `gregor-test@henemm.com`, `en` =
   `gregor-test+en@henemm.com` (`scripts/staging_e2e_user_en.py`).
 - **Folgearbeit P2–P6 (Pflicht vor der ersten englischen Mail des Pakets):**

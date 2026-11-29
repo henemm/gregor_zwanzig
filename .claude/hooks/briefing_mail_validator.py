@@ -1653,7 +1653,8 @@ def main() -> None:
             msg = email.message_from_bytes(Path(args.eml).read_bytes())
             success, errors = validate_message(msg, args.max_bytes, warnungen=warnungen, soll=soll,
                                                windrichtung=windrichtung)
-            auswahl = _e2e_paths.eml_auswahl_fehler(msg, args.lang, args.to_contains)
+            auswahl = _e2e_paths.eml_auswahl_fehler(msg, args.lang, args.to_contains,
+                                                   args.subject_contains)
             success, errors = success and not auswahl, auswahl + errors
         else:
             success, errors = run_validation(
