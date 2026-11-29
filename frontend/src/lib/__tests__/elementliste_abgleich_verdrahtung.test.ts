@@ -364,7 +364,7 @@ describe('Ganzseite F001: Regeln, Konto-Texte und Auswertung (strict + abnahme) 
 			rmSync(dir, { recursive: true, force: true });
 		}
 	};
-	const BESITZER_FREMD = { art: 'zusaetzlich', ctx: 'trip', reiter: 'zustellung', muster: 'Fremd {n}', grund: 'g', verweis: '#2913-e' };
+	const BESITZER_FREMD = { art: 'zusaetzlich', ctx: 'trip', reiter: 'zustellung', muster: 'Fremd {zahl}', grund: 'g', verweis: '#2913-e' };
 	const AUSNAHME = { text: 'Gespeichert', grund: 'Speicher-Rückmeldung', spec: 's.md' };
 
 	test('ladeRegeln liest Freigaben, Besitzer und Ausnahmen (nicht leer)', () => {

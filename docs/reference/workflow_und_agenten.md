@@ -46,8 +46,9 @@ Ablauf am Ende jeder Scheibe: **Scheibe → Staging-Abgleich → Prüf-Agent**.
    Abschluss der Scheibe erst mit `--strict` grün für ihre Teilmenge (DE, danach `--sprache en`).
    Ganze Seite: `--abnahme` (Exit ≠ 0, solange `abweichend`/`nicht_pruefbar`/`zusaetzlich` ohne Besitzer in
    `docs/context/einstellungen_neu/elementliste_besitzer.json`); Details in `gates_und_ratschen.md`.
-   Vor dem Abgleich läuft der Generator-Spec (`npx playwright test --config
-   playwright.elementliste.mockup.config.ts`), falls Mockup oder Katalog geändert wurden.
+   Der Generator-Spec (`npx playwright test --config playwright.elementliste.mockup.config.ts`) läuft in
+   jedem PR im CI-Job `e2e` (#3178); lokal vor dem Abgleich, falls Mockup oder Katalog geändert wurden.
+   Platzhalter in Ausnahme-/Besitzer-Mustern sind typisiert (`ZIEL_PLATZHALTER`, #3177), ein unbekannter bricht ab.
 3. **Prüf-Agent `mockup-bildpruefer`:** bekommt nur Mockup-Bild, Staging-Bild (gleicher Viewport, gleicher
    Zustand) und den Elementlisten-Auszug, keinen Quellcode. Je Scheibe **höchstens zwei Runden**; er ergänzt
    die Elementliste um die Optik und ersetzt sie nicht. Befunde der zweiten Runde, die offen bleiben, gehen
