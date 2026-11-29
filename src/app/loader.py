@@ -1072,6 +1072,7 @@ def _parse_display_config(
 ) -> "UnifiedWeatherDisplayConfig":
     """Parse UnifiedWeatherDisplayConfig from dict."""
     from datetime import datetime as _dt
+    from datetime import timezone as _tz
     from app.models import MetricConfig, UnifiedWeatherDisplayConfig
 
     # Issue #1262: Flach-String-Eintraege vor jedem `.get()`/`["metric_id"]`
@@ -1155,7 +1156,9 @@ def _parse_display_config(
         # sich nicht teilen); nur ein Objekt gilt, alles andere = fehlt.
         placements=copy.deepcopy(data["placements"])
         if isinstance(data.get("placements"), dict) else None,
-        updated_at=_dt.fromisoformat(data["updated_at"]) if "updated_at" in data else _dt.now(),
+        # Issue #2015: Rueckfall wie der Modell-Default (UTC-bewusst), nicht
+        # die Prozess-Lokalzeit der Maschine.
+        updated_at=_dt.fromisoformat(data["updated_at"]) if "updated_at" in data else _dt.now(_tz.utc),
     )
 
 

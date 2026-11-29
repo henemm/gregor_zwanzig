@@ -23,6 +23,30 @@ erkennbare Bugklassen tragen die meisten Fälle:
    (z. B. ``ZoneInfo("Europe/Vienna")``) — dieselbe Bugklasse, nur mit
    geratener statt fehlender Zone.
 
+Entscheidungs-Schicht (#1723, erweitert mit #2015) — drei weitere Muster:
+
+- **Muster A — Umgebungsuhr** (``ambient_clock``): ``date.today()`` /
+  ``datetime.now()`` ohne Zone, seit #2015 auch als REFERENZ
+  ``default_factory=datetime.now`` (Aufruf erst beim Anlegen, C4-65).
+- **Muster B — festes Nicht-UTC-Zonen-Literal** (``hardcoded_non_utc_zone``):
+  ``ZoneInfo("Europe/Vienna")``, seit #2015 auch als String-Konstante im
+  IANA-Muster (``ZONE = "Europe/Vienna"``, C4-34); Docstrings ausgenommen.
+- **Muster 3 — Kalenderfeld eines UTC-Zeitstempels**
+  (``utc_calendar_field``, #2015 Block A): ``.date()`` (ohne Argumente) bzw.
+  ``.hour`` auf einem Ausdruck, der NACHWEISLICH UTC-gezont ist —
+  ``datetime.now(<utc>)``, ``.utcnow()``, ``fromtimestamp(x, <utc>)``,
+  ``.astimezone(<utc>)``, ``.replace(tzinfo=<utc>)``, ``to_utc(...)``,
+  ± ``timedelta`` davon, Namen/Attribute mit Suffix ``_utc``/Praefix
+  ``utc_`` und Namen, die im selben Funktionsraum vorher aus so einem
+  Ausdruck zugewiesen wurden. Der UTC-Kalendertag ist ausserhalb UTC+0 an
+  jedem Tagesrand ein anderer als der Ortstag — genau #1697
+  (``start_time.date() > today_utc``) und #1470 (UTC-Empfangszeit als
+  Kalendertag). ``local_dt(x, tz).date()`` und ``datetime.now(tz).date()``
+  mit Ortszone sind KEIN Fund.
+
+Scanflaeche ist seit #2015 ganz ``src/**`` + ``api/**``; einzige Ausnahme
+ist der zentrale Aufloeser ``src/utils/timezone.py`` (``_SCAN_EXEMPT_FILES``).
+
 Vorbild für Form + Ratsche: ``tests/test_egress_inventory_drift.py``
 (Inventar-Drift Python↔Go), ``tests/unit/test_compare_catalog_derives_
 from_central_catalog.py`` (``AGGREGATION_CHECK_EXEMPTIONS`` — Ausnahmeliste
@@ -44,10 +68,10 @@ lässt den Test rot werden — jeder behobene Fund MUSS aus der Liste entfernt
 werden (sonst meldet der Shrink-Test ihn als "veraltet"). Die Liste kann
 dadurch nur kleiner werden, nie wachsen.
 
-Drei Arten der verbleibenden Einträge (s. Kommentar-Blöcke in
+Vier Arten der verbleibenden Einträge (s. Kommentar-Blöcke in
 KNOWN_VIOLATIONS). Seit #1727 S5g trägt JEDER Wert seine Art als
 maschinell geprüftes Präfix — `_kategorie_verstoesse()` unten erzwingt eine
-der drei Kategorien plus eine Mindestbegründung, damit "dauerhaft so
+der Kategorien plus eine Mindestbegründung, damit "dauerhaft so
 gewollt" und "noch nicht behoben" nicht länger gleich aussehen:
 - **DAUERHAFT**: `tz=None` ist hier ein legitimer Domänen-Zustand (z. B.
   "Compare-Ort ohne Zeitzone"), kein vergessener Aufruf — bleibt bewusst
@@ -66,6 +90,10 @@ gewollt" und "noch nicht behoben" nicht länger gleich aussehen:
   (Aufrufer statt Signatur). Der Bau dieses Wächters deckte sofort 3 echte
   Produktionsbugs auf (comparison.py, compare_html.py, trip_command_
   processor.py "/jetzt") — alle gefixt.
+- **OFFEN(#NNNN)** (seit #2015): ein ECHTER, noch nicht behobener Fund,
+  dessen Behebung das genannte Folge-Issue traegt. Kein Freibrief: der
+  Eintrag verschwindet mit dem Fix (Schrumpf-Ratsche), und die Issue-Nummer
+  macht die offene Schuld zitierbar.
 
 Restliche bekannte Scanner-Lücke (Scope, keine Ausnahme): eine mehrstufige
 Koordinaten-Herleitung mit hartkodiertem UTC-Letztfallback (z. B.
@@ -87,43 +115,23 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SRC = REPO_ROOT / "src"
 
-# Scanflaeche, zwei Schichten (Issue #1723 hat die zweite ergaenzt):
-#
-# 1. AUSGABE — das komplette src/output/-Baumwerk (Renderer, Kanäle, Tokens)
-#    + die "nachrichtenerzeugenden Services" aus der #1402-Bestandsaufnahme,
-#    die selbst Uhrzeiten für Mail/SMS/Telegram/CLI formatieren, aber
-#    außerhalb von src/output/ liegen.
-# 2. ENTSCHEIDUNG — das komplette src/services/- und api/-Baumwerk: welcher
-#    Kalendertag gemeint ist, ob ein Versand fällig ist, ob Ruhezeit gilt.
-#    Dort greifen die beiden Fundarten der Entscheidungs-Schicht (Muster A/B,
-#    s. _KIND_*-Konstanten unten).
-#
-# Sechs der sieben _MESSAGING_SERVICE_FILES liegen bereits unter
-# src/services/ und sind damit doppelt erfasst — _scan_files() fuehrt die
-# Kombination deshalb ueber eine MENGE. Der siebte Eintrag (src/app/cli.py)
-# ist der einzige, den die neue Flaeche nicht mitbringt.
-#
-# NICHT gescannt wird der zentrale Aufloeser/Naiv-Guard selbst
-# (``utils/timezone.py``) — der darf ``.astimezone()`` aufrufen, das ist
-# seine Aufgabe.
-_OUTPUT_DIR = SRC / "output"
-_SERVICES_DIR = SRC / "services"
+# Scanflaeche (Issue #2015, Block B / C4-66 / C5-11): GANZ ``src/**`` plus
+# ``api/**``. Bis dahin waren es drei Teilbaeume (src/output/, src/services/,
+# api/) plus eine Handliste ``_MESSAGING_SERVICE_FILES`` — Provider
+# (``src/providers/``), Datenmodell (``src/app/``) und Analyse-Werkzeuge
+# blieben dadurch unbewacht, obwohl dort dieselben Bugklassen sassen (C4-65:
+# ``default_factory=datetime.now`` im Datenmodell). Eine Handliste veraltet
+# still (#1465); eine ganze Baumflaeche mit EINER benannten Ausnahme nicht.
 _API_DIR = REPO_ROOT / "api"
-_MESSAGING_SERVICE_FILES = [
-    # Issue #1465: stand hier als SRC/"app"/... — diesen Pfad gibt es nicht,
-    # die Datei liegt unter services/. `_scan_files()` filtert mit
-    # `if p.exists()` und liess ihn deshalb WORTLOS fallen: der Waechter hat
-    # den Drilldown-Formatter nie gesehen, obwohl sein Detektor beide
-    # `raw_astimezone`-Funde dort sofort findet. Neue Eintraege deshalb immer
-    # gegen `test_scan_list_paths_all_exist()` unten pruefen.
-    SRC / "services" / "trip_command_processor.py",
-    SRC / "app" / "cli.py",
-    SRC / "services" / "radar_service.py",
-    SRC / "services" / "notification_service.py",
-    SRC / "services" / "comparison_engine.py",
-    SRC / "services" / "trip_report_scheduler.py",
-    SRC / "services" / "weather_change_detection.py",
-]
+
+# Einzige Ausnahme der Scanflaeche: der zentrale Aufloeser/Naiv-Guard
+# ``src/utils/timezone.py`` selbst. Er MUSS ``.astimezone()``, ``ZoneInfo(...)``
+# und ``.replace(tzinfo=UTC)`` roh aufrufen — das ist seine Aufgabe, alle
+# anderen Stellen sollen genau ihn benutzen. Ihn zu scannen hiesse, die
+# Referenz-Implementierung als Verstoss zu melden.
+# ``test_scan_exemption_is_exactly_the_central_resolver`` haelt die Menge auf
+# genau diese eine Datei fest.
+_SCAN_EXEMPT_FILES = frozenset({SRC / "utils" / "timezone.py"})
 
 _ZONE_ABBR_RE = re.compile(r"\b(MESZ|MEZ|CEST|CET)\b")
 _TZ_NAMES = {"tz", "_tz", "alert_tz"}
@@ -152,22 +160,39 @@ _KIND_HARDCODED_NON_UTC_ZONE = "hardcoded_non_utc_zone"
 # Ausschluss-Sonderfall waere nur eine zweite Stelle, die dasselbe sagt.
 _AMBIENT_CLOCK_ATTRS = {"now", "today"}
 
+# Muster A als REFERENZ statt Aufruf (Issue #2015, C4-65-Klasse):
+# ``field(default_factory=datetime.now)`` ruft die Umgebungsuhr erst beim
+# Anlegen auf — kein ``ast.Call`` an dieser Stelle, deshalb war es fuer den
+# Aufruf-Detektor unsichtbar. Erkannt wird die Attribut-Referenz
+# ``datetime.now``/``date.today`` als KEYWORD-Wert; der Basisname ist auf
+# ``datetime``/``date`` beschraenkt, damit ``key=obj.now`` eines fremden
+# Objekts kein Fund ist.
+_CLOCK_BASE_NAMES = {"datetime", "date"}
+
+# Muster B als String-Konstante (Issue #2015, C4-34): ein festes IANA-Zonen-
+# Literal ist auch dann eine geratene Zone, wenn es nicht direkt in
+# ``ZoneInfo(...)`` steht, sondern als Konstante/Parameterwert weiterwandert
+# (``params["timezone"] = "Europe/Vienna"``). Docstrings und String-
+# Anweisungen bleiben ausgenommen (Prosa, kein Wert).
+_IANA_ZONE_RE = re.compile(
+    r"^(Europe|America|Asia|Africa|Australia|Pacific|Atlantic|Indian|Antarctica)"
+    r"/[A-Za-z0-9_+\-]+(/[A-Za-z0-9_+\-]+)?$"
+)
+
+# Muster 3 (Issue #2015, Block A): Kalenderfeld eines NACHWEISLICH UTC-
+# gezonten Zeitstempels — ``.date()`` (ohne Argumente) bzw. ``.hour``. Der
+# UTC-Kalendertag ist ausserhalb von UTC+0 an jedem Abend/Morgen ein anderer
+# als der Ortstag (#1697: ``start_time.date() > today_utc``; #1470: UTC-
+# Empfangszeit als Kalendertag).
+_KIND_UTC_CALENDAR_FIELD = "utc_calendar_field"
+
 
 def _scan_files() -> list[Path]:
-    """Ausgabe- UND Entscheidungs-Schicht, ueber eine MENGE gefuehrt.
+    """Ganz ``src/**`` + ``api/**`` ohne ``_SCAN_EXEMPT_FILES`` (Issue #2015).
 
-    Die Mengenbildung ist keine Kosmetik: sechs der sieben
-    ``_MESSAGING_SERVICE_FILES`` liegen unter ``src/services/`` und kaemen mit
-    ``+=`` zweimal in die Liste (Issue #1723).
-    """
-    return sorted(
-        {
-            *_OUTPUT_DIR.rglob("*.py"),
-            *(p for p in _MESSAGING_SERVICE_FILES if p.exists()),
-            *_SERVICES_DIR.rglob("*.py"),
-            *_API_DIR.rglob("*.py"),
-        }
-    )
+    Ueber eine MENGE gefuehrt, damit keine Datei doppelt gescannt wird."""
+    files = {*SRC.rglob("*.py"), *_API_DIR.rglob("*.py")}
+    return sorted(files - _SCAN_EXEMPT_FILES)
 
 
 def _is_zoneinfo_utc_call(node: ast.AST) -> bool:
@@ -195,6 +220,133 @@ def _is_hardcoded_zoneinfo_call(node: ast.AST) -> bool:
         and isinstance(node.args[0], ast.Constant)
         and isinstance(node.args[0].value, str)
     )
+
+
+def _is_utc_zone(node: ast.AST) -> bool:
+    """``timezone.utc`` / ``*.timezone.utc`` / ``UTC`` / ``ZoneInfo("UTC")``.
+
+    ``.utc`` wird auf JEDER Basis akzeptiert: der Bestand importiert
+    ``timezone`` auch unter Aliasnamen (``from datetime import timezone as
+    _tz`` in ``weather_pattern.py``), und ein ``.utc``-Attribut, das keine
+    UTC-Zone ist, gibt es im Code nicht."""
+    if isinstance(node, ast.Name):
+        return node.id == "UTC"
+    if isinstance(node, ast.Attribute):
+        return node.attr == "utc"
+    return _is_zoneinfo_utc_call(node)
+
+
+def _zone_arg(call: ast.Call, position: int, keyword: str) -> ast.AST | None:
+    """Zonen-Argument eines Aufrufs — positional an ``position`` oder als
+    Keyword ``keyword``."""
+    if len(call.args) > position:
+        return call.args[position]
+    for kw in call.keywords:
+        if kw.arg == keyword:
+            return kw.value
+    return None
+
+
+def _is_utc_named(name: str) -> bool:
+    return name.endswith("_utc") or name.startswith("utc_")
+
+
+def _is_utc_call(node: ast.Call) -> bool:
+    """Aufrufformen, die NACHWEISLICH einen UTC-gezonten Zeitstempel liefern."""
+    func = node.func
+    if isinstance(func, ast.Name):
+        return func.id == "to_utc"
+    if not isinstance(func, ast.Attribute):
+        return False
+    attr = func.attr
+    if attr in ("utcnow", "to_utc"):
+        return True
+    if attr == "now":
+        zone = _zone_arg(node, 0, "tz")
+    elif attr == "fromtimestamp":
+        zone = _zone_arg(node, 1, "tz")
+    elif attr == "astimezone":
+        zone = _zone_arg(node, 0, "tz")
+    elif attr == "replace":
+        zone = next((kw.value for kw in node.keywords if kw.arg == "tzinfo"), None)
+    else:
+        return False
+    return zone is not None and _is_utc_zone(zone)
+
+
+def _is_utc_expr(node: ast.AST, utc_names: set[str]) -> bool:
+    """Ist ``node`` ein nachweislich UTC-gezonter Zeitstempel (Muster 3)?
+
+    ``utc_names`` sind die Namen, die im selben Funktionsraum VOR der
+    Fundzeile zuletzt aus einem solchen Ausdruck zugewiesen wurden."""
+    if isinstance(node, ast.Call):
+        return _is_utc_call(node)
+    if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Sub)):
+        return _is_utc_expr(node.left, utc_names)
+    if isinstance(node, ast.Name):
+        return _is_utc_named(node.id) or node.id in utc_names
+    if isinstance(node, ast.Attribute):
+        return _is_utc_named(node.attr)
+    return False
+
+
+def _scope_owners(tree: ast.AST) -> dict[int, ast.AST]:
+    """``id(knoten)`` → umschliessender Funktionsknoten (bzw. Modul) — wie
+    ``_scopes()``, aber mit dem KNOTEN statt des Namens, damit zwei
+    gleichnamige Methoden verschiedener Klassen getrennte Raeume bleiben."""
+    owners: dict[int, ast.AST] = {id(tree): tree}
+    stack: list[tuple[ast.AST, ast.AST]] = [(tree, tree)]
+    while stack:
+        node, owner = stack.pop()
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                owners[id(child)] = child
+                stack.append((child, child))
+            else:
+                owners[id(child)] = owner
+                stack.append((child, owner))
+    return owners
+
+
+def _utc_calendar_field_findings(tree: ast.AST) -> list[ast.AST]:
+    """Muster 3: ``.date()``/``.hour`` auf einem UTC-gezonten Ausdruck.
+
+    Einfache Assign-Verfolgung je Funktionsraum in Zeilenreihenfolge: ein
+    Name gilt ab der Zeile NACH seiner Zuweisung aus einem UTC-Ausdruck als
+    UTC, bis er aus einem anderen Ausdruck neu zugewiesen wird."""
+    owners = _scope_owners(tree)
+    assigns: dict[int, list[tuple[int, str, ast.AST]]] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            assigns.setdefault(id(owners[id(node)]), []).append(
+                (node.lineno, node.targets[0].id, node.value)
+            )
+
+    def utc_names_before(node: ast.AST, lineno: int) -> set[str]:
+        current: dict[str, bool] = {}
+        for line, name, value in sorted(assigns.get(id(owners[id(node)]), []), key=lambda a: a[0]):
+            if line >= lineno:
+                break
+            current[name] = _is_utc_expr(value, {n for n, u in current.items() if u})
+        return {n for n, u in current.items() if u}
+
+    hits: list[ast.AST] = []
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "date"
+            and not node.args
+            and not node.keywords
+        ):
+            target = node.func.value
+        elif isinstance(node, ast.Attribute) and node.attr == "hour" and isinstance(node.ctx, ast.Load):
+            target = node.value
+        else:
+            continue
+        if _is_utc_expr(target, utc_names_before(node, node.lineno)):
+            hits.append(node)
+    return hits
 
 
 def _is_silent_default(node: ast.AST) -> bool:
@@ -329,6 +481,26 @@ def _find_violations(path: Path) -> dict[str, str]:
             and _ZONE_ABBR_RE.search(node.value)
         ):
             record(node, node.lineno, "hardcoded_zone_abbrev")
+        elif (
+            isinstance(node, ast.Constant)
+            and isinstance(node.value, str)
+            and id(node) not in skip_ids
+            and _IANA_ZONE_RE.match(node.value)
+        ):
+            # Muster B als String-Konstante (#2015, C4-34) — auch das
+            # Argument von ``ZoneInfo("Europe/Vienna")`` selbst; derselbe
+            # Fund faellt mit dem Aufruf-Fund auf derselben Zeile zusammen.
+            record(node, node.lineno, _KIND_HARDCODED_NON_UTC_ZONE)
+        elif (
+            isinstance(node, ast.keyword)
+            and isinstance(node.value, ast.Attribute)
+            and node.value.attr in _AMBIENT_CLOCK_ATTRS
+            and isinstance(node.value.value, ast.Name)
+            and node.value.value.id in _CLOCK_BASE_NAMES
+        ):
+            # Muster A als Referenz (#2015, C4-65-Klasse):
+            # ``default_factory=datetime.now`` — Aufruf erst beim Anlegen.
+            record(node, node.value.lineno, _KIND_AMBIENT_CLOCK)
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             a = node.args
             posargs = a.posonlyargs + a.args
@@ -407,6 +579,9 @@ def _find_violations(path: Path) -> dict[str, str]:
             # oberhalb. ``ZoneInfo("UTC")`` ist nach Hausnorm #1345 die
             # richtige Schreibweise und faellt hier bewusst heraus (E1).
             record(node, node.lineno, _KIND_HARDCODED_NON_UTC_ZONE)
+
+    for node in _utc_calendar_field_findings(tree):
+        record(node, node.lineno, _KIND_UTC_CALENDAR_FIELD)
 
     return _number_findings(raw)
 
@@ -675,7 +850,113 @@ KNOWN_VIOLATIONS: dict[str, str] = {
     #   src/services/trip_alert.py::check_radar_alerts::0
     "src/services/forecast_budget.py::_today_utc::0": "BEWUSST-UTC(#1345) (vormals :130) — Kontingent-Tag bewusst in UTC gerechnet, NICHT in der Zeitzone des Nutzers: der Schnitt haengt am Konto des Anbieters, nicht am Kalender des Nutzers. Seit #2387 partitioniert derselbe Tagesschnitt auch die Toepfe je Nutzer (ADR-0075) — die Begruendung ist damit bewusst-UTC, nicht mehr nutzerlos.",
     "src/services/weather_extractor.py::_to_naive_utc::0": "BEWUSST-UTC(#1345) (vormals :32) — Naiv-Guard nach Hausnorm #1345: naiv == UTC, keine Ortszeit-Ausgabe.",
+    # -----------------------------------------------------------------------
+    # ERWEITERTE SCANFLAECHE + NEUE FUNDARTEN (Issue #2015). Mit ganz src/**
+    # kamen Provider/Datenmodell/Analyse dazu, mit Muster B als String-
+    # Konstante und Muster 3 (utc_calendar_field) zwei neue Detektoren.
+    # Behoben statt gelistet (Formbereinigung auf ``to_utc()``, fuer alle
+    # Eingaben verhaltensgleich): providers/dwd.py, dwd_eu.py,
+    # meteofrance.py ``_as_utc``, providers/thunder_enrichment.py
+    # ``_naiv_utc``, app/models.py ``__post_init__``, app/day_window.py
+    # ``window_end_utc_exclusive``, analysis/thunder_replay.py ``etappentag``
+    # (raw_astimezone); app/loader.py ``_parse_display_config`` (ambient_clock
+    # -> UTC wie der Modell-Default); providers/openmeteo.py (``date.today()``
+    # -> UTC-Tag, unten als BEWUSST-UTC gelistet).
+    # --- Muster B als String-Konstante (C4-34) ---
+    "src/providers/geosphere.py::_fetch_openmeteo_clouds::0": (
+        "DAUERHAFT (#2015) — params['timezone'] = 'Europe/Vienna': GeoSphere "
+        "deckt nur Oesterreich ab; die Wolken-Ergaenzung fragt Open-Meteo "
+        "bewusst in Wiener Zeit ab und rechnet die Antwort unmittelbar "
+        "danach (::1) nach UTC zurueck. Kein Nutzerdatum, keine geratene Zone."
+    ),
+    "src/providers/geosphere.py::_fetch_openmeteo_clouds::1": (
+        "DAUERHAFT (#2015) — ZoneInfo('Europe/Vienna'): Rueckumrechnung der "
+        "in Wiener Zeit angefragten Open-Meteo-Stunden nach UTC (Gegenstueck "
+        "zu ::0); ZoneInfo kennt die Sommerzeit, ein fester Versatz waere "
+        "eine Stunde falsch."
+    ),
+    "src/services/dispatch_orchestrator.py::<module>::0": (
+        "DAUERHAFT (#2015) — MANUAL_TRIGGER_REFERENCE_ZONE: Referenzzone des "
+        "manuellen ?hour=-Testausloesers (Ops-/Debug-Werkzeug ohne Preset-"
+        "Bezug); die Faelligkeit selbst folgt seit #1726 der Ortszone des Presets."
+    ),
+    "src/services/alert_daily_limit.py::<module>::0": (
+        "DAUERHAFT (#2015) — _LEGACY_ZONE_KEY: Zone, unter der ein Zaehler im "
+        "ALTEN Schema uebernommen wird (Altbestand lief de facto nach Wiener "
+        "Kalendertag); nur Migration des Bestands, jede andere Zone beginnt bei 0."
+    ),
+    "src/services/compare_alert_guard.py::<module>::0": (
+        "DAUERHAFT (#2015) — _END_DATE_REFERENCE_ZONE: freigegebene AC #2422 "
+        "S5 legt den Referenztag fuer end_date des Ortsvergleichs bewusst auf "
+        "Europe/Vienna fest (PO-Entscheidung, keine geratene Ortszone)."
+    ),
+    # --- Muster 3: Kalenderfeld eines UTC-Zeitstempels (utc_calendar_field) ---
+    "api/routers/validator.py::_load_trip_for_validator::0": (
+        "BEWUSST-UTC(#1345) — Platzhalter-Etappe des Validator-Endpunkts "
+        "(Ort 0/0, kein echter Ortsbezug): der UTC-Tag ist dort der einzig "
+        "ehrliche Tag."
+    ),
+    "src/analysis/thunder_replay.py::etappentag::0": (
+        "BEWUSST-UTC(#1345) — Analyse-Werkzeug, kein Produktpfad; der "
+        "Docstring sagt ausdruecklich 'UTC-Kalenderdatum' als Gruppierschluessel."
+    ),
+    "src/providers/openmeteo.py::_load_availability_cache::0": (
+        "BEWUSST-UTC(#1345) — Alter des Modell-Verfuegbarkeits-Caches: "
+        "anbieterweit, ohne Ortsbezug; konsistent mit dem dort schon in UTC "
+        "gerechneten Probe-Tag (#2015, vorher date.today())."
+    ),
+    "src/providers/openmeteo.py::probe_model_availability::0": (
+        "BEWUSST-UTC(#1345) — probe_date des Verfuegbarkeits-Caches, "
+        "derselbe UTC-Tag wie das dort in UTC gerechnete 'tomorrow'; kein "
+        "Ortsbezug (#2015, vorher date.today())."
+    ),
+    "src/services/compare_alert.py::_protokolliere_fehlende_basis::0": (
+        "DAUERHAFT (#2015) — Zweig OHNE Zone (Compare-Ort ohne aufloesbare "
+        "Zeitzone, legitimer Domaenen-Zustand); mit Zone rechnet die Zeile "
+        "davor den Ortstag. Nur Protokolltext."
+    ),
+    "src/services/comparison_engine.py::compare_fetch_window::0": (
+        "BEWUSST-UTC(#1345) — Abruffenster beim Anbieter, der in UTC "
+        "angefragt wird; kein Nutzer-Kalendertag."
+    ),
+    "src/services/gpx_processing.py::gpx_to_stage_data::0": (
+        "DAUERHAFT (#2015) — Fail-soft-Zweig ohne Wegpunkt: ohne Koordinate "
+        "gibt es keinen Ortstag; mit Wegpunkt rechnet die Zeile davor ueber "
+        "tz_for_coords (#1727 S5d)."
+    ),
+    "src/services/sms_daily_limit.py::_today::0": (
+        "BEWUSST-UTC(#1345) — Zaehlwerk-Tag des SMS-Tageslimits (#2412 S4a), "
+        "bewusst UTC wie der Kontingent-Tag; kein Nutzerdatum."
+    ),
+    "src/services/trip_alert.py::_fetch_fresh_weather::0": (
+        "BEWUSST-UTC(#1345) — today_utc nur als grober Abruf-Vorfilter; beide "
+        "Vergleichsseiten liegen in UTC, die Ortstag-Entscheidung faellt "
+        "spaeter in der Alarmauswertung."
+    ),
+    "src/services/stage_weather.py::_to_utc_date::0": (
+        "OFFEN(#3546) — UTC-Kalendertag eines Zeitreihenpunkts, verglichen "
+        "in _derive_is_day mit dem ORTS-Etappendatum: am Tagesrand falscher Tag."
+    ),
+    "src/services/trip_selection.py::resolve_active_target::0": (
+        "OFFEN(#3546) — heute = now_utc.date() waehlt Etappe/Vorgabe nach "
+        "dem UTC-Tag statt dem Ortstag des Trips."
+    ),
+    "src/services/trip_selection.py::resolve_trip_only_target::0": (
+        "OFFEN(#3546) — heute = now_utc.date(), derselbe UTC-statt-Ortstag-"
+        "Fehler wie resolve_active_target."
+    ),
+    "src/services/weather_pattern.py::compute_for_trip::0": (
+        "OFFEN(#3546) — dp_ts.date() > target_date vergleicht den UTC-Tag "
+        "eines Datenpunkts mit dem Etappentag (Ortstag)."
+    ),
 }
+
+# Warum kein Zeilen-Ausnahme-Marker (``# tz-ok``, Issue #2015 C5-10, bewusst
+# NICHT gebaut): dieses funktionsgeschluesselte, kategorisierte Register ist
+# zeilenstabil (#1466) und die EINZIGE Wahrheitsquelle fuer hingenommene
+# Funde. Ein zweiter Mechanismus im Quelltext wuerde sie teilen — ein Teil
+# der Ausnahmen staende dann ohne Kategorie- und Begruendungspruefung und
+# ohne Schrumpf-Ratsche im Code.
 
 
 # ---------------------------------------------------------------------------
@@ -692,6 +973,13 @@ KNOWN_VIOLATIONS: dict[str, str] = {
 # Eintrag ohne gueltige Kategorie/Begruendung, wird er zurueckgebaut.
 # ---------------------------------------------------------------------------
 _KATEGORIEN = ("DAUERHAFT", "AUFRUFSEITE(#1402)", "BEWUSST-UTC(#1345)")
+
+# Vierte Kategorie (Issue #2015): ``OFFEN(#NNNN)`` — ein ECHTER, noch nicht
+# behobener Fund, dessen Behebung ein benanntes Folge-Issue traegt. Anders
+# als die drei festen Praefixe traegt sie eine variable Issue-Nummer und wird
+# deshalb per Regex erkannt. So steht "noch nicht behoben" zitierbar neben
+# "dauerhaft so gewollt", statt sich als BEWUSST-UTC zu tarnen.
+_OFFEN_RE = re.compile(r"OFFEN\(#\d+\)")
 
 # Mindestlaenge der Begruendung, gemessen in Buchstaben/Ziffern — haelt
 # Alibi-Texte wie "— x" oder ein einzelnes Emoji draussen. Eine Ausnahme soll
@@ -711,10 +999,14 @@ def _kategorie_verstoesse(register: dict[str, str]) -> list[str]:
     befunde: list[str] = []
     for schluessel, wert in sorted(register.items()):
         treffer = [k for k in _KATEGORIEN if wert.startswith(k)]
+        offen = _OFFEN_RE.match(wert)
+        if offen:
+            treffer.append(offen.group(0))
         if len(treffer) != 1:
             befunde.append(
                 f"{schluessel}: kein gueltiges Kategorie-Praefix aus "
-                f"{list(_KATEGORIEN)} — der Wert beginnt mit {wert[:40]!r}"
+                f"{list(_KATEGORIEN)} oder OFFEN(#NNNN) — der Wert beginnt "
+                f"mit {wert[:40]!r}"
             )
             continue
         begruendung = _UNWORT.sub("", wert[len(treffer[0]):])
@@ -727,29 +1019,30 @@ def _kategorie_verstoesse(register: dict[str, str]) -> list[str]:
     return befunde
 
 
-def test_scan_list_paths_all_exist():
-    """GIVEN die feste Dateiliste des Wächters
-    WHEN ein Eintrag auf einen Pfad zeigt, den es nicht (mehr) gibt
-    THEN ist das ein blinder Fleck, KEIN grüner Wächter.
+def test_scan_exemption_is_exactly_the_central_resolver():
+    """GIVEN die Ausnahmemenge der Scanflaeche
+    WHEN sie geprueft wird
+    THEN enthaelt sie GENAU eine Datei — den zentralen Aufloeser
+    ``src/utils/timezone.py`` — und diese Datei existiert.
 
-    Issue #1465: ``SRC/"app"/"trip_command_processor.py"`` existierte nie (die
-    Datei liegt unter ``services/``). ``_scan_files()`` filtert mit
-    ``if p.exists()`` und liess den Eintrag wortlos fallen — die Datei wurde
-    nie gescannt, der Wächter blieb grün, und zwei ``raw_astimezone``-Stellen
-    im Telegram-Drilldown schliefen dort monatelang. Ein Wächter, der nichts
-    findet, weil er nichts ansieht, ist immer grün.
+    Issue #2015: die Scanflaeche ist ganz ``src/**`` + ``api/**``; jede
+    weitere Ausnahme waere ein stiller blinder Fleck (#1465: ein Waechter, der
+    nichts ansieht, ist immer gruen). Neue Ausnahmen gehoeren ins
+    kategorisierte Register, nicht in diese Menge.
     """
-    missing = [str(p.relative_to(REPO_ROOT)) for p in _MESSAGING_SERVICE_FILES
-               if not p.exists()]
-    assert not missing, (
-        "Diese Einträge in _MESSAGING_SERVICE_FILES zeigen ins Leere und "
-        f"werden still uebersprungen: {missing} — Pfad korrigieren oder "
-        "Eintrag entfernen (verschoben/geloescht), nie einfach stehenlassen."
+    resolver = SRC / "utils" / "timezone.py"
+    assert _SCAN_EXEMPT_FILES == frozenset({resolver}), (
+        "Die Scan-Ausnahme darf nur den zentralen Aufloeser enthalten, "
+        f"gefunden: {sorted(str(p) for p in _SCAN_EXEMPT_FILES)}"
+    )
+    assert resolver.exists(), (
+        "Die Ausnahme zeigt ins Leere — der zentrale Aufloeser ist verschoben "
+        "oder geloescht; Ausnahme nachziehen."
     )
 
 
 def test_no_unlisted_output_timezone_violations():
-    """GIVEN der Scan über src/output/** + die nachrichtenerzeugenden Services
+    """GIVEN der Scan über ganz src/** + api/** (seit #2015)
     WHEN ein Fund NICHT in KNOWN_VIOLATIONS steht
     THEN ist das ein neuer, bislang unbemerkter Rückfall in Weltzeit-statt-
     Ortszeit — der Test benennt Datei:Zeile und Art des Fundes.
@@ -1002,66 +1295,37 @@ def _scope_of(key: str) -> str:
     return key.split("::")[-2]
 
 
-def test_scan_scope_includes_services_and_api_and_is_not_empty():
-    """GIVEN die Entscheidungs-Schicht `src/services/**` + `api/**`
-    WHEN `_scan_files()` die Scanfläche aufzählt
-    THEN liegt JEDE `.py`-Datei beider Bäume darin, die Fläche ist nicht leer,
-    kein Eintrag doppelt und keiner ausserhalb der (alten + neuen) Fläche.
+def test_scan_scope_covers_all_of_src_and_api_including_providers_and_app():
+    """GIVEN ganz ``src/**`` + ``api/**``
+    WHEN ``_scan_files()`` die Scanflaeche aufzaehlt
+    THEN liegt JEDE ``.py``-Datei beider Baeume darin — ausser genau der
+    benannten Ausnahme —, insbesondere ``src/providers/`` und ``src/app/``;
+    die Flaeche ist nicht leer, kein Eintrag doppelt, keiner ausserhalb.
 
-    Bauform von `test_scan_scope_excludes_go_internal_tree` in
-    `tests/test_success_status_guard.py`: eine Scanfläche, die nichts ansieht,
-    ist immer grün (#1465). Die Doppelt-Prüfung sichert zusätzlich, dass die
-    Kombination über eine MENGE geführt wird — sechs der sieben
-    `_MESSAGING_SERVICE_FILES` liegen bereits unter `src/services/` und würden
-    sonst zweimal gescannt.
+    Issue #2015 (Block B, C4-66/C5-11): Provider und Datenmodell lagen
+    ausserhalb der alten Flaeche (output/ + services/ + api/ + Handliste) —
+    dort sass u. a. ``default_factory=datetime.now`` (C4-65) unbewacht.
     """
-    services_dir = SRC / "services"
-    api_dir = REPO_ROOT / "api"
-    services_files = set(services_dir.rglob("*.py"))
-    api_files = set(api_dir.rglob("*.py"))
-    assert services_files and api_files, (
-        "Vorbedingung verletzt: src/services/ oder api/ enthaelt keine .py-"
-        "Datei — dann prueft dieser Test nichts."
+    providers_files = set((SRC / "providers").rglob("*.py"))
+    app_files = set((SRC / "app").rglob("*.py"))
+    assert providers_files and app_files, (
+        "Vorbedingung verletzt: src/providers/ oder src/app/ enthaelt keine "
+        ".py-Datei — dann prueft dieser Test nichts."
     )
-
     scanned = _scan_files()
     assert scanned, "_scan_files() liefert eine LEERE Scanflaeche."
-    assert len(scanned) == len(set(scanned)), (
-        "Scanflaeche enthaelt Dateien doppelt — die Kombination aus "
-        "src/output/**, _MESSAGING_SERVICE_FILES, src/services/** und api/** "
-        "muss ueber eine Menge gefuehrt werden (sorted({*...}), nicht +=): "
-        f"{sorted(str(p) for p in scanned if scanned.count(p) > 1)}"
-    )
+    assert len(scanned) == len(set(scanned)), "Scanflaeche enthaelt Dateien doppelt."
 
     scanned_set = set(scanned)
-    missing_services = sorted(
-        p.relative_to(REPO_ROOT).as_posix() for p in services_files - scanned_set
-    )
-    assert not missing_services, (
-        "Diese Dateien aus src/services/ liegen NICHT in der Scanflaeche — die "
-        "Entscheidungs-Schicht ist damit unbewacht (Issue #1723): "
-        f"{missing_services}"
-    )
-    missing_api = sorted(
-        p.relative_to(REPO_ROOT).as_posix() for p in api_files - scanned_set
-    )
-    assert not missing_api, (
-        "Diese Dateien aus api/ liegen NICHT in der Scanflaeche — die "
-        "Entscheidungs-Schicht ist damit unbewacht (Issue #1723): "
-        f"{missing_api}"
-    )
+    for name, files in (("src/providers/", providers_files), ("src/app/", app_files)):
+        missing = sorted(p.relative_to(REPO_ROOT).as_posix() for p in files - scanned_set)
+        assert not missing, f"Diese Dateien aus {name} werden NICHT gescannt: {missing}"
 
-    allowed = (
-        set(_OUTPUT_DIR.rglob("*.py"))
-        | set(_MESSAGING_SERVICE_FILES)
-        | services_files
-        | api_files
-    )
-    outside = sorted(str(p) for p in scanned_set - allowed)
-    assert not outside, (
-        "Scanflaeche greift ueber die vereinbarte Flaeche hinaus "
-        f"(src/output/**, _MESSAGING_SERVICE_FILES, src/services/**, api/**): {outside}"
-    )
+    expected = (set(SRC.rglob("*.py")) | set(_API_DIR.rglob("*.py"))) - _SCAN_EXEMPT_FILES
+    missing_any = sorted(p.relative_to(REPO_ROOT).as_posix() for p in expected - scanned_set)
+    assert not missing_any, f"Unbewachte Dateien in src/ oder api/: {missing_any}"
+    outside = sorted(str(p) for p in scanned_set - expected)
+    assert not outside, f"Scanflaeche greift ueber src/** + api/** hinaus: {outside}"
 
 
 def test_scanner_detects_ambient_clock_in_synthetic_services_file(tmp_path):
@@ -1257,4 +1521,196 @@ def test_module_level_zone_literal_finding_names_the_module_scope(tmp_path):
     )
     assert found[key] == _KIND_HARDCODED_NON_UTC_ZONE, (
         f"erwartete Fundart {_KIND_HARDCODED_NON_UTC_ZONE!r}, gefunden: {found[key]!r}"
+    )
+
+
+# ---------------------------------------------------------------------------
+# Issue #2015 — neue Ausdrucksformen (Referenz-Uhr, Zonen-String, Muster 3)
+# und vierte Register-Kategorie OFFEN(#NNNN). Je Form ein roter synthetischer
+# Wirkungsnachweis mit woertlich gepruefter Fundart (AC-7-Muster aus #1723)
+# plus Gegenprobe, damit ein pauschal meldender Detektor nicht gruen wird.
+# ---------------------------------------------------------------------------
+
+
+def test_scanner_detects_ambient_clock_reference_as_default_factory(tmp_path):
+    """GIVEN ``field(default_factory=datetime.now)`` und
+    ``field(default_factory=date.today)`` (Referenz, kein Aufruf — C4-65)
+    WHEN der Scanner laeuft
+    THEN meldet er beide als ``ambient_clock`` — und weder die UTC-Lambda
+    noch ``key=obj.now`` eines fremden Objekts."""
+    app_like = tmp_path / "src" / "app"
+    app_like.mkdir(parents=True)
+    bad_file = app_like / "synthetic_model.py"
+    bad_file.write_text(
+        "from dataclasses import dataclass, field\n"
+        "from datetime import date, datetime, timezone\n"
+        "\n"
+        "@dataclass\n"
+        "class Modell:\n"
+        "    def angelegt(self):\n"
+        "        return field(default_factory=datetime.now)\n"
+        "\n"
+        "    def tag(self):\n"
+        "        return field(default_factory=date.today)\n"
+        "\n"
+        "    def richtig(self):\n"
+        "        return field(default_factory=lambda: datetime.now(timezone.utc))\n"
+        "\n"
+        "    def fremd(self, obj):\n"
+        "        return sorted([], key=obj.now)\n",
+        encoding="utf-8",
+    )
+    found = _find_violations(bad_file)
+    assert set(found.values()) == {_KIND_AMBIENT_CLOCK}, f"Fundarten falsch: {found}"
+    assert {_scope_of(k) for k in found} == {"angelegt", "tag"}, (
+        f"erwartet genau angelegt + tag, gefunden: {sorted(found)}"
+    )
+
+
+def test_scanner_detects_iana_zone_string_constant(tmp_path):
+    """GIVEN ein festes IANA-Zonen-Literal als Modulkonstante und als
+    Parameterwert (C4-34)
+    WHEN der Scanner laeuft
+    THEN meldet er beide als ``hardcoded_non_utc_zone`` — nicht aber
+    Docstring-Erwaehnung, String-Anweisung, ``"UTC"`` oder ``"Etc/GMT"``."""
+    providers_like = tmp_path / "src" / "providers"
+    providers_like.mkdir(parents=True)
+    bad_file = providers_like / "synthetic_provider.py"
+    bad_file.write_text(
+        '"""Fragt in Europe/Vienna an (Prosa, kein Wert)."""\n'
+        "\n"
+        "REFERENZ_ZONE = 'Europe/Vienna'\n"
+        "\n"
+        "def anfrage(params):\n"
+        "    params['timezone'] = 'America/New_York'\n"
+        "    return params\n"
+        "\n"
+        "def ehrlich(params):\n"
+        "    'Europe/Rome als String-Anweisung ist Kommentar.'\n"
+        "    params['timezone'] = 'UTC'\n"
+        "    params['fallback'] = 'Etc/GMT'\n"
+        "    return params\n",
+        encoding="utf-8",
+    )
+    found = _find_violations(bad_file)
+    assert set(found.values()) == {_KIND_HARDCODED_NON_UTC_ZONE}, f"Fundarten falsch: {found}"
+    assert {_scope_of(k) for k in found} == {_MODULE_SCOPE, "anfrage"}, (
+        f"erwartet Modulkonstante + anfrage, gefunden: {sorted(found)}"
+    )
+    assert len(found) == 2, f"erwartet genau 2 Funde: {found}"
+
+
+# Je Ausdrucksform von Muster 3 eine eigene Funktion — der Test prueft die
+# MENGE der gemeldeten Funktionen, damit jede Form einzeln nachgewiesen ist.
+_UTC_CALENDAR_FORMS = {
+    "now_utc_zone": "def now_utc_zone():\n    return datetime.now(timezone.utc).date()\n",
+    "now_dt_timezone": "def now_dt_timezone():\n    return datetime.now(dt.timezone.utc).hour\n",
+    "now_utc_const": "def now_utc_const():\n    return datetime.now(tz=UTC).date()\n",
+    "now_zoneinfo_utc": "def now_zoneinfo_utc():\n    return datetime.now(ZoneInfo('UTC')).hour\n",
+    "utcnow": "def utcnow():\n    return datetime.utcnow().date()\n",
+    "fromtimestamp": "def fromtimestamp(x):\n    return datetime.fromtimestamp(x, timezone.utc).date()\n",
+    "astimezone_utc": "def astimezone_utc(ts):\n    return ts.astimezone(timezone.utc).date()\n",
+    "replace_tzinfo": "def replace_tzinfo(ts):\n    return ts.replace(tzinfo=timezone.utc).hour\n",
+    "to_utc_call": "def to_utc_call(ts):\n    return to_utc(ts).date()\n",
+    "timedelta_offset": (
+        "def timedelta_offset():\n"
+        "    return (datetime.now(timezone.utc) + timedelta(hours=3)).date()\n"
+    ),
+    "suffix_name": "def suffix_name(now_utc):\n    return now_utc.date()\n",
+    "prefix_attr": "def prefix_attr(msg):\n    return msg.utc_received.hour\n",
+    # #1697: der UTC-Tag als Vergleichsbasis eines Etappenstarts.
+    "assigned_name_1697": (
+        "def assigned_name_1697(seg):\n"
+        "    jetzt = datetime.now(timezone.utc)\n"
+        "    heute = jetzt.date()\n"
+        "    return seg.start_time.date() > heute\n"
+    ),
+    # #1470: UTC-Empfangszeit als Kalendertag.
+    "assigned_received_1470": (
+        "def assigned_received_1470(ts):\n"
+        "    empfangen = datetime.fromtimestamp(ts, tz=timezone.utc)\n"
+        "    return empfangen.date().isoformat()\n"
+    ),
+}
+
+
+def test_scanner_detects_utc_calendar_field_in_every_expression_form(tmp_path):
+    """GIVEN je eine Funktion pro Ausdrucksform von Muster 3 (``.date()``/
+    ``.hour`` auf nachweislich UTC-gezontem Ausdruck)
+    WHEN der Scanner laeuft
+    THEN meldet er JEDE dieser Funktionen als ``utc_calendar_field``."""
+    services_like = tmp_path / "src" / "services"
+    services_like.mkdir(parents=True)
+    bad_file = services_like / "synthetic_utc_calendar.py"
+    bad_file.write_text(
+        "import datetime as dt\n"
+        "from datetime import datetime, timedelta, timezone\n"
+        "from zoneinfo import ZoneInfo\n"
+        "from utils.timezone import UTC, to_utc\n\n"
+        + "\n".join(_UTC_CALENDAR_FORMS.values()),
+        encoding="utf-8",
+    )
+    found = _find_violations(bad_file)
+    utc_scopes = {_scope_of(k) for k, v in found.items() if v == _KIND_UTC_CALENDAR_FIELD}
+    missing = sorted(set(_UTC_CALENDAR_FORMS) - utc_scopes)
+    assert not missing, (
+        f"Muster 3 nicht erkannt in den Formen {missing}. Gefunden: {sorted(found.items())}"
+    )
+
+
+def test_scanner_ignores_local_calendar_fields(tmp_path):
+    """Gegenprobe zu Muster 3: Kalenderfelder eines ORTSZEIT-Ausdrucks sind
+    kein Fund — ``local_dt(x, tz).date()``, ``datetime.now(tz).date()`` mit
+    Ortszone, ein Name, der nach der UTC-Zuweisung auf Ortszeit umgesetzt
+    wurde, ``.date(x)`` mit Argument und ein UTC-Name aus einer ANDEREN
+    Funktion."""
+    services_like = tmp_path / "src" / "services"
+    services_like.mkdir(parents=True)
+    good_file = services_like / "synthetic_local_calendar.py"
+    good_file.write_text(
+        "from datetime import datetime, timezone\n"
+        "from utils.timezone import local_dt\n"
+        "\n"
+        "def ortstag(x, tz):\n"
+        "    return local_dt(x, tz).date()\n"
+        "\n"
+        "def ortsjetzt(tz):\n"
+        "    return datetime.now(tz).hour\n"
+        "\n"
+        "def umgesetzt(tz):\n"
+        "    jetzt = datetime.now(timezone.utc)\n"
+        "    jetzt = local_dt(jetzt, tz)\n"
+        "    return jetzt.date()\n"
+        "\n"
+        "def mit_argument(kalender, x):\n"
+        "    return kalender.date(x)\n"
+        "\n"
+        "def anderer_raum():\n"
+        "    jetzt = datetime.now(timezone.utc)\n"
+        "    return jetzt\n"
+        "\n"
+        "def fremder_name(jetzt):\n"
+        "    return jetzt.date()\n",
+        encoding="utf-8",
+    )
+    found = {k: v for k, v in _find_violations(good_file).items() if v == _KIND_UTC_CALENDAR_FIELD}
+    assert not found, f"Ortszeit-Kalenderfelder faelschlich als Muster 3 gemeldet: {found}"
+
+
+def test_offen_kategorie_braucht_issue_nummer_und_begruendung():
+    """GIVEN Registerwerte mit der vierten Kategorie ``OFFEN(#NNNN)``
+    WHEN die Kategorie-Pruefung laeuft
+    THEN gilt ``OFFEN(#3546) — <Begruendung>`` als gueltig; ohne ``#``, ohne
+    Nummer, ohne Klammer oder mit Alibi-Begruendung nicht (Issue #2015)."""
+    fixture = {
+        "src/x.py::gut::0": "OFFEN(#3546) — UTC-Tag statt Ortstag bei der Etappenwahl.",
+        "src/x.py::ohne_raute::0": "OFFEN(3546) — UTC-Tag statt Ortstag bei der Etappenwahl.",
+        "src/x.py::ohne_nummer::0": "OFFEN(#) — UTC-Tag statt Ortstag bei der Etappenwahl.",
+        "src/x.py::ohne_klammer::0": "OFFEN — UTC-Tag statt Ortstag bei der Etappenwahl.",
+        "src/x.py::alibi::0": "OFFEN(#3546) — x",
+    }
+    befunde = _kategorie_verstoesse(fixture)
+    gemeldet = {k for k in fixture if any(k in b for b in befunde)}
+    assert gemeldet == set(fixture) - {"src/x.py::gut::0"}, (
+        f"Gemeldet: {sorted(gemeldet)}\n" + "\n".join(befunde)
     )

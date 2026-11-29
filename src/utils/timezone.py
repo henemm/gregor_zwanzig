@@ -83,7 +83,11 @@ def resolve_location_tz(location) -> Optional[ZoneInfo]:
 def location_tz(location) -> ZoneInfo:
     """``resolve_location_tz()`` mit UTC-Rueckfall — fuer die Anzeige-Pfade,
     die immer eine Zeitzone brauchen (Stundenauswahl, Beschriftung, Ausblick,
-    Kopfzeile). Der Rueckfall bleibt durch ``local_stamp()`` sichtbar."""
+    Kopfzeile). Sichtbar ist der Rueckfall NUR dort, wo die Anzeige ihn per
+    ``local_stamp()`` mit Zonenkuerzel ausgibt; diese Funktion selbst
+    protokolliert nichts. Rechenpfade (Fenster, Tageszaehler, Faelligkeit)
+    nehmen deshalb ``first_resolvable_tz(..., context_label=...)``, das den
+    Rueckfall entprellt ins Protokoll schreibt (Issue #2015, C5-14)."""
     return resolve_location_tz(location) or UTC
 
 

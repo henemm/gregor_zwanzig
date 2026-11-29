@@ -73,6 +73,7 @@ from providers.http import (
     make_deadline_before_hook,
     stop_at_deadline,
 )
+from utils.timezone import to_utc
 
 if TYPE_CHECKING:
     from app.config import Location
@@ -192,9 +193,7 @@ def _thunder_run_candidates(now: datetime) -> List[datetime]:
 
 def _as_utc(ts: datetime) -> datetime:
     """Zeitstempel auf UTC-bewusst bringen; naive Werte gelten als UTC."""
-    if ts.tzinfo is None:
-        return ts.replace(tzinfo=timezone.utc)
-    return ts.astimezone(timezone.utc)
+    return to_utc(ts)
 
 
 def _thunder_offsets(base: datetime, end: Optional[datetime]) -> List[int]:

@@ -56,6 +56,7 @@ from tenacity import (
 )
 
 from app.models import ForecastDataPoint, ForecastMeta, NormalizedTimeseries, Provider
+from utils.timezone import to_utc
 from providers import thunder_routing
 from providers.base import ProviderRequestError, ThunderSourceUnavailableError
 from providers.http import (
@@ -283,9 +284,7 @@ def _thunder_run_candidates(now: datetime) -> List[datetime]:
 def _as_utc(ts: datetime) -> datetime:
     """Zeitstempel auf UTC-bewusst bringen; naive Werte gelten als UTC (so
     liefert Open-Meteo sie)."""
-    if ts.tzinfo is None:
-        return ts.replace(tzinfo=timezone.utc)
-    return ts.astimezone(timezone.utc)
+    return to_utc(ts)
 
 
 def _run_str(run: datetime) -> str:

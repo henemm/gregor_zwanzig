@@ -355,7 +355,7 @@ class OpenMeteoProvider:
         try:
             data = json.loads(pfad.read_text())
             probe_date = date.fromisoformat(data["probe_date"])
-            if (date.today() - probe_date).days >= AVAILABILITY_CACHE_TTL_DAYS:
+            if (datetime.now(timezone.utc).date() - probe_date).days >= AVAILABILITY_CACHE_TTL_DAYS:
                 return None
             return data
         except (json.JSONDecodeError, KeyError, ValueError):
@@ -398,7 +398,7 @@ class OpenMeteoProvider:
             Dict with probe_date and per-model available/unavailable lists.
         """
         logger.info("Probing %d OpenMeteo models for metric availability...", len(REGIONAL_MODELS))
-        result: dict = {"probe_date": date.today().isoformat(), "models": {}}
+        result: dict = {"probe_date": datetime.now(timezone.utc).date().isoformat(), "models": {}}
 
         tomorrow = (datetime.now(timezone.utc) + timedelta(days=1)).strftime("%Y-%m-%d")
 

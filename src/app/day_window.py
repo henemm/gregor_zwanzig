@@ -11,7 +11,7 @@ alle drei Namen unveraendert (bestehende Importe bleiben gueltig).
 """
 from __future__ import annotations
 
-from datetime import date, datetime, time, timedelta, timezone, tzinfo
+from datetime import date, datetime, time, timedelta, tzinfo
 from typing import TYPE_CHECKING, Optional
 
 from utils.timezone import to_utc
@@ -73,15 +73,13 @@ def window_end_utc_exclusive(
     (#1599). Die konfigurierten Stundenzahlen selbst bleiben unberuehrt, dafuer
     bleibt ``resolve_configured_window()`` zustaendig.
 
-    Reihenfolge ist BINDEND: erst ``.astimezone(timezone.utc)``, dann
+    Reihenfolge ist BINDEND: erst ``to_utc()`` (Umrechnung nach UTC), dann
     ``+ 1 h``. ``time(end_hour + 1)`` gibt es bei ``end_hour = 23`` nicht, und
     eine Addition VOR der Umrechnung verschoebe die Grenze in einer
     Zeitumstellungsnacht um eine Stunde.
     """
     return (
-        datetime.combine(local_date, time(end_hour))
-        .replace(tzinfo=tz)
-        .astimezone(timezone.utc)
+        to_utc(datetime.combine(local_date, time(end_hour)).replace(tzinfo=tz))
         + timedelta(hours=1)
     )
 
