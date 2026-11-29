@@ -607,6 +607,206 @@ def test_mobile_block_data_cells_einfach():
 
 
 # ---------------------------------------------------------------------------
+# Issue #3260 S1e2 — Orte-Matrix (Spec feat_3260_s1e2_orte_modus_matrix.md):
+# echter render_compare_email, Roh x Einfach, DE/EN; Soll von Hand (ADR-0127 Nr. 5).
+# ---------------------------------------------------------------------------
+
+_ORTE_METRIKEN = ("wind", "gust", "precipitation", "rain_probability")
+_ORTE_AGG = {"wind": "max", "gust": "max", "precipitation": "sum", "rain_probability": "max"}
+_ORTE_FLAECHEN = ("uebersicht", "stunden", "ausblick")
+_ORTE_KOPF = {"uebersicht": "vergleich.uebersicht.spalte_metrik",
+              "stunden": "vergleich.stunden.zeit", "ausblick": "mail.ausblick.spalte_tag"}
+_ORTE_MINDEST = {"uebersicht": 3, "stunden": 24, "ausblick": 9}  # 3 Orte x 8 h / 3 Tage
+_PUNKT_RE = re.compile(r"border-radius:\s*50%;\s*background:\s*#[0-9a-fA-F]{6}")
+_ORTE_MARKUP_RE = re.compile(r"border-radius|:[a-z_]+:|" + "|".join(_AMPEL_EMOJIS))
+_ORTE_ZAHL_RE = re.compile(r"(?:[NESWO]{1,3}\s?)?-?\d+(?:[.,]\d+)?\s?(?:km/h|mm|%)?(?:\s[NESWO]{1,3})?")
+_W_DE, _W_EN = {"schwach", "mäßig", "stark", "sehr stark"}, {"weak", "moderate", "strong", "very strong"}
+_ORTE_STUFEN = {  # Einfach-Klartext: erlaubte Wortstufen, von Hand abgeschrieben (ADR-0127 Nr. 5)
+    "de": {"wind": _W_DE, "gust": _W_DE, "precipitation": {"trocken", "leicht", "mäßig", "stark"},
+           "rain_probability": {"unwahrscheinlich", "möglich", "wahrscheinlich", "sehr wahrscheinlich"}},
+    "en": {"wind": _W_EN, "gust": _W_EN, "precipitation": {"dry", "light", "moderate", "heavy"},
+           "rain_probability": {"unlikely", "possible", "likely", "very likely"}}}
+_ORTE_CACHE: dict = {}
+
+
+def _orte_dp(ts):
+    """Werte oberhalb der Gelb-Schwelle (Vorlage allgemein)."""
+    from app.models import ForecastDataPoint, ThunderLevel
+    return ForecastDataPoint(
+        ts=ts, t2m_c=20.0, wind10m_kmh=55.0, gust_kmh=85.0, precip_1h_mm=8.0, pop_pct=80,
+        wind_direction_deg=200.0, cloud_total_pct=50, thunder_level=ThunderLevel.NONE)
+
+
+def _orte_ergebnis(*, ausblick: bool):
+    from datetime import date, timedelta
+    from app.user import ComparisonResult, LocationResult, SavedLocation
+    orte, morgen = [], datetime(2026, 7, 14, tzinfo=timezone.utc)
+    for i, name in enumerate(("Matrixdorf", "Matrixberg", "Matrixtal")):
+        loc = SavedLocation(id=f"matrix-{i}", name=name, lat=47.0 + 0.1 * i, lon=11.0,
+                            elevation_m=1000, timezone="Europe/Vienna")
+        stunden = [_orte_dp(datetime(2026, 7, 13, h - 2, tzinfo=timezone.utc)) for h in range(9, 17)]
+        tage = [_orte_dp(morgen + timedelta(days=d, hours=s)) for d in range(3) for s in range(0, 24, 3)]
+        orte.append(LocationResult(
+            location=loc, temp_max=22.0, wind_max=55.0, gust_max=85.0, sunny_hours=4,
+            cloud_avg=50, hourly_data=stunden, outlook_hourly_data=tage if ausblick else []))
+    return ComparisonResult(locations=orte, time_window=(9, 16), target_date=date(2026, 7, 13))
+
+
+def _orte_preset(fmt: str) -> dict:
+    an = {"email": True, "telegram": False, "sms": False, "hourly": True, "outlook": True}
+    rows = [{"metric_id": m, "places": an, "formats": {"email": fmt, "hourly": fmt, "outlook": fmt}}
+            for m in _ORTE_METRIKEN]
+    return {"id": "matrix-orte", "name": "Matrix-Orte", "schedule": "manual", "location_ids": [],
+            "morning_enabled": True, "evening_enabled": True, "display_config": {
+                "ampel": {"template": "allgemein"},
+                "active_metrics": [{"metric_id": m, "aggregation": _ORTE_AGG[m]} for m in _ORTE_METRIKEN],
+                "placements": {"version": 1, "rows": rows, "outlook_reports": ["evening"]}}}
+
+
+def _orte_mail(modus: str, lang: str, *, ausblick: bool = True) -> tuple[str, str]:
+    """(HTML, Klartext): echter Resolver + echter ``render_compare_email``, je Fall einmal."""
+    schluessel = (modus, lang, ausblick)
+    if schluessel not in _ORTE_CACHE:
+        from app.profile import ActivityProfile
+        from output.renderers.comparison import render_compare_email
+        from services.report_config_resolver import resolve_compare_render_options
+        p = _orte_preset("simplified" if modus == "einfach" else "raw")
+        o = resolve_compare_render_options(p, report_type="evening")
+        _ORTE_CACHE[schluessel] = render_compare_email(
+            _orte_ergebnis(ausblick=ausblick), profile=ActivityProfile.ALLGEMEIN,
+            preset_name="Matrix-Orte", lang=lang, preset=p,
+            enabled_metrics=o.enabled_metrics_by_channel["email"],
+            hourly_metrics=o.hourly_metrics, hourly_enabled=o.hourly_enabled,
+            outlook_enabled=o.outlook_enabled, outlook_metrics=o.outlook_metrics,
+            outlook_metric_formats=o.outlook_metric_formats,
+            metric_formats=o.metric_formats("email"),
+            hourly_metric_formats=o.hourly_metric_formats)
+    return _ORTE_CACHE[schluessel]
+
+
+def _orte_text(fragment: str) -> str:
+    import html as html_mod
+    return html_mod.unescape(re.sub(r"<[^>]+>", "", fragment)).strip()
+
+
+def _orte_html_zellen(html: str, flaeche: str, lang: str) -> dict[str, list[tuple[str, str]]]:
+    from tests.helpers.einstellung_gleich_mail_orte import _id_aus, katalogtext
+    kopf, aus = katalogtext(_ORTE_KOPF[flaeche], lang), {}
+    for tab in re.findall(r"<table\b[^>]*>(.*?)</table>", html, re.DOTALL):
+        zeilen = [re.findall(r"<t[hd]\b[^>]*>(.*?)</t[hd]>", tr, re.DOTALL)
+                  for tr in re.findall(r"<tr\b[^>]*>(.*?)</tr>", tab, re.DOTALL)]
+        if not (zeilen and zeilen[0] and _orte_text(zeilen[0][0]) == kopf):
+            continue
+        if flaeche == "uebersicht":
+            for z in zeilen[1:]:
+                mid = _id_aus(_orte_text(z[0]), f"label_{lang}")
+                aus.setdefault(mid, []).extend((_orte_text(f), f) for f in z[1:])
+            continue
+        ids = [_id_aus(_orte_text(k), "col_label") for k in zeilen[0][1:]]
+        for z in zeilen[1:]:
+            for mid, f in zip(ids, z[1:]):
+                aus.setdefault(mid, []).append((_orte_text(f), f))
+    return aus
+
+
+def _orte_klartext_zellen(plain: str, flaeche: str, lang: str) -> dict[str, list[tuple[str, str]]]:
+    from tests.helpers.einstellung_gleich_mail_orte import (
+        _abschnitte, _id_aus, _zelltoken, katalogtext)
+    uebersicht, abschnitte = _abschnitte(plain, lang)
+    aus: dict[str, list[tuple[str, str]]] = {}
+    if flaeche == "uebersicht":
+        for z in uebersicht:
+            m = re.match(r"^   ([^:]+): (.*)$", z)
+            if m and "⚠️" not in z:
+                aus.setdefault(_id_aus(m.group(1), f"label_{lang}"), []).append((m.group(2).strip(), ""))
+        return aus
+    titel = katalogtext("vergleich.ausblick.titel", lang)
+    for zeilen in abschnitte.values():
+        ende = zeilen.index(titel) if titel in zeilen else len(zeilen)
+        teil = zeilen[:ende] if flaeche == "stunden" else zeilen[ende + 1:]
+        muster = r"^\s+\d\d:\d\d\s+\S" if flaeche == "stunden" else r"^\S{2,3}\s"
+        for z in (z for z in teil if re.match(muster, z)):
+            for kopf, wert in _zelltoken(z.split(None, 1)[1]):
+                aus.setdefault(_id_aus(kopf, "col_label"), []).append((wert, ""))
+    return aus
+
+
+def _orte_lesen(teil: str, flaeche: str, lang: str, *, html: bool) -> dict[str, list[tuple[str, str]]]:
+    """AC-4: liest die vier Metriken einer Flaeche; zu wenige Zellen = rot."""
+    zellen = (_orte_html_zellen if html else _orte_klartext_zellen)(teil, flaeche, lang)
+    for mid in _ORTE_METRIKEN:
+        n = len(zellen.get(mid, []))
+        assert n >= _ORTE_MINDEST[flaeche], (
+            f"Orte-Matrix: Flaeche {flaeche} ({lang}, {'HTML' if html else 'Klartext'}) "
+            f"liefert fuer {mid} nur {n} Zellen (mind. {_ORTE_MINDEST[flaeche]})")
+    return zellen
+
+
+@pytest.mark.parametrize("flaeche", _ORTE_FLAECHEN)
+@pytest.mark.parametrize("lang", ["de", "en"])
+@pytest.mark.parametrize("modus", ["einfach", "roh"])
+def test_orte_matrix_html_ampelpunkt_bzw_zahl(modus, lang, flaeche):
+    """AC-1/AC-2: Einfach-HTML Ampelpunkt ohne Ziffer; Roh-HTML Zahl ohne Punkt."""
+    html, _ = _orte_mail(modus, lang)
+    zellen = _orte_lesen(html, flaeche, lang, html=True)
+    falsch = [(mid, t) for mid in _ORTE_METRIKEN for t, f in zellen[mid] if (
+        (not _PUNKT_RE.search(f) or re.search(r"\d", t)) if modus == "einfach"
+        else (_PUNKT_RE.search(f) or not _ORTE_ZAHL_RE.fullmatch(t)))]
+    assert not falsch, f"AC-1/2 {modus} {flaeche} ({lang}): falsche Form {falsch[:6]!r}"
+
+
+@pytest.mark.parametrize("flaeche", _ORTE_FLAECHEN)
+@pytest.mark.parametrize("lang", ["de", "en"])
+@pytest.mark.parametrize("modus", ["einfach", "roh"])
+def test_orte_matrix_klartext_wortstufe_bzw_zahl(modus, lang, flaeche):
+    """AC-3: Klartext ohne Punkt-Markup/Emoji; Einfach Wortstufe, Roh Zahl."""
+    _, plain = _orte_mail(modus, lang)
+    for nr, zeile in enumerate(plain.splitlines(), 1):
+        t = _ORTE_MARKUP_RE.search(zeile)
+        assert not t, f"AC-3 {modus} ({lang}): Markup/Emoji {t.group(0)!r} im Klartext, Zeile {nr}: {zeile!r}"
+    zellen = _orte_lesen(plain, flaeche, lang, html=False)
+    falsch = [(mid, w) for mid in _ORTE_METRIKEN for w, _f in zellen[mid]
+              if (w not in _ORTE_STUFEN[lang][mid] if modus == "einfach" else not _ORTE_ZAHL_RE.fullmatch(w))]
+    assert not falsch, f"AC-3 {modus} {flaeche} ({lang}): falsche Form {falsch[:6]!r}"
+
+
+@pytest.mark.parametrize("html", [True, False])
+@pytest.mark.parametrize("lang", ["de", "en"])
+def test_orte_matrix_fehlender_ausblick_ist_rot(lang, html):
+    """AC-4: Fehlt der Ausblick, schlaegt der Leser mit Flaechenname fehl."""
+    teile = _orte_mail("einfach", lang, ausblick=False)
+    with pytest.raises(AssertionError, match=rf"Flaeche ausblick \({lang}"):
+        _orte_lesen(teile[0] if html else teile[1], "ausblick", lang, html=html)
+
+
+def test_orte_matrix_fehler_sperrt_matrix_nachweis(tmp_path):
+    """AC-5: roter Test im Modul (hier als Plugin geladen) sperrt den Nachweis;
+    ohne Workflow-Variable schreibt der Recorder nichts."""
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    probe = tmp_path / "test_orte_rot.py"
+    probe.write_text(
+        "import atexit\n"
+        "import tests.tdd.test_issue_811_mode_matrix as M\n"
+        "atexit.register(lambda: print('MODUL_ROT=%s' % M._module_failed))\n"
+        "def test_orte_rot():\n    assert False\n", encoding="utf-8")
+    env = {k: v for k, v in os.environ.items()
+           if k not in ("OPENSPEC_ACTIVE_WORKFLOW", "GZ_ACTIVE_WORKFLOW")}
+    env["PYTHONPATH"] = os.pathsep.join([str(root), str(root / "src")])
+    lauf = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-c", os.devnull,
+         "--rootdir", str(tmp_path), "-p", "tests.tdd.test_issue_811_mode_matrix", str(probe)],
+        cwd=root, env=env, capture_output=True, text=True, timeout=120)
+    assert "1 failed" in lauf.stdout, lauf.stdout + lauf.stderr
+    assert "MODUL_ROT=True" in lauf.stdout, (
+        "AC-5: roter Test setzt _module_failed nicht -- der Matrix-Nachweis wuerde "
+        f"trotzdem geschrieben.\n{lauf.stdout[-800:]}")
+
+
+# ---------------------------------------------------------------------------
 # Issue #811 — Matrix-Nachweis-Recording (Komponente A → Gate-Nachweis)
 # ---------------------------------------------------------------------------
 
@@ -644,3 +844,17 @@ def _record_matrix_on_success():
         [sys.executable, str(gate), "record-matrix"],
         capture_output=True, text=True,
     )
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _merke_modulfehler(request, _record_matrix_on_success):
+    """Setzt _module_failed bei gestiegener Fehlerzahl der Sitzung.
+
+    Haengt vom Recorder ab und raeumt deshalb VOR ihm ab (AC-5); xfail zaehlt
+    nicht in ``testsfailed``.
+    """
+    global _module_failed
+    vorher = request.session.testsfailed
+    yield
+    if request.session.testsfailed > vorher:
+        _module_failed = True
