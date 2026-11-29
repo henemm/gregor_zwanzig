@@ -577,6 +577,18 @@ leer oder Platzhalter (`–`, `-`, `—`, `·`) = keine Form, ungeprüft.
   `docs/reference/gates_und_ratschen.md`, Abschnitt „Ratsche Ein Katalog“).
 - **Nachweis:** `tests/tdd/test_validator_genau_eine_form.py` (in-process, echte Renderer, keine Mocks).
   Der Nachweis „E2E bestanden" bleibt die echt zugestellte Staging-Mail (DE und EN).
+- **Prüfkatalog „Einstellung = Mail“ (#3260 Scheibe S1e, 2026-11-29; Spec
+  `docs/specs/modules/feat_3260_s1e_pruefkatalog_erwartete_form.md`):** Die Darstellungs-Fälle
+  der Falllisten Trip und Orte (`tests/fixtures/einstellung_gleich_mail/`) prüfen je Metrik die
+  genaue Form (`zahl`, `wort`, `symbol`, `ampelpunkt`, `kompass`) gegen die handgeschriebene
+  Tabelle `SOLL` in `tests/tdd/test_feat_3260_tabelle_form_je_stelle.py`; die Test-Helfer
+  `tests/helpers/einstellung_gleich_mail_{trip,orte}.py` importieren dafür keine Form aus dem Produkt.
+  Der Fallisten-Wächter (`tests/tdd/test_einstellung_gleich_mail_fallliste.py`) verlangt, dass jeder
+  Darstellungs-Fall auf einen `SOLL`-Schlüssel auflösbar oder ausdrücklich nicht tabellengebunden
+  ist (SMS, Premium-SMS, Telegram-Resolver, Validator-Fälle, mit Verweis auf den eigenen Test).
+  Benannte Ausnahmen brauchen eine Issue-Nummer; ihre Zahl darf nur sinken.
+  Bekannte Einschränkung: Ausblick und Stundenverlauf der Orte sind nur für deutsche Mails
+  formgenau geprüft; englische Mails bleiben binär (nur „Zahl oder nicht Zahl“).
 
 ## 1. `email_spec_validator.py` — Orts-Vergleich-Mail (ZWINGEND)
 
