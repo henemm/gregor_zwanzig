@@ -59,6 +59,47 @@ describe('#3560 Hinweise in „Was steht wo“ ohne Silbentrennung', () => {
 		assert.equal(HANDY.map((b) => regel(b.inhalt, '.et-kopf')['font-size']).filter(Boolean).at(-1), 'var(--g-size-9-5px)');
 	});
 
+	test('Test 9 (AC-1): WIRKSAME Umbruchregel des Haken-Grunds (Haken.svelte + EinstellTabelle) bricht nie mitten im Wort', () => {
+		// Staging 390 px: „kein Stundenwert“ brach als „Stundenw|ert“, weil `.hk-grund` in Haken.svelte
+		// `overflow-wrap: anywhere` setzt. Geprüft wird das Ergebnis der Kaskade je Bildschirmbereich,
+		// egal ob die Korrektur in Haken.svelte oder als Überschreibung in EinstellTabelle landet.
+		const HAKEN_CSS = stilVon(path.resolve(HERE, '..', '..', 'atoms', 'Haken.svelte'));
+		// Spezifität (Klassen/Attribute, Elemente); Svelte hängt an `.hk-grund` die Scope-Klasse (+1 Klasse).
+		const spez = (sel: string, scoped: boolean): number => {
+			const klassen = (sel.match(/\.[\w-]+|\[[^\]]+\]|:(?!global)[\w-]+/g) ?? []).length + (scoped ? 1 : 0);
+			const elemente = (sel.replace(/\[[^\]]+\]|\.[\w-]+|:[\w-]+/g, ' ').match(/(^|[\s>+~])[a-z][\w-]*/g) ?? []).length;
+			return klassen * 100 + elemente;
+		};
+		type Dekl = { spez: number; reihe: number; decl: Record<string, string> };
+		const treffer = (css: string, scoped: boolean, reihe0: number): Dekl[] =>
+			alleRegeln(css).flatMap((r, i) =>
+				r.sel.filter((s) => /haken-grund|\.hk-grund/.test(s)).map((s) => ({ spez: spez(s, scoped), reihe: reihe0 + i, decl: r.decl }))
+			);
+		const haken = treffer(HAKEN_CSS, true, 0);
+		assert.ok(haken.length > 0, 'Regel .hk-grund in Haken.svelte fehlt');
+		const bereiche: { wo: string; css: string[] }[] = [
+			{ wo: 'Desktop (>1199 px)', css: [CSS] },
+			{ wo: 'enges Raster (≤1199 px)', css: [CSS, ...HANDY_ENG.map((b) => b.inhalt)] },
+			{ wo: 'Handy (≤899 px)', css: [CSS, ...HANDY_ENG.map((b) => b.inhalt), ...HANDY.map((b) => b.inhalt)] }
+		];
+		const verstoesse: string[] = [];
+		for (const b of bereiche) {
+			const alle: Dekl[] = [...haken, ...b.css.flatMap((c, i) => treffer(c, false, 1000 * (i + 1)))];
+			const wirksam = (prop: string): string | undefined =>
+				alle
+					.filter((d) => d.decl[prop] !== undefined)
+					.sort((a, c) => a.spez - c.spez || a.reihe - c.reihe)
+					.at(-1)?.decl[prop];
+			const ow = wirksam('overflow-wrap');
+			const wb = wirksam('word-break');
+			const hy = wirksam('hyphens');
+			if (ow === 'anywhere' || ow === 'break-word') verstoesse.push(`${b.wo}: overflow-wrap wirksam ${ow}`);
+			if (wb === 'break-all' || wb === 'break-word') verstoesse.push(`${b.wo}: word-break wirksam ${wb}`);
+			if (hy === 'auto') verstoesse.push(`${b.wo}: hyphens wirksam auto`);
+		}
+		assert.deepEqual(verstoesse, [], `Haken-Grund bricht mitten im Wort:\n${verstoesse.join('\n')}`);
+	});
+
 	test('Test 8: Hinweis-Regeln verwenden nur Tokens (keine px-Rohwerte für Schrift)', () => {
 		for (const r of hinweisRegeln()) {
 			const fs = r.decl['font-size'];
