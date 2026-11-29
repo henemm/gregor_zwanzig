@@ -1,0 +1,82 @@
+{
+  "verified_commit": "e3a1c432dc8e1b843472c775382c6be2cf07c2fb",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/compare/cp-431897b7d8da6f25, /trips/gz2967-gr221-mallorca",
+      "evidence": "Playwright Staging e3a1c43, Pruefkonto, DE+EN, 390/1280, Trip+Orts-Vergleich: zerrissen=[] in allen 8 Laeufen; Haken-Grund 'kein Stundenwert'/'no hourly value' overflow-wrap normal, kein Wort ueber 2 Zeilen; hyphens manual; Seite ohne Querueberlauf",
+      "workflow": "fix-3560-haken-grund-wortumbruch"
+    },
+    {
+      "ac": "AC-1-F001",
+      "status": "PASS",
+      "url": "/compare/cp-431897b7d8da6f25, /trips/gz2967-gr221-mallorca",
+      "evidence": "390 px: Textboxen aller Haken-Gruende und Marken paarweise gemessen (5 bzw. 18), keine Ueberlappung",
+      "workflow": "fix-3560-haken-grund-wortumbruch"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/compare, /trips",
+      "evidence": ".et-name/.et-beispiel computed hyphens auto",
+      "workflow": "fix-3560-haken-grund-wortumbruch"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/compare, /trips",
+      "evidence": "390 px: Marken und Haken-Gruende fontSize 9.5px",
+      "workflow": "fix-3560-haken-grund-wortumbruch"
+    },
+    {
+      "ac": "AC-4/5/6/7",
+      "status": "PASS",
+      "url": "/compare, /trips",
+      "evidence": "390: wt-zeile padding 20px, wt-why line-height 18px margin-top 4px; 1280: 16.8px (1,4); Einstellungszeile Abstand 4px; wsw-sub pad 12px; Farbe rgb(69, 67, 61)",
+      "workflow": "fix-3560-haken-grund-wortumbruch"
+    },
+    {
+      "ac": "AC-8",
+      "status": "PASS",
+      "url": "/compare, /trips",
+      "evidence": "Trip und Orts-Vergleich liefern identische Werte je Breite und Sprache",
+      "workflow": "fix-3560-haken-grund-wortumbruch"
+    }
+  ],
+  "verified_at": "2026-11-29T14:59:12.090115+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Haken-Grund bricht auf Staging in Trip und Orts-Vergleich bei 390/1280 px, DE und EN, nie im Wort; keine Ueberlappung",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "fix-3560-haken-grund-wortumbruch": {
+      "verdict": "VERIFIED: Haken-Grund bricht auf Staging in Trip und Orts-Vergleich bei 390/1280 px, DE und EN, nie im Wort; keine Ueberlappung",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-11-29T14:59:12.090115+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
