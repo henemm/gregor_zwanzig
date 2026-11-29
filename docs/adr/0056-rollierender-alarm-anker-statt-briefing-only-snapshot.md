@@ -138,3 +138,25 @@ verwerfen. Der Ortsvergleich spiegelt das nicht; die Korrektur des Trip-Modells 
 **#3481**. ADR-0021 bleibt unangetastet.
 
 Details und Akzeptanzkriterien: `docs/specs/modules/fix_1987_s2_compare_kanal_anker.md`.
+
+## Amendment 2026-11-29 (Issue #3481): Trip-Basis an Briefing-Tagen kanalscharf
+
+Die Korrektur, die der S2-Amendment oben angekündigt hat, betrifft den Trip-Alarm an Tagen
+mit datiertem Briefing-Anker. Dort gab `_get_cached_weather()` den Briefing-Anker sofort
+zurück und las den kanalscharfen Merker nie. Ein zwischenzeitlich zugestellter Alarm wurde
+dadurch ignoriert, und derselbe Unterschied konnte erneut gemeldet werden.
+
+**Regel (Variante B2, Trip-Modell):** je Kanal der rohen Kanalliste gilt der **neueste
+gültige** Stand aus {Briefing-Anker, Merker dieses Kanals}. Der Merker gewinnt nur, wenn er
+strikt jünger ist als das Briefing; bei Gleichstand gilt das Briefing. Gültig heißt wie in
+S1: `target_date` heute und höchstens 4 h alt (`_ALARM_ANCHOR_CEILING`). Der gemeinsame
+Auswertungslauf (ADR-0021) vergleicht gegen den **ältesten** Kanal-Stand. Merker anderer
+Kanäle fließen nie ein. Die Auswertung bleibt rein lesend.
+
+**Unverändert:** amtliche Warnungen (`tagesgleicher_anker_noetig=False`), die Kette ohne
+datierten Briefing-Anker, Schreibpfade, Radar-Unterdrückung über die datierte Briefing-Datei
+und die 4-h-Grenze. Der Ortsvergleich (S2) bleibt eigenständig; eine gemeinsame Funktion ist
+bewusst nicht vorgesehen, weil die Altersgrenze für das Briefing im Trip anders wirkt.
+
+Details und Akzeptanzkriterien: `docs/specs/modules/fix_3481_trip_kanal_basis_briefing_tag.md`
+(Vorgänger: `docs/specs/modules/fix_1987_kanal_anker.md`).

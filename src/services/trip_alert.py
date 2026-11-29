@@ -1425,12 +1425,19 @@ class TripAlertService:
             today = trip_local_today(trip, now_utc or datetime.now(timezone.utc))
             dated = svc.load_dated(trip.id, today)
             if dated is not None:
-                return dated
+                # Issue #3481 (PO-Entscheid #1987): beim Abweichungs-Alarm
+                # gilt je Kanal der NEUESTE gueltige Stand aus Briefing und
+                # Kanal-Merker, nicht pauschal das Briefing. Amtliche
+                # Warnungen behalten den Briefing-Anker (nur Geometrie).
+                if not tagesgleicher_anker_noetig:
+                    return dated
+                return self._kanal_basis_mit_briefing(svc, trip, today, dated)
 
             # Issue #1916 (ADR-0056): rollierender Alarm-Anker als ZWEITE
-            # Quelle, VOR dem alten undatierten Rueckfall (Prioritaet:
-            # Briefing-Anker > rollierender Anker > undatierter Rueckfall,
-            # Spec "Anker-Prioritaetskette"). Unterliegt derselben
+            # Quelle, VOR dem alten undatierten Rueckfall, wenn fuer heute
+            # kein datierter Briefing-Anker existiert (Prioritaetskette ohne
+            # Briefing: rollierender Anker > undatierter Rueckfall; mit
+            # Briefing s. `_kanal_basis_mit_briefing`, #3481). Unterliegt derselben
             # #823-Tagesgrenze wie der Briefing-Anker (AC-10) — ein Anker vom
             # falschen Tag wird verworfen, NICHT zurueckgegeben; die Funktion
             # faellt dann auf den bestehenden undatierten Rueckfall weiter
@@ -1595,10 +1602,10 @@ class TripAlertService:
 
         Hat auch nur EIN Kanal keinen gueltigen eigenen Merker, faellt die
         Auswahl auf den Tier-1-Briefing-Anker durch (`None`): dieser Kanal
-        kennt den Tier-1-Stand als letzten, und der ist auf diesem Pfad
-        immer der aeltere — lief naemlich ein Briefing, hat bereits
-        `load_dated()` weiter oben zurueckgegeben und diese Methode wird gar
-        nicht erreicht.
+        kennt den Tier-1-Stand als letzten. Diese Methode laeuft nur, wenn
+        fuer heute KEIN datierter Briefing-Anker existiert; mit Briefing
+        waehlt `_kanal_basis_mit_briefing` je Kanal zwischen Briefing und
+        Merker (Issue #3481).
         """
         if not channels:
             return None
@@ -1609,6 +1616,35 @@ class TripAlertService:
                 return None
             kandidaten.append(kandidat)
         return min(kandidaten, key=lambda paar: paar[0])[1]
+
+    def _kanal_basis_mit_briefing(
+        self, svc, trip: "Trip", today: date, dated: List[SegmentWeatherData],
+    ) -> List[SegmentWeatherData]:
+        """Gemeinsame Vergleichsbasis an Tagen MIT datiertem Briefing-Anker
+        (Issue #3481, Regel aus #1987 / ADR-0056).
+
+        Je Kanal der rohen Kanalliste gilt der zuletzt zugestellte Stand:
+        der eigene gueltige Merker, wenn er STRIKT juenger ist als das
+        Briefing, sonst das Briefing (Gleichstand gewinnt das Briefing).
+        Der Merker eines anderen Kanals fliesst nie ein
+        (Kontaminationsverbot). Der EINE `evaluate()`-Lauf (ADR-0021)
+        vergleicht gegen den AELTESTEN Kanal-Stand, damit kein Kanal eine
+        Aenderung verpasst. Ohne Kanaele oder ohne Briefing-Zeitstempel:
+        das Briefing. Rein lesend.
+        """
+        briefing_at = _as_aware_utc(dated[0].fetched_at) if dated else None
+        if briefing_at is None:
+            return dated
+        staende: List[tuple[datetime, List[SegmentWeatherData]]] = []
+        for channel in sorted(self._effective_alert_channels(trip)):
+            kandidat = self._kanal_anker_kandidat(svc, trip.id, today, channel)
+            if kandidat is not None and kandidat[0] > briefing_at:
+                staende.append(kandidat)
+            else:
+                staende.append((briefing_at, dated))
+        if not staende:
+            return dated
+        return min(staende, key=lambda paar: paar[0])[1]
 
     def _report_missing_anchor(
         self, trip: "Trip", today: date, *, protokollieren: bool = False,

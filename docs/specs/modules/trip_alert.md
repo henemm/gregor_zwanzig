@@ -277,3 +277,8 @@ JSON-Mapping `trip_id -> ISO-Zeitstempel`.
   Trend-Erkennungs-Invariante (Slice 2, baut auf Slice 1 auf). Approval auf
   unchecked zurückgesetzt, ADR-Bedarf für die #816-Revision als offene Frage
   markiert.
+- 2026-11-29: Nachtrag (Issue #3481, Spec `fix_3481_trip_kanal_basis_briefing_tag.md`):
+  An Tagen mit datiertem Briefing-Anker wählt die Vergleichsbasis je Kanal den neuesten
+  gültigen Stand aus Briefing und Kanal-Merker (ADR-0056 Amendment 2026-11-29). Der
+  gemeinsame Lauf vergleicht gegen den ältesten Kanal-Stand. Amtliche Warnungen und die
+  Kette ohne Briefing-Anker bleiben unverändert.
