@@ -151,3 +151,37 @@ def test_versand_mail_nennt_horizont_wenn_ausblick_entfaellt(rig):
     dienst(rig, uid).send_trip_report(anfrage(
         uid, outlook_state=OutlookState.BEYOND_HORIZON, outlook_horizon_days=_HORIZONT))
     assert _HINWEIS in letzte_mail(rig)["plain"], "Versand-Mail nennt den Horizont nicht"
+
+
+def test_versand_rendert_mit_nachgeruestetem_trip(monkeypatch):
+    """F012 (Adversary F-A): der Versand tauscht nach dem Segmentbau auf den
+    nachvermessenen Trip; beim Render (``send_trip_report``) kommt die heutige
+    Etappe mit Kilometrierung an, nicht der unvermessene Bestand."""
+    from services.notification_service import NotificationService
+    from tests.helpers.ortstag import utc_tag
+    from tests.tdd.test_ausblick_schleife_bewahrt_alle_nachgeruesteten_kilometrierungen import (
+        _settings_no_transport, _trip_mit_n_unvermessenen_etappen, _uid,
+    )
+    from app.models import TripReportConfig
+
+    beim_render: list = []
+    orig_send = NotificationService.send_trip_report
+
+    def send(self, request, *a, **kw):
+        beim_render.append(request)
+        return orig_send(self, request, *a, **kw)
+
+    monkeypatch.setattr(NotificationService, "send_trip_report", send)
+    heute = utc_tag()
+    uid = _uid("3148")
+    trip = _trip_mit_n_unvermessenen_etappen(uid, [heute])
+    trip.report_config = TripReportConfig(
+        trip_id=trip.id, send_email=False, send_telegram=False, send_sms=False)
+    trip.alert_cooldown_minutes = 0
+    Sched(_settings_no_transport(), user_id=uid)._send_trip_report_outcome(
+        trip, "evening", target_date=heute)
+
+    assert beim_render, "Testaufbau: Versand erreichte den Render nicht"
+    etappe = beim_render[-1].trip.get_stage_for_date(heute)
+    km = [wp.distance_from_start_km for wp in etappe.waypoints]
+    assert all(k is not None for k in km), f"Render bekam unvermessenen Trip: {km}"
