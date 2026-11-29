@@ -83,7 +83,8 @@ def test_ac19_ortsvergleich_ruft_die_ereignis_identitaet_nicht(monkeypatch):
         "tdd-2050s4c-ac19-compare", "cp-2050s4c-ac19",
         active_metrics=["wind_max_kmh"],
         cached_summary={"wind_max_kmh": 20.0},
-        fresh_summary={"wind_max_kmh": 50.0},
+        # #3556 D5: Wind-Schwelle orange 50 + Puffer 3 -> klar darueber (55)
+        fresh_summary={"wind_max_kmh": 55.0},
     )
     assert sent == 1 and mails, (
         f"AC-19 Vorbedingung: der Ortsvergleich-Lauf muss tatsaechlich "

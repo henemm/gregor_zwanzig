@@ -9,6 +9,7 @@ Böen 45 km/h → 72 km/h seit dem Briefing
 Böen · km/h: 45 km/h ↑ 72 km/h
 Änderung 27 km/h: über Alarm-Schwelle 20 km/h ✗
 Wo & wann: Segment 3 · stärkste Stunde morgen 15:00
+Stunden (vorher → jetzt)
 14:00 | 40 → 66
 15:00 | 45 → 72
 betroffen 13:00–18:00
@@ -20,6 +21,7 @@ Abweichungs-Alarm · Open-Meteo
 <b>GR20 Golden · Segment 3 · ↑ Böen</b>
 Böen · Schwelle 20 km/h · 45 km/h ↑ 72 km/h · Änderung über
 Segment 3 · stärkste Stunde morgen 15:00
+Stunden (vorher → jetzt)
 14:00 | 40 → 66
 15:00 | 45 → 72
 betroffen 13:00–18:00

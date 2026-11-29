@@ -15,6 +15,11 @@ Bezugswert ist der zuletzt gemeldete Wert dieses ``metric:segment``
 (Melde-Gedaechtnis, wird beim Briefing-Versand geleert), sonst der Anker.
 Damit meldet derselbe Stufenwechsel nie zweimal (§2 Dedup), und ein weiterer
 Wechsel nennt die zuletzt gemeldete Farbe als „von" (AC-20).
+
+Hysterese (Issue #3556, ADR-0106 Nachtrag D5): der Rang des Neuwerts gilt
+relativ zum Bezugsrang mit festem Puffer je Feld (``AmpelFeld.puffer``,
+geklammert auf 50 % des Nachbarschwellen-Abstands); gleich gerundete
+Von-/Bis-Werte (``get_decimals``) ergeben keine Verschaerfung/Entwarnung.
 """
 from __future__ import annotations
 
@@ -54,23 +59,24 @@ class AmpelFeld:
     seite: str                      # "oben" | "unten" | "stufe"
     aktivierung: Optional[AlertMetric]
     sprung: Optional[float]
+    puffer: float = 0.0             # Issue #3556 D5: Hysterese an der Schwelle
 
 
 AMPEL_FELDER: tuple[AmpelFeld, ...] = (
     AmpelFeld("temperature", "temp_max_c", "oben", AlertMetric.TEMPERATURE_MAX,
-              _sprung(AlertMetric.TEMPERATURE_MAX)),
+              _sprung(AlertMetric.TEMPERATURE_MAX), 1.0),
     AmpelFeld("temperature", "temp_min_c", "unten", AlertMetric.TEMPERATURE_MIN,
-              _sprung(AlertMetric.TEMPERATURE_MIN)),
+              _sprung(AlertMetric.TEMPERATURE_MIN), 1.0),
     AmpelFeld("wind", "wind_max_kmh", "oben", AlertMetric.WIND_CHANGE,
-              _sprung(AlertMetric.WIND_CHANGE)),
+              _sprung(AlertMetric.WIND_CHANGE), 3.0),
     AmpelFeld("gust", "gust_max_kmh", "oben", AlertMetric.WIND_GUST,
-              _sprung(AlertMetric.WIND_GUST)),
+              _sprung(AlertMetric.WIND_GUST), 3.0),
     AmpelFeld("precipitation", "precip_sum_mm", "oben", AlertMetric.PRECIPITATION_SUM,
-              _sprung(AlertMetric.PRECIPITATION_SUM)),
+              _sprung(AlertMetric.PRECIPITATION_SUM), 0.5),
     AmpelFeld("fresh_snow", "snow_new_sum_cm", "oben", AlertMetric.FRESH_SNOW,
-              _sprung(AlertMetric.FRESH_SNOW)),
-    AmpelFeld("visibility", "visibility_min_m", "unten", AlertMetric.VISIBILITY, None),
-    AmpelFeld("uv_index", "uv_index_max", "oben", None, None),
+              _sprung(AlertMetric.FRESH_SNOW), 1.0),
+    AmpelFeld("visibility", "visibility_min_m", "unten", AlertMetric.VISIBILITY, None, 100.0),
+    AmpelFeld("uv_index", "uv_index_max", "oben", None, None, 1.0),
     AmpelFeld("thunder", "thunder_level_max", "stufe", AlertMetric.THUNDER_LEVEL, None),
 )
 
@@ -127,6 +133,55 @@ def _farbe(ampel: dict, feld: AmpelFeld, wert) -> Optional[str]:
     return severity_from_thresholds(seite, float(wert))
 
 
+_FARBE_JE_RANG = {r: f for f, r in RANG.items()}
+
+
+def _puffer_je_rang(ampel: dict, feld: AmpelFeld) -> dict[int, tuple[float, float]]:
+    """Rang -> (Schwelle, wirksamer Puffer) der Seite des Felds (Issue #3556 D5).
+    Klammer: Puffer <= 50 % des kleinsten Abstands zu einer Nachbarschwelle,
+    damit sich die Puffer benachbarter Stufen nie ueberlappen."""
+    from app.ampel import schwellen_aus_ampel
+
+    schwellen = schwellen_aus_ampel(ampel, feld.catalog_id)
+    werte = {r: schwellen.get(k) for r, k in enumerate(_SEITEN_SCHLUESSEL[feld.seite], start=1)}
+    werte = {r: float(v) for r, v in werte.items() if v is not None}
+    out = {}
+    for r, s in werte.items():
+        abstaende = [abs(s - v) for q, v in werte.items() if q != r]
+        grenze = min(abstaende) / 2 if abstaende else feld.puffer
+        out[r] = (s, min(feld.puffer, grenze))
+    return out
+
+
+def _rang_hyst(ampel: dict, feld: AmpelFeld, wert: float, rang_ref: int, rang_roh: int) -> int:
+    """Rang des Neuwerts relativ zum Bezugsrang (Hysterese, Issue #3556 D5):
+    ein hoeherer Rang gilt erst jenseits ``Schwelle + Puffer``, ein bisheriger
+    bleibt bis jenseits ``Schwelle − Puffer``; „unten" (niedriger = schlimmer)
+    gespiegelt. Gewitter (Stufen) und Puffer 0 bleiben beim Rohrang."""
+    if feld.seite == "stufe" or feld.puffer <= 0 or rang_roh == rang_ref:
+        return rang_roh
+    oben = feld.seite == "oben"
+    tabelle = _puffer_je_rang(ampel, feld)
+    if rang_roh > rang_ref:
+        for r in range(rang_roh, rang_ref, -1):
+            s, p = tabelle.get(r, (None, 0.0))
+            if s is not None and (wert >= s + p if oben else wert <= s - p):
+                return r
+        return rang_ref
+    s, p = tabelle.get(rang_ref, (None, 0.0))
+    if s is not None and (wert >= s - p if oben else wert <= s + p):
+        return rang_ref
+    return rang_roh
+
+
+def _gleich_gerundet(feld: AmpelFeld, ref: float, neu: float) -> bool:
+    """Rundungsnetz (Issue #3556 §4): Von-/Bis-Wert nach ``get_decimals`` gleich."""
+    from app.metric_catalog import get_decimals
+
+    d = get_decimals(feld.catalog_id)
+    return round(ref, d) == round(neu, d)
+
+
 def _art(feld: AmpelFeld, ab: int, ref: tuple, neu: tuple) -> Optional[str]:
     (wert_ref, rang_ref), (wert_neu, rang_neu) = ref, neu
     if rang_neu > rang_ref and rang_neu >= ab:
@@ -151,8 +206,13 @@ def _ereignis(feld, ampel, ab, alter_wert, neuer_wert, segment_id) -> Optional[W
     if farbe_ref is None or farbe_neu is None:
         return None
     ref, neu = _ordinal(alter_wert), _ordinal(neuer_wert)
-    art = _art(feld, ab, (ref, RANG[farbe_ref]), (neu, RANG[farbe_neu]))
+    rang_ref = RANG[farbe_ref]
+    rang_neu = _rang_hyst(ampel, feld, neu, rang_ref, RANG[farbe_neu])
+    farbe_neu = _FARBE_JE_RANG[rang_neu]
+    art = _art(feld, ab, (ref, rang_ref), (neu, rang_neu))
     if art is None:
+        return None
+    if art != "sprung" and feld.seite != "stufe" and _gleich_gerundet(feld, ref, neu):
         return None
     schwere_farbe = farbe_ref if art == "entwarnung" else farbe_neu
     return WeatherChange(

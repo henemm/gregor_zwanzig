@@ -47,6 +47,7 @@
   "alarm.abweichung.mehr_regen": "mehr Regen als angekündigt",
   "alarm.abweichung.staerkste_stunde": "stärkste Stunde {zeit}",
   "alarm.abweichung.betroffen": "betroffen {von}–{bis}",
+  "alarm.abweichung.stunden_kopf": "Stunden (vorher → jetzt)",
   "alarm.abweichung.legacy_kopf": "Wetter ändert sich seit dem Briefing",
   "alarm.niederschlag.bis_jetzt": "Bis jetzt",
   "alarm.niederschlag.ab_jetzt": "Ab jetzt",

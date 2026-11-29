@@ -2,52 +2,60 @@
  "_regel": "Freigabe-Vermerk je Golden-Datei (#1996). Regel und Checkliste: docs/reference/gates_und_ratschen.md -> Golden-Freigabe. Pflege nur über tests/golden/freigabe.py.",
  "dateien": {
   "abweichungs_radar_alarm/abweichung_mehrfach.de.html": {
-   "sha256": "a33b40255e54f5f1f35a42854dc38896fbc5f053e22bc7b37ec50231714a4045",
-   "art": "bestand",
+   "sha256": "8ae66ae5f6f5da58ae619c53db04d79c9cfa2c28980c90be2bbfc95e0e757116",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3556",
+   "notiz": "PO-Ja 2026-11-29: Stunden-Kopf + SMS-Dezimale (issuecomment-7260627813)"
   },
   "abweichungs_radar_alarm/abweichung_mehrfach.de.txt": {
-   "sha256": "5db00e4907cc84ec5325fb70ee88c7ebebc6f58766e0c0b892bfb0c3a0893531",
-   "art": "bestand",
+   "sha256": "b3855678ef33193ef64d80669b5f642fe9642d22fce58c369f48546b23dfd5ed",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3556",
+   "notiz": "PO-Ja 2026-11-29: Stunden-Kopf + SMS-Dezimale (issuecomment-7260627813)"
   },
   "abweichungs_radar_alarm/abweichung_mehrfach.en.html": {
-   "sha256": "abe2db0ab00f7b67154b87b80635c586f654f604469da5341e4037b0a7888a0c",
-   "art": "bestand",
+   "sha256": "116581674c36b6e14c811581cb141a882642784d5f01d36cd364495563b6ad46",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3556",
+   "notiz": "PO-Ja 2026-11-29: Stunden-Kopf + SMS-Dezimale (issuecomment-7260627813)"
   },
   "abweichungs_radar_alarm/abweichung_mehrfach.en.txt": {
-   "sha256": "20b543f537a1684d9a56d275863b9289594863b433e90f2eac75832a4438c209",
-   "art": "bestand",
+   "sha256": "7629aacb1e0869a9f77dd6042942302968ad347e6b16f18c155407fe7e01f2ae",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3556",
+   "notiz": "PO-Ja 2026-11-29: Stunden-Kopf + SMS-Dezimale (issuecomment-7260627813)"
   },
   "abweichungs_radar_alarm/abweichung_wind.de.html": {
-   "sha256": "3e40d6ee9fcf217ad1b6329141be574670306851eef95fea6dc55f9daed78876",
-   "art": "bestand",
+   "sha256": "2bf866de03e0feaffe6cd8a35539f6d47daf06c027c3bd0b73f9e83cd7289eef",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3556",
+   "notiz": "PO-Ja 2026-11-29: Stunden-Kopf + SMS-Dezimale (issuecomment-7260627813)"
   },
   "abweichungs_radar_alarm/abweichung_wind.de.txt": {
-   "sha256": "a83ae11576db7f3e71b5ae63aba23f2da20c7f672b63d3302f8517ea98ccd441",
-   "art": "bestand",
+   "sha256": "35e8cf7db8a0c2f414ae5accef18f93935c488859a46c7779c283263930994ff",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3556",
+   "notiz": "PO-Ja 2026-11-29: Stunden-Kopf + SMS-Dezimale (issuecomment-7260627813)"
   },
   "abweichungs_radar_alarm/abweichung_wind.en.html": {
-   "sha256": "8bd3107fe4cd2598bc635ec006408328aa6c681afc66a9e0f54be9245ca98706",
-   "art": "bestand",
+   "sha256": "573444fa515a31f860678a11d26a49c751832b5bad4c3e204063a7ff18357767",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3556",
+   "notiz": "PO-Ja 2026-11-29: Stunden-Kopf + SMS-Dezimale (issuecomment-7260627813)"
   },
   "abweichungs_radar_alarm/abweichung_wind.en.txt": {
-   "sha256": "bcae299be70c70e83fb5d0065937e8ac297776f1392988136c907e01720a18dd",
-   "art": "bestand",
+   "sha256": "f88eb87f53a9ae09d328c04d8983f6c5f5a6be8726004c1c4ebeb5f6e640bd56",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3556",
+   "notiz": "PO-Ja 2026-11-29: Stunden-Kopf + SMS-Dezimale (issuecomment-7260627813)"
   },
   "abweichungs_radar_alarm/nachtrag.de.html": {
    "sha256": "d36b86013ac76e2b701ca8fe25a74367e56756a712101de2e0cdb5f85647c0da",

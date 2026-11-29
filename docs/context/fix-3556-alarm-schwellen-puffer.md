@@ -149,3 +149,22 @@ Gewitter ohne Puffer. Wirkung beide Richtungen (Alarm erst ab Schwelle+Puffer, E
 Vorgeschichte der Rückfrage: PO fragte nach bestehenden Regeln → Befund: keine Regel für Ampel-Pendeln; früherer
 Grenzwert-Alarm (ADR-0040, abgelöst) hatte Pendelschutz, ADR-0106 D2 hat ihn nicht übernommen. Empfindlichkeitsstufen
 (Entspannt/Standard/Sensibel) sind seit ADR-0106 durch „Alarm ab“ ersetzt. → ADR-0106-Nachtrag (D5 Puffer) in der Spec.
+
+## Stand Übergabe 2026-11-29 (Phase 6, nach Developer-Lauf)
+
+- Implementierung liegt UNCOMMITTED im Worktree (Kern ampel_alarm.py, render.py, hours.py, alarm.json de/en, Doku-Nachträge ADR-0106 D5, feat_2793, feat_1737, sms/premium/telegram_format). LoC-Delta +101.
+- GREEN-Artefakt registriert: docs/artifacts/fix-3556-alarm-schwellen-puffer/test-green-output.txt — 725 passed, 2 failed, beide nur `tests/test_golden_freigabe.py`.
+- `auto-green` = human, weil die 2 Golden-Freigabe-Tests rot sind. Ursache: 8 Alarm-Goldens in `tests/golden/abweichungs_radar_alarm/` (abweichung_wind.{de,en}.{txt,html}, abweichung_mehrfach.{de,en}.{txt,html}) regeneriert: neue Zeile „Stunden (vorher → jetzt)“/„Hours (before → now)“ über den Stundenzeilen, SMS-Token `R4->12` → `R4->12.5`.
+- Das ist Freigabe-Art **fachlich** (gates_und_ratschen.md „Golden-Freigabe“): Vorschauseite vorher/nachher an den PO, nach seinem Ja `uv run python3 tests/golden/freigabe.py --art fachlich --beleg '#3556' <8 Pfade>`, dann Testlauf neu, GREEN-Artefakt neu registrieren, `auto-green`, weiter mit Adversary (Step 7/8 von /50-implement).
+- Developer-Entscheidungen zum Gegenprüfen durch den Adversary: (a) Kopfzeile nur, wenn mindestens eine Stundenzeile einen Vorher-Wert hat (#1737 AC-10); (b) beim Fallen hält nur der Bezugsrang seinen Puffer, kein Halten an Zwischenrängen (sonst F101/F103 rot); (c) SMS-Token ganzzahlig ohne „.0“ (VS950.4 möglich, kein Test); (d) Rundungsnetz überspringt Sprung und Gewitter.
+- Angepasste Bestandstests (Schwelle+Puffer, prüfen ob nicht aufgeweicht): test_2801_alarm_schwelle_vorbelegung.py, test_alert_urgency.py, test_issue_816_alert_deviation.py, _compare_alert_parallel_fixtures.py.
+- `qa_gate.py --run` hat keinen test_command in der Config (Developer hat Config nicht angefasst) — beim Adversary-Schritt klären.
+
+## Stand Übergabe 2026-11-29 abends (Phase 6b Adversary, Start steht aus)
+
+- Golden-Freigabe **fachlich** erteilt (PO-Ja per Auswahldialog nach Vorschauseite), Wortlaut im Issue (issuecomment-7260627813); Vermerk in `tests/golden/FREIGABE.json` für die 8 Alarm-Goldens geschrieben, Wächter grün.
+- Volllauf (sicherer Offline-Modus): 27205 passed, 9 failed. Davon 5 durch Puffer-Wirkung (Testwerte lagen exakt auf der Schwelle) → nur Testdaten angehoben, Zusicherungen unverändert: `test_alert_channel_threshold.py` (Böen 45→50, 3×), `test_compare_alert_event_identity_unberuehrt.py` (Wind 50→55), `tests/unit/test_alert_channel_premium_sms.py` (Böen 60→65). Rest vorbestehend/last-bedingt (inbound-Golden, 1014-Live-Optin-Timeout; im Einzellauf grün, Baseline HEAD gleich). Belege: `docs/artifacts/fix-3556-alarm-schwellen-puffer/baseline-HEAD-rote-tests.txt`, `vorher-worktree-rote-tests.txt`.
+- Vorbestehend, reihenfolgeabhängig: Teardown-ERROR in `test_alert_channel_threshold.py` (Importbindung app.loader eingefroren), auch auf HEAD.
+- GREEN-Artefakt `test-green-output.txt` (236 passed, benannter Lauf) registriert, `auto-green` = done. Phase = phase6b_adversary.
+- Nächstes: /50-implement Step 8 (adversary_dialog parse/scaffold, Risiko hoch → 2 Runden, required-files: hours.py, render.py, ampel_alarm.py), dann Commit, dann /60-validate. Kein qa_gate.test_command in openspec.yaml → `qa_gate.py --run` nicht möglich; im Projekt wird `test-run-output.txt` bisher selbst geschrieben.
+- Developer-Entscheidungen zum Gegenprüfen stehen im vorigen Abschnitt (a)–(d).

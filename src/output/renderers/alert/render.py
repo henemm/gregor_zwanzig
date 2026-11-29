@@ -1539,7 +1539,16 @@ def _hour_lines(
     ]
     if lines and e.hours_capped and e.hours_range:
         lines.append(_hours_note(e, lang))
-    return lines
+    return [*_hours_kopf(e, lang), *lines] if lines else lines
+
+
+def _hours_kopf(e: AlertEvent, lang: Lang = "de") -> list[str]:
+    """Issue #3556 §6: Ueberschrift „Stunden (vorher → jetzt)" ueber den
+    Stundenzeilen -- nur wenn eine Zeile ein „vorher" hat (ohne Anker zeigt
+    jede Zeile nur den neuen Wert, #1737 AC-10: kein Zusatzhinweis)."""
+    if not any(r.value_from is not None for r in e.hours):
+        return []
+    return [t("alarm.abweichung.stunden_kopf", lang)]
 
 
 def _hours_html(
@@ -1551,7 +1560,10 @@ def _hours_html(
     if not e.hours:
         return ""
     td = f"padding:2px 12px 2px 0;font-family:{FONT_DATA};color:{G_INK};"
-    trs = []
+    trs = [  # Issue #3556 §6: Ueberschrift als erste Zeile der Tabelle
+        f"<tr><td colspan=\"2\" style=\"padding:2px 0;font-family:{FONT_UI};"
+        f"color:{G_INK_MUTED};\">{_esc(kopf)}</td></tr>" for kopf in _hours_kopf(e, lang)
+    ]
     for r in e.hours:
         cell = " → ".join(
             p if p.startswith("<span") else _esc(p)
@@ -1808,10 +1820,10 @@ def _sms_token(
                 f"->{LEVELS.get(int(round(e.value_to)), '-')}"
             )
         else:
-            tok = f"{_code(e)}{int(round(e.value_from))}->{int(round(e.value_to))}"
+            tok = f"{_code(e)}{_sms_zahl(e, e.value_from)}->{_sms_zahl(e, e.value_to)}"
     else:
         sign = "+" if e.value_to >= e.value_from else "-"
-        tok = f"{sign}{_code(e)}{int(round(e.value_to))}"
+        tok = f"{sign}{_code(e)}{_sms_zahl(e, e.value_to)}"
     tok += _sms_farbpaar(e)  # Issue #2793 S2b: vor `@HH`, Teil des Tokens
     tok += _sms_hail_suffix(e)  # Issue #2205: vor `@HH`, Muster tokens.builder
     span = ""
@@ -1836,6 +1848,15 @@ def _sms_token(
             tok += f" {span}"
     pos = (location_positions or {}).get(e.location_label or "")
     return f"{pos}:{tok}" if pos else tok
+
+
+def _sms_zahl(e: AlertEvent, value: float) -> str:
+    """Issue #3556 §5: Token-Zahl nach `get_decimals` (Niederschlag `4.6`),
+    Punkt-Dezimal (Protokoll-Token, ADR-0104). Glatte Werte und Metriken mit
+    0 Dezimalen bleiben ganzzahlig wie bisher (`int(round())`, byte-gleich)."""
+    decimals = get_decimals(e.metric_id)
+    rounded = round(value, decimals)
+    return str(int(rounded)) if float(rounded).is_integer() else f"{rounded:.{decimals}f}"
 
 
 def _sms_farbpaar(e: AlertEvent) -> str:

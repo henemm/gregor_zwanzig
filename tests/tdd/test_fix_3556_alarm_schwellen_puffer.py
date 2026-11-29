@@ -333,6 +333,59 @@ def test_ac6_puffer_wird_auf_halben_schwellenabstand_geklammert():
     assert _arten(laeufe) == [[], ["verschaerfung"], [], ["entwarnung"]], _arten(laeufe)
 
 
+# ════════════ AC-2/AC-5 — mehrstufiger Anstieg: Rang bleibt gepuffert ════════
+# Fixloop 1 (Adversary F001/F002): der Puffer wirkt je Zwischenstufe, und der
+# gepufferte Rang bestimmt Farbe UND Schwere des Ereignisses.
+
+def _gelb_ampel() -> dict:
+    """Vorlage allgemein, Niederschlag 1/5/10 mm, „Alarm ab gelb"."""
+    return _ampel(precipitation={"alarm_ab": "yellow"})
+
+
+def test_fix1_mehrstufiger_anstieg_faellt_auf_zwischenstufe_zurueck():
+    """F001 GIVEN Niederschlag 1/5/10 mm, „Alarm ab gelb", Bezug 0,5 mm (gruen) /
+    WHEN der Wert auf 5,3 mm steigt (roh orange, aber unter 5 + 0,5) / THEN
+    Verschaerfung gruen -> gelb: der Puffer der Orange-Schwelle stuft auf die
+    Zwischenstufe zurueck, statt den Anstieg zu verschlucken oder orange zu
+    melden."""
+    chs = _changes("precip_sum_mm", 0.5, 5.3, _gelb_ampel())
+    assert [(c.art, c.stufe_von, c.stufe_bis) for c in chs] == [
+        ("verschaerfung", "green", "yellow")], chs
+
+
+def test_fix1_gepufferter_rang_bestimmt_farbe_und_schwere_des_ereignisses():
+    """F002 GIVEN Niederschlag 1/5/10 mm, „Alarm ab gelb", Bezug 0,5 mm / WHEN der
+    Wert 10,2 mm betraegt (roh rot, aber unter 10 + 0,5) / THEN traegt das
+    Ereignis stufe_bis orange und die Schwere MODERATE (nicht rot/MAJOR)."""
+    from app.models import ChangeSeverity
+
+    chs = _changes("precip_sum_mm", 0.5, 10.2, _gelb_ampel())
+    assert [(c.art, c.stufe_von, c.stufe_bis, c.severity) for c in chs] == [
+        ("verschaerfung", "green", "orange", ChangeSeverity.MODERATE)], chs
+
+
+def test_fix1_gepufferter_rang_steht_in_der_zugestellten_mail():
+    """F002 dort, wo es wirkt: der echte Orts-Vergleichs-Versand
+    (``CompareAlertService``) mit 0,5 -> 10,2 mm stellt genau eine Mail zu, die
+    „von gruen auf orange gestiegen" nennt, nie „rot"."""
+    from tests.helpers.alert_log_fixtures import clean_compare_user
+    from tests.tdd.test_alarm_folgt_ampel_stufenwechsel import _uid, _vergleich_lauf
+
+    uid = _uid("3556-fix1")
+    try:
+        mails = _vergleich_lauf(
+            uid, template="allgemein", alarm_ab={"precipitation": "yellow"},
+            active=["precip_sum_mm"], alt={"precip_sum_mm": 0.5},
+            neu={"precip_sum_mm": 10.2},
+        )
+        assert len(mails) == 1, [s for s, _ in mails]
+        body = str(mails[0][1])
+        assert "von grün auf orange gestiegen" in body, body
+        assert "rot" not in body, body
+    finally:
+        clean_compare_user(uid)
+
+
 # ════════════ AC-7 — Unterdrueckungsgrund-Lauf erbt den Puffer ════════════════
 
 @pytest.mark.parametrize("neu", [5.0, 4.95])
@@ -589,6 +642,32 @@ def test_ac12_ueberschrift_und_zahlenformat_html(lang):
     assert kopf[0].get_text(strip=True) == _KOPF[lang], str(zeilen[0])
     zellen = [tr.find_all("td", recursive=False)[-1].get_text(strip=True) for tr in zeilen[1:3]]
     assert zellen == list(_ZELLE[lang]), zellen
+
+
+_ZELLE_NEG = {"de": ("-1,5 → -0,4", "-2,3"), "en": ("-1.5 → -0.4", "-2.3")}
+
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+@pytest.mark.parametrize("kanal", ["klartext", "telegram"])
+def test_fix1_negative_dezimalwerte_in_stundenzeilen(lang, kanal):
+    """AC-12 / Adversary F003 GIVEN Alarm mit negativen Stundenwerten (Temperatur
+    -1,5 -> -0,4 und -2,3) / WHEN als Klartext-Mail bzw. Telegram gerendert /
+    THEN tragen auch negative Zahlen in de ein Komma („19:00 | -1,5 → -0,4"),
+    in en bleibt der Punkt."""
+    from output.renderers.alert.model import AlertHourRow
+    from output.renderers.alert.render import render_email, render_telegram
+
+    msg = _msg(
+        _event("temperature", -1.0, -6.0, cmp="unter", hours=(
+            AlertHourRow("19:00", -1.5, -0.4), AlertHourRow("20:00", None, -2.3),
+        )),
+        location_label="Handorf",
+    )
+    text = render_email(msg, lang=lang)[1] if kanal == "klartext" else render_telegram(msg, lang=lang)
+    zeilen = _block(text)
+    erste = next(i for i, ln in enumerate(zeilen) if ln.startswith("19:00"))
+    assert zeilen[erste] == f"19:00 | {_ZELLE_NEG[lang][0]}", zeilen[erste]
+    assert zeilen[erste + 1] == f"20:00 | {_ZELLE_NEG[lang][1]}", zeilen[erste + 1]
 
 
 # ════════════ AC-13 — Briefing-Zahlformat bleibt unveraendert ════════════════

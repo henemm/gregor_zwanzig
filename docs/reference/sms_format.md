@@ -419,8 +419,10 @@ Seit S2b folgt der Abweichungs-Alarm der Profil-Ampel (ADR-0106 P4). Am bestehen
 - **Gewitter** behält sein Stufen-Token `TH:M->H` ohne Farbpaar.
 - **Nullgradgrenze und Beginn-Verschiebung** (D4, bis S7 auf der Δ-Logik) tragen kein Farbpaar; ihr Token ist byte-gleich zu vorher.
 - **Nie übersetzt** (ADR-0104), ASCII/GSM-7. Länge ≤ Limit (Alarm 140, Premium-SMS 153, absolut 160).
+- **Zahl im Token nach der Anzeige-Rundung der Metrik** (`get_decimals`, Issue #3556): Niederschlag mit einer Dezimalstelle, `R4.6->5.4:Y>O` bzw. im Ortsvergleich `1:+R5.4:Y>O`; glatte Werte ohne `.0` (`R4->12.5`). Immer **Punkt-Dezimal** (Protokoll-Token, auch in deutscher Sprache). Metriken mit 0 Dezimalen (Wind, Böen, Temperatur, Neuschnee) unverändert ganzzahlig. Vorher rundete der Token auf ganze Zahlen und zeigte z. B. „R5->5“ bei 4,6 → 5,4 mm.
+- **Puffer an der Schwelle** (ADR-0106 Nachtrag D5, #3556): Verschärfung und Entwarnung entstehen erst jenseits Schwelle ± Puffer der Metrik und nie mit gleich gerundeten Von-/Bis-Werten; ein Token wie `R5->5` kann daher nicht mehr vorkommen.
 
-Spec: `docs/specs/modules/feat_2793_s2_alarm_stufenwechsel.md` §4.
+Spec: `docs/specs/modules/feat_2793_s2_alarm_stufenwechsel.md` §4, `docs/specs/modules/fix_3556_alarm_schwellen_puffer.md` §5.
 
 ### 3.4i Radar-Alarm im Ortsvergleich mit mehreren Orten (Issue #1767)
 
