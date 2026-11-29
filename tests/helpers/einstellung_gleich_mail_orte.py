@@ -387,14 +387,21 @@ def soll_vergleichstabelle(roh: dict) -> Optional[list[str]]:
 
 def soll_vergleichsformen(roh: dict) -> dict[str, str]:
     """Erwartete Zellform je Zeile der Vergleichstabelle (#3039): ``einfach``
-    nur, wenn der E-Mail-Eintrag ``use_friendly_format: true`` traegt UND das
-    Register mehr als eine Darstellung kennt; sonst (Eintrag ohne Angabe,
-    Rueckfallstufe, Bestand) ``zahl``."""
-    zeilen = soll_vergleichstabelle(roh) or []
+    nur, wenn der E-Mail-Eintrag ``use_friendly_format: true`` traegt UND die
+    Tabelle ``SOLL`` (#3260 S1e) dort keine Zahl verlangt; sonst ``zahl``."""
+    from tests.helpers.einstellung_gleich_mail_trip import _binaer
+
+    return {m: _binaer(f) for m, f in vergleichsformen_genau(roh, "html").items()}
+
+
+def vergleichsformen_genau(roh: dict, ausgabe: str) -> dict:
+    """Fuenf-Formen-Soll je Zeile der Vergleichstabelle aus ``SOLL``."""
+    from tests.helpers.einstellung_gleich_mail_trip import erwartete_form
+
     einfach = {e["metric_id"] for e in _email_layout(roh) or []
                if e.get("use_friendly_format") is True}
-    mehrform = {m.id for m in _katalog() if len(m.format_modes) > 1}
-    return {m: "einfach" if m in einfach and m in mehrform else "zahl" for m in zeilen}
+    return {m: erwartete_form(("orte", "email", ausgabe), m, "einfach" if m in einfach else "roh")
+            for m in soll_vergleichstabelle(roh) or []}
 
 
 def soll_stundenverlauf(roh: dict, standard: tuple[str, ...]) -> Optional[list[str]]:

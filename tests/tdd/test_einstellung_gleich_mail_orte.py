@@ -78,8 +78,9 @@ from tests.helpers.einstellung_gleich_mail_orte import (
     soll_stundenverlauf,
     soll_vergleichsformen,
     soll_vergleichstabelle,
+    vergleichsformen_genau,
 )
-from tests.helpers.einstellung_gleich_mail_trip import zellform
+from tests.helpers.einstellung_gleich_mail_trip import pruefe_formen_genau, zellform
 
 FALLLISTE = FIXTURE_DIR / "fallliste_orte.json"
 NAME_JE_ID = {lid: v[0] for lid, v in ORTE.items()}
@@ -168,13 +169,41 @@ def pruefe_vergleichsformen(mail, fmt: str) -> None:
     soll = soll_vergleichsformen(mail.roh)
     if fmt == "html":
         zellen = html_vergleichszellen(mail.html)
-        ist = {mid: [zellform(text, frag) for text, frag in zellen[mid]] for mid in soll}
     else:
         werte = klartext_vergleichswerte(mail.plain)
-        ist = {mid: [zellform(werte[ort][mid]) for ort in _orte(mail.roh)] for mid in soll}
+        zellen = {mid: [(werte[ort][mid], None) for ort in _orte(mail.roh)] for mid in soll}
+    ist = {mid: [zellform(text, frag) for text, frag in zellen[mid]] for mid in soll}
     for mid, formen in ist.items():
         assert formen == [soll[mid]] * len(formen), (
             f"{fmt}: Zeile {mid} steht auf {soll[mid]}, Zellen {formen} (Nutzer {mail.uid})")
+    aus = "html" if fmt == "html" else "text"  # #3260 S1e AC-2: Fuenf Formen
+    pruefe_formen_genau(zellen, vergleichsformen_genau(mail.roh, aus), f"{fmt} (Nutzer {mail.uid})",
+                        ("orte", "email", aus))
+
+
+def _pruefe_formen_orte(mail, stelle: str, fmt: str, einfach: dict, lang: str) -> None:
+    """#3260 S1e AC-2: Ausblick/Stundenverlauf je Ort und Metrik gegen ``SOLL``
+    (Formerkennung kennt die deutschen Wortstufen)."""
+    from tests.helpers.einstellung_gleich_mail_trip import erwartete_form
+    from tests.tdd.test_3097_stundenverlauf_darstellung import html_stunden, klartext_stunden
+    from tests.tdd.test_feat_3260_tabelle_form_je_stelle import (
+        _aus_tabelle, _paare, _richtung_abtrennen, _stunden, orte_ausblick_html)
+
+    if lang != "de" or fmt not in ("html", "klartext"):
+        return
+    html, schl = fmt == "html", ("orte", stelle, "html" if fmt == "html" else "text")
+    if stelle == "hourly":
+        zellen = _stunden(html_stunden(mail.html) if html else klartext_stunden(mail.plain), html)
+    else:
+        teile = ([_aus_tabelle(t) for t in orte_ausblick_html(mail.html)] if html
+                 else [_paare(p) for p in klartext_ausblick(mail.plain, lang).values()])
+        zellen = {}
+        for teil in teile:
+            for mid, z in teil.items():
+                zellen.setdefault(mid, []).extend(z)
+    zellen = _richtung_abtrennen(zellen)
+    soll = {m: erwartete_form(schl, m, "einfach" if einfach.get(m) else "roh") for m in zellen}
+    pruefe_formen_genau(zellen, soll, f"{fmt} {stelle} (Nutzer {mail.uid})", schl)
 
 
 def pruefe_stundenverlauf(mail, fmt: str, lang: str = "de") -> None:
@@ -194,6 +223,8 @@ def pruefe_stundenverlauf(mail, fmt: str, lang: str = "de") -> None:
     assert list(ist) == _orte(mail.roh), f"{fmt}: Orte im Stundenverlauf {list(ist)}"
     for ort, koepfe in ist.items():
         assert koepfe == soll, f"{fmt} {ort}: Spalten {koepfe}, eingestellt {soll}"
+    einfach = (mail.roh.get("display_config") or {}).get("hourly_metric_formats") or {}
+    _pruefe_formen_orte(mail, "hourly", fmt, einfach, lang)
 
 
 def pruefe_ausblick(mail, fmt: str, *, darstellung: bool = True, lang: str = "de") -> None:
@@ -221,6 +252,8 @@ def pruefe_ausblick(mail, fmt: str, *, darstellung: bool = True, lang: str = "de
                 assert not ist_zahl(zelle), f"{fmt} {ort}: {kopf} steht auf Einfach, zeigt {zelle!r}"
             elif darstellung:
                 assert ist_zahl(zelle), f"{fmt} {ort}: {kopf} steht auf Roh, zeigt {zelle!r}"
+    if darstellung:
+        _pruefe_formen_orte(mail, "outlook", fmt, einfach, lang)
 
 
 PRUEFE = {

@@ -33,9 +33,9 @@ from freezegun import freeze_time
 from services.day_comparison import DayComparison
 from tests.helpers.einstellung_gleich_mail_orte import katalogtext
 from tests.helpers.einstellung_gleich_mail_trip import (
-    html_ausblick, html_tabellen, html_text, klartext_ausblick,
-    klartext_tabellen, soll_ausblick, soll_ausblickformen, soll_grundauswahl,
-    soll_stundenformen, soll_stundenspalten,
+    ausblickformen_genau, html_ausblick, html_tabellen, html_text, klartext_ausblick,
+    klartext_tabellen, pruefe_formen_genau, soll_ausblick, soll_ausblickformen,
+    soll_grundauswahl, soll_stundenformen, soll_stundenspalten, stundenformen_genau,
 )
 from tests.helpers.transport_mitschrift import aufzeichner_installieren
 from tests.tdd._einstellung_gleich_mail_trip_fixtures import (
@@ -158,10 +158,14 @@ def _pruefe_spalten(tabellen, soll: list[str], wo: str) -> None:
         assert t.spalten == soll, f"{wo}: Spaltenfolge {t.spalten} != Soll {soll}"
 
 
-def _pruefe_formen(ist: dict, soll: dict, wo: str) -> None:
+def _pruefe_formen(ist: dict, soll: dict, wo: str, tab=None, genau=None, stelle=()) -> None:
     abweichung = {m: (ist.get(m), f) for m, f in soll.items()
                   if f is not None and ist.get(m) != f}
     assert not abweichung, f"{wo}: Darstellung (Ist, Soll) weicht ab: {abweichung}"
+    if genau is not None:  # #3260 S1e AC-2: Fuenf Formen gegen SOLL
+        from tests.tdd.test_feat_3260_tabelle_form_je_stelle import _aus_tabelle, _richtung_abtrennen
+
+        pruefe_formen_genau(_richtung_abtrennen(_aus_tabelle(tab)), genau, wo, stelle)
 
 
 def _pruefe_kompakt_ohne_tabellen(text: str, wo: str) -> None:
@@ -193,7 +197,8 @@ def _paar_tabelle(monkeypatch, fall: dict, art: str) -> None:
     assert tabellen, f"{wo}: Tabelle fehlt"
     for t in tabellen:
         assert set(t.spalten) == set(soll), f"{wo}: Auswahl {t.spalten} != {soll}"
-        _pruefe_formen(t.formen(), soll_stundenformen(data, teil), wo)
+        _pruefe_formen(t.formen(), soll_stundenformen(data, teil), wo,
+                       t, stundenformen_genau(data, teil), ("trip", "email", fmt if fmt == "html" else "text"))
 
 
 @pytest.mark.parametrize("fall", _faelle("test_paarweise_stundentabelle"))
@@ -224,7 +229,9 @@ def test_paarweise_ausblick(monkeypatch, fall):
     assert tab is not None, f"{wo}: Ausblick fehlt, Soll {soll}"
     if fall["pruefung"] == "darstellung":
         assert set(tab.spalten) == set(soll), f"{wo}: Auswahl {tab.spalten} != {soll}"
-        _pruefe_formen(tab.formen(), soll_ausblickformen(data, soll), wo)
+        aus = {"html": "html", "klartext": "text"}.get(fmt, "ascii")
+        _pruefe_formen(tab.formen(), soll_ausblickformen(data, soll), wo, tab,
+                       ausblickformen_genau(data, soll, aus), ("trip", "outlook", aus))
         return
     assert tab.spalten == soll, f"{wo}: Spaltenfolge {tab.spalten} != Soll {soll}"
 
@@ -1271,7 +1278,7 @@ def test_b4_keine_alten_ausblick_namen(monkeypatch, fall):
 # --- #3260 S1e (E1): erwartete Form aus SOLL (Spec feat_3260_s1e_pruefkatalog_erwartete_form) ---
 
 _HELFER = Path(__file__).resolve().parents[1] / "helpers"
-AUSNAHMEN_OBERGRENZE = 3  # AC-5: darf nur sinken (von Hand)
+AUSNAHMEN_OBERGRENZE = 0  # AC-5: = tatsaechliche Anzahl, darf nur sinken (von Hand)
 _E1_FOLGE = ["temperature", "wind", "wind_direction", "cloud_total"]
 _E1_ROH = {"wind": "zahl", "wind_direction": "zahl", "cloud_total": "zahl"}
 _E1_EINFACH = {"wind": "ampelpunkt", "wind_direction": "kompass", "cloud_total": "symbol"}

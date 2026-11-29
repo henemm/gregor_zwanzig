@@ -17,8 +17,7 @@ SPEC: docs/specs/modules/feat_3047_einstellung_gleich_mail_pruefkatalog.md (§1,
   (Zahl mit HTML-Ampelpunkt) | ``None`` (Platzhalter, nicht ablesbar).
 
 **Soll** wird aus dem ROHEN Trip-JSON und dem statischen Register gebildet
-(``app.metric_catalog``: ``col_label``, ``has_friendly_format``,
-``OUTLOOK_FRIENDLY_CAPABLE``) -- nie aus ``resolve_*``-Produktfunktionen
+(``app.metric_catalog``: nur ``col_label``; Form aus ``SOLL``, #3260 S1e) -- nie aus ``resolve_*``-Produktfunktionen
 (Spiegel-Test-Verbot, CLAUDE.md). Die Kaskade der Stundentabellen liefert das
 bestehende eigenstaendige Orakel ``erwartete_kaskade`` (#2422).
 """
@@ -29,7 +28,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Optional
 
-from app.metric_catalog import OUTLOOK_FRIENDLY_CAPABLE, _METRICS
+from app.metric_catalog import _METRICS
 from tests.helpers.einstellung_auslieferung_orakel import erwartete_kaskade
 
 # ---------------------------------------------------------------------------
@@ -41,7 +40,6 @@ LABEL_ZU_ID: dict[str, str] = {m.col_label: m.id for m in _METRICS}
 #: Kompaktformat ist reines ASCII und laesst das Gradzeichen weg
 #: (``compact._ASCII_MAP``: ``0°Line`` -> ``0Line``) -- dieselbe Spalte.
 LABEL_ZU_ID.update({m.col_label.replace("°", ""): m.id for m in _METRICS if "°" in m.col_label})
-_HAT_EINFACH: dict[str, bool] = {m.id: m.has_friendly_format for m in _METRICS}
 _SELECTABLE: frozenset[str] = frozenset(m.id for m in _METRICS if m.selectable)
 
 #: Strukturspalten ohne Metrik (Zeitspalte in beiden Sprachen, Risiko-Punkt,
@@ -331,20 +329,16 @@ def soll_stundenformen(trip: dict, teil: str, report_type: str = "evening") -> d
     * Einfach ohne Einfachform (z. B. UV) -> ``zahl`` (AC-8).
     * Roh -> ``zahl``.
     """
-    kaskade = erwartete_kaskade(trip, "email_html", report_type)
-    out = {}
-    for mid, einfach in kaskade:
-        if mid not in soll_stundenspalten(trip, report_type):
-            continue
-        if einfach and _HAT_EINFACH.get(mid):
-            out[mid] = "einfach"
-        elif einfach and mid in AMPEL_GROESSEN:
-            out[mid] = "einfach"
-        else:
-            out[mid] = "zahl"
-    # #435: eine verschmolzene Wind-Zelle ("20 W") liest ``zellform`` als Zahl
-    # mit Richtungs-Suffix -- Wind bleibt "zahl".
-    return out
+    return {m: _binaer(f) for m, f in stundenformen_genau(trip, teil, report_type).items()}
+
+
+def stundenformen_genau(trip: dict, teil: str, report_type: str = "evening") -> dict:
+    """Fuenf-Formen-Soll je Spalte der Stundentabellen aus ``SOLL`` (#3260 S1e)."""
+    spalten = soll_stundenspalten(trip, report_type)
+    stelle = ("trip", "email", "html" if teil == "html" else "text")
+    return {mid: erwartete_form(stelle, mid, "einfach" if einfach else "roh")
+            for mid, einfach in erwartete_kaskade(trip, "email_html", report_type)
+            if mid in spalten}
 
 
 _FEHLT = object()
@@ -382,16 +376,84 @@ def soll_ausblick(trip: dict, report_type: str = "evening") -> Optional[list[str
 def soll_ausblickformen(trip: dict, spalten: list[str]) -> dict[str, Optional[str]]:
     """Erwartete Zellform je Ausblick-Spalte: Einfach nur, wenn in
     ``outlook_metric_formats`` gesetzt UND die Groesse eine Ausblick-
-    Einfachform hat (``OUTLOOK_FRIENDLY_CAPABLE``). Groessen ohne Einfachform
+    Einfachform hat (``SOLL``). Groessen ohne Einfachform
     (Spec §2 Punkt 3) liefern ``None`` = keine Formaussage (eigene
     Ausnahme-Faelle)."""
+    return {mid: None if mid in AUSBLICK_OHNE_EINFACH else _binaer(f)
+            for mid, f in ausblickformen_genau(trip, spalten).items()}
+
+
+def ausblickformen_genau(trip: dict, spalten: list[str], ausgabe: str = "html") -> dict:
+    """Fuenf-Formen-Soll je Ausblick-Spalte aus ``SOLL`` (#3260 S1e)."""
     fmts = trip["display_config"].get("outlook_metric_formats") or {}
-    out: dict[str, Optional[str]] = {}
-    for mid in spalten:
-        if mid in AUSBLICK_OHNE_EINFACH:
-            out[mid] = None
-        elif fmts.get(mid) and mid in OUTLOOK_FRIENDLY_CAPABLE:
-            out[mid] = "einfach"
-        else:
-            out[mid] = "zahl"
-    return out
+    return {mid: erwartete_form(("trip", "outlook", ausgabe), mid,
+                                "einfach" if fmts.get(mid) else "roh") for mid in spalten}
+
+
+
+# --- #3260 S1e: erwartete Form aus der Tabelle ``SOLL`` (verzoegerter Import, Zirkel) ---
+
+#: (Liste, Einzelformat) -> SOLL-Schluessel (Flaeche, Stelle, Ausgabe), von Hand.
+SOLL_SCHLUESSEL: dict[tuple[str, str], tuple[str, str, str]] = {
+    **{(li, f): ("trip", "email", a) for li in ("trip_stundentabelle", "trip_nachttabelle", "trip_tabelle")
+       for f, a in (("html", "html"), ("klartext", "text"))},
+    **{("trip_ausblick", f): ("trip", "outlook", a)
+       for f, a in (("html", "html"), ("klartext", "text"), ("kompakt", "ascii"))},
+    **{(f"orte_{li}", f): ("orte", st, a) for li, st in
+       (("vergleichstabelle", "email"), ("stundenverlauf", "hourly"), ("ausblick", "outlook"))
+       for f, a in (("html", "html"), ("klartext", "text"))},
+    ("orte_vergleichstabelle", "telegram"): ("orte", "telegram", "text"),
+}
+#: (Liste, Format | "*") -> Test, der die Form selbst belegt (nicht tabellengebunden).
+NICHT_TABELLENGEBUNDEN: dict[tuple[str, str], str] = {
+    ("alarm", "*"): "test_einstellung_gleich_mail_trip_tabelle.py::test_ac19_alarm_*",
+    ("trip_telegram", "*"): "test_3047_r7_kanaele_trip.py, test_3098_telegram_resolver.py",
+    ("orte_telegram", "*"): "test_3047_runde7_orte_kanaele.py::test_k8_*, test_3098_telegram_resolver.py",
+    ("trip_tabelle", "telegram"): "test_einstellung_gleich_mail_trip_tabelle.py::test_ac5_boeen_telegram_*",
+    ("trip_stundentabelle", "kompakt"): "test_paarweise_stundentabelle (Kompakt ohne Tabelle)",
+    ("trip_nachttabelle", "kompakt"): "test_paarweise_nachttabelle (Kompakt ohne Tabelle)",
+    ("ausblick", "*"): "test_3047_r9_orte_altbestand_ausblick.py (HTML gleich Klartext)",
+}
+#: (Flaeche, Stelle, Ausgabe, Metrik, Soll, Ist) -> Issue: nachgewiesene Renderer-
+#: Abweichung, wirkt nur an ihrer Stelle, nur schrumpfen. Gewitter roh HTML (#3515)
+#: weicht nur vom Validator-Soll ab, nicht von ``SOLL``.
+BENANNTE_AUSNAHMEN: dict[tuple[str, str, str, str, str, str], str] = {}
+#: Metriken, fuer die ``SOLL`` bewusst keine Zeile hat (keine Formaussage), von Hand.
+OHNE_SOLL_ZEILE = frozenset({"uv_index", "humidity", "visibility"})
+
+
+def soll_schluessel(fall: dict) -> dict[str, tuple[str, str, str]]:
+    """Einzelformat -> SOLL-Schluessel; nicht aufloesbare Formate fehlen."""
+    li = fall.get("liste")
+    return {t: SOLL_SCHLUESSEL[(li, t)] for t in str(fall.get("format", "")).split("+")
+            if (li, t) in SOLL_SCHLUESSEL}
+
+
+def erwartete_form(schluessel: tuple, metrik: str, modus: str) -> Optional[str]:
+    """Form aus ``SOLL`` (zur Aufrufzeit); gesperrt/ohne Wert unveraendert; None = keine Zeile."""
+    from tests.tdd.test_feat_3260_tabelle_form_je_stelle import SOLL
+
+    zeile = SOLL[schluessel].get(metrik)
+    return zeile if zeile is None or isinstance(zeile, str) else zeile[modus != "roh"]
+
+
+def _binaer(form: Optional[str]) -> Optional[str]:
+    """Fuenf Formen -> ``zellform``-Soll (Zahl bleibt ``zahl``); gesperrt/ohne Wert -> None."""
+    return None if form in ("gesperrt", "ohne Wert") else "zahl" if form in (None, "zahl") else "einfach"
+
+
+def pruefe_formen_genau(zellen: dict, soll: dict, wo: str, stelle: tuple = ()) -> None:
+    """Ist-Form je Metrik (``form_von``) gleich Soll-Form; Platzhalter zulaessig.
+    ``stelle`` = SOLL-Schluessel, nur dort wirkt eine benannte Ausnahme."""
+    from tests.tdd.test_feat_3260_tabelle_form_je_stelle import GESPERRT, OHNE_WERT, form_von
+
+    fehler = [f"{m}: keine SOLL-Zeile" for m, s in soll.items() if s is None and m not in OHNE_SOLL_ZEILE]
+    for mid, s in soll.items():
+        ist = {form_von(t, f) for t, f in zellen.get(mid, [])} - {None} if s else set()
+        if s == GESPERRT and mid in zellen or s == OHNE_WERT and ist:
+            fehler.append(f"{mid}: {s}, Ist {sorted(ist)}")
+        elif s not in (None, GESPERRT, OHNE_WERT):
+            fehler += [f"{mid}: fehlt (Soll {s})"] * (mid not in zellen) + [
+                f"{mid}: Ist {i}, Soll {s}" for i in sorted(ist)
+                if i != s and (*stelle, mid, s, i) not in BENANNTE_AUSNAHMEN]
+    assert not fehler, f"{wo}: Form weicht ab: {fehler}"
