@@ -156,7 +156,9 @@
 		flex: 0 1 auto;
 		min-width: 0;
 		line-height: 1.2;
-		overflow-wrap: anywhere;
+		/* #3560: Gründe sind kurze Wortgruppen; Umbruch nur am Leerzeichen oder vorhandenen Bindestrich,
+		   nie mitten im Wort („Stundenw|ert"). Ein langes Wort darf leicht über die Zelle ragen (Mockup). */
+		overflow-wrap: normal;
 		color: var(--g-ink-3);
 	}
 	/* Tippfläche ≥ --g-tap-min (Charter §7), die sichtbare Größe bleibt. Bedingung wie app.css (#2601). */
