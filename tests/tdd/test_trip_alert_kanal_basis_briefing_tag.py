@@ -569,3 +569,68 @@ def test_zwei_nutzer_merker_des_einen_beeinflusst_den_anderen_nicht():
         f"Nutzer A muss seinen juengeren Merker bekommen, erhalten {boe_a} km/h."
     )
     assert fetched_a == merker_a_at
+
+
+# ═══════════════════════ Randfaelle der Briefing-Basis ═══════════════════════
+
+
+def test_naiver_briefing_zeitstempel_wird_als_utc_gelesen_merker_gilt():
+    """Adversary F001: ein datierter Briefing-Anker mit NAIVEM ``snapshot_at``
+    (ohne Offset, in UTC gemeint — Alt-Datei) plus juengerer, gueltiger
+    E-Mail-Merker. Die Basis ist der Merker; der Vergleich naiv-gegen-aware
+    darf den Alarm nicht verstummen lassen (Basis ``None``)."""
+    from services.weather_snapshot import WeatherSnapshotService
+
+    user_id, trip_id = _nutzer("naiv"), "trip-3481-naiv"
+    trip = _nur_email_trip(trip_id)
+    heute = _ortstag(trip)
+    briefing_at = _jetzt_minus(timedelta(hours=3))
+    merker_at = _jetzt_minus(timedelta(hours=1))
+    _briefing_anker(user_id, trip_id, heute, briefing_at)
+    pfad = _snapshots_dir(user_id) / f"{trip_id}_{heute.isoformat()}.json"
+    daten = json.loads(pfad.read_text())
+    daten["snapshot_at"] = briefing_at.replace(tzinfo=None).isoformat()
+    pfad.write_text(json.dumps(daten, indent=2))
+    _merker(user_id, trip_id, heute, "email", EMAIL_MERKER_BOE, merker_at)
+    geladen = WeatherSnapshotService(user_id=user_id).load_dated(trip_id, heute)
+    assert geladen and geladen[0].fetched_at.tzinfo is None, (
+        "Fixtur-Schutz: der Briefing-Anker muss einen NAIVEN Zeitstempel tragen."
+    )
+
+    basis = _basis(user_id, trip)
+
+    assert basis is not None, (
+        "F001: ein naiver Briefing-Zeitstempel darf die Vergleichsbasis nicht "
+        "verschwinden lassen (naiv-gegen-aware-Vergleich bricht ab)."
+    )
+    boe, fetched = _stand(basis)
+    assert boe == pytest.approx(EMAIL_MERKER_BOE), (
+        f"F001: naiv = UTC, der Merker ist juenger — erwartet {EMAIL_MERKER_BOE} km/h, "
+        f"erhalten {boe} km/h."
+    )
+    assert fetched == merker_at
+
+
+def test_leere_kanalliste_mit_briefing_anker_basis_ist_das_briefing():
+    """Adversary F002: der Trip hat einen expliziten Kanal-Override, der
+    keinen Kanal einschaltet (``alert_channels={"email": False}``) — die rohe
+    Kanalliste ist leer. Mit datiertem Briefing-Anker bleibt die Basis das
+    Briefing, nicht ``None``."""
+    user_id, trip_id = _nutzer("leer"), "trip-3481-leer"
+    trip = gust_alert_trip(trip_id, alert_channels={"email": False})
+    kanaele = _dienst(user_id)._effective_alert_channels(trip)
+    assert kanaele == set(), (
+        f"Fixtur-Schutz: die rohe Kanalliste muss leer sein, erhalten {kanaele!r}."
+    )
+    heute = _ortstag(trip)
+    briefing_at = _jetzt_minus(timedelta(hours=3))
+    _briefing_anker(user_id, trip_id, heute, briefing_at)
+
+    basis = _basis(user_id, trip)
+
+    assert basis is not None, (
+        "F002: ohne Kanaele muss die Basis das Briefing sein, nicht None."
+    )
+    boe, fetched = _stand(basis)
+    assert boe == pytest.approx(BRIEFING_BOE)
+    assert fetched == briefing_at
