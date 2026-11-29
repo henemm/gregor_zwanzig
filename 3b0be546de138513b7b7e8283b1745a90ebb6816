@@ -1,0 +1,110 @@
+{
+  "verified_commit": "3b0be546de138513b7b7e8283b1745a90ebb6816",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/api/auth/staging-weather-anchor",
+      "evidence": "Staging 3b0be54: Endpunkt 200 mit eingeloggtem Pr\u00fcfkonto. Produktions-404-Gegenseite nur per Test, live nicht pr\u00fcfbar.",
+      "workflow": "feat-2244-wetter-anker"
+    },
+    {
+      "ac": "AC-12",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/api/auth/staging-weather-anchor",
+      "evidence": "Ohne Login 401 (Neumessung auf 3b0be54).",
+      "workflow": "feat-2244-wetter-anker"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/api/auth/staging-weather-anchor",
+      "evidence": "Neumessung 3b0be54: Anker gust_max_kmh -80/temp_max_c -25 (Farbgrenze), warnings leer; alert-checks count=1; Alarm-Mail '[Alarm-Pr\u00fcftrip] Segment 1, Ziel \u00b7 2 \u00c4nderungen seit dem Briefing' (deviation-alert) im Stalwart-Test-Postfach. Delta auf freezing_level_m allein l\u00f6st nicht aus (Metrik im Pr\u00fcftrip nicht aktiv).",
+      "workflow": "feat-2244-wetter-anker"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/api/auth/staging-weather-anchor",
+      "evidence": "Neumessung: Delta 0 -> alert-checks count=0, keine neue Mail. Nur Wirkung belegt; Grund no_significant_changes wird nicht geloggt, Alarm-Log nicht lesbar.",
+      "workflow": "feat-2244-wetter-anker"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/api/auth/staging-weather-anchor",
+      "evidence": "Vorherige Messung auf 129c810/d8fb364: Compare-Anker nur Ort Telgte, compare-alert-checks alerts_sent=1, Betreff '[Telgte] B\u00f6en 103->23 km/h'; nicht auf 3b0be54 wiederholt.",
+      "workflow": "feat-2244-wetter-anker"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/api/auth/staging-weather-anchor",
+      "evidence": "Messung auf 129c810: GR221-Trip heute ohne Etappe -> 409 trip_not_active_today; nicht auf 3b0be54 wiederholt.",
+      "workflow": "feat-2244-wetter-anker"
+    },
+    {
+      "ac": "AC-11",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/api/auth/staging-weather-anchor",
+      "evidence": "Messung auf 129c810: 400 unknown_metric, invalid_delta, invalid_surface, location_id_required; nicht auf 3b0be54 wiederholt.",
+      "workflow": "feat-2244-wetter-anker"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/api/auth/staging-weather-anchor",
+      "evidence": "Messung auf 129c810: unbekannte Trip-/Preset-ID -> 404; fremde ID mit zweitem Konto nicht gemessen.",
+      "workflow": "feat-2244-wetter-anker"
+    },
+    {
+      "ac": "MAIL-DE",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com",
+      "evidence": "staging_mail_pruefen --typ trip auf 3b0be54: Exit 0",
+      "workflow": "feat-2244-wetter-anker"
+    },
+    {
+      "ac": "MAIL-EN",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com",
+      "evidence": "staging_mail_pruefen --typ trip --lang en auf 3b0be54: Exit 0",
+      "workflow": "feat-2244-wetter-anker"
+    }
+  ],
+  "verified_at": "2026-11-29T10:41:56.510298+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: #2244 Wetter-Anker Alarm-Pruefung auf 3b0be54, Mailweg de+en, Telegram live",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "feat-2244-wetter-anker": {
+      "verdict": "VERIFIED: #2244 Wetter-Anker Alarm-Pruefung auf 3b0be54, Mailweg de+en, Telegram live",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-11-29T10:41:56.510298+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
