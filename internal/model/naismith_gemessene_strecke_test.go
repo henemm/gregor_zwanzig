@@ -1,5 +1,7 @@
 package model
 
+// PARITAET-BEGRUENDUNG: Spiegelbild zu tests/tdd/test_gehzeit_etappenregel.py: Go (Speichern) und Python (Laden) rechnen die Gehzeit in zwei Prozessen, gleiche Geometrie und Erwartungen erzwingen bit-genaue Spiegelung.
+
 import "testing"
 
 // Spiegelbild zu tests/tdd/test_gehzeit_etappenregel.py (#2082, AC-6).

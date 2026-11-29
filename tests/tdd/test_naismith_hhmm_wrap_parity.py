@@ -1,5 +1,7 @@
 """Issue #1667 S2 — Paritaet der HH:MM-Formatierung (Python-Seite).
 
+PARITAET-BEGRUENDUNG: Drei Prozesse rechnen dieselbe Ankunftszeit: Go speichert sie beim Speichern (store.SaveTrip), Python rechnet sie beim Laden und fuer Selbstheilung der Segmente, das Frontend zeigt sie live im Editor ohne Server-Roundtrip; die gemeinsame Fixture erzwingt dasselbe HH:MM-Wrap.
+
 AC-1: Eigenschaftsnachweis der Inertheit ueber den vollen Minutenbereich
       0..1439 gegen die alte Klemmformel als lokale Referenz.
 AC-3: Randfaelle 1439/1440/1441/2879 gegen die GEMEINSAME JSON-Fixture, die

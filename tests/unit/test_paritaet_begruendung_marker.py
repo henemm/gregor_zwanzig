@@ -43,6 +43,11 @@ BEGRUENDET_GETRENNT = [
     "internal/store/entity_id_upstream_zeichen_test.go",
     "internal/scheduler/forecast_budget_health_test.go",
     "internal/model/trip_schema_drift_test.go",
+    # Ankunftszeit HH:MM (#2995): Go speichert, Python laedt, Frontend zeigt live
+    "tests/tdd/test_naismith_hhmm_wrap_parity.py",
+    "internal/model/naismith_wrap_parity_test.go",
+    "frontend/src/lib/utils/naismith_wrap_parity.test.ts",
+    "internal/model/naismith_gemessene_strecke_test.go",
 ]
 
 
