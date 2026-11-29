@@ -642,7 +642,9 @@ python3 .claude/hooks/kanal_validator.py --kanal sms|premium_sms --konfig TRIP.j
   Premium-Rückadresse über die interne Lernroute am Loopback mit Core-Auth; Abbruch, wenn die
   Staging-`.env` einen aktiven `GZ_SEVEN_API_KEY` führt), löst „Test schicken“ je Kanal aus
   (`POST /api/briefings/{id}/send?kind=route&channel=…`), liest nur die Mitschrift-Einträge dieses
-  Nutzers ab Auslösezeit und räumt im `finally` Nutzer und private Dateien weg. Orte (#3572) und
+  Nutzers ab Auslösezeit und räumt im `finally` Nutzer und private Dateien weg. Die Mitschrift
+  liest es per `sudo -n -u gregor-staging cat` (nur der Eigentümer kann die 0600-Datei lesen;
+  überschreibbar mit `GZ_STAGING_MITSCHRIFT_LESER`), den Validator startet es über `uv run`. Orte (#3572) und
   Telegram (#3573, #3574) folgen.
 
 ## 1. `email_spec_validator.py` — Orts-Vergleich-Mail (ZWINGEND)

@@ -41,7 +41,9 @@ KANAELE = ("sms", "premium_sms")
 STANDARD_BASIS = "https://staging.gregor20.henemm.com"
 #: Mitschrift des Staging-Dienstes (Datenwurzel /var/lib/gregor-staging, 0600 des Dienstnutzers).
 STANDARD_MITSCHRIFT = "/var/lib/gregor-staging/staging_mitschrift/kanal_mitschrift.jsonl"
-STANDARD_LESE_NUTZER = "claude-gregor"
+#: Eigentuemer der Mitschrift = Dienstnutzer von Staging. Datei 0600 in Verzeichnis 0700
+#: (AC-3) setzt die ACL-Maske auf ``---``: lesen kann nur der Eigentuemer, nicht claude-gregor.
+STANDARD_LESE_NUTZER = "gregor-staging"
 #: Interne Go-Routen (Loopback der Staging-Go-API, Core-Auth), wie der Pruefkonto-Seed
 #: (``scripts/staging_pruefkonto_mockupdaten.py``).
 STANDARD_INTERN = "http://localhost:8091"
@@ -167,7 +169,9 @@ def _pruefe_kanal(kanal, *, api, trip_id, ordner, konfig_pfad, mitschrift_leser,
     if kanal == "sms":
         sms_texte["sms"] = text
     text_pfad = _schreibe_privat(Path(ordner) / f"{kanal}.txt", text)
-    argv = [sys.executable, str(VALIDATOR), "--kanal", kanal, "--konfig", konfig_pfad,
+    # uv run: das Werkzeug laeuft per System-python3, der Validator braucht die
+    # Projektabhaengigkeiten (pydantic), wie staging_mail_pruefen.py.
+    argv = ["uv", "run", "python3", str(VALIDATOR), "--kanal", kanal, "--konfig", konfig_pfad,
             "--text-datei", text_pfad, "--lang", lang]
     if kanal == "premium_sms":
         bezug = sms_texte.get("sms")
@@ -315,11 +319,11 @@ def _kanal_api_klasse():
     return KanalApi
 
 
-def mitschrift_leser_echt(pfad: str, lese_nutzer: str):
+def mitschrift_leser_echt(pfad: str, lese_nutzer: str, lauf=subprocess.run):
     """Liest die 0600-Datei des Staging-Dienstes per ``sudo -n -u <nutzer> cat``."""
     def lies() -> list[dict]:
-        p = subprocess.run(["sudo", "-n", "-u", lese_nutzer, "cat", pfad],
-                           capture_output=True, text=True, timeout=30)
+        p = lauf(["sudo", "-n", "-u", lese_nutzer, "cat", pfad],
+                 capture_output=True, text=True, timeout=30)
         if p.returncode != 0:
             raise RuntimeError(f"sudo cat {pfad} -> Exit {p.returncode}")
         eintraege = []
@@ -330,6 +334,13 @@ def mitschrift_leser_echt(pfad: str, lese_nutzer: str):
                 continue
         return eintraege
     return lies
+
+
+def mitschrift_leser_aus_env(env: dict, lauf=subprocess.run):
+    """Mitschrift-Leser aus der Staging-.env (Pfad und Lesenutzer ueberschreibbar)."""
+    return mitschrift_leser_echt(env.get("GZ_STAGING_MITSCHRIFT_PFAD", STANDARD_MITSCHRIFT),
+                                 env.get("GZ_STAGING_MITSCHRIFT_LESER", STANDARD_LESE_NUTZER),
+                                 lauf=lauf)
 
 
 def validator_runner_echt(argv: list[str]) -> int:
@@ -365,8 +376,7 @@ def main(argv=None) -> int:
         env["GZ_CORE_SHARED_SECRET"], pw.http_transport(),
         helfer_transport=pw.http_transport(), helfer_zugang=(env["GZ_AUTH_USER"], env["GZ_AUTH_PASS"]),
         intern_url=env.get("GZ_STAGING_INTERN_URL", STANDARD_INTERN))
-    leser = mitschrift_leser_echt(env.get("GZ_STAGING_MITSCHRIFT_PFAD", STANDARD_MITSCHRIFT),
-                                  env.get("GZ_STAGING_MITSCHRIFT_LESER", STANDARD_LESE_NUTZER))
+    leser = mitschrift_leser_aus_env(env)
     kanaele = list(KANAELE) if args.kanal == "beide" else [args.kanal]
     from zoneinfo import ZoneInfo
     return fuehre_lauf(kanaele, api=api, mitschrift_leser=leser,
