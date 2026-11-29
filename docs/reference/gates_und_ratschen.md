@@ -988,6 +988,9 @@ uv run python3 tests/golden/freigabe.py --art technisch --beleg '#NNNN' [--notiz
 
 Ohne PFAD werden alle abweichenden/neuen Dateien vermerkt und Einträge gelöschter Dateien entfernt.
 Prüfsummen nie von Hand nachtragen, den Wächter nie aufweichen.
+**Merge-Rennen:** Ändert sich `tests/golden/` auf `main`, nachdem die CI eines PRs mit Golden- oder
+Manifest-Änderung lief, vor dem Merge `origin/main` einmischen und `freigabe.py --pruefen` erneut laufen
+lassen (Vorfall #3535/#3543, korrigiert in #3544).
 Die Liste der `bestand`-Dateien ist eingefroren (`tests/fixtures/golden_bestand_2026-11-29.txt`,
 Prüfsumme im Wächter); ein neuer Bestandsvermerk ist rot. Grenze: Python-Dateien unter `tests/golden/`
 gelten als Testcode, nicht als Golden-Daten; ein von Hand gefälschter Vermerk mit richtiger Prüfsumme
