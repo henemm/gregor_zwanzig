@@ -2,9 +2,13 @@
 """Reine Textparser der Kurzkanaele (Issue #3571, S1 von Epic #3090).
 
 Lesen NUR den tatsaechlich gesendeten Text einer SMS, Premium-SMS oder
-Telegram-Kurzform. Das Kuerzel-Register (``SMS_SYMBOL_BY_METRIC`` /
-``SMS_MULTI_SYMBOLS_BY_METRIC`` aus ``app.metric_catalog``) dient
-ausschliesslich zum PARSEN, nie zur Erwartungsbildung.
+Telegram-Kurzform. Das Kuerzel-Register (``SMS_KUERZEL_EINZELN`` /
+``SMS_KUERZEL_MEHRFACH`` unten) ist von Hand gepflegt (Quelle
+``docs/reference/sms_format.md``), NICHT aus ``app.metric_catalog``
+importiert (ADR-0127 "Ein Katalog": kein Metrik-Wissen-Import in Hooks).
+Es dient ausschliesslich zum PARSEN und als statisches Soll-Register
+(``_soll_aus_konfiguration.sms_soll``). Dass es nicht still vom Produkt
+abweicht, bewacht ``tests/test_kanal_parser_register_drift.py``.
 
 Herkunft: ``parse_sms_artig`` und ``_sms_treffer`` lagen bis #3571 im
 Test-Orakel (``tests/helpers/einstellung_auslieferung_orakel.py``); das
@@ -20,23 +24,59 @@ bleibt als ``unbekannt`` sichtbar statt still zu verschwinden.
 from __future__ import annotations
 
 import re
-import sys
-from pathlib import Path
 from typing import Optional
 
-_SRC = Path(__file__).resolve().parents[2] / "src"
-if str(_SRC) not in sys.path:
-    sys.path.insert(0, str(_SRC))
+#: metric_id -> EIN SMS-Kuerzel (Grammatikform mit Doppelpunkt bzw. ``24+``,
+#: sms_format.md). Von Hand, nicht aus dem Produkt importiert. Reihenfolge
+#: ist Teil des Verhaltens (erster Treffer in ``_sms_treffer``).
+SMS_KUERZEL_EINZELN: dict[str, str] = {
+    "precipitation": "R",
+    "rain_probability": "PR",
+    "wind": "W",
+    "gust": "G",
+    "thunder": "TH:",
+    "snow_depth": "SD",
+    "snowfall_limit": "SL",
+    "fresh_snow": "NS24+",
+    "wind_chill": "TF",
+    "humidity": "HU",
+    "dewpoint": "DP",
+    "wind_direction": "WD:",
+    "cape": "CP",
+    "precip_type": "PT:",
+    "cloud_total": "CT",
+    "cloud_low": "CL",
+    "cloud_mid": "CM",
+    "cloud_high": "CH",
+    "visibility": "VS",
+    "sunshine": "SU",
+    "uv_index": "UV",
+    "pressure": "HP",
+    "freezing_level": "FZ",
+}
 
-from app.metric_catalog import (  # noqa: E402
-    SMS_MULTI_SYMBOLS_BY_METRIC, SMS_SYMBOL_BY_METRIC,
-)
+#: metric_id -> MEHRERE SMS-Kuerzel derselben Groesse (Nacht/Tief/Hoch,
+#: Gewitter berichtete Etappe/Folge-Etappe). Von Hand.
+SMS_KUERZEL_MEHRFACH: dict[str, tuple[str, ...]] = {
+    "temperature_night": ("N",),
+    "temperature_day_low": ("L",),
+    "temperature_day_high": ("D",),
+    "wind_chill_night": ("FN",),
+    "wind_chill_day_low": ("FL",),
+    "wind_chill_day_high": ("FD",),
+    "thunder": ("TH:", "TH+:"),
+}
 
-#: Symbol -> metric_id (invers zu SMS_SYMBOL_BY_METRIC/SMS_MULTI_SYMBOLS_BY_METRIC).
+#: Groessen mit zwei SMS-Formen (Roh = Zahl, Einfach = Stufe). Von Hand.
+SMS_EINFACHFORM_IDS: frozenset[str] = frozenset({
+    "cloud_total", "cloud_low", "cloud_mid", "cloud_high",
+})
+
+#: Symbol -> metric_id (invers zu SMS_KUERZEL_EINZELN/SMS_KUERZEL_MEHRFACH).
 _SMS_SYMBOL_TO_METRIC: dict[str, str] = {}
-for _mid, _sym in SMS_SYMBOL_BY_METRIC.items():
+for _mid, _sym in SMS_KUERZEL_EINZELN.items():
     _SMS_SYMBOL_TO_METRIC[_sym] = _mid
-for _mid, _syms in SMS_MULTI_SYMBOLS_BY_METRIC.items():
+for _mid, _syms in SMS_KUERZEL_MEHRFACH.items():
     for _sym in _syms:
         _SMS_SYMBOL_TO_METRIC[_sym] = _mid
 

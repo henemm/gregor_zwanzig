@@ -76,11 +76,18 @@ from pathlib import Path
 _SRC = Path(__file__).resolve().parents[2] / "src"
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
+_HOOKS = Path(__file__).resolve().parent
+if str(_HOOKS) not in sys.path:
+    sys.path.insert(0, str(_HOOKS))
 
 from app.loader import _DERIVED_METRIC_RULES  # noqa: E402
 from app.metric_catalog import (  # noqa: E402
-    _METRICS, SMS_FORMAT_MODE_METRIC_IDS, SMS_MULTI_SYMBOLS_BY_METRIC, SMS_SYMBOL_BY_METRIC,
-    aggregation_label, standard_form, zwei_formen_stellen,
+    _METRICS, aggregation_label, standard_form, zwei_formen_stellen,
+)
+# SMS-Kuerzel-Register von Hand im Pruefer (ADR-0127, kein Produktimport;
+# Drift-Waechter tests/test_kanal_parser_register_drift.py).
+from _kanal_parser import (  # noqa: E402
+    SMS_EINFACHFORM_IDS, SMS_KUERZEL_EINZELN, SMS_KUERZEL_MEHRFACH,
 )
 from i18n import t  # noqa: E402
 from output.renderers.compare_hourly_metric_ids import (  # noqa: E402
@@ -1203,10 +1210,10 @@ _SMS_BEREICH = (("temperature_day_low", "temperature_day_high"),
 
 
 def _sms_symbole(mid: str) -> tuple[str, ...]:
-    multi = SMS_MULTI_SYMBOLS_BY_METRIC.get(mid)
+    multi = SMS_KUERZEL_MEHRFACH.get(mid)
     if multi:
         return tuple(multi)
-    einzeln = SMS_SYMBOL_BY_METRIC.get(mid)
+    einzeln = SMS_KUERZEL_EINZELN.get(mid)
     return (einzeln,) if einzeln else ()
 
 
@@ -1245,7 +1252,7 @@ def sms_soll(trip: dict) -> list[dict]:
         symbole = [(s, s in _SMS_NUR_ABENDS or s in _SMS_NUR_MIT_WERT
                     or s in _SMS_NUR_MIT_FOLGETAG) for s in _sms_symbole(mid)]
         einfach = (standard_form(mid) == "simplified"
-                   if mid in SMS_FORMAT_MODE_METRIC_IDS else None)
+                   if mid in SMS_EINFACHFORM_IDS else None)
         zeilen = [bereich_hoch[mid], mid] if mid in bereich_hoch else [mid]
         soll.append({"zeilen": zeilen, "symbole": symbole,
                      "bereich": mid in bereich_hoch, "einfach": einfach})
