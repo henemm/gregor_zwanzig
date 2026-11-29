@@ -54,6 +54,7 @@ den das Frontend Metrik-Stammdaten bezieht.
 - **Folgepflichten:** Neue alert-fähige Metriken bekommen ihren `sms_code`/`cmp`/
   `decimals` **im Katalog** (nicht im Renderer); Frontend rendert Alert-/Kanal-Inhalte
   nicht eigenständig nach, sondern zeigt Backend-Ergebnisse an.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*
 
 ## Nachtrag 2026-08-01 (#1435 E3b)
 

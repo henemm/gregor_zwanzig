@@ -73,6 +73,7 @@ class _Spur:
         self.iv: dict[str, tuple[float, float]] = {}
         self.probe: dict[str, str] = {}
         self.user: dict[str, str | None] = {}
+        self.thread: dict[str, str] = {}
 
 
 @pytest.fixture
@@ -97,6 +98,7 @@ def spur(monkeypatch):
         t0 = time.monotonic()
         time.sleep(_DAUER)
         s.probe["trend"] = _PROBE.get()
+        s.thread["trend"] = threading.current_thread().name
         try:
             return orig_trend(self, *a, **kw)
         finally:
@@ -201,6 +203,15 @@ def test_ac3_trend_zweig_sieht_dieselben_contextvar_werte(spur):
     _PROBE.set("kontext-wert-1839")
     _bau(trip, heute)
     assert spur.probe["trend"] == "kontext-wert-1839"
+
+
+def test_ac3_trend_laeuft_im_eigenen_preview_trend_thread(spur):
+    """AC-3 (#3148 F010): der Trend laeuft in einem Thread des Trend-Pools
+    (Praefix ``preview-trend``), sonst zaehlen die Verwaist-Pruefungen von
+    AC-4 ins Leere."""
+    trip, heute = _trip()
+    _bau(trip, heute)
+    assert spur.thread["trend"].startswith(_TREND_PRAEFIX), spur.thread
 
 
 def test_ac3_ergebnis_identisch_zur_referenz(monkeypatch):

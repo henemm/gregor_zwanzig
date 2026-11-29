@@ -64,3 +64,4 @@ Der PO nennt die Oberfläche dazu „eine Katastrophe“. Nutzer denken in „ge
   - Jede neue Metrik wird mit Ampel-Art (beidseitig, nur oben, nur unten, ordinal, keine) und Grenzen je Vorlage eingeführt.
   - Erklärsätze und Begriffe gibt es in DE und EN (ADR-0104).
   - **Bei Annahme nachgezogen (2026-11-04):** ADR-0043 Status „Abgelöst durch ADR-0106“; ADR-0013 Status „Teilweise abgelöst durch ADR-0106 (Auslösung über Stufenwechsel; `threshold` bleibt als Sprung-Schwelle)“; ADR-0040 Kopfzeile „Ergänzt durch: ADR-0106“; ADR-0009 Kopfzeile „Ergänzt durch: ADR-0106 (Auslöser ist der Stufenwechsel der Ampel)“; Index `docs/adr/README.md`; `tests/test_adr_index_drift.py` grün.
+  - *Stand: erledigt (Nachzug bei Annahme); Rest Dauerregel.*

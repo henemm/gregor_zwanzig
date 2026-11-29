@@ -155,6 +155,7 @@ keinen erreichbaren Server.
 - Bearbeitungs- und Speichern-Elemente auf `/trips/[id]` und `/compare/[id]` müssen bei jeder
   Erweiterung an das Sperr-Inventar (`offlineGate.ts`/`OfflineSperre.svelte`) angeschlossen
   werden — eine neue Schreibfläche ohne Anschluss würde offline scheinbar bedienbar bleiben.
+- *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*
 
 ## Nachtrag 2026-11-12 (Issue #2961, Sicherheits-Härtung): §4 hergestellt, drei Ergänzungen
 

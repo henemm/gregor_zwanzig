@@ -115,7 +115,14 @@ def _vorzustand_messen(wurzel: Path, schicht: str, ziele: list[str],
         if schicht == "frontend" and quelle.exists() and verweis.parent.is_dir() \
                 and not os.path.lexists(verweis):
             verweis.symlink_to(quelle.resolve(), target_is_directory=True)
-        vorher, gelaufen, stoerung = laeufer(abzug, ziele)
+        # #2951: Nur Ziele uebergeben, die im Abzug existieren. Ein dort fehlender Pfad
+        # (neu angelegte Testdatei) liesse pytest mit Exit 4 abbrechen — „Vorzustand
+        # unbekannt" haette jede mitcommittete Regression durchgewunken. Fehlende Dateien
+        # sind komplett neu angelegt: ihre Tests gelten als im Vorzustand nicht gelaufen.
+        vorhanden = [z for z in ziele if (abzug / z.split("::")[0]).exists()]
+        if not vorhanden:
+            return set(), set(), None
+        vorher, gelaufen, stoerung = laeufer(abzug, vorhanden)
         if stoerung:
             return set(), set(), f"Vorzustand nicht messbar ({stoerung})"
         return vorher, gelaufen, None

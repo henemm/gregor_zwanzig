@@ -126,6 +126,7 @@ Known-Issues-Dokument stand und nicht als bindende Regel.
     Vorgänger-Fixes ist die Referenz, wie es schiefgeht.
   - Ein Test, der die Glue-Schicht überspringt, darf nicht als Nachweis für eine
     Kanal-Aussage zitiert werden (Entscheidung 5).
+  - *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*
 
 ## Changelog
 

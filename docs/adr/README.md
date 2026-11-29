@@ -52,6 +52,11 @@ bzw. in den Specs unter `docs/specs/`.
 - **Index-Drift-Test** (`tests/test_adr_index_drift.py`, `# doc-compliance-test`): erzwingt,
   dass jede ADR-Datei im Index steht und der Index-Status zur Status-Zeile der Datei passt —
   der Index ist vor #1343 zweimal nachweislich gedriftet (issue_1165, ADR-0002).
+- **Folgepflichten** (#1579, im selben Test): jede `**Folgepflicht(en):**` eines ADR nennt ein Issue
+  (`#NNNN`) oder trägt einen Stand-Vermerk `*Stand: Dauerregel — …*` (gilt bei jeder künftigen
+  Änderung, kein Auftrag), `*Stand: erledigt — …*` oder `*Stand: gegenstandslos — …*`. Ein offener
+  Auftrag bekommt immer ein Issue (`*Stand: offen — #NNNN*`). Bestand bei Einführung (2026-11-29):
+  100 Folgepflichten, davon 76 ohne Issue-Bezug, alle eingeordnet.
 - **Einstiegsfläche:** CLAUDE.md → „Wichtige Referenzen" → Absatz **ADRs:** verweist hierher.
 
 ## Status-Werte

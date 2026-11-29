@@ -44,3 +44,4 @@ nur roh gesetztes Feld ginge dort verloren. Es gibt keinen Pro-Nutzer-Lock auf `
   sich wiederholen.
 - **Folgepflichten:** Neue Wege, die Sitzungen ausstellen oder Nutzer zuordnen, müssen
   `Disabled` beachten (Guard-Test `session_issuance_test.go`).
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

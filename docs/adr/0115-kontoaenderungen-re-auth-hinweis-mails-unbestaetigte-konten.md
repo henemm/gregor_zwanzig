@@ -134,3 +134,4 @@ Das Sicherheits-Review 2026-11 fand im Bereich Kontoverwaltung vier zusammenhän
 - **Folgepflichten:** Jede neue Funktion, die Adresse, Login-Kennung oder Zugangswege einer
   bestehenden Sitzung ändert, hängt hinter `RequireFreshReauth` bzw. das Änderungs-Prädikat des
   Profils und schreibt Sicherheitsfelder nur über `UpdateUser`/Merge-Setter.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

@@ -38,3 +38,4 @@ Karteileichen, #1199).
 - **Folgepflichten:** Den mechanischen Schalter (Branch-Protection) setzt der PO; bis dahin gilt die
   Regel organisatorisch, ein Direkt-Push ist ein Regelverstoß. Die CI-Ampel trägt Prüfdatum
   2026-11-02 (Regel-Budget, ADR-0100).
+  *Stand: erledigt — Branch-Protection auf `main` aktiv (PR-Pflicht und Status-Checks, geprüft 2026-11-29); Prüfdatum der CI-Ampel überschritten, Entscheidung im Gate-Audit #1197.*

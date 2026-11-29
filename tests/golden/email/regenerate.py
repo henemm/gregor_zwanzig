@@ -15,6 +15,11 @@ Aufruf nach jeder ABSICHTLICHEN Renderer-Änderung:
 Mit ``--lang en`` entstehen NUR die englischen ``*-html.en.txt``; die
 deutschen Dateien werden dabei nie ueberschrieben.
 
+Danach Pflicht (#1996): Ausgabe ansehen und freigeben, sonst ist
+``tests/test_golden_freigabe.py`` rot -- Regel "Golden-Freigabe" in
+``docs/reference/gates_und_ratschen.md``, Vermerk ueber
+``tests/golden/freigabe.py``.
+
 Datetime wird — identisch zu conftest.py — auf 2026-04-28 12:00:00 UTC
 eingefroren und in den drei betroffenen Modulen direkt gepatcht
 (kein pytest, kein monkeypatch), damit der "Generated:"-Footer

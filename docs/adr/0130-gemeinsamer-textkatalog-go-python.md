@@ -28,3 +28,4 @@ ADR-0104 legt je Schicht einen eigenen Katalog fest (Go `internal/i18n/messages`
 - **Negativ / Preis:** `src/i18n` ist zugleich ein Go-Paket (Python ignoriert die `.go`-Datei). Der Go-Build braucht den vollen Checkout (`src/` vorhanden); ein Build aus abgeschnittenem Baum bricht ab.
 - **Deploy-Kopplung:** Staging und Prod bauen Go und starten Python aus demselben Checkout bzw. Commit; beide Schichten sehen damit stets dieselbe `geteilt.json`.
 - **Folgepflichten:** Radar-Intensität (`alarm.radar.intensitaet.*`) und MCP-Fehler ziehen in eigenen Issues nach `geteilt` um. Der Frontend-Katalog (`fehler.code.*`) bleibt ausgenommen.
+  *Stand: offen — Radar-Intensität #3449, MCP-Fehler #3450.*

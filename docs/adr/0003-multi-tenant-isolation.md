@@ -41,6 +41,7 @@ Empfänger") sind gegenstandslos.
   bei jeder neuen Route; Tests müssen grundsätzlich mit zwei Nutzern laufen.
 - **Folgepflichten:** Code-Review und Tests prüfen bei **jedem** neuen nutzerbezogenen Endpoint die
   Zwei-Nutzer-Isolation. Ein `"default"`-Fallback in authentifiziertem Pfad ist ein Blocker.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*
 
 ## Durchsetzung (seit 2026-09-20, #2156)
 

@@ -124,6 +124,7 @@ strukturell mit.
   eigene Kanal-Ebene einführt, muss die Maximum-Regel respektieren oder
   begründet abweichen — analog zur Folgepflicht aus ADR-0046
   (Kanal-Schwelle) und ADR-0049 (Kanalliste).
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*
 - **Nicht durch diese Scheibe bewiesen:** dass der Produktivcode die
   Regeln 1–4 tatsächlich einhält. Diese Entscheidung ist die Zusage; der
   Prüfstand aus Scheibe S1 zeigt den heutigen Widerspruch als reproduzierbar

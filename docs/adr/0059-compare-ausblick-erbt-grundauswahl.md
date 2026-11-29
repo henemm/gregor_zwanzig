@@ -172,3 +172,5 @@ Changelog-Eintrag 2026-08-21 (Implementierung).
 
   > **Nachtrag 2026-11-17:** Diese Folgepflicht entfällt mit ADR-0124 Nr. 4
   > (siehe Nachtrag bei Punkt 1).
+
+  *Stand: gegenstandslos — entfällt mit ADR-0124 Nr. 4 (Nachtrag oben).*

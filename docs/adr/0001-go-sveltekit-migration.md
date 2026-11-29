@@ -38,3 +38,4 @@ Das System wird auf **Go (Backend) + SvelteKit (Frontend)** migriert. Die Migrat
 - **Folgepflichten:** Die Architektur-Doku (`docs/features/architecture.md`) beschreibt heute den
   Ziel-Stack (Go-Backend + SvelteKit-Frontend + Wizards). Mandantentrennung wird im Go-Backend über
   `s.WithUser(...)` erzwungen — siehe [ADR-0003](0003-multi-tenant-isolation.md).
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

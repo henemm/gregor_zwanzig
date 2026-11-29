@@ -78,3 +78,4 @@ Vertragsfläche betrifft, braucht es einen festgehaltenen Beschluss.
 - **Folgepflichten:** Neue Open-Meteo-Aufrufstellen MÜSSEN über `_punkt_params()` laufen oder
   namentlich mit Begründung im AST-Wächter (`BEWUSSTE_AUSNAHMEN`,
   `tests/test_openmeteo_callsite_elevation_guard.py`) eingetragen werden.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*
