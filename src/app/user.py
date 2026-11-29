@@ -9,7 +9,7 @@ Defines user profiles with:
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from enum import Enum
 from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
 
@@ -186,7 +186,11 @@ class ComparisonResult:
     locations: List[LocationResult]  # Reihenfolge = konfigurierte Preset-Reihenfolge, kein Score-Sort (#1110/#1359)
     time_window: Tuple[int, int]     # (start_hour, end_hour)
     target_date: date                # Forecast date
-    created_at: datetime = field(default_factory=datetime.now)
+    # #2015 C4-65: naive UTC (Hausnorm #1345, wie comparison_parallel) —
+    # nicht die Prozess-Lokalzeit, die local_stamp() sonst als UTC liest.
+    created_at: datetime = field(
+        default_factory=lambda: datetime.now(timezone.utc).replace(tzinfo=None),
+    )
 
     @property
     def winner(self) -> Optional[LocationResult]:
