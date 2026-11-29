@@ -181,9 +181,7 @@
 	}
 	.et-kopfzelle {
 		min-width: 0;
-		/* Abnahme #3009: Umbruch am Leerzeichen bzw. an Silbengrenzen; `anywhere` ließ die Spalte schrumpfen. */
-		hyphens: auto;
-		overflow-wrap: break-word;
+		/* #3560 (Mockup `.kxh`): Umbruch nur am Leerzeichen oder an einem Bindestrich im Text, keine Silbentrennung. */
 	}
 	.et-kopf small {
 		display: block;
@@ -275,9 +273,7 @@
 		font-style: normal;
 		font-weight: 600;
 		line-height: 1.2;
-		/* Abnahme #3009: „nur Tageswert“ bricht am Leerzeichen, nicht mitten im Wort. */
-		hyphens: auto;
-		overflow-wrap: break-word;
+		/* #3560 (Mockup `.cutn`): „nur Tageswert“ bricht nur am Leerzeichen, nie mitten im Wort (keine Silbentrennung). */
 	}
 	.et-marke[data-ton='leise'] {
 		color: var(--g-ink-3);
@@ -334,12 +330,11 @@
 		.et-marke,
 		.et-raster :global(em[data-slot='haken-grund']) {
 			max-width: 100%;
-			font-size: var(--g-size-10px);
+			font-size: var(--g-size-9-5px);
 			line-height: 1.15;
 			text-align: center;
+			/* #3560: Umbruch nur am Leerzeichen, keine Silbentrennung (Mockup `.cutn`, 9,5 px). */
 			white-space: normal;
-			hyphens: auto;
-			overflow-wrap: break-word;
 		}
 	}
 	/* Handy: feste Spaltenbreite = Tippfläche, der Name bekommt den Rest (Mockup `.kx.s5`). */

@@ -539,24 +539,22 @@ describe('#3528 „Was steht wo“ (EinstellTabelle)', () => {
 			assert.equal(aufl(d.hyphens), 'auto', `.et-name hyphens ${aufl(d.hyphens) || '(nicht gesetzt)'} (${name})`);
 			assert.equal(aufl(d['overflow-wrap']), 'break-word', `.et-name overflow-wrap ${aufl(d['overflow-wrap'])} (${name})`);
 		});
-		// `overflow-wrap: anywhere` senkt die min-content-Breite auf ein Zeichen: Spalten schrumpfen und
-		// „nur Tageswert“ bricht mitten im Wort statt am Leerzeichen (Abnahme #3009, Desktop Telegram-Spalte).
-		test(`AC-10: Marke, Kopfzelle und Haken-Grund brechen am Leerzeichen (${name}: overflow-wrap: break-word)`, () => {
+		// #3560 (Abnahme #3009 Runde 2, Mockup `.cutn`/`.kxh` ohne `hyphens`): Hinweiszellen brechen nur am
+		// Leerzeichen — weder Silbentrennung noch `break-word`/`anywhere` (sonst „Stundenw|ert“, „Tele-/gram“).
+		test(`AC-10/#3560: Marke, Kopfzelle und Haken-Grund brechen nur am Leerzeichen (${name}: kein hyphens:auto, kein break-word)`, () => {
 			for (const sel of ['.et-marke', '.et-kopfzelle', "em[data-slot='haken-grund']"]) {
 				const d = wirksam(regeln(), endetMit(sel), breite);
-				if (sel !== "em[data-slot='haken-grund']" || d['overflow-wrap'] !== undefined) {
-					assert.equal(aufl(d['overflow-wrap']), 'break-word', `${sel} overflow-wrap ${aufl(d['overflow-wrap']) || '(nicht gesetzt)'} (${name})`);
-				}
+				assert.notEqual(aufl(d.hyphens), 'auto', `${sel} hyphens auto (${name})`);
+				assert.ok(!/break-word|anywhere/.test(aufl(d['overflow-wrap'])), `${sel} overflow-wrap ${aufl(d['overflow-wrap'])} (${name})`);
 			}
 		});
 	}
 	test('AC-10: keine Regel der EinstellTabelle setzt overflow-wrap: anywhere (Basis- und @media-Zweige)', () => {
 		const treffer = regeln().filter((r) => /anywhere/.test(aufl(r.decl['overflow-wrap'] ?? r.decl['word-wrap'])));
 		assert.deepEqual(treffer.map((r) => `${r.bed ?? 'basis'} → ${normSel(r.sel)}`), []);
-		// Gegenprobe: der @media-Zweig für Marke/Haken-Grund existiert und nutzt break-word.
+		// Gegenprobe: der @media-Zweig für Marke/Haken-Grund existiert (Handy-Schrift, mittig).
 		const media = regeln().filter((r) => r.bed && teile(r.sel).map(normSel).some(endetMit("em[data-slot='haken-grund']")));
 		assert.ok(media.length > 0, '@media-Regel für haken-grund fehlt');
-		assert.ok(media.some((r) => aufl(r.decl['overflow-wrap']) === 'break-word'), 'haken-grund @media ohne break-word');
 	});
 	test('AC-10: Handy (4 Stellen) Spalten 14px minmax(0,1fr) 50px 50px 36px 50px', () => {
 		const passt = (teil: string) => /\.et-raster$/.test(teil) && (!/data-stellen/.test(teil) || /data-stellen='4'/.test(teil));
