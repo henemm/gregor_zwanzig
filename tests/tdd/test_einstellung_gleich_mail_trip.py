@@ -33,9 +33,9 @@ from freezegun import freeze_time
 from services.day_comparison import DayComparison
 from tests.helpers.einstellung_gleich_mail_orte import katalogtext
 from tests.helpers.einstellung_gleich_mail_trip import (
-    html_ausblick, html_tabellen, html_text, klartext_ausblick,
-    klartext_tabellen, soll_ausblick, soll_ausblickformen, soll_grundauswahl,
-    soll_stundenformen, soll_stundenspalten,
+    ausblickformen_genau, html_ausblick, html_tabellen, html_text, klartext_ausblick,
+    klartext_tabellen, pruefe_formen_genau, soll_ausblick, soll_ausblickformen,
+    soll_grundauswahl, soll_stundenformen, soll_stundenspalten, stundenformen_genau,
 )
 from tests.helpers.transport_mitschrift import aufzeichner_installieren
 from tests.tdd._einstellung_gleich_mail_trip_fixtures import (
@@ -158,10 +158,14 @@ def _pruefe_spalten(tabellen, soll: list[str], wo: str) -> None:
         assert t.spalten == soll, f"{wo}: Spaltenfolge {t.spalten} != Soll {soll}"
 
 
-def _pruefe_formen(ist: dict, soll: dict, wo: str) -> None:
+def _pruefe_formen(ist: dict, soll: dict, wo: str, tab=None, genau=None, stelle=()) -> None:
     abweichung = {m: (ist.get(m), f) for m, f in soll.items()
                   if f is not None and ist.get(m) != f}
     assert not abweichung, f"{wo}: Darstellung (Ist, Soll) weicht ab: {abweichung}"
+    if genau is not None:  # #3260 S1e AC-2: Fuenf Formen gegen SOLL
+        from tests.tdd.test_feat_3260_tabelle_form_je_stelle import _aus_tabelle, _richtung_abtrennen
+
+        pruefe_formen_genau(_richtung_abtrennen(_aus_tabelle(tab)), genau, wo, stelle)
 
 
 def _pruefe_kompakt_ohne_tabellen(text: str, wo: str) -> None:
@@ -193,7 +197,8 @@ def _paar_tabelle(monkeypatch, fall: dict, art: str) -> None:
     assert tabellen, f"{wo}: Tabelle fehlt"
     for t in tabellen:
         assert set(t.spalten) == set(soll), f"{wo}: Auswahl {t.spalten} != {soll}"
-        _pruefe_formen(t.formen(), soll_stundenformen(data, teil), wo)
+        _pruefe_formen(t.formen(), soll_stundenformen(data, teil), wo,
+                       t, stundenformen_genau(data, teil), ("trip", "email", fmt if fmt == "html" else "text"))
 
 
 @pytest.mark.parametrize("fall", _faelle("test_paarweise_stundentabelle"))
@@ -224,7 +229,9 @@ def test_paarweise_ausblick(monkeypatch, fall):
     assert tab is not None, f"{wo}: Ausblick fehlt, Soll {soll}"
     if fall["pruefung"] == "darstellung":
         assert set(tab.spalten) == set(soll), f"{wo}: Auswahl {tab.spalten} != {soll}"
-        _pruefe_formen(tab.formen(), soll_ausblickformen(data, soll), wo)
+        aus = {"html": "html", "klartext": "text"}.get(fmt, "ascii")
+        _pruefe_formen(tab.formen(), soll_ausblickformen(data, soll), wo, tab,
+                       ausblickformen_genau(data, soll, aus), ("trip", "outlook", aus))
         return
     assert tab.spalten == soll, f"{wo}: Spaltenfolge {tab.spalten} != Soll {soll}"
 
@@ -1265,3 +1272,86 @@ def test_b4_keine_alten_ausblick_namen(monkeypatch, fall):
     assert _b4_ausblick_da(fall, html, text, bubbles), f"{fall['id']}: Vorbedingung Ausblick"
     funde = alte_namen_in(_b4_texte(fall, html, text, bubbles))
     assert not funde, f"{fall['id']}: alte Namen in der Ausgabe: {funde}"
+
+
+
+# --- #3260 S1e (E1): erwartete Form aus SOLL (Spec feat_3260_s1e_pruefkatalog_erwartete_form) ---
+
+_HELFER = Path(__file__).resolve().parents[1] / "helpers"
+AUSNAHMEN_OBERGRENZE = 0  # AC-5: = tatsaechliche Anzahl, darf nur sinken (von Hand)
+_E1_FOLGE = ["temperature", "wind", "wind_direction", "cloud_total"]
+_E1_ROH = {"wind": "zahl", "wind_direction": "zahl", "cloud_total": "zahl"}
+_E1_EINFACH = {"wind": "ampelpunkt", "wind_direction": "kompass", "cloud_total": "symbol"}
+
+
+def _erste_form(zellen) -> str | None:
+    from tests.tdd.test_feat_3260_tabelle_form_je_stelle import form_von
+
+    return next((f for f in (form_von(t, fr) for t, fr in zellen) if f is not None), None)
+
+
+@pytest.mark.parametrize("modus", ["roh", "einfach"])
+def test_e1_fuenf_formen_trip_html(monkeypatch, modus):
+    """AC-2: Stunden-/Ausblick-Tabelle HTML zeigen je Metrik die Form aus SOLL (Hand-Erwartung)."""
+    from tests.tdd.test_feat_3260_tabelle_form_je_stelle import _aus_tabelle, _richtung_abtrennen
+
+    einfach = set(_E1_FOLGE) if modus == "einfach" else set()
+    html, _t, _ = _senden(monkeypatch, trip_json(_E1_FOLGE, einfach=einfach,
+                                                 outlook_metric_formats=_formate(einfach)), "html")
+    zellen = {"email": _richtung_abtrennen(_aus_tabelle(html_tabellen(html)["etappe"][0])),
+              "outlook": _richtung_abtrennen(_aus_tabelle(html_ausblick(html)))}
+    hand = _E1_EINFACH if modus == "einfach" else _E1_ROH
+    konkret = {"email": hand, "outlook": {m: hand[m] for m in ("wind", "cloud_total")}}
+    for stelle, k in konkret.items():
+        ist = {m: _erste_form(zellen[stelle][m]) for m in k}
+        assert ist == k, f"{stelle}/{modus}: Ist {ist} != Hand-Erwartung {k}"
+    from tests.helpers.einstellung_gleich_mail_trip import erwartete_form, pruefe_formen_genau
+
+    for stelle, k in konkret.items():
+        soll = {m: erwartete_form(("trip", stelle, "html"), m, modus) for m in k}
+        assert soll == k, f"{stelle}/{modus}: SOLL-Aufloesung {soll} != {k}"
+        pruefe_formen_genau(zellen[stelle], soll, f"trip {stelle} html {modus}")
+
+
+def test_e1_falsche_form_scheitert_mit_metrik_ist_und_soll():
+    """AC-4: Wort ``mäßig`` statt Ampelpunkt -> rot mit Metrik, Ist- und Soll-Form."""
+    from tests.helpers.einstellung_gleich_mail_trip import pruefe_formen_genau
+
+    with pytest.raises(AssertionError) as fehler:
+        pruefe_formen_genau({"wind": [("mäßig", "<td>mäßig</td>")]}, {"wind": "ampelpunkt"}, "X")
+    assert all(w in str(fehler.value) for w in ("wind", "wort", "ampelpunkt")), fehler.value
+
+
+def test_e1_helfer_ohne_produktimport_der_form():  # doc-compliance-test
+    """AC-3: kein Import/Bezug auf Produktlisten im Form-Soll (Syntaxbaum, nicht Kommentare)."""
+    import ast
+
+    verboten = {"OUTLOOK_FRIENDLY_CAPABLE", "has_friendly_format", "format_modes"}
+    for datei in ("einstellung_gleich_mail_trip.py", "einstellung_gleich_mail_orte.py"):
+        baum = ast.walk(ast.parse((_HELFER / datei).read_text(encoding="utf-8")))
+        namen = {getattr(k, a) for k in baum for a in ("id", "attr", "name")
+                 if isinstance(getattr(k, a, None), str)}
+        assert not namen & verboten, f"{datei}: Produktbezug {sorted(namen & verboten)}"
+
+
+def test_e1_helfer_soll_folgt_der_tabelle(monkeypatch):
+    """AC-3 (Verhalten): Wind Einfach in SOLL auf Zahl -> Stunden- und Ausblick-Soll folgen."""
+    from tests.tdd.test_feat_3260_tabelle_form_je_stelle import SOLL
+
+    data = trip_json(["temperature", "wind"], einfach={"wind"}, outlook_metric_formats={"wind": True})
+    assert soll_stundenformen(data, "html")["wind"] != "zahl", "Vorbedingung"
+    for k in [k for k in SOLL if k[0] == "trip"]:
+        monkeypatch.setitem(SOLL, k, {**SOLL[k], "wind": ("zahl", "zahl")})
+    assert [soll_stundenformen(data, t)["wind"] for t in ("html", "klartext")] == ["zahl", "zahl"]
+    assert soll_ausblickformen(data, ["wind"])["wind"] == "zahl"
+
+
+def test_e1_benannte_ausnahmen_mit_issue_und_obergrenze():
+    """AC-5: jede benannte Ausnahme traegt eine Issue-Nummer; Anzahl <= Obergrenze."""
+    import re
+
+    from tests.helpers.einstellung_gleich_mail_trip import BENANNTE_AUSNAHMEN
+
+    ohne = [k for k, v in BENANNTE_AUSNAHMEN.items() if not re.search(r"#\d+", str(v))]
+    assert not ohne, f"Ausnahme ohne Issue-Verweis: {ohne}"
+    assert len(BENANNTE_AUSNAHMEN) <= AUSNAHMEN_OBERGRENZE, BENANNTE_AUSNAHMEN

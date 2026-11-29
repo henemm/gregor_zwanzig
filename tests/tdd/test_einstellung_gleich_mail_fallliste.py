@@ -1023,3 +1023,45 @@ def test_selbsttest_zusammengesetztes_format(tmp_path):
     verzeichnis = _schreibe(tmp_path, daten)
     fehler = pruefe_schema(lade_falllisten(verzeichnis))
     assert len(fehler) == 1 and "'html+pdf'" in fehler[0], fehler
+
+
+
+# --- #3260 S1e (E1) AC-1: jeder Darstellungs-Fall kennt seine erwartete Form ---
+
+
+def pruefe_erwartete_form(dateien: dict[str, dict]) -> list[str]:
+    """Darstellungs-Fall (Trip/Orte) je Einzelformat: ``soll_schluessel`` -> Schluessel in
+    ``SOLL`` oder ``NICHT_TABELLENGEBUNDEN[(liste, format|"*")]`` mit Verweis; sonst Fall-ID."""
+    from tests.helpers.einstellung_gleich_mail_trip import NICHT_TABELLENGEBUNDEN, soll_schluessel
+    from tests.tdd.test_feat_3260_tabelle_form_je_stelle import SOLL
+
+    fehler = []
+    for name, fall in _alle_faelle(dateien):
+        if name not in ("fallliste_trip.json", "fallliste_orte.json") or fall.get("pruefung") != "darstellung":
+            continue
+        schluessel = soll_schluessel(fall)
+        for teil in sorted(_formate(fall)):
+            if teil in schluessel:
+                if schluessel[teil] not in SOLL:
+                    fehler.append(f"{fall['id']}: {schluessel[teil]} fehlt in SOLL")
+            elif not (NICHT_TABELLENGEBUNDEN.get((fall["liste"], teil))
+                      or NICHT_TABELLENGEBUNDEN.get((fall["liste"], "*"))):
+                fehler.append(f"{fall['id']}: ({fall['liste']}, {teil}) weder aufloesbar noch ausgewiesen")
+    return fehler
+
+
+def test_e1_jeder_darstellungsfall_hat_erwartete_form(echte_falllisten):
+    """AC-1: echte Falllisten -- jeder Darstellungs-Fall aufloesbar oder ausgewiesen."""
+    _melde(pruefe_erwartete_form(_geladen(echte_falllisten)), "Darstellungs-Fall ohne erwartete Form")
+
+
+def test_e1_unbekannter_darstellungsfall_wird_mit_id_benannt(echte_falllisten):
+    """AC-1 (Gegenprobe): Kopie mit Fall ``X-TEST`` unbekannter Liste -> rot mit ID."""
+    import copy
+
+    daten = copy.deepcopy(_geladen(echte_falllisten))
+    daten["fallliste_trip.json"]["faelle"].append({
+        "id": "X-TEST", "liste": "unbekannte_liste", "kontext": "trip", "format": "html",
+        "pruefung": "darstellung", "test": "test_x", "ac": "AC-1", "befund": "-", "status": "gruen"})
+    fehler = pruefe_erwartete_form(daten)
+    assert len(fehler) == 1 and "X-TEST" in fehler[0], fehler
