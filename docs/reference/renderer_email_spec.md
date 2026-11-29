@@ -232,6 +232,8 @@ Die Abweichungs-Alarm-Mail (Trip und Ortsvergleich; `src/output/renderers/alert/
 - **Kappung:** höchstens 6 Zeilen (die stärksten, in Zeitfolge) plus Hinweiszeile „betroffen HH:MM–HH:MM".
 - **Summen-Metriken** (z. B. Niederschlag): Summe bleibt in der Kopfzeile, die Zeilen zeigen Stundenwerte.
 - **Fallbacks:** ohne Anker nur der neue Wert (ohne „alt →"); ohne Stundenreihe byte-gleich zur Ausgabe vor #1737.
+- **Überschrift (seit 2026-11-29, #3556):** Über den Stundenzeilen steht in der Kontosprache die Zeile „Stunden (vorher → jetzt)“ (EN „Hours (before → now)“, Katalog `alarm.abweichung.stunden_kopf`); im HTML als `<tr><td colspan=2>` in der Tabelle.
+- **Zahlenformat (seit 2026-11-29, #3556):** Deutsch mit Dezimalkomma nur in Stundenzeilen des Alarms (`hours.format_cell`, nur bei `lang == "de"` und reinen Zahlen, z. B. `19:00 1,6 → 0,4`). Die Briefing-Mail bleibt mit Dezimalpunkt, ihre Formatierung ist unverändert.
 - Nur Uhrzeiten und Werte, keine Empfehlung, keine berechnete Prozentangabe. Die Alarm-Mail trägt weiterhin den Marker-Header `X-GZ-Mail-Type: deviation-alert` (Trip und Ortsvergleich, `notification_service.py`).
 
 Spec: `docs/specs/modules/feat_1737_alarm_stundenzeilen.md`.
