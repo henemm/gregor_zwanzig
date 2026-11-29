@@ -579,3 +579,54 @@ def test_f011_staging_code_ohne_code_bricht_ab():
     api._username = "u-echt"
     with pytest.raises(Exception):
         api.bestaetige_sms_nummer("+4917135000001")
+
+
+# ---------------------------------------------------------------------------
+# Fix-Runde nach Live-Befund auf Staging
+# ---------------------------------------------------------------------------
+
+class _SudoAufzeichnung:
+    """Ersatz fuer ``subprocess.run`` am sudo-Rand: zeichnet die argv auf und
+    liefert eine Mitschrift-Zeile, wie ``cat`` sie ausgeben wuerde."""
+
+    def __init__(self) -> None:
+        self.argv: list[list[str]] = []
+
+    def __call__(self, argv, **kwargs):
+        import subprocess
+        self.argv.append(list(argv))
+        return subprocess.CompletedProcess(argv, 0, stdout='{"kanal": "sms"}\n', stderr="")
+
+
+def test_fix_lesenutzer_ist_ohne_umgebung_der_staging_dienstnutzer():
+    """AC-3/AC-10: Mitschrift 0600 in Verzeichnis 0700 ist nur fuer den Eigentuemer
+    lesbar; das ist der Staging-Dienstnutzer ``gregor-staging``. Ohne
+    ``GZ_STAGING_MITSCHRIFT_LESER`` liest das Werkzeug als dieser Nutzer."""
+    w = _werkzeug()
+    lauf = _SudoAufzeichnung()
+    eintraege = w.mitschrift_leser_aus_env({}, lauf=lauf)()
+    assert eintraege == [{"kanal": "sms"}]
+    argv = lauf.argv[0]
+    assert argv[:4] == ["sudo", "-n", "-u", "gregor-staging"], argv
+    assert argv[-1] == w.STANDARD_MITSCHRIFT, argv
+
+
+def test_fix_lesenutzer_bleibt_per_umgebung_ueberschreibbar():
+    w = _werkzeug()
+    lauf = _SudoAufzeichnung()
+    w.mitschrift_leser_aus_env({"GZ_STAGING_MITSCHRIFT_LESER": "anderer",
+                                "GZ_STAGING_MITSCHRIFT_PFAD": "/x/m.jsonl"}, lauf=lauf)()
+    assert lauf.argv[0] == ["sudo", "-n", "-u", "anderer", "cat", "/x/m.jsonl"], lauf.argv
+
+
+def test_fix_validator_laeuft_ueber_uv_run_mit_projektabhaengigkeiten(staging):
+    """AC-10: das Werkzeug laeuft dokumentiert per System-``python3``; der Validator
+    braucht Projektabhaengigkeiten (pydantic) und startet daher ueber ``uv run``,
+    nicht ueber ``sys.executable``."""
+    w = _werkzeug()
+    runner = _Runner(0)
+    assert _lauf(staging, runner) == 0
+    assert runner.aufrufe, "Validator muss aufgerufen werden"
+    for a in runner.aufrufe:
+        assert a["argv"][:4] == ["uv", "run", "python3", str(w.VALIDATOR)], a["argv"]
+        assert sys.executable not in a["argv"], a["argv"]
