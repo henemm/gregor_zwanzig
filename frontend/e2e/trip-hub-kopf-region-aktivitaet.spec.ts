@@ -1018,8 +1018,10 @@ test.describe('Issue #2284 S2 — Trip-Hub-Kopf: Name, Region, Aktivitaet im get
 		`font-size=${m.fontSize} · Hoehe=${m.hoehe}px · text-overflow=${m.textOverflow} · white-space=${m.whiteSpace} · ` +
 		`Titel scrollWidth=${m.scrollWidth}/clientWidth=${m.clientWidth} · Seite scrollWidth=${m.docScrollWidth}/innerWidth=${m.innerWidth}`;
 
+	// feat_3527 AC-13 (freigegeben, Mockup Fassung 4 h1): Titel am Handy clamp(28px, 5vw, 38px) —
+	// bei 375 px Breite (5vw = 18,75 px) greift die Untergrenze 28 px. Löst die frühere 20-px-Vorgabe ab.
 	function pruefeTitelMobil(m: TitelMass, hub: string) {
-		expect(m.fontSize, `AC-18 (${hub}): Titel mobil ist nicht 20 px gross (F1 im Baustein)`).toBe('20px');
+		expect(m.fontSize, `AC-18/feat_3527 AC-13 (${hub}): Titel mobil ist nicht 28 px gross`).toBe('28px');
 		expect(m.hoehe, `AC-18/#2878 (${hub}): langer Titel bricht nicht um (${m.hoehe} px hoch bei ${m.fontSize})`).toBeGreaterThan(
 			2 * parseFloat(m.fontSize)
 		);
@@ -1031,7 +1033,7 @@ test.describe('Issue #2284 S2 — Trip-Hub-Kopf: Name, Region, Aktivitaet im get
 		expect(m.docScrollWidth, `AC-18 (${hub}): die Seite scrollt horizontal`).toBeLessThanOrEqual(m.innerWidth);
 	}
 
-	test('AC-18 (Trip, Handy 375x667): Titel 20 px, bricht um statt Ellipsis (#2878), kein Seitenueberlauf', async ({ page }, testInfo) => {
+	test('AC-18 (Trip, Handy 375x667): Titel 28 px, bricht um statt Ellipsis (#2878), kein Seitenueberlauf', async ({ page }, testInfo) => {
 		await page.setViewportSize({ width: 375, height: 667 });
 		const id = await seedTrip(page, 'ac18-m', { name: AC18_LANGER_NAME });
 		try {
@@ -1046,7 +1048,7 @@ test.describe('Issue #2284 S2 — Trip-Hub-Kopf: Name, Region, Aktivitaet im get
 		}
 	});
 
-	test('AC-18 (Vergleich, Handy 375x667): Titel 20 px, bricht um statt Ellipsis (#2878), kein Seitenueberlauf', async ({
+	test('AC-18 (Vergleich, Handy 375x667): Titel 28 px, bricht um statt Ellipsis (#2878), kein Seitenueberlauf', async ({
 		page
 	}, testInfo) => {
 		await page.setViewportSize({ width: 375, height: 667 });

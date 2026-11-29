@@ -542,10 +542,12 @@ describe('#3528 „Was steht wo“ (EinstellTabelle)', () => {
 		const d = wirksam(regeln(), passt, HANDY);
 		assert.equal(aufl(d['grid-template-columns']), '14px minmax(0,1fr) 50px 50px 36px 50px', `TDD RED: Handy-Raster ${aufl(d['grid-template-columns'])}`);
 	});
-	test('AC-10: Handy (5 Stellen, Orte) Spalten 14px minmax(0,1fr) 45px 45px 32px 45px 45px, Abstand 4px 3px', () => {
+	// Mockup `.kx.s5` hat als dritte Spalte 32 px; mit bedienbaren Haken (44-px-Tippfläche, 3 px Abstand)
+	// überlappten die Tippflächen benachbarter Spalten (e2e ET-8, CI-Lauf 46237109328). Daher 44 px.
+	test('AC-10: Handy (5 Stellen, Orte) Spalten 14px minmax(0,1fr) 45px 45px 44px 45px 45px, Abstand 4px 3px', () => {
 		const passt = (teil: string) => /\.et-raster$/.test(teil) && (!/data-stellen/.test(teil) || /data-stellen='5'/.test(teil));
 		const d = wirksam(regeln(), passt, HANDY);
-		assert.equal(aufl(d['grid-template-columns']), '14px minmax(0,1fr) 45px 45px 32px 45px 45px', `Handy-Raster (5 Stellen) ${aufl(d['grid-template-columns'])}`);
+		assert.equal(aufl(d['grid-template-columns']), '14px minmax(0,1fr) 45px 45px 44px 45px 45px', `Handy-Raster (5 Stellen) ${aufl(d['grid-template-columns'])}`);
 		assert.equal(aufl(d.gap), '4px 3px', `Handy-Abstand (5 Stellen) ${aufl(d.gap)}`);
 		// Gegenprobe: das 4-Stellen-Raster bleibt unberührt.
 		const vier = wirksam(regeln(), (t) => /\.et-raster$/.test(t) && (!/data-stellen/.test(t) || /data-stellen='4'/.test(t)), HANDY);

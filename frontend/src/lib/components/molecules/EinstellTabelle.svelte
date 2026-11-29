@@ -354,9 +354,11 @@
 			grid-template-columns: var(--g-size-14px) minmax(0, 1fr) var(--g-size-50px) var(--g-size-50px) var(--g-size-36px) var(--g-size-50px) !important;
 			column-gap: var(--g-size-5px);
 		}
-		/* #3528 (Mockup `.kx.s5` am Handy, Orte): fünf Stellen mit festen Spalten 45 | 45 | 32 | 45 | 45. */
+		/* #3528 (Mockup `.kx.s5` am Handy, Orte): fünf Stellen mit festen Spalten 45 | 45 | 44 | 45 | 45.
+		   Die dritte Spalte ist im Mockup 32 px; dort trägt sie aber bedienbare Haken, und deren
+		   44-px-Tippfläche würde bei 3 px Abstand in die Nachbarspalten ragen (ET-8). Deshalb 44 px. */
 		.et[data-stellen='5'] .et-raster {
-			grid-template-columns: var(--g-size-14px) minmax(0, 1fr) var(--g-size-45px) var(--g-size-45px) var(--g-s-8) var(--g-size-45px) var(--g-size-45px) !important;
+			grid-template-columns: var(--g-size-14px) minmax(0, 1fr) var(--g-size-45px) var(--g-size-45px) var(--g-tap-min) var(--g-size-45px) var(--g-size-45px) !important;
 			gap: var(--g-s-1) var(--g-size-3px);
 		}
 		/* #3528 (Mockup `.kxh` 9,5px): Spaltenköpfe am Handy. */
