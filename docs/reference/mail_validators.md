@@ -591,6 +591,60 @@ leer oder Platzhalter (`–`, `-`, `—`, `·`) = keine Form, ungeprüft.
   Bekannte Einschränkung: Ausblick und Stundenverlauf der Orte sind nur für deutsche Mails
   formgenau geprüft; englische Mails bleiben binär (nur „Zahl oder nicht Zahl“).
 
+## Kurzkanäle — `kanal_validator.py` (SMS und Premium-SMS, Trip, seit #3571)
+
+Für SMS und Premium-SMS gibt es keine zugestellte Mail: der Sandbox-Versand auf Staging erscheint
+weder beim Empfänger noch im seven.io-Journal. Deshalb schreibt der Transport auf Staging mit
+(`src/output/channels/staging_mitschrift.py`): nach jedem **erfolgreichen** Gateway-Aufruf von SMS,
+Premium-SMS und Telegram eine JSON-Zeile (Zeit UTC, Kanal, `user_id`, Empfänger maskiert auf die
+letzten drei Ziffern, exakt gesendeter Text). Bedingung ist allein `GZ_ENV=staging`, nie
+`force_test` (der gilt auch für Testnutzer auf Produktion). Datei 0600, Verzeichnis 0700, Größe
+begrenzt (älteste Zeilen fallen zuerst), Ort `GZ_STAGING_MITSCHRIFT_PFAD` bzw.
+`<Datenwurzel>/staging_mitschrift/kanal_mitschrift.jsonl`. Ein Schreibfehler ist nur eine Warnung,
+der Versand bleibt unberührt.
+
+```bash
+python3 .claude/hooks/kanal_validator.py --kanal sms|premium_sms --konfig TRIP.json \
+    (--text-datei TEXT | --mitschrift DATEI [--user-id U] [--seit ISO]) \
+    [--sms-text-datei SMS] [--lang de|en] [--log-dir DIR]
+```
+
+- **Soll** allein aus dem rohen `display_config.placements.rows` (Spalte `sms`, Tabellenfolge) und
+  dem statischen Kürzel-Register (`_soll_aus_konfiguration.sms_soll`), nie aus einem
+  Produkt-Resolver. Premium-SMS hat keine eigene Auswahl, ihr Soll ist das der SMS.
+- **Kürzel-Register** ist ein statisches Handregister in `_kanal_parser.py` (Quelle
+  `docs/reference/sms_format.md`). Prüfer importieren keine Produktmodule (ADR-0127, „Ein Katalog“).
+  Abweichungen vom Produkt-Katalog meldet `tests/test_kanal_parser_register_drift.py`. Bei einem neuen
+  SMS-Kürzel sind `sms_format.md`, der Produkt-Katalog und das Handregister gemeinsam anzupassen.
+- **Ist** aus dem Text (`.claude/hooks/_kanal_parser.py`, dort liegen seit #3571 auch die
+  Textparser des Test-Orakels).
+- **Geprüft:** Auswahl (gewählte Zeile fehlt, nicht gewählte steht da), Reihenfolge, Roh/Einfach je
+  Zeile (SMS ohne Wahl: Standardform des Registers, #3237), Länge (SMS ≤ 160, Premium ≤ 153),
+  Kürzung nur vom Listenende und nur bei Platznot, amtlicher Warnblock, `X?` und `DBG` am Ende,
+  Kurzform sprachunabhängig (ein übersetztes Kürzel ist ein Verstoß). Premium-SMS muss der
+  SMS-Text derselben Sendung oder dessen Neukürzung auf 153 nach `sms_format.md` §6 sein
+  (DBG, hinterste Listenzeile als Ganzes, amtliche Bausteine zuletzt, einer bleibt, `X?` nie);
+  Bezug ist `--sms-text-datei` bzw. im Mitschrift-Modus der jüngste `sms`-Eintrag desselben Nutzers.
+- **Nicht prüfbar ohne Berichtstyp:** Nachtwerte (`N`, `FN`) stehen nur abends, `TH+:` nur mit
+  Folgetag, Wintersport-Kürzel nur mit Wert; ihr Fehlen ist kein Verstoß. Wetterwerte werden nicht
+  geprüft, nur die Struktur.
+- **`X?` entfernt** ist nur im Premium-Modus erkennbar, nämlich gegen den SMS-Bezug derselben
+  Sendung. Im SMS-Modus weiß der Validator nicht, ob `X?` fällig war, denn das steht in Laufzeitdaten
+  und nicht in der Konfiguration. Dort ist ein fehlendes `X?` kein Verstoß.
+- **Exit:** 0 bestanden, 1 Verstoß (Meldung nennt die Zeile), 2 Lade-/Argumentfehler (kaputte
+  Konfiguration, fehlende Mitschrift, kein passender Eintrag, Premium ohne SMS-Bezug).
+- **Log:** jeder Lauf schreibt `*_kanal_validation.yaml` über `_validator_log`
+  (Standard `.claude/workflows/_log/` des geteilten Repos).
+- **Staging-Lauf:** `python3 .claude/tools/staging_kanal_pruefen.py --kanal beide --lang de|en`
+  prüft je Aufruf genau eine Sprache. Deutsch und Englisch sind zwei Aufrufe. Der Lauf
+  legt einen Wegwerf-Nutzer mit Trip an, richtet ihn wie der Prüfkonto-Seed ein (Tarif premium,
+  Konto-Sprache `language` = `--lang`, bestätigte erfundene SMS-Nummer über den Staging-Code,
+  Premium-Rückadresse über die interne Lernroute am Loopback mit Core-Auth; Abbruch, wenn die
+  Staging-`.env` einen aktiven `GZ_SEVEN_API_KEY` führt), löst „Test schicken“ je Kanal aus
+  (`POST /api/briefings/{id}/send?kind=route&channel=…`), liest nur die Mitschrift-Einträge dieses
+  Nutzers ab Auslösezeit und räumt im `finally` Nutzer und private Dateien weg. Orte (#3572) und
+  Telegram (#3573, #3574) folgen.
+
 ## 1. `email_spec_validator.py` — Orts-Vergleich-Mail (ZWINGEND)
 
 **Geltungsbereich:** prüft **ausschließlich** den **Orts-Vergleich-Mail**-Pfad, seit

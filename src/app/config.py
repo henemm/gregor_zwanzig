@@ -191,6 +191,13 @@ class Settings(BaseSettings):
     # Deployment environment (GZ_ENV)
     env: str = Field(default="production", description="Deployment environment (GZ_ENV)")
 
+    # Issue #3571: Ort der Staging-Mitschrift ausgehender Kurznachrichten
+    # (nur env == "staging"); ohne Wert ein Standardort unter der Datenwurzel.
+    staging_mitschrift_pfad: Optional[str] = Field(
+        default=None,
+        description="Pfad der Staging-Mitschrift (env: GZ_STAGING_MITSCHRIFT_PFAD, #3571)",
+    )
+
     # Issue #2142 — gemeinsames Geheimnis Go-API -> Python-Core. Dieselbe
     # Umgebungsvariable, die die Go-Seite als GZ_CORE_SHARED_SECRET liest;
     # beide Prozesse lesen je Umgebung dieselbe .env, ein Abgleich entfaellt.

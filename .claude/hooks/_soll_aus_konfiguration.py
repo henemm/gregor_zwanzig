@@ -76,10 +76,18 @@ from pathlib import Path
 _SRC = Path(__file__).resolve().parents[2] / "src"
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
+_HOOKS = Path(__file__).resolve().parent
+if str(_HOOKS) not in sys.path:
+    sys.path.insert(0, str(_HOOKS))
 
 from app.loader import _DERIVED_METRIC_RULES  # noqa: E402
 from app.metric_catalog import (  # noqa: E402
     _METRICS, aggregation_label, standard_form, zwei_formen_stellen,
+)
+# SMS-Kuerzel-Register von Hand im Pruefer (ADR-0127, kein Produktimport;
+# Drift-Waechter tests/test_kanal_parser_register_drift.py).
+from _kanal_parser import (  # noqa: E402
+    SMS_EINFACHFORM_IDS, SMS_KUERZEL_EINZELN, SMS_KUERZEL_MEHRFACH,
 )
 from i18n import t  # noqa: E402
 from output.renderers.compare_hourly_metric_ids import (  # noqa: E402
@@ -1182,6 +1190,73 @@ def abweichung(ist: list[str], soll: list[str]) -> str | None:
         i = next(i for i, (a, b) in enumerate(zip(ist, soll)) if a != b)
         teile.append(f"Reihenfolge: an Position {i + 1} steht '{ist[i]}' statt '{soll[i]}'")
     return f"{'; '.join(teile)} (ist {ist}, soll {soll})"
+
+
+# --------------------------------------------------------------------------- #
+# Kurzkanaele SMS / Premium-SMS, Trip (#3571, S1 von Epic #3090)
+# --------------------------------------------------------------------------- #
+#: Nachtwerte erscheinen nur im Abendbriefing (sms_format.md §2, #1319 D) --
+#: ihr Fehlen ist ohne Kenntnis des Berichtstyps kein Verstoss.
+_SMS_NUR_ABENDS = frozenset({"N", "FN"})
+#: Wintersport-Kuerzel stehen nur mit Wert bzw. ueber der Schwelle (§3.6).
+_SMS_NUR_MIT_WERT = frozenset({"SD", "NS24+", "SL"})
+#: ``TH+:`` fehlt an der letzten Etappe (kein Folgetag, §3.2).
+_SMS_NUR_MIT_FOLGETAG = frozenset({"TH+:"})
+#: Temperatur-Paare (Tiefst, Hoechst) -> EIN Bereichs-Token unter dem
+#: Hoechstwert-Kuerzel, wenn beide Zeilen gewaehlt sind (§2, #1824). Von
+#: Hand, nicht aus dem Renderer importiert.
+_SMS_BEREICH = (("temperature_day_low", "temperature_day_high"),
+                ("wind_chill_day_low", "wind_chill_day_high"))
+
+
+def _sms_symbole(mid: str) -> tuple[str, ...]:
+    multi = SMS_KUERZEL_MEHRFACH.get(mid)
+    if multi:
+        return tuple(multi)
+    einzeln = SMS_KUERZEL_EINZELN.get(mid)
+    return (einzeln,) if einzeln else ()
+
+
+def sms_soll(trip: dict) -> list[dict]:
+    """Soll der Trip-SMS (und damit der Premium-SMS, ADR-0124 Nr. 8) aus dem
+    ROHEN ``display_config.placements.rows``: gewaehlte Zeilen (Spalte
+    ``sms``) in Tabellenfolge, je Zeile die Kuerzel des statischen Registers.
+
+    Je Eintrag: ``zeilen`` (metric_ids, beim Bereichs-Token zwei),
+    ``symbole`` (Liste ``(kuerzel, optional)``), ``bereich`` (bool),
+    ``einfach`` (``True``/``False`` fuer Groessen mit SMS-Einfachform, sonst
+    ``None``). SMS hat keine Roh/Einfach-Wahl (#3237): Soll ist die
+    Standardform des Registers. Zeilen ohne SMS-Kuerzel (z. B. der Stundenwert
+    ``temperature``) tragen nichts bei. ``ValueError`` ohne Tabelle."""
+    dc = trip.get("display_config") if isinstance(trip, dict) else None
+    tabelle = dc.get("placements") if isinstance(dc, dict) else None
+    rows = tabelle.get("rows") if isinstance(tabelle, dict) else None
+    if not isinstance(rows, list):
+        raise ValueError("Konfiguration ohne display_config.placements.rows")
+    gewaehlt: list[str] = []
+    for zeile in rows:
+        if not isinstance(zeile, dict):
+            continue
+        mid = zeile.get("metric_id")
+        places = zeile.get("places")
+        if (isinstance(mid, str) and isinstance(places, dict) and places.get("sms")
+                and mid not in gewaehlt and _sms_symbole(mid)):
+            gewaehlt.append(mid)
+    bereich_tief = {tief: hoch for tief, hoch in _SMS_BEREICH
+                    if tief in gewaehlt and hoch in gewaehlt}
+    bereich_hoch = {hoch: tief for tief, hoch in bereich_tief.items()}
+    soll: list[dict] = []
+    for mid in gewaehlt:
+        if mid in bereich_tief:
+            continue  # steht im Bereichs-Token der Hoechstwert-Zeile
+        symbole = [(s, s in _SMS_NUR_ABENDS or s in _SMS_NUR_MIT_WERT
+                    or s in _SMS_NUR_MIT_FOLGETAG) for s in _sms_symbole(mid)]
+        einfach = (standard_form(mid) == "simplified"
+                   if mid in SMS_EINFACHFORM_IDS else None)
+        zeilen = [bereich_hoch[mid], mid] if mid in bereich_hoch else [mid]
+        soll.append({"zeilen": zeilen, "symbole": symbole,
+                     "bereich": mid in bereich_hoch, "einfach": einfach})
+    return soll
 
 
 # --------------------------------------------------------------------------- #

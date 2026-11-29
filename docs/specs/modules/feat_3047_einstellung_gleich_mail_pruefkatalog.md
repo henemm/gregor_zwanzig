@@ -318,7 +318,7 @@ Die siebte Prüfrunde hat jede im Hub änderbare Einstellung gegen jede Ausgabe 
 
 **Zusätzliche ACs:**
 - **AC-22:** Given eine Trip- oder Orte-Konfiguration mit beliebiger Telegram-, SMS- oder Premium-SMS-Liste (Folge ≠ Katalog, an/aus, Roh/Einfach) in DE oder EN / When das Briefing über den echten Weg bis zum Transport-Ausgang erzeugt wird / Then entsprechen Auswahl, Folge und Roh/Einfach je Zeile der gespeicherten Liste (inkl. Windrichtung Roh, #3063), Nutzertexte stehen in Nutzersprache, Kürzel bleiben unübersetzt.
-- **AC-23:** Given eine SMS oder Premium-SMS über 160 Zeichen / When gekürzt wird / Then fällt die Liste von hinten weg, amtliche Warnungen (auch die eines weiteren Ortes) fallen zuletzt weg, Trip und Orte gleich.
+- **AC-23:** Given eine SMS über 160 Zeichen oder eine Premium-SMS über 153 Zeichen (`premium_sms_format.md` §1, ADR-0124/0131; Angleich #3571) / When gekürzt wird / Then fällt die Liste von hinten weg, amtliche Warnungen (auch die eines weiteren Ortes) fallen zuletzt weg, Trip und Orte gleich.
 - **AC-24:** Given ein Orts-Vergleich mit mehr als 7 Telegram-Zeilen / When das Telegram-Briefing erzeugt wird / Then erscheinen alle Zeilen (ab Platz 8 in einer zweiten Zeile je Ort) und der 3-Tages-Ausblick ist enthalten wie beim Trip.
 - **AC-25:** Given die Kompakt-Mail (Trip) / When `show_stage_stats` aus bzw. amtliche Warnungen vorhanden / Then fehlen die Kennzahlen, und die Warnungen stehen an erster Stelle; der Ausblick steht unabhängig von `show_outlook` immer drin (PO-Entscheidung #722, der Editor sperrt den Schalter bei Kompakt; korrigiert Runde 8).
 - **AC-26:** Given eine gespeicherte Konfiguration (nie eingestellt, Altbestand, Altformat, Mischzustand Warnungen, halbes Tagesfenster, `null`-Zusatzblöcke, Trend nie eingestellt) / When die Einstellungsseite sie lädt und eine unbeteiligte Änderung speichert / Then zeigt sie genau, was die Ausgabe tut, und die Ausgabe ändert sich durch das Speichern nicht.
@@ -343,6 +343,7 @@ Die siebte Prüfrunde hat jede im Hub änderbare Einstellung gegen jede Ausgabe 
 
 ## Changelog
 
+- 2026-11-29: AC-23 nennt für die Premium-SMS die Grenze 153 statt 160 (Angleich an `premium_sms_format.md` §1 und ADR-0124/0131, bestehende Entscheidung; Issue #3571)
 - 2026-11-17: Fallliste-Doku nachgezogen (Issue #3098): Teildatei `fallliste_telegram.json` mit Telegram-Fällen für Trip und Orte; der Wächter liest fünf statt vier Teildateien (Abschnitt 4)
 - 2026-11-17: Runde 9: Orte-Altbestand ohne Grundauswahl/Ausblick-Liste rendert den Ausblick wie die gleichwertige explizite Vorgabeliste (HTML = Klartext, AC-5/AC-13); Validator-Soll angeglichen
 - 2026-11-17: Runde 8: AC-25 an PO-Entscheidung #722 angeglichen (Kompakt-Ausblick immer an), Befunde F1/F3/T1–T4 der Abnahme Runde 7 behoben

@@ -18,6 +18,7 @@ from output.channels.recipient import (
     normalize_chat_id,
 )
 from output.channels.seven_io_base import mask_number
+from output.channels.staging_mitschrift import schreibe_mitschrift
 
 logger = logging.getLogger(__name__)
 
@@ -535,6 +536,7 @@ class TelegramOutput:
             response = self._post(url, payload, chat_id=chat_id, bound_chat=True)
             if response.status_code == 200 and _api_ok(response):
                 logger.info("Telegram message sent (subject=%r)", subject)
+                self._mitschrift(message)
                 try:
                     mid = int(response.json()["result"]["message_id"])
                 except (KeyError, TypeError, ValueError):
@@ -569,6 +571,15 @@ class TelegramOutput:
             logger.error("Telegram send failed: %s", exc)
             raise OutputError("telegram", f"Telegram send failed: {exc}") from exc
 
+    def _mitschrift(self, text: str) -> None:
+        """Issue #3571: Staging-Mitschrift nach erfolgreichem Versand (nur
+        env == "staging", Empfaenger maskiert, nie mit Ausnahme)."""
+        recipient = self._recipient
+        schreibe_mitschrift(
+            self._settings, kanal="telegram", user_id=getattr(recipient, "user_id", None),
+            empfaenger=getattr(recipient, "chat_id", None), text=text,
+        )
+
     def _send_fallback_without_parse_mode(
         self, chat_id, message: str, reply_markup: dict | None, subject: str,
     ) -> int | None:
@@ -590,6 +601,7 @@ class TelegramOutput:
             logger.warning(
                 "Telegram 400-fallback (no parse_mode) delivered (subject=%r)", subject,
             )
+            self._mitschrift(fallback_text)
             try:
                 mid = int(response.json()["result"]["message_id"])
             except (KeyError, TypeError, ValueError):

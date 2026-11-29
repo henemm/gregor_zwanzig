@@ -266,9 +266,13 @@ python3 .claude/tools/staging_befehl_pruefen.py --szenario alle          # A, B,
   Poll `count=0`, obwohl alles funktioniert. `count` ist nur Diagnose; eine ausbleibende
   Antwortmail ist immer ein Fehler (der Eingang markiert verworfene Mails still als gelesen).
 - Scheitert das Aufraeumen, steht die Kennung des uebrig gebliebenen Nutzers in der Ausgabe.
-- **Nicht abgedeckt:** SMS, Premium-SMS und Telegram (#2441 AC-6, AC-7) laufen NICHT ueber
-  dieses Werkzeug, sondern ueber Kern-Tests mit echtem Eingang, die Staging-Vorschau und
-  den Handy-Nachtest nach dem Prod-Deploy.
+- **Kurzkanaele (#3571):** Trip-SMS und Trip-Premium-SMS prueft
+  `python3 .claude/tools/staging_kanal_pruefen.py --kanal beide --lang de` (und `--lang en`)
+  gegen die gespeicherte Konfiguration: Wegwerf-Nutzer, "Test schicken" je Kanal,
+  Staging-Mitschrift lesen, `kanal_validator.py` (Exit 0/1/2, Details
+  `docs/reference/mail_validators.md`). Noch nicht ueber dieses Werkzeug: Orte-SMS und
+  Orte-Premium-SMS (#3572) sowie Telegram (#3573, #3574) -- dort gelten weiter Kern-Tests
+  mit echtem Eingang, die Staging-Vorschau und der Handy-Nachtest nach dem Prod-Deploy.
 
 ## Schritt 3c: Telegram-Scope — funktionaler Live-Test
 
