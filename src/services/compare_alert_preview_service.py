@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime
-from zoneinfo import ZoneInfo
 
 from i18n import Lang, resolve_user_lang
 from services.fehler_code import fehler_mit_code
@@ -182,7 +181,7 @@ def _official(
     from output.renderers.alert.official_alerts import build_compare_official_alert_notices
     from services.alert_channel_texts import official_header_texts, official_telegram_text
     from services.official_alerts.models import OfficialAlert
-    from utils.timezone import resolve_location_tz
+    from utils.timezone import first_resolvable_tz
 
     location_ids = list(preset.get("location_ids") or [])
     wanted = [lid for o in official for lid in o.get("location_ids") or []]
@@ -214,7 +213,9 @@ def _official(
     )
     if not dto_notices:
         raise fehler_mit_code(ValueError, "vergleich_keine_warnung")
-    tz = resolve_location_tz(locations[0]) or ZoneInfo("UTC")
+    # #2015 C4-36: erster AUFLOESBARER Ort, wie der Versand
+    # (compare_official_alert) — Vorschau = Versand.
+    tz = first_resolvable_tz(locations)
     name = preset.get("name", "")
     # Issue #2986: derselbe amtliche Baustein wie der Versand.
     head = official_header_texts(dto_notices, [], prefix=name, tz=tz, lang=lang)

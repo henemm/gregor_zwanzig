@@ -55,7 +55,7 @@ from output.renderers.email.undelivered_hint import (
     has_undelivered, render_undelivered_plain,
 )
 from utils.timezone import (
-    local_dt, local_fmt, local_stamp, location_tz, tz_abbrev,
+    first_resolvable_tz, local_dt, local_fmt, local_stamp, location_tz, tz_abbrev,
 )
 from output.renderers.email.outlook import render_outlook_plain
 from output.metric_format import NO_VALUE, format_value, stunden_marke_erlaubt
@@ -243,8 +243,9 @@ def render_comparison_text(
     # Issue #1268: Zeitfenster-Zeile ersatzlos entfernt (Bewertung = ganzer Tag).
     # Issue #1378 (AC-4/AC-8): Ortszeit des ERSTGENANNTEN Ortes plus
     # erkennbares Zeitzonen-Kuerzel -- identische Zeitbasis und identischer
-    # Wert wie die HTML-Kopfzeile derselben Mail.
-    kopf_tz = location_tz(locations[0].location)
+    # Wert wie die HTML-Kopfzeile derselben Mail. #2015 C4-36: erster
+    # AUFLOESBARER Ort, wie render_compare_html.
+    kopf_tz = first_resolvable_tz(r.location for r in locations)
     erstellt = (
         f"{fmt_date_numeric(local_dt(created_at, kopf_tz), 'en')} {local_stamp(created_at, kopf_tz)}"
         if lang == "en" else local_stamp(created_at, kopf_tz, '%d.%m.%Y %H:%M')
@@ -446,7 +447,7 @@ def render_comparison_text(
     if has_undelivered(undelivered):
         lines.append("")
         lines.append(render_undelivered_plain(
-            undelivered, tz=location_tz(locations[0].location), lang=lang,
+            undelivered, tz=kopf_tz, lang=lang,
         ))
         lines.append("")
 

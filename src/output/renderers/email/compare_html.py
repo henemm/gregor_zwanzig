@@ -53,7 +53,7 @@ from output.renderers.email.helpers import mit_windrichtung
 from services.windrichtung import zeilen_wert_kmh
 from utils.geo import degrees_to_compass
 from utils.timezone import (
-    UTC, local_dt, local_hour, local_stamp, location_tz, tz_abbrev,
+    UTC, first_resolvable_tz, local_dt, local_hour, local_stamp, location_tz, tz_abbrev,
 )
 from output.renderers.alert.official_alerts import (
     OfficialAlertNotice, _alert_text, _level_word, official_alert_source_label,
@@ -1960,8 +1960,9 @@ def render_compare_html(
 
     # Issue #1378 (AC-4): Kopfzeilen-Zeitbasis = Ortszeit des ERSTGENANNTEN
     # Ortes der konfigurierten Reihenfolge (`location_render_order`, #1359) --
-    # nicht alphabetisch, nicht Serverzeit.
-    header_tz = location_tz(locations[0].location) if locations else UTC
+    # nicht alphabetisch, nicht Serverzeit. #2015 C4-36: erster AUFLOESBARER
+    # Ort (uebersprungen statt still auf UTC zurueckgefallen).
+    header_tz = first_resolvable_tz(r.location for r in locations) if locations else UTC
     # AC-15/AC-19 f: Kopfzelle „Vorlage" = Label der aufgeloesten Vorlage;
     # #2796 S4a: dieselbe Quelle fuer Kennzeile und Abo-Fuss.
     vorlage_label = t(vorlage_label_schluessel(ampel["template"]), lang)

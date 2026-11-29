@@ -1114,8 +1114,9 @@ class OpenMeteoProvider:
             params["start_date"] = start.strftime("%Y-%m-%d")
             params["end_date"] = end.strftime("%Y-%m-%d")
         elif end:
-            # If only end specified, use today as start
-            params["start_date"] = datetime.now().strftime("%Y-%m-%d")
+            # If only end specified, use today as start — UTC-Tag, denn die
+            # Anfrage stellt timezone="UTC" (#2015).
+            params["start_date"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
             params["end_date"] = end.strftime("%Y-%m-%d")
         elif start:
             # If only start specified, fetch from start onwards (API default range)

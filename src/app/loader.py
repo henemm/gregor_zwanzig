@@ -657,7 +657,7 @@ def _parse_trip(data: Dict[str, Any]) -> Trip:
     report_config = None
     if "report_config" in data:
         from app.models import TripReportConfig
-        from datetime import datetime, time
+        from datetime import datetime, time, timezone
         rc_data = data["report_config"]
         dc_data = data.get("display_config") or {}
         _dw_start, _dw_end = _clamped_day_window(
@@ -702,7 +702,7 @@ def _parse_trip(data: Dict[str, Any]) -> Trip:
             day_window_end_hour=_dw_end,
             paused_until=datetime.fromisoformat(rc_data["paused_until"]) if rc_data.get("paused_until") else None,
             skip_next=rc_data.get("skip_next", False),
-            updated_at=datetime.fromisoformat(rc_data["updated_at"]) if "updated_at" in rc_data else datetime.now(),
+            updated_at=datetime.fromisoformat(rc_data["updated_at"]) if "updated_at" in rc_data else datetime.now(timezone.utc),
         )
 
     # Issue #205: Alert Rules — either directly from JSON or migrated from legacy.
