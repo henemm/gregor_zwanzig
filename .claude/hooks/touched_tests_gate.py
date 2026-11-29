@@ -345,8 +345,11 @@ def _lauf_frontend(wurzel: Path, tests: list[str]) -> tuple[set[str], set[str], 
         return set(), set(), "Frontend-Abhaengigkeiten fehlen — Frontend-Dateien UNGEPRUEFT"
     rel = [str(Path(t).relative_to("frontend")) for t in tests]
     try:
+        # #3352: Reporter fest auf TAP — ab Node 23 ist ohne TTY spec der Standard, und
+        # ohne Einzelzeilen bliebe nur der Ersatzname (RED-Ausnahme wirkungslos).
         r = _lauf(["node", "--import", "./test-lib-loader.mjs",
-                   "--experimental-strip-types", "--test", *rel], fe, ZEITGRENZE)
+                   "--experimental-strip-types", "--test", "--test-reporter=tap",
+                   *rel], fe, ZEITGRENZE)
     except Exception as e:
         return set(), set(), f"Frontend-Tests nicht ausfuehrbar ({e}) — UNGEPRUEFT"
     fehl, gelaufen = _tap_auswerten(r.stdout)
