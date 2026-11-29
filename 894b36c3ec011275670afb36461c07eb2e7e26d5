@@ -2,37 +2,37 @@
   "verified_commit": "894b36c3ec011275670afb36461c07eb2e7e26d5",
   "findings": [
     {
-      "ac": "AC-2/AC-3/AC-4/AC-5",
+      "ac": "#2015-A Vergleichs-Mail DE",
       "status": "PASS",
-      "url": "/trips/gz2967-gr221-mallorca, /compare/\u2026",
-      "evidence": "abnahme-3009-ganzseite.staging.spec.ts gegen Staging 894b36c3e: 6/6 gr\u00fcn (DE+EN, 1280/390), 24 Mockup- + 48 Staging-Bilder, Wegwerf-Abo aufger\u00e4umt, Zweitkonto sah nichts, Sprache DE",
-      "workflow": "abnahme-3009-abschluss"
+      "url": "mail:compare",
+      "evidence": "ssh henemm-pruefen mail-pruefen compare auf Staging 894b36c3e: zugestellt (GZM 291304-35859875 Vergleich), email_spec_validator Exit 0, Wegwerf-Nutzer geloescht",
+      "workflow": "unknown"
     },
     {
-      "ac": "Fix Worttrennung",
+      "ac": "#2015-A Vergleichs-Mail EN",
       "status": "PASS",
-      "url": "Reiter Wetter, Karte Was steht wo",
-      "evidence": "Bildpr\u00fcfer Runde 2 (4 L\u00e4ufe): Metriknamen trennen mit Trennstrich wie Mockup, kein Umbruch mitten im Wort ohne Strich; Rest-Befund Hinweiszellen mit Trennstrich -> #3560",
-      "workflow": "abnahme-3009-abschluss"
+      "url": "mail:compare",
+      "evidence": "ssh henemm-pruefen mail-pruefen compare en auf Staging 894b36c3e: zugestellt (GZM 291304-9a3bb7b4 Vergleich), email_spec_validator Exit 0",
+      "workflow": "unknown"
     },
     {
-      "ac": "Fix Vorlage-Knopf",
+      "ac": "#2015-A Ortszeit Kopfzeile/Erstellt",
       "status": "PASS",
-      "url": "Reiter Wetter, Vorlage-Karte",
-      "evidence": "Bildpr\u00fcfer Runde 2: Knopf 'Als eigene Vorlage speichern' ca. 28 px wie Mockup (Trip/Orte, 1280/390)",
-      "workflow": "abnahme-3009-abschluss"
+      "url": "core-tests",
+      "evidence": "Validator prueft nur das Datum der Erstellt-Zeile; Zeitzone durch Kerntests tests/tdd/test_zeitbasis_weltzeit_und_erste_ortszone.py 6/6 gruen auf 894b36c3e belegt",
+      "workflow": "unknown"
     },
     {
-      "ac": "Fix feste Zeile",
+      "ac": "#2882 #1309 verhaltensneutral",
       "status": "PASS",
-      "url": "Reiter Wetter, Was steht wo",
-      "evidence": "Bildpr\u00fcfer Runde 2: 'Amtliche Warnungen' Gewicht/Farbe wie Mockup",
-      "workflow": "abnahme-3009-abschluss"
+      "url": "/trips/new",
+      "evidence": "Frontend-Abnahme 6/6 DE+EN auf 894b36c3e bereits im Nachweis abnahme-3009-abschluss",
+      "workflow": "unknown"
     }
   ],
-  "verified_at": "2026-11-29T11:25:53.459140+00:00",
+  "verified_at": "2026-11-29T13:06:02.655165+00:00",
   "environment": "staging",
-  "staging_verdict": "VERIFIED: Abnahme-Lauf 6/6 DE+EN auf 894b36c3e, Bildpr\u00fcfer Runde 2 best\u00e4tigt die drei Korrekturen",
+  "staging_verdict": "VERIFIED: Abnahme 3558: Vergleichs-Mail DE+EN auf Staging 894b36c3e zugestellt, Validator gruen (#2015 A), Ortszeit per Kerntests belegt; #2882/#1309 verhaltensneutral, Frontend-Abnahme 6/6 vorhanden",
   "scope": "full-stack",
   "langs": [
     "de",
@@ -47,14 +47,14 @@
     "/locations"
   ],
   "verdicts": {
-    "abnahme-3009-abschluss": {
-      "verdict": "VERIFIED: Abnahme-Lauf 6/6 DE+EN auf 894b36c3e, Bildpr\u00fcfer Runde 2 best\u00e4tigt die drei Korrekturen",
+    "unknown": {
+      "verdict": "VERIFIED: Abnahme 3558: Vergleichs-Mail DE+EN auf Staging 894b36c3e zugestellt, Validator gruen (#2015 A), Ortszeit per Kerntests belegt; #2882/#1309 verhaltensneutral, Frontend-Abnahme 6/6 vorhanden",
       "scope": "full-stack",
       "langs": [
         "de",
         "en"
       ],
-      "at": "2026-11-29T11:25:53.459140+00:00",
+      "at": "2026-11-29T13:06:02.655165+00:00",
       "frontend_pages_checked": [
         "/",
         "/trips",
