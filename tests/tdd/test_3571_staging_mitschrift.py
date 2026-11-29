@@ -60,7 +60,7 @@ from tests.helpers.telegram_empfaenger import numerische_chat_id, profil_ausgang
 
 GATEWAY = "https://gateway.seven.invalid/api/sms"
 SANDBOX_KEY = "seven-sandbox-key-3571"
-PROD_KEY = "seven-prod-key-3571"
+PROD_KEY = "seven-prod-key-3571"  # gitleaks:allow (erfundener Testwert)
 BOT_TOKEN = "bot-token-3571"
 TEST_BOT_TOKEN = "test-bot-token-3571"
 
