@@ -1216,8 +1216,8 @@
 			"spec": "docs/specs/modules/fix_3438_wetter_ganzseite.md Punkt 2c"
 		},
 		{
-			"text": "Name bearbeiten",
-			"grund": "Freigabe #3529 (Abnahme #3009): Stift als Linien-Symbol aus dem gemeinsamen Icon-Baustein statt Zeichen „✎“, gleiche Bedeutung und Beschriftung",
+			"text": "✎",
+			"grund": "Freigabe #3529 (Abnahme #3009): Stift als Linien-Symbol aus dem gemeinsamen Icon-Baustein statt Zeichen „✎“, gleiche Bedeutung; die Beschriftungen „Name bearbeiten“/„Region bearbeiten“ stehen im Soll (fix_3438 AC-3/AC-10) und brauchen keine Ausnahme",
 			"spec": "docs/specs/modules/feat_3527_optik_paket.md AC-19"
 		}
 	]

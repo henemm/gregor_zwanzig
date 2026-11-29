@@ -317,7 +317,7 @@ describe('#3527 AC-2a Tempo-Eingabe (grundtempoEingabe)', () => {
 	// Adversary F-R2-01: Gleichheitsschutz — ein unveränderter Wert meldet nichts, ein geänderter genau einmal.
 	for (const [lang, gleich, gleichAnders, anders] of [['de', '4,0', '4', '4,1'], ['en', '4.0', '4,0', '4.1']] as const) {
 		test(`AC-2a: unveränderter Wert „${gleich}“/„${gleichAnders}“ (${lang.toUpperCase()}) löst kein onchange aus, „${anders}“ genau eines`, () => {
-			const tempo = { fortbewegung: 'fuss', grundtempo_kmh: 4 };
+			const tempo = { fortbewegung: 'fuss' as const, grundtempo_kmh: 4 };
 			for (const roh of [gleich, gleichAnders, '4,04']) {
 				const feld = { value: roh };
 				let aufrufe = 0;

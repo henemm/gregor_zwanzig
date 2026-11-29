@@ -845,7 +845,7 @@ test.describe('Issue #2284 S2 — Trip-Hub-Kopf: Name, Region, Aktivitaet im get
 	// Bereichskopf — auf dem Handy einzeilig (Segmente + Zahl + Einheit) 66 px hoch plus 16 px Abstand =
 	// 82 px, in allen drei Faellen gleich (lokaler CI-Stack 2026-11-20). Die Liste beginnt weiter ueber der
 	// Navigation (375x667: 542 px < 597 px). Grenze und Bereichskopf-Messung wachsen genau um diesen Betrag.
-	// feat_3527 AC-3, auf Staging nachgemessen: am Handy stehen „Fortbewegung“ und „Grundtempo“ wie im
+	// feat_3527 AC-3 (Wert aus dem CSS berechnet; die Staging-Messung prüft diese Ratsche im e2e-Lauf): am Handy stehen „Fortbewegung“ und „Grundtempo“ wie im
 	// Mockup Fassung 4 nebeneinander mit Beschriftung darüber, der Hinweis in eigener Zeile darunter.
 	// Aus dem CSS berechnet: 2 Rahmen + 2 × 12 Innenabstand + Feldzeile (15 Label + 4 + 44 Feld) + 8 +
 	// Hinweis 18,75 (12,5px × 1,5, eine Zeile) = 115,75 px Karte + 16 px Abstand = 131,75 ≈ 132 px.
