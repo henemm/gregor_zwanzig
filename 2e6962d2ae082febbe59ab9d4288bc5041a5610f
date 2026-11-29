@@ -1,0 +1,45 @@
+{
+  "verified_commit": "2e6962d2ae082febbe59ab9d4288bc5041a5610f",
+  "findings": [
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "staging mail-pruefen compare de/en",
+      "evidence": "staging_mail_pruefen.py auf Staging 2e6962d: Orts-Vergleich mit Wegwerf-Nutzer zugestellt, email_spec_validator Exit 0 (DE GZM 290030-fee530c6, EN GZM 290031-e8ff9b35), Aufraeumen ok",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "staging mail-pruefen trip de/en",
+      "evidence": "Trip-Briefing DE/EN zugestellt, briefing_mail_validator mit gemeinsamem Ampelwerte-Parser Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-8",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "Echte Staging-Mails bestehen den erweiterten Validator in beiden Sprachen (kein Fehlalarm)",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-11-29T00:31:50.478999+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: S1d2 #3260: Trip- und Orts-Vergleichs-Mail DE/EN echt auf Staging zugestellt, beide Validatoren Exit 0",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: S1d2 #3260: Trip- und Orts-Vergleichs-Mail DE/EN echt auf Staging zugestellt, beide Validatoren Exit 0",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-11-29T00:31:50.478999+00:00"
+    }
+  }
+}
