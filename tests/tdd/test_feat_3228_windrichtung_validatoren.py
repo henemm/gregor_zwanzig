@@ -191,6 +191,45 @@ def test_vergleich_verfaelschte_toenung_genau_eine_meldung(vergleich, inhalt, vo
     assert len(treffer) == 1 and meldung in treffer[0], fehler
 
 
+def _nord_stundentabelle(html: str) -> str:
+    """Stundentabelle von 'Gatehausen Nord' (einzige mit der Wind-Zelle '30 N')."""
+    tabellen = [t for t in re.findall(r"<table.*?</table>", html, re.S) if "30 N" in t]
+    assert len(tabellen) == 1
+    return tabellen[0]
+
+
+def test_vergleich_meldung_nennt_stunde_je_zelle(vergleich):
+    """#3236 F-R2-1: nur die Wind-Zelle der ersten Stunde verfaelscht -> die eine
+    Meldung des Orts nennt genau diese Stunde, die folgende nicht."""
+    v, (subject, html, plain), soll = vergleich
+    tabelle = _nord_stundentabelle(html)
+    zeilen = [z for z in re.findall(r"<tr.*?</tr>", tabelle, re.S) if "<td" in z]
+    stunden = [re.sub(r"<[^>]+>", "", re.findall(r"<td[^>]*>(.*?)</td>", z, re.S)[0]).strip()
+               for z in zeilen]
+    erste = zeilen[0]
+    neue_erste = _zelle_umfaerben(erste, "30 N", "orange", "yellow")
+    falsch = html.replace(tabelle, tabelle.replace(erste, neue_erste, 1))
+    _ok, fehler = v.validate_message(_msg(subject, falsch, plain, "compare"), windrichtung=soll)
+    treffer = _windrichtung(fehler)
+    assert len(treffer) == 1 and "Stundenverlauf Ort 'Gatehausen Nord'" in treffer[0], fehler
+    assert f"{stunden[0]}: yellow statt orange" in treffer[0], fehler
+    assert f"{stunden[1]}:" not in treffer[0] and treffer[0].count("statt") == 1, fehler
+
+
+def test_vergleich_leere_stundentabelle_bei_skalarem_soll_meldet(vergleich):
+    """#3236 F-R2-2: Stundentabelle ohne Datenzeilen bei skalarem Soll -> Meldung
+    statt still bestanden (leere Ist- und Soll-Liste waeren sonst gleich)."""
+    v, (subject, html, plain), soll = vergleich
+    assert isinstance(soll["orte"]["Gatehausen Nord"][1], str)  # skalares Stunden-Soll
+    tabelle = _nord_stundentabelle(html)
+    leer = re.sub(r"<tr[^>]*>(?:(?!</tr>).)*<td.*?</tr>", "", tabelle, flags=re.S)
+    assert "<td" not in leer and "<th" in leer
+    falsch = html.replace(tabelle, leer)
+    _ok, fehler = v.validate_message(_msg(subject, falsch, plain, "compare"), windrichtung=soll)
+    treffer = [f for f in _windrichtung(fehler) if "Stundenverlauf Ort 'Gatehausen Nord'" in f]
+    assert len(treffer) == 1 and "0 Stunden statt mind. 1" in treffer[0], fehler
+
+
 def test_vergleich_ohne_soll_keine_neue_meldung(vergleich):
     """AC-4: ohne --windrichtung keine Windrichtungs-Meldung."""
     v, (subject, html, plain), _soll = vergleich

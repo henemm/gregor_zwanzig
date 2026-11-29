@@ -2,7 +2,7 @@
 entity_id: feat_3232_validator_windrichtung
 type: feature
 created: 2026-11-21
-updated: 2026-11-21
+updated: 2026-11-29
 status: draft
 version: "1.0"
 workflow: feat-3232-validator-windrichtung
@@ -64,7 +64,7 @@ Entwurf (Patches und Testdatei) steht im Body von Issue #3232 und laesst sich sa
 3. **Format.** Ist ein Soll gegeben und `X-GZ-Format` ist nicht `full`, meldet der Briefing-Validator `SOLL: Windrichtung nur im Format full pruefbar (X-GZ-Format=...)`.
 4. **Segment-Grenzen.** Pruefung `not 1 <= int(sid) <= len(tabellen)` ergibt eine Meldung; fehlende Tabelle ist ein Fehler, nie stilles Ueberspringen.
 5. **`zellstufe()` (Stufe aus `<td>`-Attribut).** Punkt-Erkennung mit demselben Regex wie `ampel_farbe` (`border-radius:\s*50%`), damit abweichende Schreibweise laut wird.
-6. **Regel "Toenung ohne Punkt" (Renderer-Fakt, geprueft).** `helpers.py` Z. 878-883: im Ampel-Modus mit Windrichtung ist der Punkt `_ampel_dot_css(level)`, wenn eine Stufe existiert, sonst "–" (kein Punkt, keine Staerke-Stufe). Eine getoente Wind-Zelle traegt daher immer einen Ampelpunkt derselben Stufe. Soll-Regel: ist die Toenung ungleich green und fehlt der Punkt, liefert `zellstufe` `Toenung X/Punkt fehlt` und der Validator meldet das laut (kein stilles "Punkt = Toenung").
+6. **Regel "Toenung ohne Punkt" (Renderer-Fakt, geprueft; nur Briefing).** `helpers.py` Z. 878-883: im Ampel-Modus mit Windrichtung ist der Punkt `_ampel_dot_css(level)`, wenn eine Stufe existiert, sonst "–" (kein Punkt, keine Staerke-Stufe). Eine getoente Wind-Zelle traegt daher immer einen Ampelpunkt derselben Stufe. Soll-Regel: ist die Toenung ungleich green und fehlt der Punkt, liefert `zellstufe` `Toenung X/Punkt fehlt` und der Validator meldet das laut (kein stilles "Punkt = Toenung"). Gilt nur fuer den Briefing-Validator: die Vergleichs-Mail toent die Wind-Zelle nur und setzt keinen Ampelpunkt (#3236).
 7. **Refaktorierung.** Tabellen-Parsing aus `_soll_ampel` wird in `_etappen_tabellen_attrs` herausgezogen, beide Pruefungen nutzen es; `_soll_ampel` bleibt verhaltensgleich.
 8. **Vergleich.** `_find_location_hour_table(roh=)`, `pruefe_windrichtung_orte`: Windrichtungs-Zeile und Wind-Zelle je Ort; Stundenverlauf als Liste verglichen, damit die Meldung die Stunde nennt.
 9. **Sendeskript.** `RAD_ETAPPEN` erhaelt als 4. Tupel-Element die Soll-Stufe je Stunde; `windrichtung_soll()["wind_zellen"]`, `COMPARE_WIND_STUFEN` und `compare_windrichtung_soll()["orte"]` liefern das Soll explizit; es wird als Zeile "Soll Windrichtung:" gedruckt (bereits vorhanden).
@@ -73,7 +73,7 @@ Entwurf (Patches und Testdatei) steht im Body von Issue #3232 und laesst sich sa
 ## Expected Behavior
 
 - **Input:** zugestellte Mail (`.eml`/Postfach) plus optional `--windrichtung JSON`.
-- **Output:** Exit 0 wenn Soll erfuellt; Exit 1 mit je verfaelschter Zelle genau einer Meldung (Segment/Ort, Stunde, erwartet, gefunden); Exit 2 bei ungueltiger Eingabe.
+- **Output:** Exit 0 wenn Soll erfuellt; Exit 1 mit je Segment/Ort genau einer Meldung, die jede abweichende Zelle mit Stunde, erwartet und gefunden nennt (#3236); Exit 2 bei ungueltiger Eingabe.
 - **Side effects:** keine; ohne `--windrichtung` identisch zu heute.
 
 ## Test Plan
@@ -83,7 +83,7 @@ Entwurf (Patches und Testdatei) steht im Body von Issue #3232 und laesst sich sa
 Datei `tests/tdd/test_feat_3228_windrichtung_validatoren.py` (neu): echte Renderer, dann `build_mime_message`, dann `validate_message`; Gegenprobe per String-Ersetzung auf dem erzeugten HTML. Kein `Mock()`/`patch()`.
 
 - [ ] GIVEN Gate-Mail mit Soll WHEN Briefing-Validator laeuft THEN keine Meldung.
-- [ ] GIVEN eine verfaelschte Wind-Zelle (Toenung getauscht) WHEN geprueft THEN genau eine Meldung je Zelle.
+- [ ] GIVEN eine verfaelschte Wind-Zelle (Toenung getauscht) WHEN geprueft THEN genau eine Meldung je Segment/Ort, die jede abweichende Zelle mit Stunde nennt.
 - [ ] GIVEN Toenung orange ohne Ampelpunkt WHEN geprueft THEN Meldung `Punkt fehlt`.
 - [ ] GIVEN Vergleichs-Mail WHEN Windrichtungs-Zeile und Wind-Zelle je Ort stimmen THEN Exit 0; verfaelscht THEN je eine Meldung.
 - [ ] GIVEN kein `--windrichtung` WHEN beide Validatoren laufen THEN Ergebnis identisch zu vorher (bestehende Tests #733, #3047, einstellung_gleich).
@@ -116,7 +116,7 @@ Datei `tests/tdd/test_feat_3228_windrichtung_validatoren.py` (neu): echte Render
 - **AC-7:** Given ein Soll mit Segment-ID 0 oder groesser als die Zahl der Etappen-Stundentabellen / When der Briefing-Validator laeuft / Then meldet er die ungueltige Segment-ID als Fehler und prueft nicht still eine falsche Tabelle.
   - Test: Soll mit sid 0 und sid N+1, je eine Meldung.
 
-- **AC-8:** Given eine Wind-Zelle mit Toenung ungleich green, aus der per String-Ersetzung der Ampelpunkt entfernt wurde / When der Validator laeuft / Then meldet er laut `Toenung X/Punkt fehlt` (der Renderer setzt bei jeder Toenung einen Punkt) und wertet es nicht als "Punkt = Toenung".
+- **AC-8:** Given im Briefing (nicht in der Vergleichs-Mail, die nur toent) eine Wind-Zelle mit Toenung ungleich green, aus der per String-Ersetzung der Ampelpunkt entfernt wurde / When der Validator laeuft / Then meldet er laut `Toenung X/Punkt fehlt` (der Renderer setzt bei jeder Toenung einen Punkt) und wertet es nicht als "Punkt = Toenung".
   - Test: Punkt aus einer getoenten Zelle entfernen, genau eine Meldung `Punkt fehlt`.
 
 - **AC-9:** Given die Refaktorierung von `_soll_ampel` in `_etappen_tabellen_attrs` / When die bestehenden Ampel-Pruefungen des Briefing-Validators laufen / Then verhalten sie sich unveraendert und alle bisherigen Validator-Tests bleiben gruen.
@@ -153,3 +153,4 @@ Datei `tests/tdd/test_feat_3228_windrichtung_validatoren.py` (neu): echte Render
 ## Changelog
 
 - 2026-11-21: Initial spec created (Issue #3232, Epic #3222)
+- 2026-11-29: #3236 Nr. 6/AC-8 aufs Briefing eingeschraenkt; Meldungsform "je Segment/Ort eine Meldung, jede abweichende Zelle mit Stunde" angeglichen; Waechter-Tests Vergleich (Stunde je Zelle, leere Stundentabelle).

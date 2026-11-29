@@ -2201,6 +2201,11 @@ def main():
             print(f"FEHLER: --windrichtung ungueltig: {exc}")
             sys.exit(2)
     ampel_werte = _ampel_werte_aus_cli(args.ampel_werte, konfig)
+    try:  # #2816: leeres Fragment auch im --eml-Zweig Exit 2 statt Traceback
+        _e2e_paths.betreff_fragment_pruefen(args.subject_contains)
+    except ValueError as exc:
+        print(f"FEHLER: --subject-contains: {exc}")
+        sys.exit(2)
     if args.eml:
         # Issue #2663: Mail aus Datei statt IMAP (Fixtures ohne Netz pruefbar).
         try:
@@ -2211,8 +2216,9 @@ def main():
         success, errors = validate_message(msg, args.min_locations, warnungen=warnungen,
                                            konfig=konfig, briefing=args.briefing,
                                            windrichtung=windrichtung, ampel_werte=ampel_werte)
-        # #2681: --lang/--to-contains gelten auch fuer die Datei.
-        auswahl = _e2e_paths.eml_auswahl_fehler(msg, args.lang, args.to_contains)
+        # #2681/#2816: --lang/--to-contains/--subject-contains gelten auch fuer die Datei.
+        auswahl = _e2e_paths.eml_auswahl_fehler(msg, args.lang, args.to_contains,
+                                                   args.subject_contains)
         success, errors = success and not auswahl, auswahl + errors
     else:
         success, errors = run_validation(

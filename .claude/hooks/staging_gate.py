@@ -421,7 +421,7 @@ def _bestehende_verdicts(existing: dict) -> dict:
     return {"legacy": legacy}
 
 
-def write_verdict(verdict: str, findings_path: Path, e2e_path: Path | None = None,
+def write_verdict(verdict: str, findings_path: Path | None, e2e_path: Path | None = None,
                   scope_override: str | None = None, langs: list | None = None) -> int:
     """Mode A: Verdict in die commit-getaggte Nachweis-Datei schreiben."""
     sha = _head_sha()
@@ -448,8 +448,18 @@ def write_verdict(verdict: str, findings_path: Path, e2e_path: Path | None = Non
     if _telegram_live_gate() != 0:
         return 1
 
+    # #2773: ein leerer Nachweis ist kein Beleg -- fehlende Findings-Datei
+    # (oder gar kein --findings-json) => kein Artefakt, fail-closed wie #1689.
+    if findings_path is None:
+        _log("--findings-json fehlt: ohne Findings-Datei kein Nachweis. "
+             "Attestation unveraendert (kein Artefakt geschrieben).", stream=sys.stderr)
+        return 1
+    if not findings_path.is_file():
+        _log(f"Findings-Datei {str(findings_path)!r} existiert nicht: kein Nachweis ohne "
+             "Belege. Attestation unveraendert (kein Artefakt geschrieben).", stream=sys.stderr)
+        return 1
     try:
-        raw_findings = json.loads(findings_path.read_text()) if findings_path.exists() else []
+        raw_findings = json.loads(findings_path.read_text())
     except (json.JSONDecodeError, OSError) as exc:
         _log(f"Findings-Datei nicht lesbar: {exc}", stream=sys.stderr)
         return 1
@@ -924,7 +934,7 @@ def main() -> int:
         return 0
 
     if args.write_verdict:
-        findings_path = Path(args.findings_json) if args.findings_json else Path("/dev/null")
+        findings_path = Path(args.findings_json) if args.findings_json else None
         return write_verdict(args.write_verdict, findings_path, e2e_path, args.scope, langs=langs)
 
     if args.check:

@@ -96,14 +96,18 @@ def sprach_argumente(parser) -> None:
                         help="nur Mails, deren To diesen Text enthaelt (#2681)")
 
 
-def eml_auswahl_fehler(msg, lang, to_contains) -> "list[str]":
-    """``--eml`` mit ``--lang``/``--to-contains``: passt die Datei nicht, Fehler."""
-    if lang is None and not to_contains:
-        return []
-    if mail_waehlbar(msg, lang or "de", to_contains):
-        return []
-    return [f"AUSWAHL: Mail passt nicht zu --lang {lang or 'de'} / --to-contains "
-            f"{to_contains!r} (X-GZ-Lang={mail_sprache(msg)!r}, To={msg.get('To')!r})"]
+def eml_auswahl_fehler(msg, lang, to_contains, subject_contains=None) -> "list[str]":
+    """``--eml`` mit ``--lang``/``--to-contains``/``--subject-contains``: passt die
+    Datei nicht, Fehler. #2816: der Betreff-Filter gilt auch fuer die Datei; ein
+    leeres Fragment wirft ``ValueError`` (wie im IMAP-Zweig, Exit 2)."""
+    fehler = []
+    if not betreff_enthaelt(msg, subject_contains):
+        fehler.append(f"AUSWAHL: Betreff {betreff_text(msg)!r} enthaelt nicht "
+                      f"--subject-contains {subject_contains!r}")
+    if (lang is not None or to_contains) and not mail_waehlbar(msg, lang or "de", to_contains):
+        fehler.append(f"AUSWAHL: Mail passt nicht zu --lang {lang or 'de'} / --to-contains "
+                      f"{to_contains!r} (X-GZ-Lang={mail_sprache(msg)!r}, To={msg.get('To')!r})")
+    return fehler
 
 
 def partition_findings(raw) -> "tuple[list, list]":

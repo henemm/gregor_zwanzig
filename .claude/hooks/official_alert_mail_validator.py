@@ -592,8 +592,9 @@ def main() -> None:
                                        max_age_minutes=args.max_age_minutes,
                                        ignore_mail_age_reason=args.ignore_mail_age)
         success, errors = validate_message(msg, warnungen=warnungen)
-        if args.eml:  # #2681: --lang/--to-contains gelten auch fuer die Datei
-            auswahl = _e2e_paths.eml_auswahl_fehler(msg, args.lang, args.to_contains)
+        if args.eml:  # #2681/#2816: Sprache, Empfaenger, Betreff gelten auch fuer die Datei
+            auswahl = _e2e_paths.eml_auswahl_fehler(msg, args.lang, args.to_contains,
+                                                   args.subject_contains)
             success, errors = success and not auswahl, auswahl + errors
     except Exception as exc:
         print(f"  TECHNISCHER FEHLER: Mail konnte nicht geladen werden: {exc}")
