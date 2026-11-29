@@ -1016,6 +1016,49 @@ def test_2503_f007_bestehende_frontend_datei_bricht_beim_import_blockiert(tmp_pa
     )
 
 
+# --- #2951: neue Testdatei darf eine Regression nicht maskieren ---------------
+
+@pytest.mark.parametrize("phase", [None, "phase5_tdd_red"])
+def test_2951_neue_gruene_testdatei_maskiert_regression_nicht(tmp_path, phase):
+    """Neue gruene Testdatei + echte Regression in bestehender Datei -> Exit 2.
+
+    Vorher bekam der Vorzustandslauf den im Abzug fehlenden Pfad, pytest endete mit
+    Exit 4 ("Vorzustand unbekannt") und die Regression lief durch.
+    """
+    repo = _wegwerf_repo(tmp_path, KAPUTT, GRUENER_TEST, basis=HEIL)
+    (repo / "tests" / "unit" / "test_rechner_neu.py").write_text(
+        GRUENER_TEST.replace("verdopple(2) == 4", "verdopple(0) == 0")
+        .replace("def test_verdopple", "def test_null"))
+    _git(repo, "add", "-A")
+    if phase:
+        _phase_setzen(repo, phase)
+    r = _hook(repo)
+    assert r.returncode == 2 and "test_verdopple" in r.stderr, (
+        f"Regression muss trotz neuer Testdatei blockieren (Exit {r.returncode})\n"
+        + r.stderr)
+    assert "unbekannt" not in r.stderr.lower(), r.stderr
+
+
+@pytest.mark.parametrize("phase,exit_soll", [("phase5_tdd_red", 0), ("phase6_implement", 2)])
+def test_2951_nur_neue_rote_testdatei_gilt_als_neu_angelegt(tmp_path, phase, exit_soll):
+    """Neues Modul mit neuer roter Testdatei: keine Zieldatei existiert im Abzug.
+
+    Dann ist alles neu angelegt -- RED laesst durch, jede andere Phase blockiert.
+    """
+    repo = _wegwerf_repo(tmp_path, HEIL, GRUENER_TEST, basis=HEIL)
+    (repo / "src" / "halbierer.py").write_text("def halbiere(x):\n    return x / 2\n")
+    (repo / "tests" / "unit" / "test_halbierer.py").write_text(
+        "import sys, pathlib\n"
+        "sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / 'src'))\n"
+        "from halbierer import halbiere\n"
+        "def test_neu_rot():\n"
+        "    assert halbiere(4) == 3\n")
+    _git(repo, "add", "-A")
+    _phase_setzen(repo, phase)
+    r = _hook(repo)
+    assert r.returncode == exit_soll and "test_neu_rot" in r.stderr, (
+        f"{phase}: Exit {r.returncode} (soll {exit_soll})\n{r.stderr}")
+    assert "unbekannt" not in r.stderr.lower(), r.stderr
 # --- #3352: Node >= 23 nutzt ohne TTY den spec-Reporter statt TAP ------------
 
 def _node26_shim(tmp_path: Path) -> dict[str, str]:
