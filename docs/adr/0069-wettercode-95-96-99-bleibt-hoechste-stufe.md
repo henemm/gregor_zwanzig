@@ -103,6 +103,7 @@ Latente Codes 91–94/97 (0 Vorkommen in 230 000 gemessenen Stunden) bleiben auf
     Entscheidung — kein neuer, redundanter Test dafür.
   - Codes 91–94/97 bleiben ohne Fix (`ThunderLevel.NONE`), solange keine reale Messung einen
     Vorkommensfall zeigt.
+  - *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*
 
 ## Abgrenzung
 

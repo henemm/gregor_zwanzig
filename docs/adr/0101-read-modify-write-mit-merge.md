@@ -38,3 +38,4 @@ dem Stand des Clients überschrieben, Felder, die der Client nicht kannte, ginge
 - **Folgepflichten:** Schema-Änderungen kommen mit Migration und Roundtrip-Test
   (`operations_playbook.md`). Tests sichern den Erhalt ab (z. B. `internal/model/alert_sync_test.go`,
   `internal/model/alert_delta_817_test.go`).
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

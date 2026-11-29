@@ -57,3 +57,4 @@ ebenfalls (`_scope_matches_sole_chip`).
   Trip-Pfad nicht wieder befüllen, ohne dieses ADR abzulösen. Der
   Compare-Pfad (`build_compare_official_alert_notices`) war von dieser
   Umkehr nicht betroffen (setzte `free_chips=[]` bereits vorher).
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

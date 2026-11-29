@@ -57,3 +57,4 @@ Zeitgewinn.
   verworfen (`timeout`), ihr Thread hält den Slot bis zum Ende.
 - **Folgepflichten:** Nachmessung nach dem Deploy und erneut am Prüfdatum; S4 bis S6 (Radar,
   Briefing, Ortsvergleich) nutzen dieselben Slots und gehen in dieselbe Messung ein.
+  *Stand: offen — Nachmessung am Prüfdatum: #3540.*

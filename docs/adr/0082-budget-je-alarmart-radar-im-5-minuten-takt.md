@@ -75,3 +75,4 @@ Minuten. Ein Laufbudget von 720 s passt nicht mehr in einen 300-s-Takt; die
   Cache-TTL oder die Quellenkette ändert, muss die Kette aus Punkt 3 in
   Go-Test (`radar_budget_per_alarmart_test.go`) und Python-Test
   (`test_radar_alarmlauf_zeitgrenze.py`) mitziehen.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

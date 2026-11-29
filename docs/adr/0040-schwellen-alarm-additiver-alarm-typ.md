@@ -101,6 +101,7 @@ Die Abgrenzung, die ADR-0009 wahrt:
   Trip-Wissen geschnitten (ADR-0021), damit der Ortsvergleich denselben Wächter
   bekommen kann, ohne ihn nachzubauen — eine Compare-eigene Zweitfassung wäre
   ein Verstoß gegen die Trip/Compare-Teilungsregel.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*
 - **Nicht abgedeckt:** Der Radar-Akut-Alarm (#1310) beobachtet echte Echos kurz
   vor dem Ereignis und bleibt ein eigener Weg. Ebenso unberührt bleiben
   amtliche Warnungen (ADR-0016) — sie ersetzen keinen nutzergesetzten

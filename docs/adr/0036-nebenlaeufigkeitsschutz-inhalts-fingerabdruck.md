@@ -93,6 +93,7 @@ mitgefuehrten Zaehler- oder Zeitstempelfeld:
   Konsumenten des Fingerabdrucks (z. B. das Frontend in S3, der Ortsvergleich
   in S6) uebernehmen denselben Header-Vertrag (`ETag`/`If-Match`), statt einen
   eigenen Stempel-Mechanismus zu erfinden.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*
 
 ## Fortschreibung (Issue #1433): Verhalten nach 412 / Teilfeld-Prinzip
 

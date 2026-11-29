@@ -41,3 +41,4 @@ Session-Tabelle: Gültigkeit = Signatur + TTL. Login-Wege: Passwort, Passkey
   hängt am HMAC-Secret (Server-Secret-Hygiene!).
 - **Folgepflichten:** Cookie-Format ist API-Vertrag (Validator/E2E nutzen es);
   Änderungen nur mit neuem ADR + Migrationspfad.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

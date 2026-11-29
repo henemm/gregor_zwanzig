@@ -46,3 +46,4 @@ deployten Stand (lokale Maschine = Produktion).
 - **Folgepflichten:** Test-Mails gehen nur an `gregor-test@henemm.com`; kein Sammelversand. Der
   jeweils passende Mail-Validator muss vor „E2E bestanden" Exit 0 liefern (siehe
   `docs/reference/mail_validators.md`).
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

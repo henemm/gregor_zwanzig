@@ -83,6 +83,7 @@ für eine Metrik löscht still die Kanäle aller anderen Metriken.
   S3 die Editor-Spalte bauen. Die Schlüsselmenge wird in S3 verbindlich festgelegt — wer sie
   festlegt, prüft zugleich Bestandsdaten auf abgelöste Schlüssel. `has_active_rules` bleibt in allen
   Scheiben unangetastet.
+  *Stand: erledigt — S2/S3 umgesetzt (#1895 geschlossen); `has_active_rules` unangetastet bleibt Dauerregel.*
 
 ## Nachtrag S3a (2026-11-03, Issue #1895)
 

@@ -101,6 +101,7 @@ Keines der beiden ADRs wurde fortgeschrieben (Doku-Audit 2026-10, Punkte 1c/1d).
   - Eine harte Dreier-Kanalliste ist ein Defekt.
   - Neue Inhalte, die nur ein Kanal trägt, brauchen eine Begründung in der Spec, warum die
     anderen Kanäle dieselbe Frage anders beantworten.
+  - *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*
 
 ## Nachtrag #1767, 2026-11-09
 

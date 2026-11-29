@@ -188,3 +188,5 @@ ihres Datenmodells — ADR-0050 selbst trifft dazu keine Aussage.
   > **Nachtrag 2026-11-17:** Der erste Satz ist überholt. Ausblick (ADR-0059)
   > und Stundenverlauf (ADR-0124 Nr. 4) sind nicht mehr global; beide folgen
   > der E-Mail-Auswahl.
+
+  *Stand: erledigt (erster Satz überholt, Nachtrag 2026-11-17: ADR-0059, ADR-0124 Nr. 4); Rest Dauerregel.*

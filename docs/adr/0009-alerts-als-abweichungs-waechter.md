@@ -50,3 +50,4 @@ gegen eine absolute Schwelle und **nicht** gegen den Vortag.
 - **Folgepflichten:** Neue Alert-Funktionen müssen am Abweichungs-Modell andocken (Snapshot-Vergleich),
   nicht absolute Schwellen einführen. Der Briefing-Snapshot muss bei jedem Versand aktuell gehalten
   werden.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

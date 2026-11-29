@@ -35,3 +35,4 @@ abgebaut. Die Analyse setzte vier Fixes R1–R4; R4 ist das Regel-Budget.
 - **Negativ / Preis:** Jedes Prüfdatum braucht einen Audit-Termin (#1197) und einen Fang-Nachweis.
 - **Folgepflichten:** Neue Regeln tragen das Prüfdatum sichtbar an der Regel und in der
   Prüfdaten-Tabelle.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

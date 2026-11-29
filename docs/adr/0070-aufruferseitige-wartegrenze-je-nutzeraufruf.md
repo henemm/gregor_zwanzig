@@ -73,3 +73,4 @@ wenn ein einzelner Aufruf trotzdem lange dauert.
 - **Folgepflichten:** Wer Wartebudget, Laufbudget, Deckel oder Takt ändert,
   muss die Herleitung (80 % des Takts, Deckel zwei Takte) mitziehen. Echte
   Parallelität der Nutzerschleife braucht ein neues ADR.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

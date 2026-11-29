@@ -39,6 +39,7 @@ nicht erneut vorlegen** (PO, 2026-07-19).
 - **Folgepflichten:** Neue Anlege-/Editor-Flächen folgen dem geteilten Muster;
   eine neue Compare-Komponente mit Trip-Pendant (oder umgekehrt) ist ein
   Verstoß, Ausnahme nur mit dokumentierter Begründung in der Spec.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*
 
 ## Nachtrag 2026-10-21: Ist-Stand `/compare/new` und die verworfene Alternative
 

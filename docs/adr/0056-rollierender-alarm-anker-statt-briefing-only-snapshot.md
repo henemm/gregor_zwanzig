@@ -75,6 +75,7 @@ gewählte Umsetzung.
   nur den Briefing-Anker annehmen. Die Trend-Erkennungs-Invariante (AC-9 in
   `docs/specs/modules/trip_alert.md`) ist bei jeder künftigen Änderung an der Schreiblogik als
   Regressionstest zu erhalten.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*
 
 ## Amendment 2026-08-19 (Issue #1987 S1): Kanal-Dimension, Trigger (b) entfällt
 

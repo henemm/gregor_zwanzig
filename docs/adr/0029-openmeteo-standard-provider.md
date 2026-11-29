@@ -42,3 +42,4 @@ Detailsatz, keine Rücknahme der Kernentscheidung.
 - **Folgepflichten:** Neue Abruf-Pfade immer gegen das Kontingent denken;
   Fallback-Kette nicht kaschierend halten (ADR-0018); `decision_matrix.md`
   bleibt die operative Kurzreferenz.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*
