@@ -423,6 +423,14 @@ Lückenschluss Runde 7 (#3047 B-L5, Paket p4b), alle nur mit `--konfig`:
   Abweichung je Tabelle und Spalte. Orte: Tönung der Zahl-Zellen der Vergleichstabelle
   (Temperatur, Wind, Böen, Niederschlag, Regen-W., UV; Sicht ungeprüft). Eine
   gerundete Zahl darf eine halbe letzte Stelle abweichen.
+- **Orte, Ampelpunkt (Einfach, seit #3260 S1d2):** jeder Punkt in Vergleichstabelle
+  (Übersicht, erste Abweichung je Zeile) und Stundenverlauf (HTML, je Ort und Spalte)
+  wird gegen die Abo-Stufe geprüft. Vergleichswert: Zahl der Zelle, sonst Rohwert aus
+  `--ampel-werte JSON` (Form: `{"gust": {"uebersicht": [45, …], "1": [45, …]}}`;
+  `uebersicht` je Ort, Ort-Nr je Stunde), sonst Befund „Farbe nicht pruefbar“. Wind mit
+  Kompass (Sektoren): Windstufe ist Untergrenze, höhere Stufe besteht; die Richtungsstufe
+  prüft `--windrichtung`. Benannte Ausnahmen: `AMPEL_AUSNAHMEN` in
+  `_soll_aus_konfiguration.py` (derzeit leer; Zahl darf nur sinken).
 - **Trip, Stundenband:** erlaubt sind Stunden vom früheren aus Tagesfensterbeginn
   (Regel `tagesfenster` = ADR-0035) und Etappenstart (`stages[].start_time`,
   Vorgabe 08:00), höchstens 06, bis zum späteren aus Fensterende und 22;
@@ -483,7 +491,10 @@ Wegwerf-Nutzer und Objekt an, liest es per API (`GET /api/trips/{id}` bzw.
 `/api/compare/presets/{id}`), legt `konfig.json` (+ `orte.json`) privat (0700/0600)
 ab, ruft den Validator mit `--konfig`/`--orte`/`--to-contains +<tag>@` und löscht alles danach:
 `python3 .claude/tools/staging_mail_pruefen.py --typ trip|compare --konfig [--orte-anzahl 1|3]`
-(GET-Fehler ⇒ Exit 2, kein Validator-Lauf).
+(GET-Fehler ⇒ Exit 2, kein Validator-Lauf). Mit `--konfig` setzt der Lauf beim Orts-Vergleich
+die Roh-Form für E-Mail und Stundenverlauf per Read-Modify-Write (`kind=vergleich`, #3260 S1d2),
+damit die Mail prüfbare Zahlen statt reiner Ampelpunkte trägt; Orte-Einfach-Mails ohne Rohwert
+sind mit `--konfig` rot (gewollt).
 
 ## Windrichtungs-Färbung — `--windrichtung JSON` (seit #3232, Nachzug #3228)
 
