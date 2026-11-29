@@ -63,7 +63,7 @@ def _muensterland(server) -> dict:
     return copy.deepcopy(treffer[0])
 
 
-def test_ac10_seed_legt_alarm_pruef_trip_mit_etappen_heute_und_morgen_an(fake):
+def test_ac10_seed_legt_alarm_pruef_trip_mit_etappen_heute_und_morgen_an(fake):  # noqa: F811 -- pytest-Fixture
     """AC-10: GIVEN das Pruefkonto und Laufdatum D / WHEN das Seed-Skript laeuft /
     THEN existiert genau ein Alarm-Pruef-Trip mit Etappen an D und D+1, jede
     mit mindestens zwei Wegpunkten (sonst entstehen keine Segmente und der
@@ -85,7 +85,7 @@ def test_ac10_seed_legt_alarm_pruef_trip_mit_etappen_heute_und_morgen_an(fake):
     )
 
 
-def test_ac10_zweiter_lauf_am_selben_tag_aendert_nichts(fake):
+def test_ac10_zweiter_lauf_am_selben_tag_aendert_nichts(fake):  # noqa: F811 -- pytest-Fixture
     """AC-10 (Idempotenz): GIVEN ein Seed-Lauf an D / WHEN derselbe Lauf an D
     erneut ausgefuehrt wird / THEN bleibt der gesamte Kontostand identisch, ohne
     zweiten Alarm-Pruef-Trip."""
@@ -100,7 +100,7 @@ def test_ac10_zweiter_lauf_am_selben_tag_aendert_nichts(fake):
     assert server.zustand(PRUEF["user"]) == vorher, "AC-10: zweiter Lauf am selben Tag hat Daten veraendert"
 
 
-def test_ac10_lauf_an_spaeterem_tag_frischt_auf_ohne_duplikate_und_laesst_bestand(fake):
+def test_ac10_lauf_an_spaeterem_tag_frischt_auf_ohne_duplikate_und_laesst_bestand(fake):  # noqa: F811 -- pytest-Fixture
     """AC-10: GIVEN ein Seed-Lauf an D / WHEN das Skript an D+5 erneut laeuft /
     THEN traegt DERSELBE Alarm-Pruef-Trip jetzt Etappen an D+5 und D+6 (keine
     alten Tage, kein Duplikat), und Trip ``gz2967-gr221-mallorca`` sowie Preset
@@ -144,7 +144,7 @@ def _alarm_lauf(trip) -> tuple[bool, list]:
     return gesendet, mails
 
 
-def test_ac10_f001_seed_alarm_trip_ist_fuer_den_echten_alarmlauf_alarmfaehig(fake):
+def test_ac10_f001_seed_alarm_trip_ist_fuer_den_echten_alarmlauf_alarmfaehig(fake):  # noqa: F811 -- pytest-Fixture
     """AC-10 / F001: GIVEN der vom Seed angelegte Alarm-Pruef-Trip (so, wie der
     Go-Store ihn haelt, ueber den Produktions-Parser geladen) / WHEN die echte
     Alarm-Entscheidung eine starke Verschaerfung sieht / THEN wird ein Alarm
