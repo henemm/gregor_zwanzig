@@ -612,6 +612,10 @@ python3 .claude/hooks/kanal_validator.py --kanal sms|premium_sms --konfig TRIP.j
 - **Soll** allein aus dem rohen `display_config.placements.rows` (Spalte `sms`, Tabellenfolge) und
   dem statischen Kürzel-Register (`_soll_aus_konfiguration.sms_soll`), nie aus einem
   Produkt-Resolver. Premium-SMS hat keine eigene Auswahl, ihr Soll ist das der SMS.
+- **Kürzel-Register** ist ein statisches Handregister in `_kanal_parser.py` (Quelle
+  `docs/reference/sms_format.md`). Prüfer importieren keine Produktmodule (ADR-0127, „Ein Katalog“).
+  Abweichungen vom Produkt-Katalog meldet `tests/test_kanal_parser_register_drift.py`. Bei einem neuen
+  SMS-Kürzel sind `sms_format.md`, der Produkt-Katalog und das Handregister gemeinsam anzupassen.
 - **Ist** aus dem Text (`.claude/hooks/_kanal_parser.py`, dort liegen seit #3571 auch die
   Textparser des Test-Orakels).
 - **Geprüft:** Auswahl (gewählte Zeile fehlt, nicht gewählte steht da), Reihenfolge, Roh/Einfach je
@@ -624,11 +628,15 @@ python3 .claude/hooks/kanal_validator.py --kanal sms|premium_sms --konfig TRIP.j
 - **Nicht prüfbar ohne Berichtstyp:** Nachtwerte (`N`, `FN`) stehen nur abends, `TH+:` nur mit
   Folgetag, Wintersport-Kürzel nur mit Wert; ihr Fehlen ist kein Verstoß. Wetterwerte werden nicht
   geprüft, nur die Struktur.
+- **`X?` entfernt** ist nur im Premium-Modus erkennbar, nämlich gegen den SMS-Bezug derselben
+  Sendung. Im SMS-Modus weiß der Validator nicht, ob `X?` fällig war, denn das steht in Laufzeitdaten
+  und nicht in der Konfiguration. Dort ist ein fehlendes `X?` kein Verstoß.
 - **Exit:** 0 bestanden, 1 Verstoß (Meldung nennt die Zeile), 2 Lade-/Argumentfehler (kaputte
   Konfiguration, fehlende Mitschrift, kein passender Eintrag, Premium ohne SMS-Bezug).
 - **Log:** jeder Lauf schreibt `*_kanal_validation.yaml` über `_validator_log`
   (Standard `.claude/workflows/_log/` des geteilten Repos).
 - **Staging-Lauf:** `python3 .claude/tools/staging_kanal_pruefen.py --kanal beide --lang de|en`
+  prüft je Aufruf genau eine Sprache. Deutsch und Englisch sind zwei Aufrufe. Der Lauf
   legt einen Wegwerf-Nutzer mit Trip an, richtet ihn wie der Prüfkonto-Seed ein (Tarif premium,
   Konto-Sprache `language` = `--lang`, bestätigte erfundene SMS-Nummer über den Staging-Code,
   Premium-Rückadresse über die interne Lernroute am Loopback mit Core-Auth; Abbruch, wenn die
