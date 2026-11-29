@@ -532,11 +532,32 @@ const EINSTELL = k('molecules/EinstellTabelle.svelte');
 describe('#3528 „Was steht wo“ (EinstellTabelle)', () => {
 	const regeln = () => cssVon(EINSTELL);
 	for (const [name, breite] of [['Desktop', DESKTOP], ['Handy', HANDY]] as const) {
-		test(`AC-10: Metrikname .et-name wird nicht mitten im Wort getrennt (${name}: hyphens ≠ auto)`, () => {
+		// Abnahme #3009 (Bildprüfer Runde 1): Mockup Fassung 4 trennt mit Trennstrich an Silbengrenzen
+		// („Regenwahr-scheinlichkeit“); ohne `hyphens: auto` brach „Niederschla/g“ ohne Trennstrich um.
+		test(`AC-10: Metrikname .et-name wird an Silbengrenzen mit Trennstrich getrennt (${name}: hyphens: auto, Rückfall break-word)`, () => {
 			const d = wirksam(regeln(), endetMit('.et-name'), breite);
-			assert.notEqual(aufl(d.hyphens), 'auto', `TDD RED: .et-name hyphens:auto (${name})`);
+			assert.equal(aufl(d.hyphens), 'auto', `.et-name hyphens ${aufl(d.hyphens) || '(nicht gesetzt)'} (${name})`);
+			assert.equal(aufl(d['overflow-wrap']), 'break-word', `.et-name overflow-wrap ${aufl(d['overflow-wrap'])} (${name})`);
+		});
+		// `overflow-wrap: anywhere` senkt die min-content-Breite auf ein Zeichen: Spalten schrumpfen und
+		// „nur Tageswert“ bricht mitten im Wort statt am Leerzeichen (Abnahme #3009, Desktop Telegram-Spalte).
+		test(`AC-10: Marke, Kopfzelle und Haken-Grund brechen am Leerzeichen (${name}: overflow-wrap: break-word)`, () => {
+			for (const sel of ['.et-marke', '.et-kopfzelle', "em[data-slot='haken-grund']"]) {
+				const d = wirksam(regeln(), endetMit(sel), breite);
+				if (sel !== "em[data-slot='haken-grund']" || d['overflow-wrap'] !== undefined) {
+					assert.equal(aufl(d['overflow-wrap']), 'break-word', `${sel} overflow-wrap ${aufl(d['overflow-wrap']) || '(nicht gesetzt)'} (${name})`);
+				}
+			}
 		});
 	}
+	test('AC-10: keine Regel der EinstellTabelle setzt overflow-wrap: anywhere (Basis- und @media-Zweige)', () => {
+		const treffer = regeln().filter((r) => /anywhere/.test(aufl(r.decl['overflow-wrap'] ?? r.decl['word-wrap'])));
+		assert.deepEqual(treffer.map((r) => `${r.bed ?? 'basis'} → ${normSel(r.sel)}`), []);
+		// Gegenprobe: der @media-Zweig für Marke/Haken-Grund existiert und nutzt break-word.
+		const media = regeln().filter((r) => r.bed && teile(r.sel).map(normSel).some(endetMit("em[data-slot='haken-grund']")));
+		assert.ok(media.length > 0, '@media-Regel für haken-grund fehlt');
+		assert.ok(media.some((r) => aufl(r.decl['overflow-wrap']) === 'break-word'), 'haken-grund @media ohne break-word');
+	});
 	test('AC-10: Handy (4 Stellen) Spalten 14px minmax(0,1fr) 50px 50px 36px 50px', () => {
 		const passt = (teil: string) => /\.et-raster$/.test(teil) && (!/data-stellen/.test(teil) || /data-stellen='4'/.test(teil));
 		const d = wirksam(regeln(), passt, HANDY);
@@ -725,6 +746,62 @@ describe('AC-19: Freigabe-Einträge des Pakets mit grund und existierender Spec'
 				assert.match(datei, /^docs\/(specs|adr)\/.+\.md$/, `${name}: spec ohne Dateipfad: ${e.spec}`);
 				assert.ok(existsSync(path.join(REPO, datei)), `${name}: Spec-Datei fehlt: ${datei}`);
 			}
+		});
+	}
+});
+
+// ════════════════════════════════════════════════════════════════════════════════════════════════
+// Abnahme #3009, Bildprüfer Runde 1 (kleiner Fix 2)
+// ════════════════════════════════════════════════════════════════════════════════════════════════
+describe('#3009 Abnahme-Fix Runde 1', () => {
+	const APP_CSS = parse(readFileSync(path.join(FRONTEND, 'src', 'app.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
+	async function karteHtml(): Promise<string> {
+		locale.set('de');
+		const K = await T.komp(path.join(WT, 'VorlageKarte.svelte'));
+		return ohneKommentare(render(K as never, { props: {
+			context: 'route', vorlageId: 'wandern', liste: [{ id: 'wandern', label: 'Wandern', anzahl: 1, stichworte: ['wind'] }], eigene: [], abweichungen: 2,
+			metrikName: (id: string) => id, aboAmpel: {}, onUebernehmen: noop, onEigene: noop, onZuruecksetzen: noop, onGespeichert: noop
+		} } as never).body);
+	}
+	test('A: „Als eigene Vorlage speichern“ nutzt den Kompakt-Weg wie MetrikZeile (size tap + data-tap="true")', async () => {
+		const knopf = tagsMit(await karteHtml(), 'data-testid="wetter-vorlage-als-eigene"');
+		assert.equal(knopf.length, 1, 'Messaufbau: genau ein Speichern-Knopf');
+		assert.equal(attr(knopf[0], 'data-size'), 'tap', 'Speichern-Knopf nicht size tap');
+		assert.equal(attr(knopf[0], 'data-tap'), 'true', 'TDD RED: Speichern-Knopf ohne data-tap="true" (sichtbar 44 px statt Mockup btn sm)');
+	});
+	for (const [name, breite] of [['Desktop', DESKTOP], ['Handy', HANDY]] as const) {
+		test(`A: Speichern-Knopf sichtbar 28px (Mockup btn sm), Trefferfläche ≥ --g-tap-min (${name})`, async () => {
+			const b = baum(await karteHtml());
+			const knopf = mitTestid(b, 'wetter-vorlage-als-eigene')[0];
+			const klassen = vorfahren(knopf as never).flatMap((v: Knoten) => (v.attrs?.class ?? '').split(/\s+/)).filter((c: string) => c && !c.startsWith('svelte-'));
+			const kompakt = knopf.attrs?.['data-tap'] === 'true';
+			const istBtn = (t: string) => /\[data-slot='btn'\]/.test(t) && !/::?(before|after)|:hover|:focus|:active/.test(t);
+			const passtApp = (t: string) => istBtn(t) && /^\[data-slot='btn'\](\[[^\]\s]+\])*$/.test(t) && (!/data-size/.test(t) || /data-size='tap'\]/.test(t)) && (!/data-tap/.test(t) || (kompakt && /data-tap='true'/.test(t))) && !/data-variant/.test(t);
+			const passtKarte = (t: string) => istBtn(t) && klassen.some((c: string) => t.startsWith(`.${c} `)) && !/data-variant='quiet'/.test(t) && !/data-aktiv/.test(t) && (!/data-tap/.test(t) || (kompakt && /data-tap='true'/.test(t))) && (!/data-variant/.test(t) || /:not\(\[data-variant='quiet'\]\)|data-variant='ghost'/.test(t));
+			const d = { ...wirksam(APP_CSS, passtApp, breite), ...wirksam(cssVon(path.join(WT, 'VorlageKarte.svelte')), passtKarte, breite) };
+			const hoehe = px(d.height ?? d['min-height']);
+			const tapMin = px('var(--g-tap-min)');
+			assert.ok(tapMin >= 44, `Messaufbau: --g-tap-min ${tapMin}`);
+			assert.notEqual(hoehe, tapMin, `TDD RED: Speichern-Knopf sichtbar ${hoehe}px = --g-tap-min (Mockup btn sm ≈ 28px)`);
+			assert.equal(hoehe, px('var(--g-size-28px)'), `sichtbare Höhe ${aufl(d.height)} statt 28px`);
+			assert.ok(/^var\(--/.test((d.height ?? '').trim()), `Höhe nicht über ein Token: ${d.height}`);
+			// Trefferfläche: ::before des Kompakt-Wegs in app.css wächst auf max(100%, --g-tap-min).
+			const vor = wirksam(APP_CSS, (t) => t === "[data-slot='btn'][data-size='tap'][data-tap='true']::before", breite);
+			assert.equal(aufl(vor.height), `max(100%,${tok('--g-tap-min')})`, `Trefferfläche ::before height ${aufl(vor.height)}`);
+			assert.equal(aufl(vor.width), `max(100%,${tok('--g-tap-min')})`, `Trefferfläche ::before width ${aufl(vor.width)}`);
+			assert.equal(aufl(d.position), 'relative', 'Knopf nicht position:relative (::before-Trefferfläche greift nicht)');
+			for (const r of cssVon(path.join(WT, 'VorlageKarte.svelte'))) {
+				assert.ok(!teile(r.sel).map(normSel).some((t) => /::?before/.test(t) && /data-slot='btn'/.test(t)), `Karte überschreibt die Trefferfläche: ${r.sel}`);
+			}
+		});
+		test(`B: feste Zeile „Amtliche Warnungen“ — .et-fest .et-name in Farbe und Gewicht wie .et-name (${name})`, () => {
+			const regeln = cssVon(EINSTELL);
+			const normal = wirksam(regeln, (t) => endetMit('.et-name')(t) && !/\.et-fest/.test(t), breite);
+			const fest = wirksam(regeln, endetMit('.et-name'), breite);
+			assert.equal(aufl(normal.color), tok('--g-ink'), `Messaufbau: .et-name Farbe ${aufl(normal.color)}`);
+			assert.equal(aufl(fest.color), aufl(normal.color), `TDD RED: feste Zeile Farbe ${aufl(fest.color)} statt ${aufl(normal.color)}`);
+			assert.equal(aufl(fest['font-weight']), aufl(normal['font-weight']), `TDD RED: feste Zeile Gewicht ${aufl(fest['font-weight'])} statt ${aufl(normal['font-weight'])}`);
+			assert.equal(aufl(normal['font-weight']), '600', 'Messaufbau: .et-name nicht 600 (Mockup .kn)');
 		});
 	}
 });

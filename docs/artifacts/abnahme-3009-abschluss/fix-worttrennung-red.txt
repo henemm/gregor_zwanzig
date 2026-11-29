@@ -1,0 +1,695 @@
+TAP version 13
+# (node:3496192) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: \#3527 Tempo-Karte (TempoKarteInhalt)
+    # Subtest: AC-1: Feld-Label .tempo-label (Desktop) Mono 10px, Versal, .08em, ink-3
+    ok 1 - AC-1: Feld-Label .tempo-label (Desktop) Mono 10px, Versal, .08em, ink-3
+      ---
+      duration_ms: 59.439598
+      type: 'test'
+      ...
+    # Subtest: AC-1: Feld-Label .tempo-label (Handy) Mono 10px, Versal, .08em, ink-3
+    ok 2 - AC-1: Feld-Label .tempo-label (Handy) Mono 10px, Versal, .08em, ink-3
+      ---
+      duration_ms: 0.488331
+      type: 'test'
+      ...
+    # Subtest: AC-1: am Handy sind die Labels sichtbar (kein sr-only-Muster: 1×1 px, clip-path, absolute)
+    ok 3 - AC-1: am Handy sind die Labels sichtbar (kein sr-only-Muster: 1×1 px, clip-path, absolute)
+      ---
+      duration_ms: 0.386431
+      type: 'test'
+      ...
+    # Subtest: AC-2: Eingabefeld .tempo-zahl 36px hoch, 96px breit, Mono 14px, Grund paper, Rahmen rule, Radius 4
+    ok 4 - AC-2: Eingabefeld .tempo-zahl 36px hoch, 96px breit, Mono 14px, Grund paper, Rahmen rule, Radius 4
+      ---
+      duration_ms: 0.48352
+      type: 'test'
+      ...
+    # Subtest: AC-2: Grundtempo erscheint als „4,0 km/h“ (DE)
+    ok 5 - AC-2: Grundtempo erscheint als „4,0 km/h“ (DE)
+      ---
+      duration_ms: 14.212903
+      type: 'test'
+      ...
+    # Subtest: AC-2: Grundtempo erscheint als „4.0 km/h“ (EN)
+    ok 6 - AC-2: Grundtempo erscheint als „4.0 km/h“ (EN)
+      ---
+      duration_ms: 2.825345
+      type: 'test'
+      ...
+    # Subtest: AC-2: Einheit „km/h“ auch am Desktop sichtbar
+    ok 7 - AC-2: Einheit „km/h“ auch am Desktop sichtbar
+      ---
+      duration_ms: 0.36287
+      type: 'test'
+      ...
+    # Subtest: AC-3: Hinweis am Handy sichtbar, 12,5px, Farbe muted (ink-3)
+    ok 8 - AC-3: Hinweis am Handy sichtbar, 12,5px, Farbe muted (ink-3)
+      ---
+      duration_ms: 0.30603
+      type: 'test'
+      ...
+    # Subtest: AC-3: Hinweis wird gerendert (Karte ohne nurGrundtempo)
+    ok 9 - AC-3: Hinweis wird gerendert (Karte ohne nurGrundtempo)
+      ---
+      duration_ms: 1.281862
+      type: 'test'
+      ...
+    1..9
+ok 1 - \#3527 Tempo-Karte (TempoKarteInhalt)
+  ---
+  duration_ms: 81.252773
+  type: 'suite'
+  ...
+# Subtest: \#3527 AC-3 Handy: Fortbewegung und Grundtempo nebeneinander (Adversary F002)
+    # Subtest: AC-3: Karte am Handy als Raster mit zwei Spalten (Felder in EINER Zeile, bricht nicht um)
+    ok 1 - AC-3: Karte am Handy als Raster mit zwei Spalten (Felder in EINER Zeile, bricht nicht um)
+      ---
+      duration_ms: 0.444832
+      type: 'test'
+      ...
+    # Subtest: AC-3: Hinweis und „Trip-Tempo verwenden“ am Handy in eigener Zeile darunter (volle Breite)
+    ok 2 - AC-3: Hinweis und „Trip-Tempo verwenden“ am Handy in eigener Zeile darunter (volle Breite)
+      ---
+      duration_ms: 0.48197
+      type: 'test'
+      ...
+    # Subtest: AC-3: Beschriftungen über dem Feld (Feld-Spalte column), Segmente und Label brechen nicht um
+    ok 3 - AC-3: Beschriftungen über dem Feld (Feld-Spalte column), Segmente und Label brechen nicht um
+      ---
+      duration_ms: 0.525971
+      type: 'test'
+      ...
+    # Subtest: AC-3: Grundtempo-Feld am Handy Touch-Ziel ≥ 44px, 16px Schrift (kein iOS-Zoom)
+    ok 4 - AC-3: Grundtempo-Feld am Handy Touch-Ziel ≥ 44px, 16px Schrift (kein iOS-Zoom)
+      ---
+      duration_ms: 0.27623
+      type: 'test'
+      ...
+    # Subtest: AC-3: Desktop bleibt umbrechendes Flex (Mockup `.card.pad` flex-wrap)
+    ok 5 - AC-3: Desktop bleibt umbrechendes Flex (Mockup `.card.pad` flex-wrap)
+      ---
+      duration_ms: 0.16801
+      type: 'test'
+      ...
+    1..5
+ok 2 - \#3527 AC-3 Handy: Fortbewegung und Grundtempo nebeneinander (Adversary F002)
+  ---
+  duration_ms: 2.088073
+  type: 'suite'
+  ...
+# Subtest: \#3527 AC-2a Tempo-Eingabe (grundtempoEingabe)
+    # Subtest: AC-2a: Komma und Punkt werden übernommen, auf 0,1 gerundet
+    ok 1 - AC-2a: Komma und Punkt werden übernommen, auf 0,1 gerundet
+      ---
+      duration_ms: 0.40985
+      type: 'test'
+      ...
+    # Subtest: AC-2a: ungültige Eingaben werden abgelehnt (abc, leer, 1e1, 0x1, negativ, außerhalb des Bereichs)
+    ok 2 - AC-2a: ungültige Eingaben werden abgelehnt (abc, leer, 1e1, 0x1, negativ, außerhalb des Bereichs)
+      ---
+      duration_ms: 0.140781
+      type: 'test'
+      ...
+    # Subtest: AC-2a: change „4,5“ (DE) übernimmt den Wert und zeigt „4,5“ = gespeicherter Wert
+    ok 3 - AC-2a: change „4,5“ (DE) übernimmt den Wert und zeigt „4,5“ = gespeicherter Wert
+      ---
+      duration_ms: 0.876152
+      type: 'test'
+      ...
+    # Subtest: AC-2a: change „4.5“ (DE) übernimmt den Wert und zeigt „4,5“ = gespeicherter Wert
+    ok 4 - AC-2a: change „4.5“ (DE) übernimmt den Wert und zeigt „4,5“ = gespeicherter Wert
+      ---
+      duration_ms: 0.25535
+      type: 'test'
+      ...
+    # Subtest: AC-2a: change „4.5“ (EN) übernimmt den Wert und zeigt „4.5“ = gespeicherter Wert
+    ok 5 - AC-2a: change „4.5“ (EN) übernimmt den Wert und zeigt „4.5“ = gespeicherter Wert
+      ---
+      duration_ms: 0.25476
+      type: 'test'
+      ...
+    # Subtest: AC-2a: change „4,5“ (EN) übernimmt den Wert und zeigt „4.5“ = gespeicherter Wert
+    ok 6 - AC-2a: change „4,5“ (EN) übernimmt den Wert und zeigt „4.5“ = gespeicherter Wert
+      ---
+      duration_ms: 0.268192
+      type: 'test'
+      ...
+    # Subtest: AC-2a: change „4,55“ (DE) übernimmt den Wert und zeigt „4,6“ = gespeicherter Wert
+    ok 7 - AC-2a: change „4,55“ (DE) übernimmt den Wert und zeigt „4,6“ = gespeicherter Wert
+      ---
+      duration_ms: 0.245361
+      type: 'test'
+      ...
+    # Subtest: AC-2a: change „4.55“ (EN) übernimmt den Wert und zeigt „4.6“ = gespeicherter Wert
+    ok 8 - AC-2a: change „4.55“ (EN) übernimmt den Wert und zeigt „4.6“ = gespeicherter Wert
+      ---
+      duration_ms: 0.29849
+      type: 'test'
+      ...
+    # Subtest: AC-2a: ungültige Eingabe (DE) wird nicht übernommen, Feld zeigt wieder den gültigen Wert
+    ok 9 - AC-2a: ungültige Eingabe (DE) wird nicht übernommen, Feld zeigt wieder den gültigen Wert
+      ---
+      duration_ms: 0.408621
+      type: 'test'
+      ...
+    # Subtest: AC-2a: ungültige Eingabe (EN) wird nicht übernommen, Feld zeigt wieder den gültigen Wert
+    ok 10 - AC-2a: ungültige Eingabe (EN) wird nicht übernommen, Feld zeigt wieder den gültigen Wert
+      ---
+      duration_ms: 0.27359
+      type: 'test'
+      ...
+    # Subtest: AC-2a: unveränderter Wert „4,0“/„4“ (DE) löst kein onchange aus, „4,1“ genau eines
+    ok 11 - AC-2a: unveränderter Wert „4,0“/„4“ (DE) löst kein onchange aus, „4,1“ genau eines
+      ---
+      duration_ms: 0.321101
+      type: 'test'
+      ...
+    # Subtest: AC-2a: unveränderter Wert „4.0“/„4,0“ (EN) löst kein onchange aus, „4.1“ genau eines
+    ok 12 - AC-2a: unveränderter Wert „4.0“/„4,0“ (EN) löst kein onchange aus, „4.1“ genau eines
+      ---
+      duration_ms: 0.32642
+      type: 'test'
+      ...
+    # Subtest: AC-2a: change/blur am gerenderten Feld (DE): „4,5“ übernommen, „abc“/„1e1“ zurückgesetzt auf „4,0“
+    ok 13 - AC-2a: change/blur am gerenderten Feld (DE): „4,5“ übernommen, „abc“/„1e1“ zurückgesetzt auf „4,0“
+      ---
+      duration_ms: 36.183419
+      type: 'test'
+      ...
+    # Subtest: AC-2a: change/blur am gerenderten Feld (EN): „4.5“ übernommen, „abc“/„1e1“ zurückgesetzt auf „4.0“
+    ok 14 - AC-2a: change/blur am gerenderten Feld (EN): „4.5“ übernommen, „abc“/„1e1“ zurückgesetzt auf „4.0“
+      ---
+      duration_ms: 12.12483
+      type: 'test'
+      ...
+    1..14
+ok 3 - \#3527 AC-2a Tempo-Eingabe (grundtempoEingabe)
+  ---
+  duration_ms: 52.939797
+  type: 'suite'
+  ...
+# Subtest: \#3527 Knopf „Tempo ändern“ (EditStagesPanelNew, Desktop-Liste)
+    # Subtest: AC-4: .etappen-tempo-knopf ohne Rahmen, transparent, 12px, ink-2, Touch-Ziel ≥ 44px
+    ok 1 - AC-4: .etappen-tempo-knopf ohne Rahmen, transparent, 12px, ink-2, Touch-Ziel ≥ 44px
+      ---
+      duration_ms: 151.445739
+      type: 'test'
+      ...
+    1..1
+ok 4 - \#3527 Knopf „Tempo ändern“ (EditStagesPanelNew, Desktop-Liste)
+  ---
+  duration_ms: 151.54024
+  type: 'suite'
+  ...
+# Subtest: \#3527 Handy-Etappenkarte (StageCardM)
+    # Subtest: AC-5: Kennzahlen „7,8 km · ↑520 m“ (DE)
+    ok 1 - AC-5: Kennzahlen „7,8 km · ↑520 m“ (DE)
+      ---
+      duration_ms: 8.002133
+      type: 'test'
+      ...
+    # Subtest: AC-5: Kennzahlen „7.8 km · ↑520 m“ (EN)
+    ok 2 - AC-5: Kennzahlen „7.8 km · ↑520 m“ (EN)
+      ---
+      duration_ms: 8.065934
+      type: 'test'
+      ...
+    1..2
+ok 5 - \#3527 Handy-Etappenkarte (StageCardM)
+  ---
+  duration_ms: 16.240577
+  type: 'suite'
+  ...
+# Subtest: \#3527 Handy-Etappenkarte: zusammengesetzte Meta-Zeile (Adversary F004)
+    # Subtest: AC-5: Meta-Zeile „7,8 km · ↑520 m · 3 WP“ (DE, Trenner auch vor WP)
+    ok 1 - AC-5: Meta-Zeile „7,8 km · ↑520 m · 3 WP“ (DE, Trenner auch vor WP)
+      ---
+      duration_ms: 3.062166
+      type: 'test'
+      ...
+    # Subtest: AC-5: Meta-Zeile „7.8 km · ↑520 m · 3 WP“ (EN, Trenner auch vor WP)
+    ok 2 - AC-5: Meta-Zeile „7.8 km · ↑520 m · 3 WP“ (EN, Trenner auch vor WP)
+      ---
+      duration_ms: 0.881982
+      type: 'test'
+      ...
+    # Subtest: AC-5: ohne Kennzahlen (< 2 Wegpunkte) nur „1 WP“ ohne führenden Trenner
+    ok 3 - AC-5: ohne Kennzahlen (< 2 Wegpunkte) nur „1 WP“ ohne führenden Trenner
+      ---
+      duration_ms: 1.870383
+      type: 'test'
+      ...
+    1..3
+ok 6 - \#3527 Handy-Etappenkarte: zusammengesetzte Meta-Zeile (Adversary F004)
+  ---
+  duration_ms: 5.97307
+  type: 'suite'
+  ...
+# Subtest: \#3527 Freigabe F5: Handy-Zweig und Anlegen-Editor bleiben
+    # Subtest: AC-6: Handy-Etappen — Einzelkarten, Ziehgriff, „+ Etappe“, Desktop-Hinweis, Eyebrow vorhanden
+    ok 1 - AC-6: Handy-Etappen — Einzelkarten, Ziehgriff, „+ Etappe“, Desktop-Hinweis, Eyebrow vorhanden
+      ---
+      duration_ms: 19.227761
+      type: 'test'
+      ...
+    # Subtest: AC-6: Anlegen-Editor bricht nicht — Tempo-Karte (Route, Desktop) und eingebetteter Etappen-Editor (Desktop und Handy)
+    ok 2 - AC-6: Anlegen-Editor bricht nicht — Tempo-Karte (Route, Desktop) und eingebetteter Etappen-Editor (Desktop und Handy)
+      ---
+      duration_ms: 22.260896
+      type: 'test'
+      ...
+    1..2
+ok 7 - \#3527 Freigabe F5: Handy-Zweig und Anlegen-Editor bleiben
+  ---
+  duration_ms: 41.592178
+  type: 'suite'
+  ...
+# Subtest: \#3528 AlarmAbKopf als ruhige Box
+    # Subtest: AC-7: „Alarm ab für alle“ nutzt dieselbe Segment-Variante wie das Einzelmetrik-Segment (kompakt)
+    ok 1 - AC-7: „Alarm ab für alle“ nutzt dieselbe Segment-Variante wie das Einzelmetrik-Segment (kompakt)
+      ---
+      duration_ms: 1.911954
+      type: 'test'
+      ...
+    # Subtest: AC-7: AlarmAbKopf setzt keine eigenen Trennlinien zwischen den Segmenten
+    ok 2 - AC-7: AlarmAbKopf setzt keine eigenen Trennlinien zwischen den Segmenten
+      ---
+      duration_ms: 5.031357
+      type: 'test'
+      ...
+    1..2
+ok 8 - \#3528 AlarmAbKopf als ruhige Box
+  ---
+  duration_ms: 7.036992
+  type: 'suite'
+  ...
+# Subtest: \#3528 „Nicht im Briefing“
+    # Subtest: AC-8: .wt-mehr auf Kartenhintergrund (nicht getönt), Chip-Zeilenabstand bleibt 18px (44px-Trefferflächen, AC-40)
+    ok 1 - AC-8: .wt-mehr auf Kartenhintergrund (nicht getönt), Chip-Zeilenabstand bleibt 18px (44px-Trefferflächen, AC-40)
+      ---
+      duration_ms: 3.943586
+      type: 'test'
+      ...
+    1..1
+ok 9 - \#3528 „Nicht im Briefing“
+  ---
+  duration_ms: 3.995827
+  type: 'suite'
+  ...
+# Subtest: \#3528 AC-8 Freigabe engerer Chip-Abstand
+    # Subtest: AC-8: elementliste_besitzer.json führt den Mockup-Abstand als Freigabe (\#3528, feat_2794 AC-40)
+    ok 1 - AC-8: elementliste_besitzer.json führt den Mockup-Abstand als Freigabe (\#3528, feat_2794 AC-40)
+      ---
+      duration_ms: 0.514061
+      type: 'test'
+      ...
+    1..1
+ok 10 - \#3528 AC-8 Freigabe engerer Chip-Abstand
+  ---
+  duration_ms: 0.594762
+  type: 'suite'
+  ...
+# Subtest: \#3528 Vorlagenkarte „Auf ‚…‘ zurücksetzen“
+    # Subtest: AC-9: Zurücksetzen ist ein leiser Textknopf (Btn quiet), Text unverändert aus dem Katalog
+    ok 1 - AC-9: Zurücksetzen ist ein leiser Textknopf (Btn quiet), Text unverändert aus dem Katalog
+      ---
+      duration_ms: 2.816264
+      type: 'test'
+      ...
+    # Subtest: AC-9: keine Regel der Karte gibt dem leisen Knopf Grund oder Rahmen (Container-Regel nur für Nicht-quiet)
+    ok 2 - AC-9: keine Regel der Karte gibt dem leisen Knopf Grund oder Rahmen (Container-Regel nur für Nicht-quiet)
+      ---
+      duration_ms: 24.681391
+      type: 'test'
+      ...
+    1..2
+ok 11 - \#3528 Vorlagenkarte „Auf ‚…‘ zurücksetzen“
+  ---
+  duration_ms: 27.674235
+  type: 'suite'
+  ...
+# Subtest: \#3528 „Was steht wo“ (EinstellTabelle)
+    # Subtest: AC-10: Metrikname .et-name wird an Silbengrenzen mit Trennstrich getrennt (Desktop: hyphens: auto, Rückfall break-word)
+    not ok 1 - AC-10: Metrikname .et-name wird an Silbengrenzen mit Trennstrich getrennt (Desktop: hyphens: auto, Rückfall break-word)
+      ---
+      duration_ms: 16.485077
+      type: 'test'
+      location: '/home/hem/gregor_zwanzig/.claude/worktrees/elegant-doodling-cascade/frontend/src/lib/__tests__/optik_paket_3527.test.ts:537:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        .et-name hyphens manual (Desktop)
+        
+        'manual' !== 'auto'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 'auto'
+      actual: 'manual'
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///home/hem/gregor_zwanzig/.claude/worktrees/elegant-doodling-cascade/frontend/src/lib/__tests__/optik_paket_3527.test.ts:539:11)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Test.start (node:internal/test_runner/test:944:17)
+        node:internal/test_runner/test:1440:71
+        node:internal/per_context/primordials:466:82
+        new Promise (<anonymous>)
+        new SafePromise (node:internal/per_context/primordials:435:3)
+        node:internal/per_context/primordials:466:9
+        Array.map (<anonymous>)
+      ...
+    # Subtest: AC-10: Marke, Kopfzelle und Haken-Grund brechen am Leerzeichen (Desktop: overflow-wrap: break-word)
+    not ok 2 - AC-10: Marke, Kopfzelle und Haken-Grund brechen am Leerzeichen (Desktop: overflow-wrap: break-word)
+      ---
+      duration_ms: 0.64992
+      type: 'test'
+      location: '/home/hem/gregor_zwanzig/.claude/worktrees/elegant-doodling-cascade/frontend/src/lib/__tests__/optik_paket_3527.test.ts:544:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        .et-marke overflow-wrap anywhere (Desktop)
+        + actual - expected
+        
+        + 'anywhere'
+        - 'break-word'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 'break-word'
+      actual: 'anywhere'
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///home/hem/gregor_zwanzig/.claude/worktrees/elegant-doodling-cascade/frontend/src/lib/__tests__/optik_paket_3527.test.ts:548:13)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Suite.processPendingSubtests (node:internal/test_runner/test:744:18)
+        Test.postRun (node:internal/test_runner/test:1173:19)
+        Test.run (node:internal/test_runner/test:1101:12)
+        async Promise.all (index 0)
+        async Suite.run (node:internal/test_runner/test:1442:7)
+        async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: AC-10: Metrikname .et-name wird an Silbengrenzen mit Trennstrich getrennt (Handy: hyphens: auto, Rückfall break-word)
+    not ok 3 - AC-10: Metrikname .et-name wird an Silbengrenzen mit Trennstrich getrennt (Handy: hyphens: auto, Rückfall break-word)
+      ---
+      duration_ms: 0.560101
+      type: 'test'
+      location: '/home/hem/gregor_zwanzig/.claude/worktrees/elegant-doodling-cascade/frontend/src/lib/__tests__/optik_paket_3527.test.ts:537:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        .et-name hyphens manual (Handy)
+        
+        'manual' !== 'auto'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 'auto'
+      actual: 'manual'
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///home/hem/gregor_zwanzig/.claude/worktrees/elegant-doodling-cascade/frontend/src/lib/__tests__/optik_paket_3527.test.ts:539:11)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Suite.processPendingSubtests (node:internal/test_runner/test:744:18)
+        Test.postRun (node:internal/test_runner/test:1173:19)
+        Test.run (node:internal/test_runner/test:1101:12)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: AC-10: Marke, Kopfzelle und Haken-Grund brechen am Leerzeichen (Handy: overflow-wrap: break-word)
+    not ok 4 - AC-10: Marke, Kopfzelle und Haken-Grund brechen am Leerzeichen (Handy: overflow-wrap: break-word)
+      ---
+      duration_ms: 2.872995
+      type: 'test'
+      location: '/home/hem/gregor_zwanzig/.claude/worktrees/elegant-doodling-cascade/frontend/src/lib/__tests__/optik_paket_3527.test.ts:544:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        .et-marke overflow-wrap anywhere (Handy)
+        + actual - expected
+        
+        + 'anywhere'
+        - 'break-word'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 'break-word'
+      actual: 'anywhere'
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///home/hem/gregor_zwanzig/.claude/worktrees/elegant-doodling-cascade/frontend/src/lib/__tests__/optik_paket_3527.test.ts:548:13)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Suite.processPendingSubtests (node:internal/test_runner/test:744:18)
+        Test.postRun (node:internal/test_runner/test:1173:19)
+        Test.run (node:internal/test_runner/test:1101:12)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: AC-10: keine Regel der EinstellTabelle setzt overflow-wrap: anywhere (Basis- und @media-Zweige)
+    not ok 5 - AC-10: keine Regel der EinstellTabelle setzt overflow-wrap: anywhere (Basis- und @media-Zweige)
+      ---
+      duration_ms: 0.696621
+      type: 'test'
+      location: '/home/hem/gregor_zwanzig/.claude/worktrees/elegant-doodling-cascade/frontend/src/lib/__tests__/optik_paket_3527.test.ts:553:2'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly deep-equal:
+        + actual - expected
+        
+        + [
+        +   'basis → .et-kopfzelle',
+        +   'basis → .et-marke',
+        +   "@media (max-width: 1199px) → .et-marke, .et-raster em[data-slot='haken-grund']"
+        + ]
+        - []
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+      actual:
+        0: 'basis → .et-kopfzelle'
+        1: 'basis → .et-marke'
+        2: "@media (max-width: 1199px) → .et-marke, .et-raster em[data-slot='haken-grund']"
+      operator: 'deepStrictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///home/hem/gregor_zwanzig/.claude/worktrees/elegant-doodling-cascade/frontend/src/lib/__tests__/optik_paket_3527.test.ts:555:10)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Suite.processPendingSubtests (node:internal/test_runner/test:744:18)
+        Test.postRun (node:internal/test_runner/test:1173:19)
+        Test.run (node:internal/test_runner/test:1101:12)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: AC-10: Handy (4 Stellen) Spalten 14px minmax(0,1fr) 50px 50px 36px 50px
+    ok 6 - AC-10: Handy (4 Stellen) Spalten 14px minmax(0,1fr) 50px 50px 36px 50px
+      ---
+      duration_ms: 0.432901
+      type: 'test'
+      ...
+    # Subtest: AC-10: Handy (5 Stellen, Orte) Spalten 14px minmax(0,1fr) 45px 45px 44px 45px 45px, Abstand 4px 3px
+    ok 7 - AC-10: Handy (5 Stellen, Orte) Spalten 14px minmax(0,1fr) 45px 45px 44px 45px 45px, Abstand 4px 3px
+      ---
+      duration_ms: 0.551191
+      type: 'test'
+      ...
+    # Subtest: AC-10: Handy Kopf 9,5px, Kennzahl (Metrikname) 13,5px, Beispiel ausgeblendet
+    ok 8 - AC-10: Handy Kopf 9,5px, Kennzahl (Metrikname) 13,5px, Beispiel ausgeblendet
+      ---
+      duration_ms: 0.553982
+      type: 'test'
+      ...
+    # Subtest: AC-10: Desktop-Raster 22px | minmax(130px,.9fr) | 3×minmax(150px,1fr) | 118px
+    ok 9 - AC-10: Desktop-Raster 22px | minmax(130px,.9fr) | 3×minmax(150px,1fr) | 118px
+      ---
+      duration_ms: 4.555378
+      type: 'test'
+      ...
+    1..9
+not ok 12 - \#3528 „Was steht wo“ (EinstellTabelle)
+  ---
+  duration_ms: 27.673776
+  type: 'suite'
+  location: '/home/hem/gregor_zwanzig/.claude/worktrees/elegant-doodling-cascade/frontend/src/lib/__tests__/optik_paket_3527.test.ts:532:1'
+  failureType: 'subtestsFailed'
+  error: '5 subtests failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: \#3528 Metrikzeilen am Handy
+    # Subtest: AC-11: Zeile padding 12px oben/unten, Name 14,5px/600, Zweitzeile 12px
+    ok 1 - AC-11: Zeile padding 12px oben/unten, Name 14,5px/600, Zweitzeile 12px
+      ---
+      duration_ms: 12.60194
+      type: 'test'
+      ...
+    1..1
+ok 13 - \#3528 Metrikzeilen am Handy
+  ---
+  duration_ms: 12.656072
+  type: 'suite'
+  ...
+# Subtest: \#3528 Sonnenstunden-Ampel (Datenprüfung)
+    # Subtest: AC-12: leisteVon(unten red=None, orange=1, yellow=3) beginnt mit orange vor gelb
+    ok 1 - AC-12: leisteVon(unten red=None, orange=1, yellow=3) beginnt mit orange vor gelb
+      ---
+      duration_ms: 1.452283
+      type: 'test'
+      ...
+    1..1
+ok 14 - \#3528 Sonnenstunden-Ampel (Datenprüfung)
+  ---
+  duration_ms: 1.530893
+  type: 'suite'
+  ...
+# Subtest: \#3529 Titel am Handy (SubscriptionHeader)
+    # Subtest: AC-13: h1 am Handy clamp(28px,5vw,38px) über Token (mindestens 28px)
+    ok 1 - AC-13: h1 am Handy clamp(28px,5vw,38px) über Token (mindestens 28px)
+      ---
+      duration_ms: 21.855676
+      type: 'test'
+      ...
+    1..1
+ok 15 - \#3529 Titel am Handy (SubscriptionHeader)
+  ---
+  duration_ms: 21.988786
+  type: 'suite'
+  ...
+# Subtest: \#3529 Brotkrume am Handy (HubKopf)
+    # Subtest: AC-14: .breadcrumb-path einzeilig (nowrap, Ellipsis), Mono 11px, .06em
+    ok 1 - AC-14: .breadcrumb-path einzeilig (nowrap, Ellipsis), Mono 11px, .06em
+      ---
+      duration_ms: 9.711236
+      type: 'test'
+      ...
+    # Subtest: AC-14/AC-20 (Adversary F-R2-02): Polster der Brotkrume am Handy aus dem Abstands-Token --g-s-3, nicht hartkodiert
+    ok 2 - AC-14/AC-20 (Adversary F-R2-02): Polster der Brotkrume am Handy aus dem Abstands-Token --g-s-3, nicht hartkodiert
+      ---
+      duration_ms: 0.2628
+      type: 'test'
+      ...
+    1..2
+ok 16 - \#3529 Brotkrume am Handy (HubKopf)
+  ---
+  duration_ms: 10.048668
+  type: 'suite'
+  ...
+# Subtest: \#3529 „Kandidat“ (Orte-Übersicht)
+    # Subtest: AC-15: Katalog vergleich.hub.kandidaten — DE „1 Kandidat“/„3 Kandidaten“, EN „1 candidate“/„3 candidates“
+    ok 1 - AC-15: Katalog vergleich.hub.kandidaten — DE „1 Kandidat“/„3 Kandidaten“, EN „1 candidate“/„3 candidates“
+      ---
+      duration_ms: 0.38985
+      type: 'test'
+      ...
+    # Subtest: AC-15: Übersicht eines Vergleichs mit genau einem Ort zeigt „1 Kandidat“
+    ok 2 - AC-15: Übersicht eines Vergleichs mit genau einem Ort zeigt „1 Kandidat“
+      ---
+      duration_ms: 4.721787
+      type: 'test'
+      ...
+    1..2
+ok 17 - \#3529 „Kandidat“ (Orte-Übersicht)
+  ---
+  duration_ms: 5.242348
+  type: 'suite'
+  ...
+# Subtest: \#3529 Briefing-Verlauf „Morgen · von Hand“
+    # Subtest: AC-16: Zeile lautet „Morgen · von Hand“ mit Leerzeichen vor und nach dem Mittelpunkt (DE)
+    ok 1 - AC-16: Zeile lautet „Morgen · von Hand“ mit Leerzeichen vor und nach dem Mittelpunkt (DE)
+      ---
+      duration_ms: 0.952861
+      type: 'test'
+      ...
+    # Subtest: AC-16: Zeile lautet „Morning · sent manually“ mit Leerzeichen vor und nach dem Mittelpunkt (EN)
+    ok 2 - AC-16: Zeile lautet „Morning · sent manually“ mit Leerzeichen vor und nach dem Mittelpunkt (EN)
+      ---
+      duration_ms: 5.216918
+      type: 'test'
+      ...
+    1..2
+ok 18 - \#3529 Briefing-Verlauf „Morgen · von Hand“
+  ---
+  duration_ms: 6.28869
+  type: 'suite'
+  ...
+# Subtest: \#3529 Zustellung-Überschrift am Handy (KanalTabelle)
+    # Subtest: AC-17: Überschrift .zt-kopf b am Handy 14px, Gewicht 600
+    ok 1 - AC-17: Überschrift .zt-kopf b am Handy 14px, Gewicht 600
+      ---
+      duration_ms: 15.290005
+      type: 'test'
+      ...
+    1..1
+ok 19 - \#3529 Zustellung-Überschrift am Handy (KanalTabelle)
+  ---
+  duration_ms: 15.342036
+  type: 'suite'
+  ...
+# Subtest: \#3530 Ziehgriff der Orte-Liste (Freigabe feat_3007 AC-8)
+    # Subtest: AC-18: Griff textlos, mit aria-label, fokussierbar (Tastatur-Sortieren)
+    ok 1 - AC-18: Griff textlos, mit aria-label, fokussierbar (Tastatur-Sortieren)
+      ---
+      duration_ms: 5.89864
+      type: 'test'
+      ...
+    1..1
+ok 20 - \#3530 Ziehgriff der Orte-Liste (Freigabe feat_3007 AC-8)
+  ---
+  duration_ms: 5.95308
+  type: 'suite'
+  ...
+# Subtest: AC-19: Freigabe-Einträge des Pakets mit grund und existierender Spec
+    # Subtest: AC-19: Handy-Etappenkarten (F5) — Eintrag mit grund (\#3527–\#3530) und spec, Spec-Datei existiert
+    ok 1 - AC-19: Handy-Etappenkarten (F5) — Eintrag mit grund (\#3527–\#3530) und spec, Spec-Datei existiert
+      ---
+      duration_ms: 0.32995
+      type: 'test'
+      ...
+    # Subtest: AC-19: Ziehgriff Orte (feat_3007 AC-8) — Eintrag mit grund (\#3527–\#3530) und spec, Spec-Datei existiert
+    ok 2 - AC-19: Ziehgriff Orte (feat_3007 AC-8) — Eintrag mit grund (\#3527–\#3530) und spec, Spec-Datei existiert
+      ---
+      duration_ms: 0.20004
+      type: 'test'
+      ...
+    # Subtest: AC-19: Gelb-Token Kontrast (feat_2913_s3_bausteine AC-11) — Eintrag mit grund (\#3527–\#3530) und spec, Spec-Datei existiert
+    ok 3 - AC-19: Gelb-Token Kontrast (feat_2913_s3_bausteine AC-11) — Eintrag mit grund (\#3527–\#3530) und spec, Spec-Datei existiert
+      ---
+      duration_ms: 0.132161
+      type: 'test'
+      ...
+    # Subtest: AC-19: Ampel-Teilung (feat_2794 §4) — Eintrag mit grund (\#3527–\#3530) und spec, Spec-Datei existiert
+    ok 4 - AC-19: Ampel-Teilung (feat_2794 §4) — Eintrag mit grund (\#3527–\#3530) und spec, Spec-Datei existiert
+      ---
+      duration_ms: 0.16587
+      type: 'test'
+      ...
+    # Subtest: AC-19: Dringlichkeit „–“ (feat_2795 AC-17) — Eintrag mit grund (\#3527–\#3530) und spec, Spec-Datei existiert
+    ok 5 - AC-19: Dringlichkeit „–“ (feat_2795 AC-17) — Eintrag mit grund (\#3527–\#3530) und spec, Spec-Datei existiert
+      ---
+      duration_ms: 0.180591
+      type: 'test'
+      ...
+    # Subtest: AC-19: Region-Oberzeile (fix_3438 Punkt 2c) — Eintrag mit grund (\#3527–\#3530) und spec, Spec-Datei existiert
+    ok 6 - AC-19: Region-Oberzeile (fix_3438 Punkt 2c) — Eintrag mit grund (\#3527–\#3530) und spec, Spec-Datei existiert
+      ---
+      duration_ms: 0.10455
+      type: 'test'
+      ...
+    # Subtest: AC-19: Stift-Symbol — Eintrag mit grund (\#3527–\#3530) und spec, Spec-Datei existiert
+    ok 7 - AC-19: Stift-Symbol — Eintrag mit grund (\#3527–\#3530) und spec, Spec-Datei existiert
+      ---
+      duration_ms: 0.12103
+      type: 'test'
+      ...
+    1..7
+ok 21 - AC-19: Freigabe-Einträge des Pakets mit grund und existierender Spec
+  ---
+  duration_ms: 1.376172
+  type: 'suite'
+  ...
+1..21
+# tests 69
+# suites 21
+# pass 64
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7762.222855
