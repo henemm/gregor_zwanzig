@@ -1,3 +1,9 @@
+---
+spec_file: docs/specs/modules/feat_2799_s7a3b_nacht.md
+spec_sha256: 0e0ed6e0c9a9da1504178978c2673e95e0abe4b581f23ce9dbf5e937e2b95cae
+spec_frozen_sha256: bf2e4ff3dd2f5f81139230350ac64bcb5b6167bde1261e6f91e5c8a6a1d62ab9
+---
+
 # PO-Briefing: feat-2799-s7a3b-nacht
 
 - **Spec:** docs/specs/modules/feat_2799_s7a3b_nacht.md
