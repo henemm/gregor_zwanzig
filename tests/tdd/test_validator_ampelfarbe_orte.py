@@ -452,9 +452,10 @@ _TRIP_UNGUELTIG = {
     "kein json": "kein JSON (Expecting value: line 1 column 1 (char 0))",
     "[]": "kein nicht-leeres JSON-Objekt",
     "{}": "kein nicht-leeres JSON-Objekt",
-    '{"sunshine": {"1": [1]}}': (
-        "'sunshine' ist keine Ampel-Groesse ['temperature', 'wind', 'gust', 'precipitation', "
-        "'rain_probability', 'visibility', 'cloud_total', 'cloud_low', 'dewpoint']"),
+    # Groessenliste = Spaltenkonstante, die der alte Trip-Parser im Text nannte
+    # (``list(_AMPEL_SPALTEN)``, waechst mit neuen Spalten wie snow_depth #2799);
+    # das Textformat bleibt woertlich geprueft.
+    '{"sunshine": {"1": [1]}}': "'sunshine' ist keine Ampel-Groesse {groessen}",
     '{"wind": []}': "wind: erwartet ein Objekt Segment-ID -> Rohwerte je Stunde",
     '{"wind": {}}': "wind: erwartet ein Objekt Segment-ID -> Rohwerte je Stunde",
     '{"wind": {"x": [1]}}': "wind: Segment-ID 'x' ist nicht numerisch",
@@ -487,7 +488,8 @@ def test_ac5_trip_parser_ungueltige_eingaben_gleicher_fehlertext(bmv, text):
     bleibt beim Trip ungueltig)."""
     with pytest.raises(ValueError) as exc:
         bmv.ampel_werte_parsen(text)
-    assert str(exc.value) == _TRIP_UNGUELTIG[text]
+    erwartet = _TRIP_UNGUELTIG[text].replace("{groessen}", str(list(bmv._AMPEL_SPALTEN)))
+    assert str(exc.value) == erwartet
 
 
 # =========================================================================== #
@@ -528,6 +530,56 @@ def test_ac6_angehobene_oder_hoehere_farbe_besteht(esv):
     hoeher = aendere_stundenzelle(mail["html"], 2, 4, "Wind", toenung_auf(_TONE_CSS["orange"][0]))
     _ok, fehler = pruefe(esv, mail, html=hoeher, ampel_werte=rohwerte())
     assert not [f for f in farbmeldungen(fehler) if "'Wind'" in f], fehler
+
+
+#: Adversary F002: Windrichtung im Modus "gegenwind" -- Orte haben keine
+#: Fahrtrichtung, der Renderer hebt die Wind-Zelle mit Kompass NICHT an.
+AMPEL_GEGENWIND = {"template": "allgemein", "metrics": {
+    "wind": {"upper": {"yellow": 20, "orange": 25, "red": 60}},
+    "wind_direction": {"enabled": True, "modus": "gegenwind"}}}
+
+
+def test_ac6_gegenwind_modus_windstufe_ist_exakt_keine_untergrenze(esv):
+    """GIVEN die echte Roh-Mail mit Windrichtung im Modus "gegenwind" (Kompass
+    in der Wind-Zelle, keine Anhebung), Sulden 12:00 = 22 km/h -> gelb
+    WHEN die Toenung auf orange (ueber der Windstufe) gesetzt wird
+    THEN meldet der Validator "orange statt yellow" -- die Untergrenzen-Regel
+    (AC-6) gilt nur im Sektor-Modus, in dem der Renderer anhebt."""
+    mail = orte_mail("raw", ampel=AMPEL_GEGENWIND)
+    attrs, inhalt = stundenzelle(mail["html"], 2, 4, "Wind")
+    assert _text(inhalt) == "22 SW" and toenung(attrs) == "yellow", (
+        f"Vorbedingung: Kompass, nicht angehoben -- ist {_text(inhalt)!r}/{toenung(attrs)}")
+    ok, fehler = pruefe(esv, mail, ampel_werte=rohwerte())
+    assert ok and not farbmeldungen(fehler), fehler
+    hoeher = aendere_stundenzelle(mail["html"], 2, 4, "Wind", toenung_auf(_TONE_CSS["orange"][0]))
+    ok, fehler = pruefe(esv, mail, html=hoeher, ampel_werte=rohwerte())
+    treffer = [f for f in farbmeldungen(fehler) if "'Wind'" in f and nennt_ort(f, 2, "Sulden")
+               and re.search(r"\b12(:00)?\b", f)]
+    assert not ok and treffer, f"hoehere Farbe im Gegenwind-Modus besteht: {fehler}"
+    assert any("orange statt yellow" in t for t in treffer), treffer
+
+
+# =========================================================================== #
+# Adversary F003: Metrik ohne Grenzen -- keine Farbpruefung, kein Absturz
+# =========================================================================== #
+#: Abo-Ampel: Boeen ohne jede Grenze (``null`` = offen, ADR-0106).
+AMPEL_BOEEN_OFFEN = {"template": "allgemein", "metrics": {"gust": {"upper": None, "lower": None}}}
+
+
+def test_metrik_ohne_grenzen_wird_nicht_farbgeprueft(esv):
+    """GIVEN die echte Roh-Mail mit Boeen ohne Ampel-Grenzen (Zahlen, ungetoent)
+    WHEN der Validator prueft -- auch nachdem eine Boeen-Zelle rot getoent wurde
+    THEN gibt es keine Farbmeldung zu Boeen: ohne Grenze kein Soll (nie ein
+    Absturz an der fehlenden Stufenmenge)."""
+    mail = orte_mail("raw", ampel=AMPEL_BOEEN_OFFEN)
+    _a, inhalt = stundenzelle(mail["html"], 2, 2, "Gust")
+    assert re.search(r"\d", _text(inhalt)), f"Vorbedingung: Zahl in der Zelle, ist {inhalt!r}"
+    ok, fehler = pruefe(esv, mail, ampel_werte=rohwerte())
+    assert ok and not farbmeldungen(fehler), fehler
+    rot = aendere_stundenzelle(mail["html"], 2, 2, "Gust", toenung_auf(_TONE_CSS["red"][0]))
+    rot = aendere_uebersichtszelle(rot, "Böen", 2, toenung_auf(_TONE_CSS["red"][0]))
+    _ok, fehler = pruefe(esv, mail, html=rot, ampel_werte=rohwerte())
+    assert not [f for f in farbmeldungen(fehler) if "'Gust'" in f or "'Böen'" in f], fehler
 
 
 # =========================================================================== #
@@ -753,3 +805,44 @@ def test_ac11_eine_ausnahme_mehr_oder_ohne_issue_macht_rot(soll):
     assert any("Hoechststand" in b for b in ampel_ausnahmen_befunde(mehr, HOECHSTSTAND_AMPEL_AUSNAHMEN))
     ohne = {"x": {"stelle": "orte_stunden", "metrik": "wind", "issue": "folgt"}}
     assert any("Issue" in b for b in ampel_ausnahmen_befunde(ohne, HOECHSTSTAND_AMPEL_AUSNAHMEN + 1))
+
+
+# =========================================================================== #
+# Adversary F004: Vergleichstabelle -- erste Abweichung je Zeile (AC-2-Regel)
+# =========================================================================== #
+def test_uebersicht_je_zeile_nur_die_erste_abweichung(esv):
+    """GIVEN die echte Einfach-Mail, in der Boeen-Zeile der Vergleichstabelle
+    zeigen Ort 1 (Kronplatz) und Ort 2 (Sulden) eine falsche Punktfarbe
+    WHEN der Validator prueft
+    THEN steht genau eine Boeen-Meldung, und zwar fuer Ort 1."""
+    mail = orte_mail("simplified")
+    html = mail["html"]
+    for nr in (1, 2):
+        _a, inhalt = uebersichtszelle(html, "Böen", nr)
+        html = aendere_uebersichtszelle(html, "Böen", nr, punkt_auf(andere_stufe(punktstufe(inhalt))))
+    ok, fehler = pruefe(esv, mail, html=html, ampel_werte=rohwerte())
+    boeen = [f for f in fehler if "Ampelfarbe Vergleichstabelle" in f and "'Böen'" in f]
+    assert not ok and len(boeen) == 1, f"erwartet genau eine Boeen-Meldung: {boeen}"
+    assert nennt_ort(boeen[0], 1, "Kronplatz"), boeen
+
+
+# =========================================================================== #
+# Adversary F001: run_validation (IMAP-Weg) reicht --ampel-werte durch.
+# Nur der IMAP-Abruf wird durch die lokale echte Mail ersetzt (Modul-Attribut,
+# Muster #3232 ``_abruf_aus_datei``), alles andere ist der echte Code.
+# =========================================================================== #
+def test_run_validation_reicht_ampel_werte_durch(esv, monkeypatch):
+    """GIVEN die echte Einfach-Mail (Ampelpunkte ohne Zahl) als Ergebnis des
+    Mail-Abrufs und ihre Konfiguration
+    WHEN ``run_validation`` mit ``ampel_werte`` laeuft
+    THEN besteht sie ohne "Farbe nicht pruefbar"; ohne Rohwerte erscheint der
+    Befund (Gegenprobe: die Rohwerte erreichen die Pruefung)."""
+    mail = orte_mail("simplified")
+    msg = _msg(mail["subject"], mail["html"], mail["plain"], "compare", lang=mail["lang"])
+    assert callable(esv._fetch_latest_message)
+    monkeypatch.setattr(esv, "_fetch_latest_message", lambda *a, **kw: msg)
+    ok, fehler = esv.run_validation(3, lang="de", konfig=copy.deepcopy(mail["konfig"]),
+                                    ampel_werte=rohwerte())
+    assert ok and not farbmeldungen(fehler), fehler
+    ok, fehler = esv.run_validation(3, lang="de", konfig=copy.deepcopy(mail["konfig"]))
+    assert not ok and any("Farbe nicht pruefbar" in f for f in fehler), fehler

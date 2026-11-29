@@ -191,11 +191,13 @@ class _Staging:
                     return self._antwort(200, {})
                 if methode == "PUT" and re.fullmatch(r"/api/briefings/[^/]+/placements", pfad):
                     # wie BriefingPlacementsPutHandler: Rumpf = ganze Tabelle, nur eigenes Abo der Art
+                    # (kind=route: Trip, kind=vergleich: Compare-Preset, #3260 S1d2)
                     oid = pfad.split("/")[3]
-                    if (query.get("kind") or [""])[0] != "route" or oid not in n["trips"]:
+                    art = {"route": "trips", "vergleich": "presets"}.get((query.get("kind") or [""])[0])
+                    if art is None or oid not in n[art]:
                         return self._antwort(404, {"error": "not_found"})
-                    alt = n["trips"][oid]
-                    n["trips"][oid] = {**alt, "display_config": {
+                    alt = n[art][oid]
+                    n[art][oid] = {**alt, "display_config": {
                         **(alt.get("display_config") or {}), "placements": body}}
                     return self._antwort(200, {"placements": body})
                 for sammlung, praefix in (("trips", "/api/trips"), ("locations", "/api/locations"),
@@ -1277,7 +1279,11 @@ def test_compare_mit_konfig_uebergibt_preset_und_ortsnamen(staging):
     assert argv.index("--konfig") and "--orte" in argv and "--to-contains" in argv
     (preset,) = _posts(staging, "/api/compare/presets")
     (konfig,) = r.konfig
-    assert konfig["id"] and {**preset, "id": konfig["id"]} == konfig
+    # display_config setzt der --konfig-Modus nachtraeglich (Form Roh, #3260 S1d2)
+    assert konfig["id"] and {**preset, "id": konfig["id"]} == {
+        k: v for k, v in konfig.items() if k != "display_config"}
+    assert {(z.get("formats") or {}).get("hourly") for z in konfig["display_config"]["placements"]["rows"]} \
+        == {"raw"}
     assert r.orte == [{o["id"]: o["name"] for o in _posts(staging, "/api/locations")}]
     assert len(r.orte[0]) == 3
 

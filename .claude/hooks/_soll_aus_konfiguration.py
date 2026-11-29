@@ -1067,6 +1067,11 @@ def orte_soll(preset: dict, lang: str = "de", ortsnamen: dict | None = None) -> 
         "stunden_an": stunden_an,
         "stunden": stunden if stunden_an else [],
         "stunden_formen": _orte_stunden_formen(dc, stunden_ids),
+        # #3260 S1d2: Spalte des Stundenverlaufs -> Ampel-Groesse (Farbpruefung).
+        "stunden_ampel": {_REG[m].col_label: m for m in stunden_ids if m in _ORTE_AMPEL} if stunden_an else {},
+        # Wind-Zelle mit Kompass wird nur im Sektor-Modus angehoben (Orte haben
+        # keine Fahrtrichtung, ``zeilen_wert_kmh``; Vorlagen kennen nur "gegenwind").
+        "wind_hebt": _wind_modus(dc) == "sektoren",
         # #3155 (AC-12): Ausblick je Briefing aus der EINEN Regel;
         # ``ausblick_an`` = in irgendeinem Briefing, der Validator setzt es
         # je Briefing der Mail (``ausblick_im_briefing``).
@@ -1079,6 +1084,13 @@ def orte_soll(preset: dict, lang: str = "de", ortsnamen: dict | None = None) -> 
         "email_format": orte_email_format(preset),
         **_ortsfolge(ids_orte, ortsnamen),
     }
+
+
+def _wind_modus(dc: dict) -> object:
+    """``display_config.ampel.metrics.wind_direction.modus`` des Abos (#3228)."""
+    abo = dc.get("ampel") if isinstance(dc.get("ampel"), dict) else {}
+    e = (abo.get("metrics") or {}).get("wind_direction") if isinstance(abo.get("metrics"), dict) else None
+    return e.get("modus") if isinstance(e, dict) else None
 
 
 def orte_email_format(preset: dict) -> str:
@@ -1243,3 +1255,73 @@ def ampel_abweichung(grenzen: dict, mid: str, text: str, ist: str) -> str | None
         return None
     wert = float(re.search(r"-?\d+(?:\.\d+)?", text).group())
     return f"{ist} statt {ampel_stufe(grenzen, mid, wert)}"
+
+
+# --------------------------------------------------------------------------- #
+# Ampelfarbe je Zelle mit Rohwert (#3260 S1d2) -- Orte-Uebersicht und -Stundenverlauf
+# --------------------------------------------------------------------------- #
+#: AC-11: benannte Farb-Abweichungen des Renderers (Name -> ``stelle``
+#: ``orte_uebersicht|orte_stunden``, ``metrik``, ``issue`` "#N", optional ``ist``
+#: = geduldete Ist-Stufe). Das Soll bleibt unveraendert; die Zahl darf nur sinken.
+AMPEL_AUSNAHMEN: dict[str, dict] = {}
+HOECHSTSTAND_AMPEL_AUSNAHMEN = 0
+_NICHT_PRUEFBAR = ("kein Vergleichswert (Ampelpunkt ohne Zahl, kein Rohwert in --ampel-werte) "
+                   "-- Farbe nicht pruefbar")
+
+
+def ampel_werte_parsen(text: str, groessen, zusatz=(), name: str = "Segment",
+                       bereich: range | None = None) -> dict:
+    """``--ampel-werte`` frueh pruefen (Trip #3237, Orte #3260 S1d2): Groesse ->
+    ``<name>``-ID (Zahl-Text, mit ``bereich`` darin; oder ein Schluessel aus
+    ``zusatz``) -> Rohwerte (Zahl oder ``null``). ``ValueError`` mit Grund."""
+    try:
+        werte = json.loads(text)
+    except ValueError as exc:
+        raise ValueError(f"kein JSON ({exc})") from None
+    if not isinstance(werte, dict) or not werte:
+        raise ValueError("kein nicht-leeres JSON-Objekt")
+    for mid, eintraege in werte.items():
+        if mid not in groessen:
+            raise ValueError(f"'{mid}' ist keine Ampel-Groesse {list(groessen)}")
+        if not isinstance(eintraege, dict) or not eintraege:
+            raise ValueError(f"{mid}: erwartet ein Objekt {name}-ID -> Rohwerte je Stunde")
+        for sid, liste in eintraege.items():
+            if sid not in zusatz and not re.fullmatch(r"[0-9]+", sid):
+                raise ValueError(f"{mid}: {name}-ID '{sid}' ist nicht numerisch")
+            if sid not in zusatz and bereich is not None and int(sid) not in bereich:
+                raise ValueError(f"{mid}: {name}-ID '{sid}' ausserhalb {bereich.start}..{bereich.stop - 1}")
+            if not isinstance(liste, list) or not all(
+                    x is None or (isinstance(x, (int, float)) and not isinstance(x, bool)) for x in liste):
+                raise ValueError(f"{mid} {name} {sid}: Rohwerte sind keine Liste von Zahlen")
+    return werte
+
+
+def _ampel_geduldet(stelle: str, mid: str, ist: str) -> bool:
+    """AC-11: Ist-Stufe durch eine benannte Ausnahme (mit Issue) geduldet."""
+    return any(a.get("stelle") == stelle and a.get("metrik") == mid and a.get("ist", ist) == ist
+               for a in AMPEL_AUSNAHMEN.values())
+
+
+def ampel_zellbefund(grenzen: dict, mid: str, attrs: str, inhalt: str, roh=None, *,
+                     stelle: str, untergrenze: bool = False) -> str | None:
+    """Farbbefund einer HTML-Zelle; Vergleichswert: Zahl der Zelle, sonst
+    ``roh`` (``--ampel-werte``), sonst "Farbe nicht pruefbar" (nie still).
+    Symbol und leer/"–" tragen keinen Messwert. ``untergrenze`` (Wind mit
+    Kompass, ``_sev_mit_richtung``): eine hoehere Stufe als verlangt besteht."""
+    form = zellform(inhalt, True)
+    if form in (None, SYMBOL):
+        return None
+    ist = ampel_farbe(attrs, inhalt)
+    if form == ZAHL:
+        text = zelltext(inhalt, True)
+        erlaubt, wert = ampel_erlaubt(grenzen, mid, text), float(re.search(r"-?\d+(?:\.\d+)?", text).group())
+    elif roh is None:
+        return _NICHT_PRUEFBAR
+    else:
+        wert = float(roh)
+        erlaubt = None if ampel_stufe(grenzen, mid, wert) is None else {ampel_stufe(grenzen, mid, wert)}
+    if not erlaubt or ist in erlaubt or _ampel_geduldet(stelle, mid, ist):
+        return None
+    if untergrenze and ist in _STUFEN and _STUFEN.index(ist) >= min(_STUFEN.index(s) for s in erlaubt):
+        return None
+    return f"{ist} statt {'mindestens ' if untergrenze else ''}{ampel_stufe(grenzen, mid, wert)}"

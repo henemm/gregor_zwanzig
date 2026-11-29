@@ -1430,7 +1430,8 @@ def _soll_ausblick_name_orte(body: str, plain: str, lang: str, soll: dict) -> Li
     return fehler
 
 
-def pruefe_soll(msg, soll: dict, lang: str = "de", briefing: "str | None" = None) -> List[str]:
+def pruefe_soll(msg, soll: dict, lang: str = "de", briefing: "str | None" = None,
+                ampel_werte: "dict | None" = None) -> List[str]:
     """Issue #3047 AC-19/AC-20: Zeilenfolge der Vergleichstabelle, Ortsfolge,
     Spalten des Stundenverlaufs je Ort und Ausblick-Kopf, im HTML- UND im
     Klartext-Teil, gegen das Soll aus dem gespeicherten Preset. Reihenfolge nur
@@ -1477,7 +1478,8 @@ def pruefe_soll(msg, soll: dict, lang: str = "de", briefing: "str | None" = None
     fehler += _soll_stundenzeilen(stunden_alle, soll)
     fehler += _soll_darstellung_stunden(body, plain, lang, soll)
     fehler += _soll_hinweis_warnungen(body, plain, lang, soll)
-    fehler += _soll_zieltag(plain, lang, soll) + _soll_ampel_orte(body, lang, soll)
+    fehler += _soll_zieltag(plain, lang, soll) + _soll_ampel_orte(body, lang, soll, ampel_werte)
+    fehler += _soll_ampel_stunden(body, lang, soll, ampel_werte) if soll["stunden_an"] else []
     fehler += _soll_ortsabschnitte(plain, lang, soll, html[1], fehlerorte)
     nutzernamen = {*html[1], *(soll.get("orte") or []), soll.get("abo_name") or ""}
     fehler += _soll_bereichsname(body, plain, lang, len(html[1]), nutzernamen)
@@ -1610,19 +1612,25 @@ def _soll_zieltag(plain: str, lang: str, soll: dict) -> List[str]:
             f"(Slots laut Konfiguration; Morgen = Erstellungstag, Abend = Folgetag)"]
 
 
-def _soll_ampel_orte(body: str, lang: str, soll: dict) -> List[str]:
-    """#3047 B-L5: Toenung der Zahl-Zellen der Vergleichstabelle gegen die
-    Ampel-Grenzen (ADR-0106); erste Abweichung je Zeile."""
-    zeilen_soll, m = soll.get("ampel_zeilen") or {}, _soll_modul()
+def _roh_wert(roh: dict, mid: str, schluessel: str, i: int):
+    """Rohwert ``roh[mid][schluessel][i]`` aus ``--ampel-werte`` (``None`` = fehlt)."""
+    liste = (roh.get(mid) or {}).get(schluessel) or []
+    return liste[i] if 0 <= i < len(liste) else None
+
+
+def _soll_ampel_orte(body: str, lang: str, soll: dict, roh: "dict | None" = None) -> List[str]:
+    """#3047 B-L5, #3260 S1d2: Farbe jeder Ampel-Zelle der Vergleichstabelle
+    (Zahl-Zelle wie Ampelpunkt) gegen die Ampel-Grenzen (ADR-0106); Vergleichswert
+    Zahl der Zelle, sonst ``roh[mid]["uebersicht"][Ort-1]``; erste Abweichung je Zeile."""
+    zeilen_soll, m, roh = soll.get("ampel_zeilen") or {}, _soll_modul(), roh or {}
     inner, fehler = _uebersicht_html(body, lang) or "", []
     for r in _TR_RE.findall(inner)[1:]:
         zellen = re.findall(r"<t[hd]([^>]*)>(.*?)</t[hd]>", r, re.DOTALL)
         label = unescape(re.sub(r"<[^>]+>", "", zellen[0][1]).strip()) if zellen else ""
-        for i, (attrs, inhalt) in enumerate(zellen[1:] if label in zeilen_soll else [], start=1):
-            if m.zellform(inhalt, True) != m.ZAHL:
-                continue
-            diff = m.ampel_abweichung(soll["ampel"], zeilen_soll[label], m.zelltext(inhalt, True),
-                                      m.ampel_farbe(attrs, inhalt))
+        mid = zeilen_soll.get(label)
+        for i, (attrs, inhalt) in enumerate(zellen[1:] if mid else [], start=1):
+            diff = m.ampel_zellbefund(soll["ampel"], mid, attrs, inhalt, _roh_wert(roh, mid, "uebersicht", i - 1),
+                                      stelle="orte_uebersicht")
             if diff:
                 fehler.append(f"SOLL: Ampelfarbe Vergleichstabelle (HTML) '{label}' Ort {i}: {diff}")
                 break
@@ -1744,6 +1752,51 @@ def _soll_darstellung_stunden(body: str, plain: str, lang: str, soll: dict) -> L
                                       "Klartext", False))
 
 
+def _html_stunden_attrs(body: str, lang: str) -> List[tuple]:
+    """Je Ort (Nr ab 1 in Mail-Folge, Name) die Stundentabelle als
+    (Spaltenkoepfe ohne Zeit, Zeilen aus ``(attrs, inhalt)`` je Zelle)."""
+    tabellen, vorkommen = [], {}
+    for nr, name in enumerate(extract_locations(body, lang), start=1):
+        vorkommen[name] = vorkommen.get(name, -1) + 1
+        roh = _find_location_hour_table(body, name, vorkommen[name], lang, roh=True)
+        if roh is None:
+            continue
+        kopf = [unescape(re.sub(r"<[^>]+>", "", k)).strip()
+                for k in re.findall(r"<th[^>]*>(.*?)</th>", roh, re.DOTALL)][1:]
+        zeilen = [z for z in (re.findall(r"<td([^>]*)>(.*?)</td>", r, re.DOTALL)
+                              for r in _TR_RE.findall(roh)) if z]
+        tabellen.append((nr, unescape(name), kopf, zeilen))
+    return tabellen
+
+
+def _soll_ampel_stunden(body: str, lang: str, soll: dict, roh: "dict | None" = None) -> List[str]:
+    """#3260 S1d2 (AC-2/AC-6): Farbe jeder Ampel-Zelle des Orte-Stundenverlaufs
+    (HTML); Vergleichswert Zahl der Zelle, sonst ``roh[mid]["<Ort-Nr>"][j]``.
+    Wind mit Kompass im Sektor-Modus (``wind_hebt``): Windstufe ist Untergrenze
+    (Renderer hebt an, ``_sev_mit_richtung``; die genaue Stufe prueft ``--windrichtung``).
+    Erste Abweichung je Ort und Spalte."""
+    spalten, m, roh, fehler = soll.get("stunden_ampel") or {}, _soll_modul(), roh or {}, []
+    if not spalten:
+        return []
+    for nr, name, kopf, zeilen in _html_stunden_attrs(body, lang):
+        gemeldet = set()
+        for j, zellen in enumerate(zeilen):
+            stunde = re.sub(r"<[^>]+>", "", zellen[0][1]).strip()
+            for spalte, (attrs, inhalt) in zip(kopf, zellen[1:]):
+                if spalte not in spalten or spalte in gemeldet:
+                    continue
+                ohne = _ohne_richtung(spalte, inhalt, m)
+                diff = m.ampel_zellbefund(soll["ampel"], spalten[spalte], attrs, ohne,
+                                          _roh_wert(roh, spalten[spalte], str(nr), j),
+                                          stelle="orte_stunden",
+                                          untergrenze=ohne != inhalt and bool(soll.get("wind_hebt")))
+                if diff:
+                    gemeldet.add(spalte)
+                    fehler.append(f"SOLL: Ampelfarbe Stundenverlauf (HTML) Ort {nr} '{name}' "
+                                  f"{stunde}:00 '{spalte}': {diff}")
+    return fehler
+
+
 def _soll_stundenzeilen(stunden_alle: list, soll: dict) -> List[str]:
     """#3047 B-V4: jede Klartext-Stundenzeile (ab der zweiten; die erste prueft
     ``_soll_teil``) traegt die Spalten des Solls; erste Abweichung je Ort."""
@@ -1770,6 +1823,7 @@ def run_validation(
     konfig: "dict | None" = None,
     briefing: "str | None" = None,
     windrichtung: "dict | None" = None,
+    ampel_werte: "dict | None" = None,
 ) -> Tuple[bool, List[str]]:
     """Run all validations and return (success, errors).
 
@@ -1789,7 +1843,7 @@ def run_validation(
         return False, [f"FEHLER: E-Mail konnte nicht geladen werden: {e}"]
 
     return validate_message(msg, min_locations=min_locations, warnungen=warnungen, konfig=konfig,
-                            briefing=briefing, windrichtung=windrichtung)
+                            briefing=briefing, windrichtung=windrichtung, ampel_werte=ampel_werte)
 
 
 # Issue #2663: Schluessel, an denen die Sprache des Inhalts erkennbar ist.
@@ -1799,13 +1853,14 @@ _LANG_MARKER_KEYS = ["vergleich.zeile.amtliche_warnungen", "vergleich.stunden.ze
 def validate_message(
     msg, min_locations: int = 3, warnungen: "list | None" = None,
     konfig: "dict | None" = None, briefing: "str | None" = None,
-    windrichtung: "dict | None" = None,
+    windrichtung: "dict | None" = None, ampel_werte: "dict | None" = None,
 ) -> Tuple[bool, List[str]]:
     """Alle Pruefungen einer geparsten Compare-Mail in der Sprache ihres Kopfes
     ``X-GZ-Lang`` (Issue #2663). Fehlt der Kopf: Fehler (Pflicht seit A2 #2681).
     ``briefing`` (#3155, ``--briefing``): Morgen/Abend der Mail, sonst aus
     Slot bzw. Zieltag abgelesen; wirkt nur mit ``konfig``. ``windrichtung``
-    (#3228, ``--windrichtung``): Soll der Windrichtungs-Toenung je Ort."""
+    (#3228, ``--windrichtung``): Soll der Windrichtungs-Toenung je Ort.
+    ``ampel_werte`` (#3260 S1d2, ``--ampel-werte``): Rohwerte fuer Ampelpunkte ohne Zahl."""
     import _mail_lang  # lazy: Validator bleibt ohne Hilfsmodul ladbar (Log-Tests)
 
     try:
@@ -1843,7 +1898,7 @@ def validate_message(
     if windrichtung is not None:  # Issue #3228: nur mit --windrichtung
         all_errors.extend(pruefe_windrichtung_orte(body, windrichtung, lang))
     if soll is not None:  # Issue #3047: nur mit --konfig, sonst unveraendert
-        all_errors.extend(pruefe_soll(msg, soll, lang, briefing))
+        all_errors.extend(pruefe_soll(msg, soll, lang, briefing, ampel_werte))
     all_errors = format_fehler + all_errors
 
     return len(all_errors) == 0, all_errors
@@ -1961,6 +2016,25 @@ def _min_orte(gesetzt: "int | None", konfig: "dict | None") -> int:
     return min(3, len([i for i in preset.get("location_ids") or [] if isinstance(i, str)]))
 
 
+def _ampel_werte_aus_cli(text: "str | None", konfig: "dict | None") -> "dict | None":
+    """#3260 S1d2 (AC-4): ``--ampel-werte`` frueh pruefen -- Exit 2 bei
+    ungueltiger Angabe oder ohne ``--konfig`` (ohne Soll wirkungslos, nie still)."""
+    if text is None:
+        return None
+    if konfig is None:
+        print("FEHLER: --ampel-werte nur zusammen mit --konfig")
+        sys.exit(2)
+    m = _soll_modul()
+    preset = konfig["preset"] if isinstance(konfig.get("preset"), dict) else konfig
+    orte = len([i for i in preset.get("location_ids") or [] if isinstance(i, str)])
+    try:
+        return m.ampel_werte_parsen(text, tuple(sorted(m._ORTE_AMPEL)), zusatz=("uebersicht",),
+                                    name="Ort", bereich=range(1, orte + 1))
+    except ValueError as exc:
+        print(f"FEHLER: --ampel-werte ungueltig: {exc}")
+        sys.exit(2)
+
+
 def main():
     parser = argparse.ArgumentParser(description="E-Mail Spec v4.0 Validator")
     parser.add_argument(
@@ -2043,6 +2117,13 @@ def main():
         help="Soll der Windrichtungs-Toenung je Ort (Ausgabe 'Soll Windrichtung' "
              "von scripts/send_gate_test_mails.py, #3228)",
     )
+    parser.add_argument(
+        "--ampel-werte",
+        metavar="JSON",
+        default=None,
+        help="Rohwerte zur --konfig fuer Ampelpunkte ohne Zahl (#3260 S1d2): "
+             "{\"<Groesse>\": {\"uebersicht\": [Wert je Ort], \"<Ort-Nr>\": [Wert je Stundenzeile]}}",
+    )
     _e2e_paths.sprach_argumente(parser)
     args = parser.parse_args()
 
@@ -2119,6 +2200,7 @@ def main():
         except ValueError as exc:
             print(f"FEHLER: --windrichtung ungueltig: {exc}")
             sys.exit(2)
+    ampel_werte = _ampel_werte_aus_cli(args.ampel_werte, konfig)
     if args.eml:
         # Issue #2663: Mail aus Datei statt IMAP (Fixtures ohne Netz pruefbar).
         try:
@@ -2128,7 +2210,7 @@ def main():
             sys.exit(2)
         success, errors = validate_message(msg, args.min_locations, warnungen=warnungen,
                                            konfig=konfig, briefing=args.briefing,
-                                           windrichtung=windrichtung)
+                                           windrichtung=windrichtung, ampel_werte=ampel_werte)
         # #2681: --lang/--to-contains gelten auch fuer die Datei.
         auswahl = _e2e_paths.eml_auswahl_fehler(msg, args.lang, args.to_contains)
         success, errors = success and not auswahl, auswahl + errors
@@ -2144,6 +2226,7 @@ def main():
             konfig=konfig,
             briefing=args.briefing,
             windrichtung=windrichtung,
+            ampel_werte=ampel_werte,
         )
     for hinweis in warnungen:
         print(f"WARNUNG: {hinweis}", file=sys.stderr)
