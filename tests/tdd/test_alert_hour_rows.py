@@ -938,6 +938,9 @@ def test_ac9_summe_bleibt_in_der_kopfzeile_zeilen_zeigen_stundenwerte():
     msg = _trip_msg(fx, fm=modes(RAW))
     _html, plain = render_email(msg)
     assert _rows(plain) == erwartet
+    # Literales Orakel (Issue #3556 Fixloop 2, Befund 2): deutsches Dezimalkomma,
+    # unabhaengig vom Komma-Ersatz in ``_cell``.
+    assert [r for _t, r in _rows(plain)] == ["0,4 → 1,1", "0,4 → 2,3", "0,4 → 7,4"]
     summe_neu = _val(msg.events[0], 10.8)
     kopf = "\n".join(ln for ln in plain.splitlines() if not _ROW.match(ln))
     assert summe_neu in kopf, f"Summe {summe_neu!r} fehlt in der Kopfzeile: {kopf!r}"

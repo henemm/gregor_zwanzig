@@ -156,7 +156,8 @@ def _puffer_je_rang(ampel: dict, feld: AmpelFeld) -> dict[int, tuple[float, floa
 def _rang_hyst(ampel: dict, feld: AmpelFeld, wert: float, rang_ref: int, rang_roh: int) -> int:
     """Rang des Neuwerts relativ zum Bezugsrang (Hysterese, Issue #3556 D5):
     ein hoeherer Rang gilt erst jenseits ``Schwelle + Puffer``, ein bisheriger
-    bleibt bis jenseits ``Schwelle − Puffer``; „unten" (niedriger = schlimmer)
+    (und jede Zwischenstufe beim Rueckgang) bleibt bis jenseits
+    ``Schwelle − Puffer``; „unten" (niedriger = schlimmer)
     gespiegelt. Gewitter (Stufen) und Puffer 0 bleiben beim Rohrang."""
     if feld.seite == "stufe" or feld.puffer <= 0 or rang_roh == rang_ref:
         return rang_roh
@@ -168,9 +169,10 @@ def _rang_hyst(ampel: dict, feld: AmpelFeld, wert: float, rang_ref: int, rang_ro
             if s is not None and (wert >= s + p if oben else wert <= s - p):
                 return r
         return rang_ref
-    s, p = tabelle.get(rang_ref, (None, 0.0))
-    if s is not None and (wert >= s - p if oben else wert <= s + p):
-        return rang_ref
+    for r in range(rang_ref, rang_roh, -1):  # Rueckgang: Puffer je Zwischenstufe
+        s, p = tabelle.get(r, (None, 0.0))
+        if s is not None and (wert >= s - p if oben else wert <= s + p):
+            return r
     return rang_roh
 
 

@@ -386,6 +386,97 @@ def test_fix1_gepufferter_rang_steht_in_der_zugestellten_mail():
         clean_compare_user(uid)
 
 
+# ════════════ AC-2/AC-3/AC-5 — mehrstufiger Rueckgang: Zwischenstufe gepuffert ═
+# Fixloop 2 (/60-validate Befund 1): beim Rueckgang ueber mehrere Stufen gilt
+# der Puffer jeder Zwischenstufe, nicht nur der des Bezugsrangs (Spec D5).
+
+def _rot_gemerkt(field: str, bezug: float) -> dict:
+    return {f"{field}:{PUNKT}": {"last_reported_value": bezug}}
+
+
+def test_fix2_rueckgang_von_rot_bleibt_im_puffer_der_orange_stufe():
+    """Befund 1 GIVEN Niederschlag 1/5/10 mm, Puffer 0,5, „Alarm ab orange",
+    zuletzt gemeldet rot (12 mm) / WHEN der Wert auf 4,8 mm faellt (roh gelb,
+    aber nicht unter 5 − 0,5) / THEN kein Ereignis: der Rang bleibt orange,
+    rot -> orange ist bei „ab orange" keine Entwarnung.
+
+    RED vor Fix: Entwarnung rot -> gelb."""
+    chs = _changes("precip_sum_mm", 4.0, 4.8, _allg(), _rot_gemerkt("precip_sum_mm", 12.0))
+    assert chs == [], [(c.art, c.stufe_von, c.stufe_bis) for c in chs]
+
+
+def test_fix2_rueckgang_von_rot_unter_den_puffer_entwarnt_auf_gelb():
+    """Befund 1 GIVEN wie oben, zuletzt gemeldet rot (12 mm) / WHEN 4,4 mm
+    (unter 5 − 0,5) / THEN genau eine Entwarnung rot -> gelb mit 12,0/4,4."""
+    chs = _changes("precip_sum_mm", 4.0, 4.4, _allg(), _rot_gemerkt("precip_sum_mm", 12.0))
+    assert [(c.art, c.stufe_von, c.stufe_bis, c.old_value, c.new_value) for c in chs] == [
+        ("entwarnung", "red", "yellow", 12.0, 4.4)], chs
+
+
+@pytest.mark.parametrize("neu,erwartet", [
+    (4.5, []),                                         # genau 5 − 0,5 -> bleibt orange
+    (4.49, [("entwarnung", "red", "yellow", 12.0, 4.49)]),  # knapp darunter -> Entwarnung
+])
+def test_fix2_rueckgang_von_rot_genau_auf_der_puffergrenze(neu, erwartet):
+    """F004 Grenzwert GIVEN Niederschlag 1/5/10 mm, Puffer 0,5, „Alarm ab
+    orange", zuletzt gemeldet rot (12 mm) / WHEN der Wert genau auf 4,5 mm
+    (= 5 − 0,5) bzw. auf 4,49 mm faellt / THEN 4,5 kein Ereignis (die
+    Orange-Stufe gilt einschliesslich ``Schwelle − Puffer``), 4,49 genau eine
+    Entwarnung rot -> gelb."""
+    chs = _changes("precip_sum_mm", 4.0, neu, _allg(), _rot_gemerkt("precip_sum_mm", 12.0))
+    assert [(c.art, c.stufe_von, c.stufe_bis, c.old_value, c.new_value) for c in chs] == (
+        erwartet), chs
+
+
+@pytest.mark.parametrize("neu,erwartet", [
+    (-4.1, []),                                  # innerhalb −5 + 1 -> bleibt orange
+    (-3.9, [("entwarnung", "red", "yellow")]),    # jenseits -> Entwarnung auf gelb
+])
+def test_fix2_tmin_rueckgang_von_rot_gespiegelt(neu, erwartet):
+    """Befund 1 gespiegelt (unten) GIVEN Tmin 0/−5/−15 °C, Puffer 1, „Alarm ab
+    orange", zuletzt gemeldet rot (−20 °C) / WHEN −4,1 (waermer als −5, aber
+    nicht waermer als −4) bzw. −3,9 / THEN −4,1 kein Ereignis (bleibt orange),
+    −3,9 Entwarnung rot -> gelb.
+
+    RED vor Fix: −4,1 entwarnt schon rot -> gelb."""
+    chs = _changes("temp_min_c", -4.0, neu, _allg(), _rot_gemerkt("temp_min_c", -20.0))
+    assert [(c.art, c.stufe_von, c.stufe_bis) for c in chs] == erwartet, chs
+
+
+def test_fix2_engine_rueckgang_von_rot_im_orange_puffer_kein_alarm():
+    """Befund 1 im Engine-Pfad GIVEN ``DeviationAlertEngine``, Anker 4,0, zuletzt
+    gemeldet 12,0 (rot) / WHEN 4,8 / THEN kein Alarm, Grund
+    ``no_significant_changes``.
+
+    RED vor Fix: Entwarnung rot -> gelb wird ausgeloest."""
+    res = _engine("precip_sum_mm", 4.0, 4.8, _allg(), _rot_gemerkt("precip_sum_mm", 12.0))
+    assert (res.triggered, res.suppressed_reason) == (False, "no_significant_changes"), (
+        res.triggered, res.suppressed_reason, res.changes)
+
+
+@pytest.mark.parametrize("neu,mails_erwartet", [(4.8, 0), (4.4, 1)])
+def test_fix2_trip_versand_rueckgang_von_rot_mailt_erst_unter_dem_puffer(neu, mails_erwartet):
+    """Befund 1 dort, wo es wirkt (Trip-Versand ``TripAlertService``) GIVEN
+    Anker 4,0 mm, „Alarm ab orange", persistiertes Melde-Gedaechtnis „zuletzt
+    gemeldet 12,0 mm" (rot; Ereignisfenster der Verschaerfung abgelaufen) /
+    WHEN die Prognose 4,8 bzw. 4,4 mm bringt / THEN 4,8 stellt keine Mail zu,
+    4,4 genau eine Entwarnung „von rot auf gelb".
+
+    RED vor Fix: 4,8 stellt bereits die Entwarnung zu."""
+    from services.alert_state import AlertStateService
+    from tests.tdd.test_alarm_folgt_ampel_stufenwechsel import _trip, _trip_lauf, _uid
+
+    tag = int(neu * 10)
+    uid = _uid(f"3556-fix2-{tag}")
+    trip = _trip(f"trip-3556-fix2-{tag}", alarm_ab={"precipitation": "orange"},
+                 metrics=("precipitation",))
+    AlertStateService(user_id=uid).save(trip.id, _rot_gemerkt("precip_sum_mm", 12.0))
+    mails = _trip_lauf(uid, trip, {"precip_sum_mm": 4.0}, {"precip_sum_mm": neu})
+    assert len(mails) == mails_erwartet, [s for s, _ in mails]
+    if mails:
+        assert "von rot auf gelb zurückgegangen" in str(mails[0][1]), mails[0][1]
+
+
 # ════════════ AC-7 — Unterdrueckungsgrund-Lauf erbt den Puffer ════════════════
 
 @pytest.mark.parametrize("neu", [5.0, 4.95])
@@ -490,6 +581,21 @@ def test_ac9_sms_und_premium_sms_token_mit_einer_dezimalstelle():
     for limit in (140, 153):
         sms = render_sms(msg, limit=limit)
         assert "R4.6->5.4" in sms, (limit, sms)
+
+
+def test_fix2_englische_sms_und_premium_sms_token_mit_dezimalpunkt():
+    """Befund 3 / AC-9 auf Englisch GIVEN Niederschlag 4,6 -> 5,4 mm, Nutzer
+    ``language=en`` / WHEN die Kanaltexte gerendert werden (SMS-Text, den der
+    Alarmversand auch als Premium-SMS sendet) und die SMS mit Premium-Grenze
+    153 / THEN steht der Token „R4.6->5.4" (Punkt), nie „4,6"."""
+    from output.renderers.alert.render import render_sms
+    from services.alert_channel_texts import render_channel_texts
+
+    msg = _msg(_event("precipitation", 4.6, 5.4))
+    sms_en = render_channel_texts(msg, lang="en").sms_body
+    for text in (sms_en, render_sms(msg, limit=153)):
+        assert "R4.6->5.4" in text, text
+        assert "4,6" not in text and "5,4" not in text, text
 
 
 def test_ac9_ortsvergleich_token_mit_einer_dezimalstelle():

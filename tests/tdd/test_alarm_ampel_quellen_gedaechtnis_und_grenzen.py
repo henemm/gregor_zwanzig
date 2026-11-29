@@ -101,7 +101,9 @@ _QUELLEN = [
     ("wind", "wind_max_kmh", 40.0, 55.0, "gelb", "orange", "increase"),
     ("fresh_snow", "snow_new_sum_cm", 15.0, 25.0, "gelb", "orange", "increase"),
     ("visibility", "visibility_min_m", 3000.0, 800.0, "grün", "orange", "decrease"),
-    ("uv_index", "uv_index_max", 2.0, 7.0, "grün", "orange", "increase"),
+    # Issue #3556 D5: Ankerwert 1 statt 2 -- 2 laege im Puffer der Gelb-Schwelle
+    # (3 − 1), die Entwarnung 7 -> 2 endete dort auf gelb statt gruen.
+    ("uv_index", "uv_index_max", 1.0, 7.0, "grün", "orange", "increase"),
 ]
 
 
@@ -266,7 +268,9 @@ def test_f103_zuletzt_gemeldet_null_grad_ist_der_bezug():
     trip = _trip("trip-0c", alarm_ab={"temperature": "orange"}, metrics=("temperature",))
     anker = {"temp_min_c": -7.0}
     erst = _trip_lauf(uid, trip, anker, {"temp_min_c": 0.0})
-    assert erst and "von orange auf grün zurückgegangen" in erst[-1][1], erst
+    # Issue #3556 D5: 0,0 liegt im Puffer der Gelb-Schwelle (0 + 1), daher
+    # endet die Entwarnung auf gelb; Gegenstand hier ist der Bezug 0,0.
+    assert erst and "von orange auf gelb zurückgegangen" in erst[-1][1], erst
     assert _trip_lauf(uid, trip, anker, {"temp_min_c": 0.0}) == []
     assert len(_alarm_eintraege(uid)) == 1, _alarm_eintraege(uid)
 
