@@ -262,6 +262,25 @@ def _ampel_rohwerte() -> list[str]:
                                          for g, feld in _AMPEL_FELDER.items()})]
 
 
+def _orte_ampel_rohwerte(orte=("golden-2", "golden-0", "golden-1")) -> list[str]:
+    """#3260 S1d2: Pruefdaten ``--ampel-werte`` der Orte-Mail -- Tageswert je Ort
+    (``uebersicht``) und Stundenwert je Ort-Nr, aus derselben Fixture
+    (``build_result``), aus der ``_orte_eml`` die Mail baut. Ampelpunkte ohne
+    Zahl sind sonst nicht pruefbar."""
+    from tests.helpers.vergleichs_mail_fixture import build_result
+
+    je_ort = {lr.location.id: lr for lr in build_result(mit_fehlerort=False).locations}
+    tag = {"wind": lambda lr: lr.wind_max, "gust": lambda lr: lr.gust_max,
+           "precipitation": lambda lr: round(sum(dp.precip_1h_mm for dp in lr.hourly_data), 3),
+           "rain_probability": lambda lr: max(dp.pop_pct for dp in lr.hourly_data)}
+    roh = {}
+    for g, feld in _AMPEL_FELDER.items():
+        roh[g] = {"uebersicht": [tag[g](je_ort[o]) for o in orte]}
+        roh[g].update({str(nr): [getattr(dp, feld) for dp in je_ort[o].hourly_data]
+                       for nr, o in enumerate(orte, start=1)})
+    return ["--ampel-werte", json.dumps(roh)]
+
+
 # --------------------------------------------------------------------------- #
 # Trip (briefing_mail_validator)
 # --------------------------------------------------------------------------- #
@@ -917,7 +936,8 @@ def test_orte_einfach_zeilen_kein_format_fehler(monkeypatch, tmp_path):
     mit ``--konfig`` kein FORMAT-Fehler. Ohne ``--konfig`` (unbekannt) und gegen
     eine Roh-Konfiguration bleibt die Zahlform Pflicht."""
     eml = _orte_eml(monkeypatch, _orte_einfach())
-    code, aus = _lauf(tmp_path, ORTE, eml, "--konfig", _orte_konfig(tmp_path, _orte_einfach(), "n4"))
+    code, aus = _lauf(tmp_path, ORTE, eml, "--konfig", _orte_konfig(tmp_path, _orte_einfach(), "n4"),
+                      *_orte_ampel_rohwerte())
     assert code == 0, aus
     code, aus = _lauf(tmp_path, ORTE, eml, "--konfig", _orte_konfig(tmp_path, _orte_einfach("raw"), "n4r"))
     assert code == 1 and "FORMAT: 'Wind'" in aus, aus
@@ -1593,7 +1613,7 @@ def orte_darstellung_mail(monkeypatch, tmp_path):
 
 def test_r7_orte_vergleich_roh_einfach_positiv(tmp_path, orte_darstellung_mail):
     eml, konfig = orte_darstellung_mail
-    code, aus = _lauf(tmp_path, ORTE, eml, "--konfig", konfig)
+    code, aus = _lauf(tmp_path, ORTE, eml, "--konfig", konfig, *_orte_ampel_rohwerte())
     assert code == 0, aus
 
 

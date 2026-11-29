@@ -207,10 +207,15 @@ def _msg(subject: str, html: str, plain: str, mail_type: str, mail_format: str |
 
 def pruefe_orte(esv, mail: dict, *, html: str | None = None, plain: str | None = None,
                 konfig: dict | None = None) -> tuple[bool, list[str]]:
+    """Alle Meldungen ausser der Ampelfarbe: die Farbe (mit ``--ampel-werte``)
+    prueft ``test_validator_ampelfarbe_orte.py`` (#3260 S1d2); hier geht es um
+    die Form je Zelle (wie ``pruefe_trip``)."""
     msg = _msg(mail["subject"], html if html is not None else mail["html"],
                plain if plain is not None else mail["plain"], "compare",
                lang=mail.get("lang", "de"))
-    return esv.validate_message(msg, konfig=copy.deepcopy(konfig or mail["konfig"]))
+    _ok, fehler = esv.validate_message(msg, konfig=copy.deepcopy(konfig or mail["konfig"]))
+    fehler = [f for f in fehler if not f.startswith("SOLL: Ampelfarbe")]
+    return not fehler, fehler
 
 
 def pruefe_trip(bmv, soll, mail: dict, *, html: str | None = None,

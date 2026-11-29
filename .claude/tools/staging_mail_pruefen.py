@@ -213,10 +213,11 @@ class MailApi(pw.StagingApi):
             raise StagingFehler(f"GET /api/{sammlung}/... ohne Objekt")
         return antwort
 
-    def setze_placements(self, trip_id: str, placements: dict) -> None:
-        """Ganze Tabelle "Was steht wo" des Trips speichern (PUT, Rumpf = Tabelle)."""
-        self._rufe("PUT", f"{self._basis}/api/briefings/{quote(trip_id, safe='')}/placements?kind=route",
-                   placements)
+    def setze_placements(self, trip_id: str, placements: dict, kind: str = "route") -> None:
+        """Ganze Tabelle "Was steht wo" speichern (PUT, Rumpf = Tabelle); ``kind``
+        ``route`` (Trip) bzw. ``vergleich`` (Compare-Preset, #3260 S1d2)."""
+        self._rufe("PUT", f"{self._basis}/api/briefings/{quote(trip_id, safe='')}/placements"
+                          f"?kind={quote(kind, safe='')}", placements)
 
     def loesche_ort(self, ort_id: str) -> None:
         self._rufe("DELETE", f"{self._basis}/api/locations/{quote(ort_id, safe='')}")
@@ -272,8 +273,8 @@ class EnMailApi(MailApi):
 # Lauf
 # ---------------------------------------------------------------------------
 
-def mit_form_roh(placements) -> dict:
-    """Tabelle mit E-Mail-Form Roh fuer die Ampel-Groessen; alles andere bleibt (Merge).
+def mit_form_roh(placements, stellen=("email",)) -> dict:
+    """Tabelle mit Form Roh an ``stellen`` fuer die Ampel-Groessen; alles andere bleibt (Merge).
     Ampelpunkt ohne Zahl ist im Staging-Nachweis nicht pruefbar (#3037 AC-1, Regel #3237)."""
     tabelle = json.loads(json.dumps(placements)) if isinstance(placements, dict) else {"version": 1}
     zeilen = tabelle.get("rows") if isinstance(tabelle.get("rows"), list) else []
@@ -283,7 +284,7 @@ def mit_form_roh(placements) -> dict:
             zeile = {"metric_id": mid}
             zeilen.append(zeile)
         formen = zeile.get("formats") if isinstance(zeile.get("formats"), dict) else {}
-        zeile["formats"] = {**formen, "email": "raw"}
+        zeile["formats"] = {**formen, **{stelle: "raw" for stelle in stellen}}
     tabelle["rows"] = zeilen
     return tabelle
 
@@ -298,7 +299,7 @@ def _bereite_trip(api, tag, heute, angelegt, email_format, konfig=False) -> tupl
     return trip["id"], trip["name"]
 
 
-def _bereite_compare(api, tag, angelegt, orte_anzahl=3) -> tuple[str, str]:
+def _bereite_compare(api, tag, angelegt, orte_anzahl=3, konfig=False) -> tuple[str, str]:
     ids = []
     for ort in baue_orte(tag, orte_anzahl):
         ids.append(api.lege_ort_an(ort))
@@ -306,6 +307,10 @@ def _bereite_compare(api, tag, angelegt, orte_anzahl=3) -> tuple[str, str]:
     preset = baue_preset(tag, ids)
     preset_id = api.lege_preset_an(preset)
     angelegt["preset"].append(preset_id)
+    if konfig:  # #3260 S1d2: Read-Modify-Write, Roh-Form fuer Vergleichstabelle und Stundenverlauf
+        dc = api.lies_objekt("compare", preset_id).get("display_config") or {}
+        api.setze_placements(preset_id, mit_form_roh(dc.get("placements"), stellen=("email", "hourly")),
+                             kind="vergleich")
     return preset_id, preset["name"]
 
 
@@ -352,7 +357,7 @@ def _fahre_pfad(pfad, *, api, runner, tag, report_type, heute, angelegt, email_f
         if pfad == "trip":
             oid, betreff = _bereite_trip(api, tag, heute, angelegt, email_format, konfig)
         else:
-            oid, betreff = _bereite_compare(api, tag, angelegt, orte_anzahl)
+            oid, betreff = _bereite_compare(api, tag, angelegt, orte_anzahl, konfig)
     except (StagingFehler, OSError) as exc:
         print(f"FAIL {pfad}: Anlegen gescheitert - {exc}", file=sys.stderr)
         return ("umgebung", None)

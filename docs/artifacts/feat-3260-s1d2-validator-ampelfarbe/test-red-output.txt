@@ -1,0 +1,1078 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.6.0
+rootdir: /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman
+configfile: pyproject.toml
+plugins: socket-0.8.0, xdist-3.8.0, timeout-2.4.0, anyio-4.14.2
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+collected 48 items
+
+tests/tdd/test_validator_ampelfarbe_orte.py FFFFFFFFFFFFFFFFFFFF........ [ 58%]
+........FFFFFFFFF.FF                                                     [100%]
+
+=================================== FAILURES ===================================
+______ test_ac1_unveraenderte_einfach_mail_mit_rohwerten_ohne_farbbefund _______
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+
+    def test_ac1_unveraenderte_einfach_mail_mit_rohwerten_ohne_farbbefund(esv):
+        """GIVEN die echte Orte-Mail Einfach (Ampelpunkte in Uebersicht und
+        Stundenverlauf) und passende Rohwerte
+        WHEN der Validator mit --konfig und --ampel-werte prueft
+        THEN besteht sie ohne jede Farb-Meldung (Gegenprobe zu AC-1)."""
+>       ok, fehler = pruefe(esv, orte_mail("simplified"), ampel_werte=rohwerte())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_validator_ampelfarbe_orte.py:287: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mail = {'html': '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=devi...t an alle Kanäle senden\n\n---\nGregor Zwanzig', 'subject': 'Orte: Katalog Orte Basis (29.10.2026)', 'lang': 'de', ...}
+html = None, konfig = None
+ampel_werte = {'wind': {'uebersicht': [26.0, 26.0, 26.0], '1': [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, ...], '2': [18.0, 19.0, 20.0, 21..., 70, 70], '1': [15, 15, 15, 15, 15, 70, ...], '2': [15, 15, 15, 15, 15, 70, ...], '3': [15, 15, 15, 15, 15, 70, ...]}}
+
+    def pruefe(esv, mail: dict, *, html: str | None = None, konfig: dict | None = None,
+               ampel_werte: dict | None = None) -> tuple[bool, list[str]]:
+        """Echter Validator an der echten Mail; ``ampel_werte`` wie ``--ampel-werte``."""
+        kw = {}
+        if ampel_werte is not None:
+            if "ampel_werte" not in inspect.signature(esv.validate_message).parameters:
+>               pytest.fail("email_spec_validator.validate_message nimmt keine Rohwerte an "
+                            "(ampel_werte / --ampel-werte fehlt)")
+E               Failed: email_spec_validator.validate_message nimmt keine Rohwerte an (ampel_werte / --ampel-werte fehlt)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:169: Failed
+___ test_ac1_falsche_punktfarbe_in_der_uebersicht_macht_validator_rot[wind] ____
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mid = 'wind'
+
+    @pytest.mark.parametrize("mid", AMPEL4)
+    def test_ac1_falsche_punktfarbe_in_der_uebersicht_macht_validator_rot(esv, mid):
+        """GIVEN die echte Orte-Mail Einfach mit Ampelpunkt in der Uebersichtszeile
+        WHEN der Punkt von Ort 2 (Sulden) eine andere Stufenfarbe zeigt als die
+        Abo-Ampel fuer den Rohwert verlangt
+        THEN meldet der Validator einen Fehler mit Zeile, Ort und Soll-Stufe
+        (heute: reiner Ampelpunkt wird still uebersprungen -> gruen)."""
+        mail, label = orte_mail("simplified"), UEBERSICHT_LABEL[mid]
+        _attrs, inhalt = uebersichtszelle(mail["html"], label, 2)
+        richtig = punktstufe(inhalt)
+        falsch = aendere_uebersichtszelle(mail["html"], label, 2, punkt_auf(andere_stufe(richtig)))
+>       ok, fehler = pruefe(esv, mail, html=falsch, ampel_werte=rohwerte())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_validator_ampelfarbe_orte.py:302: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mail = {'html': '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=devi...t an alle Kanäle senden\n\n---\nGregor Zwanzig', 'subject': 'Orte: Katalog Orte Basis (29.10.2026)', 'lang': 'de', ...}
+html = '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,...4px 14px;line-height:1.5;"><div>Orte</div><div style="color:#b5b1a6;">Open-Meteo</div></div>\n</div>\n</body>\n</html>'
+konfig = None
+ampel_werte = {'wind': {'uebersicht': [26.0, 26.0, 26.0], '1': [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, ...], '2': [18.0, 19.0, 20.0, 21..., 70, 70], '1': [15, 15, 15, 15, 15, 70, ...], '2': [15, 15, 15, 15, 15, 70, ...], '3': [15, 15, 15, 15, 15, 70, ...]}}
+
+    def pruefe(esv, mail: dict, *, html: str | None = None, konfig: dict | None = None,
+               ampel_werte: dict | None = None) -> tuple[bool, list[str]]:
+        """Echter Validator an der echten Mail; ``ampel_werte`` wie ``--ampel-werte``."""
+        kw = {}
+        if ampel_werte is not None:
+            if "ampel_werte" not in inspect.signature(esv.validate_message).parameters:
+>               pytest.fail("email_spec_validator.validate_message nimmt keine Rohwerte an "
+                            "(ampel_werte / --ampel-werte fehlt)")
+E               Failed: email_spec_validator.validate_message nimmt keine Rohwerte an (ampel_werte / --ampel-werte fehlt)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:169: Failed
+___ test_ac1_falsche_punktfarbe_in_der_uebersicht_macht_validator_rot[gust] ____
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mid = 'gust'
+
+    @pytest.mark.parametrize("mid", AMPEL4)
+    def test_ac1_falsche_punktfarbe_in_der_uebersicht_macht_validator_rot(esv, mid):
+        """GIVEN die echte Orte-Mail Einfach mit Ampelpunkt in der Uebersichtszeile
+        WHEN der Punkt von Ort 2 (Sulden) eine andere Stufenfarbe zeigt als die
+        Abo-Ampel fuer den Rohwert verlangt
+        THEN meldet der Validator einen Fehler mit Zeile, Ort und Soll-Stufe
+        (heute: reiner Ampelpunkt wird still uebersprungen -> gruen)."""
+        mail, label = orte_mail("simplified"), UEBERSICHT_LABEL[mid]
+        _attrs, inhalt = uebersichtszelle(mail["html"], label, 2)
+        richtig = punktstufe(inhalt)
+        falsch = aendere_uebersichtszelle(mail["html"], label, 2, punkt_auf(andere_stufe(richtig)))
+>       ok, fehler = pruefe(esv, mail, html=falsch, ampel_werte=rohwerte())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_validator_ampelfarbe_orte.py:302: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mail = {'html': '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=devi...t an alle Kanäle senden\n\n---\nGregor Zwanzig', 'subject': 'Orte: Katalog Orte Basis (29.10.2026)', 'lang': 'de', ...}
+html = '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,...4px 14px;line-height:1.5;"><div>Orte</div><div style="color:#b5b1a6;">Open-Meteo</div></div>\n</div>\n</body>\n</html>'
+konfig = None
+ampel_werte = {'wind': {'uebersicht': [26.0, 26.0, 26.0], '1': [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, ...], '2': [18.0, 19.0, 20.0, 21..., 70, 70], '1': [15, 15, 15, 15, 15, 70, ...], '2': [15, 15, 15, 15, 15, 70, ...], '3': [15, 15, 15, 15, 15, 70, ...]}}
+
+    def pruefe(esv, mail: dict, *, html: str | None = None, konfig: dict | None = None,
+               ampel_werte: dict | None = None) -> tuple[bool, list[str]]:
+        """Echter Validator an der echten Mail; ``ampel_werte`` wie ``--ampel-werte``."""
+        kw = {}
+        if ampel_werte is not None:
+            if "ampel_werte" not in inspect.signature(esv.validate_message).parameters:
+>               pytest.fail("email_spec_validator.validate_message nimmt keine Rohwerte an "
+                            "(ampel_werte / --ampel-werte fehlt)")
+E               Failed: email_spec_validator.validate_message nimmt keine Rohwerte an (ampel_werte / --ampel-werte fehlt)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:169: Failed
+_ test_ac1_falsche_punktfarbe_in_der_uebersicht_macht_validator_rot[precipitation] _
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mid = 'precipitation'
+
+    @pytest.mark.parametrize("mid", AMPEL4)
+    def test_ac1_falsche_punktfarbe_in_der_uebersicht_macht_validator_rot(esv, mid):
+        """GIVEN die echte Orte-Mail Einfach mit Ampelpunkt in der Uebersichtszeile
+        WHEN der Punkt von Ort 2 (Sulden) eine andere Stufenfarbe zeigt als die
+        Abo-Ampel fuer den Rohwert verlangt
+        THEN meldet der Validator einen Fehler mit Zeile, Ort und Soll-Stufe
+        (heute: reiner Ampelpunkt wird still uebersprungen -> gruen)."""
+        mail, label = orte_mail("simplified"), UEBERSICHT_LABEL[mid]
+        _attrs, inhalt = uebersichtszelle(mail["html"], label, 2)
+        richtig = punktstufe(inhalt)
+        falsch = aendere_uebersichtszelle(mail["html"], label, 2, punkt_auf(andere_stufe(richtig)))
+>       ok, fehler = pruefe(esv, mail, html=falsch, ampel_werte=rohwerte())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_validator_ampelfarbe_orte.py:302: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mail = {'html': '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=devi...t an alle Kanäle senden\n\n---\nGregor Zwanzig', 'subject': 'Orte: Katalog Orte Basis (29.10.2026)', 'lang': 'de', ...}
+html = '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,...4px 14px;line-height:1.5;"><div>Orte</div><div style="color:#b5b1a6;">Open-Meteo</div></div>\n</div>\n</body>\n</html>'
+konfig = None
+ampel_werte = {'wind': {'uebersicht': [26.0, 26.0, 26.0], '1': [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, ...], '2': [18.0, 19.0, 20.0, 21..., 70, 70], '1': [15, 15, 15, 15, 15, 70, ...], '2': [15, 15, 15, 15, 15, 70, ...], '3': [15, 15, 15, 15, 15, 70, ...]}}
+
+    def pruefe(esv, mail: dict, *, html: str | None = None, konfig: dict | None = None,
+               ampel_werte: dict | None = None) -> tuple[bool, list[str]]:
+        """Echter Validator an der echten Mail; ``ampel_werte`` wie ``--ampel-werte``."""
+        kw = {}
+        if ampel_werte is not None:
+            if "ampel_werte" not in inspect.signature(esv.validate_message).parameters:
+>               pytest.fail("email_spec_validator.validate_message nimmt keine Rohwerte an "
+                            "(ampel_werte / --ampel-werte fehlt)")
+E               Failed: email_spec_validator.validate_message nimmt keine Rohwerte an (ampel_werte / --ampel-werte fehlt)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:169: Failed
+_ test_ac1_falsche_punktfarbe_in_der_uebersicht_macht_validator_rot[rain_probability] _
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mid = 'rain_probability'
+
+    @pytest.mark.parametrize("mid", AMPEL4)
+    def test_ac1_falsche_punktfarbe_in_der_uebersicht_macht_validator_rot(esv, mid):
+        """GIVEN die echte Orte-Mail Einfach mit Ampelpunkt in der Uebersichtszeile
+        WHEN der Punkt von Ort 2 (Sulden) eine andere Stufenfarbe zeigt als die
+        Abo-Ampel fuer den Rohwert verlangt
+        THEN meldet der Validator einen Fehler mit Zeile, Ort und Soll-Stufe
+        (heute: reiner Ampelpunkt wird still uebersprungen -> gruen)."""
+        mail, label = orte_mail("simplified"), UEBERSICHT_LABEL[mid]
+        _attrs, inhalt = uebersichtszelle(mail["html"], label, 2)
+        richtig = punktstufe(inhalt)
+        falsch = aendere_uebersichtszelle(mail["html"], label, 2, punkt_auf(andere_stufe(richtig)))
+>       ok, fehler = pruefe(esv, mail, html=falsch, ampel_werte=rohwerte())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_validator_ampelfarbe_orte.py:302: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mail = {'html': '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=devi...t an alle Kanäle senden\n\n---\nGregor Zwanzig', 'subject': 'Orte: Katalog Orte Basis (29.10.2026)', 'lang': 'de', ...}
+html = '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,...4px 14px;line-height:1.5;"><div>Orte</div><div style="color:#b5b1a6;">Open-Meteo</div></div>\n</div>\n</body>\n</html>'
+konfig = None
+ampel_werte = {'wind': {'uebersicht': [26.0, 26.0, 26.0], '1': [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, ...], '2': [18.0, 19.0, 20.0, 21..., 70, 70], '1': [15, 15, 15, 15, 15, 70, ...], '2': [15, 15, 15, 15, 15, 70, ...], '3': [15, 15, 15, 15, 15, 70, ...]}}
+
+    def pruefe(esv, mail: dict, *, html: str | None = None, konfig: dict | None = None,
+               ampel_werte: dict | None = None) -> tuple[bool, list[str]]:
+        """Echter Validator an der echten Mail; ``ampel_werte`` wie ``--ampel-werte``."""
+        kw = {}
+        if ampel_werte is not None:
+            if "ampel_werte" not in inspect.signature(esv.validate_message).parameters:
+>               pytest.fail("email_spec_validator.validate_message nimmt keine Rohwerte an "
+                            "(ampel_werte / --ampel-werte fehlt)")
+E               Failed: email_spec_validator.validate_message nimmt keine Rohwerte an (ampel_werte / --ampel-werte fehlt)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:169: Failed
+___ test_ac2_falsche_punktfarbe_im_stundenverlauf_macht_validator_rot[wind] ____
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mid = 'wind'
+
+    @pytest.mark.parametrize("mid", AMPEL4)
+    def test_ac2_falsche_punktfarbe_im_stundenverlauf_macht_validator_rot(esv, mid):
+        """GIVEN der Orte-Stundenverlauf (HTML) der echten Einfach-Mail
+        WHEN der Ampelpunkt in Sulden 10:00 (Spalte der Groesse) die falsche
+        Stufenfarbe zeigt
+        THEN meldet der Validator einen Fehler mit Ort, Spalte und Stunde
+        (heute: Farbe im Stundenverlauf ungeprueft -> gruen)."""
+        mail, spalte = orte_mail("simplified"), STUNDEN_SPALTE[mid]
+        _attrs, inhalt = stundenzelle(mail["html"], 2, 2, spalte)
+        falsch = aendere_stundenzelle(mail["html"], 2, 2, spalte, punkt_auf(andere_stufe(punktstufe(inhalt))))
+>       ok, fehler = pruefe(esv, mail, html=falsch, ampel_werte=rohwerte())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_validator_ampelfarbe_orte.py:322: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mail = {'html': '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=devi...t an alle Kanäle senden\n\n---\nGregor Zwanzig', 'subject': 'Orte: Katalog Orte Basis (29.10.2026)', 'lang': 'de', ...}
+html = '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,...4px 14px;line-height:1.5;"><div>Orte</div><div style="color:#b5b1a6;">Open-Meteo</div></div>\n</div>\n</body>\n</html>'
+konfig = None
+ampel_werte = {'wind': {'uebersicht': [26.0, 26.0, 26.0], '1': [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, ...], '2': [18.0, 19.0, 20.0, 21..., 70, 70], '1': [15, 15, 15, 15, 15, 70, ...], '2': [15, 15, 15, 15, 15, 70, ...], '3': [15, 15, 15, 15, 15, 70, ...]}}
+
+    def pruefe(esv, mail: dict, *, html: str | None = None, konfig: dict | None = None,
+               ampel_werte: dict | None = None) -> tuple[bool, list[str]]:
+        """Echter Validator an der echten Mail; ``ampel_werte`` wie ``--ampel-werte``."""
+        kw = {}
+        if ampel_werte is not None:
+            if "ampel_werte" not in inspect.signature(esv.validate_message).parameters:
+>               pytest.fail("email_spec_validator.validate_message nimmt keine Rohwerte an "
+                            "(ampel_werte / --ampel-werte fehlt)")
+E               Failed: email_spec_validator.validate_message nimmt keine Rohwerte an (ampel_werte / --ampel-werte fehlt)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:169: Failed
+___ test_ac2_falsche_punktfarbe_im_stundenverlauf_macht_validator_rot[gust] ____
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mid = 'gust'
+
+    @pytest.mark.parametrize("mid", AMPEL4)
+    def test_ac2_falsche_punktfarbe_im_stundenverlauf_macht_validator_rot(esv, mid):
+        """GIVEN der Orte-Stundenverlauf (HTML) der echten Einfach-Mail
+        WHEN der Ampelpunkt in Sulden 10:00 (Spalte der Groesse) die falsche
+        Stufenfarbe zeigt
+        THEN meldet der Validator einen Fehler mit Ort, Spalte und Stunde
+        (heute: Farbe im Stundenverlauf ungeprueft -> gruen)."""
+        mail, spalte = orte_mail("simplified"), STUNDEN_SPALTE[mid]
+        _attrs, inhalt = stundenzelle(mail["html"], 2, 2, spalte)
+        falsch = aendere_stundenzelle(mail["html"], 2, 2, spalte, punkt_auf(andere_stufe(punktstufe(inhalt))))
+>       ok, fehler = pruefe(esv, mail, html=falsch, ampel_werte=rohwerte())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_validator_ampelfarbe_orte.py:322: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mail = {'html': '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=devi...t an alle Kanäle senden\n\n---\nGregor Zwanzig', 'subject': 'Orte: Katalog Orte Basis (29.10.2026)', 'lang': 'de', ...}
+html = '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,...4px 14px;line-height:1.5;"><div>Orte</div><div style="color:#b5b1a6;">Open-Meteo</div></div>\n</div>\n</body>\n</html>'
+konfig = None
+ampel_werte = {'wind': {'uebersicht': [26.0, 26.0, 26.0], '1': [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, ...], '2': [18.0, 19.0, 20.0, 21..., 70, 70], '1': [15, 15, 15, 15, 15, 70, ...], '2': [15, 15, 15, 15, 15, 70, ...], '3': [15, 15, 15, 15, 15, 70, ...]}}
+
+    def pruefe(esv, mail: dict, *, html: str | None = None, konfig: dict | None = None,
+               ampel_werte: dict | None = None) -> tuple[bool, list[str]]:
+        """Echter Validator an der echten Mail; ``ampel_werte`` wie ``--ampel-werte``."""
+        kw = {}
+        if ampel_werte is not None:
+            if "ampel_werte" not in inspect.signature(esv.validate_message).parameters:
+>               pytest.fail("email_spec_validator.validate_message nimmt keine Rohwerte an "
+                            "(ampel_werte / --ampel-werte fehlt)")
+E               Failed: email_spec_validator.validate_message nimmt keine Rohwerte an (ampel_werte / --ampel-werte fehlt)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:169: Failed
+_ test_ac2_falsche_punktfarbe_im_stundenverlauf_macht_validator_rot[precipitation] _
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mid = 'precipitation'
+
+    @pytest.mark.parametrize("mid", AMPEL4)
+    def test_ac2_falsche_punktfarbe_im_stundenverlauf_macht_validator_rot(esv, mid):
+        """GIVEN der Orte-Stundenverlauf (HTML) der echten Einfach-Mail
+        WHEN der Ampelpunkt in Sulden 10:00 (Spalte der Groesse) die falsche
+        Stufenfarbe zeigt
+        THEN meldet der Validator einen Fehler mit Ort, Spalte und Stunde
+        (heute: Farbe im Stundenverlauf ungeprueft -> gruen)."""
+        mail, spalte = orte_mail("simplified"), STUNDEN_SPALTE[mid]
+        _attrs, inhalt = stundenzelle(mail["html"], 2, 2, spalte)
+        falsch = aendere_stundenzelle(mail["html"], 2, 2, spalte, punkt_auf(andere_stufe(punktstufe(inhalt))))
+>       ok, fehler = pruefe(esv, mail, html=falsch, ampel_werte=rohwerte())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_validator_ampelfarbe_orte.py:322: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mail = {'html': '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=devi...t an alle Kanäle senden\n\n---\nGregor Zwanzig', 'subject': 'Orte: Katalog Orte Basis (29.10.2026)', 'lang': 'de', ...}
+html = '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,...4px 14px;line-height:1.5;"><div>Orte</div><div style="color:#b5b1a6;">Open-Meteo</div></div>\n</div>\n</body>\n</html>'
+konfig = None
+ampel_werte = {'wind': {'uebersicht': [26.0, 26.0, 26.0], '1': [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, ...], '2': [18.0, 19.0, 20.0, 21..., 70, 70], '1': [15, 15, 15, 15, 15, 70, ...], '2': [15, 15, 15, 15, 15, 70, ...], '3': [15, 15, 15, 15, 15, 70, ...]}}
+
+    def pruefe(esv, mail: dict, *, html: str | None = None, konfig: dict | None = None,
+               ampel_werte: dict | None = None) -> tuple[bool, list[str]]:
+        """Echter Validator an der echten Mail; ``ampel_werte`` wie ``--ampel-werte``."""
+        kw = {}
+        if ampel_werte is not None:
+            if "ampel_werte" not in inspect.signature(esv.validate_message).parameters:
+>               pytest.fail("email_spec_validator.validate_message nimmt keine Rohwerte an "
+                            "(ampel_werte / --ampel-werte fehlt)")
+E               Failed: email_spec_validator.validate_message nimmt keine Rohwerte an (ampel_werte / --ampel-werte fehlt)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:169: Failed
+_ test_ac2_falsche_punktfarbe_im_stundenverlauf_macht_validator_rot[rain_probability] _
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mid = 'rain_probability'
+
+    @pytest.mark.parametrize("mid", AMPEL4)
+    def test_ac2_falsche_punktfarbe_im_stundenverlauf_macht_validator_rot(esv, mid):
+        """GIVEN der Orte-Stundenverlauf (HTML) der echten Einfach-Mail
+        WHEN der Ampelpunkt in Sulden 10:00 (Spalte der Groesse) die falsche
+        Stufenfarbe zeigt
+        THEN meldet der Validator einen Fehler mit Ort, Spalte und Stunde
+        (heute: Farbe im Stundenverlauf ungeprueft -> gruen)."""
+        mail, spalte = orte_mail("simplified"), STUNDEN_SPALTE[mid]
+        _attrs, inhalt = stundenzelle(mail["html"], 2, 2, spalte)
+        falsch = aendere_stundenzelle(mail["html"], 2, 2, spalte, punkt_auf(andere_stufe(punktstufe(inhalt))))
+>       ok, fehler = pruefe(esv, mail, html=falsch, ampel_werte=rohwerte())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_validator_ampelfarbe_orte.py:322: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mail = {'html': '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=devi...t an alle Kanäle senden\n\n---\nGregor Zwanzig', 'subject': 'Orte: Katalog Orte Basis (29.10.2026)', 'lang': 'de', ...}
+html = '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,...4px 14px;line-height:1.5;"><div>Orte</div><div style="color:#b5b1a6;">Open-Meteo</div></div>\n</div>\n</body>\n</html>'
+konfig = None
+ampel_werte = {'wind': {'uebersicht': [26.0, 26.0, 26.0], '1': [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, ...], '2': [18.0, 19.0, 20.0, 21..., 70, 70], '1': [15, 15, 15, 15, 15, 70, ...], '2': [15, 15, 15, 15, 15, 70, ...], '3': [15, 15, 15, 15, 15, 70, ...]}}
+
+    def pruefe(esv, mail: dict, *, html: str | None = None, konfig: dict | None = None,
+               ampel_werte: dict | None = None) -> tuple[bool, list[str]]:
+        """Echter Validator an der echten Mail; ``ampel_werte`` wie ``--ampel-werte``."""
+        kw = {}
+        if ampel_werte is not None:
+            if "ampel_werte" not in inspect.signature(esv.validate_message).parameters:
+>               pytest.fail("email_spec_validator.validate_message nimmt keine Rohwerte an "
+                            "(ampel_werte / --ampel-werte fehlt)")
+E               Failed: email_spec_validator.validate_message nimmt keine Rohwerte an (ampel_werte / --ampel-werte fehlt)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:169: Failed
+_____________ test_ac2_je_ort_und_spalte_nur_die_erste_abweichung ______________
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+
+    def test_ac2_je_ort_und_spalte_nur_die_erste_abweichung(esv):
+        """GIVEN zwei falsche Gust-Punkte in Sulden (10:00, 11:00) und einer in
+        Kronplatz (10:00)
+        WHEN der Validator prueft
+        THEN steht je Ort genau eine Gust-Meldung (erste Abweichung je Ort x Spalte)."""
+        mail = orte_mail("simplified")
+        html = mail["html"]
+        for ort_nr, zeile in ((2, 2), (2, 3), (1, 2)):
+            _a, inhalt = stundenzelle(html, ort_nr, zeile, "Gust")
+            html = aendere_stundenzelle(html, ort_nr, zeile, "Gust", punkt_auf(andere_stufe(punktstufe(inhalt))))
+>       _ok, fehler = pruefe(esv, mail, html=html, ampel_werte=rohwerte())
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_validator_ampelfarbe_orte.py:338: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mail = {'html': '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=devi...t an alle Kanäle senden\n\n---\nGregor Zwanzig', 'subject': 'Orte: Katalog Orte Basis (29.10.2026)', 'lang': 'de', ...}
+html = '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,...4px 14px;line-height:1.5;"><div>Orte</div><div style="color:#b5b1a6;">Open-Meteo</div></div>\n</div>\n</body>\n</html>'
+konfig = None
+ampel_werte = {'wind': {'uebersicht': [26.0, 26.0, 26.0], '1': [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, ...], '2': [18.0, 19.0, 20.0, 21..., 70, 70], '1': [15, 15, 15, 15, 15, 70, ...], '2': [15, 15, 15, 15, 15, 70, ...], '3': [15, 15, 15, 15, 15, 70, ...]}}
+
+    def pruefe(esv, mail: dict, *, html: str | None = None, konfig: dict | None = None,
+               ampel_werte: dict | None = None) -> tuple[bool, list[str]]:
+        """Echter Validator an der echten Mail; ``ampel_werte`` wie ``--ampel-werte``."""
+        kw = {}
+        if ampel_werte is not None:
+            if "ampel_werte" not in inspect.signature(esv.validate_message).parameters:
+>               pytest.fail("email_spec_validator.validate_message nimmt keine Rohwerte an "
+                            "(ampel_werte / --ampel-werte fehlt)")
+E               Failed: email_spec_validator.validate_message nimmt keine Rohwerte an (ampel_werte / --ampel-werte fehlt)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:169: Failed
+_______ test_ac3_ampelpunkt_ohne_rohwert_ist_befund_nie_stilles_bestehen _______
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+
+    def test_ac3_ampelpunkt_ohne_rohwert_ist_befund_nie_stilles_bestehen(esv):
+        """GIVEN die echte Einfach-Mail (Ampelpunkte ohne Zahl) und KEINE Rohwerte
+        WHEN der Validator mit --konfig laeuft
+        THEN besteht er nicht und meldet "Farbe nicht pruefbar" fuer jede
+        Ampel-Zeile der Uebersicht und jede Ampel-Spalte des Stundenverlaufs."""
+        ok, fehler = pruefe(esv, orte_mail("simplified"))
+        befunde = [f for f in fehler if "Farbe nicht pruefbar" in f]
+>       assert not ok and befunde, f"Ampelpunkte ohne Vergleichswert bestehen still: {fehler}"
+E       AssertionError: Ampelpunkte ohne Vergleichswert bestehen still: []
+E       assert (not True)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:355: AssertionError
+___________ test_ac3_mit_passenden_rohwerten_verschwindet_der_befund ___________
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+
+    def test_ac3_mit_passenden_rohwerten_verschwindet_der_befund(esv):
+        """GIVEN dieselbe Einfach-Mail und passende Rohwerte fuer alle Ampel-Groessen
+        WHEN der Validator laeuft
+        THEN gibt es keinen Befund "Farbe nicht pruefbar" (auch nicht fuer das
+        Bewoelkungs-Symbol, das kein Vergleichswert ist)."""
+>       _ok, fehler = pruefe(esv, orte_mail("simplified"), ampel_werte=rohwerte())
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_validator_ampelfarbe_orte.py:368: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mail = {'html': '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=devi...t an alle Kanäle senden\n\n---\nGregor Zwanzig', 'subject': 'Orte: Katalog Orte Basis (29.10.2026)', 'lang': 'de', ...}
+html = None, konfig = None
+ampel_werte = {'wind': {'uebersicht': [26.0, 26.0, 26.0], '1': [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, ...], '2': [18.0, 19.0, 20.0, 21..., 70, 70], '1': [15, 15, 15, 15, 15, 70, ...], '2': [15, 15, 15, 15, 15, 70, ...], '3': [15, 15, 15, 15, 15, 70, ...]}}
+
+    def pruefe(esv, mail: dict, *, html: str | None = None, konfig: dict | None = None,
+               ampel_werte: dict | None = None) -> tuple[bool, list[str]]:
+        """Echter Validator an der echten Mail; ``ampel_werte`` wie ``--ampel-werte``."""
+        kw = {}
+        if ampel_werte is not None:
+            if "ampel_werte" not in inspect.signature(esv.validate_message).parameters:
+>               pytest.fail("email_spec_validator.validate_message nimmt keine Rohwerte an "
+                            "(ampel_werte / --ampel-werte fehlt)")
+E               Failed: email_spec_validator.validate_message nimmt keine Rohwerte an (ampel_werte / --ampel-werte fehlt)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:169: Failed
+_________ test_ac3_fehlt_eine_groesse_in_den_rohwerten_nur_dort_befund _________
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+
+    def test_ac3_fehlt_eine_groesse_in_den_rohwerten_nur_dort_befund(esv):
+        """GIVEN Rohwerte ohne Boeen
+        WHEN der Validator die Einfach-Mail prueft
+        THEN betrifft "Farbe nicht pruefbar" nur Boeen (Uebersicht 'Böen',
+        Stundenverlauf 'Gust'), keine andere Groesse."""
+        roh = rohwerte()
+        del roh["gust"]
+>       _ok, fehler = pruefe(esv, orte_mail("simplified"), ampel_werte=roh)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_validator_ampelfarbe_orte.py:379: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mail = {'html': '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=devi...t an alle Kanäle senden\n\n---\nGregor Zwanzig', 'subject': 'Orte: Katalog Orte Basis (29.10.2026)', 'lang': 'de', ...}
+html = None, konfig = None
+ampel_werte = {'wind': {'uebersicht': [26.0, 26.0, 26.0], '1': [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, ...], '2': [18.0, 19.0, 20.0, 21..., 70, 70], '1': [15, 15, 15, 15, 15, 70, ...], '2': [15, 15, 15, 15, 15, 70, ...], '3': [15, 15, 15, 15, 15, 70, ...]}}
+
+    def pruefe(esv, mail: dict, *, html: str | None = None, konfig: dict | None = None,
+               ampel_werte: dict | None = None) -> tuple[bool, list[str]]:
+        """Echter Validator an der echten Mail; ``ampel_werte`` wie ``--ampel-werte``."""
+        kw = {}
+        if ampel_werte is not None:
+            if "ampel_werte" not in inspect.signature(esv.validate_message).parameters:
+>               pytest.fail("email_spec_validator.validate_message nimmt keine Rohwerte an "
+                            "(ampel_werte / --ampel-werte fehlt)")
+E               Failed: email_spec_validator.validate_message nimmt keine Rohwerte an (ampel_werte / --ampel-werte fehlt)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:169: Failed
+_________ test_ac4_ungueltige_ampel_werte_enden_mit_exit_2[kein-json] __________
+
+tmp_path = PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-4032/test_ac4_ungueltige_ampel_wert0')
+fall = 'kein-json'
+
+    @pytest.mark.parametrize("fall", sorted(_KAPUTT))
+    def test_ac4_ungueltige_ampel_werte_enden_mit_exit_2(tmp_path, fall):
+        """GIVEN eine ungueltige --ampel-werte-Angabe (kein JSON, unbekannte Groesse,
+        Wert keine Zahl, Ort-Nr ausserhalb/nicht numerisch)
+        WHEN der Validator startet (echter Prozess, Log in tmp_path)
+        THEN endet er mit Exit 2 und einer Meldung zu --ampel-werte (nicht mit dem
+        argparse-Abbruch "unrecognized arguments")."""
+        eml, konfig = _eml_und_konfig(tmp_path)
+        lauf, _log = validator_lauf(tmp_path, "email_spec_validator", eml, "--konfig", konfig,
+                                    "--ampel-werte", _KAPUTT[fall], im_server=True)
+        aus = lauf.stdout + lauf.stderr
+        assert lauf.returncode == 2, aus
+>       assert "unrecognized arguments" not in aus and "--ampel-werte" in aus, aus
+E       AssertionError: usage: email_spec_validator.py [-h] [--min-locations MIN_LOCATIONS]
+E                                        [--mail-type MAIL_TYPE]
+E                                        [--subject-contains SUBJECT_CONTAINS]
+E                                        [--max-age-minutes MAX_AGE_MINUTES]
+E                                        [--ignore-mail-age GRUND] [--eml PFAD]
+E                                        [--konfig PFAD] [--orte PFAD]
+E                                        [--briefing {morning,evening}]
+E                                        [--windrichtung JSON] [--lang {de,en}]
+E                                        [--to-contains TO_CONTAINS]
+E         email_spec_validator.py: error: unrecognized arguments: --ampel-werte das ist kein JSON
+E         
+E       assert ('unrecognized arguments' not in 'usage: emai... kein JSON\n'
+E         
+E         'unrecognized arguments' is contained here:
+E           y: error: unrecognized arguments: --ampel-werte das ist kein JSON
+E         ?           ++++++++++++++++++++++)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:416: AssertionError
+_____ test_ac4_ungueltige_ampel_werte_enden_mit_exit_2[ort-nr-ausserhalb] ______
+
+tmp_path = PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-4032/test_ac4_ungueltige_ampel_wert1')
+fall = 'ort-nr-ausserhalb'
+
+    @pytest.mark.parametrize("fall", sorted(_KAPUTT))
+    def test_ac4_ungueltige_ampel_werte_enden_mit_exit_2(tmp_path, fall):
+        """GIVEN eine ungueltige --ampel-werte-Angabe (kein JSON, unbekannte Groesse,
+        Wert keine Zahl, Ort-Nr ausserhalb/nicht numerisch)
+        WHEN der Validator startet (echter Prozess, Log in tmp_path)
+        THEN endet er mit Exit 2 und einer Meldung zu --ampel-werte (nicht mit dem
+        argparse-Abbruch "unrecognized arguments")."""
+        eml, konfig = _eml_und_konfig(tmp_path)
+        lauf, _log = validator_lauf(tmp_path, "email_spec_validator", eml, "--konfig", konfig,
+                                    "--ampel-werte", _KAPUTT[fall], im_server=True)
+        aus = lauf.stdout + lauf.stderr
+        assert lauf.returncode == 2, aus
+>       assert "unrecognized arguments" not in aus and "--ampel-werte" in aus, aus
+E       AssertionError: usage: email_spec_validator.py [-h] [--min-locations MIN_LOCATIONS]
+E                                        [--mail-type MAIL_TYPE]
+E                                        [--subject-contains SUBJECT_CONTAINS]
+E                                        [--max-age-minutes MAX_AGE_MINUTES]
+E                                        [--ignore-mail-age GRUND] [--eml PFAD]
+E                                        [--konfig PFAD] [--orte PFAD]
+E                                        [--briefing {morning,evening}]
+E                                        [--windrichtung JSON] [--lang {de,en}]
+E                                        [--to-contains TO_CONTAINS]
+E         email_spec_validator.py: error: unrecognized arguments: --ampel-werte {"wind": {"0": [1.0]}}
+E         
+E       assert ('unrecognized arguments' not in 'usage: emai...": [1.0]}}\n'
+E         
+E         'unrecognized arguments' is contained here:
+E           y: error: unrecognized arguments: --ampel-werte {"wind": {"0": [1.0]}}
+E         ?           ++++++++++++++++++++++)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:416: AssertionError
+___ test_ac4_ungueltige_ampel_werte_enden_mit_exit_2[ort-nr-nicht-numerisch] ___
+
+tmp_path = PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-4032/test_ac4_ungueltige_ampel_wert2')
+fall = 'ort-nr-nicht-numerisch'
+
+    @pytest.mark.parametrize("fall", sorted(_KAPUTT))
+    def test_ac4_ungueltige_ampel_werte_enden_mit_exit_2(tmp_path, fall):
+        """GIVEN eine ungueltige --ampel-werte-Angabe (kein JSON, unbekannte Groesse,
+        Wert keine Zahl, Ort-Nr ausserhalb/nicht numerisch)
+        WHEN der Validator startet (echter Prozess, Log in tmp_path)
+        THEN endet er mit Exit 2 und einer Meldung zu --ampel-werte (nicht mit dem
+        argparse-Abbruch "unrecognized arguments")."""
+        eml, konfig = _eml_und_konfig(tmp_path)
+        lauf, _log = validator_lauf(tmp_path, "email_spec_validator", eml, "--konfig", konfig,
+                                    "--ampel-werte", _KAPUTT[fall], im_server=True)
+        aus = lauf.stdout + lauf.stderr
+        assert lauf.returncode == 2, aus
+>       assert "unrecognized arguments" not in aus and "--ampel-werte" in aus, aus
+E       AssertionError: usage: email_spec_validator.py [-h] [--min-locations MIN_LOCATIONS]
+E                                        [--mail-type MAIL_TYPE]
+E                                        [--subject-contains SUBJECT_CONTAINS]
+E                                        [--max-age-minutes MAX_AGE_MINUTES]
+E                                        [--ignore-mail-age GRUND] [--eml PFAD]
+E                                        [--konfig PFAD] [--orte PFAD]
+E                                        [--briefing {morning,evening}]
+E                                        [--windrichtung JSON] [--lang {de,en}]
+E                                        [--to-contains TO_CONTAINS]
+E         email_spec_validator.py: error: unrecognized arguments: --ampel-werte {"wind": {"x": [1.0]}}
+E         
+E       assert ('unrecognized arguments' not in 'usage: emai...": [1.0]}}\n'
+E         
+E         'unrecognized arguments' is contained here:
+E           y: error: unrecognized arguments: --ampel-werte {"wind": {"x": [1.0]}}
+E         ?           ++++++++++++++++++++++)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:416: AssertionError
+_____ test_ac4_ungueltige_ampel_werte_enden_mit_exit_2[unbekannte-groesse] _____
+
+tmp_path = PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-4032/test_ac4_ungueltige_ampel_wert3')
+fall = 'unbekannte-groesse'
+
+    @pytest.mark.parametrize("fall", sorted(_KAPUTT))
+    def test_ac4_ungueltige_ampel_werte_enden_mit_exit_2(tmp_path, fall):
+        """GIVEN eine ungueltige --ampel-werte-Angabe (kein JSON, unbekannte Groesse,
+        Wert keine Zahl, Ort-Nr ausserhalb/nicht numerisch)
+        WHEN der Validator startet (echter Prozess, Log in tmp_path)
+        THEN endet er mit Exit 2 und einer Meldung zu --ampel-werte (nicht mit dem
+        argparse-Abbruch "unrecognized arguments")."""
+        eml, konfig = _eml_und_konfig(tmp_path)
+        lauf, _log = validator_lauf(tmp_path, "email_spec_validator", eml, "--konfig", konfig,
+                                    "--ampel-werte", _KAPUTT[fall], im_server=True)
+        aus = lauf.stdout + lauf.stderr
+        assert lauf.returncode == 2, aus
+>       assert "unrecognized arguments" not in aus and "--ampel-werte" in aus, aus
+E       AssertionError: usage: email_spec_validator.py [-h] [--min-locations MIN_LOCATIONS]
+E                                        [--mail-type MAIL_TYPE]
+E                                        [--subject-contains SUBJECT_CONTAINS]
+E                                        [--max-age-minutes MAX_AGE_MINUTES]
+E                                        [--ignore-mail-age GRUND] [--eml PFAD]
+E                                        [--konfig PFAD] [--orte PFAD]
+E                                        [--briefing {morning,evening}]
+E                                        [--windrichtung JSON] [--lang {de,en}]
+E                                        [--to-contains TO_CONTAINS]
+E         email_spec_validator.py: error: unrecognized arguments: --ampel-werte {"foehn": {"uebersicht": [1, 2, 3]}}
+E         
+E       assert ('unrecognized arguments' not in 'usage: emai...1, 2, 3]}}\n'
+E         
+E         'unrecognized arguments' is contained here:
+E           y: error: unrecognized arguments: --ampel-werte {"foehn": {"uebersicht": [1, 2, 3]}}
+E         ?           ++++++++++++++++++++++)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:416: AssertionError
+______ test_ac4_ungueltige_ampel_werte_enden_mit_exit_2[wert-keine-zahl] _______
+
+tmp_path = PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-4032/test_ac4_ungueltige_ampel_wert4')
+fall = 'wert-keine-zahl'
+
+    @pytest.mark.parametrize("fall", sorted(_KAPUTT))
+    def test_ac4_ungueltige_ampel_werte_enden_mit_exit_2(tmp_path, fall):
+        """GIVEN eine ungueltige --ampel-werte-Angabe (kein JSON, unbekannte Groesse,
+        Wert keine Zahl, Ort-Nr ausserhalb/nicht numerisch)
+        WHEN der Validator startet (echter Prozess, Log in tmp_path)
+        THEN endet er mit Exit 2 und einer Meldung zu --ampel-werte (nicht mit dem
+        argparse-Abbruch "unrecognized arguments")."""
+        eml, konfig = _eml_und_konfig(tmp_path)
+        lauf, _log = validator_lauf(tmp_path, "email_spec_validator", eml, "--konfig", konfig,
+                                    "--ampel-werte", _KAPUTT[fall], im_server=True)
+        aus = lauf.stdout + lauf.stderr
+        assert lauf.returncode == 2, aus
+>       assert "unrecognized arguments" not in aus and "--ampel-werte" in aus, aus
+E       AssertionError: usage: email_spec_validator.py [-h] [--min-locations MIN_LOCATIONS]
+E                                        [--mail-type MAIL_TYPE]
+E                                        [--subject-contains SUBJECT_CONTAINS]
+E                                        [--max-age-minutes MAX_AGE_MINUTES]
+E                                        [--ignore-mail-age GRUND] [--eml PFAD]
+E                                        [--konfig PFAD] [--orte PFAD]
+E                                        [--briefing {morning,evening}]
+E                                        [--windrichtung JSON] [--lang {de,en}]
+E                                        [--to-contains TO_CONTAINS]
+E         email_spec_validator.py: error: unrecognized arguments: --ampel-werte {"wind": {"uebersicht": ["viel", 1, 2]}}
+E         
+E       assert ('unrecognized arguments' not in 'usage: emai...", 1, 2]}}\n'
+E         
+E         'unrecognized arguments' is contained here:
+E           y: error: unrecognized arguments: --ampel-werte {"wind": {"uebersicht": ["viel", 1, 2]}}
+E         ?           ++++++++++++++++++++++)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:416: AssertionError
+______________ test_ac4_ampel_werte_ohne_konfig_endet_mit_exit_2 _______________
+
+tmp_path = PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-4032/test_ac4_ampel_werte_ohne_konf0')
+
+    def test_ac4_ampel_werte_ohne_konfig_endet_mit_exit_2(tmp_path):
+        """GIVEN --ampel-werte ohne --konfig
+        WHEN der Validator startet
+        THEN Exit 2 mit Hinweis, dass --ampel-werte nur mit --konfig wirkt."""
+        eml, _konfig = _eml_und_konfig(tmp_path)
+        lauf, _log = validator_lauf(tmp_path, "email_spec_validator", eml,
+                                    "--ampel-werte", json.dumps(rohwerte()), im_server=True)
+        aus = lauf.stdout + lauf.stderr
+        assert lauf.returncode == 2, aus
+>       assert "unrecognized arguments" not in aus and "--ampel-werte" in aus and "--konfig" in aus, aus
+E       AssertionError: usage: email_spec_validator.py [-h] [--min-locations MIN_LOCATIONS]
+E                                        [--mail-type MAIL_TYPE]
+E                                        [--subject-contains SUBJECT_CONTAINS]
+E                                        [--max-age-minutes MAX_AGE_MINUTES]
+E                                        [--ignore-mail-age GRUND] [--eml PFAD]
+E                                        [--konfig PFAD] [--orte PFAD]
+E                                        [--briefing {morning,evening}]
+E                                        [--windrichtung JSON] [--lang {de,en}]
+E                                        [--to-contains TO_CONTAINS]
+E         email_spec_validator.py: error: unrecognized arguments: --ampel-werte {"wind": {"uebersicht": [26.0, 26.0, 26.0], "1": [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 26.0], "2": [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 26.0], "3": [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 26.0]}, "gust": {"uebersicht": [38.0, 39.0, 40.0], "1": [30.0, 31.0, 32.0, 33.0, 34.0, 35.0, 36.0, 37.0, 38.0], "2": [35.0, 36.0, 37.0, 38.0, 39.0, 40.0, 41.0, 42.0, 43.0], "3": [40.0, 41.0, 42.0, 43.0, 44.0, 45.0, 46.0, 47.0, 48.0]}, "precipitation": {"uebersicht": [2.4, 5.4, 8.4], "1": [0.0, 0.0, 0.0, 0.0, 0.0, 0.8, 0.8, 0.8, 0.0], "2": [0.0, 0.0, 0.0, 0.0, 0.0, 1.8, 1.8, 1.8, 0.0], "3": [0.0, 0.0, 0.0, 0.0, 0.0, 2.8, 2.8, 2.8, 0.0]}, "rain_probability": {"uebersicht": [70, 70, 70], "1": [15, 15, 15, 15, 15, 70, 70, 70, 15], "2": [15, 15, 15, 15, 15, 70, 70, 70, 15], "3": [15, 15, 15, 15, 15, 70, 70, 70, 15]}}
+E         
+E       assert ('unrecognized arguments' not in 'usage: emai... 70, 15]}}\n'
+E         
+E         'unrecognized arguments' is contained here:
+E         ?           ^                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ...
+E         
+E         ...Full output truncated, use '-vv' to show)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:428: AssertionError
+_______________ test_ac4_gueltiger_aufruf_prueft_die_mail_exit_0 _______________
+
+tmp_path = PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-4032/test_ac4_gueltiger_aufruf_prue0')
+
+    def test_ac4_gueltiger_aufruf_prueft_die_mail_exit_0(tmp_path):
+        """GIVEN die echte Einfach-Mail als .eml, ihre Konfiguration und gueltige Rohwerte
+        WHEN der Validator als Prozess mit --konfig und --ampel-werte laeuft
+        THEN Exit 0: die Rohwerte erreichen die Pruefung (ohne sie waere die Farbe
+        nicht pruefbar und der Lauf Exit 1)."""
+        eml, konfig = _eml_und_konfig(tmp_path)
+        lauf, _log = validator_lauf(tmp_path, "email_spec_validator", eml, "--konfig", konfig,
+                                    "--ampel-werte", json.dumps(rohwerte()), im_server=True)
+>       assert lauf.returncode == 0, lauf.stdout + lauf.stderr
+E       AssertionError: usage: email_spec_validator.py [-h] [--min-locations MIN_LOCATIONS]
+E                                        [--mail-type MAIL_TYPE]
+E                                        [--subject-contains SUBJECT_CONTAINS]
+E                                        [--max-age-minutes MAX_AGE_MINUTES]
+E                                        [--ignore-mail-age GRUND] [--eml PFAD]
+E                                        [--konfig PFAD] [--orte PFAD]
+E                                        [--briefing {morning,evening}]
+E                                        [--windrichtung JSON] [--lang {de,en}]
+E                                        [--to-contains TO_CONTAINS]
+E         email_spec_validator.py: error: unrecognized arguments: --ampel-werte {"wind": {"uebersicht": [26.0, 26.0, 26.0], "1": [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 26.0], "2": [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 26.0], "3": [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 26.0]}, "gust": {"uebersicht": [38.0, 39.0, 40.0], "1": [30.0, 31.0, 32.0, 33.0, 34.0, 35.0, 36.0, 37.0, 38.0], "2": [35.0, 36.0, 37.0, 38.0, 39.0, 40.0, 41.0, 42.0, 43.0], "3": [40.0, 41.0, 42.0, 43.0, 44.0, 45.0, 46.0, 47.0, 48.0]}, "precipitation": {"uebersicht": [2.4, 5.4, 8.4], "1": [0.0, 0.0, 0.0, 0.0, 0.0, 0.8, 0.8, 0.8, 0.0], "2": [0.0, 0.0, 0.0, 0.0, 0.0, 1.8, 1.8, 1.8, 0.0], "3": [0.0, 0.0, 0.0, 0.0, 0.0, 2.8, 2.8, 2.8, 0.0]}, "rain_probability": {"uebersicht": [70, 70, 70], "1": [15, 15, 15, 15, 15, 70, 70, 70, 15], "2": [15, 15, 15, 15, 15, 70, 70, 70, 15], "3": [15, 15, 15, 15, 15, 70, 70, 70, 15]}}
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.venv/bin/...15, 15, 15, 70, 70, 70, 15], "2": [15, 15, 15, 15, 15, 70, 70, 70, 15], "3": [15, 15, 15, 15, 15, 70, 70, 70, 15]}}\n').returncode
+
+tests/tdd/test_validator_ampelfarbe_orte.py:439: AssertionError
+__________ test_ac6_wind_mit_kompass_farbe_unter_windstufe_macht_rot ___________
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+
+    def test_ac6_wind_mit_kompass_farbe_unter_windstufe_macht_rot(esv):
+        """GIVEN die echte Roh-Mail mit Windrichtung (Kompass in der Wind-Zelle),
+        Sulden 12:00 = 22 km/h (Windstufe gelb), vom Renderer auf rot angehoben
+        WHEN die Toenung auf gruen (unter die Windstufe) gesetzt wird
+        THEN meldet der Validator einen Fehler zu Wind, Ort und Stunde
+        (heute: Farbe im Stundenverlauf ungeprueft -> gruen)."""
+        mail = _richtungs_mail()
+        falsch = aendere_stundenzelle(mail["html"], 2, 4, "Wind", toenung_auf("transparent"))
+>       ok, fehler = pruefe(esv, mail, html=falsch, ampel_werte=rohwerte())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_validator_ampelfarbe_orte.py:513: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mail = {'html': '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=devi...t an alle Kanäle senden\n\n---\nGregor Zwanzig', 'subject': 'Orte: Katalog Orte Basis (29.10.2026)', 'lang': 'de', ...}
+html = '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,...4px 14px;line-height:1.5;"><div>Orte</div><div style="color:#b5b1a6;">Open-Meteo</div></div>\n</div>\n</body>\n</html>'
+konfig = None
+ampel_werte = {'wind': {'uebersicht': [26.0, 26.0, 26.0], '1': [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, ...], '2': [18.0, 19.0, 20.0, 21..., 70, 70], '1': [15, 15, 15, 15, 15, 70, ...], '2': [15, 15, 15, 15, 15, 70, ...], '3': [15, 15, 15, 15, 15, 70, ...]}}
+
+    def pruefe(esv, mail: dict, *, html: str | None = None, konfig: dict | None = None,
+               ampel_werte: dict | None = None) -> tuple[bool, list[str]]:
+        """Echter Validator an der echten Mail; ``ampel_werte`` wie ``--ampel-werte``."""
+        kw = {}
+        if ampel_werte is not None:
+            if "ampel_werte" not in inspect.signature(esv.validate_message).parameters:
+>               pytest.fail("email_spec_validator.validate_message nimmt keine Rohwerte an "
+                            "(ampel_werte / --ampel-werte fehlt)")
+E               Failed: email_spec_validator.validate_message nimmt keine Rohwerte an (ampel_werte / --ampel-werte fehlt)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:169: Failed
+________________ test_ac6_angehobene_oder_hoehere_farbe_besteht ________________
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+
+    def test_ac6_angehobene_oder_hoehere_farbe_besteht(esv):
+        """GIVEN dieselbe Mail
+        WHEN die Wind-Zelle unveraendert (rot, angehoben) bleibt bzw. auf orange
+        (ueber der Windstufe gelb) gesetzt wird
+        THEN keine Ampelfarbe-Meldung zur Wind-Spalte -- die genaue Richtungsstufe
+        prueft weiter --windrichtung."""
+        mail = _richtungs_mail()
+>       ok, fehler = pruefe(esv, mail, ampel_werte=rohwerte())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_validator_ampelfarbe_orte.py:526: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mail = {'html': '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=devi...t an alle Kanäle senden\n\n---\nGregor Zwanzig', 'subject': 'Orte: Katalog Orte Basis (29.10.2026)', 'lang': 'de', ...}
+html = None, konfig = None
+ampel_werte = {'wind': {'uebersicht': [26.0, 26.0, 26.0], '1': [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, ...], '2': [18.0, 19.0, 20.0, 21..., 70, 70], '1': [15, 15, 15, 15, 15, 70, ...], '2': [15, 15, 15, 15, 15, 70, ...], '3': [15, 15, 15, 15, 15, 70, ...]}}
+
+    def pruefe(esv, mail: dict, *, html: str | None = None, konfig: dict | None = None,
+               ampel_werte: dict | None = None) -> tuple[bool, list[str]]:
+        """Echter Validator an der echten Mail; ``ampel_werte`` wie ``--ampel-werte``."""
+        kw = {}
+        if ampel_werte is not None:
+            if "ampel_werte" not in inspect.signature(esv.validate_message).parameters:
+>               pytest.fail("email_spec_validator.validate_message nimmt keine Rohwerte an "
+                            "(ampel_werte / --ampel-werte fehlt)")
+E               Failed: email_spec_validator.validate_message nimmt keine Rohwerte an (ampel_werte / --ampel-werte fehlt)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:169: Failed
+________ test_ac7_bereite_compare_setzt_roh_form_per_read_modify_write _________
+
+    def test_ac7_bereite_compare_setzt_roh_form_per_read_modify_write():
+        """GIVEN ein Orts-Vergleich im Staging-Lauf mit --konfig, das Preset traegt
+        nach der Anlage schon eine Tabelle mit fremden Eintraegen
+        WHEN ``_bereite_compare`` das Test-Briefing vorbereitet
+        THEN stehen E-Mail und Stundenverlauf der Ampel-Groessen auf Roh, alle
+        anderen Eintraege sind unveraendert, und geschrieben wurde per
+        ``PUT .../placements?kind=vergleich`` nach einem vorherigen Lesen."""
+>       rand, preset_id = _bereite(konfig=True)
+                          ^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_validator_ampelfarbe_orte.py:609: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+konfig = True
+
+    def _bereite(konfig: bool) -> tuple[_GoApiRand, str]:
+        w = _werkzeug()
+        if "konfig" not in inspect.signature(w._bereite_compare).parameters:
+>           pytest.fail("_bereite_compare kennt keinen Schalter konfig (Roh-Form fuer Orte fehlt)")
+E           Failed: _bereite_compare kennt keinen Schalter konfig (Roh-Form fuer Orte fehlt)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:594: Failed
+______________ test_ac7_ohne_konfig_bleibt_die_tabelle_unberuehrt ______________
+
+    def test_ac7_ohne_konfig_bleibt_die_tabelle_unberuehrt():
+        """GIVEN ein Staging-Lauf ohne --konfig
+        WHEN ``_bereite_compare`` vorbereitet
+        THEN wird keine Tabelle geschrieben (bisheriges Verhalten)."""
+>       rand, preset_id = _bereite(konfig=False)
+                          ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_validator_ampelfarbe_orte.py:634: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+konfig = False
+
+    def _bereite(konfig: bool) -> tuple[_GoApiRand, str]:
+        w = _werkzeug()
+        if "konfig" not in inspect.signature(w._bereite_compare).parameters:
+>           pytest.fail("_bereite_compare kennt keinen Schalter konfig (Roh-Form fuer Orte fehlt)")
+E           Failed: _bereite_compare kennt keinen Schalter konfig (Roh-Form fuer Orte fehlt)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:594: Failed
+_________ test_ac8_echte_mail_besteht_mit_konfig_und_rohwerten[raw-de] _________
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+fmt = 'raw', lang = 'de'
+
+    @pytest.mark.parametrize("fmt, lang", [("raw", "de"), ("simplified", "de"),
+                                           ("raw", "en"), ("simplified", "en")])
+    def test_ac8_echte_mail_besteht_mit_konfig_und_rohwerten(esv, fmt, lang):
+        """GIVEN eine korrekte, vom echten Renderer erzeugte Orte-Mail (Roh bzw.
+        Einfach, deutsch bzw. englisch) und Rohwerte aus den Fixture-Datenpunkten
+        WHEN der Validator mit --konfig und --ampel-werte laeuft (in-process, ohne
+        Mock, ohne Gate-Log)
+        THEN besteht sie ohne Meldung."""
+>       ok, fehler = pruefe(esv, orte_mail(fmt, lang=lang), ampel_werte=rohwerte())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_validator_ampelfarbe_orte.py:650: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mail = {'html': '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=devi...t an alle Kanäle senden\n\n---\nGregor Zwanzig', 'subject': 'Orte: Katalog Orte Basis (29.10.2026)', 'lang': 'de', ...}
+html = None, konfig = None
+ampel_werte = {'wind': {'uebersicht': [26.0, 26.0, 26.0], '1': [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, ...], '2': [18.0, 19.0, 20.0, 21..., 70, 70], '1': [15, 15, 15, 15, 15, 70, ...], '2': [15, 15, 15, 15, 15, 70, ...], '3': [15, 15, 15, 15, 15, 70, ...]}}
+
+    def pruefe(esv, mail: dict, *, html: str | None = None, konfig: dict | None = None,
+               ampel_werte: dict | None = None) -> tuple[bool, list[str]]:
+        """Echter Validator an der echten Mail; ``ampel_werte`` wie ``--ampel-werte``."""
+        kw = {}
+        if ampel_werte is not None:
+            if "ampel_werte" not in inspect.signature(esv.validate_message).parameters:
+>               pytest.fail("email_spec_validator.validate_message nimmt keine Rohwerte an "
+                            "(ampel_werte / --ampel-werte fehlt)")
+E               Failed: email_spec_validator.validate_message nimmt keine Rohwerte an (ampel_werte / --ampel-werte fehlt)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:169: Failed
+_____ test_ac8_echte_mail_besteht_mit_konfig_und_rohwerten[simplified-de] ______
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+fmt = 'simplified', lang = 'de'
+
+    @pytest.mark.parametrize("fmt, lang", [("raw", "de"), ("simplified", "de"),
+                                           ("raw", "en"), ("simplified", "en")])
+    def test_ac8_echte_mail_besteht_mit_konfig_und_rohwerten(esv, fmt, lang):
+        """GIVEN eine korrekte, vom echten Renderer erzeugte Orte-Mail (Roh bzw.
+        Einfach, deutsch bzw. englisch) und Rohwerte aus den Fixture-Datenpunkten
+        WHEN der Validator mit --konfig und --ampel-werte laeuft (in-process, ohne
+        Mock, ohne Gate-Log)
+        THEN besteht sie ohne Meldung."""
+>       ok, fehler = pruefe(esv, orte_mail(fmt, lang=lang), ampel_werte=rohwerte())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_validator_ampelfarbe_orte.py:650: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mail = {'html': '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=devi...t an alle Kanäle senden\n\n---\nGregor Zwanzig', 'subject': 'Orte: Katalog Orte Basis (29.10.2026)', 'lang': 'de', ...}
+html = None, konfig = None
+ampel_werte = {'wind': {'uebersicht': [26.0, 26.0, 26.0], '1': [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, ...], '2': [18.0, 19.0, 20.0, 21..., 70, 70], '1': [15, 15, 15, 15, 15, 70, ...], '2': [15, 15, 15, 15, 15, 70, ...], '3': [15, 15, 15, 15, 15, 70, ...]}}
+
+    def pruefe(esv, mail: dict, *, html: str | None = None, konfig: dict | None = None,
+               ampel_werte: dict | None = None) -> tuple[bool, list[str]]:
+        """Echter Validator an der echten Mail; ``ampel_werte`` wie ``--ampel-werte``."""
+        kw = {}
+        if ampel_werte is not None:
+            if "ampel_werte" not in inspect.signature(esv.validate_message).parameters:
+>               pytest.fail("email_spec_validator.validate_message nimmt keine Rohwerte an "
+                            "(ampel_werte / --ampel-werte fehlt)")
+E               Failed: email_spec_validator.validate_message nimmt keine Rohwerte an (ampel_werte / --ampel-werte fehlt)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:169: Failed
+_________ test_ac8_echte_mail_besteht_mit_konfig_und_rohwerten[raw-en] _________
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+fmt = 'raw', lang = 'en'
+
+    @pytest.mark.parametrize("fmt, lang", [("raw", "de"), ("simplified", "de"),
+                                           ("raw", "en"), ("simplified", "en")])
+    def test_ac8_echte_mail_besteht_mit_konfig_und_rohwerten(esv, fmt, lang):
+        """GIVEN eine korrekte, vom echten Renderer erzeugte Orte-Mail (Roh bzw.
+        Einfach, deutsch bzw. englisch) und Rohwerte aus den Fixture-Datenpunkten
+        WHEN der Validator mit --konfig und --ampel-werte laeuft (in-process, ohne
+        Mock, ohne Gate-Log)
+        THEN besteht sie ohne Meldung."""
+>       ok, fehler = pruefe(esv, orte_mail(fmt, lang=lang), ampel_werte=rohwerte())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_validator_ampelfarbe_orte.py:650: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mail = {'html': '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=devi... all channels now\n\n---\nGregor Zwanzig', 'subject': 'Locations: Katalog Orte Basis (29 Oct 2026)', 'lang': 'en', ...}
+html = None, konfig = None
+ampel_werte = {'wind': {'uebersicht': [26.0, 26.0, 26.0], '1': [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, ...], '2': [18.0, 19.0, 20.0, 21..., 70, 70], '1': [15, 15, 15, 15, 15, 70, ...], '2': [15, 15, 15, 15, 15, 70, ...], '3': [15, 15, 15, 15, 15, 70, ...]}}
+
+    def pruefe(esv, mail: dict, *, html: str | None = None, konfig: dict | None = None,
+               ampel_werte: dict | None = None) -> tuple[bool, list[str]]:
+        """Echter Validator an der echten Mail; ``ampel_werte`` wie ``--ampel-werte``."""
+        kw = {}
+        if ampel_werte is not None:
+            if "ampel_werte" not in inspect.signature(esv.validate_message).parameters:
+>               pytest.fail("email_spec_validator.validate_message nimmt keine Rohwerte an "
+                            "(ampel_werte / --ampel-werte fehlt)")
+E               Failed: email_spec_validator.validate_message nimmt keine Rohwerte an (ampel_werte / --ampel-werte fehlt)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:169: Failed
+_____ test_ac8_echte_mail_besteht_mit_konfig_und_rohwerten[simplified-en] ______
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+fmt = 'simplified', lang = 'en'
+
+    @pytest.mark.parametrize("fmt, lang", [("raw", "de"), ("simplified", "de"),
+                                           ("raw", "en"), ("simplified", "en")])
+    def test_ac8_echte_mail_besteht_mit_konfig_und_rohwerten(esv, fmt, lang):
+        """GIVEN eine korrekte, vom echten Renderer erzeugte Orte-Mail (Roh bzw.
+        Einfach, deutsch bzw. englisch) und Rohwerte aus den Fixture-Datenpunkten
+        WHEN der Validator mit --konfig und --ampel-werte laeuft (in-process, ohne
+        Mock, ohne Gate-Log)
+        THEN besteht sie ohne Meldung."""
+>       ok, fehler = pruefe(esv, orte_mail(fmt, lang=lang), ampel_werte=rohwerte())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_validator_ampelfarbe_orte.py:650: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mail = {'html': '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=devi... all channels now\n\n---\nGregor Zwanzig', 'subject': 'Locations: Katalog Orte Basis (29 Oct 2026)', 'lang': 'en', ...}
+html = None, konfig = None
+ampel_werte = {'wind': {'uebersicht': [26.0, 26.0, 26.0], '1': [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, ...], '2': [18.0, 19.0, 20.0, 21..., 70, 70], '1': [15, 15, 15, 15, 15, 70, ...], '2': [15, 15, 15, 15, 15, 70, ...], '3': [15, 15, 15, 15, 15, 70, ...]}}
+
+    def pruefe(esv, mail: dict, *, html: str | None = None, konfig: dict | None = None,
+               ampel_werte: dict | None = None) -> tuple[bool, list[str]]:
+        """Echter Validator an der echten Mail; ``ampel_werte`` wie ``--ampel-werte``."""
+        kw = {}
+        if ampel_werte is not None:
+            if "ampel_werte" not in inspect.signature(esv.validate_message).parameters:
+>               pytest.fail("email_spec_validator.validate_message nimmt keine Rohwerte an "
+                            "(ampel_werte / --ampel-werte fehlt)")
+E               Failed: email_spec_validator.validate_message nimmt keine Rohwerte an (ampel_werte / --ampel-werte fehlt)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:169: Failed
+__________ test_ac9_zwei_nutzer_eigene_konfig_gruen_kreuzpruefung_rot __________
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+
+    def test_ac9_zwei_nutzer_eigene_konfig_gruen_kreuzpruefung_rot(esv):
+        """GIVEN Nutzer A (Einfach, Vorlage allgemein) und Nutzer B (Roh, eigene
+        Windgrenzen 20/25/60), je mit eigener Mail und Rohwerten
+        WHEN jede Mail gegen ihre eigene Konfiguration geprueft wird
+        THEN bestehen beide; die Mail von B gegen das Soll von A scheitert mit einer
+        Ampelfarbe-Meldung."""
+        uid_a, uid_b = profil_anlegen(), profil_anlegen()
+        assert uid_a != uid_b and "default" not in (uid_a, uid_b)
+        mail_a = orte_mail("simplified", uid=uid_a)
+        mail_b = orte_mail("raw", ampel=AMPEL_B, uid=uid_b)
+        assert mail_a["uid"] == uid_a and mail_b["uid"] == uid_b
+        for mail in (mail_a, mail_b):
+>           ok, fehler = pruefe(esv, mail, ampel_werte=rohwerte())
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_validator_ampelfarbe_orte.py:669: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+esv = <module 'email_spec_validator_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/email_spec_validator.py'>
+mail = {'html': '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=devi...t an alle Kanäle senden\n\n---\nGregor Zwanzig', 'subject': 'Orte: Katalog Orte Basis (29.10.2026)', 'lang': 'de', ...}
+html = None, konfig = None
+ampel_werte = {'wind': {'uebersicht': [26.0, 26.0, 26.0], '1': [18.0, 19.0, 20.0, 21.0, 22.0, 23.0, ...], '2': [18.0, 19.0, 20.0, 21..., 70, 70], '1': [15, 15, 15, 15, 15, 70, ...], '2': [15, 15, 15, 15, 15, 70, ...], '3': [15, 15, 15, 15, 15, 70, ...]}}
+
+    def pruefe(esv, mail: dict, *, html: str | None = None, konfig: dict | None = None,
+               ampel_werte: dict | None = None) -> tuple[bool, list[str]]:
+        """Echter Validator an der echten Mail; ``ampel_werte`` wie ``--ampel-werte``."""
+        kw = {}
+        if ampel_werte is not None:
+            if "ampel_werte" not in inspect.signature(esv.validate_message).parameters:
+>               pytest.fail("email_spec_validator.validate_message nimmt keine Rohwerte an "
+                            "(ampel_werte / --ampel-werte fehlt)")
+E               Failed: email_spec_validator.validate_message nimmt keine Rohwerte an (ampel_werte / --ampel-werte fehlt)
+
+tests/tdd/test_validator_ampelfarbe_orte.py:169: Failed
+_________ test_ac11_farb_ausnahmen_benannt_gezaehlt_soll_unveraendert __________
+
+soll = <module '_soll_aus_konfiguration_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/_soll_aus_konfiguration.py'>
+
+    def test_ac11_farb_ausnahmen_benannt_gezaehlt_soll_unveraendert(soll):
+        """GIVEN der Pruefcode nach dieser Scheibe
+        WHEN die benannten Farb-Ausnahmen gelesen werden
+        THEN gibt es sie als ``AMPEL_AUSNAHMEN`` (je mit Issue-Nummer, Anzahl nicht
+        ueber dem Hoechststand), und das Soll (Grenzen der Abo-Ampel, Vorlage
+        allgemein) bleibt unveraendert."""
+>       assert hasattr(soll, "AMPEL_AUSNAHMEN"), "AMPEL_AUSNAHMEN fehlt im Pruefcode"
+E       AssertionError: AMPEL_AUSNAHMEN fehlt im Pruefcode
+E       assert False
+E        +  where False = hasattr(<module '_soll_aus_konfiguration_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/_soll_aus_konfiguration.py'>, 'AMPEL_AUSNAHMEN')
+
+tests/tdd/test_validator_ampelfarbe_orte.py:733: AssertionError
+____________ test_ac11_eine_ausnahme_mehr_oder_ohne_issue_macht_rot ____________
+
+soll = <module '_soll_aus_konfiguration_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/_soll_aus_konfiguration.py'>
+
+    def test_ac11_eine_ausnahme_mehr_oder_ohne_issue_macht_rot(soll):
+        """GIVEN die Zaehlung der Farb-Ausnahmen
+        WHEN eine Ausnahme ueber den Hoechststand hinzukommt bzw. eine ohne Issue
+        THEN scheitert die Pruefung (Gegenprobe)."""
+>       assert hasattr(soll, "AMPEL_AUSNAHMEN"), "AMPEL_AUSNAHMEN fehlt im Pruefcode"
+E       AssertionError: AMPEL_AUSNAHMEN fehlt im Pruefcode
+E       assert False
+E        +  where False = hasattr(<module '_soll_aus_konfiguration_d2' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.claude/hooks/_soll_aus_konfiguration.py'>, 'AMPEL_AUSNAHMEN')
+
+tests/tdd/test_validator_ampelfarbe_orte.py:749: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/serialized-discovering-ullman/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac1_unveraenderte_einfach_mail_mit_rohwerten_ohne_farbbefund
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac1_falsche_punktfarbe_in_der_uebersicht_macht_validator_rot[wind]
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac1_falsche_punktfarbe_in_der_uebersicht_macht_validator_rot[gust]
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac1_falsche_punktfarbe_in_der_uebersicht_macht_validator_rot[precipitation]
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac1_falsche_punktfarbe_in_der_uebersicht_macht_validator_rot[rain_probability]
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac2_falsche_punktfarbe_im_stundenverlauf_macht_validator_rot[wind]
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac2_falsche_punktfarbe_im_stundenverlauf_macht_validator_rot[gust]
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac2_falsche_punktfarbe_im_stundenverlauf_macht_validator_rot[precipitation]
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac2_falsche_punktfarbe_im_stundenverlauf_macht_validator_rot[rain_probability]
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac2_je_ort_und_spalte_nur_die_erste_abweichung
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac3_ampelpunkt_ohne_rohwert_ist_befund_nie_stilles_bestehen
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac3_mit_passenden_rohwerten_verschwindet_der_befund
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac3_fehlt_eine_groesse_in_den_rohwerten_nur_dort_befund
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac4_ungueltige_ampel_werte_enden_mit_exit_2[kein-json]
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac4_ungueltige_ampel_werte_enden_mit_exit_2[ort-nr-ausserhalb]
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac4_ungueltige_ampel_werte_enden_mit_exit_2[ort-nr-nicht-numerisch]
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac4_ungueltige_ampel_werte_enden_mit_exit_2[unbekannte-groesse]
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac4_ungueltige_ampel_werte_enden_mit_exit_2[wert-keine-zahl]
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac4_ampel_werte_ohne_konfig_endet_mit_exit_2
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac4_gueltiger_aufruf_prueft_die_mail_exit_0
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac6_wind_mit_kompass_farbe_unter_windstufe_macht_rot
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac6_angehobene_oder_hoehere_farbe_besteht
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac7_bereite_compare_setzt_roh_form_per_read_modify_write
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac7_ohne_konfig_bleibt_die_tabelle_unberuehrt
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac8_echte_mail_besteht_mit_konfig_und_rohwerten[raw-de]
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac8_echte_mail_besteht_mit_konfig_und_rohwerten[simplified-de]
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac8_echte_mail_besteht_mit_konfig_und_rohwerten[raw-en]
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac8_echte_mail_besteht_mit_konfig_und_rohwerten[simplified-en]
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac9_zwei_nutzer_eigene_konfig_gruen_kreuzpruefung_rot
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac11_farb_ausnahmen_benannt_gezaehlt_soll_unveraendert
+FAILED tests/tdd/test_validator_ampelfarbe_orte.py::test_ac11_eine_ausnahme_mehr_oder_ohne_issue_macht_rot
+================== 31 failed, 17 passed, 2 warnings in 1.67s ===================

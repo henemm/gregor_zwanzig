@@ -20,7 +20,6 @@ from __future__ import annotations
 import argparse
 import email
 import imaplib
-import json
 import os
 import re
 import sys
@@ -1203,25 +1202,9 @@ def ampel_werte_parsen(text: str) -> dict:
     """#3237: ``--ampel-werte`` (JSON-Objekt) frueh pruefen: Groesse (Ampel-Spalte
     der Stundentabelle, ``_AMPEL_SPALTEN``) -> Segment-ID (Zahl-Text,
     Segment N = N-te Etappen-Stundentabelle) -> Rohwert je Stunde (Zahl oder
-    ``null``). ``ValueError`` mit Grund bei ungueltiger Eingabe."""
-    try:
-        werte = json.loads(text)
-    except ValueError as exc:
-        raise ValueError(f"kein JSON ({exc})") from None
-    if not isinstance(werte, dict) or not werte:
-        raise ValueError("kein nicht-leeres JSON-Objekt")
-    for mid, segmente in werte.items():
-        if mid not in _AMPEL_SPALTEN:
-            raise ValueError(f"'{mid}' ist keine Ampel-Groesse {list(_AMPEL_SPALTEN)}")
-        if not isinstance(segmente, dict) or not segmente:
-            raise ValueError(f"{mid}: erwartet ein Objekt Segment-ID -> Rohwerte je Stunde")
-        for sid, liste in segmente.items():
-            if not re.fullmatch(r"[0-9]+", sid):
-                raise ValueError(f"{mid}: Segment-ID '{sid}' ist nicht numerisch")
-            if not isinstance(liste, list) or not all(
-                    x is None or (isinstance(x, (int, float)) and not isinstance(x, bool)) for x in liste):
-                raise ValueError(f"{mid} Segment {sid}: Rohwerte sind keine Liste von Zahlen")
-    return werte
+    ``null``). ``ValueError`` mit Grund bei ungueltiger Eingabe.
+    #3260 S1d2: duenner Wrapper auf den gemeinsamen Parser (Fehlertexte gleich)."""
+    return _soll_modul().ampel_werte_parsen(text, _AMPEL_SPALTEN)
 
 
 def _soll_ampel(html: str, plain: str, s: dict, lang: str, roh: dict | None = None) -> list[str]:
