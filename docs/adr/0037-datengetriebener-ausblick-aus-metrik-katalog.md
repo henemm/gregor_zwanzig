@@ -132,3 +132,4 @@ Darstellung/Auswahl, kein zusätzlicher Datenabruf.
   Neue wählbare Ausgabeflächen des Ortsvergleichs orientieren sich an demselben
   Katalog-Muster (`compare_metric_catalog.key_for()`), statt ein weiteres eigenes
   Vokabular einzuführen.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

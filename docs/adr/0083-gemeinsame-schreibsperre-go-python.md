@@ -54,6 +54,7 @@ Lost Updates — eine von zwei gleichzeitigen Änderungen ging still verloren.
   nicht nutzt, wird nicht geschützt.
 - **Folgepflichten:** Neue Schreiber auf `briefings/` müssen dieselbe Sperrdatei nehmen und
   atomar schreiben; die Lock-Reihenfolge ist einzuhalten.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*
 
 ## Nachtrag 2026-11-13 (Issue #2961)
 

@@ -48,3 +48,4 @@ eigene Configs).
   (nicht `vitest`); der `$lib`-Alias läuft über `frontend/test-lib-loader.mjs` —
   Änderungen an den Aliassen müssen dort nachgezogen werden. Vorschläge, vitest
   einzuführen, müssen dieses ADR ablösen.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

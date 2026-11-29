@@ -69,3 +69,4 @@ ADR-0006 wurde dabei nicht fortgeschrieben, nur der Bezug-Kopf auf „Zwei Schic
   - Neue Tests mit Netz- oder Versandwirkung tragen einen Live-Marker.
   - Die Mechanik der Breitlauf-Sperre und der Ausnahmen steht in
     `docs/reference/gates_und_ratschen.md`.
+  - *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

@@ -153,6 +153,7 @@ bleiben Gegenstand der noch offenen PO-Entscheidung über den ADR-Status.
 - „Ist die Zusicherung an der Stelle geprüft, an der sie **wirkt**?" gilt hier besonders: #1697
   fand dreimal in Folge korrekten Produktivcode ohne jeden Wächter. Jede Aufrufstelle, die einen
   Ortstag rechnet, braucht ihre eigene Mutations-Gegenprobe.
+- *Stand: erledigt (Wächter-Ausdehnung auf `src/services/**` und `api/**`, `tests/test_output_timezone_guard.py`); Rest Dauerregel.*
 
 **Bewusst offen**
 

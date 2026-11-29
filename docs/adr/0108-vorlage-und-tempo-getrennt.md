@@ -36,3 +36,4 @@ Der PO (Notiz 2026-11-03): „Aktivität hat grundsätzlich zwei Ursprünge: 1. 
 - **Positiv:** Jede Auswahl hat einen Ort und eine Wirkung. Das Tempo kann je Etappe stimmen (Ruhetag, Bergetappe).
 - **Negativ / Preis:** Bestandsdaten (Trip-Aktivität, Compare-`profil`) müssen migriert werden. Der Versandpfad des Ortsvergleichs liest das Profil künftig aus der Vorlage.
 - **Folgepflichten:** Texte in DE und EN (ADR-0104). Gehzeit-Berechnung und Bewertungsstunden je Wegpunkt hängen weiter am Tempo, das ist zu testen.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

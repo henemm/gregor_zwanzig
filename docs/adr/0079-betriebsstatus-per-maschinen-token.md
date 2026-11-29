@@ -83,3 +83,4 @@ aufzuweichen.
   gehört auf `/status/me` oder eine künftige Admin-Route, niemals auf die
   token-geschützte Route. Token-Rotation braucht keinen Code, nur einen neuen Wert in
   beiden `.env`-Dateien plus Dienst-Neustart (kein Hot-Reload).
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

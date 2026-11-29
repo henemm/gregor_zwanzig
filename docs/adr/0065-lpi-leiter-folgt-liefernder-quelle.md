@@ -95,6 +95,7 @@ keine fehlende Kalibrierung.
   und die FR-Aussparung bleiben unverändert gültig. Eine neue Direktquelle mit eigener LPI-Größe
   erbt dieselbe Pflicht: eigener Eintrag in `_LPI_QUELLE_ZU_SCHLUESSEL`
   (`src/app/model_registry.py`), keine neue Parallel-Tabelle.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*
 
 ## Changelog
 

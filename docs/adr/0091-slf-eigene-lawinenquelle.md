@@ -77,3 +77,4 @@ der Quelle, ein Quellenwechsel AT↔CH wäre dort nicht trennbar.
   ab, wird die Registrierungszeile entfernt. Quellenangabe, Link und Maßgeblichkeitshinweis müssen in
   jeder Langform stehen. Eine neue Stufen-Renderstelle mit Feinstufe holt den Suffix aus demselben
   zentralen Helfer (`avalanche_bulletin_text`).
+  *Stand: erledigt (Nutzungsanfrage an das SLF versandt, #2570, 2026-10-17); bei Ablehnung neues Ticket und Registrierungszeile entfernen. Rest Dauerregel.*

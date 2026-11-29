@@ -50,3 +50,4 @@ Briefing-Metrik unberührt.
   Preset-Expander müssen erhalten bleiben, solange Alt-Daten existieren.
 - **Folgepflichten:** Keine zweite Nullgradgrenze-/Schneefallgrenze-Alert-Metrik
   einführen; neue Winter-Alert-Metriken müssen gegen diesen ADR geprüft werden.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

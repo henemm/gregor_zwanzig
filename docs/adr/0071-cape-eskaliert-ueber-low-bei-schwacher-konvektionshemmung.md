@@ -80,3 +80,4 @@ und werden hier nicht wiederholt.
     ICON-Eichung, in `fix_1896_cin_baender_icon.md` als „frühestens nach Saison 2027" notiert)
     löst diese ADR ab statt sie unkommentiert zu unterlaufen.
   - Die Ampelfarbe für `LOW` (ADR-0064, Folgepflicht) bleibt von dieser ADR unberührt.
+  - *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

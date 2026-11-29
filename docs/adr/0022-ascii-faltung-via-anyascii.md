@@ -84,3 +84,4 @@ einer amtlichen Warnung danach gar kein Ort mehr.
   laufen — wird diese Reihenfolge vertauscht, bricht `sms_format.md:27` lautlos
   (`Munchen` statt `Muenchen`). Der zeichenweise Guard darf nicht auf Gesamtstring-Länge
   reduziert werden (verdeckt Einzelbuchstaben-Verlust in mehrsilbigen Namen).
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*
