@@ -20,6 +20,7 @@ from app.ampel import resolve_ampel
 from app.config import Settings
 from i18n import Lang, resolve_user_lang, t
 from i18n.format import fmt_date_numeric
+from output.renderers.briefing_typ import briefing_typ
 from output.renderers.trip_report import TripReportFormatter
 from output.renderers.alert.model import AlertMessage
 from output.renderers.alert.project import onset_event_from_fields, to_alert_message
@@ -415,7 +416,7 @@ def build_service_error_email_html(
         f'<h2 class="heading">{t("versand.servicefehler.titel", lang)}</h2>'
         '<div class="meta">'
         f'<strong>Trip:</strong> {_html_escape(trip_name)}<br>'
-        f'<strong>Report:</strong> {report_type.title()}<br>'
+        f'<strong>Report:</strong> {briefing_typ(report_type, lang)}<br>'
         f'<strong>Problem:</strong> {t("versand.servicefehler.problem", lang)}'
         '</div>'
         f'<p><strong>{t("versand.servicefehler.segmente", lang)}</strong></p>'
