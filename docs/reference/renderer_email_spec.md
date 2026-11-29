@@ -495,4 +495,4 @@ einer Adresse.
 
 **Prüfung:** Golden-Dateien `tests/golden/<paket>/<fall>.de.(html|txt)` sind byte-genau gleich zur
 deutschen Ausgabe; `<fall>.en.*` ist die englische Review-Fassung derselben Fixture. Der
-Mail-Validator (`docs/reference/mail_validators.md`) prüft die Erwartungen in der Kopfsprache.
+Mail-Validator (`docs/reference/mail_validators.md`) prüft die Erwartungen in der Kopfsprache. Jede Golden-Datei trägt einen Freigabe-Vermerk in `tests/golden/FREIGABE.json` (#1996, Regel „Golden-Freigabe“ in `docs/reference/gates_und_ratschen.md`).

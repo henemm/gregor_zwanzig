@@ -51,3 +51,4 @@ Hinweis dagegen als schlichten Text in der Kopfleiste links vor dem Drei-Punkte-
   mehr umbrechen lassen. Nach 5 s trägt nur die Region den Status.
 - **Folgepflichten:** Kebab und Hauptknopf dürfen sich beim Erscheinen/Verschwinden des Hinweises
   nicht verschieben (Gruppe rechtsbündig); Farben nur über Tokens.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

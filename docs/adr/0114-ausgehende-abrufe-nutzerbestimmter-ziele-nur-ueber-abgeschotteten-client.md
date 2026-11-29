@@ -96,3 +96,4 @@ und verlassen sich darauf, dass `coreauth` das Geheimnis anhängt (ADR-0062 Rege
   Zustellung oder teurem Abruf bekommen eine Bremse in `NutzerBremsen`. Jede Änderung des
   Kennungsmusters erfolgt in Go und Python gleichzeitig, mit Fall in der geteilten
   Wahrheitstabelle.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

@@ -93,3 +93,76 @@ def test_adr_0092_supersede_note_index_and_file_consistent():
     assert adr.is_file(), f"{name} fehlt"
     h1 = next((ln for ln in adr.read_text(encoding="utf-8").splitlines() if ln.startswith("# ")), "")
     assert h1.startswith("# ADR-0092"), f"H1 von {name} beginnt nicht mit „# ADR-0092“: {h1!r}"
+
+
+# --- Folgepflicht-Wächter (#1579 Stufe 3) ------------------------------------
+# Erweiterung dieses Tests statt neuem Gate (Regel-Budget wie oben). Jede
+# Folgepflicht eines ADR nennt entweder ein Issue (#NNNN) oder trägt einen
+# Stand-Vermerk: *Stand: Dauerregel …*, *Stand: erledigt …* oder
+# *Stand: gegenstandslos …* (Regel: docs/adr/README.md → „Folgepflichten“).
+
+_FOLGEPFLICHT_START = re.compile(r"^(\s*)(?:- \*\*Folgepflicht(?:en)?:?\*\*|#{2,6}\s+Folgepflicht)")
+_STAND = re.compile(r"\*Stand:\s*(?:Dauerregel|erledigt|gegenstandslos|offen\b.*#\d{2,})")
+
+
+def _folgepflicht_bloecke(text: str) -> list[tuple[int, str]]:
+    """(Zeilennummer, Blocktext) je Folgepflicht. Ein Block endet an der nächsten
+    nicht eingerückten Zeile (Einrückung ≤ der des Bullets) oder an einer Überschrift."""
+    lines = text.split("\n")
+    out = []
+    i = 0
+    while i < len(lines):
+        m = _FOLGEPFLICHT_START.match(lines[i])
+        if not m:
+            i += 1
+            continue
+        ind = len(m.group(1))
+        is_heading = lines[i].lstrip().startswith("#")
+        start = i
+        i += 1
+        while i < len(lines):
+            line = lines[i]
+            if line.startswith("#"):
+                break
+            if line.strip() and not is_heading and len(line) - len(line.lstrip()) <= ind:
+                break
+            i += 1
+        out.append((start + 1, "\n".join(lines[start:i])))
+    return out
+
+
+def test_folgepflicht_bloecke_erkennt_bullet_und_ende():
+    text = (
+        "- **Folgepflichten:** Neue X müssen Y.\n"
+        "  Fortsetzung #1234 nicht.\n"
+        "- **Negativ:** #999 gehört nicht dazu\n"
+        "Freier Absatz #77\n"
+    )
+    bloecke = _folgepflicht_bloecke(text)
+    assert len(bloecke) == 1
+    assert "#999" not in bloecke[0][1] and "#1234" in bloecke[0][1]
+
+
+def test_folgepflicht_ohne_issue_und_ohne_stand_wird_erkannt():
+    text = "- **Folgepflicht:** Neue Quellen tun Z.\n\n## Weiter\n"
+    (_, block), = _folgepflicht_bloecke(text)
+    assert not re.search(r"#\d{2,}", block) and not _STAND.search(block)
+    ok = "- **Folgepflicht:** Neue Quellen tun Z.\n  *Stand: Dauerregel — kein Auftrag.*\n"
+    (_, block), = _folgepflicht_bloecke(ok)
+    assert _STAND.search(block)
+
+
+def test_jede_folgepflicht_hat_issue_oder_stand_vermerk():
+    fehlend = []
+    for p in _adr_files():
+        for zeile, block in _folgepflicht_bloecke(p.read_text(encoding="utf-8")):
+            if re.search(r"#\d{2,}", block) or _STAND.search(block):
+                continue
+            fehlend.append(f"{p.name}:{zeile}")
+    assert not fehlend, (
+        "Folgepflichten ohne Issue-Nummer und ohne Stand-Vermerk:\n  "
+        + "\n  ".join(fehlend)
+        + "\n\nJe Folgepflicht: offenes Issue anlegen und #Nummer eintragen, oder "
+        "„*Stand: Dauerregel|erledigt|gegenstandslos — Begründung*“ ergänzen "
+        "(docs/adr/README.md → „Folgepflichten“)."
+    )

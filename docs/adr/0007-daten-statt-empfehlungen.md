@@ -36,3 +36,4 @@ Handlungsempfehlung. Sie dient als neutraler Daten-Layer, nicht als Rat.
   selbst interpretieren.
 - **Folgepflichten:** Neue Features dürfen keine handlungsleitenden Empfehlungen einführen.
   Risiko-Darstellung bleibt rein deskriptiv.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

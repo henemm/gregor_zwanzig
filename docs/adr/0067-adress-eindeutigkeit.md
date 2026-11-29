@@ -81,3 +81,4 @@ Adresse eines bestehenden Passwort-Kontos legte stillschweigend ein zweites Kont
   - Jeder neue Weg, der eine Adresse schreibt oder aus einer Adresse ein Konto ableitet, nutzt
     `LockEmailAddress` und die gemeinsame Zuordnung — kein eigener Scan.
   - Ein Test eines solchen Wegs läuft mit zwei Konten und mindestens einem Parallelfall.
+  - *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

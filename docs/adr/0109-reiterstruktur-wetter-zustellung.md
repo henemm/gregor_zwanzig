@@ -38,3 +38,4 @@ Die heutigen Reiter Wertebereiche, Layout, Alarme und Versand bilden technische 
 - **Positiv:** Zwei Fragen, zwei Reiter. Trip und Orte bleiben ein Code (ADR-0097). Die Reiterleiste entspricht dem Soll.
 - **Negativ / Preis:** Die Tab-Organismen unter `frontend/src/lib/components/shared/` werden neu geschnitten. `CorridorEditor`, `AlarmeTab`, der Versand-Reiter und der tote Alarm-Bündel-Code (`alerts-tab/`) entfallen. Texte und Links in Übersicht, Hilfe und Onboarding müssen nachgezogen werden.
 - **Folgepflichten:** Alle neuen Texte in DE und EN (ADR-0104). Compare-eigen bleiben nur Orte-Reiter, transponierte Übersicht und Compare-Mail (ADR-0097). Die Pendant-Sperre gilt: keine neue Compare-Komponente mit Trip-Pendant.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

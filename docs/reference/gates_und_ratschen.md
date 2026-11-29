@@ -952,6 +952,46 @@ im Test auf den neuen `hoechststand` senken.
 (Tippfehler-Prüfung registrierter Listen) bleibt bis zum Abbau der Listen. Prüfdatum der neuen Ratsche
 **2027-02-19**.
 
+## Golden-Freigabe (#1996, seit 2026-11-29)
+
+Golden-Dateien (`tests/golden/`) sichern nur „Ausgabe bleibt byte-gleich“, nicht „Inhalt ist richtig“.
+Damit eine Regenerierung nicht still eine ungeprüfte Baseline einfriert, trägt jede Golden-Datei einen
+**Freigabe-Vermerk** im Manifest `tests/golden/FREIGABE.json`: SHA-256 des Inhalts, Art, Datum, Beleg
+(Issue/PR-Nummer). Der Wächter `tests/test_golden_freigabe.py` wird rot, sobald eine Golden-Datei neu,
+geändert oder gelöscht ist und der Vermerk nicht passt.
+
+**Freigabe-Art (PO-Entscheidung 2026-11-29):**
+
+- **fachlich** — die Änderung ist für Nutzer sichtbar (anderer Wert, Text, Token, Einheit, Reihenfolge,
+  neue/fehlende Zeile oder Spalte). Claude legt dem PO die gerenderte Ausgabe als **Vorschauseite**
+  (vorher/nachher) zur Freigabe vor; erst nach seinem Ja wird vermerkt. Beleg = Issue/PR mit der Freigabe.
+- **technisch** — nichts Nutzersichtbares ändert sich (Whitespace, Attribut-/CSS-Reihenfolge ohne
+  Wirkung, Dateiname, neue Golden für bereits freigegebenes Verhalten in anderer Sprache/Variante).
+  Claude prüft nach der Checkliste unten und vermerkt das Ergebnis im Issue/PR. Beleg = dieses Issue/PR.
+- **bestand** — eingefrorener Stand bei Einführung (2026-11-29), nie nachträglich fachlich abgenommen.
+  Wird nie neu vergeben; jede Änderung einer solchen Datei braucht eine der beiden Arten oben.
+
+Im Zweifel ist eine Änderung **fachlich**.
+
+**Checkliste fürs Draufschauen** (bei jeder Art, gegen den Diff der Golden-Datei): Einheiten
+(°C, km/h, mm, m, %) · Ortszeiten und Zeitzone · Höhenangaben · Token-Reihenfolge und -Schreibweise
+nach `docs/reference/sms_format.md` bzw. `premium_sms_format.md`/`telegram_format.md` · deutsche
+Ausgabe byte-gleich, wo nur Englisch geändert wurde (ADR-0104) · keine Platzhalter, `None`, `nan`
+oder leeren Zellen · Kontrast/Farben nur über bekannte Tokens (Mail-HTML).
+
+**Vermerken** (nach Regenerierung und Prüfung):
+
+```
+uv run python3 tests/golden/freigabe.py --pruefen
+uv run python3 tests/golden/freigabe.py --art technisch --beleg '#NNNN' [--notiz '…'] [PFAD …]
+```
+
+Ohne PFAD werden alle abweichenden/neuen Dateien vermerkt und Einträge gelöschter Dateien entfernt.
+Prüfsummen nie von Hand nachtragen, den Wächter nie aufweichen.
+
+*Regel-Budget: Prüfdatum 2027-02-27. Fang = eine Regenerierung, die ohne den Wächter ungeprüft als
+neue Baseline eingefroren worden wäre.*
+
 ## Aktive Hooks in `.claude/settings.json` — Kurzreferenz (Stand 2026-10-21)
 
 Vollständige Liste der im Repo verdrahteten Hooks. Alle stehen in der geschützten Form
@@ -1026,6 +1066,8 @@ isoliert, Kollisionen zeigen sich als Merge-Konflikt im PR.
 | HERKUNFT-Zweig-Ratsche `context_herkunft_zweige_eingefroren.test.ts` (#2276 Scheibe S6a) — seit S6h (2026-09-25) dauerhaftes Drift-Schutz-Gate für die final 14 akzeptierten HERKUNFT-Einträge, **kein Rückbau zum Prüfdatum** (Ausnahme von der generischen Regel-Budget-Regel, siehe Fließtext oben) | 2026-12-19 | offen — startet bei 68 Fundstellen (Stand `a789b4b5`, nach S6a), 67 nach dem S6b-Rückbau von `WeatherMetricsTab.svelte:1273`, 53 nach dem S6c-Rückbau von 14 der 18 `AlarmeTab.svelte`-Einträge, 47 nach dem S6d-Rückbau von 6 der 28 `CorridorEditor.svelte`/`CorridorEditorMobile.svelte`-Einträge, unverändert 47 durch S6e, S6g und S6h (S6h kategorisiert final: 27 FACHLICH, 6 DARSTELLUNG, 14 HERKUNFT dauerhaft akzeptiert). Kriterium: eine unbeabsichtigt **verschobene** oder entfernte der 14 dauerhaften HERKUNFT-Verzweigungen, die ohne die eingefrorene Liste unbemerkt bliebe |
 | Invarianten-Test Einstellung = Auslieferung (#2422 S1) | 2026-12-25 | KHW 403 (#2422): B1/B2/B3/B5 als Register-Einträge sichtbar |
 | ADR-0049-Kanallisten-Ratsche `tests/test_adr0049_kanalliste_ratsche.py` — Dreier-Kanalliste ohne `premium_sms` nur mit Marke `ADR-0049` (#2229) | 2026-12-30 | — (bei Einführung 8 bewusst dreistellige Listen markiert; echter Fang offen) |
+| Golden-Freigabe-Wächter `tests/test_golden_freigabe.py` + Manifest `tests/golden/FREIGABE.json` (#1996) | 2027-02-27 | offen — Startstand 321 Dateien als `bestand`; Kriterium: eine Regenerierung, die ohne Vermerk eingefroren worden wäre |
+| ADR-Folgepflicht-Wächter in `tests/test_adr_index_drift.py` — jede Folgepflicht nennt `#Issue` oder einen Stand-Vermerk (#1579 Stufe 3; Erweiterung, kein neues Gate) | 2027-01-19 (wie der Index-Drift-Test) | Startstand 75 von 98 Folgepflichten ohne Issue-Bezug, bei Einführung alle eingeordnet |
 | Trip-Schema-Drift-Gate `trip_schema_drift` — Test-Paar `tests/test_trip_schema_drift.py` + `internal/model/trip_schema_drift_test.go`, Allowlist `send_premium_sms`/`trip` (#2058) | 2027-01-03 | `suggestion_reason` nur in Python (Go-Editor-Save verwarf es still), bei Einführung geschlossen |
 | Egress-Struktur-Wächter `tests/tdd/test_egress_single_dial_point.py` — `smtplib` (#1412 S3a) und `httpx`-POST (#1412 S3b) nur an den erlaubten Ausgängen (`TelegramOutput._post`, `SevenIoChannelBase._post`), Deckel 3 localhost-Ausnahmen | 2027-01-04 | `seven_io_base.py:171` (`httpx.post` direkt in `SevenIoChannelBase.send`) bei Einführung gefangen und in `_post` verlegt |
 | Compare-Paritäts-Wächter `tests/unit/test_e2e_compare_paritaet_waechter.py` — jede `*compare*.spec.ts` bzw. Compare-Hub-Spec ohne Trip-Gegenstück braucht kind-Schleife oder `gz-eigenstaendig:`-Kopf; Altlastliste nur schrumpfend (#2347 S1, Epic #2345 P6) | 2027-01-24 | Regel 2 fand bei Einführung 2 Specs außerhalb der Compare-Dateinamen (`kanal-grenzen-ortsvergleich.staging.spec.ts`, `versand-tab-vergleich.spec.ts`); fehlende Trip-Cross-User-Schreibprüfung (geschlossen durch `hub-cross-user-write-block.spec.ts`) |

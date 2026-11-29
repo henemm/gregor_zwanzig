@@ -99,3 +99,4 @@ unvorhersehbar; jeder Alarm, der verloren geht, ist ein verlorener Warnhinweis.
   Kanäle lesen `delivery_outcome` statt `sent`; Backoff-Schlüssel ist immer ein
   Ereignis-Fingerabdruck. Jede Änderung der 30-Minuten-Frist oder ein Versuchsdeckel braucht
   ein neues ADR.
+  *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*

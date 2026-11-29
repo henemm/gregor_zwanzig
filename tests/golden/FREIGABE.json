@@ -1,0 +1,1931 @@
+{
+ "_regel": "Freigabe-Vermerk je Golden-Datei (#1996). Regel und Checkliste: docs/reference/gates_und_ratschen.md -> Golden-Freigabe. Pflege nur über tests/golden/freigabe.py.",
+ "dateien": {
+  "abweichungs_radar_alarm/abweichung_mehrfach.de.html": {
+   "sha256": "a33b40255e54f5f1f35a42854dc38896fbc5f053e22bc7b37ec50231714a4045",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "abweichungs_radar_alarm/abweichung_mehrfach.de.txt": {
+   "sha256": "5db00e4907cc84ec5325fb70ee88c7ebebc6f58766e0c0b892bfb0c3a0893531",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "abweichungs_radar_alarm/abweichung_mehrfach.en.html": {
+   "sha256": "abe2db0ab00f7b67154b87b80635c586f654f604469da5341e4037b0a7888a0c",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "abweichungs_radar_alarm/abweichung_mehrfach.en.txt": {
+   "sha256": "20b543f537a1684d9a56d275863b9289594863b433e90f2eac75832a4438c209",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "abweichungs_radar_alarm/abweichung_wind.de.html": {
+   "sha256": "3e40d6ee9fcf217ad1b6329141be574670306851eef95fea6dc55f9daed78876",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "abweichungs_radar_alarm/abweichung_wind.de.txt": {
+   "sha256": "a83ae11576db7f3e71b5ae63aba23f2da20c7f672b63d3302f8517ea98ccd441",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "abweichungs_radar_alarm/abweichung_wind.en.html": {
+   "sha256": "8bd3107fe4cd2598bc635ec006408328aa6c681afc66a9e0f54be9245ca98706",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "abweichungs_radar_alarm/abweichung_wind.en.txt": {
+   "sha256": "bcae299be70c70e83fb5d0065937e8ac297776f1392988136c907e01720a18dd",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "abweichungs_radar_alarm/nachtrag.de.html": {
+   "sha256": "d36b86013ac76e2b701ca8fe25a74367e56756a712101de2e0cdb5f85647c0da",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "abweichungs_radar_alarm/nachtrag.de.txt": {
+   "sha256": "ff9465ace79cbd771b5edbf9ab98fe30571f9c0407008164438634fac5a20621",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "abweichungs_radar_alarm/nachtrag.en.html": {
+   "sha256": "6330fee479954b4a60e4f81b86d543420beb4b3006cb6ef551907b51c82861b7",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "abweichungs_radar_alarm/nachtrag.en.txt": {
+   "sha256": "20cd1d237db743431be11745de9a8edfeb8f7cf6d1dace2db7dcf9ed42085501",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "abweichungs_radar_alarm/regen_buendel.de.html": {
+   "sha256": "cf3bf0a1344b9b3971ca7ba74039a6f13a520587478bc5e603e3594a67ddee7b",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "abweichungs_radar_alarm/regen_buendel.de.txt": {
+   "sha256": "28571f259d565c5a5cce111f992d97a7682ce11543eb9ee972d8e34c3834252d",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "abweichungs_radar_alarm/regen_buendel.en.html": {
+   "sha256": "5f981c97b1792d9dc21c7db93885f8e94472a4d66ab70348549a58698c43c758",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "abweichungs_radar_alarm/regen_buendel.en.txt": {
+   "sha256": "0d876fac8a3681426b34fefe957883b1bb974987f6d1fe1a1b1ce4d24d3a19c6",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "abweichungs_radar_alarm/regen_einzel.de.html": {
+   "sha256": "3ac071bc3b007b433b20b9cf537ff06388dbbe97b8b5bd05062da81d573b518d",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "abweichungs_radar_alarm/regen_einzel.de.txt": {
+   "sha256": "aaf8bdb0dc2b932e977bf4dea0e3eaa1dd3ca53a806bb1614af26c7d15ccc5d7",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "abweichungs_radar_alarm/regen_einzel.en.html": {
+   "sha256": "2201b16d5da1715e414f637cb97703ad74c15cf1417e4f873a195fdca126d120",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "abweichungs_radar_alarm/regen_einzel.en.txt": {
+   "sha256": "525609e5b132812b964d2f76948a587da9d5eade700df75a3b9afe8d61fc7804",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "abweichungs_radar_alarm/regen_spaet.de.html": {
+   "sha256": "488cc25c0574d07ac8a9668d17830f085f4b3a92c2f0318e803eae57a0616076",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "abweichungs_radar_alarm/regen_spaet.de.txt": {
+   "sha256": "b75691b3403d448d22622b6bcfb84c75ba50c134485c2cee864e3233f3ebde18",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "abweichungs_radar_alarm/regen_spaet.en.html": {
+   "sha256": "2145305885b47eaf0c1d0070234e5093deac9a1bd3c59cb2bd611af6f4e8dabe",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "abweichungs_radar_alarm/regen_spaet.en.txt": {
+   "sha256": "30df658c7bb78fb164b469b16d28542dcd81fd330c0ee782d1cc0fa94152a466",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/einzelne_warnung.de.html": {
+   "sha256": "d6656fd924933f059753782dad280415481fbae43177f4bc4513a8a4028b64db",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/einzelne_warnung.de.txt": {
+   "sha256": "63b35bbb210c341278c4b3ba5de28b3fd03682023f088f1115b5a7caaf28d8e8",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/einzelne_warnung.en.html": {
+   "sha256": "53e8e985b28f9093163a518e0a51416bb1f335e04ac9279e901b6010a6b47ad6",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/einzelne_warnung.en.txt": {
+   "sha256": "1c7b34df14ac84ee85405f9804141654555076e32aba1d1d49b41869cb4821b4",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/entwarnung.de.html": {
+   "sha256": "c44b5dce1f7c7df86ade53d162822fcfbf26fd14f9a94c7a200c92defed0b735",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/entwarnung.de.txt": {
+   "sha256": "cb705232b11fb7823fde3ea58972cf9a792b51d6e669452cf300b42b89a74524",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/entwarnung.en.html": {
+   "sha256": "5ec1eaef8a8d85baae6668cd8a951d75b62b0b5aa238bc36c373811634bebb67",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/entwarnung.en.txt": {
+   "sha256": "7f8d3c0e544a09735346c7e3c250c58a2b72d4695dcac1ca6a7e2561be3c18aa",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/gemischte_stufen.de.html": {
+   "sha256": "3ee3ac7da7406282deff53be2e09a11fc3c5205a2e46ffcaa40209ac5651015c",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/gemischte_stufen.de.txt": {
+   "sha256": "f5f518c2cc11b4c9954d94d8a665bffdd8d3bf899ead8f62dcb6aa995518fdc9",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/gemischte_stufen.en.html": {
+   "sha256": "8198e183d9ec6cc72ac3373ef99c65fa6d9390e4141bbdd2ddda6fdc8be4422c",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/gemischte_stufen.en.txt": {
+   "sha256": "ea5e7f77ff99c3a409938bcbfe28cab91b6a08d350bc9122bbb07d51701b8cb8",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/lawinen_lagebericht.de.html": {
+   "sha256": "2741b78c071937acabb7c08caa436ff103d9f3e30e49e7c91d767eabe262f143",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/lawinen_lagebericht.de.txt": {
+   "sha256": "d31c3a664eb6357ee492e83f96f3e58a2af0940134def7c712d21fed643f4b20",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/lawinen_lagebericht.en.html": {
+   "sha256": "feff5330d10de4b40537ea050fbc277ff7a7dc2ea0c1501e2105787e8b9f880c",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/lawinen_lagebericht.en.txt": {
+   "sha256": "2d53df607207b85ad49c8ac5ca196109af46e17e8340d8c82a788debbc0fc80a",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/ortsvergleich_nur.de.html": {
+   "sha256": "07c423d0af02e06675bdeae2ab3643e325fb9143eba3276f87a7bdfe3022ced3",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/ortsvergleich_nur.de.txt": {
+   "sha256": "aea7f3de6dc169486da7d6e381072431c6a77556a38d53a5f5e2c22f0b402474",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/ortsvergleich_nur.en.html": {
+   "sha256": "fb22a7c549a097c77980dae9f844f18ea905b084a6299be9487bd178c4624487",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/ortsvergleich_nur.en.txt": {
+   "sha256": "34631197a54e9b7c335a6b1858d8f7b51cc86f9c18637de3370b417f3d6e8eb7",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/quelltext_franzoesisch.de.html": {
+   "sha256": "f4edc3cb26d5211575cdb8408e7dfd26efed84bba6c74e08a068e243bd8bf154",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/quelltext_franzoesisch.de.txt": {
+   "sha256": "d0e7dfcf3ec337b2cc745e53a392a4556c571f73b8bc9beea8f68090ccff9d89",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/quelltext_franzoesisch.en.html": {
+   "sha256": "e43ab06aaca26eb34bbbd7a5484a22f57ef09373fda0dfb4a12dabe548e85f29",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/quelltext_franzoesisch.en.txt": {
+   "sha256": "ecec259205c32c3db6aa949edce17c1db939e682ed58d226f60689513af52183",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/vergleich_mit_warnungen.de.html": {
+   "sha256": "19928b86c2b5ac0df1cca74cd191e730b08e55195e4e5abfef50179996fe3862",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/vergleich_mit_warnungen.de.txt": {
+   "sha256": "a7a5c57dd7685ae5153381cd4454dacc223a503183a2213edd4b98d090acd9f7",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/vergleich_mit_warnungen.en.html": {
+   "sha256": "a4d2af7d5963d2c3fba0832a47dbce0d07d5750cc5d0d66277435533329a933e",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "amtliche_warnungen/vergleich_mit_warnungen.en.txt": {
+   "sha256": "71fea874a95dad4c530e6f692c99a34354c54a4780b22de900c78ed6a7b05ebf",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "compare_briefing_aufbau/versand_kurzform.email_html.html": {
+   "sha256": "f2f32097145027db2501fb0c11f4e9fa16b92892861b758fe66833ba5e4e2de5",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "compare_briefing_aufbau/versand_kurzform.email_text.txt": {
+   "sha256": "caf4e3fa77178a3d7e37b8979d43b6e7f7d3b5623665ca81082df42eaf9e2b12",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "compare_briefing_aufbau/versand_kurzform.sms.txt": {
+   "sha256": "acaee509305057237c66173ccde9c8084366e8197cf6ce3f6d7e77112e6a3cf0",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "compare_briefing_aufbau/versand_kurzform.subject.txt": {
+   "sha256": "0dd6895960bb454e95d5f0b741c8b9bc70045f9b861645389fd3f52430ce80e3",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "compare_briefing_aufbau/versand_kurzform.telegram.txt": {
+   "sha256": "acaee509305057237c66173ccde9c8084366e8197cf6ce3f6d7e77112e6a3cf0",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "compare_briefing_aufbau/versand_langform.email_html.html": {
+   "sha256": "f2f32097145027db2501fb0c11f4e9fa16b92892861b758fe66833ba5e4e2de5",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "compare_briefing_aufbau/versand_langform.email_text.txt": {
+   "sha256": "caf4e3fa77178a3d7e37b8979d43b6e7f7d3b5623665ca81082df42eaf9e2b12",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "compare_briefing_aufbau/versand_langform.sms.txt": {
+   "sha256": "acaee509305057237c66173ccde9c8084366e8197cf6ce3f6d7e77112e6a3cf0",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "compare_briefing_aufbau/versand_langform.subject.txt": {
+   "sha256": "0dd6895960bb454e95d5f0b741c8b9bc70045f9b861645389fd3f52430ce80e3",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "compare_briefing_aufbau/versand_langform.telegram.txt": {
+   "sha256": "f8d1cb7d57e6e97a9d5d742d04802d0e0b90a7bae14181d3d3a6520624fe9430",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/arlberg-winter-morning-compact.en.txt": {
+   "sha256": "9cbe32bf5d914ed35ac60b692386b94cedf2d045993d9ca940b6c311724e5bfa",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/arlberg-winter-morning-compact.txt": {
+   "sha256": "ffd0b01ab49576e957a400f97a34dde19c51b624b6466355fcc510d409daac04",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/arlberg-winter-morning-html.en.txt": {
+   "sha256": "03fe5fc9a3bb0f1441b92cec3d823fe9c442f5151dcdebc245622da93642191d",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/arlberg-winter-morning-html.txt": {
+   "sha256": "85416beb6b494f5edc0495070f2e57c4d373f5cb3ce2e64d81c2fc0b2473d684",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/arlberg-winter-morning-plain.en.txt": {
+   "sha256": "2eac306022b279b7fe64f10d29d1f4d26f2c69bf1895efd97abe655facc3e870",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/arlberg-winter-morning-plain.txt": {
+   "sha256": "2b6b9ce2f555a67e9f8fea41e166e4be95ebbd76e163ae74bf2838c6c78a23e1",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/corsica-vigilance-compact.en.txt": {
+   "sha256": "445da3d80be331224f070707f9b613971749d15d2186a863175ee38d1f1c0b95",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/corsica-vigilance-compact.txt": {
+   "sha256": "fda6f5656e64286cd6a300704ffa50c8832c12935d5c541a14702c5dbacccd9c",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/corsica-vigilance-html.en.txt": {
+   "sha256": "65019b4f329c473b8e087e1c5dc55d1c039da14737a00de54c88627a0ecf2b2b",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/corsica-vigilance-html.txt": {
+   "sha256": "74e649c17a529c45ada90af1d131e74bff3baef7762f91b4612f644341d9c02a",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/corsica-vigilance-plain.en.txt": {
+   "sha256": "cbf587b1d021fd93a5c1a9cff703081ba6f83f8c79420437178701bddac3133e",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/corsica-vigilance-plain.txt": {
+   "sha256": "2e492830d536c46abc3ae567174fda39c9050fa7ae13546d05b1a3986a443f5b",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/gr20-spring-morning-compact.en.txt": {
+   "sha256": "ad4a878472c8775e27ee6e436b4b8b8442c9b3d8158922381e00dc40ef1784b2",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/gr20-spring-morning-compact.txt": {
+   "sha256": "44cb8ceaf6448419fb71f95fc585fd0c8b46afedec7ff2e43f542a6e456e148f",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/gr20-spring-morning-html.en.txt": {
+   "sha256": "73a0d42efc9146e9f6baa23a5f49116b5286333469c8d791822f90009fe48784",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/gr20-spring-morning-html.txt": {
+   "sha256": "0cc3c7fc62ff1033cf0bd4c61a655c4107abf415d87291d4d8a48087200c0436",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/gr20-spring-morning-plain.en.txt": {
+   "sha256": "02606e793e423ba5120a7c84ee675eddbc4d3808e4194a62bc316dfc3a2ecab2",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/gr20-spring-morning-plain.txt": {
+   "sha256": "fc9fe4a3c0cff4629c0a256f38485ac6fdccd7310f3160c13fd65fe350fe9f5d",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/gr20-summer-evening-compact.en.txt": {
+   "sha256": "c596ef8175e577419e032e31547537b4eee02e4cfa76aad81752e178e61c1930",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/gr20-summer-evening-compact.txt": {
+   "sha256": "f4b6a631acdb4d2f9833731b3aca0cb226db2410fd70f421e7079370283ba52c",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/gr20-summer-evening-html.en.txt": {
+   "sha256": "55f288ce464e3473ab8b5e9929fe2864279fbf3590e51376aa849f45de5380e5",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/gr20-summer-evening-html.txt": {
+   "sha256": "cf80c2623fc36956bedf4ba670642e6464dd67a4dd8cb148b9d4b7d3a3a2271b",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/gr20-summer-evening-plain.en.txt": {
+   "sha256": "dd7372b8f0da14274164f38d76ad3cf039da19c30039190bb88bb7bfb3a44383",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/gr20-summer-evening-plain.txt": {
+   "sha256": "438f895e269837a1f40fcbf8a359ee0ad8cd81a096bede7f02571bc97ece6fe2",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/gr221-mallorca-evening-compact.en.txt": {
+   "sha256": "5c23ad81d26e3e9770acdf6a083aeb4d843cdf2e374a821b4bb20b4eaa566324",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/gr221-mallorca-evening-compact.txt": {
+   "sha256": "a8f48f557cbeb37b9457432e224f8ba3afd8b158b0c4987a5f3b7650553fce1a",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/gr221-mallorca-evening-html.en.txt": {
+   "sha256": "0356fe1cd63d844465d6de7f09b457be9296011f866f5adffcde5a8dd6c82af6",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/gr221-mallorca-evening-html.txt": {
+   "sha256": "0fe54bd85a104f3f7b13cc80b98951dad708aeae8814d2acffd634fd297b4f46",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/gr221-mallorca-evening-plain.en.txt": {
+   "sha256": "38473340a9b7bd9099c5ef558184ca4db481d9c8b1ed1afa87ae5cbf809f5fdb",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/gr221-mallorca-evening-plain.txt": {
+   "sha256": "b919de11b3bf07c50b2f867248945b7b78c3e540de138f4b694dcf912c4c7432",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "email/outlook-thunder-day-night.txt": {
+   "sha256": "29de0aef3eb5e3dfb6ce6c2c192737f1a5ac5e3e13e124eebd1312ec0caad354",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f10_vergleich_flaechen/anlegen_orte.de.html": {
+   "sha256": "8571e71596d6bc2c318122a828901020022889144f08938afb262075dc80bde0",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f10_vergleich_flaechen/anlegen_orte.en.html": {
+   "sha256": "19b12bd0e03b252ede7e9b7531002c0a9deb9c3853f0b7f6b75bf98fc6ea18a5",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f10_vergleich_flaechen/anlegen_toast.de.html": {
+   "sha256": "4df48bd18a37b7d095c316cf55730588cdeec1705d481a1a7525eab44512b6c3",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f10_vergleich_flaechen/anlegen_toast.en.html": {
+   "sha256": "48502642f065a1dc840c543c5a3041ffb6e2afd56d401d699ccf1f7d132d5d7c",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f10_vergleich_flaechen/anlegen_vergleich.de.html": {
+   "sha256": "498881345b44f766e93688e0e9de4681efd5bcd62716331b23b9aa7bfb86f9dd",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f10_vergleich_flaechen/anlegen_vergleich.en.html": {
+   "sha256": "85fa4cc7abdb6ab9a6e9af9454a38ebc4d5e58f53a5546dbe2b95469152f7c8e",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f10_vergleich_flaechen/anlegen_weiter.de.html": {
+   "sha256": "dba2d48010486f41b0c792029b3b16577bc33c09a54855c955332a2e9ca3481d",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f10_vergleich_flaechen/anlegen_weiter.en.html": {
+   "sha256": "25a17afe4c9ace42dcbd2c466a08585b0882cac3986aa0c5b172068514a6ed6a",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f10_vergleich_flaechen/bausteine.de.html": {
+   "sha256": "01b2971f58b81146314febe421deada0500b8688c389ef69fc3260bacea3ebe1",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f10_vergleich_flaechen/bausteine.en.html": {
+   "sha256": "15ea233bd402da5f564a79b28af26d0b53caa6521f9cc7e1e81ce7082497be43",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f10_vergleich_flaechen/funktionen.de.txt": {
+   "sha256": "3c1cc4fa5e9ce3fb82b512a33a51f40a83303904bb2de07f183dad5337c5a211",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f10_vergleich_flaechen/funktionen.en.txt": {
+   "sha256": "6d276244737e4aca26ae8e649c8a5fa4d39610db23a5b728f82465069c0cfb2c",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f10_vergleich_flaechen/hub_orte.de.html": {
+   "sha256": "7d434fcfafd65564a4d14939522510305ca20fc01a14603c91b2c7b257b29fa1",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f10_vergleich_flaechen/hub_orte.en.html": {
+   "sha256": "407e9cb93b72f6c6231ec1bc90c3c4928d92e4a9ab3e4b3609aaa5f7ab6d6cac",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f10_vergleich_flaechen/hub_seite.de.html": {
+   "sha256": "752286548e560c50aba1599a1c839622015fe403b14c7237a6a25238e03be513",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f10_vergleich_flaechen/hub_seite.en.html": {
+   "sha256": "affbf9f649a9d0d4fee227f4c289e2f70d298e0103d75a4999a1bda4795c1b93",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f10_vergleich_flaechen/hub_uebersicht.de.html": {
+   "sha256": "bda18a0e983e08fc46191a2e026ac763738c871397c634ae9c4a4398c2dfb610",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f10_vergleich_flaechen/hub_uebersicht.en.html": {
+   "sha256": "ae37223a677eebf501ab86c2aaca9cb50b8a671bc4be829433c99a5557db8558",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f10_vergleich_flaechen/ort_neu.de.html": {
+   "sha256": "64f7abbe458af0f3cfad5f8c9cfb45be54f59a521f49f048dd10fcec24b6852e",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f10_vergleich_flaechen/ort_neu.en.html": {
+   "sha256": "d1717770cff6261a5738d486971ffdcbe18d0c643ddec53c56c668be104083be",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f10_vergleich_flaechen/orte_schritt.de.html": {
+   "sha256": "e000682e4a88ec257426489155b49f5b585ca45e6e7f3ec650c062ec51c596c5",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f10_vergleich_flaechen/orte_schritt.en.html": {
+   "sha256": "775e6a5ed85a7ce80f581053bb4fb9d6bc99265914fb06743079d7d898821666",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f3_home_listen/archiv.de.html": {
+   "sha256": "515452626d15d3b5be9494d4c0aa0aed6fbf87a9f8659b9c2e53667e067be03b",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f3_home_listen/archiv.en.html": {
+   "sha256": "f7257b808b4fb613ea89a099dc6611e62e41a1e1d90ab262fbd8c69f97d062cb",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f3_home_listen/cockpit_planung.de.html": {
+   "sha256": "3a8d310140393c32200f53fb7c0d5c2ce5d926940192d1d6028d321b074a69cf",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f3_home_listen/cockpit_planung.en.html": {
+   "sha256": "2987179ac53d962caadea98723925b6f04f6f1b8113fb3c13911d51764d5a292",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f3_home_listen/cockpit_trip.de.html": {
+   "sha256": "e854abe5924245f18b09af192d9f09539966eb499631528f60855d074ee48469",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f3_home_listen/cockpit_trip.en.html": {
+   "sha256": "17ce3a73d83efdf8d4d9bbe742b10f6368e5d3029e9514dd26c6f6228ff7c459",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f3_home_listen/cockpit_vergleich.de.html": {
+   "sha256": "312db7ad28eefc5ee85aaaef6768cedd58aa4389bdd67e35bdeb8c18f5029ef5",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f3_home_listen/cockpit_vergleich.en.html": {
+   "sha256": "4c96c30d2a2b26c8a6888c5a15157fd3ccc36bf568aad535d03a72f535602aa6",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f3_home_listen/compare_liste_leer.de.html": {
+   "sha256": "8f439b02498ff1c2102e197f8e88ef672f3e38bbf86c3e7a00ea2eb19568d5b3",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f3_home_listen/compare_liste_leer.en.html": {
+   "sha256": "a05d054bd8fecc883a576a94919a0461b9746159d605b34144bef42a710e660c",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f3_home_listen/orte_liste.de.html": {
+   "sha256": "b8d84ebd8b0c313f38605f5757f7f09a7da024903d0d8312124fa43d1592b353",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f3_home_listen/orte_liste.en.html": {
+   "sha256": "7e28cdb87078e318c0979029a68071b8b9de49a904626395b2f078aebdb2a871",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f3_home_listen/trip_liste.de.html": {
+   "sha256": "b15fb01800f6a6021830428ac48f4e62bbe37317c56fe965b726a1f6ef5d77ac",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f3_home_listen/trip_liste.en.html": {
+   "sha256": "546d7e9e2e593e77963ece6d10db280fea0906155b6b7248a0835d62e5c94351",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f4_konto_admin_nav/admin.de.html": {
+   "sha256": "7346197d2451b3e5d48d456181005eba522ee158cfb3c5ec1546407fa79bbc08",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f4_konto_admin_nav/admin.en.html": {
+   "sha256": "ae227ebd7290754e729c90986eab4cc02bc57f0c38ad14a152c8346a6c89c8c2",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f4_konto_admin_nav/konto.de.html": {
+   "sha256": "97c0a8fc2aca7ceab1e5778c9e5d5d52193cf8dbef3e90fde333808970319f76",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f4_konto_admin_nav/konto.en.html": {
+   "sha256": "f88f28fcd9074489347dd0da0365c5eaa983d081a917c0dc7d26cc1ef87d9e72",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f4_konto_admin_nav/navigation.de.html": {
+   "sha256": "a78c921431a139a515e123cc08911386fea08c72c156672073e77d3880ca25b0",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f4_konto_admin_nav/navigation.en.html": {
+   "sha256": "17adc6be8c9e94423a432eb44e19269ea3ea613f002135f8e685065a5e96656f",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f6_versand_tab/funktionen.de.txt": {
+   "sha256": "bc9b120983f6048410d1b3e0db9273f3fb86902a0c0892b2738b1573a4caedf4",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f6_versand_tab/funktionen.en.txt": {
+   "sha256": "deb3487f8104752a72e5ec4ea6396c0d4a93b88667108408daaf28f85e6b45d3",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f7_alarme_tab/alarme_tab_route.de.html": {
+   "sha256": "d19db6dfb9457469affa96bbef390a31061add9a55163e4270ce57e0c885a555",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f7_alarme_tab/alarme_tab_route.en.html": {
+   "sha256": "ca0356b1601069a0691dccea73daea45d20998763faea9292166131782e83bbd",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f7_alarme_tab/alarme_tab_vergleich.de.html": {
+   "sha256": "2d8a4c3bf267a239db41ea6a8fd1f6dde98b9400aeb0d481486e5a6e64637920",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f7_alarme_tab/alarme_tab_vergleich.en.html": {
+   "sha256": "801e53cf620f8f264ee7ed2e7ee98a9724e030967df4b1d84c9c577a10afe5a0",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f7_alarme_tab/bausteine.de.html": {
+   "sha256": "7dd5e320809250e58e4a393229d59b4de04b07508c4292d4e0693b6f5f8372e3",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f7_alarme_tab/bausteine.en.html": {
+   "sha256": "733388b1a00e49c779d237f1bd73aaef493adb3c4d8168e26a7044450a1a76f8",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f7_alarme_tab/funktionen.de.txt": {
+   "sha256": "56e205d555fc4c12280482ffd9d14e60d2c70d91d6b717eefbf72519578695df",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f7_alarme_tab/funktionen.en.txt": {
+   "sha256": "3f3bf22b9b7c2a61084b11d69c35566bf897c3e9173d00e65d7e40de0c5a859d",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f7_alarme_tab/zustaende.de.html": {
+   "sha256": "352fb12b3f193a35b17331a0b6816f31111c19834826276355a7020fb50f6667",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f7_alarme_tab/zustaende.en.html": {
+   "sha256": "db7efe704c531409f52f875c9da7b58014b6e05d3a975a10939c8c664e9efbf2",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f8_layout_korridor/funktionen.de.txt": {
+   "sha256": "555427f9f459812efd8d3538d1d25333371bdf8506a1191c805e632bbdb37931",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f8_layout_korridor/funktionen.en.txt": {
+   "sha256": "38503629c53736e58b8d13bc974d96c7610db97f566ae0d20e50b23741cd2a07",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f8_layout_korridor/gpx_gespeichert.de.html": {
+   "sha256": "3b2a11a322a5f5866ec2a332106dc7035d4503933aa9aec3c9a69cfa745892c9",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f8_layout_korridor/gpx_gespeichert.en.html": {
+   "sha256": "64e8ea223c255b05e194f28253f2f83003104dcb2101dc0deb423e69fb6b0cd9",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f8_layout_korridor/gpx_start.de.html": {
+   "sha256": "a8a4c8d0304cd1eac9098e3d07dfe35c64aeabafe6c0341443345a3071a8cc04",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f8_layout_korridor/gpx_start.en.html": {
+   "sha256": "c5e173846f28a42b68ed4ce6b727457c7df12f77c9315d3d9971fa9ec3dd6509",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f8_layout_korridor/gpx_vorschau.de.html": {
+   "sha256": "3e97f77c1a5d28a3156b67c359bff555117bdf658c7613603263444e5fdf07cc",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f8_layout_korridor/gpx_vorschau.en.html": {
+   "sha256": "18aab7a477c4f5996f7bee66cf7ffdca8270e09ec0c6a621ed8a3d46ab98c593",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/anlegen_etappen.de.html": {
+   "sha256": "b5e977ee85fff56626b141269868baeafd7f73035d10e52c66840ce642d2b03b",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/anlegen_etappen.en.html": {
+   "sha256": "d55cc9220647cb07cd478d1b6c79cf581ae033a6c33449c064e7f213b0950ea7",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/anlegen_route.de.html": {
+   "sha256": "d09083af78e016922e1bc23364921281ab3fe85d501bdd10cf969108ea0ccba1",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/anlegen_route.en.html": {
+   "sha256": "612ede8597f1b7578fbab751ac793d4258cd429fc085b93b7a668795132b8c09",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/anlegen_weiter.de.html": {
+   "sha256": "3daf60915d176cf38d17db7353d09966a467d002c5c1ef437418e386f8063273",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/anlegen_weiter.en.html": {
+   "sha256": "01f7b00346526e248af4d220e12057ab22c7e5421ff36c3dfd6e8d86b067ad55",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/edit_felder.de.html": {
+   "sha256": "290d2dff693d81afe7ded3cc77562ce647646eb95b6c912e4509d0f8fe8bff62",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/edit_felder.en.html": {
+   "sha256": "63328b9acd3e3357921a63e8a2d9c6079c240b46d7c5249019a6b395a7ed0470",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/etappen.de.html": {
+   "sha256": "d204cdc3ec7f6614c87b29e6c7040f5c3fccdbf033c0e3aa7be9c6ea01ccf3f5",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/etappen.en.html": {
+   "sha256": "48d3f3dd1ff5f59b231c89a107c8249e9186feb0589d3b119c4be35295b26523",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/etappen_editor_desktop.de.html": {
+   "sha256": "dceaa697556aa1e17c9221cd1b61de871486f9b201aa8c746184cb06a36555c9",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/etappen_editor_desktop.en.html": {
+   "sha256": "904f212fb0ecfde65bb254ad34f06a5407195e375b26e5f16a9b31bb5107061e",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/etappen_editor_kaskade.de.html": {
+   "sha256": "3fa0e38970c29932c4e42d15753aaa6d5e9ffc014cd0814398c25b433d2700b6",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/etappen_editor_kaskade.en.html": {
+   "sha256": "dbbbc129b223412682b8ea3782b98e6c41e558fcbcba8ac0ae9198e3df2e3ee3",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/etappen_editor_mobil.de.html": {
+   "sha256": "3631f438a413240dbfdfc7ea562eff9ccf86b3667b169bd4123c60d699ea6123",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/etappen_editor_mobil.en.html": {
+   "sha256": "c80033b9b5f3a5b295569dcd1b9acdcb91e155e270049a71180cd2e72ce0d546",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/funktionen.de.txt": {
+   "sha256": "09f2320cf1cee8194bc02aba38cae41232fe4800a851c8cd100da12080490487",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/funktionen.en.txt": {
+   "sha256": "d7937c23718a65b694a80658736cf7d300534f3aa0068a5f2bbc27c2fee6c11d",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/historie.de.html": {
+   "sha256": "c4109c3a90b44678e33239a3340f43310621c406ae9c370a70fd0d720db133c1",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/historie.en.html": {
+   "sha256": "ad9aefc94ec0f128bbb96666c8fc74a1c3686def5b22a4c2142d95ca6c88df31",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/hub_reiter.de.html": {
+   "sha256": "d7a7eed6449d50394d395a23058ef6f0b00900297264aeb38865d281993d260a",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/hub_reiter.en.html": {
+   "sha256": "01721c2829e1b09031ef6bd6e5c1bee1f8c4de2e94cb50208459fc14db1cf489",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/hub_seite.de.html": {
+   "sha256": "b49a48a75f96fa60c5d8d32cdf4702f8e126373743c460b53e70751b5137776d",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/hub_seite.en.html": {
+   "sha256": "148a9141d9ece9d07946ad52e3b5e310dcfaca6be674eac3f4dc8cb553c22c50",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/kopf_status.de.html": {
+   "sha256": "7b702120d66a0e9189dfeadd385533d96f2e8dcf56f0a6e70af7875fddf1f1fb",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/kopf_status.en.html": {
+   "sha256": "c3c44a12a569d71de02b76d80af1f73a16708b88327a266f07d2606fd1d12bdf",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/uebersicht.de.html": {
+   "sha256": "e225e145d43c61920cf63178a7c73baeaeb1166d98e9b44494060006551ff45a",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/uebersicht.en.html": {
+   "sha256": "62169137bbcbaebfcae322831074b5178c974aba69ed319850daa1bf622977ed",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/wegpunkte.de.html": {
+   "sha256": "5efc689ce19eb7b6b28b7331ded82bf8539266b2cbc67e846d41cba36c541934",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "f9_trip_flaechen/wegpunkte.en.html": {
+   "sha256": "77efdeebce9fb9f8413d08e548b3d50de1eb7c09ae1d533364eccc149ae81663",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/hilfe_trip.de.txt": {
+   "sha256": "02f57ab70be13f3b68d715c26926a00092f391038ecca0fc836845257b98a595",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/hilfe_trip.en.txt": {
+   "sha256": "b91bd45280e1b9e804b2ab44b800c5ce66b6007679d20243cf0f75210f17d945",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/hilfe_vergleich.de.txt": {
+   "sha256": "457f090df8570f945f87a6ac60dfc729fcfb6aaf2ecf4044978717145994ef29",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/hilfe_vergleich.en.txt": {
+   "sha256": "1444efe76fa28896c33bb78b81d826f8a49ac968972ff11569292034399c0353",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/kuerzel.de.txt": {
+   "sha256": "28db394d7c0bbcb23bab89a7871892a9117e3f74ce2b7803f5abca668e723376",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/kuerzel.en.txt": {
+   "sha256": "06d59eb45beb2e32518568de66dd4acf5a76f986ec6e083bfed632329624fb4c",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/kurz_codes.en.txt": {
+   "sha256": "06d59eb45beb2e32518568de66dd4acf5a76f986ec6e083bfed632329624fb4c",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/kurz_hilfe.en.txt": {
+   "sha256": "a69b902370d2a960120c8660a4031381bd672e14276c226bc961b6f334a5b51b",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/kurz_status.en.txt": {
+   "sha256": "6ee1db957bbc17220b422b8c71eca9f1a18c0667be0ddab3eb93dd5d94137319",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/kurz_unbekannt.en.txt": {
+   "sha256": "3feffc7885992b22f8aa4a07a4cc8044dea93ca6ffad7cd5d8301adb486c860a",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/kurz_weitere.en.txt": {
+   "sha256": "cd66962f85aeff9db1395cc62e38d59a6bb5775bc25c47ecaa76a12ed1de6b81",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/reader.de.txt": {
+   "sha256": "f4ab69cfdbc7fcd9a57a3c67571d4df8ca1426bc9e6f798817f15385cb085638",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/reader.en.txt": {
+   "sha256": "85c539e69564a679c0806780407fef87b5f9282554472c148845fbb242f047d6",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/rueckfrage_mehrdeutig.de.txt": {
+   "sha256": "decf5d8baa2e3172f83050a3fe159d1cf95ef57ba6e54fd30700745a566ede97",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/rueckfrage_mehrdeutig.en.txt": {
+   "sha256": "754e4f7dfe29694de094c0ba4a8e4474319c5b4c525bdb9a54273f34ac45c114",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/ruhetag_bereits.de.txt": {
+   "sha256": "f750e23728487c818c409bc5144d569a9ba77f1d6dc3529e61358813e06ee469",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/ruhetag_bereits.en.txt": {
+   "sha256": "eb185d74dbdd8a3e7f6bf36350cbbb1ffc97ad9cd512d806a212a91b2a48986f",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/ruhetag_bestaetigung.de.txt": {
+   "sha256": "f5c7b458c1634eb6e2711a242b2d6b6bd03e57bdaf96d61d04b5c64e1352c68f",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/ruhetag_bestaetigung.en.txt": {
+   "sha256": "f7e392b16bc7dd2c591f7e7c9787f6336b60674bcfe7337d0ab3c4679fd03689",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/status.de.txt": {
+   "sha256": "e697ca5942b0ee21a60abfef5c37cbebe7d2b2d0288916fb120e0c7ac9ce1e60",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/status.en.txt": {
+   "sha256": "b12d54df86ff891685f32aed031bcca566fe20103fef6ca6673c4bebd0c88c7e",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/trip_beendet.de.txt": {
+   "sha256": "5949f358bdac4bc3f8d8d99374ac35a24cc3e5f2fe994dce22c8e3404b6985e7",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/trip_beendet.en.txt": {
+   "sha256": "634cf7114b1851b54eca7718a59976a20473515b08a0bb9ac8533f788f08e37c",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/trip_nicht_gefunden.de.txt": {
+   "sha256": "288e936fdc2fad0acd9c65e2090c804c30abf0268d7ed285dac5691cecd83b79",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/trip_nicht_gefunden.en.txt": {
+   "sha256": "a36b99d23c93b98e14b11b13d40093edb2f9c845de9aa05b664ccddd35a144ce",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/unbekannt_trip.de.txt": {
+   "sha256": "9c5f55c94eb2c1628e20da9f926182d01a6bde04f8367e1a116651d173c388cf",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/unbekannt_trip.en.txt": {
+   "sha256": "707a6a51ef5e12731ae81c2793f12ca0f88875dbb4971f31e78b28c86f411021",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/weitere.de.txt": {
+   "sha256": "19eb4539acd439be70caf58bd8ec6e54ef42e025daddadaff081d38238760799",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "inbound/weitere.en.txt": {
+   "sha256": "85993aad93cf9ea879842767dcf0c65db017d2949be5ade88d83de060b9ee93d",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "onset_2982/golden.json": {
+   "sha256": "6e9f27b85a323e9643ce6eb08e7732d789249cbdc028e86030a3bbcf880f157a",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "scheduler_texte/texte.de.txt": {
+   "sha256": "1c93913f6ee1a935ddd6e726232a67045d2746e2dba08c1cd45253aae19de1eb",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "scheduler_texte/texte.en.txt": {
+   "sha256": "90764eef2c0b7d0248dc56021a9a9ebe14c710fcf8abe910d5688b15446df43d",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "sms/arlberg-winter-morning.txt": {
+   "sha256": "e221ed4cd39d0727da72e7de636cbe251b502b3424d90e6b630b7c9b4cbbf06e",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "sms/corsica-vigilance.txt": {
+   "sha256": "39bd2331404a32ed9b023a4bc4d26acdcad5440a6d5ef4a27030219a6535f4d4",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "sms/gr20-spring-morning.txt": {
+   "sha256": "17dad142bf9e6a2cb831c01062419651aa013350c0ecfe002400b78c2b8790b0",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "sms/gr20-summer-evening.txt": {
+   "sha256": "7988514753e05c25c062d2f3801b0c552c8d133252d72aae10436036d857fe35",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "sms/gr221-mallorca-evening.txt": {
+   "sha256": "4d464da8a5a1ba9c8a60a49fbe60405382682dc0ffe5d2348778b983d4437e5b",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "telegram_briefing/briefing_normalstil.de.txt": {
+   "sha256": "2456eb1f69eafa8251a8957dbe3781300c1b078f5202f0b3c25a948a252d7dd1",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "telegram_briefing/briefing_normalstil.en.txt": {
+   "sha256": "12705941f5f9da86b6f1f5f7461c01ea1f937503b283087c156058a49e5ac518",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "text_report/stubaier-skitour-evening.txt": {
+   "sha256": "e238c9e36080a3d0043ad06b7abd492d8bd795480ba9a2d5ff0c0ff67f12cf9b",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_has_gap.email_html.html": {
+   "sha256": "aa6a4a0d5482f569c930f71289d66e4a33960adefb766a13468faf8fea9bc342",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_has_gap.email_text.txt": {
+   "sha256": "e626fbfb7d811c34b7e3ac4644988320ff21e5a919ebe90f10151f4ecfbab5e7",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_has_gap.premium_sms.txt": {
+   "sha256": "cc35d39c0a075369e84bc4a7de8786b3a8e0c143e99e9ed0c54a4d16cfb7565a",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_has_gap.sms.txt": {
+   "sha256": "cc35d39c0a075369e84bc4a7de8786b3a8e0c143e99e9ed0c54a4d16cfb7565a",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_has_gap.subject.txt": {
+   "sha256": "755f65d7e362a8d33ed25ac63152d38012d7daa54739517f741389e6f0815653",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_has_gap.telegram.txt": {
+   "sha256": "19cc23ac1db72ff9df9a30acf60b5c07a365c17d6e763531bbd232f89918e4e1",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_morgenausblick.email_html.html": {
+   "sha256": "56406e71e09a5fe69f7bbf99634bc8bfb5702b261468187a182f56dde5f7d7d5",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_morgenausblick.email_text.txt": {
+   "sha256": "baf610281d3cbd6135ac86a31c9e7ef257d2b4638f621f30e4f45497b732d985",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_morgenausblick.premium_sms.txt": {
+   "sha256": "96f44bb46fab87551697c025d661e266ca663c29893bd8404cd94ff80b2a4b60",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_morgenausblick.sms.txt": {
+   "sha256": "96f44bb46fab87551697c025d661e266ca663c29893bd8404cd94ff80b2a4b60",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_morgenausblick.subject.txt": {
+   "sha256": "fc4146189940d5ae45646c0f768f533ae0863678f86f8c5da80dbadad9513184",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_morgenausblick.telegram.txt": {
+   "sha256": "92786d2638ad0b9de794a58485bda1fc031d39cb075f6b76accecc6f7ab415f4",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_shortcode.email_html.html": {
+   "sha256": "fa81e800d04a3ff46ef5d26475425414971d0144443a189f35c511988baf0a3e",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_shortcode.email_text.txt": {
+   "sha256": "4bc7e3c05839a5ee9f3707f70d2d060000938be0eb09e307af09e6754c852653",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_shortcode.premium_sms.txt": {
+   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_shortcode.sms.txt": {
+   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_shortcode.subject.txt": {
+   "sha256": "181f80af63d431e81ceb0a1f7a2896c6eb47dcf32b0110213c90c24aaad73ebc",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_shortcode.telegram.txt": {
+   "sha256": "3a9a186fae2cbe1cda068fb85a09252422a32bb90d7c308ff105a82aac0dfa14",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_starkregen.email_html.html": {
+   "sha256": "d2ec96ad5f74435f639d0eb764f19ee3fe02a14e6dd9c3d1012a2f9a30a0ca4c",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_starkregen.email_text.txt": {
+   "sha256": "86cee032a7ecc14eae2d8775943091ed22653e5557d5b9baf99412e1773bff8c",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_starkregen.premium_sms.txt": {
+   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_starkregen.sms.txt": {
+   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_starkregen.subject.txt": {
+   "sha256": "755f65d7e362a8d33ed25ac63152d38012d7daa54739517f741389e6f0815653",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_starkregen.telegram.txt": {
+   "sha256": "95af05bdd76d305daced621d5691973c4f1fdc9790eddd1d2cecf8c591b54121",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_undelivered.email_html.html": {
+   "sha256": "60865761a16ff356d3251e219a7dc139228a2e4ee6684771de59c8b0b5972f76",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_undelivered.email_text.txt": {
+   "sha256": "3a46d49763fa4be0749cfce33a0c43dcabd4173e8553198ef8865d8fa98cada2",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_undelivered.premium_sms.txt": {
+   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_undelivered.sms.txt": {
+   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_undelivered.subject.txt": {
+   "sha256": "755f65d7e362a8d33ed25ac63152d38012d7daa54739517f741389e6f0815653",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_undelivered.telegram.txt": {
+   "sha256": "3a9a186fae2cbe1cda068fb85a09252422a32bb90d7c308ff105a82aac0dfa14",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_wetterlage.email_html.html": {
+   "sha256": "00e34acf987207c931c199178df2dc2359a872bc7056b45c188ed2951d747352",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_wetterlage.email_text.txt": {
+   "sha256": "ee4515561cfd0cf45dc951c8a0e543acf2617fc34a1a8a1f1ae0658fac7d7ff1",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_wetterlage.premium_sms.txt": {
+   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_wetterlage.sms.txt": {
+   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_wetterlage.subject.txt": {
+   "sha256": "755f65d7e362a8d33ed25ac63152d38012d7daa54739517f741389e6f0815653",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_versand_wetterlage.telegram.txt": {
+   "sha256": "a8a1275b8158c2fc65e00693be61ea3de5d3462b8cb1f81768d3cbdda05e490a",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_vorschau_wetterlage.email_html.html": {
+   "sha256": "f98adabe5008939140037c3f99657f49fad296c718795243c548fdd4df01f644",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_vorschau_wetterlage.email_text.txt": {
+   "sha256": "6d76643c727694686bd2d42bef683400e92ccfc0e58ab98eb1ef11a56311d61f",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_vorschau_wetterlage.sms.txt": {
+   "sha256": "5a607e9129e8998eca2827575671651b7d9e37a4b266ee34f1e3dd1fe0ecc40f",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_vorschau_wetterlage.subject.txt": {
+   "sha256": "3dba15da4d386b405900c450ee1d4bcea72ccf7d80793694a2271d39e9e9cb56",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_vorschau_wetterlage.telegram.txt": {
+   "sha256": "d80a801bcd48c4ae6e384b93591330d3e7c80d83b51dafea0f816cb5dfc7ca42",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/luecke_vorschau_wetterlage.tupel.json": {
+   "sha256": "d2061236f9dc02e5d6aae91af9eea3350f8b3f37d0d47410bec06204d039b8e5",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_evening_kurzform.premium_sms.txt": {
+   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_evening_kurzform.sms.txt": {
+   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_evening_kurzform.subject.txt": {
+   "sha256": "755f65d7e362a8d33ed25ac63152d38012d7daa54739517f741389e6f0815653",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_evening_kurzform.telegram.txt": {
+   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_evening_langform.email_html.html": {
+   "sha256": "fa81e800d04a3ff46ef5d26475425414971d0144443a189f35c511988baf0a3e",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_evening_langform.email_text.txt": {
+   "sha256": "4bc7e3c05839a5ee9f3707f70d2d060000938be0eb09e307af09e6754c852653",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_evening_langform.premium_sms.txt": {
+   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_evening_langform.sms.txt": {
+   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_evening_langform.subject.txt": {
+   "sha256": "755f65d7e362a8d33ed25ac63152d38012d7daa54739517f741389e6f0815653",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_evening_langform.telegram.txt": {
+   "sha256": "3a9a186fae2cbe1cda068fb85a09252422a32bb90d7c308ff105a82aac0dfa14",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_evening_langform_gewitter.email_html.html": {
+   "sha256": "62c48d653835038603f38b5db524a4f471f9f33c759d7e2961d3be881cf15952",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_evening_langform_gewitter.email_text.txt": {
+   "sha256": "55d060d04054eabb72941ec409be642bf2e97ff7d832d71a9d311c1dcc31080e",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_evening_langform_gewitter.premium_sms.txt": {
+   "sha256": "2e64010024c6879599fac10b4686aac4af65175ff01ef95bb2ce5019f1ff24ed",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_evening_langform_gewitter.sms.txt": {
+   "sha256": "2e64010024c6879599fac10b4686aac4af65175ff01ef95bb2ce5019f1ff24ed",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_evening_langform_gewitter.subject.txt": {
+   "sha256": "755f65d7e362a8d33ed25ac63152d38012d7daa54739517f741389e6f0815653",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_evening_langform_gewitter.telegram.txt": {
+   "sha256": "904f1716c77afad8a474052bbda6986a2a559b5e6d3d107d1b11e8be689c4223",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_morning_kurzform.premium_sms.txt": {
+   "sha256": "6dd4f84a71ca09637315d104c9944367c4704ba8ab156857469a6b5426bd69f2",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_morning_kurzform.sms.txt": {
+   "sha256": "6dd4f84a71ca09637315d104c9944367c4704ba8ab156857469a6b5426bd69f2",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_morning_kurzform.subject.txt": {
+   "sha256": "fc4146189940d5ae45646c0f768f533ae0863678f86f8c5da80dbadad9513184",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_morning_kurzform.telegram.txt": {
+   "sha256": "6dd4f84a71ca09637315d104c9944367c4704ba8ab156857469a6b5426bd69f2",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_morning_langform.email_html.html": {
+   "sha256": "f996c9a0537757f502851d6b890b882cfd53cd3ee89d78123226a8582aafef43",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_morning_langform.email_text.txt": {
+   "sha256": "d8d76d39ec09975d0df533bebeb583f677ccf81bf70b59e8bbd1fe94668179fa",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_morning_langform.premium_sms.txt": {
+   "sha256": "6dd4f84a71ca09637315d104c9944367c4704ba8ab156857469a6b5426bd69f2",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_morning_langform.sms.txt": {
+   "sha256": "6dd4f84a71ca09637315d104c9944367c4704ba8ab156857469a6b5426bd69f2",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_morning_langform.subject.txt": {
+   "sha256": "fc4146189940d5ae45646c0f768f533ae0863678f86f8c5da80dbadad9513184",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_morning_langform.telegram.txt": {
+   "sha256": "d93a4874830a14d41953845a6f0ba80730ad5efc2d98741447387340be65a420",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_morning_langform_gewitter.email_html.html": {
+   "sha256": "9efe11d4d7271e99ed9692f89a144f72baa360b40e7d38ce723b0b487aae9278",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_morning_langform_gewitter.email_text.txt": {
+   "sha256": "cdd4d8bad11af0618a3f5604fcce3322da8b5c4dc53e2065469907d4ce329e9e",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_morning_langform_gewitter.premium_sms.txt": {
+   "sha256": "937f102fc73bc65a4b59c66607fc5893ab6b52afc4e24e702d9bd8fdf62169c1",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_morning_langform_gewitter.sms.txt": {
+   "sha256": "937f102fc73bc65a4b59c66607fc5893ab6b52afc4e24e702d9bd8fdf62169c1",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_morning_langform_gewitter.subject.txt": {
+   "sha256": "fc4146189940d5ae45646c0f768f533ae0863678f86f8c5da80dbadad9513184",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/versand_morning_langform_gewitter.telegram.txt": {
+   "sha256": "7d9bf2cef05824fea974dae9a1cac152ba9afdf329d2cc1fbe1bb4fa1f671be7",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/vorschau_evening.email_html.html": {
+   "sha256": "ac2c954f080201358e09e9ba52ea7d1599bcd1af226fb0f13f0f3822c75dbd56",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/vorschau_evening.email_text.txt": {
+   "sha256": "9780a11ef7d6a4a519c08728a50c723a91fb8df4338ac711bebc0ccd2775a3cc",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/vorschau_evening.sms.txt": {
+   "sha256": "5a607e9129e8998eca2827575671651b7d9e37a4b266ee34f1e3dd1fe0ecc40f",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/vorschau_evening.subject.txt": {
+   "sha256": "3dba15da4d386b405900c450ee1d4bcea72ccf7d80793694a2271d39e9e9cb56",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/vorschau_evening.telegram.txt": {
+   "sha256": "36bed05f5b74c4c9d953cec5e597b54c3fe3744372c2ccc188670a59aa35aab3",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/vorschau_evening.tupel.json": {
+   "sha256": "d2061236f9dc02e5d6aae91af9eea3350f8b3f37d0d47410bec06204d039b8e5",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/vorschau_morning.email_html.html": {
+   "sha256": "7cc28a270936a0070727ac209158e3c53fe1a49bd7327adbcb9e3135856f75c2",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/vorschau_morning.email_text.txt": {
+   "sha256": "d8d76d39ec09975d0df533bebeb583f677ccf81bf70b59e8bbd1fe94668179fa",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/vorschau_morning.sms.txt": {
+   "sha256": "6dd4f84a71ca09637315d104c9944367c4704ba8ab156857469a6b5426bd69f2",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/vorschau_morning.subject.txt": {
+   "sha256": "fc4146189940d5ae45646c0f768f533ae0863678f86f8c5da80dbadad9513184",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/vorschau_morning.telegram.txt": {
+   "sha256": "d93a4874830a14d41953845a6f0ba80730ad5efc2d98741447387340be65a420",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/vorschau_morning.tupel.json": {
+   "sha256": "d2061236f9dc02e5d6aae91af9eea3350f8b3f37d0d47410bec06204d039b8e5",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/vorschau_ohne_nacht_morning.sms.txt": {
+   "sha256": "b2c48c702139c43b3c9bfecff181ea9624b60d7f59d686134229db46e3af47d9",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "trip_briefing_aufbau/vorschau_ohne_nacht_morning.subject.txt": {
+   "sha256": "fc4146189940d5ae45646c0f768f533ae0863678f86f8c5da80dbadad9513184",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "vergleichs_mail/ortsvergleich_3orte.de.html": {
+   "sha256": "b7989a7c24dcc137391a8ac1b27e7ce81a82e8fce10fa6d744b1326327f682f8",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "vergleichs_mail/ortsvergleich_3orte.de.txt": {
+   "sha256": "43c295da302c80239408f394b05baddf073124fe9c1d8358244d7556232c9146",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "vergleichs_mail/ortsvergleich_3orte.en.html": {
+   "sha256": "c93dece61aab2efd87fe3ae7782be25495b08936b449b71531fe7ec17fa8b20b",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "vergleichs_mail/ortsvergleich_3orte.en.txt": {
+   "sha256": "3f6c3bf3b0a730adbee4d4a901f7c272f5e957d045a62b07ac848919685fa8a9",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "vergleichs_mail/telegram_sms.de.txt": {
+   "sha256": "c8a6e05794c4e95c081b8653b335e62fd99b356d5262eff1117f28324303703c",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "vergleichs_mail/telegram_sms.en.txt": {
+   "sha256": "39d7eae5b985ad59e2b83981969880a2b6c392d9e47004e5dff7c9e082dc29c9",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "versand/betreffe.de.txt": {
+   "sha256": "dc06446da85712dff0429fbfcd467aa3e6ecbd706de06ffdc8eac2d0230690c0",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  },
+  "versand/betreffe.en.txt": {
+   "sha256": "285cd7a6c0040e7af6616bc68c2975c3147f857ad81a075e5f6028872317637c",
+   "art": "bestand",
+   "datum": "2026-11-29",
+   "beleg": "#1996"
+  }
+ }
+}
