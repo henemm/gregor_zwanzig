@@ -103,6 +103,15 @@ selbst) ist mit dieser rein strukturellen Prüfung nicht von einer
 legitimen, bewusst mehrstufigen Herleitung zu unterscheiden — wo das
 tatsächlich der doppelte Auflöser war, wurde es von Hand gefunden und
 entdoppelt (`resolve_location_tz`), nicht über den Scanner erzwungen.
+
+Grenzen von Muster 3 (#2015, bewusst nicht erfasst): die Assign-Verfolgung
+kennt nur ``x = …``/``x: T = …``/``self.x = …`` im SELBEN Funktionsraum in
+Zeilenreihenfolge. Nicht verfolgt werden ``IfExp``-Werte
+(``a if c else b``), Walrus (``:=``), Tupel-Ziele (``a, b = …``), Werte aus
+umschliessenden Funktionen (Closure) und Modulkonstanten. ``.replace(...)``
+ohne ``tzinfo=<utc>`` bricht die Kette (Ergebnis gilt nicht mehr als UTC).
+Erkannt werden nur ``.date()`` und ``.hour`` — ``.strftime(...)``,
+``.day``/``.weekday()`` u. ä. auf UTC-Zeitstempeln nicht.
 """
 from __future__ import annotations
 
@@ -277,8 +286,9 @@ def _is_utc_call(node: ast.Call) -> bool:
 def _is_utc_expr(node: ast.AST, utc_names: set[str]) -> bool:
     """Ist ``node`` ein nachweislich UTC-gezonter Zeitstempel (Muster 3)?
 
-    ``utc_names`` sind die Namen, die im selben Funktionsraum VOR der
-    Fundzeile zuletzt aus einem solchen Ausdruck zugewiesen wurden."""
+    ``utc_names`` sind die Ziele (``ast.unparse``-Text, also ``jetzt`` oder
+    ``self.jetzt``), die im selben Funktionsraum VOR der Fundzeile zuletzt
+    aus einem solchen Ausdruck zugewiesen wurden."""
     if isinstance(node, ast.Call):
         return _is_utc_call(node)
     if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Sub)):
@@ -286,8 +296,23 @@ def _is_utc_expr(node: ast.AST, utc_names: set[str]) -> bool:
     if isinstance(node, ast.Name):
         return _is_utc_named(node.id) or node.id in utc_names
     if isinstance(node, ast.Attribute):
-        return _is_utc_named(node.attr)
+        return _is_utc_named(node.attr) or ast.unparse(node) in utc_names
     return False
+
+
+def _tracked_assignment(node: ast.AST) -> tuple[str, ast.AST] | None:
+    """``(ziel, wert)`` einer verfolgbaren Zuweisung: ``Assign`` mit genau
+    einem Ziel oder ``AnnAssign`` mit Wert; Ziel ein Name oder ein Attribut
+    (``self.x``), als ``ast.unparse``-Text verglichen (#2015, F002)."""
+    if isinstance(node, ast.Assign) and len(node.targets) == 1:
+        target, value = node.targets[0], node.value
+    elif isinstance(node, ast.AnnAssign) and node.value is not None:
+        target, value = node.target, node.value
+    else:
+        return None
+    if isinstance(target, (ast.Name, ast.Attribute)):
+        return ast.unparse(target), value
+    return None
 
 
 def _scope_owners(tree: ast.AST) -> dict[int, ast.AST]:
@@ -312,14 +337,16 @@ def _utc_calendar_field_findings(tree: ast.AST) -> list[ast.AST]:
     """Muster 3: ``.date()``/``.hour`` auf einem UTC-gezonten Ausdruck.
 
     Einfache Assign-Verfolgung je Funktionsraum in Zeilenreihenfolge: ein
-    Name gilt ab der Zeile NACH seiner Zuweisung aus einem UTC-Ausdruck als
-    UTC, bis er aus einem anderen Ausdruck neu zugewiesen wird."""
+    Ziel (Name oder Attribut wie ``self.x``, auch annotiert) gilt ab der
+    Zeile NACH seiner Zuweisung aus einem UTC-Ausdruck als UTC, bis es aus
+    einem anderen Ausdruck neu zugewiesen wird."""
     owners = _scope_owners(tree)
     assigns: dict[int, list[tuple[int, str, ast.AST]]] = {}
     for node in ast.walk(tree):
-        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+        tracked = _tracked_assignment(node)
+        if tracked is not None:
             assigns.setdefault(id(owners[id(node)]), []).append(
-                (node.lineno, node.targets[0].id, node.value)
+                (node.lineno, tracked[0], tracked[1])
             )
 
     def utc_names_before(node: ast.AST, lineno: int) -> set[str]:
@@ -581,7 +608,12 @@ def _find_violations(path: Path) -> dict[str, str]:
             record(node, node.lineno, _KIND_HARDCODED_NON_UTC_ZONE)
 
     for node in _utc_calendar_field_findings(tree):
-        record(node, node.lineno, _KIND_UTC_CALENDAR_FIELD)
+        # Eine Umgebungsuhr auf derselben Zeile bleibt sichtbar: ihre Fundart
+        # entscheidet ueber die zulaessige Kategorie (#2015 F001,
+        # _fundart_kategorie_konflikte).
+        bucket = raw.get((rel, scopes.get(id(node), _MODULE_SCOPE)), {})
+        if bucket.get(node.lineno) != _KIND_AMBIENT_CLOCK:
+            record(node, node.lineno, _KIND_UTC_CALENDAR_FIELD)
 
     return _number_findings(raw)
 
@@ -1017,6 +1049,53 @@ def _kategorie_verstoesse(register: dict[str, str]) -> list[str]:
                 f"Bereinigung) — {wert!r}"
             )
     return befunde
+
+
+# Fundarten, die NIE als BEWUSST-UTC durchgehen duerfen (#2015 F001): eine
+# Umgebungsuhr liefert Prozess-Lokalzeit, keine Weltzeit — "bewusst UTC" ist
+# fuer sie schlicht falsch. Der Registerschluessel traegt die Fundart nicht;
+# ohne diese Pruefung bliebe ein Rueckbau ``datetime.now(timezone.utc)`` ->
+# ``date.today()`` unter demselben BEWUSST-UTC-Schluessel gruen.
+_NIE_BEWUSST_UTC = frozenset({_KIND_AMBIENT_CLOCK})
+
+
+def _fundart_kategorie_konflikte(found: dict[str, str], register: dict[str, str]) -> list[str]:
+    """Registrierte Funde, deren Fundart der Kategorie widerspricht —
+    zurueckgegeben statt assertiert, damit die Pruefung gegen ein Fixture
+    ihre Wirkung nachweisen kann."""
+    return [
+        f"{k}: Fundart {found[k]!r} ist als BEWUSST-UTC(#1345) registriert — "
+        "eine Umgebungsuhr ist Prozess-Lokalzeit, keine Weltzeit."
+        for k in sorted(found)
+        if found[k] in _NIE_BEWUSST_UTC
+        and register.get(k, "").startswith("BEWUSST-UTC(#1345)")
+    ]
+
+
+def test_umgebungsuhr_nie_als_bewusst_utc_registriert():
+    """GIVEN die echten Funde und das Register
+    WHEN ein ``ambient_clock``-Fund unter BEWUSST-UTC(#1345) steht
+    THEN ist das ein Widerspruch (Issue #2015 F001)."""
+    konflikte = _fundart_kategorie_konflikte(_all_violations(), KNOWN_VIOLATIONS)
+    assert not konflikte, "\n".join(konflikte)
+
+
+def test_fundart_kategorie_pruefung_wirkt_gegen_fixture():
+    """Wirkungsnachweis der Pruefung: nur der ambient_clock-Fund unter
+    BEWUSST-UTC wird gemeldet — nicht derselbe Fund als DAUERHAFT und nicht
+    ein utc_calendar_field unter BEWUSST-UTC."""
+    found = {
+        "src/x.py::uhr::0": _KIND_AMBIENT_CLOCK,
+        "src/x.py::uhr_dauerhaft::0": _KIND_AMBIENT_CLOCK,
+        "src/x.py::utc_tag::0": _KIND_UTC_CALENDAR_FIELD,
+    }
+    register = {
+        "src/x.py::uhr::0": "BEWUSST-UTC(#1345) — Zaehlwerk-Tag in Weltzeit gerechnet.",
+        "src/x.py::uhr_dauerhaft::0": "DAUERHAFT — legitimer Domaenen-Zustand ohne Ortsbezug.",
+        "src/x.py::utc_tag::0": "BEWUSST-UTC(#1345) — Zaehlwerk-Tag in Weltzeit gerechnet.",
+    }
+    konflikte = _fundart_kategorie_konflikte(found, register)
+    assert len(konflikte) == 1 and "src/x.py::uhr::0" in konflikte[0], konflikte
 
 
 def test_scan_exemption_is_exactly_the_central_resolver():
@@ -1714,3 +1793,36 @@ def test_offen_kategorie_braucht_issue_nummer_und_begruendung():
     assert gemeldet == set(fixture) - {"src/x.py::gut::0"}, (
         f"Gemeldet: {sorted(gemeldet)}\n" + "\n".join(befunde)
     )
+
+
+def test_utc_calendar_field_follows_annotated_and_attribute_assignments(tmp_path):
+    """GIVEN ``jetzt: datetime = datetime.now(timezone.utc)`` und
+    ``self.empfangen = to_utc(ts)`` im selben Funktionsraum
+    WHEN danach ``.date()``/``.hour`` darauf gelesen wird
+    THEN meldet der Scanner beides als ``utc_calendar_field`` (#2015 F002) —
+    nicht aber ``self.empfangen`` nach Umsetzung auf Ortszeit."""
+    services_like = tmp_path / "src" / "services"
+    services_like.mkdir(parents=True)
+    bad_file = services_like / "synthetic_tracked_targets.py"
+    bad_file.write_text(
+        "from datetime import datetime, timezone\n"
+        "from utils.timezone import local_dt, to_utc\n"
+        "\n"
+        "def annotiert():\n"
+        "    jetzt: datetime = datetime.now(timezone.utc)\n"
+        "    return jetzt.date()\n"
+        "\n"
+        "class Eingang:\n"
+        "    def attribut(self, ts):\n"
+        "        self.empfangen = to_utc(ts)\n"
+        "        return self.empfangen.hour\n"
+        "\n"
+        "    def umgesetzt(self, ts, tz):\n"
+        "        self.empfangen = to_utc(ts)\n"
+        "        self.empfangen = local_dt(self.empfangen, tz)\n"
+        "        return self.empfangen.date()\n",
+        encoding="utf-8",
+    )
+    found = _find_violations(bad_file)
+    utc_scopes = {_scope_of(k) for k, v in found.items() if v == _KIND_UTC_CALENDAR_FIELD}
+    assert utc_scopes == {"annotiert", "attribut"}, f"gefunden: {sorted(found.items())}"
