@@ -67,6 +67,6 @@ Ankunft 12:00 → Morgen 06:00
 Einheiten: Temp °C · Wind, Gust km/h · WDir ° · Rain mm · Rain%, Cloud %
 Spalten: Temp = Temperatur · Gust = Böen · WDir = Windrichtung · Rain = Niederschlag · Rain% = Regenwahrscheinlichkeit · Cloud = Bewölkung · UV = UV-Index
 ------------------------------------------------------------
-Generated: <DATUM> <UHR> UTC
-Data: openmeteo (test)
+Erstellt: <ZEIT>
+Daten: openmeteo (test)
 Etappen-Briefing · Vollversion · openmeteo

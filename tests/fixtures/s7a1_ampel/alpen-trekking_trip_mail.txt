@@ -67,6 +67,6 @@ Ankunft 12:00 → Morgen 06:00
 Einheiten: Temp, Feels, Dew °C · Wind, Gust km/h · Rain mm · Rain%, Cloud, CldLow % · Visib km · Sun h · 0°Line m · SnowH, NewSn cm
 Spalten: Temp = Temperatur · Feels = Gefühlte Temperatur · Dew = Taupunkt · Gust = Böen · Rain = Niederschlag · Rain% = Regenwahrscheinlichkeit · Cloud = Bewölkung · CldLow = Tiefe Wolken · Visib = Sichtweite · Sun = Sonnenstunden · UV = UV-Index · 0°Line = Nullgradgrenze · SnowH = Schneehöhe · NewSn = Neuschnee
 ------------------------------------------------------------
-Generated: 2026-07-20 04:00 UTC
-Data: openmeteo (test)
+Erstellt: 2026-07-20 04:00 UTC
+Daten: openmeteo (test)
 Etappen-Briefing · Vollversion · openmeteo

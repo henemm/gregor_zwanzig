@@ -129,4 +129,4 @@ class TestAC3NonEmptyUnchanged:
         assert plain.isascii(), "compact-Body muss ASCII bleiben"
         assert "Metriken" in plain, "Metriken-Überblick fehlt — regulärer Pfad beschädigt"
         assert "3-Tages-Ausblick" in plain, "Ausblick fehlt — regulärer Pfad beschädigt"
-        assert "Data:" in plain, "Provider-Footer fehlt — regulärer Pfad beschädigt"
+        assert "\nDaten: " in plain, "Provider-Footer fehlt — regulärer Pfad beschädigt"

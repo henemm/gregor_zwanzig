@@ -72,6 +72,15 @@ _YEAR = 2026
 # Fixture helpers (mock-free) — real DTOs only.
 # ---------------------------------------------------------------------------
 
+def _fuss_anfang(plain: str, ab: int) -> int:
+    """#3074: Position der Zeitstempel-Fusszeile (DE "Erstellt:", EN
+    "Generated:"); fehlt sie, schlaegt der Test laut fehl statt still bis
+    Textende zu schneiden."""
+    m = re.compile(r"^(?:Generated|Erstellt): ", re.MULTILINE).search(plain, ab)
+    assert m, "Zeitstempel-Fusszeile nicht gefunden"
+    return m.start()
+
+
 def _dp(hour: int, day: int = _DAY, **overrides) -> ForecastDataPoint:
     """ForecastDataPoint at a given UTC hour with sane defaults."""
     defaults = dict(
@@ -323,7 +332,7 @@ class TestAC4NoRowRegression:
         )
         plain = report.email_plain
         sidx = plain.find("Segment 1")
-        segment_section = plain[sidx:plain.find("Generated:", sidx)]
+        segment_section = plain[sidx:_fuss_anfang(plain, sidx)]
         row_hours = [
             line.strip().split()[0]
             for line in segment_section.splitlines()
@@ -358,7 +367,7 @@ class TestAC5UtcFallbackUnchanged:
             f"UTC-Fall: Header '{header_line.strip()}' weicht von 08:00–10:00 ab"
         )
         # And the data rows stay UTC hours 08/09/10.
-        segment_section = plain[sidx:plain.find("Generated:", sidx)]
+        segment_section = plain[sidx:_fuss_anfang(plain, sidx)]
         row_hours = [
             line.strip().split()[0]
             for line in segment_section.splitlines()

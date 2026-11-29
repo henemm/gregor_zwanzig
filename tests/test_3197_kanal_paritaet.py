@@ -32,6 +32,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
+from tests.helpers.mail_zeitstempel import ist_erstellt_zeile
 from app.loader import load_trip_from_dict, save_trip
 from app.metric_catalog import build_default_display_config
 from app.models import (
@@ -104,8 +105,8 @@ def _briefing(trip, stage_id: str):
 
 
 def _ohne_wanduhr(text: str) -> str:
-    """Fusszeile ``Generated: ...`` traegt die Wanduhr, keinen Wetterwert."""
-    return "\n".join(z for z in text.splitlines() if not z.startswith("Generated: "))
+    """Fusszeile ``Erstellt:``/``Generated: ...`` traegt die Wanduhr, keinen Wetterwert."""
+    return "\n".join(z for z in text.splitlines() if not ist_erstellt_zeile(z))
 
 
 def _kanaele(report) -> dict[str, str]:

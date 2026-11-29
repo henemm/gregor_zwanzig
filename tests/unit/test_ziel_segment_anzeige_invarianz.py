@@ -20,6 +20,7 @@ Ausfuehrung:
 """
 from __future__ import annotations
 from tests.helpers.ampel_allgemein import AMPEL_ALLGEMEIN
+from tests.helpers.mail_zeitstempel import ist_erstellt_zeile
 
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -115,7 +116,7 @@ def _mail(night: bool = False):
 
 
 def _ohne_erzeugungszeit(text: str) -> str:
-    """Die Mail OHNE die Fusszeile ``Generated: <Datum> HH:MM UTC``.
+    """Die Mail OHNE die Fusszeile ``Erstellt:``/``Generated: <Datum> HH:MM UTC``.
 
     Diese Zeile traegt die WANDUHR (``email/plain.py:388``,
     ``datetime.now(timezone.utc)``) und keinen einzigen Wetterwert. Sie gehoert
@@ -124,7 +125,7 @@ def _ohne_erzeugungszeit(text: str) -> str:
     einen 20-Uhr-Wert gezeigt haette (CI-Lauf 34030635641, rot um 11:47Z).
     """
     return "\n".join(
-        z for z in text.splitlines() if not z.startswith("Generated: ")
+        z for z in text.splitlines() if not ist_erstellt_zeile(z)
     )
 
 

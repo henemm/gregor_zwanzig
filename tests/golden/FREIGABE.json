@@ -380,10 +380,11 @@
    "beleg": "#1996"
   },
   "email/arlberg-winter-morning-compact.txt": {
-   "sha256": "ffd0b01ab49576e957a400f97a34dde19c51b624b6466355fcc510d409daac04",
-   "art": "bestand",
+   "sha256": "ddcc0c67faa851349b4ec6d3b93437202d12f785678121765aa3e4f59af56b61",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3074",
+   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "email/arlberg-winter-morning-html.en.txt": {
    "sha256": "03fe5fc9a3bb0f1441b92cec3d823fe9c442f5151dcdebc245622da93642191d",
@@ -404,10 +405,11 @@
    "beleg": "#1996"
   },
   "email/arlberg-winter-morning-plain.txt": {
-   "sha256": "2b6b9ce2f555a67e9f8fea41e166e4be95ebbd76e163ae74bf2838c6c78a23e1",
-   "art": "bestand",
+   "sha256": "b781cc009178d4f531ce569651fa25bf7739425015f5ae0cb5536175f301b03d",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3074",
+   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "email/corsica-vigilance-compact.en.txt": {
    "sha256": "445da3d80be331224f070707f9b613971749d15d2186a863175ee38d1f1c0b95",
@@ -416,10 +418,11 @@
    "beleg": "#1996"
   },
   "email/corsica-vigilance-compact.txt": {
-   "sha256": "fda6f5656e64286cd6a300704ffa50c8832c12935d5c541a14702c5dbacccd9c",
-   "art": "bestand",
+   "sha256": "4e0d5309621f177198e96445e668ed57c5ff729030c65496f71fb2bf49cc56f9",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3074",
+   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "email/corsica-vigilance-html.en.txt": {
    "sha256": "65019b4f329c473b8e087e1c5dc55d1c039da14737a00de54c88627a0ecf2b2b",
@@ -440,10 +443,11 @@
    "beleg": "#1996"
   },
   "email/corsica-vigilance-plain.txt": {
-   "sha256": "2e492830d536c46abc3ae567174fda39c9050fa7ae13546d05b1a3986a443f5b",
-   "art": "bestand",
+   "sha256": "278deb744b6e10e28686ae07b4c5facfa82d519912bd1e0b6b5e89675ec7a13f",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3074",
+   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "email/gr20-spring-morning-compact.en.txt": {
    "sha256": "ad4a878472c8775e27ee6e436b4b8b8442c9b3d8158922381e00dc40ef1784b2",
@@ -452,10 +456,11 @@
    "beleg": "#1996"
   },
   "email/gr20-spring-morning-compact.txt": {
-   "sha256": "44cb8ceaf6448419fb71f95fc585fd0c8b46afedec7ff2e43f542a6e456e148f",
-   "art": "bestand",
+   "sha256": "ae275eff87f4fbf3b0f74d669b79ffa6933dc33c1949ab6f7ebe13483d0e0aae",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3074",
+   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "email/gr20-spring-morning-html.en.txt": {
    "sha256": "73a0d42efc9146e9f6baa23a5f49116b5286333469c8d791822f90009fe48784",
@@ -476,10 +481,11 @@
    "beleg": "#1996"
   },
   "email/gr20-spring-morning-plain.txt": {
-   "sha256": "fc9fe4a3c0cff4629c0a256f38485ac6fdccd7310f3160c13fd65fe350fe9f5d",
-   "art": "bestand",
+   "sha256": "e805d1203d7184336d4917809edd4768901dca6e1373c4d0cd4b6b97dc63e06e",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3074",
+   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "email/gr20-summer-evening-compact.en.txt": {
    "sha256": "c596ef8175e577419e032e31547537b4eee02e4cfa76aad81752e178e61c1930",
@@ -488,10 +494,11 @@
    "beleg": "#1996"
   },
   "email/gr20-summer-evening-compact.txt": {
-   "sha256": "f4b6a631acdb4d2f9833731b3aca0cb226db2410fd70f421e7079370283ba52c",
-   "art": "bestand",
+   "sha256": "446a53a208267140260f803a2f74496bd7ca8559fa6bf27da3dc562abe305492",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3074",
+   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "email/gr20-summer-evening-html.en.txt": {
    "sha256": "55f288ce464e3473ab8b5e9929fe2864279fbf3590e51376aa849f45de5380e5",
@@ -512,10 +519,11 @@
    "beleg": "#1996"
   },
   "email/gr20-summer-evening-plain.txt": {
-   "sha256": "438f895e269837a1f40fcbf8a359ee0ad8cd81a096bede7f02571bc97ece6fe2",
-   "art": "bestand",
+   "sha256": "1c20912b508c2a3e27dfbb7575fd8dff65d4e422a4b8ab6d117b4bd7eedad554",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3074",
+   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "email/gr221-mallorca-evening-compact.en.txt": {
    "sha256": "5c23ad81d26e3e9770acdf6a083aeb4d843cdf2e374a821b4bb20b4eaa566324",
@@ -524,10 +532,11 @@
    "beleg": "#1996"
   },
   "email/gr221-mallorca-evening-compact.txt": {
-   "sha256": "a8f48f557cbeb37b9457432e224f8ba3afd8b158b0c4987a5f3b7650553fce1a",
-   "art": "bestand",
+   "sha256": "c46d13396f3f0dc0db8fb3956e265228b70172f6068279431df04980c7c48d16",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3074",
+   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "email/gr221-mallorca-evening-html.en.txt": {
    "sha256": "0356fe1cd63d844465d6de7f09b457be9296011f866f5adffcde5a8dd6c82af6",
@@ -548,10 +557,11 @@
    "beleg": "#1996"
   },
   "email/gr221-mallorca-evening-plain.txt": {
-   "sha256": "b919de11b3bf07c50b2f867248945b7b78c3e540de138f4b694dcf912c4c7432",
-   "art": "bestand",
+   "sha256": "2d54d11aaa4a6eff65b4285c7ac34b7b94fd5239dd8d6af053a961a2d9f132dc",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3074",
+   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "email/outlook-thunder-day-night.txt": {
    "sha256": "29de0aef3eb5e3dfb6ce6c2c192737f1a5ac5e3e13e124eebd1312ec0caad354",
@@ -1358,10 +1368,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.email_text.txt": {
-   "sha256": "e626fbfb7d811c34b7e3ac4644988320ff21e5a919ebe90f10151f4ecfbab5e7",
-   "art": "bestand",
+   "sha256": "afa0d3813c7c2b130e99bdfcb9b0a6b5bdf3fcd0bfbd836d0f775a4bdebc71b0",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3074",
+   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.premium_sms.txt": {
    "sha256": "cc35d39c0a075369e84bc4a7de8786b3a8e0c143e99e9ed0c54a4d16cfb7565a",
@@ -1394,10 +1405,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.email_text.txt": {
-   "sha256": "baf610281d3cbd6135ac86a31c9e7ef257d2b4638f621f30e4f45497b732d985",
-   "art": "bestand",
+   "sha256": "621f8394140bf3efd26dc8fe5b181b6ef3442c9fe6370927c79049d5f68eb679",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3074",
+   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.premium_sms.txt": {
    "sha256": "96f44bb46fab87551697c025d661e266ca663c29893bd8404cd94ff80b2a4b60",
@@ -1430,10 +1442,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.email_text.txt": {
-   "sha256": "4bc7e3c05839a5ee9f3707f70d2d060000938be0eb09e307af09e6754c852653",
-   "art": "bestand",
+   "sha256": "c8091315a860eef221cce1d77cd79377c12b107a5e7d40b7db257dda98eb4ec5",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3074",
+   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1466,10 +1479,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.email_text.txt": {
-   "sha256": "86cee032a7ecc14eae2d8775943091ed22653e5557d5b9baf99412e1773bff8c",
-   "art": "bestand",
+   "sha256": "6b3a4cebbd04515df918537b854ef287171f7388441576108b44493c03cbfbe7",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3074",
+   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1502,10 +1516,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.email_text.txt": {
-   "sha256": "3a46d49763fa4be0749cfce33a0c43dcabd4173e8553198ef8865d8fa98cada2",
-   "art": "bestand",
+   "sha256": "b172c3804cd7f3f405c1ed580bd66be32954e7bb0a87be32f82b1a9b29faf54f",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3074",
+   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1538,10 +1553,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.email_text.txt": {
-   "sha256": "ee4515561cfd0cf45dc951c8a0e543acf2617fc34a1a8a1f1ae0658fac7d7ff1",
-   "art": "bestand",
+   "sha256": "4fb041f0bc9c2090905fbc5f128422f84fd1f22763f9ec3755e046a1bd01a5c4",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3074",
+   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1574,10 +1590,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.email_text.txt": {
-   "sha256": "6d76643c727694686bd2d42bef683400e92ccfc0e58ab98eb1ef11a56311d61f",
-   "art": "bestand",
+   "sha256": "5e45c38427f9d5192a0b1ed88dd8136037e2f51596613947dd6472e4cbed3908",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3074",
+   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.sms.txt": {
    "sha256": "5a607e9129e8998eca2827575671651b7d9e37a4b266ee34f1e3dd1fe0ecc40f",
@@ -1634,10 +1651,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_evening_langform.email_text.txt": {
-   "sha256": "4bc7e3c05839a5ee9f3707f70d2d060000938be0eb09e307af09e6754c852653",
-   "art": "bestand",
+   "sha256": "c8091315a860eef221cce1d77cd79377c12b107a5e7d40b7db257dda98eb4ec5",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3074",
+   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "trip_briefing_aufbau/versand_evening_langform.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1670,10 +1688,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.email_text.txt": {
-   "sha256": "55d060d04054eabb72941ec409be642bf2e97ff7d832d71a9d311c1dcc31080e",
-   "art": "bestand",
+   "sha256": "116a9ffa8c46157fd158f7117956ffe2982c870197383007c7ff46c71cc23fc0",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3074",
+   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.premium_sms.txt": {
    "sha256": "2e64010024c6879599fac10b4686aac4af65175ff01ef95bb2ce5019f1ff24ed",
@@ -1730,10 +1749,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_morning_langform.email_text.txt": {
-   "sha256": "d8d76d39ec09975d0df533bebeb583f677ccf81bf70b59e8bbd1fe94668179fa",
-   "art": "bestand",
+   "sha256": "42462b6730754dbebb64bdcb6b445be05c67f1002f9b4c6270644e32ceb220ab",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3074",
+   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "trip_briefing_aufbau/versand_morning_langform.premium_sms.txt": {
    "sha256": "6dd4f84a71ca09637315d104c9944367c4704ba8ab156857469a6b5426bd69f2",
@@ -1766,10 +1786,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_morning_langform_gewitter.email_text.txt": {
-   "sha256": "cdd4d8bad11af0618a3f5604fcce3322da8b5c4dc53e2065469907d4ce329e9e",
-   "art": "bestand",
+   "sha256": "85a6c1751d5b54324b67966aac466fc2b7dfdd94fe9300e838dfd5bb4f787dd0",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3074",
+   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "trip_briefing_aufbau/versand_morning_langform_gewitter.premium_sms.txt": {
    "sha256": "937f102fc73bc65a4b59c66607fc5893ab6b52afc4e24e702d9bd8fdf62169c1",
@@ -1802,10 +1823,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/vorschau_evening.email_text.txt": {
-   "sha256": "9780a11ef7d6a4a519c08728a50c723a91fb8df4338ac711bebc0ccd2775a3cc",
-   "art": "bestand",
+   "sha256": "d2c01959d16d9bd2b1d6336e3249d3ed7e5bbf1189e7aceb39e5da6a1f180a96",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3074",
+   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "trip_briefing_aufbau/vorschau_evening.sms.txt": {
    "sha256": "5a607e9129e8998eca2827575671651b7d9e37a4b266ee34f1e3dd1fe0ecc40f",
@@ -1838,10 +1860,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/vorschau_morning.email_text.txt": {
-   "sha256": "d8d76d39ec09975d0df533bebeb583f677ccf81bf70b59e8bbd1fe94668179fa",
-   "art": "bestand",
+   "sha256": "42462b6730754dbebb64bdcb6b445be05c67f1002f9b4c6270644e32ceb220ab",
+   "art": "fachlich",
    "datum": "2026-11-29",
-   "beleg": "#1996"
+   "beleg": "#3074",
+   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "trip_briefing_aufbau/vorschau_morning.sms.txt": {
    "sha256": "6dd4f84a71ca09637315d104c9944367c4704ba8ab156857469a6b5426bd69f2",

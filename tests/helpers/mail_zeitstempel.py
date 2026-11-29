@@ -33,10 +33,12 @@ import re
 
 _PLATZHALTER = "<zeitstempel>"
 
-# Reihenfolge ist wichtig: das spezifischere "Generated: ..." zuerst, damit
-# die generische nackte ISO-Form (Footer-Markenzeile) nur noch die WIRKLICH
-# unpraefigierten Vorkommen trifft.
-_GENERATED_RE = re.compile(r"Generated: \d{4}-\d\d-\d\d \d\d:\d\d UTC")
+# Reihenfolge ist wichtig: das spezifischere "Generated: ..."/"Erstellt: ..."
+# zuerst, damit die generische nackte ISO-Form (Footer-Markenzeile) nur noch
+# die WIRKLICH unpraefigierten Vorkommen trifft. #3074: die Fusszeile kommt
+# aus dem Katalog (``mail.fusszeile.erstellt``) -- EN "Generated:", DE
+# "Erstellt:"; die Maske erhaelt das jeweilige Praefix.
+_GENERATED_RE = re.compile(r"(Generated|Erstellt): \d{4}-\d\d-\d\d \d\d:\d\d UTC")
 _NACKTE_ISO_RE = re.compile(r"\d{4}-\d\d-\d\d \d\d:\d\d UTC")
 _KOPFZEILE_RE = re.compile(
     r"[A-Za-z]{2} · \d\d\.\d\d\.\d{4} · \d\d:\d\d [A-Za-z]+"
@@ -49,7 +51,7 @@ _ALLE_MUSTER = (_GENERATED_RE, _NACKTE_ISO_RE, _KOPFZEILE_RE, _GESENDET_RE)
 def ohne_minutenstempel(text: str) -> str:
     """``text`` mit allen vier bekannten Wanduhr-Zeitangaben durch einen
     festen Platzhalter ersetzt. Alles andere bleibt zeichengleich."""
-    ergebnis = _GENERATED_RE.sub(f"Generated: {_PLATZHALTER}", text)
+    ergebnis = _GENERATED_RE.sub(rf"\1: {_PLATZHALTER}", text)
     ergebnis = _NACKTE_ISO_RE.sub(_PLATZHALTER, ergebnis)
     ergebnis = _KOPFZEILE_RE.sub(_PLATZHALTER, ergebnis)
     ergebnis = _GESENDET_RE.sub(f"gesendet {_PLATZHALTER}", ergebnis)
@@ -63,3 +65,11 @@ def hat_minutenstempel(text: str) -> bool:
     Aufrufer MUSS das dann als Fixture-/Ratschen-Fehler werten, nicht als
     bestandenen Test."""
     return any(muster.search(text) for muster in _ALLE_MUSTER)
+
+
+def ist_erstellt_zeile(zeile: str) -> bool:
+    """#3074: ``True`` fuer die Zeitstempel-Fusszeile der Klartextmail in
+    beiden Sprachen (``"Erstellt: <ts> UTC"`` / ``"Generated: <ts> UTC"``).
+    Gemeinsamer Zeilenfilter statt verstreuter ``startswith("Generated:")``,
+    die bei DE-Mails still leerliefen."""
+    return _GENERATED_RE.fullmatch(zeile.strip()) is not None

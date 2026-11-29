@@ -68,8 +68,10 @@ from output.tokens.dto import TokenLine
 #    Produktivumgebung), damit der Charakterisierungs-Anker prozessumgebungs-
 #    unabhaengig stabil bleibt, statt implizit von der Aufrufer-Shell-TZ
 #    abzuhaengen.
-_GENERATED_LINE_RE = re.compile(r"Generated: \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC")
-_GENERATED_PLACEHOLDER = "Generated: <normalized-for-characterization-test>"
+# #3074: Fuss-Praefix aus dem Katalog (DE "Erstellt:", EN "Generated:"),
+# das Praefix bleibt im normalisierten Text erhalten.
+_GENERATED_LINE_RE = re.compile(r"(Generated|Erstellt): \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC")
+_GENERATED_PLACEHOLDER = r"\1: <normalized-for-characterization-test>"
 
 # Sha256 von (html + "\x00" + plain_normalized).encode("utf-8") fuer das feste
 # Fixture unten (plain_normalized = Plain-Text mit der "Generated:"-Zeile durch
@@ -226,7 +228,11 @@ _GENERATED_PLACEHOLDER = "Generated: <normalized-for-characterization-test>"
 # alten frueh zurueckkehrenden Ampel-Zweig ergibt der Output exakt den alten Digest.
 # #2799 S7a2: Bewoelkung (60 %, gelb) und Sonnenstunden (0.4 h, orange) tragen
 # jetzt die Ampelfarbe in Pille und Stundenzelle (nachgemessen: sonst byte-gleich).
-_EXPECTED_SHA256 = "04a942d6970a7f0117fb6d15456724bfbe70663746e3a4d87444d85af16aa67d"
+# #3074 -- BEWUSST NEU GEMESSEN: einzige Unterschiede zum Vorher-Digest
+# (04a942d6…) sind der Klartext-Fuss „Generated:" -> „Erstellt:" und
+# „Data:" -> „Daten:"; NACHGEMESSEN: beide Woerter zurueckgetauscht ergibt der
+# Output exakt den alten Digest.
+_EXPECTED_SHA256 = "db6a9e867c494102f31d057d08241072e3a161e2b7cafa619589cd4fa19c652b"
 
 _ENABLED_METRICS = {
     "temperature", "wind", "wind_direction", "gust", "precipitation",

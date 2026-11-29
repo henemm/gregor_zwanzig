@@ -64,8 +64,8 @@ _VALID_COMPACT_TEXT = (
     "Mi  Etappe 4                   12-18C   2mm   15\n"
     "\n"
     "----------------------------------------\n"
-    "Generated: 2026-06-11 08:00 UTC\n"
-    "Data: open-meteo (icon)\n"
+    "Erstellt: 2026-06-11 08:00 UTC\n"
+    "Daten: open-meteo (icon)\n"
 )
 
 
@@ -264,8 +264,8 @@ class TestValidatorCompact:
             "  [OK] Regen 1mm\n"
             "\n"
             "----------------------------------------\n"
-            "Generated: 2026-06-11 05:30 UTC\n"
-            "Data: open-meteo (icon)\n"
+            "Erstellt: 2026-06-11 05:30 UTC\n"
+            "Daten: open-meteo (icon)\n"
         )
         bmv = _load_validator()
         ok, errors = bmv.validate_message(_build_compact(text=no_outlook))

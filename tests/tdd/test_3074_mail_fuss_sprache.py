@@ -235,3 +235,51 @@ class TestZeitstempelHelper:
 
         zeilen = [z for z in _compact("de").splitlines() if ist_erstellt_zeile(z)]
         assert len(zeilen) == 1, zeilen
+
+
+# --------------------------------------------------------------------------- #
+# Adversary-Runde 2 (F001/F002/F003) — Grenzen der Fuß-Erkennung
+# --------------------------------------------------------------------------- #
+_FUSS_WORT = {"de": ("Hinweis", "Erstellt"), "en": ("Note", "Generated")}
+
+
+def _ohne_zeitstempel_zeile(body: str) -> str:
+    """Echte Mail ohne die Zeitstempel-Fußzeile (Trennlinie bleibt)."""
+    from tests.helpers.mail_zeitstempel import ist_erstellt_zeile
+
+    zeilen = body.splitlines()
+    rest = [z for z in zeilen if not ist_erstellt_zeile(z)]
+    assert len(rest) == len(zeilen) - 1, "Fixture: genau eine Fußzeile erwartet"
+    return "\n".join(rest)
+
+
+class TestValidatorFussGrenzen:
+    @pytest.mark.parametrize("lang", ["de", "en"])
+    def test_f001_praefix_mitten_in_zeile_zaehlt_nicht_als_fuss(self, lang):
+        """Das Präfix zählt nur am Zeilenanfang: steht es mitten im Fließtext,
+        fehlt der Fuß weiterhin."""
+        hinweis, wort = _FUSS_WORT[lang]
+        body = _ohne_zeitstempel_zeile(_compact(lang))
+        body += f"\n{hinweis}: {wort}: 2026-11-29 10:00 UTC"
+        assert f"{wort}: " in body
+        errors = _validator()._check_compact_blocks(body, lang)
+        assert _footer_fehler(errors), f"Präfix mitten in Zeile als Fuß akzeptiert ({lang}): {errors}"
+
+    @pytest.mark.parametrize("lang", ["de", "en"])
+    def test_f002_fuss_ohne_trennlinie_wird_abgelehnt(self, lang):
+        body = "\n".join(z for z in _compact(lang).splitlines()
+                         if not re.fullmatch(r"-{4,}", z))
+        assert "----" not in body
+        errors = _validator()._check_compact_blocks(body, lang)
+        assert _footer_fehler(errors), f"Fuß ohne Trennlinie akzeptiert ({lang}): {errors}"
+
+
+class TestZeilenfilterGrenzen:
+    @pytest.mark.parametrize("zeile", [
+        "Erstellt: kein Zeitstempel",
+        "Generated: 2026-11-29 10:07 UTC extra",
+    ])
+    def test_f003_nur_vollstaendige_fusszeile(self, zeile):
+        from tests.helpers.mail_zeitstempel import ist_erstellt_zeile
+
+        assert not ist_erstellt_zeile(zeile)

@@ -113,6 +113,6 @@ FEHLGESCHLAGEN — da ist etwas schiefgegangen
 Einheiten: Temp, Feels °C · Wind, Gust km/h · Rain mm · Cloud % · Visib km · Sun h · SnowH, NewSn cm
 Spalten: Temp = Temperatur · Feels = Gefühlte Temperatur · Gust = Böen · Rain = Niederschlag · Cloud = Bewölkung · Visib = Sichtweite · Sun = Sonnenstunden · SnowH = Schneehöhe · NewSn = Neuschnee
 ------------------------------------------------------------
-Generated: 2026-10-29 04:00 UTC
-Data: openmeteo (fixture)
+Erstellt: 2026-10-29 04:00 UTC
+Daten: openmeteo (fixture)
 Etappen-Briefing · Vollversion · openmeteo

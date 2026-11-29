@@ -38,6 +38,8 @@
   "mail.hinweis.verlaesslichkeit": "From {wochentag} the forecast is less reliable.",
   "mail.fusszeile.trip_oeffnen": "Open trip overview →",
   "mail.fusszeile.zeitplan": "Briefing schedule",
+  "mail.fusszeile.erstellt": "Generated: {zeit}",
+  "mail.fusszeile.daten": "Data: {provider} ({modell})",
   "mail.herkunft.trip_voll": "Stage briefing · full version",
   "mail.herkunft.trip_kompakt": "Stage briefing · compact",
   "mail.herkunft.vergleich": "Locations",

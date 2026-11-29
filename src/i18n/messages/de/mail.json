@@ -38,6 +38,8 @@
   "mail.hinweis.verlaesslichkeit": "Ab {wochentag} ist die Vorhersage weniger verlässlich.",
   "mail.fusszeile.trip_oeffnen": "Trip-Übersicht öffnen →",
   "mail.fusszeile.zeitplan": "Briefing-Zeitplan",
+  "mail.fusszeile.erstellt": "Erstellt: {zeit}",
+  "mail.fusszeile.daten": "Daten: {provider} ({modell})",
   "mail.herkunft.trip_voll": "Etappen-Briefing · Vollversion",
   "mail.herkunft.trip_kompakt": "Etappen-Briefing · Kompakt",
   "mail.herkunft.vergleich": "Orte",
