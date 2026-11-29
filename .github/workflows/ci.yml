@@ -356,6 +356,13 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium
+      - name: Elementlisten-Generator gegen eingecheckte Liste (#3178)
+        # Rendert das Mockup per file:// (kein Server, ~1 min) und vergleicht die
+        # erzeugte Elementliste mit docs/context/einstellungen_neu/elementliste.json
+        # (ADR-0112). Ein verfaelschter Generator oder eine veraltete Liste wird rot.
+        # Playwright bricht ohne gefundene Tests mit Exit 1 ab (kein Leerlauf-Gruen).
+        working-directory: frontend
+        run: npx playwright test --config playwright.elementliste.mockup.config.ts --reporter=line
       - name: Spec-Auswahl bestimmen (Positivliste vs. Vermessungsmodus)
         id: specs
         run: |

@@ -793,7 +793,8 @@ Zum Wächter gehört die **Elementliste** aus dem Mockup (Fassung 4, bis 2026-11
 `scripts/elementliste_aus_mockup.ts` (Playwright per `file://`, Lauf: `cd frontend && node
 --experimental-strip-types ../scripts/elementliste_aus_mockup.ts`), Artefakt
 `docs/context/einstellungen_neu/elementliste.json` mit Mockup-Hash; `elementliste_aktuell.test.ts` wird rot,
-wenn das Mockup geändert und die Liste nicht neu erzeugt wurde. Der Staging-Abgleich
+wenn das Mockup geändert und die Liste nicht neu erzeugt wurde; ob Generator und Liste übereinstimmen, prüft
+`elementliste-generator.mockup.spec.ts` in jedem PR im CI-Job `e2e` (#3178). Der Staging-Abgleich
 `frontend/e2e/elementliste-abgleich.staging.spec.ts` (Config `playwright.elementliste.staging.config.ts`,
 **nicht** im PR-CI, `assertNotProdBaseURL`) schreibt je Element `gefunden`/`abweichend`/`nicht_pruefbar`
 (mit Grund) als JSON und Markdown. Start über den Starter `scripts/elementliste_abgleich.ts`:
