@@ -165,8 +165,8 @@ def test_ac5_both_hooks_consistent_for_tests_only(tmp_path, monkeypatch):
 # `openspec.yaml` neutral klassifizieren — Werkzeugkonfiguration, kein Dienst
 #
 # Belegt: kein produktiv laufender Teil (src/, api/, internal/, cmd/,
-# frontend/) liest openspec.yaml; einzige Leser sind .claude/-Werkzeuge
-# (output_validator.py, e2e_test_harness.py) — analog zu .claude/ selbst,
+# frontend/) liest openspec.yaml; einziger Leser ist das .claude/-Werkzeug
+# e2e_test_harness.py (output_validator.py mit #1309 geloescht) — analog zu .claude/ selbst,
 # das bereits neutral ist. Vorher fiel die Datei in den else-Zweig und ein
 # reiner Werkzeug-Commit wurde als "backend" eingestuft, worauf das
 # Deploy-Gate volle Staging-Verifikation verlangte.

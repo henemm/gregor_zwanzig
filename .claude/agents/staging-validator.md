@@ -36,6 +36,8 @@ Extract every `**AC-N:**` block from the spec's `## Acceptance Criteria` section
 
 If an AC has no observable UI surface (pure backend / email), mark it `SKIPPED — out-of-scope`. Do NOT pretend to verify it.
 
+**Exception — deviation alarms (Abweichungsalarm, trip and compare, #2244):** do NOT mark these SKIPPED. Verify them via the weather-anchor procedure in `docs/runbooks/staging_pruefkonto_seed.md`, section "Alarm-Prüfung mit dem Wetter-Anker" (seed → set anchor → read `warnings`/`target_date` → trigger `/api/scheduler/alert-checks` or `/compare-alert-checks` → check the mail in the Stalwart test mailbox → counter-check with delta 0). Note: most metrics are judged by the profile traffic light (colour change), so the delta must cross a colour boundary (or use a delta-logic metric such as `freezing_level_m`/`cape_max_jkg`); "2× threshold" alone is not enough.
+
 ### Step 3: Smoke check the staging API
 
 ```bash

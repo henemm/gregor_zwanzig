@@ -1,0 +1,4 @@
+('M1 GZ_ENV lower', 'GEFANGEN', '...F =================================== FAILURES =================================== E   AssertionError: AC-1: GZ_ENV=\'Staging\' muss 404 liefern, war 200 {"surface":"trip","entity_id":"trip-2244","ta')
+('M2 GZ_ENV strip', 'GEFANGEN', '....F =================================== FAILURES =================================== E   AssertionError: AC-1: GZ_ENV=\'staging \' muss 404 liefern, war 200 {"surface":"trip","entity_id":"trip-2244","')
+('M3 GZ_ENV in', 'GEFANGEN', '....F =================================== FAILURES =================================== E   AssertionError: AC-1: GZ_ENV=\'staging \' muss 404 liefern, war 200 {"surface":"trip","entity_id":"trip-2244","')
+('M4 GZ_ENV check weg', 'GEFANGEN', '.F =================================== FAILURES =================================== E   AssertionError: AC-1: GZ_ENV=None muss 404 liefern, war 200 {"surface":"trip","entity_id":"trip-2244","target_da')

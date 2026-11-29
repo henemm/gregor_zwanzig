@@ -1,0 +1,115 @@
+=== RUN   TestStagingWeatherAnchorIstInProduktionslageNichtRegistriert
+2026/11/29 07:03:15 [coreauth] GZ_CORE_SHARED_SECRET nicht gesetzt — /api/internal/* ist gesperrt (503).
+2026/11/29 07:03:15 [auth] GZ_STATUS_TOKEN nicht gesetzt — /api/scheduler/status ist für alle Anfragen gesperrt.
+2026/11/29 07:03:15 "POST http://example.com/api/auth/staging-weather-anchor HTTP/1.1" from 192.0.2.1:1234 - 404 19B in 94.05µs
+2026/11/29 07:03:15 [coreauth] GZ_CORE_SHARED_SECRET nicht gesetzt — /api/internal/* ist gesperrt (503).
+2026/11/29 07:03:15 [auth] GZ_STATUS_TOKEN nicht gesetzt — /api/scheduler/status ist für alle Anfragen gesperrt.
+2026/11/29 07:03:15 "POST http://example.com/api/auth/staging-weather-anchor HTTP/1.1" from 192.0.2.1:1234 - 404 19B in 90.09µs
+2026/11/29 07:03:15 [coreauth] GZ_CORE_SHARED_SECRET nicht gesetzt — /api/internal/* ist gesperrt (503).
+2026/11/29 07:03:15 [auth] GZ_STATUS_TOKEN nicht gesetzt — /api/scheduler/status ist für alle Anfragen gesperrt.
+2026/11/29 07:03:15 "POST http://example.com/api/auth/staging-weather-anchor HTTP/1.1" from 192.0.2.1:1234 - 404 19B in 69.321µs
+2026/11/29 07:03:15 [scheduler] Stopped
+2026/11/29 07:03:15 [scheduler] Stopped
+2026/11/29 07:03:15 [scheduler] Stopped
+--- PASS: TestStagingWeatherAnchorIstInProduktionslageNichtRegistriert (0.01s)
+=== RUN   TestStagingWeatherAnchorIstInStagingLageErreichbar
+2026/11/29 07:03:15 [coreauth] GZ_CORE_SHARED_SECRET nicht gesetzt — /api/internal/* ist gesperrt (503).
+2026/11/29 07:03:15 [auth] GZ_STATUS_TOKEN nicht gesetzt — /api/scheduler/status ist für alle Anfragen gesperrt.
+2026/11/29 07:03:15 "POST http://example.com/api/auth/staging-weather-anchor HTTP/1.1" from 192.0.2.1:1234 - 404 19B in 67µs
+    staging_weather_anchor_route_test.go:246: AC-1 Gegenprobe: Staging erwartet 200, bekam 404 body=404 page not found
+2026/11/29 07:03:15 [scheduler] Stopped
+--- FAIL: TestStagingWeatherAnchorIstInStagingLageErreichbar (0.00s)
+=== RUN   TestStagingWeatherAnchorOhneAnmeldungLiefert401
+2026/11/29 07:03:15 [coreauth] GZ_CORE_SHARED_SECRET nicht gesetzt — /api/internal/* ist gesperrt (503).
+2026/11/29 07:03:15 [auth] GZ_STATUS_TOKEN nicht gesetzt — /api/scheduler/status ist für alle Anfragen gesperrt.
+2026/11/29 07:03:15 "POST http://example.com/api/auth/staging-weather-anchor HTTP/1.1" from 192.0.2.1:1234 - 404 19B in 63.911µs
+    staging_weather_anchor_route_test.go:271: AC-12 Positivkontrolle: mit Sitzung erwartet 200, bekam 404 body=404 page not found
+2026/11/29 07:03:15 [scheduler] Stopped
+--- FAIL: TestStagingWeatherAnchorOhneAnmeldungLiefert401 (0.00s)
+=== RUN   TestStagingWeatherAnchorToterCoreLiefert502CoreUnavailable
+2026/11/29 07:03:15 [coreauth] GZ_CORE_SHARED_SECRET nicht gesetzt — /api/internal/* ist gesperrt (503).
+2026/11/29 07:03:15 [auth] GZ_STATUS_TOKEN nicht gesetzt — /api/scheduler/status ist für alle Anfragen gesperrt.
+2026/11/29 07:03:15 "POST http://example.com/api/auth/staging-weather-anchor HTTP/1.1" from 192.0.2.1:1234 - 404 19B in 57.35µs
+    staging_weather_anchor_route_test.go:291: AC-12: toter Core erwartet 502, bekam 404 body=404 page not found
+2026/11/29 07:03:15 [scheduler] Stopped
+--- FAIL: TestStagingWeatherAnchorToterCoreLiefert502CoreUnavailable (0.00s)
+=== RUN   TestStagingWeatherAnchorNutzerStammtNurAusDerSitzung
+2026/11/29 07:03:15 [coreauth] GZ_CORE_SHARED_SECRET nicht gesetzt — /api/internal/* ist gesperrt (503).
+2026/11/29 07:03:15 [auth] GZ_STATUS_TOKEN nicht gesetzt — /api/scheduler/status ist für alle Anfragen gesperrt.
+2026/11/29 07:03:15 "POST http://example.com/api/auth/staging-weather-anchor HTTP/1.1" from 192.0.2.1:1234 - 404 19B in 65.3µs
+    staging_weather_anchor_route_test.go:305: AC-5: erwartet 200, bekam 404 body=404 page not found
+2026/11/29 07:03:15 [scheduler] Stopped
+--- FAIL: TestStagingWeatherAnchorNutzerStammtNurAusDerSitzung (0.00s)
+=== RUN   TestStagingWeatherAnchorZweiNutzerJeEigeneKennung
+2026/11/29 07:03:15 [coreauth] GZ_CORE_SHARED_SECRET nicht gesetzt — /api/internal/* ist gesperrt (503).
+2026/11/29 07:03:15 [auth] GZ_STATUS_TOKEN nicht gesetzt — /api/scheduler/status ist für alle Anfragen gesperrt.
+2026/11/29 07:03:15 "POST http://example.com/api/auth/staging-weather-anchor HTTP/1.1" from 192.0.2.1:1234 - 404 19B in 60.331µs
+    staging_weather_anchor_route_test.go:332: AC-5 anchorA: erwartet 200, bekam 404 body=404 page not found
+2026/11/29 07:03:15 [scheduler] Stopped
+--- FAIL: TestStagingWeatherAnchorZweiNutzerJeEigeneKennung (0.00s)
+=== RUN   TestStagingWeatherAnchorFremdeIdLiefert404
+2026/11/29 07:03:15 [coreauth] GZ_CORE_SHARED_SECRET nicht gesetzt — /api/internal/* ist gesperrt (503).
+2026/11/29 07:03:15 [auth] GZ_STATUS_TOKEN nicht gesetzt — /api/scheduler/status ist für alle Anfragen gesperrt.
+2026/11/29 07:03:15 "POST http://example.com/api/auth/staging-weather-anchor HTTP/1.1" from 192.0.2.1:1234 - 404 19B in 91.17µs
+    staging_weather_anchor_route_test.go:345: AC-5 Positivkontrolle: eigene ID erwartet 200, bekam 404 body=404 page not found
+2026/11/29 07:03:15 [scheduler] Stopped
+--- FAIL: TestStagingWeatherAnchorFremdeIdLiefert404 (0.00s)
+=== RUN   TestStagingWeatherAnchorTripNichtAktivLiefert409
+2026/11/29 07:03:15 [coreauth] GZ_CORE_SHARED_SECRET nicht gesetzt — /api/internal/* ist gesperrt (503).
+2026/11/29 07:03:15 [auth] GZ_STATUS_TOKEN nicht gesetzt — /api/scheduler/status ist für alle Anfragen gesperrt.
+2026/11/29 07:03:15 "POST http://example.com/api/auth/staging-weather-anchor HTTP/1.1" from 192.0.2.1:1234 - 404 19B in 90.4µs
+    staging_weather_anchor_route_test.go:360: AC-6: erwartet 409, bekam 404 body=404 page not found
+2026/11/29 07:03:15 [scheduler] Stopped
+--- FAIL: TestStagingWeatherAnchorTripNichtAktivLiefert409 (0.00s)
+=== RUN   TestStagingWeatherAnchorFehlfaelleLiefern400MitKennung
+=== RUN   TestStagingWeatherAnchorFehlfaelleLiefern400MitKennung/unbekannte_metrik
+2026/11/29 07:03:15 [coreauth] GZ_CORE_SHARED_SECRET nicht gesetzt — /api/internal/* ist gesperrt (503).
+2026/11/29 07:03:15 [auth] GZ_STATUS_TOKEN nicht gesetzt — /api/scheduler/status ist für alle Anfragen gesperrt.
+2026/11/29 07:03:15 "POST http://example.com/api/auth/staging-weather-anchor HTTP/1.1" from 192.0.2.1:1234 - 404 19B in 43.48µs
+    staging_weather_anchor_route_test.go:382: AC-11 unbekannte_metrik: erwartet 400, bekam 404 body=404 page not found
+2026/11/29 07:03:15 [scheduler] Stopped
+=== RUN   TestStagingWeatherAnchorFehlfaelleLiefern400MitKennung/text_delta
+2026/11/29 07:03:15 [coreauth] GZ_CORE_SHARED_SECRET nicht gesetzt — /api/internal/* ist gesperrt (503).
+2026/11/29 07:03:15 [auth] GZ_STATUS_TOKEN nicht gesetzt — /api/scheduler/status ist für alle Anfragen gesperrt.
+2026/11/29 07:03:15 "POST http://example.com/api/auth/staging-weather-anchor HTTP/1.1" from 192.0.2.1:1234 - 404 19B in 46.979µs
+    staging_weather_anchor_route_test.go:382: AC-11 text_delta: erwartet 400, bekam 404 body=404 page not found
+2026/11/29 07:03:15 [scheduler] Stopped
+=== RUN   TestStagingWeatherAnchorFehlfaelleLiefern400MitKennung/null_delta
+2026/11/29 07:03:15 [coreauth] GZ_CORE_SHARED_SECRET nicht gesetzt — /api/internal/* ist gesperrt (503).
+2026/11/29 07:03:15 [auth] GZ_STATUS_TOKEN nicht gesetzt — /api/scheduler/status ist für alle Anfragen gesperrt.
+2026/11/29 07:03:15 "POST http://example.com/api/auth/staging-weather-anchor HTTP/1.1" from 192.0.2.1:1234 - 404 19B in 55.299µs
+    staging_weather_anchor_route_test.go:382: AC-11 null_delta: erwartet 400, bekam 404 body=404 page not found
+2026/11/29 07:03:15 [scheduler] Stopped
+=== RUN   TestStagingWeatherAnchorFehlfaelleLiefern400MitKennung/unbekanntes_surface
+2026/11/29 07:03:15 [coreauth] GZ_CORE_SHARED_SECRET nicht gesetzt — /api/internal/* ist gesperrt (503).
+2026/11/29 07:03:15 [auth] GZ_STATUS_TOKEN nicht gesetzt — /api/scheduler/status ist für alle Anfragen gesperrt.
+2026/11/29 07:03:15 "POST http://example.com/api/auth/staging-weather-anchor HTTP/1.1" from 192.0.2.1:1234 - 404 19B in 46.26µs
+    staging_weather_anchor_route_test.go:382: AC-11 unbekanntes_surface: erwartet 400, bekam 404 body=404 page not found
+2026/11/29 07:03:15 [scheduler] Stopped
+=== RUN   TestStagingWeatherAnchorFehlfaelleLiefern400MitKennung/compare_ohne_ort
+2026/11/29 07:03:15 [coreauth] GZ_CORE_SHARED_SECRET nicht gesetzt — /api/internal/* ist gesperrt (503).
+2026/11/29 07:03:15 [auth] GZ_STATUS_TOKEN nicht gesetzt — /api/scheduler/status ist für alle Anfragen gesperrt.
+2026/11/29 07:03:15 "POST http://example.com/api/auth/staging-weather-anchor HTTP/1.1" from 192.0.2.1:1234 - 404 19B in 47.66µs
+    staging_weather_anchor_route_test.go:382: AC-11 compare_ohne_ort: erwartet 400, bekam 404 body=404 page not found
+2026/11/29 07:03:15 [scheduler] Stopped
+--- FAIL: TestStagingWeatherAnchorFehlfaelleLiefern400MitKennung (0.01s)
+    --- FAIL: TestStagingWeatherAnchorFehlfaelleLiefern400MitKennung/unbekannte_metrik (0.00s)
+    --- FAIL: TestStagingWeatherAnchorFehlfaelleLiefern400MitKennung/text_delta (0.00s)
+    --- FAIL: TestStagingWeatherAnchorFehlfaelleLiefern400MitKennung/null_delta (0.00s)
+    --- FAIL: TestStagingWeatherAnchorFehlfaelleLiefern400MitKennung/unbekanntes_surface (0.00s)
+    --- FAIL: TestStagingWeatherAnchorFehlfaelleLiefern400MitKennung/compare_ohne_ort (0.00s)
+=== RUN   TestStagingWeatherAnchorGrenzfaelleNullUndNegativSindGueltig
+2026/11/29 07:03:15 [coreauth] GZ_CORE_SHARED_SECRET nicht gesetzt — /api/internal/* ist gesperrt (503).
+2026/11/29 07:03:15 [auth] GZ_STATUS_TOKEN nicht gesetzt — /api/scheduler/status ist für alle Anfragen gesperrt.
+2026/11/29 07:03:15 "POST http://example.com/api/auth/staging-weather-anchor HTTP/1.1" from 192.0.2.1:1234 - 404 19B in 54.459µs
+    staging_weather_anchor_route_test.go:402: AC-11: Delta 0 erwartet 200, bekam 404 body=404 page not found
+2026/11/29 07:03:15 [coreauth] GZ_CORE_SHARED_SECRET nicht gesetzt — /api/internal/* ist gesperrt (503).
+2026/11/29 07:03:15 [auth] GZ_STATUS_TOKEN nicht gesetzt — /api/scheduler/status ist für alle Anfragen gesperrt.
+2026/11/29 07:03:15 "POST http://example.com/api/auth/staging-weather-anchor HTTP/1.1" from 192.0.2.1:1234 - 404 19B in 42.14µs
+    staging_weather_anchor_route_test.go:402: AC-11: Delta -12.5 erwartet 200, bekam 404 body=404 page not found
+2026/11/29 07:03:15 [scheduler] Stopped
+2026/11/29 07:03:15 [scheduler] Stopped
+--- FAIL: TestStagingWeatherAnchorGrenzfaelleNullUndNegativSindGueltig (0.00s)
+FAIL
+FAIL	github.com/henemm/gregor-api/internal/router	0.035s
+FAIL

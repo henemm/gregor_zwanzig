@@ -162,6 +162,22 @@ ANKER: dict[str, tuple[str, str]] = {
     "api.skala.wolken.wolkig": ("wolkig", "partly cloudy"),
     "api.skala.wolken.stark_bewoelkt": ("stark bewölkt", "mostly cloudy"),
     "api.skala.wolken.bedeckt": ("bedeckt", "overcast"),
+    # #2244: Fehlerkennungen des Staging-Wetter-Ankers (Code = Spec-Kennung).
+    "api.fehler.invalid_surface": (
+        "Unbekannte Fläche '{surface}', erlaubt sind trip und compare",
+        "Unknown surface '{surface}', allowed are trip and compare"),
+    "api.fehler.location_id_required": (
+        "Für einen Ortsvergleich fehlt die Angabe location_id",
+        "A location comparison needs a location_id"),
+    "api.fehler.unknown_metric": (
+        "Unbekannte Metrik {metric} in deltas, erlaubt sind: {erlaubt}",
+        "Unknown metric {metric} in deltas, allowed are: {erlaubt}"),
+    "api.fehler.invalid_delta": (
+        "Das Delta für {metric} ist keine endliche Zahl",
+        "The delta for {metric} is not a finite number"),
+    "api.fehler.trip_not_active_today": (
+        "Trip '{trip_id}' hat am heutigen Tag ({datum}) keine Etappe",
+        "Trip '{trip_id}' has no stage today ({datum})"),
 }
 
 

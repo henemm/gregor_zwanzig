@@ -66,23 +66,36 @@ kaputten Quotes wird auf einen Roh-Scan des kompletten Kommandos zurueckgefallen
 Dort zaehlt jedes ``pytest``-Token als eigener Aufruf und wird einzeln mit
 denselben Regeln geprueft -- keine Fruehausgaenge auf ``--co``/``.py`` irgendwo
 im Kommando. In beiden Pfaden trennen ``; & | ( )`` und Zeilenumbruch die
-Aufrufe, auch wenn sie am Wort kleben (Fix-Loop 2). Als benannte Datei zaehlen
-keine Optionen (``--ignore=x.py``) und nur fuer BEKANNTE Wert-Optionen
-(``_VALUE_OPTIONS``) auch nicht deren Wert in Leerzeichen-Form; unbekannte
-Wert-Optionen, ``Verzeichnis/x.py`` und ``python -mpytest`` sind vorbestehende
-Grenzen (Issue #2856).
+Aufrufe, auch wenn sie am Wort kleben (Fix-Loop 2).
+
+Benannt ist ein Aufruf nur, wenn JEDES Positionsargument eine Testdatei/Node-ID
+ist (#2856: ``pytest tests/ a.py``). Optionen zaehlen nicht, ebenso wenig der
+Wert einer Wert-Option in Leerzeichen-Form (``--junitxml x.py``); die Liste
+``_VALUE_OPTIONS`` ist aus dem pytest-Parser abgeleitet und per Drift-Test
+gesichert. Erkannt werden auch ``python -mpytest``, ``py.test``, ``${IFS}``,
+angeklebte Expansionen (``pytest$X``) und Runner-Flags (``uv run --frozen
+pytest``); ``--env-file``/``PYTEST_ADDOPTS`` blockt, weil die Argumente dann
+nicht im Kommandotext stehen. Bewusste Grenze: Python-Code, der pytest selbst
+startet (``python -c "...pytest.main()"``), und ``-c``/``-o`` mit eigener
+``addopts`` -- das Gate faengt Versehen, keine Absicht.
+
+Ohne installiertes Plugin (CI, Cloud) liest das Gate stdin selbst (#2856).
 
 Exit-Codes: 0 = erlaubt, 2 = blockiert.
 """
 from __future__ import annotations
 
+import json
 import re
 import shlex
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-import hook_utils  # noqa: E402
+try:  # #2856: ohne Plugin (CI, Cloud) muss das Gate trotzdem laufen und pruefbar sein
+    import hook_utils  # noqa: E402
+except ImportError:
+    hook_utils = None
 
 # Tokens, die "es wird nichts ausgefuehrt" bedeuten. ``--disable-socket``
 # allein ist seit #1755 keine Freigabe mehr (siehe _offline_form_is_safe).
@@ -106,7 +119,12 @@ _OFFLINE_REDIRECT_RE = re.compile(r" > ([A-Za-z0-9_./-]+) 2>&1")
 # Eine konkrete Testdatei: endet auf .py, optional mit ::node-id.
 _TEST_FILE_RE = re.compile(r"[^\s]+\.py(?:::[^\s]*)?$")
 
-_NESTED_SHELL_RE = re.compile(r"\b(?:ba|z|da|k)?sh\s+-c\b|\beval\b")
+_IFS_RE = re.compile(r"\$\{IFS\}|\$IFS(?![A-Za-z0-9_])")
+_HIDDEN_ARGS_RE = re.compile(r"(?<![\w-])--env-file\b|\bPYTEST_ADDOPTS\b")
+
+_NESTED_SHELL_RE = re.compile(
+    r"\b(?:ba|z|da|k)?sh\s+(?:--?[\w-]+\s+)*-[a-z]*c\b|\beval\b"
+    r"|\b(?:ssh|watch)\s|\b(?:su|script)\s(?:.*\s)?-[a-z]*c\b")
 
 
 def _tokens(command: str) -> list[str] | None:
@@ -150,6 +168,8 @@ _TEXT_MATCH_COMMANDS = {
 _LAUNCHER_COMMANDS = {
     "env", "nice", "nohup", "sudo", "doas", "setsid", "timeout", "xargs",
     "time", "ionice", "chrt",
+    # #2856: ``uv run --frozen pytest`` -- Flags des Runners vor pytest
+    "run", "exec", "uvx",
 }
 _PYTHON_LAUNCHER_RE = re.compile(r"^python3?(\.\d+)?$")
 
@@ -163,11 +183,18 @@ def _basename(token: str) -> str:
     return token.rsplit("/", 1)[-1].lower()
 
 
+_PYTEST_NAME_RE = re.compile(r"^(?:pytest|py\.test)$")
+# ``python -mpytest`` / ``-Impytest``: kurze Flags gebuendelt, ``-m`` nimmt den Rest.
+_GLUED_MODULE_RE = re.compile(r"^-[a-z]*m(?:pytest|py\.test)(?:\.__main__)?$", re.I)
+
+
 def _is_pytest_token(token: str) -> bool:
-    """'pytest' bzw. '<pfad>/pytest' in jeder Schreibweise (#3322: auf
+    """'pytest'/'py.test' bzw. '<pfad>/pytest' in jeder Schreibweise (#3322: auf
     Dateisystemen ohne Gross-/Kleinunterscheidung startet ``PyTest``
-    dieselbe Executable)."""
-    return _basename(token) == "pytest"
+    dieselbe Executable). Eine angeklebte Expansion (``pytest$(...)``,
+    ``pytest${X}``) zaehlt ebenfalls -- ihre Argumente sind nicht lesbar, der
+    Aufruf wird fail-closed ohne Argumente bewertet (#2856)."""
+    return bool(_PYTEST_NAME_RE.match(_basename(token.partition("$")[0])))
 
 
 def _nearest_non_flag_predecessor(tokens: list[str], index: int) -> "str | None":
@@ -184,6 +211,23 @@ def _nearest_non_flag_predecessor(tokens: list[str], index: int) -> "str | None"
             return tok
         j -= 1
     return None
+
+
+_PAKET_OPTIONEN = {"--with", "--from", "--with-editable"}
+
+
+def _launcher_davor(tokens: list[str], index: int) -> bool:
+    """Steht im selben Segment vor `index` ein Prozess-Launcher oder Python?"""
+    j = index - 1
+    while j >= 0:
+        tok = tokens[j]
+        if tok in _SEGMENT_SEPARATORS or _is_separator(tok):
+            return False
+        base = _basename(tok)
+        if base in _LAUNCHER_COMMANDS or base == "uv" or _PYTHON_LAUNCHER_RE.match(base):
+            return True
+        j -= 1
+    return False
 
 
 def _pytest_invocations(tokens: list[str]) -> list[int]:
@@ -212,14 +256,21 @@ def _pytest_invocations(tokens: list[str]) -> list[int]:
     """
     hits: list[int] = []
     for i, tok in enumerate(tokens):
+        if _GLUED_MODULE_RE.match(tok):
+            # #2856: ``python -mpytest`` -- nur hinter einem Python-Interpreter
+            # (``git commit -mpytest`` ist eine Commit-Nachricht).
+            if _launcher_davor(tokens, i):
+                hits.append(i)
+            continue
         if not _is_pytest_token(tok):
             continue
+        if i > 0 and tokens[i - 1] in _PAKET_OPTIONEN:
+            continue  # #2856: ``uv run --with pytest ...`` -- Paketname, kein Aufruf
         if i > 0 and tokens[i - 1].startswith("-"):
-            launcher = _nearest_non_flag_predecessor(tokens, i)
-            launcher_base = _basename(launcher) if launcher is not None else None
-            if launcher_base in _LAUNCHER_COMMANDS or (
-                launcher_base is not None and _PYTHON_LAUNCHER_RE.match(launcher_base)
-            ):
+            # #2856: Flags MIT Wert vor pytest (``uv run --python 3.12 --frozen
+            # pytest``, ``python -X dev -m pytest``) verdecken den Launcher als
+            # direkten Vorgaenger -- deshalb das ganze Segment zurueck pruefen.
+            if _launcher_davor(tokens, i):
                 hits.append(i)
             continue
         predecessor = _nearest_non_flag_predecessor(tokens, i)
@@ -250,9 +301,12 @@ def _args_after(tokens: list[str], start: int) -> list[str]:
     Ein Token, das mit ``#`` BEGINNT, ist fuer die Shell ein Kommentar: der
     Aufruf wird fail-closed mit leeren Argumenten bewertet, also blockiert
     (Fix-Loop 7, F001). ``#`` mitten im Wort (``x.py#``) bleibt normal."""
+    if "$" in tokens[start]:
+        return []  # #2856: angeklebte Expansion -- Argumente unlesbar, fail-closed
     out = []
     skip_target = False
-    for tok in tokens[start + 1:]:
+    rest = tokens[start + 1:]
+    for k, tok in enumerate(rest):
         if tok in _SEGMENT_SEPARATORS or _is_separator(tok):
             break
         if tok.startswith("#"):
@@ -263,35 +317,76 @@ def _args_after(tokens: list[str], start: int) -> list[str]:
         if _is_redirect(tok):
             skip_target = True
             continue
+        if tok.isdigit() and k + 1 < len(rest) and _is_redirect(rest[k + 1]):
+            continue  # Dateideskriptor vor der Umleitung (``2>&1``), kein Argument
         out.append(tok)
     return out
 
 
 # Optionen, deren Wert in Leerzeichen-Form folgt -- der Wert ist keine
-# benannte Testdatei (Fix-Loop 2: ``pytest --ignore x.py``).
+# benannte Testdatei (``pytest --junitxml x.py``). #2856: vollstaendig aus dem
+# pytest-Parser (inkl. Plugins und Projekt-conftest) abgeleitet; der Drift-Test
+# ``tests/tdd/test_broad_test_run_gate_wertoptionen.py`` vergleicht mit dem
+# echten Parser. Auch Optionen mit optionalem Wert (``--debug``) stehen hier.
 _VALUE_OPTIONS = {
-    "--ignore", "--ignore-glob", "--deselect", "--rootdir", "--confcutdir",
-    "--basetemp", "-c", "-p", "-k", "-m", "-o",
+    "--allow-hosts", "--assert", "--basetemp", "--cache-dir", "--cache-show",
+    "--capture", "--code-highlight", "--color", "--confcutdir", "--config-file",
+    "--debug", "--deselect", "--dist", "--doctest-glob", "--doctest-report",
+    "--durations", "--durations-min", "--ignore", "--ignore-glob", "--import-mode",
+    "--junit-prefix", "--junit-xml", "--junitprefix", "--junitxml",
+    "--last-failed-no-failures", "--lfnf", "--log-auto-indent",
+    "--log-cli-date-format", "--log-cli-format", "--log-cli-level",
+    "--log-date-format", "--log-disable", "--log-file", "--log-file-date-format",
+    "--log-file-format", "--log-file-level", "--log-file-mode", "--log-format",
+    "--log-level", "--max-warnings", "--max-worker-restart", "--maxfail",
+    "--maxprocesses", "--maxschedchunk", "--numprocesses", "--override-ini",
+    "--pastebin", "--pdbcls", "--px", "--pythonwarnings", "--report-chars",
+    "--rootdir", "--rsyncdir", "--rsyncignore", "--session-timeout",
+    "--show-capture", "--tb", "--testrunuid", "--timeout", "--timeout-method",
+    "--timeout_method", "--tx", "--verbosity",
+    "-W", "-c", "-k", "-m", "-n", "-o", "-p", "-r",
 }
 
 
 def _names_concrete_test_files(args: list[str]) -> bool:
-    """Optionen (fuehrendes '-') zaehlen nie; uebersprungen wird zusaetzlich
-    nur der Wert BEKANNTER Wert-Optionen in Leerzeichen-Form
-    (``_VALUE_OPTIONS``, z. B. ``--ignore x.py``). Vorbestehende Grenzen
-    (Issue #2856): Werte unbekannter Wert-Optionen, ``Verzeichnis/x.py`` und
-    ``python -mpytest``."""
+    """Benannt ist ein Aufruf nur, wenn es Positionsargumente gibt und JEDES
+    davon eine Testdatei/Node-ID ist (#2856: ``pytest tests/ a.py`` laeuft den
+    ganzen Baum). Optionen (fuehrendes '-') sind keine Positionsargumente,
+    ebenso der Wert einer Wert-Option in Leerzeichen-Form (``_VALUE_OPTIONS``)."""
+    positionen = []
     skip_value = False
     for a in args:
         if skip_value:
             skip_value = False
             continue
         if a.startswith("-"):
-            skip_value = a in _VALUE_OPTIONS
+            skip_value = _nimmt_folgewert(a)
             continue
-        if _TEST_FILE_RE.match(a):
-            return True
+        positionen.append(a)
+    return bool(positionen) and all(_ist_testdatei(p) for p in positionen)
+
+
+def _nimmt_folgewert(option: str) -> bool:
+    """Folgt der Wert dieser Option als naechstes Token?
+
+    Gebuendelte Kurzflags (``-xk foo``, ``-vp no:x``): die Buchstaben werden der
+    Reihe nach gelesen; die erste Wert-Option nimmt den Rest des Tokens, und nur
+    wenn sie der letzte Buchstabe ist, das naechste Token (#2856, Adversary F006).
+    """
+    if option in _VALUE_OPTIONS:
+        return True
+    if re.fullmatch(r"-[A-Za-z]{2,}", option):
+        for k, zeichen in enumerate(option[1:], start=1):
+            if "-" + zeichen in _VALUE_OPTIONS:
+                return k == len(option) - 1
     return False
+
+
+def _ist_testdatei(arg: str) -> bool:
+    """Testdatei/Node-ID; ein Glob im Pfadteil (``tests/*.py``) zaehlt nicht --
+    die Shell macht daraus beliebig viele Dateien (#2856, Adversary F005)."""
+    pfad = arg.split("::", 1)[0]
+    return bool(_TEST_FILE_RE.match(arg)) and not re.search(r"[*?\[{]", pfad)
 
 
 def _has_safe_flag(args: list[str]) -> bool:
@@ -390,15 +485,20 @@ def _check_raw(command: str) -> None:
 
 def main() -> None:
     try:
-        tool_input = hook_utils.get_tool_input()
+        if hook_utils is not None:
+            tool_input = hook_utils.get_tool_input()
+        else:
+            tool_input = (json.loads(sys.stdin.read() or "{}") or {}).get("tool_input")
         command = tool_input.get("command", "") if isinstance(tool_input, dict) else ""
     except Exception:
         command = ""
-    if not command or "pytest" not in command.lower():  # #3322: jede Schreibweise
+    if not command or ("pytest" not in command.lower() and "py.test" not in command.lower()):  # #3322, #2856
         sys.exit(0)
     if _offline_form_is_safe(command):
         sys.exit(0)  # Rohstring-Vergleich vor jeder Zerlegung (Fix-Loop 6)
 
+    # #2856: ``${IFS}``/``$IFS`` ist fuer die Shell Leerraum (Standard-IFS).
+    command = _IFS_RE.sub(" ", command)
     tokens = _tokens(command)
     if tokens is None:
         _check_raw(command)
@@ -406,6 +506,11 @@ def main() -> None:
     starts = _pytest_invocations(tokens)
     if not starts:
         sys.exit(0)  # 'pytest' kam nur als Text vor (grep, Kommentar, Pfad)
+
+    if _HIDDEN_ARGS_RE.search(command):
+        # #2856: Argumente aus Datei/Umgebung sind im Kommandotext nicht pruefbar.
+        _block("pytest-Aufruf mit --env-file oder PYTEST_ADDOPTS: zusaetzliche "
+               "Argumente (z. B. ein Verzeichnis) sind nicht pruefbar.")
 
     for start in starts:
         args = _args_after(tokens, start)

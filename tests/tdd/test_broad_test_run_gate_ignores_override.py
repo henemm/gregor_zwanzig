@@ -35,6 +35,9 @@ HOOKS_DIR = ROOT / ".claude" / "hooks"
 
 sys.path.insert(0, str(HOOKS_DIR))
 gate = pytest.importorskip("broad_test_run_gate", exc_type=ImportError)
+# Das Gate laeuft seit #2856 auch ohne Plugin; diese Tests brauchen aber das
+# echte Override-Token des Plugins.
+pytest.importorskip("hook_utils", exc_type=ImportError)
 
 WORKFLOW = "fix-2227-testlauf-gate-probe"
 

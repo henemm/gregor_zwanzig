@@ -1221,6 +1221,7 @@ export function leseAusnahmen(text: string): Ausnahme[] {
 	if (!Array.isArray(liste)) throw new Error('Ausnahmen: Feld „ausnahmen“ fehlt');
 	return liste.map((a: Ausnahme, i) => {
 		if (!nichtLeer(a.text) && !nichtLeer(a.muster)) throw new Error(`Ausnahme ${i}: „text“ oder „muster“ fehlt`);
+		if (nichtLeer(a.muster)) pruefePlatzhalter(a.muster, `Ausnahme ${i}`);
 		for (const feld of ['grund', 'spec'] as const) {
 			if (!nichtLeer(a[feld])) throw new Error(`Ausnahme ${i}: „${feld}“ fehlt`);
 		}
@@ -1228,13 +1229,59 @@ export function leseAusnahmen(text: string): Ausnahme[] {
 	});
 }
 
+const MONATSNAMEN =
+	'Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Jänner|' +
+	'January|February|March|June|July|October|December|' +
+	'Jan|Jän|Feb|Mär|Mrz|Mar|Apr|May|Jun|Jul|Aug|Sept|Sep|Okt|Oct|Nov|Dez|Dec';
+const WOCHENTAGE =
+	'Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|' +
+	'Mo|Di|Mi|Do|Fr|Sa|So|Mon|Tue|Tues|Wed|Thu|Thur|Thurs|Fri|Sat|Sun';
+/** Bewusst beliebiger Wert: zusammengesetzte Versandtexte (`zeiten`, `naechster`) und Kontodaten (`region`, `adresse`). */
+const FREITEXT = '.+?';
+
 /**
- * Muster einer Ausnahme bzw. eines Besitzers als verankerte RegExp: `{zahl}` passt nur auf Zahl-Text (#3258,
- * ein Zahl-Muster erklärt keinen beliebigen Text), jeder andere Platzhalter (`{name}`) auf einen beliebigen Wert.
+ * #3177: Platzhalter der Ausnahme-/Besitzer-Muster mit engem Ausdruck je Typ (Zahl, Datum, Uhrzeit, Wochentag,
+ * Zone). Freitext nur für die ausdrücklich genannten Namen; ein unbekannter Platzhalter ist ein Fehler.
+ */
+export const ZIEL_PLATZHALTER: Readonly<Record<string, string>> = Object.freeze({
+	zahl: ZAHL_TEXT,
+	anzahl: ZAHL_TEXT,
+	count: ZAHL_TEXT,
+	ausloesend: ZAHL_TEXT,
+	ausgewaehlt: ZAHL_TEXT,
+	ohne: ZAHL_TEXT,
+	jahr: '\\d{2}(?:\\d{2})?',
+	tag: '\\d{1,2}',
+	monat: '(?:\\d{1,2}|(?:' + MONATSNAMEN + ')\\.?)',
+	stunde: '\\d{1,2}',
+	minute: '\\d{2}',
+	zeit: '\\d{1,2}:\\d{2}',
+	wochentag: '(?:' + WOCHENTAGE + ')\\.?',
+	// Kürzel (MEZ, CEST, ChST), GMT/UTC mit Versatz, reiner Versatz wie „+03“ (Python %Z).
+	zone: '(?:[A-Z][A-Za-z]{1,4}|(?:GMT|UTC)(?:[-−+]\\d{1,2}(?::\\d{2})?)?|[-−+]\\d{2}(?::?\\d{2})?)',
+	zeiten: FREITEXT,
+	naechster: FREITEXT,
+	region: FREITEXT,
+	adresse: FREITEXT
+});
+
+/** Wirft, wenn ein Muster einen Platzhalter ohne Typ in `ZIEL_PLATZHALTER` enthält (fail-closed, #3177). */
+function pruefePlatzhalter(muster: string, wo: string): void {
+	for (const [, name] of muster.matchAll(/\{([^}]+)\}/g)) {
+		if (!Object.hasOwn(ZIEL_PLATZHALTER, name)) {
+			throw new Error(`${wo}: Platzhalter „{${name}}“ unbekannt (erlaubt: ${Object.keys(ZIEL_PLATZHALTER).map((n) => `{${n}}`).join(', ')})`);
+		}
+	}
+}
+
+/**
+ * Muster einer Ausnahme bzw. eines Besitzers als verankerte RegExp: jeder Platzhalter über `ZIEL_PLATZHALTER`
+ * (#3258 `{zahl}` nur Zahl-Text; #3177 Datum/Uhrzeit/Wochentag/Zone eng, Freitext nur für benannte Platzhalter).
  */
 function zielMuster(muster: string): RegExp {
+	pruefePlatzhalter(muster, `Muster „${muster}“`);
 	const teile = normalisiere(muster).split(/(\{[^}]+\})/);
-	return new RegExp('^' + teile.map((t, i) => (i % 2 === 0 ? esc(t) : t === '{zahl}' ? ZAHL_TEXT : '.+?')).join('') + '$');
+	return new RegExp('^' + teile.map((t, i) => (i % 2 === 0 ? esc(t) : ZIEL_PLATZHALTER[t.slice(1, -1)])).join('') + '$');
 }
 
 /** Passt ein normalisierter Text auf Text bzw. Muster (siehe `zielMuster`) und ggf. ctx/Reiter? */
@@ -1380,6 +1427,7 @@ function pruefeBesitzer(b: Record<string, unknown>, i: number): Besitzer {
 		throw new Error(`Besitzer ${i}: „verweis“ „${String(b.verweis)}“ ungültig (erlaubt: #2913-c2, #2913-d, #2913-e oder #NNNN)`);
 	}
 	if (b.art === 'zusaetzlich' && !nichtLeer(b.text) && !nichtLeer(b.muster)) throw new Error(`Besitzer ${i}: „text“ oder „muster“ fehlt`);
+	if (b.art === 'zusaetzlich' && nichtLeer(b.muster)) pruefePlatzhalter(b.muster, `Besitzer ${i}`);
 	return b as Besitzer;
 }
 

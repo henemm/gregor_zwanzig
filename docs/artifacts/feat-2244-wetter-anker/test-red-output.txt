@@ -1,0 +1,1282 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.6.0
+rootdir: /home/hem/gregor_zwanzig/.claude/worktrees/splendid-spinning-graham
+configfile: pyproject.toml
+plugins: xdist-3.8.0, timeout-2.4.0, anyio-4.14.2, socket-0.8.0
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+collected 135 items
+
+tests/tdd/test_staging_weather_anchor.py F......FFFFFFFFFFFFFFFFFFFFFFFF [ 22%]
+FFFFF                                                                    [ 26%]
+tests/tdd/test_staging_pruefkonto_alarm_trip.py FFF                      [ 28%]
+tests/tdd/test_staging_pruefkonto_mockupdaten.py ....................... [ 45%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+
+=================================== FAILURES ===================================
+____________ test_modul_bietet_set_weather_anchor_mit_spec_signatur ____________
+
+    def test_modul_bietet_set_weather_anchor_mit_spec_signatur():
+        """Spec Source: GIVEN die Spec nennt ``set_weather_anchor(user_id, surface,
+        entity_id, location_id, deltas, reset)`` in ``src/services/staging_weather_anchor.py``
+        / WHEN das Modul importiert wird / THEN existiert die Funktion mit genau
+        diesen Parametern (Route und Validator teilen EINEN Dienst, #1170)."""
+        import inspect
+    
+        try:
+>           mod = importlib.import_module("services.staging_weather_anchor")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_staging_weather_anchor.py:323: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'services.staging_weather_anchor'
+import_ = <function _gcd_import at 0x720f77fa40e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'services.staging_weather_anchor'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+    def test_modul_bietet_set_weather_anchor_mit_spec_signatur():
+        """Spec Source: GIVEN die Spec nennt ``set_weather_anchor(user_id, surface,
+        entity_id, location_id, deltas, reset)`` in ``src/services/staging_weather_anchor.py``
+        / WHEN das Modul importiert wird / THEN existiert die Funktion mit genau
+        diesen Parametern (Route und Validator teilen EINEN Dienst, #1170)."""
+        import inspect
+    
+        try:
+            mod = importlib.import_module("services.staging_weather_anchor")
+        except ImportError as exc:
+>           pytest.fail(f"Spec Source: Modul services.staging_weather_anchor fehlt ({exc}).")
+E           Failed: Spec Source: Modul services.staging_weather_anchor fehlt (No module named 'services.staging_weather_anchor').
+
+tests/tdd/test_staging_weather_anchor.py:325: Failed
+________ test_ac1_gegenprobe_staging_liefert_200_und_schreibt_den_anker ________
+
+client = <starlette.testclient.TestClient object at 0x720f66c3da30>
+
+    def test_ac1_gegenprobe_staging_liefert_200_und_schreibt_den_anker(client):
+        """AC-1 (Gegenprobe): GIVEN ``GZ_ENV=staging`` und derselbe Aufbau /
+        WHEN derselbe Aufruf erfolgt / THEN 200 und der datierte Anker des
+        heutigen Ortstags liegt vor."""
+        uid = _nutzer("ac1stag")
+        _lege_trip_an(uid)
+>       _ok(_trip_anker(client, uid, "trip-2244"), "AC-1")
+
+tests/tdd/test_staging_weather_anchor.py:367: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, ac = 'AC-1'
+
+    def _ok(antwort, ac: str) -> dict:
+>       assert antwort.status_code == 200, (
+            f"{ac}: Staging-Aufruf muss 200 liefern, war {antwort.status_code} {antwort.text[:300]} "
+            f"-- Route {PFAD} fehlt oder lehnt den gueltigen Aufruf ab."
+        )
+E       AssertionError: AC-1: Staging-Aufruf muss 200 liefern, war 404 {"detail":"Not Found"} -- Route /api/_internal/staging/weather-anchor fehlt oder lehnt den gueltigen Aufruf ab.
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:204: AssertionError
+_ test_ac2_delta_ueber_schwelle_echter_lauf_stellt_alarm_zu_und_protokolliert __
+
+client = <starlette.testclient.TestClient object at 0x720f66c11fd0>
+
+    def test_ac2_delta_ueber_schwelle_echter_lauf_stellt_alarm_zu_und_protokolliert(client):
+        """AC-2: GIVEN ein Trip mit Etappe heute und Delta ``gust_max_kmh`` +40 /
+        WHEN der Anker gesetzt und danach der echte Lauf ausgeloest wird / THEN
+        wird genau ein Abweichungsalarm zugestellt und im Alarm-Protokoll
+        festgehalten, mit dem gesetzten Delta als erkannter Aenderung."""
+        uid = _nutzer("ac2")
+        _lege_trip_an(uid)
+>       daten = _ok(_trip_anker(client, uid, "trip-2244"), "AC-2")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_staging_weather_anchor.py:382: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, ac = 'AC-2'
+
+    def _ok(antwort, ac: str) -> dict:
+>       assert antwort.status_code == 200, (
+            f"{ac}: Staging-Aufruf muss 200 liefern, war {antwort.status_code} {antwort.text[:300]} "
+            f"-- Route {PFAD} fehlt oder lehnt den gueltigen Aufruf ab."
+        )
+E       AssertionError: AC-2: Staging-Aufruf muss 200 liefern, war 404 {"detail":"Not Found"} -- Route /api/_internal/staging/weather-anchor fehlt oder lehnt den gueltigen Aufruf ab.
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:204: AssertionError
+_______ test_ac3_delta_null_kein_alarm_und_grund_no_significant_changes ________
+
+client = <starlette.testclient.TestClient object at 0x720f66c3ef30>
+caplog = <_pytest.logging.LogCaptureFixture object at 0x720f66c3fe00>
+
+    def test_ac3_delta_null_kein_alarm_und_grund_no_significant_changes(client, caplog):
+        """AC-3: GIVEN derselbe Trip und Delta 0 / WHEN Anker gesetzt und echter
+        Lauf / THEN kein Alarm, keine Zustellung, und der Lauf protokolliert den
+        Grund ``no_significant_changes`` fuer diesen Trip (Lauf-Log des Detektors,
+        ``trip_alert`` "No changes for trip ...")."""
+        uid = _nutzer("ac3")
+        _lege_trip_an(uid)
+>       daten = _ok(_trip_anker(client, uid, "trip-2244", delta=0), "AC-3")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_staging_weather_anchor.py:411: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, ac = 'AC-3'
+
+    def _ok(antwort, ac: str) -> dict:
+>       assert antwort.status_code == 200, (
+            f"{ac}: Staging-Aufruf muss 200 liefern, war {antwort.status_code} {antwort.text[:300]} "
+            f"-- Route {PFAD} fehlt oder lehnt den gueltigen Aufruf ab."
+        )
+E       AssertionError: AC-3: Staging-Aufruf muss 200 liefern, war 404 {"detail":"Not Found"} -- Route /api/_internal/staging/weather-anchor fehlt oder lehnt den gueltigen Aufruf ab.
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:204: AssertionError
+__________________ test_ac4_vergleich_alarm_genau_fuer_ort_x ___________________
+
+client = <starlette.testclient.TestClient object at 0x720f66c3ea50>
+
+    def test_ac4_vergleich_alarm_genau_fuer_ort_x(client):
+        """AC-4: GIVEN ein Preset mit drei Orten, Anker mit Delta 0 fuer zwei Orte
+        und Delta +40 nur fuer Ort X (Stubai) / WHEN der echte Compare-Lauf
+        ausgeloest wird / THEN entsteht ein Alarm genau fuer Ort X; nur X bekommt
+        den Kanal-Merker der Zustellung, die uebrigen Orte loesen nichts aus."""
+        uid = _nutzer("ac4")
+        _lege_vergleich_an(uid)
+        for loc_id, *_ in (ORT_I, ORT_Z):
+>           _ok(_vergleich_anker(client, uid, "cp-2244", loc_id, delta=0), "AC-4")
+
+tests/tdd/test_staging_weather_anchor.py:440: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, ac = 'AC-4'
+
+    def _ok(antwort, ac: str) -> dict:
+>       assert antwort.status_code == 200, (
+            f"{ac}: Staging-Aufruf muss 200 liefern, war {antwort.status_code} {antwort.text[:300]} "
+            f"-- Route {PFAD} fehlt oder lehnt den gueltigen Aufruf ab."
+        )
+E       AssertionError: AC-4: Staging-Aufruf muss 200 liefern, war 404 {"detail":"Not Found"} -- Route /api/_internal/staging/weather-anchor fehlt oder lehnt den gueltigen Aufruf ab.
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:204: AssertionError
+______ test_ac5_fremde_und_unbekannte_ids_404_und_b_bleibt_byte_identisch ______
+
+client = <starlette.testclient.TestClient object at 0x720f665ffc80>
+
+    def test_ac5_fremde_und_unbekannte_ids_404_und_b_bleibt_byte_identisch(client):
+        """AC-5 (Mandantentrennung): GIVEN Nutzer A und B, B mit eigenem Trip,
+        Preset, Snapshots, alert_state, Throttle und Tageszaehler / WHEN A die
+        Trip- bzw. Preset-ID von B oder eine unbekannte ID sendet / THEN 404 und
+        keine Datei bei B aendert sich."""
+        uid_a, uid_b = _nutzer("ac5a"), _nutzer("ac5b")
+        _lege_trip_an(uid_a, "trip-a-2244")
+        _nutzer_b_mit_allem(uid_b)
+        b_vorher = _stand(uid_b, mit_diagnose=True)
+        assert {"alert_daily_count.json", "throttle_state.json"} <= set(b_vorher), (
+            f"Fixtur-Schutz: B braucht Throttle und Tageszaehler, hat {sorted(b_vorher)}"
+        )
+    
+        # Positivkontrolle: ohne sie bewiese "404" nur, dass die Route fehlt.
+>       _ok(_trip_anker(client, uid_a, "trip-a-2244"), "AC-5 Positivkontrolle")
+
+tests/tdd/test_staging_weather_anchor.py:499: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, ac = 'AC-5 Positivkontrolle'
+
+    def _ok(antwort, ac: str) -> dict:
+>       assert antwort.status_code == 200, (
+            f"{ac}: Staging-Aufruf muss 200 liefern, war {antwort.status_code} {antwort.text[:300]} "
+            f"-- Route {PFAD} fehlt oder lehnt den gueltigen Aufruf ab."
+        )
+E       AssertionError: AC-5 Positivkontrolle: Staging-Aufruf muss 200 liefern, war 404 {"detail":"Not Found"} -- Route /api/_internal/staging/weather-anchor fehlt oder lehnt den gueltigen Aufruf ab.
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:204: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-11-29 03:33:13,952 INFO services.weather_snapshot: Dated snapshot saved: trip-b-2244_2026-11-29.json
+------------------------------ Captured log call -------------------------------
+INFO     services.weather_snapshot:weather_snapshot.py:145 Dated snapshot saved: trip-b-2244_2026-11-29.json
+_ test_ac5_gueltiger_eigener_aufruf_mit_fremden_nutzerfeldern_laesst_b_unberuehrt _
+
+client = <starlette.testclient.TestClient object at 0x720f665ff320>
+
+    def test_ac5_gueltiger_eigener_aufruf_mit_fremden_nutzerfeldern_laesst_b_unberuehrt(client):
+        """AC-5: GIVEN A und B wie oben / WHEN A einen gueltigen Aufruf fuer den
+        EIGENEN Trip macht, mit ``user_id``/``username`` von B im Body / THEN
+        200, der Anker liegt bei A, bei B bleiben Snapshots, alert_state, Throttle
+        und Tageszaehler byte-identisch, und es entsteht kein Verzeichnis
+        ``default``."""
+        uid_a, uid_b = _nutzer("ac5c"), _nutzer("ac5d")
+        _lege_trip_an(uid_a, "trip-a-2244")
+        _nutzer_b_mit_allem(uid_b)
+        b_vorher = _stand(uid_b, mit_diagnose=True)
+        default_dir = get_data_root() / "users" / "default"
+        default_vorher = default_dir.exists()
+    
+        antwort = _trip_anker(client, uid_a, "trip-a-2244", user_id=uid_b, username=uid_b)
+    
+>       _ok(antwort, "AC-5")
+
+tests/tdd/test_staging_weather_anchor.py:529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, ac = 'AC-5'
+
+    def _ok(antwort, ac: str) -> dict:
+>       assert antwort.status_code == 200, (
+            f"{ac}: Staging-Aufruf muss 200 liefern, war {antwort.status_code} {antwort.text[:300]} "
+            f"-- Route {PFAD} fehlt oder lehnt den gueltigen Aufruf ab."
+        )
+E       AssertionError: AC-5: Staging-Aufruf muss 200 liefern, war 404 {"detail":"Not Found"} -- Route /api/_internal/staging/weather-anchor fehlt oder lehnt den gueltigen Aufruf ab.
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:204: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-11-29 03:33:13,978 INFO services.weather_snapshot: Dated snapshot saved: trip-b-2244_2026-11-29.json
+------------------------------ Captured log call -------------------------------
+INFO     services.weather_snapshot:weather_snapshot.py:145 Dated snapshot saved: trip-b-2244_2026-11-29.json
+____ test_ac6_trip_ohne_etappe_heute_409_und_nichts_geschrieben[nur_morgen] ____
+
+client = <starlette.testclient.TestClient object at 0x720f665ff740>
+fall = 'nur_morgen'
+
+    @pytest.mark.parametrize("fall", ["nur_morgen", "abgelaufen"])
+    def test_ac6_trip_ohne_etappe_heute_409_und_nichts_geschrieben(client, fall):
+        """AC-6: GIVEN ein Trip, dessen Etappen nur morgen liegen, bzw. ein bereits
+        abgelaufener Trip / WHEN der Anker gesetzt werden soll / THEN 409
+        ``trip_not_active_today``, keine Datei geschrieben, Trip-Datei unveraendert."""
+        uid = _nutzer(f"ac6{fall[:4]}")
+        heute = _heute()
+        tage = ([heute + timedelta(days=1), heute + timedelta(days=2)] if fall == "nur_morgen"
+                else [heute - timedelta(days=3), heute - timedelta(days=2)])
+        _lege_trip_an(uid, tage=tage)
+        vorher = _stand(uid)
+    
+        antwort = _trip_anker(client, uid, "trip-2244")
+    
+>       _fehler(antwort, 409, "trip_not_active_today", f"AC-6 ({fall})")
+
+tests/tdd/test_staging_weather_anchor.py:555: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, status = 409
+kennung = 'trip_not_active_today', ac = 'AC-6 (nur_morgen)'
+
+    def _fehler(antwort, status: int, kennung: str, ac: str) -> None:
+>       assert antwort.status_code == status, (
+            f"{ac}: erwartet {status} ({kennung}), war {antwort.status_code} {antwort.text[:300]}"
+        )
+E       AssertionError: AC-6 (nur_morgen): erwartet 409 (trip_not_active_today), war 404 {"detail":"Not Found"}
+E       assert 404 == 409
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:225: AssertionError
+____ test_ac6_trip_ohne_etappe_heute_409_und_nichts_geschrieben[abgelaufen] ____
+
+client = <starlette.testclient.TestClient object at 0x720f6662eb10>
+fall = 'abgelaufen'
+
+    @pytest.mark.parametrize("fall", ["nur_morgen", "abgelaufen"])
+    def test_ac6_trip_ohne_etappe_heute_409_und_nichts_geschrieben(client, fall):
+        """AC-6: GIVEN ein Trip, dessen Etappen nur morgen liegen, bzw. ein bereits
+        abgelaufener Trip / WHEN der Anker gesetzt werden soll / THEN 409
+        ``trip_not_active_today``, keine Datei geschrieben, Trip-Datei unveraendert."""
+        uid = _nutzer(f"ac6{fall[:4]}")
+        heute = _heute()
+        tage = ([heute + timedelta(days=1), heute + timedelta(days=2)] if fall == "nur_morgen"
+                else [heute - timedelta(days=3), heute - timedelta(days=2)])
+        _lege_trip_an(uid, tage=tage)
+        vorher = _stand(uid)
+    
+        antwort = _trip_anker(client, uid, "trip-2244")
+    
+>       _fehler(antwort, 409, "trip_not_active_today", f"AC-6 ({fall})")
+
+tests/tdd/test_staging_weather_anchor.py:555: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, status = 409
+kennung = 'trip_not_active_today', ac = 'AC-6 (abgelaufen)'
+
+    def _fehler(antwort, status: int, kennung: str, ac: str) -> None:
+>       assert antwort.status_code == status, (
+            f"{ac}: erwartet {status} ({kennung}), war {antwort.status_code} {antwort.text[:300]}"
+        )
+E       AssertionError: AC-6 (abgelaufen): erwartet 409 (trip_not_active_today), war 404 {"detail":"Not Found"}
+E       assert 404 == 409
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:225: AssertionError
+_____________ test_ac7_reset_default_zweiter_lauf_alarmiert_erneut _____________
+
+client = <starlette.testclient.TestClient object at 0x720f6662f170>
+
+    def test_ac7_reset_default_zweiter_lauf_alarmiert_erneut(client):
+        """AC-7 (reset=true, Default): GIVEN ein Trip mit 120 min Sperrzeit, bei
+        dem nach einem ersten Anker-und-Lauf-Durchgang Cooldown, Melde-Gedaechtnis
+        und Tageszaehler wirken / WHEN direkt danach erneut Anker gesetzt (ohne
+        ``reset``-Angabe) und der Lauf ausgeloest wird / THEN alarmiert der zweite
+        Lauf erneut, und die Antwort meldet alle drei Resets."""
+        uid = _nutzer("ac7an")
+        _lege_trip_an(uid, cooldown=120)
+>       _ok(_trip_anker(client, uid, "trip-2244"), "AC-7")
+
+tests/tdd/test_staging_weather_anchor.py:576: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, ac = 'AC-7'
+
+    def _ok(antwort, ac: str) -> dict:
+>       assert antwort.status_code == 200, (
+            f"{ac}: Staging-Aufruf muss 200 liefern, war {antwort.status_code} {antwort.text[:300]} "
+            f"-- Route {PFAD} fehlt oder lehnt den gueltigen Aufruf ab."
+        )
+E       AssertionError: AC-7: Staging-Aufruf muss 200 liefern, war 404 {"detail":"Not Found"} -- Route /api/_internal/staging/weather-anchor fehlt oder lehnt den gueltigen Aufruf ab.
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:204: AssertionError
+_________ test_ac7_reset_false_laesst_zustand_stehen_und_unterdrueckt __________
+
+client = <starlette.testclient.TestClient object at 0x720f629cd5e0>
+
+    def test_ac7_reset_false_laesst_zustand_stehen_und_unterdrueckt(client):
+        """AC-7 (reset=false): GIVEN derselbe Aufbau nach einem ersten Alarm /
+        WHEN der Anker mit ``reset=false`` erneut gesetzt und gelaufen wird / THEN
+        bleiben Throttle, alert_state und Tageszaehler unveraendert, die Antwort
+        meldet keinen Reset, und der zweite Lauf wird unterdrueckt."""
+        uid = _nutzer("ac7aus")
+        _lege_trip_an(uid, cooldown=120)
+>       _ok(_trip_anker(client, uid, "trip-2244"), "AC-7")
+
+tests/tdd/test_staging_weather_anchor.py:600: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, ac = 'AC-7'
+
+    def _ok(antwort, ac: str) -> dict:
+>       assert antwort.status_code == 200, (
+            f"{ac}: Staging-Aufruf muss 200 liefern, war {antwort.status_code} {antwort.text[:300]} "
+            f"-- Route {PFAD} fehlt oder lehnt den gueltigen Aufruf ab."
+        )
+E       AssertionError: AC-7: Staging-Aufruf muss 200 liefern, war 404 {"detail":"Not Found"} -- Route /api/_internal/staging/weather-anchor fehlt oder lehnt den gueltigen Aufruf ab.
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:204: AssertionError
+_____ test_ac8_ohne_gate_warnings_leer_und_anchor_gleich_fresh_minus_delta _____
+
+client = <starlette.testclient.TestClient object at 0x720f6662ca70>
+
+    def test_ac8_ohne_gate_warnings_leer_und_anchor_gleich_fresh_minus_delta(client):
+        """AC-8 (Gegenprobe): GIVEN ein gueltiger Trip ohne aktives Gate / WHEN
+        die Antwort gelesen wird / THEN ``warnings`` ist leer und die Antwort
+        traegt ``target_date`` (heutiger Ortstag), ``fresh`` und ``anchor`` je
+        Delta-Feld mit anchor = fresh - Delta (auch fuer ein negatives Delta)."""
+        uid = _nutzer("ac8leer")
+        _lege_trip_an(uid)
+        for delta in (DELTA_ALARM, -12.5):
+>           daten = _ok(_trip_anker(client, uid, "trip-2244", delta=delta), "AC-8")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_staging_weather_anchor.py:642: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, ac = 'AC-8'
+
+    def _ok(antwort, ac: str) -> dict:
+>       assert antwort.status_code == 200, (
+            f"{ac}: Staging-Aufruf muss 200 liefern, war {antwort.status_code} {antwort.text[:300]} "
+            f"-- Route {PFAD} fehlt oder lehnt den gueltigen Aufruf ab."
+        )
+E       AssertionError: AC-8: Staging-Aufruf muss 200 liefern, war 404 {"detail":"Not Found"} -- Route /api/_internal/staging/weather-anchor fehlt oder lehnt den gueltigen Aufruf ab.
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:204: AssertionError
+_______ test_ac8_trip_gate_wird_als_warnung_gemeldet[quiet_hours_active] _______
+
+client = <starlette.testclient.TestClient object at 0x720f6662ef60>
+gate = 'quiet_hours_active'
+
+    @pytest.mark.parametrize("gate", ["quiet_hours_active", "briefing_due", "trip_paused"])
+    def test_ac8_trip_gate_wird_als_warnung_gemeldet(client, gate):
+        """AC-8 (Trip): GIVEN aktive Ruhezeit / anstehendes Briefing (Morgen-Slot
+        in der naechsten Ortsstunde) / pausierter Trip / WHEN der Anker gesetzt
+        wird / THEN 200 und ``warnings`` enthaelt genau die zutreffende Kennung,
+        dazu target_date, fresh und anchor."""
+        from datetime import time as dtime
+    
+        uid = _nutzer(f"ac8{gate[:5]}")
+        trip = _trip("trip-2244", [_heute(), _heute() + timedelta(days=1)])
+        if gate == "quiet_hours_active":
+            trip.alert_quiet_from, trip.alert_quiet_to = _uhr(TRIP_ZONE, -1), _uhr(TRIP_ZONE, 1)
+        elif gate == "briefing_due":
+            stunde = (datetime.now(timezone.utc) + timedelta(hours=1)).astimezone(TRIP_ZONE).hour
+            trip.report_config.morning_time = dtime(stunde, 0)
+        else:
+            trip.paused_at = datetime.now(timezone.utc).isoformat()
+        save_trip(trip, user_id=uid)
+    
+>       daten = _ok(_trip_anker(client, uid, "trip-2244"), f"AC-8 ({gate})")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_staging_weather_anchor.py:668: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, ac = 'AC-8 (quiet_hours_active)'
+
+    def _ok(antwort, ac: str) -> dict:
+>       assert antwort.status_code == 200, (
+            f"{ac}: Staging-Aufruf muss 200 liefern, war {antwort.status_code} {antwort.text[:300]} "
+            f"-- Route {PFAD} fehlt oder lehnt den gueltigen Aufruf ab."
+        )
+E       AssertionError: AC-8 (quiet_hours_active): Staging-Aufruf muss 200 liefern, war 404 {"detail":"Not Found"} -- Route /api/_internal/staging/weather-anchor fehlt oder lehnt den gueltigen Aufruf ab.
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:204: AssertionError
+__________ test_ac8_trip_gate_wird_als_warnung_gemeldet[briefing_due] __________
+
+client = <starlette.testclient.TestClient object at 0x720f6662f3b0>
+gate = 'briefing_due'
+
+    @pytest.mark.parametrize("gate", ["quiet_hours_active", "briefing_due", "trip_paused"])
+    def test_ac8_trip_gate_wird_als_warnung_gemeldet(client, gate):
+        """AC-8 (Trip): GIVEN aktive Ruhezeit / anstehendes Briefing (Morgen-Slot
+        in der naechsten Ortsstunde) / pausierter Trip / WHEN der Anker gesetzt
+        wird / THEN 200 und ``warnings`` enthaelt genau die zutreffende Kennung,
+        dazu target_date, fresh und anchor."""
+        from datetime import time as dtime
+    
+        uid = _nutzer(f"ac8{gate[:5]}")
+        trip = _trip("trip-2244", [_heute(), _heute() + timedelta(days=1)])
+        if gate == "quiet_hours_active":
+            trip.alert_quiet_from, trip.alert_quiet_to = _uhr(TRIP_ZONE, -1), _uhr(TRIP_ZONE, 1)
+        elif gate == "briefing_due":
+            stunde = (datetime.now(timezone.utc) + timedelta(hours=1)).astimezone(TRIP_ZONE).hour
+            trip.report_config.morning_time = dtime(stunde, 0)
+        else:
+            trip.paused_at = datetime.now(timezone.utc).isoformat()
+        save_trip(trip, user_id=uid)
+    
+>       daten = _ok(_trip_anker(client, uid, "trip-2244"), f"AC-8 ({gate})")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_staging_weather_anchor.py:668: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, ac = 'AC-8 (briefing_due)'
+
+    def _ok(antwort, ac: str) -> dict:
+>       assert antwort.status_code == 200, (
+            f"{ac}: Staging-Aufruf muss 200 liefern, war {antwort.status_code} {antwort.text[:300]} "
+            f"-- Route {PFAD} fehlt oder lehnt den gueltigen Aufruf ab."
+        )
+E       AssertionError: AC-8 (briefing_due): Staging-Aufruf muss 200 liefern, war 404 {"detail":"Not Found"} -- Route /api/_internal/staging/weather-anchor fehlt oder lehnt den gueltigen Aufruf ab.
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:204: AssertionError
+__________ test_ac8_trip_gate_wird_als_warnung_gemeldet[trip_paused] ___________
+
+client = <starlette.testclient.TestClient object at 0x720f665fcc20>
+gate = 'trip_paused'
+
+    @pytest.mark.parametrize("gate", ["quiet_hours_active", "briefing_due", "trip_paused"])
+    def test_ac8_trip_gate_wird_als_warnung_gemeldet(client, gate):
+        """AC-8 (Trip): GIVEN aktive Ruhezeit / anstehendes Briefing (Morgen-Slot
+        in der naechsten Ortsstunde) / pausierter Trip / WHEN der Anker gesetzt
+        wird / THEN 200 und ``warnings`` enthaelt genau die zutreffende Kennung,
+        dazu target_date, fresh und anchor."""
+        from datetime import time as dtime
+    
+        uid = _nutzer(f"ac8{gate[:5]}")
+        trip = _trip("trip-2244", [_heute(), _heute() + timedelta(days=1)])
+        if gate == "quiet_hours_active":
+            trip.alert_quiet_from, trip.alert_quiet_to = _uhr(TRIP_ZONE, -1), _uhr(TRIP_ZONE, 1)
+        elif gate == "briefing_due":
+            stunde = (datetime.now(timezone.utc) + timedelta(hours=1)).astimezone(TRIP_ZONE).hour
+            trip.report_config.morning_time = dtime(stunde, 0)
+        else:
+            trip.paused_at = datetime.now(timezone.utc).isoformat()
+        save_trip(trip, user_id=uid)
+    
+>       daten = _ok(_trip_anker(client, uid, "trip-2244"), f"AC-8 ({gate})")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_staging_weather_anchor.py:668: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, ac = 'AC-8 (trip_paused)'
+
+    def _ok(antwort, ac: str) -> dict:
+>       assert antwort.status_code == 200, (
+            f"{ac}: Staging-Aufruf muss 200 liefern, war {antwort.status_code} {antwort.text[:300]} "
+            f"-- Route {PFAD} fehlt oder lehnt den gueltigen Aufruf ab."
+        )
+E       AssertionError: AC-8 (trip_paused): Staging-Aufruf muss 200 liefern, war 404 {"detail":"Not Found"} -- Route /api/_internal/staging/weather-anchor fehlt oder lehnt den gueltigen Aufruf ab.
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:204: AssertionError
+______________ test_ac8_stummes_preset_wird_als_warnung_gemeldet _______________
+
+client = <starlette.testclient.TestClient object at 0x720f629ce9f0>
+
+    def test_ac8_stummes_preset_wird_als_warnung_gemeldet(client):
+        """AC-8 (Vergleich): GIVEN ein pausiertes (stummes) Preset / WHEN der
+        Anker fuer einen Ort gesetzt wird / THEN 200 mit ``preset_muted`` in
+        ``warnings``; ohne Pause (Gegenprobe) ist ``warnings`` leer."""
+        uid = _nutzer("ac8stumm")
+        _lege_vergleich_an(uid, paused_at=datetime.now(timezone.utc).isoformat())
+>       daten = _ok(_vergleich_anker(client, uid, "cp-2244", ORT_S[0]), "AC-8")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_staging_weather_anchor.py:681: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, ac = 'AC-8'
+
+    def _ok(antwort, ac: str) -> dict:
+>       assert antwort.status_code == 200, (
+            f"{ac}: Staging-Aufruf muss 200 liefern, war {antwort.status_code} {antwort.text[:300]} "
+            f"-- Route {PFAD} fehlt oder lehnt den gueltigen Aufruf ab."
+        )
+E       AssertionError: AC-8: Staging-Aufruf muss 200 liefern, war 404 {"detail":"Not Found"} -- Route /api/_internal/staging/weather-anchor fehlt oder lehnt den gueltigen Aufruf ab.
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:204: AssertionError
+___ test_ac9_trip_lesepfad_liefert_gesetzten_anker_und_kanal_anker_sind_weg ____
+
+client = <starlette.testclient.TestClient object at 0x720f629cde20>
+
+    def test_ac9_trip_lesepfad_liefert_gesetzten_anker_und_kanal_anker_sind_weg(client):
+        """AC-9 (Trip): GIVEN rollierende Kanal-Anker (E-Mail, Telegram) des Trips
+        mit einem anderen Boeenwert / WHEN der Endpunkt den Anker setzt und der
+        Produktions-Lesepfad ``_get_cached_weather(tagesgleicher_anker_noetig=True)``
+        liest / THEN liefert er je Segment frisch - Delta (nicht den alten
+        Kanal-Anker), und die Kanal-Anker-Dateien des Trips sind entfernt."""
+        from services.trip_alert import TripAlertService
+        from services.weather_snapshot import WeatherSnapshotService
+        from tests.helpers.alert_log_fixtures import weather
+    
+        uid = _nutzer("ac9trip")
+        trip = _lege_trip_an(uid)
+        snap = WeatherSnapshotService(user_id=uid)
+        for kanal in ("email", "telegram"):
+            snap.save_alarm_anchor("trip-2244", _heute(), [weather(1, gust_max_kmh=77.0)], kanal)
+        kanal_dateien = sorted(get_snapshots_dir(uid).glob("trip-2244_alarm_anchor_*.json"))
+        assert len(kanal_dateien) == 2, f"Fixtur-Schutz: Kanal-Anker fehlen {kanal_dateien}"
+    
+>       daten = _ok(_trip_anker(client, uid, "trip-2244"), "AC-9")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_staging_weather_anchor.py:713: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, ac = 'AC-9'
+
+    def _ok(antwort, ac: str) -> dict:
+>       assert antwort.status_code == 200, (
+            f"{ac}: Staging-Aufruf muss 200 liefern, war {antwort.status_code} {antwort.text[:300]} "
+            f"-- Route {PFAD} fehlt oder lehnt den gueltigen Aufruf ab."
+        )
+E       AssertionError: AC-9: Staging-Aufruf muss 200 liefern, war 404 {"detail":"Not Found"} -- Route /api/_internal/staging/weather-anchor fehlt oder lehnt den gueltigen Aufruf ab.
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:204: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-11-29 03:33:14,153 INFO services.weather_snapshot: Alarm anchor saved: trip-2244 (email)
+2026-11-29 03:33:14,154 INFO services.weather_snapshot: Alarm anchor saved: trip-2244 (telegram)
+------------------------------ Captured log call -------------------------------
+INFO     services.weather_snapshot:weather_snapshot.py:283 Alarm anchor saved: trip-2244 (email)
+INFO     services.weather_snapshot:weather_snapshot.py:283 Alarm anchor saved: trip-2244 (telegram)
+_ test_ac9_vergleich_lesepfad_liefert_gesetzten_anker_und_nur_merker_des_orts_sind_weg _
+
+client = <starlette.testclient.TestClient object at 0x720f61d5e270>
+
+    def test_ac9_vergleich_lesepfad_liefert_gesetzten_anker_und_nur_merker_des_orts_sind_weg(client):
+        """AC-9 (Vergleich): GIVEN Kanal-Merker fuer Ort X und Ort Y mit anderem
+        Wert / WHEN der Endpunkt den Anker fuer Ort X setzt und
+        ``resolve_compare_anchor`` liest / THEN ist die Basis von X der gesetzte
+        Anker (fresh - Delta, frisch gestempelt, mit target_date), die Merker von X
+        sind entfernt, die von Y bleiben."""
+        from services.compare_alert import resolve_compare_anchor
+        from services.compare_weather_snapshot import CompareWeatherSnapshotService
+        from tests.tdd._compare_channel_anchor_fixtures import kanal_merker
+    
+        uid = _nutzer("ac9cmp")
+        _lege_vergleich_an(uid)
+        for loc in (ORT_S[0], ORT_Z[0]):
+            for kanal in ("email", "telegram"):
+                kanal_merker(uid, "cp-2244", loc, kanal, 99.0, alter=timedelta(hours=1))
+    
+>       daten = _ok(_vergleich_anker(client, uid, "cp-2244", ORT_S[0]), "AC-9")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_staging_weather_anchor.py:744: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, ac = 'AC-9'
+
+    def _ok(antwort, ac: str) -> dict:
+>       assert antwort.status_code == 200, (
+            f"{ac}: Staging-Aufruf muss 200 liefern, war {antwort.status_code} {antwort.text[:300]} "
+            f"-- Route {PFAD} fehlt oder lehnt den gueltigen Aufruf ab."
+        )
+E       AssertionError: AC-9: Staging-Aufruf muss 200 liefern, war 404 {"detail":"Not Found"} -- Route /api/_internal/staging/weather-anchor fehlt oder lehnt den gueltigen Aufruf ab.
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:204: AssertionError
+_ test_ac11_fehlfaelle_400_mit_kennung_und_nichts_geschrieben[unbekannte_metrik] _
+
+client = <starlette.testclient.TestClient object at 0x720f665ff7d0>
+name = 'unbekannte_metrik'
+body = {'surface': 'trip', 'entity_id': 'trip-2244', 'deltas': {'gibt_es_nicht': 5}}
+kennung = 'unknown_metric'
+
+    @pytest.mark.parametrize("name,body,kennung", _FEHLFAELLE, ids=[f[0] for f in _FEHLFAELLE])
+    def test_ac11_fehlfaelle_400_mit_kennung_und_nichts_geschrieben(client, name, body, kennung):
+        """AC-11: GIVEN ein gueltiger Staging-Aufruf mit Trip (Etappe heute),
+        Preset und vorhandenem Zustand (Throttle, Tageszaehler, alert_state) /
+        WHEN eine unbekannte Metrik, ein Zeitpunkt-Feld, ein nicht-numerisches
+        Delta, ein unbekanntes ``surface`` oder bei compare keine ``location_id``
+        gesendet wird / THEN 400 mit der Fehlerkennung und kein Anker, kein
+        Zustand geschrieben."""
+        from services import alert_daily_limit
+        from services.alert_state import AlertStateService
+        from services.throttle_store import ThrottleStore
+    
+        uid = _nutzer("ac11")
+        _lege_trip_an(uid)
+        _lege_vergleich_an(uid)
+        jetzt = datetime.now(timezone.utc)
+        ThrottleStore(uid).record("trip", "trip-2244", jetzt)
+        alert_daily_limit.increment(uid, jetzt, TRIP_ZONE)
+        AlertStateService(user_id=uid).save("trip-2244", {"gust_max_kmh:1": {"last_reported_value": 5.0}})
+        vorher = _stand(uid)
+    
+        antwort = client.post(PFAD, params={"user_id": uid}, json=body)
+    
+>       _fehler(antwort, 400, kennung, f"AC-11 ({name})")
+
+tests/tdd/test_staging_weather_anchor.py:810: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, status = 400, kennung = 'unknown_metric'
+ac = 'AC-11 (unbekannte_metrik)'
+
+    def _fehler(antwort, status: int, kennung: str, ac: str) -> None:
+>       assert antwort.status_code == status, (
+            f"{ac}: erwartet {status} ({kennung}), war {antwort.status_code} {antwort.text[:300]}"
+        )
+E       AssertionError: AC-11 (unbekannte_metrik): erwartet 400 (unknown_metric), war 404 {"detail":"Not Found"}
+E       assert 404 == 400
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:225: AssertionError
+_ test_ac11_fehlfaelle_400_mit_kennung_und_nichts_geschrieben[zeitpunkt_feld] __
+
+client = <starlette.testclient.TestClient object at 0x720f629cfd40>
+name = 'zeitpunkt_feld'
+body = {'surface': 'trip', 'entity_id': 'trip-2244', 'deltas': {'thunder_onset_utc': 1}}
+kennung = 'unknown_metric'
+
+    @pytest.mark.parametrize("name,body,kennung", _FEHLFAELLE, ids=[f[0] for f in _FEHLFAELLE])
+    def test_ac11_fehlfaelle_400_mit_kennung_und_nichts_geschrieben(client, name, body, kennung):
+        """AC-11: GIVEN ein gueltiger Staging-Aufruf mit Trip (Etappe heute),
+        Preset und vorhandenem Zustand (Throttle, Tageszaehler, alert_state) /
+        WHEN eine unbekannte Metrik, ein Zeitpunkt-Feld, ein nicht-numerisches
+        Delta, ein unbekanntes ``surface`` oder bei compare keine ``location_id``
+        gesendet wird / THEN 400 mit der Fehlerkennung und kein Anker, kein
+        Zustand geschrieben."""
+        from services import alert_daily_limit
+        from services.alert_state import AlertStateService
+        from services.throttle_store import ThrottleStore
+    
+        uid = _nutzer("ac11")
+        _lege_trip_an(uid)
+        _lege_vergleich_an(uid)
+        jetzt = datetime.now(timezone.utc)
+        ThrottleStore(uid).record("trip", "trip-2244", jetzt)
+        alert_daily_limit.increment(uid, jetzt, TRIP_ZONE)
+        AlertStateService(user_id=uid).save("trip-2244", {"gust_max_kmh:1": {"last_reported_value": 5.0}})
+        vorher = _stand(uid)
+    
+        antwort = client.post(PFAD, params={"user_id": uid}, json=body)
+    
+>       _fehler(antwort, 400, kennung, f"AC-11 ({name})")
+
+tests/tdd/test_staging_weather_anchor.py:810: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, status = 400, kennung = 'unknown_metric'
+ac = 'AC-11 (zeitpunkt_feld)'
+
+    def _fehler(antwort, status: int, kennung: str, ac: str) -> None:
+>       assert antwort.status_code == status, (
+            f"{ac}: erwartet {status} ({kennung}), war {antwort.status_code} {antwort.text[:300]}"
+        )
+E       AssertionError: AC-11 (zeitpunkt_feld): erwartet 400 (unknown_metric), war 404 {"detail":"Not Found"}
+E       assert 404 == 400
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:225: AssertionError
+___ test_ac11_fehlfaelle_400_mit_kennung_und_nichts_geschrieben[text_delta] ____
+
+client = <starlette.testclient.TestClient object at 0x720f629ccdd0>
+name = 'text_delta'
+body = {'surface': 'trip', 'entity_id': 'trip-2244', 'deltas': {'gust_max_kmh': 'viel'}}
+kennung = 'invalid_delta'
+
+    @pytest.mark.parametrize("name,body,kennung", _FEHLFAELLE, ids=[f[0] for f in _FEHLFAELLE])
+    def test_ac11_fehlfaelle_400_mit_kennung_und_nichts_geschrieben(client, name, body, kennung):
+        """AC-11: GIVEN ein gueltiger Staging-Aufruf mit Trip (Etappe heute),
+        Preset und vorhandenem Zustand (Throttle, Tageszaehler, alert_state) /
+        WHEN eine unbekannte Metrik, ein Zeitpunkt-Feld, ein nicht-numerisches
+        Delta, ein unbekanntes ``surface`` oder bei compare keine ``location_id``
+        gesendet wird / THEN 400 mit der Fehlerkennung und kein Anker, kein
+        Zustand geschrieben."""
+        from services import alert_daily_limit
+        from services.alert_state import AlertStateService
+        from services.throttle_store import ThrottleStore
+    
+        uid = _nutzer("ac11")
+        _lege_trip_an(uid)
+        _lege_vergleich_an(uid)
+        jetzt = datetime.now(timezone.utc)
+        ThrottleStore(uid).record("trip", "trip-2244", jetzt)
+        alert_daily_limit.increment(uid, jetzt, TRIP_ZONE)
+        AlertStateService(user_id=uid).save("trip-2244", {"gust_max_kmh:1": {"last_reported_value": 5.0}})
+        vorher = _stand(uid)
+    
+        antwort = client.post(PFAD, params={"user_id": uid}, json=body)
+    
+>       _fehler(antwort, 400, kennung, f"AC-11 ({name})")
+
+tests/tdd/test_staging_weather_anchor.py:810: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, status = 400, kennung = 'invalid_delta'
+ac = 'AC-11 (text_delta)'
+
+    def _fehler(antwort, status: int, kennung: str, ac: str) -> None:
+>       assert antwort.status_code == status, (
+            f"{ac}: erwartet {status} ({kennung}), war {antwort.status_code} {antwort.text[:300]}"
+        )
+E       AssertionError: AC-11 (text_delta): erwartet 400 (invalid_delta), war 404 {"detail":"Not Found"}
+E       assert 404 == 400
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:225: AssertionError
+___ test_ac11_fehlfaelle_400_mit_kennung_und_nichts_geschrieben[bool_delta] ____
+
+client = <starlette.testclient.TestClient object at 0x720f6662dc10>
+name = 'bool_delta'
+body = {'surface': 'trip', 'entity_id': 'trip-2244', 'deltas': {'gust_max_kmh': True}}
+kennung = 'invalid_delta'
+
+    @pytest.mark.parametrize("name,body,kennung", _FEHLFAELLE, ids=[f[0] for f in _FEHLFAELLE])
+    def test_ac11_fehlfaelle_400_mit_kennung_und_nichts_geschrieben(client, name, body, kennung):
+        """AC-11: GIVEN ein gueltiger Staging-Aufruf mit Trip (Etappe heute),
+        Preset und vorhandenem Zustand (Throttle, Tageszaehler, alert_state) /
+        WHEN eine unbekannte Metrik, ein Zeitpunkt-Feld, ein nicht-numerisches
+        Delta, ein unbekanntes ``surface`` oder bei compare keine ``location_id``
+        gesendet wird / THEN 400 mit der Fehlerkennung und kein Anker, kein
+        Zustand geschrieben."""
+        from services import alert_daily_limit
+        from services.alert_state import AlertStateService
+        from services.throttle_store import ThrottleStore
+    
+        uid = _nutzer("ac11")
+        _lege_trip_an(uid)
+        _lege_vergleich_an(uid)
+        jetzt = datetime.now(timezone.utc)
+        ThrottleStore(uid).record("trip", "trip-2244", jetzt)
+        alert_daily_limit.increment(uid, jetzt, TRIP_ZONE)
+        AlertStateService(user_id=uid).save("trip-2244", {"gust_max_kmh:1": {"last_reported_value": 5.0}})
+        vorher = _stand(uid)
+    
+        antwort = client.post(PFAD, params={"user_id": uid}, json=body)
+    
+>       _fehler(antwort, 400, kennung, f"AC-11 ({name})")
+
+tests/tdd/test_staging_weather_anchor.py:810: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, status = 400, kennung = 'invalid_delta'
+ac = 'AC-11 (bool_delta)'
+
+    def _fehler(antwort, status: int, kennung: str, ac: str) -> None:
+>       assert antwort.status_code == status, (
+            f"{ac}: erwartet {status} ({kennung}), war {antwort.status_code} {antwort.text[:300]}"
+        )
+E       AssertionError: AC-11 (bool_delta): erwartet 400 (invalid_delta), war 404 {"detail":"Not Found"}
+E       assert 404 == 400
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:225: AssertionError
+___ test_ac11_fehlfaelle_400_mit_kennung_und_nichts_geschrieben[null_delta] ____
+
+client = <starlette.testclient.TestClient object at 0x720f629ce750>
+name = 'null_delta'
+body = {'surface': 'trip', 'entity_id': 'trip-2244', 'deltas': {'gust_max_kmh': None}}
+kennung = 'invalid_delta'
+
+    @pytest.mark.parametrize("name,body,kennung", _FEHLFAELLE, ids=[f[0] for f in _FEHLFAELLE])
+    def test_ac11_fehlfaelle_400_mit_kennung_und_nichts_geschrieben(client, name, body, kennung):
+        """AC-11: GIVEN ein gueltiger Staging-Aufruf mit Trip (Etappe heute),
+        Preset und vorhandenem Zustand (Throttle, Tageszaehler, alert_state) /
+        WHEN eine unbekannte Metrik, ein Zeitpunkt-Feld, ein nicht-numerisches
+        Delta, ein unbekanntes ``surface`` oder bei compare keine ``location_id``
+        gesendet wird / THEN 400 mit der Fehlerkennung und kein Anker, kein
+        Zustand geschrieben."""
+        from services import alert_daily_limit
+        from services.alert_state import AlertStateService
+        from services.throttle_store import ThrottleStore
+    
+        uid = _nutzer("ac11")
+        _lege_trip_an(uid)
+        _lege_vergleich_an(uid)
+        jetzt = datetime.now(timezone.utc)
+        ThrottleStore(uid).record("trip", "trip-2244", jetzt)
+        alert_daily_limit.increment(uid, jetzt, TRIP_ZONE)
+        AlertStateService(user_id=uid).save("trip-2244", {"gust_max_kmh:1": {"last_reported_value": 5.0}})
+        vorher = _stand(uid)
+    
+        antwort = client.post(PFAD, params={"user_id": uid}, json=body)
+    
+>       _fehler(antwort, 400, kennung, f"AC-11 ({name})")
+
+tests/tdd/test_staging_weather_anchor.py:810: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, status = 400, kennung = 'invalid_delta'
+ac = 'AC-11 (null_delta)'
+
+    def _fehler(antwort, status: int, kennung: str, ac: str) -> None:
+>       assert antwort.status_code == status, (
+            f"{ac}: erwartet {status} ({kennung}), war {antwort.status_code} {antwort.text[:300]}"
+        )
+E       AssertionError: AC-11 (null_delta): erwartet 400 (invalid_delta), war 404 {"detail":"Not Found"}
+E       assert 404 == 400
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:225: AssertionError
+_ test_ac11_fehlfaelle_400_mit_kennung_und_nichts_geschrieben[unbekanntes_surface] _
+
+client = <starlette.testclient.TestClient object at 0x720f73c66900>
+name = 'unbekanntes_surface'
+body = {'surface': 'radar', 'entity_id': 'trip-2244', 'deltas': {'gust_max_kmh': 5}}
+kennung = 'invalid_surface'
+
+    @pytest.mark.parametrize("name,body,kennung", _FEHLFAELLE, ids=[f[0] for f in _FEHLFAELLE])
+    def test_ac11_fehlfaelle_400_mit_kennung_und_nichts_geschrieben(client, name, body, kennung):
+        """AC-11: GIVEN ein gueltiger Staging-Aufruf mit Trip (Etappe heute),
+        Preset und vorhandenem Zustand (Throttle, Tageszaehler, alert_state) /
+        WHEN eine unbekannte Metrik, ein Zeitpunkt-Feld, ein nicht-numerisches
+        Delta, ein unbekanntes ``surface`` oder bei compare keine ``location_id``
+        gesendet wird / THEN 400 mit der Fehlerkennung und kein Anker, kein
+        Zustand geschrieben."""
+        from services import alert_daily_limit
+        from services.alert_state import AlertStateService
+        from services.throttle_store import ThrottleStore
+    
+        uid = _nutzer("ac11")
+        _lege_trip_an(uid)
+        _lege_vergleich_an(uid)
+        jetzt = datetime.now(timezone.utc)
+        ThrottleStore(uid).record("trip", "trip-2244", jetzt)
+        alert_daily_limit.increment(uid, jetzt, TRIP_ZONE)
+        AlertStateService(user_id=uid).save("trip-2244", {"gust_max_kmh:1": {"last_reported_value": 5.0}})
+        vorher = _stand(uid)
+    
+        antwort = client.post(PFAD, params={"user_id": uid}, json=body)
+    
+>       _fehler(antwort, 400, kennung, f"AC-11 ({name})")
+
+tests/tdd/test_staging_weather_anchor.py:810: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, status = 400, kennung = 'invalid_surface'
+ac = 'AC-11 (unbekanntes_surface)'
+
+    def _fehler(antwort, status: int, kennung: str, ac: str) -> None:
+>       assert antwort.status_code == status, (
+            f"{ac}: erwartet {status} ({kennung}), war {antwort.status_code} {antwort.text[:300]}"
+        )
+E       AssertionError: AC-11 (unbekanntes_surface): erwartet 400 (invalid_surface), war 404 {"detail":"Not Found"}
+E       assert 404 == 400
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:225: AssertionError
+_ test_ac11_fehlfaelle_400_mit_kennung_und_nichts_geschrieben[compare_ohne_ort] _
+
+client = <starlette.testclient.TestClient object at 0x720f629cfa40>
+name = 'compare_ohne_ort'
+body = {'surface': 'compare', 'entity_id': 'cp-2244', 'deltas': {'gust_max_kmh': 5}}
+kennung = 'location_id_required'
+
+    @pytest.mark.parametrize("name,body,kennung", _FEHLFAELLE, ids=[f[0] for f in _FEHLFAELLE])
+    def test_ac11_fehlfaelle_400_mit_kennung_und_nichts_geschrieben(client, name, body, kennung):
+        """AC-11: GIVEN ein gueltiger Staging-Aufruf mit Trip (Etappe heute),
+        Preset und vorhandenem Zustand (Throttle, Tageszaehler, alert_state) /
+        WHEN eine unbekannte Metrik, ein Zeitpunkt-Feld, ein nicht-numerisches
+        Delta, ein unbekanntes ``surface`` oder bei compare keine ``location_id``
+        gesendet wird / THEN 400 mit der Fehlerkennung und kein Anker, kein
+        Zustand geschrieben."""
+        from services import alert_daily_limit
+        from services.alert_state import AlertStateService
+        from services.throttle_store import ThrottleStore
+    
+        uid = _nutzer("ac11")
+        _lege_trip_an(uid)
+        _lege_vergleich_an(uid)
+        jetzt = datetime.now(timezone.utc)
+        ThrottleStore(uid).record("trip", "trip-2244", jetzt)
+        alert_daily_limit.increment(uid, jetzt, TRIP_ZONE)
+        AlertStateService(user_id=uid).save("trip-2244", {"gust_max_kmh:1": {"last_reported_value": 5.0}})
+        vorher = _stand(uid)
+    
+        antwort = client.post(PFAD, params={"user_id": uid}, json=body)
+    
+>       _fehler(antwort, 400, kennung, f"AC-11 ({name})")
+
+tests/tdd/test_staging_weather_anchor.py:810: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, status = 400
+kennung = 'location_id_required', ac = 'AC-11 (compare_ohne_ort)'
+
+    def _fehler(antwort, status: int, kennung: str, ac: str) -> None:
+>       assert antwort.status_code == status, (
+            f"{ac}: erwartet {status} ({kennung}), war {antwort.status_code} {antwort.text[:300]}"
+        )
+E       AssertionError: AC-11 (compare_ohne_ort): erwartet 400 (location_id_required), war 404 {"detail":"Not Found"}
+E       assert 404 == 400
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:225: AssertionError
+_ test_ac11_fehlfaelle_400_mit_kennung_und_nichts_geschrieben[gemischt_gueltig_und_unbekannt] _
+
+client = <starlette.testclient.TestClient object at 0x720f6662ff20>
+name = 'gemischt_gueltig_und_unbekannt'
+body = {'surface': 'trip', 'entity_id': 'trip-2244', 'deltas': {'gust_max_kmh': 5, 'gibt_es_nicht': 1}}
+kennung = 'unknown_metric'
+
+    @pytest.mark.parametrize("name,body,kennung", _FEHLFAELLE, ids=[f[0] for f in _FEHLFAELLE])
+    def test_ac11_fehlfaelle_400_mit_kennung_und_nichts_geschrieben(client, name, body, kennung):
+        """AC-11: GIVEN ein gueltiger Staging-Aufruf mit Trip (Etappe heute),
+        Preset und vorhandenem Zustand (Throttle, Tageszaehler, alert_state) /
+        WHEN eine unbekannte Metrik, ein Zeitpunkt-Feld, ein nicht-numerisches
+        Delta, ein unbekanntes ``surface`` oder bei compare keine ``location_id``
+        gesendet wird / THEN 400 mit der Fehlerkennung und kein Anker, kein
+        Zustand geschrieben."""
+        from services import alert_daily_limit
+        from services.alert_state import AlertStateService
+        from services.throttle_store import ThrottleStore
+    
+        uid = _nutzer("ac11")
+        _lege_trip_an(uid)
+        _lege_vergleich_an(uid)
+        jetzt = datetime.now(timezone.utc)
+        ThrottleStore(uid).record("trip", "trip-2244", jetzt)
+        alert_daily_limit.increment(uid, jetzt, TRIP_ZONE)
+        AlertStateService(user_id=uid).save("trip-2244", {"gust_max_kmh:1": {"last_reported_value": 5.0}})
+        vorher = _stand(uid)
+    
+        antwort = client.post(PFAD, params={"user_id": uid}, json=body)
+    
+>       _fehler(antwort, 400, kennung, f"AC-11 ({name})")
+
+tests/tdd/test_staging_weather_anchor.py:810: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, status = 400, kennung = 'unknown_metric'
+ac = 'AC-11 (gemischt_gueltig_und_unbekannt)'
+
+    def _fehler(antwort, status: int, kennung: str, ac: str) -> None:
+>       assert antwort.status_code == status, (
+            f"{ac}: erwartet {status} ({kennung}), war {antwort.status_code} {antwort.text[:300]}"
+        )
+E       AssertionError: AC-11 (gemischt_gueltig_und_unbekannt): erwartet 400 (unknown_metric), war 404 {"detail":"Not Found"}
+E       assert 404 == 400
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:225: AssertionError
+________________ test_ac11_nicht_endliches_delta_wird_abgelehnt ________________
+
+client = <starlette.testclient.TestClient object at 0x720f629cef90>
+
+    def test_ac11_nicht_endliches_delta_wird_abgelehnt(client):
+        """AC-11: GIVEN ein Delta, das als JSON-Zahl ueber jeden endlichen Wert
+        hinausgeht (1e400 -> inf beim Parsen) / WHEN gesendet / THEN 400
+        ``invalid_delta``, nichts geschrieben."""
+        uid = _nutzer("ac11inf")
+        _lege_trip_an(uid)
+        vorher = _stand(uid)
+        antwort = client.post(
+            PFAD, params={"user_id": uid},
+            content=b'{"surface":"trip","entity_id":"trip-2244","deltas":{"gust_max_kmh":1e400}}',
+            headers={"Content-Type": "application/json"},
+        )
+>       _fehler(antwort, 400, "invalid_delta", "AC-11 (inf)")
+
+tests/tdd/test_staging_weather_anchor.py:826: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, status = 400, kennung = 'invalid_delta'
+ac = 'AC-11 (inf)'
+
+    def _fehler(antwort, status: int, kennung: str, ac: str) -> None:
+>       assert antwort.status_code == status, (
+            f"{ac}: erwartet {status} ({kennung}), war {antwort.status_code} {antwort.text[:300]}"
+        )
+E       AssertionError: AC-11 (inf): erwartet 400 (invalid_delta), war 404 {"detail":"Not Found"}
+E       assert 404 == 400
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:225: AssertionError
+__________ test_ac11_grenzfaelle_null_negativ_ganzzahl_liefern_200[0] __________
+
+client = <starlette.testclient.TestClient object at 0x720f629ce3c0>, delta = 0
+
+    @pytest.mark.parametrize("delta", [0, -15.5, 3])
+    def test_ac11_grenzfaelle_null_negativ_ganzzahl_liefern_200(client, delta):
+        """AC-11 (gueltige Grenzfaelle): GIVEN Delta 0, ein negatives Delta bzw.
+        eine Ganzzahl / WHEN gesendet / THEN 200 mit anchor = fresh - Delta."""
+        uid = _nutzer("ac11ok")
+        _lege_trip_an(uid)
+>       daten = _ok(_trip_anker(client, uid, "trip-2244", delta=delta), "AC-11")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_staging_weather_anchor.py:836: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, ac = 'AC-11'
+
+    def _ok(antwort, ac: str) -> dict:
+>       assert antwort.status_code == 200, (
+            f"{ac}: Staging-Aufruf muss 200 liefern, war {antwort.status_code} {antwort.text[:300]} "
+            f"-- Route {PFAD} fehlt oder lehnt den gueltigen Aufruf ab."
+        )
+E       AssertionError: AC-11: Staging-Aufruf muss 200 liefern, war 404 {"detail":"Not Found"} -- Route /api/_internal/staging/weather-anchor fehlt oder lehnt den gueltigen Aufruf ab.
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:204: AssertionError
+________ test_ac11_grenzfaelle_null_negativ_ganzzahl_liefern_200[-15.5] ________
+
+client = <starlette.testclient.TestClient object at 0x720f629b1c10>
+delta = -15.5
+
+    @pytest.mark.parametrize("delta", [0, -15.5, 3])
+    def test_ac11_grenzfaelle_null_negativ_ganzzahl_liefern_200(client, delta):
+        """AC-11 (gueltige Grenzfaelle): GIVEN Delta 0, ein negatives Delta bzw.
+        eine Ganzzahl / WHEN gesendet / THEN 200 mit anchor = fresh - Delta."""
+        uid = _nutzer("ac11ok")
+        _lege_trip_an(uid)
+>       daten = _ok(_trip_anker(client, uid, "trip-2244", delta=delta), "AC-11")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_staging_weather_anchor.py:836: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, ac = 'AC-11'
+
+    def _ok(antwort, ac: str) -> dict:
+>       assert antwort.status_code == 200, (
+            f"{ac}: Staging-Aufruf muss 200 liefern, war {antwort.status_code} {antwort.text[:300]} "
+            f"-- Route {PFAD} fehlt oder lehnt den gueltigen Aufruf ab."
+        )
+E       AssertionError: AC-11: Staging-Aufruf muss 200 liefern, war 404 {"detail":"Not Found"} -- Route /api/_internal/staging/weather-anchor fehlt oder lehnt den gueltigen Aufruf ab.
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:204: AssertionError
+__________ test_ac11_grenzfaelle_null_negativ_ganzzahl_liefern_200[3] __________
+
+client = <starlette.testclient.TestClient object at 0x720f629b3440>, delta = 3
+
+    @pytest.mark.parametrize("delta", [0, -15.5, 3])
+    def test_ac11_grenzfaelle_null_negativ_ganzzahl_liefern_200(client, delta):
+        """AC-11 (gueltige Grenzfaelle): GIVEN Delta 0, ein negatives Delta bzw.
+        eine Ganzzahl / WHEN gesendet / THEN 200 mit anchor = fresh - Delta."""
+        uid = _nutzer("ac11ok")
+        _lege_trip_an(uid)
+>       daten = _ok(_trip_anker(client, uid, "trip-2244", delta=delta), "AC-11")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_staging_weather_anchor.py:836: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+antwort = <Response [404 Not Found]>, ac = 'AC-11'
+
+    def _ok(antwort, ac: str) -> dict:
+>       assert antwort.status_code == 200, (
+            f"{ac}: Staging-Aufruf muss 200 liefern, war {antwort.status_code} {antwort.text[:300]} "
+            f"-- Route {PFAD} fehlt oder lehnt den gueltigen Aufruf ab."
+        )
+E       AssertionError: AC-11: Staging-Aufruf muss 200 liefern, war 404 {"detail":"Not Found"} -- Route /api/_internal/staging/weather-anchor fehlt oder lehnt den gueltigen Aufruf ab.
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/tdd/test_staging_weather_anchor.py:204: AssertionError
+_____ test_ac10_seed_legt_alarm_pruef_trip_mit_etappen_heute_und_morgen_an _____
+
+fake = (<tests.tdd.test_staging_pruefkonto_mockupdaten._Fake object at 0x720f665ffad0>, PosixPath('/tmp/pytest-of-hem/pytest-5566/test_ac10_seed_legt_alarm_prue0/staging.env'))
+
+    def test_ac10_seed_legt_alarm_pruef_trip_mit_etappen_heute_und_morgen_an(fake):
+        """AC-10: GIVEN das Pruefkonto und Laufdatum D / WHEN das Seed-Skript laeuft /
+        THEN existiert genau ein Alarm-Pruef-Trip mit Etappen an D und D+1, jede
+        mit mindestens zwei Wegpunkten (sonst entstehen keine Segmente und der
+        Anker-Endpunkt haette nichts abzurufen), weder archiviert noch pausiert."""
+        mod = _modul()
+        server, env = fake
+>       assert _lauf_am(mod, server, env, TAG) == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_staging_pruefkonto_alarm_trip.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+mod = <module 'staging_pruefkonto_mockupdaten_2967' from '/home/hem/gregor_zwanzig/.claude/worktrees/splendid-spinning-graham/scripts/staging_pruefkonto_mockupdaten.py'>
+server = <tests.tdd.test_staging_pruefkonto_mockupdaten._Fake object at 0x720f665ffad0>
+env = PosixPath('/tmp/pytest-of-hem/pytest-5566/test_ac10_seed_legt_alarm_prue0/staging.env')
+tag = datetime.date(2026, 12, 3)
+
+    def _lauf_am(mod, server, env, tag: date) -> int:
+        if "heute" not in inspect.signature(mod.main).parameters:
+>           pytest.fail("AC-10: main(argv, *, transport, heute) -- injizierbares Laufdatum fehlt.")
+E           Failed: AC-10: main(argv, *, transport, heute) -- injizierbares Laufdatum fehlt.
+
+tests/tdd/test_staging_pruefkonto_alarm_trip.py:43: Failed
+_____________ test_ac10_zweiter_lauf_am_selben_tag_aendert_nichts ______________
+
+fake = (<tests.tdd.test_staging_pruefkonto_mockupdaten._Fake object at 0x720f66ded040>, PosixPath('/tmp/pytest-of-hem/pytest-5566/test_ac10_zweiter_lauf_am_selb0/staging.env'))
+
+    def test_ac10_zweiter_lauf_am_selben_tag_aendert_nichts(fake):
+        """AC-10 (Idempotenz): GIVEN ein Seed-Lauf an D / WHEN derselbe Lauf an D
+        erneut ausgefuehrt wird / THEN bleibt der gesamte Kontostand identisch, ohne
+        zweiten Alarm-Pruef-Trip."""
+        mod = _modul()
+        server, env = fake
+>       assert _lauf_am(mod, server, env, TAG) == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_staging_pruefkonto_alarm_trip.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+mod = <module 'staging_pruefkonto_mockupdaten_2967' from '/home/hem/gregor_zwanzig/.claude/worktrees/splendid-spinning-graham/scripts/staging_pruefkonto_mockupdaten.py'>
+server = <tests.tdd.test_staging_pruefkonto_mockupdaten._Fake object at 0x720f66ded040>
+env = PosixPath('/tmp/pytest-of-hem/pytest-5566/test_ac10_zweiter_lauf_am_selb0/staging.env')
+tag = datetime.date(2026, 12, 3)
+
+    def _lauf_am(mod, server, env, tag: date) -> int:
+        if "heute" not in inspect.signature(mod.main).parameters:
+>           pytest.fail("AC-10: main(argv, *, transport, heute) -- injizierbares Laufdatum fehlt.")
+E           Failed: AC-10: main(argv, *, transport, heute) -- injizierbares Laufdatum fehlt.
+
+tests/tdd/test_staging_pruefkonto_alarm_trip.py:43: Failed
+_ test_ac10_lauf_an_spaeterem_tag_frischt_auf_ohne_duplikate_und_laesst_bestand _
+
+fake = (<tests.tdd.test_staging_pruefkonto_mockupdaten._Fake object at 0x720f629cf770>, PosixPath('/tmp/pytest-of-hem/pytest-5566/test_ac10_lauf_an_spaeterem_ta0/staging.env'))
+
+    def test_ac10_lauf_an_spaeterem_tag_frischt_auf_ohne_duplikate_und_laesst_bestand(fake):
+        """AC-10: GIVEN ein Seed-Lauf an D / WHEN das Skript an D+5 erneut laeuft /
+        THEN traegt DERSELBE Alarm-Pruef-Trip jetzt Etappen an D+5 und D+6 (keine
+        alten Tage, kein Duplikat), und Trip ``gz2967-gr221-mallorca`` sowie Preset
+        „Münsterland" sind unveraendert."""
+        mod = _modul()
+        server, env = fake
+>       assert _lauf_am(mod, server, env, TAG) == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_staging_pruefkonto_alarm_trip.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+mod = <module 'staging_pruefkonto_mockupdaten_2967' from '/home/hem/gregor_zwanzig/.claude/worktrees/splendid-spinning-graham/scripts/staging_pruefkonto_mockupdaten.py'>
+server = <tests.tdd.test_staging_pruefkonto_mockupdaten._Fake object at 0x720f629cf770>
+env = PosixPath('/tmp/pytest-of-hem/pytest-5566/test_ac10_lauf_an_spaeterem_ta0/staging.env')
+tag = datetime.date(2026, 12, 3)
+
+    def _lauf_am(mod, server, env, tag: date) -> int:
+        if "heute" not in inspect.signature(mod.main).parameters:
+>           pytest.fail("AC-10: main(argv, *, transport, heute) -- injizierbares Laufdatum fehlt.")
+E           Failed: AC-10: main(argv, *, transport, heute) -- injizierbares Laufdatum fehlt.
+
+tests/tdd/test_staging_pruefkonto_alarm_trip.py:43: Failed
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /home/hem/gregor_zwanzig/.claude/worktrees/splendid-spinning-graham/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /home/hem/gregor_zwanzig/.claude/worktrees/splendid-spinning-graham/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_staging_weather_anchor.py::test_modul_bietet_set_weather_anchor_mit_spec_signatur
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac1_gegenprobe_staging_liefert_200_und_schreibt_den_anker
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac2_delta_ueber_schwelle_echter_lauf_stellt_alarm_zu_und_protokolliert
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac3_delta_null_kein_alarm_und_grund_no_significant_changes
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac4_vergleich_alarm_genau_fuer_ort_x
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac5_fremde_und_unbekannte_ids_404_und_b_bleibt_byte_identisch
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac5_gueltiger_eigener_aufruf_mit_fremden_nutzerfeldern_laesst_b_unberuehrt
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac6_trip_ohne_etappe_heute_409_und_nichts_geschrieben[nur_morgen]
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac6_trip_ohne_etappe_heute_409_und_nichts_geschrieben[abgelaufen]
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac7_reset_default_zweiter_lauf_alarmiert_erneut
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac7_reset_false_laesst_zustand_stehen_und_unterdrueckt
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac8_ohne_gate_warnings_leer_und_anchor_gleich_fresh_minus_delta
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac8_trip_gate_wird_als_warnung_gemeldet[quiet_hours_active]
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac8_trip_gate_wird_als_warnung_gemeldet[briefing_due]
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac8_trip_gate_wird_als_warnung_gemeldet[trip_paused]
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac8_stummes_preset_wird_als_warnung_gemeldet
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac9_trip_lesepfad_liefert_gesetzten_anker_und_kanal_anker_sind_weg
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac9_vergleich_lesepfad_liefert_gesetzten_anker_und_nur_merker_des_orts_sind_weg
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac11_fehlfaelle_400_mit_kennung_und_nichts_geschrieben[unbekannte_metrik]
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac11_fehlfaelle_400_mit_kennung_und_nichts_geschrieben[zeitpunkt_feld]
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac11_fehlfaelle_400_mit_kennung_und_nichts_geschrieben[text_delta]
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac11_fehlfaelle_400_mit_kennung_und_nichts_geschrieben[bool_delta]
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac11_fehlfaelle_400_mit_kennung_und_nichts_geschrieben[null_delta]
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac11_fehlfaelle_400_mit_kennung_und_nichts_geschrieben[unbekanntes_surface]
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac11_fehlfaelle_400_mit_kennung_und_nichts_geschrieben[compare_ohne_ort]
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac11_fehlfaelle_400_mit_kennung_und_nichts_geschrieben[gemischt_gueltig_und_unbekannt]
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac11_nicht_endliches_delta_wird_abgelehnt
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac11_grenzfaelle_null_negativ_ganzzahl_liefern_200[0]
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac11_grenzfaelle_null_negativ_ganzzahl_liefern_200[-15.5]
+FAILED tests/tdd/test_staging_weather_anchor.py::test_ac11_grenzfaelle_null_negativ_ganzzahl_liefern_200[3]
+FAILED tests/tdd/test_staging_pruefkonto_alarm_trip.py::test_ac10_seed_legt_alarm_pruef_trip_mit_etappen_heute_und_morgen_an
+FAILED tests/tdd/test_staging_pruefkonto_alarm_trip.py::test_ac10_zweiter_lauf_am_selben_tag_aendert_nichts
+FAILED tests/tdd/test_staging_pruefkonto_alarm_trip.py::test_ac10_lauf_an_spaeterem_tag_frischt_auf_ohne_duplikate_und_laesst_bestand
+================== 33 failed, 102 passed, 2 warnings in 3.06s ==================

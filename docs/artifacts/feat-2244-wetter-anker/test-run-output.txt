@@ -1,0 +1,54 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.6.0
+rootdir: /home/hem/gregor_zwanzig/.claude/worktrees/splendid-spinning-graham
+configfile: pyproject.toml
+plugins: xdist-3.8.0, timeout-2.4.0, anyio-4.14.2, socket-0.8.0
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+collected 229 items
+
+tests/tdd/test_staging_weather_anchor.py ............................... [ 13%]
+............                                                             [ 18%]
+tests/tdd/test_staging_pruefkonto_alarm_trip.py ....                     [ 20%]
+tests/tdd/test_staging_pruefkonto_mockupdaten.py ....................... [ 30%]
+........................................................................ [ 62%]
+.                                                                        [ 62%]
+tests/test_api_contract_drift.py ......                                  [ 65%]
+tests/test_i18n_api_katalog_paritaet.py ................................ [ 79%]
+..................................                                       [ 93%]
+tests/tdd/test_staging_seed_endpoint.py ..............                   [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /home/hem/gregor_zwanzig/.claude/worktrees/splendid-spinning-graham/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /home/hem/gregor_zwanzig/.claude/worktrees/splendid-spinning-graham/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 229 passed, 2 warnings in 6.46s ========================
+ok  	github.com/henemm/gregor-api/internal/config	0.014s
+ok  	github.com/henemm/gregor-api/internal/coreauth	0.011s
+ok  	github.com/henemm/gregor-api/internal/egress	0.011s
+ok  	github.com/henemm/gregor-api/internal/fsmode	0.013s
+ok  	github.com/henemm/gregor-api/internal/handler	146.687s
+?   	github.com/henemm/gregor-api/internal/handler/passkeytest	[no test files]
+ok  	github.com/henemm/gregor-api/internal/i18n	0.231s
+ok  	github.com/henemm/gregor-api/internal/mail	0.281s
+ok  	github.com/henemm/gregor-api/internal/mcp	1.950s
+ok  	github.com/henemm/gregor-api/internal/middleware	0.856s
+ok  	github.com/henemm/gregor-api/internal/model	0.022s
+ok  	github.com/henemm/gregor-api/internal/notify	0.006s
+?   	github.com/henemm/gregor-api/internal/provider	[no test files]
+ok  	github.com/henemm/gregor-api/internal/provider/fixture	0.035s
+ok  	github.com/henemm/gregor-api/internal/provider/openmeteo	1.306s
+ok  	github.com/henemm/gregor-api/internal/resolver	1.261s
+ok  	github.com/henemm/gregor-api/internal/router	7.723s
+ok  	github.com/henemm/gregor-api/internal/scheduler	19.083s
+ok  	github.com/henemm/gregor-api/internal/store	3.592s

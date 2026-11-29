@@ -1,0 +1,14 @@
+M17 warn compare quiet leer GEFANGEN FAILED tests/tdd/test_staging_weather_anchor.py::test_ac8_f003_vergleich_ruhezeit_wird_als_warnung_gemeldet
+  sha ok: True
+M23 default-user guard weg GEFANGEN FAILED tests/tdd/test_staging_weather_anchor.py::test_f005_dienst_lehnt_user_default_ab_und_schreibt_nichts
+  sha ok: True
+M25 compare fetched_at weg GEFANGEN FAILED tests/tdd/test_staging_weather_anchor.py::test_ac9_f005_vergleichsanker_ist_frisch_gestempelt_auch_bei_cache_treffer
+  sha ok: True
+M26 compare 404 orte-pruefung GEFANGEN FAILED tests/tdd/test_staging_weather_anchor.py::test_ac5_f002_eigener_ort_ausserhalb_des_vergleichs_404_und_nichts_geschrieben
+  sha ok: True
+M32 thunder klemmen weg GEFANGEN FAILED tests/tdd/test_staging_weather_anchor.py::test_f005_gewitterstufe_bleibt_bei_grossem_delta_auf_der_skala[10] | FAILED tests/tdd/test_staging_weather_anchor.py::test_f005_gewitterstufe_bleibt_bei_grossem_delta_auf_der_skala[2] | FAILED tests/td
+  sha ok: True
+M35 seed alert_on_changes aus GEFANGEN FAILED tests/tdd/test_staging_pruefkonto_alarm_trip.py::test_ac10_f001_seed_alarm_trip_ist_fuer_den_echten_alarmlauf_alarmfaehig
+  sha ok: True
+G1 Go 5xx durchreichen GEFANGEN --- FAIL: TestStagingWeatherAnchorCore5xxLiefert502CoreUnavailable (0.00s)
+  sha ok: True
