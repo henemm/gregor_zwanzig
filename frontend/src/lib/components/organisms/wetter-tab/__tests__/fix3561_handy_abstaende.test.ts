@@ -81,6 +81,12 @@ describe('#3561 „Was steht wo“ am Handy: Einstellungszeilen fluchten mit dem
 				.map((r) => waagrecht(r.decl))
 		);
 		assert.ok(werte.length > 0, 'keine Handy-Regel für die Einstellungszeilen in „Was steht wo“');
+		// Wirkung: Einstellungszeile.svelte hat eine eigene Handy-Regel `.ez` (gescoped `.ez.svelte-x`, Gewicht 0,2,0).
+		// Die Regel der Karte muss über die Kartenklasse gehen (`.wsw.svelte-y [data-slot=…]`, 0,3,0), sonst gewinnt `.ez`.
+		const kartenRegeln = handy.flatMap((b) =>
+			alleRegeln(b.inhalt).flatMap((r) => r.sel.filter((s) => /\[data-slot="einstellungszeile"\]|\.ez\b/.test(s)))
+		);
+		for (const s of kartenRegeln) assert.match(s, /^\.wsw(\s|$|[.[])/, `Selektor „${s}“ hängt nicht an der Kartenklasse .wsw und verliert gegen die Handy-Regel .ez`);
 		assert.equal(werte.at(-1), 'var(--g-s-3)', `Einstellungszeilen seitlich ${werte.join(' → ')} statt 12 px`);
 		const sub = handy.map((b) => waagrecht(regel(b.inhalt, '.wsw-sub'))).filter(Boolean);
 		assert.equal(sub.at(-1), 'var(--g-s-3)', 'Zwischentitel .wsw-sub muss am Handy 12 px bleiben');

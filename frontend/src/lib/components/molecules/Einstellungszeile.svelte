@@ -93,7 +93,8 @@
 	.ez-text {
 		display: flex;
 		flex-direction: column;
-		gap: var(--g-size-2px);
+		/* #3561 (Mockup `.lrow`): Titel → Beschreibung 4 px. */
+		gap: var(--g-s-1);
 		min-width: 0;
 	}
 	.ez-text b {

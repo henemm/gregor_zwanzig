@@ -200,7 +200,13 @@
 	@container (max-width: 700px) {
 		.wt-zeile {
 			grid-template-columns: var(--g-s-10) 1fr;
-			padding: var(--g-s-3) var(--g-s-4);
+			/* #3561 (Mockup `.mr`): seitlich 20 px wie im Mockup. */
+			padding: var(--g-s-3) var(--g-s-5);
+		}
+		/* #3561 (Mockup `.why`): am Handy Zeilenhöhe 1,5 und 4 px Abstand nach oben; 1,4 bei 1280 (AC-4 #2913) bleibt. */
+		.wt-why {
+			line-height: 1.5;
+			margin-top: var(--g-s-1);
 		}
 		.wt-mitte,
 		.wt-act {

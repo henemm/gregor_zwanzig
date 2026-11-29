@@ -436,5 +436,10 @@
 		.wsw-legende {
 			padding-inline: var(--g-s-3);
 		}
+		/* #3561: Einstellungszeilen fluchten am Handy mit dem Zwischentitel (12 px). Spezifität
+		   `.wsw.svelte-… [data-slot]` (0,3,0) schlägt die Handy-Regel `.ez.svelte-…` (0,2,0) der Einstellungszeile. */
+		.wsw :global([data-slot='einstellungszeile']) {
+			padding-inline: var(--g-s-3);
+		}
 	}
 </style>
