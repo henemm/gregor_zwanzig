@@ -58,7 +58,7 @@
 	.umbau-hinweis {
 		margin: 0 0 12px;
 		padding: 8px 12px;
-		border-left: 3px solid var(--g-accent, #2563eb);
+		border-left: 3px solid var(--g-accent);
 		font-size: 14px;
 		color: var(--g-ink);
 	}

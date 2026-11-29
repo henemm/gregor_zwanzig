@@ -8,6 +8,10 @@
 // bzw. Dark-Block). Der Indikator ist ein fixes Overlay: Grund ist die Seite (--g-paper) oder
 // eine Karte darunter (--g-surface-1/-2) — alle drei werden geprueft.
 //
+// Issue #2904 F009: die Uhrzeit (.save-time) traegt eine eigene Farbe (und ggf. eigene Deckkraft)
+// und wird darum separat gegen die Idle-Flaechen gerechnet. F011: das Hell-Aussehen des
+// Ruhezustands ist gepinnt (Start = --g-ok-fg/--g-ok-bg, Ende = --g-ink-3 auf transparent, Deckkraft 1).
+//
 //   cd frontend && node --import ./test-lib-loader.mjs --experimental-strip-types \
 //     --experimental-test-module-mocks --test src/lib/__tests__/speicheranzeige_ruhe_kontrast.test.ts
 import { test, describe } from 'node:test';
@@ -129,5 +133,56 @@ describe('#2400/#880: Speicheranzeige — Ruhezustand tritt zurueck, Text bleibt
 			const schriftAnders = farbe(ende.color, modus).join() !== farbe(IDLE.color, modus).join();
 			assert.ok(flaecheWeg || schriftAnders || ende.opacity < IDLE.opacity, `${modus}: Endbild = Startbild`);
 		}
+	});
+});
+
+// Issue #2904 F009: Uhrzeit im Ruhezustand. Eigene color der .save-time-Regel ueberschreibt die
+// geerbte (auch die des Keyframe-Endbilds); eine eigene opacity multipliziert sich mit der des
+// Indikators (Schrift zuerst auf der Indikator-Flaeche, dann die Gruppe ueber dem Grund).
+const SAVE_TIME = regel(/\.save-time\s*\{/);
+function uhrzeitKontrast(b: Bild, grund: string, modus: Modus): number {
+	const g = farbe(`var(${grund})`, modus);
+	const zeit = { color: decl(SAVE_TIME, 'color') ?? b.color, opacity: +(decl(SAVE_TIME, 'opacity') ?? 1) };
+	const innen = ueber(farbe(b.background, modus), g);
+	const schrift = farbe(zeit.color, modus);
+	assert.equal(schrift[3], 1, 'Uhrzeit-Schrift nicht deckend');
+	const schriftAufFlaeche = ueber(schrift, innen, zeit.opacity);
+	return kontrast(ueber(schriftAufFlaeche, g, b.opacity), ueber(innen, g, b.opacity));
+}
+
+describe('#2904 F009: Uhrzeit (.save-time) im Ruhezustand >= 4,5:1', () => {
+	const idle: Record<string, () => Bild> = {
+		'idle (frisch gespeichert)': () => IDLE,
+		'idle (Endbild nach 3 s)': ruheEndbild
+	};
+	for (const [name, bild] of Object.entries(idle)) {
+		for (const modus of ['hell', 'dunkel'] as Modus[]) {
+			test(`Uhrzeit ${name} — ${modus}`, () => {
+				for (const grund of GRUENDE) {
+					const k = uhrzeitKontrast(bild(), grund, modus);
+					assert.ok(k >= MIN, `Uhrzeit ${name}/${modus} auf ${grund}: ${k.toFixed(2)}:1 < ${MIN}:1`);
+				}
+			});
+		}
+	}
+});
+
+// Issue #2904 F011: Hell-Aussehen des Ruhezustands gepinnt — Vergleich der aufgeloesten Farben,
+// nicht des Quelltexts (ein anderer Token mit gleichem Wert bleibt erlaubt).
+describe('#2904 F011: Ruhezustand hell — Start ok-fg/ok-bg, Ende ink-3 auf transparent, Deckkraft 1', () => {
+	const hell = (w: string) => farbe(w, 'hell');
+	test('Startbild = --g-ok-fg auf --g-ok-bg', () => {
+		assert.deepEqual(hell(IDLE.color), hell('var(--g-ok-fg)'));
+		assert.deepEqual(hell(IDLE.background), hell('var(--g-ok-bg)'));
+	});
+	test('Endbild = --g-ink-3 auf transparenter Flaeche', () => {
+		const ende = ruheEndbild();
+		assert.deepEqual(hell(ende.color), hell('var(--g-ink-3)'));
+		assert.equal(hell(ende.background)[3], 0, `Endbild-Flaeche nicht transparent: ${ende.background}`);
+	});
+	test('keine Abblendung: Indikator und Keyframe-Endbild mit Deckkraft 1', () => {
+		assert.equal(+(decl(regel(/\.save-indicator\s*\{/), 'opacity') ?? 1), 1, 'Indikator-Grundregel');
+		assert.equal(IDLE.opacity, 1, 'Idle-Regel');
+		assert.equal(ruheEndbild().opacity, 1, 'Keyframe-Endbild gz-save-fade');
 	});
 });

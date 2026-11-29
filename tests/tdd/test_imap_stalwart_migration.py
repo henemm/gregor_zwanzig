@@ -10,7 +10,6 @@ and PASS after the fix.
 
 from pathlib import Path
 
-import pytest
 
 PROJECT_ROOT = Path(__file__).parent.parent.parent
 
@@ -21,7 +20,6 @@ class TestNoHardcodedGmail:
     AFFECTED_FILES = [
         ".claude/hooks/e2e_browser_test.py",
         ".claude/hooks/email_spec_validator.py",
-        ".claude/tools/output_validator.py",
         "tests/tdd/test_html_email.py",
         "tests/e2e/test_e2e_story3_reports.py",
         "tests/e2e/test_e2e_friendly_format_config.py",
@@ -35,8 +33,9 @@ class TestNoHardcodedGmail:
     # entfernt (Batch 4, Rot-Triage #1211b, Bundle 5): alle vier iterierten ueber
     # AFFECTED_FILES inkl. "tests/tdd/test_html_email.py", das laengst geloescht
     # ist -> FileNotFoundError statt echter Pruefung. Der einzige verbleibende,
-    # tatsaechlich echte Befund (Gmail-Default in output_validator.py) ist in
-    # test_output_validator_no_gmail_default unten erhalten (xfail #1309).
+    # tatsaechlich echte Befund (Gmail-Default in .claude/tools/output_validator.py)
+    # ist mit #1309 erledigt: das ungenutzte Werkzeug wurde geloescht; der Waechter
+    # test_no_gmail_imap_in_claude_hooks_and_tools unten bleibt scharf.
 
     def test_e2e_friendly_format_uses_correct_env_vars(self):
         """
@@ -66,14 +65,27 @@ class TestNoHardcodedGmail:
             "e2e_browser_test.py still has hardcoded Gmail IMAP"
         )
 
-    @pytest.mark.xfail(reason="#1309: output_validator.py:106 defaultet noch auf imap.gmail.com (Stalwart-Migration uebersehen)", strict=False)
-    def test_output_validator_no_gmail_default(self):
+    def test_no_gmail_imap_in_claude_hooks_and_tools(self):
         """
-        GIVEN: output_validator.py
-        WHEN: reading its IMAP fallback config
-        THEN: should not default to imap.gmail.com
+        #1309: output_validator.py (Gmail-Default) geloescht, Waechter bleibt.
+
+        GIVEN: alle Textdateien in .claude/hooks/ und .claude/tools/ (nicht nur *.py —
+               auch Shell-Skripte wie gz-workspace; __pycache__ und Binaerdateien uebersprungen)
+        WHEN: nach dem alten IMAP-Host gesucht wird
+        THEN: keine Datei enthaelt imap.gmail.com (Postfach ist Stalwart)
         """
-        content = self._read(".claude/tools/output_validator.py")
-        assert "imap.gmail.com" not in content, (
-            "output_validator.py still defaults to imap.gmail.com"
-        )
+        dateien = [
+            p
+            for ordner in (".claude/hooks", ".claude/tools")
+            for p in sorted((PROJECT_ROOT / ordner).rglob("*"))
+            if p.is_file() and "__pycache__" not in p.parts
+        ]
+        assert dateien, "keine Werkzeug-Dateien gefunden — Pfade pruefen"
+        treffer = []
+        for p in dateien:
+            roh = p.read_bytes()
+            if b"\0" in roh:
+                continue  # Binaerdatei
+            if b"imap.gmail.com" in roh:
+                treffer.append(str(p.relative_to(PROJECT_ROOT)))
+        assert treffer == [], f"imap.gmail.com noch in: {treffer}"
