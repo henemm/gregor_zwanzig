@@ -1,0 +1,101 @@
+{
+  "verified_commit": "f62bf0ffaf4951f318a0181b19f5a6041a9dcd71",
+  "findings": [
+    {
+      "ac": "REGRESSION-MAIL-DE",
+      "status": "PASS",
+      "url": "/api/scheduler/trips/<id>/send, /compare-presets/<id>/send",
+      "evidence": "staging_mail_pruefen.py --typ beide (de): Trip GZM 292102-774f1acf briefing_mail_validator Exit 0, Orts-Vergleich email_spec_validator Exit 0, Werkzeug Exit 0, Wegwerf-Nutzer geloescht",
+      "workflow": "fix-3556-alarm-schwellen-puffer"
+    },
+    {
+      "ac": "REGRESSION-MAIL-EN",
+      "status": "PASS",
+      "url": "/api/scheduler/trips/<id>/send, /compare-presets/<id>/send",
+      "evidence": "staging_mail_pruefen.py --typ beide --lang en: Trip GZM 292103-f9d501f0 Validator Exit 0, Vergleich Validator Exit 0, Werkzeug Exit 0",
+      "workflow": "fix-3556-alarm-schwellen-puffer"
+    },
+    {
+      "ac": "REGRESSION-RADAR-ALARM",
+      "status": "PASS",
+      "url": "send_gate_test_mails.py --only radar",
+      "evidence": "aus Staging-Checkout: de Token 0b4231ae radar_alert_mail_validator --lang de Exit 0; en Token 65cfc257 an +en@ radar_alert_mail_validator --lang en --to-contains +en@ Exit 0",
+      "workflow": "fix-3556-alarm-schwellen-puffer"
+    },
+    {
+      "ac": "REGRESSION-KURZKANAELE",
+      "status": "PASS",
+      "url": "/api/briefings/<id>/send?kind=route&channel=sms|premium_sms",
+      "evidence": "staging_kanal_pruefen.py --kanal beide --lang de Exit 0 und --lang en Exit 0: SMS und Premium-SMS aus Staging-Mitschrift, kanal_validator Exit 0 je Kanal und Sprache",
+      "workflow": "fix-3556-alarm-schwellen-puffer"
+    },
+    {
+      "ac": "TELEGRAM-LIVE",
+      "status": "PASS",
+      "url": "staging_telegram_live.py",
+      "evidence": "Lauf 3, von der koordinierenden Sitzung gefahren (PATH=$HOME/.local/bin:$PATH, kein paralleler Live-Lauf): passed=10 skipped=0 failures=0 errors=0, Nachweis .claude/e2e_telegram_live/f62bf0ffaf4951f318a0181b19f5a6041a9dcd71.json. Laeufe 1 und 2 (diese Sitzung) je 9/10, rot nur test_ac3 (paralleler Lauf bzw. ohne PATH-Zusatz)",
+      "workflow": "fix-3556-alarm-schwellen-puffer"
+    },
+    {
+      "ac": "AC-9",
+      "status": "PASS",
+      "url": "/api/briefings/<id>/test-alert?kind=route",
+      "evidence": "Test-Alarm (Produktfunktion #3441, Beispielwerte, keine Wetterdaten veraendert) an Wegwerf-Nutzer u-58a82d7b mit Niederschlag-Regel (delta 4.5 mm), echt zugestellt: Staging-Mitschrift SMS und Premium-SMS de und en je '[TEST] S1 Seg 1: R0->5.4' (Dezimalpunkt, DE=EN; glatter Wert 0 ohne .0 wie sms_format 3.4h). Alarm-Mail deviation-alert de 'Niedersch 0,0 mm -> 5,4 mm', en 'Precip 0.0 mm -> 5.4 mm'",
+      "workflow": "fix-3556-alarm-schwellen-puffer"
+    },
+    {
+      "ac": "AC-9-Telegram-Kurzform",
+      "status": "SKIP",
+      "url": "-",
+      "evidence": "Grenze: Wegwerf-Nutzer ohne verbundenen Telegram-Chat, Kurzform nicht auf Staging gemessen; Token-Bau ist derselbe render_sms-Text, belegt durch Renderer-Tests in test_fix_3556_alarm_schwellen_puffer.py (gruen bei HEAD)",
+      "workflow": "fix-3556-alarm-schwellen-puffer"
+    },
+    {
+      "ac": "AC-10",
+      "status": "PASS",
+      "url": "/api/briefings/<id>/test-alert?kind=route",
+      "evidence": "Test-Alarm Rueckfall Boeen (Wegwerf-Nutzer u-0f0f2f78): SMS und Premium-SMS de/en '[TEST] S1 Seg 1: G40->100' ganzzahlig wie bisher",
+      "workflow": "fix-3556-alarm-schwellen-puffer"
+    },
+    {
+      "ac": "AC-12",
+      "status": "SKIP",
+      "url": "/api/briefings/<id>/test-alert?kind=route",
+      "evidence": "Grenze: auf Staging entsteht keine Stundenzeile, weil Anker- und Frischreihe der echten Wetterdaten minutengleich sind (Test-Alarm-Mail ohne Stundenblock). Ueberschrift 'Stunden (vorher -> jetzt)'/'Hours (before -> now)' und DE-Komma belegt durch Renderer-Tests test_alert_hour_rows.py und test_fix_3556 (144 passed bei HEAD f62bf0f)",
+      "workflow": "fix-3556-alarm-schwellen-puffer"
+    },
+    {
+      "ac": "AC-14",
+      "status": "SKIP",
+      "url": "-",
+      "evidence": "Grenze: Pendelfolge 4,0 -> 5,0 -> 4,95 mm auf Staging nicht herstellbar, echte Wetterdaten nicht steuerbar; keine Ersatzkonstruktion. Belegt durch Kern-Tests ueber Engine- und Trip-Versandpfad in tests/tdd/test_fix_3556_alarm_schwellen_puffer.py (gruen bei HEAD). Token-Form mit Dezimalstelle auf Staging belegt (AC-9)",
+      "workflow": "fix-3556-alarm-schwellen-puffer"
+    },
+    {
+      "ac": "AC-1..AC-8, AC-11, AC-13",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "Kern-/Renderer-Tests bei HEAD f62bf0f: test_fix_3556_alarm_schwellen_puffer.py, test_alert_hour_rows.py, test_alarm_folgt_ampel_stufenwechsel.py 144 passed; AC-13 zusaetzlich durch gruene Briefing-/Vergleich-Validatoren de/en auf Staging",
+      "workflow": "fix-3556-alarm-schwellen-puffer"
+    }
+  ],
+  "verified_at": "2026-11-29T21:37:40.528876+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: #3556 auf Staging f62bf0f: Trip/Compare-Mail de+en, Radar de+en, SMS/Premium de+en, Telegram-Live 10/10 gruen; Alarm-Token R0->5.4 echt zugestellt (AC-9), G40->100 (AC-10); AC-12-Stundenzeilen, AC-14-Pendelfolge, Telegram-Kurzform auf Staging nicht herstellbar, per Kern-Tests belegt",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "fix-3556-alarm-schwellen-puffer": {
+      "verdict": "VERIFIED: #3556 auf Staging f62bf0f: Trip/Compare-Mail de+en, Radar de+en, SMS/Premium de+en, Telegram-Live 10/10 gruen; Alarm-Token R0->5.4 echt zugestellt (AC-9), G40->100 (AC-10); AC-12-Stundenzeilen, AC-14-Pendelfolge, Telegram-Kurzform auf Staging nicht herstellbar, per Kern-Tests belegt",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-11-29T21:37:40.528876+00:00"
+    }
+  }
+}
