@@ -524,8 +524,9 @@ def test_ac4_zweiter_lauf_aendert_nichts(fake, capsys):
     assert _lauf(mod, server, env) == 0
     assert server.zustand() == vorher
     d = _seed_daten(server)
-    # #3327: zweiter Trip = archivierter Kuestenpfad-Probelauf.
-    assert (len(d["trips"]), len(d["compare"]), len(d["locations"]), len(d["presets"])) == (2, 1, 3, 1)
+    # #3327: zweiter Trip = archivierter Kuestenpfad-Probelauf; #2244: dritter =
+    # Alarm-Pruef-Trip.
+    assert (len(d["trips"]), len(d["compare"]), len(d["locations"]), len(d["presets"])) == (3, 1, 3, 1)
 
 
 def _datenschreiber(server):
@@ -1430,6 +1431,9 @@ def test_3154_f003_gespeicherte_tabelle_mit_abwahl_und_zusatzschluessel(fake, ca
 ARCHIV_ID = "gz2967-archiv-kuestenpfad"
 ARCHIV_NAME = "Küstenpfad Probelauf"
 GR221_ID = "gz2967-gr221-mallorca"
+# #2244 (AC-10): dritter Seed-Trip, aktiv (Etappen heute/morgen), eigener Test
+# tests/tdd/test_staging_pruefkonto_alarm_trip.py.
+ALARM_ID = "gz2244-alarm-pruef"
 HEUTE = "2026-11-24"
 
 
@@ -1575,10 +1579,10 @@ def test_3327_ac5_archiv_trip_faellt_aus_trip_liste_und_briefing_auswahl(fake, t
                                             encoding="utf-8")
     aktiv = {t.id for t in loader.load_all_trips(PRUEF["user"])}
     alle = {t.id for t in loader.load_all_trips(PRUEF["user"], include_archived=True)}
-    assert alle == {GR221_ID, ARCHIV_ID}
-    assert aktiv == {GR221_ID}
+    assert alle == {GR221_ID, ARCHIV_ID, ALARM_ID}
+    assert aktiv == {GR221_ID, ALARM_ID}
     trip_liste = [t["id"] for t in daten.values() if t.get("archived_at") is None]
-    assert trip_liste == [GR221_ID]
+    assert sorted(trip_liste) == sorted([GR221_ID, ALARM_ID])
 
 
 def test_3327_archiv_trip_nur_im_pruefkonto(fake):

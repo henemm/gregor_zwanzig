@@ -16,11 +16,13 @@ import logging
 import os
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from typing import Any
+
+from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from api.fehler import kontingent_erschoepft
+from api.fehler import api_fehler, kontingent_erschoepft
 from app.config import Settings
 from i18n import resolve_user_lang, t
 from output.channels.base import ChannelBlockedError, OutputConfigError, OutputError
@@ -306,3 +308,25 @@ def sms_seed_daily_usage(body: _SeedDailyUsage):
     return sms_daily_limit.seed_daily_usage(
         body.user_id, body.sms, body.premium_sms, datetime.now(timezone.utc)
     )
+
+
+@router.post("/api/_internal/staging/weather-anchor")
+def staging_weather_anchor(user_id: str = Query(...), body: Any = Body(default=None)):
+    """Staging-Testwerkzeug (Issue #2244): Wetter-Anker = frisch - Delta fuer
+    einen Trip bzw. einen Vergleichsort setzen. ``user_id`` kommt vom Go-Proxy
+    aus der Sitzung; Nutzerfelder im Rumpf werden ignoriert. Ausserhalb von
+    exakt ``GZ_ENV == "staging"`` 404 -- zur Anfragezeit ausgewertet. Der Rumpf
+    wird bewusst roh angenommen, damit Validierungsfehler als 400 mit
+    Fehlerkennung statt als 422 antworten."""
+    if os.environ.get("GZ_ENV") != "staging":
+        raise HTTPException(status_code=404, detail="Not Found")
+    from services.staging_weather_anchor import AnkerFehler, set_weather_anchor
+
+    rumpf = body if isinstance(body, dict) else {}
+    try:
+        return set_weather_anchor(
+            user_id, rumpf.get("surface"), rumpf.get("entity_id"),
+            rumpf.get("location_id"), rumpf.get("deltas"), rumpf.get("reset", True),
+        )
+    except AnkerFehler as fehler:
+        raise api_fehler(fehler.status, fehler.code, user_id, **fehler.params) from None
