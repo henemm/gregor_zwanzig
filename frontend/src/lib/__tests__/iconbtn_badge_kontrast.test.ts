@@ -75,7 +75,7 @@ function kontrast(a: Rgba, b: Rgba): number {
 	return (h + 0.05) / (d + 0.05);
 }
 
-/** style-Attribut des gerenderten Badge-<span> (einziges <span> im IconBtn außer dem Icon-SVG). */
+/** style-Attribut des gerenderten Badge-<span> (erkannt am Inhalt „3“). */
 function badgeStil(): Record<string, string> {
 	const html: string = render(IconBtn, { props: { kind: 'menu', label: 'Menü', badge: 3 } }).body;
 	const span = html.match(/<span\b[^>]*\bstyle="([^"]*)"[^>]*>\s*3\s*<\/span>/);
@@ -89,13 +89,22 @@ function badgeStil(): Record<string, string> {
 }
 
 describe('#2904 F006: IconBtn-Badge — Schrift auf Fläche >= 4,5:1 (gerendert, hell und dunkel)', () => {
-	const stil = badgeStil();
+	// Adversary F001: badgeStil() laeuft IN jedem test() — fehlt der Badge, ist das ein echter
+	// Testfehler (im describe-Koerper meldete Node nur einen Ladefehler bei Exit 0).
 	test('Badge setzt eigene Fläche und eigene Schriftfarbe', () => {
+		const stil = badgeStil();
 		assert.ok(stil.background, `kein background am Badge: ${JSON.stringify(stil)}`);
 		assert.ok(stil.color, `keine color am Badge: ${JSON.stringify(stil)}`);
 	});
+	// Adversary F002: eine eigene Deckkraft liesse den unbekannten Grund durchscheinen —
+	// das Badge bleibt voll deckend.
+	test('Badge ist nicht abgeblendet (opacity 1)', () => {
+		const stil = badgeStil();
+		assert.equal(+(stil.opacity ?? 1), 1, `Badge-opacity ${stil.opacity}`);
+	});
 	for (const modus of ['hell', 'dunkel'] as Modus[]) {
 		test(`Badge-Kontrast — ${modus}`, () => {
+			const stil = badgeStil();
 			const flaeche = farbe(stil.background, modus);
 			const schrift = farbe(stil.color, modus);
 			assert.equal(flaeche[3], 1, `${modus}: Badge-Fläche nicht deckend`);

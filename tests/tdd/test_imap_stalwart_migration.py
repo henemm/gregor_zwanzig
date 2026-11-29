@@ -69,19 +69,23 @@ class TestNoHardcodedGmail:
         """
         #1309: output_validator.py (Gmail-Default) geloescht, Waechter bleibt.
 
-        GIVEN: alle *.py in .claude/hooks/ und .claude/tools/
+        GIVEN: alle Textdateien in .claude/hooks/ und .claude/tools/ (nicht nur *.py —
+               auch Shell-Skripte wie gz-workspace; __pycache__ und Binaerdateien uebersprungen)
         WHEN: nach dem alten IMAP-Host gesucht wird
         THEN: keine Datei enthaelt imap.gmail.com (Postfach ist Stalwart)
         """
         dateien = [
             p
             for ordner in (".claude/hooks", ".claude/tools")
-            for p in sorted((PROJECT_ROOT / ordner).rglob("*.py"))
+            for p in sorted((PROJECT_ROOT / ordner).rglob("*"))
+            if p.is_file() and "__pycache__" not in p.parts
         ]
         assert dateien, "keine Werkzeug-Dateien gefunden — Pfade pruefen"
-        treffer = [
-            str(p.relative_to(PROJECT_ROOT))
-            for p in dateien
-            if "imap.gmail.com" in p.read_text(encoding="utf-8", errors="replace")
-        ]
+        treffer = []
+        for p in dateien:
+            roh = p.read_bytes()
+            if b"\0" in roh:
+                continue  # Binaerdatei
+            if b"imap.gmail.com" in roh:
+                treffer.append(str(p.relative_to(PROJECT_ROOT)))
         assert treffer == [], f"imap.gmail.com noch in: {treffer}"
