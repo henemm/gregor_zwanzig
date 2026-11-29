@@ -1,0 +1,52 @@
+{
+  "verified_commit": "008a33510ef97408380983585e65dddf5aa11ed3",
+  "findings": [
+    {
+      "ac": "SMOKE",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Staging steht auf 008a33510 (Ziel-Commit), ROOT 200, HEALTH 200, python_core ok",
+      "workflow": "fix-3481-kanal-anker"
+    },
+    {
+      "ac": "REGRESSION-TRIP-MAIL-DE",
+      "status": "PASS",
+      "url": "staging_mail_pruefen --typ trip",
+      "evidence": "Wegwerf-Nutzer, Trip-Briefing echt zugestellt, briefing_mail_validator Exit 0 (GZM 291409-0e38eeb6)",
+      "workflow": "fix-3481-kanal-anker"
+    },
+    {
+      "ac": "REGRESSION-TRIP-MAIL-EN",
+      "status": "PASS",
+      "url": "staging_mail_pruefen --typ trip --lang en",
+      "evidence": "Nutzer en, Trip-Briefing echt zugestellt, Validator Exit 0 (GZM 291410-d898df01)",
+      "workflow": "fix-3481-kanal-anker"
+    },
+    {
+      "ac": "AC-1..AC-10",
+      "status": "PASS",
+      "url": "core",
+      "evidence": "Auswahl der Alarm-Vergleichsbasis ist auf Staging nicht deterministisch herstellbar (braucht Briefing-Anker + juengeren Kanal-Merker zur Wanduhr); belegt durch 16 Kern-Tests mit echten Dateien inkl. Produktivpfad check_all_trips (Footer-Referenzzeit) und Zwei-Nutzer-Isolation; CI 6/6 gruen; Adversary VERIFIED",
+      "workflow": "fix-3481-kanal-anker"
+    }
+  ],
+  "verified_at": "2026-11-29T14:10:32.239846+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging auf Ziel-Commit, Trip-Mail DE/EN zugestellt und validiert; Alarm-Basis per Kern-Tests belegt",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "fix-3481-kanal-anker": {
+      "verdict": "VERIFIED: Staging auf Ziel-Commit, Trip-Mail DE/EN zugestellt und validiert; Alarm-Basis per Kern-Tests belegt",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-11-29T14:10:32.239846+00:00"
+    }
+  }
+}
