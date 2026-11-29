@@ -1,0 +1,127 @@
+"""TDD RED -- Alarm-Pruef-Trip im Seed-Skript des Staging-Pruefkontos (Issue #2244, AC-10).
+
+SPEC: docs/specs/modules/feat_2244_staging_wetter_anker.md (AC-10)
+
+Kern-Schicht, kein Netz: ``scripts/staging_pruefkonto_mockupdaten.py`` laeuft wie
+in tests/tdd/test_staging_pruefkonto_mockupdaten.py mit ``main(argv,
+transport=...)`` gegen denselben zustandsbehafteten Fake der Go-Routen (von
+dort importiert, damit es EIN Abbild des Go-Vertrags bleibt).
+
+Festgelegte Aufrufschnittstelle (Tech-Lead-Entscheidung in RED): das Laufdatum
+ist wie der Transport ein injizierbarer Rand -- ``main(argv, *, transport=None,
+heute: date | None = None)``; ohne Angabe gilt der heutige Tag. Nur so laesst
+sich "Etappen heute und morgen relativ zum Laufdatum" und "zweiter Lauf an
+einem spaeteren Tag" ohne eingefrorene Systemuhr pruefen.
+
+RED heute: ``main`` kennt ``heute`` nicht, und der Seed legt keinen Trip mit
+Etappen heute/morgen an.
+
+Ausfuehren:
+  uv run pytest tests/tdd/test_staging_pruefkonto_alarm_trip.py -v
+"""
+from __future__ import annotations
+
+import copy
+import inspect
+from datetime import date, timedelta
+
+import pytest
+
+from tests.tdd.test_staging_pruefkonto_mockupdaten import (  # noqa: F401 -- fake ist eine Fixture
+    PRUEF,
+    _modul,
+    fake,
+)
+
+GR221_ID = "gz2967-gr221-mallorca"
+ARCHIV_ID = "gz2967-archiv-kuestenpfad"
+TAG = date(2026, 12, 3)  # fixiertes Laufdatum, bewusst nicht der echte heutige Tag
+
+
+def _lauf_am(mod, server, env, tag: date) -> int:
+    if "heute" not in inspect.signature(mod.main).parameters:
+        pytest.fail("AC-10: main(argv, *, transport, heute) -- injizierbares Laufdatum fehlt.")
+    return mod.main(["--env-datei", str(env)], transport=server.transport(), heute=tag)
+
+
+def _daten(server) -> dict:
+    return server.konten[PRUEF["user"]]["daten"]
+
+
+def _alarm_trips(server) -> dict[str, dict]:
+    """Alle Trips des Pruefkontos ausser den bisherigen Seed-Trips."""
+    return {tid: t for tid, t in _daten(server)["trips"].items() if tid not in (GR221_ID, ARCHIV_ID)}
+
+
+def _tage(trip: dict) -> list[str]:
+    return sorted(e["date"] for e in trip.get("stages") or [])
+
+
+def _muensterland(server) -> dict:
+    treffer = [v for v in _daten(server)["compare"].values() if v.get("name") == "Münsterland"]
+    assert len(treffer) == 1, f"Fixtur-Schutz: genau ein Preset Münsterland erwartet, war {treffer}"
+    return copy.deepcopy(treffer[0])
+
+
+def test_ac10_seed_legt_alarm_pruef_trip_mit_etappen_heute_und_morgen_an(fake):
+    """AC-10: GIVEN das Pruefkonto und Laufdatum D / WHEN das Seed-Skript laeuft /
+    THEN existiert genau ein Alarm-Pruef-Trip mit Etappen an D und D+1, jede
+    mit mindestens zwei Wegpunkten (sonst entstehen keine Segmente und der
+    Anker-Endpunkt haette nichts abzurufen), weder archiviert noch pausiert."""
+    mod = _modul()
+    server, env = fake
+    assert _lauf_am(mod, server, env, TAG) == 0
+
+    alarm = _alarm_trips(server)
+    assert len(alarm) == 1, f"AC-10: genau ein Alarm-Pruef-Trip erwartet, gefunden {sorted(alarm)}"
+    trip = next(iter(alarm.values()))
+    assert _tage(trip) == [TAG.isoformat(), (TAG + timedelta(days=1)).isoformat()], (
+        f"AC-10: Etappen muessen heute und morgen relativ zum Laufdatum liegen, waren {_tage(trip)}"
+    )
+    for etappe in trip["stages"]:
+        assert len(etappe.get("waypoints") or []) >= 2, f"AC-10: Etappe ohne zwei Wegpunkte: {etappe}"
+    assert not trip.get("archived_at") and not trip.get("paused_at"), (
+        f"AC-10: der Alarm-Pruef-Trip darf nicht stillgelegt sein: {trip}"
+    )
+
+
+def test_ac10_zweiter_lauf_am_selben_tag_aendert_nichts(fake):
+    """AC-10 (Idempotenz): GIVEN ein Seed-Lauf an D / WHEN derselbe Lauf an D
+    erneut ausgefuehrt wird / THEN bleibt der gesamte Kontostand identisch, ohne
+    zweiten Alarm-Pruef-Trip."""
+    mod = _modul()
+    server, env = fake
+    assert _lauf_am(mod, server, env, TAG) == 0
+    assert len(_alarm_trips(server)) == 1, "Fixtur-Schutz: der erste Lauf muss den Alarm-Pruef-Trip anlegen"
+    vorher = server.zustand(PRUEF["user"])
+
+    assert _lauf_am(mod, server, env, TAG) == 0
+
+    assert server.zustand(PRUEF["user"]) == vorher, "AC-10: zweiter Lauf am selben Tag hat Daten veraendert"
+
+
+def test_ac10_lauf_an_spaeterem_tag_frischt_auf_ohne_duplikate_und_laesst_bestand(fake):
+    """AC-10: GIVEN ein Seed-Lauf an D / WHEN das Skript an D+5 erneut laeuft /
+    THEN traegt DERSELBE Alarm-Pruef-Trip jetzt Etappen an D+5 und D+6 (keine
+    alten Tage, kein Duplikat), und Trip ``gz2967-gr221-mallorca`` sowie Preset
+    „Münsterland" sind unveraendert."""
+    mod = _modul()
+    server, env = fake
+    assert _lauf_am(mod, server, env, TAG) == 0
+    erst = _alarm_trips(server)
+    assert len(erst) == 1, f"Fixtur-Schutz: erster Lauf ohne Alarm-Pruef-Trip ({sorted(erst)})"
+    gr221_vorher = copy.deepcopy(_daten(server)["trips"][GR221_ID])
+    muenster_vorher = _muensterland(server)
+    trip_ids_vorher = set(_daten(server)["trips"])
+
+    spaeter = TAG + timedelta(days=5)
+    assert _lauf_am(mod, server, env, spaeter) == 0
+
+    zweit = _alarm_trips(server)
+    assert set(zweit) == set(erst), f"AC-10: Duplikat/anderer Trip statt Auffrischen: {sorted(zweit)}"
+    assert set(_daten(server)["trips"]) == trip_ids_vorher, "AC-10: Trip-Bestand hat sich veraendert"
+    assert _tage(next(iter(zweit.values()))) == [spaeter.isoformat(), (spaeter + timedelta(days=1)).isoformat()], (
+        f"AC-10: Etappen nicht auf das neue Laufdatum aufgefrischt: {_tage(next(iter(zweit.values())))}"
+    )
+    assert _daten(server)["trips"][GR221_ID] == gr221_vorher, "AC-10: Trip gz2967-gr221-mallorca veraendert"
+    assert _muensterland(server) == muenster_vorher, "AC-10: Preset Münsterland veraendert"
