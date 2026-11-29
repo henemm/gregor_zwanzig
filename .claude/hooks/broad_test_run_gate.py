@@ -122,7 +122,9 @@ _TEST_FILE_RE = re.compile(r"[^\s]+\.py(?:::[^\s]*)?$")
 _IFS_RE = re.compile(r"\$\{IFS\}|\$IFS(?![A-Za-z0-9_])")
 _HIDDEN_ARGS_RE = re.compile(r"(?<![\w-])--env-file\b|\bPYTEST_ADDOPTS\b")
 
-_NESTED_SHELL_RE = re.compile(r"\b(?:ba|z|da|k)?sh\s+-c\b|\beval\b")
+_NESTED_SHELL_RE = re.compile(
+    r"\b(?:ba|z|da|k)?sh\s+(?:--?[\w-]+\s+)*-[a-z]*c\b|\beval\b"
+    r"|\b(?:ssh|watch)\s|\b(?:su|script)\s(?:.*\s)?-[a-z]*c\b")
 
 
 def _tokens(command: str) -> list[str] | None:
@@ -211,6 +213,23 @@ def _nearest_non_flag_predecessor(tokens: list[str], index: int) -> "str | None"
     return None
 
 
+_PAKET_OPTIONEN = {"--with", "--from", "--with-editable"}
+
+
+def _launcher_davor(tokens: list[str], index: int) -> bool:
+    """Steht im selben Segment vor `index` ein Prozess-Launcher oder Python?"""
+    j = index - 1
+    while j >= 0:
+        tok = tokens[j]
+        if tok in _SEGMENT_SEPARATORS or _is_separator(tok):
+            return False
+        base = _basename(tok)
+        if base in _LAUNCHER_COMMANDS or base == "uv" or _PYTHON_LAUNCHER_RE.match(base):
+            return True
+        j -= 1
+    return False
+
+
 def _pytest_invocations(tokens: list[str]) -> list[int]:
     """Indizes, an denen ein pytest-Lauf beginnt.
 
@@ -240,18 +259,18 @@ def _pytest_invocations(tokens: list[str]) -> list[int]:
         if _GLUED_MODULE_RE.match(tok):
             # #2856: ``python -mpytest`` -- nur hinter einem Python-Interpreter
             # (``git commit -mpytest`` ist eine Commit-Nachricht).
-            vorgaenger = _nearest_non_flag_predecessor(tokens, i)
-            if vorgaenger is not None and _PYTHON_LAUNCHER_RE.match(_basename(vorgaenger)):
+            if _launcher_davor(tokens, i):
                 hits.append(i)
             continue
         if not _is_pytest_token(tok):
             continue
+        if i > 0 and tokens[i - 1] in _PAKET_OPTIONEN:
+            continue  # #2856: ``uv run --with pytest ...`` -- Paketname, kein Aufruf
         if i > 0 and tokens[i - 1].startswith("-"):
-            launcher = _nearest_non_flag_predecessor(tokens, i)
-            launcher_base = _basename(launcher) if launcher is not None else None
-            if launcher_base in _LAUNCHER_COMMANDS or (
-                launcher_base is not None and _PYTHON_LAUNCHER_RE.match(launcher_base)
-            ):
+            # #2856: Flags MIT Wert vor pytest (``uv run --python 3.12 --frozen
+            # pytest``, ``python -X dev -m pytest``) verdecken den Launcher als
+            # direkten Vorgaenger -- deshalb das ganze Segment zurueck pruefen.
+            if _launcher_davor(tokens, i):
                 hits.append(i)
             continue
         predecessor = _nearest_non_flag_predecessor(tokens, i)
@@ -341,10 +360,33 @@ def _names_concrete_test_files(args: list[str]) -> bool:
             skip_value = False
             continue
         if a.startswith("-"):
-            skip_value = a in _VALUE_OPTIONS
+            skip_value = _nimmt_folgewert(a)
             continue
         positionen.append(a)
-    return bool(positionen) and all(_TEST_FILE_RE.match(p) for p in positionen)
+    return bool(positionen) and all(_ist_testdatei(p) for p in positionen)
+
+
+def _nimmt_folgewert(option: str) -> bool:
+    """Folgt der Wert dieser Option als naechstes Token?
+
+    Gebuendelte Kurzflags (``-xk foo``, ``-vp no:x``): die Buchstaben werden der
+    Reihe nach gelesen; die erste Wert-Option nimmt den Rest des Tokens, und nur
+    wenn sie der letzte Buchstabe ist, das naechste Token (#2856, Adversary F006).
+    """
+    if option in _VALUE_OPTIONS:
+        return True
+    if re.fullmatch(r"-[A-Za-z]{2,}", option):
+        for k, zeichen in enumerate(option[1:], start=1):
+            if "-" + zeichen in _VALUE_OPTIONS:
+                return k == len(option) - 1
+    return False
+
+
+def _ist_testdatei(arg: str) -> bool:
+    """Testdatei/Node-ID; ein Glob im Pfadteil (``tests/*.py``) zaehlt nicht --
+    die Shell macht daraus beliebig viele Dateien (#2856, Adversary F005)."""
+    pfad = arg.split("::", 1)[0]
+    return bool(_TEST_FILE_RE.match(arg)) and not re.search(r"[*?\[{]", pfad)
 
 
 def _has_safe_flag(args: list[str]) -> bool:

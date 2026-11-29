@@ -57,6 +57,31 @@ def _gate(befehl: str) -> int:
     "PYTEST_ADDOPTS=tests/ uv run pytest tests/a.py",
     "export PYTEST_ADDOPTS=tests/; uv run pytest tests/a.py",
     # Runner-Flags vor pytest
+    # Adversary F001/F002: Flags MIT Wert vor dem Aufruf
+    "uv run --with foo --frozen pytest",
+    "uv run --python 3.12 --frozen pytest",
+    "uv run --extra dev --no-sync pytest tests/",
+    "python -X dev -m pytest",
+    "uv run python -W error -m pytest tests/",
+    "python3 -X importtime -mpytest tests/",
+    "foo exec -q pytest tests/",
+    # Adversary F003: Shell mit gebuendelten Flags, ssh, su/script -c, watch
+    "bash -lc 'uv run pytest'",
+    "bash --login -c 'uv run pytest tests/'",
+    "zsh -ic 'pytest tests/'",
+    "ssh host 'uv run pytest'",
+    "su -c 'pytest'",
+    "script -q -c 'uv run pytest' /dev/null",
+    "watch 'uv run pytest'",
+    # Adversary F005: Globs im Pfadteil
+    "uv run pytest tests/*.py",
+    "uv run pytest tests/tdd/test_*.py",
+    "uv run pytest tests/{a,b}.py",
+    # Adversary F009-F011: IFS als einziges Trennzeichen, Anker, Kommentar
+    "uv${IFS}run${IFS}pytest",
+    "uv run pytest a.py.bak",
+    "uv run pytest a.py/",
+    "uv run pytest #tests/a.py",
     "uv run --frozen pytest tests/",
     "uv run --no-sync pytest",
     "uvx --quiet pytest tests/",
@@ -85,6 +110,18 @@ def test_umgehung_wird_blockiert(befehl):
     "grep -n pytest datei.txt",
     OFFLINE,
     OFFLINE + " > lauf.log 2>&1",
+    # Adversary F006: gebuendelte Kurzflags mit Wert
+    "uv run pytest -xk foo tests/a.py",
+    "uv run pytest -qk 'a and b' tests/a.py",
+    "uv run pytest -vp no:cacheprovider tests/a.py",
+    "uv run pytest -xn 2 tests/a.py",
+    "uv run pytest -rA tests/a.py",
+    "uv run pytest -kfoo tests/a.py",
+    # Adversary F007: Paketname
+    "uv run --with pytest python x.py",
+    # Node-ID mit Klammern ist kein Glob
+    "uv run pytest 'tests/a.py::test_x[p-1]'",
+    "uv run pytest --help",
 ])
 def test_legitimer_aufruf_bleibt_frei(befehl):
     assert _gate(befehl) == 0, befehl

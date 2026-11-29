@@ -43,6 +43,15 @@ weder Schutz noch pruefbare Tests in CI/Cloud) (#2856).
 
 **AC-6:** Given kein installiertes Plugin / When der Hook aufgerufen wird / Then liest er stdin selbst und entscheidet wie mit Plugin.
 
-## Bekannte Grenze
+## Adversary-Runde 1 (2026-11-29)
 
-Heredoc-Inhalte werden mitgeprueft (vorbestehend; `import pytest` in einem Heredoc blockt).
+Verdict BROKEN, alle relevanten Funde behoben und als Testfall verankert: Flags mit Wert vor dem
+Aufruf (`uv run --python 3.12 --frozen …`, `python -X dev -m …`), Shell mit gebuendelten Flags
+(`bash -lc`, `zsh -ic`, `bash --login -c`), `ssh`/`su -c`/`script -c`/`watch`, Globs im Pfadteil
+(`tests/*.py`), gebuendelte Kurzflags mit Wert (`-xk foo`, Regression), Paketname hinter `--with`.
+
+## Bekannte Grenzen
+
+- Heredoc-Inhalte werden mitgeprueft (vorbestehend; `import pytest` in einem Heredoc blockt).
+- Reine Textvorkommen ausserhalb von Such-Kommandos blocken (`pip install pytest`, `echo pytest`), vorbestehend, fail-closed.
+- Node-IDs mit Leerzeichen und `-c`/`-o` mit eigener `addopts` (bewusst).
