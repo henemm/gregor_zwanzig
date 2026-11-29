@@ -76,10 +76,17 @@ def hostile(monkeypatch):
         monkeypatch.delenv(k, raising=False)
 
 
+def _leere_findings(tmp_path):
+    """Leere Findings-Liste als Datei (#2773: eine fehlende Datei ergibt keinen Nachweis mehr)."""
+    pfad = tmp_path / "findings.json"
+    pfad.write_text("[]")
+    return pfad
+
+
 def _verdict(tmp_path, scope, e2e_path=None):
-    """write_verdict mit leerer Findings-Datei (nicht angelegt → findings=[])."""
+    """write_verdict mit leerer Findings-Liste."""
     return sg.write_verdict("VERIFIED: behauptet, aber unbelegt",
-                            tmp_path / "findings.json",
+                            _leere_findings(tmp_path),
                             e2e_path=e2e_path, scope_override=scope, langs=["de", "en"])
 
 
@@ -149,7 +156,7 @@ def test_frontend_change_two_commits_back_still_triggers_gate(
     # Vorbedingung 2: der bereits ermittelte Scope sieht die Frontend-Aenderung.
     assert sg._detect_committed_scope() == "frontend-only"
 
-    rc = sg.write_verdict("VERIFIED: behauptet", tmp_path / "findings.json", langs=["de", "en"])
+    rc = sg.write_verdict("VERIFIED: behauptet", _leere_findings(tmp_path), langs=["de", "en"])
 
     assert rc == 1, "Gate muss trotz Doku-Commit an der Spitze anspringen"
     assert not sg._commit_e2e_path().exists(), (
@@ -383,7 +390,7 @@ def test_ambiguous_verdict_is_gated_like_verified(tmp_path, hostile):
     abgelegt und kann spaeter als Vorgaenger dienen — die Luecke waere sonst
     trivial zu nutzen. Also greift das Gate hier genauso."""
     e2e_path = tmp_path / "attestation.json"
-    rc = sg.write_verdict("AMBIGUOUS: unklar und unbelegt", tmp_path / "findings.json",
+    rc = sg.write_verdict("AMBIGUOUS: unklar und unbelegt", _leere_findings(tmp_path),
                           e2e_path=e2e_path, scope_override="frontend-only", langs=["de", "en"])
     assert rc == 1, "AMBIGUOUS muss bei Frontend-Scope gegated werden wie VERIFIED"
     assert not e2e_path.exists(), "Attestation entstand trotz nicht bestandenem Browserlauf"
