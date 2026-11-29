@@ -988,6 +988,10 @@ uv run python3 tests/golden/freigabe.py --art technisch --beleg '#NNNN' [--notiz
 
 Ohne PFAD werden alle abweichenden/neuen Dateien vermerkt und Einträge gelöschter Dateien entfernt.
 Prüfsummen nie von Hand nachtragen, den Wächter nie aufweichen.
+Die Liste der `bestand`-Dateien ist eingefroren (`tests/fixtures/golden_bestand_2026-11-29.txt`,
+Prüfsumme im Wächter); ein neuer Bestandsvermerk ist rot. Grenze: Python-Dateien unter `tests/golden/`
+gelten als Testcode, nicht als Golden-Daten; ein von Hand gefälschter Vermerk mit richtiger Prüfsumme
+ist technisch nicht zu verhindern und ein Regelverstoß, den der Diff zeigt.
 
 *Regel-Budget: Prüfdatum 2027-02-27. Fang = eine Regenerierung, die ohne den Wächter ungeprüft als
 neue Baseline eingefroren worden wäre.*
@@ -1067,7 +1071,7 @@ isoliert, Kollisionen zeigen sich als Merge-Konflikt im PR.
 | Invarianten-Test Einstellung = Auslieferung (#2422 S1) | 2026-12-25 | KHW 403 (#2422): B1/B2/B3/B5 als Register-Einträge sichtbar |
 | ADR-0049-Kanallisten-Ratsche `tests/test_adr0049_kanalliste_ratsche.py` — Dreier-Kanalliste ohne `premium_sms` nur mit Marke `ADR-0049` (#2229) | 2026-12-30 | — (bei Einführung 8 bewusst dreistellige Listen markiert; echter Fang offen) |
 | Golden-Freigabe-Wächter `tests/test_golden_freigabe.py` + Manifest `tests/golden/FREIGABE.json` (#1996) | 2027-02-27 | offen — Startstand 321 Dateien als `bestand`; Kriterium: eine Regenerierung, die ohne Vermerk eingefroren worden wäre |
-| ADR-Folgepflicht-Wächter in `tests/test_adr_index_drift.py` — jede Folgepflicht nennt `#Issue` oder einen Stand-Vermerk (#1579 Stufe 3; Erweiterung, kein neues Gate) | 2027-01-19 (wie der Index-Drift-Test) | Startstand 75 von 98 Folgepflichten ohne Issue-Bezug, bei Einführung alle eingeordnet |
+| ADR-Folgepflicht-Wächter in `tests/test_adr_index_drift.py` — jede Folgepflicht nennt `#Issue` oder einen Stand-Vermerk (#1579 Stufe 3; Erweiterung, kein neues Gate) | 2027-01-19 (wie der Index-Drift-Test) | Startstand 76 von 100 Folgepflichten ohne Issue-Bezug, bei Einführung alle eingeordnet |
 | Trip-Schema-Drift-Gate `trip_schema_drift` — Test-Paar `tests/test_trip_schema_drift.py` + `internal/model/trip_schema_drift_test.go`, Allowlist `send_premium_sms`/`trip` (#2058) | 2027-01-03 | `suggestion_reason` nur in Python (Go-Editor-Save verwarf es still), bei Einführung geschlossen |
 | Egress-Struktur-Wächter `tests/tdd/test_egress_single_dial_point.py` — `smtplib` (#1412 S3a) und `httpx`-POST (#1412 S3b) nur an den erlaubten Ausgängen (`TelegramOutput._post`, `SevenIoChannelBase._post`), Deckel 3 localhost-Ausnahmen | 2027-01-04 | `seven_io_base.py:171` (`httpx.post` direkt in `SevenIoChannelBase.send`) bei Einführung gefangen und in `_post` verlegt |
 | Compare-Paritäts-Wächter `tests/unit/test_e2e_compare_paritaet_waechter.py` — jede `*compare*.spec.ts` bzw. Compare-Hub-Spec ohne Trip-Gegenstück braucht kind-Schleife oder `gz-eigenstaendig:`-Kopf; Altlastliste nur schrumpfend (#2347 S1, Epic #2345 P6) | 2027-01-24 | Regel 2 fand bei Einführung 2 Specs außerhalb der Compare-Dateinamen (`kanal-grenzen-ortsvergleich.staging.spec.ts`, `versand-tab-vergleich.spec.ts`); fehlende Trip-Cross-User-Schreibprüfung (geschlossen durch `hub-cross-user-write-block.spec.ts`) |

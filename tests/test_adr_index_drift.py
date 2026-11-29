@@ -17,6 +17,8 @@ Regel-Budget: Prüfdatum 2027-01-19 — kein nachweisbarer Fang bis dahin → R�
 from __future__ import annotations
 
 import re
+
+import pytest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -101,8 +103,10 @@ def test_adr_0092_supersede_note_index_and_file_consistent():
 # Stand-Vermerk: *Stand: Dauerregel …*, *Stand: erledigt …* oder
 # *Stand: gegenstandslos …* (Regel: docs/adr/README.md → „Folgepflichten“).
 
-_FOLGEPFLICHT_START = re.compile(r"^(\s*)(?:- \*\*Folgepflicht(?:en)?:?\*\*|#{2,6}\s+Folgepflicht)")
-_STAND = re.compile(r"\*Stand:\s*(?:Dauerregel|erledigt|gegenstandslos|offen\b.*#\d{2,})")
+_FOLGEPFLICHT_START = re.compile(
+    r"^(\s*)(?:- \*\*Folgepflicht(?:en)?:?\*\*|(?P<kopf>#{2,6}\s+Folgepflicht|\*\*Folgepflicht(?:en)?:?\*\*\s*$))"
+)
+_STAND = re.compile(r"\*Stand:\s*(?:Dauerregel|erledigt|gegenstandslos|offen\b[^*]*#\d{2,})")
 
 
 def _folgepflicht_bloecke(text: str) -> list[tuple[int, str]]:
@@ -117,12 +121,12 @@ def _folgepflicht_bloecke(text: str) -> list[tuple[int, str]]:
             i += 1
             continue
         ind = len(m.group(1))
-        is_heading = lines[i].lstrip().startswith("#")
+        is_heading = bool(m.group("kopf"))  # Überschrift/Fettzeile: Block bis zur nächsten Überschrift
         start = i
         i += 1
         while i < len(lines):
             line = lines[i]
-            if line.startswith("#"):
+            if line.startswith("#") or (is_heading and line.startswith("**") and i > start + 1):
                 break
             if line.strip() and not is_heading and len(line) - len(line.lstrip()) <= ind:
                 break
@@ -166,3 +170,30 @@ def test_jede_folgepflicht_hat_issue_oder_stand_vermerk():
         "„*Stand: Dauerregel|erledigt|gegenstandslos — Begründung*“ ergänzen "
         "(docs/adr/README.md → „Folgepflichten“)."
     )
+
+
+@pytest.mark.parametrize(
+    "text, erwartet_ok",
+    [
+        ("- **Folgepflicht:** A.\n  *Stand: offen — noch kein Issue.*\n", False),
+        ("- **Folgepflicht:** A.\n  *Stand: offen — #3540.*\n", True),
+        ("- **Folgepflicht:** A.\n  *Stand: vielleicht.*\n", False),
+        ("- **Folgepflicht:** A siehe #1.\n", False),
+        ("- **Folgepflicht:** A siehe #12.\n", True),
+        ("### Folgepflichten\n\n- A.\n\n## Weiter\n\nB #1234\n", False),
+        ("**Folgepflichten**\n\n- A.\n\n**Bewusst offen**\n\n- B #1234\n", False),
+        ("**Folgepflichten**\n\n- A.\n- *Stand: Dauerregel — x.*\n\n**Bewusst offen**\n", True),
+    ],
+)
+def test_folgepflicht_regeln_je_form(text, erwartet_ok):
+    bloecke = _folgepflicht_bloecke(text)
+    assert len(bloecke) == 1, bloecke
+    block = bloecke[0][1]
+    ok = bool(re.search(r"#\d{2,}", block) or _STAND.search(block))
+    assert ok is erwartet_ok, block
+
+
+def test_folgepflicht_scan_deckt_alle_adr_dateien_ab():
+    # Schutz gegen einen verkürzten Scan: alle ADR-Dateien mit Folgepflicht-Block zählen.
+    mit_block = [p for p in _adr_files() if _folgepflicht_bloecke(p.read_text(encoding="utf-8"))]
+    assert len(mit_block) >= 98, len(mit_block)

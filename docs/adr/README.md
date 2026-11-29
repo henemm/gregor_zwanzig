@@ -56,7 +56,7 @@ bzw. in den Specs unter `docs/specs/`.
   (`#NNNN`) oder trägt einen Stand-Vermerk `*Stand: Dauerregel — …*` (gilt bei jeder künftigen
   Änderung, kein Auftrag), `*Stand: erledigt — …*` oder `*Stand: gegenstandslos — …*`. Ein offener
   Auftrag bekommt immer ein Issue (`*Stand: offen — #NNNN*`). Bestand bei Einführung (2026-11-29):
-  98 Folgepflichten, davon 75 ohne Issue-Bezug, alle eingeordnet.
+  100 Folgepflichten, davon 76 ohne Issue-Bezug, alle eingeordnet.
 - **Einstiegsfläche:** CLAUDE.md → „Wichtige Referenzen" → Absatz **ADRs:** verweist hierher.
 
 ## Status-Werte

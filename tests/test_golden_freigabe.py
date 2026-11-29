@@ -68,6 +68,28 @@ def test_vermerke_sind_wohlgeformt():
     assert not fehler, "\n".join(fehler)
 
 
+BESTAND_LISTE = REPO / "tests" / "fixtures" / "golden_bestand_2026-11-29.txt"
+# Eingefroren bei Einführung: die Liste darf nie wachsen oder getauscht werden.
+BESTAND_LISTE_SHA256 = "15fc11a160a73a610c4f17197cf719392fdb304c7dac8b4cc40e66aeb694bf25"
+
+
+def test_bestand_wird_nie_neu_vergeben():
+    """„bestand“ gilt nur für die 321 Dateien des Einführungsstands; ein von Hand
+    eingetragener neuer Bestandsvermerk (neue oder getauschte Datei) ist rot."""
+    import hashlib
+
+    roh = BESTAND_LISTE.read_bytes()
+    assert hashlib.sha256(roh).hexdigest() == BESTAND_LISTE_SHA256, (
+        "Eingefrorene Bestandsliste verändert — sie darf nie angepasst werden."
+    )
+    erlaubt = set(roh.decode("utf-8").split())
+    f = _modul()
+    fremd = sorted(
+        rel for rel, e in f.lade()["dateien"].items() if e.get("art") == "bestand" and rel not in erlaubt
+    )
+    assert not fremd, "art 'bestand' für Dateien außerhalb des Einführungsstands:\n  " + "\n  ".join(fremd)
+
+
 @pytest.fixture
 def kopie(tmp_path, monkeypatch):
     """Werkzeug gegen eine Kopie des Golden-Baums (Inhalte + Manifest)."""
@@ -84,8 +106,10 @@ def test_regenerierung_ohne_freigabe_wird_erkannt_und_vermerk_heilt_sie(kopie):
     rel = f.golden_dateien()[0]
     (ziel / rel).write_bytes((ziel / rel).read_bytes() + b"\n")  # „regeneriert“
     (ziel / "sms" / "neu.de.txt").write_text("neu\n", encoding="utf-8")
+    (ziel / "x" / "y").mkdir(parents=True)
+    (ziel / "x" / "y" / "tief.txt").write_text("tief\n", encoding="utf-8")
     neu, geaendert, verwaist = f.abweichungen(f.lade())
-    assert geaendert == [rel] and neu == ["sms/neu.de.txt"] and verwaist == []
+    assert geaendert == [rel] and neu == ["sms/neu.de.txt", "x/y/tief.txt"] and verwaist == []
     assert f.main(["--pruefen"]) == 1
 
     assert f.main(["--art", "technisch", "--beleg", "#1996"]) == 0
