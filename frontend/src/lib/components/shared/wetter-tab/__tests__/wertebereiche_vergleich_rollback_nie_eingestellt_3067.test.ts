@@ -11,7 +11,11 @@ import assert from 'node:assert/strict';
 
 import type { ComparePreset } from '../../../../types.ts';
 import { createPutQueue } from '../../../compare/compareHubPersistenz.ts';
-import { erstelleWertebereicheVergleichSpeicherung } from '../wertebereicheVergleichSpeicherung.ts';
+import {
+	corridorSnapshotAus,
+	rollbackCorridorSnapshot,
+	erstelleWertebereicheVergleichSpeicherung
+} from '../wertebereicheVergleichSpeicherung.ts';
 import { createController, hydrierterWs, makePreset } from './wertebereicheVergleichPruefstand.ts';
 
 const PRESET_ID = 'cp-3067';
@@ -90,5 +94,18 @@ describe('#3067: gescheitertes Speichern lässt "nie eingestellt" nicht zur Voll
 		speicherung.aenderungMelden();
 		await ctl.flush();
 		assert.equal(ws.activeMetricKeys ?? null, null);
+	});
+});
+
+describe('#3067: Rohwert ist vom Editor-Zustand entkoppelt', () => {
+	test('AC-2: In-place-Änderung der Auswahl nach dem Schnappschuss ändert den Rollback-Wert nicht', () => {
+		const ws = hydrierterWs(altbestandOhneActiveMetrics());
+		const liste = ['wind_max_kmh', 'snow_depth_cm'];
+		ws.activeMetricKeys = liste;
+		const before = corridorSnapshotAus(ws as never);
+		liste.push('temp_max_c'); // Editor mutiert dieselbe Liste weiter
+		const attempted = corridorSnapshotAus(ws as never);
+		rollbackCorridorSnapshot(ws as never, before, attempted);
+		assert.deepEqual(ws.activeMetricKeys, ['wind_max_kmh', 'snow_depth_cm']);
 	});
 });

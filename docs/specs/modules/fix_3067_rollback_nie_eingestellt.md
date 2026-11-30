@@ -3,7 +3,7 @@ entity_id: fix_3067_rollback_nie_eingestellt
 type: bugfix
 created: 2026-11-30
 updated: 2026-11-30
-status: draft
+status: approved
 version: "1.0"
 workflow: fix-3067-rollback-nie-eingestellt
 tags: [orte-vergleich, wertebereiche, rollback, "3047", "3067"]
@@ -13,7 +13,7 @@ tags: [orte-vergleich, wertebereiche, rollback, "3047", "3067"]
 
 ## Approval
 
-- [ ] Approved
+- [x] Approved (Bugfix ohne Produktentscheidung, Tech Lead)
 
 ## Purpose
 
@@ -38,7 +38,7 @@ Bei Altbestand (Orte-Vergleich ohne gespeicherte `active_metrics`) hält der Edi
 ## Test Plan
 
 - `frontend/src/lib/components/shared/wetter-tab/__tests__/wertebereiche_vergleich_rollback_nie_eingestellt_3067.test.ts` (AC-1 und AC-3; war vor dem Fix rot, AC-1).
-- AC-2: bestehende Rollback-Tests (`compare_hub_orte_idealwerte_persistenz.test.ts`, `hub_idealwerte_fehlschlag_erreicht_speichertakt.test.ts`) plus ergänzter Fall in der neuen Testdatei.
+- AC-2: bestehende Rollback-Tests (`compare_hub_orte_idealwerte_persistenz.test.ts`, `hub_idealwerte_fehlschlag_erreicht_speichertakt.test.ts`) plus ergänzte Fälle in der neuen Testdatei (u. a. In-place-Änderung nach Schnappschuss; Mutations-Gegenprobe: 4 Verfälschungen, alle gefangen).
 
 ## Estimated Scope
 
