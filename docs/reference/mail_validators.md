@@ -465,7 +465,8 @@ Bereichsname „Orte“ (#3122 B5, ADR-0124 Nr. 10, AC-35/AC-36), nur mit `--kon
   (EN „all locations“/„1 locations“) → `NAME: Text setzt mehrere Orte voraus (…)`;
   der Fuß trägt „1 Ort · Vorlage“ (EN „1 location · Template“), sonst
   `NAME: Fuss '1 Ort · Vorlage' fehlt bei einem Ort (HTML)`. Die Untergrenze
-  der Ortszahl (`--min-locations`, ohne `--konfig` 3) bleibt bei #2798.
+  der Ortszahl: Standard mindestens 1 Ort (#3588); mit `--konfig` die Ortszahl des Abos;
+  ein gesetztes `--min-locations` hat Vorrang.
 
 Nachweis: `test_b5_*` in `tests/tdd/test_einstellung_gleich_mail_validatoren.py`.
 
