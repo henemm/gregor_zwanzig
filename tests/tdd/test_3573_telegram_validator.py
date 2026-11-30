@@ -19,8 +19,8 @@ CLI-Vertrag, den diese Tests festschreiben
 * ``--text-datei`` traegt die Bubbles getrennt durch eine Zeile ``---``; im
   Mitschrift-Modus sind es alle Telegram-Eintraege des Nutzers ab ``--seit``.
 * Exit 0 bestanden, 1 Verstoss (Meldung nennt die Zeile), 2 Lade-/Argumentfehler
-  (auch: ``--lang`` fehlt im ausfuehrlichen Stil, ``--kontext vergleich`` folgt in
-  S4, kein Telegram-Eintrag).
+  (auch: ``--lang`` fehlt im ausfuehrlichen Stil, ``--kontext vergleich`` mit Trip-Konfiguration,
+  kein Telegram-Eintrag).
 * Kurzstil (``report_config.telegram_style == "kurzform"``): die eine Nachricht
   ist der SMS-Text zur SMS-Liste und wird mit den SMS-Regeln geprueft.
 """
@@ -446,10 +446,12 @@ def test_ac7_ohne_lang_im_ausfuehrlichen_stil_ist_exit_2(tmp_path):
     assert lauf.code == 2 and "--lang" in lauf.ausgabe, lauf.ausgabe
 
 
-def test_ac7_kontext_vergleich_folgt_in_s4_exit_2(tmp_path):
+def test_ac7_kontext_vergleich_mit_trip_konfiguration_exit_2(tmp_path):
+    """#3574 (S4) hat ``vergleich`` freigeschaltet: ein Trip-JSON ist dort keine
+    Orts-Vergleich-Konfiguration -> Exit 2 mit klarer Meldung (statt "folgt in S4")."""
     data, bubbles = _gueltig(TG_FUENF)
     lauf = _pruefe_tg(tmp_path, data, bubbles, extra=["--kontext", "vergleich"])
-    assert lauf.code == 2 and "S4" in lauf.ausgabe, lauf.ausgabe
+    assert lauf.code == 2 and "kein Orts-Vergleich" in lauf.ausgabe, lauf.ausgabe
 
 
 def test_ac7_kontext_route_ist_der_standard_und_erlaubt(tmp_path):

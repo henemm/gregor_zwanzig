@@ -2,7 +2,8 @@
 """Staging-Kanalpruefung: Trip-SMS, Trip-Premium-SMS und Trip-Telegram gegen die Konfiguration.
 
 Spec: docs/specs/modules/feat_3571_kanal_pruefung_s1.md (AC-10, #3571),
-      docs/specs/modules/feat_3573_kanal_pruefung_s3_telegram_trip.md (AC-9, #3573)
+      docs/specs/modules/feat_3573_kanal_pruefung_s3_telegram_trip.md (AC-9, #3573),
+      docs/specs/modules/feat_3574_kanal_pruefung_s4_telegram_orte.md (AC-11, #3574)
 
 Legt einen Wegwerf-Nutzer mit Trip auf Staging an, liest das gespeicherte
 Trip-JSON (privat, 0600), loest je Kanal "Test schicken" aus
@@ -17,8 +18,13 @@ nur den juengsten. Im ``finally``: Trip, Nutzer und private
 Dateien weg, auch bei Fehlschlag; bleibt der Nutzer stehen, steht seine
 Kennung in der Ausgabe.
 
+Orts-Vergleich (#3574): ``--kontext vergleich --kanal telegram`` legt statt des Trips
+drei Orte und ein Wegwerf-Vergleich-Abo an und prueft die Nachricht mit
+``kanal_validator.py --kontext vergleich`` (Code in ``_staging_telegram_orte.py``).
+
 Aufruf:  python3 .claude/tools/staging_kanal_pruefen.py
              [--kanal sms|premium_sms|telegram|beide|alle] [--lang de|en] [--stil rich|kurzform]
+             [--kontext route|vergleich]
          ``beide`` = SMS und Premium-SMS (S1), ``alle`` = zusaetzlich Telegram.
 Exit:    0 = jeder Kanal bestanden (Validator Exit 0),
          1 = Befund (Validator Exit 1, Versand abgelehnt, kein Mitschrift-Eintrag),
@@ -267,7 +273,13 @@ def _raeume_auf(api, trip_ids: list, ordner) -> int:
 
 
 def fuehre_lauf(kanaele, *, api, mitschrift_leser, validator_runner, tag, lang="de",
-                heute: date | None = None, stil: str = "rich") -> int:
+                heute: date | None = None, stil: str = "rich", kontext: str = "route") -> int:
+    if kontext == "vergleich":  # #3574: Orte, Vergleich-Abo, Telegram (eigenes Modul)
+        orte = _lade_modul("_gz_staging_telegram_orte", "_staging_telegram_orte.py")
+        return orte.fuehre_lauf_orte(
+            api=api, mitschrift_leser=mitschrift_leser, validator_runner=validator_runner,
+            validator=VALIDATOR, tag=tag, lang=lang, richte_konto_ein=richte_konto_ein,
+            eigene_eintraege=eigene_eintraege, bestimme_exit=bestimme_exit)
     codes: list[int] = []
     trip_ids: list[str] = []
     ordner = None
@@ -315,10 +327,12 @@ def fuehre_lauf(kanaele, *, api, mitschrift_leser, validator_runner, tag, lang="
 
 def _kanal_api_klasse():
     pw = _lade_modul("_gz_staging_befehl_pruefen", "staging_befehl_pruefen.py")
+    orte = _lade_modul("_gz_staging_telegram_orte", "_staging_telegram_orte.py")
 
-    class KanalApi(pw.StagingApi):
+    class KanalApi(orte.OrteApi, pw.StagingApi):
         """StagingApi plus Konto-Einrichtung, Trip lesen und Testversand je Kanal
-        (Go-API mit Nutzer-Sitzung; interne Lernroute am Loopback mit Core-Auth)."""
+        (Go-API mit Nutzer-Sitzung; interne Lernroute am Loopback mit Core-Auth);
+        ``OrteApi`` (#3574): Orte, Vergleich-Abo, Testversand ``kind=vergleich``."""
 
         def __init__(self, *args, intern_url: str = STANDARD_INTERN, **kwargs):
             super().__init__(*args, **kwargs)
@@ -421,6 +435,8 @@ def _argumente(argv):
     p.add_argument("--lang", choices=("de", "en"), default="de")
     p.add_argument("--stil", choices=("rich", "kurzform"), default="rich",
                    help="Telegram-Stil des Wegwerf-Trips")
+    p.add_argument("--kontext", choices=("route", "vergleich"), default="route",
+                   help="route = Trip (Standard); vergleich = Orts-Vergleich, nur --kanal telegram (#3574)")
     return p.parse_args(argv)
 
 
@@ -429,6 +445,9 @@ def main(argv=None) -> int:
         args = _argumente(argv)
     except SystemExit as exc:
         return 2 if exc.code else 0
+    if args.kontext == "vergleich" and (args.kanal != "telegram" or args.stil != "rich"):
+        print("Abbruch: --kontext vergleich prueft nur --kanal telegram im Stil rich", file=sys.stderr)
+        return 2
     pw = _lade_modul("_gz_staging_befehl_pruefen", "staging_befehl_pruefen.py")
     env = pw._lade_env()
     fehlend = [k for k in PFLICHT if not env.get(k)]
@@ -450,7 +469,8 @@ def main(argv=None) -> int:
     from zoneinfo import ZoneInfo
     return fuehre_lauf(kanaele, api=api, mitschrift_leser=leser,
                        validator_runner=validator_runner_echt, tag=pw.baue_tag(), lang=args.lang,
-                       heute=datetime.now(ZoneInfo("Europe/Vienna")).date(), stil=args.stil)
+                       heute=datetime.now(ZoneInfo("Europe/Vienna")).date(), stil=args.stil,
+                       kontext=args.kontext)
 
 
 if __name__ == "__main__":
