@@ -131,14 +131,28 @@ describe('p5c-1 Anlegen aus Vorlage: Kind-Groessen wie Python abgeleitet, Ausgab
 	});
 	// #3020 R1 (G34, #2454 AC-2 spiegelbildlich): „−“ am Elter nimmt die mitgelaufenen Kinder mit; ein einzeln
 	// umgezogenes Kind (hier: vor dem Elter einzeln dazugenommen) bleibt in Auswahl und Mail.
-	test('minus_elter_nimmt_mitgelaufene_kinder_mit', { todo: 'Fehler #3363: „−“ an Temperatur lässt die abgeleiteten Größen stehen' }, () => {
+	test('minus_elter_nimmt_mitgelaufene_kinder_mit', () => {
 		const einzeln = { ...lesen(BESTAND_A), auswahl: ['temperature_night', 'wind'] };
 		const mitElter = Z.mitMetrik(einzeln, 'temperature', 'route');
 		assert.deepEqual(mitElter.auswahl, ['temperature_night', 'wind', 'temperature', 'temperature_day_low', 'temperature_day_high'], 'Messaufbau');
-		const ohne = Z.ohneMetrik(mitElter, 'temperature');
+		const ohne = Z.ohneMetrik(mitElter, 'temperature', 'route');
 		assert.deepEqual(ohne.auswahl, ['temperature_night', 'wind']);
 		const { mail } = pythonAusgabe({ trip: { ohne: tripSpeichern(BESTAND_A, ohne) } }).trip.ohne;
 		assert.deepEqual(menge(mail), ['temperature_night', 'wind']);
+	});
+	test('minus_gefuehlte_temperatur_nimmt_ihre_kinder_mit_einzeln_umgezogene_bleiben', () => {
+		const einzeln = { ...lesen(BESTAND_A), auswahl: ['wind_chill_night', 'wind'] };
+		const mitElter = Z.mitMetrik(einzeln, 'wind_chill', 'route');
+		assert.deepEqual(mitElter.auswahl, ['wind_chill_night', 'wind', 'wind_chill', 'wind_chill_day_low', 'wind_chill_day_high']);
+		assert.deepEqual(Z.ohneMetrik(mitElter, 'wind_chill', 'route').auswahl, ['wind_chill_night', 'wind']);
+	});
+	test('minus_elter_laesst_kind_stehen_das_nicht_direkt_hinter_ihm_steht', () => {
+		const s = { ...lesen(BESTAND_A), auswahl: ['temperature', 'temperature_day_low', 'wind', 'temperature_night'] };
+		assert.deepEqual(Z.ohneMetrik(s, 'temperature', 'route').auswahl, ['wind', 'temperature_night']);
+	});
+	test('minus_elter_im_vergleich_leitet_nichts_ab_und_laesst_andere_stehen', () => {
+		const s = { ...lesen(BESTAND_A), auswahl: ['temperature', 'temperature_day_low', 'wind'] };
+		assert.deepEqual(Z.ohneMetrik(s, 'temperature', 'vergleich').auswahl, ['temperature_day_low', 'wind']);
 	});
 	test('messaufbau_vorlagen_ohne_kinder', () => {
 		assert.ok(!KINDER.some((k) => VORLAGEN.allgemein.metrics?.[k]?.enabled === true), '„allgemein“ fuehrt Kinder');
@@ -202,6 +216,19 @@ describe('p5c-1 Verdrahtung: der Reiter (WetterTabInhalt) reicht beim „+“ se
 		u.hinzufuegen('temperature');
 		return u.stand.auswahl;
 	}
+	test('trip_minus_temperatur_nimmt_kinder_mit_verdrahtet', async () => {
+		const { u } = await umgebungFuer(tab, { context: 'route', trip: { id: 't', name: 't', stages: [], ...structuredClone(BESTAND_B) }, preset: undefined, createMode: false, saveController: undefined, enqueueHubWrite: undefined, onTripUpdate: undefined, onCompareUpdate: undefined, onAnlegeStand: undefined, api });
+		const z = vergleichsKatalogFetch();
+		try {
+			await u.laden();
+		} finally {
+			z();
+		}
+		u.hinzufuegen('temperature');
+		assert.ok(u.stand.auswahl.includes('temperature_day_low'), 'Messaufbau');
+		u.entfernen('temperature');
+		assert.ok(!u.stand.auswahl.includes('temperature') && !u.stand.auswahl.includes('temperature_day_low') && !u.stand.auswahl.includes('temperature_day_high'), JSON.stringify(u.stand.auswahl));
+	});
 	test('trip_plus_temperatur_mit_kindern', async () => {
 		const a = await plusTemperatur('route', { id: 't', name: 't', stages: [], ...structuredClone(BESTAND_B) });
 		assert.ok(a.includes('temperature_day_low') && a.includes('temperature_night'), JSON.stringify(a));

@@ -200,7 +200,7 @@
 	function entfernen(id: string): void {
 		if (offen === id) ((offen = null), (entwurf = null), (fehler = []));
 		hinzu = null;
-		aendern(Z.ohneMetrik(stand!, id));
+		aendern(Z.ohneMetrik(stand!, id, context));
 	}
 	function hinzufuegen(id: string): void {
 		aendern(Z.mitMetrik(stand!, id, context));
