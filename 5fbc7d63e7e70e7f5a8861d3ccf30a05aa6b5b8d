@@ -1,0 +1,52 @@
+{
+  "verified_commit": "5fbc7d63e7e70e7f5a8861d3ccf30a05aa6b5b8d",
+  "findings": [
+    {
+      "ac": "SMOKE",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Staging steht auf 5fbc7d63e (health commit), HEALTH 200, python_core ok; ROOT 401 = Basic-Auth der Staging-Umgebung (gewollt)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "REGRESSION-MAIL-DE",
+      "status": "PASS",
+      "url": "mail-pruefen beide",
+      "evidence": "Trip-Briefing (GZM 301528-488f8eea) und Orts-Vergleich echt zugestellt, briefing_mail_validator und email_spec_validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "REGRESSION-MAIL-EN",
+      "status": "PASS",
+      "url": "mail-pruefen beide en",
+      "evidence": "Trip-Briefing (GZM 301529-f68afea2) und Orts-Vergleich an +en@ echt zugestellt, Validatoren Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1..AC-8",
+      "status": "PASS",
+      "url": "Kern-Tests",
+      "evidence": "Radar-Dauerregen-Entdopplung ist zeitabhaengige Register-Logik ohne On-Demand-Ausloeser ueber den Pruefzugang; belegt durch tests/tdd/test_2851_dauerregen_ein_alarm.py (Trip und Ortsvergleich, echte Register-Dateien, Mutations-Gegenprobe) und CI test/e2e gruen auf PR #3618; keine Aenderung an Mail-/Alarm-Texten",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-11-30T15:30:10.166038+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging auf 5fbc7d63e: Health ok, Trip- und Vergleichs-Mail DE+EN echt zugestellt und validiert; Radar-Entdopplung #2851 per Kern-Tests (Trip+Ortsvergleich, Mutationsprobe) belegt",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging auf 5fbc7d63e: Health ok, Trip- und Vergleichs-Mail DE+EN echt zugestellt und validiert; Radar-Entdopplung #2851 per Kern-Tests (Trip+Ortsvergleich, Mutationsprobe) belegt",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-11-30T15:30:10.166038+00:00"
+    }
+  }
+}
