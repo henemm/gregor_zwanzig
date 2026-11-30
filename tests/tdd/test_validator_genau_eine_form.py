@@ -103,7 +103,7 @@ SOLL_TABELLE: dict[str, dict] = {
                       "wind_direction": RICHTUNG, "temperature": TEMP},
 }
 #: AC-10: Hoechststand benannter Renderer-Ausnahmen -- darf nur sinken.
-HOECHSTSTAND_AUSNAHMEN = 2  # Gewitter roh HTML: Trip-Stunden, Orte-Uebersicht (#3515)
+HOECHSTSTAND_AUSNAHMEN = 0  # #3515: Gewitter Roh HTML ist Ampelpunkt, keine Ausnahme mehr
 
 FMT = {"roh": "raw", "einfach": "simplified"}
 ORTSNAMEN = {k: v[0] for k, v in ORTE.items()}
@@ -735,17 +735,17 @@ def test_ac10_mehr_ausnahmen_als_hoechststand_macht_rot(soll):
     assert any("Issue" in b for b in ausnahmen_befunde(ohne_issue, HOECHSTSTAND_AUSNAHMEN))
 
 
-def test_ac10_soll_bleibt_bei_ausnahme_unveraendert(soll):
-    """Gewitter Roh zeigt im Renderer das Wort (Messbefund); das Soll bleibt
-    der Ampelpunkt (AC-5), die Abweichung steht als Ausnahme mit Issue."""
+def test_ac10_soll_bleibt_ampelpunkt_und_keine_ausnahme(soll):
+    """#3515: Gewitter Roh zeigt im Renderer den Ampelpunkt; das Soll bleibt der
+    Ampelpunkt (AC-5) und es gibt keine benannte Ausnahme mehr."""
     assert hasattr(soll, "RENDERER_AUSNAHMEN"), "RENDERER_AUSNAHMEN fehlt im Pruefcode"
-    gewitter = [a for a in soll.RENDERER_AUSNAHMEN.values()
-                if a.get("metrik") == "thunder" and a.get("teil") == "HTML"
-                and a.get("modus") in ("roh", None)]
-    stellen = {a["stelle"] for a in gewitter}
-    assert {"trip_stunden", "orte_uebersicht"} <= stellen, (
-        f"Gewitter Roh (HTML-Wort) ohne benannte Ausnahme an: "
-        f"{sorted({'trip_stunden', 'orte_uebersicht'} - stellen)}")
+    assert dict(soll.RENDERER_AUSNAHMEN) == {}, (
+        f"Gewitter-Ausnahmen muessen entfallen: {sorted(soll.RENDERER_AUSNAHMEN)}")
+    for modus in MODI:
+        formen = _formen_je_stelle(soll, modus)
+        erwartet = {"HTML": AMPEL, "Klartext": WORT}
+        assert formen["trip_stunden"].get(soll._REG["thunder"].col_label) == erwartet
+        assert formen["orte_uebersicht"].get(_label(soll, "orte_uebersicht", "thunder")) == erwartet
 
 
 # =========================================================================== #

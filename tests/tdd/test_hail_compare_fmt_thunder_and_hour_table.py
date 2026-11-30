@@ -144,8 +144,11 @@ def test_ac8_compare_stundentabelle_zeigt_hagel_als_text_nicht_als_ring():
     )
     # Gegenprobe (Spec-Pflicht): KEIN zweiter box-shadow-Ring in der
     # Compare-Stundentabelle -- die Doppelring-Loesung (Punkt 2) gilt
-    # AUSSCHLIESSLICH fuer die Trip-Stundentabelle.
-    assert "box-shadow" not in html, (
+    # AUSSCHLIESSLICH fuer die Trip-Stundentabelle. #3515: die Uebersichtszeile
+    # "Gewitter" zeigt den Ampelpunkt auch bei Roh -- geprueft wird daher nur
+    # der Stundenabschnitt (ab "STUNDEN").
+    assert html.count("STUNDEN") >= 1, "Stundenabschnitt fehlt"
+    assert "box-shadow" not in html.split("STUNDEN", 1)[1], (
         "Die Compare-Stundentabelle darf KEINEN box-shadow-Ring verwenden -- "
         "sie zeigt Gewitter als Textlabel + Zell-Toenung, kein Ampel-Kreis "
         "(Spec AC-8, geklaerte Designfrage)."

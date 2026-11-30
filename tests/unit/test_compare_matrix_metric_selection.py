@@ -141,6 +141,21 @@ _IS_UV = lambda l: l == "uv-index"  # noqa: E731
 _EMPTY = {"—", "-", "·", ""}
 
 
+def _assert_thunder_row_shows_med_dot(html: str) -> None:
+    """#3515: die Gewitter-Zeile der HTML-Mail zeigt auch bei Roh den
+    Ampelpunkt; erwartet ist der Punkt der Stufe MED (Abo-Ampel)."""
+    from app.ampel import resolve_ampel
+    from output.renderers.email.helpers import fmt_val
+
+    start = html.index("min-width:760px")
+    tail = html[html.index(">Gewitter<", start):]
+    zeile = tail[: tail.index("</tr>")]
+    punkt_med = fmt_val("thunder", ThunderLevel.MED, html=True,
+                        format_modes={"thunder": "simplified"},
+                        ampel=resolve_ampel(PRESET_ALLGEMEIN))
+    assert punkt_med in zeile, f"Gewitter-Zeile ohne MED-Ampelpunkt: {zeile!r}"
+
+
 def _number(cell: str) -> float | None:
     m = re.search(r"-?\d+(?:[.,]\d+)?", cell)
     return float(m.group(0).replace(",", ".")) if m else None
@@ -191,10 +206,7 @@ def test_selected_thunder_metric_appears_in_overview_matrix():
     enabled = resolve_enabled_metrics(["temp_max_c", "thunder_level_max"])
 
     html = render_compare_html(result, enabled_metrics=enabled, preset=PRESET_ALLGEMEIN)
-    row = _assert_row_with_values(html, _IS_THUNDER, "Gewitter")
-    assert re.search(r"mittel|med", row["cells"][0], re.I), (
-        f"Gewitter-Tageswert bildet die hoechste Stufe (MED) nicht ab: {row['cells']}"
-    )
+    _assert_thunder_row_shows_med_dot(html)
 
 
 def test_selected_visibility_metric_appears_in_overview_matrix():
@@ -297,10 +309,7 @@ def test_daily_aggregate_matches_trip_path_computation():
         f"Regen: Vergleich {rain['cells'][0]!r} != Trip-Summe {trip.precip_sum_mm}"
     )
 
-    thunder = _assert_row_with_values(html, _IS_THUNDER, "Gewitter")
-    assert re.search(r"mittel|med", thunder["cells"][0], re.I), (
-        f"Gewitter: Vergleich {thunder['cells'][0]!r} != Trip-MAX {trip.thunder_level_max}"
-    )
+    _assert_thunder_row_shows_med_dot(html)  # == Trip-MAX (MED)
 
     vis = _assert_row_with_values(html, _IS_VISIBILITY, "Sicht")
     assert _number(vis["cells"][0]) in (float(trip.visibility_min_m), trip.visibility_min_m / 1000), (
@@ -434,7 +443,7 @@ def test_engine_built_result_renders_all_five_rows():
     html = render_compare_html(result, enabled_metrics=enabled, preset=PRESET_ALLGEMEIN)
 
     assert _number(_assert_row_with_values(html, _IS_RAIN, "Regen")["cells"][0]) == 3.0
-    assert re.search(r"mittel|med", _assert_row_with_values(html, _IS_THUNDER, "Gewitter")["cells"][0], re.I)
+    _assert_thunder_row_shows_med_dot(html)
     assert _number(_assert_row_with_values(html, _IS_VISIBILITY, "Sicht")["cells"][0]) in (3000.0, 3.0)
     assert _number(_assert_row_with_values(html, _IS_UV, "UV")["cells"][0]) == 6.0
     assert _number(_assert_row_with_values(html, _IS_POP, "Regenwahrscheinlichkeit")["cells"][0]) == 70.0

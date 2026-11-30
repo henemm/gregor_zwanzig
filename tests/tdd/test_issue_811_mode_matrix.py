@@ -445,15 +445,16 @@ def test_thunder_roh_none_german_word_kein():
     Adversary-Finding F001: NONE fiel auf den abschliessenden 'return "-"' und
     lieferte '–' statt 'kein' — Roh-Wort-Vertrag fuer NONE war unvollstaendig.
     Einfach-NONE bleibt '–' (kein Symbol, kein Wort in Datenzellen).
+    Seit #3515 gilt das Wort nur noch in der Text-Fassung; die HTML-Zelle ist
+    in Roh und Einfach der Ampelpunkt.
     """
     from app.models import ThunderLevel
     html_roh, plain_roh = _render_thunder_full(raw=True, thunder_level=ThunderLevel.NONE)
-    # Prüfe Datenzellen + Plain (Pills "kein Gewitter" sind OK, kommen nicht aus fmt_val).
+    # #3515: die HTML-Datenzelle zeigt auch bei Roh den Ampelpunkt (Katalog),
+    # das Wort 'kein' steht in der Text-Fassung.
     cells_roh = _data_cells(html_roh)
-    thunder_cells_roh = [c for c in cells_roh if "kein" in c or "mögl" in c or "hoch" in c or "–" in c]
-    assert any("kein" in c for c in thunder_cells_roh), (
-        f"AC-6 F001: Thunder-Datenzelle Roh NONE muss 'kein' enthalten. "
-        f"Thunder-Zellen: {thunder_cells_roh!r}, alle Zellen: {cells_roh!r}"
+    assert any("border-radius:50%" in c for c in cells_roh), (
+        f"#3515: Thunder-Datenzelle Roh NONE zeigt den Ampelpunkt: {cells_roh!r}"
     )
     assert "kein" in plain_roh, (
         f"AC-6 F001: Plain Roh NONE muss 'kein' enthalten, war: {plain_roh!r}"
