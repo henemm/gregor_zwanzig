@@ -33,7 +33,7 @@ tags: [trip-hub, wetter, zustellung, speichern, keepalive]
 
 ## Acceptance Criteria
 
-- **AC-1:** Given ein Schreibvorgang auf einen Trip ist unterwegs oder eingereiht, When der Verlassen-Flush (keepalive) für denselben Trip losgeht, Then reiht er sich hinter die Schlange ein und trägt den aktuellen If-Match, sodass kein Schreibvorgang des Nutzers 412 bekommt und alle Eingaben auf dem Server stehen.
+- **AC-1:** Given ein Schreibvorgang auf einen Trip ist unterwegs oder eingereiht, When der Verlassen-Flush (keepalive) für denselben Trip losgeht, Then startet er sofort, jeder danach eingereihte Schreibvorgang derselben Trip wartet auf ihn und übernimmt den von ihm hinterlassenen Stempel, sodass kein Schreibvorgang des Nutzers 412 bekommt und alle Eingaben auf dem Server stehen.
 - **AC-2:** Given kein Schreibvorgang ist offen, When der Verlassen-Flush losgeht, Then wird er unverändert sofort und ohne Warteschlange abgesetzt.
 - **AC-3:** Given zwei verschiedene Nutzer mit je eigenem Trip, When beide Flüsse laufen, Then schreibt jeder nur seinen eigenen Trip.
 

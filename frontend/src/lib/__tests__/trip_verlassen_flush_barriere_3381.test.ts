@@ -76,3 +76,28 @@ test('gescheiterter Flush (Netzfehler) blockiert die Kette nicht', async () => {
 	const antwort = await Promise.race([api.put(P.TRIP_PFAD, { activity: 'skitour' }).then(() => 'ok', () => 'ok'), warte(2000).then(() => 'haengt')]);
 	assert.equal(antwort, 'ok');
 });
+
+test('F002: nach Schreibvorgang, Flush und Folgevorgang ist die Schlange aufgeraeumt; der Folgevorgang wartet auf Flush und Vorgaenger', async () => {
+	const eins = api.put(P.TRIP_PFAD, { activity: 'mtb' }); // 40 ms
+	await warte(5);
+	const flush = api.put(P.TRIP_PFAD, { name: 'beim Verlassen' }, { keepalive: true });
+	const zwei = api.put(P.TRIP_PFAD, { avalanche_regions: ['X'] }); // hinter eins und Flush
+	await Promise.all([eins, flush, zwei]);
+	const puts = server.calls.filter((c) => c.method === 'PUT');
+	const e = puts.find((c) => (c.anfrage as { activity?: string }).activity === 'mtb')!;
+	const z = puts.find((c) => (c.anfrage as { avalanche_regions?: string[] }).avalanche_regions)!;
+	const f = puts.find((c) => c.keepalive)!;
+	assert.ok(z.startedAt >= e.finishedAt && z.startedAt >= f.finishedAt, 'zweiter Vorgang muss auf den ersten UND den Flush warten');
+	assert.ok(puts.every((c) => c.status === 200), JSON.stringify(puts.map((c) => c.status)));
+	await warte(0);
+	assert.equal(hatOffeneSchreibvorgaenge(P.TRIP_ID), false, 'Schlange nach Barriere nicht aufgeraeumt');
+});
+
+test('F002b: Flush ist der letzte Vorgang nach einem laufenden Schreibvorgang: die Schlange ist danach leer', async () => {
+	const eins = api.put(P.TRIP_PFAD, { activity: 'mtb' });
+	await warte(5);
+	const flush = api.put(P.TRIP_PFAD, { name: 'beim Verlassen' }, { keepalive: true });
+	await Promise.all([eins, flush]);
+	await warte(10);
+	assert.equal(hatOffeneSchreibvorgaenge(P.TRIP_ID), false, 'Barriere raeumt die Schlange nicht auf');
+});

@@ -1,9 +1,3 @@
----
-spec_file: docs/specs/modules/fix_3381_verlassen_flush_reihenfolge.md
-spec_sha256: e224257f7971a75958d6e9e4983596845c77dea89e4c8d2ccdd92cc0bdb03ada
-spec_frozen_sha256: d9d9bea2cc15ffe27f7c746c4a4ad592d739deaafb4783e5a0c1b8142c7f490c
----
-
 # PO-Briefing: fix-3381-verlassen-flush-reihenfolge
 
 - **Spec:** docs/specs/modules/fix_3381_verlassen_flush_reihenfolge.md
@@ -12,15 +6,15 @@ spec_frozen_sha256: d9d9bea2cc15ffe27f7c746c4a4ad592d739deaafb4783e5a0c1b8142c7f
 
 ## Was gebaut wird
 
-Eine Änderung im Reiter Wetter geht nicht mehr verloren, wenn gleich danach die Zustellung geändert und die Seite geschlossen wird.
+Eine Änderung im Reiter Wetter geht nicht mehr verloren, wenn danach die Zustellung geändert und die Seite sofort geschlossen wird.
 
 ## Definition of Done
 
-Der bisher als offen markierte Testfall „Wetter ändern, Zustellung ändern, sofort Seite verlassen“ läuft ohne Abschwächung grün, und beide Änderungen stehen gespeichert.
+Der bisher als offen markierte Testfall „Wetter ändern, Zustellung ändern, Seite verlassen“ läuft ohne Abschwächung grün, und beide Änderungen stehen gespeichert.
 
 ## Wie geprüft wird
 
-Automatische Tests prüfen Reihenfolge, den Normalfall ohne offenes Speichern und die Trennung zweier Nutzer; echte Browser-Abnahme ist nicht Teil der Spec.
+Automatische Tests prüfen die Reihenfolge der Speichervorgänge, den Normalfall und die Trennung zweier Nutzer; eine Browser-Abnahme ist nicht vorgesehen.
 
 ## Kritische Anmerkungen
 
