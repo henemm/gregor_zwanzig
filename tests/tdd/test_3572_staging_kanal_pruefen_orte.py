@@ -34,6 +34,7 @@ Angenommener Schnittstellen-Vertrag (vom Developer so umzusetzen)
 from __future__ import annotations
 
 import json
+import os
 import stat
 import tempfile
 from datetime import datetime, timezone
@@ -428,3 +429,85 @@ def test_ac14_angelegte_presets_tragen_die_kurzkanaele(staging, privat_tmp):
     kanaele = [(p["send_email"], p["send_sms"], p["send_premium_sms"])
                for p in staging.angelegte_presets]
     assert kanaele == [(False, True, True)] * 2, staging.angelegte_presets
+
+
+# ═══════════ Integration mit #3573 (F008, F009): Telegram bleibt Trip-only ═══════════
+
+
+def _tg_staging():
+    """Ersatz-Staging mit Orten UND Telegram (#3573-Ersatz) -- echte Klassen, kein Mock."""
+    from tests.tdd.test_3573_staging_kanal_pruefen import _Api3573, _Staging3573
+
+    class _OrteTgApi(_OrteApi, _Api3573):
+        pass
+
+    class _OrteTgStaging(_OrteStaging, _Staging3573):
+        def api(self):
+            return _OrteTgApi(self)
+
+    return _OrteTgStaging()
+
+
+def test_f008_orte_lauf_nur_telegram_weist_auf_s4_hin_ohne_orte_anzulegen(privat_tmp, capsys):
+    """F008: Telegram der Orts-Vergleiche folgt mit S4 (#3574). Der Orte-Lauf mit
+    nur Telegram legt nichts an, ruft keinen Validator, meldet den Hinweis, Exit 0."""
+    staging, runner = _tg_staging(), _OrteRunner(0)
+    assert _lauf(staging, runner, kontext="orte", kanaele=("telegram",)) == 0
+    ausgabe = capsys.readouterr().out
+    assert "HINWEIS" in ausgabe and "#3574" in ausgabe, ausgabe
+    assert staging.aufrufe.get("lege_ort_an", 0) == 0 and staging.angelegte_presets == [], (
+        staging.aufrufe, staging.angelegte_presets)
+    assert runner.aufrufe == [], [a["kanal"] for a in runner.aufrufe]
+    assert staging.versand_kind == [], staging.versand_kind
+    _alles_aufgeraeumt(staging, privat_tmp)
+
+
+def test_f008_gemischt_beide_telegram_nur_im_trip_lauf(privat_tmp):
+    """F008: ``sms`` + ``telegram`` mit ``beide``: ein Wegwerf-Nutzer; im Orte-Lauf nur
+    SMS (je Vergleich), Telegram wird genau einmal im Trip-Lauf geprueft."""
+    staging, runner = _tg_staging(), _OrteRunner(0)
+    assert _lauf(staging, runner, kontext="beide", kanaele=("sms", "telegram")) == 0
+    assert len(staging.registrierungen) == 1, staging.registrierungen
+    orte = _orte_aufrufe(runner)
+    assert [a["kanal"] for a in orte] == ["sms", "sms"], [a["kanal"] for a in orte]
+    trip = [a["kanal"] for a in runner.aufrufe if a["kontext"] is None]
+    assert trip == ["sms", "telegram"], trip
+    assert sorted(k for kind, _o, k in staging.versand_kind if kind == "vergleich") == [
+        "sms", "sms"], staging.versand_kind
+    _alles_aufgeraeumt(staging, privat_tmp)
+
+
+def _main_mit_ersatz(monkeypatch, tmp_path, staging, runner, kontext: str) -> int:
+    """``main()`` mit den Ersatz-Raendern: Staging-API, Mitschrift-Leser und Validator
+    sind die In-Prozess-Ersatzklassen dieser Tests (kein Netz, kein sudo, kein uv)."""
+    w = _werkzeug()
+    pw = w._lade_modul("_gz_staging_befehl_pruefen", "staging_befehl_pruefen.py")
+    env_datei = tmp_path / "staging.env"
+    env_datei.write_text("GZ_AUTH_USER=helfer\nGZ_AUTH_PASS=pw\nGZ_CORE_SHARED_SECRET=geheim\n"
+                         "GZ_STAGING_BASE_URL=https://staging.invalid\n")
+    monkeypatch.setattr(pw, "STAGING_ENV", env_datei)
+    for key in [k for k in list(os.environ) if k.startswith("GZ_")]:
+        monkeypatch.delenv(key, raising=False)
+    api = staging.api()
+    monkeypatch.setattr(w, "_kanal_api_klasse", lambda: (lambda *a, **k: api))
+    monkeypatch.setattr(w, "mitschrift_leser_aus_env", lambda env: staging.leser())
+    monkeypatch.setattr(w, "validator_runner_echt", runner)
+    return w.main(["--kanal", "beide", "--kontext", kontext])
+
+
+def test_f009_main_reicht_kontext_trip_durch(monkeypatch, tmp_path, staging, privat_tmp):
+    runner = _OrteRunner(0)
+    assert _main_mit_ersatz(monkeypatch, tmp_path, staging, runner, "trip") == 0
+    assert staging.aufrufe.get("lege_ort_an", 0) == 0 and staging.angelegte_presets == []
+    assert {kind for kind, _o, _k in staging.versand_kind} == {"route"}, staging.versand_kind
+    assert _orte_aufrufe(runner) == [] and len(runner.aufrufe) == 2, runner.aufrufe
+    _alles_aufgeraeumt(staging, privat_tmp)
+
+
+def test_f009_main_reicht_kontext_orte_durch(monkeypatch, tmp_path, staging, privat_tmp):
+    runner = _OrteRunner(0)
+    assert _main_mit_ersatz(monkeypatch, tmp_path, staging, runner, "orte") == 0
+    assert staging.geloeschte_trips == [], staging.geloeschte_trips
+    assert {kind for kind, _o, _k in staging.versand_kind} == {"vergleich"}, staging.versand_kind
+    assert len(_orte_aufrufe(runner)) == len(runner.aufrufe) == 4, runner.aufrufe
+    _alles_aufgeraeumt(staging, privat_tmp)
