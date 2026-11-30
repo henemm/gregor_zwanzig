@@ -101,11 +101,16 @@ def baue_orte(tag: str, anzahl: int = 3) -> list[dict]:
             for i, (lat, lon) in enumerate(basis[:anzahl])]
 
 
-def baue_preset(tag: str, location_ids: list[str]) -> dict:
-    """Mindestfelder nach validateComparePreset (internal/handler/compare_preset.go)."""
-    return {"name": f"GZM {tag} Vergleich", "schedule": "manual", "profil": "ALLGEMEIN",
-            "forecast_hours": 48, "hour_from": 6, "hour_to": 20,
-            "location_ids": list(location_ids)}
+def baue_preset(tag: str, location_ids: list[str], email_format: str = "full") -> dict:
+    """Mindestfelder nach validateComparePreset (internal/handler/compare_preset.go).
+
+    #3354: ``compact`` traegt ``display_config.email_format`` (wo der Orts-Vergleich es liest)."""
+    preset = {"name": f"GZM {tag} Vergleich", "schedule": "manual", "profil": "ALLGEMEIN",
+              "forecast_hours": 48, "hour_from": 6, "hour_to": 20,
+              "location_ids": list(location_ids)}
+    if email_format != "full":
+        preset["display_config"] = {"email_format": email_format}
+    return preset
 
 
 def baue_trip_fuer_mail(tag: str, heute: date, email_format: str = "full") -> dict:
@@ -299,12 +304,13 @@ def _bereite_trip(api, tag, heute, angelegt, email_format, konfig=False) -> tupl
     return trip["id"], trip["name"]
 
 
-def _bereite_compare(api, tag, angelegt, orte_anzahl=3, konfig=False) -> tuple[str, str]:
+def _bereite_compare(api, tag, angelegt, orte_anzahl=3, konfig=False,
+                     email_format="full") -> tuple[str, str]:
     ids = []
     for ort in baue_orte(tag, orte_anzahl):
         ids.append(api.lege_ort_an(ort))
         angelegt["orte"].append(ort["id"])
-    preset = baue_preset(tag, ids)
+    preset = baue_preset(tag, ids, email_format)
     preset_id = api.lege_preset_an(preset)
     angelegt["preset"].append(preset_id)
     if konfig:  # #3260 S1d2: Read-Modify-Write, Roh-Form fuer Vergleichstabelle und Stundenverlauf
@@ -353,11 +359,13 @@ def _pruefe_mail(pfad, oid, betreff, *, api, runner, tag, lang, konfig, orte_anz
 
 def _fahre_pfad(pfad, *, api, runner, tag, report_type, heute, angelegt, email_format,
                 lang="de", orte_anzahl=3, konfig=False) -> tuple:
+    if pfad == "compare" and email_format != "full":
+        konfig = True  # #3354: das Format wird nur gegen das Soll aus --konfig geprueft
     try:
         if pfad == "trip":
             oid, betreff = _bereite_trip(api, tag, heute, angelegt, email_format, konfig)
         else:
-            oid, betreff = _bereite_compare(api, tag, angelegt, orte_anzahl, konfig)
+            oid, betreff = _bereite_compare(api, tag, angelegt, orte_anzahl, konfig, email_format)
     except (StagingFehler, OSError) as exc:
         print(f"FAIL {pfad}: Anlegen gescheitert - {exc}", file=sys.stderr)
         return ("umgebung", None)

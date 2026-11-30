@@ -698,8 +698,10 @@ def test_ac14_s1_uebersichtszeile_bleibt_zeichengleich():
     )
     html, text = _compare_mail(*orte)
 
-    assert _html_uebersicht(html) == ["hoch · CAPE", "hoch"], (
-        f"Die HTML-Uebersichtszeile muss zeichengleich zu Scheibe 1 bleiben: "
+    # #3515: die HTML-Uebersichtszelle ist auch bei Roh der Ampelpunkt; die
+    # Zeichengleichheit der Herkunft prueft der Klartext derselben Mail.
+    assert all("border-radius:50%" in z for z in _html_uebersicht(html)), (
+        f"Die HTML-Uebersichtszeile zeigt je Ort den Ampelpunkt: "
         f"{_html_uebersicht(html)!r}")
     assert _text_uebersicht(text) == ["hoch · CAPE", "hoch"], (
         f"Die Klartext-Uebersichtszeile muss zeichengleich zu Scheibe 1 "

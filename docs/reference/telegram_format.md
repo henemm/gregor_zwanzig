@@ -1,10 +1,10 @@
 ---
 entity_id: telegram_format
 type: reference
-version: "1.11"
+version: "1.15"
 status: active
 created: 2026-10-21
-updated: 2026-11-20
+updated: 2026-11-30
 tags: [telegram, channel, renderer, inbound, reference]
 ---
 
@@ -37,7 +37,7 @@ Der Stil wird je Trip/Vergleich über `report_config.telegram_style` gewählt: `
 | Variante | `rich` | `kurzform` |
 |---|---|---|
 | **Trip-Briefing** | **Multi-Bubble** (ADR-0014): Folge einzelner `sendMessage`-Aufrufe, `parse_mode="HTML"`. Reihenfolge: Kopf → ggf. „amtliche Warnungen nicht abrufbar“ → ggf. Starkregen-Kurzfristhinweis → ggf. amtliche Warnungen → Kurzübersicht (alle konfigurierten Metriken) → je Segment/Ziel eine `<pre>`-Tabelle → optional Ausblick → Aktionen-Bubble mit Inline-Keyboard (nur letzte Bubble trägt `reply_markup`). Scheitern Bubbles, folgt ein Hinweis „unvollständig“ | **eine** Nachricht mit dem SMS-Text (`report.sms_text`), `parse_mode=None`, keine Bubbles/Knöpfe |
-| **Ortsvergleich-Briefing** | **eine** Nachricht aus `render_compare_telegram()` (kein Score/Rang, ≤ 4096 Zeichen), `parse_mode=None`: alle Zeilen der Telegram-Liste je Ort (Plätze 1–7 in Zeile 1, ab Platz 8 in Zeile 2, kein Kappungshinweis), danach je Ort der 3-Tages-Ausblick (Kopf „3-Tages-Ausblick“ / EN „3-day outlook“ seit #3155, Form wie Trip-Telegram; Schalter aus/leere Ausblick-Liste → entfällt). Amtliche Warnung je Ort als Klartext (keine HTML-Tags, Ortsnamen wortgetreu, #3047). Ohne gespeicherte Grundauswahl („nie eingestellt“) dieselben Zeilen in derselben Folge wie die Vergleichstabelle der Mail, Zeilen ohne Wert entfallen ohne Zähler (B-L4). Warndienst nicht erreichbar: Hinweiszeile „⚠️ Amtliche Warnungen aktuell nicht abrufbar …“ in Nutzersprache nach dem Kopf, vor den Orten (B-L2) | SMS-Vergleichstext (`render_compare_sms`), eine Nachricht, `parse_mode=None` (`scheduler_dispatch_service.py:697`) |
+| **Ortsvergleich-Briefing** | **eine** Nachricht aus `render_compare_telegram()` (kein Score/Rang, ≤ 4096 Zeichen), `parse_mode=None`: alle Zeilen der Telegram-Liste je Ort (Plätze 1–7 in Zeile 1, ab Platz 8 in Zeile 2, kein Kappungshinweis), danach je Ort der 3-Tages-Ausblick (Kopf „3-Tages-Ausblick“ / EN „3-day outlook“ seit #3155, Form wie Trip-Telegram; Schalter aus/leere Ausblick-Liste → entfällt). Amtliche Warnung je Ort als Klartext (keine HTML-Tags, Ortsnamen wortgetreu, #3047). Ohne gespeicherte Grundauswahl („nie eingestellt“) dieselben Zeilen in derselben Folge wie die Vergleichstabelle der Mail, Zeilen ohne Wert entfallen ohne Zähler (B-L4). Mit gespeicherter Auswahl entfällt eine gewählte Zeile ohne Wert an einem Ort nur mit dem Hinweis „… +N gewählte Wettergrößen ohne Wert an diesem Ort“ (Katalog `allgemein.hinweis.gewaehlt_ohne_wert`; geprüft durch `_telegram_pruefung_orte.py`, #3574). Warndienst nicht erreichbar: Hinweiszeile „⚠️ Amtliche Warnungen aktuell nicht abrufbar …“ in Nutzersprache nach dem Kopf, vor den Orten (B-L2) | SMS-Vergleichstext (`render_compare_sms`), eine Nachricht, `parse_mode=None` (`scheduler_dispatch_service.py:697`) |
 | **Änderungs-/Radar-Alarm** | eine Nachricht aus `alert/render.py::render_telegram()` (fette Kopfzeile, dieselben Sätze wie die E-Mail, #2020), `parse_mode="HTML"`; Ortsvergleich ggf. je Ort aufgefächert | **eine** gemeinsame Nachricht mit dem SMS-Alarmtext, Vorrang vor dem Fan-out je Ort (#1467 K-6) |
 | **Amtliche Warnung** | reiche Warnvorlage `render_official_alert_telegram` (+ Entwarnung), `parse_mode="HTML"`, ohne Betreffzeile | SMS-Text, `parse_mode=None` |
 | **Befehlsantwort** | Klartext-Bestätigung, optional mit Inline-Keyboard (Zoom-Navigation per `callback_query` + `editMessageText`, #655) | — |
@@ -107,7 +107,7 @@ und Antworten stehen in der **Kontosprache** (`resolve_user_lang`). Ein englisch
 
 **Kopfzeile des Trip-Briefings (#3052):** Die Briefing-Art steht in der Kontosprache, z. B. „Abend 15.07.2026“ (de) bzw. „Evening 15.07.2026“ (en). Sie kommt aus demselben Katalog wie die Mail (`mail.kopf.typ_morning|evening|alert`) über den gemeinsamen Helfer `briefing_typ()` in `src/output/renderers/briefing_typ.py`; Mail und Telegram zeigen damit dieselbe Art. Unbekannte Typen fallen auf die Großschreibung des Typnamens zurück. Das Datum bleibt unverändert.
 
-**Stufenwörter (#2784):** Gewitter-Stufe (z. B. „leicht" / „light"), Wind- und Regen-Adjektive folgen der Kontosprache in Fußzeile, Kurzübersicht, Segment-Tabellen des Briefings und in den Stundenzeilen des Änderungs-Alarms. Bewusst deutsch bleibt der Gewitterteil der Ausblick-Zeile (Entscheidung #2665). Kürzel (`TH`, `VS`, `FZ`) bleiben in jeder Sprache unverändert. Der Kopf der Zeitspalte in der Segment-Tabelle ist dagegen kein Kürzel, sondern Nutzertext und folgt der Kontosprache über den Katalogschlüssel `telegram.tabelle.zeit` (Deutsch „Zt“, Englisch „Hr“; zweistellig wegen der 32-Zeichen-Tabellenbreite, #3014).
+**Stufenwörter (#2784):** Gewitter-Stufe (z. B. „leicht" / „light"), Wind- und Regen-Adjektive folgen der Kontosprache in Fußzeile, Kurzübersicht, Segment-Tabellen des Briefings und in den Stundenzeilen des Änderungs-Alarms. Auch der Gewitterteil der Ausblick-Zeile (Stufenwort und Auslöser, z. B. „⚡medium@13 · CAPE, Lightning density“) folgt seit #3589 der Kontosprache; die frühere Ausnahme #2665 ist aufgehoben (ADR-0104 Nr. 5). Kürzel (`TH`, `VS`, `FZ`) bleiben in jeder Sprache unverändert. Der Kopf der Zeitspalte in der Segment-Tabelle ist dagegen kein Kürzel, sondern Nutzertext und folgt der Kontosprache über den Katalogschlüssel `telegram.tabelle.zeit` (Deutsch „Zt“, Englisch „Hr“; zweistellig wegen der 32-Zeichen-Tabellenbreite, #3014).
 
 **Niederschlagsart (#3139, 2026-11-21):** Im Trip-Briefing steht die Niederschlagsart als Wort der Kontosprache (DE Regen / Schnee / Mischniederschlag / Eisregen, EN Rain / Snow / Mixed precipitation / Freezing rain), nie als Programmname. Gilt auch im Modus Roh, ohne Ampel; fehlender Wert `–`. Quelle: `precip_type_label()` in `src/output/metric_format.py`, Katalog `vergleich.niederschlagsart.*`. Das Protokollkürzel `PT:R/S/M/G` in SMS, Premium-SMS und Kurzform bleibt unübersetzt.
 
@@ -152,6 +152,8 @@ das Menü ist botweit und bleibt deutsch (P7 #2669, Known Limitations); die Zeil
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.15 | 2026-11-30 | Ausblick-Zeile (#3589): Gewitterteil (Stufenwort und Auslöser) folgt der Kontosprache, in Trip- und Orte-Telegram; Ausnahme #2665 aufgehoben. Deutsch unverändert. |
+| 1.14 | 2026-11-30 | Telegram-Prüfung des Orts-Vergleichs (#3574): Kanal-Validator prüft die Orte-Nachricht gegen das gespeicherte Preset (`kanal_validator.py --kontext vergleich`); Hinweis-Regel „ohne Wert an diesem Ort“ in §2 ergänzt. Keine Formatänderung am Renderer. |
 | 1.13 | 2026-11-29 | Änderungs-Alarm (#3556): Stundenzeilen mit Überschrift „Stunden (vorher → jetzt)“ und DE-Dezimalkomma; Kurzform-Token mit Anzeige-Rundung (Niederschlag `R4.6->5.4`). |
 | 1.12 | 2026-11-28 | Trip-Telegram (#2799 S7a3a): Schneehöhe `SD` mit Ampel-Marke `@{h}` (Stunde des Minimums) nur ab Gelb; Vorlagen ohne Schneehöhen-Grenze ohne Marke (vorher Spitzenmarke). |
 | 1.11 | 2026-11-28 | Trip-Telegram (#2799 S7a2): `CT`, `CL`, `DP` mit Ampel-Marke `@{h}`; Sonnenstunden in der Kurzübersicht als Tagessumme (Roh Zahl, Einfach Tageswort) statt Spanne der Stundenwerte, Marke nur bei gelbem/schlechterem Tageswert, nie an Stundenzeilen. |

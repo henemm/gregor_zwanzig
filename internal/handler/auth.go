@@ -318,6 +318,13 @@ func RegisterHandlerWithInvites(s *store.Store, bcryptCost int, cfg config.Confi
 		// für immer nil und die Adresse dauerhaft von Resend-Versand ausgeschlossen.
 		dispatchVerificationMail(s, cfg, userID, &user)
 
+		// Issue #3602: Betreiber-Mail bei neuer Anmeldung (asynchron, fail-soft).
+		way := "Passwort"
+		if redeemed != nil {
+			way = "Passwort mit Einladung"
+		}
+		notifyNewUser(cfg, &user, way)
+
 		// Issue #2675 (G1 AC-6): nur bei gespeicherter Sprache; ohne Wahl
 		// bleibt die Browser-Vorbelegung (Cookie/Accept-Language) unberuehrt.
 		if user.Language != "" {
