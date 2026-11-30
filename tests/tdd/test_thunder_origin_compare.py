@@ -129,8 +129,10 @@ def test_ac1_html_uebersicht_nennt_je_ort_die_eigene_tragende_zutat():
     JEWEILS eigene Zutat -- nicht dieselbe Angabe fuer beide."""
     html, text = _mail(*_alpen_und_korsika())
     erwartet = ["hoch · CAPE", "hoch · Blitzdichte"]
-    assert _html_zellen(html) == erwartet, (
-        f"HTML-Uebersicht muss je Ort die tragende Zutat nennen: {_html_zellen(html)!r}")
+    # #3515: die HTML-Zelle zeigt bei Roh den Ampelpunkt; die Herkunft steht
+    # im Klartext-Teil derselben Mail.
+    assert all("border-radius:50%" in z for z in _html_zellen(html)), (
+        f"HTML-Uebersicht zeigt je Ort den Ampelpunkt: {_html_zellen(html)!r}")
     assert _text_zellen(text) == erwartet, (
         f"Klartext-Teil DERSELBEN Mail muss dieselbe Herkunft zeigen: "
         f"{_text_zellen(text)!r}")
@@ -173,10 +175,10 @@ def test_ac2_beide_tragenden_zutaten_werden_genannt():
     """AC-2: Given CAPE UND Blitzpotenzial erreichen an einem Ort dieselbe
     Hoechststufe, When die Gewitter-Zeile gerendert wird, Then werden BEIDE
     kommagetrennt genannt -- es wird kein Gewinner gekuert."""
-    html, _ = _mail(_ort("Beideort", 47.0, 12.0,
+    _, text = _mail(_ort("Beideort", 47.0, 12.0,
                          [_dp(14, cape=3000.0, cin=5.0, lpi=60.0)]))
-    assert _teile(_html_zellen(html)[0]) == ("hoch", {"CAPE", "Blitzpotenzial"}), (
-        f"Beide Traeger der Hoechststufe muessen erscheinen: {_html_zellen(html)[0]!r}")
+    assert _teile(_text_zellen(text)[0]) == ("hoch", {"CAPE", "Blitzpotenzial"}), (
+        f"Beide Traeger der Hoechststufe muessen erscheinen: {_text_zellen(text)[0]!r}")
 
 
 def test_ac2_eine_schwaechere_zutat_derselben_stunde_wird_nicht_mitgenannt():
@@ -193,11 +195,11 @@ def test_ac2_eine_schwaechere_zutat_derselben_stunde_wird_nicht_mitgenannt():
     erscheinen und dem Leser eine Zutat als tragend ausweisen, die die Stufe
     gar nicht hergibt.
     """
-    html, _ = _mail(_ort("Mischort", 47.0, 12.0,
+    _, text = _mail(_ort("Mischort", 47.0, 12.0,
                          [_dp(14, code=ThunderLevel.LOW, cape=3000.0, cin=5.0)]))
-    assert _html_zellen(html)[0] == "hoch · CAPE", (
+    assert _text_zellen(text)[0] == "hoch · CAPE", (
         f"Nur die Zutat AUF der Hoechststufe darf erscheinen -- der "
-        f"Wettercode traegt hier nur 'leicht': {_html_zellen(html)[0]!r}")
+        f"Wettercode traegt hier nur 'leicht': {_text_zellen(text)[0]!r}")
 
 
 def test_ac3_stufe_kein_bekommt_keinen_herkunfts_zusatz():
@@ -205,11 +207,11 @@ def test_ac3_stufe_kein_bekommt_keinen_herkunfts_zusatz():
     NONE, When die Gewitter-Zeile gerendert wird, Then bleibt die Zelle ohne
     Herkunfts-Zusatz -- waehrend der zweite Ort im selben Vergleich (Zutat
     ueber der Leiter) seine Herkunft sehr wohl zeigt."""
-    html, _ = _mail(
+    _, text = _mail(
         _ort("Ruhigort", 47.0, 12.0, [_dp(14, cape=100.0, cin=5.0)]),
         _ort("Sturmort", 47.0, 12.0, [_dp(14, cape=3000.0, cin=5.0)]),
     )
-    ruhig_zelle, sturm_zelle = _html_zellen(html)
+    ruhig_zelle, sturm_zelle = _text_zellen(text)
     assert "·" not in ruhig_zelle, (
         f"Ohne erreichte Stufe darf KEIN Herkunfts-Zusatz erscheinen: {ruhig_zelle!r}")
     assert sturm_zelle == "hoch · CAPE", (
@@ -221,11 +223,11 @@ def test_ac6_hagel_hinweis_und_herkunft_stehen_nebeneinander():
     """AC-6: Given ein Ort hat bestaetigten Hagel UND eine Gewitter-Herkunft,
     When die E-Mail gerendert wird, Then stehen beide Zusaetze nebeneinander,
     ohne dass einer den anderen verdraengt."""
-    html, _ = _mail(_ort("Hagelort", 47.0, 12.0,
+    _, text = _mail(_ort("Hagelort", 47.0, 12.0,
                          [_dp(14, cape=3000.0, cin=5.0, hail=True)]))
-    assert _html_zellen(html)[0] == "hoch · CAPE · Hagel: ja", (
+    assert _text_zellen(text)[0] == "hoch · CAPE · Hagel: ja", (
         f"Herkunft UND Hagel-Hinweis muessen erscheinen (Herkunft vor Hagel, "
-        f"Spec D8): {_html_zellen(html)[0]!r}")
+        f"Spec D8): {_text_zellen(text)[0]!r}")
 
 
 def test_ac7_eu_rest_nennt_nur_blitzpotenzial_ohne_eichungshinweis():
@@ -236,10 +238,10 @@ def test_ac7_eu_rest_nennt_nur_blitzpotenzial_ohne_eichungshinweis():
     # Issue #1678: EU_REST-Hoch-Sprosse jetzt 86,16 J/kg (zuvor 50) -- 90.0
     # statt der frueheren 60.0, damit der Ort weiterhin "hoch" erreicht
     # (dieser Test prueft die Herkunfts-Anzeige, nicht die Leiter selbst).
-    html, _ = _mail(_ort("Nordort", 60.0, 25.0, [_dp(14, lpi=90.0)], modell="icon_eu"))
-    assert _html_zellen(html)[0] == "hoch · Blitzpotenzial", (
+    _, text = _mail(_ort("Nordort", 60.0, 25.0, [_dp(14, lpi=90.0)], modell="icon_eu"))
+    assert _text_zellen(text)[0] == "hoch · Blitzpotenzial", (
         f"EU_REST-LPI wird genannt wie jede andere Zutat -- ohne Zusatz zur "
-        f"Guete der Eichung: {_html_zellen(html)[0]!r}")
+        f"Guete der Eichung: {_text_zellen(text)[0]!r}")
 
 
 def test_ac10_tagesmaximum_vereinigt_die_zutaten_mehrerer_stunden():
@@ -250,11 +252,11 @@ def test_ac10_tagesmaximum_vereinigt_die_zutaten_mehrerer_stunden():
     # Issue #1678 geprueft und AUSGESCHLOSSEN: Zweiort (47.0, 12.0) loest zu
     # DE_ALPEN auf (thunder_region_for), dessen Leiter unveraendert 1/30/50
     # ist -- 60.0 J/kg bleibt dort unabhaengig von #1678 HIGH.
-    html, _ = _mail(_ort("Zweiort", 47.0, 12.0,
+    _, text = _mail(_ort("Zweiort", 47.0, 12.0,
                          [_dp(14, cape=3000.0, cin=5.0), _dp(18, lpi=60.0)]))
-    assert _teile(_html_zellen(html)[0]) == ("hoch", {"CAPE", "Blitzpotenzial"}), (
+    assert _teile(_text_zellen(text)[0]) == ("hoch", {"CAPE", "Blitzpotenzial"}), (
         f"Das Tagesaggregat muss die Traeger ALLER Stunden mit der "
-        f"Hoechststufe vereinigen: {_html_zellen(html)[0]!r}")
+        f"Hoechststufe vereinigen: {_text_zellen(text)[0]!r}")
 
 
 def test_ac11_trip_stundenzelle_bleibt_ohne_herkunft():
@@ -283,10 +285,10 @@ def test_ac11_trip_stundenzelle_bleibt_ohne_herkunft():
     """
     from output.renderers.email.helpers import fmt_val
 
-    html, _ = _mail(*_alpen_und_korsika())
-    assert _html_zellen(html)[0] == "hoch · CAPE", (
+    _, text = _mail(*_alpen_und_korsika())
+    assert _text_zellen(text)[0] == "hoch · CAPE", (
         f"Gegenprobe gescheitert: die Tagesuebersicht MUSS die Herkunft "
-        f"zeigen: {_html_zellen(html)[0]!r}")
+        f"zeigen: {_text_zellen(text)[0]!r}")
     assert fmt_val("thunder", ThunderLevel.HIGH, row={"_hail_flag": None}, ampel=resolve_ampel(None)) == "hoch", (
         "Die Gewitterzelle der TRIP-Stundentabelle (email/helpers.fmt_val) "
         "bleibt zeichengleich -- kein Herkunfts-Zusatz auf der Trip-Seite.")
@@ -302,13 +304,13 @@ def test_ac12_bei_abweichung_von_engine_wert_und_stunden_keine_herkunft():
     Stundenwert ueberein, erscheint die Herkunft sehr wohl.
     """
     # CAPE 1500 J/kg bei schwacher Hemmung -> MED ueber die icon_d2-Leiter.
-    html, _ = _mail(
+    _, text = _mail(
         _ort("Driftort", 47.0, 12.0, [_dp(14, cape=1500.0, cin=5.0)],
              thunder_level_max=ThunderLevel.HIGH),
         _ort("Einigort", 47.0, 12.0, [_dp(14, cape=1500.0, cin=5.0)],
              thunder_level_max=ThunderLevel.MED),
     )
-    drift_zelle, einig_zelle = _html_zellen(html)
+    drift_zelle, einig_zelle = _text_zellen(text)
     assert drift_zelle == "hoch", (
         f"Bei Drift zwischen Engine-Stufe und Stundenwerten darf KEINE "
         f"Herkunft erscheinen: {drift_zelle!r}")

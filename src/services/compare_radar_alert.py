@@ -39,6 +39,7 @@ from services.alert_gate import (
     record_event_identity,
     record_nowcast_sent,
     resolve_hazard_class,
+    touch_event_identity,
 )
 from utils.timezone import first_resolvable_tz
 from services.alert_state import AlertStateService
@@ -333,6 +334,19 @@ class CompareRadarAlertService:
                 f"Compare-Radar-Alert unterdrueckt ({identity_gate.reason}) "
                 f"fuer {preset_id}:{loc.id}"
             )
+            # Issue #2851: Anker des andauernden Ereignisses fortschreiben.
+            if (identity_gate.reason == alert_log.REASON_EVENT_DUPLICATE
+                    and identity_gate.match_key):
+                try:
+                    touch_event_identity(
+                        user_id=self._user_id, entity_id=f"{preset_id}:{loc.id}",
+                        key=identity_gate.match_key, now=now_utc,
+                    )
+                except Exception as e:
+                    logger.error(
+                        "Compare-Radar-Alert: Ereignis-Anker fuer %s:%s nicht "  # i18n-log
+                        "fortgeschrieben (%s).", preset_id, loc.id, e,
+                    )
             try:
                 # Issue #2050 S6 (E-1): `nowcast`/`loc` liegen hier EINZELN vor
                 # (innere Schleife) -- alles bekannt bis auf `reference_at`

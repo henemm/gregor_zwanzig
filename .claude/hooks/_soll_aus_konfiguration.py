@@ -251,14 +251,8 @@ _KOMPAKT_STELLEN = ("trip_ausblick_kompakt",)
 #: AC-10: nachgewiesene Abweichungen des Renderers vom Soll. Das Soll bleibt;
 #: die Ausnahme laesst beim Pruefen der Zelle die Ist-Form zu. Nur schrumpfen
 #: (``HOECHSTSTAND_AUSNAHMEN`` in tests/tdd/test_validator_genau_eine_form.py).
-RENDERER_AUSNAHMEN = {
-    "gewitter_roh_html_trip_stunden": {
-        "stelle": "trip_stunden", "metrik": "thunder", "teil": "HTML", "modus": "roh",
-        "ist": WORT, "issue": "#3515"},
-    "gewitter_roh_html_orte_uebersicht": {
-        "stelle": "orte_uebersicht", "metrik": "thunder", "teil": "HTML", "modus": "roh",
-        "ist": WORT, "issue": "#3515"},
-}
+#: Leer seit #3515 (Gewitter Roh-HTML zeigt jetzt den Ampelpunkt).
+RENDERER_AUSNAHMEN: dict[str, dict] = {}
 
 
 class FormTabelle(dict):
@@ -1244,6 +1238,37 @@ def sms_soll(trip: dict) -> list[dict]:
         if (isinstance(mid, str) and isinstance(places, dict) and places.get("sms")
                 and mid not in gewaehlt and _sms_symbole(mid)):
             gewaehlt.append(mid)
+    return _sms_einheiten(gewaehlt)
+
+
+#: Orte-SMS (#3572, sms_format.md §5b): diese Kuerzel entfallen bei Orten immer.
+_ORTE_SMS_NIE = frozenset({"N", "FN", "TH+:", "TF"})
+#: Orte-Zeilen sind Katalog-Paare (Metrik, Auswertung); Temperatur und gefuehlte
+#: Temperatur tragen je Auswertung ein eigenes Kuerzel (``D``/``L``, ``FD``/``FL``).
+#: Von Hand (ADR-0127), Quelle sms_format.md §5b.
+_ORTE_SMS_PAAR_ID = {("temperature", "max"): "temperature_day_high",
+                     ("temperature", "min"): "temperature_day_low",
+                     ("wind_chill", "max"): "wind_chill_day_high",
+                     ("wind_chill", "min"): "wind_chill_day_low"}
+#: Orts-Vergleich "nie eingestellt": Vergleichstabelle der Mail in Registerfolge
+#: (sms_format.md §5b, #3047 Runde 7 B-L4), von Hand statt aus dem Renderer.
+_ORTE_SMS_NIE_EINGESTELLT = (
+    ("temperature", "max"), ("wind", "max"), ("precipitation", "sum"),
+    ("rain_probability", "max"), ("thunder", "max"), ("sunshine", "sum"),
+    ("cloud_total", "avg"), ("uv_index", "max"), ("visibility", "min"),
+    ("snow_depth", "max"), ("fresh_snow", "sum"), ("temperature", "min"), ("gust", "max"),
+    ("freezing_level", "min"), ("wind_direction", "avg"), ("wind_chill", "min"),
+    ("wind_chill", "max"), ("cloud_low", "avg"), ("cloud_mid", "avg"), ("cloud_high", "avg"),
+    ("humidity", "avg"), ("dewpoint", "avg"), ("pressure", "avg"), ("precip_type", "max"),
+    ("snowfall_limit", "min"))
+
+
+def _sms_einheiten(gewaehlt: list[str], orte: bool = False) -> list[dict]:
+    """Soll-Einheiten der SMS aus gewaehlten Register-IDs in Folge (Trip und Orte).
+
+    Tiefst- und Hoechstwert-Zeile bilden EIN Bereichs-Token an der Stelle der
+    Hoechstwert-Zeile. Trip: Wolken in der Standardform des Registers (#3237).
+    Orte: ``N``/``FN``/``TH+:``/``TF`` entfallen, Wolken immer als Zahl (E2 #3260)."""
     bereich_tief = {tief: hoch for tief, hoch in _SMS_BEREICH
                     if tief in gewaehlt and hoch in gewaehlt}
     bereich_hoch = {hoch: tief for tief, hoch in bereich_tief.items()}
@@ -1251,14 +1276,47 @@ def sms_soll(trip: dict) -> list[dict]:
     for mid in gewaehlt:
         if mid in bereich_tief:
             continue  # steht im Bereichs-Token der Hoechstwert-Zeile
-        symbole = [(s, s in _SMS_NUR_ABENDS or s in _SMS_NUR_MIT_WERT
-                    or s in _SMS_NUR_MIT_FOLGETAG) for s in _sms_symbole(mid)]
-        einfach = (standard_form(mid) == "simplified"
-                   if mid in SMS_EINFACHFORM_IDS else None)
+        kuerzel = [s for s in _sms_symbole(mid) if not (orte and s in _ORTE_SMS_NIE)]
+        if not kuerzel:
+            continue
+        symbole = [(s, s in _SMS_NUR_MIT_WERT or (not orte and (
+                    s in _SMS_NUR_ABENDS or s in _SMS_NUR_MIT_FOLGETAG))) for s in kuerzel]
+        if mid not in SMS_EINFACHFORM_IDS:
+            einfach = None
+        else:
+            einfach = False if orte else standard_form(mid) == "simplified"
         zeilen = [bereich_hoch[mid], mid] if mid in bereich_hoch else [mid]
         soll.append({"zeilen": zeilen, "symbole": symbole,
                      "bereich": mid in bereich_hoch, "einfach": einfach})
     return soll
+
+
+def _orte_sms_paare(dc: dict, grund: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Katalog-Paare der Orte-SMS: Tabellenzeilen der Grundauswahl mit
+    ``places.sms is not False`` in gespeicherter Folge, danach die Grundauswahl
+    ohne eigene Zeile (ueberall an). Kein Koppeln an den E-Mail-Schalter."""
+    grund_ids = list(dict.fromkeys(m for m, _a in grund))
+    zeilen = [(m, p) for m, p in _gespeicherte_zeilen(dc) if m in grund_ids]
+    folge = [m for m, p in zeilen if p.get("sms") is not False]
+    mit_zeile = {m for m, _p in zeilen}
+    folge += [m for m in grund_ids if m not in mit_zeile]
+    return _orte_paare_aus_folge(folge, grund)
+
+
+def orte_sms_soll(preset: dict) -> list[dict]:
+    """Soll der Orte-SMS (und Orte-Premium-SMS) aus dem ROHEN Preset-JSON (#3572).
+
+    Auswahl und Folge aus ``display_config.placements.rows`` (Spalte ``sms``)
+    geschnitten mit der Grundauswahl ``active_metrics``; ohne ``rows`` die
+    Grundauswahl; nie eingestellt (kein ``active_metrics``) die Vergleichs-
+    tabelle der Mail in Registerfolge. Einheiten im Format von ``sms_soll``."""
+    dc = preset.get("display_config") if isinstance(preset, dict) else None
+    dc = dc if isinstance(dc, dict) else {}
+    grund = _uebersicht_paare(dc.get("active_metrics"))
+    if grund is None:
+        grund = list(_ORTE_SMS_NIE_EINGESTELLT)
+    ids = list(dict.fromkeys(_ORTE_SMS_PAAR_ID.get(p, p[0]) for p in _orte_sms_paare(dc, grund)))
+    return _sms_einheiten(ids, orte=True)
 
 
 # --------------------------------------------------------------------------- #

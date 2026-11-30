@@ -130,13 +130,24 @@ def _deviation(
     anchors = {
         all_locations[lid].name: inputs[lid][1] for lid in ordered if inputs[lid][1]
     }
-    # Issue #2986: derselbe Baustein wie der Versand (Ampel des Presets, tz
-    # aus dem ersten Punkt); `reference_at` setzt nur der Versand.
-    msg, tz = build_deviation_message(groups, preset=preset, anchor_points=anchors)
+    # Issue #2986: derselbe Baustein wie der Versand (Ampel des Presets);
+    # `reference_at` setzt nur der Versand. Issue #3120: Orts-Zeitzone wie im
+    # Versand (erster Ort fuer „Stand", je Ort fuer die Stundenzeilen).
+    from utils.timezone import resolve_location_tz
+
+    location_tzs = {
+        all_locations[lid].name: z for lid in ordered
+        if (z := resolve_location_tz(all_locations[lid]))
+    }
+    msg, tz = build_deviation_message(
+        groups, preset=preset, anchor_points=anchors,
+        tz=resolve_location_tz(all_locations[ordered[0]]), location_tzs=location_tzs,
+    )
     positions = CompareAlertService._location_positions(location_ids, all_locations)
     texts = render_channel_texts(msg, lang=lang, location_positions=positions)
     return _channels(texts, plan_telegram(
         msg, texts, style=style, groups=groups, tz=tz, anchor_points=anchors, lang=lang,
+        location_tzs=location_tzs,
     ))
 
 

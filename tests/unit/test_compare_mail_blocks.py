@@ -322,7 +322,15 @@ def test_matrix_five_1285_metrics_stay_live_derived_from_daily_summary():
         "Regenwahrscheinlichkeit-Matrixzelle weicht von der Live-Ableitung "
         "ab -- #1285-Regression."
     )
-    assert _cell_value_for_label(region, "Gewitter") == "mittel", (
+    # #3515: Gewitter zeigt in der HTML-Mail auch bei Roh den Ampelpunkt --
+    # erwartet ist der Punkt der live abgeleiteten Stufe (MED).
+    from app.ampel import resolve_ampel
+    from output.renderers.email.helpers import fmt_val
+    punkt_med = fmt_val("thunder", ThunderLevel.MED, html=True,
+                        format_modes={"thunder": "simplified"},
+                        ampel=resolve_ampel(PRESET_ALLGEMEIN))
+    gewitter_zeile = region[region.index(">Gewitter<"):]
+    assert punkt_med in gewitter_zeile[: gewitter_zeile.index("</tr>")], (
         "Gewitter-Matrixzelle weicht von der Live-Ableitung ab -- "
         "#1285-Regression."
     )

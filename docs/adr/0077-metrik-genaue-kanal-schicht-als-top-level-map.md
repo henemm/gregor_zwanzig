@@ -124,3 +124,11 @@ Analyse `docs/context/feat-1895-s4-alert-rules-rueckbau.md`):
 - **Kein stilles Zurückdrehen.** Die Entscheidung, `alert_rules` zurückzubauen, bleibt bestehen;
   aufgeschoben ist nur der Abbau der Leser und der Persistenz. Die Aussage „`has_active_rules`
   bleibt in allen Scheiben unangetastet" gilt auch für S4.
+
+## Nachtrag #2408 (2026-11-30): Richtung im Renderer
+
+Kein neues ADR, kein Statuswechsel. Renderer löst richtungsbewusst auf, Kanalpfad bleibt richtungsblind.
+Die Festlegung `temp_min_c => temperature` gilt nur für den Kanalpfad (`metric_and_aggregation_for_field`,
+Kanal-Schicht und Alarm-Protokoll). Der Alarm-Renderer nutzt die zweite Katalog-Primitive
+`metric_id_for_field_direction` (`decrease` ⇒ cmp „unter“, also `temperature_cold`), damit ein
+Kältealarm nicht als Tageshoch etikettiert wird (#2408, Spec `docs/specs/modules/alert_metric_resolution.md`).

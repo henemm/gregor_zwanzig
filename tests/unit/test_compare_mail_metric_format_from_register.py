@@ -328,8 +328,9 @@ def test_ac7_every_metric_id_row_matches_pre_change_reference_output(cv2_key, at
 # AC-5: die drei Zeilen mit eigenem 'fmt' bleiben von der neuen Ableitung
 # unbeeinflusst -- ihr `fmt`-Zweig in `_render_overview_row()` ruft
 # `_fmt_metric` gar nicht auf.
+# #3515: Gewitter zeigt in der HTML-Mail auch bei Roh den Ampelpunkt (eigener
+# Test unten), die Text-Zelle ist dort leer.
 _AC5_OWN_FMT_CASES = (
-    ("thunder_max", "thunder_level_max", ThunderLevel.MED, "mittel"),
     ("visibility_min", "visibility_min_m", 9000, "9.0 km"),
     ("precip_type", "precip_type_dominant", PrecipType.RAIN, "Regen"),
 )
@@ -347,6 +348,18 @@ def test_ac5_own_fmt_rows_unaffected_by_register_derivation(cv2_key, attr, value
         f"unveraendert {expected!r} -- die unit/decimals-Ableitung darf "
         f"diese Zeile nicht beeinflussen."
     )
+
+
+def test_ac5_thunder_row_shows_ampel_dot_in_raw():
+    """AC-5/#3515: die Gewitter-Zeile (eigenes 'fmt') zeigt bei Roh den
+    Ampelpunkt der Abo-Ampel -- unbeeinflusst von der unit/decimals-Ableitung."""
+    html = render_compare_html(
+        _comparison_result(_loc(thunder_level_max=ThunderLevel.MED)),
+        enabled_metrics=["thunder_max"], hourly_enabled=False, preset=PRESET_ALLGEMEIN,
+    )
+    _label, cells = _overview_rows_raw(html)[1]
+    assert len(cells) == 1 and "border-radius:50%" in cells[0], cells
+    assert "mittel" not in cells[0], cells
 
 
 def test_ac5_warn_row_without_alerts_unaffected():

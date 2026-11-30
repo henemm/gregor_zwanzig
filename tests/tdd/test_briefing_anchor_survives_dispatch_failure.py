@@ -1336,18 +1336,18 @@ def test_ad_hoc_versandfehler_merkt_nichts_zur_nachlieferung_vor():
 
 
 def test_email_fehler_reisst_sms_und_telegram_nicht_mehr_mit(monkeypatch):
-    """#1662 AC-8.
+    """#1662 AC-8, abgeloest durch #3260 S2b1 (PO-Entscheid Variante C,
+    2026-11-30, Spec `feat_3260_s2b1_trip_mail_nachholen.md` AC-1).
 
     GIVEN E-Mail scheitert, SMS und Telegram sind konfiguriert und
           funktionieren.
     WHEN  der Versandlauf beendet ist.
     THEN  gehen SMS und Telegram trotzdem hinaus, E-Mail fehlt in der
-          Zustellbilanz, und es entsteht KEIN Vermerk — der Nutzer hat sein
-          Briefing bereits ueber die funktionierenden Kanaele bekommen.
+          Zustellbilanz, und es liegt ein Mail-only-Vermerk
+          (`channels == ["email"]`) vor — nur die Mail wird spaeter
+          nachgeholt, SMS und Telegram doppeln nicht.
 
-    RED heute: E-Mail laeuft zuerst und ist der einzige Kanal ohne `try` — die
-    Ausnahme verlaesst `send_trip_report()` sofort, SMS und Telegram werden
-    nie versucht. Konkreter Anlass: Garmin-inReach-Weg ab 20.08. (#1533).
+    Frueher (#1662 AC-8): "KEIN Vermerk" — die Mail ging verloren.
     """
     uid = _fresh_user_1662("ac8")
     _allow_sms_tier(uid)
@@ -1371,9 +1371,11 @@ def test_email_fehler_reisst_sms_und_telegram_nicht_mehr_mit(monkeypatch):
     assert kanaele and "email" not in kanaele[-1], (
         f"E-Mail darf nicht in der Zustellbilanz stehen: {kanaele!r} (#1662 AC-8)"
     )
-    assert _pending_markers(uid) == [], (
-        "Es darf KEIN Vermerk entstehen, wenn mindestens ein Kanal zugestellt "
-        f"hat — sonst doppelt die Nachlieferung: {_pending_markers(uid)!r} (AC-8)"
+    marker = _dispatch_marker(uid)
+    assert marker is not None and marker.get("channels") == ["email"], (
+        "Nach Mail-Fehler neben zugestellter SMS/Telegram muss ein "
+        "Mail-only-Vermerk vorliegen (#3260 S2b1 AC-1, loest #1662 AC-8 ab): "
+        f"{_pending_markers(uid)!r}"
     )
 
 
@@ -1551,16 +1553,16 @@ def test_vermerke_zweier_nutzer_bleiben_getrennt():
 
 
 def test_gescheiterte_email_neben_gelungener_sms_bleibt_in_der_diagnose(monkeypatch):
-    """#1662 AC-13.
+    """#1662 AC-13, angepasst an #3260 S2b1 (PO-Entscheid Variante C,
+    2026-11-30, Spec `feat_3260_s2b1_trip_mail_nachholen.md` AC-1).
 
     GIVEN E-Mail scheitert, SMS wird zugestellt.
     WHEN  der Lauf beendet ist.
-    THEN  entsteht KEIN Vermerk (der Nutzer hat sein Briefing), der
-          gescheiterte E-Mail-Versand ist aber in der Diagnose-Spur
-          festgehalten — der Ausfall bleibt sichtbar, ohne dass ein
-          funktionierender Kanal dafuer geopfert wird.
+    THEN  liegt ein Mail-only-Vermerk (`channels == ["email"]`) vor — nur die
+          Mail wird nachgeholt —, und der gescheiterte E-Mail-Versand ist
+          weiterhin in der Diagnose-Spur festgehalten.
 
-    RED heute: der E-Mail-Fehler reisst SMS mit, es kommt gar nichts an.
+    Frueher (#1662 AC-13): "KEIN Vermerk" — die Mail ging verloren.
     """
     uid = _fresh_user_1662("ac13")
     _allow_sms_tier(uid)
@@ -1576,9 +1578,10 @@ def test_gescheiterte_email_neben_gelungener_sms_bleibt_in_der_diagnose(monkeypa
         f"Die SMS muss trotz E-Mail-Fehler zugestellt werden: outcome={outcome!r}, "
         f"sms={sms_out!r} (#1662 AC-13)"
     )
-    assert _pending_markers(uid) == [], (
-        "Mit zugestellter SMS darf keine Nachlieferung vorgemerkt werden: "
-        f"{_pending_markers(uid)!r} (#1662 AC-13)"
+    marker = _dispatch_marker(uid)
+    assert marker is not None and marker.get("channels") == ["email"], (
+        "Mit zugestellter SMS muss die gescheiterte Mail als Mail-only-Vermerk "
+        f"vorgemerkt sein (#3260 S2b1 AC-1): {_pending_markers(uid)!r}"
     )
     journal = _dispatch_failure_journal(uid)
     assert journal.exists(), (
