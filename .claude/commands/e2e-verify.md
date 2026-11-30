@@ -133,7 +133,10 @@ Exit-Codes:
 - **Exit 2** — Umgebungs-/Aufruffehler: Zugangsdaten oder Core-Secret fehlen, Kern HTTP 401,
   Registrierung abgelehnt (z. B. 429, 5 Versuche/IP/Stunde, #117), Aufraeumen gescheitert.
 
-`compact`: `--format compact` setzt `report_config.email_format` des Test-Trips. Belegt ist das
+`compact`: `--format compact` setzt `report_config.email_format` des Test-Trips; beim Orts-Vergleich
+(`--typ compare`) setzt es `display_config.email_format` des Presets und schaltet `--konfig` fuer
+diesen Pfad automatisch ein, sodass der Orts-Validator das Format gegen das Soll prueft
+(ausfuehrliche Mail bei Soll compact = Exit 1, #3354). Belegt ist das
 nur lokal gegen das Ersatz-Staging der Kerntests (Trip-Body traegt `compact`); ob Staging daraus
 wirklich eine compact-Mail macht, ist live noch nicht nachgewiesen — dafuer zaehlt allein der
 Validator-Befund (`X-GZ-Format`).
