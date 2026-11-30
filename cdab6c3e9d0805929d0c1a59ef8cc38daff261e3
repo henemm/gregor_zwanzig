@@ -1,0 +1,52 @@
+{
+  "verified_commit": "cdab6c3e9d0805929d0c1a59ef8cc38daff261e3",
+  "findings": [
+    {
+      "ac": "Regression Orts-Vergleich DE",
+      "status": "PASS",
+      "url": "/api/scheduler/compare-presets/<id>/send",
+      "evidence": "mail-pruefen compare (de) auf Staging cdab6c3e9: Wegwerf-Nutzer, Vergleich zugestellt, email_spec_validator Exit 0 (GZM 302234-86add869)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Regression Orts-Vergleich EN",
+      "status": "PASS",
+      "url": "/api/scheduler/compare-presets/<id>/send",
+      "evidence": "mail-pruefen compare en auf Staging cdab6c3e9: Nutzer en, validator Exit 0 (GZM 302234-2c7d6e01)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1..AC-7",
+      "status": "PASS",
+      "url": "n/a",
+      "evidence": "Alarmaktivierung Orte per echtem CompareAlertService-Lauf mit lokalen Kanal-Servern belegt (tests/tdd/test_feat_3260_s2c_uv_alarm_orte.py, CI gruen auf PR #3633); Alarmstufenwechsel auf Staging nicht herstellbar (echte Provider)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Smoke",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "HEALTH 200, commit cdab6c3e9; ROOT 401 = nginx Basic-Auth Staging (gewollt)",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-11-30T22:35:02.530543+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging cdab6c3e9: Orts-Vergleich-Mail DE/EN zugestellt und validiert (Regression), Alarm-ACs per Kern-Tests belegt",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging cdab6c3e9: Orts-Vergleich-Mail DE/EN zugestellt und validiert (Regression), Alarm-ACs per Kern-Tests belegt",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-11-30T22:35:02.530543+00:00"
+    }
+  }
+}
