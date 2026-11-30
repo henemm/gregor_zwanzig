@@ -21,6 +21,7 @@ import pytest
 
 from tests.tdd import test_trip_briefing_aufbau as _basis
 from tests.tdd.test_trip_briefing_aufbau import (
+    FIXTURES,
     ETAPPE_A, ETAPPE_B, JETZT, NUTZER_A, NUTZER_B, TAG, TRIP_A,
     TRIP_NAME_A, TRIP_NAME_B, _ohne_nacht_display_config, _trip, _trip_anlegen,
     _versand,
@@ -111,6 +112,47 @@ def test_ac3_vorschau_zeigt_datenluecke_wie_versand(env, monkeypatch, tmp_path):
     assert _vorschau(NUTZER_A, TRIP_A, "evening", MORGEN) == gesendet
 
 
+def _zielsegment_luecke_fixtures(ziel):
+    """Fixture-Reihen, in denen der Zielort-Reihe (innsbruck.json) die Stunden
+    14-16 UTC fehlen: das Zielsegment faellt aus (Fehlplatzhalter), das
+    Nachtwetter am Ziel ist vollstaendig und schliesst das Tagesfenster."""
+    import json
+
+    ziel.mkdir(parents=True, exist_ok=True)
+    for name in ("innsbruck.json", "stubai.json", "zillertal.json"):
+        daten = json.loads((FIXTURES / name).read_text())
+        if name == "innsbruck.json":
+            daten["data"] = [p for i, p in enumerate(daten["data"]) if i % 24 not in (14, 15, 16)]
+        (ziel / name).write_text(json.dumps(daten))
+    return ziel
+
+
+def test_ac7_nachtwetter_schliesst_luecke_im_zielsegment_in_vorschau_wie_versand(
+        env, monkeypatch, tmp_path):
+    """AC-7: Given der Zielort-Reihe fehlen Stunden (Zielsegment-Abruf scheitert), das geholte Nachtwetter am Ziel ist
+    aber vollstaendig / When Versand und SMS-Vorschau laufen / Then berechnen beide
+    ``has_gap`` MIT dem Nachtwetter: keine ``?``-Token, SMS byte-gleich. (Ohne
+    das Nachtwetter in der Berechnung truege die Vorschau faelschlich ``?``.)"""
+    import services.notification_service as ns
+
+    _wetter_setzen(monkeypatch, _zielsegment_luecke_fixtures(tmp_path / "fx"))
+    _warnungen_setzen(monkeypatch)
+    gesehen: list = []
+    original = ns.compute_has_gap
+
+    def _zaehlend(segments, night_weather, *args, **kwargs):
+        gesehen.append(night_weather is not None)
+        return original(segments, night_weather, *args, **kwargs)
+
+    monkeypatch.setattr(ns, "compute_has_gap", _zaehlend)
+    gesendet = _versand(env, NUTZER_A, TRIP_A, "evening")["sms"]
+    assert gesehen == [True], f"Vorbedingung: Nachtwetter liegt vor: {gesehen}"
+    assert "?" not in gesendet, f"Vorbedingung: Nacht schliesst die Luecke: {gesendet!r}"
+    gesehen.clear()
+    assert _vorschau(NUTZER_A, TRIP_A, "evening", MORGEN) == gesendet
+    assert gesehen == [True], f"Vorschau berechnet has_gap ohne Nachtwetter: {gesehen}"
+
+
 def test_ac4_vorschau_holt_nachtwetter_auch_ohne_bedarf(env, monkeypatch):
     """AC-4: Given ein Trip ohne Nacht-Anzeige (``night_weather_needed`` False) /
     When die SMS-Vorschau laeuft / Then holt sie das Nachtwetter wie der Versand
@@ -127,8 +169,8 @@ def test_ac4_vorschau_holt_nachtwetter_auch_ohne_bedarf(env, monkeypatch):
     )
 
 
-def _alter_trip(uid: str, trip_id: str, name: str) -> None:
-    """Trip, dessen einzige Etappe lange vorbei ist (Test-Ersatz-Fall, #768)."""
+def _alter_trip(uid: str, trip_id: str, name: str, *, tag=None, stunden=(8, 11, 14)) -> None:
+    """Trip mit einer Etappe (Default: lange vorbei, Test-Ersatz-Fall #768)."""
     from app.loader import save_trip
     from app.models import TripReportConfig
     from app.trip import Stage, TimeWindow, Trip, Waypoint
@@ -137,11 +179,11 @@ def _alter_trip(uid: str, trip_id: str, name: str) -> None:
     coords = [INNSBRUCK, STUBAI, (INNSBRUCK[0] + 0.02, INNSBRUCK[1] + 0.02)]
     wps = [
         Waypoint(id=f"A{j}", name=f"W{j}", lat=lat, lon=lon, elevation_m=600 + 300 * j,
-                 time_window=TimeWindow(start=time(8 + 3 * j, 0), end=time(8 + 3 * j, 0)))
+                 time_window=TimeWindow(start=time(stunden[j], 0), end=time(stunden[j], 0)))
         for j, (lat, lon) in enumerate(coords)
     ]
-    etappe = Stage(id="T0", name="Alt 1", date=TAG - timedelta(days=10),
-                   start_time=time(8, 0), waypoints=wps)
+    etappe = Stage(id="T0", name="Alt 1", date=tag or TAG - timedelta(days=10),
+                   start_time=time(stunden[0], 0), waypoints=wps)
     save_trip(Trip(
         id=trip_id, name=name, stages=[etappe],
         report_config=TripReportConfig(trip_id=trip_id, send_sms=True),

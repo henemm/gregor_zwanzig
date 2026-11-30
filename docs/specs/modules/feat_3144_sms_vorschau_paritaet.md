@@ -58,9 +58,11 @@ Nur die Trip-SMS-Vorschau (und der durch dasselbe `report` gebaute Rest der Vors
 
 **AC-6:** Given zwei verschiedene Nutzer mit je eigenem Trip / When beide ihre SMS-Vorschau abrufen / Then entspricht jede ihrer eigenen zugestellten SMS, das Nachtwetter wird je für den Nutzer der Anfrage geholt (nie `default`, nie der andere), und der fremde Trip ist nicht abrufbar.
 
+**AC-7:** Given das Zielsegment fällt aus (Zielort-Reihe hat Lücken), das geholte Nachtwetter am Ziel ist aber vollständig / When Versand und SMS-Vorschau laufen / Then berechnen beide `has_gap` mit dem Nachtwetter, die SMS trägt keine `?`-Token und ist byte-gleich zur zugestellten.
+
 ## Tests
 
-`tests/tdd/test_3144_sms_vorschau_paritaet.py` (AC-1 bis AC-6, über die echten Pfade `render_sms_preview` und `_send_trip_report_outcome`, Offline-Fixtures, Warnabruf als netzfreier Ersatz mit echten `OfficialAlert`-Werten); nachgezogen: `test_trip_briefing_aufbau.py::test_ac8_*` (Zielzustand), `test_trip_briefing_aufbau_luecken.py::test_ac5_alt_name_*`, Kommentar in `test_sms_preview_matches_sent.py`.
+`tests/tdd/test_3144_sms_vorschau_paritaet.py` (AC-1 bis AC-7, über die echten Pfade `render_sms_preview` und `_send_trip_report_outcome`, Offline-Fixtures, Warnabruf als netzfreier Ersatz mit echten `OfficialAlert`-Werten); nachgezogen: `test_trip_briefing_aufbau.py::test_ac8_*` (Zielzustand), `test_trip_briefing_aufbau_luecken.py::test_ac5_alt_name_*`, Kommentar in `test_sms_preview_matches_sent.py`.
 
 ## Changelog
 
