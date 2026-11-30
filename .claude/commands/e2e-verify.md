@@ -290,7 +290,8 @@ python3 .claude/tools/staging_befehl_pruefen.py --szenario alle          # A, B,
   mit `kind=vergleich&channel=telegram` aus und prueft die juengste Mitschrift-Nachricht des Nutzers
   mit `kanal_validator.py --kanal telegram --kontext orte` (gleichwertig `--kontext vergleich`),
   gespeichertem Preset, Ortsnamen (`--orte`) und Konto-Sprache. Live-Lauf gegen Staging:
-  offen (Server), bis ein Lauf mit Exit 0 fuer DE und EN dokumentiert ist.
+  offen (Server), bis ein Lauf mit Exit 0 fuer DE und EN dokumentiert ist; bis dahin bleibt
+  der Handy-Nachtest nach dem Prod-Deploy Pflicht.
 
 ## Schritt 3c: Telegram-Scope — funktionaler Live-Test
 
