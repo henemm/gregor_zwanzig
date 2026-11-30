@@ -1398,6 +1398,7 @@ def aggregate_stage(
                 _ENUM_ORDER = {
                     **{lvl: thunder_ordinal(lvl) for lvl in ThunderLevel},
                     PrecipType.RAIN: 0, PrecipType.SNOW: 1, PrecipType.MIXED: 2,
+                    PrecipType.FREEZING_RAIN: 3,  # #3245: schlimmste Art
                 }
                 result_fields[field_name] = max(values, key=lambda v: _ENUM_ORDER.get(v, 0))
             else:
