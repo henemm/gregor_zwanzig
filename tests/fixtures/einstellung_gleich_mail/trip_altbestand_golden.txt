@@ -14,6 +14,7 @@ E1: 15°C, ⛅, starker Regen, mäßiger Wind 20 km/h, Böen bis 45 km/h ab 4:00
   Regen-W. >30% ab 04:00 · max 60% (04:00)
   Gewitter mittel ab 04:00 · stärkste 04:00
   70% bewölkt · Max 08:00
+  Nacht 15°
 
 ━━ Segment 1: km 0.0–12.0 | 08:00–12:00 | ↑500m → 1400m ━━
   Zeit   Temp   Wind   Gust   WDir   Rain   Rain%   Thdr     Cloud 

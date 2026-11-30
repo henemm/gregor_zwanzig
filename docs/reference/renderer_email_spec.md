@@ -2,7 +2,7 @@
 
 This document defines how E-Mail reports are generated in Gregor Zwanzig.
 
-**Last Updated:** 2026-11-30 (Issue #2868 — Ampel-Satz nennt die Niederschlagsgröße ausgeschrieben, Sprung-Richtung für Stufen-Größen); 2026-11-21 (Issue #3139 — Niederschlagsart `precip_type` zeigt das Wort der Nutzersprache statt Programmname, Zeile „Wort" in der Anzeige-Tabelle)
+**Last Updated:** 2026-11-30 (Issue #2799 S7a3b — Pille „Nacht“ im Abendbriefing, nach der Ampel getönt); 2026-11-30 (Issue #2868 — Ampel-Satz nennt die Niederschlagsgröße ausgeschrieben, Sprung-Richtung für Stufen-Größen); 2026-11-21 (Issue #3139 — Niederschlagsart `precip_type` zeigt das Wort der Nutzersprache statt Programmname, Zeile „Wort" in der Anzeige-Tabelle)
 
 **Vorher:** 2026-09-15 (Issue #2136/ADR-0068 — Pfad 1 des Ausblicks („Altform-Zweig")
 verliert seine hartkodierte Kürzel-Namensliste `N · D · R · PR · Wind · Böen · Gew`; Spaltenköpfe
@@ -433,6 +433,19 @@ ohne Grenze, also ungefärbt). Eine Schneehöhen-Pille gibt es nicht. **0 cm:** 
 Text „–“, wird aber nach der Stufe getönt (unter Skitouren rot, 0 < 15); die Tönung hängt am Wert,
 nicht am Text. Fehlt der Wert (`None`), bleibt die Zelle neutral. Alarm bleibt stumm (kein
 `AmpelFeld`, folgt in S7c2). Spec: `docs/specs/modules/feat_2799_s7a3a_schneehoehe.md`.
+
+### Ampel-Metrik Nacht-Tiefsttemperatur seit #2799 S7a3b
+
+`temperature_night` gehört zu `AMPEL_LESER`, ohne Bestandsausnahme (die Metrik hat keine
+Stundenspalte). Im **Abendbriefing** der Trip-Mail trägt der Tagesüberblick die Pille „Nacht −4°“
+(en „Night −4°“, Katalog `mail.pille.nacht`), Wert `day_window.night_temp_min_c` (derselbe wie
+SMS-Token `N`), ganze Grad ohne Pluszeichen. Die Tönung läuft über `_pille_ampelton`, also
+beidseitig nach der Vorlage (Skitouren: −15 °C gelb unten, +3 °C orange oben). HTML zeigt das
+typografische Minus (U+2212), plain und compact das ASCII-Minus (compact mit Schwerezeichen `!`/`!!`/`!!!`,
+ohne Gradzeichen). Das **Morgenbriefing** zeigt keine Nacht-Pille (Kwarg `report_type` an
+`build_metrics_summary_pills`, nur `"evening"`). Fehlt der Nachtwert, entfällt die Pille ohne
+Platzhalter. Orte-Vergleich unverändert (Metrik dort nicht wählbar). Alarm bleibt stumm (S7c2).
+Spec: `docs/specs/modules/feat_2799_s7a3b_nacht.md`.
 
 ### Windrichtung: Färbung nach Gegenwind bzw. Sektor (seit Issue #3228, 2026-11-20)
 

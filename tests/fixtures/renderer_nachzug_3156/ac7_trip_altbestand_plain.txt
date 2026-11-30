@@ -8,6 +8,7 @@ E1: 15°C, Wolken 70%, starker Regen, mäßiger Wind 20 km/h, Böen bis 45 km/h 
 
 ━━ Metriken-Überblick ━━
   15°C · Max 08:00
+  Nacht 15°
   Wind max 20 km/h (04:00)
   Böen >30 km/h ab 04:00 · max 45 (04:00)
   Regen ab 04:00 · 32 mm

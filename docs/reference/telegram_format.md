@@ -1,7 +1,7 @@
 ---
 entity_id: telegram_format
 type: reference
-version: "1.15"
+version: "1.16"
 status: active
 created: 2026-10-21
 updated: 2026-11-30
@@ -54,6 +54,7 @@ Der Stil wird je Trip/Vergleich über `report_config.telegram_style` gewählt: `
 - Die Alarm-Stundenzeilen (Änderungs-Alarm) nutzen dieselbe Ampel des Abos. Seit 2026-11-29 (#3556) steht über ihnen die Überschrift „Stunden (vorher → jetzt)“ (EN „Hours (before → now)“) und deutsche Zahlen haben ein Dezimalkomma; die Kurzform (SMS-Text) bleibt Punkt-Dezimal.
 - **Seit #2799 S7a2** tragen auch Bewölkung (`CT`), tiefe Wolken (`CL`) und Taupunkt (`DP`) die Marke `@{h}` ab Gelb. **Sonnenstunden nur als Tageswert:** die Kurzübersicht zeigt die Tagessumme (Roh `SU 0.5 h`, Einfach das Tageswort, z. B. `SU trübe`); ist sie nach der Ampel gelb oder schlechter, trägt sie die Marke der sonnigsten Stunde (`SU 0.5 h@10`). Stündliche Sonnenwerte (Segment-Tabellen) tragen nie eine Marke (`AMPEL_BESTANDSAUSNAHMEN["telegram_stunde"]`).
 - **Seit #2799 S7a3a** folgt die Schneehöhe (`SD`) der Ampel mit Grenze „unten“: die Marke `@{h}` steht nur bei Stufe gelb oder schlechter, an der Stunde des Minimums (z. B. `SD 25@10-60` unter Skitouren). Vorlagen ohne Schneehöhen-Grenze (allgemein, wandern usw.) zeigen die Zeile ohne Marke (`SD 5-45`, vorher `SD 5-45@13` mit der Stunde des Maximums).
+- **Seit #2799 S7a3b** ist die Nacht-Tiefsttemperatur Ampel-Metrik (Mail-Pille „Nacht“). Die feste Nacht-Zeile (`N -4.0`, nur abends, nur ohne gewählte Temperatur) und die Nacht-Untergrenze der T-Zeile tragen **keine** Stufenmarke: der Nachtwert hat keine Stunde. Ausgabe unverändert.
 - Vergleichs-Telegram (`render_compare_telegram`, #3047 Runde 7 B-L3): Eine Zeile auf **Einfach** trägt bei Ampel-Größen die Marke `@{h}` wie das Trip-Telegram, wenn der Tageswert nach der Ampel des Ortsvergleichs gelb oder schlechter ist; `h` ist die Spitzen- (obere Grenze) bzw. Tiefststunde (untere Grenze) der Stundenwerte in Ortszeit, z. B. `Böen mäßig@14`. Grün: keine Marke. Roh bleibt unverändert. **Seit 2026-11-28 (#3260 S1c, ADR-0127):** die Marke folgt dem Katalog `metric_catalog.STUNDEN_MARKE` (`stunden_marke_erlaubt()`): nur Wind, Böen, Regen und Regenwahrscheinlichkeit tragen sie. Windrichtung trägt keine Marke, auch nicht bei Ampel-Färbung (Vorlage Radtour).
 
 **Bezugszeitraum der Kurzübersicht (`rich`, Trip, #3047 Runde 7 B-L1):** Alle Zeilen der Kurzübersicht werden über das eingestellte Tagesfenster bewertet (Standard 4–19 Uhr, sonst `day_window_start_hour`/`_end_hour`, ADR-0035), aus derselben Punktmenge wie SMS und Mail: Gehzeit der Etappen ab Fensterbeginn, nach der Ankunft das Ziel bis Fensterende. Spitzenwert und `@{h}` stimmen damit mit der SMS überein (Fenster 10–19: `G 60@16` ⇔ SMS `G45@10(60@16)`, nie eine Stunde vor 10; Standard: `R 2.0@04` ⇔ SMS `R2.0@4`). Ausnahme wie in SMS und Mail-Kachel: Temperatur und gefühlte Temperatur zeigen die Gehzeit-Spanne (#1417), abends mit dem Nachtwert als Untergrenze. Die frühere Regel „nur Gewitter wechselt aufs Fenster, alle anderen Größen bleiben bei der Gehzeit“ (#1498) ist damit abgelöst (ADR-0095). Die Segment-Tabellen zeigen weiterhin die Gehzeit-Stunden der Etappe, dieselben Stunden wie die Etappentabelle der Mail.
@@ -152,6 +153,7 @@ das Menü ist botweit und bleibt deutsch (P7 #2669, Known Limitations); die Zeil
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.16 | 2026-11-30 | Trip-Telegram (#2799 S7a3b): Vermerk, dass Nacht-Zeile und Nacht-Untergrenze der T-Zeile keine Ampel-Marke tragen (Nachtwert ohne Stunde). Ausgabe unverändert. |
 | 1.15 | 2026-11-30 | Ausblick-Zeile (#3589): Gewitterteil (Stufenwort und Auslöser) folgt der Kontosprache, in Trip- und Orte-Telegram; Ausnahme #2665 aufgehoben. Deutsch unverändert. |
 | 1.14 | 2026-11-30 | Telegram-Prüfung des Orts-Vergleichs (#3574): Kanal-Validator prüft die Orte-Nachricht gegen das gespeicherte Preset (`kanal_validator.py --kontext vergleich`); Hinweis-Regel „ohne Wert an diesem Ort“ in §2 ergänzt. Keine Formatänderung am Renderer. |
 | 1.13 | 2026-11-29 | Änderungs-Alarm (#3556): Stundenzeilen mit Überschrift „Stunden (vorher → jetzt)“ und DE-Dezimalkomma; Kurzform-Token mit Anzeige-Rundung (Niederschlag `R4.6->5.4`). |

@@ -8,6 +8,7 @@ Etappe 2: Kamm 1: 2°C, ⛅, mäßiger Regen, mäßiger Wind 20 km/h, Böen bis 
 
 ━━ Metriken-Überblick ━━
   -5 – 2°C · Max 08:00
+  Nacht 2°
   Wind max 20 km/h (13:00)
   Böen >30 km/h ab 13:00 · max 30 (13:00)
   Regen ges. 3 mm

@@ -8,6 +8,7 @@ Etappe 3: Kamm 2: 2°C, ⛅, starker Regen max 16:00, starker Wind 50 km/h, Böe
 
 ━━ Metriken-Überblick ━━
   -5 – 2°C · Max 08:00
+  Nacht 2°
   Wind >30 km/h ab 11:00 · max 50 (11:00)
   Böen >30 km/h ab 11:00 · max 75 (11:00)
   Regen ab 11:00 · 18.1 mm
