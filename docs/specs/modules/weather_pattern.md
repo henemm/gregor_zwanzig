@@ -28,7 +28,7 @@ Die Großwetterlage-Einschätzung beantwortet für einen Mehrtagswanderer (z.B. 
 
 - **Datei:** `src/services/weather_pattern.py`
 - **Identifier:** `WeatherPatternService`
-- **Methode:** `compute_for_trip(trip, target_date) -> StabilityResult | None`
+- **Methode:** `compute_for_trip(trip, target_date, konfidenz_je_etappe) -> StabilityResult | None` (Signatur seit 2026-11-30, #3396; Stand der Implementierung: `docs/specs/_archive/modules/issue_479_f12_confidence_refactor.md` und `docs/specs/modules/fix_3396_grosswetterlage_tagesetappe.md`)
 
 ### Geänderte Dateien
 
@@ -67,6 +67,8 @@ Die Großwetterlage-Einschätzung beantwortet für einen Mehrtagswanderer (z.B. 
 | `statistics.stdev` | stdlib | Berechnung des Ensemble-Spreads (σ) pro Stunde |
 
 ## Implementation Details
+
+> **Stand 2026-11-30 (#3396):** Die Abschnitte 1–6 unten beschreiben den ursprünglichen Z500-Entwurf (#122) und sind überholt. Maßgeblich ist: Das Label wird aus `confidence_pct_min` der bis zu 3 nächsten Folge-Etappen abgeleitet (Minimum, Schwellen 75/50), zugeordnet über das Ortsdatum der Etappe (`stage.date`). Die heutige Etappe fließt nicht ein. Kein Z500-Call; ein Fallback-Abruf erfolgt nur, wenn `show_stability` an ist und der Ausblick keine Werte liefert. Details: `docs/specs/_archive/modules/issue_479_f12_confidence_refactor.md` und `docs/specs/modules/fix_3396_grosswetterlage_tagesetappe.md`.
 
 ### 1) Neues Dataclass `StabilityResult` in `src/app/models.py`
 
@@ -112,6 +114,7 @@ class WeatherPatternService:
         self,
         trip,
         target_date: date,
+        konfidenz_je_etappe: Mapping[date, int | None],  # seit #3396
     ) -> StabilityResult | None:
         ...
 ```
@@ -327,4 +330,5 @@ if stability_result is not None:
 
 ## Changelog
 
+- 2026-11-30: Fix #3396 — `compute_for_trip` bekommt `konfidenz_je_etappe` (Ortsdatum der Folge-Etappe -> Konfidenz) statt Z500-Abruf; Label aus den bis zu 3 nächsten Folge-Etappen, auch bei Tagesetappen. Hinweis am Anfang von „Implementation Details“ ergänzt, Signatur angepasst.
 - 2026-05-30: Initial spec erstellt für Issue #122 (F12: Großwetterlage / Stabilitäts-Label)
