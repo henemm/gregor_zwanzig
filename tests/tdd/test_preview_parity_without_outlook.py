@@ -119,8 +119,10 @@ def _sent_report(trip, segment_weather, stage_name, trip_tz):
     )
     try:
         from services.weather_pattern import WeatherPatternService
+        # #3396: Wetterlage aus der Konfidenz der Folge-Etappen (Trend-Zeilen).
         stability_result = WeatherPatternService().compute_for_trip(
-            trip, _TARGET, segment_weather,
+            trip, _TARGET,
+            {r.get("date"): r.get("confidence_pct_min") for r in (trend_result.rows or [])},
         )
     except Exception:
         stability_result = None
