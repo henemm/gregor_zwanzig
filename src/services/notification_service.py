@@ -1064,9 +1064,15 @@ class NotificationService:
         # Dopplung des funktionierenden Kanals — der Ausfall bleibt trotzdem
         # sichtbar: ueber die Diagnose-Spur und ueber sein Fehlen in
         # `sent_channels`.
+        # Issue #3260 S2b1: die gescheiterte Mail steht (Paritaet zum
+        # Orts-Briefing, S2a) in `failed_channels` -- daran haengt der
+        # Mail-only-Vermerk des Schedulers (nur die Mail wird nachgeholt).
+        failed_channels: list[str] = []
         if email_error is not None:
             if not sent_channels:
                 raise email_error
+            failed_channels.append("email")
+            blocked_reason_codes.setdefault("email", "email_send_failed")
             from services.alert_briefing_anchor import record_briefing_dispatch_failure
 
             record_briefing_dispatch_failure(
@@ -1079,6 +1085,7 @@ class NotificationService:
             sent_channels=sent_channels,
             telegram_fully_sent=telegram_fully_sent,
             no_channel_configured=no_channel_configured,
+            failed_channels=failed_channels,
             blocked_channels=blocked_channels,
             blocked_reason_codes=blocked_reason_codes,
             notice_failures=notice_failures,
