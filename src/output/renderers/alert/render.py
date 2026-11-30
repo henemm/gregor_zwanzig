@@ -377,6 +377,10 @@ def _when_suffix(e: AlertEvent, lang: Lang = "de") -> str:
         return " · " + t("alarm.abweichung.mehr_regen", lang)
     if not e.occurred_at:
         return ""
+    if e.nacht:  # Issue #16: Nacht-Gewitter-Warnung
+        return " · " + t("alarm.abweichung.nachts_ab", lang, zeit=_time_with_day(
+            e.occurred_at, e.occurred_day_offset, lang=lang,
+        ))
     return " · " + t("alarm.abweichung.staerkste_stunde", lang, zeit=_time_with_day(
         e.occurred_at, e.occurred_day_offset, e.occurred_is_past,
         past_key="alarm.zeit.war", lang=lang,
@@ -1404,6 +1408,9 @@ def _h1(msg: AlertMessage, lang: Lang = "de") -> str:
     evs = _sorted(msg)
     if len(evs) == 1:
         e = evs[0]
+        if e.nacht:  # Issue #16: kein Briefing-Vergleich, eine Vorhersage fuer die Nacht
+            return t("alarm.abweichung.h1_nacht", lang, label=_deviation_label(e, lang),
+                     bis=_val(e, e.value_to, lang))
         return t("alarm.abweichung.h1", lang, label=_deviation_label(e, lang),
                  von=_val(e, e.value_from, lang), bis=_val(e, e.value_to, lang))
     if any(e.art is not None for e in evs):  # Issue #2793 S2b
@@ -1586,6 +1593,8 @@ def _hours_html(
 
 def _stand_footer(msg: AlertMessage, lang: Lang = "de") -> str:
     """'Stand: heute HH:MM · verglichen mit …' -- E-Mail und Telegram (#1948 S6)."""
+    if msg.events and all(e.nacht for e in msg.events):  # Issue #16: kein Vergleich
+        return t('alarm.mail.stand', lang, stand=msg.stand_at)
     referenz = msg.reference_at or t("alarm.mail.letztes_briefing", lang)
     return (f"{t('alarm.mail.stand', lang, stand=msg.stand_at)} · "
             f"{t('alarm.mail.verglichen', lang, referenz=referenz)}")

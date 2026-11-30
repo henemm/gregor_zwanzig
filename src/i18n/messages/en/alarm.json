@@ -46,6 +46,8 @@
   "alarm.abweichung.luftmasse": "Air mass",
   "alarm.abweichung.mehr_regen": "more rain than forecast",
   "alarm.abweichung.staerkste_stunde": "peak hour {zeit}",
+  "alarm.abweichung.nachts_ab": "at night from {zeit}",
+  "alarm.abweichung.h1_nacht": "{label} at night: {bis}",
   "alarm.abweichung.betroffen": "affected {von}–{bis}",
   "alarm.abweichung.stunden_kopf": "Hours (before → now)",
   "alarm.abweichung.legacy_kopf": "Weather is changing since the briefing",

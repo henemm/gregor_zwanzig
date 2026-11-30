@@ -1202,8 +1202,12 @@ class NotificationService:
         reference_at: Optional[str] = None,
         anchor_weather: Optional[list["SegmentWeatherData"]] = None,
         test: bool = False,
+        stage_date: Optional["date"] = None,
     ) -> NotificationResult:
         """Wetter-Änderungs-Alert: rendern und über konfigurierte Kanäle versenden.
+
+        Issue #16: `stage_date` (Nacht-Gewitter-Warnung) benennt die Etappe, deren
+        Nacht gemeint ist; sonst gilt der Ortstag von heute.
 
         Issue #3441: `test=True` (Test-Alarm) kennzeichnet Betreff, Telegram
         und SMS mit `[TEST]`; der Versand selbst bleibt derselbe.
@@ -1238,7 +1242,9 @@ class NotificationService:
         # `date.today()` waere um Mitternacht ein `ambient_clock`-Rueckfall
         # (Issue #1402) und koennte bei einer Tour ausserhalb der Serverzone
         # die falsche Etappe treffen.
-        stage_number = _stage_number_for_date(trip, trip_local_today(trip, now_utc))
+        stage_number = _stage_number_for_date(
+            trip, stage_date if stage_date is not None else trip_local_today(trip, now_utc),
+        )
         alert_msg = to_alert_message(
             changes, weather, trip.name, tz=alert_tz, stand_at=stand_at,
             reference_at=reference_at,

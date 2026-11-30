@@ -552,6 +552,9 @@ class TripAlertService:
     # Issue #1539 S3: Klassen-Default der Lauf-Frist -- auch per `__new__`
     # erzeugte Instanzen (Bestandstests) haben keinen gesetzten Lauf.
     _run_deadline_at: Optional[float] = None
+    # Issue #16: DI-Naht fuer den Wetteranbieter des Nacht-Gewitter-Abrufs
+    # (``None`` = Standard-Anbieter wie im Briefing).
+    _night_provider: Optional[object] = None
     # Issue #2672: nur Platzhalter fuer per ``__new__`` gebaute Instanzen
     # (Bestandstests); ``__init__`` setzt die Sprache JE NUTZER.
     _lang: Lang = "de"
@@ -1203,6 +1206,14 @@ class TripAlertService:
                     if trip_pausiert(trip, now_utc):
                         continue
                     today = trip_local_today(trip, now_utc)
+                    # Issue #16: Nacht-Gewitter-Warnung je Etappe mit Haekchen --
+                    # eigener Ausloeser, unabhaengig von Abweichungsregeln und
+                    # Δ-Anker; fail-soft, darf andere Trips nicht stoppen.
+                    try:
+                        if self.check_night_thunder(trip, now_utc):
+                            alerts_sent += 1
+                    except Exception as e:
+                        logger.error(f"Night thunder check failed for trip {trip.id}: {e}")
                     # Issue #222 W1: Trips with active alert_rules must be checked even if
                     # report_config is missing or alert_on_changes=False — alert_rules is the
                     # new source-of-truth (disable via rule.enabled=False).
@@ -1352,6 +1363,14 @@ class TripAlertService:
             hit_deadline=hit_deadline,
             failed=failed,
         )
+
+    def check_night_thunder(self, trip: "Trip", now_utc: datetime) -> bool:
+        """Issue #16 / ADR-0132: Nacht-Gewitter-Warnung je Etappe mit Haekchen
+        `night_watch`. Eigener Pfad (Logik in `trip_alert_night`); ignoriert
+        als einziger Alarm die Ruhezeit."""
+        from services.trip_alert_night import check_night_thunder
+
+        return check_night_thunder(self, trip, now_utc)
 
     def _get_cached_weather(
         self, trip: "Trip", *, tagesgleicher_anker_noetig: bool,
@@ -3161,9 +3180,12 @@ class TripAlertService:
         official_notices: Optional[list] = None,
         reference_at: Optional[str] = None,
         anchor_weather: Optional[List[SegmentWeatherData]] = None,
+        stage_date: Optional[date] = None,
     ) -> "NotificationResult":
         """
         Format and send alert via all configured effective channels.
+
+        Issue #16: `stage_date` benennt die Etappe der Nacht-Gewitter-Warnung.
 
         Issue #1737: `anchor_weather` ist die ALTE Reihe (Anker) fuer die
         Stundenzeilen des Alarms.
@@ -3216,6 +3238,7 @@ class TripAlertService:
             telegram_style=_trip_telegram_style(trip),
             reference_at=reference_at,
             anchor_weather=anchor_weather,
+            stage_date=stage_date,
         )
 
         if result.sent:

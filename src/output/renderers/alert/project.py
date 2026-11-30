@@ -552,6 +552,7 @@ def to_alert_message(
             km_from=km_from, km_to=km_to,
             occurred_day_offset=occ_offset, occurred_is_past=occ_past,
             occurred_weekday=occ_weekday,
+            nacht=bool(getattr(ch, "nacht", False)),  # Issue #16
             **_remaining_fields(eintrag, ch, now_utc, ev_tz),
             # Issue #1744 A1: die Kennung der TATSAECHLICH aufgeloesten Etappe
             # (nicht `ch.segment_id` — `_find_segment` faellt bei nicht
