@@ -1,0 +1,59 @@
+{
+  "verified_commit": "3faa4dcd4e2ef2ccb403449fc19a6584bc9b6072",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "staging python core 3faa4dc",
+      "evidence": "Staging-Checkout OpenMeteoProvider.fetch_forecast gegen echte Vorhersage: Bergen Codes 51/53/55/61/63 -> RAIN; Zugspitze 71/77 -> SNOW; Reykjavik 85/71 -> SNOW, 61 -> RAIN",
+      "workflow": "fix-3245-niederschlagsart"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "staging python core 3faa4dc",
+      "evidence": "Innsbruck trocken: keine nasse Stunde mit Art, Tageswert None",
+      "workflow": "fix-3245-niederschlagsart"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com",
+      "evidence": "staging_mail_pruefen --typ beide DE+EN: Trip- und Compare-Mail zugestellt, Validator Exit 0; staging_kanal_pruefen --kanal alle DE+EN: SMS, Premium-SMS, Telegram Validator Exit 0. Wortlaut je Kanal durch Kern-Tests AC-6 belegt (Metrik default_enabled=False im Wegwerf-Trip)",
+      "workflow": "fix-3245-niederschlagsart"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "staging python core 3faa4dc",
+      "evidence": "Tageswert compute_extended_metrics: Bergen RAIN, Zugspitze/Reykjavik SNOW (Mehrheit); Gleichstand-Regel durch Kern-Tests belegt",
+      "workflow": "fix-3245-niederschlagsart"
+    },
+    {
+      "ac": "AC-8",
+      "status": "PASS",
+      "url": "staging python core 3faa4dc",
+      "evidence": "Reykjavik mit Regen- und Schneestunden: nur RAIN/SNOW, kein MIXED",
+      "workflow": "fix-3245-niederschlagsart"
+    }
+  ],
+  "verified_at": "2026-11-30T10:59:55.856452+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Niederschlagsart aus OpenMeteo-Wettercode live auf Staging gemessen; Mail Trip/Compare und SMS/Premium/Telegram DE+EN Exit 0",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "fix-3245-niederschlagsart": {
+      "verdict": "VERIFIED: Niederschlagsart aus OpenMeteo-Wettercode live auf Staging gemessen; Mail Trip/Compare und SMS/Premium/Telegram DE+EN Exit 0",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-11-30T10:59:55.856452+00:00"
+    }
+  }
+}
