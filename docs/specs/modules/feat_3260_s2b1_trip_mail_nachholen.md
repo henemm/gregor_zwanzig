@@ -159,3 +159,8 @@ Umgeschriebene Alt-Tests in `tests/tdd/test_briefing_anchor_survives_dispatch_fa
 ## Changelog
 
 - 2026-11-30: Initial spec created (Scheibe S2b1: Feld `channels` + Trip; Orte folgen in S2b2)
+
+## Nachtrag 2026-11-30 (#3260 S2b2)
+
+- **Known Limitation „Zwischenstand nach S2b1“ (Orts-Vergleich erst nach S2b2) ist erledigt.** Der Orts-Vergleich holt eine gescheiterte Mail seit S2b2 ebenfalls nach, nach derselben Regel wie hier (Spec `docs/specs/modules/feat_3260_s2b2_orte_mail_nachholen.md`, Pendant zu diesem Trip-Vorgehen).
+- Der Abschnitt „Out of Scope (Folgescheibe S2b2)“ bleibt als Historie stehen.
