@@ -1,0 +1,841 @@
+TAP version 13
+# Subtest: ohne Stempel vor dem GET gilt der Platzhalter, ein halb gelesener GET hinterlaesst nichts
+ok 1 - ohne Stempel vor dem GET gilt der Platzhalter, ein halb gelesener GET hinterlaesst nichts
+  ---
+  duration_ms: 0.625561
+  type: 'test'
+  ...
+# Subtest: mit Stempel vor dem GET gilt genau dieser wieder
+ok 2 - mit Stempel vor dem GET gilt genau dieser wieder
+  ---
+  duration_ms: 0.108596
+  type: 'test'
+  ...
+# Subtest: AC-12 (\#2988): 412 im Vergleich – Nachladen, Auflösung, dann erst Seite und Reiter
+    # Subtest: reihenfolge_get_aufloesung_uebernehmen_neuGeladen
+    ok 1 - reihenfolge_get_aufloesung_uebernehmen_neuGeladen
+      ---
+      duration_ms: 1068.332792
+      type: 'test'
+      ...
+    # Subtest: vor_der_antwort_weder_uebernehmen_noch_neuGeladen
+    ok 2 - vor_der_antwort_weder_uebernehmen_noch_neuGeladen
+      ---
+      duration_ms: 52.189188
+      type: 'test'
+      ...
+    # Subtest: ohne_412_keine_aufloesung
+    ok 3 - ohne_412_keine_aufloesung
+      ---
+      duration_ms: 13.196582
+      type: 'test'
+      ...
+    # Subtest: anderer_fehler_als_412_laedt_nicht_nach
+    ok 4 - anderer_fehler_als_412_laedt_nicht_nach
+      ---
+      duration_ms: 7.04724
+      type: 'test'
+      ...
+    1..4
+ok 3 - AC-12 (\#2988): 412 im Vergleich – Nachladen, Auflösung, dann erst Seite und Reiter
+  ---
+  duration_ms: 1141.711925
+  type: 'suite'
+  ...
+# Subtest: AC-12 (\#2988): Auflösung scheitert nach dem 412 – wie beim gescheiterten Nachladen
+    # Subtest: massstab_nachladen_scheitert
+    ok 1 - massstab_nachladen_scheitert
+      ---
+      duration_ms: 16.243782
+      type: 'test'
+      ...
+    # Subtest: massstab_nachladen_bricht_im_rumpf_ab_3378
+    ok 2 - massstab_nachladen_bricht_im_rumpf_ab_3378
+      ---
+      duration_ms: 4.82307
+      type: 'test'
+      ...
+    # Subtest: aufloesung_scheitert_netzfehler_gleich_dem_massstab
+    ok 3 - aufloesung_scheitert_netzfehler_gleich_dem_massstab
+      ---
+      duration_ms: 10.969273
+      type: 'test'
+      ...
+    # Subtest: aufloesung_scheitert_status_503_gleich_dem_massstab
+    ok 4 - aufloesung_scheitert_status_503_gleich_dem_massstab
+      ---
+      duration_ms: 12.26632
+      type: 'test'
+      ...
+    # Subtest: aufloesung_scheitert_status_400_gleich_dem_massstab
+    ok 5 - aufloesung_scheitert_status_400_gleich_dem_massstab
+      ---
+      duration_ms: 4.197819
+      type: 'test'
+      ...
+    # Subtest: aufloesung_scheitert_antwort_null_gleich_dem_massstab
+    ok 6 - aufloesung_scheitert_antwort_null_gleich_dem_massstab
+      ---
+      duration_ms: 3.812554
+      type: 'test'
+      ...
+    # Subtest: aufloesung_scheitert_antwort_leer_gleich_dem_massstab
+    ok 7 - aufloesung_scheitert_antwort_leer_gleich_dem_massstab
+      ---
+      duration_ms: 6.232139
+      type: 'test'
+      ...
+    # Subtest: aufloesung_scheitert_zu_wenige_ergebnisse_gleich_dem_massstab
+    ok 8 - aufloesung_scheitert_zu_wenige_ergebnisse_gleich_dem_massstab
+      ---
+      duration_ms: 8.307623
+      type: 'test'
+      ...
+# warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+    # Subtest: aufloesung_scheitert_ergebnis_ohne_ampel_gleich_dem_massstab
+    ok 9 - aufloesung_scheitert_ergebnis_ohne_ampel_gleich_dem_massstab
+      ---
+      duration_ms: 11.313859
+      type: 'test'
+      ...
+    # Subtest: fehler_beim_nachladen_ersetzt_den_412_nicht_get_status
+    ok 10 - fehler_beim_nachladen_ersetzt_den_412_nicht_get_status
+      ---
+      duration_ms: 1.673438
+      type: 'test'
+      ...
+    # Subtest: fehler_beim_nachladen_ersetzt_den_412_nicht_get_netzfehler
+    ok 11 - fehler_beim_nachladen_ersetzt_den_412_nicht_get_netzfehler
+      ---
+      duration_ms: 1.08564
+      type: 'test'
+      ...
+    # Subtest: fehler_beim_nachladen_ersetzt_den_412_nicht_aufloesung
+    ok 12 - fehler_beim_nachladen_ersetzt_den_412_nicht_aufloesung
+      ---
+      duration_ms: 1.183422
+      type: 'test'
+      ...
+    1..12
+ok 4 - AC-12 (\#2988): Auflösung scheitert nach dem 412 – wie beim gescheiterten Nachladen
+  ---
+  duration_ms: 82.732647
+  type: 'suite'
+  ...
+# warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+# Subtest: AC-12 (\#2988): im echten Reiter
+    # Subtest: nach_412_zeigt_der_reiter_die_fremde_ampel_und_meldet_den_konflikt
+    ok 1 - nach_412_zeigt_der_reiter_die_fremde_ampel_und_meldet_den_konflikt
+      ---
+      duration_ms: 1163.290194
+      type: 'test'
+      ...
+    # Subtest: nach_dem_neuladen_geht_die_naechste_eingabe_auf_den_fremden_stand
+    ok 2 - nach_dem_neuladen_geht_die_naechste_eingabe_auf_den_fremden_stand
+      ---
+      duration_ms: 39.181939
+      type: 'test'
+      ...
+    # Subtest: neuGeladen_ist_synchron
+    ok 3 - neuGeladen_ist_synchron
+      ---
+      duration_ms: 402.637052
+      type: 'test'
+      ...
+    # Subtest: bis_zur_antwort_bleiben_reiter_und_seite_beim_alten_stand
+    ok 4 - bis_zur_antwort_bleiben_reiter_und_seite_beim_alten_stand
+      ---
+      duration_ms: 77.295509
+      type: 'test'
+      ...
+    # Subtest: aufloesung_scheitert_reiter_behaelt_die_eingabe_und_nochmal_speichern_sendet_sie
+    ok 5 - aufloesung_scheitert_reiter_behaelt_die_eingabe_und_nochmal_speichern_sendet_sie
+      ---
+      duration_ms: 22.82661
+      type: 'test'
+      ...
+    1..5
+ok 5 - AC-12 (\#2988): im echten Reiter
+  ---
+  duration_ms: 1705.571042
+  type: 'suite'
+  ...
+# Subtest: AC-12 (\#2988, F005): Eingabe, während der Konflikt geklärt wird
+    # Subtest: put_fenster_gleicher_grenzwert_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel
+    ok 1 - put_fenster_gleicher_grenzwert_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel
+      ---
+      duration_ms: 48.656892
+      type: 'test'
+      ...
+    # Subtest: put_fenster_gleiche_vorlage_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel
+    ok 2 - put_fenster_gleiche_vorlage_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel
+      ---
+      duration_ms: 42.520727
+      type: 'test'
+      ...
+    # Subtest: put_fenster_gleiche_alarmstufe_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel
+    ok 3 - put_fenster_gleiche_alarmstufe_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel
+      ---
+      duration_ms: 43.846837
+      type: 'test'
+      ...
+    # Subtest: put_fenster_reiterwechsel_eingabe_der_neuen_instanz_ueberschreibt_nichts_still
+    ok 4 - put_fenster_reiterwechsel_eingabe_der_neuen_instanz_ueberschreibt_nichts_still
+      ---
+      duration_ms: 65.61552
+      type: 'test'
+      ...
+    # Subtest: put_fenster_anderes_feld_konflikt_bleibt_gemeldet
+    ok 5 - put_fenster_anderes_feld_konflikt_bleibt_gemeldet
+      ---
+      duration_ms: 39.024792
+      type: 'test'
+      ...
+    # Subtest: put_fenster_tippen_und_zuruecknehmen_konflikt_bleibt_gemeldet
+    ok 6 - put_fenster_tippen_und_zuruecknehmen_konflikt_bleibt_gemeldet
+      ---
+      duration_ms: 41.453831
+      type: 'test'
+      ...
+    # Subtest: put_fenster_anderes_feld_und_dasselbe_nochmal_konflikt_bleibt_gemeldet
+    ok 7 - put_fenster_anderes_feld_und_dasselbe_nochmal_konflikt_bleibt_gemeldet
+      ---
+      duration_ms: 38.680909
+      type: 'test'
+      ...
+    # Subtest: put_fenster_nachlaufendes_speichern_wartet_schon_in_der_schlange
+    ok 8 - put_fenster_nachlaufendes_speichern_wartet_schon_in_der_schlange
+      ---
+      duration_ms: 39.36736
+      type: 'test'
+      ...
+    # Subtest: put_fenster_zwei_eingaben_mit_zwei_nachlaufenden_speichern
+    ok 9 - put_fenster_zwei_eingaben_mit_zwei_nachlaufenden_speichern
+      ---
+      duration_ms: 40.519316
+      type: 'test'
+      ...
+    # Subtest: put_fenster_ohne_eingabe_laedt_neu
+    ok 10 - put_fenster_ohne_eingabe_laedt_neu
+      ---
+      duration_ms: 43.013009
+      type: 'test'
+      ...
+    # Subtest: put_fenster_danach_nochmal_speichern_und_naechste_eingabe
+    ok 11 - put_fenster_danach_nochmal_speichern_und_naechste_eingabe
+      ---
+      duration_ms: 47.864543
+      type: 'test'
+      ...
+    # Subtest: put_fenster_danach_geht_die_naechste_eingabe_auf_den_fremden_stand
+    ok 12 - put_fenster_danach_geht_die_naechste_eingabe_auf_den_fremden_stand
+      ---
+      duration_ms: 45.857984
+      type: 'test'
+      ...
+    # Subtest: put_fenster_nochmal_speichern_vor_dem_nachlaufenden_sendet_alle_eingaben
+    ok 13 - put_fenster_nochmal_speichern_vor_dem_nachlaufenden_sendet_alle_eingaben
+      ---
+      duration_ms: 42.445725
+      type: 'test'
+      ...
+    # Subtest: get_fenster_gleicher_grenzwert_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel
+    ok 14 - get_fenster_gleicher_grenzwert_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel
+      ---
+      duration_ms: 40.995777
+      type: 'test'
+      ...
+    # Subtest: get_fenster_gleiche_vorlage_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel
+    ok 15 - get_fenster_gleiche_vorlage_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel
+      ---
+      duration_ms: 44.835309
+      type: 'test'
+      ...
+    # Subtest: get_fenster_gleiche_alarmstufe_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel
+    ok 16 - get_fenster_gleiche_alarmstufe_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel
+      ---
+      duration_ms: 40.901219
+      type: 'test'
+      ...
+    # Subtest: get_fenster_reiterwechsel_eingabe_der_neuen_instanz_ueberschreibt_nichts_still
+    ok 17 - get_fenster_reiterwechsel_eingabe_der_neuen_instanz_ueberschreibt_nichts_still
+      ---
+      duration_ms: 63.260977
+      type: 'test'
+      ...
+    # Subtest: get_fenster_anderes_feld_konflikt_bleibt_gemeldet
+    ok 18 - get_fenster_anderes_feld_konflikt_bleibt_gemeldet
+      ---
+      duration_ms: 47.220593
+      type: 'test'
+      ...
+    # Subtest: get_fenster_tippen_und_zuruecknehmen_konflikt_bleibt_gemeldet
+    ok 19 - get_fenster_tippen_und_zuruecknehmen_konflikt_bleibt_gemeldet
+      ---
+      duration_ms: 41.259005
+      type: 'test'
+      ...
+    # Subtest: get_fenster_anderes_feld_und_dasselbe_nochmal_konflikt_bleibt_gemeldet
+    ok 20 - get_fenster_anderes_feld_und_dasselbe_nochmal_konflikt_bleibt_gemeldet
+      ---
+      duration_ms: 42.539754
+      type: 'test'
+      ...
+    # Subtest: get_fenster_nachlaufendes_speichern_wartet_schon_in_der_schlange
+    ok 21 - get_fenster_nachlaufendes_speichern_wartet_schon_in_der_schlange
+      ---
+      duration_ms: 37.13382
+      type: 'test'
+      ...
+    # Subtest: get_fenster_zwei_eingaben_mit_zwei_nachlaufenden_speichern
+    ok 22 - get_fenster_zwei_eingaben_mit_zwei_nachlaufenden_speichern
+      ---
+      duration_ms: 40.008332
+      type: 'test'
+      ...
+    # Subtest: get_fenster_ohne_eingabe_laedt_neu
+    ok 23 - get_fenster_ohne_eingabe_laedt_neu
+      ---
+      duration_ms: 38.124059
+      type: 'test'
+      ...
+    # Subtest: get_fenster_danach_nochmal_speichern_und_naechste_eingabe
+    ok 24 - get_fenster_danach_nochmal_speichern_und_naechste_eingabe
+      ---
+      duration_ms: 36.197426
+      type: 'test'
+      ...
+    # Subtest: get_fenster_danach_geht_die_naechste_eingabe_auf_den_fremden_stand
+    ok 25 - get_fenster_danach_geht_die_naechste_eingabe_auf_den_fremden_stand
+      ---
+      duration_ms: 39.258982
+      type: 'test'
+      ...
+    # Subtest: get_fenster_nochmal_speichern_vor_dem_nachlaufenden_sendet_alle_eingaben
+    ok 26 - get_fenster_nochmal_speichern_vor_dem_nachlaufenden_sendet_alle_eingaben
+      ---
+      duration_ms: 44.027786
+      type: 'test'
+      ...
+    # Subtest: aufloesung_fenster_gleicher_grenzwert_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel
+    ok 27 - aufloesung_fenster_gleicher_grenzwert_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel
+      ---
+      duration_ms: 107.972533
+      type: 'test'
+      ...
+    # Subtest: aufloesung_fenster_gleiche_vorlage_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel
+    ok 28 - aufloesung_fenster_gleiche_vorlage_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel
+      ---
+      duration_ms: 103.897418
+      type: 'test'
+      ...
+    # Subtest: aufloesung_fenster_gleiche_alarmstufe_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel
+    ok 29 - aufloesung_fenster_gleiche_alarmstufe_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel
+      ---
+      duration_ms: 180.017816
+      type: 'test'
+      ...
+    # Subtest: aufloesung_fenster_reiterwechsel_eingabe_der_neuen_instanz_ueberschreibt_nichts_still
+    ok 30 - aufloesung_fenster_reiterwechsel_eingabe_der_neuen_instanz_ueberschreibt_nichts_still
+      ---
+      duration_ms: 215.814122
+      type: 'test'
+      ...
+    # Subtest: aufloesung_fenster_anderes_feld_konflikt_bleibt_gemeldet
+    ok 31 - aufloesung_fenster_anderes_feld_konflikt_bleibt_gemeldet
+      ---
+      duration_ms: 67.543958
+      type: 'test'
+      ...
+    # Subtest: aufloesung_fenster_tippen_und_zuruecknehmen_konflikt_bleibt_gemeldet
+    ok 32 - aufloesung_fenster_tippen_und_zuruecknehmen_konflikt_bleibt_gemeldet
+      ---
+      duration_ms: 51.230534
+      type: 'test'
+      ...
+    # Subtest: aufloesung_fenster_anderes_feld_und_dasselbe_nochmal_konflikt_bleibt_gemeldet
+    ok 33 - aufloesung_fenster_anderes_feld_und_dasselbe_nochmal_konflikt_bleibt_gemeldet
+      ---
+      duration_ms: 48.033589
+      type: 'test'
+      ...
+    # Subtest: aufloesung_fenster_nachlaufendes_speichern_wartet_schon_in_der_schlange
+    ok 34 - aufloesung_fenster_nachlaufendes_speichern_wartet_schon_in_der_schlange
+      ---
+      duration_ms: 43.955355
+      type: 'test'
+      ...
+    # Subtest: aufloesung_fenster_zwei_eingaben_mit_zwei_nachlaufenden_speichern
+    ok 35 - aufloesung_fenster_zwei_eingaben_mit_zwei_nachlaufenden_speichern
+      ---
+      duration_ms: 41.25514
+      type: 'test'
+      ...
+    # Subtest: aufloesung_fenster_ohne_eingabe_laedt_neu
+    ok 36 - aufloesung_fenster_ohne_eingabe_laedt_neu
+      ---
+      duration_ms: 39.768683
+      type: 'test'
+      ...
+    # Subtest: aufloesung_fenster_danach_nochmal_speichern_und_naechste_eingabe
+    ok 37 - aufloesung_fenster_danach_nochmal_speichern_und_naechste_eingabe
+      ---
+      duration_ms: 94.270309
+      type: 'test'
+      ...
+    # Subtest: aufloesung_fenster_danach_geht_die_naechste_eingabe_auf_den_fremden_stand
+    ok 38 - aufloesung_fenster_danach_geht_die_naechste_eingabe_auf_den_fremden_stand
+      ---
+      duration_ms: 37.950872
+      type: 'test'
+      ...
+    # Subtest: aufloesung_fenster_nochmal_speichern_vor_dem_nachlaufenden_sendet_alle_eingaben
+    ok 39 - aufloesung_fenster_nochmal_speichern_vor_dem_nachlaufenden_sendet_alle_eingaben
+      ---
+      duration_ms: 44.553517
+      type: 'test'
+      ...
+    # Subtest: eingabe_waehrend_das_speichern_auf_die_schlange_wartet_entprellt
+    ok 40 - eingabe_waehrend_das_speichern_auf_die_schlange_wartet_entprellt
+      ---
+      duration_ms: 30.752338
+      type: 'test'
+      ...
+    # Subtest: eingabe_waehrend_das_speichern_auf_die_schlange_wartet_eingereiht
+    ok 41 - eingabe_waehrend_das_speichern_auf_die_schlange_wartet_eingereiht
+      ---
+      duration_ms: 30.271786
+      type: 'test'
+      ...
+    # Subtest: wiederholtes_nochmal_speichern_trifft_erneut_auf_fremdes_und_laedt_neu
+    ok 42 - wiederholtes_nochmal_speichern_trifft_erneut_auf_fremdes_und_laedt_neu
+      ---
+      duration_ms: 444.097035
+      type: 'test'
+      ...
+    # Subtest: nochmal_speichern_laedt_neu_auch_wenn_das_nachlaufende_speichern_anders_scheiterte
+    ok 43 - nochmal_speichern_laedt_neu_auch_wenn_das_nachlaufende_speichern_anders_scheiterte
+      ---
+      duration_ms: 53.496825
+      type: 'test'
+      ...
+    # Subtest: nochmal_speichern_eingabe_waehrend_der_wiederholung_bleibt_und_laedt_erst_danach_neu
+    ok 44 - nochmal_speichern_eingabe_waehrend_der_wiederholung_bleibt_und_laedt_erst_danach_neu
+      ---
+      duration_ms: 61.190679
+      type: 'test'
+      ...
+    # Subtest: ersetzte_nie_gelaufene_meldung_verhindert_das_neuladen_nicht
+    ok 45 - ersetzte_nie_gelaufene_meldung_verhindert_das_neuladen_nicht
+      ---
+      duration_ms: 79.205733
+      type: 'test'
+      ...
+    # Subtest: meldung_eines_anderen_vergleichs_verhindert_das_neuladen_nicht
+    ok 46 - meldung_eines_anderen_vergleichs_verhindert_das_neuladen_nicht
+      ---
+      duration_ms: 44.96218
+      type: 'test'
+      ...
+    # Subtest: zwischen_vergleich_und_uebernahme_kann_keine_eingabe_fallen
+    ok 47 - zwischen_vergleich_und_uebernahme_kann_keine_eingabe_fallen
+      ---
+      duration_ms: 343.534375
+      type: 'test'
+      ...
+    # Subtest: echter_svelte_state_ohne_eingabe
+    ok 48 - echter_svelte_state_ohne_eingabe
+      ---
+      duration_ms: 44.494472
+      type: 'test'
+      ...
+    # Subtest: echter_svelte_state_neues_objekt_gleicher_inhalt
+    ok 49 - echter_svelte_state_neues_objekt_gleicher_inhalt
+      ---
+      duration_ms: 3.710421
+      type: 'test'
+      ...
+    # Subtest: echter_svelte_state_mit_eingabe
+    ok 50 - echter_svelte_state_mit_eingabe
+      ---
+      duration_ms: 3.332029
+      type: 'test'
+      ...
+    1..50
+ok 6 - AC-12 (\#2988, F005): Eingabe, während der Konflikt geklärt wird
+  ---
+  duration_ms: 3353.005245
+  type: 'suite'
+  ...
+# Subtest: AC-12 (\#2988): der Trip bleibt unberührt
+    # Subtest: trip_speicherer_fragt_keine_aufloesung
+    ok 1 - trip_speicherer_fragt_keine_aufloesung
+      ---
+      duration_ms: 2.02415
+      type: 'test'
+      ...
+    1..1
+ok 7 - AC-12 (\#2988): der Trip bleibt unberührt
+  ---
+  duration_ms: 2.12441
+  type: 'suite'
+  ...
+# Subtest: Abgrenzung (Regressionsschutz): der legitime Speicherweg doSave() stempelt savedAt weiterhin neu
+    # Subtest: AC-2: setSaved() (via doSave-Erfolg) setzt einen neuen savedAt-Zeitstempel
+    ok 1 - AC-2: setSaved() (via doSave-Erfolg) setzt einen neuen savedAt-Zeitstempel
+      ---
+      duration_ms: 7.549833
+      type: 'test'
+      ...
+    1..1
+ok 8 - Abgrenzung (Regressionsschutz): der legitime Speicherweg doSave() stempelt savedAt weiterhin neu
+  ---
+  duration_ms: 8.092843
+  type: 'suite'
+  ...
+# Subtest: AC-2 (RED, Issue \#1269 (b)): markPristine() geht dirty→idle OHNE savedAt neu zu stempeln
+    # Subtest: dirty→idle via markPristine() lässt den vorhandenen savedAt-Zeitstempel unangetastet
+    ok 1 - dirty→idle via markPristine() lässt den vorhandenen savedAt-Zeitstempel unangetastet
+      ---
+      duration_ms: 0.230332
+      type: 'test'
+      ...
+    # Subtest: markPristine() existiert als Methode auf SaveStatus.prototype (Signatur-Vertrag für GREEN)
+    ok 2 - markPristine() existiert als Methode auf SaveStatus.prototype (Signatur-Vertrag für GREEN)
+      ---
+      duration_ms: 0.106146
+      type: 'test'
+      ...
+    1..2
+ok 9 - AC-2 (RED, Issue \#1269 (b)): markPristine() geht dirty→idle OHNE savedAt neu zu stempeln
+  ---
+  duration_ms: 0.443304
+  type: 'suite'
+  ...
+# Subtest: Issue \#1703 S8: ein folgenloser zweiter Commit darf einen gescheiterten Speichervorgang nicht in "Gespeichert" umdeuten
+    # Subtest: setError() → markPristine(): Zustand UND Meldung bleiben stehen
+    ok 1 - setError() → markPristine(): Zustand UND Meldung bleiben stehen
+      ---
+      duration_ms: 0.153885
+      type: 'test'
+      ...
+    # Subtest: setError() → setSaving() (zweiter Commit) → markPristine(): endet trotzdem im Fehlerzustand
+    ok 2 - setError() → setSaving() (zweiter Commit) → markPristine(): endet trotzdem im Fehlerzustand
+      ---
+      duration_ms: 0.056005
+      type: 'test'
+      ...
+    # Subtest: echter doSave()-Fehlschlag → markPristine(): bleibt Fehler (Fehlerweg über den Produktionspfad)
+    ok 3 - echter doSave()-Fehlschlag → markPristine(): bleibt Fehler (Fehlerweg über den Produktionspfad)
+      ---
+      duration_ms: 0.225556
+      type: 'test'
+      ...
+    # Subtest: nach einem ECHTEN Erfolg löst sich die Sperre wieder: setSaved() → setSaving() → markPristine() geht auf idle
+    ok 4 - nach einem ECHTEN Erfolg löst sich die Sperre wieder: setSaved() → setSaving() → markPristine() geht auf idle
+      ---
+      duration_ms: 0.224965
+      type: 'test'
+      ...
+    1..4
+ok 10 - Issue \#1703 S8: ein folgenloser zweiter Commit darf einen gescheiterten Speichervorgang nicht in "Gespeichert" umdeuten
+  ---
+  duration_ms: 0.853362
+  type: 'suite'
+  ...
+# Subtest: Bug \#1389: Kaskaden-Rückfrage darf keinen zweiten Speichervorgang erzeugen
+    # Subtest: defer() stellt den Speichervorgang zurück: er feuert NICHT von selbst, bleibt aber flushbar (Datenverlust-Schutz)
+    ok 1 - defer() stellt den Speichervorgang zurück: er feuert NICHT von selbst, bleibt aber flushbar (Datenverlust-Schutz)
+      ---
+      duration_ms: 923.293452
+      type: 'test'
+      ...
+    # Subtest: cancel() entfernt auch einen zurückgestellten Speichervorgang
+    ok 2 - cancel() entfernt auch einen zurückgestellten Speichervorgang
+      ---
+      duration_ms: 0.278598
+      type: 'test'
+      ...
+    1..2
+ok 11 - Bug \#1389: Kaskaden-Rückfrage darf keinen zweiten Speichervorgang erzeugen
+  ---
+  duration_ms: 923.773587
+  type: 'suite'
+  ...
+# Subtest: Bug \#1389 Fix-Loop 1 (Adversary F002/F003)
+    # Subtest: F003: cancel() eines zurückgestellten Saves lässt kein falsches „Nicht gespeichert" stehen
+    ok 1 - F003: cancel() eines zurückgestellten Saves lässt kein falsches „Nicht gespeichert" stehen
+      ---
+      duration_ms: 0.192085
+      type: 'test'
+      ...
+    # Subtest: F003-Abgrenzung: cancel() setzt NICHT zurück, solange ein echter Request im Netz läuft
+    ok 2 - F003-Abgrenzung: cancel() setzt NICHT zurück, solange ein echter Request im Netz läuft
+      ---
+      duration_ms: 0.115566
+      type: 'test'
+      ...
+    1..2
+ok 12 - Bug \#1389 Fix-Loop 1 (Adversary F002/F003)
+  ---
+  duration_ms: 0.37284
+  type: 'suite'
+  ...
+# Subtest: Bug \#1389 Fix-Loop 2 (Adversary F004): Doppeltipp darf nicht doppelt schreiben
+    # Subtest: flush() ist idempotent: zwei Aufrufe im selben Tick schreiben genau EINMAL
+    ok 1 - flush() ist idempotent: zwei Aufrufe im selben Tick schreiben genau EINMAL
+      ---
+      duration_ms: 0.110711
+      type: 'test'
+      ...
+    1..1
+ok 13 - Bug \#1389 Fix-Loop 2 (Adversary F004): Doppeltipp darf nicht doppelt schreiben
+  ---
+  duration_ms: 0.144668
+  type: 'suite'
+  ...
+# Subtest: Issue \#1395 S5 (RED): settle()/SETTLE_TIMEOUT_MS sind zurückgebaut
+    # Subtest: AC-4: SaveStatus.prototype hat keine settle()-Methode mehr
+    ok 1 - AC-4: SaveStatus.prototype hat keine settle()-Methode mehr
+      ---
+      duration_ms: 0.059272
+      type: 'test'
+      ...
+    # Subtest: AC-4: SETTLE_TIMEOUT_MS wird nicht mehr aus saveStatusStore.svelte.ts exportiert
+    ok 2 - AC-4: SETTLE_TIMEOUT_MS wird nicht mehr aus saveStatusStore.svelte.ts exportiert
+      ---
+      duration_ms: 0.037868
+      type: 'test'
+      ...
+    1..2
+ok 14 - Issue \#1395 S5 (RED): settle()/SETTLE_TIMEOUT_MS sind zurückgebaut
+  ---
+  duration_ms: 0.136594
+  type: 'suite'
+  ...
+# Subtest: Issue \#1433: der Zustand `conflict` bleibt beim Weiterspeichern stehen
+    # Subtest: schedule() bei offenem Konflikt: Zustand bleibt `conflict` (nicht `saving`)
+    ok 1 - schedule() bei offenem Konflikt: Zustand bleibt `conflict` (nicht `saving`)
+      ---
+      duration_ms: 0.384313
+      type: 'test'
+      ...
+    # Subtest: doSave() bei offenem Konflikt, Speichervorgang scheitert erneut (412): bleibt `conflict`, kein generischer Fehler
+    ok 2 - doSave() bei offenem Konflikt, Speichervorgang scheitert erneut (412): bleibt `conflict`, kein generischer Fehler
+      ---
+      duration_ms: 0.154686
+      type: 'test'
+      ...
+    # Subtest: doSave() bei offenem Konflikt, Speichervorgang laeuft durch: Konflikt endet NICHT von selbst
+    ok 3 - doSave() bei offenem Konflikt, Speichervorgang laeuft durch: Konflikt endet NICHT von selbst
+      ---
+      duration_ms: 0.122817
+      type: 'test'
+      ...
+    # Subtest: flush() eines ausstehenden Speichervorgangs bei Konflikt: bleibt `conflict`
+    ok 4 - flush() eines ausstehenden Speichervorgangs bei Konflikt: bleibt `conflict`
+      ---
+      duration_ms: 0.103944
+      type: 'test'
+      ...
+    # Subtest: Gegenprobe: ohne Konflikt bleibt schedule() → saving → idle unveraendert
+    ok 5 - Gegenprobe: ohne Konflikt bleibt schedule() → saving → idle unveraendert
+      ---
+      duration_ms: 0.080756
+      type: 'test'
+      ...
+    1..5
+ok 15 - Issue \#1433: der Zustand `conflict` bleibt beim Weiterspeichern stehen
+  ---
+  duration_ms: 0.917708
+  type: 'suite'
+  ...
+# Subtest: AC-1 (Vorbedingung): ein 412 mit bekannter tripId wird als Konflikt erkannt, nicht als generischer Fehler
+    # Subtest: test_doSave_412WithTripId_entersConflictState_remembersFailedSave
+    ok 1 - test_doSave_412WithTripId_entersConflictState_remembersFailedSave
+      ---
+      duration_ms: 0.885394
+      type: 'test'
+      ...
+    1..1
+ok 16 - AC-1 (Vorbedingung): ein 412 mit bekannter tripId wird als Konflikt erkannt, nicht als generischer Fehler
+  ---
+  duration_ms: 1.436467
+  type: 'suite'
+  ...
+# Subtest: AC-1: "Nochmal speichern" frischt den ETag zuerst auf und wiederholt danach denselben Speichervorgang
+    # Subtest: test_retryConflict_refreshesEtagThenResendsOriginalSaveFn_inOrder
+    ok 1 - test_retryConflict_refreshesEtagThenResendsOriginalSaveFn_inOrder
+      ---
+      duration_ms: 16.676631
+      type: 'test'
+      ...
+    1..1
+ok 17 - AC-1: "Nochmal speichern" frischt den ETag zuerst auf und wiederholt danach denselben Speichervorgang
+  ---
+  duration_ms: 16.748068
+  type: 'suite'
+  ...
+# Subtest: AC-2: gelingt der Retry, zeigt der Anzeiger wieder "Gespeichert"
+    # Subtest: test_retryConflict_successfulRetry_transitionsToIdleWithSavedAt
+    ok 1 - test_retryConflict_successfulRetry_transitionsToIdleWithSavedAt
+      ---
+      duration_ms: 1.243882
+      type: 'test'
+      ...
+    1..1
+ok 18 - AC-2: gelingt der Retry, zeigt der Anzeiger wieder "Gespeichert"
+  ---
+  duration_ms: 1.392438
+  type: 'suite'
+  ...
+# Subtest: AC-3: ein weiterer fremder Schreibvorgang zwischen Refresh und Retry darf nicht still überschrieben werden
+    # Subtest: test_retryConflict_freshConflictDuringRetry_returnsToConflictState_notSaved
+    ok 1 - test_retryConflict_freshConflictDuringRetry_returnsToConflictState_notSaved
+      ---
+      duration_ms: 125.227091
+      type: 'test'
+      ...
+    1..1
+ok 19 - AC-3: ein weiterer fremder Schreibvorgang zwischen Refresh und Retry darf nicht still überschrieben werden
+  ---
+  duration_ms: 125.423707
+  type: 'suite'
+  ...
+# Subtest: AC-4: generische Fehler (kein 412) bekommen keinen Konflikt-Zustand
+    # Subtest: test_doSave_genericErrorStatus_setsErrorState_notConflict
+    ok 1 - test_doSave_genericErrorStatus_setsErrorState_notConflict
+      ---
+      duration_ms: 0.227517
+      type: 'test'
+      ...
+    1..1
+ok 20 - AC-4: generische Fehler (kein 412) bekommen keinen Konflikt-Zustand
+  ---
+  duration_ms: 0.324148
+  type: 'suite'
+  ...
+# Subtest: Wiedereintritts-Schutz: ein zweiter Klick während eines laufenden Retries darf nichts doppelt auslösen
+    # Subtest: test_retryConflict_noOpWhenStateIsNotConflict
+    ok 1 - test_retryConflict_noOpWhenStateIsNotConflict
+      ---
+      duration_ms: 0.123441
+      type: 'test'
+      ...
+    1..1
+ok 21 - Wiedereintritts-Schutz: ein zweiter Klick während eines laufenden Retries darf nichts doppelt auslösen
+  ---
+  duration_ms: 0.16502
+  type: 'suite'
+  ...
+# Subtest: Refresh selbst schlägt fehl: kein automatischer zweiter Versuch (Known Limitation)
+    # Subtest: test_retryConflict_refreshFailure_fallsBackToErrorState_doesNotRetrySave
+    ok 1 - test_retryConflict_refreshFailure_fallsBackToErrorState_doesNotRetrySave
+      ---
+      duration_ms: 0.6397
+      type: 'test'
+      ...
+    1..1
+ok 22 - Refresh selbst schlägt fehl: kein automatischer zweiter Versuch (Known Limitation)
+  ---
+  duration_ms: 0.678895
+  type: 'suite'
+  ...
+# Subtest: \#3378: Rumpf-Abbruch beim Nachladen von „Nochmal speichern“ hinterlaesst den frischen Stempel nicht
+    # Subtest: retryConflict: 200 mit ETag, Rumpf bricht ab -> wieder der Stempel von vor dem GET, naechster Save = 412
+    ok 1 - retryConflict: 200 mit ETag, Rumpf bricht ab -> wieder der Stempel von vor dem GET, naechster Save = 412
+      ---
+      duration_ms: 1.606248
+      type: 'test'
+      ...
+    1..1
+ok 23 - \#3378: Rumpf-Abbruch beim Nachladen von „Nochmal speichern“ hinterlaesst den frischen Stempel nicht
+  ---
+  duration_ms: 3.036121
+  type: 'suite'
+  ...
+# Subtest: AC-6: eine SaveStatus-Instanz ohne tripId verhält sich exakt wie vor dieser Scheibe
+    # Subtest: test_createSaveStatus_withoutTripId_412FallsBackToPlainErrorState
+    ok 1 - test_createSaveStatus_withoutTripId_412FallsBackToPlainErrorState
+      ---
+      duration_ms: 0.22489
+      type: 'test'
+      ...
+    # Subtest: test_retryConflict_withoutTripId_isNoOp
+    ok 2 - test_retryConflict_withoutTripId_isNoOp
+      ---
+      duration_ms: 0.122841
+      type: 'test'
+      ...
+    1..2
+ok 24 - AC-6: eine SaveStatus-Instanz ohne tripId verhält sich exakt wie vor dieser Scheibe
+  ---
+  duration_ms: 0.398861
+  type: 'suite'
+  ...
+# Subtest: AC-2/AC-5 (\#2276 S1): "Nochmal speichern" frischt einen Ortsvergleich mit ALT-Kennung (ohne cp--Präfix) an der richtigen Adresse auf
+    # Subtest: test_retryConflict_vergleich_altKennungOhnePraefix_refreshesComparePresetPath
+    ok 1 - test_retryConflict_vergleich_altKennungOhnePraefix_refreshesComparePresetPath
+      ---
+      duration_ms: 3.960785
+      type: 'test'
+      ...
+    1..1
+ok 25 - AC-2/AC-5 (\#2276 S1): "Nochmal speichern" frischt einen Ortsvergleich mit ALT-Kennung (ohne cp--Präfix) an der richtigen Adresse auf
+  ---
+  duration_ms: 4.014329
+  type: 'suite'
+  ...
+# Subtest: AC-2/AC-5 (\#2276 S1): dasselbe gilt für einen Ortsvergleich mit cp--Kennung
+    # Subtest: test_retryConflict_vergleich_cpKennung_refreshesComparePresetPath
+    ok 1 - test_retryConflict_vergleich_cpKennung_refreshesComparePresetPath
+      ---
+      duration_ms: 0.83162
+      type: 'test'
+      ...
+    1..1
+ok 26 - AC-2/AC-5 (\#2276 S1): dasselbe gilt für einen Ortsvergleich mit cp--Kennung
+  ---
+  duration_ms: 0.913246
+  type: 'suite'
+  ...
+# Subtest: \#1433: Liste statt Einzel-_lastFailed — „Nochmal speichern" fuehrt ALLE Eintraege aus
+    # Subtest: nach dem Konflikt von A bleibt der Zustand `conflict`, auch wenn B speichern will
+    ok 1 - nach dem Konflikt von A bleibt der Zustand `conflict`, auch wenn B speichern will
+      ---
+      duration_ms: 0.688046
+      type: 'test'
+      ...
+    # Subtest: retryConflict sendet BEIDE gescheiterten Rumpfe erneut (A und B), nicht nur den letzten
+    ok 2 - retryConflict sendet BEIDE gescheiterten Rumpfe erneut (A und B), nicht nur den letzten
+      ---
+      duration_ms: 1.441283
+      type: 'test'
+      ...
+    # Subtest: der Retry holt den Trip ZUERST (GET), danach laufen die Wiederholungen mit dem frischen Stempel
+    ok 3 - der Retry holt den Trip ZUERST (GET), danach laufen die Wiederholungen mit dem frischen Stempel
+      ---
+      duration_ms: 0.785507
+      type: 'test'
+      ...
+    # Subtest: trifft der Retry erneut auf einen Konflikt, gehen die Eintraege NICHT verloren (zweiter Retry schreibt beide)
+    ok 4 - trifft der Retry erneut auf einen Konflikt, gehen die Eintraege NICHT verloren (zweiter Retry schreibt beide)
+      ---
+      duration_ms: 41.645861
+      type: 'test'
+      ...
+    1..4
+ok 27 - \#1433: Liste statt Einzel-_lastFailed — „Nochmal speichern" fuehrt ALLE Eintraege aus
+  ---
+  duration_ms: 44.984591
+  type: 'suite'
+  ...
+1..27
+# tests 109
+# suites 25
+# pass 109
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6930.41062

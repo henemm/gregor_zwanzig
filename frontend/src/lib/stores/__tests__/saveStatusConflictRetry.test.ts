@@ -301,6 +301,33 @@ describe('#3378: Rumpf-Abbruch beim Nachladen von „Nochmal speichern“ hinter
 	});
 });
 
+describe('#3378 (Adversary F001): Teil-Fehlschlag von „Nochmal speichern“ (GET ok, Wiederholungs-PUT scheitert)', () => {
+	for (const [name, antwort] of [
+		['500', () => new Response(JSON.stringify({ error: 'internal', detail: 'kaputt' }), { status: 500, headers: { 'Content-Type': 'application/json' } })],
+		['412', () => new Response(JSON.stringify({ error: 'precondition_failed', detail: PRECONDITION_FAILED_DETAIL }), { status: 412, headers: { 'Content-Type': 'application/json' } })]
+	] as const) {
+		test(`retryConflict: Wiederholungs-PUT scheitert mit ${name} -> Stempel von vor dem GET, naechster Save = 412`, async () => {
+			await api.get('/api/trips/gr20');
+			await server.handler('/api/trips/gr20', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'fremd' }) });
+			const c = createTestInstance('gr20', 'trip');
+			await c.doSave(() => api.put('/api/trips/gr20', { name: 'lokal' }).then(() => undefined));
+			assert.equal(c.state, 'conflict');
+			const vorGet = getKnownEtag('gr20');
+			const realFetch = globalThis.fetch;
+			(globalThis as { fetch: unknown }).fetch = async (input: unknown, init?: RequestInit) =>
+				(init?.method ?? 'GET') === 'PUT' ? antwort() : realFetch(input as never, init);
+			try {
+				await c.retryConflict();
+			} finally {
+				(globalThis as { fetch: unknown }).fetch = realFetch;
+			}
+			assert.equal(c.state, 'conflict');
+			assert.equal(getKnownEtag('gr20'), vorGet, 'nach Teil-Fehlschlag gilt der Stempel von vor dem GET');
+			await assert.rejects(api.put('/api/trips/gr20', { name: 'noch einmal' }), (e: { status?: number }) => e.status === 412);
+		});
+	}
+});
+
 describe('AC-6: eine SaveStatus-Instanz ohne tripId verhält sich exakt wie vor dieser Scheibe', () => {
 	test('test_createSaveStatus_withoutTripId_412FallsBackToPlainErrorState', async () => {
 		const c = createTestInstance(undefined);
