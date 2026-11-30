@@ -97,7 +97,7 @@ def staging():
 def _lauf(staging, runner, kanaele=("telegram",), lang="de", tag="t3573-aaaa", stil="rich"):
     w = _werkzeug()
     return w.fuehre_lauf(list(kanaele), api=staging.api(), mitschrift_leser=staging.leser(),
-                         validator_runner=runner, tag=tag, lang=lang, stil=stil)
+                         validator_runner=runner, tag=tag, lang=lang, stil=stil, kontext="trip")
 
 
 def test_ac9_telegram_lauf_besteht_und_raeumt_auf(staging):

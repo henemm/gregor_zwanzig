@@ -155,8 +155,8 @@ def _tagesteil(tok: dict, stage: dict, *, praefix: str, mit_uhrzeit: bool,
     from output.renderers.email.compare_html import _fmt_thunder
     from output.renderers.email.helpers import _thunder_map
 
-    # Issue #2665: Stufenwoerter in Nutzersprache; ohne ``lang`` die
-    # Modulkonstante (deutsch), Telegram ruft weiter ohne ``lang``.
+    # Issue #2665: Stufenwoerter in Nutzersprache; seit #3589 reicht auch
+    # Telegram ``lang`` durch.
     _THUNDER_MAP = _thunder_map(lang)
 
     branch = resolve_thunder_day_branch(tok, stage)
@@ -240,20 +240,23 @@ def thunder_cell_compact(tok: dict, stage: dict, *, lang: str = "de") -> str:
                       lang=lang)
 
 
-def thunder_cell_telegram(tok: dict, stage: dict) -> str:
+def thunder_cell_telegram(tok: dict, stage: dict, *, lang: str = "de") -> str:
     """Gewitterteil der Telegram-Ausblick-Zeile (extrahiert aus
     ``narrow._outlook_lines``) -- der ROHE Token (``⚡mittel@14(hoch@18)``),
-    ohne ausgeschriebene Uhrzeit, plus Herkunft."""
+    ohne ausgeschriebene Uhrzeit, plus Herkunft. Stufenwort und Herkunft in
+    der Kontosprache ``lang`` (#3589); ``tok`` muss dazu aus
+    ``format_trend_tokens(..., lang=lang)`` stammen."""
     branch = resolve_thunder_day_branch(tok, stage)
     if branch != "day":
-        # Issue #2665: Telegram-Kurzform bleibt sprachunabhaengig deutsch --
-        # ausdruecklich, nicht ueber den Default von ``_tagesteil``.
+        # Issue #3589: der Ausblick ist Langform-Text und folgt seit #3589 der
+        # Kontosprache (ADR-0104 Nr. 5); die fruehere Ausnahme #2665 ist
+        # aufgehoben. Die Kurzform (Token-Zeile) laeuft nie durch diesen Pfad.
         return _tagesteil(tok, stage, praefix="⚡", mit_uhrzeit=False,
-                          mit_herkunft=False, lang="de")
+                          mit_herkunft=False, lang=lang)
     # Issue #2176: eigener Bauweg (roher Token) -- dieselbe ⚡-Regel wie in
     # `_tagesteil`, sonst bliebe das Ereignis-Symbol genau hier stehen.
     _token = tok.get("thunder_day_token", "-")
-    teil = _token if _token_is_pure_low(_token) else f"⚡{_token}"
+    teil = _token if _token_is_pure_low(_token, lang) else f"⚡{_token}"
     origin = tok.get("thunder_day_origin")
     if origin:
         teil += f" · {origin}"

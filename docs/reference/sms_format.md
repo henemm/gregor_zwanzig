@@ -693,8 +693,12 @@ Regeln je Ort:
 - **Auswahl, Folge, Roh/Einfach** aus der SMS-Spalte der Tabelle „Was steht wo“ (ADR-0124);
   „nie eingestellt“ folgt der Vergleichstabelle der Mail (Registerfolge `D W R PR TH SU CT UV VS SD
   NS L G …`, #3047 Runde 7, B-L4). Tiefst- und Höchstwert stehen wie im Trip als Bereich unter dem
-  Höchstwert-Kürzel (`D-5/0`, `FD12/17`). Einfach wirkt wie im Trip (`CT:SCT@13`), Roh als Zahl
-  (`CT70@13`).
+  Höchstwert-Kürzel (`D-5/0`, `FD12/17`). **Wolken (`CT`, `CL`, `CM`, `CH`) stehen in der Orte-SMS
+  immer als Zahl** (`CT84@16`), nie als Stufe (`CT:SCT@13`): PO-Entscheidung E2 vom 2026-11-21
+  (#3260, „Bewölkung in SMS und Premium-SMS: beide als Zahl, keine Wahl in der SMS“), bestätigt
+  2026-11-30. Ein gespeichertes Format (auch Einfach) wirkt in der SMS nicht; `sms` ist keine
+  Format-Stelle. Der Kanal-Validator (#3572) meldet eine Stufe in der Orte-SMS als Verstoß. Die
+  Trip-SMS zeigt Wolken bis #3260 Schritt 5 noch als Stufe.
 - **Werte:** Stundengrößen (`R`, `PR`, `W`, `G`, `TH:`, `HU`, `DP`, `UV`, `CT`/`CL`/`CM`/`CH`, `VS`,
   `FZ`, `WD:`, `PT:`) aus den Stundenwerten des Tagesfensters am Ort (Ortszeit); Tageswerte
   (`L`, `D`, `FL`, `FD`, `SU`, `HP`, `SD`, `NS24+`, `SL`) aus derselben Quelle wie die Orte-Mail.

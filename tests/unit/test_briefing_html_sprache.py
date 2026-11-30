@@ -104,8 +104,12 @@ def test_f002_hagel_im_roh_modus_als_textzusatz_englisch():
     dc = build_default_display_config()
     for mc in dc.metrics:
         mc.format_mode, mc.use_friendly_format = "raw", False
-    zellen = re.findall(r'data-label="Thdr">(.*?)</td>', render_reich("en", dc=dc).email_html)
-    assert "medium · Hail: yes" in zellen, zellen
+    report = render_reich("en", dc=dc)
+    # #3515: in der HTML-Zelle ist Hagel auch bei Roh der Doppelring am
+    # Ampelpunkt; der englische Textzusatz steht in der Text-Fassung.
+    zellen = re.findall(r'data-label="Thdr">(.*?)</td>', report.email_html)
+    assert any("0 0 0 6px" in z for z in zellen), zellen
+    assert "medium · Hail: yes" in report.email_plain, report.email_plain
 
 
 def test_f003_verlaesslichkeits_hinweis_in_der_gerenderten_mail():

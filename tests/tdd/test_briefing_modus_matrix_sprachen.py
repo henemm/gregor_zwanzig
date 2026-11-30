@@ -5,8 +5,8 @@ SPEC: docs/specs/modules/i18n_p2_briefing_mail_html_2664.md
 Neben ``test_issue_811_mode_matrix.py`` (unveraendert): Modus (Einfach/Roh)
 x Profil x Metrikauswahl x Sprache, jeweils ECHT ueber
 ``TripReportFormatter.format_email`` gerendert (kein Mock). Pro Fall gilt der
-Vertrag der Matrix (Stundentabelle mit festen Kuerzeln, Ampel nur im
-Einfach-Modus) in BEIDEN Sprachen, und die englische Ausgabe traegt in keinem
+Vertrag der Matrix (Stundentabelle mit festen Kuerzeln, Gewitter-Ampelpunkt
+in Roh und Einfach, #3515) in BEIDEN Sprachen, und die englische Ausgabe traegt in keinem
 Modus „Nacht" oder „Ausblick" als Ueberschrift.
 """
 from __future__ import annotations
@@ -61,12 +61,11 @@ def test_matrix_bleibt_in_beiden_sprachen_gruen(roh, profil, auswahl, lang):
     assert ">Temp</th>" in html and ">Gust</th>" in html and ">Thdr</th>" in html
     zellen = _gewitter_zellen(html)
     assert zellen, "keine Gewitter-Zelle"
-    if roh:
-        assert not any(_AMPEL_DOT in z for z in zellen)
-        stufe = "medium" if lang == "en" else "mittel"
-        assert any(z.strip().startswith(stufe) for z in zellen), zellen
-    else:
-        assert any(_AMPEL_DOT in z for z in zellen)
+    # #3515: Gewitter zeigt in der HTML-Mail in Roh UND Einfach den
+    # Ampelpunkt (Katalog), kein Stufenwort in der Zelle.
+    assert any(_AMPEL_DOT in z for z in zellen)
+    stufe = "medium" if lang == "en" else "mittel"
+    assert not any(stufe in z for z in zellen), zellen
 
     koepfe = " | ".join(_ueberschriften(html))
     if lang == "en":

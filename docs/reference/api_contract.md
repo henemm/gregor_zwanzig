@@ -1009,7 +1009,7 @@ bei `route` zusätzlich `report_type`, bei `vergleich` optional `fehlende_orte: 
 **Neu (#3440):** beide Arten liefern `sent_channels: [<kanal>, …]` mit den Kanälen, die tatsächlich
 zugestellt haben (Trip und Vergleich; Leerliste, wenn keiner). Das Menü im Hub wertet das für die
 Rückmeldung „Alle eingerichteten Kanäle“ aus (✓ je Kanal in `sent_channels`).
-**Neu (2026-11-30, #3260 Scheibe A):** Scheitert bei `vergleich` nur die E-Mail, während mindestens ein anderer Kanal zugestellt hat, steht `email` in `failed_channels: ["email", …]` und **nicht** in `sent_channels`; der Versand bleibt `200` mit `sent: true`. Das Feld fehlt, wenn kein Kanal gescheitert ist. Der Mail-Ausfall wird zusätzlich in der Diagnose-Spur `briefing_health` (Art `vergleich`) vermerkt. Scheitern alle Kanäle, bleibt es bei der bisherigen Fehlerantwort (Tabelle unten); ein Nachhol-Vermerk entsteht dann wie bisher. Kanal-genaues Nachholen der Mail folgt mit Scheibe B.
+**Neu (2026-11-30, #3260 Scheibe A):** Scheitert bei `vergleich` nur die E-Mail, während mindestens ein anderer Kanal zugestellt hat, steht `email` in `failed_channels: ["email", …]` und **nicht** in `sent_channels`; der Versand bleibt `200` mit `sent: true`. Das Feld fehlt, wenn kein Kanal gescheitert ist. Der Mail-Ausfall wird zusätzlich in der Diagnose-Spur `briefing_health` (Art `vergleich`) vermerkt. Scheitern alle Kanäle, bleibt es bei der bisherigen Fehlerantwort (Tabelle unten); ein Nachhol-Vermerk entsteht dann wie bisher. Kanal-genaues Nachholen der Mail ist live: beim Trip seit #3260 S2b1, beim Vergleich seit S2b2. Scheitert der Zeitplan-Versand nur an der Mail, wird sie später allein nachgeschickt (mit „Nachgeliefert“-Hinweis). Der Handversand schreibt nie einen solchen Vermerk.
 
 **Fehler (Form A):** `{"detail": "<Text>", "code": "<maschinenlesbar>"}` mit 4xx/5xx.
 `detail` wird im Frontend unverändert angezeigt. Die Go-seitigen Fehler liefern seit #2677 das Fehlerobjekt (Abschnitt 0) mit `detail` = `message` in Nutzersprache (`fach.fehler.validation_error_kennung`, `proxy_error_versand`, `upstream_unreachable_versand`); Python-Antworten gehen unverändert durch.
@@ -5426,8 +5426,10 @@ Endpunkte: Sektion 0.5 (`/api/locations*`, `/api/groups*`).
 | `default_profile` | `*string` | omitempty |
 | `order` | `int` | Pflicht |
 
-**Hinweis:** `src/app/loader.py::save_location()` schreibt `group`, `group_id`, `timezone`,
-`data_source` und `created_at` nicht zurück (Replace statt Read-Modify-Write). Stand 2026-10-21 hat die
+**Hinweis:** `src/app/loader.py::save_location()` schreibt `group`, `group_id`, `data_source` und
+`created_at` nicht zurück (Replace statt Read-Modify-Write). Ausnahme ist `timezone` (Issue #3120, 2026-11-30):
+`load_all_locations()` liest es ein, `save_location()` schreibt es nur, wenn gesetzt (`omitempty`), und
+übernimmt bei einem Objekt ohne Zone den Wert der vorhandenen Datei. Stand 2026-10-21 hat die
 Funktion in `src/`/`api/` keinen Aufrufer — schreibend ist allein die Go-API.
 
 ## 26) Nutzerprofil und Sprache (Issue #2646, Epic #2644)
@@ -5466,6 +5468,7 @@ Ablage: `GZ_DATA_DIR/mcp/clients.json` (DCR-Clients) und `GZ_DATA_DIR/mcp/tokens
 
 ## Changelog
 
+- 2026-11-30: Issue #3120 (Spec `docs/specs/modules/fix_3120_delta_alarm_ortszeitzone.md`) — Das Orts-Feld `timezone` wird von Python gelesen und beim Speichern erhalten (vorher verloren; Abschnitt 25). Kein Schema-Bruch: Feld nur wenn gesetzt, `omitempty` wie Go. Der Abweichungs-Alarm des Ortsvergleichs zeigt Uhrzeiten in der Orts-Zeitzone (Rückfall Koordinaten); Alarm-Felder bleiben unverändert.
 - 2026-11-28: Issue #2799 S7a2 (Spec `docs/specs/modules/feat_2799_s7a2_ampel_aktivierung.md`) — `cloud_total`, `cloud_low`, `dewpoint`, `sunshine` färben nach der Abo-Ampel (Pille, Trip-Stundentabelle, Orte-Übersicht/-Stunden, Ausblick, Telegram, SMS/Premium-SMS); Sonnenstunden nur als Tageswert (neue Stelle `telegram_stunde`). SMS-Token `CT`/`CL`/`DP`/`SU` zeigen ihren Wert erst ab Gelb (`sms_format.md` v2.51). Kein Endpunkt, kein Schemafeld geändert; Alarm unverändert.
 - 2026-11-27: Issue #3440 (Spec `docs/specs/modules/feat_3440_test_schicken_menue.md`, Scheibe S5a von #2797) — `POST /api/briefings/{id}/send` nimmt optional `channel` (`email|telegram|sms|premium_sms`) und sendet dann nur an diesen Kanal; unbekannt ⇒ 400 `invalid_channel` (Go und Python). Neu: `422 email_unverified` (Einzelversand an E-Mail bei unbestätigter Adresse). Erfolgsantwort für Trip und Vergleich enthält `sent_channels`. Kein Schema-Bruch: ohne `channel` bleibt das bisherige Verhalten. Abschnitt 10.1.
 - 2026-11-26: Issue #2989 (Spec `docs/specs/modules/refactor_2989_compare_default_order_ssot.md`) — `GET /api/compare/metrics` liefert zusätzlich `default_order` (Standardfolge der wählbaren Ortsvergleich-Schlüssel aus dem Backend-Katalog, §15.1). `metrics` unverändert. Das Frontend liest die Standardmenge daraus; die Frontend-Liste `COMPARE_METRIC_KEYS` entfällt.

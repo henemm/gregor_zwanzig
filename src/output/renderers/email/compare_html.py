@@ -28,6 +28,7 @@ from zoneinfo import ZoneInfo
 
 from app.ampel import hat_ampel, resolve_ampel, vorlage_label_schluessel
 from app.metric_catalog import AMPEL_METRIC_IDS, aggregation_label, get_metric
+from app.metric_catalog import form as katalog_form
 from app.models import Corridor, ThunderLevel
 from app.profile import ActivityProfile
 from app.thunder_scale import thunder_label
@@ -1008,7 +1009,10 @@ def _render_overview_table(
             # Issue #3039: Einfach-Zelle an DIESE Ampel gebunden (Muster `_mit_ampel`).
             einfach_fn=(
                 partial(_friendly_overview_html, ampel=ampel)
-                if (metric_formats or {}).get(m["key"]) else None
+                if (metric_formats or {}).get(m["key"])
+                # #3515: der Katalog verlangt auch bei Roh einen Ampelpunkt.
+                or katalog_form(m.get("metric_id"), "email", "html", "raw") == "ampelpunkt"
+                else None
             ),
         )
         for m in visible
