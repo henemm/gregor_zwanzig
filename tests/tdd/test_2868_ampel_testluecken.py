@@ -190,9 +190,14 @@ def test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben(rig, fall, lang):
 def test_ac5_sms_und_betreff_behalten_die_kurzform(rig):
     """AC-5 GIVEN dasselbe Niederschlag-Ereignis (gelb -> orange, DE) / WHEN
     SMS, Premium-SMS und Betreff gerendert werden / THEN bleibt dort, wo die
-    Groesse genannt wird, die Kurzform (Zeichenbudget): kein „Niederschlag"
-    in SMS, Premium-SMS und Betreff."""
+    Groesse genannt wird, die Kurzform (Zeichenbudget): „Niedersch" und kein
+    „Niederschlag" in SMS, Premium-SMS und Betreff."""
     texte = _kanal_lauf(rig, "de", 2.0, 6.0)
     assert "Niederschlag" in texte["email"], texte["email"]  # Kontrolle: Lauf greift
     for kanal in ("sms", "premium_sms", "betreff"):
         assert "Niederschlag" not in texte[kanal], (kanal, texte[kanal])
+    # Die SMS nennen die Groesse nur als Protokoll-Token „R", der Betreff als
+    # Kurzform „Niedersch" (F001: ein ganz fehlendes Label faellt hier auf).
+    assert "Niedersch" in texte["betreff"], texte["betreff"]
+    for kanal in ("sms", "premium_sms"):
+        assert "R2->6:Y>O" in texte[kanal], (kanal, texte[kanal])
