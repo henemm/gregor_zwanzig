@@ -1,0 +1,45 @@
+{
+  "verified_commit": "416601fc9dac2c7bc68fa3b1490076d2f108c773",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "staging trip-briefing de",
+      "evidence": "Echt zugestellte Staging-Trip-Mail (Wegwerf-Nutzer, Etappe 1 heute als Tagesetappe, Folge-Etappen, Morgen-Report) enthaelt in Plain und HTML 'Wetterlage: FRAGIL \u2014 ...'; briefing_mail_validator Exit 0 (Betreff GZM 300737-7d098ca2).",
+      "workflow": "fix-3396-grosswetterlage-tagesetappe"
+    },
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "staging trip-briefing en",
+      "evidence": "Echt zugestellte Staging-Trip-Mail an Nutzer en enthaelt 'Weather pattern: FRAGILE \u2014 ...' in Plain und HTML; briefing_mail_validator --lang en Exit 0 (Betreff GZM 300739-c3a056e3).",
+      "workflow": "fix-3396-grosswetterlage-tagesetappe"
+    },
+    {
+      "ac": "AC-2..AC-8",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "Fallback, Paritaet Vorschau/Versand, letzte Etappe, Schalter aus, Ensemble-Fehler, Ortsdatum-Zuordnung, Minimum/Schwellen: Kern-Tests tests/tdd/test_fix_3396_grosswetterlage_tagesetappe.py gruen, Adversary VERIFIED mit Mutations-Gegenprobe; CI 6/6 gruen auf PR #3583.",
+      "workflow": "fix-3396-grosswetterlage-tagesetappe"
+    }
+  ],
+  "verified_at": "2026-11-30T07:39:22.606471+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Wetterlage-Block in echt zugestellter Staging-Trip-Mail einer Tagesetappe, DE und EN, Validator Exit 0",
+  "scope": "docs-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "fix-3396-grosswetterlage-tagesetappe": {
+      "verdict": "VERIFIED: Wetterlage-Block in echt zugestellter Staging-Trip-Mail einer Tagesetappe, DE und EN, Validator Exit 0",
+      "scope": "docs-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-11-30T07:39:22.606471+00:00"
+    }
+  }
+}
