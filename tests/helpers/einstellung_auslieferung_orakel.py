@@ -752,14 +752,10 @@ def compare_erwartete_metriken(preset_json: dict, kanal: str) -> Optional[list[s
     return [k for k in eintrag if k in set(basis)]
 
 
-def compare_telegram_erwartung(erwartet: Optional[list[str]]) -> tuple[list[str], int]:
-    """(Zellen je Ort, Anzahl verdraengter Groessen). #3047 Runde 7 (PO-Entscheidung
-    2026-11-16, AC-24): nichts faellt weg -- die ersten
-    ``COMPARE_TELEGRAM_ZELLEN_JE_ORT`` Zellen stehen in Zeile 1, alle weiteren in
-    Zeile 2 desselben Ortes; verdraengt wird keine Groesse mehr."""
-    if erwartet is None:
-        return [], 0
-    return list(erwartet), 0
+# #3574 (S4): Telegram-Parser und Erwartung des Orts-Vergleichs leben im Hook
+# ``_kanal_parser`` (der Validator nutzt sie, ohne aus ``tests/`` zu importieren);
+# das Orakel importiert sie von dort (nur sein Beschriftungs-Register bleibt hier).
+compare_telegram_erwartung = _kanal_parser.compare_telegram_erwartung
 
 
 # --- Parser ---------------------------------------------------------------
@@ -800,30 +796,10 @@ def compare_parse_email_plain(text: str, orte: list[str]) -> dict[str, list[str]
 
 def compare_parse_telegram(text: str, orte: list[str]) -> tuple[dict[str, list[str]], Optional[int]]:
     """Telegram-Vergleichstext -> ({Ort: [Schluessel in Zellenfolge]},
-    Anzahl im Ueberlauf-Hinweis genannter verdraengter Groessen oder ``None``)."""
-    ergebnis: dict[str, list[str]] = {}
-    hinweis: Optional[int] = None
-    aktuell: Optional[str] = None
-    for zeile in text.splitlines():
-        if zeile in orte:
-            aktuell = zeile
-            ergebnis.setdefault(aktuell, [])
-            continue
-        if aktuell is None or not zeile.startswith("   "):
-            continue
-        inhalt = zeile.strip()
-        m = re.match(r"^… \+(\d+) weitere Wettergrößen", inhalt)
-        if m:
-            hinweis = int(m.group(1))
-            continue
-        if inhalt.startswith("…") or inhalt == "keine Werte":
-            continue
-        for zelle in inhalt.split(" · "):
-            for label, key in _TELEGRAM_LABELS:
-                if zelle.startswith(label + " "):
-                    ergebnis[aktuell].append(key)
-                    break
-    return ergebnis, hinweis
+    Anzahl im Ueberlauf-Hinweis genannter verdraengter Groessen oder ``None``).
+    Der Parser steht im Hook (``_kanal_parser.parse_compare_telegram``), das
+    Beschriftungs-Register (``_TELEGRAM_LABELS``) hier."""
+    return _kanal_parser.parse_compare_telegram(text, orte, _TELEGRAM_LABELS)
 
 
 _SMS_KUERZEL_KEY = {v[4]: k for k, v in COMPARE_METRIKEN.items()}

@@ -938,7 +938,7 @@ Stand 2026-11-28 (Scheibe D1, #3260): die Validatoren importieren `AMPEL_METRIC_
 `OUTLOOK_FRIENDLY_CAPABLE` nicht mehr; `hoechststand` in `ein_katalog_ausnahmen.json` ist 406.
 Zweiter Zähler, derselbe Grundsatz: die benannten Renderer-Ausnahmen der Form-Prüfung
 (`RENDERER_AUSNAHMEN` in `.claude/hooks/_soll_aus_konfiguration.py`) zählt
-`tests/tdd/test_validator_genau_eine_form.py` über `HOECHSTSTAND_AUSNAHMEN` (aktuell 2, nur sinkend).
+`tests/tdd/test_validator_genau_eine_form.py` über `HOECHSTSTAND_AUSNAHMEN` (seit #3515: 0, nur sinkend).
 Inhalt und Soll: `docs/reference/mail_validators.md`, Abschnitt „Eine Form je Stelle“.
 
 **Blinde Flecken (bekannt, musterbasiert):** Messwerte mit neutralem Namen (`x > 40`, `v`, `hours`), Schwellen

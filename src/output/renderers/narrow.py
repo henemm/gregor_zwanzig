@@ -749,7 +749,8 @@ def _outlook_lines(
             texte = [cells[i] if i < len(cells) else NO_VALUE for i in range(len(columns))]
             if gew_index is not None:
                 texte[gew_index] = thunder_cell_telegram(
-                    format_trend_tokens(stage, ampel=ampel), stage,
+                    format_trend_tokens(stage, lang=lang, ampel=ampel), stage,
+                    lang=lang,
                 )
             zellen = [f"{c['label']}: {texte[i]}" for i, c in enumerate(columns)]
             lines.extend(_wrap_cells([weekday, *zellen], _TG_PROSE_WIDTH))
@@ -759,7 +760,7 @@ def _outlook_lines(
         return lines
     for stage in multi_day_trend:
         # Issue #2792 S1c-4b: Spitzenwerte nach der Abo-Ampel (AC-19 e).
-        tok = format_trend_tokens(stage, ampel=ampel)
+        tok = format_trend_tokens(stage, lang=lang, ampel=ampel)
         weekday = _stage_day(stage, lang)
         pt, wt = tok["precip_token"], tok["wind_token"]
         precip_part = f"R{pt}" if pt != "-" else (tok["precip_str"] if tok["precip_str"] != NO_VALUE else f"R{NO_VALUE}")
@@ -777,7 +778,7 @@ def _outlook_lines(
         # dort (`thunder_cell_telegram`) -- DIESELBE Quelle, die der
         # konfigurierbare Zweig oben ruft. Ein Zeilenumbruch auf
         # _TG_PROSE_WIDTH bleibt hinnehmbar (Wort-Umbruch).
-        thunder_part = thunder_cell_telegram(tok, stage)
+        thunder_part = thunder_cell_telegram(tok, stage, lang=lang)
         trend_line = f"{weekday}  {tok['temp_str']}  {precip_part}  {wind_part}  {thunder_part}"
         lines.extend(_wrap(trend_line, _TG_PROSE_WIDTH))
         note = stage.get("note")

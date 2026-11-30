@@ -1070,10 +1070,13 @@ class TripReportSchedulerService:
                 prefix = pending_briefings.dispatch_error_hint(
                     entry.get("slot_hour"), entry.get("slot_minute"), lang=self._lang,
                 )
-                self._remove_pending_marker(trip_id)
-                outcome = self._send_trip_report_outcome(
-                    trip, report_type, catchup_prefix=prefix,
-                )
+                if pending_briefings.is_mail_only(entry):
+                    outcome = self._mail_nachholen(trip, report_type, prefix)
+                else:
+                    self._remove_pending_marker(trip_id)
+                    outcome = self._send_trip_report_outcome(
+                        trip, report_type, catchup_prefix=prefix,
+                    )
                 # Issue #1405 S4b (#8): Einordnung wie `dispatch_one` -- sent
                 # zaehlt, no_channels/no_stage sind neutral, der Rest
                 # (no_weather, channels_unreachable) ist ein verpasstes Briefing.
@@ -1122,6 +1125,34 @@ class TripReportSchedulerService:
 
         return delivered, failed
 
+    def _mail_nachholen(self, trip: "Trip", report_type: str, prefix: str) -> str:
+        """Issue #3260 S2b1: holt NUR die gescheiterte Mail nach (AC-2..AC-7).
+
+        Mail inzwischen aus => Vermerk neutral verwerfen (AC-7). Der Vermerk
+        wird erst nach zugestellter Mail entfernt; scheitert sie erneut, bleibt
+        er mit erhaltenem ``created_at`` stehen und ``attempts`` waechst (AC-4)
+        -- der Verfall ueber den Zieltag begrenzt die Versuche. Die Ausnahme
+        wird hier gefangen (Diagnose-Spur schrieb der Sendepfad), damit der
+        stuendliche Lauf der uebrigen Trips weiterlaeuft.
+        """
+        mail_an = self._resolve_channel_flags(trip.report_config, self._user_id)[0]
+        if not mail_an:
+            self._remove_pending_marker(trip.id)
+            return "no_channels"
+        try:
+            outcome = self._send_trip_report_outcome(
+                trip, report_type, catchup_prefix=prefix,
+                restrict_to_channel="email", mail_only_catchup=True,
+            )
+        except Exception as exc:  # noqa: BLE001 -- Vermerk bleibt, s. Docstring
+            logger.error("Mail-Nachholen fuer %s gescheitert: %s", trip.id, exc)
+            outcome = "channels_unreachable"
+        if outcome == "sent":
+            self._remove_pending_marker(trip.id)
+        else:
+            self._bump_pending_marker_attempts(trip.id)
+        return outcome
+
     def _write_pending_marker(
         self,
         trip: "Trip",
@@ -1129,6 +1160,7 @@ class TripReportSchedulerService:
         target_date: date,
         failed_segment_ids: List[str],
         reason: Optional[str] = None,
+        channels: Optional[List[str]] = None,
     ) -> None:
         """Issue #1012 (b2): Schreibt/ersetzt den Nachliefer-Marker eines Trips.
 
@@ -1157,6 +1189,8 @@ class TripReportSchedulerService:
         }
         if reason is not None:
             marker["reason"] = reason
+        if channels is not None:  # #3260 S2b1, additiv: fehlt = alle Kanaele
+            marker["channels"] = list(channels)
         # Issue #2587: RMW ueber das geteilte Modul, nur der Trip-Schluessel.
         pending_briefings.upsert_entry(path, _trip_marker(trip.id), marker)
 
@@ -1591,14 +1625,20 @@ class TripReportSchedulerService:
         angefordert: bool = False,
         target_date: date | None = None,
         restrict_to_channel: str | None = None,
+        mail_only_catchup: bool = False,
     ) -> str:
         """Briefing bauen und senden (Doku: `_briefing_bauen_und_senden`); schreibt
-        zusaetzlich die Phasenzeiten (#2439, AC-2) ins Journal."""
+        zusaetzlich die Phasenzeiten (#2439, AC-2) ins Journal.
+
+        `mail_only_catchup` (#3260 S2b1): Nachholen NUR der gescheiterten Mail
+        -- ohne Anker-/Alarm-Reset, amtliche Warnungen, first_briefing,
+        Radar-Throttle und ohne Vermerk-Pflege (die macht `_mail_nachholen`).
+        Bewusst NICHT `on_demand` (das unterdrueckte auch den Fehler-Vermerk)."""
         uhr = _Phasenuhr(trip.id)
         try:
             return self._briefing_bauen_und_senden(
                 trip, report_type, allow_test_fallback, on_demand, catchup_prefix,
-                angefordert, target_date, restrict_to_channel, uhr,
+                angefordert, target_date, restrict_to_channel, uhr, mail_only_catchup,
             )
         finally:
             uhr.abschluss()
@@ -1614,6 +1654,7 @@ class TripReportSchedulerService:
         target_date: date | None,
         restrict_to_channel: str | None,
         uhr: "_Phasenuhr",
+        mail_only_catchup: bool = False,
     ) -> str:
         """
         Generate and send report for a single trip.
@@ -1810,7 +1851,9 @@ class TripReportSchedulerService:
 
         if not segment_weather or error_ratio > OUTAGE_WITHHOLD_RATIO:
             logger.warning(f"All-failed weather data for trip {trip.id}")
-            if not on_demand:
+            # #3260 S2b1: Mail-Nachholen schreibt keinen Wetter-Vermerk (der
+            # ersetzte den Mail-only-Vermerk und schickte spaeter alle Kanaele).
+            if not on_demand and not mail_only_catchup:
                 # On-Demand (#1007) erzeugt weder Hinweis-Versand noch Marker —
                 # der Bot antwortet synchron mit eigenem Hinweistext.
                 # Issue #2126: dieselbe Auflösung wie der Haupt-Request — sonst
@@ -1954,6 +1997,8 @@ class TripReportSchedulerService:
                 logger.warning(f"Failed to save weather snapshot for {trip.id}: {e}")
 
         def _anchor_and_reset() -> None:
+            if mail_only_catchup:  # #3260 S2b1 AC-3: Anker gehoert dem Briefing
+                return
             write_anchor_and_reset_memory(
                 user_id=self._user_id,
                 entity_ids=[trip.id],
@@ -1990,7 +2035,7 @@ class TripReportSchedulerService:
             # verloren zu gehen. Zweiter Aufrufer derselben Stelle: der
             # ausnahmefreie Weg unten (`not result.sent`).
             self._mark_briefing_undelivered(
-                trip, report_type, target_date, on_demand=on_demand,
+                trip, report_type, target_date, on_demand=on_demand or mail_only_catchup,
             )
             # Unverändert weiterreichen: `dispatch_orchestrator` zählt den Lauf
             # weiterhin als fehlgeschlagen und protokolliert ihn (AC-3).
@@ -2012,7 +2057,7 @@ class TripReportSchedulerService:
         # bestehenden Throttles statt eines neuen State-Mechanismus. Der
         # naechste 15-Minuten-Poll ist dadurch an seiner ERSTEN Pruefung
         # bereits blockiert (kein widerspruechlicher Folge-Alert).
-        if starkregen_nowcast and result.sent:
+        if starkregen_nowcast and result.sent and not mail_only_catchup:
             from services.throttle_store import ThrottleStore
             ThrottleStore(self._user_id).record("radar", trip.id, datetime.now(timezone.utc))
 
@@ -2058,7 +2103,7 @@ class TripReportSchedulerService:
                 trip.id, report_type, result.sent_channels,
                 angefordert=angefordert, mail_empfaenger=mail_empfaenger_fuer_log,
             )
-            if not angefordert:
+            if not angefordert and not mail_only_catchup:
                 # Issue #2521 S2: nur planmaessig zugestellte Briefings haken
                 # "Erstes Briefing erhalten" ab (fail-soft, einmalig).
                 from services.first_briefing import mark_first_briefing
@@ -2075,13 +2120,23 @@ class TripReportSchedulerService:
         # 8c. Issue #1662 AC-5: Der gelungene Versand macht einen offenen
         # Versandfehler-Vermerk gegenstandslos — der Nutzer hat sein Briefing
         # auf dem regulären Weg bekommen, eine Nachlieferung würde doppeln.
-        if result.sent and not on_demand:
+        if result.sent and not on_demand and not mail_only_catchup:
             self._clear_dispatch_error_marker(trip.id)
+            # Issue #3260 S2b1 AC-1: NACH dem Clear, sonst raeumte er den
+            # frischen Mail-only-Vermerk im selben Lauf wieder weg.
+            if "email" in result.failed_channels:
+                self._write_pending_marker(
+                    trip, report_type, target_date, failed_segment_ids=[],
+                    reason="dispatch_error", channels=pending_briefings.MAIL_ONLY,
+                )
 
         # 9. Issue #1012: Teilausfall-Marker (Service-Error-Mail wurde bereits
         # vom NotificationService verschickt, weil failed_segments im Request
         # mitgeliefert wurden).
-        if errors and not on_demand:
+        # #3260 S2b1 (F004, bewusst): im REGULAEREN Lauf mit Teilausfall UND
+        # Mail-Fehler ersetzt dieser volle Vermerk den Mail-only-Vermerk aus 8c
+        # -- die Teilausfall-Nachlieferung erreicht ohnehin alle Kanaele inkl. Mail.
+        if errors and not on_demand and not mail_only_catchup:
             self._write_pending_marker(
                 trip, report_type, target_date,
                 failed_segment_ids=[str(s.segment.segment_id) for s in errors],
@@ -2098,7 +2153,7 @@ class TripReportSchedulerService:
         # als "gemeldet" markiert, AC-4) UND not on_demand (Ad-hoc-Abruf
         # bleibt read-only, #1007, AC-3). VOR write_anchor_and_reset_memory,
         # damit ein Exception-Pfad dort das Record nicht verschluckt.
-        if result.sent and not on_demand:
+        if result.sent and not on_demand and not mail_only_catchup:
             all_official_alerts = [
                 a for sw in segment_weather for a in (sw.official_alerts or [])
             ]
@@ -2137,7 +2192,7 @@ class TripReportSchedulerService:
             # derselbe Vermerk wie im `except`-Zweig; "unerreichbar" bleibt
             # dabei ein Ergebnis und wird KEINE Ausnahme.
             self._mark_briefing_undelivered(
-                trip, report_type, target_date, on_demand=on_demand,
+                trip, report_type, target_date, on_demand=on_demand or mail_only_catchup,
             )
             return "channels_unreachable"
         return "sent"

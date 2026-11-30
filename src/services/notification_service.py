@@ -1059,9 +1059,15 @@ class NotificationService:
         # Dopplung des funktionierenden Kanals — der Ausfall bleibt trotzdem
         # sichtbar: ueber die Diagnose-Spur und ueber sein Fehlen in
         # `sent_channels`.
+        # Issue #3260 S2b1: die gescheiterte Mail steht (Paritaet zum
+        # Orts-Briefing, S2a) in `failed_channels` -- daran haengt der
+        # Mail-only-Vermerk des Schedulers (nur die Mail wird nachgeholt).
+        failed_channels: list[str] = []
         if email_error is not None:
             if not sent_channels:
                 raise email_error
+            failed_channels.append("email")
+            blocked_reason_codes.setdefault("email", "email_send_failed")
             from services.alert_briefing_anchor import record_briefing_dispatch_failure
 
             record_briefing_dispatch_failure(
@@ -1074,6 +1080,7 @@ class NotificationService:
             sent_channels=sent_channels,
             telegram_fully_sent=telegram_fully_sent,
             no_channel_configured=no_channel_configured,
+            failed_channels=failed_channels,
             blocked_channels=blocked_channels,
             blocked_reason_codes=blocked_reason_codes,
             notice_failures=notice_failures,
@@ -1237,6 +1244,13 @@ class NotificationService:
             # Issue #2792 S1c-4b: Einstieg Alarm-Pfad, Ampel des Trips.
             ampel=resolve_ampel(trip),
         )
+        if not alert_msg.events and not alert_msg.onset_shift_events:
+            # Issue #2408: alle Δ-Ereignisse unauflösbar -- keine leere
+            # Nachricht rendern; eine amtliche Warnung geht trotzdem hinaus.
+            return self._send_empty_deviation_fallback(
+                trip, weather, effective_channels, official_notices,
+                mail_sink=mail_sink, telegram_style=telegram_style,
+            )
         return self._dispatch_alert_message(
             alert_msg=alert_msg,
             effective_channels=effective_channels,
@@ -1249,6 +1263,30 @@ class NotificationService:
             telegram_style=telegram_style,
             test=test,
         )
+
+    def _send_empty_deviation_fallback(
+        self, trip: "Trip", weather: list, effective_channels: set[str],
+        official_notices: Optional[list], *, mail_sink, telegram_style: str,
+    ) -> NotificationResult:
+        """Issue #2408: Trip-Abweichungsalarm ohne darstellbares Ereignis.
+
+        Mit amtlichen Warnungen gehen diese ueber `send_official_alert`
+        hinaus (Format wie `trip_alert._send_official_alert_only`); ohne
+        wird nichts versendet (keine leere Mail) -- `sent=False`."""
+        if official_notices:
+            from services.trip_segments import measured_segment_km
+
+            return self.send_official_alert(
+                trip=trip, notices=official_notices,
+                effective_channels=effective_channels, mail_sink=mail_sink,
+                telegram_style=telegram_style,
+                segment_km=measured_segment_km(weather),
+            )
+        logger.warning(
+            "Abweichungsalarm fuer %s nicht versendet: kein auflösbares Ereignis",  # i18n-log
+            trip.name,
+        )
+        return NotificationResult(sent=False)
 
     def send_location_deviation_alert(
         self,
@@ -1287,6 +1325,8 @@ class NotificationService:
         *,
         preset: Optional[dict],
         test: bool = False,
+        tz: Optional[ZoneInfo] = None,
+        location_tzs: Optional[dict] = None,
     ) -> NotificationResult:
         """Gebündelter Deviation-Alert-Versand für MEHRERE gleichzeitig
         betroffene Orte EINES Compare-Presets (Issue #1170, Adversary F001).
@@ -1318,6 +1358,10 @@ class NotificationService:
 
         Issue #2792 S1c-4a: `preset` (rohes Vergleichs-Preset) ist Pflicht
         ohne Default; seit S1c-4b bewertet seine Ampel die Stundenzeilen.
+
+        Issue #3120: `tz` (Orts-Zeitzone des ersten Ortes) ueberschreibt die
+        Koordinaten-Zone; `location_tzs` (`{Ortsname: ZoneInfo}`) setzt die
+        Stundenzeilen je Ort (Mail und Telegram-Blase); `None` = bisher.
         """
         groups = [
             (name, changes, points[0] if points else None)
@@ -1326,8 +1370,17 @@ class NotificationService:
         # Issue #2986: EIN Baustein mit der Alarm-Vorschau (tz aus groups[0]).
         alert_msg, alert_tz = build_deviation_message(
             groups, preset=preset, reference_at=reference_at, anchor_points=anchor_points,
+            tz=tz, location_tzs=location_tzs,
         )
         target_name = ", ".join(name for name, _points, _changes in entities)
+        if not alert_msg.events and not alert_msg.onset_shift_events:
+            # Issue #2408: alle Ereignisse unauflösbar -- keine leere Nachricht
+            # (dieser Pfad traegt keine amtlichen Warnungen).
+            logger.warning(
+                "Orts-Abweichungsalarm fuer %s nicht versendet: kein auflösbares Ereignis",  # i18n-log
+                target_name,
+            )
+            return NotificationResult(sent=False)
         # Issue #1467 S2 AG3a: NUR dieser Aufrufer (Ortsvergleich-
         # Aenderungsalarm) reicht `telegram_groups` durch -- damit faechert
         # `_dispatch_alert_message()` Telegram je Ort auf (PO E2, „eine
@@ -1344,6 +1397,7 @@ class NotificationService:
             alert_tz=alert_tz,
             telegram_style=telegram_style,
             telegram_groups=groups,
+            telegram_location_tzs=location_tzs,
             sms_location_positions=location_positions,
             anchor_points=anchor_points,
             test=test,
@@ -2068,6 +2122,7 @@ class NotificationService:
         sms_location_positions: Optional[dict[str, int]] = None,
         anchor_points: Optional[dict] = None,
         test: bool = False,
+        telegram_location_tzs: Optional[dict] = None,
     ) -> NotificationResult:
         """Versendet eine kanonische AlertMessage über die konfigurierten Kanäle.
 
@@ -2197,6 +2252,7 @@ class NotificationService:
                 alert_msg, texts, style=telegram_style, groups=telegram_groups,
                 tz=alert_tz, anchor_points=anchor_points, lang=lang,
                 prefix=TEST_PREFIX if test else "",
+                location_tzs=telegram_location_tzs,  # Issue #3120
             )
             try:
                 if plan.fan_out:
