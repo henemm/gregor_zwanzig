@@ -87,7 +87,7 @@ neuen Backend-Code.
 | `src/services/trip_alert.py` | MODIFY | Nur `:2509` (`_send_alert`) reicht die Metriken der `changes` durch; `:552` bleibt unberührt (reine Protokoll-Zierde, kein Versand) |
 | `src/services/compare_alert.py` | MODIFY | **Nicht** `:601` — dort sind die auslösenden Metriken noch unbekannt. Der metrik-bewusste Aufruf gehört in die bestehende Ortsschleife `:286-293`, inklusive Fix der `ids_by_channel`-Vorbelegung (AC-17) |
 | `src/app/loader.py` | MODIFY | Migration `alert_rules[].channels` → `alert_metric_channels`, Read-Modify-Write nach Muster `:741-753` (`snow_line`→`freezing_level`) |
-| `src/output/renderers/alert/project.py` | MODIFY | `_resolve_metric_id` + `_resolve_corridor_metric_id` delegieren auf die Katalog-Primitive aus `metric_catalog.py` statt eine zweite Kopie zu halten (#1481, ADR-0021). Diese Änderung fällt unter das Renderer-Mail-Gate (`renderer_mail_gate.py:45/56`) und verlangt vor „E2E bestanden" einen frischen Nachweis mit **`radar_alert_mail_validator.py`** gegen eine **echt zugestellte Staging-Mail** aus dem Stalwart-Test-Postfach (`gregor-test@henemm.com`) — entschieden: Weg (i), kein zweiter Rückwärts-Lookup |
+| `src/output/renderers/alert/project.py` | MODIFY | `_resolve_metric_id` + `_resolve_corridor_metric_id` delegieren auf die Katalog-Primitive aus `metric_catalog.py` statt eine zweite Kopie zu halten (#1481, ADR-0021). Diese Änderung fällt unter das Renderer-Mail-Gate (`renderer_mail_gate.py:45/56`) und verlangt vor „E2E bestanden" einen frischen Nachweis mit **`radar_alert_mail_validator.py`** gegen eine **echt zugestellte Staging-Mail** aus dem Stalwart-Test-Postfach (`gregor-test@henemm.com`) — entschieden: Weg (i), kein zweiter Rückwärts-Lookup. **Abgelöst durch #2408** (abgelöst durch #2408): der Renderer löst richtungsbewusst über die Katalog-Primitive `metric_id_for_field_direction` auf, keine Umetikettierung auf die richtungsblinde Primitive (Spec `alert_metric_resolution.md`) |
 | `docs/reference/api_contract.md` | MODIFY | Semantik-Nachtrag am schon dokumentierten Feld (`:925-940`) — `tests/test_api_contract_drift.py` bleibt grün |
 | `docs/adr/0077-*.md` | MODIFY | Ergänzung an Punkt 3: „Das Lese-Vokabular legt S2 fest (Katalog-`metric_id`, wählbarkeitsdisambiguiert, unbekannt ⇒ erbt); die verbindliche, validierte Menge samt Editor-Anzeige bleibt S3." Keine Statusänderung, kein neues ADR — `tests/test_adr_index_drift.py` bleibt unberührt |
 | `tests/tdd/test_alert_metric_channel_reader.py` | CREATE | Leser, Tie-Break, Leer-Rückfall, metrikfreie Immunität, Trip/Vergleich-Parität |
@@ -332,6 +332,10 @@ färben:
    **`radar_alert_mail_validator.py`** gegen eine echt zugestellte Staging-Mail aus dem
    Stalwart-Test-Postfach — nicht `briefing_mail_validator.py` und nicht
    `email_spec_validator.py`.
+   **Abgelöst durch #2408** (abgelöst durch #2408): die richtungsblinde Primitive
+   hätte jeden Kältealarm auf `temperature` umetikettiert. Der Renderer löst stattdessen
+   richtungsbewusst über die Katalog-Primitive `metric_id_for_field_direction` auf;
+   kein zweiter Rückwärts-Lookup im Renderer, aber auch keine Umetikettierung.
 7. **ADR-0077 Punkt 3 wird ergänzt, nicht abgelöst:** Zusatz „Das Lese-Vokabular legt S2
    fest (Katalog-`metric_id`, wählbarkeitsdisambiguiert, unbekannt ⇒ erbt); die
    verbindliche, validierte Menge samt Editor-Anzeige und Bestandsdaten-Prüfung bleibt

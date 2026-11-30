@@ -133,7 +133,10 @@ Exit-Codes:
 - **Exit 2** — Umgebungs-/Aufruffehler: Zugangsdaten oder Core-Secret fehlen, Kern HTTP 401,
   Registrierung abgelehnt (z. B. 429, 5 Versuche/IP/Stunde, #117), Aufraeumen gescheitert.
 
-`compact`: `--format compact` setzt `report_config.email_format` des Test-Trips. Belegt ist das
+`compact`: `--format compact` setzt `report_config.email_format` des Test-Trips; beim Orts-Vergleich
+(`--typ compare`) setzt es `display_config.email_format` des Presets und schaltet `--konfig` fuer
+diesen Pfad automatisch ein, sodass der Orts-Validator das Format gegen das Soll prueft
+(ausfuehrliche Mail bei Soll compact = Exit 1, #3354). Belegt ist das
 nur lokal gegen das Ersatz-Staging der Kerntests (Trip-Body traegt `compact`); ob Staging daraus
 wirklich eine compact-Mail macht, ist live noch nicht nachgewiesen — dafuer zaehlt allein der
 Validator-Befund (`X-GZ-Format`).
@@ -270,9 +273,25 @@ python3 .claude/tools/staging_befehl_pruefen.py --szenario alle          # A, B,
   `python3 .claude/tools/staging_kanal_pruefen.py --kanal beide --lang de` (und `--lang en`)
   gegen die gespeicherte Konfiguration: Wegwerf-Nutzer, "Test schicken" je Kanal,
   Staging-Mitschrift lesen, `kanal_validator.py` (Exit 0/1/2, Details
-  `docs/reference/mail_validators.md`). Noch nicht ueber dieses Werkzeug: Orte-SMS und
-  Orte-Premium-SMS (#3572) sowie Telegram (#3573, #3574) -- dort gelten weiter Kern-Tests
-  mit echtem Eingang, die Staging-Vorschau und der Handy-Nachtest nach dem Prod-Deploy.
+  `docs/reference/mail_validators.md`).
+- **Orte-SMS und Orte-Premium-SMS (#3572):** dasselbe Werkzeug, Standard `--kontext beide`
+  (ein Wegwerf-Nutzer, Trip plus Orts-Vergleiche mit 3 und 8 Orten, `kind=vergleich`);
+  nicht vorgekommene Warn-Regeln stehen als "nicht vorgekommen" in der Ausgabe, nie als
+  bestanden.
+- **Telegram Trip (#3573):** `python3 .claude/tools/staging_kanal_pruefen.py --kanal telegram --lang de`
+  (und `--lang en`, optional `--stil kurzform`; `--kanal alle` = SMS, Premium-SMS und Telegram)
+  verbindet den Wegwerf-Nutzer mit einer erfundenen Chat-ID, loest "Test schicken" mit
+  `channel=telegram` aus und prueft alle Mitschrift-Bubbles des Nutzers mit
+  `kanal_validator.py --kanal telegram`. Live-Lauf gegen Staging: offen (Server), bis ein
+  Lauf mit Exit 0 fuer DE und EN dokumentiert ist.
+- **Telegram Orte (#3574):** `python3 .claude/tools/staging_kanal_pruefen.py --kanal telegram --kontext orte --lang de`
+  (und `--lang en`; `--kanal alle` = SMS, Premium-SMS und Telegram; nur Stil `rich`): derselbe
+  Orte-Lauf wie #3572 (Orts-Vergleiche mit 3 und 8 Orten) verbindet Telegram, loest "Test schicken"
+  mit `kind=vergleich&channel=telegram` aus und prueft die juengste Mitschrift-Nachricht des Nutzers
+  mit `kanal_validator.py --kanal telegram --kontext orte` (gleichwertig `--kontext vergleich`),
+  gespeichertem Preset, Ortsnamen (`--orte`) und Konto-Sprache. Live-Lauf gegen Staging:
+  offen (Server), bis ein Lauf mit Exit 0 fuer DE und EN dokumentiert ist; bis dahin bleibt
+  der Handy-Nachtest nach dem Prod-Deploy Pflicht.
 
 ## Schritt 3c: Telegram-Scope — funktionaler Live-Test
 

@@ -41,6 +41,7 @@ from app.models import (
     ForecastDataPoint,
     ForecastMeta,
     NormalizedTimeseries,
+    PrecipType,
     Provider,
     ThunderLevel,
 )
@@ -285,6 +286,12 @@ _PROBE_COORDS = {
 # https://open-meteo.com/en/docs#weathervariables
 THUNDER_CODES = {95, 96, 99}  # Thunderstorm codes
 
+# Issue #3245: Niederschlagsart je Stunde aus dem WMO-Wettercode.
+# Open-Meteo kennt keinen Mischcode -> aus dieser Quelle nie MIXED.
+RAIN_CODES = {51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96, 99}
+FREEZING_RAIN_CODES = {56, 57, 66, 67}
+SNOW_CODES = {71, 73, 75, 77, 85, 86}
+
 # Issue #1983 (Gewitter S6): Mindestzahl gueltiger Ensemble-Member je Stunde,
 # damit ein Gewittercode-Anteil ueberhaupt gebildet wird -- bewusst ein
 # ANDERER (hoeherer) Mindestwert als die Spread-Mindestzahl (5, s.u.
@@ -510,6 +517,8 @@ class OpenMeteoProvider:
                 dp.thunder_level = self._parse_thunder_level(dp.wmo_code)
             if dp.hail_flag is None:
                 dp.hail_flag = self._parse_hail_flag(dp.wmo_code)
+            if dp.precip_type is None:
+                dp.precip_type = self._parse_precip_type(dp.wmo_code, dp.precip_1h_mm)
 
     def _merge_fallback(
         self, primary: "NormalizedTimeseries", fallback: "NormalizedTimeseries",
@@ -772,6 +781,24 @@ class OpenMeteoProvider:
             return True
         return None
 
+    def _parse_precip_type(
+        self, weather_code: Optional[int], precip_mm: Optional[float]
+    ) -> Optional[PrecipType]:
+        """Niederschlagsart aus dem WMO-Wettercode (#3245).
+
+        Bekannte Menge 0,0 mm -> ``None`` (nie "Regen" bei trockener Stunde);
+        unbekannte Menge -> nur der Code entscheidet. Nie ``MIXED``.
+        """
+        if precip_mm is not None and precip_mm == 0.0:
+            return None
+        if weather_code in RAIN_CODES:
+            return PrecipType.RAIN
+        if weather_code in FREEZING_RAIN_CODES:
+            return PrecipType.FREEZING_RAIN
+        if weather_code in SNOW_CODES:
+            return PrecipType.SNOW
+        return None
+
     def _fetch_ensemble_spread(
         self,
         location: "Location",
@@ -1019,7 +1046,8 @@ class OpenMeteoProvider:
                     snow_new_acc_cm=None,
                     snowfall_limit_m=None,
                     swe_kgm2=None,
-                    precip_type=None,
+                    precip_type=self._parse_precip_type(
+                        get_int("weather_code", i), get_val("precipitation", i)),
                     freezing_level_m=get_val("freezing_level_height", i),
                     # AC-8 (Fix #1887 E6 Scheibe A): 'apparent_temperature',
                     # nicht berechneter Windchill (s. Kommentar _PARAM_TO_FIELD).

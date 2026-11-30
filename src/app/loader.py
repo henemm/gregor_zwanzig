@@ -1639,10 +1639,22 @@ def load_all_locations(user_id: str) -> List[SavedLocation]:
                 bergfex_slug=data.get("bergfex_slug"),
                 activity_profile=ActivityProfile(activity_profile_str),
                 display_config=display_config,
+                timezone=data.get("timezone"),  # Issue #3120: Orts-Zeitzone (Go)
             ))
         except (json.JSONDecodeError, KeyError, ValueError):
             continue
     return locations
+
+
+def _existing_location_tz(path: Path) -> Optional[str]:
+    """`timezone` der vorhandenen Ort-Datei (Issue #3120), sonst None."""
+    if not path.exists():
+        return None
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f).get("timezone") or None
+    except (json.JSONDecodeError, OSError, AttributeError):
+        return None
 
 
 def save_location(location: SavedLocation, user_id: str) -> Path:
@@ -1687,6 +1699,11 @@ def save_location(location: SavedLocation, user_id: str) -> Path:
                if dc.placements is not None else {}),
         }
         # Issue #3277: die Altfelder werden nicht mehr geschrieben.
+    # Issue #3120: `timezone` nur wenn gesetzt (omitempty wie Go); fehlt es am
+    # Objekt, bleibt ein von Go gesetzter Wert der Datei erhalten (#102, RMW).
+    tz_name = location.timezone or _existing_location_tz(path)
+    if tz_name:
+        data["timezone"] = tz_name
 
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)

@@ -44,6 +44,9 @@ unvorhersehbar; jeder Alarm, der verloren geht, ist ein verlorener Warnhinweis.
   30 Minuten gegen dieselbe Sperre liefe.
   - `delivered` (auch Teilerfolg): buchen wie bisher, nicht wiederholen — sonst Dubletten auf den
     funktionierenden Kanälen.
+    *Abgrenzung (#3260 S2b, 2026-11-30):* Diese Regel „Teilerfolg ohne Nachholen" gilt für
+    Alarme, nicht für Briefing-Mails — eine beim Briefing gescheiterte Mail wird bei Teilerfolg
+    allein nachgeholt (Nachtrag in [ADR-0018](0018-provider-fallback-ohne-kaschieren.md)).
   - `blocked_only`: terminal, buchen, nicht wiederholen.
   - `transport_failed`: nicht buchen, Fehlversuchs-Backoff.
   - **Mischfall** (gesperrt + Transportfehler, nichts zugestellt) = `transport_failed`: der

@@ -6,7 +6,7 @@ SPEC: docs/specs/modules/i18n_skalenwoerter_lang_2784.md
 Echte Renderer (``render_telegram_bubbles`` ueber die Golden-Fixture,
 ``render_email``/``render_telegram`` des Alarms), netzfrei, kein Mock.
 Protokoll-Kuerzel (TH, VS, FZ) bleiben (Zeitspalten-Kopf folgt der Sprache, #3014), Deutsch bleibt byte-gleich,
-die Ausblick-Gewitterzelle bleibt nach #2665 bewusst deutsch.
+die Ausblick-Gewitterzelle folgt seit #3589 ebenfalls der Sprache (#2665-Ausnahme aufgehoben).
 """
 from __future__ import annotations
 
@@ -122,14 +122,15 @@ def test_ac1_ac4_kurzuebersicht_rueckfall_ohne_tagesfenster_folgt_der_sprache(la
     ) == f"TH {wort}"
 
 
-def test_ac5_ausblick_gewitterzelle_bleibt_deutsch():
-    """AC-5: Gewitterteil der Telegram-Ausblick-Zeile bleibt nach #2665 bewusst
-    sprachunabhaengig deutsch (Regressions-Waechter, keine stille Umkehr)."""
+def test_ac5_ausblick_gewitterzelle_folgt_der_sprache():
+    """AC-5, umgedreht durch #3589: Die fruehere Ausnahme #2665 (Gewitterteil der
+    Telegram-Ausblick-Zeile bewusst deutsch) ist ausdruecklich aufgehoben --
+    Telegram-Normalstil folgt der Kontosprache (ADR-0104 Nr. 5)."""
     trend = _trend(date(2026, 10, 30))
     trend[0]["thunder"] = "MED"
     de = _bubble(build_texts(lang="de", multi_day_trend=trend), "3-Tages-Ausblick").splitlines()[1]
     en = _bubble(build_texts(lang="en", multi_day_trend=trend), "3-day outlook").splitlines()[1]
-    assert de.endswith("⚡mittel") and en.endswith("⚡mittel"), (de, en)
+    assert de.endswith("⚡mittel") and en.endswith("⚡medium"), (de, en)
 
 
 # ---------------------------------------------------------------------------

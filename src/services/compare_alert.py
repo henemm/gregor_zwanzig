@@ -51,7 +51,9 @@ from services.notification_service import NotificationService
 from services.point_weather import AlertEvaluationConfig
 from services.report_config_resolver import resolve_compare_time_window
 from services.throttle_store import ThrottleStore
-from utils.timezone import first_resolvable_tz, format_reference_at, tz_for_coords
+from utils.timezone import (
+    first_resolvable_tz, format_reference_at, resolve_location_tz, tz_for_coords,
+)
 
 logger = logging.getLogger("compare_alert")
 
@@ -488,6 +490,16 @@ class CompareAlertService:
             # (`CompareWeatherSnapshotService`) bleibt dabei unveraendert
             # (AC-13); nur ihr bereits geladener `fetched_at`-Wert wird
             # hier zusaetzlich formatiert durchgereicht.
+            # Issue #3120: Orts-Zeitzone (Orts-Einstellung vor Koordinaten) --
+            # die des ersten Ortes fuer `reference_at`/„Stand", je Ort fuer
+            # dessen Stundenzeilen.
+            first_loc = group[0]["loc"]
+            first_tz = resolve_location_tz(first_loc) or tz_for_coords(
+                first_loc.lat, first_loc.lon
+            )
+            location_tzs = {
+                t["loc"].name: z for t in group if (z := resolve_location_tz(t["loc"]))
+            }
             reference_at = None
             first_anchor_fetched_at = group[0].get("anchor_fetched_at")
             if first_anchor_fetched_at is not None:
@@ -495,11 +507,8 @@ class CompareAlertService:
                     first_anchor_fetched_at = first_anchor_fetched_at.replace(
                         tzinfo=timezone.utc
                     )
-                first_loc = group[0]["loc"]
                 reference_at = format_reference_at(
-                    first_anchor_fetched_at,
-                    tz_for_coords(first_loc.lat, first_loc.lon),
-                    lang=self._lang,
+                    first_anchor_fetched_at, first_tz, lang=self._lang,
                 )
             notif_result = notification_service.send_multi_location_deviation_alert(
                 entities=entities,
@@ -512,6 +521,8 @@ class CompareAlertService:
                 # Ortsvergleich-Alarm (ADR-0021, keine zweite Fassung).
                 telegram_style=telegram_style,
                 reference_at=reference_at,
+                tz=first_tz,
+                location_tzs=location_tzs,
                 # Issue #2792 S1c-4a: Preset durchreichen (Wirkung erst in 4b).
                 preset=preset,
                 # Issue #1737: ALTE Reihe je Ort. Ein Orts-Vergleich kennt noch

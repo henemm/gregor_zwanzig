@@ -11,7 +11,8 @@ import logging
 from datetime import datetime, timedelta, timezone
 
 from app.metric_catalog import (
-    _METRICS, ONSET_AGGREGATION, get_cmp, metric_and_aggregation_for_field,
+    ONSET_AGGREGATION, get_cmp, metric_and_aggregation_for_field,
+    metric_id_for_field_direction,
 )
 from utils.timezone import (
     _as_utc, day_offset, local_dt, local_fmt, resolve_location_tz,
@@ -234,23 +235,13 @@ def onset_event_from_fields(obj, **overrides) -> OnsetEvent:
 def _resolve_metric_id(field: str, direction: str) -> str:
     """summary_field → catalog metric_id, disambiguiert per Richtung.
 
-    `decrease` bevorzugt die cmp='unter'-Metrik (Kältealarm → temperature_cold),
-    `increase` die cmp='über'-Metrik (Tageshoch → temperature). Unbekanntes Feld
-    → KeyError (kein stiller Fallback).
+    Issue #2408: dünner Verweis auf die Katalog-Primitive
+    `metric_id_for_field_direction` (EINE Heimat der Metrik-Auflösung,
+    ADR-0021). Verhalten unverändert: `decrease` → cmp='unter'
+    (temperature_cold), sonst cmp='über'; unbekannt → KeyError, mehrdeutig
+    ohne cmp → ValueError.
     """
-    candidates = [m for m in _METRICS if field in m.summary_fields.values()]
-    if not candidates:
-        raise KeyError(f"Unbekanntes summary_field für Alert-Projektion: {field!r}")  # i18n-log
-    if len(candidates) == 1:
-        return candidates[0].id
-    want = "unter" if direction == "decrease" else "über"  # i18n-fest: cmp-Protokollwert, nie übersetzen
-    for m in candidates:
-        if m.cmp == want:
-            return m.id
-    # Mehrdeutig, aber keine cmp-Übereinstimmung → definierter Fehler.
-    raise ValueError(
-        f"Mehrdeutiges Feld {field!r} (direction={direction!r}) ohne passende cmp"
-    )
+    return metric_id_for_field_direction(field, direction)
 
 
 def _metric_id_of(ch) -> str:
@@ -260,6 +251,21 @@ def _metric_id_of(ch) -> str:
     if getattr(ch, "art", None) is not None and ch.metric == "temp_min_c":
         return _resolve_metric_id(ch.metric, "decrease")
     return _resolve_metric_id(ch.metric, ch.direction)
+
+
+def _metric_id_or_skip(ch) -> str | None:
+    """Issue #2408: Katalog-ID oder `None` (Ereignis auslassen, Warn-Log).
+
+    Ein unauflösbares Feld (Katalog-Drift) darf nicht den ganzen Alarm samt
+    amtlicher Warnung abbrechen; die Leer-Entscheidung trifft der Sender."""
+    try:
+        return _metric_id_of(ch)
+    except (KeyError, ValueError) as e:
+        logger.warning(
+            "Alarm-Ereignis auf Feld %r ausgelassen: Metrik nicht auflösbar (%s)",  # i18n-log
+            ch.metric, e,
+        )
+        return None
 
 
 def _ampel_fields(ch) -> dict:
@@ -529,7 +535,9 @@ def to_alert_message(
                 stage_number=stage_number,
             ))
             continue
-        metric_id = _metric_id_of(ch)
+        metric_id = _metric_id_or_skip(ch)
+        if metric_id is None:
+            continue
         cmp = get_cmp(metric_id)
         if not cmp:
             raise ValueError(f"Leeres cmp für metric_id={metric_id!r}")  # i18n-log
@@ -570,7 +578,7 @@ def to_alert_message(
 
 def to_multi_point_alert_message(
     groups, *, tz, stand_at, reference_at=None, anchor_points=None, format_modes=None,
-    indicator_keys=None, ampel: dict,
+    indicator_keys=None, ampel: dict, location_tzs=None,
 ) -> AlertMessage:
     """WeatherChange-Events MEHRERER gleichzeitig betroffener Vergleichs-Orte
     (Issue #1170, AC-7-Bündelung) → EINE kanonische AlertMessage.
@@ -596,12 +604,15 @@ def to_multi_point_alert_message(
     Issue #1737: `anchor_points` (`{Ortsname: PointWeatherData}`, ALTE Reihe
     je Ort) und `format_modes` sind additiv; die frische Reihe steht in
     `point.timeseries`. Dieselbe Stundenzeilen-Logik wie der Trip-Pfad.
+
+    Issue #3120: `location_tzs` (`{Ortsname: ZoneInfo}`, Orts-Zeitzone je Ort)
+    hat Vorrang vor `_tz_for_location`; ohne Zuordnung unveraendert.
     """
     events: list[AlertEvent] = []
     onset_events: list[OnsetShiftEvent] = []
     multi = len(groups) > 1
     for location_name, changes, point in groups:
-        point_tz = _tz_for_location(point, tz)
+        point_tz = (location_tzs or {}).get(location_name) or _tz_for_location(point, tz)
         for ch in changes:
             # Issue #1468: derselbe eigene Formatierpfad wie im Trip-Zweig --
             # der Ortsvergleich erbt den Beginn-Alarm ohne Zweitlogik.
@@ -611,7 +622,9 @@ def to_multi_point_alert_message(
                     location_label=location_name if multi else None,
                 ))
                 continue
-            metric_id = _metric_id_of(ch)
+            metric_id = _metric_id_or_skip(ch)
+            if metric_id is None:
+                continue
             cmp = get_cmp(metric_id)
             if not cmp:
                 raise ValueError(f"Leeres cmp für metric_id={metric_id!r}")  # i18n-log

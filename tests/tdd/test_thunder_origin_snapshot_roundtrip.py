@@ -33,7 +33,7 @@ from providers.thunder_enrichment import _fuse_thunder_levels  # noqa: E402
 from providers.thunder_routing import thunder_region_for  # noqa: E402
 from services.weather_metrics import summarize_points  # noqa: E402
 
-from tests.tdd.test_thunder_origin_compare import _dp, _html_zellen  # noqa: E402
+from tests.tdd.test_thunder_origin_compare import _dp, _text_zellen  # noqa: E402
 
 _TRIP = "tdd-1680-herkunft"
 _TAG = date(2026, 8, 6)
@@ -144,11 +144,13 @@ def test_ac9_alter_schnappschuss_ohne_feld_laedt_und_rendert_ohne_herkunft():
                                elevation_m=1000),
         score=50, hourly_data=[], thunder_level_max=alt.thunder_level_max,
     )
-    html, _ = render_compare_email(
+    # #3515: die HTML-Zelle ist der Ampelpunkt; die Stufe ohne Herkunft steht
+    # im Klartext derselben Mail.
+    _, text = render_compare_email(
         ComparisonResult(locations=[ort], time_window=(12, 20), target_date=_TAG,
                          created_at=datetime(2026, 8, 5, 18, 0)),
         enabled_metrics=["thunder_max"], hourly_enabled=False, preset=PRESET_ALLGEMEIN,
     )
-    assert _html_zellen(html) == ["hoch"], (
+    assert _text_zellen(text) == ["hoch"], (
         f"Ohne gespeicherte Herkunft zeigt die Zeile nur die Stufe: "
-        f"{_html_zellen(html)!r}")
+        f"{_text_zellen(text)!r}")
