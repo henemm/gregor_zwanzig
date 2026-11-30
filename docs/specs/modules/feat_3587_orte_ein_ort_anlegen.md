@@ -86,17 +86,17 @@ Neue Datei `frontend/src/lib/components/compare-new/__tests__/anlegen_ein_ort_35
 
 ## Acceptance Criteria
 
-**AC-1:** Given der Anlege-Assistent der Orte mit Namen und genau einem gewählten Ort, When der Nutzer auf den Schritt „Orte“ schaut, Then ist „Weiter“ aktiv, der Reiter „Wetter“ nicht gesperrt und der Schritt „Orte“ als erledigt markiert (Computer und Handy).
+- **AC-1:** Given der Anlege-Assistent der Orte mit Namen und genau einem gewählten Ort, When der Nutzer auf den Schritt „Orte“ schaut, Then ist „Weiter“ aktiv, der Reiter „Wetter“ nicht gesperrt und der Schritt „Orte“ als erledigt markiert (Computer und Handy).
 
-**AC-2:** Given der Anlege-Assistent ohne gewählten Ort, When der Nutzer den Schritt „Orte“ sieht, Then bleibt „Weiter“ gesperrt mit dem Hinweis „mind. einen Ort auswählen“, und der gesperrte Reiter „Wetter“ nennt „erst einen Ort auswählen“; nirgends steht mehr „2 Orte“.
+- **AC-2:** Given der Anlege-Assistent ohne gewählten Ort, When der Nutzer den Schritt „Orte“ sieht, Then bleibt „Weiter“ gesperrt mit dem Hinweis „mind. einen Ort auswählen“, und der gesperrte Reiter „Wetter“ nennt „erst einen Ort auswählen“; nirgends steht mehr „2 Orte“.
 
-**AC-3:** Given die Orte-Auswahl mit genau einem Ort, When der Zähler angezeigt wird, Then steht dort „passt“ ohne Warnfarbe; bei null Orten „min. 1 erforderlich“ (am Handy „min. 1“).
+- **AC-3:** Given die Orte-Auswahl mit genau einem Ort, When der Zähler angezeigt wird, Then steht dort „passt“ ohne Warnfarbe; bei null Orten „min. 1 erforderlich“ (am Handy „min. 1“).
 
-**AC-4:** Given Name, ein Ort und geladene Standardwerte, When der Nutzer „Mit Standardwerten anlegen“ bzw. nach Wetter und Zustellung „Aktivieren“ wählt, Then ist die Aktion möglich und legt das Abo mit genau einem Ort an.
+- **AC-4:** Given Name, ein Ort und geladene Standardwerte, When der Nutzer „Mit Standardwerten anlegen“ bzw. nach Wetter und Zustellung „Aktivieren“ wählt, Then ist die Aktion möglich und legt das Abo mit genau einem Ort an.
 
-**AC-5:** Given ein Orte-Abo mit einem Ort, When Status-Zeile oder Startseite die Ortszahl zeigen, Then steht dort „1 Ort“ (EN „1 location“), bei drei Orten „3 Orte“ („3 locations“).
+- **AC-5:** Given ein Orte-Abo mit einem Ort, When Status-Zeile oder Startseite die Ortszahl zeigen, Then steht dort „1 Ort“ (EN „1 location“), bei drei Orten „3 Orte“ („3 locations“).
 
-**AC-6:** Given die englische Oberfläche, When dieselben Zustände wie in AC-2 und AC-3 gezeigt werden, Then lauten die Texte „select at least one location“, „select a location first“ und „min. 1 required“.
+- **AC-6:** Given die englische Oberfläche, When dieselben Zustände wie in AC-2 und AC-3 gezeigt werden, Then lauten die Texte „select at least one location“, „select a location first“ und „min. 1 required“.
 
 ## Definition of Done
 

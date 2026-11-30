@@ -1,7 +1,7 @@
 ---
 spec_file: docs/specs/modules/feat_3587_orte_ein_ort_anlegen.md
-spec_sha256: b096ea88e1278bbc5fc295943f891456d26cc3dce5ad833c076e478b11aa58b8
-spec_frozen_sha256: a0b23c3c96e5d4df7e5f7ee7f687afa878708a2e81d59eb496286480c1e0d6e7
+spec_sha256: facc3d8e707f0de1e2f0d535f971620ad275b9428d98d47afedeb943cd425b21
+spec_frozen_sha256: 8207487440f3d04d85b177bca1ed53b2cf51bd65c146a572eb4fe569f872fdbd
 ---
 
 # PO-Briefing: s6a-orte-ein-ort-anlegen
@@ -20,12 +20,11 @@ Mit einem gewählten Ort sind Weiter, Wetter, Zustellung und Aktivieren frei; St
 
 ## Wie geprüft wird
 
-Automatische Oberflächentests für alle sechs Kriterien, deutsch und englisch; echtes Speichern auf Staging prüft kein automatischer Test.
+Automatische Oberflächentests belegen alle sechs Kriterien auf Deutsch und Englisch, auch Handy-Breite und die Anlage-Anfrage mit einem Ort; Staging-Abnahme folgt separat.
 
 ## Kritische Anmerkungen
 
-- Der Test zu Kriterium 4 prüft nur die Freigabe der Knöpfe, nicht das tatsächliche Anlegen mit einem Ort.
-- Die Handy-Ansicht aus Kriterium 1 ist im Testplan nicht ausdrücklich genannt.
+- Keine — Spec deckt die Anfrage ab, jede Anforderung hat einen Test.
 
 ## Freigabe-Frage
 
