@@ -39,7 +39,7 @@ from output.renderers.day_window import (
     night_temp_min_c, night_wind_chill_min_c,
 )
 from output.renderers.sms import render_sms
-from output.tokens.builder import build_token_line
+from output.tokens.builder import KM_RANGE_RE, build_token_line
 from output.tokens.dto import (
     DailyForecast, HourlyValue, MetricSpec, NormalizedForecast,
 )
@@ -53,7 +53,7 @@ def _sms_stage_prefix(name: str) -> str:
     if m:
         return f"E{m.group(1)}"
     folded = fold_ascii(name or "Etappe")
-    if "km" in folded:
+    if KM_RANGE_RE.search(folded):
         # #3184: km-Bereich ungekuerzt lassen; _sanitize_stage_name kuerzt den Namensteil.
         return folded.rstrip(":")
     return folded[:10].rstrip(":")

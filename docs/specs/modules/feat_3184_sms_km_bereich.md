@@ -45,6 +45,8 @@ Nur der Kopf der Trip-SMS (auch Premium-SMS und Telegram-Kurzstil des Trips). Di
 
 **AC-2:** Given ein Etappenname ohne km-Bereich („Ballone Langname“) bzw. „Etappe 3: Kamm“ / When die Trip-SMS gebaut wird / Then beginnt sie weiterhin mit `Ballone La ` (10 Zeichen) bzw. `E3 `.
 
+**AC-3:** Given ein Etappenname, der „km“ nur als Wortteil enthält („Wanderung Okmulgee“, „Tagesetappe Parkmuseum Rundweg“) / When die Trip-SMS gebaut wird / Then gilt die normale 10-Zeichen-Kürzung („Wanderung “, „Tagesetapp “); als km-Bereich zählt nur das eigene Wort „km“ direkt vor einer Zahl (`km0-11`, `km 5-9`).
+
 ## Tests
 
 - Neu: `tests/tdd/test_3184_sms_km_bereich.py` (echter Versandweg `SMSTripFormatter().format_sms`, kein Mock).

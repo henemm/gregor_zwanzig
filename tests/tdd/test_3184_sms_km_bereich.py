@@ -25,3 +25,12 @@ def test_ac1_km_bereich_bleibt_im_kopf():
 def test_ac2_name_ohne_km_wird_weiter_gekuerzt():
     assert _format_sms("Ballone Langname").startswith("Ballone La "), _format_sms("Ballone Langname")
     assert _format_sms("Etappe 3: Kamm").startswith("E3 ")
+
+
+def test_ac3_teilstring_km_ist_kein_km_bereich():
+    assert _format_sms("Wanderung Okmulgee").startswith("Wanderung "), _format_sms("Wanderung Okmulgee")
+    assert _format_sms("Tagesetappe Parkmuseum Rundweg").startswith("Tagesetapp "), _format_sms("Tagesetappe Parkmuseum Rundweg")
+
+
+def test_ac3_km_bereich_mit_leerzeichen():
+    assert _format_sms("GR221 Mallorca km 5-9").startswith("GR221 Mall km 5-9 ")
