@@ -41,33 +41,37 @@ Trip-Briefings (Mail HTML/Klartext/Kompakt, SMS, Premium-SMS, Telegram) und Trip
 
 ## Acceptance Criteria
 
-**AC-1:** Given ein Trip mit Tagesfenster 10–19 und einer Etappe 08–12, deren kälteste Stunde um 08 Uhr liegt / When die Trip-SMS gebaut wird / Then beziehen `L`/`D`/`FL`/`FD` ihre Werte nur aus den Stunden 10–19 (nicht aus der Gehzeit 08–12), und die Premium-SMS trägt dieselben Werte.
+- **AC-1:** Given ein Trip mit Tagesfenster 10–19 und einer Etappe 08–12, deren kälteste Stunde um 08 Uhr liegt / When die Trip-SMS gebaut wird / Then beziehen `L`/`D`/`FL`/`FD` ihre Werte nur aus den Stunden 10–19 (nicht aus der Gehzeit 08–12), und die Premium-SMS trägt dieselben Werte.
 
-**AC-2:** Given dieselbe Etappe / When die Mail gerendert wird / Then zeigen die Pillen für Temperatur, Wolken und Feuchte nur Werte und Uhrzeiten innerhalb 10–19 (keine Uhrzeit „08:00“), und die Kurzzusammenfassung nennt dieselbe Temperaturspanne.
+- **AC-2:** Given dieselbe Etappe / When die Mail gerendert wird / Then zeigen die Pillen für Temperatur, Wolken und Feuchte nur Werte und Uhrzeiten innerhalb 10–19 (keine Uhrzeit „08:00“), und die Kurzzusammenfassung nennt dieselbe Temperaturspanne.
 
-**AC-3:** Given dieselbe Etappe / When die Telegram-Kurzübersicht gebaut wird / Then nennt sie für Temperatur und gefühlte Temperatur dieselbe Spanne wie SMS und Mail (Kanal-Parität, ADR-0095).
+- **AC-3:** Given dieselbe Etappe / When die Telegram-Kurzübersicht gebaut wird / Then nennt sie für Temperatur und gefühlte Temperatur dieselbe Spanne wie SMS und Mail (Kanal-Parität, ADR-0095).
 
-**AC-4:** Given dasselbe Fenster / When die Mail-Etappentabelle und die Telegram-Segment-Bubble gebaut werden / Then enthalten beide nur Stundenzeilen innerhalb 10–19 (hier 10, 11, 12), keine Zeilen 08/09.
+- **AC-4:** Given dasselbe Fenster / When die Mail-Etappentabelle und die Telegram-Segment-Bubble gebaut werden / Then enthalten beide nur Stundenzeilen innerhalb 10–19 (hier 10, 11, 12), keine Zeilen 08/09.
 
-**AC-5:** Given ein Abend-Briefing mit Nachtdaten / When es gebaut wird / Then bleibt `N`/`FN` der Nachtwert am Ziel und der Block „Nacht am Ziel“ unverändert (Nachtfenster, nicht Tagesfenster).
+- **AC-5:** Given ein Abend-Briefing mit Nachtdaten / When es gebaut wird / Then bleibt `N`/`FN` der Nachtwert am Ziel und der Block „Nacht am Ziel“ unverändert (Nachtfenster, nicht Tagesfenster).
 
-**AC-6:** Given der Trip-Ausblick mit Tagesfenster 10–19 / When die Ausblick-Zeile gebaut wird / Then folgen die Temperaturzellen dem Tagesfenster statt der Gehzeit.
+- **AC-6:** Given der Trip-Ausblick mit Tagesfenster 10–19 / When die Ausblick-Zeile gebaut wird / Then folgen die Temperaturzellen dem Tagesfenster statt der Gehzeit.
 
-**AC-7:** Given ein Trip ohne eigenes Fenster / When ein Briefing gebaut wird / Then gilt das Standardfenster 4–19 für alle genannten Werte und Tabellen gleichermaßen.
+- **AC-7:** Given ein Trip ohne eigenes Fenster / When ein Briefing gebaut wird / Then gilt das Standardfenster 4–19 für alle genannten Werte und Tabellen gleichermaßen.
 
-**AC-8:** Given Tagesfenster 14–19 und Etappe 08–12 (Fenster beginnt nach der Ankunft) / When Mail und SMS gebaut werden / Then bleibt die Segmenttabelle leer (kein Mitternachtsüberlauf, nie Stunden nach der Ankunft aus der Segment-Zeitreihe) und die Werte stammen nur vom Ziel.
+- **AC-8:** Given Tagesfenster 14–19 und Etappe 08–12 (Fenster beginnt nach der Ankunft) / When Mail und SMS gebaut werden / Then bleibt die Segmenttabelle leer (kein Mitternachtsüberlauf, nie Stunden nach der Ankunft aus der Segment-Zeitreihe) und die Werte stammen nur vom Ziel.
 
-**AC-9:** Given Tagesfenster 4–10 und Etappe 08–12 / When gebaut wird / Then zeigt die Tabelle 04–10 und Werte zählen nur bis 10.
+- **AC-9:** Given Tagesfenster 4–10 und Etappe 08–12 / When gebaut wird / Then zeigt die Tabelle 04–10 und Werte zählen nur bis 10.
 
-**AC-10:** Given Fenster 4–7 vor der Etappe 08–12 / Then Zeilen 04–07, nie Stunden ab der Ankunft. Ein Überlauf über Mitternacht gilt nur bei einer echten Mitternachtsetappe (Segmentstart > Segmentende).
+- **AC-10:** Given Fenster 4–7 vor der Etappe 08–12 / Then Zeilen 04–07, nie Stunden ab der Ankunft. Ein Überlauf über Mitternacht gilt nur bei einer echten Mitternachtsetappe (Segmentstart > Segmentende).
 
-**AC-11:** Given Fenster 10–19 und 90 % Wolken um 08 Uhr / When die Kurzzusammenfassung gebaut wird / Then folgt der Wolkenmittelwert dem Fenster (50 %), nicht der Gehzeit (58 %).
+- **AC-11:** Given Fenster 10–19 und 90 % Wolken um 08 Uhr / When die Kurzzusammenfassung gebaut wird / Then folgt der Wolkenmittelwert dem Fenster (50 %), nicht der Gehzeit (58 %).
 
-**AC-6b:** Given Fenster 4–10 / When die Ausblick-Zeile gebaut wird / Then zählen nur Werte bis 10 (Fenstergrenzen werden bis `_resolve_hiking_extrema` durchgereicht, ohne Standardwerte).
+- **AC-6b:** Given Fenster 4–10 / When die Ausblick-Zeile gebaut wird / Then zählen nur Werte bis 10 (Fenstergrenzen werden bis `_resolve_hiking_extrema` durchgereicht, ohne Standardwerte).
 
-**AC-12:** Given eine Mitternachtsetappe (22–02), ein Folgeteil (idx > 0) und ein Fenster über Mitternacht (20–10) / When `segment_window_points` die Stunden bestimmt / Then beginnt der erste Teil am Fensterstart (nicht am Segmentstart), ein Folgeteil an seinem eigenen Start, und ein Fenster 20–10 liefert bei einer Tagesetappe nur die Stunden bis zur Ankunft.
+- **AC-12:** Given eine Mitternachtsetappe (22–02), ein Folgeteil (idx > 0) und ein Fenster über Mitternacht (20–10) / When `segment_window_points` die Stunden bestimmt / Then beginnt der erste Teil am Fensterstart (nicht am Segmentstart), ein Folgeteil an seinem eigenen Start, und ein Fenster 20–10 liefert bei einer Tagesetappe nur die Stunden bis zur Ankunft.
 
-## Tests
+## Definition of Done
+
+Alle Acceptance Criteria sind durch grüne Tests belegt; Überblickswerte und Stundentabellen folgen in Mail, SMS, Premium-SMS und Telegram demselben Tagesfenster, die Gehzeit-Aufteilung ist entfernt.
+
+## Test Plan
 
 - Neu: `tests/tdd/test_3091_tagesfenster_fuer_alles.py` (echte Renderer über `TripReportFormatter.format_email`, keine Mocks).
 - Nachgezogen (zementierten die Gehzeit-Aufteilung): Tests/Goldens, die `collect_hiking_window_points`, die Gehzeit-Quelle oder Etappentabellen ab Gehzeit-Start betreffen.
