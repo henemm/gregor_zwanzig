@@ -284,9 +284,13 @@ python3 .claude/tools/staging_befehl_pruefen.py --szenario alle          # A, B,
   `channel=telegram` aus und prueft alle Mitschrift-Bubbles des Nutzers mit
   `kanal_validator.py --kanal telegram`. Live-Lauf gegen Staging: offen (Server), bis ein
   Lauf mit Exit 0 fuer DE und EN dokumentiert ist.
-- **Nicht abgedeckt:** Telegram der Orts-Vergleiche (#3574) --
-  dort gelten weiter Kern-Tests mit echtem Eingang, die Staging-Vorschau und der
-  Handy-Nachtest nach dem Prod-Deploy.
+- **Telegram Orte (#3574):** `python3 .claude/tools/staging_kanal_pruefen.py --kanal telegram --kontext orte --lang de`
+  (und `--lang en`; `--kanal alle` = SMS, Premium-SMS und Telegram; nur Stil `rich`): derselbe
+  Orte-Lauf wie #3572 (Orts-Vergleiche mit 3 und 8 Orten) verbindet Telegram, loest "Test schicken"
+  mit `kind=vergleich&channel=telegram` aus und prueft die juengste Mitschrift-Nachricht des Nutzers
+  mit `kanal_validator.py --kanal telegram --kontext orte` (gleichwertig `--kontext vergleich`),
+  gespeichertem Preset, Ortsnamen (`--orte`) und Konto-Sprache. Live-Lauf gegen Staging:
+  offen (Server), bis ein Lauf mit Exit 0 fuer DE und EN dokumentiert ist.
 
 ## Schritt 3c: Telegram-Scope — funktionaler Live-Test
 

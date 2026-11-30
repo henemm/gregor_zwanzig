@@ -400,3 +400,103 @@ def telegram_tabelle(zeilen: list[str]) -> tuple[list[str], list[list[str]]]:
                   for i, st in enumerate(starts)]
         zeilen_zellen.append(zellen)
     return labels, zeilen_zellen
+
+
+# ---------------------------------------------------------------------------
+# Telegram, Orts-Vergleich (#3574, S4 von Epic #3090)
+# ---------------------------------------------------------------------------
+#: Plaetze je Ort in Zeile 1 der Vergleichsnachricht; ab Platz 8 folgt Zeile 2.
+COMPARE_TELEGRAM_ZELLEN_JE_ORT = 7
+_ZELLTRENNER = " · "
+
+
+def compare_telegram_erwartung(erwartet: Optional[list[str]]) -> tuple[list[str], int]:
+    """(Zellen je Ort, Anzahl verdraengter Groessen). #3047 Runde 7 (PO-Entscheidung
+    2026-11-16, AC-24): nichts faellt weg -- die ersten ``COMPARE_TELEGRAM_ZELLEN_JE_ORT``
+    Zellen stehen in Zeile 1, alle weiteren in Zeile 2 desselben Ortes."""
+    if erwartet is None:
+        return [], 0
+    return list(erwartet), 0
+
+
+def telegram_ortsbloecke(text: str, orte: Optional[list[str]] = None
+                         ) -> tuple[list[str], list[tuple[str, list[str]]]]:
+    """Zerlegt die Vergleichsnachricht: (Kopfzeilen vor dem ersten Ortsblock,
+    [(Ortsname, eingerueckte Zeilen ohne Einrueckung)]). Ein Ortsblock beginnt
+    mit einer Zeile ohne Einrueckung, die in ``orte`` steht bzw. (ohne ``orte``)
+    von einer eingerueckten Zeile gefolgt wird und nicht hinter einer Zeile ohne
+    Einrueckung steht; Zeilen nach einer Leerzeile (Vertretungshinweise) und
+    unaufgerueckte Fortsetzungszeilen eines Warntextes gehoeren zu keinem Ort."""
+    zeilen = text.split("\n")
+    kopf: list[str] = []
+    bloecke: list[tuple[str, list[str]]] = []
+    aktuell: Optional[list[str]] = None
+    for i, zeile in enumerate(zeilen):
+        if zeile.startswith("   ") and aktuell is not None:
+            aktuell.append(zeile.strip())
+            continue
+        if not zeile.strip():
+            aktuell = None
+            continue
+        folgt_eingerueckt = i + 1 < len(zeilen) and zeilen[i + 1].startswith("   ")
+        # Ohne Namen: ein Ortsname steht hinter einer Leerzeile oder einer eingerueckten
+        # Zeile, nie hinter einer Zeile ohne Einrueckung (Fortsetzung eines Warntextes).
+        vorher_frei = i > 0 and (not zeilen[i - 1].strip() or zeilen[i - 1].startswith("   "))
+        ist_ort = (zeile in orte) if orte else (folgt_eingerueckt and vorher_frei)
+        if ist_ort:
+            aktuell = []
+            bloecke.append((zeile, aktuell))
+        elif not bloecke:
+            kopf.append(zeile)
+    return kopf, bloecke
+
+
+def telegram_zellen(zeile: str, labels: list[str]) -> Optional[list[tuple[str, str]]]:
+    """(Beschriftung, Wert) je Zelle einer Werte-Zeile des Ortsblocks, oder
+    ``None``, wenn die Zeile mit keiner bekannten Beschriftung beginnt. Die
+    Zellen sind durch `` · `` getrennt; ein Bruchstueck ohne Beschriftung
+    (``Gewitter mittel · CAPE, Blitzdichte · Hagel: ja``) gehoert zur Zelle davor.
+    Laengste Beschriftung gewinnt (``Wolken tief`` vor ``Wolken``)."""
+    sortiert = sorted(set(labels), key=lambda s: -len(s))
+
+    def beschriftung(teil: str) -> Optional[str]:
+        return next((lbl for lbl in sortiert if teil.startswith(lbl + " ")), None)
+
+    zellen: list[tuple[str, str]] = []
+    for teil in zeile.split(_ZELLTRENNER):
+        lbl = beschriftung(teil)
+        if lbl is not None:
+            zellen.append((lbl, teil[len(lbl) + 1:]))
+        elif zellen:
+            zellen[-1] = (zellen[-1][0], f"{zellen[-1][1]}{_ZELLTRENNER}{teil}")
+        else:
+            return None
+    return zellen
+
+
+def parse_compare_telegram(text: str, orte: list[str],
+                           labels: list[tuple[str, str]]) -> tuple[dict[str, list[str]], Optional[int]]:
+    """Telegram-Vergleichstext -> ({Ort: [Schluessel in Zellenfolge]}, Anzahl im
+    Ueberlauf-Hinweis genannter verdraengter Groessen oder ``None``).
+    ``labels`` = [(Beschriftung, Schluessel)], laengste zuerst."""
+    ergebnis: dict[str, list[str]] = {}
+    hinweis: Optional[int] = None
+    aktuell: Optional[str] = None
+    for zeile in text.splitlines():
+        if zeile in orte:
+            aktuell = zeile
+            ergebnis.setdefault(aktuell, [])
+            continue
+        if aktuell is None or not zeile.startswith("   "):
+            continue
+        inhalt = zeile.strip()
+        m = re.match(r"^… \+(\d+) weitere Wettergrößen", inhalt)
+        if m:
+            hinweis = int(m.group(1))
+            continue
+        for zelle in inhalt.split(_ZELLTRENNER):  # Hinweise ("… +N", "keine Werte") tragen keine Beschriftung
+            for label, key in labels:
+                if zelle.startswith(label + " "):
+                    ergebnis[aktuell].append(key)
+                    break
+    return ergebnis, hinweis
