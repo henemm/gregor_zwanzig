@@ -318,3 +318,132 @@ def test_ac7_ampel_ereignis_auf_tiefsttemperatur_bleibt_kaelteseite(art, directi
         stufe_von="orange", stufe_bis="green", art=art,
     )
     assert _metric_id_of(ch) == "temperature_cold"
+
+
+# ── Adversary-Nachträge (F001–F004): Zusicherungen dort prüfen, wo sie wirken ──
+
+
+_NS_LOGGER = "services.notification_service"
+
+
+def _leerpfad_warnungen(caplog) -> list[logging.LogRecord]:
+    """Warnungen des Versand-Loggers selbst -- das Renderer-Log
+    („alert_project") zählt hier bewusst NICHT mit."""
+    return [r for r in caplog.records
+            if r.name == _NS_LOGGER and r.levelno == logging.WARNING
+            and "kein auflösbares Ereignis" in r.getMessage()]
+
+
+def test_f001_trip_leerpfad_schreibt_eigene_warnung(caplog):
+    """AC-5: der Trip-Leerpfad selbst protokolliert den unterdrückten Versand
+    auf WARNING (nicht nur der Renderer das ausgelassene Ereignis)."""
+    trip = _trip()
+    with caplog.at_level(logging.DEBUG):
+        NotificationService(_settings(), _user()).send_deviation_alert(
+            trip, [_segment_weather(wind_max_kmh=60.0)], [_unknown_change()], {"email"},
+            mail_sink=lambda subject, body: None,
+        )
+
+    treffer = _leerpfad_warnungen(caplog)
+    assert len(treffer) == 1, f"Warnung des Leerpfads fehlt: {caplog.records!r}"
+    assert trip.name in treffer[0].getMessage()
+
+
+def test_f001_ortspfad_leerpfad_schreibt_eigene_warnung(caplog):
+    """AC-6: der Orts-Leerpfad protokolliert den unterdrückten Versand auf WARNING."""
+    with caplog.at_level(logging.DEBUG):
+        NotificationService(_settings(), _user()).send_multi_location_deviation_alert(
+            [("Hyeres", [_point("Hyeres")], [_unknown_change()])], {"email"},
+            mail_sink=lambda subject, body: None, preset=None,
+        )
+
+    treffer = _leerpfad_warnungen(caplog)
+    assert len(treffer) == 1, f"Warnung des Leerpfads fehlt: {caplog.records!r}"
+    assert "Hyeres" in treffer[0].getMessage()
+
+
+def _onset_change() -> WeatherChange:
+    """Beginn-Verschiebung (Gewitter 2 h später) -- kein Δ-Ereignis."""
+    alt = datetime(2026, 7, 1, 8, 0, tzinfo=UTC).timestamp()
+    neu = datetime(2026, 7, 1, 10, 0, tzinfo=UTC).timestamp()
+    return WeatherChange(
+        metric="thunder_onset_utc", old_value=alt, new_value=neu, delta=neu - alt,
+        threshold=3600.0, severity=ChangeSeverity.MODERATE, direction="increase",
+        segment_id="1",
+    )
+
+
+def test_f002_trip_unbekannte_delta_mit_beginn_verschiebung_wird_versendet():
+    """AC-4/AC-5 „ohne Beginn-Verschiebungen": trägt die Nachricht eine
+    Beginn-Verschiebung, ist sie NICHT leer und geht als Abweichungsalarm hinaus."""
+    mails: list = []
+    result = NotificationService(_settings(), _user()).send_deviation_alert(
+        _trip(), [_segment_weather(wind_max_kmh=60.0)],
+        [_unknown_change(), _onset_change()], {"email"},
+        mail_sink=lambda subject, body: mails.append((subject, body)),
+    )
+
+    assert len(mails) == 1, "Beginn-Verschiebung allein trägt den Alarm"
+    assert result.sent is True
+
+
+def test_f002_ortspfad_unbekannte_delta_mit_beginn_verschiebung_wird_versendet():
+    mails: list = []
+    result = NotificationService(_settings(), _user()).send_multi_location_deviation_alert(
+        [("Hyeres", [_point("Hyeres")], [_unknown_change(), _onset_change()])], {"email"},
+        mail_sink=lambda subject, body: mails.append((subject, body)), preset=None,
+    )
+
+    assert len(mails) == 1, "Beginn-Verschiebung allein trägt den Orts-Alarm"
+    assert result.sent is True
+
+
+def test_f003_leerpfad_amtliche_warnung_erreicht_alle_konfigurierten_kanaele(monkeypatch):
+    """AC-4 „an die konfigurierten Kanäle": E-Mail UND Telegram. Telegram
+    endet an der Transport-Naht (Aufzeichner), kein Netz."""
+    from output.renderers.alert.official_alerts import _display_label
+    from tests.helpers.telegram_empfaenger import mit_profil_chat
+    from tests.helpers.transport_mitschrift import aufzeichner_installieren
+
+    mit = aufzeichner_installieren(monkeypatch)
+    settings = Settings(
+        smtp_host="smtp.test.invalid", smtp_user="t@test.invalid",
+        smtp_pass="x", mail_to="to@test.invalid",
+        telegram_bot_token="tdd-2408-token", telegram_chat_id="240824082408240",
+    )
+    uid = mit_profil_chat(_user(), settings)
+    alert = _official()
+    mails: list = []
+    result = NotificationService(settings, uid).send_deviation_alert(
+        _trip(), [_segment_weather(wind_max_kmh=60.0)], [_unknown_change()],
+        {"email", "telegram"},
+        official_notices=[(alert, ["1"])],
+        mail_sink=lambda subject, body: mails.append((subject, body)),
+    )
+
+    assert len(mails) == 1
+    telegramm = mit.sendungen("telegram")
+    assert len(telegramm) == 1, f"Amtliche Warnung fehlt auf Telegram: {mit!r}"
+    assert _display_label(alert) in (telegramm[0]["body"] or "")
+    assert set(result.sent_channels) == {"email", "telegram"}
+
+
+def test_f004_mehrdeutiges_feld_ohne_cmp_treffer_wird_im_renderer_ausgelassen(
+    monkeypatch, caplog,
+):
+    """AC-2 fail-soft auch für den ValueError-Fall der Primitive: eine
+    Katalog-Variante macht `wind_max_kmh` mehrdeutig (zwei cmp „über“), ein
+    `decrease`-Ereignis findet keine „unter“-Seite -> ausgelassen, kein Abbruch.
+    Seam: die echte Registry `_METRICS`, die die Primitive zur Laufzeit liest."""
+    import app.metric_catalog as katalog
+
+    variante = dataclasses.replace(get_metric("wind"), id="wind_2408_variante", cmp="über")
+    monkeypatch.setattr(katalog, "_METRICS", [*katalog._METRICS, variante])
+    ch = dataclasses.replace(_known_change(), direction="decrease",
+                             old_value=60.0, new_value=30.0, delta=-30.0)
+
+    with caplog.at_level(logging.WARNING):
+        msg = _trip_msg([ch])
+
+    assert len(msg.events) == 0, "Unauflösbares Ereignis muss ausgelassen werden"
+    assert "wind_max_kmh" in caplog.text
