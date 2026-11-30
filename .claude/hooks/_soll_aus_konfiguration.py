@@ -88,6 +88,8 @@ from app.metric_catalog import (  # noqa: E402
 # Drift-Waechter tests/test_kanal_parser_register_drift.py).
 from _kanal_parser import (  # noqa: E402
     SMS_EINFACHFORM_IDS, SMS_KUERZEL_EINZELN, SMS_KUERZEL_MEHRFACH,
+    TELEGRAM_KUERZEL, TELEGRAM_STANDARD_EINFACH, TELEGRAM_TABELLEN_SPALTEN,
+    TELEGRAM_ZWEI_FORMEN,
 )
 from i18n import t  # noqa: E402
 from output.renderers.compare_hourly_metric_ids import (  # noqa: E402
@@ -1321,6 +1323,64 @@ def orte_sms_soll(preset: dict) -> list[dict]:
         grund = list(_ORTE_SMS_NIE_EINGESTELLT)
     ids = list(dict.fromkeys(_ORTE_SMS_PAAR_ID.get(p, p[0]) for p in _orte_sms_paare(dc, grund)))
     return _sms_einheiten(ids, orte=True)
+
+
+# --------------------------------------------------------------------------- #
+# Telegram, ausfuehrlicher Stil und Kurzstil, Trip (#3573, S3 von Epic #3090)
+# --------------------------------------------------------------------------- #
+def telegram_soll(trip: dict) -> dict:
+    """Soll des Trip-Telegram-Briefings aus dem ROHEN
+    ``display_config.placements.rows`` (Spalte ``telegram``, ``formats.telegram``)
+    und dem statischen Register (``_kanal_parser.TELEGRAM_*``), nie ueber einen
+    Produkt-Resolver.
+
+    Ergebnis: ``stil`` (``rich`` | ``kurzform`` aus ``report_config``),
+    ``zeilen`` (Kurzuebersicht in Tabellenfolge: ``metric_id``, ``label``,
+    ``einfach`` -- ``True``/``False`` nur bei Groessen mit zwei Telegram-Formen,
+    ohne gespeicherte Wahl der Katalog-Standard), ``tabelle`` (Kuerzel der ersten
+    7 Zeilen), ``weitere`` (Zeilen ueber 7), ``verschmolzen`` (Windrichtung mit
+    Einfach steckt in der Windzeile und hat weder Zeile noch Spalte),
+    ``optional`` (Kuerzel gewaehlter Nachtgroessen, die abends als eigene Zeile
+    stehen duerfen). Die Tagesfenster- und Nachtgroessen sind nie Spalte.
+    ``ValueError`` ohne Tabelle."""
+    dc = trip.get("display_config") if isinstance(trip, dict) else None
+    tabelle = dc.get("placements") if isinstance(dc, dict) else None
+    rows = tabelle.get("rows") if isinstance(tabelle, dict) else None
+    if not isinstance(rows, list):
+        raise ValueError("Konfiguration ohne display_config.placements.rows")
+    gesehen: set[str] = set()
+    zeilen: list[dict] = []
+    optional: list[str] = []
+    for zeile in rows:
+        mid = zeile.get("metric_id") if isinstance(zeile, dict) else None
+        if not isinstance(mid, str) or mid in gesehen:
+            continue
+        gesehen.add(mid)  # erste Zeile je Metrik zaehlt
+        places = zeile.get("places")
+        if (not isinstance(places, dict) or places.get("telegram") is not True
+                or mid not in TELEGRAM_KUERZEL or mid in _NICHT_WAEHLBAR):
+            continue
+        if mid in _FENSTER:
+            if mid in ("temperature_night", "wind_chill_night"):
+                optional.append(TELEGRAM_KUERZEL[mid])
+            continue
+        einfach = None
+        if mid in TELEGRAM_ZWEI_FORMEN:
+            formate = zeile.get("formats")
+            wahl = formate.get("telegram") if isinstance(formate, dict) else None
+            einfach = (wahl != "raw") if wahl is not None else mid in TELEGRAM_STANDARD_EINFACH
+        zeilen.append({"metric_id": mid, "label": TELEGRAM_KUERZEL[mid], "einfach": einfach})
+    ids = [z["metric_id"] for z in zeilen]
+    verschmolzen = ("wind" in ids and "wind_direction" in ids
+                    and next(z for z in zeilen if z["metric_id"] == "wind_direction")["einfach"])
+    if verschmolzen:
+        zeilen = [z for z in zeilen if z["metric_id"] != "wind_direction"]
+    rc = trip.get("report_config") if isinstance(trip, dict) else None
+    stil = "kurzform" if isinstance(rc, dict) and rc.get("telegram_style") == "kurzform" else "rich"
+    return {"stil": stil, "zeilen": zeilen, "optional": optional,
+            "tabelle": [z["label"] for z in zeilen[:TELEGRAM_TABELLEN_SPALTEN]],
+            "weitere": max(0, len(zeilen) - TELEGRAM_TABELLEN_SPALTEN),
+            "verschmolzen": bool(verschmolzen)}
 
 
 # --------------------------------------------------------------------------- #

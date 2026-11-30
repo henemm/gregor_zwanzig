@@ -16,6 +16,12 @@ Orakel importiert sie seither von hier (eine Quelle), damit der
 Kanal-Validator (``kanal_validator.py``) sie nutzen kann, ohne dass ein Hook
 aus ``tests/`` importiert. Das Verhalten beider Funktionen ist unveraendert.
 
+#3573 (S3): ``parse_telegram_rich`` (Telegram-Tabellenkopf der ausfuehrlichen
+Briefing-Bubbles) und seine Zellhelfer wohnen ebenfalls hier; das Orakel
+importiert sie. Dazu das Handregister der Telegram-Kuerzel
+(``TELEGRAM_KUERZEL``, ``compact_label`` je Groesse) und die Groessen mit zwei
+Telegram-Formen -- Drift-Waechter wie fuer das SMS-Register.
+
 Neu fuer den Validator: ``sms_tokens`` ordnet JEDES Token einer Art zu
 (Metrik, amtliche Warnung, ``X?``, Debug, Vigilance, Brand, Kopf, unbekannt)
 -- ein Token, das keiner Art entspricht (z. B. ein uebersetztes Kuerzel),
@@ -264,3 +270,133 @@ def orte_teile(text: str) -> dict:
               "na": nummer is not None and woerter[1:] == ["n/a"]}
              for nummer, woerter in gruppen]
     return {"teile": teile, "weitere": weitere, "x": x}
+
+
+# ---------------------------------------------------------------------------
+# Telegram, ausfuehrlicher Stil (#3573, S3 von Epic #3090)
+# ---------------------------------------------------------------------------
+
+#: metric_id -> Kompaktkuerzel der Telegram-Kurzuebersicht und des Tabellenkopfs
+#: (``compact_label``). Von Hand, nicht aus ``app.metric_catalog`` importiert
+#: (ADR-0127); Drift-Waechter ``tests/test_kanal_parser_register_drift.py``.
+TELEGRAM_KUERZEL: dict[str, str] = {
+    "temperature": "T", "temperature_cold": "TN", "temperature_night": "N",
+    "temperature_day_low": "L", "temperature_day_high": "D", "wind_chill": "TF",
+    "wind_chill_night": "FN", "wind_chill_day_low": "FL", "wind_chill_day_high": "FD",
+    "humidity": "HU", "dewpoint": "DP", "wind": "W", "gust": "G", "wind_direction": "WD",
+    "precipitation": "R", "rain_probability": "PR", "confidence": "Conf", "thunder": "TH",
+    "cape": "CP", "snowfall_limit": "SL", "precip_type": "PT", "cloud_total": "CT",
+    "cloud_low": "CL", "cloud_mid": "CM", "cloud_high": "CH", "visibility": "VS",
+    "sunshine": "SU", "uv_index": "UV", "pressure": "HP", "freezing_level": "FZ",
+    "snow_depth": "SD", "fresh_snow": "NS24+",
+}
+
+#: Groessen mit zwei Telegram-Formen (Roh = Zahl, Einfach = Wort/Symbol/Kompass).
+#: Von Hand (``STELLEN_ZWEI_FORMEN``, Stelle ``telegram``).
+TELEGRAM_ZWEI_FORMEN: frozenset[str] = frozenset({
+    "wind", "gust", "precipitation", "rain_probability", "cloud_total", "cloud_low",
+    "cloud_mid", "cloud_high", "sunshine", "wind_direction",
+})
+
+#: Davon die Groessen, deren Katalog-Standard Einfach ist (ohne gespeicherte Wahl).
+TELEGRAM_STANDARD_EINFACH: frozenset[str] = frozenset({
+    "cloud_total", "cloud_low", "cloud_mid", "cloud_high", "sunshine", "wind_direction",
+})
+
+#: Spalten der Telegram-Segment-Tabelle ohne die Zeitspalte (Gesamtlimit 8).
+TELEGRAM_TABELLEN_SPALTEN = 7
+
+_COMPACT_LABEL_ZU_ID: dict[str, str] = {lbl: mid for mid, lbl in TELEGRAM_KUERZEL.items()}
+
+_PLATZHALTER = {"-", "–", "?", ""}
+#: Himmelsrichtungs-Kuerzel (EN und DE) -- narrow.py haengt sie an den Windwert
+#: an ("20 W"), wenn wind_direction im Skalenmodus gemeinsam mit wind aktiv ist.
+_HIMMELSRICHTUNGEN = {"N", "NE", "E", "SE", "S", "SW", "W", "NW", "NO", "O", "SO"}
+
+
+def _zell_modus(wert: str) -> Optional[str]:
+    """"raw" | "friendly" | None (Platzhalter/Null-Form -- kein Modus ablesbar)."""
+    if wert in _PLATZHALTER:
+        return None
+    return "raw" if _ist_numerisch(wert) else "friendly"
+
+
+def _hat_richtungs_suffix(wert: str) -> bool:
+    """Endet die Zelle auf ein Himmelsrichtungs-Kuerzel ("20 W")?"""
+    teile = wert.split()
+    return len(teile) == 2 and teile[1] in _HIMMELSRICHTUNGEN
+
+
+def _tabellen_tokens_mit_richtungs_merge(zeile: str, spaltenzahl: int) -> list[str]:
+    """``zeile.split()``, mit Ruecklauf fuer die Windrichtungs-Verschmelzung
+    (narrow.py: Windwert + Himmelsrichtung landen als EINE Zelle mit
+    innerem Leerzeichen, z.B. "20 W"). Nur wenn genau EIN Token zu viel da
+    ist UND eines davon ein Himmelsrichtungs-Kuerzel ist, wird es an das
+    VORANGEHENDE Token zurueckgehaengt."""
+    tokens = zeile.split()
+    if len(tokens) == spaltenzahl:
+        return tokens
+    if len(tokens) == spaltenzahl + 1:
+        for i, tok in enumerate(tokens):
+            if tok in _HIMMELSRICHTUNGEN and i > 0:
+                merged = tokens[:i - 1] + [f"{tokens[i-1]} {tok}"] + tokens[i + 1:]
+                if len(merged) == spaltenzahl:
+                    return merged
+    return tokens
+
+
+def parse_telegram_rich(bodies: list[str]) -> tuple[list[str], dict[str, Optional[str]]]:
+    """Sucht ueber ALLE Bubble-Texte den Tabellenkopf (Zeile beginnend mit
+    "Zt ") des ERSTEN Segments -- ignoriert Kurzuebersicht/Fusszeile/Nacht/
+    Ausblick.
+
+    B5-Regel: eine Spalte, deren gesamte gesampelte Zelle ein Platzhalter ist
+    (Geisterspalte), zaehlt NICHT als "erscheint" -- ihr Kuerzel wird aus der
+    ID-Liste entfernt (sie bleibt dadurch automatisch ohne Reihenfolge-/
+    Roh-Einfach-Zelle, s. Matrix-Regel "nur bei beidseitiger Praesenz").
+    """
+    for body in bodies:
+        zeilen = body.splitlines()
+        for i, zeile in enumerate(zeilen):
+            if zeile.startswith("Zt "):
+                kopf = zeile.split()
+                daten = _tabellen_tokens_mit_richtungs_merge(zeilen[i + 1], len(kopf))
+                assert len(kopf) == len(daten), (
+                    f"Telegram-Tabellenkopf/-zeile passen nicht zusammen: "
+                    f"{kopf!r} vs {daten!r}"
+                )
+                ids, modi = [], {}
+                for label, wert in zip(kopf[1:], daten[1:]):
+                    mid = _COMPACT_LABEL_ZU_ID.get(label)
+                    if mid is None:
+                        continue
+                    modus = _zell_modus(wert)
+                    if modus is None:
+                        continue  # Geisterspalte: zaehlt nicht als "erscheint"
+                    ids.append(mid)
+                    modi[mid] = modus
+                    # #2422 S6 (B5): ist die Windrichtung im Skalenmodus in die
+                    # Windzelle verschmolzen ("20 W"), ERSCHEINT sie -- als
+                    # Kompass-Sektor, also "friendly" -- direkt an der Windzelle.
+                    if mid == "wind" and _hat_richtungs_suffix(wert):
+                        ids.append("wind_direction")
+                        modi["wind_direction"] = "friendly"
+                return ids, modi
+    raise AssertionError("Kein Telegram-Tabellenkopf ('Zt ...') in den Bubbles gefunden")
+
+
+def telegram_tabelle(zeilen: list[str]) -> tuple[list[str], list[list[str]]]:
+    """Kopf-Woerter (mit Zeitspalte) und Zellen je Datenzeile einer Telegram-
+    Segment-Tabelle. Die Zellen werden an den Spaltenanfaengen der Kopfzeile
+    geschnitten (der Renderer fuellt jede Zelle mit ``ljust`` auf die Spalten-
+    breite): Zellen mit Leerzeichen ("20 W") bleiben ganz, kein Raten ueber
+    Wortgrenzen."""
+    treffer = list(re.finditer(r"\S+", zeilen[0]))
+    labels = [m.group() for m in treffer]
+    starts = [m.start() for m in treffer]
+    zeilen_zellen = []
+    for zeile in zeilen[1:]:
+        zellen = [zeile[st:(starts[i + 1] if i + 1 < len(starts) else None)].strip()
+                  for i, st in enumerate(starts)]
+        zeilen_zellen.append(zellen)
+    return labels, zeilen_zellen

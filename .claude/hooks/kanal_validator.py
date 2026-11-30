@@ -35,6 +35,23 @@ Kuerzung, ``X?``, Laenge (``pruefe_orte``); Premium ohne Neukuerzung aus dem
 SMS-Text, Nummern Teilmenge, Strukturgleichheit bei SMS <= 153
 (``pruefe_orte_premium``).
 
+Telegram, Trip (#3573, S3 von Epic #3090)::
+
+    kanal_validator.py --kanal telegram --konfig PFAD
+                       (--text-datei PFAD | --mitschrift PFAD [--user-id U] [--seit ISO])
+                       --lang de|en [--kontext auto|route|trip] [--log-dir DIR]
+
+Ausfuehrlicher Stil: die Bubbles (``--text-datei``: getrennt durch eine Zeile
+``---``; Mitschrift: alle Telegram-Eintraege des Nutzers ab ``--seit``) werden von
+``_telegram_pruefung`` gegen ``telegram_soll`` geprueft (Kurzuebersicht,
+Tabelle der ersten 7 Zeilen, Hinweis, Roh/Einfach, Sprache). Kurzstil
+(``report_config.telegram_style == "kurzform"``): die eine Nachricht ist der
+SMS-Text und wird mit den SMS-Regeln gegen ``sms_soll`` geprueft. Der Aufbau ist
+kontextneutral (``--kontext``); ``vergleich``/``orte`` folgt mit S4 (#3574).
+
+``--kontext``: ``auto`` (Standard), ``trip`` = ``route`` (Trip), ``orte`` =
+``vergleich`` (Orts-Vergleich). Die Namen beider Teilschritte gelten gleichwertig.
+
 Exit 0 bestanden, 1 Verstoss, 2 Lade- oder Argumentfehler. Jeder Lauf
 schreibt ``*_kanal_validation.yaml`` ueber ``_validator_log``.
 """
@@ -53,9 +70,16 @@ if str(_HOOKS) not in sys.path:
     sys.path.insert(0, str(_HOOKS))
 
 import _kanal_parser  # noqa: E402
+import _telegram_pruefung  # noqa: E402
 import _validator_log  # noqa: E402
 
 GRENZEN = {"sms": 160, "premium_sms": 153}
+KANAELE = sorted(GRENZEN) + ["telegram"]
+#: ``--kontext``: auto erkennt Orte an der Konfiguration; trip/route und orte/vergleich
+#: sind gleichbedeutend (#3572 nennt trip/orte, #3573 route/vergleich).
+KONTEXTE = ("auto", "trip", "orte", "route", "vergleich")
+_TRIP_KONTEXTE = ("trip", "route")
+_ORTE_KONTEXTE = ("orte", "vergleich")
 #: Obergrenze der Wertlaenge eines Kuerzels (``G45@14(60@16)``, ``TH:H@14+HL``)
 #: fuer den Platznot-Nachweis: fehlt eine Zeile am Listenende, obwohl sie
 #: selbst in dieser Laenge noch passen wuerde, war es keine Kuerzung.
@@ -108,6 +132,21 @@ def lade_soll(pfad: Path) -> list[dict]:
 def ist_orte(daten: dict) -> bool:
     """``--kontext auto``: Orts-Vergleich an ``location_ids`` oder ``kind``."""
     return "location_ids" in daten or daten.get("kind") == "vergleich"
+
+
+def ist_orte_kontext(kontext: str, daten: dict) -> bool:
+    """Orts-Vergleich: ``orte``/``vergleich`` oder ``auto`` mit Orts-Konfiguration."""
+    return kontext in _ORTE_KONTEXTE or (kontext == "auto" and ist_orte(daten))
+
+
+def lade_telegram_soll(pfad: Path) -> dict:
+    """Telegram-Soll des Trips aus dem rohen Trip-JSON (``ValueError`` -> Exit 2)."""
+    import _soll_aus_konfiguration as soll_modul
+
+    try:
+        return soll_modul.telegram_soll(lade_konfig(pfad))
+    except ValueError as exc:
+        raise Ladefehler(str(exc)) from exc
 
 
 def _name(einheit: dict) -> str:
@@ -503,6 +542,14 @@ def _zeit(wert: str) -> datetime:
 
 def mitschrift_eintrag(pfad: str, kanal: str, user_id: str | None, seit: str | None) -> dict | None:
     """Juengster Eintrag des Kanals von ``user_id`` ab ``seit`` (oder ``None``)."""
+    treffer = mitschrift_eintraege(pfad, kanal, user_id, seit)
+    return max(treffer, key=lambda e: _zeit(e["zeit"])) if treffer else None
+
+
+def mitschrift_eintraege(pfad: str, kanal: str, user_id: str | None,
+                         seit: str | None) -> list[dict]:
+    """Alle Eintraege des Kanals von ``user_id`` ab ``seit`` in Zeitfolge (bei
+    gleicher Zeit in Dateifolge)."""
     try:
         zeilen = Path(pfad).read_text(encoding="utf-8").splitlines()
     except FileNotFoundError as exc:
@@ -528,9 +575,7 @@ def mitschrift_eintrag(pfad: str, kanal: str, user_id: str | None, seit: str | N
         except ValueError:
             continue
         treffer.append(e)
-    if not treffer:
-        return None
-    return max(treffer, key=lambda e: _zeit(e["zeit"]))
+    return sorted(treffer, key=lambda e: _zeit(e["zeit"]))
 
 
 # --------------------------------------------------------------------------- #
@@ -587,8 +632,8 @@ def _vorab_log_dir(argv: list[str]) -> str | None:
 
 
 def _argumente() -> _Argumente:
-    p = _Argumente(description="Kanal-Validator SMS/Premium-SMS Trip (#3571)")
-    p.add_argument("--kanal", required=True, choices=sorted(GRENZEN))
+    p = _Argumente(description="Kanal-Validator SMS/Premium-SMS/Telegram Trip (#3571, #3573)")
+    p.add_argument("--kanal", required=True, choices=KANAELE)
     p.add_argument("--konfig", required=True, help="rohes Trip-JSON (wie die Go-API es liefert)")
     quelle = p.add_mutually_exclusive_group(required=True)
     quelle.add_argument("--text-datei", help="gesendeter Text")
@@ -596,9 +641,11 @@ def _argumente() -> _Argumente:
     p.add_argument("--user-id", help="nur Eintraege dieses Nutzers (Mitschrift-Modus)")
     p.add_argument("--seit", help="nur Eintraege ab diesem Zeitpunkt (ISO 8601)")
     p.add_argument("--sms-text-datei", help="SMS-Text derselben Sendung (Bezug der Premium-SMS)")
-    p.add_argument("--lang", choices=("de", "en"), help="Konto-Sprache (Kurzform bleibt gleich)")
-    p.add_argument("--kontext", choices=("auto", "trip", "orte"), default="auto",
-                   help="Trip oder Orts-Vergleich (#3572); auto: Orte an location_ids/kind")
+    p.add_argument("--lang", choices=("de", "en"),
+                   help="Konto-Sprache (Kurzform bleibt gleich; Telegram ausfuehrlich: Pflicht)")
+    p.add_argument("--kontext", choices=KONTEXTE, default="auto",
+                   help="auto (Orte an location_ids/kind), trip=route, orte=vergleich (#3572); "
+                        "Telegram der Orte folgt mit S4 #3574")
     p.add_argument("--log-dir", help="Ablage des YAML-Logs")
     return p
 
@@ -644,9 +691,44 @@ def pruefe_orte_kontext(args, daten: dict) -> tuple[list[str], str]:
     return fehler, text
 
 
+def _telegram_texte(args, kurzform: bool) -> list[str]:
+    """Bubbles (ausfuehrlich) bzw. der eine Text (Kurzstil) des Telegram-Briefings."""
+    if args.mitschrift:
+        eintraege = mitschrift_eintraege(args.mitschrift, "telegram", args.user_id, args.seit)
+        if not eintraege:
+            raise Ladefehler(f"kein telegram-Eintrag in der Mitschrift (Nutzer "
+                             f"{args.user_id!r}, ab {args.seit!r}) -- nichts zu pruefen")
+        texte = [str(e.get("text") or "") for e in eintraege]
+        return texte[-1:] if kurzform else texte
+    text = _lies_text(args.text_datei)
+    return [text] if kurzform else _telegram_pruefung.bubbles_aus_text(text)
+
+
+def pruefe_telegram_kanal(args, daten: dict) -> tuple[list[str], str]:
+    if ist_orte_kontext(args.kontext, daten):
+        raise Ladefehler("Kontext 'vergleich' (Orts-Vergleich) folgt mit S4 (#3574)")
+    soll = lade_telegram_soll(Path(args.konfig))
+    kurzform = soll["stil"] == "kurzform"
+    if not kurzform and not args.lang:
+        raise Ladefehler("--lang de|en fehlt: der ausfuehrliche Telegram-Stil wird gegen die "
+                         "Konto-Sprache geprueft")
+    texte = _telegram_texte(args, kurzform)
+    if not any(t.strip() for t in texte):
+        raise Ladefehler("leerer Text -- nichts zu pruefen")
+    if kurzform:
+        # Kurzstil = SMS-Text zur SMS-Liste, in jeder Sprache gleich (#3047 AC-22).
+        return pruefe_struktur(texte[0], lade_soll(Path(args.konfig)), GRENZEN["sms"]), texte[0]
+    fehler, hinweise = _telegram_pruefung.pruefe_telegram(texte, soll, args.lang, "route")
+    for h in hinweise:
+        print(f"HINWEIS: {h}")
+    return fehler, _telegram_pruefung.BUBBLE_TRENNER.join(texte)
+
+
 def pruefe(args) -> tuple[list[str], str]:
     daten = lade_konfig(Path(args.konfig))
-    if args.kontext == "orte" or (args.kontext == "auto" and ist_orte(daten)):
+    if args.kanal == "telegram":
+        return pruefe_telegram_kanal(args, daten)
+    if ist_orte_kontext(args.kontext, daten):
         return pruefe_orte_kontext(args, daten)
     soll = trip_soll(daten)
     if args.mitschrift:
@@ -675,6 +757,9 @@ def pruefe(args) -> tuple[list[str], str]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    for strom in (sys.stdout, sys.stderr):  # Meldungen nennen Katalogtexte mit Umlauten
+        if hasattr(strom, "reconfigure"):
+            strom.reconfigure(encoding="utf-8", errors="replace")
     argv = list(sys.argv[1:] if argv is None else argv)
     log_dir = _vorab_log_dir(argv)
     kanal = lang = text = None

@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
-"""Staging-Kanalpruefung: Trip-SMS und Trip-Premium-SMS gegen die Konfiguration (#3571).
+"""Staging-Kanalpruefung: Trip-SMS, Trip-Premium-SMS und Trip-Telegram gegen die Konfiguration.
 
-Spec: docs/specs/modules/feat_3571_kanal_pruefung_s1.md (AC-10)
+Spec: docs/specs/modules/feat_3571_kanal_pruefung_s1.md (AC-10, #3571),
+      docs/specs/modules/feat_3573_kanal_pruefung_s3_telegram_trip.md (AC-9, #3573)
 
 Legt einen Wegwerf-Nutzer mit Trip auf Staging an, liest das gespeicherte
 Trip-JSON (privat, 0600), loest je Kanal "Test schicken" aus
 (``POST /api/briefings/{id}/send?kind=route&channel=sms|premium_sms``, #3440),
 liest danach die Staging-Mitschrift (``src/output/channels/staging_mitschrift.py``)
 und prueft NUR die Eintraege dieses Nutzers ab der Ausloesezeit mit
-``.claude/hooks/kanal_validator.py``. Im ``finally``: Trip, Nutzer und private
+``.claude/hooks/kanal_validator.py``. Telegram (#3573): der Wegwerf-Nutzer wird
+vorher mit einer erfundenen Chat-ID verbunden (Staging leitet auf den Test-Chat um),
+der Validator bekommt ALLE Telegram-Eintraege des Nutzers ab Ausloesezeit (die
+Bubbles des Briefings) in Zeitfolge, getrennt durch eine Zeile ``---``; im Kurzstil
+nur den juengsten. Im ``finally``: Trip, Nutzer und private
 Dateien weg, auch bei Fehlschlag; bleibt der Nutzer stehen, steht seine
 Kennung in der Ausgabe.
 
@@ -18,9 +23,12 @@ zwei Orts-Vergleiche an (3 Orte: Kuerzung Stufe 1; 8 Orte: Stufe 2 ``+k Orte``),
 loest je Kanal ``kind=vergleich`` aus und prueft mit ``--kontext orte``. Warn-
 Regeln, die im Live-Text nicht vorkommen, stehen als "nicht vorgekommen" in der
 Ausgabe. Im ``finally`` gehen Presets, Orte, Trip, Nutzer und private Dateien weg.
+Telegram laeuft nur im Trip-Lauf; Telegram der Orts-Vergleiche folgt mit S4 (#3574).
 
-Aufruf:  python3 .claude/tools/staging_kanal_pruefen.py [--kanal sms|premium_sms|beide]
-             [--kontext trip|orte|beide] [--lang de|en]
+Aufruf:  python3 .claude/tools/staging_kanal_pruefen.py
+             [--kanal sms|premium_sms|telegram|beide|alle] [--kontext trip|orte|beide]
+             [--lang de|en] [--stil rich|kurzform]
+         ``beide`` = SMS und Premium-SMS (S1), ``alle`` = zusaetzlich Telegram.
 Exit:    0 = jeder Kanal bestanden (Validator Exit 0),
          1 = Befund (Validator Exit 1, Versand abgelehnt, kein Mitschrift-Eintrag),
          2 = Umgebungs-/Aufraeumfehler (Zugangsdaten, Registrierung, Nutzer bleibt stehen).
@@ -39,13 +47,17 @@ import sys
 import tempfile
 from datetime import date, datetime, timezone
 from pathlib import Path
-from urllib.parse import quote, urlencode
+from urllib.parse import parse_qs, quote, urlencode, urlsplit
 
 _HIER = Path(__file__).resolve().parent
 REPO_ROOT = _HIER.parents[1]
 VALIDATOR = REPO_ROOT / ".claude" / "hooks" / "kanal_validator.py"
 
 KANAELE = ("sms", "premium_sms")
+TELEGRAM = "telegram"
+ALLE_KANAELE = KANAELE + (TELEGRAM,)
+#: Trennzeile zwischen den Bubbles in der Textdatei (``_telegram_pruefung.BUBBLE_TRENNER``).
+BUBBLE_TRENNER = "\n---\n"
 STANDARD_BASIS = "https://staging.gregor20.henemm.com"
 #: Mitschrift des Staging-Dienstes (Datenwurzel /var/lib/gregor-staging, 0600 des Dienstnutzers).
 STANDARD_MITSCHRIFT = "/var/lib/gregor-staging/staging_mitschrift/kanal_mitschrift.jsonl"
@@ -108,6 +120,29 @@ def eigener_eintrag(eintraege: list, kanal: str, user_id: str, seit: datetime) -
     return max(treffer, key=lambda p: p[0])[1] if treffer else None
 
 
+def eigene_eintraege(eintraege: list, kanal: str, user_id: str, seit: datetime) -> list[dict]:
+    """Alle Mitschrift-Eintraege des Kanals von ``user_id`` ab ``seit`` in Zeitfolge
+    (Telegram: die Bubbles eines Briefings)."""
+    treffer = []
+    for e in eintraege:
+        if not isinstance(e, dict) or e.get("kanal") != kanal or e.get("user_id") != user_id:
+            continue
+        zeit = _zeit(e.get("zeit"))
+        if zeit is None or zeit < seit:
+            continue
+        treffer.append((zeit, e))
+    return [e for _z, e in sorted(treffer, key=lambda p: p[0])]
+
+
+def test_chat_id(tag: str) -> str:
+    """Erfundene Telegram-Chat-ID des Wegwerf-Nutzers, je Lauf eindeutig (die Chat-ID
+    ist kontenweit eindeutig, sonst 409). Zugestellt wird nichts an sie: Staging leitet
+    jeden Versand auf den Test-Chat um (``telegram._guard_test_mode_*``). Ungleich der
+    Chat-ID des Pruefkonto-Seeds (``2967000001``)."""
+    ziffern = str(int(hashlib.sha256(("chat" + tag).encode()).hexdigest(), 16) % 10**6).zfill(6)
+    return f"2968{ziffern}"
+
+
 def test_nummern(tag: str) -> tuple[str, str]:
     """(SMS-Nummer, Premium-Rueckadresse) des Wegwerf-Nutzers: erfunden, je Lauf
     eindeutig (Premium-Rueckadressen muessen kontenweit eindeutig sein, ADR-0116).
@@ -133,6 +168,8 @@ def richte_konto_ein(api, kanaele, *, tag: str, lang: str) -> None:
     api.setze_sprache(lang)
     if any(k in kanaele for k in KANAELE):
         api.bestaetige_sms_nummer(sms_nummer)
+    if TELEGRAM in kanaele:
+        api.verbinde_telegram(test_chat_id(tag))
     if "premium_sms" in kanaele:
         api.lerne_premium_rueckadresse(rueckadresse)
     profil = api.profil()
@@ -147,11 +184,12 @@ def _schreibe_privat(datei: Path, inhalt: str) -> str:
     return str(datei)
 
 
-def baue_trip(tag: str, heute: date) -> dict:
+def baue_trip(tag: str, heute: date, stil: str = "rich") -> dict:
     pw = _lade_modul("_gz_staging_befehl_pruefen", "staging_befehl_pruefen.py")
     trip = pw.baue_trip("B", tag, heute)
     trip["id"], trip["name"] = f"gzk-{tag}-trip", f"GZK {tag}"
-    trip["report_config"] = {"send_email": False, "send_sms": True, "send_premium_sms": True}
+    trip["report_config"] = {"send_email": False, "send_sms": True, "send_premium_sms": True,
+                             "send_telegram": True, "telegram_style": stil}
     return trip
 
 
@@ -189,8 +227,22 @@ def bestimme_exit(codes: list[int]) -> int:
 # Lauf
 # ---------------------------------------------------------------------------
 
+def _pruefe_telegram(eintraege, uid, seit, *, ordner, konfig_pfad, validator_runner, lang,
+                     stil) -> int:
+    """Telegram: alle Bubbles des Nutzers ab Ausloesezeit (Kurzstil: der juengste Text)."""
+    texte = [str(e.get("text") or "") for e in eigene_eintraege(eintraege, TELEGRAM, uid, seit)]
+    if stil == "kurzform":
+        texte = texte[-1:]
+    text_pfad = _schreibe_privat(Path(ordner) / "telegram.txt", BUBBLE_TRENNER.join(texte))
+    argv = ["uv", "run", "python3", str(VALIDATOR), "--kanal", TELEGRAM, "--konfig", konfig_pfad,
+            "--text-datei", text_pfad, "--lang", lang]
+    code = validator_runner(argv)
+    print(f"{'PASS' if code == 0 else 'FAIL'} telegram ({lang}, {stil}): Validator Exit {code}")
+    return code
+
+
 def _pruefe_kanal(kanal, *, api, objekt_id, ordner, konfig_pfad, mitschrift_leser,
-                  validator_runner, lang, sms_texte, kind="route") -> int:
+                  validator_runner, lang, sms_texte, kind="route", stil="rich") -> int:
     uid = api.nutzer_id
     seit = datetime.now(timezone.utc)
     try:
@@ -206,11 +258,14 @@ def _pruefe_kanal(kanal, *, api, objekt_id, ordner, konfig_pfad, mitschrift_lese
     except Exception as exc:  # noqa: BLE001
         print(f"FAIL {kanal}: Mitschrift nicht lesbar - {exc}", file=sys.stderr)
         return 2
-    eintrag = eigener_eintrag(eintraege, kanal, uid, seit)
+    eintrag = (eigene_eintraege(eintraege, kanal, uid, seit) or [None])[-1]
     if eintrag is None:
         print(f"FAIL {kanal}: kein Mitschrift-Eintrag des Nutzers ab Ausloesezeit "
               "(Mitschrift aus oder Versand nicht erfolgt) - nie bestanden", file=sys.stderr)
         return 1
+    if kanal == TELEGRAM:
+        return _pruefe_telegram(eintraege, uid, seit, ordner=ordner, konfig_pfad=konfig_pfad,
+                                validator_runner=validator_runner, lang=lang, stil=stil)
     text = str(eintrag.get("text") or "")
     sms_texte[kanal] = text
     text_pfad = _schreibe_privat(Path(ordner) / f"{kanal}.txt", text)
@@ -277,8 +332,8 @@ def _raeume_auf(api, angelegt: dict, ordner) -> int:
     return code
 
 
-def _trip_lauf(kanaele, *, api, ordner, angelegt, tag, heute, **raender) -> int:
-    trip = baue_trip(tag, heute or date.today())
+def _trip_lauf(kanaele, *, api, ordner, angelegt, tag, heute, stil, **raender) -> int:
+    trip = baue_trip(tag, heute or date.today(), stil)
     try:
         api.lege_trip_an(trip)
         angelegt["trips"].append(trip["id"])
@@ -290,13 +345,20 @@ def _trip_lauf(kanaele, *, api, ordner, angelegt, tag, heute, **raender) -> int:
                                    json.dumps(gespeichert, ensure_ascii=False))
     sms_texte: dict[str, str] = {}
     return bestimme_exit([_pruefe_kanal(kanal, api=api, objekt_id=trip["id"], ordner=ordner,
-                                        konfig_pfad=konfig_pfad, sms_texte=sms_texte, **raender)
+                                        konfig_pfad=konfig_pfad, sms_texte=sms_texte,
+                                        stil=stil, **raender)
                           for kanal in kanaele])
 
 
 def _orte_lauf(kanaele, *, api, ordner, angelegt, tag, **raender) -> int:
     """Orte anlegen (8, die ersten 3 teilen sich beide Vergleiche), je Anzahl ein
-    Preset, je Kanal ``kind=vergleich`` und Validator mit ``--kontext orte``."""
+    Preset, je Kanal ``kind=vergleich`` und Validator mit ``--kontext orte``.
+    Nur SMS und Premium-SMS: Telegram der Orts-Vergleiche folgt mit S4 (#3574)."""
+    kanaele = [k for k in kanaele if k in KANAELE]
+    if not kanaele:
+        print("HINWEIS: Orte-Lauf ohne SMS/Premium-SMS - Telegram der Orts-Vergleiche "
+              "folgt mit S4 (#3574)")
+        return 0
     try:
         ids = []
         for ort in baue_orte(tag, max(ORTE_ANZAHLEN)):
@@ -329,7 +391,7 @@ def _orte_lauf(kanaele, *, api, ordner, angelegt, tag, **raender) -> int:
 
 
 def fuehre_lauf(kanaele, *, api, mitschrift_leser, validator_runner, tag, lang="de",
-                heute: date | None = None, kontext: str = "beide") -> int:
+                heute: date | None = None, kontext: str = "beide", stil: str = "rich") -> int:
     codes: list[int] = []
     angelegt: dict[str, list] = {"trips": [], "orte": [], "presets": []}
     ordner = None
@@ -353,7 +415,7 @@ def fuehre_lauf(kanaele, *, api, mitschrift_leser, validator_runner, tag, lang="
                    "mitschrift_leser": mitschrift_leser, "validator_runner": validator_runner,
                    "lang": lang}
         if kontext in ("trip", "beide"):
-            codes.append(_trip_lauf(kanaele, heute=heute, **raender))
+            codes.append(_trip_lauf(kanaele, heute=heute, stil=stil, **raender))
         if kontext in ("orte", "beide"):
             codes.append(_orte_lauf(kanaele, **raender))
     finally:
@@ -391,6 +453,18 @@ def _kanal_api_klasse():
 
         def setze_sprache(self, lang: str) -> None:
             self._rufe("PUT", f"{self._basis}/api/auth/profile", {"language": lang})
+
+        def verbinde_telegram(self, chat_id: str) -> None:
+            """Wie der Pruefkonto-Seed: Verbindungs-Token der Go-API, dann die interne
+            Route ``telegram-connect`` (Loopback, Core-Auth) mit der erfundenen Chat-ID."""
+            link = self._rufe("GET", f"{self._basis}/api/auth/telegram-link").get("link", "")
+            token = (parse_qs(urlsplit(link).query).get("start") or [""])[0]
+            if not token:
+                raise pw.StagingFehler("telegram-link ohne Token")
+            antwort = self._intern_rufe("/api/internal/telegram-connect",
+                                        {"token": token, "chat_id": chat_id})
+            if antwort.get("status") != "ok":
+                raise pw.StagingFehler("telegram-connect ohne status ok")
 
         def bestaetige_sms_nummer(self, nummer: str) -> None:
             self._rufe("PUT", f"{self._basis}/api/auth/profile", {"sms_to": nummer})
@@ -459,9 +533,13 @@ def validator_runner_echt(argv: list[str]) -> int:
 
 def _argumente(argv):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--kanal", choices=("sms", "premium_sms", "beide"), default="beide")
-    p.add_argument("--kontext", choices=KONTEXTE, default="beide")
+    p.add_argument("--kanal", choices=("sms", "premium_sms", "telegram", "beide", "alle"),
+                   default="beide")
+    p.add_argument("--kontext", choices=KONTEXTE, default="beide",
+                   help="trip, orte oder beide (Telegram nur im Trip-Lauf, Orte folgt #3574)")
     p.add_argument("--lang", choices=("de", "en"), default="de")
+    p.add_argument("--stil", choices=("rich", "kurzform"), default="rich",
+                   help="Telegram-Stil des Wegwerf-Trips")
     return p.parse_args(argv)
 
 
@@ -487,11 +565,12 @@ def main(argv=None) -> int:
         helfer_transport=pw.http_transport(), helfer_zugang=(env["GZ_AUTH_USER"], env["GZ_AUTH_PASS"]),
         intern_url=env.get("GZ_STAGING_INTERN_URL", STANDARD_INTERN))
     leser = mitschrift_leser_aus_env(env)
-    kanaele = list(KANAELE) if args.kanal == "beide" else [args.kanal]
+    kanaele = {"beide": list(KANAELE), "alle": list(ALLE_KANAELE)}.get(args.kanal, [args.kanal])
     from zoneinfo import ZoneInfo
     return fuehre_lauf(kanaele, api=api, mitschrift_leser=leser,
                        validator_runner=validator_runner_echt, tag=pw.baue_tag(), lang=args.lang,
-                       heute=datetime.now(ZoneInfo("Europe/Vienna")).date(), kontext=args.kontext)
+                       heute=datetime.now(ZoneInfo("Europe/Vienna")).date(), stil=args.stil,
+                       kontext=args.kontext)
 
 
 if __name__ == "__main__":
