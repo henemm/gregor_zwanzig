@@ -1,6 +1,6 @@
 """TDD RED — Issue #3120: Δ-Alarm des Ortsvergleichs zeigt die Orts-Zeitzone.
 
-Spec: docs/specs/modules/fix_3120_delta_alarm_ortszeitzone.md (AC-1 bis AC-6).
+Spec: docs/specs/modules/fix_3120_delta_alarm_ortszeitzone.md (AC-1 bis AC-8).
 
 Der Abweichungs-Alarm (Δ) des Ortsvergleichs leitet seine Uhrzeiten aus den
 Koordinaten ab und ignoriert `SavedLocation.timezone`. Radar- und amtliche
@@ -21,13 +21,14 @@ Projekt-Formatierer `utils.timezone.local_fmt` in der jeweiligen Zone bildet;
 """
 from __future__ import annotations
 
+import json
 import uuid
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import pytest
 
-from app.loader import get_data_dir, save_location
+from app.loader import get_data_dir, get_locations_dir, load_all_locations, save_location
 from app.models import SegmentWeatherSummary
 from app.user import SavedLocation
 from utils.timezone import local_fmt
@@ -349,3 +350,157 @@ def test_trip_delta_alarm_nutzt_weiter_segment_koordinaten():
 
     assert mails, "Fixture-Schutz: es muss eine Mail geben"
     assert local_fmt(anker, tz_for_coords(TLAT, TLON)) in mails[-1][1]
+
+
+# ---------------------------------------------------------------------------
+# Test 7 / AC-7 — Ablage: Orts-Zeitzone wird geladen und beim Speichern erhalten
+# ---------------------------------------------------------------------------
+
+
+def _ortsdatei(uid: str, loc_id: str, **extra) -> dict:
+    """Ort-Datei wie Go sie schreibt (`timezone` nur, wenn gesetzt)."""
+    daten = {"id": loc_id, "name": f"Ort-{loc_id}", "lat": LAT, "lon": LON,
+             "elevation_m": 200, "activity_profile": "allgemein", **extra}
+    ordner = get_locations_dir(uid)
+    ordner.mkdir(parents=True, exist_ok=True)
+    (ordner / f"{loc_id}.json").write_text(json.dumps(daten), encoding="utf-8")
+    return daten
+
+
+def _datei(uid: str, loc_id: str) -> dict:
+    return json.loads((get_locations_dir(uid) / f"{loc_id}.json").read_text(encoding="utf-8"))
+
+
+def test_ablage_laedt_und_erhaelt_orts_zeitzone_je_nutzer(env):  # noqa: F811
+    """AC-7: GIVEN Ort-Datei von Nutzer A mit "timezone": "America/New_York"
+    WHEN Python die Orte laedt und den Ort ohne Zeitzone wieder speichert
+    THEN traegt der geladene Ort die Zone, die Datei behaelt sie; ein Ort ohne
+    Feld bleibt ohne Feld; Nutzer B sieht die Zone von A nicht."""
+    uid_a = f"ort3120a-{uuid.uuid4().hex[:8]}"
+    uid_b = f"ort3120b-{uuid.uuid4().hex[:8]}"
+    _ortsdatei(uid_a, "loc-ny", timezone="America/New_York")
+    _ortsdatei(uid_a, "loc-ohne")
+    _ortsdatei(uid_b, "loc-b")
+
+    orte_a = {o.id: o for o in load_all_locations(user_id=uid_a)}
+    assert set(orte_a) == {"loc-ny", "loc-ohne"}, f"Fixture-Schutz: {orte_a}"
+    assert orte_a["loc-ny"].timezone == "America/New_York", (
+        f"AC-7: geladener Ort traegt keine Orts-Zeitzone: {orte_a['loc-ny'].timezone!r}"
+    )
+    assert orte_a["loc-ohne"].timezone is None
+
+    # Speichern eines Objekts OHNE Zeitzone (z.B. alter Python-Schreibweg)
+    save_location(
+        SavedLocation(id="loc-ny", name="Ort-loc-ny", lat=LAT, lon=LON, elevation_m=200),
+        user_id=uid_a,
+    )
+    save_location(orte_a["loc-ohne"], user_id=uid_a)
+    assert _datei(uid_a, "loc-ny").get("timezone") == "America/New_York", (
+        f"AC-7: save_location hat die Orts-Zeitzone aus der Datei entfernt: {_datei(uid_a, 'loc-ny')}"
+    )
+    assert "timezone" not in _datei(uid_a, "loc-ohne"), (
+        f"AC-7: Ort ohne Zeitzone hat nach dem Speichern ein Feld: {_datei(uid_a, 'loc-ohne')}"
+    )
+
+    # Mandantentrennung: Nutzer B sieht nur seinen Ort, ohne Zone von A
+    orte_b = load_all_locations(user_id=uid_b)
+    assert [o.id for o in orte_b] == ["loc-b"], orte_b
+    assert all(o.timezone is None for o in orte_b), orte_b
+    assert "timezone" not in _datei(uid_b, "loc-b")
+
+
+# ---------------------------------------------------------------------------
+# Test 8 / AC-8 — Buendel aus zwei Orten: Stundenzeilen je Ort in eigener Zone
+# ---------------------------------------------------------------------------
+
+NY_ID, NY_NAME = "loc-3120-ny", "OrtNewYork"
+WI_ID, WI_NAME = "loc-3120-wi", "OrtWien"
+ORTE_8 = {NY_ID: (NY_NAME, LAT, LON), WI_ID: (WI_NAME, LAT + 0.01, LON + 0.01)}
+
+
+def _pwd_ort(loc_id: str, gust_max_kmh: float, fetched_at: datetime):
+    from services.point_weather import PointWeatherData
+
+    name, lat, lon = ORTE_8[loc_id]
+    return PointWeatherData(
+        id=loc_id, name=name, lat=lat, lon=lon, timeseries=_reihe(gust_max_kmh),
+        aggregated=SegmentWeatherSummary(gust_max_kmh=gust_max_kmh),
+        fetched_at=fetched_at, provider="openmeteo",
+    )
+
+
+class _QuelleZweiOrte:
+    """Deterministische Quelle fuer zwei Orte (kein Mock, kein Netz)."""
+
+    def fetch(self, point_id, lat, lon, start_hour=None, end_hour=None,
+              elevation_m=None, user_id=None):
+        return _pwd_ort(point_id, 70.0, datetime.now(timezone.utc))
+
+
+def _aufbau_zwei_orte(uid: str) -> dict:
+    from services.compare_weather_snapshot import CompareWeatherSnapshotService
+
+    for loc_id, tz_name in ((NY_ID, "America/New_York"), (WI_ID, None)):
+        name, lat, lon = ORTE_8[loc_id]
+        save_location(SavedLocation(id=loc_id, name=name, lat=lat, lon=lon,
+                                    elevation_m=200, timezone=tz_name), user_id=uid)
+    preset_id = f"cp-3120b-{uuid.uuid4().hex[:6]}"
+    preset = _preset(preset_id, location_ids=[NY_ID, WI_ID])
+    write_compare_briefings(get_data_dir(uid), [preset])
+    anker = datetime.now(timezone.utc) - ANKER_ALTER
+    snap = CompareWeatherSnapshotService(user_id=uid)
+    for loc_id in ORTE_8:
+        snap.save(preset_id, loc_id, _pwd_ort(loc_id, 10.0, anker))
+    return preset
+
+
+def _stundenzeilen(tz) -> set[str]:
+    return {f"{local_fmt(t, tz)} |" for t in BETROFFEN_UTC}
+
+
+def _abschnitt(text: str, name: str, andere: str) -> str:
+    """Textstueck ab der (ersten) Nennung von `name` bis zur Nennung von `andere`
+    danach (bzw. Textende)."""
+    start = text.find(name)
+    assert start >= 0, f"Fixture-Schutz: Ort {name} fehlt im Text: {text}"
+    ende = text.find(andere, start + len(name))
+    return text[start:] if ende < 0 else text[start:ende]
+
+
+def test_buendel_zwei_orte_zeigt_stundenzeilen_je_ort_in_eigener_zone(env, mit):  # noqa: F811
+    """AC-8: GIVEN Δ-Buendel aus zwei Orten (New York-Zone / ohne Zone, beide bei
+    Wien) WHEN der Alarm versendet wird THEN zeigen Mail und die Telegram-Blase
+    je Ort die Stundenzeilen in der eigenen Zone."""
+    uid = frisches_profil()
+    _aufbau_zwei_orte(uid)
+
+    n = _lauf_zwei_orte(uid)
+
+    assert n >= 1, f"Fixture-Schutz: das Delta muss ausloesen (n={n}, {mit})"
+    fehler: list[str] = []
+
+    mail = "\n".join(filter(None, [s.get("plain_text_body") for s in mit.sendungen("email")]))
+    assert mail, f"Fixture-Schutz: keine Mail zugestellt: {mit}"
+    for name, andere, soll, nicht in ((NY_NAME, WI_NAME, NYC, VIE), (WI_NAME, NY_NAME, VIE, NYC)):
+        teil = _abschnitt(mail, name, andere)
+        fehler += [f"Mail/{name}: '{z}' (eigene Zone) fehlt" for z in sorted(_stundenzeilen(soll)) if z not in teil]
+        fehler += [f"Mail/{name}: '{z}' (fremde Zone) sichtbar" for z in sorted(_stundenzeilen(nicht)) if z in teil]
+
+    blasen = [s.get("body") or "" for s in mit.sendungen("telegram")]
+    assert len(blasen) == 2, f"Fixture-Schutz: Telegram muss je Ort eine Blase senden: {blasen}"
+    for name, soll, nicht in ((NY_NAME, NYC, VIE), (WI_NAME, VIE, NYC)):
+        blase = [b for b in blasen if name in b]
+        assert len(blase) == 1, f"Fixture-Schutz: genau eine Blase fuer {name}: {blasen}"
+        fehler += [f"Telegram/{name}: '{z}' (eigene Zone) fehlt" for z in sorted(_stundenzeilen(soll)) if z not in blase[0]]
+        fehler += [f"Telegram/{name}: '{z}' (fremde Zone) sichtbar" for z in sorted(_stundenzeilen(nicht)) if z in blase[0]]
+
+    assert not fehler, "AC-8: " + "; ".join(fehler) + f"\nMail: {mail}\nTelegram: {blasen}"
+
+
+def _lauf_zwei_orte(uid: str) -> int:
+    """Echter Versandpfad des Δ-Alarms mit zwei Orten."""
+    from services.compare_alert import CompareAlertService
+
+    return CompareAlertService(
+        settings=settings_fuer(uid), user_id=uid, weather_source=_QuelleZweiOrte(),
+    ).check_all_compare_presets()

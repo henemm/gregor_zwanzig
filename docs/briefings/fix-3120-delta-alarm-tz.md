@@ -1,7 +1,7 @@
 ---
 spec_file: docs/specs/modules/fix_3120_delta_alarm_ortszeitzone.md
-spec_sha256: 6e073bdeb18ce1e9e7de7ba27fd26040c094bbd0d17b774c9f9f77c803904dc1
-spec_frozen_sha256: e794e44619db3e8bfe598fe87d28504b93f547d7b9a866d1af4f8eff6b3f3c60
+spec_sha256: 4295def33ba8e7cd446df99008d5f78837f5db713fc1a74bccd6531ded009862
+spec_frozen_sha256: 5a474adddc322275a0edeac1b458b88eb4780f0d9bce6bae3c26a4725e6da499
 ---
 
 # PO-Briefing: fix-3120-delta-alarm-tz
@@ -12,21 +12,20 @@ spec_frozen_sha256: e794e44619db3e8bfe598fe87d28504b93f547d7b9a866d1af4f8eff6b3f
 
 ## Was gebaut wird
 
-Der Abweichungs-Alarm des Ortsvergleichs zeigt Uhrzeiten in der am Ort eingestellten Zeitzone statt der aus den Koordinaten errechneten.
+Der Abweichungs-Alarm im Ortsvergleich zeigt alle Uhrzeiten in der am Ort eingestellten Zeitzone.
 
 ## Definition of Done
 
-Ein Ort mit eingestellter Zeitzone zeigt in Versand, Vorschau und Test-Alarm auf allen vier Kanälen dieselbe Ortszeit; Orte ohne Einstellung bleiben unverändert.
+Ein Ort mit Zeitzone New York zeigt in allen vier Kanälen, Vorschau und Test-Alarm New-York-Uhrzeiten; ohne Einstellung bleibt alles unverändert.
 
 ## Wie geprüft wird
 
-Automatische Tests prüfen die zugestellten Alarmtexte aller vier Kanäle sowie Vorschau, Test-Alarm, Rückfall und Trip-Alarm; die amtlichen Alarme bleiben ungeprüft.
+Tests erzeugen echte Alarme für zwei Nutzer und Orte und prüfen die Stunden; echter Live-Versand wird nur auf Staging beobachtet.
 
 ## Kritische Anmerkungen
 
-- Zusatz zum Ticket: Auch der Test-Alarm wird angeglichen, damit er dem echten Alarm entspricht.
-- Das Testziel für „Vergleichsbasis" gilt nur, wo der Kanal sie führt; die Anforderung nennt alle Kanäle.
-- Das Tagesfenster der amtlichen Ortsvergleich-Alarme nutzt weiter Koordinaten; als Nebenbefund gemeldet, nicht Teil dieses Fixes.
+- Zusatzwirkung: Gespeicherte Orts-Zeitzonen greifen nun auch bei Radar- und amtlichen Alarmen; dafür gibt es keinen eigenen Test.
+- Umfang sprengt die Dateigrenze: sieben Quelldateien statt fünf, weil zwei weitere Ursachen gefunden wurden.
 
 ## Freigabe-Frage
 
