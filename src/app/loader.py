@@ -579,6 +579,8 @@ def _parse_trip(data: Dict[str, Any]) -> Trip:
             start_time=start_time_val,
             # Issue #3197: ungueltiger Wert wird ignoriert (Trip-Tempo gilt).
             grundtempo_kmh=_stage_grundtempo_from_data(stage_data.get("grundtempo_kmh")),
+            # Issue #16: nur ein echtes JSON-true gilt, alles andere = aus.
+            night_watch=True if stage_data.get("night_watch") is True else None,
         )
         stages.append(stage)
 
@@ -1823,6 +1825,8 @@ def _trip_to_dict(trip: Trip) -> Dict[str, Any]:
             stage_dict["start_time"] = stage.start_time.strftime("%H:%M")
         if stage.grundtempo_kmh is not None:  # Issue #3197: nur wenn gesetzt
             stage_dict["grundtempo_kmh"] = stage.grundtempo_kmh
+        if stage.night_watch is True:  # Issue #16: nur wenn gesetzt
+            stage_dict["night_watch"] = True
         stages_data.append(stage_dict)
 
     data = {

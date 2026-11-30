@@ -128,6 +128,7 @@ export const F9_ANKER: [schluessel: string, de: string, en: string][] = [
 	['trip.etappe.abstieg', 'Abstieg', 'Descent'],
 	['trip.etappe.max_hoehe', 'Max-Höhe', 'Max elevation'],
 	['trip.etappe.segmente', 'Segmente', 'Segments'],
+	['trip.etappe.nacht_ueberwachen', 'Nacht nach dieser Etappe überwachen', 'Watch the night after this stage'],
 	['trip.etappe.hm', '<wert> Hm', '<wert> m'],
 	['trip.etappe.wind', 'Wind <wert> km/h', 'Wind <wert> km/h'],
 	['trip.etappe.pause_ort', '⌂ Pause · <ort>', '⌂ Rest day · <ort>'],

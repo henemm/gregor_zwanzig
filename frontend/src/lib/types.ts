@@ -68,6 +68,8 @@ export interface Stage {
 	start_time?: string;
 	/** Issue #3197 (ADR-0108): eigenes Grundtempo der Etappe in km/h (0,5..60); fehlt = Trip-Tempo. */
 	grundtempo_kmh?: number;
+	/** Issue #16: „Nacht nach dieser Etappe überwachen“ (Gewitter am Etappenziel); fehlt = aus. */
+	night_watch?: boolean;
 	/**
 	 * Transientes Wizard-Flag (Step 2 / Sub-Spec #162):
 	 * `true` wenn der User das Datum manuell ueberschrieben hat — Auto-Datierung

@@ -151,6 +151,18 @@ Roundtrip (ADR-0101): Go `Stage` trägt das Feld, damit ein Speichern aus dem Fr
 - **AC-14:** Given der Nutzer hat Etappe 2 mit Checkbox und bearbeitet die Tour so, dass Etappe 2 gelöscht oder ohne Wegpunkte (Pausentag) wird / When der Alarmlauf läuft / Then entsteht keine Warnung und kein Fehler für diese Nacht.
   - Test: Trip mit Pausentag-Etappe und Checkbox.
 
+## Scope
+
+Im Umfang: Feld `night_watch` je Etappe (Go, Python, Frontend-Checkbox), Nacht-Gewitter-Alarm im Alarmlauf, Ruhezeit-Ausnahme nur dafür, Katalogtexte de/en, ADR-0132. Nicht im Umfang: Radar nachts (#3607), Frost, Nachtwind, Übernachtungstyp, Ortsvergleich.
+
+## Definition of Done
+
+Alle 14 ACs durch Tests belegt (Go-, Python-, Frontend-Tests grün), Mutations-Gegenprobe des Adversary ohne offenen Fund, ADR-0132 samt Index-Eintrag, `docs/reference/api_contract.md` kennt das Feld, PR mit allen 6 CI-Checks grün. Staging-Nachweis (zugestellte Mail) führt die Mac-Sitzung.
+
+## Test Plan
+
+Zwei Commits in einem PR: (1) Feld und Checkbox: `internal/store/trip_stage_night_watch_16_test.go`, `tests/tdd/test_feat16_night_watch_field.py`, Frontend-Test der Etappenzeile; (2) Alarm: Python-Tests für `check_night_thunder` mit deterministischer Stundenreihe (AC-4 bis AC-14: Empfindlichkeit × Stufe, Fensterkanten, Ruhezeit, Zwei-Nutzer, Kanal-Parität, de/en, Fehlerfall, Pausentag). Live-Nachweis in `/e2e-verify` (Mac-Sitzung).
+
 ## Known Limitations
 
 - Die Zeit von 06:00 bis zum Start der Folgeetappe (Standard 08:00) bleibt unüberwacht, wie der Nachtblock im Briefing.
