@@ -96,3 +96,45 @@ describe('AC-4: Neuaufbau mit gemeldeter Ampel überschreibt die Vorlage nicht',
 		assert.ok(staende.every((s) => s.weatherConfig.ampel.template === 'skitouren'), 'der Anlege-POST trägt die gemeldete Vorlage');
 	});
 });
+
+// Adversary #3358: Lücken der Mutations-Gegenprobe.
+describe('AC-1 (Adversary): ohne eigene Handlung folgt die Vorlage auch einem zweiten Wechsel', () => {
+	test('zu Fuß -> Rad -> Ski: jede Wahl setzt die Vorlage, der Anlege-POST trägt die letzte', async () => {
+		const staende: J[] = [];
+		const { inst, effekte } = await anlegen(neuerTrip('fuss', 4), staende);
+		assert.equal(inst.u.stand.vorlageId, 'alpen-trekking');
+		inst.u.trip = neuerTrip('rad', 15);
+		effekte();
+		assert.equal(inst.u.stand.vorlageId, 'radtour');
+		inst.u.trip = neuerTrip('ski', 3);
+		effekte();
+		assert.equal(inst.u.stand.vorlageId, 'skitouren');
+		assert.equal(staende.at(-1)?.weatherConfig.ampel.template, 'skitouren', 'der Anlege-POST trägt die letzte Vorlage');
+	});
+});
+
+describe('Zuordnung (Adversary): Vorlage fehlt im Katalog', () => {
+	test('vorlageFuerFortbewegung liefert null statt einer unbekannten ID; ohne Tempo ebenfalls null', async () => {
+		const { vorlageFuerFortbewegung } = await import('../../shared/wetter-tab/vorlageFortbewegung.ts');
+		assert.equal(vorlageFuerFortbewegung({ fortbewegung: 'rad', grundtempo_kmh: 15 }, { 'alpen-trekking': {} }), null);
+		assert.equal(vorlageFuerFortbewegung({ fortbewegung: 'rad', grundtempo_kmh: 15 }, { radtour: {} }), 'radtour');
+		assert.equal(vorlageFuerFortbewegung(undefined, { radtour: {} }), null);
+	});
+});
+
+describe('AC-3 (Adversary): Bearbeiten eines Trips mit Rad ohne gespeicherte Ampel', () => {
+	test('Vorlage wird nicht auf Radtour umgestellt, Öffnen schreibt nichts', async () => {
+		const doc = tripMitRad();
+		delete doc.display_config.ampel;
+		server.seed(P.TRIP_ID, doc);
+		await api.get(P.TRIP_PFAD);
+		const ctl = P.erstelleController();
+		const inst = await P.bauen(P.DATEI.wetter, { ...P.LAUFZEIT, context: 'route', trip: doc, createMode: false, saveController: ctl });
+		await P.mitAntworten(daten(), () => inst.u.laden());
+		const vorher = inst.u.stand.vorlageId;
+		for (const e of effekteVon(inst.ast, inst.quelle, inst.u)) e();
+		assert.notEqual(inst.u.stand.vorlageId, 'radtour');
+		assert.equal(inst.u.stand.vorlageId, vorher);
+		assert.deepEqual(schreibend().map((c) => [c.method, c.path]), []);
+	});
+});

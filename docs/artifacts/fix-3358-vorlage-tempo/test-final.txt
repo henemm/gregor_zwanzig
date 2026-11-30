@@ -1,0 +1,133 @@
+TAP version 13
+# warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+# Subtest: E102: Bearbeiten, die Fortbewegung fasst die gespeicherte Wahl nicht an
+    # Subtest: Bearbeiten, Trip mit tempo Rad: Metrikwahl bleibt, Öffnen löst keinen PUT aus
+    ok 1 - Bearbeiten, Trip mit tempo Rad: Metrikwahl bleibt, Öffnen löst keinen PUT aus
+      ---
+      duration_ms: 843.628144
+      type: 'test'
+      ...
+    # Subtest: Gegenprobe E102: eine andere Änderung danach speichert Vorlage und Metrikwahl unverändert mit
+    ok 2 - Gegenprobe E102: eine andere Änderung danach speichert Vorlage und Metrikwahl unverändert mit
+      ---
+      duration_ms: 93.29618
+      type: 'test'
+      ...
+    1..2
+ok 1 - E102: Bearbeiten, die Fortbewegung fasst die gespeicherte Wahl nicht an
+  ---
+  duration_ms: 937.601903
+  type: 'suite'
+  ...
+# Subtest: E101, E103 bis E105: Anlegen, die Vorlage folgt der Fortbewegung
+    # Subtest: Anlegen: Fortbewegung fuss ⇒ Vorlage alpen-trekking; ungesicherte Wahl bleibt
+    ok 1 - Anlegen: Fortbewegung fuss ⇒ Vorlage alpen-trekking; ungesicherte Wahl bleibt
+      ---
+      duration_ms: 31.564952
+      type: 'test'
+      ...
+    # Subtest: Anlegen: Fortbewegung rad ⇒ Vorlage radtour; ungesicherte Wahl bleibt
+    ok 2 - Anlegen: Fortbewegung rad ⇒ Vorlage radtour; ungesicherte Wahl bleibt
+      ---
+      duration_ms: 55.498935
+      type: 'test'
+      ...
+    # Subtest: Anlegen: Fortbewegung mtb ⇒ Vorlage radtour; ungesicherte Wahl bleibt
+    ok 3 - Anlegen: Fortbewegung mtb ⇒ Vorlage radtour; ungesicherte Wahl bleibt
+      ---
+      duration_ms: 56.483711
+      type: 'test'
+      ...
+    # Subtest: Anlegen: Fortbewegung ski ⇒ Vorlage skitouren; ungesicherte Wahl bleibt
+    ok 4 - Anlegen: Fortbewegung ski ⇒ Vorlage skitouren; ungesicherte Wahl bleibt
+      ---
+      duration_ms: 36.709063
+      type: 'test'
+      ...
+    1..4
+ok 2 - E101, E103 bis E105: Anlegen, die Vorlage folgt der Fortbewegung
+  ---
+  duration_ms: 180.756982
+  type: 'suite'
+  ...
+# warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+# Subtest: AC-2: eigene Wahl bleibt beim Wechsel der Fortbewegung
+    # Subtest: selbst gewählte Vorlage bleibt, auch wenn danach MTB gewählt wird
+    ok 1 - selbst gewählte Vorlage bleibt, auch wenn danach MTB gewählt wird
+      ---
+      duration_ms: 789.771835
+      type: 'test'
+      ...
+    # Subtest: entfernte Metrik bleibt entfernt, Wechsel auf Ski ändert nichts
+    ok 2 - entfernte Metrik bleibt entfernt, Wechsel auf Ski ändert nichts
+      ---
+      duration_ms: 51.212221
+      type: 'test'
+      ...
+    1..2
+ok 3 - AC-2: eigene Wahl bleibt beim Wechsel der Fortbewegung
+  ---
+  duration_ms: 841.664558
+  type: 'suite'
+  ...
+# Subtest: AC-4: Neuaufbau mit gemeldeter Ampel überschreibt die Vorlage nicht
+    # Subtest: Trip trägt schon eine Ampel (Vorlage skitouren), Fortbewegung Rad ändert sie nicht
+    ok 1 - Trip trägt schon eine Ampel (Vorlage skitouren), Fortbewegung Rad ändert sie nicht
+      ---
+      duration_ms: 52.508329
+      type: 'test'
+      ...
+    1..1
+ok 4 - AC-4: Neuaufbau mit gemeldeter Ampel überschreibt die Vorlage nicht
+  ---
+  duration_ms: 52.739767
+  type: 'suite'
+  ...
+# Subtest: AC-1 (Adversary): ohne eigene Handlung folgt die Vorlage auch einem zweiten Wechsel
+    # Subtest: zu Fuß -> Rad -> Ski: jede Wahl setzt die Vorlage, der Anlege-POST trägt die letzte
+    ok 1 - zu Fuß -> Rad -> Ski: jede Wahl setzt die Vorlage, der Anlege-POST trägt die letzte
+      ---
+      duration_ms: 41.403516
+      type: 'test'
+      ...
+    1..1
+ok 5 - AC-1 (Adversary): ohne eigene Handlung folgt die Vorlage auch einem zweiten Wechsel
+  ---
+  duration_ms: 41.531231
+  type: 'suite'
+  ...
+# Subtest: Zuordnung (Adversary): Vorlage fehlt im Katalog
+    # Subtest: vorlageFuerFortbewegung liefert null statt einer unbekannten ID; ohne Tempo ebenfalls null
+    ok 1 - vorlageFuerFortbewegung liefert null statt einer unbekannten ID; ohne Tempo ebenfalls null
+      ---
+      duration_ms: 0.504256
+      type: 'test'
+      ...
+    1..1
+ok 6 - Zuordnung (Adversary): Vorlage fehlt im Katalog
+  ---
+  duration_ms: 0.753856
+  type: 'suite'
+  ...
+# Subtest: AC-3 (Adversary): Bearbeiten eines Trips mit Rad ohne gespeicherte Ampel
+    # Subtest: Vorlage wird nicht auf Radtour umgestellt, Öffnen schreibt nichts
+    ok 1 - Vorlage wird nicht auf Radtour umgestellt, Öffnen schreibt nichts
+      ---
+      duration_ms: 353.708547
+      type: 'test'
+      ...
+    1..1
+ok 7 - AC-3 (Adversary): Bearbeiten eines Trips mit Rad ohne gespeicherte Ampel
+  ---
+  duration_ms: 353.864752
+  type: 'suite'
+  ...
+1..7
+# tests 12
+# suites 7
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1976.061494
