@@ -638,6 +638,36 @@ python3 .claude/hooks/kanal_validator.py --kanal sms|premium_sms --konfig TRIP.j
 - **Log:** jeder Lauf schreibt `*_kanal_validation.yaml` über `_validator_log`
   (Standard `.claude/workflows/_log/` des geteilten Repos).
 - **Staging-Lauf:** `python3 .claude/tools/staging_kanal_pruefen.py --kanal beide --lang de|en`
+
+### Orts-Vergleich (seit #3572, S2 von Epic #3090)
+
+`--kontext auto|trip|orte` (Standard `auto`: Orte an `location_ids` oder `kind` der Konfiguration,
+sonst Trip). Konfiguration ist das gespeicherte Compare-Preset.
+
+- **Soll** (`_soll_aus_konfiguration.orte_sms_soll`) aus dem rohen `placements.rows`, Spalte `sms`:
+  Zeile gewählt, wenn `places.sms` nicht `false` ist und ihre Metrik in `active_metrics` steht, in
+  Tabellenfolge; die SMS hängt nicht am E-Mail-Schalter. Ohne `rows` gilt die Grundauswahl, nie
+  eingestellt die Vergleichstabelle der Mail (`D W R PR TH SU CT UV VS SD NS L G …`, `L` im Bereich
+  von `D`). `N`, `FN`, `TH+:`, `TF` entfallen immer; Wolken stehen immer als Zahl (`CT84@16`, E2
+  #3260), eine Stufe ist ein Verstoß.
+- **Zerlegung** (`_kanal_parser.orte_teile`): Ortsteile `O{n} …`, `O{n} n/a`, ` +k Orte`, `X?` am
+  Ende; je Ortsteil dieselbe Token-Prüfung wie beim Trip.
+- **Geprüft:** Ortsnummern aufsteigend, nie größer als die Zahl der Orte, ohne ` +k Orte`
+  lückenlos; Kürzung Stufe 1 gleich viele Listenzeilen je Ort (Wintersport ausgenommen), vom
+  Listenende, nur bei Platznot; Stufe 2 `k` = Zahl der nicht gezeigten Orte, genau eine Zeile je
+  Ort, entfallene Nummern größer als jede gezeigte Nummer eines Orts ohne Warnung; Stufe 3 null
+  Zeilen nur bei einem Ort oder nur gewarnten Orten; Wintersport ohne Wert (`SD?`) ist ein
+  Verstoß; ` +k Orte` unübersetzt; `X?` genau einmal am Ende; Länge 160 bzw. 153; `...` am Ende ist
+  ein Verstoß.
+- **Premium-SMS (Orte):** keine Neukürzung aus dem SMS-Text (der Renderer rechnet bei 153 aus den
+  vollen Daten neu). Orte-Regeln mit Grenze 153, Ortsnummern Teilmenge der SMS-Ortsnummern, `X?`
+  der SMS fehlt nie; hat die SMS höchstens 153 Zeichen, gleiche Struktur (Orte, Kürzel, Form),
+  abweichende Werte sind nur ein Hinweis.
+- **Staging-Lauf:** `staging_kanal_pruefen.py --kontext trip|orte|beide` (Standard `beide`), ein
+  Wegwerf-Nutzer für Trip und Orte, Vergleiche mit 3 Orten (Stufe 1) und 8 Orten (Stufe 2),
+  Testversand `kind=vergleich`. Amtliche Warnungen und `X?` kommen auf Staging selten vor; fehlen
+  sie im Live-Text, steht die Regel als „nicht vorgekommen“ in der Ausgabe (belegt nur in der
+  Kern-Schicht).
   prüft je Aufruf genau eine Sprache. Deutsch und Englisch sind zwei Aufrufe. Der Lauf
   legt einen Wegwerf-Nutzer mit Trip an, richtet ihn wie der Prüfkonto-Seed ein (Tarif premium,
   Konto-Sprache `language` = `--lang`, bestätigte erfundene SMS-Nummer über den Staging-Code,
