@@ -128,7 +128,7 @@ class CompareWeatherSnapshotService:
             return None
         try:
             return _deserialize_summary(json.loads(path.read_text())["aggregated"])
-        except (json.JSONDecodeError, KeyError, TypeError, ValueError, OSError) as e:
+        except (json.JSONDecodeError, KeyError, TypeError, ValueError, AttributeError, OSError) as e:
             logger.warning(f"Vortag-Stand {path.name} unlesbar (#3342): {e}")
             return None
 

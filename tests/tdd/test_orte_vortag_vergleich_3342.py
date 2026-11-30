@@ -359,3 +359,111 @@ def test_vortag_zeilen_schalter_aus_ignoriert_vorhandenen_vortag():
         opts = resolve_compare_render_options(_preset(schalter=schalter))
         kontext = {"opts": opts, "result": result, "vortag": {lr.location.id: comp}}
         assert len(vortag_zeilen(kontext)) == soll
+
+
+# ---------------------------------------------------------------------------
+# Einzeltests der Fail-soft-Schichten (Nachholen im regulaeren Workflow)
+# ---------------------------------------------------------------------------
+
+
+def test_load_vortag_fehlend_unlesbar_und_ok(caplog):
+    """`load_vortag`: fehlende Datei = None ohne Warnung; unlesbar oder falsche
+    Struktur = None MIT Warnung; intakte Datei = Aggregat."""
+    import logging
+
+    from app.loader import get_data_dir
+    from services.compare_weather_snapshot import CompareWeatherSnapshotService
+    from tests.tdd._einstellung_auslieferung_fixtures import frisches_profil
+
+    uid = frisches_profil()
+    store = CompareWeatherSnapshotService(user_id=uid)
+    summ = _heute("loc-kronplatz")
+    caplog.set_level(logging.WARNING)
+    assert store.load_vortag("abo", "loc-kronplatz", GESTERN) is None
+    assert not caplog.records
+    store.save_vortag("abo", "loc-kronplatz", GESTERN, summ)
+    assert store.load_vortag("abo", "loc-kronplatz", GESTERN) == summ
+    ordner = get_data_dir(uid) / "compare_weather_snapshots"
+    for inhalt in ("{kaputt", "{}", '{"aggregated": 5}'):
+        (ordner / f"abo__loc-kronplatz__vortag_{GESTERN}.json").write_text(inhalt)
+        caplog.clear()
+        assert store.load_vortag("abo", "loc-kronplatz", GESTERN) is None, inhalt
+        assert any("unlesbar" in r.getMessage() for r in caplog.records), inhalt
+
+
+def test_zustellung_laeuft_weiter_wenn_speichern_fuer_einen_ort_scheitert(monkeypatch, caplog):
+    """F001: Schreibfehler (echt: an der Zieldatei eines Ortes steht ein Verzeichnis)
+    verhindert weder Zustellung noch Speichern der uebrigen Orte noch den Δ-Anker."""
+    import logging
+
+    def vorher(u):
+        from app.loader import get_data_dir
+        d = get_data_dir(u) / "compare_weather_snapshots"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"orte-vortag__loc-sulden__vortag_{ZIELTAG}.json").mkdir()
+    caplog.set_level(logging.WARNING)
+    uid, mail, _, _ = _senden(monkeypatch, _preset(), vorher=vorher)
+    assert mail["body"]
+    namen = _dateien(uid, "orte-vortag")
+    assert f"orte-vortag__loc-kronplatz__vortag_{ZIELTAG}.json" in namen
+    assert f"orte-vortag__loc-ahrntal__vortag_{ZIELTAG}.json" in namen
+    assert any("Failed to save vortag" in r.getMessage() for r in caplog.records)
+
+
+def test_vortag_speichern_fail_soft_und_error_ort(caplog):
+    """F001/F002: `compare_vortag_speichern` schluckt jede Ausnahme je Ort (auch
+    Nicht-OSError), Ort mit `error` bekommt keine Datei, uebrige Orte werden gespeichert;
+    `_prune_vortag` mit unlesbarem Datum wirft nicht."""
+    import logging
+    from types import SimpleNamespace
+
+    from services.compare_briefing_aufbau import compare_vortag_speichern
+    from tests.tdd._einstellung_auslieferung_fixtures import frisches_profil
+
+    uid = frisches_profil()
+    je_ort = _ergebnis_je_ort()
+    gut = je_ort["loc-kronplatz"]
+    fehler = dataclasses.replace(je_ort["loc-sulden"], error="Abruf kaputt")
+    kaputt = SimpleNamespace(error=None, hourly_data=[object()], location=SimpleNamespace(id="loc-kaputt"))
+    caplog.set_level(logging.WARNING)
+    compare_vortag_speichern({"id": "abo"}, SimpleNamespace(locations=[fehler, kaputt, gut]), ZIELTAG, uid)
+    assert _dateien(uid, "abo") == [f"abo__{gut.location.id}__vortag_{ZIELTAG}.json"]
+    assert any("loc-kaputt" in r.getMessage() for r in caplog.records)
+    # F002: Aufraeumen mit unmoeglichem Datum im Dateinamen
+    from app.loader import get_data_dir
+    from services.compare_weather_snapshot import CompareWeatherSnapshotService
+    (get_data_dir(uid) / "compare_weather_snapshots" / "abo__x__vortag_9999-99-99.json").write_text("{}")
+    caplog.clear()
+    CompareWeatherSnapshotService(user_id=uid).save_vortag("abo", gut.location.id, ZIELTAG, _heute("loc-kronplatz"))
+    assert any("Aufraeumen" in r.getMessage() for r in caplog.records)
+
+
+def test_compare_vortag_laden_fail_soft_je_ort(caplog):
+    """`compare_vortag_laden`: Ort mit Fehler, ohne Stundenwerte, ohne Vortag-Stand
+    oder mit Ausnahme faellt einzeln weg; die uebrigen Orte behalten ihren Vergleich."""
+    import logging
+    from types import SimpleNamespace
+
+    from services.compare_briefing_aufbau import compare_vortag_laden
+    from services.compare_weather_snapshot import CompareWeatherSnapshotService
+    from services.weather_metrics import summarize_points
+    from tests.tdd._einstellung_auslieferung_fixtures import frisches_profil
+
+    uid = frisches_profil()
+    je_ort = _ergebnis_je_ort()
+    gut, gut2 = je_ort["loc-kronplatz"], je_ort["loc-ahrntal"]
+    store = CompareWeatherSnapshotService(user_id=uid)
+    for lr in (gut, gut2):  # Orts-Kennungen des Ergebnisses (Fixture: golden-N)
+        h = summarize_points(lr.hourly_data)
+        store.save_vortag("abo", lr.location.id, GESTERN, dataclasses.replace(h, temp_max_c=h.temp_max_c - 6))
+    fehler = dataclasses.replace(je_ort["loc-sulden"], error="Abruf kaputt")
+    leer = dataclasses.replace(je_ort["loc-sulden"], hourly_data=[])
+    ohne_stand = je_ort["loc-sulden"]
+    kaputt = SimpleNamespace(error=None, hourly_data=[object()], location=SimpleNamespace(id="loc-kaputt"))
+    result = SimpleNamespace(locations=[fehler, leer, ohne_stand, kaputt, gut, gut2])
+    caplog.set_level(logging.WARNING)
+    out = compare_vortag_laden({"id": "abo"}, result, ZIELTAG, uid)
+    assert sorted(out) == sorted([gut.location.id, gut2.location.id])
+    assert any("loc-kaputt" in r.getMessage() for r in caplog.records)
+    assert compare_vortag_laden({"id": "abo"}, SimpleNamespace(locations=[]), ZIELTAG, uid) == {}
+    assert compare_vortag_laden({"id": "abo"}, SimpleNamespace(), ZIELTAG, uid) == {}
