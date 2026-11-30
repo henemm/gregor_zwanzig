@@ -5,7 +5,7 @@ import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { api } from '../api.ts';
-import { clearEtagRegistry } from '../etagRegistry.ts';
+import { clearEtagRegistry, hatOffeneSchreibvorgaenge } from '../etagRegistry.ts';
 import { createFakeTripServer, type FakeTripServer } from './fakeTripServer.ts';
 import * as P from '../components/trip-detail/__tests__/tripMehrreiterPruefstand.ts';
 
@@ -50,4 +50,29 @@ test('Trip eines zweiten Nutzers wartet nicht auf den Flush und bleibt unberuehr
 	assert.ok(b.startedAt < a.finishedAt, 'fremder Trip wurde aufgehalten');
 	assert.equal(server.stand(TRIP_B).name, 'Trip von B');
 	assert.equal(server.stand(TRIP_B).activity, 'skitour');
+});
+
+test('AC-2: Flush ohne offene Schreibvorgaenge laeuft ungereiht, die Schlange ist danach leer', async () => {
+	assert.equal(hatOffeneSchreibvorgaenge(P.TRIP_ID), false);
+	await api.put(P.TRIP_PFAD, { name: 'nur Flush' }, { keepalive: true });
+	assert.equal(hatOffeneSchreibvorgaenge(P.TRIP_ID), false, 'Barriere haengt ohne offenen Vorgang');
+	await api.put(P.TRIP_PFAD, { activity: 'mtb' });
+	await warte(0);
+	assert.equal(hatOffeneSchreibvorgaenge(P.TRIP_ID), false, 'Schlange wird nach Ende nicht aufgeraeumt');
+});
+
+test('gescheiterter Flush (Netzfehler) blockiert die Kette nicht', async () => {
+	const eins = api.put(P.TRIP_PFAD, { activity: 'mtb' });
+	await warte(5);
+	const echt = globalThis.fetch;
+	(globalThis as { fetch: unknown }).fetch = async (input: unknown, init?: RequestInit) => {
+		if (init?.keepalive) throw new TypeError('Failed to fetch');
+		return echt(input as never, init);
+	};
+	const flush = api.put(P.TRIP_PFAD, { name: 'beim Verlassen' }, { keepalive: true }).catch(() => 'abgelehnt');
+	await eins.catch(() => undefined);
+	await flush;
+	// die Kette ist frei: ein weiterer Vorgang kommt zu einer Antwort (200 oder 412), haengt nicht
+	const antwort = await Promise.race([api.put(P.TRIP_PFAD, { activity: 'skitour' }).then(() => 'ok', () => 'ok'), warte(2000).then(() => 'haengt')]);
+	assert.equal(antwort, 'ok');
 });
