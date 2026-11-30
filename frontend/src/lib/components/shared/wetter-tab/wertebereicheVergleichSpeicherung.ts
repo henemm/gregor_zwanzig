@@ -40,14 +40,14 @@ function felder(ws: WertebereicheZustand): Record<string, unknown> {
  *  löst Svelte-$state-Proxies auf). `activeMetricKeys` materialisiert (#1366). */
 export function corridorSnapshotAus(ws: WertebereicheZustand): CorridorSnapshot {
 	const f = felder(ws);
-	return JSON.parse(
+	return merkeRoh(f, JSON.parse(
 		JSON.stringify({
 			corridors: f.corridors ?? [],
 			idealRanges: f.idealRanges ?? {},
 			activeMetricKeys: materializeActiveMetricKeys((f.activeMetricKeys as string[] | null | undefined) ?? null),
 			metricAlertLevels: f.metricAlertLevels ?? {}
 		})
-	) as CorridorSnapshot;
+	) as CorridorSnapshot);
 }
 
 /**
@@ -115,7 +115,7 @@ export function rollbackCorridorSnapshot(
 	const aktuell = corridorSnapshotAus(ws);
 	for (const field of ['corridors', 'idealRanges', 'activeMetricKeys', 'metricAlertLevels'] as const) {
 		if (JSON.stringify(aktuell[field]) === JSON.stringify(attempted[field])) {
-			target[field] = before[field];
+			target[field] = field === 'activeMetricKeys' && rohAuswahl.has(before) ? rohAuswahl.get(before) : before[field];
 		}
 	}
 }
@@ -265,4 +265,12 @@ export async function sichereSelbstSpeichererVorReiterwechsel(
 	if (!SELBST_SPEICHERNDE_VERGLEICH_REITER.includes(aktiverReiter)) return;
 	if (zielReiter === aktiverReiter || !saveController) return;
 	await saveController.flush();
+}
+
+// #3067: Rohwert der Metrik-Auswahl je Schnappschuss (`null` = „nie eingestellt"), nur für den
+// Rollback. Bewusst NICHT im Schnappschuss selbst: Änderungsvergleich und Nutzlast bleiben gleich.
+const rohAuswahl = new WeakMap<CorridorSnapshot, unknown>();
+function merkeRoh(f: Record<string, unknown>, snap: CorridorSnapshot): CorridorSnapshot {
+	rohAuswahl.set(snap, Array.isArray(f.activeMetricKeys) ? [...(f.activeMetricKeys as string[])] : null);
+	return snap;
 }
