@@ -1,3 +1,9 @@
+---
+spec_file: docs/specs/modules/fix_3381_verlassen_flush_reihenfolge.md
+spec_sha256: a60d66b453d188611d81a1d9a7ceadd5ed8e32a454be2bf711b8bee1ac1a95d2
+spec_frozen_sha256: 27825e8f07c5dfb1e4c02f9295bcaa8ca75e3a573978d1a88e81521c7ced390d
+---
+
 # PO-Briefing: fix-3381-verlassen-flush-reihenfolge
 
 - **Spec:** docs/specs/modules/fix_3381_verlassen_flush_reihenfolge.md
