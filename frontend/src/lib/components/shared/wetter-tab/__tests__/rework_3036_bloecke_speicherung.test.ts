@@ -34,7 +34,7 @@ describe('#3020 R1 (G10): Startwert bei gespeichertem null', () => {
 	// Der Renderer wertet None als aus (resolve_report_render_options), die Antwort reicht null durch
 	// (placements_view_service.py) — die Karte muss dasselbe zeigen (#3047 AC-26 E8).
 	const FELDER_NULL = ['show_stage_stats', 'show_yesterday_comparison', 'show_night_block', ...NEU] as const;
-	test('gespeichertes null gilt als aus, wie in der Mail', { todo: 'Fehler #3362: felderAusAntwort liest null als an' }, () => {
+	test('gespeichertes null gilt als aus, wie in der Mail', () => {
 		const f = felderAusAntwort({ blocks: { ...BLOCKS, ...Object.fromEntries(FELDER_NULL.map((k) => [k, null])) } } as J) as J;
 		assert.deepEqual(
 			Object.fromEntries(FELDER_NULL.map((k) => [k, f[k]])),
