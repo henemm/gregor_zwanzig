@@ -113,6 +113,10 @@ class GateResult(NamedTuple):
     # Mengen-Durchbruch (#2065) gegen einen Radar-Alarm DESSELBEN Ereignisses.
     # `allowed` bleibt davon unberuehrt.
     ist_mengen_verschaerfung: bool = False
+    # Issue #2851: additiv, defaultet. Schluessel des Registereintrags, der
+    # die Meldung als Duplikat unterdrueckt hat -- der Aufrufer schreibt ihn
+    # damit ueber `touch_event_identity()` fort. Bei Freigabe `None`.
+    match_key: Optional[str] = None
 
 
 _ALLOWED = GateResult(True, None)
@@ -624,6 +628,7 @@ def _times_overlap(
     window_start: Optional[datetime],
     window_end: Optional[datetime],
     cooldown_minutes: Optional[int],
+    entry_last_seen_at: Optional[datetime] = None,
 ) -> bool:
     """T4 — drei Vergleichsfaelle (Spec Implementation Details).
 
@@ -635,12 +640,17 @@ def _times_overlap(
     `official_alert_revision_verdict()`.
 
     Fehlt einer Seite jeder vergleichbare Zeitbezug -> kein Match, fail-soft
-    (AC-7)."""
+    (AC-7).
+
+    Issue #2851: Punkt gegen Punkt misst gegen den spaeteren von `point_at`
+    und dem fortgeschriebenen `last_seen_at` (fehlt es -> `point_at`,
+    fail-soft). Die Intervall-Faelle bleiben unberuehrt."""
     if entry_point_at is not None and point_at is not None:
         limit_min = (
             cooldown_minutes if cooldown_minutes is not None else NOWCAST_HORIZON_MIN
         )
-        return abs((point_at - entry_point_at).total_seconds()) <= limit_min * 60
+        anchor = max(entry_point_at, entry_last_seen_at or entry_point_at)
+        return abs((point_at - anchor).total_seconds()) <= limit_min * 60
 
     if entry_point_at is not None:
         entry_start = entry_point_at - timedelta(minutes=NOWCAST_HORIZON_MIN)
@@ -703,17 +713,32 @@ def _find_matching_entry(
             entry_point_at = _parse_event_ts(entry.get("point_at"))
             entry_window_start = _parse_event_ts(entry.get("window_start"))
             entry_window_end = _parse_event_ts(entry.get("window_end"))
+            # Issue #2851: der Anker gilt nur fuer Radar-Eintraege.
+            entry_last_seen_at = (
+                _parse_event_ts(entry.get("last_seen_at"))
+                if _entry_source(entry) == "nowcast" else None
+            )
             if not _times_overlap(
                 entry_point_at, entry_window_start, entry_window_end,
                 point_at, window_start, window_end, cooldown_minutes,
+                entry_last_seen_at,
             ):
                 continue
 
             severity = entry["severity"]
-            covered_until = _covered_until(entry_point_at, entry_window_end)
+            # Issue #2851: das abgedeckte Ende folgt dem fortgeschriebenen
+            # Anker -- sonst liesse die V1-Ausnahme jeden Lauf > 180 Min nach
+            # `point_at` als "wesentlich mehr" durch. Ohne `last_seen_at`
+            # bit-identisch zu bisher.
+            anchor_at = (
+                max(entry_point_at, entry_last_seen_at or entry_point_at)
+                if entry_point_at is not None else None
+            )
+            covered_until = _covered_until(anchor_at, entry_window_end)
             if covered_until is None:
                 continue
             candidates.append({
+                "key": key,
                 "severity": severity,
                 "covered_until": covered_until,
                 # Issue #2018: Quelle und Meldezeitpunkt tragen den Bezug des
@@ -866,7 +891,33 @@ def check_event_identity_gate(
         "Ereignis-Identitaet unterdrueckt (%s) fuer %s/%s", hazard_class,
         entity_id, user_id,
     )
-    return GateResult(False, alert_log.REASON_EVENT_DUPLICATE)
+    return GateResult(False, alert_log.REASON_EVENT_DUPLICATE, match_key=match["key"])
+
+
+def touch_event_identity(*, user_id: str, entity_id: str, key: str, now: datetime) -> None:
+    """Issue #2851: schreibt den Anker eines bestehenden RADAR-Eintrags fort
+    (`last_seen_at`), aufgerufen NACH einer Unterdrueckung als Duplikat.
+    Read-Modify-Write mit Merge; nur vorwaerts; `point_at`, `reported_at`,
+    `severity` bleiben unberuehrt. Fehlender, amtlicher oder Abweichungs-
+    Eintrag -> kein Schreibzugriff. Jeder Fehler wird geloggt, nie geworfen
+    -- der Lauf (und ein faelliger Alarm) bleibt unbeeintraechtigt."""
+    try:
+        service = AlertStateService(user_id=user_id)
+        state = service.load(entity_id)
+        entry = state.get(key)
+        if not isinstance(entry, dict) or _entry_source(entry) != "nowcast":
+            return
+        bisher = _parse_event_ts(entry.get("last_seen_at"))
+        if bisher is not None and now <= bisher:
+            return
+        entry["last_seen_at"] = now.isoformat()
+        service.save(entity_id, state)
+    except Exception as e:
+        logger.error(
+            "Ereignis-Anker fuer %s/%s nicht fortgeschrieben (%s) -- "  # i18n-log
+            "der Lauf geht weiter (Issue #2851).",
+            entity_id, key, e,
+        )
 
 
 def record_event_identity(

@@ -36,6 +36,7 @@ from services.alert_gate import (
     record_event_identity,
     record_nowcast_sent,
     resolve_hazard_class,
+    touch_event_identity,
 )
 from services.deviation_alert_engine import DeviationAlertEngine
 from services.notification_service import (
@@ -2847,6 +2848,19 @@ class TripAlertService:
                     logger.debug(
                         f"Radar alert suppressed ({_identity_gate.reason}) for trip {trip.id}"
                     )
+                    # Issue #2851: Anker des andauernden Ereignisses fortschreiben.
+                    if (_identity_gate.reason == alert_log.REASON_EVENT_DUPLICATE
+                            and _identity_gate.match_key):
+                        try:
+                            touch_event_identity(
+                                user_id=self._user_id, entity_id=trip.id,
+                                key=_identity_gate.match_key, now=now_utc,
+                            )
+                        except Exception as e:
+                            logger.error(
+                                "Radar alert: Ereignis-Anker fuer Trip %s nicht "  # i18n-log
+                                "fortgeschrieben (%s).", trip.id, e,
+                            )
                     try:
                         alert_log.append_suppressed_entry(
                             self._user_id, entity_id=trip.id, entity_type="trip",

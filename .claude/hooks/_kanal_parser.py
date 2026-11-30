@@ -16,6 +16,12 @@ Orakel importiert sie seither von hier (eine Quelle), damit der
 Kanal-Validator (``kanal_validator.py``) sie nutzen kann, ohne dass ein Hook
 aus ``tests/`` importiert. Das Verhalten beider Funktionen ist unveraendert.
 
+#3573 (S3): ``parse_telegram_rich`` (Telegram-Tabellenkopf der ausfuehrlichen
+Briefing-Bubbles) und seine Zellhelfer wohnen ebenfalls hier; das Orakel
+importiert sie. Dazu das Handregister der Telegram-Kuerzel
+(``TELEGRAM_KUERZEL``, ``compact_label`` je Groesse) und die Groessen mit zwei
+Telegram-Formen -- Drift-Waechter wie fuer das SMS-Register.
+
 Neu fuer den Validator: ``sms_tokens`` ordnet JEDES Token einer Art zu
 (Metrik, amtliche Warnung, ``X?``, Debug, Vigilance, Brand, Kopf, unbekannt)
 -- ein Token, das keiner Art entspricht (z. B. ein uebersetztes Kuerzel),
@@ -223,3 +229,274 @@ def sms_tokens(text: str) -> list[dict]:
                     break
             ergebnis.append(eintrag)
     return ergebnis
+
+
+# ---------------------------------------------------------------------------
+# Orte-SMS (#3572, S2 von Epic #3090; sms_format.md §5b/§6)
+# ---------------------------------------------------------------------------
+
+#: Ortskennung ``O{n}`` (Stelle in ``location_ids``, aendert sich beim Kuerzen nie).
+_ORTS_KOPF = re.compile(r"O(\d+)")
+#: Orts-Ueberlauf `` +k Orte`` (fester Text ohne Uebersetzung) am Ende.
+_WEITERE_ORTE = re.compile(r" \+(\d+) Orte$")
+
+
+def orte_teile(text: str) -> dict:
+    """Zerlegt eine Orte-SMS in Ortsteile ``O{n} ...``.
+
+    ``{"teile": [{"nummer", "text", "na"}], "weitere": k|None, "x": bool}``.
+    ``x``: der Text endet auf `` X?`` (genau eines wird abgetrennt);
+    ``weitere``: ``k`` aus `` +k Orte`` direkt davor. Jeder Ortsteil beginnt
+    mit seiner Kennung, ``sms_tokens`` darauf liefert sie als Kopf. Woerter vor
+    der ersten Kennung bilden einen Teil mit ``nummer`` ``None``. Der Trip-Pfad
+    (``sms_tokens``) bleibt davon unberuehrt."""
+    rest = text.strip()
+    x = rest == "X?" or rest.endswith(" X?")
+    if x:
+        rest = rest[:-2].rstrip()
+    weitere = None
+    treffer = _WEITERE_ORTE.search(rest)
+    if treffer:
+        weitere = int(treffer.group(1))
+        rest = rest[:treffer.start()]
+    gruppen: list[tuple[int | None, list[str]]] = []
+    for wort in [w for w in rest.split(" ") if w != ""]:
+        kopf = _ORTS_KOPF.fullmatch(wort)
+        if kopf or not gruppen:
+            gruppen.append((int(kopf.group(1)) if kopf else None, [wort]))
+        else:
+            gruppen[-1][1].append(wort)
+    teile = [{"nummer": nummer, "text": " ".join(woerter),
+              "na": nummer is not None and woerter[1:] == ["n/a"]}
+             for nummer, woerter in gruppen]
+    return {"teile": teile, "weitere": weitere, "x": x}
+
+
+# ---------------------------------------------------------------------------
+# Telegram, ausfuehrlicher Stil (#3573, S3 von Epic #3090)
+# ---------------------------------------------------------------------------
+
+#: metric_id -> Kompaktkuerzel der Telegram-Kurzuebersicht und des Tabellenkopfs
+#: (``compact_label``). Von Hand, nicht aus ``app.metric_catalog`` importiert
+#: (ADR-0127); Drift-Waechter ``tests/test_kanal_parser_register_drift.py``.
+TELEGRAM_KUERZEL: dict[str, str] = {
+    "temperature": "T", "temperature_cold": "TN", "temperature_night": "N",
+    "temperature_day_low": "L", "temperature_day_high": "D", "wind_chill": "TF",
+    "wind_chill_night": "FN", "wind_chill_day_low": "FL", "wind_chill_day_high": "FD",
+    "humidity": "HU", "dewpoint": "DP", "wind": "W", "gust": "G", "wind_direction": "WD",
+    "precipitation": "R", "rain_probability": "PR", "confidence": "Conf", "thunder": "TH",
+    "cape": "CP", "snowfall_limit": "SL", "precip_type": "PT", "cloud_total": "CT",
+    "cloud_low": "CL", "cloud_mid": "CM", "cloud_high": "CH", "visibility": "VS",
+    "sunshine": "SU", "uv_index": "UV", "pressure": "HP", "freezing_level": "FZ",
+    "snow_depth": "SD", "fresh_snow": "NS24+",
+}
+
+#: Groessen mit zwei Telegram-Formen (Roh = Zahl, Einfach = Wort/Symbol/Kompass).
+#: Von Hand (``STELLEN_ZWEI_FORMEN``, Stelle ``telegram``).
+TELEGRAM_ZWEI_FORMEN: frozenset[str] = frozenset({
+    "wind", "gust", "precipitation", "rain_probability", "cloud_total", "cloud_low",
+    "cloud_mid", "cloud_high", "sunshine", "wind_direction",
+})
+
+#: Davon die Groessen, deren Katalog-Standard Einfach ist (ohne gespeicherte Wahl).
+TELEGRAM_STANDARD_EINFACH: frozenset[str] = frozenset({
+    "cloud_total", "cloud_low", "cloud_mid", "cloud_high", "sunshine", "wind_direction",
+})
+
+#: Spalten der Telegram-Segment-Tabelle ohne die Zeitspalte (Gesamtlimit 8).
+TELEGRAM_TABELLEN_SPALTEN = 7
+
+_COMPACT_LABEL_ZU_ID: dict[str, str] = {lbl: mid for mid, lbl in TELEGRAM_KUERZEL.items()}
+
+_PLATZHALTER = {"-", "–", "?", ""}
+#: Himmelsrichtungs-Kuerzel (EN und DE) -- narrow.py haengt sie an den Windwert
+#: an ("20 W"), wenn wind_direction im Skalenmodus gemeinsam mit wind aktiv ist.
+_HIMMELSRICHTUNGEN = {"N", "NE", "E", "SE", "S", "SW", "W", "NW", "NO", "O", "SO"}
+
+
+def _zell_modus(wert: str) -> Optional[str]:
+    """"raw" | "friendly" | None (Platzhalter/Null-Form -- kein Modus ablesbar)."""
+    if wert in _PLATZHALTER:
+        return None
+    return "raw" if _ist_numerisch(wert) else "friendly"
+
+
+def _hat_richtungs_suffix(wert: str) -> bool:
+    """Endet die Zelle auf ein Himmelsrichtungs-Kuerzel ("20 W")?"""
+    teile = wert.split()
+    return len(teile) == 2 and teile[1] in _HIMMELSRICHTUNGEN
+
+
+def _tabellen_tokens_mit_richtungs_merge(zeile: str, spaltenzahl: int) -> list[str]:
+    """``zeile.split()``, mit Ruecklauf fuer die Windrichtungs-Verschmelzung
+    (narrow.py: Windwert + Himmelsrichtung landen als EINE Zelle mit
+    innerem Leerzeichen, z.B. "20 W"). Nur wenn genau EIN Token zu viel da
+    ist UND eines davon ein Himmelsrichtungs-Kuerzel ist, wird es an das
+    VORANGEHENDE Token zurueckgehaengt."""
+    tokens = zeile.split()
+    if len(tokens) == spaltenzahl:
+        return tokens
+    if len(tokens) == spaltenzahl + 1:
+        for i, tok in enumerate(tokens):
+            if tok in _HIMMELSRICHTUNGEN and i > 0:
+                merged = tokens[:i - 1] + [f"{tokens[i-1]} {tok}"] + tokens[i + 1:]
+                if len(merged) == spaltenzahl:
+                    return merged
+    return tokens
+
+
+def parse_telegram_rich(bodies: list[str]) -> tuple[list[str], dict[str, Optional[str]]]:
+    """Sucht ueber ALLE Bubble-Texte den Tabellenkopf (Zeile beginnend mit
+    "Zt ") des ERSTEN Segments -- ignoriert Kurzuebersicht/Fusszeile/Nacht/
+    Ausblick.
+
+    B5-Regel: eine Spalte, deren gesamte gesampelte Zelle ein Platzhalter ist
+    (Geisterspalte), zaehlt NICHT als "erscheint" -- ihr Kuerzel wird aus der
+    ID-Liste entfernt (sie bleibt dadurch automatisch ohne Reihenfolge-/
+    Roh-Einfach-Zelle, s. Matrix-Regel "nur bei beidseitiger Praesenz").
+    """
+    for body in bodies:
+        zeilen = body.splitlines()
+        for i, zeile in enumerate(zeilen):
+            if zeile.startswith("Zt "):
+                kopf = zeile.split()
+                daten = _tabellen_tokens_mit_richtungs_merge(zeilen[i + 1], len(kopf))
+                assert len(kopf) == len(daten), (
+                    f"Telegram-Tabellenkopf/-zeile passen nicht zusammen: "
+                    f"{kopf!r} vs {daten!r}"
+                )
+                ids, modi = [], {}
+                for label, wert in zip(kopf[1:], daten[1:]):
+                    mid = _COMPACT_LABEL_ZU_ID.get(label)
+                    if mid is None:
+                        continue
+                    modus = _zell_modus(wert)
+                    if modus is None:
+                        continue  # Geisterspalte: zaehlt nicht als "erscheint"
+                    ids.append(mid)
+                    modi[mid] = modus
+                    # #2422 S6 (B5): ist die Windrichtung im Skalenmodus in die
+                    # Windzelle verschmolzen ("20 W"), ERSCHEINT sie -- als
+                    # Kompass-Sektor, also "friendly" -- direkt an der Windzelle.
+                    if mid == "wind" and _hat_richtungs_suffix(wert):
+                        ids.append("wind_direction")
+                        modi["wind_direction"] = "friendly"
+                return ids, modi
+    raise AssertionError("Kein Telegram-Tabellenkopf ('Zt ...') in den Bubbles gefunden")
+
+
+def telegram_tabelle(zeilen: list[str]) -> tuple[list[str], list[list[str]]]:
+    """Kopf-Woerter (mit Zeitspalte) und Zellen je Datenzeile einer Telegram-
+    Segment-Tabelle. Die Zellen werden an den Spaltenanfaengen der Kopfzeile
+    geschnitten (der Renderer fuellt jede Zelle mit ``ljust`` auf die Spalten-
+    breite): Zellen mit Leerzeichen ("20 W") bleiben ganz, kein Raten ueber
+    Wortgrenzen."""
+    treffer = list(re.finditer(r"\S+", zeilen[0]))
+    labels = [m.group() for m in treffer]
+    starts = [m.start() for m in treffer]
+    zeilen_zellen = []
+    for zeile in zeilen[1:]:
+        zellen = [zeile[st:(starts[i + 1] if i + 1 < len(starts) else None)].strip()
+                  for i, st in enumerate(starts)]
+        zeilen_zellen.append(zellen)
+    return labels, zeilen_zellen
+
+
+# ---------------------------------------------------------------------------
+# Telegram, Orts-Vergleich (#3574, S4 von Epic #3090)
+# ---------------------------------------------------------------------------
+#: Plaetze je Ort in Zeile 1 der Vergleichsnachricht; ab Platz 8 folgt Zeile 2.
+COMPARE_TELEGRAM_ZELLEN_JE_ORT = 7
+_ZELLTRENNER = " · "
+
+
+def compare_telegram_erwartung(erwartet: Optional[list[str]]) -> tuple[list[str], int]:
+    """(Zellen je Ort, Anzahl verdraengter Groessen). #3047 Runde 7 (PO-Entscheidung
+    2026-11-16, AC-24): nichts faellt weg -- die ersten ``COMPARE_TELEGRAM_ZELLEN_JE_ORT``
+    Zellen stehen in Zeile 1, alle weiteren in Zeile 2 desselben Ortes."""
+    if erwartet is None:
+        return [], 0
+    return list(erwartet), 0
+
+
+def telegram_ortsbloecke(text: str, orte: Optional[list[str]] = None
+                         ) -> tuple[list[str], list[tuple[str, list[str]]]]:
+    """Zerlegt die Vergleichsnachricht: (Kopfzeilen vor dem ersten Ortsblock,
+    [(Ortsname, eingerueckte Zeilen ohne Einrueckung)]). Ein Ortsblock beginnt
+    mit einer Zeile ohne Einrueckung, die in ``orte`` steht bzw. (ohne ``orte``)
+    von einer eingerueckten Zeile gefolgt wird und nicht hinter einer Zeile ohne
+    Einrueckung steht; Zeilen nach einer Leerzeile (Vertretungshinweise) und
+    unaufgerueckte Fortsetzungszeilen eines Warntextes gehoeren zu keinem Ort."""
+    zeilen = text.split("\n")
+    kopf: list[str] = []
+    bloecke: list[tuple[str, list[str]]] = []
+    aktuell: Optional[list[str]] = None
+    for i, zeile in enumerate(zeilen):
+        if zeile.startswith("   ") and aktuell is not None:
+            aktuell.append(zeile.strip())
+            continue
+        if not zeile.strip():
+            aktuell = None
+            continue
+        folgt_eingerueckt = i + 1 < len(zeilen) and zeilen[i + 1].startswith("   ")
+        # Ohne Namen: ein Ortsname steht hinter einer Leerzeile oder einer eingerueckten
+        # Zeile, nie hinter einer Zeile ohne Einrueckung (Fortsetzung eines Warntextes).
+        vorher_frei = i > 0 and (not zeilen[i - 1].strip() or zeilen[i - 1].startswith("   "))
+        ist_ort = (zeile in orte) if orte else (folgt_eingerueckt and vorher_frei)
+        if ist_ort:
+            aktuell = []
+            bloecke.append((zeile, aktuell))
+        elif not bloecke:
+            kopf.append(zeile)
+    return kopf, bloecke
+
+
+def telegram_zellen(zeile: str, labels: list[str]) -> Optional[list[tuple[str, str]]]:
+    """(Beschriftung, Wert) je Zelle einer Werte-Zeile des Ortsblocks, oder
+    ``None``, wenn die Zeile mit keiner bekannten Beschriftung beginnt. Die
+    Zellen sind durch `` · `` getrennt; ein Bruchstueck ohne Beschriftung
+    (``Gewitter mittel · CAPE, Blitzdichte · Hagel: ja``) gehoert zur Zelle davor.
+    Laengste Beschriftung gewinnt (``Wolken tief`` vor ``Wolken``)."""
+    sortiert = sorted(set(labels), key=lambda s: -len(s))
+
+    def beschriftung(teil: str) -> Optional[str]:
+        return next((lbl for lbl in sortiert if teil.startswith(lbl + " ")), None)
+
+    zellen: list[tuple[str, str]] = []
+    for teil in zeile.split(_ZELLTRENNER):
+        lbl = beschriftung(teil)
+        if lbl is not None:
+            zellen.append((lbl, teil[len(lbl) + 1:]))
+        elif zellen:
+            zellen[-1] = (zellen[-1][0], f"{zellen[-1][1]}{_ZELLTRENNER}{teil}")
+        else:
+            return None
+    return zellen
+
+
+def parse_compare_telegram(text: str, orte: list[str],
+                           labels: list[tuple[str, str]]) -> tuple[dict[str, list[str]], Optional[int]]:
+    """Telegram-Vergleichstext -> ({Ort: [Schluessel in Zellenfolge]}, Anzahl im
+    Ueberlauf-Hinweis genannter verdraengter Groessen oder ``None``).
+    ``labels`` = [(Beschriftung, Schluessel)], laengste zuerst."""
+    ergebnis: dict[str, list[str]] = {}
+    hinweis: Optional[int] = None
+    aktuell: Optional[str] = None
+    for zeile in text.splitlines():
+        if zeile in orte:
+            aktuell = zeile
+            ergebnis.setdefault(aktuell, [])
+            continue
+        if aktuell is None or not zeile.startswith("   "):
+            continue
+        inhalt = zeile.strip()
+        m = re.match(r"^… \+(\d+) weitere Wettergrößen", inhalt)
+        if m:
+            hinweis = int(m.group(1))
+            continue
+        for zelle in inhalt.split(_ZELLTRENNER):  # Hinweise ("… +N", "keine Werte") tragen keine Beschriftung
+            for label, key in labels:
+                if zelle.startswith(label + " "):
+                    ergebnis[aktuell].append(key)
+                    break
+    return ergebnis, hinweis

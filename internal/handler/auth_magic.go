@@ -216,7 +216,7 @@ func MagicLinkVerifyHandler(s *store.Store, cfg *config.Config) http.HandlerFunc
 
 		unlock := store.LockEmailAddress(normalizedEmail)
 		defer unlock()
-		userID, ok := resolveMagicLinkAccount(w, r, s, normalizedEmail)
+		userID, ok := resolveMagicLinkAccount(w, r, s, *cfg, normalizedEmail)
 		if !ok {
 			return
 		}
@@ -296,7 +296,7 @@ func claimOTPAttempt(e *otpEntry) bool {
 // resolveMagicLinkAccount maps the proven address to exactly one account
 // (Issue #2147, Spec magic_link_adress_eindeutigkeit.md §4). The caller holds
 // store.LockEmailAddress. Returns false when a response was already written.
-func resolveMagicLinkAccount(w http.ResponseWriter, r *http.Request, s *store.Store, address string) (string, bool) {
+func resolveMagicLinkAccount(w http.ResponseWriter, r *http.Request, s *store.Store, cfg config.Config, address string) (string, bool) {
 	fail := func(status int, code string) (string, bool) {
 		WriteError(w, r, status, code, nil)
 		return "", false
@@ -313,6 +313,7 @@ func resolveMagicLinkAccount(w http.ResponseWriter, r *http.Request, s *store.St
 			log.Printf("magic-link: createMagicLinkUser error: %v", err)
 			return fail(http.StatusInternalServerError, "internal_error")
 		}
+		notifyNewUser(cfg, user, "E-Mail-Code") // Issue #3602: nur Neuanlage
 		return user.ID, true
 	case store.AddressOwned:
 		if owner.EmailVerifiedAt != nil {

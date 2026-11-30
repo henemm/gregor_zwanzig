@@ -390,7 +390,7 @@ def test_ac11_sms_bleibt_ohne_herkunft():
 _SEITENKANAL = re.compile(r"""["']_thunder_signals["']|\bhourly_thunder_signals\b""")
 
 
-def _compare_gewitter_zelle(einfach: bool) -> str:
+def _compare_gewitter_zelle(einfach: bool, *, text: bool = False) -> str:
     """Gewitter-Zelle der HTML-Uebersicht eines echten Ortsvergleichs (Ort mit
     CAPE-getragener Stufe ueber die ECHTE Fusion), Roh oder Einfach ueber
     ``metric_formats`` -- die Form, in der ``channel_layouts["email"]`` beim
@@ -415,10 +415,13 @@ def _compare_gewitter_zelle(einfach: bool) -> str:
         locations=[ort], time_window=(12, 20), target_date=date(2026, 8, 6),
         created_at=datetime(2026, 8, 5, 18, 0),
     )
-    html, _ = render_compare_email(
+    html, klartext = render_compare_email(
         ergebnis, enabled_metrics=["thunder_max"], hourly_enabled=False,
         preset=PRESET_ALLGEMEIN, metric_formats={"thunder_max": einfach},
     )
+    if text:  # #3515: Klartext-Zelle der Uebersicht ("Gewitter: ...")
+        return next(z.split("Gewitter: ", 1)[1] for z in klartext.splitlines()
+                    if "Gewitter: " in z)
     rest = html.split(">Gewitter</td>", 1)[1].split("</tr>", 1)[0]
     zellen = re.findall(r"<td[^>]*>(.*?)</td>", rest, re.S)
     assert len(zellen) == 1, zellen
@@ -440,7 +443,8 @@ def test_ac12_compare_ist_vom_seitenkanal_unberuehrt():
         nicht.
     (b) Verhalten: die Einfach-Zelle (Ampelpunkt aus ``fmt_val``) eines Ortes
         mit CAPE-getragenem Gewitter nennt keine Zutat -- Gegenprobe: die
-        Roh-Zelle desselben Ortes nennt sie (Herkunft der Uebersicht, #1680 S1).
+        Roh-Klartextzelle desselben Ortes nennt sie (Herkunft der Uebersicht,
+        #1680 S1; die Roh-HTML-Zelle ist seit #3515 ebenfalls der Punkt).
     """
     import output.renderers.comparison as comparison_mod
     import output.renderers.email.compare_html as compare_html_mod
@@ -456,8 +460,10 @@ def test_ac12_compare_ist_vom_seitenkanal_unberuehrt():
             f"{name} darf den Trip-Seitenkanal '_thunder_signals' bzw. "
             f"'hourly_thunder_signals' nicht nutzen")
 
-    roh = _compare_gewitter_zelle(einfach=False)
-    assert "CAPE" in roh, f"Gegenprobe: die Roh-Zelle nennt die Zutat: {roh!r}"
+    # #3515: die Roh-HTML-Zelle ist der Ampelpunkt; die Herkunft steht im
+    # Klartext derselben Roh-Mail.
+    roh = _compare_gewitter_zelle(einfach=False, text=True)
+    assert "CAPE" in roh, f"Gegenprobe: die Roh-Klartextzelle nennt die Zutat: {roh!r}"
 
     einfach = _compare_gewitter_zelle(einfach=True)
     assert "border-radius:50%" in einfach, (

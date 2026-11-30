@@ -285,11 +285,14 @@ def _compare_slot(preset: dict, tage_ab_ortstag: int, report_type: str | None,
 def _mark_compare_undelivered(user_id: str, preset_id: str, report_type: str,
                               target_date: date, slot_hour: int | None,
                               retry_of: dict | None = None,
-                              slot_minute: int | None = None) -> None:
+                              slot_minute: int | None = None,
+                              channels: list | None = None) -> None:
     """Vermerkt einen vollstaendig gescheiterten Zeitplan-Versand (AC-1/AC-2).
 
     ``retry_of`` (nur no_weather-Wiederholung, F008): ``created_at`` des
     Originals bleibt, ``attempts`` + 1 -- der Vermerk altert ehrlich (ADR-0018).
+
+    ``channels`` (#3260 S2b2): nur gesetzt, wenn uebergeben (``pb.MAIL_ONLY``).
 
     Nur fuer echte Nutzer -- nie unter einem Rueckfall-Konto. Ein neuer
     Fehlschlag ersetzt den Vermerk desselben ``(preset_id, report_type)``
@@ -312,6 +315,8 @@ def _mark_compare_undelivered(user_id: str, preset_id: str, report_type: str,
     if retry_of is not None:
         marker["created_at"] = retry_of.get("created_at") or marker["created_at"]
         marker["attempts"] = int(retry_of.get("attempts") or 0) + 1
+    if channels is not None:
+        marker["channels"] = channels
     try:
         pb.upsert_entry(pb.pending_path(user_id), lambda e: pb.is_compare_entry(e)
                         and e.get("preset_id") == preset_id
@@ -362,8 +367,9 @@ def _compare_marker_groups(user_id: str) -> dict:
     """Ortsvergleich-Vermerke des Nutzers, gruppiert je ``(preset_id, date)``.
 
     Je Preset und Zieltag wird hoechstens EINMAL nachgeholt (AC-9-Grundsatz:
-    eine Zustellung je Zieltag); Vertreter ist der Vermerk mit der fruehesten
-    ``slot_hour`` (erstes Element jeder Gruppe).
+    eine Zustellung je Zieltag); Vertreter (erstes Element jeder Gruppe) ist
+    ein voller Vermerk vor einem Mail-only-Vermerk (#3260 S2b2: er stellt die
+    Mail mit zu), danach die frueheste ``slot_hour``.
     """
     from services import pending_briefings as pb
 
@@ -371,16 +377,19 @@ def _compare_marker_groups(user_id: str) -> dict:
     for e in pb.entries_matching(pb.pending_path(user_id), pb.is_compare_entry):
         groups.setdefault((e.get("preset_id"), e.get("date")), []).append(e)
     for members in groups.values():
-        members.sort(key=lambda e: e.get("slot_hour") if isinstance(e.get("slot_hour"), int) else 99)
+        members.sort(key=lambda e: (pb.is_mail_only(e), e.get("slot_hour")
+                                    if isinstance(e.get("slot_hour"), int) else 99))
     return groups
 
 
 def _catchup_verdict(preset: dict | None, tag: str, ortstag: date | None,
-                     due_keys: set, slot_ausgang: str | None = None) -> str:
+                     due_keys: set, slot_ausgang: str | None = None,
+                     mail_only: bool = False) -> str:
     """``drop`` (verwerfen ohne Versand), ``wait`` (regulaerer Slot desselben
     Presets mit gleichem Zieltag ist jetzt faellig) oder ``send``.
 
-    ``slot_ausgang`` (#1777): ``sent`` ⇒ drop, ``laeuft`` (Claim) ⇒ wait, sonst Retry."""
+    ``slot_ausgang`` (#1777): ``sent`` ⇒ drop, ``laeuft`` (Claim) ⇒ wait, sonst Retry.
+    ``mail_only`` (#3260 S2b2): ``sent`` kam von den anderen Kanaelen ⇒ kein drop."""
     from services.alert_briefing_anchor import briefing_target_day_is_current
     from services.compare_alert_guard import is_silenced
 
@@ -394,7 +403,7 @@ def _catchup_verdict(preset: dict | None, tag: str, ortstag: date | None,
         return "drop"  # korrupt -> der Slot-Scheduler sendet es ebenfalls nie
     if not briefing_target_day_is_current(tag, today=ortstag):
         return "drop"  # AC-7: Zieltag in Ortszeit vorbei
-    if slot_ausgang == "sent":
+    if slot_ausgang == "sent" and not mail_only:
         return "drop"  # #1777 AC-14: Slot bereits zugestellt
     if (preset.get("id"), tag) in due_keys or slot_ausgang == "laeuft":
         return "wait"  # AC-9: der regulaere Versand ist der letzte Versuch
@@ -419,16 +428,35 @@ def _catchup_slot_ausgang(preset: dict | None, marker: dict, by_loc: dict,
     return ausgang
 
 
+def _catchup_mail_wirksam(preset: dict, settings: Settings, user_id: str) -> bool:
+    """#3260 S2b2 (AC-5): Mail im Abo wirksam UND ``mail_to`` vorhanden --
+    ``restrict_to_channel="email"`` allein prueft das Preset-Opt-in nicht."""
+    return bool(getattr(settings, "mail_to", None)) and "email" in (
+        _effective_compare_briefing_channels(preset, settings, user_id))
+
+
 def _send_catchup(preset: dict, marker: dict, ortstag: date, settings: Settings,
                   user_id: str, data_root: str, all_locations: list, *, lang: Lang) -> str:
     """Ein Nachholversand mit den Werten des Vermerks; liefert den Ausgang.
 
     Scheitert er vollstaendig, schreibt der Fehlerpfad in
-    ``send_one_compare_preset`` einen frischen Vermerk (AC-6).
+    ``send_one_compare_preset`` einen frischen Vermerk (AC-6). Ein
+    Mail-only-Vermerk (#3260 S2b2) holt NUR die Mail nach; scheitert sie
+    erneut, bleibt er Mail-only mit ``retry_of`` (Verfall ueber den Zieltag).
     """
     from services import pending_briefings as pb
 
     target = date.fromisoformat(marker["date"])
+    mail_only = pb.is_mail_only(marker)
+    if mail_only and not _catchup_mail_wirksam(preset, settings, user_id):
+        return "no_channels"  # Vermerk ist schon entfernt, zaehlt neutral
+
+    def _erneut_vermerken() -> None:
+        _mark_compare_undelivered(user_id, preset.get("id", ""), marker.get("report_type"),
+                                  target, marker.get("slot_hour"), retry_of=marker,
+                                  slot_minute=marker.get("slot_minute"),
+                                  channels=pb.MAIL_ONLY if mail_only else None)
+
     try:
         send_one_compare_preset(
             preset, settings, user_id, data_root, all_locations_cache=all_locations,
@@ -439,16 +467,19 @@ def _send_catchup(preset: dict, marker: dict, ortstag: date, settings: Settings,
             catchup_hint=pb.dispatch_error_hint(
                 marker.get("slot_hour"), marker.get("slot_minute"), lang=lang),
             weather_failure_as_outcome=True, lang=lang,
+            restrict_to_channel="email" if mail_only else None, mail_only_catchup=mail_only,
         )
         return "sent"
     except SendOutcomeError as e:
-        if e.code == "no_weather":  # F008: voruebergehend -> naechste Stunde erneut
-            _mark_compare_undelivered(user_id, preset.get("id", ""), marker.get("report_type"),
-                                      target, marker.get("slot_hour"), retry_of=marker,
-                                      slot_minute=marker.get("slot_minute"))
+        # F008: no_weather voruebergehend -> naechste Stunde erneut; Mail-only auch bei
+        # erneutem Mail-Ausfall (#3260 S2b2 AC-4).
+        if e.code == "no_weather" or (mail_only and e.code == "channels_unreachable"):
+            _erneut_vermerken()
         return e.code
     except Exception as e:
         logger.error("Compare-Nachholversand %s gescheitert: %s", preset.get("id", "?"), e)
+        if mail_only:  # #3260 S2b2 AC-4: Ausnahme-Zweig vermerkt im Mail-Modus nicht
+            _erneut_vermerken()
         return "error"
 
 
@@ -476,7 +507,8 @@ def process_compare_pending_markers(
         try:
             ortstag = preset_ortstag(preset, by_loc, now_utc) if preset else None
             ausgang = _catchup_slot_ausgang(preset, members[0], by_loc, now_utc, user_id)
-            verdict = _catchup_verdict(preset, tag, ortstag, due_keys, ausgang)
+            verdict = _catchup_verdict(preset, tag, ortstag, due_keys, ausgang,
+                                       mail_only=pb.is_mail_only(members[0]))
             if verdict == "wait":
                 continue
             # Vor dem Senden entfernen (kein Doppelversand bei Absturz, AC-6).
@@ -778,11 +810,13 @@ def send_one_compare_preset(
     restrict_to_channel: str | None = None,
     orte_ohne_wetter: list | None = None,
     sent_channels_sink: list | None = None,
+    failed_channels_sink: list | None = None,
     report_type: str | None = None,
     slot_hour: int | None = None,
     slot_minute: int | None = None,
     catchup_hint: str | None = None,
     lang: Lang | None = None,
+    mail_only_catchup: bool = False,
 ) -> tuple:
     """Fuehrt den Versand fuer ein einzelnes Compare-Preset durch.
 
@@ -826,6 +860,9 @@ def send_one_compare_preset(
     NUR den Anfragekanal ueber die mit dem Trip geteilte Aufloesung; gesperrt
     ⇒ ``channels_unreachable``. ``orte_ohne_wetter`` sammelt die Namen der
     Orte ohne Wetterdaten (Teilausfall). ``None`` = bisheriges Verhalten.
+    ``mail_only_catchup`` (#3260 S2b2): Mail-Nachholen -- kein Vermerk (den
+    schreibt ``_send_catchup``), kein Anker-Reset, kein first_briefing, keine
+    Warnungs-/Status-Wirkung; nur Versand-Historie.
     """
     if (target_date is None) != (tage_ab_ortstag is None):
         raise ValueError(
@@ -846,6 +883,8 @@ def send_one_compare_preset(
     preset_id = preset.get("id", "")
     location_ids = preset.get("location_ids") or []
     lang = lang or resolve_user_lang(user_id)
+    # #3260 S2b2: Vermerk-/Clear-Wirkung nur im regulaeren Zeitplan-Versand.
+    zeitplan = not on_demand and not mail_only_catchup
 
     # Empfaenger-Check: Issue #1452 — ausschliesslich die Konto-Settings des
     # Nutzers, `preset.empfaenger` ist inert (kein Preset-Override mehr).
@@ -1025,10 +1064,11 @@ def send_one_compare_preset(
         record_briefing_dispatch_failure(
             user_id=user_id, kind="vergleich", entity_id=preset_id, error=exc,
         )
-        if not on_demand:  # Issue #2587 AC-1/AC-3: nur der Zeitplan-Versand
+        if zeitplan:  # Issue #2587 AC-1/AC-3: nur der Zeitplan-Versand
             _mark_compare_undelivered(user_id, preset_id, report_type, target_date, slot_hour,
                                       slot_minute=slot_minute)
-        _anchor_and_reset()
+        if not mail_only_catchup:  # #3260 S2b2 AC-3: der Anker gehoert dem Briefing
+            _anchor_and_reset()
         raise
 
     # Issue #2275: gescheiterte/gesperrte Kanaele sichtbar machen (fail-soft).
@@ -1041,7 +1081,7 @@ def send_one_compare_preset(
     # Issue #2280 (AC-4/5/8): Erfolg heisst Zustellung — ohne Zustellung weder
     # Anker-Reset noch Erfolgs-Status (spiegelt VERMERK_AUSGAENGE beim Trip).
     outcome = outcome_from_result(send_result)
-    if outcome == "channels_unreachable" and not on_demand:
+    if outcome == "channels_unreachable" and zeitplan:
         # Diagnose-Spur wie der Ausnahme-Zweig oben (briefing_health), ohne Anker-Reset.
         record_briefing_dispatch_failure(
             user_id=user_id, kind="vergleich", entity_id=preset_id,
@@ -1051,10 +1091,24 @@ def send_one_compare_preset(
                                   slot_minute=slot_minute)
     if outcome != "sent":
         raise SendOutcomeError(outcome)
+    if "email" in send_result.failed_channels:
+        # Issue #3260: Teilerfolg -- Mail-Ausfall in die Diagnose-Spur; der
+        # Mail-only-Vermerk folgt NACH dem Erfolgs-Clear (S2b2 AC-1).
+        record_briefing_dispatch_failure(
+            user_id=user_id, kind="vergleich", entity_id=preset_id,
+            error=send_result.blocked_reason_codes.get("email", "email_send_failed"),
+        )
     if sent_channels_sink is not None:  # Issue #3440: sent_channels der Antwort
         sent_channels_sink.extend(send_result.sent_channels)
-    if not on_demand:  # Issue #2587 AC-11/AC-9a
+    if failed_channels_sink is not None:  # Issue #3260: failed_channels der Antwort
+        failed_channels_sink.extend(send_result.failed_channels)
+    if zeitplan:  # Issue #2587 AC-11/AC-9a
         _clear_compare_dispatch_error(user_id, preset_id, report_type, target_date)
+        if "email" in send_result.failed_channels:  # #3260 S2b2 AC-1: erst raeumen
+            from services import pending_briefings as pb
+
+            _mark_compare_undelivered(user_id, preset_id, report_type, target_date, slot_hour,
+                                      slot_minute=slot_minute, channels=pb.MAIL_ONLY)
 
     # Issue #2281 (AC-1): Versand-Historie -- derselbe Schreib-Helfer wie der
     # Trip; Kanaele = tatsaechlich zugestellte. Slot: aus dem Versatz bzw.
@@ -1068,6 +1122,8 @@ def send_one_compare_preset(
         mask_addr_for_pii_log(default_to)
         if default_to and "email" in send_result.sent_channels else None,
     )
+    if mail_only_catchup:  # #3260 S2b2 AC-3: keine Warnungs-, Anker- oder Status-Wirkung
+        return top_ort, empfaenger
 
     # Issue #1714: im Briefing gezeigte amtliche Warnungen als „gemeldet"
     # vermerken, damit der unabhaengige Checker sie nicht kurz darauf erneut
@@ -1149,6 +1205,7 @@ def send_compare_preset(
         return {"status": "already_in_progress"}
     ohne_wetter: list = []
     gesendet: list = []
+    gescheitert: list = []
     try:
         settings = Settings().with_user_profile(user_id)
         send_one_compare_preset(
@@ -1156,6 +1213,7 @@ def send_compare_preset(
             weather_failure_as_outcome=True, target_date=target_date,
             tage_ab_ortstag=tage_ab_ortstag, restrict_to_channel=restrict_to_channel,
             orte_ohne_wetter=ohne_wetter, sent_channels_sink=gesendet,
+            failed_channels_sink=gescheitert,
         )
         outcome = "sent"
     except SendOutcomeError as e:
@@ -1171,6 +1229,7 @@ def send_compare_preset(
     )
     return {"status": "ok" if outcome == "sent" else outcome,
             "sent_channels": gesendet,
+            **({"failed_channels": gescheitert} if gescheitert else {}),
             **({"fehlende_orte": fehlende} if fehlende else {}),
             **({"orte_ohne_wetter": ohne_wetter} if ohne_wetter else {})}
 
