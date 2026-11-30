@@ -431,50 +431,10 @@ def test_ac14_angelegte_presets_tragen_die_kurzkanaele(staging, privat_tmp):
     assert kanaele == [(False, True, True)] * 2, staging.angelegte_presets
 
 
-# ═══════════ Integration mit #3573 (F008, F009): Telegram bleibt Trip-only ═══════════
-
-
-def _tg_staging():
-    """Ersatz-Staging mit Orten UND Telegram (#3573-Ersatz) -- echte Klassen, kein Mock."""
-    from tests.tdd.test_3573_staging_kanal_pruefen import _Api3573, _Staging3573
-
-    class _OrteTgApi(_OrteApi, _Api3573):
-        pass
-
-    class _OrteTgStaging(_OrteStaging, _Staging3573):
-        def api(self):
-            return _OrteTgApi(self)
-
-    return _OrteTgStaging()
-
-
-def test_f008_orte_lauf_nur_telegram_weist_auf_s4_hin_ohne_orte_anzulegen(privat_tmp, capsys):
-    """F008: Telegram der Orts-Vergleiche folgt mit S4 (#3574). Der Orte-Lauf mit
-    nur Telegram legt nichts an, ruft keinen Validator, meldet den Hinweis, Exit 0."""
-    staging, runner = _tg_staging(), _OrteRunner(0)
-    assert _lauf(staging, runner, kontext="orte", kanaele=("telegram",)) == 0
-    ausgabe = capsys.readouterr().out
-    assert "HINWEIS" in ausgabe and "#3574" in ausgabe, ausgabe
-    assert staging.aufrufe.get("lege_ort_an", 0) == 0 and staging.angelegte_presets == [], (
-        staging.aufrufe, staging.angelegte_presets)
-    assert runner.aufrufe == [], [a["kanal"] for a in runner.aufrufe]
-    assert staging.versand_kind == [], staging.versand_kind
-    _alles_aufgeraeumt(staging, privat_tmp)
-
-
-def test_f008_gemischt_beide_telegram_nur_im_trip_lauf(privat_tmp):
-    """F008: ``sms`` + ``telegram`` mit ``beide``: ein Wegwerf-Nutzer; im Orte-Lauf nur
-    SMS (je Vergleich), Telegram wird genau einmal im Trip-Lauf geprueft."""
-    staging, runner = _tg_staging(), _OrteRunner(0)
-    assert _lauf(staging, runner, kontext="beide", kanaele=("sms", "telegram")) == 0
-    assert len(staging.registrierungen) == 1, staging.registrierungen
-    orte = _orte_aufrufe(runner)
-    assert [a["kanal"] for a in orte] == ["sms", "sms"], [a["kanal"] for a in orte]
-    trip = [a["kanal"] for a in runner.aufrufe if a["kontext"] is None]
-    assert trip == ["sms", "telegram"], trip
-    assert sorted(k for kind, _o, k in staging.versand_kind if kind == "vergleich") == [
-        "sms", "sms"], staging.versand_kind
-    _alles_aufgeraeumt(staging, privat_tmp)
+# ═══════════ Integration mit #3573 (F009) ══════════════════════════════════════════
+# F008 ("Telegram der Orts-Vergleiche folgt mit S4") ist durch #3574 abgeloest: der
+# Orte-Lauf prueft Telegram jetzt selbst. Die Nachfolger stehen in
+# ``tests/tdd/test_3574_staging_kanal_pruefen.py`` (nur Telegram, gemischt, beide).
 
 
 def _main_mit_ersatz(monkeypatch, tmp_path, staging, runner, kontext: str) -> int:
