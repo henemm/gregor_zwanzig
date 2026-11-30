@@ -601,7 +601,18 @@ def test_ac12_reine_wertabweichung_ist_nur_hinweis(tmp_path):
 def test_ac11_premium_ohne_x_obwohl_sms_x_traegt_ist_verstoss(tmp_path):
     """AC-11 ``X?`` fehlend: faellt nie weg -- fehlt es in der Premium-SMS
     derselben Sendung, ist das ein Verstoss."""
-    _verstoss(_pruefe(tmp_path, "premium_sms", P3, VOLL, sms_text=VOLL + " X?"), nennt=("X?",))
+    _verstoss(_pruefe(tmp_path, "premium_sms", P3, VOLL, sms_text=VOLL + " X?"),
+              nennt=("fehlt in der Premium-SMS",))
+
+
+def test_ac12_premium_mit_x_obwohl_sms_bis_153_ohne_x_ist_strukturverstoss(tmp_path):
+    """AC-12 ``X?`` gehoert zur Struktur: SMS <= 153 ohne ``X?``, Premium-SMS
+    identisch plus `` X?`` (fuer sich gueltig) -> Exit 1 mit Meldung zur Struktur."""
+    premium = VOLL + " X?"
+    assert len(VOLL) <= 153 and len(premium) <= 153
+    _bestanden(_pruefe(tmp_path, "sms", P3, premium))
+    _verstoss(_pruefe(tmp_path, "premium_sms", P3, premium, sms_text=VOLL),
+              nennt=("Struktur",))
 
 
 # ═══════════════════ AC-13: --kontext, Exit 2, Log ═════════════════════════════
@@ -651,3 +662,89 @@ def test_ac13_lade_und_argumentfehler_exit_2_mit_log(tmp_path, fall):
         lauf = _pruefe(tmp_path, "sms", P3, VOLL, kontext="quatsch")
     assert lauf.code == 2, f"Exit {lauf.code} statt 2:\n{lauf.ausgabe}"
     assert [log["exit_code"] for log in _logs(lauf)] == [2], lauf.ausgabe
+
+
+# ═══════════════════ Fix-Loop 1 (Adversary F001-F005): Luecken gezielt schliessen ═══
+
+
+def test_ac1_zeile_ohne_sms_schluessel_gehoert_ins_soll():
+    """AC-1 (F003): ``places.sms`` NICHT FALSCH heisst auch: Schluessel fehlt.
+    Eine gespeicherte Zeile ohne ``sms``-Eintrag bleibt in der SMS-Liste."""
+    ohne_sms = _zeile("wind")
+    del ohne_sms["places"]["sms"]
+    preset = _preset(3, ["temp_max_c", "wind_max_kmh", "precip_sum_mm"],
+                     [_zeile("temperature"), ohne_sms, _zeile("precipitation", sms=False)])
+    assert _symbole(_soll_modul().orte_sms_soll(preset)) == ["D", "W"]
+
+
+def test_ac1_zeile_ohne_sms_schluessel_verlangt_den_wert_im_text(tmp_path):
+    """AC-1 (F003) dort, wo es wirkt: der Validator verlangt die Zeile im Text."""
+    ohne_sms = _zeile("wind")
+    del ohne_sms["places"]["sms"]
+    preset = _preset(2, ["temp_max_c", "wind_max_kmh"], [_zeile("temperature"), ohne_sms])
+    _bestanden(_pruefe(tmp_path, "sms", preset, "O1 D-2 W12@11 O2 D-1 W-"))
+    _verstoss(_pruefe(tmp_path, "sms", preset, "O1 D-2 O2 D-1"), nennt=("wind", "W"))
+
+
+def test_ac6_wort_vor_der_ersten_ortskennung_wird_sauber_zerlegt():
+    """AC-6 (F004): Woerter vor der ersten Kennung bilden einen eigenen Teil
+    ohne Nummer -- kein Absturz, kein Verschlucken in O1."""
+    ergebnis = _parser().orte_teile("Vergleich O1 D9/13 O2 D7/10")
+    assert [(t["nummer"], t["text"]) for t in ergebnis["teile"]] == [
+        (None, "Vergleich"), (1, "O1 D9/13"), (2, "O2 D7/10")], ergebnis
+
+
+def test_ac6_wort_vor_der_ersten_ortskennung_ist_verstoss_nicht_absturz(tmp_path):
+    lauf = _pruefe(tmp_path, "sms", P3, "Vergleich " + VOLL)
+    _verstoss(lauf, nennt=("beginnt nicht mit einer Ortskennung",))
+    assert "Traceback" not in lauf.ausgabe, lauf.ausgabe
+
+
+def test_ac11_punkte_ende_allein_ist_verstoss(tmp_path):
+    """AC-11 (F002): abgeschnittener Warnblock -- das einzige, was hier
+    verletzt ist, ist das ``...``-Ende; die Meldung nennt genau diese Regel."""
+    ganz = VOLL + " !TS:H@14"
+    _bestanden(_pruefe(tmp_path, "sms", P3, ganz))
+    lauf = _pruefe(tmp_path, "sms", P3, ganz + "...")
+    _verstoss(lauf, nennt=("abgeschnitten",))
+    assert "Register-Kuerzel" not in lauf.ausgabe, lauf.ausgabe
+
+
+def test_ac11_premium_ohne_x_bei_sms_ueber_153_ist_verstoss(tmp_path):
+    """AC-11 (F002): SMS > 153 (kein Strukturvergleich) traegt ``X?``, die
+    neu gerechnete Premium-SMS nicht -> Verstoss genau wegen ``X?``."""
+    sms = STUFE2 + " X?"
+    assert len(sms) > 153
+    premium = _j(*[_ort_d(i) for i in range(1, 13)]) + " +3 Orte"
+    _bestanden(_pruefe(tmp_path, "premium_sms", P15, premium + " X?", sms_text=sms))
+    _verstoss(_pruefe(tmp_path, "premium_sms", P15, premium, sms_text=sms),
+              nennt=("fehlt in der Premium-SMS",))
+
+
+def test_ac12_premium_gueltig_aber_andere_struktur_als_sms_bis_153_ist_verstoss(tmp_path):
+    """AC-12 (F001): die Premium-SMS ist fuer sich regelkonform (O3 entfaellt
+    mit `` +1 Orte``, je Ort eine Zeile), die SMS (<= 153) zeigt aber alle Orte
+    mit allen Zeilen -> gleiche Struktur verlangt, Verstoss."""
+    premium = "O1 D-2/3 O2 D-1/4 +1 Orte"
+    _bestanden(_pruefe(tmp_path, "sms", P3, premium))   # fuer sich gueltig
+    assert len(VOLL) <= 153
+    _verstoss(_pruefe(tmp_path, "premium_sms", P3, premium, sms_text=VOLL),
+              nennt=("Struktur",))
+
+
+def test_ac13_json_ohne_objekt_ist_exit_2_mit_log(tmp_path):
+    """AC-13 (F005): Konfiguration ist gueltiges JSON, aber kein Objekt -> Exit 2."""
+    for kontext in ("orte", "auto"):
+        lauf = _pruefe(tmp_path, "sms", json.dumps([P3]), VOLL, kontext=kontext)
+        assert lauf.code == 2, f"{kontext}: Exit {lauf.code} statt 2:\n{lauf.ausgabe}"
+        assert [log["exit_code"] for log in _logs(lauf)] == [2], lauf.ausgabe
+
+
+def test_ac13_auto_erkennt_orte_an_kind_vergleich_ohne_location_ids(tmp_path):
+    """AC-13 (F005): ``kind=vergleich`` allein reicht fuer ``auto``."""
+    konfig = {k: v for k, v in P3.items() if k != "location_ids"}
+    konfig["kind"] = "vergleich"
+    for kontext in (None, "auto"):
+        _bestanden(_pruefe(tmp_path, "sms", konfig, VOLL, kontext=kontext))
+        _verstoss(_pruefe(tmp_path, "sms", konfig, VOLL.replace("CT84@16", "CT:SCT@13"),
+                          kontext=kontext), nennt=("CT:SCT@13", "cloud_total"))

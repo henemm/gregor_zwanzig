@@ -409,3 +409,22 @@ def test_ac14_private_dateien_der_orte_laeufe_sind_0600(staging, privat_tmp):
     assert _orte_aufrufe(runner), "Vorbedingung: Orte-Laeufe"
     for a in runner.aufrufe:
         assert stat.S_IMODE(a["konfig_modus"]) == 0o600, oct(a["konfig_modus"])
+
+
+# ═══════════════════ Fix-Loop 1 (Adversary F006): Kurzkanaele am Wegwerf-Preset ═══
+
+
+def test_ac14_wegwerf_preset_sendet_nur_kurzkanaele():
+    """AC-14 (F006): das Preset schaltet E-Mail aus, SMS und Premium-SMS an."""
+    preset = _werkzeug().baue_preset("t3572-aaaa", ["o1", "o2", "o3"])
+    assert (preset["send_email"], preset["send_sms"], preset["send_premium_sms"]) == (
+        False, True, True), preset
+    assert preset["location_ids"] == ["o1", "o2", "o3"], preset
+
+
+def test_ac14_angelegte_presets_tragen_die_kurzkanaele(staging, privat_tmp):
+    """AC-14 (F006) dort, wo es wirkt: genau so beim Server angelegt (3 und 8 Orte)."""
+    assert _lauf(staging, _OrteRunner(0), kontext="orte") == 0
+    kanaele = [(p["send_email"], p["send_sms"], p["send_premium_sms"])
+               for p in staging.angelegte_presets]
+    assert kanaele == [(False, True, True)] * 2, staging.angelegte_presets
