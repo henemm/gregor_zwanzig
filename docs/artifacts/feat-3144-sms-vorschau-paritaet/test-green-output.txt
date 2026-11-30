@@ -1,0 +1,4 @@
+# GREEN-Nachweis #3144 (nachgeholt): 7 benannte Testdateien gegen den Branch-Stand (inkl. origin/main)
+# uv run pytest tests/tdd/test_3144_sms_vorschau_paritaet.py tests/tdd/test_trip_briefing_aufbau.py tests/tdd/test_trip_briefing_aufbau_luecken.py tests/unit/test_preview_night_block.py tests/tdd/test_sms_preview_matches_sent.py tests/tdd/test_preview_thunder_matches_sent.py tests/test_preview_service_user_isolation.py
+...........................................................              [100%]
+59 passed in 16.41s

@@ -1,0 +1,51 @@
+# RED-Nachweis #3144 (nachgeholt): neue Tests gegen Vor-Fix-Quellstand (die 4 src-Dateien aus origin/main), Scratchpad-Kopie, kein stash/checkout/reset
+E       AssertionError: assert 'E2 TF- W- G3... VS- SU- SD45' == 'E2 TF- W- G3... SD45 !TS:M@5'
+E         
+E         - E2 TF- W- G30@13 R- CT:SCT@13 VS- SU- SD45 !TS:M@5
+E         ?                                           --------
+E         + E2 TF- W- G30@13 R- CT:SCT@13 VS- SU- SD45
+E       AssertionError: assert 'E2 TF- W- G3... VS- SU- SD45' == 'E2 TF- W- G3...- SU- SD45 X?'
+E         
+E         - E2 TF- W- G30@13 R- CT:SCT@13 VS- SU- SD45 X?
+E         ?                                           ---
+E         + E2 TF- W- G30@13 R- CT:SCT@13 VS- SU- SD45
+E       AssertionError: assert 'E2 TF- W- G3... VS- SU- SD45' == 'E2 TF- W- G3...- SU- SD45 X?'
+E         
+E         - E2 TF- W- G30@13 R- CT:SCT@13 VS- SU- SD45 X?
+E         ?                                           ---
+E         + E2 TF- W- G30@13 R- CT:SCT@13 VS- SU- SD45
+E       AssertionError: assert 'E3 N2 TF- W-...- VS- SU- SD5' == 'E3 N2 TF? W?...? VS? SU? SD5'
+E         
+E         - E3 N2 TF? W? G? R? CT? VS? SU? SD5
+E         ?         ^  ^  ^  ^   ^   ^   ^
+E         + E3 N2 TF- W- G- R- CT- VS- SU- SD5
+E         ?         ^  ^  ^  ^   ^   ^   ^
+E       AssertionError: Vorschau berechnet has_gap ohne Nachtwetter: []
+E       assert [] == [True]
+E         
+E         Right contains one more item: True
+E         Use -v to get more diff
+E       AssertionError: Vorschau holt das Nachtwetter nicht wie der Versand: []
+E       assert [] == ['aufbau3128-nutzer-a']
+E         
+E         Right contains one more item: 'aufbau3128-nutzer-a'
+E         Use -v to get more diff
+E       AssertionError: assert 'E1 TF- W- G- R- CT- VS- SU-' == 'E1 TF- W- G3... VS- SU- SD45'
+E         
+E         - E1 TF- W- G30@12 R- CT:SCT@12 VS- SU- SD45
+E         + E1 TF- W- G- R- CT- VS- SU-
+E       AssertionError: assert 'E2 TF- W- G3... VS- SU- SD45' == 'E2 TF- W- G3... SD45 !TS:M@5'
+E         
+E         - E2 TF- W- G30@13 R- CT:SCT@13 VS- SU- SD45 !TS:M@5
+E         ?                                           --------
+E         + E2 TF- W- G30@13 R- CT:SCT@13 VS- SU- SD45
+FAILED tests/tdd/test_3144_sms_vorschau_paritaet.py::test_ac1_vorschau_zeigt_amtliche_warnung_wie_versand
+FAILED tests/tdd/test_3144_sms_vorschau_paritaet.py::test_ac2_ausfall_der_warnquelle_zeigt_hinweis_nie_entwarnung[quelle_ausgefallen]
+FAILED tests/tdd/test_3144_sms_vorschau_paritaet.py::test_ac2_ausfall_der_warnquelle_zeigt_hinweis_nie_entwarnung[abruf_wirft]
+FAILED tests/tdd/test_3144_sms_vorschau_paritaet.py::test_ac3_vorschau_zeigt_datenluecke_wie_versand
+FAILED tests/tdd/test_3144_sms_vorschau_paritaet.py::test_ac7_nachtwetter_schliesst_luecke_im_zielsegment_in_vorschau_wie_versand
+FAILED tests/tdd/test_3144_sms_vorschau_paritaet.py::test_ac4_vorschau_holt_nachtwetter_auch_ohne_bedarf
+FAILED tests/tdd/test_3144_sms_vorschau_paritaet.py::test_ac5_vorschau_folgt_dem_test_ersatz_des_versands
+FAILED tests/tdd/test_3144_sms_vorschau_paritaet.py::test_ac6_zwei_nutzer_je_eigene_vorschau_und_eigene_nachtabfrage
+FAILED tests/tdd/test_3144_sms_vorschau_paritaet.py::test_ac6_zwei_nutzer_je_eigene_vorschau_und_eigene_nachtabfrage
+======= 8 failed (alle 8 Tests der neuen Datei rot gegen Vor-Fix-Stand) =======
