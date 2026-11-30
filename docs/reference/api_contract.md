@@ -1009,6 +1009,7 @@ bei `route` zusätzlich `report_type`, bei `vergleich` optional `fehlende_orte: 
 **Neu (#3440):** beide Arten liefern `sent_channels: [<kanal>, …]` mit den Kanälen, die tatsächlich
 zugestellt haben (Trip und Vergleich; Leerliste, wenn keiner). Das Menü im Hub wertet das für die
 Rückmeldung „Alle eingerichteten Kanäle“ aus (✓ je Kanal in `sent_channels`).
+**Neu (2026-11-30, #3260 Scheibe A):** Scheitert bei `vergleich` nur die E-Mail, während mindestens ein anderer Kanal zugestellt hat, steht `email` in `failed_channels: ["email", …]` und **nicht** in `sent_channels`; der Versand bleibt `200` mit `sent: true`. Das Feld fehlt, wenn kein Kanal gescheitert ist. Der Mail-Ausfall wird zusätzlich in der Diagnose-Spur `briefing_health` (Art `vergleich`) vermerkt. Scheitern alle Kanäle, bleibt es bei der bisherigen Fehlerantwort (Tabelle unten); ein Nachhol-Vermerk entsteht dann wie bisher. Kanal-genaues Nachholen der Mail folgt mit Scheibe B.
 
 **Fehler (Form A):** `{"detail": "<Text>", "code": "<maschinenlesbar>"}` mit 4xx/5xx.
 `detail` wird im Frontend unverändert angezeigt. Die Go-seitigen Fehler liefern seit #2677 das Fehlerobjekt (Abschnitt 0) mit `detail` = `message` in Nutzersprache (`fach.fehler.validation_error_kennung`, `proxy_error_versand`, `upstream_unreachable_versand`); Python-Antworten gehen unverändert durch.
