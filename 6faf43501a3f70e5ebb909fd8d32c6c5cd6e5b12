@@ -1,0 +1,52 @@
+{
+  "verified_commit": "6faf43501a3f70e5ebb909fd8d32c6c5cd6e5b12",
+  "findings": [
+    {
+      "ac": "Smoke",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Staging steht auf 6faf43501 (Merge PR #3601), health 200, python_core ok",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1..AC-8 Erfolgspfad",
+      "status": "PASS",
+      "url": "compare-presets/<id>/send",
+      "evidence": "Orts-Vergleich-Mail ueber Staging zugestellt (Wegwerf-Nutzer, Betreff GZM 300919-4a1a8cf1 Vergleich), email_spec_validator Exit 0 (de)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1..AC-8 Erfolgspfad EN",
+      "status": "PASS",
+      "url": "compare-presets/<id>/send",
+      "evidence": "Orts-Vergleich-Mail en (GZM 300920-d8fd59b4 Vergleich) an +en@, Validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1..AC-8 Fehlerpfad",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "Mail-Ausfall auf Staging nicht herstellbar ohne Eingriff in SMTP; Fehlerpfade durch Kern-Tests mit echten Transport-Naehten belegt (8 AC-Tests gruen, Adversary 15/16 Mutationen gefangen), CI 6/6 gruen",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-11-30T09:20:36.320469+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Orts-Vergleich-Mail de+en auf Staging zugestellt und validiert; Fehlerpfade per Kern-Tests belegt",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Orts-Vergleich-Mail de+en auf Staging zugestellt und validiert; Fehlerpfade per Kern-Tests belegt",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-11-30T09:20:36.320469+00:00"
+    }
+  }
+}
