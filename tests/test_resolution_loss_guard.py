@@ -779,8 +779,8 @@ KNOWN_VIOLATIONS: dict[str, str] = {
         "→ is None → continue. Katalog-Fehltreffer wie A13; die Metrik "
         "verschwindet aus der Einheiten-Legende der Vergleichs-Mail."
     ),
-    "src/services/day_comparison.py::_summarize_metric_driven::0": (
-        "NEU (#1405, vormals :271) — _summarize_metric_driven: "
+    "src/services/day_comparison.py::_salient_words::0": (
+        "NEU (#1405, vormals :271) — _salient_words (aus _summarize_metric_driven herausgezogen, #3342): "
         "_METRIC_ID_TO_ENTRY_ATTR.get() → is None → continue. Eine vom Nutzer "
         "gewählte Metrik fällt wortlos aus dem Tagesvergleich."
     ),

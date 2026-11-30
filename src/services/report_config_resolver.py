@@ -231,6 +231,12 @@ class CompareRenderOptions:
     # ("full" | "compact"); fehlend oder unbekannt = "full" (Bestand bleibt
     # ausfuehrlich). Unabhaengig von `telegram_style`.
     email_format: str = "full"
+    # Issue #3342: Zusatzblock "Vergleich zum Vortag" aus
+    # `display_config.show_yesterday_comparison`; fehlend/unbekannt = aus.
+    show_yesterday_comparison: bool = False
+    # Issue #3342: Katalog-Kennungen der fuer die E-Mail gewaehlten Zeilen
+    # (Auswahl des Vortag-Satzes, wie `selected_metrics` beim Trip).
+    email_metric_ids: tuple = ()
 
     def metric_formats(self, channel: str) -> Optional[dict[str, bool]]:
         """`{renderer_id: einfach}` eines Kanals fuer die Renderer; `None` =
@@ -302,6 +308,10 @@ def resolve_compare_render_options(
         unresolved_by_channel={ch: unaufloesbar for ch in kanaele},
         channel_rows_by_channel=channel_rows,
         email_format=compare_email_format(display_config),
+        email_metric_ids=tuple(dict.fromkeys(
+            z.metric_id for z in (view.email or ()) if z.enabled)),
+        show_yesterday_comparison=(
+            isinstance(display_config, dict) and display_config.get("show_yesterday_comparison") is True),
     )
 
 

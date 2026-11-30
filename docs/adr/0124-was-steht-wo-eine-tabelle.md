@@ -103,3 +103,11 @@ Nachtrag 2026-11-24 (#3036): entschieden, dass Kurz-Zusammenfassung und Großwet
 - **Nr. 6 / Nr. 9:** Die Orte-Kompakt-Mail ist ein einzelner ASCII-Textteil unter 2 KB: je Ort eine Zeile (Name, Warnmarker, Kürzel und Wert der für die E-Mail gewählten Metriken), je Ort eine Zeile „3-Tages-Ausblick“ nur, wenn der Ausblick für das Briefing eingeschaltet ist. Den Stundenverlauf zeigt sie nie; in der Karte ist sein Schalter bei Kompakt gesperrt (gespeicherter Wert bleibt), der Ausblick-Schalter bleibt bedienbar (#722, PO #3160). Bei mehr Orten als in 2 KB passen, wird vom Listenende gekürzt („+N Orte nicht gezeigt“).
 - **Kanäle:** Das Format wirkt allein auf die E-Mail; Telegram, SMS und Premium-SMS bleiben unverändert, `email_format` und `telegram_style` sind unabhängig.
 - **Nicht Teil:** Vortag-Vergleich für Orte (#3342); Etappen-Kennzahlen und Nacht-Stundentabelle für Orte sind nicht vorgesehen (PO 2026-11-24).
+
+## Nachtrag 2026-11-30: Vergleich mit gestern auch für Orte (#3342)
+
+Ergänzt Nr. 6 (dort „Beim Trip stehen hier außerdem … Vortag-Vergleich“); nichts wird still zurückgenommen. Spec: `docs/specs/modules/feat_3342_orte_vortag_vergleich.md`, PO-Freigabe 2026-11-30.
+
+- **Nr. 6:** Der Schalter „Vergleich mit gestern“ steht in der Karte auch für Orte, aus demselben Baustein (Kontext-Flag, #1170). Orte speichern ihn in `display_config.show_yesterday_comparison` (Teilfeld per Read-Modify-Write); fehlend oder unbekannt = aus, auch bei neu angelegten Abos. Der Block wirkt nur in der ausführlichen E-Mail und im ausführlichen Telegram (je Ort eine Zeile); bei „Kompakt“ ist der Schalter gesperrt.
+- **Kanäle (ADR-0095):** SMS, Premium-SMS und Telegram-Kurzstil bleiben ohne Vortag-Aussage, wie beim Trip (PO 2026-11-30).
+- **Daten:** je planmäßigem Briefing ein datierter Tages-Stand je Abo und Ort (`compare_weather_snapshots/<abo>__<ort>__vortag_<Datum>.json`, nur Aggregat, 7 Tage); der Δ-Anker der Alarme bleibt unberührt.

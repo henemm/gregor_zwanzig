@@ -15,7 +15,8 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import date, datetime
+import re
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import List
 
@@ -94,6 +95,55 @@ class CompareWeatherSnapshotService:
             atomic_write_json(path, entry)
         except OSError as e:
             logger.error(f"Failed to save compare snapshot {label}: {e}")
+
+    # ------------------------------------------------------------------
+    # Issue #3342: datierter Vortag-Stand je Abo/Ort (nur Tagesaggregat)
+    # ------------------------------------------------------------------
+    _VORTAG_RE = re.compile(r"__vortag_(\d{4}-\d{2}-\d{2})\.json$")
+    VORTAG_TAGE = 7
+
+    def _vortag_path(self, preset_id: str, location_id: str, tag: date) -> Path:
+        return self._dir / f"{self._key(preset_id, location_id)}__vortag_{tag.isoformat()}.json"
+
+    def save_vortag(self, preset_id: str, location_id: str, tag: date, summary) -> None:
+        """Tagesaggregat (`SegmentWeatherSummary`) des Zieltags `tag` ablegen.
+        Fail-soft (Log). Raeumt danach Dateien dieses Abos aelter als 7 Tage
+        vor `tag` weg (auch von nicht mehr gefuehrten Orten)."""
+        try:
+            self._dir.mkdir(parents=True, exist_ok=True)
+            atomic_write_json(self._vortag_path(preset_id, location_id, tag), {
+                "target_date": tag.isoformat(),
+                "saved_at": datetime.now().astimezone().isoformat(),
+                "aggregated": _serialize_summary(summary),
+            })
+        except OSError as e:
+            logger.error(f"Failed to save vortag snapshot {preset_id}/{location_id}: {e}")
+            return
+        self._prune_vortag(preset_id, tag)
+
+    def load_vortag(self, preset_id: str, location_id: str, tag: date):
+        """Aggregat fuer genau `tag` oder `None` (fehlt/unlesbar; unlesbar mit Warnung)."""
+        path = self._vortag_path(preset_id, location_id, tag)
+        if not path.is_file():
+            return None
+        try:
+            return _deserialize_summary(json.loads(path.read_text())["aggregated"])
+        except (json.JSONDecodeError, KeyError, TypeError, ValueError, OSError) as e:
+            logger.warning(f"Vortag-Stand {path.name} unlesbar (#3342): {e}")
+            return None
+
+    def _prune_vortag(self, preset_id: str, tag: date) -> None:
+        grenze = tag - timedelta(days=self.VORTAG_TAGE)
+        prefix = f"{preset_id}__"
+        try:
+            for path in self._dir.iterdir():
+                m = self._VORTAG_RE.search(path.name)
+                if not (m and path.name.startswith(prefix)):
+                    continue
+                if date.fromisoformat(m.group(1)) < grenze:
+                    path.unlink(missing_ok=True)
+        except (OSError, ValueError) as e:
+            logger.warning(f"Vortag-Aufraeumen {preset_id} fehlgeschlagen: {e}")
 
     def delete(self, preset_id: str) -> tuple[int, int]:
         """Entfernt alle Snapshots `"{preset_id}__*.json"` DIESES Nutzers

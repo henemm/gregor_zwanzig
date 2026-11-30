@@ -971,3 +971,5 @@ bisher in Englisch (`_KURZFORM_KANAELE = ("premium_sms", "sms")`), unabhängig v
 
 **Prüfung:** Golden-Tests `tests/golden/sms/` und `tests/test_sms_golden.py` vergleichen die Kurzform
 byte-genau; `tests/test_metric_tokens_eingefroren.py` friert die Token-Werte der Metriken ein.
+
+- 2026-11-30 (#3342): Orte-SMS und Premium-SMS tragen keine Vortag-Aussage (wie Trip; PO-Entscheidung, ADR-0095 gewahrt über E-Mail und Telegram).

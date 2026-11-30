@@ -6325,3 +6325,5 @@ _snapshot_svc.save_dated(trip_id, target_date, segment_weather)  # neu, Issue #7
 - 2026-04-14: Added section 10 — Subscriptions CRUD Endpoints (M5b): 5 REST-Endpoints fuer CompareSubscription, Single-File Storage, Validierung, Legacy-Migration.
 - 2026-04-14: Added section 9 — GPX Proxy Endpoint (M5a): POST /api/gpx/parse, Go-to-Python Multipart Proxy, Stage+Waypoints Response DTO.
 - 2026-02-18: Added `TripReportConfig.wind_exposition_min_elevation_m` (F7c Wind-Exposition Config) — per-trip configurable elevation threshold for wind exposition detection. Default null uses global 1500m threshold (lowered from 2000m).
+
+- 2026-11-30 (#3342): `display_config.show_yesterday_comparison` (Orte-Abo, bool, Vorgabe false; Trip: `report_config.show_yesterday_comparison`). Neue Dateien `data/users/<id>/compare_weather_snapshots/<abo>__<ort>__vortag_<YYYY-MM-DD>.json` (nur Tagesaggregat, 7 Tage). `GET placements` `blocks.show_yesterday_comparison` auch für Orte.

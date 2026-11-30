@@ -241,7 +241,7 @@ export function felderNutzlast(kind: Kind, neu: Felder, alt: Felder): Rumpf {
 	}
 	// #3059: Orte tragen das E-Mail-Format in `display_config` (wie den Kurzstil); Teilfeld, der Server mischt
 	// `display_config` feldweise (Read-Modify-Write) — `telegram_style` und alle übrigen Felder bleiben.
-	const dc = nurGeaendert(neu, alt, ['email_format']);
+	const dc = nurGeaendert(neu, alt, ['email_format', 'show_yesterday_comparison']);
 	return zusammen(nurGeaendert(neu, alt, ['hourly_enabled']), kurzstil(kind, neu, alt), Object.keys(dc).length ? { display_config: dc } : {});
 }
 

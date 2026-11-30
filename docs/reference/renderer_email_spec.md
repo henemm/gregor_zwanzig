@@ -498,3 +498,5 @@ einer Adresse.
 **Prüfung:** Golden-Dateien `tests/golden/<paket>/<fall>.de.(html|txt)` sind byte-genau gleich zur
 deutschen Ausgabe; `<fall>.en.*` ist die englische Review-Fassung derselben Fixture. Der
 Mail-Validator (`docs/reference/mail_validators.md`) prüft die Erwartungen in der Kopfsprache. Jede Golden-Datei trägt einen Freigabe-Vermerk in `tests/golden/FREIGABE.json` (#1996, Regel „Golden-Freigabe“ in `docs/reference/gates_und_ratschen.md`).
+
+- 2026-11-30 (#3342): Orte-Zusatzblock „Vergleich zum Vortag“ (`display_config.show_yesterday_comparison`, Vorgabe aus) in E-Mail ausführlich (HTML + Text) und Telegram ausführlich; Kompakt-Mail, SMS und Premium-SMS ohne den Block. Spec `feat_3342_orte_vortag_vergleich.md`.

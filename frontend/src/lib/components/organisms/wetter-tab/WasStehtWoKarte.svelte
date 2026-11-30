@@ -48,9 +48,9 @@
 	/** Kontext-Unterschiede als Daten (Ratsche context_herkunft_zweige_eingefroren). */
 	// #3059: `emailFormat` — der Format-Schalter „Ausführlich/Kompakt“ gilt für Trip UND Orte (eigenes Flag, nicht
 	// an `tripBloecke` gekoppelt; Orte tragen das Feld in `display_config`).
-	const KONTEXT: Record<Kontext, { text: MessageKey; ausblick: MessageKey; stundenverlauf: boolean; tripBloecke: boolean; emailFormat: boolean }> = {
-		route: { text: 'wetter.wsw.text_route', ausblick: 'wetter.wsw.bloecke.ausblick_hinweis_route', stundenverlauf: false, tripBloecke: true, emailFormat: true },
-		vergleich: { text: 'wetter.wsw.text_vergleich', ausblick: 'wetter.wsw.bloecke.ausblick_hinweis_vergleich', stundenverlauf: true, tripBloecke: false, emailFormat: true }
+	const KONTEXT: Record<Kontext, { text: MessageKey; ausblick: MessageKey; stundenverlauf: boolean; tripBloecke: boolean; emailFormat: boolean; orteVortag: boolean }> = {
+		route: { text: 'wetter.wsw.text_route', ausblick: 'wetter.wsw.bloecke.ausblick_hinweis_route', stundenverlauf: false, tripBloecke: true, emailFormat: true, orteVortag: false },
+		vergleich: { text: 'wetter.wsw.text_vergleich', ausblick: 'wetter.wsw.bloecke.ausblick_hinweis_vergleich', stundenverlauf: true, tripBloecke: false, emailFormat: true, orteVortag: true }
 	};
 	const k = $derived(KONTEXT[context]);
 	const TRIP_BLOECKE: { feld: 'show_stage_stats' | 'show_yesterday_comparison' | 'show_night_block' | 'show_compact_summary' | 'show_stability'; titel: MessageKey; hinweis: MessageKey }[] = [
@@ -284,6 +284,13 @@
 				</span>
 			{/each}
 		</Einstellungszeile>
+		{#if k.orteVortag}
+			<!-- #3342: Vergleich mit gestern auch für Orte (gleiche Zeile wie beim Trip, Vorgabe aus); wirkt nur in der
+			     ausführlichen E-Mail und im ausführlichen Telegram — bei „Kompakt“ gesperrt, Wert bleibt stehen. -->
+			<Einstellungszeile titel={$t('wetter.wsw.bloecke.vortag')} hinweis={nurAusfuehrlich ? `${$t('wetter.wsw.bloecke.vortag_hinweis_vergleich')}. ${$t('wetter.wsw.bloecke.nur_ausfuehrlich')}` : $t('wetter.wsw.bloecke.vortag_hinweis_vergleich')}>
+				<Switch checked={aktFelder.show_yesterday_comparison} disabled={nurAusfuehrlich} tap testid="was-steht-wo-show_yesterday_comparison" aria-label={$t('wetter.wsw.bloecke.vortag')} onchange={(an) => feld('show_yesterday_comparison', an)} />
+			</Einstellungszeile>
+		{/if}
 		{#if k.tripBloecke}
 			<!-- #3154: die drei Blöcke wirken nur in der ausführlichen E-Mail (Kompakt-Renderer liest sie nicht) —
 			     bei „Kompakt“ gesperrt mit Grund, gespeicherter Wert bleibt stehen. -->

@@ -1008,13 +1008,17 @@ def send_one_compare_preset(
     # deshalb jetzt von der Stelle, die ihn KENNT: `presets_due_for_hour`
     # (Morgen-Slot 0, Abend-Slot +1), durchgereicht ueber `DuePreset`.
 
+    def _write_anchor_und_vortag() -> None:
+        _write_compare_alert_snapshots(preset_id, locations, user_id, preset, tage_ab_ortstag)
+        # Issue #3342: datierter Vortag-Stand je Ort (gleiche Bedingungen wie der
+        # Δ-Anker -- on_demand schreibt nichts; unabhaengig vom Schalter).
+        aufbau.compare_vortag_speichern(preset, result, target_date, user_id)
+
     def _anchor_and_reset() -> None:
         write_anchor_and_reset_memory(
             user_id=user_id,
             entity_ids=[f"{preset_id}:{loc.id}" for loc in locations],
-            write_anchor=lambda: _write_compare_alert_snapshots(
-                preset_id, locations, user_id, preset, tage_ab_ortstag,
-            ),
+            write_anchor=_write_anchor_und_vortag,
             on_demand=on_demand,
             # Issue #1461 S3b-1: der Briefing-Zeitstempel gehoert unter die
             # Protokoll-Kennung `preset_id` — unter den Anker-Kennungen oben
