@@ -1,7 +1,7 @@
 ---
 spec_file: docs/specs/modules/fix_3381_verlassen_flush_reihenfolge.md
-spec_sha256: f650b63404c66f2133622ac3ca41b9c967b2747b5c9da37191ead8ede6a4ae21
-spec_frozen_sha256: 5fc4f82de8ba9ad77a049e908446ab90ac60007a15fe4deee097ca752a17dbdf
+spec_sha256: e224257f7971a75958d6e9e4983596845c77dea89e4c8d2ccdd92cc0bdb03ada
+spec_frozen_sha256: d9d9bea2cc15ffe27f7c746c4a4ad592d739deaafb4783e5a0c1b8142c7f490c
 ---
 
 # PO-Briefing: fix-3381-verlassen-flush-reihenfolge
@@ -12,20 +12,19 @@ spec_frozen_sha256: 5fc4f82de8ba9ad77a049e908446ab90ac60007a15fe4deee097ca752a17
 
 ## Was gebaut wird
 
-Eine Wetter-Änderung geht nicht mehr verloren, wenn man gleich danach die Zustellung ändert und die Seite schließt.
+Eine Änderung im Reiter Wetter geht nicht mehr verloren, wenn gleich danach die Zustellung geändert und die Seite geschlossen wird.
 
 ## Definition of Done
 
-Nach Wetter-Änderung, Zustellungs-Änderung und sofortigem Schließen der Seite stehen beide Änderungen beim erneuten Öffnen unverändert gespeichert da.
+Der bisher als offen markierte Testfall „Wetter ändern, Zustellung ändern, sofort Seite verlassen“ läuft ohne Abschwächung grün, und beide Änderungen stehen gespeichert.
 
 ## Wie geprüft wird
 
-Automatische Tests prüfen Reihenfolge, unveränderten Normalfall und Trennung zweier Nutzer; echtes Schließen im Browser wird nicht nachgestellt.
+Automatische Tests prüfen Reihenfolge, den Normalfall ohne offenes Speichern und die Trennung zweier Nutzer; echte Browser-Abnahme ist nicht Teil der Spec.
 
 ## Kritische Anmerkungen
 
-- Die Spec enthält keinen eigenen Testplan; die Tests stehen nur im Kontext-Dokument, nicht in der Spec selbst.
-- Ticket-Text lag nur als Titel vor; Abgleich mit dem Fertig-Kriterium im Ticket war nicht vollständig möglich.
+- Keine — Spec deckt die Anfrage ab, jede Anforderung hat einen Test.
 
 ## Freigabe-Frage
 
