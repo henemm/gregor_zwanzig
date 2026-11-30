@@ -1,3 +1,9 @@
+---
+spec_file: docs/specs/modules/feat_3587_orte_ein_ort_anlegen.md
+spec_sha256: b096ea88e1278bbc5fc295943f891456d26cc3dce5ad833c076e478b11aa58b8
+spec_frozen_sha256: a0b23c3c96e5d4df7e5f7ee7f687afa878708a2e81d59eb496286480c1e0d6e7
+---
+
 # PO-Briefing: s6a-orte-ein-ort-anlegen
 
 - **Spec:** docs/specs/modules/feat_3587_orte_ein_ort_anlegen.md
