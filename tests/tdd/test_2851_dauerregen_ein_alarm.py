@@ -530,3 +530,95 @@ def test_ac6_werfendes_fortschreiben_bricht_lauf_nicht_ab(monkeypatch, pfad):
     assert _PFADE[pfad](f"ac6-rt-andere-{pfad}", _VIER_STUNDEN_REGEN).lauf(_TAKT_4H[1]) == 1, (
         f"AC-6 ({pfad}): ein faelliger Alarm eines anderen Nutzers bleibt unbeeintraechtigt."
     )
+
+
+# ═════════════ AC-5: Nachtrag zitiert die urspruengliche Meldung ════════════
+
+# Fuenf Stunden Regen [10:00, 15:00), Stufensprung maessig -> stark erst ab
+# 14:15. Sichtweite der Quelle eine Stunde (Muster `_REGEN_MIT_SPRUNG`): die
+# Verschaerfung wird erst im Lauf 13:18 sichtbar -- MEHR als 180 Min nach dem
+# Erstalarm 10:03, also erst nach durchgehend unterdrueckten Laeufen.
+_NACHTRAG_ENDE = _REGEN_VON + timedelta(hours=5)                # 15:00
+_NACHTRAG_SPRUNG = _REGEN_VON + timedelta(hours=4, minutes=15)  # 14:15
+_NACHTRAG_VOLL = _raster(
+    lambda ts: _REGEN_VON <= ts < _NACHTRAG_ENDE, _REGEN_VON - timedelta(minutes=15), 37,
+    rate=lambda ts: 12.0 if ts >= _NACHTRAG_SPRUNG else 2.0,
+)
+
+
+def _REGEN_MIT_SPAETEM_SPRUNG(lat: float, lon: float) -> list:
+    sicht = datetime.now(timezone.utc) + timedelta(minutes=60)
+    return [f for f in _NACHTRAG_VOLL(lat, lon) if f.timestamp <= sicht]
+
+
+_TAKT_5H = _takt(_REGEN_VON, _NACHTRAG_ENDE)                    # 10:03..14:58
+_VORGAENGER_GEMELDET = _REGEN_VON + timedelta(minutes=5)        # 10:05
+_NACHTRAG_ZEILE = {
+    "official": "Ergänzung zur amtlichen Warnung von 10:05",
+    "deviation": "Ergänzung zur gemeldeten Wetterabweichung von 10:05",
+}
+
+
+@pytest.mark.parametrize("quelle", sorted(_NACHTRAG_ZEILE))
+def test_ac5_nachtrag_nach_fortschreibenden_laeufen_zitiert_urspruengliche_meldung(quelle):
+    """AC-5, dort wo es WIRKT (zugestellter Nachtragstext): Erstalarm Radar
+    10:03; um 10:05 wird eine amtliche Warnung bzw. eine Wetterabweichung
+    gemeldet (Fenster ab 13:30 -- ueberlappt den Radar-Punkt erst ab dem Lauf
+    10:33). Die Laeufe 10:08..10:28 treffen NUR den Radar-Eintrag und
+    schreiben dessen Anker fort; danach unterdrueckt der Vorgaenger 10:05 bis
+    13:13. Die Verschaerfung (13:18, > 180 Min nach dem Erstalarm) kommt als
+    Nachtrag und zitiert den Vorgaenger mit 10:05 -- nicht die Uhrzeit eines
+    spaeteren Laufs.
+
+    Warum dieser Ablauf: ein Nachtrag (#2018) entsteht laut
+    `check_event_identity_gate` NUR in der Richtung "amtlich/Abweichung
+    zuerst, Radar danach" (`addendum_direction`); einen Radar-Vorgaenger
+    zitiert kein Nachtrag (Radar -> Radar ist die Mengen-Verschaerfung #2848).
+    Der Bezug haengt aber am fortgeschriebenen Radar-Eintrag: bei gleicher
+    Dringlichkeit waehlt `_find_matching_entry` den JUENGSTEN `reported_at`.
+    Ueberschriebe das Fortschreiben `reported_at`, gewaenne der Radar-Eintrag
+    (10:28) gegen den Vorgaenger (10:05) -- der Nachtrag entfiele bzw.
+    zitierte nicht mehr die urspruengliche Meldung.
+
+    Nur Trip: der Ortsvergleich-Radar-Pfad (`compare_radar_alert.py`) wertet
+    `is_addendum` nicht aus und rendert keinen Nachtragstext."""
+    strecke = _TripStrecke(f"ac5-nachtrag-{quelle}", _REGEN_MIT_SPAETEM_SPRUNG)
+
+    def _lauf(at: datetime):
+        return strecke._strecke.lauf(
+            at=at, zweig="radar", trip=strecke.trip,
+            radar_service=RadarNowcastService(frame_source=strecke._quelle),
+        )
+
+    assert _lauf(_TAKT_5H[0]).triggered_count == 1, "AC-5 Vorbedingung: Erstalarm 10:03."
+    record_event_identity(
+        user_id=strecke.uid, entity_id=strecke.trip.id, hazard_class="wet",
+        segment_ids=["1"], severity="MODERATE", now=_VORGAENGER_GEMELDET,
+        window_start=_REGEN_VON + timedelta(hours=3, minutes=30),
+        window_end=_REGEN_VON + timedelta(hours=7),
+        source=quelle if quelle == "deviation" else None,
+    )
+
+    zugestellt = []
+    for at in _TAKT_5H[1:]:
+        ergebnis = _lauf(at)
+        if ergebnis.triggered_count:
+            zugestellt.append((at, ergebnis))
+            break
+
+    assert zugestellt and zugestellt[0][0] > _TAKT_5H[0] + timedelta(minutes=180), (
+        f"AC-5 ({quelle}) Vorbedingung: die Verschaerfung kommt erst nach mehr "
+        f"als 180 Min unterdrueckter Laeufe, zugestellt: {[z[0] for z in zugestellt]}."
+    )
+    at, ergebnis = zugestellt[0]
+    texte = [body for _subject, body in ergebnis.mail] + list(ergebnis.telegram)
+    assert any(_NACHTRAG_ZEILE[quelle] in text for text in texte), (
+        f"AC-5 ({quelle}): der Nachtrag ({at:%H:%M}) muss die urspruengliche "
+        f"Meldung zitieren ({_NACHTRAG_ZEILE[quelle]!r}); zugestellt: {texte}."
+    )
+    radar = [e for e in _identitaet(_register(strecke.register_pfad)).values()
+             if e.get("source") == "nowcast" and e.get("point_at") == _TAKT_5H[0].isoformat()]
+    assert radar and radar[0].get("last_seen_at") == _TAKT_5H[5].isoformat(), (
+        f"AC-5 ({quelle}): die Laeufe 10:08..10:28 schreiben den "
+        f"Radar-Anker fort (bis 10:28), Eintrag war {radar}."
+    )
