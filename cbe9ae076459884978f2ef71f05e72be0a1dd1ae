@@ -1,0 +1,52 @@
+{
+  "verified_commit": "cbe9ae076459884978f2ef71f05e72be0a1dd1ae",
+  "findings": [
+    {
+      "ac": "Smoke",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Staging auf cbe9ae0 (enthaelt Merge 5583eed #3260 S2b2), health 200, python_core ok",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-9/Regression Orts-Vergleich-Versand",
+      "status": "PASS",
+      "url": "core compare-presets send",
+      "evidence": "mail-pruefen compare de: echte Staging-Mail 'GZM 301901-5804678b Vergleich' zugestellt, email_spec_validator Exit 0; Einzelversand schreibt keinen Vermerk-Fehlerpfad",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-9/Regression Orts-Vergleich-Versand EN",
+      "status": "PASS",
+      "url": "core compare-presets send",
+      "evidence": "mail-pruefen compare en: Mail 'GZM 301901-66afb351 Vergleich' an +en@ zugestellt, Validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1..AC-8, AC-10",
+      "status": "SKIP",
+      "url": "-",
+      "evidence": "Mail-Ausfall bei Teilerfolg und Nachholer auf Staging nicht herstellbar (kein Eingriff in Mailversand); belegt durch Kern-Tests test_feat_3260_s2b2 (25 gruen, CI 6/6 gruen) und Adversary VERIFIED",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-11-30T19:01:58.491188+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Orts-Vergleich-Mail DE+EN auf Staging zugestellt und validiert; Nachholpfad per Kerntests belegt",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Orts-Vergleich-Mail DE+EN auf Staging zugestellt und validiert; Nachholpfad per Kerntests belegt",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-11-30T19:01:58.491188+00:00"
+    }
+  }
+}
