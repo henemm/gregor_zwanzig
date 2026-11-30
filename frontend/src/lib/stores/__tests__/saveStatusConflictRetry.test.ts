@@ -27,7 +27,7 @@ import assert from 'node:assert/strict';
 
 import { SaveStatus } from '../saveStatusStore.svelte.ts';
 import { api } from '../../api.ts';
-import { clearEtagRegistry } from '../../etagRegistry.ts';
+import { clearEtagRegistry, getKnownEtag } from '../../etagRegistry.ts';
 import { createFakeTripServer, PRECONDITION_FAILED_DETAIL, type FakeTripServer } from '../../__tests__/fakeTripServer.ts';
 import type { ApiError } from '../../types.ts';
 
@@ -270,6 +270,34 @@ describe('Refresh selbst schlägt fehl: kein automatischer zweiter Versuch (Know
 			'nach gescheitertem Refresh darf KEIN erneuter Speicherversuch beim Server ankommen ' +
 				'(protokolliert bleiben nur der fremde Schreibvorgang und der eine abgelehnte Versuch)'
 		);
+	});
+});
+
+describe('#3378: Rumpf-Abbruch beim Nachladen von „Nochmal speichern“ hinterlaesst den frischen Stempel nicht', () => {
+	test('retryConflict: 200 mit ETag, Rumpf bricht ab -> wieder der Stempel von vor dem GET, naechster Save = 412', async () => {
+		await api.get('/api/trips/gr20');
+		await server.handler('/api/trips/gr20', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'fremd' }) });
+		const c = createTestInstance('gr20', 'trip');
+		await c.doSave(() => api.put('/api/trips/gr20', { name: 'lokal' }).then(() => undefined));
+		assert.equal(c.state, 'conflict');
+		const vorGet = getKnownEtag('gr20');
+		const realFetch = globalThis.fetch;
+		(globalThis as { fetch: unknown }).fetch = async (input: unknown, init?: RequestInit) => {
+			const echt = await realFetch(input as never, init);
+			if ((init?.method ?? 'GET') !== 'GET') return echt;
+			return new Response(new ReadableStream({ start: (k) => k.error(new TypeError('network error')) }), {
+				status: 200,
+				headers: { 'Content-Type': 'application/json', ETag: echt.headers.get('ETag') ?? '' }
+			});
+		};
+		try {
+			await c.retryConflict();
+		} finally {
+			(globalThis as { fetch: unknown }).fetch = realFetch;
+		}
+		assert.equal(c.state, 'conflict');
+		assert.equal(getKnownEtag('gr20'), vorGet, 'der Stempel des abgebrochenen GET gilt weiter');
+		await assert.rejects(api.put('/api/trips/gr20', { name: 'noch einmal' }), (e: { status?: number }) => e.status === 412);
 	});
 });
 
