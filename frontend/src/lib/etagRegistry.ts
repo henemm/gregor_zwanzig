@@ -194,6 +194,30 @@ export function clearEtagRegistry(): void {
 	konflikte.clear();
 }
 
+/** #3381: true, solange auf diese Trip ein Schreibvorgang unterwegs oder eingereiht ist. */
+export function hatOffeneSchreibvorgaenge(tripId: string): boolean {
+	return writeQueues.has(tripId);
+}
+
+/**
+ * #3381: der Verlassen-Flush startet sofort (wartet nicht), aber jeder DANACH
+ * eingereihte Schreibvorgang wartet auf sein Ende — und liest dann den Stempel,
+ * den der Flush hinterlassen hat. Sonst traegt er den ueberholten Stempel und
+ * bekommt 412.
+ */
+export function haengeBarriereAn(tripId: string, vorgang: Promise<unknown>): void {
+	const ende = vorgang.then(
+		() => undefined,
+		() => undefined
+	);
+	const previous = writeQueues.get(tripId) ?? Promise.resolve();
+	const tail = previous.then(() => ende);
+	writeQueues.set(tripId, tail);
+	void tail.then(() => {
+		if (writeQueues.get(tripId) === tail) writeQueues.delete(tripId);
+	});
+}
+
 /**
  * Reiht einen Schreibvorgang hinter jeden bereits laufenden Schreibvorgang auf
  * DIESELBE Trip ein — unabhaengig davon, welche Komponente ihn ausgeloest hat.
