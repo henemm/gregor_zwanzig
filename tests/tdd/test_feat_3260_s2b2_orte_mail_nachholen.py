@@ -295,3 +295,35 @@ def test_ac10_vermerk_und_nachholen_nur_bei_nutzer_a(aus):
     assert aus.mit.empfaenger("telegram") == [], f"Doppelversand bei A: {_kurz(aus.mit)}"
     assert _vermerke(a, pid_a) == [] and _vermerke(b, pid_b) == b_ablage
     assert _historie(b) == b_historie, "B's Historie veraendert (AC-10)"
+
+
+def test_ac3_ac4_scheiternde_nachhol_mail_ohne_anker_und_gedaechtnis_wirkung(aus, monkeypatch):
+    """AC-3 + AC-4 (Adversary F001): GIVEN Mail-only-Vermerk, Melde-Gedaechtnis, Mail kaputt /
+    WHEN Nachholen wirft im Versand / THEN Anker, Gedaechtnis, Briefing-Zeitstempel gleich,
+    Vermerk bleibt Mail-only mit attempts+1 -- auch der Ausnahme-Zweig gehoert dem Briefing."""
+    import services.scheduler_dispatch_service as sds_mod
+    from services.alert_state import AlertStateService
+
+    anker = []
+    monkeypatch.setattr(sds_mod, "_write_compare_alert_snapshots", lambda *a, **k: anker.append(a))
+    uid = _nutzer()
+    pid = _vergleich(uid, "f001")
+    _ablage(uid, _vermerk(pid, attempts=2))
+    gedaechtnis = {"gust_max_kmh": {"last_reported_value": 42.0, "reported_at": "x"}}
+    for lid in ("loc-ibk", "loc-bz"):
+        AlertStateService(user_id=uid).save(f"{pid}:{lid}", dict(gedaechtnis))
+    zeitstempel = get_data_dir(uid) / "briefing_anchor.json"
+    zeitstempel_vorher = zeitstempel.read_text() if zeitstempel.exists() else None
+    aus.stoerung.add("email")
+
+    _lauf(uid, 10)
+
+    assert aus.versuche["email"] == 1, f"Vorbedingung Nachhol-Versuch: {aus.versuche!r}"
+    assert anker == [], f"Alarm-Anker im Ausnahme-Zweig geschrieben (AC-3): {anker!r}"
+    for lid in ("loc-ibk", "loc-bz"):
+        assert AlertStateService(user_id=uid).load(f"{pid}:{lid}") == gedaechtnis, (
+            f"Melde-Gedaechtnis {lid} im Ausnahme-Zweig zurueckgesetzt (AC-3)")
+    assert (zeitstempel.read_text() if zeitstempel.exists() else None) == zeitstempel_vorher
+    vermerke = _vermerke(uid, pid)
+    assert [e.get("channels") for e in vermerke] == [["email"]], vermerke
+    assert vermerke[0].get("created_at") == ALT and vermerke[0].get("attempts") == 3, vermerke
