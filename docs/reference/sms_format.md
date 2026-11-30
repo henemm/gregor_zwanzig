@@ -180,7 +180,13 @@ echte kommende Nacht am Schlafplatz (`night_weather`, Ankunft→06:00 Folgetag),
 die große E-Mail-Tabelle „🌙 Nacht am Ziel" (die unverändert bleibt). Fällt `night_weather` aus, greift
 fail-soft der alte Tagessegment-Minimum-Wert. Spec: `docs/specs/modules/night_temp_evening_only.md`.
 
-**EINE Gehzeit-Berechnung fuer alle Kanaele (Issue #1417, 2026-07-29; Kürzel `K`→`L`/`FK`→`FL` seit Fix #1926, 2026-08-17):** `L`, `D`,
+> **ABGELÖST durch #3091 (PO-Entscheidung 2026-11-30, ADR-0035-Nachtrag):** `L`, `D`, `FL`, `FD` (und alle
+> übrigen Überblickswerte) rechnen NICHT mehr über die Gehzeit, sondern über das **Tagesfenster**
+> (`day_window.build_day_window_points`: Etappe ab Fensterstart bis Ankunft, danach das Ziel bis Fensterende;
+> Standard 04–19). Der folgende Absatz und die Nachträge beschreiben den abgelösten Stand von #1417/#1848;
+> `collect_hiking_window_points()` existiert nicht mehr. `N`/`FN` bleiben Nachtfenster.
+
+**EINE Gehzeit-Berechnung fuer alle Kanaele (Issue #1417, 2026-07-29, abgelöst durch #3091; Kürzel `K`→`L`/`FK`→`FL` seit Fix #1926, 2026-08-17):** `L`, `D`,
 `FL` und `FD` stammen aus derselben Quelle wie die Mail-Kachelzeile, die
 E-Mail-Kurzzusammenfassung und die Telegram-Kurzuebersicht:
 `day_window.collect_hiking_window_points()`. Vorher existierten mehrere
@@ -212,8 +218,9 @@ uebersprungen.
 > **Wind und Boeen (`W`/`G`) sind davon nicht betroffen** — sie stammen aus dem geteilten
 > Tagesfenster 04–19 (Epic #1319/#1317), nicht aus der Gehzeit.
 
-**`D` ist NICHT das Tagesmaximum.** Trotz des Namens „Tag-Max" bezieht sich `D`
-— wie `L`/`FL`/`FD` — ausschliesslich auf die **Gehzeit**. Die tatsaechliche
+**`D` ist seit #3091 das Maximum im Tagesfenster** (nicht mehr der Gehzeit; der folgende Absatz beschreibt den
+abgelösten Stand). Trotz des Namens „Tag-Max" bezog sich `D`
+— wie `L`/`FL`/`FD` — bis dahin ausschliesslich auf die **Gehzeit**. Die tatsaechliche
 Tageshoechsttemperatur am Ziel kann deutlich hoeher liegen (belegtes Beispiel:
 `D16` bei realen 18,8 °C um 15:00). Das ist so gewollt (ADR-0025: die Temperatur
 zaehlt, was der Wanderer unterwegs erlebt); nur die Benennung ist historisch
@@ -937,6 +944,7 @@ Implementationen, die SMS-Text und E-Mail-Subject getrennt erzeugen, sind als **
 | 2.52 | 2026-11-28 | **§3.6: `SD` folgt der Profil-Ampel, Regel C (Issue #2799 S7a3a).** Wert, wenn die Vorlage für die Schneehöhe keine Grenze hat oder die Stufe gelb oder schlechter ist, sonst Null-Form `SD-`; kein `@h`. Beispiele `SD25` (Skitouren 25 cm), `SD-` (Skitouren 60 cm), `SD80` (Allgemein 80 cm). Bewusste Änderung unter Skitouren/Wintersport (vorher immer der Wert, Kanal-Parität ADR-0095); übrige Vorlagen unverändert. Gilt für SMS, Premium-SMS und Orte-SMS. Spec: `docs/specs/modules/feat_2799_s7a3a_schneehoehe.md`. |
 | 2.41 | 2026-11-16 | §6: Orts-Überlauf im Ortsvergleich — ein Ort mit amtlicher Warnung fällt nie in ` +k Orte`, er bleibt mit Marker sichtbar; zuerst werden die Zellen aller gezeigten Orte vom Listenende gekürzt (gleiches Budget je Ort), dann entfallen Orte ohne Warnung (#3047 Runde 7, AC-23). |
 | 2.53 | 2026-11-29 | **§3.4h: Anzeige-Rundung im Alarm-Token und Puffer an der Schwelle (Issue #3556, ADR-0106 Nachtrag D5).** Die Zahl im Farbpaar-Token folgt der Anzeige-Rundung der Metrik (`get_decimals`): Niederschlag `R4.6->5.4:Y>O` statt `R5->5`, Punkt-Dezimal auch in DE. Verschärfung und Entwarnung entstehen erst jenseits Schwelle ± Puffer; gleich gerundete Von-/Bis-Werte erzeugen keinen Alarm mehr. Die Stundenzeilen-Überschrift und das DE-Komma gelten nur im Alarm-Pfad (E-Mail, Telegram), nicht im SMS-Token. Keine Änderung am Zeichenbudget (Alarm 140, Premium-SMS 153). Spec: `docs/specs/modules/fix_3556_alarm_schwellen_puffer.md`. |
+| 2.54 | 2026-11-30 | **Tagesfenster gilt für alles (Issue #3091, PO-Entscheidung 2026-11-30, ADR-0035-Nachtrag).** `L`/`D`/`FL`/`FD` lesen das Tagesfenster (`build_day_window_points`; Standard 04–19, Konfiguration `day_window_*`) statt der Gehzeit; dieselbe Punktmenge speist Mail-Pillen (auch Temperatur, Wolken, Feuchte), Kurzzusammenfassung, Telegram-Kurzübersicht, Ausblick und die Stundentabellen (Mail-Etappentabelle, Telegram-Segment-Bubbles: erste Zeile = Fensterstart, letzte = Ankunft bzw. Fensterende). Premium-SMS trägt denselben Text. `N`/`FN` bleiben Nachtfenster. Die Aufteilung aus #1317/#1417 ist abgelöst. |
 
 **Quellen für v2.0:**
 - Vorgänger-Repo `henemm/weather_email_autobot`:
