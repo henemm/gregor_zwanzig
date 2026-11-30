@@ -105,3 +105,14 @@ describe('AC-6: Katalogschlüssel in beiden Sprachen, gleiche Platzhaltermenge',
 		assert.equal(platz(de), platz(en));
 	});
 });
+
+describe('Adversary: Weiche des Erklärsatzes (reine Funktion)', () => {
+	test('Alarmfähige Metrik bekommt nie den Vorbote-Anzeige-Satz (auch bei widersprüchlichen Flags)', async () => {
+		const m = await ampelModell();
+		const e = { enabled: true, alarm_ab: 'never', lower: {}, upper: {} };
+		assert.equal(m.erklaersatz('x', e, { alertable: true, is_precursor: true, display_only: true }).art, 'anzeige');
+		assert.equal(m.erklaersatz('x', e, { alertable: false, is_precursor: true, display_only: true }).art, 'vorbote_anzeige');
+		assert.equal(m.erklaersatz('x', e, { alertable: false, is_precursor: true, display_only: false }).art, 'vorbote');
+		assert.equal(m.erklaersatz('x', e, { alertable: false, is_precursor: false, display_only: true }).art, 'anzeige');
+	});
+});
