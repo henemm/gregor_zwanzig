@@ -778,6 +778,7 @@ def send_one_compare_preset(
     restrict_to_channel: str | None = None,
     orte_ohne_wetter: list | None = None,
     sent_channels_sink: list | None = None,
+    failed_channels_sink: list | None = None,
     report_type: str | None = None,
     slot_hour: int | None = None,
     slot_minute: int | None = None,
@@ -1051,8 +1052,17 @@ def send_one_compare_preset(
                                   slot_minute=slot_minute)
     if outcome != "sent":
         raise SendOutcomeError(outcome)
+    if "email" in send_result.failed_channels:
+        # Issue #3260: Teilerfolg -- Mail-Ausfall in die Diagnose-Spur; kein
+        # Nachhol-Vermerk (kanalgenaues Nachholen ist Scheibe B).
+        record_briefing_dispatch_failure(
+            user_id=user_id, kind="vergleich", entity_id=preset_id,
+            error=send_result.blocked_reason_codes.get("email", "email_send_failed"),
+        )
     if sent_channels_sink is not None:  # Issue #3440: sent_channels der Antwort
         sent_channels_sink.extend(send_result.sent_channels)
+    if failed_channels_sink is not None:  # Issue #3260: failed_channels der Antwort
+        failed_channels_sink.extend(send_result.failed_channels)
     if not on_demand:  # Issue #2587 AC-11/AC-9a
         _clear_compare_dispatch_error(user_id, preset_id, report_type, target_date)
 
@@ -1149,6 +1159,7 @@ def send_compare_preset(
         return {"status": "already_in_progress"}
     ohne_wetter: list = []
     gesendet: list = []
+    gescheitert: list = []
     try:
         settings = Settings().with_user_profile(user_id)
         send_one_compare_preset(
@@ -1156,6 +1167,7 @@ def send_compare_preset(
             weather_failure_as_outcome=True, target_date=target_date,
             tage_ab_ortstag=tage_ab_ortstag, restrict_to_channel=restrict_to_channel,
             orte_ohne_wetter=ohne_wetter, sent_channels_sink=gesendet,
+            failed_channels_sink=gescheitert,
         )
         outcome = "sent"
     except SendOutcomeError as e:
@@ -1171,6 +1183,7 @@ def send_compare_preset(
     )
     return {"status": "ok" if outcome == "sent" else outcome,
             "sent_channels": gesendet,
+            **({"failed_channels": gescheitert} if gescheitert else {}),
             **({"fehlende_orte": fehlende} if fehlende else {}),
             **({"orte_ohne_wetter": ohne_wetter} if ohne_wetter else {})}
 
