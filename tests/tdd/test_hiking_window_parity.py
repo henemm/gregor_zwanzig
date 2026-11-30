@@ -220,18 +220,21 @@ def test_shared_boundary_hour_counted_once_across_channels():
     # Die Kachel zeigt seit dieser Scheibe unbedingt die Spanne, es gibt
     # keinen gerenderten Mittelwert mehr -- der bisherige Messpunkt ist
     # ersatzlos entfallen. Gemessen wird deshalb direkt
-    # ``collect_hiking_window_points()``, die EINE Quelle, um die es diesem
+    # ``build_day_window_points()``, die EINE Quelle, um die es diesem
     # Test von Anfang an geht: eine doppelt gezaehlte Grenzstunde ist dort
     # unmittelbar sichtbar, waehrend Minimum und Maximum sie nie verraten
     # haetten. Der gerenderte Wirkort bleibt durch Teil 1 oben abgedeckt.
-    from output.renderers.day_window import collect_hiking_window_points
+    from output.renderers.day_window import build_day_window_points
 
     boundary_hour, spike_c, base_c = 10, 40.0, 10.0
     temps = {h: base_c for h in range(24)}
     temps[boundary_hour] = spike_c
     felt = {h: base_c - 5.0 for h in range(24)}
-    punkte = collect_hiking_window_points(
-        F.build_segments([(8, boundary_hour), (boundary_hour, 12)], temps, felt)
+    # #3091: Tagesfenster 08-12 (= Etappenzeit), ohne Nachtdaten; die
+    # Stundenbildung (_merge_hour) zaehlt die Grenzstunde genau einmal.
+    punkte = build_day_window_points(
+        F.build_segments([(8, boundary_hour), (boundary_hour, 12)], temps, felt),
+        None, F.TZ, start_hour=8, end_hour=12,
     )
     werte = [dp.t2m_c for dp in punkte]
     spitzen = [v for v in werte if v == spike_c]

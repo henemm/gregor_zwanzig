@@ -128,7 +128,7 @@
       "VERARBEITUNG_AUSSEN": 8
     },
     "src/output/renderers/email/helpers.py": {
-      "ID_SAMMLUNG": 10,
+      "ID_SAMMLUNG": 9,
       "ID_VERZWEIGUNG": 27,
       "SCHWELLE": 2,
       "VERARBEITUNG_AUSSEN": 7
@@ -219,5 +219,5 @@
       "VERARBEITUNG_AUSSEN": 1
     }
   },
-  "hoechststand": 403
+  "hoechststand": 402
 }
