@@ -55,7 +55,8 @@ const ZUSTAND: Record<'leer' | 'eins', Record<Art, () => Promise<string>>> = {
 	},
 	eins: {
 		route: () => renderTrip({ activeTab: 'route', isMobileViewport: false, name: 'Paritaet', startDate: '2026-12-01' }),
-		vergleich: () => renderVergleichNeu({ activeTab: 'vergleich', isMobileViewport: false, name: 'Paritaet', pickedIds: ['loc-a'] })
+		// #3587: 1 Ort erledigt „orte" schon; 0 Orte = nur vergleich erledigt (entspricht Trip „eins")
+		vergleich: () => renderVergleichNeu({ activeTab: 'vergleich', isMobileViewport: false, name: 'Paritaet', pickedIds: [] })
 	}
 };
 
@@ -96,9 +97,9 @@ describe('#2837 S2b AC-2/AC-8 — Testids des Fortschritts in beiden Editoren', 
 });
 
 describe('#2837 S2b AC-3 — Handy-Balken des Vergleichs tönt den aktiven Schritt nicht', () => {
-	// Aktiver, noch nicht erledigter Schritt: „orte" mit nur einem Ort (vergleich erledigt, orte offen).
+	// Aktiver, noch nicht erledigter Schritt: „orte" ohne Ort (#3587: ab 1 Ort erledigt) (vergleich erledigt, orte offen).
 	test('Vergleich mobil, aktiv = orte (offen): kein --g-accent-soft, kein #bcd, aktives Segment = transparent (offen, #2881)', async () => {
-		const html = await renderVergleichNeu({ activeTab: 'orte', isMobileViewport: true, pickedIds: ['loc-a'] });
+		const html = await renderVergleichNeu({ activeTab: 'orte', isMobileViewport: true, pickedIds: [] });
 		const { container, segmente } = balken(html, 'vergleich', 'mobil');
 		const roh = alle(container, () => true).map((n) => n.attrs.style ?? '').join(' ');
 		assert.ok(!roh.includes('--g-accent-soft'), `--g-accent-soft im Handy-Balken: ${roh}`);
