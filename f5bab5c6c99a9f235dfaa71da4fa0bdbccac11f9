@@ -1,0 +1,52 @@
+{
+  "verified_commit": "f5bab5c6c99a9f235dfaa71da4fa0bdbccac11f9",
+  "findings": [
+    {
+      "ac": "Smoke",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Staging-Checkout und /api/health melden f5bab5c (Merge PR #3614)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1/AC-6b (Regressionspfad regulaerer Trip-Versand)",
+      "status": "PASS",
+      "url": "scheduler/trips/<id>/send",
+      "evidence": "mail-pruefen trip de: echte Trip-Briefing-Mail ueber Staging zugestellt, briefing_mail_validator Exit 0 (Marker GZM 301304-7ee53366)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1/AC-6b EN",
+      "status": "PASS",
+      "url": "scheduler/trips/<id>/send",
+      "evidence": "mail-pruefen trip en: Mail an +en@ zugestellt, Validator Exit 0 (Marker GZM 301304-1972b9af)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2..AC-10 (Mail-only-Nachholen)",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "Gezieltes Mailversagen ist auf Staging nicht herstellbar; belegt durch Kern-Tests am Transportrand (42 gruen) und CI test/e2e gruen auf PR #3614",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-11-30T13:04:48.234102+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Trip-Briefing DE/EN auf Staging f5bab5c zugestellt, Validator Exit 0; Mail-only-Nachholen per Kern-Tests belegt",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Trip-Briefing DE/EN auf Staging f5bab5c zugestellt, Validator Exit 0; Mail-only-Nachholen per Kern-Tests belegt",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-11-30T13:04:48.234102+00:00"
+    }
+  }
+}
