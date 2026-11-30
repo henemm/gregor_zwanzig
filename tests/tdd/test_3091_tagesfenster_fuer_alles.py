@@ -36,6 +36,9 @@ def _segments():
         for dp in seg.timeseries.data
     ]
     seg.timeseries = NormalizedTimeseries(meta=seg.timeseries.meta, data=data)
+    # Das Etappenaggregat (Gehzeit 08-12) folgt der geaenderten Zeitreihe, wie es
+    # der Produktivpfad taete: Wolkenmittel (90+4*50)/5 = 58 %.
+    seg.aggregated = dataclasses.replace(seg.aggregated, cloud_avg_pct=58)
     return segs
 
 
@@ -130,3 +133,78 @@ def test_ac7_standardfenster_ohne_eigene_angabe():
     assert _hours(block) == [4, 5, 6, 7, 8, 9, 10, 11, 12], block
     # Standard 4-19: der 08-Uhr-Wert (3 Grad) liegt im Fenster.
     assert F.sms_temp(r).low == 3.0
+
+
+def _rc(start: int, end: int) -> TripReportConfig:
+    return TripReportConfig(trip_id="x", day_window_start_hour=start, day_window_end_hour=end)
+
+
+def test_ac8_fenster_nach_etappenende_zeigt_keine_phantomstunden():
+    """AC-8 (F001): Fenster 14-19 beginnt NACH der Ankunft (Etappe 08-12). Kein
+    Mitternachtsueberlauf: die Segmenttabelle bleibt leer, die Werte kommen nur
+    vom Ziel (13 Grad), nie aus Phantomstunden der Segment-Zeitreihe (15/20)."""
+    r = _report(rc=_rc(14, 19))
+    block = _segment_block(r.email_plain.splitlines())
+    assert _hours(block) == [], block
+    sms = F.sms_temp(r)
+    assert (sms.low, sms.high) == (13.0, 13.0), sms.raw
+    assert F.mail_temp(r).as_pair() == (13.0, 13.0), F.pill_lines(r)
+
+
+def test_ac9_fenster_endet_vor_etappenende_kappt_zeilen_und_werte():
+    """AC-9 (F002): Fenster 4-10, Etappe 08-12: Zeilen 04-10, Werte nur bis 10
+    (der 20-Grad-Wert um 11 Uhr zaehlt nicht)."""
+    r = _report(rc=_rc(4, 10))
+    block = _segment_block(r.email_plain.splitlines())
+    assert _hours(block) == [4, 5, 6, 7, 8, 9, 10], block
+    sms = F.sms_temp(r)
+    assert (sms.low, sms.high) == (3.0, 15.0), sms.raw
+
+
+def test_ac10_fenster_vor_etappenstart_zeigt_nie_stunden_nach_ankunft():
+    """AC-10 (F001): Fenster 4-7 liegt vor der Etappe 08-12: Zeilen 04-07, nie
+    Stunden ab der Ankunft."""
+    r = _report(rc=_rc(4, 7))
+    block = _segment_block(r.email_plain.splitlines())
+    assert _hours(block) == [4, 5, 6, 7], block
+
+
+def test_ac11_kurzzusammenfassung_wolken_folgen_dem_fenster():
+    """AC-11 (F004): 90 % Wolken um 08 Uhr liegen vor Fenster 10-19. Der
+    Wolkenmittelwert des Kurzzusammenfassungs-Satzes (Klartext-Wert) folgt dem
+    Fenster (50 %), nicht der Gehzeit (58 %)."""
+    from output.renderers.trip_report import TripReportFormatter
+    import dataclasses as dc_
+
+    base = F.dc(*_METRICS)
+    metrics = [dc_.replace(m, use_friendly_format=False) if m.metric_id == "cloud_total" else m
+               for m in base.metrics]
+    r = TripReportFormatter().format_email(
+        _segments(), trip_name=F.TRIP_NAME, report_type="morning",
+        night_weather=F.night_weather(12, temp_min=9.0, felt_min=6.0),
+        display_config=dc_.replace(base, metrics=metrics), stage_name=F.STAGE_NAME,
+        tz=F.TZ, report_config=_RC,
+    )
+    satz = F.compact_sentence(r)
+    assert "Wolken 50%" in satz, satz
+    assert "58" not in satz, satz
+
+
+def test_ac6b_ausblick_fenster_ende_wirkt_in_der_zeile():
+    """AC-6b (F003): Fenster 4-10, Etappe 08-12 mit 20 Grad um 11 Uhr. Die
+    Ausblick-Zeile kennt nur Werte bis 10 (Tief 3, Hoch 15); die 20 Grad um 11
+    duerfen nicht zaehlen. Faellt die Verdrahtung auf das Standardfenster 4-19
+    zurueck, steht dort 20 -- unabhaengig von der Prozess-Zeitzone."""
+    from app.trip import Stage, Trip, Waypoint
+    from services.trip_report_scheduler import trend_zeile
+    from services.weather_metrics import aggregate_stage
+
+    segs = _segments()
+    trip = Trip(
+        id="t3091b", name="T", report_config=_rc(4, 10),
+        stages=[Stage(id="S1", name="E7", date=date(2026, 7, 20),
+                      waypoints=[Waypoint(id="W1", name="O", lat=42.0, lon=9.0,
+                                          elevation_m=500)])],
+    )
+    row = trend_zeile(trip, aggregate_stage(segs), segs, "Mo", F.TZ, report_type="morning")
+    assert (row["temp_lo"], row["temp_hi"]) == (3, 15), row

@@ -502,7 +502,7 @@ def _hiking_or_summary(
 
 def _resolve_hiking_extrema(
     hiking_extrema: Optional[dict], segments: Optional[list],
-    tz=None, start_hour: Optional[int] = None, end_hour: Optional[int] = None,
+    tz, start_hour: Optional[int], end_hour: Optional[int],
 ) -> Optional[dict]:
     """``hiking_extrema`` hat Vorrang; ohne es aber mit ``segments`` wird das
     Fenster HIER berechnet (``output.renderers.day_window`` ist ein

@@ -189,7 +189,7 @@ fail-soft der alte Tagessegment-Minimum-Wert. Spec: `docs/specs/modules/night_te
 **EINE Gehzeit-Berechnung fuer alle Kanaele (Issue #1417, 2026-07-29, abgelöst durch #3091; Kürzel `K`→`L`/`FK`→`FL` seit Fix #1926, 2026-08-17):** `L`, `D`,
 `FL` und `FD` stammen aus derselben Quelle wie die Mail-Kachelzeile, die
 E-Mail-Kurzzusammenfassung und die Telegram-Kurzuebersicht:
-`day_window.collect_hiking_window_points()`. Vorher existierten mehrere
+`day_window.collect_hiking_window_points()` (seit #3091 `build_day_window_points()`). Vorher existierten mehrere
 Implementierungen desselben Fensters — die Mail zaehlte die Ankunftsstunde des
 letzten Etappenteils mit (#1146), SMS und Telegram nicht (#806/#807) —, wodurch
 dieselbe Etappe je nach Kanal verschiedene Werte zeigte (`13–17°C` in der Mail
@@ -209,7 +209,7 @@ uebersprungen.
 > **nie den heutigen Tag** zeigt (`get_future_stages()` filtert `s.date > from_date`) —
 > der Widerspruch war innerhalb einer Mail strukturell unsichtbar.
 >
-> Seit #1848 A1 liest auch der Ausblick `collect_hiking_window_points()` +
+> Seit #1848 A1 (seit #3091: `build_day_window_points()`) liest auch der Ausblick
 > `hiking_field_min_max()`, fuer Temperatur **und** gefuehlte Temperatur. Bewacht wird die
 > Verdrahtung jetzt am **Wirkort** (`tests/tdd/test_outlook_scheduler_wires_hiking_window.py`,
 > echter `_build_stage_trend()`-Pfad) — vorher blieben 625 Tests gruen, wenn man die

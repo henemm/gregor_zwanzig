@@ -55,6 +55,16 @@ Trip-Briefings (Mail HTML/Klartext/Kompakt, SMS, Premium-SMS, Telegram) und Trip
 
 **AC-7:** Given ein Trip ohne eigenes Fenster / When ein Briefing gebaut wird / Then gilt das Standardfenster 4–19 für alle genannten Werte und Tabellen gleichermaßen.
 
+**AC-8:** Given Tagesfenster 14–19 und Etappe 08–12 (Fenster beginnt nach der Ankunft) / When Mail und SMS gebaut werden / Then bleibt die Segmenttabelle leer (kein Mitternachtsüberlauf, nie Stunden nach der Ankunft aus der Segment-Zeitreihe) und die Werte stammen nur vom Ziel.
+
+**AC-9:** Given Tagesfenster 4–10 und Etappe 08–12 / When gebaut wird / Then zeigt die Tabelle 04–10 und Werte zählen nur bis 10.
+
+**AC-10:** Given Fenster 4–7 vor der Etappe 08–12 / Then Zeilen 04–07, nie Stunden ab der Ankunft. Ein Überlauf über Mitternacht gilt nur bei einer echten Mitternachtsetappe (Segmentstart > Segmentende).
+
+**AC-11:** Given Fenster 10–19 und 90 % Wolken um 08 Uhr / When die Kurzzusammenfassung gebaut wird / Then folgt der Wolkenmittelwert dem Fenster (50 %), nicht der Gehzeit (58 %).
+
+**AC-6b:** Given Fenster 4–10 / When die Ausblick-Zeile gebaut wird / Then zählen nur Werte bis 10 (Fenstergrenzen werden bis `_resolve_hiking_extrema` durchgereicht, ohne Standardwerte).
+
 ## Tests
 
 - Neu: `tests/tdd/test_3091_tagesfenster_fuer_alles.py` (echte Renderer über `TripReportFormatter.format_email`, keine Mocks).

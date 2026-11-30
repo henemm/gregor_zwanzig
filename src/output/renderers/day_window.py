@@ -114,14 +114,30 @@ def segment_window_points(
     ts = seg.timeseries
     if seg.has_error or ts is None or not ts.data:
         return []
-    start_h = start_hour if idx == 0 else local_hour(seg.segment.start_time, tz)
+    seg_start_h = local_hour(seg.segment.start_time, tz)
+    start_h = start_hour if idx == 0 else seg_start_h
     # Issue #1599: Anzeige-Ende, nicht die (seit #1599 eine Stunde spaetere)
     # Alarm-Obergrenze des Ziel-Segments.
     end_h = local_hour(display_end_time(seg.segment), tz)
+    # #3091 (F001): Mitternachtsueberlauf NUR bei einer echten Mitternachts-
+    # etappe (Segmentstart > Segmentende). Beginnt das Fenster nach der
+    # Ankunft (start_h > end_h bei normaler Etappe), ist das Segment-Band leer
+    # -- keine Phantomstunden nach der Ankunft.
+    seg_wraps = seg_start_h > end_h
     out: list[ForecastDataPoint] = []
     for dp in ts.data:
         h = local_hour(dp.ts, tz)
-        if _in_hour_window(h, start_h, end_h) and _in_hour_window(h, start_hour, end_hour):
+        if seg_wraps:
+            in_seg = _in_hour_window(h, start_h, end_h)
+        elif idx == 0:
+            # Erster Teil: beginnt am Fensterstart (volle Tages-Zeitreihe liegt
+            # vor) -- die untere Grenze setzt allein das Fenster (Clip unten);
+            # nach oben begrenzt die Ankunft. So bleibt auch ein Fenster ueber
+            # Mitternacht (20-10) fuer die Morgenstunden vor der Ankunft wirksam.
+            in_seg = h <= end_h
+        else:
+            in_seg = start_h <= h <= end_h
+        if in_seg and _in_hour_window(h, start_hour, end_hour):
             out.append(dp)
     return out
 
