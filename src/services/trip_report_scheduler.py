@@ -29,7 +29,6 @@ from app.loader import LoaderError, get_data_dir, load_all_trips, update_trip
 from i18n import Lang, resolve_user_lang, t
 from i18n.format import fmt_date_numeric, fmt_weekday
 from services import pending_briefings
-from services.amtliche_warnungen_schalter import amtliche_warnungen_an_trip
 from services.file_lock import LockTimeout
 from services.send_lock import release_send_lock, try_acquire_send_lock
 from utils.pii_masking import mask_addr_for_pii_log
@@ -1700,23 +1699,10 @@ class TripReportSchedulerService:
         # Phasenuhr, Anker, Marker und Logs bleiben hier.
         from services import trip_briefing_aufbau as aufbau
 
-        self._last_converted_trip = None
-        segments = aufbau.trip_segmente_bauen(self, trip, target_date)
-        if self._last_converted_trip is not None:
-            trip = self._last_converted_trip
-
-        # Issue #768: Test-Pfad-Fallback — wenn am regulären Zieldatum keine
-        # Etappe liegt, weicht NUR der Test-Versand auf die nächste kommende
-        # (bzw. früheste) Etappe aus. Der reguläre Scheduler (Default False)
-        # bleibt unberührt (AC-7).
-        if not segments and allow_test_fallback:
-            fb = self.select_test_stage(trip, report_type, now_utc)
-            if fb is not None:
-                target_date = fb.date
-                self._last_converted_trip = None
-                segments = aufbau.trip_segmente_bauen(self, trip, target_date)
-                if self._last_converted_trip is not None:
-                    trip = self._last_converted_trip
+        segments, trip, target_date = aufbau.trip_segmente_mit_testersatz(
+            self, trip, target_date, report_type, now_utc,
+            allow_test_fallback=allow_test_fallback,
+        )
 
         if not segments:
             logger.warning(f"No segments for trip {trip.id} on {target_date}")
@@ -1735,14 +1721,13 @@ class TripReportSchedulerService:
         # Tour. `target_date` ist bereits ortsrichtig (`_get_target_date` ->
         # `trip_local_today`); ein roher `date.today()` daneben stellte zwei
         # verschiedene Tagesbegriffe in denselben `<`-Vergleich.
-        from services.trip_day import trip_local_today
-
-        heute_am_ort = trip_local_today(trip, now_utc)
         weather_segments = segments
-        if allow_test_fallback and target_date < heute_am_ort:
-            weather_segments = self._clamp_segments_to_today(
-                segments, target_date, today=heute_am_ort,
-            )
+        geklemmt_test = aufbau.trip_test_klemme(
+            self, trip, segments, target_date, now_utc,
+            allow_test_fallback=allow_test_fallback,
+        )
+        if geklemmt_test is not None:
+            weather_segments = geklemmt_test
         elif on_demand and report_type == "morning":
             # Issue #2417 AC-31 (Epic #2133 S2/#2186-Zusage): der On-Demand-
             # "heute"-Abruf mitten am Tag beginnt "ab jetzt", nicht an der
@@ -1811,9 +1796,9 @@ class TripReportSchedulerService:
         # Issue #1441 S2: Quellen-Gesundheit DIESES Briefing-Laufs je Ort -- fuer
         # den Senk-/Tombstone-Pfad nach Zustellung.
         # Issue #3047 E4: Briefing ODER Alarm an -> beides an (geteilte Lese-Regel).
-        official_queries: list = []
-        if amtliche_warnungen_an_trip(trip):
-            official_queries = self._lade_amtliche_warnungen(segment_weather, segments)
+        official_queries = aufbau.trip_amtliche_warnungen_laden(
+            self, trip, segment_weather, segments,
+        )
 
         # Issue #1113: Schwelle statt binärem Totalausfall (#1012) —
         # _fetch_weather() liefert bei Provider-Fehlern pro Segment einen

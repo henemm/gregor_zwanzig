@@ -625,8 +625,9 @@ class _StubScheduler:
 def test_ac5_alt_name_fetch_main_and_night_delegiert_an_baustein(env):
     """AC-5: Given ein Trip ohne Nachtbedarf und ein Scheduler mit Wetter /
     When der Alt-Name ``PreviewService._fetch_main_and_night`` gerufen wird /
-    Then liefert er dasselbe wie ``_vorschau_haupt_und_nacht``; bei leerem
-    Wetter den Fehlercode ``vorschau_wetter_fehlt``.
+    Then liefert er dasselbe wie ``_vorschau_haupt_und_nacht`` (Nachtwetter seit
+    #3144 immer, wie im Versand); bei leerem Wetter den Fehlercode
+    ``vorschau_wetter_fehlt``.
 
     Faengt: Alt-Name entfernt (AttributeError) oder anders verdrahtet."""
     from services import trip_briefing_aufbau as aufbau
@@ -642,8 +643,11 @@ def test_ac5_alt_name_fetch_main_and_night_delegiert_an_baustein(env):
     trip = _trip(NUTZER_A, TRIP_A_OHNE_NACHT)
     assert not night_weather_needed(trip.display_config), "Vorbedingung: kein Nachtbedarf"
 
-    segmente = ["seg-1", "seg-2"]
-    wetter = ["wetter-1", "wetter-2"]
+    from services.trip_report_scheduler import TripReportSchedulerService
+
+    echt = TripReportSchedulerService(user_id=NUTZER_A)
+    segmente = aufbau.trip_segmente_bauen(echt, trip, TAG, persist=False)
+    wetter = aufbau.trip_wetter_laden(echt, segmente)
     alt = _StubScheduler(wetter)
     neu = _StubScheduler(wetter)
 
@@ -653,7 +657,8 @@ def test_ac5_alt_name_fetch_main_and_night_delegiert_an_baustein(env):
     ergebnis_neu = aufbau._vorschau_haupt_und_nacht(
         neu, segmente, trip, TAG, None, NUTZER_A,
     )
-    assert ergebnis_alt == ergebnis_neu == (wetter, None)
+    assert ergebnis_alt == ergebnis_neu
+    assert ergebnis_alt[0] == wetter and ergebnis_alt[1] is not None, "Nachtwetter immer (#3144)"
     assert alt.aufrufe == neu.aufrufe == [(segmente, None)]
 
     with pytest.raises(RuntimeError) as fehler:

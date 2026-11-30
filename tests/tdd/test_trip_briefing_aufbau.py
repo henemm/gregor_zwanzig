@@ -735,17 +735,18 @@ def test_ac7_kontingent_erschoepft_nach_abruf_vor_jedem_rendern(env, monkeypatch
 
 
 # ---------------------------------------------------------------------------
-# AC-8: bekannte Vorschau-Abweichungen bleiben bis #3144 unveraendert
+# AC-8 (Zielzustand #3144): Vorschau wie Versand -- Nachtwetter immer, amtliche
+# Warnungen, has_gap aus dem echten Berechnungspunkt
 # ---------------------------------------------------------------------------
 
 
-def test_ac8_vorschau_ohne_nachtgate_ohne_warnungen_has_gap_false(env, monkeypatch):
-    """AC-8: Given ein Trip mit eingeschalteten amtlichen Warnungen, aber ohne
-    Nacht-Bedarf (``night_weather_needed`` False) / When die SMS-Vorschau
-    laeuft / Then ist die SMS byte-gleich zum Stand vor dem Umbau, die
-    Vorschau ruft weder Nachtwetter noch amtliche Warnungen ab und rendert mit
-    ``has_gap`` False -- der Versand desselben Trips dagegen holt beides
-    (Gegenprobe: der Unterschied ist heutiger Stand, Angleichung in #3144)."""
+def test_ac8_vorschau_holt_nacht_und_warnungen_wie_versand(env, monkeypatch):
+    """AC-8 (seit #3144): Given ein Trip mit eingeschalteten amtlichen Warnungen,
+    aber ohne Nacht-Bedarf (``night_weather_needed`` False) / When die SMS-
+    Vorschau laeuft / Then holt sie wie der Versand Nachtwetter UND amtliche
+    Warnungen und rendert mit dem berechneten ``has_gap``; die SMS ist
+    byte-gleich zur Vorschau-Golden (ohne Luecke, ohne Warnung ist der Text
+    gleich)."""
     import services.official_alerts as oa
     from services.segment_weather import night_weather_needed
 
@@ -762,10 +763,11 @@ def test_ac8_vorschau_ohne_nachtgate_ohne_warnungen_has_gap_false(env, monkeypat
     assert night_weather_needed(trip.display_config) is False, "Vorbedingung: Gate aus"
 
     betreff, sms = _vorschau_sms(NUTZER_A, TRIP_A_OHNE_NACHT, "morning")
-    assert beob.nacht_nutzer == [], "AC-8: Vorschau holt trotz Gate Nachtwetter"
-    assert beob.warnungen == 0, "AC-8: Vorschau fragt amtliche Warnungen ab"
-    assert beob.format_email and all(not k.get("has_gap") for k in beob.format_email), (
-        f"AC-8: Vorschau rendert mit has_gap: {[k.get('has_gap') for k in beob.format_email]}"
+    assert beob.nacht_nutzer == [NUTZER_A], "AC-8: Vorschau holt Nachtwetter nicht"
+    assert beob.warnungen > 0, "AC-8: Vorschau fragt amtliche Warnungen nicht ab"
+    assert beob.format_email and all(k.get("has_gap") is False for k in beob.format_email), (
+        f"AC-8: Vorschau rendert ohne berechnetes has_gap: "
+        f"{[k.get('has_gap') for k in beob.format_email]}"
     )
     _golden_pruefen("vorschau_ohne_nacht_morning", {"subject": betreff, "sms": sms}, "AC-8")
 

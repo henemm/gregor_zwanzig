@@ -816,15 +816,10 @@ class NotificationService:
         # Issue #1331/#1334 Fix-Loop 3 (F003): siehe compute_has_gap()
         # Docstring — Vorschau/Golden-Tests, die format_email() ohne
         # night_weather aufrufen, bekommen bewusst KEINE Luecke unterstellt.
-        from output.renderers.day_window import resolve_configured_window
-        _rc = request.report_config
-        _dw_start, _dw_end = resolve_configured_window(
-            getattr(_rc, "day_window_start_hour", None) if _rc else None,
-            getattr(_rc, "day_window_end_hour", None) if _rc else None,
-        )
-        has_gap = compute_has_gap(
-            request.segment_weather, request.night_weather, request.trip_tz,
-            start_hour=_dw_start, end_hour=_dw_end,
+        from services import trip_briefing_aufbau as aufbau
+        has_gap = aufbau.trip_has_gap(
+            request.report_config, request.segment_weather, request.night_weather,
+            request.trip_tz,
         )
 
         # Issue #1461 S3b-1: was seit dem letzten Briefing dieses Trips einen
