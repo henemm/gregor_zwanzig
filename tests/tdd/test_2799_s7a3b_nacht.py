@@ -458,6 +458,16 @@ def test_ac10_nachtwert_gelb_auf_orange_loest_keinen_alarm_aus(monkeypatch):
     assert mit.kanaele == [], f"AC-10: kein Alarm für die Nacht-Tiefsttemperatur: {mit!r}"
 
 
+def test_ac10_gegenprobe_boeen_stufenwechsel_loest_alarm_aus(monkeypatch):
+    """AC-10 Gegenprobe: derselbe Aufbau mit Boeen-Sprung 20 -> 80 km/h (rot in
+    jeder Vorlage) loest einen Alarm aus. Sonst bliebe der Schutztest oben auch
+    gruen, wenn die Alarm-Kette gar nichts sendet."""
+    alt = dict(gust_max_kmh=20.0, temp_min_c=-1.0)
+    neu = dict(alt, gust_max_kmh=80.0)
+    mit = _alarm_lauf(monkeypatch, "wandern", ("temperature_night", "gust"), alt, neu)
+    assert mit.kanaele, f"Gegenprobe: Boeen-Stufenwechsel muss alarmieren: {mit!r}"
+
+
 # ---------------------------------------------------------------------------
 # AC-12 Ratsche je Stelle
 # ---------------------------------------------------------------------------
