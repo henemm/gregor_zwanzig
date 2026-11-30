@@ -258,7 +258,7 @@ describe('AC-2: Aktionsliste Trip == Ortsvergleich, Texte aus aktionen.*', () =>
 		assert.deepEqual(en.v.map((r: { label: string }) => r.label), ['Overview', 'Locations', 'Weather', 'Delivery']);
 		assert.deepEqual(en.at.map((r: { label: string }) => r.label), ['Route', 'Stages & GPX', 'Check waypoints', 'Weather', 'Delivery']);
 		assert.deepEqual(en.at.map((r: { lockHint?: string }) => r.lockHint ?? null), [null, 'trip name + start date first', 'upload all GPX files first', 'upload all GPX files first', 'open Weather first']);
-		assert.deepEqual(en.av.map((r: { lockHint?: string }) => r.lockHint ?? null), [null, 'name the comparison first', 'select at least 2 locations first', 'open Weather first']);
+		assert.deepEqual(en.av.map((r: { lockHint?: string }) => r.lockHint ?? null), [null, 'name the comparison first', 'select a location first', 'open Weather first']);
 		assert.equal(en.av[0].label, 'Comparison');
 	});
 });

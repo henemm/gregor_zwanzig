@@ -169,7 +169,7 @@ const CTA_KETTE: Record<HubKind, { ohneName: string; ersterWeiter: string; punkt
 	vergleich: {
 		ohneName: 'Name eingeben',
 		ersterWeiter: 'Orte hinzufügen →',
-		punkteGate: /^\s*noch 2 Orte nötig\s*$/,
+		punkteGate: /^\s*noch 1 Ort nötig\s*$/,
 		punkteWeiter: 'Wetter →' // #2794 S3a 4b: Reitername „Wetter"
 	}
 };

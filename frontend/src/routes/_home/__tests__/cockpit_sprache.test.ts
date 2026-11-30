@@ -142,7 +142,7 @@ describe('AC-1: Bausteine und Helfer des Cockpits (de -> en ohne Neuladen)', () 
 		const zeilen = homeCompareTimeline(vergleich(), null);
 		assert.equal(zeilen[0].kind, en('listen.typ.vergleich'));
 		assert.ok(zeilen[0].when.startsWith(en('home.timeline.zuletzt', { zeit: '' })), zeilen[0].when);
-		assert.ok(zeilen[0].etappe.startsWith(en('bausteine.vergleich.orte_anzahl', { anzahl: 3 })), zeilen[0].etappe);
+		assert.ok(zeilen[0].etappe.startsWith(trnFor('en', 'listen.anzahl.orte', 3)), zeilen[0].etappe);
 		const rows = plannedBriefings(tripAktiv().report_config);
 		assert.deepEqual(rows.map((r: { kind: string }) => r.kind), [en('home.timeline.morgen'), en('home.timeline.abend')]);
 	});

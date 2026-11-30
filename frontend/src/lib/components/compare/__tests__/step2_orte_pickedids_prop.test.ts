@@ -55,7 +55,7 @@ describe('AC-6 (1): Step2Orte rendert die Auswahl aus der Prop pickedIds — ohn
 		assert.doesNotMatch(text, /Cortina/, 'nicht gewählter Ort steht in der Auswahl');
 	});
 
-	test('ohne pickedIds: leere Auswahl („Noch keine Orte"), Zähler „min. 2 erforderlich"', async () => {
+	test('ohne pickedIds: leere Auswahl („Noch keine Orte"), Zähler „min. 1 erforderlich"', async () => {
 		STEP2_KOMPONENTE ??= await lade('compare/steps/Step2Orte.svelte');
 		let html: string;
 		try {
@@ -65,7 +65,7 @@ describe('AC-6 (1): Step2Orte rendert die Auswahl aus der Prop pickedIds — ohn
 		}
 		assert.deepEqual(testids(html, 'compare-step2-picked-item-'), []);
 		assert.match(sichtbarerText(innen(html, 'compare-step2-picked-list')), /Noch keine Orte/);
-		assert.match(sichtbarerText(innen(html, 'compare-step2-counter')), /min\. 2 erforderlich/);
+		assert.match(sichtbarerText(innen(html, 'compare-step2-counter')), /min\. 1 erforderlich/);
 	});
 });
 

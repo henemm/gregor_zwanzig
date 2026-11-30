@@ -280,9 +280,11 @@
 		return () => mq.removeEventListener('change', onChange);
 	});
 
-	// ── Abgeleitete Freischaltung (geteilter Kern anlegeLockEngine, Vorderteil Name/≥2 Orte hier) ──────────────────────
+	// Untergrenze Orte (ADR-0107 Nr. 1: ein Abo hat 1..n Orte, #3587)
+	const MIN_ORTE = 1;
+	// ── Abgeleitete Freischaltung (geteilter Kern anlegeLockEngine, Vorderteil Name/≥1 Ort hier) ──────────────────────
 	const nameOk = $derived(wiz.name.trim().length > 0);
-	const orteOk = $derived(wiz.pickedIds.length >= 2);
+	const orteOk = $derived(wiz.pickedIds.length >= MIN_ORTE);
 	// Besuchs-Flags roh (fuer "erledigt") ...
 	const tailP = $derived({
 		metrikenFrei: nameOk && orteOk,
@@ -322,7 +324,7 @@
 	}));
 
 	const canContinue = $derived(wiz.name.trim().length > 0);
-	const orteContinueReady = $derived(wiz.pickedIds.length >= 2);
+	const orteContinueReady = $derived(wiz.pickedIds.length >= MIN_ORTE);
 
 	// ── Gruppen (App-Group-Entity #301) — lazy beim ERSTEN Orte-Besuch ─────────
 	let ceGroups = $state<Group[]>(groups ?? []);
@@ -638,7 +640,7 @@
 			{:else if activeTab === 'vergleich'}
 				<MBtn block variant={canContinue ? 'accent' : 'quiet'} size="xl" disabled={!canContinue} onclick={handleMobileNext}>{canContinue ? $t('vergleich.neu.orte_hinzufuegen') : $t('vergleich.neu.name_eingeben')}</MBtn>
 			{:else if activeTab === 'orte'}
-				{@const restOrte = 2 - wiz.pickedIds.length}
+				{@const restOrte = MIN_ORTE - wiz.pickedIds.length}
 				<MBtn block variant={orteContinueReady ? 'accent' : 'quiet'} size="xl" disabled={!orteContinueReady} onclick={handleMobileNext}>{orteContinueReady ? $t('vergleich.neu.wetter_metriken') : $tn('vergleich.neu.noch_orte', restOrte)}</MBtn>
 			{:else if activeTab === 'wetter'}
 				<MBtn block variant="accent" size="xl" onclick={handleMobileNext}>{$t('trip.anlegen.zustellung_einrichten')}</MBtn>

@@ -1,4 +1,4 @@
-// gz-eigenstaendig: nur noch der Orte-Tab des Anlege-Ablaufs (Smart-Import nummeriert, Zähler „min. 2 erforderlich", Gruppen-Kopfzeilen der Bibliothek nach group_id); der Trip hat keine Orte, sondern Etappen mit GPX. Navigation und Kebab leben kind-parametrisiert in hub-list-menu/hub-kopf-aufbau/hub-tab-bar/hub-anlegen-ablauf (#2347 S4); Quelltext-Pendant step2_orte_library_grouping.test.ts.
+// gz-eigenstaendig: nur noch der Orte-Tab des Anlege-Ablaufs (Smart-Import nummeriert, Zähler („passt" ab einem Ort, „min. 1 erforderlich" ohne Ort), Gruppen-Kopfzeilen der Bibliothek nach group_id); der Trip hat keine Orte, sondern Etappen mit GPX. Navigation und Kebab leben kind-parametrisiert in hub-list-menu/hub-kopf-aufbau/hub-tab-bar/hub-anlegen-ablauf (#2347 S4); Quelltext-Pendant step2_orte_library_grouping.test.ts.
 //
 // E2E (Staging) — Issue #1256 Scheibe 5: Editor-Tab „Orte" (AC-12, AC-13).
 //
@@ -89,8 +89,8 @@ test.describe('Issue #1256 Scheibe 5: Editor-Tab "Orte" Fidelity (AC-12, AC-13)'
 		if (locId) await page.request.delete(`/api/locations/${locId}`);
 	});
 
-	// ── AC-12: min-2-Validierungs-Copy bei genau 1 gewähltem Ort ─────────────
-	test('AC-12: Counter zeigt "min. 2 erforderlich" solange nur 1 Ort gewählt ist', async ({ page }) => {
+	// ── AC-12: Zähler-Copy bei genau 1 gewähltem Ort ─────────────
+	test('AC-12: Counter zeigt "passt" bei genau 1 gewähltem Ort (#3587: Untergrenze 1)', async ({ page }) => {
 		const suffix = Date.now();
 		await openNewCompareOrteTab(page, `E2E S5 MinTwo ${suffix}`);
 
@@ -108,7 +108,7 @@ test.describe('Issue #1256 Scheibe 5: Editor-Tab "Orte" Fidelity (AC-12, AC-13)'
 		await expect(pickedItem).toHaveCount(1, { timeout: 10_000 });
 
 		const counter = page.locator('[data-testid="compare-step2-counter"]:visible');
-		await expect(counter).toHaveText('min. 2 erforderlich');
+		await expect(counter).toContainText('passt');
 
 		const locId = await pickedItem
 			.first()
