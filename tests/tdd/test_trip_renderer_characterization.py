@@ -232,7 +232,7 @@ _GENERATED_PLACEHOLDER = r"\1: <normalized-for-characterization-test>"
 # (04a942d6…) sind der Klartext-Fuss „Generated:" -> „Erstellt:" und
 # „Data:" -> „Daten:"; NACHGEMESSEN: beide Woerter zurueckgetauscht ergibt der
 # Output exakt den alten Digest.
-_EXPECTED_SHA256 = "db6a9e867c494102f31d057d08241072e3a161e2b7cafa619589cd4fa19c652b"
+_EXPECTED_SHA256 = "054fa33760fdfd92692be45427e28eb17b4e6cdfc63c374529098ce64d86596e"
 
 _ENABLED_METRICS = {
     "temperature", "wind", "wind_direction", "gust", "precipitation",

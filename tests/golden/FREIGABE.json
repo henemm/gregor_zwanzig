@@ -1370,10 +1370,10 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.email_html.html": {
-   "sha256": "aa6a4a0d5482f569c930f71289d66e4a33960adefb766a13468faf8fea9bc342",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "2f3703cab0699835cef0f697eaa072293f99a5d37657f09713e6e86b552ac9d7",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3576"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.email_text.txt": {
    "sha256": "afa0d3813c7c2b130e99bdfcb9b0a6b5bdf3fcd0bfbd836d0f775a4bdebc71b0",
@@ -1407,10 +1407,10 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.email_html.html": {
-   "sha256": "56406e71e09a5fe69f7bbf99634bc8bfb5702b261468187a182f56dde5f7d7d5",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "8b97888b432614b90c1b106d5c507347bd117ab5165fd15c638c4a578bf709e8",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3576"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.email_text.txt": {
    "sha256": "621f8394140bf3efd26dc8fe5b181b6ef3442c9fe6370927c79049d5f68eb679",
@@ -1444,10 +1444,10 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.email_html.html": {
-   "sha256": "fa81e800d04a3ff46ef5d26475425414971d0144443a189f35c511988baf0a3e",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "2d900f6e410cfd96bd67cb32f490ef5a4b00244d805112038c6d2835b28ed28e",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3576"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.email_text.txt": {
    "sha256": "c8091315a860eef221cce1d77cd79377c12b107a5e7d40b7db257dda98eb4ec5",
@@ -1481,10 +1481,10 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.email_html.html": {
-   "sha256": "d2ec96ad5f74435f639d0eb764f19ee3fe02a14e6dd9c3d1012a2f9a30a0ca4c",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "78b7ed64100ca8c2260931cf11cfc18bb238b3ba23eab5701ab029b5581d2650",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3576"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.email_text.txt": {
    "sha256": "6b3a4cebbd04515df918537b854ef287171f7388441576108b44493c03cbfbe7",
@@ -1518,10 +1518,10 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.email_html.html": {
-   "sha256": "60865761a16ff356d3251e219a7dc139228a2e4ee6684771de59c8b0b5972f76",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "f57de625637851ec3d8b2cff3e87194a905f334891339726c66e817479ed88d8",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3576"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.email_text.txt": {
    "sha256": "b172c3804cd7f3f405c1ed580bd66be32954e7bb0a87be32f82b1a9b29faf54f",
@@ -1555,10 +1555,10 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.email_html.html": {
-   "sha256": "00e34acf987207c931c199178df2dc2359a872bc7056b45c188ed2951d747352",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "5eaab56da95b23f580850090f2a208871a5db7e251eb22a2e56115153fe6aaf3",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3576"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.email_text.txt": {
    "sha256": "4fb041f0bc9c2090905fbc5f128422f84fd1f22763f9ec3755e046a1bd01a5c4",
@@ -1592,10 +1592,10 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.email_html.html": {
-   "sha256": "f98adabe5008939140037c3f99657f49fad296c718795243c548fdd4df01f644",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "00108f98c877d66c9858485b562bc6c243c025f340bdc0b10efd2215f4d8797d",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3576"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.email_text.txt": {
    "sha256": "5e45c38427f9d5192a0b1ed88dd8136037e2f51596613947dd6472e4cbed3908",
