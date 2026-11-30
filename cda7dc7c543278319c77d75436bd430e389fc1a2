@@ -1,0 +1,59 @@
+{
+  "verified_commit": "cda7dc7c543278319c77d75436bd430e389fc1a2",
+  "findings": [
+    {
+      "ac": "AC-1/AC-9",
+      "status": "PASS",
+      "url": "/api/auth/register",
+      "evidence": "Staging cda7dc7c5: Wegwerf-Nutzer per Passwort-Registrierung angelegt und bestaetigt (mail-pruefen trip de), Anmeldung unveraendert erfolgreich, Folgepfad Trip-Briefing zugestellt, Validator Exit 0.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Regression DE",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "mail-pruefen trip de: Trip-Briefing zugestellt, briefing_mail_validator Exit 0.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Regression EN",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "mail-pruefen trip en: Trip-Briefing zugestellt, briefing_mail_validator Exit 0 (Nutzer en).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1..AC-12 Kern",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "Go-Handler-Tests ueber die echten Handler (16/16), CI 6/6 gruen, Adversary VERIFIED inkl. Mutations-Gegenprobe.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Zustellung Betreiber-Mail",
+      "status": "SKIP",
+      "url": "-",
+      "evidence": "Postfach gregor-staging@henemm.com ist ueber den iMac-Pruefzugang nicht lesbar; GZ_PO_EMAIL auf Staging gesetzt. Nachweis der echten Zustellung bleibt fuer eine Server-Sitzung offen (im Issue vermerkt).",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-11-30T11:22:26.582165+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging cda7dc7: Registrierung unveraendert, Mailpfade DE/EN Exit 0; Kernnachweis AC-1..12 per Handler-Tests; Betreiber-Postfach nicht vom iMac lesbar",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging cda7dc7: Registrierung unveraendert, Mailpfade DE/EN Exit 0; Kernnachweis AC-1..12 per Handler-Tests; Betreiber-Postfach nicht vom iMac lesbar",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-11-30T11:22:26.582165+00:00"
+    }
+  }
+}
