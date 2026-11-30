@@ -469,3 +469,64 @@ def test_ac8_touch_ignoriert_amtliche_und_fehlende_eintraege():
         now=_REGEN_VON + timedelta(hours=1),
     )
     assert svc.load("e1") == vorher, "AC-8: amtlicher/fehlender Eintrag veraendert."
+
+
+# ═══════════════ AC-6: Nicht-OSError beim Fortschreiben (F001) ══════════════
+
+
+def _wirf_runtime(*args, **kwargs):
+    raise RuntimeError("tdd-2851: Fortschreiben gescheitert")
+
+
+@pytest.mark.parametrize("methode", ["load", "save"])
+def test_ac6_touch_schluckt_nicht_oserror_aus_dem_register(monkeypatch, methode):
+    """AC-6: wirft das Register beim Fortschreiben einen Nicht-OSError
+    (RuntimeError aus `load` bzw. `save`), wirft `touch_event_identity`
+    nicht weiter -- der Lauf bleibt unbeeintraechtigt; der Registerinhalt
+    bleibt unveraendert."""
+    uid = _gate_uid(f"rt-{methode}")
+    key = _nowcast_eintrag(uid, "e1", _REGEN_VON)
+    pfad = get_data_dir(uid) / "alert_state" / "e1.json"
+    vorher = pfad.read_text()
+    monkeypatch.setattr(AlertStateService, methode, _wirf_runtime)
+    alert_gate.touch_event_identity(
+        user_id=uid, entity_id="e1", key=key, now=_REGEN_VON + timedelta(minutes=30),
+    )
+    monkeypatch.undo()
+    assert pfad.read_text() == vorher, (
+        f"AC-6: gescheitertes Fortschreiben ({methode}) hat das Register veraendert."
+    )
+
+
+_VERBRAUCHER = {"trip": "services.trip_alert", "ortsvergleich": "services.compare_radar_alert"}
+
+
+def _unterdrueckt(uid: str) -> list[dict]:
+    pfad = get_data_dir(uid) / "alert_log.json"
+    eintraege = json.loads(pfad.read_text()).get("not_delivered", []) if pfad.exists() else []
+    return [
+        e for e in eintraege
+        if any(c.get("reason") == "event_duplicate" for c in e.get("channels_not_sent", []))
+    ]
+
+
+@pytest.mark.parametrize("pfad", sorted(_PFADE))
+def test_ac6_werfendes_fortschreiben_bricht_lauf_nicht_ab(monkeypatch, pfad):
+    """AC-6, dort wo es WIRKT: wirft das Fortschreiben im verbrauchenden
+    Modul einen Nicht-OSError, bricht der Lauf nicht ab -- die Unterdrueckung
+    wird weiter protokolliert, und ein faelliger Alarm (anderer Nutzer) wird
+    unbeeintraechtigt zugestellt."""
+    import importlib
+    monkeypatch.setattr(
+        importlib.import_module(_VERBRAUCHER[pfad]), "touch_event_identity", _wirf_runtime,
+    )
+    strecke = _PFADE[pfad](f"ac6-rt-{pfad}", _VIER_STUNDEN_REGEN)
+    assert strecke.lauf(_TAKT_4H[0]) == 1, f"AC-6 ({pfad}) Vorbedingung: Erstalarm."
+    assert strecke.lauf(_TAKT_4H[1]) == 0, f"AC-6 ({pfad}): Duplikat bleibt unterdrueckt."
+    assert len(_unterdrueckt(strecke.uid)) == 1, (
+        f"AC-6 ({pfad}): trotz werfendem Fortschreiben muss die Unterdrueckung "
+        f"protokolliert werden, war {_unterdrueckt(strecke.uid)}."
+    )
+    assert _PFADE[pfad](f"ac6-rt-andere-{pfad}", _VIER_STUNDEN_REGEN).lauf(_TAKT_4H[1]) == 1, (
+        f"AC-6 ({pfad}): ein faelliger Alarm eines anderen Nutzers bleibt unbeeintraechtigt."
+    )

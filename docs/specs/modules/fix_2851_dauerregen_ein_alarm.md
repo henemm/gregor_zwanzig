@@ -80,7 +80,7 @@ Zeilennummern sind Orientierung, der Developer verifiziert sie am Code.
 - `_times_overlap` (Punkt gegen Punkt) vergleicht gegen `max(entry.point_at, entry.last_seen_at)`. Intervall-Fälle (amtlich/Abweichung) bleiben bit-identisch.
 - `_find_matching_entry` liefert zusätzlich den Schlüssel `key`, `GateResult` erhält `match_key` (Default `None`, rückwärtskompatibel).
 - `check_event_identity_gate` bleibt ein reiner Lesevorgang (#1467 AC-3). Neue Funktion `touch_event_identity(user_id, entity_id, key, now)`: Read-Modify-Write mit Merge, schreibt nur bei existierendem Eintrag mit `source == "nowcast"`, nur vorwärts, fängt Fehler (Log, kein Crash).
-- `point_at`, `reported_at`, `covered_until` bleiben unverändert (V1-Semantik und Nachtragszitat #2018 unberührt).
+- Gespeicherte Felder `point_at` und `reported_at` bleiben unverändert (Nachtragszitat #2018 unberührt). Das berechnete „abgedeckte Ende“ (`_covered_until`, V1-Vergleich) eines Radar-Eintrags rechnet ab dem Anker `max(point_at, last_seen_at)`; ohne `last_seen_at` bit-identisch wie bisher, Intervall-Einträge unverändert. Tech-Lead-Klärung in Phase 6: bliebe V1 auf `point_at`, ließe die V1-Ausnahme jeden Lauf > 180 Min nach dem Erstalarm wieder durch und AC-1/AC-2 wären nicht erfüllbar.
 - Aufruf nur im Unterdrückungszweig bei `reason == REASON_EVENT_DUPLICATE`, in eigenem try-Block vor dem Protokolleintrag, in Trip und je Ort im Compare.
 - Eskalation (V2, inkl. #2065/#2848) und V1 bleiben unverändert: Diese Läufe liefern `_ALLOWED`, stellen zu, `record_event_identity` legt einen neuen Eintrag an.
 
@@ -166,4 +166,5 @@ Der bestehende Wächter 3 in `test_2009_laufender_regen_vorlauf_entdopplung.py` 
 
 ## Changelog
 
+- 2026-11-30: Phase 6 – V1-Abdeckung rechnet für Radar-Einträge ab dem fortgeschriebenen Anker (Klärung, AC unverändert)
 - 2026-11-30: Initial spec created (Variante C, Lückengrenze 180 Min ab zuletzt gesehenem Regenlauf)

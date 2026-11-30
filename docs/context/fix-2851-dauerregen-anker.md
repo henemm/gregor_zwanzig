@@ -94,3 +94,11 @@ Dauerregen > 3 h löst heute einen zweiten Radar-Alarm für dasselbe andauernde 
 
 ### Open Questions
 Keine PO-Frage offen — Lückengrenze = Ist-Semantik, Sperrzeit-Grenze wird in der Spec transparent gemacht und mit der Spec freigegeben.
+
+## Stand Phase 6 (Übergabe 2026-11-30)
+
+- RED committed (`test(#2851)`), GREEN durch Developer Agent im Worktree umgesetzt, **noch uncommitted** (Commit-Hook verlangt Adversary VERIFIED): `alert_gate.py` (+59/-4: `match_key`, `last_seen_at` im Overlap und in `_covered_until`-Anker, `touch_event_identity`), `trip_alert.py` (+14), `compare_radar_alert.py` (+14).
+- Tests: neue + #2009 21/21 grün (`docs/artifacts/fix-2851-dauerregen-anker/test-green-output.txt`), Regression 149 + 57 grün.
+- Abweichung (Tech-Lead akzeptiert, Spec nachgetragen): V1-Abdeckung rechnet für Radar ab `max(point_at, last_seen_at)`.
+- `qa_gate.py --run` scheitert: `qa_gate.test_command` nicht konfiguriert → klären (wie andere Workflows im Projekt das Gate fahren, z. B. `docs/reference/gates_und_ratschen.md`).
+- Offen: Step 6 GREEN-Freigabe (`workflow.py autonomy` / `auto-green`), Step 7/8 Adversary mit Mutations-Gegenprobe (Mutationen aus Developer-Bericht: Touch-Aufruf Trip/Compare entfernen, Vorwärts-Prüfung entfernen, Touch auch amtlich, Anker in `_covered_until` entfernen).
