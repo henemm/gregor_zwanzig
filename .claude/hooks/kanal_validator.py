@@ -47,10 +47,24 @@ Ausfuehrlicher Stil: die Bubbles (``--text-datei``: getrennt durch eine Zeile
 Tabelle der ersten 7 Zeilen, Hinweis, Roh/Einfach, Sprache). Kurzstil
 (``report_config.telegram_style == "kurzform"``): die eine Nachricht ist der
 SMS-Text und wird mit den SMS-Regeln gegen ``sms_soll`` geprueft. Der Aufbau ist
-kontextneutral (``--kontext``); ``vergleich``/``orte`` folgt mit S4 (#3574).
+kontextneutral (``--kontext``).
 
 ``--kontext``: ``auto`` (Standard), ``trip`` = ``route`` (Trip), ``orte`` =
 ``vergleich`` (Orts-Vergleich). Die Namen beider Teilschritte gelten gleichwertig.
+
+Telegram, Orts-Vergleich (#3574, S4 von Epic #3090)::
+
+    kanal_validator.py --kanal telegram --kontext orte|vergleich|auto --konfig PFAD
+                       (--text-datei PFAD | --mitschrift PFAD [--user-id U] [--seit ISO])
+                       --lang de|en [--orte PFAD] [--briefing morning|evening] [--log-dir DIR]
+
+``--konfig`` = rohes Orte-Preset (bzw. Huelle ``{"preset": ..., "orte": {...}}``);
+die EINE Nachricht (``--text-datei``; Mitschrift: der juengste Telegram-Eintrag des
+Nutzers) wird von ``_telegram_pruefung_orte`` gegen ``telegram_orte_soll`` geprueft
+(Kopf, Plaetze 1-7 in Zeile 1 und ab Platz 8 in Zeile 2, Folge, Roh/Einfach, Ausblick,
+Sprache). Kurzstil (``display_config.telegram_style == "kurzform"``): der Text ist die
+Orte-SMS, unuebersetzt. ``--kontext orte|vergleich`` mit einer Trip-Konfiguration
+ist ein Ladefehler (Exit 2).
 
 Exit 0 bestanden, 1 Verstoss, 2 Lade- oder Argumentfehler. Jeder Lauf
 schreibt ``*_kanal_validation.yaml`` ueber ``_validator_log``.
@@ -71,6 +85,7 @@ if str(_HOOKS) not in sys.path:
 
 import _kanal_parser  # noqa: E402
 import _telegram_pruefung  # noqa: E402
+import _telegram_pruefung_orte  # noqa: E402
 import _validator_log  # noqa: E402
 
 GRENZEN = {"sms": 160, "premium_sms": 153}
@@ -644,8 +659,11 @@ def _argumente() -> _Argumente:
     p.add_argument("--lang", choices=("de", "en"),
                    help="Konto-Sprache (Kurzform bleibt gleich; Telegram ausfuehrlich: Pflicht)")
     p.add_argument("--kontext", choices=KONTEXTE, default="auto",
-                   help="auto (Orte an location_ids/kind), trip=route, orte=vergleich (#3572); "
-                        "Telegram der Orte folgt mit S4 #3574")
+                   help="auto (Orte an location_ids/kind), trip=route, orte=vergleich (#3572, "
+                        "Telegram der Orte #3574)")
+    p.add_argument("--orte", help="Telegram Orte: Orts-Verzeichnis/-Liste fuer die Ortsfolge")
+    p.add_argument("--briefing", choices=("morning", "evening"),
+                   help="Telegram Orte: Briefing-Typ des Versands (Ausblick je Briefing)")
     p.add_argument("--log-dir", help="Ablage des YAML-Logs")
     return p
 
@@ -704,9 +722,34 @@ def _telegram_texte(args, kurzform: bool) -> list[str]:
     return [text] if kurzform else _telegram_pruefung.bubbles_aus_text(text)
 
 
+def pruefe_telegram_orte(args, daten: dict) -> tuple[list[str], str]:
+    """Orts-Vergleich (#3574): die eine Nachricht gegen das Soll aus dem rohen Preset."""
+    import _soll_aus_konfiguration as soll_modul
+
+    try:
+        ortsnamen = soll_modul.lade_ortsnamen(args.orte) if args.orte else None
+        soll = _telegram_pruefung_orte.telegram_orte_soll(daten, args.lang or "de", ortsnamen)
+    except (ValueError, OSError) as exc:
+        raise Ladefehler(str(exc)) from exc
+    kurzform = soll["stil"] == "kurzform"
+    if not kurzform and not args.lang:
+        raise Ladefehler("--lang de|en fehlt: der ausfuehrliche Telegram-Stil wird gegen die "
+                         "Konto-Sprache geprueft")
+    # Das Orte-Briefing ist in beiden Stilen EINE Nachricht (juengster Eintrag bzw. der Text).
+    text = _telegram_texte(args, True)[0]
+    if not text.strip():
+        raise Ladefehler("leerer Text -- nichts zu pruefen")
+    if kurzform:
+        return _telegram_pruefung_orte.pruefe_kurzstil_orte(text, GRENZEN["sms"]), text
+    fehler, hinweise = _telegram_pruefung_orte.pruefe_telegram_orte(text, soll, args.lang, args.briefing)
+    for h in hinweise:
+        print(f"HINWEIS: {h}")
+    return fehler, text
+
+
 def pruefe_telegram_kanal(args, daten: dict) -> tuple[list[str], str]:
     if ist_orte_kontext(args.kontext, daten):
-        raise Ladefehler("Kontext 'vergleich' (Orts-Vergleich) folgt mit S4 (#3574)")
+        return pruefe_telegram_orte(args, daten)
     soll = lade_telegram_soll(Path(args.konfig))
     kurzform = soll["stil"] == "kurzform"
     if not kurzform and not args.lang:

@@ -730,6 +730,18 @@ def test_ac9_huelle_mit_ortsnamen(tmp_path):
     _verstoss(_pruefe_orte(tmp_path / "b", umgekehrt, text, orte=None), nennt=("Ortsfolge",))
 
 
+def test_ac9_orte_argument_gewinnt_gegen_die_huelle(tmp_path):
+    """F003: Widersprechen sich die Ortsnamen der Huelle und ``--orte``, gilt ``--orte``
+    (ausdrueckliche Angabe des Aufrufs; ``telegram_orte_soll``: ``{**huelle, **orte}``)."""
+    roh, text = _gueltig(FUENF)
+    falsch = {oid: f"Falsch {i}" for i, oid in enumerate(ORTE)}
+    # Huelle falsch, --orte richtig -> bestanden (die Huelle ueberstimmt --orte nie)
+    _bestanden(_pruefe_orte(tmp_path / "a", {"preset": roh, "orte": falsch}, text, orte=ORTE), text)
+    # Huelle richtig, --orte falsch -> Verstoss (die falschen Namen aus --orte gelten)
+    lauf = _pruefe_orte(tmp_path / "b", {"preset": roh, "orte": ORTE}, text, orte=falsch)
+    assert lauf.code == 1, lauf.ausgabe
+
+
 # ═══════════ AC-10: Register, Parser, Soll ═══════════
 
 

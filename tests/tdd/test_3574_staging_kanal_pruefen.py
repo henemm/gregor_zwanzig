@@ -33,9 +33,13 @@ from app.config import Settings
 from output.channels.base import ChannelBlockedError
 from output.channels.recipient import TelegramRecipient
 from tests.tdd.test_3571_staging_kanal_pruefen import FREMD_TEXT, _profil_lesen, _werkzeug
+from tests.tdd import test_3572_staging_kanal_pruefen_orte as _t3572
 from tests.tdd.test_3572_staging_kanal_pruefen_orte import (
-    _alles_aufgeraeumt, _OrteApi, _OrteRunner, _OrteStaging, privat_tmp,  # noqa: F401
+    _alles_aufgeraeumt, _OrteApi, _OrteRunner, _OrteStaging,
 )
+
+# Fixture aus #3572 weiterverwenden (Zuweisung statt Import: kein F811 an den Parametern).
+privat_tmp = _t3572.privat_tmp
 from tests.tdd.test_3573_staging_kanal_pruefen import _Api3573, _Staging3573
 
 
@@ -248,6 +252,62 @@ def test_ac11_fehler_in_jedem_schritt_raeumt_alles_auf(staging, privat_tmp, schr
     }[schritt]
     assert erreicht, f"Vorbedingung: Schritt {schritt} wurde nicht erreicht"
     _alles_aufgeraeumt(staging, privat_tmp)
+
+
+class _TgOrteApiMitZwischeneintrag(_TgOrteApi):
+    """Wie ``_TgOrteApi``, dazu ein AELTERER, fehlerhafter Telegram-Eintrag desselben
+    Nutzers NACH der Ausloesezeit (z. B. eine fruehere Nachricht desselben Laufs)."""
+
+    def sende_test(self, objekt_id: str, kanal: str, kind: str = "route") -> dict:
+        antwort = super().sende_test(objekt_id, kanal, kind)
+        if kind == "vergleich" and kanal == "telegram":
+            juengster = self._st.mitschrift.pop()
+            zeit = datetime.fromisoformat(juengster["zeit"])
+            self._st.mitschrift.append({**juengster, "text": "ZWISCHEN [fehlerhaft]"})
+            self._st.mitschrift.append({**juengster,
+                                        "zeit": (zeit + timedelta(seconds=1)).isoformat()})
+        return antwort
+
+
+class _TgOrteStagingMitZwischeneintrag(_TgOrteStaging):
+    def api(self):
+        return _TgOrteApiMitZwischeneintrag(self)
+
+
+def test_ac11_nur_der_juengste_telegram_eintrag_wird_geprueft(privat_tmp):
+    """F004: das Orte-Briefing ist EINE Nachricht -- ein aelterer Eintrag desselben Nutzers
+    ab Ausloesezeit darf nie in den Validator-Text geraten (nur der juengste zaehlt)."""
+    staging = _TgOrteStagingMitZwischeneintrag()
+    runner = _TgRunner(0)
+    assert _lauf(staging, runner) == 0
+    tg = _tg_orte(runner)
+    assert len(tg) == 2, tg
+    for a in tg:
+        assert "ZWISCHEN [fehlerhaft]" not in a["text"], a["text"]
+        assert a["text"].endswith(f":telegram:{a['konfig']['id']}]"), a["text"]
+    _alles_aufgeraeumt(staging, privat_tmp)
+
+
+def test_ac11_validator_bekommt_die_briefing_art_des_testversands(staging, privat_tmp):
+    """F002: ohne ``--briefing`` gaelte der Ausblick als an, sobald IRGENDEIN Briefing ihn
+    hat. Das Werkzeug reicht die Briefing-Art des Testversands ``kind=vergleich`` durch."""
+    runner = _TgRunner(0)
+    assert _lauf(staging, runner) == 0
+    tg = _tg_orte(runner)
+    assert tg
+    for a in tg:
+        argv = a["argv"]
+        assert "--briefing" in argv, argv
+        assert argv[argv.index("--briefing") + 1] == "morning", argv
+
+
+def test_ac11_briefing_art_gleich_dem_produkt_einzelversand():
+    """F002 Drift-Waechter: der Einzelversand des Orts-Vergleichs (ohne Zieltag,
+    ``tage_ab_ortstag = 0``, ohne ``report_type``) ist im Produkt das Morgen-Briefing."""
+    from services.scheduler_dispatch_service import _compare_slot
+
+    art, _stunde, _minute = _compare_slot({}, 0, None, None)
+    assert art == _werkzeug().VERGLEICH_TESTVERSAND_BRIEFING == "morning"
 
 
 def test_ac11_echte_api_loest_kind_vergleich_channel_telegram_aus():

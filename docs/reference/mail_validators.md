@@ -647,8 +647,7 @@ python3 .claude/hooks/kanal_validator.py --kanal sms|premium_sms --konfig TRIP.j
   Nutzers ab Auslösezeit und räumt im `finally` Nutzer und private Dateien weg. Die Mitschrift
   liest es per `sudo -n -u gregor-staging cat` (nur der Eigentümer kann die 0600-Datei lesen;
   überschreibbar mit `GZ_STAGING_MITSCHRIFT_LESER`), den Validator startet es über `uv run`. Orte (#3572)
-  und Telegram (Trip, #3573) stehen in den nächsten Abschnitten; Telegram der Orts-Vergleiche
-  folgt mit #3574.
+  und Telegram (Trip #3573, Orte #3574) stehen in den nächsten Abschnitten.
 
 ### Orts-Vergleich (seit #3572, S2 von Epic #3090)
 
@@ -678,7 +677,8 @@ sonst Trip). Konfiguration ist das gespeicherte Compare-Preset.
   Wegwerf-Nutzer für Trip und Orte, Vergleiche mit 3 Orten (Stufe 1) und 8 Orten (Stufe 2),
   Testversand `kind=vergleich`. Amtliche Warnungen und `X?` kommen auf Staging selten vor; fehlen
   sie im Live-Text, steht die Regel als „nicht vorgekommen“ in der Ausgabe (belegt nur in der
-  Kern-Schicht). Telegram läuft nur im Trip-Lauf; Telegram der Orts-Vergleiche folgt mit #3574.
+  Kern-Schicht). Telegram der Orts-Vergleiche prüft derselbe Orte-Lauf (#3574, Abschnitt
+  „Telegram, Orts-Vergleich“).
 
 ### Telegram, Trip (`--kanal telegram`, seit #3573)
 
@@ -706,7 +706,8 @@ python3 .claude/hooks/kanal_validator.py --kanal telegram --konfig TRIP.json \
   (nur Größen mit zwei Telegram-Formen); Sprache von Überschrift, Zeitspalte und Hinweis.
 - **Kontextneutral:** `--kontext route` (gleichbedeutend `trip`; Standard `auto` erkennt den Trip
   an der Konfiguration) prüft den Trip; `vergleich` bzw. `orte` (auch `auto` mit Orts-Konfiguration)
-  endet bei Telegram mit Exit 2 bis S4 (#3574). Das Soll ist ein Wörterbuch (Zeilen, Tabellenlimit, Hinweis-Kontext), das S4 für Orte liefert.
+  prüft das Orte-Briefing (nächster Abschnitt, #3574); eine Trip-Konfiguration mit `--kontext
+  orte|vergleich` endet mit Exit 2.
 - **Einschränkung:** bricht der Renderer eine zu breite Tabelle auf 32 Zeichen um, ist die Kopfzeile
   unvollständig; der Prüfer meldet dann einen `HINWEIS` und prüft die Spalten dieser Tabelle nicht.
   Wetterwerte, `@h`-Marken, Ausblick, Warn- und Aktionen-Bubble werden nicht geprüft.
@@ -716,6 +717,55 @@ python3 .claude/hooks/kanal_validator.py --kanal telegram --konfig TRIP.json \
   eindeutigen Chat-ID verbunden (Staging leitet jeden Versand auf den Test-Chat um); der Validator
   bekommt alle Telegram-Einträge des Nutzers ab Auslösezeit. **Live-Lauf offen (Server):** die Kern-Tests
   laufen ohne Netz, der Lauf gegen Staging steht für DE und EN noch aus (#3573).
+
+### Telegram, Orts-Vergleich (`--kanal telegram --kontext vergleich`, seit #3574)
+
+```bash
+python3 .claude/hooks/kanal_validator.py --kanal telegram --kontext vergleich --konfig PRESET.json \
+    (--text-datei NACHRICHT | --mitschrift DATEI [--user-id U] [--seit ISO]) \
+    --lang de|en [--orte ORTE.json] [--briefing morning|evening] [--log-dir DIR]
+```
+
+- **Kontext:** `--kontext vergleich` ist gleichwertig mit `orte` und mit `auto` bei einer
+  Orts-Konfiguration (`location_ids`/`kind`, #3572). Eine Trip-Konfiguration im Orte-Kontext endet
+  mit Exit 2. **Grenze:** `auto` erkennt die Hülle `{"preset": …, "orte": …}` nicht als Orte
+  (das Kontextschema von #3572 schaut nur auf `location_ids`/`kind` der obersten Ebene); eine Hülle
+  bitte mit `--kontext orte` (oder `vergleich`) prüfen.
+- **Eine Nachricht** (`render_compare_telegram`, `parse_mode=None`): `--text-datei` trägt sie, der
+  Mitschrift-Modus den jüngsten Telegram-Eintrag des Nutzers ab `--seit`. `--konfig` ist das rohe
+  Orte-Preset (oder die Hülle `{"preset": …, "orte": {"<id>": "<Name>"}}`), `--orte` die Ortsnamen
+  (Verzeichnis, `/api/locations`-Liste oder Zuordnung) für die Ortsfolge. `--lang` ist Pflicht (Exit 2 ohne),
+  `--briefing` wählt den Briefing-Typ des Versands für den Ausblick (ohne Angabe: irgendein Briefing).
+- **Soll** (`_telegram_pruefung_orte.py`, `telegram_orte_soll`) allein aus dem rohen `display_config.placements.rows`
+  (Spalte `telegram`, `formats.telegram`), der Grundauswahl `active_metrics` und dem Handregister
+  `PAAR_ZU_KEY`/`ZWEI_FORMEN`/`STANDARD_EINFACH` (Drift-Wächter in `tests/tdd/test_3574_telegram_orte_validator.py`).
+  Nie über `resolve_compare_render_options`/`resolve_channel_lists`. `places.telegram = false` nimmt die Zeile
+  heraus, eine Zeile der Grundauswahl ohne Tabellenzeile steht hinten, die erste Zeile je Metrik zählt.
+  Zerlegung der Nachricht: `_kanal_parser.telegram_ortsbloecke`/`telegram_zellen`; der Orakel-Parser
+  `parse_compare_telegram`/`compare_telegram_erwartung` lebt ebenfalls in `_kanal_parser.py`.
+- **Geprüft** (`telegram_format.md` §2 „Ortsvergleich-Briefing“): Kopf `ORTE — {Name}` / `LOCATIONS — {Name}` und
+  Datumszeile in Kontosprache; je Ort Auswahl und Folge der Zeilen wie in der Tabelle; **Plätze 1–7 in Zeile 1, ab
+  Platz 8 in Zeile 2** (kein Wegfall, kein Kappungshinweis, höchstens zwei Wertzeilen); eine Zeile ohne Wert an
+  einem Ort nur mit dem Hinweis „… +N gewählte Wettergrößen ohne Wert an diesem Ort“; Roh/Einfach je Zeile (nur Größen
+  mit zwei Telegram-Formen: Wind, Böen, Regen, Regenwahrscheinlichkeit, Wolken, Sonne, Windrichtung); der
+  3-Tages-Ausblick je Ort mit Kopf „3-Tages-Ausblick“ / „3-day outlook“ nur wenn der Ausblick des Briefings an
+  ist; Ortsfolge gegen `location_ids` und Hinweis „… +N weitere Orte“ bei Orts-Kürzung; ein Ort mit Abruffehler
+  trägt keinen Werteblock.
+- **Kurzstil** (`display_config.telegram_style = kurzform`): der Text ist die Orte-SMS (`O1 … O2 … +k Orte X?`),
+  höchstens 160 Zeichen, Ortsteile aufsteigend, jedes Token ein Register-Kürzel (ein übersetztes oder
+  ausgeschriebenes Kürzel ist ein Verstoß, ADR-0104). Der Inhalt der Orte-SMS gegen die SMS-Liste gehört der
+  Orte-SMS-Prüfung (#3572).
+- **Einschränkung:** Wetterwerte, `@h`-Marken, Warntext und die Zeilen des Ausblicks werden nicht geprüft. Bei mehr
+  als 4096 Zeichen kürzt der Renderer ganze Ortsblöcke; geprüft wird der Hinweis, nicht die Kürzungsstelle.
+- **Staging-Lauf:** `python3 .claude/tools/staging_kanal_pruefen.py --kanal telegram --kontext orte --lang de|en`
+  (oder `--kanal alle`; nur Stil `rich`): derselbe Orte-Lauf wie #3572 (ein Wegwerf-Nutzer, Orts-Vergleiche mit
+  3 und 8 Orten) verbindet Telegram mit einer erfundenen Chat-ID, löst je Orts-Vergleich
+  `POST /api/briefings/{id}/send?kind=vergleich&channel=telegram` aus, gibt die jüngste Telegram-Nachricht dieses
+  Nutzers ab Auslösezeit mit gespeichertem Preset, Ortsnamen (`--orte`, privat 0600), Konto-Sprache und
+  `--briefing morning` (der Einzelversand des Orts-Vergleichs ist im Produkt das Morgen-Briefing) an den
+  Validator (`--kontext orte`) und räumt im `finally` Presets, Orte, Nutzer und private Dateien weg.
+  **Live-Lauf offen (Server):** die Kern-Tests laufen ohne Netz, der Lauf gegen Staging steht für DE und EN
+  noch aus (#3574).
 
 ## 1. `email_spec_validator.py` — Orts-Vergleich-Mail (ZWINGEND)
 
