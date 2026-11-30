@@ -1316,6 +1316,7 @@ def render_html(
             day_window_end_hour=day_window_end_hour,
             lang=lang,
             ampel=ampel,
+            report_type=report_type,
         )
     else:
         _pills = []

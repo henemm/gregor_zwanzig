@@ -228,7 +228,7 @@ def render_compact(
         night_weather=night_weather, has_gap=has_gap,
         day_window_start_hour=day_window_start_hour,
         day_window_end_hour=day_window_end_hour, lang=lang,
-        ampel=ampel,
+        ampel=ampel, report_type=report_type,
     ) if metric_ids else []
     if pills:
         lines.append(f"== {_ascii(t('mail.pille.ueberschrift', lang))} ==")
