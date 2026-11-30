@@ -295,20 +295,22 @@ def test_ac5_nur_tagestiefst_kaelte_alarmiert():
 
 def test_ac6_neue_ampel_alarmgroesse_wirkt_fuer_orte(monkeypatch):
     """AC-6: GIVEN eine zusaetzliche Ampel-Alarmgroesse in ``AMPEL_FELDER``
-    (Testkopie ueber die Engine-Naht: Bewoelkung ``cloud_total`` auf
-    ``cloud_avg_pct``, Aktivierung ueber den Katalog-Eintrag wie UV) und die
-    Groesse in der Grundauswahl / WHEN die Bewoelkung von 10 % (gruen) auf
-    70 % (gelb) steigt / THEN alarmiert der Orts-Vergleich -- ohne Eintrag in
+    (Testkopie ueber die Engine-Naht: Regenwahrscheinlichkeit
+    ``rain_probability`` auf ``pop_max_pct``, ohne ``alert_metric_for``,
+    Aktivierung ueber den Katalog-Eintrag wie UV) und die Groesse in der
+    Grundauswahl / WHEN die Regenwahrscheinlichkeit von 10 % (gruen) auf 50 %
+    (gelb ab 30) steigt / THEN alarmiert der Orts-Vergleich -- ohne Eintrag in
     einer eigenen Orte-Liste."""
     from services import ampel_alarm
 
-    extra = ampel_alarm.AmpelFeld("cloud_total", "cloud_avg_pct", "oben", None, None, 0.0)
+    # Statt ``cloud_total``: der Alarmtext braucht ein Katalog-``cmp``, das Bewoelkung fehlt.
+    extra = ampel_alarm.AmpelFeld("rain_probability", "pop_max_pct", "oben", None, None, 0.0)
     monkeypatch.setattr(ampel_alarm, "AMPEL_FELDER", ampel_alarm.AMPEL_FELDER + (extra,))
     uid = _uid("ac6")
     try:
-        _vergleich(uid, alarm_ab={"cloud_total": "yellow"}, anker={"cloud_avg_pct": 10},
-                   auswahl=["cloud_avg_pct"])
-        mails = _lauf(uid, {"cloud_avg_pct": 70})
+        _vergleich(uid, alarm_ab={"rain_probability": "yellow"}, anker={"pop_max_pct": 10},
+                   auswahl=["pop_max_pct"])
+        mails = _lauf(uid, {"pop_max_pct": 50})
         assert mails, "AC-6: neue Ampel-Alarmgroesse muss ohne weitere Datei fuer Orte wirken."
     finally:
         clean_compare_user(uid)

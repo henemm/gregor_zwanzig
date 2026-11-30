@@ -19,10 +19,21 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from output.renderers.compare_metric_catalog import get_compare_metric_catalog
-from services.compare_alert import _SUMMARY_KEY_TO_CATALOG_ID
+from services.compare_alert import _aktive_alarm_katalog_ids
 from services.weather_change_detection import _ALERT_METRIC_TO_CATALOG_ID
 
 MISSING = "<Feld fehlt>"
+
+# Issue #3260 S2c: handgeschriebenes Soll (die fruehere Orte-Tabelle
+# ``_SUMMARY_KEY_TO_CATALOG_ID`` ist entfallen) -- Compare-Key -> Alarm-
+# Katalog-ID, wie die Orte-Alarmaktivierung sie aus dem Katalog ableitet.
+_ALARM_KEYS_SOLL: dict[str, str] = {
+    "temp_max_c": "temperature", "temp_min_c": "temperature_cold",
+    "wind_max_kmh": "wind", "gust_max_kmh": "gust",
+    "precip_sum_mm": "precipitation", "thunder_level_max": "thunder",
+    "visibility_min_m": "visibility", "snow_new_sum_cm": "fresh_snow",
+    "cape_max_jkg": "cape", "freezing_level_m": "freezing_level",
+}
 
 
 @pytest.fixture
@@ -109,7 +120,7 @@ def test_alarm_capable_derived_from_register_matches_the_selectable_alarm_keys()
     # aber an `temperature` und wird weiterhin ausgeliefert.
     metric_id_by_key = {e["key"]: e["metric_id"] for e in COMPARE_METRIC_CATALOG}
     expected = {
-        key for key in _SUMMARY_KEY_TO_CATALOG_ID
+        key for key in _ALARM_KEYS_SOLL
         if get_metric(metric_id_by_key[key]).selectable
     }
     derived = {e["key"] for e in catalog if e["alertMetric"] is not None}
@@ -123,13 +134,13 @@ def test_alarm_capable_derived_from_register_matches_the_selectable_alarm_keys()
 def test_alarm_evaluation_crosswalks_stay_untouched():
     """AC-6: die beiden tatsaechlich alarmausloesenden Tabellen sind gegen den
     Vorzustand fixiert — diese Etappe darf sie nicht anfassen."""
-    assert _SUMMARY_KEY_TO_CATALOG_ID == {
-        "temp_max_c": "temperature", "temp_min_c": "temperature_cold",
-        "wind_max_kmh": "wind", "gust_max_kmh": "gust",
-        "precip_sum_mm": "precipitation", "thunder_level_max": "thunder",
-        "visibility_min_m": "visibility", "snow_new_sum_cm": "fresh_snow",
-        "cape_max_jkg": "cape", "freezing_level_m": "freezing_level",
+    from output.renderers.compare_metric_ids import FRONTEND_TO_RENDERER_METRIC_ID
+
+    abgeleitet = {
+        key: _aktive_alarm_katalog_ids(frozenset({FRONTEND_TO_RENDERER_METRIC_ID[key]}))
+        for key in _ALARM_KEYS_SOLL
     }
+    assert abgeleitet == {key: {cid} for key, cid in _ALARM_KEYS_SOLL.items()}
     assert {m.value: ids for m, ids in _ALERT_METRIC_TO_CATALOG_ID.items()} == {
         "wind_gust": ("gust",), "precipitation_sum": ("precipitation",),
         "temperature_min": ("temperature_cold", "temperature"),
