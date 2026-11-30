@@ -1249,6 +1249,13 @@ class NotificationService:
             # Issue #2792 S1c-4b: Einstieg Alarm-Pfad, Ampel des Trips.
             ampel=resolve_ampel(trip),
         )
+        if not alert_msg.events and not alert_msg.onset_shift_events:
+            # Issue #2408: alle Δ-Ereignisse unauflösbar -- keine leere
+            # Nachricht rendern; eine amtliche Warnung geht trotzdem hinaus.
+            return self._send_empty_deviation_fallback(
+                trip, weather, effective_channels, official_notices,
+                mail_sink=mail_sink, telegram_style=telegram_style,
+            )
         return self._dispatch_alert_message(
             alert_msg=alert_msg,
             effective_channels=effective_channels,
@@ -1261,6 +1268,30 @@ class NotificationService:
             telegram_style=telegram_style,
             test=test,
         )
+
+    def _send_empty_deviation_fallback(
+        self, trip: "Trip", weather: list, effective_channels: set[str],
+        official_notices: Optional[list], *, mail_sink, telegram_style: str,
+    ) -> NotificationResult:
+        """Issue #2408: Trip-Abweichungsalarm ohne darstellbares Ereignis.
+
+        Mit amtlichen Warnungen gehen diese ueber `send_official_alert`
+        hinaus (Format wie `trip_alert._send_official_alert_only`); ohne
+        wird nichts versendet (keine leere Mail) -- `sent=False`."""
+        if official_notices:
+            from services.trip_segments import measured_segment_km
+
+            return self.send_official_alert(
+                trip=trip, notices=official_notices,
+                effective_channels=effective_channels, mail_sink=mail_sink,
+                telegram_style=telegram_style,
+                segment_km=measured_segment_km(weather),
+            )
+        logger.warning(
+            "Abweichungsalarm fuer %s nicht versendet: kein auflösbares Ereignis",  # i18n-log
+            trip.name,
+        )
+        return NotificationResult(sent=False)
 
     def send_location_deviation_alert(
         self,
@@ -1340,6 +1371,14 @@ class NotificationService:
             groups, preset=preset, reference_at=reference_at, anchor_points=anchor_points,
         )
         target_name = ", ".join(name for name, _points, _changes in entities)
+        if not alert_msg.events and not alert_msg.onset_shift_events:
+            # Issue #2408: alle Ereignisse unauflösbar -- keine leere Nachricht
+            # (dieser Pfad traegt keine amtlichen Warnungen).
+            logger.warning(
+                "Orts-Abweichungsalarm fuer %s nicht versendet: kein auflösbares Ereignis",  # i18n-log
+                target_name,
+            )
+            return NotificationResult(sent=False)
         # Issue #1467 S2 AG3a: NUR dieser Aufrufer (Ortsvergleich-
         # Aenderungsalarm) reicht `telegram_groups` durch -- damit faechert
         # `_dispatch_alert_message()` Telegram je Ort auf (PO E2, „eine

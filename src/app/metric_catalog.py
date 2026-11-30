@@ -1781,6 +1781,38 @@ def metric_and_aggregation_for_field(
     return None
 
 
+def metric_id_for_field_direction(
+    summary_field: str, direction: str, *, _registry: Optional[list] = None,
+) -> str:
+    """Richtungsbewusster Reverse-Lookup: summary_field -> metric_id (Issue #2408).
+
+    Zweite Primitive neben dem richtungsblinden
+    `metric_and_aggregation_for_field` (Kanalpfad, ADR-0077): der
+    Alarm-Renderer braucht die Richtung, damit ein Kaeltealarm auf
+    `temp_min_c` die cmp-'unter'-Metrik (`temperature_cold`) nennt und das
+    Tageshoch die cmp-'über'-Metrik (`temperature`).
+
+    Strikt, kein stiller Fallback: eindeutiges Feld -> dessen ID; mehrdeutig
+    -> Wahl per cmp (`decrease` -> 'unter', sonst 'über'); unbekanntes Feld
+    -> `KeyError`; mehrdeutig ohne cmp-Treffer -> `ValueError`.
+
+    `_registry` ist ein Test-Seam -- Default ist die echte `_METRICS`.
+    """
+    registry = _registry if _registry is not None else _METRICS
+    candidates = [m for m in registry if summary_field in m.summary_fields.values()]
+    if not candidates:
+        raise KeyError(f"Unbekanntes summary_field für Alert-Projektion: {summary_field!r}")  # i18n-log
+    if len(candidates) == 1:
+        return candidates[0].id
+    want = "unter" if direction == "decrease" else "über"  # i18n-fest: cmp-Protokollwert, nie übersetzen
+    for m in candidates:
+        if m.cmp == want:
+            return m.id
+    raise ValueError(
+        f"Mehrdeutiges Feld {summary_field!r} (direction={direction!r}) ohne passende cmp"  # i18n-log
+    )
+
+
 # Issue #914 Slice 1: Helper lookups for alert render stammdaten.
 
 def get_sms_code(metric_id: str) -> str:
