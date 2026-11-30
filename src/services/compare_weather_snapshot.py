@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 import logging
 import re
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import List
 
@@ -113,7 +113,7 @@ class CompareWeatherSnapshotService:
             self._dir.mkdir(parents=True, exist_ok=True)
             atomic_write_json(self._vortag_path(preset_id, location_id, tag), {
                 "target_date": tag.isoformat(),
-                "saved_at": datetime.now().astimezone().isoformat(),
+                "saved_at": datetime.now(timezone.utc).isoformat(),
                 "aggregated": _serialize_summary(summary),
             })
         except OSError as e:
