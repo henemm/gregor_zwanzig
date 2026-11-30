@@ -34,3 +34,8 @@ def test_ac3_teilstring_km_ist_kein_km_bereich():
 
 def test_ac3_km_bereich_mit_leerzeichen():
     assert _format_sms("GR221 Mallorca km 5-9").startswith("GR221 Mall km 5-9 ")
+
+
+def test_ac3_km_hinter_buchstabe_oder_ziffer_ist_kein_km_bereich():
+    assert _format_sms("Marathon10km5").startswith("Marathon10 "), _format_sms("Marathon10km5")
+    assert _format_sms("Huette5km3 Rundweg").startswith("Huette5km3 "), _format_sms("Huette5km3 Rundweg")
