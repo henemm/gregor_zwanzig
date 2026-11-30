@@ -2118,15 +2118,6 @@ def _pill_for_metric(
     return None
 
 
-# Issue #1317-Nachtrag: NUR die SMS-Wert-Token R/PR/W/G/TH: teilen sich das
-# erweiterte Tagesfenster 04-19+Ziel (build_day_window_points). Temperatur/
-# gefuehlte Temperatur (SMS-Token N/D bleiben auf der Wanderzeit, s.
-# tokens/builder.py) und alle uebrigen Pillen bleiben auf der bisherigen
-# Wanderzeit-Quelle — sonst zeigt die Temperatur-Kachel eine andere Spanne
-# als SMS N/D (ADR-0025-Widerspruch, QA-Befund zu #1319 Scheibe A).
-_DAY_WINDOW_PILL_IDS = frozenset({"wind", "gust", "precipitation", "rain_probability", "thunder"})
-
-
 def build_metrics_summary_pills(
     segments: list,
     metric_ids: list[str],
@@ -2160,13 +2151,10 @@ def build_metrics_summary_pills(
         erwaehnt wird nach dem Praedikat „gelb oder schlechter" der Ampel.
     tz: local timezone for hour formatting.
     night_weather: Issue #1317 / Epic #1319 — Rohdaten Ankunft→06:00 am Ziel;
-        None = fail-soft, reine Segment-Fensterung (AC-9). Nur die Wert-Pillen
-        Wind/Boen/Regen/Regenwahrsch./Gewitter (``_DAY_WINDOW_PILL_IDS``)
-        decken damit dasselbe Tagesfenster 04-19 ab wie SMS/Kurzzusammenfassung/
-        Telegram-Fusszeile (ADR-0025-Konsistenz). Temperatur/gefuehlte
-        Temperatur und alle uebrigen Pillen bleiben auf der Wanderzeit-Quelle
-        (QA-Nachtrag: sonst widerspricht die Temperatur-Kachel den SMS-Token
-        N/D — s. ``day_window.collect_hiking_window_points``).
+        None = fail-soft, reine Segment-Fensterung (AC-9). Seit #3091 decken
+        ALLE Pillen (auch Temperatur, gefuehlte Temperatur, Wolken, Feuchte)
+        dasselbe Tagesfenster ab wie SMS/Kurzzusammenfassung/Telegram
+        (ADR-0035, ADR-0095); die Gehzeit-Aufteilung #1317/#1417 ist abgeloest.
     has_gap: Issue #1331/#1334 F002 — vom Aufrufer bereits per
         ``notification_service.compute_has_gap()`` (aus
         ``day_window.build_day_window_points()``) ermittelte
@@ -2184,16 +2172,14 @@ def build_metrics_summary_pills(
     zuvor: Katalog-Reihenfolge). Groessen ohne Eintrag in
     ``_PILL_CATALOG_ORDER`` erzeugen unveraendert keine Pille.
     """
-    from output.renderers.day_window import (
-        build_day_window_points, collect_hiking_window_points,
-    )
+    from output.renderers.day_window import build_day_window_points
+    # Issue #3091 (loest #1317-Nachtrag/#1417 ab): ALLE Pillen lesen das
+    # Tagesfenster -- dieselbe Punktliste wie SMS, Telegram und
+    # Kurzzusammenfassung. Keine Gehzeit-Aufteilung mehr (ADR-0035/0095).
     window_dps = build_day_window_points(
         segments, night_weather, tz,
         start_hour=day_window_start_hour, end_hour=day_window_end_hour,
     )
-    # Issue #1417: dieselbe Quelle, aus der SMS/Telegram/Kurzzusammenfassung
-    # ihre Gehzeit-Extrema ziehen — kein zweiter Rechenweg mehr.
-    hiking_dps = collect_hiking_window_points(segments)
 
     # Issue #1703 Scheibe 7 (AC-S7-6): in der UEBERGEBENEN Reihenfolge rendern.
     # Bis dahin wurde ``metric_ids`` hier zu ``set(metric_ids)`` kollabiert und
@@ -2209,8 +2195,7 @@ def build_metrics_summary_pills(
         if mid not in pill_ids or mid in seen:
             continue
         seen.add(mid)
-        dps = window_dps if mid in _DAY_WINDOW_PILL_IDS else hiking_dps
-        pill = _pill_for_metric(mid, sms_mention_thresholds, dps, tz=tz,
+        pill = _pill_for_metric(mid, sms_mention_thresholds, window_dps, tz=tz,
                                 has_gap=has_gap, lang=lang, ampel=ampel)
         if pill is not None:
             pills.append(pill)

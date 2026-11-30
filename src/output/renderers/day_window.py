@@ -88,6 +88,44 @@ def _merge_hour(dps: list[ForecastDataPoint]) -> ForecastDataPoint:
     )
 
 
+def _in_hour_window(h: int, start_h: int, end_h: int) -> bool:
+    """Stunde ``h`` im inklusiven Stundenband (auch ueber Mitternacht)."""
+    return (start_h <= h <= end_h) if start_h <= end_h else (h >= start_h or h <= end_h)
+
+
+def segment_window_points(
+    segments: Sequence[SegmentWeatherData],
+    idx: int,
+    tz: ZoneInfo,
+    start_hour: int = DAY_WINDOW_START_HOUR,
+    end_hour: int = DAY_WINDOW_END_HOUR,
+) -> list[ForecastDataPoint]:
+    """Stundenpunkte des Etappenteils ``segments[idx]`` im Tagesfenster (#3091).
+
+    EINE Regel fuer den Segment-Anteil des Tagesfensters: Ueberblickswerte
+    (``build_day_window_points``) UND Stundenzeilen der Etappentabellen
+    (Mail, Telegram) lesen hier. Der ERSTE Teil beginnt am Fensterstart (die
+    volle Tages-Zeitreihe liegt vor, segment_weather.py:164-166), jeder Teil
+    endet an seiner Anzeige-Ende-Stunde (#1599), und alles wird auf das
+    Tagesfenster ``start_hour..end_hour`` (inklusiv, auch ueber Mitternacht)
+    begrenzt. Fehlerhafte/leere Teile liefern ``[]``.
+    """
+    seg = segments[idx]
+    ts = seg.timeseries
+    if seg.has_error or ts is None or not ts.data:
+        return []
+    start_h = start_hour if idx == 0 else local_hour(seg.segment.start_time, tz)
+    # Issue #1599: Anzeige-Ende, nicht die (seit #1599 eine Stunde spaetere)
+    # Alarm-Obergrenze des Ziel-Segments.
+    end_h = local_hour(display_end_time(seg.segment), tz)
+    out: list[ForecastDataPoint] = []
+    for dp in ts.data:
+        h = local_hour(dp.ts, tz)
+        if _in_hour_window(h, start_h, end_h) and _in_hour_window(h, start_hour, end_hour):
+            out.append(dp)
+    return out
+
+
 def build_day_window_points(
     segments: Sequence[SegmentWeatherData],
     night_weather: Optional[NormalizedTimeseries],
@@ -129,21 +167,8 @@ def build_day_window_points(
 
     raw: list[ForecastDataPoint] = []
 
-    for idx, seg in enumerate(segments):
-        ts = seg.timeseries
-        if seg.has_error or ts is None or not ts.data:
-            continue
-        start_h = local_hour(seg.segment.start_time, tz)
-        # Issue #1599: Anzeige-Ende, nicht die (seit #1599 eine Stunde spaetere)
-        # Alarm-Obergrenze des Ziel-Segments.
-        end_h = local_hour(display_end_time(seg.segment), tz)
-        if idx == 0:
-            start_h = start_hour
-        for dp in ts.data:
-            h = local_hour(dp.ts, tz)
-            in_window = (start_h <= h <= end_h) if start_h <= end_h else (h >= start_h or h <= end_h)
-            if in_window:
-                raw.append(dp)
+    for idx in range(len(segments)):
+        raw.extend(segment_window_points(segments, idx, tz, start_hour, end_hour))
 
     wraps = start_hour > end_hour
     if night_weather is not None and night_weather.data:
@@ -183,57 +208,11 @@ def build_day_window_points(
     return [_merge_hour(by_hour[h]) for h in sorted(by_hour)]
 
 
-def collect_hiking_window_points(
-    segments: Sequence[SegmentWeatherData],
-) -> list[ForecastDataPoint]:
-    """Gehzeit-Fenster je Segment: inklusiver Start, EXKLUSIVES Ende — ausser
-    beim LETZTEN verwertbaren Segment eines Reports, dessen Ende INKLUSIV
-    zaehlt (Bug #1146: die Ankunftsstunde ist erlebte Gehzeit). Innere
-    Segmentgrenzen bleiben dadurch exakt einmal gezaehlt (#806/#807).
-
-    EINZIGE Quelle fuer Temperatur/gefuehlte Temperatur in Mail-Kachelzeile,
-    SMS, Telegram-Kurzuebersicht und E-Mail-Kurzzusammenfassung (Issue #1417).
-    Verschoben aus ``email/helpers.py::_collect_hiking_window_dps()``; Logik
-    unveraendert bis auf AC-9 (s.u.).
-
-    Issue #1417 AC-9: „letztes Segment" wird ueber die VERWERTBAREN Teile
-    bestimmt, nicht ueber die Rohliste. Faellt der letzte Teil aus (Provider-
-    Fehler -> ``timeseries is None``), ist der davorliegende Teil die
-    tatsaechliche Ankunft und behaelt seine Endstunde — vorher verlor er sie,
-    weil ein ausgefallener Teil hinter ihm stand.
-
-    Bewusst NICHT geaendert: die naive ``.hour``-Verwendung (kein
-    ``local_hour(dp.ts, tz)``) — bestehendes Verhalten der Mail-Kachelzeile,
-    die Funktion nimmt bis heute keinen ``tz``-Parameter (s. Spec „Known
-    Limitations").
-    """
-    usable = [s for s in segments if getattr(s, "timeseries", None) is not None]
-    all_dps: list[ForecastDataPoint] = []
-    last_idx = len(usable) - 1
-    for idx, seg_data in enumerate(usable):
-        s = seg_data.segment
-        s_h = s.start_time.hour
-        # Issue #1599: Anzeige-Ende — die Randstunde, die das Ziel-Segment fuer
-        # den Alarm hinzugewonnen hat, bleibt aus Kachelzeile/SMS/Telegram-
-        # Kurzuebersicht draussen.
-        e_h = display_end_time(s).hour
-        is_last = idx == last_idx
-        for dp in seg_data.timeseries.data:
-            h = dp.ts.hour
-            if s_h <= e_h:
-                include = (s_h <= h <= e_h) if is_last else (s_h <= h < e_h)
-            else:
-                include = (h >= s_h or h <= e_h) if is_last else (h >= s_h or h < e_h)
-            if include:
-                all_dps.append(dp)
-    return all_dps
-
-
 def hiking_field_min_max(
     points: Sequence[ForecastDataPoint], field: str,
 ) -> Optional[tuple[float, float, datetime]]:
     """``(min_value, max_value, max_ts)`` fuer EIN ``ForecastDataPoint``-Feld aus
-    bereits gefensterten Rohpunkten (``collect_hiking_window_points()``).
+    bereits gefensterten Rohpunkten (``build_day_window_points()``, #3091).
 
     ``max_ts`` bedient sowohl den Mail-Zeitanker (``· Max HH:00``) als auch die
     Telegram-Spitzenstunde (``@{h}``) — EINE Ableitung, zwei Verwendungen statt

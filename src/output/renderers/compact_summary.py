@@ -25,7 +25,7 @@ from app.models import (
 from services.weather_metrics import aggregate_stage
 from output.renderers.day_window import (
     DAY_WINDOW_END_HOUR, DAY_WINDOW_START_HOUR, build_day_window_points,
-    collect_hiking_window_points, hiking_field_min_max,
+    hiking_field_min_max,
     night_temp_min_c, night_wind_chill_min_c,
 )
 from i18n import Lang, t
@@ -88,17 +88,16 @@ class CompactSummaryFormatter:
         night_min_c = night_temp_min_c(night_weather, segments, tz)
         # Issue #1410 (F4): dieselbe Ableitung fuer die gefuehlte Temperatur.
         night_felt_min_c = night_wind_chill_min_c(night_weather, segments, tz)
-        # Issue #1417: Temperatur/gefuehlte Temperatur des Satzes kommen aus
-        # DERSELBEN Gehzeit-Punktliste wie Mail-Kachelzeile, SMS und Telegram
-        # -- statt aus `_aggregate()`, das die Ankunftsstunde ausschliesst.
-        # `_aggregate()` bleibt unveraendert Quelle fuer Wolken/Wind/Regen
-        # (nur diese zwei Groessen wechseln die Quelle). NICHT fuer Gewitter:
-        # `_format_thunder()` hat gar keinen `summary`-Parameter und liest
-        # ausschliesslich die gefensterten Stundenwerte -- bewusst so
-        # (ADR-0025 Entscheidung 1, #1275). Die fruehere Nennung von "Gewitter"
-        # an dieser Stelle war eine Aussage ueber eigenen Code, die der Code
-        # nicht deckte (Issue #1680 S2).
-        _points = collect_hiking_window_points(segments)
+        # Issue #3091 (loest #1417 ab): Temperatur/gefuehlte Temperatur des
+        # Satzes kommen aus DEMSELBEN Tagesfenster wie Mail-Kachelzeile, SMS
+        # und Telegram; Wolken mitteln ueber die Stundenliste (Fenster).
+        # `_aggregate()` bleibt Quelle fuer den Rest (Etappenaggregat, nur
+        # Fail-soft). `_format_thunder()` liest ausschliesslich die
+        # gefensterten Stundenwerte (ADR-0025 Entscheidung 1, #1275).
+        _points = build_day_window_points(
+            segments, night_weather, tz,
+            start_hour=day_window_start_hour, end_hour=day_window_end_hour,
+        )
         _temp = hiking_field_min_max(_points, "t2m_c")
         _felt = hiking_field_min_max(_points, "wind_chill_c")
         return self.format_weather_summary(
@@ -143,7 +142,7 @@ class CompactSummaryFormatter:
         tz) -> Fliesstext``.
 
         ``hiking_*`` (Issue #1417): Gehzeit-Extrema aus der geteilten Quelle
-        ``day_window.collect_hiking_window_points()``. Gesetzt nur im
+        ``day_window.build_day_window_points()`` (Tagesfenster, seit #3091). Gesetzt nur im
         Trip-Kontext (``format_stage_summary``); im Ortsvergleich
         (``format_location_summary``) bleiben sie ``None``, wodurch dieser Pfad
         exakt beim bisherigen ``summary.temp_min_c``/``temp_max_c`` bleibt.
@@ -230,7 +229,7 @@ class CompactSummaryFormatter:
 
         if "cloud_total" in enabled:
             c = self._format_clouds(summary, enabled["cloud_total"].use_friendly_format,
-                                    lang=lang)
+                                    lang=lang, hourly=hourly)
             if c:
                 parts.append(c)
 
@@ -384,10 +383,19 @@ class CompactSummaryFormatter:
 
     @staticmethod
     def _format_clouds(summary: Optional[SegmentWeatherSummary], friendly: bool,
-                       lang: Lang = "de") -> Optional[str]:
-        if summary is None or summary.cloud_avg_pct is None:
+                       lang: Lang = "de",
+                       hourly: Optional[list[ForecastDataPoint]] = None) -> Optional[str]:
+        # Issue #3091: der Mittelwert folgt dem Tagesfenster (``hourly`` ist die
+        # Fenster-Punktliste), nicht der Gehzeit des Etappenaggregats; ohne
+        # Fensterpunkte (leer/None) bleibt es beim Aggregat (fail-soft).
+        window_clouds = [dp.cloud_total_pct for dp in (hourly or ())
+                         if dp.cloud_total_pct is not None]
+        if window_clouds:
+            pct = round(sum(window_clouds) / len(window_clouds))
+        elif summary is None or summary.cloud_avg_pct is None:
             return None
-        pct = summary.cloud_avg_pct
+        else:
+            pct = summary.cloud_avg_pct
         if friendly:
             # Issue #1214 Scheibe 6: kanonische Skala (PO-Entscheidung
             # 2026-07-12, statt der bisherigen lokalen <20/40/60/80-Stufen).

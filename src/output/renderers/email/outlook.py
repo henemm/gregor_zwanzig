@@ -502,21 +502,29 @@ def _hiking_or_summary(
 
 def _resolve_hiking_extrema(
     hiking_extrema: Optional[dict], segments: Optional[list],
+    tz=None, start_hour: Optional[int] = None, end_hour: Optional[int] = None,
 ) -> Optional[dict]:
     """``hiking_extrema`` hat Vorrang; ohne es aber mit ``segments`` wird das
-    Gehzeit-Fenster HIER berechnet (``output.renderers.day_window`` ist ein
+    Fenster HIER berechnet (``output.renderers.day_window`` ist ein
     Renderer-Modul, der Import gehoert deshalb in diese Schicht, nicht in den
-    Zeitplaner). Segmentlose Teile (kein ``.segment``, nur Zeitreihe --
-    Test-Doubles) bleiben aussen vor statt die Berechnung abstuerzen zu
-    lassen."""
+    Zeitplaner). Seit #3091 ist das Fenster das TAGESFENSTER
+    (``build_day_window_points``, ohne Nachtdaten: der Ausblick kennt keine
+    ``night_weather``), nicht mehr die Gehzeit. Segmentlose Teile (kein
+    ``.segment``, nur Zeitreihe -- Test-Doubles) bleiben aussen vor statt die
+    Berechnung abstuerzen zu lassen."""
     if hiking_extrema is not None or not segments:
         return hiking_extrema
     from output.renderers.day_window import (
-        collect_hiking_window_points, hiking_field_min_max,
+        DAY_WINDOW_END_HOUR, DAY_WINDOW_START_HOUR,
+        build_day_window_points, hiking_field_min_max,
     )
 
     usable = [s for s in segments if getattr(s, "segment", None) is not None]
-    hiking_points = collect_hiking_window_points(usable)
+    hiking_points = build_day_window_points(
+        usable, None, tz,
+        start_hour=DAY_WINDOW_START_HOUR if start_hour is None else start_hour,
+        end_hour=DAY_WINDOW_END_HOUR if end_hour is None else end_hour,
+    )
     resolved = {
         field: extrema
         for field, extrema in (
@@ -589,7 +597,7 @@ def build_outlook_row(
     ``hiking_extrema`` (#1848 A1, AC-1/AC-2/AC-3): optionales Mapping
     ``{"t2m_c": (min, max, max_ts), "wind_chill_c": (...)}`` --
     ``hiking_field_min_max()``-Ergebnisse aus dem Gehzeit-Fenster
-    (``collect_hiking_window_points()``), das der Aufrufer SELBST berechnet
+    (Tagesfenster, seit #3091 nicht mehr Gehzeit), das der Aufrufer SELBST berechnet
     (er kennt Segmente, diese Funktion nicht). Wirkt an BEIDEN Wertequellen:
     ``temp_lo``/``temp_hi`` des festen Altform-Pfads UND ``getattr(summary,
     col["field"])`` der ``cells``-Schleife des konfigurierbaren Pfads.
@@ -654,7 +662,9 @@ def _outlook_row(
     (Issue #2792 S1c-1, Pflicht ohne Default). Parameter siehe dort."""
     if context not in ("route", "vergleich"):
         raise ValueError(f"context muss 'route' oder 'vergleich' sein, nicht {context!r}")  # i18n-log
-    hiking_extrema = _resolve_hiking_extrema(hiking_extrema, segments)
+    hiking_extrema = _resolve_hiking_extrema(
+        hiking_extrema, segments, tz, day_window_start_hour, day_window_end_hour,
+    )
     # Issue #3122: Auswahl, Folge und Roh/Einfach des Trip-Ausblicks kommen
     # allein aus ``view.outlook`` (``outlook_rows``, vom Zeitplaner aus dem
     # View-Model durchgereicht); ein direkter Aufruf mit ``trip_display_config``

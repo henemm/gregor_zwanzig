@@ -212,11 +212,12 @@ _METRICS: list[MetricDefinition] = [
     # temperature_night (#1484, s.o.). Reine Sichtbarkeits-Gates fuer die
     # SMS-Token K/D: KEINE summary_fields (= keine Auswertungs-Pills, keine
     # Tabellenspalte), keine Alarm-Deklaration. Der Zahlenwert kommt
-    # unveraendert aus der Gehzeit-Aggregation in sms_trip.py.
-    # 🔴 Gehzeit-Fensterung (collect_hiking_window_points()), NICHT das
-    # Tagesfenster 04-19 von temperature_min/temperature_max
-    # (Alarm-Vokabular, models.py:1123-1124) -- zwei fachlich verschiedene
-    # Dinge mit aehnlichem Namen, in getrennten Namensraeumen.
+    # unveraendert aus sms_trip.py (seit #3091 Tagesfenster).
+    # #3091: Fenster ist das TAGESFENSTER (build_day_window_points), wie bei
+    # allen Ueberblickswerten (PO 2026-11-30, ADR-0035); die Gehzeit-
+    # Fensterung (#1417) ist abgeloest. Das Label-Suffix "(Gehzeit)" ist
+    # historisch. Die Kennung bleibt trotzdem von temperature_min/_max
+    # (Alarm-Vokabular, models.py:1123-1124) getrennt.
     MetricDefinition(
         id="temperature_day_low", label_de="Tages-Tiefsttemperatur (Gehzeit)",
         kuerzel_bedeutung_en={"L": "day min"}, kuerzel_bedeutung_de={"L": "Tagestiefstwert"},
@@ -241,11 +242,10 @@ _METRICS: list[MetricDefinition] = [
     # steht stattdessen weiterhin ausschliesslich in sms_multi_symbols und wird
     # ueber kurzform_kuerzel() aufgeloest -- DIESELBE Rangfolge, die auch
     # /api/sms-symbols und compact_label benutzen.
-    # 🔴 Gehzeit-Fensterung (collect_hiking_window_points()), NICHT das
-    # Tagesfenster 04-19 von temperature_min/temperature_max. Das gilt fuer den
-    # WERT; das KUERZEL "D" ("Tageshoechst") trifft auf beide Fenster zu und
-    # wird deshalb geteilt -- die Kennung selbst bleibt trip-exklusiv
-    # (#1848 Scheibe C).
+    # #3091: Fenster ist das TAGESFENSTER (build_day_window_points); die
+    # Gehzeit-Fensterung ist abgeloest, "(Gehzeit)" im Label historisch. Das
+    # KUERZEL "D" ("Tageshoechst") wird mit temperature geteilt -- die Kennung
+    # selbst bleibt trip-exklusiv (#1848 Scheibe C).
     MetricDefinition(
         id="temperature_day_high", label_de="Tages-Höchsttemperatur (Gehzeit)",
         kuerzel_bedeutung_en={"D": "day max"}, kuerzel_bedeutung_de={"D": "Tageshöchstwert"},
@@ -317,8 +317,8 @@ _METRICS: list[MetricDefinition] = [
     # Fix #1887 E6 Scheibe A (PO-Entscheid): "WC" (vormals Wintersport-
     # Tageskennzahl bei "wind_chill") entfaellt ERSATZLOS -- verdoppelte
     # nachweislich "FK" (identisches Feld, Fenster, Aggregation).
-    # 🔴 Gehzeit-Fensterung (collect_hiking_window_points()), NICHT das
-    # Tagesfenster 04-19 von temperature_min/temperature_max.
+    # #3091: Fenster ist das TAGESFENSTER (build_day_window_points); die
+    # Gehzeit-Fensterung ist abgeloest, "(Gehzeit)" im Label historisch.
     MetricDefinition(
         id="wind_chill_day_low",
         kuerzel_bedeutung_en={"FL": "L feels like"}, kuerzel_bedeutung_de={"FL": "L gefühlt"},
@@ -329,8 +329,8 @@ _METRICS: list[MetricDefinition] = [
         providers={"openmeteo": True, "geosphere": True},
         sms_code="FL", sms_multi_symbols=("FL",), decimals=0,
     ),
-    # 🔴 Gehzeit-Fensterung (collect_hiking_window_points()), NICHT das
-    # Tagesfenster 04-19 von temperature_min/temperature_max.
+    # #3091: Fenster ist das TAGESFENSTER (build_day_window_points); die
+    # Gehzeit-Fensterung ist abgeloest, "(Gehzeit)" im Label historisch.
     MetricDefinition(
         id="wind_chill_day_high",
         kuerzel_bedeutung_en={"FD": "D feels like"}, kuerzel_bedeutung_de={"FD": "D gefühlt"},
@@ -1291,7 +1291,7 @@ WOLKEN_STUFEN: tuple[tuple[Optional[float], str, str], ...] = (
 STUNDEN_MARKE: frozenset = frozenset({"wind", "gust", "precipitation", "rain_probability"})
 
 # Spec Teil A Nr. 5: Groessen, die ein Zeitfenster zusammenfassen (Nacht,
-# Tagestief/-hoch der Gehzeit) -- ohne Stundenwert, daher keine eigene Spalte
+# Tagestief/-hoch) -- ohne Stundenwert, daher keine eigene Spalte
 # in der Stundentabelle der Trip-Mail und gesperrt im Stundenverlauf.
 # Deckungsgleich mit ``email.helpers.NO_HOURLY_COLUMN_METRIC_IDS`` und (plus
 # Sonnenstunden) ``compare_hourly_metric_ids.HOURLY_EXCLUDED_METRIC_IDS``.
@@ -1833,8 +1833,8 @@ def kurzform_kuerzel(
     test_register_kuerzel_bezeichnen_je_genau_eine_groesse``) und deshalb fuer
     Groessen, die ein Kuerzel mit ihrer Elterngroesse TEILEN, nicht besetzbar:
     ``temperature_day_high`` sendet dasselbe ``D`` wie ``temperature``, weil
-    beide "Tageshoechst" bedeuten -- nur ueber verschiedene Fenster (Gehzeit
-    vs. 04-19, #1848 Scheibe C). Genau diese Groessen fuehren ihr Kuerzel in
+    beide "Tageshoechst" bedeuten -- (seit #3091 dasselbe Tagesfenster; die Kennungen bleiben getrennt, #1848
+    Scheibe C). Genau diese Groessen fuehren ihr Kuerzel in
     ``sms_multi_symbols``. Wer das gesendete Kuerzel braucht (Vergleichs-SMS,
     Editor-Marke), fragt hier; wer die eindeutige Registerkennung braucht
     (Alarm-Pfad), fragt ``get_sms_code()``.

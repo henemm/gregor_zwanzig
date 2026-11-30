@@ -36,7 +36,7 @@ from output.renderers.channel_layout import (
     VISIBILITY_GATE_IDS, render_for_channel, telegram_metric_notice,
 )
 from output.renderers.day_window import (
-    DAY_WINDOW_END_HOUR, DAY_WINDOW_START_HOUR, collect_hiking_window_points,
+    DAY_WINDOW_END_HOUR, DAY_WINDOW_START_HOUR, build_day_window_points,
     hiking_field_min_max_ts, night_temp_min_c, night_wind_chill_min_c,
 )
 from app.thunder_scale import thunder_label
@@ -589,9 +589,9 @@ def _overview_line(
     ersatzlos entfernt: morgens laeuft die Funktion in ihren generischen Pfad
     und zeigt die Spanne ueber die Gehzeit-Stunden -- ohne neue Datenquelle.
 
-    ``hiking_temp_extrema``/``hiking_felt_extrema`` (Issue #1417):
-    ``(min, max, Spitzenstunde)`` aus der geteilten Gehzeit-Quelle
-    ``day_window.collect_hiking_window_points()``, NUR fuer ``temperature``/
+    ``hiking_temp_extrema``/``hiking_felt_extrema`` (Issue #1417, seit #3091):
+    ``(min, max, Spitzenstunde)`` aus dem Tagesfenster
+    ``day_window.build_day_window_points()``, NUR fuer ``temperature``/
     ``wind_chill``. Sie ersetzen fuer diese zwei Groessen die bisherige
     Ableitung aus ``seg_tables`` -- die ist je Segment beidseitig inklusiv und
     damit ein DRITTER, eigener Rechenweg fuer dieselbe Aussage. Fehlen sie
@@ -856,11 +856,14 @@ def render_telegram_bubbles(
     # Issue #1410 (F4): dieselbe Berechnung fuer die gefuehlte Temperatur.
     _night_felt_min_c = night_wind_chill_min_c(night_weather, segments, tz)
 
-    # Issue #1417: EINE Gehzeit-Berechnung, an die Kurzuebersicht-Zeilen fuer
+    # Issue #3091 (loest #1417 ab): EINE Tagesfenster-Berechnung, an die Kurzuebersicht-Zeilen fuer
     # Temperatur/gefuehlte Temperatur durchgereicht -- dieselbe Quelle wie
     # Mail-Kachelzeile, SMS und Kurzzusammenfassung. `max_ts` derselben
     # Ableitung liefert die Spitzenstunde (Format wie `_dp_to_row`: `%02d`).
-    _hiking_points = collect_hiking_window_points(segments)
+    _hiking_points = build_day_window_points(
+        segments, night_weather, tz,
+        start_hour=day_window_start_hour, end_hour=day_window_end_hour,
+    )
 
     def _extrema(field: str) -> Optional[tuple[float, float, str, str]]:
         # Issue #2792 S1c-4b: zusaetzlich die Stunde des Minimums (`@h` der

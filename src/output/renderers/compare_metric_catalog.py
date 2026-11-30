@@ -47,10 +47,10 @@ AUSSCHLIESSLICH das SMS-Kuerzel und die Editor-Marke -- nie Wert, Fenster,
 Alarm, Ausblick, Persistenz oder Mail-Spaltenkopf. Grund: Trip und
 Ortsvergleich sollen fuer Tageshoechst/-tiefst dasselbe Kuerzel senden
 (`D`/`L`/`FD`/`FL` statt `D+`/`D-`/`TF+`/`TF-`), duerfen dafuer aber NICHT
-dieselbe Kennung fuehren -- der Trip fenstert ueber die Gehzeit
-(`collect_hiking_window_points()`), der Vergleich ueber ein konfiguriertes
-Tagesfenster (04-19). Gleiche Kennung hiesse gleiche Zahl, und die ist es
-nicht (#1848 Scheibe C, PO-Entscheid 2026-08-19). Gemessen an Rev. 1 dieser
+dieselbe Kennung fuehren -- der Trip fenstert (seit #3091, vorher ueber die
+Gehzeit) ueber `build_day_window_points()` (Route + Ziel), der Vergleich
+ueber ein konfiguriertes Tagesfenster (04-19) am Ort. Gleiche Kennung hiesse
+gleiche Zahl, und die ist es nicht (#1848 Scheibe C, PO-Entscheid 2026-08-19). Gemessen an Rev. 1 dieser
 Spec, die `metric_id` selbst umstellen wollte: 101 zusaetzlich rote Tests,
 darunter stiller Verlust gespeicherter Auswahl im Paar- und
 Ausblick-Kennungsformat. Der Modul-Import-Assert unten (AC-11) haelt die
