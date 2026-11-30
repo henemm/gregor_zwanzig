@@ -1,0 +1,18 @@
+{
+  "id": "golden-orte",
+  "name": "Golden Orte",
+  "profil": "allgemein",
+  "location_ids": [
+    "golden-0",
+    "golden-1"
+  ],
+  "display_config": {
+    "ampel": {
+      "template": "allgemein"
+    },
+    "metric_alert_levels": {
+      "wind_gust": "standard",
+      "precipitation_sum": "standard"
+    }
+  }
+}
