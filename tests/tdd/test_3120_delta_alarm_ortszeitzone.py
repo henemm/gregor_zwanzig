@@ -239,6 +239,18 @@ def _vorschau(uid: str, preset: dict) -> tuple[datetime, dict, datetime]:
     return vor, got, datetime.now(timezone.utc)
 
 
+def _frische_reihe_pflanzen(tmp_path, monkeypatch) -> None:
+    """Frisch-Abruf der Vorschau/des Test-Alarms (``compare_preview_point``) ueber
+    die produktive Offline-Naht ``GZ_TEST_FIXTURE_DIR`` (FixtureProvider, kein
+    Mock): Boeen 70 km/h in den Stunden ``BETROFFEN_UTC``, sonst 10 km/h. Gegen den
+    Anker (alles 10 km/h) entstehen so dieselben Stundenzeilen wie im Versand."""
+    from tests.tdd.test_alert_hour_rows import _plant
+
+    heute0 = _basis_stunde().replace(hour=0)
+    _plant(tmp_path, monkeypatch, "f3120",
+           {int((t - heute0).total_seconds() // 3600): 70.0 for t in BETROFFEN_UTC})
+
+
 def _vorschau_texte(got: dict) -> dict[str, str]:
     return {
         "email": "\n".join([got["subject"], got["email_plain"], got["email_html"]]),
@@ -247,17 +259,18 @@ def _vorschau_texte(got: dict) -> dict[str, str]:
     }
 
 
-def test_vorschau_zeigt_dieselbe_orts_zeitzone_wie_der_versand(env):  # noqa: F811
+def test_vorschau_zeigt_dieselbe_orts_zeitzone_wie_der_versand(env, tmp_path, monkeypatch):  # noqa: F811
     """AC-2: GIVEN dieselbe Konstellation WHEN die Alarm-Vorschau gebaut wird
     THEN zeigen Mail, SMS und Telegram der Vorschau New-York-Zeit (wie der
-    Versand), nicht Wiener Zeit."""
+    Versand: Stand und Stundenzeilen), nicht Wiener Zeit."""
     uid = frisches_profil()
     preset = _aufbau(uid, "America/New_York")
+    _frische_reihe_pflanzen(tmp_path, monkeypatch)
 
     vor, got, nach = _vorschau(uid, preset)
 
     texte = _vorschau_texte(got)
-    fehler = _zone_pruefen(texte, ("email", "telegram"), vor, nach, NYC, VIE)
+    fehler = _zone_pruefen(texte, ("email", "sms", "telegram"), vor, nach, NYC, VIE, stunden=True)
     assert not fehler, "AC-2: " + "; ".join(fehler) + f"\nVorschau: {got}"
 
 
@@ -266,13 +279,15 @@ def test_vorschau_zeigt_dieselbe_orts_zeitzone_wie_der_versand(env):  # noqa: F8
 # ---------------------------------------------------------------------------
 
 
-def test_test_alarm_zeigt_dieselbe_orts_zeitzone_wie_der_echte_alarm(env, mit):  # noqa: F811
+def test_test_alarm_zeigt_dieselbe_orts_zeitzone_wie_der_echte_alarm(env, mit, tmp_path, monkeypatch):  # noqa: F811
     """AC-3: GIVEN dieselbe Konstellation WHEN ein Test-Alarm ausgeloest wird
-    THEN tragen Mail, SMS, Premium-SMS und Telegram New-York-Zeit."""
+    THEN tragen Mail, SMS, Premium-SMS und Telegram New-York-Zeit (Stand und
+    Stundenzeilen)."""
     from services.alert_test_service import AlertTestService
 
     uid = frisches_profil()
     preset = _aufbau(uid, "America/New_York")
+    _frische_reihe_pflanzen(tmp_path, monkeypatch)
 
     vor = datetime.now(timezone.utc)
     ergebnis = AlertTestService(user_id=uid, settings=settings_fuer(uid)).senden(preset)
@@ -283,7 +298,7 @@ def test_test_alarm_zeigt_dieselbe_orts_zeitzone_wie_der_echte_alarm(env, mit): 
         assert texte[kanal], (
             f"Fixture-Schutz: Test-Alarm ohne Zustellung ueber {kanal}: {mit} / {ergebnis}"
         )
-    fehler = _zone_pruefen(texte, ("email", "telegram"), vor, nach, NYC, VIE)
+    fehler = _zone_pruefen(texte, KANAELE, vor, nach, NYC, VIE, stunden=True)
     assert not fehler, "AC-3: " + "; ".join(fehler) + f"\nTexte: {texte}"
 
 
@@ -415,7 +430,11 @@ def test_ablage_laedt_und_erhaelt_orts_zeitzone_je_nutzer(env):  # noqa: F811
 
 NY_ID, NY_NAME = "loc-3120-ny", "OrtNewYork"
 WI_ID, WI_NAME = "loc-3120-wi", "OrtWien"
-ORTE_8 = {NY_ID: (NY_NAME, LAT, LON), WI_ID: (WI_NAME, LAT + 0.01, LON + 0.01)}
+#: Ort mit Zone, dessen Kennung NACH `WI_ID` sortiert: der Versand buendelt die
+#: Orte nach sortierter Kennung, so steht der Ort mit Zone an zweiter Stelle.
+NY_ID_SPAET = "loc-3120-zz-ny"
+ORTE_8 = {NY_ID: (NY_NAME, LAT, LON), NY_ID_SPAET: (NY_NAME, LAT, LON),
+          WI_ID: (WI_NAME, LAT + 0.01, LON + 0.01)}
 
 
 def _pwd_ort(loc_id: str, gust_max_kmh: float, fetched_at: datetime):
@@ -437,19 +456,22 @@ class _QuelleZweiOrte:
         return _pwd_ort(point_id, 70.0, datetime.now(timezone.utc))
 
 
-def _aufbau_zwei_orte(uid: str) -> dict:
+def _aufbau_zwei_orte(uid: str, reihenfolge: list[str]) -> dict:
+    """Zwei Orte in Preset-Reihenfolge `reihenfolge`; der Ort mit New-York-Zone
+    ist der mit dem Namen `NY_NAME`."""
     from services.compare_weather_snapshot import CompareWeatherSnapshotService
 
-    for loc_id, tz_name in ((NY_ID, "America/New_York"), (WI_ID, None)):
+    for loc_id in reihenfolge:
+        tz_name = "America/New_York" if ORTE_8[loc_id][0] == NY_NAME else None
         name, lat, lon = ORTE_8[loc_id]
         save_location(SavedLocation(id=loc_id, name=name, lat=lat, lon=lon,
                                     elevation_m=200, timezone=tz_name), user_id=uid)
     preset_id = f"cp-3120b-{uuid.uuid4().hex[:6]}"
-    preset = _preset(preset_id, location_ids=[NY_ID, WI_ID])
+    preset = _preset(preset_id, location_ids=list(reihenfolge))
     write_compare_briefings(get_data_dir(uid), [preset])
     anker = datetime.now(timezone.utc) - ANKER_ALTER
     snap = CompareWeatherSnapshotService(user_id=uid)
-    for loc_id in ORTE_8:
+    for loc_id in reihenfolge:
         snap.save(preset_id, loc_id, _pwd_ort(loc_id, 10.0, anker))
     return preset
 
@@ -467,12 +489,15 @@ def _abschnitt(text: str, name: str, andere: str) -> str:
     return text[start:] if ende < 0 else text[start:ende]
 
 
-def test_buendel_zwei_orte_zeigt_stundenzeilen_je_ort_in_eigener_zone(env, mit):  # noqa: F811
+@pytest.mark.parametrize("reihenfolge", [[NY_ID, WI_ID], [WI_ID, NY_ID_SPAET]],
+                         ids=["zone-zuerst", "zone-zuletzt"])
+def test_buendel_zwei_orte_zeigt_stundenzeilen_je_ort_in_eigener_zone(env, mit, reihenfolge):  # noqa: F811
     """AC-8: GIVEN Δ-Buendel aus zwei Orten (New York-Zone / ohne Zone, beide bei
     Wien) WHEN der Alarm versendet wird THEN zeigen Mail und die Telegram-Blase
-    je Ort die Stundenzeilen in der eigenen Zone."""
+    je Ort die Stundenzeilen in der eigenen Zone -- unabhaengig davon, an
+    welcher Stelle der Ort mit Zone steht."""
     uid = frisches_profil()
-    _aufbau_zwei_orte(uid)
+    _aufbau_zwei_orte(uid, reihenfolge)
 
     n = _lauf_zwei_orte(uid)
 

@@ -775,6 +775,16 @@ KNOWN_VIOLATIONS: dict[str, str] = {
         "Herleitung (resolve_location_tz(erster Ort), UTC nur als Notnagel) "
         "wanderte unveraendert in den geteilten Baustein (Vorschau = Versand)."
     ),
+    "src/services/alert_channel_texts.py::build_deviation_message::0": (
+        "DAUERHAFT (#3120) — build_deviation_message: bewusster tz-Override "
+        "(Orts-Zeitzone via resolve_location_tz) nach Muster build_onset_message; "
+        "None faellt auf tz_for_coords(erster Punkt) zurueck, nie still UTC."
+    ),
+    "src/services/notification_service.py::send_multi_location_deviation_alert::0": (
+        "DAUERHAFT (#3120) — send_multi_location_deviation_alert: reicht den "
+        "bewussten tz-Override an build_deviation_message durch (wie "
+        "send_multi_location_radar_alert); None = Koordinaten-Zone."
+    ),
     # --- Aufrufseite abgesichert (PO-Entscheidung #1402): Signatur bleibt
     # bewusst optional -- 250+ Aufrufstellen ueber 65+ Testdateien fuer diese
     # 6 Funktionen (+ der daran gekettelten official_alerts.py-Helfer)

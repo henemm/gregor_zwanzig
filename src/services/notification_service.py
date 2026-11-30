@@ -1330,6 +1330,8 @@ class NotificationService:
         *,
         preset: Optional[dict],
         test: bool = False,
+        tz: Optional[ZoneInfo] = None,
+        location_tzs: Optional[dict] = None,
     ) -> NotificationResult:
         """Gebündelter Deviation-Alert-Versand für MEHRERE gleichzeitig
         betroffene Orte EINES Compare-Presets (Issue #1170, Adversary F001).
@@ -1361,6 +1363,10 @@ class NotificationService:
 
         Issue #2792 S1c-4a: `preset` (rohes Vergleichs-Preset) ist Pflicht
         ohne Default; seit S1c-4b bewertet seine Ampel die Stundenzeilen.
+
+        Issue #3120: `tz` (Orts-Zeitzone des ersten Ortes) ueberschreibt die
+        Koordinaten-Zone; `location_tzs` (`{Ortsname: ZoneInfo}`) setzt die
+        Stundenzeilen je Ort (Mail und Telegram-Blase); `None` = bisher.
         """
         groups = [
             (name, changes, points[0] if points else None)
@@ -1369,6 +1375,7 @@ class NotificationService:
         # Issue #2986: EIN Baustein mit der Alarm-Vorschau (tz aus groups[0]).
         alert_msg, alert_tz = build_deviation_message(
             groups, preset=preset, reference_at=reference_at, anchor_points=anchor_points,
+            tz=tz, location_tzs=location_tzs,
         )
         target_name = ", ".join(name for name, _points, _changes in entities)
         if not alert_msg.events and not alert_msg.onset_shift_events:
@@ -1395,6 +1402,7 @@ class NotificationService:
             alert_tz=alert_tz,
             telegram_style=telegram_style,
             telegram_groups=groups,
+            telegram_location_tzs=location_tzs,
             sms_location_positions=location_positions,
             anchor_points=anchor_points,
             test=test,
@@ -2119,6 +2127,7 @@ class NotificationService:
         sms_location_positions: Optional[dict[str, int]] = None,
         anchor_points: Optional[dict] = None,
         test: bool = False,
+        telegram_location_tzs: Optional[dict] = None,
     ) -> NotificationResult:
         """Versendet eine kanonische AlertMessage über die konfigurierten Kanäle.
 
@@ -2248,6 +2257,7 @@ class NotificationService:
                 alert_msg, texts, style=telegram_style, groups=telegram_groups,
                 tz=alert_tz, anchor_points=anchor_points, lang=lang,
                 prefix=TEST_PREFIX if test else "",
+                location_tzs=telegram_location_tzs,  # Issue #3120
             )
             try:
                 if plan.fan_out:

@@ -578,7 +578,7 @@ def to_alert_message(
 
 def to_multi_point_alert_message(
     groups, *, tz, stand_at, reference_at=None, anchor_points=None, format_modes=None,
-    indicator_keys=None, ampel: dict,
+    indicator_keys=None, ampel: dict, location_tzs=None,
 ) -> AlertMessage:
     """WeatherChange-Events MEHRERER gleichzeitig betroffener Vergleichs-Orte
     (Issue #1170, AC-7-Bündelung) → EINE kanonische AlertMessage.
@@ -604,12 +604,15 @@ def to_multi_point_alert_message(
     Issue #1737: `anchor_points` (`{Ortsname: PointWeatherData}`, ALTE Reihe
     je Ort) und `format_modes` sind additiv; die frische Reihe steht in
     `point.timeseries`. Dieselbe Stundenzeilen-Logik wie der Trip-Pfad.
+
+    Issue #3120: `location_tzs` (`{Ortsname: ZoneInfo}`, Orts-Zeitzone je Ort)
+    hat Vorrang vor `_tz_for_location`; ohne Zuordnung unveraendert.
     """
     events: list[AlertEvent] = []
     onset_events: list[OnsetShiftEvent] = []
     multi = len(groups) > 1
     for location_name, changes, point in groups:
-        point_tz = _tz_for_location(point, tz)
+        point_tz = (location_tzs or {}).get(location_name) or _tz_for_location(point, tz)
         for ch in changes:
             # Issue #1468: derselbe eigene Formatierpfad wie im Trip-Zweig --
             # der Ortsvergleich erbt den Beginn-Alarm ohne Zweitlogik.
