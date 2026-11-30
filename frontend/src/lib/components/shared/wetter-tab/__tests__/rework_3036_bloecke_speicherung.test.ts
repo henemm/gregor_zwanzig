@@ -41,6 +41,16 @@ describe('#3020 R1 (G10): Startwert bei gespeichertem null', () => {
 			Object.fromEntries(FELDER_NULL.map((k) => [k, false]))
 		);
 	});
+	// #3362 AC-2: fehlender Schlüssel = an, false = aus, true = an — für alle fünf Blockschalter.
+	test('fehlender Schlüssel gilt als an, false als aus, true als an (alle fünf Schalter)', () => {
+		const alle = ['show_stage_stats', 'show_yesterday_comparison', 'show_night_block', ...NEU] as const;
+		const fehlt = felderAusAntwort({ blocks: {} } as J) as J;
+		const aus = felderAusAntwort({ blocks: Object.fromEntries(alle.map((k) => [k, false])) } as J) as J;
+		const an = felderAusAntwort({ blocks: Object.fromEntries(alle.map((k) => [k, true])) } as J) as J;
+		assert.deepEqual(Object.fromEntries(alle.map((k) => [k, fehlt[k]])), Object.fromEntries(alle.map((k) => [k, true])));
+		assert.deepEqual(Object.fromEntries(alle.map((k) => [k, aus[k]])), Object.fromEntries(alle.map((k) => [k, false])));
+		assert.deepEqual(Object.fromEntries(alle.map((k) => [k, an[k]])), Object.fromEntries(alle.map((k) => [k, true])));
+	});
 });
 
 describe('#3036 AC-2: Umschalten speichert nur das geänderte Feld in report_config', () => {

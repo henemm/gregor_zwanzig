@@ -29,7 +29,26 @@ tags: [wetter, was-steht-wo, null]
 
 - **LoC:** ca. +6. **Effort:** low
 
+## Scope
+
+- **In:** `felderAusAntwort` in `wasStehtWoSpeicherung.ts` (fünf Blockschalter: Etappen-Kennzahlen, Vergleich zu gestern, Nacht-Block, Kurzfassung, Stabilität); Testfall in `rework_3036_bloecke_speicherung.test.ts` (`todo` entfernt).
+- **Out:** Renderer, Python-Kern, Go-API, andere Schalter (`email_format`, `telegram_style`, `hourly`).
+
 ## Acceptance Criteria
 
 - **AC-1:** Given ein Blockschalter (Etappen-Kennzahlen, Vergleich zu gestern, Nacht-Block, Kurzfassung, Stabilität) steht gespeichert als `null`, When der Reiter Wetter lädt, Then zeigt der Schalter aus, wie die Mail ihn auswertet.
 - **AC-2:** Given der Schlüssel fehlt in den Daten, Then gilt weiter die Vorgabe an; `false` bleibt aus, `true` an.
+
+## Definition of Done
+
+- [x] AC-1 und AC-2 durch den Testfall „gespeichertes null gilt als aus, wie in der Mail“ und die bestehenden Startwert-Fälle belegt (Kern-Schicht, ohne Netz, ohne Mocks)
+- [x] Der Fall war mit `todo` markiert und am Stand von `origin/main` rot (Rot-Nachweis)
+- [ ] Mutations-Gegenprobe ohne überlebende Verfälschung (Adversary VERIFIED)
+- [ ] PR mit allen 6 CI-Checks grün; Staging-Abnahme und Livegang in der Mac-Sitzung
+
+## Test Plan
+
+Kern-Schicht, deterministisch: `node --import ./test-lib-loader.mjs --experimental-strip-types --experimental-test-module-mocks --test src/lib/components/shared/wetter-tab/__tests__/rework_3036_bloecke_speicherung.test.ts`.
+
+- AC-1: alle fünf Schalter mit `null` gespeichert ergeben `false`.
+- AC-2: fehlender Schlüssel ergibt `true`, `false` ergibt `false`, `true` ergibt `true`.
