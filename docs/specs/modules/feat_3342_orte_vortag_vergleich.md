@@ -3,7 +3,7 @@ entity_id: feat_3342_orte_vortag_vergleich
 type: feature
 created: 2026-11-30
 updated: 2026-11-30
-status: draft
+status: approved
 version: "1.0"
 workflow: feat-3342-orte-vortag-vergleich
 tags: [issue-3342, epic-3047, orte, vortag-vergleich, zusatzblock, adr-0124, adr-0095]
@@ -13,7 +13,7 @@ tags: [issue-3342, epic-3047, orte, vortag-vergleich, zusatzblock, adr-0124, adr
 
 ## Approval
 
-- [ ] Approved
+- [x] Approved (PO-Freigabe 2026-11-30: nur E-Mail und Telegram, SMS/Premium-SMS ohne Vortag-Aussage; Schalter bei neuen Orte-Abos standardmäßig aus)
 
 ## Purpose
 
@@ -181,10 +181,10 @@ Ein Orte-Abo kann wie ein Trip einen Block „Vergleich zum Vortag“ in das Bri
 - **AC-18:** Given eine echt zugestellte Staging-Mail eines Orte-Abos / When `email_spec_validator.py` mit Soll „Vergleich mit gestern an“ bzw. „aus“ läuft / Then endet er mit Exit 0 bei passender Mail und schlägt bei abweichender (Block vorhanden trotz Soll aus und umgekehrt) fehl; die Fallliste „Einstellung gleich Mail“ für Orte enthält die Dimension.
   - Test: Validator gegen Staging-Mail beider Zustände (Mac-Sitzung), Fallliste und Soll-Hook im Test prüfen.
 
-## Offene Produktfragen (für die Freigabe)
+## Produktentscheidungen (PO 2026-11-30)
 
-- **Q1 – SMS und Premium-SMS:** Empfehlung: **ohne** Vortag-Aussage, wie beim Trip; die Orte-SMS hat PO-gewollt keinen Platz („jedes Zeichen ist kostbar“). Alternative: ein Ein-Zeichen-Zeichen je Ort in der SMS (z. B. wärmer/kälter), das bei Platzmangel als Erstes wegfällt; mehr Bau, kleiner Nutzen.
-- **Q2 – Vorgabe für neue Orte-Abos:** Empfehlung: **aus** (bewusst einschalten, Bestand bleibt gleich). Beim Trip ist der Block von Anfang an an.
+- **Q1 – SMS und Premium-SMS (entschieden: nur E-Mail und Telegram):** Empfehlung: **ohne** Vortag-Aussage, wie beim Trip; die Orte-SMS hat PO-gewollt keinen Platz („jedes Zeichen ist kostbar“). Alternative: ein Ein-Zeichen-Zeichen je Ort in der SMS (z. B. wärmer/kälter), das bei Platzmangel als Erstes wegfällt; mehr Bau, kleiner Nutzen.
+- **Q2 – Vorgabe für neue Orte-Abos (entschieden: aus):** Empfehlung: **aus** (bewusst einschalten, Bestand bleibt gleich). Beim Trip ist der Block von Anfang an an.
 
 ## Known Limitations
 
