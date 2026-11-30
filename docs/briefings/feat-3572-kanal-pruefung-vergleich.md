@@ -1,7 +1,7 @@
 ---
 spec_file: docs/specs/modules/feat_3572_kanal_pruefung_vergleich.md
-spec_sha256: d6aaf761a11f7e5b6973a8d66110e00c6bc3b2ccaa2f320ad6005bc428043dc5
-spec_frozen_sha256: 31bb6807aff3e8b55f545d90eb4b159400b1a1f6ccae07c0c4b39cb4dfa6a813
+spec_sha256: 59682ab8f91a4c98497fbe216b61cea2e8ee5279bbb7cc3d902d147ba30017b4
+spec_frozen_sha256: a96d65ba0c3c5759097207e1502d4fbea94c046e5c0cc2845407d82763e66fcc
 ---
 
 # PO-Briefing: feat-3572-kanal-pruefung-vergleich
@@ -24,7 +24,7 @@ Fest vorgegebene Beispieltexte belegen jede Regel einzeln; amtliche Warnungen si
 
 ## Kritische Anmerkungen
 
-- Zusatz zum Ticket: Orts-SMS zeigt Wolken künftig einfach statt roh, wie die Trip-SMS. Folgt früheren Entscheidungen, ändert aber sichtbare Nachrichten.
+- Wolken stehen in der Orts-SMS immer als Zahl (deine Entscheidung E2); die Trip-SMS zeigt noch Stufen, Umstellung folgt separat in #3260.
 - Warn-Regeln erscheinen im Live-Lauf meist als "nicht vorgekommen", nicht als bestanden.
 
 ## Freigabe-Frage
