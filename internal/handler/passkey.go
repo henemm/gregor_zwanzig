@@ -669,6 +669,7 @@ func PasskeyRegisterPublicFinishHandler(s *store.Store, wa *webauthn.WebAuthn, c
 		// wie die anderen beiden Kontoerstellungspfade — sonst bliebe die im
 		// Begin-Schritt übermittelte Adresse dauerhaft unverifiziert.
 		dispatchVerificationMail(s, cfg, entry.UserID, &newUser)
+		notifyNewUser(cfg, &newUser, "Passkey") // Issue #3602
 
 		// Issue #2271: KEIN Auto-Login mehr. Die Kontoerstellung war
 		// erfolgreich (201, kein 403), aber eine Sitzung gibt es erst nach

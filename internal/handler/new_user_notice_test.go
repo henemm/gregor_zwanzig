@@ -549,3 +549,65 @@ func TestNewUserNotice_AC12_KeinGeheimnisLeereSpracheUndEscaping(t *testing.T) {
 		t.Errorf("AC-12: HTMLBody muss die Adresse HTML-escaped enthalten: %q", m.HTMLBody)
 	}
 }
+
+// --- Adversary-Finding F002: Anmeldung wartet nie auf den Versand -----------
+
+// Die Naht blockiert, bis der Test sie freigibt. Die Registrierung muss ihre
+// 201-Antwort liefern, WÄHREND der Versand noch hängt. Der Versand-Timeout
+// liegt bewusst weit über der Wartefrist des Tests, damit ein synchroner
+// Versand nicht durch den Timeout „gerettet“ wird.
+func TestNewUserNotice_AnmeldungWartetNichtAufVersand(t *testing.T) {
+	s := newTestStore(t)
+	neueAnmeldungBeobachte(t, nil)
+
+	origTimeout := newUserMailTimeout
+	newUserMailTimeout = time.Minute
+	betreten := make(chan struct{}, 1)
+	freigabe := make(chan struct{})
+	var freigegeben bool
+	freigeben := func() {
+		if !freigegeben {
+			freigegeben = true
+			close(freigabe)
+		}
+	}
+	sendNewUserMailFn = func(_, _ mail.MailConfig, _ string, _ mail.Mail) error {
+		select {
+		case betreten <- struct{}{}:
+		default:
+		}
+		<-freigabe
+		return nil
+	}
+	// Läuft vor dem Cleanup von neueAnmeldungBeobachte (LIFO): erst freigeben,
+	// dann wartet jenes auf die WaitGroup und stellt die Naht wieder her.
+	t.Cleanup(func() {
+		freigeben()
+		newUserNoticeWG.Wait()
+		newUserMailTimeout = origTimeout
+	})
+
+	antwort := make(chan *httptest.ResponseRecorder, 1)
+	go func() {
+		antwort <- neueAnmeldungRegistrieren(s, neueAnmeldungCfg(), nil,
+			`{"password":"geheim-3602-f002","email":"nu3602-f002@beispiel.de"}`)
+	}()
+
+	var w *httptest.ResponseRecorder
+	select {
+	case w = <-antwort:
+	case <-time.After(5 * time.Second):
+		t.Fatalf("F002: Registrierung wartet auf den blockierten Versand der Betreiber-Mail")
+	}
+	if w.Code != http.StatusCreated {
+		t.Fatalf("F002: Registrierung erwartet 201, bekommen %d: %s", w.Code, w.Body.String())
+	}
+	neueAnmeldungID(t, "F002", w)
+	select {
+	case <-betreten:
+	case <-time.After(5 * time.Second):
+		t.Fatalf("F002: Versand der Betreiber-Mail wurde nie angestoßen")
+	}
+	freigeben()
+	newUserNoticeWG.Wait()
+}

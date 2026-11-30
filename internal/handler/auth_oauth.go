@@ -292,6 +292,7 @@ func resolveGoogleAccount(w http.ResponseWriter, r *http.Request, s *store.Store
 		// tatsächlicher Neuanlage — beim Login eines bestehenden sub darf
 		// KEIN Dispatch laufen (sonst Mail-Spam bei jedem Login, AC-5).
 		dispatchVerificationMail(s, cfg, newUser.ID, newUser)
+		notifyNewUser(cfg, newUser, "Google") // Issue #3602: nur bei Neuanlage
 		return newUser.ID, true
 	case resolution == store.AddressOwned && owner.EmailVerifiedAt != nil:
 		return linkGoogleAccount(w, r, s, cfg, owner.ID, sub, address)
