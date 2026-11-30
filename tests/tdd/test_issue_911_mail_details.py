@@ -756,21 +756,19 @@ class TestAC11RiskLegend:
     Then: 'RISK'-Präfix + CSS-Dots (border-radius:50%), KEIN Emoji auf dunklem Footer."""
 
     def test_risk_legend_has_risk_prefix(self):
-        """Legende beginnt mit 'RISK' (Großbuchstaben, letterSpacing)."""
+        """Legende beginnt mit dem Präfix in Nutzersprache (DE 'RISIKO', #3576)."""
         html = _render()
-        # Aktuell steht die Legende im dunklen Footer als AMPEL_LEGEND
-        # Soll: eigene Section mit hellem Hintergrund + RISK-Präfix
-        # Suche nach 'RISK' im Kontext einer Legende
-        assert "RISK" in html, "RISK-Präfix fehlt in der Legende"
+        # Default-Sprache des Renderers ist Deutsch → Katalogwert in Großbuchstaben.
+        assert "RISIKO" in html, "RISIKO-Präfix fehlt in der Legende"
 
     def test_risk_legend_uses_css_dots_not_emoji(self):
         """Legende nutzt CSS-Dots (border-radius:50%), keine Emoji-Kreise."""
         html = _render()
         # Emoji-Kreise die verboten sind:
         for emoji in ("🟢", "🟡", "🟠", "🔴"):
-            # Prüfe im Kontext der Legende (nach dem RISK-Präfix)
+            # Prüfe im Kontext der Legende (nach dem RISIKO-Präfix)
             if emoji in html:
-                risk_pos = html.find("RISK")
+                risk_pos = html.find("RISIKO")
                 emoji_pos = html.find(emoji)
                 # Wenn Emoji in der Nähe der Legende → Fehler
                 if abs(emoji_pos - risk_pos) < 1000:
@@ -803,8 +801,8 @@ class TestAC11RiskLegend:
     def test_risk_legend_section_has_light_background(self):
         """RISK-Legende hat hellen Hintergrund (#fbfaf6 oder ähnlich)."""
         html = _render()
-        # Suche RISK-Legende-Abschnitt
-        risk_pos = html.find("RISK")
+        # Suche Legenden-Abschnitt (DE-Präfix „RISIKO“, #3576)
+        risk_pos = html.find("RISIKO")
         assert risk_pos != -1
         # Im Kontext: light background
         context = html[max(0, risk_pos - 200):risk_pos + 2000]

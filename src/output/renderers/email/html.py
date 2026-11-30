@@ -1538,7 +1538,7 @@ def render_html(
         f'border-bottom:1px solid #e6e1d3;padding:10px 28px;">'
         f'<span style="font-family:{FONT_DATA};font-size:9px;font-weight:600;'
         f'letter-spacing:0.12em;color:#9a978d;text-transform:uppercase;'
-        f'margin-right:12px;">RISK</span>'
+        f'margin-right:12px;">{t("mail.tabelle.risiko", lang).upper()}</span>'
         + _risk_dot_legend_items
         + '</div>'
     )
