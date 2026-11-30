@@ -257,6 +257,7 @@ def render_plain(
             night_weather=night_weather, has_gap=has_gap,
             day_window_start_hour=day_window_start_hour,
             day_window_end_hour=day_window_end_hour, lang=lang, ampel=ampel,
+            report_type=report_type,
         )
     else:
         _plain_pills = []
@@ -266,6 +267,8 @@ def render_plain(
         lines.append(f"━━ {t('mail.pille.ueberschrift', lang)} ━━")
         for _lbl, _tone in _plain_pills:
             _sym = tone_symbol(_tone)
+            # #2799 S7a3b: typografisches Minus der Nacht-Pille nur im HTML.
+            _lbl = _lbl.replace("\u2212", "-")
             lines.append(f"  {_sym + ' ' if _sym else ''}{_lbl}")
         lines.append("")
 

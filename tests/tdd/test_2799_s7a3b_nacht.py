@@ -75,7 +75,8 @@ MINUS = "−"  # typografisches Minus der HTML-Pille
 
 def _senden(monkeypatch, vorlage: str, nacht_c: float | None, *, folge=FOLGE_NACHT,
             report_type: str = "evening", lang: str | None = None,
-            kompakt: bool = False, trip_id: str = "s7a3b-nacht"):
+            kompakt: bool = False, trip_id: str = "s7a3b-nacht",
+            abgewaehlt: tuple[str, ...] = ()):
     """Ein Briefing ueber ``NotificationService`` fuer einen FRISCHEN Nutzer.
 
     ``nacht_c``: Nacht-Tiefsttemperatur (``None`` = Datenluecke: Nachtdaten
@@ -94,6 +95,12 @@ def _senden(monkeypatch, vorlage: str, nacht_c: float | None, *, folge=FOLGE_NAC
     daten = _daten(vorlage, folge, trip_id=trip_id)
     if kompakt:
         daten["report_config"]["email_format"] = "compact"
+    # Ausdrueckliche Abwahl, wie der Editor sie speichert: ohne Eintrag leitet
+    # der Ladepfad ``temperature_night`` aus ``temperature`` ab (#1484,
+    # ``loader._DERIVED_METRIC_RULES``) -- dann waere sie gewaehlt.
+    for mid in abgewaehlt:
+        daten["display_config"]["metrics"].append(
+            {"metric_id": mid, "enabled": False, "bucket": "primary", "order": 99})
     stunden = {} if nacht_c is None else {h: {"t2m_c": float(nacht_c)} for h in NACHTSTUNDEN}
     # Datenluecke: Nachtdaten vorhanden, aber ohne Temperatur im ganzen
     # Nachtfenster -> ``night_temp_min_c`` ist ``None``.
@@ -252,6 +259,25 @@ def test_ac2_skitouren_beidseitige_toenung(monkeypatch, nacht_c, text, stufe):
 
 
 # ---------------------------------------------------------------------------
+# AC-1/AC-6 Paritaet: Pillenzahl == SMS-Token N bei Bruchwerten (Fix-Loop 1, F001)
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("nacht_c", [-3.6, -0.4, -2.5])
+def test_pille_rundet_wie_sms_token_n(monkeypatch, nacht_c):
+    """Kanal-Paritaet (ADR-0095): bei Bruchwerten zeigt die Nacht-Pille
+    dieselbe ganze Zahl wie das SMS-/Premium-SMS-Token ``N`` derselben Daten
+    (-3,6 -> -4, -0,4 -> 0 ohne Minus, Halbwert -2,5 gleich gerundet)."""
+    aus = _trip(monkeypatch, "wandern", nacht_c, trip_id=f"s7a3b-rund-{nacht_c}")
+    text, _stufe = _nacht_pille(aus["html"])
+    m = re.fullmatch(r"Nacht (−?\d+)°", text)
+    assert m, f"Pillentext {text!r}"
+    pille = m.group(1).replace(MINUS, "-")
+    assert pille == _n_beide(aus), (
+        f"{nacht_c} °C: Pille {text!r} weicht von SMS N{_n_beide(aus)} ab")
+    assert _nacht_zeilen(aus["plain"]) == [f"Nacht {pille}°"], _nacht_zeilen(aus["plain"])
+
+
+# ---------------------------------------------------------------------------
 # AC-3 Nur Abendbriefing
 # ---------------------------------------------------------------------------
 
@@ -291,7 +317,8 @@ def test_ac4_abgewaehlt_keine_nacht_pille(monkeypatch):
     """AC-4: Nacht-Tiefsttemperatur nicht gewaehlt (Wert -4 °C vorhanden) ->
     keine Nacht-Pille in HTML und plain. Schutztest, gruen erwartet (heute
     gibt es keine Nacht-Pille; muss nach der Aktivierung so bleiben)."""
-    aus = _trip(monkeypatch, "wandern", -4, folge=FOLGE_OHNE_NACHT)
+    aus = _trip(monkeypatch, "wandern", -4, folge=FOLGE_OHNE_NACHT,
+                abgewaehlt=("temperature_night",))
     assert not _nacht_pillen(aus["html"]), _nacht_pillen(aus["html"])
     assert not _nacht_zeilen(aus["plain"]), _nacht_zeilen(aus["plain"])
 
