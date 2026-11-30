@@ -1,0 +1,27 @@
+"""TDD RED -- Issue #3184: Trip-SMS verliert den km-Bereich im Etappennamen.
+
+SPEC: docs/specs/modules/feat_3184_sms_km_bereich.md
+Echter Versandweg ``SMSTripFormatter().format_sms``, kein Mock.
+"""
+from __future__ import annotations
+
+from output.renderers.sms_trip import SMSTripFormatter
+from tests.helpers.ampel_allgemein import AMPEL_ALLGEMEIN
+from tests.tdd import _sms_token_format_fixtures as F
+
+
+def _format_sms(stage_name: str) -> str:
+    return SMSTripFormatter().format_sms(
+        [F.segment()], stage_name=stage_name, report_type="evening", tz=F.TZ,
+        night_weather=F.night_weather(), max_length=160, ampel=AMPEL_ALLGEMEIN,
+    )
+
+
+def test_ac1_km_bereich_bleibt_im_kopf():
+    sms = _format_sms("GR221 Mallorca km0-11")
+    assert sms.startswith("GR221 Mall km0-11 "), sms
+
+
+def test_ac2_name_ohne_km_wird_weiter_gekuerzt():
+    assert _format_sms("Ballone Langname").startswith("Ballone La "), _format_sms("Ballone Langname")
+    assert _format_sms("Etappe 3: Kamm").startswith("E3 ")

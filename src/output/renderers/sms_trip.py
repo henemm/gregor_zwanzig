@@ -52,7 +52,11 @@ def _sms_stage_prefix(name: str) -> str:
     m = _ETAPPE_RE.match(name or "")
     if m:
         return f"E{m.group(1)}"
-    return fold_ascii(name or "Etappe")[:10].rstrip(":")
+    folded = fold_ascii(name or "Etappe")
+    if "km" in folded:
+        # #3184: km-Bereich ungekuerzt lassen; _sanitize_stage_name kuerzt den Namensteil.
+        return folded.rstrip(":")
+    return folded[:10].rstrip(":")
 
 if TYPE_CHECKING:
     from app.models import WeatherChange
