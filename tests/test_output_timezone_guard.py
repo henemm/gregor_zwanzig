@@ -977,10 +977,6 @@ KNOWN_VIOLATIONS: dict[str, str] = {
         "OFFEN(#3546) — heute = now_utc.date(), derselbe UTC-statt-Ortstag-"
         "Fehler wie resolve_active_target."
     ),
-    "src/services/weather_pattern.py::compute_for_trip::0": (
-        "OFFEN(#3546) — dp_ts.date() > target_date vergleicht den UTC-Tag "
-        "eines Datenpunkts mit dem Etappentag (Ortstag)."
-    ),
 }
 
 # Warum kein Zeilen-Ausnahme-Marker (``# tz-ok``, Issue #2015 C5-10, bewusst

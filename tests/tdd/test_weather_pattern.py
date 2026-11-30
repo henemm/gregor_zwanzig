@@ -141,13 +141,17 @@ class TestNoFutureStages:
         trip = _make_single_stage_trip(target_date=today)
 
         svc = WeatherPatternService()
+        # #3396: Signatur Konfidenz je Etappen-Ortsdatum; auch ein Wert fuer
+        # morgen ergibt ohne Folge-Etappe kein Label.
         result = svc.compute_for_trip(
-            trip, target_date=today, segment_weather=[]
+            trip, target_date=today,
+            konfidenz_je_etappe={today + timedelta(days=1): 90},
         )
         assert result is None
 
     def test_empty_segment_weather_returns_none(self):
-        """Leere segment_weather-Liste → None (keine Konfidenz-Daten)."""
+        """Keine Konfidenz-Werte der Folge-Etappen → None (#3396: Mapping
+        statt segment_weather-Liste)."""
         from app.trip import Trip
         from services.weather_pattern import WeatherPatternService
 
@@ -160,7 +164,7 @@ class TestNoFutureStages:
 
         svc = WeatherPatternService()
         result = svc.compute_for_trip(
-            trip, target_date=today, segment_weather=[]
+            trip, target_date=today, konfidenz_je_etappe={}
         )
         assert result is None
 
@@ -347,7 +351,8 @@ class TestLastStageNoLabel:
 
         svc = WeatherPatternService()
         result = svc.compute_for_trip(
-            trip, target_date=today, segment_weather=[]
+            trip, target_date=today,
+            konfidenz_je_etappe={today + timedelta(days=1): 40},
         )
         assert result is None, (
             "Letzter Tag sollte None ergeben (kein WL-Label)"

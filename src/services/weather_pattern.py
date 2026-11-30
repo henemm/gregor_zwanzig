@@ -16,12 +16,11 @@ from __future__ import annotations
 
 import logging
 from datetime import date
-from typing import TYPE_CHECKING, Iterable, Optional
+from typing import TYPE_CHECKING, Iterable, Mapping, Optional
 
 from app.models import StabilityResult
 
 if TYPE_CHECKING:
-    from app.models import SegmentWeatherData
     from app.trip import Trip
 
 logger = logging.getLogger("weather_pattern")
@@ -61,49 +60,36 @@ class WeatherPatternService:
         self,
         trip: "Trip",
         target_date: date,
-        segment_weather: list["SegmentWeatherData"],
+        konfidenz_je_etappe: Mapping[date, Optional[int]],
     ) -> Optional[StabilityResult]:
-        """Leitet das WL-Label aus Konfidenz-Daten längerer Zeithorizonte ab.
+        """Leitet das WL-Label aus der Konfidenz der Folge-Etappen ab (#3396).
 
-        Der Scheduler fetcht Wetterdaten nur für die heutige Etappe, aber die
-        Open-Meteo-Ensemble-Anreicherung liefert stündliche
-        `confidence_pct`-Werte bis T+96h/T+120h. DataPoints bei T+24h und
-        später repräsentieren implizit die Verlässlichkeit für Folge-Etappen.
+        Die Konfidenz stammt je Folge-Etappe aus deren eigenem Abruf samt
+        Ensemble (Trend-Zeile ``confidence_pct_min`` bzw. Fallback-Abruf des
+        Schedulers). Die heutige Etappe trägt nur Konfidenz im eigenen
+        Segmentfenster (#288/#1983) und fließt NICHT ein. Zuordnung über das
+        Ortsdatum der Etappe (``stage.date``), nie über ``dp.ts.date()``
+        (UTC-Tag gegen Ortstag, #3546).
 
         Args:
             trip: Trip-Objekt (für `get_future_stages`).
-            target_date: aktuelles Briefing-Datum.
-            segment_weather: Bereits berechnete Segment-Daten der Trip-
-                Etappen.
+            target_date: aktuelles Briefing-Datum (Ortstag).
+            konfidenz_je_etappe: Ortsdatum der Folge-Etappe -> Konfidenz
+                (``None`` = kein Wert). Etappen jenseits des
+                Vorhersagehorizonts fehlen hier.
 
         Returns:
-            `StabilityResult` oder `None`. Liefert `None` wenn:
-            - es keine Folge-Etappen gibt (letzte Etappe), oder
-            - keine `confidence_pct`-DataPoints jenseits T+24h vorliegen.
+            `StabilityResult` (Minimum der bis zu 3 nächsten Folge-Etappen,
+            Schwellen 75/50) oder `None`, wenn es keine Folge-Etappe gibt
+            (letzte Etappe) oder keine dieser Etappen einen Wert trägt.
         """
         try:
             future_stages = trip.get_future_stages(from_date=target_date)
             if not future_stages:
                 return None
-
-            # Sammle confidence_pct aus DataPoints mit Datum > target_date
-            # (entspricht implizit Lead-Time >= 24h).
-            from datetime import timezone as _tz
-
-            values: list[Optional[int]] = []
-            for seg_data in segment_weather:
-                ts = getattr(seg_data, "timeseries", None)
-                if ts is None:
-                    continue
-                for dp in ts.data:
-                    if dp.confidence_pct is None:
-                        continue
-                    dp_ts = dp.ts
-                    if dp_ts.tzinfo is None:
-                        dp_ts = dp_ts.replace(tzinfo=_tz.utc)
-                    if dp_ts.date() > target_date:
-                        values.append(dp.confidence_pct)
-
+            values = [
+                konfidenz_je_etappe.get(stage.date) for stage in future_stages[:3]
+            ]
             return compute_stability(values)
         except Exception as e:  # pragma: no cover — defensive
             logger.debug("WeatherPatternService.compute_for_trip failed: %s", e)

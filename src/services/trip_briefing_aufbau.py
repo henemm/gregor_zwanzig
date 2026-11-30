@@ -76,6 +76,30 @@ def trip_wetter_laden(scheduler, segments: list, provider=None) -> list:
     return scheduler._fetch_weather(segments, provider=provider)
 
 
+def _wetterlage_bauen(scheduler, trip, target, trend_rows, *, now_utc, trip_tz):
+    """#3396: Konfidenz je Folge-Etappe (Ortsdatum) aus den Trend-Zeilen;
+    ohne verwertbaren Wert dort Fallback ueber
+    ``scheduler._folge_etappen_konfidenz`` (nur bei eingeschaltetem Schalter,
+    den der Aufrufer prueft)."""
+    from services.weather_pattern import WeatherPatternService
+
+    konfidenz = {
+        row.get("date"): row.get("confidence_pct_min") for row in (trend_rows or [])
+    }
+    if not any(v is not None for v in konfidenz.values()):
+        if not trip.get_future_stages(target):
+            return None  # letzte Etappe: kein Abruf (AC-4)
+        werte = scheduler._folge_etappen_konfidenz(
+            trip, target, now_utc=now_utc, tz=trip_tz,
+        )
+        # Ergebnis ist ein Praefix der naechsten 3 Folge-Etappen (Horizont).
+        konfidenz = {
+            stage.date: wert
+            for stage, wert in zip(trip.get_future_stages(target)[:3], werte)
+        }
+    return WeatherPatternService().compute_for_trip(trip, target, konfidenz)
+
+
 def trip_anreicherung_bauen(
     scheduler,
     trip,
@@ -96,17 +120,6 @@ def trip_anreicherung_bauen(
     seriell wie der Versand (Nacht immer, #1313; Trend nach Resolver, #1208).
     Uebergeben: die Vorschau hat sie bereits nebenlaeufig beschafft (#1839).
     """
-    # F12 / Issue #122 (#479): Stabilitaets-Label aus den vorhandenen
-    # ``confidence_pct_min``-Werten der Folge-Segmente.
-    stability_result = None
-    try:
-        from services.weather_pattern import WeatherPatternService
-        stability_result = WeatherPatternService().compute_for_trip(
-            trip, target, segment_weather
-        )
-    except Exception as e:
-        logger.warning(f"WeatherPatternService failed for {trip.id}: {e}")
-
     stage = trip.get_stage_for_date(target)
     stage_name = trip.numbered_stage_label(stage) if stage else None
     stage_stats = scheduler._compute_stage_stats(stage) if stage else None
@@ -136,6 +149,18 @@ def trip_anreicherung_bauen(
         multi_day_trend = trend_result.rows
         outlook_state = trend_result.state
         outlook_horizon_days = trend_result.horizon_days
+
+    # F12 / Issue #122 (#479, #3396): Wetterlage NACH dem Trend aus der
+    # Konfidenz der Folge-Etappen (Trend-Zeilen), sonst Fallback-Abruf.
+    stability_result = None
+    if render_options.show_stability:
+        try:
+            stability_result = _wetterlage_bauen(
+                scheduler, trip, target, multi_day_trend,
+                now_utc=now_utc, trip_tz=trip_tz,
+            )
+        except Exception as e:
+            logger.warning(f"WeatherPatternService failed for {trip.id}: {e}")
 
     # Gewitter-Vorschau (+1/+2, #1275) aus derselben Quelle wie der Ausblick;
     # #1651: Nachtreihe durchgereicht.

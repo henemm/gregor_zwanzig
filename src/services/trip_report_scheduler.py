@@ -3130,6 +3130,9 @@ class TripReportSchedulerService:
                 row["date"] = stage.date
                 row["name"] = stage.name
                 row["note"] = note
+                # #3396: Etappen-Konfidenz fuer die Wetterlage (F12, #479),
+                # additiv wie ``date`` — Renderer lesen nur bekannte Schluessel.
+                row["confidence_pct_min"] = agg.confidence_pct_min
 
                 trend.append(row)
             except Exception as e:
@@ -3556,6 +3559,62 @@ class TripReportSchedulerService:
             if seg_weather:
                 collected.extend(seg_weather)
         return collected
+
+    def _folge_etappen_konfidenz(
+        self,
+        trip,
+        target_date: date,
+        *,
+        now_utc: datetime,
+        tz,
+    ) -> List[Optional[int]]:
+        """#3396: Konfidenz der naechsten bis zu 3 Folge-Etappen (Fallback der
+        Wetterlage, wenn kein verwertbarer Trend vorliegt).
+
+        Vorbereitung wie Trend-Phase 1 (``_build_stage_trend``): Horizont gegen
+        den Ortstag (``trip_local_today``), ``_convert_trip_to_segments`` mit
+        Trip-Fortschreibung; Abruf ueber ``_abrufe_fuer_etappen``. Es werden
+        keine Zeilen gerendert. Liefert je Folge-Etappe im Horizont (in
+        Etappenreihenfolge, also ein Praefix von ``get_future_stages()[:3]``)
+        ``aggregate_stage(...).confidence_pct_min``; ``None`` bei Fehler oder
+        ohne Daten (fail-soft). ``tz`` ist Pflicht ohne stillen Default
+        (Zeitzonen-Waechter #1402) und bleibt fuer die Schnittstellen-Paritaet
+        mit ``_build_stage_trend`` erhalten; der Horizont misst am Ortstag.
+        """
+        from providers.openmeteo import is_within_forecast_horizon
+        from services.trip_day import trip_local_today
+        from services.weather_metrics import aggregate_stage
+
+        today = trip_local_today(trip, now_utc)
+        etappen = [
+            stage for stage in trip.get_future_stages(target_date)[:3]
+            if is_within_forecast_horizon(stage.date, today)
+        ]
+        werte: dict = {stage.date: None for stage in etappen}
+        vorbereitet: list = []
+        for stage in etappen:
+            try:
+                self._last_converted_trip = None
+                segments = self._convert_trip_to_segments(trip, stage.date)
+                if self._last_converted_trip is not None:
+                    trip = self._last_converted_trip
+                if segments:
+                    vorbereitet.append((stage, segments, trip))
+            except Exception as e:
+                logger.warning(f"Wetterlage-Fallback: Etappe {stage.id} nicht vorbereitet: {e}")  # i18n-log
+        if not vorbereitet:
+            return list(werte.values())
+        for (stage, _segs, _trip), seg_weather, grund in self._abrufe_fuer_etappen(vorbereitet):
+            if grund is not None:
+                logger.warning(f"Wetterlage-Fallback: Abruf Etappe {stage.id} fehlgeschlagen: {grund}")  # i18n-log
+                continue
+            if not seg_weather:
+                continue
+            try:
+                werte[stage.date] = aggregate_stage(seg_weather).confidence_pct_min
+            except Exception as e:
+                logger.warning(f"Wetterlage-Fallback: Etappe {stage.id} nicht auswertbar: {e}")  # i18n-log
+        return list(werte.values())
 
     def _abrufe_fuer_etappen(self, vorbereitet: list) -> list:
         """#1539 S5: gemeinsamer Netzteil von Trend und Gewitter-Fallback.
