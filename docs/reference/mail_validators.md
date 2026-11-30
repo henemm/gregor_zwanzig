@@ -441,7 +441,7 @@ Lückenschluss Runde 7 (#3047 B-L5, Paket p4b), alle nur mit `--konfig`:
   `--konfig` gilt das Vorgabe-Fenster, Band 04–22.
 - **Sonne-Pille (seit #3091):** die Pille liest das ganze Tagesfenster, die
   Etappentabellen nur den Etappenteil; Pille ≥ Tabellensumme, und höchstens um
-  die Fensterstunden ohne Tabellenzeile größer (Rest steht in „Nacht am Ziel").
+  die Fensterstunden ohne Tabellenzeile größer (Rest steht in „Nacht am Ziel"). Nur mit `--konfig` (Fenster bekannt); ohne `--konfig` gilt strenge Gleichheit.
 - **Orte, Grundauswahl nie eingestellt** (`active_metrics` fehlt, keine
   Kanal-Liste): Soll = alle Zeilen der Vergleichstabelle in Standardfolge
   (`CV2_ZEILEN`), wie die Mail; vorher blieb die Zeilenliste ungeprüft.

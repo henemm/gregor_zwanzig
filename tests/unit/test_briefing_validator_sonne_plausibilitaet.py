@@ -168,3 +168,48 @@ def test_mehrsegment_etappe_echte_verletzung_faellt_weiter_auf():
     v = _load_validator()
     errors = v._check_metric_plausibility(_mehrsegment_mail(120))
     assert len(errors) == 1 and "Sonne" in errors[0]
+
+
+# --- #3091 F002: Pille liest das Tagesfenster, Tabellen nur den Etappenteil ---
+
+def _zwei_zeilen():
+    return _tbl([("09:00", "2.3 h"), ("10:00", "2.3 h")])  # 276 min, 2 Zeilen
+
+
+def test_fenster_pille_gleich_summe_plus_restfenster_besteht():
+    """Fenster 5 h, 2 Tabellenzeilen: Rest 3 h = 180 min. Summe 276 + 180 = 456
+    besteht; Summe selbst (Rest ohne Sonne) besteht ebenso."""
+    v = _load_validator()
+    assert v._check_metric_plausibility(_mail(456, [_zwei_zeilen()]), "de", 5) == []
+    assert v._check_metric_plausibility(_mail(276, [_zwei_zeilen()]), "de", 5) == []
+
+
+def test_fenster_pille_ueber_summe_plus_rest_scheitert():
+    """Summe + Restfenster + 10 min scheitert (Mutation rest_min=100000 wird rot)."""
+    v = _load_validator()
+    errors = v._check_metric_plausibility(_mail(466, [_zwei_zeilen()]), "de", 5)
+    assert len(errors) == 1 and "Sonne" in errors[0]
+
+
+def test_fenster_pille_unter_summe_scheitert():
+    """Die Tabelle ist Teilmenge des Fensters: Pille < Summe ist immer ein Fehler."""
+    v = _load_validator()
+    errors = v._check_metric_plausibility(_mail(240, [_zwei_zeilen()]), "de", 5)
+    assert len(errors) == 1 and "Sonne" in errors[0]
+
+
+def test_fenster_ohne_angabe_bleibt_streng():
+    """Ohne Fensterstunden (CLI ohne --konfig): Pille 456 vs Tabelle 276 scheitert."""
+    v = _load_validator()
+    errors = v._check_metric_plausibility(_mail(456, [_zwei_zeilen()]))
+    assert len(errors) == 1 and "Sonne" in errors[0]
+
+
+def test_fenster_emoji_modus_obergrenze_plus_rest():
+    """Emoji-Modus: 4 sonnige Zeilen (Obergrenze 240), Fenster 6 h -> Rest 120.
+    Pille 360 besteht, 370 scheitert."""
+    v = _load_validator()
+    tbl = _tbl([("09:00", "☀️"), ("10:00", "🌤️"), ("11:00", "⛅"), ("12:00", "🌥️")])
+    assert v._check_metric_plausibility(_mail(360, [tbl]), "de", 6) == []
+    errors = v._check_metric_plausibility(_mail(370, [tbl]), "de", 6)
+    assert len(errors) == 1 and "Sonne" in errors[0]

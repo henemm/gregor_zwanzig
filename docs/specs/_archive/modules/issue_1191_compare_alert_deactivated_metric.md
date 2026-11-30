@@ -5,10 +5,13 @@ created: 2026-07-12
 updated: 2026-07-12
 status: implemented
 version: "1.0"
+superseded_by: [feat_3260_s2c_uv_alarm_orte (UV-Ausschluss)]
 tags: [compare, alert, deactivation, metric-filter]
 ---
 
 # #1191 — Compare-Δ-Alarm respektiert deaktivierte Metriken
+
+> **Teilweise überholt (2026-11-30):** Abgelöst durch #3260 S2c (`feat_3260_s2c_uv_alarm_orte`) in Bezug auf den Ausschluss des UV-Index (`uv_index_max` wird unten bei „Nicht-Alarm-Keys" verworfen). UV alarmiert bei Orten seit S2c wie beim Trip; die Summary-Key-Tabelle `_SUMMARY_KEY_TO_CATALOG_ID` existiert nicht mehr. Der übrige Inhalt (deaktivierte Metriken feuern nicht) bleibt gültig.
 
 ## Approval
 
@@ -87,7 +90,7 @@ In `_build_eval_config`:
 
 ## Known Limitations
 
-- Summary-Keys ohne Alarm-Katalog-Gegenstück (`cloud_avg_pct`, `sunny_hours_h`, `uv_index_max`, `snow_depth_cm`) bleiben reine Vergleichs-Metriken (kein Alarm) und beeinflussen die Filterung nicht.
+- Summary-Keys ohne Alarm-Katalog-Gegenstück (`cloud_avg_pct`, `sunny_hours_h`, `uv_index_max`, `snow_depth_cm`) bleiben reine Vergleichs-Metriken (kein Alarm) und beeinflussen die Filterung nicht. *(UV-Teil überholt durch #3260 S2c, siehe Hinweis oben.)*
 - CAPE wird als Nutzer-Schalter sichtbar (Experten-Zielgruppe, PO-Entscheidung) — technischer Gewitter-Energie-Wert.
 - Nach der Migration feuern Alt-Vergleiche wie bisher „alles", jetzt aber explizit und pro Metrik abschaltbar.
 
@@ -99,3 +102,4 @@ In `_build_eval_config`:
 ## Changelog
 
 - 2026-07-12: Initial spec (Bug #1191, Nebenbefund F006 aus #1170; Root-Cause + Vokabular-Mismatch via Analyse bestätigt).
+- 2026-11-30: Kopfvermerk `superseded_by` (UV-Ausschluss abgelöst durch #3260 S2c).

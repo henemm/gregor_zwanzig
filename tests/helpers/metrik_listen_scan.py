@@ -403,7 +403,6 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     ("src/output/metric_format.py", "_PAIR_WATCH_ESCALATIONS[1][1]", "element"),
     ("src/output/metric_format.py", "_PAIR_WATCH_ESCALATIONS[2]", "element"),
     (_R + "email/html.py", "severities", "schluessel"),
-    ("src/services/compare_alert.py", "_SUMMARY_KEY_TO_CATALOG_ID", "wert"),
     ("src/services/day_comparison.py", "_METRIC_ID_TO_ENTRY_ATTR", "schluessel"),
     # #2666: Richtungswoerter liegen im Katalog, die Kennungsmenge bleibt hier.
     ("src/services/day_comparison.py", "_DIRECTION_METRICS", "element"),

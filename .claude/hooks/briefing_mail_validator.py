@@ -584,7 +584,7 @@ def _check_rendered(html: str, daten_erwartet: bool = True,
 def _validate_full(
     msg: Message, lang: str = "de", erwartet: tuple[bool, bool] = (True, False),
     band: tuple[int, int] | None = (4, 22),
-    fenster_stunden: int | None = 16,
+    fenster_stunden: int | None = None,
 ) -> tuple[bool, list[str]]:
     """``erwartet`` = (Stundentabelle, Ausblick) laut Soll (#3047 F002);
     ``band`` = erlaubte Stunden (#3047 B-L5: mit ``--konfig`` aus Tagesfenster
@@ -1412,8 +1412,8 @@ def validate_message(
             band = report["stundenband"]
             fenster = report["tagesfenster"]
             stunden = (fenster[1] - fenster[0] + 1) if fenster[0] <= fenster[1] else 24 - fenster[0] + fenster[1] + 1
-        else:  # ohne Konfig: Vorgabe-Tagesfenster 04-19 (ADR-0035)
-            band, stunden = (4, 22), 16
+        else:  # ohne Konfig: Vorgabe-Band 04-22; Fenster unbekannt -> Sonne streng
+            band, stunden = (4, 22), None
         ok, errors = _validate_full(msg, lang, _tabellen_erwartet(msg, soll), band, stunden)
     elif mail_format == "compact":
         ueberblick = soll is None or soll.get("kontext") != "trip" or _soll_report(msg, soll)["ueberblick"]
