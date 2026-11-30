@@ -646,8 +646,44 @@ python3 .claude/hooks/kanal_validator.py --kanal sms|premium_sms --konfig TRIP.j
   (`POST /api/briefings/{id}/send?kind=route&channel=…`), liest nur die Mitschrift-Einträge dieses
   Nutzers ab Auslösezeit und räumt im `finally` Nutzer und private Dateien weg. Die Mitschrift
   liest es per `sudo -n -u gregor-staging cat` (nur der Eigentümer kann die 0600-Datei lesen;
-  überschreibbar mit `GZ_STAGING_MITSCHRIFT_LESER`), den Validator startet es über `uv run`. Orte (#3572) und
-  Telegram (#3573, #3574) folgen.
+  überschreibbar mit `GZ_STAGING_MITSCHRIFT_LESER`), den Validator startet es über `uv run`. Orte (#3572, #3574)
+  folgen. Telegram (Trip) steht im nächsten Abschnitt.
+
+### Telegram, Trip (`--kanal telegram`, seit #3573)
+
+```bash
+python3 .claude/hooks/kanal_validator.py --kanal telegram --konfig TRIP.json \
+    (--text-datei BUBBLES | --mitschrift DATEI [--user-id U] [--seit ISO]) \
+    --lang de|en [--kontext route] [--log-dir DIR]
+```
+
+- **Stil folgt der gespeicherten Konfiguration** (`report_config.telegram_style`):
+  - *ausführlich* (`rich`): die Bubbles werden von `_telegram_pruefung.py` geprüft. `--text-datei`
+    trägt die Bubbles getrennt durch eine Zeile `---`, der Mitschrift-Modus alle Telegram-Einträge
+    des Nutzers ab `--seit` in Zeitfolge. `--lang` ist Pflicht (Exit 2 ohne).
+  - *Kurzstil* (`kurzform`): die eine Nachricht ist der SMS-Text zur SMS-Liste und wird mit den
+    SMS-Regeln geprüft (≤ 160 Zeichen, Kürzel unübersetzt, #3047 AC-22).
+- **Soll** (`_soll_aus_konfiguration.telegram_soll`) allein aus dem rohen `placements.rows` (Spalte
+  `telegram`, `formats.telegram`) und dem Handregister `_kanal_parser.TELEGRAM_*` (Kürzel, Größen mit
+  zwei Telegram-Formen, Standard); Drift-Wächter `tests/test_kanal_parser_register_drift.py`.
+  Nie über `resolve_channel_lists`. Die Tagesfenster-Größen und Nachtgrößen sind nie Zeile oder Spalte.
+- **Geprüft:** Kurzübersicht = genau alle Zeilen der Telegram-Liste in gespeicherter Folge;
+  Segment-Tabelle(n) = genau die ersten 7 Zeilen als Spalten (Windrichtung mit Einfach steckt in der
+  Windzeile und belegt weder Zeile noch Spalte); Hinweis „… +N weitere Wettergrößen nur als Tageswert
+  (Telegram-Limit)“ mit N = Zeilen − 7 im Katalogwortlaut `allgemein.telegram_limit.route.*` der
+  Kontosprache, bei höchstens 7 Zeilen kein Hinweis; Roh/Einfach je Zeile in Kurzübersicht und Tabelle
+  (nur Größen mit zwei Telegram-Formen); Sprache von Überschrift, Zeitspalte und Hinweis.
+- **Kontextneutral:** `--kontext route` (Trip) ist der Standard; `vergleich` (Orte) endet mit Exit 2
+  bis S4 (#3574). Das Soll ist ein Wörterbuch (Zeilen, Tabellenlimit, Hinweis-Kontext), das S4 für Orte liefert.
+- **Einschränkung:** bricht der Renderer eine zu breite Tabelle auf 32 Zeichen um, ist die Kopfzeile
+  unvollständig; der Prüfer meldet dann einen `HINWEIS` und prüft die Spalten dieser Tabelle nicht.
+  Wetterwerte, `@h`-Marken, Ausblick, Warn- und Aktionen-Bubble werden nicht geprüft.
+- **Staging-Lauf:** `python3 .claude/tools/staging_kanal_pruefen.py --kanal telegram --lang de|en
+  [--stil rich|kurzform]` (`--kanal alle` = SMS, Premium-SMS und Telegram). Der Wegwerf-Nutzer wird vorher
+  über den Verbindungs-Token und die interne Route `telegram-connect` mit einer erfundenen, je Lauf
+  eindeutigen Chat-ID verbunden (Staging leitet jeden Versand auf den Test-Chat um); der Validator
+  bekommt alle Telegram-Einträge des Nutzers ab Auslösezeit. **Live-Lauf offen (Server):** die Kern-Tests
+  laufen ohne Netz, der Lauf gegen Staging steht für DE und EN noch aus (#3573).
 
 ## 1. `email_spec_validator.py` — Orts-Vergleich-Mail (ZWINGEND)
 
