@@ -1736,7 +1736,7 @@ def _render_legend(
         f'<div style="background:{G_PAPER};border-top:1px solid #e6e1d3;padding:18px 24px;'
         f'margin-top:22px;font-family:{FONT_DATA};font-size:10px;color:{G_INK_MUTED};">'
         f'<span style="font-weight:600;color:{G_INK_FAINT};letter-spacing:0.08em;'
-        f'text-transform:uppercase;margin-right:16px;">Risk</span>{dots}'
+        f'text-transform:uppercase;margin-right:16px;">{t("mail.tabelle.risiko", lang)}</span>{dots}'
         f'<span style="color:{G_INK_FAINT};">{t("vergleich.legende.warn_kuerzel", lang)}</span>'
         f'{units}'
         f'</div>'
