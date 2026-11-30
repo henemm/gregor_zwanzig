@@ -46,23 +46,27 @@ Nur die Trip-SMS-Vorschau (und der durch dasselbe `report` gebaute Rest der Vors
 
 ## Acceptance Criteria
 
-**AC-1:** Given eine amtliche Gewitterwarnung am Etappenort und ein Trip mit eingeschalteten amtlichen Warnungen / When Versand und SMS-Vorschau desselben Trips laufen / Then zeigt die Vorschau denselben Warnblock (`!TS:M@5`) wie die zugestellte SMS.
+- **AC-1:** Given eine amtliche Gewitterwarnung am Etappenort und ein Trip mit eingeschalteten amtlichen Warnungen / When Versand und SMS-Vorschau desselben Trips laufen / Then zeigt die Vorschau denselben Warnblock (`!TS:M@5`) wie die zugestellte SMS.
 
-**AC-2:** Given die Warnquelle ist nicht abrufbar oder der Abruf wirft einen Fehler / When die SMS-Vorschau läuft / Then steht dort derselbe Ausfall-Marker (`X?`) wie in der zugestellten SMS und nie eine Entwarnung.
+- **AC-2:** Given die Warnquelle ist nicht abrufbar oder der Abruf wirft einen Fehler / When die SMS-Vorschau läuft / Then steht dort derselbe Ausfall-Marker (`X?`) wie in der zugestellten SMS und nie eine Entwarnung.
 
-**AC-3:** Given ein Teilausfall (Wetter für ein Segment fehlt) im Tagesfenster / When Versand und SMS-Vorschau laufen / Then tragen beide dieselben `?`-Token, weil die Vorschau `has_gap` über denselben Berechnungspunkt bestimmt.
+- **AC-3:** Given ein Teilausfall (Wetter für ein Segment fehlt) im Tagesfenster / When Versand und SMS-Vorschau laufen / Then tragen beide dieselben `?`-Token, weil die Vorschau `has_gap` über denselben Berechnungspunkt bestimmt.
 
-**AC-4:** Given ein Trip ohne Nacht-Anzeige (`night_weather_needed` False) / When die SMS-Vorschau läuft / Then holt sie das Nachtwetter wie der Versand, für den Nutzer der Anfrage, und die SMS ist byte-gleich zur zugestellten.
+- **AC-4:** Given ein Trip ohne Nacht-Anzeige (`night_weather_needed` False) / When die SMS-Vorschau läuft / Then holt sie das Nachtwetter wie der Versand, für den Nutzer der Anfrage, und die SMS ist byte-gleich zur zugestellten.
 
-**AC-5:** Given ein Trip, dessen einzige Etappe in der Vergangenheit liegt, und ein Test-Versand mit Etappen-Ersatz / When die SMS-Vorschau ohne ausdrücklichen Tag läuft / Then zeigt sie dieselbe SMS wie der Test-Versand (Wetter-Abruf auf heute geklemmt), und ein ausdrücklicher Tag ohne Etappe wirft weiter `vorschau_etappe_fehlt`.
+- **AC-5:** Given ein Trip, dessen einzige Etappe in der Vergangenheit liegt, und ein Test-Versand mit Etappen-Ersatz / When die SMS-Vorschau ohne ausdrücklichen Tag läuft / Then zeigt sie dieselbe SMS wie der Test-Versand (Wetter-Abruf auf heute geklemmt), und ein ausdrücklicher Tag ohne Etappe wirft weiter `vorschau_etappe_fehlt`.
 
-**AC-6:** Given zwei verschiedene Nutzer mit je eigenem Trip / When beide ihre SMS-Vorschau abrufen / Then entspricht jede ihrer eigenen zugestellten SMS, das Nachtwetter wird je für den Nutzer der Anfrage geholt (nie `default`, nie der andere), und der fremde Trip ist nicht abrufbar.
+- **AC-6:** Given zwei verschiedene Nutzer mit je eigenem Trip / When beide ihre SMS-Vorschau abrufen / Then entspricht jede ihrer eigenen zugestellten SMS, das Nachtwetter wird je für den Nutzer der Anfrage geholt (nie `default`, nie der andere), und der fremde Trip ist nicht abrufbar.
 
-**AC-7:** Given das Zielsegment fällt aus (Zielort-Reihe hat Lücken), das geholte Nachtwetter am Ziel ist aber vollständig / When Versand und SMS-Vorschau laufen / Then berechnen beide `has_gap` mit dem Nachtwetter, die SMS trägt keine `?`-Token und ist byte-gleich zur zugestellten.
+- **AC-7:** Given das Zielsegment fällt aus (Zielort-Reihe hat Lücken), das geholte Nachtwetter am Ziel ist aber vollständig / When Versand und SMS-Vorschau laufen / Then berechnen beide `has_gap` mit dem Nachtwetter, die SMS trägt keine `?`-Token und ist byte-gleich zur zugestellten.
 
-## Tests
+## Test Plan
 
 `tests/tdd/test_3144_sms_vorschau_paritaet.py` (AC-1 bis AC-7, über die echten Pfade `render_sms_preview` und `_send_trip_report_outcome`, Offline-Fixtures, Warnabruf als netzfreier Ersatz mit echten `OfficialAlert`-Werten); nachgezogen: `test_trip_briefing_aufbau.py::test_ac8_*` (Zielzustand), `test_trip_briefing_aufbau_luecken.py::test_ac5_alt_name_*`, Kommentar in `test_sms_preview_matches_sent.py`.
+
+## Definition of Done
+
+Für denselben Trip sind Vorschau-SMS und zugestellte SMS Zeichen für Zeichen gleich (AC-1 bis AC-7); bei ausgefallener Warnquelle steht in beiden derselbe Ausfall-Marker und nie eine Entwarnung.
 
 ## Changelog
 

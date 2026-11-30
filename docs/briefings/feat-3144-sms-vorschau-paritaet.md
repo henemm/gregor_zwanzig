@@ -1,7 +1,7 @@
 ---
 spec_file: docs/specs/modules/feat_3144_sms_vorschau_paritaet.md
-spec_sha256: c02469cf9a9760a81cc7ae577170cab3c499ebeb89c59dbe4f8006312e0faf62
-spec_frozen_sha256: 7854b0ab66fc3a288f2ad1b7e90825a74f103b3c7dc6f321a503d4eb558672f5
+spec_sha256: 9b8f99b7d7b34ad9262db04a789c67c977eff464830a6cee078fdacd735c1c9e
+spec_frozen_sha256: 4d0bd98862306a4004d00a33ff95509a6133e524cb55e3faa9f3871e55f837d2
 ---
 
 # PO-Briefing: feat-3144-sms-vorschau-paritaet
