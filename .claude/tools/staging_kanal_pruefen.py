@@ -23,7 +23,11 @@ zwei Orts-Vergleiche an (3 Orte: Kuerzung Stufe 1; 8 Orte: Stufe 2 ``+k Orte``),
 loest je Kanal ``kind=vergleich`` aus und prueft mit ``--kontext orte``. Warn-
 Regeln, die im Live-Text nicht vorkommen, stehen als "nicht vorgekommen" in der
 Ausgabe. Im ``finally`` gehen Presets, Orte, Trip, Nutzer und private Dateien weg.
-Telegram laeuft nur im Trip-Lauf; Telegram der Orts-Vergleiche folgt mit S4 (#3574).
+#3574 (S4): ist ``telegram`` unter den Kanaelen, prueft derselbe Orte-Lauf je
+Orts-Vergleich auch Telegram (``kind=vergleich&channel=telegram``, Stil ``rich``):
+die eine Nachricht des Nutzers ab Ausloesezeit geht mit dem gespeicherten Preset,
+den Ortsnamen (``--orte``, privat 0600) und der Konto-Sprache an den Validator
+(``--kontext orte``).
 
 Aufruf:  python3 .claude/tools/staging_kanal_pruefen.py
              [--kanal sms|premium_sms|telegram|beide|alle] [--kontext trip|orte|beide]
@@ -71,6 +75,12 @@ PFLICHT = ("GZ_AUTH_USER", "GZ_AUTH_PASS", "GZ_CORE_SHARED_SECRET")
 #: Live-Schluessel von seven.io; Staging versendet nur ueber den Sandbox-Schluessel.
 LIVE_SMS_SCHLUESSEL = "GZ_SEVEN_API_KEY"
 KONTEXTE = ("trip", "orte", "beide")
+#: Briefing-Art des Testversands ``kind=vergleich`` (#3574 F002): die Go-API reicht
+#: ``report_type`` nur bei ``kind=route`` weiter (``briefing_send.go``); der Einzelversand
+#: (``send_compare_preset`` ohne Zieltag) setzt ``tage_ab_ortstag = 0`` und
+#: ``scheduler_dispatch_service._compare_slot`` leitet daraus ``morning`` ab.
+#: Drift-Waechter: ``tests/tdd/test_3574_staging_kanal_pruefen.py``.
+VERGLEICH_TESTVERSAND_BRIEFING = "morning"
 #: Orts-Vergleiche des Orte-Laufs: 3 Orte (Kuerzung Stufe 1) und 8 Orte (Stufe 2, ``+k Orte``).
 ORTE_ANZAHLEN = (3, 8)
 #: Acht Alpen-Koordinaten (die ersten drei wie ``staging_mail_pruefen.baue_orte``).
@@ -228,21 +238,28 @@ def bestimme_exit(codes: list[int]) -> int:
 # ---------------------------------------------------------------------------
 
 def _pruefe_telegram(eintraege, uid, seit, *, ordner, konfig_pfad, validator_runner, lang,
-                     stil) -> int:
-    """Telegram: alle Bubbles des Nutzers ab Ausloesezeit (Kurzstil: der juengste Text)."""
+                     stil, kind="route", orte_pfad=None) -> int:
+    """Telegram: alle Bubbles des Nutzers ab Ausloesezeit (Kurzstil: der juengste Text).
+    Orts-Vergleich (#3574): das Briefing ist EINE Nachricht -- der juengste Eintrag;
+    Validator mit ``--kontext orte`` und den Ortsnamen (``--orte``)."""
     texte = [str(e.get("text") or "") for e in eigene_eintraege(eintraege, TELEGRAM, uid, seit)]
-    if stil == "kurzform":
+    if stil == "kurzform" or kind == "vergleich":
         texte = texte[-1:]
     text_pfad = _schreibe_privat(Path(ordner) / "telegram.txt", BUBBLE_TRENNER.join(texte))
     argv = ["uv", "run", "python3", str(VALIDATOR), "--kanal", TELEGRAM, "--konfig", konfig_pfad,
             "--text-datei", text_pfad, "--lang", lang]
+    if kind == "vergleich":
+        argv += ["--kontext", "orte", "--briefing", VERGLEICH_TESTVERSAND_BRIEFING]
+        if orte_pfad:
+            argv += ["--orte", orte_pfad]
     code = validator_runner(argv)
     print(f"{'PASS' if code == 0 else 'FAIL'} telegram ({lang}, {stil}): Validator Exit {code}")
     return code
 
 
 def _pruefe_kanal(kanal, *, api, objekt_id, ordner, konfig_pfad, mitschrift_leser,
-                  validator_runner, lang, sms_texte, kind="route", stil="rich") -> int:
+                  validator_runner, lang, sms_texte, kind="route", stil="rich",
+                  orte_pfad=None) -> int:
     uid = api.nutzer_id
     seit = datetime.now(timezone.utc)
     try:
@@ -265,7 +282,8 @@ def _pruefe_kanal(kanal, *, api, objekt_id, ordner, konfig_pfad, mitschrift_lese
         return 1
     if kanal == TELEGRAM:
         return _pruefe_telegram(eintraege, uid, seit, ordner=ordner, konfig_pfad=konfig_pfad,
-                                validator_runner=validator_runner, lang=lang, stil=stil)
+                                validator_runner=validator_runner, lang=lang, stil=stil,
+                                kind=kind, orte_pfad=orte_pfad)
     text = str(eintrag.get("text") or "")
     sms_texte[kanal] = text
     text_pfad = _schreibe_privat(Path(ordner) / f"{kanal}.txt", text)
@@ -353,19 +371,22 @@ def _trip_lauf(kanaele, *, api, ordner, angelegt, tag, heute, stil, **raender) -
 def _orte_lauf(kanaele, *, api, ordner, angelegt, tag, **raender) -> int:
     """Orte anlegen (8, die ersten 3 teilen sich beide Vergleiche), je Anzahl ein
     Preset, je Kanal ``kind=vergleich`` und Validator mit ``--kontext orte``.
-    Nur SMS und Premium-SMS: Telegram der Orts-Vergleiche folgt mit S4 (#3574)."""
-    kanaele = [k for k in kanaele if k in KANAELE]
+    SMS, Premium-SMS (#3572) und Telegram (#3574, Stil ``rich``: die eine Nachricht
+    des Nutzers ab Ausloesezeit, Validator mit den Ortsnamen ``--orte``)."""
+    kanaele = [k for k in kanaele if k in ALLE_KANAELE]
     if not kanaele:
-        print("HINWEIS: Orte-Lauf ohne SMS/Premium-SMS - Telegram der Orts-Vergleiche "
-              "folgt mit S4 (#3574)")
         return 0
+    namen: dict[str, str] = {}
     try:
         ids = []
         for ort in baue_orte(tag, max(ORTE_ANZAHLEN)):
             ids.append(api.lege_ort_an(ort))
             angelegt["orte"].append(ids[-1])
+            namen[ids[-1]] = ort["name"]
         presets = []
         for anzahl in ORTE_ANZAHLEN:
+            # Kein send_telegram noetig: der Testversand mit channel=telegram setzt den
+            # Anfragekanal selbst (user_tier.resolve_restricted_channel_flags, #2282).
             presets.append(api.lege_preset_an(baue_preset(tag, ids[:anzahl])))
             angelegt["presets"].append(presets[-1])
         gespeichert = {pid: api.lies_objekt("compare", pid) for pid in presets}
@@ -380,11 +401,14 @@ def _orte_lauf(kanaele, *, api, ordner, angelegt, tag, **raender) -> int:
         unter.mkdir(mode=0o700)
         konfig_pfad = _schreibe_privat(unter / "konfig.json",
                                        json.dumps(gespeichert[pid], ensure_ascii=False))
+        orte_pfad = None
+        if TELEGRAM in kanaele:
+            orte_pfad = _schreibe_privat(unter / "orte.json", json.dumps(namen, ensure_ascii=False))
         sms_texte: dict[str, str] = {}
         for kanal in kanaele:
             codes.append(_pruefe_kanal(kanal, api=api, objekt_id=pid, ordner=unter,
                                        konfig_pfad=konfig_pfad, sms_texte=sms_texte,
-                                       kind="vergleich", **raender))
+                                       kind="vergleich", orte_pfad=orte_pfad, **raender))
         texte += list(sms_texte.values())
     warn_regeln_ausweisen(texte)
     return bestimme_exit(codes)
