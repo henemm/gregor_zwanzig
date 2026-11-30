@@ -193,10 +193,12 @@ def test_waechter3_vier_stunden_laufender_regen_hoechstens_ein_alarm_je_drei_stu
             f"{spaeter:%H:%M}) -- innerhalb von 3 Stunden ist hoechstens einer "
             f"erlaubt. Gesendet: {bericht}."
         )
-    assert len(alarme) <= 2, (
-        f"AC-3 ({pfad}): mehr Alarme als vor der Korrektur (hoechstens 2 ueber "
-        f"vier Stunden), gesendet {len(alarme)} bei {len(_TAKT)} Laeufen: "
-        f"{bericht}."
+    # Issue #2851 (AC-1/AC-2): verschaerft von "hoechstens 2" auf "genau 1"
+    # -- ein ununterbrochener Regen ist EIN Ereignis, egal wie lange er dauert.
+    assert len(alarme) == 1, (
+        f"AC-3/#2851 ({pfad}): vier Stunden ununterbrochener Regen ist EIN "
+        f"Ereignis -- genau ein Alarm erwartet, gesendet {len(alarme)} bei "
+        f"{len(_TAKT)} Laeufen: {bericht}."
     )
 
 
