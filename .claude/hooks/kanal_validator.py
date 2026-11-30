@@ -93,7 +93,6 @@ KANAELE = sorted(GRENZEN) + ["telegram"]
 #: ``--kontext``: auto erkennt Orte an der Konfiguration; trip/route und orte/vergleich
 #: sind gleichbedeutend (#3572 nennt trip/orte, #3573 route/vergleich).
 KONTEXTE = ("auto", "trip", "orte", "route", "vergleich")
-_TRIP_KONTEXTE = ("trip", "route")
 _ORTE_KONTEXTE = ("orte", "vergleich")
 #: Obergrenze der Wertlaenge eines Kuerzels (``G45@14(60@16)``, ``TH:H@14+HL``)
 #: fuer den Platznot-Nachweis: fehlt eine Zeile am Listenende, obwohl sie
