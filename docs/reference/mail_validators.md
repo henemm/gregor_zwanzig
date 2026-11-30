@@ -638,6 +638,16 @@ python3 .claude/hooks/kanal_validator.py --kanal sms|premium_sms --konfig TRIP.j
 - **Log:** jeder Lauf schreibt `*_kanal_validation.yaml` über `_validator_log`
   (Standard `.claude/workflows/_log/` des geteilten Repos).
 - **Staging-Lauf:** `python3 .claude/tools/staging_kanal_pruefen.py --kanal beide --lang de|en`
+  prüft je Aufruf genau eine Sprache. Deutsch und Englisch sind zwei Aufrufe. Der Lauf
+  legt einen Wegwerf-Nutzer mit Trip an, richtet ihn wie der Prüfkonto-Seed ein (Tarif premium,
+  Konto-Sprache `language` = `--lang`, bestätigte erfundene SMS-Nummer über den Staging-Code,
+  Premium-Rückadresse über die interne Lernroute am Loopback mit Core-Auth; Abbruch, wenn die
+  Staging-`.env` einen aktiven `GZ_SEVEN_API_KEY` führt), löst „Test schicken“ je Kanal aus
+  (`POST /api/briefings/{id}/send?kind=route&channel=…`), liest nur die Mitschrift-Einträge dieses
+  Nutzers ab Auslösezeit und räumt im `finally` Nutzer und private Dateien weg. Die Mitschrift
+  liest es per `sudo -n -u gregor-staging cat` (nur der Eigentümer kann die 0600-Datei lesen;
+  überschreibbar mit `GZ_STAGING_MITSCHRIFT_LESER`), den Validator startet es über `uv run`. Orte (#3572) siehe
+  unten; Telegram (#3573, #3574) folgt.
 
 ### Orts-Vergleich (seit #3572, S2 von Epic #3090)
 
@@ -668,16 +678,6 @@ sonst Trip). Konfiguration ist das gespeicherte Compare-Preset.
   Testversand `kind=vergleich`. Amtliche Warnungen und `X?` kommen auf Staging selten vor; fehlen
   sie im Live-Text, steht die Regel als „nicht vorgekommen“ in der Ausgabe (belegt nur in der
   Kern-Schicht).
-  prüft je Aufruf genau eine Sprache. Deutsch und Englisch sind zwei Aufrufe. Der Lauf
-  legt einen Wegwerf-Nutzer mit Trip an, richtet ihn wie der Prüfkonto-Seed ein (Tarif premium,
-  Konto-Sprache `language` = `--lang`, bestätigte erfundene SMS-Nummer über den Staging-Code,
-  Premium-Rückadresse über die interne Lernroute am Loopback mit Core-Auth; Abbruch, wenn die
-  Staging-`.env` einen aktiven `GZ_SEVEN_API_KEY` führt), löst „Test schicken“ je Kanal aus
-  (`POST /api/briefings/{id}/send?kind=route&channel=…`), liest nur die Mitschrift-Einträge dieses
-  Nutzers ab Auslösezeit und räumt im `finally` Nutzer und private Dateien weg. Die Mitschrift
-  liest es per `sudo -n -u gregor-staging cat` (nur der Eigentümer kann die 0600-Datei lesen;
-  überschreibbar mit `GZ_STAGING_MITSCHRIFT_LESER`), den Validator startet es über `uv run`. Orte (#3572) und
-  Telegram (#3573, #3574) folgen.
 
 ## 1. `email_spec_validator.py` — Orts-Vergleich-Mail (ZWINGEND)
 
