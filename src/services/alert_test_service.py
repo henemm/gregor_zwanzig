@@ -267,6 +267,7 @@ class AlertTestService:
         from services.alert_preview_hours import compare_preview_point, preview_deadline
         from services.compare_alert import CompareAlertService
         from services.compare_alert_channels import effective_compare_telegram_style
+        from utils.timezone import resolve_location_tz
 
         changes = self.beispiel_aenderungen(preset)
         frist = preview_deadline()  # EIN Budget fuer alle Orte
@@ -286,4 +287,7 @@ class AlertTestService:
             entities, kanaele, location_positions=positionen,
             telegram_style=effective_compare_telegram_style(preset),
             anchor_points=anker, preset=preset, test=True,
+            # Issue #3120: Orts-Zeitzonen wie der echte Alarm.
+            tz=resolve_location_tz(orte[0]),
+            location_tzs={loc.name: z for loc in orte if (z := resolve_location_tz(loc))},
         )

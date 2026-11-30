@@ -128,3 +128,9 @@ Querschnitt: Der Trip hat dieses Verhalten schon (#1662), diese Scheibe zieht de
 ## Changelog
 
 - 2026-11-30: Initial spec created (Scheibe A, PO-Entscheid 2026-11-30: Variante C, Nachholen als Scheibe B)
+
+## Nachtrag 2026-11-30 (#3260 S2b2)
+
+- **AC-8 und Known Limitation „Bei Teilerfolg wird die Mail nicht nachgeholt“ sind abgelöst durch #3260 S2b2** (Spec `docs/specs/modules/feat_3260_s2b2_orte_mail_nachholen.md`). Bei Teilerfolg (Mail gescheitert, anderer Kanal zugestellt) entsteht jetzt ein Mail-only-Vermerk (`channels: ["email"]` in `pending_briefings.json`), und der stündliche Vorlauf holt nur die Mail mit „Nachgeliefert“-Hinweis nach. Der Wortlaut von AC-8 oben bleibt unverändert als Historie stehen.
+- Die Known Limitation „`pending_briefings` hat weiter kein Kanal-Feld“ ist ebenfalls erledigt: das Feld `channels` existiert seit S2b1 (Trip) und wird seit S2b2 auch für den Orts-Vergleich genutzt.
+- Die Diagnose-Spur (`briefing_health`, `failed_channels`) aus diesem Workflow bleibt unverändert gültig.

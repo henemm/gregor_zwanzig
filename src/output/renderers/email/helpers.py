@@ -759,8 +759,12 @@ def fmt_val(key: str, val, *, friendly_keys: set[str] | None = None,
             html: bool = False, row: dict | None = None,
             format_modes: dict[str, str] | None = None,
             indicator_keys: set[str] | None = None, lang: Lang = "de",
-            ampel: dict) -> str:
+            ampel: dict, html_art: str = "html") -> str:
     """Format single cell value. Respects per-metric format_mode toggle.
+
+    ``html_art`` (#3515): Katalog-Ausgabeart der HTML-Zelle
+    (``metric_catalog.form``); Briefing = ``html``, die Alarm-Mail uebergibt
+    ``alarm_html``.
 
     ``ampel`` (Issue #2792 S1c-1): aufgeloestes Ampel-Objekt fuer den
     HTML-Ampel-Punkt; Pflicht ohne Default.
@@ -809,22 +813,23 @@ def fmt_val(key: str, val, *, friendly_keys: set[str] | None = None,
 
     if key == "thunder":
         # Issue #1491: Gewitter ist eine reguläre Ampel-Spalte wie Wind/Böen/
-        # Regen/Regenwahrscheinlichkeit/CAPE. Roh-Modus UND die Text-Fassung
-        # (html=False, unabhaengig vom Modus) zeigen das deutsche Wort aus
-        # THUNDER_LABEL_DE -- kein Blitzsymbol, kein 'mögl.' mehr (Wort der
-        # Wahrscheinlichkeits-Achse, hier fuer eine Staerke-Stufe missbraucht,
-        # #1419). Die einfache HTML-Ansicht zeigt den Ampel-Kreis aus
-        # derselben Quelle (thunder_ampel_band), die auch die Zell-Toenung
-        # in html.py speist (EINE Quelle fuer Kreis und Toenung, #888).
-        # Issue #1475 Nachbesserung (Punkt 2c/2e): das Hagel-Kennzeichen der
-        # Stunde kommt aus dem Seitenkanal row["_hail_flag"] (Muster wie
-        # row["_wind_dir_deg"]) — als Doppelring im Ampel-Kreis-Modus, als
-        # Textzusatz im Roh-/Text-Modus. Die Gewitterstufe selbst bleibt davon
+        # Regen/Regenwahrscheinlichkeit/CAPE. Die Form (Ampelpunkt oder Wort)
+        # kommt allein aus dem Metrik-Katalog (ADR-0127, #3515): in der
+        # HTML-Mail Ampelpunkt in Roh UND Einfach, in jedem Text das Wort aus
+        # THUNDER_LABEL_DE (kein Blitzsymbol, kein 'mögl.', #1419). Der Kreis
+        # kommt aus derselben Quelle (thunder_ampel_band) wie die Zell-Toenung
+        # in html.py (#888). Issue #1475: das Hagel-Kennzeichen der Stunde
+        # (row["_hail_flag"]) erscheint als Doppelring am Punkt, als
+        # Textzusatz beim Wort. Die Gewitterstufe selbst bleibt davon
         # UNBERUEHRT (Spec AC-10).
+        from app.metric_catalog import form as katalog_form
         from app.thunder_scale import thunder_label
         from output.metric_format import format_hail_note
         hail = (row.get("_hail_flag") is True) if row else False
-        if mode == "raw" or not html:
+        # Einfach heisst bei Gewitter im Altbestand ``symbol`` -- jeder Modus
+        # ausser Roh ist Einfach (wie bisher ``mode == "raw"``).
+        fmt = "raw" if mode == "raw" else "simplified"
+        if katalog_form(key, "email", html_art if html else "text", fmt) != "ampelpunkt":
             from output.metric_format import thunder_signal_label
             label = thunder_label(val, lang=lang)
             teile = [label]

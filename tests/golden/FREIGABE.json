@@ -298,10 +298,11 @@
    "beleg": "#1996"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.de.html": {
-   "sha256": "3cf871a52cacbf4c5ef18da13d6604b8c257570a0bbdc21491ce45c6254da3ec",
+   "sha256": "c3a77921b94d4fc3b274bfe3528e1cf1243d0d0adba76d69bbf5f3307cfd7a9a",
    "art": "fachlich",
    "datum": "2026-11-30",
-   "beleg": "#3576"
+   "beleg": "#3515",
+   "notiz": "Gewitterzelle HTML-Mail bei Roh: Ampelpunkt statt Stufenwort (Spec fix_3515, PO-Freigabe #3260 T1); nur Gewitterzellen geaendert"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.de.txt": {
    "sha256": "a7a5c57dd7685ae5153381cd4454dacc223a503183a2213edd4b98d090acd9f7",
@@ -310,10 +311,11 @@
    "beleg": "#1996"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.en.html": {
-   "sha256": "a4d2af7d5963d2c3fba0832a47dbce0d07d5750cc5d0d66277435533329a933e",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "f4c499b842b9753befbaa066d2ba9295b0fa855e46184fb64ccaf57ba4dc85a0",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3515",
+   "notiz": "Gewitterzelle HTML-Mail bei Roh: Ampelpunkt statt Stufenwort (Spec fix_3515, PO-Freigabe #3260 T1); nur Gewitterzellen geaendert"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.en.txt": {
    "sha256": "71fea874a95dad4c530e6f692c99a34354c54a4780b22de900c78ed6a7b05ebf",
@@ -322,10 +324,11 @@
    "beleg": "#1996"
   },
   "compare_briefing_aufbau/versand_kurzform.email_html.html": {
-   "sha256": "3c080e36187eeb6db829b29e7186deb8dccb6973e5ca1f6ed073f92f80c9f9b0",
+   "sha256": "1646acc91752b0282c4f99ca6a407985bc08538665190d57fca89e71124aea38",
    "art": "fachlich",
    "datum": "2026-11-30",
-   "beleg": "#3576"
+   "beleg": "#3515",
+   "notiz": "Gewitterzelle HTML-Mail bei Roh: Ampelpunkt statt Stufenwort (Spec fix_3515, PO-Freigabe #3260 T1); nur Gewitterzellen geaendert"
   },
   "compare_briefing_aufbau/versand_kurzform.email_text.txt": {
    "sha256": "caf4e3fa77178a3d7e37b8979d43b6e7f7d3b5623665ca81082df42eaf9e2b12",
@@ -352,10 +355,11 @@
    "beleg": "#1996"
   },
   "compare_briefing_aufbau/versand_langform.email_html.html": {
-   "sha256": "3c080e36187eeb6db829b29e7186deb8dccb6973e5ca1f6ed073f92f80c9f9b0",
+   "sha256": "1646acc91752b0282c4f99ca6a407985bc08538665190d57fca89e71124aea38",
    "art": "fachlich",
    "datum": "2026-11-30",
-   "beleg": "#3576"
+   "beleg": "#3515",
+   "notiz": "Gewitterzelle HTML-Mail bei Roh: Ampelpunkt statt Stufenwort (Spec fix_3515, PO-Freigabe #3260 T1); nur Gewitterzellen geaendert"
   },
   "compare_briefing_aufbau/versand_langform.email_text.txt": {
    "sha256": "caf4e3fa77178a3d7e37b8979d43b6e7f7d3b5623665ca81082df42eaf9e2b12",
@@ -1911,10 +1915,11 @@
    "beleg": "#1996"
   },
   "vergleichs_mail/ortsvergleich_3orte.de.html": {
-   "sha256": "4a33d71b23f7f420971582db733714fedae6510f007f0ad148e7624645397fe3",
+   "sha256": "9f92f9442c3bada7be9cd9109c48c0218c8943f03194c149fe87133c6976cae0",
    "art": "fachlich",
    "datum": "2026-11-30",
-   "beleg": "#3576"
+   "beleg": "#3515",
+   "notiz": "Gewitterzelle HTML-Mail bei Roh: Ampelpunkt statt Stufenwort (Spec fix_3515, PO-Freigabe #3260 T1); nur Gewitterzellen geaendert"
   },
   "vergleichs_mail/ortsvergleich_3orte.de.txt": {
    "sha256": "43c295da302c80239408f394b05baddf073124fe9c1d8358244d7556232c9146",
@@ -1923,10 +1928,11 @@
    "beleg": "#1996"
   },
   "vergleichs_mail/ortsvergleich_3orte.en.html": {
-   "sha256": "c93dece61aab2efd87fe3ae7782be25495b08936b449b71531fe7ec17fa8b20b",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "21e650a221d961fd91af8a1c1b19fe75b7f3eb025379a65a55affeda53bec32d",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3515",
+   "notiz": "Gewitterzelle HTML-Mail bei Roh: Ampelpunkt statt Stufenwort (Spec fix_3515, PO-Freigabe #3260 T1); nur Gewitterzellen geaendert"
   },
   "vergleichs_mail/ortsvergleich_3orte.en.txt": {
    "sha256": "3f6c3bf3b0a730adbee4d4a901f7c272f5e957d045a62b07ac848919685fa8a9",

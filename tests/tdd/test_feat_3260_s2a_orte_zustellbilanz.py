@@ -1,6 +1,6 @@
 """TDD RED -- Issue #3260 Schritt 2, Scheibe A: Orts-Briefing Zustellbilanz.
 
-SPEC: docs/specs/modules/feat_3260_s2a_orte_zustellbilanz.md (AC-1..AC-8)
+SPEC: docs/specs/modules/feat_3260_s2a_orte_zustellbilanz.md (AC-1..AC-8; AC-8 abgeloest durch #3260 S2b2)
 Trip-Vorbild: #1662 (``send_trip_report``, Zustellbilanz).
 
 RED heute, warum: ``NotificationService.send_compare_report`` sendet die Mail
@@ -417,24 +417,23 @@ def test_ac7_telegram_konfigfehler_bei_kaputter_mail_wird_durchgereicht(aus):
 # ═══════════════════════════════ AC-8 ════════════════════════════════════════
 
 
-def test_ac8_teilerfolg_hinterlaesst_keinen_vermerk_und_raeumt_alten(aus):
-    """AC-8: ein frueherer offener Vermerk desselben Slots liegt vor; danach
+def test_ac8_teilerfolg_raeumt_alten_und_hinterlaesst_mail_only_vermerk(aus):
+    """AC-8 -- abgeloest durch #3260 S2b2 (Spec feat_3260_s2b2_orte_mail_nachholen,
+    AC-1): ein frueherer offener (voller) Vermerk desselben Slots liegt vor; danach
     Teilerfolg (Mail kaputt, Telegram zugestellt).
 
-    Erwartet: kein offener Vergleichs-Vermerk fuer das Preset (alter geraeumt,
-    kein neuer -- kanalgenaues Nachholen ist Scheibe B).
-
-    RED heute: Mail-Ausnahme -> ``_mark_compare_undelivered`` schreibt den
-    Vermerk neu.
+    Erwartet: der alte volle Vermerk ist geraeumt, und es liegt genau ein
+    Mail-only-Vermerk (``channels == ["email"]``) vor -- die Mail wird spaeter
+    kanalgenau nachgeholt.
     """
     uid = _nutzer()
     pid = _vergleich(uid, "ac8", telegram=True)
+    alt = datetime(2026, 7, 7, 5, tzinfo=timezone.utc).isoformat()
     pfad = get_data_dir(uid) / "pending_briefings.json"
     pfad.write_text(json.dumps({"entries": [{
         "kind": "vergleich", "preset_id": pid, "report_type": "morning",
         "date": D.isoformat(), "slot_hour": 7, "reason": "dispatch_error",
-        "failed_segment_ids": [], "attempts": 0,
-        "created_at": datetime(2026, 7, 7, 5, tzinfo=timezone.utc).isoformat(),
+        "failed_segment_ids": [], "attempts": 0, "created_at": alt,
     }]}), encoding="utf-8")
     aus.stoerung.add("email")
 
@@ -447,7 +446,11 @@ def test_ac8_teilerfolg_hinterlaesst_keinen_vermerk_und_raeumt_alten(aus):
     assert aus.mit.empfaenger("telegram") == [f"chat-{uid}"], (
         f"AC-8: Telegram nicht zugestellt, Mail-Ausnahme brach ab ({fehler}): {_kurz(aus.mit)}"
     )
-    assert _vermerke(uid, pid) == [], (
-        f"AC-8: nach Teilerfolg darf kein offener Vermerk bleiben ({fehler}): "
-        f"{_vermerke(uid, pid)!r}"
+    vermerke = _vermerke(uid, pid)
+    assert len(vermerke) == 1, (
+        f"AC-8 (S2b2): genau ein Mail-only-Vermerk erwartet ({fehler}): {vermerke!r}"
+    )
+    assert vermerke[0].get("channels") == ["email"], f"Nicht Mail-only: {vermerke!r}"
+    assert vermerke[0].get("created_at") != alt, (
+        f"AC-8 (S2b2): der alte volle Vermerk wurde nicht geraeumt: {vermerke!r}"
     )

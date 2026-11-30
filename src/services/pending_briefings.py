@@ -44,6 +44,10 @@ LOCK_FILENAME = ".pending_briefings.lock"
 KIND_ROUTE = "route"
 KIND_VERGLEICH = "vergleich"
 DISPATCH_ERROR = "dispatch_error"
+#: Issue #3260 S2b1: additives Kanal-Feld ``channels`` am Vermerk. Fehlt es
+#: (Bestand), gilt der Vermerk fuer alle Kanaele; ``["email"]`` heisst: nur
+#: die gescheiterte Mail nachholen (die anderen Kanaele hatten zugestellt).
+MAIL_ONLY = ["email"]
 
 #: Zuordnung eines Eintrags zur Art/zum Schluessel des Aufrufers.
 Match = Callable[[dict], bool]
@@ -103,6 +107,11 @@ def is_trip_entry(entry: dict) -> bool:
 def is_compare_entry(entry: dict) -> bool:
     """Ortsvergleich-Vermerk: ``kind == "vergleich"``."""
     return entry.get("kind") == KIND_VERGLEICH
+
+
+def is_mail_only(entry: dict) -> bool:
+    """Issue #3260 S2b1: Vermerk betrifft nur die Mail (``channels == ["email"]``)."""
+    return entry.get("channels") == MAIL_ONLY
 
 
 def entries_matching(path: Path, match: Match) -> list:

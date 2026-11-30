@@ -171,7 +171,7 @@ def format_cell(
         zelle = fmt_val(
             key, value, format_modes={key: mode},
             indicator_keys=({key} if mode != "raw" or col in indicators else set()),
-            html=True, lang=lang, ampel=ampel,
+            html=True, lang=lang, ampel=ampel, html_art="alarm_html",
         )
     else:
         zelle = fmt_val(key, value, format_modes={key: mode}, lang=lang, ampel=ampel)
