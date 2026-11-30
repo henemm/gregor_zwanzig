@@ -217,6 +217,7 @@ Kompakt-Mail (ASCII) bei Bewölkung auf Einfach, dieselben Grenzen wie das Wolke
 | großer Sprung | large jump | „weiter rot, großer Sprung“ = *still red, large jump* |
 | Entwarnung (Abweichungs-Alarm) | all clear | „von orange auf gelb zurückgegangen“ = *back from orange to yellow* |
 | Tageshöchst / Tagestief | daily high / daily low | Seite der Temperatur im Ampel-Satz |
+| Niederschlag (Größe im Ampel-Satz, Mail und Telegram) | precipitation | `alarm.ampel.label.precip` (#2868); Betreff bleibt bei der Kurzform „Niedersch“ / „Precip“, SMS nur Token „R“ |
 | Alarm ab | alert from | Schwelle der Ampel je Metrik (`alarm_ab`) |
 
 ## Reiter Wetter (#2794 S3a)

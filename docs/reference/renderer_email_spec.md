@@ -2,7 +2,7 @@
 
 This document defines how E-Mail reports are generated in Gregor Zwanzig.
 
-**Last Updated:** 2026-11-21 (Issue #3139 — Niederschlagsart `precip_type` zeigt das Wort der Nutzersprache statt Programmname, Zeile „Wort" in der Anzeige-Tabelle)
+**Last Updated:** 2026-11-30 (Issue #2868 — Ampel-Satz nennt die Niederschlagsgröße ausgeschrieben, Sprung-Richtung für Stufen-Größen); 2026-11-21 (Issue #3139 — Niederschlagsart `precip_type` zeigt das Wort der Nutzersprache statt Programmname, Zeile „Wort" in der Anzeige-Tabelle)
 
 **Vorher:** 2026-09-15 (Issue #2136/ADR-0068 — Pfad 1 des Ausblicks („Altform-Zweig")
 verliert seine hartkodierte Kürzel-Namensliste `N · D · R · PR · Wind · Böen · Gew`; Spaltenköpfe
@@ -246,7 +246,7 @@ Der Abweichungs-Alarm folgt der Profil-Ampel des Abos (ADR-0106 P4). Für die Am
 - Sprung: „{label} weiter {farbe}, großer Sprung: {von} → {bis}" (EN „{label} still {farbe}, large jump: …")
 - Entwarnung: „Entwarnung {label}: von {farbe_von} auf {farbe_bis} zurückgegangen ({von} → {bis})" (EN „All clear {label}: back from … to … (…)")
 
-Einzelereignis: der Satz steht im Urteils-Badge, die zweite Datenzeile zeigt „Änderung {Δ}: {farbe_von} → {farbe_bis}". Mehrere Ereignisse: je Ereignis eine Zeile mit dem Satz, Zähler „{n} Änderungen seit dem Briefing". Bei Temperatur nennt `{label}` die Seite („Tageshöchst"/„Tagestief", EN „Daily high"/„Daily low"). Der Bezug aufs Briefing bleibt in der Fußzeile („verglichen mit {Zeit}", ADR-0056). Nullgradgrenze und Beginn-Verschiebung (D4) behalten bis S7 Text und Urteil von vorher. Stundenzeilen unverändert.
+Einzelereignis: der Satz steht im Urteils-Badge, die zweite Datenzeile zeigt „Änderung {Δ}: {farbe_von} → {farbe_bis}". Mehrere Ereignisse: je Ereignis eine Zeile mit dem Satz, Zähler „{n} Änderungen seit dem Briefing". Bei Temperatur nennt `{label}` die Seite („Tageshöchst"/„Tagestief", EN „Daily high"/„Daily low"). Die Größe im Ampel-Satz steht ausgeschrieben (Niederschlag: „Niederschlag"/„Precipitation", Katalog `alarm.ampel.label.precip`, seit 2026-11-30, #2868); der Betreff behält die Kurzform „Niedersch", SMS und Premium-SMS nennen die Größe nur als Protokoll-Token „R". Der Sprung-Zweig zählt einen Anstieg bei Seite „oben" und bei Stufen-Größen (Seite „stufe", z. B. Gewitter) als Verschlechterung, einen Rückgang nie; bei Seite „unten" (Temperatur-Minimum, Sicht) ist der Rückgang die Verschlechterung. Temperatur-Maximum springt ab 6 °C innerhalb Orange (#2868). Der Bezug aufs Briefing bleibt in der Fußzeile („verglichen mit {Zeit}", ADR-0056). Nullgradgrenze und Beginn-Verschiebung (D4) behalten bis S7 Text und Urteil von vorher. Stundenzeilen unverändert.
 
 Spec: `docs/specs/modules/feat_2793_s2_alarm_stufenwechsel.md` §4.
 

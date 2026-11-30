@@ -1,0 +1,16 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.6.0
+rootdir: /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/sparkling-waddling-newt
+configfile: pyproject.toml
+plugins: socket-0.8.0, xdist-3.8.0, timeout-2.4.0, anyio-4.14.2
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+collected 42 items
+
+tests/tdd/test_2868_ampel_testluecken.py .............                   [ 30%]
+tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py .......... [ 54%]
+...............                                                          [ 90%]
+tests/tdd/test_alarm_ampel_dringlichkeit_und_d4.py ....                  [100%]
+
+============================== 42 passed in 8.07s ==============================
