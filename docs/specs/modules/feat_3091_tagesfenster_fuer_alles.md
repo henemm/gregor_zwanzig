@@ -65,6 +65,8 @@ Trip-Briefings (Mail HTML/Klartext/Kompakt, SMS, Premium-SMS, Telegram) und Trip
 
 **AC-6b:** Given Fenster 4–10 / When die Ausblick-Zeile gebaut wird / Then zählen nur Werte bis 10 (Fenstergrenzen werden bis `_resolve_hiking_extrema` durchgereicht, ohne Standardwerte).
 
+**AC-12:** Given eine Mitternachtsetappe (22–02), ein Folgeteil (idx > 0) und ein Fenster über Mitternacht (20–10) / When `segment_window_points` die Stunden bestimmt / Then beginnt der erste Teil am Fensterstart (nicht am Segmentstart), ein Folgeteil an seinem eigenen Start, und ein Fenster 20–10 liefert bei einer Tagesetappe nur die Stunden bis zur Ankunft.
+
 ## Tests
 
 - Neu: `tests/tdd/test_3091_tagesfenster_fuer_alles.py` (echte Renderer über `TripReportFormatter.format_email`, keine Mocks).

@@ -208,3 +208,54 @@ def test_ac6b_ausblick_fenster_ende_wirkt_in_der_zeile():
     )
     row = trend_zeile(trip, aggregate_stage(segs), segs, "Mo", F.TZ, report_type="morning")
     assert (row["temp_lo"], row["temp_hi"]) == (3, 15), row
+
+
+# ---------------------------------------------------------------------------
+# AC-12: Segmentregel segment_window_points (idx 0 / idx > 0 / Mitternacht)
+# ---------------------------------------------------------------------------
+
+def _stunden(punkte) -> list[int]:
+    from utils.timezone import local_hour
+
+    return sorted({local_hour(p.ts, F.TZ) for p in punkte})
+
+
+def _mitternachtsetappe():
+    """Etappe 22:00 -> 02:00 Folgetag (Ortszeit), Zeitreihe ueber zwei Tage."""
+    seg = F.build_segments([(8, 12)], {}, {})[0]
+    data = [F._dp(h, temp=15.0, felt=10.0, day=F.DAY + d) for d in (0, 1) for h in range(24)]
+    seg.timeseries = NormalizedTimeseries(meta=seg.timeseries.meta, data=data)
+    seg.segment = dataclasses.replace(
+        seg.segment, start_time=F.local_to_utc(22),
+        end_time=F.local_to_utc(2, day=F.DAY + 1),
+    )
+    return [seg]
+
+
+def test_ac12_mitternachtsetappe_erster_teil_beginnt_am_fensterstart():
+    """AC-12 (Runde 2, Pkt 3): Etappe 22-02, Fenster 20-03. Der ERSTE Teil
+    beginnt am Fensterstart (20, 21 vor der Etappe sind erlaubt), nicht am
+    Segmentstart 22. Mutation ``start_h = seg_start_h`` macht das rot."""
+    from output.renderers.day_window import segment_window_points
+
+    punkte = segment_window_points(_mitternachtsetappe(), 0, F.TZ, 20, 3)
+    assert _stunden(punkte) == [0, 1, 2, 20, 21, 22, 23]
+
+
+def test_ac12_folgeteil_beginnt_am_eigenen_start_nicht_am_fensterstart():
+    """AC-12: Etappe aus zwei Teilen 08-10, 10-12, Standardfenster 4-19. Teil 1
+    zeigt 04-10 (Fensterstart), Teil 2 nur 10-12 (eigener Start, nicht 04)."""
+    from output.renderers.day_window import segment_window_points
+
+    segs = F.build_segments([(8, 10), (10, 12)], {}, {})
+    assert _stunden(segment_window_points(segs, 0, F.TZ, 4, 19)) == [4, 5, 6, 7, 8, 9, 10]
+    assert _stunden(segment_window_points(segs, 1, F.TZ, 4, 19)) == [10, 11, 12]
+
+
+def test_ac12_fenster_ueber_mitternacht_20_bis_10_bei_tagesetappe():
+    """AC-12: Fenster 20-10 und Etappe 08-12: nur die Stunden 00-10 (vor der
+    Ankunft und im Fenster), nie die Abendstunden 20-23 nach der Ankunft."""
+    from output.renderers.day_window import segment_window_points
+
+    segs = F.build_segments([(8, 12)], {}, {})
+    assert _stunden(segment_window_points(segs, 0, F.TZ, 20, 10)) == list(range(0, 11))
