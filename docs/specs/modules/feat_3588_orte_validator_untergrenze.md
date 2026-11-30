@@ -79,15 +79,15 @@ Datei `tests/tdd/test_orte_validator_untergrenze_3588.py`, ohne Netz, echte Rend
 
 ## Acceptance Criteria
 
-**AC-1:** Given eine echt gerenderte Orte-Mail mit genau einem Ort, When `email_spec_validator.py` ohne `--konfig` und ohne `--min-locations` läuft, Then endet er mit Exit 0 und meldet keinen `LOCATIONS:`-Fehler.
+- **AC-1:** Given eine echt gerenderte Orte-Mail mit genau einem Ort, When `email_spec_validator.py` ohne `--konfig` und ohne `--min-locations` läuft, Then endet er mit Exit 0 und meldet keinen `LOCATIONS:`-Fehler.
 
-**AC-2:** Given dieselbe Ein-Ort-Mail, When der Validator mit `--min-locations 2` läuft, Then scheitert er mit Exit 1 und der Meldung „1 Locations gefunden, erwartet: mindestens 2“ (ein gesetzter Wert hat weiter Vorrang).
+- **AC-2:** Given dieselbe Ein-Ort-Mail, When der Validator mit `--min-locations 2` läuft, Then scheitert er mit Exit 1 und der Meldung „1 Locations gefunden, erwartet: mindestens 2“ (ein gesetzter Wert hat weiter Vorrang).
 
-**AC-3:** Given eine Orte-Konfiguration mit drei auflösbaren Orten, When die Mindest-Ortszahl aus `--konfig` abgeleitet wird, Then ist sie 3; ohne Konfiguration ist sie 1 (keine feste Untergrenze 3 mehr).
+- **AC-3:** Given eine Orte-Konfiguration mit drei auflösbaren Orten, When die Mindest-Ortszahl aus `--konfig` abgeleitet wird, Then ist sie 3; ohne Konfiguration ist sie 1 (keine feste Untergrenze 3 mehr).
 
-**AC-4:** Given eine Orte-Mail ohne jede Ortsspalte, When der Validator ohne Angaben läuft, Then scheitert er mit einem `LOCATIONS:`-Fehler (mindestens ein Ort bleibt Pflicht).
+- **AC-4:** Given eine Orte-Mail ohne jede Ortsspalte, When der Validator ohne Angaben läuft, Then scheitert er mit einem `LOCATIONS:`-Fehler (mindestens ein Ort bleibt Pflicht).
 
-**AC-5:** Given die Referenz `docs/reference/mail_validators.md`, When man die Regel zur Ortszahl liest, Then nennt sie den Standard „mindestens 1 Ort“ und die Ableitung aus `--konfig`, und der Verweis „ohne `--konfig` 3 bleibt bei #2798“ ist entfernt.
+- **AC-5:** Given die Referenz `docs/reference/mail_validators.md`, When man die Regel zur Ortszahl liest, Then nennt sie den Standard „mindestens 1 Ort“ und die Ableitung aus `--konfig`, und der Verweis „ohne `--konfig` 3 bleibt bei #2798“ ist entfernt.
 
 ## Definition of Done
 

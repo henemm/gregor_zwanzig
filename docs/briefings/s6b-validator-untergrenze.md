@@ -1,7 +1,7 @@
 ---
 spec_file: docs/specs/modules/feat_3588_orte_validator_untergrenze.md
-spec_sha256: 04d68f82a25a5601d8c8054c5d48a1e5b25cbbb0a07ba86d128c1b41acc51774
-spec_frozen_sha256: 29933feb26450802db612c8e9a9b41b891262841e6a4e5c049798b6b14022913
+spec_sha256: ebf2a89e9f823349db6319aa7fb9c4083d0d708b2dff37ccac89de515515d03a
+spec_frozen_sha256: 0aa9f0bbc10608d9ae1181538b01b261f57482a578bb366ff6c96e643438ab40
 ---
 
 # PO-Briefing: s6b-validator-untergrenze
@@ -12,20 +12,20 @@ spec_frozen_sha256: 29933feb26450802db612c8e9a9b41b891262841e6a4e5c049798b6b1402
 
 ## Was gebaut wird
 
-Die Mail-Prüfung für Orts-Vergleiche akzeptiert künftig auch Mails mit nur einem Ort, ohne Zusatzangabe.
+Die Prüfung der Orte-Mail akzeptiert ohne Zusatzangabe schon einen einzelnen Ort statt mindestens drei.
 
 ## Definition of Done
 
-Eine echt gerenderte Ein-Ort-Mail besteht die Prüfung ohne Sonderangaben; Mails ganz ohne Ort scheitern weiterhin; die Dokumentation nennt die neue Regel.
+Eine echte Ein-Ort-Mail besteht die Prüfung ohne Zusatzangaben, eine Mail ganz ohne Ort scheitert weiter, und die Referenz-Doku nennt die neue Regel.
 
 ## Wie geprüft wird
 
-Automatische Tests mit echt gerenderten Mails belegen Ein-Ort, Vorrang gesetzter Werte, Konfiguration mit drei Orten und Mail ohne Ort; die Dokumentation prüft niemand automatisch.
+Automatische Tests ohne Netz prüfen Ein-Ort-Erfolg, Vorrang gesetzter Werte und Ablehnung ohne Ort; die Doku-Änderung wird nur bei der Abnahme kontrolliert.
 
 ## Kritische Anmerkungen
 
-- Die Dokumentations-Anforderung (AC-5) hat keinen automatischen Test, nur manuelle Abnahme; Risiko gering.
-- Eine Obergrenze von drei bei gelöschten Orten bleibt bewusst bestehen; vom Ticket nicht verlangt, aber unschädlich.
+- Ohne Konfigurationsangabe fällt bei Mehr-Orte-Mails eine fehlende Ortsspalte nicht mehr auf; bewusste Folge der PO-Entscheidung, Doku empfiehlt die Konfiguration.
+- Die Doku-Anforderung hat keinen automatischen Test, nur einen Punkt in der Abnahmeliste.
 
 ## Freigabe-Frage
 
