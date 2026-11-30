@@ -1,7 +1,7 @@
 ---
 spec_file: docs/specs/modules/fix_3515_gewitter_roh_ampelpunkt.md
-spec_sha256: bd761033fc12669410098c2724620a319fd2019a47157d4ff6fdffac46ae8d53
-spec_frozen_sha256: 914633364229281a1aa63302e91111e6d350595ee8ba30b325647dc9f8e3ec4f
+spec_sha256: c4f6c6c3641f6ac2f72960ff8a92d085fb783b092e709309a9b8eb7bea78859f
+spec_frozen_sha256: 37c113a3fb61e6a7fba8c1955070adc91e1366880ae233ec59a63ee5b5101cc3
 ---
 
 # PO-Briefing: fix-3515-gewitter-roh-ampel
@@ -12,19 +12,19 @@ spec_frozen_sha256: 914633364229281a1aa63302e91111e6d350595ee8ba30b325647dc9f8e3
 
 ## Was gebaut wird
 
-Gewitter zeigt in der HTML-Mail auch bei Roh einen Ampelpunkt statt des Stufenworts, wie bei Einfach.
+Gewitter erscheint in der HTML-Mail auch bei Roh als Ampelpunkt, in Trip- und Orts-Vergleichstabellen, nicht mehr als Stufenwort.
 
 ## Definition of Done
 
-Eine Roh-Mail für Trip und Orts-Vergleich zeigt in allen Gewitter-Zellen Punkte, Texte behalten das Stufenwort, und beide Prüf-Ausnahmen sind entfallen.
+In Roh und Einfach zeigt die HTML-Mail identische Gewitter-Ampelpunkte, Textkanäle behalten das Stufenwort, und beide Prüf-Ausnahmen sind entfallen.
 
 ## Wie geprüft wird
 
-Tests rendern echte Mails beider Nutzerarten in Roh und Einfach und vergleichen Zellen; Aussehen der Farben im Postfach prüfen sie nicht.
+Tests rendern echte Mails für Trip, Orts-Vergleich und zwei Nutzer; die Optik auf Staging wird erst nach dem Bau manuell abgenommen.
 
 ## Kritische Anmerkungen
 
-- Der Zusatz "CAPE, Blitzdichte" und der Hagel-Text entfallen in der Roh-HTML-Zelle; Hagel bleibt als Doppelring am Punkt.
+- In der Roh-HTML-Zelle entfallen Zusatztexte "CAPE, Blitzdichte" und "Hagel: ja"; Hagel bleibt nur als Doppelring sichtbar.
 
 ## Freigabe-Frage
 

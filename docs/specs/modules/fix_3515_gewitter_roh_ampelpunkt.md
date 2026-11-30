@@ -41,6 +41,18 @@ Querschnitt:
 - **Mandantentrennung:** Die Ampel-Vorlage ist nutzerbezogen; AC-8 prüft mit zwei Nutzern.
 - **Kanäle:** Betroffen ist nur die HTML-Mail. E-Mail-Text, Kompakt-Mail, Telegram, SMS und Premium-SMS behalten das Stufenwort bzw. ihr Kanalformat unverändert.
 
+## Scope
+
+**Im Umfang:** Gewitter-Zelle der HTML-Mail an der Stelle E-Mail bei Roh: Trip-Etappen-Stundentabelle, Nachttabelle, Orts-Vergleichstabelle (Zeile „Gewitter“); Katalog-Eintrag Gewitter/E-Mail/HTML; Wegfall der zwei Validator-Ausnahmen.
+
+**Nicht im Umfang:** Nur-Text-, Kompakt-Mail, Telegram, SMS, Orte-Stundenverlauf, 3-Tages-Ausblick (bleiben Stufenwort); Zelltönung; Kurz-Zusammenfassung.
+
+## Definition of Done
+
+- AC-1 bis AC-8 durch Kern-Tests mit dem echten Renderer belegt, vorher rot.
+- `RENDERER_AUSNAHMEN` leer, Höchststand 0; Ratsche unverändert oder kleiner.
+- Adversary VERIFIED inkl. Mutations-Gegenprobe; alle 6 CI-Checks grün; PR mit Label `wartet-staging-abnahme` (Staging-Abnahme und Livegang durch Mac-Sitzung).
+
 ## Estimated Scope
 
 - **LoC:** Produkt <= 60 (zuzüglich Testanpassungen)
