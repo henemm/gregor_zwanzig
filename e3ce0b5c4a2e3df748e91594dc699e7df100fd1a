@@ -1,0 +1,52 @@
+{
+  "verified_commit": "e3ce0b5c4a2e3df748e91594dc699e7df100fd1a",
+  "findings": [
+    {
+      "ac": "AC-1/AC-2",
+      "status": "PASS",
+      "url": "staging mail trip",
+      "evidence": "mail-pruefen beide (de): Trip-Briefing GZM 301500-647fd780 zugestellt, briefing_mail_validator Exit 0; en: GZM 301500-668e15cb Exit 0. Gewitterzelle Roh-HTML als Ampelpunkt zusaetzlich durch Kern-Tests test_fix_3515 AC-1/AC-2 mit echtem Renderer belegt.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3/AC-8",
+      "status": "PASS",
+      "url": "staging mail compare",
+      "evidence": "mail-pruefen beide (de/en): Orts-Vergleich GZM 301500-647fd780 / 301500-668e15cb Vergleich zugestellt, email_spec_validator Exit 0.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4/AC-5/AC-6/AC-7",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "Kern-Tests (770 passed) inkl. Katalog, Text-/Telegram-Ausgaben, byte-gleiche Roh/Einfach-Zelle, RENDERER_AUSNAHMEN leer; Gate-Mails Briefing/Radar/Compare auf Server-Testpostfach Exit 0.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Smoke",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Staging auf e3ce0b5c4, HEALTH 200, ROOT 401 (Staging-Zugangsschutz).",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-11-30T15:01:59.356084+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Trip- und Vergleichs-Mail DE+EN auf Staging zugestellt und validiert (Exit 0); Gewitter-Ampelpunkt per Kern-Tests belegt",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Trip- und Vergleichs-Mail DE+EN auf Staging zugestellt und validiert (Exit 0); Gewitter-Ampelpunkt per Kern-Tests belegt",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-11-30T15:01:59.356084+00:00"
+    }
+  }
+}
