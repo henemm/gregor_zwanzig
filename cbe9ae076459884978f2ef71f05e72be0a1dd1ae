@@ -5,34 +5,41 @@
       "ac": "Smoke",
       "status": "PASS",
       "url": "/api/health",
-      "evidence": "Staging auf cbe9ae0 (enthaelt Merge 5583eed #3260 S2b2), health 200, python_core ok",
+      "evidence": "Staging commit cbe9ae07 (Merge PR #3623), health 200, python_core ok",
       "workflow": "unknown"
     },
     {
-      "ac": "AC-9/Regression Orts-Vergleich-Versand",
+      "ac": "Compare-Mail DE",
       "status": "PASS",
-      "url": "core compare-presets send",
-      "evidence": "mail-pruefen compare de: echte Staging-Mail 'GZM 301901-5804678b Vergleich' zugestellt, email_spec_validator Exit 0; Einzelversand schreibt keinen Vermerk-Fehlerpfad",
+      "url": "mail-pruefen compare de",
+      "evidence": "Wegwerf-Nutzer, Orte + Preset angelegt, Versand ueber Staging zugestellt, email_spec_validator Exit 0 (Betreff GZM 301901-a84eb5fa); deckt geaenderten Orts-Loader (timezone lesen/erhalten) und Compare-Versandpfad ab",
       "workflow": "unknown"
     },
     {
-      "ac": "AC-9/Regression Orts-Vergleich-Versand EN",
+      "ac": "Compare-Mail EN",
       "status": "PASS",
-      "url": "core compare-presets send",
-      "evidence": "mail-pruefen compare en: Mail 'GZM 301901-66afb351 Vergleich' an +en@ zugestellt, Validator Exit 0",
+      "url": "mail-pruefen compare en",
+      "evidence": "Nutzer en, email_spec_validator Exit 0 (Betreff GZM 301901-b1f9d2c6)",
       "workflow": "unknown"
     },
     {
-      "ac": "AC-1..AC-8, AC-10",
+      "ac": "AC-3 Test-Alarm (UI)",
       "status": "SKIP",
-      "url": "-",
-      "evidence": "Mail-Ausfall bei Teilerfolg und Nachholer auf Staging nicht herstellbar (kein Eingriff in Mailversand); belegt durch Kern-Tests test_feat_3260_s2b2 (25 gruen, CI 6/6 gruen) und Adversary VERIFIED",
+      "url": "spec-run playwright.3441-test-alarm.staging.config.ts",
+      "evidence": "Nicht ausfuehrbar: Pruefkonto-Seed fehlt auf Staging (Trip gz2967-gr221-mallorca HTTP 404); Umgebungsluecke, Seed nur per Server-Sitzung. Kein Code-Befund.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1..AC-8 Zeitzonen-Inhalt",
+      "status": "PASS",
+      "url": "CI PR #3623",
+      "evidence": "Delta-Alarm hat keinen Staging-Ausloeseweg ueber den Pruefzugang; Inhalt deterministisch belegt: 9 Tests tests/tdd/test_3120_delta_alarm_ortszeitzone.py (alle vier Kanaele, Vorschau, Test-Alarm, Ablage zwei Nutzer, Buendel beide Reihenfolgen), Adversary VERIFIED mit Mutations-Gegenprobe, CI 6/6 gruen",
       "workflow": "unknown"
     }
   ],
-  "verified_at": "2026-11-30T19:01:58.491188+00:00",
+  "verified_at": "2026-11-30T19:02:17.167830+00:00",
   "environment": "staging",
-  "staging_verdict": "VERIFIED: Orts-Vergleich-Mail DE+EN auf Staging zugestellt und validiert; Nachholpfad per Kerntests belegt",
+  "staging_verdict": "VERIFIED: Compare-Mail DE/EN auf Staging zugestellt und validiert; Delta-Alarm-Zeitzonen deterministisch belegt (CI gruen, Adversary VERIFIED); Test-Alarm-UI-Lauf mangels Pruefkonto-Seed nicht ausfuehrbar (Umgebung)",
   "scope": "backend",
   "langs": [
     "de",
@@ -40,13 +47,13 @@
   ],
   "verdicts": {
     "unknown": {
-      "verdict": "VERIFIED: Orts-Vergleich-Mail DE+EN auf Staging zugestellt und validiert; Nachholpfad per Kerntests belegt",
+      "verdict": "VERIFIED: Compare-Mail DE/EN auf Staging zugestellt und validiert; Delta-Alarm-Zeitzonen deterministisch belegt (CI gruen, Adversary VERIFIED); Test-Alarm-UI-Lauf mangels Pruefkonto-Seed nicht ausfuehrbar (Umgebung)",
       "scope": "backend",
       "langs": [
         "de",
         "en"
       ],
-      "at": "2026-11-30T19:01:58.491188+00:00"
+      "at": "2026-11-30T19:02:17.167830+00:00"
     }
   }
 }
