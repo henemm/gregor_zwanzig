@@ -12,9 +12,14 @@ import pytest
 from tests.helpers.mail_lang_fixture import validator_lauf
 from tests.tdd.test_einstellung_gleich_mail_validatoren import _ORTSNAMEN
 from tests.tdd.test_orte_kompakt_validator_3059 import _kompakt_eml, _orte_eml, _preset
-from tests.tdd.test_staging_mail_pruefweg import (  # noqa: F401  (staging = Fixture)
-    _Runner, _ZustandRunner, _posts, _werkzeug, staging,
-)
+from tests.tdd.test_staging_mail_pruefweg import _Runner, _Staging, _ZustandRunner, _posts, _werkzeug
+
+
+@pytest.fixture
+def staging():
+    s = _Staging()
+    yield s
+    s.schliessen()
 
 
 def test_ac1_preset_traegt_format_nur_bei_compact(staging):
