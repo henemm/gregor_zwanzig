@@ -35,7 +35,11 @@ SETTINGS_PATH = REPO_ROOT / ".claude" / "settings.json"
 # Relativer Hook-Pfad innerhalb eines Command-Strings, z. B. ".claude/hooks/secrets_guard.py"
 # NUR fuer Test-IDs und den Sandbox-Pfad der Laufzeit-Tests — NIE als Filter, ob ein
 # Eintrag geprueft wird (genau das war Befund F003: `new-risky-gate.py` matcht nicht).
-_HOOK_RE = re.compile(r"\.claude/hooks/[A-Za-z0-9_]+\.py")
+_HOOK_RE = re.compile(r"\.claude/hooks/[A-Za-z0-9_]+\.py|\.claude/cloud_bootstrap\.py")
+# Cloud-Pin-Eintraege (agent-os-openspec --cloud-gates) rufen `.claude/cloud_bootstrap.py`
+# mit dem Plugin-Hook als Argument auf; fuer die Sandbox ist das die Hook-Datei. Sie laufen
+# nur bei CLAUDE_CODE_REMOTE=true, deshalb setzt `_run` die Variable (sonst wuerde der
+# Block-Test den Eintrag nie ausfuehren).
 
 # Ausdrueckliche Ausnahmen von der Fail-open-Pflicht. Greift NUR bei exakter
 # Uebereinstimmung des ganzen Command-Strings — Teilstring-Vergleich wuerde die
@@ -138,6 +142,7 @@ def _is_fail_open_guarded(cmd: str) -> bool:
 def _run(cmd: str, project_dir: Path) -> int:
     env = dict(os.environ)
     env["CLAUDE_PROJECT_DIR"] = str(project_dir)
+    env["CLAUDE_CODE_REMOTE"] = "true"
     proc = subprocess.run(
         cmd, shell=True, env=env, capture_output=True, timeout=30, text=True
     )

@@ -28,6 +28,20 @@ Geprueft (``docs/reference/sms_format.md`` §2, §3.4c/d, §6;
 * Kurzform sprachunabhaengig (ADR-0104): jedes Token ist ein Register-Kuerzel,
   ein uebersetztes Kuerzel ist ein Verstoss.
 
+Telegram, Trip (#3573, S3 von Epic #3090)::
+
+    kanal_validator.py --kanal telegram --konfig PFAD
+                       (--text-datei PFAD | --mitschrift PFAD [--user-id U] [--seit ISO])
+                       --lang de|en [--kontext route] [--log-dir DIR]
+
+Ausfuehrlicher Stil: die Bubbles (``--text-datei``: getrennt durch eine Zeile
+``---``; Mitschrift: alle Telegram-Eintraege des Nutzers ab ``--seit``) werden von
+``_telegram_pruefung`` gegen ``telegram_soll`` geprueft (Kurzuebersicht,
+Tabelle der ersten 7 Zeilen, Hinweis, Roh/Einfach, Sprache). Kurzstil
+(``report_config.telegram_style == "kurzform"``): die eine Nachricht ist der
+SMS-Text und wird mit den SMS-Regeln gegen ``sms_soll`` geprueft. Der Aufbau ist
+kontextneutral (``--kontext``); ``vergleich`` folgt mit S4 (#3574).
+
 Exit 0 bestanden, 1 Verstoss, 2 Lade- oder Argumentfehler. Jeder Lauf
 schreibt ``*_kanal_validation.yaml`` ueber ``_validator_log``.
 """
@@ -46,9 +60,12 @@ if str(_HOOKS) not in sys.path:
     sys.path.insert(0, str(_HOOKS))
 
 import _kanal_parser  # noqa: E402
+import _telegram_pruefung  # noqa: E402
 import _validator_log  # noqa: E402
 
 GRENZEN = {"sms": 160, "premium_sms": 153}
+KANAELE = sorted(GRENZEN) + ["telegram"]
+KONTEXTE = ("route", "vergleich")
 #: Obergrenze der Wertlaenge eines Kuerzels (``G45@14(60@16)``, ``TH:H@14+HL``)
 #: fuer den Platznot-Nachweis: fehlt eine Zeile am Listenende, obwohl sie
 #: selbst in dieser Laenge noch passen wuerde, war es keine Kuerzung.
@@ -73,17 +90,31 @@ class _Argumente(argparse.ArgumentParser):
 # --------------------------------------------------------------------------- #
 # Soll
 # --------------------------------------------------------------------------- #
-def lade_soll(pfad: Path) -> list[dict]:
-    import _soll_aus_konfiguration as soll_modul
-
+def _lade_konfig(pfad: Path) -> dict:
     try:
-        daten = json.loads(Path(pfad).read_text(encoding="utf-8"))
+        return json.loads(Path(pfad).read_text(encoding="utf-8"))
     except FileNotFoundError as exc:
         raise Ladefehler(f"Konfiguration nicht gefunden: {pfad}") from exc
     except (OSError, ValueError) as exc:
         raise Ladefehler(f"Konfiguration nicht lesbar ({pfad}): {exc}") from exc
+
+
+def lade_soll(pfad: Path) -> list[dict]:
+    import _soll_aus_konfiguration as soll_modul
+
+    daten = _lade_konfig(pfad)
     try:
         return soll_modul.sms_soll(daten)
+    except ValueError as exc:
+        raise Ladefehler(str(exc)) from exc
+
+
+def lade_telegram_soll(pfad: Path) -> dict:
+    """Telegram-Soll des Trips aus dem rohen Trip-JSON (``ValueError`` -> Exit 2)."""
+    import _soll_aus_konfiguration as soll_modul
+
+    try:
+        return soll_modul.telegram_soll(_lade_konfig(pfad))
     except ValueError as exc:
         raise Ladefehler(str(exc)) from exc
 
@@ -299,6 +330,14 @@ def _zeit(wert: str) -> datetime:
 
 def mitschrift_eintrag(pfad: str, kanal: str, user_id: str | None, seit: str | None) -> dict | None:
     """Juengster Eintrag des Kanals von ``user_id`` ab ``seit`` (oder ``None``)."""
+    treffer = mitschrift_eintraege(pfad, kanal, user_id, seit)
+    return max(treffer, key=lambda e: _zeit(e["zeit"])) if treffer else None
+
+
+def mitschrift_eintraege(pfad: str, kanal: str, user_id: str | None,
+                         seit: str | None) -> list[dict]:
+    """Alle Eintraege des Kanals von ``user_id`` ab ``seit`` in Zeitfolge (bei
+    gleicher Zeit in Dateifolge)."""
     try:
         zeilen = Path(pfad).read_text(encoding="utf-8").splitlines()
     except FileNotFoundError as exc:
@@ -324,9 +363,7 @@ def mitschrift_eintrag(pfad: str, kanal: str, user_id: str | None, seit: str | N
         except ValueError:
             continue
         treffer.append(e)
-    if not treffer:
-        return None
-    return max(treffer, key=lambda e: _zeit(e["zeit"]))
+    return sorted(treffer, key=lambda e: _zeit(e["zeit"]))
 
 
 # --------------------------------------------------------------------------- #
@@ -383,8 +420,8 @@ def _vorab_log_dir(argv: list[str]) -> str | None:
 
 
 def _argumente() -> _Argumente:
-    p = _Argumente(description="Kanal-Validator SMS/Premium-SMS Trip (#3571)")
-    p.add_argument("--kanal", required=True, choices=sorted(GRENZEN))
+    p = _Argumente(description="Kanal-Validator SMS/Premium-SMS/Telegram Trip (#3571, #3573)")
+    p.add_argument("--kanal", required=True, choices=KANAELE)
     p.add_argument("--konfig", required=True, help="rohes Trip-JSON (wie die Go-API es liefert)")
     quelle = p.add_mutually_exclusive_group(required=True)
     quelle.add_argument("--text-datei", help="gesendeter Text")
@@ -392,12 +429,50 @@ def _argumente() -> _Argumente:
     p.add_argument("--user-id", help="nur Eintraege dieses Nutzers (Mitschrift-Modus)")
     p.add_argument("--seit", help="nur Eintraege ab diesem Zeitpunkt (ISO 8601)")
     p.add_argument("--sms-text-datei", help="SMS-Text derselben Sendung (Bezug der Premium-SMS)")
-    p.add_argument("--lang", choices=("de", "en"), help="Konto-Sprache (Kurzform bleibt gleich)")
+    p.add_argument("--lang", choices=("de", "en"),
+                   help="Konto-Sprache (Kurzform bleibt gleich; Telegram ausfuehrlich: Pflicht)")
+    p.add_argument("--kontext", choices=KONTEXTE, default="route",
+                   help="Telegram: route (Trip); vergleich (Orte) folgt mit S4 #3574")
     p.add_argument("--log-dir", help="Ablage des YAML-Logs")
     return p
 
 
+def _telegram_texte(args, kurzform: bool) -> list[str]:
+    """Bubbles (ausfuehrlich) bzw. der eine Text (Kurzstil) des Telegram-Briefings."""
+    if args.mitschrift:
+        eintraege = mitschrift_eintraege(args.mitschrift, "telegram", args.user_id, args.seit)
+        if not eintraege:
+            raise Ladefehler(f"kein telegram-Eintrag in der Mitschrift (Nutzer "
+                             f"{args.user_id!r}, ab {args.seit!r}) -- nichts zu pruefen")
+        texte = [str(e.get("text") or "") for e in eintraege]
+        return texte[-1:] if kurzform else texte
+    text = _lies_text(args.text_datei)
+    return [text] if kurzform else _telegram_pruefung.bubbles_aus_text(text)
+
+
+def pruefe_telegram_kanal(args) -> tuple[list[str], str]:
+    if args.kontext != "route":
+        raise Ladefehler("Kontext 'vergleich' (Orts-Vergleich) folgt mit S4 (#3574)")
+    soll = lade_telegram_soll(Path(args.konfig))
+    kurzform = soll["stil"] == "kurzform"
+    if not kurzform and not args.lang:
+        raise Ladefehler("--lang de|en fehlt: der ausfuehrliche Telegram-Stil wird gegen die "
+                         "Konto-Sprache geprueft")
+    texte = _telegram_texte(args, kurzform)
+    if not any(t.strip() for t in texte):
+        raise Ladefehler("leerer Text -- nichts zu pruefen")
+    if kurzform:
+        # Kurzstil = SMS-Text zur SMS-Liste, in jeder Sprache gleich (#3047 AC-22).
+        return pruefe_struktur(texte[0], lade_soll(Path(args.konfig)), GRENZEN["sms"]), texte[0]
+    fehler, hinweise = _telegram_pruefung.pruefe_telegram(texte, soll, args.lang, args.kontext)
+    for h in hinweise:
+        print(f"HINWEIS: {h}")
+    return fehler, _telegram_pruefung.BUBBLE_TRENNER.join(texte)
+
+
 def pruefe(args) -> tuple[list[str], str]:
+    if args.kanal == "telegram":
+        return pruefe_telegram_kanal(args)
     soll = lade_soll(Path(args.konfig))
     if args.mitschrift:
         eintrag = mitschrift_eintrag(args.mitschrift, args.kanal, args.user_id, args.seit)
@@ -425,6 +500,9 @@ def pruefe(args) -> tuple[list[str], str]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    for strom in (sys.stdout, sys.stderr):  # Meldungen nennen Katalogtexte mit Umlauten
+        if hasattr(strom, "reconfigure"):
+            strom.reconfigure(encoding="utf-8", errors="replace")
     argv = list(sys.argv[1:] if argv is None else argv)
     log_dir = _vorab_log_dir(argv)
     kanal = lang = text = None

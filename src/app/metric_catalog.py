@@ -573,7 +573,7 @@ _METRICS: list[MetricDefinition] = [
         dp_field="precip_type", category="precipitation",
         default_aggregations=("max",),
         compact_label="PT", col_key="precip_type", col_label="PType",
-        providers={"openmeteo": False, "geosphere": True},
+        providers={"openmeteo": True, "geosphere": True},
         default_enabled=False,
         summary_fields={"max": "precip_type_dominant"},
         # Enum type: no numeric delta comparison for alerts

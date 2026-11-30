@@ -6,13 +6,68 @@ Project-own hooks import this module (e.g. ``import hook_utils`` or
 shim loads the real module from the installed agent-os-openspec plugin and
 re-exports all of its public attributes, so both import styles keep working.
 """
-import fcntl as _gz_fcntl
 import importlib.util
 import json
 import os
-import stat as _gz_stat
-import tempfile as _gz_tempfile
-from pathlib import Path as _GzPath
+import sys
+
+
+def _load_from_pin_cache():
+    """Fallback ohne Plugin-Registry (Cloud, #562): Pin-Cache des Projekts.
+
+    Projektordner = drei Ebenen ueber diesem Shim (.claude/hooks/), ersatzweise
+    CLAUDE_PROJECT_DIR. Pin, Pruefung und Abruf liefert .claude/cloud_bootstrap.py
+    (#522); genutzt wird nur ``cache_base()/<cloud_ref>`` nach ``cache_valid``,
+    nie der Zeiger ``current``. Jeder Fehler liefert None (-> ImportError).
+    """
+    _here = os.path.dirname(os.path.abspath(__file__))
+    _boot_path = ""
+    for _proj in (os.path.dirname(os.path.dirname(_here)),
+                  os.environ.get("CLAUDE_PROJECT_DIR", "")):
+        _candidate = os.path.join(_proj, ".claude", "cloud_bootstrap.py") if _proj else ""
+        if _candidate and os.path.isfile(_candidate):
+            _boot_path = _candidate
+            break
+    if not _boot_path:
+        return None
+    _saved_path = list(sys.path)
+    _saved_flag = sys.dont_write_bytecode
+    # Bewusst dauerhaft: `__pycache__` im Cache hiesse fuer cache_valid
+    # "manipuliert", und Geschwister-Module koennen auch spaeter noch lazy
+    # aus dem Cache importiert werden. Nur bei Fehlschlag zurueckgesetzt.
+    sys.dont_write_bytecode = True
+    try:
+        _spec = importlib.util.spec_from_file_location(
+            "_openspec_shim_cloud_bootstrap", _boot_path
+        )
+        _boot = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_boot)
+        # Projekt-eigen: Pin aus dem Projekt lesen, in dem dieser Shim liegt,
+        # nicht aus CLAUDE_PROJECT_DIR (Hook-Tests setzen es auf ein tmp-Verzeichnis).
+        _saved_proj = os.environ.get("CLAUDE_PROJECT_DIR")
+        os.environ["CLAUDE_PROJECT_DIR"] = os.path.dirname(os.path.dirname(_boot_path))
+        try:
+            _ref, _sha = _boot.read_pin()
+        finally:
+            if _saved_proj is None:
+                os.environ.pop("CLAUDE_PROJECT_DIR", None)
+            else:
+                os.environ["CLAUDE_PROJECT_DIR"] = _saved_proj
+        _cache = _boot.cache_base() / _ref
+        if not _boot.cache_valid(_cache, _sha, "hook_utils.py"):
+            _cache = _boot.fetch(_ref, _sha, script="hook_utils.py")
+        _module_path = _boot.resolve_script(_cache, "hook_utils.py")
+        _hooks_dir = str(_module_path.parent)
+        if _hooks_dir not in sys.path:
+            sys.path.insert(0, _hooks_dir)  # Geschwister-Importe (#165)
+        _spec = importlib.util.spec_from_file_location("hook_utils", str(_module_path))
+        _module = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_module)
+        return _module
+    except Exception:
+        sys.path[:] = _saved_path
+        sys.dont_write_bytecode = _saved_flag
+        return None
 
 
 def _resolve_plugin_module():
@@ -34,16 +89,27 @@ def _resolve_plugin_module():
         install_path = ""
 
     if install_path:
-        _module_path = os.path.join(
-            install_path, "core", "hooks", "hook_utils.py"
-        )
+        _hooks_dir = os.path.join(install_path, "core", "hooks")
+        _module_path = os.path.join(_hooks_dir, "hook_utils.py")
         if os.path.isfile(_module_path):
+            # Das Plugin-Modul importiert Geschwister-Module (z.B.
+            # `from hook_utils import ...` in config_loader.py). Ohne den
+            # Hook-Ordner im Suchpfad scheitert der Import mit
+            # ModuleNotFoundError, sobald der Shim geladen wird (#165).
+            if _hooks_dir not in sys.path:
+                sys.path.insert(0, _hooks_dir)
             _spec = importlib.util.spec_from_file_location(
                 "hook_utils", _module_path
             )
             _module = importlib.util.module_from_spec(_spec)
             _spec.loader.exec_module(_module)
             return _module
+
+    # Projekt-eigen: Pin-Cache nur in Cloud-Sitzungen; CI und lokale Laeufe ohne
+    # Plugin bleiben beim bisherigen ImportError (Hook-Suiten skippen dort).
+    _module = _load_from_pin_cache() if os.environ.get("CLAUDE_CODE_REMOTE") == "true" else None
+    if _module is not None:
+        return _module
 
     raise ImportError(
         "agent-os-openspec plugin not installed "
@@ -58,6 +124,13 @@ globals().update(
         if not _name.startswith("__")
     }
 )
+
+
+# Projekt-eigene Importe fuer die Ergaenzungen unten (bei --cloud-gates/--update erhalten).
+import fcntl as _gz_fcntl  # noqa: E402
+import stat as _gz_stat  # noqa: E402
+import tempfile as _gz_tempfile  # noqa: E402
+from pathlib import Path as _GzPath  # noqa: E402
 
 
 # --- Projekt-eigen (#2125): Prod-Versand-Freigabe ---------------------------

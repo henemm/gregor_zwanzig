@@ -20,7 +20,8 @@ if str(REPO / "src") not in sys.path:
     sys.path.insert(0, str(REPO / "src"))
 
 from app.metric_catalog import (  # noqa: E402
-    SMS_FORMAT_MODE_METRIC_IDS, SMS_MULTI_SYMBOLS_BY_METRIC, SMS_SYMBOL_BY_METRIC,
+    _METRICS, SMS_FORMAT_MODE_METRIC_IDS, SMS_MULTI_SYMBOLS_BY_METRIC, SMS_SYMBOL_BY_METRIC,
+    STELLEN_ZWEI_FORMEN, standard_form,
 )
 
 PARSER = REPO / ".claude" / "hooks" / "_kanal_parser.py"
@@ -61,6 +62,31 @@ def test_einfachform_groessen_gleich_produkt():
         f"produkt {sorted(SMS_FORMAT_MODE_METRIC_IDS)}")
 
 
+# --- Telegram-Register (#3573, S3 von Epic #3090) ---------------------------------
+
+
+def test_telegram_kuerzel_gleich_katalog_je_groesse():
+    """Handregister der Telegram-Kuerzel (``compact_label``) gegen den Katalog:
+    gleiche Groessen, gleiche Kuerzel (Kurzuebersicht und Tabellenkopf)."""
+    hand = _parser().TELEGRAM_KUERZEL
+    produkt = {m.id: m.compact_label for m in _METRICS}
+    assert dict(hand) == produkt, (
+        f"Telegram-Register weicht ab:\n hand    {dict(hand)}\n produkt {produkt}")
+
+
+def test_telegram_zwei_formen_gleich_katalog():
+    hand = _parser().TELEGRAM_ZWEI_FORMEN
+    produkt = {m for m, stellen in STELLEN_ZWEI_FORMEN.items() if "telegram" in stellen}
+    assert set(hand) == produkt, f"hand {sorted(hand)} / produkt {sorted(produkt)}"
+
+
+def test_telegram_standard_einfach_gleich_katalog_standard_der_zwei_formen():
+    """Ohne gespeicherte Wahl gilt der Katalog-Standard; Einfach ist er bei ..."""
+    hand = _parser().TELEGRAM_STANDARD_EINFACH
+    produkt = {m for m in _parser().TELEGRAM_ZWEI_FORMEN if standard_form(m) == "simplified"}
+    assert set(hand) == produkt, f"hand {sorted(hand)} / produkt {sorted(produkt)}"
+
+
 def test_parser_importiert_kein_produkt():
     """Ohne diesen Strukturwaechter koennte man die Handtabelle wieder durch
     einen Import ersetzen und die Drift-Tests oben waeren trivial gruen.
@@ -68,3 +94,10 @@ def test_parser_importiert_kein_produkt():
     from tests.helpers.katalog_verarbeitung_scan import scanne_validatoren
     funde = scanne_validatoren([PARSER], REPO)
     assert funde == [], f"_kanal_parser.py importiert Metrik-Wissen aus dem Produkt: {funde}"
+
+
+def test_telegram_tabellenspalten_gleich_kanalgrenze_des_produkts():
+    """Die Tabelle traegt hoechstens ``max_table_cols - 1`` Zeilen (Slot 0 = Zeit)."""
+    from output.renderers.channel_layout import CHANNEL_LIMITS
+
+    assert _parser().TELEGRAM_TABELLEN_SPALTEN == CHANNEL_LIMITS["telegram"]["max_table_cols"] - 1
