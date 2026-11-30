@@ -233,6 +233,21 @@ describe('p5c-1 Verdrahtung: der Reiter (WetterTabInhalt) reicht beim „+“ se
 		const a = await plusTemperatur('route', { id: 't', name: 't', stages: [], ...structuredClone(BESTAND_B) });
 		assert.ok(a.includes('temperature_day_low') && a.includes('temperature_night'), JSON.stringify(a));
 	});
+	test('vergleich_minus_temperatur_nimmt_nur_temperatur_verdrahtet', async () => {
+		const abo = { id: 'o', name: 'o', location_ids: [], display_config: { active_metrics: [{ metric_id: 'wind', aggregation: 'max' }] } };
+		const { u } = await umgebungFuer(tab, { context: 'vergleich', trip: undefined, preset: abo, createMode: false, saveController: undefined, enqueueHubWrite: undefined, onTripUpdate: undefined, onCompareUpdate: undefined, onAnlegeStand: undefined, api });
+		const z = vergleichsKatalogFetch();
+		try {
+			await u.laden();
+		} finally {
+			z();
+		}
+		u.hinzufuegen('temperature');
+		u.hinzufuegen('temperature_day_low');
+		assert.ok(u.stand.auswahl.indexOf('temperature_day_low') === u.stand.auswahl.indexOf('temperature') + 1 && u.stand.auswahl.includes('temperature_day_low'), 'Messaufbau: ' + JSON.stringify(u.stand.auswahl));
+		u.entfernen('temperature');
+		assert.ok(!u.stand.auswahl.includes('temperature') && u.stand.auswahl.includes('temperature_day_low') && u.stand.auswahl.includes('wind'), JSON.stringify(u.stand.auswahl));
+	});
 	test('vergleich_plus_temperatur_ohne_kinder', async () => {
 		const a = await plusTemperatur('vergleich', { id: 'o', name: 'o', location_ids: [], display_config: { active_metrics: [{ metric_id: 'wind', aggregation: 'max' }] } });
 		assert.deepEqual(a, ['wind', 'temperature']);
