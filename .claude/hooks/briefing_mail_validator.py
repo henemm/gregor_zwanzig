@@ -297,6 +297,22 @@ def _column_hours_sum(html: str, *header_names: str, lang: str = "de") -> float 
     return total if found else None
 
 
+def _etappen_zeilen(html: str, *header_names: str, lang: str = "de") -> int:
+    """Zahl der verschiedenen Stunden der Etappentabellen mit dieser Spalte
+    (ohne 'Nacht am Ziel', jede Stunde einmal -- wie ``_column_hours_sum``)."""
+    stunden: set[str] = set()
+    night = _night_table_blocks(html, lang)
+    for block in _hourly_table_blocks(html, lang):
+        headers = _th_tokens(block)
+        if block in night or not any(h in headers for h in header_names):
+            continue
+        for row_html in _ROW_RE.findall(block):
+            cells = _TD_RE.findall(row_html)
+            if len(cells) == len(headers):
+                stunden.add(_strip_tags(cells[0]))
+    return len(stunden)
+
+
 def _night_table_blocks(html: str, lang: str = "de") -> set[str]:
     """Tabellen der 'Nacht am Ziel'-Sektion (#2104): der Renderer stellt den
     Kopf 'Nacht am Ziel' unmittelbar vor Desktop- UND Mobile-Tabelle."""
@@ -398,8 +414,17 @@ def _check_layer_consistency(html: str, lang: str = "de") -> list[str]:
     return errors
 
 
-def _check_metric_plausibility(html: str, lang: str = "de") -> list[str]:
-    """AC-4: Sonne-Pill vs. Σ Sonnenstunden; ‚kein Regen' vs. Regen-Summe."""
+def _check_metric_plausibility(
+    html: str, lang: str = "de", fenster_stunden: int | None = None,
+) -> list[str]:
+    """AC-4: Sonne-Pill vs. Σ Sonnenstunden; ‚kein Regen' vs. Regen-Summe.
+
+    ``fenster_stunden`` (#3091): Stundenzahl des Tagesfensters. Die Pille liest
+    das ganze Fenster, die Etappentabellen nur den Etappenteil davon (der Rest
+    bis zum Fensterende steht in 'Nacht am Ziel', ohne Sonne-Spalte): die
+    Pille darf die Tabellensumme um hoechstens die Fensterstunden OHNE
+    Tabellenzeile ueberschreiten, nie unterschreiten. ``None`` = Pille und
+    Tabellen decken dieselben Stunden (strenge Gleichheit, Altverhalten)."""
     errors: list[str] = []
     for pill in _pills(html):
         m = re.search(r"Sonne\s+(\d+(?:\.\d+)?)h", pill)
@@ -407,18 +432,20 @@ def _check_metric_plausibility(html: str, lang: str = "de") -> list[str]:
             continue
         pill_min = round(float(m.group(1)) * 60)
         sun_h = _column_hours_sum(html, "Sonne", "Sun", lang=lang)
+        zeilen = _etappen_zeilen(html, "Sonne", "Sun", lang=lang)
+        rest_min = 0 if fenster_stunden is None else max(0, fenster_stunden - zeilen) * 60
         if sun_h is None:
             # Emoji-Modus (#1432): keine 'X h'-Zahlen — statt (wie früher)
             # blind zu überspringen, greift die Obergrenzen-Prüfung: mehr
             # Sonnenminuten als sonnenfähige Stundenzeilen kann es nicht geben.
             cap = _sun_capacity_minutes(html, "Sonne", "Sun", lang=lang)
-            if cap is not None and pill_min > cap + _SONNE_TOL_MIN:
+            if cap is not None and pill_min > cap + rest_min + _SONNE_TOL_MIN:
                 errors.append(
                     f"FULL: Sonne-Widerspruch (Emoji-Modus) — Pill {pill_min} "
                     f"min > Obergrenze {cap:.0f} min der Sonne-Spalte"
                 )
             continue
-        if abs(pill_min - sun_h * 60) > _SONNE_TOL_MIN:
+        if not (sun_h * 60 - _SONNE_TOL_MIN <= pill_min <= sun_h * 60 + rest_min + _SONNE_TOL_MIN):
             errors.append(
                 f"FULL: Sonne-Widerspruch — Pill {pill_min} min vs. Tabelle "
                 f"{sun_h * 60:.0f} min (> {_SONNE_TOL_MIN})"
@@ -556,7 +583,8 @@ def _check_rendered(html: str, daten_erwartet: bool = True,
 # --------------------------------------------------------------------------- #
 def _validate_full(
     msg: Message, lang: str = "de", erwartet: tuple[bool, bool] = (True, False),
-    band: tuple[int, int] | None = (6, 22),
+    band: tuple[int, int] | None = (4, 22),
+    fenster_stunden: int | None = 16,
 ) -> tuple[bool, list[str]]:
     """``erwartet`` = (Stundentabelle, Ausblick) laut Soll (#3047 F002);
     ``band`` = erlaubte Stunden (#3047 B-L5: mit ``--konfig`` aus Tagesfenster
@@ -588,7 +616,7 @@ def _validate_full(
         # AC-1 (kann RenderUnavailable werfen)
         errors.extend(_check_rendered(html, stunden_erwartet, ausblick_tag))
         errors.extend(_check_layer_consistency(html, lang))   # AC-3
-        errors.extend(_check_metric_plausibility(html, lang))  # AC-4
+        errors.extend(_check_metric_plausibility(html, lang, fenster_stunden))  # AC-4
 
     if not (msg["Subject"] or "").strip():
         errors.append("FULL: Subject ist leer")
@@ -596,7 +624,7 @@ def _validate_full(
     return len(errors) == 0, errors
 
 
-def _check_plausibility(html: str, lang: str = "de", band: tuple[int, int] | None = (6, 22)) -> list[str]:
+def _check_plausibility(html: str, lang: str = "de", band: tuple[int, int] | None = (4, 22)) -> list[str]:
     """Selbst-Konsistenz der Werte (weit kalibriert gegen False-Positives)."""
     errors: list[str] = []
     ranges = _TEMP_RANGE_RE.findall(html)
@@ -1379,8 +1407,14 @@ def validate_message(
 
     mail_format = msg["X-GZ-Format"]
     if mail_format == "full":
-        band = _soll_report(msg, soll)["stundenband"] if soll and soll.get("kontext") == "trip" else (6, 22)
-        ok, errors = _validate_full(msg, lang, _tabellen_erwartet(msg, soll), band)
+        if soll and soll.get("kontext") == "trip":
+            report = _soll_report(msg, soll)
+            band = report["stundenband"]
+            fenster = report["tagesfenster"]
+            stunden = (fenster[1] - fenster[0] + 1) if fenster[0] <= fenster[1] else 24 - fenster[0] + fenster[1] + 1
+        else:  # ohne Konfig: Vorgabe-Tagesfenster 04-19 (ADR-0035)
+            band, stunden = (4, 22), 16
+        ok, errors = _validate_full(msg, lang, _tabellen_erwartet(msg, soll), band, stunden)
     elif mail_format == "compact":
         ueberblick = soll is None or soll.get("kontext") != "trip" or _soll_report(msg, soll)["ueberblick"]
         ok, errors = _validate_compact(msg, max_bytes, lang, ueberblick)

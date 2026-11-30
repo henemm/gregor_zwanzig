@@ -250,14 +250,15 @@ _AMPEL_FELDER = {"wind": "wind10m_kmh", "gust": "gust_kmh", "precipitation": "pr
 
 def _ampel_rohwerte() -> list[str]:
     """#3237: Pruefdaten ``--ampel-werte`` -- Rohwert je Ampel-Groesse und
-    Stunde der Etappen-Stundentabelle (08-12) aus derselben Fixture, aus der
+    Stunde der Etappen-Stundentabelle (04-12: Tagesfenster-Start bis Etappenende,
+    #3091/ADR-0035) aus derselben Fixture, aus der
     ``_trip_eml`` die Mail baut. Die Mail selbst zeigt bei Einfach keine Zahl
     (HTML Ampelpunkt, Klartext Wortstufe seit Spec #3122 Nr. 4); ohne
     Rohwert meldet der Validator die Farbe als nicht pruefbar."""
     from tests.tdd import _einstellung_auslieferung_fixtures as fx
 
     dps = {dp.ts: dp for dp in fx.segment().timeseries.data}  # naive UTC
-    stunden = [dps[fx._local_to_utc(fx.DAY, h).replace(tzinfo=None)] for h in range(8, 13)]
+    stunden = [dps[fx._local_to_utc(fx.DAY, h).replace(tzinfo=None)] for h in range(4, 13)]
     return ["--ampel-werte", json.dumps({g: {"1": [getattr(dp, feld) for dp in stunden]}
                                          for g, feld in _AMPEL_FELDER.items()})]
 
@@ -2038,10 +2039,10 @@ def test_r7b_trip_ampelfarbe_folgt_den_grenzen(monkeypatch, tmp_path):
     code, text = _lauf(tmp_path, TRIP, eml, "--konfig", konfig, *werte)
     assert code == 0, text
     code, text = _lauf(tmp_path, TRIP, eml, "--konfig", konfig)
-    assert code == 1 and "SOLL: Ampelfarbe Etappen-Stundentabelle (HTML) 08:00 'Gust': kein Vergleichswert" in text, text
+    assert code == 1 and "SOLL: Ampelfarbe Etappen-Stundentabelle (HTML) 04:00 'Gust': kein Vergleichswert" in text, text
     falsch = _aendere(eml, html=lambda h: h.replace("background:#15803d;", "background:#a8104a;"))
     code, text = _lauf(tmp_path, TRIP, falsch, "--konfig", konfig, *werte)
-    assert code == 1 and "SOLL: Ampelfarbe Etappen-Stundentabelle (HTML) 08:00 'Gust': red statt green" in text, text
+    assert code == 1 and "SOLL: Ampelfarbe Etappen-Stundentabelle (HTML) 04:00 'Gust': red statt green" in text, text
     code, text = _lauf(tmp_path, TRIP, eml, "--konfig", _konfig(tmp_path, "amp2", _trip_ampel_daten(False)), *werte)
     assert code == 1 and "'Gust': green statt orange" in text, text
 
@@ -2068,9 +2069,10 @@ def _trip_fruehstart(start: str | None) -> dict:
 
 
 def test_r7b_trip_etappenstart_vor_sechs_besteht(monkeypatch, tmp_path):
-    """Punkt 2: Etappenstart 04:30 -> die Stundentabelle beginnt um 04. Mit
-    ``--konfig`` (Start 04:30) besteht die echte Mail; ohne gespeicherten
-    Start (Vorgabe 08:00, Fenster 06-20) ist 04 ausserhalb."""
+    """#3091/ADR-0035-Nachtrag: Etappenstart 04:30 vor dem Tagesfenster 06-20 ->
+    die Stundentabelle beginnt am FENSTERSTART (06), nicht an der Gehzeit (04);
+    ein frueherer Etappenstart weitet das Band nicht. Mit ``--konfig`` besteht
+    die echte Mail; gegen ein spaeteres Fenster (08-20) ist 06 ausserhalb."""
     from datetime import timedelta
 
     from tests.tdd import _einstellung_auslieferung_fixtures as fx
@@ -2080,8 +2082,10 @@ def test_r7b_trip_etappenstart_vor_sechs_besteht(monkeypatch, tmp_path):
     eml = _trip_eml(monkeypatch, daten)
     code, text = _lauf(tmp_path, TRIP, eml, "--konfig", _konfig(tmp_path, "fs", daten))
     assert code == 0, text
-    code, text = _lauf(tmp_path, TRIP, eml, "--konfig", _konfig(tmp_path, "fs2", _trip_fruehstart(None)))
-    assert code == 1 and "FULL: Stunde 04 ausserhalb Tagesfenster 06–22" in text, text
+    spaeter = _trip_fruehstart("04:30")
+    spaeter["report_config"].update(day_window_start_hour=8)
+    code, text = _lauf(tmp_path, TRIP, eml, "--konfig", _konfig(tmp_path, "fs2", spaeter))
+    assert code == 1 and "FULL: Stunde 06 ausserhalb Tagesfenster 08–22" in text, text
 
 
 @pytest.mark.parametrize("lang", ["de", "en"])
