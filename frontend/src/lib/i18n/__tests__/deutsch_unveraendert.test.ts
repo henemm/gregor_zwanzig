@@ -562,6 +562,7 @@ const NEU_IN_FOLGEPAKETEN = [
 	'wetter.erklaer.gewitter_nie',
 	'wetter.erklaer.nie',
 	'wetter.erklaer.vorbote',
+	'wetter.erklaer.vorbote_anzeige',
 	'wetter.erklaer.anzeige',
 	'wetter.erklaer.ohne_grenze',
 	'wetter.gewitter.mittel',

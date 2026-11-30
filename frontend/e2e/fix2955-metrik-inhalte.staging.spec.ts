@@ -67,7 +67,7 @@ for (const kind of HUB_KINDS) {
 					const zeile = reiter.getByTestId(WT.zeile(id));
 					await expect(zeile, `AC-1: Zeile ${id} fehlt`).toBeVisible();
 					await expect(zeile, `AC-1 ${id}: Untertitel`).toContainText(w['wetter.untertitel.vorbote']);
-					await expect(zeile.getByTestId(WT.erklaersatz(id)), `AC-1 ${id}: Erklärung`).toHaveText(w['wetter.erklaer.vorbote']);
+					await expect(zeile.getByTestId(WT.erklaersatz(id)), `AC-1 ${id}: Erklärung`).toHaveText(w[id === 'pressure' ? 'wetter.erklaer.vorbote_anzeige' : 'wetter.erklaer.vorbote']);
 					await expect(zeile.getByTestId(WT.alarmAb(id)), `AC-1 ${id}: rechts`).toHaveText(w['wetter.alarm_ab.vorbote']);
 				}
 				const wolken = reiter.getByTestId(WT.zeile('cloud_low'));
