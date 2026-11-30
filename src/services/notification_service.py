@@ -1613,6 +1613,57 @@ class NotificationService:
             allclear_channels=allclear_channels,
         )
 
+    def _send_compare_email(
+        self, *, subject: str, html_body: str, text_body: str, recipients: list[str],
+        compare_hourly_enabled: bool, mail_sink: Optional[object],
+    ) -> None:
+        """Mail-Zweig von `send_compare_report` (#3260); wirft bei Fehlschlag.
+
+        Issue #3059: leeres HTML = Kompakt-Mail der Orte (Signal wie beim
+        Trip, `_send_email`): ein einzelner Textteil, `X-GZ-Format: compact`.
+        """
+        kompakt = not html_body
+        if mail_sink is not None:
+            # Issue #3059: Kompakt reicht das Format an Sinks, die es
+            # annehmen; ohne Klartext-Parameter traegt `body` den Text.
+            extra = {"mail_format": "compact"} if kompakt and _sink_accepts_keyword(
+                mail_sink, "mail_format") else {}
+            # Issue #1356 (C3-75): Klartext nur an Sinks, die ihn annehmen.
+            if _sink_accepts_plain_body(mail_sink):
+                mail_sink(subject=subject, body=html_body, plain_body=text_body, **extra)
+            else:
+                mail_sink(subject=subject, body=text_body if kompakt else html_body, **extra)
+        elif kompakt:
+            from output.channels.email import EmailOutput as _EmailOutput
+
+            _EmailOutput(self._settings).send(
+                subject,
+                text_body,
+                html=False,
+                to=recipients,
+                mail_type="compare",
+                mail_format="compact",
+                lang=self._lang,
+            )
+        else:
+            # Laufzeit-Aufloesung (kein Modul-Level-Alias): der
+            # Compare-Versandpfad wird ueber `output.channels.email`
+            # instrumentiert (#1124-Marker-Nachweis).
+            from output.channels.email import EmailOutput as _EmailOutput
+
+            _EmailOutput(self._settings).send(
+                subject,
+                html_body,
+                plain_text_body=text_body,
+                to=recipients,
+                compare_hourly_enabled=compare_hourly_enabled,
+                mail_type="compare",  # Issue #1124: X-GZ-Mail-Type
+                # X-GZ-Lang = Sprache des INHALTS: seit #2672 rendert
+                # scheduler_dispatch_service den Ortsvergleich in derselben
+                # Sprache, mit der dieser Dienst gebaut wurde.
+                lang=self._lang,
+            )
+
     # TODO(#1207): wird durch den Versand-Orchestrator generalisiert
     def send_compare_report(
         self,
@@ -1646,14 +1697,12 @@ class NotificationService:
         Belt-and-Suspenders nochmals geprueft.
 
         Fail-soft je Kanal (AC-5): Telegram-/SMS-Fehler werden geloggt, reissen
-        aber die anderen Kanaele nicht mit. Der E-Mail-Pfad propagiert Fehler
-        unveraendert — wie der bisherige Compare-Versand
-        (`EmailOutput(settings).send(...)` in `scheduler_dispatch_service`),
-        damit ein SMTP-Ausfall weiterhin als Fehler des Preset-Versands
-        sichtbar bleibt. `send_trip_report` entscheidet das seit #1662 NICHT
-        mehr ueber die Kanalreihenfolge, sondern ueber die Zustellbilanz; der
-        Ortsvergleich hat bis heute keinen Nachhol-Mechanismus und bleibt
-        deshalb bewusst beim Bestandsverhalten.
+        aber die anderen Kanaele nicht mit. Zustellbilanz wie `send_trip_report`
+        (#1662, hier #3260): ein Mail-Fehler wird festgehalten (`email` in
+        `failed_channels`, Code `email_send_failed`), die uebrigen Kanaele
+        laufen weiter. Nur wenn KEIN Kanal zugestellt hat, wird die
+        Original-Ausnahme der Mail geworfen (Fehlerpfad samt Nachhol-Vermerk
+        beim Aufrufer). Telegram-`OutputConfigError` wird immer durchgereicht.
 
         `mail_sink`/`sms_sink`/`telegram_sink`: deterministische Transport-Naht
         (Vorbild `send_multi_location_official_alert`) — kein Netz, kein SMTP.
@@ -1665,51 +1714,20 @@ class NotificationService:
         blocked_reason_codes: dict[str, str] = {}
         failed_channels: list[str] = []  # Issue #2275
 
-        # Issue #3059: leeres HTML = Kompakt-Mail der Orte (Signal wie beim
-        # Trip, `_send_email`): ein einzelner Textteil, `X-GZ-Format: compact`.
-        kompakt = not html_body
+        email_error: Optional[Exception] = None
         if "email" in effective_channels:
-            if mail_sink is not None:
-                # Issue #3059: Kompakt reicht das Format an Sinks, die es
-                # annehmen; ohne Klartext-Parameter traegt `body` den Text.
-                extra = {"mail_format": "compact"} if kompakt and _sink_accepts_keyword(
-                    mail_sink, "mail_format") else {}
-                # Issue #1356 (C3-75): Klartext nur an Sinks, die ihn annehmen.
-                if _sink_accepts_plain_body(mail_sink):
-                    mail_sink(subject=subject, body=html_body, plain_body=text_body, **extra)
-                else:
-                    mail_sink(subject=subject, body=text_body if kompakt else html_body, **extra)
-            elif kompakt:
-                from output.channels.email import EmailOutput as _EmailOutput
-
-                _EmailOutput(self._settings).send(
-                    subject,
-                    text_body,
-                    html=False,
-                    to=recipients,
-                    mail_type="compare",
-                    mail_format="compact",
-                    lang=self._lang,
+            try:
+                self._send_compare_email(
+                    subject=subject, html_body=html_body, text_body=text_body,
+                    recipients=recipients, compare_hourly_enabled=compare_hourly_enabled,
+                    mail_sink=mail_sink,
                 )
-            else:
-                # Laufzeit-Aufloesung (kein Modul-Level-Alias): der
-                # Compare-Versandpfad wird ueber `output.channels.email`
-                # instrumentiert (#1124-Marker-Nachweis).
-                from output.channels.email import EmailOutput as _EmailOutput
-
-                _EmailOutput(self._settings).send(
-                    subject,
-                    html_body,
-                    plain_text_body=text_body,
-                    to=recipients,
-                    compare_hourly_enabled=compare_hourly_enabled,
-                    mail_type="compare",  # Issue #1124: X-GZ-Mail-Type
-                    # X-GZ-Lang = Sprache des INHALTS: seit #2672 rendert
-                    # scheduler_dispatch_service den Ortsvergleich in derselben
-                    # Sprache, mit der dieser Dienst gebaut wurde.
-                    lang=self._lang,
-                )
-            sent_channels.append("email")
+                sent_channels.append("email")
+            except Exception as e:  # noqa: BLE001 -- Zustellbilanz (#3260)
+                email_error = e
+                failed_channels.append("email")
+                blocked_reason_codes.setdefault("email", "email_send_failed")
+                logger.error(f"Compare report email failed for {subject!r}: {e}")
 
         if "telegram" in effective_channels and self._settings.can_send_telegram():
             try:
@@ -1772,6 +1790,10 @@ class NotificationService:
                     failed_channels.append("premium_sms")
                     logger.error(f"Compare report premium_sms failed for {subject!r}: {e}")
 
+        if email_error is not None and not sent_channels:
+            # Issue #3260: nichts zugestellt -> Original-Ausnahme wie bisher
+            # (Fehlerpfad samt Nachhol-Vermerk beim Aufrufer, feat_2587).
+            raise email_error
         return NotificationResult(
             sent=bool(sent_channels), sent_channels=sent_channels,
             # Issue #2280: Paritaet zum Trip — kein wirksamer Kanal.
