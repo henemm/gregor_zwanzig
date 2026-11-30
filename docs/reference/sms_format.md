@@ -1,10 +1,10 @@
 ---
 entity_id: sms_format
 type: reference
-version: "2.52"
+version: "2.53"
 status: active
 created: 2025-12-27
-updated: 2026-11-20
+updated: 2026-11-29
 tags: [sms, compact, tokens, single-source-of-truth]
 ---
 
@@ -249,7 +249,7 @@ Levels für `TH`/`TH+`:
   - „Verschieden“ heißt: der **angezeigte** (gerundete) Wert unterscheidet sich. Sind erster und schlimmster Wert nach dem Runden gleich, entfällt die Klammer bewusst, z. B. Böen 35.1 um 8 und 35.4 um 10 Uhr ⇒ `G35@8` statt `G35@8(35@10)` (Issue #2792 S1c-4b).
   - Dieselbe Regel gilt für Premium-SMS, den 3-Tages-Ausblick und die Mail-Kachel (`app.ampel.schlimmster_index`).
 - Ist keine Stunde gelb oder schlechter, bleibt es bei der Null-Form (`R-`, `TH:-`, …).
-- Die Ampel-Hervorhebung gilt für `R`, `PR`, `W`, `G`, `UV`, `TH:`/`TH+:` sowie `L`/`D`/`FL`/`FD` (Temperatur, s. unten), seit #2799 S7a2 auch für `CT`, `CL`, `DP` und `SU` (§3.2a), seit #2799 S7a3a auch für `SD` (§3.6, Regel C). Für `HU` gilt die feste Grenze 90 % (§3.2a). `CP`, `CM`, `CH` haben keinen Ampel-Leser (§3.2a).
+- Die Ampel-Hervorhebung gilt für `R`, `PR`, `W`, `G`, `UV`, `TH:`/`TH+:` sowie `L`/`D`/`FL`/`FD` (Temperatur, s. unten), seit #2799 S7a2 auch für `CT`, `CL`, `DP` und `SU` (§3.2a), seit #2799 S7a3a auch für `SD` (§3.6, Regel C). `N` (Nacht-Tiefsttemperatur) hat seit #2799 S7a3b eine Ampel (Mail-Pille), steht aber **immer mit Zahl** (`N4`, `N-3`), bei jeder Stufe: keine Null-Form `N-` bei Grün, keine Stundenmarke `@h` (der Nachtwert hat keine Stunde; PO-Entscheid 2026-11-29). Für `HU` gilt die feste Grenze 90 % (§3.2a). `CP`, `CM`, `CH` haben keinen Ampel-Leser (§3.2a).
 - `render_compare_sms` (Orte) schreibt seit v2.47 (#3172, ADR-0125) dieselbe Token-Zeile und liest dafür die Abo-Ampel des Orte-Abos; die Hervorhebung gilt dort genauso (§5b). Bis v2.46 hatte die Orte-SMS keinen Hervorhebungsleser.
 - `sms_threshold` und die früheren Standardwerte (`DEFAULTS`) wirken **nicht mehr**. Die Werte bleiben gespeichert, werden aber nicht ausgewertet (E1).
 - Die Mail-Erwähnungen nutzen dasselbe Prädikat „gelb oder schlechter“, damit Mail und Kurzkanal bei jedem Wert gleich entscheiden.
@@ -939,6 +939,7 @@ Implementationen, die SMS-Text und E-Mail-Subject getrennt erzeugen, sind als **
 | 2.50 | 2026-11-28 | **Vorbelegung der Alarm-Schwelle je Kanal (Issue #2801, [ADR-0131](../adr/0131-alarm-schwelle-vorbelegung-je-kanal.md)).** Ohne gesetzten Wert gilt für die SMS die Schwelle „mittel“ (`MODERATE`), für die Premium-SMS „hoch“ (`HIGH`), für E-Mail und Telegram weiter „gering“. Folge für das Trip-Briefing: die niedrigste amtliche Warnstufe im SMS-Text folgt der SMS-Schwelle (ADR-0046), ohne gesetzten Wert fehlen Warnungen der Stufe gering in SMS und Premium-SMS. Ein gesetzter Wert (auch „gering“) gilt unverändert. Die Premium-SMS bekommt endgültig den SMS-Inhalt (153 Zeichen). |
 | 2.51 | 2026-11-28 | **§3.2/§3.2a: `CT`, `CL`, `DP`, `SU` folgen der Profil-Ampel (Issue #2799 S7a2).** Wert erst ab Gelb, sonst Null-Form (`DP-`, `SU-`, `CT-`, `CL-`); `CT`/`CL` in Einfach-Form mit der ersten gelben Stunde (`CT:SCT@10`, `CT:SCT@10(OVC@14)`), `DP` mit Spitze (`DP17@4(19@10)`), `SU` als Tageswert ohne Stunde (`SU0`). Bewusste Änderung gegenüber `SU8`/`DP19@14` (Kanal-Parität, ADR-0095). Gilt für SMS, Premium-SMS und Orte-SMS. Spec: `docs/specs/modules/feat_2799_s7a2_ampel_aktivierung.md`. |
 | 2.52 | 2026-11-28 | **§3.6: `SD` folgt der Profil-Ampel, Regel C (Issue #2799 S7a3a).** Wert, wenn die Vorlage für die Schneehöhe keine Grenze hat oder die Stufe gelb oder schlechter ist, sonst Null-Form `SD-`; kein `@h`. Beispiele `SD25` (Skitouren 25 cm), `SD-` (Skitouren 60 cm), `SD80` (Allgemein 80 cm). Bewusste Änderung unter Skitouren/Wintersport (vorher immer der Wert, Kanal-Parität ADR-0095); übrige Vorlagen unverändert. Gilt für SMS, Premium-SMS und Orte-SMS. Spec: `docs/specs/modules/feat_2799_s7a3a_schneehoehe.md`. |
+| 2.53 | 2026-11-29 | **`N` bleibt immer mit Zahl (Issue #2799 S7a3b).** Die Nacht-Tiefsttemperatur ist jetzt Ampel-Metrik (Pille „Nacht“ in der Abendmail); in SMS und Premium-SMS steht `N` weiter bei jeder Stufe mit Zahl (`N5`, `N-1`, `N-4`, `N-20`), ohne Null-Form `N-` bei Grün und ohne `@h`. Datenlücke unverändert. Text der SMS unverändert. Spec: `docs/specs/modules/feat_2799_s7a3b_nacht.md`. |
 | 2.41 | 2026-11-16 | §6: Orts-Überlauf im Ortsvergleich — ein Ort mit amtlicher Warnung fällt nie in ` +k Orte`, er bleibt mit Marker sichtbar; zuerst werden die Zellen aller gezeigten Orte vom Listenende gekürzt (gleiches Budget je Ort), dann entfallen Orte ohne Warnung (#3047 Runde 7, AC-23). |
 | 2.53 | 2026-11-29 | **§3.4h: Anzeige-Rundung im Alarm-Token und Puffer an der Schwelle (Issue #3556, ADR-0106 Nachtrag D5).** Die Zahl im Farbpaar-Token folgt der Anzeige-Rundung der Metrik (`get_decimals`): Niederschlag `R4.6->5.4:Y>O` statt `R5->5`, Punkt-Dezimal auch in DE. Verschärfung und Entwarnung entstehen erst jenseits Schwelle ± Puffer; gleich gerundete Von-/Bis-Werte erzeugen keinen Alarm mehr. Die Stundenzeilen-Überschrift und das DE-Komma gelten nur im Alarm-Pfad (E-Mail, Telegram), nicht im SMS-Token. Keine Änderung am Zeichenbudget (Alarm 140, Premium-SMS 153). Spec: `docs/specs/modules/fix_3556_alarm_schwellen_puffer.md`. |
 
