@@ -34,6 +34,21 @@
             "type": "command",
             "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/hooks/renderer_mail_gate.py\" ]; then python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/renderer_mail_gate.py\"; fi",
             "timeout": 60
+          },
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" ]; then [ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" secrets_guard.py; fi",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" ]; then [ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" mention_guard.py; fi",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" ]; then [ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" bash_gate.py; fi",
+            "timeout": 325
           }
         ]
       },
@@ -116,6 +131,71 @@
             "timeout": 45
           }
         ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" ]; then [ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" session_singleton_guard.py guard; fi",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" ]; then [ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" secret_egress_guard.py; fi",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" ]; then [ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" worktree_write_guard.py; fi",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" ]; then [ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" claude_md_protection.py; fi",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" ]; then [ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" edit_gate.py; fi",
+            "timeout": 35
+          },
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" ]; then [ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" tdd_enforcement.py; fi",
+            "timeout": 35
+          },
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" ]; then [ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" post_implementation_gate.py; fi",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" ]; then [ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" secrets_guard.py; fi",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" ]; then [ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" skill_gate.py; fi",
+            "timeout": 30
+          }
+        ]
       }
     ],
     "SessionStart": [
@@ -124,6 +204,16 @@
           {
             "type": "command",
             "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/hooks/mq_check_messages.py\" ]; then python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/mq_check_messages.py\"; fi"
+          },
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" ]; then [ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" session_singleton_guard.py register; fi",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" ]; then [ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" session_banner.py; fi",
+            "timeout": 35
           }
         ]
       }
@@ -140,6 +230,11 @@
             "type": "command",
             "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/hooks/prod_send_release.py\" ]; then python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/prod_send_release.py\"; fi",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" ]; then [ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" phase_listener.py; fi",
+            "timeout": 30
           }
         ]
       }
@@ -161,6 +256,16 @@
             "type": "command",
             "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/hooks/terminology_gate.py\" ]; then python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/terminology_gate.py\"; fi",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" ]; then [ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" footer_gate.py; fi",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" ]; then [ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" klartext_gate.py; fi",
+            "timeout": 30
           }
         ]
       }
@@ -173,6 +278,64 @@
             "type": "command",
             "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/hooks/secret_output_gate.py\" ]; then python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/secret_output_gate.py\"; fi",
             "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" ]; then [ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" post_bash.py; fi",
+            "timeout": 55
+          },
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" ]; then [ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" process_watchdog.py hook; fi",
+            "timeout": 40
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" ]; then [ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" edit_verify.py; fi",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" ]; then [ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" post_bash.py; fi",
+            "timeout": 55
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" ]; then [ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" herdr_bridge.py plan-pane-close; fi",
+            "timeout": 27
+          },
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" ]; then [ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" session_singleton_guard.py cleanup; fi",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" ]; then [ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/cloud_bootstrap.py\" process_watchdog.py end; fi",
+            "timeout": 40
           }
         ]
       }

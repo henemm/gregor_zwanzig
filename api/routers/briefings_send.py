@@ -117,6 +117,8 @@ def _send_vergleich(entity_id: str, user_id: str, channel: str | None = None):
     return {
         "status": outcome, "kind": "vergleich", "id": entity_id, "sent": outcome == "ok",
         "sent_channels": result.get("sent_channels", []),
+        # Issue #3260: Teilerfolg -- gescheiterte Kanaele (z. B. Mail) melden.
+        **({"failed_channels": result["failed_channels"]} if result.get("failed_channels") else {}),
         **({"fehlende_orte": fehlende} if fehlende else {}),
     }
 
