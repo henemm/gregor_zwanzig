@@ -123,6 +123,7 @@ WOLKE = ("zahl", "symbol")
 RICHTUNG = ("zahl", "kompass")
 TEMP = ("zahl", "zahl")
 GEW_WORT = ("wort", "wort")
+GEW_AMPEL = ("ampelpunkt", "ampelpunkt")  # #3515: HTML in Roh und Einfach Ampelpunkt
 
 
 def _zeile(ampel, wolke, sonne, richtung, gewitter) -> dict:
@@ -133,7 +134,7 @@ def _zeile(ampel, wolke, sonne, richtung, gewitter) -> dict:
 
 #: (Flaeche, Stelle, Ausgabe) -> {Metrik: (Form Roh, Form Einfach)}
 SOLL: dict[tuple[str, str, str], dict] = {
-    ("trip", "email", "html"): _zeile(A4, WOLKE, WOLKE, RICHTUNG, ("wort", "ampelpunkt")),
+    ("trip", "email", "html"): _zeile(A4, WOLKE, WOLKE, RICHTUNG, GEW_AMPEL),
     ("trip", "email", "text"): _zeile(W4, WOLKE, WOLKE, RICHTUNG, GEW_WORT),
     # #2799 S7a2: die Telegram-Kurzuebersicht zeigt Sonnenstunden als Tageswert
     # (Tagessumme, Katalog: Tageswert Einfach = Wort) wie das Orte-Telegram.
@@ -142,7 +143,7 @@ SOLL: dict[tuple[str, str, str], dict] = {
     ("trip", "outlook", "text"): _zeile(W4, WOLKE, W4, RICHTUNG, GEW_WORT),
     ("trip", "outlook", "telegram"): _zeile(W4, WOLKE, W4, RICHTUNG, GEW_WORT),
     ("trip", "outlook", "ascii"): _zeile(W4, ("zahl", "wort"), W4, RICHTUNG, GEW_WORT),
-    ("orte", "email", "html"): _zeile(A4, WOLKE, W4, OHNE_WERT, ("wort", "ampelpunkt")),
+    ("orte", "email", "html"): _zeile(A4, WOLKE, W4, OHNE_WERT, GEW_AMPEL),
     ("orte", "email", "text"): _zeile(W4, WOLKE, W4, OHNE_WERT, GEW_WORT),
     ("orte", "telegram", "text"): _zeile(W4, WOLKE, W4, OHNE_WERT, GEW_WORT),
     ("orte", "hourly", "html"): _zeile(A4, WOLKE, GESPERRT, ("kompass", "kompass"), GEW_WORT),

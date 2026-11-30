@@ -52,3 +52,10 @@ Gewitter zeigt in der HTML-Mail bei **Roh** das Stufenwort (z. B. „mittel · C
 **Dependencies:** Mail-Validatoren erwarten bereits den Punkt; Ausnahmen fallen weg. Modus-Matrix-Test vor Renderer-Commit grün.
 
 **Open Questions:** keine – Soll durch PO-Freigabe gedeckt (feat_3122 Teil A Nr. 4, #3260 T1). Wegfall des Signal-/Hagel-Textzusatzes in Roh-HTML ist Folge der Tabelle (Einfach zeigt ihn heute schon nicht); Hagel bleibt als Doppelring.
+
+## Befunde aus TDD RED (Bau-Sitzung, 30.11.)
+
+- **Alarm-Mail bleibt unverändert.** `src/output/renderers/alert/hours.py:format_cell` nutzt dieselbe Zelle (`fmt_val`). Die freigegebene Tabelle `feat_3122_was_steht_wo` (Zeile 34) sagt: „Alarme steuert die Tabelle nicht (ADR-0124 Nr. 11)“. Der Fix darf die Alarm-HTML-Gewitterzeile nicht ändern, `tests/tdd/test_2784_skalenwoerter_lang.py` bleibt unverändert grün.
+- **Orte-Stundentabelle bleibt Wort** (Stelle `hourly`): `tests/tdd/test_hail_compare_fmt_thunder_and_hour_table.py:148` bleibt unverändert grün.
+- **Bestandstests, die das Roh-HTML-Wort der Briefing-/Vergleichstabelle festschreiben** und nach dem Fix auf das neue Soll umgestellt werden: `tests/unit/test_briefing_html_sprache.py:108`, `tests/tdd/test_einstellung_gleich_mail_orte.py:941` (Golden), `tests/tdd/test_thunder_origin_trip_hour_table.py:460`, `tests/tdd/test_thunder_origin_compare.py` (132–312, Herkunft weiter im Text prüfen), `tests/unit/test_compare_mail_metric_format_from_register.py:345`, `tests/test_vergleichs_mail_zweisprachig.py:302,320`.
+- Ampelpunkt-Merkmal in Tests: `border-radius:50%;background:`; Hagel-Doppelring `0 0 0 6px`.
