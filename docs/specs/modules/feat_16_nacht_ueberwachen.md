@@ -3,7 +3,7 @@ entity_id: feat_16_nacht_ueberwachen
 type: module
 created: 2026-11-30
 updated: 2026-11-30
-status: draft
+status: approved
 version: "1.0"
 workflow: feat-16-nacht-ueberwachen
 tags: [trip, etappen, gewitter, nacht, ruhezeit, alarm, kanal-paritaet, i18n, zelt-biwak]
@@ -13,7 +13,7 @@ tags: [trip, etappen, gewitter, nacht, ruhezeit, alarm, kanal-paritaet, i18n, ze
 
 ## Approval
 
-- [ ] Approved
+- [x] Approved (PO-Freigabe 2026-11-30 über Haupt-Sitzung: Häkchen je Etappe, Standard aus; Warnung darf Ruhezeit durchbrechen; Radar nachts als Folge-Ticket #3607)
 
 ## Purpose
 
@@ -35,7 +35,9 @@ Grundlagen: Issue #16, ADR-0095 und #1701 (Kanal-Parität, Alarme erreichen alle
 8. **Ortsvergleich unberührt.** Er hat weder Etappen noch Übernachtung. Die Checkbox sitzt im Etappen-Reiter (nur Trip), es gibt kein Compare-Pendant, die Teilungsregel (#1170) ist nicht berührt.
 9. **Verworfen:** (a) Nachtfenster als zusätzliches Segment in `convert_trip_to_segments`: würde Briefing-Tabellen und alle Renderer verändern; (b) Ruhezeit-Ausnahme für alle Alarmarten: widerspricht #1955 und geht über den Bedarf hinaus; (c) Δ-Auslöser mit Nacht-Anker: braucht einen zweiten Snapshot-Mechanismus für denselben Nutzen.
 
-## Offene Produktfragen (PO)
+## Entschiedene Produktfragen (PO-Freigabe 2026-11-30)
+
+Alle drei Empfehlungen angenommen: je Etappe; Ruhezeit-Ausnahme ja (ADR-0132); Radar nachts als Folge-Ticket #3607. Ursprüngliche Fragen:
 
 1. Je Etappe (Empfehlung) oder ein Schalter für den ganzen Trip?
 2. Ruhezeit-Ausnahme für diesen einen Alarm (Empfehlung: ja) oder Nachtwarnung wie alles andere in der Ruhezeit zurückhalten?
