@@ -14,6 +14,7 @@ stuendliche Lauf ``run_briefing_dispatch("vergleich", ...)`` (Zeitplan-Versand U
 Nachholer ``process_compare_pending_markers``); beobachtet wird echter Zustand im
 isolierten Nutzerverzeichnis.
 """
+# ruff: noqa: F811  (aus = geteilte Fixture als Testparameter)
 from __future__ import annotations
 
 import json
