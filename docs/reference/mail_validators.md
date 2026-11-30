@@ -571,9 +571,10 @@ leer oder Platzhalter (`–`, `-`, `—`, `·`) = keine Form, ungeprüft.
 - **Stellen, die geprüft werden:** Trip-Etappen-Stundentabelle, Nachttabelle, Ausblick (Vollformat
   und Kompakt), Orte-Übersicht (HTML + Klartext), Orte-Stundenverlauf (HTML + Klartext).
 - **Benannte Renderer-Ausnahmen (AC-10):** `RENDERER_AUSNAHMEN` in `_soll_aus_konfiguration.py`.
-  Das Soll bleibt; die Ist-Form der Ausnahme wird zusätzlich toleriert. Aktuell zwei Einträge, beide
-  Gewitter roh im HTML (Ist: Wort statt Ampelpunkt): Trip-Etappen und Orte-Übersicht, Issue #3515.
-  Der Zähltest `tests/tdd/test_validator_genau_eine_form.py` (`HOECHSTSTAND_AUSNAHMEN = 2`)
+  Das Soll bleibt; die Ist-Form der Ausnahme wird zusätzlich toleriert. Seit #3515 leer: Gewitter
+  zeigt in der HTML-Mail auch bei Roh den Ampelpunkt (Trip-Etappen, Nachttabelle, Orte-Übersicht);
+  die Alarm-Mail behält bei Roh das Stufenwort (Ausgabeart `alarm_html` im Katalog, ADR-0124 Nr. 11).
+  Der Zähltest `tests/tdd/test_validator_genau_eine_form.py` (`HOECHSTSTAND_AUSNAHMEN = 0`)
   schlägt bei mehr Ausnahmen an; jede Ausnahme braucht eine Issue-Nummer (`#<Nummer>`).
 - **Ratsche (ADR-0127 Nr. 4/5):** `AMPEL_METRIC_IDS` und `OUTLOOK_FRIENDLY_CAPABLE` werden nicht
   mehr importiert; `tests/unit/ein_katalog_ausnahmen.json` ist um diese Importe kleiner (Gate:
