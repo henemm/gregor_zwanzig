@@ -65,3 +65,24 @@ func TestNewUserMail_AC12_LeereWerteUndEscaping(t *testing.T) {
 		t.Errorf("PlainBody: Kennung muss unverändert erscheinen: %q", m.PlainBody)
 	}
 }
+
+// Adversary-Finding F001: auch Anmeldeweg und Sprache werden im HTML-Teil
+// escaped (der Plain-Teil bleibt unverändert).
+func TestNewUserMail_AC12_EscapingVonWegUndSprache(t *testing.T) {
+	at := time.Date(2026, 11, 30, 12, 0, 0, 0, time.UTC)
+	m := BuildNewUserMail("u-1a2b3c4d", "wanderer@beispiel.de", `weg<b>&"`, `lang<b>&"`, at)
+
+	for _, roh := range []string{`weg<b>&"`, `lang<b>&"`} {
+		if strings.Contains(m.HTMLBody, roh) {
+			t.Errorf("HTMLBody: %q steht roh (nicht escaped) drin: %q", roh, m.HTMLBody)
+		}
+		if !strings.Contains(m.PlainBody, roh) {
+			t.Errorf("PlainBody: %q muss unverändert erscheinen: %q", roh, m.PlainBody)
+		}
+	}
+	for _, escaped := range []string{"weg&lt;b&gt;&amp;&#34;", "lang&lt;b&gt;&amp;&#34;"} {
+		if !strings.Contains(m.HTMLBody, escaped) {
+			t.Errorf("HTMLBody: escapter Wert %q fehlt: %q", escaped, m.HTMLBody)
+		}
+	}
+}
