@@ -12,6 +12,14 @@ Alle Produktionspfade (Briefings, Orts-Vergleich, Alerts, Vorschau) holen
 Wetterdaten über `get_provider("openmeteo")` — Registry in
 `src/providers/base.py` (`_load_providers()`).
 
+**Niederschlagsart (`precip_type`, #3245):** Quelle ist der stündliche
+OpenMeteo-Wettercode (`_parse_precip_type` in `src/providers/openmeteo.py`):
+Regen 51/53/55, 61/63/65, 80/81/82, 95/96/99 · gefrierender Regen 56/57,
+66/67 · Schnee 71/73/75, 77, 85/86 · sonst leer; bei bekannter Menge 0,0 mm
+leer. Grenze: OpenMeteo liefert **keinen Schneeregen** (`MIXED`), der bleibt
+der Radar-/GeoSphere-Quelle vorbehalten. Die Totalausfall-Ersatzprovider
+(DWD, Météo-France) liefern keine Art.
+
 ## Fallback-Kette (in dieser Reihenfolge)
 
 | Stufe | Was | Wo im Code | Referenz |

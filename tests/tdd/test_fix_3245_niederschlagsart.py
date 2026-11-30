@@ -132,6 +132,7 @@ def _nach_code(reihe) -> dict:
 @pytest.mark.parametrize("code,erwartet", [
     (51, PrecipType.RAIN), (55, PrecipType.RAIN), (61, PrecipType.RAIN),
     (65, PrecipType.RAIN), (80, PrecipType.RAIN), (82, PrecipType.RAIN),
+    (53, PrecipType.RAIN), (63, PrecipType.RAIN), (81, PrecipType.RAIN),
     (56, PrecipType.FREEZING_RAIN), (57, PrecipType.FREEZING_RAIN),
     (66, PrecipType.FREEZING_RAIN), (67, PrecipType.FREEZING_RAIN),
     (71, PrecipType.SNOW), (73, PrecipType.SNOW), (75, PrecipType.SNOW),
@@ -260,7 +261,9 @@ def test_ac7_tageswert_gleichstand_gewinnt_eisregen(wetter_server):
     from services.weather_metrics import WeatherMetricsService
 
     reihe = wetter_server(_antwort([(61, 1.0), (61, 1.0), (66, 0.5), (66, 0.5)]))
-    summary = WeatherMetricsService().compute_basis_metrics(reihe, tz=None)
+    # Tageswert entsteht im Produktivpfad compute_extended_metrics (Trip), nicht in compute_basis_metrics
+    svc = WeatherMetricsService()
+    summary = svc.compute_extended_metrics(reihe, svc.compute_basis_metrics(reihe, tz=None))
     assert summary.precip_type_dominant == PrecipType.FREEZING_RAIN, (
         summary.precip_type_dominant)
 
@@ -269,7 +272,9 @@ def test_ac7_tageswert_klare_mehrheit_regen_bleibt_regen(wetter_server):
     from services.weather_metrics import WeatherMetricsService
 
     reihe = wetter_server(_antwort([(61, 1.0), (61, 1.0), (61, 1.0), (66, 0.5)]))
-    summary = WeatherMetricsService().compute_basis_metrics(reihe, tz=None)
+    # Tageswert entsteht im Produktivpfad compute_extended_metrics (Trip), nicht in compute_basis_metrics
+    svc = WeatherMetricsService()
+    summary = svc.compute_extended_metrics(reihe, svc.compute_basis_metrics(reihe, tz=None))
     assert summary.precip_type_dominant == PrecipType.RAIN, summary.precip_type_dominant
 
 
