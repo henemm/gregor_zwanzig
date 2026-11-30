@@ -12,6 +12,7 @@ from __future__ import annotations
 from datetime import date
 
 from output.renderers.comparison import render_compare_telegram
+from output.tokens.dto import HourlyValue
 from tests.helpers.telegram_briefing_fixture import _trend, build_texts
 from tests.helpers.vergleichs_mail_fixture import (
     JETZT_UTC, KANAL_METRIKEN, PRESET_NAME, _preset, build_result, freeze_time,
@@ -65,3 +66,73 @@ def test_ac2_trip_telegram_en_ausblick_gewitter_englisch_ohne_stundenreihe():
 
 def test_ac3_trip_telegram_de_ausblick_unveraendert():
     assert _trip_ausblick_zeile("de").endswith("⚡mittel")
+
+
+# ---------------------------------------------------------------------------
+# Adversary-Nachtrag (F001/F002/F003): jede Durchreichung von ``lang`` ist
+# einzeln an der Trip-Telegram-Ausblick-Zeile festgenagelt.
+# ---------------------------------------------------------------------------
+
+def _ausblick_zeile(lang: str, outlook_metrics=None, **stufe) -> str:
+    """Zeile der Ausblick-Bubble des echten Trip-Telegram-Renderers."""
+    trend = _trend(date(2026, 10, 30))
+    trend[0].update(stufe)
+    kopf = "3-day outlook" if lang == "en" else "3-Tages-Ausblick"
+    bubble = [b for b in build_texts(lang=lang, multi_day_trend=trend,
+                                     outlook_metrics=outlook_metrics)
+              if b.startswith(kopf)]
+    assert len(bubble) == 1, bubble
+    return " ".join(bubble[0].splitlines()[1:])
+
+
+def test_f001_fester_zweig_en_low_ohne_stundenreihe_light_ohne_blitz():
+    """F001: fester Zweig, Nicht-Tag-Zweig (keine Stundenreihe), Stufe LOW --
+    EN „light“ ohne ⚡; faengt fehlendes ``lang`` an thunder_cell_telegram
+    (narrow.py) und ``_tagesteil(..., lang="de")`` (thunder_branch.py)."""
+    zeile = _ausblick_zeile("en", thunder="LOW")
+    assert zeile.endswith("  light"), zeile
+    assert "leicht" not in zeile and "⚡" not in zeile, zeile
+    assert _ausblick_zeile("de", thunder="LOW").endswith("  leicht")
+
+
+def test_f002_fester_zweig_en_tag_reiner_low_token_ohne_blitz():
+    """F002: fester Zweig, Tag-Zweig mit Stundenreihe, reiner LOW-Token
+    ``light@13`` -- ohne ⚡; faengt ``_token_is_pure_low`` ohne ``lang`` und
+    fehlendes ``lang`` an thunder_cell_telegram (narrow.py)."""
+    zeile = _ausblick_zeile("en", thunder="LOW",
+                            hourly_thunder=(HourlyValue(hour=13, value=1),))
+    assert zeile.endswith("  light@13"), zeile
+    assert "⚡" not in zeile, zeile
+    assert _ausblick_zeile("de", thunder="LOW", hourly_thunder=(
+        HourlyValue(hour=13, value=1),)).endswith("  leicht@13")
+
+
+def test_f002_fester_zweig_en_tag_gemischter_token_mit_blitz():
+    """F002: gemischter Token (light frueh, high spaeter) behaelt das ⚡ --
+    Regressionsanker gegen eine Ueberkorrektur der LOW-Regel in EN."""
+    zeile = _ausblick_zeile("en", thunder="HIGH", hourly_thunder=(
+        HourlyValue(hour=11, value=1), HourlyValue(hour=15, value=3)))
+    assert zeile.endswith("⚡light@11(high@15)"), zeile
+
+
+def test_f003_konfigurierbarer_zweig_en_med_und_low():
+    """F003: konfigurierbarer Zweig (outlook_metrics mit thunder) -- EN MED
+    „⚡medium“, LOW „light“ ohne ⚡; faengt fehlendes ``lang`` an
+    thunder_cell_telegram im konfigurierbaren Zweig (narrow.py)."""
+    metriken = ["temperature", "thunder"]
+    med = _ausblick_zeile("en", metriken, thunder="MED", cells=["5/15", "x"])
+    assert med.endswith("Thdr: ⚡medium"), med
+    low = _ausblick_zeile("en", metriken, thunder="LOW", cells=["5/15", "x"])
+    assert low.endswith("Thdr: light"), low
+    assert "mittel" not in med and "leicht" not in low
+
+
+def test_f003_konfigurierbarer_zweig_en_tag_token_englisch():
+    """F003: konfigurierbarer Zweig mit Stundenreihe -- der Tages-Token
+    ``medium@13`` stammt aus ``format_trend_tokens(..., lang=lang)``; faengt
+    fehlendes ``lang`` an format_trend_tokens im konfigurierbaren Zweig."""
+    zeile = _ausblick_zeile("en", ["temperature", "thunder"], thunder="MED",
+                            cells=["5/15", "x"],
+                            hourly_thunder=(HourlyValue(hour=13, value=2),))
+    assert zeile.endswith("Thdr: ⚡medium@13"), zeile
+    assert "mittel" not in zeile, zeile
