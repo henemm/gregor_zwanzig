@@ -1,0 +1,59 @@
+{
+  "verified_commit": "f6b5152b0192c75794f2b5abed754f2d0e9fab59",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Staging auf f6b5152b0 (enthaelt Fix 3f9fdcfbe). Orte-Telegram EN: echter Renderer render_compare_telegram mit Issue-Repro liefert '\u26a1medium@13 \u00b7 CAPE, Lightning density', kein mittel/Blitzdichte (test_3589 AC-1, Kern-Schicht). Telegram-Live-Versand ist ueber den Pruefzugang nicht moeglich (Grenze laut e2e-verify).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Trip-Telegram EN fester und konfigurierbarer Zweig, mit/ohne Stundenreihe, LOW/MED/HIGH: '\u26a1medium', 'light' ohne Blitz (test_3589 AC-2/F001-F003, Adversary-Mutationen a/b/b2/c/d gefangen).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "DE byte-gleich: Telegram-/Vergleichs-Goldens gruen; Staging mail-pruefen beide (de): trip + compare Validator Exit 0.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Kurzform/SMS unveraendert: test_sms_golden gruen; Kurzstil laeuft nicht durch narrow.py.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Waechter test_2784 AC-5 umgedreht und gruen; telegram_format.md nennt Kontosprache mit #3589 und ADR-0104 Nr. 5. Staging mail-pruefen beide en: trip + compare Validator Exit 0 (Renderer-Gate, keine Mail-Regression).",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-11-30T20:00:00.244629+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging f6b5152b0: Mail trip+compare DE und EN Validator Exit 0; Telegram-Ausblick EN per Kern-Renderer belegt, DE/Kurzform unveraendert",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging f6b5152b0: Mail trip+compare DE und EN Validator Exit 0; Telegram-Ausblick EN per Kern-Renderer belegt, DE/Kurzform unveraendert",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-11-30T20:00:00.244629+00:00"
+    }
+  }
+}
