@@ -11,10 +11,9 @@ Engine-Subklasse. Der Vortag-Stand wird ueber den echten Store geschrieben.
 """
 from __future__ import annotations
 
-import copy
 import dataclasses
 import json
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 
 import pytest
 
