@@ -646,8 +646,39 @@ python3 .claude/hooks/kanal_validator.py --kanal sms|premium_sms --konfig TRIP.j
   (`POST /api/briefings/{id}/send?kind=route&channel=…`), liest nur die Mitschrift-Einträge dieses
   Nutzers ab Auslösezeit und räumt im `finally` Nutzer und private Dateien weg. Die Mitschrift
   liest es per `sudo -n -u gregor-staging cat` (nur der Eigentümer kann die 0600-Datei lesen;
-  überschreibbar mit `GZ_STAGING_MITSCHRIFT_LESER`), den Validator startet es über `uv run`. Orte (#3572, #3574)
-  folgen. Telegram (Trip) steht im nächsten Abschnitt.
+  überschreibbar mit `GZ_STAGING_MITSCHRIFT_LESER`), den Validator startet es über `uv run`. Orte (#3572)
+  und Telegram (Trip, #3573) stehen in den nächsten Abschnitten; Telegram der Orts-Vergleiche
+  folgt mit #3574.
+
+### Orts-Vergleich (seit #3572, S2 von Epic #3090)
+
+`--kontext auto|trip|orte` (Standard `auto`: Orte an `location_ids` oder `kind` der Konfiguration,
+sonst Trip). Konfiguration ist das gespeicherte Compare-Preset.
+
+- **Soll** (`_soll_aus_konfiguration.orte_sms_soll`) aus dem rohen `placements.rows`, Spalte `sms`:
+  Zeile gewählt, wenn `places.sms` nicht `false` ist und ihre Metrik in `active_metrics` steht, in
+  Tabellenfolge; die SMS hängt nicht am E-Mail-Schalter. Ohne `rows` gilt die Grundauswahl, nie
+  eingestellt die Vergleichstabelle der Mail (`D W R PR TH SU CT UV VS SD NS L G …`, `L` im Bereich
+  von `D`). `N`, `FN`, `TH+:`, `TF` entfallen immer; Wolken stehen immer als Zahl (`CT84@16`, E2
+  #3260), eine Stufe ist ein Verstoß.
+- **Zerlegung** (`_kanal_parser.orte_teile`): Ortsteile `O{n} …`, `O{n} n/a`, ` +k Orte`, `X?` am
+  Ende; je Ortsteil dieselbe Token-Prüfung wie beim Trip.
+- **Geprüft:** Ortsnummern aufsteigend, nie größer als die Zahl der Orte, ohne ` +k Orte`
+  lückenlos; Kürzung Stufe 1 gleich viele Listenzeilen je Ort (Wintersport ausgenommen), vom
+  Listenende, nur bei Platznot; Stufe 2 `k` = Zahl der nicht gezeigten Orte, genau eine Zeile je
+  Ort, entfallene Nummern größer als jede gezeigte Nummer eines Orts ohne Warnung; Stufe 3 null
+  Zeilen nur bei einem Ort oder nur gewarnten Orten; Wintersport ohne Wert (`SD?`) ist ein
+  Verstoß; ` +k Orte` unübersetzt; `X?` genau einmal am Ende; Länge 160 bzw. 153; `...` am Ende ist
+  ein Verstoß.
+- **Premium-SMS (Orte):** keine Neukürzung aus dem SMS-Text (der Renderer rechnet bei 153 aus den
+  vollen Daten neu). Orte-Regeln mit Grenze 153, Ortsnummern Teilmenge der SMS-Ortsnummern, `X?`
+  der SMS fehlt nie; hat die SMS höchstens 153 Zeichen, gleiche Struktur (Orte, Kürzel, Form),
+  abweichende Werte sind nur ein Hinweis.
+- **Staging-Lauf:** `staging_kanal_pruefen.py --kontext trip|orte|beide` (Standard `beide`), ein
+  Wegwerf-Nutzer für Trip und Orte, Vergleiche mit 3 Orten (Stufe 1) und 8 Orten (Stufe 2),
+  Testversand `kind=vergleich`. Amtliche Warnungen und `X?` kommen auf Staging selten vor; fehlen
+  sie im Live-Text, steht die Regel als „nicht vorgekommen“ in der Ausgabe (belegt nur in der
+  Kern-Schicht). Telegram läuft nur im Trip-Lauf; Telegram der Orts-Vergleiche folgt mit #3574.
 
 ### Telegram, Trip (`--kanal telegram`, seit #3573)
 
@@ -673,8 +704,9 @@ python3 .claude/hooks/kanal_validator.py --kanal telegram --konfig TRIP.json \
   (Telegram-Limit)“ mit N = Zeilen − 7 im Katalogwortlaut `allgemein.telegram_limit.route.*` der
   Kontosprache, bei höchstens 7 Zeilen kein Hinweis; Roh/Einfach je Zeile in Kurzübersicht und Tabelle
   (nur Größen mit zwei Telegram-Formen); Sprache von Überschrift, Zeitspalte und Hinweis.
-- **Kontextneutral:** `--kontext route` (Trip) ist der Standard; `vergleich` (Orte) endet mit Exit 2
-  bis S4 (#3574). Das Soll ist ein Wörterbuch (Zeilen, Tabellenlimit, Hinweis-Kontext), das S4 für Orte liefert.
+- **Kontextneutral:** `--kontext route` (gleichbedeutend `trip`; Standard `auto` erkennt den Trip
+  an der Konfiguration) prüft den Trip; `vergleich` bzw. `orte` (auch `auto` mit Orts-Konfiguration)
+  endet bei Telegram mit Exit 2 bis S4 (#3574). Das Soll ist ein Wörterbuch (Zeilen, Tabellenlimit, Hinweis-Kontext), das S4 für Orte liefert.
 - **Einschränkung:** bricht der Renderer eine zu breite Tabelle auf 32 Zeichen um, ist die Kopfzeile
   unvollständig; der Prüfer meldet dann einen `HINWEIS` und prüft die Spalten dieser Tabelle nicht.
   Wetterwerte, `@h`-Marken, Ausblick, Warn- und Aktionen-Bubble werden nicht geprüft.

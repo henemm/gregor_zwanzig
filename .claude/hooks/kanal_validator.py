@@ -28,11 +28,18 @@ Geprueft (``docs/reference/sms_format.md`` §2, §3.4c/d, §6;
 * Kurzform sprachunabhaengig (ADR-0104): jedes Token ist ein Register-Kuerzel,
   ein uebersetztes Kuerzel ist ein Verstoss.
 
+Orts-Vergleich (#3572, ``--kontext auto|trip|orte``, ``auto`` erkennt Orte an
+``location_ids``/``kind``): Soll aus ``orte_sms_soll``, Zerlegung ``orte_teile``,
+je Ortsteil ``pruefe_struktur``, global Ortsnummern, ``+k Orte``, gleichmaessige
+Kuerzung, ``X?``, Laenge (``pruefe_orte``); Premium ohne Neukuerzung aus dem
+SMS-Text, Nummern Teilmenge, Strukturgleichheit bei SMS <= 153
+(``pruefe_orte_premium``).
+
 Telegram, Trip (#3573, S3 von Epic #3090)::
 
     kanal_validator.py --kanal telegram --konfig PFAD
                        (--text-datei PFAD | --mitschrift PFAD [--user-id U] [--seit ISO])
-                       --lang de|en [--kontext route] [--log-dir DIR]
+                       --lang de|en [--kontext auto|route|trip] [--log-dir DIR]
 
 Ausfuehrlicher Stil: die Bubbles (``--text-datei``: getrennt durch eine Zeile
 ``---``; Mitschrift: alle Telegram-Eintraege des Nutzers ab ``--seit``) werden von
@@ -40,7 +47,10 @@ Ausfuehrlicher Stil: die Bubbles (``--text-datei``: getrennt durch eine Zeile
 Tabelle der ersten 7 Zeilen, Hinweis, Roh/Einfach, Sprache). Kurzstil
 (``report_config.telegram_style == "kurzform"``): die eine Nachricht ist der
 SMS-Text und wird mit den SMS-Regeln gegen ``sms_soll`` geprueft. Der Aufbau ist
-kontextneutral (``--kontext``); ``vergleich`` folgt mit S4 (#3574).
+kontextneutral (``--kontext``); ``vergleich``/``orte`` folgt mit S4 (#3574).
+
+``--kontext``: ``auto`` (Standard), ``trip`` = ``route`` (Trip), ``orte`` =
+``vergleich`` (Orts-Vergleich). Die Namen beider Teilschritte gelten gleichwertig.
 
 Exit 0 bestanden, 1 Verstoss, 2 Lade- oder Argumentfehler. Jeder Lauf
 schreibt ``*_kanal_validation.yaml`` ueber ``_validator_log``.
@@ -65,7 +75,11 @@ import _validator_log  # noqa: E402
 
 GRENZEN = {"sms": 160, "premium_sms": 153}
 KANAELE = sorted(GRENZEN) + ["telegram"]
-KONTEXTE = ("route", "vergleich")
+#: ``--kontext``: auto erkennt Orte an der Konfiguration; trip/route und orte/vergleich
+#: sind gleichbedeutend (#3572 nennt trip/orte, #3573 route/vergleich).
+KONTEXTE = ("auto", "trip", "orte", "route", "vergleich")
+_TRIP_KONTEXTE = ("trip", "route")
+_ORTE_KONTEXTE = ("orte", "vergleich")
 #: Obergrenze der Wertlaenge eines Kuerzels (``G45@14(60@16)``, ``TH:H@14+HL``)
 #: fuer den Platznot-Nachweis: fehlt eine Zeile am Listenende, obwohl sie
 #: selbst in dieser Laenge noch passen wuerde, war es keine Kuerzung.
@@ -90,23 +104,39 @@ class _Argumente(argparse.ArgumentParser):
 # --------------------------------------------------------------------------- #
 # Soll
 # --------------------------------------------------------------------------- #
-def _lade_konfig(pfad: Path) -> dict:
+def lade_konfig(pfad: Path) -> dict:
     try:
-        return json.loads(Path(pfad).read_text(encoding="utf-8"))
+        daten = json.loads(Path(pfad).read_text(encoding="utf-8"))
     except FileNotFoundError as exc:
         raise Ladefehler(f"Konfiguration nicht gefunden: {pfad}") from exc
     except (OSError, ValueError) as exc:
         raise Ladefehler(f"Konfiguration nicht lesbar ({pfad}): {exc}") from exc
+    if not isinstance(daten, dict):
+        raise Ladefehler(f"Konfiguration ist kein JSON-Objekt ({pfad})")
+    return daten
 
 
-def lade_soll(pfad: Path) -> list[dict]:
+def trip_soll(daten: dict) -> list[dict]:
     import _soll_aus_konfiguration as soll_modul
 
-    daten = _lade_konfig(pfad)
     try:
         return soll_modul.sms_soll(daten)
     except ValueError as exc:
         raise Ladefehler(str(exc)) from exc
+
+
+def lade_soll(pfad: Path) -> list[dict]:
+    return trip_soll(lade_konfig(pfad))
+
+
+def ist_orte(daten: dict) -> bool:
+    """``--kontext auto``: Orts-Vergleich an ``location_ids`` oder ``kind``."""
+    return "location_ids" in daten or daten.get("kind") == "vergleich"
+
+
+def ist_orte_kontext(kontext: str, daten: dict) -> bool:
+    """Orts-Vergleich: ``orte``/``vergleich`` oder ``auto`` mit Orts-Konfiguration."""
+    return kontext in _ORTE_KONTEXTE or (kontext == "auto" and ist_orte(daten))
 
 
 def lade_telegram_soll(pfad: Path) -> dict:
@@ -114,7 +144,7 @@ def lade_telegram_soll(pfad: Path) -> dict:
     import _soll_aus_konfiguration as soll_modul
 
     try:
-        return soll_modul.telegram_soll(_lade_konfig(pfad))
+        return soll_modul.telegram_soll(lade_konfig(pfad))
     except ValueError as exc:
         raise Ladefehler(str(exc)) from exc
 
@@ -314,6 +344,188 @@ def pruefe_premium(text: str, sms_text: str, soll: list[dict]) -> list[str]:
 
 
 # --------------------------------------------------------------------------- #
+# Orts-Vergleich (#3572, S2 von Epic #3090; sms_format.md §5b/§6)
+# --------------------------------------------------------------------------- #
+#: Wintersport-Kuerzel: bei Orten nur mit Wert (nie ``SD?``), optionale Zeilen.
+_WINTERSPORT = ("SD", "NS24+", "SL")
+#: Struktur-Pruefung je Ortsteil ohne Laengengrenze (die Laenge gilt global).
+_OHNE_GRENZE = 10 ** 6
+
+
+def _ortsteile(zerlegt: dict, soll: list[dict]) -> list[dict]:
+    """Ortsteile mit Tokens, Listenzeilen (Soll-Index, ohne optionale Zeilen) und Warnung."""
+    index = _symbol_index(soll)
+    teile = []
+    for teil in zerlegt["teile"]:
+        tokens = _kanal_parser.sms_tokens(teil["text"])
+        zeilen = {index[t["symbol"]][0] for t in tokens
+                  if t["art"] == "metrik" and t["symbol"] in index
+                  and any(not opt for _s, opt in soll[index[t["symbol"]][0]]["symbole"])}
+        teile.append({**teil, "tokens": tokens, "zeilen": zeilen,
+                      "gewarnt": any(t["token"].startswith("!") for t in tokens)})
+    return teile
+
+
+def _orte_textregeln(text: str, grenze: int, zerlegt: dict) -> list[str]:
+    fehler = []
+    if len(text) > grenze:
+        fehler.append(f"Laenge {len(text)} Zeichen ueber der Grenze {grenze}")
+    if text.rstrip().endswith("..."):
+        fehler.append("Text endet auf '...' (abgeschnitten) -- gekuerzt wird nur in ganzen "
+                      "Listenzeilen und ganzen Orten")
+    anzahl_x = text.split(" ").count("X?")
+    if anzahl_x > 1:
+        fehler.append(f"'X?' steht {anzahl_x}-mal -- genau einmal am Nachrichtenende")
+    elif anzahl_x == 1 and not zerlegt["x"]:
+        fehler.append("'X?' steht nicht am Ende (gehoert hinter ' +k Orte' ans Nachrichtenende)")
+    return fehler
+
+
+def _orte_teilregeln(teile: list[dict], soll: list[dict]) -> list[str]:
+    """Je Ortsteil: Struktur wie beim Trip (ohne Platznot) und Wintersport nur mit Wert."""
+    fehler = []
+    for teil in teile:
+        if teil["nummer"] is None:
+            fehler.append(f"Text beginnt nicht mit einer Ortskennung O{{n}} ('{teil['text']}')")
+            continue
+        if teil["na"]:
+            continue
+        kennung = f"O{teil['nummer']}"
+        for f in pruefe_struktur(teil["text"], soll, _OHNE_GRENZE, platznot_pruefen=False):
+            fehler.append(f"{kennung}: {f}")
+        for t in teil["tokens"]:
+            if t["art"] == "metrik" and t["symbol"] in _WINTERSPORT and t["wert"] in ("?", "-"):
+                fehler.append(f"{kennung}: Wintersport-Zeile {t['metric_id']} ohne Wert "
+                              f"('{t['token']}') -- entfaellt bei Orten")
+    return fehler
+
+
+def _orte_nummern(teile: list[dict], anzahl: int | None, weitere: int | None) -> list[str]:
+    """Ortsnummern aufsteigend, nie zu gross, nie umnummeriert; Luecke nur mit ``+k``."""
+    fehler = []
+    nummern = [t["nummer"] for t in teile if t["nummer"] is not None]
+    for vorher, n in zip([None] + nummern, nummern):
+        if anzahl is not None and not 1 <= n <= anzahl:
+            fehler.append(f"Ortsnummer O{n} groesser als die Zahl der Orte ({anzahl})")
+        if vorher is not None and n == vorher:
+            fehler.append(f"Ortsnummer O{n} doppelt -- Nummern werden nie umnummeriert")
+        elif vorher is not None and n < vorher:
+            fehler.append(f"Ortsnummer O{n} steht hinter O{vorher} -- Ortsnummern sind aufsteigend")
+    if anzahl is None:
+        return fehler
+    fehlend = sorted(set(range(1, anzahl + 1)) - set(nummern))
+    if weitere is None:
+        if fehlend:
+            fehler.append("Luecke: " + ", ".join(f"O{m}" for m in fehlend)
+                          + " fehlt ohne ' +k Orte'")
+        return fehler
+    if weitere != len(fehlend):
+        fehler.append(f"' +{weitere} Orte' falsch: {len(fehlend)} Orte nicht gezeigt "
+                      f"(Soll ' +{len(fehlend)} Orte')")
+    ungewarnt = [t["nummer"] for t in teile if t["nummer"] is not None and not t["gewarnt"]]
+    for m in fehlend:
+        if ungewarnt and m < max(ungewarnt):
+            fehler.append(f"O{m} entfallen, obwohl O{max(ungewarnt)} ohne Warnung gezeigt wird "
+                          "-- Orte entfallen vom Ende, Orte ohne Warnung zuerst")
+    return fehler
+
+
+def _orte_zeilenregeln(text: str, teile: list[dict], soll: list[dict], grenze: int,
+                       weitere: int | None) -> list[str]:
+    """Kuerzung Stufe 1 (gleich viele Zeilen, nur bei Platznot), Stufe 2 (genau
+    eine Zeile mit ``+k``) und Stufe 3 (null Zeilen nur bei einem/gewarnten Orten)."""
+    pflicht = [i for i, e in enumerate(soll) if any(not opt for _s, opt in e["symbole"])]
+    daten = [t for t in teile if t["nummer"] is not None and not t["na"]]
+    if not pflicht or not daten:
+        return []
+    fehler = []
+    stufe3 = len(daten) == 1 or all(t["gewarnt"] for t in daten)
+    for t in daten:
+        if not t["zeilen"] and not stufe3:
+            fehler.append(f"O{t['nummer']} ohne Listenzeile -- null Zeilen nur bei einem Ort "
+                          "oder nur gewarnten Orten (Kuerzung Stufe 3)")
+        if weitere is not None and len(t["zeilen"]) > 1:
+            fehler.append(f"O{t['nummer']} traegt {len(t['zeilen'])} Listenzeilen -- mit "
+                          "' +k Orte' traegt jeder gezeigte Ort genau eine Zeile")
+    if weitere is not None:
+        return fehler
+    meiste = max(daten, key=lambda t: len(t["zeilen"]))
+    for t in daten:
+        if 0 < len(t["zeilen"]) < len(meiste["zeilen"]):
+            fehlt = ", ".join(_name(soll[i]) for i in sorted(meiste["zeilen"] - t["zeilen"]))
+            fehler.append(f"O{t['nummer']} traegt {len(t['zeilen'])} statt "
+                          f"{len(meiste['zeilen'])} Listenzeilen -- Kuerzung Stufe 1: alle Orte "
+                          f"gleich viele (fehlt {fehlt})")
+    z = len(meiste["zeilen"])
+    if z < len(pflicht):
+        naechste = soll[pflicht[z]]
+        if len(text) + len(daten) * _token_laenge_obergrenze(naechste) <= grenze:
+            fehler.append(
+                f"Zeile {_name(naechste)} ({', '.join(s for s, _o in naechste['symbole'])}) fehlt "
+                f"in allen Orten, obwohl Platz war (Laenge {len(text)}, Grenze {grenze}) -- "
+                "gekuerzt wird nur bei Platznot")
+    return fehler
+
+
+def pruefe_orte(text: str, soll: list[dict], anzahl: int | None, grenze: int) -> list[str]:
+    """Verstoesse einer Orte-SMS (bzw. Orte-Premium-SMS mit Grenze 153)."""
+    zerlegt = _kanal_parser.orte_teile(text)
+    teile = _ortsteile(zerlegt, soll)
+    return (_orte_textregeln(text, grenze, zerlegt)
+            + _orte_teilregeln(teile, soll)
+            + _orte_nummern(teile, anzahl, zerlegt["weitere"])
+            + _orte_zeilenregeln(text, teile, soll, grenze, zerlegt["weitere"]))
+
+
+def _token_form(t: dict) -> str:
+    if t["art"] == "metrik":
+        form = "Stufe" if t["modus"] == "friendly" else "Zahl"
+        return f"{t['symbol']}({form}{', Bereich' if '/' in t['wert'] else ''})"
+    return t["token"].split("@")[0] if t["art"] == "warnung" else t["token"]
+
+
+def _orte_struktur(text: str) -> list[str]:
+    """Orte, Kuerzel und Form ohne Werte (Strukturvergleich SMS/Premium)."""
+    zerlegt = _kanal_parser.orte_teile(text)
+    struktur = []
+    for teil in zerlegt["teile"]:
+        tokens = _kanal_parser.sms_tokens(teil["text"])
+        struktur.append(" ".join([tokens[0]["token"]] + [_token_form(t) for t in tokens[1:]]))
+    if zerlegt["weitere"] is not None:
+        struktur.append("+k Orte")
+    if zerlegt["x"]:
+        struktur.append("X?")
+    return struktur
+
+
+def pruefe_orte_premium(text: str, sms_text: str, soll: list[dict],
+                        anzahl: int | None) -> tuple[list[str], list[str]]:
+    """Orte-Premium-SMS: Orte-Regeln mit 153, keine Neukuerzung aus dem SMS-Text
+    (der Renderer rechnet aus vollen Daten neu). (Verstoesse, Hinweise)."""
+    grenze = GRENZEN["premium_sms"]
+    fehler = pruefe_orte(text, soll, anzahl, grenze)
+    premium, sms = _kanal_parser.orte_teile(text), _kanal_parser.orte_teile(sms_text)
+    sms_nummern = {t["nummer"] for t in sms["teile"]}
+    for t in premium["teile"]:
+        if t["nummer"] is not None and t["nummer"] not in sms_nummern:
+            fehler.append(f"Premium-SMS zeigt O{t['nummer']}, den die SMS derselben Sendung nicht "
+                          "zeigt -- Premium-Ortsnummern sind Teilmenge der SMS-Ortsnummern")
+    if sms["x"] and "X?" not in text.split(" "):
+        fehler.append("'X?' der SMS fehlt in der Premium-SMS -- Warndaten nicht abrufbar "
+                      "faellt nie weg")
+    hinweise = []
+    if len(sms_text) <= grenze:
+        ist, bezug = _orte_struktur(text), _orte_struktur(sms_text)
+        if ist != bezug:
+            fehler.append(f"Struktur weicht von der SMS ab (SMS hoechstens {grenze} Zeichen: "
+                          f"gleiche Orte, Kuerzel, Form erwartet): Premium {ist} statt SMS {bezug}")
+        elif text != sms_text:
+            hinweise.append("Hinweis: Werte der Premium-SMS weichen von der SMS ab "
+                            "(gleiche Struktur, kein Verstoss)")
+    return fehler, hinweise
+
+
+# --------------------------------------------------------------------------- #
 # Ist-Texte
 # --------------------------------------------------------------------------- #
 def _lies_text(pfad: str) -> str:
@@ -431,10 +643,52 @@ def _argumente() -> _Argumente:
     p.add_argument("--sms-text-datei", help="SMS-Text derselben Sendung (Bezug der Premium-SMS)")
     p.add_argument("--lang", choices=("de", "en"),
                    help="Konto-Sprache (Kurzform bleibt gleich; Telegram ausfuehrlich: Pflicht)")
-    p.add_argument("--kontext", choices=KONTEXTE, default="route",
-                   help="Telegram: route (Trip); vergleich (Orte) folgt mit S4 #3574")
+    p.add_argument("--kontext", choices=KONTEXTE, default="auto",
+                   help="auto (Orte an location_ids/kind), trip=route, orte=vergleich (#3572); "
+                        "Telegram der Orte folgt mit S4 #3574")
     p.add_argument("--log-dir", help="Ablage des YAML-Logs")
     return p
+
+
+def _ist_text(args) -> str:
+    if args.mitschrift:
+        eintrag = mitschrift_eintrag(args.mitschrift, args.kanal, args.user_id, args.seit)
+        if eintrag is None:
+            raise Ladefehler(f"kein {args.kanal}-Eintrag in der Mitschrift (Nutzer "
+                             f"{args.user_id!r}, ab {args.seit!r}) -- nichts zu pruefen")
+        text = str(eintrag.get("text") or "")
+    else:
+        text = _lies_text(args.text_datei)
+    if not text.strip():
+        raise Ladefehler("leerer Text -- nichts zu pruefen")
+    return text
+
+
+def _sms_bezug(args) -> str:
+    if args.sms_text_datei:
+        return _lies_text(args.sms_text_datei)
+    if args.mitschrift:
+        bezug = mitschrift_eintrag(args.mitschrift, "sms", args.user_id, args.seit)
+        if bezug is None:
+            raise Ladefehler("Premium-SMS ohne SMS-Bezug: kein sms-Eintrag desselben Nutzers")
+        return str(bezug.get("text") or "")
+    raise Ladefehler("Premium-SMS braucht den SMS-Text derselben Sendung "
+                     "(--sms-text-datei oder --mitschrift)")
+
+
+def pruefe_orte_kontext(args, daten: dict) -> tuple[list[str], str]:
+    import _soll_aus_konfiguration as soll_modul
+
+    soll = soll_modul.orte_sms_soll(daten)
+    ids = daten.get("location_ids")
+    anzahl = len(ids) if isinstance(ids, list) else None
+    text = _ist_text(args)
+    if args.kanal == "sms":
+        return pruefe_orte(text, soll, anzahl, GRENZEN["sms"]), text
+    fehler, hinweise = pruefe_orte_premium(text, _sms_bezug(args), soll, anzahl)
+    for h in hinweise:
+        print(h)
+    return fehler, text
 
 
 def _telegram_texte(args, kurzform: bool) -> list[str]:
@@ -450,8 +704,8 @@ def _telegram_texte(args, kurzform: bool) -> list[str]:
     return [text] if kurzform else _telegram_pruefung.bubbles_aus_text(text)
 
 
-def pruefe_telegram_kanal(args) -> tuple[list[str], str]:
-    if args.kontext != "route":
+def pruefe_telegram_kanal(args, daten: dict) -> tuple[list[str], str]:
+    if ist_orte_kontext(args.kontext, daten):
         raise Ladefehler("Kontext 'vergleich' (Orts-Vergleich) folgt mit S4 (#3574)")
     soll = lade_telegram_soll(Path(args.konfig))
     kurzform = soll["stil"] == "kurzform"
@@ -464,16 +718,19 @@ def pruefe_telegram_kanal(args) -> tuple[list[str], str]:
     if kurzform:
         # Kurzstil = SMS-Text zur SMS-Liste, in jeder Sprache gleich (#3047 AC-22).
         return pruefe_struktur(texte[0], lade_soll(Path(args.konfig)), GRENZEN["sms"]), texte[0]
-    fehler, hinweise = _telegram_pruefung.pruefe_telegram(texte, soll, args.lang, args.kontext)
+    fehler, hinweise = _telegram_pruefung.pruefe_telegram(texte, soll, args.lang, "route")
     for h in hinweise:
         print(f"HINWEIS: {h}")
     return fehler, _telegram_pruefung.BUBBLE_TRENNER.join(texte)
 
 
 def pruefe(args) -> tuple[list[str], str]:
+    daten = lade_konfig(Path(args.konfig))
     if args.kanal == "telegram":
-        return pruefe_telegram_kanal(args)
-    soll = lade_soll(Path(args.konfig))
+        return pruefe_telegram_kanal(args, daten)
+    if ist_orte_kontext(args.kontext, daten):
+        return pruefe_orte_kontext(args, daten)
+    soll = trip_soll(daten)
     if args.mitschrift:
         eintrag = mitschrift_eintrag(args.mitschrift, args.kanal, args.user_id, args.seit)
         if eintrag is None:

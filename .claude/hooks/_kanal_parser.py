@@ -232,6 +232,47 @@ def sms_tokens(text: str) -> list[dict]:
 
 
 # ---------------------------------------------------------------------------
+# Orte-SMS (#3572, S2 von Epic #3090; sms_format.md §5b/§6)
+# ---------------------------------------------------------------------------
+
+#: Ortskennung ``O{n}`` (Stelle in ``location_ids``, aendert sich beim Kuerzen nie).
+_ORTS_KOPF = re.compile(r"O(\d+)")
+#: Orts-Ueberlauf `` +k Orte`` (fester Text ohne Uebersetzung) am Ende.
+_WEITERE_ORTE = re.compile(r" \+(\d+) Orte$")
+
+
+def orte_teile(text: str) -> dict:
+    """Zerlegt eine Orte-SMS in Ortsteile ``O{n} ...``.
+
+    ``{"teile": [{"nummer", "text", "na"}], "weitere": k|None, "x": bool}``.
+    ``x``: der Text endet auf `` X?`` (genau eines wird abgetrennt);
+    ``weitere``: ``k`` aus `` +k Orte`` direkt davor. Jeder Ortsteil beginnt
+    mit seiner Kennung, ``sms_tokens`` darauf liefert sie als Kopf. Woerter vor
+    der ersten Kennung bilden einen Teil mit ``nummer`` ``None``. Der Trip-Pfad
+    (``sms_tokens``) bleibt davon unberuehrt."""
+    rest = text.strip()
+    x = rest == "X?" or rest.endswith(" X?")
+    if x:
+        rest = rest[:-2].rstrip()
+    weitere = None
+    treffer = _WEITERE_ORTE.search(rest)
+    if treffer:
+        weitere = int(treffer.group(1))
+        rest = rest[:treffer.start()]
+    gruppen: list[tuple[int | None, list[str]]] = []
+    for wort in [w for w in rest.split(" ") if w != ""]:
+        kopf = _ORTS_KOPF.fullmatch(wort)
+        if kopf or not gruppen:
+            gruppen.append((int(kopf.group(1)) if kopf else None, [wort]))
+        else:
+            gruppen[-1][1].append(wort)
+    teile = [{"nummer": nummer, "text": " ".join(woerter),
+              "na": nummer is not None and woerter[1:] == ["n/a"]}
+             for nummer, woerter in gruppen]
+    return {"teile": teile, "weitere": weitere, "x": x}
+
+
+# ---------------------------------------------------------------------------
 # Telegram, ausfuehrlicher Stil (#3573, S3 von Epic #3090)
 # ---------------------------------------------------------------------------
 
