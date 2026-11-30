@@ -573,3 +573,138 @@ def test_validator_importiert_kein_tests_verzeichnis():
                  "_soll_aus_konfiguration.py"):
         quelltext = (hooks / name).read_text(encoding="utf-8")
         assert not re.search(r"^\s*(from|import)\s+tests\b", quelltext, re.M), name
+
+
+# ═══════════ Fix-Runde 1 (Adversary F001-F010): je eine Stelle verfaelscht ═══
+
+
+def test_f001_roh_einfach_nur_in_der_kurzuebersicht_ist_verstoss(tmp_path):
+    """F001: die Tabelle stimmt, nur die Kurzuebersicht zeigt die andere Form."""
+    data = _telegram_daten(["gust", ("rain_probability", "simplified"), "wind"])
+    richtig = _bubbles(data)
+    roh = _bubbles(_telegram_daten(["gust", ("rain_probability", "raw"), "wind"]))
+    gemischt = _ersetze_bubble(richtig, _uebersicht_index(richtig), roh[_uebersicht_index(roh)])
+    lauf = _pruefe_tg(tmp_path, data, gemischt)
+    _verstoss(lauf, nennt=("rain_probability", "PR"))
+    assert "Kurzuebersicht" in lauf.ausgabe and "Tabelle" not in lauf.ausgabe, lauf.ausgabe
+
+
+def test_f002_nur_die_ueberschrift_in_falscher_sprache(tmp_path):
+    data, bubbles = _gueltig(TG_FUENF, lang="de")
+    i = _uebersicht_index(bubbles)
+    lauf = _pruefe_tg(tmp_path, data, _ersetze_bubble(
+        bubbles, i, bubbles[i].replace("Kurzübersicht", "Summary", 1)))
+    _verstoss(lauf, nennt=("Sprache",))
+    assert "Ueberschrift" in lauf.ausgabe, lauf.ausgabe
+
+
+def test_f002_nur_der_zeitspaltenkopf_in_falscher_sprache(tmp_path):
+    data, bubbles = _gueltig(TG_FUENF, lang="de")
+    i = _tabelle_index(bubbles)
+    lauf = _pruefe_tg(tmp_path, data, _ersetze_bubble(
+        bubbles, i, bubbles[i].replace("Zt ", "Hr ", 1)))
+    _verstoss(lauf, nennt=("Sprache",))
+    assert "Zeitspalte" in lauf.ausgabe, lauf.ausgabe
+
+
+def test_f003_fehlende_segment_tabelle_ist_verstoss(tmp_path):
+    data, bubbles = _gueltig(TG_FUENF)
+    i = _tabelle_index(bubbles)
+    lauf = _pruefe_tg(tmp_path, data, bubbles[:i] + bubbles[i + 1:])
+    _verstoss(lauf, nennt=("Segment-Tabelle",))
+
+
+def test_f004_ohne_gespeicherte_form_gilt_der_standard_je_groesse(tmp_path):
+    """F004: Regenwahrscheinlichkeit (Standard Roh) als Wortstufe und Windrichtung
+    (Standard Einfach) als eigene Gradzeile sind Verstoesse, ohne ``formats.telegram``."""
+    data = _telegram_daten(["wind", "wind_direction", "rain_probability"])
+    for r in data["display_config"]["placements"]["rows"]:
+        r.pop("formats", None)
+    pr_wort = _bubbles(_telegram_daten(
+        ["wind", "wind_direction", ("rain_probability", "simplified")]))
+    _verstoss(_pruefe_tg(tmp_path / "pr", data, pr_wort), nennt=("rain_probability", "PR"))
+    wd_roh = _bubbles(_telegram_daten(["wind", ("wind_direction", "raw"), "rain_probability"]))
+    _verstoss(_pruefe_tg(tmp_path / "wd", data, wd_roh), nennt=("wind_direction", "WD"))
+    ok = _bubbles(_telegram_daten(["wind", "wind_direction", "rain_probability"]))
+    _bestanden(_pruefe_tg(tmp_path / "ok", data, ok), _text(ok))
+
+
+@pytest.mark.parametrize("variante", ["haken_false", "schluessel_fehlt", "places_fehlt"])
+def test_f005_zeile_ohne_telegram_haken_steht_nicht_im_soll(tmp_path, variante):
+    """F005: das Briefing zeigt Boeen; die gespeicherte Konfiguration hat dafuer
+    keinen Telegram-Haken -> die Zeile ist zusaetzlich."""
+    data, bubbles = _gueltig(TG_FUENF)
+    for r in data["display_config"]["placements"]["rows"]:
+        if r["metric_id"] == "gust":
+            if variante == "haken_false":
+                r["places"]["telegram"] = False
+            elif variante == "schluessel_fehlt":
+                r["places"].pop("telegram")
+            else:
+                r.pop("places")
+    _verstoss(_pruefe_tg(tmp_path, data, bubbles), nennt=("gust", "'G'"))
+
+
+def test_f006_doppelte_zeile_je_metrik_erste_zaehlt(tmp_path):
+    data, bubbles = _gueltig(TG_FUENF)
+    rows = data["display_config"]["placements"]["rows"]
+    assert any(r["metric_id"] == "humidity" and not r["places"].get("telegram") for r in rows)
+    rows.append({"metric_id": "humidity", "places": {"telegram": True}})   # spaetere zaehlt nicht
+    rows.append({"metric_id": "gust", "places": {"telegram": False}})      # spaetere zaehlt nicht
+    _bestanden(_pruefe_tg(tmp_path, data, bubbles), _text(bubbles))
+
+
+@pytest.mark.parametrize("report_type", ["morning", "evening"])
+def test_f007_nachtgroesse_ist_hoechstens_optionale_zeile(tmp_path, report_type):
+    """F007: abends steht ``N`` als eigene Zeile, morgens nicht -- beides ohne Verstoss."""
+    data = _telegram_daten(["wind", "temperature_night"])
+    bubbles = _bubbles(data, report_type=report_type)
+    uebersicht = bubbles[_uebersicht_index(bubbles)]
+    assert ("N 15.0" in uebersicht) is (report_type == "evening"), uebersicht
+    _bestanden(_pruefe_tg(tmp_path, data, bubbles), _text(bubbles))
+
+
+def test_f007_nachtzeile_ohne_gewaehlte_nachtgroesse_ist_zusaetzlich(tmp_path):
+    data, bubbles = _gueltig(["wind", "gust"])
+    i, zeilen = _uebersicht_zeilen(bubbles)
+    zeilen.insert(1, "N 15.0")
+    _verstoss(_pruefe_tg(tmp_path, data, _ersetze_bubble(bubbles, i, "\n".join(zeilen))),
+              nennt=("'N'",))
+
+
+def test_f008_zeile_steht_doppelt_in_der_kurzuebersicht(tmp_path):
+    data, bubbles = _gueltig(TG_FUENF)
+    i, zeilen = _uebersicht_zeilen(bubbles)
+    zeilen.insert(2, "G 45@04")
+    lauf = _pruefe_tg(tmp_path, data, _ersetze_bubble(bubbles, i, "\n".join(zeilen)))
+    _verstoss(lauf, nennt=("doppelt",))
+
+
+def test_f009_verschmolzen_aber_richtung_fehlt_in_der_windzeile(tmp_path):
+    data, bubbles = _gueltig(["wind", "wind_direction", "gust"])
+    i = _uebersicht_index(bubbles)
+    assert "W 20 W\n" in bubbles[i]
+    lauf = _pruefe_tg(tmp_path, data, _ersetze_bubble(
+        bubbles, i, bubbles[i].replace("W 20 W\n", "W 20\n")))
+    _verstoss(lauf, nennt=("Windrichtung fehlt",))
+
+
+def test_f009_richtung_steckt_in_der_windzeile_obwohl_eigene_zeile(tmp_path):
+    data, bubbles = _gueltig(["wind", ("wind_direction", "raw"), "gust"])
+    i = _uebersicht_index(bubbles)
+    assert "W 20\n" in bubbles[i]
+    lauf = _pruefe_tg(tmp_path, data, _ersetze_bubble(
+        bubbles, i, bubbles[i].replace("W 20\n", "W 20 W\n")))
+    _verstoss(lauf, nennt=("Windrichtung steckt",))
+
+
+def test_f010_umbrochener_tabellenkopf_ist_hinweis_kein_verstoss(tmp_path):
+    """F010: der Renderer bricht die breite Tabelle bei 32 Zeichen um; der Pruefer
+    meldet das als HINWEIS (Exit 0), prueft die Spalten dieser Tabelle nicht."""
+    zeilen = [("rain_probability", "simplified"), "gust", "precipitation", "temperature",
+              "wind", "thunder", ("cloud_total", "raw")]
+    data, bubbles = _gueltig(zeilen)
+    assert "\nTH     CT\n" in bubbles[_tabelle_index(bubbles)], "Vorbedingung: Kopf umbrochen"
+    lauf = _pruefe_tg(tmp_path, data, bubbles)
+    _bestanden(lauf, _text(bubbles))
+    assert "HINWEIS" in lauf.ausgabe and "umbrochen" in lauf.ausgabe, lauf.ausgabe
