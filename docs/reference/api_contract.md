@@ -3552,6 +3552,16 @@ die Registrierung mit Einladungscode (ADR-0084) eingelöst, ist die generierte I
 {"username": "validator-bot", "password": "geheim123", "email": "bot@example.com", "is_test_user": true}
 ```
 
+**Betreiber-Mail bei Neuanlage (Issue #3602):** Jedes neu angelegte Nicht-Testkonto löst genau eine
+deutsche Mail an `cfg.PoEmail` (`GZ_PO_EMAIL`) aus, mit Kennung, Adresse, Anmeldeweg, Sprache und
+Zeitpunkt (`notifyNewUser`, `internal/handler/new_user_notice.go`). Anmeldewege: „Passwort",
+„Passwort mit Einladung" (dieser Endpoint), „Google" (nur Neuanlage im OAuth-Callback), „Passkey"
+(öffentliche Passkey-Registrierung), „E-Mail-Code" (Magic-Link mit freier Adresse). Login,
+Google-Verknüpfung/-Übernahme und Verdrängung unbestätigter Konten lösen keine Mail aus. Versand
+asynchron (15 s Timeout), fail-soft: fehlt `PoEmail`/`SMTPHost` oder scheitert der Versand, bleiben
+Statuscode und Antwort unverändert, der Fehler steht nur maskiert im Log. Testkonten
+(`model.IsTestAccount`) sind ausgenommen.
+
 **Response 201:**
 ```json
 {"id": "u-1a2b3c4d"}
