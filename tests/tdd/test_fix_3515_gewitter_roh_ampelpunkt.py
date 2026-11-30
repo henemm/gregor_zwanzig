@@ -315,3 +315,38 @@ def test_ac8_orte_zwei_nutzer_je_eigene_ampelfarbe():
         assert f"background:{ORANGE}" in z and ROT not in z, f"Nutzer A (Roh): {z!r}"
     for z in b:
         assert f"background:{ROT}" in z and ORANGE not in z, f"Nutzer B (Einfach): {z!r}"
+
+
+# --------------------------------------------------------------------------- #
+# Abgrenzung Alarm-Mail (Adversary F001): Alarm-HTML bleibt bei Roh Wort,
+# bei Einfach Ampelpunkt -- der Fix fuer die Briefing-Mail darf das nicht kippen.
+# --------------------------------------------------------------------------- #
+def _alarm_gewitter_zelle(mode: str) -> str:
+    from output.renderers.alert.model import AlertEvent, AlertHourRow, AlertMessage
+    from output.renderers.alert.render import render_email
+
+    stunde = AlertHourRow("17:00", 1.0, 3.0)
+    gewitter = AlertEvent(
+        metric_id="thunder", threshold=1.0, cmp="über", occurred_at=stunde.time,
+        km_from=8.0, km_to=14.0, segment_id="3", stage_number=3,
+        value_from=stunde.value_from, value_to=stunde.value_to, hours=(stunde,),
+        hours_range=(stunde.time, stunde.time), hours_capped=False,
+    )
+    fm = {"thunder": mode}
+    msg = AlertMessage(trip_short="GR20", stand_at="06:00", events=(gewitter,),
+                       ampel=resolve_ampel(None), format_modes={"email": fm, "telegram": fm})
+    html, _plain = render_email(msg)
+    zellen = re.findall(r"<tr><td[^>]*>17:00</td><td[^>]*>(.*?)</td></tr>", html)
+    assert len(zellen) == 1, f"Testaufbau: Gewitter-Stundenzeile fehlt: {zellen!r}"
+    return zellen[0]
+
+
+def test_f001_alarm_html_gewitter_einfach_ampelpunkt_roh_wort():
+    """F001: Given eine Alarm-Mail mit Gewitter-Stundenzeile (leicht -> hoch) /
+    When sie mit Einfach bzw. Roh als HTML gerendert wird / Then zeigt Einfach
+    je Wert den Ampelpunkt ohne Stufenwort und Roh das Stufenwort ohne Punkt
+    (echter Alarm-Renderer ``render_email``)."""
+    einfach = _alarm_gewitter_zelle("simplified")
+    assert einfach.count(PUNKT) == 2 and _ohne_wort(einfach), einfach
+    roh = _alarm_gewitter_zelle("raw")
+    assert PUNKT not in roh and roh == "leicht → hoch", roh

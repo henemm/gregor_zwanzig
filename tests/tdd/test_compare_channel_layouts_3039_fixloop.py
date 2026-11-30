@@ -210,7 +210,8 @@ def test_f005_gewitter_einfach_zeigt_in_der_html_mail_den_ampelpunkt(mit):
     roh = _grundauswahl(_vorlage({"email": _voll(["temperature", "thunder"])}), paare)
     einf = _grundauswahl(_vorlage({"email": _voll(["temperature", "thunder"], thunder={"einfach": True})}), paare)
     a_roh, _ = _zwei(mit, roh)
-    assert _AMPEL_PUNKT not in _html_zeile(a_roh.snap.sendungen("email")[-1]["body"], "Gewitter")
+    # #3515: in der HTML-Mail zeigt Gewitter auch bei Roh den Ampelpunkt.
+    assert _AMPEL_PUNKT in _html_zeile(a_roh.snap.sendungen("email")[-1]["body"], "Gewitter")
     for lauf in _zwei(mit, einf):
         zeile = _html_zeile(lauf.snap.sendungen("email")[-1]["body"], "Gewitter")
         assert _AMPEL_PUNKT in zeile, zeile

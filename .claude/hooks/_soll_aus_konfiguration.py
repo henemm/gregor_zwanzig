@@ -251,14 +251,8 @@ _KOMPAKT_STELLEN = ("trip_ausblick_kompakt",)
 #: AC-10: nachgewiesene Abweichungen des Renderers vom Soll. Das Soll bleibt;
 #: die Ausnahme laesst beim Pruefen der Zelle die Ist-Form zu. Nur schrumpfen
 #: (``HOECHSTSTAND_AUSNAHMEN`` in tests/tdd/test_validator_genau_eine_form.py).
-RENDERER_AUSNAHMEN = {
-    "gewitter_roh_html_trip_stunden": {
-        "stelle": "trip_stunden", "metrik": "thunder", "teil": "HTML", "modus": "roh",
-        "ist": WORT, "issue": "#3515"},
-    "gewitter_roh_html_orte_uebersicht": {
-        "stelle": "orte_uebersicht", "metrik": "thunder", "teil": "HTML", "modus": "roh",
-        "ist": WORT, "issue": "#3515"},
-}
+#: Leer seit #3515 (Gewitter Roh-HTML zeigt jetzt den Ampelpunkt).
+RENDERER_AUSNAHMEN: dict[str, dict] = {}
 
 
 class FormTabelle(dict):

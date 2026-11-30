@@ -1225,10 +1225,13 @@ STELLEN_FORMEN: dict[str, dict[str, dict[str, FormPaar]]] = {
         **_je_stelle(_OHNE_STUNDENVERLAUF, text=FormPaar("zahl", "kompass")),
         "hourly": {"text": FormPaar("kompass", "kompass")},
     },
-    # Gewitter: Ampelpunkt nur in der HTML-Mail (PO-Freigabe 2026-11-17),
-    # sonst ueberall das Stufenwort.
+    # Gewitter: Ampelpunkt in der HTML-Mail in Roh UND Einfach (PO-Freigabe
+    # 2026-11-17/-21, #3515), sonst ueberall das Stufenwort. Die HTML-Zelle
+    # der Alarm-Mail (``alarm_html``) steuert die Tabelle nicht (ADR-0124
+    # Nr. 11): sie folgt weiter dem Format der Stelle E-Mail, Roh = Wort.
     "thunder": {
-        "email": {"html": FormPaar("wort", "ampelpunkt"), "text": FormPaar("wort", "wort")},
+        "email": {"html": FormPaar("ampelpunkt", "ampelpunkt"), "text": FormPaar("wort", "wort"),
+                  "alarm_html": FormPaar("wort", "ampelpunkt")},
         **_je_stelle(frozenset({"telegram", "hourly", "outlook"}),
                      text=FormPaar("wort", "wort")),
     },
