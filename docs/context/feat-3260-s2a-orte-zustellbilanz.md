@@ -104,3 +104,11 @@ Gewählt: **„Nur die Mail nachholen, Trip und Orte"** (Variante C). Bei Teiler
 **Zuschnitt (Tech Lead):** C sprengt das LoC-Limit (~280-380). Daher zwei Scheiben:
 - **Scheibe A (dieser Workflow):** Orts-Zustellbilanz – Mail-Fehler reißt Telegram/SMS/Premium-SMS nicht mehr mit; Mail als Kanal-Fehler (`failed_channels`, Diagnose-Spur); Original-Exception nur wenn nichts zugestellt (Variante A als Fundament, AC-2.1 Teil 1+2, AC-2.5).
 - **Scheibe B (Folge-Workflow, Issue #3260 Schritt 2):** kanalgenaues Mail-Nachholen bei Teilerfolg, geteilt für Trip und Orte (Vermerk mit Kanal-Feld, Nachholer nur Mail), ADR-/Spec-Nachtrag zu #1662 (AC-2.1 Teil 3).
+
+## Stand Phase 6b (Übergabe 2026-11-30)
+
+- Implementierung liegt **ungestaged** im Worktree (3 Dateien, +88/-51): `notification_service.py` (Helfer `_send_compare_email`, Zustellbilanz), `scheduler_dispatch_service.py` (`failed_channels_sink`, Diagnose-Spur `vergleich` bei Teilerfolg), `api/routers/briefings_send.py` (`failed_channels` in Antwort). Commit blockt bis Adversary VERIFIED; vorbereitete Nachricht: `feat(#3260): Orts-Briefing Zustellbilanz — Mail-Ausfall reisst andere Kanaele nicht mehr mit`.
+- GREEN: 8/8 AC-Tests, 102 passed in Kern-Auswahl (`docs/artifacts/.../test-run-output.txt`), auto-green done. Regression 104 Dateien grün bis auf `test_telegram_origin_guard.py::test_checkout_root_derives_from_channel_module_depth` – scheitert auch isoliert, macOS-Pfadauflösung `/home` → `/System/Volumes/Data/home`, unabhängig von der Änderung.
+- `qa_gate.py --run` hat keinen `qa_gate.test_command` konfiguriert → beim 8d ggf. Datei-Modus/Projekt-Doku prüfen.
+- Nächster Schritt: Adversary-Dialog (Risiko hoch, 2 Runden) – Gerüst `docs/artifacts/feat-3260-s2a-orte-zustellbilanz/adversary-dialog.md` angelegt; Pflicht-Zitate: die 3 Quelldateien.
+- Auffälligkeiten Developer: Diagnose-Spur trägt nur Reason-Code `email_send_failed`; Bestandslog „sent to ***@…“ auch bei Teilerfolg (nicht angefasst).
