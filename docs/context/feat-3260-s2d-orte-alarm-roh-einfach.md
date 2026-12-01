@@ -48,3 +48,46 @@ Trip-Pfad als Vorbild: dieselbe Auflösung je Kanal, nur Fläche `"compare"`. Ke
 - Vorschau und Versand müssen gleich bleiben (gemeinsamer Baustein).
 - Mail-Validator für Alarm-Mails? prüfen, ob ein Alarm-Validator die Orts-Alarm-Stundenzeilen roh erwartet.
 - Docstrings „IMMER roh" in `send_multi_location_deviation_alert` und `to_multi_point_alert_message` anpassen; `feat_1737` AC-5 als überholt markieren; ADR-0124 Nr. 11 präzisieren (Nachtrag).
+
+## Analysis
+
+**Type:** Feature (Änderung bestehenden Verhaltens; überholt feat_1737 AC-5)
+
+### Affected Files (with changes)
+
+| File | Change Type | Description |
+|------|-------------|-------------|
+| `src/services/alert_format_modes.py` | CREATE | Blattmodul: `_alert_kanal_metriken`/`_alert_format_modes`/`_alert_indicator_keys` aus `notification_service.py` verschoben, Parameter `surface="trip"` (Default = Trip-Verhalten unverändert); Orte-Zweig: EIN `resolve_channel_lists(dc, "compare", None, enabled_reports=…, hourly_enabled=…)`, je Zeile `mit_zeilen_format(MetricConfig(metric_id), r.cell(kanal).format)` → `get_metric(..).col_key` → `_effective_format_mode`; unbekannte ID → roh + Warnung |
+| `src/services/notification_service.py` | MODIFY | Helfer entfernt, Re-Import aus neuem Modul (Aufrufer `send_deviation_alert`, `validator_render_service.py:297-319`, Tests bleiben kompatibel); Docstring „IMMER roh“ in `send_multi_location_deviation_alert` korrigiert |
+| `src/services/alert_channel_texts.py` | MODIFY | `build_deviation_message` reicht `format_modes=_alert_format_modes(preset.display_config, "compare", enabled_reports=compare_enabled_reports(preset), hourly_enabled=…)` an `to_multi_point_alert_message`; `preset=None`/ohne display_config → `{}` (roh). Versand, Vorschau, Test-Alarm folgen automatisch (ein Baustein, #2986); Telegram-Blasen je Ort reichen `msg.format_modes` schon weiter |
+| `src/output/renderers/alert/project.py` | MODIFY (nur Docstring) | „roh“-Hinweis in `to_multi_point_alert_message` anpassen |
+| `tests/tdd/test_alert_hour_rows.py` | MODIFY | AC-5-Tests `:750`, `:774` als überholt umschreiben (Orte folgt jetzt Roh/Einfach) |
+| neuer Test `tests/tdd/test_3260_s2d_orte_alarm_roh_einfach.py` | CREATE | realer Versandweg (`CompareAlertService`-Lauf / `send_multi_location_deviation_alert` mit Preset samt `placements`): Wind/Böen Einfach in E-Mail → Punkt, Roh → Zahl; Telegram-Blase folgt Telegram-Stelle; ohne placements bytegleich roh; zwei Nutzer mit verschiedenen Formaten; Vorschau = Versand |
+| Doku | MODIFY | `feat_1737` AC-5 als überholt markieren, ADR-0124 Nr. 11 Nachtrag (gilt für Trip UND Orte), Spec S2d neu |
+
+### Scope Assessment
+- Quelldateien: 3 (+1 neu), Docstring in 1; Tests 2; Quell-LoC ca. +90/−70 (Verschiebung), netto klein; unter ±250.
+- Risk Level: NIEDRIG–MITTEL — Ausgabe ändert sich nur für Orte, deren Tabelle „Einfach“ in der E-Mail-/Telegram-Spalte trägt; ohne Tabelle gilt Orte = Roh (`placements.py:296 heutige_form`) → Bestand bytegleich.
+
+### Technical Approach
+Variante B (Plan-Bewertung): Helfer flächenneutral in Blattmodul (kein Import `alert_channel_texts → notification_service`, Schichtumkehr/Zirkular-Risiko). Varianten:
+
+| Variante | Dateien | LoC | Bewertung |
+|---|---|---|---|
+| A: `surface` an Helfern in notification_service, Import aus alert_channel_texts | 3 | ~60 | Schichtumkehr, Zirkular-Import |
+| **B: Blattmodul, gemeinsam Trip+Orte** | 4 | ~120 brutto | sauber, ADR-0127 „eine Verarbeitung“ |
+| C: eigene Orte-Funktion in alert_channel_texts | 1 | ~40 | dupliziert Zeile→Modus-Logik, widerspricht ADR-0124/0127 |
+
+Befunde aus der Bewertung:
+- `indicator_keys` für Orte überflüssig: `format_cell` (`alert/hours.py:173`) setzt den Punkt bei `mode != "raw"` selbst → Orte übergibt `indicator_keys=None`; neue Orte-Logik nutzt `_AMPEL_CAPABLE_METRIC_IDS` nicht (keine Ratschen-Ausweitung). Verschiebung von `_alert_indicator_keys` in neue Datei: Ratsche `test_ein_katalog_eine_verarbeitung_ratsche.py` prüfen (Fundstelle wandert Datei); ggf. `_alert_indicator_keys` in notification_service belassen.
+- Kein morning/evening-Loop für Orte: `report_type=None` = „irgendein Typ“ wie `resolve_compare_render_options`.
+- Stellen: E-Mail-Alarm ← Stelle `email`, Telegram-Blasen ← Stelle `telegram` (ADR-0124 Nr. 11), nicht die Stelle `hourly`.
+
+### Dependencies
+- Upstream: `resolve_channel_lists`, `placements_aus_grundauswahl`, `compare_enabled_reports`, `mit_zeilen_format`, `_effective_format_mode`, `get_metric`.
+- Downstream: Orts-Abweichungsalarm (Versand), Alarm-Vorschau Orte, Test-Alarm Orte, Trip-Alarm (unverändert über Default `surface="trip"`), `validator_render_service`.
+
+### Open Questions
+- keine PO-Frage: AC-2.3 freigegeben (PO 2026-11-21), Default-Verhalten bleibt roh.
+- Kanal-Validator `kanal_validator.py` (#3574) deckt Orte-Briefing ab, nicht Alarm-Stundenzeilen → kein Validator-Umbau.
+- AC-2.4 bereits durch #3333 erledigt → in #3256 abhaken (Doku-Schritt in Phase 6/7).
