@@ -1022,25 +1022,46 @@ uv run python3 .claude/hooks/deviation_alert_mail_validator.py --konfig <trip-od
      Zeile einen Vorher-Wert trägt.
   2. **Form je Metrik:** Trip wie der Versandpfad (`_alert_format_modes`): Einfach gibt es an
      der E-Mail-Stelle nur für Böen, Wind, Niederschlag, Regenwahrscheinlichkeit, und nur, wenn
-     die Metrik in der Grundauswahl `metrics` an ist (Morgen oder Abend). Mit Tabelle
-     `placements` gilt die E-Mail-Zelle der Zeile (Zeile fehlt oder anderer Wert = Roh); ohne
-     Tabelle (Altbestand) `format_mode` vor `use_friendly_format=False`, ohne Angabe Einfach.
+     die Metrik in der Grundauswahl `metrics` an ist (Morgen oder Abend; `enabled: null` = aus).
+     Mit Tabelle `placements` gilt die E-Mail-Zelle der Zeile (Zeile fehlt oder anderer Wert =
+     Roh, `rows: []` = alles Roh); ohne Tabelle (Altbestand) `format_mode` vor
+     `use_friendly_format=False`, ohne Angabe oder mit unbekanntem `format_mode` Einfach.
      Das Format gilt je Metrik, nicht je Briefing. HTML Einfach = Ampelpunkt, Roh = Zahl ohne
-     Punkt; Text Einfach = Wort, Roh = Zahl. Gewitter: HTML Punkt, Text Wort. Orte: heute
-     immer Roh ohne Punkt (bis #3260 AC-2.3).
+     Punkt; Text Einfach = Wort, Roh = Zahl. **Gewitter** zeigt Stufenwörter; im Trip-HTML
+     steht stattdessen der Ampelpunkt, außer die E-Mail-Zelle (bzw. der Altbestand) sagt
+     ausdrücklich Roh (fehlende Zeile = Punkt); Text und Orte immer Wort. Orte sonst heute
+     immer Roh ohne Punkt (bis #3260 AC-2.3). Fehlt die Grundauswahl, gilt der Standard des
+     Ladepfads (`metrics` leer/fehlt oder `display_config: null` = Registerstandard mit Böen,
+     Wind, Niederschlag, Temperatur, Gewitter, Sicht; Schlüssel `display_config` fehlt ganz =
+     Modell-Standard ohne Gewitter und Sicht).
   3. **Kopfzeilen-Ampel:** Farbpaar „gelb → orange“ gegen die **Handtabelle im Prüfer**
      (Vorlage × Metrik, Rückfall `ampel.template` → `preset_name` → `profil` (nur Orts-Vergleich;
      ein Trip ohne Vorlage fällt auf `allgemein`, `aggregation.profile` zählt nicht) → `allgemein`,
      Abo-Abweichungen `ampel.metrics[mid].lower/upper`), oben `>=`, unten `<`; die
-     Farbwörter im Satz müssen zum Paar passen. Gewitter (Stufe) wird nicht gefärbt geprüft.
-  4. **Ereignis-Menge:** Trip nur Metriken mit aktiver `alert_rules`-Regel; Orte nur
-     Metriken, deren `metric_alert_levels` nicht `off` ist (fehlend = Standard). HTML- und
-     Textteil tragen dieselben Ereignisse (Satz, Farbpaar, Stunden); „N Änderungen seit dem
-     Briefing“ (Betreff, HTML, Text) nennt genau ihre Zahl, „N über Schwelle“ höchstens sie;
-     eine Mail ohne Ereignis besteht nie.
+     Farbwörter im Satz müssen zum Paar passen (auch „weiter rot,“ beim Sprung und
+     „Entwarnung …: von orange auf grün“). Zahlen mit Tausenderzeichen je Sprache
+     („5.000 m“ / „5,000 m“). Gewitter (Stufe) wird nicht gefärbt geprüft.
+  4. **Ereignis-Menge (gemessen am Versandpfad, `ampel_alarm.alarmfaehige_felder`):** ein
+     Ereignis gibt es nur zu einer Metrik, deren **„Alarm ab“ nicht „nie“** ist
+     (`ampel.metrics[mid].alarm_ab` vor Vorlage; Vorlage überall orange, UV-Index nie,
+     Neuschnee in `wintersport` nie) **und** die in der Grundauswahl aktiv ist. Trip: Eintrag
+     mit `enabled` in `display_config.metrics` (Tagestief: `temperature` oder
+     `temperature_cold`, ein `temperature_cold` mit `enabled: false` wählt es verbindlich ab),
+     dazu eine offene Alarmquelle (Ampel-Abo, `alert_preset` ≠ `deaktiviert`,
+     `metric_alert_levels`, aktive `alert_rules`-Regel oder `report_config.alert_on_changes`
+     nicht aus). Orte: `active_metrics` fehlt = jede Metrik, sonst nur die gewählten
+     Schlüssel (`gust_max_kmh`, `precip_sum_mm`, `temp_min_c` … oder `{metric_id, aggregation}`).
+     `alert_rules` und `metric_alert_levels` schalten **keine** Ampel-Metrik ein oder aus.
+     HTML- und Textteil tragen dieselben Ereignisse (Satz, Farbpaar, Stunden); „N Änderungen
+     seit dem Briefing“ (Betreff, HTML, Text) nennt genau ihre Zahl, „N über Schwelle“ bzw.
+     „N Werte über der Alarm-Schwelle“ höchstens sie; eine Mail ohne Ereignis besteht nie.
+     Eine Ampel, die das Produkt als ungültig verwirft (z. B. Gewitter „Alarm ab“ gelb), bildet
+     der Prüfer nicht nach (bekannte Grenze).
 - **T6 (ADR-0127):** das Soll steht nur in der Handtabelle des Prüfers; kein Import aus
   `src/` (Katalog, `AMPEL_TEMPLATES`, `resolve_ampel`). Ändert sich eine Vorlage, wird die
-  Tabelle von Hand nachgezogen.
+  Tabelle von Hand nachgezogen; die Tests vergleichen Handtabelle, „Alarm ab“, Aktivierung
+  und Form mit dem Produkt (`test_f012_…`, `test_f011_aktivierung_und_form_…`) und werden
+  bei Abweichung rot.
 - **Exit:** `0` = „E2E bestanden“; `1` = Verletzung mit Ereignis, Metrik, Ist und Soll, auch
   fremder Mailtyp oder fehlender Typ-Kopf (No-Op ist kein Bestehen); `2` = ungültiger Aufruf
   (`--kontext` unbekannt, `--konfig` fehlt oder unlesbar), Mail nicht ladbar, fremder Absender

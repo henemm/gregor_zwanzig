@@ -8,7 +8,8 @@ aus dem Versandpfad (Loader -> ``ampel_alarm._ereignis`` -> ``to_alert_message``
 ``render_channel_texts`` -> ``build_mime_message``), daneben die Konfiguration, aus der sie
 entstanden (``*.konfig.json``, Persistenzformat). Trip A: Böen Einfach, Niederschlag und
 Temperatur Roh, Vorlage alpen-trekking; Trip B: Böen Roh, Niederschlag Einfach; Orte:
-Vorlage allgemein. Verfälschungen per String-Ersetzung auf der echten Mail; der Prüfer läuft
+Vorlage allgemein; Trip C (Fix-Loop 2): acht Ereignisarten inkl. Entwarnung und Sprung;
+Orte mit Gewitter. Verfälschungen per String-Ersetzung auf der echten Mail; der Prüfer läuft
 als Prozess mit ``--eml`` aus einer Hook-Kopie (``validator_lauf``: Log in ``tmp_path``, nie
 im Gate-Log). Mailvertrauen (Absender, Alter) wie bei Radar/Briefing nur im Postfach-Weg,
 geprüft über die Naht ``fetch_latest_message(imap=...)``. Kein Mock-Theater.
@@ -180,23 +181,64 @@ def test_ac3_grenzwerte_der_handtabelle(tmp_path, alt, neu, exit_soll):
 
 
 # --------------------------------------------------------------------------- AC-4
-def test_ac4_ereignis_ohne_aktive_regel_trip(tmp_path):
-    def aus(d):
-        next(r for r in d["alert_rules"] if r["metric"] == "precipitation_sum")["enabled"] = False
-    lauf, out, _ = _trip(tmp_path, lade(DE), konfig=_konfig_kopie(tmp_path, KONFIG_A, aus))
+# Soll gemessen am Versandpfad (Fix-Loop 2, F011): ein Ereignis gibt es nur zu einer Metrik,
+# deren "Alarm ab" nicht "nie" ist UND die in der Grundauswahl aktiv ist; ``alert_rules``
+# und ``metric_alert_levels`` schalten keine Ampel-Metrik ein oder aus.
+def _alarm_ab(mid: str, wert: str):
+    def aendern(d):
+        d["display_config"].setdefault("ampel", {}).setdefault("metrics", {})[mid] = {"alarm_ab": wert}
+    return aendern
+
+
+def _metrik_weg(mid: str):
+    def aendern(d):
+        d["display_config"]["metrics"] = [m for m in d["display_config"]["metrics"]
+                                          if m["metric_id"] != mid]
+    return aendern
+
+
+@pytest.mark.parametrize("aendern,meldung", [
+    (_alarm_ab("precipitation", "never"), "nie"),
+    (lambda d: next(m for m in d["display_config"]["metrics"]
+                    if m["metric_id"] == "precipitation").update(enabled=False), "ohne aktive Alarmquelle"),
+    (_metrik_weg("precipitation"), "ohne aktive Alarmquelle"),
+], ids=["alarm_ab_nie", "grundauswahl_aus", "nicht_in_der_grundauswahl"])
+def test_ac4_ereignis_ohne_aktive_alarmquelle_trip(tmp_path, aendern, meldung):
+    lauf, out, _ = _trip(tmp_path, lade(DE), konfig=_konfig_kopie(tmp_path, KONFIG_A, aendern))
     assert lauf.returncode == 1, out
-    assert _nennt(out, "Niedersch", "precipitation"), out
+    assert _nennt(out, "Niedersch") and "precipitation" in out and meldung in out, out
+    assert "Böen" not in out and "Tagestief" not in out, out
     gegen, out2, _ = _trip(tmp_path, lade(DE))
     assert gegen.returncode == 0, out2
 
 
-def test_ac4_ereignis_ohne_aktive_stufe_orte(tmp_path):
-    def aus(d):
-        d["display_config"]["metric_alert_levels"]["precipitation_sum"] = "off"
-    konfig = _konfig_kopie(tmp_path, KONFIG_ORTE, aus)
-    lauf, out, _ = _lauf(tmp_path, lade(ORTE), "--konfig", str(konfig), "--kontext", "vergleich")
-    assert lauf.returncode == 1, out
-    assert _nennt(out, "Niedersch", "precipitation"), out
+def _orte(tmp_path, eml: bytes, aendern, quelle: Path = KONFIG_ORTE):
+    konfig = _konfig_kopie(tmp_path, quelle, aendern)
+    return _lauf(tmp_path, eml, "--konfig", str(konfig), "--kontext", "vergleich")
+
+
+def _auswahl(*eintraege):
+    return lambda d: d["display_config"].update(active_metrics=list(eintraege))
+
+
+@pytest.mark.parametrize("aendern,exit_soll", [
+    (_auswahl("gust_max_kmh"), 1),                                       # Niederschlag nicht gewählt
+    (_auswahl("gust_max_kmh", "temp_max_c"), 1),
+    (_alarm_ab("precipitation", "never"), 1),
+    (_auswahl("gust_max_kmh", "precip_sum_mm"), 0),
+    (_auswahl({"metric_id": "gust", "aggregation": "max"},
+              {"metric_id": "precipitation", "aggregation": "sum"}), 0),  # Neuformat
+    (_auswahl({"metric_id": "gust", "aggregation": "max"},
+              {"metric_id": "precipitation", "aggregation": "max"}), 1),  # unbekanntes Paar
+    (lambda d: d["display_config"]["metric_alert_levels"].update(precipitation_sum="off"), 0),
+    (lambda d: d["display_config"].update(active_metrics="gust_max_kmh"), 0),  # keine Liste = nie eingestellt
+], ids=["nicht_gewaehlt", "andere_temperatur", "alarm_ab_nie", "gewaehlt", "neuformat",
+        "neuformat_falsche_aggregation", "stufe_off_wirkt_nicht", "keine_liste"])
+def test_ac4_ereignis_ohne_aktive_alarmquelle_orte(tmp_path, aendern, exit_soll):
+    lauf, out, _ = _orte(tmp_path, lade(ORTE), aendern)
+    assert lauf.returncode == exit_soll, out
+    if exit_soll:
+        assert "Niedersch" in out and "precipitation" in out and "Böen" not in out, out
 
 
 # --------------------------------------------------------------------------- AC-5
@@ -478,6 +520,13 @@ def _regel_dazu(metric: str):
     return aendern
 
 
+def _gewitter_punkt(d):
+    """Gewitter-Zelle der E-Mail auf Symbol: Trip-HTML zeigt den Ampelpunkt (Fix-Loop 2:
+    gemessen, bei Zelle Roh zeigt das Produkt auch im HTML Stufenwörter)."""
+    next(r for r in d["display_config"]["placements"]["rows"]
+         if r["metric_id"] == "thunder")["formats"]["email"] = "symbol"
+
+
 def _ohne_tabelle(*aenderungen):
     """Altbestand: ``placements`` entfernt, danach je Metrik Feld-Änderungen."""
     def aendern(d):
@@ -567,7 +616,7 @@ def test_f001_text_zeigt_anderes_farbpaar_bei_gewitter(tmp_path):
     # Gewitter hat keine Grenzprüfung; ohne Farbwörter im Satz fängt nur der Abgleich das Paar.
     mail = _verfaelsche(lade(DE), **_beide(lambda t: t.replace(
         "Böen von grün auf orange gestiegen", "Gewitter stärker")))
-    konfig = _konfig_kopie(tmp_path, KONFIG_A, _regel_dazu("thunder_level"))
+    konfig = _konfig_kopie(tmp_path, KONFIG_A, _gewitter_punkt)
     gut, out_gut, _ = _trip(tmp_path, mail, konfig=konfig)
     assert gut.returncode == 0, out_gut
     falsch = _verfaelsche(mail, plain=lambda t: t.replace("15:00: grün → orange", "15:00: grün → rot", 1))
@@ -591,9 +640,9 @@ def test_f002_kopfzeile_ohne_bekannte_metrik(tmp_path):
 
 
 def test_f002_gewitter_html_punkt_text_wort_besteht(tmp_path):
-    # Gewitter (#3515): HTML immer Ampelpunkt, Text immer Stufenwort -- auch bei Roh-Tabelle.
+    # Gewitter (#3515): HTML Ampelpunkt (Zelle Symbol), Text immer Stufenwort.
     mail = _verfaelsche(lade(DE), **_beide(lambda t: t.replace("Böen von grün", "Gewitter von grün")))
-    konfig = _konfig_kopie(tmp_path, KONFIG_A, _regel_dazu("thunder_level"))
+    konfig = _konfig_kopie(tmp_path, KONFIG_A, _gewitter_punkt)
     lauf, out, _ = _trip(tmp_path, mail, konfig=konfig)
     assert lauf.returncode == 0, out
 
@@ -604,7 +653,7 @@ def test_f002_gewitter_mit_zahl_scheitert(tmp_path, teil):
                 "plain": lambda t: t.replace("08:00 | stark → sehr stark", "08:00 | 31 → 52", 1)}
     mail = _verfaelsche(lade(DE), **_beide(lambda t: t.replace("Böen von grün", "Gewitter von grün")))
     mail = _verfaelsche(mail, **{teil: ersetzen[teil]})
-    konfig = _konfig_kopie(tmp_path, KONFIG_A, _regel_dazu("thunder_level"))
+    konfig = _konfig_kopie(tmp_path, KONFIG_A, _gewitter_punkt)
     lauf, out, _ = _trip(tmp_path, mail, konfig=konfig)
     assert lauf.returncode == 1, out
     assert "Gewitter" in out and "08:00" in out, out
@@ -614,7 +663,7 @@ def test_f002_gewitter_text_mit_punkt_statt_wort_ist_kein_bestehen(tmp_path):
     # Text-Teil kennt keinen Punkt: das Stufenwort ist Pflicht, eine Zahl dort ist falsch.
     mail = _verfaelsche(lade(DE), **_beide(lambda t: t.replace("Böen von grün", "Gewitter von grün")))
     mail = _verfaelsche(mail, plain=lambda t: t.replace("15:00 | stark → sehr stark", "15:00 | 3 → 4", 1))
-    konfig = _konfig_kopie(tmp_path, KONFIG_A, _regel_dazu("thunder_level"))
+    konfig = _konfig_kopie(tmp_path, KONFIG_A, _gewitter_punkt)
     lauf, out, _ = _trip(tmp_path, mail, konfig=konfig)
     assert lauf.returncode == 1, out
 
@@ -720,7 +769,8 @@ _NIEDERSCH_ROH = ("precipitation", {"use_friendly_format": False})
                    ("gust", {"format_mode": "simplified", "use_friendly_format": False})), 0, None),
     (_ohne_tabelle(_NIEDERSCH_ROH, ("gust", None)), 1, "Böen"),
     (_ohne_tabelle(_NIEDERSCH_ROH, ("gust", {"enabled": False})), 1, "Böen"),
-    (_ohne_tabelle(_NIEDERSCH_ROH, ("gust", {"enabled": False, "morning_enabled": True})), 0, None),
+    # nur morgens an, aber ``enabled: false``: der Alarm kennt nur ``enabled`` (F011) -> kein Ereignis
+    (_ohne_tabelle(_NIEDERSCH_ROH, ("gust", {"enabled": False, "morning_enabled": True})), 1, "Böen"),
     (_ohne_tabelle(_NIEDERSCH_ROH, ("gust", {"morning_enabled": False, "evening_enabled": False})),
      1, "Böen"),
     (_ohne_tabelle(_NIEDERSCH_ROH, ("temperature", {"format_mode": "simplified"})), 0, None),
@@ -853,24 +903,45 @@ def test_f008_betreff_ziel_ist_trip(tmp_path, fixture, alt, neu, lang):
     assert lauf.returncode == 0, out
 
 
-def test_f008_uv_index_braucht_keine_alarmregel(tmp_path):
-    # alpen-trekking UV oben 6/8/10: 2,2 grün, 7,6 gelb; UV hat keine Alarmregel (nur Ampel).
+def _metrik_dazu(mid: str):
+    return lambda d: d["display_config"]["metrics"].append({"metric_id": mid, "enabled": True})
+
+
+def _beides(*aenderungen):
+    def aendern(d):
+        for a in aenderungen:
+            a(d)
+    return aendern
+
+
+@pytest.mark.parametrize("aendern,exit_soll", [
+    (lambda d: None, 1),                                                  # Vorlage: UV "Alarm ab" nie
+    (_metrik_dazu("uv_index"), 1),
+    (_alarm_ab("uv_index", "orange"), 1),                                 # nicht in der Grundauswahl
+    (_beides(_alarm_ab("uv_index", "orange"), _metrik_dazu("uv_index")), 0),
+], ids=["vorlage_nie", "nur_grundauswahl", "nur_alarm_ab", "alarm_ab_und_grundauswahl"])
+def test_f008_uv_index_braucht_alarm_ab_und_grundauswahl(tmp_path, aendern, exit_soll):
+    # alpen-trekking UV oben 6/8/10: 2,2 grün, 7,6 gelb.
     mail = _verfaelsche(lade(DE), **_beide(lambda t: t.replace(
-        "Niedersch von gelb auf orange", "UV-Index von grün auf gelb").replace("gelb → orange", "grün → gelb")))
-    lauf, out, _ = _trip(tmp_path, mail)
-    assert lauf.returncode == 0, out
+        "Niederschlag von gelb auf orange", "UV-Index von grün auf gelb").replace("gelb → orange", "grün → gelb")))
+    lauf, out, _ = _trip(tmp_path, mail, konfig=_konfig_kopie(tmp_path, KONFIG_A, aendern))
+    assert lauf.returncode == exit_soll, out
+    if exit_soll:
+        assert "UV-Index" in out and "uv_index" in out, out
 
 
-@pytest.mark.parametrize("regel,exit_soll", [(True, 0), (False, 1)], ids=["mit_regel", "ohne_regel"])
-def test_f008_sicht_braucht_regel_visibility(tmp_path, regel, exit_soll):
+@pytest.mark.parametrize("aendern,exit_soll", [
+    (_metrik_dazu("visibility"), 0), (lambda d: None, 1), (_regel_dazu("visibility"), 1),
+    (_beides(_metrik_dazu("visibility"), _alarm_ab("visibility", "never")), 1),
+], ids=["in_grundauswahl", "nicht_gewaehlt", "nur_alarmregel_wirkt_nicht", "alarm_ab_nie"])
+def test_f008_sicht_braucht_grundauswahl(tmp_path, aendern, exit_soll):
     # alpen-trekking Sicht unten 100/300/1000: 2,2 und 7,6 rot.
     mail = _verfaelsche(lade(DE), **_beide(lambda t: t.replace(
-        "Niedersch von gelb auf orange gestiegen", "Sicht von rot auf rot gesunken").replace(
+        "Niederschlag von gelb auf orange gestiegen", "Sicht von rot auf rot gesunken").replace(
         "gelb → orange", "rot → rot")))
-    konfig = _konfig_kopie(tmp_path, KONFIG_A, _regel_dazu("visibility") if regel else lambda d: None)
-    lauf, out, _ = _trip(tmp_path, mail, konfig=konfig)
+    lauf, out, _ = _trip(tmp_path, mail, konfig=_konfig_kopie(tmp_path, KONFIG_A, aendern))
     assert lauf.returncode == exit_soll, out
-    if not regel:
+    if exit_soll:
         assert "Sicht" in out and "visibility" in out, out
 
 
@@ -890,3 +961,579 @@ def test_f010_briefing_pruefer_verweist_auf_den_zustaendigen(fixture, zustaendig
     ok, fehler = _briefing_pruefer().validate_message(email.message_from_bytes(lade(fixture)))
     assert ok is False, fehler
     assert any("uebersprungen" in f and f"zuständig: {zustaendig}" in f for f in fehler), fehler
+
+
+# =========================================================================== Fix-Loop 2
+# Adversary-Findings F011-F017 (Runden 3/4). Neue echte Renderer-Mails (Generator
+# tests/helpers/gen_deviation_alert_fixtures.py): Trip C (alpen-trekking, Wind Einfach,
+# UV "Alarm ab" orange) mit acht Ereignisarten -- Gewitter, Niederschlag-Sprung rot -> rot,
+# Wind, Tageshöchst, Neuschnee, Sicht, UV (Kappung), Entwarnung Böen; Orte mit Gewitter.
+C_DE, C_EN, ORTE_G = "deviation_alert_c_de.eml", "deviation_alert_c_en.eml", "deviation_alert_orte_gewitter_de.eml"
+KONFIG_C = FIX / "deviation_alert_trip_c.konfig.json"
+KONFIG_ORTE_G = FIX / "deviation_alert_orte_gewitter.konfig.json"
+
+
+# --------------------------------------------------------------------------- F011
+@pytest.mark.parametrize("aendern,exit_soll", [
+    (lambda d: d.update(alert_rules=[]), 0),                                  # Ampel-Welt ohne Regeln
+    (lambda d: (d.update(alert_rules=[]),
+                d["display_config"].update(metric_alert_levels={"wind_gust": "off"})), 0),
+    (lambda d: [r.update(enabled=False) for r in d["alert_rules"]], 0),
+    (lambda d: (d.update(alert_rules=[]), d["report_config"].update(alert_on_changes=False)), 0),
+    # ohne Ampel-Abo: offen nur über Stufen, Preset, aktive Regel oder alert_on_changes
+    (lambda d: (d["display_config"].pop("ampel"), d["display_config"].update(preset_name="alpen-trekking"),
+                d.update(alert_rules=[])), 0),
+    (lambda d: (d["display_config"].pop("ampel"), d["display_config"].update(preset_name="alpen-trekking"),
+                d.update(alert_rules=[]), d["report_config"].update(alert_on_changes=False)), 1),
+    (lambda d: (d["display_config"].pop("ampel"), d["display_config"].update(
+        preset_name="alpen-trekking", metric_alert_levels={"wind_gust": "standard"}),
+        d.update(alert_rules=[]), d["report_config"].update(alert_on_changes=False)), 0),
+    (lambda d: (d["display_config"].pop("ampel"), d["display_config"].update(
+        preset_name="alpen-trekking", alert_preset="standard"),
+        d.update(alert_rules=[]), d["report_config"].update(alert_on_changes=False)), 0),
+    (lambda d: (d["display_config"].pop("ampel"), d["display_config"].update(
+        preset_name="alpen-trekking", alert_preset="deaktiviert"),
+        d.update(alert_rules=[]), d["report_config"].update(alert_on_changes=False)), 1),
+    (lambda d: (d["display_config"].pop("ampel"), d["display_config"].update(preset_name="alpen-trekking"),
+                d["report_config"].update(alert_on_changes=False)), 0),           # Regel r-gust aktiv
+    (lambda d: (d["display_config"].pop("ampel"), d["display_config"].update(preset_name="alpen-trekking"),
+                d.pop("report_config"), d.update(alert_rules=[])), 0),
+    (lambda d: (d["display_config"].pop("ampel"), d["display_config"].update(preset_name="alpen-trekking"),
+                d["report_config"].pop("alert_on_changes"), d.update(alert_rules=[])), 0),  # Standard: an
+], ids=["regeln_leer", "nur_metric_alert_levels", "regeln_aus", "regeln_leer_aenderungen_aus",
+        "ohne_ampel_aenderungen_an", "ohne_ampel_keine_quelle", "ohne_ampel_stufen",
+        "ohne_ampel_preset", "ohne_ampel_preset_deaktiviert", "ohne_ampel_aktive_regel",
+        "ohne_report_config", "alert_on_changes_fehlt"])
+def test_f011_ereignisse_ohne_alert_rules_wie_das_produkt(tmp_path, aendern, exit_soll):
+    lauf, out, _ = _trip(tmp_path, lade(DE), konfig=_konfig_kopie(tmp_path, KONFIG_A, aendern))
+    assert lauf.returncode == exit_soll, out
+    if exit_soll:
+        assert "ohne aktive Alarmquelle" in out, out
+
+
+def _temperatur(aendern_eintrag):
+    def aendern(d):
+        aendern_eintrag(d["display_config"]["metrics"])
+    return aendern
+
+
+@pytest.mark.parametrize("aendern,exit_soll", [
+    (_temperatur(lambda ms: ms.append({"metric_id": "temperature_cold", "enabled": False})), 1),
+    (_temperatur(lambda ms: (next(m for m in ms if m["metric_id"] == "temperature").update(enabled=False),
+                             ms.append({"metric_id": "temperature_cold", "enabled": True}))), 0),
+    (_temperatur(lambda ms: next(m for m in ms if m["metric_id"] == "temperature").update(enabled=False)), 1),
+    (_temperatur(lambda ms: ms.append({"metric_id": "temperature_cold", "enabled": True})), 0),
+], ids=["kaelte_verbindlich_abgewaehlt", "nur_kaelte_an", "temperatur_aus", "beide_an"])
+def test_f011_tagestief_folgt_temperatur_oder_kaelte(tmp_path, aendern, exit_soll):
+    lauf, out, _ = _trip(tmp_path, lade(DE), konfig=_konfig_kopie(tmp_path, KONFIG_A, aendern))
+    assert lauf.returncode == exit_soll, out
+    if exit_soll:
+        assert "Tagestief" in out and "Böen" not in out and "Niedersch" not in out, out
+
+
+def test_f011_metrik_ohne_jede_aktivierung(tmp_path):
+    aendern = _beides(lambda d: d.update(alert_rules=[]), _alarm_ab("precipitation", "never"),
+                      _metrik_weg("precipitation"))
+    lauf, out, _ = _trip(tmp_path, lade(DE), konfig=_konfig_kopie(tmp_path, KONFIG_A, aendern))
+    assert lauf.returncode == 1, out
+    assert "Niedersch" in out and "precipitation" in out, out
+
+
+@pytest.mark.parametrize("wert,exit_soll", [("yellow", 0), ("red", 0), ("never", 1), ("orange", 0)])
+def test_f011_alarm_ab_des_abos_vor_der_vorlage(tmp_path, wert, exit_soll):
+    lauf, out, _ = _trip(tmp_path, lade(DE), konfig=_konfig_kopie(tmp_path, KONFIG_A, _alarm_ab("gust", wert)))
+    assert lauf.returncode == exit_soll, out
+
+
+# Drift-Wache der Aktivierungsregel gegen das Produkt (Test darf src importieren, der Prüfer
+# nicht -- T6): feste Zufallskonfigurationen, Soll = ``alarmfaehige_felder`` des Versandpfads.
+_FELD_ZU_LABEL = {"temp_max_c": ("temperature", "oben"), "temp_min_c": ("temperature", "unten"),
+                  "wind_max_kmh": ("wind", "oben"), "gust_max_kmh": ("gust", "oben"),
+                  "precip_sum_mm": ("precipitation", "oben"), "snow_new_sum_cm": ("fresh_snow", "oben"),
+                  "visibility_min_m": ("visibility", "unten"), "uv_index_max": ("uv_index", "oben"),
+                  "thunder_level_max": ("thunder", "stufe")}
+_AMPEL_IDS = ["temperature", "wind", "gust", "precipitation", "thunder", "visibility", "uv_index",
+              "fresh_snow"]
+
+
+def _zufall_ampel(rnd, dc: dict) -> None:
+    if rnd.random() < 0.25:
+        dc.pop("ampel", None)
+        return
+    amp = {"template": rnd.choice(["alpen-trekking", "wandern", "wintersport", "radtour", "gibt-es-nicht"])}
+    mets = {}
+    for m in rnd.sample(_AMPEL_IDS, rnd.randint(0, 3)):
+        ab = rnd.choice([None, "never", "orange", "red"] + ([] if m == "thunder" else ["yellow"]))
+        mets[m] = {} if ab is None else {"alarm_ab": ab}
+    if mets:
+        amp["metrics"] = mets
+    dc["ampel"] = amp
+
+
+def _zufall_trip(rnd) -> dict:
+    d = json.loads(KONFIG_A.read_text(encoding="utf-8"))
+    d["aggregation"]["profile"] = rnd.choice(["summer_trekking", "wandern", "wintersport", "allgemein"])
+    w = rnd.random()
+    if w < 0.06:
+        d.pop("display_config")
+    elif w < 0.1:
+        d["display_config"] = {"placements": d["display_config"]["placements"]}  # nur die Tabelle
+    elif w < 0.13:
+        d["display_config"] = None
+    else:
+        dc = d["display_config"]
+        r = rnd.random()
+        if r < 0.1:
+            dc["metrics"] = []
+        elif r < 0.15:
+            dc.pop("metrics")
+        else:
+            ids = ["temperature_cold", "rain_probability", *_AMPEL_IDS]
+            dc["metrics"] = [rnd.choice([m, {"metric_id": m}, {"metric_id": m, "enabled": True},
+                                         {"metric_id": m, "enabled": False}, {"metric_id": m, "enabled": None}])
+                             for m in rnd.sample(ids, rnd.randint(0, len(ids)))]
+        for m in dc.get("metrics") or []:
+            if isinstance(m, dict) and rnd.random() < 0.4:
+                m.update(rnd.choice([{"format_mode": "raw"}, {"format_mode": "simplified"},
+                                     {"format_mode": "gibt-es-nicht"}, {"use_friendly_format": False},
+                                     {"morning_enabled": False, "evening_enabled": False},
+                                     {"morning_enabled": True}]))
+        if rnd.random() < 0.3:
+            dc.pop("placements")
+        else:
+            for row in list(dc["placements"]["rows"]):
+                wahl = rnd.choice(["raw", "simplified", "symbol", None, "weg", "bleibt"])
+                if wahl == "weg":
+                    dc["placements"]["rows"].remove(row)
+                elif wahl != "bleibt":
+                    row["formats"]["email"] = wahl
+        _zufall_ampel(rnd, dc)
+        if rnd.random() < 0.3:
+            dc["preset_name"] = rnd.choice(["wandern", "skitouren", "gibt-es-nicht"])
+        if rnd.random() < 0.2:
+            dc["metric_alert_levels"] = rnd.choice([{}, {"wind_gust": "off"}])
+        if rnd.random() < 0.2:
+            dc["alert_preset"] = rnd.choice(["deaktiviert", "standard", ""])
+    if rnd.random() < 0.4:
+        d["alert_rules"] = [] if rnd.random() < 0.5 else [{**r, "enabled": False} for r in d["alert_rules"]]
+    if rnd.random() < 0.4:
+        d["report_config"]["alert_on_changes"] = False
+    return d
+
+
+def _zufall_orte(rnd) -> dict:
+    d = json.loads(KONFIG_ORTE.read_text(encoding="utf-8"))
+    dc = d["display_config"]
+    if rnd.random() < 0.6:
+        schluessel = ["gust_max_kmh", "precip_sum_mm", "temp_min_c", "temp_max_c", "wind_max_kmh",
+                      "uv_index_max", "visibility_min_m", "snow_new_sum_cm", "thunder_level_max", "gust"]
+        dc["active_metrics"] = rnd.sample(schluessel, rnd.randint(0, 4))
+        if rnd.random() < 0.3:
+            dc["active_metrics"].append(rnd.choice([{"metric_id": "gust", "aggregation": "max"},
+                                                    {"metric_id": "temperature", "aggregation": "min"},
+                                                    {"metric_id": "uv_index", "aggregation": "max"}]))
+    _zufall_ampel(rnd, dc)
+    if rnd.random() < 0.3:
+        d["profil"] = rnd.choice(["wintersport", "Summer_Trekking", "quatsch"])
+    return d
+
+
+def test_f011_aktivierung_und_form_gleich_dem_versandpfad():
+    import copy
+    import logging
+    import random
+
+    sys.path.insert(0, str(ROOT / "src"))
+    from app.ampel import resolve_ampel
+    from app.loader import load_trip_from_dict
+    from services.ampel_alarm import alarmfaehige_felder
+    from services.compare_alert import CompareAlertService
+    from services.trip_alert import ampel_alarmquelle_aktiv
+
+    def produkt_trip(d):
+        trip = load_trip_from_dict(copy.deepcopy(d))
+        dc = trip.display_config
+        quelle = (bool(dc and dc.alert_preset and dc.alert_preset != "deaktiviert")
+                  or bool(dc and dc.metric_alert_levels) or any(r.enabled for r in trip.alert_rules or [])
+                  or ampel_alarmquelle_aktiv(trip)
+                  or not (trip.report_config and not trip.report_config.alert_on_changes))
+        return {f.field for f, _ in alarmfaehige_felder(resolve_ampel(trip), dc, False)} if quelle else set()
+
+    vergleich = CompareAlertService.__new__(CompareAlertService)
+
+    def produkt_orte(d):
+        dc = vergleich._display_config_from_active_metrics(d)
+        return {f.field for f, _ in alarmfaehige_felder(resolve_ampel(d), dc, True)}
+
+    from services.notification_service import _alert_format_modes
+
+    def produkt_form(d, mid):
+        dc = load_trip_from_dict(copy.deepcopy(d)).display_config
+        spalte = {"precipitation": "precip", "rain_probability": "pop"}.get(mid, mid)
+        modus = _alert_format_modes(dc).get("email", {}).get(spalte)
+        return modus == ("symbol" if mid == "thunder" else "simplified")
+
+    pruefer = _modul()
+    rnd = random.Random(3625)
+    logging.disable(logging.WARNING)
+    try:
+        for _ in range(300):
+            for kontext, zufall, produkt in (("trip", _zufall_trip, produkt_trip),
+                                             ("vergleich", _zufall_orte, produkt_orte)):
+                d = zufall(rnd)
+                soll = produkt(d)
+                ist = {f for f, (mid, seite) in _FELD_ZU_LABEL.items()
+                       if not pruefer._regel_fehler("x", mid, seite, d, kontext)}
+                assert ist == soll, (kontext, json.dumps(d, ensure_ascii=False))
+                if kontext == "trip":
+                    for mid in ("gust", "wind", "precipitation", "thunder", "temperature", "rain_probability"):
+                        assert pruefer._einfach_trip(d, mid) is produkt_form(d, mid), (mid, json.dumps(d))
+    finally:
+        logging.disable(logging.NOTSET)
+
+
+# --------------------------------------------------------------------------- F012
+def test_f012_handtabelle_gleich_den_produktvorlagen():
+    # Paritaet IM TEST (T6: der Prüfer importiert nichts aus src/): jede Vorlage x Metrik.
+    sys.path.insert(0, str(ROOT / "src"))
+    from app.ampel_templates import AMPEL_TEMPLATES
+
+    pruefer = _modul()
+    assert set(pruefer._GRENZEN) == set(AMPEL_TEMPLATES)
+    for tid, metriken in pruefer._GRENZEN.items():
+        for mid, (unten, oben) in metriken.items():
+            e = AMPEL_TEMPLATES[tid]["metrics"][mid]
+            assert unten == tuple(e["lower"].get(k) for k in ("red", "orange", "yellow")), (tid, mid)
+            assert oben == tuple(e["upper"].get(k) for k in ("yellow", "orange", "red")), (tid, mid)
+        for mid in ("temperature", "wind", "gust", "precipitation", "thunder", "visibility",
+                    "uv_index", "fresh_snow"):
+            ab = pruefer._alarm_ab({"display_config": {"ampel": {"template": tid}}}, mid, "trip")[1]
+            assert ab == AMPEL_TEMPLATES[tid]["metrics"][mid]["alarm_ab"], (tid, mid)
+
+
+# --------------------------------------------------------------------------- F013
+@pytest.mark.parametrize("mid,email,telegram,exit_soll", [
+    ("gust", "simplified", "raw", 0), ("gust", "raw", "simplified", 1),
+    ("precipitation", "raw", "simplified", 0), ("precipitation", "simplified", "raw", 1),
+], ids=["boeen_email_einfach", "boeen_nur_telegram_einfach", "niedersch_nur_telegram_einfach",
+        "niedersch_email_einfach"])
+def test_f013_massgeblich_ist_die_email_zelle(tmp_path, mid, email, telegram, exit_soll):
+    def aendern(d):
+        row = next(r for r in d["display_config"]["placements"]["rows"] if r["metric_id"] == mid)
+        row["formats"] = {"email": email, "telegram": telegram}
+    lauf, out, _ = _trip(tmp_path, lade(DE), konfig=_konfig_kopie(tmp_path, KONFIG_A, aendern))
+    assert lauf.returncode == exit_soll, out
+
+
+def test_f013_leere_tabelle_ist_roh_nicht_altbestand(tmp_path):
+    # ``rows: []`` = Tabelle ohne Zeilen -> jede Metrik Roh; fehlende Tabelle = Altbestand (Einfach).
+    leer = _konfig_kopie(tmp_path, KONFIG_A, lambda d: d["display_config"]["placements"].update(rows=[]))
+    lauf, out, _ = _trip(tmp_path, lade(DE), konfig=leer)
+    assert lauf.returncode == 1, out
+    assert "Böen" in out and "Roh" in out and "Niedersch" not in out, out
+
+
+def test_f013_wind_hat_zwei_formen(tmp_path):
+    # Trip C: Wind Einfach -> Text "mäßig → sehr stark", HTML Ampelpunkt.
+    gut, out, _ = _trip(tmp_path, lade(C_DE), konfig=KONFIG_C)
+    assert gut.returncode == 0, out
+    roh = _konfig_kopie(tmp_path, KONFIG_C, _zeile("wind", "raw"))
+    lauf, out2, _ = _trip(tmp_path, lade(C_DE), konfig=roh)
+    assert lauf.returncode == 1 and "Wind" in out2 and "Roh" in out2, out2
+
+
+def test_f013_gewitter_im_orts_vergleich_punkt_und_wort(tmp_path):
+    lauf, out, _ = _lauf(tmp_path, lade(ORTE_G), "--konfig", str(KONFIG_ORTE_G), "--kontext", "vergleich")
+    assert lauf.returncode == 0, out
+    falsch = _verfaelsche(lade(ORTE_G), plain=lambda t: t.replace("15:00 | kein → hoch", "15:00 | 0 → 3", 1))
+    lauf2, out2, _ = _lauf(tmp_path, falsch, "--konfig", str(KONFIG_ORTE_G), "--kontext", "vergleich")
+    assert lauf2.returncode == 1 and "Gewitter" in out2, out2
+
+
+_C_ROH = (("gust", {"format_mode": "raw"}), _NIEDERSCH_ROH)  # Altbestand von Trip C: wie die Tabelle
+
+
+@pytest.mark.parametrize("aendern,exit_soll", [
+    (lambda d: None, 0),                                    # Zelle Roh: HTML zeigt Stufenwörter
+    (_zeile("thunder", "symbol"), 1), (_zeile("thunder", None), 1),  # sonst Punkt erwartet
+    (_ohne_tabelle(*_C_ROH, ("thunder", {"format_mode": "raw"})), 0),
+    (_ohne_tabelle(*_C_ROH, ("thunder", {"use_friendly_format": False})), 0),
+    (_ohne_tabelle(*_C_ROH), 1),                            # Altbestand ohne Angabe: Punkt
+], ids=["zelle_roh", "zelle_symbol", "zeile_fehlt", "altbestand_raw", "altbestand_flag", "altbestand_standard"])
+def test_f013_gewitter_html_folgt_der_email_zelle(tmp_path, aendern, exit_soll):
+    lauf, out, _ = _trip(tmp_path, lade(C_DE), konfig=_konfig_kopie(tmp_path, KONFIG_C, aendern))
+    assert lauf.returncode == exit_soll, out
+    if exit_soll:
+        assert "HTML: Gewitter: Stundenzeile 15:00 zeigt Einfach (Wort), Soll-Form Einfach (Ampelpunkt)" in out, out
+
+
+def test_f013_html_wort_neben_ampelpunkt_ist_kein_einfach_punkt(tmp_path):
+    falsch = _verfaelsche(lade(DE), html=_boeen_tabelle(lambda t: _spans_zu(t, f"{PUNKT} stark", "09:00")))
+    lauf, out, _ = _trip(tmp_path, falsch)
+    assert lauf.returncode == 1, out
+    assert "09:00" in out and "Einfach (Wort)" in out, out
+
+
+# --------------------------------------------------------------------------- F014
+def _args(**kw):
+    import argparse
+
+    werte = dict(konfig=str(KONFIG_A), eml=None, lang=None, to_contains=None, subject_contains=None,
+                 max_age_minutes=None, ignore_mail_age=None)
+    return argparse.Namespace(**{**werte, **kw})
+
+
+@pytest.mark.parametrize("kw,mails,feld,soll", [
+    ({"lang": "en"}, [EN, DE], "X-GZ-Lang", "en"),                      # neuere DE-Mail, gesucht EN
+    ({}, [EN, DE], "X-GZ-Lang", "de"),                                  # ohne --lang: Deutsch
+    ({"to_contains": "golden@"}, [DE, B], "To", "golden@henemm.com"),   # neuere Mail an golden-b@
+    ({"subject_contains": "3 Änderungen"}, [DE, C_DE], "Subject", "3 Änderungen"),  # neuere: 8
+], ids=["lang", "lang_standard", "to_contains", "subject_contains"])
+def test_f014_imap_weg_reicht_die_auswahl_durch(kw, mails, feld, soll):
+    _konfig, msg = _modul()._laden(_args(**kw), imap=_Postfach([lade(m) for m in mails]))
+    ist = _betreff_klar(msg) if feld == "Subject" else msg[feld]
+    assert soll in ist, (feld, ist)
+
+
+def _betreff_klar(msg) -> str:
+    from email.header import decode_header, make_header
+
+    return str(make_header(decode_header(msg["Subject"])))
+
+
+@pytest.mark.parametrize("max_scan", [50, 1])
+def test_f014_postfach_waehlt_die_neueste_mail(max_scan):
+    alt, neu = lade(DE), lade(C_DE)
+    msg = _modul().fetch_latest_message(imap=_Postfach([alt, neu]), max_scan=max_scan)
+    assert "8 Änderungen" in _betreff_klar(msg), _betreff_klar(msg)
+
+
+# --------------------------------------------------------------------------- F015
+@pytest.mark.parametrize("fixture,lang", [(C_DE, "de"), (C_EN, "en")])
+def test_f015_alle_ereignisarten_bestehen(tmp_path, fixture, lang):
+    lauf, out, _ = _trip(tmp_path, lade(fixture), "--lang", lang, konfig=KONFIG_C)
+    assert lauf.returncode == 0, out
+
+
+# Je Ereignisart eine Verfälschung der Kopfzeilenfarbe (Wert bleibt): Seite, Regel und
+# Grenze der Metrik müssen stimmen, sonst wäre das Soll anders.
+@pytest.mark.parametrize("alt,neu,label", [
+    ("20 km/h → 50 km/h · Segment 2 · stärkste Stunde 14:00: grün → orange",
+     "20 km/h → 50 km/h · Segment 2 · stärkste Stunde 14:00: grün → rot", "Wind"),
+    ("24,0 °C → 31,0 °C · Segment 2 · stärkste Stunde 13:00: grün → orange",
+     "24,0 °C → 31,0 °C · Segment 2 · stärkste Stunde 13:00: grün → gelb", "Tageshöchst"),
+    ("0 cm → 12 cm · Segment 2 · stärkste Stunde 09:00: grün → orange",
+     "0 cm → 12 cm · Segment 2 · stärkste Stunde 09:00: grün → rot", "Neuschnee"),
+    ("5.000 m → 150 m · Segment 2 · stärkste Stunde 09:00: grün → orange",
+     "5.000 m → 150 m · Segment 2 · stärkste Stunde 09:00: grün → rot", "Sicht"),
+    ("3 → 9 · Segment 2 · stärkste Stunde 13:00: grün → orange",
+     "3 → 9 · Segment 2 · stärkste Stunde 13:00: grün → gelb", "UV-Index"),
+    ("(55 km/h → 20 km/h) · Segment 2 · stärkste Stunde 10:00: orange → grün",
+     "(55 km/h → 20 km/h) · Segment 2 · stärkste Stunde 10:00: orange → gelb", "Böen"),
+], ids=["wind", "tageshoechst", "neuschnee", "sicht", "uv", "entwarnung"])
+def test_f015_farbe_je_ereignisart(tmp_path, alt, neu, label):
+    falsch = _verfaelsche(lade(C_DE), plain=lambda t: t.replace(alt, neu, 1),
+                          html=lambda h: _kopfpaar(h, alt, neu))
+    lauf, out, _ = _trip(tmp_path, falsch, konfig=KONFIG_C)
+    assert lauf.returncode == 1, out
+    assert f"{label}: Kopfzeilen-Ampel" in out, out
+
+
+def _kopfpaar(h: str, alt: str, neu: str) -> str:
+    """Farbpaar der HTML-Kopfzeile, deren Satz mit dem Werte-Teil von ``alt`` beginnt."""
+    satz = alt.split(": ")[0].rsplit(" · ", 1)[0]
+    paar_alt, paar_neu = alt.rsplit(": ", 1)[1], neu.rsplit(": ", 1)[1]
+    m = re.search(re.escape(_html_esc(satz)) + r".*?</td><td align=\"right\"[^>]*>" + re.escape(paar_alt), h, re.S)
+    assert m, satz
+    return h[:m.start()] + m.group()[:-len(paar_alt)] + paar_neu + h[m.end():]
+
+
+def _html_esc(text: str) -> str:
+    import html
+
+    return html.escape(text, quote=False)
+
+
+@pytest.mark.parametrize("fixture,lang,konfig,metrik", [
+    (C_DE, "de", lambda d: d["display_config"]["metrics"].pop(
+        next(i for i, m in enumerate(d["display_config"]["metrics"]) if m["metric_id"] == "wind")), "Wind"),
+    (C_DE, "de", _metrik_weg("fresh_snow"), "Neuschnee"),
+    (C_DE, "de", _metrik_weg("visibility"), "Sicht"),
+    (C_DE, "de", _metrik_weg("thunder"), "Gewitter"),
+    (C_DE, "de", _alarm_ab("uv_index", "never"), "UV-Index"),
+    (C_EN, "en", _metrik_weg("fresh_snow"), "Fresh snow"),
+    (C_EN, "en", _metrik_weg("thunder"), "Thunder"),
+    (C_EN, "en", _alarm_ab("gust", "never"), "Gusts"),
+], ids=["wind", "neuschnee", "sicht", "gewitter", "uv", "fresh_snow_en", "thunder_en", "entwarnung_en"])
+def test_f015_aktivierung_je_ereignisart(tmp_path, fixture, lang, konfig, metrik):
+    lauf, out, _ = _trip(tmp_path, lade(fixture), "--lang", lang,
+                         konfig=_konfig_kopie(tmp_path, KONFIG_C, konfig))
+    assert lauf.returncode == 1, out
+    assert f"{metrik}: Ereignis zu" in out, out
+
+
+@pytest.mark.parametrize("fixture,lang,alt,neu", [
+    (C_DE, "de", "Niederschlag weiter rot,", "Niederschlag weiter gelb,"),
+    (C_EN, "en", "Precipitation still red,", "Precipitation still yellow,"),
+    (C_DE, "de", "Entwarnung Böen: von orange auf grün", "Entwarnung Böen: von orange auf gelb"),
+], ids=["sprung_weiter", "sprung_still", "entwarnung_von_auf"])
+def test_f015_farbwort_im_satz_bei_sprung_und_entwarnung(tmp_path, fixture, lang, alt, neu):
+    falsch = _verfaelsche(lade(fixture), **_beide(lambda t: t.replace(alt, neu)))
+    lauf, out, _ = _trip(tmp_path, falsch, "--lang", lang, konfig=KONFIG_C)
+    assert lauf.returncode == 1, out
+    assert "Farbwörter im Satz" in out, out
+
+
+@pytest.mark.parametrize("alt,neu", [
+    ("Entwarnung Böen: von", "Entwarnung Böen von"),     # ohne Doppelpunkt: Label + Leerzeichen
+    ("Entwarnung Böen: von", "Böen: von"),              # ohne Präfix: Label + Doppelpunkt
+], ids=["leerzeichen_form", "doppelpunkt_ohne_praefix"])
+def test_f015_labelparser_varianten(tmp_path, alt, neu):
+    mail = _verfaelsche(lade(C_DE), **_beide(lambda t: t.replace(alt, neu)))
+    lauf, out, _ = _trip(tmp_path, mail, konfig=KONFIG_C)
+    assert lauf.returncode == 0, out
+
+
+def test_f015_entwarnung_ohne_bekanntes_label(tmp_path):
+    mail = _verfaelsche(lade(C_DE), **_beide(lambda t: t.replace("Entwarnung Böen:", "Entwarnung Hagel:")))
+    lauf, out, _ = _trip(tmp_path, mail, konfig=KONFIG_C)
+    assert lauf.returncode == 1 and "ohne bekannte Metrik" in out, out
+
+
+# --------------------------------------------------------------------------- F016
+def test_f016_doppelte_uhrzeit(tmp_path):
+    falsch = _verfaelsche(lade(DE), html=_boeen_tabelle(lambda t: t.replace(">09:00<", ">08:00<", 1)),
+                          plain=lambda t: t.replace("09:00 | stark", "08:00 | stark", 1))
+    lauf, out, _ = _trip(tmp_path, falsch)
+    assert lauf.returncode == 1, out
+    assert "Böen" in out and "nicht zeitlich aufsteigend" in out, out
+
+
+def test_f016_ueberschrift_fehlt_trotz_vorher_wert(tmp_path):
+    kopf = re.compile(r'<tr><td colspan="2"[^>]*>Stunden \(vorher → jetzt\)</td></tr>')
+    falsch = _verfaelsche(lade(DE), html=lambda h: kopf.sub("", h, count=1),
+                          plain=lambda t: t.replace("Stunden (vorher → jetzt)\n", "", 1))
+    lauf, out, _ = _trip(tmp_path, falsch)
+    assert lauf.returncode == 1, out
+    assert "Böen" in out and "fehlt trotz Vorher-Wert" in out, out
+
+
+def test_f016_gemischte_vorher_zeilen_mit_ueberschrift_bestehen(tmp_path):
+    # Überschrift genau dann, wenn MINDESTENS eine Zeile einen Vorher-Wert trägt.
+    gemischt = _verfaelsche(lade(DE), **_beide(lambda t: t.replace("0,2 → 1,6", "1,6", 1)))
+    lauf, out, _ = _trip(tmp_path, gemischt)
+    assert lauf.returncode == 0, out
+
+
+def test_f016_fuenf_zeilen_mit_luecke_sind_keine_kappung(tmp_path):
+    def html(tab):
+        tab = re.sub(r'<tr><td [^>]*>15:00</td>.*?</tr>', "", tab, count=1)
+        return re.sub(r'<tr><td colspan="2"[^>]*>betroffen 08:00–16:00</td></tr>', "", tab)
+    falsch = _verfaelsche(lade(DE), html=_boeen_tabelle(html), plain=lambda t: t.replace(
+        "15:00 | stark → sehr stark\nbetroffen 08:00–16:00\n", "", 1))
+    lauf, out, _ = _trip(tmp_path, falsch)
+    assert lauf.returncode == 0, out
+
+
+def test_f016_stunden_html_und_text_inhaltlich_gleich(tmp_path):
+    # gleiche Zeilenzahl, im Text eine andere Uhrzeit: nur der Abgleich findet es.
+    falsch = _verfaelsche(lade(DE), plain=lambda t: t.replace("12:00 | 0,2 → 1,8", "13:00 | 0,2 → 1,8", 1))
+    lauf, out, _ = _trip(tmp_path, falsch)
+    assert lauf.returncode == 1, out
+    assert "HTML und Text weichen ab" in out, out
+
+
+@pytest.mark.parametrize("fixture,lang,alt,neu,exit_soll", [
+    (DE, "de", "3 Änderungen seit dem Briefing", "4 Werte über der Alarm-Schwelle", 1),
+    (DE, "de", "3 Änderungen seit dem Briefing", "3 Werte über der Alarm-Schwelle", 0),
+    (EN, "en", "3 changes since the briefing", "4 values above the alert threshold", 1),
+    (EN, "en", "3 changes since the briefing", "2 values above the alert threshold", 0),
+], ids=["de_zu_viele", "de_passt", "en_zu_viele", "en_passt"])
+def test_f016_zaehlphrase_werte_ueber_der_schwelle(tmp_path, fixture, lang, alt, neu, exit_soll):
+    mail = _verfaelsche(lade(fixture), **_beide(lambda t: t.replace(alt, neu)))
+    lauf, out, _ = _trip(tmp_path, mail, "--lang", lang)
+    assert lauf.returncode == exit_soll, out
+
+
+def test_f016_reihenfolge_der_unteren_abo_grenzen(tmp_path):
+    # Abo-Abweichung gleich der Vorlage (rot -10, orange -3, gelb 2): Urteil wie ohne Abweichung.
+    gleich = _abo("temperature", lower={"red": -10, "orange": -3, "yellow": 2})
+    lauf, out, _ = _trip(tmp_path, lade(DE), konfig=_konfig_kopie(tmp_path, KONFIG_A, gleich))
+    assert lauf.returncode == 0, out
+
+
+def test_f016_log_auch_bei_exit_2(tmp_path):
+    kaputt = tmp_path / "kaputt.json"
+    kaputt.write_text("{kein json", encoding="utf-8")
+    lauf, out, log_dir = _trip(tmp_path, lade(DE), konfig=kaputt)
+    assert lauf.returncode == 2, out
+    logs = list(log_dir.glob("*_deviation_alert_validation.yaml"))
+    assert logs, f"kein Log in {log_dir}"
+    log = yaml.safe_load(logs[-1].read_text(encoding="utf-8"))
+    assert log["passed"] is False and log["errors"], log
+
+
+# --------------------------------------------------------------------------- F017
+@pytest.mark.parametrize("aendern,exit_soll,metrik", [
+    # leere Grundauswahl: Ladepfad setzt den Registerstandard (Böen/Niederschlag/Temperatur an);
+    # Form aus der Tabelle (Böen Einfach, Niederschlag Roh) -> Mail A passt.
+    (lambda d: d["display_config"].update(metrics=[]), 0, None),
+    (lambda d: d["display_config"].pop("metrics"), 0, None),
+    # ohne Tabelle: Standard ohne Angabe = Einfach -> Niederschlag Roh in der Mail ist falsch.
+    (lambda d: (d["display_config"].update(metrics=[]), d["display_config"].pop("placements")), 1, "Niedersch"),
+    # unbekannter format_mode: Produkt fällt auf den Katalog-Standard zurück = Einfach.
+    (_ohne_tabelle(_NIEDERSCH_ROH, ("gust", {"format_mode": "gibt-es-nicht"})), 0, None),
+    (_ohne_tabelle(("precipitation", {"format_mode": "gibt-es-nicht"})), 1, "Niedersch"),
+], ids=["metrics_leer", "metrics_fehlt", "metrics_leer_ohne_tabelle", "format_mode_unbekannt_einfach",
+        "format_mode_unbekannt_nicht_roh"])
+def test_f017_leere_grundauswahl_und_unbekannter_modus(tmp_path, aendern, exit_soll, metrik):
+    lauf, out, _ = _trip(tmp_path, lade(DE), konfig=_konfig_kopie(tmp_path, KONFIG_A, aendern))
+    assert lauf.returncode == exit_soll, out
+    if metrik:
+        assert metrik in out and "Böen" not in out, out
+
+
+@pytest.mark.parametrize("konfig,mid,seite,aktiv,einfach", [
+    # Schlüssel display_config fehlt: Modell-Standard (Böen/Wind/Niederschlag/Temperatur an,
+    # Gewitter/Sicht aus), Form ohne Tabelle = Einfach.
+    ({}, "gust", "oben", True, True), ({}, "thunder", "stufe", False, False),
+    ({}, "visibility", "unten", False, False), ({}, "temperature", "unten", True, False),
+    # display_config null: Registerstandard (mit Gewitter und Sicht).
+    ({"display_config": None}, "thunder", "stufe", True, True),     # Gewitter ohne Tabelle: Punkt
+    # ohne display_config: Standard je aggregation.profile
+    ({"aggregation": {"profile": "wintersport"}}, "visibility", "unten", True, False),
+    ({"aggregation": {"profile": "wintersport"}}, "fresh_snow", "oben", True, False),
+    ({"aggregation": {"profile": "wandern"}}, "uv_index", "oben", True, False),
+    ({"aggregation": {"profile": "summer_trekking"}}, "uv_index", "oben", False, False),
+    # nur die Tabelle gespeichert: Standard wie ohne display_config, Form aus der Tabelle
+    ({"aggregation": {"profile": "wintersport"}, "display_config": {"placements": {"rows": []}}},
+     "visibility", "unten", True, False),
+    ({"display_config": {"placements": {"rows": []}}}, "gust", "oben", True, False),
+    ({"display_config": None}, "visibility", "unten", True, False),
+    ({"display_config": None}, "wind", "oben", True, True),
+    ({"display_config": {"metrics": []}}, "uv_index", "oben", False, False),
+], ids=["ohne_dc_boeen", "ohne_dc_gewitter", "ohne_dc_sicht", "ohne_dc_tagestief", "dc_null_gewitter",
+        "ohne_dc_wintersport_sicht", "ohne_dc_wintersport_neuschnee", "ohne_dc_wandern_uv",
+        "ohne_dc_trekking_ohne_uv", "nur_tabelle_wintersport", "nur_tabelle_roh",
+        "dc_null_sicht", "dc_null_wind", "metrics_leer_uv"])
+def test_f017_standard_des_ladepfads(konfig, mid, seite, aktiv, einfach):
+    pruefer = _modul()
+    assert pruefer._trip_aktiv(konfig, mid, seite) is aktiv
+    assert pruefer._einfach_trip(konfig, mid) is einfach
+
+
+# --------------------------------------------------------------------------- Lesen der Mail
+def test_text_zeile_mit_paar_ohne_farbwoerter_ist_kein_ereignis(tmp_path):
+    # Nur ein Farbpaar ("grün → orange") eröffnet ein Ereignis; eine andere Zeile mit ": a → b"
+    # am Ende (hier im Fußteil) bleibt Fließtext.
+    mail = _verfaelsche(lade(DE), plain=lambda t: t.replace(
+        "Abweichungs-Alarm · Open-Meteo", "Abweichungs-Alarm · Open-Meteo: 1 → 2", 1))
+    lauf, out, _ = _trip(tmp_path, mail)
+    assert lauf.returncode == 0, out
+
+
+def test_html_kopfzeile_mit_zeichenreferenz_wird_gelesen(tmp_path):
+    # HTML darf Zeichen als Referenz tragen (&#246; = ö); gelesen wird der Klartext.
+    mail = _verfaelsche(lade(DE), html=lambda h: h.replace(">Böen von grün", ">B&#246;en von grün", 1))
+    lauf, out, _ = _trip(tmp_path, mail)
+    assert lauf.returncode == 0, out

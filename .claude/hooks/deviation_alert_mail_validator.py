@@ -4,10 +4,10 @@ Abweichungs-Alarm-Mail-Validator -- Issue #3625 (Epic #3585, Scheibe S1).
 
 Prueft eine zugestellte Mail ``X-GZ-Mail-Type: deviation-alert`` gegen die
 Einstellung (``--konfig``): Struktur der Stundenzeilen, Form je Metrik,
-Kopfzeilen-Ampelfarbe, Ereignis-Menge (HTML gleich Text, passend zur
-Kopfzaehlung). Das Soll steht als Handtabelle in
-diesem Modul (T6, ADR-0127): kein Import aus ``src/`` (Katalog, Vorlagen,
-``resolve_ampel``). Muster: radar_alert_mail_validator.py.
+Kopfzeilen-Ampelfarbe, Ereignis-Menge (jede Metrik alarmfaehig laut Ampel und
+Grundauswahl, HTML gleich Text, passend zur Kopfzaehlung). Das Soll steht als
+Handtabelle in diesem Modul (T6, ADR-0127): kein Import aus ``src/`` (Katalog,
+Vorlagen, ``resolve_ampel``). Muster: radar_alert_mail_validator.py.
 
 Exit codes:
     0 = alle Pruefungen bestanden ("E2E bestanden")
@@ -65,27 +65,57 @@ _GRENZEN = {
                   "visibility": ((500, 1000, 2000), X), "uv_index": (X, (3, 6, 8)),
                   "fresh_snow": (X, (10, 20, 30))},
 }
+# "Alarm ab" der Vorlagen: ueberall orange, ausser (Vorlage, Metrik) hier = nie ("*" = jede).
+_ALARM_AB_NIE = {("*", "uv_index"), ("wintersport", "fresh_snow")}
 _PROFIL = {"summer_trekking": "alpen-trekking"}  # Orts-Vergleich ``profil`` -> Vorlage
-# Kopfzeilen-Label (de/en) -> (Metrik, Seite, Alarmregel bzw. Orte-Stufe)
+# Kopfzeilen-Label (de/en) -> (Metrik, Seite); "Niedersch"/"Precip" = Kurzform vor #2868.
 _LABELS = {
-    "Böen": ("gust", "oben", "wind_gust"), "Gusts": ("gust", "oben", "wind_gust"),
-    "Niedersch": ("precipitation", "oben", "precipitation_sum"),
-    "Precip": ("precipitation", "oben", "precipitation_sum"),
-    "Tagestief": ("temperature", "unten", "temperature_min"),
-    "Daily low": ("temperature", "unten", "temperature_min"),
-    "Tageshöchst": ("temperature", "oben", "temperature_max"),
-    "Daily high": ("temperature", "oben", "temperature_max"),
-    "Wind": ("wind", "oben", "wind_change"),
-    "Neuschnee": ("fresh_snow", "oben", "fresh_snow"),
-    "Fresh snow": ("fresh_snow", "oben", "fresh_snow"),
-    "Sicht": ("visibility", "unten", "visibility"), "Visib": ("visibility", "unten", "visibility"),
-    "UV-Index": ("uv_index", "oben", None), "UV index": ("uv_index", "oben", None),
-    "Gewitter": ("thunder", "stufe", "thunder_level"), "Thunder": ("thunder", "stufe", "thunder_level"),
+    "Böen": ("gust", "oben"), "Gusts": ("gust", "oben"),
+    "Niederschlag": ("precipitation", "oben"), "Precipitation": ("precipitation", "oben"),
+    "Niedersch": ("precipitation", "oben"), "Precip": ("precipitation", "oben"),
+    "Tagestief": ("temperature", "unten"), "Daily low": ("temperature", "unten"),
+    "Tageshöchst": ("temperature", "oben"), "Daily high": ("temperature", "oben"),
+    "Wind": ("wind", "oben"),
+    "Neuschnee": ("fresh_snow", "oben"), "Fresh snow": ("fresh_snow", "oben"),
+    "Sicht": ("visibility", "unten"), "Visib": ("visibility", "unten"),
+    "UV-Index": ("uv_index", "oben"), "UV index": ("uv_index", "oben"),
+    "Gewitter": ("thunder", "stufe"), "Thunder": ("thunder", "stufe"),
 }
+# Aktivierung je Ereignis (gemessen #3625 F011): Trip = Eintrag mit ``enabled`` in
+# ``display_config.metrics`` (eine der IDs genuegt; ``temperature_cold`` mit
+# ``enabled: false`` waehlt das Tagestief verbindlich ab); Orte = Schluessel in
+# ``display_config.active_metrics`` (Zeichenkette, oder {metric_id: Metrik, aggregation}).
+_TRIP_AKTIV = {("gust", "oben"): ("gust",), ("precipitation", "oben"): ("precipitation",),
+               ("temperature", "unten"): ("temperature_cold", "temperature"),
+               ("temperature", "oben"): ("temperature",), ("wind", "oben"): ("wind",),
+               ("fresh_snow", "oben"): ("fresh_snow",), ("visibility", "unten"): ("visibility",),
+               ("uv_index", "oben"): ("uv_index",), ("thunder", "stufe"): ("thunder",)}
+_ORTE_AKTIV = {("gust", "oben"): ("gust_max_kmh", "max"),
+               ("precipitation", "oben"): ("precip_sum_mm", "sum"),
+               ("temperature", "unten"): ("temp_min_c", "min"),
+               ("temperature", "oben"): ("temp_max_c", "max"),
+               ("wind", "oben"): ("wind_max_kmh", "max"),
+               ("fresh_snow", "oben"): ("snow_new_sum_cm", "sum"),
+               ("visibility", "unten"): ("visibility_min_m", "min"),
+               ("uv_index", "oben"): ("uv_index_max", "max"),
+               ("thunder", "stufe"): ("thunder_level_max", "max")}
+# Grundauswahl, die der Trip-Ladepfad ohne eigene Liste einsetzt (gemessen #3625 F017):
+# ``metrics`` leer/fehlt bzw. ``display_config: null`` -> Registerstandard; Schluessel
+# ``display_config`` fehlt (oder traegt nur ``placements``) -> Standard je
+# ``aggregation.profile`` (unbekannt/fehlt = allgemein). Nur alarm-/formrelevante IDs.
+_TRIP_STANDARD = ("temperature", "wind", "gust", "precipitation", "thunder", "freezing_level",
+                  "visibility", "temperature_day_low", "temperature_day_high")
+_BASIS = ("temperature", "wind", "gust", "precipitation")
+_TRIP_OHNE_DC = {"allgemein": (*_BASIS, "rain_probability"),
+                 "summer_trekking": (*_BASIS, "rain_probability"),
+                 "wandern": (*_BASIS, "rain_probability", "uv_index"),
+                 "wintersport": (*_BASIS, "visibility", "fresh_snow")}
 # Groessen mit zwei Formen an der E-Mail-Stelle (Roh/Einfach-Ampelpunkt, Katalog #3156);
 # alle anderen zeigen dort immer Roh. Roh hat im Versandpfad nie einen Punkt (#3122).
 _ZWEI_FORMEN = {"gust", "precipitation", "wind", "rain_probability"}
-_FEST = {"thunder": ("punkt", "wort")}  # Gewitter: HTML immer Punkt, Text immer Wort (#3515)
+# Gewitter zeigt Stufenwoerter; im Trip-HTML einen Ampelpunkt, ausser die E-Mail-Zelle bzw.
+# der Altbestand sagt ausdruecklich Roh (gemessen #3625 Fix-Loop 2; Text und Orte: Wort).
+_STUFE = "thunder"
 _FARBEN = {"de": {"grün": "green", "gelb": "yellow", "orange": "orange", "rot": "red"},
            "en": {"green": "green", "yellow": "yellow", "orange": "orange", "red": "red"}}
 _KOPF_STUNDEN = {"Stunden (vorher → jetzt)", "Hours (before → now)"}
@@ -171,11 +201,13 @@ def _metrik(satz: str):
     return None, satz, None
 
 
-def _zahl(text: str) -> float:
-    return float(text.replace("−", "-").replace(",", "."))
+def _zahl(text: str, lang: str) -> float:
+    """Zahl der Kopfzeile; Tausender- und Dezimalzeichen je Sprache (5.000,5 / 5,000.5)."""
+    tausend, komma = (".", ",") if lang == "de" else (",", ".")
+    return float(text.replace("−", "-").replace(tausend, "").replace(komma, "."))
 
 
-def _grenzen(konfig: dict, mid: str, kontext: str):
+def _vorlage(konfig: dict, kontext: str) -> str:
     """Vorlage wie ADR-0106: ``ampel.template`` vor ``preset_name`` vor ``profil``;
     ``profil`` hat nur der Orts-Vergleich (ein Trip faellt ohne Vorlage auf
     allgemein, ``aggregation.profile`` zaehlt nicht); unbekannt = allgemein."""
@@ -183,9 +215,19 @@ def _grenzen(konfig: dict, mid: str, kontext: str):
     abo = dc.get("ampel") or {}
     profil = str(konfig.get("profil") or "").strip().lower() if kontext == "vergleich" else ""
     tid = abo.get("template") or dc.get("preset_name") or _PROFIL.get(profil, profil)
-    tid = tid if tid in _GRENZEN else "allgemein"
+    return tid if tid in _GRENZEN else "allgemein"
+
+
+def _abo_eintrag(konfig: dict, mid: str) -> dict:
+    abo = (konfig.get("display_config") or {}).get("ampel") or {}
+    return (abo.get("metrics") or {}).get(mid) or {}
+
+
+def _grenzen(konfig: dict, mid: str, kontext: str):
+    """Grenzen der Vorlage (``_vorlage``), Abo-Abweichungen ``metrics[mid].lower/upper``."""
+    tid = _vorlage(konfig, kontext)
     unten, oben = _GRENZEN[tid].get(mid, (X, X))
-    e = (abo.get("metrics") or {}).get(mid) or {}
+    e = _abo_eintrag(konfig, mid)
     if "lower" in e:  # Abo-Abweichung; null = Seite offen
         unten = tuple((e["lower"] or {}).get(k) for k in ("red", "orange", "yellow"))
     if "upper" in e:
@@ -209,7 +251,7 @@ def _ampel_fehler(ev: dict, label: str, teil: str, mid: str, seite: str, konfig:
     if not werte:
         return [f"{label}: Kopfzeile ohne Werte 'alt → neu': {teil!r}"]
     tid, unten, oben = _grenzen(konfig, mid, kontext)
-    soll = tuple(_stufe(_zahl(w), unten, oben, seite) for w in werte.groups())
+    soll = tuple(_stufe(_zahl(w, lang), unten, oben, seite) for w in werte.groups())
     worte = {v: k for k, v in _FARBEN[lang].items()}
     ist = tuple(_FARBEN[lang].get(w) for w in ev["paar"])
     fehler = []
@@ -223,16 +265,72 @@ def _ampel_fehler(ev: dict, label: str, teil: str, mid: str, seite: str, konfig:
     return fehler
 
 
-def _regel_fehler(label: str, regel, konfig: dict, kontext: str):
-    if regel is None:
-        return []
+def _alarm_ab(konfig: dict, mid: str, kontext: str):
+    """(Vorlage, "Alarm ab"): Abo-Eintrag ``ampel.metrics[mid].alarm_ab`` vor Vorlage."""
+    tid = _vorlage(konfig, kontext)
+    vorlage = "never" if {("*", mid), (tid, mid)} & _ALARM_AB_NIE else "orange"
+    return tid, _abo_eintrag(konfig, mid).get("alarm_ab") or vorlage
+
+
+def _trip_eintraege(konfig: dict) -> list[dict]:
+    """Grundauswahl ``display_config.metrics`` als Eintraege; ohne Liste der
+    Standard des Ladepfads (``_TRIP_STANDARD`` bzw. ``_TRIP_OHNE_DC``). Ein Altbestand mit
+    ``weather_config`` statt ``display_config`` ist nicht nachgebildet (bekannte Grenze)."""
+    dc = konfig.get("display_config")
+    if "display_config" not in konfig or (isinstance(dc, dict) and set(dc) == {"placements"}
+                                          and isinstance(dc["placements"], dict)):
+        profil = str((konfig.get("aggregation") or {}).get("profile") or "")
+        return [{"metric_id": m} for m in _TRIP_OHNE_DC.get(profil, _TRIP_OHNE_DC["allgemein"])]
+    roh = (konfig["display_config"] or {}).get("metrics") or []
+    if not roh:
+        return [{"metric_id": m} for m in _TRIP_STANDARD]
+    return [m if isinstance(m, dict) else {"metric_id": m} for m in roh]
+
+
+def _trip_aktiv(konfig: dict, mid: str, seite: str) -> bool:
+    eintraege = _trip_eintraege(konfig)
+
+    def an(cid: str):
+        e = next((m for m in eintraege if m.get("metric_id") == cid), None)
+        return e is not None and bool(e.get("enabled", True))
+    if seite == "unten" and mid == "temperature" and any(
+            m.get("metric_id") == "temperature_cold" and not m.get("enabled", True) for m in eintraege):
+        return False  # verbindlich abgewaehlt (nicht waehlbare Richtungs-ID)
+    return any(an(cid) for cid in _TRIP_AKTIV[(mid, seite)])
+
+
+def _trip_quelle(konfig: dict) -> bool:
+    """Alarmquelle des Trips offen: Ampel-Abo, Stufen/Preset, aktive Regel oder
+    ``report_config.alert_on_changes`` nicht aus."""
+    dc = konfig.get("display_config") or {}
+    rc = konfig.get("report_config")
+    return (dc.get("ampel") is not None or dc.get("alert_preset") not in (None, "", "deaktiviert")
+            or bool(dc.get("metric_alert_levels"))
+            or any(r.get("enabled") for r in konfig.get("alert_rules") or [])
+            or not rc or bool(rc.get("alert_on_changes", True)))
+
+
+def _orte_aktiv(konfig: dict, mid: str, seite: str) -> bool:
+    auswahl = (konfig.get("display_config") or {}).get("active_metrics")
+    if not isinstance(auswahl, list):
+        return True  # nie eingestellt: jede alarmfaehige Groesse
+    schluessel, agg = _ORTE_AKTIV[(mid, seite)]
+    return any(m == schluessel or (isinstance(m, dict) and m.get("metric_id") == mid
+                                   and m.get("aggregation") == agg) for m in auswahl)
+
+
+def _regel_fehler(label: str, mid: str, seite: str, konfig: dict, kontext: str):
+    """Ereignis nur zu alarmfaehiger Metrik (gemessen am Versandpfad, #3625 F011):
+    "Alarm ab" nicht nie UND Metrik in der Grundauswahl (Trip zusaetzlich offene
+    Alarmquelle). ``alert_rules``/``metric_alert_levels`` waehlen keine Ampel-Metrik."""
+    tid, ab = _alarm_ab(konfig, mid, kontext)
+    if ab == "never":
+        return [f"{label}: Ereignis zu {mid}, aber 'Alarm ab' steht auf nie (Vorlage {tid})"]
     if kontext == "vergleich":
-        stufen = (konfig.get("display_config") or {}).get("metric_alert_levels") or {}
-        aktiv = stufen.get(regel, "standard") != "off"
+        aktiv = _orte_aktiv(konfig, mid, seite)
     else:
-        aktiv = any(r.get("metric") == regel and r.get("enabled", True) is not False
-                    for r in konfig.get("alert_rules") or [])
-    return [] if aktiv else [f"{label}: Ereignis ohne aktive Alarmregel ({regel}) in der Einstellung"]
+        aktiv = _trip_quelle(konfig) and _trip_aktiv(konfig, mid, seite)
+    return [] if aktiv else [f"{label}: Ereignis zu {mid} ohne aktive Alarmquelle in der Einstellung"]
 
 
 def _minuten(hhmm: str) -> int:
@@ -260,8 +358,8 @@ def _struktur_fehler(ev: dict, label: str):
 
 def _im_briefing(m: dict) -> bool:
     """Grundauswahl: an fuer Morgen oder Abend (``morning_enabled``/
-    ``evening_enabled`` vor ``enabled``)."""
-    an = m.get("enabled", True) is not False
+    ``evening_enabled`` vor ``enabled``; ``enabled: null`` = aus, gemessen Fix-Loop 2)."""
+    an = bool(m.get("enabled", True))
     return any(an if m.get(k) is None else m.get(k) is True
                for k in ("morning_enabled", "evening_enabled"))
 
@@ -269,29 +367,32 @@ def _im_briefing(m: dict) -> bool:
 def _einfach_trip(konfig: dict, mid: str) -> bool:
     """Einfach an der E-Mail-Stelle, wie der Versandpfad (``_alert_format_modes``,
     #3122/#3237): nur Groessen mit zwei Formen dort, nur in der Grundauswahl
-    ``metrics``. Mit Tabelle ``placements`` gilt die E-Mail-Zelle der Zeile
-    (Zeile fehlt oder anderer Wert = Roh); ohne Tabelle der Eintrag in ``metrics``:
-    ``format_mode`` vor ``use_friendly_format=False``, ohne Angabe Einfach. Das
-    Format gilt je Metrik, nicht je Briefing (Morgen/Abend)."""
-    if mid not in _ZWEI_FORMEN:
+    (``_trip_eintraege``). Mit Tabelle ``placements`` gilt die E-Mail-Zelle der
+    Zeile (Zeile fehlt oder anderer Wert = Roh); ohne Tabelle der Eintrag:
+    ``format_mode`` vor ``use_friendly_format=False``, ohne Angabe Einfach, auch ein
+    unbekannter ``format_mode`` (gemessen #3625 F017). Gewitter (``_STUFE``): jeder
+    Zellenwert ausser Roh, auch eine fehlende Zeile, ist der Punkt. Das Format gilt
+    je Metrik, nicht je Briefing (Morgen/Abend)."""
+    if mid not in _ZWEI_FORMEN | {_STUFE}:
         return False
     dc = konfig.get("display_config") or {}
-    eintraege = [m if isinstance(m, dict) else {"metric_id": m} for m in dc.get("metrics") or []]
+    eintraege = _trip_eintraege(konfig)
     eintrag = next((m for m in eintraege if m.get("metric_id") == mid and _im_briefing(m)), None)
     if eintrag is None:
         return False
     rows = (dc.get("placements") or {}).get("rows")
     if isinstance(rows, list):
         row = next((r for r in rows if r.get("metric_id") == mid), {})
-        return (row.get("formats") or {}).get("email") == "simplified"
+        zelle = (row.get("formats") or {}).get("email")
+        return zelle != "raw" if mid == _STUFE else zelle == "simplified"
     if eintrag.get("format_mode") is not None:
         return eintrag["format_mode"] != "raw"
     return eintrag.get("use_friendly_format", True) is not False
 
 
 def _soll_form(konfig: dict, mid: str, kontext: str, html: bool) -> str:
-    if mid in _FEST:
-        return _FEST[mid][0 if html else 1]
+    if mid == _STUFE:
+        return "punkt" if html and kontext == "trip" and _einfach_trip(konfig, mid) else "wort"
     if kontext == "vergleich":
         return "zahl"  # Orte-Alarm heute immer Roh ohne Punkt (#3260 AC-2.3 offen)
     if _einfach_trip(konfig, mid):
@@ -320,8 +421,8 @@ def _pruefe(ev: dict, konfig: dict, kontext: str, lang: str, html: bool) -> list
     label, teil, eintrag = _metrik(ev["satz"])
     if eintrag is None:
         return [f"Kopfzeile ohne bekannte Metrik: {ev['satz']!r}"]
-    mid, seite, regel = eintrag
-    return (_regel_fehler(label, regel, konfig, kontext) + _struktur_fehler(ev, label)
+    mid, seite = eintrag
+    return (_regel_fehler(label, mid, seite, konfig, kontext) + _struktur_fehler(ev, label)
             + _ampel_fehler(ev, label, teil, mid, seite, konfig, kontext, lang)
             + _form_fehler(ev, label, mid, konfig, kontext, html))
 
@@ -474,15 +575,15 @@ def _open_test_imap():
     return imap
 
 
-def _laden(args):
-    """(Konfiguration, Mail); jeder Fehler hier ist Exit 2."""
+def _laden(args, imap=None):
+    """(Konfiguration, Mail); jeder Fehler hier ist Exit 2. ``imap`` = Naht."""
     konfig = json.loads(Path(args.konfig).read_text(encoding="utf-8"))
     if not isinstance(konfig, dict):
         raise ValueError(f"--konfig {args.konfig}: kein JSON-Objekt")
     if args.eml:
         return konfig, email.message_from_bytes(Path(args.eml).read_bytes())
     return konfig, fetch_latest_message(
-        lang=args.lang or "de", to_contains=args.to_contains,
+        lang=args.lang or "de", to_contains=args.to_contains, imap=imap,
         subject_contains=args.subject_contains, max_age_minutes=args.max_age_minutes,
         ignore_mail_age_reason=args.ignore_mail_age)
 

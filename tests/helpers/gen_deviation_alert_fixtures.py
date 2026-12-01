@@ -13,7 +13,7 @@ from __future__ import annotations
 import copy
 import json
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -220,18 +220,145 @@ def orte_mail(preset: dict, name: str) -> bytes:
                  to="golden-orte@henemm.com")
 
 
+# --------------------------------------------------------------------------- #
+# Fix-Loop 2 (#3625 F013/F015): weitere Ereignisarten aus derselben Kette --
+# Wind (Einfach), Tageshoechst, Neuschnee, Sicht, UV, Gewitter (Verschaerfung),
+# Boeen (Entwarnung), Niederschlag (Sprung rot -> rot), Vorlage alpen-trekking.
+# --------------------------------------------------------------------------- #
+FOLGE_C = ["temperature", "wind", "gust", "precipitation", "thunder", "visibility",
+           "uv_index", "fresh_snow"]
+
+
+def trip_konfig_c() -> dict:
+    konfig = trip_konfig("c", gust_form="raw", precip_form="raw")
+    dc = konfig["display_config"]
+    dc["metrics"] = [{"metric_id": m, "enabled": True, "bucket": "primary", "order": i}
+                     for i, m in enumerate(FOLGE_C)]
+    dc["placements"]["rows"] = [
+        {"metric_id": m, "formats": {"email": "simplified" if m == "wind" else "raw",
+                                     "telegram": "raw"}} for m in FOLGE_C]
+    dc["ampel"] = {"template": "alpen-trekking", "metrics": {"uv_index": {"alarm_ab": "orange"}}}
+    konfig["alert_rules"] = []
+    return konfig
+
+
+def _je_stunde(werte: dict, rest: float) -> dict:
+    return {h: werte.get(h, rest) for h in STUNDEN}
+
+
+# Stundenwerte (UTC-Stunde -> Wert); alt = Anker, neu = frische Reihe.
+C_ALT = {
+    "t2m_c": _je_stunde({}, 24.0), "wind10m_kmh": _je_stunde({}, 20.0),
+    "gust_kmh": _je_stunde({9: 55.0, 10: 52.0}, 30.0),
+    "precip_1h_mm": _je_stunde({8: 6.0, 9: 6.0, 10: 4.0}, 0.0),
+    "visibility_m": _je_stunde({}, 5000), "uv_index": _je_stunde({}, 3.0),
+    "snow_new_24h_cm": _je_stunde({}, 0.0), "thunder_level": _je_stunde({}, ThunderLevel.NONE),
+}
+C_NEU = {
+    "t2m_c": _je_stunde({11: 29.0, 12: 31.0, 13: 30.5}, 24.0),
+    "wind10m_kmh": _je_stunde({12: 46.0, 13: 50.0, 14: 47.0}, 20.0),
+    "gust_kmh": _je_stunde({}, 20.0),
+    "precip_1h_mm": _je_stunde({8: 9.0, 9: 10.0, 10: 8.0}, 0.0),
+    "visibility_m": _je_stunde({7: 800, 8: 150}, 5000), "uv_index": _je_stunde({12: 9.0}, 3.0),
+    "snow_new_24h_cm": _je_stunde({7: 6.0, 8: 6.0}, 0.0),
+    "thunder_level": _je_stunde({14: ThunderLevel.HIGH, 15: ThunderLevel.MED}, ThunderLevel.NONE),
+}
+
+
+def _segment_c(w: dict) -> SegmentWeatherData:
+    seg = _segment(GUST_ALT, PREC_ALT, TEMP_ALT)
+    rang = {ThunderLevel.NONE: 0, ThunderLevel.LOW: 1, ThunderLevel.MED: 2, ThunderLevel.HIGH: 3}
+    reihe = NormalizedTimeseries(meta=META, data=[ForecastDataPoint(
+        ts=datetime(*TAG, h, 0, tzinfo=UTC), pop_pct=60, cloud_total_pct=70, wind_chill_c=12.0,
+        wmo_code=61, is_day=1, **{k: v[h] for k, v in w.items()}) for h in STUNDEN])
+    agg = SegmentWeatherSummary(
+        temp_min_c=min(w["t2m_c"].values()), temp_max_c=max(w["t2m_c"].values()),
+        wind_max_kmh=max(w["wind10m_kmh"].values()), gust_max_kmh=max(w["gust_kmh"].values()),
+        precip_sum_mm=round(sum(w["precip_1h_mm"].values()), 1),
+        visibility_min_m=min(w["visibility_m"].values()), uv_index_max=max(w["uv_index"].values()),
+        snow_new_sum_cm=round(sum(w["snow_new_24h_cm"].values()), 1),
+        thunder_level_max=max(w["thunder_level"].values(), key=rang.get))
+    return SegmentWeatherData(segment=seg.segment, timeseries=reihe, aggregated=agg,
+                              fetched_at=seg.fetched_at, provider="openmeteo")
+
+
+C_FELDER = {"wind_max_kmh": 13, "temp_max_c": 12, "snow_new_sum_cm": 8,
+            "visibility_min_m": 8, "uv_index_max": 12, "thunder_level_max": 14,
+            "gust_max_kmh": 9, "precip_sum_mm": 9}
+
+
+def _changes_frei(ampel: dict, alt, neu, sid: str, felder: dict) -> list:
+    out = []
+    for field, stunde in felder.items():
+        feld = _feld(field)
+        ab = ampel_alarm._ALARM_AB_RANG[ampel["metrics"][feld.catalog_id]["alarm_ab"]]
+        ch = ampel_alarm._ereignis(feld, ampel, ab, getattr(alt.aggregated, field),
+                                   getattr(neu.aggregated, field), sid)
+        assert ch is not None, f"kein Ampel-Ereignis fuer {field}"
+        ch.occurred_at = datetime(*TAG, stunde, 0, tzinfo=UTC)
+        out.append(ch)
+    return out
+
+
+def trip_mail_c(konfig: dict, lang: str) -> bytes:
+    trip = load_trip_from_dict(copy.deepcopy(konfig))
+    ampel = resolve_ampel(trip)
+    alt, neu = _segment_c(C_ALT), _segment_c(C_NEU)
+    msg = to_alert_message(
+        _changes_frei(ampel, alt, neu, "2", C_FELDER), [neu], trip.name, tz=TZ, stand_at=STAND,
+        now_utc=NOW_UTC, stage_number=2, anchor_segments=[alt],
+        format_modes=_alert_format_modes(trip.display_config),
+        indicator_keys=_alert_indicator_keys(trip.display_config), ampel=ampel,
+    )
+    texts = render_channel_texts(msg, lang=lang)
+    return _mime(f"deviation_alert_c_{lang}", subject=texts.subject, html=texts.html,
+                 plain=texts.plain, lang=lang,
+                 to="golden-c@henemm.com" if lang == "de" else "golden-c+en@henemm.com")
+
+
+ORTE_GEWITTER_PRESET = {
+    "id": "golden-orte-g", "name": "Golden Orte Gewitter", "profil": "allgemein",
+    "location_ids": ["golden-0"], "display_config": {"ampel": {"template": "allgemein"}},
+}
+
+
+def orte_gewitter_mail(preset: dict) -> bytes:
+    from services.point_weather import PointWeatherData
+
+    ampel = resolve_ampel(preset)
+    alt, neu = _segment_c(C_ALT), _segment_c(C_NEU)
+
+    def _pt(s):
+        return PointWeatherData(id="innsbruck", name="Innsbruck", lat=47.27, lon=11.39,
+                                timeseries=s.timeseries, aggregated=s.aggregated,
+                                fetched_at=s.fetched_at, provider="openmeteo")
+    changes = _changes_frei(ampel, alt, neu, "innsbruck",
+                            {"thunder_level_max": 14, "precip_sum_mm": 9})
+    msg = to_multi_point_alert_message([("Innsbruck", changes, _pt(neu))],
+                                       tz=ZoneInfo("Europe/Vienna"), stand_at=STAND,
+                                       anchor_points={"Innsbruck": _pt(alt)}, ampel=ampel)
+    texts = render_channel_texts(msg, lang="de")
+    return _mime("deviation_alert_orte_gewitter", subject=texts.subject, html=texts.html,
+                 plain=texts.plain, lang="de", to="golden-orte@henemm.com")
+
+
 def main() -> None:
     konfig_a = trip_konfig("a", gust_form="simplified", precip_form="raw")
     konfig_b = trip_konfig("b", gust_form="raw", precip_form="simplified")
+    konfig_c = trip_konfig_c()
     mails = {
         "deviation_alert_de": trip_mail(konfig_a, "de", "deviation_alert", "golden@henemm.com"),
         "deviation_alert_en": trip_mail(konfig_a, "en", "deviation_alert", "golden+en@henemm.com"),
         "deviation_alert_nutzer_b_de": trip_mail(konfig_b, "de", "deviation_alert_b",
                                                  "golden-b@henemm.com"),
         "deviation_alert_orte_de": orte_mail(ORTE_PRESET, "deviation_alert_orte"),
+        "deviation_alert_c_de": trip_mail_c(konfig_c, "de"),
+        "deviation_alert_c_en": trip_mail_c(konfig_c, "en"),
+        "deviation_alert_orte_gewitter_de": orte_gewitter_mail(ORTE_GEWITTER_PRESET),
     }
     konfigs = {"deviation_alert_trip_a": konfig_a, "deviation_alert_trip_b": konfig_b,
-               "deviation_alert_orte": ORTE_PRESET}
+               "deviation_alert_orte": ORTE_PRESET, "deviation_alert_trip_c": konfig_c,
+               "deviation_alert_orte_gewitter": ORTE_GEWITTER_PRESET}
     for stamm, eml in mails.items():
         (FIX / f"{stamm}.eml").write_bytes(eml)
         print(FIX / f"{stamm}.eml")
