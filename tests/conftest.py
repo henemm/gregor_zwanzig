@@ -1309,6 +1309,53 @@ def _egress_guard_settings():
     return _EGRESS_SETTINGS
 
 
+def _install_mail_riegel(settings):
+    """Issue #3656: Mail-Riegel ueber dem Kern-Waechter. Der Guard laesst
+    ``mail.henemm.com`` (TEST_ACCESS) sowie ``test_smtp_host``/``imap_host``
+    durch -- im Kern-Testlauf darf aber KEIN Test den echten Mailserver
+    erreichen (Dummy-Zugang ``u`` -> ``auth.failed`` im Stalwart-Log).
+    Sperrt SMTP-``connect``/IMAP-``open`` zu diesen Hosts, bevor ein Socket
+    geoeffnet wird; alle anderen Hosts gehen an die Guard-Funktion weiter.
+    Gibt eine Funktion zurueck, die die Vorgaenger wiederherstellt."""
+    import imaplib
+    import smtplib
+
+    from app.egress_guard import EgressBlockedError
+
+    gesperrt = {
+        str(h).lower()
+        for h in ("mail.henemm.com", getattr(settings, "test_smtp_host", None),
+                  getattr(settings, "imap_host", None))
+        if h
+    }
+    prev_smtp = smtplib.SMTP.connect
+    prev_imap = imaplib.IMAP4.open
+
+    def _pruefen(host, transport):
+        if isinstance(host, str) and host.lower() in gesperrt:
+            raise EgressBlockedError(
+                f"Kern-Testlauf: {transport}-Verbindung zu Mail-Host '{host}' "
+                "gesperrt (#3656). Echte Mail nur mit Marker email/live/staging."
+            )
+
+    def _smtp_connect(self, host="localhost", port=0, source_address=None):
+        _pruefen(host, "SMTP")
+        return prev_smtp(self, host, port, source_address)
+
+    def _imap_open(self, host="", port=imaplib.IMAP4_PORT, timeout=None):
+        _pruefen(host, "IMAP")
+        return prev_imap(self, host, port, timeout)
+
+    smtplib.SMTP.connect = _smtp_connect
+    imaplib.IMAP4.open = _imap_open
+
+    def _restore():
+        smtplib.SMTP.connect = prev_smtp
+        imaplib.IMAP4.open = prev_imap
+
+    return _restore
+
+
 @pytest.fixture(autouse=True)
 def _egress_guard(request):
     """Issue #1337 Scheibe A: zentraler Egress-Waechter als Tripwire im
@@ -1345,10 +1392,13 @@ def _egress_guard(request):
 
     from app.egress_guard import install_egress_guard, uninstall_egress_guard
 
-    install_egress_guard(_egress_guard_settings())
+    settings = _egress_guard_settings()
+    install_egress_guard(settings)
+    restore = _install_mail_riegel(settings)
     try:
         yield
     finally:
+        restore()
         uninstall_egress_guard()
 
 
