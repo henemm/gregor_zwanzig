@@ -31,7 +31,7 @@
   "mail.legende.einheiten": "Units: {liste}",
   "mail.legende.spalten": "Columns: {liste}",
   "mail.legende.hagel": "* Double ring on thunderstorm = hail possible",
-  "mail.legende.risk_gruen": "no concern",
+  "mail.legende.risk_gruen": "no concern / uncoloured",
   "mail.legende.risk_gelb": "caution",
   "mail.legende.risk_orange": "warning",
   "mail.legende.risk_rot": "danger",

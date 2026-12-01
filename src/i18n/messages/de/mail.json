@@ -31,7 +31,7 @@
   "mail.legende.einheiten": "Einheiten: {liste}",
   "mail.legende.spalten": "Spalten: {liste}",
   "mail.legende.hagel": "* Doppelring bei Gewitter = Hagel möglich",
-  "mail.legende.risk_gruen": "unkritisch",
+  "mail.legende.risk_gruen": "unkritisch / ohne Farbe",
   "mail.legende.risk_gelb": "Achtung",
   "mail.legende.risk_orange": "Warnung",
   "mail.legende.risk_rot": "Gefahr",
