@@ -1227,6 +1227,9 @@ unveränderten Validator gegen genau diese Mail laufen (Schritt 3b in `/e2e-veri
   meldet den festen Nutzer `en` an (`GZ_E2E_EN_USER`/`GZ_E2E_EN_PASS`, kein Helfer-Konto), prüft mit
   `--lang en --to-contains "+en@"`; der Nutzer `en` wird nie gelöscht, nur die eigenen Objekte.
   `staging_gate.py --write-verdict` verlangt `--langs de,en`, daher je Sprache ein eigener Aufruf.
+- **Abweichungs-Alarm (#3626):** nicht über `--typ trip|compare|beide`, sondern `--typ deviation`
+  (oder `deviation-trip` / `deviation-compare`, je `--lang de|en`). Ablauf und Exit-Codes stehen in
+  `.claude/commands/e2e-verify.md` („Abweichungs-Alarm“) und `docs/reference/mail_validators.md` (Abschnitt 6).
 - **Ablauf:** Wegwerf-Nutzer `gregor-test+<tag>@henemm.com` (bestätigt über das Helfer-Konto) →
   Trip `GZM <tag>` bzw. drei Orte + Preset `GZM <tag> Vergleich` (`schedule: manual`) →
   Einzelversand am Kern (Port 8001, Header `X-GZ-Core-Auth`, Zeitlimit 300 s) → warten, bis die Mail

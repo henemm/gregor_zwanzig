@@ -28,6 +28,8 @@ Empfehlung weiter: `--subject-contains` auf den eigenen Betreff (Herkunftsbindun
 Die Validatoren prüfen eine **echt zugestellte** Staging-Mail. Zustellen und prüfen in einem
 Schritt: `python3 .claude/tools/staging_mail_pruefen.py --typ trip|compare|beide` (Rezept in
 `.claude/commands/e2e-verify.md` Schritt 3b und `docs/reference/operations_playbook.md`).
+Der Abweichungs-Alarm (`deviation-alert`) hat einen eigenen Weg mit `--typ deviation|deviation-trip|deviation-compare`
+(Abschnitt 6, Sendewege; #3626).
 
 - **Empfänger:** ein Wegwerf-Nutzer mit Plus-Adresse `gregor-test+<tag>@henemm.com`.
   `gregor-test@henemm.com` selbst taugt nicht als Trip-Empfänger (Go: `email_taken`).
@@ -1075,7 +1077,18 @@ uv run python3 .claude/hooks/deviation_alert_mail_validator.py --konfig <trip-od
 - **Log:** `*_deviation_alert_validation.yaml` (`validator`, `passed`, `lang`, `errors`,
   `warnings`) über `_validator_log.place_exclusively`. Gate-Abnehmer folgt in S3 (#3627).
 - **Grenzen:** Stundenpunkt-Farbe bei Einfach ist nicht prüfbar (Punkt ohne Wert);
-  Stundenwerte nur auf Form und Struktur. Staging-Auslösung folgt in S2 (#3626).
+  Stundenwerte nur auf Form und Struktur.
+- **Sendewege für `deviation-alert` (#3626, S2):**
+  1. **Staging-Werkzeug** `python3 .claude/tools/staging_mail_pruefen.py --typ deviation`
+     (`deviation-trip`, `deviation-compare`; `--lang en`): Wegwerf-Nutzer bzw. Nutzer `en`, Test-Alarm
+     über die Go-API mit dessen Sitzung (`kind=route|vergleich`), Prüfer mit dem frisch gelesenen
+     Objekt als `--konfig` (privater Ordner 0700), `--kontext`, `--subject-contains "GZM <tag>"`,
+     `--to-contains +<tag>@` bzw. `--lang en --to-contains +en@`. Antwort ohne `email` in
+     `sent_channels` ⇒ Exit 1 „Versand abgelehnt“ ohne Prüferlauf.
+  2. **Gate-Skript** `uv run python3 scripts/send_gate_test_mails.py --only deviation [--lang en]`:
+     synthetischer Trip- und Vergleichs-Alarm aus `tests/fixtures/deviation_gate/*.json` (Soll für
+     Sende- und Prüferseite); druckt Token und fertige Prüfaufrufe mit `--konfig <fixture>`.
+     Nicht im Standardlauf ohne `--only`.
 
 **Nur bei Exit 0** darfst du „E2E bestanden" für diesen Mailtyp sagen.
 
