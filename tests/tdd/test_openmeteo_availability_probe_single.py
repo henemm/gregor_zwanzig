@@ -100,9 +100,11 @@ def test_auto_probe_laeuft_bei_gleichzeitigen_abrufen_genau_einmal(monkeypatch, 
     assert proben == 1, (
         f"Auto-Probe lief {proben}x statt genau 1x (je Endpoint: {probe_je_endpoint})"
     )
+    # #3643: der Produktivcode stempelt den Weltzeit-Tag, nicht den Prozess-Tag.
+    weltzeit_tag = datetime.now(timezone.utc).date().isoformat()
     for _ in range(N_THREADS):
         gueltig = om.OpenMeteoProvider()._load_availability_cache()
-        assert gueltig is not None and gueltig["probe_date"] == date.today().isoformat(), (
+        assert gueltig is not None and gueltig["probe_date"] == weltzeit_tag, (
             "Cache nach den Abrufen nicht gueltig"
         )
 
