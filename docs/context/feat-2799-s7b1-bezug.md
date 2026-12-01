@@ -75,3 +75,10 @@ Die Orte-Übersichtstabelle (Zeilen = Metriken, `sev` je Zeile vorgebunden) beko
 - S7b1 als eigener Teil-Workflow bis Produktion, wie S7a1 bis S7a3b. Teil-Spec als technischer Nachtrag in der Gesamt-Spec (Muster „Nachtrag Teil S7a1“) plus Teil-Spec-Datei `docs/specs/modules/feat_2799_s7b1a_bezug.md`; keine neue PO-Freigabe, da keine sichtbare Änderung und von der Gesamt-Spec gedeckt.
 - Eltern-Workflow `feat-2799-ampel-weitere` NICHT weiterschalten. Issue #2799 bleibt nach Auslieferung offen (S7b2 ff.).
 - Nach Auslieferung von S7b1a direkt den Folge-Workflow S7b1b (siehe Tabelle oben) starten und ebenfalls bis Produktion ausliefern; der Lieferplan-Eintrag S7b1 wird im Nachtrag in S7b1a/S7b1b aufgeteilt.
+
+## Hinweise für die Umsetzung (aus Phase 5, RED)
+
+- `AMPEL_LESER` wird nur in `src/app/ampel.py` gelesen (zur Laufzeit; Leser `schwellen_aus_ampel`, `hat_ampel`, `faerbt_an`); Tests patchen `app.ampel.AMPEL_LESER`.
+- `render_html` UND `render_email` schlucken unbekannte Argumente per `**_ignored`: `ampel` muss in beiden ausdrücklich deklariert und in `render_html` wirklich genutzt werden (`ampel if ampel is not None else resolve_ampel(dc)`), sonst bleiben AC-6/AC-7 rot.
+- Mail-HTML färbt über `severity_for(metric_id, numeric, ampel=ampel)` (`html.py` ~655), Orange = `#fbe3cc`; Telegram zeigt nur den Marker `FZ 2300@hh` (`gelb_oder_schlechter`).
+- `render_telegram_bubbles` hat heute keinen `ampel`-Parameter (TypeError im Test).
