@@ -28,7 +28,7 @@ Rest-Risiken (kein Finding): (a) beide Live-Läufe liefen parallel, beide grün;
 kein Sprachprofil konfiguriert (`precondition_origins.default_lang`). Reine Test-Reparatur, keine Produktions-Schreibstellen betroffen.
 
 ## Verdict
-VERIFIED
+**VERIFIED**
 
 Confirmation:
   AC: AC-1
