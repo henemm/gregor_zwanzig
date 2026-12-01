@@ -301,13 +301,14 @@ def _trip_aktiv(konfig: dict, mid: str, seite: str) -> bool:
 
 def _trip_quelle(konfig: dict) -> bool:
     """Alarmquelle des Trips offen: Ampel-Abo, Stufen/Preset, aktive Regel oder
-    ``report_config.alert_on_changes`` nicht aus."""
+    ``report_config`` vorhanden mit ``alert_on_changes`` nicht aus (ohne
+    ``report_config`` ueberspringt der Versandpfad den Trip, #3625 F020)."""
     dc = konfig.get("display_config") or {}
     rc = konfig.get("report_config")
     return (dc.get("ampel") is not None or dc.get("alert_preset") not in (None, "", "deaktiviert")
             or bool(dc.get("metric_alert_levels"))
             or any(r.get("enabled") for r in konfig.get("alert_rules") or [])
-            or not rc or bool(rc.get("alert_on_changes", True)))
+            or (isinstance(rc, dict) and bool(rc.get("alert_on_changes", True))))
 
 
 def _orte_aktiv(konfig: dict, mid: str, seite: str) -> bool:
@@ -526,7 +527,8 @@ def fetch_latest_message(max_scan: int = 50, lang: str = "de", to_contains=None,
     eigene = imap is None
     if eigene:
         imap = _open_test_imap()
-        vertrauen = vertrauen or _mail_trust.aus_konfiguration()
+        if vertrauen is None:  # echter Postfach-Weg: Absender-/DKIM-Pruefung immer an (F019)
+            vertrauen = _mail_trust.aus_konfiguration()
     verworfen: list = []
     try:
         imap.select("INBOX")
@@ -538,7 +540,7 @@ def fetch_latest_message(max_scan: int = 50, lang: str = "de", to_contains=None,
             headers = email.message_from_bytes(hdr[0][1])
             if not _message_matches(headers, lang, to_contains, subject_contains):
                 continue
-            grund = _mail_trust.fehler(headers, vertrauen) if vertrauen else None
+            grund = _mail_trust.fehler(headers, vertrauen) if vertrauen is not None else None
             if grund:
                 verworfen.append(grund)
                 continue

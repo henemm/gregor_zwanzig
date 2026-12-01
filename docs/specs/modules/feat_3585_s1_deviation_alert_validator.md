@@ -158,6 +158,7 @@ Bestehende Tests `test_issue_816` (:602-667) und `test_briefing_validator_noop_n
 
 ## Changelog
 
+- 2026-12-01: Fix-Loop 3 (Adversary BROKEN, F019 bis F021): Absender-/DKIM-Prüfung im echten Postfach-Weg nur bei fehlendem `vertrauen` aus der Konfiguration (wie Radar), am Hauptlauf getestet; Trip ohne `report_config` ist keine offene Alarmquelle (Vorfilter des Versandpfads). LoC nach Messung (F018, Begründung zu Estimated Scope): Hook 628 Zeilen, davon 83 leer, 19 Kommentar, 49 Docstrings, 477 Code; davon Handtabellen 85 (Grenzen 7 Vorlagen 30, Labels DE/EN mit Altkürzeln 12, Aktivierung Trip/Orte 14, Ladepfad-Standard 7, Muster und Formnamen 22). Der Rest kommt aus den Adversary-Runden: Form-Regel nach Versandpfad (F004/F013/F017), Ereignis-Menge nach Ampel-Alarmfähigkeit und Alarmquelle (F011/F020), Abgleich HTML/Text/Kopfzählung (F001/F016), Postfach-Weg mit Absender- und Alterprüfung (AC-8, F019). Keine Prüfung weggelassen.
 - 2026-12-01: Fix-Loop 2 (Adversary BROKEN, F011): Ereignis-Menge folgt der Ampel-Alarmfähigkeit statt `alert_rules`; Gewitter-Form, Lade-Standard, unbekannter Modus und Zahlentrenner nach Messung ergänzt.
 - 2026-12-01: Fix-Loop 1 (Adversary BROKEN): Form-Regel und Profil-Rückfall nach Messung am Versandpfad berichtigt; zusätzlich Abgleich HTML/Text und Kopfzählung (F001).
 - 2026-11-30: Erstfassung (Workflow feat-3585-alarm-mail-soll, Issue #3625, Epic #3585).

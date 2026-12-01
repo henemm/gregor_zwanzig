@@ -997,7 +997,7 @@ KONFIG_ORTE_G = FIX / "deviation_alert_orte_gewitter.konfig.json"
     (lambda d: (d["display_config"].pop("ampel"), d["display_config"].update(preset_name="alpen-trekking"),
                 d["report_config"].update(alert_on_changes=False)), 0),           # Regel r-gust aktiv
     (lambda d: (d["display_config"].pop("ampel"), d["display_config"].update(preset_name="alpen-trekking"),
-                d.pop("report_config"), d.update(alert_rules=[])), 0),
+                d.pop("report_config"), d.update(alert_rules=[])), 1),  # Versandpfad überspringt (F020)
     (lambda d: (d["display_config"].pop("ampel"), d["display_config"].update(preset_name="alpen-trekking"),
                 d["report_config"].pop("alert_on_changes"), d.update(alert_rules=[])), 0),  # Standard: an
 ], ids=["regeln_leer", "nur_metric_alert_levels", "regeln_aus", "regeln_leer_aenderungen_aus",
@@ -1116,7 +1116,14 @@ def _zufall_trip(rnd) -> dict:
             dc["alert_preset"] = rnd.choice(["deaktiviert", "standard", ""])
     if rnd.random() < 0.4:
         d["alert_rules"] = [] if rnd.random() < 0.5 else [{**r, "enabled": False} for r in d["alert_rules"]]
-    if rnd.random() < 0.4:
+    w = rnd.random()  # F020: auch ohne report_config bzw. mit leerem/teilweisem Eintrag
+    if w < 0.1:
+        d.pop("report_config")
+    elif w < 0.15:
+        d["report_config"] = {}
+    elif w < 0.2:
+        d["report_config"].pop("alert_on_changes")
+    elif w < 0.55:
         d["report_config"]["alert_on_changes"] = False
     return d
 
@@ -1153,10 +1160,14 @@ def test_f011_aktivierung_und_form_gleich_dem_versandpfad():
     def produkt_trip(d):
         trip = load_trip_from_dict(copy.deepcopy(d))
         dc = trip.display_config
-        quelle = (bool(dc and dc.alert_preset and dc.alert_preset != "deaktiviert")
-                  or bool(dc and dc.metric_alert_levels) or any(r.enabled for r in trip.alert_rules or [])
-                  or ampel_alarmquelle_aktiv(trip)
-                  or not (trip.report_config and not trip.report_config.alert_on_changes))
+        # Vorfilter des Versandpfads wörtlich (src/services/trip_alert.py, check_all_trips):
+        # übersprungen, wenn keine aktive Quelle UND (kein report_config ODER Änderungen aus).
+        has_active_rules = (bool(dc and dc.alert_preset and dc.alert_preset != "deaktiviert")
+                            or bool(dc and getattr(dc, "metric_alert_levels", None))
+                            or any(r.enabled for r in (trip.alert_rules or []))
+                            or ampel_alarmquelle_aktiv(trip))
+        quelle = not (not has_active_rules
+                      and (not trip.report_config or not trip.report_config.alert_on_changes))
         return {f.field for f, _ in alarmfaehige_felder(resolve_ampel(trip), dc, False)} if quelle else set()
 
     vergleich = CompareAlertService.__new__(CompareAlertService)
@@ -1537,3 +1548,78 @@ def test_html_kopfzeile_mit_zeichenreferenz_wird_gelesen(tmp_path):
     mail = _verfaelsche(lade(DE), html=lambda h: h.replace(">Böen von grün", ">B&#246;en von grün", 1))
     lauf, out, _ = _trip(tmp_path, mail)
     assert lauf.returncode == 0, out
+
+
+# --------------------------------------------------------------------------- F019 / F021 (Hauptlauf)
+def _hauptlauf(monkeypatch, mod, log_repo: Path, *args: str):
+    """Prüfer über ``main()`` im Testprozess; das Log landet unter ``log_repo`` (nie im
+    echten Repo). Rückgabe: Exit-Code."""
+    monkeypatch.setattr(mod._e2e_paths, "shared_repo_dir", lambda cwd=None: log_repo)
+    monkeypatch.setattr(sys, "argv", [str(PRUEFER), *args])
+    with pytest.raises(SystemExit) as ende:
+        mod.main()
+    return ende.value.code
+
+
+@pytest.mark.parametrize("absender,exit_soll", [
+    (None, 0), ("Gregor <angreifer@example.org>", 2),
+], ids=["dienst_absender", "fremder_absender"])
+def test_f019_postfach_weg_prueft_absender_ohne_naht(monkeypatch, tmp_path, capsys, absender, exit_soll):
+    # Echter Postfach-Weg ohne ``vertrauen``-Argument: nur der Postfach-Zugang ist ersetzt, die
+    # Vertrauensquelle ist die echte Konfiguration (Dienst-Absender per Umgebung).
+    mail = lade(DE) if absender is None else _kopf(lade(DE), "From", absender)
+    monkeypatch.setenv("GZ_VALIDATOR_MAIL_FROM", DIENST)
+    mod = _modul()
+    monkeypatch.setattr(mod, "_open_test_imap", lambda: _Postfach([mail]))
+    code = _hauptlauf(monkeypatch, mod, tmp_path, "--konfig", str(KONFIG_A))
+    out = capsys.readouterr()
+    assert code == exit_soll, out
+    if exit_soll:
+        assert "ABSENDER" in out.out + out.err and "E2E bestanden" not in out.out, out
+
+
+def test_f019_ohne_vertrauen_argument_greift_die_konfiguration(monkeypatch):
+    monkeypatch.setenv("GZ_VALIDATOR_MAIL_FROM", DIENST)
+    mod = _modul()
+    fremd = _kopf(lade(DE), "From", "Gregor <angreifer@example.org>")
+    monkeypatch.setattr(mod, "_open_test_imap", lambda: _Postfach([fremd]))
+    with pytest.raises(ValueError, match="ABSENDER"):
+        mod.fetch_latest_message(vertrauen=None)
+
+
+# --------------------------------------------------------------------------- F021
+@pytest.mark.parametrize("aendern,exit_soll", [
+    # Abo ``lower: null`` = untere Seite offen: Tagestief immer grün (Mail: grün -> orange)
+    (_abo("temperature", lower=None), 1),
+    # fehlende rote Grenze unten ist offen, nicht 0: -4 bleibt orange (nicht rot)
+    (_abo("temperature", lower={"red": None, "orange": -3, "yellow": 2}), 0),
+], ids=["lower_null_seite_offen", "none_grenze_unten_nicht_null"])
+def test_f021_abo_untere_seite(tmp_path, aendern, exit_soll):
+    lauf, out, _ = _trip(tmp_path, lade(DE), konfig=_konfig_kopie(tmp_path, KONFIG_A, aendern))
+    assert lauf.returncode == exit_soll, out
+    if exit_soll:
+        assert "Tagestief" in out, out
+
+
+@pytest.mark.parametrize("eml,alt,neu,lang", [
+    (DE, "Niederschlag von", "Niedersch von", "de"), (EN, "Precipitation rose", "Precip rose", "en"),
+], ids=["niedersch", "precip"])
+def test_f021_altkuerzel_im_label(tmp_path, eml, alt, neu, lang):
+    # Kurzform vor #2868 bleibt lesbar (Bestandsmails)
+    mail = _verfaelsche(lade(eml), **_beide(lambda t: t.replace(alt, neu)))
+    lauf, out, _ = _trip(tmp_path, mail, "--lang", lang)
+    assert lauf.returncode == 0, out
+
+
+@pytest.mark.parametrize("eml,exit_soll", [
+    (lade(DE), 0), (_verfaelsche(lade(DE), **_beide(lambda t: t.replace("3 Änderungen", "2 Änderungen"))), 1),
+], ids=["bestanden", "verletzung"])
+def test_f021_log_schreiben_ist_fail_soft(monkeypatch, tmp_path, eml, exit_soll):
+    # Log-Ordner nicht anlegbar (Datei im Weg): Prüfergebnis bleibt unverändert
+    sperre = tmp_path / "sperre"
+    sperre.write_text("keine Ordner", encoding="utf-8")
+    pfad = tmp_path / "mail.eml"
+    pfad.write_bytes(eml)
+    code = _hauptlauf(monkeypatch, _modul(), sperre, "--eml", str(pfad), "--konfig", str(KONFIG_A))
+    assert code == exit_soll
+    assert not (sperre.parent / ".claude").exists()
