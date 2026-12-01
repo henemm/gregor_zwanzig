@@ -5,7 +5,7 @@ Abgedeckt hier: AC-2, AC-3, AC-4, AC-9, AC-10, AC-14, AC-15 (Kern-Schicht).
 AC-6..AC-8, AC-11..AC-13 (Kontingent, Absender, Staging, Rueckbuchung) liegen
 in ``tests/unit/test_3652_sms_antwort_kontingent.py``, AC-5 im Go-Test
 ``internal/handler/premium_sms_connect_verified_phone_test.go``, AC-1 in der
-Live-Schicht ``tests/e2e/test_3652_sms_eingang_staging.py``.
+Live-Schicht ``tests/e2e/test_3652_sms_eingang_live.py`` (Prod, nach dem Deploy).
 
 Messweg = der ECHTE Eingang: seven.io-Journal (Fixture-Datenquelle) ->
 ``InboundSmsReader.poll_and_process`` -> Zuordnung -> ``TripCommandProcessor``
@@ -704,3 +704,221 @@ def test_ac14_mitteilungstext_kanal_sms_aus_dem_katalog(lang, ergebnis_label, be
     assert (p_betreff, p_text) == hinweis.texte(result, "pause 2d", zeit, lang), (
         "AC-15: der Premium-Text (Standard) bleibt unveraendert")
     assert "Premium" in p_betreff + p_text
+
+
+# ═══════════════ Nachbesserung Adversary (F001-F006, F008) ═══════════════════
+
+
+def _poll_zahl(monkeypatch, nachrichten: list[dict], *, dry_run: bool = False,
+               lernen: _LernEndpunkt | None = None) -> int:
+    """Ein echter Poll; liefert den Rueckgabewert von ``poll_and_process``
+    (Go macht daraus ``processed``: Ende der Push-Nachversuche und
+    Verpasst-Erkennung, ``internal/scheduler/push_kick.go``)."""
+    lernen = lernen if lernen is not None else _LernEndpunkt(status=409)
+    _, zahl = _poll(monkeypatch, journal=_Journal([nachrichten]), lernen=lernen,
+                    herkunft="development" if dry_run else "production",
+                    dry_run_env=dry_run)
+    return zahl
+
+
+def test_f001_journal_zeiger_rueckt_vor_zweiter_poll_fuehrt_nicht_erneut_aus(
+    monkeypatch, aus, stub,
+):
+    """F001 (Spec "Side effects: Journal-Zeiger rueckt vor"). GIVEN eine SMS
+    von A's bestaetigter Nummer / WHEN der Poll zweimal ueber dasselbe
+    Journal-Fenster laeuft / THEN wird sie genau einmal ausgefuehrt und genau
+    einmal beantwortet (kein Kostenverlust bis Kontingent leer)."""
+    anna = kennung("anna")
+    konto(anna, handy=HANDY_A)
+    _trip_anlegen(anna, name="Hochtour Anna")
+    nachricht = sms(HANDY_A, "status")
+
+    eingang(monkeypatch, [nachricht])
+    eingang(monkeypatch, [nachricht])
+
+    assert len(stub.an(_e164(HANDY_A))) == 1, (
+        f"F001: dieselbe SMS darf nur EINMAL beantwortet werden: {stub.received!r}")
+    assert zaehler(anna).get("sms_reply") == 1, zaehler(anna)
+
+
+def test_f002_trockenlauf_fuehrt_keinen_befehl_aus_und_sendet_nichts(monkeypatch, aus, stub):
+    """F002 (AC-12, Trockenlauf auf Nicht-Prod liest das Prod-Journal). GIVEN
+    Herkunft nicht Produktion und ``GZ_PREMIUM_SMS_POLL_DRYRUN=1`` / WHEN eine
+    SMS "pause 2d" von A's bestaetigter Nummer im Journal steht / THEN wird
+    nichts ausgefuehrt (A nicht pausiert, Konto byte-gleich), nichts gesendet
+    und nichts als verarbeitet gezaehlt."""
+    anna = kennung("anna")
+    konto(anna, handy=HANDY_A)
+    _trip_anlegen(anna, name="Hochtour Anna")
+    vorher = zustand(anna)
+
+    zahl = _poll_zahl(monkeypatch, [sms(HANDY_A, "pause 2d")], dry_run=True)
+
+    assert not pausiert(anna), "F002: im Trockenlauf darf kein Befehl wirken"
+    assert zustand(anna) == vorher, "F002: Konto byte-gleich (KEIN user.json/Trip veraendert)"
+    assert stub.received == [], f"F002: im Trockenlauf keine SMS: {stub.received!r}"
+    assert all(not v for v in aus.je_kanal.values()), f"F002: keine Mitteilung: {aus!r}"
+    assert zahl == 0, zahl
+
+
+def test_f003_free_konto_fuehrt_keinen_befehl_aus(monkeypatch, aus, stub):
+    """F003 (Tarif-Filter: nur SMS-Tarif ordnet zu). GIVEN ein Free-Konto mit
+    bestaetigter Handynummer und Trip / WHEN es "pause 2d" per SMS schickt /
+    THEN wird es NICHT zugeordnet: kein Pause-Effekt, Konto byte-gleich, keine
+    SMS, keine Mitteilung; die Nachricht laeuft wie eine unbekannte Nummer in
+    den Premium-Pfad (dort ohne Treffer verworfen)."""
+    frei = kennung("frei")
+    konto(frei, tier="free", handy=HANDY_A)
+    _trip_anlegen(frei, name="Hochtour Frei")
+    vorher = zustand(frei)
+
+    lernen = eingang(monkeypatch, [sms(HANDY_A, "pause 2d")])
+
+    assert not pausiert(frei), "F003: Free-Konto darf per SMS nichts aendern"
+    assert zustand(frei) == vorher, "F003: Free-Konto byte-gleich"
+    assert stub.received == [] and all(not v for v in aus.je_kanal.values()), (stub.received, aus)
+    assert [a["json"] for a in lernen.aufrufe] == [{"from": HANDY_A}], lernen.aufrufe
+
+
+def test_f004_gesperrtes_konto_wird_nicht_zugeordnet(monkeypatch, aus, stub):
+    """F004. GIVEN ein gesperrtes (``disabled``) Standard-Konto mit
+    bestaetigter Nummer / WHEN es "pause 2d" per SMS schickt / THEN wirkt
+    nichts und nichts geht hinaus."""
+    gesperrt = kennung("gesperrt")
+    konto(gesperrt, handy=HANDY_A)
+    pfad = get_data_dir(gesperrt) / "user.json"
+    profil = json.loads(pfad.read_text())
+    profil["disabled"] = True
+    pfad.write_text(json.dumps(profil))
+    _trip_anlegen(gesperrt, name="Hochtour Gesperrt")
+    vorher = zustand(gesperrt)
+
+    eingang(monkeypatch, [sms(HANDY_A, "pause 2d")])
+
+    assert not pausiert(gesperrt), "F004: gesperrtes Konto darf per SMS nichts aendern"
+    assert zustand(gesperrt) == vorher
+    assert stub.received == [] and all(not v for v in aus.je_kanal.values()), (stub.received, aus)
+
+
+def test_f005_alte_nummer_nach_nummernwechsel_loest_nichts_aus(monkeypatch, aus, stub):
+    """F005 (``sms_verified_number == sms_to``). GIVEN A hat ihre Handynummer
+    von N_alt (noch als bestaetigt gespeichert) auf N_neu (unbestaetigt)
+    geaendert / WHEN von N_alt "pause 2d" kommt / THEN wirkt nichts und es
+    geht keine SMS hinaus — weder an N_alt noch an N_neu."""
+    anna = kennung("anna")
+    konto(anna, handy=HANDY_B)  # sms_to = N_neu
+    pfad = get_data_dir(anna) / "user.json"
+    profil = json.loads(pfad.read_text())
+    profil["sms_verified_number"] = _e164(HANDY_A)  # N_alt, nicht mehr gueltig
+    pfad.write_text(json.dumps(profil))
+    _trip_anlegen(anna, name="Hochtour Anna")
+    vorher = zustand(anna)
+
+    eingang(monkeypatch, [sms(HANDY_A, "pause 2d")])
+
+    assert not pausiert(anna), "F005: die alte Nummer darf keinen Befehl mehr ausloesen"
+    assert zustand(anna) == vorher
+    assert stub.received == [], f"F005: keine SMS (auch nicht an die neue Nummer): {stub.received!r}"
+
+
+def test_f006_unbekannter_befehl_per_sms_kurzer_unbekannt_text(monkeypatch, aus, stub):
+    """F006 (Spec "Source": Unbekannt-Text fuer Kanal sms). GIVEN ein
+    SMS-Konto / WHEN es einen unbekannten Befehl schickt / THEN kommt genau
+    die kurze Kurzform-Fassung (wie Premium) als eine ungekuerzte SMS, nicht
+    die lange, auf 153 abgeschnittene Befehlsuebersicht."""
+    from i18n import t
+
+    anna = kennung("anna")
+    konto(anna, handy=HANDY_A)
+    _trip_anlegen(anna, name="Hochtour Anna")
+
+    eingang(monkeypatch, [sms(HANDY_A, "quatschwort")])
+
+    texte = [e["text"] for e in stub.an(_e164(HANDY_A))]
+    assert texte == [t("inbound.unbekannt.premium", "en")], (
+        f"F006: erwartet den kurzen Unbekannt-Text: {texte!r}")
+    assert len(texte[0]) <= GRENZE and not texte[0].endswith("~"), texte
+
+
+def test_f008_verarbeiteter_sms_befehl_zaehlt_als_verarbeitet(monkeypatch, aus, stub):
+    """F008. GIVEN je ein SMS-Befehl von A und B (beide bestaetigt) und eine
+    SMS einer unbekannten Nummer / WHEN der Poll laeuft / THEN meldet er zwei
+    verarbeitete Befehle — wie ein verarbeiteter Premium-Befehl. Go beendet
+    damit die Push-Nachversuche und sieht verpasste Webhooks
+    (``push_kick.go``: ``res.Processed > 0``)."""
+    anna, bert = kennung("anna"), kennung("bert")
+    konto(anna, handy=HANDY_A)
+    konto(bert, handy=HANDY_B)
+    _trip_anlegen(anna, name="Hochtour Anna")
+    _trip_anlegen(bert, name="Hochtour Bert")
+
+    zahl = _poll_zahl(monkeypatch, [sms(HANDY_A, "status"), sms(HANDY_B, "status"),
+                                    sms(HANDY_UNBEKANNT, "status")])
+
+    assert zahl == 2, f"F008: zwei verarbeitete SMS-Befehle erwartet, gemeldet {zahl}"
+
+
+def test_f008_kollision_zaehlt_nicht_als_verarbeitet(monkeypatch, aus, stub):
+    """F008 (Gegenprobe): eine verworfene Kollision ist kein verarbeiteter
+    Befehl."""
+    anna, bert = kennung("anna"), kennung("bert")
+    konto(anna, handy=HANDY_A)
+    konto(bert, handy=HANDY_A)
+
+    assert _poll_zahl(monkeypatch, [sms(HANDY_A, "status")]) == 0
+
+
+def test_f013_verarbeitungsfehler_haelt_den_poll_nicht_an(monkeypatch, aus, stub):
+    """F013 (Spec "fail-soft"; Gegenstueck zu Premium-AC-6
+    ``test_ac6_verarbeitungsfehler_laesst_zeiger_wandern_und_zaehler_bei_null``).
+
+    GIVEN zwei SMS im Journal: die erste von einer bestaetigten Nummer, deren
+          Konto auf der Platte unter einer unzulaessigen Kennung liegt (echte
+          Fehlerquelle: ``Settings.with_user_profile`` wirft
+          ``InvalidUserIdError`` in der Befehlsverarbeitung), die zweite ein
+          gueltiger Befehl von B.
+    WHEN  der Poll laeuft und danach ein zweiter Poll ueber dasselbe Fenster.
+    THEN  laeuft der Poll ohne Ausnahme durch, B bekommt genau eine Antwort,
+          der Journal-Zeiger steht hinter BEIDEN Nachrichten, kein
+          voruebergehender Fehlschlag wird gebucht und der zweite Poll fuehrt
+          nichts erneut aus (keine Giftnachricht).
+    """
+    from app.loader import get_data_root
+    from services.inbound_sms_reader import InboundSmsReader
+
+    # Konto mit unzulaessiger Kennung (Punkt), direkt auf der Platte: der
+    # Lookup findet es, die Befehlsverarbeitung scheitert daran.
+    kaputt = f"smsein.kaputt.{uuid.uuid4().hex[:6]}"
+    ordner = get_data_root() / "users" / kaputt
+    ordner.mkdir(parents=True)
+    (ordner / "user.json").write_text(json.dumps({
+        "id": kaputt, "tier": "standard", "language": "de",
+        "sms_to": _e164(HANDY_A), "sms_verified_number": _e164(HANDY_A),
+        "sms_verified_at": "2026-11-01T00:00:00Z",
+    }))
+    bert = kennung("bert")
+    konto(bert, handy=HANDY_B)
+    _trip_anlegen(bert, name="Hochtour Bert")
+
+    erste, zweite = sms(HANDY_A, "status"), sms(HANDY_B, "status")
+    journal = [erste, zweite]
+
+    reader, zahl = _poll(monkeypatch, journal=_Journal([journal]),
+                         lernen=_LernEndpunkt(status=409))
+
+    assert len(stub.an(_e164(HANDY_B))) == 1, (
+        f"F013: der gueltige Befehl HINTER der gescheiterten Nachricht muss "
+        f"beantwortet werden: {stub.received!r}")
+    assert stub.an(_e164(HANDY_A)) == [], stub.received
+    assert reader.last_failed_count == 0, (
+        f"F013: ein Verarbeitungsfehler ist kein voruebergehender Fehlschlag "
+        f"(wie Premium AC-6), last_failed_count={reader.last_failed_count}")
+    assert zahl == 2, zahl
+    assert reader._load_last_seen_id(get_data_root()) == int(zweite["id"]), (
+        "F013: der Journal-Zeiger muss ueber beide Nachrichten vorgerueckt sein")
+
+    reader2, zahl2 = _poll(monkeypatch, journal=_Journal([journal]),
+                           lernen=_LernEndpunkt(status=409), reader=InboundSmsReader())
+    assert len(stub.an(_e164(HANDY_B))) == 1, (
+        f"F013: der zweite Poll darf nichts erneut ausfuehren: {stub.received!r}")
+    assert zahl2 == 0 and reader2.last_failed_count == 0, (zahl2, reader2.last_failed_count)

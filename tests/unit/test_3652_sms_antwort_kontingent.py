@@ -148,6 +148,31 @@ def test_ac6_standard_zehnte_antwort_geht_elfte_nicht_alarm_unberuehrt(stub):
     assert zaehler(uid).get("sms") == 4
 
 
+def test_f009_kontingent_erschoepft_befehl_wirkt_nur_antwort_entfaellt(monkeypatch, stub):
+    """F009 (Tech-Lead-Festlegung, wie Premium nach ADR-0116). GIVEN ein
+    Standard-Konto hat heute schon 10 SMS-Antworten / WHEN es per SMS "pause
+    2d" schickt / THEN wirkt der Befehl (Trip pausiert), es geht KEINE
+    Antwort-SMS hinaus, ``sms_reply`` bleibt 10 und die Aenderung wird per
+    E-Mail und Telegram mitgeteilt."""
+    from tests.unit.test_3652_sms_befehlseingang import (
+        ausgaenge_installieren, eingang, pausiert, sms,
+    )
+    from tests.tdd.test_premium_sms_kommandopfad import _trip_anlegen
+
+    aus = ausgaenge_installieren(monkeypatch)
+    uid = kennung("std")
+    konto(uid, tier="standard", handy=HANDY_A)
+    _trip_anlegen(uid, name="Hochtour Voll")
+    _zaehler_setzen(uid, sms_reply=10)
+
+    eingang(monkeypatch, [sms(HANDY_A, "pause 2d")])
+
+    assert pausiert(uid), "F009: der Befehl wird trotz erschoepftem Kontingent ausgefuehrt"
+    assert stub.received == [], f"F009: keine Antwort-SMS: {stub.received!r}"
+    assert zaehler(uid).get("sms_reply") == 10, zaehler(uid)
+    assert len(aus.je_kanal["email"]) == 1 and len(aus.je_kanal["telegram"]) == 1, aus
+
+
 # ═══════════════════════════ AC-7 ════════════════════════════════════════════
 
 

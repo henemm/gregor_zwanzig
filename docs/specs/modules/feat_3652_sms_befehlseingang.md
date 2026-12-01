@@ -125,6 +125,11 @@ Go: premium_sms_connect.go: From (normalisiert) == SmsVerifiedNumber irgendeines
   -> 409 verified_phone, nie als premium_sms_reply_to gelernt (auch nicht mit gueltigem Code)
 ```
 
+Erschöpftes Antwort-Kontingent (Tech-Lead-Festlegung nach Adversary F009): der Befehl wird
+trotzdem ausgeführt, nur die Antwort-SMS entfällt (kein Versand, Zähler `sms_reply` unverändert) —
+identisch zum Premium-Pfad (ADR-0116). „Still verwerfen" meint die Antwort; eine Änderung erfährt
+der Nutzer über die Mitteilung per E-Mail/Telegram.
+
 Tech-Lead-Festlegungen: Zuordnung in Python vor dem Premium-Lernen; nur bestätigte Nummer im
 SMS-Tarif; Kollision fail-closed; 0 Treffer lässt den Premium-Pfad unverändert; die Handynummer
 schlägt eine Garmin-Adresse; Alarm-Kontingent bleibt unberührt (ADR-0116 Nr. 6).
@@ -163,16 +168,28 @@ aufgefangen und inhaltlich geprüft, nicht der Aufruf.
 - [ ] GIVEN „pause 2d" per SMS WHEN verarbeitet THEN Mitteilung per E-Mail/Telegram, Text nennt SMS, nur dem eigenen Konto
 - [ ] GIVEN Garmin-Nachricht WHEN verarbeitet THEN Verhalten wie vor der Änderung (Regression)
 
-### E2E-Schicht (nur `/e2e-verify`, Staging)
+### Live-Schicht (Pflichtschritt nach dem Prod-Deploy, Produktion)
 
-Echter Eingang: Von der zweiten seven.io-Nummer wird eine SMS an die Staging-Dienstnummer-Strecke
-geschickt (Konto mit dort bestätigter Nummer, Prüfkonto); die Antwort-SMS muss auf der zweiten
-Nummer ankommen. Befehle gelten nur durch den echten Kanal-Eingang als fertig.
+Staging hat keinen Eingangsweg: der Journal-Poll läuft außerhalb der Produktion nur als
+Trockenlauf (kein Befehl, kein Versand), die Dienstnummer ist die Prod-Nummer, und Staging darf
+das Prod-Journal nie verarbeiten (Adversary F010). AC-1 wird deshalb wie der Premium-Dialog
+(`tests/tdd/test_premium_sms_empfang_live.py`, AC-27) **nach dem Prod-Deploy gegen Produktion**
+nachgewiesen: `tests/e2e/test_3652_sms_eingang_live.py` (Opt-in `GZ_SMS_LIVE_DIALOG=1`, Nummern
+und Zugänge nur aus der Umgebung). Der Test trägt die zweite seven.io-Nummer nur für seine Dauer
+über die echten Wege (`PUT /api/auth/profile`, Code aus dem Journal, `POST /api/auth/sms/verify`)
+als bestätigte Handynummer des Prod-Prüfkontos ein und räumt sie im `finally` wieder aus
+(`sms_to` leer; Go räumt Bestätigung und Code mit ab). Vorbedingung: Prüfkonto im SMS-Tarif mit
+aktivem Trip und ohne eigene Handynummer, sonst Abbruch vor jeder Änderung. Wechselwirkung: die
+zweite Nummer ist zugleich die Garmin-Rückadresse des PO-Kontos; solange sie bestätigte
+Handynummer ist, schlägt sie die Garmin-Zuordnung (AC-4), deshalb nie parallel zum
+Premium-Dialog. Bekannte Falle InfoSMS (#2417): bleibt der Absender im Ausgangsjournal nicht
+erhalten, bricht der Test mit Befund ab. Befehle gelten nur durch den echten Kanal-Eingang als
+fertig. AC-12 bleibt im Kern nachgewiesen (Staging-Absender nie die Prod-Nummer).
 
 ## Acceptance Criteria
 
 - **AC-1:** Given Nutzerin A hat im SMS-Tarif ihre Handynummer bestätigt / When sie von dieser Nummer „status" an die Dienstnummer schickt / Then bekommt sie innerhalb der Poll-Zeit eine Antwort-SMS mit dem Status ihrer eigenen Trips.
-  - Test: echter Eingang über die zweite seven.io-Nummer auf Staging, Antwort kommt auf derselben Nummer an
+  - Test: `tests/e2e/test_3652_sms_eingang_live.py` — echter Eingang über die zweite seven.io-Nummer gegen PRODUKTION als Pflichtschritt nach dem Prod-Deploy (Staging hat keinen Eingangsweg, F010), Antwort kommt auf derselben Nummer an; Nummer nur für die Testdauer bestätigt, danach ausgetragen
 
 - **AC-2:** Given Nutzerin A und Nutzer B haben je eine eigene bestätigte Nummer / When A „pause 2d" schickt / Then ist nur A pausiert, die Antwort geht nur an A's Nummer und B's Konto bleibt unverändert.
   - Test: Zwei-Nutzer-Test mit zwei Konten im temporären Datenbaum, Zustand und gesendete SMS beider Konten geprüft
@@ -253,3 +270,8 @@ Nummer ankommen. Befehle gelten nur durch den echten Kanal-Eingang als fertig.
 ## Changelog
 
 - 2026-12-01: Initial spec created (Issue #3652)
+- 2026-12-01: Nach Adversary (F009, F010): erschöpftes Antwort-Kontingent = Befehl wirkt, nur
+  Antwort entfällt; AC-1-Nachweis als Live-Dialog gegen Produktion nach dem Prod-Deploy
+  (`tests/e2e/test_3652_sms_eingang_live.py`) statt Staging. Hinweis: Tabelle „Affected Files“
+  und „Definition of Done“ (Zeile Staging) nennen noch Staging — eingefroren, beim nächsten
+  Spec-Durchgang angleichen.

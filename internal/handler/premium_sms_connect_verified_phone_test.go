@@ -30,6 +30,8 @@ import (
 	"bytes"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -179,5 +181,42 @@ func TestVerifiedPhoneRegression_UnverifiedNumberWithCodeStillLearned(t *testing
 	}
 	if got := mustLoadUser(t, s, "premium-anna").PremiumSmsReplyTo; got != unverifiedGarmin {
 		t.Errorf("AC-15 Regression: erwartet Rueckadresse %q, bekam %q", unverifiedGarmin, got)
+	}
+}
+
+// F012 (Adversary): ist die user.json EINES Kontos nicht lesbar, kann der
+// Endpunkt nicht wissen, ob die Nummer dort die bestaetigte Handynummer ist.
+// Fail-closed nur fuers Lernen: 409 "account_unreadable" (der Poll-Zeiger
+// rueckt weiter, kein Stillstand des Eingangs), Rueckadresse unveraendert,
+// nie still "nicht bestaetigt" annehmen.
+func TestVerifiedPhoneUnreadableAccountFailsClosed(t *testing.T) {
+	s, h, snapshot := annaMitGarminUndHandy(t)
+	kaputt := filepath.Join(s.DataDir, "users", "kaputt-carl")
+	if err := os.MkdirAll(kaputt, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(kaputt, "user.json"), []byte("{kaputt"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	before := snapshot()
+
+	rr := httptest.NewRecorder()
+	h(rr, newLearnRequest("127.0.0.1:54321", map[string]any{
+		"from": unverifiedGarmin, "code": linkCode3652Anna,
+	}))
+
+	if rr.Code != http.StatusConflict {
+		t.Errorf("F012: unlesbares Konto -> 409 (nicht gelernt, kein 5xx-Stillstand), bekam %d, body=%s",
+			rr.Code, rr.Body.String())
+	}
+	if resp := learnResponseBody(t, rr); resp["reason"] != "account_unreadable" {
+		t.Errorf("F012: erwartet reason account_unreadable, body=%s", rr.Body.String())
+	}
+	if after := snapshot(); !bytes.Equal(before, after) {
+		t.Errorf("F012: bei unlesbarem Konto darf nichts gelernt werden.\nvorher:  %s\nnachher: %s",
+			before, after)
+	}
+	if _, err := s.IsVerifiedSmsNumber(unverifiedGarmin); err == nil {
+		t.Errorf("F012: IsVerifiedSmsNumber muss den Lesefehler melden, nicht schlucken")
 	}
 }
