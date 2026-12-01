@@ -757,3 +757,14 @@ e2e/einstelltabelle-bausteine.spec.ts
 #             3x im Zielverbund misst der CI-Hauptlauf des PR.
 #   Filter C: keine Aufnahmen, schreibt keine Datei (Testdaten per API, am Ende geloescht).
 e2e/was-steht-wo-karte.spec.ts
+# Aufnahme 2026-12-01 (#2916, Nebenbefund aus #1831 AC-6):
+# btn-feature-parity.spec.ts -- Btn-Showcase auf /_design (Varianten, Groessen, Link-Sperre, Icon-Mass,
+# Varianten-Farben, Tab-Fokus); AC-7 + AC-8 prueft seit #2916 den gesperrten Knopf nach #2371: natives
+# disabled, keine Abblendung, Schrift --g-ink-3, Kontrast >= 4,5:1. Fallzahl: 8.
+# theme-bridge.spec.ts -- --color-* loesen zu den --g-*-Werten auf, hell und dunkel. Fallzahl: 5.
+#   Filter A: kein waitForTimeout/skip/fixme/__dirname/Hauptrepo-Pfad, kein .staging.spec (grep leer).
+#   Filter B: 3x hintereinander gruen gegen Staging am 2026-12-01 (playwright.2916.staging.config.ts,
+#             je Lauf 14 passed inkl. Setup); 3x im Zielverbund misst der CI-Hauptlauf des PR.
+#   Filter C: keine Aufnahmen, schreibt keine Datei.
+e2e/btn-feature-parity.spec.ts
+e2e/theme-bridge.spec.ts
