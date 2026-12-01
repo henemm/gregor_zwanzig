@@ -352,3 +352,149 @@ def test_2902_nachweis_sender_radar_compare_liefert_ein_und_zwei_orte(draht, cap
     assert sorted(k.count(", ") for k in klammern) == [0, 1], (
         f"Erwartet eine Ein-Ort- und eine Zwei-Orte-Mail: {betreffe}"
     )
+
+
+# ---------------------------------------------------------------------------
+# Fix-Loop 1 (#2902, Adversary F001-F004): Draht-Weg, fail-closed-Grenzen,
+# Trip-Mails bleiben unaufgeweicht.
+# ---------------------------------------------------------------------------
+
+def _ueber_den_draht(msg):
+    """Die Mail so, wie der Waechter sie aus dem Postfach liest: serialisiert
+    und neu geparst -- der Betreff kommt dann RFC-2047-kodiert an."""
+    import email as email_mod
+
+    return email_mod.message_from_bytes(msg.as_bytes())
+
+
+def _mit_rohem_betreff(msg, roh_betreff: bytes):
+    """Ersetzt die Subject-Zeile der serialisierten Mail durch rohe Bytes."""
+    import email as email_mod
+
+    zeilen = msg.as_bytes().split(b"\n")
+    idx = next(i for i, z in enumerate(zeilen) if z.startswith(b"Subject:"))
+    # Fortsetzungszeilen des alten Betreffs entfernen
+    ende = idx + 1
+    while ende < len(zeilen) and zeilen[ende][:1] in (b" ", b"\t"):
+        ende += 1
+    zeilen[idx:ende] = [b"Subject: " + roh_betreff]
+    return email_mod.message_from_bytes(b"\n".join(zeilen))
+
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+@pytest.mark.parametrize("namen", [
+    ["München"],
+    ["Bozen, Südtirol"],
+    ["München", "Bozen, Südtirol"],
+], ids=["umlaut", "umlaut-komma", "zwei-orte-umlaut"])
+def test_2902_f001_umlaut_vergleich_mail_besteht_ueber_den_draht(namen, lang):
+    """F001: GIVEN eine echt gebaute Vergleich-Radar-Mail mit Umlaut-Ortsnamen,
+    die wie im Postfach ueber as_bytes()/message_from_bytes() laeuft (Betreff
+    RFC-2047-kodiert) WHEN der Waechter sie prueft THEN besteht sie ohne
+    Befund -- der Betreff wird vor dem Klammer-Abgleich dekodiert."""
+    subject, html, plain = _vergleich_teile(namen, lang)
+    draht_mail = _ueber_den_draht(_als_mail(subject, html, plain, lang))
+    roh = draht_mail.get("Subject")
+    assert str(roh).startswith("=?"), f"Testaufbau: Betreff nicht kodiert: {roh!r}"
+
+    ok, errors = _load_validator_module().validate_message(draht_mail)
+
+    assert ok is True and errors == [], (
+        f"Waechter beanstandet Draht-Mail {namen} ({lang}): {errors}"
+    )
+
+
+def test_2902_f002_nicht_dekodierbarer_betreff_ist_fail_closed():
+    """F002: GIVEN ein Betreff, dessen Kodierung nicht dekodierbar ist
+    (unbekannter Zeichensatz), obwohl er roh mit der passenden Klammer
+    beginnt WHEN der Waechter prueft THEN gibt es keinen Ortsname-Treffer,
+    P-1 bleibt rot (kein still durchwinkender Pfad)."""
+    subject, _, plain = _vergleich_teile(["Ort Eins"])
+    mail = _mit_rohem_betreff(
+        _als_mail(subject, None, plain),
+        b"[Ort Eins] =?x-unbekannt?q?Regen_in_10_Min?=",
+    )
+    from email.header import decode_header, make_header
+    with pytest.raises(LookupError):
+        make_header(decode_header(mail.get("Subject")))
+    assert "Wo & wann: Ort Eins · " in plain
+
+    ok, errors = _load_validator_module().validate_message(mail)
+
+    assert ok is False and _p1_fehler(errors), errors
+
+
+@pytest.mark.parametrize("betreff_alt,betreff_neu,zeile_neu", [
+    # Klammer nie geschlossen
+    ("[Ort Eins] ", "[Ort Eins ", "Wo & wann: Ort Eins · "),
+    # Klammer ohne Leerzeichen danach
+    ("[Ort Eins] ", "[Ort Eins]", "Wo & wann: Ort Eins · "),
+    # leere Klammer, Body nennt an Ortsposition ebenfalls nichts
+    ("[Ort Eins] ", "[] ", "Wo & wann:  · "),
+], ids=["ohne-schliessende-klammer", "ohne-leerzeichen", "leere-klammer"])
+def test_2902_f003_kaputte_betreff_klammer_bleibt_rot(betreff_alt, betreff_neu, zeile_neu):
+    """F003: GIVEN eine Betreff-Klammer ohne ``] `` bzw. eine leere Klammer
+    WHEN der Waechter prueft THEN gibt es keinen Ortsname-Treffer, P-1 rot."""
+    subject, _, plain = _vergleich_teile(["Ort Eins"])
+    assert subject.startswith(betreff_alt)
+    subject = betreff_neu + subject[len(betreff_alt):]
+    plain = plain.replace("Wo & wann: Ort Eins · ", zeile_neu)
+
+    ok, errors = _pruefe(subject, plain)
+
+    assert ok is False and _p1_fehler(errors), errors
+
+
+@pytest.mark.parametrize("segment_id,ortsangabe", [
+    ("Ziel", "🏁 Ziel"), ("1", "Segment 1"), (None, "km 0–8"),
+])
+def test_2902_f004_trip_mail_ohne_ortsangabe_wird_nicht_ueber_trip_namen_gruen(
+        segment_id, ortsangabe):
+    """F004: GIVEN eine echt gerenderte Trip-Radar-Mail, deren Ortsangabe in
+    'Wo & wann' entfernt ist und deren Betreff-Klammer den Trip-Namen traegt
+    WHEN der Waechter prueft THEN bleibt P-1 rot: der Trip-Name steht im
+    echten Trip-Body nie an Ortsposition, die Ortsnamen-Form weicht Trip-Mails
+    nicht auf."""
+    trip_name = "GATE1241 probe"
+    plain = _rendered_radar_mail_plain(segment_id)
+    plain = plain.replace(f"Wo & wann: {ortsangabe} · ab", "Wo & wann: ab")
+    assert ortsangabe not in plain
+    for zeile in plain.splitlines():
+        kandidat = zeile.strip().removeprefix("Wo & wann: ")
+        assert not kandidat.startswith(f"{trip_name} · "), (
+            f"Testaufbau: echter Trip-Body nennt den Trip-Namen an Ortsposition: {zeile!r}"
+        )
+
+    ok, errors = _pruefe(f"[{trip_name}] Regen in 25 Min", plain)
+
+    assert ok is False and _p1_fehler(errors), errors
+
+
+def test_2902_f004_trip_name_an_ortsposition_waere_treffer():
+    """F004 Gegenprobe: dieselbe Trip-Mail mit dem Trip-Namen an Ortsposition
+    besteht -- belegt, dass der rote Fall oben an der Ortsposition haengt und
+    nicht an einem kaputten Testaufbau."""
+    plain = _rendered_radar_mail_plain("Ziel").replace(
+        "Wo & wann: 🏁 Ziel · ab", "Wo & wann: GATE1241 probe · ab",
+    )
+
+    ok, errors = _pruefe("[GATE1241 probe] Regen in 25 Min", plain)
+
+    assert ok is True, errors
+
+
+@pytest.mark.parametrize("einfuegung", [
+    "\nOrt Eins\n",                       # eigene Zeile ohne Trenner
+    "\nHinweis: Ort Eins · ab 20:25\n",   # Trenner, aber anderes Zeilen-Praefix
+], ids=["eigene-zeile", "fremdes-praefix"])
+def test_2902_name_ausserhalb_der_ortsposition_bleibt_rot(einfuegung):
+    """Spec Implementation 2: zaehlt nur an Ortsposition ('Wo & wann: <Name> · '
+    bzw. Zeilenanfang '<Name> · '). Steht der Klammer-Name sonst irgendwo im
+    Body, bleibt P-1 rot -- sonst genuegte jede beilaeufige Erwaehnung."""
+    subject, _, plain = _vergleich_teile(["Ort Eins"])
+    plain = plain.replace("Wo & wann: Ort Eins · ab", "Wo & wann: ab") + einfuegung
+    assert plain.count("Ort Eins") == 1
+
+    ok, errors = _pruefe(subject, plain)
+
+    assert ok is False and _p1_fehler(errors), errors

@@ -119,6 +119,7 @@ Alle Tests laufen über Projektor, Renderer und `build_mime_message` mit gesetzt
 
 - Der Wächter erkennt nur Ortsnamen, die in der Betreff-Klammer stehen; Mails ohne Klammer brauchen weiterhin eine Segment-Form.
 - Die Prüfung ist an das heutige Zeilenformat (`Name · …`) gebunden; ändert sich das Format, muss der Wächter nachgezogen werden.
+- Ein Ortsname, der selbst die Zeichenfolge `] ` enthält, wird an dieser Stelle abgeschnitten (die Klammer endet beim ersten `] `); solche Orte bestehen P-1 nur über eine Segment-Form. Ein nicht dekodierbarer Betreff gilt fail-closed als „kein Ortsname".
 
 ## Architektur-Entscheidung (ADR)
 
