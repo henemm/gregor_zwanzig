@@ -384,6 +384,12 @@ Zusicherungen werden nicht gelockert, der globale `timeout = 30` bleibt. Anhebun
 `@pytest.mark.timeout(N)` mit Begründungskommentar am Test. Die Nutzer der einen Voll-Sammlung in
 `tests/tdd/test_pytest_collection_and_timeout_safety.py` teilen sich die Gruppe `sammlung` (#3317).
 
+**Einsammel-Wächter für Umgebungsvariablen (#3582).** Das Test-Plugin `tests/_env_sammel_waechter.py`
+(registriert in `tests/conftest.py`) setzt `os.environ` nach jedem Modul-Import sofort zurück und wendet
+die beim Import gemachten Änderungen nur während der Tests genau dieses Moduls wieder an. Ein Modul, das
+beim Import `.env`-Werte lädt, kann so keine fremden Tests mehr verändern (Beleg: Inbound-Golden
+`weitere` kippte durch `GZ_PUBLIC_HOST`). Import-zeitliche `skipif`-Bedingungen sehen die Werte weiter.
+
 ## CI-Ratschen
 
 ### tdd-Ratsche
