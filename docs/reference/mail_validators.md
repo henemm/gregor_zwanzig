@@ -993,6 +993,10 @@ Test-Postfach, dispatcht über `X-GZ-Mail-Type: radar-alert` (anderer Mailtyp �
 und prüft Plausibilität (u. a. Beginn-Uhrzeit `HH:MM`, bekannte Intensitätsstufe aus
 `radar_service.py`). Exit `0` = bestanden/No-Op, `1` = Spec-Verletzung, `2` = technischer Fehler.
 Detailregeln stehen im Kopf von `.claude/hooks/radar_alert_mail_validator.py`.
+P-1 (Ortsangabe) besteht mit einer Segment-Form (Etappe, Segment, km, Ziel) oder, für
+Ortsvergleich-Radar-Mails, mit einem Ortsnamen aus der Betreff-Klammer an Ortsposition
+(ganzes Element bzw. zusammenhängende Elementfolge, #2902); Nachweis-Mails mit einem und
+zwei Orten sendet `scripts/send_gate_test_mails.py --only radar-compare`.
 
 ```bash
 uv run python3 .claude/hooks/radar_alert_mail_validator.py

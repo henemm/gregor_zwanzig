@@ -38,6 +38,7 @@ Usage:
     uv run python3 scripts/send_gate_test_mails.py --only briefing
     uv run python3 scripts/send_gate_test_mails.py --only compare
     uv run python3 scripts/send_gate_test_mails.py --lang en --only radar
+    uv run python3 scripts/send_gate_test_mails.py --only radar-compare   # #2902
 
 --lang en (Issue #2681): Inhalt, Betreff und X-GZ-Lang englisch, Empfaenger die
 Subadresse gregor-test+en@henemm.com (Nutzer ``en`` der zweisprachigen
@@ -529,6 +530,46 @@ def send_radar_alert_mail(settings: Settings, token: str, lang: str = "de") -> b
     return True
 
 
+# ---------------------------------------------------------------------------
+# (e) Ortsvergleich-Radar-Alarm (#2902) -- 1 Ort und 2 Orte ueber die echte
+#     Projektion to_multi_location_onset_alert_message (mit cooldown_display
+#     wie im Versand). Synthetische Ortsnamen tragen den Lauf-Token, damit
+#     /e2e-verify die Mails per --subject-contains findet.
+# ---------------------------------------------------------------------------
+def build_radar_compare_messages(token: str) -> list[AlertMessage]:
+    from output.renderers.alert.project import to_multi_location_onset_alert_message
+    from services.radar_service import NowcastResult
+
+    def _nachricht(namen: list[str]) -> AlertMessage:
+        groups = [
+            (name, None, NowcastResult(onset_minutes=10 + 5 * i,
+                                       intensity_label="Leichter Regen",
+                                       source="Radar (DWD)"))
+            for i, name in enumerate(namen)
+        ]
+        return to_multi_location_onset_alert_message(
+            groups, tz=ZoneInfo("Europe/Berlin"),
+            stand_at="13:05",
+            cooldown_display="2 Stunden", ampel=resolve_ampel(None),
+        )
+
+    return [_nachricht([f"Ort Eins {token}"]),
+            _nachricht([f"Ort Eins {token}", f"Ort Zwei {token}"])]
+
+
+def send_radar_compare_mails(settings: Settings, token: str, lang: str = "de") -> bool:
+    for msg in build_radar_compare_messages(token):
+        if lang == "de":
+            send_radar_alert_email(settings, msg)
+            continue
+        html, plain = render_alert_email(msg, lang=lang)
+        EmailOutput(settings).send(
+            subject=render_alert_subject(msg, lang=lang), body=html,
+            plain_text_body=plain, mail_type="radar-alert", lang=lang,
+        )
+    return True
+
+
 def _herkunfts_abbruch(lang: str, herkunft) -> str | None:
     """#2813: Meldung, wenn ``--lang en`` hier nie an ``+en@`` ankaeme, sonst None.
 
@@ -550,7 +591,8 @@ def main(argv: list[str] | None = None, herkunft=classify_origin) -> int:
     """``herkunft``: Klassifikation der Checkout-Wurzel (Test-Seam, #2813)."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--only", choices=["official", "briefing", "compare", "radar"], default=None,
+        "--only", choices=["official", "briefing", "compare", "radar", "radar-compare"],
+        default=None,
         help="Nur einen der Mail-Pfade senden (default: official/briefing/compare).",
     )
     parser.add_argument("--lang", choices=["de", "en"], default="de",
@@ -593,6 +635,10 @@ def main(argv: list[str] | None = None, herkunft=classify_origin) -> int:
     if "radar" in targets:
         sent = send_radar_alert_mail(settings, token, lang)
         print(f"(d) Radar-Onset-Alarm gesendet: {sent}")
+        ok = ok and sent
+    if "radar-compare" in targets:
+        sent = send_radar_compare_mails(settings, token, lang)
+        print(f"(e) Ortsvergleich-Radar-Alarm (1 Ort + 2 Orte) gesendet: {sent}")
         ok = ok and sent
 
     print(f"An: {_empfaenger(lang)} -- Sprache: {lang} -- Token: {token}")
