@@ -1,0 +1,61 @@
+{
+  "verified_commit": "35240e968ca6922c9c9a47dada0f32509990149b",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/trips/<id> Reiter Zustellung",
+      "evidence": "Nur Testcode geaendert (frontend/e2e/versandzeit-stundenwahl.spec.ts). Staging 35240e968: s3b2795-zustellung-zeiten AC-4 (route+vergleich) 06:45 eintippen, speichern, Neuladen -> 06:45, DE- und EN-Lauf gruen. Geaenderte Spec selbst gegen isolierten Stack 5 passed.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/trips/<id> Reiter Zustellung",
+      "evidence": "Gleicher Speicher-/Neuladepfad wie AC-4 auf Staging gruen (Viertelstundenwert bleibt exakt erhalten, keine Kappung auf volle Stunde).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/trips/<id> Reiter Zustellung",
+      "evidence": "Staging: 06:50 zeigt die Raster-Meldung (in Kontosprache en: 'Please enter a time in quarter-hour steps'), Spec-Textvergleich erwartet DE -> 4 Textfehler, Nebenbefund #3674, kein Produktfehler. Direkter PUT-400 durch Go-Handlertests bewacht.",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-01T17:06:48.939534+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Nur Testcode (#3335). Staging 35240e968: Zustellungs-Zeiten speichern/neuladen DE+EN gruen; 4 Textfehler wegen englischem Pruefkonto als Nebenbefund #3674",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Nur Testcode (#3335). Staging 35240e968: Zustellungs-Zeiten speichern/neuladen DE+EN gruen; 4 Textfehler wegen englischem Pruefkonto als Nebenbefund #3674",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-01T17:06:48.939534+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
