@@ -2415,6 +2415,27 @@ class NotificationService:
             )
             logger.error(f"Failed to send premium-sms confirmation: {e}")
 
+    def send_command_reply_sms(
+        self, result: CommandResult, settings: Settings,
+    ) -> None:
+        """Issue #3652: Befehlsantwort per normaler SMS an die bestaetigte
+        Handynummer. Eigener Zaehler `sms_reply` (Gate ``sms``/``reply``),
+        hoechstens 153 Zeichen wie Premium; scheitert der Transport, wird die
+        Reservierung zurueckgegeben. Kontingent erschoepft: still verworfen."""
+        now = datetime.now(timezone.utc)
+        if not self._sms_gate_reserve("sms", "reply", now, {}, {}):
+            logger.warning("SMS confirmation blocked: SMS-Antwort-Kontingent erreicht")
+            return
+        from services.premium_sms_pages import kuerzen
+        try:
+            SMSOutput(settings, recipient=SmsRecipient.for_user(self._require_user(), settings)).send(
+                subject=result.confirmation_subject,
+                body=kuerzen(result.confirmation_body or ""),
+            )
+        except Exception as e:
+            sms_daily_limit.release_reservation(self._require_user(), "sms", now, purpose="reply")
+            logger.error(f"Failed to send sms confirmation: {e}")
+
     def premium_sms_change_notice_ziele(self) -> list[str]:
         """Kanaele, auf denen eine Aenderungs-Mitteilung zustellbar waere:
         E-Mail nur mit bestaetigter Adresse, Telegram nur mit Profil-Chat."""

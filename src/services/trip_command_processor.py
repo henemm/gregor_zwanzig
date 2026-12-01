@@ -871,8 +871,9 @@ def _traegt_werte(res) -> bool:
 # ---------------------------------------------------------------------------
 
 #: Kanaele, die den Verlauf in KURZFORM statt als Langform bekommen. ``sms``
-#: hat heute keinen produktiven Eingang (Spec "Known Limitations"), steht hier
-#: aber mit drin, damit bei kuenftiger Aktivierung keine stille Luecke bleibt.
+#: hat seit Issue #3652 einen produktiven Eingang (normale SMS an die
+#: Dienstnummer) und folgt Premium in Seiten und Unbekannt-Text; die Antwort
+#: kuerzt der Versand auf 153 (``send_command_reply_sms``).
 _KURZFORM_KANAELE = ("premium_sms", "sms")
 
 #: Zeichenbudget einer Premium-SMS im GSM-7-Alphabet.
@@ -1540,7 +1541,7 @@ class TripCommandProcessor:
         #3133: auf ``premium_sms`` seitenweise (je Seite <= 153 Zeichen)."""
         if self._en:
             body = hilfe_kurzform(kind)
-            if channel == "premium_sms":
+            if _ist_kurzform_kanal(channel):  # #3652: SMS seitenweise wie Premium
                 body = self._premium_seite(body.split("\n"), seite, "hilfe")
             return CommandResult(
                 success=True, command="hilfe", confirmation_subject="Help",
@@ -1561,7 +1562,7 @@ class TripCommandProcessor:
         geschnitten nur zwischen zwei Kuerzel-Eintraegen."""
         # #2673: Langform-en bekommt die englischen Bedeutungen (Kuerzel gleich).
         body = codes_text(self._etappe_en, vergleich=(kind == "vergleich"))
-        if channel == "premium_sms":
+        if _ist_kurzform_kanal(channel):  # #3652: SMS seitenweise wie Premium
             eintraege = [e for z in body.split("\n") for e in re.split(r"(?<=[,.]) ", z)]
             body = self._premium_seite(eintraege, seite, "kuerzel")
         return CommandResult(
@@ -1587,7 +1588,7 @@ class TripCommandProcessor:
         """Fehlertext unbekannter Befehl; Premium (#3133) eine kurze englische
         Fassung fuer alle Konten (ADR-0104 Nr. 5) mit Verweis auf HELP/CODES,
         sonst unveraendert ``unknown_command_body``."""
-        if msg.channel == "premium_sms":
+        if _ist_kurzform_kanal(msg.channel):  # #3652: SMS wie Premium
             return self._m("unbekannt.premium")
         return unknown_command_body(prefix, en=self._en, lang=self._lang)
 

@@ -4257,6 +4257,7 @@ fresh stored match on the same `from` and no resolving `code` was provided (Issu
 | 403 | `forbidden` (plain text) | Request did not originate from `127.0.0.1`/`::1`, or arrived via a proxy header (`requireLocalOnly`) |
 | 409 | `{"error":"skipped","reason":"no_unique_premium_candidate"}` | No Premium user with a stored match to `from` exists, and no `code` provided, or no single unambiguous Premium candidate exists |
 | 409 | `{"status":"skipped","reason":"stored_reply_to_ambiguous"}` | Two or more Premium users hold a fresh stored match on `from` (Garmin reuses reply addresses from a rotating pool) and no `code` resolved the collision — no user record is written (Issue #2328) |
+| 409 | `{"status":"skipped","reason":"verified_phone"}` | **(Issue #3652, AC-5)** `from` ist die bestätigte Handynummer (`sms_verified_number`) eines Kontos — sie wird nie als Garmin-Rückadresse gelernt, auch nicht mit gültigem `code` und auch nicht im Trockenlauf; bestehende Rückadressen bleiben unverändert |
 | 429 | `{"error":"too_many_requests"}` | Global rate limit for unsuccessful code comparisons exhausted |
 
 #### POST /api/auth/tier-change-request
