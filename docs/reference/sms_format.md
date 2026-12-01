@@ -58,22 +58,32 @@ Diese Spec ersetzt v1.0 und integriert das Format aus dem Vorgänger-Projekt (`w
 - **Threshold = Max:** Wenn Threshold-Wert UND Threshold-Stunde exakt dem Tagesmaximum entsprechen, wird der Peak-Block `(max@h)` weggelassen (Details §5).
 - **Kürzung:** die SMS-Liste fällt von hinten weg, amtliche Warnungen zuletzt (siehe §6, seit v2.40).
 
-### 1a. Befehlseingang je Kanal (Ist-Stand 2026-10-21)
+### 1a. Befehlseingang je Kanal (Ist-Stand 2026-12-01, #3652/#3653)
 
-Die normale SMS (`sms`) ist ein **reiner Ausgangskanal**: Es gibt keinen Pfad, der eine
-eingehende SMS von der Nummer `sms_to` einem Nutzer zuordnet, keinen `InboundMessage` mit
-`channel="sms"` und keine `send_command_reply_sms`. Der einzige SMS-Eingang (seven.io-Journal,
-`src/services/inbound_sms_reader.py:239`) verarbeitet nur Nachrichten an die Dienstnummer und ordnet
-sie über den Premium-SMS-Lernpfad Premium-Konten zu — die Antwort geht als Premium-SMS.
-`TripCommandProcessor` führt `sms` zwar in `_KURZFORM_KANAELE` (`trip_command_processor.py:782`),
-dieser Zweig hat heute aber keinen eingehenden Aufrufer.
+Die normale SMS (`sms`) ist **Eingangs- und Ausgangskanal** (seit #3652, ADR-0132). Wer seine
+Handynummer bestätigt hat (`sms_verified_number == sms_to`, SMS-Tarif), schickt einen Befehl als
+SMS an Gregors **Dienstnummer**. Der seven.io-Journal-Poll (`src/services/inbound_sms_reader.py`)
+ordnet die Nachricht über die bestätigte Nummer genau einem Konto zu
+(`lookup_user_by_verified_sms_number`), baut `InboundMessage(channel="sms")` und gibt sie an den
+`TripCommandProcessor`. Mehrere Konten mit derselben Nummer ⇒ verworfen (fail-closed); keine
+Zuordnung ⇒ unveränderter Premium-SMS-Lernpfad. Die bestätigte Handynummer hat Vorrang vor einer
+gelernten Garmin-Adresse.
+
+Die Antwort geht per `send_command_reply_sms` als normale SMS (≤153 Zeichen, Hilfe/Kürzel
+seitenweise) von der Dienstnummer; **alle** normalen SMS (Briefing, Alarm, Antwort) haben die
+Dienstnummer als Absender, man kann sie im Telefonbuch als „Gregor Zwanzig" speichern. Antworten
+zählen im eigenen Tageszähler `sms_reply` (Free 0 · Standard 10 · Premium 15,
+`user_tier.daily_sms_reply_limit`), getrennt vom Briefing- und Alarm-Kontingent. Ist das
+Kontingent erschöpft, wird der Befehl trotzdem ausgeführt, nur die Antwort-SMS entfällt. Die
+Konto-Seite zeigt den Stand als „SMS-Antworten auf Befehle X von Y" (Felder `sms.reply_used`/
+`sms.reply_limit`, `api_contract.md`).
 
 | Kanal | Befehlseingang | Weg | Antwort |
 |---|---|---|---|
 | E-Mail | ja | IMAP-Poll `inbound_command_poll` (`*/5` + Push `/api/webhooks/mail/{secret}`), Absender → Nutzer, Trip aus Betreff | E-Mail |
 | Telegram | ja | Webhook `/api/webhooks/telegram/inbound` (Header-Auth, kein Secret im Pfad, #1814), Chat-ID → Nutzer (`telegram_format.md` §3) | Telegram |
 | Premium-SMS | ja | seven.io-Journal-Poll `premium_sms_poll` (`*/5` + Push `/api/webhooks/sms/{secret}`) (`premium_sms_format.md` §4) | Premium-SMS |
-| SMS | **nein** | — | — |
+| SMS | ja | derselbe seven.io-Journal-Poll an die Dienstnummer, bestätigte Handynummer → Nutzer (#3652, ADR-0132) | SMS von der Dienstnummer (Zähler `sms_reply`) |
 
 ---
 

@@ -366,6 +366,9 @@ def get_daily_usage(user_id: str, now: datetime) -> dict:
             "used": _zaehlerwert(data, "sms"),
             "limit": _limit(user_tier.daily_sms_limit, "sms"),
             "reserve": user_tier.SMS_ALARM_RESERVE,
+            # #3653: Antworten auf Befehle per normaler SMS (#3652), eigenes Kontingent.
+            "reply_used": _zaehlerwert(data, "sms_reply"),
+            "reply_limit": _limit(user_tier.daily_sms_reply_limit, "sms_reply"),
         },
         "premium_sms": {
             "used": _zaehlerwert(data, "premium_sms"),

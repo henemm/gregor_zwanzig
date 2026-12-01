@@ -223,6 +223,8 @@ const NEU_IN_F12 = F12_ANKER.map(([k]) => k);
 /** #2764 (F13) AUSDRUCK_OFFEN: Name-Rueckfall der Karte (wertebereiche.symbolzeile.* stehen in F5_ANKER). */
 const NEU_IN_F13 = ['bausteine.karte.ohne_namen'];
 const NEU_IN_FOLGEPAKETEN = [
+	// #3653 SMS-Antworten auf Befehle (SMS-Befehlseingang #3652)
+	'konto.kontingent.sms_antworten_zeile',
 	// #2966 Warnung im Reiter Wetter als zwei Absätze (Satz 1 | Sätze 2 und 3, Wortlaut unverändert)
 	'wetter.kopf.fehler_verbindung',
 	// #3047 R8 (AC-24): Orts-Vergleich-Telegram — alle Zeilen, ab Platz 8 zweite Zeile je Ort.
@@ -729,8 +731,9 @@ const GEAENDERT: Record<string, string> = {
 		'Gregor Zwanzig liefert eine hyperlokale Wettervorhersage für deine Etappenpunkte und Orte – als Briefing per E-Mail, Telegram, SMS oder Premium-SMS (Garmin inReach), plus Alarme.',
 	'start.hero.lead':
 		'Gregor Zwanzig schickt dir das Wetter für deine Trips als kompaktes Briefing – per E-Mail, Telegram, SMS oder Premium-SMS über Garmin inReach, je nachdem, was unterwegs ankommt.',
+	// #3653 AC-8 (loest #3319 ab): seit #3652 kommen Befehle auch per normaler SMS an.
 	'start.ankommt.kanaele':
-		'Vier Kanäle stehen zur Verfügung: E-Mail, Telegram, SMS und Premium-SMS über Garmin inReach (Satellit). Per E-Mail, Telegram und Premium-SMS kannst du Gregor auch Befehle schicken.'
+		'Vier Kanäle stehen zur Verfügung: E-Mail, Telegram, SMS und Premium-SMS über Garmin inReach (Satellit). Per E-Mail, Telegram, SMS und Premium-SMS kannst du Gregor auch Befehle schicken.'
 };
 const soll = (k: string): string => GEAENDERT[k] ?? GOLDEN[k];
 
