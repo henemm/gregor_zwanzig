@@ -298,11 +298,10 @@
    "beleg": "#1996"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.de.html": {
-   "sha256": "c3a77921b94d4fc3b274bfe3528e1cf1243d0d0adba76d69bbf5f3307cfd7a9a",
+   "sha256": "8e938dce061ec3763368195ec41e859385d21c52a53f5b61cfdc5226d30d1e75",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3515",
-   "notiz": "Gewitterzelle HTML-Mail bei Roh: Ampelpunkt statt Stufenwort (Spec fix_3515, PO-Freigabe #3260 T1); nur Gewitterzellen geaendert"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.de.txt": {
    "sha256": "a7a5c57dd7685ae5153381cd4454dacc223a503183a2213edd4b98d090acd9f7",
@@ -311,11 +310,10 @@
    "beleg": "#1996"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.en.html": {
-   "sha256": "f4c499b842b9753befbaa066d2ba9295b0fa855e46184fb64ccaf57ba4dc85a0",
+   "sha256": "0068ffc5dccb6e6bf70921cd060105e6be315fc6b346a6adcac05d3f190904b4",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3515",
-   "notiz": "Gewitterzelle HTML-Mail bei Roh: Ampelpunkt statt Stufenwort (Spec fix_3515, PO-Freigabe #3260 T1); nur Gewitterzellen geaendert"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.en.txt": {
    "sha256": "71fea874a95dad4c530e6f692c99a34354c54a4780b22de900c78ed6a7b05ebf",
@@ -324,11 +322,10 @@
    "beleg": "#1996"
   },
   "compare_briefing_aufbau/versand_kurzform.email_html.html": {
-   "sha256": "1646acc91752b0282c4f99ca6a407985bc08538665190d57fca89e71124aea38",
+   "sha256": "b62d97b4d849fba77495df6e8065ba2bb7ea9a3a9048f72456cb0e972c2d371d",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3515",
-   "notiz": "Gewitterzelle HTML-Mail bei Roh: Ampelpunkt statt Stufenwort (Spec fix_3515, PO-Freigabe #3260 T1); nur Gewitterzellen geaendert"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "compare_briefing_aufbau/versand_kurzform.email_text.txt": {
    "sha256": "caf4e3fa77178a3d7e37b8979d43b6e7f7d3b5623665ca81082df42eaf9e2b12",
@@ -355,11 +352,10 @@
    "beleg": "#1996"
   },
   "compare_briefing_aufbau/versand_langform.email_html.html": {
-   "sha256": "1646acc91752b0282c4f99ca6a407985bc08538665190d57fca89e71124aea38",
+   "sha256": "b62d97b4d849fba77495df6e8065ba2bb7ea9a3a9048f72456cb0e972c2d371d",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3515",
-   "notiz": "Gewitterzelle HTML-Mail bei Roh: Ampelpunkt statt Stufenwort (Spec fix_3515, PO-Freigabe #3260 T1); nur Gewitterzellen geaendert"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "compare_briefing_aufbau/versand_langform.email_text.txt": {
    "sha256": "caf4e3fa77178a3d7e37b8979d43b6e7f7d3b5623665ca81082df42eaf9e2b12",
@@ -399,16 +395,16 @@
    "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "email/arlberg-winter-morning-html.en.txt": {
-   "sha256": "03fe5fc9a3bb0f1441b92cec3d823fe9c442f5151dcdebc245622da93642191d",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "1e32453fac084d37838b36f560eee95662e6a2aacb0f457a8ac4b04ec88689cf",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "email/arlberg-winter-morning-html.txt": {
-   "sha256": "423897740e8e0c447813c10c399557eb268f2df94414b29397bd39d37d35ef8c",
+   "sha256": "cbc2e4171e93a7db94cfa20c88d36c7bad27de03d4246d06e2b42ea7974f3643",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "email/arlberg-winter-morning-plain.en.txt": {
    "sha256": "2eac306022b279b7fe64f10d29d1f4d26f2c69bf1895efd97abe655facc3e870",
@@ -437,16 +433,16 @@
    "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "email/corsica-vigilance-html.en.txt": {
-   "sha256": "65019b4f329c473b8e087e1c5dc55d1c039da14737a00de54c88627a0ecf2b2b",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "ead9d4b5ba68a329b69c356c0300c48adde60813d33cdb6cc17e2349bc7c0c86",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "email/corsica-vigilance-html.txt": {
-   "sha256": "9c22c9212c898102669ff09827a85994659ceb0225b48e6c97869a8acfaba424",
+   "sha256": "d0e76ddda40f6d23f557bbb3b46da9565c0fd5f9f8f17f6a76eb31feb5b91e99",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "email/corsica-vigilance-plain.en.txt": {
    "sha256": "cbf587b1d021fd93a5c1a9cff703081ba6f83f8c79420437178701bddac3133e",
@@ -475,16 +471,16 @@
    "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "email/gr20-spring-morning-html.en.txt": {
-   "sha256": "73a0d42efc9146e9f6baa23a5f49116b5286333469c8d791822f90009fe48784",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "eb1b1442efd608ec1f667dcf3517e36d9c18135440c7c8fd82c7592402c562ca",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "email/gr20-spring-morning-html.txt": {
-   "sha256": "25d66e6e5de85b429cc5dadd94b24183491fff3f4e1cc4daf4c792c1a05bea66",
+   "sha256": "e6090a2043acd5e63a2ab3fdfa8fa0793d5ef4188dfb5636b4bc616782246ef1",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "email/gr20-spring-morning-plain.en.txt": {
    "sha256": "02606e793e423ba5120a7c84ee675eddbc4d3808e4194a62bc316dfc3a2ecab2",
@@ -513,16 +509,16 @@
    "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "email/gr20-summer-evening-html.en.txt": {
-   "sha256": "55f288ce464e3473ab8b5e9929fe2864279fbf3590e51376aa849f45de5380e5",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "cf075119e5b25ad8f3f120eede5552e27628bda090da77f67661007b43082dc3",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "email/gr20-summer-evening-html.txt": {
-   "sha256": "d522e885e61187d631f1c27c12372d6e389f848da6bce0d1f420e2d34a80d6b8",
+   "sha256": "6050aee80dad96e79388d523aced189837474285db5d0b5535aa26441d189e77",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "email/gr20-summer-evening-plain.en.txt": {
    "sha256": "dd7372b8f0da14274164f38d76ad3cf039da19c30039190bb88bb7bfb3a44383",
@@ -551,16 +547,16 @@
    "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "email/gr221-mallorca-evening-html.en.txt": {
-   "sha256": "0356fe1cd63d844465d6de7f09b457be9296011f866f5adffcde5a8dd6c82af6",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "43e56c2a26748f698a983567c76ac81584c82174943954204b7793b422ed6373",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "email/gr221-mallorca-evening-html.txt": {
-   "sha256": "a3799ff1e0d32e159af26055b2d069e7433f581633d8d210a7dcb9a437da1ffe",
+   "sha256": "001d65605bdcc572a26a568e2bd0626fe833ac4d2b0c7255c49fa5464bb2b2b4",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "email/gr221-mallorca-evening-plain.en.txt": {
    "sha256": "38473340a9b7bd9099c5ef558184ca4db481d9c8b1ed1afa87ae5cbf809f5fdb",
@@ -1375,11 +1371,10 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.email_html.html": {
-   "sha256": "569f90e11c130867e71d09fdc36934f76b7f9daa1c55db5dad6bfacccb75bdd2",
+   "sha256": "de33923b0f7840fdbba1d1555f58c8a30295d17eedd629575c6a075fe9ec5e2e",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#2799",
-   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.email_text.txt": {
    "sha256": "ba1207a35c8a3ca435a4d2225c3bdf331175ba11e13e361b9ce5c91647627605",
@@ -1413,10 +1408,10 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.email_html.html": {
-   "sha256": "8b97888b432614b90c1b106d5c507347bd117ab5165fd15c638c4a578bf709e8",
+   "sha256": "8cfc2303bc43181c3633db8d29ced28573e23f475952f26489b578fe342d6d69",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.email_text.txt": {
    "sha256": "621f8394140bf3efd26dc8fe5b181b6ef3442c9fe6370927c79049d5f68eb679",
@@ -1450,11 +1445,10 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.email_html.html": {
-   "sha256": "c7ccc85d40918c37f66da313a303f335b2c90c9258688c49628170fa67c59f9e",
+   "sha256": "5a86eeaa9a17649aa6e766427fa3f55518a8f2af3ca11528fbbb0a439fc545b2",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#2799",
-   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.email_text.txt": {
    "sha256": "9493232b5889487cc99a417d3629c5803d9bc5c751ba36af12a2cb397fd842d7",
@@ -1488,11 +1482,10 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.email_html.html": {
-   "sha256": "409c82d354d04487e0f3d8f260aeef466ed54b5953b096813b73352841524cbc",
+   "sha256": "f0e2f4feafeef616dd0c392c60f07ea05f77e8419e31d55b9367282fa5fbd673",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#2799",
-   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.email_text.txt": {
    "sha256": "6526a27cc54acc0ff03eaba62e4302f352a491dc90dd34082b91658a68313b0f",
@@ -1526,11 +1519,10 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.email_html.html": {
-   "sha256": "58d1cab5c2a647b105a6d99c2e2807197a4272f2db67684a57b5964d2ec79835",
+   "sha256": "b06add5b6df2d9fb3204cf8337a902c0624def48055e21f5cd0e425e0ab75c9a",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#2799",
-   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.email_text.txt": {
    "sha256": "eee2aa5c11b5d3765643d1125171763faa38a7f698423ae829ad90b53ebcc234",
@@ -1564,11 +1556,10 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.email_html.html": {
-   "sha256": "890cc75ad514ecffa9dbae27588cdd574a9017aad0883c43e53ebdbd43b249a7",
+   "sha256": "c60e43bf922b3690cb6f8f9666b37fa2b7c0c760dfc8572dbf812e7dceed88f8",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#2799",
-   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.email_text.txt": {
    "sha256": "0e364f9abebbb446893b30db1b0528894be9ed947d44525c1a253b7785e465f0",
@@ -1602,11 +1593,10 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.email_html.html": {
-   "sha256": "42e83f77e5e73d48786fcce33b6b748629a8a72251d3065a13d53ad53bda67ba",
+   "sha256": "8ace32b0e75c56ce7cfee5685b48417606c1c7c7940f3c1a42f5cc8ce6ff17cb",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#2799",
-   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.email_text.txt": {
    "sha256": "04427286efd26fec68c4ce1c01a41cd3afb79c2a975828ad6078051bab14fddc",
@@ -1664,11 +1654,10 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_evening_langform.email_html.html": {
-   "sha256": "c7ccc85d40918c37f66da313a303f335b2c90c9258688c49628170fa67c59f9e",
+   "sha256": "5a86eeaa9a17649aa6e766427fa3f55518a8f2af3ca11528fbbb0a439fc545b2",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#2799",
-   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "trip_briefing_aufbau/versand_evening_langform.email_text.txt": {
    "sha256": "9493232b5889487cc99a417d3629c5803d9bc5c751ba36af12a2cb397fd842d7",
@@ -1702,11 +1691,10 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.email_html.html": {
-   "sha256": "9d7e0c9713b72374dd4fa65f6eee79a81d247a27b9ca30f5c00dd990a9ddcc7c",
+   "sha256": "155b4cbc528376c362c449bf8ea8b010ca81ad6a98236119316cbbc6c8fc583e",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#2799",
-   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.email_text.txt": {
    "sha256": "01fb59a360646c8c071aa18fd1fabe43d13a09a2affe5ead9cf7cceac794224d",
@@ -1764,10 +1752,10 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_morning_langform.email_html.html": {
-   "sha256": "dece6b9f18da4594c10dc83b6126b1cf89637cca4e4b64c490379353074f45a8",
+   "sha256": "93760aafcb2b5cabe2f7f39b77c34ef50c612912ef5973c4be5ec8c8d54fb501",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "trip_briefing_aufbau/versand_morning_langform.email_text.txt": {
    "sha256": "42462b6730754dbebb64bdcb6b445be05c67f1002f9b4c6270644e32ceb220ab",
@@ -1801,10 +1789,10 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_morning_langform_gewitter.email_html.html": {
-   "sha256": "3a3a6404b90f883ecb5fabfe3c9bc2b434382d6fb46583afd794e020cdf5e1da",
+   "sha256": "7856cbca22ce426246b13bb6a970616101a3bd0b382e8ff93509461c6afcb5c0",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "trip_briefing_aufbau/versand_morning_langform_gewitter.email_text.txt": {
    "sha256": "85a6c1751d5b54324b67966aac466fc2b7dfdd94fe9300e838dfd5bb4f787dd0",
@@ -1838,11 +1826,10 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/vorschau_evening.email_html.html": {
-   "sha256": "937a3c661fff3d4caef9fb321772043a9da9279d1aca1ab346d57a5beed7307e",
+   "sha256": "c66ccd7f55483855cc216784ff091e100c3b436b5f14e015773fba1e4a7ec57b",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#2799",
-   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "trip_briefing_aufbau/vorschau_evening.email_text.txt": {
    "sha256": "67be3cdc19e471a3e7fb3739dcac1b999a8b78feef6d8d6cad177f15a9ef6fd7",
@@ -1876,10 +1863,10 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/vorschau_morning.email_html.html": {
-   "sha256": "a7305e41318e6d59c7598a84cd6823651cbe2bae59b1fb36496d2e7c4dcca45b",
+   "sha256": "cd232e7a831b8557d0d7922716c45087f64dfc09a96de9689344a03ebc8f718b",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "trip_briefing_aufbau/vorschau_morning.email_text.txt": {
    "sha256": "42462b6730754dbebb64bdcb6b445be05c67f1002f9b4c6270644e32ceb220ab",
@@ -1925,11 +1912,10 @@
    "beleg": "#1996"
   },
   "vergleichs_mail/ortsvergleich_3orte.de.html": {
-   "sha256": "9f92f9442c3bada7be9cd9109c48c0218c8943f03194c149fe87133c6976cae0",
+   "sha256": "7ffaa0eec30b186e994e67d0eed5ccf93f373cadf8d6fe5cdfde25de8fc082bd",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3515",
-   "notiz": "Gewitterzelle HTML-Mail bei Roh: Ampelpunkt statt Stufenwort (Spec fix_3515, PO-Freigabe #3260 T1); nur Gewitterzellen geaendert"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "vergleichs_mail/ortsvergleich_3orte.de.txt": {
    "sha256": "43c295da302c80239408f394b05baddf073124fe9c1d8358244d7556232c9146",
@@ -1938,11 +1924,10 @@
    "beleg": "#1996"
   },
   "vergleichs_mail/ortsvergleich_3orte.en.html": {
-   "sha256": "21e650a221d961fd91af8a1c1b19fe75b7f3eb025379a65a55affeda53bec32d",
+   "sha256": "4df828d4f7c47eee864844584de1b067c87ee07fc029678b482794fe48b909b1",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3515",
-   "notiz": "Gewitterzelle HTML-Mail bei Roh: Ampelpunkt statt Stufenwort (Spec fix_3515, PO-Freigabe #3260 T1); nur Gewitterzellen geaendert"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "vergleichs_mail/ortsvergleich_3orte.en.txt": {
    "sha256": "3f6c3bf3b0a730adbee4d4a901f7c272f5e957d045a62b07ac848919685fa8a9",
