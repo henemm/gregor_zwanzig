@@ -1,0 +1,89 @@
+{
+  "verified_commit": "681de817d8648244c15ba2625aaef71ad6a4eca1",
+  "findings": [
+    {
+      "ac": "AC-1/AC-2",
+      "status": "PASS",
+      "url": "/account",
+      "evidence": "Staging 681de81, Pr\u00fcfkonto (DE) eingeloggt: Block sms-daily-usage zeigt 'SMS-Antworten auf Befehle 0 von 15' getrennt von 'Premium-SMS-Antworten auf Befehle 0 von 15'; API /api/auth/sms-daily-usage liefert sms.reply_used=0, sms.reply_limit=15.",
+      "workflow": "feat-3653-sms-eingang-doku"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/account",
+      "evidence": "Staging-Nutzer en (Free): API sms.reply_limit=0, Block auf der Konto-Seite nicht sichtbar.",
+      "workflow": "feat-3653-sms-eingang-doku"
+    },
+    {
+      "ac": "AC-1 EN",
+      "status": "PASS",
+      "url": "/account",
+      "evidence": "Englischer Zeilentext 'SMS command replies' im Kern-Seitentest belegt; das einzige EN-Konto auf Staging hat Free-Tarif (Zeile korrekt ausgeblendet), Konto-Sprache je Nutzer \u00fcberstimmt den Cookie.",
+      "workflow": "feat-3653-sms-eingang-doku"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "/funktionen/level",
+      "evidence": "Browser DE 'Antworten per SMS pro Tag' und EN 'Replies by SMS per day' gefunden.",
+      "workflow": "feat-3653-sms-eingang-doku"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "/funktionen/befehle",
+      "evidence": "DE: 'Befehle kommen per E-Mail, Telegram, SMS und Premium-SMS an \u2026 als \u201eGregor Zwanzig\u201c speichern'; EN: 'Commands arrive by email, Telegram, SMS and Premium-SMS \u2026 \u201cGregor Zwanzig\u201d'.",
+      "workflow": "feat-3653-sms-eingang-doku"
+    },
+    {
+      "ac": "AC-8",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "DE 'Per E-Mail, Telegram, SMS und Premium-SMS kannst du Gregor auch Befehle schicken.'; EN 'By email, Telegram, SMS and Premium-SMS you can also send commands to Gregor.'",
+      "workflow": "feat-3653-sms-eingang-doku"
+    },
+    {
+      "ac": "AC-9",
+      "status": "PASS",
+      "url": "/, /funktionen/befehle",
+      "evidence": "Gerenderter Text DE/EN ohne 'nur empfangen'/'only receiv'/'keine Befehle'.",
+      "workflow": "feat-3653-sms-eingang-doku"
+    }
+  ],
+  "verified_at": "2026-12-01T16:02:18.869943+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Konto-Zeile SMS-Antworten, Level-Zeile und Befehlstexte DE/EN auf Staging gemessen",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "feat-3653-sms-eingang-doku": {
+      "verdict": "VERIFIED: Konto-Zeile SMS-Antworten, Level-Zeile und Befehlstexte DE/EN auf Staging gemessen",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-01T16:02:18.869943+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
