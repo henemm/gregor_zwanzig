@@ -328,7 +328,7 @@ def test_2902_p1_meldung_nennt_auch_die_ortsnamen_form():
 from tests.tdd.test_gate_testmails_zweisprachig import _sende, draht  # noqa: E402,F401
 
 
-def test_2902_nachweis_sender_radar_compare_liefert_ein_und_zwei_orte(draht, capsys, tmp_path):
+def test_2902_nachweis_sender_radar_compare_liefert_ein_und_zwei_orte(draht, capsys, tmp_path):  # noqa: F811 (pytest-Fixture)
     import email as email_mod
 
     from tests.helpers.mail_lang_fixture import validator_lauf
