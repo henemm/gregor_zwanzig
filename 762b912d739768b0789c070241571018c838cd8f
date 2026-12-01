@@ -1,0 +1,45 @@
+{
+  "verified_commit": "762b912d739768b0789c070241571018c838cd8f",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Staging auf 762b912d7 (Merge #3689, rev gregor-staging). Trip-Telegram EN: echter Renderer render_telegram_bubbles_mit_ampel liefert 'Morning 29 Oct 2026' (test_fix_3591 AC-1, Golden briefing_normalstil.en.txt gruen, CI e2e/test gruen); Adversary 5/5 Mutationen gefangen.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "DE unveraendert 'Morgen 29.10.2026': test_fix_3591 AC-2 und alle deutschen Telegram-Goldens gruen; Staging mail-pruefen trip de: Validator Exit 0 (keine Renderer-Regression).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Ortszeit statt UTC: test_fix_3591 AC-3 (23:30 UTC, Etc/GMT-1 -> 29 Oct) gruen; Staging mail-pruefen trip en (Nutzer en): Validator Exit 0.",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-01T23:08:14.370262+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging 762b912d7: Mail trip DE und EN Validator Exit 0; Telegram-Kopfdatum EN/DE/Ortszeit per Kern-Renderer belegt",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging 762b912d7: Mail trip DE und EN Validator Exit 0; Telegram-Kopfdatum EN/DE/Ortszeit per Kern-Renderer belegt",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-01T23:08:14.370262+00:00"
+    }
+  }
+}
