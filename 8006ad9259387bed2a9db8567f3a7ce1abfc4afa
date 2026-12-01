@@ -1,0 +1,45 @@
+{
+  "verified_commit": "8006ad9259387bed2a9db8567f3a7ce1abfc4afa",
+  "findings": [
+    {
+      "ac": "S3a-Telegram",
+      "status": "PASS",
+      "url": "staging telegram live",
+      "evidence": "staging_telegram_live.py auf Staging 8006ad925: passed=10 skipped=0 failures=0, Nachweis e2e_telegram_live geschrieben",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "S3a-Mail-DE",
+      "status": "PASS",
+      "url": "staging mail",
+      "evidence": "staging_mail_pruefen.py --typ beide: Trip-Briefing (briefing_mail_validator) und Orts-Vergleich (email_spec_validator) zugestellt, Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "S3a-Mail-EN",
+      "status": "PASS",
+      "url": "staging mail",
+      "evidence": "staging_mail_pruefen.py --typ beide --lang en: Trip und Vergleich an +en@ zugestellt, Validatoren Exit 0",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-01T21:47:25.411877+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: #3260 S3a Wortskala \u2013 Telegram-Live 10/10, Trip+Vergleich DE/EN auf Staging zugestellt, Validatoren Exit 0",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: #3260 S3a Wortskala \u2013 Telegram-Live 10/10, Trip+Vergleich DE/EN auf Staging zugestellt, Validatoren Exit 0",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-01T21:47:25.411877+00:00"
+    }
+  }
+}
