@@ -660,12 +660,18 @@ def test_ac5_baue_validator_aufruf_abweichung_ohne_mail_type():
 # AC-6: Aufräumen und Exit-Codes (grün, Prüfer rot, Ausnahme)
 # ---------------------------------------------------------------------------
 
-def _lauf_mit(w, staging, runner, tag, **kw):
-    try:
+def _lauf_mit(w, staging, runner, tag, exit_soll, **kw):
+    """Fehler des Prüfers werden NICHT verschluckt: sie müssen bis zum Aufrufer durchschlagen."""
+    def lauf():
         return w.fuehre_lauf(["deviation-trip", "deviation-compare"], validator_runner=runner,
                              tag=tag, **kw)
-    except RuntimeError:
+    if exit_soll is None:
+        with pytest.raises(RuntimeError, match="Prüfer abgestürzt"):
+            lauf()
         return None
+    rc = lauf()
+    assert rc == exit_soll
+    return rc
 
 
 @pytest.mark.parametrize("runner_art,exit_soll", [("gruen", 0), ("rot", 1), ("ausnahme", None)])
@@ -673,12 +679,8 @@ def test_ac6_wegwerf_nutzer_samt_objekten_weg(staging, runner_art, exit_soll):
     w = _werkzeug()
     runner = {"gruen": _DevRunner(staging), "rot": _DevRunner(staging, exit_code=1),
               "ausnahme": _DevRunner(staging, fehler=RuntimeError("Prüfer abgestürzt"))}[runner_art]
-    rc = _lauf_mit(w, staging, runner, "c6-aaaa", api=staging.api(w))
+    _lauf_mit(w, staging, runner, "c6-aaaa", exit_soll, api=staging.api(w))
     assert len(staging.testalarme) >= 1, "der Abweichungs-Pfad muss gelaufen sein"
-    if exit_soll is None:
-        assert rc != 0
-    else:
-        assert rc == exit_soll
     assert staging.users == {}
     assert len(staging.konto_loeschungen()) == 1
 
@@ -690,13 +692,9 @@ def test_ac6_nutzer_en_bleibt_nur_eigene_objekte_weg(staging, runner_art, exit_s
     staging.users[EN_UID]["trips"]["en-eigen-alt"] = {"id": "en-eigen-alt", "name": "Bestand"}
     runner = {"gruen": _DevRunner(staging), "rot": _DevRunner(staging, exit_code=1),
               "ausnahme": _DevRunner(staging, fehler=RuntimeError("Prüfer abgestürzt"))}[runner_art]
-    rc = _lauf_mit(w, staging, runner, "c6-eeee", api=staging.en_api(w), lang="en",
-                   en_zugang=(EN_UID, EN_PASS))
+    _lauf_mit(w, staging, runner, "c6-eeee", exit_soll, api=staging.en_api(w), lang="en",
+              en_zugang=(EN_UID, EN_PASS))
     assert len(staging.testalarme) >= 1, "der Abweichungs-Pfad muss gelaufen sein"
-    if exit_soll is None:
-        assert rc != 0
-    else:
-        assert rc == exit_soll
     assert EN_UID in staging.users, "Nutzer en wird nie gelöscht"
     assert staging.konto_loeschungen() == []
     n = staging.users[EN_UID]

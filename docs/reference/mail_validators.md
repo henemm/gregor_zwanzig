@@ -28,6 +28,8 @@ Empfehlung weiter: `--subject-contains` auf den eigenen Betreff (Herkunftsbindun
 Die Validatoren prüfen eine **echt zugestellte** Staging-Mail. Zustellen und prüfen in einem
 Schritt: `python3 .claude/tools/staging_mail_pruefen.py --typ trip|compare|beide` (Rezept in
 `.claude/commands/e2e-verify.md` Schritt 3b und `docs/reference/operations_playbook.md`).
+Der Abweichungs-Alarm (`deviation-alert`) hat einen eigenen Weg mit `--typ deviation|deviation-trip|deviation-compare`
+(Abschnitt 6, Sendewege; #3626).
 
 - **Empfänger:** ein Wegwerf-Nutzer mit Plus-Adresse `gregor-test+<tag>@henemm.com`.
   `gregor-test@henemm.com` selbst taugt nicht als Trip-Empfänger (Go: `email_taken`).
