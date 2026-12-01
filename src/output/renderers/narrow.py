@@ -27,8 +27,9 @@ if TYPE_CHECKING:
 from app.ampel import faerbt_an, gelb_oder_schlechter, hat_ampel, resolve_ampel
 from app.metric_catalog import get_metric
 from i18n import Lang, fmt_date, t, tn
+from i18n.format import fmt_date_numeric
 from app.models import SegmentWeatherData, StabilityResult, ThunderLevel, UnifiedWeatherDisplayConfig
-from utils.timezone import local_fmt, local_hour
+from utils.timezone import local_dt, local_hour
 
 from output.renderers.alert.render import _esc
 from output.renderers.fallback_notice import build_fallback_lines, select_fallback_meta
@@ -887,8 +888,9 @@ def render_telegram_bubbles_mit_ampel(
         head_lines.extend(_wrap(_esc(trip_name), _TG_PROSE_WIDTH))
     report_date = ""
     if segments:
-        # Bug #397: Datums-Header in Ortszeit.
-        report_date = local_fmt(segments[0].segment.start_time, tz, "%d.%m.%Y")
+        # Bug #397: Datums-Header in Ortszeit; #3591: Format in Kontosprache.
+        report_date = fmt_date_numeric(
+            local_dt(segments[0].segment.start_time, tz), lang)
     # Issue #3052: Briefing-Art in Nutzersprache, dieselbe Quelle wie die Mail.
     head2 = f"{briefing_typ(report_type, lang)} {report_date}".strip()
     if head2:
