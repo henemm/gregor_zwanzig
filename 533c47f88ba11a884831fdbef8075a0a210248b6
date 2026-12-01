@@ -1,0 +1,80 @@
+{
+  "verified_commit": "533c47f88ba11a884831fdbef8075a0a210248b6",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "Stalwart-Testpostfach",
+      "evidence": "Ein-Ort-Ortsvergleich-Radar-Mail DE per send_gate_test_mails --only radar-compare aus Staging-Checkout 533c47f zugestellt (Token 7d939673), radar_alert_mail_validator --subject-contains 'Ort Eins 7d939673]' Exit 0",
+      "workflow": "fix-2902-radar-validator-ortsname"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "Stalwart-Testpostfach",
+      "evidence": "Zwei-Orte-Mail DE (Token 7d939673) zugestellt, Validator Exit 0",
+      "workflow": "fix-2902-radar-validator-ortsname"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "Stalwart-Testpostfach",
+      "evidence": "Ein- und Zwei-Orte-Mail EN an +en@ (Token 44ecce55) zugestellt, Validator --lang en --to-contains +en@ je Exit 0",
+      "workflow": "fix-2902-radar-validator-ortsname"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "lokal",
+      "evidence": "Komma-Ortsname per Kerntest (echte Pipeline) gruen, CI test gruen",
+      "workflow": "fix-2902-radar-validator-ortsname"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "lokal",
+      "evidence": "Negativfaelle a-d per Kerntests rot nachgewiesen, Adversary-Mutationen VERIFIED",
+      "workflow": "fix-2902-radar-validator-ortsname"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "Stalwart-Testpostfach",
+      "evidence": "Trip-Radar-Mail --only radar DE (Token 349db16a) zugestellt, Validator Exit 0; bestehende Waechter-Tests gruen",
+      "workflow": "fix-2902-radar-validator-ortsname"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "lokal",
+      "evidence": "P-1-Meldung nennt Ortsnamen-Form, Kerntest gruen",
+      "workflow": "fix-2902-radar-validator-ortsname"
+    },
+    {
+      "ac": "AC-8",
+      "status": "PASS",
+      "url": "Stalwart-Testpostfach",
+      "evidence": "4 echt zugestellte Ortsvergleich-Radar-Mails (DE/EN, 1 und 2 Orte) bestehen alle Pruefungen inkl. P-4 Cooldown, Exit 0",
+      "workflow": "fix-2902-radar-validator-ortsname"
+    }
+  ],
+  "verified_at": "2026-12-01T22:04:38.857967+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Ortsvergleich-Radar-Mails DE/EN (1 und 2 Orte) echt zugestellt, Radar-Waechter Exit 0; Trip-Radar unveraendert gruen",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "fix-2902-radar-validator-ortsname": {
+      "verdict": "VERIFIED: Ortsvergleich-Radar-Mails DE/EN (1 und 2 Orte) echt zugestellt, Radar-Waechter Exit 0; Trip-Radar unveraendert gruen",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-01T22:04:38.857967+00:00"
+    }
+  }
+}
