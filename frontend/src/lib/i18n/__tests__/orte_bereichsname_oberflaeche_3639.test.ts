@@ -28,7 +28,7 @@ import { en } from '../messages/en/index.ts';
 import { trFor } from '../index.ts';
 import { lade, renderKomponente, sichtbarerText, innen } from '../../components/shared/__tests__/infoboxSsr.ts';
 import { locale, navRendern, layoutDaten } from '../../../routes/__tests__/f4KontoAdminNavSsr.ts';
-import { seiteRendern } from '../../../routes/__tests__/f3HomeListenSsr.ts';
+import { seiteRendern, mitApi, archivApi, archivLoad, cookiesFuer } from '../../../routes/__tests__/f3HomeListenSsr.ts';
 import { render, ohneKommentare, teilbaum, ladeKomponente, EMPTY_KACHEL_DATEI } from '../../../routes/__tests__/onboardingSsr.ts';
 
 afterEach(() => locale.set('de'));
@@ -171,6 +171,75 @@ describe('AC-4 Startseite (Willkommen-Karte)', () => {
 			const t = sichtbarerText(h);
 			assert.ok(t.includes(knopf), `„${knopf}“ fehlt: ${t}`);
 			// Der Beschreibungstext der Karte („Ortsvergleichen“) ist Hilfetext und nicht Teil dieser Scheibe.
+		});
+	}
+});
+
+describe('AC-5 Listen- und Archivtexte', () => {
+	const EXAKT: Record<string, { de: string; en: string }> = {
+		'listen.vergleiche.eyebrow': { de: 'Workspace · Orte', en: 'Workspace · Locations' },
+		'listen.archiv.vergleiche': { de: 'Orte', en: 'Locations' },
+		'listen.typ.vergleich': { de: 'Orte', en: 'Locations' },
+		'listen.leer.vergleich': { de: 'Noch keine Orte-Abos angelegt.', en: 'No locations subscriptions yet.' },
+		'listen.leer.vergleich_suche': {
+			de: 'Keine Orte-Abos für »{suche}« gefunden.',
+			en: 'No locations subscriptions found for »{suche}«.'
+		},
+		'listen.zaehler.vergleiche': { de: '{gefiltert} von {gesamt} Orte-Abos', en: '{gefiltert} of {gesamt} locations subscriptions' },
+		'listen.dialog.vergleich_loeschen': { de: 'Orte-Abo löschen?', en: 'Delete locations subscription?' }
+	};
+	const TEIL: Record<string, { de: string; en: string }> = {
+		'listen.vergleiche.intro': {
+			de: 'Einmal eingerichtet, läuft jedes Orte-Abo, bis du es stoppst.',
+			en: 'Once set up, each locations subscription runs until you stop it.'
+		},
+		'listen.archiv.intro': { de: 'Abgelegte Trips und Orte-Abos.', en: 'Stored trips and locations subscriptions.' }
+	};
+
+	test('ac5_liste_texte katalog: neun Schlüssel DE/EN, kein „Vergleich“/„comparison“', () => {
+		for (const lang of ['de', 'en'] as const) {
+			for (const [key, soll] of Object.entries(EXAKT)) {
+				assert.equal(KAT[lang][key], soll[lang], `${key} (${lang})`);
+				assert.doesNotMatch(KAT[lang][key], ALT, `${key} (${lang})`);
+			}
+			for (const [key, soll] of Object.entries(TEIL)) {
+				assert.ok(KAT[lang][key].includes(soll[lang]), `${key} (${lang}) ohne „${soll[lang]}“: ${KAT[lang][key]}`);
+				assert.doesNotMatch(KAT[lang][key], ALT, `${key} (${lang}) nennt alten Bereichsnamen`);
+			}
+		}
+	});
+
+	for (const [lang, kopf, leer, intro] of [
+		['de', 'Workspace · Orte', 'Noch keine Orte-Abos angelegt.', 'Einmal eingerichtet, läuft jedes Orte-Abo, bis du es stoppst.'],
+		['en', 'Workspace · Locations', 'No locations subscriptions yet.', 'Once set up, each locations subscription runs until you stop it.']
+	] as const) {
+		test(`ac5_liste_texte orte_liste (${lang}): Kopfzeile, Einleitung, Leertext der leeren Orte-Liste`, () => {
+			locale.set(lang);
+			const t = sichtbarerText(seiteRendern('compare', { presets: [], profile: null }));
+			assert.ok(t.includes(kopf), `Kopfzeile „${kopf}“ fehlt: ${t.slice(0, 300)}`);
+			assert.ok(t.includes(intro), `Einleitung „${intro}“ fehlt`);
+			assert.ok(t.includes(leer), `Leertext „${leer}“ fehlt`);
+			assert.doesNotMatch(t, ALT, `alter Bereichsname: ${alterTreffer(t)}`);
+		});
+	}
+
+	for (const [lang, intro, reiter] of [
+		['de', 'Abgelegte Trips und Orte-Abos.', 'Orte'],
+		['en', 'Stored trips and locations subscriptions.', 'Locations']
+	] as const) {
+		test(`ac5_liste_texte archiv (${lang}): Einleitung, Reiter, Typ-Spalte`, async () => {
+			locale.set(lang);
+			const api = archivApi('x', 2, 2);
+			const data = (await mitApi({ S: { '/api/trips': api.trips, '/api/compare/presets': api.presets } }, () =>
+				archivLoad({ cookies: cookiesFuer('S'), locals: { userId: 'golden-de', lang } } as never)
+			)) as Record<string, unknown>;
+			locale.set(lang);
+			const t = sichtbarerText(seiteRendern('archiv', data));
+			assert.ok(t.includes(intro), `Einleitung „${intro}“ fehlt: ${t.slice(0, 400)}`);
+			assert.ok(t.includes(reiter), `Reiter „${reiter}“ fehlt`);
+			// Name des Test-Eintrags („Vergleich x“) ist Nutzerdaten-Fixture, nicht Oberfläche.
+			const ohneFixture = t.replace(/Vergleich x/g, '');
+			assert.doesNotMatch(ohneFixture, ALT, `alter Bereichsname: ${alterTreffer(ohneFixture)}`);
 		});
 	}
 });
