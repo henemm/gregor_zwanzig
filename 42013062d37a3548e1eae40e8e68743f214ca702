@@ -1,0 +1,45 @@
+{
+  "verified_commit": "42013062d37a3548e1eae40e8e68743f214ca702",
+  "findings": [
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "staging mail-pruefen trip de/en",
+      "evidence": "Trip-Briefing auf Staging (42013062d) echt zugestellt, briefing_mail_validator Exit 0 fuer DE (GZM 011606-4d19446e) und EN (GZM 011607-d6b3b83c); Durchreichungspfad render_email_mit_ampel aktiv, Ausgabe unveraendert",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-8",
+      "status": "PASS",
+      "url": "staging mail-pruefen compare de/en",
+      "evidence": "Orts-Vergleich-Mail DE/EN zugestellt, email_spec_validator Exit 0; Goldens im CI unveraendert gruen (byte-gleich)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1..AC-5,AC-7",
+      "status": "PASS",
+      "url": "CI test (PR 3669)",
+      "evidence": "Reine Funktions-/Einstiegs-ACs ohne sichtbare Staging-Wirkung; per Kern-Tests und Adversary (23 Mutationen) belegt",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-01T16:08:02.646065+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Trip- und Vergleichs-Mail DE/EN auf Staging zugestellt und validiert (Exit 0); S7b1a ohne sichtbare Ausgabeaenderung",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Trip- und Vergleichs-Mail DE/EN auf Staging zugestellt und validiert (Exit 0); S7b1a ohne sichtbare Ausgabeaenderung",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-01T16:08:02.646065+00:00"
+    }
+  }
+}
