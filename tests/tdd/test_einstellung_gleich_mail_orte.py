@@ -183,20 +183,25 @@ def pruefe_vergleichsformen(mail, fmt: str) -> None:
 
 def _pruefe_formen_orte(mail, stelle: str, fmt: str, einfach: dict, lang: str) -> None:
     """#3260 S1e AC-2: Ausblick/Stundenverlauf je Ort und Metrik gegen ``SOLL``
-    (Formerkennung kennt die deutschen Wortstufen)."""
+    (DE und EN, HTML/Klartext/Kompakt; #3550). Kompakt zeigt keinen
+    Stundenverlauf (#722), daher nur der Ausblick gegen ``ascii``."""
     from tests.helpers.einstellung_gleich_mail_trip import erwartete_form
     from tests.tdd.test_3097_stundenverlauf_darstellung import html_stunden, klartext_stunden
     from tests.tdd.test_feat_3260_tabelle_form_je_stelle import (
         _aus_tabelle, _paare, _richtung_abtrennen, _stunden, orte_ausblick_html)
 
-    if lang != "de" or fmt not in ("html", "klartext"):
-        return
-    html, schl = fmt == "html", ("orte", stelle, "html" if fmt == "html" else "text")
+    aus = {"html": "html", "klartext": "text", "kompakt": "ascii"}[fmt]
+    html, schl = fmt == "html", ("orte", stelle, aus)
     if stelle == "hourly":
-        zellen = _stunden(html_stunden(mail.html) if html else klartext_stunden(mail.plain), html)
+        zellen = _stunden(html_stunden(mail.html, lang) if html
+                          else klartext_stunden(mail.plain, lang), html)
     else:
-        teile = ([_aus_tabelle(t) for t in orte_ausblick_html(mail.html)] if html
-                 else [_paare(p) for p in klartext_ausblick(mail.plain, lang).values()])
+        if html:
+            teile = [_aus_tabelle(t) for t in orte_ausblick_html(mail.html, lang)]
+        else:
+            paare = (kompakt_ausblick(_kompakt_text(mail), lang) if fmt == "kompakt"
+                     else klartext_ausblick(mail.plain, lang))
+            teile = [_paare(p) for p in paare.values()]
         zellen = {}
         for teil in teile:
             for mid, z in teil.items():
