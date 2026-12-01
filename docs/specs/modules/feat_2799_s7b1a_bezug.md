@@ -4,7 +4,7 @@ type: feature
 created: 2026-12-01
 updated: 2026-12-01
 status: draft
-version: "1.0"
+version: "1.1"
 issue: 2799
 epic: 2791
 workflow: feat-2799-s7b1-bezug
@@ -62,9 +62,9 @@ Grundlage: `docs/context/feat-2799-s7b1-bezug.md`, Gesamt-Spec (AC-22, Schwellen
 |------|-------------|-------------|
 | `src/app/ampel.py` | MODIFY | neu `ampel_mit_bezug`, `bezug_fuer` (ca. 30 LoC) |
 | `src/output/renderers/trip_report.py` | MODIFY | `_ampel` einmal mit Bezug aus `stage_stats`; reicht an `render_email` und `render_telegram_bubbles` |
-| `src/output/renderers/narrow.py` | MODIFY | `render_telegram_bubbles(ampel=None)`, Rückfall `resolve_ampel(dc)` |
-| `src/output/renderers/email/__init__.py` | MODIFY | `render_email(ampel=None)` reicht an `render_html`; Klartext und Kompakt unverändert |
-| `src/output/renderers/email/html.py` | MODIFY | `render_html(ampel=None)`, Rückfall `resolve_ampel(dc)` |
+| `src/output/renderers/narrow.py` | MODIFY | neu `render_telegram_bubbles_mit_ampel(..., *, ampel)` (Pflicht, ohne Default); `render_telegram_bubbles` bleibt Einstieg und ruft ihn mit `resolve_ampel(dc)` |
+| `src/output/renderers/email/__init__.py` | MODIFY | gemeinsamer Rumpf `_render_email(..., html_renderer)`; `render_email` setzt `render_html` ein (löst dort wie bisher auf, keine neue Auflösestelle), neu `render_email_mit_ampel(..., *, ampel)` setzt `render_html_mit_ampel` mit `ampel` ein; Klartext und Kompakt unverändert |
+| `src/output/renderers/email/html.py` | MODIFY | neu `render_html_mit_ampel(..., *, ampel)`; `render_html` bleibt Einstieg mit `resolve_ampel(dc)` |
 | `tests/tdd/test_2799_s7b1a_bezug.py` | CREATE | neue Tests (nicht im Limit) |
 
 ### Estimated Changes
@@ -85,7 +85,7 @@ Grundlage: `docs/context/feat-2799-s7b1-bezug.md`, Gesamt-Spec (AC-22, Schwellen
 1. **`ampel_mit_bezug(ampel, bezug_m)`** (`src/app/ampel.py`): reine Funktion, liefert eine tiefe Kopie, die Eingabe wird nie verändert. Für `freezing_level` und `snowfall_limit` wird jede gesetzte Grenze in `lower` (rot, orange, gelb) und `upper` (gelb, orange, rot) zu `bezug_m + Offset`; offene Grenzen (`None` bzw. fehlender Schlüssel) bleiben offen. Ist `bezug_m` `None`, werden beide Einträge aus `metrics` entfernt. Alle übrigen Schlüssel (`template`, `thunder`, übrige Metriken) bleiben unverändert. `0` ist ein gültiger Bezug (Ort auf Meereshöhe), nicht „ohne Höhe“.
 2. **`bezug_fuer(quelle)`** (`src/app/ampel.py`): EINE Funktion für beide Kontexte. Quellen: Etappen-Kennzahlen als Mapping (`max_elevation_m`, aus `_compute_stage_stats`), `Stage` (`highest_waypoint` ist ein `Waypoint`-Objekt, die Höhe steht in `highest_waypoint.elevation_m`; bei Pausen-Etappe ist `highest_waypoint` `None`), `SavedLocation` (`elevation_m`). Alles andere (`None`, leeres Mapping, fehlender oder nichtnumerischer Wert, unbekannter Typ) liefert `None`.
 3. **Trip-Briefing** (`trip_report.py`): `_ampel = ampel_mit_bezug(resolve_ampel(_dc_uncollapsed), bezug_fuer(stage_stats))`, genau einmal. Dieselbe Variable geht an `_extract_hourly_rows` und `_sms_kwargs` (wie heute), neu an `render_email(..., ampel=_ampel)` und `render_telegram_bubbles(..., ampel=_ampel)`.
-4. **Renderer:** `render_email` nimmt `ampel` als optionalen Parameter und reicht ihn nur an `render_html` weiter (Klartext und Kompakt lösen bis S7b1b selbst auf; `render_email` hat `**_ignored`, daher wird der Parameter ausdrücklich deklariert). `render_html` und `render_telegram_bubbles` verwenden `ampel if ampel is not None else resolve_ampel(dc)`; Direktaufrufer und Tests ohne `ampel=` bleiben unverändert (rückwärtskompatibel).
+4. **Renderer:** Die Ratsche F002 (`tests/tdd/test_profil_ampel_kette.py::test_jeder_ampel_parameter_in_src_output_ist_pflicht_und_keyword_only`) verbietet in `src/output` jeden `ampel`-Parameter mit Default (kein stiller Rückfall). Daher kein optionales `ampel=None`, sondern je Renderer ein zweiter Einstieg mit Pflicht-Schlüsselwort: `render_html_mit_ampel(..., *, ampel)`, `render_telegram_bubbles_mit_ampel(..., *, ampel)` und `render_email_mit_ampel(..., *, ampel)` (reicht nur an `render_html_mit_ampel`; Klartext und Kompakt lösen bis S7b1b selbst auf). Die bisherigen Einstiege `render_html` und `render_telegram_bubbles` reichen ihre Argumente durch (`**kwargs`, Pflichtparameter prüft die Zielfunktion) und rufen den neuen Einstieg mit `resolve_ampel(dc)`, wie bisher die Auflösung am Einstieg (Muster `comparison.py`). `render_email` löst nicht selbst auf, sondern setzt `render_html` als HTML-Renderer in den gemeinsamen Rumpf `_render_email` ein, weil die Ratsche `test_ampel_wird_nur_an_den_einstiegen_aufgeloest` die Zahl der Auflösestellen festlegt. Das Trip-Briefing (`trip_report.py`) ruft die `_mit_ampel`-Einstiege mit der bezugsbereinigten Ampel. Direktaufrufer und Tests bleiben unverändert.
 5. **Byte-Gleichheit:** Die Renderer lesen Schwellen nur je `metric_id` über `schwellen_aus_ampel`/`severity_for`, und diese liefern für Metriken außerhalb `AMPEL_LESER | AMPEL_ABGELEITET` `{}`. Im Briefing-Pfad wird nicht über `ampel["metrics"]` iteriert (einzige Stelle `src/services/ampel_alarm.py:108` ist Alarmpfad und nicht berührt). Das Entfernen der beiden Metriken ändert deshalb keine Ausgabe.
 6. **Bezugsquelle Trip:** `stage_stats["max_elevation_m"]` (= höchster Wegpunkt der Etappe, schon an `format_email` durchgereicht). Ein Etappenobjekt wird nicht nötig.
 7. **Reihenfolge:** RED-Tests, `ampel.py`, Renderer-Parameter, `trip_report.py`, Goldens prüfen (müssen unverändert bleiben), Adversary.
@@ -116,8 +116,8 @@ Grundlage: `docs/context/feat-2799-s7b1-bezug.md`, Gesamt-Spec (AC-22, Schwellen
 - **AC-6:** Given ein Trip-Briefing, bei dem Nullgrad- und Schneefallgrenze zur Laufzeit in `AMPEL_LESER` aufgenommen werden und eine Etappe mit höchstem Wegpunkt 2400 m und Nullgradgrenze 2300 m / When Telegram und Mail-HTML über `format_email` erzeugt werden / Then tragen beide die Stufe orange der bezugsbereinigten Ampel (Grenze 2400 statt relativ 0), und ohne Höhenangabe in `stage_stats` bleibt die Metrik in beiden ungefärbt
   - Test: Trip-Briefing über den echten Formatter; `AMPEL_LESER` im Test zur Laufzeit erweitert und danach zurückgesetzt; Stufe in Telegram und Mail-HTML beobachtet, Gegenprobe mit leerem `stage_stats`.
 
-- **AC-7:** Given `render_html` und `render_telegram_bubbles` ohne den neuen Parameter `ampel` (Direktaufrufer) / When sie aufgerufen werden / Then lösen sie die Ampel wie bisher aus `dc` auf und liefern dieselbe Ausgabe wie vor dem Teil
-  - Test: Direktaufruf ohne `ampel=` gegen gesicherte Referenzausgabe; Aufruf mit `ampel=resolve_ampel(dc)` liefert dieselben Bytes.
+- **AC-7:** Given die bisherigen Einstiege `render_html` und `render_telegram_bubbles` (Direktaufrufer, Signatur unverändert) und die neuen Einstiege `render_html_mit_ampel` und `render_telegram_bubbles_mit_ampel` / When beide Arten aufgerufen werden / Then liefern die bisherigen Einstiege dieselbe Ausgabe wie der neue Einstieg mit `ampel=resolve_ampel(dc)`, der neue Einstieg verwendet die übergebene Ampel tatsächlich, und jeder `ampel`-Parameter in `src/output` bleibt Pflicht-Schlüsselwort ohne Default (Ratsche F002 grün)
+  - Test: Byte-Gleichheit bisheriger Einstieg gegen `_mit_ampel(ampel=resolve_ampel(dc))`; Wirkung mit von Hand absolut gesetzter Ampel (orange bzw. `FZ 2300@hh`); `tests/tdd/test_profil_ampel_kette.py` unverändert grün.
 
 - **AC-8:** Given die Golden-Suiten für Trip und Orte (Mail HTML und Klartext, Telegram, SMS, Premium-SMS für `allgemein` und `alpen-trekking`) / When sie nach dem Teil laufen / Then sind alle Ausgaben aller Kanäle byte-gleich zum Stand vor dem Teil (Gesamt-Spec AC-22), ohne dass ein Golden neu geschrieben wird
   - Test: `tests/tdd/test_2799_s7a1_ampel_ableitung.py` und `tests/tdd/test_3237_golden_vier_kanaele.py` unverändert grün; Golden-Dateien im Diff unverändert.
@@ -159,4 +159,5 @@ Kein Mock-Theater: echte Aufrufe mit echten Vorlagen, Etappen und Orten; `uv run
 
 ## Changelog
 
+- 1.1 2026-12-01: Durchreichung über `_mit_ampel`-Einstiege mit Pflicht-`ampel` statt optionalem `ampel=None` (Ratsche F002, kein stiller Rückfall); AC-7 angepasst; `render_email` über eingesetzten HTML-Renderer (Ratsche Auflösestellen)
 - 1.0 2026-12-01: Teil-Spec S7b1a (`ampel_mit_bezug`, `bezug_fuer`, Durchreichung Trip-Briefing) aus Analyse `docs/context/feat-2799-s7b1-bezug.md` und Lieferplan der Gesamt-Spec abgeleitet

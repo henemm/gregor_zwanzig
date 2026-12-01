@@ -1,7 +1,7 @@
 ---
 spec_file: docs/specs/modules/feat_2799_s7b1a_bezug.md
-spec_sha256: bf5bdc9016458e201aa638f3e004920ff9bbaf4c92cbe0e85cf82342be44260d
-spec_frozen_sha256: 6359ceee96b4fe6f55580dbabf98e43ec4f5306be934b46cad1032321c4a3eaa
+spec_sha256: acbaa1be7b28de40199c7a67d097bbe234efb452c757d49586056849c4563594
+spec_frozen_sha256: 699e99a836f9db194ffe71ce85fea0c821769cbf24654b4e3a6ccc148fbfde92
 ---
 
 # PO-Briefing: feat-2799-s7b1-bezug
@@ -12,19 +12,20 @@ spec_frozen_sha256: 6359ceee96b4fe6f55580dbabf98e43ec4f5306be934b46cad1032321c4a
 
 ## Was gebaut wird
 
-Intern wird die Bezugshöhe berechnet und im Trip-Briefing durchgereicht; für Nutzer ändert sich noch nichts sichtbar.
+Unsichtbarer Vorbau: Nullgrad- und Schneefallgrenze werden künftig auf die Höhe der Etappe bezogen, im Trip-Briefing bereits durchgereicht.
 
 ## Definition of Done
 
-Alle Ausgaben in E-Mail, Telegram, SMS und Premium-SMS bleiben identisch zu vorher, und alle Tests sind grün.
+Alle Briefings in E-Mail, Telegram, SMS und Premium-SMS sind unverändert, und die Umrechnung der Grenzen auf absolute Höhen ist nachgewiesen.
 
 ## Wie geprüft wird
 
-Tests belegen Umrechnung, Durchreichung und unveränderte Ausgaben; die Wirkung auf Ampelfarben wird erst bei der späteren Aktivierung prüfbar.
+Tests prüfen die Höhenumrechnung und die Durchreichung an Telegram und Mail sowie unveränderte Ausgaben; sichtbare Wirkung kommt erst mit späterer Aktivierung.
 
 ## Kritische Anmerkungen
 
-- Orte sowie Klartext- und Kompakt-Mail folgen erst im Teil S7b1b; die Aufteilung ist durch den PO-Auftrag gedeckt.
+- Durchreichung weicht technisch von der Gesamt-Spec ab (Pflicht- statt optionaler Parameter); für Nutzer ohne Auswirkung.
+- Trip-Mail Klartext, Kompakt und Orte folgen erst im Folgeteil; bis dahin ohne Wirkung.
 
 ## Freigabe-Frage
 

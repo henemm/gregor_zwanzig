@@ -18,10 +18,11 @@ die unveraenderten Golden-Suiten ``test_2799_s7a1_ampel_ableitung.py`` und
   pytest). ``AMPEL_LESER`` wird nur in ``app.ampel`` gelesen
   (``schwellen_aus_ampel``/``hat_ampel``/``faerbt_an`` lesen das Modul-Global
   beim Aufruf), daher genuegt diese eine Stelle.
-- AC-7: Direktaufruf ``render_html``/``render_telegram_bubbles`` ohne
-  ``ampel=`` gegen Aufruf mit ``ampel=resolve_ampel(dc)`` byte-gleich, und ein
-  ausdruecklich uebergebenes ``ampel`` wirkt (``render_html`` schluckt
-  unbekannte Argumente per ``**_ignored``; daher wird die Wirkung beobachtet).
+- AC-7: bisheriger Einstieg ``render_html``/``render_telegram_bubbles`` (ohne
+  ``ampel``) gegen neuen Einstieg ``*_mit_ampel(ampel=resolve_ampel(dc))``
+  byte-gleich, und das an den neuen Einstieg uebergebene ``ampel`` wirkt
+  (``render_html_mit_ampel`` schluckt unbekannte Argumente per ``**_ignored``;
+  daher wird die Wirkung beobachtet, nicht nur die Annahme des Arguments).
 
 Beobachtung aus Nutzersicht:
   Mail-HTML  Spalte ``0°Line`` der Etappen-Stundentabelle, Zell-Toenung je
@@ -42,7 +43,6 @@ from __future__ import annotations
 import copy
 import re
 from datetime import date
-from zoneinfo import ZoneInfo
 
 import pytest
 from freezegun import freeze_time
@@ -350,10 +350,12 @@ def _absolute_ampel(dc) -> dict:
 
 
 def _html(dc, segs, tabellen, **extra) -> str:
-    from output.renderers.email.html import render_html
+    """Ohne ``ampel`` der bisherige Einstieg, mit ``ampel`` der neue."""
+    from output.renderers.email.html import render_html, render_html_mit_ampel
 
+    einstieg = render_html_mit_ampel if "ampel" in extra else render_html
     with freeze_time(JETZT_UTC):
-        return render_html(
+        return einstieg(
             segments=segs, seg_tables=tabellen, trip_name="S7b1a", report_type="evening",
             dc=dc, night_rows=[], changes=None, stage_name="E1", stage_stats=None,
             multi_day_trend=None, compact_summary=None, tz=TZ, friendly_keys=set(),
@@ -362,10 +364,15 @@ def _html(dc, segs, tabellen, **extra) -> str:
 
 
 def _telegram(dc, segs, tabellen, **extra) -> str:
-    from output.renderers.narrow import render_telegram_bubbles
+    """Ohne ``ampel`` der bisherige Einstieg, mit ``ampel`` der neue."""
+    from output.renderers.narrow import (
+        render_telegram_bubbles,
+        render_telegram_bubbles_mit_ampel,
+    )
 
+    einstieg = render_telegram_bubbles_mit_ampel if "ampel" in extra else render_telegram_bubbles
     with freeze_time(JETZT_UTC):
-        bubbles = render_telegram_bubbles(
+        bubbles = einstieg(
             segments=segs, seg_tables=tabellen, dc=dc, report_type="evening", tz=TZ,
             trip_name="S7b1a", **extra,
         )
@@ -380,11 +387,11 @@ def test_ac7_render_html_ohne_ampel_wie_bisher_und_ampel_wirkt(monkeypatch):
     ohne = _html(dc, segs, tabellen)
     assert _fz_stufen(ohne) == {"ungetoent"}, "Vorbedingung: relativ ist 2300 m gruen"
     assert _html(dc, segs, tabellen, ampel=resolve_ampel(dc)) == ohne, (
-        "render_html mit ampel=resolve_ampel(dc) muss byte-gleich zum Aufruf ohne sein")
-    # ``render_html`` schluckt Unbekanntes (``**_ignored``): die Wirkung pruefen.
+        "render_html_mit_ampel(ampel=resolve_ampel(dc)) muss byte-gleich zu render_html sein")
+    # ``render_html_mit_ampel`` schluckt Unbekanntes (``**_ignored``): Wirkung pruefen.
     mit = _html(dc, segs, tabellen, ampel=_absolute_ampel(dc))
     assert _fz_stufen(mit) == {"orange"}, (
-        "render_html muss das uebergebene ampel verwenden statt selbst aufzuloesen: "
+        "render_html_mit_ampel muss das uebergebene ampel verwenden: "
         f"{_spalte(mit, FZ_SPALTE)}")
 
 
@@ -396,7 +403,7 @@ def test_ac7_render_telegram_ohne_ampel_wie_bisher_und_ampel_wirkt(monkeypatch):
     ohne = _telegram(dc, segs, tabellen)
     assert _fz_tg(ohne) == "FZ 2300", "Vorbedingung: relativ ist 2300 m unauffaellig"
     assert _telegram(dc, segs, tabellen, ampel=resolve_ampel(dc)) == ohne, (
-        "render_telegram_bubbles mit ampel=resolve_ampel(dc) muss byte-gleich sein")
+        "render_telegram_bubbles_mit_ampel(ampel=resolve_ampel(dc)) muss byte-gleich sein")
     mit = _telegram(dc, segs, tabellen, ampel=_absolute_ampel(dc))
     assert re.fullmatch(r"FZ 2300@\d\d", _fz_tg(mit)), (
-        f"render_telegram_bubbles muss das uebergebene ampel verwenden: {_fz_tg(mit)!r}")
+        f"render_telegram_bubbles_mit_ampel muss das uebergebene ampel verwenden: {_fz_tg(mit)!r}")

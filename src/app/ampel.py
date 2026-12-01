@@ -230,6 +230,46 @@ def resolve_ampel(subscription: Any) -> dict:
     return _verschmelzen(*_aufloesen(subscription))
 
 
+# Issue #2799 S7b1a: relativ gespeicherte Grenzen (Offset zur Bezugshoehe).
+AMPEL_RELATIV = ("freezing_level", "snowfall_limit")
+
+
+def ampel_mit_bezug(ampel: Mapping, bezug_m: Optional[float]) -> dict:
+    """Tiefe Kopie der Ampel mit absoluten Grenzen der relativen Metriken.
+
+    Gesetzte Grenzen werden ``bezug_m + Offset``, offene bleiben offen.
+    ``bezug_m is None`` (ohne Hoehe) entfernt beide Metriken; 0 ist gueltig.
+    """
+    res = copy.deepcopy(dict(ampel))
+    metrics = res.get("metrics") or {}
+    for mid in AMPEL_RELATIV:
+        if mid not in metrics:
+            continue
+        if bezug_m is None:
+            del metrics[mid]
+            continue
+        for seite in ("lower", "upper"):
+            grenzen = metrics[mid].get(seite)
+            if grenzen:
+                metrics[mid][seite] = {
+                    k: (None if v is None else bezug_m + v) for k, v in grenzen.items()}
+    return res
+
+
+def _hoehe(wert: Any) -> Optional[float]:
+    return wert if isinstance(wert, Real) and not isinstance(wert, bool) else None
+
+
+def bezug_fuer(quelle: Any) -> Optional[float]:
+    """Bezugshoehe: Etappen-Kennzahlen (``max_elevation_m``), Etappe
+    (``highest_waypoint.elevation_m``) oder Ort (``elevation_m``); sonst None."""
+    if isinstance(quelle, Mapping):
+        return _hoehe(quelle.get("max_elevation_m"))
+    if hasattr(quelle, "highest_waypoint"):
+        return _hoehe(getattr(quelle.highest_waypoint, "elevation_m", None))
+    return _hoehe(getattr(quelle, "elevation_m", None))
+
+
 def _ausgebbar(wert: Any) -> bool:
     """Laesst sich ein gelesener JSON-Wert kopieren und wieder als JSON (UTF-8)
     ausgeben? Nein bei inf, einzelnen Surrogaten und zu tiefer Schachtelung."""

@@ -82,3 +82,11 @@ Die Orte-Übersichtstabelle (Zeilen = Metriken, `sev` je Zeile vorgebunden) beko
 - `render_html` UND `render_email` schlucken unbekannte Argumente per `**_ignored`: `ampel` muss in beiden ausdrücklich deklariert und in `render_html` wirklich genutzt werden (`ampel if ampel is not None else resolve_ampel(dc)`), sonst bleiben AC-6/AC-7 rot.
 - Mail-HTML färbt über `severity_for(metric_id, numeric, ampel=ampel)` (`html.py` ~655), Orange = `#fbe3cc`; Telegram zeigt nur den Marker `FZ 2300@hh` (`gelb_oder_schlechter`).
 - `render_telegram_bubbles` hat heute keinen `ampel`-Parameter (TypeError im Test).
+
+## Stand Phase 6 (Übergabe 2026-12-01)
+
+- Implementierung grün, aber **uncommittet im Worktree** (Commit-Gate verlangt Adversary VERIFIED): `src/app/ampel.py`, `src/output/renderers/{trip_report.py,narrow.py,email/__init__.py,email/html.py}`, `tests/tdd/test_2799_s7b1a_bezug.py` (AC-7 angepasst, ungenutzten Import entfernt), Spec 1.1.
+- Testlauf: Spec-Tests, Goldens S7a1/#3237, Ratschen `test_profil_ampel_kette.py`, 25 Renderer-Dateien: 984 grün, 0 rot (`docs/artifacts/feat-2799-s7b1-bezug/test-green-output.txt`).
+- Spec 1.1 (Ratsche F002: `_mit_ampel`-Einstiege mit Pflicht-`ampel`, `render_email` über eingesetzten HTML-Renderer) ⇒ **PO-Briefing ungültig:** po-briefer neu, `workflow.py set-briefing docs/briefings/feat-2799-s7b1-bezug.md`, ggf. `auto-approve`.
+- Dann: `autonomy`/`auto-green`, `phase6b_adversary`, Adversary-Dialog (Mutation 6 jetzt in `render_html_mit_ampel`/`render_telegram_bubbles_mit_ampel`).
+- `qa_gate.py --run` findet keine `qa_gate.test_command`-Konfiguration — in `docs/reference/gates_und_ratschen.md` nachsehen.
