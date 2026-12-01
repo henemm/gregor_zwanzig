@@ -1299,7 +1299,9 @@ def test_e1_zwei_nutzer_je_eigenes_soll():
 _EN_WORTSTUFEN = ("weak", "moderate", "strong", "very strong", "dry", "light", "heavy",
                   "unlikely", "possible", "likely", "very likely", "overcast", "changeable",
                   "fair", "sunny", "clear", "mostly clear", "partly cloudy", "mostly cloudy")
-_3550_STUNDEN = ("gust", "precipitation")  # Einfach-faehig im Preset ac6_stundenverlauf
+#: Spec AC-4: Wind, Boeen, Niederschlag, Regenwahrscheinlichkeit im Stundenverlauf
+#: auf Einfach (Preset ac6_stundenverlauf, hourly_metrics in der Kopie erweitert).
+_3550_STUNDEN = ("wind", "gust", "precipitation", "rain_probability")
 _3550_HAND = {"html": "ampelpunkt", "klartext": "wort"}  # von Hand, Spec feat_3260_s1b Nr. 1
 
 
@@ -1313,6 +1315,8 @@ def test_3550_en_wortstufe_ist_wort(wort):
 
 def _3550_stunden_einfach(lang: str):
     p = preset_dict("ac6_stundenverlauf")
+    p["display_config"]["hourly_metrics"] = [
+        "wind", "gust", "temperature", "precipitation", "rain_probability"]
     p["display_config"]["hourly_metric_formats"] = {m: True for m in _3550_STUNDEN}
     return sende_orte_mail(p, language=lang)
 
@@ -1335,6 +1339,7 @@ def test_3550_stundenverlauf_einfach(fmt, lang):
     mail = _3550_stunden_einfach(lang)
     zellen = _3550_stundenzellen(mail, fmt, lang)
     for mid in _3550_STUNDEN:
+        assert zellen.get(mid), f"{lang}/{fmt}: Spalte {mid} fehlt im Stundenverlauf"
         formen = {form_von(t, f) for t, f in zellen[mid]} - {None}
         assert formen == {_3550_HAND[fmt]}, f"{lang}/{fmt} {mid}: {formen}"
     pruefe_stundenverlauf(mail, fmt, lang)
