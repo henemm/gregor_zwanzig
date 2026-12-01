@@ -1,0 +1,472 @@
+#!/usr/bin/env python3
+"""
+Abweichungs-Alarm-Mail-Validator -- Issue #3625 (Epic #3585, Scheibe S1).
+
+Prueft eine zugestellte Mail ``X-GZ-Mail-Type: deviation-alert`` gegen die
+Einstellung (``--konfig``): Struktur der Stundenzeilen, Form je Metrik,
+Kopfzeilen-Ampelfarbe, Ereignis-Menge. Das Soll steht als Handtabelle in
+diesem Modul (T6, ADR-0127): kein Import aus ``src/`` (Katalog, Vorlagen,
+``resolve_ampel``). Muster: radar_alert_mail_validator.py.
+
+Exit codes:
+    0 = alle Pruefungen bestanden ("E2E bestanden")
+    1 = Verletzung mit benannter Stelle, auch fremder Mailtyp (No-Op ist kein Bestehen)
+    2 = ungueltiger Aufruf, Konfiguration unlesbar, Mail nicht ladbar/vertrauenswuerdig
+"""
+from __future__ import annotations
+
+import email
+import html as _html
+import json
+import os
+import re
+import sys
+from email.message import Message
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _e2e_paths  # noqa: E402
+import _validator_log  # noqa: E402
+import _mail_trust  # noqa: E402
+
+MAIL_TYP = "deviation-alert"
+MAX_ZEILEN = 6
+X = (None, None, None)
+# Handtabelle (ADR-0106, docs/context/einstellungen_neu.md §4.4, abgeschrieben):
+# Vorlage -> Metrik -> (unten rot/orange/gelb, oben gelb/orange/rot); oben >=, unten <.
+_GRENZEN = {
+    "alpen-trekking": {"temperature": ((-10, -3, 2), (27, 30, 33)), "wind": (X, (30, 45, 60)),
+                       "gust": (X, (35, 50, 70)), "precipitation": (X, (1, 5, 15)),
+                       "visibility": ((100, 300, 1000), X), "uv_index": (X, (6, 8, 10)),
+                       "fresh_snow": (X, (5, 10, 20))},
+    "wandern": {"temperature": ((-10, -5, 0), (26, 30, 33)), "wind": (X, (30, 50, 70)),
+                "gust": (X, (40, 60, 75)), "precipitation": (X, (1, 5, 10)),
+                "visibility": ((500, 1000, 2000), X), "uv_index": (X, (5, 7, 9)),
+                "fresh_snow": (X, (10, 20, 30))},
+    "skitouren": {"temperature": ((-30, -20, -15), (3, 8, 15)), "wind": (X, (30, 45, 60)),
+                  "gust": (X, (40, 55, 70)), "precipitation": (X, (2, 10, 20)),
+                  "visibility": ((200, 500, 1000), X), "uv_index": (X, (3, 6, 8)),
+                  "fresh_snow": (X, (20, 30, 50))},
+    "wintersport": {"temperature": ((-25, -20, -15), (5, 10, 15)), "wind": (X, (30, 50, 70)),
+                    "gust": (X, (40, 60, 80)), "precipitation": (X, (2, 10, 20)),
+                    "visibility": ((200, 500, 1000), X), "uv_index": (X, (3, 6, 8)),
+                    "fresh_snow": (X, X)},
+    "radtour": {"temperature": ((-5, 0, 5), (28, 32, 35)), "wind": (X, (20, 30, 45)),
+                "gust": (X, (35, 50, 65)), "precipitation": (X, (0.5, 2, 5)),
+                "visibility": ((500, 1000, 2000), X), "uv_index": (X, (6, 8, 10)),
+                "fresh_snow": (X, (10, 20, 30))},
+    "wassersport": {"temperature": ((0, 5, 10), (30, 33, 36)), "wind": ((None, 4, 8), (30, 40, 50)),
+                    "gust": (X, (40, 50, 62)), "precipitation": (X, (2, 5, 10)),
+                    "visibility": ((500, 1000, 2000), X), "uv_index": (X, (6, 8, 10)),
+                    "fresh_snow": (X, (10, 20, 30))},
+    "allgemein": {"temperature": ((-15, -5, 0), (28, 31, 34)), "wind": (X, (30, 50, 70)),
+                  "gust": (X, (30, 45, 60)), "precipitation": (X, (1, 5, 10)),
+                  "visibility": ((500, 1000, 2000), X), "uv_index": (X, (3, 6, 8)),
+                  "fresh_snow": (X, (10, 20, 30))},
+}
+_PROFIL = {"summer_trekking": "alpen-trekking"}
+# Kopfzeilen-Label (de/en) -> (Metrik, Seite, Alarmregel bzw. Orte-Stufe)
+_LABELS = {
+    "Böen": ("gust", "oben", "wind_gust"), "Gusts": ("gust", "oben", "wind_gust"),
+    "Niedersch": ("precipitation", "oben", "precipitation_sum"),
+    "Precip": ("precipitation", "oben", "precipitation_sum"),
+    "Tagestief": ("temperature", "unten", "temperature_min"),
+    "Daily low": ("temperature", "unten", "temperature_min"),
+    "Tageshöchst": ("temperature", "oben", "temperature_max"),
+    "Daily high": ("temperature", "oben", "temperature_max"),
+    "Wind": ("wind", "oben", "wind_change"),
+    "Neuschnee": ("fresh_snow", "oben", "fresh_snow"),
+    "Fresh snow": ("fresh_snow", "oben", "fresh_snow"),
+    "Sicht": ("visibility", "unten", "visibility"), "Visib": ("visibility", "unten", "visibility"),
+    "UV-Index": ("uv_index", "oben", None), "UV index": ("uv_index", "oben", None),
+    "Gewitter": ("thunder", "stufe", "thunder_level"), "Thunder": ("thunder", "stufe", "thunder_level"),
+}
+_AMPELFAEHIG = {"gust", "precipitation", "wind", "rain_probability"}  # Roh+Einfach-Flag = Zahl+Punkt
+_FEST = {"thunder": ("punkt", "wort")}  # Gewitter: HTML immer Punkt, Text immer Wort (#3515)
+_FARBEN = {"de": {"grün": "green", "gelb": "yellow", "orange": "orange", "rot": "red"},
+           "en": {"green": "green", "yellow": "yellow", "orange": "orange", "red": "red"}}
+_KOPF_STUNDEN = {"Stunden (vorher → jetzt)", "Hours (before → now)"}
+_FORMNAME = {"punkt": "Einfach (Ampelpunkt)", "wort": "Einfach (Wort)", "zahl": "Roh (Zahl)",
+             "zahl+punkt": "Roh (Zahl mit Ampelpunkt)"}
+_ZAHL = re.compile(r"[−-]?\d+(?:[.,]\d+)?")
+_WERTE = re.compile(r"([−-]?\d+(?:[.,]\d+)?)[^\d→]*→\s*([−-]?\d+(?:[.,]\d+)?)")
+_SATZFARBEN = re.compile(r"(?:von|from) (\w+) (?:auf|to) (\w+)|(?:weiter|still) (\w+),")
+_ZEILE = re.compile(r"^(\d\d:\d\d) \| (.+)$")
+_NOTIZ = re.compile(r"^(?:betroffen|affected) \d\d:\d\d–\d\d:\d\d$")
+_PAAR_ENDE = re.compile(r":\s(\S+) → (\S+)$")
+_TRIP_BETREFF = re.compile(r"^\[[^\]]*\]\s*\W*(Segment|Etappe|Stage|Ziel|Destination|km\s*\d)")
+
+
+def _ml():
+    import _mail_lang
+    return _mail_lang
+
+
+def _teile(msg: Message) -> dict:
+    out = {}
+    for part in msg.walk():
+        typ = part.get_content_type()
+        if typ in ("text/html", "text/plain") and typ not in out:
+            roh = part.get_payload(decode=True) or b""
+            out[typ] = roh.decode(part.get_content_charset() or "utf-8", errors="replace")
+    return out
+
+
+def _ereignis(satz: str, paar) -> dict:
+    return {"satz": satz.strip(), "paar": tuple(paar), "kopf": False, "zeilen": [], "notiz": None}
+
+
+def _html_ereignisse(text: str, lang: str) -> list[dict]:
+    evs: list[dict] = []
+    for tab in re.finditer(r"<table\b([^>]*)>(.*?)</table>", text, re.S):
+        kopf = re.search(r'<td align="left"[^>]*>(.*?)</td><td align="right"[^>]*>(.*?)</td>',
+                         tab[2], re.S)
+        if kopf:
+            evs.append(_ereignis(_html.unescape(kopf[1]), _html.unescape(kopf[2]).split(" → ")))
+            continue
+        if "margin:4px 0 8px" not in tab[1] or not evs:
+            continue
+        for tr in re.findall(r"<tr>(.*?)</tr>", tab[2], re.S):
+            tds = re.findall(r"<td\b[^>]*>(.*?)</td>", tr, re.S)
+            if len(tds) == 2 and re.fullmatch(r"\d\d:\d\d", tds[0]):
+                evs[-1]["zeilen"].append((tds[0], tds[1].split(" → ")))
+            elif len(tds) == 1:
+                _sonderzeile(evs[-1], _html.unescape(tds[0]).strip())
+    return evs
+
+
+def _sonderzeile(ev: dict, text: str) -> None:
+    if text in _KOPF_STUNDEN:
+        ev["kopf"] = True
+    elif _NOTIZ.match(text):
+        ev["notiz"] = text
+
+
+def _text_ereignisse(text: str, lang: str) -> list[dict]:
+    evs: list[dict] = []
+    for zeile in (z.strip() for z in text.splitlines()):
+        zeile_m, paar = _ZEILE.match(zeile), _PAAR_ENDE.search(zeile)
+        if zeile_m and evs:
+            evs[-1]["zeilen"].append((zeile_m[1], zeile_m[2].split(" → ")))
+        elif evs and (zeile in _KOPF_STUNDEN or _NOTIZ.match(zeile)):
+            _sonderzeile(evs[-1], zeile)
+        elif paar and not zeile_m and {paar[1], paar[2]} <= set(_FARBEN[lang]):
+            evs.append(_ereignis(zeile[:paar.start()], (paar[1], paar[2])))
+    return evs
+
+
+def _metrik(satz: str):
+    for teil in satz.split(" · "):
+        teil = re.sub(r"^(Entwarnung|All clear) ", "", teil)
+        for label in sorted(_LABELS, key=len, reverse=True):
+            if teil.startswith((label + " ", label + ":")):
+                return label, teil, _LABELS[label]
+    return None, satz, None
+
+
+def _zahl(text: str) -> float:
+    return float(text.replace("−", "-").replace(",", "."))
+
+
+def _grenzen(konfig: dict, mid: str):
+    dc = konfig.get("display_config") or {}
+    abo = dc.get("ampel") or {}
+    profil = konfig.get("profil") or (konfig.get("aggregation") or {}).get("profile")
+    tid = abo.get("template") or dc.get("preset_name") or _PROFIL.get(profil, profil)
+    tid = tid if tid in _GRENZEN else "allgemein"
+    unten, oben = _GRENZEN[tid].get(mid, (X, X))
+    e = (abo.get("metrics") or {}).get(mid) or {}
+    if "lower" in e:  # Abo-Abweichung; null = Seite offen
+        unten = tuple((e["lower"] or {}).get(k) for k in ("red", "orange", "yellow"))
+    if "upper" in e:
+        oben = tuple((e["upper"] or {}).get(k) for k in ("yellow", "orange", "red"))
+    return tid, unten, oben
+
+
+def _stufe(wert: float, unten, oben, seite: str) -> str:
+    if seite == "oben":
+        treffer = [f for f, g in zip(("red", "orange", "yellow"), oben[::-1]) if g is not None and wert >= g]
+    else:
+        treffer = [f for f, g in zip(("red", "orange", "yellow"), unten) if g is not None and wert < g]
+    return treffer[0] if treffer else "green"
+
+
+def _ampel_fehler(ev: dict, label: str, teil: str, mid: str, seite: str, konfig: dict, lang: str):
+    if seite == "stufe":
+        return []  # Gewitter: Stufe statt Grenze (Known Limitation)
+    werte = _WERTE.search(teil)
+    if not werte:
+        return [f"{label}: Kopfzeile ohne Werte 'alt → neu': {teil!r}"]
+    tid, unten, oben = _grenzen(konfig, mid)
+    soll = tuple(_stufe(_zahl(w), unten, oben, seite) for w in werte.groups())
+    worte = {v: k for k, v in _FARBEN[lang].items()}
+    ist = tuple(_FARBEN[lang].get(w) for w in ev["paar"])
+    fehler = []
+    if ist != soll:
+        fehler.append(f"{label}: Kopfzeilen-Ampel bei Wert {werte[1]} → {werte[2]}: Ist-Farbe "
+                      f"{' → '.join(ev['paar'])}, Soll-Farbe {worte[soll[0]]} → {worte[soll[1]]} "
+                      f"(Vorlage {tid})")
+    satz = _SATZFARBEN.search(teil)
+    if satz and (satz[1] or satz[3], satz[2] or satz[3]) != ev["paar"]:
+        fehler.append(f"{label}: Farbwörter im Satz passen nicht zum Farbpaar {' → '.join(ev['paar'])}")
+    return fehler
+
+
+def _regel_fehler(label: str, regel, konfig: dict, kontext: str):
+    if regel is None:
+        return []
+    if kontext == "vergleich":
+        stufen = (konfig.get("display_config") or {}).get("metric_alert_levels") or {}
+        aktiv = stufen.get(regel, "standard") != "off"
+    else:
+        aktiv = any(r.get("metric") == regel and r.get("enabled", True) is not False
+                    for r in konfig.get("alert_rules") or [])
+    return [] if aktiv else [f"{label}: Ereignis ohne aktive Alarmregel ({regel}) in der Einstellung"]
+
+
+def _minuten(hhmm: str) -> int:
+    return int(hhmm[:2]) * 60 + int(hhmm[3:])
+
+
+def _struktur_fehler(ev: dict, label: str):
+    zeiten = [z for z, _ in ev["zeilen"]]
+    schritte = {_minuten(b) - _minuten(a) for a, b in zip(zeiten, zeiten[1:])}
+    fehler = []
+    if len(zeiten) > MAX_ZEILEN:
+        fehler.append(f"{label}: {len(zeiten)} Stundenzeilen, höchstens {MAX_ZEILEN}")
+    if zeiten != sorted(set(zeiten)):
+        fehler.append(f"{label}: Stundenzeilen nicht zeitlich aufsteigend ({', '.join(zeiten)})")
+    if ev["notiz"] is None and len(zeiten) == MAX_ZEILEN and len(schritte) > 1:
+        fehler.append(f"{label}: Kappungs-Hinweiszeile fehlt (gekappte Zeilen {zeiten[0]}–{zeiten[-1]})")
+    if ev["notiz"] is not None and len(zeiten) != MAX_ZEILEN:
+        fehler.append(f"{label}: Hinweiszeile {ev['notiz']!r} ohne Kappung auf {MAX_ZEILEN} Zeilen")
+    vorher = any(len(teile) == 2 for _, teile in ev["zeilen"])
+    if ev["kopf"] != vorher:
+        fehler.append(f"{label}: Überschrift 'Stunden (vorher → jetzt)' "
+                      + ("fehlt trotz Vorher-Wert" if vorher else "ohne Vorher-Wert"))
+    return fehler
+
+
+def _form_trip(konfig: dict, mid: str):
+    """(Form, Einfach-Flag) der E-Mail-Stelle: Tabelle ``placements`` (Zeile
+    fehlt = Roh), sonst Altbestand ``metrics`` (Morgen-Eintrag zuerst;
+    ``format_mode`` vor ``use_friendly_format=False`` vor Standard Roh)."""
+    dc = konfig.get("display_config") or {}
+    rows = (dc.get("placements") or {}).get("rows")
+    if isinstance(rows, list):
+        row = next((r for r in rows if r.get("metric_id") == mid), {})
+        form = (row.get("formats") or {}).get("email") or "raw"
+        return form, form == "simplified"
+    for m in dc.get("metrics") or []:
+        if m.get("metric_id") == mid:
+            flag = m.get("use_friendly_format", True) is not False
+            form = m.get("format_mode") or ("simplified" if mid in _FEST else "raw")
+            return ("raw" if form == "raw" else "simplified"), flag
+    return "raw", False
+
+
+def _soll_form(konfig: dict, mid: str, kontext: str, html: bool) -> str:
+    if mid in _FEST:
+        return _FEST[mid][0 if html else 1]
+    if kontext == "vergleich":
+        return "zahl"  # Orte-Alarm heute immer Roh ohne Punkt (#3260 AC-2.3 offen)
+    form, flag = _form_trip(konfig, mid)
+    if form == "simplified":
+        return "punkt" if html else "wort"
+    return "zahl+punkt" if html and flag and mid in _AMPELFAEHIG else "zahl"
+
+
+def _ist_form(teil: str, html: bool) -> str:
+    text = re.sub(r"<[^>]+>", "", teil).strip()
+    zahl = bool(_ZAHL.fullmatch(text))
+    if html and "<span" in teil:
+        return "zahl+punkt" if zahl else ("punkt" if not text else "wort")
+    return "zahl" if zahl else "wort"
+
+
+def _form_fehler(ev: dict, label: str, mid: str, konfig: dict, kontext: str, html: bool):
+    soll = _soll_form(konfig, mid, kontext, html)
+    for zeit, teile in ev["zeilen"]:
+        ist = next((f for f in (_ist_form(t, html) for t in teile) if f != soll), None)
+        if ist:
+            return [f"{label}: Stundenzeile {zeit} zeigt {_FORMNAME[ist]}, Soll-Form {_FORMNAME[soll]}"]
+    return []
+
+
+def _pruefe(ev: dict, konfig: dict, kontext: str, lang: str, html: bool) -> list[str]:
+    label, teil, eintrag = _metrik(ev["satz"])
+    if eintrag is None:
+        return [f"Kopfzeile ohne bekannte Metrik: {ev['satz']!r}"]
+    mid, seite, regel = eintrag
+    return (_regel_fehler(label, regel, konfig, kontext) + _struktur_fehler(ev, label)
+            + _ampel_fehler(ev, label, teil, mid, seite, konfig, lang)
+            + _form_fehler(ev, label, mid, konfig, kontext, html))
+
+
+def validate_message(msg: Message, konfig: dict, kontext: str | None = None):
+    """(ok, Fehler, Sprache). Fremder Mailtyp ist nie Bestehen (#1282)."""
+    typ = msg.get("X-GZ-Mail-Type")
+    if typ != MAIL_TYP:
+        return False, [f"Keine {MAIL_TYP}-Mail geprüft (X-GZ-Mail-Type={typ!r}) — No-Op ist "
+                       "kein Bestehen"], None
+    try:
+        lang, _hinweise = _ml().mail_lang(msg)
+    except ValueError as exc:
+        return False, [f"SPRACHE: {exc}"], None
+    if kontext is None:
+        kontext = "trip" if _TRIP_BETREFF.match(_e2e_paths.betreff_text(msg)) else "vergleich"
+    teile, fehler = _teile(msg), []
+    for art, typ_, lesen in (("HTML", "text/html", _html_ereignisse),
+                             ("Text", "text/plain", _text_ereignisse)):
+        evs = lesen(teile.get(typ_, ""), lang)
+        if not evs:
+            fehler.append(f"{art}: kein Ereignis gefunden")
+        for ev in evs:
+            fehler += [f"{art}: {f}" for f in _pruefe(ev, konfig, kontext, lang, art == "HTML")]
+    return not fehler, fehler, lang
+
+
+def _write_validation_log(success: bool, errors: list, warnings: list | None = None,
+                          lang: str | None = None) -> None:
+    """YAML-Log ``*_deviation_alert_validation.yaml`` im shared-repo (fail-soft)."""
+    try:
+        from datetime import datetime
+        import tempfile
+
+        hooks_dir = Path(__file__).resolve().parent
+        try:
+            shared = _e2e_paths.shared_repo_dir(cwd=hooks_dir)
+        except Exception:
+            shared = None
+        log_dir = (shared or hooks_dir.parent.parent) / ".claude" / "workflows" / "_log"
+        log_dir.mkdir(parents=True, exist_ok=True)
+        workflow_id = os.environ.get("OPENSPEC_ACTIVE_WORKFLOW", "unknown")
+        q = lambda s: "'" + str(s).replace("'", "''") + "'"  # noqa: E731
+        lines = ["validator: deviation_alert_mail_validator",
+                 f"validated_at: '{datetime.utcnow().isoformat()}'", f"workflow_id: {q(workflow_id)}",
+                 f"passed: {str(success).lower()}", f"lang: {q(lang) if lang else 'null'}",
+                 f"error_count: {len(errors)}", "errors:" if errors else "errors: []",
+                 *(f"  - {q(e)}" for e in errors), "warnings:" if warnings else "warnings: []",
+                 *(f"  - {q(w)}" for w in warnings or [])]
+        fd, tmp = tempfile.mkstemp(dir=str(log_dir), suffix=".tmp")
+        with os.fdopen(fd, "w") as f:
+            f.write("\n".join(lines) + "\n")
+        _validator_log.place_exclusively(tmp, log_dir, workflow_id, "deviation_alert_validation")
+    except Exception:
+        pass  # fail-soft
+
+
+def _message_matches(headers, lang="de", to_contains=None, subject_contains=None) -> bool:
+    return (headers.get("X-GZ-Mail-Type") == MAIL_TYP
+            and _e2e_paths.mail_waehlbar(headers, lang, to_contains)
+            and _e2e_paths.betreff_enthaelt(headers, subject_contains))
+
+
+def fetch_latest_message(max_scan: int = 50, lang: str = "de", to_contains=None, imap=None,
+                         subject_contains=None, vertrauen=None, max_age_minutes=None,
+                         ignore_mail_age_reason=None) -> Message:
+    """Neueste passende deviation-alert-Mail des Test-Postfachs; nur vom
+    Dienst-Absender (``_mail_trust``) und frisch (INTERNALDATE). ``imap`` = Naht."""
+    _e2e_paths.betreff_fragment_pruefen(subject_contains)
+    _mail_trust.alter_pruefen_argumente(max_age_minutes, ignore_mail_age_reason)
+    eigene = imap is None
+    if eigene:
+        imap = _open_test_imap()
+        vertrauen = vertrauen or _mail_trust.aus_konfiguration()
+    verworfen: list = []
+    try:
+        imap.select("INBOX")
+        ids = imap.search(None, "ALL")[1][0].split()
+        if not ids:
+            raise ValueError("Keine E-Mails gefunden")
+        for mid in reversed(ids[-max_scan:]):
+            hdr = imap.fetch(mid, _mail_trust.ALTER_FETCH)[1]
+            headers = email.message_from_bytes(hdr[0][1])
+            if not _message_matches(headers, lang, to_contains, subject_contains):
+                continue
+            grund = _mail_trust.fehler(headers, vertrauen) if vertrauen else None
+            if grund:
+                verworfen.append(grund)
+                continue
+            _mail_trust.alter_erzwingen(hdr, _e2e_paths.betreff_text(headers),
+                                        max_age_minutes, ignore_mail_age_reason)
+            return email.message_from_bytes(imap.fetch(mid, "(RFC822)")[1][0][1])
+        raise ValueError(f"Keine passende {MAIL_TYP}-Mail gefunden (lang={lang!r}, to_contains="
+                         f"{to_contains!r}, subject_contains={subject_contains!r})"
+                         + _mail_trust.hinweis(verworfen))
+    finally:
+        if eigene:
+            try:
+                imap.close()
+                imap.logout()
+            except Exception:
+                pass
+
+
+def _open_test_imap():
+    """Angemeldete Verbindung zum Test-Postfach (GZ_TEST_IMAP_* zuerst, #972)."""
+    import imaplib
+    src_dir = Path(__file__).resolve().parents[2] / "src"
+    if str(src_dir) not in sys.path:
+        sys.path.insert(0, str(src_dir))
+    from app.config import Settings
+
+    s = Settings()
+    user = s.test_imap_user or s.imap_user or s.smtp_user
+    passwort = s.test_imap_pass or s.imap_pass or s.smtp_pass
+    if not user or not passwort:
+        raise ValueError("IMAP nicht konfiguriert (GZ_TEST_IMAP_USER/GZ_IMAP_USER)")
+    imap = imaplib.IMAP4_SSL(s.imap_host or s.smtp_host, s.imap_port)
+    imap.login(user, passwort)
+    return imap
+
+
+def _laden(args):
+    """(Konfiguration, Mail); jeder Fehler hier ist Exit 2."""
+    konfig = json.loads(Path(args.konfig).read_text(encoding="utf-8"))
+    if not isinstance(konfig, dict):
+        raise ValueError(f"--konfig {args.konfig}: kein JSON-Objekt")
+    if args.eml:
+        return konfig, email.message_from_bytes(Path(args.eml).read_bytes())
+    return konfig, fetch_latest_message(
+        lang=args.lang or "de", to_contains=args.to_contains,
+        subject_contains=args.subject_contains, max_age_minutes=args.max_age_minutes,
+        ignore_mail_age_reason=args.ignore_mail_age)
+
+
+def main() -> None:
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+    parser.add_argument("--eml", metavar="PFAD", default=None, help="Mail aus .eml statt IMAP")
+    parser.add_argument("--konfig", required=True, help="Trip- bzw. Vergleichs-JSON des Nutzers")
+    parser.add_argument("--kontext", choices=("trip", "vergleich"), default=None,
+                        help="Trip oder Orts-Vergleich (Standard: aus dem Betreff)")
+    parser.add_argument("--subject-contains", default=None)
+    _e2e_paths.sprach_argumente(parser)
+    _mail_trust.alter_argumente(parser)
+    args = parser.parse_args()
+    print("ABWEICHUNGS-ALARM-MAIL-VALIDATOR -- #3625")
+    try:
+        konfig, msg = _laden(args)
+        ok, fehler, lang = validate_message(msg, konfig, args.kontext)
+        if args.eml:
+            auswahl = _e2e_paths.eml_auswahl_fehler(msg, args.lang, args.to_contains,
+                                                   args.subject_contains)
+            ok, fehler = ok and not auswahl, auswahl + fehler
+    except Exception as exc:
+        print(f"  TECHNISCHER FEHLER: {exc}")
+        _write_validation_log(False, [str(exc)])
+        sys.exit(2)
+    _write_validation_log(ok, fehler, lang=lang)
+    if ok:
+        print("OK E2E bestanden: Abweichungs-Alarm-Mail entspricht der Einstellung.")
+        sys.exit(0)
+    print("SPEC-VERLETZUNGEN GEFUNDEN:")
+    for f in fehler:
+        print(f"  - {f}", file=sys.stderr)
+    sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

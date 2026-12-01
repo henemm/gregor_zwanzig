@@ -42,7 +42,7 @@ Schritt: `python3 .claude/tools/staging_mail_pruefen.py --typ trip|compare|beide
   `--subject-contains <Tag-Betreff>` aufrufen; ohne Filter kann eine fremde Mail geprüft werden.
 
 - **Nur Mails des Dienst-Absenders (#2961):** Beim Lesen aus dem Postfach (nicht im
-  Datei-Modus `--eml`) prüfen alle vier Validatoren jede sonst passende Mail mit
+  Datei-Modus `--eml`) prüfen alle fünf Validatoren jede sonst passende Mail mit
   `.claude/hooks/_mail_trust.py`:
   - **Absender:** genau ein `From`-Kopf mit genau einer Adresse. Erwartet sind die
     Dienst-Absender aus der Konfiguration: Test-Routing `GZ_TEST_MAIL_FROM` bzw.
@@ -90,10 +90,10 @@ sonst `de`). Solange ein Renderer noch Deutsch spricht, steht dort `de`.
 
 | Marker-Header | Werte | Gesetzt von | Gelesen von |
 |---|---|---|---|
-| `X-GZ-Mail-Type` | `trip-briefing` · `compare` · `deviation-alert` · `official-alert` · `radar-alert` | `build_mime_message(mail_type=…)` | Dispatch aller vier Validatoren |
+| `X-GZ-Mail-Type` | `trip-briefing` · `compare` · `deviation-alert` · `official-alert` · `radar-alert` | `build_mime_message(mail_type=…)` | Dispatch aller fünf Validatoren (`deviation-alert` seit #3625) |
 | `X-GZ-Format` | `full` · `compact` | `build_mime_message(mail_format=…)` (nur Trip) | `briefing_mail_validator.py` |
 | `X-GZ-Compare-Hourly-Enabled` | `true` · `false` | `build_mime_message(compare_hourly_enabled=…)` | `email_spec_validator.py` |
-| `X-GZ-Lang` | `de` · `en` | `build_mime_message(lang=…)`, immer | alle vier Validatoren (`.claude/hooks/_mail_lang.py`) |
+| `X-GZ-Lang` | `de` · `en` | `build_mime_message(lang=…)`, immer | alle fünf Validatoren (`.claude/hooks/_mail_lang.py`) |
 
 Die Validatoren lesen den Kopf über `_mail_lang.mail_lang(msg)` und bilden
 ihre Erwartungen (Überschriften, Hinweise, Warn-Wörter, Marker) aus dem
@@ -110,7 +110,7 @@ zugleich die Validator-Erwartung (gewollte Kopplung).
 - **Pflicht (seit A2 #2681):** Kopf fehlt ⇒ `SPRACHE: Marker-Header X-GZ-Lang
   fehlt — Mail nicht vom sprachfähigen Renderer`, Exit 1 (`HEADER_PFLICHT = True`
   in `_mail_lang.py`). Die Übergangsregel aus PV #2663 (`de` + Warnung) ist beendet.
-- **Auswahl nach Sprache und Empfänger (A2 #2681):** alle vier Validatoren haben
+- **Auswahl nach Sprache und Empfänger (A2 #2681):** alle fünf Validatoren haben
   `--lang de|en` (IMAP-Default `de`) und `--to-contains TEXT`. Gewählt werden nur
   Mails mit `X-GZ-Lang == --lang` **und** passendem Empfänger (`en`: `To` enthält
   `+en@`, `de`: nicht) — `_e2e_paths.mail_passt_zu_sprache`. Eine Mail **ohne**
@@ -135,7 +135,7 @@ zugleich die Validator-Erwartung (gewollte Kopplung).
     `Generated:` ist seit 2026-11-29 (#3074) nicht mehr fest, sondern kommt aus
     `mail.fusszeile.erstellt` in der Mailsprache;
   - die Pille `Sonne Xh` (`briefing_mail_validator.py`, `_check_metric_plausibility`).
-- **Datei-Modus `--eml PFAD`** (alle vier Validatoren): prüft eine gespeicherte
+- **Datei-Modus `--eml PFAD`** (alle fünf Validatoren): prüft eine gespeicherte
   Mail statt der IMAP-Mail, Exit-Codes unverändert (0/1/2). Damit laufen die
   Golden-Fixtures `tests/fixtures/mail/*_de.eml` ohne Netz
   (`tests/unit/test_*_sprache.py`). Der Nachweis für „E2E bestanden" bleibt die
@@ -897,8 +897,10 @@ Validator verlässlich gegen `gregor-test@henemm.com` prüft. Kein Mock, kein Gm
   EN `Generated: <ts> UTC` / `Data: <Provider> (<Modell>)`. Der Validator bildet den
   Präfix aus dem Katalog in der Mailsprache.
 
-**Dispatch-Verhalten:** `compare`-getaggte Mail → sauberes No-Op (Exit 0, falscher
-Validator). Fehlender Marker-Header → Exit 1 (Mail nicht vom getaggten Renderer).
+**Dispatch-Verhalten:** `compare`- und `deviation-alert`-getaggte Mail → Exit 1
+(falscher Validator, „uebersprungen“, Log `passed: false` und `skipped: true`, #1282;
+No-Op ist kein Bestehen). Zuständig sind `email_spec_validator.py` bzw.
+`deviation_alert_mail_validator.py` (#3625). Fehlender Marker-Header → Exit 1 (Mail nicht vom getaggten Renderer).
 Plausibilitäts-Schwellen sind bewusst weit kalibriert (gegen False-Positives, die
 Deploys fälschlich blockieren). **Nur bei Exit 0** darfst du „E2E Test bestanden"
 sagen.
@@ -997,6 +999,49 @@ Detailregeln stehen im Kopf von `.claude/hooks/radar_alert_mail_validator.py`.
 ```bash
 uv run python3 .claude/hooks/radar_alert_mail_validator.py
 ```
+
+**Nur bei Exit 0** darfst du „E2E bestanden" für diesen Mailtyp sagen.
+
+## 6. `deviation_alert_mail_validator.py` — Abweichungs-Alarm-Mail (seit #3625)
+
+Prüft die Mail `X-GZ-Mail-Type: deviation-alert` (Trip und Orts-Vergleich teilen den
+Typ) **gegen die Einstellung** des Nutzers. Spec:
+`docs/specs/modules/feat_3585_s1_deviation_alert_validator.md` (Epic #3585, Scheibe S1).
+
+```bash
+uv run python3 .claude/hooks/deviation_alert_mail_validator.py --konfig <trip-oder-vergleich.json> \
+    [--kontext trip|vergleich] [--lang de|en] [--to-contains TEXT] [--subject-contains TEXT] [--eml PFAD]
+```
+
+- **`--konfig` ist Pflicht** (Persistenzformat des Trips bzw. Vergleichs). `--kontext`
+  fehlt ⇒ aus dem Betreff (`[Name] Segment|Etappe|Stage|Ziel|km …` = Trip, sonst Vergleich).
+- **Vier Prüfgruppen**, je HTML- und Textteil:
+  1. **Struktur:** je Ereignis Kopfzeile; Stundenzeilen `HH:MM | alt → neu` höchstens 6,
+     zeitlich aufsteigend; bei Kappung (6 Zeilen mit ungleichen Abständen) die Hinweiszeile
+     „betroffen HH:MM–HH:MM“; Überschrift „Stunden (vorher → jetzt)“ genau dann, wenn eine
+     Zeile einen Vorher-Wert trägt.
+  2. **Form je Metrik:** Trip nach der E-Mail-Stelle der Tabelle `placements` (Zeile fehlt =
+     Roh; Altbestand `metrics`: `format_mode` vor `use_friendly_format=False` vor Standard).
+     HTML Einfach = Ampelpunkt, Roh = Zahl (Roh mit Einfach-Flag und ampelfähig = Zahl plus
+     Punkt); Text Einfach = Wort, Roh = Zahl. Gewitter: HTML Punkt, Text Wort. Orte: heute
+     immer Roh ohne Punkt (bis #3260 AC-2.3).
+  3. **Kopfzeilen-Ampel:** Farbpaar „gelb → orange“ gegen die **Handtabelle im Prüfer**
+     (Vorlage × Metrik, Rückfall `ampel.template` → `preset_name` → Profil → `allgemein`,
+     Abo-Abweichungen `ampel.metrics[mid].lower/upper`), oben `>=`, unten `<`; die
+     Farbwörter im Satz müssen zum Paar passen. Gewitter (Stufe) wird nicht gefärbt geprüft.
+  4. **Ereignis-Menge:** Trip nur Metriken mit aktiver `alert_rules`-Regel; Orte nur
+     Metriken, deren `metric_alert_levels` nicht `off` ist (fehlend = Standard).
+- **T6 (ADR-0127):** das Soll steht nur in der Handtabelle des Prüfers; kein Import aus
+  `src/` (Katalog, `AMPEL_TEMPLATES`, `resolve_ampel`). Ändert sich eine Vorlage, wird die
+  Tabelle von Hand nachgezogen.
+- **Exit:** `0` = „E2E bestanden“; `1` = Verletzung mit Ereignis, Metrik, Ist und Soll, auch
+  fremder Mailtyp oder fehlender Typ-Kopf (No-Op ist kein Bestehen); `2` = ungültiger Aufruf
+  (`--kontext` unbekannt, `--konfig` fehlt oder unlesbar), Mail nicht ladbar, fremder Absender
+  oder zu alte Mail (`_mail_trust`, wie Radar und Briefing).
+- **Log:** `*_deviation_alert_validation.yaml` (`validator`, `passed`, `lang`, `errors`,
+  `warnings`) über `_validator_log.place_exclusively`. Gate-Abnehmer folgt in S3 (#3627).
+- **Grenzen:** Stundenpunkt-Farbe bei Einfach ist nicht prüfbar (Punkt ohne Wert);
+  Stundenwerte nur auf Form und Struktur. Staging-Auslösung folgt in S2 (#3626).
 
 **Nur bei Exit 0** darfst du „E2E bestanden" für diesen Mailtyp sagen.
 
