@@ -147,6 +147,19 @@ Offener Punkt für S7a2 (vor dessen Spec zu klären): Werden `CT`/`CL` in die ab
 
 Tests S7a1: (a) Golden byte-gleich der heutigen Ausgaben aller Kanäle (AC-22); (b) Nahtstellen-Test: wird eine Metrik der Spec (z. B. Bewölkung) zur Laufzeit in `AMPEL_LESER` aufgenommen, tragen Pille, Stundentabelle, Orte-Übersicht und SMS-Kürzel ihre Stufe, Telegram ebenfalls (AC-18-Vorbau); (c) Ratsche: die je Stelle gefärbte Menge ist `AMPEL_LESER` minus benannter Bestandsausnahme (AC-18).
 
+### Nachtrag Teil S7b1 (2026-12-01, technisch, keine sichtbare Änderung)
+
+Befund der Kartierung: Die Durchreichung der bezugsbereinigten Ampel berührt alle Trip- und Orte-Renderer (zehn Produktivdateien bei ca. 80 LoC), das Lieferplan-Limit liegt bei höchstens 5 Dateien je Teil. Die Lieferplan-Zeile S7b1 wird daher in zwei Teile geteilt (zwei Auslieferungen, jeder Teil allein byte-gleich und auslieferbar). Beide Teile bleiben von dieser Spec gedeckt (AC-22), keine neue PO-Freigabe; Teil-Spec für S7b1a: `feat_2799_s7b1a_bezug.md`.
+
+| Teil | Produktivdateien | Inhalt |
+|---|---|---|
+| **S7b1a** (Workflow `feat-2799-s7b1-bezug`) | `src/app/ampel.py`, `src/output/renderers/trip_report.py`, `src/output/renderers/narrow.py`, `src/output/renderers/email/__init__.py`, `src/output/renderers/email/html.py` | `ampel_mit_bezug`, `bezug_fuer`; Trip-Briefing rechnet die Ampel einmal mit Bezug (Quelle `stage_stats["max_elevation_m"]`) und reicht sie an Stundenzeilen, SMS/Premium-SMS, Telegram und Mail-HTML; diese nehmen `ampel=` als optionalen Parameter (Rückfall `resolve_ampel(dc)`) |
+| **S7b1b** (Folge-Workflow) | `email/plain.py`, `email/compact.py`, `comparison.py` (Orte-Klartext, -Telegram, -SMS = Premium-SMS), `email/compact_compare.py`, `email/compare_html.py` (Ortsabschnitte) | Trip-Mail Klartext und Kompakt übernehmen `ampel=`; Orte je Ort `ampel_mit_bezug(basis, bezug_fuer(ort))` |
+
+Beide Metriken bleiben außerhalb `AMPEL_LESER`; Schwellen werden nur je `metric_id` über `schwellen_aus_ampel` gelesen und liefern dort `{}`, daher ändert das Entfernen oder Umrechnen der relativen Einträge keine Ausgabe. Die Orte-Übersichtstabelle (Zeilen = Metriken, `sev` vorgebunden) bekommt die Ampel je Ort-Spalte erst in S7b2, weil Nullgrad- und Schneefallgrenze dort erst mit der Aktivierung eine Zeile mit Farbe erhalten. Ausblick und `trend_zeile` je künftiger Etappe (AC-12) bleiben S7b2, Alarm-, Befehls-, Vorschau- und CLI-Pfade S7c1.
+
+Tests S7b1: (a) Unit `ampel_mit_bezug` mit 2400 m (Alpen-Trekking Nullgradgrenze unten −300/0/300 wird 2100/2400/2700), ohne Höhe, mit 0 m, ohne Mutation der Eingabe; (b) `bezug_fuer` je Quelle; (c) Durchreichung an Telegram und Mail-HTML (S7b1a); (d) Golden byte-gleich der Ausgaben aller Kanäle für Trip und Orte (AC-22).
+
 ### Entscheidung zum Gate in S7d
 
 Das Gate (`trip_alert.py:713-718`) und sein Spiegel (`hubUebersichtModell.ts:166-187`) bleiben nur so weit bestehen, wie Bestands-Trips ohne Ampel-Alarmquelle sie brauchen; alles Übrige entfällt. Verbindlich ist das Verhalten aus AC-20: Ein Bestands-Trip mit `alert_on_changes=False` bekommt nach S7d weiter keinen Alarm, ein Trip mit Ampel-Alarmquelle alarmiert weiter.
@@ -273,3 +286,4 @@ Das Gate (`trip_alert.py:713-718`) und sein Spiegel (`hubUebersichtModell.ts:166
 ## Changelog
 
 - 2026-11-28: Initial spec created (Gesamt-Spec mit Lieferplan S7a1 bis S7f, PO-Entscheidungen E1 und E2 vom 2026-11-28)
+- 2026-12-01: Nachtrag Teil S7b1 (technisch): Lieferplan-Zeile S7b1 in S7b1a (Funktionen und Trip-Durchreichung) und S7b1b (Trip-Mail Klartext/Kompakt, Orte) geteilt; keine sichtbare Änderung

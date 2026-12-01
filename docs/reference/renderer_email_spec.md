@@ -372,6 +372,14 @@ kommen über das keyword-only Pflichtparameter-Objekt `ampel=` (`src/app/ampel.p
 eigene Abweichungen); die Tabelle zeigt damit nur die Vorlage „Allgemein“. Ratsche: `tests/tdd/test_kein_leser_liest_display_thresholds.py` (kein Lesezugriff auf
 `display_thresholds` in `src/output/**`).
 
+**Bezugshöhe (seit #2799 S7b1a, 2026-12-01):** Relative Ampel-Metriken (Nullgrad- und
+Schneefallgrenze, `AMPEL_RELATIV`) speichert die Ampel als Abstand zu einer Bezugshöhe (höchster
+Wegpunkt der Etappe). `ampel_mit_bezug` (`src/app/ampel.py`) rechnet sie vor der Farbentscheidung in
+absolute Grenzen um; ohne Bezug entfallen sie. Das Trip-Briefing reicht die so bereinigte Ampel über
+die `_mit_ampel`-Einstiege (`render_email_mit_ampel`, `render_html_mit_ampel`,
+`render_telegram_bubbles_mit_ampel`) an Mail-HTML und Telegram. Ausgabe bleibt in S7b1a unverändert,
+da beide Metriken noch nicht in `AMPEL_LESER` stehen.
+
 **Nicht verwechseln:** `risk_thresholds` (Risk Engine, `api_contract.md` §7) ist eine getrennte
 Größe mit eigener LOW/MODERATE/HIGH-Skala und wird von der Ampel nicht berührt.
 
