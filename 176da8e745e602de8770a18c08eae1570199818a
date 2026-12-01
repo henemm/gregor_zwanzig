@@ -1,0 +1,73 @@
+{
+  "verified_commit": "176da8e745e602de8770a18c08eae1570199818a",
+  "findings": [
+    {
+      "ac": "AC-15",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "staging_kanal_pruefen --kanal beide DE+EN: SMS und Premium-SMS (Trip, Orte 3/8) Validator Exit 0; Premium-Pfad unver\u00e4ndert",
+      "workflow": "feat-3652-sms-befehlseingang"
+    },
+    {
+      "ac": "AC-11",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "Kein GZ_SMS_FROM-Override in Prod-Env (/etc/gregor/mail-prod.env, Projekt-.env) und Staging-.env; Absender folgt der Dienstnummer-Konstante; Staging GZ_ENV=staging nullt Prod-Nummer (AC-12)",
+      "workflow": "feat-3652-sms-befehlseingang"
+    },
+    {
+      "ac": "AC-12",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "Staging-.env ohne Prod-Dienstnummer, GZ_ENV=staging; Kern-Test test_ac12_* gr\u00fcn",
+      "workflow": "feat-3652-sms-befehlseingang"
+    },
+    {
+      "ac": "AC-10",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "Telegram-Live 6/6 PASS (Hilfe/Men\u00fc/Befehle \u00fcber trip_command_processor), Exit 0",
+      "workflow": "feat-3652-sms-befehlseingang"
+    },
+    {
+      "ac": "AC-14",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "staging_befehl_pruefen --szenario status PASS (Mail-Befehlseingang \u00fcber gemeinsamen Prozessor unver\u00e4ndert)",
+      "workflow": "feat-3652-sms-befehlseingang"
+    },
+    {
+      "ac": "Regression Mail",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "staging_mail_pruefen --typ beide DE und EN: Trip- und Compare-Mail zugestellt, Validator Exit 0",
+      "workflow": "feat-3652-sms-befehlseingang"
+    },
+    {
+      "ac": "AC-1",
+      "status": "PENDING",
+      "url": "prod",
+      "evidence": "Staging hat keinen Eingangsweg (Spec, Adversary F010); Live-Dialog tests/e2e/test_3652_sms_eingang_live.py ist Pflichtschritt nach Prod-Deploy",
+      "workflow": "feat-3652-sms-befehlseingang"
+    }
+  ],
+  "verified_at": "2026-12-01T13:07:36.203898+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging 176da8e: Telegram-Live, SMS/Premium-SMS DE+EN, Mail-Befehl, Trip/Compare-Mail DE+EN gr\u00fcn; AC-1 Live-Dialog folgt nach Prod-Deploy",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "feat-3652-sms-befehlseingang": {
+      "verdict": "VERIFIED: Staging 176da8e: Telegram-Live, SMS/Premium-SMS DE+EN, Mail-Befehl, Trip/Compare-Mail DE+EN gr\u00fcn; AC-1 Live-Dialog folgt nach Prod-Deploy",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-01T13:07:36.203898+00:00"
+    }
+  }
+}
