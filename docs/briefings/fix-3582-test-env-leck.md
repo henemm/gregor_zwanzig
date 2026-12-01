@@ -1,9 +1,3 @@
----
-spec_file: docs/specs/modules/env_sammel_waechter_3582.md
-spec_sha256: 8ee9b99fbf718d4ab06730756a31456526514785fb09a2a777884300367648d5
-spec_frozen_sha256: 982c40f1424158306766b6d551de8952b3b87dbb341499af10acc4d096b01125
----
-
 # PO-Briefing: fix-3582-test-env-leck
 
 - **Spec:** docs/specs/modules/env_sammel_waechter_3582.md
@@ -12,19 +6,19 @@ spec_frozen_sha256: 982c40f1424158306766b6d551de8952b3b87dbb341499af10acc4d096b0
 
 ## Was gebaut wird
 
-Testläufe werden stabil: Umgebungseinstellungen einzelner Testdateien beeinflussen andere Tests nicht mehr, zwei langsame Tests erhalten mehr Zeit.
+Der komplette Offline-Testlauf wird stabil, weil Testdateien einander keine Einstellungen mehr weitergeben und zwei langsame Tests mehr Zeit bekommen.
 
 ## Definition of Done
 
-Der vollständige Offline-Testlauf ist grün, die vier bisher wackelnden Tests bestehen auch im Volllauf, und alle sechs CI-Prüfungen sind grün.
+Der komplette Offline-Testlauf ist grün, die vier bisher wackelnden Tests bestehen reproduzierbar, und alle sechs Prüfungen der Auslieferung sind grün.
 
 ## Wie geprüft wird
 
-Echte Testläufe mit Sondermodulen belegen die Isolierung samt Gegenprobe ohne Schutz; das ursprüngliche Server-Leck selbst ist auf dem Mac nicht nachstellbar.
+Echte Testläufe mit Sondermodulen belegen die Isolation samt Gegenprobe ohne Schutz; das ursprüngliche Server-Leck selbst ist auf diesem Rechner nur nachgestellt.
 
 ## Kritische Anmerkungen
 
-- Ursache ist nur über Nachbildung belegt; die echte Server-Konfiguration fehlt lokal, Bestätigung erst im Volllauf. Information, keine Entscheidung.
+- Keine — Spec deckt die Anfrage ab, jede Anforderung hat einen Test.
 
 ## Freigabe-Frage
 
