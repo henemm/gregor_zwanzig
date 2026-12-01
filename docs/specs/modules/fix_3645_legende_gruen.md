@@ -46,7 +46,7 @@ Die Risiko-Legende der HTML-Mails (Trip-Briefing und Ortsvergleich) nennt Grün 
 | `render_compare_html` (compare_html.py) und Trip-HTML-Renderer (html.py) | Funktionen | Echt gerenderte Legenden im Test |
 | `tests/golden/**`, `FREIGABE.json` | Golden-Referenzen | Nachzug DE und EN, Freigabe-Art „fachlich“ |
 | Renderer-Commit-Gate | Gate | Modus-Matrix-Test und Mail-Validator müssen frisch grün sein |
-| #2799 (offen), #3650 (Nebenbefund) | Issues | Begründung der befristeten Ausnahmen in der Ratsche |
+| #2799 (offen) | Issue | Begründung der befristeten Ausnahmen in der Ratsche (#3650 durch #2799 S7a3b erledigt) |
 
 ## Implementation Details
 
@@ -55,7 +55,7 @@ Die Risiko-Legende der HTML-Mails (Trip-Briefing und Ortsvergleich) nennt Grün 
 - **Neue Testdatei** `tests/tdd/test_3645_legende_vorlagen_ratsche.py` (kein Mock/Patch):
   - Legenden-Test: Trip-HTML (html.py-Renderer) und Orts-Mail (`render_compare_html`) echt rendern, je DE und EN; Legende enthält die neue Beschriftung. Klartext-Teil bleibt ohne Legende und unverändert.
   - Ratsche: Menge der Metriken mit mindestens einem Grenzwert (lower oder upper ungleich None) in irgendeiner Vorlage aus `AMPEL_TEMPLATES` ist Teilmenge von `AMPEL_LESER ∪ AMPEL_ABGELEITET ∪ AUSNAHMEN`.
-  - `AUSNAHMEN` ist ein benanntes Dict im Test (Metrik → Begründung): `freezing_level` und `snowfall_limit` → #2799 (Ampel relativ zur Etappen-/Ortshöhe), `temperature_night` → #3650.
+  - `AUSNAHMEN` ist ein benanntes Dict im Test (Metrik → Begründung): `freezing_level` und `snowfall_limit` → #2799 (Ampel relativ zur Etappen-/Ortshöhe). `temperature_night` (#3650) ist seit #2799 S7a3b in `AMPEL_LESER` und keine Ausnahme mehr.
   - Gegenrichtung: jede Ausnahme hat wirklich Grenzwerte und steht nicht in `AMPEL_LESER` oder `AMPEL_ABGELEITET`; sonst ist die Ausnahme veraltet und der Test rot.
 - **Golden-Nachzug:** alle Goldens mit Legende (DE und EN) werden regeneriert, eigener Commit, danach `freigabe.py --art fachlich --beleg '#3645'`.
 - Bestehende Tests `tests/unit/test_compare_text_html_bausteine.py` und `tests/test_vergleichs_mail_zweisprachig.py` lesen den Wert über `t()` und bleiben ohne Änderung grün.
@@ -85,7 +85,7 @@ Neue Datei `tests/tdd/test_3645_legende_vorlagen_ratsche.py`:
 
 **In:** Katalogwert `mail.legende.risk_gruen` (DE/EN); neue Test-Datei mit Legenden-Test und Ratsche; Golden-Nachzug DE und EN.
 
-**Out:** Zell-Hintergrund für Grün, Renderer-Code, SMS, Telegram, Premium-SMS, Klartext-Mail, Ampel-Logik für Nullgrad-/Schneefallgrenze (#2799) und Nachttemperatur (#3650), Gate-Konfiguration.
+**Out:** Zell-Hintergrund für Grün, Renderer-Code, SMS, Telegram, Premium-SMS, Klartext-Mail, Ampel-Logik für Nullgrad-/Schneefallgrenze (#2799), Gate-Konfiguration.
 
 ## Definition of Done
 
@@ -107,7 +107,7 @@ Neue Datei `tests/tdd/test_3645_legende_vorlagen_ratsche.py`:
 - **AC-4:** Given die Änderung ist umgesetzt / When SMS, Telegram, Premium-SMS und der Klartext-Teil der Mail gerendert werden / Then ist deren Ausgabe unverändert und die Zell-Hintergründe bei Grün bleiben ungefärbt.
   - Test: bestehende Kanal- und Klartext-Goldens laufen unverändert grün; Golden-Diff der HTML-Mails enthält nur die Legendenzeile.
 
-- **AC-5:** Given jemand legt in einer Ampel-Vorlage eine Metrik mit Grenzwert an, die die Ampel nicht liest / When die Ratsche läuft / Then schlägt sie fehl, es sei denn die Metrik steht als begründete Ausnahme (`freezing_level`, `snowfall_limit` → #2799; `temperature_night` → #3650) im Test.
+- **AC-5:** Given jemand legt in einer Ampel-Vorlage eine Metrik mit Grenzwert an, die die Ampel nicht liest / When die Ratsche läuft / Then schlägt sie fehl, es sei denn die Metrik steht als begründete Ausnahme (`freezing_level`, `snowfall_limit` → #2799) im Test.
   - Test: Ratsche gegen `AMPEL_TEMPLATES`, `AMPEL_LESER` und `AMPEL_ABGELEITET`; Gegenrichtung prüft, dass jede Ausnahme echte Grenzwerte hat und nicht in den Leser-Mengen steht.
 
 - **AC-6:** Given die Goldens mit Legende wurden für DE und EN regeneriert / When die Freigabe im Manifest `FREIGABE.json` vermerkt wird / Then steht dort die Freigabe-Art „fachlich“ mit Beleg „#3645“.
@@ -115,7 +115,7 @@ Neue Datei `tests/tdd/test_3645_legende_vorlagen_ratsche.py`:
 
 ## Known Limitations
 
-- Nullgrad-/Schneefallgrenze werden erst mit #2799 von der Ampel gelesen; die Nachttemperatur ist als #3650 offen. Beide sind in der Ratsche befristet als Ausnahme geführt.
+- Nullgrad-/Schneefallgrenze werden erst mit #2799 von der Ampel gelesen und sind in der Ratsche befristet als Ausnahme geführt.
 - Die Legende wird etwas länger; Zeilenumbruch ist erlaubt.
 
 ## Architektur-Entscheidung (ADR)
@@ -126,3 +126,4 @@ Neue Datei `tests/tdd/test_3645_legende_vorlagen_ratsche.py`:
 ## Changelog
 
 - 2026-12-01: Initial spec created
+- 2026-12-01 (TDD RED): `temperature_night` aus den Ausnahmen gestrichen — seit #2799 S7a3b (gemergt vor RED) in `AMPEL_LESER`; Gegenrichtung der Ratsche hat das erkannt.
