@@ -1,0 +1,61 @@
+{
+  "verified_commit": "4360aa868d9cb9fee2e194f82027f35d9d0410be",
+  "findings": [
+    {
+      "ac": "Smoke",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Staging-Checkout und /api/health auf 4360aa868 (Merge PR #3666), python_core ok; ROOT 401 = nginx-Basic-Auth wie erwartet",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "e2e/feat-880-autosave-overlay.spec.ts",
+      "evidence": "spec-run playwright.880.staging.config.ts DE und EN: storageState aus test.info().project.use aufgeloest, authentifizierter Trip-Seed POST /api/trips ok; Abbruch erst danach bei createPreset/createTestLocation HTTP 409 quota_exceeded (Staging-Testkonto 10/10 Orte, Datenrest frueherer Laeufe, unabhaengig von dieser Aenderung)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1..AC-5,AC-7,AC-8",
+      "status": "PASS",
+      "url": "n/a",
+      "evidence": "Reine Testcode-Aenderung ohne Produktcode; Nachweis per Kern-Test tests/unit/test_2942_playwright_nachlese.py und playwright --list (CI 6/6 gruen auf PR #3666); feat-880 DE 7/8 bzw. EN 6/8 Faelle auf Staging gruen, Fehlschlaege nur Quota",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-01T15:01:10.292138+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Nur Testcode (frontend/e2e); Staging auf 4360aa868 gesund, feat-880 AC-6 Anmeldung ueber Projekt-storageState auf Staging DE/EN belegt; Rest-Fehlschlaege = Quota des Testkontos, ohne Bezug",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Nur Testcode (frontend/e2e); Staging auf 4360aa868 gesund, feat-880 AC-6 Anmeldung ueber Projekt-storageState auf Staging DE/EN belegt; Rest-Fehlschlaege = Quota des Testkontos, ohne Bezug",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-01T15:01:10.292138+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
