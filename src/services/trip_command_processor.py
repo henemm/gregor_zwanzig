@@ -46,7 +46,6 @@ from output.metric_format import (
     format_value,
     thunder_label_value,
 )
-from output.renderers.briefing_typ import briefing_typ
 from output.tokens.metrics import LEVELS as _STUFENBUCHSTABEN
 from services.trip_day import anchor_tz, display_tz, trip_local_now, trip_local_today
 from services.trip_selection import _gsm7_sicher
@@ -2829,6 +2828,8 @@ class TripCommandProcessor:
     def _report_reply_body(self, outcome: str, report_type: str) -> str:
         """Issue #1405 S1 (AC-22): eigener Klartext je Ergebnis; nur `sent`
         meldet einen Versand."""
+        # lokal wegen Zirkel-Import (#3658)
+        from output.renderers.briefing_typ import briefing_typ
         bekannt = ("sent", "no_stage", "no_weather", "no_channels", "channels_unreachable",
                    "already_in_progress", "invalid_preset")
         schluessel = outcome if outcome in bekannt else "fehler"
