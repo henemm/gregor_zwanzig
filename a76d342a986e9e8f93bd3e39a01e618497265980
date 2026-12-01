@@ -1,0 +1,61 @@
+{
+  "verified_commit": "a76d342a986e9e8f93bd3e39a01e618497265980",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/_design",
+      "evidence": "Staging a76d342, spec-run btn-feature-parity.spec.ts: Fall AC-7+AC-8 (disabled, opacity 1, --g-ink-3, Kontrast >=4,5) gruen, 9 passed DE und EN",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/_design",
+      "evidence": "Mutationsgegenprobe am echten app.css (opacity 0.5, --g-ink-2, helles ink-3) je rot, Adversary VERIFIED",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/_design",
+      "evidence": "btn-feature-parity und theme-bridge auf Staging a76d342 gruen (9+6 passed, DE und EN); beide in .github/ci_e2e_specs.txt, CI e2e gruen in PR #3662",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-01T11:52:27.982539+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: AC-1 bis AC-3 auf Staging a76d342 gemessen, DE und EN",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: AC-1 bis AC-3 auf Staging a76d342 gemessen, DE und EN",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-01T11:52:27.982539+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
