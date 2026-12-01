@@ -77,3 +77,9 @@ haben ein eigenes Tageskontingent (Free 0 · Standard 10 · Premium 15, Zähler 
 
 ### Open Questions
 Keine Produktfragen offen: Zahlen und Wortlaut-Richtung stehen im Issue (PO 2026-12-01).
+
+## TDD-RED-Stand (Commit 45fe84458)
+Rote Tests: tests/tdd/test_3653_sms_antwort_anzeige.py, tests/test_level_grenzen_drift.py (sms_antworten_*), internal/model/tier_katalog_drift_test.go (TestLevelGrenzenSmsAntwortenStimmen, Sollwerte smsAntwortenSoll), frontend/src/lib/i18n/__tests__/funktionen_seite.test.ts, frontend/src/routes/account/__tests__/sms_kontingent_anzeige.test.ts, tests/test_3653_doku_sms_eingang.py.
+In GREEN im selben Commit mitziehen: deutsch_unveraendert.test.ts (Schlüssel sms_antworten_zeile in NEU_IN_FOLGEPAKETEN; GEAENDERT['start.ankommt.kanaele'] neuer DE-Wortlaut), f4KatalogAnker.ts (Anker sms_antworten_zeile), tests/tdd/test_sms_daily_usage_anzeige.py::test_get_daily_usage_liefert_dict_schema_je_kanal (sms um reply_used/reply_limit).
+Texte zur Nummer ohne Ratschlag-Wörter (#3319 AC-7: nicht „sollte“, „am besten“, „Beachte“, „make sure“ …), z. B. „Die Nummer lässt sich als „Gregor Zwanzig“ speichern“.
+Python-Testlauf mit den CI-Socket-Flags (disable-socket plus allow-unix-socket), sonst scheitern TestClient-Endpunkttests.
