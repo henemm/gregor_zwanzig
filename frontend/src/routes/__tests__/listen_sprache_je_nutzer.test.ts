@@ -64,7 +64,7 @@ describe('AC-4: Deutsch byte-gleich zum Ist-Stand vor der Umstellung (Golden gol
 	}
 	test('Messaufbau: Golden enthaelt die deutschen Fliesstexte und Zaehler', () => {
 		const alle = Object.keys(FAELLE).map((f) => readFileSync(path.join(GOLDEN_DIR, `${f}.de.html`), 'utf-8')).join('');
-		for (const s of ['Nächster Versand', 'Live · Tag 2 von 3', '2 von 2 Trips', '1 Ort', '3 Etappen', 'Noch keine Vergleiche angelegt.'])
+		for (const s of ['Nächster Versand', 'Live · Tag 2 von 3', '2 von 2 Trips', '1 Ort', '3 Etappen', 'Noch keine Orte-Abos angelegt.'])
 			assert.ok(alle.includes(s), s);
 	});
 });

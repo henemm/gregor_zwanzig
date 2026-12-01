@@ -203,7 +203,7 @@ test.describe('DS-5: Leerzustände (frisches Konto ohne Trips und Vergleiche)', 
 				pruefeInk(await messeAnlegeKnoepfe(page, `Trip-Liste leer ${breite.width}`, 2), `Trip-Liste leer ${breite.width}`, fehler);
 				// Vergleichsliste leer: Kopf-Knopf.
 				await page.goto('/compare');
-				await expect(page.getByText('Noch keine Vergleiche angelegt.').first()).toBeAttached({ timeout: 15_000 });
+				await expect(page.getByText('Noch keine Orte-Abos angelegt.').first()).toBeAttached({ timeout: 15_000 });
 				pruefeInk(await messeAnlegeKnoepfe(page, `Vergleichsliste leer ${breite.width}`, 1), `Vergleichsliste leer ${breite.width}`, fehler);
 				// Startseite leer, BEIDE Zweige der EmptyKachel: Willkommen (neues Konto) und normaler
 				// Leerzustand (Willkommen ausgeblendet) — je Kopfleiste (2) + Kachel (2) Anlege-Knöpfe.

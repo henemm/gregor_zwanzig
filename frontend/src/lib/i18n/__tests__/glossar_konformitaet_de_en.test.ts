@@ -126,9 +126,13 @@ describe('#3639: Bereichsname „Orte“ in Anlegen, Menü, Liste, Startseite (G
 	const UMGESTELLT = [
 		'vergleich.anlegen.reiter', 'vergleich.anlegen.sperre_orte', 'vergleich.neu.neuer_vergleich', 'vergleich.neu.name',
 		'vergleich.orte.zum_vergleich', 'vergleich.orte.im_vergleich', 'listen.vergleiche.titel',
-		'nav.hauptmenue.vergleich', 'nav.unten.vergleich', 'onboarding.willkommen.neuer_vergleich'
+		'nav.hauptmenue.vergleich', 'nav.unten.vergleich', 'onboarding.willkommen.neuer_vergleich',
+		// Listen- und Archivtexte (AC-5)
+		'listen.vergleiche.eyebrow', 'listen.vergleiche.intro', 'listen.archiv.intro', 'listen.archiv.vergleiche',
+		'listen.typ.vergleich', 'listen.leer.vergleich', 'listen.leer.vergleich_suche', 'listen.zaehler.vergleiche',
+		'listen.dialog.vergleich_loeschen'
 	];
-	test('die zehn umgestellten Schlüssel nennen weder „Vergleich“ noch „comparison“ (de und en)', () => {
+	test('die neunzehn umgestellten Schlüssel nennen weder „Vergleich“ noch „comparison“ (de und en)', () => {
 		const alleDe: Katalog = Object.assign({}, ...BEREICHE.map((d) => lade('de', d)));
 		const alleEn: Katalog = Object.assign({}, ...BEREICHE.map((d) => lade('en', d)));
 		for (const k of UMGESTELLT) {
