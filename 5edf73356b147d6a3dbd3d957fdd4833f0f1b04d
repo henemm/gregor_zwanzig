@@ -1,0 +1,45 @@
+{
+  "verified_commit": "5edf73356b147d6a3dbd3d957fdd4833f0f1b04d",
+  "findings": [
+    {
+      "ac": "Staging-Mail DE",
+      "status": "PASS",
+      "url": "staging mail-pruefen beide de",
+      "evidence": "Trip-Briefing und Orts-Vergleich auf Staging 5edf733 echt zugestellt, Validatoren Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Staging-Mail EN",
+      "status": "PASS",
+      "url": "staging mail-pruefen beide en",
+      "evidence": "Trip-Briefing und Orts-Vergleich (Nutzer en) auf Staging 5edf733 zugestellt, Validatoren Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1..AC-7",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "Alarm-Stundenzeilen Roh/Einfach je Kanal, ohne Tabelle byte-identisch (Golden), Mandantentrennung, Vorschau/Test/Versand gleich, Trip unveraendert, SMS unveraendert: Kern-Tests gruen, CI 6/6 gruen, Adversary VERIFIED; Alarm-Ausloesung ueber Pruefzugang nicht verfuegbar",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-01T15:14:15.685428+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging 5edf733: Trip- und Orts-Mail DE/EN zugestellt und validiert; Alarm-ACs per Kerntests, CI gruen, Adversary VERIFIED",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging 5edf733: Trip- und Orts-Mail DE/EN zugestellt und validiert; Alarm-ACs per Kerntests, CI gruen, Adversary VERIFIED",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-01T15:14:15.685428+00:00"
+    }
+  }
+}
