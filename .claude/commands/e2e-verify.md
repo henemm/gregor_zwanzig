@@ -314,7 +314,8 @@ im Staging-Checkout und gibt nur Testnamen, Zähler und Fehlerklasse aus.
   (#2813), SKIPPED, Failure, Teardown-Error des Wächters #2226,
   fehlender Soll-Test oder veränderte Daten des zweiten Test-Nutzers). Kein Nachweis.
 - **Exit 2:** Umgebungsfehler (Checkout, `uv` oder `.env` fehlt, pytest startet nicht).
-  Kein Nachweis.
+  Kein Nachweis. Meldet es „anderer Telegram-Live-Lauf aktiv" (#3647), läuft schon ein
+  Nachweis auf demselben Staging-Checkout: warten, bis er endet, dann erneut starten.
 
 Ein SKIPPED Telegram-Live-Test zählt **nicht** als grün. Das
 `staging_gate.py --write-verdict`-Gate erzwingt das: berührt der committete Scope
