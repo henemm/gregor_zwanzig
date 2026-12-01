@@ -30,7 +30,7 @@ Hr T    W  G  R   TH   VS FZ
 12 12.0 22 32 0.2 none 15 2800
 </pre>
 ---
-Finish · 8.4–14.2 km · ↑850 m ↓250 m
+Destination · 8.4–14.2 km · ↑850 m ↓250 m
 <pre>
 Hr T    W  G  R   TH    VS FZ
 12 12.0 22 32 0.2 none  15 2800
