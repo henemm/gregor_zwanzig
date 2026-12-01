@@ -56,11 +56,32 @@
       "url": "Stalwart-Testpostfach",
       "evidence": "4 echt zugestellte Ortsvergleich-Radar-Mails (DE/EN, 1 und 2 Orte) bestehen alle Pruefungen inkl. P-4 Cooldown, Exit 0",
       "workflow": "fix-2902-radar-validator-ortsname"
+    },
+    {
+      "ac": "Telegram-Live",
+      "status": "PASS",
+      "url": "staging telegram live",
+      "evidence": "staging_telegram_live.py auf Staging 533c47f88 (enthaelt #3685 S3a, #3686 Zirkel-Import #3658, #3687): passed=10 skipped=0 failures=0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Mail-DE",
+      "status": "PASS",
+      "url": "staging mail",
+      "evidence": "staging_mail_pruefen.py --typ beide auf 533c47f88: Trip-Briefing und Orts-Vergleich zugestellt, Validatoren Exit 0 (Kern laedt, Zirkel-Import behoben)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Mail-EN",
+      "status": "PASS",
+      "url": "staging mail",
+      "evidence": "staging_mail_pruefen.py --typ beide --lang en auf 533c47f88: Trip und Vergleich an +en@ zugestellt, Validatoren Exit 0",
+      "workflow": "unknown"
     }
   ],
-  "verified_at": "2026-12-01T22:04:38.857967+00:00",
+  "verified_at": "2026-12-01T22:12:13.729489+00:00",
   "environment": "staging",
-  "staging_verdict": "VERIFIED: Ortsvergleich-Radar-Mails DE/EN (1 und 2 Orte) echt zugestellt, Radar-Waechter Exit 0; Trip-Radar unveraendert gruen",
+  "staging_verdict": "VERIFIED: Staging 533c47f88 (S3a #3260, Zirkel-Import #3658, #2902) \u2013 Telegram-Live 10/10, Trip+Vergleich DE/EN zugestellt, Validatoren Exit 0",
   "scope": "backend",
   "langs": [
     "de",
@@ -75,6 +96,15 @@
         "en"
       ],
       "at": "2026-12-01T22:04:38.857967+00:00"
+    },
+    "unknown": {
+      "verdict": "VERIFIED: Staging 533c47f88 (S3a #3260, Zirkel-Import #3658, #2902) \u2013 Telegram-Live 10/10, Trip+Vergleich DE/EN zugestellt, Validatoren Exit 0",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-01T22:12:13.729489+00:00"
     }
   }
 }
