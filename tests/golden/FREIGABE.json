@@ -1362,10 +1362,11 @@
    "beleg": "#1996"
   },
   "telegram_briefing/briefing_normalstil.en.txt": {
-   "sha256": "12705941f5f9da86b6f1f5f7461c01ea1f937503b283087c156058a49e5ac518",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "5e340f5cdc730509f513ff2c03e21b8b2608a34b88f727036566a58d69a34a1d",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3590",
+   "notiz": "EN-Telegram Etappentabelle: Finish->Destination wie Warnung/Mail (Issue-Soll #3590, Spec fix-3590-ziel-wort-en AC-1/2); DE byte-gleich"
   },
   "text_report/stubaier-skitour-evening.txt": {
    "sha256": "e238c9e36080a3d0043ad06b7abd492d8bd795480ba9a2d5ff0c0ff67f12cf9b",
@@ -1374,17 +1375,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.email_html.html": {
-   "sha256": "2f3703cab0699835cef0f697eaa072293f99a5d37657f09713e6e86b552ac9d7",
+   "sha256": "569f90e11c130867e71d09fdc36934f76b7f9daa1c55db5dad6bfacccb75bdd2",
    "art": "fachlich",
    "datum": "2026-11-30",
-   "beleg": "#3576"
+   "beleg": "#2799",
+   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.email_text.txt": {
-   "sha256": "afa0d3813c7c2b130e99bdfcb9b0a6b5bdf3fcd0bfbd836d0f775a4bdebc71b0",
+   "sha256": "ba1207a35c8a3ca435a4d2225c3bdf331175ba11e13e361b9ce5c91647627605",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-11-30",
+   "beleg": "#2799",
+   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.premium_sms.txt": {
    "sha256": "cc35d39c0a075369e84bc4a7de8786b3a8e0c143e99e9ed0c54a4d16cfb7565a",
@@ -1448,17 +1450,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.email_html.html": {
-   "sha256": "2d900f6e410cfd96bd67cb32f490ef5a4b00244d805112038c6d2835b28ed28e",
+   "sha256": "c7ccc85d40918c37f66da313a303f335b2c90c9258688c49628170fa67c59f9e",
    "art": "fachlich",
    "datum": "2026-11-30",
-   "beleg": "#3576"
+   "beleg": "#2799",
+   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.email_text.txt": {
-   "sha256": "c8091315a860eef221cce1d77cd79377c12b107a5e7d40b7db257dda98eb4ec5",
+   "sha256": "9493232b5889487cc99a417d3629c5803d9bc5c751ba36af12a2cb397fd842d7",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-11-30",
+   "beleg": "#2799",
+   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1485,17 +1488,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.email_html.html": {
-   "sha256": "78b7ed64100ca8c2260931cf11cfc18bb238b3ba23eab5701ab029b5581d2650",
+   "sha256": "409c82d354d04487e0f3d8f260aeef466ed54b5953b096813b73352841524cbc",
    "art": "fachlich",
    "datum": "2026-11-30",
-   "beleg": "#3576"
+   "beleg": "#2799",
+   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.email_text.txt": {
-   "sha256": "6b3a4cebbd04515df918537b854ef287171f7388441576108b44493c03cbfbe7",
+   "sha256": "6526a27cc54acc0ff03eaba62e4302f352a491dc90dd34082b91658a68313b0f",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-11-30",
+   "beleg": "#2799",
+   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1522,17 +1526,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.email_html.html": {
-   "sha256": "f57de625637851ec3d8b2cff3e87194a905f334891339726c66e817479ed88d8",
+   "sha256": "58d1cab5c2a647b105a6d99c2e2807197a4272f2db67684a57b5964d2ec79835",
    "art": "fachlich",
    "datum": "2026-11-30",
-   "beleg": "#3576"
+   "beleg": "#2799",
+   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.email_text.txt": {
-   "sha256": "b172c3804cd7f3f405c1ed580bd66be32954e7bb0a87be32f82b1a9b29faf54f",
+   "sha256": "eee2aa5c11b5d3765643d1125171763faa38a7f698423ae829ad90b53ebcc234",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-11-30",
+   "beleg": "#2799",
+   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1559,17 +1564,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.email_html.html": {
-   "sha256": "5eaab56da95b23f580850090f2a208871a5db7e251eb22a2e56115153fe6aaf3",
+   "sha256": "890cc75ad514ecffa9dbae27588cdd574a9017aad0883c43e53ebdbd43b249a7",
    "art": "fachlich",
    "datum": "2026-11-30",
-   "beleg": "#3576"
+   "beleg": "#2799",
+   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.email_text.txt": {
-   "sha256": "4fb041f0bc9c2090905fbc5f128422f84fd1f22763f9ec3755e046a1bd01a5c4",
+   "sha256": "0e364f9abebbb446893b30db1b0528894be9ed947d44525c1a253b7785e465f0",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-11-30",
+   "beleg": "#2799",
+   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1596,17 +1602,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.email_html.html": {
-   "sha256": "00108f98c877d66c9858485b562bc6c243c025f340bdc0b10efd2215f4d8797d",
+   "sha256": "42e83f77e5e73d48786fcce33b6b748629a8a72251d3065a13d53ad53bda67ba",
    "art": "fachlich",
    "datum": "2026-11-30",
-   "beleg": "#3576"
+   "beleg": "#2799",
+   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.email_text.txt": {
-   "sha256": "5e45c38427f9d5192a0b1ed88dd8136037e2f51596613947dd6472e4cbed3908",
+   "sha256": "04427286efd26fec68c4ce1c01a41cd3afb79c2a975828ad6078051bab14fddc",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-11-30",
+   "beleg": "#2799",
+   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.sms.txt": {
    "sha256": "5a607e9129e8998eca2827575671651b7d9e37a4b266ee34f1e3dd1fe0ecc40f",
@@ -1657,17 +1664,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_evening_langform.email_html.html": {
-   "sha256": "2d900f6e410cfd96bd67cb32f490ef5a4b00244d805112038c6d2835b28ed28e",
+   "sha256": "c7ccc85d40918c37f66da313a303f335b2c90c9258688c49628170fa67c59f9e",
    "art": "fachlich",
    "datum": "2026-11-30",
-   "beleg": "#3576"
+   "beleg": "#2799",
+   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
   },
   "trip_briefing_aufbau/versand_evening_langform.email_text.txt": {
-   "sha256": "c8091315a860eef221cce1d77cd79377c12b107a5e7d40b7db257dda98eb4ec5",
+   "sha256": "9493232b5889487cc99a417d3629c5803d9bc5c751ba36af12a2cb397fd842d7",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-11-30",
+   "beleg": "#2799",
+   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
   },
   "trip_briefing_aufbau/versand_evening_langform.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1694,17 +1702,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.email_html.html": {
-   "sha256": "ce11e607ad8a983b83ff7495e7dbe9d46d68b67d71f4d8c73d6c06ad6191d227",
+   "sha256": "9d7e0c9713b72374dd4fa65f6eee79a81d247a27b9ca30f5c00dd990a9ddcc7c",
    "art": "fachlich",
    "datum": "2026-11-30",
-   "beleg": "#3576"
+   "beleg": "#2799",
+   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.email_text.txt": {
-   "sha256": "116a9ffa8c46157fd158f7117956ffe2982c870197383007c7ff46c71cc23fc0",
+   "sha256": "01fb59a360646c8c071aa18fd1fabe43d13a09a2affe5ead9cf7cceac794224d",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-11-30",
+   "beleg": "#2799",
+   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.premium_sms.txt": {
    "sha256": "2e64010024c6879599fac10b4686aac4af65175ff01ef95bb2ce5019f1ff24ed",
@@ -1829,17 +1838,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/vorschau_evening.email_html.html": {
-   "sha256": "a7b8c0454ae0db54493afbb0568ef3c103cc2d2315a717ccb784525b87dc9c9e",
+   "sha256": "937a3c661fff3d4caef9fb321772043a9da9279d1aca1ab346d57a5beed7307e",
    "art": "fachlich",
    "datum": "2026-11-30",
-   "beleg": "#3576"
+   "beleg": "#2799",
+   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
   },
   "trip_briefing_aufbau/vorschau_evening.email_text.txt": {
-   "sha256": "d2c01959d16d9bd2b1d6336e3249d3ed7e5bbf1189e7aceb39e5da6a1f180a96",
+   "sha256": "67be3cdc19e471a3e7fb3739dcac1b999a8b78feef6d8d6cad177f15a9ef6fd7",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-11-30",
+   "beleg": "#2799",
+   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
   },
   "trip_briefing_aufbau/vorschau_evening.sms.txt": {
    "sha256": "5a607e9129e8998eca2827575671651b7d9e37a4b266ee34f1e3dd1fe0ecc40f",

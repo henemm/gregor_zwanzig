@@ -54,6 +54,7 @@
   "mail.pille.nullgradlinie": "0°-Linie {wert} m · Max {zeit}",
   "mail.pille.taupunkt": "Taupunkt min {wert}°C ({zeit})",
   "mail.pille.sonne": "Sonne {wert}h",
+  "mail.pille.nacht": "Nacht {wert}°",
   "mail.pille.wind_ereignis": "{label} >{schwelle} km/h ab {ab} · max {spitze} ({um})",
   "mail.pille.wind_ereignis_unten": "{label} <{schwelle} km/h ab {ab} · min {spitze} ({um})",
   "mail.pille.regen_ab": "Regen ab {ab} · {summe} mm",

@@ -49,8 +49,9 @@ _HEUTIGE_LESER = (
 )
 # Vorlagen-Zeilen ohne heutigen Leser (Spec §2): dürfen in S1 nichts färben.
 # #2799 S7a2: dewpoint, cloud_total, cloud_low, sunshine sind seither aktiviert.
+# #2799 S7a3b: temperature_night ist seither aktiviert.
 _OHNE_LESER = (
-    "temperature_night", "freezing_level", "snowfall_limit",
+    "freezing_level", "snowfall_limit",
 )
 
 

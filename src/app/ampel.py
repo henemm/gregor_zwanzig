@@ -295,6 +295,9 @@ AMPEL_LESER = frozenset({
     "cloud_total", "cloud_low", "dewpoint", "sunshine",
     # Issue #2799 S7a3a: Schneehoehe, ohne Bestandsausnahme.
     "snow_depth",
+    # Issue #2799 S7a3b: Nacht-Tiefsttemperatur (nur Tageswert-Pille im
+    # Abendbriefing), ohne Bestandsausnahme.
+    "temperature_night",
 })
 
 

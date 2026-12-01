@@ -191,7 +191,9 @@ def _art(feld: AmpelFeld, ab: int, ref: tuple, neu: tuple) -> Optional[str]:
     if rang_ref >= ab and rang_neu < ab:
         return "entwarnung"
     if rang_neu == rang_ref >= ab and feld.sprung is not None:
-        schlechter = wert_neu - wert_ref if feld.seite == "oben" else wert_ref - wert_neu
+        # #2868: Stufen-Groessen (Seite "stufe") wie "oben": hoeher = schlechter.
+        hoeher_schlechter = feld.seite in ("oben", "stufe")
+        schlechter = wert_neu - wert_ref if hoeher_schlechter else wert_ref - wert_neu
         if schlechter >= feld.sprung:
             return "sprung"
     return None

@@ -8,6 +8,7 @@ E1: 15°C, gef. -3 – 13°C, Wolken 57%, starker Regen, mäßiger Wind 35 km/h,
 
 ━━ Metriken-Überblick ━━
   15°C · Max 08:00
+  Nacht 15°
   gef. 13.0°C · Max 08:00
   Wind >30 km/h ab 04:00 · max 35 (04:00)
   Böen >30 km/h ab 04:00 · max 55 (04:00)

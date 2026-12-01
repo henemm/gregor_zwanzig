@@ -1,0 +1,121 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.6.0
+rootdir: /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/elegant-roaming-donut
+configfile: pyproject.toml
+plugins: socket-0.8.0, xdist-3.8.0, timeout-2.4.0, anyio-4.14.2
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+collected 10 items
+
+tests/tdd/test_feat_3260_s2c_uv_alarm_orte.py F.F.....FF                 [100%]
+
+=================================== FAILURES ===================================
+______________ test_ac1_uv_gruen_auf_gelb_alarmiert_alle_kanaele _______________
+
+rig = KanalRig(modus={'email': 'ok', 'telegram': 'ok', 'sms': 'ok', 'premium_sms': 'ok'}, versuche={}, angenommen={})
+
+    def test_ac1_uv_gruen_auf_gelb_alarmiert_alle_kanaele(rig):
+        """AC-1: GIVEN ein Orts-Vergleich mit UV-Index in der Grundauswahl und
+        „Alarm ab Gelb", Alarm-Kanaele E-Mail, Telegram, SMS, Premium-SMS / WHEN
+        der UV-Index gegenueber dem Anker von 1 (gruen) auf 4 (gelb) steigt /
+        THEN kommt an jedem der vier Kanaele der Alarm an, genau ein Alarm-Eintrag
+        im Protokoll."""
+        uid = _uid("ac1")
+        try:
+            _rig_vergleich(uid, alarm_ab={"uv_index": "yellow"}, anker=_UV_ALT,
+                           auswahl=["uv_index_max", "gust_max_kmh"])
+            _rig_lauf(rig, uid, _UV_NEU)
+            for kanal in KANAELE:
+>               assert rig.anzahl_angenommen(kanal) >= 1, (
+                    f"AC-1: UV-Alarm nicht an {kanal} zugestellt: {rig!r}")
+E                   AssertionError: AC-1: UV-Alarm nicht an email zugestellt: KanalRig(modus={'email': 'ok', 'telegram': 'ok', 'sms': 'ok', 'premium_sms': 'ok'}, versuche={}, angenommen={})
+E                   assert 0 >= 1
+E                    +  where 0 = anzahl_angenommen('email')
+E                    +    where anzahl_angenommen = KanalRig(modus={'email': 'ok', 'telegram': 'ok', 'sms': 'ok', 'premium_sms': 'ok'}, versuche={}, angenommen={}).anzahl_angenommen
+
+tests/tdd/test_feat_3260_s2c_uv_alarm_orte.py:174: AssertionError
+__________________ test_ac1_uv_alarm_nennt_den_stufenwechsel ___________________
+
+    def test_ac1_uv_alarm_nennt_den_stufenwechsel():
+        """AC-1 (Inhalt, wie beim Trip): die zugestellte Meldung nennt den
+        UV-Stufenwechsel von gruen auf gelb."""
+        uid = _uid("ac1-text")
+        try:
+            _vergleich(uid, alarm_ab={"uv_index": "yellow"}, anker=_UV_ALT,
+                       auswahl=["uv_index_max", "gust_max_kmh"])
+            mails = _lauf(uid, _UV_NEU)
+>           assert mails, "AC-1: UV gruen -> gelb muss bei Orten alarmieren."
+E           AssertionError: AC-1: UV gruen -> gelb muss bei Orten alarmieren.
+E           assert []
+
+tests/tdd/test_feat_3260_s2c_uv_alarm_orte.py:205: AssertionError
+_______________ test_ac6_neue_ampel_alarmgroesse_wirkt_fuer_orte _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x111c573e0>
+
+    def test_ac6_neue_ampel_alarmgroesse_wirkt_fuer_orte(monkeypatch):
+        """AC-6: GIVEN eine zusaetzliche Ampel-Alarmgroesse in ``AMPEL_FELDER``
+        (Testkopie ueber die Engine-Naht: Bewoelkung ``cloud_total`` auf
+        ``cloud_avg_pct``, Aktivierung ueber den Katalog-Eintrag wie UV) und die
+        Groesse in der Grundauswahl / WHEN die Bewoelkung von 10 % (gruen) auf
+        70 % (gelb) steigt / THEN alarmiert der Orts-Vergleich -- ohne Eintrag in
+        einer eigenen Orte-Liste."""
+        from services import ampel_alarm
+    
+        extra = ampel_alarm.AmpelFeld("cloud_total", "cloud_avg_pct", "oben", None, None, 0.0)
+        monkeypatch.setattr(ampel_alarm, "AMPEL_FELDER", ampel_alarm.AMPEL_FELDER + (extra,))
+        uid = _uid("ac6")
+        try:
+            _vergleich(uid, alarm_ab={"cloud_total": "yellow"}, anker={"cloud_avg_pct": 10},
+                       auswahl=["cloud_avg_pct"])
+            mails = _lauf(uid, {"cloud_avg_pct": 70})
+>           assert mails, "AC-6: neue Ampel-Alarmgroesse muss ohne weitere Datei fuer Orte wirken."
+E           AssertionError: AC-6: neue Ampel-Alarmgroesse muss ohne weitere Datei fuer Orte wirken.
+E           assert []
+
+tests/tdd/test_feat_3260_s2c_uv_alarm_orte.py:312: AssertionError
+____________________ test_ac7_uv_alarm_von_a_erreicht_nur_a ____________________
+
+rig = KanalRig(modus={'email': 'ok', 'telegram': 'ok', 'sms': 'ok', 'premium_sms': 'ok'}, versuche={}, angenommen={})
+
+    def test_ac7_uv_alarm_von_a_erreicht_nur_a(rig):
+        """AC-7: GIVEN zwei Nutzer A und B mit je einem Orts-Vergleich mit
+        UV-Alarm (eigene Mail-Ausgaenge) / WHEN bei A der UV-Index von gruen auf
+        gelb steigt / THEN geht der Alarm nur an A; B erhaelt nichts und sein
+        Datenbestand bleibt byte-gleich."""
+        a, b = _uid("ac7-a"), _uid("ac7-b")
+        try:
+            for uid in (a, b):
+                _rig_vergleich(uid, alarm_ab={"uv_index": "yellow"}, anker=_UV_ALT,
+                               auswahl=["uv_index_max", "gust_max_kmh"])
+            vorher_b = (_dateistand(get_data_dir(b)), _dateistand(compare_data_root() / b))
+            _rig_lauf(rig, a, _UV_NEU, smtp_host="smtp-a.rig-1405.test")
+            hosts = [e["host"] for e in rig.angenommen["email"]]
+>           assert hosts == ["smtp-a.rig-1405.test"], f"AC-7: Mail-Zustellung falsch: {rig!r}"
+E           AssertionError: AC-7: Mail-Zustellung falsch: KanalRig(modus={'email': 'ok', 'telegram': 'ok', 'sms': 'ok', 'premium_sms': 'ok'}, versuche={}, angenommen={})
+E           assert [] == ['smtp-a.rig-1405.test']
+E             
+E             Right contains one more item: 'smtp-a.rig-1405.test'
+E             Use -v to get more diff
+
+tests/tdd/test_feat_3260_s2c_uv_alarm_orte.py:337: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/elegant-roaming-donut/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/elegant-roaming-donut/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_feat_3260_s2c_uv_alarm_orte.py::test_ac1_uv_gruen_auf_gelb_alarmiert_alle_kanaele
+FAILED tests/tdd/test_feat_3260_s2c_uv_alarm_orte.py::test_ac1_uv_alarm_nennt_den_stufenwechsel
+FAILED tests/tdd/test_feat_3260_s2c_uv_alarm_orte.py::test_ac6_neue_ampel_alarmgroesse_wirkt_fuer_orte
+FAILED tests/tdd/test_feat_3260_s2c_uv_alarm_orte.py::test_ac7_uv_alarm_von_a_erreicht_nur_a
+=================== 4 failed, 6 passed, 2 warnings in 1.92s ====================
