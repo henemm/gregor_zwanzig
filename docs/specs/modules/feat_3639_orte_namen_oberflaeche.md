@@ -41,7 +41,7 @@ Mail, Telegram und SMS nennen den Bereich seit #3122 „Orte“. Anlege-Assisten
 
 ## Scope
 
-**In:** die zehn Schlüssel oben. **Out:** Hilfe- und Erklärtexte mit „Ortsvergleich“ (z. B. `hilfe.*`), Fachwörter wie „Vortag-Vergleich“; sie werden im Issue als Rest gelistet.
+**In:** die zehn Schlüssel oben plus die Listen- und Archivtexte (`listen.vergleiche.eyebrow`, `.intro`, `listen.archiv.intro`, `.vergleiche`, `listen.typ.vergleich`, `listen.leer.vergleich`, `.vergleich_suche`, `listen.zaehler.vergleiche`, `listen.dialog.vergleich_loeschen`; Haupt-Sitzung 2026-12-01, ADR-0124 Nr. 10). **Out:** Hilfe- und Erklärtexte mit „Ortsvergleich“ (z. B. `hilfe.*`), Fachwörter wie „Vortag-Vergleich“; sie werden im Issue als Rest gelistet.
 
 ## Dependencies
 
@@ -66,6 +66,15 @@ Neue Werte (DE / EN):
 | `nav.hauptmenue.vergleich` | Orte | Locations |
 | `nav.unten.vergleich` | Orte | Locations |
 | `onboarding.willkommen.neuer_vergleich` | + Neues Orte-Abo | + New locations subscription |
+| `listen.vergleiche.eyebrow` | Workspace · Orte | Workspace · Locations |
+| `listen.vergleiche.intro` | … Einmal eingerichtet, läuft jedes Orte-Abo, bis du es stoppst. (Rest unverändert) | … Once set up, each locations subscription runs until you stop it. (rest unchanged) |
+| `listen.archiv.intro` | Abgelegte Trips und Orte-Abos. … (Rest unverändert) | Stored trips and locations subscriptions. … (rest unchanged) |
+| `listen.archiv.vergleiche` | Orte | Locations |
+| `listen.typ.vergleich` | Orte | Locations |
+| `listen.leer.vergleich` | Noch keine Orte-Abos angelegt. | No locations subscriptions yet. |
+| `listen.leer.vergleich_suche` | Keine Orte-Abos für »{suche}« gefunden. | No locations subscriptions found for »{suche}«. |
+| `listen.zaehler.vergleiche` | {gefiltert} von {gesamt} Orte-Abos | {gefiltert} of {gesamt} locations subscriptions |
+| `listen.dialog.vergleich_loeschen` | Orte-Abo löschen? | Delete locations subscription? |
 
 Glossar: Zeile „Ortsvergleich“ und Absatz „Nur die Oberfläche … trägt den alten Namen noch“ auf den neuen Stand (Anlegen, Menü, Liste umgestellt; Rest Hilfetexte). Bestands-Tests, Katalog-Anker, Goldens und E2E-Texte sinngemäß nachziehen; Glossar-Konformitätstest so anpassen, dass er die neue Regel prüft (kein „Vergleich“ als Bereichsname in diesen Schlüsseln).
 
@@ -84,6 +93,7 @@ Neue Datei `frontend/src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.t
 - `ac2_anlegen_gerendert` – `CompareNewEditor` (DE/EN) enthält „Neues Orte-Abo“, Reiter „Name“, „Ausgewählt ·“, „Hinzufügen“, Brotkrumen „Orte“; kein „Vergleich“/„comparison“ im sichtbaren Text.
 - `ac2_liste_und_hub_gerendert` – Orte-Liste (`routes/compare/+page.svelte`, SSR mit leerer Liste) zeigt die Überschrift „Orte“/„Locations“; `HubKopf` mit `context="vergleich"` zeigt als Elternteil der Brotkrumen „Orte“/„Locations“.
 - `ac1_menue_gerendert` – Hauptmenü- und Handy-Leisten-Komponente (SSR) zeigen den Menüpunkt „Orte“/„Locations“.
+- `ac5_liste_texte` – Orte-Liste (leer, mit Suche ohne Treffer) und Archiv (SSR) zeigen die neuen Texte; die neun Schlüssel tragen in DE/EN kein „Vergleich“/„comparison“.
 - `ac4_startseite` – Willkommen-Karte der Startseite zeigt „+ Neues Orte-Abo“/„+ New locations subscription“.
 
 ## Acceptance Criteria
@@ -91,11 +101,13 @@ Neue Datei `frontend/src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.t
 - **AC-1:** Given die deutsche bzw. englische Oberfläche, When der Nutzer das Hauptmenü oder die Handy-Leiste sieht, Then heißt der Menüpunkt „Orte“ bzw. „Locations“.
 - **AC-2:** Given die Liste der Orte-Abos, When sie geöffnet wird, Then lautet die Überschrift „Orte“ bzw. „Locations“, ebenso der Elternteil der Brotkrumen im Hub und im Anlegen.
 - **AC-3:** Given der Anlege-Assistent der Orte, When er geöffnet wird, Then stehen dort „Neues Orte-Abo“, der erste Reiter „Name“ mit Sperrhinweis „erst Namen vergeben“, der Spaltenkopf „Ausgewählt · n“ und der Knopf „＋ Hinzufügen“ (EN „New locations subscription“, „Name“, „enter a name first“, „Selected · n“, „＋ Add“); im sichtbaren Text des Anlege-Assistenten steht nirgends „Vergleich“ oder „comparison“ (Hilfe- und Erklärtexte außerhalb des Assistenten sind nicht Teil dieser Scheibe).
+- **AC-5:** Given die Orte-Liste bzw. das Archiv in DE oder EN, When sie leer, gefiltert oder mit Löschen-Rückfrage erscheint, Then nennen Kopfzeile, Einleitung, Leertext, Zähler, Typ-Spalte, Archiv-Reiter und Löschen-Rückfrage den Bereich „Orte“ bzw. das „Orte-Abo“ (EN „Locations“/„locations subscription“), nirgends „Vergleich“ oder „comparison“.
+
 - **AC-4:** Given die Startseite mit Willkommen-Karte, When der Anlege-Knopf der Orte erscheint, Then lautet er „+ Neues Orte-Abo“ bzw. „+ New locations subscription“.
 
 ## Definition of Done
 
-- [ ] AC-1 bis AC-4 durch den neuen Test belegt, vorher rot
+- [ ] AC-1 bis AC-5 durch den neuen Test belegt, vorher rot
 - [ ] Glossar `docs/reference/i18n_glossar.md` nachgezogen (Zeile „Ortsvergleich“, Absatz Bereichsname): Anlegen, Menü, Liste umgestellt, Rest Hilfetexte im Issue gelistet
 - [ ] Bestands-Tests, Goldens (Freigabe fachlich durch PO) und E2E-Texte nachgezogen, Frontend-Suite grün
 - [ ] Adversary VERIFIED mit Mutations-Gegenprobe
@@ -103,4 +115,5 @@ Neue Datei `frontend/src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.t
 
 ## Changelog
 
+- 2026-12-01: Umfang um Listen-/Archivtexte erweitert (AC-5), Auftrag Haupt-Sitzung.
 - 2026-12-01: Erstfassung (Cloud-Sitzung, Epic #2791 S6).
