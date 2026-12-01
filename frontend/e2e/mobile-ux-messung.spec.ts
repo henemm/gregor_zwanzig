@@ -444,7 +444,7 @@ async function hoehe(loc: Locator, wo: string): Promise<number> {
 	return Math.round(h * 100) / 100;
 }
 
-test('AC-14: „+ Neuer Trip", „+ Neuer Vergleich", „Im Editor öffnen →", „Ort hinzufügen", Laufzeit-Knopf ≥ 36 px hoch (3 Profile)', async ({ page }) => {
+test('AC-14: „+ Neuer Trip", „+ Neues Orte-Abo", „Im Editor öffnen →", „Ort hinzufügen", Laufzeit-Knopf ≥ 36 px hoch (3 Profile)', async ({ page }) => {
 	test.setTimeout(180_000);
 	const tripId = await seedTrip(page);
 	const cmpId = await seedVergleich(page);

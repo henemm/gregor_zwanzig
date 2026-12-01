@@ -42,13 +42,13 @@ describe('AC-5: Navigation ueber das echte Layout (data.lang)', () => {
 
 	test('Sidebar: Hauptmenue englisch, exakte Labels', () => {
 		const sb = teilbaum(en(), 'desktop-sidebar')!;
-		assert.deepEqual(texte(sb, /<span style="flex: 1;">([^<]*)<\/span>/g), ['Home', 'My trips', 'Location comparison', 'Archive', 'Help', 'Admin']);
+		assert.deepEqual(texte(sb, /<span style="flex: 1;">([^<]*)<\/span>/g), ['Home', 'My trips', 'Locations', 'Archive', 'Help', 'Admin']);
 	});
 
 	test('untere Leiste: Labels exakt, Konto-Kreis aria-label „Account"', () => {
 		const h = en();
 		const leiste = teilbaum(h, 'bottom-nav')!;
-		assert.deepEqual(texte(leiste, /<span class="bottom-nav__label[^"]*">([^<]*)<\/span>/g), ['Overview', 'Trips', 'Comparison', 'Archive']);
+		assert.deepEqual(texte(leiste, /<span class="bottom-nav__label[^"]*">([^<]*)<\/span>/g), ['Overview', 'Trips', 'Locations', 'Archive']);
 		assert.match(teilbaum(h, 'konto-kreis')!, /aria-label="Account"/);
 	});
 
@@ -97,8 +97,8 @@ describe('AC-5: Navigation ueber das echte Layout (data.lang)', () => {
 	test('Deutsch bleibt: Startseite, Übersicht, Kanäle & Empfänger, aria-label „Konto"', () => {
 		en();
 		const h = navRendern(layoutDaten('de'));
-		assert.deepEqual(texte(teilbaum(h, 'desktop-sidebar')!, /<span style="flex: 1;">([^<]*)<\/span>/g), ['Startseite', 'Meine Trips', 'Orts-Vergleich', 'Archiv', 'Hilfe', 'Admin']);
-		assert.deepEqual(texte(teilbaum(h, 'bottom-nav')!, /<span class="bottom-nav__label[^"]*">([^<]*)<\/span>/g), ['Übersicht', 'Trips', 'Vergleich', 'Archiv']);
+		assert.deepEqual(texte(teilbaum(h, 'desktop-sidebar')!, /<span style="flex: 1;">([^<]*)<\/span>/g), ['Startseite', 'Meine Trips', 'Orte', 'Archiv', 'Hilfe', 'Admin']);
+		assert.deepEqual(texte(teilbaum(h, 'bottom-nav')!, /<span class="bottom-nav__label[^"]*">([^<]*)<\/span>/g), ['Übersicht', 'Trips', 'Orte', 'Archiv']);
 		assert.match(teilbaum(h, 'konto-kreis')!, /aria-label="Konto"/);
 	});
 });

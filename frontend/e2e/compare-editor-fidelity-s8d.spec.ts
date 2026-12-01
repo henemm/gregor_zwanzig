@@ -77,7 +77,7 @@ test.describe('Issue #1256 S8d (AC-6/AC-7): mobiler Orte-Tab dense-Stack', () =>
 		await page.getByTestId('compare-editor-name-mobile').fill(`E2E S8d Editor ${suffix}`);
 		await page.locator('[data-testid="cm-mobile-tab-orte"]:visible').click();
 
-		await expect(page.locator('.cm-mobile').getByText('Im Vergleich ·')).toBeVisible();
+		await expect(page.locator('.cm-mobile').getByText('Ausgewählt ·')).toBeVisible();
 		// Step2Orte wird als GETRENNTE Instanz sowohl im .cm-desktop- als auch im
 		// .cm-mobile-Zweig gemountet (CSS-only Switch, beide Zweige im DOM) —
 		// compare-step2-counter existiert daher doppelt. Seit Epic #1301 F3

@@ -6,7 +6,7 @@
 	"listen.trips.intro": "All active, planned and completed multi-day trips. For each trip you can adjust alerts or send a briefing right away.",
 	"listen.trips.intro_mobil": "Multi-day trips with briefings per stage — in the morning for today, in the evening for tomorrow.",
 	"listen.vergleiche.eyebrow": "Workspace · Location comparisons",
-	"listen.vergleiche.titel": "Location comparisons",
+	"listen.vergleiche.titel": "Locations",
 	"listen.vergleiche.intro": "Standing monitors: the same locations in view. Briefings as for a trip — morning briefing for today, evening briefing for tomorrow, at the time you choose. Values side by side, without ranking. Once set up, each comparison runs until you stop it.",
 	"listen.vergleiche.intro_mobil": "Standing monitors: the same locations in view. Briefings as for a trip — in the morning for today, in the evening for tomorrow. Without ranking — runs until you stop it.",
 	"listen.vergleiche.ohne_namen": "(no name)",

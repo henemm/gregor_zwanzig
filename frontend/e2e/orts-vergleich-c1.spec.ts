@@ -6,9 +6,9 @@ test.describe('F76 Phase C1: Orts-Vergleich Master-Detail', () => {
 		await login(page);
 	});
 
-	test('page title is "Orts-Vergleich"', async ({ page }) => {
+	test('page title is "Orte"', async ({ page }) => {
 		await page.goto('/compare');
-		await expect(page.getByRole('heading', { name: 'Orts-Vergleich' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Orte', exact: true })).toBeVisible();
 	});
 
 	test('has a sidebar with "Meine Orte" heading on desktop', async ({ page }) => {

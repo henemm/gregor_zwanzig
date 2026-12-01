@@ -713,6 +713,8 @@ test('AC-5: das Golden enthaelt die 112 Bestandsschluessel', () => {
  * und Alarme; seit S3a gibt es nur Uebersicht · Etappen/Orte · Wetter · Zustellung.
  */
 const GEAENDERT: Record<string, string> = {
+	// #3639 (S6c, ADR-0124 Nr. 10): Anlege-Knopf der Startseite nennt den Bereich „Orte“ statt „Vergleich“.
+	'onboarding.willkommen.neuer_vergleich': '+ Neues Orte-Abo',
 	'telegram_kurzstil.hinweis_aktiv':
 		'Telegram bekommt denselben kurzen Ein-Zeilen-Text wie SMS, ohne Knöpfe. Inhalt und Werte folgen der SMS-Auswahl im Reiter Zustellung; die Telegram-Auswahl gilt nur für das ausführliche Telegram.',
 	'hilfe.briefing.abends':

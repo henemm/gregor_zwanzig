@@ -75,7 +75,7 @@ describe('AC-3 Anlege-Assistent (echter CompareNewEditor)', () => {
 			],
 			stateOverride: { activeTab, isMobileViewport: false, name: '', pickedIds: ['loc-a', 'loc-b'] }
 		});
-		return sichtbarerText(html);
+		return { text: sichtbarerText(html), html };
 	};
 
 	for (const [lang, neu, reiter, sperre, orte, ausgewaehlt] of [
@@ -83,13 +83,14 @@ describe('AC-3 Anlege-Assistent (echter CompareNewEditor)', () => {
 		['en', 'New locations subscription', 'Name', 'enter a name first', 'Locations', 'Selected · 2']
 	] as const) {
 		test(`ac2_anlegen_gerendert (${lang}): Eyebrow, Reiter, Sperrhinweis, Spaltenkopf, Brotkrumen, kein „Vergleich“`, async () => {
-			const t = await editor(lang, 'vergleich');
+			const { text: t, html: rohHtml } = await editor(lang, 'vergleich');
 			assert.ok(t.includes(neu), `„${neu}“ fehlt: ${t.slice(0, 400)}`);
 			assert.ok(t.includes(reiter), `Reiter „${reiter}“ fehlt`);
-			assert.ok(t.includes(sperre), `Sperrhinweis „${sperre}“ fehlt: ${t.slice(0, 400)}`);
+			// Der Sperrhinweis steht im title der gesperrten Reiter (AnlegeReiter.svelte), nicht im Fliesstext.
+			assert.ok(rohHtml.includes(sperre), `Sperrhinweis „${sperre}“ fehlt im Reiter-Titel`);
 			assert.ok(t.includes(orte), `Brotkrumen-Elternteil „${orte}“ fehlt`);
 			assert.doesNotMatch(t, ALT, `alter Bereichsname im sichtbaren Text: ${alterTreffer(t)}`);
-			const o = await editor(lang, 'orte');
+			const { text: o } = await editor(lang, 'orte');
 			assert.ok(o.includes(ausgewaehlt), `Spaltenkopf „${ausgewaehlt}“ fehlt: ${o.slice(0, 400)}`);
 			assert.doesNotMatch(o, ALT, `alter Bereichsname im Orte-Schritt: ${alterTreffer(o)}`);
 		});

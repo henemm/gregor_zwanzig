@@ -120,6 +120,28 @@ describe('AC-3: Produktbegriffe erscheinen im Englischen in der Glossar-Form', (
 	});
 });
 
+describe('#3639: Bereichsname „Orte“ in Anlegen, Menü, Liste, Startseite (Glossar „Bereichsname Orte“)', () => {
+	// Seit #3639 heißt der Bereich dort „Orte“/Locations; „Vergleich“/„comparison“ ist kein Bereichsname
+	// mehr. Hilfe- und Erklärtexte (z. B. hilfe.briefing.morgens) tragen ihn bis zum Umbau noch.
+	const UMGESTELLT = [
+		'vergleich.anlegen.reiter', 'vergleich.anlegen.sperre_orte', 'vergleich.neu.neuer_vergleich', 'vergleich.neu.name',
+		'vergleich.orte.zum_vergleich', 'vergleich.orte.im_vergleich', 'listen.vergleiche.titel',
+		'nav.hauptmenue.vergleich', 'nav.unten.vergleich', 'onboarding.willkommen.neuer_vergleich'
+	];
+	test('die zehn umgestellten Schlüssel nennen weder „Vergleich“ noch „comparison“ (de und en)', () => {
+		const alleDe: Katalog = Object.assign({}, ...BEREICHE.map((d) => lade('de', d)));
+		const alleEn: Katalog = Object.assign({}, ...BEREICHE.map((d) => lade('en', d)));
+		for (const k of UMGESTELLT) {
+			assert.ok(k in alleDe && k in alleEn, `${k} fehlt in de oder en`);
+			assert.doesNotMatch(alleDe[k], /vergleich/i, `${k} (de): ${alleDe[k]}`);
+			assert.doesNotMatch(alleEn[k], /comparison/i, `${k} (en): ${alleEn[k]}`);
+		}
+	});
+	test('Gegenprobe: ein Hilfetext trägt den alten Namen noch (Messaufbau, nicht Teil der Scheibe)', () => {
+		assert.match(lade('en', 'hilfe.json')['hilfe.briefing.morgens'], /location comparison/i);
+	});
+});
+
 describe('AC-3: die feste Liste stimmt mit dem Glossar ueberein', () => {
 	test('jede Zeile der Liste steht im Glossar mit derselben englischen Form', () => {
 		const zeilen = glossarZeilen();

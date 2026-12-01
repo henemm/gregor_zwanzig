@@ -52,11 +52,11 @@ test.describe('F76 Phase B: Startseite Kachel-Übersicht', () => {
 		/**
 		 * GIVEN: User is logged in and has data
 		 * WHEN: Startseite loads
-		 * THEN: CTA buttons "Neue Trip" and "Neuer Vergleich" are visible
+		 * THEN: CTA buttons "Neue Trip" and "Neues Orte-Abo" are visible
 		 */
 		await page.goto('/');
 		await expect(page.locator('a', { hasText: 'Neue Trip' })).toBeVisible();
-		await expect(page.locator('a', { hasText: 'Neuer Vergleich' })).toBeVisible();
+		await expect(page.locator('a', { hasText: 'Neues Orte-Abo' })).toBeVisible();
 	});
 
 	test('trip card navigates to /trips on click', async ({ page }) => {

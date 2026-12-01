@@ -6,7 +6,7 @@
 	"listen.trips.intro": "Alle aktiven, geplanten und abgeschlossenen Mehrtages-Trips. Pro Trip kannst du Alarme einstellen oder ein Briefing direkt schicken.",
 	"listen.trips.intro_mobil": "Mehrtages-Trips mit Briefings je Etappe — morgens für heute, abends für morgen.",
 	"listen.vergleiche.eyebrow": "Workspace · Orts-Vergleiche",
-	"listen.vergleiche.titel": "Orts-Vergleiche",
+	"listen.vergleiche.titel": "Orte",
 	"listen.vergleiche.intro": "Stehende Monitore: dieselben Orte im Blick. Briefings wie beim Trip — Morgen-Briefing für heute, Abend-Briefing für morgen, zur gewählten Uhrzeit. Werte nebeneinander, ohne Ranking. Einmal eingerichtet, läuft jeder Vergleich, bis du ihn stoppst.",
 	"listen.vergleiche.intro_mobil": "Stehende Monitore: dieselben Orte im Blick. Briefings wie beim Trip — morgens für heute, abends für morgen. Ohne Ranking — läuft, bis du stoppst.",
 	"listen.vergleiche.ohne_namen": "(ohne Namen)",

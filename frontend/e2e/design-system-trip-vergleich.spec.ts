@@ -96,9 +96,9 @@ const RULE = 'rgb(216, 211, 194)';
 const PAPER = 'rgb(246, 244, 238)';
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 
-/** Sichtbare Anlege-Knöpfe (Btn-Baustein) mit „Neuer Trip"/„Neuer Vergleich" (optional „+ "). */
+/** Sichtbare Anlege-Knöpfe (Btn-Baustein) mit „Neuer Trip"/„Neues Orte-Abo" (optional „+ "). */
 const anlegeKnoepfe = (page: Page): Locator =>
-	page.locator('[data-slot="btn"]:visible').filter({ hasText: /^\s*(\+\s*)?Neuer (Trip|Vergleich)\s*$/ });
+	page.locator('[data-slot="btn"]:visible').filter({ hasText: /^\s*(\+\s*)?(Neuer Trip|Neues Orte-Abo)\s*$/ });
 
 interface KnopfBefund {
 	text: string;

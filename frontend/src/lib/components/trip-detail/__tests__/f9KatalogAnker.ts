@@ -60,8 +60,8 @@ export const F9_ANKER: [schluessel: string, de: string, en: string][] = [
 	['aktionen.fehler.senden', 'Fehler beim Senden', 'Error while sending'],
 
 	// ── vergleich.anlegen.* — Anlege-Kopf des Ortsvergleichs (subscriptionTabs.ts) ──
-	['vergleich.anlegen.reiter', 'Vergleich', 'Comparison'],
-	['vergleich.anlegen.sperre_orte', 'erst Vergleich benennen', 'name the comparison first'],
+	['vergleich.anlegen.reiter', 'Name', 'Name'],
+	['vergleich.anlegen.sperre_orte', 'erst Namen vergeben', 'enter a name first'],
 	['vergleich.anlegen.sperre_wetter', 'erst mind. 2 Orte auswählen', 'select at least 2 locations first'],
 
 	// ── trip.* — Status, Kopf, Tempo ─────────────────────────────────────

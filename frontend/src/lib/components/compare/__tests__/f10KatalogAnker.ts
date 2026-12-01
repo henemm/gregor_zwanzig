@@ -96,8 +96,8 @@ export const F10_ANKER: [schluessel: string, de: string, en: string][] = [
 	['vergleich.orte.hinzufuegen', 'Hinzufügen', 'Add'],
 	['vergleich.orte.erkannt', 'Erkannt', 'Detected'],
 	['vergleich.orte.name_platzhalter', 'Name des Ortes', 'Location name'],
-	['vergleich.orte.zum_vergleich', '＋ Zum Vergleich hinzufügen', '＋ Add to comparison'],
-	['vergleich.orte.im_vergleich', 'Im Vergleich · <anzahl>', 'In comparison · <anzahl>'],
+	['vergleich.orte.zum_vergleich', '＋ Hinzufügen', '＋ Add'],
+	['vergleich.orte.im_vergleich', 'Ausgewählt · <anzahl>', 'Selected · <anzahl>'],
 	['vergleich.orte.noch_keine', 'Noch keine Orte.', 'No locations yet.'],
 	['vergleich.orte.links_oder_unten', 'links hinzufügen oder unten auswählen', 'add on the left or pick below'],
 	['vergleich.orte.aus_gespeicherten', '… oder aus gespeicherten Orten wählen', '… or choose from saved locations'],
@@ -137,7 +137,7 @@ export const F10_ANKER: [schluessel: string, de: string, en: string][] = [
 	['vergleich.gruppe.kein_profil', '— Kein Profil —', '— No profile —'],
 
 	// ── vergleich.neu.* — Anlegen (CompareNewEditor, Vorlage); #3384 S4: auto_report (AddReportCard) gelöscht ──
-	['vergleich.neu.neuer_vergleich', 'Neuer Vergleich', 'New comparison'],
+	['vergleich.neu.neuer_vergleich', 'Neues Orte-Abo', 'New locations subscription'],
 	['vergleich.neu.bereit_titel', 'Bereit zum Aktivieren', 'Ready to activate'],
 	['vergleich.neu.bereit_zeile.one', '„<name>" · <count> Orte', '“<name>” · <count> location'],
 	['vergleich.neu.bereit_zeile.other', '„<name>" · <count> Orte', '“<name>” · <count> locations'],
@@ -146,7 +146,7 @@ export const F10_ANKER: [schluessel: string, de: string, en: string][] = [
 	['vergleich.neu.alarme_zum_aktivieren', 'Alarme einrichten zum Aktivieren', 'Set up alerts to activate'],
 	['vergleich.neu.aktivieren', 'Briefing aktivieren', 'Activate briefing'],
 	['vergleich.neu.eckdaten', 'Eckdaten', 'Basics'],
-	['vergleich.neu.name', 'Name des Vergleichs', 'Comparison name'],
+	['vergleich.neu.name', 'Name des Orte-Abos', 'Name of the locations subscription'],
 	['vergleich.neu.name_hinweis', 'Erscheint im Mail-Betreff. Kurz & wiedererkennbar.', 'Appears in the email subject. Short & recognisable.'],
 	['vergleich.neu.name_beispiel', 'z.B. Skitouren Hochkönig', 'e.g. Hochkönig skiing'],
 	['vergleich.neu.optional_max', 'optional · max 60', 'optional · max 60'],
