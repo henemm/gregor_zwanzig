@@ -72,10 +72,10 @@ Reihenfolge: (1) Ratsche und Kommentare, (2) neue Tests MS-8/MS-9, (3) Löschen,
 | Alt | Nachfolger / Status | Lauf |
 |---|---|---|
 | #1350 AC-1 Zeilen gruppiert | `s3a2794-teil3-zeilen.spec.ts:22` (AC-15, beide Arten); Unit `nicht_im_briefing_kontextkatalog.test.ts:55-84`, `compareMetricCatalogParity.test.ts:199,228` | Staging + CI-Unit |
-| #1350 AC-3 Toggle, ein Save, persistiert | `hub-wetter-metriken-speichert-selbst.spec.ts` MS-1 (:220), MS-6 (:479), MS-3 (:283); Unit `f003_vergleich_speicherer_hub_schlange.test.ts:183`, `fixloop3_c2_altformat_active_metrics.test.ts:166` | CI |
-| #1350 AC-5 Öffnen ohne PUT | `hub-editor-autosave-gesten-gate.spec.ts:180` (GG-1); `hub-wetter-metriken-speichert-selbst.spec.ts:228`; Unit `signatur_stabil_2988.test.ts:19` | CI |
+| #1350 AC-3 Toggle, ein Save, persistiert | `hub-wetter-metriken-speichert-selbst.spec.ts` MS-1 (:236), MS-6 (:495), MS-3 (:299); Unit `f003_vergleich_speicherer_hub_schlange.test.ts:183`, `fixloop3_c2_altformat_active_metrics.test.ts:166` | CI |
+| #1350 AC-5 Öffnen ohne PUT | `hub-editor-autosave-gesten-gate.spec.ts:180` (GG-1); `hub-wetter-metriken-speichert-selbst.spec.ts:243` (MS-1-Vorbedingung); Unit `signatur_stabil_2988.test.ts:19` | CI |
 | #1350 AC-4 Fehler + Wiederholen | `s3a2794-teil3-laden.spec.ts:50` (Staging); Unit `fixloop4_vergleich_katalog_ladefehler.test.ts:53/68`, `wetter_laden_fehler_2988.test.ts:32-34` | CI-Unit + Staging |
-| #1373 Häkchen / kein Schreiben ohne Änderung / genau einmal | MS-1 (:229); Unit `signatur_stabil_2988.test.ts:28-33`, `vergleich_412_aufloesung_2988.test.ts:572-575` | CI |
+| #1373 Häkchen / kein Schreiben ohne Änderung / genau einmal | MS-1 (:243); Unit `signatur_stabil_2988.test.ts:28-33`, `vergleich_412_aufloesung_2988.test.ts:572-575` | CI |
 | #1373 Rücksetzpfad nach Fehlspeichern | **abgelöst** (Paradigmenwechsel: Auto-Save mit Speicher-Chip, kein Rollback). Neuer Nachweis des heutigen Verhaltens: MS-9 | CI |
 | #1373 verzögerter Katalog + Reiterwechsel | vorher nicht abgedeckt, neu: MS-8 (Unit-Nachbar `wetter_laden_fehler_2988.test.ts:73`) | CI |
 
@@ -144,3 +144,4 @@ Reihenfolge: (1) Ratsche und Kommentare, (2) neue Tests MS-8/MS-9, (3) Löschen,
 ## Changelog
 
 - 2026-12-01: Initial spec created (Issue #3079)
+- 2026-12-01: Zeilenangaben der Abgleichstabelle nachgezogen (Adversary F-A1)
