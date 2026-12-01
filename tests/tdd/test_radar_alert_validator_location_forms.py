@@ -125,3 +125,230 @@ def test_waechter_beanstandet_mail_ohne_jeden_ortsbezug():
     assert any(e.startswith("P-1:") for e in errors), (
         f"Erwartet eine P-1-Beanstandung, bekommen: {errors}"
     )
+
+
+# ---------------------------------------------------------------------------
+# Issue #2902: Ortsvergleich-Radar-Mails nennen den Ort beim NAMEN.
+#
+# Die Ortsvergleich-Projektion `to_multi_location_onset_alert_message` setzt
+# den Ortsnamen (bzw. die kommagetrennten Namen) in die Betreff-Klammer und
+# nennt ihn im Body an der Ortsposition: "Wo & wann: <Name> · ab HH:MM"
+# (ein Ort) bzw. "<Name> · Regen in N Min: …" (mehrere Orte). P-1 kannte nur
+# die Trip-Formen und beanstandete diese korrekten Mails (Scheinbefund in
+# /e2e-verify). Alle Positiv-Faelle laufen ueber die ECHTE Projektion, den
+# echten Renderer und `build_mime_message` mit gesetztem `cooldown_display`
+# (wie im echten Versand). Die Negativ-Faelle verfaelschen genau diese echten
+# Mails an EINER Stelle.
+# ---------------------------------------------------------------------------
+
+_COOLDOWN = {"de": "2 Stunden", "en": "2 hours"}
+_WO_WANN = {"de": "Wo & wann", "en": "Where & when"}
+
+
+def _vergleich_nachricht(namen: list[str], lang: str = "de"):
+    """Echte Ortsvergleich-Radar-Nachricht ueber die Versand-Projektion."""
+    from zoneinfo import ZoneInfo
+
+    from output.renderers.alert.project import to_multi_location_onset_alert_message
+    from services.radar_service import NowcastResult
+
+    groups = [
+        (name, None, NowcastResult(
+            onset_minutes=10 + 5 * i, intensity_label="Leichter Regen",
+            source="Radar (DWD)",
+        ))
+        for i, name in enumerate(namen)
+    ]
+    return to_multi_location_onset_alert_message(
+        groups, tz=ZoneInfo("Europe/Berlin"), stand_at="20:15",
+        cooldown_display=_COOLDOWN[lang], ampel=resolve_ampel(None),
+    )
+
+
+def _vergleich_teile(namen: list[str], lang: str = "de") -> tuple[str, str, str]:
+    """(Betreff, HTML, Plaintext) der echt gerenderten Vergleich-Radar-Mail."""
+    from output.renderers.alert.render import render_email, render_subject
+
+    msg = _vergleich_nachricht(namen, lang)
+    html, plain = render_email(msg, lang=lang)
+    return render_subject(msg, lang=lang), html, plain
+
+
+def _als_mail(subject: str, html: str | None, plain: str, lang: str = "de"):
+    """Echte MIME-Mail wie `send_radar_alert_email`/`EmailOutput` sie baut."""
+    from output.channels.email import build_mime_message
+
+    return build_mime_message(
+        subject=subject,
+        body=html if html is not None else plain,
+        from_addr="gregor_zwanzig@henemm.com",
+        to_header="gregor-test@henemm.com",
+        reply_to=None,
+        html=html is not None,
+        plain_text_body=plain if html is not None else None,
+        mail_type="radar-alert",
+        lang=lang,
+    )
+
+
+def _pruefe(subject: str, plain: str, lang: str = "de"):
+    """Waechter-Urteil ueber eine Plaintext-Mail (Klartext ist die Pruefflaeche)."""
+    return _load_validator_module().validate_message(
+        _als_mail(subject, None, plain, lang),
+    )
+
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+@pytest.mark.parametrize("namen", [
+    ["Ort Eins"],                  # AC-1 / AC-3: ein Ort
+    ["Ort Eins", "Ort Zwei"],      # AC-2 / AC-3: zwei Orte
+    ["Bozen, Südtirol"],           # AC-4: Komma im Ortsnamen
+], ids=["ein-ort", "zwei-orte", "komma-name"])
+def test_2902_vergleich_radar_mail_besteht_waechter(namen, lang):
+    """AC-1..AC-4: GIVEN eine echt projizierte, gerenderte und als MIME
+    gebaute Ortsvergleich-Radar-Mail (HTML + Klartext, wie im Versand)
+    WHEN der Radar-Waechter sie prueft THEN besteht sie ohne jeden Befund,
+    insbesondere P-1 (Ortsname aus der Betreff-Klammer an Ortsposition)."""
+    subject, html, plain = _vergleich_teile(namen, lang)
+    assert subject.startswith(f"[{', '.join(namen)}] "), subject
+    for name in namen:
+        assert name in plain, f"Renderer nennt {name!r} nicht: {plain[:200]!r}"
+
+    ok, errors = _load_validator_module().validate_message(
+        _als_mail(subject, html, plain, lang),
+    )
+
+    assert ok is True and errors == [], (
+        f"Waechter beanstandet korrekte Vergleich-Radar-Mail {namen} ({lang}): {errors}"
+    )
+
+
+def test_2902_zusammenhaengende_elementfolge_der_klammer_besteht():
+    """Spec Implementation 3 / AC-5 Gegenstueck: ein Kandidat, der eine
+    zusammenhaengende Elementfolge der Klammer ist, besteht."""
+    subject, _, plain = _vergleich_teile(["Ort Eins"])
+    subject = subject.replace("[Ort Eins]", "[Ort Eins, Ort Zwei]")
+    plain = plain.replace("Wo & wann: Ort Eins · ", "Wo & wann: Ort Eins, Ort Zwei · ")
+
+    ok, errors = _pruefe(subject, plain)
+
+    assert ok is True, errors
+
+
+def _p1_fehler(errors: list[str]) -> list[str]:
+    return [e for e in errors if e.startswith("P-1:")]
+
+
+def test_2902_a_body_ohne_ortsbezug_bleibt_rot():
+    """AC-5 (a): Ortsposition leer -> P-1 rot."""
+    subject, _, plain = _vergleich_teile(["Ort Eins"])
+    plain = plain.replace("Wo & wann: Ort Eins · ab", "Wo & wann: ab")
+    assert "Ort Eins" not in plain, "Testaufbau kaputt: Ortsname steckt noch im Body"
+
+    ok, errors = _pruefe(subject, plain)
+
+    assert ok is False and _p1_fehler(errors), errors
+
+
+@pytest.mark.parametrize("namen", [["Ort Eins"], ["Ort Eins", "Ort Zwei"]],
+                         ids=["ein-ort", "zwei-orte"])
+def test_2902_b_name_nicht_in_betreff_klammer_bleibt_rot(namen):
+    """AC-5 (b): Body nennt Namen an Ortsposition, die Betreff-Klammer aber
+    einen anderen Ort -> P-1 rot."""
+    subject, _, plain = _vergleich_teile(namen)
+    subject = subject.replace(f"[{', '.join(namen)}]", "[Anderer Ort]")
+
+    ok, errors = _pruefe(subject, plain)
+
+    assert ok is False and _p1_fehler(errors), errors
+
+
+def test_2902_c_betreff_ohne_klammer_bleibt_rot():
+    """AC-5 (c): Betreff ohne Klammer und ohne Segment-Form -> P-1 rot."""
+    subject, _, plain = _vergleich_teile(["Ort Eins"])
+    subject = subject.replace("[Ort Eins] ", "")
+    assert "[" not in subject
+
+    ok, errors = _pruefe(subject, plain)
+
+    assert ok is False and _p1_fehler(errors), errors
+
+
+@pytest.mark.parametrize("namen,teil", [
+    (["Ort Eins"], "Ort"),                     # Anfang eines Elements
+    (["Ort Eins"], "Eins"),                    # Ende eines Elements
+    (["Ort Eins", "Ort Zwei"], "Eins, Ort"),   # ueber eine Elementgrenze
+], ids=["anfang", "ende", "grenzuebergreifend"])
+def test_2902_d_teilstueck_innerhalb_eines_elements_bleibt_rot(namen, teil):
+    """AC-5 (d): ein Kandidat, der nur INNERHALB eines Klammer-Elements
+    vorkommt (Anfang, Ende oder ueber eine Elementgrenze hinweg), zaehlt
+    nicht -- sonst wuerde jedes Wortfragment des Betreffs zur Ortsangabe."""
+    subject, _, plain = _vergleich_teile(namen)
+    wo_wann_zeile = (f"Wo & wann: {namen[0]} · " if len(namen) == 1
+                     else f"{namen[0]} · ")
+    assert wo_wann_zeile in plain
+    plain = plain.replace(wo_wann_zeile, wo_wann_zeile.replace(namen[0], teil))
+    if len(namen) > 1:
+        # Zweite Ortszeile ebenfalls entfernen, sonst bleibt ein gueltiger Treffer.
+        plain = "\n".join(z for z in plain.splitlines()
+                          if not z.startswith(f"{namen[1]} · "))
+
+    ok, errors = _pruefe(subject, plain)
+
+    assert ok is False and _p1_fehler(errors), (
+        f"Teilstueck {teil!r} von {namen} wurde als Ortsangabe akzeptiert: {errors}"
+    )
+
+
+def test_2902_p1_meldung_nennt_auch_die_ortsnamen_form():
+    """AC-7: GIVEN eine Radar-Mail ohne gueltige Ortsangabe WHEN P-1
+    fehlschlaegt THEN nennt die Meldung neben den Segment-Formen auch die
+    Ortsnamen-Form (Name aus der Betreff-Klammer) -- sonst sucht, wer den
+    Befund liest, nur nach Etappe/km und versteht Vergleich-Mails nicht."""
+    subject, _, plain = _vergleich_teile(["Ort Eins"])
+    plain = plain.replace("Wo & wann: Ort Eins · ab", "Wo & wann: ab")
+
+    ok, errors = _pruefe(subject, plain)
+
+    p1 = _p1_fehler(errors)
+    assert ok is False and p1, errors
+    assert "ortsname" in p1[0].lower() and "betreff" in p1[0].lower(), (
+        f"P-1-Meldung nennt die Ortsnamen-Form nicht: {p1[0]!r}"
+    )
+
+
+# ---------------------------------------------------------------------------
+# AC-8 (Kern-Schicht): Nachweis-Sender `--only radar-compare`. Der Lauf geht
+# durch das echte Skript bis an die SMTP-Grenze (aufzeichnende Gegenstelle
+# aus test_gate_testmails_zweisprachig) -- die eingelieferten Roh-Mails
+# pruefen wir mit dem Waechter als eigenem Prozess, wie /e2e-verify es gegen
+# das Postfach tut. Die Live-Zustellung selbst laeuft in /e2e-verify.
+# ---------------------------------------------------------------------------
+
+from tests.tdd.test_gate_testmails_zweisprachig import _sende, draht  # noqa: E402,F401
+
+
+def test_2902_nachweis_sender_radar_compare_liefert_ein_und_zwei_orte(draht, capsys, tmp_path):
+    import email as email_mod
+
+    from tests.helpers.mail_lang_fixture import validator_lauf
+
+    mails, token = _sende(draht, capsys, "--only", "radar-compare")
+
+    assert len(mails) == 2, f"Erwartet 1-Ort- und 2-Orte-Mail, eingeliefert: {len(mails)}"
+    betreffe = []
+    for empfaenger, roh in mails:
+        msg = email_mod.message_from_string(roh)
+        assert msg["X-GZ-Mail-Type"] == "radar-alert"
+        assert empfaenger == ["gregor-test@henemm.com"]
+        betreff = str(email_mod.header.make_header(email_mod.header.decode_header(msg["Subject"])))
+        betreffe.append(betreff)
+        assert token in betreff, f"Lauf-Token fehlt im Ortsnamen/Betreff: {betreff!r}"
+        lauf, _ = validator_lauf(tmp_path, "radar_alert_mail_validator", roh.encode(),
+                                 "--lang", "de")
+        assert lauf.returncode == 0, lauf.stdout + lauf.stderr
+
+    klammern = [b[1:b.index("] ")] for b in betreffe]
+    assert sorted(k.count(", ") for k in klammern) == [0, 1], (
+        f"Erwartet eine Ein-Ort- und eine Zwei-Orte-Mail: {betreffe}"
+    )
