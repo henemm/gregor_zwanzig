@@ -11,8 +11,9 @@ Vorlagen, ``resolve_ampel``). Muster: radar_alert_mail_validator.py.
 
 Exit codes:
     0 = alle Pruefungen bestanden ("E2E bestanden")
-    1 = Verletzung mit benannter Stelle, auch fremder Mailtyp (No-Op ist kein Bestehen)
-    2 = ungueltiger Aufruf, Konfiguration unlesbar, Mail nicht ladbar/vertrauenswuerdig
+    1 = Verletzung mit benannter Stelle, auch fremder Mailtyp oder keine Mail im Postfach
+        (No-Op ist kein Bestehen)
+    2 = ungueltiger Aufruf, Konfiguration unlesbar, --eml nicht ladbar, Mail nicht vertrauenswuerdig
 """
 from __future__ import annotations
 
@@ -517,6 +518,10 @@ def _message_matches(headers, lang="de", to_contains=None, subject_contains=None
             and _e2e_paths.betreff_enthaelt(headers, subject_contains))
 
 
+class KeineAlarmMail(ValueError):
+    """Postfach ohne deviation-alert-Mail (nichts aus Vertrauensgruenden verworfen): Exit 1."""
+
+
 def fetch_latest_message(max_scan: int = 50, lang: str = "de", to_contains=None, imap=None,
                          subject_contains=None, vertrauen=None, max_age_minutes=None,
                          ignore_mail_age_reason=None) -> Message:
@@ -534,7 +539,7 @@ def fetch_latest_message(max_scan: int = 50, lang: str = "de", to_contains=None,
         imap.select("INBOX")
         ids = imap.search(None, "ALL")[1][0].split()
         if not ids:
-            raise ValueError("Keine E-Mails gefunden")
+            raise KeineAlarmMail("Keine E-Mails gefunden")
         for mid in reversed(ids[-max_scan:]):
             hdr = imap.fetch(mid, _mail_trust.ALTER_FETCH)[1]
             headers = email.message_from_bytes(hdr[0][1])
@@ -547,9 +552,10 @@ def fetch_latest_message(max_scan: int = 50, lang: str = "de", to_contains=None,
             _mail_trust.alter_erzwingen(hdr, _e2e_paths.betreff_text(headers),
                                         max_age_minutes, ignore_mail_age_reason)
             return email.message_from_bytes(imap.fetch(mid, "(RFC822)")[1][0][1])
-        raise ValueError(f"Keine passende {MAIL_TYP}-Mail gefunden (lang={lang!r}, to_contains="
-                         f"{to_contains!r}, subject_contains={subject_contains!r})"
-                         + _mail_trust.hinweis(verworfen))
+        fehler = KeineAlarmMail if not verworfen else ValueError
+        raise fehler(f"Keine passende {MAIL_TYP}-Mail gefunden (lang={lang!r}, to_contains="
+                     f"{to_contains!r}, subject_contains={subject_contains!r})"
+                     + _mail_trust.hinweis(verworfen))
     finally:
         if eigene:
             try:
@@ -610,6 +616,11 @@ def main() -> None:
             auswahl = _e2e_paths.eml_auswahl_fehler(msg, args.lang, args.to_contains,
                                                    args.subject_contains)
             ok, fehler = ok and not auswahl, auswahl + fehler
+    except KeineAlarmMail as exc:
+        meldung = f"keine Abweichungs-Alarm-Mail geprüft: {exc}"
+        print(f"  KEIN BESTEHEN: {meldung}")
+        _write_validation_log(False, [meldung])
+        sys.exit(1)
     except Exception as exc:
         print(f"  TECHNISCHER FEHLER: {exc}")
         _write_validation_log(False, [str(exc)])

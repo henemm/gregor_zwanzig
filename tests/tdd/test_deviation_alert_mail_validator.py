@@ -312,15 +312,73 @@ def test_ac7_fremder_mailtyp_ist_kein_bestehen(tmp_path, eml):
     assert "deviation-alert" in out and "E2E bestanden" not in out, out
 
 
-def test_ac7_keine_mail_ist_kein_bestehen(tmp_path):
+def test_ac7_nicht_lesbare_eml_ist_ungueltiger_aufruf_exit_2(tmp_path):
     assert PRUEFER.exists(), "Prüfer fehlt (#3625)"
     lauf = subprocess.run([sys.executable, str(PRUEFER), "--eml", str(tmp_path / "fehlt.eml"),
                            "--konfig", str(KONFIG_A)], capture_output=True, text=True,
                           cwd=str(tmp_path), timeout=120,
                           env={**os.environ, "OPENSPEC_ACTIVE_WORKFLOW": "test-3625"})
-    assert lauf.returncode != 0 and "E2E bestanden" not in lauf.stdout, lauf.stdout + lauf.stderr
+    assert lauf.returncode == 2 and "E2E bestanden" not in lauf.stdout, lauf.stdout + lauf.stderr
+
+
+def test_ac7_leeres_postfach_bleibt_value_error_vertrag():
+    # Vertrag: KeineAlarmMail ist ein ValueError (Aufrufer, die ValueError fangen, bleiben gültig)
     with pytest.raises(ValueError):
         _modul().fetch_latest_message(imap=_Postfach([]))
+
+
+def _log_eintraege(log_repo: Path) -> list[dict]:
+    return [yaml.safe_load(p.read_text(encoding="utf-8"))
+            for p in (log_repo / ".claude" / "workflows" / "_log").glob("*deviation_alert_validation*.yaml")]
+
+
+@pytest.mark.parametrize("mails", [
+    lambda: [],
+    lambda: [_kopf(lade(DE), "X-GZ-Mail-Type", "trip-briefing"), lade("radar_alert_de.eml")],
+], ids=["leeres_postfach", "nur_fremde_mailtypen"])
+def test_ac7_keine_mail_im_postfach_ist_exit_1(monkeypatch, tmp_path, capsys, mails):
+    # AC-7 / Impl. Details 5: keine Abweichungs-Alarm-Mail geprüft => Exit 1 (nicht 0, nicht 2)
+    monkeypatch.setenv("GZ_VALIDATOR_MAIL_FROM", DIENST)
+    mod = _modul()
+    postfach = _Postfach(mails())
+    monkeypatch.setattr(mod, "_open_test_imap", lambda: postfach)
+    code = _hauptlauf(monkeypatch, mod, tmp_path, "--konfig", str(KONFIG_A))
+    out = capsys.readouterr()
+    text = out.out + out.err
+    assert code == 1, text
+    assert "keine Abweichungs-Alarm-Mail geprüft" in text and "E2E bestanden" not in text, text
+    logs = _log_eintraege(tmp_path)
+    assert logs and all(e["passed"] is False for e in logs), logs
+    assert any("keine Abweichungs-Alarm-Mail geprüft" in str(e["errors"]) for e in logs), logs
+
+
+def test_ac7_einzige_alarm_mail_mit_fremdem_absender_bleibt_exit_2(monkeypatch, tmp_path, capsys):
+    # AC-8: verworfen wegen Vertrauen ist keine "keine Mail"-Lage, sondern unvertrauenswürdig
+    monkeypatch.setenv("GZ_VALIDATOR_MAIL_FROM", DIENST)
+    mod = _modul()
+    fremd = _kopf(lade(DE), "From", "Gregor <angreifer@example.org>")
+    briefing = _kopf(lade(DE), "X-GZ-Mail-Type", "trip-briefing")
+    monkeypatch.setattr(mod, "_open_test_imap", lambda: _Postfach([fremd, briefing]))
+    code = _hauptlauf(monkeypatch, mod, tmp_path, "--konfig", str(KONFIG_A))
+    out = capsys.readouterr()
+    assert code == 2, out
+    assert "ABSENDER" in out.out + out.err and "E2E bestanden" not in out.out, out
+
+
+@pytest.mark.parametrize("alter_s,muster", [(5 * 86400, "Minuten alt"), (None, "INTERNALDATE")],
+                         ids=["zu_alt", "ohne_serverzeit"])
+def test_ac8_alte_alarm_mail_im_hauptlauf_bleibt_exit_2(monkeypatch, tmp_path, capsys, alter_s, muster):
+    # Unvertrauenswürdig wegen Alter ist kein "keine Mail" (Exit 1), sondern Exit 2
+    monkeypatch.setenv("GZ_VALIDATOR_MAIL_FROM", DIENST)
+    mod = _modul()
+    monkeypatch.setattr(mod, "_open_test_imap", lambda: _Postfach([lade(DE)], alter_s))
+    code = _hauptlauf(monkeypatch, mod, tmp_path, "--konfig", str(KONFIG_A))
+    out = capsys.readouterr()
+    text = out.out + out.err
+    assert code == 2, text
+    assert muster in text and "E2E bestanden" not in text, text
+    logs = _log_eintraege(tmp_path)
+    assert logs and all(e["passed"] is False for e in logs), logs
 
 
 # --------------------------------------------------------------------------- AC-8

@@ -1063,9 +1063,11 @@ uv run python3 .claude/hooks/deviation_alert_mail_validator.py --konfig <trip-od
   und Form mit dem Produkt (`test_f012_…`, `test_f011_aktivierung_und_form_…`) und werden
   bei Abweichung rot.
 - **Exit:** `0` = „E2E bestanden“; `1` = Verletzung mit Ereignis, Metrik, Ist und Soll, auch
-  fremder Mailtyp oder fehlender Typ-Kopf (No-Op ist kein Bestehen); `2` = ungültiger Aufruf
-  (`--kontext` unbekannt, `--konfig` fehlt oder unlesbar), Mail nicht ladbar, fremder Absender
-  oder zu alte Mail (`_mail_trust`, wie Radar und Briefing).
+  fremder Mailtyp oder fehlender Typ-Kopf (No-Op ist kein Bestehen), ebenso keine Mail im
+  Postfach (leer oder nur fremde Mailtypen: „keine Abweichungs-Alarm-Mail geprüft“, Log
+  `passed: false`); `2` = ungültiger Aufruf (`--kontext` unbekannt, `--konfig` fehlt oder
+  unlesbar, `--eml` nicht lesbar), fremder Absender oder zu alte Mail (`_mail_trust`, wie
+  Radar und Briefing; auch wenn die einzige Abweichungs-Alarm-Mail deshalb verworfen wurde).
 - **Log:** `*_deviation_alert_validation.yaml` (`validator`, `passed`, `lang`, `errors`,
   `warnings`) über `_validator_log.place_exclusively`. Gate-Abnehmer folgt in S3 (#3627).
 - **Grenzen:** Stundenpunkt-Farbe bei Einfach ist nicht prüfbar (Punkt ohne Wert);
