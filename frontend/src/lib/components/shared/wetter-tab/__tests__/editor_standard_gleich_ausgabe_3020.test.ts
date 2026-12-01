@@ -197,6 +197,33 @@ describe('#3047 AC-16 / #3368 Vorlage anwenden (Reiter Wetter und Karte)', () =>
 		assert.notDeepEqual(nurIds(v, tripFolge({}, vorlagen, abo, s0)), v.erwartet, 'Messaufbau: ohne Zurücksetzen bleibt die alte Folge');
 	});
 
+	// Adversary #3368 (b), Daten-Erhalt (#102): beim Umordnen gehen nicht gewählte Einträge und fremde Felder nicht
+	// verloren; gewählte Einträge stehen in der Vorlagen-Folge mit bucket primary, nicht gewählte dahinter.
+	test('frontend_seite_trip_vorlage_reihenfolge_erhaelt_bestand', () => {
+		const v = fall();
+		const vorlagen = mitVorlagen(v);
+		const bestand = [...ALTE_FOLGE, 'dewpoint', 'pressure'].map((id, i) => ({
+			metric_id: id, enabled: true, bucket: i % 2 ? 'secondary' : 'primary', order: i, fremd_feld: `f-${id}`, alarm_enabled: true
+		}));
+		const abo = { id: 'vorlage-erhalt', display_config: { metrics: bestand } as Json };
+		const s = Z.mitVorlage(Z.standAusAbo('route', abo, aufgeloestVon(abo), {}, { eig: EIG }), v.vorlage.id, vorlagen, 'route', {});
+		const n = tripNutzlast({ client: null as never, stand: () => s, vorlagen: () => vorlagen, abo: () => abo as never });
+		const metrics = (ebene1(abo.display_config, n.weatherConfig as Record<string, unknown>).metrics as Json[]);
+		for (const b of bestand) {
+			const e = metrics.find((m) => m.metric_id === b.metric_id);
+			assert.ok(e, `Eintrag ${b.metric_id} bleibt erhalten`);
+			assert.equal(e.fremd_feld, b.fremd_feld, `${b.metric_id}: fremdes Feld bleibt`);
+			assert.equal(e.alarm_enabled, b.alarm_enabled, `${b.metric_id}: Alarm-Feld bleibt`);
+		}
+		const gewaehlt = metrics.filter((m) => s.auswahl.includes(m.metric_id));
+		const ungewaehlt = metrics.filter((m) => !s.auswahl.includes(m.metric_id));
+		assert.ok(ungewaehlt.length > 0, 'Messaufbau: es gibt nicht gewählte Einträge');
+		assert.ok(gewaehlt.every((m) => m.bucket === 'primary'), 'gewählte Einträge stehen im Bucket primary');
+		assert.ok(ungewaehlt.every((m) => m.enabled === false), 'nicht gewählte bleiben aus');
+		const spitze = metrics.slice(0, gewaehlt.length).map((m) => m.metric_id);
+		assert.deepEqual(spitze, gewaehlt.map((m) => m.metric_id), 'gewählte vorn, nicht gewählte dahinter');
+	});
+
 	// AC-4: ohne Vorlagenwechsel bleibt die Folge der bestehenden Liste, Neues steht hinten (#2794 AC-37).
 	test('frontend_seite_trip_ohne_vorlage_folge_bleibt', () => {
 		const v = fall();
