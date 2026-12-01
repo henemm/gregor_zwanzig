@@ -1,0 +1,48 @@
+{
+  "verified_commit": "bd9d2845ffcd53649e705921c35560c30ce2bbfd",
+  "findings": [
+    {
+      "id": "AC-1",
+      "status": "PASS",
+      "evidence": "staging_mail_pruefen.py --typ beide (de): Trip-Mail GZM 011103-3813a07c zugestellt, Validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "id": "AC-2",
+      "status": "PASS",
+      "evidence": "staging_mail_pruefen.py --typ beide (de): Vergleichs-Mail 'GZM 011103-3813a07c Vergleich' zugestellt, Validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "id": "AC-3",
+      "status": "PASS",
+      "evidence": "staging_mail_pruefen.py --typ beide --lang en: Trip-Mail GZM 011103-6ecccc22 und Vergleichs-Mail zugestellt, Validatoren Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "id": "TELEGRAM-LIVE",
+      "status": "PASS",
+      "evidence": "staging_telegram_live.py auf Staging bd9d2845ffcd: passed=10 skipped=0 failures=0 errors=0, Exit 0",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-01T11:04:06.792392+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: #3645 Legende Gr\u00fcn, Mail DE/EN + Telegram-Live auf Staging bd9d284",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: #3645 Legende Gr\u00fcn, Mail DE/EN + Telegram-Live auf Staging bd9d284",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-01T11:04:06.792392+00:00"
+    }
+  }
+}
