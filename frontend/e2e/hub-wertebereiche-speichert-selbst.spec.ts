@@ -306,8 +306,8 @@ for (const kind of HUB_KINDS) {
 				await fertig(zeile, ZEILE);
 				await reiter.getByTestId(WT.zeile('wind')).getByTestId(WT.alarmAbStufe('wind', 'red')).click();
 				// #3363: „−“ an Temperatur/gefühlter Temperatur nimmt deren abgeleitete Größen mit (PO-Entscheidung 2026-11-30);
-				// die Probe läuft an einer Metrik ohne abgeleitete Kinder, damit genau EINE Tabellenzeile fehlt.
-				const weg = hub.auswahl.find((id) => id !== ZEILE && id !== 'wind' && id !== 'temperature' && id !== 'wind_chill')!;
+				// im Trip läuft die Probe an einer Metrik ohne abgeleitete Kinder (der Vergleich leitet keine ab), damit genau EINE Tabellenzeile fehlt.
+				const weg = hub.auswahl.find((id) => id !== ZEILE && id !== 'wind' && (kind === 'vergleich' || OHNE_KINDER(id)))!;
 				await reiter.getByTestId(WT.entfernen(weg)).click();
 				await expect.poll(() => beantwortet.length, { timeout: 10_000 }).toBeGreaterThanOrEqual(1);
 				await expect(anzeige(page)).toHaveAttribute('data-state', 'idle', { timeout: 10_000 });
