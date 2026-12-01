@@ -168,7 +168,7 @@
   "mail.zusammenfassung.regen.leicht": "light rain",
   "mail.zusammenfassung.regen_ab": "dry, {art} from {ab}:00",
   "mail.zusammenfassung.regen_bis": "{art} until {bis}:00, dry from {ab}:00",
-  "mail.zusammenfassung.wind.sturm": "storm gusts",
+  "mail.zusammenfassung.wind.sehr_stark": "very strong wind",
   "mail.zusammenfassung.wind.stark": "strong wind",
   "mail.zusammenfassung.wind.maessig": "moderate wind",
   "mail.zusammenfassung.wind.schwach": "light wind",

@@ -1371,17 +1371,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.email_html.html": {
-   "sha256": "de33923b0f7840fdbba1d1555f58c8a30295d17eedd629575c6a075fe9ec5e2e",
+   "sha256": "4a407e8ca432ff02947cdeab186986ec69b99a95c72fbb5b2410677326de1d94",
    "art": "fachlich",
    "datum": "2026-12-01",
-   "beleg": "#3645"
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.email_text.txt": {
-   "sha256": "ba1207a35c8a3ca435a4d2225c3bdf331175ba11e13e361b9ce5c91647627605",
+   "sha256": "a97fd220605bb9bb7ec0ac9554100beb269edfdd359fbc2e1a52ee1d970ccd94",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#2799",
-   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.premium_sms.txt": {
    "sha256": "cc35d39c0a075369e84bc4a7de8786b3a8e0c143e99e9ed0c54a4d16cfb7565a",
@@ -1408,17 +1409,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.email_html.html": {
-   "sha256": "8cfc2303bc43181c3633db8d29ced28573e23f475952f26489b578fe342d6d69",
+   "sha256": "0f2457489973c1cf4971f2ef055a1c0c01012e99282f3108326833789ac6c9d7",
    "art": "fachlich",
    "datum": "2026-12-01",
-   "beleg": "#3645"
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.email_text.txt": {
-   "sha256": "621f8394140bf3efd26dc8fe5b181b6ef3442c9fe6370927c79049d5f68eb679",
+   "sha256": "86883d55654691ad40927fc03144e8effe85c5defe97cb1413f352cc27b15f6c",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.premium_sms.txt": {
    "sha256": "96f44bb46fab87551697c025d661e266ca663c29893bd8404cd94ff80b2a4b60",
@@ -1445,17 +1447,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.email_html.html": {
-   "sha256": "5a86eeaa9a17649aa6e766427fa3f55518a8f2af3ca11528fbbb0a439fc545b2",
+   "sha256": "254b8becb160d0cf66b72f73635f64b6b6f065288dc43fc706f423537d1c5451",
    "art": "fachlich",
    "datum": "2026-12-01",
-   "beleg": "#3645"
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.email_text.txt": {
-   "sha256": "9493232b5889487cc99a417d3629c5803d9bc5c751ba36af12a2cb397fd842d7",
+   "sha256": "7a67fb6000df5ac8825ab9f43ddf5e31d2ed5ffbc4cb0054f4c5fcec8f5b0eec",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#2799",
-   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1482,17 +1485,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.email_html.html": {
-   "sha256": "f0e2f4feafeef616dd0c392c60f07ea05f77e8419e31d55b9367282fa5fbd673",
+   "sha256": "4b404087e31a99b9618397c1102bd40e5c6fcad8150d0764436696811441b4d8",
    "art": "fachlich",
    "datum": "2026-12-01",
-   "beleg": "#3645"
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.email_text.txt": {
-   "sha256": "6526a27cc54acc0ff03eaba62e4302f352a491dc90dd34082b91658a68313b0f",
+   "sha256": "cbdae3d03e5107ad4714c2c64d95f6657f9f64e043da23a9f1685623ef07489b",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#2799",
-   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1519,17 +1523,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.email_html.html": {
-   "sha256": "b06add5b6df2d9fb3204cf8337a902c0624def48055e21f5cd0e425e0ab75c9a",
+   "sha256": "d048968d0526a1085654a7c8a6819d763efa8b09505e718c44796945eaba5c53",
    "art": "fachlich",
    "datum": "2026-12-01",
-   "beleg": "#3645"
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.email_text.txt": {
-   "sha256": "eee2aa5c11b5d3765643d1125171763faa38a7f698423ae829ad90b53ebcc234",
+   "sha256": "39dac6054bbd5fbb07afa2677895cce638fc93a0f5640a45d0eb4c16da83a036",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#2799",
-   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1556,17 +1561,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.email_html.html": {
-   "sha256": "c60e43bf922b3690cb6f8f9666b37fa2b7c0c760dfc8572dbf812e7dceed88f8",
+   "sha256": "a966696657ec3ebfd72afd8bd83f4c6d7b33804ab5c6dcdc10a2c70765d30f83",
    "art": "fachlich",
    "datum": "2026-12-01",
-   "beleg": "#3645"
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.email_text.txt": {
-   "sha256": "0e364f9abebbb446893b30db1b0528894be9ed947d44525c1a253b7785e465f0",
+   "sha256": "f18b5254e228ed4d4099890cce94266cf2a5abed8543b65b7eb47dc2f0907691",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#2799",
-   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1593,17 +1599,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.email_html.html": {
-   "sha256": "8ace32b0e75c56ce7cfee5685b48417606c1c7c7940f3c1a42f5cc8ce6ff17cb",
+   "sha256": "78d23c72199d4603ffc4a28414ba7c3749a9b571c83adf84b766a153a74d093a",
    "art": "fachlich",
    "datum": "2026-12-01",
-   "beleg": "#3645"
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.email_text.txt": {
-   "sha256": "04427286efd26fec68c4ce1c01a41cd3afb79c2a975828ad6078051bab14fddc",
+   "sha256": "b67457b20d2d21abc8807921dbb3cdd8e3ff9d23d24bb21b3381880c5fb1a092",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#2799",
-   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.sms.txt": {
    "sha256": "5a607e9129e8998eca2827575671651b7d9e37a4b266ee34f1e3dd1fe0ecc40f",
@@ -1654,17 +1661,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_evening_langform.email_html.html": {
-   "sha256": "5a86eeaa9a17649aa6e766427fa3f55518a8f2af3ca11528fbbb0a439fc545b2",
+   "sha256": "254b8becb160d0cf66b72f73635f64b6b6f065288dc43fc706f423537d1c5451",
    "art": "fachlich",
    "datum": "2026-12-01",
-   "beleg": "#3645"
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/versand_evening_langform.email_text.txt": {
-   "sha256": "9493232b5889487cc99a417d3629c5803d9bc5c751ba36af12a2cb397fd842d7",
+   "sha256": "7a67fb6000df5ac8825ab9f43ddf5e31d2ed5ffbc4cb0054f4c5fcec8f5b0eec",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#2799",
-   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/versand_evening_langform.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1691,17 +1699,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.email_html.html": {
-   "sha256": "155b4cbc528376c362c449bf8ea8b010ca81ad6a98236119316cbbc6c8fc583e",
+   "sha256": "71a928ca801b63db786459449b3159b2f226174bcef6369f0b7e573088f730b4",
    "art": "fachlich",
    "datum": "2026-12-01",
-   "beleg": "#3645"
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.email_text.txt": {
-   "sha256": "01fb59a360646c8c071aa18fd1fabe43d13a09a2affe5ead9cf7cceac794224d",
+   "sha256": "110ad4ad2b63eaa1a9418b9c16222d52ac1e0b05b24475f634942a0bcd5ccb1a",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#2799",
-   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.premium_sms.txt": {
    "sha256": "2e64010024c6879599fac10b4686aac4af65175ff01ef95bb2ce5019f1ff24ed",
@@ -1752,17 +1761,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_morning_langform.email_html.html": {
-   "sha256": "93760aafcb2b5cabe2f7f39b77c34ef50c612912ef5973c4be5ec8c8d54fb501",
+   "sha256": "c6c64ea6b135dfa6f18297be3807c09116178e6a1501636ad0289584ce30161a",
    "art": "fachlich",
    "datum": "2026-12-01",
-   "beleg": "#3645"
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/versand_morning_langform.email_text.txt": {
-   "sha256": "42462b6730754dbebb64bdcb6b445be05c67f1002f9b4c6270644e32ceb220ab",
+   "sha256": "2f17ffdede18fec145ba313cb6bdd39076ebb7cfe40f648e93f6bcd825d6dd84",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/versand_morning_langform.premium_sms.txt": {
    "sha256": "6dd4f84a71ca09637315d104c9944367c4704ba8ab156857469a6b5426bd69f2",
@@ -1789,17 +1799,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_morning_langform_gewitter.email_html.html": {
-   "sha256": "7856cbca22ce426246b13bb6a970616101a3bd0b382e8ff93509461c6afcb5c0",
+   "sha256": "f2e79c43eeecf8b06015e76310dccd7fde9d69c2e2c5d94a34631e06b6caf15c",
    "art": "fachlich",
    "datum": "2026-12-01",
-   "beleg": "#3645"
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/versand_morning_langform_gewitter.email_text.txt": {
-   "sha256": "85a6c1751d5b54324b67966aac466fc2b7dfdd94fe9300e838dfd5bb4f787dd0",
+   "sha256": "6313a8bb443e3b55b69dbf9471c86f6b834854bfdef8f640acccb23cba45a7ba",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/versand_morning_langform_gewitter.premium_sms.txt": {
    "sha256": "937f102fc73bc65a4b59c66607fc5893ab6b52afc4e24e702d9bd8fdf62169c1",
@@ -1826,17 +1837,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/vorschau_evening.email_html.html": {
-   "sha256": "c66ccd7f55483855cc216784ff091e100c3b436b5f14e015773fba1e4a7ec57b",
+   "sha256": "544941aa89296c6634a6a12913c1b3dd77e3659863fe872b4726a4a9b71feb0b",
    "art": "fachlich",
    "datum": "2026-12-01",
-   "beleg": "#3645"
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/vorschau_evening.email_text.txt": {
-   "sha256": "67be3cdc19e471a3e7fb3739dcac1b999a8b78feef6d8d6cad177f15a9ef6fd7",
+   "sha256": "be6378af6a300044176dd8949fe4195be4b3c56aff25afa89045d7ba381300c1",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#2799",
-   "notiz": "Nacht-Pille im Abend-Metriken-Ueberblick (Spec feat_2799_s7a3b_nacht AC-1/AC-4, PO-Freigabe 2026-11-29); nur Pille ergaenzt, sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/vorschau_evening.sms.txt": {
    "sha256": "5a607e9129e8998eca2827575671651b7d9e37a4b266ee34f1e3dd1fe0ecc40f",
@@ -1863,17 +1875,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/vorschau_morning.email_html.html": {
-   "sha256": "cd232e7a831b8557d0d7922716c45087f64dfc09a96de9689344a03ebc8f718b",
+   "sha256": "e7e721ce326a921c6d3ee82af663489febbbac7dff061921096666fec779124f",
    "art": "fachlich",
    "datum": "2026-12-01",
-   "beleg": "#3645"
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/vorschau_morning.email_text.txt": {
-   "sha256": "42462b6730754dbebb64bdcb6b445be05c67f1002f9b4c6270644e32ceb220ab",
+   "sha256": "2f17ffdede18fec145ba313cb6bdd39076ebb7cfe40f648e93f6bcd825d6dd84",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/vorschau_morning.sms.txt": {
    "sha256": "6dd4f84a71ca09637315d104c9944367c4704ba8ab156857469a6b5426bd69f2",

@@ -57,11 +57,13 @@ def test_getippte_trip_id_tabelle_existiert_nicht_mehr():
 
 
 # AC-2 ---------------------------------------------------------------------
+# #3260 S3a (E1/T2): Regenwort aus der Spitzenstunde (0,8 mm/h -> leicht),
+# nicht mehr aus der Summe.
 
-_ALLES = ("Lienz: 11–16°C, ⛅, mäßiger Regen 10:00–13:00, starker Wind 37 km/h, "
+_ALLES = ("Lienz: 11–16°C, ⛅, leichter Regen 10:00–13:00, starker Wind 37 km/h, "
           "Böen bis 62 km/h ab 18:00, Gewitter mittel 15:00–16:00")
 _TEMP_WIND = "Lienz: 11–16°C, starker Wind 37 km/h, Böen bis 62 km/h ab 18:00"
-_PLUS_REGEN_GEWITTER = ("Lienz: 11–16°C, mäßiger Regen 10:00–13:00, starker Wind 37 km/h, "
+_PLUS_REGEN_GEWITTER = ("Lienz: 11–16°C, leichter Regen 10:00–13:00, starker Wind 37 km/h, "
                         "Böen bis 62 km/h ab 18:00, Gewitter mittel 15:00–16:00")
 
 

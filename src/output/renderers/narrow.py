@@ -366,12 +366,9 @@ def _tg_day_footer(
 
     # Sicht
     if "visibility" in enabled and min_vis is not None:
-        if min_vis >= 10000:
-            vis_word = t("telegram.fuss.sicht_gut", lang)
-        elif min_vis >= 4000:
-            vis_word = t("telegram.fuss.sicht_maessig", lang)
-        else:
-            vis_word = t("telegram.fuss.sicht_schlecht", lang)
+        # #3260 S3a: Sicht-Wort aus der Katalog-Skala ``sicht``.
+        from output.metric_format import wort
+        vis_word = wort("sicht", min_vis, lang)
         parts.append(t("telegram.fuss.sicht", lang, wort=vis_word))
 
     # 0°C-Grenze

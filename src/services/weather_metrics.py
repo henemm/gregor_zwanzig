@@ -115,92 +115,37 @@ def _cloud_pct_emoji(cloud_pct: Optional[int]) -> str:
 
 
 # =============================================================================
-# Issue #435: Simplified-Mode Helpers (single source of truth)
+# Issue #435: Simplified-Mode Helpers
 # =============================================================================
 # Used by E-Mail-Renderer (helpers.fmt_val) for format_mode="simplified".
-# Adjective thresholds mirror compact_summary._format_wind (line 271–279)
-# and compact_summary._precip_adjective (line 187–192).
+# #3260 S3a: Grenzen und Woerter stehen als Daten in
+# ``metric_catalog.WORTSKALEN``; ausgewertet in ``output.metric_format.wort``.
 
 def format_wind_strength(kmh: Optional[float], *, lang: Lang = "de") -> str:
-    """Wind-strength adjective (kürzel) for simplified-mode rendering.
-
-    Thresholds mirror compact_summary._format_wind (line 271–279):
-      <10 km/h  -> "schwach"
-      <25 km/h  -> "mäßig"
-      <40 km/h  -> "stark"
-      >=40 km/h -> "sehr stark"
-    None -> "–"
-    """
-    if kmh is None:
-        return "–"
-    if kmh < 10:
-        return t("api.skala.wind.schwach", lang)
-    if kmh < 25:
-        return t("api.skala.wind.maessig", lang)
-    if kmh < 40:
-        return t("api.skala.wind.stark", lang)
-    return t("api.skala.wind.sehr_stark", lang)
+    """Wind-Wortstufe (Skala ``wind_strength``); None -> "–"."""
+    from output.metric_format import wort
+    return wort("wind_strength", kmh, lang)
 
 
 def format_precip_intensity(mm: Optional[float], *, lang: Lang = "de") -> str:
-    """Precipitation-intensity adjective (kürzel) for simplified-mode rendering.
-
-    Thresholds mirror compact_summary._precip_adjective (line 187–192):
-      None or 0  -> "trocken"
-      <=2 mm     -> "leicht"
-      <=10 mm    -> "mäßig"
-      >10 mm     -> "stark"
-    """
-    if mm is None or mm <= 0:
-        return t("api.skala.niederschlag.trocken", lang)
-    if mm <= 2:
-        return t("api.skala.niederschlag.leicht", lang)
-    if mm <= 10:
-        return t("api.skala.niederschlag.maessig", lang)
-    return t("api.skala.niederschlag.stark", lang)
+    """Niederschlags-Wortstufe je Stunde (Skala ``precip_intensity``);
+    None oder 0 -> "trocken"."""
+    from output.metric_format import wort
+    return wort("precip_intensity", mm, lang)
 
 
 def format_precip_daily_sum(mm: Optional[float], *, lang: Lang = "de") -> str:
-    """Niederschlags-Wortstufe einer TAGESSUMME (Issue #2049, AC-9).
-
-    Bewusst NICHT ``format_precip_intensity``: jene Schwellen (2/10 mm) meinen
-    einen Stundenwert. Der 3-Tages-Ausblick zeigt die Tagessumme, fuer die
-    dieselben Schwellen jeden Tag als "stark" beschriften wuerden.
-
-      None oder 0 -> "trocken"
-      <=5 mm      -> "leicht"
-      <=20 mm     -> "mäßig"
-      >20 mm      -> "stark"
-    """
-    if mm is None or mm <= 0:
-        return t("api.skala.niederschlag.trocken", lang)
-    if mm <= 5:
-        return t("api.skala.niederschlag.leicht", lang)
-    if mm <= 20:
-        return t("api.skala.niederschlag.maessig", lang)
-    return t("api.skala.niederschlag.stark", lang)
+    """Niederschlags-Wortstufe einer TAGESSUMME (Issue #2049, Skala
+    ``precip_daily_sum``); None oder 0 -> "trocken"."""
+    from output.metric_format import wort
+    return wort("precip_daily_sum", mm, lang)
 
 
 def format_rain_probability_scale(pct: Optional[float], *, lang: Lang = "de") -> str:
-    """Regenwahrscheinlichkeits-Wortskala (Issue #2049, AC-7).
-
-    Reine Zustandsbeschreibung ohne Handlungsempfehlung (ADR-0007):
-
-      <25 %  -> "unwahrscheinlich"
-      <50 %  -> "möglich"
-      <75 %  -> "wahrscheinlich"
-      >=75 % -> "sehr wahrscheinlich"
-    None -> "–" (wie ``format_wind_strength``).
-    """
-    if pct is None:
-        return "–"
-    if pct < 25:
-        return t("api.skala.regen.unwahrscheinlich", lang)
-    if pct < 50:
-        return t("api.skala.regen.moeglich", lang)
-    if pct < 75:
-        return t("api.skala.regen.wahrscheinlich", lang)
-    return t("api.skala.regen.sehr_wahrscheinlich", lang)
+    """Regenwahrscheinlichkeits-Wortskala (Issue #2049, ADR-0007, Skala
+    ``rain_probability``); None -> "–"."""
+    from output.metric_format import wort
+    return wort("rain_probability", pct, lang)
 
 
 def format_sunshine_scale(hours: Optional[float], *, lang: Lang = "de") -> str:
