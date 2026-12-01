@@ -4,7 +4,8 @@ Abweichungs-Alarm-Mail-Validator -- Issue #3625 (Epic #3585, Scheibe S1).
 
 Prueft eine zugestellte Mail ``X-GZ-Mail-Type: deviation-alert`` gegen die
 Einstellung (``--konfig``): Struktur der Stundenzeilen, Form je Metrik,
-Kopfzeilen-Ampelfarbe, Ereignis-Menge. Das Soll steht als Handtabelle in
+Kopfzeilen-Ampelfarbe, Ereignis-Menge (HTML gleich Text, passend zur
+Kopfzaehlung). Das Soll steht als Handtabelle in
 diesem Modul (T6, ADR-0127): kein Import aus ``src/`` (Katalog, Vorlagen,
 ``resolve_ampel``). Muster: radar_alert_mail_validator.py.
 
@@ -64,7 +65,7 @@ _GRENZEN = {
                   "visibility": ((500, 1000, 2000), X), "uv_index": (X, (3, 6, 8)),
                   "fresh_snow": (X, (10, 20, 30))},
 }
-_PROFIL = {"summer_trekking": "alpen-trekking"}
+_PROFIL = {"summer_trekking": "alpen-trekking"}  # Orts-Vergleich ``profil`` -> Vorlage
 # Kopfzeilen-Label (de/en) -> (Metrik, Seite, Alarmregel bzw. Orte-Stufe)
 _LABELS = {
     "Böen": ("gust", "oben", "wind_gust"), "Gusts": ("gust", "oben", "wind_gust"),
@@ -81,7 +82,9 @@ _LABELS = {
     "UV-Index": ("uv_index", "oben", None), "UV index": ("uv_index", "oben", None),
     "Gewitter": ("thunder", "stufe", "thunder_level"), "Thunder": ("thunder", "stufe", "thunder_level"),
 }
-_AMPELFAEHIG = {"gust", "precipitation", "wind", "rain_probability"}  # Roh+Einfach-Flag = Zahl+Punkt
+# Groessen mit zwei Formen an der E-Mail-Stelle (Roh/Einfach-Ampelpunkt, Katalog #3156);
+# alle anderen zeigen dort immer Roh. Roh hat im Versandpfad nie einen Punkt (#3122).
+_ZWEI_FORMEN = {"gust", "precipitation", "wind", "rain_probability"}
 _FEST = {"thunder": ("punkt", "wort")}  # Gewitter: HTML immer Punkt, Text immer Wort (#3515)
 _FARBEN = {"de": {"grün": "green", "gelb": "yellow", "orange": "orange", "rot": "red"},
            "en": {"green": "green", "yellow": "yellow", "orange": "orange", "red": "red"}}
@@ -95,6 +98,10 @@ _ZEILE = re.compile(r"^(\d\d:\d\d) \| (.+)$")
 _NOTIZ = re.compile(r"^(?:betroffen|affected) \d\d:\d\d–\d\d:\d\d$")
 _PAAR_ENDE = re.compile(r":\s(\S+) → (\S+)$")
 _TRIP_BETREFF = re.compile(r"^\[[^\]]*\]\s*\W*(Segment|Etappe|Stage|Ziel|Destination|km\s*\d)")
+# Kopfzaehlung: "N Aenderungen" zaehlt alle Ereignisse, "N ueber Schwelle" nur einen Teil.
+_ANZAHL_ALLE = re.compile(r"\b(\d+) (?:Änderungen seit dem Briefing|changes since the briefing)")
+_ANZAHL_TEIL = re.compile(r"\b(\d+) (?:über Schwelle|Werte über der Alarm-Schwelle|over threshold"
+                          r"|values above the alert threshold)")
 
 
 def _ml():
@@ -168,10 +175,13 @@ def _zahl(text: str) -> float:
     return float(text.replace("−", "-").replace(",", "."))
 
 
-def _grenzen(konfig: dict, mid: str):
+def _grenzen(konfig: dict, mid: str, kontext: str):
+    """Vorlage wie ADR-0106: ``ampel.template`` vor ``preset_name`` vor ``profil``;
+    ``profil`` hat nur der Orts-Vergleich (ein Trip faellt ohne Vorlage auf
+    allgemein, ``aggregation.profile`` zaehlt nicht); unbekannt = allgemein."""
     dc = konfig.get("display_config") or {}
     abo = dc.get("ampel") or {}
-    profil = konfig.get("profil") or (konfig.get("aggregation") or {}).get("profile")
+    profil = str(konfig.get("profil") or "").strip().lower() if kontext == "vergleich" else ""
     tid = abo.get("template") or dc.get("preset_name") or _PROFIL.get(profil, profil)
     tid = tid if tid in _GRENZEN else "allgemein"
     unten, oben = _GRENZEN[tid].get(mid, (X, X))
@@ -191,13 +201,14 @@ def _stufe(wert: float, unten, oben, seite: str) -> str:
     return treffer[0] if treffer else "green"
 
 
-def _ampel_fehler(ev: dict, label: str, teil: str, mid: str, seite: str, konfig: dict, lang: str):
+def _ampel_fehler(ev: dict, label: str, teil: str, mid: str, seite: str, konfig: dict,
+                  kontext: str, lang: str):
     if seite == "stufe":
         return []  # Gewitter: Stufe statt Grenze (Known Limitation)
     werte = _WERTE.search(teil)
     if not werte:
         return [f"{label}: Kopfzeile ohne Werte 'alt → neu': {teil!r}"]
-    tid, unten, oben = _grenzen(konfig, mid)
+    tid, unten, oben = _grenzen(konfig, mid, kontext)
     soll = tuple(_stufe(_zahl(w), unten, oben, seite) for w in werte.groups())
     worte = {v: k for k, v in _FARBEN[lang].items()}
     ist = tuple(_FARBEN[lang].get(w) for w in ev["paar"])
@@ -247,22 +258,35 @@ def _struktur_fehler(ev: dict, label: str):
     return fehler
 
 
-def _form_trip(konfig: dict, mid: str):
-    """(Form, Einfach-Flag) der E-Mail-Stelle: Tabelle ``placements`` (Zeile
-    fehlt = Roh), sonst Altbestand ``metrics`` (Morgen-Eintrag zuerst;
-    ``format_mode`` vor ``use_friendly_format=False`` vor Standard Roh)."""
+def _im_briefing(m: dict) -> bool:
+    """Grundauswahl: an fuer Morgen oder Abend (``morning_enabled``/
+    ``evening_enabled`` vor ``enabled``)."""
+    an = m.get("enabled", True) is not False
+    return any(an if m.get(k) is None else m.get(k) is True
+               for k in ("morning_enabled", "evening_enabled"))
+
+
+def _einfach_trip(konfig: dict, mid: str) -> bool:
+    """Einfach an der E-Mail-Stelle, wie der Versandpfad (``_alert_format_modes``,
+    #3122/#3237): nur Groessen mit zwei Formen dort, nur in der Grundauswahl
+    ``metrics``. Mit Tabelle ``placements`` gilt die E-Mail-Zelle der Zeile
+    (Zeile fehlt oder anderer Wert = Roh); ohne Tabelle der Eintrag in ``metrics``:
+    ``format_mode`` vor ``use_friendly_format=False``, ohne Angabe Einfach. Das
+    Format gilt je Metrik, nicht je Briefing (Morgen/Abend)."""
+    if mid not in _ZWEI_FORMEN:
+        return False
     dc = konfig.get("display_config") or {}
+    eintraege = [m if isinstance(m, dict) else {"metric_id": m} for m in dc.get("metrics") or []]
+    eintrag = next((m for m in eintraege if m.get("metric_id") == mid and _im_briefing(m)), None)
+    if eintrag is None:
+        return False
     rows = (dc.get("placements") or {}).get("rows")
     if isinstance(rows, list):
         row = next((r for r in rows if r.get("metric_id") == mid), {})
-        form = (row.get("formats") or {}).get("email") or "raw"
-        return form, form == "simplified"
-    for m in dc.get("metrics") or []:
-        if m.get("metric_id") == mid:
-            flag = m.get("use_friendly_format", True) is not False
-            form = m.get("format_mode") or ("simplified" if mid in _FEST else "raw")
-            return ("raw" if form == "raw" else "simplified"), flag
-    return "raw", False
+        return (row.get("formats") or {}).get("email") == "simplified"
+    if eintrag.get("format_mode") is not None:
+        return eintrag["format_mode"] != "raw"
+    return eintrag.get("use_friendly_format", True) is not False
 
 
 def _soll_form(konfig: dict, mid: str, kontext: str, html: bool) -> str:
@@ -270,10 +294,9 @@ def _soll_form(konfig: dict, mid: str, kontext: str, html: bool) -> str:
         return _FEST[mid][0 if html else 1]
     if kontext == "vergleich":
         return "zahl"  # Orte-Alarm heute immer Roh ohne Punkt (#3260 AC-2.3 offen)
-    form, flag = _form_trip(konfig, mid)
-    if form == "simplified":
+    if _einfach_trip(konfig, mid):
         return "punkt" if html else "wort"
-    return "zahl+punkt" if html and flag and mid in _AMPELFAEHIG else "zahl"
+    return "zahl"
 
 
 def _ist_form(teil: str, html: bool) -> str:
@@ -299,8 +322,37 @@ def _pruefe(ev: dict, konfig: dict, kontext: str, lang: str, html: bool) -> list
         return [f"Kopfzeile ohne bekannte Metrik: {ev['satz']!r}"]
     mid, seite, regel = eintrag
     return (_regel_fehler(label, regel, konfig, kontext) + _struktur_fehler(ev, label)
-            + _ampel_fehler(ev, label, teil, mid, seite, konfig, lang)
+            + _ampel_fehler(ev, label, teil, mid, seite, konfig, kontext, lang)
             + _form_fehler(ev, label, mid, konfig, kontext, html))
+
+
+def _kern(ev: dict) -> tuple:
+    return ev["satz"], tuple(ev["paar"]), tuple(z for z, _ in ev["zeilen"])
+
+
+def _abgleich(gelesen: dict, teile: dict, betreff: str) -> list[str]:
+    """HTML und Text tragen dieselben Ereignisse (Satz, Farbpaar, Stunden); die
+    Kopfzaehlung "N Aenderungen" nennt genau ihre Zahl, "N ueber Schwelle"
+    hoechstens sie -- in Betreff, HTML und Text (#3625 F001)."""
+    html, text = gelesen["HTML"], gelesen["Text"]
+    fehler = []
+    for i in range(max(len(html), len(text))):
+        h, t = (evs[i] if i < len(evs) else None for evs in (html, text))
+        if h is None or t is None or _kern(h) != _kern(t):
+            fehler.append(f"HTML und Text weichen ab bei Ereignis {i + 1}: HTML "
+                          f"{h and h['satz']!r}, Text {t and t['satz']!r}")
+            break
+    quellen = (("Betreff", betreff, len(html)),
+               ("HTML", _html.unescape(re.sub(r"<[^>]+>", " ", teile.get("text/html", ""))), len(html)),
+               ("Text", teile.get("text/plain", ""), len(text)))
+    for art, inhalt, n in quellen:
+        for m in _ANZAHL_ALLE.finditer(inhalt):
+            if int(m[1]) != n:
+                fehler.append(f"{art}: Kopfzählung {m[0]!r}, aber {n} Ereignisse")
+        for m in _ANZAHL_TEIL.finditer(inhalt):
+            if int(m[1]) > n:
+                fehler.append(f"{art}: Kopfzählung {m[0]!r}, aber nur {n} Ereignisse")
+    return fehler
 
 
 def validate_message(msg: Message, konfig: dict, kontext: str | None = None):
@@ -315,14 +367,15 @@ def validate_message(msg: Message, konfig: dict, kontext: str | None = None):
         return False, [f"SPRACHE: {exc}"], None
     if kontext is None:
         kontext = "trip" if _TRIP_BETREFF.match(_e2e_paths.betreff_text(msg)) else "vergleich"
-    teile, fehler = _teile(msg), []
+    teile, fehler, gelesen = _teile(msg), [], {}
     for art, typ_, lesen in (("HTML", "text/html", _html_ereignisse),
                              ("Text", "text/plain", _text_ereignisse)):
-        evs = lesen(teile.get(typ_, ""), lang)
+        evs = gelesen[art] = lesen(teile.get(typ_, ""), lang)
         if not evs:
             fehler.append(f"{art}: kein Ereignis gefunden")
         for ev in evs:
             fehler += [f"{art}: {f}" for f in _pruefe(ev, konfig, kontext, lang, art == "HTML")]
+    fehler += _abgleich(gelesen, teile, _e2e_paths.betreff_text(msg))
     return not fehler, fehler, lang
 
 

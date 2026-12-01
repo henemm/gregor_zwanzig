@@ -77,8 +77,8 @@ Der Abweichungs-Alarm (`X-GZ-Mail-Type: deviation-alert`) wird heute an der zuge
 Der Prüfer arbeitet nur am Nachrichtentext, kein Import aus `src/`. Ablauf: Mail holen (IMAP-Test-Postfach oder `--eml`), Mailvertrauen prüfen, Mailtyp muss `deviation-alert` sein, Kontext bestimmen, dann vier Prüfgruppen.
 
 1. **Struktur:** je Ereignis eine Kopfzeile; darunter Stundenzeilen `HH:MM | alt → neu` (ohne Anker nur `neu`), höchstens 6 Zeilen, zeitlich aufsteigend; bei Kappung eine Hinweiszeile „betroffen HH:MM–HH:MM“; die Überschrift „Stunden (vorher → jetzt)“ bzw. „Hours (before → now)“ steht genau dann, wenn mindestens eine Zeile einen Vorher-Wert trägt.
-2. **Form je Metrik:** Das Soll je Metrik steht als Handtabelle im Prüfer (Standardform je Metrik von Hand abgeschrieben, Quelle `feat_3122` Teil A Nr. 4 und `SOLL` der T6-Tests). Trip: die Form nimmt die Morgen-Stelle aus `--konfig` (Morgen gewinnt vor Abend; explizites `format_mode` vor `use_friendly_format=False` = Roh vor Katalog-Standard). HTML: Einfach = Ampelpunkt, Roh = Zahl, Sonderfall Roh mit `use_friendly_format=True` und ampelfähig = Zahl plus Punkt; Klartext: Wort bzw. Zahl ohne Punkt. Orte: heute immer Roh ohne Punkt (bis #3260 AC-2.3).
-3. **Kopfzeilen-Ampel:** Zahl plus Farbwortpaar „gelb → orange“ (`_ampel_satz`). Die Stufe kommt aus einer handgeschriebenen Grenztabelle (Metrik mal Vorlage; Rückfallkette ADR-0106: `ampel.template` vor `preset_name` vor Profil vor allgemein; Abo-Abweichungen `metrics[mid].lower/upper`), oben `>=`, unten `<`, schärfere Seite gewinnt. Weder `_soll_aus_konfiguration.ampel_grenzen` noch `AMPEL_TEMPLATES`, Katalog oder `resolve_ampel` werden importiert.
+2. **Form je Metrik:** Das Soll je Metrik steht als Handtabelle im Prüfer (Standardform je Metrik von Hand abgeschrieben, Quelle `feat_3122` Teil A Nr. 4 und `SOLL` der T6-Tests). Trip: die Form gilt je Metrik, nicht je Briefing; maßgeblich ist die E-Mail-Zelle der Tabelle `placements` aus `--konfig` (Zeile fehlt oder anderer Wert = Roh), ohne Tabelle (Altbestand) `metrics[mid].format_mode`, sonst `use_friendly_format` (False = Roh, sonst Einfach). Zwei Formen haben nur Böen, Wind, Niederschlag und Regenwahrscheinlichkeit; alle übrigen Metriken und in `metrics` abgeschaltete Metriken sind immer Roh (gemessen am Versandpfad, Fix-Loop 1). HTML: Einfach = Ampelpunkt, Roh = Zahl (eine Zahl mit Punkt kommt in der Trip-Mail nicht vor); Klartext: Wort bzw. Zahl ohne Punkt. Orte: heute immer Roh ohne Punkt (bis #3260 AC-2.3).
+3. **Kopfzeilen-Ampel:** Zahl plus Farbwortpaar „gelb → orange“ (`_ampel_satz`). Die Stufe kommt aus einer handgeschriebenen Grenztabelle (Metrik mal Vorlage; Rückfallkette ADR-0106: `ampel.template` vor `preset_name` vor Profil (nur Orts-Vergleich, Feld `profil`; ein Trip hat keins, `aggregation.profile` zählt nicht) vor allgemein; Abo-Abweichungen `metrics[mid].lower/upper`), oben `>=`, unten `<`, schärfere Seite gewinnt. Weder `_soll_aus_konfiguration.ampel_grenzen` noch `AMPEL_TEMPLATES`, Katalog oder `resolve_ampel` werden importiert.
 4. **Ereignis-Menge:** Die Labels der Ereignisse müssen Teilmenge der aktiven Alarmregeln sein (Trip: `alert_rules` mit `enabled`; Orte: `metric_alert_levels`, sonst Standard). Ein Ereignis zu einer Metrik ohne aktive Regel ist ein Fehler.
 5. **Kein stilles Bestehen:** fremder Mailtyp (`trip-briefing`, `compare`, `radar-alert`, `official-alert`, kein Header) oder keine Mail ⇒ Exit 1 (nicht 0). Ungültige Aufrufe (`--kontext` unbekannt, `--konfig` nicht lesbar) und unvertrauenswürdige Mail (Absender/Alter) ⇒ Exit 2 bzw. kein Bestehen, wie Briefing- und Radar-Prüfer.
 6. **Log:** `_validator_log.place_exclusively(..., kind="deviation_alert_validation")`, gültiges YAML; Testläufe schreiben nicht ins Gate-Log (#3503).
@@ -133,7 +133,7 @@ Neue Datei `tests/tdd/test_deviation_alert_mail_validator.py`. Eingabe ist echte
 - [ ] Test 10: GIVEN zwei Nutzer mit verschiedener Einstellung WHEN Kreuzprüfung THEN Exit 1, Eigenprüfung Exit 0 (AC-10)
 - [ ] Test 11: GIVEN Registrierungs-Tests WHEN Prüfer fehlt THEN rot, mit Prüfer grün (AC-11)
 
-Bestehende Tests `test_issue_816` (:602-667) und `test_briefing_validator_noop_not_pass` (:81-97) bleiben unverändert grün, der Briefing-Prüfer lehnt `deviation-alert` weiter mit Exit 1 ab. Adversary und Mutations-Gegenprobe sind Pflicht (Hook-/Gate-Code, mindestens zwei Runden): z. B. Obergrenze 6 auf 7, `>=` auf `>`, Morgen-/Abend-Auswahl vertauscht, Kontext-Rückfall entfernt.
+Bestehende Tests `test_issue_816` (:602-667) und `test_briefing_validator_noop_not_pass` (:81-97) bleiben unverändert grün, der Briefing-Prüfer lehnt `deviation-alert` weiter mit Exit 1 ab. Adversary und Mutations-Gegenprobe sind Pflicht (Hook-/Gate-Code, mindestens zwei Runden): z. B. Obergrenze 6 auf 7, `>=` auf `>`, E-Mail-Zelle statt Altbestand-Zweig, Kontext-Rückfall entfernt.
 
 ## Definition of Done
 
@@ -145,7 +145,7 @@ Bestehende Tests `test_issue_816` (:602-667) und `test_briefing_validator_noop_n
 ## Known Limitations
 
 - **Grenze:** Die Stundenpunkt-Farbe bei Einfach ist nicht prüfbar (der Punkt trägt keinen Wert, `metric_format.py:318-334`); geprüft wird nur, dass ein Punkt dort steht. Stundenwerte stammen aus der Live-Reihe und werden nur auf Form und Struktur, nicht auf den Wert geprüft; die Kopfzeilenwerte des Test-Alarms (`[TEST]`, 1,2 mal Schwelle) sind deterministisch.
-- **Befund (Hinweis, Nebenbefund nach #1199):** Der Trip nimmt im Alarm die Form der Morgen-Stelle (`_alert_format_modes` setzt morning/evening vor); abgewählte Zeilen zählen mit. Der Prüfer bildet das nach, wie es heute ist. Ob das fachlich gewollt ist, gehört in einen eigenen Befund, nicht in diese Scheibe.
+- **Befund (Hinweis):** Die Alarm-Form folgt der E-Mail-Zelle der Tabelle `placements` je Metrik (`_alert_format_modes`, `notification_service.py:672-701`), nicht einer Morgen- oder Abend-Stelle; die Erstfassung dieser Spec nahm „Morgen vor Abend“ an, die Messung im Fix-Loop hat das widerlegt. Der Prüfer bildet das heutige Produktverhalten nach.
 - **Bekannte Abweichung:** Der Orte-Alarm zeigt heute immer Roh ohne Punkt; #3260 AC-2.3 verlangt künftig Roh oder Einfach. Der Prüfer prüft das heutige Verhalten (AC-6) und wird bei Lieferung von AC-2.3 umgestellt.
 - Der Prüfer prüft nur die E-Mail; Telegram, SMS und Premium-SMS sind nicht Teil dieser Scheibe. Radar- und Warn-Mail gegen die Einstellung folgt in S4 (#3628).
 - Kein Staging-Sendeweg in dieser Scheibe (S2, #3626); die Fixtures beweisen den Prüfer, den Nachweis an echt zugestellter Mail liefert S2.
@@ -158,4 +158,5 @@ Bestehende Tests `test_issue_816` (:602-667) und `test_briefing_validator_noop_n
 
 ## Changelog
 
+- 2026-12-01: Fix-Loop 1 (Adversary BROKEN): Form-Regel und Profil-Rückfall nach Messung am Versandpfad berichtigt; zusätzlich Abgleich HTML/Text und Kopfzählung (F001).
 - 2026-11-30: Erstfassung (Workflow feat-3585-alarm-mail-soll, Issue #3625, Epic #3585).

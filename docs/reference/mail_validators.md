@@ -1020,17 +1020,24 @@ uv run python3 .claude/hooks/deviation_alert_mail_validator.py --konfig <trip-od
      zeitlich aufsteigend; bei Kappung (6 Zeilen mit ungleichen Abständen) die Hinweiszeile
      „betroffen HH:MM–HH:MM“; Überschrift „Stunden (vorher → jetzt)“ genau dann, wenn eine
      Zeile einen Vorher-Wert trägt.
-  2. **Form je Metrik:** Trip nach der E-Mail-Stelle der Tabelle `placements` (Zeile fehlt =
-     Roh; Altbestand `metrics`: `format_mode` vor `use_friendly_format=False` vor Standard).
-     HTML Einfach = Ampelpunkt, Roh = Zahl (Roh mit Einfach-Flag und ampelfähig = Zahl plus
-     Punkt); Text Einfach = Wort, Roh = Zahl. Gewitter: HTML Punkt, Text Wort. Orte: heute
+  2. **Form je Metrik:** Trip wie der Versandpfad (`_alert_format_modes`): Einfach gibt es an
+     der E-Mail-Stelle nur für Böen, Wind, Niederschlag, Regenwahrscheinlichkeit, und nur, wenn
+     die Metrik in der Grundauswahl `metrics` an ist (Morgen oder Abend). Mit Tabelle
+     `placements` gilt die E-Mail-Zelle der Zeile (Zeile fehlt oder anderer Wert = Roh); ohne
+     Tabelle (Altbestand) `format_mode` vor `use_friendly_format=False`, ohne Angabe Einfach.
+     Das Format gilt je Metrik, nicht je Briefing. HTML Einfach = Ampelpunkt, Roh = Zahl ohne
+     Punkt; Text Einfach = Wort, Roh = Zahl. Gewitter: HTML Punkt, Text Wort. Orte: heute
      immer Roh ohne Punkt (bis #3260 AC-2.3).
   3. **Kopfzeilen-Ampel:** Farbpaar „gelb → orange“ gegen die **Handtabelle im Prüfer**
-     (Vorlage × Metrik, Rückfall `ampel.template` → `preset_name` → Profil → `allgemein`,
+     (Vorlage × Metrik, Rückfall `ampel.template` → `preset_name` → `profil` (nur Orts-Vergleich;
+     ein Trip ohne Vorlage fällt auf `allgemein`, `aggregation.profile` zählt nicht) → `allgemein`,
      Abo-Abweichungen `ampel.metrics[mid].lower/upper`), oben `>=`, unten `<`; die
      Farbwörter im Satz müssen zum Paar passen. Gewitter (Stufe) wird nicht gefärbt geprüft.
   4. **Ereignis-Menge:** Trip nur Metriken mit aktiver `alert_rules`-Regel; Orte nur
-     Metriken, deren `metric_alert_levels` nicht `off` ist (fehlend = Standard).
+     Metriken, deren `metric_alert_levels` nicht `off` ist (fehlend = Standard). HTML- und
+     Textteil tragen dieselben Ereignisse (Satz, Farbpaar, Stunden); „N Änderungen seit dem
+     Briefing“ (Betreff, HTML, Text) nennt genau ihre Zahl, „N über Schwelle“ höchstens sie;
+     eine Mail ohne Ereignis besteht nie.
 - **T6 (ADR-0127):** das Soll steht nur in der Handtabelle des Prüfers; kein Import aus
   `src/` (Katalog, `AMPEL_TEMPLATES`, `resolve_ampel`). Ändert sich eine Vorlage, wird die
   Tabelle von Hand nachgezogen.
