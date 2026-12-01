@@ -132,6 +132,37 @@ def test_ac7_only_deviation_sendet_trip_und_vergleich_mit_token(draht, capsys, l
         assert "--mail-type" not in argv
 
 
+# --------------------------------------------------------------------------- AC-7 Exit
+def _ablehnender_draht(monkeypatch, draht, ablehnen):
+    """Mail-Senke wie ``draht``, die Mails mit ``ablehnen(betreff)`` dauerhaft abweist (554)."""
+    import smtplib
+
+    from output.channels import email as email_module
+
+    echt = email_module.smtplib.SMTP
+
+    class _Smtp(echt):
+        def sendmail(self, from_addr, to_addrs, msg):
+            kopf = email.message_from_string(msg)["Subject"]
+            if ablehnen(str(email.header.make_header(email.header.decode_header(kopf)))):
+                raise smtplib.SMTPDataError(554, b"abgelehnt (Testsenke)")
+            return super().sendmail(from_addr, to_addrs, msg)
+
+    monkeypatch.setattr(email_module.smtplib, "SMTP", _Smtp)
+
+
+@pytest.mark.parametrize("scheitert", ["trip", "vergleich"])
+def test_ac7_gescheiterter_versand_ergibt_exit_1(monkeypatch, draht, capsys, scheitert):
+    ist_vergleich = lambda betreff: "Ort 1" in betreff  # noqa: E731 - Vergleich nennt die Orte
+    _ablehnender_draht(monkeypatch, draht, ist_vergleich if scheitert == "vergleich"
+                       else (lambda betreff: not ist_vergleich(betreff)))
+    code = _skript().main(["--only", "deviation", "--lang", "de"])
+    out = capsys.readouterr().out
+    assert len(draht) == 1, f"die andere Mail muss durchgehen: {out}"
+    assert re.search(rf"Abweichungs-Alarm {scheitert} gesendet: False", out), out
+    assert code == 1, "gescheiterter Versand darf das Gate nicht grün melden"
+
+
 # --------------------------------------------------------------------------- AC-8
 def test_ac8_lang_en_im_worktree_bleibt_gesperrt(draht, capsys):
     try:

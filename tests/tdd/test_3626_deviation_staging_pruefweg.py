@@ -56,6 +56,8 @@ import secrets
 import stat
 import sys
 import threading
+import time
+import urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -82,6 +84,7 @@ class _DevStaging:
         self.testalarme: list[dict] = []    # {"sid","oid","query","headers"}
         self.kern: list[dict] = []          # jeder Aufruf unter /kern-weg
         self.testalarm_antwort = None       # (status, body) erzwingt eine Antwort
+        self.testalarm_verzoegerung = 0.0   # Sekunden bis zur Test-Alarm-Antwort (F001)
         outer = self
 
         class H(BaseHTTPRequestHandler):
@@ -147,6 +150,8 @@ class _DevStaging:
                     oid = m.group(1)
                     outer.testalarme.append({"sid": sid, "oid": oid, "query": query,
                                              "core_auth": self.headers.get("X-GZ-Core-Auth")})
+                    if outer.testalarm_verzoegerung:
+                        time.sleep(outer.testalarm_verzoegerung)
                     if outer.testalarm_antwort is not None:
                         return self._antwort(*outer.testalarm_antwort)
                     kind = (query.get("kind") or [""])[0]
@@ -209,13 +214,13 @@ class _DevStaging:
         self._srv.shutdown()
         self._srv.server_close()
 
-    def api(self, w):
-        return w.MailApi(self.url, self.kern_url, CORE_SECRET, w.pw.http_transport(),
+    def api(self, w, transport=None):
+        return w.MailApi(self.url, self.kern_url, CORE_SECRET, transport or w.SitzungsTransport(),
                          helfer_transport=w.pw.http_transport(),
                          helfer_zugang=(HELFER_USER, HELFER_PASS))
 
-    def en_api(self, w):
-        return w.EnMailApi(self.url, self.kern_url, CORE_SECRET, w.pw.http_transport())
+    def en_api(self, w, transport=None):
+        return w.EnMailApi(self.url, self.kern_url, CORE_SECRET, transport or w.SitzungsTransport())
 
     def seed_en(self) -> str:
         self.users[EN_UID] = {"pw": EN_PASS, "email": "gregor-test+en@henemm.com", "verified": True,
@@ -412,6 +417,134 @@ def test_ac3_ohne_email_versand_exit_1_ohne_pruefer(staging, capsys, pfad, antwo
 
 
 # ---------------------------------------------------------------------------
+# F001 (Adversary): Test-Alarm mit Zeitlimit >= 300 s; Zeitüberschreitung ist keine Ablehnung
+# ---------------------------------------------------------------------------
+
+class _ZeitlimitSpur:
+    """Echter Sitzungs-Transport des Werkzeugs, der festhält, mit welchem Zeitlimit welche
+    Anfrage lief. ``echt``: tatsächlich benutztes Zeitlimit (nur für den Timeout-Test kurz)."""
+
+    def __init__(self, w, echt=None):
+        self._basis = w.SitzungsTransport()
+        self._echt = echt
+        self.angefordert: list = []          # Zeitlimits, die das Werkzeug verlangt
+        self.anfragen: list[tuple] = []      # (verlangtes Zeitlimit, Methode, URL)
+
+    def __call__(self, methode, url, headers, body):
+        self.anfragen.append((self._basis.zeitlimit, methode, url))
+        return self._basis(methode, url, headers, body)
+
+    def mit_zeitlimit(self, zeitlimit):
+        self.angefordert.append(zeitlimit)
+        basis = self._basis.mit_zeitlimit(self._echt if self._echt is not None else zeitlimit)
+
+        def transport(methode, url, headers, body):
+            self.anfragen.append((zeitlimit, methode, url))
+            return basis(methode, url, headers, body)
+        return transport
+
+
+def test_f001_testalarm_laeuft_mit_zeitlimit_mindestens_300_s(staging):
+    w = _werkzeug()
+    spur = _ZeitlimitSpur(w)
+    assert w.fuehre_lauf(["deviation-trip", "deviation-compare"], api=staging.api(w, spur),
+                         validator_runner=_DevRunner(staging), tag="f1-aaaa") == 0
+    alarme = [(t, u) for t, m, u in spur.anfragen if "/test-alert" in u]
+    assert len(alarme) == 2 == len(staging.testalarme)
+    assert all(t >= 300 for t, _u in alarme), f"Test-Alarm mit zu kurzem Zeitlimit: {alarme}"
+    assert w.SitzungsTransport().mit_zeitlimit(w.TESTALARM_TIMEOUT_S).zeitlimit >= 300
+    assert w.SitzungsTransport().zeitlimit < 300, "nur der Test-Alarm bekommt das lange Limit"
+
+
+@pytest.mark.parametrize("pfad", ["deviation-trip", "deviation-compare"])
+def test_f001_zeitueberschreitung_ist_keine_ablehnung(staging, capsys, pfad):
+    w = _werkzeug()
+    staging.testalarm_verzoegerung = 1.5
+    r = _DevRunner(staging)
+    rc = w.fuehre_lauf([pfad], api=staging.api(w, _ZeitlimitSpur(w, echt=0.3)),
+                       validator_runner=r, tag="f1-bbbb")
+    err = capsys.readouterr().err
+    assert len(staging.testalarme) == 1
+    assert rc == 1
+    assert r.aufrufe == [], "ohne Antwort kein Prüferlauf"
+    assert "Versand abgelehnt" not in err, err
+    assert "Zeitueberschreitung beim Ausloesen" in err, err
+    assert staging.users == {} and len(staging.konto_loeschungen()) == 1, "Aufräumen lief"
+
+
+class _VerbindungsZeitlimitOpener:
+    """Opener-Rand, der wie urllib bei Zeitüberschreitung im Verbindungsaufbau antwortet:
+    ``urllib.error.URLError`` mit ``TimeoutError`` als Grund (statt rohem ``TimeoutError``)."""
+
+    def __init__(self):
+        self.urls: list[str] = []
+
+    def open(self, req, timeout=None):
+        self.urls.append(req.full_url)
+        raise urllib.error.URLError(TimeoutError("timed out"))
+
+
+class _UrlErrorZeitlimitTransport:
+    """Echter Sitzungs-Transport; nur der lange Test-Alarm-Rand läuft über den Opener oben."""
+
+    def __init__(self, w):
+        self._basis = w.SitzungsTransport()
+        self._w = w
+        self.opener = _VerbindungsZeitlimitOpener()
+
+    def __call__(self, methode, url, headers, body):
+        return self._basis(methode, url, headers, body)
+
+    def mit_zeitlimit(self, zeitlimit):
+        return self._w.SitzungsTransport(zeitlimit, opener=self.opener)
+
+
+@pytest.mark.parametrize("pfad", ["deviation-trip", "deviation-compare"])
+def test_f003_urlerror_mit_timeout_grund_ist_zeitueberschreitung(staging, capsys, pfad):
+    """F003: urllib meldet einen Verbindungs-Timeout als URLError(reason=TimeoutError);
+    auch das ist eine Zeitüberschreitung, kein abgelehnter Versand."""
+    w = _werkzeug()
+    assert w._ist_zeitueberschreitung(urllib.error.URLError(TimeoutError("timed out")))
+    assert not w._ist_zeitueberschreitung(urllib.error.URLError(ConnectionRefusedError("refused")))
+    transport = _UrlErrorZeitlimitTransport(w)
+    r = _DevRunner(staging)
+    rc = w.fuehre_lauf([pfad], api=staging.api(w, transport), validator_runner=r, tag="f3-aaaa")
+    err = capsys.readouterr().err
+    assert [u for u in transport.opener.urls if "/test-alert" in u], "Test-Alarm wurde versucht"
+    assert rc == 1
+    assert r.aufrufe == [], "ohne Antwort kein Prüferlauf"
+    assert "Versand abgelehnt" not in err, err
+    assert "Zeitueberschreitung beim Ausloesen" in err, err
+    assert staging.users == {} and len(staging.konto_loeschungen()) == 1, "Aufräumen lief"
+
+
+def test_f004_sitzungs_zeitlimit_standard_60_s_und_unveraendert():
+    w = _werkzeug()
+    original = w.SitzungsTransport()
+    assert original.zeitlimit == 60
+    lang = original.mit_zeitlimit(300)
+    assert lang.zeitlimit == 300
+    assert original.zeitlimit == 60, "mit_zeitlimit darf das Original nicht verändern"
+
+
+def test_f005_testalarm_ohne_mit_zeitlimit_wird_ohne_anfrage_verweigert(staging):
+    """F005: ein einfacher Funktions-Transport (ohne ``mit_zeitlimit``) würde den Test-Alarm
+    mit dem kurzen Standard-Zeitlimit auslösen; das wird vor jeder Anfrage verweigert."""
+    w = _werkzeug()
+    transport = w.pw.http_transport()
+    assert not hasattr(transport, "mit_zeitlimit")
+    api = staging.api(w, transport)
+    api.registriere(w.baue_plus_adresse("f5-aaaa"))
+    api.lege_trip_an({"id": "f5-trip", "name": "GZM f5-aaaa", "stages": []})
+    vorher = list(staging.log)
+    with pytest.raises(w.StagingFehler) as info:
+        api.sende_testalarm("route", "f5-trip")
+    assert not isinstance(info.value, w.ZeitueberschreitungFehler)
+    assert staging.testalarme == []
+    assert staging.log == vorher, "keine Anfrage ohne langen Sitzungs-Transport"
+
+
+# ---------------------------------------------------------------------------
 # AC-4: Marker GZM <tag> + X-GZ-Mail-Type deviation-alert; ohne Mail Exit 1
 # ---------------------------------------------------------------------------
 
@@ -569,3 +702,11 @@ def test_ac6_nutzer_en_bleibt_nur_eigene_objekte_weg(staging, runner_art, exit_s
     n = staging.users[EN_UID]
     assert set(n["trips"]) == {"en-eigen-alt"}, "nur selbst angelegte Objekte weg"
     assert n["presets"] == {} and n["locations"] == {}
+    # Aufräum-Zweig selbst: jedes selbst angelegte Objekt wurde per DELETE entfernt
+    angelegt = {p for _s, m, p in staging.log if m == "POST" and p in
+                ("/api/trips", "/api/locations", "/api/compare/presets")}
+    geloescht = {p.rsplit("/", 1)[0] for _s, m, p in staging.log if m == "DELETE"}
+    assert angelegt and angelegt == geloescht, (angelegt, geloescht)
+    if runner_art != "ausnahme":
+        assert angelegt == {"/api/trips", "/api/locations", "/api/compare/presets"}
+    assert not any(p.endswith("/en-eigen-alt") for _s, m, p in staging.log if m == "DELETE")
