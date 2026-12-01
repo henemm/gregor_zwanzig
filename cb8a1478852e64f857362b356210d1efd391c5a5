@@ -1,0 +1,89 @@
+{
+  "verified_commit": "cb8a1478852e64f857362b356210d1efd391c5a5",
+  "findings": [
+    {
+      "ac": "SMOKE",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Staging-Checkout rev = cb8a14788 (Ziel), /api/health 200 commit cb8a1478, python_core ok",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "5 Alt-Dateien im gemergten Stand entfernt; git grep ausserhalb docs/context, docs/specs nur archivierte Testausgabe",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "MS-8 route+vergleich gruen im CI-Check e2e von PR #3670 (echter Browser gegen echten Stack); Mutation M1/M4 rot (Adversary)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "MS-9 route+vergleich gruen im CI-Check e2e von PR #3670; Mutation M3/M5 rot (Adversary)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "Ratsche 18 passed, zaehlt genau 20 (c1 Schwelle 21 rot)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "-",
+      "evidence": ".github ohne Diff, E2E_MIN_SPECS 87 == Listenlaenge, CI e2e pass",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "PRODUKT",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Kein Produkt-Diff 42013062d..cb8a14788 (nur Tests/Doku) - Staging-Verhalten unveraendert; staging spec-run s3a2794-teil3-laden/-zeilen DE/EN rot wegen englischem Pruefkonto, vorbestehend und unabhaengig, Nebenbefund #3671",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-01T16:12:15.640665+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Reiner Test-Umbau, kein Produkt-Diff; Staging auf cb8a14788 gesund; MS-8/MS-9 gruen im CI-e2e, Mutationen rot; Staging-Altspecs-Rot vorbestehend (#3671)",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Reiner Test-Umbau, kein Produkt-Diff; Staging auf cb8a14788 gesund; MS-8/MS-9 gruen im CI-e2e, Mutationen rot; Staging-Altspecs-Rot vorbestehend (#3671)",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-01T16:12:15.640665+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
