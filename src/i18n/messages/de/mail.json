@@ -168,7 +168,7 @@
   "mail.zusammenfassung.regen.leicht": "leichter Regen",
   "mail.zusammenfassung.regen_ab": "trocken, {art} ab {ab}:00",
   "mail.zusammenfassung.regen_bis": "{art} bis {bis}:00, trocken ab {ab}:00",
-  "mail.zusammenfassung.wind.sturm": "Sturmböen",
+  "mail.zusammenfassung.wind.sehr_stark": "sehr starker Wind",
   "mail.zusammenfassung.wind.stark": "starker Wind",
   "mail.zusammenfassung.wind.maessig": "mäßiger Wind",
   "mail.zusammenfassung.wind.schwach": "schwacher Wind",
