@@ -120,7 +120,7 @@ Den Nachweis schreibt allein `python3 .claude/tools/staging_telegram_live.py` (S
 aus der Staging-`.env` (der Agent braucht keinen Lesezugriff), entfernt `GZ_TELEGRAM_*` des
 Aufrufers, gibt keine pytest-Rohausgabe weiter, maskiert bekannte Geheimnisse und das
 Telegram-Token-Muster und prüft per Fingerabdruck, dass ein zweiter Test-Nutzer unverändert
-bleibt. Exit 0 = bestanden, 1 = Befund, 2 = Umgebungsfehler. Der Ordner liegt bewusst neben
+bleibt. Exit 0 = bestanden, 1 = Befund, 2 = Umgebungsfehler. Läuft auf demselben Staging-Checkout schon ein anderer Lauf, endet ein zweiter sofort mit Exit 2 („anderer Telegram-Live-Lauf aktiv", exklusive Sperre, #3647). Der Ordner liegt bewusst neben
 `e2e_verified/`, damit `prune_old_attestations` ihn nicht aufräumt, und ist wie dieser in `.gitignore`.
 
 **Restrisiko:** die Nachweis-Datei ist wie jede Attestation handschreibbar; das Gate prüft
