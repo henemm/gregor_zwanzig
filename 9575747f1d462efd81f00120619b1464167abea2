@@ -1,0 +1,68 @@
+{
+  "verified_commit": "9575747f1d462efd81f00120619b1464167abea2",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/trips/new",
+      "evidence": "Staging DE+EN, Playwright vorlage-fortbewegung-3358: Fortbewegung MTB -> Vorlage radtour aktiv, Ski -> skitouren aktiv im Reiter Wetter beim Anlegen",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/trips/new",
+      "evidence": "Staging DE+EN: im Reiter Wetter selbst skitouren gewaehlt, danach Fortbewegung MTB -> skitouren bleibt aktiv",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "Bearbeiten unveraendert: Kern-Test E102 (echtes Instanz-Skript, kein PUT beim Oeffnen) gruen, CI e2e gruen; Effekt nur im Anlege-Modus",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "Kern-Test AC-4 (gemeldete Ampel wird nicht ueberschrieben) gruen, Mutation frischerStart gefangen; auf Staging nicht separat herstellbar",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-02T16:29:10.022186+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Vorlage folgt Fortbewegung beim Anlegen: AC-1/AC-2 auf Staging DE+EN per Playwright gemessen, AC-3/AC-4 per Kerntests",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Vorlage folgt Fortbewegung beim Anlegen: AC-1/AC-2 auf Staging DE+EN per Playwright gemessen, AC-3/AC-4 per Kerntests",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-02T16:29:10.022186+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
