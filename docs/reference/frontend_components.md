@@ -779,6 +779,7 @@ in `shared/wetter-tab/wetterZustand.ts` nimmt die abgeleiteten Kinder (Nacht-Tie
 sie lückenlos direkt hinter dem Elter stehen. Einzeln vorher entfernte Kinder bleiben in ihrem Zustand. Im
 Orts-Vergleich (`vergleich`) entfernt „−" nur die eine Größe. Die Mail-Seite (`mail_validators.md`, Haken-Erbe) ist davon nicht betroffen.
 Spec: `docs/specs/bugfix/bug_3363_abgeleitete_mit_abwaehlen.md`.
+Vorlage folgt Fortbewegung beim Anlegen (Fix #3358, 2026-12-02): Im Anlege-Modus des Trips wählt der Reiter Wetter die Vorlage passend zur Fortbewegung (zu Fuß `alpen-trekking`, Rad und MTB `radtour`, Ski `skitouren`), Zuordnung `FORTBEWEGUNG_ZU_VORLAGE` in `shared/wetter-tab/vorlageFortbewegung.ts`. Der Effekt wirkt nur, solange der Nutzer im Reiter nichts geändert hat und noch keine Ampel gemeldet ist; Bearbeiten und Orts-Vergleich bleiben unverändert. Spec: `docs/specs/modules/fix_3358_vorlage_folgt_fortbewegung.md`.
 
 ---
 

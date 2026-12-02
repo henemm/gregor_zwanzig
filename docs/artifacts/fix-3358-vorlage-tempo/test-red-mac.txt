@@ -1,0 +1,192 @@
+
+> frontend@0.0.1 test
+> node --import ./test-lib-loader.mjs --experimental-strip-types --experimental-test-module-mocks --test src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358.test.ts src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358_ac2_ac4.test.ts
+
+Using CPython 3.12.16
+Creating virtual environment at: .venv
+   Building gregor-zwanzig @ file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/pure-crafting-babbage
+      Built gregor-zwanzig @ file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/pure-crafting-babbage
+Installed 59 packages in 109ms
+(node:2738) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ E102: Bearbeiten, die Fortbewegung fasst die gespeicherte Wahl nicht an
+  ✔ Bearbeiten, Trip mit tempo Rad: Metrikwahl bleibt, Öffnen löst keinen PUT aus (1540.937958ms)
+  ✔ Gegenprobe E102: eine andere Änderung danach speichert Vorlage und Metrikwahl unverändert mit (34.162ms)
+✔ E102: Bearbeiten, die Fortbewegung fasst die gespeicherte Wahl nicht an (1575.529416ms)
+▶ E101, E103 bis E105: Anlegen, die Vorlage folgt der Fortbewegung
+  ✖ Anlegen: Fortbewegung fuss ⇒ Vorlage alpen-trekking; ungesicherte Wahl bleibt (14.595209ms)
+  ✖ Anlegen: Fortbewegung rad ⇒ Vorlage radtour; ungesicherte Wahl bleibt (13.954292ms)
+  ✖ Anlegen: Fortbewegung mtb ⇒ Vorlage radtour; ungesicherte Wahl bleibt (12.666625ms)
+  ✖ Anlegen: Fortbewegung ski ⇒ Vorlage skitouren; ungesicherte Wahl bleibt (12.745667ms)
+✖ E101, E103 bis E105: Anlegen, die Vorlage folgt der Fortbewegung (54.132083ms)
+(node:2739) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ AC-2: eigene Wahl bleibt beim Wechsel der Fortbewegung
+  ✖ selbst gewählte Vorlage bleibt, auch wenn danach MTB gewählt wird (1519.070917ms)
+  ✖ entfernte Metrik bleibt entfernt, Wechsel auf Ski ändert nichts (17.897417ms)
+✖ AC-2: eigene Wahl bleibt beim Wechsel der Fortbewegung (1537.358542ms)
+▶ AC-4: Neuaufbau mit gemeldeter Ampel überschreibt die Vorlage nicht
+  ✔ Trip trägt schon eine Ampel (Vorlage skitouren), Fortbewegung Rad ändert sie nicht (14.6985ms)
+✔ AC-4: Neuaufbau mit gemeldeter Ampel überschreibt die Vorlage nicht (14.788792ms)
+▶ AC-1 (Adversary): ohne eigene Handlung folgt die Vorlage auch einem zweiten Wechsel
+  ✖ zu Fuß -> Rad -> Ski: jede Wahl setzt die Vorlage, der Anlege-POST trägt die letzte (14.892292ms)
+✖ AC-1 (Adversary): ohne eigene Handlung folgt die Vorlage auch einem zweiten Wechsel (14.951709ms)
+▶ Zuordnung (Adversary): Vorlage fehlt im Katalog
+  ✔ vorlageFuerFortbewegung liefert null statt einer unbekannten ID; ohne Tempo ebenfalls null (0.828875ms)
+✔ Zuordnung (Adversary): Vorlage fehlt im Katalog (0.888833ms)
+▶ AC-3 (Adversary): Bearbeiten eines Trips mit Rad ohne gespeicherte Ampel
+  ✔ Vorlage wird nicht auf Radtour umgestellt, Öffnen schreibt nichts (187.056084ms)
+✔ AC-3 (Adversary): Bearbeiten eines Trips mit Rad ohne gespeicherte Ampel (187.128958ms)
+ℹ tests 12
+ℹ suites 7
+ℹ pass 5
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2147.537708
+
+✖ failing tests:
+
+test at src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358.test.ts:91:3
+✖ Anlegen: Fortbewegung fuss ⇒ Vorlage alpen-trekking; ungesicherte Wahl bleibt (14.595209ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'allgemein'
+  - 'alpen-trekking'
+       ^
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/pure-crafting-babbage/frontend/src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358.test.ts:102:11)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'allgemein',
+    expected: 'alpen-trekking',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358.test.ts:91:3
+✖ Anlegen: Fortbewegung rad ⇒ Vorlage radtour; ungesicherte Wahl bleibt (13.954292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'allgemein'
+  - 'radtour'
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/pure-crafting-babbage/frontend/src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358.test.ts:102:11)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'allgemein',
+    expected: 'radtour',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358.test.ts:91:3
+✖ Anlegen: Fortbewegung mtb ⇒ Vorlage radtour; ungesicherte Wahl bleibt (12.666625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'allgemein'
+  - 'radtour'
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/pure-crafting-babbage/frontend/src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358.test.ts:102:11)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'allgemein',
+    expected: 'radtour',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358.test.ts:91:3
+✖ Anlegen: Fortbewegung ski ⇒ Vorlage skitouren; ungesicherte Wahl bleibt (12.745667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'allgemein'
+  - 'skitouren'
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/pure-crafting-babbage/frontend/src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358.test.ts:102:11)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'allgemein',
+    expected: 'skitouren',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358_ac2_ac4.test.ts:68:2
+✖ selbst gewählte Vorlage bleibt, auch wenn danach MTB gewählt wird (1519.070917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'allgemein'
+  - 'alpen-trekking'
+       ^
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/pure-crafting-babbage/frontend/src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358_ac2_ac4.test.ts:70:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'allgemein',
+    expected: 'alpen-trekking',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358_ac2_ac4.test.ts:77:2
+✖ entfernte Metrik bleibt entfernt, Wechsel auf Ski ändert nichts (17.897417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'allgemein'
+  - 'alpen-trekking'
+       ^
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/pure-crafting-babbage/frontend/src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358_ac2_ac4.test.ts:85:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'allgemein',
+    expected: 'alpen-trekking',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358_ac2_ac4.test.ts:102:2
+✖ zu Fuß -> Rad -> Ski: jede Wahl setzt die Vorlage, der Anlege-POST trägt die letzte (14.892292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'allgemein'
+  - 'alpen-trekking'
+       ^
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/pure-crafting-babbage/frontend/src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358_ac2_ac4.test.ts:105:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'allgemein',
+    expected: 'alpen-trekking',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
