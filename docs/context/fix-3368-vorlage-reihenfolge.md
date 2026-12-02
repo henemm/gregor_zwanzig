@@ -21,3 +21,12 @@
 
 ## Mandanten/Kanäle
 - Reine Frontend-Speicherlogik, keine neuen Endpoints; Mail-, Telegram-, SMS-Inhalt folgt derselben gespeicherten Folge.
+
+## Analysis
+
+- **Type:** Bugfix (Regelwiderspruch per PO-Entscheid 2026-11-30/12-01 aufgelöst), Umsetzung aus Cloud-Sitzung, Mac-Abnahme 2026-12-02.
+- **Affected Files:** `wetterZustand.ts` (MODIFY, Kennzeichen `folgeNeu` in `mitVorlage`), `ampelSchreiben.ts` (MODIFY, Folge der Auswahl bei `folgeNeu`), `wetterTabSpeicherung.ts` (MODIFY, Weitergabe), Tests/Fixtures, ADR-0109 Nachtrag, Specs #2794/#3047.
+- **Scope/Risk:** ca. 40 LoC Produktivcode, niedrig; nur Editor Reiter Wetter (geteilt route/vergleich).
+- **Wechselwirkung #3358 (seit 2026-12-02 auf main):** Der Anlege-Effekt in `WetterTabInhalt.svelte:170` ruft ebenfalls `mitVorlage` und setzt damit `folgeNeu`. Folge: beim Anlegen mit Fortbewegungs-Vorlage wird die Vorlagen-Folge geschrieben — deckungsgleich mit der PO-Regel „wie beim Anlegen“ (feat_2794 AC-37 / Go `displayConfigAusVorlage`). Kein Konflikt; Regressionsnachweis über die Kerntests beider Issues auf dem Merge-Stand.
+- **Technical Approach:** unverändert aus Spec `fix_3368_vorlage_reihenfolge.md`.
+- **Open Questions:** keine (beide PO-Fragen im Issue entschieden).
