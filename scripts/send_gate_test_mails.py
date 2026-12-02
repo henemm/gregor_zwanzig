@@ -577,9 +577,15 @@ def send_radar_compare_mails(settings: Settings, token: str, lang: str = "de") -
 #     send_multi_location_deviation_alert. Soll-Einstellung ausschliesslich aus
 #     den Fixtures tests/fixtures/deviation_gate/*.json (Sende- UND Prueferseite);
 #     Wetterreihe synthetisch wie tests/helpers/gen_deviation_alert_fixtures.py.
+#     #3692: danach je eine Schwellen-Mail Trip/Vergleich (Ereignisse wie der
+#     Test-Alarm #3441, ohne Ampel-Art), damit der Kern-Test den Schwellen-Aufbau
+#     der Staging-Mail mitprueft.
 # ---------------------------------------------------------------------------
 DEVIATION_FIXTURES = {"trip": "tests/fixtures/deviation_gate/trip.json",
-                      "vergleich": "tests/fixtures/deviation_gate/vergleich.json"}
+                      "vergleich": "tests/fixtures/deviation_gate/vergleich.json",
+                      # #3692: Schwellen-Variante (Test-Alarm #3441, ohne Ampel-Art)
+                      "trip-schwelle": "tests/fixtures/deviation_gate/trip_schwelle.json",
+                      "vergleich-schwelle": "tests/fixtures/deviation_gate/vergleich_schwelle.json"}
 DEVIATION_VALIDATOR = ".claude/hooks/deviation_alert_mail_validator.py"
 _DEV_TAG = (2026, 10, 29)
 _DEV_STUNDEN = range(6, 17)
@@ -675,22 +681,66 @@ def send_deviation_compare_mail(settings: Settings, token: str, lang: str = "de"
     return bool(result.sent and "email" in result.sent_channels)
 
 
-def deviation_pruefaufruf(kontext: str, token: str, lang: str) -> str:
-    """Fertiger Prueferaufruf (shlex-zerlegbar) mit Fixture als Soll."""
+def _schwellen_beispiele(subscription, segment_id: str = "") -> list:
+    """Schwellen-Ereignisse wie der Test-Alarm (#3441/#3462): je aktiver Regel bzw.
+    Alarm-Metrik eine Aenderung mit |neu - alt| = 1,2 x Schwelle, ohne Ampel-Art."""
+    from services.alert_test_service import AlertTestService
+
+    return AlertTestService("gate-3692", Settings().for_testing()).beispiel_aenderungen(
+        subscription, segment_id)
+
+
+def send_deviation_trip_schwelle_mail(settings: Settings, token: str, lang: str = "de") -> bool:
+    """#3692: Trip-Alarm mit einem Schwellen-Ereignis aus ``alert_rules`` (Einzel-Karte)."""
+    from app.loader import load_trip_from_dict
+
+    konfig = _dev_fixture("trip-schwelle")
+    trip = load_trip_from_dict({**konfig, "name": f"{konfig['name']} {token}"})
+    alt, neu = _dev_segment(_DEV_ALT), _dev_segment(_DEV_NEU)
+    changes = _schwellen_beispiele(trip, "1")
+    ns = NotificationService(settings, f"gate-3692-{token}", lang=lang)
+    result = ns.send_deviation_alert(trip, [neu], changes, {"email"}, anchor_weather=[alt],
+                                     test=True)
+    return bool(result.sent and "email" in result.sent_channels)
+
+
+def send_deviation_compare_schwelle_mail(settings: Settings, token: str, lang: str = "de") -> bool:
+    """#3692: Orts-Vergleich mit Schwellen-Ereignissen aus ``metric_alert_levels``."""
+    preset = _dev_fixture("vergleich-schwelle")
+    changes = _schwellen_beispiele(preset)
+    entities, anker = [], {}
+    for i, (lat, lon) in enumerate(((47.27, 11.39), (46.83, 12.77)), start=1):
+        name = f"GATE3692 {token} Ort {i}"
+        alt, neu = _dev_segment(_DEV_ALT), _dev_segment(_DEV_NEU)
+        entities.append((name, [_dev_punkt(name, neu, lat, lon)], changes))
+        anker[name] = _dev_punkt(name, alt, lat, lon)
+    ns = NotificationService(settings, f"gate-3692-{token}", lang=lang)
+    result = ns.send_multi_location_deviation_alert(
+        entities, {"email"}, anchor_points=anker, preset=preset, tz=VIENNA, test=True)
+    return bool(result.sent and "email" in result.sent_channels)
+
+
+def deviation_pruefaufruf(fall: str, token: str, lang: str) -> str:
+    """Fertiger Prueferaufruf (shlex-zerlegbar) mit Fixture als Soll; ``fall`` ist
+    ``trip``/``vergleich`` oder deren Schwellen-Variante ``*-schwelle`` (#3692)."""
     import shlex
 
+    kontext = fall.split("-")[0]
     return shlex.join(["uv", "run", "python3", DEVIATION_VALIDATOR,
-                       "--konfig", DEVIATION_FIXTURES[kontext], "--kontext", kontext,
+                       "--konfig", DEVIATION_FIXTURES[fall], "--kontext", kontext,
                        "--subject-contains", token, "--lang", lang])
 
 
 def send_deviation_mails(settings: Settings, token: str, lang: str = "de") -> bool:
+    """Reihenfolge: Trip-Ampel, Vergleich-Ampel, Trip-Schwelle, Vergleich-Schwelle (#3692)."""
     ok = True
-    for kontext, senden in (("trip", send_deviation_trip_mail),
-                            ("vergleich", send_deviation_compare_mail)):
+    for fall, senden in (("trip", send_deviation_trip_mail),
+                         ("vergleich", send_deviation_compare_mail),
+                         ("trip-schwelle", send_deviation_trip_schwelle_mail),
+                         ("vergleich-schwelle", send_deviation_compare_schwelle_mail)):
         sent = senden(settings, token, lang)
-        print(f"(f) Abweichungs-Alarm {kontext} gesendet: {sent}")
-        print(f"    Pruefaufruf: {deviation_pruefaufruf(kontext, token, lang)}")
+        print(f"(f) Abweichungs-Alarm {fall} gesendet: {sent}")
+        print(f"    Pruefaufruf: {deviation_pruefaufruf(fall, token, lang)}")
         ok = ok and sent
     return ok
 

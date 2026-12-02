@@ -9,6 +9,10 @@ Grundauswahl, HTML gleich Text, passend zur Kopfzaehlung). Das Soll steht als
 Handtabelle in diesem Modul (T6, ADR-0127): kein Import aus ``src/`` (Katalog,
 Vorlagen, ``resolve_ampel``). Muster: radar_alert_mail_validator.py.
 
+Schwellen-Zweig (#3691, Paket #3692): Ereignisse ohne Ampel-Art (Aenderung gegen
+Alarm-Schwelle, z. B. Test-Alarm #3441) parst und prueft ``_deviation_schwelle.py``;
+die Weiche entscheidet je Ereignis, eine Mail darf beide Aufbauformen mischen.
+
 Exit codes:
     0 = alle Pruefungen bestanden ("E2E bestanden")
     1 = Verletzung mit benannter Stelle, auch fremder Mailtyp oder keine Mail im Postfach
@@ -30,6 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _e2e_paths  # noqa: E402
 import _validator_log  # noqa: E402
 import _mail_trust  # noqa: E402
+import _deviation_schwelle as _ds  # noqa: E402
 
 MAIL_TYP = "deviation-alert"
 MAX_ZEILEN = 6
@@ -160,7 +165,9 @@ def _html_ereignisse(text: str, lang: str) -> list[dict]:
         kopf = re.search(r'<td align="left"[^>]*>(.*?)</td><td align="right"[^>]*>(.*?)</td>',
                          tab[2], re.S)
         if kopf:
-            evs.append(_ereignis(_html.unescape(kopf[1]), _html.unescape(kopf[2]).split(" → ")))
+            links, rechts = _html.unescape(kopf[1]), _html.unescape(kopf[2])
+            if not _weiche(evs, links, rechts, lang):
+                evs.append(_ereignis(links, rechts.split(" → ")))
             continue
         if "margin:4px 0 8px" not in tab[1] or not evs:
             continue
@@ -171,6 +178,16 @@ def _html_ereignisse(text: str, lang: str) -> list[dict]:
             elif len(tds) == 1:
                 _sonderzeile(evs[-1], _html.unescape(tds[0]).strip())
     return evs
+
+
+def _weiche(evs: list[dict], links: str, rechts: str, lang: str) -> bool:
+    """#3691: Kopfzeile mit Schwellen-Muster -> Schwellen-Ereignis bzw. Zeile seiner
+    Einzel-Karte (True); sonst False, die Zeile bleibt im Ampel-Zweig (kein Rueckfall)."""
+    treffer = _ds.zeile(links, rechts, lang)
+    if treffer and treffer[0] == "kopf":
+        evs.append(treffer[1])
+        return True
+    return bool(treffer) and _ds.anhaengen(evs[-1] if evs else None, treffer[1], links, rechts)
 
 
 def _sonderzeile(ev: dict, text: str) -> None:
@@ -190,6 +207,10 @@ def _text_ereignisse(text: str, lang: str) -> list[dict]:
             _sonderzeile(evs[-1], zeile)
         elif paar and not zeile_m and {paar[1], paar[2]} <= set(_FARBEN[lang]):
             evs.append(_ereignis(zeile[:paar.start()], (paar[1], paar[2])))
+        elif ": " in zeile and not zeile_m:  # #3691: Schwellen-Aufbau "Kopf: Wert"
+            links, rechts = zeile.split(": ", 1)
+            if not _weiche(evs, links, rechts, lang) and re.search(r" [↑↓] ", rechts):
+                evs.append(_ereignis(links, rechts.split(" → ")))
     return evs
 
 
@@ -419,7 +440,11 @@ def _form_fehler(ev: dict, label: str, mid: str, konfig: dict, kontext: str, htm
     return []
 
 
-def _pruefe(ev: dict, konfig: dict, kontext: str, lang: str, html: bool) -> list[str]:
+def _pruefe(ev: dict, konfig: dict, kontext: str, lang: str, html: bool,
+            orte: frozenset = frozenset()) -> list[str]:
+    if ev.get("schwelle"):  # #3691: Schwellen-Zweig, Struktur der Stundenzeilen wie Ampel
+        return (_ds.pruefe(ev, konfig, kontext, lang, orte)
+                + _struktur_fehler(ev, ev["label"]))
     label, teil, eintrag = _metrik(ev["satz"])
     if eintrag is None:
         return [f"Kopfzeile ohne bekannte Metrik: {ev['satz']!r}"]
@@ -430,7 +455,16 @@ def _pruefe(ev: dict, konfig: dict, kontext: str, lang: str, html: bool) -> list
 
 
 def _kern(ev: dict) -> tuple:
+    if ev.get("schwelle"):
+        return _ds.kern(ev)
     return ev["satz"], tuple(ev["paar"]), tuple(z for z, _ in ev["zeilen"])
+
+
+def _quellen(teile: dict, betreff: str) -> list[tuple[str, str]]:
+    """Betreff, HTML (ohne Tags) und Text fuer die Kopfzaehlungen."""
+    return [("Betreff", betreff),
+            ("HTML", _html.unescape(re.sub(r"<[^>]+>", " ", teile.get("text/html", "")))),
+            ("Text", teile.get("text/plain", ""))]
 
 
 def _abgleich(gelesen: dict, teile: dict, betreff: str) -> list[str]:
@@ -445,10 +479,7 @@ def _abgleich(gelesen: dict, teile: dict, betreff: str) -> list[str]:
             fehler.append(f"HTML und Text weichen ab bei Ereignis {i + 1}: HTML "
                           f"{h and h['satz']!r}, Text {t and t['satz']!r}")
             break
-    quellen = (("Betreff", betreff, len(html)),
-               ("HTML", _html.unescape(re.sub(r"<[^>]+>", " ", teile.get("text/html", ""))), len(html)),
-               ("Text", teile.get("text/plain", ""), len(text)))
-    for art, inhalt, n in quellen:
+    for (art, inhalt), n in zip(_quellen(teile, betreff), (len(html), len(html), len(text))):
         for m in _ANZAHL_ALLE.finditer(inhalt):
             if int(m[1]) != n:
                 fehler.append(f"{art}: Kopfzählung {m[0]!r}, aber {n} Ereignisse")
@@ -471,14 +502,19 @@ def validate_message(msg: Message, konfig: dict, kontext: str | None = None):
     if kontext is None:
         kontext = "trip" if _TRIP_BETREFF.match(_e2e_paths.betreff_text(msg)) else "vergleich"
     teile, fehler, gelesen = _teile(msg), [], {}
+    betreff = _e2e_paths.betreff_text(msg)
+    orte = frozenset(_ds.orte(betreff, teile.get("text/plain", "")))
     for art, typ_, lesen in (("HTML", "text/html", _html_ereignisse),
                              ("Text", "text/plain", _text_ereignisse)):
         evs = gelesen[art] = lesen(teile.get(typ_, ""), lang)
         if not evs:
             fehler.append(f"{art}: kein Ereignis gefunden")
         for ev in evs:
-            fehler += [f"{art}: {f}" for f in _pruefe(ev, konfig, kontext, lang, art == "HTML")]
-    fehler += _abgleich(gelesen, teile, _e2e_paths.betreff_text(msg))
+            fehler += [f"{art}: {f}" for f in _pruefe(ev, konfig, kontext, lang, art == "HTML", orte)]
+    fehler += _abgleich(gelesen, teile, betreff)
+    if any(ev.get("schwelle") for ev in gelesen["HTML"]):  # #3691 Kernpruefung 8
+        fehler += _ds.zaehl_fehler(_quellen(teile, betreff), sum(map(_ds.ueber, gelesen["HTML"])),
+                                   len(gelesen["HTML"]))
     return not fehler, fehler, lang
 
 

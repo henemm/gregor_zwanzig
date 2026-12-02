@@ -503,3 +503,169 @@ def test_ac10_mail_validators_beschreibt_schwellen_zweig():
     for begriff in ("Schwelle", "Wo & wann", "unter Schwelle", "alert_rules", "metric_alert_levels",
                     "Misch", "_deviation_schwelle.py", "#3692"):
         assert begriff in teil, f"{begriff!r} fehlt im Abschnitt zum Abweichungs-Alarm-Prüfer"
+
+
+# =========================================================================== Fix-Loop 1 (#3691)
+# Adversary F001-F007: je Test eine Verfälschung, die eine einzelne Prüfstelle des
+# Schwellen-Zweigs fängt (Mutationen M7a/b, M8a/b, M14, M16, M20-M24, M27, M33).
+def _verfaelsche_teil(eml: bytes, typ: str, fn) -> bytes:
+    """``fn`` nur auf EINEN Text-Teil (``text/html`` oder ``text/plain``)."""
+    msg = email.message_from_bytes(eml, policy=policy.compat32)
+    getroffen = False
+    for part in msg.walk():
+        if part.get_content_type() == typ:
+            text = part.get_payload(decode=True).decode(part.get_content_charset() or "utf-8")
+            neu = fn(text)
+            assert neu != text, f"Vorbedingung: Verfälschung greift im {typ}"
+            _setze_text(part, neu, part.get_content_charset() or "utf-8")
+            getroffen = True
+    assert getroffen, f"Vorbedingung: {typ} vorhanden"
+    return msg.as_bytes()
+
+
+# --- F001: Kernprüfung 8 "N über Schwelle" genau, auch nach UNTEN, je Quelle ---------------
+@pytest.mark.parametrize("teil,art", [("text/html", "HTML"), ("text/plain", "Text")],
+                         ids=["html", "text"])
+def test_f001_ueber_schwelle_zu_wenig_je_teil(tmp_path, teil, art):
+    """3 Schwellen-Ereignisse über -> "↑ 1 über Schwelle" in nur einem Teil ist Exit 1."""
+    mail = _verfaelsche_teil(lade(MEHR), teil, _ersetze("↑ 3 über Schwelle", "↑ 1 über Schwelle"))
+    lauf, out, _ = _lauf(tmp_path, mail, MEHR)
+    _rot(lauf, out)
+    assert _zeile_mit(out, f"{art}: Kopfzählung", "1 über Schwelle", "3"), out
+
+
+def test_f001_ueber_schwelle_zu_wenig_im_betreff(tmp_path):
+    lauf, out, _ = _lauf(tmp_path, _betreff(lade(MEHR), "↑ 3 über Schwelle", "↑ 1 über Schwelle"), MEHR)
+    _rot(lauf, out)
+    assert _zeile_mit(out, "Betreff", "1 über Schwelle", "3"), out
+
+
+def test_f001_ueber_schwelle_unter_form_zaehlt_nicht(tmp_path):
+    """trip_unter: 2 über + 1 unter Schwelle -> "↑ 3 über Schwelle" ist falsch (unter zählt nicht)."""
+    mail = _verfaelsche(lade(UNTER), _ersetze("↑ 2 über Schwelle", "↑ 3 über Schwelle"))
+    lauf, out, _ = _lauf(tmp_path, mail, UNTER)
+    _rot(lauf, out)
+    assert _zeile_mit(out, "Kopfzählung", "3 über Schwelle", "2"), out
+
+
+@pytest.mark.parametrize("anzahl,exit_soll", [("1", 0), ("2", 1), ("0", 1)])
+def test_f001_mischmail_ampel_zaehlt_nicht_ueber_schwelle(tmp_path, anzahl, exit_soll):
+    """Mischmail: 1 Ampel- + 1 Schwellen-Ereignis über. "↑ 2 über Schwelle" (Ampel mitgezählt)
+    besteht die S1-Obergrenze (2 Ereignisse), aber nicht die Schwellen-Zählung."""
+    mail = lade(MISCH)
+    if anzahl != "1":
+        mail = _verfaelsche(mail, _ersetze("↑ 1 über Schwelle", f"↑ {anzahl} über Schwelle"))
+    lauf, out, _ = _lauf(tmp_path, mail, MISCH)
+    assert lauf.returncode == exit_soll, out
+    if exit_soll:
+        _gezielt(out)
+        assert _zeile_mit(out, "Kopfzählung", f"{anzahl} über Schwelle",
+                          "1 Schwellen-Ereignisse"), out
+
+
+# --- F006: "N Werte über der Alarm-Schwelle" = Zahl ALLER Ereignisse (Schwellen-Mail) -------
+@pytest.mark.parametrize("fixture,alt,neu,nennt,soll", [
+    (MEHR, "3 Werte über der Alarm-Schwelle", "1 Werte über der Alarm-Schwelle", "1 Werte", "3"),
+    (UNTER, "3 Werte über der Alarm-Schwelle", "2 Werte über der Alarm-Schwelle", "2 Werte", "3"),
+    (ORTE_EN, "16 values above the alert threshold", "15 values above the alert threshold",
+     "15 values", "16"),
+], ids=["mehr_zu_wenig", "unter_zaehlt_mit", "en_zu_wenig"])
+def test_f006_werte_ueber_alarm_schwelle_genau_alle_ereignisse(tmp_path, fixture, alt, neu,
+                                                               nennt, soll):
+    lauf, out, _ = _lauf(tmp_path, _verfaelsche(lade(fixture), _ersetze(alt, neu)), fixture)
+    _rot(lauf, out)
+    assert _zeile_mit(out, "Kopfzählung", nennt, f"{soll} Ereignisse"), out
+
+
+# --- F002: Rückfall-Regel je Hälfte -----------------------------------------------------------
+OHNE = f"{S}trip_ohne_regel_de.eml"
+FAELLE_OHNE = {OHNE: (f"{S}trip_ohne_regel", "trip", "de")}
+
+
+def test_f002_rueckfall_boeen_mit_falscher_schwelle(tmp_path):
+    """Ohne aktive Regel: Böen nur mit Rückfall-Schwelle 50. Schwelle 60 (Δ 60 bleibt über, ✗
+    passt) ist Exit 1."""
+    mail = _verfaelsche(lade(OHNE), _ersetze("über Alarm-Schwelle 50 km/h ✗",
+                                             "über Alarm-Schwelle 60 km/h ✗"))
+    lauf, out, _ = _lauf(tmp_path, mail, OHNE, faelle=FAELLE_OHNE)
+    _rot(lauf, out)
+    assert _zeile_mit(out, "Böen", "Rückfall-Schwelle", "60", "50"), out
+
+
+def test_f002_rueckfall_nicht_boeen_mit_schwelle_50(tmp_path):
+    """Ohne aktive Regel ist nur Böen alarmfähig, auch wenn die Schwelle 50 stimmt (Wind)."""
+    mail = _verfaelsche(lade(OHNE), _ersetze("Böen · km/h", "Wind · km/h"))
+    lauf, out, _ = _lauf(tmp_path, mail, OHNE, faelle=FAELLE_OHNE)
+    _rot(lauf, out)
+    assert _zeile_mit(out, "Wind", "nur Böen"), out
+
+
+# --- F003: Orts-Präfix im Trip-Alarm -----------------------------------------------------------
+def test_f003_orts_praefix_in_trip_mehrfach_mail(tmp_path):
+    mail = _verfaelsche(lade(MEHR), _ersetze("Böen · Segment 2 · Änderung 60",
+                                             "Innsbruck · Böen · Segment 2 · Änderung 60"))
+    lauf, out, _ = _lauf(tmp_path, mail, MEHR)
+    _rot(lauf, out)
+    assert _zeile_mit(out, "Böen", "Innsbruck", "Trip-Alarm"), out
+
+
+# --- F004: Stundenzeilen-Struktur und HTML = Text im Schwellen-Zweig ----------------------------
+def test_f004_stundenzeilen_nicht_aufsteigend_im_schwellen_zweig(tmp_path):
+    mail = _verfaelsche(lade(MEHR), _ersetze("09:00", "07:00"))
+    lauf, out, _ = _lauf(tmp_path, mail, MEHR)
+    _rot(lauf, out)
+    assert _zeile_mit(out, "Böen", "nicht zeitlich aufsteigend", "07:00"), out
+
+
+@pytest.mark.parametrize("fixture,alt,neu", [
+    # Wert der Einzel-Karte "Wo & wann" (nicht im Kopfsatz, nicht in den Stunden)
+    (EINZEL, "Segment 2</td>", "Segment 3</td>"),
+    # Werte einer Mehrfach-Zeile, für sich stimmig (Δ 60, ↑, über)
+    (MEHR, "40 ↑ 100 km/h über", "30 ↑ 90 km/h über"),
+], ids=["einzel_wo_wann", "mehr_werte"])
+def test_f004_nur_html_verfaelscht_html_und_text_weichen_ab(tmp_path, fixture, alt, neu):
+    mail = _verfaelsche_teil(lade(fixture), "text/html", _ersetze(alt, neu))
+    lauf, out, _ = _lauf(tmp_path, mail, fixture)
+    _rot(lauf, out)
+    assert _zeile_mit(out, "HTML und Text weichen ab"), out
+
+
+# --- F005: Vergleich active_metrics -----------------------------------------------------------
+_OHNE_BOEEN = ["thunder_level_max", "precip_sum_mm", "freezing_level_m", "temp_min_c",
+               "temp_max_c", "wind_max_kmh", "visibility_min_m", "snow_new_sum_cm"]
+
+
+def _aktiv(auswahl):
+    def aendern(d):
+        d["display_config"]["active_metrics"] = list(auswahl)
+    return aendern
+
+
+@pytest.mark.parametrize("auswahl,exit_soll", [
+    (_OHNE_BOEEN + ["gust_max_kmh"], 0),
+    (_OHNE_BOEEN, 1),
+    (_OHNE_BOEEN + [{"metric_id": "gust", "aggregation": "max"}], 0),
+], ids=["alle_gewaehlt", "boeen_nicht_gewaehlt", "boeen_als_objekt"])
+def test_f005_vergleich_active_metrics_ohne_metrik_nicht_alarmfaehig(tmp_path, auswahl, exit_soll):
+    konfig = _konfig_kopie(tmp_path, _konfig(f"{S}orte"), _aktiv(auswahl))
+    lauf, out, _ = _lauf(tmp_path, lade(ORTE), ORTE, konfig=konfig)
+    assert lauf.returncode == exit_soll, out
+    if exit_soll:
+        _gezielt(out)
+        assert _zeile_mit(out, "Böen", "active_metrics"), out
+        assert not _zeile_mit(out, "Gewitter", "active_metrics"), out
+
+
+# --- F007: Pfeil der UNTER-Form; Ortsliste aus der Stand-Zeile -----------------------------------
+def test_f007_pfeil_in_unter_form_vertauscht(tmp_path):
+    mail = _verfaelsche(lade(UNTER), _ersetze("1 → 3,5 mm", "1 ↑ 3,5 mm"))
+    lauf, out, _ = _lauf(tmp_path, mail, UNTER)
+    _rot(lauf, out)
+    assert _zeile_mit(out, "Niedersch", "Pfeil ↑", "Soll-Pfeil →"), out
+
+
+def test_f007_ort_nur_aus_der_stand_zeile_ist_ort_des_vergleichs(tmp_path):
+    """Betreff nennt nur Innsbruck; Lienz steht allein in der Stand-Zeile und bleibt erlaubt."""
+    lauf, out, _ = _lauf(tmp_path, _betreff(lade(ORTE), "[Innsbruck, Lienz]", "[Innsbruck]"), ORTE)
+    assert lauf.returncode == 0, out
+    assert "E2E bestanden" in out

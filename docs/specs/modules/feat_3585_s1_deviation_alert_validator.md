@@ -150,6 +150,7 @@ Bestehende Tests `test_issue_816` (:602-667) und `test_briefing_validator_noop_n
 - Der Prüfer prüft nur die E-Mail; Telegram, SMS und Premium-SMS sind nicht Teil dieser Scheibe. Radar- und Warn-Mail gegen die Einstellung folgt in S4 (#3628).
 - Kein Staging-Sendeweg in dieser Scheibe (S2, #3626); die Fixtures beweisen den Prüfer, den Nachweis an echt zugestellter Mail liefert S2.
 - Das Renderer-Gate akzeptiert für Alarm-Renderer weiter einen Radar-Nachweis (S3, #3627).
+- Dieser Prüfer kannte zunächst nur den Ampel-Aufbau; Schwellen-Ereignisse (Test-Alarm #3441, Regeln mit Schwelle) lehnte er ab. Behoben mit dem Schwellen-Zweig (#3691, Paket #3692): `docs/specs/modules/fix_3691_deviation_pruefer_schwellen_aufbau.md`.
 
 ## Architektur-Entscheidung (ADR)
 
@@ -158,6 +159,7 @@ Bestehende Tests `test_issue_816` (:602-667) und `test_briefing_validator_noop_n
 
 ## Changelog
 
+- 2026-12-02: Schwellen-Aufbau ergänzt (Einzel-Karte, Mehrfach über/unter, Orts-Präfix, Mischmail) in `.claude/hooks/_deviation_schwelle.py`, Gate-Testmails mit Schwellen-Variante; Spec `docs/specs/modules/fix_3691_deviation_pruefer_schwellen_aufbau.md` (#3691, #3692).
 - 2026-12-01: Fix-Loop 3 (Adversary BROKEN, F019 bis F021): Absender-/DKIM-Prüfung im echten Postfach-Weg nur bei fehlendem `vertrauen` aus der Konfiguration (wie Radar), am Hauptlauf getestet; Trip ohne `report_config` ist keine offene Alarmquelle (Vorfilter des Versandpfads). LoC nach Messung (F018, Begründung zu Estimated Scope): Hook 628 Zeilen, davon 83 leer, 19 Kommentar, 49 Docstrings, 477 Code; davon Handtabellen 85 (Grenzen 7 Vorlagen 30, Labels DE/EN mit Altkürzeln 12, Aktivierung Trip/Orte 14, Ladepfad-Standard 7, Muster und Formnamen 22). Der Rest kommt aus den Adversary-Runden: Form-Regel nach Versandpfad (F004/F013/F017), Ereignis-Menge nach Ampel-Alarmfähigkeit und Alarmquelle (F011/F020), Abgleich HTML/Text/Kopfzählung (F001/F016), Postfach-Weg mit Absender- und Alterprüfung (AC-8, F019). Keine Prüfung weggelassen.
 - 2026-12-01: Fix-Loop 2 (Adversary BROKEN, F011): Ereignis-Menge folgt der Ampel-Alarmfähigkeit statt `alert_rules`; Gewitter-Form, Lade-Standard, unbekannter Modus und Zahlentrenner nach Messung ergänzt.
 - 2026-12-01: Fix-Loop 1 (Adversary BROKEN): Form-Regel und Profil-Rückfall nach Messung am Versandpfad berichtigt; zusätzlich Abgleich HTML/Text und Kopfzählung (F001).
