@@ -1,4 +1,4 @@
-# ADR-0132: Nacht-Gewitter-Warnung je Etappe durchbricht die Ruhezeit (enge Ausnahme)
+# ADR-0133: Nacht-Gewitter-Warnung je Etappe durchbricht die Ruhezeit (enge Ausnahme)
 
 - **Status:** Akzeptiert (PO-Freigabe 2026-11-30, Issue #16)
 - **Datum:** 2026-11-30

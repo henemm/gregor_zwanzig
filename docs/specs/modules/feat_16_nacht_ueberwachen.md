@@ -37,7 +37,7 @@ Grundlagen: Issue #16, ADR-0095 und #1701 (Kanal-Parität, Alarme erreichen alle
 
 ## Entschiedene Produktfragen (PO-Freigabe 2026-11-30)
 
-Alle drei Empfehlungen angenommen: je Etappe; Ruhezeit-Ausnahme ja (ADR-0132); Radar nachts als Folge-Ticket #3607. Ursprüngliche Fragen:
+Alle drei Empfehlungen angenommen: je Etappe; Ruhezeit-Ausnahme ja (ADR-0133); Radar nachts als Folge-Ticket #3607. Ursprüngliche Fragen:
 
 1. Je Etappe (Empfehlung) oder ein Schalter für den ganzen Trip?
 2. Ruhezeit-Ausnahme für diesen einen Alarm (Empfehlung: ja) oder Nachtwarnung wie alles andere in der Ruhezeit zurückhalten?
@@ -153,11 +153,11 @@ Roundtrip (ADR-0101): Go `Stage` trägt das Feld, damit ein Speichern aus dem Fr
 
 ## Scope
 
-Im Umfang: Feld `night_watch` je Etappe (Go, Python, Frontend-Checkbox), Nacht-Gewitter-Alarm im Alarmlauf, Ruhezeit-Ausnahme nur dafür, Katalogtexte de/en, ADR-0132. Nicht im Umfang: Radar nachts (#3607), Frost, Nachtwind, Übernachtungstyp, Ortsvergleich.
+Im Umfang: Feld `night_watch` je Etappe (Go, Python, Frontend-Checkbox), Nacht-Gewitter-Alarm im Alarmlauf, Ruhezeit-Ausnahme nur dafür, Katalogtexte de/en, ADR-0133. Nicht im Umfang: Radar nachts (#3607), Frost, Nachtwind, Übernachtungstyp, Ortsvergleich.
 
 ## Definition of Done
 
-Alle 14 ACs durch Tests belegt (Go-, Python-, Frontend-Tests grün), Mutations-Gegenprobe des Adversary ohne offenen Fund, ADR-0132 samt Index-Eintrag, `docs/reference/api_contract.md` kennt das Feld, PR mit allen 6 CI-Checks grün. Staging-Nachweis (zugestellte Mail) führt die Mac-Sitzung.
+Alle 14 ACs durch Tests belegt (Go-, Python-, Frontend-Tests grün), Mutations-Gegenprobe des Adversary ohne offenen Fund, ADR-0133 samt Index-Eintrag, `docs/reference/api_contract.md` kennt das Feld, PR mit allen 6 CI-Checks grün. Staging-Nachweis (zugestellte Mail) führt die Mac-Sitzung.
 
 ## Test Plan
 
@@ -172,7 +172,7 @@ Zwei Commits in einem PR: (1) Feld und Checkbox: `internal/store/trip_stage_nigh
 
 ## Architektur-Entscheidung (ADR)
 
-- **ADR-Nr.:** neu, voraussichtlich ADR-0132 (nur bei Bejahung von PO-Frage 2), in Phase 6 mit `docs/adr/README.md`-Index (Drift-Test).
+- **ADR-Nr.:** neu, voraussichtlich ADR-0133 (nur bei Bejahung von PO-Frage 2), in Phase 6 mit `docs/adr/README.md`-Index (Drift-Test).
 - **Rationale:** Die Ruhezeit-Ausnahme für Nacht-Gewitter bei gesetzter Etappen-Checkbox ergänzt ADR-0021 / #1955 (Ruhezeit ohne Akut-Ausnahme). Eine Entscheidung wird nie still rückgängig gemacht, daher dokumentierte, eng begrenzte Ausnahme statt Umgehung.
 
 ## Changelog

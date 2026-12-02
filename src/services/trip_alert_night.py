@@ -1,4 +1,4 @@
-"""Nacht-Gewitter-Warnung je Etappe (Issue #16, ADR-0132).
+"""Nacht-Gewitter-Warnung je Etappe (Issue #16, ADR-0133).
 
 Ist an einer Etappe ``night_watch`` gesetzt, prueft der Alarmlauf die Nacht am
 Etappenziel (Ende des Ziel-Segments bis 06:00 Ortszeit des Folgetags) auf

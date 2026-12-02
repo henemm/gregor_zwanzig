@@ -1365,7 +1365,7 @@ class TripAlertService:
         )
 
     def check_night_thunder(self, trip: "Trip", now_utc: datetime) -> bool:
-        """Issue #16 / ADR-0132: Nacht-Gewitter-Warnung je Etappe mit Haekchen
+        """Issue #16 / ADR-0133: Nacht-Gewitter-Warnung je Etappe mit Haekchen
         `night_watch`. Eigener Pfad (Logik in `trip_alert_night`); ignoriert
         als einziger Alarm die Ruhezeit."""
         from services.trip_alert_night import check_night_thunder
