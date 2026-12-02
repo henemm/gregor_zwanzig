@@ -140,6 +140,16 @@ describe('p5c-1 Anlegen aus Vorlage: Kind-Groessen wie Python abgeleitet, Ausgab
 		const { mail } = pythonAusgabe({ trip: { ohne: tripSpeichern(BESTAND_A, ohne) } }).trip.ohne;
 		assert.deepEqual(menge(mail), ['temperature_night', 'wind']);
 	});
+	// #3363 AC-1: auch der Nacht-Tiefst (temperature_night) laeuft mit der Temperatur mit und geht mit ihr.
+	test('minus_elter_nimmt_mitgelaufenes_nacht_tief_mit', () => {
+		const einzeln = { ...lesen(BESTAND_A), auswahl: ['wind'] };
+		const mitElter = Z.mitMetrik(einzeln, 'temperature', 'route');
+		assert.deepEqual(mitElter.auswahl, ['wind', 'temperature', 'temperature_night', 'temperature_day_low', 'temperature_day_high'], 'Messaufbau');
+		const ohne = Z.ohneMetrik(mitElter, 'temperature', 'route');
+		assert.deepEqual(ohne.auswahl, ['wind']);
+		const { mail } = pythonAusgabe({ trip: { ohne: tripSpeichern(BESTAND_A, ohne) } }).trip.ohne;
+		assert.deepEqual(menge(mail), ['wind']);
+	});
 	test('minus_gefuehlte_temperatur_nimmt_ihre_kinder_mit_einzeln_umgezogene_bleiben', () => {
 		const einzeln = { ...lesen(BESTAND_A), auswahl: ['wind_chill_night', 'wind'] };
 		const mitElter = Z.mitMetrik(einzeln, 'wind_chill', 'route');
@@ -225,9 +235,9 @@ describe('p5c-1 Verdrahtung: der Reiter (WetterTabInhalt) reicht beim „+“ se
 			z();
 		}
 		u.hinzufuegen('temperature');
-		assert.ok(u.stand.auswahl.includes('temperature_day_low'), 'Messaufbau');
+		assert.ok(u.stand.auswahl.includes('temperature_day_low') && u.stand.auswahl.includes('temperature_night'), 'Messaufbau: ' + JSON.stringify(u.stand.auswahl));
 		u.entfernen('temperature');
-		assert.ok(!u.stand.auswahl.includes('temperature') && !u.stand.auswahl.includes('temperature_day_low') && !u.stand.auswahl.includes('temperature_day_high'), JSON.stringify(u.stand.auswahl));
+		assert.ok(!u.stand.auswahl.includes('temperature') && !u.stand.auswahl.includes('temperature_day_low') && !u.stand.auswahl.includes('temperature_day_high') && !u.stand.auswahl.includes('temperature_night'), JSON.stringify(u.stand.auswahl));
 	});
 	test('trip_plus_temperatur_mit_kindern', async () => {
 		const a = await plusTemperatur('route', { id: 't', name: 't', stages: [], ...structuredClone(BESTAND_B) });
