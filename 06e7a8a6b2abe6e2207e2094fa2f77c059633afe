@@ -1,0 +1,61 @@
+{
+  "verified_commit": "06e7a8a6b2abe6e2207e2094fa2f77c059633afe",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/trips/<id>/wetter",
+      "evidence": "Gespeichertes null -> Schalter aus: Kern-Schicht rework_3036_bloecke_speicherung 13/13 (rot am main-Stand), Adversary VERIFIED 22/22 Mutationen; Renderer wertet None als aus (report_config_resolver.py:141). Gezielt null auf Staging speichern geht ueber den Pruefzugang nicht.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/trips/<id>/wetter",
+      "evidence": "Fehlend = an, false = aus, true = an: Kern-Test fuer alle fuenf Schalter gruen.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Regression Reiter Wetter",
+      "status": "PASS",
+      "url": "/trips, /compare",
+      "evidence": "Staging 06e7a8a6b: s3a2794-hub-reiter-wetter-zustellung DE 17/17 gruen; EN 13/17, 4 rot nur wegen fest deutscher Testtexte (Oberflaeche korrekt uebersetzt) -> #3717.",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-02T12:52:29.837197+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Reiter Wetter auf Staging 06e7a8a6b DE 17/17, EN 13/17 (4 nur deutscher Testtext, #3717); AC-1/AC-2 per Kern-Test + Adversary 22/22",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Reiter Wetter auf Staging 06e7a8a6b DE 17/17, EN 13/17 (4 nur deutscher Testtext, #3717); AC-1/AC-2 per Kern-Test + Adversary 22/22",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-02T12:52:29.837197+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
