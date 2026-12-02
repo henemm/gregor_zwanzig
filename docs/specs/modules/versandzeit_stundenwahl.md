@@ -190,3 +190,8 @@ sind vom Feldtyp unabhängig.
 
 - 2026-07-25: Initial spec erstellt — Issue #1379
 - 2026-07-25: PO-Freigabe (go), Status auf `approved` gesetzt, ACs unverändert.
+- 2026-12-01: AC-1 (Stundenliste) ist durch #2795 abgelöst (Uhrzeitfeld im
+  Viertelstunden-Raster im Reiter Zustellung). Die Hub-Fälle in
+  `frontend/e2e/versandzeit-stundenwahl.spec.ts` prüfen seit #3335 den Reiter
+  Zustellung; der Kern von #1379 (kein stilles Verfälschen einer bestätigten
+  Uhrzeit) bleibt zugesichert.

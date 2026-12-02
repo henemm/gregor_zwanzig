@@ -1,0 +1,1256 @@
+(node:80317) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[1A[2K[WebServer] (node:80354) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+[1A[2K[WebServer] [33m17:22:07 [vite-plugin-svelte] src/routes/compare/+page.svelte:34:39 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 32: 
+[WebServer] 33:   let { data } = $props();
+[WebServer] 34:   let presets: ComparePreset[] = $state(data.presets ?? []);
+[WebServer]                                                 ^
+[WebServer] 35: 
+[WebServer] 36:   // Issue #1277 — Desktop-Übersicht über das geteilte ListTable-Organism.
+
+[1A[2K[WebServer] [33m17:22:07 [vite-plugin-svelte] src/routes/admin/+page.svelte:27:33 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 25:   let { data } = $props();
+[WebServer] 26: 
+[WebServer] 27:   let users = $state<AdminUser[]>(data.users);
+[WebServer]                                           ^
+[WebServer] 28:   let errors = $state<Record<string, string>>({});
+[WebServer] 29:   let busy = $state<Record<string, boolean>>({});
+[WebServer] [33m17:22:07 [vite-plugin-svelte] src/routes/admin/+page.svelte:33:37 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 31: 
+[WebServer] 32:   // Issue #2519: Einladungslinks. Der Link kommt nur in der Antwort auf "erstellen".
+[WebServer] 33:   let invites = $state<AdminInvite[]>(data.invites ?? []);
+[WebServer]                                               ^
+[WebServer] 34:   let inviteTier = $state<UserTier>('standard');
+[WebServer] 35:   let inviteNote = $state('');
+
+[1A[2K[WebServer] [33m17:22:07 [vite-plugin-svelte] src/routes/compare/[id]/+page.svelte:65:28 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 63:   // $state-Spiegel, exakt das Muster aus CompareTabs.svelte (`currentPreset
+[WebServer] 64:   // = $state<ComparePreset>(preset)` + Resync-$effect auf Prop-Referenz).
+[WebServer] 65:   let currentPreset = $state(data.preset);
+[WebServer]                                      ^
+[WebServer] 66:   // Issue #2375: Seitenaufbau-ETag uebernehmen (Trip-Muster trips/[id]/+page.svelte),
+[WebServer] 67:   // damit schon der ERSTE Schreibvorgang nach dem Laden `If-Match` traegt.
+[WebServer] [33m17:22:07 [vite-plugin-svelte] src/routes/compare/[id]/+page.svelte:70:51 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 68:   // Bewusst nur von `data` abhaengig, nicht vom lokalen `currentPreset`.
+[WebServer] 69:   // Fix-Loop 1 (#1433, F003): frischer Seitenaufbau beendet einen offenen Konflikt (Paritaet zum Trip).
+[WebServer] 70:   const seitenaufbauStempelUebernommen = browser && data.etag ? adoptEtagBeiSeitenaufbau(data.preset.id, data.etag) : false;
+[WebServer]                                                             ^
+[WebServer] 71:   $effect(() => {
+[WebServer] 72:     if (data.etag) adoptEtagFromPageLoad(data.preset.id, data.etag);
+[WebServer] [33m17:22:07 [vite-plugin-svelte] src/routes/compare/[id]/+page.svelte:70:88 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 68:   // Bewusst nur von `data` abhaengig, nicht vom lokalen `currentPreset`.
+[WebServer] 69:   // Fix-Loop 1 (#1433, F003): frischer Seitenaufbau beendet einen offenen Konflikt (Paritaet zum Trip).
+[WebServer] 70:   const seitenaufbauStempelUebernommen = browser && data.etag ? adoptEtagBeiSeitenaufbau(data.preset.id, data.etag) : false;
+[WebServer]                                                                                                  ^
+[WebServer] 71:   $effect(() => {
+[WebServer] 72:     if (data.etag) adoptEtagFromPageLoad(data.preset.id, data.etag);
+[WebServer] [33m17:22:07 [vite-plugin-svelte] src/routes/compare/[id]/+page.svelte:70:104 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 68:   // Bewusst nur von `data` abhaengig, nicht vom lokalen `currentPreset`.
+[WebServer] 69:   // Fix-Loop 1 (#1433, F003): frischer Seitenaufbau beendet einen offenen Konflikt (Paritaet zum Trip).
+[WebServer] 70:   const seitenaufbauStempelUebernommen = browser && data.etag ? adoptEtagBeiSeitenaufbau(data.preset.id, data.etag) : false;
+[WebServer]                                                                                                                  ^
+[WebServer] 71:   $effect(() => {
+[WebServer] 72:     if (data.etag) adoptEtagFromPageLoad(data.preset.id, data.etag);
+[WebServer] [33m17:22:07 [vite-plugin-svelte] src/routes/compare/[id]/+page.svelte:87:61 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 85:   // shared/alarmeVergleichSpeicherung.ts.
+[WebServer] 86:   // Issue #2276 S2: mit Kennung — ein 412 wird zu „Nochmal speichern“ (conflict).
+[WebServer] 87:   const hubSaveCtl = createSaveStatus({ typ: 'vergleich', id: data.preset.id });
+[WebServer]                                                                       ^
+[WebServer] 88: 
+[WebServer] 89:   // Issue #2316 Scheibe A (AC-9): derselbe Speicher-Wächter wie /trips/[id] —
+
+[1A[2K[WebServer] [33m17:22:07 [vite-plugin-svelte] src/routes/locations/+page.svelte:22:36 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 20:   let { data } = $props();
+[WebServer] 21: 
+[WebServer] 22:   let locations: Location[] = $state(data.locations);
+[WebServer]                                              ^
+[WebServer] 23:   let refetching = $state(false);
+[WebServer] 24:   async function refetchLocations() {
+
+[1A[2K[WebServer] [33m17:22:08 [vite-plugin-svelte] src/routes/login/+page.svelte:86:23 This reference only captures the initial value of `form`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 84:   });
+[WebServer] 85: 
+[WebServer] 86:   let username = $state(form?.username ?? '');
+[WebServer]                                 ^
+[WebServer] 87: 
+[WebServer] 88:   // Issue #2247 — Passkey als erster Anmeldeweg auf dem Handy.
+
+[1A[2K[WebServer] [33m17:22:08 [vite-plugin-svelte] src/routes/account/+page.svelte:50:26 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 48:   const quota = $derived(data.profile?.quota as ProfileQuota | undefined);
+[WebServer] 49: 
+[WebServer] 50:   let displayName = $state(data.profile?.display_name ?? '');
+[WebServer]                                    ^
+[WebServer] 51:   let mailTo = $state(data.profile?.mail_to ?? '');
+[WebServer] 52:   let smsTo = $state(data.profile?.sms_to ?? '');
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/routes/account/+page.svelte:51:21 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 49: 
+[WebServer] 50:   let displayName = $state(data.profile?.display_name ?? '');
+[WebServer] 51:   let mailTo = $state(data.profile?.mail_to ?? '');
+[WebServer]                               ^
+[WebServer] 52:   let smsTo = $state(data.profile?.sms_to ?? '');
+[WebServer] 53:   let telegramConnected = $state(!!data.profile?.telegram_chat_id);
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/routes/account/+page.svelte:52:20 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 50:   let displayName = $state(data.profile?.display_name ?? '');
+[WebServer] 51:   let mailTo = $state(data.profile?.mail_to ?? '');
+[WebServer] 52:   let smsTo = $state(data.profile?.sms_to ?? '');
+[WebServer]                              ^
+[WebServer] 53:   let telegramConnected = $state(!!data.profile?.telegram_chat_id);
+[WebServer] 54:   let telegramChatIdSuffix = $state(
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/routes/account/+page.svelte:53:34 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 51:   let mailTo = $state(data.profile?.mail_to ?? '');
+[WebServer] 52:   let smsTo = $state(data.profile?.sms_to ?? '');
+[WebServer] 53:   let telegramConnected = $state(!!data.profile?.telegram_chat_id);
+[WebServer]                                            ^
+[WebServer] 54:   let telegramChatIdSuffix = $state(
+[WebServer] 55:     data.profile?.telegram_chat_id
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/routes/account/+page.svelte:55:2 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 53:   let telegramConnected = $state(!!data.profile?.telegram_chat_id);
+[WebServer] 54:   let telegramChatIdSuffix = $state(
+[WebServer] 55:     data.profile?.telegram_chat_id
+[WebServer]             ^
+[WebServer] 56:       ? '...' + data.profile.telegram_chat_id.slice(-3)
+[WebServer] 57:       : ''
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/routes/account/+page.svelte:56:13 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 54:   let telegramChatIdSuffix = $state(
+[WebServer] 55:     data.profile?.telegram_chat_id
+[WebServer] 56:       ? '...' + data.profile.telegram_chat_id.slice(-3)
+[WebServer]                         ^
+[WebServer] 57:       : ''
+[WebServer] 58:   );
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/routes/account/+page.svelte:69:38 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 67: 
+[WebServer] 68:   // Issue #344 — Wetter-Profile (User-MetricPresets)
+[WebServer] 69:   let presets = $state<MetricPreset[]>(data.metricPresets ?? []);
+[WebServer]                                                ^
+[WebServer] 70:   let editingId = $state<string | null>(null);
+[WebServer] 71:   let editName = $state('');
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/routes/account/+page.svelte:82:29 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 80:   // `data`/`PageData` und verschwindet bei Reload, weil das Backend nur den
+[WebServer] 81:   // Hash haelt, nie den Klartext erneut liefert.
+[WebServer] 82:   let linkCodeExists = $state(data.premiumSmsLinkCodeExists);
+[WebServer]                                       ^
+[WebServer] 83:   let linkCodeValue = $state<string | null>(null);
+[WebServer] 84:   let linkCodeBusy = $state(false);
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/routes/account/+page.svelte:840:4 A form label must be associated with a control
+[WebServer] https://svelte.dev/e/a11y_label_has_associated_control[39m
+[WebServer] 838: 
+[WebServer] 839:       <div class="space-y-2">
+[WebServer] 840:         <label class="text-sm font-medium">{KANAL.telegram}</label>
+[WebServer]                                                                         ^
+[WebServer] 841:         {#if telegramConnected}
+[WebServer] 842:           <div class="flex items-center gap-3">
+
+[1A[2K[WebServer] [33m17:22:08 [vite-plugin-svelte] src/routes/+layout.svelte:154:6 This reference only captures the initial value of `darkMode`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 152:   if (browser) {
+[WebServer] 153:     darkMode = localStorage.getItem('gz-dark') === '1';
+[WebServer] 154:     if (darkMode) applyDarkMode(document, true);
+[WebServer]                      ^
+[WebServer] 155: 
+[WebServer] 156:     iosHinweisSichtbar = iosHinweisFaellig();
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/routes/+layout.svelte:165:15 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 163:     passkeyAngebotSichtbar = passkeyAngebotFaellig({
+[WebServer] 164:       marker: new URLSearchParams(window.location.search).has(ANGEBOT_MARKER),
+[WebServer] 165:       hasPasskey: data.hasPasskey === true,
+[WebServer]                            ^
+[WebServer] 166:       dismissed: data.passkeyPromptDismissed === true,
+[WebServer] 167:       webauthnFaehig: isWebAuthnSupported()
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/routes/+layout.svelte:166:14 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 164:       marker: new URLSearchParams(window.location.search).has(ANGEBOT_MARKER),
+[WebServer] 165:       hasPasskey: data.hasPasskey === true,
+[WebServer] 166:       dismissed: data.passkeyPromptDismissed === true,
+[WebServer]                           ^
+[WebServer] 167:       webauthnFaehig: isWebAuthnSupported()
+[WebServer] 168:     });
+
+[1A[2K[WebServer] [33m17:22:08 [vite-plugin-svelte] src/routes/trips/+page.svelte:26:28 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 24:   let { data } = $props();
+[WebServer] 25: 
+[WebServer] 26:   let trips: Trip[] = $state(data.trips);
+[WebServer]                                      ^
+[WebServer] 27:   let refetching = $state(false);
+[WebServer] 28:   // Issue #2278 AC-11: die Liste blendet Archiviertes aus (wie der Loader).
+
+[1A[2K[WebServer] [33m17:22:08 [vite-plugin-svelte] src/routes/trips/[id]/+page.svelte:46:25 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 44:   // Trip in lokales $state heben, damit Status-Updates (Pause/Archive)
+[WebServer] 45:   // reaktiv ohne Page-Reload sichtbar werden.
+[WebServer] 46:   let trip = $state<Trip>(data.trip);
+[WebServer]                                   ^
+[WebServer] 47: 
+[WebServer] 48:   // Issue #1395 S3: den Stempel aus der Server-Naht in die Registry uebernehmen.
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/routes/trips/[id]/+page.svelte:63:51 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 61:   // liefert Trip und Stempel gemeinsam und beendet einen offenen Konflikt dieser
+[WebServer] 62:   // Trip — bewusst im Skript-Kopf (einmal je Instanz), nicht im Effekt.
+[WebServer] 63:   const seitenaufbauStempelUebernommen = browser && data.etag ? adoptEtagBeiSeitenaufbau(data.trip.id, data.etag) : false;
+[WebServer]                                                             ^
+[WebServer] 64:   $effect(() => {
+[WebServer] 65:     if (data.etag) adoptEtagFromPageLoad(data.trip.id, data.etag);
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/routes/trips/[id]/+page.svelte:63:88 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 61:   // liefert Trip und Stempel gemeinsam und beendet einen offenen Konflikt dieser
+[WebServer] 62:   // Trip — bewusst im Skript-Kopf (einmal je Instanz), nicht im Effekt.
+[WebServer] 63:   const seitenaufbauStempelUebernommen = browser && data.etag ? adoptEtagBeiSeitenaufbau(data.trip.id, data.etag) : false;
+[WebServer]                                                                                                  ^
+[WebServer] 64:   $effect(() => {
+[WebServer] 65:     if (data.etag) adoptEtagFromPageLoad(data.trip.id, data.etag);
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/routes/trips/[id]/+page.svelte:63:102 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 61:   // liefert Trip und Stempel gemeinsam und beendet einen offenen Konflikt dieser
+[WebServer] 62:   // Trip — bewusst im Skript-Kopf (einmal je Instanz), nicht im Effekt.
+[WebServer] 63:   const seitenaufbauStempelUebernommen = browser && data.etag ? adoptEtagBeiSeitenaufbau(data.trip.id, data.etag) : false;
+[WebServer]                                                                                                                ^
+[WebServer] 64:   $effect(() => {
+[WebServer] 65:     if (data.etag) adoptEtagFromPageLoad(data.trip.id, data.etag);
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/routes/trips/[id]/+page.svelte:69:57 This reference only captures the initial value of `trip`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 67: 
+[WebServer] 68:   // Issue #758: SaveStatus-Controller — eine Instanz pro Trip-Seite (kein Singleton!).
+[WebServer] 69:   const tripSaveCtl = createSaveStatus({ typ: 'trip', id: trip.id });
+[WebServer]                                                                   ^
+[WebServer] 70: 
+[WebServer] 71:   // Issue #758: Flush ausstehender Auto-Saves vor Navigation (AC-5).
+
+[1A[2K[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/organisms/SubscriptionCard.svelte:130:0 noninteractive element cannot have nonnegative tabIndex value
+[WebServer] https://svelte.dev/e/a11y_no_noninteractive_tabindex[39m
+
+[1A[2K[WebServer] 128: </script>
+[WebServer] 129: 
+[WebServer] 130: <div
+[WebServer]          ^
+[WebServer] 131:   class={'subscription-card' + (className ? ' ' + className : '')}
+[WebServer] 132:   data-testid="subscription-card-{sub.id}"
+
+[1A[2K[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/compare/LocationNewModal.svelte:227:5 Visible, non-interactive element `<div>` with a click event must be accompanied by a keyboard event handler. Consider whether an interactive element such as `<button type="button">` or `<a>` might be more appropriate
+[WebServer] https://svelte.dev/e/a11y_click_events_have_key_events[39m
+
+[1A[2K[WebServer] 225:           {@const isActive = activeProfile === profile.value}
+[WebServer] 226:           {@const profilName = $t(`bausteine.profil.${profile.value}` as MessageKey)}
+[WebServer] 227:           <div
+[WebServer]                    ^
+[WebServer] 228:             onclick={() => { activeProfile = profile.value; }}
+[WebServer] 229:             style="padding:12px 14px; border:1.5px solid {isActive ? 'var(--g-accent)' : 'var(--g-rule-soft)'}; background:{isActive ? 'var(--g-accent-tint)' : 'var(--g-card-alt)'}; border-radius:var(--g-r-3); cursor:pointer;"
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/compare/LocationNewModal.svelte:227:5 `<div>` with a click handler must have an ARIA role
+[WebServer] https://svelte.dev/e/a11y_no_static_element_interactions[39m
+[WebServer] 225:           {@const isActive = activeProfile === profile.value}
+[WebServer] 226:           {@const profilName = $t(`bausteine.profil.${profile.value}` as MessageKey)}
+[WebServer] 227:           <div
+[WebServer]                    ^
+[WebServer] 228:             onclick={() => { activeProfile = profile.value; }}
+[WebServer] 229:             style="padding:12px 14px; border:1.5px solid {isActive ? 'var(--g-accent)' : 'var(--g-rule-soft)'}; background:{isActive ? 'var(--g-accent-tint)' : 'var(--g-card-alt)'}; border-radius:var(--g-r-3); cursor:pointer;"
+
+[1A[2K[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/LocationForm.svelte:27:19 This reference only captures the initial value of `location`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 25:   }
+[WebServer] 26: 
+[WebServer] 27:   let name = $state(location?.name ?? '');
+[WebServer]                                 ^
+[WebServer] 28:   let lat = $state(location?.lat ?? 47.0);
+[WebServer] 29:   let lon = $state(location?.lon ?? 11.0);
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/LocationForm.svelte:28:18 This reference only captures the initial value of `location`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 26: 
+[WebServer] 27:   let name = $state(location?.name ?? '');
+[WebServer] 28:   let lat = $state(location?.lat ?? 47.0);
+[WebServer]                                ^
+[WebServer] 29:   let lon = $state(location?.lon ?? 11.0);
+[WebServer] 30:   let dmsInput = $state('');
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/LocationForm.svelte:29:18 This reference only captures the initial value of `location`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 27:   let name = $state(location?.name ?? '');
+[WebServer] 28:   let lat = $state(location?.lat ?? 47.0);
+[WebServer] 29:   let lon = $state(location?.lon ?? 11.0);
+[WebServer]                                ^
+[WebServer] 30:   let dmsInput = $state('');
+[WebServer] 31: 
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/LocationForm.svelte:50:25 This reference only captures the initial value of `location`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 48:     }
+[WebServer] 49:   }
+[WebServer] 50:   let elevationM = $state(location?.elevation_m ?? 2000);
+[WebServer]                                       ^
+[WebServer] 51:   let region = $state(location?.region ?? '');
+[WebServer] 52:   let bergfexSlug = $state(location?.bergfex_slug ?? '');
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/LocationForm.svelte:51:21 This reference only captures the initial value of `location`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 49:   }
+[WebServer] 50:   let elevationM = $state(location?.elevation_m ?? 2000);
+[WebServer] 51:   let region = $state(location?.region ?? '');
+[WebServer]                                   ^
+[WebServer] 52:   let bergfexSlug = $state(location?.bergfex_slug ?? '');
+[WebServer] 53:   let activityProfile = $state<ActivityProfile | ''>(location?.activity_profile ?? '');
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/LocationForm.svelte:52:26 This reference only captures the initial value of `location`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 50:   let elevationM = $state(location?.elevation_m ?? 2000);
+[WebServer] 51:   let region = $state(location?.region ?? '');
+[WebServer] 52:   let bergfexSlug = $state(location?.bergfex_slug ?? '');
+[WebServer]                                        ^
+[WebServer] 53:   let activityProfile = $state<ActivityProfile | ''>(location?.activity_profile ?? '');
+[WebServer] 54:   let groupId = $state(location?.group_id ?? '');
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/LocationForm.svelte:53:52 This reference only captures the initial value of `location`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 51:   let region = $state(location?.region ?? '');
+[WebServer] 52:   let bergfexSlug = $state(location?.bergfex_slug ?? '');
+[WebServer] 53:   let activityProfile = $state<ActivityProfile | ''>(location?.activity_profile ?? '');
+[WebServer]                                                                  ^
+[WebServer] 54:   let groupId = $state(location?.group_id ?? '');
+[WebServer] 55:   let error = $state('');
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/LocationForm.svelte:54:22 This reference only captures the initial value of `location`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 52:   let bergfexSlug = $state(location?.bergfex_slug ?? '');
+[WebServer] 53:   let activityProfile = $state<ActivityProfile | ''>(location?.activity_profile ?? '');
+[WebServer] 54:   let groupId = $state(location?.group_id ?? '');
+[WebServer]                                    ^
+[WebServer] 55:   let error = $state('');
+[WebServer] 56: 
+
+[1A[2K[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/compare-new/CompareNewEditor.svelte:328:32 This reference only captures the initial value of `groups`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 326: 
+[WebServer] 327:   // ── Gruppen (App-Group-Entity #301) — lazy beim ERSTEN Orte-Besuch ─────────
+[WebServer] 328:   let ceGroups = $state<Group[]>(groups ?? []);
+[WebServer]                                             ^
+[WebServer] 329:   let ceGroupsLoadStarted = groups !== undefined;
+[WebServer] 330:   async function ceLoadGroups(): Promise<void> {
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/compare-new/CompareNewEditor.svelte:329:27 This reference only captures the initial value of `groups`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 327:   // ── Gruppen (App-Group-Entity #301) — lazy beim ERSTEN Orte-Besuch ─────────
+[WebServer] 328:   let ceGroups = $state<Group[]>(groups ?? []);
+[WebServer] 329:   let ceGroupsLoadStarted = groups !== undefined;
+[WebServer]                                        ^
+[WebServer] 330:   async function ceLoadGroups(): Promise<void> {
+[WebServer] 331:     try {
+
+[1A[2K[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/ui/sidebar/KontoSheet.svelte:65:5 `<svelte:component>` is deprecated in runes mode — components are dynamic by default
+[WebServer] https://svelte.dev/e/svelte_component_deprecated[39m
+
+[1A[2K[WebServer] 63:       {#each links as l (l.href)}
+[WebServer] 64:         <a href={l.href} data-testid={l.testid} class="konto__zeile" onclick={onClose}>
+[WebServer] 65:           <svelte:component this={l.icon} class="size-[22px] shrink-0" />
+[WebServer]                                                                              ^
+[WebServer] 66:           <span class="konto__label">{l.label}</span>
+[WebServer] 67:           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--g-ink-4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+
+[1A[2K[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/ui/sidebar/BottomNav.svelte:64:5 `<svelte:component>` is deprecated in runes mode — components are dynamic by default
+[WebServer] https://svelte.dev/e/svelte_component_deprecated[39m
+
+[1A[2K[WebServer] 62:       >
+[WebServer] 63:         <span class="bottom-nav__icon inline-flex">
+[WebServer] 64:           <svelte:component this={item.icon} class="size-6" />
+[WebServer]                                                                   ^
+[WebServer] 65:         </span>
+[WebServer] 66:         <span class="bottom-nav__label">{item.label}</span>
+
+[1A[2K[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/trip-new/TripNewEditor.svelte:705:7 Avoid using autofocus
+[WebServer] https://svelte.dev/e/a11y_autofocus[39m
+
+[1A[2K[WebServer] 703:             <input type="text" value={name} oninput={makeNameHandler()}
+[WebServer] 704:               placeholder={$t('trip.anlegen.name_beispiel')}
+[WebServer] 705:               autofocus
+[WebServer]                             ^
+[WebServer] 706:               aria-required="true"
+[WebServer] 707:               data-testid="trip-new-name-input-desktop"
+
+[1A[2K[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/mobile/Sheet.svelte:92:2 Visible, non-interactive element `<div>` with a click event must be accompanied by a keyboard event handler. Consider whether an interactive element such as `<button type="button">` or `<a>` might be more appropriate
+[WebServer] https://svelte.dev/e/a11y_click_events_have_key_events[39m
+
+[1A[2K[WebServer] 90:     style:overflow="hidden"
+[WebServer] 91:   >
+[WebServer] 92:     <div
+[WebServer]             ^
+[WebServer] 93:       data-testid="sheet-handle"
+[WebServer] 94:       onclick={onHandleToggle}
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/mobile/Sheet.svelte:92:2 `<div>` with a click handler must have an ARIA role
+[WebServer] https://svelte.dev/e/a11y_no_static_element_interactions[39m
+[WebServer] 90:     style:overflow="hidden"
+[WebServer] 91:   >
+[WebServer] 92:     <div
+[WebServer]             ^
+[WebServer] 93:       data-testid="sheet-handle"
+[WebServer] 94:       onclick={onHandleToggle}
+
+[1A[2K[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/trip-detail/TripTabs.svelte:56:35 This reference only captures the initial value of `trip`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 54: 
+[WebServer] 55:   // Lokale Kopie der Etappen für den Stages-Tab (EditStagesSection braucht $bindable).
+[WebServer] 56:   let localStages = $state<Stage[]>(trip?.stages ?? []);
+[WebServer]                                             ^
+[WebServer] 57:   // Issue #3196: Tempo des Trips (gespeichert oder aus dem Altfeld activity abgeleitet).
+[WebServer] 58:   const tempo = $derived(tempoVonTrip(trip));
+
+[1A[2K[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/trip-detail/WaypointsPanel.svelte:23:61 This reference only captures the initial value of `trip`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 21: 
+[WebServer] 22:   // State
+[WebServer] 23:   let localStages = $state<Stage[]>(JSON.parse(JSON.stringify(trip.stages)));
+[WebServer]                                                                       ^
+[WebServer] 24:   let activeStageId = $state<string>(trip.stages.find((s) => !isPauseStage(s))?.id ?? '');
+[WebServer] 25:   let activeWaypointId = $state<string | null>(null);
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/trip-detail/WaypointsPanel.svelte:24:36 This reference only captures the initial value of `trip`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 22:   // State
+[WebServer] 23:   let localStages = $state<Stage[]>(JSON.parse(JSON.stringify(trip.stages)));
+[WebServer] 24:   let activeStageId = $state<string>(trip.stages.find((s) => !isPauseStage(s))?.id ?? '');
+[WebServer]                                              ^
+[WebServer] 25:   let activeWaypointId = $state<string | null>(null);
+[WebServer] 26:   let saving = $state(false);
+
+[1A[2K[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/compare/CompareTabs.svelte:167:36 This reference only captures the initial value of `preset`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 165:   // Instanz) — Verhalten von `status`/`statusInfo` bleibt unveraendert, reine
+[WebServer] 166:   // Reihenfolge-Korrektur. Issue #527/#558 + #631: Pause/Aktivieren-Zustand.
+[WebServer] 167:   let localSchedule = $state<string>(preset.schedule ?? 'manual');
+[WebServer]                                                 ^
+[WebServer] 168: 
+[WebServer] 169:   // Issue #2682: „Nächster Versand" (Issue #1969, Backend-Wert, neu geladen nach jedem
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/compare/CompareTabs.svelte:187:63 This reference only captures the initial value of `preset`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 185:   // lebenden Stand, nicht die eingefrorene Prop `preset` — wie TripTabs den lebenden
+[WebServer] 186:   // `trip`. Der lokale Pausier-Override `localSchedule` gewinnt weiter vor dem Preset.
+[WebServer] 187:   let currentPreset = $state<ComparePreset>(snapshotForRollback(preset));
+[WebServer]                                                                            ^
+[WebServer] 188:   const status = $derived(deriveStatusWithScheduleOverride(currentPreset, localSchedule));
+[WebServer] 189: 
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/compare/CompareTabs.svelte:210:47 This reference only captures the initial value of `currentPreset`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 208:   // Startet aus currentPreset.location_ids, wird bei Drag/Entfernen/Hinzufügen
+[WebServer] 209:   // sofort im UI aktualisiert und per PUT persistiert (Rollback bei Fehler).
+[WebServer] 210:   let currentLocationIds = $state<string[]>([...currentPreset.location_ids]);
+[WebServer]                                                                   ^
+[WebServer] 211:   const orteCount = $derived(currentLocationIds.length);
+[WebServer] 212:   // Fix-Loop 2 (F003-Analogie): zuletzt ERFOLGREICH persistierter Orte-Stand,
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/compare/CompareTabs.svelte:217:46 This reference only captures the initial value of `currentLocationIds`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 215:   // in der Queue bereits erfolgreichen Edit zurueckfallen statt auf einen
+[WebServer] 216:   // aelteren, beim Funktionsaufruf gelesenen Stand.
+[WebServer] 217:   let lastPersistedLocationIds: string[] = [...currentLocationIds];
+[WebServer]                                                                       ^
+[WebServer] 218: 
+[WebServer] 219:   // Orts-Auflösung: location_ids → locations[] (mit elevation_m für die Orte-Zeile).
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/compare/CompareTabs.svelte:352:2 This reference only captures the initial value of `preset`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 350:   // previousSchedule initialisiert aus Backend-Feld (überlebt Reload).
+[WebServer] 351:   let previousSchedule = $state<string>(
+[WebServer] 352:     preset.previous_schedule || ((preset.schedule && preset.schedule !== 'manual') ? preset.schedule : 'daily')
+[WebServer]                ^
+[WebServer] 353:   );
+[WebServer] 354: 
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/compare/CompareTabs.svelte:352:32 This reference only captures the initial value of `preset`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 350:   // previousSchedule initialisiert aus Backend-Feld (überlebt Reload).
+[WebServer] 351:   let previousSchedule = $state<string>(
+[WebServer] 352:     preset.previous_schedule || ((preset.schedule && preset.schedule !== 'manual') ? preset.schedule : 'daily')
+[WebServer]                                              ^
+[WebServer] 353:   );
+[WebServer] 354: 
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/compare/CompareTabs.svelte:352:51 This reference only captures the initial value of `preset`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 350:   // previousSchedule initialisiert aus Backend-Feld (überlebt Reload).
+[WebServer] 351:   let previousSchedule = $state<string>(
+[WebServer] 352:     preset.previous_schedule || ((preset.schedule && preset.schedule !== 'manual') ? preset.schedule : 'daily')
+[WebServer]                                                                 ^
+[WebServer] 353:   );
+[WebServer] 354: 
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/compare/CompareTabs.svelte:352:83 This reference only captures the initial value of `preset`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 350:   // previousSchedule initialisiert aus Backend-Feld (überlebt Reload).
+[WebServer] 351:   let previousSchedule = $state<string>(
+[WebServer] 352:     preset.previous_schedule || ((preset.schedule && preset.schedule !== 'manual') ? preset.schedule : 'daily')
+[WebServer]                                                                                                 ^
+[WebServer] 353:   );
+[WebServer] 354: 
+
+[1A[2K[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/shared/AlarmeTab.svelte:239:2 This reference only captures the initial value of `trip`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 237:   // Legacy-Fallback identisch zur Pipeline (trip_alert.py): nil -> Ist-Verhalten.
+[WebServer] 238:   let routeOfficialWarningsEnabled = $state<boolean>(
+[WebServer] 239:     trip?.official_warnings?.enabled ?? trip?.official_alert_triggers_enabled !== false
+[WebServer]              ^
+[WebServer] 240:   );
+[WebServer] 241:   const displayOfficialWarningsEnabled = $derived(
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/shared/AlarmeTab.svelte:239:38 This reference only captures the initial value of `trip`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 237:   // Legacy-Fallback identisch zur Pipeline (trip_alert.py): nil -> Ist-Verhalten.
+[WebServer] 238:   let routeOfficialWarningsEnabled = $state<boolean>(
+[WebServer] 239:     trip?.official_warnings?.enabled ?? trip?.official_alert_triggers_enabled !== false
+[WebServer]                                                  ^
+[WebServer] 240:   );
+[WebServer] 241:   const displayOfficialWarningsEnabled = $derived(
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/shared/AlarmeTab.svelte:285:2 This reference only captures the initial value of `metricLevels`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 283:   // buildAlarmeSaveFn.
+[WebServer] 284:   let routeMetricLevels = $state<Record<AlertMetric, SensLevel>>(
+[WebServer] 285:     metricLevels ?? ({} as Record<AlertMetric, SensLevel>)
+[WebServer]                      ^
+[WebServer] 286:   );
+[WebServer] 287:   const effectiveMetricLevels = $derived(
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/shared/AlarmeTab.svelte:314:72 This reference only captures the initial value of `existingChannels`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 312:   // Save unten (buildAlarmeSaveFn), NICHT mehr ueber einen eigenen
+[WebServer] 313:   // schedule()-Aufruf im Container.
+[WebServer] 314:   let routeChannelState = $state<AlertChannelState>(resolveAlertChannels(existingChannels));
+[WebServer]                                                                                               ^
+[WebServer] 315:   const displayChannelState = $derived<AlertChannelState>(
+[WebServer] 316:     trip ? routeChannelState : resolveAlertChannels(existingChannels)
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/shared/AlarmeTab.svelte:372:55 This reference only captures the initial value of `trip`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 370:   // deshalb entscheidet an DIESEN beiden Stellen als einzigen der RUECKRUF
+[WebServer] 371:   // darueber, ob die Aenderung nach oben gemeldet oder lokal gehalten wird.
+[WebServer] 372:   let routeCooldownMinutes = $state<number | undefined>(trip?.alert_cooldown_minutes ?? undefined);
+[WebServer]                                                                  ^
+[WebServer] 373:   let routeQuietFrom = $state<string | undefined>(trip?.alert_quiet_from ?? undefined);
+[WebServer] 374:   let routeQuietTo = $state<string | undefined>(trip?.alert_quiet_to ?? undefined);
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/shared/AlarmeTab.svelte:373:49 This reference only captures the initial value of `trip`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 371:   // darueber, ob die Aenderung nach oben gemeldet oder lokal gehalten wird.
+[WebServer] 372:   let routeCooldownMinutes = $state<number | undefined>(trip?.alert_cooldown_minutes ?? undefined);
+[WebServer] 373:   let routeQuietFrom = $state<string | undefined>(trip?.alert_quiet_from ?? undefined);
+[WebServer]                                                            ^
+[WebServer] 374:   let routeQuietTo = $state<string | undefined>(trip?.alert_quiet_to ?? undefined);
+[WebServer] 375:   const displayCooldownMinutes = $derived(cooldownMinutes ?? routeCooldownMinutes);
+[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/shared/AlarmeTab.svelte:374:47 This reference only captures the initial value of `trip`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 372:   let routeCooldownMinutes = $state<number | undefined>(trip?.alert_cooldown_minutes ?? undefined);
+[WebServer] 373:   let routeQuietFrom = $state<string | undefined>(trip?.alert_quiet_from ?? undefined);
+[WebServer] 374:   let routeQuietTo = $state<string | undefined>(trip?.alert_quiet_to ?? undefined);
+[WebServer]                                                          ^
+[WebServer] 375:   const displayCooldownMinutes = $derived(cooldownMinutes ?? routeCooldownMinutes);
+[WebServer] 376:   const displayQuietFrom = $derived(quietFrom ?? routeQuietFrom);
+
+[1A[2K[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/trip-detail/HubOverview.svelte:73:45 This reference only captures the initial value of `trip`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 71:   );
+[WebServer] 72: 
+[WebServer] 73:   let selectedStageId = $state<string | null>(trip.stages?.[0]?.id ?? null);
+[WebServer]                                                       ^
+[WebServer] 74: 
+[WebServer] 75:   // Issue #1223 — Risiko-Ampel je Etappe, clientseitig/lazy im Cockpit-Tab.
+
+[1A[2K[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/shared/dnd/SortableList.svelte:180:0 `<div>` with a keydown handler must have an ARIA role
+[WebServer] https://svelte.dev/e/a11y_no_static_element_interactions[39m
+
+[1A[2K[WebServer] 178: </script>
+[WebServer] 179: 
+[WebServer] 180: <div
+[WebServer]          ^
+[WebServer] 181:   class="sortable-zone {zoneClass}"
+[WebServer] 182:   aria-label={ariaLabel}
+
+[1A[2K[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/trip-detail/waypoints/EtappenStrip.svelte:87:4 Visible, non-interactive element `<div>` with a click event must be accompanied by a keyboard event handler. Consider whether an interactive element such as `<button type="button">` or `<a>` might be more appropriate
+[WebServer] https://svelte.dev/e/a11y_click_events_have_key_events[39m
+
+[1A[2K[WebServer] 85:       {#if i < stages.length - 1 && onPauseInsert}
+[WebServer] 86:         <!-- svelte-ignore a11y_no_static_element_interactions -->
+[WebServer] 87:         <div
+[WebServer]                 ^
+[WebServer] 88:           data-testid="etappen-strip-pause-after-{i}"
+[WebServer] 89:           style="flex-shrink:0; width:{hoverGap === i ? 56 : 8}px; min-height:88px; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:width 140ms ease;"
+
+[1A[2K[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/trip-detail/waypoints/ProfileEditor.svelte:122:2 `<rect>` with a click handler must have an ARIA role
+[WebServer] https://svelte.dev/e/a11y_no_static_element_interactions[39m
+
+[1A[2K[WebServer] 120:   {#if onProfileAdd}
+[WebServer] 121:     <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
+[WebServer] 122:     <rect
+[WebServer]            ^
+[WebServer] 123:       data-testid="profile-add-area"
+[WebServer] 124:       x="0"
+
+[1A[2K[WebServer] [33m17:22:08 [vite-plugin-svelte] src/lib/components/trip-detail/waypoints/StageCard.svelte:61:0 noninteractive element cannot have nonnegative tabIndex value
+[WebServer] https://svelte.dev/e/a11y_no_noninteractive_tabindex[39m
+
+[1A[2K[WebServer] 59: 
+[WebServer] 60: <!-- svelte-ignore a11y_click_events_have_key_events -->
+[WebServer] 61: <div
+[WebServer]         ^
+[WebServer] 62:   data-testid={isPause ? `stage-card-pause-${index}` : `stage-card-${index}`}
+[WebServer] 63:   style="
+
+[1A[2K[WebServer] (node:80354) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+[1A[2K[WebServer] [33m17:22:09 [vite-plugin-svelte] src/routes/locations/+page.svelte:22:36 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 20:   let { data } = $props();
+[WebServer] 21: 
+[WebServer] 22:   let locations: Location[] = $state(data.locations);
+[WebServer]                                              ^
+[WebServer] 23:   let refetching = $state(false);
+[WebServer] 24:   async function refetchLocations() {
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/trips/[id]/+page.svelte:46:25 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 44:   // Trip in lokales $state heben, damit Status-Updates (Pause/Archive)
+[WebServer] 45:   // reaktiv ohne Page-Reload sichtbar werden.
+[WebServer] 46:   let trip = $state<Trip>(data.trip);
+[WebServer]                                   ^
+[WebServer] 47: 
+[WebServer] 48:   // Issue #1395 S3: den Stempel aus der Server-Naht in die Registry uebernehmen.
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/trips/[id]/+page.svelte:63:51 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 61:   // liefert Trip und Stempel gemeinsam und beendet einen offenen Konflikt dieser
+[WebServer] 62:   // Trip — bewusst im Skript-Kopf (einmal je Instanz), nicht im Effekt.
+[WebServer] 63:   const seitenaufbauStempelUebernommen = browser && data.etag ? adoptEtagBeiSeitenaufbau(data.trip.id, data.etag) : false;
+[WebServer]                                                             ^
+[WebServer] 64:   $effect(() => {
+[WebServer] 65:     if (data.etag) adoptEtagFromPageLoad(data.trip.id, data.etag);
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/trips/[id]/+page.svelte:63:88 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 61:   // liefert Trip und Stempel gemeinsam und beendet einen offenen Konflikt dieser
+[WebServer] 62:   // Trip — bewusst im Skript-Kopf (einmal je Instanz), nicht im Effekt.
+[WebServer] 63:   const seitenaufbauStempelUebernommen = browser && data.etag ? adoptEtagBeiSeitenaufbau(data.trip.id, data.etag) : false;
+[WebServer]                                                                                                  ^
+[WebServer] 64:   $effect(() => {
+[WebServer] 65:     if (data.etag) adoptEtagFromPageLoad(data.trip.id, data.etag);
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/trips/[id]/+page.svelte:63:102 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 61:   // liefert Trip und Stempel gemeinsam und beendet einen offenen Konflikt dieser
+[WebServer] 62:   // Trip — bewusst im Skript-Kopf (einmal je Instanz), nicht im Effekt.
+[WebServer] 63:   const seitenaufbauStempelUebernommen = browser && data.etag ? adoptEtagBeiSeitenaufbau(data.trip.id, data.etag) : false;
+[WebServer]                                                                                                                ^
+[WebServer] 64:   $effect(() => {
+[WebServer] 65:     if (data.etag) adoptEtagFromPageLoad(data.trip.id, data.etag);
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/trips/[id]/+page.svelte:69:57 This reference only captures the initial value of `trip`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 67: 
+[WebServer] 68:   // Issue #758: SaveStatus-Controller — eine Instanz pro Trip-Seite (kein Singleton!).
+[WebServer] 69:   const tripSaveCtl = createSaveStatus({ typ: 'trip', id: trip.id });
+[WebServer]                                                                   ^
+[WebServer] 70: 
+[WebServer] 71:   // Issue #758: Flush ausstehender Auto-Saves vor Navigation (AC-5).
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/account/+page.svelte:50:26 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 48:   const quota = $derived(data.profile?.quota as ProfileQuota | undefined);
+[WebServer] 49: 
+[WebServer] 50:   let displayName = $state(data.profile?.display_name ?? '');
+[WebServer]                                    ^
+[WebServer] 51:   let mailTo = $state(data.profile?.mail_to ?? '');
+[WebServer] 52:   let smsTo = $state(data.profile?.sms_to ?? '');
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/account/+page.svelte:51:21 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 49: 
+[WebServer] 50:   let displayName = $state(data.profile?.display_name ?? '');
+[WebServer] 51:   let mailTo = $state(data.profile?.mail_to ?? '');
+[WebServer]                               ^
+[WebServer] 52:   let smsTo = $state(data.profile?.sms_to ?? '');
+[WebServer] 53:   let telegramConnected = $state(!!data.profile?.telegram_chat_id);
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/account/+page.svelte:52:20 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 50:   let displayName = $state(data.profile?.display_name ?? '');
+[WebServer] 51:   let mailTo = $state(data.profile?.mail_to ?? '');
+[WebServer] 52:   let smsTo = $state(data.profile?.sms_to ?? '');
+[WebServer]                              ^
+[WebServer] 53:   let telegramConnected = $state(!!data.profile?.telegram_chat_id);
+[WebServer] 54:   let telegramChatIdSuffix = $state(
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/account/+page.svelte:53:34 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 51:   let mailTo = $state(data.profile?.mail_to ?? '');
+[WebServer] 52:   let smsTo = $state(data.profile?.sms_to ?? '');
+[WebServer] 53:   let telegramConnected = $state(!!data.profile?.telegram_chat_id);
+[WebServer]                                            ^
+[WebServer] 54:   let telegramChatIdSuffix = $state(
+[WebServer] 55:     data.profile?.telegram_chat_id
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/account/+page.svelte:55:2 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 53:   let telegramConnected = $state(!!data.profile?.telegram_chat_id);
+[WebServer] 54:   let telegramChatIdSuffix = $state(
+[WebServer] 55:     data.profile?.telegram_chat_id
+[WebServer]             ^
+[WebServer] 56:       ? '...' + data.profile.telegram_chat_id.slice(-3)
+[WebServer] 57:       : ''
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/account/+page.svelte:56:13 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 54:   let telegramChatIdSuffix = $state(
+[WebServer] 55:     data.profile?.telegram_chat_id
+[WebServer] 56:       ? '...' + data.profile.telegram_chat_id.slice(-3)
+[WebServer]                         ^
+[WebServer] 57:       : ''
+[WebServer] 58:   );
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/account/+page.svelte:69:38 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 67: 
+[WebServer] 68:   // Issue #344 — Wetter-Profile (User-MetricPresets)
+[WebServer] 69:   let presets = $state<MetricPreset[]>(data.metricPresets ?? []);
+[WebServer]                                                ^
+[WebServer] 70:   let editingId = $state<string | null>(null);
+[WebServer] 71:   let editName = $state('');
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/account/+page.svelte:82:29 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 80:   // `data`/`PageData` und verschwindet bei Reload, weil das Backend nur den
+[WebServer] 81:   // Hash haelt, nie den Klartext erneut liefert.
+[WebServer] 82:   let linkCodeExists = $state(data.premiumSmsLinkCodeExists);
+[WebServer]                                       ^
+[WebServer] 83:   let linkCodeValue = $state<string | null>(null);
+[WebServer] 84:   let linkCodeBusy = $state(false);
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/account/+page.svelte:840:4 A form label must be associated with a control
+[WebServer] https://svelte.dev/e/a11y_label_has_associated_control[39m
+[WebServer] 838: 
+[WebServer] 839:       <div class="space-y-2">
+[WebServer] 840:         <label class="text-sm font-medium">{KANAL.telegram}</label>
+[WebServer]                                                                         ^
+[WebServer] 841:         {#if telegramConnected}
+[WebServer] 842:           <div class="flex items-center gap-3">
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/admin/+page.svelte:27:33 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 25:   let { data } = $props();
+[WebServer] 26: 
+[WebServer] 27:   let users = $state<AdminUser[]>(data.users);
+[WebServer]                                           ^
+[WebServer] 28:   let errors = $state<Record<string, string>>({});
+[WebServer] 29:   let busy = $state<Record<string, boolean>>({});
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/admin/+page.svelte:33:37 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 31: 
+[WebServer] 32:   // Issue #2519: Einladungslinks. Der Link kommt nur in der Antwort auf "erstellen".
+[WebServer] 33:   let invites = $state<AdminInvite[]>(data.invites ?? []);
+[WebServer]                                               ^
+[WebServer] 34:   let inviteTier = $state<UserTier>('standard');
+[WebServer] 35:   let inviteNote = $state('');
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/trips/+page.svelte:26:28 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 24:   let { data } = $props();
+[WebServer] 25: 
+[WebServer] 26:   let trips: Trip[] = $state(data.trips);
+[WebServer]                                      ^
+[WebServer] 27:   let refetching = $state(false);
+[WebServer] 28:   // Issue #2278 AC-11: die Liste blendet Archiviertes aus (wie der Loader).
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/+layout.svelte:154:6 This reference only captures the initial value of `darkMode`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 152:   if (browser) {
+[WebServer] 153:     darkMode = localStorage.getItem('gz-dark') === '1';
+[WebServer] 154:     if (darkMode) applyDarkMode(document, true);
+[WebServer]                      ^
+[WebServer] 155: 
+[WebServer] 156:     iosHinweisSichtbar = iosHinweisFaellig();
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/+layout.svelte:165:15 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 163:     passkeyAngebotSichtbar = passkeyAngebotFaellig({
+[WebServer] 164:       marker: new URLSearchParams(window.location.search).has(ANGEBOT_MARKER),
+[WebServer] 165:       hasPasskey: data.hasPasskey === true,
+[WebServer]                            ^
+[WebServer] 166:       dismissed: data.passkeyPromptDismissed === true,
+[WebServer] 167:       webauthnFaehig: isWebAuthnSupported()
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/+layout.svelte:166:14 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 164:       marker: new URLSearchParams(window.location.search).has(ANGEBOT_MARKER),
+[WebServer] 165:       hasPasskey: data.hasPasskey === true,
+[WebServer] 166:       dismissed: data.passkeyPromptDismissed === true,
+[WebServer]                           ^
+[WebServer] 167:       webauthnFaehig: isWebAuthnSupported()
+[WebServer] 168:     });
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/login/+page.svelte:86:23 This reference only captures the initial value of `form`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 84:   });
+[WebServer] 85: 
+[WebServer] 86:   let username = $state(form?.username ?? '');
+[WebServer]                                 ^
+[WebServer] 87: 
+[WebServer] 88:   // Issue #2247 — Passkey als erster Anmeldeweg auf dem Handy.
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/compare/[id]/+page.svelte:65:28 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 63:   // $state-Spiegel, exakt das Muster aus CompareTabs.svelte (`currentPreset
+[WebServer] 64:   // = $state<ComparePreset>(preset)` + Resync-$effect auf Prop-Referenz).
+[WebServer] 65:   let currentPreset = $state(data.preset);
+[WebServer]                                      ^
+[WebServer] 66:   // Issue #2375: Seitenaufbau-ETag uebernehmen (Trip-Muster trips/[id]/+page.svelte),
+[WebServer] 67:   // damit schon der ERSTE Schreibvorgang nach dem Laden `If-Match` traegt.
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/compare/[id]/+page.svelte:70:51 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 68:   // Bewusst nur von `data` abhaengig, nicht vom lokalen `currentPreset`.
+[WebServer] 69:   // Fix-Loop 1 (#1433, F003): frischer Seitenaufbau beendet einen offenen Konflikt (Paritaet zum Trip).
+[WebServer] 70:   const seitenaufbauStempelUebernommen = browser && data.etag ? adoptEtagBeiSeitenaufbau(data.preset.id, data.etag) : false;
+[WebServer]                                                             ^
+[WebServer] 71:   $effect(() => {
+[WebServer] 72:     if (data.etag) adoptEtagFromPageLoad(data.preset.id, data.etag);
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/compare/[id]/+page.svelte:70:88 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 68:   // Bewusst nur von `data` abhaengig, nicht vom lokalen `currentPreset`.
+[WebServer] 69:   // Fix-Loop 1 (#1433, F003): frischer Seitenaufbau beendet einen offenen Konflikt (Paritaet zum Trip).
+[WebServer] 70:   const seitenaufbauStempelUebernommen = browser && data.etag ? adoptEtagBeiSeitenaufbau(data.preset.id, data.etag) : false;
+[WebServer]                                                                                                  ^
+[WebServer] 71:   $effect(() => {
+[WebServer] 72:     if (data.etag) adoptEtagFromPageLoad(data.preset.id, data.etag);
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/compare/[id]/+page.svelte:70:104 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 68:   // Bewusst nur von `data` abhaengig, nicht vom lokalen `currentPreset`.
+[WebServer] 69:   // Fix-Loop 1 (#1433, F003): frischer Seitenaufbau beendet einen offenen Konflikt (Paritaet zum Trip).
+[WebServer] 70:   const seitenaufbauStempelUebernommen = browser && data.etag ? adoptEtagBeiSeitenaufbau(data.preset.id, data.etag) : false;
+[WebServer]                                                                                                                  ^
+[WebServer] 71:   $effect(() => {
+[WebServer] 72:     if (data.etag) adoptEtagFromPageLoad(data.preset.id, data.etag);
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/compare/[id]/+page.svelte:87:61 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 85:   // shared/alarmeVergleichSpeicherung.ts.
+[WebServer] 86:   // Issue #2276 S2: mit Kennung — ein 412 wird zu „Nochmal speichern“ (conflict).
+[WebServer] 87:   const hubSaveCtl = createSaveStatus({ typ: 'vergleich', id: data.preset.id });
+[WebServer]                                                                       ^
+[WebServer] 88: 
+[WebServer] 89:   // Issue #2316 Scheibe A (AC-9): derselbe Speicher-Wächter wie /trips/[id] —
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/routes/compare/+page.svelte:34:39 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 32: 
+[WebServer] 33:   let { data } = $props();
+[WebServer] 34:   let presets: ComparePreset[] = $state(data.presets ?? []);
+[WebServer]                                                 ^
+[WebServer] 35: 
+[WebServer] 36:   // Issue #1277 — Desktop-Übersicht über das geteilte ListTable-Organism.
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/compare/LocationNewModal.svelte:227:5 Visible, non-interactive element `<div>` with a click event must be accompanied by a keyboard event handler. Consider whether an interactive element such as `<button type="button">` or `<a>` might be more appropriate
+[WebServer] https://svelte.dev/e/a11y_click_events_have_key_events[39m
+
+[1A[2K[WebServer] 225:           {@const isActive = activeProfile === profile.value}
+[WebServer] 226:           {@const profilName = $t(`bausteine.profil.${profile.value}` as MessageKey)}
+[WebServer] 227:           <div
+[WebServer]                    ^
+[WebServer] 228:             onclick={() => { activeProfile = profile.value; }}
+[WebServer] 229:             style="padding:12px 14px; border:1.5px solid {isActive ? 'var(--g-accent)' : 'var(--g-rule-soft)'}; background:{isActive ? 'var(--g-accent-tint)' : 'var(--g-card-alt)'}; border-radius:var(--g-r-3); cursor:pointer;"
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/compare/LocationNewModal.svelte:227:5 `<div>` with a click handler must have an ARIA role
+[WebServer] https://svelte.dev/e/a11y_no_static_element_interactions[39m
+[WebServer] 225:           {@const isActive = activeProfile === profile.value}
+[WebServer] 226:           {@const profilName = $t(`bausteine.profil.${profile.value}` as MessageKey)}
+[WebServer] 227:           <div
+[WebServer]                    ^
+[WebServer] 228:             onclick={() => { activeProfile = profile.value; }}
+[WebServer] 229:             style="padding:12px 14px; border:1.5px solid {isActive ? 'var(--g-accent)' : 'var(--g-rule-soft)'}; background:{isActive ? 'var(--g-accent-tint)' : 'var(--g-card-alt)'}; border-radius:var(--g-r-3); cursor:pointer;"
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/organisms/SubscriptionCard.svelte:130:0 noninteractive element cannot have nonnegative tabIndex value
+[WebServer] https://svelte.dev/e/a11y_no_noninteractive_tabindex[39m
+
+[1A[2K[WebServer] 128: </script>
+[WebServer] 129: 
+[WebServer] 130: <div
+[WebServer]          ^
+[WebServer] 131:   class={'subscription-card' + (className ? ' ' + className : '')}
+[WebServer] 132:   data-testid="subscription-card-{sub.id}"
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/LocationForm.svelte:27:19 This reference only captures the initial value of `location`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 25:   }
+[WebServer] 26: 
+[WebServer] 27:   let name = $state(location?.name ?? '');
+[WebServer]                                 ^
+[WebServer] 28:   let lat = $state(location?.lat ?? 47.0);
+[WebServer] 29:   let lon = $state(location?.lon ?? 11.0);
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/LocationForm.svelte:28:18 This reference only captures the initial value of `location`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 26: 
+[WebServer] 27:   let name = $state(location?.name ?? '');
+[WebServer] 28:   let lat = $state(location?.lat ?? 47.0);
+[WebServer]                                ^
+[WebServer] 29:   let lon = $state(location?.lon ?? 11.0);
+[WebServer] 30:   let dmsInput = $state('');
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/LocationForm.svelte:29:18 This reference only captures the initial value of `location`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 27:   let name = $state(location?.name ?? '');
+[WebServer] 28:   let lat = $state(location?.lat ?? 47.0);
+[WebServer] 29:   let lon = $state(location?.lon ?? 11.0);
+[WebServer]                                ^
+[WebServer] 30:   let dmsInput = $state('');
+[WebServer] 31: 
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/LocationForm.svelte:50:25 This reference only captures the initial value of `location`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 48:     }
+[WebServer] 49:   }
+[WebServer] 50:   let elevationM = $state(location?.elevation_m ?? 2000);
+[WebServer]                                       ^
+[WebServer] 51:   let region = $state(location?.region ?? '');
+[WebServer] 52:   let bergfexSlug = $state(location?.bergfex_slug ?? '');
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/LocationForm.svelte:51:21 This reference only captures the initial value of `location`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 49:   }
+[WebServer] 50:   let elevationM = $state(location?.elevation_m ?? 2000);
+[WebServer] 51:   let region = $state(location?.region ?? '');
+[WebServer]                                   ^
+[WebServer] 52:   let bergfexSlug = $state(location?.bergfex_slug ?? '');
+[WebServer] 53:   let activityProfile = $state<ActivityProfile | ''>(location?.activity_profile ?? '');
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/LocationForm.svelte:52:26 This reference only captures the initial value of `location`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 50:   let elevationM = $state(location?.elevation_m ?? 2000);
+[WebServer] 51:   let region = $state(location?.region ?? '');
+[WebServer] 52:   let bergfexSlug = $state(location?.bergfex_slug ?? '');
+[WebServer]                                        ^
+[WebServer] 53:   let activityProfile = $state<ActivityProfile | ''>(location?.activity_profile ?? '');
+[WebServer] 54:   let groupId = $state(location?.group_id ?? '');
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/LocationForm.svelte:53:52 This reference only captures the initial value of `location`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 51:   let region = $state(location?.region ?? '');
+[WebServer] 52:   let bergfexSlug = $state(location?.bergfex_slug ?? '');
+[WebServer] 53:   let activityProfile = $state<ActivityProfile | ''>(location?.activity_profile ?? '');
+[WebServer]                                                                  ^
+[WebServer] 54:   let groupId = $state(location?.group_id ?? '');
+[WebServer] 55:   let error = $state('');
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/LocationForm.svelte:54:22 This reference only captures the initial value of `location`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 52:   let bergfexSlug = $state(location?.bergfex_slug ?? '');
+[WebServer] 53:   let activityProfile = $state<ActivityProfile | ''>(location?.activity_profile ?? '');
+[WebServer] 54:   let groupId = $state(location?.group_id ?? '');
+[WebServer]                                    ^
+[WebServer] 55:   let error = $state('');
+[WebServer] 56: 
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/trip-new/TripNewEditor.svelte:705:7 Avoid using autofocus
+[WebServer] https://svelte.dev/e/a11y_autofocus[39m
+
+[1A[2K[WebServer] 703:             <input type="text" value={name} oninput={makeNameHandler()}
+[WebServer] 704:               placeholder={$t('trip.anlegen.name_beispiel')}
+[WebServer] 705:               autofocus
+[WebServer]                             ^
+[WebServer] 706:               aria-required="true"
+[WebServer] 707:               data-testid="trip-new-name-input-desktop"
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/ui/sidebar/BottomNav.svelte:64:5 `<svelte:component>` is deprecated in runes mode — components are dynamic by default
+[WebServer] https://svelte.dev/e/svelte_component_deprecated[39m
+
+[1A[2K[WebServer] 62:       >
+[WebServer] 63:         <span class="bottom-nav__icon inline-flex">
+[WebServer] 64:           <svelte:component this={item.icon} class="size-6" />
+[WebServer]                                                                   ^
+[WebServer] 65:         </span>
+[WebServer] 66:         <span class="bottom-nav__label">{item.label}</span>
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/ui/sidebar/KontoSheet.svelte:65:5 `<svelte:component>` is deprecated in runes mode — components are dynamic by default
+[WebServer] https://svelte.dev/e/svelte_component_deprecated[39m
+
+[1A[2K[WebServer] 63:       {#each links as l (l.href)}
+[WebServer] 64:         <a href={l.href} data-testid={l.testid} class="konto__zeile" onclick={onClose}>
+[WebServer] 65:           <svelte:component this={l.icon} class="size-[22px] shrink-0" />
+[WebServer]                                                                              ^
+[WebServer] 66:           <span class="konto__label">{l.label}</span>
+[WebServer] 67:           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--g-ink-4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/compare-new/CompareNewEditor.svelte:328:32 This reference only captures the initial value of `groups`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 326: 
+[WebServer] 327:   // ── Gruppen (App-Group-Entity #301) — lazy beim ERSTEN Orte-Besuch ─────────
+[WebServer] 328:   let ceGroups = $state<Group[]>(groups ?? []);
+[WebServer]                                             ^
+[WebServer] 329:   let ceGroupsLoadStarted = groups !== undefined;
+[WebServer] 330:   async function ceLoadGroups(): Promise<void> {
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/compare-new/CompareNewEditor.svelte:329:27 This reference only captures the initial value of `groups`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 327:   // ── Gruppen (App-Group-Entity #301) — lazy beim ERSTEN Orte-Besuch ─────────
+[WebServer] 328:   let ceGroups = $state<Group[]>(groups ?? []);
+[WebServer] 329:   let ceGroupsLoadStarted = groups !== undefined;
+[WebServer]                                        ^
+[WebServer] 330:   async function ceLoadGroups(): Promise<void> {
+[WebServer] 331:     try {
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/trip-detail/TripTabs.svelte:56:35 This reference only captures the initial value of `trip`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 54: 
+[WebServer] 55:   // Lokale Kopie der Etappen für den Stages-Tab (EditStagesSection braucht $bindable).
+[WebServer] 56:   let localStages = $state<Stage[]>(trip?.stages ?? []);
+[WebServer]                                             ^
+[WebServer] 57:   // Issue #3196: Tempo des Trips (gespeichert oder aus dem Altfeld activity abgeleitet).
+[WebServer] 58:   const tempo = $derived(tempoVonTrip(trip));
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/trip-detail/WaypointsPanel.svelte:23:61 This reference only captures the initial value of `trip`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 21: 
+[WebServer] 22:   // State
+[WebServer] 23:   let localStages = $state<Stage[]>(JSON.parse(JSON.stringify(trip.stages)));
+[WebServer]                                                                       ^
+[WebServer] 24:   let activeStageId = $state<string>(trip.stages.find((s) => !isPauseStage(s))?.id ?? '');
+[WebServer] 25:   let activeWaypointId = $state<string | null>(null);
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/trip-detail/WaypointsPanel.svelte:24:36 This reference only captures the initial value of `trip`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 22:   // State
+[WebServer] 23:   let localStages = $state<Stage[]>(JSON.parse(JSON.stringify(trip.stages)));
+[WebServer] 24:   let activeStageId = $state<string>(trip.stages.find((s) => !isPauseStage(s))?.id ?? '');
+[WebServer]                                              ^
+[WebServer] 25:   let activeWaypointId = $state<string | null>(null);
+[WebServer] 26:   let saving = $state(false);
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/mobile/Sheet.svelte:92:2 Visible, non-interactive element `<div>` with a click event must be accompanied by a keyboard event handler. Consider whether an interactive element such as `<button type="button">` or `<a>` might be more appropriate
+[WebServer] https://svelte.dev/e/a11y_click_events_have_key_events[39m
+
+[1A[2K[WebServer] 90:     style:overflow="hidden"
+[WebServer] 91:   >
+[WebServer] 92:     <div
+[WebServer]             ^
+[WebServer] 93:       data-testid="sheet-handle"
+[WebServer] 94:       onclick={onHandleToggle}
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/mobile/Sheet.svelte:92:2 `<div>` with a click handler must have an ARIA role
+[WebServer] https://svelte.dev/e/a11y_no_static_element_interactions[39m
+[WebServer] 90:     style:overflow="hidden"
+[WebServer] 91:   >
+[WebServer] 92:     <div
+[WebServer]             ^
+[WebServer] 93:       data-testid="sheet-handle"
+[WebServer] 94:       onclick={onHandleToggle}
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/compare/CompareTabs.svelte:167:36 This reference only captures the initial value of `preset`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 165:   // Instanz) — Verhalten von `status`/`statusInfo` bleibt unveraendert, reine
+[WebServer] 166:   // Reihenfolge-Korrektur. Issue #527/#558 + #631: Pause/Aktivieren-Zustand.
+[WebServer] 167:   let localSchedule = $state<string>(preset.schedule ?? 'manual');
+[WebServer]                                                 ^
+[WebServer] 168: 
+[WebServer] 169:   // Issue #2682: „Nächster Versand" (Issue #1969, Backend-Wert, neu geladen nach jedem
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/compare/CompareTabs.svelte:187:63 This reference only captures the initial value of `preset`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 185:   // lebenden Stand, nicht die eingefrorene Prop `preset` — wie TripTabs den lebenden
+[WebServer] 186:   // `trip`. Der lokale Pausier-Override `localSchedule` gewinnt weiter vor dem Preset.
+[WebServer] 187:   let currentPreset = $state<ComparePreset>(snapshotForRollback(preset));
+[WebServer]                                                                            ^
+[WebServer] 188:   const status = $derived(deriveStatusWithScheduleOverride(currentPreset, localSchedule));
+[WebServer] 189: 
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/compare/CompareTabs.svelte:210:47 This reference only captures the initial value of `currentPreset`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 208:   // Startet aus currentPreset.location_ids, wird bei Drag/Entfernen/Hinzufügen
+[WebServer] 209:   // sofort im UI aktualisiert und per PUT persistiert (Rollback bei Fehler).
+[WebServer] 210:   let currentLocationIds = $state<string[]>([...currentPreset.location_ids]);
+[WebServer]                                                                   ^
+[WebServer] 211:   const orteCount = $derived(currentLocationIds.length);
+[WebServer] 212:   // Fix-Loop 2 (F003-Analogie): zuletzt ERFOLGREICH persistierter Orte-Stand,
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/compare/CompareTabs.svelte:217:46 This reference only captures the initial value of `currentLocationIds`. Did you mean to reference it inside a closure instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 215:   // in der Queue bereits erfolgreichen Edit zurueckfallen statt auf einen
+[WebServer] 216:   // aelteren, beim Funktionsaufruf gelesenen Stand.
+[WebServer] 217:   let lastPersistedLocationIds: string[] = [...currentLocationIds];
+[WebServer]                                                                       ^
+[WebServer] 218: 
+[WebServer] 219:   // Orts-Auflösung: location_ids → locations[] (mit elevation_m für die Orte-Zeile).
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/compare/CompareTabs.svelte:352:2 This reference only captures the initial value of `preset`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 350:   // previousSchedule initialisiert aus Backend-Feld (überlebt Reload).
+[WebServer] 351:   let previousSchedule = $state<string>(
+[WebServer] 352:     preset.previous_schedule || ((preset.schedule && preset.schedule !== 'manual') ? preset.schedule : 'daily')
+[WebServer]                ^
+[WebServer] 353:   );
+[WebServer] 354: 
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/compare/CompareTabs.svelte:352:32 This reference only captures the initial value of `preset`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 350:   // previousSchedule initialisiert aus Backend-Feld (überlebt Reload).
+[WebServer] 351:   let previousSchedule = $state<string>(
+[WebServer] 352:     preset.previous_schedule || ((preset.schedule && preset.schedule !== 'manual') ? preset.schedule : 'daily')
+[WebServer]                                              ^
+[WebServer] 353:   );
+[WebServer] 354: 
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/compare/CompareTabs.svelte:352:51 This reference only captures the initial value of `preset`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 350:   // previousSchedule initialisiert aus Backend-Feld (überlebt Reload).
+[WebServer] 351:   let previousSchedule = $state<string>(
+[WebServer] 352:     preset.previous_schedule || ((preset.schedule && preset.schedule !== 'manual') ? preset.schedule : 'daily')
+[WebServer]                                                                 ^
+[WebServer] 353:   );
+[WebServer] 354: 
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/compare/CompareTabs.svelte:352:83 This reference only captures the initial value of `preset`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 350:   // previousSchedule initialisiert aus Backend-Feld (überlebt Reload).
+[WebServer] 351:   let previousSchedule = $state<string>(
+[WebServer] 352:     preset.previous_schedule || ((preset.schedule && preset.schedule !== 'manual') ? preset.schedule : 'daily')
+[WebServer]                                                                                                 ^
+[WebServer] 353:   );
+[WebServer] 354: 
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/shared/AlarmeTab.svelte:239:2 This reference only captures the initial value of `trip`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 237:   // Legacy-Fallback identisch zur Pipeline (trip_alert.py): nil -> Ist-Verhalten.
+[WebServer] 238:   let routeOfficialWarningsEnabled = $state<boolean>(
+[WebServer] 239:     trip?.official_warnings?.enabled ?? trip?.official_alert_triggers_enabled !== false
+[WebServer]              ^
+[WebServer] 240:   );
+[WebServer] 241:   const displayOfficialWarningsEnabled = $derived(
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/shared/AlarmeTab.svelte:239:38 This reference only captures the initial value of `trip`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 237:   // Legacy-Fallback identisch zur Pipeline (trip_alert.py): nil -> Ist-Verhalten.
+[WebServer] 238:   let routeOfficialWarningsEnabled = $state<boolean>(
+[WebServer] 239:     trip?.official_warnings?.enabled ?? trip?.official_alert_triggers_enabled !== false
+[WebServer]                                                  ^
+[WebServer] 240:   );
+[WebServer] 241:   const displayOfficialWarningsEnabled = $derived(
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/shared/AlarmeTab.svelte:285:2 This reference only captures the initial value of `metricLevels`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 283:   // buildAlarmeSaveFn.
+[WebServer] 284:   let routeMetricLevels = $state<Record<AlertMetric, SensLevel>>(
+[WebServer] 285:     metricLevels ?? ({} as Record<AlertMetric, SensLevel>)
+[WebServer]                      ^
+[WebServer] 286:   );
+[WebServer] 287:   const effectiveMetricLevels = $derived(
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/shared/AlarmeTab.svelte:314:72 This reference only captures the initial value of `existingChannels`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 312:   // Save unten (buildAlarmeSaveFn), NICHT mehr ueber einen eigenen
+[WebServer] 313:   // schedule()-Aufruf im Container.
+[WebServer] 314:   let routeChannelState = $state<AlertChannelState>(resolveAlertChannels(existingChannels));
+[WebServer]                                                                                               ^
+[WebServer] 315:   const displayChannelState = $derived<AlertChannelState>(
+[WebServer] 316:     trip ? routeChannelState : resolveAlertChannels(existingChannels)
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/shared/AlarmeTab.svelte:372:55 This reference only captures the initial value of `trip`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 370:   // deshalb entscheidet an DIESEN beiden Stellen als einzigen der RUECKRUF
+[WebServer] 371:   // darueber, ob die Aenderung nach oben gemeldet oder lokal gehalten wird.
+[WebServer] 372:   let routeCooldownMinutes = $state<number | undefined>(trip?.alert_cooldown_minutes ?? undefined);
+[WebServer]                                                                  ^
+[WebServer] 373:   let routeQuietFrom = $state<string | undefined>(trip?.alert_quiet_from ?? undefined);
+[WebServer] 374:   let routeQuietTo = $state<string | undefined>(trip?.alert_quiet_to ?? undefined);
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/shared/AlarmeTab.svelte:373:49 This reference only captures the initial value of `trip`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 371:   // darueber, ob die Aenderung nach oben gemeldet oder lokal gehalten wird.
+[WebServer] 372:   let routeCooldownMinutes = $state<number | undefined>(trip?.alert_cooldown_minutes ?? undefined);
+[WebServer] 373:   let routeQuietFrom = $state<string | undefined>(trip?.alert_quiet_from ?? undefined);
+[WebServer]                                                            ^
+[WebServer] 374:   let routeQuietTo = $state<string | undefined>(trip?.alert_quiet_to ?? undefined);
+[WebServer] 375:   const displayCooldownMinutes = $derived(cooldownMinutes ?? routeCooldownMinutes);
+[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/shared/AlarmeTab.svelte:374:47 This reference only captures the initial value of `trip`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+[WebServer] 372:   let routeCooldownMinutes = $state<number | undefined>(trip?.alert_cooldown_minutes ?? undefined);
+[WebServer] 373:   let routeQuietFrom = $state<string | undefined>(trip?.alert_quiet_from ?? undefined);
+[WebServer] 374:   let routeQuietTo = $state<string | undefined>(trip?.alert_quiet_to ?? undefined);
+[WebServer]                                                          ^
+[WebServer] 375:   const displayCooldownMinutes = $derived(cooldownMinutes ?? routeCooldownMinutes);
+[WebServer] 376:   const displayQuietFrom = $derived(quietFrom ?? routeQuietFrom);
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/trip-detail/HubOverview.svelte:73:45 This reference only captures the initial value of `trip`. Did you mean to reference it inside a derived instead?
+[WebServer] https://svelte.dev/e/state_referenced_locally[39m
+
+[1A[2K[WebServer] 71:   );
+[WebServer] 72: 
+[WebServer] 73:   let selectedStageId = $state<string | null>(trip.stages?.[0]?.id ?? null);
+[WebServer]                                                       ^
+[WebServer] 74: 
+[WebServer] 75:   // Issue #1223 — Risiko-Ampel je Etappe, clientseitig/lazy im Cockpit-Tab.
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/trip-detail/waypoints/EtappenStrip.svelte:87:4 Visible, non-interactive element `<div>` with a click event must be accompanied by a keyboard event handler. Consider whether an interactive element such as `<button type="button">` or `<a>` might be more appropriate
+[WebServer] https://svelte.dev/e/a11y_click_events_have_key_events[39m
+
+[1A[2K[WebServer] 85:       {#if i < stages.length - 1 && onPauseInsert}
+[WebServer] 86:         <!-- svelte-ignore a11y_no_static_element_interactions -->
+[WebServer] 87:         <div
+[WebServer]                 ^
+[WebServer] 88:           data-testid="etappen-strip-pause-after-{i}"
+[WebServer] 89:           style="flex-shrink:0; width:{hoverGap === i ? 56 : 8}px; min-height:88px; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:width 140ms ease;"
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/shared/dnd/SortableList.svelte:180:0 `<div>` with a keydown handler must have an ARIA role
+[WebServer] https://svelte.dev/e/a11y_no_static_element_interactions[39m
+
+[1A[2K[WebServer] 178: </script>
+[WebServer] 179: 
+[WebServer] 180: <div
+[WebServer]          ^
+[WebServer] 181:   class="sortable-zone {zoneClass}"
+[WebServer] 182:   aria-label={ariaLabel}
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/trip-detail/waypoints/ProfileEditor.svelte:122:2 `<rect>` with a click handler must have an ARIA role
+[WebServer] https://svelte.dev/e/a11y_no_static_element_interactions[39m
+
+[1A[2K[WebServer] 120:   {#if onProfileAdd}
+[WebServer] 121:     <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
+[WebServer] 122:     <rect
+[WebServer]            ^
+[WebServer] 123:       data-testid="profile-add-area"
+[WebServer] 124:       x="0"
+
+[1A[2K[WebServer] [33m17:22:10 [vite-plugin-svelte] src/lib/components/trip-detail/waypoints/StageCard.svelte:61:0 noninteractive element cannot have nonnegative tabIndex value
+[WebServer] https://svelte.dev/e/a11y_no_noninteractive_tabindex[39m
+
+[1A[2K[WebServer] 59: 
+[WebServer] 60: <!-- svelte-ignore a11y_click_events_have_key_events -->
+[WebServer] 61: <div
+[WebServer]         ^
+[WebServer] 62:   data-testid={isPause ? `stage-card-pause-${index}` : `stage-card-${index}`}
+[WebServer] 63:   style="
+
+[1A[2K[WebServer] (node:80354) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+[1A[2K[WebServer] Circular dependency: ../../../../frontend/node_modules/@internationalized/date/dist/CalendarDate.mjs -> ../../../../frontend/node_modules/@internationalized/date/dist/manipulation.mjs -> ../../../../frontend/node_modules/@internationalized/date/dist/conversion.mjs -> ../../../../frontend/node_modules/@internationalized/date/dist/CalendarDate.mjs
+
+[1A[2K[WebServer] Circular dependency: ../../../../frontend/node_modules/@internationalized/date/dist/manipulation.mjs -> ../../../../frontend/node_modules/@internationalized/date/dist/conversion.mjs -> ../../../../frontend/node_modules/@internationalized/date/dist/manipulation.mjs
+[WebServer] Circular dependency: ../../../../frontend/node_modules/@internationalized/date/dist/CalendarDate.mjs -> ../../../../frontend/node_modules/@internationalized/date/dist/manipulation.mjs -> ../../../../frontend/node_modules/@internationalized/date/dist/conversion.mjs -> ../../../../frontend/node_modules/@internationalized/date/dist/GregorianCalendar.mjs -> ../../../../frontend/node_modules/@internationalized/date/dist/CalendarDate.mjs
+[WebServer] Circular dependency: ../../../../frontend/node_modules/@internationalized/date/dist/conversion.mjs -> ../../../../frontend/node_modules/@internationalized/date/dist/queries.mjs -> ../../../../frontend/node_modules/@internationalized/date/dist/conversion.mjs
+[WebServer] Circular dependency: ../../../../frontend/node_modules/@internationalized/date/dist/CalendarDate.mjs -> ../../../../frontend/node_modules/@internationalized/date/dist/string.mjs -> ../../../../frontend/node_modules/@internationalized/date/dist/CalendarDate.mjs
+
+[1A[2K[WebServer] [33m[33m[PLUGIN_TIMINGS] [0mJavaScript callbacks ran for 6.0s. The build took 4.2s. Callbacks such as `closeBundle` run after the build ends, so callback time can be more than build time.
+[WebServer] The slowest callbacks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+[WebServer]   - plugin vite-plugin-sveltekit-compile writeBundle (58%, 2.5s, 1 call)
+[WebServer]   - plugin vite-plugin-sveltekit-compile closeBundle (45%, 1.9s, 1 call)
+[WebServer] Additional callback time came from the callbacks below and from callbacks under 1s.
+[WebServer] 2 callbacks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
+[WebServer]   - plugin vite-plugin-sveltekit-guard resolveId (4995 calls)
+[WebServer]   - plugin @tailwindcss/vite:generate:build transform (94 calls)
+[WebServer] See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.
+[WebServer] [39m
+
+[1A[2K[WebServer] (node:80497) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+
+Running 5 tests using 1 worker
+
+[1A[2K(node:80542) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+[1A[2K[1/5] [setup] › e2e/global.setup.ts:10:1 › authenticate and seed test data
+[1A[2K(node:80551) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+[1A[2K[2/5] [tests] › e2e/versandzeit-stundenwahl.spec.ts:58:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-1: Morgen-Zeit 09:15 im Reiter Zustellung uebersteht Speichern + Reload
+[1A[2K[3/5] [tests] › e2e/versandzeit-stundenwahl.spec.ts:77:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-2 (Bug #1379): 05:30 eintippen, nach dem Neuladen steht exakt 05:30
+[1A[2K[4/5] [tests] › e2e/versandzeit-stundenwahl.spec.ts:95:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-3: 05:50 zeigt die Raster-Meldung, wird nie gesendet, gespeicherter Wert bleibt
+[1A[2K[5/5] [tests] › e2e/versandzeit-stundenwahl.spec.ts:120:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-4: dieselbe Stunden-Auswahl beim Anlegen unter /trips/new
+[1A[2K  5 passed (13.4s)

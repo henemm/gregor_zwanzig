@@ -51,13 +51,17 @@ def _preset(stunden, formate=None, extra_aktiv=()):
     return p
 
 
-def html_stunden(html: str) -> list[dict[str, list[tuple[str, str]]]]:
-    """Je Stundentabelle (Kopf "Zeit"): {Kennung: [(Text, rohes Zell-HTML) je Stunde]}."""
+#: Kopf der ersten Stundenspalte je Sprache, von Hand (#3550).
+STUNDEN_ZEIT = {"de": "Zeit", "en": "Time"}
+
+
+def html_stunden(html: str, lang: str = "de") -> list[dict[str, list[tuple[str, str]]]]:
+    """Je Stundentabelle (Kopf "Zeit"/"Time"): {Kennung: [(Text, rohes Zell-HTML) je Stunde]}."""
     tabellen = []
     for m in _TABLE_RE.finditer(html):
         trs = re.findall(r"<tr[^>]*>(.*?)</tr>", m.group(1), re.DOTALL)
         zeilen = [re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", tr, re.DOTALL) for tr in trs]
-        if not (zeilen and zeilen[0] and _text(zeilen[0][0]) == "Zeit"):
+        if not (zeilen and zeilen[0] and _text(zeilen[0][0]) == STUNDEN_ZEIT[lang]):
             continue
         ids = kennungen([_text(k) for k in zeilen[0][1:]])
         spalten: dict[str, list[tuple[str, str]]] = {i: [] for i in ids}
@@ -69,10 +73,10 @@ def html_stunden(html: str) -> list[dict[str, list[tuple[str, str]]]]:
     return tabellen
 
 
-def klartext_stunden(plain: str) -> list[dict[str, list[str]]]:
+def klartext_stunden(plain: str, lang: str = "de") -> list[dict[str, list[str]]]:
     """Je Ortsabschnitt: {Kennung: [Zelle je Stunde]} der Stundenzeilen."""
     aus = []
-    for zeilen in _abschnitte(plain)[1].values():
+    for zeilen in _abschnitte(plain, lang)[1].values():
         spalten: dict[str, list[str]] = {}
         for z in zeilen:
             if re.match(r"^\s+\d\d:\d\d\s", z):

@@ -3,7 +3,11 @@
 // statt aus dem statischen Frontend-Import COMPARE_METRIC_DEFS.
 //
 // Spec: docs/specs/modules/compare_metric_selection_source.md § AC-1, AC-2
-// Kontext: docs/context/fix-1350-compare-metric-select.md
+// Kontext: docs/context/fix-1350-compare-metric-select.md (historisch; die dort
+// genannte Staging-Browser-Spec zu #1350 ist mit #3079 entfernt, ihre
+// Zusicherungen decken heute die Hub-Wetter-Specs in frontend/e2e/ ab,
+// z. B. hub-wetter-metriken-speichert-selbst.spec.ts; ein Ruecksetzen nach
+// Fehlspeichern ist durch Auto-Save mit Speicher-Chip abgeloest)
 //
 // Die Naht `compareMetricSelection.ts::toCompareSelectionEntries()` existiert
 // in RED noch nicht. Analog dem existsSync/dynamischen-Import-Muster in

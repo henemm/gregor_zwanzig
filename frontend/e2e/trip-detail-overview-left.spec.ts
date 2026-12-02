@@ -294,7 +294,8 @@ test.describe('Epic #135 Step 4 — Trip-Detail Overview, linke Spalte (#156 + #
 		expect(polylineCount).toBe(0);
 
 		// Kein "undefined"-Text im Overview-Bereich
-		const overviewText = await page.getByTestId('trip-overview').innerText();
+		// #2942: trip-overview existiert nicht mehr; Übersichtsfläche ist HubOverview (hub-overview).
+		const overviewText = await page.getByTestId('hub-overview').innerText();
 		expect(overviewText).not.toContain('undefined');
 	});
 

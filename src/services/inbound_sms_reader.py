@@ -55,6 +55,7 @@ from app.loader import (
     get_data_root,
     load_all_trips,
     load_compare_presets,
+    lookup_user_by_verified_sms_number,
 )
 from app.origin_guard import classify_origin
 from i18n import resolve_user_lang, t
@@ -284,6 +285,16 @@ class InboundSmsReader:
                 continue
 
             sender = message.get("from", "")
+            # Issue #3652: eine bestaetigte Handynummer ist eine normale SMS und
+            # geht VOR dem Premium-Lernen an ihr Konto (schlaegt eine
+            # Garmin-Adresse); Kollision fail-closed, ohne Treffer weiter wie
+            # bisher.
+            zuordnung, sms_user = lookup_user_by_verified_sms_number(sender)
+            if zuordnung != "keiner":
+                max_seen = max(max_seen, msg_id)
+                # Zaehlt wie ein verarbeiteter Premium-Befehl (Go: processed).
+                learned += self._normale_sms(settings, text, sender, sms_user, dry_run)
+                continue
             # Issue #2154: der Code wird NUR mitgeschickt, wenn im Text auch
             # einer steht -- ein leerer Wert waere kein "fehlender Code" und
             # kippte den Entscheidungsbaum im Go-Endpunkt.
@@ -393,87 +404,108 @@ class InboundSmsReader:
             self._nimm_fix_auf(user_id, position, observed_at or now_utc, sender)
             if not befehl:
                 return  # reine Positions-SMS: keine bezahlte Antwort (Entscheidung 2)
-        user_settings = settings.with_user_profile(user_id)
-        # #2673: Kontosprache aus der Lern-Antwort (nie "default"); die
-        # Premium-SMS-Antwort bleibt Kurzform (englisch, in jeder Sprache gleich).
-        lang = resolve_user_lang(user_id)
+        self._beantworte(settings, befehl, sender, user_id, "premium_sms", now_utc)
 
-        # Issue #2282 Abschnitt 2/4: Satelliten-Text traegt normalerweise
-        # keinen Namen (jedes Zeichen kostet), kann aber einem Trip/Vergleich
-        # explizit vorangestellt sein -- dieselbe geteilte Auswahlregel wie
-        # im Telegram-Reader.
+    def _normale_sms(
+        self, settings: Settings, text: str, sender: str, user_id: str | None, dry_run: bool,
+    ) -> bool:
+        """Issue #3652: SMS von einer bestaetigten Handynummer. Kollision
+        (``user_id`` None) wird verworfen, nur maskiert geloggt; sonst Befehl
+        fuer genau dieses Konto, Antwort per normaler SMS. Fail-soft.
+        True = verarbeitet (nicht Kollision, nicht Trockenlauf)."""
+        if user_id is None:
+            logger.warning(
+                "SMS von maskierter Nummer %s: bestaetigte Handynummer bei mehreren "  # i18n-log
+                "Konten -- verworfen, keine Antwort (fail-closed).", _mask(sender),
+            )
+            return False
+        if dry_run:
+            return False
+        try:
+            with befehl_messung("sms"):
+                self._beantworte(settings, text.strip(), sender, user_id, "sms",
+                                 datetime.now(timezone.utc))
+        except Exception as e:
+            logger.warning(
+                "SMS-Kommandoverarbeitung fehlgeschlagen fuer maskierte Nummer %s: %s",  # i18n-log
+                _mask(sender), e,
+            )
+        return True
+
+    def _beantworte(
+        self, settings: Settings, befehl: str, sender: str, user_id: str,
+        channel: str, now_utc: datetime,
+    ) -> None:
+        """Befehl fuer ``user_id`` ausfuehren und auf dem Eingangskanal
+        (``premium_sms`` oder ``sms``, Issue #3652) beantworten."""
+        user_settings = settings.with_user_profile(user_id)
+        # #2673: Kontosprache aus der Zuordnung (nie "default"); die
+        # SMS-/Premium-SMS-Antwort bleibt Kurzform (englisch, in jeder Sprache gleich).
+        lang = resolve_user_lang(user_id)
+        result = self._befehl_ergebnis(befehl, sender, user_id, channel, now_utc, lang)
+        # `heute`/`morgen` haben das Briefing selbst schon auf dem Kanal
+        # verschickt -- eine zweite, kostenpflichtige SMS daneben waere die
+        # Bestaetigung des Briefings (AC-10).
+        service = NotificationService(user_settings, user_id=user_id)
+        if not result.suppress_email_reply:
+            if channel == "sms":
+                service.send_command_reply_sms(result, user_settings)
+            else:
+                service.send_command_reply_premium_sms(result, user_settings)
+        # ADR-0116 (Issue #2961 Welle 2): eine per (Premium-)SMS ausgefuehrte
+        # Aenderung wird zusaetzlich auf den anderen Kanaelen mitgeteilt
+        # (statt PIN je Nachricht). Fail-soft, lesende Befehle loesen nichts aus.
+        melde_aenderung(service, result, befehl=befehl, zeitpunkt=now_utc, lang=lang, kanal=channel)
+
+    def _befehl_ergebnis(
+        self, befehl: str, sender: str, user_id: str, channel: str,
+        now_utc: datetime, lang: str,
+    ) -> CommandResult:
+        """Zielauswahl und Befehlsausfuehrung, gemeinsam fuer Premium-SMS und
+        SMS. Eine Mehrdeutigkeit liefert den Hinweis als Ergebnis."""
+        # Issue #2282 Abschnitt 2/4: ein vorangestellter Trip-/Vergleichsname
+        # waehlt das Ziel -- dieselbe geteilte Auswahlregel wie Telegram.
         trips = load_all_trips(user_id)
         presets = [compare_preset_to_dict(p) for p in load_compare_presets(user_id)]
+        def _msg(trip_name: str, body: str, **ziel) -> InboundMessage:
+            return InboundMessage(
+                trip_name=trip_name, body=body, sender=sender, channel=channel,
+                received_at=now_utc, user_id=user_id, **ziel,
+            )
 
         named = match_leading_name(befehl, trips, presets)
         if named is not None:
             name_prefix, rest, name_kind, name_ziel = named
-            # Kind/Objekt kommen aus demselben Namens-Treffer wie
-            # prefix/rest -- keine zweite Suche (Adversary F001-Nachtrag).
-            resolved_kind = "vergleich" if name_kind == "vergleich" else None
-            resolved_preset_id = name_ziel.get("id") if name_kind == "vergleich" else None
-            result = TripCommandProcessor().process(InboundMessage(
-                trip_name=name_prefix, body=rest, sender=sender,
-                channel="premium_sms", received_at=now_utc, user_id=user_id,
-                resolved_kind=resolved_kind, resolved_preset_id=resolved_preset_id,
-            ))
-        else:
-            # Issue #2417 (AC-18): dieselbe klassifizierte Zielaufloesung wie
-            # der Telegram-Reader -- die Befehlsklasse entscheidet VOR jeder
-            # Trip-/Vergleichsauswahl, ob ueberhaupt eine noetig ist. Vorher
-            # rief dieser Zweig `resolve_active_target` unklassifiziert fuer
-            # JEDEN Befehl auf und blockierte z.B. "hilfe" bei Trip+Vergleich
-            # mit einer Rueckfrage (B1).
-            key, _value = _ParseNurProcessor()._parse_command(befehl)
-            if key in ZIELLOS_SCHLUESSEL:
-                # hilfe/kuerzel/columns (AC-15, #2417 AC-3): keine
-                # Zielaufloesung noetig. Die englische HELP-/CODES-Kurzform
-                # waehlt `process()` selbst (Kanal premium_sms, AC-4).
-                result = TripCommandProcessor().process(InboundMessage(
-                    trip_name="", body=befehl, sender=sender,
-                    channel="premium_sms", received_at=now_utc, user_id=user_id,
+            # Kind/Objekt aus demselben Namens-Treffer (Adversary F001-Nachtrag).
+            if name_kind == "vergleich":
+                return TripCommandProcessor().process(_msg(
+                    name_prefix, rest, resolved_kind="vergleich",
+                    resolved_preset_id=name_ziel.get("id"),
                 ))
-            else:
-                ziel = resolve_command_target(
-                    key, trips, presets, now_utc, channel="premium_sms", lang=lang,
-                )
-                if ziel.kind is None:
-                    befehl_markieren(key)
-                    # AC-5/AC-17: identischer Text wie Telegram, kein
-                    # `process()`-Aufruf.
-                    hinweis = CommandResult(
-                        success=False, command="mehrdeutig",
-                        confirmation_subject=t("inbound.antwort.hinweis", lang),
-                        confirmation_body=ziel.text,
-                    )
-                    NotificationService(
-                        user_settings, user_id=user_id,
-                    ).send_command_reply_premium_sms(hinweis, user_settings)
-                    return
-                if ziel.kind == "route":
-                    inbound = InboundMessage(
-                        trip_name=ziel.target.name, body=befehl, sender=sender,
-                        channel="premium_sms", received_at=now_utc, user_id=user_id,
-                    )
-                else:
-                    preset = ziel.target
-                    inbound = InboundMessage(
-                        trip_name=preset.get("name", ""), body=befehl, sender=sender,
-                        channel="premium_sms", received_at=now_utc, user_id=user_id,
-                        resolved_kind="vergleich", resolved_preset_id=preset.get("id"),
-                    )
-                result = TripCommandProcessor().process(inbound)
-
-        # `heute`/`morgen` haben das Briefing selbst schon per Premium-SMS
-        # verschickt -- eine zweite, kostenpflichtige Satelliten-SMS daneben
-        # waere die Bestaetigung des Briefings (AC-10).
-        service = NotificationService(user_settings, user_id=user_id)
-        if not result.suppress_email_reply:
-            service.send_command_reply_premium_sms(result, user_settings)
-        # ADR-0116 (Issue #2961 Welle 2): eine per Premium-SMS ausgefuehrte
-        # Aenderung wird zusaetzlich auf den anderen Kanaelen mitgeteilt
-        # (statt PIN je Nachricht). Fail-soft, lesende Befehle loesen nichts aus.
-        melde_aenderung(service, result, befehl=befehl, zeitpunkt=now_utc, lang=lang)
+            return TripCommandProcessor().process(_msg(name_prefix, rest))
+        # Issue #2417 (AC-18): die Befehlsklasse entscheidet VOR jeder
+        # Trip-/Vergleichsauswahl, ob ueberhaupt eine noetig ist (B1).
+        key, _value = _ParseNurProcessor()._parse_command(befehl)
+        if key in ZIELLOS_SCHLUESSEL:
+            # hilfe/kuerzel/columns (AC-15, #2417 AC-3): ohne Zielaufloesung;
+            # die englische HELP-/CODES-Kurzform waehlt `process()` (AC-4).
+            return TripCommandProcessor().process(_msg("", befehl))
+        ziel = resolve_command_target(key, trips, presets, now_utc, channel=channel, lang=lang)
+        if ziel.kind is None:
+            befehl_markieren(key)
+            # AC-5/AC-17: identischer Text wie Telegram, kein `process()`.
+            return CommandResult(
+                success=False, command="mehrdeutig",
+                confirmation_subject=t("inbound.antwort.hinweis", lang),
+                confirmation_body=ziel.text,
+            )
+        if ziel.kind == "route":
+            return TripCommandProcessor().process(_msg(ziel.target.name, befehl))
+        preset = ziel.target
+        return TripCommandProcessor().process(_msg(
+            preset.get("name", ""), befehl,
+            resolved_kind="vergleich", resolved_preset_id=preset.get("id"),
+        ))
 
     @staticmethod
     def _nimm_fix_auf(user_id: str, position, observed_at: datetime, sender: str) -> None:

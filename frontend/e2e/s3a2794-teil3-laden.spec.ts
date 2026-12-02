@@ -42,7 +42,7 @@ for (const kind of HUB_KINDS) {
 			await expect(reiter.locator('[data-testid^="wetter-zeile-"]').first()).toBeVisible();
 		} finally {
 			freigeben();
-			await page.unroute(istKatalog);
+			await page.unrouteAll({ behavior: 'ignoreErrors' });
 			await hub.aufraeumen();
 		}
 	});
@@ -77,7 +77,7 @@ for (const kind of HUB_KINDS) {
 			const nachher = await stand(page.request, kind, hub.id);
 			expect(nachher.display_config).toEqual(vorher.display_config);
 		} finally {
-			await page.unroute(istKatalog).catch(() => {});
+			await page.unrouteAll({ behavior: 'ignoreErrors' });
 			await hub.aufraeumen();
 		}
 	});

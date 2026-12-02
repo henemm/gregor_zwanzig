@@ -4,7 +4,7 @@ import { ausUmgebung } from './e2e/stagingZugang';
 // Blick) aus `hub-reiter-alt-kennungen-umleitung.spec.ts` gegen
 // https://staging.gregor20.henemm.com. Die Spec arbeitet mit relativen URLs.
 // Staging steht hinter nginx-Basic-Auth (Validator-Creds). Analog
-// playwright.1895.staging.config.ts.
+// playwright.staging-gemeinsam.config.ts.
 const user = ausUmgebung('GZ_VALIDATOR_USER', 'E2E_USER');
 const pass = ausUmgebung('GZ_VALIDATOR_PASS', 'E2E_PASS');
 

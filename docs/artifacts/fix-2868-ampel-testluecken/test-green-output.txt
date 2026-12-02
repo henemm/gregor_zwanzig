@@ -1,0 +1,55 @@
+......................................                                   [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/sparkling-waddling-newt/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/sparkling-waddling-newt/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/tdd/test_2868_ampel_testluecken.py::test_ac1_temperatur_oben_plus_5_bleibt_stumm
+PASSED tests/tdd/test_2868_ampel_testluecken.py::test_ac1_temperatur_oben_plus_6_meldet_sprung
+PASSED tests/tdd/test_2868_ampel_testluecken.py::test_ac2_verschaerfung_auf_gelb_hat_dringlichkeit_gering
+PASSED tests/tdd/test_2868_ampel_testluecken.py::test_ac3_stufe_anstieg_ist_sprung
+PASSED tests/tdd/test_2868_ampel_testluecken.py::test_ac3_stufe_rueckgang_ist_nie_sprung
+PASSED tests/tdd/test_2868_ampel_testluecken.py::test_ac3_seite_unten_behaelt_ihre_richtung
+PASSED tests/tdd/test_2868_ampel_testluecken.py::test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben[de-entwarnung]
+PASSED tests/tdd/test_2868_ampel_testluecken.py::test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben[de-gestiegen]
+PASSED tests/tdd/test_2868_ampel_testluecken.py::test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben[de-sprung]
+PASSED tests/tdd/test_2868_ampel_testluecken.py::test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben[en-entwarnung]
+PASSED tests/tdd/test_2868_ampel_testluecken.py::test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben[en-gestiegen]
+PASSED tests/tdd/test_2868_ampel_testluecken.py::test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben[en-sprung]
+PASSED tests/tdd/test_2868_ampel_testluecken.py::test_ac5_sms_und_betreff_behalten_die_kurzform
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f101_verschaerfung_je_ampel_quelle_ueber_den_trip[wind]
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f101_verschaerfung_je_ampel_quelle_ueber_den_trip[fresh_snow]
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f101_verschaerfung_je_ampel_quelle_ueber_den_trip[visibility]
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f101_verschaerfung_je_ampel_quelle_ueber_den_trip[uv_index]
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f101_entwarnung_je_ampel_quelle_ueber_den_trip[wind]
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f101_entwarnung_je_ampel_quelle_ueber_den_trip[fresh_snow]
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f101_entwarnung_je_ampel_quelle_ueber_den_trip[visibility]
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f101_entwarnung_je_ampel_quelle_ueber_den_trip[uv_index]
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f101_sicht_steigt_ist_nie_eine_verschaerfung
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f102_vergleich_drei_laeufe_wiederholung_stumm_neue_stufe_meldet
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f102_vergleich_dieselbe_entwarnung_kommt_nicht_erneut
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f102_trip_dieselbe_entwarnung_kommt_nicht_erneut
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f103_sprung_genau_gleich_der_schwelle_alarmiert
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f103_zuletzt_gemeldet_null_grad_ist_der_bezug
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f104_einzelereignis_mailtabelle_traegt_farbpaar_alt_nach_neu
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f104_gebuendelte_mailtabelle_traegt_farbpaare_alt_nach_neu
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f104_nullgradgrenze_sms_traegt_kein_farbpaar
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f105_gelb_und_orange_gemischt_zaehlt_orange_fuer_die_kanaele
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f201_gleiche_farbe_starke_verschlechterung_ohne_sprung_zweig_stumm[visibility]
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f201_gleiche_farbe_starke_verschlechterung_ohne_sprung_zweig_stumm[uv_index]
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f201_gleiche_farbe_starke_verschlechterung_ohne_sprung_zweig_stumm[thunder]
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f201_gewitter_hoch_auf_mittel_in_wassersport_bleibt_stumm
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f204_entwarnungen_geordnet_nach_verlassener_farbe[niederschlag-rot-zuerst]
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f204_entwarnungen_geordnet_nach_verlassener_farbe[boeen-rot-zuerst]
+PASSED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f105_unterdrueckungsgrund_gedaechtnis_gegen_keine_aenderung
+38 passed, 2 warnings in 7.41s
