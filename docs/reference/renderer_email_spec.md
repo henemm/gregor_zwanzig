@@ -380,6 +380,14 @@ die `_mit_ampel`-Einstiege (`render_email_mit_ampel`, `render_html_mit_ampel`,
 `render_telegram_bubbles_mit_ampel`) an Mail-HTML und Telegram. Ausgabe bleibt in S7b1a unverändert,
 da beide Metriken noch nicht in `AMPEL_LESER` stehen.
 
+**Ampel-Durchreichung Klartext und Kompakt (seit #2799 S7b1b, 2026-12-02):** Die Trip-Mail-Renderer
+Klartext (`render_plain_mit_ampel`, `src/output/renderers/email/plain.py`) und Kompakt
+(`render_compact_mit_ampel`, `src/output/renderers/email/compact.py`) nehmen die Ampel als
+Pflicht-Keyword `ampel=` entgegen. `render_email_mit_ampel` reicht die übergebene Ampel an beide
+durch, so dass Mail-HTML, Klartext und Kompakt dieselbe bereinigte Ampel nutzen. Die Einstiege
+`render_plain`, `render_compact` und `render_email` lösen die Ampel weiter selbst auf (`resolve_ampel`)
+und sind byte-gleich zum bisherigen Stand (Goldens unverändert).
+
 **Nicht verwechseln:** `risk_thresholds` (Risk Engine, `api_contract.md` §7) ist eine getrennte
 Größe mit eigener LOW/MODERATE/HIGH-Skala und wird von der Ampel nicht berührt.
 
