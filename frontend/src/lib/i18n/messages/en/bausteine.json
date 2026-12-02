@@ -64,6 +64,7 @@
 	"bausteine.checkliste.orte": "Locations",
 	"bausteine.checkliste.versand": "Delivery",
 	"bausteine.risiko.rot": "Risk",
+	"bausteine.risiko.orange": "Critical",
 	"bausteine.risiko.gelb": "Caution",
 	"bausteine.risiko.gruen": "OK",
 	"bausteine.marke.name": "Gregor Zwanzig",

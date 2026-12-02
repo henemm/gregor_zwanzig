@@ -204,5 +204,9 @@
   "inbound.aenderung.ohne_ziel": "dein Konto",
   "inbound.aenderung.rueckweg_weiter": "Sende WEITER (per Premium-SMS, Telegram oder E-Mail).",
   "inbound.aenderung.rueckweg_pause": "Sende PAUSE oder STOP (per Premium-SMS, Telegram oder E-Mail).",
-  "inbound.aenderung.rueckweg_editor": "Korrigiere die Etappen im Trip-Editor auf der Website."
+  "inbound.aenderung.rueckweg_editor": "Korrigiere die Etappen im Trip-Editor auf der Website.",
+  "inbound.aenderung.betreff_sms": "Änderung per SMS: {befehl}",
+  "inbound.aenderung.text_sms": "Über den Kanal SMS (deine bestätigte Handynummer) wurde am {zeit} eine Änderung ausgeführt.\n\nBefehl: {befehl}\nBetrifft: {ziel}\nErgebnis: {ergebnis}\n\nZurücknehmen: {rueckweg}\n\nWarst du das nicht? Prüfe in den Konto-Einstellungen deine bestätigte Handynummer.",
+  "inbound.aenderung.rueckweg_weiter_sms": "Sende WEITER (per SMS, Telegram oder E-Mail).",
+  "inbound.aenderung.rueckweg_pause_sms": "Sende PAUSE oder STOP (per SMS, Telegram oder E-Mail)."
 }

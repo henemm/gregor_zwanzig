@@ -558,7 +558,17 @@ _scheduler.add_job(
 )
 ```
 
-### 9. Erweiterbarkeit: SMS-Channel (Future)
+### 9. SMS-Channel (Ist-Stand seit #3652)
+
+> **Ist-Stand (Issue #3652, Doku #3653, 2026-12-01, ADR-0132):** Normale SMS ist ein vollwertiger
+> Befehlseingang und damit der vierte Erzeuger von `InboundMessage` (`channel="sms"`). Derselbe
+> seven.io-Journal-Poll wie bei Premium-SMS (`src/services/inbound_sms_reader.py`) ordnet eine SMS
+> an die Dienstnummer über die bestätigte Handynummer (`sms_verified_number == sms_to`,
+> SMS-Tarif) genau einem Konto zu; mehrdeutig ⇒ verworfen, kein Treffer ⇒ Premium-Lernpfad wie
+> bisher. Die Antwort geht per `send_command_reply_sms` als normale SMS von der Dienstnummer
+> (≤153 Zeichen), gezählt im eigenen Tageszähler `sms_reply` (Free 0 · Standard 10 · Premium 15).
+> Spec: `docs/specs/modules/feat_3652_sms_befehlseingang.md`. Die folgende Skizze ist historisch.
+
 
 Der SMS-Channel folgt dem gleichen Muster — nur die Polling-Quelle und der
 Reply-Mechanismus aendern sich:
