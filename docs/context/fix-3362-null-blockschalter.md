@@ -22,3 +22,9 @@ Fehlend = an (Vorgabe des Python-Kerns), `false` und `null` = aus.
 
 ### Scope
 ~6 LoC Produktivcode, kein Datenpfad, keine Mandantenfrage, Kanäle unverändert.
+
+## Mac-Abnahme (2026-12-02, Sammelauftrag #3648)
+
+- Ursache am aktuellen `main` erneut belegt: `report_config_resolver.py` reicht `getattr(rc, f, True)` durch, ein gespeichertes `None` wird im Renderer falsy (= aus); der Editor las es bisher als an.
+- Einziger Leser der Blockschalter im Frontend ist `felderAusAntwort` (drei Aufrufe in `WasStehtWoKarte.svelte`); keine weitere Stelle mit `!== false` / `?? true` für diese fünf Schalter.
+- Risiko niedrig: reine Anzeige-Ableitung, kein Datenpfad, keine Mandantenfrage.
