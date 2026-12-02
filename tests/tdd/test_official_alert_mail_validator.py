@@ -176,10 +176,10 @@ def test_valid_official_alert_mail_passes():
 
 
 # ---------------------------------------------------------------------------
-# Kernfall 2: falscher Mail-Typ -> No-Op True mit Info
+# Kernfall 2: falscher Mail-Typ -> kein Bestehen (#3627, Grundsatz #1282)
 # ---------------------------------------------------------------------------
 
-def test_wrong_mail_type_is_clean_noop():
+def test_wrong_mail_type_is_no_pass():
     mod = _load_validator_module()
     msg = _build_real_official_alert_message(_render_official_alert_html())
     # X-GZ-Mail-Type auf einen anderen Typ umschreiben.
@@ -187,11 +187,15 @@ def test_wrong_mail_type_is_clean_noop():
     msg["X-GZ-Mail-Type"] = "trip-briefing"
 
     ok, errors = mod.validate_message(msg)
-    assert ok is True, (
-        f"Falscher Mail-Typ sollte No-Op sein (ok=True), aber ok={ok}, errors={errors}"
+    assert ok is False, (
+        f"Falscher Mail-Typ darf nicht bestehen (ok=False, #3627), aber ok={ok}, "
+        f"errors={errors}"
     )
     assert errors and "trip-briefing" in errors[0], (
-        f"No-Op-Info sollte den fremden Mail-Typ nennen: {errors}"
+        f"Meldung soll den fremden Mail-Typ nennen: {errors}"
+    )
+    assert "kein Bestehen" in errors[0], (
+        f"Meldung soll sagen, dass ein No-Op kein Bestehen ist: {errors}"
     )
 
 
