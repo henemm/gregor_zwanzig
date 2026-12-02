@@ -36,7 +36,7 @@ Grundlage: `docs/context/feat-2799-s7b2-aktivierung.md`, Gesamt-Spec (E2, AC-22)
 ## Source
 
 - **File:** `src/app/ampel.py`
-- **Identifier:** `ampel_mit_bezug`, `schwellen_aus_ampel`; neu ein kleiner SMS-Helfer für die vorzeichenbehaftete Ganzzahl
+- **Identifier:** `ampel_mit_bezug`, `schwellen_aus_ampel`; neu der SMS-Helfer `bezug_rel_sms(wert_m, bezug_m)` für die vorzeichenbehaftete Ganzzahl
 - **Weitere Datei:** `src/output/renderers/email/helpers.py` (neu `fmt_bezug_wert`, `fmt_bezug_hinweis`; liegt dort, weil Mail, Telegram und Orte die Hilfsfunktionen aus `helpers.py` bereits teilen)
 - **Katalog:** `src/i18n/messages/de/geteilt.json`, `src/i18n/messages/en/geteilt.json`
 
@@ -92,7 +92,7 @@ Grundlage: `docs/context/feat-2799-s7b2-aktivierung.md`, Gesamt-Spec (E2, AC-22)
 2. **Wächter:** `schwellen_aus_ampel` liefert für Metriken aus `AMPEL_RELATIV` `{}`, solange `"bezug_m"` in der Ampel fehlt. Die Prüfung steht vor dem Lesen der Schwellen und gilt unabhängig von `AMPEL_LESER`. Eine nicht bezugsbereinigte Ampel färbt diese Metriken also auch nach der Aktivierung nicht.
 3. **Formatierer** `fmt_bezug_wert(wert_m, bezug_m, kontext, lang)`: relativ = `round(wert_m - bezug_m)` (ganze Meter), Vorzeichen `+` bei 0 und positiv, U+2212 bei negativ; absolut = `round(wert_m)`. Katalogschlüssel `geteilt.bezug.ueber_hoechste`, `unter_hoechste` (Kontext `etappe`), `ueber_ortshoehe`, `unter_ortshoehe` (Kontext `ort`), Parameter `rel` (mit Vorzeichen) und `abs`. Beispiele DE: „+250 m über höchster Stelle (2650 m)", „−120 m unter Ortshöhe (2280 m)", „+0 m über höchster Stelle (…)"; EN: „+250 m above highest point (2650 m)", „−120 m below location elevation (…)".
 4. **Hinweis** `fmt_bezug_hinweis(lang)`: Schlüssel `geteilt.bezug.keine_hoehe`, DE „keine Höhe bekannt, nicht bewertet", EN „no elevation known, not rated".
-5. **SMS-Helfer** in `ampel.py`: vorzeichenbehaftete Ganzzahl relativ zum Bezug mit ASCII `-` und `+0` (Beispiel `+250`, `-120`, `+0`). Das Token-Kürzel setzt der Aufrufer (S7b2c).
+5. **SMS-Helfer** `bezug_rel_sms(wert_m, bezug_m)` in `ampel.py` (ganze Meter, `round(wert_m - bezug_m)`): vorzeichenbehaftete Ganzzahl relativ zum Bezug mit ASCII `-` und `+0` (Beispiel `+250`, `-120`, `+0`). Das Token-Kürzel setzt der Aufrufer (S7b2c).
 6. **Byte-Gleichheit:** Beide Metriken stehen außerhalb `AMPEL_LESER`; `schwellen_aus_ampel` lieferte dort schon `{}`. Der Marker erscheint in keiner Ausgabe, der Formatierer wird nicht aufgerufen.
 7. **Reihenfolge:** RED-Tests, `ampel.py`, Katalog, `helpers.py`, alle Goldens unverändert prüfen, Adversary.
 
@@ -172,4 +172,5 @@ Kein Mock-Theater: echte Ampeln, echter Katalog, echter Renderer; `uv run pytest
 
 ## Changelog
 
+- 1.1 2026-12-02: Name des SMS-Helfers festgelegt; Test-Helfer `_absolute_ampel` in `test_2799_s7b1a_bezug.py` trägt den Marker `bezug_m` (sonst greift der Wächter)
 - 1.0 2026-12-02: Teil-Spec S7b2a (Wächter, Marker, Formatierer, i18n) aus Analyse `docs/context/feat-2799-s7b2-aktivierung.md` abgeleitet
