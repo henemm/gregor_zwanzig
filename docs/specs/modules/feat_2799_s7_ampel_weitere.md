@@ -161,6 +161,31 @@ Beide Metriken bleiben außerhalb `AMPEL_LESER`; Schwellen werden nur je `metric
 
 Tests S7b1: (a) Unit `ampel_mit_bezug` mit 2400 m (Alpen-Trekking Nullgradgrenze unten −300/0/300 wird 2100/2400/2700), ohne Höhe, mit 0 m, ohne Mutation der Eingabe; (b) `bezug_fuer` je Quelle; (c) Durchreichung an Telegram und Mail-HTML (S7b1a); (d) Golden byte-gleich der Ausgaben aller Kanäle für Trip und Orte (AC-22).
 
+### Nachtrag Teil S7b2 (2026-12-02, Aufteilung und Darstellungs-Entscheide)
+
+Befund der Kartierung: Die Aktivierung berührt rund 15 bis 17 Produktivdateien, zwei Validatoren und vier Referenzdokumente, weit über dem Limit von 5 Dateien und 250 LoC je Teil. Die Lieferplan-Zeile S7b2 wird in sechs Teile geteilt. Alle Teile bis S7b2e sind byte-gleich (AC-22) und ohne neue PO-Freigabe von dieser Spec gedeckt; erst S7b2f schaltet um. Teil-Spec für S7b2a: `feat_2799_s7b2a_vorbau.md`.
+
+| Teil | Produktivdateien | ACs |
+|---|---|---|
+| **S7b2a** Wächter, Marker, Formatierer, i18n | `src/app/ampel.py`, `src/i18n/messages/{de,en}/geteilt.json`, `email/helpers.py` | AC-22, Voraussetzung AC-1, AC-9 bis AC-11 |
+| S7b2b Trip-Mail | `helpers.py` (Pille, Zelle), `html.py`, `plain.py`, `compact.py`, `briefing_mail_validator.py` | AC-1, AC-10, AC-23 |
+| S7b2c Trip Telegram und SMS/Premium-SMS | `narrow.py`, `sms_trip.py`, `tokens/builder.py`, `tokens/metrics.py`, `tokens/dto.py` | AC-1, AC-11 |
+| S7b2d1 Orte Klartext/Telegram/SMS/Kompakt | `comparison.py`, `orte_sms.py`, `compact_compare.py` | AC-9 |
+| S7b2d2 Orte HTML | `compare_html.py`, `email_spec_validator.py` | AC-9, AC-10, AC-23 |
+| S7b2e Ausblick je Etappe | `trip_report_scheduler.py`, `helpers.format_trend_tokens`, `outlook.py` | AC-12 |
+| S7b2f Aktivierung | `ampel.py` (zwei Einträge `AMPEL_LESER`), Goldens, vier Referenzdokumente, Ratschen | AC-1, AC-9 bis AC-12, AC-23 |
+
+**Variante C (Schutz der unbereinigten Pfade):** `ampel_mit_bezug` schreibt bei bekanntem Bezug den Marker `bezug_m` in die Kopie, `schwellen_aus_ampel` liefert für `freezing_level` und `snowfall_limit` nur mit Marker Grenzen. Rund 25 `resolve_ampel`-Aufrufe in 17 Dateien (Renderer-Rückfälle, Scheduler, Befehle, CLI, Alarm) würden die relativen Offsets sonst als absolute Grenzen lesen und falsch färben; mit dem Wächter bleiben sie neutral, bis S7c1 sie umstellt. Das ist ausfallsicher (Standard ist neutral) und kostet eine Datei, statt 17 Aufrufstellen zu umhüllen.
+
+**Darstellungs-Entscheide (Tech Lead, Formatdetail an Claude delegiert):**
+
+1. **Stundenzellen** (Trip-Stundentabelle, Orte-Stunden): absoluter Wert, gefärbt nach der relativen Stufe. Der relative Hauptwert nach E2 steht in den Zusammenfassungen (Pille, Telegram-Tagesfuß, Orte-Übersicht) und in der SMS. Eine Zelle „+250“ ohne Bezug wäre unlesbar; Kanal-Parität (ADR-0095) verlangt gleiche Stufe und Information, nicht gleichen Text.
+2. **Minuszeichen:** U+2212 in Mail und Telegram (E2), ASCII `-` in SMS und Premium-SMS (GSM-Zeichensatz). Validator-Regexe akzeptieren beide Zeichen und `+`.
+3. **Hinweis ohne Höhe:** In der Mail ersetzt er den Text von Pille bzw. Übersichtszelle, einmal je Mail und nicht je Stunde; Telegram im Tagesfuß; Orte in der Zelle. Die SMS-Form legt S7b2c fest (Kürzel bleiben unübersetzt, ADR-0042).
+4. **`snowfall_limit` = 0** bleibt in Zellen „–“ (Bestand); die relative Formatierung gilt nur bei `val is not None`.
+
+**Reihenfolgeregel:** S7b2a, b, c, d1, d2, e, f. Die Validatoren (b, d2) stehen vor f, weil die Ratsche `test_2799_s7a2_ampel_aktivierung.py` (`_AMPEL_SPALTEN == faerbt_an("stundentabelle")`) die Spalten der Validatoren an die Aktivierung bindet. Goldens kippen erst in S7b2f; vorher werden die Trip-Golden-Fixtures um `stage_stats` bzw. `max_elevation_m` ergänzt (sonst entsteht nur der Hinweis-Pfad), ein eigenes Hinweis-Golden bleibt erhalten.
+
 ### Entscheidung zum Gate in S7d
 
 Das Gate (`trip_alert.py:713-718`) und sein Spiegel (`hubUebersichtModell.ts:166-187`) bleiben nur so weit bestehen, wie Bestands-Trips ohne Ampel-Alarmquelle sie brauchen; alles Übrige entfällt. Verbindlich ist das Verhalten aus AC-20: Ein Bestands-Trip mit `alert_on_changes=False` bekommt nach S7d weiter keinen Alarm, ein Trip mit Ampel-Alarmquelle alarmiert weiter.
@@ -289,3 +314,4 @@ Das Gate (`trip_alert.py:713-718`) und sein Spiegel (`hubUebersichtModell.ts:166
 - 2026-11-28: Initial spec created (Gesamt-Spec mit Lieferplan S7a1 bis S7f, PO-Entscheidungen E1 und E2 vom 2026-11-28)
 - 2026-12-01: Nachtrag Teil S7b1 (technisch): Lieferplan-Zeile S7b1 in S7b1a (Funktionen und Trip-Durchreichung) und S7b1b (Trip-Mail Klartext/Kompakt, Orte) geteilt; keine sichtbare Änderung
 - 2026-12-01: Nachtrag S7b1 präzisiert: S7b1b (Trip-Mail Klartext/Kompakt, inkl. `email/__init__.py`) und S7b1c (Orte) getrennt, weil zusammen sechs Produktivdateien; keine sichtbare Änderung
+- 2026-12-02: Nachtrag Teil S7b2: Lieferplan-Zeile S7b2 in S7b2a bis S7b2f geteilt, Variante C (Marker `bezug_m` plus Wächter), Darstellungs-Entscheide 1 bis 4, Reihenfolgeregel; ACs und Freigabe unverändert
