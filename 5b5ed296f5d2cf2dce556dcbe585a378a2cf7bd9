@@ -1,0 +1,82 @@
+{
+  "verified_commit": "5b5ed296f5d2cf2dce556dcbe585a378a2cf7bd9",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "Hub Reiter Wetter (route+vergleich)",
+      "evidence": "spec-run fix2955-metrik-inhalte (de): Luftdruck-Erklaersatz == wetter.erklaer.vorbote_anzeige, Trip und Orte",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "Hub Reiter Wetter (route+vergleich)",
+      "evidence": "spec-run fix2955-metrik-inhalte (en): Erklaersatz == en-Katalog vorbote_anzeige, Trip und Orte",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "Hub Reiter Wetter",
+      "evidence": "wind_chill, cloud_total, dewpoint zeigen wetter.erklaer.vorbote, de+en, Trip+Orte",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "Hub Reiter Wetter",
+      "evidence": "fix2913 AC-5 gruen (wind_direction Untertitel nur_anzeige de+en); Satzauswahl per Komponententest belegt",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "Hub Reiter Wetter",
+      "evidence": "Luftdruck Untertitel wetter.untertitel.vorbote und rechts wetter.alarm_ab.vorbote, de+en",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "Katalog",
+      "evidence": "Schluessel in de und en ausgeliefert (Staging zeigt beide Texte), Paritaetstest gruen",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-02T19:31:17.646078+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Luftdruck-Erklaersatz auf Staging in Trip und Orte, DE und EN gemessen (fix2955 5/5 gruen); fremder Befund Sichtweite-Einheit als #3727",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Luftdruck-Erklaersatz auf Staging in Trip und Orte, DE und EN gemessen (fix2955 5/5 gruen); fremder Befund Sichtweite-Einheit als #3727",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-02T19:31:17.646078+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
