@@ -230,6 +230,7 @@ _FARBBUCHSTABE = {"green": "G", "yellow": "Y", "orange": "O", "red": "R"}
 _AMPEL_SEITEN_LABEL = {
     "temperature": "alarm.ampel.label.temp_max",
     "temperature_cold": "alarm.ampel.label.temp_min",
+    "precipitation": "alarm.ampel.label.precip",  # #2868: ausgeschrieben statt "Niedersch"
 }
 
 
@@ -238,7 +239,7 @@ def _farbwort(farbe: str | None, lang: Lang = "de") -> str:
 
 
 def _ampel_label(e: AlertEvent, lang: Lang = "de") -> str:
-    """Bei Temperatur nennt das Label die Seite (Tageshoechst/Tagestief)."""
+    """Temperatur nennt die Seite (Tageshoechst/Tagestief), Niederschlag ausgeschrieben (#2868)."""
     key = _AMPEL_SEITEN_LABEL.get(e.metric_id)
     return t(key, lang) if key else _deviation_label(e, lang)
 

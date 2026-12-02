@@ -291,8 +291,9 @@ def test_telegram_kopf_ohne_lang_ist_deutsch():
 
 
 @pytest.mark.parametrize("report_type, soll", [
-    ("evening", "Evening 15.07.2026"),
-    ("morning", "Morning 15.07.2026"),
+    # #3591: englisches Datum in Kontosprache.
+    ("evening", "Evening 15 Jul 2026"),
+    ("morning", "Morning 15 Jul 2026"),
 ])
 def test_telegram_kopf_englisch(report_type, soll):
     """AC-7: englische Nutzer sehen weiter ``Evening``/``Morning``."""
@@ -300,7 +301,7 @@ def test_telegram_kopf_englisch(report_type, soll):
 
 
 @pytest.mark.parametrize("language, soll", [
-    ("en", "Evening 20.07.2026"),
+    ("en", "Evening 20 Jul 2026"),  # #3591
     ("de", "Abend 20.07.2026"),
 ])
 def test_telegram_kopf_im_versand_folgt_nutzersprache(monkeypatch, language, soll):
@@ -321,14 +322,20 @@ def test_telegram_kopf_im_versand_folgt_nutzersprache(monkeypatch, language, sol
     assert zeilen[1] == soll, f"{language}: Telegram-Kopf {zeilen[1]!r}, Soll {soll!r}"
 
 
-@pytest.mark.parametrize("lang", ["de", "en"])
-def test_telegram_kopf_unbekannter_typ_faellt_auf_title_zurueck(lang):
+@pytest.mark.parametrize("lang, soll", [
+    ("de", "Sonder 15.07.2026"),
+    ("en", "Sonder 15 Jul 2026"),  # #3591
+])
+def test_telegram_kopf_unbekannter_typ_faellt_auf_title_zurueck(lang, soll):
     """AC-8: unbekannter Typ -> ``.title()``-Form, Datum bleibt, kein Fehler."""
-    assert _kopfzeile(_kopf("sonder", lang=lang)) == "Sonder 15.07.2026"
+    assert _kopfzeile(_kopf("sonder", lang=lang)) == soll
 
 
-@pytest.mark.parametrize("lang, soll", [("de", "Abend"), ("en", "Evening")])
-def test_mail_und_telegram_nennen_dieselbe_briefing_art(lang, soll):
+@pytest.mark.parametrize("lang, soll, datum", [
+    ("de", "Abend", "15.07.2026"),
+    ("en", "Evening", "15 Jul 2026"),  # #3591: Datum in Kontosprache
+])
+def test_mail_und_telegram_nennen_dieselbe_briefing_art(lang, soll, datum):
     """AC-9: Mail-Kopf und Telegram-Kopf desselben Briefings tragen dieselbe
     Briefing-Art (eine Quelle). Mail-Seite: der Kopftext ``mail.kopf.briefing``
     mit dem Katalogtext; Telegram-Seite: Kopfzeile des Renderers."""
@@ -339,7 +346,7 @@ def test_mail_und_telegram_nennen_dieselbe_briefing_art(lang, soll):
     assert briefing_typ("evening", lang) == soll
     mail_kopf = t("mail.kopf.briefing", lang, typ=briefing_typ("evening", lang))
     assert soll in mail_kopf
-    assert _kopfzeile(_kopf("evening", lang=lang)) == f"{soll} 15.07.2026"
+    assert _kopfzeile(_kopf("evening", lang=lang)) == f"{soll} {datum}"
 
 
 def test_mail_html_nutzt_die_geteilte_quelle():

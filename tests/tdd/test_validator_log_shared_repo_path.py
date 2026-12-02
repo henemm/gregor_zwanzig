@@ -42,6 +42,8 @@ _VALIDATORS = [
     ("email_spec_validator.py", "*_email_validation.yaml", {"min_locations": 3}),
     ("radar_alert_mail_validator.py", "*_radar_alert_validation.yaml", {}),
     ("official_alert_mail_validator.py", "*_official_alert_validation.yaml", {}),
+    # #3625: Abweichungs-Alarm (Gate-Abnehmer folgt in S3 #3627, daher nicht in _GATE_CASES)
+    ("deviation_alert_mail_validator.py", "*_deviation_alert_validation.yaml", {}),
 ]
 
 

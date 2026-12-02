@@ -1,0 +1,363 @@
+##### base
+
+Running 5 tests using 1 worker
+
+[e2e-setup] Anmeldezustand vom Server abgelehnt (401) – melde neu an
+  ✓  1 [setup] › e2e/global.setup.ts:10:1 › authenticate and seed test data (458ms)
+  ✓  2 [tests] › e2e/versandzeit-stundenwahl.spec.ts:58:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-1: Morgen-Zeit 09:15 im Reiter Zustellung uebersteht Speichern + Reload (1.1s)
+  ✓  3 [tests] › e2e/versandzeit-stundenwahl.spec.ts:77:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-2 (Bug #1379): 05:30 eintippen, nach dem Neuladen steht exakt 05:30 (975ms)
+  ✓  4 [tests] › e2e/versandzeit-stundenwahl.spec.ts:95:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-3: 05:50 zeigt die Raster-Meldung, wird nie gesendet, gespeicherter Wert bleibt (262ms)
+  ✓  5 [tests] › e2e/versandzeit-stundenwahl.spec.ts:120:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-4: dieselbe Stunden-Auswahl beim Anlegen unter /trips/new (1.6s)
+
+  5 passed (13.2s)
+exit=0
+##### ac3only
+
+Running 2 tests using 1 worker
+
+[e2e-setup] Anmeldezustand vom Server abgelehnt (401) – melde neu an
+  ✓  1 [setup] › e2e/global.setup.ts:10:1 › authenticate and seed test data (437ms)
+  ✓  2 [tests] › e2e/versandzeit-stundenwahl.spec.ts:95:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-3: 05:50 zeigt die Raster-Meldung, wird nie gesendet, gespeicherter Wert bleibt (433ms)
+
+  2 passed (9.7s)
+exit=0
+##### ac2only
+
+Running 2 tests using 1 worker
+
+[e2e-setup] Anmeldezustand vom Server abgelehnt (401) – melde neu an
+  ✓  1 [setup] › e2e/global.setup.ts:10:1 › authenticate and seed test data (374ms)
+  ✓  2 [tests] › e2e/versandzeit-stundenwahl.spec.ts:77:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-2 (Bug #1379): 05:30 eintippen, nach dem Neuladen steht exakt 05:30 (1.0s)
+
+  2 passed (10.0s)
+exit=0
+##### G1
+
+Running 5 tests using 1 worker
+
+[e2e-setup] Anmeldezustand vom Server abgelehnt (401) – melde neu an
+  ✓  1 [setup] › e2e/global.setup.ts:10:1 › authenticate and seed test data (440ms)
+  ✘  2 [tests] › e2e/versandzeit-stundenwahl.spec.ts:58:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-1: Morgen-Zeit 09:15 im Reiter Zustellung uebersteht Speichern + Reload (1.0s)
+  ✘  3 [tests] › e2e/versandzeit-stundenwahl.spec.ts:77:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-2 (Bug #1379): 05:30 eintippen, nach dem Neuladen steht exakt 05:30 (1.0s)
+  ✓  4 [tests] › e2e/versandzeit-stundenwahl.spec.ts:95:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-3: 05:50 zeigt die Raster-Meldung, wird nie gesendet, gespeicherter Wert bleibt (280ms)
+  ✓  5 [tests] › e2e/versandzeit-stundenwahl.spec.ts:120:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-4: dieselbe Stunden-Auswahl beim Anlegen unter /trips/new (1.6s)
+
+
+  1) [tests] › e2e/versandzeit-stundenwahl.spec.ts:58:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-1: Morgen-Zeit 09:15 im Reiter Zustellung uebersteht Speichern + Reload 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "09:15"
+    Received: "09:00"
+
+      70 | 		await page.reload();
+      71 | 		const neu = await oeffneZustellung(page, 'route', TRIP_ID);
+    > 72 | 		expect(await angezeigteZeit(neu.getByTestId(ZT.zeit('morgen')))).toBe('09:15');
+         | 		                                                                 ^
+      73 | 	});
+      74 |
+      75 | 	// #3335 AC-2 — Bug-Reproduktion aus Nutzersicht (#1379): "Ich trage 05:30 ein, es sagt
+        at /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/elegant-inventing-elephant/frontend/e2e/versandzeit-stundenwahl.spec.ts:72:68
+
+    Error Context: test-results/versandzeit-stundenwahl-Is-7c9bf-uebersteht-Speichern-Reload-tests/error-context.md
+
+    Error Context: test-results/versandzeit-stundenwahl-Is-7c9bf-uebersteht-Speichern-Reload-tests/error-context.md
+
+  2) [tests] › e2e/versandzeit-stundenwahl.spec.ts:77:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-2 (Bug #1379): 05:30 eintippen, nach dem Neuladen steht exakt 05:30 
+
+    Error: Nutzer stellte 05:30 ein — nach dem Neuladen steht ein anderer Wert da (stiller Verlust, #1379)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "05:30"
+    Received: "05:00"
+
+      89 | 			await angezeigteZeit(neu.getByTestId(ZT.zeit('morgen'))),
+      90 | 			'Nutzer stellte 05:30 ein — nach dem Neuladen steht ein anderer Wert da (stiller Verlust, #1379)'
+    > 91 | 		).toBe('05:30');
+         | 		  ^
+      92 | 	});
+      93 |
+      94 | 	// #3335 AC-3: eine Minute ausserhalb des Rasters wird abgewiesen statt still verfaelscht.
+        at /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/elegant-inventing-elephant/frontend/e2e/versandzeit-stundenwahl.spec.ts:91:5
+
+    Error Context: test-results/versandzeit-stundenwahl-Is-18cf9--Neuladen-steht-exakt-05-30-tests/error-context.md
+
+    Error Context: test-results/versandzeit-stundenwahl-Is-18cf9--Neuladen-steht-exakt-05-30-tests/error-context.md
+
+  2 failed
+    [tests] › e2e/versandzeit-stundenwahl.spec.ts:58:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-1: Morgen-Zeit 09:15 im Reiter Zustellung uebersteht Speichern + Reload 
+    [tests] › e2e/versandzeit-stundenwahl.spec.ts:77:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-2 (Bug #1379): 05:30 eintippen, nach dem Neuladen steht exakt 05:30 
+  3 passed (13.9s)
+exit=1
+##### G2
+
+Running 5 tests using 1 worker
+
+[e2e-setup] Anmeldezustand vom Server abgelehnt (401) – melde neu an
+  ✓  1 [setup] › e2e/global.setup.ts:10:1 › authenticate and seed test data (333ms)
+  ✘  2 [tests] › e2e/versandzeit-stundenwahl.spec.ts:58:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-1: Morgen-Zeit 09:15 im Reiter Zustellung uebersteht Speichern + Reload (1.1s)
+  ✘  3 [tests] › e2e/versandzeit-stundenwahl.spec.ts:77:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-2 (Bug #1379): 05:30 eintippen, nach dem Neuladen steht exakt 05:30 (1.0s)
+  ✓  4 [tests] › e2e/versandzeit-stundenwahl.spec.ts:95:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-3: 05:50 zeigt die Raster-Meldung, wird nie gesendet, gespeicherter Wert bleibt (302ms)
+  ✓  5 [tests] › e2e/versandzeit-stundenwahl.spec.ts:120:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-4: dieselbe Stunden-Auswahl beim Anlegen unter /trips/new (1.6s)
+
+
+  1) [tests] › e2e/versandzeit-stundenwahl.spec.ts:58:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-1: Morgen-Zeit 09:15 im Reiter Zustellung uebersteht Speichern + Reload 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "09:15"
+    Received: "09:00"
+
+      70 | 		await page.reload();
+      71 | 		const neu = await oeffneZustellung(page, 'route', TRIP_ID);
+    > 72 | 		expect(await angezeigteZeit(neu.getByTestId(ZT.zeit('morgen')))).toBe('09:15');
+         | 		                                                                 ^
+      73 | 	});
+      74 |
+      75 | 	// #3335 AC-2 — Bug-Reproduktion aus Nutzersicht (#1379): "Ich trage 05:30 ein, es sagt
+        at /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/elegant-inventing-elephant/frontend/e2e/versandzeit-stundenwahl.spec.ts:72:68
+
+    Error Context: test-results/versandzeit-stundenwahl-Is-7c9bf-uebersteht-Speichern-Reload-tests/error-context.md
+
+    Error Context: test-results/versandzeit-stundenwahl-Is-7c9bf-uebersteht-Speichern-Reload-tests/error-context.md
+
+  2) [tests] › e2e/versandzeit-stundenwahl.spec.ts:77:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-2 (Bug #1379): 05:30 eintippen, nach dem Neuladen steht exakt 05:30 
+
+    Error: Nutzer stellte 05:30 ein — nach dem Neuladen steht ein anderer Wert da (stiller Verlust, #1379)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "05:30"
+    Received: "05:00"
+
+      89 | 			await angezeigteZeit(neu.getByTestId(ZT.zeit('morgen'))),
+      90 | 			'Nutzer stellte 05:30 ein — nach dem Neuladen steht ein anderer Wert da (stiller Verlust, #1379)'
+    > 91 | 		).toBe('05:30');
+         | 		  ^
+      92 | 	});
+      93 |
+      94 | 	// #3335 AC-3: eine Minute ausserhalb des Rasters wird abgewiesen statt still verfaelscht.
+        at /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/elegant-inventing-elephant/frontend/e2e/versandzeit-stundenwahl.spec.ts:91:5
+
+    Error Context: test-results/versandzeit-stundenwahl-Is-18cf9--Neuladen-steht-exakt-05-30-tests/error-context.md
+
+    Error Context: test-results/versandzeit-stundenwahl-Is-18cf9--Neuladen-steht-exakt-05-30-tests/error-context.md
+
+  2 failed
+    [tests] › e2e/versandzeit-stundenwahl.spec.ts:58:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-1: Morgen-Zeit 09:15 im Reiter Zustellung uebersteht Speichern + Reload 
+    [tests] › e2e/versandzeit-stundenwahl.spec.ts:77:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-2 (Bug #1379): 05:30 eintippen, nach dem Neuladen steht exakt 05:30 
+  3 passed (13.8s)
+exit=1
+##### G3
+
+Running 5 tests using 1 worker
+
+[e2e-setup] Anmeldezustand vom Server abgelehnt (401) – melde neu an
+  ✓  1 [setup] › e2e/global.setup.ts:10:1 › authenticate and seed test data (345ms)
+  ✓  2 [tests] › e2e/versandzeit-stundenwahl.spec.ts:58:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-1: Morgen-Zeit 09:15 im Reiter Zustellung uebersteht Speichern + Reload (1.1s)
+  ✓  3 [tests] › e2e/versandzeit-stundenwahl.spec.ts:77:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-2 (Bug #1379): 05:30 eintippen, nach dem Neuladen steht exakt 05:30 (980ms)
+  ✓  4 [tests] › e2e/versandzeit-stundenwahl.spec.ts:95:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-3: 05:50 zeigt die Raster-Meldung, wird nie gesendet, gespeicherter Wert bleibt (259ms)
+  ✓  5 [tests] › e2e/versandzeit-stundenwahl.spec.ts:120:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-4: dieselbe Stunden-Auswahl beim Anlegen unter /trips/new (1.6s)
+
+  5 passed (12.9s)
+exit=0
+##### F1
+
+Running 5 tests using 1 worker
+
+[e2e-setup] Anmeldezustand vom Server abgelehnt (401) – melde neu an
+  ✓  1 [setup] › e2e/global.setup.ts:10:1 › authenticate and seed test data (440ms)
+  ✓  2 [tests] › e2e/versandzeit-stundenwahl.spec.ts:58:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-1: Morgen-Zeit 09:15 im Reiter Zustellung uebersteht Speichern + Reload (1.1s)
+  ✓  3 [tests] › e2e/versandzeit-stundenwahl.spec.ts:77:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-2 (Bug #1379): 05:30 eintippen, nach dem Neuladen steht exakt 05:30 (980ms)
+  ✘  4 [tests] › e2e/versandzeit-stundenwahl.spec.ts:95:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-3: 05:50 zeigt die Raster-Meldung, wird nie gesendet, gespeicherter Wert bleibt (5.2s)
+  ✓  5 [tests] › e2e/versandzeit-stundenwahl.spec.ts:120:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-4: dieselbe Stunden-Auswahl beim Anlegen unter /trips/new (1.6s)
+
+
+  1) [tests] › e2e/versandzeit-stundenwahl.spec.ts:95:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-3: 05:50 zeigt die Raster-Meldung, wird nie gesendet, gespeicherter Wert bleibt 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('[data-testid="trip-detail-panel-zustellung"]:visible').first().getByTestId('zustellung-tab').getByTestId('zustellung-morgen-zeit-fehler')
+    Expected: "Bitte eine Zeit im Viertelstunden-Raster eintragen (00, 15, 30, 45)"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" with timeout 5000ms
+      - waiting for locator('[data-testid="trip-detail-panel-zustellung"]:visible').first().getByTestId('zustellung-tab').getByTestId('zustellung-morgen-zeit-fehler')
+
+
+      107 | 		await tippeUhrzeit(page, feld, '05:50');
+      108 | 		await page.keyboard.press('Tab');
+    > 109 | 		await expect(reiter.getByTestId(ZT.zeitFehler('morgen'))).toHaveText(
+          | 		                                                          ^
+      110 | 			'Bitte eine Zeit im Viertelstunden-Raster eintragen (00, 15, 30, 45)'
+      111 | 		);
+      112 |
+        at /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/elegant-inventing-elephant/frontend/e2e/versandzeit-stundenwahl.spec.ts:109:61
+
+    Error Context: test-results/versandzeit-stundenwahl-Is-a56dc-t-gespeicherter-Wert-bleibt-tests/error-context.md
+
+    Error Context: test-results/versandzeit-stundenwahl-Is-a56dc-t-gespeicherter-Wert-bleibt-tests/error-context.md
+
+  1 failed
+    [tests] › e2e/versandzeit-stundenwahl.spec.ts:95:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-3: 05:50 zeigt die Raster-Meldung, wird nie gesendet, gespeicherter Wert bleibt 
+  4 passed (18.5s)
+exit=1
+##### F2
+
+Running 5 tests using 1 worker
+
+[e2e-setup] Anmeldezustand vom Server abgelehnt (401) – melde neu an
+  ✓  1 [setup] › e2e/global.setup.ts:10:1 › authenticate and seed test data (324ms)
+  ✓  2 [tests] › e2e/versandzeit-stundenwahl.spec.ts:58:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-1: Morgen-Zeit 09:15 im Reiter Zustellung uebersteht Speichern + Reload (1.0s)
+  ✓  3 [tests] › e2e/versandzeit-stundenwahl.spec.ts:77:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-2 (Bug #1379): 05:30 eintippen, nach dem Neuladen steht exakt 05:30 (990ms)
+  ✘  4 [tests] › e2e/versandzeit-stundenwahl.spec.ts:95:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-3: 05:50 zeigt die Raster-Meldung, wird nie gesendet, gespeicherter Wert bleibt (282ms)
+  ✓  5 [tests] › e2e/versandzeit-stundenwahl.spec.ts:120:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-4: dieselbe Stunden-Auswahl beim Anlegen unter /trips/new (1.6s)
+
+
+  1) [tests] › e2e/versandzeit-stundenwahl.spec.ts:95:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-3: 05:50 zeigt die Raster-Meldung, wird nie gesendet, gespeicherter Wert bleibt 
+
+    Error: AC-3: 05:50 darf nie gesendet werden
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /05:50/
+    Received string:      "{\"report_config\":{\"morning_time\":\"05:50:00\"}}"
+
+      115 | 		const neu = await oeffneZustellung(page, 'route', TRIP_ID);
+      116 | 		expect(await angezeigteZeit(neu.getByTestId(ZT.zeit('morgen')))).toBe(vorher);
+    > 117 | 		for (const r of puts) expect(r.postData() ?? '', 'AC-3: 05:50 darf nie gesendet werden').not.toMatch(/05:50/);
+          | 		                                                                                             ^
+      118 | 	});
+      119 |
+      120 | 	test('AC-4: dieselbe Stunden-Auswahl beim Anlegen unter /trips/new', async ({ page }) => {
+        at /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/elegant-inventing-elephant/frontend/e2e/versandzeit-stundenwahl.spec.ts:117:96
+
+    Error Context: test-results/versandzeit-stundenwahl-Is-a56dc-t-gespeicherter-Wert-bleibt-tests/error-context.md
+
+    Error Context: test-results/versandzeit-stundenwahl-Is-a56dc-t-gespeicherter-Wert-bleibt-tests/error-context.md
+
+  1 failed
+    [tests] › e2e/versandzeit-stundenwahl.spec.ts:95:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-3: 05:50 zeigt die Raster-Meldung, wird nie gesendet, gespeicherter Wert bleibt 
+  4 passed (13.3s)
+exit=1
+##### F3
+
+Running 5 tests using 1 worker
+
+[e2e-setup] Anmeldezustand vom Server abgelehnt (401) – melde neu an
+  ✓  1 [setup] › e2e/global.setup.ts:10:1 › authenticate and seed test data (419ms)
+  ✘  2 [tests] › e2e/versandzeit-stundenwahl.spec.ts:58:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-1: Morgen-Zeit 09:15 im Reiter Zustellung uebersteht Speichern + Reload (973ms)
+  ✘  3 [tests] › e2e/versandzeit-stundenwahl.spec.ts:77:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-2 (Bug #1379): 05:30 eintippen, nach dem Neuladen steht exakt 05:30 (909ms)
+  ✓  4 [tests] › e2e/versandzeit-stundenwahl.spec.ts:95:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-3: 05:50 zeigt die Raster-Meldung, wird nie gesendet, gespeicherter Wert bleibt (283ms)
+  ✓  5 [tests] › e2e/versandzeit-stundenwahl.spec.ts:120:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-4: dieselbe Stunden-Auswahl beim Anlegen unter /trips/new (1.5s)
+
+
+  1) [tests] › e2e/versandzeit-stundenwahl.spec.ts:58:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-1: Morgen-Zeit 09:15 im Reiter Zustellung uebersteht Speichern + Reload 
+
+    Error: gesendet wird 09:15
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /09:15/
+    Received string:  "{\"report_config\":{\"morning_time\":\"09:00:00\"}}"
+
+      66 | 		await tippeUhrzeit(page, feld, '09:15');
+      67 | 		await page.keyboard.press('Tab');
+    > 68 | 		expect(JSON.stringify(await speichern), 'gesendet wird 09:15').toMatch(/09:15/);
+         | 		                                                               ^
+      69 |
+      70 | 		await page.reload();
+      71 | 		const neu = await oeffneZustellung(page, 'route', TRIP_ID);
+        at /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/elegant-inventing-elephant/frontend/e2e/versandzeit-stundenwahl.spec.ts:68:66
+
+    Error Context: test-results/versandzeit-stundenwahl-Is-7c9bf-uebersteht-Speichern-Reload-tests/error-context.md
+
+    Error Context: test-results/versandzeit-stundenwahl-Is-7c9bf-uebersteht-Speichern-Reload-tests/error-context.md
+
+  2) [tests] › e2e/versandzeit-stundenwahl.spec.ts:77:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-2 (Bug #1379): 05:30 eintippen, nach dem Neuladen steht exakt 05:30 
+
+    Error: gesendet wird 05:30, nicht 05:00
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /05:30/
+    Received string:  "{\"report_config\":{\"morning_time\":\"05:00:00\"}}"
+
+      82 | 		await tippeUhrzeit(page, feld, '05:30');
+      83 | 		await page.keyboard.press('Tab');
+    > 84 | 		expect(JSON.stringify(await speichern), 'gesendet wird 05:30, nicht 05:00').toMatch(/05:30/);
+         | 		                                                                            ^
+      85 |
+      86 | 		await page.reload();
+      87 | 		const neu = await oeffneZustellung(page, 'route', TRIP_ID);
+        at /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/elegant-inventing-elephant/frontend/e2e/versandzeit-stundenwahl.spec.ts:84:79
+
+    Error Context: test-results/versandzeit-stundenwahl-Is-18cf9--Neuladen-steht-exakt-05-30-tests/error-context.md
+
+    Error Context: test-results/versandzeit-stundenwahl-Is-18cf9--Neuladen-steht-exakt-05-30-tests/error-context.md
+
+  2 failed
+    [tests] › e2e/versandzeit-stundenwahl.spec.ts:58:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-1: Morgen-Zeit 09:15 im Reiter Zustellung uebersteht Speichern + Reload 
+    [tests] › e2e/versandzeit-stundenwahl.spec.ts:77:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-2 (Bug #1379): 05:30 eintippen, nach dem Neuladen steht exakt 05:30 
+  3 passed (13.6s)
+exit=1
+##### F4
+
+Running 5 tests using 1 worker
+
+[e2e-setup] Anmeldezustand vom Server abgelehnt (401) – melde neu an
+  ✓  1 [setup] › e2e/global.setup.ts:10:1 › authenticate and seed test data (331ms)
+  ✘  2 [tests] › e2e/versandzeit-stundenwahl.spec.ts:58:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-1: Morgen-Zeit 09:15 im Reiter Zustellung uebersteht Speichern + Reload (20.2s)
+  ✘  3 [tests] › e2e/versandzeit-stundenwahl.spec.ts:77:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-2 (Bug #1379): 05:30 eintippen, nach dem Neuladen steht exakt 05:30 (20.2s)
+  ✓  4 [tests] › e2e/versandzeit-stundenwahl.spec.ts:95:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-3: 05:50 zeigt die Raster-Meldung, wird nie gesendet, gespeicherter Wert bleibt (283ms)
+  ✓  5 [tests] › e2e/versandzeit-stundenwahl.spec.ts:120:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-4: dieselbe Stunden-Auswahl beim Anlegen unter /trips/new (1.6s)
+
+
+  1) [tests] › e2e/versandzeit-stundenwahl.spec.ts:58:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-1: Morgen-Zeit 09:15 im Reiter Zustellung uebersteht Speichern + Reload 
+
+    TimeoutError: page.waitForResponse: Timeout 20000ms exceeded while waiting for event "response"
+
+       at s3b2795-zustellung.helpers.ts:180
+
+      178 | export async function warteAufSpeichern(page: Page, kind: HubKind, id: string): Promise<Json> {
+      179 | 	const pruef = istZustellungSchreiben(kind, id);
+    > 180 | 	const antwort = await page.waitForResponse((r) => pruef(r.request()), { timeout: 20_000 });
+          | 	                           ^
+      181 | 	expect(antwort.ok(), `Speichern ${antwort.request().url()}: HTTP ${antwort.status()}`).toBeTruthy();
+      182 | 	return antwort.request().postDataJSON();
+      183 | }
+        at warteAufSpeichern (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/elegant-inventing-elephant/frontend/e2e/s3b2795-zustellung.helpers.ts:180:29)
+        at /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/elegant-inventing-elephant/frontend/e2e/versandzeit-stundenwahl.spec.ts:65:21
+
+    Error Context: test-results/versandzeit-stundenwahl-Is-7c9bf-uebersteht-Speichern-Reload-tests/error-context.md
+
+    Error Context: test-results/versandzeit-stundenwahl-Is-7c9bf-uebersteht-Speichern-Reload-tests/error-context.md
+
+  2) [tests] › e2e/versandzeit-stundenwahl.spec.ts:77:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-2 (Bug #1379): 05:30 eintippen, nach dem Neuladen steht exakt 05:30 
+
+    TimeoutError: page.waitForResponse: Timeout 20000ms exceeded while waiting for event "response"
+
+       at s3b2795-zustellung.helpers.ts:180
+
+      178 | export async function warteAufSpeichern(page: Page, kind: HubKind, id: string): Promise<Json> {
+      179 | 	const pruef = istZustellungSchreiben(kind, id);
+    > 180 | 	const antwort = await page.waitForResponse((r) => pruef(r.request()), { timeout: 20_000 });
+          | 	                           ^
+      181 | 	expect(antwort.ok(), `Speichern ${antwort.request().url()}: HTTP ${antwort.status()}`).toBeTruthy();
+      182 | 	return antwort.request().postDataJSON();
+      183 | }
+        at warteAufSpeichern (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/elegant-inventing-elephant/frontend/e2e/s3b2795-zustellung.helpers.ts:180:29)
+        at /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/elegant-inventing-elephant/frontend/e2e/versandzeit-stundenwahl.spec.ts:81:21
+
+    Error Context: test-results/versandzeit-stundenwahl-Is-18cf9--Neuladen-steht-exakt-05-30-tests/error-context.md
+
+    Error Context: test-results/versandzeit-stundenwahl-Is-18cf9--Neuladen-steht-exakt-05-30-tests/error-context.md
+
+  2 failed
+    [tests] › e2e/versandzeit-stundenwahl.spec.ts:58:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-1: Morgen-Zeit 09:15 im Reiter Zustellung uebersteht Speichern + Reload 
+    [tests] › e2e/versandzeit-stundenwahl.spec.ts:77:2 › Issue #1379/#3335: Versandzeit haelt nach dem Neuladen › AC-2 (Bug #1379): 05:30 eintippen, nach dem Neuladen steht exakt 05:30 
+  3 passed (52.0s)
+exit=1

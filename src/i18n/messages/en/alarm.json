@@ -91,5 +91,6 @@
   "alarm.ampel.farbe.orange": "orange",
   "alarm.ampel.farbe.red": "red",
   "alarm.ampel.label.temp_max": "Daily high",
-  "alarm.ampel.label.temp_min": "Daily low"
+  "alarm.ampel.label.temp_min": "Daily low",
+  "alarm.ampel.label.precip": "Precipitation"
 }

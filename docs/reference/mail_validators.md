@@ -28,6 +28,8 @@ Empfehlung weiter: `--subject-contains` auf den eigenen Betreff (Herkunftsbindun
 Die Validatoren prüfen eine **echt zugestellte** Staging-Mail. Zustellen und prüfen in einem
 Schritt: `python3 .claude/tools/staging_mail_pruefen.py --typ trip|compare|beide` (Rezept in
 `.claude/commands/e2e-verify.md` Schritt 3b und `docs/reference/operations_playbook.md`).
+Der Abweichungs-Alarm (`deviation-alert`) hat einen eigenen Weg mit `--typ deviation|deviation-trip|deviation-compare`
+(Abschnitt 6, Sendewege; #3626).
 
 - **Empfänger:** ein Wegwerf-Nutzer mit Plus-Adresse `gregor-test+<tag>@henemm.com`.
   `gregor-test@henemm.com` selbst taugt nicht als Trip-Empfänger (Go: `email_taken`).
@@ -42,7 +44,7 @@ Schritt: `python3 .claude/tools/staging_mail_pruefen.py --typ trip|compare|beide
   `--subject-contains <Tag-Betreff>` aufrufen; ohne Filter kann eine fremde Mail geprüft werden.
 
 - **Nur Mails des Dienst-Absenders (#2961):** Beim Lesen aus dem Postfach (nicht im
-  Datei-Modus `--eml`) prüfen alle vier Validatoren jede sonst passende Mail mit
+  Datei-Modus `--eml`) prüfen alle fünf Validatoren jede sonst passende Mail mit
   `.claude/hooks/_mail_trust.py`:
   - **Absender:** genau ein `From`-Kopf mit genau einer Adresse. Erwartet sind die
     Dienst-Absender aus der Konfiguration: Test-Routing `GZ_TEST_MAIL_FROM` bzw.
@@ -90,10 +92,10 @@ sonst `de`). Solange ein Renderer noch Deutsch spricht, steht dort `de`.
 
 | Marker-Header | Werte | Gesetzt von | Gelesen von |
 |---|---|---|---|
-| `X-GZ-Mail-Type` | `trip-briefing` · `compare` · `deviation-alert` · `official-alert` · `radar-alert` | `build_mime_message(mail_type=…)` | Dispatch aller vier Validatoren |
+| `X-GZ-Mail-Type` | `trip-briefing` · `compare` · `deviation-alert` · `official-alert` · `radar-alert` | `build_mime_message(mail_type=…)` | Dispatch aller fünf Validatoren (`deviation-alert` seit #3625) |
 | `X-GZ-Format` | `full` · `compact` | `build_mime_message(mail_format=…)` (nur Trip) | `briefing_mail_validator.py` |
 | `X-GZ-Compare-Hourly-Enabled` | `true` · `false` | `build_mime_message(compare_hourly_enabled=…)` | `email_spec_validator.py` |
-| `X-GZ-Lang` | `de` · `en` | `build_mime_message(lang=…)`, immer | alle vier Validatoren (`.claude/hooks/_mail_lang.py`) |
+| `X-GZ-Lang` | `de` · `en` | `build_mime_message(lang=…)`, immer | alle fünf Validatoren (`.claude/hooks/_mail_lang.py`) |
 
 Die Validatoren lesen den Kopf über `_mail_lang.mail_lang(msg)` und bilden
 ihre Erwartungen (Überschriften, Hinweise, Warn-Wörter, Marker) aus dem
@@ -110,7 +112,7 @@ zugleich die Validator-Erwartung (gewollte Kopplung).
 - **Pflicht (seit A2 #2681):** Kopf fehlt ⇒ `SPRACHE: Marker-Header X-GZ-Lang
   fehlt — Mail nicht vom sprachfähigen Renderer`, Exit 1 (`HEADER_PFLICHT = True`
   in `_mail_lang.py`). Die Übergangsregel aus PV #2663 (`de` + Warnung) ist beendet.
-- **Auswahl nach Sprache und Empfänger (A2 #2681):** alle vier Validatoren haben
+- **Auswahl nach Sprache und Empfänger (A2 #2681):** alle fünf Validatoren haben
   `--lang de|en` (IMAP-Default `de`) und `--to-contains TEXT`. Gewählt werden nur
   Mails mit `X-GZ-Lang == --lang` **und** passendem Empfänger (`en`: `To` enthält
   `+en@`, `de`: nicht) — `_e2e_paths.mail_passt_zu_sprache`. Eine Mail **ohne**
@@ -135,7 +137,7 @@ zugleich die Validator-Erwartung (gewollte Kopplung).
     `Generated:` ist seit 2026-11-29 (#3074) nicht mehr fest, sondern kommt aus
     `mail.fusszeile.erstellt` in der Mailsprache;
   - die Pille `Sonne Xh` (`briefing_mail_validator.py`, `_check_metric_plausibility`).
-- **Datei-Modus `--eml PFAD`** (alle vier Validatoren): prüft eine gespeicherte
+- **Datei-Modus `--eml PFAD`** (alle fünf Validatoren): prüft eine gespeicherte
   Mail statt der IMAP-Mail, Exit-Codes unverändert (0/1/2). Damit laufen die
   Golden-Fixtures `tests/fixtures/mail/*_de.eml` ohne Netz
   (`tests/unit/test_*_sprache.py`). Der Nachweis für „E2E bestanden" bleibt die
@@ -897,8 +899,10 @@ Validator verlässlich gegen `gregor-test@henemm.com` prüft. Kein Mock, kein Gm
   EN `Generated: <ts> UTC` / `Data: <Provider> (<Modell>)`. Der Validator bildet den
   Präfix aus dem Katalog in der Mailsprache.
 
-**Dispatch-Verhalten:** `compare`-getaggte Mail → sauberes No-Op (Exit 0, falscher
-Validator). Fehlender Marker-Header → Exit 1 (Mail nicht vom getaggten Renderer).
+**Dispatch-Verhalten:** `compare`- und `deviation-alert`-getaggte Mail → Exit 1
+(falscher Validator, „uebersprungen“, Log `passed: false` und `skipped: true`, #1282;
+No-Op ist kein Bestehen). Zuständig sind `email_spec_validator.py` bzw.
+`deviation_alert_mail_validator.py` (#3625). Fehlender Marker-Header → Exit 1 (Mail nicht vom getaggten Renderer).
 Plausibilitäts-Schwellen sind bewusst weit kalibriert (gegen False-Positives, die
 Deploys fälschlich blockieren). **Nur bei Exit 0** darfst du „E2E Test bestanden"
 sagen.
@@ -993,10 +997,139 @@ Test-Postfach, dispatcht über `X-GZ-Mail-Type: radar-alert` (anderer Mailtyp �
 und prüft Plausibilität (u. a. Beginn-Uhrzeit `HH:MM`, bekannte Intensitätsstufe aus
 `radar_service.py`). Exit `0` = bestanden/No-Op, `1` = Spec-Verletzung, `2` = technischer Fehler.
 Detailregeln stehen im Kopf von `.claude/hooks/radar_alert_mail_validator.py`.
+P-1 (Ortsangabe) besteht mit einer Segment-Form (Etappe, Segment, km, Ziel) oder, für
+Ortsvergleich-Radar-Mails, mit einem Ortsnamen aus der Betreff-Klammer an Ortsposition
+(ganzes Element bzw. zusammenhängende Elementfolge, #2902); Nachweis-Mails mit einem und
+zwei Orten sendet `scripts/send_gate_test_mails.py --only radar-compare`.
 
 ```bash
 uv run python3 .claude/hooks/radar_alert_mail_validator.py
 ```
+
+**Nur bei Exit 0** darfst du „E2E bestanden" für diesen Mailtyp sagen.
+
+## 6. `deviation_alert_mail_validator.py` — Abweichungs-Alarm-Mail (seit #3625)
+
+Prüft die Mail `X-GZ-Mail-Type: deviation-alert` (Trip und Orts-Vergleich teilen den
+Typ) **gegen die Einstellung** des Nutzers. Spec:
+`docs/specs/modules/feat_3585_s1_deviation_alert_validator.md` (Epic #3585, Scheibe S1).
+
+```bash
+uv run python3 .claude/hooks/deviation_alert_mail_validator.py --konfig <trip-oder-vergleich.json> \
+    [--kontext trip|vergleich] [--lang de|en] [--to-contains TEXT] [--subject-contains TEXT] [--eml PFAD]
+```
+
+- **`--konfig` ist Pflicht** (Persistenzformat des Trips bzw. Vergleichs). `--kontext`
+  fehlt ⇒ aus dem Betreff (`[Name] Segment|Etappe|Stage|Ziel|km …` = Trip, sonst Vergleich).
+- **Vier Prüfgruppen**, je HTML- und Textteil:
+  1. **Struktur:** je Ereignis Kopfzeile; Stundenzeilen `HH:MM | alt → neu` höchstens 6,
+     zeitlich aufsteigend; bei Kappung (6 Zeilen mit ungleichen Abständen) die Hinweiszeile
+     „betroffen HH:MM–HH:MM“; Überschrift „Stunden (vorher → jetzt)“ genau dann, wenn eine
+     Zeile einen Vorher-Wert trägt.
+  2. **Form je Metrik:** Trip wie der Versandpfad (`_alert_format_modes`): Einfach gibt es an
+     der E-Mail-Stelle nur für Böen, Wind, Niederschlag, Regenwahrscheinlichkeit, und nur, wenn
+     die Metrik in der Grundauswahl `metrics` an ist (Morgen oder Abend; `enabled: null` = aus).
+     Mit Tabelle `placements` gilt die E-Mail-Zelle der Zeile (Zeile fehlt oder anderer Wert =
+     Roh, `rows: []` = alles Roh); ohne Tabelle (Altbestand) `format_mode` vor
+     `use_friendly_format=False`, ohne Angabe oder mit unbekanntem `format_mode` Einfach.
+     Das Format gilt je Metrik, nicht je Briefing. HTML Einfach = Ampelpunkt, Roh = Zahl ohne
+     Punkt; Text Einfach = Wort, Roh = Zahl. **Gewitter** zeigt Stufenwörter; im Trip-HTML
+     steht stattdessen der Ampelpunkt, außer die E-Mail-Zelle (bzw. der Altbestand) sagt
+     ausdrücklich Roh (fehlende Zeile = Punkt); Text und Orte immer Wort. Orte sonst heute
+     immer Roh ohne Punkt (bis #3260 AC-2.3). Fehlt die Grundauswahl, gilt der Standard des
+     Ladepfads (`metrics` leer/fehlt oder `display_config: null` = Registerstandard mit Böen,
+     Wind, Niederschlag, Temperatur, Gewitter, Sicht; Schlüssel `display_config` fehlt ganz =
+     Modell-Standard ohne Gewitter und Sicht).
+  3. **Kopfzeilen-Ampel:** Farbpaar „gelb → orange“ gegen die **Handtabelle im Prüfer**
+     (Vorlage × Metrik, Rückfall `ampel.template` → `preset_name` → `profil` (nur Orts-Vergleich;
+     ein Trip ohne Vorlage fällt auf `allgemein`, `aggregation.profile` zählt nicht) → `allgemein`,
+     Abo-Abweichungen `ampel.metrics[mid].lower/upper`), oben `>=`, unten `<`; die
+     Farbwörter im Satz müssen zum Paar passen (auch „weiter rot,“ beim Sprung und
+     „Entwarnung …: von orange auf grün“). Zahlen mit Tausenderzeichen je Sprache
+     („5.000 m“ / „5,000 m“). Gewitter (Stufe) wird nicht gefärbt geprüft.
+  4. **Ereignis-Menge (gemessen am Versandpfad, `ampel_alarm.alarmfaehige_felder`):** ein
+     Ereignis gibt es nur zu einer Metrik, deren **„Alarm ab“ nicht „nie“** ist
+     (`ampel.metrics[mid].alarm_ab` vor Vorlage; Vorlage überall orange, UV-Index nie,
+     Neuschnee in `wintersport` nie) **und** die in der Grundauswahl aktiv ist. Trip: Eintrag
+     mit `enabled` in `display_config.metrics` (Tagestief: `temperature` oder
+     `temperature_cold`, ein `temperature_cold` mit `enabled: false` wählt es verbindlich ab),
+     dazu eine offene Alarmquelle (Ampel-Abo, `alert_preset` ≠ `deaktiviert`,
+     `metric_alert_levels`, aktive `alert_rules`-Regel oder `report_config.alert_on_changes`
+     nicht aus). Orte: `active_metrics` fehlt = jede Metrik, sonst nur die gewählten
+     Schlüssel (`gust_max_kmh`, `precip_sum_mm`, `temp_min_c` … oder `{metric_id, aggregation}`).
+     `alert_rules` und `metric_alert_levels` schalten **keine** Ampel-Metrik ein oder aus.
+     HTML- und Textteil tragen dieselben Ereignisse (Satz, Farbpaar, Stunden); „N Änderungen
+     seit dem Briefing“ (Betreff, HTML, Text) nennt genau ihre Zahl, „N über Schwelle“ bzw.
+     „N Werte über der Alarm-Schwelle“ höchstens sie; eine Mail ohne Ereignis besteht nie.
+     Eine Ampel, die das Produkt als ungültig verwirft (z. B. Gewitter „Alarm ab“ gelb), bildet
+     der Prüfer nicht nach (bekannte Grenze).
+- **T6 (ADR-0127):** das Soll steht nur in der Handtabelle des Prüfers; kein Import aus
+  `src/` (Katalog, `AMPEL_TEMPLATES`, `resolve_ampel`). Ändert sich eine Vorlage, wird die
+  Tabelle von Hand nachgezogen; die Tests vergleichen Handtabelle, „Alarm ab“, Aktivierung
+  und Form mit dem Produkt (`test_f012_…`, `test_f011_aktivierung_und_form_…`) und werden
+  bei Abweichung rot.
+- **Exit:** `0` = „E2E bestanden“; `1` = Verletzung mit Ereignis, Metrik, Ist und Soll, auch
+  fremder Mailtyp oder fehlender Typ-Kopf (No-Op ist kein Bestehen), ebenso keine Mail im
+  Postfach (leer oder nur fremde Mailtypen: „keine Abweichungs-Alarm-Mail geprüft“, Log
+  `passed: false`); `2` = ungültiger Aufruf (`--kontext` unbekannt, `--konfig` fehlt oder
+  unlesbar, `--eml` nicht lesbar), fremder Absender oder zu alte Mail (`_mail_trust`, wie
+  Radar und Briefing; auch wenn die einzige Abweichungs-Alarm-Mail deshalb verworfen wurde).
+- **Log:** `*_deviation_alert_validation.yaml` (`validator`, `passed`, `lang`, `errors`,
+  `warnings`) über `_validator_log.place_exclusively`. Gate-Abnehmer folgt in S3 (#3627).
+- **Grenzen:** Stundenpunkt-Farbe bei Einfach ist nicht prüfbar (Punkt ohne Wert);
+  Stundenwerte nur auf Form und Struktur.
+- **Sendewege für `deviation-alert` (#3626, S2):**
+  1. **Staging-Werkzeug** `python3 .claude/tools/staging_mail_pruefen.py --typ deviation`
+     (`deviation-trip`, `deviation-compare`; `--lang en`): Wegwerf-Nutzer bzw. Nutzer `en`, Test-Alarm
+     über die Go-API mit dessen Sitzung (`kind=route|vergleich`), Prüfer mit dem frisch gelesenen
+     Objekt als `--konfig` (privater Ordner 0700), `--kontext`, `--subject-contains "GZM <tag>"`,
+     `--to-contains +<tag>@` bzw. `--lang en --to-contains +en@`. Antwort ohne `email` in
+     `sent_channels` ⇒ Exit 1 „Versand abgelehnt“ ohne Prüferlauf.
+  2. **Gate-Skript** `uv run python3 scripts/send_gate_test_mails.py --only deviation [--lang en]`:
+     synthetischer Trip- und Vergleichs-Alarm aus `tests/fixtures/deviation_gate/*.json` (Soll für
+     Sende- und Prüferseite); druckt Token und fertige Prüfaufrufe mit `--konfig <fixture>`.
+     Nicht im Standardlauf ohne `--only`. Seit #3692 vier Mails in fester Reihenfolge:
+     Trip-Ampel, Vergleich-Ampel, Trip-Schwelle, Vergleich-Schwelle (Statuszeilen
+     `Abweichungs-Alarm trip|vergleich|trip-schwelle|vergleich-schwelle gesendet: …`). Die
+     Schwellen-Mails tragen Ereignisse wie der Test-Alarm (#3441, `|neu − alt| = 1,2 × Schwelle`,
+     ohne Ampel-Art) aus `trip_schwelle.json` (`alert_rules`: Böen 50 → Einzel-Karte) bzw.
+     `vergleich_schwelle.json` (`metric_alert_levels`: Böen und Gewitter, zwei Orte); so wird der
+     Kern-Test rot, wenn der Prüfer den Schwellen-Aufbau der Staging-Mail nicht mehr kennt.
+
+### Schwellen-Zweig (seit #3691, Paket #3692)
+
+Spec: `docs/specs/modules/fix_3691_deviation_pruefer_schwellen_aufbau.md`. Der Test-Alarm und
+Regeln mit Schwelle erzeugen **Schwellen-Ereignisse** (Änderung gegen Alarm-Schwelle, ohne
+Ampel-Art). Parser und Kernprüfungen stehen in `.claude/hooks/_deviation_schwelle.py`; der Prüfer
+entscheidet **je Ereignis**: trifft die Kopfzeile ein Schwellen-Muster, gilt der Schwellen-Zweig,
+sonst wie bisher der Ampel-Zweig. Eine Kopfzeile, die keines der beiden trifft, bleibt
+„Kopfzeile ohne bekannte Metrik“ (kein stiller Rückfall). Eine **Mischmail** aus Ampel- und
+Schwellen-Ereignissen ist erlaubt; jedes Ereignis wird nach seinem Zweig geprüft.
+
+- **Formen:** Einzel-Karte (genau ein Ereignis) mit drei Pflichtzeilen `Böen · km/h` /
+  `40 km/h ↑ 100 km/h`, `Änderung 60 km/h` / `über Alarm-Schwelle 50 km/h ✗` (über = ✗,
+  unter = ✓) und `Wo & wann` / `…` (EN `Change`, `alert threshold`, `Where & when`);
+  Mehrfach über Schwelle `[Ort · ]Label[ · wo] · Änderung Δ · Schwelle S` / `alt ↑|↓ neu
+  [Einheit] über` (EN `Change`, `Threshold`, `above`); Mehrfach unter Schwelle
+  `[Ort · ]Label[ · wo] · unter Schwelle` / `alt → neu [Einheit]` (EN `below threshold`).
+  Text-Teil: `Kopf: Wert`, getrennt am ersten `: `.
+- **Kernprüfungen:** Pfeil passt zur Richtung alt → neu (unter Schwelle: `→`); Δ = |neu − alt|;
+  Urteil über genau dann, wenn Δ ≥ Schwelle (Seitenwort und ✓/✗); Einheit je Metrik (Gewitter
+  Stufenwörter, Δ/Schwelle in `Stufe(n)`/`level(s)`; im Mehrfach-Aufbau km/h, mm usw. nur am
+  neuen Wert, in der Einzel-Karte an jedem Wert); Orts-Präfix nur im Vergleich und nur ein Ort
+  aus Betreff/Stand-Zeile der Mail (die Einstellung trägt nur `location_ids`); Einzel-Karte
+  vollständig; „N über Schwelle“ zählt genau die Schwellen-Ereignisse mit Urteil über (Ampel
+  zählt nicht); in einer Mail mit Schwellen-Ereignissen nennt „N Werte über der Alarm-Schwelle“
+  („N values above the alert threshold“) genau die Zahl aller Ereignisse (auch unter Schwelle),
+  in einer reinen Ampel-Mail bleibt sie eine Obergrenze (S1).
+- **Alarmfähigkeit:** Trip: Metrik in einer aktiven Regel `alert_rules`; ohne aktive Regel ist
+  nur Böen erlaubt (Rückfall-Schwelle 50). Vergleich: Metrik in `metric_alert_levels` nicht
+  `off` (fehlende Einträge gelten als `standard`) und, falls `active_metrics` gesetzt ist, dort
+  gewählt.
+- **T6:** Wortlaute DE/EN, Einheiten, Stufenwörter, Regel-Zuordnung und Rückfall stehen von Hand
+  in `_deviation_schwelle.py`, kein Import aus `src/`.
+- **Grenze:** Schwellen-Ereignisse werden auf Form, Pfeil, Betrag, Urteil, Einheit und Alarmfähigkeit
+  geprüft, nicht auf die absoluten Wetterwerte. Der Prüfer liest nur die E-Mail.
 
 **Nur bei Exit 0** darfst du „E2E bestanden" für diesen Mailtyp sagen.
 

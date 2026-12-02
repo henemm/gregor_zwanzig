@@ -116,6 +116,7 @@
 	"konto.menge.von": "{anzahl} of {grenze}",
 	"konto.kontingent.titel": "SMS quota (today)",
 	"konto.kontingent.antworten_zeile": "Premium SMS command replies",
+	"konto.kontingent.sms_antworten_zeile": "SMS command replies",
 	"konto.kontingent.davon": "of which up to {briefings} briefings, {reserve} alert reserve",
 	"konto.benachrichtigung.titel": "Notifications",
 	"konto.benachrichtigung.keine": "No notifications configured — {link}",

@@ -38,6 +38,8 @@ Usage:
     uv run python3 scripts/send_gate_test_mails.py --only briefing
     uv run python3 scripts/send_gate_test_mails.py --only compare
     uv run python3 scripts/send_gate_test_mails.py --lang en --only radar
+    uv run python3 scripts/send_gate_test_mails.py --only radar-compare   # #2902
+    uv run python3 scripts/send_gate_test_mails.py --only deviation   # #3626
 
 --lang en (Issue #2681): Inhalt, Betreff und X-GZ-Lang englisch, Empfaenger die
 Subadresse gregor-test+en@henemm.com (Nutzer ``en`` der zweisprachigen
@@ -529,6 +531,220 @@ def send_radar_alert_mail(settings: Settings, token: str, lang: str = "de") -> b
     return True
 
 
+# ---------------------------------------------------------------------------
+# (e) Ortsvergleich-Radar-Alarm (#2902) -- 1 Ort und 2 Orte ueber die echte
+#     Projektion to_multi_location_onset_alert_message (mit cooldown_display
+#     wie im Versand). Synthetische Ortsnamen tragen den Lauf-Token, damit
+#     /e2e-verify die Mails per --subject-contains findet.
+# ---------------------------------------------------------------------------
+def build_radar_compare_messages(token: str) -> list[AlertMessage]:
+    from output.renderers.alert.project import to_multi_location_onset_alert_message
+    from services.radar_service import NowcastResult
+
+    def _nachricht(namen: list[str]) -> AlertMessage:
+        groups = [
+            (name, None, NowcastResult(onset_minutes=10 + 5 * i,
+                                       intensity_label="Leichter Regen",
+                                       source="Radar (DWD)"))
+            for i, name in enumerate(namen)
+        ]
+        return to_multi_location_onset_alert_message(
+            groups, tz=ZoneInfo("Europe/Berlin"),
+            stand_at="13:05",
+            cooldown_display="2 Stunden", ampel=resolve_ampel(None),
+        )
+
+    return [_nachricht([f"Ort Eins {token}"]),
+            _nachricht([f"Ort Eins {token}", f"Ort Zwei {token}"])]
+
+
+def send_radar_compare_mails(settings: Settings, token: str, lang: str = "de") -> bool:
+    for msg in build_radar_compare_messages(token):
+        if lang == "de":
+            send_radar_alert_email(settings, msg)
+            continue
+        html, plain = render_alert_email(msg, lang=lang)
+        EmailOutput(settings).send(
+            subject=render_alert_subject(msg, lang=lang), body=html,
+            plain_text_body=plain, mail_type="radar-alert", lang=lang,
+        )
+    return True
+
+
+# ---------------------------------------------------------------------------
+# (f) Abweichungs-Alarm Trip + Orts-Vergleich (#3626) -- ueber den echten
+#     Versandpfad NotificationService.send_deviation_alert bzw.
+#     send_multi_location_deviation_alert. Soll-Einstellung ausschliesslich aus
+#     den Fixtures tests/fixtures/deviation_gate/*.json (Sende- UND Prueferseite);
+#     Wetterreihe synthetisch wie tests/helpers/gen_deviation_alert_fixtures.py.
+#     #3692: danach je eine Schwellen-Mail Trip/Vergleich (Ereignisse wie der
+#     Test-Alarm #3441, ohne Ampel-Art), damit der Kern-Test den Schwellen-Aufbau
+#     der Staging-Mail mitprueft.
+# ---------------------------------------------------------------------------
+DEVIATION_FIXTURES = {"trip": "tests/fixtures/deviation_gate/trip.json",
+                      "vergleich": "tests/fixtures/deviation_gate/vergleich.json",
+                      # #3692: Schwellen-Variante (Test-Alarm #3441, ohne Ampel-Art)
+                      "trip-schwelle": "tests/fixtures/deviation_gate/trip_schwelle.json",
+                      "vergleich-schwelle": "tests/fixtures/deviation_gate/vergleich_schwelle.json"}
+DEVIATION_VALIDATOR = ".claude/hooks/deviation_alert_mail_validator.py"
+_DEV_TAG = (2026, 10, 29)
+_DEV_STUNDEN = range(6, 17)
+_DEV_ALT = {"gust_kmh": {h: 30.0 + (h % 3) for h in _DEV_STUNDEN},
+            "precip_1h_mm": {h: 0.2 for h in _DEV_STUNDEN},
+            "t2m_c": {h: 5.0 for h in _DEV_STUNDEN}}
+_DEV_NEU = {"gust_kmh": {6: 31, 7: 52, 8: 53, 9: 40, 10: 54, 11: 55, 12: 41, 13: 56, 14: 57,
+                         15: 38, 16: 31},
+            "precip_1h_mm": {6: 0.2, 7: 0.2, 8: 0.4, 9: 1.6, 10: 2.4, 11: 1.8, 12: 0.2, 13: 0.2,
+                             14: 0.2, 15: 0.2, 16: 0.2},
+            "t2m_c": {6: 3.0, 7: -1.0, 8: -4.0, 9: -2.0, 10: 1.0, 11: 4.0, 12: 6.0, 13: 7.0,
+                      14: 7.0, 15: 6.0, 16: 5.0}}
+_DEV_SPITZE = {"gust_max_kmh": 14, "precip_sum_mm": 10, "temp_min_c": 8}  # UTC-Stunde
+
+
+def _dev_fixture(kontext: str) -> dict:
+    return json.loads((PROJECT_ROOT / DEVIATION_FIXTURES[kontext]).read_text(encoding="utf-8"))
+
+
+def _dev_segment(werte: dict) -> SegmentWeatherData:
+    utc = [datetime(*_DEV_TAG, h, 0, tzinfo=UTC) for h in _DEV_STUNDEN]
+    dps = [ForecastDataPoint(ts=ts, wind10m_kmh=18.0, pop_pct=60, cloud_total_pct=70,
+                             thunder_level=ThunderLevel.NONE, wind_chill_c=12.0,
+                             visibility_m=20000.0, wmo_code=61, is_day=1,
+                             **{k: float(v[ts.hour]) for k, v in werte.items()}) for ts in utc]
+    seg = TripSegment(
+        segment_id=1,
+        start_point=GPXPoint(lat=42.20, lon=9.05, elevation_m=400.0, distance_from_start_km=0.0),
+        end_point=GPXPoint(lat=42.25, lon=9.09, elevation_m=1200.0, distance_from_start_km=8.0),
+        start_time=utc[0], end_time=utc[-1], duration_hours=10.0, distance_km=8.0,
+        ascent_m=800.0, descent_m=0.0,
+    )
+    meta = ForecastMeta(provider=Provider.OPENMETEO, model="gate-3626-fixture", grid_res_km=1.3)
+    agg = SegmentWeatherSummary(gust_max_kmh=max(werte["gust_kmh"].values()),
+                                precip_sum_mm=round(sum(werte["precip_1h_mm"].values()), 1),
+                                temp_min_c=min(werte["t2m_c"].values()),
+                                temp_max_c=max(werte["t2m_c"].values()))
+    return SegmentWeatherData(segment=seg, timeseries=NormalizedTimeseries(meta=meta, data=dps),
+                              aggregated=agg, fetched_at=utc[0], provider="openmeteo")
+
+
+def _dev_changes(ampel: dict, alt, neu, sid: str, felder) -> list:
+    """Ampel-Ereignisse ueber den Baustein des echten Alarmpfads (ampel_alarm)."""
+    from services import ampel_alarm
+
+    changes = []
+    for name in felder:
+        feld = next(f for f in ampel_alarm.AMPEL_FELDER if f.field == name)
+        ab = ampel_alarm._ALARM_AB_RANG[ampel["metrics"][feld.catalog_id]["alarm_ab"]]
+        ch = ampel_alarm._ereignis(feld, ampel, ab, getattr(alt.aggregated, name),
+                                   getattr(neu.aggregated, name), sid)
+        if ch is not None:
+            ch.occurred_at = datetime(*_DEV_TAG, _DEV_SPITZE[name], 0, tzinfo=UTC)
+            changes.append(ch)
+    return changes
+
+
+def send_deviation_trip_mail(settings: Settings, token: str, lang: str = "de") -> bool:
+    from app.loader import load_trip_from_dict
+
+    konfig = _dev_fixture("trip")
+    trip = load_trip_from_dict({**konfig, "name": f"{konfig['name']} {token}"})
+    alt, neu = _dev_segment(_DEV_ALT), _dev_segment(_DEV_NEU)
+    changes = _dev_changes(resolve_ampel(trip), alt, neu, "1", _DEV_SPITZE)
+    ns = NotificationService(settings, f"gate-3626-{token}", lang=lang)
+    result = ns.send_deviation_alert(trip, [neu], changes, {"email"}, anchor_weather=[alt])
+    return bool(result.sent and "email" in result.sent_channels)
+
+
+def _dev_punkt(name: str, seg: SegmentWeatherData, lat: float, lon: float):
+    from services.point_weather import PointWeatherData
+
+    return PointWeatherData(id=name, name=name, lat=lat, lon=lon, timeseries=seg.timeseries,
+                            aggregated=seg.aggregated, fetched_at=seg.fetched_at,
+                            provider="openmeteo")
+
+
+def send_deviation_compare_mail(settings: Settings, token: str, lang: str = "de") -> bool:
+    preset = _dev_fixture("vergleich")
+    ampel = resolve_ampel(preset)
+    alt_w = {**_DEV_ALT}
+    neu_w = {**_DEV_NEU, "t2m_c": _DEV_ALT["t2m_c"]}
+    entities, anker = [], {}
+    for i, (lat, lon) in enumerate(((47.27, 11.39), (46.83, 12.77)), start=1):
+        name = f"GATE3626 {token} Ort {i}"
+        alt, neu = _dev_segment(alt_w), _dev_segment(neu_w)
+        changes = _dev_changes(ampel, alt, neu, name, ("gust_max_kmh", "precip_sum_mm"))
+        entities.append((name, [_dev_punkt(name, neu, lat, lon)], changes))
+        anker[name] = _dev_punkt(name, alt, lat, lon)
+    ns = NotificationService(settings, f"gate-3626-{token}", lang=lang)
+    result = ns.send_multi_location_deviation_alert(
+        entities, {"email"}, anchor_points=anker, preset=preset, tz=VIENNA)
+    return bool(result.sent and "email" in result.sent_channels)
+
+
+def _schwellen_beispiele(subscription, segment_id: str = "") -> list:
+    """Schwellen-Ereignisse wie der Test-Alarm (#3441/#3462): je aktiver Regel bzw.
+    Alarm-Metrik eine Aenderung mit |neu - alt| = 1,2 x Schwelle, ohne Ampel-Art."""
+    from services.alert_test_service import AlertTestService
+
+    return AlertTestService("gate-3692", Settings().for_testing()).beispiel_aenderungen(
+        subscription, segment_id)
+
+
+def send_deviation_trip_schwelle_mail(settings: Settings, token: str, lang: str = "de") -> bool:
+    """#3692: Trip-Alarm mit einem Schwellen-Ereignis aus ``alert_rules`` (Einzel-Karte)."""
+    from app.loader import load_trip_from_dict
+
+    konfig = _dev_fixture("trip-schwelle")
+    trip = load_trip_from_dict({**konfig, "name": f"{konfig['name']} {token}"})
+    alt, neu = _dev_segment(_DEV_ALT), _dev_segment(_DEV_NEU)
+    changes = _schwellen_beispiele(trip, "1")
+    ns = NotificationService(settings, f"gate-3692-{token}", lang=lang)
+    result = ns.send_deviation_alert(trip, [neu], changes, {"email"}, anchor_weather=[alt],
+                                     test=True)
+    return bool(result.sent and "email" in result.sent_channels)
+
+
+def send_deviation_compare_schwelle_mail(settings: Settings, token: str, lang: str = "de") -> bool:
+    """#3692: Orts-Vergleich mit Schwellen-Ereignissen aus ``metric_alert_levels``."""
+    preset = _dev_fixture("vergleich-schwelle")
+    changes = _schwellen_beispiele(preset)
+    entities, anker = [], {}
+    for i, (lat, lon) in enumerate(((47.27, 11.39), (46.83, 12.77)), start=1):
+        name = f"GATE3692 {token} Ort {i}"
+        alt, neu = _dev_segment(_DEV_ALT), _dev_segment(_DEV_NEU)
+        entities.append((name, [_dev_punkt(name, neu, lat, lon)], changes))
+        anker[name] = _dev_punkt(name, alt, lat, lon)
+    ns = NotificationService(settings, f"gate-3692-{token}", lang=lang)
+    result = ns.send_multi_location_deviation_alert(
+        entities, {"email"}, anchor_points=anker, preset=preset, tz=VIENNA, test=True)
+    return bool(result.sent and "email" in result.sent_channels)
+
+
+def deviation_pruefaufruf(fall: str, token: str, lang: str) -> str:
+    """Fertiger Prueferaufruf (shlex-zerlegbar) mit Fixture als Soll; ``fall`` ist
+    ``trip``/``vergleich`` oder deren Schwellen-Variante ``*-schwelle`` (#3692)."""
+    import shlex
+
+    kontext = fall.split("-")[0]
+    return shlex.join(["uv", "run", "python3", DEVIATION_VALIDATOR,
+                       "--konfig", DEVIATION_FIXTURES[fall], "--kontext", kontext,
+                       "--subject-contains", token, "--lang", lang])
+
+
+def send_deviation_mails(settings: Settings, token: str, lang: str = "de") -> bool:
+    """Reihenfolge: Trip-Ampel, Vergleich-Ampel, Trip-Schwelle, Vergleich-Schwelle (#3692)."""
+    ok = True
+    for fall, senden in (("trip", send_deviation_trip_mail),
+                         ("vergleich", send_deviation_compare_mail),
+                         ("trip-schwelle", send_deviation_trip_schwelle_mail),
+                         ("vergleich-schwelle", send_deviation_compare_schwelle_mail)):
+        sent = senden(settings, token, lang)
+        print(f"(f) Abweichungs-Alarm {fall} gesendet: {sent}")
+        print(f"    Pruefaufruf: {deviation_pruefaufruf(fall, token, lang)}")
+        ok = ok and sent
+    return ok
+
+
 def _herkunfts_abbruch(lang: str, herkunft) -> str | None:
     """#2813: Meldung, wenn ``--lang en`` hier nie an ``+en@`` ankaeme, sonst None.
 
@@ -550,7 +766,9 @@ def main(argv: list[str] | None = None, herkunft=classify_origin) -> int:
     """``herkunft``: Klassifikation der Checkout-Wurzel (Test-Seam, #2813)."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--only", choices=["official", "briefing", "compare", "radar"], default=None,
+        "--only",
+        choices=["official", "briefing", "compare", "radar", "radar-compare", "deviation"],
+        default=None,
         help="Nur einen der Mail-Pfade senden (default: official/briefing/compare).",
     )
     parser.add_argument("--lang", choices=["de", "en"], default="de",
@@ -594,6 +812,12 @@ def main(argv: list[str] | None = None, herkunft=classify_origin) -> int:
         sent = send_radar_alert_mail(settings, token, lang)
         print(f"(d) Radar-Onset-Alarm gesendet: {sent}")
         ok = ok and sent
+    if "radar-compare" in targets:
+        sent = send_radar_compare_mails(settings, token, lang)
+        print(f"(e) Ortsvergleich-Radar-Alarm (1 Ort + 2 Orte) gesendet: {sent}")
+        ok = ok and sent
+    if "deviation" in targets:  # #3626: nur mit --only deviation, nie im Standardlauf
+        ok = send_deviation_mails(settings, token, lang) and ok
 
     print(f"An: {_empfaenger(lang)} -- Sprache: {lang} -- Token: {token}")
     return 0 if ok else 1

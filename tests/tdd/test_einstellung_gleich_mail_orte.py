@@ -183,20 +183,25 @@ def pruefe_vergleichsformen(mail, fmt: str) -> None:
 
 def _pruefe_formen_orte(mail, stelle: str, fmt: str, einfach: dict, lang: str) -> None:
     """#3260 S1e AC-2: Ausblick/Stundenverlauf je Ort und Metrik gegen ``SOLL``
-    (Formerkennung kennt die deutschen Wortstufen)."""
+    (DE und EN, HTML/Klartext/Kompakt; #3550). Kompakt zeigt keinen
+    Stundenverlauf (#722), daher nur der Ausblick gegen ``ascii``."""
     from tests.helpers.einstellung_gleich_mail_trip import erwartete_form
     from tests.tdd.test_3097_stundenverlauf_darstellung import html_stunden, klartext_stunden
     from tests.tdd.test_feat_3260_tabelle_form_je_stelle import (
         _aus_tabelle, _paare, _richtung_abtrennen, _stunden, orte_ausblick_html)
 
-    if lang != "de" or fmt not in ("html", "klartext"):
-        return
-    html, schl = fmt == "html", ("orte", stelle, "html" if fmt == "html" else "text")
+    aus = {"html": "html", "klartext": "text", "kompakt": "ascii"}[fmt]
+    html, schl = fmt == "html", ("orte", stelle, aus)
     if stelle == "hourly":
-        zellen = _stunden(html_stunden(mail.html) if html else klartext_stunden(mail.plain), html)
+        zellen = _stunden(html_stunden(mail.html, lang) if html
+                          else klartext_stunden(mail.plain, lang), html)
     else:
-        teile = ([_aus_tabelle(t) for t in orte_ausblick_html(mail.html)] if html
-                 else [_paare(p) for p in klartext_ausblick(mail.plain, lang).values()])
+        if html:
+            teile = [_aus_tabelle(t) for t in orte_ausblick_html(mail.html, lang)]
+        else:
+            paare = (kompakt_ausblick(_kompakt_text(mail), lang) if fmt == "kompakt"
+                     else klartext_ausblick(mail.plain, lang))
+            teile = [_paare(p) for p in paare.values()]
         zellen = {}
         for teil in teile:
             for mid, z in teil.items():
@@ -1286,3 +1291,112 @@ def test_e1_zwei_nutzer_je_eigenes_soll():
         pruefe_formen_genau(_e1_zellen(mail)["html"], soll[uid], uid)
     with pytest.raises(AssertionError, match="wind"):
         pruefe_formen_genau(_e1_zellen(mails["nutzer-b"])["html"], soll["nutzer-a"], "B gegen A")
+
+
+# --- #3550: Fuenf-Formen-Pruefung auch fuer EN, Kompakt und Stundenverlauf-Einfach ---
+
+#: Englische Einfach-Wortstufen, von Hand (ADR-0127 Nr. 5, kein Katalogimport).
+_EN_WORTSTUFEN = ("weak", "moderate", "strong", "very strong", "dry", "light", "heavy",
+                  "unlikely", "possible", "likely", "very likely", "overcast", "changeable",
+                  "fair", "sunny", "clear", "mostly clear", "partly cloudy", "mostly cloudy")
+#: Spec AC-4: Wind, Boeen, Niederschlag, Regenwahrscheinlichkeit im Stundenverlauf
+#: auf Einfach (Preset ac6_stundenverlauf, hourly_metrics in der Kopie erweitert).
+_3550_STUNDEN = ("wind", "gust", "precipitation", "rain_probability")
+_3550_HAND = {"html": "ampelpunkt", "klartext": "wort"}  # von Hand, Spec feat_3260_s1b Nr. 1
+
+
+@pytest.mark.parametrize("wort", _EN_WORTSTUFEN)
+def test_3550_en_wortstufe_ist_wort(wort):
+    """AC-1: jede englische Einfach-Wortstufe wird als Form ``wort`` erkannt."""
+    from tests.tdd.test_feat_3260_tabelle_form_je_stelle import form_von
+
+    assert form_von(wort) == "wort"
+
+
+def _3550_stunden_einfach(lang: str):
+    p = preset_dict("ac6_stundenverlauf")
+    p["display_config"]["hourly_metrics"] = [
+        "wind", "gust", "temperature", "precipitation", "rain_probability"]
+    p["display_config"]["hourly_metric_formats"] = {m: True for m in _3550_STUNDEN}
+    return sende_orte_mail(p, language=lang)
+
+
+def _3550_stundenzellen(mail, fmt: str, lang: str) -> dict:
+    from tests.tdd.test_3097_stundenverlauf_darstellung import html_stunden, klartext_stunden
+    from tests.tdd.test_feat_3260_tabelle_form_je_stelle import _stunden
+
+    html = fmt == "html"
+    return _stunden(html_stunden(mail.html, lang) if html else klartext_stunden(mail.plain, lang), html)
+
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+@pytest.mark.parametrize("fmt", ["html", "klartext"])
+def test_3550_stundenverlauf_einfach(fmt, lang):
+    """AC-4: Stundenverlauf auf Einfach -- Hand-Erwartung (HTML Ampelpunkt,
+    Klartext Wort) und volle Pruefung gegen ``SOLL``."""
+    from tests.tdd.test_feat_3260_tabelle_form_je_stelle import form_von
+
+    mail = _3550_stunden_einfach(lang)
+    zellen = _3550_stundenzellen(mail, fmt, lang)
+    for mid in _3550_STUNDEN:
+        assert zellen.get(mid), f"{lang}/{fmt}: Spalte {mid} fehlt im Stundenverlauf"
+        formen = {form_von(t, f) for t, f in zellen[mid]} - {None}
+        assert formen == {_3550_HAND[fmt]}, f"{lang}/{fmt} {mid}: {formen}"
+    pruefe_stundenverlauf(mail, fmt, lang)
+
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+@pytest.mark.parametrize("fmt", ["html", "klartext"])
+def test_3550_stundenverlauf_einfach_spalte_wirkt(fmt, lang, monkeypatch):
+    """AC-4 (Gegenprobe): verfaelschte Einfach-Spalte in ``SOLL[("orte","hourly",…)]``
+    macht die Pruefung rot -- die Spalte wird gegen eine echte Mail geprueft."""
+    from tests.tdd.test_feat_3260_tabelle_form_je_stelle import SOLL
+
+    mail = _3550_stunden_einfach(lang)
+    schl = ("orte", "hourly", "html" if fmt == "html" else "text")
+    monkeypatch.setitem(SOLL, schl, {**SOLL[schl], "gust": ("zahl", "zahl")})
+    with pytest.raises(AssertionError, match="gust"):
+        pruefe_stundenverlauf(mail, fmt, lang)
+
+
+def _3550_ausblick_einfach(lang: str, kompakt: bool = False):
+    p = preset_dict("ac6_stundenverlauf")
+    dc = p["display_config"]
+    dc["outlook_metrics"] = ["gust", "temperature", "precipitation", "wind", "rain_probability"]
+    dc["outlook_metric_formats"] = {m: True for m in AUSBLICK_EINFACH_FAEHIG}
+    if kompakt:
+        dc["email_format"] = "compact"
+    return sende_orte_mail(p, language=lang)
+
+
+@pytest.mark.parametrize("fmt", ["html", "klartext"])
+def test_3550_ausblick_en_einfach(fmt):
+    """AC-2: englische Mail, Ausblick auf Einfach -- Formpruefung gegen SOLL besteht."""
+    pruefe_ausblick(_3550_ausblick_einfach("en"), fmt, lang="en")
+
+
+@pytest.mark.parametrize("fmt", ["html", "klartext"])
+def test_3550_ausblick_en_pruefung_wirkt(fmt, monkeypatch):
+    """AC-2 (Gegenprobe): in EN greift die Formpruefung -- verfaelschtes SOLL -> rot."""
+    from tests.tdd.test_feat_3260_tabelle_form_je_stelle import SOLL
+
+    mail = _3550_ausblick_einfach("en")
+    schl = ("orte", "outlook", "html" if fmt == "html" else "text")
+    monkeypatch.setitem(SOLL, schl, {**SOLL[schl], "gust": ("zahl", "symbol")})
+    with pytest.raises(AssertionError, match="gust"):
+        pruefe_ausblick(mail, fmt, lang="en")
+
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+def test_3550_kompakt_ausblick_gegen_ascii(lang, monkeypatch):
+    """AC-3: Kompakt-Ausblick wird gegen ``SOLL[("orte","outlook","ascii")]`` geprueft
+    (gleich der Trip-ASCII-Zeile); verfaelscht -> rot."""
+    from tests.tdd.test_feat_3260_tabelle_form_je_stelle import SOLL
+
+    assert SOLL.get(("orte", "outlook", "ascii")) == SOLL[("trip", "outlook", "ascii")]
+    mail = _3550_ausblick_einfach(lang, kompakt=True)
+    pruefe_ausblick(mail, "kompakt", lang=lang)
+    schl = ("orte", "outlook", "ascii")
+    monkeypatch.setitem(SOLL, schl, {**SOLL[schl], "gust": ("zahl", "symbol")})
+    with pytest.raises(AssertionError, match="gust"):
+        pruefe_ausblick(mail, "kompakt", lang=lang)
