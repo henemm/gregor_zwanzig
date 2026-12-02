@@ -598,55 +598,60 @@
    "beleg": "#1996"
   },
   "f10_vergleich_flaechen/anlegen_orte.de.html": {
-   "sha256": "44dfa11b3311e0a154072e399c8d34aa4acf81d3b315d6062853079f1320aa5f",
-   "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3587",
-   "notiz": "Orte-Anlegen mit einem Ort: Schritt frei, Sperrtexte „einen Ort“, Zähler passt; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
+   "sha256": "bf97f4ce8105e0f00235ca852930fa334b9ca63c4bc60c49d2e1eb029f57c30c",
+   "art": "technisch",
+   "datum": "2026-12-02",
+   "beleg": "#3639",
+   "notiz": "Zusammenführung der PO-freigegebenen Fassungen #3587 (1 Ort) und #3639 (Bereichsname Orte) beim Einmischen von main; sichtbare Texte nur die freigegebenen Umbenennungen"
   },
   "f10_vergleich_flaechen/anlegen_orte.en.html": {
-   "sha256": "19b12bd0e03b252ede7e9b7531002c0a9deb9c3853f0b7f6b75bf98fc6ea18a5",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "1967427aa6e210f740aee565818dc9e0131d6102529ef4a4fd6ec25025cafea6",
+   "art": "technisch",
+   "datum": "2026-12-02",
+   "beleg": "#3639",
+   "notiz": "Zusammenführung der PO-freigegebenen Fassungen #3587 (1 Ort) und #3639 (Bereichsname Orte) beim Einmischen von main; sichtbare Texte nur die freigegebenen Umbenennungen"
   },
   "f10_vergleich_flaechen/anlegen_toast.de.html": {
-   "sha256": "991bfe746abf258d557fa6894337adc1fbd6f55c44aa3c880ef7b2a85a55bf2e",
-   "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3587",
-   "notiz": "Orte-Anlegen mit einem Ort: Schritt frei, Sperrtexte „einen Ort“, Zähler passt; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
+   "sha256": "e4e334533aa2d7ef53b068eaf7f7041f495dac6dd982295a4a3b8b2e15a7cba4",
+   "art": "technisch",
+   "datum": "2026-12-02",
+   "beleg": "#3639",
+   "notiz": "Zusammenführung der PO-freigegebenen Fassungen #3587 (1 Ort) und #3639 (Bereichsname Orte) beim Einmischen von main; sichtbare Texte nur die freigegebenen Umbenennungen"
   },
   "f10_vergleich_flaechen/anlegen_toast.en.html": {
-   "sha256": "48502642f065a1dc840c543c5a3041ffb6e2afd56d401d699ccf1f7d132d5d7c",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "ef2f31f6d376b99d11eacffe358b6c23bb34b06ee7f7844be7188e2c23abc9fd",
+   "art": "technisch",
+   "datum": "2026-12-02",
+   "beleg": "#3639",
+   "notiz": "Zusammenführung der PO-freigegebenen Fassungen #3587 (1 Ort) und #3639 (Bereichsname Orte) beim Einmischen von main; sichtbare Texte nur die freigegebenen Umbenennungen"
   },
   "f10_vergleich_flaechen/anlegen_vergleich.de.html": {
-   "sha256": "d4101a8effa1e885841ea3b52f62804be43494258475b099ac9bd31a4a5ca269",
-   "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3587",
-   "notiz": "Orte-Anlegen mit einem Ort: Schritt frei, Sperrtexte „einen Ort“, Zähler passt; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
+   "sha256": "b5b048ba7e8dc8ab2fcc2a4c695c5b09029ec787f482a9674111c5253eb7ab0a",
+   "art": "technisch",
+   "datum": "2026-12-02",
+   "beleg": "#3639",
+   "notiz": "Zusammenführung der PO-freigegebenen Fassungen #3587 (1 Ort) und #3639 (Bereichsname Orte) beim Einmischen von main; sichtbare Texte nur die freigegebenen Umbenennungen"
   },
   "f10_vergleich_flaechen/anlegen_vergleich.en.html": {
-   "sha256": "85fa4cc7abdb6ab9a6e9af9454a38ebc4d5e58f53a5546dbe2b95469152f7c8e",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "56051242f5eefd1436aae1287d845906c20946162cf6f0b944b8eb7813323239",
+   "art": "technisch",
+   "datum": "2026-12-02",
+   "beleg": "#3639",
+   "notiz": "Zusammenführung der PO-freigegebenen Fassungen #3587 (1 Ort) und #3639 (Bereichsname Orte) beim Einmischen von main; sichtbare Texte nur die freigegebenen Umbenennungen"
   },
   "f10_vergleich_flaechen/anlegen_weiter.de.html": {
-   "sha256": "dba2d48010486f41b0c792029b3b16577bc33c09a54855c955332a2e9ca3481d",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "dec8226a9f626f3fa3f8a0cc5475a4f2ea0929b082570184994ec56cca1d174a",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3639",
+   "notiz": "Bereichsname Orte in Menü, Liste, Archiv, Startseite, Anlegen; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
   },
   "f10_vergleich_flaechen/anlegen_weiter.en.html": {
-   "sha256": "25a17afe4c9ace42dcbd2c466a08585b0882cac3986aa0c5b172068514a6ed6a",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "63fd0e848949fdfe65b5be8fa057ed4cdf7c33a88c0d066a60f189aaa070a898",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3639",
+   "notiz": "Bereichsname Orte in Menü, Liste, Archiv, Startseite, Anlegen; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
   },
   "f10_vergleich_flaechen/bausteine.de.html": {
    "sha256": "01b2971f58b81146314febe421deada0500b8688c389ef69fc3260bacea3ebe1",
@@ -721,77 +726,88 @@
    "beleg": "#1996"
   },
   "f10_vergleich_flaechen/orte_schritt.de.html": {
-   "sha256": "da0080a9c07e11f4b31a0da3a77d8d29ad432bc3181cf81c36cab9808dcaa269",
-   "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3587",
-   "notiz": "Orte-Anlegen mit einem Ort: Schritt frei, Sperrtexte „einen Ort“, Zähler passt; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
+   "sha256": "39e46299b04cc66718132ca21982b4752ba19106621925c9361b7520d4d07826",
+   "art": "technisch",
+   "datum": "2026-12-02",
+   "beleg": "#3639",
+   "notiz": "Zusammenführung der PO-freigegebenen Fassungen #3587 (1 Ort) und #3639 (Bereichsname Orte) beim Einmischen von main; sichtbare Texte nur die freigegebenen Umbenennungen"
   },
   "f10_vergleich_flaechen/orte_schritt.en.html": {
-   "sha256": "775e6a5ed85a7ce80f581053bb4fb9d6bc99265914fb06743079d7d898821666",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "2e3b628481d25218ea639a26f295624a3c714e12c75f6c2a7bbdd127746b3d67",
+   "art": "technisch",
+   "datum": "2026-12-02",
+   "beleg": "#3639",
+   "notiz": "Zusammenführung der PO-freigegebenen Fassungen #3587 (1 Ort) und #3639 (Bereichsname Orte) beim Einmischen von main; sichtbare Texte nur die freigegebenen Umbenennungen"
   },
   "f3_home_listen/archiv.de.html": {
-   "sha256": "515452626d15d3b5be9494d4c0aa0aed6fbf87a9f8659b9c2e53667e067be03b",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "62eaddf5fd5cb8c14eef8625d11b0d1c988e083d7a81b4f823ed2cc84a75a34f",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3639",
+   "notiz": "Bereichsname Orte in Menü, Liste, Archiv, Startseite, Anlegen; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
   },
   "f3_home_listen/archiv.en.html": {
-   "sha256": "f7257b808b4fb613ea89a099dc6611e62e41a1e1d90ab262fbd8c69f97d062cb",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "cd401d5f58d9aac4472cb7765359e87911c8f3389297965faeb04e33f367592f",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3639",
+   "notiz": "Bereichsname Orte in Menü, Liste, Archiv, Startseite, Anlegen; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
   },
   "f3_home_listen/cockpit_planung.de.html": {
-   "sha256": "3a8d310140393c32200f53fb7c0d5c2ce5d926940192d1d6028d321b074a69cf",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "14a77aea017fc217685822bf07bd7da274722269f53778faf03877d1ef61ab50",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3639",
+   "notiz": "Bereichsname Orte in Menü, Liste, Archiv, Startseite, Anlegen; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
   },
   "f3_home_listen/cockpit_planung.en.html": {
-   "sha256": "2987179ac53d962caadea98723925b6f04f6f1b8113fb3c13911d51764d5a292",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "b857352d50a49f2e6de1063cee771e59c422274f29b8c9592208b867b78c2734",
+   "art": "technisch",
+   "datum": "2026-12-02",
+   "beleg": "#3639",
+   "notiz": "Zusammenführung der PO-freigegebenen Fassungen #3587 (1 Ort) und #3639 (Bereichsname Orte) beim Einmischen von main; sichtbare Texte nur die freigegebenen Umbenennungen"
   },
   "f3_home_listen/cockpit_trip.de.html": {
-   "sha256": "e854abe5924245f18b09af192d9f09539966eb499631528f60855d074ee48469",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "b38a28b1a6eb2e1ff281ab47f2267083622ac0d57d44dda0d4cc29b65fbf2a2f",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3639",
+   "notiz": "Bereichsname Orte in Menü, Liste, Archiv, Startseite, Anlegen; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
   },
   "f3_home_listen/cockpit_trip.en.html": {
-   "sha256": "17ce3a73d83efdf8d4d9bbe742b10f6368e5d3029e9514dd26c6f6228ff7c459",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "c27271e7bb78dd40be1048c086f3aaedaac021f63ed111bb6ad36af03a08bdb7",
+   "art": "technisch",
+   "datum": "2026-12-02",
+   "beleg": "#3639",
+   "notiz": "Zusammenführung der PO-freigegebenen Fassungen #3587 (1 Ort) und #3639 (Bereichsname Orte) beim Einmischen von main; sichtbare Texte nur die freigegebenen Umbenennungen"
   },
   "f3_home_listen/cockpit_vergleich.de.html": {
-   "sha256": "312db7ad28eefc5ee85aaaef6768cedd58aa4389bdd67e35bdeb8c18f5029ef5",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "398045b129962e30d68d79dbd6b5dba60e1af9d6fcd93d1bc229798258431366",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3639",
+   "notiz": "Bereichsname Orte in Menü, Liste, Archiv, Startseite, Anlegen; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
   },
   "f3_home_listen/cockpit_vergleich.en.html": {
-   "sha256": "4c96c30d2a2b26c8a6888c5a15157fd3ccc36bf568aad535d03a72f535602aa6",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "5217f68e60218ef330d57c00aff832b8109bd114ba4c57e298ebffe0edc8af34",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3639",
+   "notiz": "Bereichsname Orte in Menü, Liste, Archiv, Startseite, Anlegen; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
   },
   "f3_home_listen/compare_liste_leer.de.html": {
-   "sha256": "8f439b02498ff1c2102e197f8e88ef672f3e38bbf86c3e7a00ea2eb19568d5b3",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "38eab3450484abfb49bc66e0f9499932d9a80ff55b4e41657490b00005b3f1b0",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3639",
+   "notiz": "Bereichsname Orte in Menü, Liste, Archiv, Startseite, Anlegen; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
   },
   "f3_home_listen/compare_liste_leer.en.html": {
-   "sha256": "a05d054bd8fecc883a576a94919a0461b9746159d605b34144bef42a710e660c",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "b8a56a39059bb4a94af2d1117533cdf2dabb8abe082edadb43c8ab03208b6e64",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3639",
+   "notiz": "Bereichsname Orte in Menü, Liste, Archiv, Startseite, Anlegen; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
   },
   "f3_home_listen/orte_liste.de.html": {
    "sha256": "b8d84ebd8b0c313f38605f5757f7f09a7da024903d0d8312124fa43d1592b353",
@@ -842,16 +858,18 @@
    "beleg": "#1996"
   },
   "f4_konto_admin_nav/navigation.de.html": {
-   "sha256": "a78c921431a139a515e123cc08911386fea08c72c156672073e77d3880ca25b0",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "1eb56921d3c592cbacea298dc377e15f81c10abf72fde2250a28999beed2563b",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3639",
+   "notiz": "Bereichsname Orte in Menü, Liste, Archiv, Startseite, Anlegen; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
   },
   "f4_konto_admin_nav/navigation.en.html": {
-   "sha256": "17adc6be8c9e94423a432eb44e19269ea3ea613f002135f8e685065a5e96656f",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "a97d139755f7e276211dccca34eb2888db0a28dccbd555f8a4dfda55a5faf4dc",
+   "art": "technisch",
+   "datum": "2026-12-02",
+   "beleg": "#3639",
+   "notiz": "Zusammenführung der PO-freigegebenen Fassungen #3587 (1 Ort) und #3639 (Bereichsname Orte) beim Einmischen von main; sichtbare Texte nur die freigegebenen Umbenennungen"
   },
   "f6_versand_tab/funktionen.de.txt": {
    "sha256": "bc9b120983f6048410d1b3e0db9273f3fb86902a0c0892b2738b1573a4caedf4",
@@ -1070,17 +1088,18 @@
    "beleg": "#1996"
   },
   "f9_trip_flaechen/funktionen.de.txt": {
-   "sha256": "6707a556615359bed3f18de37e5848f11148f02afae99d99932a9c2c6bccb5c4",
-   "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3587",
-   "notiz": "Orte-Anlegen mit einem Ort: Schritt frei, Sperrtexte „einen Ort“, Zähler passt; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
+   "sha256": "ff4bdfac937c85df5f04cdaaa3211e1aa28f92974fb710ea40a59f2fe5975398",
+   "art": "technisch",
+   "datum": "2026-12-02",
+   "beleg": "#3639",
+   "notiz": "Zusammenführung der PO-freigegebenen Fassungen #3587 (1 Ort) und #3639 (Bereichsname Orte) beim Einmischen von main; sichtbare Texte nur die freigegebenen Umbenennungen"
   },
   "f9_trip_flaechen/funktionen.en.txt": {
-   "sha256": "d7937c23718a65b694a80658736cf7d300534f3aa0068a5f2bbc27c2fee6c11d",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "9721643e9881f9bd832cb81f9e7f5e9923eaba4733d13a2a1ca6da6aa175e54f",
+   "art": "technisch",
+   "datum": "2026-12-02",
+   "beleg": "#3639",
+   "notiz": "Zusammenführung der PO-freigegebenen Fassungen #3587 (1 Ort) und #3639 (Bereichsname Orte) beim Einmischen von main; sichtbare Texte nur die freigegebenen Umbenennungen"
   },
   "f9_trip_flaechen/historie.de.html": {
    "sha256": "56f1f04b172451a63df2912d0136542032d398a10b2ed90a0828d3a2a94cb3de",

@@ -72,7 +72,7 @@ test.describe('Issue #609 — SMS-Profilfeld + Kanalauswahl', () => {
 		);
 		// Versuch: Wizard navigieren falls noetig
 		const newCompareBtn = page.locator(
-			'a[href="/compare/new"], button:has-text("Neuer Vergleich")'
+			'a[href="/compare/new"], button:has-text("Neues Orte-Abo")'
 		);
 		if (await newCompareBtn.count()) {
 			await newCompareBtn.first().click();

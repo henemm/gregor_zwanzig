@@ -103,11 +103,11 @@ describe('AC-17: Onboarding-Texte im Katalog', () => {
 			assert.match(t, re, `onboarding.willkommen.text nennt ${re} nicht: "${t}"`);
 		}
 	});
-	test('Pflichtpunkt nennt „Trip" und „Ortsvergleich"; Willkommen-Links nennen Trip bzw. Vergleich', () => {
+	test('Pflichtpunkt nennt „Trip" und „Ortsvergleich"; Willkommen-Links nennen Trip bzw. Orte-Abo (#3639)', () => {
 		assert.match(katalog['onboarding.checkliste.trip_oder_vergleich'] ?? '', /\bTrip\b/);
 		assert.match(katalog['onboarding.checkliste.trip_oder_vergleich'] ?? '', /Ortsvergleich/);
 		assert.match(katalog['onboarding.willkommen.neuer_trip'] ?? '', /\bTrip\b/);
-		assert.match(katalog['onboarding.willkommen.neuer_vergleich'] ?? '', /Vergleich/);
+		assert.match(katalog['onboarding.willkommen.neuer_vergleich'] ?? '', /Orte-Abo/);
 	});
 	test('Testmail-Texte nennen die Testmail; Telegram-Punkt nennt Telegram', () => {
 		for (const k of ['onboarding.willkommen.testmail', 'onboarding.checkliste.testmail_gesendet', 'onboarding.checkliste.testmail_senden']) {
