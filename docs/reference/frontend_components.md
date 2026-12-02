@@ -774,6 +774,11 @@ Im Ort-/Vergleichs-Kontext (`vergleich`) werden nur Metriken des Vergleichs-Kata
 keine trip-exklusiven Gehzeit- und Nacht-Größen. Im Trip-Kontext (`route`) bleibt es bei allen zentralen
 Metriken. Die bestehende Auswahl wird nie verändert, nur das Angebot. Spec:
 `docs/specs/modules/fix_2944_orts_nicht_im_briefing.md`.
+„−" an einer Eltern-Metrik (Temperatur, Gefühlte Temperatur) im Trip-Kontext (Fix #3363, 2026-12-02): `ohneMetrik`
+in `shared/wetter-tab/wetterZustand.ts` nimmt die abgeleiteten Kinder (Nacht-Tiefst, Tagestief, Tageshoch) mit, sofern
+sie lückenlos direkt hinter dem Elter stehen. Einzeln vorher entfernte Kinder bleiben in ihrem Zustand. Im
+Orts-Vergleich (`vergleich`) entfernt „−" nur die eine Größe. Die Mail-Seite (`mail_validators.md`, Haken-Erbe) ist davon nicht betroffen.
+Spec: `docs/specs/bugfix/bug_3363_abgeleitete_mit_abwaehlen.md`.
 
 ---
 
