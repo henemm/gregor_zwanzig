@@ -1539,6 +1539,42 @@ def lookup_user_by_email(email: str, data_dir: str | None = None) -> str | None:
     return None
 
 
+def _normalize_sms_number(number: object) -> str:
+    """Nur Ziffern, fuehrendes ``00`` entfernt (Go ``NormalizePremiumSmsNumber``)."""
+    digits = re.sub(r"\D", "", str(number or ""))
+    return digits[2:] if digits.startswith("00") else digits
+
+
+def lookup_user_by_verified_sms_number(
+    number: str, data_dir: str | None = None,
+) -> tuple[str, str | None]:
+    """Konto zur bestaetigten Handynummer (Issue #3652, ADR-0116).
+
+    Zaehlt nur ``sms_verified_number == sms_to`` im SMS-Tarif (standard/
+    premium). Ergebnis: ``("eindeutig", uid)``, ``("mehrdeutig", None)`` bei
+    mehr als einem Konto (fail-closed) oder ``("keiner", None)``.
+    """
+    key = _normalize_sms_number(number)
+    if not key:
+        return "keiner", None
+    root = Path(data_dir) if data_dir is not None else get_data_root()
+    treffer: list[str] = []
+    for uid in list_all_user_ids(str(root)):
+        try:
+            profile = json.loads((root / "users" / uid / "user.json").read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if (not isinstance(profile, dict) or profile.get("disabled") is True
+                or profile.get("tier") not in ("standard", "premium")):
+            continue
+        verified = profile.get("sms_verified_number")
+        if verified and verified == profile.get("sms_to") and _normalize_sms_number(verified) == key:
+            treffer.append(uid)
+    if len(treffer) > 1:
+        return "mehrdeutig", None
+    return ("eindeutig", treffer[0]) if treffer else ("keiner", None)
+
+
 def lookup_user_by_telegram_chat_id(chat_id: str, data_dir: str | None = None) -> str | None:
     """Find user_id whose telegram_chat_id matches the given chat_id (int/str-tolerant).
 

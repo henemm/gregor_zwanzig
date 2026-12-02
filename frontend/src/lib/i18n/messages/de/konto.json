@@ -116,6 +116,7 @@
 	"konto.menge.von": "{anzahl} von {grenze}",
 	"konto.kontingent.titel": "SMS-Kontingent (heute)",
 	"konto.kontingent.antworten_zeile": "Premium-SMS-Antworten auf Befehle",
+	"konto.kontingent.sms_antworten_zeile": "SMS-Antworten auf Befehle",
 	"konto.kontingent.davon": "davon max. {briefings} Briefings, {reserve} Alarm-Reserve",
 	"konto.benachrichtigung.titel": "Benachrichtigungen",
 	"konto.benachrichtigung.keine": "Keine Benachrichtigungen konfiguriert — {link}",

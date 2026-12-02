@@ -70,6 +70,13 @@ paths = ['''(^|/)internal/handler/testdata/seven_sms_mo\.json$''']
 regexes = ['''^test-signing-key-nicht-produktiv-2439$''']
 
 [[allowlists]]
+description = "SMS-Befehlseingang-Test (#3652): Schluessel fuer den lokalen seven.io-Stub, kein echter Schluessel"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(^|/)tests/unit/test_3652_sms_befehlseingang\.py$''']
+regexes = ['''^stub-key-3652$''']
+
+[[allowlists]]
 description = "E2E-Spec: Platzhalter-Token in einer URL"
 targetRules = ["generic-api-key"]
 condition = "AND"

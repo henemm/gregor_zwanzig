@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Pill } from '$lib/components/atoms';
 	import type { Stage } from '$lib/types';
-	import { riskToPill } from '$lib/utils/stageRisk';
+	import { riskToPill, type StageRisk } from '$lib/utils/stageRisk';
 	import { locale } from '$lib/i18n';
 
 	interface Props {
@@ -9,7 +9,7 @@
 		index: number;
 		active?: boolean;
 		onclick?: () => void;
-		risk?: 'green' | 'yellow' | 'red' | null;
+		risk?: StageRisk;
 	}
 	let { stage, index, active = false, onclick, risk }: Props = $props();
 
