@@ -380,6 +380,7 @@ const NEU_IN_FOLGEPAKETEN = [
 	'bausteine.risiko.rot',
 	'bausteine.risiko.gelb',
 	'bausteine.risiko.gruen',
+	'bausteine.risiko.orange', // #3260 B1: vierte Stufe „Kritisch“
 	'fehler.verbindung.zeitlimit',
 	'fehler.verbindung.schreiben_offline',
 	'fehler.sitzung.abgelaufen',
