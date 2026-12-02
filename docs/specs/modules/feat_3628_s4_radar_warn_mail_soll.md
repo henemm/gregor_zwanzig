@@ -46,7 +46,7 @@ Der Radar-Prüfer und der Warn-Mail-Prüfer prüfen heute nur die Struktur der e
 | `scripts/send_gate_test_mails.py` | MODIFY | Fälle `radar`, `radar-compare`, `official` aus der Fixture über den echten Pfad; neuer Fall `official-compare`; Ausgabe des fertigen Prüfaufrufs |
 | `tests/fixtures/alarm_soll/trip.json` | CREATE | `name`, `alert_cooldown_minutes: 90` |
 | `tests/fixtures/alarm_soll/vergleich.json` | CREATE | `name`, `alert_cooldown_minutes: 120`, `location_ids`, `locations: [{id, name}]` |
-| `tests/tdd/test_radar_warn_mail_einstellungs_abgleich.py` | CREATE | Prüfer gegen echt gerenderte Mails aus der Fixture, positiv und Verfälschungen, DE und EN |
+| `tests/tdd/test_issue_3628_radar_warn_mail_soll.py` | CREATE | Prüfer gegen echt gerenderte Mails aus der Fixture, positiv und Verfälschungen, DE und EN |
 | `tests/tdd/test_alarm_gate_abweichungs_nachweis.py` | MODIFY | Radar- und Warn-Nachweise in den Gate-Läufen tragen `einstellung_geprueft: true`; neue Gate-Fälle ohne/mit `false` |
 | `tests/tdd/test_issue_830_radar_alert_validator.py` | MODIFY | #3716: beide Testmails (Zeilen ca. 194–268) erhalten `X-GZ-Lang: de` |
 | `.claude/commands/e2e-verify.md` | MODIFY | Zeilen ca. 194/196: Prüfaufruf mit `--konfig`/`--kontext` (Ausgabe des Skripts) |
@@ -167,5 +167,4 @@ Alle Mails DE und EN; Adversary mit Mutations-Gegenprobe (z. B. Dauer-Vergleich 
 
 ## Changelog
 
-- 2026-12-02: Testdatei umbenannt (Testnamen-Regel #1196, keine Issue-Nummer im Dateinamen).
 - 2026-12-02: Initial spec created (Workflow feat-3628-radar-warn-mail-soll, Issues #3628 und #3716, Epic #3585).
