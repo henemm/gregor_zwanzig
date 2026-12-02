@@ -4,14 +4,14 @@ GR221 Tag1
 11.07.2026
 
 == Metriken-Ueberblick ==
-  18-19C - Max 16:00
-  gef. 11.8-12.8C - Max 16:00
+  16-19C - Max 16:00
+  gef. 10.4-12.8C - Max 16:00
   Wind max 19 km/h (16:00)
   ! Boeen >30 km/h ab 04:00 - max 44 (16:00)
   kein Regen
   kein Gewitter
-  50% bewoelkt - Max 11:00
-  Sonne 3.0h
+  50% bewoelkt - Max 04:00
+  Sonne 6.5h
 
 ----------------------------------------
 Erstellt: 2026-04-28 12:00 UTC

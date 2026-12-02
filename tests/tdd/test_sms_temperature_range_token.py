@@ -105,7 +105,9 @@ class TestAC2NegativeRange:
     Minuszeichen bleibt Vorzeichen, ``/`` bleibt der einzige Trenner."""
 
     def test_negative_values_keep_sign_and_separator_apart(self):
-        sms = F.sms(*_TEMP_BOTH,
+        # #3091: das Tagesfenster schliesst das Ziel nach der Ankunft ein; ohne
+        # Nachtdaten testet dies allein die Token-FORM der Etappenwerte.
+        sms = F.sms(*_TEMP_BOTH, with_night_weather=False,
                     segments=[F.segment(temp_min=-12.0, temp_max=-4.0)])
 
         # Issue #2792 S1c-4b (AC-1, §5): beide Haelften sind bei „allgemein"
@@ -184,7 +186,8 @@ class TestAC6MaxHalfMissing:
     Then enthaelt sie ``D13/-``."""
 
     def test_missing_max_half_renders_as_dash(self):
-        sms = F.sms(*_TEMP_BOTH,
+        # #3091: ohne Nachtdaten (Ziel-Stunden brachten sonst eigene Werte ein).
+        sms = F.sms(*_TEMP_BOTH, with_night_weather=False,
                     segments=[F.segment(hourly_temps=False, temp_max=None)])
 
         assert "D13/-" in F.tokens(sms), (
@@ -200,7 +203,7 @@ class TestAC7BothHalvesGap:
 
     def test_data_gap_marks_both_halves_unknown(self):
         sms = F.sms(
-            *_TEMP_BOTH, has_gap=True,
+            *_TEMP_BOTH, has_gap=True, with_night_weather=False,
             segments=[F.segment(hourly_temps=False, temp_min=None, temp_max=None)],
         )
 
@@ -220,7 +223,7 @@ class TestAC8BothHalvesEmpty:
 
     def test_no_values_without_gap_render_double_dash(self):
         sms = F.sms(
-            *_TEMP_BOTH,
+            *_TEMP_BOTH, with_night_weather=False,
             segments=[F.segment(hourly_temps=False, temp_min=None, temp_max=None)],
         )
 

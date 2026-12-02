@@ -83,14 +83,12 @@ def test_ac1_vorbedingung_stage_aggregat_und_gehzeit_fenster_divergieren():
     ``hiking_field_min_max()`` liefert ``22.0`` (das Gehzeit-Fenster
     schliesst die Ankunftsstunde beim LETZTEN Segment INKLUSIVE ein --
     genau dort liegt mit 22.0 C die waermste Stunde des Tages)."""
-    from output.renderers.day_window import (
-        collect_hiking_window_points, hiking_field_min_max,
-    )
+    from output.renderers.day_window import build_day_window_points, hiking_field_min_max
     from services.weather_metrics import aggregate_stage
 
     segments = F.CONSTELLATIONS_BY_NAME["extremwert_an_der_ankunftsstunde"].segments()
     agg = aggregate_stage(segments)
-    hiking = hiking_field_min_max(collect_hiking_window_points(segments), "t2m_c")
+    hiking = hiking_field_min_max(build_day_window_points(segments, None, F.TZ), "t2m_c")
 
     assert agg.temp_max_c == 15.0, (
         f"Vorbedingung verletzt: Etappenaggregat-Hoch ist {agg.temp_max_c}, "

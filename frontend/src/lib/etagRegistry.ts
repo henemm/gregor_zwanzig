@@ -194,6 +194,30 @@ export function clearEtagRegistry(): void {
 	konflikte.clear();
 }
 
+/** #3381: true, solange auf diese Trip ein Schreibvorgang unterwegs oder eingereiht ist. */
+export function hatOffeneSchreibvorgaenge(tripId: string): boolean {
+	return writeQueues.has(tripId);
+}
+
+/**
+ * #3381: der Verlassen-Flush startet sofort (wartet nicht), aber jeder DANACH
+ * eingereihte Schreibvorgang wartet auf sein Ende — und liest dann den Stempel,
+ * den der Flush hinterlassen hat. Sonst traegt er den ueberholten Stempel und
+ * bekommt 412.
+ */
+export function haengeBarriereAn(tripId: string, vorgang: Promise<unknown>): void {
+	const ende = vorgang.then(
+		() => undefined,
+		() => undefined
+	);
+	const previous = writeQueues.get(tripId) ?? Promise.resolve();
+	const tail = previous.then(() => ende);
+	writeQueues.set(tripId, tail);
+	void tail.then(() => {
+		if (writeQueues.get(tripId) === tail) writeQueues.delete(tripId);
+	});
+}
+
 /**
  * Reiht einen Schreibvorgang hinter jeden bereits laufenden Schreibvorgang auf
  * DIESELBE Trip ein — unabhaengig davon, welche Komponente ihn ausgeloest hat.
@@ -217,4 +241,16 @@ export function enqueueTripWrite<T>(tripId: string, fn: () => Promise<T>): Promi
 		if (writeQueues.get(tripId) === tail) writeQueues.delete(tripId);
 	});
 	return run;
+}
+
+/** Platzhalter, der nie zu einem Server-Stand passt: ein Schreibvorgang damit bekommt 412 (F502). */
+export const KEIN_STEMPEL_PLATZHALTER = '"gz-kein-stempel-vor-dem-holen"';
+
+/**
+ * #3378: legt den Stempel von VOR einem gescheiterten Nachladen zurueck. Der Stempel, den ein
+ * halb gelesener GET (200 mit ETag, Rumpf abgebrochen) hinterlaesst, gehoert zu Daten, die der
+ * Reiter nie gesehen hat. Gab es vorher keinen, gilt der Platzhalter (nie ohne If-Match senden).
+ */
+export function legeStempelZurueck(tripId: string, stempelVorGet: string | undefined): void {
+	setKnownEtag(tripId, stempelVorGet ?? KEIN_STEMPEL_PLATZHALTER);
 }

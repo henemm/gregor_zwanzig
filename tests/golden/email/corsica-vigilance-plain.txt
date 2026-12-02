@@ -6,21 +6,29 @@ Corsica E5
 ━━ Amtliche Warnungen ━━
   ⚠️ Amtliche Warnung: Extreme Hitze (Sa 11.07. · 12:00–20:00)
 
-Corsica E5: 18–20°C, gef. 12–13°C, ⛅, mäßiger Regen max 12:00, mäßiger Wind 20 km/h, Böen bis 85 km/h ab 12:00, Gewitter hoch 4:00–18:00
+Corsica E5: 16–20°C, gef. 10–13°C, ⛅, mäßiger Regen max 12:00, mäßiger Wind 20 km/h, Böen bis 85 km/h ab 12:00, Gewitter hoch 4:00–18:00
 
 ━━ Metriken-Überblick ━━
-  18–20°C · Max 17:00
-  gef. 12.0–13.0°C · Max 17:00
+  16–20°C · Max 17:00
+  gef. 10.4–13.0°C · Max 17:00
   Wind max 19 km/h (17:00)
   Böen >30 km/h ab 04:00 · max 85 (12:00)
   Regen ab 12:00 · 8 mm
   Gewitter hoch ab 04:00 · stärkste 04:00
-  50% bewölkt · Max 12:00
-  Sonne 3.0h
+  50% bewölkt · Max 04:00
+  Sonne 7.0h
 
 ━━ Segment 1: km 0.0–0.0 | 12:00–17:00 | ↑400m → 1200m ━━
   Zeit   Temp   Feels   Wind    Gust         Rain      Thdr   SnowL   Cloud   Sun 
   -----  -----  ------  ------  -----------  --------  -----  ------  ------  ----
+  04     15.6   10.4    mäßig   stark        trocken   hoch   –       ⛅       –   
+  05     15.9   10.6    mäßig   stark        trocken   hoch   –       ⛅       –   
+  06     16.2   10.8    mäßig   stark        trocken   hoch   –       ⛅       –   
+  07     16.5   11.0    mäßig   stark        trocken   hoch   –       ⛅       –   
+  08     16.8   11.2    mäßig   stark        trocken   hoch   –       ⛅       –   
+  09     17.1   11.4    mäßig   stark        trocken   hoch   –       ⛅       –   
+  10     17.4   11.6    mäßig   stark        trocken   hoch   –       ⛅       –   
+  11     17.7   11.8    mäßig   stark        trocken   hoch   –       ⛅       –   
   12     18.0   12.0    mäßig   sehr stark   mäßig     hoch   –       ⛅       –   
   13     18.3   12.2    mäßig   sehr stark   trocken   hoch   –       ⛅       –   
   14     18.6   12.4    mäßig   sehr stark   trocken   hoch   –       ⛅       –   
