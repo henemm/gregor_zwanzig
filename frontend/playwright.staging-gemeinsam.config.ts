@@ -6,6 +6,8 @@ import { ausUmgebung } from './e2e/stagingZugang';
 // Rate-Limit-Bucket #703), storageState staging-1895.json fuer alle Projekte.
 // workers 1: 2213 und 1393 legen Trips unter demselben Konto an und raeumen sie
 // wieder ab; das darf nicht parallel zu 1895 laufen.
+// #2935: Projekt 2935 legt Trip, Ort und Orts-Briefing unter demselben Konto an
+// und raeumt sie im finally wieder ab (seriell wie 2213/1393).
 // Staging steht hinter nginx-Basic-Auth (Validator-Creds).
 const user = ausUmgebung('GZ_VALIDATOR_USER', 'E2E_USER');
 const pass = ausUmgebung('GZ_VALIDATOR_PASS', 'E2E_PASS');
@@ -52,6 +54,13 @@ export default defineConfig({
 				actionTimeout: 15_000,
 				screenshot: 'only-on-failure',
 			},
+		},
+		{
+			name: '2935',
+			testMatch: /amtliche-warnungen-neuanlage-2935\.staging\.spec\.ts/,
+			timeout: 90_000,
+			dependencies: ['setup'],
+			use: { storageState, actionTimeout: 15_000, screenshot: 'only-on-failure' },
 		},
 	],
 });
