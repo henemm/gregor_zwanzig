@@ -99,7 +99,7 @@ def _lang_daten() -> dict:
     """Ueberlange SMS-Liste (26 Zeilen, Grundauswahl erweitert, Vorbild #3100
     AC-4). Mit einer amtlichen Warnung (``warnung=1``) liefert der echte
     Renderer eine SMS ueber 153 Zeichen und eine davon abweichende
-    Premium-Neukuerzung auf genau 153. Der Marker ``_lang`` wird vor dem
+    Premium-Neukuerzung auf <= 153. Der Marker ``_lang`` wird vor dem
     Rendern/Speichern entfernt (nicht Teil der Konfig)."""
     from tests.tdd.test_3100_premium_sms_fallliste import LANGE_LISTE
 
@@ -266,7 +266,9 @@ def test_ac6_premium_neukuerzung_auf_153_besteht(tmp_path):
     gleiche Auswahl und Folge als Anfangsstueck, Warnblock bleibt) -> Exit 0."""
     data = _lang_daten()
     sms, premium = _texte(data, warnung=1)
-    assert len(sms) > 153 == len(premium) and premium != sms, f"Vorbedingung {sms!r} {premium!r}"
+    # Zeilen derselben Gruppe (TH:/TH+:) fallen gemeinsam (dto.py), daher liegt die
+    # Neukuerzung je nach Fensterwahl bei <= 153, nicht zwingend genau darauf (#3091).
+    assert len(sms) > 153 >= len(premium) and premium != sms, f"Vorbedingung {sms!r} {premium!r}"
     _bestanden(_pruefe(tmp_path, "premium_sms", data, premium, sms_text=sms), premium)
 
 

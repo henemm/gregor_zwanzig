@@ -10,6 +10,8 @@ workflow: fix-2422-s6-register
 issues: ["#2422", "#2429"]
 ---
 
+> **Nachtrag #3091 (2026-11-30):** `collect_hiking_window_points()` ist entfernt; die Gehzeit-Fensterung ist durch das Tagesfenster abgelöst (`day_window.build_day_window_points` für Überblickswerte, `segment_window_points` für Stundenzeilen; PO-Entscheidung 2026-11-30, ADR-0035-Nachtrag, Spec `feat_3091_tagesfenster_fuer_alles.md`). Aussagen zur Gehzeit unten beschreiben den abgelösten Stand.
+
 # Fix #2422 (Scheibe S6): Ausnahme-Register „Einstellung ≠ Auslieferung" leeren (B1, B2, B3, B5)
 
 > **Teilweise abgelöst durch S6b** (`fix_2422_s6b_cape_aus_roh_einfach`, 2026-10-01): AC-6 und die cape-Teile von AC-7/AC-8 gelten nicht mehr; `cape` ist aus `SMS_FORMAT_MODE_METRIC_IDS` gestrichen.

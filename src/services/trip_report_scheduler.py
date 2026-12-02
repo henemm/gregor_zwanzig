@@ -1838,6 +1838,8 @@ class TripReportSchedulerService:
         # 3. Fetch weather for each segment
         uhr.wechsel("zieltag")
         segment_weather = aufbau.trip_wetter_laden(self, weather_segments)
+        if on_demand and report_type == "morning":
+            segment_weather = self._ab_jetzt_beschneiden(segment_weather, now_utc)
         # Issue #2961 (ADR-0117 Nachtrag): Handversand/Befehl am erschoepften
         # Tageskontingent -- kein Teil-Briefing, auch kein Ausfall-Hinweis.
         # Ohne manuellen Kontext (Zeitplan-Versand) immer False.
@@ -2666,6 +2668,34 @@ class TripReportSchedulerService:
                 result.append(dataclasses.replace(seg, start_time=now_utc))
             else:
                 result.append(seg)
+        return result
+
+    @staticmethod
+    def _ab_jetzt_beschneiden(segment_weather: list, now_utc: datetime) -> list:
+        """Stundenpunkte des angebrochenen ("heute"-geklemmten) Etappenteils ab
+        der aktuellen Stunde (Issue #2417 AC-31, #3091).
+
+        Seit #3091 beginnt der erste Etappenteil am Tagesfenster-Start
+        (``day_window.segment_window_points``) und ignoriert den von
+        ``_clamp_segments_to_now`` auf "jetzt" gesetzten Start -- die volle
+        Tages-Zeitreihe enthielte wieder vergangene Stunden. Darum werden die
+        Punkte VOR der aktuellen Stunde aus einer KOPIE der Zeitreihe entfernt
+        (der geteilte Cache bleibt unberuehrt). Nur der geklemmte Teil
+        (``start_time == now_utc``) ist betroffen.
+        """
+        from utils.timezone import to_utc
+
+        grenze = to_utc(now_utc).replace(minute=0, second=0, microsecond=0)
+        result = []
+        for sw in segment_weather:
+            ts = sw.timeseries
+            if sw.has_error or ts is None or sw.segment.start_time != now_utc:
+                result.append(sw)
+                continue
+            kopie = dataclasses.replace(
+                ts, data=[dp for dp in ts.data if to_utc(dp.ts) >= grenze],
+            )
+            result.append(dataclasses.replace(sw, timeseries=kopie))
         return result
 
     @staticmethod

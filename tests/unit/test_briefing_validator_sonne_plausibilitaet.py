@@ -168,3 +168,130 @@ def test_mehrsegment_etappe_echte_verletzung_faellt_weiter_auf():
     v = _load_validator()
     errors = v._check_metric_plausibility(_mehrsegment_mail(120))
     assert len(errors) == 1 and "Sonne" in errors[0]
+
+
+# --- #3091 F002: Pille liest das Tagesfenster, Tabellen nur den Etappenteil ---
+
+def _zwei_zeilen():
+    return _tbl([("09:00", "2.3 h"), ("10:00", "2.3 h")])  # 276 min, 2 Zeilen
+
+
+def test_fenster_pille_gleich_summe_plus_restfenster_besteht():
+    """Fenster 5 h, 2 Tabellenzeilen: Rest 3 h = 180 min. Summe 276 + 180 = 456
+    besteht; Summe selbst (Rest ohne Sonne) besteht ebenso."""
+    v = _load_validator()
+    assert v._check_metric_plausibility(_mail(456, [_zwei_zeilen()]), "de", 5) == []
+    assert v._check_metric_plausibility(_mail(276, [_zwei_zeilen()]), "de", 5) == []
+
+
+def test_fenster_pille_ueber_summe_plus_rest_scheitert():
+    """Summe + Restfenster + 10 min scheitert (Mutation rest_min=100000 wird rot)."""
+    v = _load_validator()
+    errors = v._check_metric_plausibility(_mail(466, [_zwei_zeilen()]), "de", 5)
+    assert len(errors) == 1 and "Sonne" in errors[0]
+
+
+def test_fenster_pille_unter_summe_scheitert():
+    """Die Tabelle ist Teilmenge des Fensters: Pille < Summe ist immer ein Fehler."""
+    v = _load_validator()
+    errors = v._check_metric_plausibility(_mail(240, [_zwei_zeilen()]), "de", 5)
+    assert len(errors) == 1 and "Sonne" in errors[0]
+
+
+def test_fenster_ohne_angabe_bleibt_streng():
+    """Ohne Fensterstunden (CLI ohne --konfig): Pille 456 vs Tabelle 276 scheitert."""
+    v = _load_validator()
+    errors = v._check_metric_plausibility(_mail(456, [_zwei_zeilen()]))
+    assert len(errors) == 1 and "Sonne" in errors[0]
+
+
+def _full_briefing(pill_min: int):
+    """Echte Trip-Briefing-MIME (full, de) mit Sonne-Pille und EINER
+    responsiven Stundentabelle (2 Zeilen, 276 min), wie sie IMAP liefert."""
+    import email
+    from email.message import EmailMessage
+
+    html = (
+        "<div>Tag 3 - GR20</div>"
+        f"<span>Sonne {pill_min / 60:.1f}h</span>"
+        + _zwei_zeilen().replace("<table>", '<table data-table="resp">')
+        + "<div>05 · Ausblick</div><div>Nächste Etappen</div>"
+        "<table><tr><td>Mi · Etappe 4</td></tr>"
+        "<tr><td>12–18°C</td><td>2mm</td><td>15 km/h</td></tr></table>"
+    )
+    msg = EmailMessage()
+    msg["Subject"] = "GR20 - Evening Report"
+    msg["From"] = "gregor_zwanzig@henemm.com"
+    msg["To"] = "gregor-test@henemm.com"
+    msg["X-GZ-Mail-Type"] = "trip-briefing"
+    msg["X-GZ-Format"] = "full"
+    msg["X-GZ-Lang"] = "de"
+    msg.set_content("GR20 Evening Report\nTag 3")
+    msg.add_alternative(html, subtype="html")
+    return email.message_from_bytes(msg.as_bytes())
+
+
+def test_validate_message_ohne_konfig_ist_sonne_streng():
+    """#3091 F-R4-1: der echte Einstieg validate_message OHNE soll/--konfig
+    (CLI-Pfad) prueft die Sonne streng: Pille 456 vs Tabelle 276 scheitert
+    (Mutation 'stunden = None -> 24' im else-Zweig wird rot)."""
+    v = _load_validator()
+    ok, errors = v.validate_message(_full_briefing(456))
+    assert not ok
+    assert any("Sonne" in e for e in errors), errors
+
+
+def test_validate_message_ohne_konfig_stimmige_sonne_besteht():
+    """Gegenprobe: Pille gleich Tabellensumme (276 min) -> bestanden,
+    der strenge Test ist also nicht trivial rot."""
+    v = _load_validator()
+    ok, errors = v.validate_message(_full_briefing(276))
+    assert ok and errors == [], errors
+
+
+# --- #3091 F-R7-1: Tagesfenster aus der Trip-Konfiguration ins Soll ---
+
+def _soll_fenster_6_12(v) -> dict:
+    """Soll aus einem echten Trip-JSON mit Tagesfenster 06-12 (statt Vorgabe 04-19)."""
+    from tests.tdd._einstellung_gleich_mail_trip_fixtures import trip_json
+
+    daten = trip_json(["temperature", "wind", "precipitation"],
+                      report_config={"day_window_start_hour": 6, "day_window_end_hour": 12})
+    return v._soll_modul().soll_aus_daten(daten)
+
+
+def _sonne_fehler(errors: list[str]) -> list[str]:
+    return [e for e in errors if "Sonne-Widerspruch" in e]
+
+
+def test_soll_traegt_tagesfenster_der_konfiguration():
+    """Given report_config day_window 6/12 / When das Soll gebaut wird / Then
+    steht (6, 12) in jedem Bericht (nicht die Vorgabe 4-19)."""
+    v = _load_validator()
+    soll = _soll_fenster_6_12(v)
+    assert {r: s["tagesfenster"] for r, s in soll["je_report"].items()} == {
+        "morning": (6, 12), "evening": (6, 12)}
+
+
+def test_validate_message_sonne_rechnet_mit_fenster_der_konfiguration():
+    """Fenster 06-12 = 7 h, 2 Tabellenzeilen (276 min): Rest 5 h = 300 min.
+    Pille 576 ist stimmig, Pille 600 widerspricht -- mit der Vorgabe 4-19
+    (Rest 14 h) waere 600 stimmig, die Mutation 'fester Wert' wird also rot.
+    Geprueft wird nur das Sonne-Urteil; die synthetische Mail weicht vom
+    uebrigen Soll (Spalten, Ausblick) bewusst ab."""
+    v = _load_validator()
+    soll = _soll_fenster_6_12(v)
+    _ok, errors = v.validate_message(_full_briefing(576), soll=soll)
+    assert _sonne_fehler(errors) == [], errors
+    _ok, errors = v.validate_message(_full_briefing(600), soll=soll)
+    assert len(_sonne_fehler(errors)) == 1, errors
+
+
+def test_fenster_emoji_modus_obergrenze_plus_rest():
+    """Emoji-Modus: 4 sonnige Zeilen (Obergrenze 240), Fenster 6 h -> Rest 120.
+    Pille 360 besteht, 370 scheitert."""
+    v = _load_validator()
+    tbl = _tbl([("09:00", "☀️"), ("10:00", "🌤️"), ("11:00", "⛅"), ("12:00", "🌥️")])
+    assert v._check_metric_plausibility(_mail(360, [tbl]), "de", 6) == []
+    errors = v._check_metric_plausibility(_mail(370, [tbl]), "de", 6)
+    assert len(errors) == 1 and "Sonne" in errors[0]
