@@ -1226,16 +1226,18 @@ def test_trip_windrichtung_verschmolzen_einfach_positiv(monkeypatch, tmp_path):
 
 
 def _trip_nur_nacht(email_format: str) -> dict:
-    """F008b: nur die Nacht-Tiefsttemperatur gewaehlt -- keine Groesse mit Kachel."""
+    """F008b: nur die gefuehlte Nacht-Tiefsttemperatur gewaehlt -- keine Groesse
+    mit Kachel (die Nacht-Tiefsttemperatur traegt seit #2799 S7a3b abends die
+    Pille "Nacht")."""
     daten = _trip_daten({}, email_format=email_format)
-    daten["display_config"]["metrics"].append({"metric_id": "temperature_night", "enabled": True,
+    daten["display_config"]["metrics"].append({"metric_id": "wind_chill_night", "enabled": True,
                                                "bucket": "primary", "order": 0})
     return daten
 
 
 @pytest.mark.parametrize("email_format", ["full", "compact"])
 def test_trip_ueberblick_nur_ohne_kachel_entfaellt(monkeypatch, tmp_path, email_format):
-    """F008b: nur ``temperature_night`` gewaehlt -> kein Metriken-Ueberblick
+    """F008b: nur ``wind_chill_night`` gewaehlt -> kein Metriken-Ueberblick
     (keine Kachel, ``_PILL_CATALOG_ORDER``); die Mail besteht mit ``--konfig``.
     Gegenproben: die Mail MIT Ueberblick gegen diese Konfiguration und die Mail
     OHNE Ueberblick gegen eine Konfiguration mit Temperatur scheitern."""

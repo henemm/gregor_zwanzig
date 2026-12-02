@@ -30,6 +30,7 @@ register(
 );
 
 const { render } = await import('svelte/server');
+const { locale, trFor } = await import(pathToFileURL(path.join(FRONTEND, 'src/lib/i18n/index.ts')).href);
 const AccountPage = (
 	await import(pathToFileURL(path.join(FRONTEND, 'src/routes/account/+page.svelte')).href)
 ).default;
@@ -158,5 +159,80 @@ describe('#2412 S4b — SMS-Kontingent-Block auf der Kontoseite', () => {
 
 	test('AC-7: smsDailyUsage = null (204/Fehler) → Block fehlt komplett', () => {
 		assert.equal(blockText(renderAccount(null)), null, 'AC-7: ohne Daten kein Block.');
+	});
+});
+
+// ════════════════════════════════════════════════════════════════════════════
+// #3653 — SMS-Antworten auf Befehle (SMS-Befehlseingang #3652, Zaehler `sms_reply`).
+// Spec: docs/specs/modules/feat_3653_sms_eingang_oeffentlich.md — AC-1, AC-2, AC-3, AC-4.
+// „Premium-SMS-Antworten auf Befehle“ enthaelt „SMS-Antworten auf Befehle“ als Teilwort,
+// daher die Pruefung mit negativem Lookbehind.
+const SMS_ZEILE_DE = (n: number, g: number) => new RegExp(`(?<!Premium-)SMS-Antworten auf Befehle\\s*${n} von ${g}\\b`);
+const SMS_ZEILE_EN = (n: number, g: number) => new RegExp(`(?<!Premium )SMS command replies\\s*${n} of ${g}\\b`);
+const IRGENDEINE_SMS_ZEILE = /(?<!Premium-)SMS-Antworten auf Befehle/;
+
+describe('#3653 — Zeile „SMS-Antworten auf Befehle“ im SMS-Kontingent', () => {
+	test('Katalog: konto.kontingent.sms_antworten_zeile = „SMS-Antworten auf Befehle“ / „SMS command replies“', () => {
+		assert.equal(trFor('de', 'konto.kontingent.sms_antworten_zeile'), 'SMS-Antworten auf Befehle');
+		assert.equal(trFor('en', 'konto.kontingent.sms_antworten_zeile'), 'SMS command replies');
+	});
+
+	test('AC-1: Standard mit 0 Antworten → „SMS-Antworten auf Befehle 0 von 10“', () => {
+		const text = blockText(
+			renderAccount({
+				sms: { used: 0, limit: 10, reserve: 2, reply_used: 0, reply_limit: 10 },
+				premium_sms: { used: 0, limit: 0, reserve: 3, reply_used: 0, reply_limit: 0 }
+			})
+		);
+		assert.ok(text, 'AC-1: Block fehlt.');
+		assert.match(text, SMS_ZEILE_DE(0, 10), `AC-1: Zeile fehlt, Block: ${text}`);
+	});
+
+	test('AC-1 (EN): „SMS command replies 0 of 10“', () => {
+		locale.set('en');
+		try {
+			const text = blockText(
+				renderAccount({
+					sms: { used: 0, limit: 10, reserve: 2, reply_used: 0, reply_limit: 10 },
+					premium_sms: { used: 0, limit: 0, reserve: 3, reply_used: 0, reply_limit: 0 }
+				})
+			);
+			assert.ok(text, 'AC-1 EN: Block fehlt.');
+			assert.match(text, SMS_ZEILE_EN(0, 10), `AC-1 EN: Zeile fehlt, Block: ${text}`);
+		} finally {
+			locale.set('de');
+		}
+	});
+
+	test('AC-2: Premium → „SMS-Antworten auf Befehle 4 von 15“ getrennt von den Premium-SMS-Antworten', () => {
+		const text = blockText(
+			renderAccount({
+				sms: { used: 1, limit: 10, reserve: 2, reply_used: 4, reply_limit: 15 },
+				premium_sms: { used: 5, limit: 15, reserve: 3, reply_used: 2, reply_limit: 15 }
+			})
+		);
+		assert.ok(text, 'AC-2: Block fehlt.');
+		assert.match(text, SMS_ZEILE_DE(4, 15), `AC-2: SMS-Antwortzeile fehlt, Block: ${text}`);
+		assert.match(text, /Premium-SMS-Antworten auf Befehle\s*2 von 15\b/, `AC-2: Premium-Antwortzeile fehlt, Block: ${text}`);
+	});
+
+	test('AC-3: reply_limit 0 → keine Zeile „SMS-Antworten auf Befehle“', () => {
+		const text = blockText(
+			renderAccount({
+				sms: { used: 3, limit: 10, reserve: 2, reply_used: 0, reply_limit: 0 },
+				premium_sms: { used: 0, limit: 0, reserve: 3 }
+			})
+		);
+		assert.ok(text, 'AC-3: Block (SMS-Zeile) muss bleiben.');
+		assert.doesNotMatch(text, IRGENDEINE_SMS_ZEILE, `AC-3: Zeile darf fehlen, Block: ${text}`);
+	});
+
+	test('AC-4: zwei Nutzer mit 3 und 7 Antworten sehen je ihre eigene Zahl', () => {
+		const a = blockText(renderAccount({ sms: { used: 0, limit: 10, reserve: 2, reply_used: 3, reply_limit: 10 }, premium_sms: { used: 0, limit: 0, reserve: 3 } }));
+		const b = blockText(renderAccount({ sms: { used: 0, limit: 10, reserve: 2, reply_used: 7, reply_limit: 10 }, premium_sms: { used: 0, limit: 0, reserve: 3 } }));
+		assert.ok(a && b, 'AC-4: Block fehlt.');
+		assert.match(a, SMS_ZEILE_DE(3, 10), `AC-4: A: ${a}`);
+		assert.match(b, SMS_ZEILE_DE(7, 10), `AC-4: B: ${b}`);
+		assert.doesNotMatch(a, SMS_ZEILE_DE(7, 10), `AC-4: A sieht Zahl von B: ${a}`);
 	});
 });

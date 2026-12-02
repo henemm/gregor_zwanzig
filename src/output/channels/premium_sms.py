@@ -28,10 +28,10 @@ from pathlib import Path
 from app.origin_guard import running_origin
 from output.channels.base import ChannelBlockedError
 from output.channels.recipient import PremiumSmsRecipient
-from output.channels.seven_io_base import SevenIoChannelBase
+from output.channels.seven_io_base import SERVICE_SENDER_NUMBER, SevenIoChannelBase
 
 #: Unsere feste seven.io-Dienstnummer. Kanal-Eigenschaft, keine Einstellung.
-PREMIUM_SMS_SENDER = "4916092172595"
+PREMIUM_SMS_SENDER = SERVICE_SENDER_NUMBER
 
 # Kurzschluessel der beiden Sperrfaelle. Sie stehen NEBEN dem Prosatext, nicht
 # an seiner Stelle: der Text sagt einem Menschen, was los ist, der

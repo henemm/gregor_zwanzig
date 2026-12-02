@@ -714,3 +714,150 @@ def test_rezept_und_gate_doku_vorhanden():
                and "staging_telegram_live.py" in a]
     assert treffer, ("gates_und_ratschen.md: kein Abschnitt beschreibt das "
                      "e2e_telegram_live-Nachweis-Gate samt Werkzeug und Restrisiko")
+
+
+# ---------------------------------------------------------------------------
+# #3647 — exklusive Sperre gegen gleichzeitige Live-Laeufe
+# Spec: docs/specs/modules/fix_3647_telegram_live_sperre.md
+# ---------------------------------------------------------------------------
+
+_HALTER_SKRIPT = (
+    "import fcntl, os, sys\n"
+    "fd = os.open(sys.argv[1], os.O_RDONLY)\n"
+    "fcntl.flock(fd, getattr(fcntl, sys.argv[2]) | fcntl.LOCK_NB)\n"
+    "print('gesperrt', flush=True)\n"
+    "sys.stdin.read()\n"
+)
+
+
+def _halte_sperre(staging: Path, modus: str = "LOCK_EX") -> subprocess.Popen:
+    """Echter zweiter Prozess, der die Sperre auf dem Staging-Checkout haelt
+    (simuliert einen bereits laufenden anderen Live-Lauf). modus: LOCK_EX
+    oder LOCK_SH (geteilter Halter)."""
+    proc = subprocess.Popen([sys.executable, "-c", _HALTER_SKRIPT, str(staging), modus],
+                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    assert proc.stdout.readline().strip() == "gesperrt", "Halteprozess bekam die Sperre nicht"
+    return proc
+
+
+def _beende(proc: subprocess.Popen) -> None:
+    proc.stdin.close()
+    proc.wait(timeout=10)
+
+
+def _fake_uv_mit_sperrpruefung(basis: Path) -> tuple[Path, Path]:
+    """Ersatz-uv, das waehrend des Laufs selbst prueft, ob der Staging-Checkout
+    (sein cwd) gesperrt ist, das Ergebnis ablegt und gruene junit-XML schreibt."""
+    vorlage = basis / "fake_junit.xml"
+    vorlage.write_text(_gruen_xml())
+    ablage = basis / "sperre_waehrend_lauf.txt"
+    uv = basis / "fake_bin_sperre" / "uv"
+    uv.parent.mkdir(parents=True, exist_ok=True)
+    uv.write_text(
+        f"#!{sys.executable}\n"
+        "import fcntl, os, shutil, sys\n"
+        "fd = os.open('.', os.O_RDONLY)\n"
+        "try:\n"
+        "    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)\n"
+        "    ergebnis = 'frei'\n"
+        "except BlockingIOError:\n"
+        "    ergebnis = 'belegt'\n"
+        f"open({str(ablage)!r}, 'w').write(ergebnis)\n"
+        "junit = [a.split('=', 1)[1] for a in sys.argv if a.startswith('--junitxml=')][0]\n"
+        f"shutil.copyfile({str(vorlage)!r}, junit)\n"
+        "sys.exit(0)\n")
+    uv.chmod(uv.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    return uv, ablage
+
+
+def test_3647_doppelstart_wird_abgewiesen_und_nach_ende_frei(tmp_path, capfd):
+    """AC-1 + AC-3: Haelt ein anderer Lauf die Sperre, endet main() sofort mit
+    Exit 2 ohne uv-Start und ohne Nachweis; nach Ende des anderen Laufs laeuft
+    derselbe Aufruf normal durch (Exit 0)."""
+    mod = _werkzeug()
+    staging, sha = _fake_staging(tmp_path)
+    uv = _fake_uv(tmp_path, junit_xml=_gruen_xml())
+    nachweis_dir = tmp_path / "nachweis"
+    argv = ["--staging-dir", str(staging), "--nachweis-dir", str(nachweis_dir), "--uv", str(uv)]
+
+    halter = _halte_sperre(staging)
+    try:
+        rc = mod.main(argv)
+        out = capfd.readouterr()
+    finally:
+        _beende(halter)
+
+    assert rc == 2, f"Doppelstart: Exit {rc}, erwartet 2\n{out.out}{out.err}"
+    assert out.out.strip().splitlines()[-1] == "UMGEBUNGSFEHLER", out.out
+    assert "anderer Telegram-Live-Lauf aktiv" in out.out + out.err
+    assert not (tmp_path / "fake_uv_env.json").exists(), "uv/pytest trotz belegter Sperre gestartet"
+    assert not (nachweis_dir / f"{sha}.json").exists(), "Nachweis trotz Doppelstart"
+
+    rc2 = mod.main(argv)
+    out2 = capfd.readouterr()
+    assert rc2 == 0, f"nach Freigabe: Exit {rc2}\n{out2.out}{out2.err}"
+    assert out2.out.strip().splitlines()[-1] == "BESTANDEN"
+    assert (nachweis_dir / f"{sha}.json").exists()
+
+
+def test_3647_sperre_ist_waehrend_des_testlaufs_gehalten(tmp_path, capfd):
+    """AC-2: Waehrend das Werkzeug den Testlauf ausfuehrt, ist der
+    Staging-Checkout fuer andere Prozesse gesperrt."""
+    mod = _werkzeug()
+    staging, _sha = _fake_staging(tmp_path)
+    uv, ablage = _fake_uv_mit_sperrpruefung(tmp_path)
+
+    rc = mod.main(["--staging-dir", str(staging), "--nachweis-dir", str(tmp_path / "n"),
+                   "--uv", str(uv)])
+    out = capfd.readouterr()
+
+    assert ablage.exists(), f"Ersatz-uv lief nicht (Exit {rc})\n{out.out}{out.err}"
+    assert ablage.read_text() == "belegt", "Sperre waehrend des Testlaufs nicht gehalten"
+    assert rc == 0, f"Exit {rc}\n{out.out}{out.err}"
+
+
+def test_3647_geteilter_halter_schliesst_lauf_aus(tmp_path, capfd):
+    """AC-1 (Exklusivitaet): Haelt ein anderer Prozess nur eine geteilte
+    Sperre (LOCK_SH), muss main() trotzdem abweisen. Ein Werkzeuglauf braucht
+    die Sperre exklusiv; eine geteilte Sperre im Werkzeug liesse ihn durch."""
+    mod = _werkzeug()
+    staging, sha = _fake_staging(tmp_path)
+    uv = _fake_uv(tmp_path, junit_xml=_gruen_xml())
+    nachweis_dir = tmp_path / "nachweis"
+
+    halter = _halte_sperre(staging, "LOCK_SH")
+    try:
+        rc = mod.main(["--staging-dir", str(staging), "--nachweis-dir", str(nachweis_dir),
+                       "--uv", str(uv)])
+        out = capfd.readouterr()
+    finally:
+        _beende(halter)
+
+    assert rc == 2, f"geteilter Halter: Exit {rc}, erwartet 2\n{out.out}{out.err}"
+    assert out.out.strip().splitlines()[-1] == "UMGEBUNGSFEHLER", out.out
+    assert not (tmp_path / "fake_uv_env.json").exists(), "uv trotz gehaltener Sperre gestartet"
+    assert not (nachweis_dir / f"{sha}.json").exists()
+
+
+def test_3647_sperre_nach_erfolgreichem_lauf_sofort_frei(tmp_path, capfd):
+    """AC-3: Nach einem erfolgreichen main() (Exit 0) gibt das Werkzeug die
+    Sperre noch im selben Prozess frei; ein anderer Prozess bekommt sie
+    sofort exklusiv (kein Warten auf Prozessende)."""
+    mod = _werkzeug()
+    staging, _sha = _fake_staging(tmp_path)
+    uv = _fake_uv(tmp_path, junit_xml=_gruen_xml())
+
+    rc = mod.main(["--staging-dir", str(staging), "--nachweis-dir", str(tmp_path / "n"),
+                   "--uv", str(uv)])
+    out = capfd.readouterr()
+    assert rc == 0, f"Exit {rc}\n{out.out}{out.err}"
+
+    halter = subprocess.Popen([sys.executable, "-c", _HALTER_SKRIPT, str(staging), "LOCK_EX"],
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, text=True)
+    try:
+        zeile = halter.stdout.readline().strip()
+    finally:
+        _beende(halter)
+    assert zeile == "gesperrt", ("Sperre nach Ende von main() nicht freigegeben: "
+                                 f"{halter.stderr.read()}")

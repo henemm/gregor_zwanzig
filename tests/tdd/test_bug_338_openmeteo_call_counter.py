@@ -23,6 +23,12 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
+# #3655: ein echter `fetch_forecast` laedt bei leerem Cache die DWD-Gewitter-
+# Raster (ICON-D2-GRIB) und dauert ~75 s (gemessen 2026-12-01). Deklarierte
+# Ausnahme zum globalen 30-s-Waechter aus pyproject (#1210) fuer die drei
+# Live-Tests dieser Datei.
+LIVE_TIMEOUT_S = 180
+
 
 # ---------------------------------------------------------------------------
 # Helpers — echte DTOs, kein Mock
@@ -92,7 +98,12 @@ def _make_scheduler():
 
 def _make_alert_service():
     from services.trip_alert import TripAlertService
-    return TripAlertService.__new__(TripAlertService)
+    svc = TripAlertService.__new__(TripAlertService)
+    # `__new__` umgeht `__init__`: seit #2387 liest `_fetch_fresh_weather()`
+    # die Nutzerkennung fuer den Budget-Topf je Nutzer, also muss sie hier
+    # von Hand gesetzt werden (das Attribut setzt sonst `__init__`; #2889).
+    svc._user_id = "nutzer_call_counter"
+    return svc
 
 
 def _read_jsonl(path: Path):
@@ -114,6 +125,7 @@ def _read_jsonl(path: Path):
 # loggt. Ohne einen zweiten (Ensemble-)Aufruf, der das breiter faengt
 # (s. test_ac2_trend/test_ac2_preview), bleibt AC-1 offline unbeweisbar.
 @pytest.mark.live
+@pytest.mark.timeout(LIVE_TIMEOUT_S)  # #3655, s. LIVE_TIMEOUT_S
 def test_ac1_fetch_forecast_appends_one_jsonl_line(tmp_path, monkeypatch):
     """
     AC-1: Ein echter fetch_forecast()-Aufruf (200 ODER 429) protokolliert genau
@@ -178,6 +190,7 @@ def test_ac1_fetch_forecast_appends_one_jsonl_line(tmp_path, monkeypatch):
 # `except Exception` (statt `except httpx.RequestError`) auch diese
 # Exception faengt und protokolliert -- dieser Fallback fehlt hier absichtlich.
 @pytest.mark.live
+@pytest.mark.timeout(LIVE_TIMEOUT_S)  # #3655, s. LIVE_TIMEOUT_S
 def test_ac2_alarm_path_sets_source_alarm(tmp_path, monkeypatch):
     """
     AC-2 (Alarm): Ein Abruf aus dem echten Alarm-Pfad
@@ -323,6 +336,7 @@ def test_ac2_preview_path_sets_source_vorschau(tmp_path, monkeypatch):
 # die SocketBlockedError an statt auf die zu pruefende Schreibfehler-
 # Behandlung).
 @pytest.mark.live
+@pytest.mark.timeout(LIVE_TIMEOUT_S)  # #3655, s. LIVE_TIMEOUT_S
 def test_ac3_unwritable_log_target_is_swallowed(tmp_path, monkeypatch):
     """
     AC-3: Ist das Diagnose-Ziel nicht beschreibbar, schluckt _log_api_call die

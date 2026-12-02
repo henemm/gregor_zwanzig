@@ -431,17 +431,16 @@ def test_f201_gewitter_hoch_auf_mittel_in_wassersport_bleibt_stumm():
 # eine Regel fuer die Reihenfolge mehrerer Entwarnungen nennt die Spec nicht.
 # Gesichert wird das bestehende Verhalten (``model.severity``: Entwarnung nach
 # ``stufe_von``, absteigend): die gewichtigere Entwarnung steht zuerst.
-# Die Kopfzeile kuerzt den Niederschlag heute auf „Niedersch" (bestehendes
-# Kurzlabel der Mail, nicht S2).
+# Der Ampel-Satz nennt den Niederschlag ausgeschrieben (Issue #2868).
 
 @pytest.mark.parametrize("alt,neu,zuerst,danach", [
     # Niederschlag rot -> gruen, Boeen orange -> gelb: Niederschlag zuerst
     # (gegen die Feld-Reihenfolge, Boeen werden zuerst geprueft).
     ({"gust_max_kmh": 50.0, "precip_sum_mm": 12.0}, {"gust_max_kmh": 35.0, "precip_sum_mm": 0.0},
-     "Entwarnung Niedersch: von rot auf grün", "Entwarnung Böen: von orange auf gelb"),
+     "Entwarnung Niederschlag: von rot auf grün", "Entwarnung Böen: von orange auf gelb"),
     # Boeen rot -> gruen, Niederschlag orange -> gelb: Boeen zuerst.
     ({"gust_max_kmh": 65.0, "precip_sum_mm": 6.0}, {"gust_max_kmh": 20.0, "precip_sum_mm": 2.0},
-     "Entwarnung Böen: von rot auf grün", "Entwarnung Niedersch: von orange auf gelb"),
+     "Entwarnung Böen: von rot auf grün", "Entwarnung Niederschlag: von orange auf gelb"),
 ], ids=["niederschlag-rot-zuerst", "boeen-rot-zuerst"])
 def test_f204_entwarnungen_geordnet_nach_verlassener_farbe(alt, neu, zuerst, danach):
     """§3/D3: GIVEN Boeen und Niederschlag „Alarm ab Orange" / WHEN beide in

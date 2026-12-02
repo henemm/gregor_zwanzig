@@ -107,6 +107,9 @@ def test_ac2_geosphere_clouds_logs_source_geosphere_clouds(tmp_path, monkeypatch
 # Marker wuerde also entweder haengen/timeouten (kein Netz im
 # deterministischen Kern) oder faelschlich "beweiskraeftig" aussehen, ohne
 # echten Netzzugriff gehabt zu haben.
+# #3655: der Subprozess faehrt die 3 Live-Tests mit echtem DWD-Gewitter-Abruf
+# (~175 s gemessen 2026-12-01) -- deklarierte Ausnahme zum 30-s-Waechter (#1210).
+@pytest.mark.timeout(600)
 def test_ac3_existing_six_tests_still_green():
     """
     AC-3: Nach der Konsolidierung der Logging-Logik in `providers.call_log`

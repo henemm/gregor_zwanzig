@@ -47,6 +47,12 @@ function farbe(wert: string, modus: Modus, tiefe = 0): Rgba {
 	}
 	if (w === 'transparent') return [0, 0, 0, 0];
 	if (w === 'white') return [255, 255, 255, 1];
+	// color-mix(in srgb, <farbe> N%, transparent) = Farbe mit N % Deckkraft
+	const mix = w.match(/^color-mix\(\s*in\s+srgb\s*,\s*(.+?)\s+([\d.]+)%\s*,\s*transparent\s*\)$/);
+	if (mix) {
+		const [r0, g0, b0, a0] = farbe(mix[1], modus, tiefe + 1);
+		return [r0, g0, b0, a0 * (+mix[2] / 100)];
+	}
 	const hex = w.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/);
 	if (hex) {
 		const h = hex[1].length === 3 ? hex[1].replace(/./g, (c) => c + c) : hex[1];
