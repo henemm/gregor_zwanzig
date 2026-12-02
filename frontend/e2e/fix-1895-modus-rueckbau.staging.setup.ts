@@ -3,6 +3,7 @@ import { assertNotProdBaseURL } from './prodUrlGuard';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ausUmgebung } from './stagingZugang';
+import { laufSprache, setzeKontosprache } from './kontosprache';
 // Staging-Auth fuer #1895 Schritt 1 (Rueckbau der Modus-Auswahl im
 // Alarmregel-Editor). Vorbild: kanal-abwahl-bleibt-reversibel.staging.setup.ts.
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -25,6 +26,8 @@ setup('authenticate via API (staging) — 1895_modus_rueckbau', async ({ playwri
 		data: { username: appUser, password: appPass }
 	});
 	expect(res.ok(), `login HTTP ${res.status()}`).toBeTruthy();
+	// #3671: jeder Lauf beginnt mit der Laufsprache, egal was ein abgebrochener Vorlauf hinterliess.
+	await setzeKontosprache(ctx, laufSprache(process.env));
 	await ctx.storageState({ path: authFile });
 	await ctx.dispose();
 });

@@ -261,7 +261,8 @@ dessen CI-Ampel (alle 6 Checks) auf dem letzten Stand grün ist. Danach in diese
 | 3 | Staging-Validierung | siehe Definition unten |
 | 4 | Prod-Deploy | `bash /home/hem/henemm-infra/scripts/deploy-gregor-prod.sh` |
 | 4b | Post-Deploy-Selftest | `python3 .claude/hooks/prod_selftest.py` (Commit/Health/AC-Attestation) — nur Exit 0 fährt weiter |
-| 5 | Issue schließen | `gh issue close <N>` — nur wenn 4b Exit 0 |
+| 4c | Live-Dialog SMS-Eingang (nur wenn die Spec ihn fordert) | Pflichtschritt gegen **Produktion**, weil Staging keinen SMS-Eingangsweg hat: Premium-SMS `tests/tdd/test_premium_sms_empfang_live.py` (`GZ_PREMIUM_SMS_LIVE_DIALOG=1`, #2417 AC-27), normale SMS `tests/e2e/test_3652_sms_eingang_live.py` (`GZ_SMS_LIVE_DIALOG=1`, #3652 AC-1). Beide nutzen die zweite seven.io-Nummer — **nie parallel**: der SMS-Test macht sie für seine Dauer zur bestätigten Handynummer des Prüfkontos (schlägt die Garmin-Zuordnung, AC-4) und trägt sie im `finally` wieder aus |
+| 5 | Issue schließen | `gh issue close <N>` — nur wenn 4b Exit 0 (und 4c bestanden, falls gefordert) |
 
 Ausführlich (aus `CLAUDE.md` ausgelagert, #2640):
 
@@ -1226,6 +1227,9 @@ unveränderten Validator gegen genau diese Mail laufen (Schritt 3b in `/e2e-veri
   meldet den festen Nutzer `en` an (`GZ_E2E_EN_USER`/`GZ_E2E_EN_PASS`, kein Helfer-Konto), prüft mit
   `--lang en --to-contains "+en@"`; der Nutzer `en` wird nie gelöscht, nur die eigenen Objekte.
   `staging_gate.py --write-verdict` verlangt `--langs de,en`, daher je Sprache ein eigener Aufruf.
+- **Abweichungs-Alarm (#3626):** nicht über `--typ trip|compare|beide`, sondern `--typ deviation`
+  (oder `deviation-trip` / `deviation-compare`, je `--lang de|en`). Ablauf und Exit-Codes stehen in
+  `.claude/commands/e2e-verify.md` („Abweichungs-Alarm“) und `docs/reference/mail_validators.md` (Abschnitt 6).
 - **Ablauf:** Wegwerf-Nutzer `gregor-test+<tag>@henemm.com` (bestätigt über das Helfer-Konto) →
   Trip `GZM <tag>` bzw. drei Orte + Preset `GZM <tag> Vergleich` (`schedule: manual`) →
   Einzelversand am Kern (Port 8001, Header `X-GZ-Core-Auth`, Zeitlimit 300 s) → warten, bis die Mail

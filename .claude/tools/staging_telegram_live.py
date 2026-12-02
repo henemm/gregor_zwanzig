@@ -14,7 +14,9 @@ Exit:    0 = alle Soll-Live-Tests passed, nichts uebersprungen/fehlgeschlagen,
          1 = Befund (0 Tests, SKIPPED, Failure, Teardown-Error, fehlender
              Soll-Test, Fingerabdruck des zweiten Nutzers veraendert)
          2 = Umgebungsfehler (Checkout/uv/.env fehlt, pytest startet nicht,
-             junit-Datei fehlt oder unlesbar)
+             junit-Datei fehlt oder unlesbar) oder anderer Telegram-Live-Lauf
+             aktiv (exklusive flock-Sperre auf dem Staging-Checkout, #3647);
+             dann warten, bis er endet, und erneut starten
 stdout:  je Soll-Test eine PASS/FAIL-Zeile, Zaehler, ggf. Fehlerklasse.
          Keine pytest-Rohausgabe, keine Secrets (Maskierung in zwei Schichten).
 Nachweis: nur bei Exit 0 ``<Repo dieses Werkzeugs>/.claude/e2e_telegram_live/<sha>.json``
@@ -23,6 +25,7 @@ Nachweis: nur bei Exit 0 ``<Repo dieses Werkzeugs>/.claude/e2e_telegram_live/<sh
 from __future__ import annotations
 
 import argparse
+import fcntl
 import hashlib
 import json
 import os
@@ -306,6 +309,20 @@ def _pytest_lauf(staging: Path, uv: str) -> tuple[int, dict]:
         return werte_junit_aus(junit.read_text(encoding="utf-8", errors="replace"))
 
 
+def _sperre_nehmen(staging: Path) -> int | None:
+    """Exklusive, nicht-blockierende Sperre auf dem Staging-Checkout (#3647).
+
+    Liefert den offenen Deskriptor (Sperre gehalten, bis er geschlossen wird
+    oder der Prozess endet) oder None, wenn ein anderer Lauf sie haelt."""
+    fd = os.open(str(staging), os.O_RDONLY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        os.close(fd)
+        return None
+    return fd
+
+
 def _parse_args(argv):
     p = argparse.ArgumentParser(description="Telegram-Live-Test auf Staging (#2541)")
     p.add_argument("--staging-dir", default=str(STAGING_DIR))
@@ -321,6 +338,20 @@ def main(argv=None) -> int:
     if meldung:
         _melde(f"UMGEBUNGSFEHLER: {meldung}")
         return 2
+    sperre = _sperre_nehmen(staging)
+    if sperre is None:
+        _melde("UMGEBUNGSFEHLER: anderer Telegram-Live-Lauf aktiv auf "
+               f"{staging}. Warten, bis er endet, dann erneut starten.")
+        print("UMGEBUNGSFEHLER")
+        return 2
+    try:
+        return _gesperrter_lauf(args, staging, uv, geheim)
+    finally:
+        os.close(sperre)
+
+
+def _gesperrter_lauf(args, staging: Path, uv: str, geheim: list) -> int:
+    """HEAD, Fingerabdruck, Testlauf und Nachweis; nur unter gehaltener Sperre."""
     sha = _staging_head(staging)
     if sha is None:
         _melde(f"UMGEBUNGSFEHLER: HEAD des Staging-Checkouts nicht lesbar: {staging}")

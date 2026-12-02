@@ -10,6 +10,7 @@ SPEC: docs/specs/modules/issue_722_email_compact_format.md
 """
 from __future__ import annotations
 
+import inspect
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Optional
 from zoneinfo import ZoneInfo
@@ -123,7 +124,14 @@ def _ausblick_name(lang: Lang) -> str:
     return _ascii(t("mail.ausblick.name", lang))
 
 
-def render_compact(
+def render_compact(*, dc: UnifiedWeatherDisplayConfig, **kwargs) -> str:
+    """Einstieg ohne Ampel: loest die Abo-Ampel aus ``dc`` auf (#2799 S7b1b).
+
+    Parameter wie ``render_compact_mit_ampel`` (ohne ``ampel``)."""
+    return render_compact_mit_ampel(dc=dc, ampel=resolve_ampel(dc), **kwargs)
+
+
+def render_compact_mit_ampel(
     *,
     segments: list[SegmentWeatherData],
     dc: UnifiedWeatherDisplayConfig,
@@ -148,6 +156,8 @@ def render_compact(
     trip_metrics_altbestand: bool = True,
     undelivered: Optional[list] = None,
     lang: Lang = "de",
+    # #2799 S7b1b: Ampel des Einstiegs (Abo oder bezugsbereinigt), Pflicht.
+    ampel: dict,
     **_ignored,
 ) -> str:
     """Render compact plain-text e-mail body. Pure function.
@@ -218,17 +228,16 @@ def render_compact(
     metric_ids = resolve_trip_active_metrics(
         dc.metrics, altbestand=trip_metrics_altbestand,
     )
-    # Issue #2792 S1c-4b: Einstieg loest die Ampel des Abos (``dc``) EINMAL
-    # auf. (E1): Erwaehnung nach der Ampel, `sms_threshold` wirkt nicht mehr.
+    # Issue #2792 S1c-4b / #2799 S7b1b: die Ampel kommt vom Einstieg.
+    # (E1): Erwaehnung nach der Ampel, `sms_threshold` wirkt nicht mehr.
     # Issue #1728 Scheibe 1 (DEC-5): unbedingt die Spanne, kein Lesen von
     # ``mc.aggregations``.
-    ampel = resolve_ampel(dc)
     pills = build_metrics_summary_pills(
         segments, metric_ids, {}, tz=tz,
         night_weather=night_weather, has_gap=has_gap,
         day_window_start_hour=day_window_start_hour,
         day_window_end_hour=day_window_end_hour, lang=lang,
-        ampel=ampel,
+        ampel=ampel, report_type=report_type,
     ) if metric_ids else []
     if pills:
         lines.append(f"== {_ascii(t('mail.pille.ueberschrift', lang))} ==")
@@ -339,3 +348,10 @@ def render_compact(
 
     body = "\n".join(lines)
     return _ascii(body)
+
+
+# #2799 S7b1b: der Einstieg ``render_compact`` reicht per ``**kwargs`` durch, zeigt
+# aber die Parameter des Ziels (ohne ``ampel``) -- Muster ``html.py``.
+_ZIEL = inspect.signature(render_compact_mit_ampel)
+render_compact.__signature__ = _ZIEL.replace(
+    parameters=[p for p in _ZIEL.parameters.values() if p.name != "ampel"])

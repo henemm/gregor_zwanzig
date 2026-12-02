@@ -24,6 +24,7 @@ type levelEintrag struct {
 	Ortsvergleiche            *int  `json:"ortsvergleiche"`
 	Orte                      *int  `json:"orte"`
 	SmsProTag                 *int  `json:"sms_pro_tag"`
+	SmsAntwortenProTag        *int  `json:"sms_antworten_pro_tag"`
 	PremiumSmsProTag          *int  `json:"premium_sms_pro_tag"`
 	PremiumSmsAntwortenProTag *int  `json:"premium_sms_antworten_pro_tag"`
 	AlarmeProTag              *int  `json:"alarme_pro_tag"`
@@ -32,6 +33,13 @@ type levelEintrag struct {
 }
 
 var levelNamen = []string{"free", "standard", "premium"}
+
+// smsAntwortenSoll — Issue #3653: Go kennt keine eigene Grenze fuer SMS-Antworten
+// auf Befehle (Durchsetzung allein im Python-Core, #3652). Pendant zu
+// user_tier._DAILY_SMS_REPLY_LIMIT; die exakte Bindung an Python haelt
+// tests/test_level_grenzen_drift.py, hier zusaetzlich: Feld vorhanden und nur
+// bei SmsAllowed > 0.
+var smsAntwortenSoll = map[string]int{"free": 0, "standard": 10, "premium": 15}
 
 func levelDateiPfad(t *testing.T) string {
 	t.Helper()
@@ -117,5 +125,67 @@ func TestLevelGrenzenGegenprobeVerfaelschteWerte(t *testing.T) {
 	immerPremiumSms := func(string) bool { return true }
 	if b := levelAbweichungen(d, quotaTable, SmsAllowed, immerPremiumSms); len(b) == 0 {
 		t.Fatal("Gegenprobe: verfaelschtes Premium-SMS-Gate wurde nicht erkannt")
+	}
+}
+
+// smsAntwortenAbweichungen — Issue #3653 AC-6: Feld sms_antworten_pro_tag muss je
+// Level vorhanden sein, der Tarifgrenze entsprechen und nur bei SmsAllowed > 0 sein.
+func smsAntwortenAbweichungen(d map[string]levelEintrag, sms func(string) bool) []string {
+	var befunde []string
+	for _, level := range levelNamen {
+		p := d[level].SmsAntwortenProTag
+		switch {
+		case p == nil:
+			befunde = append(befunde, level+".sms_antworten_pro_tag fehlt")
+		case *p != smsAntwortenSoll[level]:
+			befunde = append(befunde, fmt.Sprintf("%s.sms_antworten_pro_tag: Datei %d, Tarif %d", level, *p, smsAntwortenSoll[level]))
+		case (*p > 0) != sms(level):
+			befunde = append(befunde, fmt.Sprintf("%s.sms_antworten_pro_tag passt nicht zu SmsAllowed=%v", level, sms(level)))
+		}
+	}
+	sort.Strings(befunde)
+	return befunde
+}
+
+func TestLevelGrenzenSmsAntwortenStimmen(t *testing.T) {
+	if b := smsAntwortenAbweichungen(ladeLevelGrenzen(t), SmsAllowed); len(b) > 0 {
+		t.Fatalf("Level-Datei: sms_antworten_pro_tag weicht ab:\n%v", b)
+	}
+}
+
+// Gegenprobe: fehlende oder verfaelschte Zahl und verfaelschtes SMS-Gate werden erkannt.
+func TestLevelGrenzenGegenprobeSmsAntworten(t *testing.T) {
+	d := ladeLevelGrenzen(t)
+	zehn, elf := 10, 11
+	for _, e := range []string{"free", "standard", "premium"} {
+		x := d[e]
+		x.SmsAntwortenProTag = &zehn
+		d[e] = x
+	}
+	if b := smsAntwortenAbweichungen(d, SmsAllowed); len(b) == 0 {
+		t.Fatal("Gegenprobe: verfaelschte sms_antworten_pro_tag wurde nicht erkannt")
+	}
+	std := d["standard"]
+	std.SmsAntwortenProTag = &elf
+	d["standard"] = std
+	if b := smsAntwortenAbweichungen(d, SmsAllowed); len(b) == 0 {
+		t.Fatal("Gegenprobe: verfaelschte Standard-Zahl wurde nicht erkannt")
+	}
+	std.SmsAntwortenProTag = nil
+	d["standard"] = std
+	if b := smsAntwortenAbweichungen(d, SmsAllowed); len(b) == 0 {
+		t.Fatal("Gegenprobe: fehlende sms_antworten_pro_tag wurde nicht erkannt")
+	}
+	ohneSms := func(string) bool { return false }
+	richtig := map[string]levelEintrag{}
+	for _, lv := range levelNamen {
+		v := smsAntwortenSoll[lv]
+		richtig[lv] = levelEintrag{SmsAntwortenProTag: &v}
+	}
+	if b := smsAntwortenAbweichungen(richtig, SmsAllowed); len(b) > 0 {
+		t.Fatalf("Messaufbau: korrekte Werte gemeldet: %v", b)
+	}
+	if b := smsAntwortenAbweichungen(richtig, ohneSms); len(b) == 0 {
+		t.Fatal("Gegenprobe: verfaelschtes SMS-Gate wurde nicht erkannt")
 	}
 }

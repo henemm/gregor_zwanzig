@@ -17,6 +17,7 @@ package store
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"strings"
 	"sync"
 	"time"
@@ -90,3 +91,33 @@ func (s *Store) clearPremiumSmsReplyLocked(id string) error {
 		delete(m, "premium_sms_reply_at")
 	})
 }
+
+// IsVerifiedSmsNumber meldet, ob number (Normalform) bei irgendeinem Konto die
+// bestaetigte Handynummer ist (Issue #3652, AC-5). Eine solche Nummer ist eine
+// normale SMS und darf nie als Garmin-Rueckadresse gelernt werden.
+// gz-store-scope-exempt: iteriert ueber alle Konten (ListUserIDs/LoadUser), nicht s.UserID
+func (s *Store) IsVerifiedSmsNumber(number string) (bool, error) {
+	key := model.NormalizePremiumSmsNumber(number)
+	if key == "" {
+		return false, nil
+	}
+	ids, err := s.ListUserIDs()
+	if err != nil {
+		return false, err
+	}
+	for _, id := range ids {
+		u, err := s.LoadUser(id)
+		if err != nil {
+			// F012: fail-closed -- unlesbares Konto koennte die Nummer tragen.
+			return false, fmt.Errorf("%w: %s: %v", ErrAccountUnreadable, id, err)
+		}
+		if u != nil && u.SmsVerifiedNumber != "" &&
+			model.NormalizePremiumSmsNumber(u.SmsVerifiedNumber) == key {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// ErrAccountUnreadable: ein Konto liess sich beim Scan nicht lesen (F012).
+var ErrAccountUnreadable = errors.New("account unreadable")

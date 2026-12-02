@@ -464,6 +464,16 @@ Segmented-Farbpunkt (`farbe`). Sie sind unabhängig von der Mail-Palette oben.
 Atome/Moleküle/Organismen: `docs/design-system/COMPONENTS.md`; Tokens:
 `docs/design-system/TOKENS.md` §5a.
 
+**Pillen-Töne und Ampel-Text (#3260 S3b-1, 2026-12-02):** Die Etappen-Pille
+(`Pill.svelte`, `data-tone`) kennt die Töne `good` (OK), `warn` (Achten),
+`orange` (Kritisch / Critical) und `bad` (Risiko) sowie neutral („—“). Die
+Abbildung Stufe → Ton und Wort liegt allein in `frontend/src/lib/utils/stageRisk.ts`
+(`riskToPill`). Orange nutzt `--g-ampel-orange` als leichte Tönung (12 %
+Mischung), die Schrift `--g-ampel-orange-text` (hell `#9a3a05`, dunkel
+`#f59a5c`, mindestens 4,5:1 gegen die Pillen-Fläche, WCAG-AA). Das Backend
+liefert `orange` erst mit Scheibe B2; bis dahin ist die Stufe nur vorbereitet.
+Spec: `docs/specs/modules/feat_3260_s3b1_etappen_pille_vier_stufen.md`.
+
 ### Inventar: `src/output/renderers/email/html.py`
 
 Status-Bewertung der sechs Bausteine, die EPIC 9 (Issue #236) adressiert:

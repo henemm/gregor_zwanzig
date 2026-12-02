@@ -266,7 +266,7 @@ def test_ac4_premium_sms_traegt_denselben_marker_wie_die_sms(laeufe):
     Warum eigens geprueft und nicht „ist ja derselbe `sms_body`": auf der
     Huette am Karnischen Hoehenweg kommt NUR dieser Kanal an; es gibt dort
     keinen zweiten, der den Sachverhalt nachreicht. Gemessen wird am
-    Absenderfeld getrennt (`PREMIUM_SMS_SENDER`, `alarm_pruefstrecke.py:185`)
+    Empfaengerfeld getrennt (Garmin-Rueckadresse, `alarm_pruefstrecke.py::lauf`, #3652)
     — also an dem, was der Transport tatsaechlich fuer diesen Kanal absetzt.
 
     RED heute: wie AC-3."""
