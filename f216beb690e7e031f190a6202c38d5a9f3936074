@@ -1,0 +1,82 @@
+{
+  "verified_commit": "f216beb690e7e031f190a6202c38d5a9f3936074",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "Trip-Hub Reiter Wetter",
+      "evidence": "spec-run vorlage-reihenfolge-3368 DE+EN: Trip mit eigener Liste (umgekehrte Folge), Klick Vorlage \u00fcbernehmen, gespeicherte display_config.metrics (Liste und order) = Vorlagen-Folge, bucket primary",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "Orts-Vergleich-Hub Reiter Wetter",
+      "evidence": "spec-run DE+EN: active_metrics nach Vorlage \u00fcbernehmen in Vorlagen-Folge",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "Kerntest frontend_seite_trip_vorlage_reihenfolge (CI frontend-test gr\u00fcn); auf Staging durch AC-1-Pfad mitgedeckt",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "Kerntest #2794 AC-37 (bestehende Folge, Neues hinten), CI frontend-test gr\u00fcn, Adversary-Mutation M6/M7 rot",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "ADR-0109 Nachtrag + Spec-Verweise, tests/test_adr_nachtrag_3368.py und test_adr_index_drift gr\u00fcn",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "Trip-Hub Reiter Wetter",
+      "evidence": "spec-run DE+EN: echter Klick auf wetter-vorlage-zuruecksetzen, gespeicherte Folge = Vorlagen-Folge, ausgelassene Metrik zur\u00fcck (schlie\u00dft Adversary-Testl\u00fccke F002)",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-02T18:20:59.678406+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Vorlagen-Reihenfolge bei \u00dcbernehmen und Zur\u00fccksetzen (Trip, Orts-Vergleich) auf Staging per Klicktest DE+EN gemessen, 4/4 je Sprache",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Vorlagen-Reihenfolge bei \u00dcbernehmen und Zur\u00fccksetzen (Trip, Orts-Vergleich) auf Staging per Klicktest DE+EN gemessen, 4/4 je Sprache",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-02T18:20:59.678406+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
