@@ -8,17 +8,19 @@
 import type { StagesWeatherResponse } from '../types';
 import { tr } from '../i18n/index.ts';
 
-export type StageRisk = 'green' | 'yellow' | 'red' | null;
+export type StageRisk = 'green' | 'yellow' | 'orange' | 'red' | null;
 
 export interface RiskPill {
-	tone: 'good' | 'warn' | 'bad' | 'neutral';
+	tone: 'good' | 'warn' | 'orange' | 'bad' | 'neutral';
 	label: string;
 }
 
 // Mapping (PO-bestätigt): red→bad/'Risiko', yellow→warn/'Achten', green→good/'OK',
+// #3260 B1 (E5): orange→orange/'Kritisch' (vierte Stufe, löst das Drei-Wörter-Mapping ab).
 // null|undefined → neutral/'—' (KEIN Falsch-Grün).
 export function riskToPill(risk: StageRisk | undefined): RiskPill {
 	if (risk === 'red') return { tone: 'bad', label: tr('bausteine.risiko.rot') };
+	if (risk === 'orange') return { tone: 'orange', label: tr('bausteine.risiko.orange') };
 	if (risk === 'yellow') return { tone: 'warn', label: tr('bausteine.risiko.gelb') };
 	if (risk === 'green') return { tone: 'good', label: tr('bausteine.risiko.gruen') };
 	return { tone: 'neutral', label: '—' };

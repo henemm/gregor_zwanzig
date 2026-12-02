@@ -1,10 +1,10 @@
 ---
 entity_id: premium_sms_format
 type: reference
-version: "1.5"
+version: "1.6"
 status: active
 created: 2026-10-21
-updated: 2026-11-20
+updated: 2026-11-30
 tags: [premium-sms, garmin, inreach, sms, channel, inbound, reference]
 ---
 
@@ -34,18 +34,18 @@ ADR-0049 (eigener Kanal), ADR-0095 (Kanal-Parität, Alarm-Kanal in Trip und Orts
 
 > **Endgültig (2026-11-28, [ADR-0131](../adr/0131-alarm-schwelle-vorbelegung-je-kanal.md), Issue #2801):** Die Premium-SMS bekommt endgültig denselben Inhalt wie die SMS, ohne eigene Auswahl und ohne eigene Spalte (von hinten auf 153 Zeichen gekürzt, amtliche Warnungen zuletzt). Bei Alarmen unterscheidet sie sich allein über die Dringlichkeits-Schwelle: ohne gesetzten Wert meldet die Premium-SMS nur bei „hoch“, die SMS ab „mittel“, E-Mail und Telegram ab „gering“. Ein gesetzter Wert gilt unverändert.
 
-**Hervorhebung (#2792 S1c-4b):** Da der Text der SMS entspricht, gilt auch hier die Profil-Ampel des Abos: Spitzenwerte `@{h}` ab gelb oder schlechter (beidseitig), Gewitter ab „leicht“, Temperatur mit Stunde nur ab Gelb. Die Regeln stehen in `sms_format.md` §3.2 und §3.2a; `sms_threshold` wirkt nicht mehr. Seit #2799 S7a2 folgen auch `CT`, `CL`, `DP` und `SU` der Ampel (unter Gelb `-`, z. B. `SU-`, `DP-`; `CT:SCT@10` mit der ersten gelben Stunde) — byte-gleich zur SMS (`sms_format.md` §3.2a, v2.51). Seit #2799 S7a3a folgt auch die Schneehöhe `SD` der Ampel (Regel C): Wert bei Vorlage ohne Grenze oder ab Gelb (`SD25`, `SD80`), sonst `SD-`, kein `@h` (`sms_format.md` §3.6, v2.52).
+**Hervorhebung (#2792 S1c-4b):** Da der Text der SMS entspricht, gilt auch hier die Profil-Ampel des Abos: Spitzenwerte `@{h}` ab gelb oder schlechter (beidseitig), Gewitter ab „leicht“, Temperatur mit Stunde nur ab Gelb. Die Regeln stehen in `sms_format.md` §3.2 und §3.2a; `sms_threshold` wirkt nicht mehr. Seit #2799 S7a2 folgen auch `CT`, `CL`, `DP` und `SU` der Ampel (unter Gelb `-`, z. B. `SU-`, `DP-`; `CT:SCT@10` mit der ersten gelben Stunde) — byte-gleich zur SMS (`sms_format.md` §3.2a, v2.51). Seit #2799 S7a3a folgt auch die Schneehöhe `SD` der Ampel (Regel C): Wert bei Vorlage ohne Grenze oder ab Gelb (`SD25`, `SD80`), sonst `SD-`, kein `@h` (`sms_format.md` §3.6, v2.52). Seit #2799 S7a3b ist die Nacht-Tiefsttemperatur Ampel-Metrik der Mail; `N` steht wie in der SMS immer mit Zahl (`N4`, `N-3`), ohne Null-Form und ohne `@h` (`sms_format.md` v2.54).
 
 ## 2. Unterschiede zur normalen SMS
 
 | | SMS (`sms`) | Premium-SMS (`premium_sms`) |
 |---|---|---|
-| Absender | konfigurierbar (`sms_from`) | **fest** Dienstnummer `4916092172595` (`PREMIUM_SMS_SENDER`) |
+| Absender | `sms_from`, Standard seit #3652 die Dienstnummer `4916092172595` (damit man auf jede SMS antworten kann; Staging nie die Prod-Nummer) | **fest** Dienstnummer `4916092172595` (`PREMIUM_SMS_SENDER`, gemeinsame Konstante `SERVICE_SENDER_NUMBER`) |
 | Empfänger | `sms_to`, nur wenn bewiesen (`sms_verified_number`, #2406); `SmsRecipient.for_user` liest frisch aus `user.json`, nie `GZ_SMS_TO` (#1412 S4b) | **ausschließlich die gelernte Rückadresse** `premium_sms_reply_to` (`PremiumSmsRecipient.for_user`, #1412 S4b); `sms_to` wird nie gelesen |
 | Fehlt das Ziel | Kanal gilt als nicht konfiguriert | **fail-closed mit Grund** (`ChannelBlockedError` → `blocked_channels`): `premium_sms_no_reply_address`, `premium_sms_reply_address_stale` (älter 30 Tage oder Zeitstempel in der Zukunft) |
 | Tarif | `standard` + `premium` | **nur `premium`** (eigenes Gate `premium_sms_allowed`) |
-| Tageskontingent | Zähler `sms` | eigener Zähler `premium_sms` (Briefings + Alarme); Befehlsantworten zählen in den eigenen Zähler `premium_sms_reply` (15/Tag bei Premium) und verbrauchen nie das Alarm-Kontingent (`purpose="reply"`, ADR-0116; vorher Reply-Reserve +3 auf demselben Zähler, #2412) |
-| Befehlseingang | **keiner** (s. `sms_format.md` „Befehlseingang“) | **ja**, s. §4 |
+| Tageskontingent | Zähler `sms` (Briefings + Alarme); Befehlsantworten zählen in den eigenen Zähler `sms_reply` (seit #3652: Free 0 / Standard 10 / Premium 15) | eigener Zähler `premium_sms` (Briefings + Alarme); Befehlsantworten zählen in den eigenen Zähler `premium_sms_reply` (15/Tag bei Premium) und verbrauchen nie das Alarm-Kontingent (`purpose="reply"`, ADR-0116; vorher Reply-Reserve +3 auf demselben Zähler, #2412) |
+| Befehlseingang | **ja** seit #3652 von der bestätigten Handynummer eines SMS-Kontos an die Dienstnummer, Antwort per SMS (`sms_format.md` §1a, Stand dort noch vor #3652) | **ja**, s. §4 (Garmin-Rückkanal) |
 | Transport | `SevenIoChannelBase.send` (gemeinsam, inkl. Sandbox-/Herkunftssperren) | dieselbe Basis |
 
 ## 3. Varianten
@@ -72,6 +72,11 @@ ADR-0049 (eigener Kanal), ADR-0095 (Kanal-Parität, Alarm-Kanal in Trip und Orts
   `POST /api/scheduler/inbound-sms` → `InboundSmsReader._poll_journal`.
 - **Filter:** nur Journal-Einträge mit `to == SERVICE_NUMBER` (#2323); alles andere wird
   übersprungen.
+- **Vorrang normale SMS (#3652):** Eine Nachricht an die Dienstnummer, deren Absender die bestätigte
+  Handynummer genau eines SMS-Kontos ist, wird vor dem Lernen als normaler SMS-Befehl dem Konto
+  zugeordnet (Antwort per SMS). Kollision mehrerer Konten → verworfen (fail-closed). Der Lernpfad
+  unten läuft nur, wenn keine bestätigte Nummer passt; Go lehnt eine bestätigte Handynummer
+  zusätzlich mit 409 `verified_phone` ab (`api_contract.md`, `POST /api/internal/premium-sms-learn`).
 - **Zuordnung (ADR-0116):** Python meldet die Absendernummer (+ optional Verknüpfungs-Code am
   Textanfang: neu `XX`+5 Buchstaben+3 Ziffern, Bestandscodes `XX`+3 Buchstaben+3 Ziffern bleiben
   gültig; ohne I/L/O/0/1, Groß-/Kleinschreibung egal) an `POST /api/internal/premium-sms-learn`. Go

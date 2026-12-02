@@ -31,7 +31,6 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import Callable, Optional
 
 from app.config import Settings
-from output.channels.premium_sms import PREMIUM_SMS_SENDER
 
 KANAELE = ("email", "telegram", "sms", "premium_sms")
 
@@ -42,6 +41,8 @@ _MAIL_TO = "gregor-test@henemm.com"
 _TELEGRAM_CHAT = "4405"
 _SMS_TO = "+41790001405"
 _PREMIUM_TO = "+41790002405"
+#: Von ``premium_rueckadresse()`` vergebene Rueckadressen (je Testnutzer eine).
+_PREMIUM_RUECKADRESSEN: set[str] = set()
 _SEVEN_KEY = "rig-1405-key"
 _TELEGRAM_TOKEN = "rig-1405-token"
 
@@ -62,6 +63,7 @@ class KanalRig:
         self.telegram_fehler_bei: Optional[set[int]] = None
         self.versuche: dict[str, list] = {k: [] for k in KANAELE}
         self.angenommen: dict[str, list] = {k: [] for k in KANAELE}
+        self.fremde_empfaenger: list[dict] = []
         self._lock = threading.Lock()
         self._telegram_nr = 0
 
@@ -233,7 +235,24 @@ class KanalRig:
                 laenge = int(self.headers.get("Content-Length", 0))
                 roh = self.rfile.read(laenge) if laenge else b""
                 daten = {k: v[0] for k, v in urllib.parse.parse_qs(roh.decode()).items()}
-                kanal = "premium_sms" if daten.get("from") == PREMIUM_SMS_SENDER else "sms"
+                # Issue #3652: normale SMS und Premium-SMS tragen beide die
+                # Dienstnummer als Absender (AC-11) -- getrennt wird am
+                # Empfaenger: die bestaetigte Handynummer (``_SMS_TO``, die
+                # einzige SMS-Nummer dieser Rig) vs. Garmin-Rueckadresse.
+                # Kein Rest-Eimer (Adversary F011): eine dritte Nummer ist ein
+                # Fehler -- abgewiesen und in ``stoppen()`` als Testfehler gemeldet.
+                ziel = daten.get("to")
+                if ziel == _SMS_TO:
+                    kanal = "sms"
+                elif ziel == _PREMIUM_TO or ziel in _PREMIUM_RUECKADRESSEN:
+                    kanal = "premium_sms"
+                else:
+                    with rig._lock:
+                        rig.fremde_empfaenger.append(daten)
+                    self.send_response(400)
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
                 with rig._lock:
                     rig.versuche[kanal].append(daten)
                     scheitert = rig.modus[kanal] != "ok"
@@ -258,6 +277,9 @@ class KanalRig:
         for server in (self._telegram_server, self._seven_server):
             server.shutdown()
             server.server_close()
+        assert not self.fremde_empfaenger, (
+            f"KanalRig: seven.io-Versand an unbekannten Empfaenger (weder {_SMS_TO} "
+            f"noch eine Premium-Rueckadresse): {self.fremde_empfaenger!r}")
 
 
 def kanal_auswahl(*kanaele: str) -> dict[str, bool]:
@@ -298,7 +320,9 @@ def premium_rueckadresse(user_id: str) -> str:
     import hashlib
 
     ziffern = int(hashlib.sha256(user_id.encode()).hexdigest(), 16) % 10**7
-    return f"+4179{ziffern:07d}"
+    nummer = f"+4179{ziffern:07d}"
+    _PREMIUM_RUECKADRESSEN.add(nummer)
+    return nummer
 
 
 def wiederholungs_eintraege(user_id: str) -> dict[str, dict]:

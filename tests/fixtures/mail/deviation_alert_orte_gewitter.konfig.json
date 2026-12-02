@@ -1,0 +1,13 @@
+{
+  "id": "golden-orte-g",
+  "name": "Golden Orte Gewitter",
+  "profil": "allgemein",
+  "location_ids": [
+    "golden-0"
+  ],
+  "display_config": {
+    "ampel": {
+      "template": "allgemein"
+    }
+  }
+}

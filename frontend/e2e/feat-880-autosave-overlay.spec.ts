@@ -219,12 +219,11 @@ test.describe('feat_880 — Compare-Editor & Cross-Tab-Isolation', () => {
 	test('AC-6: Trip- und Compare-Indikator sind unabhängig (kein geteilter Store)', async ({
 		browser
 	}) => {
-		const ctxTrip = await browser.newContext({
-			storageState: 'playwright/.auth/staging-880.json'
-		});
-		const ctxCompare = await browser.newContext({
-			storageState: 'playwright/.auth/staging-880.json'
-		});
+		// #2942: Anmeldung des laufenden Projekts statt fest verdrahteter Staging-Datei
+		// (lokal sonst ENOENT bzw. Staging-Cookies gegen localhost).
+		const storageState = test.info().project.use.storageState;
+		const ctxTrip = await browser.newContext({ storageState });
+		const ctxCompare = await browser.newContext({ storageState });
 		const pageTrip = await ctxTrip.newPage();
 		const pageCompare = await ctxCompare.newPage();
 		try {

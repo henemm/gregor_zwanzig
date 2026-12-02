@@ -91,5 +91,6 @@
   "alarm.ampel.farbe.orange": "orange",
   "alarm.ampel.farbe.red": "rot",
   "alarm.ampel.label.temp_max": "Tageshöchst",
-  "alarm.ampel.label.temp_min": "Tagestief"
+  "alarm.ampel.label.temp_min": "Tagestief",
+  "alarm.ampel.label.precip": "Niederschlag"
 }
