@@ -1,9 +1,3 @@
----
-spec_file: docs/specs/modules/fix_3672_versandzeit_ci_positivliste.md
-spec_sha256: 8fc824d9f7cab1da30f71898f7b5f7d80a60846931a40439ad08d62fb361e0be
-spec_frozen_sha256: db96b6fbd67fb0c2827b20899ae74e31aeb02da5b144e72ec8189d28271298be
----
-
 # PO-Briefing: fix-3672-versandzeit-ci
 
 - **Spec:** docs/specs/modules/fix_3672_versandzeit_ci_positivliste.md
