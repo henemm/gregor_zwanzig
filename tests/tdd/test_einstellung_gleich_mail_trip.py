@@ -953,9 +953,11 @@ def _ueberblick_kopf(gelesen: str, lang: str) -> bool:
 @pytest.mark.parametrize("fall", _faelle("test_f008b_ueberblick_ohne_inhalt_entfaellt"))
 def test_f008b_ueberblick_ohne_inhalt_entfaellt(monkeypatch, fall):
     """#3047 F008b (vierte Pruefung): gewaehlt ist allein eine Groesse ohne
-    Ueberblick-Kachel (Nacht-Tiefsttemperatur). Der Metriken-Ueberblick hat
-    dann keinen Inhalt -- seine Ueberschrift entfaellt mit, in HTML, Klartext
-    und Kompakt, DE und EN. Gegenprobe: mit Temperatur steht sie da."""
+    Ueberblick-Kachel (gefuehlte Nacht-Tiefsttemperatur; die Nacht-
+    Tiefsttemperatur traegt seit #2799 S7a3b abends die Pille "Nacht"). Der
+    Metriken-Ueberblick hat dann keinen Inhalt -- seine Ueberschrift entfaellt
+    mit, in HTML, Klartext und Kompakt, DE und EN. Gegenprobe: mit Temperatur
+    steht sie da."""
     lang = fall.get("sprache", "de")
     fmt = fall["format"]
 
@@ -969,7 +971,7 @@ def test_f008b_ueberblick_ohne_inhalt_entfaellt(monkeypatch, fall):
 
     assert _ueberblick_kopf(gelesen(["temperature", "temperature_night"]), lang), (
         f"{fall['id']}: Vorbedingung -- Ueberblick-Ueberschrift mit Temperatur fehlt")
-    leer = gelesen(["temperature_night"])
+    leer = gelesen(["wind_chill_night"])
     assert STAGE_NAME in leer, f"{fall['id']}: Vorbedingung Kopf der Mail fehlt"
     assert not _ueberblick_kopf(leer, lang), (
         f"{fall['id']}: Ueberblick-Ueberschrift ohne Inhalt")

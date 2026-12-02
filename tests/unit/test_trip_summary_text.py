@@ -114,8 +114,10 @@ def test_trip_summary_text_unchanged_byte_identical():
     """
     hourly = _hourly()
     # #3260 S1c (AC-4): Gewitter MED traegt jetzt das Stufenwort statt „⚡ möglich“.
+    # #3260 S3a (E1/T2): Regenwort aus der Spitzenstunde (Tabellenskala), nicht
+    # mehr aus der Summe -> „leichter Regen“.
     recorded = (
-        "Sóller → Tossals Verds: 8–16°C, ⛅, mäßiger Regen 13:00–16:00, "
+        "Sóller → Tossals Verds: 8–16°C, ⛅, leichter Regen 13:00–16:00, "
         "mäßiger Wind 20 km/h, Gewitter mittel 13:00–15:00"
     )
     actual = _trip_sentence(

@@ -79,9 +79,14 @@ def test_new_format_monitors_exactly_the_same_metrics_as_the_legacy_format():
 def test_every_alarm_capable_key_survives_the_format_switch():
     """AC-11, Vollabdeckung: JEDER alarmfaehige Auswahl-Schluessel muss im
     Neuformat dieselbe Katalog-ID aktivieren wie im Altformat."""
-    from services.compare_alert import _SUMMARY_KEY_TO_CATALOG_ID
-
-    for key in _SUMMARY_KEY_TO_CATALOG_ID:
+    # Issue #3260 S2c: handgeschriebenes Soll statt der entfallenen
+    # Orte-Tabelle; ``uv_index_max`` ist seit S2c ebenfalls alarmfaehig.
+    alarm_keys = (
+        "temp_max_c", "temp_min_c", "wind_max_kmh", "gust_max_kmh",
+        "precip_sum_mm", "thunder_level_max", "visibility_min_m",
+        "snow_new_sum_cm", "cape_max_jkg", "freezing_level_m", "uv_index_max",
+    )
+    for key in alarm_keys:
         legacy = _monitored([key])
         modern = _monitored([_pair_for_key(key)])
         assert modern == legacy, (

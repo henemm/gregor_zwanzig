@@ -64,18 +64,25 @@ from app.models import (
     WeatherChange,
 )
 from app.user import SavedLocation
-from app.loader import get_data_dir
+from app.loader import get_data_dir, get_data_root
 import output.channels.telegram as telegram_mod
 
 from tests.helpers.compare_briefings import write_compare_briefings
 
 # Issue #1210 B1: echte IMAP-Zustellung -> addopts-wirksamer Marker statt nur
 # Credential-Skip (primaere Ausschlussmechanik, nicht Defense-in-Depth).
-# Issue #3209: beruehrt den ECHTEN data/users-Baum (DATA_ROOT) -- unter xdist
-# in der seriellen Echtdaten-Gruppe.
+# Issue #3209: lief unter xdist in der seriellen Echtdaten-Gruppe, weil der Test
+# frueher den ECHTEN data/users-Baum beschrieb. Seit #3569 loest `_users_root()`
+# die Wurzel zur Laufzeit ueber `get_data_root()` auf -- dieselbe (in
+# tests/conftest.py umgeleitete) Wegwerf-Wurzel, die der Pruefling liest.
 pytestmark = [pytest.mark.email, pytest.mark.xdist_group("echtdaten")]
 
-DATA_ROOT = Path(__file__).resolve().parents[2] / "data" / "users"
+
+def _users_root() -> Path:
+    """Issue #3569: `users/`-Ordner der zur LAUFZEIT gueltigen Datenwurzel.
+    Eine beim Import fest berechnete Repo-Pfad-Konstante schrieb in den echten
+    Baum, waehrend `CompareAlertService` die umgeleitete Wurzel las (checked=0)."""
+    return get_data_root() / "users"
 
 
 @pytest.fixture(autouse=True)
@@ -155,7 +162,7 @@ def telegram_sink(monkeypatch):
 # ───────────────────────── Fixtures & Builder ───────────────────────────────
 
 def _clean_user(user_id: str) -> None:
-    d = DATA_ROOT / user_id
+    d = _users_root() / user_id
     if d.exists():
         shutil.rmtree(d)
 
@@ -254,7 +261,7 @@ def _preset(preset_id: str, location_ids: list[str], empfaenger: list[str],
 
 def _write_preset_file(user_id: str, presets: list[dict]) -> Path:
     # Issue #1250 S7b Cutover: per-Datei briefings/<id>.json (kind="vergleich").
-    return write_compare_briefings(DATA_ROOT / user_id, presets)
+    return write_compare_briefings(_users_root() / user_id, presets)
 
 
 def _segment(segment_id: int | str = 1) -> TripSegment:
@@ -778,6 +785,10 @@ def test_ac7_trip_alert_rendering_unchanged():
     assert telegram_text == (
         "<b>GR20 · Segment 1 · ↑ Niedersch</b>\n"
         "Niedersch · Schwelle 10,0 mm · 2,0 mm ↑ 18,0 mm · Änderung über\n"
+        # Issue #2020 Scheibe 2 (Kanal-Paritaet, render.py render_telegram
+        # `where`): Telegram fuehrt seither die Wo-/Wann-Zeile wie die Mail
+        # ("Wo & wann: Segment 1"). Nachgezogen in #3569, Byte-Gleichheit bleibt.
+        "Segment 1\n"
         # Issue #1948 S6 (AC-11): Telegram fuehrt seither dieselbe Stand-
         # Zeile wie die E-Mail (reference_at ist hier None -> Rueckfalltext).
         "Stand: heute 14:00 · verglichen mit dem letzten Briefing"
@@ -822,7 +833,7 @@ def test_ac8_scheduler_endpoint_scoped_to_user_and_job_registered():
 
         # Mandantentrennung: keine Artefakt-Datei unter user_id=ub referenziert
         # das Preset von user_id=ua (kein Cross-User-Datenleck ua→ub).
-        b_dir = DATA_ROOT / ub
+        b_dir = _users_root() / ub
         if b_dir.exists():
             for p in b_dir.rglob("*"):
                 if p.is_file():

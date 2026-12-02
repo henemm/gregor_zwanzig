@@ -32,7 +32,6 @@ from app.config import Settings
 from app.loader import get_data_dir
 from output.channels import telegram as telegram_mod
 from output.channels.telegram import reset_telegram_rate_limit_for_tests
-from output.channels.premium_sms import PREMIUM_SMS_SENDER
 from providers.thunder_window_cache import reset_thunder_window_cache_for_tests
 from services.radar_cache import reset_shared_radar_cache_for_tests
 from services.trip_alert import TripAlertService
@@ -128,9 +127,10 @@ def _start_json_stub(received: list) -> tuple[HTTPServer, int]:
 def _start_seven_io_stub(received: list) -> tuple[HTTPServer, int]:
     """Lokaler HTTP-Stub für das seven.io-Gateway (form-urlencoded,
     Vorbild `test_issue_936_sms_stub.py::_SMSStub`). SMS UND Premium-SMS
-    teilen `settings.sms_gateway_url` (`seven_io_base.py`) — EIN Stub genügt,
-    die Trennung passiert über das Absenderfeld (`from`), das Premium-SMS
-    fest auf `PREMIUM_SMS_SENDER` setzt und normale SMS nicht."""
+    teilen `settings.sms_gateway_url` (`seven_io_base.py`) — EIN Stub genügt.
+    Seit Issue #3652 tragen beide die Dienstnummer als Absender (AC-11); die
+    Trennung passiert deshalb am Empfänger (`to`): die bestätigte Handynummer
+    des Nutzers ist SMS, alles andere die Garmin-Rückadresse (`lauf()`)."""
 
     class _Handler(BaseHTTPRequestHandler):
         def log_message(self, *_args):
@@ -256,8 +256,25 @@ class AlarmPruefstrecke:
             telegram_mod.TELEGRAM_API_BASE = original_base
 
         telegram_msgs = [p.get("text", "") for p in self._telegram_received]
-        sms_msgs = [e.get("text", "") for e in self._seven_received if e.get("from") != PREMIUM_SMS_SENDER]
-        premium_msgs = [e.get("text", "") for e in self._seven_received if e.get("from") == PREMIUM_SMS_SENDER]
+        # Issue #3652: SMS und Premium-SMS teilen den Absender (Dienstnummer);
+        # die SMS geht an die frisch aus `user.json` gelesene Handynummer
+        # (`SmsRecipient.for_user`), Premium-SMS an die Garmin-Rueckadresse.
+        try:
+            profil = json.loads((get_data_dir(self._user_id) / "user.json").read_text())
+        except (json.JSONDecodeError, OSError):
+            profil = {}
+        sms_nummer = str(profil.get("sms_to") or "").strip()
+        premium_nummer = str(profil.get("premium_sms_reply_to") or "").strip()
+        # Kein Rest-Eimer (Adversary F011): ein Versand an eine dritte Nummer
+        # ist ein Fehler der Strecke, keine Premium-SMS.
+        fremd = [e for e in self._seven_received if e.get("to") not in (sms_nummer, premium_nummer)]
+        assert not fremd, (
+            f"Alarm-Pruefstrecke: seven.io-Versand an unbekannten Empfaenger "
+            f"(weder sms_to {sms_nummer!r} noch premium_sms_reply_to "
+            f"{premium_nummer!r}): {fremd!r}")
+        sms_msgs = [e.get("text", "") for e in self._seven_received if e.get("to") == sms_nummer]
+        premium_msgs = [e.get("text", "") for e in self._seven_received
+                        if premium_nummer and e.get("to") == premium_nummer]
         return AlarmPruefstreckeLauf(
             triggered_count=int(raw), mail=list(mail_calls),
             telegram=telegram_msgs, sms=sms_msgs, premium_sms=premium_msgs,

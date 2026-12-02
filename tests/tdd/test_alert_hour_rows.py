@@ -40,9 +40,9 @@ Von diesen Tests festgelegte Schnittstellen (die GREEN-Phase baut genau diese):
     ``NotificationService.send_deviation_alert(..., anchor_weather=None)``: ALTE Reihe;
         Modus je Kanal aus ``trip.display_config`` (Tabelle "Was steht wo", #3237).
     ``NotificationService.send_multi_location_deviation_alert(..., anchor_points=None)``:
-        Ortsvergleich-Stundenwerte sind IMMER ROH (v1.1, PO-Entscheid 2026-10-21) --
-        eine Anzeige-Konfiguration (``display_config``), falls der Parameter noch
-        existiert, darf sie nicht aendern.
+        Ortsvergleich-Stundenwerte folgen seit #3260 S2d der Tabelle „Was steht wo" des
+        Presets (Stelle E-Mail bzw. Telegram); ohne Tabelle roh. (Ueberholt: v1.1 „IMMER
+        ROH", PO-Entscheid 2026-10-21.)
     ``TripAlertService.check_and_send_alerts`` reicht ``cached_weather`` selbst durch.
 
   Vorschau (v1.1, Spec Schritt 8) -- STREICHT den alten Body-Vertrag ``hourly_old`` /
@@ -71,12 +71,12 @@ Von diesen Tests festgelegte Schnittstellen (die GREEN-Phase baut genau diese):
     Der geteilte Wetter-Cache (Singleton, 600 s) wird je Szenario geleert.
 
 ABSICHTLICH GRUEN (Regressionsschutz): ``test_ac10_ohne_stundenreihe_*`` (Golden),
-``test_ac5_ortsvergleich_ereignis_zuordnung_*``, ``test_ac5_ortsvergleich_roh_*_versandweg``
-(der Produktionsweg uebergibt heute schon keine Anzeige-Konfiguration),
+``test_ac5_ortsvergleich_ereignis_zuordnung_*``,
 ``test_ac13_zwei_nutzer_ortsvergleich_*`` (Mandantentrennung im Versand ist Bestand).
 ROT sein muessen: die Vorschau-Tests AC-11/AC-14 (Trip und Ortsvergleich: keine
-Stundenzeilen in der Vorschau, Body-Reihen werden noch gelesen) und
-``test_ac5_ortsvergleich_ignoriert_trip_anzeige_konfiguration`` (EINFACH-Punkte statt roh).
+Stundenzeilen in der Vorschau, Body-Reihen werden noch gelesen). #3260 S2d schrieb die
+AC-5-Tests ``test_ac5_ortsvergleich_folgt_einfach_*`` / ``*_ohne_tabelle_roh_mit_einfach_punkt``
+auf „Orts-Alarm folgt Roh/Einfach der Tabelle" um.
 
 Reihenfolge je Test: Fixture laden und Vorbedingungen pruefen, dann ERST die neue
 Schnittstelle benutzen; Abwesenheits-Aussagen stehen immer NACH einer Anwesenheits-Aussage
@@ -747,11 +747,13 @@ def _compare_lauf(monkeypatch, uid: str, orte: list[dict], *, preset_id: str,
     return mit
 
 
-def test_ac5_ortsvergleich_roh_trotz_einfach_im_preset_ueber_den_versandweg(monkeypatch):
-    """AC-5 (Versandweg, REGRESSIONSSCHUTZ -- ABSICHTLICH GRUEN): ein Preset, dessen
-    ``outlook_metric_formats`` Boeen auf EINFACH stellen, aendert die Stundenzeilen des Alarms
-    nicht -- Zelle == Briefing-Zelle in ROH, keine CSS-Punkte im HTML (der Ortsvergleich kennt
-    die Roh/Einfach-Wahl nur fuer den 3-Tages-Ausblick, nicht fuer die Stundentabelle). Nur der
+_ORTS_PUNKT = re.compile(r'<span style="[^"]*border-radius:50%[^"]*"></span>')
+
+
+def test_ac5_ortsvergleich_folgt_einfach_der_tabelle_ueber_den_versandweg(monkeypatch):
+    """AC-5, ueberholt durch #3260 S2d (feat_1737 AC-5 „immer roh" entfaellt): ein Preset,
+    dessen Tabelle „Was steht wo" Boeen in der E-Mail-Spalte auf EINFACH stellt, zeigt die
+    Stundenzeile des Alarms als Ampelpunkt alt/neu (wie das Briefing), nicht als Zahl. Nur der
     betroffene Ort (Joch Mitte) hat Stundenzeilen, der Ort ohne Alarm (Tal Sued) keine."""
     fx = _load("ortsvergleich_drei_orte.json")
     orte = [_ort_fuer_lauf(fx["orte"][1], 10.0, 70.0), _ort_fuer_lauf(fx["orte"][2], 10.0, 10.0)]
@@ -759,51 +761,58 @@ def test_ac5_ortsvergleich_roh_trotz_einfach_im_preset_ueber_den_versandweg(monk
         "Vorbedingung: ROH und EINFACH sehen bei Boeen verschieden aus")
     mit = _compare_lauf(
         monkeypatch, _user("cmp5"), orte, preset_id=f"cp-1737-{uuid.uuid4().hex[:6]}",
-        display_config={"outlook_metric_formats": {
-            "gust": True, "wind": True, "precipitation": True, "rain_probability": True}},
+        display_config={"placements": {"version": 1, "rows": [
+            {"metric_id": "gust", "formats": {"email": "simplified", "telegram": "raw"}}]}},
     )
     body = mit.sendungen("email")[0]["body"]
     hrows = _html_rows(body)
     roh = f"{_cell('gust', 10.0, 'raw')} → {_cell('gust', 70.0, 'raw')}"
     assert [r["time"] for r in hrows] == [_local(13)], f"Vorbedingung: eine Stundenzeile: {hrows!r}"
-    assert roh in hrows[0]["text"], hrows[0]["text"]
-    assert "<span" not in hrows[0]["html"], "Stundenzeile traegt CSS-Punkte statt roher Zahl"
+    assert len(_ORTS_PUNKT.findall(hrows[0]["html"])) == 2, (
+        f"Stundenzeile ohne Ampelpunkt alt/neu trotz EINFACH in der Tabelle: {hrows[0]['html']}")
+    assert roh not in hrows[0]["text"], hrows[0]["text"]
     assert "Tal Sued" not in body
 
 
-def test_ac5_ortsvergleich_ignoriert_trip_anzeige_konfiguration(monkeypatch):
-    """AC-5/Test Plan 13: der Ortsvergleich-Alarm zeigt Stundenwerte IMMER roh (PO 2026-10-21).
-    Reicht jemand an ``send_multi_location_deviation_alert`` eine Trip-artige Anzeige-
-    Konfiguration mit Gewitter auf EINFACH, bleiben die Zeilen roh (Wort wie in der Stundentabelle
-    der Vergleichs-Mail, kein CSS-Punkt). ROT bis die Konfiguration dort wirkungslos ist; wurde
-    der Parameter ganz entfernt, gibt es nichts mehr zu ignorieren (Aufruf ohne ihn)."""
-    import inspect
-
+def test_ac5_ortsvergleich_ohne_tabelle_roh_mit_einfach_punkt(monkeypatch):
+    """AC-5, ueberholt durch #3260 S2d: ``send_multi_location_deviation_alert`` mit dem rohen
+    Preset. OHNE Preset (bzw. ohne Tabelle) bleiben die Stundenzeilen roh (Stufenwort wie in der
+    Stundentabelle der Vergleichs-Mail, kein CSS-Punkt); MIT Gewitter auf EINFACH in der
+    E-Mail-Spalte zeigt jede Zeile den Ampelpunkt alt/neu."""
     from services.notification_service import NotificationService
     from tests.helpers.sms_empfaenger import mit_profil_kanaele  # #1412 S4a+S4b
     from tests.helpers.transport_mitschrift import aufzeichner_installieren
 
     fx = _load("ortsvergleich_drei_orte.json")
     anchors, fresh, changes = _compare_inputs(fx)
-    mit = aufzeichner_installieren(monkeypatch)
-    settings = _settings()
-    uid = mit_profil_kanaele(_user("cmp5k"), settings)
-    cfg = _trip(uid, "symbol", "symbol").display_config
-    params = inspect.signature(NotificationService.send_multi_location_deviation_alert).parameters
-    extra = {"display_config": cfg} if "display_config" in params else {}
-    NotificationService(settings, uid).send_multi_location_deviation_alert(
-        entities=[("Alpe Nord", [fresh["Alpe Nord"]], changes["Alpe Nord"])],
-        effective_channels={"email"}, anchor_points=anchors, preset=None, **extra,
-    )
-    mails = mit.sendungen("email")
-    assert len(mails) == 1, f"Vorbedingung: eine Mail ({mit!r})"
-    hrows = _html_rows(mails[0]["body"])
-    assert [r["time"] for r in hrows] == ["14:00", "15:00", "16:00"], "Vorbedingung: drei Zeilen"
-    for r, h in zip(hrows, fx["erwartet_utc_stunden"]["Alpe Nord"]):
+
+    def senden(preset):
+        mit = aufzeichner_installieren(monkeypatch)
+        settings = _settings()
+        uid = mit_profil_kanaele(_user("cmp5k"), settings)
+        NotificationService(settings, uid).send_multi_location_deviation_alert(
+            entities=[("Alpe Nord", [fresh["Alpe Nord"]], changes["Alpe Nord"])],
+            effective_channels={"email"}, anchor_points=anchors, preset=preset,
+        )
+        mails = mit.sendungen("email")
+        assert len(mails) == 1, f"Vorbedingung: eine Mail ({mit!r})"
+        hrows = _html_rows(mails[0]["body"])
+        assert [r["time"] for r in hrows] == ["14:00", "15:00", "16:00"], "Vorbedingung: drei Zeilen"
+        return hrows
+
+    for r, h in zip(senden(None), fx["erwartet_utc_stunden"]["Alpe Nord"]):
         alt = _cell("thunder", _value_at(fx["orte"][0]["anchor"], h, "thunder_level"), "raw")
         neu = _cell("thunder", _value_at(fx["orte"][0]["fresh"], h, "thunder_level"), "raw")
         assert f"{alt} → {neu}" in r["text"], f"{r['time']}: nicht roh: {r['text']!r}"
         assert "<span" not in r["html"], f"{r['time']}: CSS-Punkte statt roher Worte"
+
+    einfach = {"id": "cp-1737-einfach", "display_config": {"placements": {"version": 1, "rows": [
+        {"metric_id": "thunder", "formats": {"email": "simplified"}}]}}}
+    for r in senden(einfach):
+        assert len(_ORTS_PUNKT.findall(r["html"])) == 2, (
+            f"{r['time']}: EINFACH in der Tabelle, aber kein Ampelpunkt alt/neu: {r['html']}")
+        assert not re.search(r"hoch|mittel|leicht|kein", r["text"]), (
+            f"{r['time']}: EINFACH zeigt kein Stufenwort: {r['text']!r}")
 
 
 # ===========================================================================

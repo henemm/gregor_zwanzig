@@ -206,9 +206,10 @@ class TestRainTemporal:
         assert "13:00" in result or "13" in result
 
     def test_rain_starts_later_keeps_adjective(self):
-        """Bug #1355: bei erheblichem Tagesregen (>10mm) darf der Satz nicht
-        unbedingt 'trocken, Regen ab HH:00' lauten — das Adjektiv aus
-        _precip_adjective (hier 'starker Regen') muss erhalten bleiben."""
+        """Bug #1355: bei erheblichem Regen darf der Satz nicht unbedingt
+        'trocken, Regen ab HH:00' lauten — das Regenwort muss erhalten bleiben.
+        #3260 S3a: das Wort kommt aus der Spitzenstunde (3 mm/h -> 'mäßig'
+        in der Stundenskala der Tabelle), nicht mehr aus der Summe."""
         from output.renderers.compact_summary import CompactSummaryFormatter
 
         hourly = []
@@ -216,7 +217,7 @@ class TestRainTemporal:
             precip = 3.0 if h >= 13 else 0.0
             hourly.append(_make_dp(h, precip_1h_mm=precip))
 
-        # Tagessumme: 4h * 3.0mm = 12mm > 10mm-Schwelle -> "starker Regen"
+        # Spitze 3.0 mm/h (Summe 12 mm) -> Stundenskala "mäßiger Regen"
         segments = [_make_segment_weather_with_timeseries(1, hourly, precip_sum=12.0, pop_max=90)]
         dc = _default_dc()
 
@@ -224,11 +225,11 @@ class TestRainTemporal:
         result = formatter.format_stage_summary(segments, "Tag 1: von A nach B", dc, tz=ZoneInfo("UTC"))
 
         assert "trocken, Regen ab" not in result, (
-            f"Irrefuehrend: 12mm Tagesregen ('starker Regen') wird als "
+            f"Irrefuehrend: 3 mm/h Regen ('mäßiger Regen') wird als "
             f"neutrales 'Regen' maskiert.\nErgebnis: {result!r}"
         )
-        assert "starker Regen ab 13:00" in result, (
-            f"Erwartet 'starker Regen ab 13:00' im Ergebnis.\nErgebnis: {result!r}"
+        assert "mäßiger Regen ab 13:00" in result, (
+            f"Erwartet 'mäßiger Regen ab 13:00' im Ergebnis.\nErgebnis: {result!r}"
         )
 
     def test_rain_ends_early(self):
@@ -299,20 +300,33 @@ class TestAdjectives:
     """Test precipitation and wind adjective thresholds."""
 
     def test_heavy_rain_adjective(self):
-        """precip_sum > 10mm should say 'starker Regen'."""
+        """#3260 S3a: Spitzenstunde > 10 mm/h -> 'starker Regen' (Stundenskala
+        der Tabelle); 2.5 mm/h ueber 8 h (20 mm Summe) heisst nur 'mäßiger Regen'."""
         from output.renderers.compact_summary import CompactSummaryFormatter
 
         hourly = [_make_dp(h, precip_1h_mm=2.5) for h in range(9, 17)]
+        hourly[3] = _make_dp(12, precip_1h_mm=10.5)
         segments = [_make_segment_weather_with_timeseries(1, hourly, precip_sum=20.0, pop_max=90)]
         dc = _default_dc()
 
         formatter = CompactSummaryFormatter()
         result = formatter.format_stage_summary(segments, "Tag 1: von A nach B", dc, tz=ZoneInfo("UTC"))
 
-        assert "stark" in result.lower()
+        assert "starker Regen" in result, result
+
+    def test_heavy_rain_sum_without_peak_is_moderate(self):
+        """#3260 S3a: Summe 20 mm bei Spitze 2.5 mm/h -> 'mäßiger Regen'."""
+        from output.renderers.compact_summary import CompactSummaryFormatter
+
+        hourly = [_make_dp(h, precip_1h_mm=2.5) for h in range(9, 17)]
+        segments = [_make_segment_weather_with_timeseries(1, hourly, precip_sum=20.0, pop_max=90)]
+        result = CompactSummaryFormatter().format_stage_summary(
+            segments, "Tag 1: von A nach B", _default_dc(), tz=ZoneInfo("UTC"))
+
+        assert "mäßiger Regen" in result and "starker Regen" not in result, result
 
     def test_storm_gusts(self):
-        """wind_max > 60 should say 'Sturmboeen' or similar."""
+        """#3260 S3a (T2): wind_max 65 -> 'sehr starker Wind', kein 'Sturm'."""
         from output.renderers.compact_summary import CompactSummaryFormatter
 
         hourly = [_make_dp(h, wind10m_kmh=65.0, gust_kmh=80.0) for h in range(9, 17)]
@@ -324,8 +338,8 @@ class TestAdjectives:
         formatter = CompactSummaryFormatter()
         result = formatter.format_stage_summary(segments, "Tag 1: von A nach B", dc, tz=ZoneInfo("UTC"))
 
-        result_lower = result.lower()
-        assert "sturm" in result_lower or "böen" in result_lower or "boeen" in result_lower
+        assert "sehr starker Wind" in result, result
+        assert "sturm" not in result.lower(), result
 
 
 # ===========================================================================

@@ -301,6 +301,9 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     # Issue #2799 S7a1: benannte Bestandsausnahmen je Faerbe-Stelle.
     ("src/app/ampel.py", "AMPEL_BESTANDSAUSNAHMEN['stundentabelle']", "element"),
     ("src/app/ampel.py", "AMPEL_BESTANDSAUSNAHMEN['orte_uebersicht']", "element"),
+    # Issue #2799 S7b1a: Metriken mit relativ (Offset zur Bezugshoehe)
+    # gespeicherten Grenzen (Katalog-Kennungen aus _METRICS).
+    ("src/app/ampel.py", "AMPEL_RELATIV", "element"),
     ("src/app/loader.py", "report_config.daily_summary_metrics", "element"),
     # #1728 S1/S3: je Regel-Zeile eine Fundstelle. Bis S3 trugen die vier
     # Tagesrichtungs-Zeilen ([2]..[5]) neben den Kennungen ein Auswertungswort
@@ -404,7 +407,6 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     ("src/output/metric_format.py", "_PAIR_WATCH_ESCALATIONS[1][1]", "element"),
     ("src/output/metric_format.py", "_PAIR_WATCH_ESCALATIONS[2]", "element"),
     (_R + "email/html.py", "severities", "schluessel"),
-    ("src/services/compare_alert.py", "_SUMMARY_KEY_TO_CATALOG_ID", "wert"),
     ("src/services/day_comparison.py", "_METRIC_ID_TO_ENTRY_ATTR", "schluessel"),
     # #2666: Richtungswoerter liegen im Katalog, die Kennungsmenge bleibt hier.
     ("src/services/day_comparison.py", "_DIRECTION_METRICS", "element"),

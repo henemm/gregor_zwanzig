@@ -103,3 +103,9 @@ Nachtrag 2026-11-24 (#3036): entschieden, dass Kurz-Zusammenfassung und Großwet
 - **Nr. 6 / Nr. 9:** Die Orte-Kompakt-Mail ist ein einzelner ASCII-Textteil unter 2 KB: je Ort eine Zeile (Name, Warnmarker, Kürzel und Wert der für die E-Mail gewählten Metriken), je Ort eine Zeile „3-Tages-Ausblick“ nur, wenn der Ausblick für das Briefing eingeschaltet ist. Den Stundenverlauf zeigt sie nie; in der Karte ist sein Schalter bei Kompakt gesperrt (gespeicherter Wert bleibt), der Ausblick-Schalter bleibt bedienbar (#722, PO #3160). Bei mehr Orten als in 2 KB passen, wird vom Listenende gekürzt („+N Orte nicht gezeigt“).
 - **Kanäle:** Das Format wirkt allein auf die E-Mail; Telegram, SMS und Premium-SMS bleiben unverändert, `email_format` und `telegram_style` sind unabhängig.
 - **Nicht Teil:** Vortag-Vergleich für Orte (#3342); Etappen-Kennzahlen und Nacht-Stundentabelle für Orte sind nicht vorgesehen (PO 2026-11-24).
+
+## Nachtrag 2026-12-01: Roh/Einfach im Alarm gilt für Trip und Orte (#3260 S2d)
+
+Präzisiert Nr. 11 der Entscheidung („wie bisher“ war mehrdeutig); nichts wird still zurückgenommen. Spec: `docs/specs/modules/feat_3260_s2d_orte_alarm_roh_einfach.md`.
+
+- **Nr. 11:** Roh/Einfach der Alarm-Stundenzeilen folgt der Stelle E-Mail (Alarm-Mail) bzw. Telegram (Telegram-Blasen) der Tabelle, für Trip **und** Orte, beide Kanäle unabhängig voneinander. Gemeinsamer Baustein `services/alert_format_modes.py` (ADR-0127). Ohne gespeicherte Tabelle bleiben Orts-Alarme roh. SMS und Premium-SMS tragen keine Stundenzeilen und sind nicht betroffen. Überholt `feat_1737` AC-5 („Orts-Alarm immer roh“).

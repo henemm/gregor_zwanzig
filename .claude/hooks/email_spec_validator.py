@@ -1032,7 +1032,11 @@ def validate_structure(body: str, hourly_enabled: bool = True, *, lang: str = "d
     return errors
 
 
-def validate_location_count(body: str, min_expected: int = 3, *, lang: str = "de") -> List[str]:
+# #3588: Standard-Untergrenze der Ortszahl (ohne --konfig / --min-locations).
+_MIN_ORTE_STANDARD = 1
+
+
+def validate_location_count(body: str, min_expected: int = _MIN_ORTE_STANDARD, *, lang: str = "de") -> List[str]:
     """Validate number of locations."""
     errors = []
 
@@ -1813,7 +1817,7 @@ def _soll_stundenzeilen(stunden_alle: list, soll: dict) -> List[str]:
 
 
 def run_validation(
-    min_locations: int = 3,
+    min_locations: int = _MIN_ORTE_STANDARD,
     subject_contains: "str | None" = None,
     max_age_minutes: "int | None" = None,
     ignore_mail_age_reason: "str | None" = None,
@@ -1851,7 +1855,7 @@ _LANG_MARKER_KEYS = ["vergleich.zeile.amtliche_warnungen", "vergleich.stunden.ze
 
 
 def validate_message(
-    msg, min_locations: int = 3, warnungen: "list | None" = None,
+    msg, min_locations: int = _MIN_ORTE_STANDARD, warnungen: "list | None" = None,
     konfig: "dict | None" = None, briefing: "str | None" = None,
     windrichtung: "dict | None" = None, ampel_werte: "dict | None" = None,
 ) -> Tuple[bool, List[str]]:
@@ -2002,14 +2006,14 @@ def _min_orte(gesetzt: "int | None", konfig: "dict | None") -> int:
     hat Vorrang; mit ``--konfig`` die Orte der Konfiguration -- eine Kennung
     ohne Ortsdatei (geloeschter Ort) faellt wie im Versand heraus
     (``order_locations_by_ids``); ohne aufloesbare Namen hoechstens die Zahl der
-    Kennungen. Sonst der bisherige Standard 3."""
+    Kennungen. Sonst der Standard 1 (#3588)."""
     if gesetzt is not None:
         return gesetzt
     if konfig is None:
-        return 3
+        return _MIN_ORTE_STANDARD
     soll = _soll_modul().soll_aus_daten(konfig)
     if soll.get("kontext") != "orte":
-        return 3
+        return _MIN_ORTE_STANDARD
     if soll["orte"] is not None:
         return len(soll["orte"])
     preset = konfig["preset"] if isinstance(konfig.get("preset"), dict) else konfig
@@ -2041,7 +2045,7 @@ def main():
         "--min-locations",
         type=int,
         default=None,
-        help="Mindestanzahl erwarteter Locations (default: 3; mit --konfig die "
+        help="Mindestanzahl erwarteter Locations (default: 1; mit --konfig die "
              "Ortszahl der Konfiguration, #3047 F008a)"
     )
     # Issue #1242: Die Projekt-Konvention (CLAUDE.md, "Mail-Validatoren &

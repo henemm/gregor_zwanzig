@@ -127,6 +127,9 @@ def test_live_telegram_enabled_does_not_touch_environ(monkeypatch):
 # data/users/default) -- er gehoert in die serielle Echtdaten-Gruppe, damit er
 # das Gruppen-Journal erbt und nicht parallel zur Gruppe schreibt.
 @pytest.mark.xdist_group("echtdaten")
+# Issue #3582: innerer Subprozess-Timeout 240 s -- der globale 30-s-Timeout
+# braeche den Test unter Last vorher ab; Anhebung nur hier, einzeln begruendet.
+@pytest.mark.timeout(300)
 def test_without_optin_all_live_tests_skip_and_env_unchanged():
     # -- Teil B: isolierter Subprocess-pytest-Lauf ueber alle 6 Live-Dateien --
     env = _clean_subprocess_env()
@@ -186,6 +189,9 @@ def test_with_optin_gate_returns_true_and_sources_env(monkeypatch):
 # ---------------------------------------------------------------------------
 
 
+# Issue #3582: innerer Subprozess-Timeout 60 s, daher Zeitlimit 90 s statt
+# des globalen 30-s-Timeouts (Anhebung nur hier, einzeln begruendet).
+@pytest.mark.timeout(90)
 def test_module_import_alone_sets_no_telegram_env_vars():
     env = _clean_subprocess_env()
     code = (

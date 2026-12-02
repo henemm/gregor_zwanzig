@@ -129,6 +129,8 @@ export const F4_ANKER: [schluessel: string, de: string, en: string][] = [
 	['konto.kontingent.titel', 'SMS-Kontingent (heute)', 'SMS quota (today)'],
 	// ADR-0116 (#2961): eigenes Antwort-Kontingent statt Ueberhang-Zusatz.
 	['konto.kontingent.antworten_zeile', 'Premium-SMS-Antworten auf Befehle', 'Premium SMS command replies'],
+	// #3653: Antworten auf Befehle per normaler SMS (#3652), eigenes Kontingent.
+	['konto.kontingent.sms_antworten_zeile', 'SMS-Antworten auf Befehle', 'SMS command replies'],
 	['konto.kontingent.davon', 'davon max. <briefings> Briefings, <reserve> Alarm-Reserve', 'of which up to <briefings> briefings, <reserve> alert reserve'],
 	['konto.benachrichtigung.titel', 'Benachrichtigungen', 'Notifications'],
 	['konto.benachrichtigung.keine', 'Keine Benachrichtigungen konfiguriert — <link>', 'No notifications configured — <link>'],
