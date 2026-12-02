@@ -109,7 +109,7 @@ describe('#3020 R1: Reiter Wetter, Karte und Zustellung an einem Controller', ()
 	// Befund R1 (#3381, eigenes Bug-Issue legt der Orchestrator an): der Reiter Wetter schreibt zwei PUTs
 	// nacheinander. Kommt der keepalive-PUT der Zustellung (ohne If-Match) dazwischen, trägt der zweite Wetter-PUT
 	// den überholten Stempel, der Server lehnt ihn mit 412 ab und die Seite ist schon weg.
-	test('erst wetter (Tagesfenster), dann zustellung, sofort Verlassen mit keepalive: beide Eingaben stehen auf dem Server', { todo: '#3381 zweiter Wetter-PUT bekommt 412, wenn der Verlassen-Flush ihn überholt' }, async () => {
+	test('erst wetter (Tagesfenster), dann zustellung, sofort Verlassen mit keepalive: beide Eingaben stehen auf dem Server', async () => {
 		const { a, geste, wetter } = await hub();
 		await verlassen(() => wetter.aendern({ tagesfenster: { start: 6, end: 20 } }), geste.zustellung, a.ctl);
 		const rc = server.stand(P.TRIP_ID).report_config as Rec;
