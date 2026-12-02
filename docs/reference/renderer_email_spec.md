@@ -380,6 +380,8 @@ die `_mit_ampel`-Einstiege (`render_email_mit_ampel`, `render_html_mit_ampel`,
 `render_telegram_bubbles_mit_ampel`) an Mail-HTML und Telegram. Ausgabe bleibt in S7b1a unverändert,
 da beide Metriken noch nicht in `AMPEL_LESER` stehen.
 
+**Vorbau Aktivierung (seit #2799 S7b2a, 2026-12-02):** Eine bezugsbereinigte Ampel trägt den Marker `bezug_m` (auch bei 0 m). `schwellen_aus_ampel` liefert für `freezing_level` und `snowfall_limit` ohne diesen Marker `{}` (Wächter: relative Offsets werden nie als absolute Grenzen gelesen). Dazu kommen der SMS-Helfer `bezug_rel_sms` (`src/app/ampel.py`, ganze Meter mit Vorzeichen, z. B. `+0`) und die Formatierer `fmt_bezug_wert` und `fmt_bezug_hinweis` (`src/output/renderers/email/helpers.py`) mit fünf neuen Schlüsseln im Bereich `geteilt` (`src/i18n/messages/{de,en}/geteilt.json`). Noch ohne sichtbare Wirkung in Mail, SMS und Telegram (byte-gleich); die Aktivierung folgt in S7b2b bis S7b2f.
+
 **Ampel-Durchreichung Klartext und Kompakt (seit #2799 S7b1b, 2026-12-02):** Die Trip-Mail-Renderer
 Klartext (`render_plain_mit_ampel`, `src/output/renderers/email/plain.py`) und Kompakt
 (`render_compact_mit_ampel`, `src/output/renderers/email/compact.py`) nehmen die Ampel als
