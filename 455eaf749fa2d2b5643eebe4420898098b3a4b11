@@ -1,0 +1,82 @@
+{
+  "verified_commit": "455eaf749fa2d2b5643eebe4420898098b3a4b11",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/compare/new",
+      "evidence": "spec-run orte-ein-ort-3587 DE+EN, computer+handy: 1 Ort gewaehlt -> Weiter aktiv, Reiter Wetter frei, Schritt Orte done",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/compare/new",
+      "evidence": "0 Orte: Weiter gesperrt mit 'mind. einen Ort auswaehlen', Reiter Wetter 'erst einen Ort auswaehlen', kein '2 Orte' (DE+EN)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/compare/new",
+      "evidence": "Zaehler 1 Ort 'passt' ohne Warnfarbe, 0 Orte 'min. 1 erforderlich' / Handy 'min. 1'",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "/compare/new",
+      "evidence": "Mit Standardwerten anlegen: POST location_ids==[ort], GET Preset zeigt genau einen Ort; computer+handy",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "/compare/<id>",
+      "evidence": "Hub-Statuszeile '1 Ort' / '1 location'",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "/compare/new",
+      "evidence": "--lang en: 'select at least one location', 'select a location first', 'min. 1 required' im Katalog und in der UI",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-02T22:17:01.111773+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging-Abnahme #3587 (Spec orte-ein-ort-3587, Commit 455eaf749): AC-1 bis AC-6 auf Computer und Handy, DE und EN bestanden",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging-Abnahme #3587 (Spec orte-ein-ort-3587, Commit 455eaf749): AC-1 bis AC-6 auf Computer und Handy, DE und EN bestanden",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-02T22:17:01.111773+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
