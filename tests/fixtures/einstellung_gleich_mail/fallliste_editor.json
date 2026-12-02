@@ -424,10 +424,10 @@
    "test": "frontend/src/lib/components/shared/wetter-tab/__tests__/editor_standard_gleich_ausgabe_3020.test.ts::frontend_seite_trip_vorlage_reihenfolge",
    "ac": "AC-16",
    "befund": "T4",
-   "status": "offen_feature",
+   "status": "gruen",
    "seite": "frontend",
    "zustand": "vorlage",
-   "verweis": "#3368 (Trip mit eigener Metrik-Liste: #3047 AC-16 gegen #2794 AC-37 unentschieden; der Test prueft nur den Trip ohne eigene Liste)"
+   "verweis": "#3368 (PO 2026-11-30: Vorlage uebernehmen uebernimmt die Folge der Vorlage, auch am Trip mit eigener Liste; ADR-0109 Nachtrag; Test deckt beide Faelle ab, dazu frontend_seite_trip_vorlage_reihenfolge_eigene_liste und frontend_seite_orte_vorlage_reihenfolge_eigene_liste)"
   },
   {
    "id": "D-trip_vorlage-reihenfolge-go",

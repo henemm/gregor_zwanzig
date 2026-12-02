@@ -25,7 +25,7 @@ import { altSchluesselAusKatalog, eigenschaftenAusKatalog, vorlagenAusTemplates 
 import { toCompareSelectionEntries } from '../../weather-metrics-tab/compareMetricSelection.ts';
 import { metrikenAus, stellenAus } from '../wasStehtWoAnsicht.ts';
 import { antwortMitHaken, mitHaken } from '../wasStehtWoStand.ts';
-import { tripNutzlast } from '../wetterTabSpeicherung.ts';
+import { tripNutzlast, vergleichNutzlast } from '../wetterTabSpeicherung.ts';
 import * as Z from '../wetterZustand.ts';
 import { tr } from '../../../../i18n/index.ts';
 
@@ -141,26 +141,129 @@ describe('#3020 G38: Editor-Standard = Ausgabe (Frontend-Seite)', () => {
 });
 
 // ── AC-16: Vorlage anwenden behält die Vorlagen-Folge ─────────────────────────────────────────
-describe('#3047 AC-16 Vorlage anwenden (Reiter Wetter und Karte)', () => {
-	test('frontend_seite_trip_vorlage_reihenfolge', () => {
-		const v = LISTEN.trip_vorlage as { vorlage: { id: string; metrics: string[] }; erwartet: string[] };
-		const vorlagen = {
+describe('#3047 AC-16 / #3368 Vorlage anwenden (Reiter Wetter und Karte)', () => {
+	type VorlageFall = { vorlage: { id: string; metrics: string[] }; erwartet: string[] };
+	const fall = () => LISTEN.trip_vorlage as unknown as VorlageFall;
+	const mitVorlagen = (v: VorlageFall) =>
+		({
 			...VORLAGEN,
 			[v.vorlage.id]: { template: v.vorlage.id, metrics: Object.fromEntries(v.vorlage.metrics.map((id) => [id, { enabled: true, alarm_ab: 'never', lower: {}, upper: {} }])) }
-		} as typeof VORLAGEN;
-		// Trip ohne eigene Metrik-Liste: gespeicherte Folge, Karte und Mail = Vorlagen-Folge. (Trip MIT eigener Liste:
-		// bestehende Einträge behalten ihre Folge, #2794 AC-37 — Widerspruch zu #3047 AC-16, siehe r1-g-belege.md.)
-		const abo = { id: 'vorlage-folge', display_config: {} as Json };
-		const s = Z.mitVorlage(Z.standAusAbo('route', abo, aufgeloestVon(abo), {}, { eig: EIG }), v.vorlage.id, vorlagen, 'route', {});
-		const nurVorlage = (folge: string[]) => folge.filter((id) => v.vorlage.metrics.includes(id));
-		assert.deepEqual(nurVorlage(s.auswahl), v.erwartet, 'Stand des Reiters nach „Vorlage übernehmen“');
+		}) as typeof VORLAGEN;
+	/** Bestand mit eigener Folge, die der Vorlagen-Folge entgegenläuft (Wind, Niederschlag, Temperatur, Böen, dazu Luftfeuchte). */
+	const ALTE_FOLGE = ['wind', 'precipitation', 'temperature', 'gust', 'humidity'];
+	const trip = (eigeneListe: boolean) => ({
+		id: 'vorlage-folge',
+		display_config: (eigeneListe
+			? { metrics: ALTE_FOLGE.map((id, i) => ({ metric_id: id, enabled: true, bucket: 'primary', order: i })) }
+			: {}) as Json
+	});
+
+	function tripVorlageReihenfolge(eigeneListe: boolean): void {
+			const v = fall();
+			const vorlagen = mitVorlagen(v);
+			// #3368 (PO 2026-11-30): „Vorlage übernehmen“ übernimmt die Folge der Vorlage — auch am Trip mit eigener Liste.
+			const abo = trip(eigeneListe);
+			const s = Z.mitVorlage(Z.standAusAbo('route', abo, aufgeloestVon(abo), {}, { eig: EIG }), v.vorlage.id, vorlagen, 'route', {});
+			const nurVorlage = (folge: string[]) => folge.filter((id) => v.vorlage.metrics.includes(id));
+			assert.deepEqual(nurVorlage(s.auswahl), v.erwartet, 'Stand des Reiters nach „Vorlage übernehmen“');
+			const n = tripNutzlast({ client: null as never, stand: () => s, vorlagen: () => vorlagen, abo: () => abo as never });
+			const gespeichert = { display_config: ebene1(abo.display_config, n.weatherConfig as Record<string, unknown>) };
+			const folge = (gespeichert.display_config.metrics as Json[]).filter((m) => m.enabled).sort((a, b) => a.order - b.order).map((m) => m.metric_id);
+			assert.deepEqual(nurVorlage(folge), v.erwartet, 'gespeicherte Folge');
+			const [o] = placementsOrakel([{ id: abo.id, nutzer: NUTZER.roh, kind: 'route', abo: gespeichert }]);
+			assert.deepEqual(nurVorlage(o.mail), v.erwartet, 'Mail');
+			assert.deepEqual(karteFolge(o.antwort, 'email'), o.mail, 'Karte = Mail');
+	}
+	test('frontend_seite_trip_vorlage_reihenfolge', () => tripVorlageReihenfolge(false));
+	test('frontend_seite_trip_vorlage_reihenfolge_eigene_liste', () => tripVorlageReihenfolge(true));
+
+	const nurIds = (v: VorlageFall, folge: string[]) => folge.filter((id) => v.vorlage.metrics.includes(id));
+	const tripFolge = (anzeige: Json, vorlagen: ReturnType<typeof mitVorlagen>, abo: Json, s: Z.WetterStand): string[] => {
 		const n = tripNutzlast({ client: null as never, stand: () => s, vorlagen: () => vorlagen, abo: () => abo as never });
-		const gespeichert = { display_config: ebene1(abo.display_config, n.weatherConfig as Record<string, unknown>) };
-		const folge = (gespeichert.display_config.metrics as Json[]).filter((m) => m.enabled).sort((a, b) => a.order - b.order).map((m) => m.metric_id);
-		assert.deepEqual(nurVorlage(folge), v.erwartet, 'gespeicherte Folge');
-		const [o] = placementsOrakel([{ id: abo.id, nutzer: NUTZER.roh, kind: 'route', abo: gespeichert }]);
+		const dc = ebene1(abo.display_config, n.weatherConfig as Record<string, unknown>);
+		return (dc.metrics as Json[]).filter((m) => m.enabled).sort((a, b) => a.order - b.order).map((m) => m.metric_id);
+	};
+
+	// #3368 (PO 2026-12-01): „Zurücksetzen“ übernimmt die Folge der Vorlage wie „Vorlage übernehmen“ (Trip).
+	test('frontend_seite_trip_zuruecksetzen_reihenfolge', () => {
+		const v = fall();
+		const vorlagen = mitVorlagen(v);
+		const abo = trip(true);
+		// Stand eines Trips, dessen Vorlage schon gilt, dessen gespeicherte Liste aber eine andere Folge trägt.
+		const s0 = { ...Z.mitVorlage(Z.standAusAbo('route', abo, aufgeloestVon(abo), {}, { eig: EIG }), v.vorlage.id, vorlagen, 'route', {}), folgeNeu: undefined };
+		const s = Z.mitVorlage(s0, s0.vorlageId, vorlagen, 'route', {});
+		assert.equal(s.folgeNeu, true, 'Zurücksetzen setzt das Folge-Kennzeichen');
+		assert.deepEqual(nurIds(v, tripFolge({}, vorlagen, abo, s)), v.erwartet, 'gespeicherte Folge nach „Zurücksetzen“');
+		assert.notDeepEqual(nurIds(v, tripFolge({}, vorlagen, abo, s0)), v.erwartet, 'Messaufbau: ohne Zurücksetzen bleibt die alte Folge');
+	});
+
+	// Adversary #3368 (b), Daten-Erhalt (#102): beim Umordnen gehen nicht gewählte Einträge und fremde Felder nicht
+	// verloren; gewählte Einträge stehen in der Vorlagen-Folge mit bucket primary, nicht gewählte dahinter.
+	test('frontend_seite_trip_vorlage_reihenfolge_erhaelt_bestand', () => {
+		const v = fall();
+		const vorlagen = mitVorlagen(v);
+		const bestand = [...ALTE_FOLGE, 'dewpoint', 'pressure'].map((id, i) => ({
+			metric_id: id, enabled: true, bucket: i % 2 ? 'secondary' : 'primary', order: i, fremd_feld: `f-${id}`, alarm_enabled: true
+		}));
+		const abo = { id: 'vorlage-erhalt', display_config: { metrics: bestand } as Json };
+		const s = Z.mitVorlage(Z.standAusAbo('route', abo, aufgeloestVon(abo), {}, { eig: EIG }), v.vorlage.id, vorlagen, 'route', {});
+		const n = tripNutzlast({ client: null as never, stand: () => s, vorlagen: () => vorlagen, abo: () => abo as never });
+		const metrics = (ebene1(abo.display_config, n.weatherConfig as Record<string, unknown>).metrics as Json[]);
+		for (const b of bestand) {
+			const e = metrics.find((m) => m.metric_id === b.metric_id);
+			assert.ok(e, `Eintrag ${b.metric_id} bleibt erhalten`);
+			assert.equal(e.fremd_feld, b.fremd_feld, `${b.metric_id}: fremdes Feld bleibt`);
+			assert.equal(e.alarm_enabled, b.alarm_enabled, `${b.metric_id}: Alarm-Feld bleibt`);
+		}
+		const gewaehlt = metrics.filter((m) => s.auswahl.includes(m.metric_id));
+		const ungewaehlt = metrics.filter((m) => !s.auswahl.includes(m.metric_id));
+		assert.ok(ungewaehlt.length > 0, 'Messaufbau: es gibt nicht gewählte Einträge');
+		assert.ok(gewaehlt.every((m) => m.bucket === 'primary'), 'gewählte Einträge stehen im Bucket primary');
+		assert.ok(ungewaehlt.every((m) => m.enabled === false), 'nicht gewählte bleiben aus');
+		const spitze = metrics.slice(0, gewaehlt.length).map((m) => m.metric_id);
+		assert.deepEqual(spitze, gewaehlt.map((m) => m.metric_id), 'gewählte vorn, nicht gewählte dahinter');
+	});
+
+	// AC-4: ohne Vorlagenwechsel bleibt die Folge der bestehenden Liste, Neues steht hinten (#2794 AC-37).
+	test('frontend_seite_trip_ohne_vorlage_folge_bleibt', () => {
+		const v = fall();
+		const vorlagen = mitVorlagen(v);
+		const abo = trip(true);
+		const s0 = Z.standAusAbo('route', abo, aufgeloestVon(abo), {}, { eig: EIG });
+		assert.equal(s0.folgeNeu, undefined);
+		const s = Z.mitMetrik(Z.ohneMetrik(s0, 'temperature'), 'dewpoint', 'route');
+		const folge = tripFolge({}, vorlagen, abo, s).filter((id) => [...ALTE_FOLGE, 'dewpoint'].includes(id));
+		assert.deepEqual(folge, ['wind', 'precipitation', 'gust', 'humidity', 'dewpoint'], 'bestehende Folge, Neues hinten');
+	});
+	test('frontend_seite_orte_ohne_vorlage_folge_bleibt', () => {
+		const v = fall();
+		const vorlagen = mitVorlagen(v);
+		const aggregation = (m: string) => Object.values(ALT).find((z) => z.metric_id === m)?.aggregation ?? 'max';
+		const abo = { id: 'orte-ohne-vorlage', display_config: { active_metrics: ALTE_FOLGE.map((m) => ({ metric_id: m, aggregation: aggregation(m) })) } as Json };
+		const s0 = Z.standAusAbo('vergleich', abo, aufgeloestVon(abo), ALT, { eig: EIG });
+		const s = Z.mitMetrik(Z.ohneMetrik(s0, 'temperature'), 'dewpoint', 'vergleich');
+		const n = vergleichNutzlast({ client: null as never, stand: () => s, vorlagen: () => vorlagen, abo: () => abo as never, aggregationFuer: aggregation, altSchluessel: ALT }) as Json;
+		const ids = (n.display_config.active_metrics as Json[]).map((m) => m.metric_id);
+		assert.deepEqual(ids.slice(0, 3), ['wind', 'precipitation', 'gust'], 'bestehende Folge bleibt');
+		assert.equal(ids.at(-1), 'dewpoint', 'Neues steht hinten');
+		assert.ok(!ids.includes('temperature'));
+	});
+
+	// Orts-Vergleich (geteilter Code, context=vergleich): gespeicherte `active_metrics` und Mail in Vorlagen-Folge.
+	test('frontend_seite_orte_vorlage_reihenfolge_eigene_liste', () => {
+		const v = fall();
+		const vorlagen = mitVorlagen(v);
+		const id = (k: string) => ALT[k]?.metric_id ?? k;
+		const aggregation = (m: string) => Object.values(ALT).find((z) => z.metric_id === m)?.aggregation ?? 'max';
+		const abo = { id: 'orte-vorlage-folge', display_config: { active_metrics: ALTE_FOLGE.map((m) => ({ metric_id: m, aggregation: aggregation(m) })) } as Json };
+		const s = Z.mitVorlage(Z.standAusAbo('vergleich', abo, aufgeloestVon(abo), ALT, { eig: EIG }), v.vorlage.id, vorlagen, 'vergleich', ALT);
+		const nurVorlage = (folge: string[]) => [...new Set(folge.map(id))].filter((m) => v.vorlage.metrics.includes(m));
+		assert.deepEqual(nurVorlage(s.auswahl), v.erwartet, 'Stand des Reiters nach „Vorlage übernehmen“');
+		const n = vergleichNutzlast({ client: null as never, stand: () => s, vorlagen: () => vorlagen, abo: () => abo as never, aggregationFuer: aggregation, altSchluessel: ALT }) as Json;
+		const gespeichert = { ...abo, display_config: ebene1(abo.display_config, n.display_config) };
+		assert.deepEqual(nurVorlage((gespeichert.display_config.active_metrics as Json[]).map((m) => m.metric_id)), v.erwartet, 'gespeicherte Folge');
+		const [o] = placementsOrakel([{ id: abo.id, nutzer: NUTZER.roh, kind: 'vergleich', abo: gespeichert }]);
 		assert.deepEqual(nurVorlage(o.mail), v.erwartet, 'Mail');
-		assert.deepEqual(karteFolge(o.antwort, 'email'), o.mail, 'Karte = Mail');
 	});
 });
 

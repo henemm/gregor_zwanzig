@@ -37,6 +37,8 @@ export type WetterStand = {
 	/** Aufgeloeste Ampel (Vorlage + Abweichungen), `template` = vorlageId. */
 	ampel: Ampel;
 	auswahl: string[];
+	/** #3368: gesetzt von „Vorlage uebernehmen/zuruecksetzen“ — beim Speichern gilt die Folge der Vorlage. */
+	folgeNeu?: boolean;
 	warnungenAn: boolean;
 	radarAn: boolean;
 	tagesfenster: Tagesfenster;
@@ -185,7 +187,7 @@ export function aboAmpelVon(s: WetterStand, vorlagen: VorlagenAmpeln, context: K
 export function mitVorlage(s: WetterStand, vorlageId: string, vorlagen: VorlagenAmpeln, context: Kontext = 'route', alt: AltSchluessel = {}): WetterStand {
 	const r = zuruecksetzen(vorlageId, vorlagen);
 	r.ampel.template = vorlageId;
-	return { ...s, vorlageId, ampel: r.ampel, auswahl: nurAusgebbar(context, AUSWAHL_ABLEITUNG[context](r.auswahl), alt) };
+	return { ...s, vorlageId, ampel: r.ampel, auswahl: nurAusgebbar(context, AUSWAHL_ABLEITUNG[context](r.auswahl), alt), folgeNeu: true };
 }
 
 /** Eigene Vorlage uebernehmen: ihre vollstaendige Ampel, Vorlage = ihre Systemvorlage. */
