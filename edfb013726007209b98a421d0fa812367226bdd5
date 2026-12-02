@@ -1,0 +1,68 @@
+{
+  "verified_commit": "edfb013726007209b98a421d0fa812367226bdd5",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "pass",
+      "url": "https://staging.gregor20.henemm.com/trips/<eigener Wegwerf-Trip>?tab=wetter",
+      "evidence": "spec-run playwright.3363-abwahl-kinder.staging.config.ts e2e/abwahl-kinder-3363.staging.spec.ts (DE und --lang en, je 5/5 gruen, Commit edfb01372): '+' Temperatur -> gespeicherte Auswahl endet auf temperature, temperature_night, temperature_day_low, temperature_day_high; '-' Temperatur -> alle vier Zeilen weg, nicht gespeichert, auch nach Neuladen; uebrige Auswahl unveraendert.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "pass",
+      "url": "https://staging.gregor20.henemm.com/trips/<eigener Wegwerf-Trip>?tab=wetter",
+      "evidence": "Seed mit temperature_night vor Temperatur: nach '-' Temperatur gespeichert [temperature_night, ...Grundauswahl], Zeile Nacht-Tiefst bleibt, Tagestief/Tageshoch/Temperatur weg, auch nach Neuladen (DE+EN gruen).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "pass",
+      "url": "https://staging.gregor20.henemm.com/trips/<eigener Wegwerf-Trip>?tab=wetter",
+      "evidence": "Seed mit wind_chill_night vorn: '+' gefuehlte Temperatur haengt wind_chill, wind_chill_day_low, wind_chill_day_high an; '-' gefuehlte Temperatur entfernt diese drei, wind_chill_night bleibt (UI, GET, nach Neuladen; DE+EN gruen).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "pass",
+      "url": "https://staging.gregor20.henemm.com/compare/<eigener Wegwerf-Vergleich>?tab=wetter",
+      "evidence": "Orts-Vergleich: nach '-' Temperatur sind die Zeilen exakt die vorherigen ohne Temperatur, gespeicherte active_metrics ohne temperature und mit allen uebrigen, auch nach Neuladen (DE+EN gruen).",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-02T15:10:58.673533+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Bug 3363 auf Staging edfb01372 gemessen: AC-1 bis AC-4 per eingecheckter Playwright-Abnahme in DE und EN je 5/5 gruen (UI-Zeilen, gespeicherter Stand per GET, nach Neuladen). Mail folgt gespeicherter Auswahl (Kerntest p5c).",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Bug 3363 auf Staging edfb01372 gemessen: AC-1 bis AC-4 per eingecheckter Playwright-Abnahme in DE und EN je 5/5 gruen (UI-Zeilen, gespeicherter Stand per GET, nach Neuladen). Mail folgt gespeicherter Auswahl (Kerntest p5c).",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-02T15:10:58.673533+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
