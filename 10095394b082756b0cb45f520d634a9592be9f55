@@ -1,0 +1,89 @@
+{
+  "verified_commit": "10095394b082756b0cb45f520d634a9592be9f55",
+  "findings": [
+    {
+      "ac": "Staging-Stand",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Staging auf 10095394b (Merge PR #3603) per ssh henemm-pruefen staging-deploy; health ok, python_core ok",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1/AC-2/AC-4/AC-7 (Trip-Briefing Morgen, de)",
+      "status": "PASS",
+      "url": "mail-pruefen trip de morning",
+      "evidence": "Echt zugestellte Staging-Mail GZM 020954-78199be4, briefing_mail_validator Exit 0 (erster Lauf: Versand-Timeout, Wiederholung bestanden)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5 (Abend-Briefing, Nacht am Ziel unveraendert, de)",
+      "status": "PASS",
+      "url": "mail-pruefen trip de evening",
+      "evidence": "GZM 020955-24588090, briefing_mail_validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Trip-Briefing Morgen + Vergleich (en)",
+      "status": "PASS",
+      "url": "mail-pruefen beide en",
+      "evidence": "GZM 020955-34496019 Trip und Vergleich, je Validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5 (Abend-Briefing, en)",
+      "status": "PASS",
+      "url": "mail-pruefen trip en evening",
+      "evidence": "GZM 020955-68ae13d1, briefing_mail_validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Orts-Vergleich (de), keine Regression",
+      "status": "PASS",
+      "url": "mail-pruefen beide",
+      "evidence": "GZM 020947-efc70b4c Vergleich, email_spec_validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3/AC-6/AC-8..AC-12 (Kanal-Paritaet SMS/Telegram/Premium-SMS, Fenstergrenzen)",
+      "status": "PASS",
+      "url": "CI + Adversary",
+      "evidence": "Kern-Tests test_3091_tagesfenster_fuer_alles, Golden 4 Kanaele, Modus-Matrix gruen in CI auf a694b05e4; Adversary R1-R8 VERIFIED mit Mutations-Gegenprobe",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-02T09:55:39.284533+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Tagesfenster gilt fuer alles (#3091): Trip-Briefing Morgen/Abend und Vergleich auf Staging echt zugestellt und validiert, de und en",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Tagesfenster gilt fuer alles (#3091): Trip-Briefing Morgen/Abend und Vergleich auf Staging echt zugestellt und validiert, de und en",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-02T09:55:39.284533+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
