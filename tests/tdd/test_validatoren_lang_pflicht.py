@@ -43,8 +43,13 @@ FAELLE = [
     ("email_spec_validator", "compare_de.eml", "compare_en.eml"),
     ("official_alert_mail_validator", "official_alert_de.eml", "official_alert_mail_en.eml"),
     ("radar_alert_mail_validator", "radar_alert_de.eml", "radar_alert_en.eml"),
+    ("deviation_alert_mail_validator", "deviation_alert_de.eml", "deviation_alert_en.eml"),  # #3625
 ]
 IDS = [f[0] for f in FAELLE]
+# #3625: der Abweichungs-Prüfer prüft gegen die Einstellung und braucht sie immer.
+_KONFIG = str(Path(__file__).resolve().parents[1] / "fixtures" / "mail"
+              / "deviation_alert_trip_a.konfig.json")
+ZUSATZ = {"deviation_alert_mail_validator": ("--konfig", _KONFIG)}
 BASIS = "gregor-test@henemm.com"
 SUB_EN = "gregor-test+en@henemm.com"
 
@@ -63,9 +68,10 @@ def _kopf(eml: bytes):
 @pytest.mark.parametrize("validator,de,en", FAELLE, ids=IDS)
 def test_ac2_mit_kopf_besteht_ohne_kopf_scheitert(tmp_path, validator, de, en):
     for fixture in (de, en):
-        mit, _ = validator_lauf(tmp_path, validator, lade(fixture))
+        mit, _ = validator_lauf(tmp_path, validator, lade(fixture), *ZUSATZ.get(validator, ()))
         assert mit.returncode == 0, f"{fixture}: {mit.stdout}{mit.stderr}"
-        ohne, log_dir = validator_lauf(tmp_path, validator, mit_kopf(lade(fixture), None))
+        ohne, log_dir = validator_lauf(tmp_path, validator, mit_kopf(lade(fixture), None),
+                                       *ZUSATZ.get(validator, ()))
         assert ohne.returncode == 1, f"{fixture} ohne Kopf: {ohne.stdout}{ohne.stderr}"
         assert "X-GZ-Lang fehlt" in ohne.stdout + ohne.stderr
         assert "WARNUNG: X-GZ-Lang" not in ohne.stderr, "keine Uebergangs-Warnung mehr"
@@ -161,9 +167,12 @@ def test_ac6_juengste_mail_ohne_kopf_wird_nicht_uebersprungen(validator, de, en)
 @pytest.mark.parametrize("validator,de,en", FAELLE, ids=IDS)
 def test_ac6_cli_lang_und_to_contains_im_eml_modus(tmp_path, validator, de, en):
     en_sub = _an(lade(en), SUB_EN)
-    gut, _ = validator_lauf(tmp_path, validator, en_sub, "--lang", "en", "--to-contains", "+en@")
+    zusatz = ZUSATZ.get(validator, ())
+    gut, _ = validator_lauf(tmp_path, validator, en_sub, "--lang", "en", "--to-contains", "+en@",
+                            *zusatz)
     assert gut.returncode == 0, gut.stdout + gut.stderr
-    falsche_sprache, _ = validator_lauf(tmp_path, validator, en_sub, "--lang", "de")
+    falsche_sprache, _ = validator_lauf(tmp_path, validator, en_sub, "--lang", "de", *zusatz)
     assert falsche_sprache.returncode == 1, falsche_sprache.stdout + falsche_sprache.stderr
-    falsche_adresse, _ = validator_lauf(tmp_path, validator, _an(lade(en), BASIS), "--lang", "en")
+    falsche_adresse, _ = validator_lauf(tmp_path, validator, _an(lade(en), BASIS), "--lang", "en",
+                                        *zusatz)
     assert falsche_adresse.returncode == 1, falsche_adresse.stdout + falsche_adresse.stderr

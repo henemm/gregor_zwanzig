@@ -1,0 +1,221 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.6.0 -- /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit
+configfile: pyproject.toml
+plugins: socket-0.8.0, xdist-3.8.0, timeout-2.4.0, anyio-4.14.2
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 6 items / 5 deselected / 1 selected
+
+tests/tdd/test_bug_338_openmeteo_call_counter.py::test_ac2_alarm_path_sets_source_alarm ~~~~~~~~~~~~~~~~~ Stack of ThreadPoolExecutor-0_1 (6184267776) ~~~~~~~~~~~~~~~~~
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/threading.py", line 1032, in _bootstrap
+    self._bootstrap_inner()
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/concurrent/futures/thread.py", line 90, in _worker
+    work_item = work_queue.get(block=True)
+~~~~~~~~~~~~~~~~~ Stack of ThreadPoolExecutor-0_0 (6167441408) ~~~~~~~~~~~~~~~~~
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/threading.py", line 1032, in _bootstrap
+    self._bootstrap_inner()
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/concurrent/futures/thread.py", line 90, in _worker
+    work_item = work_queue.get(block=True)
+~~~~~~~~~~~~~~~~~~~~ Stack of parallel-fetch_0 (6150615040) ~~~~~~~~~~~~~~~~~~~~
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/threading.py", line 1032, in _bootstrap
+    self._bootstrap_inner()
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/concurrent/futures/thread.py", line 93, in _worker
+    work_item.run()
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/src/services/parallel_fetch.py", line 91, in _run_task
+    return ("ok", fn(item))
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/src/services/trip_alert.py", line 3111, in abruf
+    fresh = service.fetch_segment_weather(
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/src/services/segment_weather.py", line 198, in fetch_segment_weather
+    res = _FLIGHTS.run(key, leader_fn, wait_timeout_s=SEGMENT_FLIGHT_WAIT_TIMEOUT_S)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/src/services/single_flight.py", line 51, in run
+    return self._lead(key, flight, leader_fn)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/src/services/single_flight.py", line 60, in _lead
+    flight.value = leader_fn()
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/src/services/segment_weather.py", line 194, in leader_fn
+    return self._load_raw(*args)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/src/services/segment_weather.py", line 260, in _load_raw
+    timeseries = self._provider.fetch_forecast(
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/src/providers/openmeteo.py", line 1338, in fetch_forecast
+    return self._abschliessen(timeseries, location, enrich_snow)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/src/providers/openmeteo.py", line 1355, in _abschliessen
+    self._enrich_thunder(timeseries, location, bereits_befragt=bereits_befragt)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/src/providers/openmeteo.py", line 1370, in _enrich_thunder
+    enrich_thunder(timeseries, location, bereits_befragt=bereits_befragt)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/src/providers/thunder_enrichment.py", line 603, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/src/providers/thunder_enrichment.py", line 518, in _fetch_primaerquelle
+    eintraege = _hole_eintraege(quelle, location, von, bis)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/src/providers/thunder_enrichment.py", line 425, in _hole_eintraege
+    benannte = benannt(location, von, bis) or {}
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/src/providers/dwd.py", line 856, in fetch_thunder_signals_named
+    wert = future.result()
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/concurrent/futures/_base.py", line 451, in result
+    self._condition.wait(timeout)
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/threading.py", line 355, in wait
+    waiter.acquire()
++++++++++++++++++++++++++++++++++++ Timeout ++++++++++++++++++++++++++++++++++++
+FAILED                                                                   [100%]
+
+=================================== FAILURES ===================================
+E   Failed: Timeout (>30.0s) from pytest-timeout.
+----------------------------- Captured stdout call -----------------------------
++++++++++++++++++++++++++++++++++++ Timeout ++++++++++++++++++++++++++++++++++++
+~~~~~~~~~~~~~~~~~ Stack of ThreadPoolExecutor-0_4 (6234746880) ~~~~~~~~~~~~~~~~~
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/threading.py", line 1032, in _bootstrap
+    self._bootstrap_inner()
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/concurrent/futures/thread.py", line 90, in _worker
+    work_item = work_queue.get(block=True)
+~~~~~~~~~~~~~~~~~ Stack of ThreadPoolExecutor-0_3 (6217920512) ~~~~~~~~~~~~~~~~~
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/threading.py", line 1032, in _bootstrap
+    self._bootstrap_inner()
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/concurrent/futures/thread.py", line 93, in _worker
+    work_item.run()
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/src/providers/dwd.py", line 829, in hole
+    wert = self._thunder_point(
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/src/providers/dwd.py", line 686, in _thunder_point
+    fenster = self._thunder_lade(url, lat, lon, deadline_at, zustand)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/src/providers/dwd.py", line 730, in _thunder_lade
+    raw = self._thunder_request(url, deadline_at=deadline_at)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/tenacity/__init__.py", line 338, in wrapped_f
+    return copy(f, *args, **kw)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/tenacity/__init__.py", line 480, in __call__
+    result = fn(*args, **kwargs)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/src/providers/dwd.py", line 633, in _thunder_request
+    response = self._client.get(url, timeout=request_timeout)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpx/_client.py", line 1053, in get
+    return self.request(
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpx/_client.py", line 922, in send
+    response.read()
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpx/_models.py", line 881, in read
+    self._content = b"".join(self.iter_bytes())
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpx/_models.py", line 897, in iter_bytes
+    for raw_bytes in self.iter_raw():
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpx/_models.py", line 951, in iter_raw
+    for raw_stream_bytes in self.stream:
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpx/_client.py", line 153, in __iter__
+    for chunk in self._stream:
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpx/_transports/default.py", line 127, in __iter__
+    for part in self._httpcore_stream:
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpcore/_sync/connection_pool.py", line 403, in __iter__
+    for part in self._stream:
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpcore/_sync/http11.py", line 334, in __iter__
+    for chunk in self._connection._receive_response_body(**kwargs):
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpcore/_sync/http11.py", line 203, in _receive_response_body
+    event = self._receive_event(timeout=timeout)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpcore/_sync/http11.py", line 217, in _receive_event
+    data = self._network_stream.read(
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpcore/_backends/sync.py", line 128, in read
+    return self._sock.recv(max_bytes)
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/ssl.py", line 1257, in recv
+    return self.read(buflen)
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/ssl.py", line 1130, in read
+    return self._sslobj.read(len)
+~~~~~~~~~~~~~~~~~ Stack of ThreadPoolExecutor-0_2 (6201094144) ~~~~~~~~~~~~~~~~~
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/threading.py", line 1032, in _bootstrap
+    self._bootstrap_inner()
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/concurrent/futures/thread.py", line 93, in _worker
+    work_item.run()
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/src/providers/dwd.py", line 829, in hole
+    wert = self._thunder_point(
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/src/providers/dwd.py", line 686, in _thunder_point
+    fenster = self._thunder_lade(url, lat, lon, deadline_at, zustand)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/src/providers/dwd.py", line 730, in _thunder_lade
+    raw = self._thunder_request(url, deadline_at=deadline_at)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/tenacity/__init__.py", line 338, in wrapped_f
+    return copy(f, *args, **kw)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/tenacity/__init__.py", line 480, in __call__
+    result = fn(*args, **kwargs)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/src/providers/dwd.py", line 633, in _thunder_request
+    response = self._client.get(url, timeout=request_timeout)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpx/_client.py", line 1053, in get
+    return self.request(
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpx/_client.py", line 922, in send
+    response.read()
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpx/_models.py", line 881, in read
+    self._content = b"".join(self.iter_bytes())
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpx/_models.py", line 897, in iter_bytes
+    for raw_bytes in self.iter_raw():
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpx/_models.py", line 951, in iter_raw
+    for raw_stream_bytes in self.stream:
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpx/_client.py", line 153, in __iter__
+    for chunk in self._stream:
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpx/_transports/default.py", line 127, in __iter__
+    for part in self._httpcore_stream:
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpcore/_sync/connection_pool.py", line 403, in __iter__
+    for part in self._stream:
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpcore/_sync/http11.py", line 334, in __iter__
+    for chunk in self._connection._receive_response_body(**kwargs):
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpcore/_sync/http11.py", line 203, in _receive_response_body
+    event = self._receive_event(timeout=timeout)
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpcore/_sync/http11.py", line 217, in _receive_event
+    data = self._network_stream.read(
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/httpcore/_backends/sync.py", line 128, in read
+    return self._sock.recv(max_bytes)
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/ssl.py", line 1257, in recv
+    return self.read(buflen)
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/ssl.py", line 1130, in read
+    return self._sslobj.read(len)
+/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/threading.py:359: Failed: Timeout (>30.0s) from pytest-timeout.
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_bug_338_openmeteo_call_counter.py::test_ac2_alarm_path_sets_source_alarm
+================= 1 failed, 5 deselected, 2 warnings in 30.13s =================
+Gewitter-Abruf fehlgeschlagen
+Traceback (most recent call last):
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit/src/providers/dwd.py", line 854, in fetch_thunder_signals_named
+    futures = [(p, pool.submit(hole, p, offset)) for p in offen]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/concurrent/futures/thread.py", line 171, in submit
+    raise RuntimeError('cannot schedule new futures after shutdown')
+RuntimeError: cannot schedule new futures after shutdown

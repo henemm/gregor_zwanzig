@@ -33,9 +33,19 @@ test('AC-1: green → Ton good, Label "OK"', () => {
 	assert.deepEqual(riskToPill('green'), { tone: 'good', label: 'OK' });
 });
 
-test('AC-1: drei Stufen sind eindeutig unterscheidbar', () => {
-	const tones = new Set(['red', 'yellow', 'green'].map((r) => riskToPill(r as 'red').tone));
-	assert.equal(tones.size, 3, 'red/yellow/green müssen drei verschiedene Töne ergeben');
+// #3260 B1 (E5, AC-3.3): PO-Mapping #1223 (drei Wörter) abgelöst — vier Stufen.
+test('#3260 AC-1: orange → Ton orange, Label "Kritisch"', () => {
+	assert.deepEqual(riskToPill('orange'), { tone: 'orange', label: 'Kritisch' });
+});
+
+test('#3260 AC-1: vier Stufen sind eindeutig unterscheidbar', () => {
+	const tones = new Set(['red', 'orange', 'yellow', 'green'].map((r) => riskToPill(r as 'red').tone));
+	assert.equal(tones.size, 4, 'red/orange/yellow/green müssen vier verschiedene Töne ergeben');
+});
+
+test('#3260 AC-2: unbekannter Text → neutral "—", nie grün oder orange', () => {
+	const pill = riskToPill('violett' as unknown as 'red');
+	assert.deepEqual(pill, { tone: 'neutral', label: '—' });
 });
 
 // ── AC-2: Kein Falsch-Grün bei fehlenden Daten ────────────────────────────────
@@ -59,7 +69,8 @@ const FIXTURE: StagesWeatherResponse = {
 		's-1': { weather_summary: null, risk: 'red' },
 		's-2': { weather_summary: null, risk: 'green' },
 		's-3': { weather_summary: null, risk: null },
-		's-4': null
+		's-4': null,
+		's-5': { weather_summary: null, risk: 'orange' }
 	}
 };
 
@@ -80,6 +91,7 @@ test('AC-3: ruft genau /api/trips/{id}/stages/weather und mappt risk je Etappe',
 	assert.equal(map['s-2'], 'green');
 	assert.equal(map['s-3'], null); // vorhanden, aber ohne Bewertung
 	assert.equal(map['s-4'], null); // Etappe ganz ohne Ergebnis
+	assert.equal(map['s-5'], 'orange'); // #3260: Orange kommt unverändert in der Map an (HubOverview, EditStagesPanelNew)
 });
 
 test('AC-3: Endpoint-Fehler (reject) → leere Map, kein Throw (fail-soft)', async () => {

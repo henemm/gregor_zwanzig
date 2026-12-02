@@ -59,20 +59,34 @@ def ist_zustandsaendernd(result) -> bool:
     return bool(getattr(result, "success", False)) and result.command in ZUSTANDSAENDERNDE_BEFEHLE
 
 
-def texte(result, befehl: str, zeitpunkt: datetime, lang: str) -> tuple[str, str]:
-    """Betreff und Text der Mitteilung aus dem Katalog."""
+# Issue #3652: je Eingangskanal eigene Katalogschluessel (Betreff, Text).
+_KANAL_TEXTE = {
+    "premium_sms": ("inbound.aenderung.betreff", "inbound.aenderung.text"),
+    "sms": ("inbound.aenderung.betreff_sms", "inbound.aenderung.text_sms"),
+}
+
+
+def texte(result, befehl: str, zeitpunkt: datetime, lang: str,
+          kanal: str = "premium_sms") -> tuple[str, str]:
+    """Betreff und Text der Mitteilung aus dem Katalog, Kanal des Eingangs
+    (``premium_sms`` oder ``sms``, Issue #3652) im Wortlaut."""
     zeit = zeitpunkt.strftime("%Y-%m-%d %H:%M UTC")
     ziel = result.trip_name or t("inbound.aenderung.ohne_ziel", lang)
-    rueckweg = t(f"inbound.aenderung.rueckweg_{_RUECKWEG[result.command]}", lang)
-    betreff = t("inbound.aenderung.betreff", lang, befehl=befehl)
+    weg = _RUECKWEG[result.command]
+    if kanal == "sms" and weg != "editor":
+        weg += "_sms"
+    rueckweg = t(f"inbound.aenderung.rueckweg_{weg}", lang)
+    betreff_key, text_key = _KANAL_TEXTE[kanal]
+    betreff = t(betreff_key, lang, befehl=befehl)
     text = t(
-        "inbound.aenderung.text", lang, zeit=zeit, befehl=befehl, ziel=ziel,
+        text_key, lang, zeit=zeit, befehl=befehl, ziel=ziel,
         ergebnis=result.confirmation_body, rueckweg=rueckweg,
     )
     return betreff, text
 
 
-def melde_aenderung(service, result, *, befehl: str, zeitpunkt: datetime, lang: str) -> list[str]:
+def melde_aenderung(service, result, *, befehl: str, zeitpunkt: datetime, lang: str,
+                    kanal: str = "premium_sms") -> list[str]:
     """Verschickt die Mitteilung, falls ``result`` eine Aenderung ist.
 
     ``service`` ist der nutzergebundene ``NotificationService`` (echte
@@ -92,7 +106,7 @@ def melde_aenderung(service, result, *, befehl: str, zeitpunkt: datetime, lang: 
                 "Tagesgrenze %d erreicht", user_id, TAGESGRENZE,
             )
             return []
-        betreff, text = texte(result, befehl, zeitpunkt, lang)
+        betreff, text = texte(result, befehl, zeitpunkt, lang, kanal)
         kanaele = service.send_premium_sms_change_notice(betreff, text)
         if not kanaele:
             sms_daily_limit.release_reservation(user_id, ZAEHLER_SCHLUESSEL, zeitpunkt)

@@ -1235,6 +1235,15 @@
 							<p class="text-xs text-muted-foreground mb-2">
 								{$t('konto.kontingent.davon', { briefings: data.smsDailyUsage.sms.limit - data.smsDailyUsage.sms.reserve, reserve: data.smsDailyUsage.sms.reserve })}
 							</p>
+							<!-- #3653: Antworten auf Befehle per SMS (#3652) haben ein eigenes Tageskontingent. -->
+							{#if shouldShowSmsUsageRow(data.smsDailyUsage.sms.reply_limit)}
+								<div class="flex items-center justify-between text-sm mb-2">
+									<span>{$t('konto.kontingent.sms_antworten_zeile')}</span>
+									<span class="font-medium">
+										{$t('konto.menge.von', { anzahl: data.smsDailyUsage.sms.reply_used ?? 0, grenze: data.smsDailyUsage.sms.reply_limit })}
+									</span>
+								</div>
+							{/if}
 						{/if}
 						{#if shouldShowSmsUsageRow(data.smsDailyUsage.premium_sms?.limit)}
 							<div class="flex items-center justify-between text-sm">

@@ -178,9 +178,9 @@ abgelehnt — kein Wetterabruf.
 **Bekannte Grenze:** Die Antwort deckt nur das aktuell aktive Wegpunkt-Segment ab, nicht
 die volle Resttagesetappe (Bestandsgrenze aus S2a/S2b im Alarm-Pfad — dieselben Bausteine
 `derive_rain_zones()`/`points_along_remaining_route()` — hier nur über die
-`Geprüft:`-Zeile sichtbar gemacht, nicht behoben). Kein regulärer SMS-Kanal (dafür gibt es
-keinen Inbound-Kommando-Pfad); über Premium-SMS (Garmin inReach, seit Issue #2184)
-funktioniert `STRECKE` wie jeder andere bekannte Befehl.
+`Geprüft:`-Zeile sichtbar gemacht, nicht behoben). Über Premium-SMS (Garmin inReach, seit Issue #2184)
+funktioniert `STRECKE` wie jeder andere bekannte Befehl. Der normale SMS-Eingang (seit #3652, von der
+bestätigten Handynummer) nutzt denselben Befehlsprozessor.
 
 **Beispiel:**
 ```
@@ -252,7 +252,7 @@ Briefing-Reports sind wieder aktiv. Naechster Report kommt planmaessig.
 ## Ortsvergleich per Nachricht (seit Issue #2282, Scheibe S1)
 
 `PAUSE`, `WEITER`/`RESUME`, `HILFE`/`HELP` und (seit Issue #2417) `KUERZEL`/`CODES`
-sind über alle drei Eingangskanäle (Email, Telegram, Premium-SMS) auch für einen
+sind über alle Eingangskanäle (Email, Telegram, Premium-SMS, seit #3652 auch normale SMS von der bestätigten Handynummer) auch für einen
 **Ortsvergleich** ansprechbar, nicht nur für einen Trip. Alle übrigen Befehle
 bleiben trip-exklusiv.
 
