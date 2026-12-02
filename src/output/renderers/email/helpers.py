@@ -2251,3 +2251,21 @@ def build_metrics_summary_pills(
         if pill is not None:
             pills.append(pill)
     return pills
+
+
+# Issue #2799 S7b2a: Anzeigewert relativ zur Bezugshoehe (E2), Etappe und Ort.
+_BEZUG_KONTEXT = {"etappe": "hoechste", "ort": "ortshoehe"}
+
+
+def fmt_bezug_wert(wert_m: float, bezug_m: float, kontext: str, lang: Lang) -> str:
+    """„+250 m über höchster Stelle (2650 m)"; Minus als U+2212, ``+0`` bei Gleichstand."""
+    rel = round(wert_m - bezug_m)
+    richtung = "ueber" if rel >= 0 else "unter"
+    vorzeichen = "+" if rel >= 0 else "\u2212"
+    key = f"geteilt.bezug.{richtung}_{_BEZUG_KONTEXT[kontext]}"
+    return t(key, lang, rel=f"{vorzeichen}{abs(rel)}", abs=round(wert_m))
+
+
+def fmt_bezug_hinweis(lang: Lang) -> str:
+    """Hinweis, wenn keine Bezugshoehe bekannt ist (E2)."""
+    return t("geteilt.bezug.keine_hoehe", lang)

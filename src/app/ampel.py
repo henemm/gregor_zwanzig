@@ -239,8 +239,11 @@ def ampel_mit_bezug(ampel: Mapping, bezug_m: Optional[float]) -> dict:
 
     Gesetzte Grenzen werden ``bezug_m + Offset``, offene bleiben offen.
     ``bezug_m is None`` (ohne Hoehe) entfernt beide Metriken; 0 ist gueltig.
+    S7b2a: mit Bezug traegt die Kopie den Marker ``bezug_m`` (auch 0).
     """
     res = copy.deepcopy(dict(ampel))
+    if bezug_m is not None:
+        res["bezug_m"] = bezug_m
     metrics = res.get("metrics") or {}
     for mid in AMPEL_RELATIV:
         if mid not in metrics:
@@ -254,6 +257,11 @@ def ampel_mit_bezug(ampel: Mapping, bezug_m: Optional[float]) -> dict:
                 metrics[mid][seite] = {
                     k: (None if v is None else bezug_m + v) for k, v in grenzen.items()}
     return res
+
+
+def bezug_rel_sms(wert_m: float, bezug_m: float) -> str:
+    """S7b2a: ganze Meter relativ zum Bezug mit ASCII-Vorzeichen (``+0``)."""
+    return f"{round(wert_m - bezug_m):+d}"
 
 
 def _hoehe(wert: Any) -> Optional[float]:
@@ -392,6 +400,8 @@ def schwellen_aus_ampel(ampel: Mapping, metric_id: Optional[str]) -> dict:
     Eine leere Ampel (``{}`` bzw. ohne ``metrics``) ist ein Programmierfehler
     und scheitert laut, fuer jede Metrik (S1c-4b, AC-27)."""
     _pruefe_aufgeloest(ampel)
+    if metric_id in AMPEL_RELATIV and "bezug_m" not in ampel:
+        return {}  # S7b2a-Waechter: relative Offsets nie als absolute Grenzen
     if metric_id not in AMPEL_LESER | AMPEL_ABGELEITET:
         return {}
     return _schwellen(ampel["metrics"].get(metric_id) or {})
