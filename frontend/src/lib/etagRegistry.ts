@@ -242,3 +242,15 @@ export function enqueueTripWrite<T>(tripId: string, fn: () => Promise<T>): Promi
 	});
 	return run;
 }
+
+/** Platzhalter, der nie zu einem Server-Stand passt: ein Schreibvorgang damit bekommt 412 (F502). */
+export const KEIN_STEMPEL_PLATZHALTER = '"gz-kein-stempel-vor-dem-holen"';
+
+/**
+ * #3378: legt den Stempel von VOR einem gescheiterten Nachladen zurueck. Der Stempel, den ein
+ * halb gelesener GET (200 mit ETag, Rumpf abgebrochen) hinterlaesst, gehoert zu Daten, die der
+ * Reiter nie gesehen hat. Gab es vorher keinen, gilt der Platzhalter (nie ohne If-Match senden).
+ */
+export function legeStempelZurueck(tripId: string, stempelVorGet: string | undefined): void {
+	setKnownEtag(tripId, stempelVorGet ?? KEIN_STEMPEL_PLATZHALTER);
+}
