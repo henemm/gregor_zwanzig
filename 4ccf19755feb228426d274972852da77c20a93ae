@@ -1,0 +1,45 @@
+{
+  "verified_commit": "4ccf19755feb228426d274972852da77c20a93ae",
+  "findings": [
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "mail:compare de",
+      "evidence": "Staging 4ccf197: echt zugestellte Orts-Vergleich-Mail (Wegwerf-Nutzer, Marker GZM 021538-d922a35c) mit email_spec_validator Exit 0 - Orte-Mail ohne aktivierte neue Metriken unveraendert gueltig",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "mail:compare en",
+      "evidence": "Staging 4ccf197: Nutzer en, Marker GZM 021541-67a0e37e, email_spec_validator --lang en Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1..AC-4, AC-6",
+      "status": "PASS",
+      "url": "lokal/CI",
+      "evidence": "Wirkung je Ortshoehe erst bei Aufnahme der Nullgradgrenze in AMPEL_LESER (S7b2) live sichtbar; belegt durch Wirkungstests test_2799_s7b1c_orte.py (12 gruen, CI test gruen) und Adversary VERIFIED mit 7/7 gefangenen Mutationen. Orte-SMS/Telegram-Livepruefung ueber Pruefzugang nicht verfuegbar (nur Server), Byte-Golden der Kanaele in CI gruen",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-02T15:41:47.470453+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Orte-Mail DE/EN auf Staging 4ccf197 zugestellt und validiert (Exit 0); Wirkung je Ort per Tests/Adversary belegt, Ausgabe ohne Aktivierung byte-gleich",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Orte-Mail DE/EN auf Staging 4ccf197 zugestellt und validiert (Exit 0); Wirkung je Ort per Tests/Adversary belegt, Ausgabe ohne Aktivierung byte-gleich",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-02T15:41:47.470453+00:00"
+    }
+  }
+}
