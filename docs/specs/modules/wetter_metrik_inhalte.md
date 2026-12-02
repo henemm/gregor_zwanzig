@@ -164,3 +164,4 @@ Staging-E2E (nur `/e2e-verify`/Deploy): Reiter Wetter im Trip (Vorlage Alpen-Tre
 ## Changelog
 
 - 2026-11-16: Initial spec created (Issue #2955 gebündelt mit #3012, Epic #2913)
+- 2026-12-02: Luftdruck (reine Anzeige, Vorbote) bekommt in AC-1 statt „Nur im Briefing gefärbt“ den eigenen Erklärsatz `wetter.erklaer.vorbote_anzeige` („Vorbote ohne Ampel: nur zur Anzeige, kein Alarm. …“), siehe `docs/specs/modules/fix_3086_luftdruck_erklaersatz.md`. Gefühlte Temperatur, Bewölkung und Taupunkt (Vorboten mit Ampel) behalten den AC-1-Wortlaut; AC-1 bleibt sonst unverändert.
