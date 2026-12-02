@@ -4,14 +4,14 @@ GR20 E1
 11.07.2026
 
 == Metrics overview ==
-  17-18C - Max 12:00
-  feels 11.2-12.0C - Max 12:00
+  16-18C - Max 12:00
+  feels 10.4-12.0C - Max 12:00
   Wind max 17 km/h (12:00)
   !!! Wind gusts >30 km/h from 04:00 - max 70 (08:00)
   !!! Rain from 08:00 - 18.5 mm
   !! Thunderstorm medium from 04:00 - strongest 04:00
-  50% cloud cover - Max 08:00
-  ! Sun 2.5h
+  50% cloud cover - Max 04:00
+  Sun 4.5h
 
 ----------------------------------------
 Generated: 2026-04-28 12:00 UTC

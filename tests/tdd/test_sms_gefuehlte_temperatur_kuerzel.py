@@ -346,15 +346,14 @@ def _variante_beide_aktiv() -> dict:
 def test_ac3_eltern_und_kind_aktiv_beide_token_keines_unterdrueckt(monkeypatch):
     """AC-3: Given Eltern-Metrik ``wind_chill`` UND Kind ``wind_chill_day_low``
     aktiv, When das Briefing gesendet wird, Then erscheinen BEIDE Token --
-    ``TF-3@6`` (Tagesfenster 04-19, mit Uhrzeit) und ``FL13`` (Gehzeit-Fenster
-    08-12) -- keines wird unterdrueckt. Die Fixture liefert verschiedene Tiefst-
-    werte fuer die zwei Fenster (-3 um 6 Uhr, sonst 13), damit TF != FL messbar
-    ist."""
+    ``TF-3@6`` und ``FL-3@6`` -- keines wird unterdrueckt. #3091 (PO 2026-11-30):
+    beide Token lesen jetzt dasselbe Tagesfenster 04-19 (vorher FL im Gehzeit-
+    Fenster 08-12 = ``FL13``); die Fixture hat den Tiefstwert -3 um 6 Uhr."""
     mit, _ = render_trip_dict(monkeypatch, _variante_beide_aktiv(), name="golden_b-tf-fl")
     for kanal in ("sms", "premium_sms"):
         text = mit.sendungen(kanal)[0]["body"]
         assert token(text, "TF") == "TF-3@6", f"AC-3 ({kanal}): TF fehlt/falsch in {text!r}"
-        assert token(text, "FL") == "FL13", f"AC-3 ({kanal}): FL fehlt/falsch in {text!r}"
+        assert token(text, "FL") == "FL-3@6", f"AC-3 ({kanal}): FL fehlt/falsch in {text!r}"
 
 
 def test_ac3_nur_eltern_metrik_nur_tf_ohne_kinder_token(monkeypatch):

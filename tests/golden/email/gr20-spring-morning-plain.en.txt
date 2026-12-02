@@ -3,21 +3,25 @@ GR20 - Morning Report
 GR20 E1
 11.07.2026
 
-GR20 E1: 17–18°C, feels 11–12°C, ⛅, heavy rain max 8:00, moderate wind 17 km/h, gusts up to 70 km/h from 8:00, Thunderstorm medium 4:00–13:00
+GR20 E1: 16–18°C, feels 10–12°C, ⛅, heavy rain max 8:00, moderate wind 17 km/h, gusts up to 70 km/h from 8:00, Thunderstorm medium 4:00–13:00
 
 ━━ Metrics overview ━━
-  17–18°C · Max 12:00
-  feels 11.2–12.0°C · Max 12:00
+  16–18°C · Max 12:00
+  feels 10.4–12.0°C · Max 12:00
   Wind max 17 km/h (12:00)
   Wind gusts >30 km/h from 04:00 · max 70 (08:00)
   Rain from 08:00 · 18.5 mm
   Thunderstorm medium from 04:00 · strongest 04:00
-  50% cloud cover · Max 08:00
-  Sun 2.5h
+  50% cloud cover · Max 04:00
+  Sun 4.5h
 
 ━━ Segment 1: km 0.0–0.0 | 08:00–12:00 | ↑400m → 1200m ━━
   Time   Temp   Feels   Wind       Gust          Rain    Thdr     SnowL   Cloud   Sun 
   -----  -----  ------  ---------  ------------  ------  -------  ------  ------  ----
+  04     15.6   10.4    moderate   strong        dry     medium   –       ⛅       –   
+  05     15.9   10.6    moderate   strong        dry     medium   –       ⛅       –   
+  06     16.2   10.8    moderate   strong        dry     medium   –       ⛅       –   
+  07     16.5   11.0    moderate   strong        dry     medium   –       ⛅       –   
   08     16.8   11.2    moderate   very strong   heavy   medium   –       ⛅       –   
   09     17.1   11.4    moderate   strong        dry     medium   –       ⛅       –   
   10     17.4   11.6    moderate   strong        dry     medium   –       ⛅       –   

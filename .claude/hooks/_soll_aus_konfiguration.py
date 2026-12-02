@@ -783,6 +783,7 @@ def trip_soll(trip: dict, report: str = "evening") -> dict:
         "ueberblick_folge": ueberblick_folge(liste),
         "ampel": ampel_grenzen(dc),
         "stundenband": stundenband(trip),
+        "tagesfenster": tagesfenster(rc.get("day_window_start_hour"), rc.get("day_window_end_hour")),
     }
 
 
@@ -984,16 +985,16 @@ def ueberblick_folge(liste: list[dict]) -> list[str]:
 
 
 def stundenband(trip: dict) -> tuple[int, int] | None:
-    """Erlaubte Stunden der Etappentabellen: vom frueheren aus Fensterbeginn
-    (ADR-0035) und Etappenstart (Vorgabe 08:00), hoechstens 06, bis zum
-    spaeteren aus Fensterende und 22; Fenster ueber Mitternacht -> keine Grenze."""
+    """Erlaubte Stunden der Etappentabellen (#3091, ADR-0035-Nachtrag): ab
+    Fensterbeginn -- der erste Etappenteil beginnt am Fensterstart, nie an der
+    Gehzeit-Startzeit, ein frueherer Etappenstart weitet das Band nicht --
+    bis zum spaeteren aus Fensterende und 22; Fenster ueber Mitternacht ->
+    keine Grenze."""
     rc = trip.get("report_config") or {}
     start, ende = tagesfenster(rc.get("day_window_start_hour"), rc.get("day_window_end_hour"))
     if start > ende:
         return None
-    starts = [int(s["start_time"][:2]) for s in trip.get("stages") or [] if isinstance(s, dict)
-              and re.match(r"\d{2}:\d{2}", str(s.get("start_time") or ""))] or [8]
-    return min(start, *starts, 6), max(ende, 22)
+    return start, max(ende, 22)
 
 
 def orte_standardzeilen() -> list[tuple[str, str]]:

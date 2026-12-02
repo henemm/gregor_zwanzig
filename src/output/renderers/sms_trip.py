@@ -35,7 +35,7 @@ from output.metric_format import hail_priority, thunder_label_value
 from output.renderers.alert.official_alerts import official_alerts_to_sms_entries
 from output.renderers.day_window import (
     DAY_WINDOW_END_HOUR, DAY_WINDOW_START_HOUR, build_day_window_points,
-    collect_hiking_window_points, hiking_field_min_max_ts,
+    hiking_field_min_max_ts,
     night_temp_min_c, night_wind_chill_min_c,
 )
 from output.renderers.sms import render_sms
@@ -267,14 +267,15 @@ def _segments_to_normalized_forecast(
     if not segments:
         raise ValueError("Cannot build forecast: no segments")
 
-    # Issue #1417: K/D/FK/FD kommen aus der GETEILTEN Gehzeit-Fensterung
-    # (day_window.collect_hiking_window_points) -- exakt derselben Punktliste,
-    # aus der die Mail-Kachelzeile ihre Spanne bildet. Vorher las diese Stelle
-    # `s.aggregated.*`, das die Ankunftsstunde des letzten Etappenteils
-    # ausschliesst (segment_weather.py:254-273) -- daher Mail `13-17°C` vs.
-    # SMS `K13 D16` fuer dieselbe Etappe. Issue #1410 (gefuehlt) verhaelt sich
+    # Issue #3091 (loest #1417 ab): L/D/FL/FD kommen aus dem TAGESFENSTER
+    # (day_window.build_day_window_points) -- derselben Punktliste wie R/PR/W/G/TH
+    # und wie Mail-Pillen und Telegram-Uebersicht (ADR-0035, ADR-0095). Die
+    # Gehzeit-Aufteilung ist abgeloest. Issue #1410 (gefuehlt) verhaelt sich
     # dabei weiterhin exakt wie die gemessene Temperatur (F3).
-    _hiking_points = collect_hiking_window_points(segments)
+    _hiking_points = build_day_window_points(
+        segments, night_weather, tz,
+        start_hour=day_window_start_hour, end_hour=day_window_end_hour,
+    )
     # Issue #2792 S1c-4b: mit Stunde des Minimums UND Maximums (`@h` der
     # Temperatur-Token, AC-1); Werte unveraendert wie hiking_field_min_max.
     _temp_extrema = hiking_field_min_max_ts(_hiking_points, "t2m_c")

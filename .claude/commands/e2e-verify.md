@@ -262,14 +262,21 @@ Wartezeit oder Versand abgelehnt (Antwort ohne `email` in `sent_channels`, etwa
 Mengenbremse nicht; wiederholte Laeufe mit dem Nutzer `en` koennen sie treffen.
 
 **Gate-Weg (synthetisch, aus dem Staging-Checkout):** feste Soll-Einstellung aus
-`tests/fixtures/deviation_gate/trip.json` und `vergleich.json`, Versand ueber den echten
-Alarmpfad an das Test-Postfach. Das Skript druckt `Token fuer diesen Lauf: …` und je Fall den
-fertigen Pruefaufruf (`--konfig <fixture> --kontext … --subject-contains <token> --lang …`):
+`tests/fixtures/deviation_gate/trip.json` und `vergleich.json` (Ampel) sowie
+`trip_schwelle.json` und `vergleich_schwelle.json` (Schwelle, #3692), Versand ueber den echten
+Alarmpfad an das Test-Postfach, vier Mails in dieser Reihenfolge. Das Skript druckt
+`Token fuer diesen Lauf: …` und je Fall den fertigen Pruefaufruf
+(`--konfig <fixture> --kontext … --subject-contains <fallgenauer Filter> --lang …`).
+**Den gedruckten Aufruf verwenden:** alle vier Mails tragen denselben Token, der Pruefer nimmt
+die neueste passende Mail; das bloße Token trifft daher immer nur die letzte (Vergleich-Schwelle)
+und die Trip-Aufrufe scheitern scheinbar (#3708). Fallgenaue Filter:
 
 ```bash
 uv run python3 scripts/send_gate_test_mails.py --only deviation
-uv run python3 .claude/hooks/deviation_alert_mail_validator.py --konfig tests/fixtures/deviation_gate/trip.json --kontext trip --subject-contains <token> --lang de
-uv run python3 .claude/hooks/deviation_alert_mail_validator.py --konfig tests/fixtures/deviation_gate/vergleich.json --kontext vergleich --subject-contains <token> --lang de
+uv run python3 .claude/hooks/deviation_alert_mail_validator.py --konfig tests/fixtures/deviation_gate/trip.json --kontext trip --subject-contains '[GATE3626 <token>]' --lang de
+uv run python3 .claude/hooks/deviation_alert_mail_validator.py --konfig tests/fixtures/deviation_gate/vergleich.json --kontext vergleich --subject-contains 'GATE3626 <token> Ort' --lang de
+uv run python3 .claude/hooks/deviation_alert_mail_validator.py --konfig tests/fixtures/deviation_gate/trip_schwelle.json --kontext trip --subject-contains '[GATE3692 <token>]' --lang de
+uv run python3 .claude/hooks/deviation_alert_mail_validator.py --konfig tests/fixtures/deviation_gate/vergleich_schwelle.json --kontext vergleich --subject-contains 'GATE3692 <token> Ort' --lang de
 ```
 
 `--lang en` geht nur aus dem Staging-Checkout (sonst Exit 3, Herkunftssperre #2813); dann

@@ -10,7 +10,7 @@ zeigt strukturell nie den heutigen Tag (``get_future_stages()`` filtert
 ``>``, Spec "Known Limitations") -- ein Vergleich "gleiche Mail" waere nie
 erfuellbar. AC-1/AC-3 rufen ``build_outlook_row()`` mit DENSELBEN
 Segment-Daten auf, die ``sms_trip.py`` fuer den D-/FD-Token derselben Etappe
-verwendet (``collect_hiking_window_points()`` + ``hiking_field_min_max()``,
+verwendet (``build_day_window_points()`` + ``hiking_field_min_max()``, seit #3091,
 Vorbild ``tests/tdd/_hiking_window_fixtures.py``, Issue #1417).
 
 **Angenommene Schnittstelle (RED definiert den Vertrag).** Zum Zeitpunkt
@@ -57,11 +57,11 @@ def _summary_and_segments(name: str):
 
 
 def _hiking(segments, field: str):
-    from output.renderers.day_window import (
-        collect_hiking_window_points, hiking_field_min_max,
-    )
+    # #3091: das Fenster ist das Tagesfenster (Standard 04-19, ohne Nachtdaten),
+    # nicht mehr die Gehzeit.
+    from output.renderers.day_window import build_day_window_points, hiking_field_min_max
 
-    return hiking_field_min_max(collect_hiking_window_points(segments), field)
+    return hiking_field_min_max(build_day_window_points(segments, None, F.TZ), field)
 
 
 # ---------------------------------------------------------------------------
@@ -85,7 +85,7 @@ def test_ac1_altform_temp_hi_matches_hiking_window_not_stage_aggregate():
     Tageshoch traegt, im vollen Etappenfenster aber nicht / When der
     Trip-Ausblick (feste Altform) fuer diese Etappe gerendert wird / Then
     zeigt die Temperatur-Hoch-Spalte denselben Wert wie
-    ``hiking_field_min_max(collect_hiking_window_points(seg_weather), "t2m_c")``
+    ``hiking_field_min_max(build_day_window_points(seg_weather, None, tz), "t2m_c")``
     -- nicht mehr ``summary.temp_max_c`` des vollen Etappenfensters."""
     from output.renderers.email.outlook import build_outlook_row
 

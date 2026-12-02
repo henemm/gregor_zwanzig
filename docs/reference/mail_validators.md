@@ -374,7 +374,7 @@ Ergänzungen Runde 7 (#3047 AC-27/AC-28), alle nur mit `--konfig`:
   Mitternacht). Erwartet sind die Kernstunden 09–16 innerhalb des Fensters, eine
   Stunde außerhalb ist ein Fehler — ein gesetztes Fenster wird nicht abgelehnt.
   Trip: die Stunden der Etappentabellen sind Etappenzeiten; mit `--konfig` gilt
-  statt der festen Heuristik 06–22 das Band aus Tagesfenster und Etappenstart
+  statt der festen Heuristik das Band aus dem Tagesfenster
   (siehe unten „Stundenband", B-L5).
 - **Ortsabschnitte sprachunabhängig (B-V7):** Abschnittsköpfe werden am Aufbau
   erkannt (Etikett-Span + Name), nicht am Wort „ORT" (#3074); ausgenommen sind
@@ -436,11 +436,14 @@ Lückenschluss Runde 7 (#3047 B-L5, Paket p4b), alle nur mit `--konfig`:
   Kompass (Sektoren): Windstufe ist Untergrenze, höhere Stufe besteht; die Richtungsstufe
   prüft `--windrichtung`. Benannte Ausnahmen: `AMPEL_AUSNAHMEN` in
   `_soll_aus_konfiguration.py` (derzeit leer; Zahl darf nur sinken).
-- **Trip, Stundenband:** erlaubt sind Stunden vom früheren aus Tagesfensterbeginn
-  (Regel `tagesfenster` = ADR-0035) und Etappenstart (`stages[].start_time`,
-  Vorgabe 08:00), höchstens 06, bis zum späteren aus Fensterende und 22;
-  Fenster über Mitternacht → keine Stundengrenze. Ein Etappenstart 04:30 lehnt
-  die korrekte Mail damit nicht mehr ab. Ohne `--konfig` bleibt 06–22.
+- **Trip, Stundenband (seit #3091):** erlaubt sind Stunden ab Tagesfensterbeginn
+  (Regel `tagesfenster` = ADR-0035; der erste Etappenteil beginnt am Fensterstart,
+  ein früherer Etappenstart weitet das Band nicht) bis zum späteren aus
+  Fensterende und 22; Fenster über Mitternacht → keine Stundengrenze. Ohne
+  `--konfig` gilt das Vorgabe-Fenster, Band 04–22.
+- **Sonne-Pille (seit #3091):** die Pille liest das ganze Tagesfenster, die
+  Etappentabellen nur den Etappenteil; Pille ≥ Tabellensumme, und höchstens um
+  die Fensterstunden ohne Tabellenzeile größer (Rest steht in „Nacht am Ziel"). Nur mit `--konfig` (Fenster bekannt); ohne `--konfig` gilt strenge Gleichheit.
 - **Orte, Grundauswahl nie eingestellt** (`active_metrics` fehlt, keine
   Kanal-Liste): Soll = alle Zeilen der Vergleichstabelle in Standardfolge
   (`CV2_ZEILEN`), wie die Mail; vorher blieb die Zeilenliste ungeprüft.
@@ -885,7 +888,7 @@ Validator verlässlich gegen `gregor-test@henemm.com` prüft. Kein Mock, kein Gm
 - **full:** `multipart/alternative`, je ein `text/html`- und `text/plain`-Part,
   ≥1 sequenzielle Stundentabelle (≥2 `HH:00`-Zeilen), Werte selbst-konsistent
   (`temp_lo <= temp_hi`, Wind/Regen ≥ 0, nicht alle None/0), Stunden im
-  Tagesfenster 06–22 — dieser Check läuft seit #974 nur noch auf dem HTML-Teil
+  Tagesfenster (Vorgabe-Band 04–22, #3091) — dieser Check läuft seit #974 nur noch auf dem HTML-Teil
   **vor** dem ersten „🌙 Nacht am Ziel"-Marker; die Nacht-Sektion (kann in beiden
   morning und evening Full-Mails (#1313) erscheinen, gesteuert durch `show_night_block`,
   Ankunft→06:00 Folgetag, legitime Stunden wie 00/02/04) ist davon

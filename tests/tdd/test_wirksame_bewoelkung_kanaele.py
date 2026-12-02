@@ -132,7 +132,8 @@ def test_trip_schleierwolken_in_allen_vier_kanaelen(monkeypatch, tmp_path):
 
     mail = mit.sendungen("email")[0]["plain_text_body"]
     stunden = _segment_wolken_spalte(mail)
-    assert stunden == [50, 52, 50, 52, 50], f"Stundentabelle E-Mail (Roh): {stunden}"
+    # #3091: die Etappentabelle zeigt das Tagesfenster (Standard 04-12 bis Ankunft).
+    assert stunden == [50, 52, 50, 52, 50, 52, 50, 52, 50], f"Stundentabelle E-Mail (Roh): {stunden}"
     # AC-7: Tagesmittel = Mittel der angezeigten Stundenwerte, Pille = Spanne.
     mittel = round(sum(stunden) / len(stunden))
     assert f"Wolken {mittel}%" in mail, mail[:600]
@@ -151,7 +152,7 @@ def test_trip_schleierwolken_in_allen_vier_kanaelen(monkeypatch, tmp_path):
 
     telegram = "\n".join(s["body"] for s in mit.sendungen("telegram"))
     tabelle = telegram.split("<pre>", 1)[1].split("</pre>", 1)[0]
-    assert tabelle.count("⛅") == 5, f"AC-1: Einfach-Modus ⛅ je Stunde: {tabelle}"
+    assert tabelle.count("⛅") == 9, f"AC-1: Einfach-Modus ⛅ je Stunde: {tabelle}"
     assert "☁️" not in telegram and "🌥️" not in telegram, telegram
     # AC-8: keine Stunde erreicht auch nur die gelbe Grenze der Grundeinstellung.
     assert max(stunden) < _GELB_AB
@@ -162,7 +163,7 @@ def test_trip_hochlage_ueber_den_tiefen_wolken(monkeypatch, tmp_path):
     mit = _trip_senden(monkeypatch, tmp_path, wolken_je_stunde=lambda h: NUR_TIEF,
                        hoehe_m=3000.0)
     mail = mit.sendungen("email")[0]["plain_text_body"]
-    assert _segment_wolken_spalte(mail) == [0, 0, 0, 0, 0]
+    assert _segment_wolken_spalte(mail) == [0] * 9
     assert _ct_stufe(mit.sendungen("sms")[0]["body"]) in (None, "CT-"), (
         mit.sendungen("sms")[0]["body"])
 
