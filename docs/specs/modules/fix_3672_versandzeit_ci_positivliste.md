@@ -31,7 +31,7 @@ Die vier Fälle der Versandzeit-Spec (Versandzeit hält nach Neuladen, 05:30 ble
 ## Estimated Scope
 
 - **LoC:** ca. +60/-15 (davon ca. 45 Test mit Begründungen, ca. 15 Spec/Liste/CI)
-- **Files:** 4 (davon 1 neue Testdatei)
+- **Files:** 5 (davon 1 neue Testdatei)
 - **Effort:** low
 
 ## Scope
@@ -42,6 +42,7 @@ Die vier Fälle der Versandzeit-Spec (Versandzeit hält nach Neuladen, 05:30 ble
 | `.github/ci_e2e_specs.txt` | MODIFY | Aufnahme-Kommentarblock (Filter A/B/C, Fallzahl 4) und Eintrag `e2e/versandzeit-stundenwahl.spec.ts` |
 | `.github/workflows/ci.yml` | MODIFY | `E2E_MIN_SPECS` 87 auf 88, `E2E_MIN_EXECUTED_HAUPT` 779 auf 783, jeweils mit angehängter Herleitung |
 | `tests/unit/test_e2e_versandzeit_positivliste.py` | CREATE | Kern-Test: Datei gelistet und Filter A sauber (RED-Nachweis) |
+| `tests/unit/test_2243_playwright_loeschscheibe.py` | MODIFY | Pins der Positivlisten-Ratsche 87->88 / 779->783 nachziehen |
 
 ## Dependencies
 
@@ -116,3 +117,4 @@ Der neue Kern-Test (`tests/unit/test_e2e_versandzeit_positivliste.py`) liegt neb
 ## Changelog
 
 - 2026-12-02: Initial spec created (Issue #3672, Nebenbefund aus #3335)
+- 2026-12-02: Fix-Loop 1 (Adversary F001): Ratschen-Pins in test_2243 nachgezogen

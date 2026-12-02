@@ -768,3 +768,15 @@ e2e/was-steht-wo-karte.spec.ts
 #   Filter C: keine Aufnahmen, schreibt keine Datei.
 e2e/btn-feature-parity.spec.ts
 e2e/theme-bridge.spec.ts
+# Aufnahme 2026-12-02 (#3672, Nebenbefund aus #3335):
+# versandzeit-stundenwahl.spec.ts -- Versandzeit im Reiter Zustellung gegen echten Go- und Python-Server:
+# 09:15 haelt nach Speichern + Neuladen (AC-1), 05:30 bleibt exakt 05:30 (AC-2, Bug #1379), 05:50 zeigt
+# die Raster-Meldung und wird nie gesendet (AC-3), dieselbe Uhrzeit-Bedienung beim Anlegen unter
+# /trips/new (AC-4; GPX-Upload seit #3672 ueber tripGpxHochladen statt fester Pause). Fallzahl: 4.
+#   Filter A: kein waitForTimeout/skip/fixme/__dirname/Hauptrepo-Pfad, kein .staging.spec (Kern-Test
+#             tests/unit/test_e2e_versandzeit_positivliste.py).
+#   Filter B: 3x gruen am 2026-12-02 (lokaler isolierter Stack ci-stack.sh auf 8091/8000, CI=1,
+#             --repeat-each=3: 13 passed inkl. setup, zwei Laeufe); 3x im Zielverbund misst der
+#             CI-Hauptlauf des PR.
+#   Filter C: keine Aufnahmen, schreibt keine Datei (Test-Trip per API, Anlege-Fall speichert nicht).
+e2e/versandzeit-stundenwahl.spec.ts
