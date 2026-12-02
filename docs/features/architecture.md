@@ -1227,7 +1227,7 @@ Editor-Muster (PO-Invariante, CLAUDE.md „Trip/Ortsvergleich-Code-Teilung“):
   geteilten Knopf `shared/StandardwerteSpeichernKnopf.svelte`. Er speichert ohne Durchklicken
   aller Reiter mit denselben Werten, die das Durchklicken ergäbe. Aktiv wird er über das Gate
   `canFinishMitStandardwerten` (`shared/anlegeLockEngine.ts`): Trip = Name, Startdatum und alle
-  Etappen mit GPX; Vergleich = Name + mindestens 2 Orte; jeweils erst, wenn der Metrik-Katalog
+  Etappen mit GPX; Vergleich = Name + mindestens 1 Ort (#3587, ADR-0107 Nr. 1); jeweils erst, wenn der Metrik-Katalog
   geladen ist. Vorbelegung: `ergaenzeStandardwerteReportConfig` (`trip-new/tripNewLogic.ts`)
   bzw. `belegeWertebereicheVor` (`compare-new/CompareNewEditor.svelte`).
 - **Hilfeseite `/hilfe` (#2521 S3):** Abschnitte Briefing, Alarme, vier Kanäle
