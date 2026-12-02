@@ -45,7 +45,20 @@ Beschriftung bleiben unverändert.
 ## Estimated Scope
 
 - **LoC:** ca. 10 Produktivcode, 1 neue Testdatei, 2 angepasste Testdateien.
+- **Files:** 3 Produktivdateien (ampelModell.ts, de/en wetter.json), 4 Testdateien
 - **Effort:** low
+
+## Dependencies
+
+| Entity | Type | Purpose |
+|--------|------|---------|
+| `MetrikZeile.svelte` | component | rendert den Erklärsatz (Trip und Orte) |
+| `/api/metrics` (`src/app/metric_catalog.py`) | API | liefert `is_precursor`, `display_only`, `alertable` |
+
+## Architektur-Entscheidung (ADR)
+
+- **ADR-Nr.:** keine
+- **Rationale:** reine Textauswahl innerhalb der bestehenden Reiter-Wetter-Logik; der neue Text läuft über den Katalog nach ADR-0104, keine Entscheidungsfläche berührt.
 
 ## Definition of Done
 
@@ -67,3 +80,8 @@ Zusätzlich angepasst: `fix2955_metrik_inhalte.test.ts` (AC-1 Luftdruck).
 - **AC-4:** Given eine reine Anzeige-Metrik, die kein Vorbote ist (z. B. Windrichtung) / When die Zeile angezeigt wird / Then zeigt sie unverändert den Anzeige-Satz „Nur Anzeige: keine Ampel und kein Alarm. …“
 - **AC-5:** Given die Luftdruck-Zeile / When sie angezeigt wird / Then bleiben Untertitel „Vorbote, kein Alarm“ und rechte Beschriftung „kein Alarm (Vorbote)“ erhalten (AC-1 #2955).
 - **AC-6:** Given der Schlüssel `wetter.erklaer.vorbote_anzeige` / When die Kataloge de und en verglichen werden / Then existiert er in beiden mit derselben Platzhaltermenge (keine).
+
+## Changelog
+
+- 2026-11-30: Initiale Spec (Cloud-Sitzung, #3086).
+- 2026-12-02: Pflichtabschnitte Dependencies/ADR/Changelog ergänzt, Mac-Abnahme (#3648); ACs unverändert.
