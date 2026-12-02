@@ -2,37 +2,44 @@
   "verified_commit": "167b3aebf3329f50abdd4bec4153956c1f92f626",
   "findings": [
     {
-      "ac": "Smoke",
+      "ac": "AC-1",
       "status": "PASS",
-      "url": "/api/health",
-      "evidence": "Staging health 200, commit 2d42b6264 = origin/main",
-      "workflow": "unknown"
-    },
-    {
-      "ac": "AC-2/AC-3/AC-4",
-      "status": "PASS",
-      "url": "/trips/<id> (Hub route+vergleich)",
-      "evidence": "spec-run sprachwechsel.spec.ts 8/8 gruen: Hub route und vergleich, Start, Login, Cockpit, Konto in DE und EN ohne Sprach-Mischung; bestehende Anzeige unveraendert",
-      "workflow": "unknown"
-    },
-    {
-      "ac": "AC-1/AC-5/AC-6/AC-7",
-      "status": "SKIP",
       "url": "-",
-      "evidence": "Orange-Stufe auf Staging nicht herstellbar, Backend liefert orange erst ab Scheibe B2 (Spec DoD); belegt per SSR-Render- und Kontrast-Tests, CI frontend-test gruen",
+      "evidence": "kontosprache.test.ts 10/10 gruen (laufSprache en/ungesetzt/leer/fr/de); CI frontend-test gruen",
       "workflow": "unknown"
     },
     {
-      "ac": "Elementliste-Hub",
-      "status": "SKIP",
-      "url": "/",
-      "evidence": "elementliste-abgleich ueberschritt 600s-Laufzeitgrenze des Pruefzugangs, kein Ergebnis",
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "kontosprache.test.ts: PUT vor GET, Abweichung und HTTP-Fehler brechen mit Klartext ab; Staging-Setup-Schritt lief in DE- und EN-Lauf gruen",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "staging spec-run 2794-s3a3",
+      "evidence": "DE-Lauf auf 167b3aebf: laden 4/4 gruen, zeilen AC-15 route gruen, deutsche Texte statt der vorherigen englischen (RED-Befund: 'Precipitation & thunderstorms'). Rest: zeilen AC-15 vergleich scheitert sprachunabhaengig an fehlender Zeile temperature_night, ausgelagert nach #3699. Vorbedingung 'Konto stand auf en' war ueber den Pruefzugang nicht herstellbar.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "staging spec-run 2794-s3a3",
+      "evidence": "laden-Lauf ohne 'Route is already handled' im Bericht; finally nutzt unrouteAll ignoreErrors",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "EN",
+      "status": "PASS",
+      "url": "staging spec-run --lang en",
+      "evidence": "s3a2794-teil3-englisch 3/3 gruen inkl. Setup mit Laufsprache en",
       "workflow": "unknown"
     }
   ],
-  "verified_at": "2026-12-02T06:57:00.169081+00:00",
+  "verified_at": "2026-12-02T06:57:39.708690+00:00",
   "environment": "staging",
-  "staging_verdict": "VERIFIED: frontend-only, Orange erst ab B2 sichtbar; Hub DE/EN unveraendert (sprachwechsel 8/8), Staging=2d42b6264",
+  "staging_verdict": "VERIFIED: Kontosprache-Heilung im Staging-Setup wirkt: DE-Lauf deutsch, laden gruen ohne Zweitfehler, EN-Lauf gruen; sprachunabhaengiger Restfehler zeilen/vergleich in #3699",
   "scope": "frontend-only",
   "langs": [
     "de",
@@ -48,13 +55,13 @@
   ],
   "verdicts": {
     "unknown": {
-      "verdict": "VERIFIED: frontend-only, Orange erst ab B2 sichtbar; Hub DE/EN unveraendert (sprachwechsel 8/8), Staging=2d42b6264",
+      "verdict": "VERIFIED: Kontosprache-Heilung im Staging-Setup wirkt: DE-Lauf deutsch, laden gruen ohne Zweitfehler, EN-Lauf gruen; sprachunabhaengiger Restfehler zeilen/vergleich in #3699",
       "scope": "frontend-only",
       "langs": [
         "de",
         "en"
       ],
-      "at": "2026-12-02T06:57:00.169081+00:00",
+      "at": "2026-12-02T06:57:39.708690+00:00",
       "frontend_pages_checked": [
         "/",
         "/trips",
