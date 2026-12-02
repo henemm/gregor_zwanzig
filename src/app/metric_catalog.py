@@ -1278,6 +1278,38 @@ WORTSKALA: dict[str, dict[str, str]] = {
     "thunder": {"stunde": "gewitter", "tag": "gewitter"},
 }
 
+
+@dataclass(frozen=True)
+class Wortskala:
+    """EINE Wortskala je Groesse als Daten (#3260 S3a, E1/T2, ADR-0127).
+
+    ``stufen``: ``(Grenze, Stufenschluessel)`` in Pruefreihenfolge; ein Wert
+    faellt in die erste Stufe, deren Grenze er per ``vergleich`` (``<``,
+    ``<=``, ``>=``) erfuellt, ``None`` als Grenze ist der Rest. ``null``:
+    Stufe fuer ``None`` und Werte <= 0; fehlt sie, ergibt ``None`` "–".
+    Wortschluessel = ``praefix`` + Stufenschluessel. Ausgewertet nur in
+    ``output.metric_format.wortstufe``/``wort``."""
+
+    praefix: str
+    vergleich: str
+    stufen: tuple[tuple[Optional[float], str], ...]
+    null: Optional[str] = None
+
+
+WORTSKALEN: dict[str, Wortskala] = {
+    "wind_strength": Wortskala("api.skala.wind.", "<", (
+        (10, "schwach"), (25, "maessig"), (40, "stark"), (None, "sehr_stark"))),
+    "precip_intensity": Wortskala("api.skala.niederschlag.", "<=", (
+        (2, "leicht"), (10, "maessig"), (None, "stark")), null="trocken"),
+    "precip_daily_sum": Wortskala("api.skala.niederschlag.", "<=", (
+        (5, "leicht"), (20, "maessig"), (None, "stark")), null="trocken"),
+    "rain_probability": Wortskala("api.skala.regen.", "<", (
+        (25, "unwahrscheinlich"), (50, "moeglich"), (75, "wahrscheinlich"),
+        (None, "sehr_wahrscheinlich"))),
+    "sicht": Wortskala("telegram.fuss.sicht_", ">=", (
+        (10000, "gut"), (4000, "maessig"), (None, "schlecht"))),
+}
+
 # Bewoelkung in Prozent: Obergrenze (einschliesslich, ``None`` = Rest),
 # Symbol und Wortstufe (Katalog-Schluessel). EINE Skala fuer Symbol und Wort
 # (vormals nur in ``cloud_emoji``, Issue #1214 Scheibe 6).

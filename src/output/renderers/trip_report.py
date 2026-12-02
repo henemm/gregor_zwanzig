@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 
 from utils.timezone import local_dt, local_fmt, local_hour
 
-from app.ampel import resolve_ampel
+from app.ampel import ampel_mit_bezug, bezug_fuer, resolve_ampel
 from services.windrichtung import segment_peilung_deg, zeilen_wert_kmh
 from app.metric_catalog import build_default_display_config, get_col_defs, get_metric, get_metric_by_col_key
 from app.models import (
@@ -54,7 +54,7 @@ from services.report_config_resolver import (
     ReportRenderOptions, resolve_report_render_options, resolve_trip_view,
 )
 from services.risk_engine import RiskEngine
-from output.renderers.email import render_email
+from output.renderers.email import render_email_mit_ampel
 from output.renderers.email.helpers import (
     NO_HOURLY_COLUMN_METRIC_IDS,
     build_format_modes,
@@ -191,7 +191,8 @@ class TripReportFormatter:
 
         # Extract hourly data for each segment
         # Issue #2792 S1c-4b / #3228: EINE Aufloesung der Abo-Ampel (Mail-Zeilen + SMS).
-        _ampel = resolve_ampel(_dc_uncollapsed)
+        # #2799 S7b1a: mit Bezugshoehe (hoechster Wegpunkt der Etappe).
+        _ampel = ampel_mit_bezug(resolve_ampel(_dc_uncollapsed), bezug_fuer(stage_stats))
         seg_tables = self._window_rows(
             segments, dc, ampel=_ampel, start_hour=_dw_start, end_hour=_dw_end)
 
@@ -255,7 +256,7 @@ class TripReportFormatter:
         # Issue #3122: Auswahl und Folge aus ``view.outlook`` (``()`` -> ``[]``
         # = Block entfaellt in HTML, Klartext, Kompakt und Telegram).
         _outlook_metrics, _ = outlook_auswahl(_channel_view.outlook)
-        email_html, email_plain = render_email(
+        email_html, email_plain = render_email_mit_ampel(
             token_line,
             segments=segments,
             seg_tables=seg_tables,
@@ -300,6 +301,7 @@ class TripReportFormatter:
             starkregen_hint_text=starkregen_hint_text,
             # Issue #2664/#2665: Sprache der Mail (HTML, Klartext, Kompakt).
             lang=lang,
+            ampel=_ampel,  # #2799 S7b1a: nur HTML-Teil
         )
         first_agg = segments[0].aggregated
         email_subject = self._generate_subject(
@@ -346,8 +348,8 @@ class TripReportFormatter:
         # _dc_telegram traegt die Resolver-Telegram-Liste (#3098) -- EINE
         # Quelle fuer Tabellenspalten, Kurzuebersicht, Fusszeile UND
         # Windrichtung-Merge.
-        from output.renderers.narrow import render_telegram_bubbles
-        telegram_bubbles_result = render_telegram_bubbles(
+        from output.renderers.narrow import render_telegram_bubbles_mit_ampel
+        telegram_bubbles_result = render_telegram_bubbles_mit_ampel(
             segments=segments,
             seg_tables=seg_tables_telegram,
             dc=_dc_telegram,
@@ -375,6 +377,7 @@ class TripReportFormatter:
             day_window_end_hour=_dw_end,
             starkregen_hint_text=starkregen_hint_text,
             lang=lang,  # Issue #2671: Versand reicht die Nutzersprache durch
+            ampel=_ampel,  # #2799 S7b1a: dieselbe bezugsbereinigte Ampel
         )
         telegram_bubbles = [b.text for b in telegram_bubbles_result]
         telegram_actions_markup = (

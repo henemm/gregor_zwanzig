@@ -13,6 +13,7 @@ export type LevelFeld =
 	| 'email'
 	| 'telegram'
 	| 'sms_pro_tag'
+	| 'sms_antworten_pro_tag'
 	| 'premium_sms_pro_tag'
 	| 'premium_sms_antworten_pro_tag'
 	| 'alarme_pro_tag';
@@ -38,6 +39,7 @@ export const FELDER_VOLL: readonly LevelFeld[] = [
 	'email',
 	'telegram',
 	'sms_pro_tag',
+	'sms_antworten_pro_tag',
 	'premium_sms_pro_tag',
 	'premium_sms_antworten_pro_tag',
 	'alarme_pro_tag'

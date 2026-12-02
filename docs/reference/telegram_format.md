@@ -1,7 +1,7 @@
 ---
 entity_id: telegram_format
 type: reference
-version: "1.15"
+version: "1.17"
 status: active
 created: 2026-10-21
 updated: 2026-11-30
@@ -54,6 +54,7 @@ Der Stil wird je Trip/Vergleich über `report_config.telegram_style` gewählt: `
 - Die Alarm-Stundenzeilen (Änderungs-Alarm) nutzen dieselbe Ampel des Abos. Seit 2026-11-29 (#3556) steht über ihnen die Überschrift „Stunden (vorher → jetzt)“ (EN „Hours (before → now)“) und deutsche Zahlen haben ein Dezimalkomma; die Kurzform (SMS-Text) bleibt Punkt-Dezimal.
 - **Seit #2799 S7a2** tragen auch Bewölkung (`CT`), tiefe Wolken (`CL`) und Taupunkt (`DP`) die Marke `@{h}` ab Gelb. **Sonnenstunden nur als Tageswert:** die Kurzübersicht zeigt die Tagessumme (Roh `SU 0.5 h`, Einfach das Tageswort, z. B. `SU trübe`); ist sie nach der Ampel gelb oder schlechter, trägt sie die Marke der sonnigsten Stunde (`SU 0.5 h@10`). Stündliche Sonnenwerte (Segment-Tabellen) tragen nie eine Marke (`AMPEL_BESTANDSAUSNAHMEN["telegram_stunde"]`).
 - **Seit #2799 S7a3a** folgt die Schneehöhe (`SD`) der Ampel mit Grenze „unten“: die Marke `@{h}` steht nur bei Stufe gelb oder schlechter, an der Stunde des Minimums (z. B. `SD 25@10-60` unter Skitouren). Vorlagen ohne Schneehöhen-Grenze (allgemein, wandern usw.) zeigen die Zeile ohne Marke (`SD 5-45`, vorher `SD 5-45@13` mit der Stunde des Maximums).
+- **Seit #2799 S7a3b** ist die Nacht-Tiefsttemperatur Ampel-Metrik (Mail-Pille „Nacht“). Die feste Nacht-Zeile (`N -4.0`, nur abends, nur ohne gewählte Temperatur) und die Nacht-Untergrenze der T-Zeile tragen **keine** Stufenmarke: der Nachtwert hat keine Stunde. Ausgabe unverändert.
 - Vergleichs-Telegram (`render_compare_telegram`, #3047 Runde 7 B-L3): Eine Zeile auf **Einfach** trägt bei Ampel-Größen die Marke `@{h}` wie das Trip-Telegram, wenn der Tageswert nach der Ampel des Ortsvergleichs gelb oder schlechter ist; `h` ist die Spitzen- (obere Grenze) bzw. Tiefststunde (untere Grenze) der Stundenwerte in Ortszeit, z. B. `Böen mäßig@14`. Grün: keine Marke. Roh bleibt unverändert. **Seit 2026-11-28 (#3260 S1c, ADR-0127):** die Marke folgt dem Katalog `metric_catalog.STUNDEN_MARKE` (`stunden_marke_erlaubt()`): nur Wind, Böen, Regen und Regenwahrscheinlichkeit tragen sie. Windrichtung trägt keine Marke, auch nicht bei Ampel-Färbung (Vorlage Radtour).
 
 **Bezugszeitraum der Kurzübersicht (`rich`, Trip, #3047 Runde 7 B-L1):** Alle Zeilen der Kurzübersicht werden über das eingestellte Tagesfenster bewertet (Standard 4–19 Uhr, sonst `day_window_start_hour`/`_end_hour`, ADR-0035), aus derselben Punktmenge wie SMS und Mail: Gehzeit der Etappen ab Fensterbeginn, nach der Ankunft das Ziel bis Fensterende. Spitzenwert und `@{h}` stimmen damit mit der SMS überein (Fenster 10–19: `G 60@16` ⇔ SMS `G45@10(60@16)`, nie eine Stunde vor 10; Standard: `R 2.0@04` ⇔ SMS `R2.0@4`). Seit #3091 (PO 2026-11-30) gilt das auch für Temperatur und gefühlte Temperatur (vorher Gehzeit-Spanne, #1417), abends mit dem Nachtwert als Untergrenze. Die frühere Regel „nur Gewitter wechselt aufs Fenster, alle anderen Größen bleiben bei der Gehzeit“ (#1498) ist damit abgelöst (ADR-0095). Die Segment-Tabellen zeigen seit #3091 die Stunden des Tagesfensters (erster Teil ab Fensterstart, letzter bis Ankunft bzw. Fensterende), dieselben Stunden wie die Etappentabelle der Mail; Stunden nach der Ankunft stehen im Nachtblock der Mail.
@@ -105,7 +106,7 @@ und Antworten stehen in der **Kontosprache** (`resolve_user_lang`). Ein englisch
 `TODAY`, `RESTDAY`) ergibt eine englische Antwort, auch bei deutschem Konto (`telegram_englisch`,
 `src/services/trip_command_processor.py`).
 
-**Kopfzeile des Trip-Briefings (#3052):** Die Briefing-Art steht in der Kontosprache, z. B. „Abend 15.07.2026“ (de) bzw. „Evening 15.07.2026“ (en). Sie kommt aus demselben Katalog wie die Mail (`mail.kopf.typ_morning|evening|alert`) über den gemeinsamen Helfer `briefing_typ()` in `src/output/renderers/briefing_typ.py`; Mail und Telegram zeigen damit dieselbe Art. Unbekannte Typen fallen auf die Großschreibung des Typnamens zurück. Das Datum bleibt unverändert.
+**Kopfzeile des Trip-Briefings (#3052):** Die Briefing-Art steht in der Kontosprache, z. B. „Abend 15.07.2026“ (de) bzw. „Evening 15 Jul 2026“ (en). Sie kommt aus demselben Katalog wie die Mail (`mail.kopf.typ_morning|evening|alert`) über den gemeinsamen Helfer `briefing_typ()` in `src/output/renderers/briefing_typ.py`; Mail und Telegram zeigen damit dieselbe Art. Unbekannte Typen fallen auf die Großschreibung des Typnamens zurück. Das Datum steht seit #3591 in der Kontosprache (`fmt_date_numeric` aus `src/i18n/format.py`, en „29 Oct 2026“, de „29.10.2026“) und bleibt in Ortszeit (#397). Die Warnzeile behält ihr Format (`Thu 29 Oct` / `Do 29.10.`).
 
 **Stufenwörter (#2784):** Gewitter-Stufe (z. B. „leicht" / „light"), Wind- und Regen-Adjektive folgen der Kontosprache in Fußzeile, Kurzübersicht, Segment-Tabellen des Briefings und in den Stundenzeilen des Änderungs-Alarms. Auch der Gewitterteil der Ausblick-Zeile (Stufenwort und Auslöser, z. B. „⚡medium@13 · CAPE, Lightning density“) folgt seit #3589 der Kontosprache; die frühere Ausnahme #2665 ist aufgehoben (ADR-0104 Nr. 5). Kürzel (`TH`, `VS`, `FZ`) bleiben in jeder Sprache unverändert. Der Kopf der Zeitspalte in der Segment-Tabelle ist dagegen kein Kürzel, sondern Nutzertext und folgt der Kontosprache über den Katalogschlüssel `telegram.tabelle.zeit` (Deutsch „Zt“, Englisch „Hr“; zweistellig wegen der 32-Zeichen-Tabellenbreite, #3014).
 
@@ -152,6 +153,8 @@ das Menü ist botweit und bleibt deutsch (P7 #2669, Known Limitations); die Zeil
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.17 | 2026-12-01 | Trip-Telegram (#3591): Kopfdatum in der Kontosprache (en `Morning 29 Oct 2026`, de unverändert `Morgen 29.10.2026`), weiter in Ortszeit; Warnzeile unverändert. |
+| 1.16 | 2026-11-30 | Trip-Telegram (#2799 S7a3b): Vermerk, dass Nacht-Zeile und Nacht-Untergrenze der T-Zeile keine Ampel-Marke tragen (Nachtwert ohne Stunde). Ausgabe unverändert. |
 | 1.15 | 2026-11-30 | Ausblick-Zeile (#3589): Gewitterteil (Stufenwort und Auslöser) folgt der Kontosprache, in Trip- und Orte-Telegram; Ausnahme #2665 aufgehoben. Deutsch unverändert. |
 | 1.14 | 2026-11-30 | Telegram-Prüfung des Orts-Vergleichs (#3574): Kanal-Validator prüft die Orte-Nachricht gegen das gespeicherte Preset (`kanal_validator.py --kontext vergleich`); Hinweis-Regel „ohne Wert an diesem Ort“ in §2 ergänzt. Keine Formatänderung am Renderer. |
 | 1.13 | 2026-11-29 | Änderungs-Alarm (#3556): Stundenzeilen mit Überschrift „Stunden (vorher → jetzt)“ und DE-Dezimalkomma; Kurzform-Token mit Anzeige-Rundung (Niederschlag `R4.6->5.4`). |

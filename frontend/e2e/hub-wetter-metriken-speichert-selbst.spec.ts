@@ -14,6 +14,11 @@
 //   #2375 Roundtrip Leerauswahl          → MS-6 (je kind)
 //   AC-12 übrige Einstellungen bleiben   → MS-7 (je kind; in der Spec-Zuordnung
 //                                           nicht eigens benannt, 1:1 übernommen)
+//   #3079 AC-3 Katalog verzögert, Reiter-
+//         wechsel → kein PUT                → MS-8 (je kind; Ersatz für #1373-Staging-Spec)
+//   #3079 AC-4 PUT 500 → Chip „error", keine
+//         Rücknahme, nächste Änderung trägt
+//         beide                             → MS-9 (je kind; Ersatz für #1350/#1373)
 //
 // Speicherweg je kind: der Vergleich schreibt EINEN PUT auf das Preset. Der Trip
 // schreibt die Metrik-Auswahl auf `/api/trips/{id}/weather-config` und danach den
@@ -38,7 +43,7 @@
 // Kennungen, die der Reiter liest).
 
 import { test, expect, type Locator, type Page, type Request } from '@playwright/test';
-import { HUB_KINDS, HUB_SEL, hubApiPath, seedHub, type HubKind } from './helpers';
+import { HUB_KINDS, HUB_SEL, hubApiPath, openHub, seedHub, type HubKind } from './helpers';
 import { WT, auswahlImStand, oeffneWetter } from './s3a2794-teil3.helpers';
 
 type Stand = Record<string, unknown>;
@@ -206,6 +211,17 @@ async function oeffneWetterMetriken(page: Page, kind: HubKind, id: string): Prom
 	await expect(metrik(tab)).toBeVisible({ timeout: 10_000 });
 	return tab;
 }
+
+/** Sichtbarer Reiter Wetter (ohne auf das Ende des Ladens zu warten — MS-8 hält den Katalog zurück). */
+const wetterReiter = (page: Page, kind: HubKind): Locator =>
+	page.locator(`[data-testid="${HUB_SEL[kind].panel}-wetter"]:visible`).first().getByTestId(WT.tab);
+
+/** Katalog-Abrufe des Reiters: Metrik-Katalog, beim Vergleich zusätzlich der Vergleichs-Katalog
+ *  (Matcher wie s3a2794-teil3-laden.spec.ts `istKatalog`). */
+const KATALOG_PFADE: Record<HubKind, Set<string>> = {
+	route: new Set(['/api/metrics']),
+	vergleich: new Set(['/api/metrics', '/api/compare/metrics'])
+};
 
 for (const kind of HUB_KINDS) {
 	const sel = HUB_SEL[kind];
@@ -503,6 +519,113 @@ for (const kind of HUB_KINDS) {
 				await erwarteGewaehlt(neu, false, 'nach Neuladen muss die Leerauswahl stehen');
 				await expect(neu.locator('[data-testid^="wetter-zeile-"]'), 'nach Neuladen: keine Metrik-Zeile (leere Auswahl, kein Vorlagen-Rückfall)').toHaveCount(0);
 			} finally {
+				await hub.aufraeumen();
+			}
+		});
+
+		// MS-8 (#3079 AC-3, Ersatz der #1373-Staging-Spec) — fängt: der Reiter speichert während bzw. nach
+		// der (Re-)Hydration, wenn der Katalog erst nach einem Reiterwechsel eintrifft (Lade-/Flush-Rennen).
+		test(`MS-8 (${kind}): Katalog verzögert, Wetter → Zustellung → Wetter, dann Katalog frei → Zeile sichtbar, kein PUT, Server unverändert`, async ({
+			page
+		}) => {
+			const hub = await seedHub(page.request, kind, { extra: ms.seed });
+			const istKatalog = (url: URL) => KATALOG_PFADE[kind].has(url.pathname);
+			let freigeben: () => void = () => {};
+			const tor = new Promise<void>((r) => (freigeben = r));
+			const gehalten = new Set<string>();
+			await page.route(istKatalog, async (route) => {
+				gehalten.add(new URL(route.request().url()).pathname);
+				await tor;
+				await route.continue();
+			});
+			try {
+				const vorher = await stand(page, kind, hub.id);
+				expect(ms.gewaehlt(vorher), 'Vorbedingung: die Metrik ist geseedet gewählt').toBe(true);
+				const pfad = hubApiPath(kind, hub.id);
+				const pfade = new Set([pfad, ...(ms.nebenPfad ? [ms.nebenPfad(pfad)] : [])]);
+				const puts: Request[] = [];
+				page.on('request', (r) => {
+					if (r.method() === 'PUT' && pfade.has(new URL(r.url()).pathname)) puts.push(r);
+				});
+
+				await openHub(page, kind, hub.id, { tab: 'wetter' });
+				await expect(wetterReiter(page, kind).getByTestId(WT.laden), 'Vorbedingung: der Katalog wird zurückgehalten').toBeVisible({ timeout: 15_000 });
+				await expect
+					.poll(() => [...gehalten].sort(), { timeout: 10_000, message: 'Vorbedingung: alle Katalog-Abrufe hängen am Tor' })
+					.toEqual([...KATALOG_PFADE[kind]].sort());
+
+				// WHEN: während des Wartens zu Zustellung und zurück zu Wetter
+				await page.locator(`[data-testid="${sel.reiter}-zustellung"]:visible`).click();
+				await expect(page.locator('[data-testid="zustellung-tab"]:visible').first()).toBeVisible({ timeout: 10_000 });
+				await page.locator(`[data-testid="${sel.reiter}-wetter"]:visible`).click();
+				const reiter = wetterReiter(page, kind);
+				await expect(reiter).toBeVisible({ timeout: 10_000 });
+				await expect(reiter.getByTestId(WT.laden), 'der Katalog ist beim Zurückkehren noch nicht da').toBeVisible();
+				expect(puts.length, 'während des Ladens wurde nichts gespeichert').toBe(0);
+
+				// … und der Katalog trifft ein
+				freigeben();
+				await expect(reiter.getByTestId(WT.laden)).toHaveCount(0, { timeout: 15_000 });
+				await erwarteGewaehlt(reiter, true, 'der Reiter zeigt die gespeicherte Metrik-Zeile');
+				await bleibtBei(() => puts.length, 0, 1_500, 'Laden nach Reiterwechsel darf nichts speichern (0 PUTs)');
+
+				const nachher = await stand(page, kind, hub.id);
+				expect(ms.gewaehlt(nachher), 'die gespeicherte Auswahl bleibt auf dem Server').toBe(true);
+				expect(ms.auswahlImStand(nachher), 'die Auswahl auf dem Server ist unverändert').toEqual(ms.auswahlImStand(vorher));
+			} finally {
+				freigeben();
+				await page.unroute(istKatalog).catch(() => {});
+				await hub.aufraeumen();
+			}
+		});
+
+		// MS-9 (#3079 AC-4, Ersatz der #1350/#1373-Rücksetz-Zusicherung) — fängt: Rücknahme der Eingabe bei
+		// Fehlspeichern (abgelöstes Paradigma) bzw. eine nächste Änderung, die nur ihr eigenes Delta sendet.
+		test(`MS-9 (${kind}): PUT scheitert mit 500 → Chip „error", Zeile bleibt weg, Server unverändert; nächste Änderung speichert beide`, async ({
+			page
+		}) => {
+			const hub = await seedHub(page.request, kind, { extra: ms.seed });
+			const pfad = hubApiPath(kind, hub.id);
+			// erster PUT des Speichervorgangs (Trip: weather-config, Vergleich: Preset — s. MS-5)
+			const erster = ms.nebenPfad ? ms.nebenPfad(pfad) : pfad;
+			const istErster = (url: URL) => url.pathname === erster;
+			try {
+				const { puts: gescheitert } = zaehlePuts(page, erster);
+				const objekt = zaehlePuts(page, pfad);
+				const tab = await oeffneWetterMetriken(page, kind, hub.id);
+				await erwarteGewaehlt(tab, true, 'Vorbedingung: die geseedete Metrik ist gewählt');
+				await expect(amtlich(tab), 'Vorbedingung: Amtliche Warnungen an').toBeChecked();
+				await page.route(istErster, (route) =>
+					route.request().method() === 'PUT'
+						? route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'stubbed failure' }) })
+						: route.continue()
+				);
+
+				// WHEN: Metrik per „−" entfernen, Speichern scheitert
+				await metrik(tab).click();
+				await expect(anzeige(page)).toHaveAttribute('data-state', 'error', { timeout: 10_000 });
+				expect(gescheitert.length, 'Vorbedingung: der Speichervorgang wurde gesendet').toBeGreaterThanOrEqual(1);
+				// THEN: keine Rücknahme in der Oberfläche, Server unverändert
+				await erwarteGewaehlt(tab, false, 'nach Fehlspeichern bleibt die Zeile so, wie der Nutzer sie gesetzt hat (keine Rücknahme)');
+				const nachFehler = await stand(page, kind, hub.id);
+				expect(ms.gewaehlt(nachFehler), 'der gescheiterte PUT hat den Server-Stand nicht verändert').toBe(true);
+				expect(nachFehler.official_alerts_enabled, 'Vorbedingung: zweite Änderung noch nicht gespeichert').toBe(true);
+
+				// WHEN: Störung behoben, zweite Änderung
+				await page.unroute(istErster);
+				const objektVorher = objekt.beantwortet.length;
+				await amtlich(tab).click();
+				await expect.poll(() => objekt.beantwortet.length, { timeout: 10_000 }).toBeGreaterThan(objektVorher);
+				await expect(anzeige(page)).toHaveAttribute('data-state', 'idle', { timeout: 10_000 });
+				await expect(anzeige(page)).toContainText('Gespeichert');
+
+				// THEN: der Server trägt BEIDE Änderungen (vollständiger Stand, nicht nur das Delta)
+				const s = await stand(page, kind, hub.id);
+				expect(ms.gewaehlt(s), 'die zuvor gescheiterte Abwahl ist mit der nächsten Änderung gespeichert').toBe(false);
+				expect(s.official_alerts_enabled, 'die zweite Änderung ist gespeichert').toBe(false);
+				await erwarteGewaehlt(tab, false, 'Anzeige und Server stimmen überein');
+			} finally {
+				await page.unroute(istErster).catch(() => {});
 				await hub.aufraeumen();
 			}
 		});

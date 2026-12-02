@@ -815,11 +815,17 @@ def _akzeptiert_ampel_werte(mod, metrik: str) -> bool:
 
 def _validator_drift(mod) -> set[str]:
     """Abweichung der vom Validator geprueften Ampel-Groessen von
-    ``faerbt_an("stundentabelle", …)`` (symmetrische Differenz)."""
+    ``faerbt_an("stundentabelle", …)`` (symmetrische Differenz).
+
+    #2799 S7a3b: Groessen ohne Stundenspalte (``NO_HOURLY_COLUMN_METRIC_IDS``,
+    z. B. ``temperature_night``) erscheinen nie in der Stundentabelle; sie
+    zaehlen nicht zur Soll-Menge des Validators."""
     from app.ampel import faerbt_an
+    from output.renderers.email.helpers import NO_HOURLY_COLUMN_METRIC_IDS
 
     geprueft = {m for m in _alle_metrik_ids() if _akzeptiert_ampel_werte(mod, m)}
-    return geprueft ^ {m for m in _alle_metrik_ids() if faerbt_an("stundentabelle", m)}
+    return geprueft ^ {m for m in _alle_metrik_ids() if faerbt_an("stundentabelle", m)
+                       and m not in NO_HOURLY_COLUMN_METRIC_IDS}
 
 
 def test_ac10_validator_prueft_genau_die_stundentabellen_menge():

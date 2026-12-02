@@ -36,7 +36,7 @@ from tests.helpers.katalog_verarbeitung_scan import (
 )
 
 #: Festgeschriebener Hoechststand (Regel d). Wird nur gesenkt, nie erhoeht.
-HOECHSTSTAND = 401  # #3091: -1 (_DAY_WINDOW_PILL_IDS entfernt, Tagesfenster fuer alle Pillen); #3260 S2c: -1 (_SUMMARY_KEY_TO_CATALOG_ID in compare_alert durch Katalog-Ableitung ersetzt); #2799 S7a2: -3 (narrow-Durchreicher _gelb entfernt; Validator-Ampel-Spalten von Hand, Drift-Ratsche in pytest); #3260 S1d: -2 (AMPEL_METRIC_IDS, OUTLOOK_FRIENDLY_CAPABLE im Validator-Soll); #2799 S7a1: -2 (_FALLBACK_COL_KEY_TO_METRIC_ID, AMPEL_METRIK_JE_KUERZEL aus faerbt_an abgeleitet); #3260 S1c: -1 (degrees_to_compass in compact_summary durch darstellung ersetzt); #3458: -1 (alertPreviewHelpers.ts geloescht); #2994: -1 (Handliteral AlertableMetrics in trip.go durch go:embed ersetzt); #3425: -2 (Stundenzellen-Bausteine der Vergleichsmail geteilt); #2992: -1 (RENDERER_TO_TRIP_METRIC_ID geloescht); #2988 S4: -1 (windrichtungUngueltig im Ampel-Spiegel geloescht); #3384 S4: -8 (alertMetricCatalogIds 2, weatherEmoji 6 geloescht); #3383 S1: -3; #3020 R2: -5 (BucketSectionOff 1, TablePreview 4 geloescht)
+HOECHSTSTAND = 382  # #3091: -1 (_DAY_WINDOW_PILL_IDS entfernt, Tagesfenster fuer alle Pillen); #3260 S3a: -19 (Wortskalen als Daten im Katalog: compact_summary SCHWELLE -5, VERARBEITUNG_AUSSEN -2; weather_metrics SCHWELLE -12); #3260 S2c: -1 (_SUMMARY_KEY_TO_CATALOG_ID in compare_alert durch Katalog-Ableitung ersetzt); #2799 S7a2: -3 (narrow-Durchreicher _gelb entfernt; Validator-Ampel-Spalten von Hand, Drift-Ratsche in pytest); #3260 S1d: -2 (AMPEL_METRIC_IDS, OUTLOOK_FRIENDLY_CAPABLE im Validator-Soll); #2799 S7a1: -2 (_FALLBACK_COL_KEY_TO_METRIC_ID, AMPEL_METRIK_JE_KUERZEL aus faerbt_an abgeleitet); #3260 S1c: -1 (degrees_to_compass in compact_summary durch darstellung ersetzt); #3458: -1 (alertPreviewHelpers.ts geloescht); #2994: -1 (Handliteral AlertableMetrics in trip.go durch go:embed ersetzt); #3425: -2 (Stundenzellen-Bausteine der Vergleichsmail geteilt); #2992: -1 (RENDERER_TO_TRIP_METRIC_ID geloescht); #2988 S4: -1 (windrichtungUngueltig im Ampel-Spiegel geloescht); #3384 S4: -8 (alertMetricCatalogIds 2, weatherEmoji 6 geloescht); #3383 S1: -3; #3020 R2: -5 (BucketSectionOff 1, TablePreview 4 geloescht)
 
 #: Arten ohne Fund im heutigen Bestand. Ihre Wirksamkeit belegen allein die
 #: Gegenproben unten (Go haelt heute keinen festen Messwert-Vergleich).
@@ -109,7 +109,10 @@ def test_bekannte_fundstellen_der_bestandsaufnahme_werden_erkannt(bestand):
     windworte = {f.zeile for f in bestand
                  if f.datei == "src/output/renderers/compact_summary.py" and f.art == SCHWELLE
                  and "speed >" in f.auszug}
-    assert len(windworte) == 3, f"Wind-Wortgrenzen 60/35/15 nicht alle erkannt: {windworte}"
+    # #3260 S3a: die Wind-Wortgrenzen 60/35/15 sind in die Katalog-Skala
+    # ``wind_strength`` gewandert; die Erkennung selbst prueft AC-8 der S3a
+    # (Mutation ``if speed > 35`` auf einer Kopie, tests/tdd/test_feat_3260_s3a_wortskala.py).
+    assert not windworte, f"Wind-Wortgrenzen wieder im Renderer: {windworte}"
 
 
 # ------------------------------------------------------------ AC-2/AC-3/AC-4

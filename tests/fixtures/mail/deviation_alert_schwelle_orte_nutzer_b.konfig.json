@@ -1,0 +1,18 @@
+{
+  "id": "golden-schwelle-orte-b",
+  "name": "Golden Vergleich",
+  "profil": "allgemein",
+  "schedule": "manual",
+  "location_ids": [
+    "golden-schwelle-orte-b-bozen",
+    "golden-schwelle-orte-b-meran"
+  ],
+  "display_config": {
+    "ampel": {
+      "template": "allgemein"
+    },
+    "metric_alert_levels": {
+      "wind_gust": "off"
+    }
+  }
+}

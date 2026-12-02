@@ -33,6 +33,8 @@ package handler
 // `if` drumherum — SaveUser ist im Dry-Run strukturell unerreichbar.
 import (
 	"encoding/json"
+	"errors"
+	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -49,6 +51,10 @@ const (
 	reasonLinkCodeInvalid        = "link_code_invalid"
 	reasonLinkCodeRateLimited    = "link_code_rate_limited"
 	reasonStoredReplyToAmbiguous = "stored_reply_to_ambiguous"
+	// Issue #3652 (AC-5): die Nummer ist eine bestaetigte Handynummer.
+	reasonVerifiedPhone = "verified_phone"
+	// F012: ein Konto war beim Scan unlesbar -- im Zweifel nicht lernen.
+	reasonAccountUnreadable = "account_unreadable"
 )
 
 // PostPremiumSmsLearnHandler baut den Handler mit injiziertem Store und
@@ -66,6 +72,26 @@ func PostPremiumSmsLearnHandler(s *store.Store, rl *PremiumSmsRateLimiter) http.
 		}
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.From == "" {
 			http.Error(w, "bad request", http.StatusBadRequest)
+			return
+		}
+
+		// Issue #3652 (AC-5): eine bestaetigte Handynummer wird nie gelernt,
+		// auch nicht mit gueltigem Code und auch nicht im Trockenlauf.
+		verified, err := s.IsVerifiedSmsNumber(body.From)
+		reason := reasonVerifiedPhone
+		if errors.Is(err, store.ErrAccountUnreadable) {
+			// F012: 409 statt 5xx -- der Poll-Zeiger rueckt weiter, ein kaputtes
+			// Konto haelt den Eingang nicht an. Log nur mit Kennung, ohne Nummer.
+			log.Printf("premium-sms-learn: nicht gelernt, %v", err)
+			verified, reason = true, reasonAccountUnreadable
+		} else if err != nil {
+			http.Error(w, "list users failed", http.StatusInternalServerError)
+			return
+		}
+		if verified {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusConflict)
+			json.NewEncoder(w).Encode(map[string]string{"status": "skipped", "reason": reason})
 			return
 		}
 

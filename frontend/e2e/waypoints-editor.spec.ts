@@ -14,6 +14,11 @@ import { oeffneEtappenEditor } from './helpers';
 
 const TRIP_ID = 'e2e-cockpit-test';
 
+// #2942: AC-6, AC-10 (Bestätigen/Verwerfen vorgeschlagener Wegpunkte) und AC-12
+// (Speichern-Knopf) entfernt — die Testids dafür existieren in frontend/src nicht,
+// WaypointsPanel wird von keiner Route gerendert. In AC-11 entfiel die wirkungslose
+// „nicht sichtbar"-Prüfung auf einen nie gerenderten Bestätigen-Knopf.
+
 // =============================================================================
 // AC-1: EtappenStrip zeigt StageCards für alle Etappen
 // =============================================================================
@@ -43,82 +48,10 @@ test('AC-5: MapCanvas zeigt Routenlinie mit stroke var(--g-accent)', async ({ pa
 });
 
 // =============================================================================
-// AC-6: suggested WaypointPin ist gestrichelt orange
+// AC-11: manueller Waypoint zeigt Umbenennen + Löschen
 // =============================================================================
 
-test('AC-6: WaypointPin für suggested Waypoint zeigt Bestätigen-Button', async ({ page }) => {
-	// Trip mit einem suggested Waypoint patchen
-	await page.request.put(`/api/trips/${TRIP_ID}`, {
-		data: {
-			id: TRIP_ID,
-			name: 'E2E Cockpit Test Trip',
-			stages: [
-				{
-					id: 'e2e-stage-1',
-					name: 'Gestern',
-					date: new Date(Date.now() - 86400000).toISOString().slice(0, 10),
-					waypoints: [
-						{
-							id: 'e2e-wp-suggested',
-							name: 'Vorschlag',
-							lat: 42.15,
-							lon: 9.05,
-							elevation_m: 1000,
-							suggested: true
-						}
-					]
-				}
-			]
-		}
-	});
-	await page.goto(`/trips/${TRIP_ID}#stages`);
-	await page.getByTestId('trip-detail-tab-etappen').click();
-	await oeffneEtappenEditor(page); // #3007: Etappenzeile aufklappen
-	// WaypointCard für suggested zeigt Bestätigen-Button
-	await expect(page.getByTestId('waypoint-confirm-0')).toBeVisible();
-});
-
-// =============================================================================
-// AC-10: suggested Waypoint zeigt Bestätigen + Verwerfen
-// =============================================================================
-
-test('AC-10: suggested Waypoint zeigt Bestätigen + Verwerfen Buttons', async ({ page }) => {
-	// Trip mit suggested Waypoint (Zustand aus AC-6 nutzen, oder nochmals patchen)
-	await page.request.put(`/api/trips/${TRIP_ID}`, {
-		data: {
-			id: TRIP_ID,
-			name: 'E2E Cockpit Test Trip',
-			stages: [
-				{
-					id: 'e2e-stage-1',
-					name: 'Gestern',
-					date: new Date(Date.now() - 86400000).toISOString().slice(0, 10),
-					waypoints: [
-						{
-							id: 'e2e-wp-suggested',
-							name: 'Vorschlag',
-							lat: 42.15,
-							lon: 9.05,
-							elevation_m: 1000,
-							suggested: true
-						}
-					]
-				}
-			]
-		}
-	});
-	await page.goto(`/trips/${TRIP_ID}#stages`);
-	await page.getByTestId('trip-detail-tab-etappen').click();
-	await oeffneEtappenEditor(page); // #3007: Etappenzeile aufklappen
-	await expect(page.getByTestId('waypoint-confirm-0')).toBeVisible();
-	await expect(page.getByTestId('waypoint-reject-0')).toBeVisible();
-});
-
-// =============================================================================
-// AC-11: manueller Waypoint zeigt Umbenennen + Löschen (kein Bestätigen)
-// =============================================================================
-
-test('AC-11: manueller Waypoint zeigt Umbenennen + Löschen, kein Bestätigen', async ({
+test('AC-11: manueller Waypoint zeigt Umbenennen + Löschen', async ({
 	page
 }) => {
 	// Trip zurücksetzen: Waypoint ohne suggested
@@ -149,27 +82,6 @@ test('AC-11: manueller Waypoint zeigt Umbenennen + Löschen, kein Bestätigen', 
 	await oeffneEtappenEditor(page); // #3007: Etappenzeile aufklappen
 	await expect(page.getByTestId('waypoint-rename-0')).toBeVisible();
 	await expect(page.getByTestId('waypoint-delete-0')).toBeVisible();
-	await expect(page.getByTestId('waypoint-confirm-0')).not.toBeVisible();
-});
-
-// =============================================================================
-// AC-12: Speichern-Button löst PUT /api/trips/:id aus
-// =============================================================================
-
-test('AC-12: Speichern-Button schickt PUT /api/trips/:id', async ({ page }) => {
-	await page.goto(`/trips/${TRIP_ID}#stages`);
-	await page.getByTestId('trip-detail-tab-etappen').click();
-	await oeffneEtappenEditor(page); // #3007: Etappenzeile aufklappen
-	const saveBtn = page.getByTestId('waypoints-save-btn');
-	await expect(saveBtn).toBeVisible();
-	// PUT-Request abfangen
-	const [request] = await Promise.all([
-		page.waitForRequest(
-			(req) => req.method() === 'PUT' && req.url().includes(`/api/trips/${TRIP_ID}`)
-		),
-		saveBtn.click()
-	]);
-	expect(request).toBeTruthy();
 });
 
 // =============================================================================

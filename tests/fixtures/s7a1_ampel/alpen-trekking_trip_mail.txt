@@ -4,10 +4,11 @@ E1
 20.07.2026
 12.0 km | ↑900m | ↓100m | max. 1400m
 
-E1: 15°C, gef. -3 – 13°C, Wolken 53%, starker Regen, mäßiger Wind 35 km/h, Böen bis 55 km/h ab 4:00
+E1: 15°C, gef. -3 – 13°C, Wolken 53%, leichter Regen, starker Wind 35 km/h, Böen bis 55 km/h ab 4:00
 
 ━━ Metriken-Überblick ━━
   15°C · Max 04:00
+  Nacht 15°
   gef. -3.0 – 13.0°C · Max 04:00
   Wind >30 km/h ab 04:00 · max 35 (04:00)
   Böen >35 km/h ab 04:00 · max 55 (04:00)

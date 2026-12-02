@@ -1,8 +1,8 @@
 {
- "orte_altbestand.golden.html": "d47c23cae85349d428e828f81d19cdaa798bbebcc82f0698415010a5a7b1f05b",
+ "orte_altbestand.golden.html": "baf089aa14397684966f1c35dfda675a90e5914cfc543f9178687a823def6800",
  "orte_altbestand.golden.txt": "ca3ce1a6c27ed03f9b07de3cf93a21709c7a416d3ace47c6debe6243bce555de",
- "orte_altbestand_ohne_grundauswahl.golden.html": "e54de2af26b818f4e122873e11d397e16189afb4895a1b817f025619aef931e2",
+ "orte_altbestand_ohne_grundauswahl.golden.html": "e3540b244853ec6bcb72312a147642b6df05f12bf3bb7d77c94b46c0fb7ec47a",
  "orte_altbestand_ohne_grundauswahl.golden.txt": "e76c69b8d7ca951bfce7f8e41a29a2ed344ad21bdbdaddf6d3ed2482a4051ceb",
- "trip_altbestand_golden.html": "f85a2c0610ff89b4b6570a80ac8571819c89648841daa180b23ff3cb97874528",
- "trip_altbestand_golden.txt": "63b6c06545869f2e3efb9c49e3b5a3006f7cc4ed118a8943f4b6e0e17a5aa603"
+ "trip_altbestand_golden.html": "2a8f50c02dd4c150c05e0f19cd703942ca0eb72d6db3658a01157651a318d15f",
+ "trip_altbestand_golden.txt": "467ce74509e2418b4833fc491d33f53092e3c902fed7667a99c8d9c69a998a3b"
 }

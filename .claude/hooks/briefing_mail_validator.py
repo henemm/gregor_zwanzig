@@ -1391,12 +1391,16 @@ def validate_message(
         # Lauf darf vom Renderer-Mail-Gate nie als Nachweis gewertet werden.
         # _write_validation_log() erkennt den Marker "uebersprungen" und
         # schreibt zusaetzlich skipped: true (Diagnose, kein Ersatz-Nachweis).
+        zustaendig = {"compare": "email_spec_validator.py",  # #3625: Verweis auf den Prüfer
+                      "deviation-alert": "deviation_alert_mail_validator.py"}[mail_type]
         return False, [
-            f"Keine Trip-Briefing-Mail (Typ={mail_type}) — falscher Validator, uebersprungen"
+            f"Keine Trip-Briefing-Mail (Typ={mail_type}) — falscher Validator, uebersprungen "
+            f"(zuständig: {zustaendig})"
         ]
 
     if mail_type != "trip-briefing":
-        return False, [f"Unbekannter Mail-Typ '{mail_type}' (erwartet trip-briefing/compare/deviation-alert)"]
+        return False, [f"Unbekannter Mail-Typ '{mail_type}' (erwartet trip-briefing; compare "
+                       "und deviation-alert haben eigene Prüfer)"]
 
     try:
         lang, hinweise = _ml().mail_lang(msg)

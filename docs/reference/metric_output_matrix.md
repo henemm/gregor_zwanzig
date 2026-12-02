@@ -28,6 +28,11 @@
 > stillschweigend größer wird. Ein vollständiger Abschnitt-2.1-Eintrag für alle
 > sechs Größen ist nicht Teil dieser Doku-Aktualisierung.
 
+> **Nachtrag 2026-11-30 (Issue #2799 S7a3b):** `temperature_night` hat seit der Ampel-Aktivierung
+> eine eigene Pille „Nacht“ im Tagesüberblick der Trip-Mail, nur im Abendbriefing (`report_type`
+> als Sperre in `build_metrics_summary_pills`). Die Aussage oben, Pillen zeigten für diese Größe die
+> Elterngröße, gilt für `temperature_night` damit nicht mehr. Orte-Vergleich und SMS unverändert.
+
 > **Nachtrag 2026-09-26 (Issue #2422 Scheibe S1):** Neuer Invarianten-Test
 > `tests/tdd/test_einstellung_gleich_auslieferung.py` prüft für zwei
 > Golden-Trip-JSONs alle `selectable=true`-Metriken über sechs Ausgabeformen
