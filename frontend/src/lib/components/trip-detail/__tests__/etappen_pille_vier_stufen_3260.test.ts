@@ -199,3 +199,55 @@ describe('#3260 B1 AC-7: Orange-Pille Schrift gegen Fläche >= 4,5:1', () => {
 		});
 	}
 });
+
+// ─── AC-3 / AC-6: Durchreichung im Verbund (Adversary F001/F002) ─────────────
+// Die Etappen-Risiken lädt HubOverview bzw. EditStagesPanelNew erst im `$effect`
+// (fetchStageRisk) — der läuft im SSR nie. Der F8-Hook (f8VarianteHook.mjs) lenkt
+// daher NUR den `$state`-Startwert `stageRisk` auf eine feste Karte um; Markup und
+// die Übergabe `risk={stageRisk[stage.id] …}` an TripStageRow/StageCardM bleiben
+// der unveränderte Quelltext. Geprüft wird je Etappe die Pille IN ihrer Zeile/Karte.
+
+const RISIKO_KARTE = "{ e1: 'orange', e2: 'green' }";
+const HubMitRisiko = await P.variante(td('HubOverview.svelte'), [
+	['let stageRisk: Record<string, StageRisk> = $state({});', `let stageRisk: Record<string, StageRisk> = $state(${RISIKO_KARTE});`]
+]);
+const PanelMitRisiko = await P.variante(path.join(P.KOMP, 'edit', 'EditStagesPanelNew.svelte'), [
+	['let stageRisk: Record<string, StageRisk> = $state({});', `let stageRisk: Record<string, StageRisk> = $state(${RISIKO_KARTE});`],
+	['let isMobileViewport = $state(false);', 'let isMobileViewport = $state(true);']
+]);
+
+/** Zerlegt das Markup an jedem Vorkommen des Markers in Abschnitte (einer je Etappe). */
+function abschnitte(markup: string, marker: RegExp): string[] {
+	const starts = [...markup.matchAll(marker)].map((m) => m.index!);
+	return starts.map((s, i) => markup.slice(s, starts[i + 1] ?? markup.length));
+}
+
+const ERWARTET = {
+	de: [{ tone: 'orange', text: 'Kritisch' }, { tone: 'success', text: 'OK' }, { tone: 'default', text: '—' }],
+	en: [{ tone: 'orange', text: 'Critical' }, { tone: 'success', text: 'OK' }, { tone: 'default', text: '—' }]
+};
+
+describe('#3260 B1 AC-3: HubOverview reicht das Etappen-Risiko an die Zeile durch', () => {
+	for (const lang of ['de', 'en'] as const) {
+		test(`Etappe orange → Zeile zeigt Orange-Pille (${lang}), nicht „—“`, () => {
+			locale.set(lang);
+			const markup = html(HubMitRisiko, { trip: P.tripLaufend(), metricsCatalog: P.KATALOG, nextBriefing: null });
+			const zeilen = abschnitte(markup, /data-testid="trip-stage-row-\d+"/g);
+			assert.equal(zeilen.length, 3, 'drei Etappenzeilen erwartet');
+			assert.deepEqual(zeilen.map(pille), ERWARTET[lang]);
+		});
+	}
+});
+
+describe('#3260 B1 AC-6: EditStagesPanelNew reicht das Etappen-Risiko an die Karte durch', () => {
+	for (const lang of ['de', 'en'] as const) {
+		test(`Etappe orange → Karte zeigt Orange-Pille (${lang}), nicht „—“`, () => {
+			locale.set(lang);
+			const props = { stages: structuredClone(ETAPPEN), tripId: 'gd-gr20', showSave: true, tempo: { fortbewegung: 'fuss' as const, grundtempo_kmh: 4 } };
+			const markup = html(PanelMitRisiko, props);
+			const karten = abschnitte(markup, /data-testid="stage-cardm"/g);
+			assert.equal(karten.length, 3, 'drei Etappenkarten erwartet');
+			assert.deepEqual(karten.map(pille), ERWARTET[lang]);
+		});
+	}
+});
