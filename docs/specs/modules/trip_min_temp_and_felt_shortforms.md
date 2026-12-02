@@ -8,6 +8,8 @@ version: "1.1"
 tags: [renderer, tokens, sms, telegram, compact-summary, epic-1372, issue-1410]
 ---
 
+> **Nachtrag #3091 (2026-11-30):** `collect_hiking_window_points()` ist entfernt; die Gehzeit-Fensterung ist durch das Tagesfenster abgelöst (`day_window.build_day_window_points` für Überblickswerte, `segment_window_points` für Stundenzeilen; PO-Entscheidung 2026-11-30, ADR-0035-Nachtrag, Spec `feat_3091_tagesfenster_fuer_alles.md`). Aussagen zur Gehzeit unten beschreiben den abgelösten Stand.
+
 <!-- Issue #1410 — Epic #1372, Scheibe 2 zu #1357 S4a -->
 
 # Tiefsttemperatur unterwegs + gefühlte Temperatur in den Kurzformen (Issue #1410)

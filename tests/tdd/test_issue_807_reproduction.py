@@ -79,7 +79,7 @@ def test_pills_respect_segment_window():
     THEN darf die Pille den Peak von 95 km/h NICHT enthalten.
 
     Nachzug zu Epic #1319 Scheibe A (`087f643f`, 2026-07-19): dort wechselte
-    die Boeen-Kachel ueber `_DAY_WINDOW_PILL_IDS` vom Gehzeit- auf das
+    die Boeen-Kachel vom Gehzeit- auf das
     Tagesfenster 04-19 Ortszeit. Der bisherige Fixture-Peak lag bei 02:00 UTC
     = 04:00 Ortszeit, also exakt in dessen ERSTER Stunde — die Kachel nahm ihn
     seither zu Recht auf, waehrend dieser Test auf der alten Erwartung stehen

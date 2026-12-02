@@ -1,0 +1,146 @@
+# GREEN auf Branch 7b771bb6d + F001-Test (#3378), 2026-12-02T11:31:57Z
+(node:74068) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ ohne Stempel vor dem GET gilt der Platzhalter, ein halb gelesener GET hinterlaesst nichts (0.685542ms)
+✔ mit Stempel vor dem GET gilt genau dieser wieder (0.079458ms)
+✔ Ruecklage erhoeht den Versionszaehler, spaeter Leser kann nicht ueberschreiben: mit Stempel vor dem GET (0.716416ms)
+✔ Ruecklage erhoeht den Versionszaehler, spaeter Leser kann nicht ueberschreiben: ohne Stempel vor dem GET (Platzhalter) (0.050125ms)
+(node:74069) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ AC-12 (#2988): 412 im Vergleich – Nachladen, Auflösung, dann erst Seite und Reiter
+  ✔ reihenfolge_get_aufloesung_uebernehmen_neuGeladen (435.079334ms)
+  ✔ vor_der_antwort_weder_uebernehmen_noch_neuGeladen (43.85225ms)
+  ✔ ohne_412_keine_aufloesung (1.307875ms)
+  ✔ anderer_fehler_als_412_laedt_nicht_nach (0.71875ms)
+✔ AC-12 (#2988): 412 im Vergleich – Nachladen, Auflösung, dann erst Seite und Reiter (481.507167ms)
+▶ AC-12 (#2988): Auflösung scheitert nach dem 412 – wie beim gescheiterten Nachladen
+  ✔ massstab_nachladen_scheitert (1.460125ms)
+  ✔ massstab_nachladen_bricht_im_rumpf_ab_3378 (1.5845ms)
+  ✔ aufloesung_scheitert_netzfehler_gleich_dem_massstab (1.372959ms)
+  ✔ aufloesung_scheitert_status_503_gleich_dem_massstab (1.279792ms)
+  ✔ aufloesung_scheitert_status_400_gleich_dem_massstab (1.215792ms)
+  ✔ aufloesung_scheitert_antwort_null_gleich_dem_massstab (1.442375ms)
+  ✔ aufloesung_scheitert_antwort_leer_gleich_dem_massstab (1.272042ms)
+  ✔ aufloesung_scheitert_zu_wenige_ergebnisse_gleich_dem_massstab (1.159333ms)
+  ✔ aufloesung_scheitert_ergebnis_ohne_ampel_gleich_dem_massstab (1.151959ms)
+  ✔ fehler_beim_nachladen_ersetzt_den_412_nicht_get_status (0.67975ms)
+  ✔ fehler_beim_nachladen_ersetzt_den_412_nicht_get_netzfehler (0.4895ms)
+  ✔ fehler_beim_nachladen_ersetzt_den_412_nicht_aufloesung (0.5045ms)
+✔ AC-12 (#2988): Auflösung scheitert nach dem 412 – wie beim gescheiterten Nachladen (13.863417ms)
+▶ AC-12 (#2988): im echten Reiter
+  ✔ nach_412_zeigt_der_reiter_die_fremde_ampel_und_meldet_den_konflikt (533.011209ms)
+  ✔ nach_dem_neuladen_geht_die_naechste_eingabe_auf_den_fremden_stand (13.783333ms)
+  ✔ neuGeladen_ist_synchron (191.795833ms)
+  ✔ bis_zur_antwort_bleiben_reiter_und_seite_beim_alten_stand (52.177417ms)
+  ✔ aufloesung_scheitert_reiter_behaelt_die_eingabe_und_nochmal_speichern_sendet_sie (10.825917ms)
+✔ AC-12 (#2988): im echten Reiter (801.774167ms)
+▶ AC-12 (#2988, F005): Eingabe, während der Konflikt geklärt wird
+  ✔ put_fenster_gleicher_grenzwert_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel (33.783709ms)
+  ✔ put_fenster_gleiche_vorlage_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel (34.510458ms)
+  ✔ put_fenster_gleiche_alarmstufe_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel (31.793167ms)
+  ✔ put_fenster_reiterwechsel_eingabe_der_neuen_instanz_ueberschreibt_nichts_still (41.120333ms)
+  ✔ put_fenster_anderes_feld_konflikt_bleibt_gemeldet (30.872166ms)
+  ✔ put_fenster_tippen_und_zuruecknehmen_konflikt_bleibt_gemeldet (31.366083ms)
+  ✔ put_fenster_anderes_feld_und_dasselbe_nochmal_konflikt_bleibt_gemeldet (32.759416ms)
+  ✔ put_fenster_nachlaufendes_speichern_wartet_schon_in_der_schlange (33.36075ms)
+  ✔ put_fenster_zwei_eingaben_mit_zwei_nachlaufenden_speichern (33.197291ms)
+  ✔ put_fenster_ohne_eingabe_laedt_neu (32.205541ms)
+  ✔ put_fenster_danach_nochmal_speichern_und_naechste_eingabe (31.458167ms)
+  ✔ put_fenster_danach_geht_die_naechste_eingabe_auf_den_fremden_stand (34.011041ms)
+  ✔ put_fenster_nochmal_speichern_vor_dem_nachlaufenden_sendet_alle_eingaben (31.869875ms)
+  ✔ get_fenster_gleicher_grenzwert_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel (33.180625ms)
+  ✔ get_fenster_gleiche_vorlage_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel (32.427ms)
+  ✔ get_fenster_gleiche_alarmstufe_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel (32.320292ms)
+  ✔ get_fenster_reiterwechsel_eingabe_der_neuen_instanz_ueberschreibt_nichts_still (48.930292ms)
+  ✔ get_fenster_anderes_feld_konflikt_bleibt_gemeldet (32.349875ms)
+  ✔ get_fenster_tippen_und_zuruecknehmen_konflikt_bleibt_gemeldet (31.707458ms)
+  ✔ get_fenster_anderes_feld_und_dasselbe_nochmal_konflikt_bleibt_gemeldet (31.330042ms)
+  ✔ get_fenster_nachlaufendes_speichern_wartet_schon_in_der_schlange (31.739875ms)
+  ✔ get_fenster_zwei_eingaben_mit_zwei_nachlaufenden_speichern (31.185292ms)
+  ✔ get_fenster_ohne_eingabe_laedt_neu (28.718417ms)
+  ✔ get_fenster_danach_nochmal_speichern_und_naechste_eingabe (33.347417ms)
+  ✔ get_fenster_danach_geht_die_naechste_eingabe_auf_den_fremden_stand (40.829666ms)
+  ✔ get_fenster_nochmal_speichern_vor_dem_nachlaufenden_sendet_alle_eingaben (40.454042ms)
+  ✔ aufloesung_fenster_gleicher_grenzwert_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel (32.580833ms)
+  ✔ aufloesung_fenster_gleiche_vorlage_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel (32.441125ms)
+  ✔ aufloesung_fenster_gleiche_alarmstufe_laedt_neu_und_nochmal_speichern_laesst_die_fremde_ampel (30.534625ms)
+  ✔ aufloesung_fenster_reiterwechsel_eingabe_der_neuen_instanz_ueberschreibt_nichts_still (38.640583ms)
+  ✔ aufloesung_fenster_anderes_feld_konflikt_bleibt_gemeldet (31.258625ms)
+  ✔ aufloesung_fenster_tippen_und_zuruecknehmen_konflikt_bleibt_gemeldet (31.231125ms)
+  ✔ aufloesung_fenster_anderes_feld_und_dasselbe_nochmal_konflikt_bleibt_gemeldet (31.472042ms)
+  ✔ aufloesung_fenster_nachlaufendes_speichern_wartet_schon_in_der_schlange (31.564833ms)
+  ✔ aufloesung_fenster_zwei_eingaben_mit_zwei_nachlaufenden_speichern (30.807084ms)
+  ✔ aufloesung_fenster_ohne_eingabe_laedt_neu (30.775791ms)
+  ✔ aufloesung_fenster_danach_nochmal_speichern_und_naechste_eingabe (30.89575ms)
+  ✔ aufloesung_fenster_danach_geht_die_naechste_eingabe_auf_den_fremden_stand (31.146917ms)
+  ✔ aufloesung_fenster_nochmal_speichern_vor_dem_nachlaufenden_sendet_alle_eingaben (30.58425ms)
+  ✔ eingabe_waehrend_das_speichern_auf_die_schlange_wartet_entprellt (20.400916ms)
+  ✔ eingabe_waehrend_das_speichern_auf_die_schlange_wartet_eingereiht (20.00825ms)
+  ✔ wiederholtes_nochmal_speichern_trifft_erneut_auf_fremdes_und_laedt_neu (213.317333ms)
+  ✔ nochmal_speichern_laedt_neu_auch_wenn_das_nachlaufende_speichern_anders_scheiterte (30.790458ms)
+  ✔ nochmal_speichern_eingabe_waehrend_der_wiederholung_bleibt_und_laedt_erst_danach_neu (32.299375ms)
+  ✔ ersetzte_nie_gelaufene_meldung_verhindert_das_neuladen_nicht (35.186042ms)
+  ✔ meldung_eines_anderen_vergleichs_verhindert_das_neuladen_nicht (30.44125ms)
+  ✔ zwischen_vergleich_und_uebernahme_kann_keine_eingabe_fallen (380.01225ms)
+  ✔ echter_svelte_state_ohne_eingabe (29.520667ms)
+  ✔ echter_svelte_state_neues_objekt_gleicher_inhalt (1.231541ms)
+  ✔ echter_svelte_state_mit_eingabe (1.215ms)
+✔ AC-12 (#2988, F005): Eingabe, während der Konflikt geklärt wird (2090.966125ms)
+▶ AC-12 (#2988): der Trip bleibt unberührt
+  ✔ trip_speicherer_fragt_keine_aufloesung (0.628459ms)
+✔ AC-12 (#2988): der Trip bleibt unberührt (0.656583ms)
+(node:74070) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ AC-1 (Vorbedingung): ein 412 mit bekannter tripId wird als Konflikt erkannt, nicht als generischer Fehler
+  ✔ test_doSave_412WithTripId_entersConflictState_remembersFailedSave (0.92425ms)
+✔ AC-1 (Vorbedingung): ein 412 mit bekannter tripId wird als Konflikt erkannt, nicht als generischer Fehler (1.450875ms)
+▶ AC-1: "Nochmal speichern" frischt den ETag zuerst auf und wiederholt danach denselben Speichervorgang
+  ✔ test_retryConflict_refreshesEtagThenResendsOriginalSaveFn_inOrder (69.146291ms)
+✔ AC-1: "Nochmal speichern" frischt den ETag zuerst auf und wiederholt danach denselben Speichervorgang (69.21475ms)
+▶ AC-2: gelingt der Retry, zeigt der Anzeiger wieder "Gespeichert"
+  ✔ test_retryConflict_successfulRetry_transitionsToIdleWithSavedAt (0.739417ms)
+✔ AC-2: gelingt der Retry, zeigt der Anzeiger wieder "Gespeichert" (0.796459ms)
+▶ AC-3: ein weiterer fremder Schreibvorgang zwischen Refresh und Retry darf nicht still überschrieben werden
+  ✔ test_retryConflict_freshConflictDuringRetry_returnsToConflictState_notSaved (122.703792ms)
+✔ AC-3: ein weiterer fremder Schreibvorgang zwischen Refresh und Retry darf nicht still überschrieben werden (122.868042ms)
+▶ AC-4: generische Fehler (kein 412) bekommen keinen Konflikt-Zustand
+  ✔ test_doSave_genericErrorStatus_setsErrorState_notConflict (0.111708ms)
+✔ AC-4: generische Fehler (kein 412) bekommen keinen Konflikt-Zustand (0.168459ms)
+▶ Wiedereintritts-Schutz: ein zweiter Klick während eines laufenden Retries darf nichts doppelt auslösen
+  ✔ test_retryConflict_noOpWhenStateIsNotConflict (0.053875ms)
+✔ Wiedereintritts-Schutz: ein zweiter Klick während eines laufenden Retries darf nichts doppelt auslösen (0.086084ms)
+▶ Refresh selbst schlägt fehl: kein automatischer zweiter Versuch (Known Limitation)
+  ✔ test_retryConflict_refreshFailure_fallsBackToErrorState_doesNotRetrySave (0.246583ms)
+✔ Refresh selbst schlägt fehl: kein automatischer zweiter Versuch (Known Limitation) (0.271084ms)
+▶ #3378: Rumpf-Abbruch beim Nachladen von „Nochmal speichern“ hinterlaesst den frischen Stempel nicht
+  ✔ retryConflict: 200 mit ETag, Rumpf bricht ab -> wieder der Stempel von vor dem GET, naechster Save = 412 (0.73025ms)
+✔ #3378: Rumpf-Abbruch beim Nachladen von „Nochmal speichern“ hinterlaesst den frischen Stempel nicht (0.759583ms)
+▶ #3378 (Adversary F001): Teil-Fehlschlag von „Nochmal speichern“ (GET ok, Wiederholungs-PUT scheitert)
+  ✔ retryConflict: Wiederholungs-PUT scheitert mit 500 -> Stempel von vor dem GET, naechster Save = 412 (0.318167ms)
+  ✔ retryConflict: Wiederholungs-PUT scheitert mit 412 -> Stempel von vor dem GET, naechster Save = 412 (0.253583ms)
+✔ #3378 (Adversary F001): Teil-Fehlschlag von „Nochmal speichern“ (GET ok, Wiederholungs-PUT scheitert) (0.615166ms)
+▶ AC-6: eine SaveStatus-Instanz ohne tripId verhält sich exakt wie vor dieser Scheibe
+  ✔ test_createSaveStatus_withoutTripId_412FallsBackToPlainErrorState (0.071125ms)
+  ✔ test_retryConflict_withoutTripId_isNoOp (0.036416ms)
+✔ AC-6: eine SaveStatus-Instanz ohne tripId verhält sich exakt wie vor dieser Scheibe (0.140541ms)
+▶ AC-2/AC-5 (#2276 S1): "Nochmal speichern" frischt einen Ortsvergleich mit ALT-Kennung (ohne cp--Präfix) an der richtigen Adresse auf
+  ✔ test_retryConflict_vergleich_altKennungOhnePraefix_refreshesComparePresetPath (0.238041ms)
+✔ AC-2/AC-5 (#2276 S1): "Nochmal speichern" frischt einen Ortsvergleich mit ALT-Kennung (ohne cp--Präfix) an der richtigen Adresse auf (0.257375ms)
+▶ AC-2/AC-5 (#2276 S1): dasselbe gilt für einen Ortsvergleich mit cp--Kennung
+  ✔ test_retryConflict_vergleich_cpKennung_refreshesComparePresetPath (0.198583ms)
+✔ AC-2/AC-5 (#2276 S1): dasselbe gilt für einen Ortsvergleich mit cp--Kennung (0.214833ms)
+▶ #1433: Liste statt Einzel-_lastFailed — „Nochmal speichern" fuehrt ALLE Eintraege aus
+  ✔ nach dem Konflikt von A bleibt der Zustand `conflict`, auch wenn B speichern will (0.199625ms)
+  ✔ retryConflict sendet BEIDE gescheiterten Rumpfe erneut (A und B), nicht nur den letzten (0.419833ms)
+  ✔ der Retry holt den Trip ZUERST (GET), danach laufen die Wiederholungen mit dem frischen Stempel (0.229584ms)
+  ✔ trifft der Retry erneut auf einen Konflikt, gehen die Eintraege NICHT verloren (zweiter Retry schreibt beide) (41.673166ms)
+✔ #1433: Liste statt Einzel-_lastFailed — „Nochmal speichern" fuehrt ALLE Eintraege aus (42.63925ms)
+ℹ tests 94
+ℹ suites 18
+ℹ pass 94
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3866.161417
+exit=0

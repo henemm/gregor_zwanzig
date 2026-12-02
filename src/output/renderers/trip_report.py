@@ -45,7 +45,9 @@ from app.models import (
 from app.profile import ActivityProfile
 from i18n import Lang
 from output.renderers.channel_layout import CHANNEL_LIMITS
-from output.renderers.day_window import display_end_time, resolve_configured_window
+from output.renderers.day_window import (
+    display_end_time, resolve_configured_window, segment_window_points,
+)
 import services.alert_urgency as alert_urgency
 from services.alert_channel_threshold import resolve_threshold
 from services.report_config_resolver import (
@@ -191,7 +193,8 @@ class TripReportFormatter:
         # Issue #2792 S1c-4b / #3228: EINE Aufloesung der Abo-Ampel (Mail-Zeilen + SMS).
         # #2799 S7b1a: mit Bezugshoehe (hoechster Wegpunkt der Etappe).
         _ampel = ampel_mit_bezug(resolve_ampel(_dc_uncollapsed), bezug_fuer(stage_stats))
-        seg_tables = [self._extract_hourly_rows(s, dc, ampel=_ampel) for s in segments]
+        seg_tables = self._window_rows(
+            segments, dc, ampel=_ampel, start_hour=_dw_start, end_hour=_dw_end)
 
         # Night rows (both report types — Issue #1313, gated via dc.show_night_block)
         night_rows = []
@@ -330,7 +333,8 @@ class TripReportFormatter:
                for f in dataclasses.fields(UnifiedWeatherDisplayConfig) if f.init},
             "metrics": telegram_metric_configs(_telegram_rows, _dc_uncollapsed),
         })
-        seg_tables_telegram = [self._extract_hourly_rows(s, _dc_telegram, ampel=_ampel) for s in segments]
+        seg_tables_telegram = self._window_rows(
+            segments, _dc_telegram, ampel=_ampel, start_hour=_dw_start, end_hour=_dw_end)
         # Adversary F004 (S2-Fix-Runde): dc=_dc_telegram statt dc=_dc_uncollapsed
         # -- render_telegram_bubbles() liest dc NICHT nur fuer die
         # Spalten-/Zeilenermittlung (render_for_channel(), idempotent gegen
@@ -525,9 +529,16 @@ class TripReportFormatter:
 
     def _extract_hourly_rows(
         self, seg_data: SegmentWeatherData, dc: UnifiedWeatherDisplayConfig,
-        *, ampel: dict,
+        *, ampel: dict, points: Optional[list[ForecastDataPoint]] = None,
     ) -> list[dict]:
-        """Extract hourly data points within segment time window.
+        """Extract hourly data points of one segment.
+
+        ``points`` (Issue #3091): die Stundenpunkte des Tagesfensters fuer
+        diesen Etappenteil (``day_window.segment_window_points``) -- der
+        Versandpfad uebergibt sie immer, damit die Etappentabelle dem
+        Tagesfenster folgt (ADR-0035) und nicht der Gehzeit. Nur Direktaufrufe
+        ohne Fenster-Kontext (``points=None``) filtern wie bisher auf die
+        Segmentzeit.
 
         ``ampel`` (Issue #3228): aufgeloeste Abo-Ampel fuer den Seitenkanal
         ``_wind_unerwuenscht_kmh``; Pflicht ohne Default."""
@@ -535,25 +546,42 @@ class TripReportFormatter:
         if seg_data.has_error or seg_data.timeseries is None:
             return []
 
-        start_h = seg_data.segment.start_time.hour
-        # Issue #1599: Anzeige-Ende statt Alarm-Obergrenze (Ziel-Segment).
-        end_h = display_end_time(seg_data.segment).hour
+        if points is None:
+            start_h = seg_data.segment.start_time.hour
+            # Issue #1599: Anzeige-Ende statt Alarm-Obergrenze (Ziel-Segment).
+            end_h = display_end_time(seg_data.segment).hour
+            points = []
+            for dp in seg_data.timeseries.data:
+                h = dp.ts.hour
+                # Bug #399: Mitternachts-Übergang (start_h > end_h, z. B. 23…01).
+                if (start_h <= h <= end_h) if start_h <= end_h else (h >= start_h or h <= end_h):
+                    points.append(dp)
         # Issue #3228: Fahrtpeilung einmal je Segment (Windrichtung).
         peilung = segment_peilung_deg(seg_data.segment)
         rows = []
-        for dp in seg_data.timeseries.data:
-            h = dp.ts.hour
-            # Bug #399: Mitternachts-Übergang (start_h > end_h, z. B. 23…01).
-            include = (start_h <= h <= end_h) if start_h <= end_h else (h >= start_h or h <= end_h)
-            if include:
-                row = self._dp_to_row(dp, dc)
-                # Issue #3228: Seitenkanal fuer die Windrichtungs-Ampel (km/h),
-                # nur wenn Modus != aus und ein Wert bestimmbar ist.
-                unerwuenscht = zeilen_wert_kmh(ampel, dp, peilung)
-                if unerwuenscht is not None:
-                    row["_wind_unerwuenscht_kmh"] = unerwuenscht
-                rows.append(row)
+        for dp in points:
+            row = self._dp_to_row(dp, dc)
+            # Issue #3228: Seitenkanal fuer die Windrichtungs-Ampel (km/h),
+            # nur wenn Modus != aus und ein Wert bestimmbar ist.
+            unerwuenscht = zeilen_wert_kmh(ampel, dp, peilung)
+            if unerwuenscht is not None:
+                row["_wind_unerwuenscht_kmh"] = unerwuenscht
+            rows.append(row)
         return rows
+
+    def _window_rows(
+        self, segments: list[SegmentWeatherData], dc: UnifiedWeatherDisplayConfig,
+        *, ampel: dict, start_hour: int, end_hour: int,
+    ) -> list[list[dict]]:
+        """Stundenzeilen je Etappenteil im Tagesfenster (#3091, EINE Regel:
+        ``day_window.segment_window_points``)."""
+        return [
+            self._extract_hourly_rows(
+                s, dc, ampel=ampel,
+                points=segment_window_points(segments, i, self._tz, start_hour, end_hour),
+            )
+            for i, s in enumerate(segments)
+        ]
 
     def _extract_night_rows(
         self,

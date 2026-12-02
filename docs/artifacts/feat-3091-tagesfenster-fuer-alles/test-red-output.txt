@@ -1,0 +1,62 @@
+# RED-Beleg #3091: tests/tdd/test_3091_tagesfenster_fuer_alles.py gegen den Vor-Fix-Quellstand
+# (neun betroffene src-Dateien in einer Scratchpad-Kopie auf den Stand von origin/main gesetzt, Rest unveraendert). Auszug, letzte 60 Zeilen:
+E         Use -v to get more diff
+
+tests/tdd/test_3091_tagesfenster_fuer_alles.py:210: AssertionError
+_______ test_ac12_mitternachtsetappe_erster_teil_beginnt_am_fensterstart _______
+
+    def test_ac12_mitternachtsetappe_erster_teil_beginnt_am_fensterstart():
+        """AC-12 (Runde 2, Pkt 3): Etappe 22-02, Fenster 20-03. Der ERSTE Teil
+        beginnt am Fensterstart (20, 21 vor der Etappe sind erlaubt), nicht am
+        Segmentstart 22. Mutation ``start_h = seg_start_h`` macht das rot."""
+>       from output.renderers.day_window import segment_window_points
+E       ImportError: cannot import name 'segment_window_points' from 'output.renderers.day_window' (/tmp/claude-0/-home-user-gregor-zwanzig/d716bfcb-6224-5bcd-9227-c80111202abf/scratchpad/red/src/output/renderers/day_window.py)
+
+tests/tdd/test_3091_tagesfenster_fuer_alles.py:239: ImportError
+______ test_ac12_folgeteil_beginnt_am_eigenen_start_nicht_am_fensterstart ______
+
+    def test_ac12_folgeteil_beginnt_am_eigenen_start_nicht_am_fensterstart():
+        """AC-12: Etappe aus zwei Teilen 08-10, 10-12, Standardfenster 4-19. Teil 1
+        zeigt 04-10 (Fensterstart), Teil 2 nur 10-12 (eigener Start, nicht 04)."""
+>       from output.renderers.day_window import segment_window_points
+E       ImportError: cannot import name 'segment_window_points' from 'output.renderers.day_window' (/tmp/claude-0/-home-user-gregor-zwanzig/d716bfcb-6224-5bcd-9227-c80111202abf/scratchpad/red/src/output/renderers/day_window.py)
+
+tests/tdd/test_3091_tagesfenster_fuer_alles.py:248: ImportError
+________ test_ac12_fenster_ueber_mitternacht_20_bis_10_bei_tagesetappe _________
+
+    def test_ac12_fenster_ueber_mitternacht_20_bis_10_bei_tagesetappe():
+        """AC-12: Fenster 20-10 und Etappe 08-12: nur die Stunden 00-10 (vor der
+        Ankunft und im Fenster), nie die Abendstunden 20-23 nach der Ankunft."""
+>       from output.renderers.day_window import segment_window_points
+E       ImportError: cannot import name 'segment_window_points' from 'output.renderers.day_window' (/tmp/claude-0/-home-user-gregor-zwanzig/d716bfcb-6224-5bcd-9227-c80111202abf/scratchpad/red/src/output/renderers/day_window.py)
+
+tests/tdd/test_3091_tagesfenster_fuer_alles.py:258: ImportError
+=============================== warnings summary ===============================
+../../../../../../home/user/gregor_zwanzig/.claude/worktrees/agent-a7b40626b70fb1fce/.venv/lib/python3.13/site-packages/anyio/pytest_plugin.py:14
+  /home/user/gregor_zwanzig/.claude/worktrees/agent-a7b40626b70fb1fce/.venv/lib/python3.13/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /tmp/claude-0/-home-user-gregor-zwanzig/d716bfcb-6224-5bcd-9227-c80111202abf/scratchpad/red/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_3091_tagesfenster_fuer_alles.py::test_ac1_sms_und_premium_sms_folgen_dem_tagesfenster
+FAILED tests/tdd/test_3091_tagesfenster_fuer_alles.py::test_ac2_mail_pillen_und_kurzzusammenfassung_im_fenster
+FAILED tests/tdd/test_3091_tagesfenster_fuer_alles.py::test_ac3_telegram_uebersicht_gleich_sms_und_mail
+FAILED tests/tdd/test_3091_tagesfenster_fuer_alles.py::test_ac4_etappentabellen_nur_stunden_im_fenster
+FAILED tests/tdd/test_3091_tagesfenster_fuer_alles.py::test_ac6_ausblick_folgt_dem_tagesfenster
+FAILED tests/tdd/test_3091_tagesfenster_fuer_alles.py::test_ac7_standardfenster_ohne_eigene_angabe
+FAILED tests/tdd/test_3091_tagesfenster_fuer_alles.py::test_ac8_fenster_nach_etappenende_zeigt_keine_phantomstunden
+FAILED tests/tdd/test_3091_tagesfenster_fuer_alles.py::test_ac9_fenster_endet_vor_etappenende_kappt_zeilen_und_werte
+FAILED tests/tdd/test_3091_tagesfenster_fuer_alles.py::test_ac10_fenster_vor_etappenstart_zeigt_nie_stunden_nach_ankunft
+FAILED tests/tdd/test_3091_tagesfenster_fuer_alles.py::test_ac11_kurzzusammenfassung_wolken_folgen_dem_fenster
+FAILED tests/tdd/test_3091_tagesfenster_fuer_alles.py::test_ac6b_ausblick_fenster_ende_wirkt_in_der_zeile
+FAILED tests/tdd/test_3091_tagesfenster_fuer_alles.py::test_ac12_mitternachtsetappe_erster_teil_beginnt_am_fensterstart
+FAILED tests/tdd/test_3091_tagesfenster_fuer_alles.py::test_ac12_folgeteil_beginnt_am_eigenen_start_nicht_am_fensterstart
+FAILED tests/tdd/test_3091_tagesfenster_fuer_alles.py::test_ac12_fenster_ueber_mitternacht_20_bis_10_bei_tagesetappe
+14 failed, 1 passed, 2 warnings in 2.51s

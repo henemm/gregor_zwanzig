@@ -587,6 +587,10 @@ DEVIATION_FIXTURES = {"trip": "tests/fixtures/deviation_gate/trip.json",
                       "trip-schwelle": "tests/fixtures/deviation_gate/trip_schwelle.json",
                       "vergleich-schwelle": "tests/fixtures/deviation_gate/vergleich_schwelle.json"}
 DEVIATION_VALIDATOR = ".claude/hooks/deviation_alert_mail_validator.py"
+# #3708: Fall-Praefix im Betreff -- Trip-Name (= Fixture-Name) bzw. Ortsnamen des Vergleichs.
+# Einzige Quelle fuer Sendefunktionen UND den Betreff-Filter des Pruefaufrufs.
+DEVIATION_PRAEFIX = {"trip": "GATE3626", "vergleich": "GATE3626",
+                     "trip-schwelle": "GATE3692", "vergleich-schwelle": "GATE3692"}
 _DEV_TAG = (2026, 10, 29)
 _DEV_STUNDEN = range(6, 17)
 _DEV_ALT = {"gust_kmh": {h: 30.0 + (h % 3) for h in _DEV_STUNDEN},
@@ -647,7 +651,7 @@ def send_deviation_trip_mail(settings: Settings, token: str, lang: str = "de") -
     from app.loader import load_trip_from_dict
 
     konfig = _dev_fixture("trip")
-    trip = load_trip_from_dict({**konfig, "name": f"{konfig['name']} {token}"})
+    trip = load_trip_from_dict({**konfig, "name": f"{DEVIATION_PRAEFIX['trip']} {token}"})
     alt, neu = _dev_segment(_DEV_ALT), _dev_segment(_DEV_NEU)
     changes = _dev_changes(resolve_ampel(trip), alt, neu, "1", _DEV_SPITZE)
     ns = NotificationService(settings, f"gate-3626-{token}", lang=lang)
@@ -670,7 +674,7 @@ def send_deviation_compare_mail(settings: Settings, token: str, lang: str = "de"
     neu_w = {**_DEV_NEU, "t2m_c": _DEV_ALT["t2m_c"]}
     entities, anker = [], {}
     for i, (lat, lon) in enumerate(((47.27, 11.39), (46.83, 12.77)), start=1):
-        name = f"GATE3626 {token} Ort {i}"
+        name = f"{DEVIATION_PRAEFIX['vergleich']} {token} Ort {i}"
         alt, neu = _dev_segment(alt_w), _dev_segment(neu_w)
         changes = _dev_changes(ampel, alt, neu, name, ("gust_max_kmh", "precip_sum_mm"))
         entities.append((name, [_dev_punkt(name, neu, lat, lon)], changes))
@@ -695,7 +699,8 @@ def send_deviation_trip_schwelle_mail(settings: Settings, token: str, lang: str 
     from app.loader import load_trip_from_dict
 
     konfig = _dev_fixture("trip-schwelle")
-    trip = load_trip_from_dict({**konfig, "name": f"{konfig['name']} {token}"})
+    trip = load_trip_from_dict({**konfig,
+                                "name": f"{DEVIATION_PRAEFIX['trip-schwelle']} {token}"})
     alt, neu = _dev_segment(_DEV_ALT), _dev_segment(_DEV_NEU)
     changes = _schwellen_beispiele(trip, "1")
     ns = NotificationService(settings, f"gate-3692-{token}", lang=lang)
@@ -710,7 +715,7 @@ def send_deviation_compare_schwelle_mail(settings: Settings, token: str, lang: s
     changes = _schwellen_beispiele(preset)
     entities, anker = [], {}
     for i, (lat, lon) in enumerate(((47.27, 11.39), (46.83, 12.77)), start=1):
-        name = f"GATE3692 {token} Ort {i}"
+        name = f"{DEVIATION_PRAEFIX['vergleich-schwelle']} {token} Ort {i}"
         alt, neu = _dev_segment(_DEV_ALT), _dev_segment(_DEV_NEU)
         entities.append((name, [_dev_punkt(name, neu, lat, lon)], changes))
         anker[name] = _dev_punkt(name, alt, lat, lon)
@@ -718,6 +723,17 @@ def send_deviation_compare_schwelle_mail(settings: Settings, token: str, lang: s
     result = ns.send_multi_location_deviation_alert(
         entities, {"email"}, anchor_points=anker, preset=preset, tz=VIENNA, test=True)
     return bool(result.sent and "email" in result.sent_channels)
+
+
+def deviation_betreff_filter(fall: str, token: str) -> str:
+    """#3708: Betreff-Filter, der genau die Mail dieses Falls trifft. Alle vier Mails tragen
+    denselben Token, der Pruefer nimmt die neueste passende Mail. Trip: ``[<P> <token>]`` (die
+    schliessende Klammer schliesst den Vergleich gleichen Praefixes aus); Vergleich:
+    ``<P> <token> Ort`` (Ortsnamen der Sendefunktion)."""
+    praefix = DEVIATION_PRAEFIX[fall]
+    if fall.split("-")[0] == "trip":
+        return f"[{praefix} {token}]"
+    return f"{praefix} {token} Ort"
 
 
 def deviation_pruefaufruf(fall: str, token: str, lang: str) -> str:
@@ -728,7 +744,8 @@ def deviation_pruefaufruf(fall: str, token: str, lang: str) -> str:
     kontext = fall.split("-")[0]
     return shlex.join(["uv", "run", "python3", DEVIATION_VALIDATOR,
                        "--konfig", DEVIATION_FIXTURES[fall], "--kontext", kontext,
-                       "--subject-contains", token, "--lang", lang])
+                       "--subject-contains", deviation_betreff_filter(fall, token),
+                       "--lang", lang])
 
 
 def send_deviation_mails(settings: Settings, token: str, lang: str = "de") -> bool:

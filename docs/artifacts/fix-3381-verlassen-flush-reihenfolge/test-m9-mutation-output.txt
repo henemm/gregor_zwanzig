@@ -1,0 +1,67 @@
+
+> frontend@0.0.1 test
+> node --import ./test-lib-loader.mjs --experimental-strip-types --experimental-test-module-mocks --test src/lib/__tests__/trip_barriere_direkt_3381.test.ts src/lib/__tests__/trip_verlassen_flush_barriere_3381.test.ts src/lib/components/trip-detail/__tests__/trip_wetter_zustellung_ein_controller.test.ts
+
+(node:15089) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ Barriere haelt Folgevorgang auch dann hinter langsamem Vorgaenger, wenn der Flush vorher endet (20.200333ms)
+✔ Aufraeumen der Barriere loescht keine neuere Schlange (Identitaetspruefung) (43.508458ms)
+✔ zwei Flushes hintereinander plus Folgevorgang: Reihenfolge und Aufraeumen (42.363959ms)
+(node:15090) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ erster Schreibvorgang laeuft, Flush ueberholt, zweiter Schreibvorgang folgt: alle drei stehen auf dem Server (kein 412) (138.346625ms)
+✔ Trip eines zweiten Nutzers wartet nicht auf den Flush und bleibt unberuehrt (85.269334ms)
+✔ AC-2: Flush ohne offene Schreibvorgaenge laeuft ungereiht, die Schlange ist danach leer (85.047042ms)
+✔ gescheiterter Flush (Netzfehler) blockiert die Kette nicht (84.541875ms)
+✔ F002: nach Schreibvorgang, Flush und Folgevorgang ist die Schlange aufgeraeumt; der Folgevorgang wartet auf Flush und Vorgaenger (127.429625ms)
+✔ F002b: Flush ist der letzte Vorgang nach einem laufenden Schreibvorgang: die Schlange ist danach leer (93.874875ms)
+✖ AC-1 (F-ADV1): Flush kommt beim Server an, solange der erste Schreibvorgang noch keine Antwort hat (110.117375ms)
+ℹ Error: Test "AC-1 (F-ADV1): Flush kommt beim Server an, solange der erste Schreibvorgang noch keine Antwort hat" at src/lib/__tests__/trip_verlassen_flush_barriere_3381.test.ts:105:1 generated asynchronous activity after the test ended. This activity created the error "TypeError: Failed to parse URL from /api/trips/t-1433" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+(node:15091) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ #3020 R1: Reiter Wetter, Karte und Zustellung an einem Controller
+  ✔ erst wetter, sofort danach zustellung: beide Eingaben stehen auf dem Server, ohne 412 (449.301417ms)
+  ✔ erst zustellung, sofort danach wetter: beide Eingaben stehen auf dem Server, ohne 412 (41.700042ms)
+  ✔ erst karte, sofort danach zustellung: beide Eingaben stehen auf dem Server, ohne 412 (42.359167ms)
+  ✔ erst zustellung, sofort danach karte: beide Eingaben stehen auf dem Server, ohne 412 (45.684ms)
+  ✔ erst karte, sofort danach wetter: beide Eingaben stehen auf dem Server, ohne 412 (36.541542ms)
+  ✔ erst zustellung, dann wetter, sofort Verlassen mit keepalive: beide Eingaben stehen auf dem Server (320.280416ms)
+  ✔ erst karte, dann zustellung, sofort Verlassen mit keepalive: beide Eingaben stehen auf dem Server (323.42575ms)
+  ✔ erst zustellung, dann karte, sofort Verlassen mit keepalive: beide Eingaben stehen auf dem Server (315.20175ms)
+  ✔ erst wetter (Tagesfenster), dann zustellung, sofort Verlassen mit keepalive: beide Eingaben stehen auf dem Server (281.105917ms)
+  ✔ Konflikt: Wetter und Zustellung werden abgelehnt, „Nochmal speichern“ schreibt beide, Fremdänderung bleibt (54.692958ms)
+  ✔ Konflikt: Kopf, Etappen, Alarme, Wetter und Zustellung haben je einen eigenen Eintrag, „Nochmal speichern“ schreibt alle (119.716833ms)
+  ✔ zwei Vorgänge nacheinander: der zweite trägt den Stempel der ersten Antwort (43.338334ms)
+  ✔ AC-15: wetter scheitert (500), zustellung klappt: Anzeige „Fehler“, nicht „Gespeichert“ (36.145375ms)
+  ✔ AC-15: zustellung scheitert (500), karte klappt: Anzeige „Fehler“, nicht „Gespeichert“ (34.826834ms)
+  ✔ F001: Zustellzeit binnen 700 ms zurücksetzen nimmt den Wetter-Vorgang nicht mit und sendet die Zeit nie (34.182333ms)
+  ✔ F001: Metrik abwählen und binnen 700 ms wieder wählen: die Zustellzeit kommt an, die Auswahl bleibt (34.656167ms)
+  ✔ alle drei Schreiber an einem Trip: der Trip eines zweiten Nutzers bleibt unberührt (33.832375ms)
+✔ #3020 R1: Reiter Wetter, Karte und Zustellung an einem Controller (2248.62375ms)
+ℹ tests 27
+ℹ suites 1
+ℹ pass 26
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2665.180292
+
+✖ failing tests:
+
+test at src/lib/__tests__/trip_verlassen_flush_barriere_3381.test.ts:105:1
+✖ AC-1 (F-ADV1): Flush kommt beim Server an, solange der erste Schreibvorgang noch keine Antwort hat (110.117375ms)
+  AssertionError [ERR_ASSERTION]: Flush wartet hinter dem haengenden Vorgaenger (kam nicht beim Server an)
+  
+  null !== true
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3091-tagesfenster-merge/frontend/src/lib/__tests__/trip_verlassen_flush_barriere_3381.test.ts:126:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

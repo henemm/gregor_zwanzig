@@ -176,10 +176,10 @@ def test_valid_official_alert_mail_passes():
 
 
 # ---------------------------------------------------------------------------
-# Kernfall 2: falscher Mail-Typ -> No-Op True mit Info
+# Kernfall 2: falscher Mail-Typ -> kein Bestehen (#3627, Grundsatz #1282)
 # ---------------------------------------------------------------------------
 
-def test_wrong_mail_type_is_clean_noop():
+def test_wrong_mail_type_is_no_pass():
     mod = _load_validator_module()
     msg = _build_real_official_alert_message(_render_official_alert_html())
     # X-GZ-Mail-Type auf einen anderen Typ umschreiben.
@@ -187,11 +187,15 @@ def test_wrong_mail_type_is_clean_noop():
     msg["X-GZ-Mail-Type"] = "trip-briefing"
 
     ok, errors = mod.validate_message(msg)
-    assert ok is True, (
-        f"Falscher Mail-Typ sollte No-Op sein (ok=True), aber ok={ok}, errors={errors}"
+    assert ok is False, (
+        f"Falscher Mail-Typ darf nicht bestehen (ok=False, #3627), aber ok={ok}, "
+        f"errors={errors}"
     )
     assert errors and "trip-briefing" in errors[0], (
-        f"No-Op-Info sollte den fremden Mail-Typ nennen: {errors}"
+        f"Meldung soll den fremden Mail-Typ nennen: {errors}"
+    )
+    assert "kein Bestehen" in errors[0], (
+        f"Meldung soll sagen, dass ein No-Op kein Bestehen ist: {errors}"
     )
 
 
@@ -432,6 +436,24 @@ def _write_radar_alert_log(repo: Path, *, passed: bool = True, validated_at=None
     return p
 
 
+def _write_deviation_alert_log(repo: Path, *, passed: bool = True, validated_at=None) -> Path:
+    """#3627: Abweichungs-Nachweis, den das Gate fuer Alarm-Renderer zusaetzlich verlangt."""
+    now = validated_at or datetime.now(timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
+    log_dir = repo / ".claude" / "workflows" / "_log"
+    ts = now.strftime("%Y%m%d_%H%M%S")
+    p = log_dir / f"{ts}_{_WF_NAME}_deviation_alert_validation.yaml"
+    p.write_text(
+        "validator: deviation_alert_mail_validator\n"
+        f"validated_at: '{now.isoformat()}'\n"
+        f"workflow_id: '{_WF_NAME}'\n"
+        f"passed: {str(passed).lower()}\n"
+        "error_count: 0\n"
+    )
+    return p
+
+
 def _write_workflow_state(repo: Path) -> Path:
     state = {"name": _WF_NAME, "phase": "phase6", "issue": 1197, "gates": {}}
     p = repo / ".claude" / "workflows" / f"{_WF_NAME}.json"
@@ -500,10 +522,24 @@ def test_render_py_still_requires_radar_nachweis_not_official(tmp_path):
     fresh = datetime.fromtimestamp(mtime + 2.0, tz=timezone.utc)
     _write_radar_alert_log(repo, passed=True, validated_at=fresh)
 
+    # #3627 (AC-1): Radar-Nachweis allein reicht fuer render.py nicht mehr,
+    # dieselben Renderer erzeugen auch den Abweichungs-Alarm.
+    res_radar_only = _run_gate(repo, stdin=_commit_stdin())
+    assert res_radar_only.returncode == 2, (
+        "render.py nur mit radar-Nachweis muss seit #3627 blockieren "
+        f"(Abweichungs-Nachweis fehlt). stderr={res_radar_only.stderr!r}"
+    )
+    assert "deviation_alert_mail_validator" in res_radar_only.stderr, res_radar_only.stderr
+    assert "official_alert_mail_validator.py" not in res_radar_only.stderr, (
+        f"render.py darf NICHT den official-Validator verlangen: {res_radar_only.stderr!r}"
+    )
+
+    _write_deviation_alert_log(repo, passed=True, validated_at=fresh)
+
     res2 = _run_gate(repo, stdin=_commit_stdin())
     assert res2.returncode == 0, (
-        f"render.py MIT radar-Nachweis (ohne official-Log) muss passieren. "
-        f"rc={res2.returncode} stderr={res2.stderr!r}"
+        f"render.py MIT radar- UND Abweichungs-Nachweis (ohne official-Log) muss "
+        f"passieren. rc={res2.returncode} stderr={res2.stderr!r}"
     )
 
 
