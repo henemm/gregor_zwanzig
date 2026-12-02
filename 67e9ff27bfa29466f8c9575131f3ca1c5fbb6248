@@ -1,0 +1,52 @@
+{
+  "verified_commit": "67e9ff27bfa29466f8c9575131f3ca1c5fbb6248",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/api/briefings/{id}/placements",
+      "evidence": "Kern-Test Go briefing_placements_leer_3367 (leeres Objekt, null) gegen main rot, auf Merge-Stand gruen; Lader-Vertrag pytest 2/2; Adversary VERIFIED 12/12 Mutationen. Leeres display_config laesst sich ueber den Pruefzugang nicht gezielt anlegen.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/api/briefings/{id}/placements",
+      "evidence": "Kern-Tests: fehlt, Fremdfeld, Metriken vorhanden, Orte-Abo unveraendert; Staging Reiter Wetter DE 17/17, EN 13/17 (4 rot nur fest deutsche Testtexte, #3717).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/api/briefings/{id}/placements",
+      "evidence": "Kern-Test zwei Nutzer gleiche Trip-Kennung, Trip von Nutzer B unveraendert.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Regression",
+      "status": "PASS",
+      "url": "mail",
+      "evidence": "Staging Trip-Mail echt zugestellt, briefing_mail_validator Exit 0 in de und en (GZM 021345, GZM 021346).",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-02T13:47:18.898225+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: AC-1 bis AC-3 per Kern-Tests auf Merge-Stand, Staging Trip-Mail de+en Exit 0, Reiter Wetter DE 17/17",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: AC-1 bis AC-3 per Kern-Tests auf Merge-Stand, Staging Trip-Mail de+en Exit 0, Reiter Wetter DE 17/17",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-02T13:47:18.898225+00:00"
+    }
+  }
+}
