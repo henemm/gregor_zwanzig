@@ -4,14 +4,14 @@ GR20 E1
 11.07.2026
 
 == Metriken-Ueberblick ==
-  17-18C - Max 12:00
-  gef. 11.2-12.0C - Max 12:00
+  16-18C - Max 12:00
+  gef. 10.4-12.0C - Max 12:00
   Wind max 17 km/h (12:00)
   !!! Boeen >30 km/h ab 04:00 - max 70 (08:00)
   !!! Regen ab 08:00 - 18.5 mm
   !! Gewitter mittel ab 04:00 - staerkste 04:00
-  50% bewoelkt - Max 08:00
-  ! Sonne 2.5h
+  50% bewoelkt - Max 04:00
+  Sonne 4.5h
 
 ----------------------------------------
 Erstellt: 2026-04-28 12:00 UTC

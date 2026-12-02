@@ -4,14 +4,14 @@ GR20 E3
 11.07.2026
 
 == Metrics overview ==
-  18-20C - Max 18:00
-  feels 11.8-13.2C - Max 18:00
+  16-20C - Max 18:00
+  feels 10.4-13.2C - Max 18:00
   Wind max 20 km/h (18:00)
   !! Wind gusts >30 km/h from 04:00 - max 46 (18:00)
   ! Rain from 11:00 - 2.5 mm
   no thunderstorm
-  50% cloud cover - Max 11:00
-  Sun 4.0h
+  50% cloud cover - Max 04:00
+  Sun 7.5h
 
 ----------------------------------------
 Generated: 2026-04-28 12:00 UTC

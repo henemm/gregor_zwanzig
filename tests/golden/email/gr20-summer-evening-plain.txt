@@ -3,21 +3,28 @@ GR20 - Abend-Briefing
 GR20 E3
 11.07.2026
 
-GR20 E3: 18–20°C, gef. 12–13°C, mäßiger Regen max 11:00, mäßiger Wind 20 km/h, Böen bis 46 km/h ab 18:00
+GR20 E3: 16–20°C, gef. 10–13°C, ⛅, mäßiger Regen max 11:00, mäßiger Wind 20 km/h, Böen bis 46 km/h ab 18:00
 
 ━━ Metriken-Überblick ━━
-  18–20°C · Max 18:00
-  gef. 11.8–13.2°C · Max 18:00
+  16–20°C · Max 18:00
+  gef. 10.4–13.2°C · Max 18:00
   Wind max 20 km/h (18:00)
   Böen >30 km/h ab 04:00 · max 46 (18:00)
   Regen ab 11:00 · 2.5 mm
   kein Gewitter
-  50% bewölkt · Max 11:00
-  Sonne 4.0h
+  50% bewölkt · Max 04:00
+  Sonne 7.5h
 
 ━━ Segment 1: km 0.0–0.0 | 11:00–14:00 | ↑400m → 1200m ━━
   Zeit   Temp   Feels   Wind    Gust         Rain      Thdr   SnowL   Cloud   Sun 
   -----  -----  ------  ------  -----------  --------  -----  ------  ------  ----
+  04     15.6   10.4    mäßig   stark        trocken   kein   –       ⛅       –   
+  05     15.9   10.6    mäßig   stark        trocken   kein   –       ⛅       –   
+  06     16.2   10.8    mäßig   stark        trocken   kein   –       ⛅       –   
+  07     16.5   11.0    mäßig   stark        trocken   kein   –       ⛅       –   
+  08     16.8   11.2    mäßig   stark        trocken   kein   –       ⛅       –   
+  09     17.1   11.4    mäßig   stark        trocken   kein   –       ⛅       –   
+  10     17.4   11.6    mäßig   stark        trocken   kein   –       ⛅       –   
   11     17.7   11.8    mäßig   stark        mäßig     kein   –       ⛅       –   
   12     18.0   12.0    mäßig   sehr stark   trocken   kein   –       ⛅       –   
   13     18.3   12.2    mäßig   sehr stark   trocken   kein   –       ⛅       –   

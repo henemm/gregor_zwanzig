@@ -128,7 +128,7 @@ _SELF_EXEMPT = {
     # stellt. Nachweisbarer Fang: der Test fand den toten Namen
     # `_collect_hiking_window_dps()`, der 4x in Kommentaren stand und auf
     # keine existierende Funktion zeigte (korrekt ist
-    # `collect_hiking_window_points()`).
+    # `build_day_window_points()`, seit #3091).
     # Pruefdatum: 2026-11-17 — kein weiterer nachweisbarer Fang bis dahin =>
     # Eintrag zurueckbauen (Regel-Budget, CLAUDE.md "Backlog & Nebenbefunde").
     # Spec: docs/specs/modules/feat_1848_c_waechter_gehzeit_trip_exklusiv.md
