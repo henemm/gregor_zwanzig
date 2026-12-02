@@ -4,21 +4,21 @@
 // Läuft NICHT im PR-CI, sondern nur in /e2e-verify gegen Staging:
 //   ssh henemm-pruefen spec-run playwright.3587-abnahme.staging.config.ts e2e/orte-ein-ort-3587.staging.spec.ts [--lang en]
 //
-// Konto: Prüfkonto (e2e/pruefkontoZugang.ts, GZ_PRUEFKONTO_* vor GZ_AUTH_*). Als Ort dient ein Ort des Seed-Vergleichs
-// „Münsterland“ (scripts/staging_pruefkonto_mockupdaten.py, Runbook docs/runbooks/staging_pruefkonto_seed.md); es wird
-// kein Ort angelegt. Die Kontosprache wird für den Lauf auf die Laufsprache gesetzt (RUNLANG=en bei --lang en) und am
+// Konto: Prüfkonto (e2e/pruefkontoZugang.ts, nur der Login-Teil, GZ_PRUEFKONTO_* vor GZ_AUTH_*). Kein Seed nötig: je
+// Projekt legt das beforeAll einen Wegwerf-Ort E2E-GZ-3587-<lauf>-Ort-<projekt> per POST /api/locations an; das afterAll
+// löscht ihn nach den Abos wieder (Sicherheitsnetz: alle Orte mit dem Laufmarker). Die Kontosprache wird für den Lauf auf die Laufsprache gesetzt (RUNLANG=en bei --lang en) und am
 // Ende auf den vorherigen Wert zurückgestellt. Soll-Texte kommen aus den Sprachkatalogen (vergleich.json, listen.json,
 // trip.json) der Laufsprache, damit DE und EN dieselbe Prüfung durchlaufen.
 //
 // Je Projekt (computer/handy) entsteht genau ein Orte-Abo mit dem Namensmarker E2E-GZ-3587-<lauf>-…; es wird nach dem
-// Test über die API gelöscht (afterEach), ein Sicherheitsnetz im afterAll löscht übrig gebliebene Abos desselben Laufs.
+// Test über die API gelöscht (afterEach), ein Sicherheitsnetz im afterAll löscht übrig gebliebene Abos und Orte desselben Laufs.
 
 import { test, expect, request as pwRequest, type APIRequestContext, type Cookie, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertNotProdBaseURL } from './prodUrlGuard';
-import { pruefkontoZugang, seedVergleichId } from './pruefkontoZugang.ts';
+import { pruefkontoZugang } from './pruefkontoZugang.ts';
 import { laufSprache, setzeKontosprache, type Sprache } from './kontosprache';
 
 test.describe.configure({ mode: 'serial' });
@@ -76,15 +76,14 @@ test.beforeAll(async ({}, info) => {
 	spracheVorher = profil.language === 'en' || profil.language === 'de' ? profil.language : null;
 	await setzeKontosprache(api, SPRACHE);
 
-	// Ort aus dem Seed-Vergleich, dessen Name im Konto eindeutig ist (Auswahl am Computer über den Namen).
-	const seedId = await seedVergleichId(api);
-	const seed = (await (await api.get(`/api/compare/presets/${seedId}`)).json()) as { location_ids?: string[] };
-	const orte = (await (await api.get('/api/locations')).json()) as Array<{ id: string; name: string }>;
-	const kandidat = (seed.location_ids ?? [])
-		.map((id) => orte.find((o) => o.id === id))
-		.find((o) => o && orte.filter((x) => x.name === o.name).length === 1);
-	expect(kandidat, 'Vorbedingung: Seed-Vergleich „Münsterland“ hat einen Ort mit eindeutigem Namen').toBeTruthy();
-	ort = { id: kandidat!.id, name: kandidat!.name };
+	// Eigener Wegwerf-Ort (eindeutiger Name, Auswahl am Computer über den Namen); vor dem Aufruf von /compare/new
+	// angelegt, weil der SSR-Loader die Orte-Bibliothek nur beim Seitenaufruf lädt.
+	const res = await api.post('/api/locations', {
+		data: { name: `${MARKER}Ort-${info.project.name}`, lat: 47.2692, lon: 11.4041 }
+	});
+	expect(res.ok(), `Wegwerf-Ort anlegen HTTP ${res.status()}`).toBeTruthy();
+	const neu = (await res.json()) as { id: string; name: string };
+	ort = { id: neu.id, name: neu.name };
 
 	sitzung = (await api.storageState()).cookies as Cookie[];
 });
@@ -103,12 +102,24 @@ test.afterEach(async () => {
 	for (const id of [...angelegt]) await loesche(id);
 });
 
+async function loescheOrt(id: string): Promise<void> {
+	const res = await api.delete(`/api/locations/${id}`);
+	if (!res.ok() && res.status() !== 404) console.error(`[3587-cleanup] DELETE /api/locations/${id} -> HTTP ${res.status()}`);
+}
+
 test.afterAll(async () => {
 	if (!api) return;
 	try {
 		// Sicherheitsnetz: nur Abos dieses Laufs (Marker mit Laufkennung), nie fremde Daten.
-		const liste = (await (await api.get('/api/compare/presets')).json().catch(() => [])) as Array<{ id: string; name?: string }>;
-		for (const p of Array.isArray(liste) ? liste : []) if (p.name?.startsWith(MARKER)) await loesche(p.id);
+		try {
+			const liste = (await (await api.get('/api/compare/presets')).json().catch(() => [])) as Array<{ id: string; name?: string }>;
+			for (const p of Array.isArray(liste) ? liste : []) if (p.name?.startsWith(MARKER)) await loesche(p.id);
+		} finally {
+			// Orte erst nach den Abos: der eigene Wegwerf-Ort, dazu alle Orte mit dem Laufmarker.
+			if (ort.id) await loescheOrt(ort.id);
+			const orte = (await (await api.get('/api/locations')).json().catch(() => [])) as Array<{ id: string; name?: string }>;
+			for (const o of Array.isArray(orte) ? orte : []) if (o.name?.startsWith(MARKER) && o.id !== ort.id) await loescheOrt(o.id);
+		}
 		if (spracheVorher && spracheVorher !== SPRACHE) await setzeKontosprache(api, spracheVorher);
 		await api.post('/api/auth/logout').catch(() => {});
 	} finally {
@@ -161,7 +172,7 @@ async function ortWaehlen(page: Page, mobil: boolean): Promise<void> {
 		await expect(bibliothek).toBeVisible({ timeout: 10_000 });
 		await bibliothek.getByText(ort.name, { exact: true }).click();
 	}
-	await expect(sichtbar(page, `compare-step2-picked-item-${ort.id}`), 'genau der Seed-Ort ist gewählt').toBeVisible();
+	await expect(sichtbar(page, `compare-step2-picked-item-${ort.id}`), 'genau der Wegwerf-Ort ist gewählt').toBeVisible();
 	await expect(page.locator('[data-testid^="compare-step2-picked-item-"]:visible'), 'genau ein Ort gewählt').toHaveCount(1);
 }
 
@@ -200,7 +211,7 @@ test('AC-6: englische Soll-Texte stehen so im Katalog', async () => {
 test('AC-1 bis AC-6: Orte-Abo mit genau einem Ort anlegen', async ({ page }, info) => {
 	const mobil = info.project.name === 'handy';
 	const name = `${MARKER}${info.project.name}`;
-	expect(ort.id, 'Vorbedingung: Seed-Ort ermittelt').not.toBe('');
+	expect(ort.id, 'Vorbedingung: Wegwerf-Ort angelegt').not.toBe('');
 
 	await editorOeffnen(page, mobil, name);
 	await expect(page.locator('html'), `Oberfläche in der Laufsprache ${SPRACHE}`).toHaveAttribute('lang', SPRACHE);
