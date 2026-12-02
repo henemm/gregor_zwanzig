@@ -182,6 +182,9 @@ def test_ac1_gate_blocks_alert_renderer_with_only_radar_nachweis(repo):
     assert "send_gate_test_mails.py" in meldung, (
         f"Abhilfe muss den Testmail-Weg (send_gate_test_mails.py) nennen: {meldung!r}"
     )
+    assert ".claude/hooks/deviation_alert_mail_validator.py" in meldung, (
+        f"Abhilfe muss den Aufrufpfad des Abweichungs-Pruefers nennen: {meldung!r}"
+    )
     for teil in ("--konfig", "--kontext", "--subject-contains"):
         assert teil in meldung, (
             f"Abhilfe muss den Pruefaufruf mit {teil} nennen: {meldung!r}"
@@ -236,6 +239,67 @@ def test_ac3_gate_blocks_invalid_deviation_nachweis(repo, fall, kw):
     assert "deviation_alert_mail_validator" in r.stderr, (
         f"[{fall}] Meldung muss den Abweichungs-Nachweis als Grund nennen: {r.stderr!r}"
     )
+
+
+def _deviation_log_roh(repo: Path, vat_zeile: str | None) -> Path:
+    """Bestandener Abweichungs-Nachweis des aktiven Workflows mit frei
+    waehlbarer (oder fehlender) validated_at-Zeile (Fail-safe-Pfad)."""
+    zeilen = ["validator: deviation_alert_mail_validator"]
+    if vat_zeile is not None:
+        zeilen.append(vat_zeile)
+    zeilen += [f"workflow_id: '{_WF}'", "passed: true", "error_count: 0", "errors: []"]
+    stempel = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    p = repo / ".claude" / "workflows" / "_log" / f"{stempel}_{_WF}_deviation_alert_validation.yaml"
+    p.write_text("\n".join(zeilen) + "\n")
+    return p
+
+
+@pytest.mark.parametrize(
+    "fall,vat_zeile",
+    [("ohne_validated_at", None), ("validated_at_kaputt", "validated_at: 'kaputt'")],
+)
+def test_ac3_gate_blocks_deviation_nachweis_without_valid_timestamp(repo, fall, vat_zeile):
+    """Given render.py gestaged, Radar-Nachweis gueltig, Abweichungs-Nachweis
+    bestanden und vom aktiven Workflow, aber ohne bzw. mit unlesbarem
+    validated_at / When Commit / Then Exit 2 (fail-safe) mit dem
+    Abweichungs-Nachweis als Grund (#3627 F001)."""
+    _stage(repo, _RENDER)
+    _radar_log(repo)
+    _deviation_log_roh(repo, vat_zeile)
+
+    r = _gate(repo)
+
+    assert r.returncode == 2, (
+        f"[{fall}] Abweichungs-Nachweis ohne gueltiges validated_at muss blockieren, "
+        f"bekam Exit {r.returncode}. stderr={r.stderr!r}"
+    )
+    assert "deviation_alert_mail_validator" in r.stderr, (
+        f"[{fall}] Meldung muss den Abweichungs-Nachweis nennen: {r.stderr!r}"
+    )
+
+
+def test_ac3_gate_blocks_when_newest_deviation_run_failed(repo):
+    """Given render.py gestaged, Radar-Nachweis gueltig, ein aelterer
+    bestandener und ein juengerer gescheiterter Abweichungs-Lauf (gleicher
+    Workflow, beide frischer als die Datei) / When Commit / Then Exit 2:
+    der juengste Lauf zaehlt, ein frueherer Erfolg verdeckt ihn nicht
+    (#3627 F002)."""
+    _stage(repo, _RENDER)
+    _radar_log(repo)
+    alt = _deviation_log(repo)
+    neu = _deviation_log(repo, passed=False)
+    # Reihenfolge der Laeufe eindeutig ueber die Datei-mtime festlegen.
+    jetzt = time.time()
+    os.utime(alt, (jetzt - 60, jetzt - 60))
+    os.utime(neu, (jetzt - 10, jetzt - 10))
+
+    r = _gate(repo)
+
+    assert r.returncode == 2, (
+        f"Juengster Abweichungs-Lauf gescheitert -> Gate muss blockieren, bekam "
+        f"Exit {r.returncode}. stderr={r.stderr!r}"
+    )
+    assert "deviation_alert_mail_validator" in r.stderr, r.stderr
 
 
 # --- AC-4 -------------------------------------------------------------------
