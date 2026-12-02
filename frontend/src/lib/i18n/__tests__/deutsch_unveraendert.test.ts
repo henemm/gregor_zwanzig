@@ -347,7 +347,6 @@ const NEU_IN_FOLGEPAKETEN = [
 	'bausteine.etappe.hoehe',
 	'bausteine.etappe.eta',
 	'bausteine.etappe.wegpunkt',
-	'bausteine.vergleich.orte_anzahl',
 	'bausteine.setup.fortschritt',
 	'bausteine.setup.weiter_bei',
 	'bausteine.setup.bereit',

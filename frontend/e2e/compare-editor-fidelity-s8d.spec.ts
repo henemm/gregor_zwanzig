@@ -84,7 +84,7 @@ test.describe('Issue #1256 S8d (AC-6/AC-7): mobiler Orte-Tab dense-Stack', () =>
 		// (#989) ist der .cm-desktop-Zweig auf Mobile per display:none versteckt,
 		// bleibt aber im DOM — Container-Scoping auf .cm-mobile ist deshalb
 		// weiterhin fuer die doppelt vorhandenen Elemente noetig.
-		await expect(page.locator('.cm-mobile [data-testid="compare-step2-counter"]')).toHaveText('min. 2');
+		await expect(page.locator('.cm-mobile [data-testid="compare-step2-counter"]')).toHaveText('passt'); // #3587: ein Ort genügt
 		await expect(page.locator('.cm-mobile [data-testid="compare-step2-smart-import-input"]')).toHaveCount(0);
 		await expect(page.locator('.cm-mobile [data-testid="compare-step2-library"]')).toHaveCount(0);
 
@@ -196,30 +196,28 @@ test.describe('Issue #1256 S8d (AC-16): Desktop-CTA-Fuß Orte', () => {
 		await page.setViewportSize(DESKTOP);
 	});
 
-	test('AC-16: ⊘-Hinweis bei 1 Ort, Button aktiv erst ab 2 Orten', async ({ page }) => {
+	test('AC-16: ⊘-Hinweis ohne Ort, Button aktiv ab einem Ort (#3587)', async ({ page }) => {
 		const suffix = Date.now();
 		const locA = await createLocation(page, `E2E S8d D-Ort-A ${suffix}`, 47.13, 11.13);
-		const locB = await createLocation(page, `E2E S8d D-Ort-B ${suffix}`, 47.14, 11.14);
 
 		await page.goto('/compare/new');
 		await page.waitForLoadState('networkidle');
 		await page.getByTestId('compare-editor-name').fill(`E2E S8d Desktop-Orte ${suffix}`);
 		await page.getByTestId('compare-editor-continue-orte').click();
 
-		// Ersten Ort über die Bibliothek auswählen (Desktop-Grid).
+		// Ort A über die Bibliothek auswählen (Desktop-Grid) — erst danach ist Weiter frei.
 		// Fix-Loop 2: Step2Orte wird als getrennte Instanz je in .cm-desktop UND
 		// .cm-mobile gemountet (CSS-only Switch) — compare-wizard-step-2 (der
 		// Root-Wrapper von Step2Orte.svelte) existiert daher doppelt. Bei
 		// diesem Test (DESKTOP-Viewport) ist .cm-mobile jedoch echtes
 		// display:none, daher hier auf .cm-desktop eingrenzen statt :visible.
 		await page.locator(`.cm-desktop div[data-testid="compare-wizard-step-2"]`).waitFor({ state: 'visible' });
-		await page.getByText(`E2E S8d D-Ort-A ${suffix}`).click();
 
 		// Epic #1301 F2a: der Orte-Weiter-Knopf ist ziel-benannt
 		// (compare-editor-continue-wetter-metriken) und führt zum NEUEN Wetter-Metriken-Tab.
-		// Das ⊘-Gate (disabled bis ≥2 Orte) ist unverändert.
+		// Das ⊘-Gate (disabled ohne Ort, ab einem Ort frei; #3587).
 		const continueBtn = page.getByTestId('compare-editor-continue-wetter'); // #2794 S3a
-		await expect(page.getByText('min. 2 Orte auswählen')).toBeVisible();
+		await expect(page.getByText('mind. einen Ort auswählen')).toBeVisible();
 		await expect(continueBtn).toBeDisabled();
 		// #2837 S2 (AC-11): gesperrt bleibt der Knopf `Btn accent`, abgeblendet NUR über das globale
 		// disabled-Aussehen — keine Inline-Deckkraft mehr am Knopf.
@@ -229,8 +227,8 @@ test.describe('Issue #1256 S8d (AC-16): Desktop-CTA-Fuß Orte', () => {
 		await expect(page.getByTestId('cm-desktop-footer')).toBeInViewport();
 		await expect(page.getByTestId('cm-desktop-footer').getByTestId('compare-editor-activate')).toHaveCount(1);
 
-		await page.getByText(`E2E S8d D-Ort-B ${suffix}`).click();
-		await expect(page.getByText('min. 2 Orte auswählen')).toHaveCount(0);
+		await page.getByText(`E2E S8d D-Ort-A ${suffix}`).click();
+		await expect(page.getByText('mind. einen Ort auswählen')).toHaveCount(0);
 		await expect(continueBtn).toBeEnabled();
 		await continueBtn.click();
 		await expect(page.getByTestId('compare-editor-tab-wetter')).toHaveAttribute('data-active', 'true');

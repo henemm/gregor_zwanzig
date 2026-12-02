@@ -598,10 +598,11 @@
    "beleg": "#1996"
   },
   "f10_vergleich_flaechen/anlegen_orte.de.html": {
-   "sha256": "8571e71596d6bc2c318122a828901020022889144f08938afb262075dc80bde0",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "44dfa11b3311e0a154072e399c8d34aa4acf81d3b315d6062853079f1320aa5f",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3587",
+   "notiz": "Orte-Anlegen mit einem Ort: Schritt frei, Sperrtexte „einen Ort“, Zähler passt; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
   },
   "f10_vergleich_flaechen/anlegen_orte.en.html": {
    "sha256": "19b12bd0e03b252ede7e9b7531002c0a9deb9c3853f0b7f6b75bf98fc6ea18a5",
@@ -610,10 +611,11 @@
    "beleg": "#1996"
   },
   "f10_vergleich_flaechen/anlegen_toast.de.html": {
-   "sha256": "4df48bd18a37b7d095c316cf55730588cdeec1705d481a1a7525eab44512b6c3",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "991bfe746abf258d557fa6894337adc1fbd6f55c44aa3c880ef7b2a85a55bf2e",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3587",
+   "notiz": "Orte-Anlegen mit einem Ort: Schritt frei, Sperrtexte „einen Ort“, Zähler passt; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
   },
   "f10_vergleich_flaechen/anlegen_toast.en.html": {
    "sha256": "48502642f065a1dc840c543c5a3041ffb6e2afd56d401d699ccf1f7d132d5d7c",
@@ -622,10 +624,11 @@
    "beleg": "#1996"
   },
   "f10_vergleich_flaechen/anlegen_vergleich.de.html": {
-   "sha256": "498881345b44f766e93688e0e9de4681efd5bcd62716331b23b9aa7bfb86f9dd",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "d4101a8effa1e885841ea3b52f62804be43494258475b099ac9bd31a4a5ca269",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3587",
+   "notiz": "Orte-Anlegen mit einem Ort: Schritt frei, Sperrtexte „einen Ort“, Zähler passt; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
   },
   "f10_vergleich_flaechen/anlegen_vergleich.en.html": {
    "sha256": "85fa4cc7abdb6ab9a6e9af9454a38ebc4d5e58f53a5546dbe2b95469152f7c8e",
@@ -718,10 +721,11 @@
    "beleg": "#1996"
   },
   "f10_vergleich_flaechen/orte_schritt.de.html": {
-   "sha256": "e000682e4a88ec257426489155b49f5b585ca45e6e7f3ec650c062ec51c596c5",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "da0080a9c07e11f4b31a0da3a77d8d29ad432bc3181cf81c36cab9808dcaa269",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3587",
+   "notiz": "Orte-Anlegen mit einem Ort: Schritt frei, Sperrtexte „einen Ort“, Zähler passt; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
   },
   "f10_vergleich_flaechen/orte_schritt.en.html": {
    "sha256": "775e6a5ed85a7ce80f581053bb4fb9d6bc99265914fb06743079d7d898821666",
@@ -1066,10 +1070,11 @@
    "beleg": "#1996"
   },
   "f9_trip_flaechen/funktionen.de.txt": {
-   "sha256": "09f2320cf1cee8194bc02aba38cae41232fe4800a851c8cd100da12080490487",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "6707a556615359bed3f18de37e5848f11148f02afae99d99932a9c2c6bccb5c4",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3587",
+   "notiz": "Orte-Anlegen mit einem Ort: Schritt frei, Sperrtexte „einen Ort“, Zähler passt; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
   },
   "f9_trip_flaechen/funktionen.en.txt": {
    "sha256": "d7937c23718a65b694a80658736cf7d300534f3aa0068a5f2bbc27c2fee6c11d",

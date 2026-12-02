@@ -3,7 +3,7 @@
 // Spec: docs/specs/modules/issue_680_compare_editor_slice3.md
 //
 // Epic #1273 S4c: Orte-/Idealwerte-UI lebt nur im Create-Wizard; Einstieg ab
-// /compare/new (Edit = 307-Redirect), Tabs progressiv frei (Name → ≥2 Orte → …).
+// /compare/new (Edit = 307-Redirect), Tabs progressiv frei (Name → ≥1 Ort → …).
 // BEFUND: Step3Idealwerte (compare-step3-*) wurde von #1231 durch den geteilten
 // CorridorEditor ersetzt — die Idealwerte-Tests prüfen gegen corridor-row-*.
 //
@@ -128,18 +128,18 @@ test.describe('Issue #680: Compare-Editor Slice 3 — Orte + Idealwerte', () => 
 	});
 
 	// ── AC-2: Counter Warn/OK ────────────────────────────────────────────────
-	test('AC-2: Counter zeigt "min. 2 erforderlich" unter 2 Orten', async ({ page }) => {
+	test('AC-2: Counter zeigt "passt" bei einem Ort (#3587: Untergrenze 1)', async ({ page }) => {
 		const suffix = Date.now();
 		const nameA = 'E2E-GZ-Ort-Solo-A-' + suffix;
 		await createLoc(page, nameA, 47.4, 13.0, 'Hochkönig');
 
 		await newWizard(page, 'Slice3 Counter ' + suffix);
-		// Nur EINEN Ort wählen → Counter warnt.
+		// Nur EINEN Ort wählen → Counter zeigt „passt“.
 		await pickInOrteTab(page, [nameA]);
 
 		const counter = page.locator('[data-testid="compare-step2-counter"]:visible').first();
 		await expect(counter).toBeVisible();
-		await expect(counter).toContainText('min. 2 erforderlich');
+		await expect(counter).toContainText('passt');
 	});
 
 	// ── AC-3: Bibliotheks-Grid gruppiert (Sammelgruppe "Weitere") ────────────

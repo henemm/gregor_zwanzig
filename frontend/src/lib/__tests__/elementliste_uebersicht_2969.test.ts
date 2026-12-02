@@ -167,7 +167,8 @@ const ALT_ANZAHL_3419 = ALT_ANZAHL - 24 + 46 + 2 - 8 + 32;
 // je normal/luecken) tragen jetzt i18n_key, text_en mit Pfeil und luecke false. Keine ID neu oder entfallen.
 // #3510 (28.11.): Pin nachgezogen (vorher Mockup-Hash b459c4b5…849f58). Mockup .kex/.cutn ohne nowrap/Ellipse, mit
 // Silbentrennung; Liste neu erzeugt, nur mockup_hash anders, alle Einträge byte-gleich (ALT_SHA unverändert).
-const ALT_SHA = 'd61aa2198485ffb03e7d8ce8e681edeeeaee406636de8aa806987fb0669a242f';
+// #3587 (30.11.; vorher d61aa219…69a242f): 4 Zeilen Orte-Kopf-Meta („{n} Orte · Morgen-Briefing“) zählen über listen.anzahl.orte ({count}) statt bausteine.vergleich.orte_anzahl ({anzahl}); muster und text_en geändert, keine ID neu oder entfallen, Anzahl gleich.
+const ALT_SHA = 'd5ee1ab112f7a1bc33a96886c5310deb651397fe307bb3311692803a6dd30c2f';
 // #3030 B5: Mockup-Pin nach Handyfassung der Kanal-Tabelle nachgezogen (Elemente unverändert, nur CSS).
 const MOCKUP_HASH = 'sha256:3e7346b380fda1a55012438a4af6485ad71d9145e01b153fdb4389e111093cfb';
 

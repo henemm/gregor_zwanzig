@@ -31,7 +31,7 @@ import {
 	presetChannels
 } from '../../lib/components/compare/subscriptionHelpers.ts';
 // #2652 (i18n F3): Texte aus dem Katalog in der aktuellen `locale`.
-import { tr, type MessageKey } from '../../lib/i18n/index.ts';
+import { tr, trn, type MessageKey } from '../../lib/i18n/index.ts';
 
 /** Höhen-Array (number[]) einer Etappe für ElevSparkline. Leer wenn keine Wegpunkte. */
 export function stageProfile(stage: Stage | null | undefined): number[] {
@@ -279,7 +279,7 @@ export function homeCompareTimeline(
 	const region = (preset.display_config as Record<string, unknown> | undefined)?.region as
 		| string
 		| undefined;
-	const orte = tr('bausteine.vergleich.orte_anzahl', { anzahl: preset.location_ids.length });
+	const orte = trn('listen.anzahl.orte', preset.location_ids.length);
 	const place = orte + (region ? ` · ${region}` : '');
 
 	const rows: CompareTimelineRow[] = [];

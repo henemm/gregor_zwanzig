@@ -2,7 +2,7 @@
 //
 // Vormals compareNewLogic.test.ts (Datei gelöscht, #2277 S4). Die Schwanz-Kette
 // kommt jetzt aus dem geteilten Kern shared/anlegeLockEngine.ts; das Compare-
-// Vorderteil (Name, ≥2 Orte) und der Zähler-Deckel wohnen in CompareNewEditor.svelte.
+// Vorderteil (Name, ≥1 Ort; #3587) und der Zähler-Deckel wohnen in CompareNewEditor.svelte.
 // Die Hilfsfunktionen unten bilden genau diese Komposition ab (Kern + Vorderteil);
 // die Wirkstelle selbst (echte Reiterleiste) prüft compare_new_lock_engine_wirkstelle.test.ts.
 // Issue #1743 (AC-17/AC-19): kein Schritt „Versand".
@@ -39,7 +39,7 @@ const STEPS: CompareNewTabId[] = ['vergleich', 'orte', 'wetter', 'zustellung'];
 
 function tailP(p: CompareNewProgress) {
 	return {
-		metrikenFrei: !!p.name.trim() && p.pickedCount >= 2,
+		metrikenFrei: !!p.name.trim() && p.pickedCount >= 1,
 		metrikenVisited: p.metrikenVisited,
 		zustellungVisited: p.zustellungVisited,
 	};
@@ -53,7 +53,7 @@ function unlockedTabs(p: CompareNewProgress): Set<CompareNewTabId> {
 function doneTabs(p: CompareNewProgress): Set<CompareNewTabId> {
 	const s = tailDone(TAIL, tailP(p));
 	if (p.name.trim()) s.add('vergleich');
-	if (p.pickedCount >= 2) s.add('orte');
+	if (p.pickedCount >= 1) s.add('orte');
 	return s;
 }
 function progressCount(done: Set<CompareNewTabId>): number {
@@ -93,14 +93,16 @@ describe('AC-2: unlockedTabs — progressive Freischaltung', () => {
 		assert.deepEqual([...u].sort(), ['vergleich']);
 	});
 
-	test('AC-4: genau 1 Ort schaltet "wetter" NICHT frei', () => {
+	test('AC-4: genau 1 Ort schaltet "wetter" frei, kein Ort nicht (#3587)', () => {
 		const u = unlockedTabs(progress({ name: 'X', pickedCount: 1 }));
-		assert.ok(!u.has('wetter'), '1 Ort reicht nicht (Minimum 2)');
+		assert.ok(u.has('wetter'), '1 Ort reicht (Minimum 1)');
+		const keiner = unlockedTabs(progress({ name: 'X', pickedCount: 0 }));
+		assert.ok(!keiner.has('wetter'), 'ohne Ort bleibt wetter gesperrt');
 	});
 
-	test('AC-4: 2 Orte schalten "wetter" frei, "zustellung" bleibt gesperrt', () => {
+	test('AC-4: Orte schalten "wetter" frei, "zustellung" bleibt gesperrt', () => {
 		const u = unlockedTabs(progress({ name: 'X', pickedCount: 2 }));
-		assert.ok(u.has('wetter'), 'wetter frei ab 2 Orten');
+		assert.ok(u.has('wetter'), 'wetter frei ab einem Ort');
 		assert.ok(!u.has('zustellung'), 'zustellung noch gesperrt (Wetter nicht besucht)');
 	});
 
@@ -129,17 +131,18 @@ describe('AC-2: unlockedTabs — progressive Freischaltung', () => {
 // ── doneTabs ──────────────────────────────────────────────────────────────────
 
 describe('doneTabs — Done-Zustand nach Spec-Tabelle', () => {
-	test('Name → vergleich done; ≥2 Orte → orte done', () => {
+	test('Name → vergleich done; ≥1 Ort → orte done', () => {
 		const d = doneTabs(progress({ name: 'X', pickedCount: 2 }));
 		assert.ok(d.has('vergleich'));
 		assert.ok(d.has('orte'));
 		assert.ok(!d.has('wetter'), 'wetter erst nach Besuch done');
 	});
 
-	test('1 Ort → orte NICHT done', () => {
+	test('1 Ort → orte done, kein Ort → NICHT done (#3587)', () => {
 		const d = doneTabs(progress({ name: 'X', pickedCount: 1 }));
 		assert.ok(d.has('vergleich'));
-		assert.ok(!d.has('orte'), '1 Ort zählt nicht als erledigt');
+		assert.ok(d.has('orte'), '1 Ort zählt als erledigt');
+		assert.ok(!doneTabs(progress({ name: 'X', pickedCount: 0 })).has('orte'), 'ohne Ort nicht erledigt');
 	});
 
 	test('visited-Flags markieren die jeweiligen Tabs als done', () => {
