@@ -113,8 +113,8 @@ describe('AC-2 Liste und Hub-Kopf', () => {
 			locale.set(lang);
 			const kopf = renderKomponente(HubKopf, {
 				context: 'vergleich',
-				// Elternteil wie die Hub-Seite ihn setzt: Katalogtext von listen.vergleiche.titel
-				parent: { label: trFor(lang, 'listen.vergleiche.titel' as never), href: '/compare' },
+				// Elternteil wie die Hub-Seite (compare/[id]) ihn setzt: Katalogtext von aktionen.kopf.eltern_orte
+				parent: { label: trFor(lang, 'aktionen.kopf.eltern_orte' as never), href: '/compare' },
 				crumb: 'Dolomiten Süd',
 				sendLabel: 'x',
 				onSend: () => {},
