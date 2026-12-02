@@ -28,6 +28,8 @@ Fixtures (einzige Soll-Quelle für Sende- und Prüferseite): ``tests/fixtures/de
     ``location_ids``).
 ``--lang en`` außerhalb Staging-Herkunft: Exit 3 vor jedem Versand (Herkunftssperre #2813).
 Standardlauf ohne ``--only`` sendet keinen Abweichungs-Alarm.
+#3692 (Paket #3691, AC-11): danach je eine Schwellen-Mail Trip und Vergleich (Soll-Quelle
+    ``trip_schwelle.json``/``vergleich_schwelle.json``); die Ampel-Mails bleiben die ersten zwei.
 Doku: ``/e2e-verify`` mit Abschnitt „Abweichungs-Alarm“, ``mail_validators.md`` §6 nennt beide Sendewege.
 """
 # ruff: noqa: F811
@@ -51,6 +53,7 @@ ROOT = Path(__file__).resolve().parents[2]
 NAME = "deviation_alert_mail_validator"
 FIX_DIR = ROOT / "tests" / "fixtures" / "deviation_gate"
 FIX = {"trip": FIX_DIR / "trip.json", "vergleich": FIX_DIR / "vergleich.json"}
+FIX_SCHWELLE = {"trip": FIX_DIR / "trip_schwelle.json", "vergleich": FIX_DIR / "vergleich_schwelle.json"}
 E2E_VERIFY = ROOT / ".claude" / "commands" / "e2e-verify.md"
 MAIL_VALIDATORS = ROOT / "docs" / "reference" / "mail_validators.md"
 
@@ -114,7 +117,8 @@ def test_fixtures_existieren_als_soll_quelle(kontext):
 @pytest.mark.parametrize("lang,empfaenger", [("de", BASIS), ("en", SUB_EN)])
 def test_ac7_only_deviation_sendet_trip_und_vergleich_mit_token(draht, capsys, lang, empfaenger):
     mails, token, out = _lauf_deviation(draht, capsys, lang)
-    assert len(mails) == 2, f"je ein Trip- und Vergleichs-Alarm erwartet, eingeliefert: {len(mails)}"
+    # Ampel-Paar (trip, vergleich) zuerst; die genaue Gesamtzahl inkl. Schwellen-Mails prüft AC-11 (#3692).
+    assert len(mails) >= 2, f"je ein Trip- und Vergleichs-Alarm erwartet, eingeliefert: {len(mails)}"
     for an, roh in mails:
         msg = email.message_from_string(roh)
         assert an == [empfaenger] and msg["To"] == empfaenger
@@ -123,8 +127,8 @@ def test_ac7_only_deviation_sendet_trip_und_vergleich_mit_token(draht, capsys, l
         betreff = str(email.header.make_header(email.header.decode_header(msg["Subject"])))
         assert token in betreff, betreff
     aufrufe = _pruefaufrufe(out)
-    assert len(aufrufe) == 2, out
-    for argv, kontext in zip(aufrufe, ("trip", "vergleich")):
+    assert len(aufrufe) == len(mails), out
+    for argv, kontext in zip(aufrufe[:2], ("trip", "vergleich")):
         assert _wert(argv, "--kontext") == kontext
         assert _absolut(_wert(argv, "--konfig")) == FIX[kontext].resolve()
         assert _wert(argv, "--subject-contains") == token
@@ -133,32 +137,39 @@ def test_ac7_only_deviation_sendet_trip_und_vergleich_mit_token(draht, capsys, l
 
 
 # --------------------------------------------------------------------------- AC-7 Exit
-def _ablehnender_draht(monkeypatch, draht, ablehnen):
-    """Mail-Senke wie ``draht``, die Mails mit ``ablehnen(betreff)`` dauerhaft abweist (554)."""
+def _ablehnender_draht(monkeypatch, draht, ablehnen) -> list:
+    """Mail-Senke wie ``draht``, die Mails mit ``ablehnen(betreff)`` dauerhaft abweist (554).
+    Rückgabe: Liste der abgewiesenen Betreffe (füllt sich beim Lauf)."""
     import smtplib
 
     from output.channels import email as email_module
 
     echt = email_module.smtplib.SMTP
+    abgewiesen: list[str] = []
 
     class _Smtp(echt):
         def sendmail(self, from_addr, to_addrs, msg):
             kopf = email.message_from_string(msg)["Subject"]
-            if ablehnen(str(email.header.make_header(email.header.decode_header(kopf)))):
+            betreff = str(email.header.make_header(email.header.decode_header(kopf)))
+            if ablehnen(betreff):
+                abgewiesen.append(betreff)
                 raise smtplib.SMTPDataError(554, b"abgelehnt (Testsenke)")
             return super().sendmail(from_addr, to_addrs, msg)
 
     monkeypatch.setattr(email_module.smtplib, "SMTP", _Smtp)
+    return abgewiesen
 
 
 @pytest.mark.parametrize("scheitert", ["trip", "vergleich"])
 def test_ac7_gescheiterter_versand_ergibt_exit_1(monkeypatch, draht, capsys, scheitert):
     ist_vergleich = lambda betreff: "Ort 1" in betreff  # noqa: E731 - Vergleich nennt die Orte
-    _ablehnender_draht(monkeypatch, draht, ist_vergleich if scheitert == "vergleich"
-                       else (lambda betreff: not ist_vergleich(betreff)))
+    abgewiesen = _ablehnender_draht(monkeypatch, draht, ist_vergleich if scheitert == "vergleich"
+                                    else (lambda betreff: not ist_vergleich(betreff)))
     code = _skript().main(["--only", "deviation", "--lang", "de"])
     out = capsys.readouterr().out
-    assert len(draht) == 1, f"die andere Mail muss durchgehen: {out}"
+    versuche = len(re.findall(r"Abweichungs-Alarm \S+ gesendet: ", out))
+    assert abgewiesen and draht, f"eine Mail scheitert, die andere(n) gehen durch: {out}"
+    assert len(draht) + len(abgewiesen) == versuche, f"die anderen Mails müssen durchgehen: {out}"
     assert re.search(rf"Abweichungs-Alarm {scheitert} gesendet: False", out), out
     assert code == 1, "gescheiterter Versand darf das Gate nicht grün melden"
 
@@ -187,7 +198,7 @@ def test_ac8_standardlauf_sendet_keinen_abweichungs_alarm(draht, capsys):
 def test_ac9_gate_mail_besteht_den_echten_pruefer(draht, capsys, tmp_path, lang):
     mails, _token, out = _lauf_deviation(draht, capsys, lang)
     aufrufe = _pruefaufrufe(out)
-    assert len(mails) == 2 and len(aufrufe) == 2, out
+    assert len(mails) >= 2 and len(aufrufe) == len(mails), out
     for (_an, roh), argv in zip(mails, aufrufe):
         konfig = _absolut(_wert(argv, "--konfig"))
         lauf, _ = validator_lauf(tmp_path, NAME, roh.encode(), *_mit_konfig(argv, konfig))
@@ -223,8 +234,13 @@ def _verfaelschte_kopie(tmp_path: Path, quelle: Path) -> Path:
 def test_ac9_gegenprobe_verfaelschte_einstellung_exit_1(draht, capsys, tmp_path, lang):
     mails, _token, out = _lauf_deviation(draht, capsys, lang)
     aufrufe = _pruefaufrufe(out)
-    assert len(mails) == 2 and len(aufrufe) == 2, out
-    for (_an, roh), argv in zip(mails, aufrufe):
+    assert len(mails) >= 2 and len(aufrufe) == len(mails), out
+    # 'Alarm ab' wirkt nur auf Ampel-Ereignisse: Gegenprobe an den Ampel-Mails (Soll FIX);
+    # die Schwellen-Mails haben ihre eigene Gegenprobe in AC-11.
+    ampel = [(m, a) for m, a in zip(mails, aufrufe) if _absolut(_wert(a, "--konfig")) in
+             {FIX["trip"].resolve(), FIX["vergleich"].resolve()}]
+    assert len(ampel) == 2, out
+    for (_an, roh), argv in ampel:
         falsch = _verfaelschte_kopie(tmp_path, _absolut(_wert(argv, "--konfig")))
         lauf, _ = validator_lauf(tmp_path, NAME, roh.encode(), *_mit_konfig(argv, falsch))
         assert lauf.returncode == 1, f"{_wert(argv, '--kontext')}: {lauf.stdout}{lauf.stderr}"
@@ -258,3 +274,129 @@ def test_ac10_mail_validators_ordnet_deviation_alert_beiden_sendewegen_zu():
     assert "deviation-alert" in teil
     assert "--typ deviation" in teil, "Staging-Werkzeug als Sendeweg fehlt"
     assert "--only deviation" in teil, "Gate-Skript als Sendeweg fehlt"
+
+
+# --------------------------------------------------------------------------- AC-11 (#3691/#3692)
+# Spec: docs/specs/modules/fix_3691_deviation_pruefer_schwellen_aufbau.md (AC-11).
+# Schnittstelle (GREEN baut genau diese): ``--only deviation`` sendet GENAU vier Mails in dieser
+# Reihenfolge -- Trip-Ampel, Vergleich-Ampel, Trip-Schwelle, Vergleich-Schwelle -- und gibt je
+# Mail einen Prüfaufruf aus; die Schwellen-Aufrufe nennen ``trip_schwelle.json`` bzw.
+# ``vergleich_schwelle.json`` als ``--konfig``. Die Schwellen-Ereignisse tragen keine Ampel-Art;
+# |neu - alt| = 1,2 x Schwelle wie der Test-Alarm (#3441, Böen-Regel 50 -> Änderung 60 km/h).
+# Eingefrorene Kopie des S1-Prüfers vor #3691 (nur Ampel-Aufbau); Herkunft: Commit 42836e571,
+# ``.claude/hooks/deviation_alert_mail_validator.py``. Als Datei abgelegt statt per ``git show``:
+# CI checkt flach aus (der Commit fehlt dort), und eine umgeschriebene Historie bräche sonst.
+PRUEFER_AMPEL_ONLY = FIX_DIR / "deviation_alert_mail_validator_ampel_only.py.txt"
+_FARBPAAR = re.compile(r"\b(grün|gelb|orange|rot|green|yellow|red) → (grün|gelb|orange|rot|green|"
+                       r"yellow|orange|red)\b")
+_KARTE = {"de": ("Wo & wann", "Änderung 60 km/h", "Alarm-Schwelle 50 km/h"),
+          "en": ("Where & when", "Change 60 km/h", "alert threshold 50 km/h")}
+_MEHRFACH = {"de": ("Änderung", "Schwelle"), "en": ("Change", "Threshold")}
+
+
+def _text(roh: str) -> str:
+    msg = email.message_from_string(roh)
+    return next(p.get_payload(decode=True).decode(p.get_content_charset() or "utf-8")
+                for p in msg.walk() if p.get_content_type() == "text/plain")
+
+
+def _schwellen_lauf(draht, capsys, lang):
+    mails, token, out = _lauf_deviation(draht, capsys, lang)
+    aufrufe = _pruefaufrufe(out)
+    assert len(mails) == 4, f"Ampel- UND Schwellen-Mail je Trip und Vergleich erwartet, eingeliefert: {len(mails)}"
+    assert len(aufrufe) == 4, out
+    soll = [("trip", FIX["trip"]), ("vergleich", FIX["vergleich"]),
+            ("trip", FIX_SCHWELLE["trip"]), ("vergleich", FIX_SCHWELLE["vergleich"])]
+    for argv, (kontext, fixture) in zip(aufrufe, soll):
+        assert _wert(argv, "--kontext") == kontext, argv
+        assert _absolut(_wert(argv, "--konfig")) == fixture.resolve(), argv
+        assert _wert(argv, "--subject-contains") == token and _wert(argv, "--lang") == lang
+    return mails, aufrufe
+
+
+@pytest.mark.parametrize("kontext", ["trip", "vergleich"])
+def test_ac11_schwellen_fixture_existiert_als_soll_quelle(kontext):
+    daten = json.loads(FIX_SCHWELLE[kontext].read_text(encoding="utf-8"))
+    if kontext == "trip":
+        assert isinstance(daten.get("stages"), list) and daten["stages"]
+        assert [r["metric"] for r in daten["alert_rules"] if r["enabled"]] == ["wind_gust"]
+    else:
+        assert daten["location_ids"] and daten["display_config"]["metric_alert_levels"]
+
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+def test_ac11_schwellen_mails_bestehen_den_erweiterten_pruefer(draht, capsys, tmp_path, lang):
+    mails, aufrufe = _schwellen_lauf(draht, capsys, lang)
+    for i, ((_an, roh), argv) in enumerate(zip(mails, aufrufe)):
+        if i >= 2:  # Schwellen-Mails: Aufbau Schwelle, kein Ampel-Farbpaar
+            text = _text(roh)
+            assert not _FARBPAAR.search(text), f"Schwellen-Mail trägt ein Ampel-Farbpaar:\n{text}"
+            muss = _KARTE[lang] if _wert(argv, "--kontext") == "trip" else _MEHRFACH[lang]
+            for teil in muss:
+                assert teil in text, f"{teil!r} fehlt in der Schwellen-Mail ({lang}):\n{text}"
+        konfig = _absolut(_wert(argv, "--konfig"))
+        lauf, _ = validator_lauf(tmp_path, NAME, roh.encode(), *_mit_konfig(argv, konfig))
+        assert lauf.returncode == 0, f"Mail {i + 1}: {lauf.stdout}{lauf.stderr}"
+        assert "E2E bestanden" in lauf.stdout
+
+
+def _schwellen_aus(quelle: Path, tmp_path: Path) -> Path:
+    """Gegenprobe an der Fixture-KOPIE: keine Schwellen-Metrik der Mail ist alarmfähig
+    (Trip: Böen-Regel aus und eine aktive Regel für eine andere Metrik, damit der Böen-Rückfall
+    nicht greift; Vergleich: Böen und Gewitter auf 'off')."""
+    daten = json.loads(quelle.read_text(encoding="utf-8"))
+    if "alert_rules" in daten:
+        for r in daten["alert_rules"]:
+            r["enabled"] = False
+        daten["alert_rules"].append({"id": "r-precip", "kind": "absolute",
+                                     "metric": "precipitation_sum", "threshold": 5, "unit": "mm",
+                                     "severity": "warning", "enabled": True, "channels": ["email"]})
+    else:
+        levels = daten["display_config"]["metric_alert_levels"]
+        for k in ("wind_gust", "thunder_level"):
+            levels[k] = "off"
+    ziel = tmp_path / f"aus_{quelle.name}"
+    ziel.write_text(json.dumps(daten, ensure_ascii=False), encoding="utf-8")
+    return ziel
+
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+def test_ac11_gegenprobe_schwellen_metrik_nicht_alarmfaehig_exit_1(draht, capsys, tmp_path, lang):
+    mails, aufrufe = _schwellen_lauf(draht, capsys, lang)
+    for (_an, roh), argv in list(zip(mails, aufrufe))[2:]:
+        falsch = _schwellen_aus(_absolut(_wert(argv, "--konfig")), tmp_path)
+        lauf, _ = validator_lauf(tmp_path, NAME, roh.encode(), *_mit_konfig(argv, falsch))
+        assert lauf.returncode == 1, f"{_wert(argv, '--kontext')}: {lauf.stdout}{lauf.stderr}"
+
+
+def _ampel_only_pruefer(tmp_path: Path) -> Path:
+    """Hook-Kopie wie ``validator_lauf``, der Prüfer darin auf den Ampel-only-Stand vor #3691
+    zurückverfälscht (Schwellen-Weiche aus). Quelle: eingefrorene Fixture."""
+    import shutil
+    import subprocess
+
+    basis = tmp_path / "ampel_only"
+    kopie = basis / "repo"
+    (kopie / ".claude").mkdir(parents=True)
+    shutil.copytree(ROOT / ".claude" / "hooks", kopie / ".claude" / "hooks",
+                    ignore=shutil.ignore_patterns("__pycache__"))
+    (kopie / "src").symlink_to(ROOT / "src")
+    subprocess.run(["git", "init", "-q", str(kopie)], check=True)
+    alt = PRUEFER_AMPEL_ONLY.read_text(encoding="utf-8")
+    ziel = kopie / ".claude" / "hooks" / f"{NAME}.py"
+    assert "_deviation_schwelle" not in alt, "Vorbedingung: Stand vor der Schwellen-Weiche"
+    ziel.write_text(alt, encoding="utf-8")
+    return basis
+
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+def test_ac11_gegenprobe_schwellen_weiche_aus_macht_kern_test_rot(draht, capsys, tmp_path, lang):
+    """Mit dem Ampel-only-Prüfer bestehen die Ampel-Mails weiter, jede Schwellen-Mail scheitert:
+    der Kern-Test bleibt also nicht grün, während die Staging-Mail den Schwellen-Zweig zeigt."""
+    mails, aufrufe = _schwellen_lauf(draht, capsys, lang)
+    basis = _ampel_only_pruefer(tmp_path)
+    for i, ((_an, roh), argv) in enumerate(zip(mails, aufrufe)):
+        konfig = _absolut(_wert(argv, "--konfig"))
+        lauf, _ = validator_lauf(basis, NAME, roh.encode(), *_mit_konfig(argv, konfig))
+        erwartet = 0 if i < 2 else 1
+        assert lauf.returncode == erwartet, f"Mail {i + 1} mit Ampel-only-Prüfer: {lauf.stdout}{lauf.stderr}"

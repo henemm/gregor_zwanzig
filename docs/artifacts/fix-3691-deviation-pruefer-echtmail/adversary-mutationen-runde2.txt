@@ -1,0 +1,80 @@
+M1 Urteil soll >= -> >: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac3_grenzfall_delta_gleich_schwell'] | restore_cmp=ok
+M1b Urteil Wort-Pruefung aus: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac3_urteil_gegen_delta_und_schwell'] | restore_cmp=ok
+M17 Markierung-Pruefung aus: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac3_urteil_gegen_delta_und_schwell'] | restore_cmp=ok
+M2 Pfeil: Richtung immer ok: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac2_pfeil_gegen_richtung_alt_neu[e'] | restore_cmp=ok
+M33 Pfeil unter-Form nicht geprueft: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_f007_pfeil_in_unter_form_vertausch'] | restore_cmp=ok
+M2b Pfeil gleich->'→' Zweig: gleich = ↑: UNBEMERKT | [] | restore_cmp=ok
+M3 Betrag aus: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac4_betrag_ist_nicht_neu_minus_alt'] | restore_cmp=ok
+M19 Betrag-Toleranz x10: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac4_betrag_ist_nicht_neu_minus_alt'] | restore_cmp=ok
+M19b Betrag Schritt-Stellen nur Delta: UNBEMERKT | [] | restore_cmp=ok
+M4 Einheit aus: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac4_einheit_passt_nicht_zur_metrik'] | restore_cmp=ok
+M4b Einheit am alten Wert nicht: UNBEMERKT | [] | restore_cmp=ok
+M4c Einheit Einzel-Kopf nicht: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac4_einheit_passt_nicht_zur_metrik'] | restore_cmp=ok
+M4d Gewitter-Abstand Stufe->leer: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_echte_schwellen_mail_besteht[d'] | restore_cmp=ok
+M5 Ort Trip erlaubt (M16): GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_f003_orts_praefix_in_trip_mehrfach'] | restore_cmp=ok
+M28 Ort in Vergleich nie geprueft: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac4_orts_praefix_ist_kein_ort_des_'] | restore_cmp=ok
+M6 Alarm Trip: Regeln ignoriert: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac5_trip_metrik_ohne_aktive_regel_'] | restore_cmp=ok
+M7a Rueckfall nur-Boeen entfernt: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_f002_rueckfall_nicht_boeen_mit_sch'] | restore_cmp=ok
+M7b Rueckfall Schwelle 50 entfernt: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_f002_rueckfall_boeen_mit_falscher_'] | restore_cmp=ok
+M7c Rueckfall enabled-Filter weg: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_echte_schwellen_mail_besteht[d'] | restore_cmp=ok
+M13 Vergleich off ignoriert: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac5_vergleich_metrik_abgeschaltet_'] | restore_cmp=ok
+M13b Vergleich fehlender Level != standard: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_echte_schwellen_mail_besteht[d'] | restore_cmp=ok
+M14 Vergleich active_metrics ignoriert: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_f005_vergleich_active_metrics_ohne'] | restore_cmp=ok
+M14b active_metrics dict-Form ignoriert: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_f005_vergleich_active_metrics_ohne'] | restore_cmp=ok
+M9a Pflichtzeile Wo entfernt: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac5_einzel_karte_ohne_pflichtzeile'] | restore_cmp=ok
+M9b Pflichtzeile Aenderung entfernt: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac5_einzel_karte_ohne_pflichtzeile'] | restore_cmp=ok
+M9c Urteilswort unbekannt nicht gemeldet: UNBEMERKT | [] | restore_cmp=ok
+M8a Zaehl ueber: != -> >: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_f001_ueber_schwelle_zu_wenig_je_te'] | restore_cmp=ok
+M8a2 Zaehl ueber: != -> <: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_f001_ueber_schwelle_unter_form_zae'] | restore_cmp=ok
+M8c Zaehl Werte: != -> >: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_f006_werte_ueber_alarm_schwelle_ge'] | restore_cmp=ok
+M8c2 Zaehl Werte: != -> <: UNBEMERKT | [] | restore_cmp=ok
+M8d Zaehl Werte-Regex entfernt: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_f006_werte_ueber_alarm_schwelle_ge'] | restore_cmp=ok
+M8e Zaehl ueber-Regex entfernt: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_f001_ueber_schwelle_zu_wenig_je_te'] | restore_cmp=ok
+M23 Zaehl Text-Teil nicht: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_f001_ueber_schwelle_zu_wenig_je_te'] | restore_cmp=ok
+M24 Zaehl Betreff nicht: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_f001_ueber_schwelle_zu_wenig_im_be'] | restore_cmp=ok
+M23b Zaehl HTML nicht: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_f001_ueber_schwelle_zu_wenig_je_te'] | restore_cmp=ok
+M8f ueber(): urteil True -> nicht None: UNBEMERKT | [] | restore_cmp=ok
+M8g ueber(): ignoriert schwelle-Flag (Ampel zaehlt): GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_echte_schwellen_mail_besteht[d'] | restore_cmp=ok
+M8h _WERTE_ZAHL Lookbehind weg: UNBEMERKT | [] | restore_cmp=ok
+M8i _WERTE_ZAHL en-Zweig entfernt: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_f006_werte_ueber_alarm_schwelle_ge'] | restore_cmp=ok
+M8j _UEBER_ZAHL en-Zweig entfernt: UNBEMERKT | [] | restore_cmp=ok
+M22 Kernpruefung 8 entfernt: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_f001_ueber_schwelle_zu_wenig_je_te'] | restore_cmp=ok
+M22b Kernpr.8 auch bei reinen Ampel-Mails: GEFANGEN | ['tests/tdd/test_deviation_alert_mail_validator.py::test_f001_ueber_schwelle_zaehlt_hoechstens_'] | restore_cmp=ok
+M22c n_alle = len(text) statt html: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_echte_schwellen_mail_besteht[d'] | restore_cmp=ok
+M22d n_alle = nur Schwellen-Ereignisse: UNBEMERKT | [] | restore_cmp=ok
+M22e n_ueber zaehlt Text statt HTML: UNBEMERKT | [] | restore_cmp=ok
+M20 Struktur im Schwellen-Zweig weg: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_f004_stundenzeilen_nicht_aufsteige'] | restore_cmp=ok
+M21 Kern HTML=Text im Schwellen-Zweig weg: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_f004_nur_html_verfaelscht_html_und'] | restore_cmp=ok
+M21b Kern ohne Karte: SKIP (Treffer 0)
+M21c Kern ohne rechts: SKIP (Treffer 0)
+M10 Weiche aus (Schwellen-Zweig): GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_echte_schwellen_mail_besteht[d'] | restore_cmp=ok
+M27 orte aus Stand-Zeile weg: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_f007_ort_nur_aus_der_stand_zeile_i'] | restore_cmp=ok
+M27b orte aus Betreff weg: UNBEMERKT | [] | restore_cmp=ok
+M27c orte: TEST nicht ausgenommen: UNBEMERKT | [] | restore_cmp=ok
+M27d orte V: leere Menge: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_echte_schwellen_mail_besteht[d'] | restore_cmp=ok
+M29 Einzel: len(teile)!=2 weg: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac7_kopfzeile_ohne_bekanntes_muste'] | restore_cmp=ok
+M30 Mehrfach: ort-Zweig weg: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_echte_schwellen_mail_besteht[d'] | restore_cmp=ok
+M11b unbekanntes Muster verschluckt (_karten_muster): GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_echte_schwellen_mail_besteht[d'] | restore_cmp=ok
+M31 Delta/Schwelle in Mehrfach Reihenfolge egal: UNBEMERKT | [] | restore_cmp=ok
+M32 anhaengen: Doppelzeile erlaubt: UNBEMERKT | [] | restore_cmp=ok
+M35 Urteil komplett aus: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac3_urteil_gegen_delta_und_schwell'] | restore_cmp=ok
+M36 pruefe(): Karte nicht geprueft: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac3_urteil_gegen_delta_und_schwell'] | restore_cmp=ok
+M37 pruefe(): _alarm nicht: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac5_trip_metrik_ohne_aktive_regel_'] | restore_cmp=ok
+M38 pruefe(): _einheit nicht: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac4_einheit_passt_nicht_zur_metrik'] | restore_cmp=ok
+M39 fmt EN/DE vertauscht: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac4_betrag_ist_nicht_neu_minus_alt'] | restore_cmp=ok
+M40 zahl: Tausend/Komma vertauscht: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_echte_schwellen_mail_besteht[d'] | restore_cmp=ok
+M21b Kern ohne Karte: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_f004_nur_html_verfaelscht_html_und'] | restore_cmp=ok
+M21c Kern ohne rechts: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_f004_nur_html_verfaelscht_html_und'] | restore_cmp=ok
+M21d Kern ohne Stundenzeilen: UNBEMERKT | [] | restore_cmp=ok
+N1 S1 Obergrenze _ANZAHL_TEIL > -> >= n: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_echte_schwellen_mail_besteht[d'] | restore_cmp=ok
+N2 S1 Obergrenze _ANZAHL_TEIL entfernt: GEFANGEN | ['tests/tdd/test_deviation_alert_mail_validator.py::test_f001_ueber_schwelle_zaehlt_hoechstens_'] | restore_cmp=ok
+N3 S1 _ANZAHL_ALLE != -> >: GEFANGEN | ['tests/tdd/test_deviation_alert_mail_validator.py::test_f001_kopfzaehlung_englisch'] | restore_cmp=ok
+N4 S1 Zaehlung Text-n: len(text)->len(html): UNBEMERKT | [] | restore_cmp=ok
+N5 n_alle = len(HTML) -1: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_echte_schwellen_mail_besteht[d'] | restore_cmp=ok
+N6 Weiche Kernpr.8 nur Text statt HTML: UNBEMERKT | [] | restore_cmp=ok
+N7 Weiche Kernpr.8 nur wenn ALLE Schwelle: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_f001_mischmail_ampel_zaehlt_nicht_'] | restore_cmp=ok
+N8 _WERTE_ZAHL de-Zweig entfernt: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_f006_werte_ueber_alarm_schwelle_ge'] | restore_cmp=ok
+N9 _UEBER_ZAHL de-Zweig entfernt: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_f001_ueber_schwelle_zu_wenig_je_te'] | restore_cmp=ok
+N10 Einheit: Einzel 'einzel' immer False: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_echte_schwellen_mail_besteht[d'] | restore_cmp=ok
+N11 _ort: Vergleich ohne Ort -> Fehler entfernt: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac4_orts_praefix_ist_kein_ort_des_'] | restore_cmp=ok
+N12 urteil Einzel: Delta>=Schwelle Grenze via mark: GEFANGEN | ['tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_echte_schwellen_mail_besteht[d'] | restore_cmp=ok

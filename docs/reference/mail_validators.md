@@ -1088,7 +1088,48 @@ uv run python3 .claude/hooks/deviation_alert_mail_validator.py --konfig <trip-od
   2. **Gate-Skript** `uv run python3 scripts/send_gate_test_mails.py --only deviation [--lang en]`:
      synthetischer Trip- und Vergleichs-Alarm aus `tests/fixtures/deviation_gate/*.json` (Soll für
      Sende- und Prüferseite); druckt Token und fertige Prüfaufrufe mit `--konfig <fixture>`.
-     Nicht im Standardlauf ohne `--only`.
+     Nicht im Standardlauf ohne `--only`. Seit #3692 vier Mails in fester Reihenfolge:
+     Trip-Ampel, Vergleich-Ampel, Trip-Schwelle, Vergleich-Schwelle (Statuszeilen
+     `Abweichungs-Alarm trip|vergleich|trip-schwelle|vergleich-schwelle gesendet: …`). Die
+     Schwellen-Mails tragen Ereignisse wie der Test-Alarm (#3441, `|neu − alt| = 1,2 × Schwelle`,
+     ohne Ampel-Art) aus `trip_schwelle.json` (`alert_rules`: Böen 50 → Einzel-Karte) bzw.
+     `vergleich_schwelle.json` (`metric_alert_levels`: Böen und Gewitter, zwei Orte); so wird der
+     Kern-Test rot, wenn der Prüfer den Schwellen-Aufbau der Staging-Mail nicht mehr kennt.
+
+### Schwellen-Zweig (seit #3691, Paket #3692)
+
+Spec: `docs/specs/modules/fix_3691_deviation_pruefer_schwellen_aufbau.md`. Der Test-Alarm und
+Regeln mit Schwelle erzeugen **Schwellen-Ereignisse** (Änderung gegen Alarm-Schwelle, ohne
+Ampel-Art). Parser und Kernprüfungen stehen in `.claude/hooks/_deviation_schwelle.py`; der Prüfer
+entscheidet **je Ereignis**: trifft die Kopfzeile ein Schwellen-Muster, gilt der Schwellen-Zweig,
+sonst wie bisher der Ampel-Zweig. Eine Kopfzeile, die keines der beiden trifft, bleibt
+„Kopfzeile ohne bekannte Metrik“ (kein stiller Rückfall). Eine **Mischmail** aus Ampel- und
+Schwellen-Ereignissen ist erlaubt; jedes Ereignis wird nach seinem Zweig geprüft.
+
+- **Formen:** Einzel-Karte (genau ein Ereignis) mit drei Pflichtzeilen `Böen · km/h` /
+  `40 km/h ↑ 100 km/h`, `Änderung 60 km/h` / `über Alarm-Schwelle 50 km/h ✗` (über = ✗,
+  unter = ✓) und `Wo & wann` / `…` (EN `Change`, `alert threshold`, `Where & when`);
+  Mehrfach über Schwelle `[Ort · ]Label[ · wo] · Änderung Δ · Schwelle S` / `alt ↑|↓ neu
+  [Einheit] über` (EN `Change`, `Threshold`, `above`); Mehrfach unter Schwelle
+  `[Ort · ]Label[ · wo] · unter Schwelle` / `alt → neu [Einheit]` (EN `below threshold`).
+  Text-Teil: `Kopf: Wert`, getrennt am ersten `: `.
+- **Kernprüfungen:** Pfeil passt zur Richtung alt → neu (unter Schwelle: `→`); Δ = |neu − alt|;
+  Urteil über genau dann, wenn Δ ≥ Schwelle (Seitenwort und ✓/✗); Einheit je Metrik (Gewitter
+  Stufenwörter, Δ/Schwelle in `Stufe(n)`/`level(s)`; im Mehrfach-Aufbau km/h, mm usw. nur am
+  neuen Wert, in der Einzel-Karte an jedem Wert); Orts-Präfix nur im Vergleich und nur ein Ort
+  aus Betreff/Stand-Zeile der Mail (die Einstellung trägt nur `location_ids`); Einzel-Karte
+  vollständig; „N über Schwelle“ zählt genau die Schwellen-Ereignisse mit Urteil über (Ampel
+  zählt nicht); in einer Mail mit Schwellen-Ereignissen nennt „N Werte über der Alarm-Schwelle“
+  („N values above the alert threshold“) genau die Zahl aller Ereignisse (auch unter Schwelle),
+  in einer reinen Ampel-Mail bleibt sie eine Obergrenze (S1).
+- **Alarmfähigkeit:** Trip: Metrik in einer aktiven Regel `alert_rules`; ohne aktive Regel ist
+  nur Böen erlaubt (Rückfall-Schwelle 50). Vergleich: Metrik in `metric_alert_levels` nicht
+  `off` (fehlende Einträge gelten als `standard`) und, falls `active_metrics` gesetzt ist, dort
+  gewählt.
+- **T6:** Wortlaute DE/EN, Einheiten, Stufenwörter, Regel-Zuordnung und Rückfall stehen von Hand
+  in `_deviation_schwelle.py`, kein Import aus `src/`.
+- **Grenze:** Schwellen-Ereignisse werden auf Form, Pfeil, Betrag, Urteil, Einheit und Alarmfähigkeit
+  geprüft, nicht auf die absoluten Wetterwerte. Der Prüfer liest nur die E-Mail.
 
 **Nur bei Exit 0** darfst du „E2E bestanden" für diesen Mailtyp sagen.
 

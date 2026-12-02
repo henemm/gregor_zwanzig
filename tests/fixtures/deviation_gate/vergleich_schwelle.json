@@ -1,0 +1,23 @@
+{
+  "id": "gate-3692-vergleich-schwelle",
+  "name": "GATE3692 Vergleich",
+  "profil": "allgemein",
+  "schedule": "manual",
+  "location_ids": [
+    "gate-3692-ort-1",
+    "gate-3692-ort-2"
+  ],
+  "display_config": {
+    "ampel": {
+      "template": "allgemein"
+    },
+    "metric_alert_levels": {
+      "wind_gust": "standard",
+      "thunder_level": "standard"
+    },
+    "active_metrics": [
+      "gust_max_kmh",
+      "thunder_level_max"
+    ]
+  }
+}
