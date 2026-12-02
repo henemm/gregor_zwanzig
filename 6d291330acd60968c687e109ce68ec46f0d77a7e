@@ -1,0 +1,61 @@
+{
+  "verified_commit": "6d291330acd60968c687e109ce68ec46f0d77a7e",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/trips/<id> Reiter Wetter + Zustellung",
+      "evidence": "Verlassen-Flush startet sofort, Folgevorgaenge warten und uebernehmen den Stempel: Fake-Server-Tests 27/27 gruen in CI (frontend-test) auf 6d291330a; gegen main-Code rot (Kernszenario wetter->zustellung->Verlassen). Millisekunden-Rennen im Browser nicht deterministisch nachstellbar.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "Flush ohne offene Schreibvorgaenge ungereiht: Test + Mutation M11 rot.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/trips, /compare Kopf-Region",
+      "evidence": "Staging 6d291330a: hub-kopf-region-zwei-nutzer-3438 DE 7/7 gruen (Speichern + Neuladen, zweiter Nutzer sieht/aendert nichts). EN 3/4: route-Faelle gruen, vergleich-desktop scheitert nur an fest deutscher Test-Erwartung 'Orte' statt 'Locations' (Produkt korrekt uebersetzt), Nebenbefund #3715.",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-02T11:21:28.167857+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Verlassen-Flush: Fake-Server-Tests in CI gruen, Staging-Speichern Reiter Wetter mit zwei Nutzern DE gruen, EN nur Testtext-Befund 3715",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Verlassen-Flush: Fake-Server-Tests in CI gruen, Staging-Speichern Reiter Wetter mit zwei Nutzern DE gruen, EN nur Testtext-Befund 3715",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-02T11:21:28.167857+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
