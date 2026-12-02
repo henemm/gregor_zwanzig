@@ -1,0 +1,68 @@
+{
+  "verified_commit": "bc8449a60329797472e76568420debf14af72380",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/api/trips",
+      "evidence": "spec-run de+en: neuer Trip ohne Warn-Angaben -> official_alerts_enabled=true, official_warnings.enabled=true",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/trips/<id> Reiter Wetter",
+      "evidence": "spec-run de+en: Schalter wetter-warnungen aria-checked=true",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/api/compare/presets",
+      "evidence": "spec-run de+en: neues Orts-Briefing (manual) -> beide Felder true",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "/api/trips,/api/locations,/api/compare/presets",
+      "evidence": "alle DELETE 204, GET danach 404; Aufraeum-Kontrolle Reste [] (4 passed je Sprache)",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-02T20:29:04.193382+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: #2935: Staging-Spec amtliche-warnungen-neuanlage-2935 DE und EN je 4 passed, AC-1 bis AC-4 gemessen",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: #2935: Staging-Spec amtliche-warnungen-neuanlage-2935 DE und EN je 4 passed, AC-1 bis AC-4 gemessen",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-02T20:29:04.193382+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
