@@ -18,6 +18,9 @@ _DAILY_PREMIUM_SMS_LIMIT = {"free": 0, "standard": 0, "premium": 15}
 # haben ein EIGENES Tageskontingent und verbrauchen nie das Alarm-Kontingent
 # (vorher: Antwort-Grenze = Grundlimit + 3 auf demselben Zaehler).
 _DAILY_PREMIUM_SMS_REPLY_LIMIT = {"free": 0, "standard": 0, "premium": 15}
+# Issue #3652 (PO-Entscheidung 2026-12-01): Antworten auf Befehle per normaler
+# SMS, eigener Zaehler `sms_reply`, getrennt von Briefing/Alarm.
+_DAILY_SMS_REPLY_LIMIT = {"free": 0, "standard": 10, "premium": 15}
 _KNOWN_TIERS = ("free", "standard", "premium")
 
 
@@ -82,6 +85,11 @@ def daily_premium_sms_reply_limit(user_id: str) -> int:
     """ADR-0116: Tageskontingent fuer Antworten auf eingehende Premium-SMS-
     Befehle je Tier, getrennt vom Alarm-/Briefing-Kontingent."""
     return _DAILY_PREMIUM_SMS_REPLY_LIMIT.get(_tier(user_id), 0)
+
+
+def daily_sms_reply_limit(user_id: str) -> int:
+    """Issue #3652: Tageskontingent fuer Befehlsantworten per normaler SMS."""
+    return _DAILY_SMS_REPLY_LIMIT.get(_tier(user_id), 0)
 
 
 def sms_allowed(user_id: str) -> bool:

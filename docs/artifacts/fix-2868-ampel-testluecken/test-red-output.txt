@@ -1,0 +1,359 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.6.0
+rootdir: /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/sparkling-waddling-newt
+configfile: pyproject.toml
+plugins: socket-0.8.0, xdist-3.8.0, timeout-2.4.0, anyio-4.14.2
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+collected 38 items
+
+tests/tdd/test_2868_ampel_testluecken.py ...FF.FFFFFFF                   [ 34%]
+tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py .......... [ 60%]
+............FF.                                                          [100%]
+
+=================================== FAILURES ===================================
+______________________ test_ac3_stufe_anstieg_ist_sprung _______________________
+
+    def test_ac3_stufe_anstieg_ist_sprung():
+        """AC-3 GIVEN Stufen-Feld mit Sprung-Schwelle 1, Rang orange gleich und
+        im Alarmbereich / WHEN die Stufe von 1 auf 2 steigt / THEN „sprung"."""
+        from services.ampel_alarm import _art
+    
+>       assert _art(_feld("stufe"), 2, (1.0, 2), (2.0, 2)) == "sprung"
+E       AssertionError: assert None == 'sprung'
+E        +  where None = <function _art at 0x10c212480>(AmpelFeld(catalog_id='thunder', field='thunder_level_max', seite='stufe', aktivierung=None, sprung=1.0, puffer=0.0), 2, (1.0, 2), (2.0, 2))
+E        +    where AmpelFeld(catalog_id='thunder', field='thunder_level_max', seite='stufe', aktivierung=None, sprung=1.0, puffer=0.0) = _feld('stufe')
+
+tests/tdd/test_2868_ampel_testluecken.py:106: AssertionError
+___________________ test_ac3_stufe_rueckgang_ist_nie_sprung ____________________
+
+    def test_ac3_stufe_rueckgang_ist_nie_sprung():
+        """AC-3 GIVEN dasselbe Feld / WHEN die Stufe von 2 auf 1 faellt / THEN
+        kein Ereignis (ein Rueckgang ist keine Verschlechterung)."""
+        from services.ampel_alarm import _art
+    
+>       assert _art(_feld("stufe"), 2, (2.0, 2), (1.0, 2)) is None
+E       AssertionError: assert 'sprung' is None
+E        +  where 'sprung' = <function _art at 0x10c212480>(AmpelFeld(catalog_id='thunder', field='thunder_level_max', seite='stufe', aktivierung=None, sprung=1.0, puffer=0.0), 2, (2.0, 2), (1.0, 2))
+E        +    where AmpelFeld(catalog_id='thunder', field='thunder_level_max', seite='stufe', aktivierung=None, sprung=1.0, puffer=0.0) = _feld('stufe')
+
+tests/tdd/test_2868_ampel_testluecken.py:114: AssertionError
+_____ test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben[de-entwarnung] _____
+
+rig = KanalRig(modus={'email': 'ok', 'telegram': 'ok', 'sms': 'ok', 'premium_sms': 'ok'}, versuche={'email': 1, 'telegram': 1, 'sms': 1, 'premium_sms': 1}, angenommen={'email': 1, 'telegram': 1, 'sms': 1, 'premium_sms': 1})
+fall = 'entwarnung', lang = 'de'
+
+    @pytest.mark.parametrize("fall", sorted(_NIEDERSCHLAG))
+    @pytest.mark.parametrize("lang", ["de", "en"])
+    def test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben(rig, fall, lang):
+        """AC-4 GIVEN ein Niederschlag-Ereignis (gestiegen, Sprung, Entwarnung) /
+        WHEN der Alarm per E-Mail und Telegram zugestellt wird (DE und EN) / THEN
+        heisst die Groesse im Ampel-Satz „Niederschlag" bzw. „Precipitation",
+        die Kurzform „Niedersch …"/„Precip …" steht in keinem Ampel-Satz."""
+        alt, neu, satz_de, satz_en = _NIEDERSCHLAG[fall]
+        texte = _kanal_lauf(rig, lang, alt, neu)
+        satz = satz_de if lang == "de" else satz_en
+        kurz = satz.replace("Niederschlag", "Niedersch").replace("Precipitation", "Precip")
+        for kanal in ("email", "telegram"):
+>           assert satz in texte[kanal], (kanal, texte[kanal])
+E           AssertionError: ('email', 'Niedersch 6,0 mm → 2,0 mm seit dem Briefing
+E             
+E             Entwarnung Niedersch: von orange auf gelb zurückgegangen (6,...m: orange → gelb
+E             Wo & wann: Segment 1
+E             
+E             Stand: heute 22:16 · verglichen mit 22:16
+E             
+E             Abweichungs-Alarm · Open-Meteo')
+E           assert 'Entwarnung Niederschlag: von orange auf gelb' in 'Niedersch 6,0 mm → 2,0 mm seit dem Briefing\n\nEntwarnung Niedersch: von orange auf gelb zurückgegangen (6,0 mm → 2,0...mm: orange → gelb\nWo & wann: Segment 1\n\nStand: heute 22:16 · verglichen mit 22:16\n\nAbweichungs-Alarm · Open-Meteo'
+
+tests/tdd/test_2868_ampel_testluecken.py:186: AssertionError
+_____ test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben[de-gestiegen] ______
+
+rig = KanalRig(modus={'email': 'ok', 'telegram': 'ok', 'sms': 'ok', 'premium_sms': 'ok'}, versuche={'email': 1, 'telegram': 1, 'sms': 1, 'premium_sms': 1}, angenommen={'email': 1, 'telegram': 1, 'sms': 1, 'premium_sms': 1})
+fall = 'gestiegen', lang = 'de'
+
+    @pytest.mark.parametrize("fall", sorted(_NIEDERSCHLAG))
+    @pytest.mark.parametrize("lang", ["de", "en"])
+    def test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben(rig, fall, lang):
+        """AC-4 GIVEN ein Niederschlag-Ereignis (gestiegen, Sprung, Entwarnung) /
+        WHEN der Alarm per E-Mail und Telegram zugestellt wird (DE und EN) / THEN
+        heisst die Groesse im Ampel-Satz „Niederschlag" bzw. „Precipitation",
+        die Kurzform „Niedersch …"/„Precip …" steht in keinem Ampel-Satz."""
+        alt, neu, satz_de, satz_en = _NIEDERSCHLAG[fall]
+        texte = _kanal_lauf(rig, lang, alt, neu)
+        satz = satz_de if lang == "de" else satz_en
+        kurz = satz.replace("Niederschlag", "Niedersch").replace("Precipitation", "Precip")
+        for kanal in ("email", "telegram"):
+>           assert satz in texte[kanal], (kanal, texte[kanal])
+E           AssertionError: ('email', 'Niedersch 2,0 mm → 6,0 mm seit dem Briefing
+E             
+E             Niedersch von gelb auf orange gestiegen: 2,0 mm → 6,0 mm
+E             
+E             ...m: gelb → orange
+E             Wo & wann: Segment 1
+E             
+E             Stand: heute 22:16 · verglichen mit 22:16
+E             
+E             Abweichungs-Alarm · Open-Meteo')
+E           assert 'Niederschlag von gelb auf orange gestiegen' in 'Niedersch 2,0 mm → 6,0 mm seit dem Briefing\n\nNiedersch von gelb auf orange gestiegen: 2,0 mm → 6,0 mm\n\nNiedersch ...mm: gelb → orange\nWo & wann: Segment 1\n\nStand: heute 22:16 · verglichen mit 22:16\n\nAbweichungs-Alarm · Open-Meteo'
+
+tests/tdd/test_2868_ampel_testluecken.py:186: AssertionError
+_______ test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben[de-sprung] _______
+
+rig = KanalRig(modus={'email': 'ok', 'telegram': 'ok', 'sms': 'ok', 'premium_sms': 'ok'}, versuche={'email': 1, 'telegram': 1, 'sms': 1, 'premium_sms': 1}, angenommen={'email': 1, 'telegram': 1, 'sms': 1, 'premium_sms': 1})
+fall = 'sprung', lang = 'de'
+
+    @pytest.mark.parametrize("fall", sorted(_NIEDERSCHLAG))
+    @pytest.mark.parametrize("lang", ["de", "en"])
+    def test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben(rig, fall, lang):
+        """AC-4 GIVEN ein Niederschlag-Ereignis (gestiegen, Sprung, Entwarnung) /
+        WHEN der Alarm per E-Mail und Telegram zugestellt wird (DE und EN) / THEN
+        heisst die Groesse im Ampel-Satz „Niederschlag" bzw. „Precipitation",
+        die Kurzform „Niedersch …"/„Precip …" steht in keinem Ampel-Satz."""
+        alt, neu, satz_de, satz_en = _NIEDERSCHLAG[fall]
+        texte = _kanal_lauf(rig, lang, alt, neu)
+        satz = satz_de if lang == "de" else satz_en
+        kurz = satz.replace("Niederschlag", "Niedersch").replace("Precipitation", "Precip")
+        for kanal in ("email", "telegram"):
+>           assert satz in texte[kanal], (kanal, texte[kanal])
+E           AssertionError: ('email', 'Niedersch 11,0 mm → 22,0 mm seit dem Briefing
+E             
+E             Niedersch weiter rot, großer Sprung: 11,0 mm → 22,0 mm
+E             
+E             ...,0 mm: rot → rot
+E             Wo & wann: Segment 1
+E             
+E             Stand: heute 22:16 · verglichen mit 22:16
+E             
+E             Abweichungs-Alarm · Open-Meteo')
+E           assert 'Niederschlag weiter rot, großer Sprung' in 'Niedersch 11,0 mm → 22,0 mm seit dem Briefing\n\nNiedersch weiter rot, großer Sprung: 11,0 mm → 22,0 mm\n\nNiedersch ...1,0 mm: rot → rot\nWo & wann: Segment 1\n\nStand: heute 22:16 · verglichen mit 22:16\n\nAbweichungs-Alarm · Open-Meteo'
+
+tests/tdd/test_2868_ampel_testluecken.py:186: AssertionError
+_____ test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben[en-entwarnung] _____
+
+rig = KanalRig(modus={'email': 'ok', 'telegram': 'ok', 'sms': 'ok', 'premium_sms': 'ok'}, versuche={'email': 1, 'telegram': 1, 'sms': 1, 'premium_sms': 1}, angenommen={'email': 1, 'telegram': 1, 'sms': 1, 'premium_sms': 1})
+fall = 'entwarnung', lang = 'en'
+
+    @pytest.mark.parametrize("fall", sorted(_NIEDERSCHLAG))
+    @pytest.mark.parametrize("lang", ["de", "en"])
+    def test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben(rig, fall, lang):
+        """AC-4 GIVEN ein Niederschlag-Ereignis (gestiegen, Sprung, Entwarnung) /
+        WHEN der Alarm per E-Mail und Telegram zugestellt wird (DE und EN) / THEN
+        heisst die Groesse im Ampel-Satz „Niederschlag" bzw. „Precipitation",
+        die Kurzform „Niedersch …"/„Precip …" steht in keinem Ampel-Satz."""
+        alt, neu, satz_de, satz_en = _NIEDERSCHLAG[fall]
+        texte = _kanal_lauf(rig, lang, alt, neu)
+        satz = satz_de if lang == "de" else satz_en
+        kurz = satz.replace("Niederschlag", "Niedersch").replace("Precipitation", "Precip")
+        for kanal in ("email", "telegram"):
+>           assert satz in texte[kanal], (kanal, texte[kanal])
+E           AssertionError: ('email', 'Precip 6.0 mm → 2.0 mm since the briefing
+E             
+E             All clear Precip: back from orange to yellow (6.0 mm → 2.0 mm)...: orange → yellow
+E             Where & when: Segment 1
+E             
+E             As of today 22:16 · compared with 22:16
+E             
+E             Deviation alert · Open-Meteo')
+E           assert 'All clear Precipitation: back from orange to yellow' in 'Precip 6.0 mm → 2.0 mm since the briefing\n\nAll clear Precip: back from orange to yellow (6.0 mm → 2.0 mm)\n\nPrecip...m: orange → yellow\nWhere & when: Segment 1\n\nAs of today 22:16 · compared with 22:16\n\nDeviation alert · Open-Meteo'
+
+tests/tdd/test_2868_ampel_testluecken.py:186: AssertionError
+_____ test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben[en-gestiegen] ______
+
+rig = KanalRig(modus={'email': 'ok', 'telegram': 'ok', 'sms': 'ok', 'premium_sms': 'ok'}, versuche={'email': 1, 'telegram': 1, 'sms': 1, 'premium_sms': 1}, angenommen={'email': 1, 'telegram': 1, 'sms': 1, 'premium_sms': 1})
+fall = 'gestiegen', lang = 'en'
+
+    @pytest.mark.parametrize("fall", sorted(_NIEDERSCHLAG))
+    @pytest.mark.parametrize("lang", ["de", "en"])
+    def test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben(rig, fall, lang):
+        """AC-4 GIVEN ein Niederschlag-Ereignis (gestiegen, Sprung, Entwarnung) /
+        WHEN der Alarm per E-Mail und Telegram zugestellt wird (DE und EN) / THEN
+        heisst die Groesse im Ampel-Satz „Niederschlag" bzw. „Precipitation",
+        die Kurzform „Niedersch …"/„Precip …" steht in keinem Ampel-Satz."""
+        alt, neu, satz_de, satz_en = _NIEDERSCHLAG[fall]
+        texte = _kanal_lauf(rig, lang, alt, neu)
+        satz = satz_de if lang == "de" else satz_en
+        kurz = satz.replace("Niederschlag", "Niedersch").replace("Precipitation", "Precip")
+        for kanal in ("email", "telegram"):
+>           assert satz in texte[kanal], (kanal, texte[kanal])
+E           AssertionError: ('email', 'Precip 2.0 mm → 6.0 mm since the briefing
+E             
+E             Precip rose from yellow to orange: 2.0 mm → 6.0 mm
+E             
+E             Precip ·...: yellow → orange
+E             Where & when: Segment 1
+E             
+E             As of today 22:16 · compared with 22:16
+E             
+E             Deviation alert · Open-Meteo')
+E           assert 'Precipitation rose from yellow to orange' in 'Precip 2.0 mm → 6.0 mm since the briefing\n\nPrecip rose from yellow to orange: 2.0 mm → 6.0 mm\n\nPrecip · mm: 2.0 m...m: yellow → orange\nWhere & when: Segment 1\n\nAs of today 22:16 · compared with 22:16\n\nDeviation alert · Open-Meteo'
+
+tests/tdd/test_2868_ampel_testluecken.py:186: AssertionError
+_______ test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben[en-sprung] _______
+
+rig = KanalRig(modus={'email': 'ok', 'telegram': 'ok', 'sms': 'ok', 'premium_sms': 'ok'}, versuche={'email': 1, 'telegram': 1, 'sms': 1, 'premium_sms': 1}, angenommen={'email': 1, 'telegram': 1, 'sms': 1, 'premium_sms': 1})
+fall = 'sprung', lang = 'en'
+
+    @pytest.mark.parametrize("fall", sorted(_NIEDERSCHLAG))
+    @pytest.mark.parametrize("lang", ["de", "en"])
+    def test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben(rig, fall, lang):
+        """AC-4 GIVEN ein Niederschlag-Ereignis (gestiegen, Sprung, Entwarnung) /
+        WHEN der Alarm per E-Mail und Telegram zugestellt wird (DE und EN) / THEN
+        heisst die Groesse im Ampel-Satz „Niederschlag" bzw. „Precipitation",
+        die Kurzform „Niedersch …"/„Precip …" steht in keinem Ampel-Satz."""
+        alt, neu, satz_de, satz_en = _NIEDERSCHLAG[fall]
+        texte = _kanal_lauf(rig, lang, alt, neu)
+        satz = satz_de if lang == "de" else satz_en
+        kurz = satz.replace("Niederschlag", "Niedersch").replace("Precipitation", "Precip")
+        for kanal in ("email", "telegram"):
+>           assert satz in texte[kanal], (kanal, texte[kanal])
+E           AssertionError: ('email', 'Precip 11.0 mm → 22.0 mm since the briefing
+E             
+E             Precip still red, large jump: 11.0 mm → 22.0 mm
+E             
+E             Precip · ...1.0 mm: red → red
+E             Where & when: Segment 1
+E             
+E             As of today 22:16 · compared with 22:16
+E             
+E             Deviation alert · Open-Meteo')
+E           assert 'Precipitation still red, large jump' in 'Precip 11.0 mm → 22.0 mm since the briefing\n\nPrecip still red, large jump: 11.0 mm → 22.0 mm\n\nPrecip · mm: 11.0 m...11.0 mm: red → red\nWhere & when: Segment 1\n\nAs of today 22:16 · compared with 22:16\n\nDeviation alert · Open-Meteo'
+
+tests/tdd/test_2868_ampel_testluecken.py:186: AssertionError
+________________ test_ac5_sms_und_betreff_behalten_die_kurzform ________________
+
+rig = KanalRig(modus={'email': 'ok', 'telegram': 'ok', 'sms': 'ok', 'premium_sms': 'ok'}, versuche={'email': 1, 'telegram': 1, 'sms': 1, 'premium_sms': 1}, angenommen={'email': 1, 'telegram': 1, 'sms': 1, 'premium_sms': 1})
+
+    def test_ac5_sms_und_betreff_behalten_die_kurzform(rig):
+        """AC-5 GIVEN dasselbe Niederschlag-Ereignis (gelb -> orange, DE) / WHEN
+        SMS, Premium-SMS und Betreff gerendert werden / THEN bleibt dort, wo die
+        Groesse genannt wird, die Kurzform (Zeichenbudget): kein „Niederschlag"
+        in SMS, Premium-SMS und Betreff."""
+        texte = _kanal_lauf(rig, "de", 2.0, 6.0)
+>       assert "Niederschlag" in texte["email"], texte["email"]  # Kontrolle: Lauf greift
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Niedersch 2,0 mm → 6,0 mm seit dem Briefing
+E         
+E         Niedersch von gelb auf orange gestiegen: 2,0 mm → 6,0 mm
+E         
+E         Niedersch · mm: 2,0 mm ↑ 6,0 mm
+E         Änderung 4,0 mm: gelb → orange
+E         Wo & wann: Segment 1
+E         
+E         Stand: heute 22:16 · verglichen mit 22:16
+E         
+E         Abweichungs-Alarm · Open-Meteo
+E       assert 'Niederschlag' in 'Niedersch 2,0 mm → 6,0 mm seit dem Briefing\n\nNiedersch von gelb auf orange gestiegen: 2,0 mm → 6,0 mm\n\nNiedersch ...mm: gelb → orange\nWo & wann: Segment 1\n\nStand: heute 22:16 · verglichen mit 22:16\n\nAbweichungs-Alarm · Open-Meteo'
+
+tests/tdd/test_2868_ampel_testluecken.py:196: AssertionError
+_ test_f204_entwarnungen_geordnet_nach_verlassener_farbe[niederschlag-rot-zuerst] _
+
+alt = {'gust_max_kmh': 50.0, 'precip_sum_mm': 12.0}
+neu = {'gust_max_kmh': 35.0, 'precip_sum_mm': 0.0}
+zuerst = 'Entwarnung Niederschlag: von rot auf grün'
+danach = 'Entwarnung Böen: von orange auf gelb'
+
+    @pytest.mark.parametrize("alt,neu,zuerst,danach", [
+        # Niederschlag rot -> gruen, Boeen orange -> gelb: Niederschlag zuerst
+        # (gegen die Feld-Reihenfolge, Boeen werden zuerst geprueft).
+        ({"gust_max_kmh": 50.0, "precip_sum_mm": 12.0}, {"gust_max_kmh": 35.0, "precip_sum_mm": 0.0},
+         "Entwarnung Niederschlag: von rot auf grün", "Entwarnung Böen: von orange auf gelb"),
+        # Boeen rot -> gruen, Niederschlag orange -> gelb: Boeen zuerst.
+        ({"gust_max_kmh": 65.0, "precip_sum_mm": 6.0}, {"gust_max_kmh": 20.0, "precip_sum_mm": 2.0},
+         "Entwarnung Böen: von rot auf grün", "Entwarnung Niederschlag: von orange auf gelb"),
+    ], ids=["niederschlag-rot-zuerst", "boeen-rot-zuerst"])
+    def test_f204_entwarnungen_geordnet_nach_verlassener_farbe(alt, neu, zuerst, danach):
+        """§3/D3: GIVEN Boeen und Niederschlag „Alarm ab Orange" / WHEN beide in
+        EINEM Lauf entwarnen, eine von Rot, eine von Orange / THEN steht in der
+        zugestellten Mail die Entwarnung von Rot vor der von Orange -- geordnet
+        nach der verlassenen Farbe, nicht nach der neuen (gruen < gelb)."""
+        uid = _uid("ew-ord")
+        trip = _trip("trip-ew-ord", alarm_ab={"gust": "orange", "precipitation": "orange"},
+                     metrics=("gust", "precipitation"))
+        mails = _trip_lauf(uid, trip, alt, neu)
+        assert len(mails) == 1, mails
+        text = mails[-1][1]
+        a, b = text.find(zuerst), text.find(danach)
+>       assert a >= 0 and b >= 0, text
+E       AssertionError: 2 Änderungen seit dem Briefing
+E         
+E         2 Änderungen seit dem Briefing
+E         
+E         Entwarnung Niedersch: von rot auf grün zurückgegangen (12,0 mm → 0,0 mm) · Segment 1: rot → grün
+E         Entwarnung Böen: von orange auf gelb zurückgegangen (50 km/h → 35 km/h) · Segment 1: orange → gelb
+E         
+E         Stand: heute 22:16 · verglichen mit 22:16 · Segment 1
+E         
+E         Abweichungs-Alarm · Open-Meteo
+E       assert (-1 >= 0)
+
+tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py:457: AssertionError
+___ test_f204_entwarnungen_geordnet_nach_verlassener_farbe[boeen-rot-zuerst] ___
+
+alt = {'gust_max_kmh': 65.0, 'precip_sum_mm': 6.0}
+neu = {'gust_max_kmh': 20.0, 'precip_sum_mm': 2.0}
+zuerst = 'Entwarnung Böen: von rot auf grün'
+danach = 'Entwarnung Niederschlag: von orange auf gelb'
+
+    @pytest.mark.parametrize("alt,neu,zuerst,danach", [
+        # Niederschlag rot -> gruen, Boeen orange -> gelb: Niederschlag zuerst
+        # (gegen die Feld-Reihenfolge, Boeen werden zuerst geprueft).
+        ({"gust_max_kmh": 50.0, "precip_sum_mm": 12.0}, {"gust_max_kmh": 35.0, "precip_sum_mm": 0.0},
+         "Entwarnung Niederschlag: von rot auf grün", "Entwarnung Böen: von orange auf gelb"),
+        # Boeen rot -> gruen, Niederschlag orange -> gelb: Boeen zuerst.
+        ({"gust_max_kmh": 65.0, "precip_sum_mm": 6.0}, {"gust_max_kmh": 20.0, "precip_sum_mm": 2.0},
+         "Entwarnung Böen: von rot auf grün", "Entwarnung Niederschlag: von orange auf gelb"),
+    ], ids=["niederschlag-rot-zuerst", "boeen-rot-zuerst"])
+    def test_f204_entwarnungen_geordnet_nach_verlassener_farbe(alt, neu, zuerst, danach):
+        """§3/D3: GIVEN Boeen und Niederschlag „Alarm ab Orange" / WHEN beide in
+        EINEM Lauf entwarnen, eine von Rot, eine von Orange / THEN steht in der
+        zugestellten Mail die Entwarnung von Rot vor der von Orange -- geordnet
+        nach der verlassenen Farbe, nicht nach der neuen (gruen < gelb)."""
+        uid = _uid("ew-ord")
+        trip = _trip("trip-ew-ord", alarm_ab={"gust": "orange", "precipitation": "orange"},
+                     metrics=("gust", "precipitation"))
+        mails = _trip_lauf(uid, trip, alt, neu)
+        assert len(mails) == 1, mails
+        text = mails[-1][1]
+        a, b = text.find(zuerst), text.find(danach)
+>       assert a >= 0 and b >= 0, text
+E       AssertionError: 2 Änderungen seit dem Briefing
+E         
+E         2 Änderungen seit dem Briefing
+E         
+E         Entwarnung Böen: von rot auf grün zurückgegangen (65 km/h → 20 km/h) · Segment 1: rot → grün
+E         Entwarnung Niedersch: von orange auf gelb zurückgegangen (6,0 mm → 2,0 mm) · Segment 1: orange → gelb
+E         
+E         Stand: heute 22:16 · verglichen mit 22:16 · Segment 1
+E         
+E         Abweichungs-Alarm · Open-Meteo
+E       assert (64 >= 0 and -1 >= 0)
+
+tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py:457: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/sparkling-waddling-newt/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/sparkling-waddling-newt/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_2868_ampel_testluecken.py::test_ac3_stufe_anstieg_ist_sprung
+FAILED tests/tdd/test_2868_ampel_testluecken.py::test_ac3_stufe_rueckgang_ist_nie_sprung
+FAILED tests/tdd/test_2868_ampel_testluecken.py::test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben[de-entwarnung]
+FAILED tests/tdd/test_2868_ampel_testluecken.py::test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben[de-gestiegen]
+FAILED tests/tdd/test_2868_ampel_testluecken.py::test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben[de-sprung]
+FAILED tests/tdd/test_2868_ampel_testluecken.py::test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben[en-entwarnung]
+FAILED tests/tdd/test_2868_ampel_testluecken.py::test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben[en-gestiegen]
+FAILED tests/tdd/test_2868_ampel_testluecken.py::test_ac4_ampel_satz_nennt_niederschlag_ausgeschrieben[en-sprung]
+FAILED tests/tdd/test_2868_ampel_testluecken.py::test_ac5_sms_und_betreff_behalten_die_kurzform
+FAILED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f204_entwarnungen_geordnet_nach_verlassener_farbe[niederschlag-rot-zuerst]
+FAILED tests/tdd/test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py::test_f204_entwarnungen_geordnet_nach_verlassener_farbe[boeen-rot-zuerst]
+================== 11 failed, 27 passed, 2 warnings in 6.79s ===================

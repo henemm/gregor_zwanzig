@@ -7,6 +7,7 @@ Bit-identical to TripReportFormatter._render_plain() pre-β3.
 """
 from __future__ import annotations
 
+import inspect
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Optional
 from zoneinfo import ZoneInfo
@@ -144,7 +145,14 @@ def _render_text_table(rows: list[dict], *, friendly_keys: set[str],
     return "\n".join(lines)
 
 
-def render_plain(
+def render_plain(*, dc: UnifiedWeatherDisplayConfig, **kwargs) -> str:
+    """Einstieg ohne Ampel: loest die Abo-Ampel aus ``dc`` auf (#2799 S7b1b).
+
+    Parameter wie ``render_plain_mit_ampel`` (ohne ``ampel``)."""
+    return render_plain_mit_ampel(dc=dc, ampel=resolve_ampel(dc), **kwargs)
+
+
+def render_plain_mit_ampel(
     *,
     segments: list[SegmentWeatherData],
     seg_tables: list[list[dict]],
@@ -178,6 +186,8 @@ def render_plain(
     undelivered: Optional[list] = None,
     starkregen_hint_text: Optional[str] = None,
     lang: Lang = "de",
+    # #2799 S7b1b: Ampel des Einstiegs (Abo oder bezugsbereinigt), Pflicht.
+    ampel: dict,
     **_ignored,
 ) -> str:
     """Render full plain-text e-mail body. Pure function.
@@ -190,8 +200,6 @@ def render_plain(
     False) — s. ``render_html`` fuer die Begruendung.
     """
     sig = profile_signature(profile, lang=lang)
-    # Issue #2792 S1c-4b: Einstieg loest die Ampel des Abos (``dc``) auf.
-    ampel = resolve_ampel(dc)
     # Fix #1575 Scheibe 2: einmal berechnen, an beide Aufrufstellen von
     # _render_text_table() durchreichen (Segment- UND Nacht-Tabelle, AC-7).
     # Issue #3096: Spaltenfolge aus den Resolver-E-Mail-Zeilen (Adapter).
@@ -257,6 +265,7 @@ def render_plain(
             night_weather=night_weather, has_gap=has_gap,
             day_window_start_hour=day_window_start_hour,
             day_window_end_hour=day_window_end_hour, lang=lang, ampel=ampel,
+            report_type=report_type,
         )
     else:
         _plain_pills = []
@@ -266,6 +275,8 @@ def render_plain(
         lines.append(f"━━ {t('mail.pille.ueberschrift', lang)} ━━")
         for _lbl, _tone in _plain_pills:
             _sym = tone_symbol(_tone)
+            # #2799 S7a3b: typografisches Minus der Nacht-Pille nur im HTML.
+            _lbl = _lbl.replace("\u2212", "-")
             lines.append(f"  {_sym + ' ' if _sym else ''}{_lbl}")
         lines.append("")
 
@@ -441,3 +452,10 @@ def render_plain(
         "trip-briefing", "full", source=segments[0].provider, lang=lang,
     )))
     return "\n".join(lines)
+
+
+# #2799 S7b1b: der Einstieg ``render_plain`` reicht per ``**kwargs`` durch, zeigt
+# aber die Parameter des Ziels (ohne ``ampel``) -- Muster ``html.py``.
+_ZIEL = inspect.signature(render_plain_mit_ampel)
+render_plain.__signature__ = _ZIEL.replace(
+    parameters=[p for p in _ZIEL.parameters.values() if p.name != "ampel"])

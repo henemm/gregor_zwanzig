@@ -27,7 +27,7 @@ import { E2E_TEST_PREFIX, feldEingabe, tippeDatum, oeffneEtappenEditor } from '.
 import { ausUmgebung } from './stagingZugang';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const AUTH_FILE = path.join(__dirname, 'playwright', '.auth', 'staging-1393.json');
+const AUTH_FILE = path.join(__dirname, 'playwright', '.auth', 'staging-1895.json');
 
 const APPLY = /Lückenlos anschließen/;
 

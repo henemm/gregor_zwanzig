@@ -183,7 +183,8 @@ Die folgenden Komponenten leben im Python-Core:
    - **SMS-/Premium-SMS-Tageslimit** (`src/services/sms_daily_limit.py`, seit Issue #2412 S4a,
      2026-09-24) – kanal-eigener Kosten-Deckel, getrennt vom Alarm-Frequenz-Limit
      (`alert_daily_limit.py` für Free/Standard bzw. dem Premium-Mindestabstand): je Nutzer
-     zwei UTC-getaktete Tageszähler (`sms`, `premium_sms`) mit fester Alarm-Reserve, geprüft/
+     UTC-getaktete Tageszähler `sms`, `premium_sms` (Briefings/Alarme) und `sms_reply` (seit #3652,
+     Befehlsantworten per normaler SMS) mit fester Alarm-Reserve, geprüft/
      reserviert an allen 12 Sendestellen in `notification_service.py`. Gesperrte Versuche
      landen mit `reason_code="sms_daily_limit_exceeded"` in `NotificationResult.blocked_channels`/
      `blocked_reason_codes`; E-Mail/Telegram bleiben unberührt. Sichtbarkeit im Konto (S4b, seit
