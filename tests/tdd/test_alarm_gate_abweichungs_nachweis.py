@@ -16,6 +16,10 @@ echte ``.eml``-Dateien, Hooks als Unterprozess. Kein Mock, kein Netz, kein
 Schreiben in das echte ``.claude/workflows/_log`` des Projekts.
 
 Spec: docs/specs/modules/fix_3627_alarm_gate_abweichung.md
+
+#3628 (S4, AC-9, docs/specs/modules/feat_3628_s4_radar_warn_mail_soll.md): Radar- und
+Warn-Nachweise zaehlen nur mit ``einstellung_geprueft: true``; die Bestandslaeufe schreiben
+diese Zeile jetzt standardmaessig (``_radar_log``/``_official_log``).
 """
 from __future__ import annotations
 
@@ -121,8 +125,12 @@ def _stage(repo: Path, rel: str, alter_s: float = 3600.0) -> None:
 
 
 def _write_log(repo: Path, kind: str, validator: str, *, passed: bool = True,
-               workflow: str = _WF, vat_offset_s: float = 0.0) -> Path:
-    """Echte Nachweis-Datei im Format der Validatoren (naives UTC validated_at)."""
+               workflow: str = _WF, vat_offset_s: float = 0.0,
+               einstellung: bool | None = None) -> Path:
+    """Echte Nachweis-Datei im Format der Validatoren (naives UTC validated_at).
+
+    ``einstellung``: Zeile ``einstellung_geprueft: true|false`` (#3628, S4); ``None`` = Zeile
+    fehlt (Format der Prüfer vor S4 bzw. des Abweichungs-Prüfers)."""
     vat = (datetime.now(timezone.utc) + timedelta(seconds=vat_offset_s)).replace(tzinfo=None)
     zeilen = [
         f"validator: {validator}",
@@ -133,6 +141,8 @@ def _write_log(repo: Path, kind: str, validator: str, *, passed: bool = True,
         "errors: []",
         "warnings: []",
     ]
+    if einstellung is not None:
+        zeilen.append(f"einstellung_geprueft: {str(einstellung).lower()}")
     stempel = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     p = repo / ".claude" / "workflows" / "_log" / f"{stempel}_{workflow}_{kind}.yaml"
     p.write_text("\n".join(zeilen) + "\n")
@@ -140,6 +150,8 @@ def _write_log(repo: Path, kind: str, validator: str, *, passed: bool = True,
 
 
 def _radar_log(repo: Path, **kw) -> Path:
+    """Radar-Nachweis; seit #3628 (S4) standardmaessig MIT Einstellungs-Abgleich."""
+    kw.setdefault("einstellung", True)
     return _write_log(repo, "radar_alert_validation", "radar_alert_mail_validator", **kw)
 
 
@@ -148,6 +160,8 @@ def _deviation_log(repo: Path, **kw) -> Path:
 
 
 def _official_log(repo: Path, **kw) -> Path:
+    """Warn-Nachweis; seit #3628 (S4) standardmaessig MIT Einstellungs-Abgleich."""
+    kw.setdefault("einstellung", True)
     return _write_log(repo, "official_alert_validation", "official_alert_mail_validator", **kw)
 
 
@@ -346,6 +360,81 @@ def test_ac7_gate_still_blocks_official_alerts_without_official_nachweis(repo):
         f"{r.returncode}. stderr={r.stderr!r}"
     )
     assert "official_alert_mail_validator" in r.stderr, r.stderr
+
+
+# --- #3628 AC-9: Radar-/Warn-Nachweis zaehlt nur mit Einstellungs-Abgleich ---
+# Spec: docs/specs/modules/feat_3628_s4_radar_warn_mail_soll.md (AC-9). Der Nachweis ist
+# frisch, bestanden und vom aktiven Workflow; allein die Zeile ``einstellung_geprueft``
+# entscheidet. Fehlt sie oder ist sie false -> Exit 2 mit Abhilfe-Pruefaufruf (--konfig).
+
+_EINSTELLUNG_FAELLE = [(None, 2), (False, 2), (True, 0)]
+_EINSTELLUNG_IDS = ["feld_fehlt", "false", "true"]
+
+
+@pytest.mark.parametrize("einstellung,exit_soll", _EINSTELLUNG_FAELLE, ids=_EINSTELLUNG_IDS)
+def test_3628_ac9_radar_nachweis_braucht_einstellungs_abgleich(repo, einstellung, exit_soll):
+    """Given render.py gestaged, Abweichungs-Nachweis gueltig, Radar-Nachweis frisch und
+    bestanden mit einstellung_geprueft fehlt/false/true / When Commit / Then Exit 2/2/0."""
+    _stage(repo, _RENDER)
+    _deviation_log(repo)
+    _radar_log(repo, einstellung=einstellung)
+
+    r = _gate(repo)
+
+    assert r.returncode == exit_soll, (
+        f"[einstellung_geprueft={einstellung!r}] Exit {exit_soll} erwartet, bekam "
+        f"{r.returncode}. stderr={r.stderr!r}"
+    )
+    if exit_soll == 2:
+        meldung = r.stderr
+        assert "radar_alert_mail_validator" in meldung, meldung
+        # Der Abweichungs-Nachweis ist gueltig: --konfig muss aus der Radar-Abhilfe stammen.
+        assert "deviation_alert_mail_validator" not in meldung, meldung
+        assert "send_gate_test_mails.py" in meldung and "--only radar" in meldung, (
+            f"Abhilfe muss den Testmail-Weg (--only radar|radar-compare) nennen: {meldung!r}"
+        )
+        for teil in ("--konfig", "--kontext", "--subject-contains"):
+            assert teil in meldung, f"Abhilfe muss den Pruefaufruf mit {teil} nennen: {meldung!r}"
+
+
+@pytest.mark.parametrize("einstellung,exit_soll", _EINSTELLUNG_FAELLE, ids=_EINSTELLUNG_IDS)
+def test_3628_ac9_warn_nachweis_braucht_einstellungs_abgleich(repo, einstellung, exit_soll):
+    """Given official_alerts.py gestaged, Warn-Nachweis frisch und bestanden mit
+    einstellung_geprueft fehlt/false/true / When Commit / Then Exit 2/2/0."""
+    _stage(repo, _OFFICIAL)
+    _official_log(repo, einstellung=einstellung)
+
+    r = _gate(repo)
+
+    assert r.returncode == exit_soll, (
+        f"[einstellung_geprueft={einstellung!r}] Exit {exit_soll} erwartet, bekam "
+        f"{r.returncode}. stderr={r.stderr!r}"
+    )
+    if exit_soll == 2:
+        meldung = r.stderr
+        assert "official_alert_mail_validator" in meldung, meldung
+        assert "send_gate_test_mails.py" in meldung and "--only official" in meldung, (
+            f"Abhilfe muss den Testmail-Weg (--only official|official-compare) nennen: {meldung!r}"
+        )
+        for teil in ("--konfig", "--kontext", "--subject-contains"):
+            assert teil in meldung, f"Abhilfe muss den Pruefaufruf mit {teil} nennen: {meldung!r}"
+
+
+def test_3628_ac9_juengster_radar_lauf_ohne_abgleich_blockt(repo):
+    """Ein aelterer Lauf MIT Abgleich verdeckt einen juengeren OHNE Abgleich nicht: der
+    juengste Nachweis zaehlt (Linie #3627 F002)."""
+    _stage(repo, _RENDER)
+    _deviation_log(repo)
+    alt = _radar_log(repo, einstellung=True)
+    neu = _radar_log(repo, einstellung=False)
+    jetzt = time.time()
+    os.utime(alt, (jetzt - 60, jetzt - 60))
+    os.utime(neu, (jetzt - 10, jetzt - 10))
+
+    r = _gate(repo)
+
+    assert r.returncode == 2, f"bekam Exit {r.returncode}. stderr={r.stderr!r}"
+    assert "radar_alert_mail_validator" in r.stderr, r.stderr
 
 
 # ---------------------------------------------------------------------------

@@ -217,6 +217,7 @@ def test_ac2_validator_exit1_for_missing_segment_label():
     )
     msg["Subject"] = "[Trip] Regen zieht auf"
     msg["X-GZ-Mail-Type"] = "radar-alert"
+    msg["X-GZ-Lang"] = "de"  # #3716: Pflicht-Kopf des sprachfaehigen Renderers (#2681)
 
     ok, errors = mod.validate_message(msg)
     assert ok is False, (
@@ -256,6 +257,7 @@ def test_ac2_validator_exit0_for_valid_radar_alert_mail():
     msg = MIMEText(body, "plain", "utf-8")
     msg["Subject"] = "[GR20] Regen zieht auf – Etappe 3"
     msg["X-GZ-Mail-Type"] = "radar-alert"
+    msg["X-GZ-Lang"] = "de"  # #3716: Pflicht-Kopf des sprachfaehigen Renderers (#2681)
 
     ok, errors = mod.validate_message(msg)
     assert ok is True, (
