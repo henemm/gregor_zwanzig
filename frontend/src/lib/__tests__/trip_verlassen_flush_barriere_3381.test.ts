@@ -101,3 +101,35 @@ test('F002b: Flush ist der letzte Vorgang nach einem laufenden Schreibvorgang: d
 	await warte(10);
 	assert.equal(hatOffeneSchreibvorgaenge(P.TRIP_ID), false, 'Barriere raeumt die Schlange nicht auf');
 });
+
+test('AC-1 (F-ADV1): Flush kommt beim Server an, solange der erste Schreibvorgang noch keine Antwort hat', async () => {
+	// Der Fake-Server nimmt den ersten PUT an, haelt die Antwort aber zurueck, bis `freigeben()` laeuft.
+	const echt = globalThis.fetch;
+	let freigeben!: () => void;
+	const antwortGesperrt = new Promise<void>((r) => { freigeben = r; });
+	let ersterAntwortet = false;
+	let flushAngekommenVorAntwort: boolean | null = null;
+	(globalThis as { fetch: unknown }).fetch = async (input: unknown, init?: RequestInit) => {
+		if (init?.method === 'PUT' && init.keepalive) flushAngekommenVorAntwort = !ersterAntwortet;
+		const res = await echt(input as never, init);
+		if (init?.method === 'PUT' && !init.keepalive) {
+			await antwortGesperrt;
+			ersterAntwortet = true;
+		}
+		return res;
+	};
+	try {
+		const eins = api.put(P.TRIP_PFAD, { activity: 'mtb' });
+		await warte(5);
+		const flush = api.put(P.TRIP_PFAD, { name: 'beim Verlassen' }, { keepalive: true });
+		await warte(100); // weit laenger als die Server-Latenz (40 ms): der Flush ist laengst durch, eins haengt
+		assert.equal(flushAngekommenVorAntwort, true, 'Flush wartet hinter dem haengenden Vorgaenger (kam nicht beim Server an)');
+		assert.equal(ersterAntwortet, false);
+		freigeben();
+		await Promise.all([eins, flush]);
+		assert.equal(server.stand(P.TRIP_ID).name, 'beim Verlassen');
+	} finally {
+		freigeben();
+		(globalThis as { fetch: unknown }).fetch = echt;
+	}
+});

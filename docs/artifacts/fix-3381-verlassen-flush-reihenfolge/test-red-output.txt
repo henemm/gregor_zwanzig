@@ -1,0 +1,89 @@
+
+> frontend@0.0.1 test
+> node --import ./test-lib-loader.mjs --experimental-strip-types --experimental-test-module-mocks --test src/lib/__tests__/trip_barriere_direkt_3381.test.ts src/lib/__tests__/trip_verlassen_flush_barriere_3381.test.ts src/lib/components/trip-detail/__tests__/trip_wetter_zustellung_ein_controller.test.ts
+
+file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3091-tagesfenster-merge/frontend/src/lib/__tests__/trip_barriere_direkt_3381.test.ts:5
+import { clearEtagRegistry, enqueueTripWrite, haengeBarriereAn, hatOffeneSchreibvorgaenge } from '../etagRegistry.ts';
+                                              ^^^^^^^^^^^^^^^^
+SyntaxError: The requested module '../etagRegistry.ts' does not provide an export named 'haengeBarriereAn'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:463:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:561:5)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5)
+
+Node.js v26.10.0
+✖ src/lib/__tests__/trip_barriere_direkt_3381.test.ts (136.127833ms)
+file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3091-tagesfenster-merge/frontend/src/lib/__tests__/trip_verlassen_flush_barriere_3381.test.ts:8
+import { clearEtagRegistry, hatOffeneSchreibvorgaenge } from '../etagRegistry.ts';
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: The requested module '../etagRegistry.ts' does not provide an export named 'hatOffeneSchreibvorgaenge'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:463:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:561:5)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5)
+
+Node.js v26.10.0
+✖ src/lib/__tests__/trip_verlassen_flush_barriere_3381.test.ts (281.026667ms)
+(node:6368) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ #3020 R1: Reiter Wetter, Karte und Zustellung an einem Controller
+  ✔ erst wetter, sofort danach zustellung: beide Eingaben stehen auf dem Server, ohne 412 (662.295291ms)
+  ✔ erst zustellung, sofort danach wetter: beide Eingaben stehen auf dem Server, ohne 412 (41.506208ms)
+  ✔ erst karte, sofort danach zustellung: beide Eingaben stehen auf dem Server, ohne 412 (36.320584ms)
+  ✔ erst zustellung, sofort danach karte: beide Eingaben stehen auf dem Server, ohne 412 (35.346584ms)
+  ✔ erst karte, sofort danach wetter: beide Eingaben stehen auf dem Server, ohne 412 (34.527ms)
+  ✔ erst zustellung, dann wetter, sofort Verlassen mit keepalive: beide Eingaben stehen auf dem Server (240.003708ms)
+  ✔ erst karte, dann zustellung, sofort Verlassen mit keepalive: beide Eingaben stehen auf dem Server (243.762667ms)
+  ✔ erst zustellung, dann karte, sofort Verlassen mit keepalive: beide Eingaben stehen auf dem Server (254.445625ms)
+  ✖ erst wetter (Tagesfenster), dann zustellung, sofort Verlassen mit keepalive: beide Eingaben stehen auf dem Server (277.433417ms)
+  ✔ Konflikt: Wetter und Zustellung werden abgelehnt, „Nochmal speichern“ schreibt beide, Fremdänderung bleibt (67.885167ms)
+  ✔ Konflikt: Kopf, Etappen, Alarme, Wetter und Zustellung haben je einen eigenen Eintrag, „Nochmal speichern“ schreibt alle (129.560625ms)
+  ✔ zwei Vorgänge nacheinander: der zweite trägt den Stempel der ersten Antwort (38.583625ms)
+  ✔ AC-15: wetter scheitert (500), zustellung klappt: Anzeige „Fehler“, nicht „Gespeichert“ (35.014708ms)
+  ✔ AC-15: zustellung scheitert (500), karte klappt: Anzeige „Fehler“, nicht „Gespeichert“ (33.38975ms)
+  ✔ F001: Zustellzeit binnen 700 ms zurücksetzen nimmt den Wetter-Vorgang nicht mit und sendet die Zeit nie (33.874959ms)
+  ✔ F001: Metrik abwählen und binnen 700 ms wieder wählen: die Zustellzeit kommt an, die Auswahl bleibt (76.678709ms)
+  ✔ alle drei Schreiber an einem Trip: der Trip eines zweiten Nutzers bleibt unberührt (52.301708ms)
+✖ #3020 R1: Reiter Wetter, Karte und Zustellung an einem Controller (2294.430875ms)
+ℹ tests 19
+ℹ suites 1
+ℹ pass 16
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2612.905917
+
+✖ failing tests:
+
+test at src/lib/__tests__/trip_barriere_direkt_3381.test.ts:1:1
+✖ src/lib/__tests__/trip_barriere_direkt_3381.test.ts (136.127833ms)
+  'test failed'
+
+test at src/lib/__tests__/trip_verlassen_flush_barriere_3381.test.ts:1:1
+✖ src/lib/__tests__/trip_verlassen_flush_barriere_3381.test.ts (281.026667ms)
+  'test failed'
+
+test at src/lib/components/trip-detail/__tests__/trip_wetter_zustellung_ein_controller.test.ts:112:2
+✖ erst wetter (Tagesfenster), dann zustellung, sofort Verlassen mit keepalive: beide Eingaben stehen auf dem Server (277.433417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      '08:00:00',
+  +   5,
+  +   18
+  -   6,
+  -   20
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3091-tagesfenster-merge/frontend/src/lib/components/trip-detail/__tests__/trip_wetter_zustellung_ein_controller.test.ts:116:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '08:00:00', 5, 18 ],
+    expected: [ '08:00:00', 6, 20 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
