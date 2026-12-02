@@ -96,3 +96,35 @@ def test_gegenprobe_verfaelschter_wert_wird_erkannt(nutzer_je_level, level, feld
     datei = copy.deepcopy(_datei())
     datei[level][feld] = falsch
     assert abweichungen(datei, nutzer_je_level), f"{level}.{feld}={falsch} nicht erkannt"
+
+
+# #3653 AC-6: Antworten auf Befehle per normaler SMS (#3652, Zaehler `sms_reply`).
+SMS_ANTWORTEN = ("sms_antworten_pro_tag", user_tier.daily_sms_reply_limit)
+
+
+def sms_antworten_abweichungen(datei: dict, nutzer: dict[str, str]) -> list[str]:
+    feld, funktion = SMS_ANTWORTEN
+    befunde = []
+    for level in LEVEL:
+        eintrag = datei.get(level, {})
+        if feld not in eintrag:
+            befunde.append(f"{level}.{feld} fehlt")
+        elif eintrag[feld] != funktion(nutzer[level]):
+            befunde.append(f"{level}.{feld}: Datei {eintrag[feld]!r}, Code {funktion(nutzer[level])!r}")
+    return befunde
+
+
+def test_sms_antworten_pro_tag_stimmt_mit_python_ueberein(nutzer_je_level):
+    assert sms_antworten_abweichungen(_datei(), nutzer_je_level) == []
+
+
+@pytest.mark.parametrize(
+    "level,falsch", [("free", 1), ("standard", 0), ("standard", 15), ("premium", 10)],
+)
+def test_gegenprobe_sms_antworten_verfaelscht_wird_erkannt(nutzer_je_level, level, falsch):
+    datei = copy.deepcopy(_datei())
+    for lv in LEVEL:  # Messaufbau: erst korrekte Werte setzen, dann einen verfaelschen
+        datei[lv]["sms_antworten_pro_tag"] = user_tier.daily_sms_reply_limit(nutzer_je_level[lv])
+    assert sms_antworten_abweichungen(datei, nutzer_je_level) == []
+    datei[level]["sms_antworten_pro_tag"] = falsch
+    assert sms_antworten_abweichungen(datei, nutzer_je_level), f"{level}={falsch} nicht erkannt"

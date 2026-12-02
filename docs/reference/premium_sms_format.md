@@ -40,12 +40,12 @@ ADR-0049 (eigener Kanal), ADR-0095 (Kanal-Parität, Alarm-Kanal in Trip und Orts
 
 | | SMS (`sms`) | Premium-SMS (`premium_sms`) |
 |---|---|---|
-| Absender | konfigurierbar (`sms_from`) | **fest** Dienstnummer `4916092172595` (`PREMIUM_SMS_SENDER`) |
+| Absender | `sms_from`, Standard seit #3652 die Dienstnummer `4916092172595` (damit man auf jede SMS antworten kann; Staging nie die Prod-Nummer) | **fest** Dienstnummer `4916092172595` (`PREMIUM_SMS_SENDER`, gemeinsame Konstante `SERVICE_SENDER_NUMBER`) |
 | Empfänger | `sms_to`, nur wenn bewiesen (`sms_verified_number`, #2406); `SmsRecipient.for_user` liest frisch aus `user.json`, nie `GZ_SMS_TO` (#1412 S4b) | **ausschließlich die gelernte Rückadresse** `premium_sms_reply_to` (`PremiumSmsRecipient.for_user`, #1412 S4b); `sms_to` wird nie gelesen |
 | Fehlt das Ziel | Kanal gilt als nicht konfiguriert | **fail-closed mit Grund** (`ChannelBlockedError` → `blocked_channels`): `premium_sms_no_reply_address`, `premium_sms_reply_address_stale` (älter 30 Tage oder Zeitstempel in der Zukunft) |
 | Tarif | `standard` + `premium` | **nur `premium`** (eigenes Gate `premium_sms_allowed`) |
-| Tageskontingent | Zähler `sms` | eigener Zähler `premium_sms` (Briefings + Alarme); Befehlsantworten zählen in den eigenen Zähler `premium_sms_reply` (15/Tag bei Premium) und verbrauchen nie das Alarm-Kontingent (`purpose="reply"`, ADR-0116; vorher Reply-Reserve +3 auf demselben Zähler, #2412) |
-| Befehlseingang | **keiner** (s. `sms_format.md` „Befehlseingang“) | **ja**, s. §4 |
+| Tageskontingent | Zähler `sms` (Briefings + Alarme); Befehlsantworten zählen in den eigenen Zähler `sms_reply` (seit #3652: Free 0 / Standard 10 / Premium 15) | eigener Zähler `premium_sms` (Briefings + Alarme); Befehlsantworten zählen in den eigenen Zähler `premium_sms_reply` (15/Tag bei Premium) und verbrauchen nie das Alarm-Kontingent (`purpose="reply"`, ADR-0116; vorher Reply-Reserve +3 auf demselben Zähler, #2412) |
+| Befehlseingang | **ja** seit #3652 von der bestätigten Handynummer eines SMS-Kontos an die Dienstnummer, Antwort per SMS (`sms_format.md` §1a, Stand dort noch vor #3652) | **ja**, s. §4 (Garmin-Rückkanal) |
 | Transport | `SevenIoChannelBase.send` (gemeinsam, inkl. Sandbox-/Herkunftssperren) | dieselbe Basis |
 
 ## 3. Varianten
@@ -72,6 +72,11 @@ ADR-0049 (eigener Kanal), ADR-0095 (Kanal-Parität, Alarm-Kanal in Trip und Orts
   `POST /api/scheduler/inbound-sms` → `InboundSmsReader._poll_journal`.
 - **Filter:** nur Journal-Einträge mit `to == SERVICE_NUMBER` (#2323); alles andere wird
   übersprungen.
+- **Vorrang normale SMS (#3652):** Eine Nachricht an die Dienstnummer, deren Absender die bestätigte
+  Handynummer genau eines SMS-Kontos ist, wird vor dem Lernen als normaler SMS-Befehl dem Konto
+  zugeordnet (Antwort per SMS). Kollision mehrerer Konten → verworfen (fail-closed). Der Lernpfad
+  unten läuft nur, wenn keine bestätigte Nummer passt; Go lehnt eine bestätigte Handynummer
+  zusätzlich mit 409 `verified_phone` ab (`api_contract.md`, `POST /api/internal/premium-sms-learn`).
 - **Zuordnung (ADR-0116):** Python meldet die Absendernummer (+ optional Verknüpfungs-Code am
   Textanfang: neu `XX`+5 Buchstaben+3 Ziffern, Bestandscodes `XX`+3 Buchstaben+3 Ziffern bleiben
   gültig; ohne I/L/O/0/1, Groß-/Kleinschreibung egal) an `POST /api/internal/premium-sms-learn`. Go

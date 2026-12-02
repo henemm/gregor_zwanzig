@@ -1,18 +1,24 @@
-// E2E — Issue #1379: Versandzeit wird als volle Stunde aus einer Auswahlliste
-// gewaehlt (kein eintippbares Uhrzeit-Feld mehr). Echter Klick-Pfad gegen das
+// E2E — Issue #1379: die Oberflaeche bestaetigt nie eine Versandzeit, die nach dem
+// Neuladen anders dasteht (kein stilles Verfaelschen). Echter Klick-Pfad gegen das
 // laufende Backend, kein Mock.
 //
-// Spec: docs/specs/modules/versandzeit_stundenwahl.md (AC-1, AC-2, AC-4).
-// AC-3 (Ortsvergleich) deckt hub-versand-autosave-chip.spec.ts AC-1 (vergleich)
-// ab (vormals versand-tab-vergleich.spec.ts, #2347 S3b) — derselbe
-// geteilte Baustein VTSchedulePlan.
+// #3335: Die Stundenliste (#1379 AC-1) ist durch #2795 abgeloest — Briefing-Zeiten
+// stehen im Reiter Zustellung als Uhrzeitfeld im Viertelstunden-Raster. Die Hub-Faelle
+// pruefen dort (Spec docs/specs/fast/fix-3335-versandzeit-e2e.md, AC-1..AC-3);
+// Fall AC-4 (Anlegen) seit #3332. Ursprung: docs/specs/modules/versandzeit_stundenwahl.md.
 //
 // Ausfuehren: cd frontend && npx playwright test e2e/versandzeit-stundenwahl.spec.ts
 
-import { test, expect, type Locator } from '@playwright/test';
-import { tippeDatum, tippeUhrzeit, waehleOption } from './helpers';
-import { angezeigteZeit } from './s3b2795-zustellung.helpers';
-import * as path from 'node:path';
+import { test, expect, type Request } from '@playwright/test';
+import { tippeDatum, tippeUhrzeit, tripGpxHochladen } from './helpers';
+import {
+	DESKTOP,
+	ZT,
+	angezeigteZeit,
+	istZustellungSchreiben,
+	oeffneZustellung,
+	warteAufSpeichern
+} from './s3b2795-zustellung.helpers';
 
 const TRIP_ID = 'e2e-gz-versandzeit-stundenwahl';
 const TRIP_NAME = 'E2E-GZ-Versandzeit Stundenwahl';
@@ -36,21 +42,7 @@ const seedBody = {
 	}
 };
 
-/** Alle Options-Werte der Auswahlliste — Grundlage der AC-1-Pruefung. */
-async function optionValues(select: Locator): Promise<string[]> {
-	// #2881 Lieferung B: Auswahl-Baustein (bits-ui Select) — die Liste öffnen, die Optionen der
-	// listbox lesen, mit Escape schließen (der Wert bleibt unverändert).
-	const page = select.page();
-	await select.click();
-	const liste = page.getByRole('listbox');
-	await expect(liste).toBeVisible();
-	const werte = (await liste.getByRole('option').allInnerTexts()).map((t) => t.trim());
-	await page.keyboard.press('Escape');
-	await expect(liste).toBeHidden();
-	return werte;
-}
-
-test.describe('Issue #1379: Versandzeit nur als volle Stunde waehlbar', () => {
+test.describe('Issue #1379/#3335: Versandzeit haelt nach dem Neuladen', () => {
 	test.beforeAll(async ({ request }) => {
 		await request.delete(`/api/trips/${TRIP_ID}`);
 		const res = await request.post('/api/trips', { data: seedBody });
@@ -61,71 +53,67 @@ test.describe('Issue #1379: Versandzeit nur als volle Stunde waehlbar', () => {
 		await request.delete(`/api/trips/${TRIP_ID}`);
 	});
 
-	// Issue #1743 / #2794 S3a: Versand-Abschnitt im Reiter Zustellung (?tab=zustellung#versand).
-	test('AC-1/AC-2: Stunden-Auswahl im Versand-Abschnitt uebersteht Speichern + Reload', async ({
-		page
-	}) => {
-		await page.goto(`/trips/${TRIP_ID}?tab=zustellung#versand`);
-		const morning = page
-			.locator('[data-testid="versand-abschnitt"] [data-testid="report-morning-time"]:visible')
-			.first();
-		await expect(morning).toBeVisible({ timeout: 15_000 });
-
-		// AC-1: genau die 24 vollen Stunden, kein Eintrag mit Minuten.
-		const values = await optionValues(morning);
-		expect(values.length, `Auswahlliste muss 24 Eintraege haben, hat ${values.length}`).toBe(24);
-		expect([values[0], values[23]]).toEqual(['00:00', '23:00']);
-		expect(values.every((v) => /^\d{2}:00$/.test(v))).toBeTruthy();
-
-		// AC-1: es gibt kein frei beschreibbares Uhrzeit-Feld mehr.
+	// #3335 AC-1: Reiter Zustellung statt altem Versand-Abschnitt; eingetippte Zeit uebersteht Reload.
+	test('AC-1: Morgen-Zeit 09:15 im Reiter Zustellung uebersteht Speichern + Reload', async ({ page }) => {
+		await page.setViewportSize(DESKTOP);
+		const reiter = await oeffneZustellung(page, 'route', TRIP_ID);
+		await expect(page.locator('[data-testid="versand-abschnitt"]')).toHaveCount(0);
 		await expect(page.locator('input[type="time"][data-testid="report-morning-time"]')).toHaveCount(0);
 
-		// AC-2: Stunde waehlen → Auto-Save → Reload → derselbe Wert.
-		await waehleOption(page, morning, '09:00');
-		await expect(page.getByTestId('save-indicator')).toHaveAttribute('data-state', 'idle', {
-			timeout: 10_000
-		});
+		const feld = reiter.getByTestId(ZT.zeit('morgen'));
+		const speichern = warteAufSpeichern(page, 'route', TRIP_ID);
+		await tippeUhrzeit(page, feld, '09:15');
+		await page.keyboard.press('Tab');
+		expect(JSON.stringify(await speichern), 'gesendet wird 09:15').toMatch(/09:15/);
 
 		await page.reload();
-		const morningAfter = page.locator('[data-testid="report-morning-time"]:visible').first();
-		await expect(morningAfter).toHaveText('09:00', { timeout: 15_000 });
+		const neu = await oeffneZustellung(page, 'route', TRIP_ID);
+		expect(await angezeigteZeit(neu.getByTestId(ZT.zeit('morgen')))).toBe('09:15');
 	});
 
-	// Bug-Reproduktion aus Nutzersicht (#1379): "Ich trage 05:30 ein, es sagt
-	// gespeichert — nach dem Neuladen steht 05:00." Bewusst auf BEIDEN Staenden
-	// lauffaehig: die Oberflaeche nimmt eine Minuten-Eingabe entweder gar nicht
-	// erst an, ODER der Wert haelt. Alter Stand (<input type="time">): 05:30 wird
-	// angenommen und springt still auf 05:00 -> ROT. Neuer Stand: -> GRUEN.
-	test('Bug #1379: die Oberflaeche nimmt keine Uhrzeit an, die sie danach still aendert', async ({
-		page
-	}) => {
-		await page.goto(`/trips/${TRIP_ID}?tab=zustellung#versand`);
-		const morning = page
-			.locator('[data-testid="versand-abschnitt"] [data-testid="report-morning-time"]:visible')
-			.first();
-		await expect(morning).toBeVisible({ timeout: 15_000 });
+	// #3335 AC-2 — Bug-Reproduktion aus Nutzersicht (#1379): "Ich trage 05:30 ein, es sagt
+	// gespeichert — nach dem Neuladen steht 05:00." Der Wert muss exakt halten.
+	test('AC-2 (Bug #1379): 05:30 eintippen, nach dem Neuladen steht exakt 05:30', async ({ page }) => {
+		await page.setViewportSize(DESKTOP);
+		const reiter = await oeffneZustellung(page, 'route', TRIP_ID);
+		const feld = reiter.getByTestId(ZT.zeit('morgen'));
+		const speichern = warteAufSpeichern(page, 'route', TRIP_ID);
+		await tippeUhrzeit(page, feld, '05:30');
+		await page.keyboard.press('Tab');
+		expect(JSON.stringify(await speichern), 'gesendet wird 05:30, nicht 05:00').toMatch(/05:30/);
 
-		const istEingabefeld = await morning.evaluate((el) => el.tagName.toLowerCase() === 'input');
-		if (!istEingabefeld) {
-			// Weg A: Minuten sind gar nicht anwaehlbar — der Bug kann nicht entstehen.
-			const mitMinuten = (await optionValues(morning)).filter((v) => !/^\d{2}:00$/.test(v));
-			expect(mitMinuten, `Auswahl bietet Eintraege mit Minuten an: ${mitMinuten}`).toEqual([]);
-			return;
-		}
-
-		// Weg B: es gibt ein Eingabefeld — dann muss der eingegebene Wert halten.
-		await morning.fill('05:30');
-		await morning.blur();
-		const eingegeben = await morning.inputValue();
-		await expect(page.getByTestId('save-indicator')).toHaveAttribute('data-state', 'idle', {
-			timeout: 10_000
-		});
 		await page.reload();
-		const nachher = page.locator('[data-testid="report-morning-time"]:visible').first();
-		await expect(
-			nachher,
-			`Nutzer stellte ${eingegeben} ein, die Oberflaeche bestaetigte "gespeichert" — nach dem Neuladen steht ein anderer Wert da (stiller Verlust, #1379)`
-		).toHaveValue(eingegeben, { timeout: 15_000 });
+		const neu = await oeffneZustellung(page, 'route', TRIP_ID);
+		expect(
+			await angezeigteZeit(neu.getByTestId(ZT.zeit('morgen'))),
+			'Nutzer stellte 05:30 ein — nach dem Neuladen steht ein anderer Wert da (stiller Verlust, #1379)'
+		).toBe('05:30');
+	});
+
+	// #3335 AC-3: eine Minute ausserhalb des Rasters wird abgewiesen statt still verfaelscht.
+	test('AC-3: 05:50 zeigt die Raster-Meldung, wird nie gesendet, gespeicherter Wert bleibt', async ({ page }) => {
+		await page.setViewportSize(DESKTOP);
+		const puts: Request[] = [];
+		page.on('request', (r) => {
+			if (istZustellungSchreiben('route', TRIP_ID)(r)) puts.push(r);
+		});
+		const reiter = await oeffneZustellung(page, 'route', TRIP_ID);
+		const feld = reiter.getByTestId(ZT.zeit('morgen'));
+		// Tests laufen nacheinander auf demselben Trip: Erwartung ist der zuvor gespeicherte Wert.
+		const vorher = await angezeigteZeit(feld);
+		expect(vorher, 'Ausgangswert ist eine gueltige Rasterzeit').toMatch(/^\d{2}:(00|15|30|45)$/);
+
+		await tippeUhrzeit(page, feld, '05:50');
+		await page.keyboard.press('Tab');
+		await expect(reiter.getByTestId(ZT.zeitFehler('morgen'))).toHaveText(
+			'Bitte eine Zeit im Viertelstunden-Raster eintragen (00, 15, 30, 45)'
+		);
+
+		// Neuladen (loest einen etwa ausstehenden Speichervorgang aus): 05:50 nie gesendet, alter Wert steht.
+		await page.reload();
+		const neu = await oeffneZustellung(page, 'route', TRIP_ID);
+		expect(await angezeigteZeit(neu.getByTestId(ZT.zeit('morgen')))).toBe(vorher);
+		for (const r of puts) expect(r.postData() ?? '', 'AC-3: 05:50 darf nie gesendet werden').not.toMatch(/05:50/);
 	});
 
 	test('AC-4: dieselbe Stunden-Auswahl beim Anlegen unter /trips/new', async ({ page }) => {
@@ -138,16 +126,9 @@ test.describe('Issue #1379: Versandzeit nur als volle Stunde waehlbar', () => {
 		const tabbar = page.getByTestId('tn-mobile-tabbar');
 		await tabbar.getByRole('tab', { name: /Etappen/ }).click({ force: true });
 
-		const gpx = path.resolve('./e2e/fixtures/test-trip.gpx');
-		const stageCount = await page.locator('.tn-mobile input[type="file"][accept=".gpx"]').count();
-		for (let i = 0; i < stageCount; i++) {
-			const input = page.locator('.tn-mobile input[type="file"][accept=".gpx"]').first();
-			await Promise.all([
-				page.waitForResponse((r) => r.url().includes('/api/gpx/parse'), { timeout: 30_000 }).catch(() => null),
-				input.setInputFiles(gpx)
-			]);
-			await page.waitForTimeout(600);
-		}
+		// #3672: je Etappe auf die Parse-Antwort und das Verschwinden der Datei-Eingabe warten
+		// (statt fester Pause); bleibt die Antwort aus, scheitert der Test laut.
+		await tripGpxHochladen(page, true);
 
 		await tabbar.getByRole('tab', { name: /Wetter/ }).click({ force: true });
 		// #3332 (AC-1): im Schritt Zustellung steht derselbe Reiter Zustellung wie im Hub — dieselbe

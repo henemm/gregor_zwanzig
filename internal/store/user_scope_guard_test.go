@@ -121,6 +121,7 @@ var storeMethodRegister = map[string]guardEntry{
 	"SaveLinkCode":              exempt("Kennung als expliziter Parameter, nicht s.UserID"),
 	"LoadLinkCode":              exempt("Kennung als expliziter Parameter, nicht s.UserID"),
 	"LearnPremiumSmsReplyTo":    exempt("Kennung als expliziter Parameter id, kontouebergreifende Eindeutigkeit (ADR-0116)"),
+	"IsVerifiedSmsNumber":       exempt("iteriert über ListUserIDs/LoadUser(id), nicht s.UserID (Issue #3652)"),
 	"ClearPremiumSmsReply":      exempt("Kennung als expliziter Parameter id, nicht s.UserID (ADR-0116)"),
 	"SaveVerificationToken":     exempt("Kennung als expliziter Parameter, nicht s.UserID"),
 	"LoadVerificationToken":     exempt("Kennung als expliziter Parameter, nicht s.UserID"),

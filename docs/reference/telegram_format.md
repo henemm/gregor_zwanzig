@@ -1,7 +1,7 @@
 ---
 entity_id: telegram_format
 type: reference
-version: "1.16"
+version: "1.17"
 status: active
 created: 2026-10-21
 updated: 2026-11-30
@@ -106,7 +106,7 @@ und Antworten stehen in der **Kontosprache** (`resolve_user_lang`). Ein englisch
 `TODAY`, `RESTDAY`) ergibt eine englische Antwort, auch bei deutschem Konto (`telegram_englisch`,
 `src/services/trip_command_processor.py`).
 
-**Kopfzeile des Trip-Briefings (#3052):** Die Briefing-Art steht in der Kontosprache, z. B. „Abend 15.07.2026“ (de) bzw. „Evening 15.07.2026“ (en). Sie kommt aus demselben Katalog wie die Mail (`mail.kopf.typ_morning|evening|alert`) über den gemeinsamen Helfer `briefing_typ()` in `src/output/renderers/briefing_typ.py`; Mail und Telegram zeigen damit dieselbe Art. Unbekannte Typen fallen auf die Großschreibung des Typnamens zurück. Das Datum bleibt unverändert.
+**Kopfzeile des Trip-Briefings (#3052):** Die Briefing-Art steht in der Kontosprache, z. B. „Abend 15.07.2026“ (de) bzw. „Evening 15 Jul 2026“ (en). Sie kommt aus demselben Katalog wie die Mail (`mail.kopf.typ_morning|evening|alert`) über den gemeinsamen Helfer `briefing_typ()` in `src/output/renderers/briefing_typ.py`; Mail und Telegram zeigen damit dieselbe Art. Unbekannte Typen fallen auf die Großschreibung des Typnamens zurück. Das Datum steht seit #3591 in der Kontosprache (`fmt_date_numeric` aus `src/i18n/format.py`, en „29 Oct 2026“, de „29.10.2026“) und bleibt in Ortszeit (#397). Die Warnzeile behält ihr Format (`Thu 29 Oct` / `Do 29.10.`).
 
 **Stufenwörter (#2784):** Gewitter-Stufe (z. B. „leicht" / „light"), Wind- und Regen-Adjektive folgen der Kontosprache in Fußzeile, Kurzübersicht, Segment-Tabellen des Briefings und in den Stundenzeilen des Änderungs-Alarms. Auch der Gewitterteil der Ausblick-Zeile (Stufenwort und Auslöser, z. B. „⚡medium@13 · CAPE, Lightning density“) folgt seit #3589 der Kontosprache; die frühere Ausnahme #2665 ist aufgehoben (ADR-0104 Nr. 5). Kürzel (`TH`, `VS`, `FZ`) bleiben in jeder Sprache unverändert. Der Kopf der Zeitspalte in der Segment-Tabelle ist dagegen kein Kürzel, sondern Nutzertext und folgt der Kontosprache über den Katalogschlüssel `telegram.tabelle.zeit` (Deutsch „Zt“, Englisch „Hr“; zweistellig wegen der 32-Zeichen-Tabellenbreite, #3014).
 
@@ -153,6 +153,7 @@ das Menü ist botweit und bleibt deutsch (P7 #2669, Known Limitations); die Zeil
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.17 | 2026-12-01 | Trip-Telegram (#3591): Kopfdatum in der Kontosprache (en `Morning 29 Oct 2026`, de unverändert `Morgen 29.10.2026`), weiter in Ortszeit; Warnzeile unverändert. |
 | 1.16 | 2026-11-30 | Trip-Telegram (#2799 S7a3b): Vermerk, dass Nacht-Zeile und Nacht-Untergrenze der T-Zeile keine Ampel-Marke tragen (Nachtwert ohne Stunde). Ausgabe unverändert. |
 | 1.15 | 2026-11-30 | Ausblick-Zeile (#3589): Gewitterteil (Stufenwort und Auslöser) folgt der Kontosprache, in Trip- und Orte-Telegram; Ausnahme #2665 aufgehoben. Deutsch unverändert. |
 | 1.14 | 2026-11-30 | Telegram-Prüfung des Orts-Vergleichs (#3574): Kanal-Validator prüft die Orte-Nachricht gegen das gespeicherte Preset (`kanal_validator.py --kontext vergleich`); Hinweis-Regel „ohne Wert an diesem Ort“ in §2 ergänzt. Keine Formatänderung am Renderer. |

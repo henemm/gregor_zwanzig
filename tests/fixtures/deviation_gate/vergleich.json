@@ -1,0 +1,10 @@
+{
+  "id": "gate-3626-vergleich",
+  "name": "GATE3626 Vergleich",
+  "profil": "allgemein",
+  "schedule": "manual",
+  "location_ids": ["gate-3626-ort-1", "gate-3626-ort-2"],
+  "display_config": {
+    "ampel": {"template": "allgemein"}
+  }
+}

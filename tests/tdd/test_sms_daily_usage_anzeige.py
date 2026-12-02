@@ -116,7 +116,8 @@ def test_get_daily_usage_liefert_dict_schema_je_kanal():
     ergebnis = sms_daily_limit.get_daily_usage(uid, datetime.now(timezone.utc))
 
     assert set(ergebnis.keys()) == {"sms", "premium_sms"}
-    assert ergebnis["sms"] == {"used": 2, "limit": 10, "reserve": 2}
+    # #3653: `sms` traegt zusaetzlich das Antwort-Kontingent des SMS-Befehlseingangs (#3652).
+    assert ergebnis["sms"] == {"used": 2, "limit": 10, "reserve": 2, "reply_used": 0, "reply_limit": 15}
     assert ergebnis["premium_sms"]["used"] == 1
     assert ergebnis["premium_sms"]["limit"] == 15
     assert ergebnis["premium_sms"]["reserve"] == 3

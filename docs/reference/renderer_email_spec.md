@@ -2,7 +2,7 @@
 
 This document defines how E-Mail reports are generated in Gregor Zwanzig.
 
-**Last Updated:** 2026-11-30 (Issue #2799 S7a3b — Pille „Nacht“ im Abendbriefing, nach der Ampel getönt); 2026-11-30 (Issue #2868 — Ampel-Satz nennt die Niederschlagsgröße ausgeschrieben, Sprung-Richtung für Stufen-Größen); 2026-11-21 (Issue #3139 — Niederschlagsart `precip_type` zeigt das Wort der Nutzersprache statt Programmname, Zeile „Wort" in der Anzeige-Tabelle)
+**Last Updated:** 2026-12-01 (Issue #3260 S2d — Orts-Alarm-Stundenzeilen folgen Roh/Einfach der Stelle `email`, Abschnitt „Abweichungs-Alarm: Stundenzeilen“); 2026-11-30 (Issue #2799 S7a3b — Pille „Nacht“ im Abendbriefing, nach der Ampel getönt); 2026-11-30 (Issue #2868 — Ampel-Satz nennt die Niederschlagsgröße ausgeschrieben, Sprung-Richtung für Stufen-Größen); 2026-11-21 (Issue #3139 — Niederschlagsart `precip_type` zeigt das Wort der Nutzersprache statt Programmname, Zeile „Wort" in der Anzeige-Tabelle)
 
 **Vorher:** 2026-09-15 (Issue #2136/ADR-0068 — Pfad 1 des Ausblicks („Altform-Zweig")
 verliert seine hartkodierte Kürzel-Namensliste `N · D · R · PR · Wind · Böen · Gew`; Spaltenköpfe
@@ -227,7 +227,7 @@ Spec: `docs/specs/modules/fix_2598_ortsvergleich_alarm_kopfzeile.md`.
 Die Abweichungs-Alarm-Mail (Trip und Ortsvergleich; `src/output/renderers/alert/render.py::render_email`) zeigt unter der Kopfzeile **jedes Ereignisses** einen eigenen Block mit einer Tabellenzeile je betroffener Stunde: `HH:MM | alt → neu` (Ortszeit, `local_fmt`). Keine gemeinsame Tabelle über mehrere Ereignisse.
 
 - **Darstellung Trip:** wie das Briefing desselben Kanals und Trips — ROH = Stufenwort bzw. Wert, EINFACH = farbiger Punkt aus HTML/CSS (**keine Emojis**, #2220). Modus aus der Anzeige-Konfiguration des jeweiligen Nutzers.
-- **Darstellung Ortsvergleich:** Stundenwerte immer roh (wie die Stundentabelle der Vergleichs-Mail, PO-Entscheid 2026-10-21), Zeilen nur unter betroffenen Orten.
+- **Darstellung Ortsvergleich:** Roh/Einfach folgt der Stelle `email` der Tabelle „Was steht wo“ (seit 2026-12-01, #3260 S2d, ADR-0124 Nr. 11); ohne gespeicherte Tabelle bleibt sie roh (wie die Stundentabelle der Vergleichs-Mail, PO-Entscheid 2026-10-21). Zeilen nur unter betroffenen Orten. Gemeinsamer Baustein: `src/services/alert_format_modes.py`.
 - **Auswahl** (`alert/hours.py`): Metrik mit Stufe = Stufenwechsel; Metrik ohne Stufe = Stundendifferenz ≥ Alarmschwelle der Metrik; angezeigt wird der zusammenhängende Bereich erste bis letzte betroffene Stunde. Alt/neu werden per UTC-Zeitstempel gepaart.
 - **Kappung:** höchstens 6 Zeilen (die stärksten, in Zeitfolge) plus Hinweiszeile „betroffen HH:MM–HH:MM".
 - **Summen-Metriken** (z. B. Niederschlag): Summe bleibt in der Kopfzeile, die Zeilen zeigen Stundenwerte.
@@ -372,6 +372,22 @@ kommen über das keyword-only Pflichtparameter-Objekt `ampel=` (`src/app/ampel.p
 eigene Abweichungen); die Tabelle zeigt damit nur die Vorlage „Allgemein“. Ratsche: `tests/tdd/test_kein_leser_liest_display_thresholds.py` (kein Lesezugriff auf
 `display_thresholds` in `src/output/**`).
 
+**Bezugshöhe (seit #2799 S7b1a, 2026-12-01):** Relative Ampel-Metriken (Nullgrad- und
+Schneefallgrenze, `AMPEL_RELATIV`) speichert die Ampel als Abstand zu einer Bezugshöhe (höchster
+Wegpunkt der Etappe). `ampel_mit_bezug` (`src/app/ampel.py`) rechnet sie vor der Farbentscheidung in
+absolute Grenzen um; ohne Bezug entfallen sie. Das Trip-Briefing reicht die so bereinigte Ampel über
+die `_mit_ampel`-Einstiege (`render_email_mit_ampel`, `render_html_mit_ampel`,
+`render_telegram_bubbles_mit_ampel`) an Mail-HTML und Telegram. Ausgabe bleibt in S7b1a unverändert,
+da beide Metriken noch nicht in `AMPEL_LESER` stehen.
+
+**Ampel-Durchreichung Klartext und Kompakt (seit #2799 S7b1b, 2026-12-02):** Die Trip-Mail-Renderer
+Klartext (`render_plain_mit_ampel`, `src/output/renderers/email/plain.py`) und Kompakt
+(`render_compact_mit_ampel`, `src/output/renderers/email/compact.py`) nehmen die Ampel als
+Pflicht-Keyword `ampel=` entgegen. `render_email_mit_ampel` reicht die übergebene Ampel an beide
+durch, so dass Mail-HTML, Klartext und Kompakt dieselbe bereinigte Ampel nutzen. Die Einstiege
+`render_plain`, `render_compact` und `render_email` lösen die Ampel weiter selbst auf (`resolve_ampel`)
+und sind byte-gleich zum bisherigen Stand (Goldens unverändert).
+
 **Nicht verwechseln:** `risk_thresholds` (Risk Engine, `api_contract.md` §7) ist eine getrennte
 Größe mit eigener LOW/MODERATE/HIGH-Skala und wird von der Ampel nicht berührt.
 
@@ -500,6 +516,8 @@ alle Mail-Arten; der Kopf `X-GZ-Lang` nennt sie (`de` oder `en`).
 **Was wechselt:** Betreff, Abschnitts- und Tabellenüberschriften, Hinweise und Legendenzeilen aus den
 Katalogbereichen `mail.*`, `vergleich.*`, `alarm.*` und `warnung.*` (`src/i18n/messages/{de,en}/`);
 Die Fußzeile der Trip-Klartextmail (`mail.fusszeile.erstellt` / `mail.fusszeile.daten`: DE „Erstellt:“ / „Daten:“, EN „Generated:“ / „Data:“, seit 2026-11-29, #3074); Wettergrößen in voller Form über `label(lang)` aus dem Metrik-Register (`src/app/metric_catalog.py`). Die Niederschlagsart (`precip_type`) ist ein Wort aus `vergleich.niederschlagsart.*` über `precip_type_label()` (`src/output/metric_format.py`, seit 2026-11-21, #3139); Trip-Mail und Orts-Vergleich nutzen dieselbe Quelle.
+
+**Risiko-Legende (#3645, 2026-12-01):** Der grüne Punkt heißt DE „unkritisch / ohne Farbe“, EN „no concern / uncoloured“ (`mail.legende.risk_gruen`). Grün bleibt ungetönt, Zell-Hintergrund entfällt bei Grün; Trip- und Orts-Mail lesen denselben Schlüssel. Spec: `docs/specs/modules/fix_3645_legende_gruen.md`.
 
 **Was bleibt:** Spaltenkürzel `col_label` und `compact_label`, Kürzel und Token-Zeile, `sms_code`,
 Kanal- und Providernamen, Orte, Trip-Namen. Amtliche Warntexte bleiben in ihrer Quellsprache.

@@ -110,8 +110,8 @@
       "ID_VERZWEIGUNG": 1
     },
     "src/output/renderers/compact_summary.py": {
-      "SCHWELLE": 6,
-      "VERARBEITUNG_AUSSEN": 14
+      "SCHWELLE": 1,
+      "VERARBEITUNG_AUSSEN": 12
     },
     "src/output/renderers/compare_hourly_metric_ids.py": {
       "ID_SAMMLUNG": 4
@@ -203,7 +203,7 @@
       "ID_SAMMLUNG": 2
     },
     "src/services/weather_metrics.py": {
-      "SCHWELLE": 36,
+      "SCHWELLE": 24,
       "VERARBEITUNG_AUSSEN": 14
     },
     "src/services/weather_snapshot.py": {
@@ -216,5 +216,5 @@
       "VERARBEITUNG_AUSSEN": 1
     }
   },
-  "hoechststand": 402
+  "hoechststand": 383
 }

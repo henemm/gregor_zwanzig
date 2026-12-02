@@ -1,0 +1,132 @@
+{
+  "id": "gate-3692-trip-schwelle",
+  "name": "GATE3692",
+  "stages": [
+    {
+      "id": "T1",
+      "name": "Etappe 1",
+      "date": "2026-10-29",
+      "waypoints": [
+        {
+          "id": "G1a",
+          "name": "Start",
+          "lat": 42.2,
+          "lon": 9.05,
+          "elevation_m": 400
+        },
+        {
+          "id": "G1b",
+          "name": "Ziel",
+          "lat": 42.25,
+          "lon": 9.09,
+          "elevation_m": 1200
+        }
+      ]
+    }
+  ],
+  "aggregation": {
+    "profile": "summer_trekking"
+  },
+  "display_config": {
+    "trip_id": "gate-3692-trip-schwelle",
+    "metrics": [
+      {
+        "metric_id": "temperature",
+        "enabled": true,
+        "bucket": "primary",
+        "order": 0
+      },
+      {
+        "metric_id": "wind",
+        "enabled": true,
+        "bucket": "primary",
+        "order": 1
+      },
+      {
+        "metric_id": "gust",
+        "enabled": true,
+        "bucket": "primary",
+        "order": 2
+      },
+      {
+        "metric_id": "precipitation",
+        "enabled": true,
+        "bucket": "primary",
+        "order": 3
+      },
+      {
+        "metric_id": "thunder",
+        "enabled": true,
+        "bucket": "primary",
+        "order": 4
+      }
+    ],
+    "placements": {
+      "version": 1,
+      "rows": [
+        {
+          "metric_id": "temperature",
+          "formats": {
+            "email": "raw",
+            "telegram": "raw"
+          }
+        },
+        {
+          "metric_id": "wind",
+          "formats": {
+            "email": "raw",
+            "telegram": "raw"
+          }
+        },
+        {
+          "metric_id": "gust",
+          "formats": {
+            "email": "simplified",
+            "telegram": "simplified"
+          }
+        },
+        {
+          "metric_id": "precipitation",
+          "formats": {
+            "email": "raw",
+            "telegram": "raw"
+          }
+        },
+        {
+          "metric_id": "thunder",
+          "formats": {
+            "email": "raw",
+            "telegram": "raw"
+          }
+        }
+      ],
+      "outlook_reports": []
+    },
+    "ampel": {
+      "template": "alpen-trekking"
+    }
+  },
+  "report_config": {
+    "trip_id": "gate-3692-trip-schwelle",
+    "enabled": true,
+    "send_email": true,
+    "send_sms": false,
+    "send_telegram": false,
+    "email_format": "full",
+    "alert_on_changes": true
+  },
+  "alert_rules": [
+    {
+      "id": "r-gust",
+      "kind": "absolute",
+      "metric": "wind_gust",
+      "threshold": 50,
+      "unit": "km/h",
+      "severity": "warning",
+      "enabled": true,
+      "channels": [
+        "email"
+      ]
+    }
+  ]
+}

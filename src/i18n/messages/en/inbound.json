@@ -204,5 +204,9 @@
   "inbound.aenderung.ohne_ziel": "your account",
   "inbound.aenderung.rueckweg_weiter": "Send RESUME (via Premium SMS, Telegram or email).",
   "inbound.aenderung.rueckweg_pause": "Send PAUSE or STOP (via Premium SMS, Telegram or email).",
-  "inbound.aenderung.rueckweg_editor": "Correct the stages in the trip editor on the website."
+  "inbound.aenderung.rueckweg_editor": "Correct the stages in the trip editor on the website.",
+  "inbound.aenderung.betreff_sms": "Change via SMS: {befehl}",
+  "inbound.aenderung.text_sms": "A change was made via the SMS channel (your verified mobile number) on {zeit}.\n\nCommand: {befehl}\nAffects: {ziel}\nResult: {ergebnis}\n\nTo undo: {rueckweg}\n\nNot you? Check your verified mobile number in your account settings.",
+  "inbound.aenderung.rueckweg_weiter_sms": "Send RESUME (via SMS, Telegram or email).",
+  "inbound.aenderung.rueckweg_pause_sms": "Send PAUSE or STOP (via SMS, Telegram or email)."
 }

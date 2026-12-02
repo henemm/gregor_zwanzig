@@ -136,7 +136,14 @@ def _settings(*, email: bool, telegram: bool) -> Settings:
     else:
         upd.update(smtp_host=None, smtp_user=None, smtp_pass=None, mail_to=None)
     if telegram:
-        upd.update(telegram_bot_token="test-token", telegram_chat_id="12345")
+        # Issue #1476 (Herkunftssperre) / #3569: aus einem Testlauf-Checkout
+        # verlangt TelegramOutput die Test-Chat-ID, sonst bricht der Versand ab.
+        # Explizit auf die Stub-Chat-ID gesetzt (Vorbild test_issue_1168), damit
+        # der Test nicht von GZ_TELEGRAM_TEST_CHAT_ID aus einer Host-.env abhaengt.
+        upd.update(
+            telegram_bot_token="test-token", telegram_chat_id="12345",
+            telegram_test_chat_id="12345",
+        )
     else:
         upd.update(telegram_bot_token="", telegram_chat_id="")
     return Settings().model_copy(update=upd)
@@ -350,9 +357,13 @@ def test_ac4_telegram_only_unchanged():
     Alert-Log + Throttle gesetzt (Verhalten unverändert)."""
     from output.channels import telegram as telegram_module
     from services.trip_alert import TripAlertService
+    from tests.helpers.telegram_empfaenger import mit_profil_chat
 
     class _Handler(BaseHTTPRequestHandler):
         def do_POST(self):  # noqa: N802
+            # #3569: Request-Body vollstaendig lesen -- ungelesene Daten beim
+            # Schliessen fuehren (macOS) zu "Connection reset by peer".
+            self.rfile.read(int(self.headers.get("Content-Length") or 0))
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
@@ -376,7 +387,12 @@ def test_ac4_telegram_only_unchanged():
             alert_on_changes=True,
         )
         trip = _trip(report_config=config)
-        service = TripAlertService(settings=settings, throttle_hours=0, user_id=TEST_USER)
+        # Issue #1412 S4a / #3569: der Transport liest den Chat aus dem
+        # Nutzerprofil (TelegramRecipient.for_user), nicht aus den Settings.
+        service = TripAlertService(
+            settings=settings, throttle_hours=0,
+            user_id=mit_profil_chat(TEST_USER, settings),
+        )
         service.clear_throttle(trip.id)
         assert service._effective_alert_channels(trip) == {"telegram"}
 
