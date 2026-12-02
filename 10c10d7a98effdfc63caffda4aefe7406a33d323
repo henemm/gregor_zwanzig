@@ -1,0 +1,75 @@
+{
+  "verified_commit": "10c10d7a98effdfc63caffda4aefe7406a33d323",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Staging spec-run orte-namen-3639 DE+EN, computer+handy: Men\u00fcpunkt zu /compare (Seitenleiste nav-compare, untere Leiste bottom-nav-item-compare) hei\u00dft Orte/Locations",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/compare",
+      "evidence": "h1 der Liste = Orte/Locations, DE+EN, computer+handy",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/compare/new",
+      "evidence": "Reiter Name, Eyebrow Neues Orte-Abo/New locations subscription, Brotkrumen-Elternteil Orte/Locations, kein vergleich/comparison im sichtbaren Assistententext; DE+EN, computer+handy",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "/ und /compare",
+      "evidence": "Anlege-Knopf + Neues Orte-Abo / + New locations subscription; DE+EN, computer+handy",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "/archiv",
+      "evidence": "Archiv-Reiter Orte n / Locations n; DE+EN. Leertext/L\u00f6schen-R\u00fcckfrage nur lokal per Katalog- und SSR-Test belegt (rein lesende Abnahme)",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-02T23:57:57.091657+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging 10c10d7: Abnahme orte-namen-3639 DE und EN je 12/12 gr\u00fcn (Computer+Handy), AC-1 bis AC-5",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging 10c10d7: Abnahme orte-namen-3639 DE und EN je 12/12 gr\u00fcn (Computer+Handy), AC-1 bis AC-5",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-02T23:57:57.091657+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
