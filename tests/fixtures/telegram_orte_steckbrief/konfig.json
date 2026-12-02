@@ -1,0 +1,164 @@
+{
+ "id": "gz-orte-1",
+ "name": "Wochenende Tirol",
+ "schedule": "daily",
+ "kind": "vergleich",
+ "location_ids": [
+  "golden-0",
+  "golden-1",
+  "golden-2"
+ ],
+ "display_config": {
+  "placements": {
+   "version": 1,
+   "rows": [
+    {
+     "metric_id": "rain_probability",
+     "places": {
+      "email": true,
+      "sms": true,
+      "hourly": true,
+      "outlook": true,
+      "telegram": true
+     }
+    },
+    {
+     "metric_id": "gust",
+     "places": {
+      "email": true,
+      "sms": true,
+      "hourly": true,
+      "outlook": true,
+      "telegram": true
+     }
+    },
+    {
+     "metric_id": "precipitation",
+     "places": {
+      "email": true,
+      "sms": true,
+      "hourly": true,
+      "outlook": true,
+      "telegram": true
+     }
+    },
+    {
+     "metric_id": "temperature",
+     "places": {
+      "email": true,
+      "sms": true,
+      "hourly": true,
+      "outlook": true,
+      "telegram": true
+     }
+    },
+    {
+     "metric_id": "wind",
+     "places": {
+      "email": true,
+      "sms": true,
+      "hourly": true,
+      "outlook": true,
+      "telegram": true
+     }
+    },
+    {
+     "metric_id": "thunder",
+     "places": {
+      "email": true,
+      "sms": true,
+      "hourly": true,
+      "outlook": true,
+      "telegram": true
+     }
+    },
+    {
+     "metric_id": "cloud_total",
+     "places": {
+      "email": true,
+      "sms": true,
+      "hourly": true,
+      "outlook": true,
+      "telegram": true
+     }
+    },
+    {
+     "metric_id": "uv_index",
+     "places": {
+      "email": true,
+      "sms": true,
+      "hourly": true,
+      "outlook": true,
+      "telegram": true
+     }
+    },
+    {
+     "metric_id": "humidity",
+     "places": {
+      "email": true,
+      "sms": true,
+      "hourly": true,
+      "outlook": true,
+      "telegram": true
+     }
+    },
+    {
+     "metric_id": "sunshine",
+     "places": {
+      "email": true,
+      "sms": true,
+      "hourly": true,
+      "outlook": true,
+      "telegram": true
+     }
+    }
+   ],
+   "outlook_reports": [
+    "morning",
+    "evening"
+   ]
+  },
+  "active_metrics": [
+   {
+    "metric_id": "rain_probability",
+    "aggregation": "max"
+   },
+   {
+    "metric_id": "gust",
+    "aggregation": "max"
+   },
+   {
+    "metric_id": "precipitation",
+    "aggregation": "sum"
+   },
+   {
+    "metric_id": "temperature",
+    "aggregation": "max"
+   },
+   {
+    "metric_id": "wind",
+    "aggregation": "max"
+   },
+   {
+    "metric_id": "thunder",
+    "aggregation": "max"
+   },
+   {
+    "metric_id": "cloud_total",
+    "aggregation": "avg"
+   },
+   {
+    "metric_id": "uv_index",
+    "aggregation": "max"
+   },
+   {
+    "metric_id": "humidity",
+    "aggregation": "avg"
+   },
+   {
+    "metric_id": "sunshine",
+    "aggregation": "sum"
+   }
+  ]
+ }
+}
