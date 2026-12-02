@@ -343,43 +343,13 @@ def erwartete_kaskade(
 # ---------------------------------------------------------------------------
 
 _HEADER_TRENNER_RE = re.compile(r"^\s*-{3,}(\s+-{3,})+\s*$")
-_PLATZHALTER = {"-", "–", "?", ""}
-#: Deutsche Himmelsrichtungs-Kuerzel -- narrow.py haengt sie an den Windwert
-#: an ("20 W"), wenn wind_direction im Skalenmodus gemeinsam mit wind aktiv
-#: ist (should_merge_wind_dir). Fuer die Tabellen-Tokenisierung wird ein
-#: solches Kuerzel wieder an sein Zahlwort angehaengt.
-_HIMMELSRICHTUNGEN = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"}
-
-
-def _zell_modus(wert: str) -> Optional[str]:
-    """"raw" | "friendly" | None (Platzhalter/Null-Form -- kein Modus ablesbar)."""
-    if wert in _PLATZHALTER:
-        return None
-    return "raw" if _ist_numerisch(wert) else "friendly"
-
-
-def _hat_richtungs_suffix(wert: str) -> bool:
-    """Endet die Zelle auf ein Himmelsrichtungs-Kuerzel ("20 W")?"""
-    teile = wert.split()
-    return len(teile) == 2 and teile[1] in _HIMMELSRICHTUNGEN
-
-
-def _tabellen_tokens_mit_richtungs_merge(zeile: str, spaltenzahl: int) -> list[str]:
-    """``zeile.split()``, mit Ruecklauf fuer die Windrichtungs-Verschmelzung
-    (narrow.py: Windwert + Himmelsrichtung landen als EINE Zelle mit
-    innerem Leerzeichen, z.B. "20 W"). Nur wenn genau EIN Token zu viel da
-    ist UND eines davon ein Himmelsrichtungs-Kuerzel ist, wird es an das
-    VORANGEHENDE Token zurueckgehaengt."""
-    tokens = zeile.split()
-    if len(tokens) == spaltenzahl:
-        return tokens
-    if len(tokens) == spaltenzahl + 1:
-        for i, tok in enumerate(tokens):
-            if tok in _HIMMELSRICHTUNGEN and i > 0:
-                merged = tokens[:i - 1] + [f"{tokens[i-1]} {tok}"] + tokens[i + 1:]
-                if len(merged) == spaltenzahl:
-                    return merged
-    return tokens
+# Zellhelfer und ``parse_telegram_rich`` liegen seit #3573 im Hook
+# ``.claude/hooks/_kanal_parser.py`` (eine Quelle fuer Orakel und Validator).
+_PLATZHALTER = _kanal_parser._PLATZHALTER
+_HIMMELSRICHTUNGEN = _kanal_parser._HIMMELSRICHTUNGEN
+_zell_modus = _kanal_parser._zell_modus
+_hat_richtungs_suffix = _kanal_parser._hat_richtungs_suffix
+_tabellen_tokens_mit_richtungs_merge = _kanal_parser._tabellen_tokens_mit_richtungs_merge
 
 
 def _email_tabellen_kopf_und_zeile(text: str) -> tuple[list[str], list[str]]:
@@ -454,44 +424,7 @@ def parse_email_html(html: str) -> tuple[list[str], dict[str, Optional[str]]]:
     return ids, modi
 
 
-def parse_telegram_rich(bodies: list[str]) -> tuple[list[str], dict[str, Optional[str]]]:
-    """Sucht ueber ALLE Bubble-Texte den Tabellenkopf (Zeile beginnend mit
-    "Zt ") des ERSTEN Segments -- ignoriert Kurzuebersicht/Fusszeile/Nacht/
-    Ausblick.
-
-    B5-Regel: eine Spalte, deren gesamte gesampelte Zelle ein Platzhalter ist
-    (Geisterspalte), zaehlt NICHT als "erscheint" -- ihr Kuerzel wird aus der
-    ID-Liste entfernt (sie bleibt dadurch automatisch ohne Reihenfolge-/
-    Roh-Einfach-Zelle, s. Matrix-Regel "nur bei beidseitiger Praesenz").
-    """
-    for body in bodies:
-        zeilen = body.splitlines()
-        for i, zeile in enumerate(zeilen):
-            if zeile.startswith("Zt "):
-                kopf = zeile.split()
-                daten = _tabellen_tokens_mit_richtungs_merge(zeilen[i + 1], len(kopf))
-                assert len(kopf) == len(daten), (
-                    f"Telegram-Tabellenkopf/-zeile passen nicht zusammen: "
-                    f"{kopf!r} vs {daten!r}"
-                )
-                ids, modi = [], {}
-                for label, wert in zip(kopf[1:], daten[1:]):
-                    mid = _COMPACT_LABEL_TO_ID.get(label)
-                    if mid is None:
-                        continue
-                    modus = _zell_modus(wert)
-                    if modus is None:
-                        continue  # Geisterspalte: zaehlt nicht als "erscheint"
-                    ids.append(mid)
-                    modi[mid] = modus
-                    # #2422 S6 (B5): ist die Windrichtung im Skalenmodus in die
-                    # Windzelle verschmolzen ("20 W"), ERSCHEINT sie -- als
-                    # Kompass-Sektor, also "friendly" -- direkt an der Windzelle.
-                    if mid == "wind" and _hat_richtungs_suffix(wert):
-                        ids.append("wind_direction")
-                        modi["wind_direction"] = "friendly"
-                return ids, modi
-    raise AssertionError("Kein Telegram-Tabellenkopf ('Zt ...') in den Bubbles gefunden")
+parse_telegram_rich = _kanal_parser.parse_telegram_rich
 
 
 # Die SMS-Textparser (``_sms_treffer``, ``parse_sms_artig``) liegen seit #3571 in
@@ -819,14 +752,10 @@ def compare_erwartete_metriken(preset_json: dict, kanal: str) -> Optional[list[s
     return [k for k in eintrag if k in set(basis)]
 
 
-def compare_telegram_erwartung(erwartet: Optional[list[str]]) -> tuple[list[str], int]:
-    """(Zellen je Ort, Anzahl verdraengter Groessen). #3047 Runde 7 (PO-Entscheidung
-    2026-11-16, AC-24): nichts faellt weg -- die ersten
-    ``COMPARE_TELEGRAM_ZELLEN_JE_ORT`` Zellen stehen in Zeile 1, alle weiteren in
-    Zeile 2 desselben Ortes; verdraengt wird keine Groesse mehr."""
-    if erwartet is None:
-        return [], 0
-    return list(erwartet), 0
+# #3574 (S4): Telegram-Parser und Erwartung des Orts-Vergleichs leben im Hook
+# ``_kanal_parser`` (der Validator nutzt sie, ohne aus ``tests/`` zu importieren);
+# das Orakel importiert sie von dort (nur sein Beschriftungs-Register bleibt hier).
+compare_telegram_erwartung = _kanal_parser.compare_telegram_erwartung
 
 
 # --- Parser ---------------------------------------------------------------
@@ -867,30 +796,10 @@ def compare_parse_email_plain(text: str, orte: list[str]) -> dict[str, list[str]
 
 def compare_parse_telegram(text: str, orte: list[str]) -> tuple[dict[str, list[str]], Optional[int]]:
     """Telegram-Vergleichstext -> ({Ort: [Schluessel in Zellenfolge]},
-    Anzahl im Ueberlauf-Hinweis genannter verdraengter Groessen oder ``None``)."""
-    ergebnis: dict[str, list[str]] = {}
-    hinweis: Optional[int] = None
-    aktuell: Optional[str] = None
-    for zeile in text.splitlines():
-        if zeile in orte:
-            aktuell = zeile
-            ergebnis.setdefault(aktuell, [])
-            continue
-        if aktuell is None or not zeile.startswith("   "):
-            continue
-        inhalt = zeile.strip()
-        m = re.match(r"^… \+(\d+) weitere Wettergrößen", inhalt)
-        if m:
-            hinweis = int(m.group(1))
-            continue
-        if inhalt.startswith("…") or inhalt == "keine Werte":
-            continue
-        for zelle in inhalt.split(" · "):
-            for label, key in _TELEGRAM_LABELS:
-                if zelle.startswith(label + " "):
-                    ergebnis[aktuell].append(key)
-                    break
-    return ergebnis, hinweis
+    Anzahl im Ueberlauf-Hinweis genannter verdraengter Groessen oder ``None``).
+    Der Parser steht im Hook (``_kanal_parser.parse_compare_telegram``), das
+    Beschriftungs-Register (``_TELEGRAM_LABELS``) hier."""
+    return _kanal_parser.parse_compare_telegram(text, orte, _TELEGRAM_LABELS)
 
 
 _SMS_KUERZEL_KEY = {v[4]: k for k, v in COMPARE_METRIKEN.items()}

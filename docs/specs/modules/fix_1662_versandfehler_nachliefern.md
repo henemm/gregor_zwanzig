@@ -15,8 +15,8 @@ tags: [briefing, dispatch, retry, issue-1662, observability]
 - [x] Approved — Product Owner, 2026-08-10 („Approved"). Freigegeben wurden AC-1 bis AC-13 in der
   hier vorliegenden Fassung, einschließlich der drei Punkte, die von der ursprünglichen
   Issue-Erwartung abweichen: (1) Begrenzung über den Zieltag statt über Fehlertyp oder Zähler,
-  (2) ein Vermerk entsteht nur, wenn KEIN Kanal zugestellt hat — ein E-Mail-Ausfall neben
-  funktionierender SMS wird nicht nachgeliefert, (3) das reguläre Briefing der Fälligkeitsstunde
+  ~~(2) ein Vermerk entsteht nur, wenn KEIN Kanal zugestellt hat — ein E-Mail-Ausfall neben
+  funktionierender SMS wird nicht nachgeliefert~~ *(Abgelöst durch #3260 S2b1, PO-Entscheid Variante C 2026-11-30: scheitert nur die Mail, wird nur die Mail nachgeholt, Vermerk `channels: ["email"]`; Spec `feat_3260_s2b1_trip_mail_nachholen.md`.)*, (3) das reguläre Briefing der Fälligkeitsstunde
   ist der „letzte Versuch", kein separater Nachhol-Versand. Vorausgegangen sind vier
   PO-Entscheidungen vom selben Tag (siehe Kontextdokument).
 
@@ -250,10 +250,11 @@ Auflösung — **Zustellbilanz statt Kanalreihenfolge**:
      **separat, direkt aus `notification_service.py`** aufgerufen (Diagnose-Journal +
      Health-Signal bleiben nützlich), und er fehlt in `sent_channels`.
 
-**Tragende Invariante:** Ein Vermerk entsteht genau dann, wenn NICHTS zugestellt wurde. Das macht
+~~**Tragende Invariante:** Ein Vermerk entsteht genau dann, wenn NICHTS zugestellt wurde. Das macht
 Doppelzustellung strukturell unmöglich und löst den Konflikt zwischen PO-Entscheidung 2
 (keine Doppelzustellung) und PO-Entscheidung 4 (Kanaltrennung) auf, ohne einen der beiden
-Grundsätze aufzuweichen.
+Grundsätze aufzuweichen.~~ *(Abgelöst durch #3260 S2b1, PO-Entscheid Variante C 2026-11-30: scheitert nur die Mail, wird nur die Mail nachgeholt, Vermerk `channels: ["email"]`; Spec `feat_3260_s2b1_trip_mail_nachholen.md`.)* Doppelzustellung bleibt ausgeschlossen: der Mail-only-Vermerk
+wird ausschließlich über die Mail nachgeholt.
 
 `src/output/channels/email.py` wird dabei nicht angefasst — Empfänger-Guard und Parity-Ratsche aus
 #1412 S2a bleiben unberührt.
@@ -317,10 +318,10 @@ Grundsätze aufzuweichen.
   - Test: Ad-hoc-Versand mit garantiert scheiterndem Kanal auslösen, danach prüfen dass kein
     Vermerk für den Trip existiert.
 
-- **AC-8:** Given E-Mail scheitert, aber SMS und Telegram sind für den Nutzer konfiguriert und
+- **AC-8:** ~~Given E-Mail scheitert, aber SMS und Telegram sind für den Nutzer konfiguriert und
   funktionieren, When der Versandlauf beendet ist, Then gehen SMS und Telegram trotzdem hinaus,
   E-Mail fehlt in der Zustellbilanz, und es entsteht KEIN Vermerk — der Nutzer hat sein Briefing
-  bereits über die funktionierenden Kanäle bekommen.
+  bereits über die funktionierenden Kanäle bekommen.~~ *(Abgelöst durch #3260 S2b1, PO-Entscheid Variante C 2026-11-30: scheitert nur die Mail, wird nur die Mail nachgeholt, Vermerk `channels: ["email"]`; Spec `feat_3260_s2b1_trip_mail_nachholen.md`.)*
   - Test: Versand mit garantiert scheiterndem E-Mail-Kanal und funktionierenden SMS-/
     Telegram-Kanälen auslösen, prüfen dass SMS und Telegram im Ergebnis als gesendet erscheinen,
     E-Mail fehlt, und dass für diesen Trip anschließend KEIN Vermerk existiert.
@@ -390,11 +391,11 @@ Logik nötig. **Nicht** in `tests/tdd/test_issue_1012_no_data_guard.py` ablegen 
 - **Mehr-Empfänger-Fall bleibt ungelöst:** Ein blockierter Empfänger unter mehreren reißt weiterhin
   alle mit (Teilzustellung ist eigene Scheibe). Für Trip-Briefings praktisch selten relevant, da
   `mail_to` dort einwertig ist.
-- **E-Mail-Ausfall neben einem funktionierenden Kanal wird nicht nachgeliefert:** Schlägt E-Mail
+- ~~**E-Mail-Ausfall neben einem funktionierenden Kanal wird nicht nachgeliefert:** Schlägt E-Mail
   fehl, während SMS oder Telegram zustellen, entsteht bewusst kein Vermerk — der Nutzer hat sein
   Briefing bereits erhalten, eine Nachlieferung würde den funktionierenden Kanal doppeln. Sichtbar
   bleibt der Ausfall über das Diagnose-Journal und die Zustellbilanz, nicht über eine erneute
-  Zustellung des ausgefallenen Kanals selbst.
+  Zustellung des ausgefallenen Kanals selbst.~~ *(Abgelöst durch #3260 S2b1, PO-Entscheid Variante C 2026-11-30: scheitert nur die Mail, wird nur die Mail nachgeholt, Vermerk `channels: ["email"]`; Spec `feat_3260_s2b1_trip_mail_nachholen.md`.)*
 - **Bedeutungsverschiebung eines Bestandssignals:** `open_pending_briefings` heißt nach dieser
   Scheibe zusätzlich „Briefing nicht zugestellt" — siehe Abschnitt „Beobachtbarkeit".
   `degraded_segments_total` unterscheidet die beiden Fälle nicht.

@@ -80,7 +80,7 @@ Reihenfolge (jeweils mit grünem Schutznetz davor):
 
 Festgelegte Detailentscheidungen:
 
-- Zeitzone Delta: Versandvariante (`tz_for_coords` vom Punkt `groups[0]`). Die Vorschau liefert praktisch dieselben Koordinaten, daher kein sichtbarer Unterschied.
+- Zeitzone Delta: Orts-Zeitzone (`resolve_location_tz`) des Orts von `groups[0]`, Rueckfall `tz_for_coords` (Koordinaten). Seit #3120 in Vorschau und Versand gleich. `build_deviation_message(..., tz=...)` bekommt die erste Orts-Zone, `location_tzs` die Zone je Ort fuer die Stundenzeilen (Mail und Telegram-Blase je Ort).
 - Radar und amtlich: `resolve_location_tz(first) or UTC` auf beiden Seiten, unveraendert; ein `tz`-Override bleibt Versand-Parameter.
 - `reference_at` bleibt nur im Versand (die Vorschau setzt es heute nicht) und wird bewusst nicht veraendert.
 - Fehlerverhalten Vorschau: `render()` ohne try (heutiges Verhalten); die Unterscheidung `vergleich_keine_warnung` vs. `sent=False` bleibt in den Wrappern.
@@ -132,12 +132,12 @@ Kern deterministisch, ohne Live-Netz und ohne Mocks. Nachweis am Draht mit den l
 - **AC-7:** Given die Ratsche `DIENST_EINSTIEGE` in `test_profil_ampel_kette.py` / When die Projektion in `build_deviation_message`/`build_onset_message` wandert / Then ist die Liste der Ampel-Einstiege kleiner als vorher (nur Schrumpfen) und der Ratschentest gruen.
   - Test: Ratschentest `test_profil_ampel_kette.py` mit angepasster exakter Einstiegsliste je Funktion.
 
-- **AC-8:** Given Delta-Alarme mit gespeicherter Orts-Zeitzone / When Vorschau und Versand laufen / Then bleibt die Zeitzonen-Herleitung wie heute (`tz_for_coords`); `reference_at` wird weiter nur im Versand gesetzt.
-  - Test: Vergleich der Uhrzeiten in Vorschau und Versand fuer einen Ort mit abweichender Orts-Zeitzone; Ergebnis identisch zum Stand vor dem Umbau.
+- **AC-8:** Given Delta-Alarme mit gespeicherter Orts-Zeitzone / When Vorschau und Versand laufen / Then nutzen beide die Orts-Zeitzone (`resolve_location_tz`, Rueckfall `tz_for_coords`), also identische Uhrzeiten; `reference_at` wird weiter nur im Versand gesetzt. (Aenderung durch #3120; vorher ignorierte der Delta-Alarm `SavedLocation.timezone`.)
+  - Test: Vergleich der Uhrzeiten in Vorschau und Versand fuer einen Ort mit abweichender Orts-Zeitzone; Ergebnis gleich und in der Orts-Zeitzone (`tests/tdd/test_3120_delta_alarm_ortszeitzone.py`).
 
 ## Known Limitations
 
-- Nebenbefund, kein Teil dieser Spec: Delta-Alarm (Vorschau und Versand) nutzt `tz_for_coords` und ignoriert `SavedLocation.timezone`, Radar und amtlich nutzen `resolve_location_tz`. Ein Fix waere eine Verhaltensaenderung und wird als eigenes Issue #3120 gefuehrt.
+- Zeitzone Delta (aufgehoben durch #3120, 2026-11-30): Der Delta-Alarm nutzt jetzt `resolve_location_tz` wie Radar und amtlich, mit Rueckfall `tz_for_coords`. Die Ort-Ablage (`load_all_locations`/`save_location`) fuehrt dafuer das Feld `timezone` mit.
 - `reference_at` und der `official_notices`-Zweig bleiben ausschliesslich im Versand.
 - Interne Signaturen von `_onset/_deviation` bleiben bestehen, weil Tests (`test_s1c4b_einstiege_loesen_das_abo_auf.py:516`) sie direkt aufrufen.
 - Fallback bei LoC-Gate: amtlicher Teil als Kind-Issue abspalten.
@@ -150,3 +150,4 @@ Kern deterministisch, ohne Live-Netz und ohne Mocks. Nachweis am Draht mit den l
 ## Changelog
 
 - 2026-11-17: Initial spec created (Issue #2986, Paar P05 aus #1986)
+- 2026-11-30: Delta-Alarm nutzt Orts-Zeitzone (`resolve_location_tz`, Issue #3120): Zeile Zeitzone Delta, AC-8 und Known Limitations angepasst

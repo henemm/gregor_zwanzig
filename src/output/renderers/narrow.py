@@ -12,6 +12,7 @@ die Katalog-``compact_label`` gemappt.
 """
 from __future__ import annotations
 
+import inspect
 from dataclasses import dataclass
 from datetime import date
 from typing import TYPE_CHECKING, Optional
@@ -26,8 +27,9 @@ if TYPE_CHECKING:
 from app.ampel import faerbt_an, gelb_oder_schlechter, hat_ampel, resolve_ampel
 from app.metric_catalog import get_metric
 from i18n import Lang, fmt_date, t, tn
+from i18n.format import fmt_date_numeric
 from app.models import SegmentWeatherData, StabilityResult, ThunderLevel, UnifiedWeatherDisplayConfig
-from utils.timezone import local_fmt, local_hour
+from utils.timezone import local_dt, local_hour
 
 from output.renderers.alert.render import _esc
 from output.renderers.fallback_notice import build_fallback_lines, select_fallback_meta
@@ -365,12 +367,9 @@ def _tg_day_footer(
 
     # Sicht
     if "visibility" in enabled and min_vis is not None:
-        if min_vis >= 10000:
-            vis_word = t("telegram.fuss.sicht_gut", lang)
-        elif min_vis >= 4000:
-            vis_word = t("telegram.fuss.sicht_maessig", lang)
-        else:
-            vis_word = t("telegram.fuss.sicht_schlecht", lang)
+        # #3260 S3a: Sicht-Wort aus der Katalog-Skala ``sicht``.
+        from output.metric_format import wort
+        vis_word = wort("sicht", min_vis, lang)
         parts.append(t("telegram.fuss.sicht", lang, wort=vis_word))
 
     # 0°C-Grenze
@@ -749,7 +748,8 @@ def _outlook_lines(
             texte = [cells[i] if i < len(cells) else NO_VALUE for i in range(len(columns))]
             if gew_index is not None:
                 texte[gew_index] = thunder_cell_telegram(
-                    format_trend_tokens(stage, ampel=ampel), stage,
+                    format_trend_tokens(stage, lang=lang, ampel=ampel), stage,
+                    lang=lang,
                 )
             zellen = [f"{c['label']}: {texte[i]}" for i, c in enumerate(columns)]
             lines.extend(_wrap_cells([weekday, *zellen], _TG_PROSE_WIDTH))
@@ -759,7 +759,7 @@ def _outlook_lines(
         return lines
     for stage in multi_day_trend:
         # Issue #2792 S1c-4b: Spitzenwerte nach der Abo-Ampel (AC-19 e).
-        tok = format_trend_tokens(stage, ampel=ampel)
+        tok = format_trend_tokens(stage, lang=lang, ampel=ampel)
         weekday = _stage_day(stage, lang)
         pt, wt = tok["precip_token"], tok["wind_token"]
         precip_part = f"R{pt}" if pt != "-" else (tok["precip_str"] if tok["precip_str"] != NO_VALUE else f"R{NO_VALUE}")
@@ -777,7 +777,7 @@ def _outlook_lines(
         # dort (`thunder_cell_telegram`) -- DIESELBE Quelle, die der
         # konfigurierbare Zweig oben ruft. Ein Zeilenumbruch auf
         # _TG_PROSE_WIDTH bleibt hinnehmbar (Wort-Umbruch).
-        thunder_part = thunder_cell_telegram(tok, stage)
+        thunder_part = thunder_cell_telegram(tok, stage, lang=lang)
         trend_line = f"{weekday}  {tok['temp_str']}  {precip_part}  {wind_part}  {thunder_part}"
         lines.extend(_wrap(trend_line, _TG_PROSE_WIDTH))
         note = stage.get("note")
@@ -799,7 +799,14 @@ def render_telegram_incomplete_hint(missing_count: int, *, lang: Lang = "de") ->
     return tn("telegram.hinweis.unvollstaendig", count, lang)
 
 
-def render_telegram_bubbles(
+def render_telegram_bubbles(*, dc: UnifiedWeatherDisplayConfig, **kwargs) -> list[TelegramBubble]:
+    """Einstieg ohne Ampel: loest die Abo-Ampel aus ``dc`` auf (#2799 S7b1a).
+
+    Parameter wie ``render_telegram_bubbles_mit_ampel`` (ohne ``ampel``)."""
+    return render_telegram_bubbles_mit_ampel(dc=dc, ampel=resolve_ampel(dc), **kwargs)
+
+
+def render_telegram_bubbles_mit_ampel(
     *,
     segments: list[SegmentWeatherData],
     seg_tables: list[list[dict]],
@@ -824,6 +831,7 @@ def render_telegram_bubbles(
     starkregen_hint_text: Optional[str] = None,
     lang: Lang = "de",
     format_modes: Optional[dict[str, str]] = None,
+    ampel: dict,
 ) -> list[TelegramBubble]:
     """Render die Telegram-Briefing-Bubble-Liste (Issue #1001). Pure function.
 
@@ -845,8 +853,8 @@ def render_telegram_bubbles(
     ``friendly_keys`` (Direktaufrufe ohne Versandpfad).
     """
     fkeys = friendly_keys if friendly_keys is not None else set()
-    # Issue #2792 S1c-4b: Einstieg loest die Ampel des Abos (``dc``) auf.
-    ampel = resolve_ampel(dc)
+    # Issue #2792 S1c-4b / #2799 S7b1a: die Ampel loest der Einstieg
+    # ``render_telegram_bubbles`` bzw. das Trip-Briefing auf.
     layout = render_for_channel("telegram", dc, report_type)
     bubbles: list[TelegramBubble] = []
     # Issue #1319 Scheibe D: EINE Berechnung, an die Kurzuebersicht-
@@ -880,8 +888,9 @@ def render_telegram_bubbles(
         head_lines.extend(_wrap(_esc(trip_name), _TG_PROSE_WIDTH))
     report_date = ""
     if segments:
-        # Bug #397: Datums-Header in Ortszeit.
-        report_date = local_fmt(segments[0].segment.start_time, tz, "%d.%m.%Y")
+        # Bug #397: Datums-Header in Ortszeit; #3591: Format in Kontosprache.
+        report_date = fmt_date_numeric(
+            local_dt(segments[0].segment.start_time, tz), lang)
     # Issue #3052: Briefing-Art in Nutzersprache, dieselbe Quelle wie die Mail.
     head2 = f"{briefing_typ(report_type, lang)} {report_date}".strip()
     if head2:
@@ -1065,3 +1074,10 @@ def render_telegram_bubbles(
         text=t("telegram.kopf.aktionen", lang), reply_markup=ACTIONS_BUBBLE_BUTTONS))
 
     return bubbles
+
+
+# #2799 S7b1a: der Einstieg ``render_telegram_bubbles`` reicht per ``**kwargs``
+# durch, zeigt aber die Parameter des Ziels (ohne ``ampel``) -- eine Quelle.
+_ZIEL = inspect.signature(render_telegram_bubbles_mit_ampel)
+render_telegram_bubbles.__signature__ = _ZIEL.replace(
+    parameters=[p for p in _ZIEL.parameters.values() if p.name != "ampel"])

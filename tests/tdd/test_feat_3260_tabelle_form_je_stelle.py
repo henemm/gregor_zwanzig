@@ -27,7 +27,7 @@ import pytest
 
 from tests.helpers.einstellung_gleich_mail_orte import (
     ORTSNAMEN, kennungen, klartext_ausblick as orte_klartext_ausblick,
-    klartext_vergleichswerte,
+    klartext_vergleichswerte, kompakt_ausblick,
 )
 from tests.helpers.einstellung_gleich_mail_trip import (
     _html_tabelle, html_ausblick, html_tabellen, klartext_ausblick, klartext_tabellen,
@@ -59,6 +59,12 @@ WORTE = {
     "kein", "mittel", "hoch",
     # Bewoelkung, ASCII-Wortstufe (neu mit #3260)
     "klar", "heiter", "wolkig", "stark bewölkt", "stark bewoelkt", "bedeckt",
+    # #3550: englische Wortstufen (von Hand, ADR-0127 Nr. 5), gleiche Gruppen
+    "weak", "moderate", "strong", "very strong",
+    "dry", "light", "heavy",
+    "unlikely", "possible", "likely", "very likely",
+    "overcast", "changeable", "fair", "sunny",
+    "clear", "mostly clear", "partly cloudy", "mostly cloudy",
 }
 #: Symbole: Wolken-Skala und Wetter-Symbol der Stunde.
 SYMBOLE = {"☀️", "🌤️", "⛅", "🌥️", "☁️", "🌧️", "🌦️", "⛈️", "🌨️", "🌫️", "🌙", "☀"}
@@ -123,6 +129,7 @@ WOLKE = ("zahl", "symbol")
 RICHTUNG = ("zahl", "kompass")
 TEMP = ("zahl", "zahl")
 GEW_WORT = ("wort", "wort")
+GEW_AMPEL = ("ampelpunkt", "ampelpunkt")  # #3515: HTML in Roh und Einfach Ampelpunkt
 
 
 def _zeile(ampel, wolke, sonne, richtung, gewitter) -> dict:
@@ -133,7 +140,7 @@ def _zeile(ampel, wolke, sonne, richtung, gewitter) -> dict:
 
 #: (Flaeche, Stelle, Ausgabe) -> {Metrik: (Form Roh, Form Einfach)}
 SOLL: dict[tuple[str, str, str], dict] = {
-    ("trip", "email", "html"): _zeile(A4, WOLKE, WOLKE, RICHTUNG, ("wort", "ampelpunkt")),
+    ("trip", "email", "html"): _zeile(A4, WOLKE, WOLKE, RICHTUNG, GEW_AMPEL),
     ("trip", "email", "text"): _zeile(W4, WOLKE, WOLKE, RICHTUNG, GEW_WORT),
     # #2799 S7a2: die Telegram-Kurzuebersicht zeigt Sonnenstunden als Tageswert
     # (Tagessumme, Katalog: Tageswert Einfach = Wort) wie das Orte-Telegram.
@@ -142,7 +149,7 @@ SOLL: dict[tuple[str, str, str], dict] = {
     ("trip", "outlook", "text"): _zeile(W4, WOLKE, W4, RICHTUNG, GEW_WORT),
     ("trip", "outlook", "telegram"): _zeile(W4, WOLKE, W4, RICHTUNG, GEW_WORT),
     ("trip", "outlook", "ascii"): _zeile(W4, ("zahl", "wort"), W4, RICHTUNG, GEW_WORT),
-    ("orte", "email", "html"): _zeile(A4, WOLKE, W4, OHNE_WERT, ("wort", "ampelpunkt")),
+    ("orte", "email", "html"): _zeile(A4, WOLKE, W4, OHNE_WERT, GEW_AMPEL),
     ("orte", "email", "text"): _zeile(W4, WOLKE, W4, OHNE_WERT, GEW_WORT),
     ("orte", "telegram", "text"): _zeile(W4, WOLKE, W4, OHNE_WERT, GEW_WORT),
     ("orte", "hourly", "html"): _zeile(A4, WOLKE, GESPERRT, ("kompass", "kompass"), GEW_WORT),
@@ -150,6 +157,8 @@ SOLL: dict[tuple[str, str, str], dict] = {
     ("orte", "outlook", "html"): _zeile(A4, WOLKE, W4, RICHTUNG, GEW_WORT),
     ("orte", "outlook", "text"): _zeile(W4, WOLKE, W4, RICHTUNG, GEW_WORT),
     ("orte", "outlook", "telegram"): _zeile(W4, WOLKE, W4, RICHTUNG, GEW_WORT),
+    # #3550: Kompakt-Mail (ascii) gleich der Trip-ASCII-Zeile (Spec S1b Nr. 1)
+    ("orte", "outlook", "ascii"): _zeile(W4, ("zahl", "wort"), W4, RICHTUNG, GEW_WORT),
 }
 
 #: Metrikgruppen je Lauf (Telegram-Breite: hoechstens fuenf Groessen je Lauf).
@@ -229,11 +238,16 @@ def _trip_lesen(mit_, kompakt: Optional[str]) -> dict[tuple[str, str], Zellen]:
     return {k: _richtung_abtrennen(v) for k, v in aus.items()}
 
 
-def orte_ausblick_html(html: str) -> list:
-    """Alle Ausblick-Tabellen (Kopf ``Tag``) mit rohen Fragmenten, je Ort eine."""
+#: Kopf der ersten Ausblick-Spalte je Sprache, von Hand (#3550).
+AUSBLICK_TAG = {"de": "Tag", "en": "Day"}
+
+
+def orte_ausblick_html(html: str, lang: str = "de") -> list:
+    """Alle Ausblick-Tabellen (Kopf ``Tag``/``Day``) mit rohen Fragmenten, je Ort eine."""
+    kopf = re.compile(rf"<th\b[^>]*>\s*{AUSBLICK_TAG[lang]}\s*</th>")
     return [_html_tabelle(m.group(0), "ausblick")
             for m in re.finditer(r"<table\b[^>]*>.*?</table>", html, re.DOTALL)
-            if "<thead>" in m.group(0) and re.search(r"<th\b[^>]*>\s*Tag\s*</th>", m.group(0))]
+            if "<thead>" in m.group(0) and kopf.search(m.group(0))]
 
 
 def _orte_tg(tg: str) -> Zellen:
@@ -326,7 +340,18 @@ def _orte_lauf(mit_, gruppe: tuple[str, ...], fmt: str) -> dict:
     if schluessel not in _CACHE:
         grund = [(m, ORTE_AGG[m]) for m in gruppe]
         p = preset(_orte_zeilen(gruppe, fmt), grund=grund)
-        _CACHE[schluessel] = _orte_lesen(orte_senden(mit_, p, slot="evening"))
+        gelesen = _orte_lesen(orte_senden(mit_, p, slot="evening"))
+        # #3550: Kompakt-Mail (ascii) -- nur der Ausblick, Stundenverlauf fehlt dort (#722)
+        p["display_config"]["email_format"] = "compact"
+        kompakt = orte_senden(mit_, p, slot="evening")
+        text = kompakt["plain"] or kompakt["html"]  # reine Text-Mail: Text im Hauptteil
+        assert text.isascii(), "Kompakt-Mail muss reines ASCII sein"
+        ascii_: Zellen = {}
+        for paare in kompakt_ausblick(text).values():
+            for mid, zellen in _paare(paare).items():
+                ascii_.setdefault(mid, []).extend(zellen)
+        gelesen[("outlook", "ascii")] = _richtung_abtrennen(ascii_)
+        _CACHE[schluessel] = gelesen
     return _CACHE[schluessel]
 
 

@@ -573,7 +573,7 @@ _METRICS: list[MetricDefinition] = [
         dp_field="precip_type", category="precipitation",
         default_aggregations=("max",),
         compact_label="PT", col_key="precip_type", col_label="PType",
-        providers={"openmeteo": False, "geosphere": True},
+        providers={"openmeteo": True, "geosphere": True},
         default_enabled=False,
         summary_fields={"max": "precip_type_dominant"},
         # Enum type: no numeric delta comparison for alerts
@@ -1225,10 +1225,13 @@ STELLEN_FORMEN: dict[str, dict[str, dict[str, FormPaar]]] = {
         **_je_stelle(_OHNE_STUNDENVERLAUF, text=FormPaar("zahl", "kompass")),
         "hourly": {"text": FormPaar("kompass", "kompass")},
     },
-    # Gewitter: Ampelpunkt nur in der HTML-Mail (PO-Freigabe 2026-11-17),
-    # sonst ueberall das Stufenwort.
+    # Gewitter: Ampelpunkt in der HTML-Mail in Roh UND Einfach (PO-Freigabe
+    # 2026-11-17/-21, #3515), sonst ueberall das Stufenwort. Die HTML-Zelle
+    # der Alarm-Mail (``alarm_html``) steuert die Tabelle nicht (ADR-0124
+    # Nr. 11): sie folgt weiter dem Format der Stelle E-Mail, Roh = Wort.
     "thunder": {
-        "email": {"html": FormPaar("wort", "ampelpunkt"), "text": FormPaar("wort", "wort")},
+        "email": {"html": FormPaar("ampelpunkt", "ampelpunkt"), "text": FormPaar("wort", "wort"),
+                  "alarm_html": FormPaar("wort", "ampelpunkt")},
         **_je_stelle(frozenset({"telegram", "hourly", "outlook"}),
                      text=FormPaar("wort", "wort")),
     },
@@ -1273,6 +1276,38 @@ WORTSKALA: dict[str, dict[str, str]] = {
     "cloud_mid": _WOLKEN_SKALA,
     "cloud_high": _WOLKEN_SKALA,
     "thunder": {"stunde": "gewitter", "tag": "gewitter"},
+}
+
+
+@dataclass(frozen=True)
+class Wortskala:
+    """EINE Wortskala je Groesse als Daten (#3260 S3a, E1/T2, ADR-0127).
+
+    ``stufen``: ``(Grenze, Stufenschluessel)`` in Pruefreihenfolge; ein Wert
+    faellt in die erste Stufe, deren Grenze er per ``vergleich`` (``<``,
+    ``<=``, ``>=``) erfuellt, ``None`` als Grenze ist der Rest. ``null``:
+    Stufe fuer ``None`` und Werte <= 0; fehlt sie, ergibt ``None`` "–".
+    Wortschluessel = ``praefix`` + Stufenschluessel. Ausgewertet nur in
+    ``output.metric_format.wortstufe``/``wort``."""
+
+    praefix: str
+    vergleich: str
+    stufen: tuple[tuple[Optional[float], str], ...]
+    null: Optional[str] = None
+
+
+WORTSKALEN: dict[str, Wortskala] = {
+    "wind_strength": Wortskala("api.skala.wind.", "<", (
+        (10, "schwach"), (25, "maessig"), (40, "stark"), (None, "sehr_stark"))),
+    "precip_intensity": Wortskala("api.skala.niederschlag.", "<=", (
+        (2, "leicht"), (10, "maessig"), (None, "stark")), null="trocken"),
+    "precip_daily_sum": Wortskala("api.skala.niederschlag.", "<=", (
+        (5, "leicht"), (20, "maessig"), (None, "stark")), null="trocken"),
+    "rain_probability": Wortskala("api.skala.regen.", "<", (
+        (25, "unwahrscheinlich"), (50, "moeglich"), (75, "wahrscheinlich"),
+        (None, "sehr_wahrscheinlich"))),
+    "sicht": Wortskala("telegram.fuss.sicht_", ">=", (
+        (10000, "gut"), (4000, "maessig"), (None, "schlecht"))),
 }
 
 # Bewoelkung in Prozent: Obergrenze (einschliesslich, ``None`` = Rest),
@@ -1779,6 +1814,38 @@ def metric_and_aggregation_for_field(
         summary_field, len(matches), len(selectable_matches),
     )
     return None
+
+
+def metric_id_for_field_direction(
+    summary_field: str, direction: str, *, _registry: Optional[list] = None,
+) -> str:
+    """Richtungsbewusster Reverse-Lookup: summary_field -> metric_id (Issue #2408).
+
+    Zweite Primitive neben dem richtungsblinden
+    `metric_and_aggregation_for_field` (Kanalpfad, ADR-0077): der
+    Alarm-Renderer braucht die Richtung, damit ein Kaeltealarm auf
+    `temp_min_c` die cmp-'unter'-Metrik (`temperature_cold`) nennt und das
+    Tageshoch die cmp-'über'-Metrik (`temperature`).
+
+    Strikt, kein stiller Fallback: eindeutiges Feld -> dessen ID; mehrdeutig
+    -> Wahl per cmp (`decrease` -> 'unter', sonst 'über'); unbekanntes Feld
+    -> `KeyError`; mehrdeutig ohne cmp-Treffer -> `ValueError`.
+
+    `_registry` ist ein Test-Seam -- Default ist die echte `_METRICS`.
+    """
+    registry = _registry if _registry is not None else _METRICS
+    candidates = [m for m in registry if summary_field in m.summary_fields.values()]
+    if not candidates:
+        raise KeyError(f"Unbekanntes summary_field für Alert-Projektion: {summary_field!r}")  # i18n-log
+    if len(candidates) == 1:
+        return candidates[0].id
+    want = "unter" if direction == "decrease" else "über"  # i18n-fest: cmp-Protokollwert, nie übersetzen
+    for m in candidates:
+        if m.cmp == want:
+            return m.id
+    raise ValueError(
+        f"Mehrdeutiges Feld {summary_field!r} (direction={direction!r}) ohne passende cmp"  # i18n-log
+    )
 
 
 # Issue #914 Slice 1: Helper lookups for alert render stammdaten.

@@ -232,7 +232,7 @@ def staging():
 def _lauf(staging, runner, kanaele=("sms", "premium_sms"), lang="de", tag="t3571-aaaa"):
     w = _werkzeug()
     return w.fuehre_lauf(list(kanaele), api=staging.api(), mitschrift_leser=staging.leser(),
-                         validator_runner=runner, tag=tag, lang=lang)
+                         validator_runner=runner, tag=tag, lang=lang, kontext="trip")
 
 
 def test_ac10_lauf_besteht_und_raeumt_auf(staging):

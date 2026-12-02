@@ -63,18 +63,36 @@ def _now_local(tz) -> str:
 
 def build_deviation_message(
     groups: list[tuple], *, preset: Optional[dict], reference_at: Optional[str] = None,
-    anchor_points: Optional[dict] = None,
+    anchor_points: Optional[dict] = None, tz: Optional[ZoneInfo] = None,
+    location_tzs: Optional[dict] = None,
 ) -> tuple[AlertMessage, ZoneInfo]:
     """Ortsvergleich-Abweichung: `groups = [(ortsname, changes, punkt)]`.
-    Zeitzone aus den Koordinaten des ersten Punkts (wie bisher im Versand)."""
+    `tz` (Override, Orts-Zeitzone #3120) > Koordinaten des ersten Punkts;
+    `location_tzs` (`{Ortsname: ZoneInfo}`) setzt die Stundenzeilen je Ort."""
     first = groups[0][2]
-    tz = tz_for_coords(first.lat, first.lon)
+    tz = tz or tz_for_coords(first.lat, first.lon)
     msg = _project.to_multi_point_alert_message(
         groups, tz=tz, stand_at=_now_local(tz), reference_at=reference_at,
-        anchor_points=anchor_points,
+        anchor_points=anchor_points, location_tzs=location_tzs,
         ampel=resolve_ampel(preset),  # Issue #2792 S1c-4b: Ampel des Presets
+        format_modes=_preset_format_modes(preset),  # Issue #3260 S2d
     )
     return msg, tz
+
+
+def _preset_format_modes(preset: Optional[dict]) -> dict:
+    """#3260 S2d (ADR-0124 Nr. 11): Roh/Einfach der Stundenzeilen je Kanal
+    aus der Tabelle DIESES Presets; ohne Preset/``display_config`` roh."""
+    dc = (preset or {}).get("display_config")
+    if not dc:
+        return {}
+    from services.alert_format_modes import _alert_format_modes
+    from services.report_config_resolver import compare_enabled_reports
+
+    return _alert_format_modes(
+        dc, surface="compare", enabled_reports=compare_enabled_reports(preset),
+        hourly_enabled=bool(preset.get("hourly_enabled", True)),
+    )
 
 
 def build_onset_message(
@@ -114,14 +132,14 @@ def render_channel_texts(
 
 
 def _group_bubble(msg: AlertMessage, group: tuple, *, tz, anchor_points, lang,
-                  prefix: str = "") -> TelegramBubble:
+                  prefix: str = "", location_tzs: Optional[dict] = None) -> TelegramBubble:
     def render() -> str:
         # Genau eine Gruppe = die erprobte Einzel-Ort-Form (#1467 S2 AG3a).
         single = _project.to_multi_point_alert_message(
             [group], tz=tz, stand_at=msg.stand_at,
             anchor_points=anchor_points,  # Issue #1737: Anker je Ort
             format_modes=msg.format_modes, indicator_keys=msg.indicator_keys,
-            ampel=msg.ampel,
+            ampel=msg.ampel, location_tzs=location_tzs,  # Issue #3120
         )
         return prefix + render_telegram(single, lang=lang)
 
@@ -131,7 +149,7 @@ def _group_bubble(msg: AlertMessage, group: tuple, *, tz, anchor_points, lang,
 def plan_telegram(
     msg: AlertMessage, texts: AlertChannelTexts, *, style: str,
     groups: Optional[list[tuple]] = None, tz, anchor_points: Optional[dict] = None,
-    lang: Lang, prefix: str = "",
+    lang: Lang, prefix: str = "", location_tzs: Optional[dict] = None,
 ) -> TelegramPlan:
     """Kurzform hat VORRANG vor der Auffaecherung je Ort (#1467 K-6): genau
     EINE Blase = SMS-Text ohne parse_mode. Mit `groups` eine HTML-Blase je
@@ -142,7 +160,8 @@ def plan_telegram(
         return TelegramPlan(False, [TelegramBubble("", None, lambda: texts.sms_body)])
     if groups:
         return TelegramPlan(True, [
-            _group_bubble(msg, g, tz=tz, anchor_points=anchor_points, lang=lang, prefix=prefix)
+            _group_bubble(msg, g, tz=tz, anchor_points=anchor_points, lang=lang,
+                          prefix=prefix, location_tzs=location_tzs)
             for g in groups
         ])
     return TelegramPlan(False, [TelegramBubble("", "HTML", lambda: texts.telegram_body)])

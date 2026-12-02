@@ -416,7 +416,12 @@ class CompactSummaryFormatter:
             trocken = t("mail.zusammenfassung.trocken", self._sprache())
             return f"{trocken}?" if getattr(self, "_has_gap", False) else trocken
 
-        adj = self._precip_adjective(precip, lang=self._sprache())
+        # #3260 S3a (E1/T2): Wort der stärksten Stunde aus der EINEN Skala
+        # der Tabelle (``precip_intensity``), nicht aus der Summe.
+        from output.metric_format import wortstufe
+        spitze = max(dp.precip_1h_mm or 0.0 for dp in hourly)
+        adj = t(f"mail.zusammenfassung.regen.{wortstufe('precip_intensity', spitze)}",
+                self._sprache())
         pattern = self._find_rain_pattern(hourly)
 
         if not pattern:
@@ -439,14 +444,6 @@ class CompactSummaryFormatter:
             return f"{adj} {pattern['start_hour']}:00–{pattern['end_hour']}:00"
 
         return adj
-
-    @staticmethod
-    def _precip_adjective(mm: float, lang: Lang = "de") -> str:
-        if mm > 10:
-            return t("mail.zusammenfassung.regen.stark", lang)
-        if mm > 2:
-            return t("mail.zusammenfassung.regen.maessig", lang)
-        return t("mail.zusammenfassung.regen.leicht", lang)
 
     def _find_rain_pattern(self, hourly: list[ForecastDataPoint]) -> Optional[dict]:
         if not hourly:
@@ -536,15 +533,11 @@ class CompactSummaryFormatter:
 
         speed = wind_max if wind_max is not None else gust_max
 
-        # Adjective
-        if speed > 60:
-            adj = t("mail.zusammenfassung.wind.sturm", self._sprache())
-        elif speed > 35:
-            adj = t("mail.zusammenfassung.wind.stark", self._sprache())
-        elif speed > 15:
-            adj = t("mail.zusammenfassung.wind.maessig", self._sprache())
-        else:
-            adj = t("mail.zusammenfassung.wind.schwach", self._sprache())
+        # #3260 S3a (E1/T2): Stufe aus der EINEN Skala der Tabelle
+        # (``wind_strength``); kein Sonderwort „Sturm“.
+        from output.metric_format import wortstufe
+        adj = t(f"mail.zusammenfassung.wind.{wortstufe('wind_strength', speed)}",
+                self._sprache())
 
         # Direction
         compass = ""

@@ -24,6 +24,7 @@ from output.renderers.briefing_typ import briefing_typ
 from output.renderers.trip_report import TripReportFormatter
 from output.renderers.alert.model import AlertMessage
 from output.renderers.alert.project import onset_event_from_fields, to_alert_message
+from services.alert_format_modes import _alert_format_modes, _alert_kanal_metriken
 from services.alert_channel_texts import (
     AlertChannelTexts, OfficialHeaderTexts, build_deviation_message, build_onset_message,
     TEST_PREFIX, official_header_texts, official_telegram_text, plan_telegram,
@@ -652,55 +653,6 @@ def _official_source_url_for(dto_notices: list) -> str | None:
     return getattr(leading.alert, "url", None)
 
 
-def _alert_kanal_metriken(display_config, channel: str, report_type: str) -> list:
-    """Issue #3122 (ADR-0124 Nr. 11): Roh/Einfach des Alarms je Kanal aus dem
-    View-Model des Briefings -- keine eigene Kaskade. Jede Zeile der Tabelle
-    (ohne gespeicherte Tabelle: aus der Grundauswahl, #3237) mit dem Format
-    ihrer Stelle, auch wenn sie dort abgewaehlt ist (ob eine Metrik im Alarm
-    erscheint, haengt nicht an der Tabelle)."""
-    from output.renderers.email.helpers import channel_metric_configs
-    from services.channel_list_resolver import ChannelRow, resolve_channel_lists
-
-    view = resolve_channel_lists(display_config, "trip", report_type)
-    zeilen = getattr(view, channel)
-    if view.rows:
-        zeilen = tuple(ChannelRow(r.metric_id, True, r.cell(channel).format, i)
-                       for i, r in enumerate(view.rows))
-    return channel_metric_configs(zeilen, display_config)
-
-
-def _alert_format_modes(display_config) -> dict[str, dict[str, str]]:
-    """Issue #1737: Kanal -> {col_key: Anzeigemodus} aus der Anzeige-
-    Konfiguration DES jeweiligen Trips bzw. Vergleichs -- dieselbe
-    Aufloesung wie das Briefing (View-Model, #3122). Ohne Konfiguration leer
-    (= ROH). Nie aus einem anderen Nutzer."""
-    if display_config is None:
-        return {}
-    from app.metric_catalog import get_metric
-    from output.renderers.email.helpers import _effective_format_mode
-
-    out: dict[str, dict[str, str]] = {}
-    unknown: list[str] = []
-    for channel in ("email", "telegram"):
-        modes: dict[str, str] = {}
-        for report_type in ("morning", "evening"):
-            for mc in _alert_kanal_metriken(display_config, channel, report_type):
-                try:
-                    col = get_metric(mc.metric_id).col_key
-                except KeyError:
-                    unknown.append(mc.metric_id)
-                    continue
-                modes.setdefault(col, _effective_format_mode(mc))
-        out[channel] = modes
-    if unknown:
-        logger.warning(
-            "_alert_format_modes: Metriken %s ohne Katalog-Eintrag -- ihre "
-            "Stundenzeilen erscheinen ROH statt im Anzeigemodus (vgl. #1737)",
-            sorted(set(unknown)),
-        )
-    return out
-
-
 def _alert_indicator_keys(display_config) -> dict[str, frozenset[str]]:
     """Issue #1737: Kanal -> col_keys mit Ampel-Punkt im HTML -- wie
     `build_html_indicator_keys` des Briefings, ueber das View-Model DES
@@ -1064,9 +1016,15 @@ class NotificationService:
         # Dopplung des funktionierenden Kanals — der Ausfall bleibt trotzdem
         # sichtbar: ueber die Diagnose-Spur und ueber sein Fehlen in
         # `sent_channels`.
+        # Issue #3260 S2b1: die gescheiterte Mail steht (Paritaet zum
+        # Orts-Briefing, S2a) in `failed_channels` -- daran haengt der
+        # Mail-only-Vermerk des Schedulers (nur die Mail wird nachgeholt).
+        failed_channels: list[str] = []
         if email_error is not None:
             if not sent_channels:
                 raise email_error
+            failed_channels.append("email")
+            blocked_reason_codes.setdefault("email", "email_send_failed")
             from services.alert_briefing_anchor import record_briefing_dispatch_failure
 
             record_briefing_dispatch_failure(
@@ -1079,6 +1037,7 @@ class NotificationService:
             sent_channels=sent_channels,
             telegram_fully_sent=telegram_fully_sent,
             no_channel_configured=no_channel_configured,
+            failed_channels=failed_channels,
             blocked_channels=blocked_channels,
             blocked_reason_codes=blocked_reason_codes,
             notice_failures=notice_failures,
@@ -1242,6 +1201,13 @@ class NotificationService:
             # Issue #2792 S1c-4b: Einstieg Alarm-Pfad, Ampel des Trips.
             ampel=resolve_ampel(trip),
         )
+        if not alert_msg.events and not alert_msg.onset_shift_events:
+            # Issue #2408: alle Δ-Ereignisse unauflösbar -- keine leere
+            # Nachricht rendern; eine amtliche Warnung geht trotzdem hinaus.
+            return self._send_empty_deviation_fallback(
+                trip, weather, effective_channels, official_notices,
+                mail_sink=mail_sink, telegram_style=telegram_style,
+            )
         return self._dispatch_alert_message(
             alert_msg=alert_msg,
             effective_channels=effective_channels,
@@ -1254,6 +1220,30 @@ class NotificationService:
             telegram_style=telegram_style,
             test=test,
         )
+
+    def _send_empty_deviation_fallback(
+        self, trip: "Trip", weather: list, effective_channels: set[str],
+        official_notices: Optional[list], *, mail_sink, telegram_style: str,
+    ) -> NotificationResult:
+        """Issue #2408: Trip-Abweichungsalarm ohne darstellbares Ereignis.
+
+        Mit amtlichen Warnungen gehen diese ueber `send_official_alert`
+        hinaus (Format wie `trip_alert._send_official_alert_only`); ohne
+        wird nichts versendet (keine leere Mail) -- `sent=False`."""
+        if official_notices:
+            from services.trip_segments import measured_segment_km
+
+            return self.send_official_alert(
+                trip=trip, notices=official_notices,
+                effective_channels=effective_channels, mail_sink=mail_sink,
+                telegram_style=telegram_style,
+                segment_km=measured_segment_km(weather),
+            )
+        logger.warning(
+            "Abweichungsalarm fuer %s nicht versendet: kein auflösbares Ereignis",  # i18n-log
+            trip.name,
+        )
+        return NotificationResult(sent=False)
 
     def send_location_deviation_alert(
         self,
@@ -1292,6 +1282,8 @@ class NotificationService:
         *,
         preset: Optional[dict],
         test: bool = False,
+        tz: Optional[ZoneInfo] = None,
+        location_tzs: Optional[dict] = None,
     ) -> NotificationResult:
         """Gebündelter Deviation-Alert-Versand für MEHRERE gleichzeitig
         betroffene Orte EINES Compare-Presets (Issue #1170, Adversary F001).
@@ -1317,12 +1309,16 @@ class NotificationService:
         — kein bestehender Aufrufer setzt ihn, Verhalten bleibt unveraendert.
 
         Issue #1737: `anchor_points` (`{Ortsname: PointWeatherData}`, ALTE Reihe
-        je Ort) speist die Stundenzeilen (additiv). Die Stundenwerte sind
-        IMMER roh wie die Stundentabelle der Vergleichs-Mail (PO 2026-10-21,
-        AC-5) -- der Ortsvergleich kennt keine Roh/Einfach-Wahl dafuer.
+        je Ort) speist die Stundenzeilen (additiv). #3260 S2d (ueberholt
+        feat_1737 AC-5): die Stundenwerte folgen Roh/Einfach der Stelle
+        E-Mail bzw. Telegram der Tabelle des Presets; ohne Tabelle roh.
 
         Issue #2792 S1c-4a: `preset` (rohes Vergleichs-Preset) ist Pflicht
         ohne Default; seit S1c-4b bewertet seine Ampel die Stundenzeilen.
+
+        Issue #3120: `tz` (Orts-Zeitzone des ersten Ortes) ueberschreibt die
+        Koordinaten-Zone; `location_tzs` (`{Ortsname: ZoneInfo}`) setzt die
+        Stundenzeilen je Ort (Mail und Telegram-Blase); `None` = bisher.
         """
         groups = [
             (name, changes, points[0] if points else None)
@@ -1331,8 +1327,17 @@ class NotificationService:
         # Issue #2986: EIN Baustein mit der Alarm-Vorschau (tz aus groups[0]).
         alert_msg, alert_tz = build_deviation_message(
             groups, preset=preset, reference_at=reference_at, anchor_points=anchor_points,
+            tz=tz, location_tzs=location_tzs,
         )
         target_name = ", ".join(name for name, _points, _changes in entities)
+        if not alert_msg.events and not alert_msg.onset_shift_events:
+            # Issue #2408: alle Ereignisse unauflösbar -- keine leere Nachricht
+            # (dieser Pfad traegt keine amtlichen Warnungen).
+            logger.warning(
+                "Orts-Abweichungsalarm fuer %s nicht versendet: kein auflösbares Ereignis",  # i18n-log
+                target_name,
+            )
+            return NotificationResult(sent=False)
         # Issue #1467 S2 AG3a: NUR dieser Aufrufer (Ortsvergleich-
         # Aenderungsalarm) reicht `telegram_groups` durch -- damit faechert
         # `_dispatch_alert_message()` Telegram je Ort auf (PO E2, „eine
@@ -1349,6 +1354,7 @@ class NotificationService:
             alert_tz=alert_tz,
             telegram_style=telegram_style,
             telegram_groups=groups,
+            telegram_location_tzs=location_tzs,
             sms_location_positions=location_positions,
             anchor_points=anchor_points,
             test=test,
@@ -2073,6 +2079,7 @@ class NotificationService:
         sms_location_positions: Optional[dict[str, int]] = None,
         anchor_points: Optional[dict] = None,
         test: bool = False,
+        telegram_location_tzs: Optional[dict] = None,
     ) -> NotificationResult:
         """Versendet eine kanonische AlertMessage über die konfigurierten Kanäle.
 
@@ -2202,6 +2209,7 @@ class NotificationService:
                 alert_msg, texts, style=telegram_style, groups=telegram_groups,
                 tz=alert_tz, anchor_points=anchor_points, lang=lang,
                 prefix=TEST_PREFIX if test else "",
+                location_tzs=telegram_location_tzs,  # Issue #3120
             )
             try:
                 if plan.fan_out:
@@ -2358,6 +2366,27 @@ class NotificationService:
                 self._require_user(), "premium_sms", now, purpose="reply",
             )
             logger.error(f"Failed to send premium-sms confirmation: {e}")
+
+    def send_command_reply_sms(
+        self, result: CommandResult, settings: Settings,
+    ) -> None:
+        """Issue #3652: Befehlsantwort per normaler SMS an die bestaetigte
+        Handynummer. Eigener Zaehler `sms_reply` (Gate ``sms``/``reply``),
+        hoechstens 153 Zeichen wie Premium; scheitert der Transport, wird die
+        Reservierung zurueckgegeben. Kontingent erschoepft: still verworfen."""
+        now = datetime.now(timezone.utc)
+        if not self._sms_gate_reserve("sms", "reply", now, {}, {}):
+            logger.warning("SMS confirmation blocked: SMS-Antwort-Kontingent erreicht")
+            return
+        from services.premium_sms_pages import kuerzen
+        try:
+            SMSOutput(settings, recipient=SmsRecipient.for_user(self._require_user(), settings)).send(
+                subject=result.confirmation_subject,
+                body=kuerzen(result.confirmation_body or ""),
+            )
+        except Exception as e:
+            sms_daily_limit.release_reservation(self._require_user(), "sms", now, purpose="reply")
+            logger.error(f"Failed to send sms confirmation: {e}")
 
     def premium_sms_change_notice_ziele(self) -> list[str]:
         """Kanaele, auf denen eine Aenderungs-Mitteilung zustellbar waere:

@@ -51,7 +51,9 @@ from services.notification_service import NotificationService
 from services.point_weather import AlertEvaluationConfig
 from services.report_config_resolver import resolve_compare_time_window
 from services.throttle_store import ThrottleStore
-from utils.timezone import first_resolvable_tz, format_reference_at, tz_for_coords
+from utils.timezone import (
+    first_resolvable_tz, format_reference_at, resolve_location_tz, tz_for_coords,
+)
 
 logger = logging.getLogger("compare_alert")
 
@@ -85,24 +87,47 @@ def resolve_compare_anchor(snapshots, preset_id: str, location_id: str, channels
     vorhanden = [p for p in (briefing, *merker) if p is not None]
     return ([basis] if basis is not None else []), vorhanden
 
-# Bug #1191: Summary-Key (Compare-Editor `display_config.active_metrics`) →
-# Alarm-Katalog-ID (`display_config.metrics[].metric_id`, wie #961-Filter sie prüft).
-# Nur alarmfähige Metriken sind gelistet; reine Vergleichs-Keys (cloud_avg_pct,
-# sunny_hours_h, uv_index_max, snow_depth_cm) haben bewusst KEIN Mapping und
-# beeinflussen den Deaktivieren-Filter nicht. IDs korrespondieren zu
-# `weather_change_detection._ALERT_METRIC_TO_CATALOG_ID`.
-_SUMMARY_KEY_TO_CATALOG_ID: dict[str, str] = {
-    "temp_max_c": "temperature",
-    "temp_min_c": "temperature_cold",
-    "wind_max_kmh": "wind",
-    "gust_max_kmh": "gust",
-    "precip_sum_mm": "precipitation",
-    "thunder_level_max": "thunder",
-    "visibility_min_m": "visibility",
-    "snow_new_sum_cm": "fresh_snow",
-    "cape_max_jkg": "cape",
-    "freezing_level_m": "freezing_level",
-}
+def _aktive_alarm_katalog_ids(renderer_ids) -> set[str]:
+    """Issue #3260 S2c (ADR-0127): Alarm-Katalog-IDs, die die Grundauswahl
+    eines Orts-Vergleichs aktiviert -- aus denselben Quellen wie beim Trip,
+    keine eigene Orte-Liste. (1) Katalog ``alert_metric_for`` -> erste ID aus
+    ``_ALERT_METRIC_TO_CATALOG_ID`` (TEMPERATURE_MIN -> ``temperature_cold``);
+    (2) Ampel-Felder ohne AlertMetric (z. B. UV) ueber ihre ``catalog_id``."""
+    from app.metric_catalog import alert_metric_for
+    from app.models import AlertMetric
+    from output.renderers.compare_metric_ids import (
+        FRONTEND_TO_RENDERER_METRIC_ID, katalog_paar,
+    )
+    from services import ampel_alarm
+    from services.weather_change_detection import _ALERT_METRIC_TO_CATALOG_ID
+
+    aktiv: set[str] = set()
+    for rid in renderer_ids:
+        paar = katalog_paar(rid)
+        am = alert_metric_for(*paar) if paar else None
+        if am is not None:
+            aktiv.add(_ALERT_METRIC_TO_CATALOG_ID[AlertMetric(am)][0])
+    for feld in ampel_alarm.AMPEL_FELDER:
+        if feld.aktivierung is None and (
+            FRONTEND_TO_RENDERER_METRIC_ID.get(feld.field) in renderer_ids
+        ):
+            aktiv.add(feld.catalog_id)
+    return aktiv
+
+
+def _gelistete_alarm_katalog_ids() -> list[str]:
+    """Alle alarmrelevanten Katalog-IDs (``_ALERT_METRIC_TO_CATALOG_ID`` und
+    ``AMPEL_FELDER.catalog_id``), damit z. B. ``uv_index`` explizit gelistet ist."""
+    from services import ampel_alarm
+    from services.weather_change_detection import _ALERT_METRIC_TO_CATALOG_ID
+
+    ids: list[str] = []
+    for cid in [c for t in _ALERT_METRIC_TO_CATALOG_ID.values() for c in t] + [
+        f.catalog_id for f in ampel_alarm.AMPEL_FELDER
+    ]:
+        if cid not in ids:
+            ids.append(cid)
+    return ids
 
 
 def run_deadline_from(started_at: float) -> float:
@@ -488,6 +513,16 @@ class CompareAlertService:
             # (`CompareWeatherSnapshotService`) bleibt dabei unveraendert
             # (AC-13); nur ihr bereits geladener `fetched_at`-Wert wird
             # hier zusaetzlich formatiert durchgereicht.
+            # Issue #3120: Orts-Zeitzone (Orts-Einstellung vor Koordinaten) --
+            # die des ersten Ortes fuer `reference_at`/„Stand", je Ort fuer
+            # dessen Stundenzeilen.
+            first_loc = group[0]["loc"]
+            first_tz = resolve_location_tz(first_loc) or tz_for_coords(
+                first_loc.lat, first_loc.lon
+            )
+            location_tzs = {
+                t["loc"].name: z for t in group if (z := resolve_location_tz(t["loc"]))
+            }
             reference_at = None
             first_anchor_fetched_at = group[0].get("anchor_fetched_at")
             if first_anchor_fetched_at is not None:
@@ -495,11 +530,8 @@ class CompareAlertService:
                     first_anchor_fetched_at = first_anchor_fetched_at.replace(
                         tzinfo=timezone.utc
                     )
-                first_loc = group[0]["loc"]
                 reference_at = format_reference_at(
-                    first_anchor_fetched_at,
-                    tz_for_coords(first_loc.lat, first_loc.lon),
-                    lang=self._lang,
+                    first_anchor_fetched_at, first_tz, lang=self._lang,
                 )
             notif_result = notification_service.send_multi_location_deviation_alert(
                 entities=entities,
@@ -512,6 +544,8 @@ class CompareAlertService:
                 # Ortsvergleich-Alarm (ADR-0021, keine zweite Fassung).
                 telegram_style=telegram_style,
                 reference_at=reference_at,
+                tz=first_tz,
+                location_tzs=location_tzs,
                 # Issue #2792 S1c-4a: Preset durchreichen (Wirkung erst in 4b).
                 preset=preset,
                 # Issue #1737: ALTE Reihe je Ort. Ein Orts-Vergleich kennt noch
@@ -958,9 +992,7 @@ class CompareAlertService:
             konfiguriert = alles aktiv"-Heuristik (leeres `metrics[]`) NICHT mehr →
             „deaktiviert = stumm" statt „alles feuert" (Adversary F001)."""
         from app.models import MetricConfig, UnifiedWeatherDisplayConfig
-        from output.renderers.compare_metric_ids import FRONTEND_TO_RENDERER_METRIC_ID
         from services.channel_list_resolver import grundauswahl
-        from services.weather_change_detection import _ALERT_METRIC_TO_CATALOG_ID
 
         # Issue #3122 B1b: die Grundauswahl kommt ueber DIESELBE Resolver-Hilfe
         # wie die Briefing-Ausgaben (eine Lesestelle, beide Speicherformate,
@@ -970,26 +1002,16 @@ class CompareAlertService:
         if grund.nie_eingestellt:
             return None  # Legacy: nie migriert → konservativer None-Fallback
 
-        # _SUMMARY_KEY_TO_CATALOG_ID fuehrt in den Namensraum der Alarm-Engine
-        # ("temperature_cold"); hier ueber die Renderer-Kennung der Auswahl.
-        active_catalog_ids = {
-            cid for key, cid in _SUMMARY_KEY_TO_CATALOG_ID.items()
-            if FRONTEND_TO_RENDERER_METRIC_ID[key] in grund.renderer
-        }
+        # Issue #3260 S2c: Aktivierung aus Katalog und AMPEL_FELDER (wie Trip).
+        active_catalog_ids = _aktive_alarm_katalog_ids(grund.renderer)
 
-        # Union aller alarmrelevanten Katalog-IDs — jede EXPLIZIT mit ihrem
-        # Aktivierungsstatus, damit der OR-Check je AlertMetric deterministisch
-        # gegen echte Einträge läuft (fehlende ID ⇒ False; hier gibt es keine
-        # fehlenden mehr).
-        all_catalog_ids: list[str] = []
-        for catalog_ids in _ALERT_METRIC_TO_CATALOG_ID.values():
-            for cid in catalog_ids:
-                if cid not in all_catalog_ids:
-                    all_catalog_ids.append(cid)
+        # Jede alarmrelevante Katalog-ID EXPLIZIT mit ihrem Aktivierungsstatus,
+        # damit der OR-Check je AlertMetric deterministisch gegen echte
+        # Einträge läuft (fehlende ID ⇒ False).
         return UnifiedWeatherDisplayConfig(
             metrics=[
                 MetricConfig(metric_id=cid, enabled=(cid in active_catalog_ids))
-                for cid in all_catalog_ids
+                for cid in _gelistete_alarm_katalog_ids()
             ]
         )
 

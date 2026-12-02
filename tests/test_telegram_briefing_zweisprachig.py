@@ -309,3 +309,23 @@ def test_f003_ausblick_zustand_ohne_trend_traegt_kopf_in_nutzersprache(lang):
     ausblick = texts[-2]
     assert ausblick.split("\n", 1)[0] == t("telegram.kopf.ausblick", lang)
     assert ausblick.split("\n", 1)[0] == {"de": "3-Tages-Ausblick", "en": "3-day outlook"}[lang]
+
+
+# --- #3590: Etappenziel heisst auf Englisch "Destination" -------------------
+
+def test_3590_ziel_etappe_heisst_englisch_destination_wie_in_der_warnung():
+    """SPEC: docs/specs/fast/fix-3590-ziel-wort-en.md AC-1..AC-3.
+
+    Literal statt t(), damit die Zusicherung den Wortlaut festnagelt.
+    """
+    en = build_texts(lang="en")
+    gesamt = "\n".join(en)
+    # AC-1: Tabelle nennt das Ziel "Destination", "Finish" nirgends
+    assert any(b.startswith("Destination · 8.4–14.2 km") for b in en), en
+    assert "Finish" not in gesamt
+    # AC-2: Warnung und Tabelle benutzen dasselbe Wort
+    warnung = next(b for b in en if b.startswith("<b>Official warning"))
+    assert "🏁 Destination" in warnung
+    # AC-3: Deutsch unveraendert "Ziel"
+    de = build_texts(lang="de")
+    assert any(b.startswith("Ziel · 8.4–14.2 km") for b in de), de

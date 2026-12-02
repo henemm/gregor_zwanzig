@@ -236,7 +236,7 @@ Fehlerantworten der Go-API, die über `handler.WriteError`/`WriteErrorWith` lauf
 | `/api/auth/invite/check` | POST — öffentlich, rate-limited 30/h/IP, Token im Body; Vorab-Check einer Einladung (#2519) |
 | `/api/auth/register` | POST (optional `language` seit #2646) |
 | `/api/auth/reset-password` | POST (optional `remove_other_access`, Vorgabe `true`, #2961) |
-| `/api/auth/sms-daily-usage` | GET (Issue #2412, Sammel-Issue #2153 S4b — liefert das tägliche SMS-/Premium-SMS-Tageskontingent zur Anzeige auf /account; Fail-Soft 204 bei nicht erreichbarem Python-Core) |
+| `/api/auth/sms-daily-usage` | GET (Issue #2412, Sammel-Issue #2153 S4b — liefert das tägliche SMS-/Premium-SMS-Tageskontingent zur Anzeige auf /account; Fail-Soft 204 bei nicht erreichbarem Python-Core). Antwort `{sms: {used, limit, reserve, reply_used, reply_limit}, premium_sms: {used, limit, reserve, reply_used, reply_limit}}`: `premium_sms.reply_used`/`premium_sms.reply_limit` = Antworten auf Befehle per Premium-SMS (ADR-0116); `sms.reply_used`/`sms.reply_limit` = Antworten auf Befehle per normaler SMS (Issue #3653, SMS-Befehlseingang #3652, ADR-0132; Zähler `sms_reply`, Grenze `user_tier.daily_sms_reply_limit` Free 0 · Standard 10 · Premium 15, fail-open: Tarif nicht ermittelbar ⇒ `reply_limit` 0). Die Go-API reicht den Python-Rumpf unverändert durch; `/account` zeigt die Zeile „SMS-Antworten auf Befehle“ nur bei `sms.reply_limit > 0` |
 | `/api/auth/sms/resend` | POST (Issue #2406 — stellt den Bestätigungscode für die ausstehende Nummer erneut zu; Mengenbremse 3/h je Nutzer, sonst 429 mit `Retry-After`) |
 | `/api/auth/sms/staging-code` | POST (nur `GZ_ENV=staging`, sonst nicht registriert → 404; liefert den Klartext-Code der angemeldeten Sitzung, ignoriert den Body) |
 | `/api/auth/staging-seed` | POST (Issue #2423 — nur `GZ_ENV=staging`, sonst nicht registriert → 404; setzt für das EIGENE Konto `tier` (`free`/`standard`/`premium`) und/oder `sms`/`premium_sms` (Ganzzahl 0..1000, Tageszähler); Nutzerfelder im Body werden ignoriert; 400 `nothing_to_set`/`validation_error`, 502 `core_unavailable`; Antwort `{tier, sms, premium_sms}`. Intern: Python `POST /api/_internal/sms/seed-daily-usage`, ebenfalls nur bei `GZ_ENV=staging`) |
@@ -1009,7 +1009,7 @@ bei `route` zusätzlich `report_type`, bei `vergleich` optional `fehlende_orte: 
 **Neu (#3440):** beide Arten liefern `sent_channels: [<kanal>, …]` mit den Kanälen, die tatsächlich
 zugestellt haben (Trip und Vergleich; Leerliste, wenn keiner). Das Menü im Hub wertet das für die
 Rückmeldung „Alle eingerichteten Kanäle“ aus (✓ je Kanal in `sent_channels`).
-**Neu (2026-11-30, #3260 Scheibe A):** Scheitert bei `vergleich` nur die E-Mail, während mindestens ein anderer Kanal zugestellt hat, steht `email` in `failed_channels: ["email", …]` und **nicht** in `sent_channels`; der Versand bleibt `200` mit `sent: true`. Das Feld fehlt, wenn kein Kanal gescheitert ist. Der Mail-Ausfall wird zusätzlich in der Diagnose-Spur `briefing_health` (Art `vergleich`) vermerkt. Scheitern alle Kanäle, bleibt es bei der bisherigen Fehlerantwort (Tabelle unten); ein Nachhol-Vermerk entsteht dann wie bisher. Kanal-genaues Nachholen der Mail folgt mit Scheibe B.
+**Neu (2026-11-30, #3260 Scheibe A):** Scheitert bei `vergleich` nur die E-Mail, während mindestens ein anderer Kanal zugestellt hat, steht `email` in `failed_channels: ["email", …]` und **nicht** in `sent_channels`; der Versand bleibt `200` mit `sent: true`. Das Feld fehlt, wenn kein Kanal gescheitert ist. Der Mail-Ausfall wird zusätzlich in der Diagnose-Spur `briefing_health` (Art `vergleich`) vermerkt. Scheitern alle Kanäle, bleibt es bei der bisherigen Fehlerantwort (Tabelle unten); ein Nachhol-Vermerk entsteht dann wie bisher. Kanal-genaues Nachholen der Mail ist live: beim Trip seit #3260 S2b1, beim Vergleich seit S2b2. Scheitert der Zeitplan-Versand nur an der Mail, wird sie später allein nachgeschickt (mit „Nachgeliefert“-Hinweis). Der Handversand schreibt nie einen solchen Vermerk.
 
 **Fehler (Form A):** `{"detail": "<Text>", "code": "<maschinenlesbar>"}` mit 4xx/5xx.
 `detail` wird im Frontend unverändert angezeigt. Die Go-seitigen Fehler liefern seit #2677 das Fehlerobjekt (Abschnitt 0) mit `detail` = `message` in Nutzersprache (`fach.fehler.validation_error_kennung`, `proxy_error_versand`, `upstream_unreachable_versand`); Python-Antworten gehen unverändert durch.
@@ -3552,6 +3552,16 @@ die Registrierung mit Einladungscode (ADR-0084) eingelöst, ist die generierte I
 {"username": "validator-bot", "password": "geheim123", "email": "bot@example.com", "is_test_user": true}
 ```
 
+**Betreiber-Mail bei Neuanlage (Issue #3602):** Jedes neu angelegte Nicht-Testkonto löst genau eine
+deutsche Mail an `cfg.PoEmail` (`GZ_PO_EMAIL`) aus, mit Kennung, Adresse, Anmeldeweg, Sprache und
+Zeitpunkt (`notifyNewUser`, `internal/handler/new_user_notice.go`). Anmeldewege: „Passwort",
+„Passwort mit Einladung" (dieser Endpoint), „Google" (nur Neuanlage im OAuth-Callback), „Passkey"
+(öffentliche Passkey-Registrierung), „E-Mail-Code" (Magic-Link mit freier Adresse). Login,
+Google-Verknüpfung/-Übernahme und Verdrängung unbestätigter Konten lösen keine Mail aus. Versand
+asynchron (15 s Timeout), fail-soft: fehlt `PoEmail`/`SMTPHost` oder scheitert der Versand, bleiben
+Statuscode und Antwort unverändert, der Fehler steht nur maskiert im Log. Testkonten
+(`model.IsTestAccount`) sind ausgenommen.
+
 **Response 201:**
 ```json
 {"id": "u-1a2b3c4d"}
@@ -4247,6 +4257,7 @@ fresh stored match on the same `from` and no resolving `code` was provided (Issu
 | 403 | `forbidden` (plain text) | Request did not originate from `127.0.0.1`/`::1`, or arrived via a proxy header (`requireLocalOnly`) |
 | 409 | `{"error":"skipped","reason":"no_unique_premium_candidate"}` | No Premium user with a stored match to `from` exists, and no `code` provided, or no single unambiguous Premium candidate exists |
 | 409 | `{"status":"skipped","reason":"stored_reply_to_ambiguous"}` | Two or more Premium users hold a fresh stored match on `from` (Garmin reuses reply addresses from a rotating pool) and no `code` resolved the collision — no user record is written (Issue #2328) |
+| 409 | `{"status":"skipped","reason":"verified_phone"}` | **(Issue #3652, AC-5)** `from` ist die bestätigte Handynummer (`sms_verified_number`) eines Kontos — sie wird nie als Garmin-Rückadresse gelernt, auch nicht mit gültigem `code` und auch nicht im Trockenlauf; bestehende Rückadressen bleiben unverändert |
 | 429 | `{"error":"too_many_requests"}` | Global rate limit for unsuccessful code comparisons exhausted |
 
 #### POST /api/auth/tier-change-request
@@ -5416,8 +5427,10 @@ Endpunkte: Sektion 0.5 (`/api/locations*`, `/api/groups*`).
 | `default_profile` | `*string` | omitempty |
 | `order` | `int` | Pflicht |
 
-**Hinweis:** `src/app/loader.py::save_location()` schreibt `group`, `group_id`, `timezone`,
-`data_source` und `created_at` nicht zurück (Replace statt Read-Modify-Write). Stand 2026-10-21 hat die
+**Hinweis:** `src/app/loader.py::save_location()` schreibt `group`, `group_id`, `data_source` und
+`created_at` nicht zurück (Replace statt Read-Modify-Write). Ausnahme ist `timezone` (Issue #3120, 2026-11-30):
+`load_all_locations()` liest es ein, `save_location()` schreibt es nur, wenn gesetzt (`omitempty`), und
+übernimmt bei einem Objekt ohne Zone den Wert der vorhandenen Datei. Stand 2026-10-21 hat die
 Funktion in `src/`/`api/` keinen Aufrufer — schreibend ist allein die Go-API.
 
 ## 26) Nutzerprofil und Sprache (Issue #2646, Epic #2644)
@@ -5456,6 +5469,7 @@ Ablage: `GZ_DATA_DIR/mcp/clients.json` (DCR-Clients) und `GZ_DATA_DIR/mcp/tokens
 
 ## Changelog
 
+- 2026-11-30: Issue #3120 (Spec `docs/specs/modules/fix_3120_delta_alarm_ortszeitzone.md`) — Das Orts-Feld `timezone` wird von Python gelesen und beim Speichern erhalten (vorher verloren; Abschnitt 25). Kein Schema-Bruch: Feld nur wenn gesetzt, `omitempty` wie Go. Der Abweichungs-Alarm des Ortsvergleichs zeigt Uhrzeiten in der Orts-Zeitzone (Rückfall Koordinaten); Alarm-Felder bleiben unverändert.
 - 2026-11-28: Issue #2799 S7a2 (Spec `docs/specs/modules/feat_2799_s7a2_ampel_aktivierung.md`) — `cloud_total`, `cloud_low`, `dewpoint`, `sunshine` färben nach der Abo-Ampel (Pille, Trip-Stundentabelle, Orte-Übersicht/-Stunden, Ausblick, Telegram, SMS/Premium-SMS); Sonnenstunden nur als Tageswert (neue Stelle `telegram_stunde`). SMS-Token `CT`/`CL`/`DP`/`SU` zeigen ihren Wert erst ab Gelb (`sms_format.md` v2.51). Kein Endpunkt, kein Schemafeld geändert; Alarm unverändert.
 - 2026-11-27: Issue #3440 (Spec `docs/specs/modules/feat_3440_test_schicken_menue.md`, Scheibe S5a von #2797) — `POST /api/briefings/{id}/send` nimmt optional `channel` (`email|telegram|sms|premium_sms`) und sendet dann nur an diesen Kanal; unbekannt ⇒ 400 `invalid_channel` (Go und Python). Neu: `422 email_unverified` (Einzelversand an E-Mail bei unbestätigter Adresse). Erfolgsantwort für Trip und Vergleich enthält `sent_channels`. Kein Schema-Bruch: ohne `channel` bleibt das bisherige Verhalten. Abschnitt 10.1.
 - 2026-11-26: Issue #2989 (Spec `docs/specs/modules/refactor_2989_compare_default_order_ssot.md`) — `GET /api/compare/metrics` liefert zusätzlich `default_order` (Standardfolge der wählbaren Ortsvergleich-Schlüssel aus dem Backend-Katalog, §15.1). `metrics` unverändert. Das Frontend liest die Standardmenge daraus; die Frontend-Liste `COMPARE_METRIC_KEYS` entfällt.

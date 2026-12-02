@@ -21,7 +21,7 @@ import imaplib
 import os
 import re
 import sys
-from email.header import decode_header
+from email.header import decode_header, make_header
 from email.message import Message
 from pathlib import Path
 
@@ -63,6 +63,13 @@ _INTENSITY_LABELS = [
 # Dass die Pruefung ihre Zaehne behaelt (Body ganz ohne Ortsbezug faellt
 # weiterhin durch), sichert
 # tests/tdd/test_radar_alert_validator_location_forms.py.
+#
+# Issue #2902: Ortsvergleich-Radar-Mails nennen den Ort beim NAMEN statt in
+# einer dieser Segment-Formen. P-1 besteht deshalb ALTERNATIV, wenn der Body an
+# Ortsposition ("Wo & wann: <Name> · ..." bzw. Zeilenanfang "<Name> · ...")
+# einen Namen nennt, der ein ganzes Element oder eine zusammenhaengende
+# Elementfolge der Betreff-Klammer ist (siehe `_ortsname_treffer`). Teilstuecke
+# innerhalb eines Elements zaehlen nicht -- die Pruefung behaelt ihre Zaehne.
 _SEGMENT_RE = re.compile(
     r"(Etappe\s+\d+|km\s+\d+\s*[–\-]\s*\d+|\bseg\b|\bSegment\b|\bZiel\b)",
     re.IGNORECASE,
@@ -131,6 +138,34 @@ def _extract_body(msg: Message) -> str:
     return _part_text(msg)
 
 
+def _ortsname_treffer(msg: Message, body: str, lang: str) -> bool:
+    """Issue #2902: nennt der Body an Ortsposition einen Ortsnamen aus der
+    Betreff-Klammer? Klammer = Text der fuehrenden ``[...]`` (bis ``] ``),
+    Elemente = Split an ``, ``. Treffer nur fuer ganze Elemente bzw.
+    zusammenhaengende Elementfolgen (z. B. "Bozen, Südtirol")."""
+    try:
+        betreff = str(make_header(decode_header(msg.get("Subject") or "")))
+    except (LookupError, UnicodeDecodeError):
+        # Nicht dekodierbarer Betreff (unbekannter Zeichensatz, kaputte
+        # Bytes): fail-closed -- kein Ortsname-Treffer, P-1 haengt dann
+        # allein an der Segment-Form.
+        return False
+    ende = betreff.find("] ")
+    if not betreff.startswith("[") or ende < 2:
+        return False
+    elemente = betreff[1:ende].split(", ")
+    folgen = {", ".join(elemente[i:j])
+              for i in range(len(elemente)) for j in range(i + 1, len(elemente) + 1)}
+    wo_wann = _ml().erwartet("alarm.mail.wo_wann", lang) + ": "
+    for zeile in body.splitlines():
+        kandidat = zeile.strip()
+        if kandidat.startswith(wo_wann):
+            kandidat = kandidat[len(wo_wann):]
+        if " · " in kandidat and kandidat.split(" · ", 1)[0] in folgen:
+            return True
+    return False
+
+
 def validate_message(msg: Message, warnungen: list | None = None) -> tuple[bool, list[str]]:
     """Faellt das Urteil ueber ein geparstes email.message.Message-Objekt.
 
@@ -164,10 +199,12 @@ def validate_message(msg: Message, warnungen: list | None = None) -> tuple[bool,
     if widerspruch:
         errors.append(widerspruch)
 
-    # P-1: Segment-Label vorhanden
-    if not w["segment"].search(body):
+    # P-1: Segment-Label ODER Ortsname aus der Betreff-Klammer (#2902)
+    if not w["segment"].search(body) and not _ortsname_treffer(msg, body, lang):
         errors.append(
             "P-1: Kein Segment-Label gefunden (erwartet 'Etappe N', 'km X-Y' o.ae.) "
+            "und kein Ortsname aus der Betreff-Klammer an Ortsposition "
+            "('Wo & wann: <Ortsname> · ...' bzw. '<Ortsname> · ...') "
             f"im Body. Body-Ausschnitt: {body[:120]!r}"
         )
 

@@ -759,8 +759,12 @@ def fmt_val(key: str, val, *, friendly_keys: set[str] | None = None,
             html: bool = False, row: dict | None = None,
             format_modes: dict[str, str] | None = None,
             indicator_keys: set[str] | None = None, lang: Lang = "de",
-            ampel: dict) -> str:
+            ampel: dict, html_art: str = "html") -> str:
     """Format single cell value. Respects per-metric format_mode toggle.
+
+    ``html_art`` (#3515): Katalog-Ausgabeart der HTML-Zelle
+    (``metric_catalog.form``); Briefing = ``html``, die Alarm-Mail uebergibt
+    ``alarm_html``.
 
     ``ampel`` (Issue #2792 S1c-1): aufgeloestes Ampel-Objekt fuer den
     HTML-Ampel-Punkt; Pflicht ohne Default.
@@ -809,22 +813,23 @@ def fmt_val(key: str, val, *, friendly_keys: set[str] | None = None,
 
     if key == "thunder":
         # Issue #1491: Gewitter ist eine reguläre Ampel-Spalte wie Wind/Böen/
-        # Regen/Regenwahrscheinlichkeit/CAPE. Roh-Modus UND die Text-Fassung
-        # (html=False, unabhaengig vom Modus) zeigen das deutsche Wort aus
-        # THUNDER_LABEL_DE -- kein Blitzsymbol, kein 'mögl.' mehr (Wort der
-        # Wahrscheinlichkeits-Achse, hier fuer eine Staerke-Stufe missbraucht,
-        # #1419). Die einfache HTML-Ansicht zeigt den Ampel-Kreis aus
-        # derselben Quelle (thunder_ampel_band), die auch die Zell-Toenung
-        # in html.py speist (EINE Quelle fuer Kreis und Toenung, #888).
-        # Issue #1475 Nachbesserung (Punkt 2c/2e): das Hagel-Kennzeichen der
-        # Stunde kommt aus dem Seitenkanal row["_hail_flag"] (Muster wie
-        # row["_wind_dir_deg"]) — als Doppelring im Ampel-Kreis-Modus, als
-        # Textzusatz im Roh-/Text-Modus. Die Gewitterstufe selbst bleibt davon
+        # Regen/Regenwahrscheinlichkeit/CAPE. Die Form (Ampelpunkt oder Wort)
+        # kommt allein aus dem Metrik-Katalog (ADR-0127, #3515): in der
+        # HTML-Mail Ampelpunkt in Roh UND Einfach, in jedem Text das Wort aus
+        # THUNDER_LABEL_DE (kein Blitzsymbol, kein 'mögl.', #1419). Der Kreis
+        # kommt aus derselben Quelle (thunder_ampel_band) wie die Zell-Toenung
+        # in html.py (#888). Issue #1475: das Hagel-Kennzeichen der Stunde
+        # (row["_hail_flag"]) erscheint als Doppelring am Punkt, als
+        # Textzusatz beim Wort. Die Gewitterstufe selbst bleibt davon
         # UNBERUEHRT (Spec AC-10).
+        from app.metric_catalog import form as katalog_form
         from app.thunder_scale import thunder_label
         from output.metric_format import format_hail_note
         hail = (row.get("_hail_flag") is True) if row else False
-        if mode == "raw" or not html:
+        # Einfach heisst bei Gewitter im Altbestand ``symbol`` -- jeder Modus
+        # ausser Roh ist Einfach (wie bisher ``mode == "raw"``).
+        fmt = "raw" if mode == "raw" else "simplified"
+        if katalog_form(key, "email", html_art if html else "text", fmt) != "ampelpunkt":
             from output.metric_format import thunder_signal_label
             label = thunder_label(val, lang=lang)
             teile = [label]
@@ -1534,6 +1539,8 @@ _PILL_CATALOG_ORDER = [
     "rain_probability", "thunder", "cloud_total", "cloud_low",
     "visibility", "uv_index", "freezing_level", "humidity",
     "dewpoint", "sunshine",
+    # Issue #2799 S7a3b: Nacht-Tiefsttemperatur (nur Abendbriefing).
+    "temperature_night",
 ]
 
 # Issue #795/RC0: Klasse 1 = Ereignis-Metriken (mit Uhrzeit), Klasse 2 =
@@ -1544,7 +1551,7 @@ _PILL_CLASS1 = {
 }
 _PILL_CLASS2 = {
     "temperature", "wind_chill", "cloud_total", "cloud_low",
-    "freezing_level", "dewpoint", "uv_index", "sunshine",
+    "freezing_level", "dewpoint", "uv_index", "sunshine", "temperature_night",
 }
 
 
@@ -1757,6 +1764,41 @@ def _pille_ampelton(metric_id: str, werte: list, *, ampel: dict) -> str:
     i = schlimmster_index(werte, lambda v: ampel_schaerfe(ampel, metric_id, v))
     stufe = ampel_stufe(ampel, metric_id, werte[i])
     return f"ampel_{stufe}" if stufe else _PILL_NEUTRAL_TONE
+
+
+def _pille_nacht(
+    segments: list,
+    night_weather: Optional[NormalizedTimeseries],
+    *,
+    tz: "ZoneInfo",
+    lang: Lang,
+    ampel: dict,
+    report_type: Optional[str],
+) -> Optional[tuple[str, str]]:
+    """Issue #2799 S7a3b: Pille "Nacht −4°" aus ``night_temp_min_c`` (derselbe
+    Wert wie SMS-Token ``N``), getoent ueber ``_pille_ampelton`` (beide Seiten).
+
+    Nur im Abendbriefing (``night_weather`` kommt auch morgens, Telegram sperrt
+    ebenso); Datenluecke (``None``) -> keine Pille, kein Platzhalter. Ganze
+    Grad ohne Pluszeichen, typografisches Minus (plain faltet auf ASCII)."""
+    if report_type != "evening":
+        return None
+    from output.renderers.day_window import night_temp_min_c
+    wert = night_temp_min_c(night_weather, segments, tz)
+    if wert is None:
+        return None
+    # Zahl ueber denselben Pfad wie SMS-Token ``N`` (Kanal-Paritaet,
+    # ADR-0095); Ton wie bei allen Pillen aus dem Rohwert.
+    from output.tokens.metrics import render_temperature
+    zahl = render_temperature(wert)
+    text = chr(0x2212) + zahl[1:] if zahl.startswith("-") else zahl
+    return (t("mail.pille.nacht", lang, wert=text),
+            _pille_ampelton("temperature_night", [wert], ampel=ampel))
+
+
+# Issue #2799 S7a3b: Pillen, deren Wert aus dem Nachtfenster stammt (brauchen
+# ``segments``/``night_weather``/``report_type`` statt Tagesfenster-Punkten).
+_NACHTFENSTER_PILLEN = {"temperature_night": _pille_nacht}
 
 
 def _pill_for_metric(
@@ -2139,8 +2181,12 @@ def build_metrics_summary_pills(
     day_window_end_hour: int = DAY_WINDOW_END_HOUR,
     lang: Lang = "de",
     ampel: dict,
+    report_type: Optional[str] = None,
 ) -> list[tuple[str, str]]:
     """Issue #664/#795: Build one (text, tone) pill per metric from segment data.
+
+    ``report_type`` (Issue #2799 S7a3b): nur bei ``"evening"`` entsteht die
+    Nacht-Pille (``temperature_night``); ``None``/morgens nie.
 
     ``ampel`` (Issue #2792 S1c-1): aufgeloestes Ampel-Objekt fuer die Toenung.
 
@@ -2210,8 +2256,13 @@ def build_metrics_summary_pills(
             continue
         seen.add(mid)
         dps = window_dps if mid in _DAY_WINDOW_PILL_IDS else hiking_dps
-        pill = _pill_for_metric(mid, sms_mention_thresholds, dps, tz=tz,
-                                has_gap=has_gap, lang=lang, ampel=ampel)
+        nachtfenster = _NACHTFENSTER_PILLEN.get(mid)
+        if nachtfenster is not None:
+            pill = nachtfenster(segments, night_weather, tz=tz, lang=lang,
+                                ampel=ampel, report_type=report_type)
+        else:
+            pill = _pill_for_metric(mid, sms_mention_thresholds, dps, tz=tz,
+                                    has_gap=has_gap, lang=lang, ampel=ampel)
         if pill is not None:
             pills.append(pill)
     return pills

@@ -14,16 +14,21 @@ Aendert keinen Produktcode und beruehrt keine Daten bestehender Nutzer.
 (GZ_E2E_EN_USER/GZ_E2E_EN_PASS) angemeldet, der Validator laeuft mit
 ``--lang en --to-contains +en@``; geloescht werden nur die eigenen Objekte, nie der Nutzer.
 
-Aufruf:  python3 .claude/tools/staging_mail_pruefen.py --typ trip|compare|beide [--lang de|en]
+``--typ deviation|deviation-trip|deviation-compare`` (#3626): Abweichungs-Alarm per Test-Alarm
+ueber die Go-API (Sitzung des Nutzers), Pruefer ``deviation_alert_mail_validator.py``.
+
+Aufruf:  python3 .claude/tools/staging_mail_pruefen.py --typ trip|compare|beide|deviation[-trip|-compare] [--lang de|en]
              [--report-type morning|evening] [--format full|compact] [--timeout 300] [--ohne-cleanup]
              [--orte-anzahl 1|3] [--konfig]
 Exit:    0 = alle gewaehlten Pfade bestanden (Validator Exit 0),
-         1 = Mail nicht zugestellt, Versand abgelehnt oder Validator-Befund,
+         1 = Mail nicht zugestellt, Versand abgelehnt, Zeitueberschreitung beim Ausloesen
+             oder Validator-Befund,
          2 = Aufruf-/Umgebungsfehler (Zugangsdaten, Core 401, Registrierung, Aufraeumen)
 """
 from __future__ import annotations
 
 import argparse
+import http.cookiejar
 import importlib.util
 import json
 import os
@@ -64,6 +69,9 @@ StagingFehler = pw.StagingFehler
 baue_plus_adresse = pw.baue_plus_adresse
 
 EINZELVERSAND_TIMEOUT_S = 300
+# #3626 F001: die Go-Route test-alert proxyt bis 300 s (internal/handler/proxy.go)
+TESTALARM_TIMEOUT_S = 300
+SITZUNG_TIMEOUT_S = 60
 STANDARD_BASIS = "https://staging.gregor20.henemm.com"
 STANDARD_KERN = "http://127.0.0.1:8001"
 PFLICHT = ("GZ_CORE_SHARED_SECRET", "GZ_AUTH_USER", "GZ_AUTH_PASS")
@@ -73,13 +81,23 @@ EN_SUBADRESSE = "+en@"
 # Groessen mit Ampelpunkt in der Trip-Stundentabelle (= metric_catalog.AMPEL_METRIC_IDS)
 AMPEL_GROESSEN = ("wind", "gust", "precipitation", "rain_probability")
 _VALIDATOREN = {"trip": ("briefing_mail_validator.py", "trip-briefing"),
-                "compare": ("email_spec_validator.py", "compare")}
+                "compare": ("email_spec_validator.py", "compare"),
+                # #3626: S1-Pruefer kennt kein --mail-type; der Mailtyp geht als Runner-Parameter
+                "deviation-trip": ("deviation_alert_mail_validator.py", "deviation-alert"),
+                "deviation-compare": ("deviation_alert_mail_validator.py", "deviation-alert")}
+_ABWEICHUNG = {"deviation-trip": ("trip", "route", "trip"),       # Objekt, kind, --kontext
+               "deviation-compare": ("compare", "vergleich", "vergleich")}
+_TYP_PFADE = {"beide": ["trip", "compare"], "deviation": ["deviation-trip", "deviation-compare"]}
 _EXIT_2 = {"core_401", "zugangsdaten_fehlen", "registrierung_abgelehnt", "login_abgelehnt",
            "umgebung", "aufraeumen_fehlgeschlagen"}
 
 
 class KernAuthFehler(StagingFehler):
     """Kern lehnt den Core-Auth-Header ab (HTTP 401) - Umgebungsfehler."""
+
+
+class ZeitueberschreitungFehler(StagingFehler):
+    """Test-Alarm ohne Antwort im Zeitlimit: nicht abgelehnt, die Mail kann noch eintreffen."""
 
 
 # ---------------------------------------------------------------------------
@@ -101,11 +119,16 @@ def baue_orte(tag: str, anzahl: int = 3) -> list[dict]:
             for i, (lat, lon) in enumerate(basis[:anzahl])]
 
 
-def baue_preset(tag: str, location_ids: list[str]) -> dict:
-    """Mindestfelder nach validateComparePreset (internal/handler/compare_preset.go)."""
-    return {"name": f"GZM {tag} Vergleich", "schedule": "manual", "profil": "ALLGEMEIN",
-            "forecast_hours": 48, "hour_from": 6, "hour_to": 20,
-            "location_ids": list(location_ids)}
+def baue_preset(tag: str, location_ids: list[str], email_format: str = "full") -> dict:
+    """Mindestfelder nach validateComparePreset (internal/handler/compare_preset.go).
+
+    #3354: ``compact`` traegt ``display_config.email_format`` (wo der Orts-Vergleich es liest)."""
+    preset = {"name": f"GZM {tag} Vergleich", "schedule": "manual", "profil": "ALLGEMEIN",
+              "forecast_hours": 48, "hour_from": 6, "hour_to": 20,
+              "location_ids": list(location_ids)}
+    if email_format != "full":
+        preset["display_config"] = {"email_format": email_format}
+    return preset
 
 
 def baue_trip_fuer_mail(tag: str, heute: date, email_format: str = "full") -> dict:
@@ -124,10 +147,10 @@ def waehle_validator(pfad: str) -> tuple[str, str]:
 
 
 def baue_validator_aufruf(pfad: str, betreff: str, lang: str = "de", konfig_pfad=None,
-                          orte_pfad=None, to_contains=None) -> list[str]:
+                          orte_pfad=None, to_contains=None, kontext=None) -> list[str]:
     skript, mail_type = waehle_validator(pfad)
-    aufruf = ["uv", "run", "python3", str(HOOKS / skript),
-              "--mail-type", mail_type, "--subject-contains", betreff]
+    typ = [] if pfad in _ABWEICHUNG else ["--mail-type", mail_type]
+    aufruf = ["uv", "run", "python3", str(HOOKS / skript), *typ, "--subject-contains", betreff]
     if lang == "en":
         aufruf += ["--lang", "en", "--to-contains", EN_SUBADRESSE]
     elif to_contains:
@@ -136,6 +159,8 @@ def baue_validator_aufruf(pfad: str, betreff: str, lang: str = "de", konfig_pfad
         aufruf += ["--konfig", str(konfig_pfad)]
         if orte_pfad:
             aufruf += ["--orte", str(orte_pfad)]
+    if kontext:
+        aufruf += ["--kontext", kontext]
     return aufruf
 
 
@@ -173,6 +198,36 @@ def kern_transport(timeout: int = EINZELVERSAND_TIMEOUT_S):
         except ValueError:
             return status, {}
     return transport
+
+
+def _ist_zeitueberschreitung(exc) -> bool:
+    return isinstance(exc, TimeoutError) or isinstance(getattr(exc, "reason", None), TimeoutError)
+
+
+class SitzungsTransport:
+    """HTTP-Rand mit Cookie-Sitzung (Go-API); ``mit_zeitlimit`` teilt die Sitzung (#3626 F001)."""
+
+    def __init__(self, zeitlimit: float = SITZUNG_TIMEOUT_S, opener=None):
+        self.zeitlimit = zeitlimit
+        self._opener = opener or urllib.request.build_opener(
+            urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+
+    def mit_zeitlimit(self, zeitlimit: float) -> "SitzungsTransport":
+        return SitzungsTransport(zeitlimit, self._opener)
+
+    def __call__(self, methode, url, headers, body):
+        daten = json.dumps(body).encode() if body is not None else (b"{}" if methode == "POST" else None)
+        req = urllib.request.Request(url, data=daten, method=methode,
+                                     headers={"Content-Type": "application/json", **headers})
+        try:
+            with self._opener.open(req, timeout=self.zeitlimit) as r:
+                status, roh = r.status, r.read()
+        except urllib.error.HTTPError as exc:
+            status, roh = exc.code, exc.read()
+        try:
+            return status, json.loads(roh or b"{}")
+        except ValueError:
+            return status, {}
 
 
 def _kennung(antwort) -> str:
@@ -224,6 +279,26 @@ class MailApi(pw.StagingApi):
 
     def loesche_preset(self, preset_id: str) -> None:
         self._rufe("DELETE", f"{self._basis}/api/compare/presets/{quote(preset_id, safe='')}")
+
+    def sende_testalarm(self, kind: str, objekt_id: str) -> dict:
+        """Test-Alarm (#3441) ueber die Go-API mit der Sitzung des angemeldeten Nutzers (#3626):
+        ``user_id`` kommt aus der Anmeldung, nie Kern-Geheimnis, nie ``default``."""
+        if not self._username or self._username == "default":
+            raise StagingFehler("Test-Alarm ohne angemeldeten Nutzer verweigert")
+        if kind not in ("route", "vergleich"):
+            raise StagingFehler(f"Test-Alarm: unbekanntes kind {kind!r}")
+        lang = getattr(self._transport, "mit_zeitlimit", None)
+        if lang is None:  # F001: nie mit dem 60-s-Standard ausloesen
+            raise StagingFehler("Test-Alarm braucht einen Sitzungs-Transport mit langem Zeitlimit")
+        try:
+            antwort = self._rufe("POST", f"{self._basis}/api/briefings/{quote(objekt_id, safe='')}"
+                                         f"/test-alert?kind={kind}",
+                                 transport=lang(TESTALARM_TIMEOUT_S))
+        except OSError as exc:
+            if _ist_zeitueberschreitung(exc):
+                raise ZeitueberschreitungFehler(f"keine Antwort nach {TESTALARM_TIMEOUT_S} s") from exc
+            raise
+        return antwort if isinstance(antwort, dict) else {}
 
     def sende_einzelversand(self, pfad: str, objekt_id: str, report_type: str = "morning") -> dict:
         if not self._username or self._username == "default":
@@ -299,12 +374,13 @@ def _bereite_trip(api, tag, heute, angelegt, email_format, konfig=False) -> tupl
     return trip["id"], trip["name"]
 
 
-def _bereite_compare(api, tag, angelegt, orte_anzahl=3, konfig=False) -> tuple[str, str]:
+def _bereite_compare(api, tag, angelegt, orte_anzahl=3, konfig=False,
+                     email_format="full") -> tuple[str, str]:
     ids = []
     for ort in baue_orte(tag, orte_anzahl):
         ids.append(api.lege_ort_an(ort))
         angelegt["orte"].append(ort["id"])
-    preset = baue_preset(tag, ids)
+    preset = baue_preset(tag, ids, email_format)
     preset_id = api.lege_preset_an(preset)
     angelegt["preset"].append(preset_id)
     if konfig:  # #3260 S1d2: Read-Modify-Write, Roh-Form fuer Vergleichstabelle und Stundenverlauf
@@ -351,13 +427,68 @@ def _pruefe_mail(pfad, oid, betreff, *, api, runner, tag, lang, konfig, orte_anz
     return ("validator", code)
 
 
+def _pruefe_abweichung(pfad, oid, *, api, runner, tag, lang) -> tuple:
+    """#3626: S1-Pruefer immer mit frisch gelesenem Objekt (--konfig, Ordner 0700) und --kontext;
+    Marker ``GZM <tag>`` (Vergleich: Ortsnamen, nie Preset-Name); Mailtyp als Runner-Parameter."""
+    objekt, _kind, kontext = _ABWEICHUNG[pfad]
+    ordner = tempfile.mkdtemp(prefix="gzm-konfig-")
+    try:
+        try:
+            konfig_pfad = _schreibe_privat(Path(ordner) / "konfig.json", api.lies_objekt(objekt, oid))
+        except (StagingFehler, OSError) as exc:
+            print(f"FAIL {pfad}: gespeichertes Objekt nicht lesbar - {exc}", file=sys.stderr)
+            return ("umgebung", None)
+        argv = baue_validator_aufruf(pfad, baue_trip_name(tag), lang, konfig_pfad=konfig_pfad,
+                                     to_contains=None if lang == "en" else f"+{tag}@",
+                                     kontext=kontext)
+        code = runner(argv, mail_type=_VALIDATOREN[pfad][1])
+    finally:
+        shutil.rmtree(ordner, ignore_errors=True)
+    print(f"{'PASS' if code == 0 else 'FAIL'} {pfad}: Betreff-Marker '{baue_trip_name(tag)}', "
+          f"Validator Exit {code}")
+    return ("validator", code)
+
+
+def _fahre_abweichung(pfad, *, api, runner, tag, heute, angelegt, lang) -> tuple:
+    """#3626: Objekt anlegen, Test-Alarm ueber die Go-API, nur mit ``email`` gesendet pruefen."""
+    objekt, kind, _kontext = _ABWEICHUNG[pfad]
+    try:
+        if objekt == "trip":
+            oid, _ = _bereite_trip(api, tag, heute, angelegt, "full")
+        else:
+            oid, _ = _bereite_compare(api, tag, angelegt)
+    except (StagingFehler, OSError) as exc:
+        print(f"FAIL {pfad}: Anlegen gescheitert - {exc}", file=sys.stderr)
+        return ("umgebung", None)
+    try:
+        antwort = api.sende_testalarm(kind, oid)
+    except ZeitueberschreitungFehler as exc:
+        print(f"FAIL {pfad}: Zeitueberschreitung beim Ausloesen ({exc}) - nicht abgelehnt, "
+              f"die Mail kann noch eintreffen", file=sys.stderr)
+        return ("zeitueberschreitung", None)
+    except (StagingFehler, OSError) as exc:
+        print(f"FAIL {pfad}: Versand abgelehnt - {exc}", file=sys.stderr)
+        return ("versand_abgelehnt", None)
+    kanaele = antwort.get("sent_channels")
+    if not isinstance(kanaele, list) or "email" not in kanaele:
+        print(f"FAIL {pfad}: Versand abgelehnt - kein email in sent_channels "
+              f"(status={_kennung(antwort) or '?'})", file=sys.stderr)
+        return ("versand_abgelehnt", None)
+    return _pruefe_abweichung(pfad, oid, api=api, runner=runner, tag=tag, lang=lang)
+
+
 def _fahre_pfad(pfad, *, api, runner, tag, report_type, heute, angelegt, email_format,
                 lang="de", orte_anzahl=3, konfig=False) -> tuple:
+    if pfad in _ABWEICHUNG:
+        return _fahre_abweichung(pfad, api=api, runner=runner, tag=tag, heute=heute,
+                                 angelegt=angelegt, lang=lang)
+    if pfad == "compare" and email_format != "full":
+        konfig = True  # #3354: das Format wird nur gegen das Soll aus --konfig geprueft
     try:
         if pfad == "trip":
             oid, betreff = _bereite_trip(api, tag, heute, angelegt, email_format, konfig)
         else:
-            oid, betreff = _bereite_compare(api, tag, angelegt, orte_anzahl, konfig)
+            oid, betreff = _bereite_compare(api, tag, angelegt, orte_anzahl, konfig, email_format)
     except (StagingFehler, OSError) as exc:
         print(f"FAIL {pfad}: Anlegen gescheitert - {exc}", file=sys.stderr)
         return ("umgebung", None)
@@ -484,9 +615,10 @@ def echter_validator_runner(env: dict, timeout: int, schlaf=time.sleep, imap_fac
     kind_env = {**os.environ, **{k: v for k, v in env.items()
                                  if k.startswith(("GZ_TEST_IMAP_", "GZ_IMAP_HOST", "GZ_IMAP_PORT"))}}
 
-    def runner(argv) -> int:
+    def runner(argv, mail_type=None) -> int:
+        """``mail_type`` (#3626) vor ``--mail-type`` im argv: der S1-Pruefer kennt die Option nicht."""
         marker = argv[argv.index("--subject-contains") + 1]
-        mail_type = argv[argv.index("--mail-type") + 1]
+        mail_type = mail_type or argv[argv.index("--mail-type") + 1]
         gewartet = 0
         while not pw._mit_imap(imap_factory, lambda im: _mail_da(im, marker, mail_type)):
             if gewartet >= timeout:
@@ -506,7 +638,8 @@ def echter_validator_runner(env: dict, timeout: int, schlaf=time.sleep, imap_fac
 
 def _argumente(argv):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--typ", choices=("trip", "compare", "beide"), required=True)
+    p.add_argument("--typ", choices=("trip", "compare", "beide", "deviation", "deviation-trip",
+                                     "deviation-compare"), required=True)
     p.add_argument("--report-type", choices=("morning", "evening"), default="morning")
     p.add_argument("--format", choices=("full", "compact"), default="full", dest="email_format")
     p.add_argument("--timeout", type=int, default=EINZELVERSAND_TIMEOUT_S)
@@ -534,7 +667,7 @@ def main(argv=None, *, transport=None, helfer_transport=None, validator_runner=N
         print(f"Zugangsdaten fehlen: {', '.join(fehlend)}", file=sys.stderr)
         return 2
     basis = (env.get("GZ_STAGING_BASE_URL", STANDARD_BASIS), env.get("GZ_STAGING_CORE_URL", STANDARD_KERN),
-             env["GZ_CORE_SHARED_SECRET"], transport or pw.http_transport())
+             env["GZ_CORE_SHARED_SECRET"], transport or SitzungsTransport())
     if en:
         api = EnMailApi(*basis, kern_timeout=args.timeout)
     else:
@@ -543,7 +676,7 @@ def main(argv=None, *, transport=None, helfer_transport=None, validator_runner=N
                       kern_timeout=args.timeout)
     en_zugang = (env["GZ_E2E_EN_USER"], env["GZ_E2E_EN_PASS"]) if en else None
     runner = validator_runner or echter_validator_runner(env, max(args.timeout, EINZELVERSAND_TIMEOUT_S))
-    pfade = ["trip", "compare"] if args.typ == "beide" else [args.typ]
+    pfade = _TYP_PFADE.get(args.typ, [args.typ])
     from zoneinfo import ZoneInfo
     return fuehre_lauf(pfade, api=api, validator_runner=runner, tag=baue_mail_tag(),
                        report_type=args.report_type, heute=datetime.now(ZoneInfo("Europe/Vienna")).date(),

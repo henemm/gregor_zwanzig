@@ -27,9 +27,11 @@ const labels = (steps: { label: string }[]) => steps.map((s) => s.label);
 describe('F001: Hilfstexte folgen der Sprache zum Aufrufzeitpunkt (de -> en ohne Neuladen)', () => {
 	test('stageRisk: riskToPill', () => {
 		locale.set('de');
-		assert.deepEqual(['red', 'yellow', 'green'].map((r) => riskToPill(r as 'red').label), ['Risiko', 'Achten', 'OK']);
+		// #3260 B1 (E5): vier Stufen, PO-Mapping #1223 (drei Wörter) abgelöst.
+		assert.deepEqual(['red', 'orange', 'yellow', 'green'].map((r) => riskToPill(r as 'red').label), ['Risiko', 'Kritisch', 'Achten', 'OK']);
 		locale.set('en');
 		assert.equal(riskToPill('red').label, trFor('en', 'bausteine.risiko.rot'));
+		assert.equal(riskToPill('orange').label, 'Critical');
 		assert.equal(riskToPill('yellow').label, trFor('en', 'bausteine.risiko.gelb'));
 		assert.equal(riskToPill('green').label, trFor('en', 'bausteine.risiko.gruen'));
 		assert.notEqual(riskToPill('red').label, 'Risiko');

@@ -183,7 +183,8 @@ Die folgenden Komponenten leben im Python-Core:
    - **SMS-/Premium-SMS-Tageslimit** (`src/services/sms_daily_limit.py`, seit Issue #2412 S4a,
      2026-09-24) – kanal-eigener Kosten-Deckel, getrennt vom Alarm-Frequenz-Limit
      (`alert_daily_limit.py` für Free/Standard bzw. dem Premium-Mindestabstand): je Nutzer
-     zwei UTC-getaktete Tageszähler (`sms`, `premium_sms`) mit fester Alarm-Reserve, geprüft/
+     UTC-getaktete Tageszähler `sms`, `premium_sms` (Briefings/Alarme) und `sms_reply` (seit #3652,
+     Befehlsantworten per normaler SMS) mit fester Alarm-Reserve, geprüft/
      reserviert an allen 12 Sendestellen in `notification_service.py`. Gesperrte Versuche
      landen mit `reason_code="sms_daily_limit_exceeded"` in `NotificationResult.blocked_channels`/
      `blocked_reason_codes`; E-Mail/Telegram bleiben unberührt. Sichtbarkeit im Konto (S4b, seit
@@ -510,7 +511,7 @@ Scheibe 3 (#1170). Scheduler: `POST /api/scheduler/compare-alert-checks`, Go-Cro
 
 2. **Melde-Gedächtnis (`alert_state`)**
    - Persistenz: `data/users/<user_id>/alert_state/<trip_id>.json`
-   - Eine Datei, **zwei Schlüsselräume**:
+   - Eine Datei, **drei Schlüsselräume** (der Ereignis-Raum kam mit #1467 S4b, der Anker `last_seen_at` mit #2851, 2026-11-30):
      - Änderungs-Raum: `{ "<metric>:<segment_id>": { "last_reported_value": float, "reported_at": ISO-8601 } }`
      - Amtlicher Raum: `{ "official_alert:<ident>:<hazard>:<valid_from>:<valid_to>": { "last_reported_value": float, "reported_at": ISO-8601, "valid_from": ISO-8601|null, "valid_to": ISO-8601|null } }`
        — Schlüsselbildung `official_alert_state_key()`, `ident` nach Präzedenz `dedup_id` >
@@ -520,6 +521,7 @@ Scheibe 3 (#1170). Scheduler: `POST /api/scheduler/compare-alert-checks`, Go-Cro
        Mit **#1441 S2** (ADR-0090) kommen additiv `source`, `scope`, `level`, `absent_since` und
        `ended_at` (Tombstone) hinzu; Bestandseinträge ohne `source`
        erzeugen bewusst keine Entwarnung (einmalige Lücke).
+     - Ereignis-Raum (Radar-Nowcast, `event_identity:<hazard_class>:<segmente>:<zeit>`, Präfix `EVENT_IDENTITY_KEY_PREFIX`): Registereintrag eines zugestellten Radar-Alarms mit `source == "nowcast"`, Felder `point_at` (Anker des Ereignisses beim Erstalarm), `reported_at`, `severity` und ab #2851 optional `last_seen_at`. Die Entdopplung (`alert_gate.check_event_identity_gate`) ist ein reiner Lesevorgang und liefert nur den Schlüssel (`GateResult.match_key`). Unterdrückte Duplikat-Läufe schreiben `last_seen_at` über `alert_gate.touch_event_identity` fort (Read-Modify-Write, nur vorwärts, fail-soft; nur Radar-Einträge, amtliche und Abweichungs-Einträge bleiben unberührt). Ein neuer Radar-Lauf gilt als dasselbe Ereignis, wenn er höchstens 180 Min (`NOWCAST_HORIZON_MIN`) vom späteren der beiden Zeitpunkte `point_at` und `last_seen_at` entfernt liegt; fehlt `last_seen_at` (Bestandsdaten), gilt `point_at`. Dadurch meldet ein durchgehender Regen von mehr als 3 h genau einmal; Neubeginn nach mehr als 180 Min Pause und Verschärfung (#2065/#2848) alarmieren weiter. Trip (`trip_alert.check_radar_alerts`) und Ortsvergleich (`compare_radar_alert.py`) nutzen denselben Baustein. Spec: `docs/specs/modules/fix_2851_dauerregen_ein_alarm.md`.
    - **Entwarnung amtlicher Warnungen seit #1441 S2 (ADR-0090):** Wird eine gemeldete Warnung
      gesenkt (z. B. 4 → 2) oder ist sie bei gesunder Quelle in zwei aufeinanderfolgenden
      Alarm-Läufen verschwunden („vorzeitig beendet"), geht eine Entwarnung über alle vier Kanäle
@@ -770,6 +772,11 @@ Scheibe 3 (#1170). Scheduler: `POST /api/scheduler/compare-alert-checks`, Go-Cro
      Viertelstunden-Anker). Trip (`trip_alert.py`) und Ortsvergleich (`compare_radar_alert.py`)
      nutzen dieselbe Ableitung. Erwartete Vorläufe im 5-Min-Takt `3-58/5` gegen 15-Min-INCA-Frames:
      2/7/12 mod 15. Nutzertext unverändert („läuft bereits").
+   - **Dauerregen > 3 h: ein Radar-Alarm (#2851, 2026-11-30):** Ein durchgehender Regen meldete
+     nach 3 Stunden erneut, weil die Entdopplung nur gegen den Zeitpunkt des Erstalarms maß. Jeder
+     als Duplikat unterdrückte Radar-Lauf schreibt nun den Anker `last_seen_at` des Ereignis-Eintrags
+     fort (Ereignis-Raum von `alert_state`, s. Punkt 2). Ein Neubeginn nach mehr als 180 Min Pause und
+     Verschärfungen bleiben alarmfähig. Trip und Ortsvergleich identisch. Spec: `docs/specs/modules/fix_2851_dauerregen_ein_alarm.md`.
    - **Radar-Verschärfung im Entscheidungs-Log (#2848):** Bricht ein Trip-Radar-Alarm per
      Mengen-Durchbruch (#2065) gegen einen Radar-Alarm desselben Ereignisses durch, trägt der
      Eintrag zusätzlich die optionalen Felder `escalation_from_mm` / `escalation_to_mm`
