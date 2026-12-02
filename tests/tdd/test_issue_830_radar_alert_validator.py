@@ -156,13 +156,14 @@ def test_ac2_validator_loadable_as_module():
     )
 
 
-def test_ac2_validator_exit2_for_wrong_mail_type():
+def test_ac2_validator_wrong_mail_type_is_no_pass():
     """
     GIVEN eine MIME-Nachricht mit X-GZ-Mail-Type: trip-briefing (falscher Typ)
     WHEN  validate_message() aufgerufen wird
-    THEN  gibt sie (True, [Info-Nachricht]) zurück — sauberes No-Op.
+    THEN  gibt sie (False, [Meldung]) zurück — No-Op ist kein Bestehen.
 
-    RED: Datei fehlt → ImportError in Setup.
+    #3627 loest die fruehere Festlegung „fremder Typ = sauberes No-Op mit
+    Bestehen" ab (Grundsatz #1282, wie Abweichungs- und Briefing-Pruefer).
     """
     from email.mime.text import MIMEText
 
@@ -178,9 +179,15 @@ def test_ac2_validator_exit2_for_wrong_mail_type():
     msg["X-GZ-Mail-Type"] = "trip-briefing"
 
     ok, errors = mod.validate_message(msg)
-    assert ok is True, (
-        "Falscher Mail-Typ sollte als No-Op durchgehen (ok=True), "
+    assert ok is False, (
+        "Falscher Mail-Typ darf nicht bestehen (ok=False, #3627), "
         f"stattdessen: ok={ok}, errors={errors}"
+    )
+    assert errors and "trip-briefing" in errors[0], (
+        f"Meldung soll den fremden Mail-Typ nennen: {errors}"
+    )
+    assert "kein Bestehen" in errors[0], (
+        f"Meldung soll sagen, dass ein No-Op kein Bestehen ist: {errors}"
     )
 
 

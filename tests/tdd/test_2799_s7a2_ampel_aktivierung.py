@@ -277,7 +277,11 @@ def test_ac1_bewoelkung_gelb_in_allen_vier_kanaelen(monkeypatch):
     aus = _trip(monkeypatch, "allgemein", **_AC1)
     fehler = []
     wolken = _spalte(aus["html"], "Cloud")
-    soll = {"08": "ungetoent", "09": "ungetoent", "10": "yellow", "11": "yellow", "12": "yellow"}
+    # #3091: die Etappentabelle folgt dem Tagesfenster (Standard 04-19), die erste
+    # Zeile ist 04 statt der Gehzeit-Startzeit 08; die Faerbung je Stunde bleibt.
+    soll = {"04": "ungetoent", "05": "ungetoent", "06": "ungetoent", "07": "ungetoent",
+            "08": "ungetoent", "09": "ungetoent", "10": "yellow", "11": "yellow",
+            "12": "yellow"}
     if {h: s for h, (_t, s) in wolken.items()} != soll:
         fehler.append(f"E-Mail Stundentabelle Cloud: {wolken} statt {soll}")
     text, ton = _pille_stufe(aus["html"], "bewölkt")

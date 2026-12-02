@@ -225,6 +225,24 @@ describe('AC-12 (#2988): Auflösung scheitert nach dem 412 – wie beim gescheit
 		pruefe(await protokoll());
 		assert.deepEqual(aufloesungen, [], 'Auflösung ohne geladenes Abo');
 	});
+	// #3378: 200 mit frischem ETag, aber die Verbindung bricht im Rumpf ab. Der Stempel gehoert zu Daten, die
+	// der Reiter nie gesehen hat — nach dem gescheiterten Nachladen gilt wieder der Stempel von vor dem GET.
+	test('massstab_nachladen_bricht_im_rumpf_ab_3378', async () => {
+		getErsatz = async () => {
+			// echter, aktueller Stempel des Servers (mit der Fremdaenderung) — nur der Rumpf bricht ab
+			const echt = await server.handler(PFAD, { method: 'GET' });
+			return new Response(
+				new ReadableStream({
+					start(c) {
+						c.error(new TypeError('network error'));
+					}
+				}),
+				{ status: 200, headers: { ...JSON_KOPF, ETag: echt.headers.get('ETag') ?? '' } }
+			);
+		};
+		pruefe(await protokoll());
+		assert.deepEqual(aufloesungen, [], 'Auflösung ohne geladenes Abo');
+	});
 	const FEHLER: Record<string, (rumpf: Json) => Promise<Response>> = {
 		netzfehler: async () => {
 			throw new TypeError('Failed to fetch');

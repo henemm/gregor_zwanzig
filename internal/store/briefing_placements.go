@@ -48,6 +48,13 @@ func (s *Store) SaveBriefingPlacements(id string, vergleich bool, placements jso
 			return err
 		}
 	}
+	// Issue #3367: ein Trip mit leerem (`{}`/null) display_config zeigt dem Python-Lader den Register-Standard.
+	// Nur mit `placements` gilt er als "nie eingestellt" (Profil-Vorgabe) -- das erste Speichern der Tabelle
+	// tauschte die Briefing-Groessen aus. `metrics: []` ist Altbestand (#3047 H5) = derselbe Register-Standard.
+	// Fehlt der Schluessel display_config ganz, bleibt es bei der Profil-Vorgabe; Orte-Abos bleiben unberuehrt.
+	if _, hatte := doc["display_config"]; hatte && !vergleich && len(dc) == 0 {
+		dc["metrics"] = json.RawMessage(`[]`)
+	}
 	dc["placements"] = placements
 	neu, err := json.Marshal(dc)
 	if err != nil {

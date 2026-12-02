@@ -14,7 +14,7 @@
 // Die Rumpf-Funktionen lesen Stand und Abo erst beim Senden (keine eingefrorene Kopie).
 // Kein Browser-/SvelteKit-Import, lauffaehig unter node --experimental-strip-types.
 
-import { getKnownEtag, setKnownEtag } from '../../../etagRegistry.ts';
+import { getKnownEtag, legeStempelZurueck } from '../../../etagRegistry.ts';
 import type { SaveFn, SaveStatus } from '../../../stores/saveStatusStore.svelte.ts';
 import { baueWetterMetrikenSpeicherung, mitKonfliktSchluessel } from '../tripSpeicherung.ts';
 import { eintragAusAbo, loeseAmpelnAuf, type Aufgeloest, type AufloesungClient } from './ampelAufloesung.ts';
@@ -146,10 +146,13 @@ const meldungenVon = (id: string): number => meldungen.get(id) ?? 0;
 async function nachKonfliktLaden(o: SpeicherOptionen, pfad: string, id: string, bezug: number): Promise<void> {
 	const stempelVorGet = getKnownEtag(id);
 	const frisch = await o.client.get<AboSicht>(pfad).catch(() => null);
-	if (!frisch) return;
+	if (!frisch) {
+		legeStempelZurueck(id, stempelVorGet); // #3378: ein halb gelesener GET darf seinen Stempel nicht hinterlassen
+		return;
+	}
 	const [aufgeloest] = await loeseAmpelnAuf(o.client, [eintragAusAbo(frisch)]).catch((): Aufgeloest[] => []);
 	if (!aufgeloest || meldungenVon(id) !== bezug) {
-		if (stempelVorGet !== undefined) setKnownEtag(id, stempelVorGet);
+		legeStempelZurueck(id, stempelVorGet);
 		return;
 	}
 	o.uebernehmen?.(frisch);

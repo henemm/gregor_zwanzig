@@ -10,8 +10,9 @@ Vorbild: briefing_mail_validator.py (IMAP-Fetch, Exit 0/1/2, YAML-Log).
 Stdlib only -- als isoliertes Modul ladbar (keine relativen Importe).
 
 Exit codes:
-    0 = alle Checks bestanden (oder Mail ist kein radar-alert -> No-Op)
-    1 = Spec-Verletzung mit konkreter Fehlerliste
+    0 = alle Checks bestanden
+    1 = Spec-Verletzung mit konkreter Fehlerliste (auch fremder/fehlender
+        Mailtyp: No-Op ist kein Bestehen, #3627)
     2 = technischer Fehler (IMAP nicht erreichbar)
 """
 from __future__ import annotations
@@ -170,19 +171,18 @@ def validate_message(msg: Message, warnungen: list | None = None) -> tuple[bool,
     """Faellt das Urteil ueber ein geparstes email.message.Message-Objekt.
 
     Returnt (ok, errors):
-    - Falscher Mail-Typ (nicht radar-alert): (True, [Info]) -- sauberes No-Op.
+    - Fremder/fehlender Mail-Typ: (False, [Meldung]) -- No-Op ist kein
+      Bestehen (#3627, Grundsatz #1282).
     - Alle Checks bestanden: (True, []).
     - Mind. ein Check schlaegt fehl: (False, [Fehlerliste]).
     """
     mail_type = msg.get("X-GZ-Mail-Type")
 
-    # No-Op fuer fremde Mail-Typen (Exit 2 = sauberes No-Op)
-    if mail_type is None or mail_type != "radar-alert":
-        info = (
-            f"Kein radar-alert-Header (X-GZ-Mail-Type={mail_type!r}) "
-            "-- falscher Validator, uebersprungen"
-        )
-        return True, [info]
+    if mail_type != "radar-alert":
+        return False, [
+            f"Keine radar-alert-Mail geprueft (X-GZ-Mail-Type={mail_type!r}) "
+            "-- No-Op ist kein Bestehen"
+        ]
 
     # Issue #2663: Erwartungen in der Sprache des Kopfes X-GZ-Lang.
     try:

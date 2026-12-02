@@ -382,194 +382,214 @@
    "beleg": "#1996"
   },
   "email/arlberg-winter-morning-compact.en.txt": {
-   "sha256": "9cbe32bf5d914ed35ac60b692386b94cedf2d045993d9ca940b6c311724e5bfa",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "a8d6fc661094ac9b59cc94421c7ae0a6a013620b72b9c8f418ffc92805e3ac1a",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "email/arlberg-winter-morning-compact.txt": {
-   "sha256": "ddcc0c67faa851349b4ec6d3b93437202d12f785678121765aa3e4f59af56b61",
+   "sha256": "6351835577db2ca0cb817e00a386e02fc8f8752a52f362d8f0db70cb43c433b7",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "email/arlberg-winter-morning-html.en.txt": {
-   "sha256": "1e32453fac084d37838b36f560eee95662e6a2aacb0f457a8ac4b04ec88689cf",
+   "sha256": "5fbceb380c536ffab92e52b379eaaccf3c5a7b1d4d6b7871b5835a9c52bf1571",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3645"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3645 (fachlich)"
   },
   "email/arlberg-winter-morning-html.txt": {
-   "sha256": "cbc2e4171e93a7db94cfa20c88d36c7bad27de03d4246d06e2b42ea7974f3643",
+   "sha256": "00957813edf803c91a74c5bc5a8301bcfecc4033ed01ec9c65ace0d7a0eb10d8",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3645"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3645 (fachlich)"
   },
   "email/arlberg-winter-morning-plain.en.txt": {
-   "sha256": "2eac306022b279b7fe64f10d29d1f4d26f2c69bf1895efd97abe655facc3e870",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "151233a446690e5c32fa64a2987c247b3390983d8fd28e8473a6ec77d5150539",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "email/arlberg-winter-morning-plain.txt": {
-   "sha256": "b781cc009178d4f531ce569651fa25bf7739425015f5ae0cb5536175f301b03d",
+   "sha256": "85b3044cb0a60d03222cffeda498775ce7beb295372e0d6fd49557ac267aa43c",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "email/corsica-vigilance-compact.en.txt": {
-   "sha256": "445da3d80be331224f070707f9b613971749d15d2186a863175ee38d1f1c0b95",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "80314e9d60d51b882c495e85df232c9abdb533b962dfe02417de9d023feabf0a",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "email/corsica-vigilance-compact.txt": {
-   "sha256": "4e0d5309621f177198e96445e668ed57c5ff729030c65496f71fb2bf49cc56f9",
+   "sha256": "eb9db3dd69529a82025c6c4e872e2c00edbb4265151112550cbcc6177ea4861c",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "email/corsica-vigilance-html.en.txt": {
-   "sha256": "ead9d4b5ba68a329b69c356c0300c48adde60813d33cdb6cc17e2349bc7c0c86",
+   "sha256": "b8d7199c7dcccb09128e2a827c93adc8898e0545d9119443cf616100cc35d8e9",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3645"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3645 (fachlich)"
   },
   "email/corsica-vigilance-html.txt": {
-   "sha256": "d0e76ddda40f6d23f557bbb3b46da9565c0fd5f9f8f17f6a76eb31feb5b91e99",
+   "sha256": "91f9d574345b3f415f66542e3920b602880334a9c92f2723f8a3b55761e1a94a",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3645"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3645 (fachlich)"
   },
   "email/corsica-vigilance-plain.en.txt": {
-   "sha256": "cbf587b1d021fd93a5c1a9cff703081ba6f83f8c79420437178701bddac3133e",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "91c718de638c221fd73609aeca5bcad0b785e79e3f75baa3a6b73835c7c1b78e",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "email/corsica-vigilance-plain.txt": {
-   "sha256": "278deb744b6e10e28686ae07b4c5facfa82d519912bd1e0b6b5e89675ec7a13f",
+   "sha256": "57143e18f26f9d033bb6cb4c977391ce1dbc57d3251fe7d6c1beb4b1628ca143",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "email/gr20-spring-morning-compact.en.txt": {
-   "sha256": "ad4a878472c8775e27ee6e436b4b8b8442c9b3d8158922381e00dc40ef1784b2",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "2cb759956fb26c12b4a4244e33bb197e308e3af2b0959b7845b877d33989d0f0",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "email/gr20-spring-morning-compact.txt": {
-   "sha256": "ae275eff87f4fbf3b0f74d669b79ffa6933dc33c1949ab6f7ebe13483d0e0aae",
+   "sha256": "37ffc42c4db85d6fa184d832b40a9f371efe25512d25a7f5476694f994d287f1",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "email/gr20-spring-morning-html.en.txt": {
-   "sha256": "eb1b1442efd608ec1f667dcf3517e36d9c18135440c7c8fd82c7592402c562ca",
+   "sha256": "34790f587cdb069b9ccd2069648085944bdc4358e7d058be81ba385557941867",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3645"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3645 (fachlich)"
   },
   "email/gr20-spring-morning-html.txt": {
-   "sha256": "e6090a2043acd5e63a2ab3fdfa8fa0793d5ef4188dfb5636b4bc616782246ef1",
+   "sha256": "d01ff42b95cfe88c3bfa592ad7b4ce1a5f52c5f3c0c0858614cca4673782ffcc",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3645"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3645 (fachlich)"
   },
   "email/gr20-spring-morning-plain.en.txt": {
-   "sha256": "02606e793e423ba5120a7c84ee675eddbc4d3808e4194a62bc316dfc3a2ecab2",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "4ed226cec9edded7b6e8466a23fa988f802d6d58fb2ce3ae5366de6605385139",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "email/gr20-spring-morning-plain.txt": {
-   "sha256": "e805d1203d7184336d4917809edd4768901dca6e1373c4d0cd4b6b97dc63e06e",
+   "sha256": "4ab08eefae67ce7382dc728b6815650cca96fec4127d229af49b56b2966ca070",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "email/gr20-summer-evening-compact.en.txt": {
-   "sha256": "c596ef8175e577419e032e31547537b4eee02e4cfa76aad81752e178e61c1930",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "97ea3c6e2fe65b20cceaad19248463bd5804ae37f3737c8e49a2ab2689a09386",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "email/gr20-summer-evening-compact.txt": {
-   "sha256": "446a53a208267140260f803a2f74496bd7ca8559fa6bf27da3dc562abe305492",
+   "sha256": "45b82e7cdd34d66b6843d6b86c442ac68b86fce52b81c4cae1bded9c5ed0e3b9",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "email/gr20-summer-evening-html.en.txt": {
-   "sha256": "cf075119e5b25ad8f3f120eede5552e27628bda090da77f67661007b43082dc3",
+   "sha256": "49f6e5c459373fc67686c90ab01cd37e5ffb32b683d5f568e0174f97db95d272",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3645"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3645 (fachlich)"
   },
   "email/gr20-summer-evening-html.txt": {
-   "sha256": "6050aee80dad96e79388d523aced189837474285db5d0b5535aa26441d189e77",
+   "sha256": "0e80191e669aacd17cbce6e4aebf93fad9f23ce90ecead5e4908084e4e22beda",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3645"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3645 (fachlich)"
   },
   "email/gr20-summer-evening-plain.en.txt": {
-   "sha256": "dd7372b8f0da14274164f38d76ad3cf039da19c30039190bb88bb7bfb3a44383",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "b391218a9a8cefe55ce2427349354a3e84842b200490a37f9ad1d6a876458ff7",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "email/gr20-summer-evening-plain.txt": {
-   "sha256": "1c20912b508c2a3e27dfbb7575fd8dff65d4e422a4b8ab6d117b4bd7eedad554",
+   "sha256": "7e60009921eccb896557734b53b0005aaf44fec2dd3bb074dbf4e2b223ecfaf9",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "email/gr221-mallorca-evening-compact.en.txt": {
-   "sha256": "5c23ad81d26e3e9770acdf6a083aeb4d843cdf2e374a821b4bb20b4eaa566324",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "fb64264191f852e73ac3b0c19fe01abb4c69017d311f787b433ca251deb4c90c",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "email/gr221-mallorca-evening-compact.txt": {
-   "sha256": "c46d13396f3f0dc0db8fb3956e265228b70172f6068279431df04980c7c48d16",
+   "sha256": "75150d15ad102475a0b4235f61a39ff2d1c717fd88456334d32e1c287a4d40f2",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "email/gr221-mallorca-evening-html.en.txt": {
-   "sha256": "43e56c2a26748f698a983567c76ac81584c82174943954204b7793b422ed6373",
+   "sha256": "0b92fe0e17678f3906e6879591a4f70f6183910e3d2cb08ddaf20c01be146502",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3645"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3645 (fachlich)"
   },
   "email/gr221-mallorca-evening-html.txt": {
-   "sha256": "001d65605bdcc572a26a568e2bd0626fe833ac4d2b0c7255c49fa5464bb2b2b4",
+   "sha256": "f71ffda13c1ecc59daf7e0ef0f3bc8fb548b9e8791fb672bacc6ace3c03a97e1",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3645"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3645 (fachlich)"
   },
   "email/gr221-mallorca-evening-plain.en.txt": {
-   "sha256": "38473340a9b7bd9099c5ef558184ca4db481d9c8b1ed1afa87ae5cbf809f5fdb",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "cde1f4fc86528502965dd46aa4d6c8c64e24fa02e6ffbe053ac78714e33e1407",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "email/gr221-mallorca-evening-plain.txt": {
-   "sha256": "2d54d11aaa4a6eff65b4285c7ac34b7b94fd5239dd8d6af053a961a2d9f132dc",
+   "sha256": "0a9f197f2b565d17c24e0f5ce95055026ea3dfe1e8729e19cda38a492eaf9695",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "email/outlook-thunder-day-night.txt": {
    "sha256": "29de0aef3eb5e3dfb6ce6c2c192737f1a5ac5e3e13e124eebd1312ec0caad354",
@@ -1352,17 +1372,18 @@
    "beleg": "#1996"
   },
   "telegram_briefing/briefing_normalstil.de.txt": {
-   "sha256": "2456eb1f69eafa8251a8957dbe3781300c1b078f5202f0b3c25a948a252d7dd1",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "2c7caada5984e1d284089299368b4334e2ebb4468f60eb91883eb78af2f148b3",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "telegram_briefing/briefing_normalstil.en.txt": {
-   "sha256": "a9edd12a7bffe933f068c9cf797c89541f9132041d003ac1ad5f98b8fe20b61e",
+   "sha256": "1b410d4e016a8dd877c8a2f0dbaa68f0ad2b5895b8c29de30246d6f678bed0a8",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3591",
-   "notiz": "EN-Telegram Trip-Kopf: Datum 29 Oct 2026 statt 29.10.2026 (Issue-Soll #3591, Spec fix-3591-tg-datum AC-1); DE byte-gleich"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3591 (fachlich)"
   },
   "text_report/stubaier-skitour-evening.txt": {
    "sha256": "e238c9e36080a3d0043ad06b7abd492d8bd795480ba9a2d5ff0c0ff67f12cf9b",
@@ -1371,18 +1392,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.email_html.html": {
-   "sha256": "4a407e8ca432ff02947cdeab186986ec69b99a95c72fbb5b2410677326de1d94",
+   "sha256": "31f85c66457de9172a2dc5cc0e4a6e2513fbdb964c83246149bf30a06a8244df",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.email_text.txt": {
-   "sha256": "a97fd220605bb9bb7ec0ac9554100beb269edfdd359fbc2e1a52ee1d970ccd94",
+   "sha256": "5a9a004c595490543267b0116387f2ec3f8dfdeb7afa9247dd58686d46094fd8",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.premium_sms.txt": {
    "sha256": "cc35d39c0a075369e84bc4a7de8786b3a8e0c143e99e9ed0c54a4d16cfb7565a",
@@ -1403,24 +1424,25 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.telegram.txt": {
-   "sha256": "19cc23ac1db72ff9df9a30acf60b5c07a365c17d6e763531bbd232f89918e4e1",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "8b55da7b497def41f86066ef875e8f492ac351b92f68363cac63b65a5b572d8e",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.email_html.html": {
-   "sha256": "0f2457489973c1cf4971f2ef055a1c0c01012e99282f3108326833789ac6c9d7",
+   "sha256": "0e9e5376b923ff28602624ccfd83deaa479b205a27291ca659a300ca35c209b3",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.email_text.txt": {
-   "sha256": "86883d55654691ad40927fc03144e8effe85c5defe97cb1413f352cc27b15f6c",
+   "sha256": "d19f00d0c6c6c3b9fbe31c7995774200f731a639a5d43c758d4aa1a5aafd4bc1",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.premium_sms.txt": {
    "sha256": "96f44bb46fab87551697c025d661e266ca663c29893bd8404cd94ff80b2a4b60",
@@ -1441,24 +1463,25 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.telegram.txt": {
-   "sha256": "92786d2638ad0b9de794a58485bda1fc031d39cb075f6b76accecc6f7ab415f4",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "0ff46b866ac62f34dc5f764e612b45434c160d371ecc2f777ad5dbcf917160c9",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.email_html.html": {
-   "sha256": "254b8becb160d0cf66b72f73635f64b6b6f065288dc43fc706f423537d1c5451",
+   "sha256": "b7fc6b400af597a1ea21cad2f1a7b1e847784d2c9764d62eff372cf9b09c5609",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.email_text.txt": {
-   "sha256": "7a67fb6000df5ac8825ab9f43ddf5e31d2ed5ffbc4cb0054f4c5fcec8f5b0eec",
+   "sha256": "0037e9d90172b28f33dbc6bcf290575dcd0abcad5bb7663d79807e2195492dc2",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1479,24 +1502,25 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.telegram.txt": {
-   "sha256": "3a9a186fae2cbe1cda068fb85a09252422a32bb90d7c308ff105a82aac0dfa14",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "73576f2901e9f3563a92cc57391aaf0745e59ea29d8e98b0e35d9d95d74ee8e0",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.email_html.html": {
-   "sha256": "4b404087e31a99b9618397c1102bd40e5c6fcad8150d0764436696811441b4d8",
+   "sha256": "b719fd52da813f2514dc9712f25572fa5e9a4af788a11e898105c0fd6decf0cf",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.email_text.txt": {
-   "sha256": "cbdae3d03e5107ad4714c2c64d95f6657f9f64e043da23a9f1685623ef07489b",
+   "sha256": "29d54241ee169e4c584830d5092f862cb9545552c91f5585314af8567da96724",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1517,24 +1541,25 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.telegram.txt": {
-   "sha256": "95af05bdd76d305daced621d5691973c4f1fdc9790eddd1d2cecf8c591b54121",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "17f9923ef9dad24b15bd466988da7da3dddaeadbfe21e99ae4fa71361969cf8b",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.email_html.html": {
-   "sha256": "d048968d0526a1085654a7c8a6819d763efa8b09505e718c44796945eaba5c53",
+   "sha256": "869c6830032c1cc4eb8c39e7bc601d1b6dd0388e42644ac57a5c7d64d4535c65",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.email_text.txt": {
-   "sha256": "39dac6054bbd5fbb07afa2677895cce638fc93a0f5640a45d0eb4c16da83a036",
+   "sha256": "eac3337a2c6916c9f76ea4eb4aad82b7e221ce123b5dc56c8c052d6f8a4d218f",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1555,24 +1580,25 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.telegram.txt": {
-   "sha256": "3a9a186fae2cbe1cda068fb85a09252422a32bb90d7c308ff105a82aac0dfa14",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "73576f2901e9f3563a92cc57391aaf0745e59ea29d8e98b0e35d9d95d74ee8e0",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.email_html.html": {
-   "sha256": "a966696657ec3ebfd72afd8bd83f4c6d7b33804ab5c6dcdc10a2c70765d30f83",
+   "sha256": "60c5d45d574609a327fde390bbd4f43ac70f5255c1843924d4b0aee347dce39e",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.email_text.txt": {
-   "sha256": "f18b5254e228ed4d4099890cce94266cf2a5abed8543b65b7eb47dc2f0907691",
+   "sha256": "fb229f129e1c74eb162a59dc069271f55bb227d0d60d5d2559d0ede6a6d0be63",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1593,24 +1619,25 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.telegram.txt": {
-   "sha256": "a8a1275b8158c2fc65e00693be61ea3de5d3462b8cb1f81768d3cbdda05e490a",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "706ea236f1888caf88e36c5290947de0c01cc44085d4e4d41761678e94305ac0",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.email_html.html": {
-   "sha256": "78d23c72199d4603ffc4a28414ba7c3749a9b571c83adf84b766a153a74d093a",
+   "sha256": "586ad11a9f7338d51479841c3a31e47d7b772f79c15811c3d42abe6e9a6c9b48",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.email_text.txt": {
-   "sha256": "b67457b20d2d21abc8807921dbb3cdd8e3ff9d23d24bb21b3381880c5fb1a092",
+   "sha256": "c90bda52a701b724a927ec8592efac076cf6cba704cc81ee78e13f41d98fc791",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.sms.txt": {
    "sha256": "5a607e9129e8998eca2827575671651b7d9e37a4b266ee34f1e3dd1fe0ecc40f",
@@ -1625,10 +1652,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.telegram.txt": {
-   "sha256": "d80a801bcd48c4ae6e384b93591330d3e7c80d83b51dafea0f816cb5dfc7ca42",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "c6f7ac76f085f8a42c632d050ff0c3b7e145ce9e17b1b21898adc7618c497f62",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.tupel.json": {
    "sha256": "d2061236f9dc02e5d6aae91af9eea3350f8b3f37d0d47410bec06204d039b8e5",
@@ -1661,18 +1689,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_evening_langform.email_html.html": {
-   "sha256": "254b8becb160d0cf66b72f73635f64b6b6f065288dc43fc706f423537d1c5451",
+   "sha256": "b7fc6b400af597a1ea21cad2f1a7b1e847784d2c9764d62eff372cf9b09c5609",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/versand_evening_langform.email_text.txt": {
-   "sha256": "7a67fb6000df5ac8825ab9f43ddf5e31d2ed5ffbc4cb0054f4c5fcec8f5b0eec",
+   "sha256": "0037e9d90172b28f33dbc6bcf290575dcd0abcad5bb7663d79807e2195492dc2",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/versand_evening_langform.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1693,24 +1721,25 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_evening_langform.telegram.txt": {
-   "sha256": "3a9a186fae2cbe1cda068fb85a09252422a32bb90d7c308ff105a82aac0dfa14",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "73576f2901e9f3563a92cc57391aaf0745e59ea29d8e98b0e35d9d95d74ee8e0",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.email_html.html": {
-   "sha256": "71a928ca801b63db786459449b3159b2f226174bcef6369f0b7e573088f730b4",
+   "sha256": "656fdba66e502d3ecdd81de27b7f6832b8a45864f78790952825a6f77c36a131",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.email_text.txt": {
-   "sha256": "110ad4ad2b63eaa1a9418b9c16222d52ac1e0b05b24475f634942a0bcd5ccb1a",
+   "sha256": "c4b67ade3e0c3c4cf11de3716229c4ead4fb022aa715dcd80ce8b1693ddf1eff",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.premium_sms.txt": {
    "sha256": "2e64010024c6879599fac10b4686aac4af65175ff01ef95bb2ce5019f1ff24ed",
@@ -1731,10 +1760,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.telegram.txt": {
-   "sha256": "904f1716c77afad8a474052bbda6986a2a559b5e6d3d107d1b11e8be689c4223",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "5da35ce85027e86634b42b08d268c5ad83fc59b5ce9fb8d953cd3c53783d035a",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "trip_briefing_aufbau/versand_morning_kurzform.premium_sms.txt": {
    "sha256": "6dd4f84a71ca09637315d104c9944367c4704ba8ab156857469a6b5426bd69f2",
@@ -1761,18 +1791,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_morning_langform.email_html.html": {
-   "sha256": "c6c64ea6b135dfa6f18297be3807c09116178e6a1501636ad0289584ce30161a",
+   "sha256": "8aa2086b8d23a64e4d7603104140984e8c661ae4df28a9fc3b15cea1e844e9e7",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/versand_morning_langform.email_text.txt": {
-   "sha256": "2f17ffdede18fec145ba313cb6bdd39076ebb7cfe40f648e93f6bcd825d6dd84",
+   "sha256": "339d9ad407c974535761e50a0241ba3ac9dc2111595437967e3c5f2d26aaa831",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/versand_morning_langform.premium_sms.txt": {
    "sha256": "6dd4f84a71ca09637315d104c9944367c4704ba8ab156857469a6b5426bd69f2",
@@ -1793,24 +1823,25 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_morning_langform.telegram.txt": {
-   "sha256": "d93a4874830a14d41953845a6f0ba80730ad5efc2d98741447387340be65a420",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "d6ced4a088df73cc6931f8e80f0fa754fc6ce3aed29ee63e6fe705efa501086d",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "trip_briefing_aufbau/versand_morning_langform_gewitter.email_html.html": {
-   "sha256": "f2e79c43eeecf8b06015e76310dccd7fde9d69c2e2c5d94a34631e06b6caf15c",
+   "sha256": "8d4a83fe2bc6bc460302842d7ccf6709157e73bef6791f1d7dc8770a990ed651",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/versand_morning_langform_gewitter.email_text.txt": {
-   "sha256": "6313a8bb443e3b55b69dbf9471c86f6b834854bfdef8f640acccb23cba45a7ba",
+   "sha256": "5d17866aa24ba695dd14ac69483c6cc3adbf286cfd2f86db12a2617158d1a384",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/versand_morning_langform_gewitter.premium_sms.txt": {
    "sha256": "937f102fc73bc65a4b59c66607fc5893ab6b52afc4e24e702d9bd8fdf62169c1",
@@ -1831,24 +1862,25 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_morning_langform_gewitter.telegram.txt": {
-   "sha256": "7d9bf2cef05824fea974dae9a1cac152ba9afdf329d2cc1fbe1bb4fa1f671be7",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "d0bc0741338158ddee7b7fe1e6ff5b61eb06270f171594c57bb78ea72965d262",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "trip_briefing_aufbau/vorschau_evening.email_html.html": {
-   "sha256": "544941aa89296c6634a6a12913c1b3dd77e3659863fe872b4726a4a9b71feb0b",
+   "sha256": "120dcf9ba7a152ba939d35725c30005516e72fca6e22ff30fd2ab5554b6a4f1a",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/vorschau_evening.email_text.txt": {
-   "sha256": "be6378af6a300044176dd8949fe4195be4b3c56aff25afa89045d7ba381300c1",
+   "sha256": "b491d047319703eb952e9d4fdd9ae4c853efcca5f9d2fcc2e69a5955ebf4a210",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/vorschau_evening.sms.txt": {
    "sha256": "5a607e9129e8998eca2827575671651b7d9e37a4b266ee34f1e3dd1fe0ecc40f",
@@ -1863,10 +1895,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/vorschau_evening.telegram.txt": {
-   "sha256": "36bed05f5b74c4c9d953cec5e597b54c3fe3744372c2ccc188670a59aa35aab3",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "2124dac2233e2766fa2be33e0fb61e3057fba0a48458faace683a36c02073574",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "trip_briefing_aufbau/vorschau_evening.tupel.json": {
    "sha256": "d2061236f9dc02e5d6aae91af9eea3350f8b3f37d0d47410bec06204d039b8e5",
@@ -1875,18 +1908,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/vorschau_morning.email_html.html": {
-   "sha256": "e7e721ce326a921c6d3ee82af663489febbbac7dff061921096666fec779124f",
+   "sha256": "89244ca2ac8136cb134f0784b6f96c9f7b3adf6ed9a050a7dd36a1535a468c5e",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/vorschau_morning.email_text.txt": {
-   "sha256": "2f17ffdede18fec145ba313cb6bdd39076ebb7cfe40f648e93f6bcd825d6dd84",
+   "sha256": "339d9ad407c974535761e50a0241ba3ac9dc2111595437967e3c5f2d26aaa831",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3260",
-   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/vorschau_morning.sms.txt": {
    "sha256": "6dd4f84a71ca09637315d104c9944367c4704ba8ab156857469a6b5426bd69f2",
@@ -1901,10 +1934,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/vorschau_morning.telegram.txt": {
-   "sha256": "d93a4874830a14d41953845a6f0ba80730ad5efc2d98741447387340be65a420",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "d6ced4a088df73cc6931f8e80f0fa754fc6ce3aed29ee63e6fe705efa501086d",
+   "art": "fachlich",
+   "datum": "2026-11-30",
+   "beleg": "#3091",
+   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
   },
   "trip_briefing_aufbau/vorschau_morning.tupel.json": {
    "sha256": "d2061236f9dc02e5d6aae91af9eea3350f8b3f37d0d47410bec06204d039b8e5",
@@ -1947,6 +1981,20 @@
    "art": "bestand",
    "datum": "2026-11-29",
    "beleg": "#1996"
+  },
+  "vergleichs_mail/ortsvergleich_3orte_kompakt.de.txt": {
+   "sha256": "f7e3e6e49e7d0607afae6fb8f31693bf3a930ae48a9b562d9b7b61f56fe5605e",
+   "art": "technisch",
+   "datum": "2026-12-02",
+   "beleg": "#3722",
+   "notiz": "Neue Byte-Golden des heutigen Orte-Kompakt-Stands (S7b1c, #2799), kein Verhalten geaendert; Checkliste: Einheiten, Hoehen, Tokens ok, keine Platzhalter"
+  },
+  "vergleichs_mail/ortsvergleich_3orte_kompakt.en.txt": {
+   "sha256": "2d26d588bca407a28747583377d7cfb729779351c35c35aa990fd806f5749445",
+   "art": "technisch",
+   "datum": "2026-12-02",
+   "beleg": "#3722",
+   "notiz": "Neue Byte-Golden des heutigen Orte-Kompakt-Stands (S7b1c, #2799), kein Verhalten geaendert; Checkliste: Einheiten, Hoehen, Tokens ok, keine Platzhalter"
   },
   "vergleichs_mail/telegram_sms.de.txt": {
    "sha256": "c8a6e05794c4e95c081b8653b335e62fd99b356d5262eff1117f28324303703c",

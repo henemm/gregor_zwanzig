@@ -233,7 +233,10 @@ describe('#3305 Fix-Loop 2 (AC-5, AC-10): Metrikwechsel im Reiter -> Karte -> Vo
 		const wt = await reiter(ed, 0);
 		const k = await karte(wt);
 		wt.u.karte = k.u; // bind:this={karte}
-		const [weg, bleibt] = k.ids;
+		const weg = k.ids[0];
+		// #3363: „−“ nimmt die mitgelaufenen abgeleiteten Groessen des Elters mit (temperature_night usw.); der Haken
+		// wird deshalb an einer Metrik gesetzt, die nicht von `weg` abgeleitet ist.
+		const bleibt = k.ids.find((id) => id !== weg && !id.startsWith(weg))!;
 		k.u.haken({ metrik: bleibt, stelle: 'telegram', an: false });
 		wt.u.entfernen(weg);
 		// Svelte reicht den neu abgeleiteten Entwurf als Prop `trip` an den Reiter weiter.

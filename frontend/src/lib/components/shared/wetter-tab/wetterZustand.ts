@@ -11,6 +11,7 @@ import { amtlicheWarnungenAn, type WarnFelder } from './amtlicheWarnungen.ts';
 import type { Aufgeloest } from './ampelAufloesung.ts';
 import { abweichungsMenge } from './ampelSchreiben.ts';
 import { klon } from './klon.ts';
+import { DERIVED_METRIC_RULES } from '../../trip-detail/metricsEditor.ts';
 import {
 	aktiveMetriken,
 	alarmAbFuerAlle,
@@ -198,9 +199,27 @@ export function mitEigenerVorlage(s: WetterStand, ampel: Ampel, vorlagen: Vorlag
 	return { ...s, vorlageId, ampel: neu, auswahl: nurAusgebbar(context, AUSWAHL_ABLEITUNG[context](auswahl), alt) };
 }
 
-/** „−": Metrik aus dem Briefing nehmen (AC-19). */
-export function ohneMetrik(s: WetterStand, id: string): WetterStand {
-	return { ...s, auswahl: s.auswahl.filter((x) => x !== id) };
+/** Kinder, die mit dem Elter mitgelaufen sind: die abgeleiteten Groessen, die in der Auswahl lueckenlos
+ *  direkt hinter ihm stehen (Elter-Folge, `auswahlMitAbgeleiteten`). Ein einzeln umgezogenes Kind steht
+ *  nicht dort und bleibt (#3363, DEC-6). */
+function mitgelaufeneKinder(auswahl: string[], elter: string): string[] {
+	const kinder = new Set(DERIVED_METRIC_RULES.filter((r) => r.parent === elter).map((r) => r.child));
+	const aus: string[] = [];
+	for (let i = auswahl.indexOf(elter) + 1; i > 0 && i < auswahl.length && kinder.has(auswahl[i]); i++) aus.push(auswahl[i]);
+	return aus;
+}
+
+/** Abwahl je Kontext als Daten: nur der Trip leitet Kinder ab, also nimmt nur er sie mit (#3363). */
+const ABWAHL_MIT_KINDERN: Record<Kontext, (auswahl: string[], id: string) => string[]> = {
+	route: mitgelaufeneKinder,
+	vergleich: () => []
+};
+
+/** „−": Metrik aus dem Briefing nehmen (AC-19); im Trip mit den abgeleiteten Groessen, die mit ihr
+ *  mitgelaufen sind (#3363, #2454 AC-2). */
+export function ohneMetrik(s: WetterStand, id: string, context: Kontext = 'route'): WetterStand {
+	const weg = new Set([id, ...ABWAHL_MIT_KINDERN[context](s.auswahl, id)]);
+	return { ...s, auswahl: s.auswahl.filter((x) => !weg.has(x)) };
 }
 
 /** „+": Metrik hinten anhaengen (AC-19); im Trip mit den Kindern, die Python aus ihr ableitet

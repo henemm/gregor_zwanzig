@@ -328,7 +328,7 @@ def test_ac18_glatte_etappengrenze_zaehlt_die_stunde_15_genau_einmal():
     wird eine Stunde doppelt gezaehlt oder geht verloren.
 
     ABWEICHUNG (bewusst, gemeldet): gemessen an der geteilten Punktequelle
-    ``collect_hiking_window_points()`` statt am gerenderten Text. Kein Kanal gibt
+    ``build_day_window_points()`` statt am gerenderten Text. Kein Kanal gibt
     die ANZAHL preis — Kachelzeile, SMS und Kurzuebersicht zeigen Minimum/Maximum
     und sind gegen eine doppelt gezaehlte Stunde strukturell unempfindlich.
 
@@ -343,9 +343,12 @@ def test_ac18_glatte_etappengrenze_zaehlt_die_stunde_15_genau_einmal():
     """
     from collections import Counter
 
-    from output.renderers.day_window import collect_hiking_window_points
+    from output.renderers.day_window import build_day_window_points
+    from utils.timezone import local_hour
 
-    zaehler = Counter(p.ts.hour for p in collect_hiking_window_points(_segmente()))
+    # #3091: Tagesfenster 08-19 (= bisherige Gehzeit dieser Etappe), ohne Nachtdaten.
+    zaehler = Counter(local_hour(p.ts, TZ) for p in build_day_window_points(
+        _segmente(), None, TZ, start_hour=8, end_hour=19))
     assert zaehler[15] == 1, (
         "AC-18: Die Stunde 15 (glattes Etappenende) muss genau einmal in der "
         f"Gehzeit-Punktemenge stehen, gefunden: {zaehler[15]} (2 = doppelt "

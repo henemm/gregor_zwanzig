@@ -3,7 +3,7 @@
 // Jede Editor-Oberfläche erzeugt eine eigene Instanz via createSaveStatus().
 
 import { refreshResourceEtagMitTrip } from '../api.ts';
-import { getKnownEtag, loescheKonflikt, markiereKonflikt, setKnownEtag } from '../etagRegistry.ts';
+import { getKnownEtag, legeStempelZurueck, loescheKonflikt, markiereKonflikt } from '../etagRegistry.ts';
 import type { NachladeKennung } from '../pwa/geraetespeicher.ts';
 import type { ApiError } from '../types.js';
 import { tr } from '../i18n/index.ts';
@@ -11,7 +11,6 @@ import { fehlerTextFuerCode } from '../i18n/fehlerCode.ts';
 import { nutzlastVon, wendeNutzlastenAn } from './nutzlastStand.ts';
 
 /** F502: Stempel, der zu keinem Server-Stand passt (Go `ifMatchAllows` ⇒ 412). */
-const KEIN_STEMPEL_PLATZHALTER = '"gz-kein-stempel-vor-dem-holen"';
 
 export type SaveState = 'idle' | 'dirty' | 'saving' | 'error' | 'conflict';
 
@@ -355,6 +354,7 @@ export class SaveStatus {
 				// verloren gehen: Liste zurueck, Konflikt-Anzeige und -Markierung bleiben
 				// (Fix-Loop 1, F004) — der Nutzer kann erneut „Nochmal speichern".
 				this._lastFailed = eintraege;
+				legeStempelZurueck(this._tripId!, stempelVorGet); // #3378
 				this.state = 'conflict';
 				this.error = extractMessage(e);
 				return;
@@ -379,10 +379,8 @@ export class SaveStatus {
 				// Variante — IMMER der Stempel von vor dem GET, auch wenn ein Teil-PUT einen
 				// neueren geliefert hat. Jeder Save aus einem Reiter mit veraltetem Stand
 				// bekommt so 412; erst der naechste „Nochmal speichern" holt frisch.
-				if (stempelVorGet !== undefined) setKnownEtag(this._tripId!, stempelVorGet);
-				// F502: kein Stempel vor dem GET => NICHT verwerfen (ein Save ginge sonst ohne
-				// If-Match raus). Platzhalter, der nie zu einem Server-Stand passt => 412.
-				else setKnownEtag(this._tripId!, KEIN_STEMPEL_PLATZHALTER);
+				// F502: kein Stempel vor dem GET => Platzhalter (nie ohne If-Match senden).
+				legeStempelZurueck(this._tripId!, stempelVorGet);
 				markiereKonflikt(this._tripId!);
 				this.state = 'conflict';
 				return;

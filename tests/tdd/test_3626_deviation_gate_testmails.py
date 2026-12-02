@@ -21,7 +21,8 @@ Von diesen Tests festgelegte Schnittstelle (GREEN baut genau diese)
 Ausgabe (stdout): ``Token fuer diesen Lauf: <token>`` und je Fall EINE Zeile mit dem fertigen
     Prüfaufruf, die ``deviation_alert_mail_validator.py`` enthält und per ``shlex`` zerlegbar
     ist; Argumente danach: ``--konfig <fixture>`` (Pfad absolut oder relativ zur Repo-Wurzel),
-    ``--kontext trip|vergleich``, ``--subject-contains <token>``, ``--lang de|en``.
+    ``--kontext trip|vergleich``, ``--subject-contains <fallgenauer Filter mit Token>`` (#3708),
+    ``--lang de|en``.
     Reihenfolge der Zeilen = Reihenfolge der Mails (trip, vergleich).
 Fixtures (einzige Soll-Quelle für Sende- und Prüferseite): ``tests/fixtures/deviation_gate/trip.json``
     (Trip-JSON im Persistenzformat, mit ``stages``) und ``.../vergleich.json`` (Vergleichs-Preset mit
@@ -131,7 +132,9 @@ def test_ac7_only_deviation_sendet_trip_und_vergleich_mit_token(draht, capsys, l
     for argv, kontext in zip(aufrufe[:2], ("trip", "vergleich")):
         assert _wert(argv, "--kontext") == kontext
         assert _absolut(_wert(argv, "--konfig")) == FIX[kontext].resolve()
-        assert _wert(argv, "--subject-contains") == token
+        # #3708: fallgenauer Filter mit Token (Eindeutigkeit je Mail: test_3708_…)
+        assert token in _wert(argv, "--subject-contains")
+        assert _wert(argv, "--subject-contains") != token
         assert _wert(argv, "--lang") == lang
         assert "--mail-type" not in argv
 
@@ -310,7 +313,7 @@ def _schwellen_lauf(draht, capsys, lang):
     for argv, (kontext, fixture) in zip(aufrufe, soll):
         assert _wert(argv, "--kontext") == kontext, argv
         assert _absolut(_wert(argv, "--konfig")) == fixture.resolve(), argv
-        assert _wert(argv, "--subject-contains") == token and _wert(argv, "--lang") == lang
+        assert token in _wert(argv, "--subject-contains") and _wert(argv, "--lang") == lang
     return mails, aufrufe
 
 

@@ -274,6 +274,17 @@ class TestAC2NightBlockLocalArrival:
         )
 
 
+def _fenster(start: int, ende: int):
+    """#3091: die Etappentabelle folgt dem Tagesfenster, nicht der Gehzeit. Diese
+    Tests pruefen Ortszeit/Zeilenauswahl der Segmenttabelle und legen das
+    Tagesfenster deshalb auf die Ortszeit des Segments."""
+    from app.models import TripReportConfig
+
+    return TripReportConfig(
+        trip_id="t397", day_window_start_hour=start, day_window_end_hour=ende,
+    )
+
+
 # ===========================================================================
 # AC-3 (#399): Midnight-crossing segment must still produce table rows.
 # ===========================================================================
@@ -299,6 +310,7 @@ class TestAC3MidnightCrossingRows:
             trip_name="AC3 Trip",
             report_type="morning",
             tz=_CEST,
+            report_config=_fenster(1, 3),
         )
         plain = report.email_plain
         sidx = plain.find("Segment 1")
@@ -329,6 +341,7 @@ class TestAC4NoRowRegression:
             trip_name="AC4 Trip",
             report_type="morning",
             tz=_CEST,
+            report_config=_fenster(10, 12),
         )
         plain = report.email_plain
         sidx = plain.find("Segment 1")
@@ -358,6 +371,7 @@ class TestAC5UtcFallbackUnchanged:
             trip_name="AC5 Trip",
             report_type="morning",
             tz=_UTC,
+            report_config=_fenster(8, 10),
         )
         plain = report.email_plain
         sidx = plain.find("Segment 1")
@@ -393,6 +407,7 @@ class TestAC6ChannelConsistency:
             trip_name="AC6 Trip",
             report_type="morning",
             tz=_CEST,
+            report_config=_fenster(10, 12),
         )
 
     def test_email_html_local_header(self, report):

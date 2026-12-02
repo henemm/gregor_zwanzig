@@ -50,7 +50,7 @@ Siehe CLAUDE.md für Scope-Details und Pflicht-Gate-Dokumentation.
 | 1 | **Header** (zweispaltig + Stats-Grid) | LIVE | Kopfzeile mit Etappen-Code + Titel + Datum (links) und Tripname + Etappennummer (rechts); darunter 5-er Stats-Grid (Distanz, Aufstieg, Abstieg, Max-Höhe, Segmente) |
 | 2 | **Quick-Take + Tags** | LIVE | Kompakte Zusammenfassung des Briefing-Inhalts; farbige Tags (tone=warn/ok/info/risk) für Kontexte |
 | 3 | **Stirnlampe** | ENTFÄLLT | (PO-Entscheidung aus Issue #790 — nicht mehr in neuem Cloud-Design) |
-| 4 | **Segmente** (Stundentabellen) | LIVE | Pro Etappensegment: Segment-Header + zwei-stufige Desktop-Tabelle (Gruppen-Row TEMP/WIND/NIEDERSCHLAG + Einheiten-Row) + Mobile-Variante (`EmailHourList` zwei-Zeilen-Format) |
+| 4 | **Segmente** (Stundentabellen) | LIVE | Pro Etappensegment (seit #3091 mit den Stunden des Tagesfensters, nicht der Gehzeit: erster Teil ab Fensterstart, letzter bis Ankunft bzw. Fensterende): Segment-Header + zwei-stufige Desktop-Tabelle (Gruppen-Row TEMP/WIND/NIEDERSCHLAG + Einheiten-Row) + Mobile-Variante (`EmailHourList` zwei-Zeilen-Format) |
 | 5 | **Wetter am Ziel** (abgesetzte Sektion) | LIVE | Eigene abgesetzte Sektion mit accent-Eyebrow, Zielname, Ankunftszeiten-Range, identische Tabelle wie Segmente |
 | 6 | **3-Tages-Ausblick** (Folge-Etappen) | LIVE | Bis zu 3 Folge-Etappen (Trip) bzw. die 3 Folgetage je Ort (Ortsvergleich) als kompakte Zeilen-Tabelle (Korrektur 2026-11-17, #3122: hier stand „Nächste 4 Tage“; Beleg `_build_stage_trend()` `future_stages[:3]`, `comparison_engine.py` `_outlook_days … [:3]`). Blockname seit #3155 in jeder Ausgabe „3-Tages-Ausblick“ / EN „3-day outlook“: HTML-Eyebrow `mail.ausblick.eyebrow` (Orte `vergleich.ausblick.eyebrow`), Nur-Text- und Kompakt-Titel `mail.ausblick.name` (Kompakt in ASCII), Zustandshinweis `mail.ausblick.titel`; Trip zeigt Wochentag + Code + Name+Note + Temp-Range + (konfigurierbare Metriken) + ACC-Spalte + Risk-Dot; Ortsvergleich ohne ACC-Spalte; Gewitter-Badge falls vorhanden |
 | 7 | **Antwort-Kommandos** | LIVE | Dedizierte Sektion mit 3-spaltigem Grid der Befehle (HEUTE, MORGEN, JETZT/NOW, GEWITTER, STRECKE [km], RUHETAG [N], STATUS, PAUSE [2d/12h], SKIP, STOP, WEITER, HILFE/HELP) + Hinweistext |
@@ -387,6 +387,8 @@ Pflicht-Keyword `ampel=` entgegen. `render_email_mit_ampel` reicht die übergebe
 durch, so dass Mail-HTML, Klartext und Kompakt dieselbe bereinigte Ampel nutzen. Die Einstiege
 `render_plain`, `render_compact` und `render_email` lösen die Ampel weiter selbst auf (`resolve_ampel`)
 und sind byte-gleich zum bisherigen Stand (Goldens unverändert).
+
+**Ortsvergleich je Ort (seit #2799 S7b1c, 2026-12-02):** Die Orte-Renderer (Mail-HTML, Klartext, Kompakt, Telegram, SMS und Premium-SMS) rechnen die Ampel je Ort als `ampel_mit_bezug(ampel, bezug_fuer(ort))`, Bezug ist die Ortshöhe (`elevation_m`). Stundentabelle und Ausblick jedes Orts nutzen diese Ampel. Übersichtstabelle (Spalten = Orte) und Kopf (Vorlagen-Label) bleiben bei der Preset-Ampel; ohne Preset entsteht kein Bezug. Solange Nullgrad- und Schneefallgrenze nicht in `AMPEL_LESER` stehen, ist die Ausgabe byte-gleich; die Aktivierung folgt in S7b2. Golden: `tests/golden/test_orte_kompakt_golden.py` (Orte-Kompakt DE/EN).
 
 **Nicht verwechseln:** `risk_thresholds` (Risk Engine, `api_contract.md` §7) ist eine getrennte
 Größe mit eigener LOW/MODERATE/HIGH-Skala und wird von der Ampel nicht berührt.

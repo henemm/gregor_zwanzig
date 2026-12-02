@@ -124,7 +124,7 @@ Fläche") gilt für die Kürzel-Quelle dieser Familie nicht mehr.
 
 **Getrennt bleibt:** die Auflösungs-Identität (`metric_id`, Wertberechnung, Fensterung,
 Alarm-Zuordnung, Ausblick-Filterung, Persistenz-Schlüssel). Der Trip fenstert über
-`collect_hiking_window_points()` (Gehzeit entlang der Route), der Ortsvergleich über
+`collect_hiking_window_points()` (Gehzeit entlang der Route; seit #3091 abgelöst durch `build_day_window_points()`, Tagesfenster), der Ortsvergleich über
 `resolve_configured_window()` (04–19) — verschiedene Zahlen unter derselben Kennung wären
 Falschinformation. Eine erste Fassung dieser Scheibe wollte beide Identitäten über ein gemeinsames
 `metric_id` vereinheitlichen; das wurde umgesetzt und gemessen: **101 zusätzlich rote Tests**,
