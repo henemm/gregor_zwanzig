@@ -293,7 +293,7 @@ def test_ac4_gegenprobe_kopie_ohne_zusatz_wird_gemeldet():
 def test_ac5_kommentar_funktionsnamen_sind_im_code_aufloesbar():  # doc-compliance-test
     """AC-5, ROT AM BESTAND: die vier Blockkommentare zu den Gehzeit-Groessen
     nennen `_collect_hiking_window_dps()` -- diese Funktion existiert nicht,
-    sie heisst `collect_hiking_window_points()` (renderers/day_window.py).
+    sie heisst seit #3091 `build_day_window_points()` (renderers/day_window.py).
     Geprueft wird laufzeitaufgeloest ueber `ast` (Muster #1466), NICHT ueber
     Zeilennummern. Doku-Konformitaetstest, kein Verhaltensnachweis."""
     definiert = _definierte_funktionsnamen((_REPO / "src", _REPO / "api"))
@@ -312,11 +312,11 @@ def test_ac5_aufloeser_findet_echte_namen_und_meldet_erfundene():  # doc-complia
     (kein Dateizugriff): ein existierender Name schweigt, ein erfundener wird
     gemeldet."""
     definiert = _definierte_funktionsnamen((_REPO / "src",))
-    assert "collect_hiking_window_points" in definiert, (
-        "Der AST-Scan findet nicht einmal collect_hiking_window_points() -- "
+    assert "build_day_window_points" in definiert, (
+        "Der AST-Scan findet nicht einmal build_day_window_points() -- "
         "die Scanflaeche stimmt nicht."
     )
-    kunst = "# richtig: collect_hiking_window_points()\n# falsch: _gibt_es_nicht_1848c()\nX = 1\n"
+    kunst = "# richtig: build_day_window_points()\n# falsch: _gibt_es_nicht_1848c()\nX = 1\n"
     assert _tote_kommentar_namen(kunst, definiert) == ["_gibt_es_nicht_1848c"], (
         "Aufloeser meldet den erfundenen Namen nicht oder meldet den echten mit."
     )

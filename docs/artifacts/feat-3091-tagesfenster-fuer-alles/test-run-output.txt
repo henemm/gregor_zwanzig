@@ -1,0 +1,24 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.6.0
+rootdir: /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3091-tagesfenster-merge
+configfile: pyproject.toml
+plugins: socket-0.8.0, xdist-3.8.0, timeout-2.4.0, anyio-4.14.2
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+collected 193 items
+
+tests/tdd/test_3091_tagesfenster_fuer_alles.py ...............           [  7%]
+tests/unit/test_briefing_validator_sonne_plausibilitaet.py ............. [ 14%]
+...                                                                      [ 16%]
+tests/test_golden_freigabe.py ......                                     [ 19%]
+tests/tdd/test_issue_811_mode_matrix.py ................................ [ 35%]
+......................................                                   [ 55%]
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py ............... [ 63%]
+....................                                                     [ 73%]
+tests/tdd/test_3237_golden_vier_kanaele.py ............                  [ 79%]
+tests/tdd/test_trip_briefing_aufbau.py .................                 [ 88%]
+tests/tdd/test_trip_briefing_aufbau_luecken.py ................          [ 96%]
+tests/tdd/test_briefing_validator_soll_je_bericht.py ......              [100%]
+
+============================= 193 passed in 16.29s =============================

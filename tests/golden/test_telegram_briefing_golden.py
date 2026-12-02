@@ -9,7 +9,9 @@ Gewollte Aenderungen danach: das Ausblick-Datum ``Fr 30.10.`` (AC-8) und die
 Briefing-Art im Kopf in Nutzersprache (``Morgen`` statt ``Morning``, #3052),
 sowie die Kurzuebersicht im Tagesfenster 04-19 statt der Gehzeit-Zeilen
 (``W 14-25``, ``G 24-35@15``; Spec-Nachtrag Runde 7 #3047, B-L1, ADR-0035/0095:
-Werte wie SMS/Mail aus der Zeitreihe, letzte Anzeigestunde des Ziels 15).
+Werte wie SMS/Mail aus der Zeitreihe, letzte Anzeigestunde des Ziels 15)
+und die Temperatur-Zeile im Tagesfenster statt der Gehzeit (``T 8.0-13.5``,
+#3091, PO 2026-11-30).
 ``*.en.txt`` ist die englische Referenz; Restwoerter aus P4/P6 (Gewitterstufe,
 Warnungs-Rahmen) wandern mit diesen Paketen nach. Echter Renderer, kein Mock.
 """

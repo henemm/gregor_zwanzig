@@ -3,21 +3,28 @@ GR221 Mallorca - Abend-Briefing
 GR221 Tag1
 11.07.2026
 
-GR221 Tag1: 18–19°C, gef. 12–13°C, ⛅, trocken, mäßiger Wind 19 km/h, Böen bis 44 km/h ab 16:00
+GR221 Tag1: 16–19°C, gef. 10–13°C, ⛅, trocken, mäßiger Wind 19 km/h, Böen bis 44 km/h ab 16:00
 
 ━━ Metriken-Überblick ━━
-  18–19°C · Max 16:00
-  gef. 11.8–12.8°C · Max 16:00
+  16–19°C · Max 16:00
+  gef. 10.4–12.8°C · Max 16:00
   Wind max 19 km/h (16:00)
   Böen >30 km/h ab 04:00 · max 44 (16:00)
   kein Regen
   kein Gewitter
-  50% bewölkt · Max 11:00
-  Sonne 3.0h
+  50% bewölkt · Max 04:00
+  Sonne 6.5h
 
 ━━ Segment 1: km 0.0–0.0 | 11:00–16:00 | ↑200m → 900m ━━
   Zeit   Temp   Feels   Wind    Gust         Rain      Thdr   SnowL   Cloud   Sun 
   -----  -----  ------  ------  -----------  --------  -----  ------  ------  ----
+  04     15.6   10.4    mäßig   stark        trocken   kein   –       ⛅       –   
+  05     15.9   10.6    mäßig   stark        trocken   kein   –       ⛅       –   
+  06     16.2   10.8    mäßig   stark        trocken   kein   –       ⛅       –   
+  07     16.5   11.0    mäßig   stark        trocken   kein   –       ⛅       –   
+  08     16.8   11.2    mäßig   stark        trocken   kein   –       ⛅       –   
+  09     17.1   11.4    mäßig   stark        trocken   kein   –       ⛅       –   
+  10     17.4   11.6    mäßig   stark        trocken   kein   –       ⛅       –   
   11     17.7   11.8    mäßig   stark        trocken   kein   –       ⛅       –   
   12     18.0   12.0    mäßig   sehr stark   trocken   kein   –       ⛅       –   
   13     18.3   12.2    mäßig   sehr stark   trocken   kein   –       ⛅       –   

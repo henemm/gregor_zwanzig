@@ -7,14 +7,14 @@ Corsica E5
   ! Amtliche Warnung: Extreme Hitze (Sa 11.07. - 12:00-20:00)
 
 == Metriken-Ueberblick ==
-  18-20C - Max 17:00
-  gef. 12.0-13.0C - Max 17:00
+  16-20C - Max 17:00
+  gef. 10.4-13.0C - Max 17:00
   Wind max 19 km/h (17:00)
   !!! Boeen >30 km/h ab 04:00 - max 85 (12:00)
   !! Regen ab 12:00 - 8 mm
   !!! Gewitter hoch ab 04:00 - staerkste 04:00
-  50% bewoelkt - Max 12:00
-  Sonne 3.0h
+  50% bewoelkt - Max 04:00
+  Sonne 7.0h
 
 ----------------------------------------
 Erstellt: 2026-04-28 12:00 UTC
