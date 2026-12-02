@@ -1,0 +1,15 @@
+Mutationen (String-Ersetzung, Original je zurueckkopiert, Diff identisch) - Zielsuite: beide 3358-Testdateien (12 Tests)
+M1 Bedingung `angefasst` entfernt            -> 6 rot  GEFANGEN
+M2 `frischerStart` aus Effekt entfernt       -> 1 rot  GEFANGEN (AC-4)
+M3 mtb -> alpen-trekking                     -> 1 rot  GEFANGEN
+M4 aendern() Default vomNutzer=false         -> 6 rot  GEFANGEN
+M5 createMode im Effekt entfernt (allein)    -> 0 rot  UEBERLEBT (aequivalent: frischerStart enthaelt createMode, Doppelsicherung)
+M6 frischerStart ohne Ampel-Pruefung         -> 1 rot  GEFANGEN
+M7 aendern(mitVorlage)-Aufruf entfernt       -> 7 rot  GEFANGEN
+M8 ski -> radtour                            -> 2 rot  GEFANGEN
+M9 fuss -> radtour                           -> 4 rot  GEFANGEN
+M10 `angefasst = true` nie gesetzt           -> 6 rot  GEFANGEN
+M11 createMode aus frischerStart (allein)    -> 0 rot  UEBERLEBT (aequivalent, Effekt prueft createMode selbst)
+M12 Effekt ohne angefasst                    -> 6 rot  GEFANGEN
+M5+M11 gemeinsam (createMode nirgends)       -> 1 rot  GEFANGEN (AC-3 Adversary-Test)
+Ergebnis: 13 Mutationen, 11 gefangen, 2 ueberlebt (beide aequivalent, nur gemeinsam wirksam und dann gefangen).
