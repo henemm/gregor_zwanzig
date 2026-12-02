@@ -1128,6 +1128,8 @@ Schwellen-Ereignissen ist erlaubt; jedes Ereignis wird nach seinem Zweig geprüf
   gewählt.
 - **T6:** Wortlaute DE/EN, Einheiten, Stufenwörter, Regel-Zuordnung und Rückfall stehen von Hand
   in `_deviation_schwelle.py`, kein Import aus `src/`.
+- **Grenze:** Schwellen-Ereignisse werden auf Form, Pfeil, Betrag, Urteil, Einheit und Alarmfähigkeit
+  geprüft, nicht auf die absoluten Wetterwerte. Der Prüfer liest nur die E-Mail.
 
 **Nur bei Exit 0** darfst du „E2E bestanden" für diesen Mailtyp sagen.
 

@@ -283,7 +283,10 @@ def test_ac10_mail_validators_ordnet_deviation_alert_beiden_sendewegen_zu():
 # Mail einen Prüfaufruf aus; die Schwellen-Aufrufe nennen ``trip_schwelle.json`` bzw.
 # ``vergleich_schwelle.json`` als ``--konfig``. Die Schwellen-Ereignisse tragen keine Ampel-Art;
 # |neu - alt| = 1,2 x Schwelle wie der Test-Alarm (#3441, Böen-Regel 50 -> Änderung 60 km/h).
-PRUEFER_AMPEL_ONLY = "42836e571"  # letzter Stand des S1-Prüfers vor #3691 (nur Ampel-Aufbau)
+# Eingefrorene Kopie des S1-Prüfers vor #3691 (nur Ampel-Aufbau); Herkunft: Commit 42836e571,
+# ``.claude/hooks/deviation_alert_mail_validator.py``. Als Datei abgelegt statt per ``git show``:
+# CI checkt flach aus (der Commit fehlt dort), und eine umgeschriebene Historie bräche sonst.
+PRUEFER_AMPEL_ONLY = FIX_DIR / "deviation_alert_mail_validator_ampel_only.py.txt"
 _FARBPAAR = re.compile(r"\b(grün|gelb|orange|rot|green|yellow|red) → (grün|gelb|orange|rot|green|"
                        r"yellow|orange|red)\b")
 _KARTE = {"de": ("Wo & wann", "Änderung 60 km/h", "Alarm-Schwelle 50 km/h"),
@@ -368,7 +371,7 @@ def test_ac11_gegenprobe_schwellen_metrik_nicht_alarmfaehig_exit_1(draht, capsys
 
 def _ampel_only_pruefer(tmp_path: Path) -> Path:
     """Hook-Kopie wie ``validator_lauf``, der Prüfer darin auf den Ampel-only-Stand vor #3691
-    zurückverfälscht (Schwellen-Weiche aus). Quelle: Git-Objekt, kein checkout."""
+    zurückverfälscht (Schwellen-Weiche aus). Quelle: eingefrorene Fixture."""
     import shutil
     import subprocess
 
@@ -379,8 +382,7 @@ def _ampel_only_pruefer(tmp_path: Path) -> Path:
                     ignore=shutil.ignore_patterns("__pycache__"))
     (kopie / "src").symlink_to(ROOT / "src")
     subprocess.run(["git", "init", "-q", str(kopie)], check=True)
-    alt = subprocess.run(["git", "show", f"{PRUEFER_AMPEL_ONLY}:.claude/hooks/{NAME}.py"],
-                         cwd=str(ROOT), capture_output=True, text=True, check=True).stdout
+    alt = PRUEFER_AMPEL_ONLY.read_text(encoding="utf-8")
     ziel = kopie / ".claude" / "hooks" / f"{NAME}.py"
     assert "_deviation_schwelle" not in alt, "Vorbedingung: Stand vor der Schwellen-Weiche"
     ziel.write_text(alt, encoding="utf-8")
