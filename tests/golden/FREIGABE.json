@@ -1982,6 +1982,20 @@
    "datum": "2026-11-29",
    "beleg": "#1996"
   },
+  "vergleichs_mail/ortsvergleich_3orte_kompakt.de.txt": {
+   "sha256": "f7e3e6e49e7d0607afae6fb8f31693bf3a930ae48a9b562d9b7b61f56fe5605e",
+   "art": "technisch",
+   "datum": "2026-12-02",
+   "beleg": "#3722",
+   "notiz": "Neue Byte-Golden des heutigen Orte-Kompakt-Stands (S7b1c, #2799), kein Verhalten geaendert; Checkliste: Einheiten, Hoehen, Tokens ok, keine Platzhalter"
+  },
+  "vergleichs_mail/ortsvergleich_3orte_kompakt.en.txt": {
+   "sha256": "2d26d588bca407a28747583377d7cfb729779351c35c35aa990fd806f5749445",
+   "art": "technisch",
+   "datum": "2026-12-02",
+   "beleg": "#3722",
+   "notiz": "Neue Byte-Golden des heutigen Orte-Kompakt-Stands (S7b1c, #2799), kein Verhalten geaendert; Checkliste: Einheiten, Hoehen, Tokens ok, keine Platzhalter"
+  },
   "vergleichs_mail/telegram_sms.de.txt": {
    "sha256": "c8a6e05794c4e95c081b8653b335e62fd99b356d5262eff1117f28324303703c",
    "art": "bestand",

@@ -1,0 +1,29 @@
+Orte - 29.10.2026
+
+!! Amtliche Warnungen aktuell nicht abrufbar - bitte selbst pruefen.
+
+Innsbruck: D 11C W 26 km/h R 2.4 mm PR 70% TH - SU 4.0 h CT 45% UV 4 VS 10.0 km SD - NS24+ - L 2C G 38 km/h FZ 2400 m WD - FL - FD - CL - CM - CH - HU 72% DP 1C HP 1012 hPa PT Regen SL 2100 m
+  3-Tages-Ausblick: Fr 6/11C 1.6mm S28 | Sa 6/11C 1.6mm S28 | So 6/11C 1.6mm S28
+Lienz: D 12C W 26 km/h R 5.4 mm PR 70% TH mittel - Hagel: ja SU 5.0 h CT 45% UV 4 VS 10.0 km SD - NS24+ - L 3C G 39 km/h FZ 2450 m WD - FL - FD - CL - CM - CH - HU 72% DP 2C HP 1013 hPa PT Regen SL 2150 m
+  3-Tages-Ausblick: Fr 7/12C 3.6mm SW28 | Sa 7/12C 3.6mm SW28 | So 7/12C 3.6mm SW28
+Kufstein: D 13C W 26 km/h R 8.4 mm PR 70% TH - SU 6.0 h CT 45% UV 4 VS 10.0 km SD - NS24+ - L 4C G 40 km/h FZ 2500 m WD - FL - FD - CL - CM - CH - HU 72% DP 3C HP 1014 hPa PT Mischniederschlag SL 2200 m
+  3-Tages-Ausblick: !! Vorhersage derzeit nicht abrufbar.
+Brenner: Fehler: Zeitueberschreitung beim Abruf
+
+--------------------
+Orte - Kompakt - Open-Meteo
+----
+Orte - 29.10.2026
+
+!! Amtliche Warnungen aktuell nicht abrufbar - bitte selbst pruefen.
+
+Innsbruck: D 11C W 26 km/h R 2.4 mm PR 70% TH - SU 4.0 h CT 45% UV 4 VS 10.0 km SD - NS24+ - L 2C G 38 km/h FZ 2400 m WD - FL - FD - CL - CM - CH - HU 72% DP 1C HP 1012 hPa PT Regen SL 2100 m
+  3-Tages-Ausblick: Fr Temp 6/11 Rain 1.6 mm Thdr T- Wind 28 km/h Gust 40 km/h 0Line 2400 m | Sa Temp 6/11 Rain 1.6 mm Thdr T- Wind 28 km/h Gust 40 km/h 0Line 2400 m | So Temp 6/11 Rain 1.6 mm Thdr T- Wind 28 km/h Gust 40 km/h 0Line 2400 m
+Lienz: D 12C W 26 km/h R 5.4 mm PR 70% TH mittel - Hagel: ja SU 5.0 h CT 45% UV 4 VS 10.0 km SD - NS24+ - L 3C G 39 km/h FZ 2450 m WD - FL - FD - CL - CM - CH - HU 72% DP 2C HP 1013 hPa PT Regen SL 2150 m
+  3-Tages-Ausblick: Fr Temp 7/12 Rain 3.6 mm Thdr Tmittel@13 Wind 28 km/h Gust 45 km/h 0Line 2450 m | Sa Temp 7/12 Rain 3.6 mm Thdr Tmittel@13 Wind 28 km/h Gust 45 km/h 0Line 2450 m | So Temp 7/12 Rain 3.6 mm Thdr Tmittel@13 Wind 28 km/h Gust 45 km/h 0Line 2450 m
+Kufstein: D 13C W 26 km/h R 8.4 mm PR 70% TH - SU 6.0 h CT 45% UV 4 VS 10.0 km SD - NS24+ - L 4C G 40 km/h FZ 2500 m WD - FL - FD - CL - CM - CH - HU 72% DP 3C HP 1014 hPa PT Mischniederschlag SL 2200 m
+  3-Tages-Ausblick: !! Vorhersage derzeit nicht abrufbar.
+Brenner: Fehler: Zeitueberschreitung beim Abruf
+
+--------------------
+Orte - Kompakt - Open-Meteo

@@ -1,0 +1,29 @@
+Locations - 29 Oct 2026
+
+!! Official warnings are currently unavailable - please check yourself.
+
+Innsbruck: D 11C W 26 km/h R 2.4 mm PR 70% TH - SU 4.0 h CT 45% UV 4 VS 10.0 km SD - NS24+ - L 2C G 38 km/h FZ 2400 m WD - FL - FD - CL - CM - CH - HU 72% DP 1C HP 1012 hPa PT Rain SL 2100 m
+  3-day outlook: Fri 6/11C 1.6mm S28 | Sat 6/11C 1.6mm S28 | Sun 6/11C 1.6mm S28
+Lienz: D 12C W 26 km/h R 5.4 mm PR 70% TH medium - Hail: yes SU 5.0 h CT 45% UV 4 VS 10.0 km SD - NS24+ - L 3C G 39 km/h FZ 2450 m WD - FL - FD - CL - CM - CH - HU 72% DP 2C HP 1013 hPa PT Rain SL 2150 m
+  3-day outlook: Fri 7/12C 3.6mm SW28 | Sat 7/12C 3.6mm SW28 | Sun 7/12C 3.6mm SW28
+Kufstein: D 13C W 26 km/h R 8.4 mm PR 70% TH - SU 6.0 h CT 45% UV 4 VS 10.0 km SD - NS24+ - L 4C G 40 km/h FZ 2500 m WD - FL - FD - CL - CM - CH - HU 72% DP 3C HP 1014 hPa PT Mixed precipitation SL 2200 m
+  3-day outlook: !! Forecast currently unavailable.
+Brenner: Error: Zeitueberschreitung beim Abruf
+
+--------------------
+Locations - compact - Open-Meteo
+----
+Locations - 29 Oct 2026
+
+!! Official warnings are currently unavailable - please check yourself.
+
+Innsbruck: D 11C W 26 km/h R 2.4 mm PR 70% TH - SU 4.0 h CT 45% UV 4 VS 10.0 km SD - NS24+ - L 2C G 38 km/h FZ 2400 m WD - FL - FD - CL - CM - CH - HU 72% DP 1C HP 1012 hPa PT Rain SL 2100 m
+  3-day outlook: Fri Temp 6/11 Rain 1.6 mm Thdr T- Wind 28 km/h Gust 40 km/h 0Line 2400 m | Sat Temp 6/11 Rain 1.6 mm Thdr T- Wind 28 km/h Gust 40 km/h 0Line 2400 m | Sun Temp 6/11 Rain 1.6 mm Thdr T- Wind 28 km/h Gust 40 km/h 0Line 2400 m
+Lienz: D 12C W 26 km/h R 5.4 mm PR 70% TH medium - Hail: yes SU 5.0 h CT 45% UV 4 VS 10.0 km SD - NS24+ - L 3C G 39 km/h FZ 2450 m WD - FL - FD - CL - CM - CH - HU 72% DP 2C HP 1013 hPa PT Rain SL 2150 m
+  3-day outlook: Fri Temp 7/12 Rain 3.6 mm Thdr Tmedium@13 Wind 28 km/h Gust 45 km/h 0Line 2450 m | Sat Temp 7/12 Rain 3.6 mm Thdr Tmedium@13 Wind 28 km/h Gust 45 km/h 0Line 2450 m | Sun Temp 7/12 Rain 3.6 mm Thdr Tmedium@13 Wind 28 km/h Gust 45 km/h 0Line 2450 m
+Kufstein: D 13C W 26 km/h R 8.4 mm PR 70% TH - SU 6.0 h CT 45% UV 4 VS 10.0 km SD - NS24+ - L 4C G 40 km/h FZ 2500 m WD - FL - FD - CL - CM - CH - HU 72% DP 3C HP 1014 hPa PT Mixed precipitation SL 2200 m
+  3-day outlook: !! Forecast currently unavailable.
+Brenner: Error: Zeitueberschreitung beim Abruf
+
+--------------------
+Locations - compact - Open-Meteo

@@ -388,6 +388,8 @@ durch, so dass Mail-HTML, Klartext und Kompakt dieselbe bereinigte Ampel nutzen.
 `render_plain`, `render_compact` und `render_email` lösen die Ampel weiter selbst auf (`resolve_ampel`)
 und sind byte-gleich zum bisherigen Stand (Goldens unverändert).
 
+**Ortsvergleich je Ort (seit #2799 S7b1c, 2026-12-02):** Die Orte-Renderer (Mail-HTML, Klartext, Kompakt, Telegram, SMS und Premium-SMS) rechnen die Ampel je Ort als `ampel_mit_bezug(ampel, bezug_fuer(ort))`, Bezug ist die Ortshöhe (`elevation_m`). Stundentabelle und Ausblick jedes Orts nutzen diese Ampel. Übersichtstabelle (Spalten = Orte) und Kopf (Vorlagen-Label) bleiben bei der Preset-Ampel; ohne Preset entsteht kein Bezug. Solange Nullgrad- und Schneefallgrenze nicht in `AMPEL_LESER` stehen, ist die Ausgabe byte-gleich; die Aktivierung folgt in S7b2. Golden: `tests/golden/test_orte_kompakt_golden.py` (Orte-Kompakt DE/EN).
+
 **Nicht verwechseln:** `risk_thresholds` (Risk Engine, `api_contract.md` §7) ist eine getrennte
 Größe mit eigener LOW/MODERATE/HIGH-Skala und wird von der Ampel nicht berührt.
 
