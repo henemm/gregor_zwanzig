@@ -21,6 +21,7 @@ from pathlib import Path
 import pytest
 
 from i18n import t
+from tests.helpers.orte_telegram_text import klartext
 from tests.helpers.vergleichs_mail_fixture import (
     ORTSNAMEN, PRESET_NAME, TRENNER, build_result, golden_pfad, render_kanaele, render_mail,
 )
@@ -76,7 +77,7 @@ def _englisch_alles() -> list[str]:
     html, text = render_mail("en")
     zeilen = sichtbar(html) + text.splitlines()
     for kanal in render_kanaele("en")[:-1]:  # ohne SMS (bleibt deutsch)
-        zeilen += kanal.splitlines()
+        zeilen += klartext(kanal).splitlines()  # ADR-0133: Telegram-HTML gelesen
     return zeilen
 
 
@@ -141,7 +142,7 @@ def test_ac1_zellwoerter_gewitter_und_niederschlagsart_englisch():
         wort = t(f"vergleich.niederschlagsart.{key}", "en")
         assert wort != t(f"vergleich.niederschlagsart.{key}", "de")
         assert f"PType {wort}" in text, key
-    telegram = render_kanaele("en")[0]
+    telegram = klartext(render_kanaele("en")[0])  # ADR-0133: HTML-Nachrichten gelesen
     assert f"{t('vergleich.zeile.thunder_max', 'en')} {gewitter}" in telegram
     assert f"{t('vergleich.zeile.precip_type', 'en')} {t('vergleich.niederschlagsart.mixed', 'en')}" in telegram
 
@@ -224,11 +225,18 @@ def test_ac4_telegram_grenze_und_ueberlaufhinweis_am_ende(lang):
     from output.renderers.comparison import render_compare_telegram
     from tests.helpers.vergleichs_mail_fixture import KANAL_METRIKEN
 
-    text = render_compare_telegram(_zwoelf_orte(), enabled_metrics=KANAL_METRIKEN,
-                                   preset_name=PRESET_NAME, unresolved_count=1, lang=lang)
-    assert len(text) <= 4096
+    # ADR-0133 (#3710) loest die Kuerzung ueber alle Orte ab: zwoelf lange
+    # Ortsbloecke kommen ALLE an (je Ort eine Nachricht im Limit), ohne
+    # "+N weitere Orte"-Hinweis -- in jeder Sprache.
+    orte = _zwoelf_orte()
+    nachrichten = render_compare_telegram(orte, enabled_metrics=KANAL_METRIKEN,
+                                          preset_name=PRESET_NAME, unresolved_count=1, lang=lang)
+    assert len(nachrichten) == 1 + 12
+    assert all(len(n) <= 4096 for n in nachrichten)
+    namen = [lr.location.name for lr in orte.locations]
+    assert [klartext(n).split("\n", 1)[0] for n in nachrichten[1:]] == [f"📍 {x}" for x in namen]
     hinweise = [t("vergleich.telegram.uebersprungen", lang, n=n) for n in range(1, 12)]
-    assert any(text.endswith("\n" + h) for h in hinweise), text[-200:]
+    assert not any(h in klartext(n) for n in nachrichten for h in hinweise)
 
 
 def test_ac4_sms_in_jeder_sprache_byte_gleich_und_in_der_grenze():
@@ -246,18 +254,20 @@ def test_ac4_sms_in_jeder_sprache_byte_gleich_und_in_der_grenze():
 def test_ac4_telegram_hinweise_englisch():
     from output.renderers.channel_layout import selection_gap_notice, telegram_metric_notice
 
-    voll, leer, keine = render_kanaele("en")[:3]
+    # ADR-0133 (#3710): Kopf + je Ort eine HTML-Nachricht, als Klartext gelesen.
+    voll, leer, keine = (klartext(k) for k in render_kanaele("en")[:3])
     # #3047 Runde 7 (PO-Entscheidung 2026-11-16, AC-24) loest den Kappungshinweis
-    # im Orte-Telegram ab: Zeilen ab Platz 8 stehen in einer zweiten Zeile je Ort.
-    assert "   " + telegram_metric_notice(3, context="vergleich", lang="en") not in voll.splitlines()
-    assert "   " + selection_gap_notice(1, scope="ort", lang="en") in voll.splitlines()
+    # im Orte-Telegram ab: Plaetze ab 8 stehen aufklappbar unter "More values".
+    assert telegram_metric_notice(3, context="vergleich", lang="en") not in voll.splitlines()
+    assert selection_gap_notice(1, scope="ort", lang="en") in voll.splitlines()
     assert telegram_metric_notice(3, context="vergleich", lang="en") != telegram_metric_notice(
         3, context="vergleich")
-    assert "   " + t("vergleich.ort.fehler", "en", fehler="Zeitueberschreitung beim Abruf") in voll
-    assert voll.splitlines()[0] == f"{t('vergleich.kopf.titel', 'en')} — {PRESET_NAME}"
-    assert voll.splitlines()[1] == t("vergleich.kopf.datum", "en", datum="29 Oct 2026")
-    assert "   " + t("vergleich.telegram.keine_werte", "en") in leer.splitlines()
-    assert leer.splitlines()[0] == t("vergleich.kopf.titel", "en")
+    assert t("vergleich.ort.fehler", "en", fehler="Zeitueberschreitung beim Abruf") in voll.splitlines()
+    briefing = t("vergleich.telegram.briefing", "en")
+    assert voll.splitlines()[0] == f"{PRESET_NAME} · {briefing} · 29 Oct 2026"
+    assert any(z.startswith("4 locations: ") for z in voll.splitlines()[1:3]), voll[:300]
+    assert t("vergleich.telegram.keine_werte", "en") in leer.splitlines()
+    assert leer.splitlines()[0] == f"{briefing} · 29 Oct 2026"
     assert keine == t("vergleich.allgemein.keine_daten", "en")
 
 
@@ -446,13 +456,19 @@ def test_telegram_ueberlauf_degeneriert_englisch():
     """Schon der erste Ortsblock sprengt 4096 Zeichen: Hinweis trotzdem englisch."""
     from output.renderers.comparison import render_compare_telegram
 
+    # ADR-0133 (#3710): kein Kuerzen ueber alle Orte mehr -- auch neben einem
+    # absurd langen Ortsnamen (Sicherung je Nachricht: ``_truncate_html`` im
+    # Sender) kommt der zweite Ort als eigene Nachricht an, Kopf englisch.
     result = build_result(mit_fehlerort=False)
     riese = replace(result.locations[0], location=replace(
         result.locations[0].location, name="Riesenname " * 500))
-    text = render_compare_telegram(replace(result, locations=[riese, result.locations[1]]),
-                                   lang="en")
-    assert len(text) <= 4096
-    assert text.endswith("\n" + t("vergleich.telegram.uebersprungen", "en", n=1))
+    nachrichten = render_compare_telegram(
+        replace(result, locations=[riese, result.locations[1]]), lang="en")
+    assert len(nachrichten) == 3
+    assert klartext(nachrichten[2]).split("\n", 1)[0] == f"📍 {result.locations[1].location.name}"
+    assert len(nachrichten[2]) <= 4096
+    assert "\n2 locations: " in klartext(nachrichten[0])
+    assert not any(t("vergleich.telegram.uebersprungen", "en", n=1) in klartext(n) for n in nachrichten)
 
 
 def _telegram_orte(namen: list[str]):
@@ -470,15 +486,14 @@ def test_telegram_einpassen_genau_am_limit_zaehlt_neun_nicht_zehn(lang):
     fiele er heraus und die Nachricht nennte "+10"."""
     from output.renderers.comparison import render_compare_telegram
 
+    # ADR-0133 (#3710) loest die Einpass-Logik ab: zwoelf Orte mit langen
+    # Namen kommen ALLE an, je Ort eine Nachricht im Limit, kein "+N"-Hinweis.
     namen = [f"Ort {i:02d} " + "Hochgebirgsstation " * 50 for i in range(12)]
-    drei = render_compare_telegram(_telegram_orte(namen[:3]), lang=lang)
-    hinweis9 = "\n" + t("vergleich.telegram.uebersprungen", lang, n=9)
-    luecke = 4096 - len(drei) - len(hinweis9)
-    assert luecke > 0, "Testaufbau: drei Bloecke muessen unter das Limit passen"
-    namen[2] = namen[2].rstrip() + "x" * (luecke + 1)  # +1: rstrip entfernte ein Leerzeichen
-    text = render_compare_telegram(_telegram_orte(namen), lang=lang)
-    assert len(text) == 4096
-    assert text.endswith(hinweis9), text[-120:]
+    nachrichten = render_compare_telegram(_telegram_orte(namen), lang=lang)
+    assert [klartext(n).split("\n", 1)[0] for n in nachrichten[1:]] == [f"📍 {x}" for x in namen]
+    assert all(len(n) <= 4096 for n in nachrichten[1:])
+    assert not any(t("vergleich.telegram.uebersprungen", lang, n=k) in klartext(n)
+                   for n in nachrichten for k in range(1, 12))
 
 
 @pytest.mark.parametrize("n", [1, 2])
@@ -488,13 +503,14 @@ def test_telegram_hinweise_singular_plural(n):
     from tests.helpers.vergleichs_mail_fixture import KANAL_METRIKEN
 
     result = build_result(mit_fehlerort=False)
-    en = render_compare_telegram(result, enabled_metrics=KANAL_METRIKEN[:8],
-                                 unresolved_count=n, lang="en").splitlines()
-    de = render_compare_telegram(result, enabled_metrics=KANAL_METRIKEN[:8],
-                                 unresolved_count=n).splitlines()
+    # ADR-0133 (#3710): Nachrichtenliste, als Klartext gelesen (Hinweis aufklappbar).
+    en = klartext("\n".join(render_compare_telegram(
+        result, enabled_metrics=KANAL_METRIKEN[:8], unresolved_count=n, lang="en"))).splitlines()
+    de = klartext("\n".join(render_compare_telegram(
+        result, enabled_metrics=KANAL_METRIKEN[:8], unresolved_count=n))).splitlines()
     wert = "value" if n == 1 else "values"
-    assert f"   … +{n} selected weather {wert} without data at this location" in en
-    assert f"   … +{n} gewählte Wettergrößen ohne Wert an diesem Ort" in de
+    assert f"… +{n} selected weather {wert} without data at this location" in en
+    assert f"… +{n} gewählte Wettergrößen ohne Wert an diesem Ort" in de
     # #3047 Runde 7 (PO-Entscheidung 2026-11-16, AC-24): 8 Groessen, 7 Plaetze in
     # Zeile 1 -- die achte steht in einer zweiten Zeile, kein Kappungshinweis mehr.
     for zeilen in (en, de):

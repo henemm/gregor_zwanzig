@@ -469,7 +469,10 @@ def test_ac6_orte_sms_zeigt_kuerzel(wetter_server, code, art):
     sms, telegram = aufbau.compare_kanaltexte_rendern(kontext, lang="de")
     assert f"PT:{SMS_CODE[art]}" in sms.split(), sms
     # Orte-Telegram (Stil Standard): Wort statt "ohne Wert".
-    assert f"Niederschlagsart {WORDS['de'][art]}" in telegram, telegram
+    from tests.helpers.orte_telegram_text import orte_telegram_text
+
+    # ADR-0133 (#3710): Nachrichtenliste, gelesen als Klartext.
+    assert f"Niederschlagsart {WORDS['de'][art]}" in orte_telegram_text(telegram), telegram
 
 
 @pytest.mark.parametrize("code,art", ARTEN)

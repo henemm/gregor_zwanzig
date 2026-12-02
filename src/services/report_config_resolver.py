@@ -237,6 +237,9 @@ class CompareRenderOptions:
     # Issue #3342: Katalog-Kennungen der fuer die E-Mail gewaehlten Zeilen
     # (Auswahl des Vortag-Satzes, wie `selected_metrics` beim Trip).
     email_metric_ids: tuple = ()
+    # Issue #3710: Briefing-Typ des Versand-Slots (``morning``/``evening``) fuer
+    # die Kopf-Nachricht des Orte-Telegrams; ``None`` = Vorschau/irgendein Typ.
+    report_type: Optional[str] = None
 
     def metric_formats(self, channel: str) -> Optional[dict[str, bool]]:
         """`{renderer_id: einfach}` eines Kanals fuer die Renderer; `None` =
@@ -312,6 +315,7 @@ def resolve_compare_render_options(
             z.metric_id for z in (view.email or ()) if z.enabled)),
         show_yesterday_comparison=(
             isinstance(display_config, dict) and display_config.get("show_yesterday_comparison") is True),
+        report_type=report_type,
     )
 
 

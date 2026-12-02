@@ -1678,7 +1678,7 @@ class NotificationService:
         subject: str,
         html_body: str,
         text_body: str,
-        telegram_text: str,
+        telegram_text: list[str],
         sms_text: str,
         recipients: list[str],
         effective_channels: set[str],
@@ -1688,9 +1688,16 @@ class NotificationService:
         telegram_sink: Optional[object] = None,
         premium_sms_sink: Optional[object] = None,
         premium_sms_text: Optional[str] = None,
+        telegram_reply_markup: Optional[dict] = None,
+        telegram_html: bool = True,
     ) -> NotificationResult:
         """Versendet ein Vergleichs-Briefing ueber die aufgeloesten Kanaele
         (Issue #1270, Scheibe S5).
+
+        ``telegram_text`` (ADR-0133, #3710): Nachrichtenliste in Versandfolge
+        (Kopf, dann je Ort). ``telegram_html=False`` = Kurzform (eine Nachricht
+        SMS-Text ohne ``parse_mode``). ``telegram_reply_markup``: Tastatur nur an
+        der letzten Nachricht.
 
         ``premium_sms_text`` (Issue #3172): Text der Premium-SMS, wenn er vom
         SMS-Text abweicht (ueber 153 Zeichen neu gerendert); ``None`` = SMS-Text.
@@ -1740,14 +1747,10 @@ class NotificationService:
             try:
                 if telegram_sink is not None:
                     telegram_sink(telegram_text)
-                else:
-                    self._telegram_output().send(
-                        subject=subject,
-                        body=telegram_text,
-                        parse_mode=None,
-                        suppress_subject_line=True,
-                    )
-                sent_channels.append("telegram")
+                    sent_channels.append("telegram")
+                elif self._send_compare_telegram(subject, telegram_text, telegram_html,
+                                                 telegram_reply_markup):
+                    sent_channels.append("telegram")
             except OutputConfigError:
                 raise  # NEU — permanente Fehlkonfiguration darf NICHT im
                        # Fail-Soft-Netz verschwinden (Issue #1288/#1290 Interlock)
@@ -1808,6 +1811,31 @@ class NotificationService:
             failed_channels=failed_channels,
             blocked_channels=blocked_channels, blocked_reason_codes=blocked_reason_codes,
         )
+
+    def _send_compare_telegram(self, subject: str, nachrichten: list[str], html: bool,
+                               reply_markup: Optional[dict]) -> bool:
+        """Orte-Briefing als Nachrichtenliste (ADR-0133, #3710), Muster
+        ``send_trip_report``: kein Abbruch der Serie bei einem Teilfehler, danach
+        der Hinweis "Briefing unvollstaendig" (#1370); Tastatur nur an der
+        letzten Nachricht. ``True`` = alle Nachrichten zugestellt."""
+        from types import SimpleNamespace
+
+        fehler = 0
+        for i, text in enumerate(nachrichten):
+            markup = reply_markup if i == len(nachrichten) - 1 else None
+            try:
+                self._telegram_output().send(
+                    subject=subject, body=text, reply_markup=markup,
+                    parse_mode="HTML" if html else None, suppress_subject_line=True,
+                )
+            except OutputConfigError:
+                raise
+            except Exception as e:  # noqa: BLE001 -- Zustellbilanz wie beim Trip
+                logger.error(f"Compare telegram {i + 1}/{len(nachrichten)} failed for {subject!r}: {e}")
+                fehler += 1
+        if fehler and html:
+            self._send_telegram_incomplete_hint(SimpleNamespace(email_subject=subject), fehler)
+        return fehler == 0
 
     def send_multi_location_official_alert(
         self,

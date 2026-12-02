@@ -1,0 +1,63 @@
+"""Telegram-HTML-Bausteine (ADR-0133, Issue #3710 Scheibe A).
+
+Kontextneutral (Orte heute, Trip/Alarm in den Folge-Scheiben #3712-#3714):
+eine Wertzeile je Wert, aufklappbarer Rest, Ausblick als ``<pre>``-Tabelle.
+Alle Nutzertexte laufen hier durch EIN Escaping (ADR-0012); der Aufrufer
+uebergibt Klartext und bekommt Telegram-HTML (``parse_mode="HTML"``).
+
+SPEC: docs/specs/modules/telegram_orte_steckbrief.md
+"""
+from __future__ import annotations
+
+import html as _html
+import re as _re
+from typing import Iterable, Optional
+
+from i18n import Lang, t
+
+#: Ampelpunkt je Stufe; gruen traegt keinen Punkt (Hervorhebung nur ab gelb).
+AMPEL_PUNKT = {"yellow": "🟡", "orange": "🟠", "red": "🔴"}
+
+#: Alte Stundenmarke ``@14`` der Wertzellen und Ausblick-Token.
+_AT_STUNDE = _re.compile(r"@(\d{1,2})\b")
+
+
+def esc(text: str) -> str:
+    """Telegram-HTML-Escaping fuer Nutzertexte (``&``, ``<``, ``>``)."""
+    return _html.escape(text, quote=False)
+
+
+def stunde(text: str, lang: Lang = "de") -> str:
+    """``@14`` -> `` · 14 Uhr`` (DE) bzw. `` · 14:00`` (EN), Klartext."""
+    return _AT_STUNDE.sub(
+        lambda m: " · " + t("vergleich.telegram.stunde", lang, stunde=int(m.group(1))), text)
+
+
+def wert_zeile(zelle: str, stufe: Optional[str] = None, *, lang: Lang = "de") -> str:
+    """Eine Wertzeile ``Label Wert`` (Klartext, ggf. mit ``@h``) als HTML.
+
+    Ab gelb (``stufe`` in ``AMPEL_PUNKT``) mit Ampelpunkt und fettem
+    ``Label Wert``; gruen/ohne Ampel schlicht. Die Stunde steht hinter dem
+    Wert (`` · 14 Uhr``), nie als ``@14``."""
+    m = _AT_STUNDE.search(zelle)
+    kern, rest = (zelle[:m.start()], zelle[m.start():]) if m else (zelle, "")
+    rest = esc(stunde(rest, lang))
+    punkt = AMPEL_PUNKT.get(stufe or "")
+    if punkt is None:
+        return f"{esc(kern)}{rest}"
+    return f"{punkt} <b>{esc(kern)}</b>{rest}"
+
+
+def pre_tabelle(zeilen: Iterable[str], *, lang: Lang = "de") -> str:
+    """Monospace-Tabelle (``<pre>``) aus Klartext-Zeilen, Stunden umgestellt."""
+    inhalt = "\n".join(stunde(z, lang) for z in zeilen)
+    return f"<pre>{esc(inhalt)}</pre>" if inhalt else ""
+
+
+def aufklappbar(zeilen: Iterable[str]) -> str:
+    """Rest als EIN ``<blockquote expandable>`` (HTML-Zeilen); leer -> ""."""
+    inhalt = "\n".join(z for z in zeilen if z)
+    return f"<blockquote expandable>{inhalt}</blockquote>" if inhalt else ""
+
+
+__all__ = ["AMPEL_PUNKT", "aufklappbar", "esc", "pre_tabelle", "stunde", "wert_zeile"]

@@ -25,6 +25,7 @@ from app.config import Settings
 from app.models import ForecastDataPoint, ThunderLevel
 from app.user import ComparisonResult, LocationResult, SavedLocation
 from tests.helpers.compare_briefings import write_compare_briefings
+from tests.helpers.orte_telegram_text import klartext, orte_telegram_text
 
 TARGET_DATE = date(2026, 7, 8)
 LOCATION = SavedLocation(id="loc-ibk", name="Innsbruck", lat=47.27, lon=11.39, elevation_m=574)
@@ -159,7 +160,9 @@ def test_dispatch_delivers_a_different_metric_set_per_channel(env, tmp_path):
 
     for channel, delivered in sent.items():
         assert len(delivered) == 1, f"{channel}: eine Zustellung erwartet, waren {len(delivered)}"
-        _assert_channel(channel, delivered[0], "Versandpfad send_one_compare_preset")
+        # ADR-0133 (#3710): Telegram = Nachrichtenliste (Kopf + je Ort), als Klartext.
+        text = orte_telegram_text(delivered[0]) if channel == "telegram" else delivered[0]
+        _assert_channel(channel, text, "Versandpfad send_one_compare_preset")
 
 
 def test_preview_shows_the_same_per_channel_selection_as_the_dispatch(env):
@@ -177,4 +180,5 @@ def test_preview_shows_the_same_per_channel_selection_as_the_dispatch(env):
     args = dict(user_id=env, target_date=TARGET_DATE.isoformat())
     payload = service.render_all_channels("cp-s8-preview", **args)
     for channel, key in (("email", "email_html"), ("telegram", "telegram"), ("sms", "sms")):
-        _assert_channel(channel, payload[key], f"Vorschau render_all_channels[{key}]")
+        text = klartext(payload[key]) if channel == "telegram" else payload[key]
+        _assert_channel(channel, text, f"Vorschau render_all_channels[{key}]")

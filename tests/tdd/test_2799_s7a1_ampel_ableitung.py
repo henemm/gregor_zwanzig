@@ -280,8 +280,11 @@ def _orte_ausgaben() -> dict[str, str]:
             _orte_ergebnis(), enabled_metrics=ORTE_ZEILEN, hourly_metrics=None,
             hourly_enabled=True, preset_name="S7a1-Vergleich", preset=_orte_preset(),
         )
-        telegram = render_compare_telegram(_orte_ergebnis(), enabled_metrics=ORTE_KANAL_ZEILEN,
-                                           preset_name="S7a1-Vergleich", preset=_orte_preset())
+        # ADR-0133 (#3710): Kopf + je Ort eine HTML-Nachricht; Golden = Nachrichten
+        # mit Leerzeile verbunden (wie die Kanalvorschau), HTML unveraendert.
+        telegram = "\n\n".join(render_compare_telegram(
+            _orte_ergebnis(), enabled_metrics=ORTE_KANAL_ZEILEN,
+            preset_name="S7a1-Vergleich", preset=_orte_preset()))
         sms = render_compare_sms(_orte_ergebnis(), enabled_metrics=ORTE_KANAL_ZEILEN,
                                  preset=_orte_preset())
     return {"html": html, "plain": plain, "telegram": telegram, "sms": sms}

@@ -197,17 +197,15 @@ _TG_ZELLE = re.compile(r"^(Temp max|Windrichtung|Wind|Böen) (.+)$")
 
 
 def _tg_zellen(tg: str) -> dict[str, dict[str, str]]:
-    """Telegram -> {Ort: {Beschriftung: Wert}} (erste Zeile des Ortsblocks)."""
+    """Telegram-Klartext -> {Ort: {Beschriftung: Wert}} (sichtbare Werte der
+    Ort-Nachricht, ADR-0133: je Zeile ein Wert, Ampelpunkt entfernt)."""
+    from tests.helpers.orte_telegram_text import ortsbloecke, werte_gruppen
+
     aus: dict[str, dict[str, str]] = {}
-    aktuell = None
-    for z in tg.splitlines():
-        if z in ORTSNAMEN:
-            aktuell = aus.setdefault(z, {})
-        elif aktuell is not None and z.startswith("   ") and not aktuell:
-            for zelle in z.strip().split(" · "):
-                m = _TG_ZELLE.match(zelle)
-                if m:
-                    aktuell[m.group(1)] = m.group(2)
+    for ort, block in ortsbloecke(tg).items():
+        gruppen = werte_gruppen(block)
+        aus[ort] = {m.group(1): m.group(2) for zelle in (gruppen[0] if gruppen else [])
+                    if (m := _TG_ZELLE.match(zelle))}
     return aus
 
 
@@ -220,8 +218,9 @@ def test_ac17_radtour_telegram_windrichtung_ohne_stunden_marke(mit_windrichtung)
     assert set(zellen) == set(ORTSNAMEN), tg
     for ort, z in zellen.items():
         assert z.get("Windrichtung") == "SW", f"{ort}: {z} -- {tg}"
-        assert re.search(r"@\d{2}$", z["Wind"]), f"{ort}: Wind ohne Marke {z}"
-        assert re.search(r"@\d{2}$", z["Böen"]), f"{ort}: Böen ohne Marke {z}"
+        # ADR-0133 (#3710): Stunden-Marke `` · 16 Uhr`` statt ``@16``.
+        assert re.search(r" · \d{1,2} Uhr$", z["Wind"]), f"{ort}: Wind ohne Marke {z}"
+        assert re.search(r" · \d{1,2} Uhr$", z["Böen"]), f"{ort}: Böen ohne Marke {z}"
 
 
 @pytest.mark.parametrize("reihenfolge", ["a_zuerst", "b_zuerst"])
@@ -241,7 +240,7 @@ def test_ac6_zwei_nutzer_windrichtung_ohne_marke_keine_fremddaten(mit_windrichtu
 
     for ort, z in _tg_zellen(aus[uid_a]["telegram"]).items():
         assert z.get("Windrichtung") == "SW", f"A {ort}: {z}"
-        assert re.search(r"@\d{2}$", z["Wind"]), f"A {ort}: Wind ohne Marke {z}"
+        assert re.search(r" · \d{1,2} Uhr$", z["Wind"]), f"A {ort}: Wind ohne Marke {z}"
     for ort, z in _tg_zellen(aus[uid_b]["telegram"]).items():
         assert "Windrichtung" not in z, f"B {ort}: {z}"
     assert aus[uid_a]["uid"] == uid_a and aus[uid_b]["uid"] == uid_b

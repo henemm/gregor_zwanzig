@@ -31,6 +31,7 @@ from app.user import ComparisonResult, LocationResult, SavedLocation  # noqa: E4
 from output.renderers.comparison import (  # noqa: E402
     render_compare_email, render_compare_sms, render_compare_telegram,
 )
+from tests.helpers.orte_telegram_text import orte_telegram_text  # noqa: E402
 from providers.thunder_enrichment import _fuse_thunder_levels  # noqa: E402
 from providers.thunder_routing import thunder_region_for  # noqa: E402
 
@@ -142,8 +143,9 @@ def test_ac4_telegram_zeigt_dieselbe_herkunft_wie_die_mail():
     """AC-4: Given derselbe Ortsvergleich geht als Telegram-Nachricht raus,
     When der Nutzer sie liest, Then steht dort dieselbe Herkunfts-Angabe wie
     in der E-Mail (Fliesstext statt Farbzelle, inhaltsgleich)."""
-    telegram = render_compare_telegram(
-        _vergleich(*_alpen_und_korsika()), enabled_metrics=["thunder_max"])
+    # ADR-0133 (#3710): Nachrichtenliste, gelesen als Klartext (je Ort eine Nachricht).
+    telegram = orte_telegram_text(render_compare_telegram(
+        _vergleich(*_alpen_und_korsika()), enabled_metrics=["thunder_max"]))
     assert _text_zellen(telegram, "Gewitter ") == ["hoch · CAPE", "hoch · Blitzdichte"], (
         f"Telegram muss dieselbe Herkunft zeigen wie die Mail: {telegram!r}")
 
@@ -158,7 +160,7 @@ def test_ac5_sms_zeigt_die_stufe_aber_keine_herkunft():
     """
     result = _vergleich(*_alpen_und_korsika())
     sms = render_compare_sms(result, enabled_metrics=["thunder_max"])
-    telegram = render_compare_telegram(result, enabled_metrics=["thunder_max"])
+    telegram = orte_telegram_text(render_compare_telegram(result, enabled_metrics=["thunder_max"]))
 
     # #3172 (ADR-0125): Stufe als Token der Trip-SMS (``TH:H@16``).
     assert "TH:H" in sms, f"Die Stufe selbst muss in der SMS stehen: {sms!r}"

@@ -33,6 +33,7 @@ from app.models import ForecastDataPoint, ThunderLevel
 from app.user import SavedLocation
 
 from tests.helpers.compare_briefings import write_compare_briefings
+from tests.helpers.orte_telegram_text import klartext
 
 WORKTREE = Path(__file__).resolve().parents[2]
 ZIELDATUM = date(2026, 7, 8)
@@ -140,11 +141,12 @@ def _vorschau(dienst, preset_id: str, user_id: str) -> dict:
 
 
 def _blockzeile(telegram: str, ortsname: str) -> str:
-    """Die Inhaltszeile des Ortsblocks (Renderer: Name als eigene Zeile, danach
-    entweder ``   Fehler: …`` oder die Werte-Zellen)."""
-    zeilen = telegram.splitlines()
-    assert ortsname in zeilen, f"Ort {ortsname!r} fehlt in der Vorschau:\n{telegram}"
-    return zeilen[zeilen.index(ortsname) + 1]
+    """Die erste Inhaltszeile der Ort-Nachricht (ADR-0133, #3710: Vorschau =
+    Kopf + je Ort eine Nachricht, als Klartext gelesen; Name ``📍 Ort`` als
+    eigene Zeile, danach die Fehlermeldung oder der erste Wert)."""
+    zeilen = klartext(telegram).splitlines()
+    assert f"📍 {ortsname}" in zeilen, f"Ort {ortsname!r} fehlt in der Vorschau:\n{telegram}"
+    return zeilen[zeilen.index(f"📍 {ortsname}") + 1]
 
 
 def test_systemische_stoerung_bleibt_eine_ausnahme(dienst, preset_mit_drei_orten, monkeypatch):
@@ -174,7 +176,7 @@ def test_ein_ort_von_dreien_scheitert_liefert_weiter_ein_ergebnis(
 
     nutzlast = _vorschau(dienst, preset_id, user_id)
     telegram, html = nutzlast["telegram"], nutzlast["email_html"]
-    zeilen = telegram.splitlines()
+    zeilen = [z.removeprefix("📍 ") for z in klartext(telegram).splitlines()]
     assert [n for n in ("Innsbruck", "Bozen", "Muenchen") if n in zeilen] == [
         "Innsbruck", "Bozen", "Muenchen",
     ] and zeilen.index("Innsbruck") < zeilen.index("Bozen") < zeilen.index("Muenchen"), (

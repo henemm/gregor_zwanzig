@@ -42,6 +42,7 @@ from tests.tdd.test_compare_channel_layouts_3039 import (
 import pytest
 
 from tests.tdd.test_compare_einstellung_auslieferung_kette import (  # noqa: F401 (Fixture)
+    _telegram_roh,
     _text,
 )
 # Fixture ``mit`` unter Alias einbinden (siehe test_compare_channel_layouts_3039).
@@ -101,7 +102,8 @@ def test_f001_telegram_einfach_in_versand_und_vorschau_mail_roh_bleibt_zahl(mit)
         vorschau = ComparePreviewService().render_all_channels(
             lauf.roh["id"], user_id=lauf.uid, target_date=TARGET_DATE,
         )
-        assert vorschau["telegram"] == tg, "Vorschau-Telegram muss dem Versand gleichen"
+        # ADR-0133: Vorschau = gesendete HTML-Nachrichten mit Leerzeile.
+        assert vorschau["telegram"] == _telegram_roh(lauf.snap), "Vorschau-Telegram muss dem Versand gleichen"
         assert _plain_wert(_text(lauf.snap, "email"), "Innsbruck", "Böen") == "19 km/h"
         assert _AMPEL_PUNKT not in _html_zeile(lauf.snap.sendungen("email")[-1]["body"], "Böen")
 

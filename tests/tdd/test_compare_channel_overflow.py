@@ -249,62 +249,36 @@ def _telegram_over_limit_names() -> list[str]:
 
 
 def test_telegram_overflow_cuts_on_line_boundary_and_is_visible():
-    """GIVEN Inhalt ueber 4096 Zeichen
+    """GIVEN Inhalt, der als EINE Nachricht ueber 4096 Zeichen laege (150 Orte)
     WHEN render_compare_telegram rendert
-    THEN wird an einer Zeilen-/Wortgrenze geschnitten (kein mitten-im-Wort-Rest)
-    und der Verlust ist im Text erkennbar.
-
-    RED: aktuell harter Schnitt `text[:4096]` ohne jeden Hinweis."""
+    THEN kommt jeder Ort an -- ADR-0133 (#3710) loest die Kuerzung ueber alle
+    Orte ab: Kopf + je Ort eine Nachricht, jede im Telegram-Limit, kein
+    Kuerzungs-Hinweis, kein Ort faellt still weg (#1269 bleibt erfuellt)."""
+    from i18n import t
     from output.renderers.comparison import render_compare_telegram
 
     names = _telegram_over_limit_names()
-    full = render_compare_telegram(_result(names))
+    nachrichten = render_compare_telegram(_result(names))
 
-    assert len(full) <= TELEGRAM_LIMIT, f"Telegram-Budget verletzt: {len(full)}"
-
-    shown = [name for name in names if name in full]
-    assert 0 < len(shown) < len(names), (
-        "Fixture trifft den Ueberlauf nicht — Test waere aussagelos"
-    )
-
-    # Verlust erkennbar: die Zahl der weggelassenen Orte steht im Text.
-    omitted = len(names) - len(shown)
-    assert str(omitted) in full, (
-        f"{omitted} Orte entfallen, ohne dass der Text das ausweist "
-        f"(#1269, luegende Ausgabe). Ende: {full[-200:]!r}"
-    )
-
-    # Kein mitten-im-Wort-Rest: die letzte Zeile VOR dem Hinweis ist eine
-    # vollstaendige Zeile des ungekuerzten Renders. (Ein Praefix-Vergleich auf
-    # die Ortsnamen taugt hier nicht — die Namen teilen sich Praefixe.)
-    body = full.split("…")[0].rstrip("\n")
-    complete_lines = set(render_compare_telegram(_result(shown)).splitlines())
-    assert body.splitlines()[-1] in complete_lines, (
-        f"Letzte Zeile ist angeschnitten: {body.splitlines()[-1]!r}"
-    )
+    assert len(nachrichten) == 1 + len(names), "Kopf + je Ort eine Nachricht"
+    assert [n.split("\n", 1)[0] for n in nachrichten[1:]] == [f"<b>📍 {x}</b>" for x in names]
+    assert all(len(n) <= TELEGRAM_LIMIT for n in nachrichten[1:]), "Telegram-Budget je Ort"
+    assert not any(t("vergleich.telegram.uebersprungen", "de", n=k) in n
+                   for n in nachrichten for k in range(1, len(names))), "keine Kuerzung mehr"
 
 
 def test_telegram_kept_lines_are_complete_lines():
-    """GIVEN ein Ueberlauf-Ergebnis
+    """GIVEN viele Orte
     WHEN render_compare_telegram rendert
-    THEN ist jede Zeile bis auf den Kuerzungs-Hinweis eine VOLLSTAENDIGE Zeile
-    des ungekuerzten Renders (Zeilengrenze, keine halbe Datenzeile)."""
+    THEN ist jede Ort-Nachricht VOLLSTAENDIG -- zeichengleich mit dem Render
+    ohne die uebrigen 140 Orte (die Menge der Orte schneidet nichts ab, keine
+    halbe Datenzeile)."""
     from output.renderers.comparison import render_compare_telegram
 
     names = _telegram_over_limit_names()
-    # Einmal rendern statt je Name (Laufzeit; #3047 B-L4 zeigt ohne Auswahl
-    # alle Mail-Zeilen und leitet dafuer das Tages-Aggregat je Ort ab).
-    gerendert = render_compare_telegram(_result(names))
-    shown_names = [n for n in names if n in gerendert]
-    reference = render_compare_telegram(_result(shown_names))
-    complete_lines = set(reference.splitlines())
-
-    text = render_compare_telegram(_result(names))
-    lines = text.splitlines()
-    unknown = [ln for ln in lines if ln and ln not in complete_lines]
-    assert len(unknown) <= 1, (
-        f"Mehr als der Kuerzungs-Hinweis ist keine vollstaendige Zeile: {unknown!r}"
-    )
+    nachrichten = render_compare_telegram(_result(names))
+    wenige = render_compare_telegram(_result(names[:10]))
+    assert nachrichten[1:11] == wenige[1:], "Ort-Nachrichten haengen von der Ortszahl ab"
 
 
 def test_telegram_without_overflow_has_no_truncation_notice():
@@ -313,9 +287,9 @@ def test_telegram_without_overflow_has_no_truncation_notice():
     THEN erscheint kein Kuerzungs-Hinweis."""
     from output.renderers.comparison import render_compare_telegram
 
-    text = render_compare_telegram(_result(["Innsbruck", "Bozen"]))
+    text = "\n\n".join(render_compare_telegram(_result(["Innsbruck", "Bozen"])))  # ADR-0133
 
-    assert "Innsbruck" in text and "Bozen" in text
+    assert "📍 Innsbruck" in text and "📍 Bozen" in text
     assert "gekürzt" not in text and "…" not in text, (
         f"Nichts entfaellt — kein Kuerzungs-Hinweis erlaubt: {text!r}"
     )

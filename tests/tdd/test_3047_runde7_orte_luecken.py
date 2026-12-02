@@ -21,6 +21,7 @@ from datetime import datetime
 import pytest
 
 from app.loader import get_data_dir
+from tests.helpers.orte_telegram_text import orte_telegram_text, ortsbloecke, werte_gruppen
 from tests.helpers.transport_mitschrift import aufzeichner_installieren
 from tests.tdd._compare_kette_fixtures import (
     TARGET_DATE, _WERTE, _dp, briefing_senden, fixture_dict, nutzer_anlegen,
@@ -113,7 +114,12 @@ def zwei_nutzer(mit, p, *, lang: str = "de") -> list:
         mit.leeren()
         for k in ("telegram", "sms", "premium_sms", "email"):
             assert snap.sendungen(k), f"Vorbedingung: keine {k}-Sendung fuer {uid}"
-        assert snap.empfaenger("telegram") == [f"chat-{uid}"]
+        # ADR-0133 (#3710): Kopf + je Ort eine Nachricht, alle an DIESEN Nutzer.
+        assert set(snap.empfaenger("telegram")) == {f"chat-{uid}"}
+        # Kurzform (parse_mode None) bleibt EINE Nachricht mit dem SMS-Text.
+        tg_sendungen = snap.sendungen("telegram")
+        normal = any(s["parse_mode"] == "HTML" for s in tg_sendungen)
+        assert len(tg_sendungen) == (1 + len(p["location_ids"]) if normal else 1)
         assert snap.empfaenger("email") == [f"{uid}@example.invalid"]
         laeufe.append((uid, snap))
     assert laeufe[0][0] != laeufe[1][0]
@@ -121,19 +127,19 @@ def zwei_nutzer(mit, p, *, lang: str = "de") -> list:
 
 
 def text(snap, kanal: str) -> str:
+    """Gesendeter Text; Telegram-Normalstil (ADR-0133, #3710) = alle
+    HTML-Nachrichten (Kopf + je Ort) als Klartext."""
+    if kanal == "telegram":
+        html = [s["body"] for s in snap.sendungen("telegram") if s["parse_mode"] == "HTML"]
+        if html:
+            return orte_telegram_text(html)
     return snap.sendungen(kanal)[-1]["body"]
 
 
 def wertezeilen(tg: str, ort: str = "Innsbruck") -> list[list[str]]:
-    """Werte-Zeilen (Zellen) eines Ortsblocks im Telegram."""
-    zeilen = tg.splitlines()
-    i = zeilen.index(ort)
-    block = []
-    for z in zeilen[i + 1:]:
-        if not z.startswith("   "):
-            break
-        block.append(z.strip())
-    return [z.split(" · ") for z in block if " · " in z]
+    """Wertzellen eines Ortes im Telegram (ADR-0133): ``[sichtbare (erste
+    sieben), aufklappbare weitere]`` -- je Zeile ein Wert."""
+    return werte_gruppen(ortsbloecke(tg)[ort])
 
 
 def _sms_ort(sms: str, name: str) -> str:
@@ -180,10 +186,10 @@ def _nie_eingestellt() -> dict:
 def test_bl4_nie_eingestellt_telegram_folgt_mail(mit, lang):
     for uid, snap in zwei_nutzer(mit, _nie_eingestellt(), lang=lang):
         zeilen = wertezeilen(text(snap, "telegram"))
-        assert len(zeilen) == 2, f"B-L4: erwartet zwei Wertezeilen (AC-24): {zeilen}"
+        assert len(zeilen) == 2, f"B-L4: erwartet sichtbare + aufklappbare Werte (AC-24): {zeilen}"
         erste = [_beschriftung(z, lang) for z in zeilen[0]]
         alle = erste + [_beschriftung(z, lang) for z in zeilen[1]]
-        # Zeile 1 = die ersten 7 Zeilen der Mail-Tabelle (alle haben Werte).
+        # Sichtbar = die ersten 7 Zeilen der Mail-Tabelle (alle haben Werte).
         assert erste == MAIL_FOLGE[lang][:7], f"B-L4 Telegram statt Mail-Folge: {erste}"
         # Sicherheitsrelevante Zeilen fehlen nicht mehr, Folge wie die Mail.
         bekannt = [b for b in alle if b in MAIL_FOLGE[lang]]
@@ -313,12 +319,12 @@ def test_bl3_einfach_folgt_ampel_grenzen(mit, ausblick):
     hoch = [_boeen_zelle(text(s, "telegram"))
             for _, s in zwei_nutzer(mit, _ampel_preset(100, 110, 120, ausblick=ausblick))]
     # Tageswert Boeen 19 km/h (Innsbruck): bei 5/10/15 rot -> Marke der
-    # Spitzenstunde wie im Trip-Telegram (``@h``): 25 km/h um 12 UTC = 14 Uhr
-    # Ortszeit; bei 100/110/120 gruen -> keine Marke.
+    # Spitzenstunde (ADR-0133: `` · 14 Uhr`` statt ``@14``): 25 km/h um 12 UTC
+    # = 14 Uhr Ortszeit; bei 100/110/120 gruen -> keine Marke.
     for zelle in niedrig:
-        assert zelle.endswith("@14"), f"B-L3: Ampel-Grenzen ohne Wirkung: {zelle}"
+        assert zelle.endswith(" · 14 Uhr"), f"B-L3: Ampel-Grenzen ohne Wirkung: {zelle}"
     for zelle in hoch:
-        assert "@" not in zelle, zelle
+        assert "@" not in zelle and not re.search(r" · \d+ Uhr", zelle), zelle
     assert niedrig[0] != hoch[0]
 
 

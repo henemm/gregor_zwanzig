@@ -12,6 +12,7 @@ byte-gleich.
 from __future__ import annotations
 
 import json
+import re
 
 import pytest
 from freezegun import freeze_time
@@ -106,7 +107,12 @@ def test_ac2_ortsvergleich_zwei_nutzer(rig, monkeypatch, stil):
         assert k["mail"]["lang"] == lang
         assert k["mail"]["plain"].startswith(t("vergleich.kopf.titel", lang) + "\n")
         if stil is None:
-            assert k["telegram"][0].startswith(t("vergleich.kopf.titel", lang) + " — Tirol")
+            # ADR-0133 (#3710): Kopf-Nachricht "<b>Tirol</b> · {Briefing} · {Datum}",
+            # darunter "N Orte"/"N locations" in der Sprache des Nutzers.
+            kopf = k["telegram"][0].split("\n")
+            assert kopf[0].startswith("<b>Tirol</b> · "), kopf
+            assert kopf[0].endswith(" · " + fmt_date_numeric(fx.TAG, lang)), kopf
+            assert re.match(r"\d+ " + ("locations?" if lang == "en" else "Orte?") + ": ", kopf[1]), kopf
     assert ergebnis["de"][0] == ergebnis["de"][1]
     assert ergebnis["en"][0]["sms"] == ergebnis["de"][0]["sms"]
     if stil == "kurzform":

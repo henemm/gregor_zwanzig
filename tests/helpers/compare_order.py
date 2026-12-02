@@ -175,18 +175,23 @@ def klartext_uebersicht_labels(text: str) -> list[str]:
     return labels
 
 
-def telegram_zellen(nachricht: str) -> list[str]:
-    """Die Metrik-Zellen des ERSTEN Ortsblocks einer Compare-Telegram-
-    Nachricht, in Render-Reihenfolge (ganze Zelle, nicht nur das Label —
-    mehrwortige Labels wie "Temp max" wuerden sonst abgeschnitten)."""
-    for raw in nachricht.splitlines():
-        if " · " not in raw and "keine Werte" not in raw:
-            continue
-        return [
-            zelle for zelle in raw.strip().split(" · ")
-            if zelle and zelle != "keine Werte"
-        ]
-    return []
+def telegram_zellen(nachricht: "list[str] | str") -> list[str]:
+    """Die sichtbaren Metrik-Zellen (erste Plaetze) des ERSTEN Ortes im
+    Orte-Telegram, in Render-Reihenfolge (ganze Zelle, nicht nur das Label —
+    mehrwortige Labels wie "Temp max" wuerden sonst abgeschnitten).
+
+    ADR-0133 (#3710): ``nachricht`` ist die Nachrichtenliste (Kopf + je Ort)
+    oder die Vorschau (Nachrichten mit Leerzeile verbunden); je Zeile ein Wert."""
+    from tests.helpers.orte_telegram_text import (
+        klartext, orte_telegram_text, ortsbloecke, werte_gruppen,
+    )
+
+    text = orte_telegram_text(nachricht) if isinstance(nachricht, list) else klartext(nachricht)
+    bloecke = ortsbloecke(text)
+    if not bloecke:
+        return []
+    gruppen = werte_gruppen(next(iter(bloecke.values())))
+    return gruppen[0] if gruppen else []
 
 
 def sms_tokens(nachricht: str) -> list[str]:

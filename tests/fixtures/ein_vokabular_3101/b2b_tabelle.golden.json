@@ -218,7 +218,7 @@
     },
     "telegram": {
      "ampel": null,
-     "example": "Böen sehr stark@16",
+     "example": "Böen sehr stark · 16 Uhr",
      "format": "simplified",
      "mark": null,
      "reason": null,

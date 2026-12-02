@@ -208,8 +208,13 @@ def test_ac4_telegram_vergleichszeile_nennt_luftfeuchte_wie_der_katalog():
     from tests.helpers.vergleichs_mail_fixture import build_result
 
     soll = f"{get_metric('humidity').label_de} Ø"
-    text = render_compare_telegram(build_result(), enabled_metrics=["humidity_avg"], lang="de")
-    zeilen = [z.strip() for z in text.splitlines() if z.strip().startswith(soll + " ")]
+    from tests.helpers.orte_telegram_text import ohne_ampelpunkt, orte_telegram_text
+
+    # ADR-0133 (#3710): Nachrichtenliste; ein Wert je Zeile (Ampelpunkt davor entfernt).
+    text = orte_telegram_text(
+        render_compare_telegram(build_result(), enabled_metrics=["humidity_avg"], lang="de"))
+    zeilen = [ohne_ampelpunkt(z.strip()) for z in text.splitlines()
+              if ohne_ampelpunkt(z.strip()).startswith(soll + " ")]
     assert zeilen, f"keine Telegram-Zeile beginnt mit „{soll}“:\n{text}"
     assert "Luftfeuchtigkeit" not in text
 

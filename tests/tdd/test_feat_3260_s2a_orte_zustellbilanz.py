@@ -305,7 +305,8 @@ def test_ac4_zwei_nutzer_mailausfall_bei_a_laesst_b_unberuehrt_und_bleibt_bei_a(
     _zeitplan_versand(b, pid_b)
 
     assert aus.mit.empfaenger("email") == [_mail_to(b)], _kurz(aus.mit)
-    assert sorted(aus.mit.empfaenger("telegram")) == sorted([f"chat-{a}", f"chat-{b}"]), (
+    # ADR-0133 (#3710): je Nutzer Kopf + je Ort (2) eine Nachricht an SEINEN Chat.
+    assert sorted(aus.mit.empfaenger("telegram")) == sorted([f"chat-{a}"] * 3 + [f"chat-{b}"] * 3), (
         f"AC-4: Telegram von A wurde nicht zugestellt, weil die Mail-Ausnahme den "
         f"Versand abbrach ({fehler_a}); Mitschrift: {_kurz(aus.mit)}"
     )
@@ -443,7 +444,8 @@ def test_ac8_teilerfolg_raeumt_alten_und_hinterlaesst_mail_only_vermerk(aus):
     except RuntimeError as exc:
         fehler = exc
 
-    assert aus.mit.empfaenger("telegram") == [f"chat-{uid}"], (
+    # ADR-0133 (#3710): Kopf + je Ort (2) eine Nachricht, alle an DIESEN Nutzer.
+    assert aus.mit.empfaenger("telegram") == [f"chat-{uid}"] * 3, (
         f"AC-8: Telegram nicht zugestellt, Mail-Ausnahme brach ab ({fehler}): {_kurz(aus.mit)}"
     )
     vermerke = _vermerke(uid, pid)

@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import dataclasses
 import re
+from collections import Counter
 from datetime import datetime, timezone
 
 import pytest
@@ -147,9 +148,12 @@ def test_ac3_ortsnachricht_warnung_und_werte_je_zeile():
     assert re.search(r"12\D.*20", klartext(wz)), f"Zeitraum 12-20 Uhr (Ortszeit) fehlt: {wz!r}"
 
     # Werte: je Label genau eine sichtbare Zeile, in Listenfolge, nach der Warnung.
+    # Die Warnzeile selbst ("<b>Gewitter</b>") zaehlt nicht als Wertzeile: der
+    # Warnname ist hier wortgleich mit dem Zeilennamen "Gewitter".
+    werte = lienz.replace(wz + "\n", "", 1)
     positionen = []
     for label in LABELS_DE:
-        zeile = zeile_mit(lienz, label)
+        zeile = zeile_mit(werte, label)
         andere = [l for l in LABELS_DE if l != label and wort(l).search(klartext(zeile))]
         assert not andere, f"Zeile {zeile!r} traegt mehrere Werte {[label] + andere}"
         positionen.append(zeilen.index(zeile))
@@ -249,6 +253,31 @@ def test_ac6_acht_orte_neun_nachrichten_wertemenge_gleich():
         ist = ohne_stunde(klartext(msg))
         fehlend = [z for z in erwartete_zellen(loc, roh) if z not in ist]
         assert not fehlend, f"{ort}: Werte fehlen gegenueber bisherigem Format: {fehlend}"
+        # Gleichheit statt Teilmenge (Adversary F003): keine zusaetzlichen und
+        # keine doppelten Wertzeilen gegenueber dem bisherigen Format.
+        assert Counter(_wertzeilen(msg)) == Counter(erwartete_zellen(loc, roh)), (
+            f"{ort}: Wertemenge weicht ab:\n{_wertzeilen(msg)}\n!=\n{erwartete_zellen(loc, roh)}")
+
+
+def _wertzeilen(msg: str, lang: str = "de") -> list[str]:
+    """Alle Wertzeilen einer Ortsnachricht (sichtbar + aufklappbar) als Klartext,
+    ohne Ortskopf, ohne Zwischenueberschrift "Weitere Werte", ohne Ausblick,
+    Ampelpunkt und Stundenmarke entfernt."""
+    from i18n import t
+
+    weitere = t("vergleich.telegram.weitere_werte", lang)
+    ausblick = t("telegram.kopf.ausblick", lang)
+    zeilen = []
+    for z in klartext(msg).split("\n")[1:]:
+        if z == ausblick:
+            break
+        if z == weitere:
+            continue
+        for punkt in ALLE_PUNKTE:
+            if z.startswith(punkt + " "):
+                z = z[len(punkt) + 1:]
+        zeilen.append(ohne_stunde(z))
+    return zeilen
 
 
 # ═══════════════════════════ AC-7 (Renderer-Teil) ════════════════════════════
@@ -267,6 +296,25 @@ def test_ac7_sonderzeichen_escaped_html_gueltig():
     for msg in msgs:
         assert html_fehler(msg) == [], f"{html_fehler(msg)}\n{msg}"
     assert "Alm <Nord> & Süd" in klartext(msgs[1])
+
+
+def test_ac7_fehlertext_eines_ortes_escaped_html_gueltig():
+    """AC-7 (Adversary F001): Given ein Ort, dessen Abruf mit einem Fehlertext
+    voller HTML-Sonderzeichen scheitert / When seine Nachricht erzeugt wird /
+    Then ist das HTML gueltig, der Fehlertext steht escaped darin und bleibt
+    fuer den Nutzer lesbar."""
+    fehler = "<Response [500]> & timeout"
+    result = result_mit_orten(["Innsbruck", "Lienz"])
+    orte = list(result.locations)
+    orte[0] = dataclasses.replace(orte[0], error=fehler)
+    msgs = nachrichten(preset(ZEHN), result=dataclasses.replace(result, locations=orte))
+
+    assert len(msgs) == 3, f"Kopf + 2 Orte erwartet, waren {len(msgs)}"
+    ort = msgs[1]
+    assert ort.split("\n")[0] == "<b>📍 Innsbruck</b>", ort
+    assert "&lt;Response [500]&gt; &amp; timeout" in ort, f"Fehlertext nicht escaped:\n{ort}"
+    assert html_fehler(ort) == [], f"{html_fehler(ort)}\n{ort}"
+    assert fehler in klartext(ort), "Fehlertext fuer den Nutzer lesbar"
 
 
 # ═══════════════════════════ AC-10 ═══════════════════════════════════════════

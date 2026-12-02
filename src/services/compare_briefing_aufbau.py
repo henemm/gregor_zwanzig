@@ -240,18 +240,18 @@ def compare_premium_sms_rendern(kontext: dict, sms: str) -> str:
     return sms if len(sms) <= grenze else _orte_sms_rendern(kontext, grenze)
 
 
-def compare_kanaltexte_rendern(kontext: dict, *, lang: Lang = "de") -> tuple[str, str]:
-    """(SMS-Text, Telegram-Text). Telegram-Stil "kurzform" = derselbe Text wie
-    die SMS (Issue #2422 S5, AC-28), sonst der Telegram-Renderer. Die SMS hat
-    160 Zeichen wie die Trip-SMS (#3172); die Premium-SMS liefert
-    ``compare_premium_sms_rendern``."""
+def compare_kanaltexte_rendern(kontext: dict, *, lang: Lang = "de") -> tuple[str, list[str]]:
+    """(SMS-Text, Telegram-Nachrichten). Telegram-Stil "kurzform" = EINE
+    Nachricht mit dem Text der SMS (Issue #2422 S5, AC-28), sonst Kopf-Nachricht
+    + je Ort eine Nachricht (ADR-0133, #3710). Die SMS hat 160 Zeichen wie die
+    Trip-SMS (#3172); die Premium-SMS liefert ``compare_premium_sms_rendern``."""
     from output.renderers.comparison import ORTE_SMS_MAX_ZEICHEN, render_compare_telegram
     from services.compare_alert_channels import effective_compare_telegram_style
 
     opts, result, preset = kontext["opts"], kontext["result"], kontext["preset"]
     sms = _orte_sms_rendern(kontext, ORTE_SMS_MAX_ZEICHEN)
     if effective_compare_telegram_style(preset) == "kurzform":
-        return sms, sms
+        return sms, [sms]
     telegram = render_compare_telegram(
         result,
         enabled_metrics=opts.enabled_metrics_by_channel["telegram"],
@@ -266,7 +266,11 @@ def compare_kanaltexte_rendern(kontext: dict, *, lang: Lang = "de") -> tuple[str
         outlook_metric_formats=opts.outlook_metric_formats,
         preset=preset,
         vortag=kontext.get("vortag") or {},  # Issue #3342
-        report_type=kontext.get("report_type") or "evening",  # Issue #3342
+        # Issue #3710: Briefing-Art im Kopf; #3342: Slot der Vortag-Zeile. Die
+        # Vorschau kennt keinen Slot und zeigt beides wie der Versand am Ortstag
+        # (Versatz 0 = Morgen, ``_compare_slot``; wie die Trip-Vorschau) --
+        # Vorschau == Versand (#2983).
+        report_type=opts.report_type or "morning",
     )
     return sms, telegram
 

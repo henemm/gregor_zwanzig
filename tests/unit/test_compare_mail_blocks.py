@@ -400,11 +400,13 @@ def test_telegram_and_sms_output_unchanged_by_summary_block_removal():
     telegram = render_compare_telegram(result, enabled_metrics=enabled, preset_name="Test-Preset")
     sms = render_compare_sms(result, enabled_metrics=enabled)
 
-    recorded_telegram = (
-        "ORTE — Test-Preset\nDatum: 08.07.2026\n\n"  # #3122 B5
-        "Andermatt\n   Temp max 16°C · Regen 3.0 mm\n"
-        "Zermatt\n   Temp max 16°C · Regen 3.0 mm"
-    )
+    # ADR-0133 (#3710): Kopf-Nachricht + je Ort eine HTML-Nachricht, ein Wert je
+    # Zeile (ohne Preset keine Ampel, also weder Punkt noch Fettdruck).
+    recorded_telegram = [
+        "<b>Test-Preset</b> · Briefing · 08.07.2026\n2 Orte: Andermatt, Zermatt",
+        "<b>📍 Andermatt</b>\nTemp max 16°C\nRegen 3.0 mm",
+        "<b>📍 Zermatt</b>\nTemp max 16°C\nRegen 3.0 mm",
+    ]
     # #3172 (ADR-0125, PO 2026-11-19): Token-Zeile der Trip-SMS, Orte als O1/O2
     # ohne Kopf und Namen; Regen ab Gelb mit Stunde.
     recorded_sms = (
@@ -422,7 +424,7 @@ def test_telegram_and_sms_output_unchanged_by_summary_block_removal():
     )
     for name in ("Andermatt", "Zermatt"):
         pattern = _SUMMARY_SENTENCE_RE.format(name=re.escape(name))
-        assert not re.search(pattern, telegram)
+        assert not re.search(pattern, "\n\n".join(telegram))
         assert not re.search(pattern, sms)
 
 

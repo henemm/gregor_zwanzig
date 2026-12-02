@@ -426,3 +426,39 @@ def test_ac13_vorschau_nachrichten_mit_leerzeile(umgebung):
         f"Baustein liefert Kopf + 3 Orte als Liste, war {type(msgs).__name__}")
     assert isinstance(vorschau["telegram"], str)
     assert vorschau["telegram"] == "\n\n".join(msgs), "Vorschau = Nachrichten mit Leerzeile"
+
+
+# ═══════════════════════════ Fehlkonfiguration (Adversary F002) ═════════════
+
+
+def test_fehlkonfiguration_telegram_wird_durchgereicht_nicht_als_gesendet(umgebung):
+    """Interlock #1288/#1290 (Spec: Versandschleife wie ``send_trip_report``):
+    Given ein Telegram-Sender im Test-Modus OHNE Test-Bot-Token (echte
+    Konfiguration, der echte Token-Guard wirft ``OutputConfigError``) / When
+    die Orte-Nachrichtenliste versendet wird / Then verschwindet die permanente
+    Fehlkonfiguration nicht im Fail-Soft-Netz: ``send_compare_report`` reicht
+    ``OutputConfigError`` durch, Telegram gilt nicht als gesendet, und keine
+    Nachricht erreicht den Server."""
+    from output.channels.base import ChannelBlockedError, OutputConfigError
+    from services.notification_service import NotificationService
+
+    fake = umgebung["fake"]
+    # Test-Chat vorhanden (Empfaenger aufloesbar), Test-Bot-Token fehlt -> der
+    # Token-Guard (#1363) meldet eine permanente Fehlkonfiguration.
+    settings = _settings(umgebung["tmp"]).model_copy(
+        update={"is_test_mode": True, "telegram_test_chat_id": "777"})
+    assert settings.can_send_telegram() and not settings.telegram_test_bot_token, "Vorbedingung"
+    _nutzer(NUTZER_A, ORTE_A)
+    nachrichten = ["<b>Tiroler Orte</b> · Briefing · 29.10.2026\n3 Orte: A, B",
+                   "<b>📍 A</b>\nWind 10 km/h", "<b>📍 B</b>\nWind 12 km/h"]
+
+    ergebnis = None
+    with pytest.raises(OutputConfigError, match="Test-Bot-Token") as info:
+        ergebnis = NotificationService(settings, NUTZER_A, lang="de").send_compare_report(
+            subject="Tiroler Orte", html_body="<p>x</p>", text_body="x",
+            telegram_text=nachrichten, sms_text="O1 W10", recipients=[],
+            effective_channels={"telegram"},
+        )
+    assert not isinstance(info.value, ChannelBlockedError), "echte Fehlkonfiguration, keine Sperre"
+    assert ergebnis is None, f"Fehlkonfiguration darf nicht als Ergebnis enden: {ergebnis!r}"
+    assert fake.sent == [], f"bei Fehlkonfiguration darf nichts rausgehen: {fake.sent!r}"

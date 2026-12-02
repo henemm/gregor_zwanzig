@@ -25,6 +25,8 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from app.loader import get_data_dir
+from tests.helpers.orte_telegram_text import orte_telegram_text, werte_gruppen
+from tests.helpers.orte_telegram_text import ortsbloecke as _ortsbloecke
 from tests.helpers.transport_mitschrift import aufzeichner_installieren
 from tests.tdd._compare_kette_fixtures import (
     TARGET_DATE, _WERTE, _dp, briefing_senden, fixture_dict, nutzer_anlegen,
@@ -140,36 +142,37 @@ def zwei_nutzer(mit, p, *, lang: str = "de") -> list:
         mit.leeren()
         for k in ("telegram", "sms", "premium_sms"):
             assert snap.sendungen(k), f"Vorbedingung: keine {k}-Sendung fuer {uid}"
-        assert snap.empfaenger("telegram") == [f"chat-{uid}"]
+        # ADR-0133 (#3710): Kopf + je Ort eine Nachricht, alle an DIESEN Nutzer.
+        assert set(snap.empfaenger("telegram")) == {f"chat-{uid}"}
+        # Kurzform (parse_mode None) bleibt EINE Nachricht mit dem SMS-Text.
+        tg_sendungen = snap.sendungen("telegram")
+        normal = any(s["parse_mode"] == "HTML" for s in tg_sendungen)
+        assert len(tg_sendungen) == (1 + len(p["location_ids"]) if normal else 1)
         laeufe.append((uid, snap))
     assert laeufe[0][0] != laeufe[1][0]
     return laeufe
 
 
 def text(snap, kanal: str) -> str:
+    """Gesendeter Text eines Kanals. Telegram im Normalstil (ADR-0133, #3710):
+    alle HTML-Nachrichten (Kopf + je Ort) als Klartext, wie der Nutzer sie liest."""
+    if kanal == "telegram":
+        html = [s["body"] for s in snap.sendungen("telegram") if s["parse_mode"] == "HTML"]
+        if html:
+            return orte_telegram_text(html)
     return snap.sendungen(kanal)[-1]["body"]
 
 
 def ortsbloecke(tg: str) -> dict[str, list[str]]:
-    """Telegram-Text -> {Ortsname: eingerueckte Zeilen des Ortsblocks}."""
-    bloecke: dict[str, list[str]] = {}
-    aktuell = None
-    for zeile in tg.splitlines():
-        if zeile in ("Innsbruck", "Bozen"):
-            aktuell = bloecke.setdefault(zeile, [])
-        elif aktuell is not None and zeile.startswith("   "):
-            aktuell.append(zeile.strip())
-    return bloecke
+    """Telegram-Klartext -> {Ortsname: Zeilen der Ort-Nachricht} (ADR-0133)."""
+    return _ortsbloecke(tg)
 
 
 def wertezeilen(block: list[str]) -> list[list[str]]:
-    """Zellen der Werte-Zeilen eines Ortsblocks (Zeilen mit ' · '), nur der
-    Telegram-Liste: der 3-Tages-Ausblick (ab Kopf "3-Tages-Ausblick"/"3-day outlook", B-K7)
-    gehoert nicht dazu."""
-    for kopf in ("3-Tages-Ausblick", "3-day outlook"):
-        if kopf in block:
-            block = block[:block.index(kopf)]
-    return [z.split(" · ") for z in block if " · " in z]
+    """Wertzellen eines Ortsblocks, nur der Telegram-Liste (ohne Ausblick, B-K7):
+    ``[sichtbare Zellen, aufklappbare weitere Zellen]`` (ADR-0133: je Zeile ein
+    Wert; vorher Zeile 1/Zeile 2 mit ' · ')."""
+    return werte_gruppen(block)
 
 
 # ---------------------------------------------------------------------------
@@ -405,6 +408,7 @@ def test_k7_ausblick_im_orte_telegram_renderer(mit, lang):
                 outlook_enabled=opts.outlook_enabled, outlook_metrics=opts.outlook_metrics,
                 outlook_metric_formats=opts.outlook_metric_formats, preset=gespeichert,
             )
+            tg = orte_telegram_text(tg)  # ADR-0133: Nachrichtenliste als Klartext
             if soll:
                 _pruefe_ausblick(tg, lang)
             else:
@@ -483,7 +487,7 @@ def _wie_telegram_anzeigt(sendung: dict) -> str:
     if sendung["parse_mode"] is None:
         return body
     assert sendung["parse_mode"] == "HTML", sendung["parse_mode"]
-    ohne_tags = re.sub(r"</?(b|i|u|s|code|pre|a)(\s[^>]*)?>", "", body)
+    ohne_tags = re.sub(r"</?(b|i|u|s|code|pre|a|blockquote)(\s[^>]*)?>", "", body)
     assert "<" not in ohne_tags and not re.search(r"&(?!(amp|lt|gt|quot|#\d+);)", ohne_tags), (
         f"ungueltiges Telegram-HTML (API: 400):\n{body}")
     return _html.unescape(ohne_tags)
@@ -511,12 +515,17 @@ def test_orte_telegram_warnung_ohne_rohe_tags(mit, lang):
         preset_ablegen(uid, copy.deepcopy(p))
         mit.leeren()
         briefing_senden(uid, p["id"], settings_fuer(uid))
-        assert mit.empfaenger("telegram") == [f"chat-{uid}"]
-        sicht = _wie_telegram_anzeigt(mit.sendungen("telegram")[-1])
+        # ADR-0133 (#3710): Kopf + je Ort eine HTML-Nachricht, alle an DIESEN Nutzer.
+        assert set(mit.empfaenger("telegram")) == {f"chat-{uid}"}
+        assert len(mit.sendungen("telegram")) == 1 + len(p["location_ids"])
+        sicht = "\n\n".join(_wie_telegram_anzeigt(s) for s in mit.sendungen("telegram"))
         for name in SONDERNAMEN.values():
-            assert name in sicht.splitlines(), f"Ortsname nicht wortgetreu:\n{sicht}"
-        warnkopf = [z for z in sicht.splitlines() if z.strip().startswith("Bozen <Süd> & Co · ")]
-        assert warnkopf, f"Warnkopf des Ortes fehlt:\n{sicht}"
+            assert f"📍 {name}" in sicht.splitlines(), f"Ortsname nicht wortgetreu:\n{sicht}"
+        # Warnung steht in der Nachricht ihres Ortes (Ampelpunkt + Name + Zeitraum).
+        bozen = sicht.split("📍 Bozen <Süd> & Co", 1)[1].split("📍 ", 1)[0]
+        warnkopf = [z for z in bozen.splitlines() if z.startswith(("🟡 ", "🟠 ", "🔴 "))
+                    and re.search(r"\d{1,2}[:.]\d{2}|\d{1,2} Uhr", z)]
+        assert warnkopf, f"Warnzeile des Ortes fehlt:\n{sicht}"
         assert "<b>" not in sicht.replace("Inns<b>ruck", ""), f"rohe Tags beim Nutzer:\n{sicht}"
         assert "</b>" not in sicht, f"rohe Tags beim Nutzer:\n{sicht}"
         assert "&amp;" not in sicht and "&lt;" not in sicht, f"rohe Entities:\n{sicht}"

@@ -102,9 +102,10 @@ def test_telegram_render_has_no_time_window_line(time_window):
     RED vor Fix: der Kopf traegt f"Zeitfenster: {..:02d}:00 - {..:02d}:00"."""
     from output.renderers.comparison import render_compare_telegram
 
-    text = render_compare_telegram(_result(time_window), preset_name="Urlaubsorte")
+    # ADR-0133 (#3710): Kopf + je Ort eine Nachricht -- alle geprueft.
+    text = "\n\n".join(render_compare_telegram(_result(time_window), preset_name="Urlaubsorte"))
 
-    assert "Innsbruck" in text, "Fixture trifft nicht — der Ort muss gerendert sein"
+    assert "📍 Innsbruck" in text, "Fixture trifft nicht — der Ort muss gerendert sein"
     _assert_no_time_window(text, "Telegram")
 
 

@@ -52,19 +52,21 @@ kontextneutral (``--kontext``).
 ``--kontext``: ``auto`` (Standard), ``trip`` = ``route`` (Trip), ``orte`` =
 ``vergleich`` (Orts-Vergleich). Die Namen beider Teilschritte gelten gleichwertig.
 
-Telegram, Orts-Vergleich (#3574, S4 von Epic #3090)::
+Telegram, Orte (#3574, S4 von Epic #3090; Format seit #3710 / ADR-0133)::
 
     kanal_validator.py --kanal telegram --kontext orte|vergleich|auto --konfig PFAD
                        (--text-datei PFAD | --mitschrift PFAD [--user-id U] [--seit ISO])
                        --lang de|en [--orte PFAD] [--briefing morning|evening] [--log-dir DIR]
 
-``--konfig`` = rohes Orte-Preset (bzw. Huelle ``{"preset": ..., "orte": {...}}``);
-die EINE Nachricht (``--text-datei``; Mitschrift: der juengste Telegram-Eintrag des
-Nutzers) wird von ``_telegram_pruefung_orte`` gegen ``telegram_orte_soll`` geprueft
-(Kopf, Plaetze 1-7 in Zeile 1 und ab Platz 8 in Zeile 2, Folge, Roh/Einfach, Ausblick,
-Sprache). Kurzstil (``display_config.telegram_style == "kurzform"``): der Text ist die
-Orte-SMS, unuebersetzt. ``--kontext orte|vergleich`` mit einer Trip-Konfiguration
-ist ein Ladefehler (Exit 2).
+``--konfig`` = rohes Orte-Preset (bzw. Huelle ``{"preset": ..., "orte": {...}}``).
+Normalstil: EINE Zustellung = Kopf-Nachricht + je Ort eine Nachricht (Mitschrift: alle
+Telegram-Eintraege des Nutzers ab ``--seit`` in Zeitfolge; ``--text-datei``: Nachrichten
+getrennt durch eine Zeile ``---``), geprueft von ``_telegram_pruefung_orte`` gegen
+``telegram_orte_soll`` (Kopf, Ortsmenge und -folge, je Ort Plaetze 1-7 sichtbar und ab
+Platz 8 aufklappbar, Folge, Roh/Einfach, Hinweise, Ausblick, HTML, Sprache). Kurzstil
+(``display_config.telegram_style == "kurzform"``): EINE Nachricht (juengster Eintrag bzw.
+der Text) ist die Orte-SMS, unuebersetzt. ``--kontext orte|vergleich`` mit einer
+Trip-Konfiguration ist ein Ladefehler (Exit 2).
 
 Exit 0 bestanden, 1 Verstoss, 2 Lade- oder Argumentfehler. Jeder Lauf
 schreibt ``*_kanal_validation.yaml`` ueber ``_validator_log``.
@@ -722,7 +724,8 @@ def _telegram_texte(args, kurzform: bool) -> list[str]:
 
 
 def pruefe_telegram_orte(args, daten: dict) -> tuple[list[str], str]:
-    """Orts-Vergleich (#3574): die eine Nachricht gegen das Soll aus dem rohen Preset."""
+    """Orte (#3574, #3710): die Zustellung (Kopf + je Ort eine Nachricht; Kurzstil die
+    eine SMS-Nachricht) gegen das Soll aus dem rohen Preset."""
     import _soll_aus_konfiguration as soll_modul
 
     try:
@@ -734,16 +737,17 @@ def pruefe_telegram_orte(args, daten: dict) -> tuple[list[str], str]:
     if not kurzform and not args.lang:
         raise Ladefehler("--lang de|en fehlt: der ausfuehrliche Telegram-Stil wird gegen die "
                          "Konto-Sprache geprueft")
-    # Das Orte-Briefing ist in beiden Stilen EINE Nachricht (juengster Eintrag bzw. der Text).
-    text = _telegram_texte(args, True)[0]
-    if not text.strip():
+    # Kurzstil: EINE Nachricht (juengster Eintrag bzw. der Text). Normalstil (ADR-0133):
+    # alle Eintraege ab --seit bzw. die durch '---' getrennten Nachrichten = eine Zustellung.
+    texte = _telegram_texte(args, kurzform)
+    if not any(x.strip() for x in texte):
         raise Ladefehler("leerer Text -- nichts zu pruefen")
     if kurzform:
-        return _telegram_pruefung_orte.pruefe_kurzstil_orte(text, GRENZEN["sms"]), text
-    fehler, hinweise = _telegram_pruefung_orte.pruefe_telegram_orte(text, soll, args.lang, args.briefing)
+        return _telegram_pruefung_orte.pruefe_kurzstil_orte(texte[0], GRENZEN["sms"]), texte[0]
+    fehler, hinweise = _telegram_pruefung_orte.pruefe_telegram_orte(texte, soll, args.lang, args.briefing)
     for h in hinweise:
         print(f"HINWEIS: {h}")
-    return fehler, text
+    return fehler, _telegram_pruefung.BUBBLE_TRENNER.join(texte)
 
 
 def pruefe_telegram_kanal(args, daten: dict) -> tuple[list[str], str]:

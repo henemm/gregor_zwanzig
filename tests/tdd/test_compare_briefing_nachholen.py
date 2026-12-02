@@ -330,7 +330,8 @@ def test_ac2_kein_kanal_erreichbar_im_zeitplan_hinterlaesst_denselben_vermerk(au
 
     _lauf(uid, _utc(D, 7))
 
-    assert aus.versuche["telegram"] == 1, "Vorbedingung: Telegram-Ausgang betreten"
+    # ADR-0133 (#3710): Kopf + 2 Orte (Fixture "basis") + Hinweis "unvollstaendig".
+    assert aus.versuche["telegram"] == 4, "Vorbedingung: Telegram-Ausgang betreten"
     assert aus.mit.kanaele == [], f"Vorbedingung: nichts zugestellt: {aus.mit!r}"
     assert _schluessel(uid) == {(pid, "morning", D.isoformat(), 7)}, (
         "AC-2: 'kein Kanal erreichbar' muss denselben Vermerk wie eine Ausnahme "
@@ -451,7 +452,8 @@ def test_ac3_handversand_und_befehl_hinterlassen_bei_keiner_fehlerform_einen_ver
             all_locations_cache=alle_orte(uid2), target_date=D, tage_ab_ortstag=0,
             on_demand=True,
         )
-    assert aus.versuche["telegram"] == 1, "Vorbedingung: Telegram-Ausgang betreten"
+    # ADR-0133 (#3710): Kopf + 2 Orte (Fixture "basis") + Hinweis "unvollstaendig".
+    assert aus.versuche["telegram"] == 4, "Vorbedingung: Telegram-Ausgang betreten"
     assert _ablage(uid2) == [], f"AC-3: On-Demand ohne Zustellung ohne Vermerk: {_ablage(uid2)!r}"
 
     # (3) Handversand-Endpunkt (#2280)
@@ -589,10 +591,12 @@ def test_ac5_vermerk_wird_spaeter_am_zieltag_mit_hinweis_in_mail_und_telegram_na
     erster_ort = min(ort_stellen)
     assert treffer.start() < erster_ort, "AC-5: der HTML-Hinweis steht nicht vor dem Inhalt"
     telegram = aus.mit.sendungen("telegram")
-    assert len(telegram) == 1, f"AC-5: genau eine Telegram-Nachricht erwartet: {aus.mit!r}"
+    # ADR-0133 (#3710): Kopf + je Ort eine Nachricht; der Hinweis steht nur im Kopf.
+    assert len(telegram) == 3, f"AC-5: Kopf + 2 Ort-Nachrichten erwartet: {aus.mit!r}"
     assert _HINWEIS_RE.match(telegram[0]["body"] or ""), (
         f"AC-5: Telegram beginnt nicht mit dem Hinweis: {telegram[0]['body'][:200]!r}"
     )
+    assert not any(_HINWEIS_RE.search(t["body"] or "") for t in telegram[1:]), telegram
     assert _vergleich_vermerke(uid) == [], f"Nach Zustellung kein Vermerk mehr: {_ablage(uid)!r}"
 
 

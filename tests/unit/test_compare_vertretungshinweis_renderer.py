@@ -101,8 +101,20 @@ def _text_mail(result, **kw) -> str:
 
 
 def _telegram(result, **kw) -> str:
+    """Orte-Telegram (ADR-0133, #3710: Kopf + je Ort eine Nachricht) als
+    Klartext, jede Zeile einer Ort-Nachricht mit ihrem Ortsnamen gelesen
+    ("Seefeld: <Hinweis>") -- die Zugehoerigkeit zum Ort ergibt sich aus der
+    Nachricht, in der die Zeile steht (Mail: vorangestellter Ortsname)."""
     from output.renderers.comparison import render_compare_telegram
-    return render_compare_telegram(result, **kw)
+    from tests.helpers.orte_telegram_text import klartext
+
+    nachrichten = render_compare_telegram(result, **kw)
+    aus = [klartext(nachrichten[0])]
+    for n in nachrichten[1:]:
+        zeilen = klartext(n).split("\n")
+        name = zeilen[0].removeprefix("📍 ")
+        aus += [zeilen[0]] + [f"{name}: {z}" for z in zeilen[1:]]
+    return "\n".join(aus)
 
 
 def _alle_ausgaben(result, **kw) -> dict:

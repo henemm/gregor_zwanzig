@@ -1,10 +1,10 @@
 ---
 entity_id: telegram_format
 type: reference
-version: "1.17"
+version: "1.19"
 status: active
 created: 2026-10-21
-updated: 2026-11-30
+updated: 2026-12-02
 tags: [telegram, channel, renderer, inbound, reference]
 ---
 
@@ -37,7 +37,7 @@ Der Stil wird je Trip/Vergleich über `report_config.telegram_style` gewählt: `
 | Variante | `rich` | `kurzform` |
 |---|---|---|
 | **Trip-Briefing** | **Multi-Bubble** (ADR-0014): Folge einzelner `sendMessage`-Aufrufe, `parse_mode="HTML"`. Reihenfolge: Kopf → ggf. „amtliche Warnungen nicht abrufbar“ → ggf. Starkregen-Kurzfristhinweis → ggf. amtliche Warnungen → Kurzübersicht (alle konfigurierten Metriken) → je Segment/Ziel eine `<pre>`-Tabelle → optional Ausblick → Aktionen-Bubble mit Inline-Keyboard (nur letzte Bubble trägt `reply_markup`). Scheitern Bubbles, folgt ein Hinweis „unvollständig“ | **eine** Nachricht mit dem SMS-Text (`report.sms_text`), `parse_mode=None`, keine Bubbles/Knöpfe |
-| **Ortsvergleich-Briefing** | **eine** Nachricht aus `render_compare_telegram()` (kein Score/Rang, ≤ 4096 Zeichen), `parse_mode=None`: alle Zeilen der Telegram-Liste je Ort (Plätze 1–7 in Zeile 1, ab Platz 8 in Zeile 2, kein Kappungshinweis), danach je Ort der 3-Tages-Ausblick (Kopf „3-Tages-Ausblick“ / EN „3-day outlook“ seit #3155, Form wie Trip-Telegram; Schalter aus/leere Ausblick-Liste → entfällt). Amtliche Warnung je Ort als Klartext (keine HTML-Tags, Ortsnamen wortgetreu, #3047). Ohne gespeicherte Grundauswahl („nie eingestellt“) dieselben Zeilen in derselben Folge wie die Vergleichstabelle der Mail, Zeilen ohne Wert entfallen ohne Zähler (B-L4). Mit gespeicherter Auswahl entfällt eine gewählte Zeile ohne Wert an einem Ort nur mit dem Hinweis „… +N gewählte Wettergrößen ohne Wert an diesem Ort“ (Katalog `allgemein.hinweis.gewaehlt_ohne_wert`; geprüft durch `_telegram_pruefung_orte.py`, #3574). Warndienst nicht erreichbar: Hinweiszeile „⚠️ Amtliche Warnungen aktuell nicht abrufbar …“ in Nutzersprache nach dem Kopf, vor den Orten (B-L2) | SMS-Vergleichstext (`render_compare_sms`), eine Nachricht, `parse_mode=None` (`scheduler_dispatch_service.py:697`) |
+| **Orte-Briefing** (ADR-0133, #3710) | **Kopf-Nachricht + je Ort eine Nachricht** aus `render_compare_telegram()` (`list[str]`), je Nachricht `parse_mode="HTML"`, in Abo-Reihenfolge; Tastatur nur an der letzten, Hinweis „unvollständig“ bei Teilfehler. Kopf: `<b>{Abo}</b> · {Briefing-Art} · {Datum}`, ggf. „⚠️ Amtliche Warnungen aktuell nicht abrufbar …“ (B-L2), Zeile „N Orte: a, b, c“ (`vergleich.telegram.orte_zeile`), Nachhol-Hinweis nur hier; kein Wort „Vergleich“. Ort (Steckbrief): `<b>📍 {Name}</b>`, je amtliche Warnung eine Zeile `{Ampelpunkt} <b>{Name}</b> · {Zeitraum}`, die ersten sieben Werte der Telegram-Liste je eine Zeile „Label Wert“ (Ampelpunkt + Fett nur ab gelb, Ampel wie Mail-Übersicht; Stunde „· 14 Uhr“ / „· 14:00“ statt `@14`); Rest in **einem** `<blockquote expandable>`: „Weitere Werte“, „ohne Wert: …“ (nur mit gespeicherter Auswahl, B-L4), 3-Tages-Ausblick (Kopf + `<pre>`-Tabelle; Schalter aus/leere Liste → entfällt), Quelle der Warnung, Ersatzquellen-Hinweis. Kein Kürzen über alle Orte; Bausteine `telegram_blocks.py` | SMS-Text der Orte (`render_compare_sms`), eine Nachricht, `parse_mode=None` |
 | **Änderungs-/Radar-Alarm** | eine Nachricht aus `alert/render.py::render_telegram()` (fette Kopfzeile, dieselben Sätze wie die E-Mail, #2020), `parse_mode="HTML"`; Ortsvergleich ggf. je Ort aufgefächert | **eine** gemeinsame Nachricht mit dem SMS-Alarmtext, Vorrang vor dem Fan-out je Ort (#1467 K-6) |
 | **Nacht-Gewitter-Warnung** (Etappe mit `night_watch`, #16, ADR-0133) | wie Änderungs-Alarm: Kopf „{Gewitter} nachts: {Stufe}“, Zeile „nachts ab HH:MM“ (Katalog `alarm.abweichung.h1_nacht` / `nachts_ab`), `parse_mode="HTML"`; Stand ohne Vergleichshinweis | SMS-Alarmtext (Kurzform), derselbe Text wie SMS (`sms_format.md` §3.4j) |
 | **Amtliche Warnung** | reiche Warnvorlage `render_official_alert_telegram` (+ Entwarnung), `parse_mode="HTML"`, ohne Betreffzeile | SMS-Text, `parse_mode=None` |
@@ -62,7 +62,7 @@ Der Stil wird je Trip/Vergleich über `report_config.telegram_style` gewählt: `
 
 **Roh/Einfach je Zeile im Trip-Briefing (`rich`, #3063 Punkt 2, #3047 Runde 7 AC-22):** Kurzübersicht und Segment-Tabellen formatieren jede Zeile der Telegram-Liste nach ihrer Roh/Einfach-Wahl, mit derselben Regel wie die Mail (`build_format_modes` der Telegram-Liste an `fmt_val`). Beispiel Windrichtung: Roh `WD 250°`, Einfach `WD W` (Einfach und mit Wind gewählt: in der Windzeile `W 20 W`). Bewölkung: Roh `CT 70`, Einfach Wolkensymbol. Regenwahrscheinlichkeit (seit #3156): Roh `PR 60`, Einfach die Wortstufe (Skala 25/50/75, z. B. `PR wahrscheinlich`).
 
-**Ampel je Ort im Orte-Telegram (seit #2799 S7b1c, 2026-12-02):** Einfach-Zelle und Ausblick jedes Orts folgen der Ampel dieses Orts mit seiner Ortshöhe als Bezug (`ampel_mit_bezug`). Die Übersicht bleibt bei der Preset-Ampel; ohne Preset entsteht die Nachricht ohne Stufenzeichen. Bis zur Aktivierung in S7b2 ist die Ausgabe byte-gleich.
+**Ampel je Ort im Orte-Telegram (seit #2799 S7b1c, 2026-12-02):** Wertzeilen und Ausblick jeder Ort-Nachricht (#3710) folgen der Ampel dieses Orts mit seiner Ortshöhe als Bezug (`ampel_mit_bezug`). Die Übersicht der Mail bleibt bei der Preset-Ampel; ohne Preset entsteht die Nachricht ohne Stufenzeichen. Bis zur Aktivierung in S7b2 ist die Ausgabe byte-gleich.
 
 **Roh/Einfach im Orte-Telegram und Orte-Klartext (#3156, ADR-0124 Nr. 5):** Ein gespeichertes Einfach (`channel_layouts.telegram` bzw. `.email`) wirkt nur, wo `metric_catalog.STELLEN_ZWEI_FORMEN` für diese Metrik die Stelle nennt. Regenwahrscheinlichkeit zeigt damit auf Einfach die Wortstufe; Gewitter hat im Telegram nur eine Form und zeigt wie bisher das Stufenwort.
 
@@ -145,7 +145,7 @@ das Menü ist botweit und bleibt deutsch (P7 #2669, Known Limitations); die Zeil
 | Spalten-/Zeichenbudget | `src/output/renderers/channel_layout.py:48` |
 | Trip-Telegram-Liste (Resolver) / Adapter | `src/output/renderers/trip_report.py:148` (`_telegram_rows`), `src/output/renderers/email/helpers.py:1283` (`telegram_metric_configs`) |
 | Briefing-Versand (kurzform / Bubble-Schleife) | `src/services/notification_service.py:786`, `:804` |
-| Vergleichs-Renderer / -Versand | `src/output/renderers/comparison.py:696`, `src/services/notification_service.py:1359` |
+| Orte-Renderer / -Versand (ADR-0133) | `src/output/renderers/comparison.py` (`render_compare_telegram`), `src/output/renderers/telegram_blocks.py`, `src/services/notification_service.py` (`_send_compare_telegram`) |
 | Alarm-Renderer / -Versand | `src/output/renderers/alert/render.py:1483`, `src/services/notification_service.py:1809`, `:1870`, `:1978` |
 | Amtliche Warnung | `src/services/notification_service.py:1174`, `:1294` |
 | Webhook Go / Python | `internal/handler/telegram_webhook.go:39`, `internal/router/router.go:171`, `api/routers/webhook.py:53` |
@@ -156,6 +156,7 @@ das Menü ist botweit und bleibt deutsch (P7 #2669, Known Limitations); die Zeil
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.19 | 2026-12-03 | Orte-Briefing (#3710, ADR-0133): Kopf-Nachricht + je Ort eine HTML-Nachricht (Steckbrief, Rest aufklappbar, Ausblick als `<pre>`, „· 14 Uhr“ statt `@14`); keine Kürzung ganzer Orte mehr. Kurzform unverändert. |
 | 1.18 | 2026-12-03 | Nacht-Gewitter-Warnung je Etappe (#16, ADR-0133): neue Zeile in der Alarm-Tabelle (Langform wie Änderungs-Alarm mit „nachts“-Texten, Kurzform = SMS-Text). Keine Änderung an den übrigen Formaten. |
 | 1.17 | 2026-12-01 | Trip-Telegram (#3591): Kopfdatum in der Kontosprache (en `Morning 29 Oct 2026`, de unverändert `Morgen 29.10.2026`), weiter in Ortszeit; Warnzeile unverändert. |
 | 1.16 | 2026-11-30 | Trip-Telegram (#2799 S7a3b): Vermerk, dass Nacht-Zeile und Nacht-Untergrenze der T-Zeile keine Ampel-Marke tragen (Nachtwert ohne Stunde). Ausgabe unverändert. |

@@ -25,7 +25,8 @@ Regeln, die im Live-Text nicht vorkommen, stehen als "nicht vorgekommen" in der
 Ausgabe. Im ``finally`` gehen Presets, Orte, Trip, Nutzer und private Dateien weg.
 #3574 (S4): ist ``telegram`` unter den Kanaelen, prueft derselbe Orte-Lauf je
 Orts-Vergleich auch Telegram (``kind=vergleich&channel=telegram``, Stil ``rich``):
-die eine Nachricht des Nutzers ab Ausloesezeit geht mit dem gespeicherten Preset,
+alle Nachrichten des Nutzers ab Ausloesezeit (seit #3710: Kopf + je Ort eine, getrennt
+durch ``---``) gehen mit dem gespeicherten Preset,
 den Ortsnamen (``--orte``, privat 0600) und der Konto-Sprache an den Validator
 (``--kontext orte``).
 
@@ -240,10 +241,11 @@ def bestimme_exit(codes: list[int]) -> int:
 def _pruefe_telegram(eintraege, uid, seit, *, ordner, konfig_pfad, validator_runner, lang,
                      stil, kind="route", orte_pfad=None) -> int:
     """Telegram: alle Bubbles des Nutzers ab Ausloesezeit (Kurzstil: der juengste Text).
-    Orts-Vergleich (#3574): das Briefing ist EINE Nachricht -- der juengste Eintrag;
-    Validator mit ``--kontext orte`` und den Ortsnamen (``--orte``)."""
+    Orte (#3574, seit #3710 / ADR-0133): Kopf + je Ort eine Nachricht -- ebenfalls alle
+    Eintraege ab Ausloesezeit (eine Zustellung); Validator mit ``--kontext orte`` und
+    den Ortsnamen (``--orte``)."""
     texte = [str(e.get("text") or "") for e in eigene_eintraege(eintraege, TELEGRAM, uid, seit)]
-    if stil == "kurzform" or kind == "vergleich":
+    if stil == "kurzform":
         texte = texte[-1:]
     text_pfad = _schreibe_privat(Path(ordner) / "telegram.txt", BUBBLE_TRENNER.join(texte))
     argv = ["uv", "run", "python3", str(VALIDATOR), "--kanal", TELEGRAM, "--konfig", konfig_pfad,

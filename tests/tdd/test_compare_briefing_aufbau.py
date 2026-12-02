@@ -267,12 +267,16 @@ def _versand(uid: str, preset: dict, *, target_date: date | None = TARGET_DATE) 
     assert len(sms.calls) == 1, f"genau eine SMS erwartet, waren {len(sms.calls)}"
     assert len(telegram.calls) == 1, f"genau ein Telegram erwartet, waren {len(telegram.calls)}"
     m = mail.calls[0]["kwargs"]
+    # ADR-0133 (#3710): der Telegram-Sink erhaelt die Nachrichtenliste (Normalstil:
+    # Kopf + je Ort; Kurzform: [SMS-Text]); verbunden mit Leerzeile wie die Vorschau.
+    tg = telegram.calls[0]["args"][0]
+    assert isinstance(tg, list) and all(isinstance(n, str) for n in tg), tg
     return {
         "subject": m["subject"],
         "email_html": m["body"],
         "email_text": m.get("plain_body"),
         "sms": sms.calls[0]["args"][0],
-        "telegram": telegram.calls[0]["args"][0],
+        "telegram": "\n\n".join(tg),
     }
 
 

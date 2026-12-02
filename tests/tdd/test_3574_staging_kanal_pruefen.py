@@ -10,9 +10,10 @@ Schnittstellen-Vertrag, den diese Tests zu #3572 (Orte-Lauf) hinzufuegen
   wenn ``telegram`` unter den Kanaelen ist. Kein zweiter Orte-Pfad.
 * Je Orts-Vergleich: ``api.sende_test(preset_id, "telegram", kind="vergleich")``
   (am HTTP-Rand ``POST /api/briefings/{id}/send?kind=vergleich&channel=telegram``),
-  danach der juengste Telegram-Eintrag DES Nutzers ab Ausloesezeit aus der Mitschrift.
+  danach ALLE Telegram-Eintraege DES Nutzers ab Ausloesezeit aus der Mitschrift (seit
+  #3710 / ADR-0133: Kopf + je Ort eine Nachricht = eine Zustellung).
 * Validator: ``--kanal telegram --kontext orte --konfig <gespeichertes Preset>
-  --orte <Datei {id: Name}> --text-datei <Nachricht> --lang <Kontosprache>``;
+  --orte <Datei {id: Name}> --text-datei <Nachrichten, Trenner ---> --lang <Kontosprache>``;
   alle Dateien privat (0600) und im ``finally`` weg.
 * Der Hinweis "Telegram der Orts-Vergleiche folgt mit S4" entfaellt.
 * SMS/Premium-SMS der Orte (#3572) und der Trip-Lauf bleiben unveraendert.
@@ -45,7 +46,8 @@ from tests.tdd.test_3573_staging_kanal_pruefen import _Api3573, _Staging3573
 
 class _TgOrteApi(_OrteApi, _Api3573):
     """Orte-Ersatz (#3572) plus Telegram (#3573) und Testversand ``kind=vergleich``
-    auf Telegram: EINE Nachricht je Orts-Vergleich in der Mitschrift."""
+    auf Telegram: Kopf + je Ort eine Nachricht je Orts-Vergleich in der Mitschrift
+    (ADR-0133, #3710)."""
 
     def sende_test(self, objekt_id: str, kanal: str, kind: str = "route") -> dict:
         if kind != "vergleich" or kanal != "telegram":
@@ -65,11 +67,13 @@ class _TgOrteApi(_OrteApi, _Api3573):
         self._st.mitschrift.append({
             "zeit": (jetzt - timedelta(hours=2)).isoformat(), "kanal": "telegram",
             "user_id": self._uid, "empfaenger": "*********123", "text": "ALT [veraltet]"})
-        self._st.mitschrift.append({
-            "zeit": jetzt.isoformat(), "kanal": "telegram", "user_id": self._uid,
-            "empfaenger": "*********123",
-            "text": f"ORTE — Test\nDatum: 30.11.2026\n\nOrt 1\n   Wind 26 km/h "
-                    f"[{self._uid}:telegram:{objekt_id}]"})
+        # ADR-0133 (#3710): Kopf-Nachricht + je Ort eine Nachricht, je ein Eintrag.
+        # Gleiche Zeit: die Zeitfolge ist stabil (Dateifolge), kein Eintrag in der Zukunft.
+        for text in ["<b>Test</b> · Morgen-Briefing · 30.11.2026\n1 Ort: Ort 1",
+                     f"<b>📍 Ort 1</b>\nWind 26 km/h [{self._uid}:telegram:{objekt_id}]"]:
+            self._st.mitschrift.append({
+                "zeit": jetzt.isoformat(), "kanal": "telegram",
+                "user_id": self._uid, "empfaenger": "*********123", "text": text})
         return {"ok": True}
 
 
@@ -144,6 +148,8 @@ def test_ac11_validator_bekommt_preset_ortsnamen_und_nur_eigene_juengste_nachric
         # gespeichertes Preset (vom Server gelesen), Nachricht DIESES Presets
         assert len(a["konfig"]["location_ids"]) in (3, 8), a["konfig"]
         assert a["text"].endswith(f":telegram:{pid}]"), a["text"]
+        # Kopf + Ortsnachricht derselben Zustellung, getrennt durch '---' (#3710)
+        assert a["text"].startswith("<b>Test</b> · ") and "\n---\n<b>📍 Ort 1</b>" in a["text"], a["text"]
         assert "ALT [veraltet]" not in a["text"], "aelterer Eintrag darf nie geprueft werden"
         assert FREMD_TEXT not in a["text"] and "u-fremd" not in " ".join(a["argv"])
         # Ortsnamen in Abo-Folge, id -> Name, aus den angelegten Orten
@@ -262,10 +268,8 @@ class _TgOrteApiMitZwischeneintrag(_TgOrteApi):
         antwort = super().sende_test(objekt_id, kanal, kind)
         if kind == "vergleich" and kanal == "telegram":
             juengster = self._st.mitschrift.pop()
-            zeit = datetime.fromisoformat(juengster["zeit"])
             self._st.mitschrift.append({**juengster, "text": "ZWISCHEN [fehlerhaft]"})
-            self._st.mitschrift.append({**juengster,
-                                        "zeit": (zeit + timedelta(seconds=1)).isoformat()})
+            self._st.mitschrift.append(juengster)
         return antwort
 
 
@@ -274,16 +278,18 @@ class _TgOrteStagingMitZwischeneintrag(_TgOrteStaging):
         return _TgOrteApiMitZwischeneintrag(self)
 
 
-def test_ac11_nur_der_juengste_telegram_eintrag_wird_geprueft(privat_tmp):
-    """F004: das Orte-Briefing ist EINE Nachricht -- ein aelterer Eintrag desselben Nutzers
-    ab Ausloesezeit darf nie in den Validator-Text geraten (nur der juengste zaehlt)."""
+def test_ac11_alle_telegram_eintraege_ab_ausloesezeit_sind_eine_zustellung(privat_tmp):
+    """F004 (seit #3710 / ADR-0133 umgekehrt): das Orte-Briefing ist Kopf + je Ort eine
+    Nachricht -- JEDER Eintrag desselben Nutzers ab Ausloesezeit gehoert zur Zustellung
+    und geht in Zeitfolge in den Validator-Text; Eintraege VOR der Ausloesezeit nie."""
     staging = _TgOrteStagingMitZwischeneintrag()
     runner = _TgRunner(0)
     assert _lauf(staging, runner) == 0
     tg = _tg_orte(runner)
     assert len(tg) == 2, tg
     for a in tg:
-        assert "ZWISCHEN [fehlerhaft]" not in a["text"], a["text"]
+        assert "\n---\nZWISCHEN [fehlerhaft]\n---\n" in a["text"], a["text"]
+        assert "ALT [veraltet]" not in a["text"], a["text"]
         assert a["text"].endswith(f":telegram:{a['konfig']['id']}]"), a["text"]
     _alles_aufgeraeumt(staging, privat_tmp)
 

@@ -207,21 +207,8 @@ Zillertal
 ---
 Gregor Zwanzig
 ----- vergleich.telegram -----
-ORTE — Tirol
-Datum: 29.10.2026
-
-Innsbruck
-   Temp max 14°C · Temp min 4°C · Wind 12 km/h · Regen 0.6 mm · Regenwahrscheinlichkeit 20% · Gewitter – · Sonne 4.0 h
-   Wolken 40% · UV max 2 · Sicht min 9.0 km · Böen 25 km/h
-   … +14 gewählte Wettergrößen ohne Wert an diesem Ort
-Stubai
-   Temp max 14°C · Temp min 4°C · Wind 12 km/h · Regen 0.6 mm · Regenwahrscheinlichkeit 20% · Gewitter – · Sonne 4.0 h
-   Wolken 40% · UV max 2 · Sicht min 9.0 km · Böen 25 km/h
-   … +14 gewählte Wettergrößen ohne Wert an diesem Ort
-Zillertal
-   Temp max 14°C · Temp min 4°C · Wind 12 km/h · Regen 0.6 mm · Regenwahrscheinlichkeit 20% · Gewitter – · Sonne 4.0 h
-   Wolken 40% · UV max 2 · Sicht min 9.0 km · Böen 25 km/h
-   … +14 gewählte Wettergrößen ohne Wert an diesem Ort
+<b>Tirol</b> · Morgen-Briefing · 29.10.2026
+3 Orte: Innsbruck, Stubai, Zillertal
 ----- vergleich.sms -----
 O1 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O2 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O3 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:?
 ----- vergleich_nachgeholt.betreff -----
@@ -250,21 +237,53 @@ O1 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O2 D4/14 W- R- PR- TH:- SU- 
 ----- vorschau.subject -----
 Orte: Tirol (29.10.2026)
 ----- vorschau.telegram -----
-ORTE — Tirol
-Datum: 29.10.2026
+<b>Tirol</b> · Morgen-Briefing · 29.10.2026
+3 Orte: Innsbruck, Stubai, Zillertal
 
-Innsbruck
-   Temp max 14°C · Temp min 4°C · Wind 12 km/h · Regen 0.6 mm · Regenwahrscheinlichkeit 20% · Gewitter – · Sonne 4.0 h
-   Wolken 40% · UV max 2 · Sicht min 9.0 km · Böen 25 km/h
-   … +14 gewählte Wettergrößen ohne Wert an diesem Ort
-Stubai
-   Temp max 14°C · Temp min 4°C · Wind 12 km/h · Regen 0.6 mm · Regenwahrscheinlichkeit 20% · Gewitter – · Sonne 4.0 h
-   Wolken 40% · UV max 2 · Sicht min 9.0 km · Böen 25 km/h
-   … +14 gewählte Wettergrößen ohne Wert an diesem Ort
-Zillertal
-   Temp max 14°C · Temp min 4°C · Wind 12 km/h · Regen 0.6 mm · Regenwahrscheinlichkeit 20% · Gewitter – · Sonne 4.0 h
-   Wolken 40% · UV max 2 · Sicht min 9.0 km · Böen 25 km/h
-   … +14 gewählte Wettergrößen ohne Wert an diesem Ort
+<b>📍 Innsbruck</b>
+Temp max 14°C
+Temp min 4°C
+Wind 12 km/h
+Regen 0.6 mm
+Regenwahrscheinlichkeit 20%
+Gewitter –
+Sonne 4.0 h
+<blockquote expandable>Weitere Werte
+Wolken 40%
+UV max 2
+Sicht min 9.0 km
+Böen 25 km/h
+ohne Wert: Schneehöhe, Neuschnee, Nullgradgrenze, Windrichtung, Gefühlte Temp. min, Gefühlte Temp. max, Wolken tief, Wolken mittel, Wolken hoch, Luftfeuchte Ø, Taupunkt Ø, Luftdruck Ø, Niederschlagsart, Schneefallgrenze</blockquote>
+
+<b>📍 Stubai</b>
+Temp max 14°C
+Temp min 4°C
+Wind 12 km/h
+Regen 0.6 mm
+Regenwahrscheinlichkeit 20%
+Gewitter –
+Sonne 4.0 h
+<blockquote expandable>Weitere Werte
+Wolken 40%
+UV max 2
+Sicht min 9.0 km
+Böen 25 km/h
+ohne Wert: Schneehöhe, Neuschnee, Nullgradgrenze, Windrichtung, Gefühlte Temp. min, Gefühlte Temp. max, Wolken tief, Wolken mittel, Wolken hoch, Luftfeuchte Ø, Taupunkt Ø, Luftdruck Ø, Niederschlagsart, Schneefallgrenze</blockquote>
+
+<b>📍 Zillertal</b>
+Temp max 14°C
+Temp min 4°C
+Wind 12 km/h
+Regen 0.6 mm
+Regenwahrscheinlichkeit 20%
+Gewitter –
+Sonne 4.0 h
+<blockquote expandable>Weitere Werte
+Wolken 40%
+UV max 2
+Sicht min 9.0 km
+Böen 25 km/h
+ohne Wert: Schneehöhe, Neuschnee, Nullgradgrenze, Windrichtung, Gefühlte Temp. min, Gefühlte Temp. max, Wolken tief, Wolken mittel, Wolken hoch, Luftfeuchte Ø, Taupunkt Ø, Luftdruck Ø, Niederschlagsart, Schneefallgrenze</blockquote>
 ----- vorschau.sms -----
 O1 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O2 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O3 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:?
 ----- alarm.gesendet -----

@@ -68,18 +68,21 @@ def _result(locations: list[LocationResult]) -> ComparisonResult:
 _LOCATION_NAMES = ("Aachen", "Berg", "Chur", "Dorf")
 
 
-def _location_block(text: str, name: str) -> str:
-    """Der Ort-Block innerhalb der zeilenbasierten Compare-Telegram-Nachricht,
-    ab der Zeile mit dem Ortsnamen bis (exklusiv) zur naechsten Ort-Zeile
-    bzw. Textende."""
-    lines = text.split("\n")
-    start = next(i for i, line in enumerate(lines) if line == name)
-    end = len(lines)
-    for i in range(start + 1, len(lines)):
-        if lines[i] in _LOCATION_NAMES and lines[i] != name:
-            end = i
-            break
-    return "\n".join(lines[start:end])
+def _location_block(nachrichten: list[str], name: str) -> str:
+    """Die Ort-Nachricht ``name`` des Orte-Telegrams (ADR-0133, #3710: Kopf +
+    je Ort eine HTML-Nachricht, erste Zeile ``<b>📍 Name</b>``)."""
+    treffer = [n for n in nachrichten[1:] if n.split("\n", 1)[0] == f"<b>📍 {name}</b>"]
+    assert len(treffer) == 1, nachrichten
+    return treffer[0]
+
+
+#: Warnzeile der Ort-Nachricht: ``{Ampelpunkt} <b>{Name}</b> · {Zeitraum}``
+#: (ohne Preset tragen Wertzeilen keinen Ampelpunkt).
+_WARNZEILE = ("🟡 <b>", "🟠 <b>", "🔴 <b>")
+
+
+def _warnzeilen(block: str) -> list[str]:
+    return [z for z in block.split("\n") if z.startswith(_WARNZEILE)]
 
 
 # ---------------------------------------------------------------------------
@@ -107,11 +110,13 @@ def test_only_location_at_or_above_threshold_shows_narrative_warn_block_no_sms_s
     block_c = _location_block(text, "Chur")
     block_d = _location_block(text, "Dorf")
 
-    assert "Warnstufe ROT" in block_a and "Unwetter Gewitter" in block_a, (
-        f"Roter Ort zeigt keinen ausgeschriebenen Warn-Block (Trip-Format "
-        f"via render_official_alert_telegram): {text!r} (Block: {block_a!r})"
+    # ADR-0133 (#3710): Warnzeile mit Ampelpunkt der Stufe und fettem Namen
+    # (statt "Warnstufe ROT" im Klartext-Block); Trip-Bausteine, Startschwelle.
+    assert any(z.startswith("🔴 <b>Unwetter Gewitter</b>") for z in _warnzeilen(block_a)), (
+        f"Roter Ort zeigt keine Warnzeile (roter Punkt, fetter Name): {text!r} "
+        f"(Block: {block_a!r})"
     )
-    assert "!TH" not in block_a and "!TH:H" not in text, (
+    assert "!TH" not in block_a and not any("!TH:H" in n for n in text), (
         f"Compare-Telegram darf KEIN SMS-Kuerzel zeigen (PO-Entscheidung "
         f"2026-07-23, Konsistenz mit Trip-Telegram): {text!r}"
     )
@@ -120,17 +125,17 @@ def test_only_location_at_or_above_threshold_shows_narrative_warn_block_no_sms_s
         f"zeigen (#1332 F001, Ortsname steht bereits als Block-Ueberschrift): "
         f"{text!r} (Block: {block_a!r})"
     )
-    assert "Warnstufe" in block_b, (
+    assert any("<b>Starkregen</b>" in z for z in _warnzeilen(block_b)), (
         f"AC-17: eine Warnung GENAU an der Startschwelle ('gering', Stufe "
-        f"{threshold}) muss seit #1461 S3b-2b einen ausgeschriebenen "
-        f"Warn-Block zeigen -- vorher war sie gefiltert: {text!r} (Block: {block_b!r})"
+        f"{threshold}) muss seit #1461 S3b-2b eine Warnzeile zeigen -- vorher "
+        f"war sie gefiltert: {text!r} (Block: {block_b!r})"
     )
-    assert "Warnstufe" not in block_c and "⚠️" not in block_c, (
-        f"Ort ohne Warnung darf keinen Warn-Block zeigen: {text!r} (Block: {block_c!r})"
+    assert not _warnzeilen(block_c) and "⚠️" not in block_c, (
+        f"Ort ohne Warnung darf keine Warnzeile zeigen: {text!r} (Block: {block_c!r})"
     )
-    assert "Warnstufe" not in block_d and "⚠️" not in block_d, (
+    assert not _warnzeilen(block_d) and "Nebel" not in block_d and "⚠️" not in block_d, (
         f"Eine Warnung UNTER der Startschwelle (Stufe {threshold - 1}) darf "
-        f"weiterhin keinen Warn-Block zeigen: {text!r} (Block: {block_d!r})"
+        f"weiterhin keine Warnzeile zeigen: {text!r} (Block: {block_d!r})"
     )
 
 
@@ -149,12 +154,12 @@ def test_wv6_warnung_steht_im_ortsblock_vor_den_werten():
     text = render_compare_telegram(_result([ort_a, ort_c]))
 
     zeilen = _location_block(text, "Aachen").split("\n")
-    warn = next(i for i, z in enumerate(zeilen) if "Warnstufe" in z)
-    werte = next(i for i, z in enumerate(zeilen) if "18" in z and "Warnstufe" not in z)
+    warn = next(i for i, z in enumerate(zeilen) if z in _warnzeilen("\n".join(zeilen)))
+    werte = next(i for i, z in enumerate(zeilen) if "18" in z and z not in _warnzeilen(z))
     assert warn == 1 and warn < werte, (
         f"WV6: im Telegram-Ortsblock muss die Warnung direkt unter dem Ortsnamen "
         f"und vor den Werten stehen (wie in der Vergleichs-Mail): {zeilen!r}"
     )
     # Ort ohne Warnung: Werte stehen unveraendert direkt unter dem Namen.
     chur = _location_block(text, "Chur").split("\n")
-    assert "18" in chur[1] and "Warnstufe" not in "\n".join(chur), chur
+    assert "18" in chur[1] and not _warnzeilen("\n".join(chur)), chur

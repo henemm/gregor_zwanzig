@@ -304,10 +304,11 @@
    "beleg": "#3645"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.de.txt": {
-   "sha256": "a7a5c57dd7685ae5153381cd4454dacc223a503183a2213edd4b98d090acd9f7",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "300abc3168062232ca2415457fab12be9290acba11d3a9a6a84ccf19949dfeea",
+   "art": "fachlich",
+   "datum": "2026-12-02",
+   "beleg": "#3710",
+   "notiz": "Telegram-Orte als Kopf + je Ort eine HTML-Nachricht (ADR-0133, Spec telegram_orte_steckbrief AC-1..AC-5/AC-11/AC-13, PO-Spec-Freigabe #3710); Mail/SMS-Abschnitte byte-gleich"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.en.html": {
    "sha256": "0068ffc5dccb6e6bf70921cd060105e6be315fc6b346a6adcac05d3f190904b4",
@@ -316,10 +317,11 @@
    "beleg": "#3645"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.en.txt": {
-   "sha256": "71fea874a95dad4c530e6f692c99a34354c54a4780b22de900c78ed6a7b05ebf",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "b1e4d08877f8407e912f2b8fa9942ce6457c34e457bad9fc8f7b87aa17ebe99c",
+   "art": "fachlich",
+   "datum": "2026-12-02",
+   "beleg": "#3710",
+   "notiz": "Telegram-Orte als Kopf + je Ort eine HTML-Nachricht (ADR-0133, Spec telegram_orte_steckbrief AC-1..AC-5/AC-11/AC-13, PO-Spec-Freigabe #3710); Mail/SMS-Abschnitte byte-gleich"
   },
   "compare_briefing_aufbau/versand_kurzform.email_html.html": {
    "sha256": "b62d97b4d849fba77495df6e8065ba2bb7ea9a3a9048f72456cb0e972c2d371d",
@@ -376,10 +378,11 @@
    "beleg": "#1996"
   },
   "compare_briefing_aufbau/versand_langform.telegram.txt": {
-   "sha256": "f8d1cb7d57e6e97a9d5d742d04802d0e0b90a7bae14181d3d3a6520624fe9430",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "db2a4621ffb334b2b5835d3d95d192a3990ca43c7971ac551f0241c9cb44f417",
+   "art": "fachlich",
+   "datum": "2026-12-02",
+   "beleg": "#3710",
+   "notiz": "Telegram-Orte als Kopf + je Ort eine HTML-Nachricht (ADR-0133, Spec telegram_orte_steckbrief AC-1..AC-5/AC-11/AC-13, PO-Spec-Freigabe #3710); Mail/SMS-Abschnitte byte-gleich"
   },
   "email/arlberg-winter-morning-compact.en.txt": {
    "sha256": "a8d6fc661094ac9b59cc94421c7ae0a6a013620b72b9c8f418ffc92805e3ac1a",
@@ -1368,16 +1371,18 @@
    "beleg": "#1996"
   },
   "scheduler_texte/texte.de.txt": {
-   "sha256": "1c93913f6ee1a935ddd6e726232a67045d2746e2dba08c1cd45253aae19de1eb",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "774b33210755875cb69ac6ea32dfeaaa2276400ec6272a12961f5af7d0bd3f5a",
+   "art": "fachlich",
+   "datum": "2026-12-02",
+   "beleg": "#3710",
+   "notiz": "Telegram-Orte als Kopf + je Ort eine HTML-Nachricht (ADR-0133, Spec telegram_orte_steckbrief AC-1..AC-5/AC-11/AC-13, PO-Spec-Freigabe #3710); Mail/SMS-Abschnitte byte-gleich"
   },
   "scheduler_texte/texte.en.txt": {
-   "sha256": "90764eef2c0b7d0248dc56021a9a9ebe14c710fcf8abe910d5688b15446df43d",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "dbdcd360716ff90160ea6e81a13d47fdcca28e1aa6f7ff9f426cd3cad676f6bd",
+   "art": "fachlich",
+   "datum": "2026-12-02",
+   "beleg": "#3710",
+   "notiz": "Telegram-Orte als Kopf + je Ort eine HTML-Nachricht (ADR-0133, Spec telegram_orte_steckbrief AC-1..AC-5/AC-11/AC-13, PO-Spec-Freigabe #3710); Mail/SMS-Abschnitte byte-gleich"
   },
   "sms/arlberg-winter-morning.txt": {
    "sha256": "e221ed4cd39d0727da72e7de636cbe251b502b3424d90e6b630b7c9b4cbbf06e",
@@ -2035,16 +2040,18 @@
    "notiz": "Neue Byte-Golden des heutigen Orte-Kompakt-Stands (S7b1c, #2799), kein Verhalten geaendert; Checkliste: Einheiten, Hoehen, Tokens ok, keine Platzhalter"
   },
   "vergleichs_mail/telegram_sms.de.txt": {
-   "sha256": "c8a6e05794c4e95c081b8653b335e62fd99b356d5262eff1117f28324303703c",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "d7308c949ee5361c1758af6094f4ca20144e91be31ce706852e594383cc0e0e8",
+   "art": "fachlich",
+   "datum": "2026-12-02",
+   "beleg": "#3710",
+   "notiz": "Telegram-Orte als Kopf + je Ort eine HTML-Nachricht (ADR-0133, Spec telegram_orte_steckbrief AC-1..AC-5/AC-11/AC-13, PO-Spec-Freigabe #3710); Mail/SMS-Abschnitte byte-gleich"
   },
   "vergleichs_mail/telegram_sms.en.txt": {
-   "sha256": "39d7eae5b985ad59e2b83981969880a2b6c392d9e47004e5dff7c9e082dc29c9",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "d5e3d3410e1a3957547a4d12219643242b0165c93b78c0722ecc0e2216028ecf",
+   "art": "fachlich",
+   "datum": "2026-12-02",
+   "beleg": "#3710",
+   "notiz": "Telegram-Orte als Kopf + je Ort eine HTML-Nachricht (ADR-0133, Spec telegram_orte_steckbrief AC-1..AC-5/AC-11/AC-13, PO-Spec-Freigabe #3710); Mail/SMS-Abschnitte byte-gleich"
   },
   "versand/betreffe.de.txt": {
    "sha256": "dc06446da85712dff0429fbfcd467aa3e6ecbd706de06ffdc8eac2d0230690c0",
