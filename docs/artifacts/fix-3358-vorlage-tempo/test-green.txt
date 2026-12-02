@@ -1,0 +1,61 @@
+TAP version 13
+# warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+# Subtest: E102: Bearbeiten, die Fortbewegung fasst die gespeicherte Wahl nicht an
+    # Subtest: Bearbeiten, Trip mit tempo Rad: Metrikwahl bleibt, Öffnen löst keinen PUT aus
+    ok 1 - Bearbeiten, Trip mit tempo Rad: Metrikwahl bleibt, Öffnen löst keinen PUT aus
+      ---
+      duration_ms: 1199.991861
+      type: 'test'
+      ...
+    # Subtest: Gegenprobe E102: eine andere Änderung danach speichert Vorlage und Metrikwahl unverändert mit
+    ok 2 - Gegenprobe E102: eine andere Änderung danach speichert Vorlage und Metrikwahl unverändert mit
+      ---
+      duration_ms: 73.199788
+      type: 'test'
+      ...
+    1..2
+ok 1 - E102: Bearbeiten, die Fortbewegung fasst die gespeicherte Wahl nicht an
+  ---
+  duration_ms: 1273.886841
+  type: 'suite'
+  ...
+# Subtest: E101, E103 bis E105: Anlegen, die Vorlage folgt der Fortbewegung
+    # Subtest: Anlegen: Fortbewegung fuss ⇒ Vorlage alpen-trekking; ungesicherte Wahl bleibt
+    ok 1 - Anlegen: Fortbewegung fuss ⇒ Vorlage alpen-trekking; ungesicherte Wahl bleibt
+      ---
+      duration_ms: 28.550337
+      type: 'test'
+      ...
+    # Subtest: Anlegen: Fortbewegung rad ⇒ Vorlage radtour; ungesicherte Wahl bleibt
+    ok 2 - Anlegen: Fortbewegung rad ⇒ Vorlage radtour; ungesicherte Wahl bleibt
+      ---
+      duration_ms: 27.361011
+      type: 'test'
+      ...
+    # Subtest: Anlegen: Fortbewegung mtb ⇒ Vorlage radtour; ungesicherte Wahl bleibt
+    ok 3 - Anlegen: Fortbewegung mtb ⇒ Vorlage radtour; ungesicherte Wahl bleibt
+      ---
+      duration_ms: 26.64275
+      type: 'test'
+      ...
+    # Subtest: Anlegen: Fortbewegung ski ⇒ Vorlage skitouren; ungesicherte Wahl bleibt
+    ok 4 - Anlegen: Fortbewegung ski ⇒ Vorlage skitouren; ungesicherte Wahl bleibt
+      ---
+      duration_ms: 25.415317
+      type: 'test'
+      ...
+    1..4
+ok 2 - E101, E103 bis E105: Anlegen, die Vorlage folgt der Fortbewegung
+  ---
+  duration_ms: 108.286298
+  type: 'suite'
+  ...
+1..2
+# tests 6
+# suites 2
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1766.198149

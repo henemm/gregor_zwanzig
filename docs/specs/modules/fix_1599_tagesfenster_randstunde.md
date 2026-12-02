@@ -9,6 +9,8 @@ version: "1.0"
 tags: [issue-1599, alerts, day-window, trip-segments, compare, adr-0035]
 ---
 
+> **Nachtrag #3091 (2026-11-30):** `collect_hiking_window_points()` ist entfernt; die Gehzeit-Fensterung ist durch das Tagesfenster abgelöst (`day_window.build_day_window_points` für Überblickswerte, `segment_window_points` für Stundenzeilen; PO-Entscheidung 2026-11-30, ADR-0035-Nachtrag, Spec `feat_3091_tagesfenster_fuer_alles.md`). Aussagen zur Gehzeit unten beschreiben den abgelösten Stand.
+
 # Tagesfenster-Obergrenze wird inklusiv: Alarm zieht die Randstunde nach
 
 ## Approval

@@ -1,0 +1,54 @@
+=== MUTATION 1 html ampel_ort->ampel (Stundentabelle+Ausblick) ===
+FAILED tests/tdd/test_2799_s7b1c_orte.py::test_ac1_html_stundentabelle_und_ausblick_je_ort
+FAILED tests/tdd/test_2799_s7b1c_orte.py::test_ac6_fehlerort_bleibt_na_gueltige_orte_je_ort
+restored identical
+=== MUTATION 1a html nur Stundentabelle ===
+FAILED tests/tdd/test_2799_s7b1c_orte.py::test_ac1_html_stundentabelle_und_ausblick_je_ort
+FAILED tests/tdd/test_2799_s7b1c_orte.py::test_ac6_fehlerort_bleibt_na_gueltige_orte_je_ort
+restored identical
+=== MUTATION 1b html nur Ausblick ===
+FAILED tests/tdd/test_2799_s7b1c_orte.py::test_ac1_html_stundentabelle_und_ausblick_je_ort
+restored identical
+=== MUTATION 2a klartext Stundenzellen ===
+FAILED tests/tdd/test_2799_s7b1c_orte.py::test_ac1_klartext_stundenzellen_und_ausblick_je_ort
+restored identical
+=== MUTATION 2b klartext Ausblick rows ===
+FAILED tests/tdd/test_2799_s7b1c_orte.py::test_ac1_klartext_stundenzellen_und_ausblick_je_ort
+restored identical
+=== MUTATION 2c klartext render_outlook_plain ===
+FAILED tests/tdd/test_2799_s7b1c_orte.py::test_ac1_klartext_stundenzellen_und_ausblick_je_ort
+restored identical
+=== MUTATION 3 kompakt ===
+FAILED tests/tdd/test_2799_s7b1c_orte.py::test_ac1_kompakt_ausblick_je_ort - ...
+restored identical
+=== MUTATION 4 telegram Bezug weglassen (ampel statt ampel_mit_bezug) ===
+FAILED tests/tdd/test_2799_s7b1c_orte.py::test_ac2_telegram_einfach_und_ausblick_je_ort
+FAILED tests/tdd/test_2799_s7b1c_orte.py::test_ac6_fehlerort_bleibt_na_gueltige_orte_je_ort
+restored identical
+=== MUTATION 6 telegram ohne None-Pruefung ===
+FAILED tests/tdd/test_2799_s7b1c_orte.py::test_ac4_telegram_ohne_preset_fehlerfrei_ohne_ampel
+FAILED tests/golden/test_vergleichs_mail_golden.py::test_deutsche_telegram_und_sms_byte_gleich[ohne_lang]
+FAILED tests/golden/test_vergleichs_mail_golden.py::test_deutsche_telegram_und_sms_byte_gleich[lang_de]
+FAILED tests/golden/test_vergleichs_mail_golden.py::test_englische_referenz_byte_gleich
+FAILED tests/golden/test_vergleichs_mail_golden.py::test_sms_ist_in_beiden_sprachen_die_deutsche_golden_sms
+restored identical
+=== MUTATION 5 SMS Ampel global statt je Ort ===
+FAILED tests/tdd/test_2799_s7b1c_orte.py::test_ac2_sms_und_premium_sms_je_ort[sms]
+FAILED tests/tdd/test_2799_s7b1c_orte.py::test_ac2_sms_und_premium_sms_je_ort[premium_sms]
+FAILED tests/tdd/test_2799_s7b1c_orte.py::test_ac6_fehlerort_bleibt_na_gueltige_orte_je_ort
+restored identical
+=== MUTATION 7 Uebersichtstabelle bezugsbereinigt (Ort 1) ===
+FAILED tests/tdd/test_2799_s7b1c_orte.py::test_ac3_uebersicht_und_kopf_bleiben_bei_der_preset_ampel
+restored identical
+=== MUTATION 4b telegram Einfach-Zelle ignoriert outlook[3] (None) ===
+restored identical
+=== MUTATION 4c telegram Ausblick-Zeilen ignorieren outlook-Ampel (None) ===
+FAILED tests/tdd/test_2799_s7b1c_orte.py::test_ac2_telegram_einfach_und_ausblick_je_ort
+restored identical
+=== MUTATION 4d telegram _outlook_lines ignoriert Ampel (None) ===
+FAILED tests/tdd/test_2799_s7b1c_orte.py::test_ac2_telegram_einfach_und_ausblick_je_ort
+restored identical
+=== MUTATION 9 kompakt Fehler-Ort bekommt Ausblickzeile (Guard entfernt) ===
+FAILED tests/golden/test_orte_kompakt_golden.py::test_orte_kompakt_byte_gleich[de]
+FAILED tests/golden/test_orte_kompakt_golden.py::test_orte_kompakt_byte_gleich[en]
+restored identical

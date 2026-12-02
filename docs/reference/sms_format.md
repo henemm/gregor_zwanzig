@@ -190,10 +190,16 @@ echte kommende Nacht am Schlafplatz (`night_weather`, Ankunft→06:00 Folgetag),
 die große E-Mail-Tabelle „🌙 Nacht am Ziel" (die unverändert bleibt). Fällt `night_weather` aus, greift
 fail-soft der alte Tagessegment-Minimum-Wert. Spec: `docs/specs/modules/night_temp_evening_only.md`.
 
-**EINE Gehzeit-Berechnung fuer alle Kanaele (Issue #1417, 2026-07-29; Kürzel `K`→`L`/`FK`→`FL` seit Fix #1926, 2026-08-17):** `L`, `D`,
+> **ABGELÖST durch #3091 (PO-Entscheidung 2026-11-30, ADR-0035-Nachtrag):** `L`, `D`, `FL`, `FD` (und alle
+> übrigen Überblickswerte) rechnen NICHT mehr über die Gehzeit, sondern über das **Tagesfenster**
+> (`day_window.build_day_window_points`: Etappe ab Fensterstart bis Ankunft, danach das Ziel bis Fensterende;
+> Standard 04–19). Der folgende Absatz und die Nachträge beschreiben den abgelösten Stand von #1417/#1848;
+> `collect_hiking_window_points()` existiert nicht mehr. `N`/`FN` bleiben Nachtfenster.
+
+**EINE Gehzeit-Berechnung fuer alle Kanaele (Issue #1417, 2026-07-29, abgelöst durch #3091; Kürzel `K`→`L`/`FK`→`FL` seit Fix #1926, 2026-08-17):** `L`, `D`,
 `FL` und `FD` stammen aus derselben Quelle wie die Mail-Kachelzeile, die
 E-Mail-Kurzzusammenfassung und die Telegram-Kurzuebersicht:
-`day_window.collect_hiking_window_points()`. Vorher existierten mehrere
+`day_window.collect_hiking_window_points()` (seit #3091 `build_day_window_points()`). Vorher existierten mehrere
 Implementierungen desselben Fensters — die Mail zaehlte die Ankunftsstunde des
 letzten Etappenteils mit (#1146), SMS und Telegram nicht (#806/#807) —, wodurch
 dieselbe Etappe je nach Kanal verschiedene Werte zeigte (`13–17°C` in der Mail
@@ -213,7 +219,7 @@ uebersprungen.
 > **nie den heutigen Tag** zeigt (`get_future_stages()` filtert `s.date > from_date`) —
 > der Widerspruch war innerhalb einer Mail strukturell unsichtbar.
 >
-> Seit #1848 A1 liest auch der Ausblick `collect_hiking_window_points()` +
+> Seit #1848 A1 (seit #3091: `build_day_window_points()`) liest auch der Ausblick
 > `hiking_field_min_max()`, fuer Temperatur **und** gefuehlte Temperatur. Bewacht wird die
 > Verdrahtung jetzt am **Wirkort** (`tests/tdd/test_outlook_scheduler_wires_hiking_window.py`,
 > echter `_build_stage_trend()`-Pfad) — vorher blieben 625 Tests gruen, wenn man die
@@ -222,8 +228,9 @@ uebersprungen.
 > **Wind und Boeen (`W`/`G`) sind davon nicht betroffen** — sie stammen aus dem geteilten
 > Tagesfenster 04–19 (Epic #1319/#1317), nicht aus der Gehzeit.
 
-**`D` ist NICHT das Tagesmaximum.** Trotz des Namens „Tag-Max" bezieht sich `D`
-— wie `L`/`FL`/`FD` — ausschliesslich auf die **Gehzeit**. Die tatsaechliche
+**`D` ist seit #3091 das Maximum im Tagesfenster** (nicht mehr der Gehzeit; der folgende Absatz beschreibt den
+abgelösten Stand). Trotz des Namens „Tag-Max" bezog sich `D`
+— wie `L`/`FL`/`FD` — bis dahin ausschliesslich auf die **Gehzeit**. Die tatsaechliche
 Tageshoechsttemperatur am Ziel kann deutlich hoeher liegen (belegtes Beispiel:
 `D16` bei realen 18,8 °C um 15:00). Das ist so gewollt (ADR-0025: die Temperatur
 zaehlt, was der Wanderer unterwegs erlebt); nur die Benennung ist historisch
@@ -260,7 +267,7 @@ Levels für `TH`/`TH+`:
   - Dieselbe Regel gilt für Premium-SMS, den 3-Tages-Ausblick und die Mail-Kachel (`app.ampel.schlimmster_index`).
 - Ist keine Stunde gelb oder schlechter, bleibt es bei der Null-Form (`R-`, `TH:-`, …).
 - Die Ampel-Hervorhebung gilt für `R`, `PR`, `W`, `G`, `UV`, `TH:`/`TH+:` sowie `L`/`D`/`FL`/`FD` (Temperatur, s. unten), seit #2799 S7a2 auch für `CT`, `CL`, `DP` und `SU` (§3.2a), seit #2799 S7a3a auch für `SD` (§3.6, Regel C). `N` (Nacht-Tiefsttemperatur) hat seit #2799 S7a3b eine Ampel (Mail-Pille), steht aber **immer mit Zahl** (`N4`, `N-3`), bei jeder Stufe: keine Null-Form `N-` bei Grün, keine Stundenmarke `@h` (der Nachtwert hat keine Stunde; PO-Entscheid 2026-11-29). Für `HU` gilt die feste Grenze 90 % (§3.2a). `CP`, `CM`, `CH` haben keinen Ampel-Leser (§3.2a).
-- `render_compare_sms` (Orte) schreibt seit v2.47 (#3172, ADR-0125) dieselbe Token-Zeile und liest dafür die Abo-Ampel des Orte-Abos; die Hervorhebung gilt dort genauso (§5b). Bis v2.46 hatte die Orte-SMS keinen Hervorhebungsleser.
+- `render_compare_sms` (Orte) schreibt seit v2.47 (#3172, ADR-0125) dieselbe Token-Zeile und liest dafür die Abo-Ampel des Orte-Abos; die Hervorhebung gilt dort genauso (§5b). Bis v2.46 hatte die Orte-SMS keinen Hervorhebungsleser. Seit #2799 S7b1c (2026-12-02) rechnet `render_compare_sms` die Ampel je Ort mit der Ortshöhe als Bezug (`ampel_mit_bezug`); solange die relativen Metriken nicht aktiv sind, bleibt die Ausgabe byte-gleich.
 - `sms_threshold` und die früheren Standardwerte (`DEFAULTS`) wirken **nicht mehr**. Die Werte bleiben gespeichert, werden aber nicht ausgewertet (E1).
 - Die Mail-Erwähnungen nutzen dasselbe Prädikat „gelb oder schlechter“, damit Mail und Kurzkanal bei jedem Wert gleich entscheiden.
 
@@ -952,6 +959,7 @@ Implementationen, die SMS-Text und E-Mail-Subject getrennt erzeugen, sind als **
 | 2.54 | 2026-11-29 | **`N` bleibt immer mit Zahl (Issue #2799 S7a3b).** Die Nacht-Tiefsttemperatur ist jetzt Ampel-Metrik (Pille „Nacht“ in der Abendmail); in SMS und Premium-SMS steht `N` weiter bei jeder Stufe mit Zahl (`N5`, `N-1`, `N-4`, `N-20`), ohne Null-Form `N-` bei Grün und ohne `@h`. Datenlücke unverändert. Text der SMS unverändert. Spec: `docs/specs/modules/feat_2799_s7a3b_nacht.md`. |
 | 2.41 | 2026-11-16 | §6: Orts-Überlauf im Ortsvergleich — ein Ort mit amtlicher Warnung fällt nie in ` +k Orte`, er bleibt mit Marker sichtbar; zuerst werden die Zellen aller gezeigten Orte vom Listenende gekürzt (gleiches Budget je Ort), dann entfallen Orte ohne Warnung (#3047 Runde 7, AC-23). |
 | 2.53 | 2026-11-29 | **§3.4h: Anzeige-Rundung im Alarm-Token und Puffer an der Schwelle (Issue #3556, ADR-0106 Nachtrag D5).** Die Zahl im Farbpaar-Token folgt der Anzeige-Rundung der Metrik (`get_decimals`): Niederschlag `R4.6->5.4:Y>O` statt `R5->5`, Punkt-Dezimal auch in DE. Verschärfung und Entwarnung entstehen erst jenseits Schwelle ± Puffer; gleich gerundete Von-/Bis-Werte erzeugen keinen Alarm mehr. Die Stundenzeilen-Überschrift und das DE-Komma gelten nur im Alarm-Pfad (E-Mail, Telegram), nicht im SMS-Token. Keine Änderung am Zeichenbudget (Alarm 140, Premium-SMS 153). Spec: `docs/specs/modules/fix_3556_alarm_schwellen_puffer.md`. |
+| 2.54 | 2026-11-30 | **Tagesfenster gilt für alles (Issue #3091, PO-Entscheidung 2026-11-30, ADR-0035-Nachtrag).** `L`/`D`/`FL`/`FD` lesen das Tagesfenster (`build_day_window_points`; Standard 04–19, Konfiguration `day_window_*`) statt der Gehzeit; dieselbe Punktmenge speist Mail-Pillen (auch Temperatur, Wolken, Feuchte), Kurzzusammenfassung, Telegram-Kurzübersicht, Ausblick und die Stundentabellen (Mail-Etappentabelle, Telegram-Segment-Bubbles: erste Zeile = Fensterstart, letzte = Ankunft bzw. Fensterende). Premium-SMS trägt denselben Text. `N`/`FN` bleiben Nachtfenster. Die Aufteilung aus #1317/#1417 ist abgelöst. |
 
 **Quellen für v2.0:**
 - Vorgänger-Repo `henemm/weather_email_autobot`:

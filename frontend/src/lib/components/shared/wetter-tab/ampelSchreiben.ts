@@ -64,7 +64,7 @@ type TripMetrik = { metric_id: string; enabled: boolean } & Record<string, unkno
  *  eine Folge (oder ist sie leer), bekommt jeder hinten angehaengte Eintrag `order` hinter dem
  *  bisherigen Maximum (#3047 B-TM2, Register-Standard E1). Kind-Groessen leitet Python wie gelesen ab
  *  (`mitAbgeleiteten`); ein Kind ausserhalb der Auswahl mit aktivem Elter steht ausdruecklich aus (E7). */
-function tripMetriken(bestand: unknown, auswahl: string[]): TripMetrik[] {
+function tripMetriken(bestand: unknown, auswahl: string[], folgeNeu = false): TripMetrik[] {
 	// #3047 E3: Altformat (Zeichenkette, ohne `enabled`) normalisiert, Eintraege ohne `metric_id` entfallen.
 	const roh = tripMetrikEintraege(bestand) as TripMetrik[];
 	const alt = mitAbgeleiteten(roh) as TripMetrik[];
@@ -85,7 +85,21 @@ function tripMetriken(bestand: unknown, auswahl: string[]): TripMetrik[] {
 		if (bisher.length) for (const e of bisher) liste.push(hinten(ohneFlags({ ...klon(e), enabled: true })));
 		else liste.push(hinten({ metric_id: id, enabled: true }));
 	}
-	return kinderAusdruecklich(liste);
+	const fertig = kinderAusdruecklich(liste);
+	return folgeNeu ? inAuswahlFolge(fertig, auswahl) : fertig;
+}
+
+/** #3368 (PO 2026-11-30): nach „Vorlage uebernehmen“ gilt die Folge der Vorlage (wie beim Anlegen, Go
+ *  `displayConfigAusVorlage`): gewaehlte Eintraege in Auswahl-Folge mit `bucket: primary` und fortlaufendem `order`
+ *  (die Mail sortiert danach), nicht gewaehlte dahinter in ihrer bisherigen Folge. Loest #3047 AC-16 fuer diesen Fall
+ *  gegen #2794 AC-37 („Folge der bestehenden Liste“) ab (ADR-0105). */
+function inAuswahlFolge(liste: TripMetrik[], auswahl: string[]): TripMetrik[] {
+	const gewaehlt = liste.filter((e) => auswahl.includes(e.metric_id));
+	const sortiert = gewaehlt
+		.map((e, i) => ({ e, i }))
+		.sort((a, b) => auswahl.indexOf(a.e.metric_id) - auswahl.indexOf(b.e.metric_id) || a.i - b.i)
+		.map(({ e }, order) => ({ ...e, bucket: 'primary', order }));
+	return [...sortiert, ...liste.filter((e) => !auswahl.includes(e.metric_id))];
 }
 
 /** #3364 Entscheidung 2/4: ein Eintrag mit Bericht-Flags, dessen Wahl sich nicht aendert, bleibt
@@ -126,7 +140,8 @@ function vergleichMetriken(
 	bestand: (VergleichMetrik | string)[] | undefined,
 	auswahl: string[],
 	aggregationFuer: (id: string) => string,
-	alt: AltSchluessel = {}
+	alt: AltSchluessel = {},
+	folgeNeu = false
 ): (VergleichMetrik | string)[] {
 	const gesehen = new Set<string>();
 	const liste: (VergleichMetrik | string)[] = [];
@@ -140,6 +155,11 @@ function vergleichMetriken(
 	}
 	const da = new Set(liste.map((e) => vergleichsMetrikId(e, alt)));
 	for (const id of auswahl) if (!da.has(id)) liste.push({ metric_id: id, aggregation: aggregationFuer(id) });
+	// #3368: nach „Vorlage uebernehmen“ Folge der Vorlage (stabil: Auswertungen einer Groesse bleiben beisammen).
+	if (folgeNeu) {
+		const rang = (e: VergleichMetrik | string) => auswahl.indexOf(vergleichsMetrikId(e, alt));
+		return liste.map((e, i) => ({ e, i })).sort((a, b) => rang(a.e) - rang(b.e) || a.i - b.i).map(({ e }) => e);
+	}
 	return liste;
 }
 
@@ -150,6 +170,8 @@ export type TripSpeicherEingabe = {
 	aufgeloest: Ampel;
 	auswahl: string[];
 	displayConfig: { metrics?: TripMetrik[] } & Record<string, unknown>;
+	/** #3368: Folge der uebernommenen Vorlage statt der bestehenden Liste schreiben. */
+	folgeNeu?: boolean;
 	warnFelder: WarnFelder | null | undefined;
 	warnungenAn: boolean;
 	/** #2800: Radar-Regen-Schalter des Trips (`radar_alert_enabled`). */
@@ -164,7 +186,7 @@ export function tripSpeicherPayload(e: TripSpeicherEingabe) {
 	return {
 		weatherConfig: {
 			ampel: abweichungsMenge(e.vorlage, e.aufgeloest, e.auswahl),
-			metrics: tripMetriken(e.displayConfig?.metrics, e.auswahl)
+			metrics: tripMetriken(e.displayConfig?.metrics, e.auswahl, e.folgeNeu)
 		},
 		tripFelder: {
 			official_alerts_enabled: warn.official_alerts_enabled,
@@ -188,6 +210,8 @@ export type VergleichSpeicherEingabe = {
 	aggregationFuer: (id: string) => string;
 	/** Altformat-Schluessel -> Groesse (Vergleichs-Katalog); fehlt er, bleiben Zeichenketten unveraendert. */
 	altSchluessel?: AltSchluessel;
+	/** #3368: Folge der uebernommenen Vorlage statt der bestehenden Liste schreiben. */
+	folgeNeu?: boolean;
 	warnFelder: WarnFelder | null | undefined;
 	warnungenAn: boolean;
 	radarAn: boolean;
@@ -229,7 +253,7 @@ export function vergleichSpeicherPayload(e: VergleichSpeicherEingabe) {
 			ampel: abweichungsMenge(e.vorlage, e.aufgeloest, e.auswahl),
 			...(ohneListe
 				? {}
-				: { active_metrics: vergleichMetriken(bisherigeZeilen(e, folge ?? []), e.auswahl, e.aggregationFuer, e.altSchluessel) })
+				: { active_metrics: vergleichMetriken(bisherigeZeilen(e, folge ?? []), e.auswahl, e.aggregationFuer, e.altSchluessel, e.folgeNeu) })
 		},
 		official_alerts_enabled: warn.official_alerts_enabled,
 		official_warnings: warn.official_warnings,

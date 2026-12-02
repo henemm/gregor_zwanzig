@@ -21,7 +21,7 @@ import html as _html
 import re as _re
 from typing import Optional
 
-from app.ampel import ampel_seite, resolve_ampel
+from app.ampel import ampel_mit_bezug, ampel_seite, bezug_fuer, resolve_ampel
 from app.metric_catalog import get_metric
 from app.models import Corridor, MetricConfig, UnifiedWeatherDisplayConfig
 from app.profile import ActivityProfile
@@ -347,13 +347,15 @@ def render_comparison_text(
         # hourly_enabled=False laesst die Tabelle entfallen -- der Ausblick
         # haengt NICHT an dieser Bedingung (Issue #1323, bleibt unabhaengig).
         have_hourly = hourly_block_visible([loc_result], hourly_enabled)
+        # Issue #2799 S7b1c: Ampel je Ort mit der Ortshoehe als Bezug.
+        ampel_ort = ampel_mit_bezug(ampel, bezug_fuer(loc_result.location))
         outlook_rows = (
             # Issue #2049: dieselbe Zuordnung wie der HTML-Pfad -- der
             # Pflicht-Validator liest nur HTML und ist im Klartext blind
             # (#1366-Erfahrung), die Zellen muessen trotzdem uebereinstimmen.
             _build_location_outlook_rows(
                 loc_result, outlook_metrics, outlook_metric_formats, lang,
-                ampel=ampel)
+                ampel=ampel_ort)
             if outlook_enabled and loc_result.outlook_hourly_data else []
         )
         # Fix #1505 (AC-4): bei eingeschaltetem Ausblick ohne Zeilen (weder
@@ -394,7 +396,7 @@ def render_comparison_text(
                 # Windrichtung #1335) -- nur das Zeitlabel ist je Medium.
                 cells = [f"{label} {text}" for label, text in hour_cell_texts(
                     dp, visible_hour_metrics, merge_wind_dir, lang=lang,
-                    hourly_metric_formats=hourly_metric_formats, ampel=ampel,
+                    hourly_metric_formats=hourly_metric_formats, ampel=ampel_ort,
                     html=False)]
                 section_lines.append(f"   {ts}  " + "  ".join(cells))
         if outlook_rows:
@@ -407,7 +409,7 @@ def render_comparison_text(
             section_lines.append(render_outlook_plain(
                 outlook_rows, show_acc=False, metrics=outlook_metrics,
                 heading=t("vergleich.ausblick.titel", lang), show_name=False, lang=lang,
-                ampel=ampel,
+                ampel=ampel_ort,
             ).strip("\n"))
         elif outlook_state_text:
             # Fix #1505 (AC-4): benannter Zustand an derselben Stelle wie
@@ -829,10 +831,13 @@ def render_compare_telegram(
         raise TypeError("render_compare_telegram: preset ist Pflicht bei outlook_enabled")
     # Issue #3047 B-L3: die Preset-Ampel wirkt auch auf Einfach-Zellen der Liste.
     ampel = resolve_ampel(preset) if preset is not None else None
-    outlook = (outlook_enabled, outlook_metrics, outlook_metric_formats, ampel)
+    # Issue #2799 S7b1c: je Ort mit Ortshoehe als Bezug; ohne Preset bleibt None.
     blocks: list[list[str]] = [
         _telegram_location_block(
-            loc_result, dedup_ids, lang, metric_formats, unresolved_count, outlook,
+            loc_result, dedup_ids, lang, metric_formats, unresolved_count,
+            (outlook_enabled, outlook_metrics, outlook_metric_formats,
+             None if ampel is None
+             else ampel_mit_bezug(ampel, bezug_fuer(loc_result.location))),
             zaehle_fehlende=enabled_metrics is not None,
         )
         for loc_result in locations
@@ -1199,8 +1204,9 @@ def _render_compare_sms_body(
     """
     locations = location_render_order(result.locations)
     forms = [
-        _sms_location_variants(loc, enabled_metrics, metric_formats,
-                               nummer=i + 1, ampel=ampel)
+        # Issue #2799 S7b1c: Ampel je Ort mit der Ortshoehe als Bezug.
+        _sms_location_variants(loc, enabled_metrics, metric_formats, nummer=i + 1,
+                               ampel=ampel_mit_bezug(ampel, bezug_fuer(loc.location)))
         for i, loc in enumerate(locations)
     ]
     if max_chars is None or not forms:

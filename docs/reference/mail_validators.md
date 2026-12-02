@@ -374,7 +374,7 @@ Ergänzungen Runde 7 (#3047 AC-27/AC-28), alle nur mit `--konfig`:
   Mitternacht). Erwartet sind die Kernstunden 09–16 innerhalb des Fensters, eine
   Stunde außerhalb ist ein Fehler — ein gesetztes Fenster wird nicht abgelehnt.
   Trip: die Stunden der Etappentabellen sind Etappenzeiten; mit `--konfig` gilt
-  statt der festen Heuristik 06–22 das Band aus Tagesfenster und Etappenstart
+  statt der festen Heuristik das Band aus dem Tagesfenster
   (siehe unten „Stundenband", B-L5).
 - **Ortsabschnitte sprachunabhängig (B-V7):** Abschnittsköpfe werden am Aufbau
   erkannt (Etikett-Span + Name), nicht am Wort „ORT" (#3074); ausgenommen sind
@@ -436,11 +436,14 @@ Lückenschluss Runde 7 (#3047 B-L5, Paket p4b), alle nur mit `--konfig`:
   Kompass (Sektoren): Windstufe ist Untergrenze, höhere Stufe besteht; die Richtungsstufe
   prüft `--windrichtung`. Benannte Ausnahmen: `AMPEL_AUSNAHMEN` in
   `_soll_aus_konfiguration.py` (derzeit leer; Zahl darf nur sinken).
-- **Trip, Stundenband:** erlaubt sind Stunden vom früheren aus Tagesfensterbeginn
-  (Regel `tagesfenster` = ADR-0035) und Etappenstart (`stages[].start_time`,
-  Vorgabe 08:00), höchstens 06, bis zum späteren aus Fensterende und 22;
-  Fenster über Mitternacht → keine Stundengrenze. Ein Etappenstart 04:30 lehnt
-  die korrekte Mail damit nicht mehr ab. Ohne `--konfig` bleibt 06–22.
+- **Trip, Stundenband (seit #3091):** erlaubt sind Stunden ab Tagesfensterbeginn
+  (Regel `tagesfenster` = ADR-0035; der erste Etappenteil beginnt am Fensterstart,
+  ein früherer Etappenstart weitet das Band nicht) bis zum späteren aus
+  Fensterende und 22; Fenster über Mitternacht → keine Stundengrenze. Ohne
+  `--konfig` gilt das Vorgabe-Fenster, Band 04–22.
+- **Sonne-Pille (seit #3091):** die Pille liest das ganze Tagesfenster, die
+  Etappentabellen nur den Etappenteil; Pille ≥ Tabellensumme, und höchstens um
+  die Fensterstunden ohne Tabellenzeile größer (Rest steht in „Nacht am Ziel"). Nur mit `--konfig` (Fenster bekannt); ohne `--konfig` gilt strenge Gleichheit.
 - **Orte, Grundauswahl nie eingestellt** (`active_metrics` fehlt, keine
   Kanal-Liste): Soll = alle Zeilen der Vergleichstabelle in Standardfolge
   (`CV2_ZEILEN`), wie die Mail; vorher blieb die Zeilenliste ungeprüft.
@@ -885,7 +888,7 @@ Validator verlässlich gegen `gregor-test@henemm.com` prüft. Kein Mock, kein Gm
 - **full:** `multipart/alternative`, je ein `text/html`- und `text/plain`-Part,
   ≥1 sequenzielle Stundentabelle (≥2 `HH:00`-Zeilen), Werte selbst-konsistent
   (`temp_lo <= temp_hi`, Wind/Regen ≥ 0, nicht alle None/0), Stunden im
-  Tagesfenster 06–22 — dieser Check läuft seit #974 nur noch auf dem HTML-Teil
+  Tagesfenster (Vorgabe-Band 04–22, #3091) — dieser Check läuft seit #974 nur noch auf dem HTML-Teil
   **vor** dem ersten „🌙 Nacht am Ziel"-Marker; die Nacht-Sektion (kann in beiden
   morning und evening Full-Mails (#1313) erscheinen, gesteuert durch `show_night_block`,
   Ankunft→06:00 Folgetag, legitime Stunden wie 00/02/04) ist davon
@@ -949,17 +952,25 @@ Bypass.** Verhindert stille Mail-Format-Defekte vor dem Merge (Issue #810-Klasse
 Matrix-Nachweis automatisch) und den `briefing_mail_validator.py` gegen die
 zugestellte Staging-Mail grün bekommen.
 
+**Alarm-Nachweise (#3627, #3628):** Ist ein Alarm-Renderer (`alert/*.py` außer
+`official_alerts.py`) gestaged, verlangt das Gate zusätzlich den Radar- und den
+Abweichungs-Nachweis (§5, §6). Für Radar und Warn gilt zudem: Der jüngste Lauf muss
+`einstellung_geprueft: true` tragen, also mit `--konfig` gegen die Einstellung abgeglichen
+haben (§4, §5). Den Prüfaufruf liefert `scripts/send_gate_test_mails.py --only radar|official`
+(bzw. `radar-compare`, `official-compare`).
+
 ## 4. `official_alert_mail_validator.py` — amtliche Standalone-Warn-Mail (seit #1197)
 
 **Geltungsbereich:** kanonischer Acceptance-Validator für die eigenständige
 amtliche Warn-Mail (Trip- **und** Compare-Pfad), gerendert von
 `src/output/renderers/alert/official_alerts.py::render_official_alert_html`
 (bzw. `render_warn_block(variant="standalone", ...)`). Dispatcht über den
-Marker-Header `X-GZ-Mail-Type: official-alert` — falscher Mailtyp ist ein
-sauberes No-Op (Exit 0). Bis #1197 deckte **kein** Validator diesen Mailtyp
-ab; `radar_alert_mail_validator.py` behandelt `official-alert`-Mails
-ausdrücklich als No-Op (er ist für die **Nowcast**-Mail zuständig,
-`X-GZ-Mail-Type: radar-alert`).
+Marker-Header `X-GZ-Mail-Type: official-alert` — fremder oder fehlender
+Mailtyp ist seit #3627 **kein Bestehen** (Exit 1, Log `passed: false`,
+Grundsatz #1282; früher stilles No-Op mit Exit 0). Bis #1197 deckte **kein**
+Validator diesen Mailtyp ab; `radar_alert_mail_validator.py` ist für die
+**Nowcast**-Mail zuständig (`X-GZ-Mail-Type: radar-alert`) und lehnt
+`official-alert`-Mails ab.
 
 ```bash
 uv run python3 .claude/hooks/official_alert_mail_validator.py
@@ -982,10 +993,33 @@ extrahierten Klartext/HTML-Fallback.
 | P-4 | Literale `„Quelle:"` **und** `„abgerufen bei"` im Text | unabhängig von S-1b — beide Prüfungen bleiben in Kraft |
 | P-5 | Literal `„Stand: heute"` im Text | |
 
-Exit codes wie bei `radar_alert_mail_validator.py`: `0` = bestanden/No-Op,
+Exit codes wie bei `radar_alert_mail_validator.py`: `0` = bestanden,
 `1` = Spec-Verletzung mit Fehlerliste, `2` = technischer Fehler (IMAP nicht
 erreichbar). IMAP-Fetch gegen dasselbe Test-Postfach, `GZ_TEST_IMAP_*` vor
 `GZ_IMAP_*` priorisiert (Pattern wie `radar_alert_mail_validator.py`).
+
+**Einstellungs-Abgleich `--konfig PFAD --kontext trip|vergleich` (seit #3628, Scheibe S4 von
+Epic #3585).** Optional; ohne `--konfig` läuft nur die Strukturprüfung oben, stderr meldet
+„Einstellungs-Abgleich nicht geprüft", das Log trägt `einstellung_geprueft: false`. Mit
+`--konfig` prüft der Validator zusätzlich gegen ein Soll als Handtabelle im Validator (T6,
+ADR-0127, Wortlaute aus dem Katalog abgeschrieben, kein Import aus `src/`), Sprache aus
+`X-GZ-Lang`; das Log trägt `einstellung_geprueft: true`:
+
+| Kontext | Soll |
+|---|---|
+| `trip` | Betreff-Klammer = Trip-Name; Fußzeile Zeile 1 = „{Trip-Name} · Amtliche Warnung" (EN „… · Official warning") |
+| `vergleich` | Betreff-Klammer = Vergleichsname; Fußzeile Zeile 1 = „Orte · Amtliche Warnung" (EN „Locations · Official warning"), ausdrücklich **nicht** der Vergleichsname (Regel #1241); im Body genannte Ortsnamen sind Teilmenge der `locations` des Vergleichs, mindestens einer ist genannt |
+
+Exit 1 nennt Soll, Ist und die Stelle (Betreff bzw. Fußzeile). Exit 2 bei unlesbarem
+Konfig-JSON oder `--konfig` ohne `--kontext`; `--kontext` ohne `--konfig` ist eine reine
+Strukturprüfung (`einstellung_geprueft: false`). Die Fußzeile steht im Klartext-Teil in einer
+Zeile mit der Quelle („Name · Amtliche Warnung · GeoSphere Austria"), im HTML in zwei
+getrennten Elementen; der Abgleich gilt für beide Formen.
+
+**Renderer-Gate:** der Warn-Nachweis zählt nur mit `einstellung_geprueft: true` (§3). Die
+Testmails mit fertigem Prüfaufruf liefert `scripts/send_gate_test_mails.py --only official`
+bzw. `--only official-compare` (Soll-Fixtures `tests/fixtures/alarm_soll/trip.json` und
+`vergleich.json`, `ALARM_SOLL_FIXTURES`).
 
 **Nur bei Exit 0** darfst du „E2E bestanden" für diesen Mailtyp sagen.
 
@@ -993,9 +1027,12 @@ erreichbar). IMAP-Fetch gegen dasselbe Test-Postfach, `GZ_TEST_IMAP_*` vor
 
 Kurzeintrag (Audit 2026-10-21 — bis dahin nur als Vorbild in §2/§4 erwähnt). Kanonischer
 Acceptance-Validator für die Radar-Alarm-Mail: holt die zuletzt zugestellte Mail aus dem
-Test-Postfach, dispatcht über `X-GZ-Mail-Type: radar-alert` (anderer Mailtyp ⇒ No-Op, Exit 0)
+Test-Postfach, dispatcht über `X-GZ-Mail-Type: radar-alert` (fremder oder fehlender Mailtyp ⇒
+seit #3627 kein Bestehen: Exit 1, Log `passed: false`, „No-Op ist kein Bestehen")
 und prüft Plausibilität (u. a. Beginn-Uhrzeit `HH:MM`, bekannte Intensitätsstufe aus
-`radar_service.py`). Exit `0` = bestanden/No-Op, `1` = Spec-Verletzung, `2` = technischer Fehler.
+`radar_service.py`). Exit `0` = bestanden, `1` = Spec-Verletzung, `2` = technischer Fehler.
+Das Renderer-Gate verlangt für Alarm-Renderer (`alert/*.py` außer `official_alerts.py`) neben
+diesem Nachweis seit #3627 auch den Abweichungs-Nachweis (Abschnitt 6).
 Detailregeln stehen im Kopf von `.claude/hooks/radar_alert_mail_validator.py`.
 P-1 (Ortsangabe) besteht mit einer Segment-Form (Etappe, Segment, km, Ziel) oder, für
 Ortsvergleich-Radar-Mails, mit einem Ortsnamen aus der Betreff-Klammer an Ortsposition
@@ -1005,6 +1042,24 @@ zwei Orten sendet `scripts/send_gate_test_mails.py --only radar-compare`.
 ```bash
 uv run python3 .claude/hooks/radar_alert_mail_validator.py
 ```
+
+**Einstellungs-Abgleich `--konfig PFAD --kontext trip|vergleich` (seit #3628).** Wie §4:
+ohne `--konfig` stderr „Einstellungs-Abgleich nicht geprüft" und Log
+`einstellung_geprueft: false`; mit `--konfig` Soll aus der Handtabelle im Validator und Log
+`einstellung_geprueft: true`.
+
+- **Ruhezeit** (`alert_cooldown_minutes`): Vielfaches von 60 ⇒ DE „N Stunde"/„N Stunden",
+  EN „N hour"/„N hours"; sonst DE „N Minuten", EN „N minutes" (1 Minute EN „1 minute").
+  Geprüft wird der Text unmittelbar nach „höchstens einmal in" bzw. „at most once in".
+  Ruhezeit 0 oder fehlend ⇒ Exit 2 „Soll nicht definiert (siehe #3720)".
+- **Trip:** Betreff-Klammer = Trip-Name.
+- **Vergleich:** jedes Element der Betreff-Klammer ist ein Ort aus `locations` des Vergleichs
+  und steht an der Ortsposition im Body (`_ortsname_treffer`).
+
+Exit 1 nennt Soll und Ist; Exit 2 bei unlesbarem Konfig-JSON oder `--konfig` ohne
+`--kontext`. Das Renderer-Gate (§3) lässt den Radar-Nachweis nur mit
+`einstellung_geprueft: true` gelten; der jüngste Lauf zählt. Testmails mit fertigem
+Prüfaufruf: `scripts/send_gate_test_mails.py --only radar` bzw. `--only radar-compare`.
 
 **Nur bei Exit 0** darfst du „E2E bestanden" für diesen Mailtyp sagen.
 
