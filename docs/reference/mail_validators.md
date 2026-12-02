@@ -952,6 +952,13 @@ Bypass.** Verhindert stille Mail-Format-Defekte vor dem Merge (Issue #810-Klasse
 Matrix-Nachweis automatisch) und den `briefing_mail_validator.py` gegen die
 zugestellte Staging-Mail grün bekommen.
 
+**Alarm-Nachweise (#3627, #3628):** Ist ein Alarm-Renderer (`alert/*.py` außer
+`official_alerts.py`) gestaged, verlangt das Gate zusätzlich den Radar- und den
+Abweichungs-Nachweis (§5, §6). Für Radar und Warn gilt zudem: Der jüngste Lauf muss
+`einstellung_geprueft: true` tragen, also mit `--konfig` gegen die Einstellung abgeglichen
+haben (§4, §5). Den Prüfaufruf liefert `scripts/send_gate_test_mails.py --only radar|official`
+(bzw. `radar-compare`, `official-compare`).
+
 ## 4. `official_alert_mail_validator.py` — amtliche Standalone-Warn-Mail (seit #1197)
 
 **Geltungsbereich:** kanonischer Acceptance-Validator für die eigenständige
