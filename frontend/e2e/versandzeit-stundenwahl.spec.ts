@@ -10,7 +10,7 @@
 // Ausfuehren: cd frontend && npx playwright test e2e/versandzeit-stundenwahl.spec.ts
 
 import { test, expect, type Request } from '@playwright/test';
-import { tippeDatum, tippeUhrzeit } from './helpers';
+import { tippeDatum, tippeUhrzeit, tripGpxHochladen } from './helpers';
 import {
 	DESKTOP,
 	ZT,
@@ -19,7 +19,6 @@ import {
 	oeffneZustellung,
 	warteAufSpeichern
 } from './s3b2795-zustellung.helpers';
-import * as path from 'node:path';
 
 const TRIP_ID = 'e2e-gz-versandzeit-stundenwahl';
 const TRIP_NAME = 'E2E-GZ-Versandzeit Stundenwahl';
@@ -127,16 +126,9 @@ test.describe('Issue #1379/#3335: Versandzeit haelt nach dem Neuladen', () => {
 		const tabbar = page.getByTestId('tn-mobile-tabbar');
 		await tabbar.getByRole('tab', { name: /Etappen/ }).click({ force: true });
 
-		const gpx = path.resolve('./e2e/fixtures/test-trip.gpx');
-		const stageCount = await page.locator('.tn-mobile input[type="file"][accept=".gpx"]').count();
-		for (let i = 0; i < stageCount; i++) {
-			const input = page.locator('.tn-mobile input[type="file"][accept=".gpx"]').first();
-			await Promise.all([
-				page.waitForResponse((r) => r.url().includes('/api/gpx/parse'), { timeout: 30_000 }).catch(() => null),
-				input.setInputFiles(gpx)
-			]);
-			await page.waitForTimeout(600);
-		}
+		// #3672: je Etappe auf die Parse-Antwort und das Verschwinden der Datei-Eingabe warten
+		// (statt fester Pause); bleibt die Antwort aus, scheitert der Test laut.
+		await tripGpxHochladen(page, true);
 
 		await tabbar.getByRole('tab', { name: /Wetter/ }).click({ force: true });
 		// #3332 (AC-1): im Schritt Zustellung steht derselbe Reiter Zustellung wie im Hub — dieselbe
