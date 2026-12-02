@@ -12,14 +12,17 @@ from __future__ import annotations
 
 import email
 import importlib.util
+import json
 import re
+import shlex
 import sys
-from email.header import decode_header, make_header
+from email import policy
+from email.header import Header, decode_header, make_header
 from pathlib import Path
 
 import pytest
 
-from tests.tdd.test_gate_testmails_zweisprachig import _sende, draht  # noqa: F401
+from tests.tdd.test_gate_testmails_zweisprachig import _sende, _skript, draht  # noqa: F401
 
 ROOT = Path(__file__).resolve().parents[2]
 HOOKS = ROOT / ".claude" / "hooks"
@@ -89,25 +92,59 @@ def _zwei_laeufe(draht, capsys, pfad: str) -> tuple[str, str, str, str]:
     return alt[0][1], tok_alt, neu[0][1], tok_neu
 
 
-@pytest.mark.parametrize("pfad", list(PFADE))
-def test_gate_mail_betreff_traegt_den_lauf_token(draht, capsys, pfad):
-    """AC-7: am ECHTEN Betreffaufbau gelesen, nicht angenommen."""
-    mails, token = _sende(draht, capsys, "--only", pfad)
-    assert token in _betreff(mails[0][1]), _betreff(mails[0][1])
+# #2813 -> #3628 (Scheibe S4, AC-10): die Alarm-Testmails tragen Trip- bzw. Vergleichsnamen
+# EXAKT aus der Soll-Fixture (tests/fixtures/alarm_soll/), damit der Pruefer sie gegen die
+# Einstellung abgleichen kann; ein Lauf-Token im Betreff entfaellt. Eindeutigkeit kommt aus
+# dem Fixture-Namen in der Betreff-Klammer, Frische aus ``--max-age-minutes`` im Pruefaufruf.
+FREMD = "GATE2813 Fremdtrip"
+
+
+def _pruefaufruf(out: str, pfad: str) -> list[str]:
+    zeile = next(z for z in out.splitlines() if f"{PFADE[pfad]}.py" in z)
+    teile = shlex.split(zeile.split("Pruefaufruf:", 1)[1])
+    return teile
+
+
+def _mit_fremdem_namen(roh: str, fragment: str) -> str:
+    """Dieselbe Mail (gleicher Typ), Betreff-Klammer auf einen fremden Namen umgeschrieben."""
+    msg = email.message_from_string(roh, policy=policy.compat32)
+    msg.replace_header("Subject", str(Header(_betreff(roh).replace(fragment, f"[{FREMD}]"),
+                                             "utf-8")))
+    return msg.as_string()
 
 
 @pytest.mark.parametrize("pfad", list(PFADE))
-def test_filter_waehlt_die_mail_mit_token_nicht_die_neueste(draht, capsys, pfad):
-    """AC-4/AC-5: die ALTE Mail wird gewaehlt, obwohl eine neuere desselben Typs im Postfach liegt."""
-    alt, tok_alt, neu, tok_neu = _zwei_laeufe(draht, capsys, pfad)
+def test_pruefaufruf_filtert_ueber_fixture_namen_und_frische(draht, capsys, pfad):
+    """AC-7 (#2813, neu gefasst #3628): am ECHTEN Betreffaufbau gelesen -- der ausgegebene
+    Pruefaufruf filtert ueber die Betreff-Klammer mit dem Fixture-Namen und begrenzt die Frische."""
+    vorher = len(draht)
+    assert _skript().main(["--only", pfad]) == 0
+    argv = _pruefaufruf(capsys.readouterr().out, pfad)
+    fragment = argv[argv.index("--subject-contains") + 1]
+    name = json.loads((ROOT / "tests/fixtures/alarm_soll/trip.json").read_text())["name"]
+    assert fragment == f"[{name}]", argv
+    assert _betreff(draht[vorher][1]).startswith(fragment), _betreff(draht[vorher][1])
+    alter = float(argv[argv.index("--max-age-minutes") + 1])
+    assert 0 < alter <= 60, argv
+
+
+@pytest.mark.parametrize("pfad", list(PFADE))
+def test_filter_waehlt_mail_mit_fixture_namen_nicht_eine_fremde(draht, capsys, pfad):
+    """AC-4/AC-5 (#2813, neu gefasst #3628): liegt eine NEUERE Mail desselben Typs mit fremdem
+    Namen im Postfach, waehlt der Filter die Mail mit genau diesem Fixture-Namen."""
+    vorher = len(draht)
+    assert _skript().main(["--only", pfad]) == 0
+    argv = _pruefaufruf(capsys.readouterr().out, pfad)
+    fragment = argv[argv.index("--subject-contains") + 1]
+    eigen = draht[vorher][1]
+    fremd = _mit_fremdem_namen(eigen, fragment)
     val = _validator(PFADE[pfad])
-    box = _Postfach([alt, neu])  # neu ist die neueste
-    gewaehlt = val.fetch_latest_message(subject_contains=tok_alt, imap=box)
-    assert tok_alt in _betreff(gewaehlt.as_string())
-    assert tok_neu not in _betreff(gewaehlt.as_string())
-    # ohne Filter bleibt es beim bisherigen Verhalten: die neueste Mail
-    ohne = val.fetch_latest_message(imap=_Postfach([alt, neu]))
-    assert tok_neu in _betreff(ohne.as_string())
+    gewaehlt = val.fetch_latest_message(subject_contains=fragment, imap=_Postfach([eigen, fremd]))
+    assert _betreff(gewaehlt.as_string()).startswith(fragment)
+    assert FREMD not in _betreff(gewaehlt.as_string())
+    # ohne Filter bleibt es beim bisherigen Verhalten: die neueste (hier fremde) Mail
+    ohne = val.fetch_latest_message(imap=_Postfach([eigen, fremd]))
+    assert FREMD in _betreff(ohne.as_string())
 
 
 @pytest.mark.parametrize("pfad", list(PFADE))
@@ -159,8 +196,11 @@ def test_leeres_fragment_wird_abgelehnt(draht, capsys, monkeypatch, pfad, leer):
 @pytest.mark.parametrize("pfad", list(PFADE))
 def test_filter_bleibt_mit_sprache_und_empfaenger_verknuepft(draht, capsys, pfad):
     """Betreff UND Sprache UND Empfaenger (mail_waehlbar) gelten gemeinsam."""
-    alt, tok_alt, _neu, _tok_neu = _zwei_laeufe(draht, capsys, pfad)
+    alt, _tok_alt, _neu, _tok_neu = _zwei_laeufe(draht, capsys, pfad)
     val = _validator(PFADE[pfad])
-    with pytest.raises(ValueError):  # Token passt, aber die Mail ist de, gefordert en
-        val.fetch_latest_message(subject_contains=tok_alt, lang="en",
+    # #3628: Filter ist die Betreff-Klammer mit dem Fixture-Namen (kein Lauf-Token mehr).
+    fragment = _betreff(alt)[:_betreff(alt).index("]") + 1]
+    assert val.fetch_latest_message(subject_contains=fragment, imap=_Postfach([alt]))
+    with pytest.raises(ValueError):  # Betreff passt, aber die Mail ist de, gefordert en
+        val.fetch_latest_message(subject_contains=fragment, lang="en",
                                  to_contains="+en@", imap=_Postfach([alt]))

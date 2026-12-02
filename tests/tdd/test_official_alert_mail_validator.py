@@ -415,6 +415,7 @@ def _write_official_alert_log(repo: Path, *, passed: bool = True, validated_at=N
         f"workflow_id: '{_WF_NAME}'\n"
         f"passed: {str(passed).lower()}\n"
         "error_count: 0\n"
+        "einstellung_geprueft: true\n"  # #3628: Gate zaehlt nur Laeufe mit Abgleich
     )
     return p
 
@@ -432,6 +433,7 @@ def _write_radar_alert_log(repo: Path, *, passed: bool = True, validated_at=None
         f"workflow_id: '{_WF_NAME}'\n"
         f"passed: {str(passed).lower()}\n"
         "error_count: 0\n"
+        "einstellung_geprueft: true\n"  # #3628: Gate zaehlt nur Laeufe mit Abgleich
     )
     return p
 

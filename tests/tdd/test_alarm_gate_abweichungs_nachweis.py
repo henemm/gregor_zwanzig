@@ -437,6 +437,34 @@ def test_3628_ac9_juengster_radar_lauf_ohne_abgleich_blockt(repo):
     assert "radar_alert_mail_validator" in r.stderr, r.stderr
 
 
+def _abhilfe_block(meldung: str, validator: str) -> str:
+    """Abschnitt der Gate-Meldung ab ``  - <validator>.py`` bis zum naechsten Punkt."""
+    start = meldung.index(f"  - {validator}.py")
+    ende = meldung.find("\n  - ", start + 1)
+    return meldung[start:ende if ende != -1 else len(meldung)]
+
+
+def test_3628_ac9_abhilfe_je_nachweis_nennt_testmail_weg_und_pruefaufruf(repo):
+    """Adversary F005: Radar- UND Warn-Nachweis ohne Abgleich -> JEDER Abhilfe-Abschnitt nennt
+    selbst den Testmail-Weg (``send_gate_test_mails.py --only ...``) und den Pruefaufruf mit
+    ``--konfig``/``--kontext``/``--subject-contains`` (nicht nur einer der beiden)."""
+    _stage(repo, _RENDER)
+    _stage(repo, _OFFICIAL)
+    _deviation_log(repo)
+    _radar_log(repo, einstellung=False)
+    _official_log(repo, einstellung=False)
+
+    r = _gate(repo)
+
+    assert r.returncode == 2, f"bekam Exit {r.returncode}. stderr={r.stderr!r}"
+    for validator, only in (("radar_alert_mail_validator", "--only radar"),
+                            ("official_alert_mail_validator", "--only official")):
+        block = _abhilfe_block(r.stderr, validator)
+        for teil in ("send_gate_test_mails.py", only, f"{validator}.py --konfig", "--kontext",
+                     "--subject-contains"):
+            assert teil in block, f"Abhilfe fuer {validator} nennt {teil!r} nicht: {block!r}"
+
+
 # ---------------------------------------------------------------------------
 # Pruefer: echte .eml-Dateien, Hook-Kopie in einem Temp-Baum ohne Git
 # ---------------------------------------------------------------------------

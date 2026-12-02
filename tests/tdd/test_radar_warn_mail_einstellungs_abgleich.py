@@ -263,7 +263,12 @@ def _besteht(lauf, out, log) -> None:
     assert log.get("einstellung_geprueft") is True, f"Log ohne einstellung_geprueft: true: {log}"
 
 
-def _scheitert(lauf, out, *genannt: str) -> None:
+def _scheitert(lauf, out, *genannt) -> None:
+    """``genannt`` darf mit dem Log aus ``_pruefe`` beginnen (Aufruf ``*_pruefe(...)``);
+    dann muss das Log ``passed: false`` tragen. Danach folgen die genannten Texte."""
+    if genannt and not isinstance(genannt[0], str):
+        log, genannt = genannt[0], genannt[1:]
+        assert log is not None and log.get("passed") is False, f"Log ohne passed: false: {log}"
     _kein_argparse_fehler(out)
     assert lauf.returncode == 1, f"Exit 1 erwartet, bekam {lauf.returncode}:\n{out}"
     for teil in genannt:
@@ -660,3 +665,102 @@ def test_ac11_pruefer_importiert_kein_produkt_soll(pruefer):
     datei = HOOKS / f"{pruefer}.py"
     assert _produkt_importe(datei) == []
     assert scanne_validatoren([datei]) == []
+
+
+# =========================================================================== Adversary-Luecken
+# Fix-Loop 1 (#3628, Adversary F001-F004, F006): gezielte Verfaelschungen am echten Render-Output.
+def _ersetze_in_teil(eml: bytes, typ: str, alt: str, neu: str) -> bytes:
+    """``alt`` -> ``neu`` NUR im Text-Teil ``typ`` (text/plain bzw. text/html)."""
+    from tests.helpers.mail_lang_fixture import _setze_text
+
+    msg = email.message_from_bytes(eml, policy=policy.compat32)
+    treffer = 0
+    for part in msg.walk():
+        if part.get_content_type() == typ:
+            text = part.get_payload(decode=True).decode(part.get_content_charset() or "utf-8")
+            assert alt in text, f"Vorbedingung: {alt!r} fehlt im Teil {typ}"
+            treffer += 1
+            _setze_text(part, text.replace(alt, neu), part.get_content_charset() or "utf-8")
+    assert treffer == 1, f"Vorbedingung: genau ein Teil {typ}, gefunden {treffer}"
+    return msg.as_bytes()
+
+
+def _klartext(eml: bytes) -> str:
+    msg = email.message_from_bytes(eml)
+    return next(p.get_payload(decode=True).decode(p.get_content_charset() or "utf-8")
+                for p in msg.walk() if p.get_content_type() == "text/plain")
+
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+def test_f001_ort_in_der_zeile_aber_nicht_an_ortsposition_exit_1(tmp_path, lang):
+    """AC-4: der Ort steht noch in seiner Zeile, aber nicht vorn an der Ortsposition."""
+    ort = _konfig("vergleich")["locations"][1]["name"]
+    eml = _ersetze_in_teil(radar_vergleich_mail(lang), "text/plain", f"{ort} · ",
+                           f"Zeile · {ort} ")
+    zeile = next(z for z in _klartext(eml).splitlines() if ort in z)
+    assert not zeile.strip().startswith(ort), "Vorbedingung: Ort nicht mehr vorn"
+    assert ort in _betreff(eml), "Vorbedingung: Ort bleibt in der Betreff-Klammer"
+    _scheitert(*_pruefe(tmp_path, RADAR, eml, *_mit_konfig("vergleich")), ort)
+
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+@pytest.mark.parametrize("kontext", ["trip", "vergleich"])
+@pytest.mark.parametrize("teil,stelle", [("text/plain", "Klartext"), ("text/html", "HTML")])
+def test_f002_nur_eine_fusszeilen_form_falsch_exit_1(draht, tmp_path, lang, kontext, teil, stelle):
+    """AC-5/AC-6: Klartext- UND HTML-Fusszeile werden je fuer sich geprueft."""
+    if kontext == "trip":
+        eml, kopf, falsch = warn_trip_mail(draht, lang), _konfig("trip")["name"], FREMDER_TRIP
+    else:
+        eml, kopf, falsch = (warn_vergleich_mail(draht, lang), ORTE_WORT[lang],
+                             _konfig("vergleich")["name"])
+    eml = _ersetze_in_teil(eml, teil, f"{kopf} · {HERKUNFT[lang]}", f"{falsch} · {HERKUNFT[lang]}")
+    lauf, out, log = _pruefe(tmp_path, OFFICIAL, eml, *_mit_konfig(kontext))
+    _scheitert(lauf, out, log, f"{kopf} · {HERKUNFT[lang]}", f"Fußzeile ({stelle})")
+
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+def test_f003_warn_vergleich_ohne_jeden_ort_exit_1(draht, tmp_path, lang):
+    """AC-6: mindestens ein Ort des Vergleichs muss genannt sein."""
+    ort = _konfig("vergleich")["locations"][0]["name"]
+    eml = _ersetze_betreff(_ersetze_text(warn_vergleich_mail(draht, lang), ort, ""), ort, "")
+    assert all(o["name"] not in t for o in _konfig("vergleich")["locations"]
+               for t in _textteile(eml)), "Vorbedingung: kein Ort mehr genannt"
+    _scheitert(*_pruefe(tmp_path, OFFICIAL, eml, *_mit_konfig("vergleich")), "kein Ort")
+
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+@pytest.mark.parametrize("fall", ["fremder_ort", "zeile_fehlt"])
+def test_f003_nur_die_html_ortszeile_falsch_exit_1(draht, tmp_path, lang, fall):
+    """AC-6: stimmt nur die Klartext-Ortszeile, faellt die Mail trotzdem durch."""
+    ort = _konfig("vergleich")["locations"][0]["name"]
+    if fall == "fremder_ort":
+        alt, neu = f">{ort}</span>", f">{FREMDER_ORT}</span>"
+    else:
+        alt, neu = f">{ORTE_WORT[lang]}:</td>", ">Region:</td>"
+    eml = _ersetze_in_teil(warn_vergleich_mail(draht, lang), "text/html", alt, neu)
+    genannt = FREMDER_ORT if fall == "fremder_ort" else f"{ORTE_WORT[lang]}:"
+    _scheitert(*_pruefe(tmp_path, OFFICIAL, eml, *_mit_konfig("vergleich")), "Orte (HTML)",
+               genannt)
+
+
+def test_f004_eine_minute_en_singular_besteht_plural_faellt_durch(tmp_path):
+    """Handtabelle EN: 1 Minute = „1 minute“, nicht „1 minutes“."""
+    konfig = _konfig_kopie(tmp_path, "trip", alert_cooldown_minutes=1)
+    eml = radar_trip_mail("en", json.loads(konfig.read_text(encoding="utf-8")))
+    assert any(f"{PRAEFIX['en']} 1 minute." in t for t in _textteile(eml)), "Vorbedingung"
+    _besteht(*_pruefe(tmp_path, RADAR, eml, *_mit_konfig("trip", konfig)))
+    falsch = _ersetze_text(eml, f"{PRAEFIX['en']} 1 minute.", f"{PRAEFIX['en']} 1 minutes.")
+    _scheitert(*_pruefe(tmp_path, RADAR, falsch, *_mit_konfig("trip", konfig)),
+               "'1 minute'", "'1 minutes'")
+
+
+@pytest.mark.parametrize("pruefer", [RADAR, OFFICIAL])
+def test_f006_kontext_ohne_konfig_ist_strukturpruefung_ohne_abgleich(draht, tmp_path, pruefer):
+    """``--kontext`` allein: Strukturpruefung wie ohne Einstellung, Log
+    ``einstellung_geprueft: false`` (zaehlt nicht fuer das Gate), Hinweis auf stderr."""
+    eml = radar_trip_mail("de") if pruefer == RADAR else warn_trip_mail(draht, "de")
+    lauf, out, log = _pruefe(tmp_path, pruefer, eml, "--kontext", "trip")
+    _kein_argparse_fehler(out)
+    assert lauf.returncode == 0, out
+    assert HINWEIS_OHNE in lauf.stderr, lauf.stderr
+    assert log is not None and log.get("einstellung_geprueft") is False, log

@@ -171,12 +171,14 @@ _GATE_CASES = [
     ),
     (
         "radar_alert_mail_validator.py", "radar_alert_validation",
-        "_radar_validator_log_ok", "src/output/renderers/alert/render.py", {},
+        # #3628 (S4): das Gate zaehlt nur Laeufe mit Einstellungs-Abgleich.
+        "_radar_validator_log_ok", "src/output/renderers/alert/render.py",
+        {"einstellung": True},
     ),
     (
         "official_alert_mail_validator.py", "official_alert_validation",
         "_official_validator_log_ok",
-        "src/output/renderers/alert/official_alerts.py", {},
+        "src/output/renderers/alert/official_alerts.py", {"einstellung": True},
     ),
     # #3627 (S3): das Gate verlangt den Abweichungs-Nachweis fuer die
     # Alarm-Renderer (Frische gegen dieselben Radar-Muster-Dateien).

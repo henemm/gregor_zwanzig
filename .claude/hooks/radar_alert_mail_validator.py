@@ -9,16 +9,25 @@ X-GZ-Mail-Type: radar-alert und prueft sie auf Plausibilitaet.
 Vorbild: briefing_mail_validator.py (IMAP-Fetch, Exit 0/1/2, YAML-Log).
 Stdlib only -- als isoliertes Modul ladbar (keine relativen Importe).
 
+Einstellungs-Abgleich (#3628, Scheibe S4): optional ``--konfig <json>`` und
+``--kontext trip|vergleich``. Das Soll steht als Handtabelle in diesem Modul
+(T6, ADR-0127; Wortlaute aus src/i18n/messages/{de,en}/alarm.json
+abgeschrieben, kein Import aus src/): Ruhezeit unmittelbar nach dem Praefix,
+Trip-Name bzw. Orte des Vergleichs in der Betreff-Klammer. Log-Feld
+``einstellung_geprueft``.
+
 Exit codes:
     0 = alle Checks bestanden
     1 = Spec-Verletzung mit konkreter Fehlerliste (auch fremder/fehlender
         Mailtyp: No-Op ist kein Bestehen, #3627)
-    2 = technischer Fehler (IMAP nicht erreichbar)
+    2 = technischer Fehler (IMAP nicht erreichbar), Konfiguration unlesbar,
+        --konfig ohne --kontext, Soll nicht definierbar (Ruhezeit 0/fehlend)
 """
 from __future__ import annotations
 
 import email
 import imaplib
+import json
 import os
 import re
 import sys
@@ -167,7 +176,99 @@ def _ortsname_treffer(msg: Message, body: str, lang: str) -> bool:
     return False
 
 
-def validate_message(msg: Message, warnungen: list | None = None) -> tuple[bool, list[str]]:
+# Issue #3628 (T6): Soll-Handtabelle, abgeschrieben aus alarm.json
+# (alarm.radar.cooldown_praefix, alarm.dauer.stunden.*, alarm.dauer.minuten.*).
+_SOLL_PRAEFIX = {"de": ("höchstens einmal in", "hoechstens einmal in"),
+                 "en": ("at most once in",)}
+_SOLL_DAUER = {"de": {"h1": "{n} Stunde", "h": "{n} Stunden", "m1": "{n} Minuten", "m": "{n} Minuten"},
+               "en": {"h1": "{n} hour", "h": "{n} hours", "m1": "{n} minute", "m": "{n} minutes"}}
+_SOLL_UNDEFINIERT = "Soll nicht definiert (siehe #3720)"
+_KLAMMER_RE = re.compile(r"\s*\[([^\]]*)\]")
+
+
+class SollFehler(ValueError):
+    """Einstellung unlesbar oder Soll nicht definierbar: Exit 2."""
+
+
+def soll_aus_konfig(konfig, kontext: str | None) -> dict:
+    """Soll des Abgleichs aus der Einstellung (Trip- bzw. Vergleichs-JSON)."""
+    if not kontext:
+        raise SollFehler("--konfig verlangt --kontext trip|vergleich")
+    if not isinstance(konfig, dict):
+        raise SollFehler("--konfig: kein JSON-Objekt")
+    minuten = konfig.get("alert_cooldown_minutes")
+    if isinstance(minuten, bool) or not isinstance(minuten, int) or minuten < 1:
+        raise SollFehler(f"Ruhezeit alert_cooldown_minutes={minuten!r}: {_SOLL_UNDEFINIERT}")
+    soll = {"kontext": kontext, "minuten": minuten}
+    if kontext == "trip":
+        if not konfig.get("name"):
+            raise SollFehler("--konfig ohne Trip-Namen (name)")
+        soll["name"] = konfig["name"]
+    else:
+        orte = [o.get("name") for o in konfig.get("locations") or [] if isinstance(o, dict)]
+        if not orte or not all(orte):
+            raise SollFehler("--konfig ohne Orte (locations[].name)")
+        soll["orte"] = orte
+    return soll
+
+
+def soll_dauer(minuten: int, lang: str) -> str:
+    """Ruhezeit-Wortlaut: volle Stunden mit Singular/Plural, sonst Minuten."""
+    if minuten % 60 == 0:
+        n = minuten // 60
+        art = "h1" if n == 1 else "h"
+    else:
+        n = minuten
+        art = "m1" if n == 1 else "m"
+    return _SOLL_DAUER[lang][art].format(n=n)
+
+
+def _dauer_fehler(body: str, minuten: int, lang: str) -> list[str]:
+    """Jede Fundstelle des Praefixes muss unmittelbar die Soll-Dauer tragen."""
+    soll = soll_dauer(minuten, lang)
+    ist = [m.group(2).strip() for p in _SOLL_PRAEFIX[lang]
+           for m in re.finditer(rf"({re.escape(p)}) ([^.\n]*)", body)]
+    if not ist:
+        return [f"Ruhezeit: Soll '{soll}' unmittelbar nach '{_SOLL_PRAEFIX[lang][0]}', "
+                "Ist: Praefix fehlt im Body"]
+    return [f"Ruhezeit: Soll '{soll}' unmittelbar nach '{_SOLL_PRAEFIX[lang][0]}', Ist '{wert}'"
+            for wert in ist if wert != soll]
+
+
+def _ort_im_body(ort: str, body: str, lang: str) -> bool:
+    """Ort an Ortsposition ('Wo & wann: <Ort> · ...' bzw. '<Ort> · ...')."""
+    wo_wann = _ml().erwartet("alarm.mail.wo_wann", lang) + ": "
+    for zeile in body.splitlines():
+        kandidat = zeile.strip()
+        if kandidat.startswith(wo_wann):
+            kandidat = kandidat[len(wo_wann):]
+        if " · " in kandidat and kandidat.split(" · ", 1)[0] == ort:
+            return True
+    return False
+
+
+def _soll_fehler(msg: Message, body: str, lang: str, soll: dict) -> list[str]:
+    """Abgleich gegen die Einstellung (#3628): Ruhezeit, Trip-Name bzw. Orte."""
+    fehler = _dauer_fehler(body, soll["minuten"], lang)
+    treffer = _KLAMMER_RE.match(_e2e_paths.betreff_text(msg))
+    klammer = treffer.group(1).strip() if treffer else None
+    if soll["kontext"] == "trip":
+        if klammer != soll["name"]:
+            fehler.append(f"Betreff-Klammer: Soll-Trip-Name '{soll['name']}', Ist '{klammer}'")
+        return fehler
+    if not klammer:
+        return fehler + [f"Betreff-Klammer fehlt (Soll: Orte aus {soll['orte']})"]
+    for ort in klammer.split(", "):
+        if ort not in soll["orte"]:
+            fehler.append(f"Betreff-Klammer: Ort '{ort}' gehört nicht zum Vergleich "
+                          f"(Soll-Orte {soll['orte']})")
+        elif not _ort_im_body(ort, body, lang):
+            fehler.append(f"Ort '{ort}' aus der Betreff-Klammer steht nicht an Ortsposition im Body")
+    return fehler
+
+
+def validate_message(msg: Message, warnungen: list | None = None,
+                     soll: dict | None = None) -> tuple[bool, list[str]]:
     """Faellt das Urteil ueber ein geparstes email.message.Message-Objekt.
 
     Returnt (ok, errors):
@@ -175,6 +276,7 @@ def validate_message(msg: Message, warnungen: list | None = None) -> tuple[bool,
       Bestehen (#3627, Grundsatz #1282).
     - Alle Checks bestanden: (True, []).
     - Mind. ein Check schlaegt fehl: (False, [Fehlerliste]).
+    ``soll`` (#3628, aus ``soll_aus_konfig``): zusaetzlicher Einstellungs-Abgleich.
     """
     mail_type = msg.get("X-GZ-Mail-Type")
 
@@ -231,10 +333,14 @@ def validate_message(msg: Message, warnungen: list | None = None) -> tuple[bool,
             "P-4: Cooldown-Hinweis ('hoechstens einmal in') fehlt im Body."
         )
 
+    if soll is not None:  # #3628: Einstellungs-Abgleich
+        errors.extend(f"SOLL: {f}" for f in _soll_fehler(msg, body, lang, soll))
+
     return len(errors) == 0, errors
 
 
-def _write_validation_log(success: bool, errors: list, warnings: list | None = None) -> None:
+def _write_validation_log(success: bool, errors: list, warnings: list | None = None,
+                         einstellung: bool = False) -> None:
     """Strukturiertes Validator-Log YAML (fail-soft).
 
     Issue #1282 AC-4: log_dir liegt im shared-repo (git-common-dir via
@@ -271,6 +377,8 @@ def _write_validation_log(success: bool, errors: list, warnings: list | None = N
         for hinweis in warnings or []:
             safe = hinweis.replace("'", "''")
             lines.append(f"  - '{safe}'")
+        # #3628: nur ein Lauf mit Einstellungs-Abgleich zaehlt fuer das Renderer-Gate.
+        lines.append(f"einstellung_geprueft: {str(bool(einstellung)).lower()}")
 
         fd, tmp = tempfile.mkstemp(dir=str(log_dir), suffix=".tmp")
         with os.fdopen(fd, "w") as f:
@@ -365,7 +473,35 @@ def _open_test_imap():
     return imap
 
 
-def main() -> None:
+def _soll_laden(args) -> dict | None:
+    """Soll aus ``--konfig`` (#3628); ohne ``--konfig`` None (auch mit ``--kontext``:
+    reine Strukturpruefung, Log ``einstellung_geprueft: false``). Fehler: SollFehler."""
+    if args.konfig is None:
+        return None
+    try:
+        konfig = json.loads(Path(args.konfig).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise SollFehler(f"--konfig {args.konfig} unlesbar: {exc}") from exc
+    return soll_aus_konfig(konfig, args.kontext)
+
+
+def _pruefen(args, soll, warnungen: list) -> tuple[bool, list[str]]:
+    if args.eml:  # #2663: Mail aus Datei statt IMAP
+        msg = email.message_from_bytes(Path(args.eml).read_bytes())
+    else:
+        msg = fetch_latest_message(lang=args.lang or "de", to_contains=args.to_contains,
+                                   subject_contains=args.subject_contains,
+                                   max_age_minutes=args.max_age_minutes,
+                                   ignore_mail_age_reason=args.ignore_mail_age)
+    success, errors = validate_message(msg, warnungen=warnungen, soll=soll)
+    if args.eml:  # #2681/#2816: Sprache, Empfaenger, Betreff gelten auch fuer die Datei
+        auswahl = _e2e_paths.eml_auswahl_fehler(msg, args.lang, args.to_contains,
+                                               args.subject_contains)
+        success, errors = success and not auswahl, auswahl + errors
+    return success, errors
+
+
+def _argumente():
     import argparse
 
     parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
@@ -375,7 +511,15 @@ def main() -> None:
     _mail_trust.alter_argumente(parser)
     parser.add_argument("--subject-contains", default=None,
                         help="nur Mails, deren dekodierter Betreff diesen Text enthaelt (#2813)")
-    args = parser.parse_args()
+    parser.add_argument("--konfig", default=None,
+                        help="Trip- bzw. Vergleichs-JSON: Einstellungs-Abgleich (#3628)")
+    parser.add_argument("--kontext", choices=("trip", "vergleich"), default=None,
+                        help="Pflicht mit --konfig: Trip oder Orts-Vergleich (#3628)")
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = _argumente()
 
     print("=" * 70)
     print("RADAR-ALERT-MAIL-VALIDATOR -- #830")
@@ -384,18 +528,13 @@ def main() -> None:
 
     warnungen: list = []
     try:
-        if args.eml:  # #2663: Mail aus Datei statt IMAP
-            msg = email.message_from_bytes(Path(args.eml).read_bytes())
-        else:
-            msg = fetch_latest_message(lang=args.lang or "de", to_contains=args.to_contains,
-                                       subject_contains=args.subject_contains,
-                                       max_age_minutes=args.max_age_minutes,
-                                       ignore_mail_age_reason=args.ignore_mail_age)
-        success, errors = validate_message(msg, warnungen=warnungen)
-        if args.eml:  # #2681/#2816: Sprache, Empfaenger, Betreff gelten auch fuer die Datei
-            auswahl = _e2e_paths.eml_auswahl_fehler(msg, args.lang, args.to_contains,
-                                                   args.subject_contains)
-            success, errors = success and not auswahl, auswahl + errors
+        soll = _soll_laden(args)
+    except SollFehler as exc:
+        print(f"  UNGUELTIGE EINSTELLUNG: {exc}")
+        _write_validation_log(success=False, errors=[str(exc)])
+        sys.exit(2)
+    try:
+        success, errors = _pruefen(args, soll, warnungen)
     except Exception as exc:
         print(f"  TECHNISCHER FEHLER: Mail konnte nicht geladen werden: {exc}")
         _write_validation_log(success=False, errors=[str(exc)], warnings=warnungen)
@@ -403,7 +542,11 @@ def main() -> None:
 
     for hinweis in warnungen:
         print(f"WARNUNG: {hinweis}", file=sys.stderr)
-    _write_validation_log(success=success, errors=errors, warnings=warnungen)
+    if soll is None:
+        print("HINWEIS: Einstellungs-Abgleich nicht geprüft (ohne --konfig zählt der "
+              "Lauf nicht als Nachweis für das Renderer-Gate, #3628).", file=sys.stderr)
+    _write_validation_log(success=success, errors=errors, warnings=warnungen,
+                          einstellung=soll is not None)
 
     if success:
         for note in errors:
