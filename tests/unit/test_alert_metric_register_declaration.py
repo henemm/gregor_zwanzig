@@ -25,7 +25,7 @@ from dataclasses import replace
 
 from app.metric_catalog import _METRICS
 from app.models import AlertMetric
-from services.compare_alert import _SUMMARY_KEY_TO_CATALOG_ID
+from services.compare_alert import _aktive_alarm_katalog_ids
 from services.weather_change_detection import _ALERT_METRIC_TO_CATALOG_ID
 
 # Ziel-Vokabular, woertlich gespiegelt aus
@@ -141,16 +141,17 @@ def test_the_three_newcomers_resolve_and_are_reachable_unlike_humidity():
     from app.metric_catalog import alert_metric_for
 
     cases = (
-        ("temperature", "min", "temperature_min", "temp_min_c"),
-        ("cape", "max", "cape", "cape_max_jkg"),
-        ("freezing_level", "min", "freezing_level", "freezing_level_m"),
+        ("temperature", "min", "temperature_min", "temp_min"),
+        ("cape", "max", "cape", "cape_max"),
+        ("freezing_level", "min", "freezing_level", "freezing_level"),
     )
-    for metric_id, aggregation, identity, compare_key in cases:
+    for metric_id, aggregation, identity, renderer_id in cases:
         assert alert_metric_for(metric_id, aggregation) == identity
         assert identity in EVALUABLE, f"{identity} ist nicht auswertbar"
-        catalog_id = _SUMMARY_KEY_TO_CATALOG_ID[compare_key]
+        # Issue #3260 S2c: Orte-Alarmaktivierung leitet aus dem Katalog ab.
+        (catalog_id,) = _aktive_alarm_katalog_ids(frozenset({renderer_id}))
         assert catalog_id in _ALERT_METRIC_TO_CATALOG_ID[AlertMetric(identity)], (
-            f"{compare_key} → {catalog_id} ist von {identity} aus nicht erreichbar"
+            f"{renderer_id} → {catalog_id} ist von {identity} aus nicht erreichbar"
         )
 
     assert alert_metric_for("humidity", "avg") is None, (

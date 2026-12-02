@@ -298,9 +298,14 @@ describe('AC-12 (seit #2375): Speichern eines ANDEREN Reiters beruehrt die Auswa
 // (Reihenfolge "Katalog abwarten -> hydrieren -> Grundzustand aufnehmen" und
 // das Ruecksetzen bei fehlgeschlagenem PUT). `.svelte`-Dateien sind unter
 // `node --test` nicht importierbar (test-lib-loader.mjs hat keinen
-// Svelte-Transform) — dieser Nachweis liegt in
-// `frontend/e2e/compare-active-metrics-format.staging.spec.ts`: echter Klick,
-// echter PUT-Zaehler, echtes Route-Abfangen gegen Staging.
+// Svelte-Transform). Der fruehere Staging-Browsertest dafuer (#1373) ist mit
+// #3079 entfernt: er wartete auf eine seit #2794 S3a nicht mehr vorhandene
+// Oberflaeche. Das Ruecksetzen bei fehlgeschlagenem PUT ist ABGELOEST
+// (Paradigma Auto-Save mit Speicher-Chip, kein Rollback, siehe
+// docs/specs/modules/feat_2794_s3a_teil3_wetter.md). Das heutige Verhalten
+// (Chip im Fehlerzustand, Auswahl bleibt wie gesetzt, naechste Aenderung
+// speichert den vollen Stand) belegt MS-9, das Laden mit verzoegertem Katalog
+// MS-8, beide in `frontend/e2e/hub-wetter-metriken-speichert-selbst.spec.ts`.
 
 describe('Vertrag: Hydration liefert Auswahl-Schluessel', () => {
 	const STORED = [TEMP_MAX, TEMP_MIN, WIND_CHILL_MIN];

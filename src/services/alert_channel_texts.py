@@ -75,8 +75,24 @@ def build_deviation_message(
         groups, tz=tz, stand_at=_now_local(tz), reference_at=reference_at,
         anchor_points=anchor_points, location_tzs=location_tzs,
         ampel=resolve_ampel(preset),  # Issue #2792 S1c-4b: Ampel des Presets
+        format_modes=_preset_format_modes(preset),  # Issue #3260 S2d
     )
     return msg, tz
+
+
+def _preset_format_modes(preset: Optional[dict]) -> dict:
+    """#3260 S2d (ADR-0124 Nr. 11): Roh/Einfach der Stundenzeilen je Kanal
+    aus der Tabelle DIESES Presets; ohne Preset/``display_config`` roh."""
+    dc = (preset or {}).get("display_config")
+    if not dc:
+        return {}
+    from services.alert_format_modes import _alert_format_modes
+    from services.report_config_resolver import compare_enabled_reports
+
+    return _alert_format_modes(
+        dc, surface="compare", enabled_reports=compare_enabled_reports(preset),
+        hourly_enabled=bool(preset.get("hourly_enabled", True)),
+    )
 
 
 def build_onset_message(

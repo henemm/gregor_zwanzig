@@ -131,9 +131,11 @@ def _cap(user_id: str, kind: str, purpose: str) -> int:
         return max(0, limit - reserve)
     if purpose == "reply":
         # ADR-0116: eigenes Kontingent auf eigenem Zaehler. Ohne
-        # Premium-SMS-Grundlimit (free/standard) bleibt es 0.
-        if kind == "sms" or limit <= 0:
+        # Grundlimit des Kanals (free) bleibt es 0; SMS-Antworten seit #3652.
+        if limit <= 0:
             return 0
+        if kind == "sms":
+            return user_tier.daily_sms_reply_limit(user_id)
         return user_tier.daily_premium_sms_reply_limit(user_id)
     return limit  # purpose == "alert"
 
@@ -364,6 +366,9 @@ def get_daily_usage(user_id: str, now: datetime) -> dict:
             "used": _zaehlerwert(data, "sms"),
             "limit": _limit(user_tier.daily_sms_limit, "sms"),
             "reserve": user_tier.SMS_ALARM_RESERVE,
+            # #3653: Antworten auf Befehle per normaler SMS (#3652), eigenes Kontingent.
+            "reply_used": _zaehlerwert(data, "sms_reply"),
+            "reply_limit": _limit(user_tier.daily_sms_reply_limit, "sms_reply"),
         },
         "premium_sms": {
             "used": _zaehlerwert(data, "premium_sms"),

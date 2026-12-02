@@ -66,13 +66,49 @@ test.describe('Issue #214 — Btn Feature-Paritaet', () => {
 		await expect(disabledLink).toHaveAttribute('role', 'link');
 	});
 
-	test('AC-7 + AC-8: <button> + disabled hat natives disabled-Attribut und sichtbar reduzierte Opacity', async ({
+	test('AC-7 + AC-8: <button> + disabled hat natives disabled, keine Abblendung, Schrift --g-ink-3, Kontrast >= 4,5:1 (#2371)', async ({
 		page
 	}) => {
+		// #2916: seit #2371 wird ein gesperrter Knopf nicht mehr abgeblendet (opacity),
+		// sondern in --g-ink-3 auf transparentem Grund gezeichnet (WCAG AA, app.css).
 		const disabled = page.getByTestId('btn-showcase-state-disabled');
 		await expect(disabled).toBeDisabled();
-		const opacity = await disabled.evaluate((el) => parseFloat(getComputedStyle(el).opacity));
-		expect(opacity).toBeLessThan(1);
+		const m = await disabled.evaluate((el) => {
+			const rgb = (s: string) => (s.match(/[\d.]+/g) ?? []).map(Number);
+			const lum = (c: number[]) => {
+				const [r, g, b] = c.slice(0, 3).map((v) => {
+					const x = v / 255;
+					return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+				});
+				return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+			};
+			// Erwartete Farbe: --g-ink-3 im selben Kontext aufloesen (Theme-unabhaengig).
+			const probe = document.createElement('span');
+			probe.style.color = 'var(--g-ink-3)';
+			el.parentElement!.appendChild(probe);
+			const erwartet = getComputedStyle(probe).color;
+			probe.remove();
+			// Effektiver Hintergrund: erster Vorfahr mit nicht-transparentem Grund, sonst weiss.
+			let bg = [255, 255, 255];
+			for (let n: Element | null = el; n; n = n.parentElement) {
+				const c = rgb(getComputedStyle(n).backgroundColor);
+				if (c.length >= 3 && (c.length < 4 || c[3] > 0)) {
+					bg = c;
+					break;
+				}
+			}
+			const style = getComputedStyle(el);
+			const [l1, l2] = [lum(rgb(style.color)), lum(bg)].sort((a, b) => b - a);
+			return {
+				opacity: parseFloat(style.opacity),
+				color: style.color,
+				erwartet,
+				kontrast: (l1 + 0.05) / (l2 + 0.05)
+			};
+		});
+		expect(m.opacity).toBe(1);
+		expect(m.color).toBe(m.erwartet);
+		expect(m.kontrast).toBeGreaterThanOrEqual(4.5);
 	});
 
 	test('AC-9 + AC-10: SVG-Icon-Sizing pro Size (md=16px, lg=18px)', async ({ page }) => {

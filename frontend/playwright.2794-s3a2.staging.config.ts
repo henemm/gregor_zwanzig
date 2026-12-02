@@ -4,7 +4,7 @@ import { ausUmgebung } from './e2e/stagingZugang';
 // `s3a2794-hub-reiter-wetter-zustellung.spec.ts` (die Spec `s3a2794-zustellung-inventar-speicherweg.spec.ts`
 // zu AC-7/AC-8 ist mit #3036 als veraltet entfallen) gegen https://staging.gregor20.henemm.com
 // (nur /e2e-verify, nie gegen Produktion). Staging steht hinter nginx-Basic-Auth
-// (Validator-Creds), Login ueber das Setup-Projekt von #1895. Analog playwright.1895.staging.config.ts.
+// (Validator-Creds), Login ueber das Setup-Projekt von #1895. Analog playwright.staging-gemeinsam.config.ts.
 //   cd frontend && npx playwright test --config playwright.2794-s3a2.staging.config.ts
 const user = ausUmgebung('GZ_VALIDATOR_USER', 'E2E_USER');
 const pass = ausUmgebung('GZ_VALIDATOR_PASS', 'E2E_PASS');

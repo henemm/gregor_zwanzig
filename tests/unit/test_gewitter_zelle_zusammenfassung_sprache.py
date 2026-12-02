@@ -190,24 +190,26 @@ def _stunden_mittel_hagel():
             + [_dp(h) for h in range(12, 16)])
 
 
+# #3260 S3a: Regenwort aus der Spitzenstunde (4 mm/h -> mäßig), Wind 40 km/h
+# in der Tabellenskala -> sehr stark.
 def test_zusammenfassung_englisch():
     satz = _satz("en", _stunden_mittel_hagel())
-    assert satz == ("Lienz: 8–14°C, feels 5–9°C, Clouds 60%, heavy rain 9:00–12:00, "
-                    "strong wind 40 km/h, gusts up to 70 km/h from 6:00, "
+    assert satz == ("Lienz: 8–14°C, feels 5–9°C, Clouds 60%, moderate rain 9:00–12:00, "
+                    "very strong wind 40 km/h, gusts up to 70 km/h from 6:00, "
                     "Thunderstorm medium 9:00–12:00 · CAPE · Hail: yes"), satz
 
 
 def test_zusammenfassung_deutsch_unveraendert():
     satz = _satz(None, _stunden_mittel_hagel())
-    assert satz == ("Lienz: 8–14°C, gef. 5–9°C, Wolken 60%, starker Regen 9:00–12:00, "
-                    "starker Wind 40 km/h, Böen bis 70 km/h ab 6:00, "
+    assert satz == ("Lienz: 8–14°C, gef. 5–9°C, Wolken 60%, mäßiger Regen 9:00–12:00, "
+                    "sehr starker Wind 40 km/h, Böen bis 70 km/h ab 6:00, "
                     "Gewitter mittel 9:00–12:00 · CAPE · Hagel: ja"), satz
     assert _satz("de", _stunden_mittel_hagel()) == satz
 
 
 @pytest.mark.parametrize("lang,erwartet", [
-    ("en", "Clouds 60%, dry, heavy rain from 9:00, strong wind"),
-    ("de", "Wolken 60%, trocken, starker Regen ab 9:00, starker Wind"),
+    ("en", "Clouds 60%, dry, moderate rain from 9:00, very strong wind"),
+    ("de", "Wolken 60%, trocken, mäßiger Regen ab 9:00, sehr starker Wind"),
 ])
 def test_zusammenfassung_regen_beginnt_spaeter(lang, erwartet):
     stunden = [_dp(h, regen=4.0 if h >= 9 else 0.0) for h in range(6, 16)]
@@ -219,10 +221,11 @@ def test_zusammenfassung_regen_beginnt_spaeter(lang, erwartet):
     ("de", ("leichter Regen", "trocken ab", "schwacher Wind", "Instabile Luftmasse (leicht) 9:00–10:00")),
 ])
 def test_zusammenfassung_leicht_und_ende(lang, erwartet):
-    stunden = ([_dp(6, regen=0.5, wind=10, boe=12, gewitter=ThunderLevel.NONE)]
-               + [_dp(h, regen=0.5, wind=10, boe=12) for h in range(7, 9)]
-               + [_dp(9, wind=10, boe=12, gewitter=ThunderLevel.LOW, signale=["cape"])]
-               + [_dp(h, wind=10, boe=12) for h in range(10, 16)])
+    # #3260 S3a: schwach heisst < 10 km/h (Tabellenskala), daher 9 km/h.
+    stunden = ([_dp(6, regen=0.5, wind=9, boe=11, gewitter=ThunderLevel.NONE)]
+               + [_dp(h, regen=0.5, wind=9, boe=11) for h in range(7, 9)]
+               + [_dp(9, wind=9, boe=11, gewitter=ThunderLevel.LOW, signale=["cape"])]
+               + [_dp(h, wind=9, boe=11) for h in range(10, 16)])
     satz = _satz(lang, stunden)
     for teil in erwartet:
         assert teil in satz, (teil, satz)
@@ -237,11 +240,12 @@ def test_zusammenfassung_herkunft_in_nutzersprache(lang, herkunft):
 
 
 @pytest.mark.parametrize("lang,erwartet", [
-    ("en", ("moderate rain", "storm gusts", "Thunderstorm medium 9:00–10:00")),
-    ("de", ("mäßiger Regen", "Sturmböen", "Gewitter mittel 9:00–10:00")),
+    ("en", ("moderate rain", "very strong wind", "Thunderstorm medium 9:00–10:00")),
+    ("de", ("mäßiger Regen", "sehr starker Wind", "Gewitter mittel 9:00–10:00")),
 ])
 def test_zusammenfassung_maessig_sturm_freundlich(lang, erwartet):
-    stunden = ([_dp(h, regen=0.6 if h < 10 else 0.0, wind=70, boe=80,
+    # #3260 S3a: kein Sonderwort „Sturm“; Regenwort aus der Spitzenstunde (3 mm/h).
+    stunden = ([_dp(h, regen=3.0 if h < 10 else 0.0, wind=70, boe=80,
                     gewitter=ThunderLevel.MED if h == 9 else ThunderLevel.NONE)
                 for h in range(6, 16)])
     satz = _satz(lang, stunden, friendly=True)
@@ -259,9 +263,9 @@ def test_ortsvergleich_wrapper_ohne_lang_deutsch_mit_lang_englisch():
     )
     de = format_location_summary(ort)
     en = format_location_summary(ort, lang="en")
-    assert de.startswith("Lienz: ") and "starker Regen" in de and "Gewitter mittel" in de
+    assert de.startswith("Lienz: ") and "mäßiger Regen" in de and "Gewitter mittel" in de
     assert "Böen bis 70 km/h ab" in de and "Hagel: ja" in de
-    assert en.startswith("Lienz: ") and "heavy rain" in en and "Thunderstorm medium" in en
+    assert en.startswith("Lienz: ") and "moderate rain" in en and "Thunderstorm medium" in en
     assert "gusts up to 70 km/h from" in en and "Hail: yes" in en
     for wort in ("Regen", "möglich", "Böen", "Hagel", "Wind "):
         assert wort not in en, (wort, en)

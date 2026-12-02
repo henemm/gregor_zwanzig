@@ -235,6 +235,8 @@
     --g-ampel-gelb:     #b98100;
     --g-ampel-orange:   #d4530a;
     --g-ampel-rot:      #a8104a;
+    /* #3260 B1 (AC-7): Schrift der Orange-Pille, >= 4,5:1 gegen die getönte Fläche (6,0:1). */
+    --g-ampel-orange-text: #9a3a05;
 
     /* Issue #267 — Mobile App-Shell Tokens */
     --g-paper-deep: #ecead9;  /* #576: tokens.css-Sync */
@@ -375,6 +377,8 @@
     --g-ampel-gelb:     #d69500;
     --g-ampel-orange:   #d4530a;
     --g-ampel-rot:      #d43a76;
+    /* #3260 B1 (AC-7): Schrift der Orange-Pille gegen die getönte Fläche (6,9:1). */
+    --g-ampel-orange-text: #f59a5c;
 
     /* Status-Paare */
     --g-ok-bg:          #16281a;
@@ -718,6 +722,8 @@
   [data-slot="pill"][data-tone="good"]     { background: rgba(61,107,58,0.10);         color: var(--g-good); }
   [data-slot="pill"][data-tone="warn"]     { background: rgba(192,138,26,0.12);        color: var(--g-warn-deep); }
   [data-slot="pill"][data-tone="bad"]      { background: rgba(168,50,50,0.10);         color: var(--g-bad); }
+  /* #3260 B1: vierte Etappen-Stufe „Kritisch“; Schrift-Token je Modus, Kontrast >= 4,5:1. */
+  [data-slot="pill"][data-tone="orange"]   { background: color-mix(in srgb, var(--g-ampel-orange) 12%, transparent); color: var(--g-ampel-orange-text); }
   /* #371: ghost-Tone (Sandbox atoms.jsx::Pill) — transparent mit Rule-Border */
   [data-slot="pill"][data-tone="ghost"]    { background: transparent;                  color: var(--g-ink-3); border: 1px solid var(--g-rule); }
   /* #2980 AC-21/AC-22 (ADR-0118, Mockup .pill.good/.pill.neutral): Status-Schild (StatusSchild,

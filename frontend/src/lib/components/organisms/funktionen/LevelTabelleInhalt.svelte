@@ -27,6 +27,7 @@
 		email: 'level.zeile.email',
 		telegram: 'level.zeile.telegram',
 		sms_pro_tag: 'level.zeile.sms_pro_tag',
+		sms_antworten_pro_tag: 'level.zeile.sms_antworten_pro_tag',
 		premium_sms_pro_tag: 'level.zeile.premium_sms_pro_tag',
 		premium_sms_antworten_pro_tag: 'level.zeile.premium_sms_antworten_pro_tag',
 		alarme_pro_tag: 'level.zeile.alarme_pro_tag'

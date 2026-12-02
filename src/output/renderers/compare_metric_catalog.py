@@ -12,17 +12,15 @@ noch nicht vom Frontend konsumiert. Keine Aenderung an compareMetricDefs.ts,
 corridorEditorState.ts oder der `active_metrics`/`corridors`-Persistenz.
 
 Teil 3 (docs/specs/modules/compare_metric_ssot_final.md, D1 Hybrid): jeder
-Eintrag traegt zusaetzlich `alarmCapable: bool` -- `True` fuer genau die 10
-Keys aus `compare_alert.py::_SUMMARY_KEY_TO_CATALOG_ID` (semantisches
-Alarm-Engine-Wissen gehoert ins Backend), sonst `False`.
+Eintrag traegt zusaetzlich `alarmCapable: bool` (semantisches Alarm-Engine-Wissen
+gehoert ins Backend).
 
 #1435 E1a (docs/specs/modules/feat_1435_e1a_alarmfaehigkeit_register.md): jeder
 Eintrag traegt zusaetzlich `alertMetric` -- die Alarm-Identitaet des Paares
 (Groesse, Auswertung) aus dem zentralen Register, `None` wenn die Zeile keinen
 Alarm ausloesen kann. `alarmCapable` wird ab jetzt daraus abgeleitet
-(`is not None`) statt aus `_SUMMARY_KEY_TO_CATALOG_ID.keys()`; die Menge bleibt
-dieselben 10 Keys (verhaltensneutral, nachgewiesen in
-`tests/unit/test_alert_metric_identity_delivery.py`).
+(`is not None`); nachgewiesen in
+`tests/unit/test_alert_metric_identity_delivery.py`.
 
 #1373 (S2 Scheibe A, docs/specs/modules/feat_1373_s2_ein_katalog.md): jeder
 Eintrag traegt zusaetzlich `metric_id` (Kennung der zentralen Katalog-Groesse
@@ -75,7 +73,6 @@ from output.renderers.compare_hourly_metric_ids import (
     hourly_exclusion_reason,
 )
 from output.renderers.compare_metric_ids import FRONTEND_TO_RENDERER_METRIC_ID
-from services.compare_alert import _SUMMARY_KEY_TO_CATALOG_ID
 
 # #1911 (Befund B2): ordinalLabels war ein handgepflegtes Literal, das seit
 # der Ordinalverschiebung schon einmal driftete (#1474 F001). Ableitung aus
@@ -206,16 +203,6 @@ assert _catalog_keys == _resolver_keys, (
     "compare_metric_ids.FRONTEND_TO_RENDERER_METRIC_ID ab: "
     f"nur im Katalog: {_catalog_keys - _resolver_keys}, "
     f"nur im Resolver: {_resolver_keys - _catalog_keys}"
-)
-
-# Drift-Waechter (Teil 3, defensiv): alarmfaehige Keys muessen eine Teilmenge
-# der Katalog-Keys sein -- kein neuer Datenverlust-Pfad, falls
-# _SUMMARY_KEY_TO_CATALOG_ID jemals einen Key nennt, den es im Katalog nicht
-# (mehr) gibt.
-_alarm_keys = set(_SUMMARY_KEY_TO_CATALOG_ID.keys())
-assert _alarm_keys <= _catalog_keys, (
-    "compare_alert._SUMMARY_KEY_TO_CATALOG_ID nennt Keys, die nicht im "  # i18n-log
-    f"Compare-Metrik-Katalog existieren: {_alarm_keys - _catalog_keys}"
 )
 
 
@@ -407,9 +394,8 @@ def get_compare_metric_catalog(
         aggregation = entry["aggregation"]
         # #1435 E1a: die Alarm-Identitaet kommt aus dem zentralen Register
         # (Paar Groesse+Auswertung); `alarmCapable` ist ab jetzt nur noch ihre
-        # Boolean-Sicht statt einer zweiten, handgepflegten Liste. Die Menge ist
-        # verhaltensneutral identisch zu _SUMMARY_KEY_TO_CATALOG_ID (10 Keys),
-        # bewiesen in tests/unit/test_alert_metric_identity_delivery.py.
+        # Boolean-Sicht statt einer zweiten, handgepflegten Liste (bewiesen in
+        # tests/unit/test_alert_metric_identity_delivery.py).
         alert_metric = alert_metric_for(metric_id, aggregation)
         # #1406 Scheibe B: der Stundenverlauf speist seine Grundauswahl aus
         # DIESER Antwort. Damit die Bedienflaeche keine eigene Alias-Tabelle,
