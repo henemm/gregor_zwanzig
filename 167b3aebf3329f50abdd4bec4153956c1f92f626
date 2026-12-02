@@ -1,0 +1,68 @@
+{
+  "verified_commit": "167b3aebf3329f50abdd4bec4153956c1f92f626",
+  "findings": [
+    {
+      "ac": "Smoke",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Staging health 200, commit 2d42b6264 = origin/main",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2/AC-3/AC-4",
+      "status": "PASS",
+      "url": "/trips/<id> (Hub route+vergleich)",
+      "evidence": "spec-run sprachwechsel.spec.ts 8/8 gruen: Hub route und vergleich, Start, Login, Cockpit, Konto in DE und EN ohne Sprach-Mischung; bestehende Anzeige unveraendert",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1/AC-5/AC-6/AC-7",
+      "status": "SKIP",
+      "url": "-",
+      "evidence": "Orange-Stufe auf Staging nicht herstellbar, Backend liefert orange erst ab Scheibe B2 (Spec DoD); belegt per SSR-Render- und Kontrast-Tests, CI frontend-test gruen",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Elementliste-Hub",
+      "status": "SKIP",
+      "url": "/",
+      "evidence": "elementliste-abgleich ueberschritt 600s-Laufzeitgrenze des Pruefzugangs, kein Ergebnis",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-02T06:57:00.169081+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: frontend-only, Orange erst ab B2 sichtbar; Hub DE/EN unveraendert (sprachwechsel 8/8), Staging=2d42b6264",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: frontend-only, Orange erst ab B2 sichtbar; Hub DE/EN unveraendert (sprachwechsel 8/8), Staging=2d42b6264",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-02T06:57:00.169081+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
