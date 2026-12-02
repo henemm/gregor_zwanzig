@@ -240,6 +240,43 @@ nimmt nur Mails der gewaehlten Sprache **und** ihres Empfaengers (`de`: To ohne 
 `en`: To mit `+en@`); eine Mail des anderen Nutzers erfuellt den Lauf nie.
 Der Staging-Mailweg fuer Trip und Compare ist mit `staging_mail_pruefen.py` geloest (#2774, `en`: #2830).
 
+### Abweichungs-Alarm (#3626, Pflicht bei Aenderungen am Abweichungs-Alarm, DE und EN)
+
+**Hauptweg: Staging-Werkzeug.** Es legt einen Wegwerf-Nutzer an (`en`: fester Nutzer `en`,
+nie geloescht), legt Trip bzw. Orts-Vergleich an, loest den Test-Alarm ueber die Go-API mit der
+Sitzung dieses Nutzers aus (`POST /api/briefings/{id}/test-alert?kind=route|vergleich`, nie am
+Kern vorbei), wartet auf die Mail `X-GZ-Mail-Type: deviation-alert` mit dem Marker `GZM <tag>` im
+Betreff und prueft sie mit `deviation_alert_mail_validator.py` gegen das frisch gelesene,
+gespeicherte Objekt (`--konfig`, `--kontext trip|vergleich`). Aufraeumen immer im `finally`.
+
+```bash
+python3 .claude/tools/staging_mail_pruefen.py --typ deviation
+python3 .claude/tools/staging_mail_pruefen.py --typ deviation --lang en
+```
+
+`--typ deviation-trip` bzw. `--typ deviation-compare` fahren nur einen der beiden Pfade.
+Exit 0 = beide Pruefer-Laeufe „E2E bestanden“; Exit 1 = Pruefer-Befund, keine Mail in der
+Wartezeit oder Versand abgelehnt (Antwort ohne `email` in `sent_channels`, etwa
+`keine_alarm_kanaele` oder Mengenbremse der Go-Route); Exit 2 = Aufruf-/Umgebungsfehler
+(Zugangsdaten, Registrierung, Aufraeumen). Ein frischer Wegwerf-Nutzer je Lauf trifft die
+Mengenbremse nicht; wiederholte Laeufe mit dem Nutzer `en` koennen sie treffen.
+
+**Gate-Weg (synthetisch, aus dem Staging-Checkout):** feste Soll-Einstellung aus
+`tests/fixtures/deviation_gate/trip.json` und `vergleich.json`, Versand ueber den echten
+Alarmpfad an das Test-Postfach. Das Skript druckt `Token fuer diesen Lauf: …` und je Fall den
+fertigen Pruefaufruf (`--konfig <fixture> --kontext … --subject-contains <token> --lang …`):
+
+```bash
+uv run python3 scripts/send_gate_test_mails.py --only deviation
+uv run python3 .claude/hooks/deviation_alert_mail_validator.py --konfig tests/fixtures/deviation_gate/trip.json --kontext trip --subject-contains <token> --lang de
+uv run python3 .claude/hooks/deviation_alert_mail_validator.py --konfig tests/fixtures/deviation_gate/vergleich.json --kontext vergleich --subject-contains <token> --lang de
+```
+
+`--lang en` geht nur aus dem Staging-Checkout (sonst Exit 3, Herkunftssperre #2813); dann
+zusaetzlich `--to-contains "+en@"`. Der Pruefer endet mit Exit 0 (bestanden), Exit 1
+(Verletzung oder keine Abweichungs-Alarm-Mail) oder Exit 2 (ungueltiger Aufruf, fremder
+Absender, zu alte Mail). Im Standardlauf ohne `--only` sendet das Skript keinen Abweichungs-Alarm.
+
 ### Rezept: Befehl per echtem Mail-Eingang auf Staging
 
 Fuer Aenderungen an E-Mail-Befehlen (`status`, `heute`, Ruhetag, Startdatum;

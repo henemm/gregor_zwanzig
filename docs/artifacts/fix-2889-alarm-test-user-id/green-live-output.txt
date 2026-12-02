@@ -1,0 +1,20 @@
+rootdir: /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/silly-juggling-orbit
+configfile: pyproject.toml
+plugins: socket-0.8.0, xdist-3.8.0, timeout-2.4.0, anyio-4.14.2
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 10 items
+
+tests/tdd/test_bug_338_openmeteo_call_counter.py::test_ac1_fetch_forecast_appends_one_jsonl_line PASSED [ 10%]
+tests/tdd/test_bug_338_openmeteo_call_counter.py::test_ac2_alarm_path_sets_source_alarm PASSED [ 20%]
+tests/tdd/test_bug_338_openmeteo_call_counter.py::test_ac2_trend_path_sets_source_trend PASSED [ 30%]
+tests/tdd/test_bug_338_openmeteo_call_counter.py::test_ac2_preview_path_sets_source_vorschau PASSED [ 40%]
+tests/tdd/test_bug_338_openmeteo_call_counter.py::test_ac3_unwritable_log_target_is_swallowed PASSED [ 50%]
+tests/tdd/test_bug_338_openmeteo_call_counter.py::test_ac4_analyze_script_breaks_down_by_source_endpoint_hour PASSED [ 60%]
+tests/tdd/test_issue_338_go_geosphere_counter.py::test_ac2_geosphere_clouds_logs_source_geosphere_clouds PASSED [ 70%]
+tests/tdd/test_issue_338_go_geosphere_counter.py::test_ac3_existing_six_tests_still_green PASSED [ 80%]
+tests/tdd/test_issue_338_go_geosphere_counter.py::test_ac4_analyze_aggregates_python_and_go_sources PASSED [ 90%]
+tests/tdd/test_issue_338_go_geosphere_counter.py::test_call_log_module_exposes_api_and_marker_order PASSED [100%]
+
+======================== 10 passed in 355.98s (0:05:55) ========================

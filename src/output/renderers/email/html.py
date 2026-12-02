@@ -7,6 +7,7 @@ Bit-identical to TripReportFormatter._render_html() pre-β3.
 from __future__ import annotations
 
 import html as _html
+import inspect
 import logging
 import re as _re
 from datetime import datetime, timezone
@@ -807,7 +808,14 @@ def _allowed_col_keys_for_horizon(
     return keys
 
 
-def render_html(
+def render_html(*, dc: UnifiedWeatherDisplayConfig, **kwargs) -> str:
+    """Einstieg ohne Ampel: loest die Abo-Ampel aus ``dc`` auf (#2799 S7b1a).
+
+    Parameter wie ``render_html_mit_ampel`` (ohne ``ampel``)."""
+    return render_html_mit_ampel(dc=dc, ampel=resolve_ampel(dc), **kwargs)
+
+
+def render_html_mit_ampel(
     *,
     segments: list[SegmentWeatherData],
     seg_tables: list[list[dict]],
@@ -846,6 +854,7 @@ def render_html(
     undelivered: Optional[list] = None,
     starkregen_hint_text: Optional[str] = None,
     lang: Lang = "de",
+    ampel: dict,
     **_ignored,
 ) -> str:
     """Render full HTML e-mail body. Pure function.
@@ -868,8 +877,8 @@ def render_html(
     (Markierung abgeschaltet, AC-24; die gespeicherten Bereiche bleiben).
     """
     # Issue #2792 S1c-4b: Einstieg loest die Ampel des Abos (``dc``) EINMAL
-    # auf und reicht sie an jede Farbentscheidung durch.
-    ampel = resolve_ampel(dc)
+    # auf und reicht sie an jede Farbentscheidung durch. #2799 S7b1a: die
+    # Aufloesung liegt im Einstieg ``render_html`` bzw. beim Trip-Briefing.
     # Bug #397: Datums-Header in Ortszeit (passt zu lokalen Segment-Zeiten).
     report_date = local_fmt(segments[0].segment.start_time, tz, "%d.%m.%Y")
     # Issue #342: Tages-Basis für Pro-Metrik-Horizont-Filter.
@@ -1638,3 +1647,11 @@ def render_html(
 </body>
 </html>"""
     return html
+
+
+# #2799 S7b1a: der Einstieg ``render_html`` reicht per ``**kwargs`` durch, zeigt
+# aber die Parameter des Ziels (ohne ``ampel``) -- eine Quelle, kein Drift;
+# Signatur-Pruefungen (#3096 ``email_rows``, #3277) sehen sie weiter.
+_ZIEL = inspect.signature(render_html_mit_ampel)
+render_html.__signature__ = _ZIEL.replace(
+    parameters=[p for p in _ZIEL.parameters.values() if p.name != "ampel"])

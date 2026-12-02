@@ -1,0 +1,432 @@
+........................................................................ [ 18%]
+........................................................................ [ 36%]
+........................................................................ [ 54%]
+........................................................................ [ 73%]
+........................................................................ [ 91%]
+..................................                                       [100%]
+==================================== PASSES ====================================
+______________ test_ac7_gescheiterter_versand_ergibt_exit_1[trip] ______________
+------------------------------ Captured log call -------------------------------
+ERROR    services.notification_service:notification_service.py:2181 Email alert failed for GATE3626 209c0008: [email] SMTP permanent error 554: b'abgelehnt (Testsenke)'
+ERROR    services.notification_service:notification_service.py:2181 Email alert failed for GATE3692 209c0008: [email] SMTP permanent error 554: b'abgelehnt (Testsenke)'
+___________ test_ac7_gescheiterter_versand_ergibt_exit_1[vergleich] ____________
+------------------------------ Captured log call -------------------------------
+ERROR    services.notification_service:notification_service.py:2181 Email alert failed for GATE3626 c852328f Ort 1, GATE3626 c852328f Ort 2: [email] SMTP permanent error 554: b'abgelehnt (Testsenke)'
+ERROR    services.notification_service:notification_service.py:2181 Email alert failed for GATE3692 c852328f Ort 1, GATE3692 c852328f Ort 2: [email] SMTP permanent error 554: b'abgelehnt (Testsenke)'
+____________ test_ac8_standardlauf_sendet_keinen_abweichungs_alarm _____________
+----------------------------- Captured stdout call -----------------------------
+Token fuer diesen Lauf: 8c01d939
+(a) Standalone amtliche Warnung gesendet: True
+(b) Trip-Briefing (full) + WarnBlock gesendet: True
+    Soll Windrichtung: {"ampel": {"template": "radtour"}, "peilung": {"2": 0.0, "3": 0.0, "4": null, "5": 0.0}, "wind_zellen": {"2": ["orange", "orange"], "3": ["yellow", "yellow", "green"], "4": ["orange", "orange"], "5": ["red", "red"]}}
+(c) Orts-Vergleich + WarnBlock gesendet: True
+    Soll Windrichtung: {"ampel": {"template": "allgemein", "metrics": {"wind_direction": {"enabled": true, "modus": "sektoren", "sektoren": ["N"], "upper": {"yellow": 10, "orange": 20, "red": 40}}}}, "orte": {"Gatehausen Nord": ["orange", "orange"], "Gatehausen Mitte": ["green", "yellow"], "Gatehausen Sued": ["green", "green"]}}
+An: gregor-test@henemm.com -- Sprache: de -- Token: 8c01d939
+_______________ test_f021_log_schreiben_ist_fail_soft[bestanden] _______________
+----------------------------- Captured stdout call -----------------------------
+ABWEICHUNGS-ALARM-MAIL-VALIDATOR -- #3625
+OK E2E bestanden: Abweichungs-Alarm-Mail entspricht der Einstellung.
+______________ test_f021_log_schreiben_ist_fail_soft[verletzung] _______________
+----------------------------- Captured stdout call -----------------------------
+ABWEICHUNGS-ALARM-MAIL-VALIDATOR -- #3625
+SPEC-VERLETZUNGEN GEFUNDEN:
+----------------------------- Captured stderr call -----------------------------
+  - HTML: Kopfzählung '2 Änderungen seit dem Briefing', aber 3 Ereignisse
+  - HTML: Kopfzählung '2 Änderungen seit dem Briefing', aber 3 Ereignisse
+  - Text: Kopfzählung '2 Änderungen seit dem Briefing', aber 3 Ereignisse
+  - Text: Kopfzählung '2 Änderungen seit dem Briefing', aber 3 Ereignisse
+=========================== short test summary info ============================
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_echte_schwellen_mail_besteht[deviation_alert_schwelle_trip_einzel_de.eml]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_echte_schwellen_mail_besteht[deviation_alert_schwelle_trip_einzel_en.eml]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_echte_schwellen_mail_besteht[deviation_alert_schwelle_trip_ohne_regel_de.eml]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_echte_schwellen_mail_besteht[deviation_alert_schwelle_trip_mehr_de.eml]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_echte_schwellen_mail_besteht[deviation_alert_schwelle_trip_unter_de.eml]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_echte_schwellen_mail_besteht[deviation_alert_schwelle_trip_nutzer_b_de.eml]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_echte_schwellen_mail_besteht[deviation_alert_schwelle_misch_de.eml]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_echte_schwellen_mail_besteht[deviation_alert_schwelle_orte_de.eml]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_echte_schwellen_mail_besteht[deviation_alert_schwelle_orte_en.eml]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_echte_schwellen_mail_besteht[deviation_alert_schwelle_orte_nutzer_b_de.eml]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_s1_fixtures_bleiben_exit_0[deviation_alert_de.eml]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_s1_fixtures_bleiben_exit_0[deviation_alert_en.eml]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac1_s1_fixtures_bleiben_exit_0[deviation_alert_orte_de.eml]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac2_pfeil_gegen_richtung_alt_neu[einzel_de]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac2_pfeil_gegen_richtung_alt_neu[einzel_en]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac2_pfeil_gegen_richtung_alt_neu[mehr_boeen]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac2_pfeil_gegen_richtung_alt_neu[mehr_gewitter_stufe]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac2_pfeil_gegen_richtung_alt_neu[orte_de]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac2_pfeil_gegen_richtung_alt_neu[orte_en]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac3_urteil_gegen_delta_und_schwelle[mehr_urteil]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac3_urteil_gegen_delta_und_schwelle[orte_en_urteil]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac3_urteil_gegen_delta_und_schwelle[einzel_mark]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac3_urteil_gegen_delta_und_schwelle[einzel_seite]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac3_urteil_gegen_delta_und_schwelle[einzel_seite_en]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac3_urteil_gegen_delta_und_schwelle[mehr_delta_unter_schwelle]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac3_urteil_gegen_delta_und_schwelle[einzel_delta_unter_schwelle]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac3_grenzfall_delta_gleich_schwelle_ist_ueber[60-0]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac3_grenzfall_delta_gleich_schwelle_ist_ueber[61-1]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac3_grenzfall_delta_gleich_schwelle_ist_ueber[59-0]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac3_grenzfall_einzel_karte_delta_gleich_schwelle
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac4_betrag_ist_nicht_neu_minus_alt[mehr]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac4_betrag_ist_nicht_neu_minus_alt[einzel]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac4_betrag_ist_nicht_neu_minus_alt[gewitter_stufen]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac4_betrag_ist_nicht_neu_minus_alt[orte_en_tausender]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac4_einheit_passt_nicht_zur_metrik[gewitter_km_h]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac4_einheit_passt_nicht_zur_metrik[mehr_boeen_mm]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac4_einheit_passt_nicht_zur_metrik[einzel_kopf_mm]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac4_einheit_passt_nicht_zur_metrik[orte_niederschlag_km_h]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac4_orts_praefix_ist_kein_ort_des_vergleichs[de]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac4_orts_praefix_ist_kein_ort_des_vergleichs[en]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac5_einzel_karte_ohne_pflichtzeile[wo_wann]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac5_einzel_karte_ohne_pflichtzeile[aenderung]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac5_einzel_karte_ohne_pflichtzeile[where_when_en]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac5_trip_metrik_ohne_aktive_regel_nicht_alarmfaehig[boeen_regel_aus]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac5_trip_metrik_ohne_aktive_regel_nicht_alarmfaehig[niederschlag_regel_fehlt]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac5_trip_metrik_ohne_aktive_regel_nicht_alarmfaehig[gewitter_regel_fehlt]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac5_trip_ohne_aktive_regel_nur_boeen_erlaubt
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac5_vergleich_metrik_abgeschaltet_nicht_alarmfaehig[boeen_off]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac5_vergleich_metrik_abgeschaltet_nicht_alarmfaehig[gewitter_off]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac5_vergleich_metrik_abgeschaltet_nicht_alarmfaehig[neuschnee_off_en]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac5_kopfzaehlung_passt_nicht[werte_zu_viel]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac5_kopfzaehlung_passt_nicht[ueber_schwelle_zu_viel]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac5_kopfzaehlung_passt_nicht[en_zu_viel]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac5_kopfzaehlung_im_betreff
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac6_zwei_nutzer_kreuzpruefung[trip_A_A]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac6_zwei_nutzer_kreuzpruefung[trip_B_B]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac6_zwei_nutzer_kreuzpruefung[trip_B_gegen_A]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac6_zwei_nutzer_kreuzpruefung[trip_A_gegen_B]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac6_zwei_nutzer_kreuzpruefung[orte_A_A]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac6_zwei_nutzer_kreuzpruefung[orte_B_B]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac6_zwei_nutzer_kreuzpruefung[orte_B_gegen_A]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac6_zwei_nutzer_kreuzpruefung[orte_A_gegen_B]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac7_kopfzeile_ohne_bekanntes_muster[mehr]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac7_kopfzeile_ohne_bekanntes_muster[einzel]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac7_kopfzeile_ohne_bekanntes_muster[orte]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac7_kopfzeile_ohne_bekanntes_muster[schwellen_woerter_unbekannt]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac8_verfaelschtes_produkt_soll_aendert_das_urteil_nicht[einzel_gut]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac8_verfaelschtes_produkt_soll_aendert_das_urteil_nicht[orte_en_gut]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac8_verfaelschtes_produkt_soll_aendert_das_urteil_nicht[mehr_pfeil_falsch]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac8_verfaelschtes_produkt_soll_aendert_das_urteil_nicht[einzel_mark_falsch]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac8_ratsche_kein_produktimport_im_schwellen_modul
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac8_schwellen_modul_importiert_nichts_aus_src
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_ac10_mail_validators_beschreibt_schwellen_zweig
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_f001_ueber_schwelle_zu_wenig_je_teil[html]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_f001_ueber_schwelle_zu_wenig_je_teil[text]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_f001_ueber_schwelle_zu_wenig_im_betreff
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_f001_ueber_schwelle_unter_form_zaehlt_nicht
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_f001_mischmail_ampel_zaehlt_nicht_ueber_schwelle[1-0]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_f001_mischmail_ampel_zaehlt_nicht_ueber_schwelle[2-1]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_f001_mischmail_ampel_zaehlt_nicht_ueber_schwelle[0-1]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_f006_werte_ueber_alarm_schwelle_genau_alle_ereignisse[mehr_zu_wenig]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_f006_werte_ueber_alarm_schwelle_genau_alle_ereignisse[unter_zaehlt_mit]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_f006_werte_ueber_alarm_schwelle_genau_alle_ereignisse[en_zu_wenig]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_f002_rueckfall_boeen_mit_falscher_schwelle
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_f002_rueckfall_nicht_boeen_mit_schwelle_50
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_f003_orts_praefix_in_trip_mehrfach_mail
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_f004_stundenzeilen_nicht_aufsteigend_im_schwellen_zweig
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_f004_nur_html_verfaelscht_html_und_text_weichen_ab[einzel_wo_wann]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_f004_nur_html_verfaelscht_html_und_text_weichen_ab[mehr_werte]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_f005_vergleich_active_metrics_ohne_metrik_nicht_alarmfaehig[alle_gewaehlt]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_f005_vergleich_active_metrics_ohne_metrik_nicht_alarmfaehig[boeen_nicht_gewaehlt]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_f005_vergleich_active_metrics_ohne_metrik_nicht_alarmfaehig[boeen_als_objekt]
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_f007_pfeil_in_unter_form_vertauscht
+PASSED tests/tdd/test_deviation_alert_validator_schwelle.py::test_f007_ort_nur_aus_der_stand_zeile_ist_ort_des_vergleichs
+PASSED tests/tdd/test_3626_deviation_gate_testmails.py::test_fixtures_existieren_als_soll_quelle[trip]
+PASSED tests/tdd/test_3626_deviation_gate_testmails.py::test_fixtures_existieren_als_soll_quelle[vergleich]
+PASSED tests/tdd/test_3626_deviation_gate_testmails.py::test_ac7_only_deviation_sendet_trip_und_vergleich_mit_token[de-gregor-test@henemm.com]
+PASSED tests/tdd/test_3626_deviation_gate_testmails.py::test_ac7_only_deviation_sendet_trip_und_vergleich_mit_token[en-gregor-test+en@henemm.com]
+PASSED tests/tdd/test_3626_deviation_gate_testmails.py::test_ac7_gescheiterter_versand_ergibt_exit_1[trip]
+PASSED tests/tdd/test_3626_deviation_gate_testmails.py::test_ac7_gescheiterter_versand_ergibt_exit_1[vergleich]
+PASSED tests/tdd/test_3626_deviation_gate_testmails.py::test_ac8_lang_en_im_worktree_bleibt_gesperrt
+PASSED tests/tdd/test_3626_deviation_gate_testmails.py::test_ac8_standardlauf_sendet_keinen_abweichungs_alarm
+PASSED tests/tdd/test_3626_deviation_gate_testmails.py::test_ac9_gate_mail_besteht_den_echten_pruefer[de]
+PASSED tests/tdd/test_3626_deviation_gate_testmails.py::test_ac9_gate_mail_besteht_den_echten_pruefer[en]
+PASSED tests/tdd/test_3626_deviation_gate_testmails.py::test_ac9_gegenprobe_verfaelschte_einstellung_exit_1[de]
+PASSED tests/tdd/test_3626_deviation_gate_testmails.py::test_ac9_gegenprobe_verfaelschte_einstellung_exit_1[en]
+PASSED tests/tdd/test_3626_deviation_gate_testmails.py::test_ac10_e2e_verify_beschreibt_abweichungs_alarm
+PASSED tests/tdd/test_3626_deviation_gate_testmails.py::test_ac10_mail_validators_ordnet_deviation_alert_beiden_sendewegen_zu
+PASSED tests/tdd/test_3626_deviation_gate_testmails.py::test_ac11_schwellen_fixture_existiert_als_soll_quelle[trip]
+PASSED tests/tdd/test_3626_deviation_gate_testmails.py::test_ac11_schwellen_fixture_existiert_als_soll_quelle[vergleich]
+PASSED tests/tdd/test_3626_deviation_gate_testmails.py::test_ac11_schwellen_mails_bestehen_den_erweiterten_pruefer[de]
+PASSED tests/tdd/test_3626_deviation_gate_testmails.py::test_ac11_schwellen_mails_bestehen_den_erweiterten_pruefer[en]
+PASSED tests/tdd/test_3626_deviation_gate_testmails.py::test_ac11_gegenprobe_schwellen_metrik_nicht_alarmfaehig_exit_1[de]
+PASSED tests/tdd/test_3626_deviation_gate_testmails.py::test_ac11_gegenprobe_schwellen_metrik_nicht_alarmfaehig_exit_1[en]
+PASSED tests/tdd/test_3626_deviation_gate_testmails.py::test_ac11_gegenprobe_schwellen_weiche_aus_macht_kern_test_rot[de]
+PASSED tests/tdd/test_3626_deviation_gate_testmails.py::test_ac11_gegenprobe_schwellen_weiche_aus_macht_kern_test_rot[en]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac1_echte_trip_mail_besteht_mit_yaml_log[deviation_alert_de.eml-de]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac1_echte_trip_mail_besteht_mit_yaml_log[deviation_alert_en.eml-en]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac2_zahl_statt_einfach_bei_boeen[html]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac2_zahl_statt_einfach_bei_boeen[plain]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac2_einfach_statt_roh_bei_niederschlag[html]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac2_einfach_statt_roh_bei_niederschlag[plain]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac3_falsche_kopfzeilen_farbe[nur_farbpaar]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac3_falsche_kopfzeilen_farbe[satz_und_farbpaar]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac3_falsche_farbe_englisch
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac3_grenzwerte_der_handtabelle[\u2192 57 km/h-\u2192 50 km/h-0]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac3_grenzwerte_der_handtabelle[\u2192 57 km/h-\u2192 49 km/h-1]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac3_grenzwerte_der_handtabelle[32 km/h \u2192-34 km/h \u2192-0]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac3_grenzwerte_der_handtabelle[32 km/h \u2192-35 km/h \u2192-1]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac3_grenzwerte_der_handtabelle[\u2192 \u22124,0 \xb0C-\u2192 \u22123,1 \xb0C-0]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac3_grenzwerte_der_handtabelle[\u2192 \u22124,0 \xb0C-\u2192 \u22123,0 \xb0C-1]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac4_ereignis_ohne_aktive_alarmquelle_trip[alarm_ab_nie]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac4_ereignis_ohne_aktive_alarmquelle_trip[grundauswahl_aus]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac4_ereignis_ohne_aktive_alarmquelle_trip[nicht_in_der_grundauswahl]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac4_ereignis_ohne_aktive_alarmquelle_orte[nicht_gewaehlt]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac4_ereignis_ohne_aktive_alarmquelle_orte[andere_temperatur]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac4_ereignis_ohne_aktive_alarmquelle_orte[alarm_ab_nie]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac4_ereignis_ohne_aktive_alarmquelle_orte[gewaehlt]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac4_ereignis_ohne_aktive_alarmquelle_orte[neuformat]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac4_ereignis_ohne_aktive_alarmquelle_orte[neuformat_falsche_aggregation]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac4_ereignis_ohne_aktive_alarmquelle_orte[stufe_off_wirkt_nicht]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac4_ereignis_ohne_aktive_alarmquelle_orte[keine_liste]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac5_strukturverletzung_benennt_die_stelle[mehr_als_6_zeilen]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac5_strukturverletzung_benennt_die_stelle[nicht_aufsteigend]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac5_strukturverletzung_benennt_die_stelle[kappungshinweis_fehlt]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac5_strukturverletzung_benennt_die_stelle[ueberschrift_ohne_vorher]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac6_orte_roh_ohne_punkt_besteht[option]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac6_orte_roh_ohne_punkt_besteht[betreff]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac6_orte_mit_einfach_form_scheitert[punkt_html]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac6_orte_mit_einfach_form_scheitert[wort_klartext]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac6_trip_mail_als_vergleich_geprueft_besteht_nicht
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_fremder_mailtyp_ist_kein_bestehen[radar]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_fremder_mailtyp_ist_kein_bestehen[briefing]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_fremder_mailtyp_ist_kein_bestehen[compare]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_fremder_mailtyp_ist_kein_bestehen[ohne_kopf]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_fremder_mailtyp_ist_kein_bestehen[falscher_kopf]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_nicht_lesbare_eml_ist_ungueltiger_aufruf_exit_2
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_leeres_postfach_bleibt_value_error_vertrag
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_keine_mail_im_postfach_ist_exit_1[leeres_postfach]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_keine_mail_im_postfach_ist_exit_1[nur_fremde_mailtypen]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_einzige_alarm_mail_mit_fremdem_absender_bleibt_exit_2
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac8_alte_alarm_mail_im_hauptlauf_bleibt_exit_2[zu_alt]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac8_alte_alarm_mail_im_hauptlauf_bleibt_exit_2[ohne_serverzeit]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac8_dienst_absender_und_frische_mail_wird_gewaehlt
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac8_fremder_absender_wird_verworfen
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac8_alte_mail_oder_ohne_serverzeit_wird_abgelehnt[432000-Minuten alt]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac8_alte_mail_oder_ohne_serverzeit_wird_abgelehnt[None-INTERNALDATE]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac8_ungueltiger_aufruf_exit_2[kontext]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac8_ungueltiger_aufruf_exit_2[konfig_fehlt]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac8_unlesbare_konfig_exit_2
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac9_verfaelschte_produktlisten_aendern_das_urteil_nicht[gut]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac9_verfaelschte_produktlisten_aendern_das_urteil_nicht[falsch]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac9_ratsche_kein_produktimport_im_pruefer
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac10_zwei_nutzer_kreuzpruefung[A_gegen_A]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac10_zwei_nutzer_kreuzpruefung[B_gegen_B]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac10_zwei_nutzer_kreuzpruefung[B_gegen_A]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac10_zwei_nutzer_kreuzpruefung[A_gegen_B]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_ac11_jeder_mail_pruefer_ist_registriert
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f001_mail_ohne_ereignis_besteht_nicht
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f001_ein_teil_verliert_ein_ereignis[html]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f001_ein_teil_verliert_ein_ereignis[plain]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f001_beide_teile_verlieren_ein_ereignis_gegen_kopfzaehlung
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f001_kopfzaehlung_passt_nicht_zur_ereigniszahl[koerper]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f001_kopfzaehlung_passt_nicht_zur_ereigniszahl[nur_html]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f001_kopfzaehlung_passt_nicht_zur_ereigniszahl[nur_html_entity]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f001_kopfzaehlung_passt_nicht_zur_ereigniszahl[nur_text]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f001_kopfzaehlung_passt_nicht_zur_ereigniszahl[betreff]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f001_ueber_schwelle_zaehlt_hoechstens_alle_ereignisse[4-1]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f001_ueber_schwelle_zaehlt_hoechstens_alle_ereignisse[3-0]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f001_ueber_schwelle_zaehlt_hoechstens_alle_ereignisse[2-0]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f001_text_zeigt_anderes_ereignis_als_html[stunde_fehlt_im_text]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f001_text_zeigt_anderes_ereignis_als_html[satz_anders_im_text]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f001_text_zeigt_anderes_farbpaar_bei_gewitter
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f001_kopfzaehlung_englisch
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f002_kopfzeile_ohne_bekannte_metrik
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f002_gewitter_html_punkt_text_wort_besteht
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f002_gewitter_mit_zahl_scheitert[html]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f002_gewitter_mit_zahl_scheitert[plain]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f002_gewitter_text_mit_punkt_statt_wort_ist_kein_bestehen
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f003_rueckfallkette_der_vorlage_trip[abo_vorlage]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f003_rueckfallkette_der_vorlage_trip[trip_ohne_vorlage_allgemein]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f003_rueckfallkette_der_vorlage_trip[preset_name]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f003_rueckfallkette_der_vorlage_trip[abo_vor_preset]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f003_rueckfallkette_der_vorlage_trip[trip_profil_zaehlt_nicht]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f003_rueckfallkette_der_vorlage_trip[unbekannte_vorlage_allgemein]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f003_rueckfallkette_der_vorlage_orte[profil]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f003_rueckfallkette_der_vorlage_orte[profil_gross_mit_leerzeichen]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f003_rueckfallkette_der_vorlage_orte[unbekanntes_profil_allgemein]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f003_rueckfallkette_der_vorlage_orte[preset_vor_profil]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f003_abo_abweichung_je_seite[upper]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f003_abo_abweichung_je_seite[upper_offen]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f003_abo_abweichung_je_seite[lower]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f003_abo_abweichung_je_seite[lower_laesst_upper]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f003_abo_abweichung_rettet_fremde_vorlage
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f003_farbwort_im_satz_passt_nicht_zum_farbpaar
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f004_altbestand_ohne_tabelle[altbestand]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f004_altbestand_ohne_tabelle[altbestand_standard_einfach]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f004_altbestand_ohne_tabelle[format_mode_raw]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f004_altbestand_ohne_tabelle[format_mode_vor_flag]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f004_altbestand_ohne_tabelle[ohne_eintrag_roh]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f004_altbestand_ohne_tabelle[eintrag_aus_roh]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f004_altbestand_ohne_tabelle[nur_morgens_an]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f004_altbestand_ohne_tabelle[beide_briefings_aus]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f004_altbestand_ohne_tabelle[temperatur_bleibt_roh]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f004_tabelle_email_stelle[zeile_fehlt]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f004_tabelle_email_stelle[temperatur_einfach_wirkt_nicht]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f004_tabelle_email_stelle[fremder_wert]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f004_tabelle_email_stelle[grundauswahl_aus]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f004_roh_zahl_mit_ampelpunkt_ist_in_trip_mail_kein_soll
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f005_form_jeder_zeile_und_beider_paarteile[letzte_zeile_html]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f005_form_jeder_zeile_und_beider_paarteile[letzte_zeile_text]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f005_form_jeder_zeile_und_beider_paarteile[nur_vorher_html]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f005_form_jeder_zeile_und_beider_paarteile[nur_vorher_text]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f006_postfach_ueberspringt_fremden_mailtyp
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f006_eml_auswahl_filter[falsche_sprache]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f006_eml_auswahl_filter[falscher_empfaenger]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f006_eml_auswahl_filter[falscher_betreff]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f006_eml_auswahl_filter[alles_passt]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f007_log_bei_verletzung_passed_false
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f008_hinweiszeile_ohne_kappung
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f008_sechs_zeilen_im_gleichen_takt_brauchen_keinen_hinweis
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f008_betreff_ziel_ist_trip[ziel]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f008_betreff_ziel_ist_trip[destination]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f008_uv_index_braucht_alarm_ab_und_grundauswahl[vorlage_nie]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f008_uv_index_braucht_alarm_ab_und_grundauswahl[nur_grundauswahl]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f008_uv_index_braucht_alarm_ab_und_grundauswahl[nur_alarm_ab]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f008_uv_index_braucht_alarm_ab_und_grundauswahl[alarm_ab_und_grundauswahl]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f008_sicht_braucht_grundauswahl[in_grundauswahl]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f008_sicht_braucht_grundauswahl[nicht_gewaehlt]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f008_sicht_braucht_grundauswahl[nur_alarmregel_wirkt_nicht]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f008_sicht_braucht_grundauswahl[alarm_ab_nie]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f010_briefing_pruefer_verweist_auf_den_zustaendigen[abweichungs_alarm]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f010_briefing_pruefer_verweist_auf_den_zustaendigen[vergleich]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f011_ereignisse_ohne_alert_rules_wie_das_produkt[regeln_leer]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f011_ereignisse_ohne_alert_rules_wie_das_produkt[nur_metric_alert_levels]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f011_ereignisse_ohne_alert_rules_wie_das_produkt[regeln_aus]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f011_ereignisse_ohne_alert_rules_wie_das_produkt[regeln_leer_aenderungen_aus]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f011_ereignisse_ohne_alert_rules_wie_das_produkt[ohne_ampel_aenderungen_an]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f011_ereignisse_ohne_alert_rules_wie_das_produkt[ohne_ampel_keine_quelle]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f011_ereignisse_ohne_alert_rules_wie_das_produkt[ohne_ampel_stufen]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f011_ereignisse_ohne_alert_rules_wie_das_produkt[ohne_ampel_preset]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f011_ereignisse_ohne_alert_rules_wie_das_produkt[ohne_ampel_preset_deaktiviert]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f011_ereignisse_ohne_alert_rules_wie_das_produkt[ohne_ampel_aktive_regel]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f011_ereignisse_ohne_alert_rules_wie_das_produkt[ohne_report_config]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f011_ereignisse_ohne_alert_rules_wie_das_produkt[alert_on_changes_fehlt]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f011_tagestief_folgt_temperatur_oder_kaelte[kaelte_verbindlich_abgewaehlt]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f011_tagestief_folgt_temperatur_oder_kaelte[nur_kaelte_an]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f011_tagestief_folgt_temperatur_oder_kaelte[temperatur_aus]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f011_tagestief_folgt_temperatur_oder_kaelte[beide_an]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f011_metrik_ohne_jede_aktivierung
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f011_alarm_ab_des_abos_vor_der_vorlage[yellow-0]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f011_alarm_ab_des_abos_vor_der_vorlage[red-0]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f011_alarm_ab_des_abos_vor_der_vorlage[never-1]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f011_alarm_ab_des_abos_vor_der_vorlage[orange-0]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f011_aktivierung_und_form_gleich_dem_versandpfad
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f012_handtabelle_gleich_den_produktvorlagen
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f013_massgeblich_ist_die_email_zelle[boeen_email_einfach]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f013_massgeblich_ist_die_email_zelle[boeen_nur_telegram_einfach]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f013_massgeblich_ist_die_email_zelle[niedersch_nur_telegram_einfach]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f013_massgeblich_ist_die_email_zelle[niedersch_email_einfach]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f013_leere_tabelle_ist_roh_nicht_altbestand
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f013_wind_hat_zwei_formen
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f013_gewitter_im_orts_vergleich_punkt_und_wort
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f013_gewitter_html_folgt_der_email_zelle[zelle_roh]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f013_gewitter_html_folgt_der_email_zelle[zelle_symbol]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f013_gewitter_html_folgt_der_email_zelle[zeile_fehlt]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f013_gewitter_html_folgt_der_email_zelle[altbestand_raw]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f013_gewitter_html_folgt_der_email_zelle[altbestand_flag]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f013_gewitter_html_folgt_der_email_zelle[altbestand_standard]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f013_html_wort_neben_ampelpunkt_ist_kein_einfach_punkt
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f014_imap_weg_reicht_die_auswahl_durch[lang]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f014_imap_weg_reicht_die_auswahl_durch[lang_standard]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f014_imap_weg_reicht_die_auswahl_durch[to_contains]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f014_imap_weg_reicht_die_auswahl_durch[subject_contains]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f014_postfach_waehlt_die_neueste_mail[50]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f014_postfach_waehlt_die_neueste_mail[1]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f015_alle_ereignisarten_bestehen[deviation_alert_c_de.eml-de]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f015_alle_ereignisarten_bestehen[deviation_alert_c_en.eml-en]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f015_farbe_je_ereignisart[wind]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f015_farbe_je_ereignisart[tageshoechst]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f015_farbe_je_ereignisart[neuschnee]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f015_farbe_je_ereignisart[sicht]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f015_farbe_je_ereignisart[uv]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f015_farbe_je_ereignisart[entwarnung]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f015_aktivierung_je_ereignisart[wind]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f015_aktivierung_je_ereignisart[neuschnee]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f015_aktivierung_je_ereignisart[sicht]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f015_aktivierung_je_ereignisart[gewitter]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f015_aktivierung_je_ereignisart[uv]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f015_aktivierung_je_ereignisart[fresh_snow_en]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f015_aktivierung_je_ereignisart[thunder_en]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f015_aktivierung_je_ereignisart[entwarnung_en]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f015_farbwort_im_satz_bei_sprung_und_entwarnung[sprung_weiter]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f015_farbwort_im_satz_bei_sprung_und_entwarnung[sprung_still]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f015_farbwort_im_satz_bei_sprung_und_entwarnung[entwarnung_von_auf]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f015_labelparser_varianten[leerzeichen_form]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f015_labelparser_varianten[doppelpunkt_ohne_praefix]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f015_entwarnung_ohne_bekanntes_label
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f016_doppelte_uhrzeit
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f016_ueberschrift_fehlt_trotz_vorher_wert
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f016_gemischte_vorher_zeilen_mit_ueberschrift_bestehen
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f016_fuenf_zeilen_mit_luecke_sind_keine_kappung
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f016_stunden_html_und_text_inhaltlich_gleich
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f016_zaehlphrase_werte_ueber_der_schwelle[de_zu_viele]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f016_zaehlphrase_werte_ueber_der_schwelle[de_passt]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f016_zaehlphrase_werte_ueber_der_schwelle[en_zu_viele]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f016_zaehlphrase_werte_ueber_der_schwelle[en_passt]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f016_reihenfolge_der_unteren_abo_grenzen
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f016_log_auch_bei_exit_2
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f017_leere_grundauswahl_und_unbekannter_modus[metrics_leer]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f017_leere_grundauswahl_und_unbekannter_modus[metrics_fehlt]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f017_leere_grundauswahl_und_unbekannter_modus[metrics_leer_ohne_tabelle]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f017_leere_grundauswahl_und_unbekannter_modus[format_mode_unbekannt_einfach]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f017_leere_grundauswahl_und_unbekannter_modus[format_mode_unbekannt_nicht_roh]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f017_standard_des_ladepfads[ohne_dc_boeen]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f017_standard_des_ladepfads[ohne_dc_gewitter]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f017_standard_des_ladepfads[ohne_dc_sicht]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f017_standard_des_ladepfads[ohne_dc_tagestief]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f017_standard_des_ladepfads[dc_null_gewitter]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f017_standard_des_ladepfads[ohne_dc_wintersport_sicht]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f017_standard_des_ladepfads[ohne_dc_wintersport_neuschnee]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f017_standard_des_ladepfads[ohne_dc_wandern_uv]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f017_standard_des_ladepfads[ohne_dc_trekking_ohne_uv]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f017_standard_des_ladepfads[nur_tabelle_wintersport]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f017_standard_des_ladepfads[nur_tabelle_roh]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f017_standard_des_ladepfads[dc_null_sicht]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f017_standard_des_ladepfads[dc_null_wind]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f017_standard_des_ladepfads[metrics_leer_uv]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_text_zeile_mit_paar_ohne_farbwoerter_ist_kein_ereignis
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_html_kopfzeile_mit_zeichenreferenz_wird_gelesen
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f019_postfach_weg_prueft_absender_ohne_naht[dienst_absender]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f019_postfach_weg_prueft_absender_ohne_naht[fremder_absender]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f019_ohne_vertrauen_argument_greift_die_konfiguration
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f021_abo_untere_seite[lower_null_seite_offen]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f021_abo_untere_seite[none_grenze_unten_nicht_null]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f021_altkuerzel_im_label[niedersch]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f021_altkuerzel_im_label[precip]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f021_log_schreiben_ist_fail_soft[bestanden]
+PASSED tests/tdd/test_deviation_alert_mail_validator.py::test_f021_log_schreiben_ist_fail_soft[verletzung]
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_bestand_entspricht_der_ausnahmeliste
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_jede_art_findet_im_bestand_mindestens_eine_stelle
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_liste_waechst_nicht_gegenueber_main
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_bekannte_fundstellen_der_bestandsaufnahme_werden_erkannt
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_renderer_mit_zweiter_liste_oder_schwelle_meldet_genau_seine_art["""Renderer."""\n\nZWEITE = ("wind", "gust")\n-3-ID_SAMMLUNG]
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_renderer_mit_zweiter_liste_oder_schwelle_meldet_genau_seine_art[def zelle(wind_kmh):\n    if wind_kmh > 40:\n        return "stark"\n    return ""\n-2-SCHWELLE]
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_renderer_mit_zweiter_liste_oder_schwelle_meldet_genau_seine_art[def zelle(wind_kmh):\n    if 40 < wind_kmh:\n        return "stark"\n    return ""\n-2-SCHWELLE]
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_renderer_mit_zweiter_liste_oder_schwelle_meldet_genau_seine_art[def zelle(wind_kmh):\n    if wind_kmh >= 40.0:\n        return "stark"\n    return ""\n-2-SCHWELLE]
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_renderer_mit_zweiter_liste_oder_schwelle_meldet_genau_seine_art[def zelle(metric_id):\n    if metric_id == "precipitation":\n        return 1\n-2-ID_VERZWEIGUNG]
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_neuer_verstoss_im_renderer_macht_die_ratsche_rot
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_zusaetzlicher_fund_in_gelisteter_datei_nennt_alle_stellen
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_frontend_liste_mit_zwei_kennungen_meldet_datei_und_zeile
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_go_map_mit_zwei_kennungen_meldet_datei_und_zeile
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_frontend_schwelle_auf_messwert_meldet_datei_und_zeile[if (wind_kmh > 40) { x = 1; }]
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_frontend_schwelle_auf_messwert_meldet_datei_und_zeile[if (40 < wind_kmh) { x = 1; }]
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_frontend_schwelle_auf_messwert_meldet_datei_und_zeile[if (row.gust_kmh >= -5.5) { x = 1; }]
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_frontend_schwelle_auf_messwert_meldet_datei_und_zeile[if (row?.precip_mm <= 2) { x = 1; }]
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_svelte_schwelle_im_markup_wird_erkannt
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_go_schwelle_auf_messwert_meldet_datei_und_zeile[\tif windKmh > 40 {\n\t\treturn\n\t}]
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_go_schwelle_auf_messwert_meldet_datei_und_zeile[\tif 40 < s.GustKmh {\n\t\treturn\n\t}]
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_go_schwelle_auf_messwert_meldet_datei_und_zeile[\tif temp <= -5 {\n\t\treturn\n\t}]
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_validator_mit_produktimport_meldet_den_import
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_validator_mit_handgeschriebener_erwartung_meldet_nichts
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_validator_import_zaehlt_nur_metrik_wissen
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_erlaubte_orte_werden_nicht_gescannt
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_abgebaute_stelle_ohne_verkleinerte_liste_macht_rot
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_erhoehte_anzahl_in_der_liste_macht_rot
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_erhoehter_hoechststand_macht_rot
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_neue_datei_mit_erhoehtem_hoechststand_bleibt_rot
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_harmlose_dateien_melden_nichts
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_harmlose_vergleiche_in_ts_und_go_melden_nichts
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_regel_e_hoechststand_ueber_main_macht_rot
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_regel_e_hoehere_anzahl_als_main_macht_rot
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_regel_e_neuer_eintrag_ohne_main_pendant_bleibt_erlaubt
+PASSED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_regel_e_ohne_git_liefert_grund_statt_stillem_gruen

@@ -75,6 +75,9 @@ __all__ = [
     "Zelle",
     "darstellung",
     "stunden_marke_erlaubt",
+    # Issue #3260 S3a: EINE Wortskala je Groesse.
+    "wortstufe",
+    "wort",
 ]
 
 # Issue #1670: EIN "kein Wert"-Platzhalter fuer Trip- UND Compare-Mail.
@@ -366,19 +369,43 @@ def _stufe(metric_id: str, wert, *, ampel: Optional[dict]) -> Optional[str]:
     return severity_for(metric_id, _als_zahl(wert), ampel=ampel)
 
 
+_VERGLEICHE = {"<": lambda w, g: w < g, "<=": lambda w, g: w <= g,
+               ">=": lambda w, g: w >= g}
+
+
+def wortstufe(skala: str, wert) -> Optional[str]:
+    """Stufenschluessel von ``wert`` in der Katalog-Skala ``skala``
+    (``metric_catalog.WORTSKALEN``, #3260 S3a). ``None`` (bzw. <= 0 bei
+    Skalen mit Null-Stufe) ergibt die Null-Stufe oder ``None``."""
+    from app.metric_catalog import WORTSKALEN
+
+    s = WORTSKALEN[skala]
+    zahl = _als_zahl(wert)
+    if zahl is None or (s.null is not None and zahl <= 0):
+        return s.null
+    pruef = _VERGLEICHE[s.vergleich]
+    return next(stufe for grenze, stufe in s.stufen if grenze is None or pruef(zahl, grenze))
+
+
+def wort(skala: str, wert, lang: str = "de") -> str:
+    """Wort der Stufe von ``wert`` in ``skala``; ohne Stufe "–"."""
+    from app.metric_catalog import WORTSKALEN
+    from i18n import t
+
+    stufe = wortstufe(skala, wert)
+    return _NO_VALUE if stufe is None else t(WORTSKALEN[skala].praefix + stufe, lang)
+
+
 def _wortskalen() -> dict:
     """Name aus ``metric_catalog.WORTSKALA`` -> Wortfunktion ``(wert, lang)``."""
     from i18n import t
     from services import weather_metrics as wm
 
+    from app.metric_catalog import WORTSKALEN
     from app.thunder_scale import thunder_label
 
     return {
-        "wind_strength": lambda v, lang: wm.format_wind_strength(_als_zahl(v), lang=lang),
-        "precip_intensity": lambda v, lang: wm.format_precip_intensity(_als_zahl(v), lang=lang),
-        "precip_daily_sum": lambda v, lang: wm.format_precip_daily_sum(_als_zahl(v), lang=lang),
-        "rain_probability": lambda v, lang: wm.format_rain_probability_scale(
-            _als_zahl(v), lang=lang),
+        **{name: (lambda v, lang, _n=name: wort(_n, v, lang)) for name in WORTSKALEN},
         "sunshine": lambda v, lang: wm.format_sunshine_scale(_als_zahl(v), lang=lang),
         "wolken": lambda v, lang: t(_wolken_stufe(_als_zahl(v))[2], lang),
         "gewitter": lambda v, lang: thunder_label(v, lang=lang),

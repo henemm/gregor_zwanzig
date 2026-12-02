@@ -1,0 +1,18 @@
+{
+  "id": "golden-schwelle-orte",
+  "name": "Golden Vergleich",
+  "profil": "allgemein",
+  "schedule": "manual",
+  "location_ids": [
+    "golden-schwelle-orte-innsbruck",
+    "golden-schwelle-orte-lienz"
+  ],
+  "display_config": {
+    "ampel": {
+      "template": "allgemein"
+    },
+    "metric_alert_levels": {
+      "cape": "off"
+    }
+  }
+}

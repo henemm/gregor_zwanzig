@@ -33,6 +33,11 @@ from output.channels.staging_mitschrift import schreibe_mitschrift
 
 logger = logging.getLogger(__name__)
 
+#: Gregors seven.io-Dienstnummer (ADR-0049): fester Absender der Premium-SMS
+#: und, seit Issue #3652, auch Standard-Absender normaler SMS, damit man auf
+#: sie antworten kann. Gemeinsame Quelle statt zweier Duplikate.
+SERVICE_SENDER_NUMBER = "4916092172595"
+
 
 def mask_number(number: Optional[str]) -> str:
     """Rufnummer fuer Protokolle: nur die letzten drei Stellen.
