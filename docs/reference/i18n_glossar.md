@@ -25,7 +25,7 @@
 |---|---|---|
 | Trip | trip | Eigenname des Produkts, bleibt |
 | Etappe | stage | nie *leg*, nie *tour* |
-| Ortsvergleich | location comparison | Kurz in Reitern: *comparison*. **Bis zum Bau im Bestand** (nur noch Hilfe- und Erklärtexte, #2798; Anlegen, Menü, Liste und Startseiten-Knopf seit #3639 umgestellt): als Name für neue Texte abgelöst durch „Orte“ (ADR-0124 Nr. 10); dasselbe gilt für „Orts-Vergleich“ und „Vergleich“. In Mail, Telegram, SMS, Befehlsantworten und API-Fehlertexten seit #3122 B5 umgestellt |
+| Ortsvergleich | location comparison | Kurz in Reitern: *comparison*. **Bis zum Bau im Bestand** (Anlegen, Menü, Handy-Leiste, Liste, Archiv und Onboarding-Knopf seit #3639 umgestellt; Reste: Hilfe- und Erklärtexte, Startseiten-Planungskarte und Cockpit-Zeile, Folge-Issue #3734): als Name für neue Texte abgelöst durch „Orte“ (ADR-0124 Nr. 10); dasselbe gilt für „Orts-Vergleich“ und „Vergleich“. In Mail, Telegram, SMS, Befehlsantworten und API-Fehlertexten seit #3122 B5 umgestellt |
 | Orte (Bereichsname) | locations | Seit #3122 B5 in Mail, Telegram und SMS, auch bei einem Ort; Kopf „ORTE“/*LOCATIONS*; Mehrzahl über `.one`/`.other` („1 Ort“/*1 location*); Kennzeichnung in Rückfragen „(Orte)“/*(locations)* |
 | Orte-Abo | locations subscription | Ein einzelnes Abo des Bereichs in Sätzen („Orte-Abo 'Münsterland' pausiert“, *Locations subscription 'Münsterland' paused*); kurz im Folgesatz „Abo“/*subscription*. Nie „Ortsvergleich“, „Orts-Briefing“, „Ortswetter“, „Ortsbeobachtung“ |
 | Briefing | briefing | bleibt |
