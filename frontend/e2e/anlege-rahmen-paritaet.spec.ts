@@ -6,9 +6,9 @@
 // Spec: docs/specs/modules/rework_2837_s2_anlege_rahmen.md — AC-1 … AC-13, AC-16 … AC-18
 // (AR-1 … AR-18, Nummer = AC). Gemessen im echten Browser (getComputedStyle, boundingBox,
 // Netzmitschnitt), nicht am Quelltext:
-//   - Breadcrumb „Trips / Neuer Trip" bzw. „Orts-Vergleiche / Neuer Vergleich" oben links,
+//   - Breadcrumb „Trips / Neuer Trip" bzw. „Orte / Neues Orte-Abo" oben links,
 //     Elternteil Link, Kind kein Link; mobil Zurück-Pfeil mit Elternteil.
-//   - Eyebrow „Neuer Trip"/„Neuer Vergleich" (en „New trip"/„New comparison"), Computer = Handy.
+//   - Eyebrow „Neuer Trip"/„Neues Orte-Abo" (en „New trip"/„New locations subscription"), Computer = Handy.
 //   - Fuß: Abbrechen unten links, Standardwerte + Hinweis + Hauptaktion rechts; Hauptaktion
 //     Hintergrund --g-ink, gesperrt abgeblendet; Weiter Hintergrund --g-accent, gesperrt NUR über
 //     disabled (keine Inline-Deckkraft).
@@ -60,8 +60,8 @@ const ART: Record<HubKind, { eltern: Record<'de' | 'en', string>; neu: Record<'d
 		abschluss: { de: 'Trip speichern', en: 'Save trip' }
 	},
 	vergleich: {
-		eltern: { de: 'Orts-Vergleiche', en: 'Location comparisons' },
-		neu: { de: 'Neuer Vergleich', en: 'New comparison' },
+		eltern: { de: 'Orte', en: 'Locations' },
+		neu: { de: 'Neues Orte-Abo', en: 'New locations subscription' },
 		abschluss: { de: 'Briefing aktivieren', en: 'Activate briefing' }
 	}
 };

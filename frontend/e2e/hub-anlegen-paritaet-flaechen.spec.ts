@@ -52,7 +52,7 @@ const REITER: { name: string; id: Record<HubKind, string> }[] = [
 /** Whitelist: Beschriftungstexte je Art und Sprache (Katalog), optionale Anlege-Schritte. */
 const NAME_LABEL: Record<HubKind, Record<'de' | 'en', string>> = {
 	route: { de: 'Trip-Name', en: 'Trip name' },
-	vergleich: { de: 'Name des Vergleichs', en: 'Comparison name' }
+	vergleich: { de: 'Name des Orte-Abos', en: 'Name of the locations subscription' }
 };
 const REGION_LABEL: Record<'de' | 'en', string> = { de: 'Region', en: 'Region' };
 const OPTIONALE_SCHRITTE: Record<HubKind, string[]> = { route: ['wegpunkte'], vergleich: [] };

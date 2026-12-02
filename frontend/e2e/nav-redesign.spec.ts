@@ -13,7 +13,7 @@ test.describe('F76 Phase A: Navigation Redesign', () => {
 		/**
 		 * GIVEN: User is logged in, Desktop-Viewport
 		 * WHEN: Sidebar is visible
-		 * THEN: Genau 4 sichtbare Workspace-Links (Startseite, Meine Trips, Orts-Vergleich, Standorte)
+		 * THEN: Genau 4 sichtbare Workspace-Links (Startseite, Meine Trips, Orte, Standorte)
 		 *       — Issue #267 ergänzt Locations als 4. NavItem.
 		 *       Footer-Konto-Links sind im Dropdown versteckt (display:none).
 		 */
@@ -41,12 +41,12 @@ test.describe('F76 Phase A: Navigation Redesign', () => {
 		await expect(link).toContainText('Meine Trips');
 	});
 
-	test('sidebar shows "Orts-Vergleich" link to /compare', async ({ page }) => {
+	test('sidebar shows "Orte" link to /compare', async ({ page }) => {
 		await page.goto('/');
 		const sidebar = page.getByTestId('desktop-sidebar');
 		const link = sidebar.locator('a[href="/compare"]');
 		await expect(link).toBeVisible();
-		await expect(link).toContainText('Orts-Vergleich');
+		await expect(link).toContainText('Orte');
 	});
 
 	test('sidebar does NOT show old nav items (Abos, Wetter)', async ({ page }) => {

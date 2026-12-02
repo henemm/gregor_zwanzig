@@ -62,7 +62,7 @@ describe('AC-1: Mobiler Kopf steht im <PageHeader> der Seite (JSX-M Z.22)', () =
 	test('eyebrow zeigt „Workspace · N" mit dynamischer Vergleichs-Anzahl', () => {
 		const kopf = /<header data-slot="page-header"[\s\S]*?<\/header>/.exec(gerendert())?.[0] ?? '';
 		assert.ok(kopf.includes('Workspace · 2'), `AC-1 FAIL: der mobile <PageHeader> zeigt nicht „Workspace · N": ${kopf}`);
-		assert.match(kopf, />Orts-Vergleiche<\/h1>/, 'AC-1 FAIL: der mobile <PageHeader> zeigt nicht „Orts-Vergleiche"');
+		assert.match(kopf, />Orte<\/h1>/, 'AC-1 FAIL: der mobile <PageHeader> zeigt nicht „Orte" (#3639)');
 	});
 
 	test('„Neuer Vergleich" führt auch mobil (Rechts-Slot) nach /compare/new', () => {

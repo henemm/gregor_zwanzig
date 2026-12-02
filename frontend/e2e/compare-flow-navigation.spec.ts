@@ -73,7 +73,7 @@ test.describe('Issue #1256 Scheibe 5: Editor-Tab "Orte" Fidelity (AC-12, AC-13)'
 		const nameInput = page.locator('[data-testid="compare-step2-name-input"]:visible');
 		await expect(nameInput).toBeVisible({ timeout: 15_000 });
 		await nameInput.fill(locName);
-		await page.locator('button:has-text("Zum Vergleich hinzufügen"):visible').click();
+		await page.locator('button:has-text("＋ Hinzufügen"):visible').click();
 
 		const pickedList = page.locator('[data-testid="compare-step2-picked-list"]:visible');
 		const pickedItem = pickedList.locator('[data-testid^="compare-step2-picked-item-"]');
@@ -100,7 +100,7 @@ test.describe('Issue #1256 Scheibe 5: Editor-Tab "Orte" Fidelity (AC-12, AC-13)'
 		const nameInput = page.locator('[data-testid="compare-step2-name-input"]:visible');
 		await expect(nameInput).toBeVisible({ timeout: 15_000 });
 		await nameInput.fill(locName);
-		await page.locator('button:has-text("Zum Vergleich hinzufügen"):visible').click();
+		await page.locator('button:has-text("＋ Hinzufügen"):visible').click();
 
 		const pickedItem = page
 			.locator('[data-testid="compare-step2-picked-list"]:visible')

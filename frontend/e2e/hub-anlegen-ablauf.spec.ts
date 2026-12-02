@@ -72,7 +72,7 @@ const SCHRITT_TITEL: Record<HubKind, Record<string, string>> = {
 		zustellung: 'Zustellung'
 	},
 	vergleich: {
-		vergleich: 'Vergleich',
+		vergleich: 'Name',
 		orte: 'Orte',
 		wetter: 'Wetter',
 		zustellung: 'Zustellung'

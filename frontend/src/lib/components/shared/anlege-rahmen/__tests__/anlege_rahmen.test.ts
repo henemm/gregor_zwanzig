@@ -75,7 +75,7 @@ const ART: Record<Ctx, { liste: string; elternKey: string; neu: Record<Lang, str
 	vergleich: {
 		liste: '/compare',
 		elternKey: 'listen.vergleiche.titel',
-		neu: { de: 'Neuer Vergleich', en: 'New comparison' },
+		neu: { de: 'Neues Orte-Abo', en: 'New locations subscription' },
 		prefix: 'cm',
 		abschlussTestid: 'compare-editor-activate',
 		abschlussKey: 'vergleich.neu.aktivieren'

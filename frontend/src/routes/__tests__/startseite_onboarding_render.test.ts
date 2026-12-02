@@ -1,5 +1,5 @@
 // TDD RED — Onboarding S2: Startseite zeigt Willkommen und Startklar-Checkliste
-// nur neu Angelegten, und „+ Neuer Vergleich" fuehrt auf /compare/new.
+// nur neu Angelegten, und „+ Neues Orte-Abo" (#3639; vorher „+ Neuer Vergleich") fuehrt auf /compare/new.
 // Spec docs/specs/modules/onboarding_willkommen_checkliste.md — AC-2, AC-3, AC-5,
 // AC-14 (Verdrahtung), AC-15 (Render), AC-16, AC-8 (Datum in der Checkliste).
 //
@@ -293,16 +293,16 @@ describe('AC-15: SMS/Premium-SMS nur beim passenden Tarif (Render)', () => {
 
 // ─── AC-16: „+ Neuer Vergleich" -> /compare/new; Listen-Links bleiben /compare ──
 describe('AC-16: Anlege-Links fuer Ortsvergleiche zeigen auf /compare/new', () => {
-	const istAnlegeLink = (t: string) => /Neuer\s+(Orts-)?Vergleich/i.test(t);
+	const istAnlegeLink = (t: string) => /Neue[rs]\s+((Orts-)?Vergleich|Orte-Abo)/i.test(t);
 
-	test('Kopfzeile: "+ Neuer Vergleich" fuehrt auf /compare/new', () => {
+	test('Kopfzeile: "+ Neues Orte-Abo" (#3639) fuehrt auf /compare/new', () => {
 		const html = renderStartseite({ trips: [kuenftigerTrip()], presets: [] });
 		const kopf = /<header data-slot="page-header"[\s\S]*?<\/header>/.exec(html)?.[0] ?? '';
 		const l = links(kopf).filter((x) => istAnlegeLink(x.text));
 		assert.equal(l.length, 1, `Kopfzeile: ${JSON.stringify(links(kopf))}`);
 		assert.equal(l[0].href, '/compare/new');
 	});
-	test('Leerzustand (Altkonto, kein Onboarding): "+ Neuer Vergleich" fuehrt auf /compare/new', () => {
+	test('Leerzustand (Altkonto, kein Onboarding): "+ Neues Orte-Abo" (#3639) fuehrt auf /compare/new', () => {
 		const html = renderStartseite({ trips: [], presets: [] });
 		const leer = teilbaum(html, 'empty-state');
 		assert.ok(leer, 'Leerzustand fehlt');

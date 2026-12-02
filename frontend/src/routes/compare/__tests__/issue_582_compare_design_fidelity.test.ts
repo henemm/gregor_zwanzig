@@ -6,9 +6,9 @@
 // implementiert sind. Kein DOM-Rendering, keine Mocks.
 //
 // RED-Erwartung (vor Implementation):
-//   AC-1: FAIL — +page.svelte hat "WORKSPACE · ORTS-VERGLEICHE" (Caps), kein <Stat, showSearch-Guard
+//   AC-1: FAIL — +page.svelte hat "WORKSPACE · ORTE" (Caps), kein <Stat, showSearch-Guard
 //   AC-2: FAIL — Leerzustand nutzt kein <Card-Molecule
-//   AC-3: FAIL — Footer-Zähler "N von M Vergleichen" fehlt
+//   AC-3: FAIL — Footer-Zähler "N von M Orte-Abos" fehlt
 //   AC-4: FAIL — [id]/+page.svelte hat max-w-5xl statt inline padding 22px 40px
 //   AC-5: FAIL — CompareTabs.svelte nutzt <Segmented statt Button-mit-Underline
 //   AC-6: FAIL — Übersicht-Tab hat kein g-r-3 border-left accent Verifikations-Hinweis
@@ -48,11 +48,11 @@ const HUB_KOPF = join(COMPARE_DIR, '..', 'shared', 'hub-kopf', 'HubKopf.svelte')
 // ═══════════════════════════════════════════════════════════════════
 
 describe('AC-1: Compare-Liste — Eyebrow + Stat-Molecule + immer sichtbare Suche', () => {
-	test('AC-1a: Eyebrow-Text ist "Workspace · Orts-Vergleiche" (Mixed Case, nicht CAPS)', () => {
+	test('AC-1a: Eyebrow-Text ist "Workspace · Orte" (Mixed Case, nicht CAPS)', () => {
 		assert.match(
 			listeHtml(),
-			/>Workspace · Orts-Vergleiche</,
-			'Eyebrow muss "Workspace · Orts-Vergleiche" lauten (Mixed Case) — IST: "WORKSPACE · ORTS-VERGLEICHE"'
+			/>Workspace · Orte</,
+			'Eyebrow muss "Workspace · Orte" lauten (Mixed Case) — IST: "WORKSPACE · ORTE"'
 		);
 	});
 
@@ -96,11 +96,11 @@ describe('AC-2: Compare-Liste — Leerzustand als Card-Molecule', () => {
 });
 
 describe('AC-3: Compare-Liste — Footer-Zähler', () => {
-	test('AC-3: Footer zeigt "N von M Vergleichen" in mono/ink-4', () => {
+	test('AC-3: Footer zeigt "N von M Orte-Abos" in mono/ink-4', () => {
 		assert.match(
 			listeHtml(),
-			/letter-spacing: 0\.06em">2 von 2 Vergleichen</,
-			'Footer-Zähler "N von M Vergleichen" fehlt — JSX hat: {filtered.length} von {subs.length} Vergleichen'
+			/letter-spacing: 0\.06em">2 von 2 Orte-Abos</,
+			'Footer-Zähler "N von M Orte-Abos" fehlt — JSX hat: {filtered.length} von {subs.length} Orte-Abos'
 		);
 	});
 

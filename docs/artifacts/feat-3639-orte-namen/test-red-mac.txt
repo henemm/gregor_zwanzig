@@ -1,0 +1,317 @@
+
+> frontend@0.0.1 test
+> node --import ./test-lib-loader.mjs --experimental-strip-types --experimental-test-module-mocks --test src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts
+
+(node:70074) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ AC-1..AC-4 Katalog
+  ✖ ac1_katalog_de_en: zehn Schlüssel haben die neuen Werte, keiner nennt „Vergleich“/„comparison“ (2.240084ms)
+✖ AC-1..AC-4 Katalog (2.567917ms)
+▶ AC-3 Anlege-Assistent (echter CompareNewEditor)
+  ✖ ac2_anlegen_gerendert (de): Eyebrow, Reiter, Sperrhinweis, Spaltenkopf, Brotkrumen, kein „Vergleich“ (175.894167ms)
+  ✖ ac2_anlegen_gerendert (en): Eyebrow, Reiter, Sperrhinweis, Spaltenkopf, Brotkrumen, kein „Vergleich“ (0.610334ms)
+✖ AC-3 Anlege-Assistent (echter CompareNewEditor) (176.581375ms)
+▶ AC-2 Liste und Hub-Kopf
+  ✖ ac2_liste_und_hub_gerendert (de): Überschrift der Liste und Brotkrumen-Elternteil des HubKopf (1.666084ms)
+  ✖ ac2_liste_und_hub_gerendert (en): Überschrift der Liste und Brotkrumen-Elternteil des HubKopf (0.366875ms)
+✖ AC-2 Liste und Hub-Kopf (2.1225ms)
+▶ AC-1 Menü (echtes Layout: Sidebar + Handy-Leiste)
+  ✖ ac1_menue_gerendert (de): Hauptmenü und Handy-Leiste heißen „Orte“ (2.113667ms)
+  ✖ ac1_menue_gerendert (en): Hauptmenü und Handy-Leiste heißen „Locations“ (0.567ms)
+✖ AC-1 Menü (echtes Layout: Sidebar + Handy-Leiste) (2.763959ms)
+▶ AC-4 Startseite (Willkommen-Karte)
+  ✖ ac4_startseite (de): Anlege-Knopf der Orte (0.550209ms)
+  ✖ ac4_startseite (en): Anlege-Knopf der Orte (0.19125ms)
+✖ AC-4 Startseite (Willkommen-Karte) (0.781917ms)
+▶ AC-5 Listen- und Archivtexte
+  ✖ ac5_liste_texte katalog: neun Schlüssel DE/EN, kein „Vergleich“/„comparison“ (0.123458ms)
+  ✖ ac5_liste_texte orte_liste (de): Kopfzeile, Einleitung, Leertext der leeren Orte-Liste (0.334542ms)
+  ✖ ac5_liste_texte orte_liste (en): Kopfzeile, Einleitung, Leertext der leeren Orte-Liste (0.241458ms)
+  ✖ ac5_liste_texte archiv (de): Einleitung, Reiter, Typ-Spalte (9.96325ms)
+  ✖ ac5_liste_texte archiv (en): Einleitung, Reiter, Typ-Spalte (0.343416ms)
+✖ AC-5 Listen- und Archivtexte (11.072958ms)
+(node:70074) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 14
+ℹ suites 6
+ℹ pass 0
+ℹ fail 14
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1575.155875
+
+✖ failing tests:
+
+test at src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:57:2
+✖ ac1_katalog_de_en: zehn Schlüssel haben die neuen Werte, keiner nennt „Vergleich“/„comparison“ (2.240084ms)
+  AssertionError [ERR_ASSERTION]: vergleich.anlegen.reiter (de)
+  + actual - expected
+  
+  + 'Vergleich'
+  - 'Name'
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/eager-twirling-parnas/frontend/src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:60:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9
+      at Array.map (<anonymous>) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'Vergleich',
+    expected: 'Name',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:85:3
+✖ ac2_anlegen_gerendert (de): Eyebrow, Reiter, Sperrhinweis, Spaltenkopf, Brotkrumen, kein „Vergleich“ (175.894167ms)
+  AssertionError [ERR_ASSERTION]: „Neues Orte-Abo“ fehlt: Orts-Vergleiche / Neuer Vergleich Neuer Vergleich Noch kein Name 1 / 4 Abschnitte eingerichtet Vergleich Orte Wetter Zustellung Eckdaten Name des Vergleichs * Erscheint im Mail-Betreff. Kurz & wiedererkennbar. Region optional · max 60 Name fehlt Orte hinzufügen → Abbrechen Alarme einrichten zum Aktivieren Mit Standardwerten speichern Briefing aktivieren Orts-Vergleiche Neuer Vergleich Vergleich 1/
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/eager-twirling-parnas/frontend/src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:87:11)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:85:3
+✖ ac2_anlegen_gerendert (en): Eyebrow, Reiter, Sperrhinweis, Spaltenkopf, Brotkrumen, kein „Vergleich“ (0.610334ms)
+  AssertionError [ERR_ASSERTION]: „New locations subscription“ fehlt: Location comparisons / New comparison New comparison No name yet 1 / 4 sections set up Comparison Locations Weather Delivery Basics Comparison name * Appears in the email subject. Short & recognisable. Region optional · max 60 Name missing Add locations → Cancel Set up alerts to activate Save as defaults Activate briefing Location comparisons New comparison Comparison 1/4 Comparison Locations Weat
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/eager-twirling-parnas/frontend/src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:87:11)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:105:3
+✖ ac2_liste_und_hub_gerendert (de): Überschrift der Liste und Brotkrumen-Elternteil des HubKopf (1.666084ms)
+  AssertionError [ERR_ASSERTION]: Überschrift der Orte-Liste
+  + actual - expected
+  
+  + 'Orts-Vergleiche'
+  - 'Orte'
+        ^
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/eager-twirling-parnas/frontend/src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:110:11)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9
+      at Array.map (<anonymous>) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'Orts-Vergleiche',
+    expected: 'Orte',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:105:3
+✖ ac2_liste_und_hub_gerendert (en): Überschrift der Liste und Brotkrumen-Elternteil des HubKopf (0.366875ms)
+  AssertionError [ERR_ASSERTION]: Überschrift der Orte-Liste
+  + actual - expected
+  
+  + 'Location comparisons'
+  - 'Locations'
+             ^
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/eager-twirling-parnas/frontend/src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:110:11)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'Location comparisons',
+    expected: 'Locations',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:149:3
+✖ ac1_menue_gerendert (de): Hauptmenü und Handy-Leiste heißen „Orte“ (2.113667ms)
+  AssertionError [ERR_ASSERTION]: Hauptmenü ohne „Orte“: Startseite | Meine Trips | Orts-Vergleich | Archiv | Hilfe | Admin
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/eager-twirling-parnas/frontend/src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:154:11)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9
+      at Array.map (<anonymous>) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:149:3
+✖ ac1_menue_gerendert (en): Hauptmenü und Handy-Leiste heißen „Locations“ (0.567ms)
+  AssertionError [ERR_ASSERTION]: Hauptmenü ohne „Locations“: Home | My trips | Location comparison | Archive | Help | Admin
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/eager-twirling-parnas/frontend/src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:154:11)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:167:3
+✖ ac4_startseite (de): Anlege-Knopf der Orte (0.550209ms)
+  AssertionError [ERR_ASSERTION]: „+ Neues Orte-Abo“ fehlt: Dein Start mit Gregor 20 Gregor schickt dir morgens und abends ein Briefing zu deinen Trips und Ortsvergleichen und meldet Alarme, wenn sich das Wetter ändert. Du kannst einen Trip oder einen Ortsvergleich anlegen und vorab eine Testmail an deine bestätigte Adresse senden. + Neuer Trip + Neuer Vergleich Testmail senden Verstanden
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/eager-twirling-parnas/frontend/src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:172:11)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:167:3
+✖ ac4_startseite (en): Anlege-Knopf der Orte (0.19125ms)
+  AssertionError [ERR_ASSERTION]: „+ New locations subscription“ fehlt: Your start with Gregor 20 Gregor sends you a briefing every morning and evening for your trips and location comparisons and reports alerts when the weather changes. You can create a trip or a location comparison and send a test email to your verified address beforehand. + New trip + New comparison Send test email Got it
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/eager-twirling-parnas/frontend/src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:172:11)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:199:2
+✖ ac5_liste_texte katalog: neun Schlüssel DE/EN, kein „Vergleich“/„comparison“ (0.123458ms)
+  AssertionError [ERR_ASSERTION]: listen.vergleiche.eyebrow (de)
+  + actual - expected
+  
+  + 'Workspace · Orts-Vergleiche'
+  - 'Workspace · Orte'
+                    ^
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/eager-twirling-parnas/frontend/src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:202:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9
+      at Array.map (<anonymous>) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'Workspace · Orts-Vergleiche',
+    expected: 'Workspace · Orte',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:216:3
+✖ ac5_liste_texte orte_liste (de): Kopfzeile, Einleitung, Leertext der leeren Orte-Liste (0.334542ms)
+  AssertionError [ERR_ASSERTION]: Kopfzeile „Workspace · Orte“ fehlt: Workspace · Orts-Vergleiche Orts-Vergleiche Stehende Monitore: dieselben Orte im Blick. Briefings wie beim Trip — Morgen-Briefing für heute, Abend-Briefing für morgen, zur gewählten Uhrzeit. Werte nebeneinander, ohne Ranking. Einmal eingerichtet, läuft jeder Vergleich, bis du ihn stoppst. + Neuer Ve
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/eager-twirling-parnas/frontend/src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:219:11)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:216:3
+✖ ac5_liste_texte orte_liste (en): Kopfzeile, Einleitung, Leertext der leeren Orte-Liste (0.241458ms)
+  AssertionError [ERR_ASSERTION]: Kopfzeile „Workspace · Locations“ fehlt: Workspace · Location comparisons Location comparisons Standing monitors: the same locations in view. Briefings as for a trip — morning briefing for today, evening briefing for tomorrow, at the time you choose. Values side by side, without ranking. Once set up, each comparison runs until you stop it.
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/eager-twirling-parnas/frontend/src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:219:11)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:230:3
+✖ ac5_liste_texte archiv (de): Einleitung, Reiter, Typ-Spalte (9.96325ms)
+  AssertionError [ERR_ASSERTION]: Einleitung „Abgelegte Trips und Orte-Abos.“ fehlt: Workspace · Archiv Archiv Abgelegte Trips und Orts-Vergleiche. Trips wandern nach ihrem Enddatum automatisch hierher. Jeden Eintrag kannst du wieder aktivieren oder endgültig löschen. Alle 2 Trips 1 Vergleiche 1 Name Umfang Archiviert Aktionen Trip x Trip 2 Etappen 2026-10-20 Wieder aktivieren Löschen Vergleich x Vergleich 2 Orte 2026-10-20 Wieder aktivieren Löschen 2 von 2 Einträgen · Trips auto-
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/eager-twirling-parnas/frontend/src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:238:11)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:230:3
+✖ ac5_liste_texte archiv (en): Einleitung, Reiter, Typ-Spalte (0.343416ms)
+  AssertionError [ERR_ASSERTION]: Einleitung „Stored trips and locations subscriptions.“ fehlt: Workspace · Archive Archive Stored trips and location comparisons. Trips move here automatically after their end date. You can reactivate or permanently delete any entry. All 2 Trips 1 Comparisons 1 Name Size Archived Actions Trip x Trip 2 stages 2026-10-20 Reactivate Delete Vergleich x Comparison 2 locations 2026-10-20 Reactivate Delete 2 of 2 entries · Trips are archived automatically after the 
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/eager-twirling-parnas/frontend/src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts:238:11)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
