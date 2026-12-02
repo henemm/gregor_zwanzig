@@ -2,7 +2,15 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { clearEtagRegistry, getKnownEtag, setKnownEtag, legeStempelZurueck, KEIN_STEMPEL_PLATZHALTER } from '../etagRegistry.ts';
+import {
+	clearEtagRegistry,
+	etagVersion,
+	getKnownEtag,
+	setKnownEtag,
+	setKnownEtagIfUnchanged,
+	legeStempelZurueck,
+	KEIN_STEMPEL_PLATZHALTER
+} from '../etagRegistry.ts';
 
 beforeEach(() => clearEtagRegistry());
 
@@ -17,3 +25,19 @@ test('mit Stempel vor dem GET gilt genau dieser wieder', () => {
 	legeStempelZurueck('t1', '"alt"');
 	assert.equal(getKnownEtag('t1'), '"alt"');
 });
+
+// #3378 F001: die Ruecklage zaehlt als Aenderung. Ein spaeter, nicht serialisierter Lesevorgang,
+// der die Version VOR der Ruecklage gesehen hat, darf den zurueckgelegten Stempel nicht ueberschreiben.
+for (const [fall, stempelVorGet, erwartet] of [
+	['mit Stempel vor dem GET', '"alt"', '"alt"'],
+	['ohne Stempel vor dem GET (Platzhalter)', undefined, KEIN_STEMPEL_PLATZHALTER]
+] as const) {
+	test(`Ruecklage erhoeht den Versionszaehler, spaeter Leser kann nicht ueberschreiben: ${fall}`, () => {
+		setKnownEtag('t1', '"frisch"');
+		const vorher = etagVersion('t1');
+		legeStempelZurueck('t1', stempelVorGet);
+		assert.ok(etagVersion('t1') > vorher, 'Versionszaehler muss nach der Ruecklage gestiegen sein');
+		assert.equal(setKnownEtagIfUnchanged('t1', '"spaet"', vorher), false);
+		assert.equal(getKnownEtag('t1'), erwartet);
+	});
+}

@@ -59,3 +59,36 @@ Vorbedingungen (412 durch Fremdänderung, abgebrochener Rumpf, 500 im Wiederholu
 - blob:6b7f28a68bf3ab7aef138133dd1f70b63d801d58  frontend/src/lib/components/shared/wetter-tab/wetterTabSpeicherung.ts
 - blob:e5232e37f3c7617af3afd65c0f0a116bd90cb4af  frontend/src/lib/etagRegistry.ts
 - blob:19963adbb8eee1a9583f74b95ced4abc1a21cd20  frontend/src/lib/stores/saveStatusStore.svelte.ts
+
+### Runde 3 (Mac-Sitzung, 2026-12-02, Merge-Stand mit origin/main 7b771bb6d)
+**Adversary:** Erneuter Lauf auf dem Merge-Stand: 92 pass, 0 fail. RED-Gegenprobe: Branch-Tests gegen origin/main-Code 3 rot (test-red-mac.txt). Mutationen M1–M14 per String-Ersetzung mit Sicherung, alle gefangen außer M8 (Rücklage per direktem Map.set ohne bumpVersion) → F001 (LOW): Versionszähler nach der Rücklage ungeprüft. refreshResourceEtagMitTrip: einziger Aufrufer retryConflict, dort abgedeckt (AC-2), keine weitere Lücke. Details: adversary-dialog-mac.md.
+**Implementierer:** Test in etagRegistryStempelZurueck3378.test.ts ergänzt (Version steigt, später Leser mit alter Version wird abgewiesen, Stempel bleibt; mit Stempel und Platzhalter).
+
+### Runde 4 (Mac-Sitzung)
+**Adversary:** M8 erneut angewendet: 2 rot, gefangen; Datei per cmp identisch wiederhergestellt. Grünlauf 94/94 (test-green-mac.txt). F001 geschlossen, keine offenen Findings.
+
+Confirmation:
+  AC: AC-2
+  Code reference: frontend/src/lib/etagRegistry.ts:254
+  Evidence: legeStempelZurueck setzt Stempel bzw. Platzhalter über setKnownEtag inkl. Versionszähler; M5, M6, M7, M8 rot.
+  Status: CONFIRMED
+
+Code reference: frontend/src/lib/components/shared/wetter-tab/wetterTabSpeicherung.ts:153
+Code reference: frontend/src/lib/__tests__/etagRegistryStempelZurueck3378.test.ts:1
+
+VERDICT: VERIFIED
+
+## Geprüfte Dateien
+
+- sha256:34b96856198742e2f840bd96453e09ded371818c7fea85e5811fbd1c7c7c9073  frontend/src/lib/__tests__/etagRegistryStempelZurueck3378.test.ts
+- sha256:6c7e5d0b500cc278ac948219dcd12e846699dba0fe43379db83929d973952aeb  frontend/src/lib/components/shared/wetter-tab/wetterTabSpeicherung.ts
+- sha256:de5cc7335b3a9cca9fd6af0b7854d84dea8f110181838ae613193ed7517eeabd  frontend/src/lib/etagRegistry.ts
+- sha256:2e812996fb92d2404321f5ddd60e1698e8b8c6e85f838b13a359dca347867ab2  frontend/src/lib/stores/saveStatusStore.svelte.ts
+
+## Prüfbasis
+
+- base: 6d291330acd60968c687e109ce68ec46f0d77a7e
+- blob:b38e9c861e40039dab9e70bc03d263782e968b10  frontend/src/lib/__tests__/etagRegistryStempelZurueck3378.test.ts
+- blob:6b7f28a68bf3ab7aef138133dd1f70b63d801d58  frontend/src/lib/components/shared/wetter-tab/wetterTabSpeicherung.ts
+- blob:42dc1bf9c1773ba127126e7eab9c163a3780b6bf  frontend/src/lib/etagRegistry.ts
+- blob:19963adbb8eee1a9583f74b95ced4abc1a21cd20  frontend/src/lib/stores/saveStatusStore.svelte.ts
