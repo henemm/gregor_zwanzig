@@ -11,7 +11,7 @@ X-GZ-Mail-Type: official-alert und prueft sie auf Plausibilitaet.
 
 Bislang deckte KEIN Validator diesen sicherheitskritischen Mail-Typ ab --
 `radar_alert_mail_validator.py` prueft ausschliesslich X-GZ-Mail-Type:
-radar-alert und behandelt official-alert-Mails als No-Op. Dieses Modul
+radar-alert und lehnt official-alert-Mails ab (#3627). Dieses Modul
 schliesst die Luecke.
 
 Vorbild: radar_alert_mail_validator.py (IMAP-Fetch, Exit 0/1/2, YAML-Log).
@@ -26,8 +26,9 @@ extrahierte Text auf die deterministischen Textbausteine der SOLL-Vorlage
 Zeitangabe, Quelle-Zeile, Stand-Footer.
 
 Exit codes:
-    0 = alle Checks bestanden (oder Mail ist kein official-alert -> No-Op)
-    1 = Spec-Verletzung mit konkreter Fehlerliste
+    0 = alle Checks bestanden
+    1 = Spec-Verletzung mit konkreter Fehlerliste (auch fremder/fehlender
+        Mailtyp: No-Op ist kein Bestehen, #3627)
     2 = technischer Fehler (IMAP nicht erreichbar)
 """
 from __future__ import annotations
@@ -297,18 +298,18 @@ def validate_message(msg: Message, warnungen: list | None = None) -> tuple[bool,
     """Faellt das Urteil ueber ein geparstes email.message.Message-Objekt.
 
     Returnt (ok, errors):
-    - Falscher Mail-Typ (nicht official-alert): (True, [Info]) -- sauberes No-Op.
+    - Fremder/fehlender Mail-Typ: (False, [Meldung]) -- No-Op ist kein
+      Bestehen (#3627, Grundsatz #1282).
     - Alle Checks bestanden: (True, []).
     - Mind. ein Check schlaegt fehl: (False, [Fehlerliste]).
     """
     mail_type = msg.get("X-GZ-Mail-Type")
 
-    if mail_type is None or mail_type != "official-alert":
-        info = (
-            f"Kein official-alert-Header (X-GZ-Mail-Type={mail_type!r}) "
-            "-- falscher Validator, uebersprungen"
-        )
-        return True, [info]
+    if mail_type != "official-alert":
+        return False, [
+            f"Keine official-alert-Mail geprueft (X-GZ-Mail-Type={mail_type!r}) "
+            "-- No-Op ist kein Bestehen"
+        ]
 
     try:
         lang, hinweise = _ml().mail_lang(msg)
