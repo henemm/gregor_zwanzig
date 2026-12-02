@@ -228,7 +228,7 @@ export function untertitel(id: string, eig: MetrikEigenschaften | undefined, ueb
 	return [grenzEinheit(eig), k ? uebersetze(k) : ''].filter(Boolean).join(' · ');
 }
 
-export type ErklaerArt = 'normal' | 'gewitter' | 'gewitter_nie' | 'nie' | 'vorbote' | 'anzeige' | 'ohne_grenze';
+export type ErklaerArt = 'normal' | 'gewitter' | 'gewitter_nie' | 'nie' | 'vorbote' | 'vorbote_anzeige' | 'anzeige' | 'ohne_grenze';
 
 /** Gewitter: erste Stufe (mittel, hoch), deren Farbe die Alarmstufe erreicht. Greift schon „mittel“,
  *  lautet das Token `mittel_ab` („mittel oder hoch“, #2955). */
@@ -245,6 +245,7 @@ function gewitterSatz(stufe: Farbe, thunder: Ampel['thunder']): KatalogModell<Er
 /** Erklaersatz einer Zeile (AC-15/16/18) als Katalogschluessel + Platzhalter.
  *  `stufe` und `gewitter_stufe` sind Protokoll-Token (Farbe/Stufe), die Oberflaeche setzt das Katalogwort ein. */
 export function erklaersatz(id: string, eintrag: AmpelMetrik, eig: MetrikEigenschaften | undefined, thunder?: Ampel['thunder']): KatalogModell<ErklaerArt> {
+	if (!eig?.alertable && eig?.is_precursor && eig?.display_only) return { art: 'vorbote_anzeige', schluessel: 'wetter.erklaer.vorbote_anzeige', werte: {} };
 	if (!eig?.alertable && eig?.is_precursor) return { art: 'vorbote', schluessel: 'wetter.erklaer.vorbote', werte: {} };
 	if (eig?.display_only) return { art: 'anzeige', schluessel: 'wetter.erklaer.anzeige', werte: {} };
 	const stufe = eintrag?.alarm_ab;
