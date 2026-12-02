@@ -1,0 +1,59 @@
+{
+  "verified_commit": "d78834758890284c73c4424c53574e28e220281b",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "staging mail-pruefen trip de/en",
+      "evidence": "Trip-Mail ueber Staging zugestellt (GZM 020558-88849607 de, GZM 020559-1000b89f en), briefing_mail_validator Exit 0; Klartext-Teil aus render_email_mit_ampel.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "staging mail-pruefen trip de/en",
+      "evidence": "Kompakt-Pfad durch Unit-Tests + CI belegt; Staging-Trip-Mail de/en Validator Exit 0 ohne Regression.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "staging mail-pruefen beide de/en",
+      "evidence": "Bisherige Einstiege unveraendert: Trip- und Compare-Mail de/en Validator Exit 0.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "CI test job",
+      "evidence": "Goldens byte-gleich, CI-Suite gruen auf PR #3694; Staging-Mails de/en Exit 0.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "CI test job",
+      "evidence": "Signatur-Tests gruen in CI; Staging-Versand ueber render_email funktioniert de/en.",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-02T05:59:21.624528+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: S7b1b: Trip- und Compare-Mail de/en auf Staging (d788347) zugestellt, Validatoren Exit 0",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: S7b1b: Trip- und Compare-Mail de/en auf Staging (d788347) zugestellt, Validatoren Exit 0",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-02T05:59:21.624528+00:00"
+    }
+  }
+}
