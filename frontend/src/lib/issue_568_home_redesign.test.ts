@@ -128,6 +128,37 @@ test('#568 setupStepCompare: 2 location_ids → Orte-Schritt done', () => {
 	assert.strictEqual(steps[1].done, true, 'Orte-Schritt: 2 location_ids → done');
 });
 
+// #3587 (ADR-0107 Nr. 1, Adversary F001): ein Orte-Abo darf genau EINEN Ort haben —
+// der Schritt „Orte" gilt dann als erledigt, die Startseite meldet ihn nicht als offen.
+test('#3587 setupStepCompare: genau 1 location_id → Orte-Schritt done', () => {
+	const steps = setupStepCompare(comparePreset({ location_ids: ['l1'] }));
+	assert.strictEqual(steps[1].label, 'Orte');
+	assert.strictEqual(steps[1].done, true, 'Orte-Schritt: 1 location_id → done');
+});
+
+test('#3587 setupStepCompare: 0 location_ids → Orte-Schritt offen', () => {
+	const steps = setupStepCompare(comparePreset({ location_ids: [] }));
+	assert.strictEqual(steps[1].done, false, 'Orte-Schritt: 0 location_ids → offen');
+});
+
+test('#3587 firstIncompleteCompare: vollständiges Abo mit genau 1 Ort → null', () => {
+	const preset = comparePreset({
+		location_ids: ['l1'],
+		display_config: { active_metrics: ['wind_speed'] }
+	});
+	(preset as unknown as Record<string, unknown>)['report_config'] = { morning_enabled: true };
+	assert.strictEqual(firstIncompleteCompare([preset]), null, '1-Ort-Abo ist vollständig');
+});
+
+test('#3587 firstIncompleteCompare: sonst vollständiges Abo ohne Ort → unvollständig', () => {
+	const preset = comparePreset({
+		location_ids: [],
+		display_config: { active_metrics: ['wind_speed'] }
+	});
+	(preset as unknown as Record<string, unknown>)['report_config'] = { morning_enabled: true };
+	assert.strictEqual(firstIncompleteCompare([preset])?.id, 'c1', '0-Ort-Abo bleibt unvollständig');
+});
+
 // #1351 Fix-Loop (Adversary F006, HIGH): channel_layouts/preset_name sind seit
 // #1351 (AC-6) kein Compare-Feld mehr — der "Layout"-Schritt muss auf ein
 // tatsächlich vom Nutzer bedientes Signal (active_metrics) umgestellt sein,
