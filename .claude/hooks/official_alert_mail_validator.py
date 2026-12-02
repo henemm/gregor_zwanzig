@@ -25,16 +25,26 @@ extrahierte Text auf die deterministischen Textbausteine der SOLL-Vorlage
 (#1233 Slice B) geprueft: Verdict-Anzahl (Ziffer > 0), Warnstufe, Gueltig-
 Zeitangabe, Quelle-Zeile, Stand-Footer.
 
+Einstellungs-Abgleich (#3628, Scheibe S4): optional ``--konfig <json>`` und
+``--kontext trip|vergleich``. Soll als Handtabelle in diesem Modul (T6,
+ADR-0127; Wortlaute aus src/i18n/messages/{de,en}/mail.json, versand.json,
+warnung.json abgeschrieben, kein Import aus src/): Betreff-Klammer, Fusszeile
+Zeile 1 (Klartext und HTML), beim Vergleich die genannten Orte. Log-Feld
+``einstellung_geprueft``.
+
 Exit codes:
     0 = alle Checks bestanden
     1 = Spec-Verletzung mit konkreter Fehlerliste (auch fremder/fehlender
         Mailtyp: No-Op ist kein Bestehen, #3627)
-    2 = technischer Fehler (IMAP nicht erreichbar)
+    2 = technischer Fehler (IMAP nicht erreichbar), Konfiguration unlesbar,
+        --konfig ohne --kontext
 """
 from __future__ import annotations
 
 import email
+import html as _html_mod
 import imaplib
+import json
 import os
 import re
 import sys
@@ -294,7 +304,94 @@ def _allclear_errors(msg: Message, plain: str, html: str, classes: set[str],
     return errors
 
 
-def validate_message(msg: Message, warnungen: list | None = None) -> tuple[bool, list[str]]:
+# Issue #3628 (T6): Soll-Handtabelle, abgeschrieben aus dem Katalog
+# (mail.herkunft.amtliche_warnung, versand.kontext.ortsvergleich, warnung.zeile.orte,
+# warnung.umfang.alle_orte). Die Fusszeile eines Vergleichs traegt fest den Kontext
+# "Orte", nie den Vergleichsnamen (Regel #1241).
+_SOLL_HERKUNFT = {"de": "Amtliche Warnung", "en": "Official warning"}
+_SOLL_KONTEXT_ORTE = {"de": "Orte", "en": "Locations"}
+_SOLL_ZEILE_ORTE = {"de": "Orte", "en": "Locations"}
+_SOLL_ALLE_ORTE = {"de": "alle Orte", "en": "all locations"}
+_KLAMMER_RE = re.compile(r"\s*\[([^\]]*)\]")
+
+
+class SollFehler(ValueError):
+    """Einstellung unlesbar oder Soll nicht definierbar: Exit 2."""
+
+
+def soll_aus_konfig(konfig, kontext: str | None) -> dict:
+    """Soll des Abgleichs aus der Einstellung (Trip- bzw. Vergleichs-JSON)."""
+    if not kontext:
+        raise SollFehler("--konfig verlangt --kontext trip|vergleich")
+    if not isinstance(konfig, dict) or not konfig.get("name"):
+        raise SollFehler("--konfig: kein JSON-Objekt mit Namen (name)")
+    soll = {"kontext": kontext, "name": konfig["name"]}
+    if kontext == "vergleich":
+        orte = [o.get("name") for o in konfig.get("locations") or [] if isinstance(o, dict)]
+        if not orte or not all(orte):
+            raise SollFehler("--konfig ohne Orte (locations[].name)")
+        soll["orte"] = orte
+    return soll
+
+
+def _fusszeile(text: str, lang: str, ist_html: bool) -> str | None:
+    """Zeile 1 der Fusszeile ('<Name> · Amtliche Warnung'), letzte Fundstelle.
+    Klartext: eine Zeile mit der Quelle dahinter; HTML: eigenes Element."""
+    herkunft = re.escape(_SOLL_HERKUNFT[lang])
+    muster = (rf">([^<>]*) · {herkunft}\s*<" if ist_html
+              else rf"^[ \t]*(.*?) · {herkunft}(?: · [^\n]*)?[ \t]*$")
+    funde = re.findall(muster, text, re.M)
+    return f"{_html_mod.unescape(funde[-1]).strip()} · {_SOLL_HERKUNFT[lang]}" if funde else None
+
+
+def _orte_zeilen(text: str, lang: str, ist_html: bool) -> list[str]:
+    """Inhalt der Datenzeile 'Orte:' (Klartext-Zeile bzw. HTML-Nachbarzelle)."""
+    label = re.escape(_SOLL_ZEILE_ORTE[lang])
+    if ist_html:
+        zellen = re.findall(rf">\s*{label}:\s*</td>\s*<td[^>]*>(.*?)</td>", text, re.S)
+        return [_html_mod.unescape(re.sub(r"<[^>]+>", " ", z)) for z in zellen]
+    return re.findall(rf"^\s*{label}:[ \t]*(.*)$", text, re.M)
+
+
+def _orte_fehler(art: str, text: str, lang: str, soll: dict, ist_html: bool) -> list[str]:
+    """Genannte Orte sind Teilmenge der Orte des Vergleichs, mindestens einer genannt."""
+    zeilen = _orte_zeilen(text, lang, ist_html)
+    if not zeilen:
+        return [f"{art}: keine Datenzeile '{_SOLL_ZEILE_ORTE[lang]}:' mit den Orten gefunden"]
+    fehler, genannt = [], False
+    for rest in zeilen:
+        for ort in sorted(soll["orte"] + [_SOLL_ALLE_ORTE[lang]], key=len, reverse=True):
+            if ort in rest:
+                genannt, rest = True, rest.replace(ort, " ")
+        fremd = re.sub(r"\s+", " ", rest).strip(" ,·")
+        if fremd:
+            fehler.append(f"{art}: Ort '{fremd}' gehört nicht zum Vergleich "
+                          f"(Soll-Orte {soll['orte']})")
+    if not genannt:
+        fehler.append(f"{art}: kein Ort des Vergleichs genannt (Soll-Orte {soll['orte']})")
+    return fehler
+
+
+def _soll_fehler(msg: Message, plain: str, html: str, lang: str, soll: dict) -> list[str]:
+    """Abgleich gegen die Einstellung (#3628): Betreff, Fusszeile, Orte."""
+    fehler = []
+    treffer = _KLAMMER_RE.match(_decoded_subject(msg))
+    klammer = treffer.group(1).strip() if treffer else None
+    if klammer != soll["name"]:
+        fehler.append(f"Betreff-Klammer: Soll-Name '{soll['name']}', Ist '{klammer}'")
+    kopf = _SOLL_KONTEXT_ORTE[lang] if soll["kontext"] == "vergleich" else soll["name"]
+    soll_zeile = f"{kopf} · {_SOLL_HERKUNFT[lang]}"
+    for art, text, ist_html in (("Klartext", plain, False), ("HTML", html, True)):
+        ist = _fusszeile(text, lang, ist_html)
+        if ist != soll_zeile:
+            fehler.append(f"Fußzeile ({art}): Soll Zeile 1 '{soll_zeile}', Ist '{ist}'")
+        if soll["kontext"] == "vergleich":
+            fehler += _orte_fehler(f"Orte ({art})", text, lang, soll, ist_html)
+    return fehler
+
+
+def validate_message(msg: Message, warnungen: list | None = None,
+                     soll: dict | None = None) -> tuple[bool, list[str]]:
     """Faellt das Urteil ueber ein geparstes email.message.Message-Objekt.
 
     Returnt (ok, errors):
@@ -302,7 +399,22 @@ def validate_message(msg: Message, warnungen: list | None = None) -> tuple[bool,
       Bestehen (#3627, Grundsatz #1282).
     - Alle Checks bestanden: (True, []).
     - Mind. ein Check schlaegt fehl: (False, [Fehlerliste]).
+    ``soll`` (#3628, aus ``soll_aus_konfig``): zusaetzlicher Einstellungs-Abgleich.
     """
+    ok, errors = _struktur_pruefung(msg, warnungen)
+    if soll is None or msg.get("X-GZ-Mail-Type") != "official-alert":
+        return ok, errors
+    try:
+        lang, _hinweise = _ml().mail_lang(msg)
+    except ValueError:
+        return ok, errors  # Sprachfehler steht bereits in errors
+    plain, html = _extract_parts(msg)
+    errors = errors + [f"SOLL: {f}" for f in _soll_fehler(msg, plain, html, lang, soll)]
+    return len(errors) == 0, errors
+
+
+def _struktur_pruefung(msg: Message, warnungen: list | None = None) -> tuple[bool, list[str]]:
+    """Strukturpruefung (S-*/P-*/E-*) ohne Einstellung, Bestand vor #3628."""
     mail_type = msg.get("X-GZ-Mail-Type")
 
     if mail_type != "official-alert":
@@ -435,7 +547,8 @@ def validate_message(msg: Message, warnungen: list | None = None) -> tuple[bool,
     return len(errors) == 0, errors
 
 
-def _write_validation_log(success: bool, errors: list, warnings: list | None = None) -> None:
+def _write_validation_log(success: bool, errors: list, warnings: list | None = None,
+                         einstellung: bool = False) -> None:
     """Strukturiertes Validator-Log YAML (fail-soft).
 
     Issue #1282 AC-4: log_dir liegt im shared-repo (git-common-dir via
@@ -472,6 +585,8 @@ def _write_validation_log(success: bool, errors: list, warnings: list | None = N
         for hinweis in warnings or []:
             safe = hinweis.replace("'", "''")
             lines.append(f"  - '{safe}'")
+        # #3628: nur ein Lauf mit Einstellungs-Abgleich zaehlt fuer das Renderer-Gate.
+        lines.append(f"einstellung_geprueft: {str(bool(einstellung)).lower()}")
 
         fd, tmp = tempfile.mkstemp(dir=str(log_dir), suffix=".tmp")
         with os.fdopen(fd, "w") as f:
@@ -566,7 +681,35 @@ def _open_test_imap():
     return imap
 
 
-def main() -> None:
+def _soll_laden(args) -> dict | None:
+    """Soll aus ``--konfig`` (#3628); ohne ``--konfig`` None (auch mit ``--kontext``:
+    reine Strukturpruefung, Log ``einstellung_geprueft: false``). Fehler: SollFehler."""
+    if args.konfig is None:
+        return None
+    try:
+        konfig = json.loads(Path(args.konfig).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise SollFehler(f"--konfig {args.konfig} unlesbar: {exc}") from exc
+    return soll_aus_konfig(konfig, args.kontext)
+
+
+def _pruefen(args, soll, warnungen: list) -> tuple[bool, list[str]]:
+    if args.eml:  # #2663: Mail aus Datei statt IMAP
+        msg = email.message_from_bytes(Path(args.eml).read_bytes())
+    else:
+        msg = fetch_latest_message(lang=args.lang or "de", to_contains=args.to_contains,
+                                   subject_contains=args.subject_contains,
+                                   max_age_minutes=args.max_age_minutes,
+                                   ignore_mail_age_reason=args.ignore_mail_age)
+    success, errors = validate_message(msg, warnungen=warnungen, soll=soll)
+    if args.eml:  # #2681/#2816: Sprache, Empfaenger, Betreff gelten auch fuer die Datei
+        auswahl = _e2e_paths.eml_auswahl_fehler(msg, args.lang, args.to_contains,
+                                               args.subject_contains)
+        success, errors = success and not auswahl, auswahl + errors
+    return success, errors
+
+
+def _argumente():
     import argparse
 
     parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
@@ -576,7 +719,15 @@ def main() -> None:
     _mail_trust.alter_argumente(parser)
     parser.add_argument("--subject-contains", default=None,
                         help="nur Mails, deren dekodierter Betreff diesen Text enthaelt (#2813)")
-    args = parser.parse_args()
+    parser.add_argument("--konfig", default=None,
+                        help="Trip- bzw. Vergleichs-JSON: Einstellungs-Abgleich (#3628)")
+    parser.add_argument("--kontext", choices=("trip", "vergleich"), default=None,
+                        help="Pflicht mit --konfig: Trip oder Orts-Vergleich (#3628)")
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = _argumente()
 
     print("=" * 70)
     print("OFFICIAL-ALERT-MAIL-VALIDATOR -- #1197")
@@ -585,18 +736,13 @@ def main() -> None:
 
     warnungen: list = []
     try:
-        if args.eml:  # #2663: Mail aus Datei statt IMAP
-            msg = email.message_from_bytes(Path(args.eml).read_bytes())
-        else:
-            msg = fetch_latest_message(lang=args.lang or "de", to_contains=args.to_contains,
-                                       subject_contains=args.subject_contains,
-                                       max_age_minutes=args.max_age_minutes,
-                                       ignore_mail_age_reason=args.ignore_mail_age)
-        success, errors = validate_message(msg, warnungen=warnungen)
-        if args.eml:  # #2681/#2816: Sprache, Empfaenger, Betreff gelten auch fuer die Datei
-            auswahl = _e2e_paths.eml_auswahl_fehler(msg, args.lang, args.to_contains,
-                                                   args.subject_contains)
-            success, errors = success and not auswahl, auswahl + errors
+        soll = _soll_laden(args)
+    except SollFehler as exc:
+        print(f"  UNGUELTIGE EINSTELLUNG: {exc}")
+        _write_validation_log(success=False, errors=[str(exc)])
+        sys.exit(2)
+    try:
+        success, errors = _pruefen(args, soll, warnungen)
     except Exception as exc:
         print(f"  TECHNISCHER FEHLER: Mail konnte nicht geladen werden: {exc}")
         _write_validation_log(success=False, errors=[str(exc)], warnings=warnungen)
@@ -604,7 +750,11 @@ def main() -> None:
 
     for hinweis in warnungen:
         print(f"WARNUNG: {hinweis}", file=sys.stderr)
-    _write_validation_log(success=success, errors=errors, warnings=warnungen)
+    if soll is None:
+        print("HINWEIS: Einstellungs-Abgleich nicht geprüft (ohne --konfig zählt der "
+              "Lauf nicht als Nachweis für das Renderer-Gate, #3628).", file=sys.stderr)
+    _write_validation_log(success=success, errors=errors, warnings=warnungen,
+                          einstellung=soll is not None)
 
     if success:
         for note in errors:

@@ -143,6 +143,10 @@ erzeugen Radar- und Abweichungs-Alarm; Frische gegen die gestagten Alarm-Dateien
 Abweichungs-Nachweis: `uv run python3 scripts/send_gate_test_mails.py --only deviation`, dann
 `uv run python3 .claude/hooks/deviation_alert_mail_validator.py --konfig … --kontext … --subject-contains …`.
 `official_alerts.py` allein verlangt nur den Warn-Nachweis (`*_official_alert_validation.yaml`).
+*Einstellungs-Abgleich (#3628):* Radar- und Warn-Nachweis zählen nur, wenn der jüngste Lauf
+`einstellung_geprueft: true` trägt, also mit `--konfig` und `--kontext trip|vergleich` gelaufen ist.
+Ein Lauf ohne `--konfig` (nur Strukturprüfung) besteht das Gate nicht. Details:
+`docs/reference/mail_validators.md` (Abschnitte 3, 4 und 5).
 
 Seit #3260 (S1e2) prüft die Modus-Matrix auch den Orte-Renderer in Roh und Einfach (Übersicht, Stundenverlauf, 3-Tages-Ausblick, DE und EN), und ein roter Matrix-Test sperrt den Matrix-Nachweis; reine `compare_html.py`-Commits verlangen weiterhin keinen Matrix-Nachweis (Grenze, siehe Known Limitations in `docs/specs/modules/feat_3260_s1e2_orte_modus_matrix.md`).
 

@@ -189,16 +189,21 @@ Diese Tag-Betreff-Mails stammen aus einem echten Staging-Trip und haben kein fes
 Die Alarm-Pfade laufen nicht ueber das Werkzeug; hier ist der direkte Aufruf der regulaere Weg:
 
 ```bash
-# Alarm-Pfade (official-alert, radar-alert) je Sprache:
-uv run python3 scripts/send_gate_test_mails.py --lang en --only official
-uv run python3 .claude/hooks/official_alert_mail_validator.py --lang en --to-contains "+en@" --subject-contains <token>
-uv run python3 scripts/send_gate_test_mails.py --lang en --only radar
-uv run python3 .claude/hooks/radar_alert_mail_validator.py --lang en --to-contains "+en@" --subject-contains <token>
+# Alarm-Pfade (official-alert, radar-alert) je Sprache, Soll aus tests/fixtures/alarm_soll/ (#3628).
+# Das Skript gibt je Mail den fertigen Pruefaufruf aus (Zeile "Pruefaufruf: ..."), z. B.:
+uv run python3 scripts/send_gate_test_mails.py --lang en --only official   # bzw. official-compare
+uv run python3 .claude/hooks/official_alert_mail_validator.py --konfig tests/fixtures/alarm_soll/trip.json --kontext trip --subject-contains "[<Trip-Name der Fixture>]" --lang en --max-age-minutes 30 --to-contains "+en@"
+uv run python3 scripts/send_gate_test_mails.py --lang en --only radar      # bzw. radar-compare
+uv run python3 .claude/hooks/radar_alert_mail_validator.py --konfig tests/fixtures/alarm_soll/trip.json --kontext trip --subject-contains "[<Trip-Name der Fixture>]" --lang en --max-age-minutes 30 --to-contains "+en@"
 ```
 
-`<token>` ist der Wert aus der Zeile `Token fuer diesen Lauf: …` von `send_gate_test_mails.py`
-(#2813). Ohne `--subject-contains` nimmt der Validator die neueste Mail des Typs im geteilten
-Postfach, das kann eine fremde oder aeltere sein. Findet er keine Mail mit dem Token: Exit 2.
+Bei den Alarm-Pfaden ist `--subject-contains` die Betreff-Klammer mit dem Trip-, Vergleichs-
+bzw. Ortsnamen der Fixture (#3628); die Frische sichert `--max-age-minutes`. Nur ein Lauf
+mit `--konfig` schreibt `einstellung_geprueft: true` und zaehlt fuer das Renderer-Gate.
+Bei den anderen Pfaden ist `<token>` der Wert aus der Zeile `Token fuer diesen Lauf: …` von
+`send_gate_test_mails.py` (#2813). Ohne `--subject-contains` nimmt der Validator die neueste
+Mail des Typs im geteilten Postfach, das kann eine fremde oder aeltere sein. Findet er keine
+passende Mail: Exit 2.
 Aus einem Worktree bricht `send_gate_test_mails.py --lang en` vor dem Versand mit Exit 3 ab.
 
 **`send_gate_test_mails.py` NUR aus dem Staging-Checkout starten**

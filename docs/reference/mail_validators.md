@@ -952,6 +952,13 @@ Bypass.** Verhindert stille Mail-Format-Defekte vor dem Merge (Issue #810-Klasse
 Matrix-Nachweis automatisch) und den `briefing_mail_validator.py` gegen die
 zugestellte Staging-Mail grün bekommen.
 
+**Alarm-Nachweise (#3627, #3628):** Ist ein Alarm-Renderer (`alert/*.py` außer
+`official_alerts.py`) gestaged, verlangt das Gate zusätzlich den Radar- und den
+Abweichungs-Nachweis (§5, §6). Für Radar und Warn gilt zudem: Der jüngste Lauf muss
+`einstellung_geprueft: true` tragen, also mit `--konfig` gegen die Einstellung abgeglichen
+haben (§4, §5). Den Prüfaufruf liefert `scripts/send_gate_test_mails.py --only radar|official`
+(bzw. `radar-compare`, `official-compare`).
+
 ## 4. `official_alert_mail_validator.py` — amtliche Standalone-Warn-Mail (seit #1197)
 
 **Geltungsbereich:** kanonischer Acceptance-Validator für die eigenständige
@@ -991,6 +998,29 @@ Exit codes wie bei `radar_alert_mail_validator.py`: `0` = bestanden,
 erreichbar). IMAP-Fetch gegen dasselbe Test-Postfach, `GZ_TEST_IMAP_*` vor
 `GZ_IMAP_*` priorisiert (Pattern wie `radar_alert_mail_validator.py`).
 
+**Einstellungs-Abgleich `--konfig PFAD --kontext trip|vergleich` (seit #3628, Scheibe S4 von
+Epic #3585).** Optional; ohne `--konfig` läuft nur die Strukturprüfung oben, stderr meldet
+„Einstellungs-Abgleich nicht geprüft", das Log trägt `einstellung_geprueft: false`. Mit
+`--konfig` prüft der Validator zusätzlich gegen ein Soll als Handtabelle im Validator (T6,
+ADR-0127, Wortlaute aus dem Katalog abgeschrieben, kein Import aus `src/`), Sprache aus
+`X-GZ-Lang`; das Log trägt `einstellung_geprueft: true`:
+
+| Kontext | Soll |
+|---|---|
+| `trip` | Betreff-Klammer = Trip-Name; Fußzeile Zeile 1 = „{Trip-Name} · Amtliche Warnung" (EN „… · Official warning") |
+| `vergleich` | Betreff-Klammer = Vergleichsname; Fußzeile Zeile 1 = „Orte · Amtliche Warnung" (EN „Locations · Official warning"), ausdrücklich **nicht** der Vergleichsname (Regel #1241); im Body genannte Ortsnamen sind Teilmenge der `locations` des Vergleichs, mindestens einer ist genannt |
+
+Exit 1 nennt Soll, Ist und die Stelle (Betreff bzw. Fußzeile). Exit 2 bei unlesbarem
+Konfig-JSON oder `--konfig` ohne `--kontext`; `--kontext` ohne `--konfig` ist eine reine
+Strukturprüfung (`einstellung_geprueft: false`). Die Fußzeile steht im Klartext-Teil in einer
+Zeile mit der Quelle („Name · Amtliche Warnung · GeoSphere Austria"), im HTML in zwei
+getrennten Elementen; der Abgleich gilt für beide Formen.
+
+**Renderer-Gate:** der Warn-Nachweis zählt nur mit `einstellung_geprueft: true` (§3). Die
+Testmails mit fertigem Prüfaufruf liefert `scripts/send_gate_test_mails.py --only official`
+bzw. `--only official-compare` (Soll-Fixtures `tests/fixtures/alarm_soll/trip.json` und
+`vergleich.json`, `ALARM_SOLL_FIXTURES`).
+
 **Nur bei Exit 0** darfst du „E2E bestanden" für diesen Mailtyp sagen.
 
 ## 5. `radar_alert_mail_validator.py` — Radar-/Nowcast-Alarm-Mail (seit #830)
@@ -1012,6 +1042,24 @@ zwei Orten sendet `scripts/send_gate_test_mails.py --only radar-compare`.
 ```bash
 uv run python3 .claude/hooks/radar_alert_mail_validator.py
 ```
+
+**Einstellungs-Abgleich `--konfig PFAD --kontext trip|vergleich` (seit #3628).** Wie §4:
+ohne `--konfig` stderr „Einstellungs-Abgleich nicht geprüft" und Log
+`einstellung_geprueft: false`; mit `--konfig` Soll aus der Handtabelle im Validator und Log
+`einstellung_geprueft: true`.
+
+- **Ruhezeit** (`alert_cooldown_minutes`): Vielfaches von 60 ⇒ DE „N Stunde"/„N Stunden",
+  EN „N hour"/„N hours"; sonst DE „N Minuten", EN „N minutes" (1 Minute EN „1 minute").
+  Geprüft wird der Text unmittelbar nach „höchstens einmal in" bzw. „at most once in".
+  Ruhezeit 0 oder fehlend ⇒ Exit 2 „Soll nicht definiert (siehe #3720)".
+- **Trip:** Betreff-Klammer = Trip-Name.
+- **Vergleich:** jedes Element der Betreff-Klammer ist ein Ort aus `locations` des Vergleichs
+  und steht an der Ortsposition im Body (`_ortsname_treffer`).
+
+Exit 1 nennt Soll und Ist; Exit 2 bei unlesbarem Konfig-JSON oder `--konfig` ohne
+`--kontext`. Das Renderer-Gate (§3) lässt den Radar-Nachweis nur mit
+`einstellung_geprueft: true` gelten; der jüngste Lauf zählt. Testmails mit fertigem
+Prüfaufruf: `scripts/send_gate_test_mails.py --only radar` bzw. `--only radar-compare`.
 
 **Nur bei Exit 0** darfst du „E2E bestanden" für diesen Mailtyp sagen.
 

@@ -1,0 +1,10 @@
+{
+  "id": "gate-3628-vergleich",
+  "name": "GATE3628 Probevergleich Seen",
+  "alert_cooldown_minutes": 120,
+  "location_ids": ["gate-3628-ort-1", "gate-3628-ort-2"],
+  "locations": [
+    {"id": "gate-3628-ort-1", "name": "Seehaus Nordufer", "lat": 47.0, "lon": 11.0, "elevation_m": 900},
+    {"id": "gate-3628-ort-2", "name": "Almdorf Suedhang", "lat": 47.1, "lon": 11.2, "elevation_m": 1100}
+  ]
+}
