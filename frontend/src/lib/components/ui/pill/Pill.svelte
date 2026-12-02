@@ -6,7 +6,8 @@
 	// #371: Sandbox-Tone-Aliase (atoms.jsx) additiv akzeptiert + ghost-Tone.
 	type PillTone =
 		| 'default' | 'success' | 'warning' | 'danger' | 'info' | 'accent' | 'ghost'
-		| 'neutral' | 'good' | 'warn' | 'bad';
+		| 'neutral' | 'good' | 'warn' | 'bad'
+		| 'orange'; // #3260 B1: vierte Etappen-Stufe, kein Alias
 
 	interface Props extends WithElementRef<HTMLAttributes<HTMLSpanElement>> {
 		tone?: PillTone;

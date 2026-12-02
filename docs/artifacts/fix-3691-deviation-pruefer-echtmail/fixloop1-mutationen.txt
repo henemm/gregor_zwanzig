@@ -1,0 +1,20 @@
+BASELINE: UNBEMERKT |  | 
+BASELINE: UNBEMERKT | 21 passed, 73 deselected in 2.76s | 
+M7a: GEFANGEN | 1 failed, 20 passed, 73 deselected in 2.79s | test_f002_rueckfall_nicht_boeen_mit_schwelle_50 
+M7b: GEFANGEN | 1 failed, 20 passed, 73 deselected in 3.03s | test_f002_rueckfall_boeen_mit_falscher_schwelle 
+M8a: GEFANGEN | 4 failed, 17 passed, 73 deselected in 3.02s | test_f001_ueber_schwelle_zu_wenig_je_teil[html] test_f001_ueber_schwelle_zu_wenig_je_teil[text] test_f001_ueber_schwelle_zu_wenig_im_betreff test_f001_mischmail_ampel_zaehlt_nicht_ueber_schwelle[0-1] 
+M8b: GEFANGEN | 9 failed, 12 passed, 73 deselected in 3.43s | test_f001_ueber_schwelle_zu_wenig_je_teil[html] test_f001_ueber_schwelle_zu_wenig_je_teil[text] test_f001_ueber_schwelle_zu_wenig_im_betreff test_f001_ueber_schwelle_unter_form_zaehlt_nicht test_f001_mischmail_ampel_zaehlt_nicht_ueber_schwelle[2-1] test_f001_mischmail_ampel_zaehlt_nicht_ueber_schwelle[0-1] test_f006_werte_ueber_alarm_schwelle_genau_alle_ereignisse[mehr_zu_wenig] test_f006_werte_ueber_alarm_schwelle_genau_alle_ereignisse[unter_zaehlt_mit] test_f006_werte_ueber_alarm_schwelle_genau_alle_ereignisse[en_zu_wenig] 
+F006a_werte_nur_obergrenze: GEFANGEN | 3 failed, 18 passed, 73 deselected in 3.40s | test_f006_werte_ueber_alarm_schwelle_genau_alle_ereignisse[mehr_zu_wenig] test_f006_werte_ueber_alarm_schwelle_genau_alle_ereignisse[unter_zaehlt_mit] test_f006_werte_ueber_alarm_schwelle_genau_alle_ereignisse[en_zu_wenig] 
+M22_aufruf_entfernt: GEFANGEN | 9 failed, 12 passed, 73 deselected in 3.40s | test_f001_ueber_schwelle_zu_wenig_je_teil[html] test_f001_ueber_schwelle_zu_wenig_je_teil[text] test_f001_ueber_schwelle_zu_wenig_im_betreff test_f001_ueber_schwelle_unter_form_zaehlt_nicht test_f001_mischmail_ampel_zaehlt_nicht_ueber_schwelle[2-1] test_f001_mischmail_ampel_zaehlt_nicht_ueber_schwelle[0-1] test_f006_werte_ueber_alarm_schwelle_genau_alle_ereignisse[mehr_zu_wenig] test_f006_werte_ueber_alarm_schwelle_genau_alle_ereignisse[unter_zaehlt_mit] test_f006_werte_ueber_alarm_schwelle_genau_alle_ereignisse[en_zu_wenig] 
+M23_text_nicht_geprueft: GEFANGEN | 1 failed, 20 passed, 73 deselected in 3.06s | test_f001_ueber_schwelle_zu_wenig_je_teil[text] 
+M24_betreff_nicht_geprueft: GEFANGEN | 1 failed, 20 passed, 73 deselected in 3.14s | test_f001_ueber_schwelle_zu_wenig_im_betreff 
+M23h_html_nicht_geprueft: GEFANGEN | 1 failed, 20 passed, 73 deselected in 2.96s | test_f001_ueber_schwelle_zu_wenig_je_teil[html] 
+M8c_ampel_zaehlt_mit: GEFANGEN | 3 failed, 18 passed, 73 deselected in 3.08s | test_f001_mischmail_ampel_zaehlt_nicht_ueber_schwelle[1-0] test_f001_mischmail_ampel_zaehlt_nicht_ueber_schwelle[2-1] test_f001_mischmail_ampel_zaehlt_nicht_ueber_schwelle[0-1] 
+M14_active_metrics_ignoriert: GEFANGEN | 1 failed, 20 passed, 73 deselected in 3.25s | test_f005_vergleich_active_metrics_ohne_metrik_nicht_alarmfaehig[boeen_nicht_gewaehlt] 
+M16_trip_ortspraefix_erlaubt: GEFANGEN | 1 failed, 20 passed, 73 deselected in 3.22s | test_f003_orts_praefix_in_trip_mehrfach_mail 
+M20_struktur_entfernt: GEFANGEN | 1 failed, 20 passed, 73 deselected in 4.94s | test_f004_stundenzeilen_nicht_aufsteigend_im_schwellen_zweig 
+M21a_kern_weiche_aus: GEFANGEN | 2 failed, 19 passed, 73 deselected in 3.09s | test_f004_nur_html_verfaelscht_html_und_text_weichen_ab[einzel_wo_wann] test_f004_nur_html_verfaelscht_html_und_text_weichen_ab[mehr_werte] 
+M21b_kern_nur_satz_und_stunden: GEFANGEN | 2 failed, 19 passed, 73 deselected in 3.16s | test_f004_nur_html_verfaelscht_html_und_text_weichen_ab[einzel_wo_wann] test_f004_nur_html_verfaelscht_html_und_text_weichen_ab[mehr_werte] 
+M33_pfeil_unter_form_ungeprueft: GEFANGEN | 1 failed, 20 passed, 73 deselected in 3.32s | test_f007_pfeil_in_unter_form_vertauscht 
+M27_stand_zeile_ignoriert: GEFANGEN | 1 failed, 20 passed, 73 deselected in 3.32s | test_f007_ort_nur_aus_der_stand_zeile_ist_ort_des_vergleichs 
+NACH_WIEDERHERSTELLUNG: UNBEMERKT | 21 passed, 73 deselected in 3.22s | 

@@ -24,6 +24,7 @@ from output.renderers.briefing_typ import briefing_typ
 from output.renderers.trip_report import TripReportFormatter
 from output.renderers.alert.model import AlertMessage
 from output.renderers.alert.project import onset_event_from_fields, to_alert_message
+from services.alert_format_modes import _alert_format_modes, _alert_kanal_metriken
 from services.alert_channel_texts import (
     AlertChannelTexts, OfficialHeaderTexts, build_deviation_message, build_onset_message,
     TEST_PREFIX, official_header_texts, official_telegram_text, plan_telegram,
@@ -650,55 +651,6 @@ def _official_source_url_for(dto_notices: list) -> str | None:
         return None
     leading = max(dto_notices, key=lambda n: n.alert.level)
     return getattr(leading.alert, "url", None)
-
-
-def _alert_kanal_metriken(display_config, channel: str, report_type: str) -> list:
-    """Issue #3122 (ADR-0124 Nr. 11): Roh/Einfach des Alarms je Kanal aus dem
-    View-Model des Briefings -- keine eigene Kaskade. Jede Zeile der Tabelle
-    (ohne gespeicherte Tabelle: aus der Grundauswahl, #3237) mit dem Format
-    ihrer Stelle, auch wenn sie dort abgewaehlt ist (ob eine Metrik im Alarm
-    erscheint, haengt nicht an der Tabelle)."""
-    from output.renderers.email.helpers import channel_metric_configs
-    from services.channel_list_resolver import ChannelRow, resolve_channel_lists
-
-    view = resolve_channel_lists(display_config, "trip", report_type)
-    zeilen = getattr(view, channel)
-    if view.rows:
-        zeilen = tuple(ChannelRow(r.metric_id, True, r.cell(channel).format, i)
-                       for i, r in enumerate(view.rows))
-    return channel_metric_configs(zeilen, display_config)
-
-
-def _alert_format_modes(display_config) -> dict[str, dict[str, str]]:
-    """Issue #1737: Kanal -> {col_key: Anzeigemodus} aus der Anzeige-
-    Konfiguration DES jeweiligen Trips bzw. Vergleichs -- dieselbe
-    Aufloesung wie das Briefing (View-Model, #3122). Ohne Konfiguration leer
-    (= ROH). Nie aus einem anderen Nutzer."""
-    if display_config is None:
-        return {}
-    from app.metric_catalog import get_metric
-    from output.renderers.email.helpers import _effective_format_mode
-
-    out: dict[str, dict[str, str]] = {}
-    unknown: list[str] = []
-    for channel in ("email", "telegram"):
-        modes: dict[str, str] = {}
-        for report_type in ("morning", "evening"):
-            for mc in _alert_kanal_metriken(display_config, channel, report_type):
-                try:
-                    col = get_metric(mc.metric_id).col_key
-                except KeyError:
-                    unknown.append(mc.metric_id)
-                    continue
-                modes.setdefault(col, _effective_format_mode(mc))
-        out[channel] = modes
-    if unknown:
-        logger.warning(
-            "_alert_format_modes: Metriken %s ohne Katalog-Eintrag -- ihre "
-            "Stundenzeilen erscheinen ROH statt im Anzeigemodus (vgl. #1737)",
-            sorted(set(unknown)),
-        )
-    return out
 
 
 def _alert_indicator_keys(display_config) -> dict[str, frozenset[str]]:
@@ -1363,9 +1315,9 @@ class NotificationService:
         — kein bestehender Aufrufer setzt ihn, Verhalten bleibt unveraendert.
 
         Issue #1737: `anchor_points` (`{Ortsname: PointWeatherData}`, ALTE Reihe
-        je Ort) speist die Stundenzeilen (additiv). Die Stundenwerte sind
-        IMMER roh wie die Stundentabelle der Vergleichs-Mail (PO 2026-10-21,
-        AC-5) -- der Ortsvergleich kennt keine Roh/Einfach-Wahl dafuer.
+        je Ort) speist die Stundenzeilen (additiv). #3260 S2d (ueberholt
+        feat_1737 AC-5): die Stundenwerte folgen Roh/Einfach der Stelle
+        E-Mail bzw. Telegram der Tabelle des Presets; ohne Tabelle roh.
 
         Issue #2792 S1c-4a: `preset` (rohes Vergleichs-Preset) ist Pflicht
         ohne Default; seit S1c-4b bewertet seine Ampel die Stundenzeilen.
@@ -2420,6 +2372,27 @@ class NotificationService:
                 self._require_user(), "premium_sms", now, purpose="reply",
             )
             logger.error(f"Failed to send premium-sms confirmation: {e}")
+
+    def send_command_reply_sms(
+        self, result: CommandResult, settings: Settings,
+    ) -> None:
+        """Issue #3652: Befehlsantwort per normaler SMS an die bestaetigte
+        Handynummer. Eigener Zaehler `sms_reply` (Gate ``sms``/``reply``),
+        hoechstens 153 Zeichen wie Premium; scheitert der Transport, wird die
+        Reservierung zurueckgegeben. Kontingent erschoepft: still verworfen."""
+        now = datetime.now(timezone.utc)
+        if not self._sms_gate_reserve("sms", "reply", now, {}, {}):
+            logger.warning("SMS confirmation blocked: SMS-Antwort-Kontingent erreicht")
+            return
+        from services.premium_sms_pages import kuerzen
+        try:
+            SMSOutput(settings, recipient=SmsRecipient.for_user(self._require_user(), settings)).send(
+                subject=result.confirmation_subject,
+                body=kuerzen(result.confirmation_body or ""),
+            )
+        except Exception as e:
+            sms_daily_limit.release_reservation(self._require_user(), "sms", now, purpose="reply")
+            logger.error(f"Failed to send sms confirmation: {e}")
 
     def premium_sms_change_notice_ziele(self) -> list[str]:
         """Kanaele, auf denen eine Aenderungs-Mitteilung zustellbar waere:

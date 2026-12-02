@@ -298,11 +298,10 @@
    "beleg": "#1996"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.de.html": {
-   "sha256": "c3a77921b94d4fc3b274bfe3528e1cf1243d0d0adba76d69bbf5f3307cfd7a9a",
+   "sha256": "8e938dce061ec3763368195ec41e859385d21c52a53f5b61cfdc5226d30d1e75",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3515",
-   "notiz": "Gewitterzelle HTML-Mail bei Roh: Ampelpunkt statt Stufenwort (Spec fix_3515, PO-Freigabe #3260 T1); nur Gewitterzellen geaendert"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.de.txt": {
    "sha256": "a7a5c57dd7685ae5153381cd4454dacc223a503183a2213edd4b98d090acd9f7",
@@ -311,11 +310,10 @@
    "beleg": "#1996"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.en.html": {
-   "sha256": "f4c499b842b9753befbaa066d2ba9295b0fa855e46184fb64ccaf57ba4dc85a0",
+   "sha256": "0068ffc5dccb6e6bf70921cd060105e6be315fc6b346a6adcac05d3f190904b4",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3515",
-   "notiz": "Gewitterzelle HTML-Mail bei Roh: Ampelpunkt statt Stufenwort (Spec fix_3515, PO-Freigabe #3260 T1); nur Gewitterzellen geaendert"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.en.txt": {
    "sha256": "71fea874a95dad4c530e6f692c99a34354c54a4780b22de900c78ed6a7b05ebf",
@@ -324,11 +322,10 @@
    "beleg": "#1996"
   },
   "compare_briefing_aufbau/versand_kurzform.email_html.html": {
-   "sha256": "1646acc91752b0282c4f99ca6a407985bc08538665190d57fca89e71124aea38",
+   "sha256": "b62d97b4d849fba77495df6e8065ba2bb7ea9a3a9048f72456cb0e972c2d371d",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3515",
-   "notiz": "Gewitterzelle HTML-Mail bei Roh: Ampelpunkt statt Stufenwort (Spec fix_3515, PO-Freigabe #3260 T1); nur Gewitterzellen geaendert"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "compare_briefing_aufbau/versand_kurzform.email_text.txt": {
    "sha256": "caf4e3fa77178a3d7e37b8979d43b6e7f7d3b5623665ca81082df42eaf9e2b12",
@@ -355,11 +352,10 @@
    "beleg": "#1996"
   },
   "compare_briefing_aufbau/versand_langform.email_html.html": {
-   "sha256": "1646acc91752b0282c4f99ca6a407985bc08538665190d57fca89e71124aea38",
+   "sha256": "b62d97b4d849fba77495df6e8065ba2bb7ea9a3a9048f72456cb0e972c2d371d",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3515",
-   "notiz": "Gewitterzelle HTML-Mail bei Roh: Ampelpunkt statt Stufenwort (Spec fix_3515, PO-Freigabe #3260 T1); nur Gewitterzellen geaendert"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "compare_briefing_aufbau/versand_langform.email_text.txt": {
    "sha256": "caf4e3fa77178a3d7e37b8979d43b6e7f7d3b5623665ca81082df42eaf9e2b12",
@@ -399,16 +395,16 @@
    "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "email/arlberg-winter-morning-html.en.txt": {
-   "sha256": "03fe5fc9a3bb0f1441b92cec3d823fe9c442f5151dcdebc245622da93642191d",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "1e32453fac084d37838b36f560eee95662e6a2aacb0f457a8ac4b04ec88689cf",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "email/arlberg-winter-morning-html.txt": {
-   "sha256": "423897740e8e0c447813c10c399557eb268f2df94414b29397bd39d37d35ef8c",
+   "sha256": "cbc2e4171e93a7db94cfa20c88d36c7bad27de03d4246d06e2b42ea7974f3643",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "email/arlberg-winter-morning-plain.en.txt": {
    "sha256": "2eac306022b279b7fe64f10d29d1f4d26f2c69bf1895efd97abe655facc3e870",
@@ -437,16 +433,16 @@
    "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "email/corsica-vigilance-html.en.txt": {
-   "sha256": "65019b4f329c473b8e087e1c5dc55d1c039da14737a00de54c88627a0ecf2b2b",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "ead9d4b5ba68a329b69c356c0300c48adde60813d33cdb6cc17e2349bc7c0c86",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "email/corsica-vigilance-html.txt": {
-   "sha256": "9c22c9212c898102669ff09827a85994659ceb0225b48e6c97869a8acfaba424",
+   "sha256": "d0e76ddda40f6d23f557bbb3b46da9565c0fd5f9f8f17f6a76eb31feb5b91e99",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "email/corsica-vigilance-plain.en.txt": {
    "sha256": "cbf587b1d021fd93a5c1a9cff703081ba6f83f8c79420437178701bddac3133e",
@@ -475,16 +471,16 @@
    "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "email/gr20-spring-morning-html.en.txt": {
-   "sha256": "73a0d42efc9146e9f6baa23a5f49116b5286333469c8d791822f90009fe48784",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "eb1b1442efd608ec1f667dcf3517e36d9c18135440c7c8fd82c7592402c562ca",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "email/gr20-spring-morning-html.txt": {
-   "sha256": "25d66e6e5de85b429cc5dadd94b24183491fff3f4e1cc4daf4c792c1a05bea66",
+   "sha256": "e6090a2043acd5e63a2ab3fdfa8fa0793d5ef4188dfb5636b4bc616782246ef1",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "email/gr20-spring-morning-plain.en.txt": {
    "sha256": "02606e793e423ba5120a7c84ee675eddbc4d3808e4194a62bc316dfc3a2ecab2",
@@ -513,16 +509,16 @@
    "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "email/gr20-summer-evening-html.en.txt": {
-   "sha256": "55f288ce464e3473ab8b5e9929fe2864279fbf3590e51376aa849f45de5380e5",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "cf075119e5b25ad8f3f120eede5552e27628bda090da77f67661007b43082dc3",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "email/gr20-summer-evening-html.txt": {
-   "sha256": "d522e885e61187d631f1c27c12372d6e389f848da6bce0d1f420e2d34a80d6b8",
+   "sha256": "6050aee80dad96e79388d523aced189837474285db5d0b5535aa26441d189e77",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "email/gr20-summer-evening-plain.en.txt": {
    "sha256": "dd7372b8f0da14274164f38d76ad3cf039da19c30039190bb88bb7bfb3a44383",
@@ -551,16 +547,16 @@
    "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
   },
   "email/gr221-mallorca-evening-html.en.txt": {
-   "sha256": "0356fe1cd63d844465d6de7f09b457be9296011f866f5adffcde5a8dd6c82af6",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "43e56c2a26748f698a983567c76ac81584c82174943954204b7793b422ed6373",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "email/gr221-mallorca-evening-html.txt": {
-   "sha256": "a3799ff1e0d32e159af26055b2d069e7433f581633d8d210a7dcb9a437da1ffe",
+   "sha256": "001d65605bdcc572a26a568e2bd0626fe833ac4d2b0c7255c49fa5464bb2b2b4",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "email/gr221-mallorca-evening-plain.en.txt": {
    "sha256": "38473340a9b7bd9099c5ef558184ca4db481d9c8b1ed1afa87ae5cbf809f5fdb",
@@ -1362,10 +1358,11 @@
    "beleg": "#1996"
   },
   "telegram_briefing/briefing_normalstil.en.txt": {
-   "sha256": "12705941f5f9da86b6f1f5f7461c01ea1f937503b283087c156058a49e5ac518",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "a9edd12a7bffe933f068c9cf797c89541f9132041d003ac1ad5f98b8fe20b61e",
+   "art": "fachlich",
+   "datum": "2026-12-01",
+   "beleg": "#3591",
+   "notiz": "EN-Telegram Trip-Kopf: Datum 29 Oct 2026 statt 29.10.2026 (Issue-Soll #3591, Spec fix-3591-tg-datum AC-1); DE byte-gleich"
   },
   "text_report/stubaier-skitour-evening.txt": {
    "sha256": "e238c9e36080a3d0043ad06b7abd492d8bd795480ba9a2d5ff0c0ff67f12cf9b",
@@ -1374,17 +1371,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.email_html.html": {
-   "sha256": "2f3703cab0699835cef0f697eaa072293f99a5d37657f09713e6e86b552ac9d7",
+   "sha256": "4a407e8ca432ff02947cdeab186986ec69b99a95c72fbb5b2410677326de1d94",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.email_text.txt": {
-   "sha256": "afa0d3813c7c2b130e99bdfcb9b0a6b5bdf3fcd0bfbd836d0f775a4bdebc71b0",
+   "sha256": "a97fd220605bb9bb7ec0ac9554100beb269edfdd359fbc2e1a52ee1d970ccd94",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.premium_sms.txt": {
    "sha256": "cc35d39c0a075369e84bc4a7de8786b3a8e0c143e99e9ed0c54a4d16cfb7565a",
@@ -1411,17 +1409,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.email_html.html": {
-   "sha256": "8b97888b432614b90c1b106d5c507347bd117ab5165fd15c638c4a578bf709e8",
+   "sha256": "0f2457489973c1cf4971f2ef055a1c0c01012e99282f3108326833789ac6c9d7",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.email_text.txt": {
-   "sha256": "621f8394140bf3efd26dc8fe5b181b6ef3442c9fe6370927c79049d5f68eb679",
+   "sha256": "86883d55654691ad40927fc03144e8effe85c5defe97cb1413f352cc27b15f6c",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.premium_sms.txt": {
    "sha256": "96f44bb46fab87551697c025d661e266ca663c29893bd8404cd94ff80b2a4b60",
@@ -1448,17 +1447,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.email_html.html": {
-   "sha256": "2d900f6e410cfd96bd67cb32f490ef5a4b00244d805112038c6d2835b28ed28e",
+   "sha256": "254b8becb160d0cf66b72f73635f64b6b6f065288dc43fc706f423537d1c5451",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.email_text.txt": {
-   "sha256": "c8091315a860eef221cce1d77cd79377c12b107a5e7d40b7db257dda98eb4ec5",
+   "sha256": "7a67fb6000df5ac8825ab9f43ddf5e31d2ed5ffbc4cb0054f4c5fcec8f5b0eec",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1485,17 +1485,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.email_html.html": {
-   "sha256": "78b7ed64100ca8c2260931cf11cfc18bb238b3ba23eab5701ab029b5581d2650",
+   "sha256": "4b404087e31a99b9618397c1102bd40e5c6fcad8150d0764436696811441b4d8",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.email_text.txt": {
-   "sha256": "6b3a4cebbd04515df918537b854ef287171f7388441576108b44493c03cbfbe7",
+   "sha256": "cbdae3d03e5107ad4714c2c64d95f6657f9f64e043da23a9f1685623ef07489b",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1522,17 +1523,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.email_html.html": {
-   "sha256": "f57de625637851ec3d8b2cff3e87194a905f334891339726c66e817479ed88d8",
+   "sha256": "d048968d0526a1085654a7c8a6819d763efa8b09505e718c44796945eaba5c53",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.email_text.txt": {
-   "sha256": "b172c3804cd7f3f405c1ed580bd66be32954e7bb0a87be32f82b1a9b29faf54f",
+   "sha256": "39dac6054bbd5fbb07afa2677895cce638fc93a0f5640a45d0eb4c16da83a036",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1559,17 +1561,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.email_html.html": {
-   "sha256": "5eaab56da95b23f580850090f2a208871a5db7e251eb22a2e56115153fe6aaf3",
+   "sha256": "a966696657ec3ebfd72afd8bd83f4c6d7b33804ab5c6dcdc10a2c70765d30f83",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.email_text.txt": {
-   "sha256": "4fb041f0bc9c2090905fbc5f128422f84fd1f22763f9ec3755e046a1bd01a5c4",
+   "sha256": "f18b5254e228ed4d4099890cce94266cf2a5abed8543b65b7eb47dc2f0907691",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1596,17 +1599,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.email_html.html": {
-   "sha256": "00108f98c877d66c9858485b562bc6c243c025f340bdc0b10efd2215f4d8797d",
+   "sha256": "78d23c72199d4603ffc4a28414ba7c3749a9b571c83adf84b766a153a74d093a",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.email_text.txt": {
-   "sha256": "5e45c38427f9d5192a0b1ed88dd8136037e2f51596613947dd6472e4cbed3908",
+   "sha256": "b67457b20d2d21abc8807921dbb3cdd8e3ff9d23d24bb21b3381880c5fb1a092",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.sms.txt": {
    "sha256": "5a607e9129e8998eca2827575671651b7d9e37a4b266ee34f1e3dd1fe0ecc40f",
@@ -1657,17 +1661,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_evening_langform.email_html.html": {
-   "sha256": "2d900f6e410cfd96bd67cb32f490ef5a4b00244d805112038c6d2835b28ed28e",
+   "sha256": "254b8becb160d0cf66b72f73635f64b6b6f065288dc43fc706f423537d1c5451",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/versand_evening_langform.email_text.txt": {
-   "sha256": "c8091315a860eef221cce1d77cd79377c12b107a5e7d40b7db257dda98eb4ec5",
+   "sha256": "7a67fb6000df5ac8825ab9f43ddf5e31d2ed5ffbc4cb0054f4c5fcec8f5b0eec",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/versand_evening_langform.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1694,17 +1699,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.email_html.html": {
-   "sha256": "ce11e607ad8a983b83ff7495e7dbe9d46d68b67d71f4d8c73d6c06ad6191d227",
+   "sha256": "71a928ca801b63db786459449b3159b2f226174bcef6369f0b7e573088f730b4",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.email_text.txt": {
-   "sha256": "116a9ffa8c46157fd158f7117956ffe2982c870197383007c7ff46c71cc23fc0",
+   "sha256": "110ad4ad2b63eaa1a9418b9c16222d52ac1e0b05b24475f634942a0bcd5ccb1a",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.premium_sms.txt": {
    "sha256": "2e64010024c6879599fac10b4686aac4af65175ff01ef95bb2ce5019f1ff24ed",
@@ -1755,17 +1761,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_morning_langform.email_html.html": {
-   "sha256": "dece6b9f18da4594c10dc83b6126b1cf89637cca4e4b64c490379353074f45a8",
+   "sha256": "c6c64ea6b135dfa6f18297be3807c09116178e6a1501636ad0289584ce30161a",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/versand_morning_langform.email_text.txt": {
-   "sha256": "42462b6730754dbebb64bdcb6b445be05c67f1002f9b4c6270644e32ceb220ab",
+   "sha256": "2f17ffdede18fec145ba313cb6bdd39076ebb7cfe40f648e93f6bcd825d6dd84",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/versand_morning_langform.premium_sms.txt": {
    "sha256": "6dd4f84a71ca09637315d104c9944367c4704ba8ab156857469a6b5426bd69f2",
@@ -1792,17 +1799,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_morning_langform_gewitter.email_html.html": {
-   "sha256": "3a3a6404b90f883ecb5fabfe3c9bc2b434382d6fb46583afd794e020cdf5e1da",
+   "sha256": "f2e79c43eeecf8b06015e76310dccd7fde9d69c2e2c5d94a34631e06b6caf15c",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/versand_morning_langform_gewitter.email_text.txt": {
-   "sha256": "85a6c1751d5b54324b67966aac466fc2b7dfdd94fe9300e838dfd5bb4f787dd0",
+   "sha256": "6313a8bb443e3b55b69dbf9471c86f6b834854bfdef8f640acccb23cba45a7ba",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/versand_morning_langform_gewitter.premium_sms.txt": {
    "sha256": "937f102fc73bc65a4b59c66607fc5893ab6b52afc4e24e702d9bd8fdf62169c1",
@@ -1829,17 +1837,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/vorschau_evening.email_html.html": {
-   "sha256": "a7b8c0454ae0db54493afbb0568ef3c103cc2d2315a717ccb784525b87dc9c9e",
+   "sha256": "544941aa89296c6634a6a12913c1b3dd77e3659863fe872b4726a4a9b71feb0b",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/vorschau_evening.email_text.txt": {
-   "sha256": "d2c01959d16d9bd2b1d6336e3249d3ed7e5bbf1189e7aceb39e5da6a1f180a96",
+   "sha256": "be6378af6a300044176dd8949fe4195be4b3c56aff25afa89045d7ba381300c1",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/vorschau_evening.sms.txt": {
    "sha256": "5a607e9129e8998eca2827575671651b7d9e37a4b266ee34f1e3dd1fe0ecc40f",
@@ -1866,17 +1875,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/vorschau_morning.email_html.html": {
-   "sha256": "a7305e41318e6d59c7598a84cd6823651cbe2bae59b1fb36496d2e7c4dcca45b",
+   "sha256": "e7e721ce326a921c6d3ee82af663489febbbac7dff061921096666fec779124f",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3576"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/vorschau_morning.email_text.txt": {
-   "sha256": "42462b6730754dbebb64bdcb6b445be05c67f1002f9b4c6270644e32ceb220ab",
+   "sha256": "2f17ffdede18fec145ba313cb6bdd39076ebb7cfe40f648e93f6bcd825d6dd84",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3074",
-   "notiz": "Klartext-Fuss DE: Generated->Erstellt, Data->Daten (Spec mail_fusszeile_sprache AC-1/2/7); sonst byte-gleich"
+   "datum": "2026-12-01",
+   "beleg": "#3260",
+   "notiz": "PO-Entscheid E1/T2 2026-11-21: eine Wortskala je Größe, kein ‚Sturm‘, Regenwort aus Spitzenstunde"
   },
   "trip_briefing_aufbau/vorschau_morning.sms.txt": {
    "sha256": "6dd4f84a71ca09637315d104c9944367c4704ba8ab156857469a6b5426bd69f2",
@@ -1915,11 +1925,10 @@
    "beleg": "#1996"
   },
   "vergleichs_mail/ortsvergleich_3orte.de.html": {
-   "sha256": "9f92f9442c3bada7be9cd9109c48c0218c8943f03194c149fe87133c6976cae0",
+   "sha256": "7ffaa0eec30b186e994e67d0eed5ccf93f373cadf8d6fe5cdfde25de8fc082bd",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3515",
-   "notiz": "Gewitterzelle HTML-Mail bei Roh: Ampelpunkt statt Stufenwort (Spec fix_3515, PO-Freigabe #3260 T1); nur Gewitterzellen geaendert"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "vergleichs_mail/ortsvergleich_3orte.de.txt": {
    "sha256": "43c295da302c80239408f394b05baddf073124fe9c1d8358244d7556232c9146",
@@ -1928,11 +1937,10 @@
    "beleg": "#1996"
   },
   "vergleichs_mail/ortsvergleich_3orte.en.html": {
-   "sha256": "21e650a221d961fd91af8a1c1b19fe75b7f3eb025379a65a55affeda53bec32d",
+   "sha256": "4df828d4f7c47eee864844584de1b067c87ee07fc029678b482794fe48b909b1",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3515",
-   "notiz": "Gewitterzelle HTML-Mail bei Roh: Ampelpunkt statt Stufenwort (Spec fix_3515, PO-Freigabe #3260 T1); nur Gewitterzellen geaendert"
+   "datum": "2026-12-01",
+   "beleg": "#3645"
   },
   "vergleichs_mail/ortsvergleich_3orte.en.txt": {
    "sha256": "3f6c3bf3b0a730adbee4d4a901f7c272f5e957d045a62b07ac848919685fa8a9",

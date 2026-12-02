@@ -1,0 +1,8 @@
+
+/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/selectors.py:415: Failed
+=========================== short test summary info ============================
+FAILED tests/tdd/test_bug_338_openmeteo_call_counter.py::test_ac1_fetch_forecast_appends_one_jsonl_line
+FAILED tests/tdd/test_bug_338_openmeteo_call_counter.py::test_ac2_alarm_path_sets_source_alarm
+FAILED tests/tdd/test_bug_338_openmeteo_call_counter.py::test_ac3_unwritable_log_target_is_swallowed
+FAILED tests/tdd/test_issue_338_go_geosphere_counter.py::test_ac3_existing_six_tests_still_green
+4 failed, 6 passed in 94.93s (0:01:34)

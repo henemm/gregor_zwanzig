@@ -1,0 +1,66 @@
+{
+ "hours_html": [
+  [
+   "15:00",
+   "<tr><td style=\"padding:2px 12px 2px 0;font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;color:#1a1a18;\">15:00</td><td style=\"padding:2px 12px 2px 0;font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;color:#1a1a18;\">10 → 70</td></tr>"
+  ],
+  [
+   "14:00",
+   "<tr><td style=\"padding:2px 12px 2px 0;font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;color:#1a1a18;\">14:00</td><td style=\"padding:2px 12px 2px 0;font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;color:#1a1a18;\">hoch → leicht</td></tr>"
+  ],
+  [
+   "15:00",
+   "<tr><td style=\"padding:2px 12px 2px 0;font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;color:#1a1a18;\">15:00</td><td style=\"padding:2px 12px 2px 0;font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;color:#1a1a18;\">hoch → mittel</td></tr>"
+  ],
+  [
+   "16:00",
+   "<tr><td style=\"padding:2px 12px 2px 0;font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;color:#1a1a18;\">16:00</td><td style=\"padding:2px 12px 2px 0;font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;color:#1a1a18;\">mittel → kein</td></tr>"
+  ]
+ ],
+ "hours_plain": [
+  [
+   "15:00",
+   "10 → 70"
+  ],
+  [
+   "14:00",
+   "hoch → leicht"
+  ],
+  [
+   "15:00",
+   "hoch → mittel"
+  ],
+  [
+   "16:00",
+   "mittel → kein"
+  ]
+ ],
+ "hours_telegram": [
+  [
+   [
+    "14:00",
+    "hoch → leicht"
+   ],
+   [
+    "15:00",
+    "hoch → mittel"
+   ],
+   [
+    "16:00",
+    "mittel → kein"
+   ]
+  ],
+  [
+   [
+    "15:00",
+    "10 → 70"
+   ]
+  ]
+ ],
+ "html": "<html><body style=\"font-family:'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;color:#1a1a18;-webkit-text-size-adjust:100%;text-size-adjust:100%;\"><h1 style=\"margin:0 0 12px;font-family:'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;color:#1a1a18;\">2 Werte über der Alarm-Schwelle</h1><div style=\"display:inline-block;padding:4px 12px;border-radius:12px;background:#b33a2a;color:#ffffff;font-family:'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;margin-bottom:12px;\">↑ 2 über Schwelle</div><div style=\"border-bottom:1px solid #d8d5c9;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"\"><tr><td align=\"left\" style=\"padding:8px 0;font-family:'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;color:#5c5a52;\">Joch Mitte · Böen · Änderung 60 · Schwelle 20</td><td align=\"right\" style=\"padding:8px 0;font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;color:#b33a2a;\">10 ↑ 70 km/h über</td></tr></table><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:4px 0 8px;\"><tr><td colspan=\"2\" style=\"padding:2px 0;font-family:'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;color:#5c5a52;\">Stunden (vorher → jetzt)</td></tr><tr><td style=\"padding:2px 12px 2px 0;font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;color:#1a1a18;\">HH:MM</td><td style=\"padding:2px 12px 2px 0;font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;color:#1a1a18;\">10 → 70</td></tr></table><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-top:1px solid #d8d5c9;\"><tr><td align=\"left\" style=\"padding:8px 0;font-family:'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;color:#5c5a52;\">Alpe Nord · Gewitter · Änderung 1 Stufe · Schwelle 1 Stufe</td><td align=\"right\" style=\"padding:8px 0;font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;color:#b33a2a;\">hoch ↓ mittel über</td></tr></table><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:4px 0 8px;\"><tr><td colspan=\"2\" style=\"padding:2px 0;font-family:'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;color:#5c5a52;\">Stunden (vorher → jetzt)</td></tr><tr><td style=\"padding:2px 12px 2px 0;font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;color:#1a1a18;\">HH:MM</td><td style=\"padding:2px 12px 2px 0;font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;color:#1a1a18;\">hoch → leicht</td></tr><tr><td style=\"padding:2px 12px 2px 0;font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;color:#1a1a18;\">HH:MM</td><td style=\"padding:2px 12px 2px 0;font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;color:#1a1a18;\">hoch → mittel</td></tr><tr><td style=\"padding:2px 12px 2px 0;font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;color:#1a1a18;\">HH:MM</td><td style=\"padding:2px 12px 2px 0;font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;color:#1a1a18;\">mittel → kein</td></tr></table></div><p style=\"color:#5c5a52;margin-top:16px;font-family:'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:13px;line-height:1.4;\">Stand: heute HH:MM · verglichen mit dem letzten Briefing · Alpe Nord, Joch Mitte</p><div style=\"font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-size:10px;color:#9a978d;padding:10px 24px 14px;line-height:1.5;\"><div>Abweichungs-Alarm</div><div style=\"color:#b5b1a6;\">Open-Meteo</div></div></body></html>",
+ "plain": "2 Werte über der Alarm-Schwelle\n\n↑ 2 über Schwelle\n\nJoch Mitte · Böen · Änderung 60 · Schwelle 20: 10 ↑ 70 km/h über\nStunden (vorher → jetzt)\n15:00 | 10 → 70\nAlpe Nord · Gewitter · Änderung 1 Stufe · Schwelle 1 Stufe: hoch ↓ mittel über\nStunden (vorher → jetzt)\n14:00 | hoch → leicht\n15:00 | hoch → mittel\n16:00 | mittel → kein\n\nStand: heute HH:MM · verglichen mit dem letzten Briefing · Alpe Nord, Joch Mitte\n\nAbweichungs-Alarm · Open-Meteo",
+ "telegram": [
+  "<b>Alpe Nord · ↓ Gewitter</b>\nGewitter · Schwelle 1 Stufe · hoch ↓ mittel · Änderung über\nAlpe Nord · stärkste Stunde 15:00\nStunden (vorher → jetzt)\n14:00 | hoch → leicht\n15:00 | hoch → mittel\n16:00 | mittel → kein\nStand: heute HH:MM · verglichen mit dem letzten Briefing",
+  "<b>Joch Mitte · ↑ Böen</b>\nBöen · Schwelle 20 km/h · 10 km/h ↑ 70 km/h · Änderung über\nJoch Mitte · stärkste Stunde 15:00\nStunden (vorher → jetzt)\n15:00 | 10 → 70\nStand: heute HH:MM · verglichen mit dem letzten Briefing"
+ ]
+}

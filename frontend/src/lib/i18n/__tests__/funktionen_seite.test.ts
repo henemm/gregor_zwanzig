@@ -117,6 +117,15 @@ const ZAHLEN_FELDER = [
 	'alarme_pro_tag'
 ] as const;
 
+// ─── #3653: normale SMS als Befehlskanal ────────────────────────────────────
+/** „SMS“ als eigenes Wort, nicht nur als Teil von „Premium-SMS“. */
+const NORMALE_SMS = /(?<!Premium-)\bSMS\b/;
+/** Altaussage vor #3652: normale SMS werde nur empfangen / Befehle darauf nicht verarbeitet. */
+const ALTAUSSAGE: Record<'de' | 'en', RegExp> = {
+	de: /SMS[^.]*nur[^.]*empfang|nur[^.]*empfang[^.]*SMS|verarbeitet Gregor nicht/i,
+	en: /SMS[^.]*receive only|receive[^.]*only[^.]*SMS|only[^.]*receiv[^.]*SMS|SMS[^.]*only[^.]*receiv|does not process replies/i
+};
+
 // ─── HTML-Helfer ────────────────────────────────────────────────────────────
 const ent = (s: string) =>
 	s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
@@ -422,6 +431,16 @@ describe('AC-6: volle Level-Tabelle auf der Unterseite level', () => {
 				assert.ok(zeilen[f].every((c) => c.length > 0), `${lang}: ${f} ohne Angabe`);
 			}
 		});
+		// #3653 AC-5: eigene Zeile fuer Antworten per normaler SMS (#3652), Werte 0/10/15.
+		test(`${lang}: Zeile „Antworten per SMS pro Tag“ mit Free 0, Standard 10, Premium 15`, async () => {
+			const html = (await renderUnterseite(lang, 'level')).body;
+			const zeilen = levelZeilen(html);
+			assert.deepEqual(zeilen['sms_antworten_pro_tag'], ['0', '10', '15'], `${lang}: Werte der Zeile sms_antworten_pro_tag`);
+			const beschriftung = lang === 'de' ? 'Antworten per SMS pro Tag' : 'Replies by SMS per day';
+			assert.equal(txt(lang, 'level.zeile.sms_antworten_pro_tag'), beschriftung, `${lang}: Katalogtext der Zeile`);
+			const tr = html.match(/<tr\b[^>]*data-feld="sms_antworten_pro_tag"[^>]*>([\s\S]*?)<\/tr>/);
+			assert.ok(tr && nurText(tr[1]).includes(beschriftung), `${lang}: Zeilenbeschriftung „${beschriftung}“ fehlt`);
+		});
 		test(`${lang}: Level-Seite nennt den Wechselweg, keine Preise`, async () => {
 			const text = nurText((await renderUnterseite(lang, 'level')).body);
 			assert.match(text, lang === 'de' ? /Antrag/ : /request/i);
@@ -641,14 +660,52 @@ describe('AC-10: Befehlsliste auf der Unterseite befehle aus der Hilfe-Quelle, K
 			const soll = befehlsKeys.map((k) => txt(lang, k));
 			assert.deepEqual(drift(gezeigt, soll), [], `${lang}: Befehlsliste weicht von der Hilfe ab`);
 		});
-		test(`${lang}: Hinweis, ueber welche Kanaele Befehle ankommen`, async () => {
+		// #3653 AC-7 (loest den #3319-Kanalhinweis „normale SMS nur empfangen“ ab): seit #3652
+		// nimmt Gregor Befehle auch per normaler SMS an; Hinweis, die Nummer als „Gregor Zwanzig“ zu speichern.
+		test(`${lang}: Hinweis, ueber welche Kanaele Befehle ankommen (vier Kanaele, Nummer speichern)`, async () => {
 			const text = nurText(inventarHtml((await renderUnterseite(lang, 'befehle')).body, 'befehle'));
 			assert.match(text, /E-Mail|email/i);
 			assert.match(text, /Telegram/);
 			assert.match(text, /Premium-SMS/);
-			assert.match(text, lang === 'de' ? /SMS[^.]*nur[^.]*empfang|nur[^.]*empfang[^.]*SMS/i : /SMS[^.]*receive only|receive[^.]*only[^.]*SMS|only[^.]*receiv[^.]*SMS|SMS[^.]*only[^.]*receiv/i);
+			assert.match(text, NORMALE_SMS, `${lang}: normale SMS als Befehlskanal fehlt: ${text}`);
+			assert.doesNotMatch(text, ALTAUSSAGE[lang], `${lang}: Altaussage „SMS nur empfangen“ noch sichtbar`);
+			const kanaele = txt(lang, 'funktionen.befehle.kanaele');
+			for (const re of [/E-Mail|email/i, /Telegram/, NORMALE_SMS, /Premium-SMS/, /Gregor Zwanzig/]) {
+				assert.match(kanaele, re, `${lang} funktionen.befehle.kanaele: ${re}`);
+			}
+			assert.ok(text.includes(kanaele), `${lang}: funktionen.befehle.kanaele nicht auf der Seite`);
+		});
+		test(`${lang}: Einleitung und Beschreibung der Unterseite befehle nennen SMS als Befehlskanal`, () => {
+			for (const k of ['funktionen.seite.befehle.einleitung', 'funktionen.seite.befehle.beschreibung']) {
+				assert.match(txt(lang, k), NORMALE_SMS, `${lang} ${k}: normale SMS fehlt`);
+			}
+			const beschreibung = txt(lang, 'funktionen.seite.befehle.beschreibung');
+			for (const re of [/E-Mail|email/i, /Telegram/, /Premium-SMS/]) assert.match(beschreibung, re, `${lang} beschreibung: ${re}`);
+		});
+		// #3653 AC-8: Startseite „Was ankommt“ — Befehle ueber alle vier Kanaele.
+		test(`${lang}: start.ankommt.kanaele nennt Befehle ueber alle vier Kanaele (gerendert)`, async () => {
+			const k = txt(lang, 'start.ankommt.kanaele');
+			const befehlsSatz = k.split(/(?<=[.!?])\s+/).find((s) => (lang === 'de' ? /Befehl/ : /command/i).test(s));
+			assert.ok(befehlsSatz, `${lang}: kein Satz ueber Befehle in start.ankommt.kanaele`);
+			for (const re of [/E-Mail|email/i, /Telegram/, NORMALE_SMS, /Premium-SMS/]) {
+				assert.match(befehlsSatz!, re, `${lang} Befehlssatz „${befehlsSatz}“: ${re}`);
+			}
+			assert.ok(nurText(await renderStartseite(lang)).includes(k), `${lang}: Text nicht auf der Startseite`);
 		});
 	}
+	// #3653 AC-9: die Altaussage steht in keinem de/en-Katalogtext mehr.
+	test('Altaussage „normale SMS nur empfangen / verarbeitet keine Befehle“ in keinem Katalogtext (de/en)', () => {
+		for (const [lang, katalog] of [['de', katalogDe], ['en', katalogEn]] as const) {
+			const treffer = Object.entries(katalog).filter(([, v]) => ALTAUSSAGE[lang].test(v)).map(([k]) => k);
+			assert.deepEqual(treffer, [], `${lang}: Altaussage in ${treffer.join(', ')}`);
+		}
+	});
+	test('Gegenprobe: Altaussage und normale SMS werden erkannt', () => {
+		assert.match('Normale SMS wird nur empfangen, Antworten darauf verarbeitet Gregor nicht.', ALTAUSSAGE.de);
+		assert.match('Normal SMS is receive only, Gregor does not process replies to it.', ALTAUSSAGE.en);
+		assert.doesNotMatch('per E-Mail, Telegram und Premium-SMS', NORMALE_SMS);
+		assert.match('per E-Mail, Telegram, SMS und Premium-SMS', NORMALE_SMS);
+	});
 });
 
 // ════════════════════════════════════════════════════════════════════════════

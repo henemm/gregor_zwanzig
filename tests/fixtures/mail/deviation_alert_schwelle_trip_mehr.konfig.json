@@ -1,0 +1,212 @@
+{
+  "id": "golden-schwelle-mehr",
+  "name": "GR20 Golden",
+  "stages": [
+    {
+      "id": "T1",
+      "name": "Etappe 1",
+      "date": "2026-10-28",
+      "waypoints": [
+        {
+          "id": "G0a",
+          "name": "Start",
+          "lat": 42.2,
+          "lon": 9.05,
+          "elevation_m": 400
+        },
+        {
+          "id": "G0b",
+          "name": "Ziel",
+          "lat": 42.25,
+          "lon": 9.09,
+          "elevation_m": 1200
+        }
+      ]
+    },
+    {
+      "id": "T2",
+      "name": "Etappe 2",
+      "date": "2026-10-29",
+      "waypoints": [
+        {
+          "id": "G1a",
+          "name": "Start",
+          "lat": 42.2,
+          "lon": 9.05,
+          "elevation_m": 400
+        },
+        {
+          "id": "G1b",
+          "name": "Ziel",
+          "lat": 42.25,
+          "lon": 9.09,
+          "elevation_m": 1200
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "name": "Etappe 3",
+      "date": "2026-10-30",
+      "waypoints": [
+        {
+          "id": "G2a",
+          "name": "Start",
+          "lat": 42.2,
+          "lon": 9.05,
+          "elevation_m": 400
+        },
+        {
+          "id": "G2b",
+          "name": "Ziel",
+          "lat": 42.25,
+          "lon": 9.09,
+          "elevation_m": 1200
+        }
+      ]
+    }
+  ],
+  "aggregation": {
+    "profile": "summer_trekking"
+  },
+  "display_config": {
+    "trip_id": "golden-schwelle-mehr",
+    "metrics": [
+      {
+        "metric_id": "temperature",
+        "enabled": true,
+        "bucket": "primary",
+        "order": 0
+      },
+      {
+        "metric_id": "wind",
+        "enabled": true,
+        "bucket": "primary",
+        "order": 1
+      },
+      {
+        "metric_id": "gust",
+        "enabled": true,
+        "bucket": "primary",
+        "order": 2
+      },
+      {
+        "metric_id": "precipitation",
+        "enabled": true,
+        "bucket": "primary",
+        "order": 3
+      },
+      {
+        "metric_id": "thunder",
+        "enabled": true,
+        "bucket": "primary",
+        "order": 4
+      }
+    ],
+    "placements": {
+      "version": 1,
+      "rows": [
+        {
+          "metric_id": "temperature",
+          "formats": {
+            "email": "raw",
+            "telegram": "raw"
+          }
+        },
+        {
+          "metric_id": "wind",
+          "formats": {
+            "email": "raw",
+            "telegram": "raw"
+          }
+        },
+        {
+          "metric_id": "gust",
+          "formats": {
+            "email": "raw",
+            "telegram": "raw"
+          }
+        },
+        {
+          "metric_id": "precipitation",
+          "formats": {
+            "email": "raw",
+            "telegram": "raw"
+          }
+        },
+        {
+          "metric_id": "thunder",
+          "formats": {
+            "email": "raw",
+            "telegram": "raw"
+          }
+        }
+      ],
+      "outlook_reports": []
+    },
+    "ampel": {
+      "template": "alpen-trekking"
+    }
+  },
+  "report_config": {
+    "trip_id": "golden-schwelle-mehr",
+    "enabled": true,
+    "morning_time": "07:00:00",
+    "evening_time": "18:00:00",
+    "send_email": true,
+    "send_sms": false,
+    "send_telegram": false,
+    "email_format": "full",
+    "alert_on_changes": true
+  },
+  "alert_rules": [
+    {
+      "id": "r-gust",
+      "kind": "absolute",
+      "metric": "wind_gust",
+      "threshold": 50,
+      "unit": "km/h",
+      "severity": "warning",
+      "enabled": true,
+      "channels": [
+        "email"
+      ]
+    },
+    {
+      "id": "r-precip",
+      "kind": "absolute",
+      "metric": "precipitation_sum",
+      "threshold": 5,
+      "unit": "mm",
+      "severity": "warning",
+      "enabled": true,
+      "channels": [
+        "email"
+      ]
+    },
+    {
+      "id": "r-thunder",
+      "kind": "absolute",
+      "metric": "thunder_level",
+      "threshold": 1,
+      "unit": "",
+      "severity": "warning",
+      "enabled": true,
+      "channels": [
+        "email"
+      ]
+    },
+    {
+      "id": "r-temp",
+      "kind": "absolute",
+      "metric": "temperature_max",
+      "threshold": 30,
+      "unit": "°C",
+      "severity": "warning",
+      "enabled": false,
+      "channels": [
+        "email"
+      ]
+    }
+  ]
+}

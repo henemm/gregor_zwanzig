@@ -1539,6 +1539,8 @@ _PILL_CATALOG_ORDER = [
     "rain_probability", "thunder", "cloud_total", "cloud_low",
     "visibility", "uv_index", "freezing_level", "humidity",
     "dewpoint", "sunshine",
+    # Issue #2799 S7a3b: Nacht-Tiefsttemperatur (nur Abendbriefing).
+    "temperature_night",
 ]
 
 # Issue #795/RC0: Klasse 1 = Ereignis-Metriken (mit Uhrzeit), Klasse 2 =
@@ -1549,7 +1551,7 @@ _PILL_CLASS1 = {
 }
 _PILL_CLASS2 = {
     "temperature", "wind_chill", "cloud_total", "cloud_low",
-    "freezing_level", "dewpoint", "uv_index", "sunshine",
+    "freezing_level", "dewpoint", "uv_index", "sunshine", "temperature_night",
 }
 
 
@@ -1762,6 +1764,41 @@ def _pille_ampelton(metric_id: str, werte: list, *, ampel: dict) -> str:
     i = schlimmster_index(werte, lambda v: ampel_schaerfe(ampel, metric_id, v))
     stufe = ampel_stufe(ampel, metric_id, werte[i])
     return f"ampel_{stufe}" if stufe else _PILL_NEUTRAL_TONE
+
+
+def _pille_nacht(
+    segments: list,
+    night_weather: Optional[NormalizedTimeseries],
+    *,
+    tz: "ZoneInfo",
+    lang: Lang,
+    ampel: dict,
+    report_type: Optional[str],
+) -> Optional[tuple[str, str]]:
+    """Issue #2799 S7a3b: Pille "Nacht −4°" aus ``night_temp_min_c`` (derselbe
+    Wert wie SMS-Token ``N``), getoent ueber ``_pille_ampelton`` (beide Seiten).
+
+    Nur im Abendbriefing (``night_weather`` kommt auch morgens, Telegram sperrt
+    ebenso); Datenluecke (``None``) -> keine Pille, kein Platzhalter. Ganze
+    Grad ohne Pluszeichen, typografisches Minus (plain faltet auf ASCII)."""
+    if report_type != "evening":
+        return None
+    from output.renderers.day_window import night_temp_min_c
+    wert = night_temp_min_c(night_weather, segments, tz)
+    if wert is None:
+        return None
+    # Zahl ueber denselben Pfad wie SMS-Token ``N`` (Kanal-Paritaet,
+    # ADR-0095); Ton wie bei allen Pillen aus dem Rohwert.
+    from output.tokens.metrics import render_temperature
+    zahl = render_temperature(wert)
+    text = chr(0x2212) + zahl[1:] if zahl.startswith("-") else zahl
+    return (t("mail.pille.nacht", lang, wert=text),
+            _pille_ampelton("temperature_night", [wert], ampel=ampel))
+
+
+# Issue #2799 S7a3b: Pillen, deren Wert aus dem Nachtfenster stammt (brauchen
+# ``segments``/``night_weather``/``report_type`` statt Tagesfenster-Punkten).
+_NACHTFENSTER_PILLEN = {"temperature_night": _pille_nacht}
 
 
 def _pill_for_metric(
@@ -2144,8 +2181,12 @@ def build_metrics_summary_pills(
     day_window_end_hour: int = DAY_WINDOW_END_HOUR,
     lang: Lang = "de",
     ampel: dict,
+    report_type: Optional[str] = None,
 ) -> list[tuple[str, str]]:
     """Issue #664/#795: Build one (text, tone) pill per metric from segment data.
+
+    ``report_type`` (Issue #2799 S7a3b): nur bei ``"evening"`` entsteht die
+    Nacht-Pille (``temperature_night``); ``None``/morgens nie.
 
     ``ampel`` (Issue #2792 S1c-1): aufgeloestes Ampel-Objekt fuer die Toenung.
 
@@ -2215,8 +2256,13 @@ def build_metrics_summary_pills(
             continue
         seen.add(mid)
         dps = window_dps if mid in _DAY_WINDOW_PILL_IDS else hiking_dps
-        pill = _pill_for_metric(mid, sms_mention_thresholds, dps, tz=tz,
-                                has_gap=has_gap, lang=lang, ampel=ampel)
+        nachtfenster = _NACHTFENSTER_PILLEN.get(mid)
+        if nachtfenster is not None:
+            pill = nachtfenster(segments, night_weather, tz=tz, lang=lang,
+                                ampel=ampel, report_type=report_type)
+        else:
+            pill = _pill_for_metric(mid, sms_mention_thresholds, dps, tz=tz,
+                                    has_gap=has_gap, lang=lang, ampel=ampel)
         if pill is not None:
             pills.append(pill)
     return pills

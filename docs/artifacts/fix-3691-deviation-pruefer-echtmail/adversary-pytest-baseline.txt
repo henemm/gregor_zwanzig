@@ -1,0 +1,38 @@
+........................................................................ [ 21%]
+........................................................................ [ 42%]
+........................................................................ [ 63%]
+........................................................................ [ 85%]
+..................................................                       [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /home/hem/gregor_zwanzig/.claude/worktrees/shimmering-gliding-sifakis/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /home/hem/gregor_zwanzig/.claude/worktrees/shimmering-gliding-sifakis/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_keine_mail_im_postfach_ist_exit_1[leeres_postfach]
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_keine_mail_im_postfach_ist_exit_1[nur_fremde_mailtypen]
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_einzige_alarm_mail_mit_fremdem_absender_bleibt_exit_2
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac8_alte_alarm_mail_im_hauptlauf_bleibt_exit_2[zu_alt]
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac8_alte_alarm_mail_im_hauptlauf_bleibt_exit_2[ohne_serverzeit]
+tests/tdd/test_deviation_alert_mail_validator.py::test_f019_postfach_weg_prueft_absender_ohne_naht[dienst_absender]
+tests/tdd/test_deviation_alert_mail_validator.py::test_f019_postfach_weg_prueft_absender_ohne_naht[fremder_absender]
+  /home/hem/gregor_zwanzig/.claude/worktrees/shimmering-gliding-sifakis/.claude/hooks/deviation_alert_mail_validator.py:537: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'", f"workflow_id: {q(workflow_id)}",
+
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_keine_mail_im_postfach_ist_exit_1[leeres_postfach]
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_keine_mail_im_postfach_ist_exit_1[nur_fremde_mailtypen]
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_einzige_alarm_mail_mit_fremdem_absender_bleibt_exit_2
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac8_alte_alarm_mail_im_hauptlauf_bleibt_exit_2[zu_alt]
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac8_alte_alarm_mail_im_hauptlauf_bleibt_exit_2[ohne_serverzeit]
+tests/tdd/test_deviation_alert_mail_validator.py::test_f019_postfach_weg_prueft_absender_ohne_naht[dienst_absender]
+tests/tdd/test_deviation_alert_mail_validator.py::test_f019_postfach_weg_prueft_absender_ohne_naht[fremder_absender]
+  /home/hem/gregor_zwanzig/.claude/worktrees/shimmering-gliding-sifakis/.claude/hooks/_validator_log.py:67: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S_%f")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html

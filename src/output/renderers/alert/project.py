@@ -604,7 +604,9 @@ def to_multi_point_alert_message(
 
     Issue #1737: `anchor_points` (`{Ortsname: PointWeatherData}`, ALTE Reihe
     je Ort) und `format_modes` sind additiv; die frische Reihe steht in
-    `point.timeseries`. Dieselbe Stundenzeilen-Logik wie der Trip-Pfad.
+    `point.timeseries`. Dieselbe Stundenzeilen-Logik wie der Trip-Pfad;
+    `format_modes` folgt seit #3260 S2d der Tabelle des Presets (nicht mehr
+    immer roh), ohne Eintrag bleibt eine Zelle roh.
 
     Issue #3120: `location_tzs` (`{Ortsname: ZoneInfo}`, Orts-Zeitzone je Ort)
     hat Vorrang vor `_tz_for_location`; ohne Zuordnung unveraendert.

@@ -667,7 +667,7 @@ export interface StageWeatherSummary {
 
 export interface StageWeatherResult {
 	weather_summary: StageWeatherSummary | null;
-	risk: 'green' | 'yellow' | 'red' | null;
+	risk: 'green' | 'yellow' | 'orange' | 'red' | null;
 }
 
 export interface StagesWeatherResponse {

@@ -120,7 +120,7 @@ Den Nachweis schreibt allein `python3 .claude/tools/staging_telegram_live.py` (S
 aus der Staging-`.env` (der Agent braucht keinen Lesezugriff), entfernt `GZ_TELEGRAM_*` des
 Aufrufers, gibt keine pytest-Rohausgabe weiter, maskiert bekannte Geheimnisse und das
 Telegram-Token-Muster und prüft per Fingerabdruck, dass ein zweiter Test-Nutzer unverändert
-bleibt. Exit 0 = bestanden, 1 = Befund, 2 = Umgebungsfehler. Der Ordner liegt bewusst neben
+bleibt. Exit 0 = bestanden, 1 = Befund, 2 = Umgebungsfehler. Läuft auf demselben Staging-Checkout schon ein anderer Lauf, endet ein zweiter sofort mit Exit 2 („anderer Telegram-Live-Lauf aktiv", exklusive Sperre, #3647). Der Ordner liegt bewusst neben
 `e2e_verified/`, damit `prune_old_attestations` ihn nicht aufräumt, und ist wie dieser in `.gitignore`.
 
 **Restrisiko:** die Nachweis-Datei ist wie jede Attestation handschreibbar; das Gate prüft
@@ -384,6 +384,12 @@ Zusicherungen werden nicht gelockert, der globale `timeout = 30` bleibt. Anhebun
 `@pytest.mark.timeout(N)` mit Begründungskommentar am Test. Die Nutzer der einen Voll-Sammlung in
 `tests/tdd/test_pytest_collection_and_timeout_safety.py` teilen sich die Gruppe `sammlung` (#3317).
 
+**Einsammel-Wächter für Umgebungsvariablen (#3582).** Das Test-Plugin `tests/_env_sammel_waechter.py`
+(registriert in `tests/conftest.py`) setzt `os.environ` nach jedem Modul-Import sofort zurück und wendet
+die beim Import gemachten Änderungen nur während der Tests genau dieses Moduls wieder an. Ein Modul, das
+beim Import `.env`-Werte lädt, kann so keine fremden Tests mehr verändern (Beleg: Inbound-Golden
+`weitere` kippte durch `GZ_PUBLIC_HOST`). Import-zeitliche `skipif`-Bedingungen sehen die Werte weiter.
+
 ## CI-Ratschen
 
 ### tdd-Ratsche
@@ -394,7 +400,7 @@ nur mit Begründung im PR.
 ### e2e-Ratsche (umgekehrte Richtung)
 `.github/ci_e2e_specs.txt` ist eine **Positivliste** und darf nur WACHSEN — eine Ausschlussliste würde
 eine grüne Grundmenge voraussetzen, die eine Stichprobenmessung (30,6 % rot) widerlegt hat.
-Stand nach #1771 S3 (2026-08-14): 45 Dateien / 224 Testfälle; **Stand 2026-10-30 (#2347 S4) laut `.github/workflows/ci.yml`: `E2E_MIN_SPECS: 72` Dateien (`grep -c '^e2e/' .github/ci_e2e_specs.txt`), `E2E_MIN_EXECUTED_HAUPT: 609` Testfälle** (per `npx playwright test --list` über die Positivliste ohne `bug-703` gemessen, `Total: 609 tests in 72 files` inkl. `global.setup`; 599 nach Teil A, +8 Ersatzfälle aus Teil D: AN-13, AN-14, AW-5c, SC-1b je kind, +2 aus Teil E: AN-15 je kind; dort ist jeder Zuwachs einzeln kommentiert).
+Stand nach #1771 S3 (2026-08-14): 45 Dateien / 224 Testfälle; **Stand 2026-12-02 (#3672) laut `.github/workflows/ci.yml`: `E2E_MIN_SPECS: 88` Dateien (`grep -c '^e2e/' .github/ci_e2e_specs.txt`), `E2E_MIN_EXECUTED_HAUPT: 783` Testfälle** (Vorstand 2026-12-01, #2916: 87 / 779) (Vorstand 2026-10-30, #2347 S4: 72 Dateien / 609 Testfälle; die Messung unten gilt für diesen Vorstand: per `npx playwright test --list` über die Positivliste ohne `bug-703` gemessen, `Total: 609 tests in 72 files` inkl. `global.setup`; 599 nach Teil A, +8 Ersatzfälle aus Teil D: AN-13, AN-14, AW-5c, SC-1b je kind, +2 aus Teil E: AN-15 je kind; dort ist jeder Zuwachs einzeln kommentiert).
 
 **Die Haupt-Suite läuft immer seriell (#3137):** `workers: 1` in `frontend/playwright.config.ts` gilt auch lokal ohne `CI`, weil alle Fälle dasselbe Admin-Konto, dieselben Seed-IDs (`e2e-loc-*`) und dieselbe Datenwurzel teilen (parallel verfälscht z. B. ein Sprach-Umschalter die Sprache anderer Fälle); `e2e/global.setup.ts` bricht bei `--workers` > 1 mit Grund und Abhilfe ab.
 
@@ -1090,6 +1096,7 @@ isoliert, Kollisionen zeigen sich als Merge-Konflikt im PR.
 | Ratsche „Ein Katalog, eine Verarbeitung“ `tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py` (ADR-0127, #3260); ersetzt die Entdeckungsstufe der Metrik-Listen-Ratsche (#1856) | 2027-02-19 | offen — Startstand 2026-11-21: 457 Funde in der Ausnahmeliste; Kriterium: eine neue zweite Liste, Verzweigung, feste Schwelle oder ein Validator-Produktimport, der ohne die Ratsche ausgeliefert worden wäre |
 | Echtbaum-Ratsche `tests/tdd/test_xdist_echtbaum_ratsche.py` — Echtbaum-Zugriff nur in der seriellen Gruppe `echtdaten` (#3209, CI parallel) | 2027-02-20 | Einführung: 44 Testdateien mit Echtbaum-Zugriff, alle bei Einführung in die Gruppe aufgenommen (u. a. 12 Leser materialisierter Kopien, ~30 Module mit Schreib-/Aufräumzugriffen am echten Baum); Kriterium: ein neuer Echtbaum-Zugriff ohne Gruppe, der unter xdist Fehlalarme oder Datenrennen ausgelöst hätte |
 | Parsebarkeits-Prüfung `tests/tdd/test_bezeichner_vorfilter.py` und Bezeichner-Vorfilter der Scanner-Ratschen (#3279) | 2027-02-22 | offen — Startstand 2026-11-24: 0 unparsbare Dateien; Kriterium: eine kaputte `.py` unter `tests/` oder ein zu strenger Filter, der ohne die Prüfung unbemerkt geblieben wäre |
+| Ratsche „Vorlagen ⇒ Ampel-Leser“ `tests/tdd/test_3645_legende_vorlagen_ratsche.py` (#3645) — jede Metrik mit Grenzwert in `AMPEL_TEMPLATES` liegt in `AMPEL_LESER ∪ AMPEL_ABGELEITET` oder in der benannten Ausnahmeliste im Test (Einführung: `freezing_level`, `snowfall_limit` → #2799) | 2027-03-01 | offen — Einführung 2026-12-01; Kriterium: eine Vorlage-Metrik mit Grenzwert, die die Ampel nicht liest und nicht als Ausnahme benannt ist, oder eine veraltete Ausnahme (Gegenrichtung) |
 | Prozessregel „tote Tests mitentfernen“: abgelöste Funktion ⇒ zugehörige Tests im selben Umbau entfernen, Beleg im PR (#3207, `workflow_und_agenten.md` Regel-Budget; kein Gate, nur Doku-Compliance-Test `tests/test_regel_tote_tests_mitentfernen_pruefdatum.py`) | 2027-02-19 | Einführung: Inventur #3207 fand tote Tests aus Signal, der alten Python-Oberfläche, Telegram-Altzeilen, Befehlsblock und alten Reitern. Fang-Maß am Prüfdatum: Zahl der seither neu entstandenen toten Tests bzw. im selben Umbau mitentfernten Tests |
 
 **Weitere Prüfdaten, die nur im Code stehen** (Abgleich 2026-10-21 per
