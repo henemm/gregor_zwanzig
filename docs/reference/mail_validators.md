@@ -958,11 +958,12 @@ zugestellte Staging-Mail grün bekommen.
 amtliche Warn-Mail (Trip- **und** Compare-Pfad), gerendert von
 `src/output/renderers/alert/official_alerts.py::render_official_alert_html`
 (bzw. `render_warn_block(variant="standalone", ...)`). Dispatcht über den
-Marker-Header `X-GZ-Mail-Type: official-alert` — falscher Mailtyp ist ein
-sauberes No-Op (Exit 0). Bis #1197 deckte **kein** Validator diesen Mailtyp
-ab; `radar_alert_mail_validator.py` behandelt `official-alert`-Mails
-ausdrücklich als No-Op (er ist für die **Nowcast**-Mail zuständig,
-`X-GZ-Mail-Type: radar-alert`).
+Marker-Header `X-GZ-Mail-Type: official-alert` — fremder oder fehlender
+Mailtyp ist seit #3627 **kein Bestehen** (Exit 1, Log `passed: false`,
+Grundsatz #1282; früher stilles No-Op mit Exit 0). Bis #1197 deckte **kein**
+Validator diesen Mailtyp ab; `radar_alert_mail_validator.py` ist für die
+**Nowcast**-Mail zuständig (`X-GZ-Mail-Type: radar-alert`) und lehnt
+`official-alert`-Mails ab.
 
 ```bash
 uv run python3 .claude/hooks/official_alert_mail_validator.py
@@ -985,7 +986,7 @@ extrahierten Klartext/HTML-Fallback.
 | P-4 | Literale `„Quelle:"` **und** `„abgerufen bei"` im Text | unabhängig von S-1b — beide Prüfungen bleiben in Kraft |
 | P-5 | Literal `„Stand: heute"` im Text | |
 
-Exit codes wie bei `radar_alert_mail_validator.py`: `0` = bestanden/No-Op,
+Exit codes wie bei `radar_alert_mail_validator.py`: `0` = bestanden,
 `1` = Spec-Verletzung mit Fehlerliste, `2` = technischer Fehler (IMAP nicht
 erreichbar). IMAP-Fetch gegen dasselbe Test-Postfach, `GZ_TEST_IMAP_*` vor
 `GZ_IMAP_*` priorisiert (Pattern wie `radar_alert_mail_validator.py`).
@@ -996,9 +997,12 @@ erreichbar). IMAP-Fetch gegen dasselbe Test-Postfach, `GZ_TEST_IMAP_*` vor
 
 Kurzeintrag (Audit 2026-10-21 — bis dahin nur als Vorbild in §2/§4 erwähnt). Kanonischer
 Acceptance-Validator für die Radar-Alarm-Mail: holt die zuletzt zugestellte Mail aus dem
-Test-Postfach, dispatcht über `X-GZ-Mail-Type: radar-alert` (anderer Mailtyp ⇒ No-Op, Exit 0)
+Test-Postfach, dispatcht über `X-GZ-Mail-Type: radar-alert` (fremder oder fehlender Mailtyp ⇒
+seit #3627 kein Bestehen: Exit 1, Log `passed: false`, „No-Op ist kein Bestehen")
 und prüft Plausibilität (u. a. Beginn-Uhrzeit `HH:MM`, bekannte Intensitätsstufe aus
-`radar_service.py`). Exit `0` = bestanden/No-Op, `1` = Spec-Verletzung, `2` = technischer Fehler.
+`radar_service.py`). Exit `0` = bestanden, `1` = Spec-Verletzung, `2` = technischer Fehler.
+Das Renderer-Gate verlangt für Alarm-Renderer (`alert/*.py` außer `official_alerts.py`) neben
+diesem Nachweis seit #3627 auch den Abweichungs-Nachweis (Abschnitt 6).
 Detailregeln stehen im Kopf von `.claude/hooks/radar_alert_mail_validator.py`.
 P-1 (Ortsangabe) besteht mit einer Segment-Form (Etappe, Segment, km, Ziel) oder, für
 Ortsvergleich-Radar-Mails, mit einem Ortsnamen aus der Betreff-Klammer an Ortsposition
