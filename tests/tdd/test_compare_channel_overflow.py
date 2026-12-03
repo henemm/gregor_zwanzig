@@ -251,7 +251,7 @@ def _telegram_over_limit_names() -> list[str]:
 def test_telegram_overflow_cuts_on_line_boundary_and_is_visible():
     """GIVEN Inhalt, der als EINE Nachricht ueber 4096 Zeichen laege (150 Orte)
     WHEN render_compare_telegram rendert
-    THEN kommt jeder Ort an -- ADR-0133 (#3710) loest die Kuerzung ueber alle
+    THEN kommt jeder Ort an -- ADR-0134 (#3710) loest die Kuerzung ueber alle
     Orte ab: Kopf + je Ort eine Nachricht, jede im Telegram-Limit, kein
     Kuerzungs-Hinweis, kein Ort faellt still weg (#1269 bleibt erfuellt)."""
     from i18n import t
@@ -287,7 +287,7 @@ def test_telegram_without_overflow_has_no_truncation_notice():
     THEN erscheint kein Kuerzungs-Hinweis."""
     from output.renderers.comparison import render_compare_telegram
 
-    text = "\n\n".join(render_compare_telegram(_result(["Innsbruck", "Bozen"])))  # ADR-0133
+    text = "\n\n".join(render_compare_telegram(_result(["Innsbruck", "Bozen"])))  # ADR-0134
 
     assert "📍 Innsbruck" in text and "📍 Bozen" in text
     assert "gekürzt" not in text and "…" not in text, (

@@ -157,7 +157,7 @@ def _html_zeile(html: str, label: str) -> str:
 
 
 def _telegram_zelle(text: str, ort: str, label: str) -> str | None:
-    """Wert der Zelle ``label`` am Ort ``ort`` (ADR-0133: Ort-Nachricht, je
+    """Wert der Zelle ``label`` am Ort ``ort`` (ADR-0134: Ort-Nachricht, je
     Zeile ein Wert, Ampelpunkt entfernt)."""
     from tests.helpers.orte_telegram_text import ortsbloecke
 
@@ -432,7 +432,7 @@ def test_ac13_vorschau_und_versand_zeigen_dieselben_zeilen_und_formate(mit):
             lauf.roh["id"], user_id=lauf.uid, target_date=TARGET_DATE,
         )
         assert vorschau["sms"] == _text(lauf.snap, "sms")
-        # ADR-0133: Vorschau = gesendete HTML-Nachrichten mit Leerzeile.
+        # ADR-0134: Vorschau = gesendete HTML-Nachrichten mit Leerzeile.
         assert vorschau["telegram"] == _telegram_roh(lauf.snap)
         versand_html = lauf.snap.sendungen("email")[-1]["body"]
         assert _html_zeile(vorschau["email_html"], "Böen") == _html_zeile(versand_html, "Böen")

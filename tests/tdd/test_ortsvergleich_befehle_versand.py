@@ -198,7 +198,7 @@ def _briefing_telegram(mit, uid: str) -> list[dict]:
 
 
 def _anzahl_briefings(sendungen: list[dict]) -> int:
-    """Zahl der Orte-Briefings in den Telegram-Sendungen. ADR-0133 (#3710): ein
+    """Zahl der Orte-Briefings in den Telegram-Sendungen. ADR-0134 (#3710): ein
     Briefing (Normalstil) = Kopf-Nachricht ("N Orte: ...") + je Ort genau eine
     Nachricht direkt dahinter; Kurzform = EINE Nachricht ohne ``parse_mode``."""
     anzahl, i = 0, 0

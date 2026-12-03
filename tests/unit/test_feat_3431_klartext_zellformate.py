@@ -192,7 +192,7 @@ def test_telegram_vergleich_gleiches_format(lang):
 
     from tests.helpers.orte_telegram_text import orte_telegram_text
 
-    # ADR-0133 (#3710): Nachrichtenliste, gelesen als Klartext.
+    # ADR-0134 (#3710): Nachrichtenliste, gelesen als Klartext.
     text = orte_telegram_text(render_compare_telegram(_result(), enabled_metrics=ZEILEN, lang=lang))
     for key, (_wert, soll) in WERTE.items():
         assert f"{t(f'vergleich.zeile.{key}', lang)} {soll}" in text, (key, text)

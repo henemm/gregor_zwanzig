@@ -419,7 +419,7 @@ def telegram_tabelle(zeilen: list[str]) -> tuple[list[str], list[list[str]]]:
 
 
 # ---------------------------------------------------------------------------
-# Telegram, Orte-Briefing (#3574; Format seit #3710 / ADR-0133)
+# Telegram, Orte-Briefing (#3574; Format seit #3710 / ADR-0134)
 # ---------------------------------------------------------------------------
 # Das Orte-Briefing ist eine Nachrichtenliste ``[Kopf, Ort_1, ..., Ort_n]`` in
 # Telegram-HTML: je Ort ``<b>📍 Name</b>``, amtliche Warnzeilen, die ersten
@@ -441,7 +441,7 @@ AUFKLAPP_ZU = "</blockquote>"
 def compare_telegram_erwartung(erwartet: Optional[list[str]]) -> tuple[list[str], int]:
     """(Werte je Ort, Anzahl verdraengter Groessen). #3047 Runde 7 (AC-24): nichts
     faellt weg -- die ersten ``COMPARE_TELEGRAM_ZELLEN_JE_ORT`` stehen sichtbar, alle
-    weiteren im aufklappbaren Block derselben Ortsnachricht (ADR-0133)."""
+    weiteren im aufklappbaren Block derselben Ortsnachricht (ADR-0134)."""
     if erwartet is None:
         return [], 0
     return list(erwartet), 0
@@ -534,7 +534,7 @@ def orte_nachricht_zerlegen(nachricht: str) -> dict:
 
 def telegram_zellen(zeile: str, labels: list[str]) -> Optional[list[tuple[str, str]]]:
     """(Beschriftung, Wert) je Zelle einer Zeile, oder ``None``, wenn sie mit keiner
-    bekannten Beschriftung beginnt. Seit ADR-0133 steht je Zeile EIN Wert; ein
+    bekannten Beschriftung beginnt. Seit ADR-0134 steht je Zeile EIN Wert; ein
     Bruchstueck ohne Beschriftung hinter `` · `` (``Gewitter mittel · CAPE,
     Blitzdichte``, Stunde ``· 14 Uhr``) gehoert zur Zelle davor. Laengste
     Beschriftung gewinnt (``Wolken tief`` vor ``Wolken``)."""

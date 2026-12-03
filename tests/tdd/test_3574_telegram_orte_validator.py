@@ -1,4 +1,4 @@
-"""#3574 (S4 von Epic #3090): Kanal-Validator Telegram, Orte -- Format seit #3710 (ADR-0133).
+"""#3574 (S4 von Epic #3090): Kanal-Validator Telegram, Orte -- Format seit #3710 (ADR-0134).
 
 SPEC: docs/specs/modules/feat_3574_kanal_pruefung_s4_telegram_orte.md (AC-1 bis AC-10),
       docs/specs/modules/telegram_orte_steckbrief.md (AC-14: Kopf + je Ort eine Nachricht)
@@ -234,7 +234,7 @@ def test_ac1_amtliche_warnung_im_ortsblock_stoert_die_pruefung_nicht(tmp_path, m
 
 
 def test_ac1_warnzeile_nach_den_werten_ist_verstoss(tmp_path):
-    """AC-1 (ADR-0133): Warnzeilen stehen vor den Werten."""
+    """AC-1 (ADR-0134): Warnzeilen stehen vor den Werten."""
     roh, msgs = _gueltig(ZEHN, result=_mit_warnung(voll_result()))
 
     def nach_hinten(z):
@@ -380,7 +380,7 @@ def test_ac2_zwei_werte_in_einer_zeile(tmp_path):
 
 @pytest.mark.parametrize("art", ["fett_ohne_punkt", "punkt_ohne_fett", "gruen", "stundenmarke_alt"])
 def test_ac2_ampelpunkt_fett_und_stundenmarke(tmp_path, art):
-    """AC-2 (ADR-0133, Spec AC-4): Ampelpunkt und Fett nur gemeinsam, nie 🟢, keine ``@14``."""
+    """AC-2 (ADR-0134, Spec AC-4): Ampelpunkt und Fett nur gemeinsam, nie 🟢, keine ``@14``."""
     roh, msgs = _gueltig(ZEHN)
 
     def faelschen(z):
@@ -765,7 +765,7 @@ def test_ac7_ort_fehlt(tmp_path):
 
 @pytest.mark.parametrize("art", ["doppelt", "fremder_ort", "ohne_pin", "kopf_fehlt"])
 def test_ac7_ortsmenge_und_kopf(tmp_path, art):
-    """AC-7 (ADR-0133): je Ort genau eine Nachricht; jede Nachricht nach dem Kopf beginnt
+    """AC-7 (ADR-0134): je Ort genau eine Nachricht; jede Nachricht nach dem Kopf beginnt
     mit ``📍 Name``; der Kopf ist die erste Nachricht."""
     roh, msgs = _gueltig(FUENF)
     kaputt = {

@@ -211,7 +211,7 @@ def _tg_ampel(args, _kwargs):
 
 
 def _telegram(result, **kw) -> str:
-    """Ort-Nachrichten (ohne Kopf-Nachricht, #3710/ADR-0133) als ein Text."""
+    """Ort-Nachrichten (ohne Kopf-Nachricht, #3710/ADR-0134) als ein Text."""
     with freeze_time(JETZT_UTC):
         return "\n".join(comparison.render_compare_telegram(result, **kw)[1:])
 

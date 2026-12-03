@@ -1409,7 +1409,7 @@ def test_ac17_gelbe_amtliche_warnung_erscheint_jetzt_in_sms_und_telegram():
         f"(Stufe 2, Kürzel 'WG:L') jetzt im Compare-SMS-Kürzel-Marker "
         f"erscheinen, gefunden: {sms!r}"
     )
-    # ADR-0133 (#3710): Warnung in der Ort-Nachricht als Zeile mit gelbem
+    # ADR-0134 (#3710): Warnung in der Ort-Nachricht als Zeile mit gelbem
     # Ampelpunkt und fettem Namen (statt "Warnstufe GELB" im Klartext-Block).
     ort = telegram[1]
     assert any(z.startswith("🟡 <b>") for z in ort.split("\n")), (

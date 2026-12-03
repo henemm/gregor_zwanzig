@@ -184,7 +184,7 @@ def test_compare_bericht_zeigt_gelbe_warnung_unabhaengig_von_der_alarm_schwelle(
         "Der Compare-SMS-Bericht muss eine GELB-Warnung unabhaengig von einer "
         f"Alarm-Kanal-Schwelle zeigen (Zwei Wirkungsorte, #1461 S3b-2b): {sms!r}"
     )
-    # ADR-0133 (#3710): die amtliche Warnung steht in der Ort-Nachricht als
+    # ADR-0134 (#3710): die amtliche Warnung steht in der Ort-Nachricht als
     # Zeile mit gelbem Ampelpunkt und fettem Namen -- der zuverlaessige Marker,
     # dass ueberhaupt eine amtliche Warnung gerendert wurde.
     assert any(z.startswith("🟡 <b>") for z in telegram[1].split("\n")), (

@@ -142,7 +142,7 @@ def zwei_nutzer(mit, p, *, lang: str = "de") -> list:
         mit.leeren()
         for k in ("telegram", "sms", "premium_sms"):
             assert snap.sendungen(k), f"Vorbedingung: keine {k}-Sendung fuer {uid}"
-        # ADR-0133 (#3710): Kopf + je Ort eine Nachricht, alle an DIESEN Nutzer.
+        # ADR-0134 (#3710): Kopf + je Ort eine Nachricht, alle an DIESEN Nutzer.
         assert set(snap.empfaenger("telegram")) == {f"chat-{uid}"}
         # Kurzform (parse_mode None) bleibt EINE Nachricht mit dem SMS-Text.
         tg_sendungen = snap.sendungen("telegram")
@@ -154,7 +154,7 @@ def zwei_nutzer(mit, p, *, lang: str = "de") -> list:
 
 
 def text(snap, kanal: str) -> str:
-    """Gesendeter Text eines Kanals. Telegram im Normalstil (ADR-0133, #3710):
+    """Gesendeter Text eines Kanals. Telegram im Normalstil (ADR-0134, #3710):
     alle HTML-Nachrichten (Kopf + je Ort) als Klartext, wie der Nutzer sie liest."""
     if kanal == "telegram":
         html = [s["body"] for s in snap.sendungen("telegram") if s["parse_mode"] == "HTML"]
@@ -164,13 +164,13 @@ def text(snap, kanal: str) -> str:
 
 
 def ortsbloecke(tg: str) -> dict[str, list[str]]:
-    """Telegram-Klartext -> {Ortsname: Zeilen der Ort-Nachricht} (ADR-0133)."""
+    """Telegram-Klartext -> {Ortsname: Zeilen der Ort-Nachricht} (ADR-0134)."""
     return _ortsbloecke(tg)
 
 
 def wertezeilen(block: list[str]) -> list[list[str]]:
     """Wertzellen eines Ortsblocks, nur der Telegram-Liste (ohne Ausblick, B-K7):
-    ``[sichtbare Zellen, aufklappbare weitere Zellen]`` (ADR-0133: je Zeile ein
+    ``[sichtbare Zellen, aufklappbare weitere Zellen]`` (ADR-0134: je Zeile ein
     Wert; vorher Zeile 1/Zeile 2 mit ' · ')."""
     return werte_gruppen(block)
 
@@ -408,7 +408,7 @@ def test_k7_ausblick_im_orte_telegram_renderer(mit, lang):
                 outlook_enabled=opts.outlook_enabled, outlook_metrics=opts.outlook_metrics,
                 outlook_metric_formats=opts.outlook_metric_formats, preset=gespeichert,
             )
-            tg = orte_telegram_text(tg)  # ADR-0133: Nachrichtenliste als Klartext
+            tg = orte_telegram_text(tg)  # ADR-0134: Nachrichtenliste als Klartext
             if soll:
                 _pruefe_ausblick(tg, lang)
             else:
@@ -515,7 +515,7 @@ def test_orte_telegram_warnung_ohne_rohe_tags(mit, lang):
         preset_ablegen(uid, copy.deepcopy(p))
         mit.leeren()
         briefing_senden(uid, p["id"], settings_fuer(uid))
-        # ADR-0133 (#3710): Kopf + je Ort eine HTML-Nachricht, alle an DIESEN Nutzer.
+        # ADR-0134 (#3710): Kopf + je Ort eine HTML-Nachricht, alle an DIESEN Nutzer.
         assert set(mit.empfaenger("telegram")) == {f"chat-{uid}"}
         assert len(mit.sendungen("telegram")) == 1 + len(p["location_ids"])
         sicht = "\n\n".join(_wie_telegram_anzeigt(s) for s in mit.sendungen("telegram"))

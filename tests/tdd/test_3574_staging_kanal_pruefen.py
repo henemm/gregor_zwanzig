@@ -11,7 +11,7 @@ Schnittstellen-Vertrag, den diese Tests zu #3572 (Orte-Lauf) hinzufuegen
 * Je Orts-Vergleich: ``api.sende_test(preset_id, "telegram", kind="vergleich")``
   (am HTTP-Rand ``POST /api/briefings/{id}/send?kind=vergleich&channel=telegram``),
   danach ALLE Telegram-Eintraege DES Nutzers ab Ausloesezeit aus der Mitschrift (seit
-  #3710 / ADR-0133: Kopf + je Ort eine Nachricht = eine Zustellung).
+  #3710 / ADR-0134: Kopf + je Ort eine Nachricht = eine Zustellung).
 * Validator: ``--kanal telegram --kontext orte --konfig <gespeichertes Preset>
   --orte <Datei {id: Name}> --text-datei <Nachrichten, Trenner ---> --lang <Kontosprache>``;
   alle Dateien privat (0600) und im ``finally`` weg.
@@ -47,7 +47,7 @@ from tests.tdd.test_3573_staging_kanal_pruefen import _Api3573, _Staging3573
 class _TgOrteApi(_OrteApi, _Api3573):
     """Orte-Ersatz (#3572) plus Telegram (#3573) und Testversand ``kind=vergleich``
     auf Telegram: Kopf + je Ort eine Nachricht je Orts-Vergleich in der Mitschrift
-    (ADR-0133, #3710)."""
+    (ADR-0134, #3710)."""
 
     def sende_test(self, objekt_id: str, kanal: str, kind: str = "route") -> dict:
         if kind != "vergleich" or kanal != "telegram":
@@ -67,7 +67,7 @@ class _TgOrteApi(_OrteApi, _Api3573):
         self._st.mitschrift.append({
             "zeit": (jetzt - timedelta(hours=2)).isoformat(), "kanal": "telegram",
             "user_id": self._uid, "empfaenger": "*********123", "text": "ALT [veraltet]"})
-        # ADR-0133 (#3710): Kopf-Nachricht + je Ort eine Nachricht, je ein Eintrag.
+        # ADR-0134 (#3710): Kopf-Nachricht + je Ort eine Nachricht, je ein Eintrag.
         # Gleiche Zeit: die Zeitfolge ist stabil (Dateifolge), kein Eintrag in der Zukunft.
         for text in ["<b>Test</b> · Morgen-Briefing · 30.11.2026\n1 Ort: Ort 1",
                      f"<b>📍 Ort 1</b>\nWind 26 km/h [{self._uid}:telegram:{objekt_id}]"]:
@@ -279,7 +279,7 @@ class _TgOrteStagingMitZwischeneintrag(_TgOrteStaging):
 
 
 def test_ac11_alle_telegram_eintraege_ab_ausloesezeit_sind_eine_zustellung(privat_tmp):
-    """F004 (seit #3710 / ADR-0133 umgekehrt): das Orte-Briefing ist Kopf + je Ort eine
+    """F004 (seit #3710 / ADR-0134 umgekehrt): das Orte-Briefing ist Kopf + je Ort eine
     Nachricht -- JEDER Eintrag desselben Nutzers ab Ausloesezeit gehoert zur Zustellung
     und geht in Zeitfolge in den Validator-Text; Eintraege VOR der Ausloesezeit nie."""
     staging = _TgOrteStagingMitZwischeneintrag()

@@ -200,7 +200,7 @@ def _orte(profil: str, *, sd_tag, sd_stunde) -> dict[str, str]:
         html, plain = render_compare_email(
             ergebnis(), enabled_metrics=ORTE_ZEILEN, hourly_metrics=stunden,
             hourly_enabled=True, preset_name="S7a3a-Vergleich", preset=preset)
-        # ADR-0133 (#3710): Nachrichtenliste, gelesen wie der Nutzer (Klartext).
+        # ADR-0134 (#3710): Nachrichtenliste, gelesen wie der Nutzer (Klartext).
         telegram = orte_telegram_text(render_compare_telegram(
             ergebnis(), enabled_metrics=ORTE_KANAL_SD,
             preset_name="S7a3a-Vergleich", preset=preset))

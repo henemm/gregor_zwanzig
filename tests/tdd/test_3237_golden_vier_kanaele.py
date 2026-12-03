@@ -276,7 +276,7 @@ def _orte_ausgabe(orte_env, tabelle: dict, *, alt: bool) -> dict[str, str]:
     assert len(gesehen["mail"]) == 1, gesehen
     mail = gesehen["mail"][0]
     aus = {"mail_html": mail.get("body") or "", "mail_text": mail.get("plain_body") or ""}
-    # ADR-0133 (#3710): der Telegram-Sink erhaelt die Nachrichtenliste (Kopf + je Ort).
+    # ADR-0134 (#3710): der Telegram-Sink erhaelt die Nachrichtenliste (Kopf + je Ort).
     gesehen["telegram"] = [n for t in gesehen["telegram"] for n in (t if isinstance(t, list) else [t])]
     for kanal in ("telegram", "sms", "premium_sms"):
         assert gesehen[kanal], f"Vorbedingung: {kanal} bedient ({gesehen!r})"

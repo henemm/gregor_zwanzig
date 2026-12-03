@@ -1056,7 +1056,7 @@ def send_one_compare_preset(
             # ihr Fehlerpfad gehoert wie bisher zu `record_briefing_dispatch_
             # failure` + `_anchor_and_reset()` (#1629).
             telegram_text=_telegram_text,
-            # ADR-0133 (#3710): Normalstil HTML je Nachricht, Kurzform = SMS-Text.
+            # ADR-0134 (#3710): Normalstil HTML je Nachricht, Kurzform = SMS-Text.
             telegram_html=effective_compare_telegram_style(preset) != "kurzform",
             sms_text=_sms_text,
             premium_sms_text=_premium_sms_text,

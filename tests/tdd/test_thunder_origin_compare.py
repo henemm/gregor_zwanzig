@@ -143,7 +143,7 @@ def test_ac4_telegram_zeigt_dieselbe_herkunft_wie_die_mail():
     """AC-4: Given derselbe Ortsvergleich geht als Telegram-Nachricht raus,
     When der Nutzer sie liest, Then steht dort dieselbe Herkunfts-Angabe wie
     in der E-Mail (Fliesstext statt Farbzelle, inhaltsgleich)."""
-    # ADR-0133 (#3710): Nachrichtenliste, gelesen als Klartext (je Ort eine Nachricht).
+    # ADR-0134 (#3710): Nachrichtenliste, gelesen als Klartext (je Ort eine Nachricht).
     telegram = orte_telegram_text(render_compare_telegram(
         _vergleich(*_alpen_und_korsika()), enabled_metrics=["thunder_max"]))
     assert _text_zellen(telegram, "Gewitter ") == ["hoch · CAPE", "hoch · Blitzdichte"], (

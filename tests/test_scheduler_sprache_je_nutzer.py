@@ -107,7 +107,7 @@ def test_ac2_ortsvergleich_zwei_nutzer(rig, monkeypatch, stil):
         assert k["mail"]["lang"] == lang
         assert k["mail"]["plain"].startswith(t("vergleich.kopf.titel", lang) + "\n")
         if stil is None:
-            # ADR-0133 (#3710): Kopf-Nachricht "<b>Tirol</b> · {Briefing} · {Datum}",
+            # ADR-0134 (#3710): Kopf-Nachricht "<b>Tirol</b> · {Briefing} · {Datum}",
             # darunter "N Orte"/"N locations" in der Sprache des Nutzers.
             kopf = k["telegram"][0].split("\n")
             assert kopf[0].startswith("<b>Tirol</b> · "), kopf

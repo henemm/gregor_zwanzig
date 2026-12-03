@@ -66,7 +66,7 @@ Gesamtumfang ca. 1.200 LoC über ~15 Dateien → nicht in einem Workflow. Auftei
 
 | Scheibe | Issue | Inhalt | LoC ca. |
 |---|---|---|---|
-| **A (dieser Workflow)** | #3710 | Orte: Kopf-Nachricht + eine HTML-Nachricht je Ort (Steckbrief), ADR-0133, gemeinsamer Helfer `telegram_blocks`, Versand als Nachrichtenliste, Orte-Validator nachgezogen | 350–400 |
+| **A (dieser Workflow)** | #3710 | Orte: Kopf-Nachricht + eine HTML-Nachricht je Ort (Steckbrief), ADR-0134, gemeinsamer Helfer `telegram_blocks`, Versand als Nachrichtenliste, Orte-Validator nachgezogen | 350–400 |
 | B | #3706 (Auftrag) | Kurzform: SMS-Text mit einem Wertepaar je Zeile, Block je O{n}/E{n}, für Trip/Orte/Alarm/Warnung | ~200 |
 | C | #3712 | Trip: Kopf + Warnung + Kurzübersicht in einer Nachricht, „Achtung“-Block bzw. „✅ nichts Auffälliges“, Hinweise aufklappbar, Ausblick als `<pre>` | ~250 |
 | D | #3713 | Änderungs-/Radar-Alarm: ein Ereignis je Zeile, Stunden aufklappbar | ~200 |
@@ -88,7 +88,7 @@ Kurzform (Scheibe B): Variante C des Plan-Agenten — SMS-Renderer liefern die b
 | `src/services/compare_preview_service.py` | MODIFY: Vorschau-Text = Nachrichten mit Leerzeile verbunden (kein Frontend-Konsument) |
 | Staging-Validator Orte (`_telegram_pruefung_orte.py`, `_kanal_parser.py`, `kanal_validator.py` in `.claude/hooks`) | MODIFY: Orte-Telegram als Kopf + je Ort prüfen |
 | `src/i18n/messages/{de,en}/vergleich.json` | MODIFY: „N Orte: …“, „Weitere Werte“, „ohne Wert: …“ |
-| ADR-0133, `docs/reference/telegram_format.md` | CREATE/MODIFY |
+| ADR-0134, `docs/reference/telegram_format.md` | CREATE/MODIFY |
 | Golden `tests/golden/compare_briefing_aufbau/versand_langform.telegram.txt` u. a. | MODIFY |
 
 ### Technical Approach (Scheibe A)

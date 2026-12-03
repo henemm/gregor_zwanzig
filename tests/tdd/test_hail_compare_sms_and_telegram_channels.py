@@ -110,7 +110,7 @@ def test_ac7e_compare_telegram_zeigt_hagel_hinweis_nur_beim_true_ort():
     from tests.helpers.orte_telegram_text import ort_nachricht
 
     nachrichten = render_compare_telegram(result, enabled_metrics=["thunder_max"])
-    # ADR-0133 (#3710): je Ort eine Nachricht -- Hinweis nur in der des Hagelorts.
+    # ADR-0134 (#3710): je Ort eine Nachricht -- Hinweis nur in der des Hagelorts.
     telegram = ort_nachricht(nachrichten, "Hagelort")
     vor_ruhigort, *rest = telegram, ort_nachricht(nachrichten, "Ruhigort")
     assert _HAGEL_HINWEIS in vor_ruhigort, (

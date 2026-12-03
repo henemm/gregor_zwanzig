@@ -471,7 +471,7 @@ def test_ac6_orte_sms_zeigt_kuerzel(wetter_server, code, art):
     # Orte-Telegram (Stil Standard): Wort statt "ohne Wert".
     from tests.helpers.orte_telegram_text import orte_telegram_text
 
-    # ADR-0133 (#3710): Nachrichtenliste, gelesen als Klartext.
+    # ADR-0134 (#3710): Nachrichtenliste, gelesen als Klartext.
     assert f"Niederschlagsart {WORDS['de'][art]}" in orte_telegram_text(telegram), telegram
 
 

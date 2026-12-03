@@ -52,7 +52,7 @@ kontextneutral (``--kontext``).
 ``--kontext``: ``auto`` (Standard), ``trip`` = ``route`` (Trip), ``orte`` =
 ``vergleich`` (Orts-Vergleich). Die Namen beider Teilschritte gelten gleichwertig.
 
-Telegram, Orte (#3574, S4 von Epic #3090; Format seit #3710 / ADR-0133)::
+Telegram, Orte (#3574, S4 von Epic #3090; Format seit #3710 / ADR-0134)::
 
     kanal_validator.py --kanal telegram --kontext orte|vergleich|auto --konfig PFAD
                        (--text-datei PFAD | --mitschrift PFAD [--user-id U] [--seit ISO])
@@ -737,7 +737,7 @@ def pruefe_telegram_orte(args, daten: dict) -> tuple[list[str], str]:
     if not kurzform and not args.lang:
         raise Ladefehler("--lang de|en fehlt: der ausfuehrliche Telegram-Stil wird gegen die "
                          "Konto-Sprache geprueft")
-    # Kurzstil: EINE Nachricht (juengster Eintrag bzw. der Text). Normalstil (ADR-0133):
+    # Kurzstil: EINE Nachricht (juengster Eintrag bzw. der Text). Normalstil (ADR-0134):
     # alle Eintraege ab --seit bzw. die durch '---' getrennten Nachrichten = eine Zustellung.
     texte = _telegram_texte(args, kurzform)
     if not any(x.strip() for x in texte):

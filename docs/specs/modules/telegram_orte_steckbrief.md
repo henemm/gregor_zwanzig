@@ -6,7 +6,7 @@ updated: 2026-12-02
 status: draft
 version: "1.0"
 workflow: feat-3710-telegram-ohne-textwueste
-tags: [telegram, orte, renderer, adr-0133, scheibe-a]
+tags: [telegram, orte, renderer, adr-0134, scheibe-a]
 ---
 
 # Telegram ohne Textwueste, Scheibe A: Orte-Briefing als Kopf-Nachricht + eine Nachricht je Ort (Steckbrief)
@@ -71,7 +71,7 @@ Das Telegram-Briefing eines Orte-Abos (Normalstil/Langform) wird heute als eine 
 | `src/services/compare_preview_service.py` | MODIFY | Vorschau = Nachrichten mit Leerzeile verbunden |
 | `.claude/hooks/_telegram_pruefung_orte.py`, `_kanal_parser.py`, `kanal_validator.py` | MODIFY | Orte-Telegram als Kopf + je Ort pruefen |
 | `src/i18n/messages/de/vergleich.json`, `src/i18n/messages/en/vergleich.json` | MODIFY | "N Orte: ...", "Weitere Werte", "ohne Wert: ...", Stundenformat |
-| `docs/adr/0133-telegram-orte-eine-nachricht-je-ort.md` | CREATE | Loest fuer Orte Einzelnachricht + `parse_mode=None` ab; Verhaeltnis zu ADR-0014 (Trip-Blasenstruktur: Mehr-Nachrichten-Prinzip wird auf Orte uebertragen, ADR-0014 bleibt fuer Trip gueltig) |
+| `docs/adr/0134-telegram-orte-eine-nachricht-je-ort.md` | CREATE | Loest fuer Orte Einzelnachricht + `parse_mode=None` ab; Verhaeltnis zu ADR-0014 (Trip-Blasenstruktur: Mehr-Nachrichten-Prinzip wird auf Orte uebertragen, ADR-0014 bleibt fuer Trip gueltig) |
 | `docs/adr/README.md` | MODIFY | Index-Eintrag (Konsistenz-Test `tests/test_adr_index_drift.py`) |
 | `docs/reference/telegram_format.md` | MODIFY | Abschnitt Varianten: Orte-Steckbrief |
 | `tests/golden/compare_briefing_aufbau/versand_langform.telegram.txt` u. a. | MODIFY | Golden-Dateien neu |
@@ -154,7 +154,7 @@ Testpolitik: keine `Mock()`/`patch()`/`MagicMock`; echte Renderer-Aufrufe, Versa
 - [ ] AC-1 bis AC-14 durch benannte Tests abgedeckt und grün (Kern-Schicht ohne Netz, keine Mocks).
 - [ ] Golden `tests/golden/compare_briefing_aufbau/versand_langform.telegram.txt` aktualisiert, Kurzform-Golden unverändert.
 - [ ] Mutations-Gegenprobe: Kürzung auf 4096 über alle Orte, fehlende Kopf-Nachricht, Fett/Ampelpunkt unter gelb oder unescapter Ortsname machen mindestens einen Test rot.
-- [ ] ADR-0133 angelegt, `docs/adr/README.md` und `docs/reference/telegram_format.md` nachgezogen (`tests/test_adr_index_drift.py` grün).
+- [ ] ADR-0134 angelegt, `docs/adr/README.md` und `docs/reference/telegram_format.md` nachgezogen (`tests/test_adr_index_drift.py` grün).
 - [ ] Staging: echt zugestelltes Orte-Briefing (Kopf + je Ort eine Nachricht) besteht `kanal_validator.py --kontext vergleich` mit Exit 0.
 
 ## Out of Scope
@@ -174,8 +174,8 @@ Testpolitik: keine `Mock()`/`patch()`/`MagicMock`; echte Renderer-Aufrufe, Versa
 
 ## Architektur-Entscheidung (ADR)
 
-- **ADR-Nr.:** ADR-0133 (neu, `docs/adr/0133-telegram-orte-eine-nachricht-je-ort.md`)
-- **Rationale:** Loest fuer das Orte-Briefing die Entscheidung "eine Telegram-Einzelnachricht mit `parse_mode=None`" ab. ADR-0014 (Trip-Blasenstruktur) bleibt fuer Trip gueltig; ADR-0133 uebertraegt das Mehr-Nachrichten-Prinzip auf Orte und fuehrt HTML-Steckbrief mit aufklappbarem Rest ein. Inhalt bleibt kanalgleich (ADR-0095).
+- **ADR-Nr.:** ADR-0134 (neu, `docs/adr/0134-telegram-orte-eine-nachricht-je-ort.md`)
+- **Rationale:** Loest fuer das Orte-Briefing die Entscheidung "eine Telegram-Einzelnachricht mit `parse_mode=None`" ab. ADR-0014 (Trip-Blasenstruktur) bleibt fuer Trip gueltig; ADR-0134 uebertraegt das Mehr-Nachrichten-Prinzip auf Orte und fuehrt HTML-Steckbrief mit aufklappbarem Rest ein. Inhalt bleibt kanalgleich (ADR-0095).
 
 ## Changelog
 

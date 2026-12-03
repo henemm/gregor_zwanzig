@@ -210,7 +210,7 @@ def test_ac4_telegram_vergleichszeile_nennt_luftfeuchte_wie_der_katalog():
     soll = f"{get_metric('humidity').label_de} Ø"
     from tests.helpers.orte_telegram_text import ohne_ampelpunkt, orte_telegram_text
 
-    # ADR-0133 (#3710): Nachrichtenliste; ein Wert je Zeile (Ampelpunkt davor entfernt).
+    # ADR-0134 (#3710): Nachrichtenliste; ein Wert je Zeile (Ampelpunkt davor entfernt).
     text = orte_telegram_text(
         render_compare_telegram(build_result(), enabled_metrics=["humidity_avg"], lang="de"))
     zeilen = [ohne_ampelpunkt(z.strip()) for z in text.splitlines()

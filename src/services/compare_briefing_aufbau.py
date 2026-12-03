@@ -243,7 +243,7 @@ def compare_premium_sms_rendern(kontext: dict, sms: str) -> str:
 def compare_kanaltexte_rendern(kontext: dict, *, lang: Lang = "de") -> tuple[str, list[str]]:
     """(SMS-Text, Telegram-Nachrichten). Telegram-Stil "kurzform" = EINE
     Nachricht mit dem Text der SMS (Issue #2422 S5, AC-28), sonst Kopf-Nachricht
-    + je Ort eine Nachricht (ADR-0133, #3710). Die SMS hat 160 Zeichen wie die
+    + je Ort eine Nachricht (ADR-0134, #3710). Die SMS hat 160 Zeichen wie die
     Trip-SMS (#3172); die Premium-SMS liefert ``compare_premium_sms_rendern``."""
     from output.renderers.comparison import ORTE_SMS_MAX_ZEICHEN, render_compare_telegram
     from services.compare_alert_channels import effective_compare_telegram_style

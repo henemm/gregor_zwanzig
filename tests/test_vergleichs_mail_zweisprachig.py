@@ -77,7 +77,7 @@ def _englisch_alles() -> list[str]:
     html, text = render_mail("en")
     zeilen = sichtbar(html) + text.splitlines()
     for kanal in render_kanaele("en")[:-1]:  # ohne SMS (bleibt deutsch)
-        zeilen += klartext(kanal).splitlines()  # ADR-0133: Telegram-HTML gelesen
+        zeilen += klartext(kanal).splitlines()  # ADR-0134: Telegram-HTML gelesen
     return zeilen
 
 
@@ -142,7 +142,7 @@ def test_ac1_zellwoerter_gewitter_und_niederschlagsart_englisch():
         wort = t(f"vergleich.niederschlagsart.{key}", "en")
         assert wort != t(f"vergleich.niederschlagsart.{key}", "de")
         assert f"PType {wort}" in text, key
-    telegram = klartext(render_kanaele("en")[0])  # ADR-0133: HTML-Nachrichten gelesen
+    telegram = klartext(render_kanaele("en")[0])  # ADR-0134: HTML-Nachrichten gelesen
     assert f"{t('vergleich.zeile.thunder_max', 'en')} {gewitter}" in telegram
     assert f"{t('vergleich.zeile.precip_type', 'en')} {t('vergleich.niederschlagsart.mixed', 'en')}" in telegram
 
@@ -225,7 +225,7 @@ def test_ac4_telegram_grenze_und_ueberlaufhinweis_am_ende(lang):
     from output.renderers.comparison import render_compare_telegram
     from tests.helpers.vergleichs_mail_fixture import KANAL_METRIKEN
 
-    # ADR-0133 (#3710) loest die Kuerzung ueber alle Orte ab: zwoelf lange
+    # ADR-0134 (#3710) loest die Kuerzung ueber alle Orte ab: zwoelf lange
     # Ortsbloecke kommen ALLE an (je Ort eine Nachricht im Limit), ohne
     # "+N weitere Orte"-Hinweis -- in jeder Sprache.
     orte = _zwoelf_orte()
@@ -254,7 +254,7 @@ def test_ac4_sms_in_jeder_sprache_byte_gleich_und_in_der_grenze():
 def test_ac4_telegram_hinweise_englisch():
     from output.renderers.channel_layout import selection_gap_notice, telegram_metric_notice
 
-    # ADR-0133 (#3710): Kopf + je Ort eine HTML-Nachricht, als Klartext gelesen.
+    # ADR-0134 (#3710): Kopf + je Ort eine HTML-Nachricht, als Klartext gelesen.
     voll, leer, keine = (klartext(k) for k in render_kanaele("en")[:3])
     # #3047 Runde 7 (PO-Entscheidung 2026-11-16, AC-24) loest den Kappungshinweis
     # im Orte-Telegram ab: Plaetze ab 8 stehen aufklappbar unter "More values".
@@ -456,7 +456,7 @@ def test_telegram_ueberlauf_degeneriert_englisch():
     """Schon der erste Ortsblock sprengt 4096 Zeichen: Hinweis trotzdem englisch."""
     from output.renderers.comparison import render_compare_telegram
 
-    # ADR-0133 (#3710): kein Kuerzen ueber alle Orte mehr -- auch neben einem
+    # ADR-0134 (#3710): kein Kuerzen ueber alle Orte mehr -- auch neben einem
     # absurd langen Ortsnamen (Sicherung je Nachricht: ``_truncate_html`` im
     # Sender) kommt der zweite Ort als eigene Nachricht an, Kopf englisch.
     result = build_result(mit_fehlerort=False)
@@ -486,7 +486,7 @@ def test_telegram_einpassen_genau_am_limit_zaehlt_neun_nicht_zehn(lang):
     fiele er heraus und die Nachricht nennte "+10"."""
     from output.renderers.comparison import render_compare_telegram
 
-    # ADR-0133 (#3710) loest die Einpass-Logik ab: zwoelf Orte mit langen
+    # ADR-0134 (#3710) loest die Einpass-Logik ab: zwoelf Orte mit langen
     # Namen kommen ALLE an, je Ort eine Nachricht im Limit, kein "+N"-Hinweis.
     namen = [f"Ort {i:02d} " + "Hochgebirgsstation " * 50 for i in range(12)]
     nachrichten = render_compare_telegram(_telegram_orte(namen), lang=lang)
@@ -503,7 +503,7 @@ def test_telegram_hinweise_singular_plural(n):
     from tests.helpers.vergleichs_mail_fixture import KANAL_METRIKEN
 
     result = build_result(mit_fehlerort=False)
-    # ADR-0133 (#3710): Nachrichtenliste, als Klartext gelesen (Hinweis aufklappbar).
+    # ADR-0134 (#3710): Nachrichtenliste, als Klartext gelesen (Hinweis aufklappbar).
     en = klartext("\n".join(render_compare_telegram(
         result, enabled_metrics=KANAL_METRIKEN[:8], unresolved_count=n, lang="en"))).splitlines()
     de = klartext("\n".join(render_compare_telegram(

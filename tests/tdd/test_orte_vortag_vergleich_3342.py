@@ -279,7 +279,7 @@ def test_ac10_telegram_zeile_je_ort(monkeypatch):
     vor = lambda u: _vortag_schreiben(u, "orte-vortag")  # noqa: E731
     _, _, tg_an, _ = _senden(monkeypatch, _preset(telegram=True), vorher=vor)
     _, _, tg_aus, _ = _senden(monkeypatch, _preset(telegram=True, schalter=False), vorher=vor)
-    # #3710 (ADR-0133): Orte-Telegram = [Kopf, Ort_1, ...]; die Zeile steht je
+    # #3710 (ADR-0134): Orte-Telegram = [Kopf, Ort_1, ...]; die Zeile steht je
     # Ort-Nachricht genau einmal, nie im Kopf.
     assert tg_an and orte_telegram_text(tg_an[0]).count("Ggü. Vortag:") == len(NAMEN), tg_an[0]
     assert "Ggü. Vortag" not in orte_telegram_text(tg_an[0][0])

@@ -1,4 +1,4 @@
-# ADR-0133: Telegram-Orte-Briefing als Kopf-Nachricht plus eine HTML-Nachricht je Ort
+# ADR-0134: Telegram-Orte-Briefing als Kopf-Nachricht plus eine HTML-Nachricht je Ort
 
 - **Status:** Akzeptiert (PO-Entscheidung 1, Issue #3710, 2026-12-02)
 - **Datum:** 2026-12-02

@@ -400,7 +400,7 @@ def test_telegram_and_sms_output_unchanged_by_summary_block_removal():
     telegram = render_compare_telegram(result, enabled_metrics=enabled, preset_name="Test-Preset")
     sms = render_compare_sms(result, enabled_metrics=enabled)
 
-    # ADR-0133 (#3710): Kopf-Nachricht + je Ort eine HTML-Nachricht, ein Wert je
+    # ADR-0134 (#3710): Kopf-Nachricht + je Ort eine HTML-Nachricht, ein Wert je
     # Zeile mit Katalog-Symbol vorn (ohne Preset keine Ampel, also weder Punkt noch
     # Fettdruck).
     recorded_telegram = [

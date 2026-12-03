@@ -649,7 +649,7 @@ def test_ac12_compare_sms_und_telegram_zeigen_keine_stunden_herkunft():
 
     ergebnis = _vergleich(ort)
     sms = render_compare_sms(ergebnis, enabled_metrics=["thunder_max"])
-    # ADR-0133 (#3710): Nachrichtenliste, gelesen als Klartext.
+    # ADR-0134 (#3710): Nachrichtenliste, gelesen als Klartext.
     telegram = orte_telegram_text(render_compare_telegram(ergebnis, enabled_metrics=["thunder_max"]))
     html, text = _compare_mail(ort)
 

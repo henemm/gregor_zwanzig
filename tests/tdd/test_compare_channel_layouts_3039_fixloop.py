@@ -102,7 +102,7 @@ def test_f001_telegram_einfach_in_versand_und_vorschau_mail_roh_bleibt_zahl(mit)
         vorschau = ComparePreviewService().render_all_channels(
             lauf.roh["id"], user_id=lauf.uid, target_date=TARGET_DATE,
         )
-        # ADR-0133: Vorschau = gesendete HTML-Nachrichten mit Leerzeile.
+        # ADR-0134: Vorschau = gesendete HTML-Nachrichten mit Leerzeile.
         assert vorschau["telegram"] == _telegram_roh(lauf.snap), "Vorschau-Telegram muss dem Versand gleichen"
         assert _plain_wert(_text(lauf.snap, "email"), "Innsbruck", "Böen") == "19 km/h"
         assert _AMPEL_PUNKT not in _html_zeile(lauf.snap.sendungen("email")[-1]["body"], "Böen")

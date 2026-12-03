@@ -69,7 +69,7 @@ _LOCATION_NAMES = ("Aachen", "Berg", "Chur", "Dorf")
 
 
 def _location_block(nachrichten: list[str], name: str) -> str:
-    """Die Ort-Nachricht ``name`` des Orte-Telegrams (ADR-0133, #3710: Kopf +
+    """Die Ort-Nachricht ``name`` des Orte-Telegrams (ADR-0134, #3710: Kopf +
     je Ort eine HTML-Nachricht, erste Zeile ``<b>📍 Name</b>``)."""
     treffer = [n for n in nachrichten[1:] if n.split("\n", 1)[0] == f"<b>📍 {name}</b>"]
     assert len(treffer) == 1, nachrichten
@@ -110,7 +110,7 @@ def test_only_location_at_or_above_threshold_shows_narrative_warn_block_no_sms_s
     block_c = _location_block(text, "Chur")
     block_d = _location_block(text, "Dorf")
 
-    # ADR-0133 (#3710): Warnzeile mit Ampelpunkt der Stufe und fettem Namen
+    # ADR-0134 (#3710): Warnzeile mit Ampelpunkt der Stufe und fettem Namen
     # (statt "Warnstufe ROT" im Klartext-Block); Trip-Bausteine, Startschwelle.
     assert any(z.startswith("🔴 <b>Unwetter Gewitter</b>") for z in _warnzeilen(block_a)), (
         f"Roter Ort zeigt keine Warnzeile (roter Punkt, fetter Name): {text!r} "

@@ -246,7 +246,7 @@ def test_ac13_kein_kanal_erreichbar_wird_in_h_plus_1_regulaer_nachgeholt(kette):
     kette.telegram_aus = True
 
     lauf(uid, utc_zu(WIEN, tag, 7))
-    # ADR-0133 (#3710): Kopf + 2 Orte + Hinweis "unvollstaendig" -- alle scheitern.
+    # ADR-0134 (#3710): Kopf + 2 Orte + Hinweis "unvollstaendig" -- alle scheitern.
     assert kette.telegram_versuche == 4 and kette.telegramme() == [], kette.mit
     assert [m.get("preset_id") for m in nachhol_vermerke(uid)] == [pid], nachhol_vermerke(uid)
 
@@ -255,7 +255,7 @@ def test_ac13_kein_kanal_erreichbar_wird_in_h_plus_1_regulaer_nachgeholt(kette):
     lauf(uid, utc_zu(WIEN, tag, 9))
 
     tg = kette.telegramme()
-    # ADR-0133 (#3710): eine Zustellung = Kopf + je Ort (2) eine Nachricht.
+    # ADR-0134 (#3710): eine Zustellung = Kopf + je Ort (2) eine Nachricht.
     assert len(tg) == 3, f"Genau eine Zustellung: {kette.mit!r}"
     assert not any(NACHHOL_HINWEIS in (t["body"] or "") for t in tg), (
         "Um 08:00 liegt der Slot im Fenster und war per release offen — der "

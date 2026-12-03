@@ -195,7 +195,7 @@ class OrteMail:
     plain: str
     empfaenger: list
     #: #3155: Telegram-Text derselben Sendung (``None`` = kein Telegram
-    #: versendet, z. B. ``send_telegram`` aus). ADR-0133 (#3710): Normalstil =
+    #: versendet, z. B. ``send_telegram`` aus). ADR-0134 (#3710): Normalstil =
     #: Kopf + je Ort eine HTML-Nachricht, hier als EIN Klartext (Leerzeile
     #: zwischen den Nachrichten); wortgleich in ``telegram_nachrichten``.
     telegram: Optional[str] = None

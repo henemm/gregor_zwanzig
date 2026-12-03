@@ -308,7 +308,7 @@
    "art": "fachlich",
    "datum": "2026-12-03",
    "beleg": "#3710",
-   "notiz": "PO-Ja 2026-12-03 („go“): Orte-Telegram als Kopf + eine Nachricht je Ort, Symbol je Wertzeile (ADR-0133); Mail/SMS byte-gleich"
+   "notiz": "PO-Ja 2026-12-03 („go“): Orte-Telegram als Kopf + eine Nachricht je Ort, Symbol je Wertzeile (ADR-0134); Mail/SMS byte-gleich"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.en.html": {
    "sha256": "0068ffc5dccb6e6bf70921cd060105e6be315fc6b346a6adcac05d3f190904b4",
@@ -321,7 +321,7 @@
    "art": "fachlich",
    "datum": "2026-12-03",
    "beleg": "#3710",
-   "notiz": "PO-Ja 2026-12-03 („go“): Orte-Telegram als Kopf + eine Nachricht je Ort, Symbol je Wertzeile (ADR-0133); Mail/SMS byte-gleich"
+   "notiz": "PO-Ja 2026-12-03 („go“): Orte-Telegram als Kopf + eine Nachricht je Ort, Symbol je Wertzeile (ADR-0134); Mail/SMS byte-gleich"
   },
   "compare_briefing_aufbau/versand_kurzform.email_html.html": {
    "sha256": "b62d97b4d849fba77495df6e8065ba2bb7ea9a3a9048f72456cb0e972c2d371d",
@@ -382,7 +382,7 @@
    "art": "fachlich",
    "datum": "2026-12-03",
    "beleg": "#3710",
-   "notiz": "PO-Ja 2026-12-03 („go“): Orte-Telegram als Kopf + eine Nachricht je Ort, Symbol je Wertzeile (ADR-0133); Mail/SMS byte-gleich"
+   "notiz": "PO-Ja 2026-12-03 („go“): Orte-Telegram als Kopf + eine Nachricht je Ort, Symbol je Wertzeile (ADR-0134); Mail/SMS byte-gleich"
   },
   "email/arlberg-winter-morning-compact.en.txt": {
    "sha256": "a8d6fc661094ac9b59cc94421c7ae0a6a013620b72b9c8f418ffc92805e3ac1a",
@@ -1375,14 +1375,14 @@
    "art": "fachlich",
    "datum": "2026-12-03",
    "beleg": "#3710",
-   "notiz": "PO-Ja 2026-12-03 („go“): Orte-Telegram als Kopf + eine Nachricht je Ort, Symbol je Wertzeile (ADR-0133); Mail/SMS byte-gleich"
+   "notiz": "PO-Ja 2026-12-03 („go“): Orte-Telegram als Kopf + eine Nachricht je Ort, Symbol je Wertzeile (ADR-0134); Mail/SMS byte-gleich"
   },
   "scheduler_texte/texte.en.txt": {
    "sha256": "8093fd8e4ed3bbc96a47cade940689ea7c47c5d667e61b28764c336f580587ed",
    "art": "fachlich",
    "datum": "2026-12-03",
    "beleg": "#3710",
-   "notiz": "PO-Ja 2026-12-03 („go“): Orte-Telegram als Kopf + eine Nachricht je Ort, Symbol je Wertzeile (ADR-0133); Mail/SMS byte-gleich"
+   "notiz": "PO-Ja 2026-12-03 („go“): Orte-Telegram als Kopf + eine Nachricht je Ort, Symbol je Wertzeile (ADR-0134); Mail/SMS byte-gleich"
   },
   "sms/arlberg-winter-morning.txt": {
    "sha256": "e221ed4cd39d0727da72e7de636cbe251b502b3424d90e6b630b7c9b4cbbf06e",
@@ -2044,14 +2044,14 @@
    "art": "fachlich",
    "datum": "2026-12-03",
    "beleg": "#3710",
-   "notiz": "PO-Ja 2026-12-03 („go“): Orte-Telegram als Kopf + eine Nachricht je Ort, Symbol je Wertzeile (ADR-0133); Mail/SMS byte-gleich"
+   "notiz": "PO-Ja 2026-12-03 („go“): Orte-Telegram als Kopf + eine Nachricht je Ort, Symbol je Wertzeile (ADR-0134); Mail/SMS byte-gleich"
   },
   "vergleichs_mail/telegram_sms.en.txt": {
    "sha256": "ae2307c20610f48995c9358e3a7600a2b7d335fd022ace121711944284c3d426",
    "art": "fachlich",
    "datum": "2026-12-03",
    "beleg": "#3710",
-   "notiz": "PO-Ja 2026-12-03 („go“): Orte-Telegram als Kopf + eine Nachricht je Ort, Symbol je Wertzeile (ADR-0133); Mail/SMS byte-gleich"
+   "notiz": "PO-Ja 2026-12-03 („go“): Orte-Telegram als Kopf + eine Nachricht je Ort, Symbol je Wertzeile (ADR-0134); Mail/SMS byte-gleich"
   },
   "versand/betreffe.de.txt": {
    "sha256": "dc06446da85712dff0429fbfcd467aa3e6ecbd706de06ffdc8eac2d0230690c0",

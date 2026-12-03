@@ -214,7 +214,7 @@ def _kanaele(ergebnis) -> dict:
     )
     return {
         "html": html, "klartext": klartext,
-        # ADR-0133 (#3710): Nachrichtenliste, gelesen als Klartext.
+        # ADR-0134 (#3710): Nachrichtenliste, gelesen als Klartext.
         "telegram": orte_telegram_text(render_compare_telegram(
             ergebnis, enabled_metrics=["cloud_avg"], preset=PRESET_ALLGEMEIN)),
         "sms": render_compare_sms(ergebnis, enabled_metrics=["cloud_avg"]),

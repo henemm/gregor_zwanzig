@@ -1694,7 +1694,7 @@ class NotificationService:
         """Versendet ein Vergleichs-Briefing ueber die aufgeloesten Kanaele
         (Issue #1270, Scheibe S5).
 
-        ``telegram_text`` (ADR-0133, #3710): Nachrichtenliste in Versandfolge
+        ``telegram_text`` (ADR-0134, #3710): Nachrichtenliste in Versandfolge
         (Kopf, dann je Ort). ``telegram_html=False`` = Kurzform (eine Nachricht
         SMS-Text ohne ``parse_mode``). ``telegram_reply_markup``: Tastatur nur an
         der letzten Nachricht.
@@ -1814,7 +1814,7 @@ class NotificationService:
 
     def _send_compare_telegram(self, subject: str, nachrichten: list[str], html: bool,
                                reply_markup: Optional[dict]) -> bool:
-        """Orte-Briefing als Nachrichtenliste (ADR-0133, #3710), Muster
+        """Orte-Briefing als Nachrichtenliste (ADR-0134, #3710), Muster
         ``send_trip_report``: kein Abbruch der Serie bei einem Teilfehler, danach
         der Hinweis "Briefing unvollstaendig" (#1370); Tastatur nur an der
         letzten Nachricht. ``True`` = alle Nachrichten zugestellt."""

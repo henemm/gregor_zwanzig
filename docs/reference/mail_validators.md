@@ -738,7 +738,7 @@ python3 .claude/hooks/kanal_validator.py --kanal telegram --kontext vergleich --
   mit Exit 2. **Grenze:** `auto` erkennt die Hülle `{"preset": …, "orte": …}` nicht als Orte
   (das Kontextschema von #3572 schaut nur auf `location_ids`/`kind` der obersten Ebene); eine Hülle
   bitte mit `--kontext orte` (oder `vergleich`) prüfen.
-- **Zustellung = mehrere Nachrichten** (Normalstil, ADR-0133, `render_compare_telegram`, `parse_mode="HTML"`):
+- **Zustellung = mehrere Nachrichten** (Normalstil, ADR-0134, `render_compare_telegram`, `parse_mode="HTML"`):
   eine Kopf-Nachricht plus je Ort eine Nachricht in Abo-Folge. `--text-datei` trägt sie getrennt durch eine
   Zeile `---`; der Mitschrift-Modus nimmt alle Telegram-Einträge des Nutzers ab `--seit` in Zeitfolge.
   Kurzstil: eine Nachricht (Orte-SMS, `parse_mode=None`), der jüngste Eintrag bzw. der Text.

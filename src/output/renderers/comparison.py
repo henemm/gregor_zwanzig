@@ -774,7 +774,7 @@ def render_compare_telegram(
     vortag: dict | None = None,
     report_type: Optional[str] = None,
 ) -> list[str]:
-    """Orte-Briefing als Telegram-Nachrichtenliste (ADR-0133, Issue #3710):
+    """Orte-Briefing als Telegram-Nachrichtenliste (ADR-0134, Issue #3710):
     ``[Kopf, Ort_1, ..., Ort_n]`` in Abo-Reihenfolge, je Nachricht
     Telegram-HTML (``parse_mode="HTML"``). Kein Kuerzen ueber alle Orte mehr:
     jeder Ort ist eine eigene Nachricht ("Steckbrief", ~1300 Zeichen).

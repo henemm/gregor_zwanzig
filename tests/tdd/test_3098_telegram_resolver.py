@@ -484,7 +484,7 @@ def _orte_vorschau(p: dict, uid: str) -> str:
 
     from tests.helpers.orte_telegram_text import klartext
 
-    # ADR-0133 (#3710): Vorschau = HTML-Nachrichten mit Leerzeile; gelesen als Klartext.
+    # ADR-0134 (#3710): Vorschau = HTML-Nachrichten mit Leerzeile; gelesen als Klartext.
     return klartext(ComparePreviewService().render_all_channels(
         p["id"], user_id=uid, target_date=TARGET_DATE)["telegram"])
 

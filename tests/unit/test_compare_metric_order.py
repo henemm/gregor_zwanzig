@@ -148,7 +148,7 @@ def _sms_labels(msg: str) -> list[str]:
 
 
 def _telegram_labels(msg: list[str]) -> list[str]:
-    """Kurz-Labels der sichtbaren Metrik-Zellen des ERSTEN Ortes (ADR-0133,
+    """Kurz-Labels der sichtbaren Metrik-Zellen des ERSTEN Ortes (ADR-0134,
     #3710: Ort-Nachricht, je Zeile ein Wert)."""
     from tests.helpers.compare_order import telegram_zellen
 

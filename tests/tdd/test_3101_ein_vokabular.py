@@ -326,7 +326,7 @@ def _senden(mit, dc: dict) -> dict:
         sendungen = mit.sendungen(kanal)
         assert len(sendungen) == 1, f"Vorbedingung: genau eine {kanal}-Sendung, {mit!r}"
         aus[kanal] = sendungen[0]["body"]
-    # ADR-0133 (#3710): Orte-Telegram = Kopf + je Ort eine HTML-Nachricht; das
+    # ADR-0134 (#3710): Orte-Telegram = Kopf + je Ort eine HTML-Nachricht; das
     # Orakel haelt sie wortgleich, mit Leerzeile verbunden (wie die Vorschau).
     tg = mit.sendungen("telegram")
     assert len(tg) == 1 + len(p["location_ids"]), f"Vorbedingung: Kopf + je Ort, {mit!r}"

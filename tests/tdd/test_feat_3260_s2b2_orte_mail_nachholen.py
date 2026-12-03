@@ -88,7 +88,7 @@ def test_ac1_teilerfolg_im_zeitplan_hinterlaesst_mail_only_vermerk_und_raeumt_vo
 
     _lauf(uid, 7)
 
-    # ADR-0133 (#3710): Kopf + je Ort (2) eine Nachricht, alle an DIESEN Nutzer.
+    # ADR-0134 (#3710): Kopf + je Ort (2) eine Nachricht, alle an DIESEN Nutzer.
     assert aus.mit.empfaenger("telegram") == [f"chat-{uid}"] * 3, _kurz(aus.mit)
     vermerke = _vermerke(uid, pid)
     assert len(vermerke) == 1, f"Genau ein Mail-only-Vermerk erwartet (AC-1): {vermerke!r}"
@@ -256,7 +256,7 @@ def test_ac8_voller_vermerk_gewinnt_gegen_mail_only_im_selben_zieltag(aus):
     _lauf(uid, 10)
 
     # Premium-SMS stellt in diesem Aufbau (Lauf-Zeit 2026-07) nicht zu; Mail/Telegram/SMS genuegen.
-    # ADR-0133 (#3710): einmal Telegram = Kopf + je Ort (2) eine Nachricht.
+    # ADR-0134 (#3710): einmal Telegram = Kopf + je Ort (2) eine Nachricht.
     for kanal, anzahl in (("email", 1), ("telegram", 3), ("sms", 1)):
         assert len(aus.mit.sendungen(kanal)) == anzahl, f"{kanal} nicht genau einmal: {_kurz(aus.mit)}"
     assert _vermerke(uid, pid) == [], _vermerke(uid, pid)

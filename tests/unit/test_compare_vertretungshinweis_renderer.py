@@ -101,7 +101,7 @@ def _text_mail(result, **kw) -> str:
 
 
 def _telegram(result, **kw) -> str:
-    """Orte-Telegram (ADR-0133, #3710: Kopf + je Ort eine Nachricht) als
+    """Orte-Telegram (ADR-0134, #3710: Kopf + je Ort eine Nachricht) als
     Klartext, jede Zeile einer Ort-Nachricht mit ihrem Ortsnamen gelesen
     ("Seefeld: <Hinweis>") -- die Zugehoerigkeit zum Ort ergibt sich aus der
     Nachricht, in der die Zeile steht (Mail: vorangestellter Ortsname)."""

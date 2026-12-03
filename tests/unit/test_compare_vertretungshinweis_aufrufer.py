@@ -89,7 +89,7 @@ def _hinweiszeile() -> str:
 
 
 def _telegram_hinweis_nur_bei_seefeld(nachrichten: list[str]) -> None:
-    """Orte-Telegram (ADR-0133): Vertretungshinweis in der Seefeld-Nachricht,
+    """Orte-Telegram (ADR-0134): Vertretungshinweis in der Seefeld-Nachricht,
     nicht in der Innsbruck-Nachricht."""
     from output.renderers.fallback_notice import build_fallback_lines
     from tests.helpers.orte_telegram_text import ort_nachricht
@@ -147,7 +147,7 @@ def test_briefing_versand_mail_und_telegram_tragen_hinweis(provider):
     assert len(mails) == 1 and len(telegramme) == 1
     assert zeile in _html.unescape(mails[0]["html"]), "HTML-Teil der Briefing-Mail"
     assert zeile in mails[0]["text"], "Klartext-Teil der Briefing-Mail"
-    # ADR-0133 (#3710): der Hinweis steht in der Nachricht SEINES Ortes
+    # ADR-0134 (#3710): der Hinweis steht in der Nachricht SEINES Ortes
     # (aufklappbar, ohne vorangestellten Ortsnamen), nicht in der des anderen.
     _telegram_hinweis_nur_bei_seefeld(telegramme[0])
     for ausgabe in (_html.unescape(mails[0]["html"]), mails[0]["text"]):

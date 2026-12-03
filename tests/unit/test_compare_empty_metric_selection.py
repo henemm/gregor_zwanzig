@@ -249,7 +249,7 @@ class TestMailWirkungAC1AC9:
                 f"Klartext darf bei Leerauswahl keine Wettergroessen-Zeile '{label}' zeigen"
             )
 
-        # ADR-0133 (#3710): Nachrichtenliste; die Ort-Nachrichten tragen nur
+        # ADR-0134 (#3710): Nachrichtenliste; die Ort-Nachrichten tragen nur
         # Name und "keine Werte", keine Wertzeile.
         nachrichten = render_compare_telegram(
             result, enabled_metrics=options.enabled_metrics_by_channel["telegram"])

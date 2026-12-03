@@ -330,7 +330,7 @@ def test_ac2_kein_kanal_erreichbar_im_zeitplan_hinterlaesst_denselben_vermerk(au
 
     _lauf(uid, _utc(D, 7))
 
-    # ADR-0133 (#3710): Kopf + 2 Orte (Fixture "basis") + Hinweis "unvollstaendig".
+    # ADR-0134 (#3710): Kopf + 2 Orte (Fixture "basis") + Hinweis "unvollstaendig".
     assert aus.versuche["telegram"] == 4, "Vorbedingung: Telegram-Ausgang betreten"
     assert aus.mit.kanaele == [], f"Vorbedingung: nichts zugestellt: {aus.mit!r}"
     assert _schluessel(uid) == {(pid, "morning", D.isoformat(), 7)}, (
@@ -452,7 +452,7 @@ def test_ac3_handversand_und_befehl_hinterlassen_bei_keiner_fehlerform_einen_ver
             all_locations_cache=alle_orte(uid2), target_date=D, tage_ab_ortstag=0,
             on_demand=True,
         )
-    # ADR-0133 (#3710): Kopf + 2 Orte (Fixture "basis") + Hinweis "unvollstaendig".
+    # ADR-0134 (#3710): Kopf + 2 Orte (Fixture "basis") + Hinweis "unvollstaendig".
     assert aus.versuche["telegram"] == 4, "Vorbedingung: Telegram-Ausgang betreten"
     assert _ablage(uid2) == [], f"AC-3: On-Demand ohne Zustellung ohne Vermerk: {_ablage(uid2)!r}"
 
@@ -591,7 +591,7 @@ def test_ac5_vermerk_wird_spaeter_am_zieltag_mit_hinweis_in_mail_und_telegram_na
     erster_ort = min(ort_stellen)
     assert treffer.start() < erster_ort, "AC-5: der HTML-Hinweis steht nicht vor dem Inhalt"
     telegram = aus.mit.sendungen("telegram")
-    # ADR-0133 (#3710): Kopf + je Ort eine Nachricht; der Hinweis steht nur im Kopf.
+    # ADR-0134 (#3710): Kopf + je Ort eine Nachricht; der Hinweis steht nur im Kopf.
     assert len(telegram) == 3, f"AC-5: Kopf + 2 Ort-Nachrichten erwartet: {aus.mit!r}"
     assert _HINWEIS_RE.match(telegram[0]["body"] or ""), (
         f"AC-5: Telegram beginnt nicht mit dem Hinweis: {telegram[0]['body'][:200]!r}"

@@ -86,7 +86,7 @@ def _ueberlauf_ergebnis() -> ComparisonResult:
 
 
 def test_f002_telegram_hinweis_je_ort_und_kein_ort_faellt_weg():
-    """ADR-0133 (#3710) loest die Kuerzung ueber alle Orte ab: auch bei 160
+    """ADR-0134 (#3710) loest die Kuerzung ueber alle Orte ab: auch bei 160
     Orten kommt JEDER Ort als eigene Nachricht im Limit an (keine Kuerzung,
     kein "+N weitere Orte"), und der Vertretungshinweis steht in der
     Nachricht des betroffenen Ortes -- vollstaendig, bei keinem anderen."""

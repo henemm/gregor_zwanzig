@@ -1,4 +1,4 @@
-"""Lese-Helfer fuer das Orte-Telegram im Format ADR-0133 (#3710).
+"""Lese-Helfer fuer das Orte-Telegram im Format ADR-0134 (#3710).
 
 Das Orte-Briefing geht als Nachrichtenliste ``[Kopf, Ort_1, ..., Ort_n]`` in
 Telegram-HTML hinaus (Steckbrief je Ort, ein Wert je Zeile, Rest im

@@ -27,7 +27,7 @@ def _orte_ausblick(lang: str, ort: str = "Lienz") -> str:
             build_result(mit_fehlerort=False), enabled_metrics=KANAL_METRIKEN[:5],
             preset_name=PRESET_NAME, lang=lang, outlook_enabled=True, preset=_preset(),
         )
-    # ADR-0133 (#3710): je Ort eine Nachricht, Ausblick als Klartext gelesen.
+    # ADR-0134 (#3710): je Ort eine Nachricht, Ausblick als Klartext gelesen.
     block = ortsbloecke(orte_telegram_text(text))[ort]
     kopf = next(i for i, z in enumerate(block) if "outlook" in z or "Ausblick" in z)
     return " ".join(block[kopf + 1:])
@@ -35,14 +35,14 @@ def _orte_ausblick(lang: str, ort: str = "Lienz") -> str:
 
 def test_ac1_orte_telegram_en_ausblick_gewitter_englisch():
     ausblick = _orte_ausblick("en")
-    # ADR-0133 (#3710): Stunde im Orte-Telegram als " · 13:00" statt "@13".
+    # ADR-0134 (#3710): Stunde im Orte-Telegram als " · 13:00" statt "@13".
     assert "⚡medium · 13:00 · CAPE, Lightning density" in ausblick, ausblick
     assert "mittel" not in ausblick and "Blitzdichte" not in ausblick, ausblick
 
 
 def test_ac3_orte_telegram_de_ausblick_unveraendert():
     ausblick = _orte_ausblick("de")
-    # ADR-0133 (#3710): Stunde im Orte-Telegram als " · 13 Uhr" statt "@13".
+    # ADR-0134 (#3710): Stunde im Orte-Telegram als " · 13 Uhr" statt "@13".
     assert "⚡mittel · 13 Uhr · CAPE, Blitzdichte" in ausblick, ausblick
     assert "medium" not in ausblick and "Lightning" not in ausblick, ausblick
 

@@ -241,7 +241,7 @@ def bestimme_exit(codes: list[int]) -> int:
 def _pruefe_telegram(eintraege, uid, seit, *, ordner, konfig_pfad, validator_runner, lang,
                      stil, kind="route", orte_pfad=None) -> int:
     """Telegram: alle Bubbles des Nutzers ab Ausloesezeit (Kurzstil: der juengste Text).
-    Orte (#3574, seit #3710 / ADR-0133): Kopf + je Ort eine Nachricht -- ebenfalls alle
+    Orte (#3574, seit #3710 / ADR-0134): Kopf + je Ort eine Nachricht -- ebenfalls alle
     Eintraege ab Ausloesezeit (eine Zustellung); Validator mit ``--kontext orte`` und
     den Ortsnamen (``--orte``)."""
     texte = [str(e.get("text") or "") for e in eigene_eintraege(eintraege, TELEGRAM, uid, seit)]

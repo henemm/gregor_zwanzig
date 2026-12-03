@@ -2,7 +2,7 @@
 """Pruefung des Telegram-Briefings eines Orte-Abos gegen ein Soll (#3574, S4; #3710).
 
 Gegenstueck zu ``_telegram_pruefung`` (Trip, #3573) fuer ``render_compare_telegram``.
-Format seit #3710 / ADR-0133: eine Nachrichtenliste ``[Kopf, Ort_1, ..., Ort_n]`` in
+Format seit #3710 / ADR-0134: eine Nachrichtenliste ``[Kopf, Ort_1, ..., Ort_n]`` in
 Telegram-HTML (``parse_mode="HTML"``). Soll kommt allein aus dem ROHEN gespeicherten
 Preset (``display_config.placements.rows``, Spalte ``telegram``, ``formats.telegram``)
 und dem statischen Register unten, nie aus einem Produkt-Resolver (Spiegel-Test-
@@ -581,7 +581,7 @@ def _pruefe_ortsnachricht(nachricht: str, soll: dict, lang: str,
 def _ortsmenge(namen: list[str], soll: dict) -> list[str]:
     """Je Ort des Abos genau eine Nachricht, in Abo-Folge."""
     if not namen:
-        return ["Keine Ortsnachricht ('📍 Name'): je Ort eine Nachricht erwartet (ADR-0133)"]
+        return ["Keine Ortsnachricht ('📍 Name'): je Ort eine Nachricht erwartet (ADR-0134)"]
     fehler: list[str] = []
     doppelt = sorted({n for n in namen if namen.count(n) > 1})
     if doppelt:
@@ -616,7 +616,7 @@ def _vergleich_wort(nachrichten: list[str], namen: list[str]) -> list[str]:
         m = _VERGLEICH.search(text)
         if m:
             fehler.append(f"Nachricht {i}: Wort '{m.group(0)}' im Orte-Briefing (kein "
-                          "'Vergleich'/'comparison', ADR-0133)")
+                          "'Vergleich'/'comparison', ADR-0134)")
     return fehler
 
 

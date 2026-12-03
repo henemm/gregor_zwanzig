@@ -160,7 +160,7 @@ def test_dispatch_delivers_a_different_metric_set_per_channel(env, tmp_path):
 
     for channel, delivered in sent.items():
         assert len(delivered) == 1, f"{channel}: eine Zustellung erwartet, waren {len(delivered)}"
-        # ADR-0133 (#3710): Telegram = Nachrichtenliste (Kopf + je Ort), als Klartext.
+        # ADR-0134 (#3710): Telegram = Nachrichtenliste (Kopf + je Ort), als Klartext.
         text = orte_telegram_text(delivered[0]) if channel == "telegram" else delivered[0]
         _assert_channel(channel, text, "Versandpfad send_one_compare_preset")
 

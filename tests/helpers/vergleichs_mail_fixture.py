@@ -135,7 +135,7 @@ def render_kanaele(lang=None, result=None) -> list[str]:
     result = result or build_result()
     leer = ComparisonResult(locations=[], time_window=(9, 16), target_date=result.target_date,
                             created_at=result.created_at)
-    # ADR-0133 (#3710): Telegram = Kopf + je Ort eine HTML-Nachricht; je Abschnitt
+    # ADR-0134 (#3710): Telegram = Kopf + je Ort eine HTML-Nachricht; je Abschnitt
     # die Nachrichten wortgleich, mit Leerzeile verbunden (wie die Kanalvorschau).
     return [
         "\n\n".join(render_compare_telegram(

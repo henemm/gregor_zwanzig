@@ -180,7 +180,7 @@ def telegram_zellen(nachricht: "list[str] | str") -> list[str]:
     Orte-Telegram, in Render-Reihenfolge (ganze Zelle, nicht nur das Label —
     mehrwortige Labels wie "Temp max" wuerden sonst abgeschnitten).
 
-    ADR-0133 (#3710): ``nachricht`` ist die Nachrichtenliste (Kopf + je Ort)
+    ADR-0134 (#3710): ``nachricht`` ist die Nachrichtenliste (Kopf + je Ort)
     oder die Vorschau (Nachrichten mit Leerzeile verbunden); je Zeile ein Wert."""
     from tests.helpers.orte_telegram_text import (
         klartext, orte_telegram_text, ortsbloecke, werte_gruppen,

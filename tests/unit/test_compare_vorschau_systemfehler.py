@@ -141,7 +141,7 @@ def _vorschau(dienst, preset_id: str, user_id: str) -> dict:
 
 
 def _blockzeile(telegram: str, ortsname: str) -> str:
-    """Die erste Inhaltszeile der Ort-Nachricht (ADR-0133, #3710: Vorschau =
+    """Die erste Inhaltszeile der Ort-Nachricht (ADR-0134, #3710: Vorschau =
     Kopf + je Ort eine Nachricht, als Klartext gelesen; Name ``📍 Ort`` als
     eigene Zeile, danach die Fehlermeldung oder der erste Wert)."""
     zeilen = klartext(telegram).splitlines()

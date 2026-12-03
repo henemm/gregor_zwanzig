@@ -90,7 +90,7 @@ def trip_telegram_kopf(bubbles: list[str]) -> Optional[str]:
 
 def orte_telegram_koepfe(text: Optional[str]) -> list[str]:
     """Ausblick-Koepfe im Orte-Telegram (Kopfzeile je Ort im aufklappbaren
-    Block, danach Tageszeilen der ``<pre>``-Tabelle; ADR-0133, als Klartext
+    Block, danach Tageszeilen der ``<pre>``-Tabelle; ADR-0134, als Klartext
     gelesen) -- namensunabhaengig; [] = kein Ausblick."""
     if not text:
         return []

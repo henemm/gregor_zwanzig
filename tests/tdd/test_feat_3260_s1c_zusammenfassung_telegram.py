@@ -198,7 +198,7 @@ _TG_ZELLE = re.compile(r"^(Temp max|Windrichtung|Wind|Böen) (.+)$")
 
 def _tg_zellen(tg: str) -> dict[str, dict[str, str]]:
     """Telegram-Klartext -> {Ort: {Beschriftung: Wert}} (sichtbare Werte der
-    Ort-Nachricht, ADR-0133: je Zeile ein Wert, Ampelpunkt entfernt)."""
+    Ort-Nachricht, ADR-0134: je Zeile ein Wert, Ampelpunkt entfernt)."""
     from tests.helpers.orte_telegram_text import ortsbloecke, werte_gruppen
 
     aus: dict[str, dict[str, str]] = {}
@@ -218,7 +218,7 @@ def test_ac17_radtour_telegram_windrichtung_ohne_stunden_marke(mit_windrichtung)
     assert set(zellen) == set(ORTSNAMEN), tg
     for ort, z in zellen.items():
         assert z.get("Windrichtung") == "SW", f"{ort}: {z} -- {tg}"
-        # ADR-0133 (#3710): Stunden-Marke `` · 16 Uhr`` statt ``@16``.
+        # ADR-0134 (#3710): Stunden-Marke `` · 16 Uhr`` statt ``@16``.
         assert re.search(r" · \d{1,2} Uhr$", z["Wind"]), f"{ort}: Wind ohne Marke {z}"
         assert re.search(r" · \d{1,2} Uhr$", z["Böen"]), f"{ort}: Böen ohne Marke {z}"
 

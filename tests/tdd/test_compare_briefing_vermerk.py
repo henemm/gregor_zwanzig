@@ -478,7 +478,7 @@ def test_ac13_kein_kanal_erreichbar_ergibt_mit_nachhol_vermerk_kein_doppel(kette
 
     lauf(uid, utc_zu(WIEN, tag, H))
 
-    # ADR-0133 (#3710): Kopf + 2 Orte + Hinweis "unvollstaendig" (alle scheitern).
+    # ADR-0134 (#3710): Kopf + 2 Orte + Hinweis "unvollstaendig" (alle scheitern).
     assert kette.telegram_versuche == 4, "Vorbedingung: Telegram-Ausgang betreten"
     assert kette.telegramme() == [], kette.mit
     assert abgeschlossene_vermerke(uid) == set(), (
@@ -493,7 +493,7 @@ def test_ac13_kein_kanal_erreichbar_ergibt_mit_nachhol_vermerk_kein_doppel(kette
     lauf(uid, utc_zu(WIEN, tag, H, 45))
 
     tg = kette.telegramme()
-    # ADR-0133 (#3710): EINE Zustellung = Kopf + je Ort (2) eine Nachricht.
+    # ADR-0134 (#3710): EINE Zustellung = Kopf + je Ort (2) eine Nachricht.
     assert len(tg) == 3, f"Genau eine Zustellung aus regulaerem Lauf und Nachholer: {kette.mit!r}"
     assert not any(NACHHOL_HINWEIS in (t["body"] or "") for t in tg), (
         "Der regulaere Lauf muss senden (Slot war per release offen), nicht der "

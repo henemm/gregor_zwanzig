@@ -99,7 +99,7 @@ def _result(order: list[tuple[str, str]]) -> ComparisonResult:
 # ---------------------------------------------------------------------------
 
 def _telegram_orte(result) -> str:
-    """Nur die Ort-Nachrichten des Orte-Telegrams in Versandfolge (ADR-0133,
+    """Nur die Ort-Nachrichten des Orte-Telegrams in Versandfolge (ADR-0134,
     #3710: Kopf + je Ort eine Nachricht) -- die Kopfzeile "N Orte: ..." zaehlt
     nicht, die Reihenfolge der Nachrichten selbst wird geprueft."""
     return "\n\n".join(render_compare_telegram(result)[1:])

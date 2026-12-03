@@ -129,7 +129,7 @@ def _lauf(mit, vorlage: dict, tier: str = "premium", *, optins: bool = True,
 
 def _text(snap: Kanalmitschrift, kanal: str) -> str:
     if kanal == "telegram":
-        # ADR-0133 (#3710): Normalstil = Kopf + je Ort eine HTML-Nachricht,
+        # ADR-0134 (#3710): Normalstil = Kopf + je Ort eine HTML-Nachricht,
         # gelesen als EIN Klartext (Nachrichten mit Leerzeile verbunden).
         from tests.helpers.orte_telegram_text import orte_telegram_text
 
@@ -142,13 +142,13 @@ def _text(snap: Kanalmitschrift, kanal: str) -> str:
 
 def _telegram_roh(snap: Kanalmitschrift) -> str:
     """Gesendete Telegram-Nachrichten wortgleich (HTML), mit Leerzeile verbunden
-    -- dieselbe Form wie die Kanalvorschau (ADR-0133 AC-13)."""
+    -- dieselbe Form wie die Kanalvorschau (ADR-0134 AC-13)."""
     return "\n\n".join(x["body"] for x in snap.sendungen("telegram"))
 
 
 def _telegram_an(lauf: "Lauf") -> None:
     """Alle Telegram-Nachrichten gingen an DIESEN Nutzer: Normalstil Kopf + je
-    Ort eine Nachricht (ADR-0133), Kurzform genau eine."""
+    Ort eine Nachricht (ADR-0134), Kurzform genau eine."""
     tg = lauf.snap.sendungen("telegram")
     assert set(lauf.snap.empfaenger("telegram")) == {f"chat-{lauf.uid}"}, lauf.snap
     normal = any(x["parse_mode"] == "HTML" for x in tg)
@@ -328,7 +328,7 @@ def test_reihenfolge_der_kanal_liste_bestimmt_zellen_und_kappung(mit):
         for ort in ORTSNAMEN:
             assert ist[ort] == zellen, f"Telegram/{ort}: alle Groessen der Kanal-Liste in Listenfolge"
         assert hinweis is None, "kein Kappungshinweis mehr (AC-24)"
-        # ADR-0133 (#3710): je Ort sieben Werte sichtbar, der Rest unter "Weitere Werte".
+        # ADR-0134 (#3710): je Ort sieben Werte sichtbar, der Rest unter "Weitere Werte".
         from tests.helpers.orte_telegram_text import ortsbloecke, werte_gruppen
 
         bloecke = ortsbloecke(tg)

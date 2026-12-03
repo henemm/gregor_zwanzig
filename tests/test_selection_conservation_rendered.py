@@ -112,7 +112,7 @@ def _soll_sms(gewaehlt: list[str]) -> list[str]:
 
 
 def _telegram_ortsbloecke(nachrichten: list[str]) -> dict[str, list[str]]:
-    """{Ort: Zeilen seiner Nachricht} (ADR-0133, #3710: Kopf + je Ort eine
+    """{Ort: Zeilen seiner Nachricht} (ADR-0134, #3710: Kopf + je Ort eine
     HTML-Nachricht, als Klartext gelesen)."""
     from tests.helpers.orte_telegram_text import orte_telegram_text, ortsbloecke
 
@@ -120,7 +120,7 @@ def _telegram_ortsbloecke(nachrichten: list[str]) -> dict[str, list[str]]:
 
 
 def _ohne_wert_zahl(zeilen: list[str]) -> int:
-    """Gewaehlte Groessen ohne Wert an einem Ort (ADR-0133): namentlich in
+    """Gewaehlte Groessen ohne Wert an einem Ort (ADR-0134): namentlich in
     "ohne Wert: a, b" plus unmappbare Auswahl im Zaehler "+N gewaehlte ..."."""
     benannt = sum(len(z.removeprefix("ohne Wert: ").split(", "))
                   for z in zeilen if z.startswith("ohne Wert: "))
@@ -210,7 +210,7 @@ def test_ac6_telegram_zaehlt_wertlose_groesse_und_unmappbaren_schluessel():
     bloecke = _telegram_ortsbloecke(text)
     assert set(bloecke) == set(ORTE)
     for ort, zeilen in bloecke.items():
-        # ADR-0133: die Groesse ohne Wert steht namentlich ("ohne Wert: ..."),
+        # ADR-0134: die Groesse ohne Wert steht namentlich ("ohne Wert: ..."),
         # der unmappbare Schluessel im Zaehler -- zusammen 2.
         assert _ohne_wert_zahl(zeilen) == 2, (
             f"{ort}: die Groesse ohne Wert UND der unmappbare Schluessel muessen "
@@ -237,7 +237,7 @@ def test_ac8_telegram_mengenerhalt_je_ort():
     from tests.helpers.orte_telegram_text import werte_gruppen
 
     for ort, zeilen in _telegram_ortsbloecke(text).items():
-        # ADR-0133: je Zeile ein Wert (sichtbar + aufklappbar "Weitere Werte").
+        # ADR-0134: je Zeile ein Wert (sichtbar + aufklappbar "Weitere Werte").
         zellen = [c for g in werte_gruppen(zeilen) for c in g]
         ohne_wert = _ohne_wert_zahl(zeilen)
         platz = sum(int(n) for n in re.findall(r"\+(\d+) weitere", " ".join(zeilen)))
@@ -251,7 +251,7 @@ def test_ac9_kurzform_telegram_traegt_den_sms_text_mit_zaehler(tmp_path, monkeyp
     """Kurzform = ``_telegram_text = _sms_text`` -- im Versand gemessen (siehe AC-13).
     #3172 (ADR-0125): die unmappbare Auswahl erzeugt in der SMS kein Zeichen."""
     text, kanaele = _versand_mit_unmappbarem(tmp_path, monkeypatch, stil="kurzform")
-    # ADR-0133 (#3710): Kurzform = EINE Nachricht mit dem SMS-Text.
+    # ADR-0134 (#3710): Kurzform = EINE Nachricht mit dem SMS-Text.
     assert kanaele["telegram"] == [kanaele["sms"]], "Kurzform muss den SMS-Text senden"
     erster = _sms_orte(kanaele["telegram"][0])[0]
     assert _fragezaehler(erster) is None and _token(erster), erster
@@ -508,7 +508,7 @@ def test_ac18_wirkort_mail_und_telegram_versand_gleich_vorschau(tmp_path, monkey
     mit = aufzeichner_installieren(monkeypatch)
     uid, preset_id = _versand_mit_unmappbarem(tmp_path, monkeypatch, ohne_senken=True)
     mail = mit.sendungen("email")[0]
-    # ADR-0133 (#3710): Kopf + je Ort eine Nachricht -- alle gelesen.
+    # ADR-0134 (#3710): Kopf + je Ort eine Nachricht -- alle gelesen.
     telegram = "\n\n".join(x["body"] for x in mit.sendungen("telegram"))
     assert _zahlen(_HINWEIS_VERGLEICH, mail["body"]) == [1], "HTML-Versand ohne Hinweis"
     assert _zahlen(_HINWEIS_VERGLEICH, mail["plain_text_body"]) == [1], "Klartext-Versand ohne Hinweis"

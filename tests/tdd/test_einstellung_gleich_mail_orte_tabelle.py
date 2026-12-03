@@ -113,7 +113,7 @@ def senden(mit, p: dict, *, slot: str = "morning", uid: str | None = None) -> di
 
 
 def telegram_text(mit, p: dict) -> str:
-    """Orte-Telegram einer Sendung (ADR-0133, #3710): Normalstil = Kopf + je Ort
+    """Orte-Telegram einer Sendung (ADR-0134, #3710): Normalstil = Kopf + je Ort
     eine HTML-Nachricht (als Klartext gelesen), Kurzform = EINE Nachricht."""
     sendungen = mit.sendungen("telegram")
     if any(s["parse_mode"] == "HTML" for s in sendungen):
@@ -138,7 +138,7 @@ KUERZEL = {"gust": "G", "temperature": "D", "wind": "W", "precipitation": "R",
 
 
 def tg_bloecke(tg: str) -> dict[str, list[str]]:
-    """Telegram-Klartext -> {Ort: Zeilen der Ort-Nachricht} (ADR-0133)."""
+    """Telegram-Klartext -> {Ort: Zeilen der Ort-Nachricht} (ADR-0134)."""
     return ortsbloecke(tg)
 
 
@@ -150,7 +150,7 @@ def tg_werte(block: list[str]) -> list[str]:
     """Zell-Kennungen der Telegram-Liste eines Ortes (ohne Ausblick), in Folge."""
     if _tg_kopf() in block:
         block = block[:block.index(_tg_kopf())]
-    # ADR-0133: je Zeile eine Zelle (Stunde `` · 14 Uhr`` dahinter).
+    # ADR-0134: je Zeile eine Zelle (Stunde `` · 14 Uhr`` dahinter).
     zellen = [z.split(" · ")[0] for z in block]
     aus = []
     for c in zellen:

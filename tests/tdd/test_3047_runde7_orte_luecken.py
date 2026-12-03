@@ -114,7 +114,7 @@ def zwei_nutzer(mit, p, *, lang: str = "de") -> list:
         mit.leeren()
         for k in ("telegram", "sms", "premium_sms", "email"):
             assert snap.sendungen(k), f"Vorbedingung: keine {k}-Sendung fuer {uid}"
-        # ADR-0133 (#3710): Kopf + je Ort eine Nachricht, alle an DIESEN Nutzer.
+        # ADR-0134 (#3710): Kopf + je Ort eine Nachricht, alle an DIESEN Nutzer.
         assert set(snap.empfaenger("telegram")) == {f"chat-{uid}"}
         # Kurzform (parse_mode None) bleibt EINE Nachricht mit dem SMS-Text.
         tg_sendungen = snap.sendungen("telegram")
@@ -127,7 +127,7 @@ def zwei_nutzer(mit, p, *, lang: str = "de") -> list:
 
 
 def text(snap, kanal: str) -> str:
-    """Gesendeter Text; Telegram-Normalstil (ADR-0133, #3710) = alle
+    """Gesendeter Text; Telegram-Normalstil (ADR-0134, #3710) = alle
     HTML-Nachrichten (Kopf + je Ort) als Klartext."""
     if kanal == "telegram":
         html = [s["body"] for s in snap.sendungen("telegram") if s["parse_mode"] == "HTML"]
@@ -137,7 +137,7 @@ def text(snap, kanal: str) -> str:
 
 
 def wertezeilen(tg: str, ort: str = "Innsbruck") -> list[list[str]]:
-    """Wertzellen eines Ortes im Telegram (ADR-0133): ``[sichtbare (erste
+    """Wertzellen eines Ortes im Telegram (ADR-0134): ``[sichtbare (erste
     sieben), aufklappbare weitere]`` -- je Zeile ein Wert."""
     return werte_gruppen(ortsbloecke(tg)[ort])
 
@@ -319,7 +319,7 @@ def test_bl3_einfach_folgt_ampel_grenzen(mit, ausblick):
     hoch = [_boeen_zelle(text(s, "telegram"))
             for _, s in zwei_nutzer(mit, _ampel_preset(100, 110, 120, ausblick=ausblick))]
     # Tageswert Boeen 19 km/h (Innsbruck): bei 5/10/15 rot -> Marke der
-    # Spitzenstunde (ADR-0133: `` · 14 Uhr`` statt ``@14``): 25 km/h um 12 UTC
+    # Spitzenstunde (ADR-0134: `` · 14 Uhr`` statt ``@14``): 25 km/h um 12 UTC
     # = 14 Uhr Ortszeit; bei 100/110/120 gruen -> keine Marke.
     for zelle in niedrig:
         assert zelle.endswith(" · 14 Uhr"), f"B-L3: Ampel-Grenzen ohne Wirkung: {zelle}"

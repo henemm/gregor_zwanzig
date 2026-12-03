@@ -430,7 +430,7 @@ def test_ac7_kurzstil_und_sms_identisch_in_beiden_sprachen():
     sms_de, tg_de = aufbau.compare_kanaltexte_rendern(kontext, lang="de")
     sms_en, tg_en = aufbau.compare_kanaltexte_rendern(kontext, lang="en")
 
-    # Kurzform = EINE Telegram-Nachricht mit dem SMS-Text (ADR-0133: Liste).
+    # Kurzform = EINE Telegram-Nachricht mit dem SMS-Text (ADR-0134: Liste).
     assert tg_de == [sms_de] and tg_en == [sms_en], (tg_de, tg_en)
     assert sms_de == sms_en, (sms_de, sms_en)
     assert re.match(r"O1 D\d+/\d+", sms_de), sms_de

@@ -1,4 +1,4 @@
-"""Telegram-HTML-Bausteine (ADR-0133, Issue #3710 Scheibe A).
+"""Telegram-HTML-Bausteine (ADR-0134, Issue #3710 Scheibe A).
 
 Kontextneutral (Orte heute, Trip/Alarm in den Folge-Scheiben #3712-#3714):
 eine Wertzeile je Wert, aufklappbarer Rest, Ausblick als ``<pre>``-Tabelle.

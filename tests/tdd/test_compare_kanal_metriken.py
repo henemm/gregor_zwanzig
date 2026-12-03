@@ -76,7 +76,7 @@ def _result(locations: list[LocationResult]) -> ComparisonResult:
 
 
 def _tg(*args, **kwargs) -> str:
-    """``render_compare_telegram`` als EIN Klartext (ADR-0133, #3710: Kopf + je
+    """``render_compare_telegram`` als EIN Klartext (ADR-0134, #3710: Kopf + je
     Ort eine HTML-Nachricht, gelesen wie der Nutzer sie sieht)."""
     return orte_telegram_text(render_compare_telegram(*args, **kwargs))
 
@@ -84,7 +84,7 @@ def _tg(*args, **kwargs) -> str:
 def _location_cells(text: str, name: str, zeile: int = 1) -> list[str]:
     """Zellen ("Label Wert"-Paare) des Ortes `name` im Telegram-Klartext.
 
-    ADR-0133 (#3710): Ort-Nachricht mit je einer Zelle pro Zeile; ``zeile=1``
+    ADR-0134 (#3710): Ort-Nachricht mit je einer Zelle pro Zeile; ``zeile=1``
     = die sichtbaren ersten Plaetze, ``zeile=2`` = die aufklappbaren "Weitere
     Werte" (Plaetze ab 8, #3047 Runde 7 AC-24). "keine Werte" = []."""
     bloecke = ortsbloecke(text)
@@ -201,7 +201,7 @@ def test_metric_without_value_frees_its_slot_and_is_counted_separately():
     zweite = _location_cells(text, name, zeile=2)
     visible = len(cells) + len(zweite)
     overflow_match = re.search(r"\+(\d+) weitere Wettergrößen", text)
-    # ADR-0133 (#3710): Groessen ohne Wert stehen namentlich in "ohne Wert: a, b".
+    # ADR-0134 (#3710): Groessen ohne Wert stehen namentlich in "ohne Wert: a, b".
     no_data_match = re.search(r"^ohne Wert: (.+)$", text, re.M)
     overflow = int(overflow_match.group(1)) if overflow_match else 0
     no_data = len(no_data_match.group(1).split(", ")) if no_data_match else 0
