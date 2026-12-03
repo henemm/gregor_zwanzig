@@ -91,3 +91,4 @@ in `docs/reference/api_contract.md`.
   (Konventions-Parität, eigene Klasse; Abschnitt „Verwandtes Modul" oben).
 - 2026-07-11: AC-3 präzisiert (Issue #990: Unterscheidung „keine Stage am Datum" vs. „Stage mit zu wenig Wegpunkten"), Implementation-Details um `_resolve_target_date`-Verhalten ergänzt
 - 2026-05-11: Initial sub-spec für Epic #140, Implementation Phase 6
+- 2026-11-30: Issue #3144 — die SMS-Vorschau holt wie der Versand amtliche Warnungen (Ausfall → `official_alerts_unavailable`, nie Entwarnung), Nachtwetter immer, berechnet `has_gap` und folgt dem Test-Ersatz (`allow_test_fallback` nur ohne ausdrücklichen Tag). `_build_report` bekommt dafür den Parameter `allow_test_fallback=False`.

@@ -1,0 +1,605 @@
+Using CPython 3.12.16
+Creating virtual environment at: .venv
+   Building gregor-zwanzig @ file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/stateless-snacking-shannon
+      Built gregor-zwanzig @ file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/stateless-snacking-shannon
+Installed 59 packages in 87ms
+FFFFFFFF................F...............F.....F...                       [100%]
+=================================== FAILURES ===================================
+_____________ test_ac1_vorschau_zeigt_amtliche_warnung_wie_versand _____________
+
+env = {'mitschrift': Kanalmitschrift({'email': [{'empfaenger': 'aufbau3128-nutzer-a@example.invalid', 'subject': '[Hoehenweg...data_root': PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-7178/data_root0')}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107e20a70>
+
+    def test_ac1_vorschau_zeigt_amtliche_warnung_wie_versand(env, monkeypatch):
+        """AC-1: Given eine amtliche Gewitterwarnung am Etappenort / When Versand und
+        SMS-Vorschau desselben Trips laufen / Then zeigt die Vorschau denselben
+        Warnblock (``!TS:...``) wie die zugestellte SMS."""
+        _warnungen_setzen(monkeypatch, alerts=[_gewitterwarnung()])
+        tid = _warn_trip(NUTZER_A, "t3144-warn", TRIP_NAME_A, ETAPPE_A)
+        gesendet = _versand(env, NUTZER_A, tid, "morning")["sms"]
+        assert "!TS:" in gesendet, f"Vorbedingung: Versand zeigt die Warnung: {gesendet!r}"
+>       assert _vorschau(NUTZER_A, tid, "morning", TAG) == gesendet
+E       AssertionError: assert 'E2 TF- W- G3... VS- SU- SD45' == 'E2 TF- W- G3... SD45 !TS:M@5'
+E         
+E         - E2 TF- W- G30@13 R- CT:SCT@13 VS- SU- SD45 !TS:M@5
+E         ?                                           --------
+E         + E2 TF- W- G30@13 R- CT:SCT@13 VS- SU- SD45
+
+tests/tdd/test_3144_sms_vorschau_paritaet.py:85: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-29T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-29T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_ test_ac2_ausfall_der_warnquelle_zeigt_hinweis_nie_entwarnung[quelle_ausgefallen] _
+
+env = {'mitschrift': Kanalmitschrift({'email': [{'empfaenger': 'aufbau3128-nutzer-a@example.invalid', 'subject': '[Hoehenweg...data_root': PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-7178/data_root1')}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10f0ab530>
+fall = 'quelle_ausgefallen'
+
+    @pytest.mark.parametrize("fall", ["quelle_ausgefallen", "abruf_wirft"])
+    def test_ac2_ausfall_der_warnquelle_zeigt_hinweis_nie_entwarnung(env, monkeypatch, fall):
+        """AC-2: Given die Warnquelle ist nicht abrufbar bzw. der Abruf scheitert /
+        When die SMS-Vorschau laeuft / Then steht dort derselbe Ausfall-Marker wie
+        in der zugestellten SMS und keine Entwarnung (#1348)."""
+        ausfall = dict(nicht_abrufbar=fall == "quelle_ausgefallen", wirft=fall == "abruf_wirft")
+        tid = _warn_trip(NUTZER_A, "t3144-ausfall", TRIP_NAME_A, ETAPPE_A)
+        _warnungen_setzen(monkeypatch, **ausfall)
+        gesendet = _versand(env, NUTZER_A, tid, "morning")["sms"]
+        _warnungen_setzen(monkeypatch)
+        ohne_ausfall = _versand(env, NUTZER_A, tid, "morning")["sms"]
+        assert gesendet != ohne_ausfall, "Vorbedingung: der Ausfall ist in der SMS sichtbar"
+        _warnungen_setzen(monkeypatch, **ausfall)
+>       assert _vorschau(NUTZER_A, tid, "morning", TAG) == gesendet
+E       AssertionError: assert 'E2 TF- W- G3... VS- SU- SD45' == 'E2 TF- W- G3...- SU- SD45 X?'
+E         
+E         - E2 TF- W- G30@13 R- CT:SCT@13 VS- SU- SD45 X?
+E         ?                                           ---
+E         + E2 TF- W- G30@13 R- CT:SCT@13 VS- SU- SD45
+
+tests/tdd/test_3144_sms_vorschau_paritaet.py:101: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-29T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-29T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-29T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+__ test_ac2_ausfall_der_warnquelle_zeigt_hinweis_nie_entwarnung[abruf_wirft] ___
+
+env = {'mitschrift': Kanalmitschrift({'email': [{'empfaenger': 'aufbau3128-nutzer-a@example.invalid', 'subject': '[Hoehenweg...data_root': PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-7178/data_root2')}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x111a82c60>
+fall = 'abruf_wirft'
+
+    @pytest.mark.parametrize("fall", ["quelle_ausgefallen", "abruf_wirft"])
+    def test_ac2_ausfall_der_warnquelle_zeigt_hinweis_nie_entwarnung(env, monkeypatch, fall):
+        """AC-2: Given die Warnquelle ist nicht abrufbar bzw. der Abruf scheitert /
+        When die SMS-Vorschau laeuft / Then steht dort derselbe Ausfall-Marker wie
+        in der zugestellten SMS und keine Entwarnung (#1348)."""
+        ausfall = dict(nicht_abrufbar=fall == "quelle_ausgefallen", wirft=fall == "abruf_wirft")
+        tid = _warn_trip(NUTZER_A, "t3144-ausfall", TRIP_NAME_A, ETAPPE_A)
+        _warnungen_setzen(monkeypatch, **ausfall)
+        gesendet = _versand(env, NUTZER_A, tid, "morning")["sms"]
+        _warnungen_setzen(monkeypatch)
+        ohne_ausfall = _versand(env, NUTZER_A, tid, "morning")["sms"]
+        assert gesendet != ohne_ausfall, "Vorbedingung: der Ausfall ist in der SMS sichtbar"
+        _warnungen_setzen(monkeypatch, **ausfall)
+>       assert _vorschau(NUTZER_A, tid, "morning", TAG) == gesendet
+E       AssertionError: assert 'E2 TF- W- G3... VS- SU- SD45' == 'E2 TF- W- G3...- SU- SD45 X?'
+E         
+E         - E2 TF- W- G30@13 R- CT:SCT@13 VS- SU- SD45 X?
+E         ?                                           ---
+E         + E2 TF- W- G30@13 R- CT:SCT@13 VS- SU- SD45
+
+tests/tdd/test_3144_sms_vorschau_paritaet.py:101: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-29T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_report_scheduler:trip_report_scheduler.py:2822 trip_report_scheduler: official_alerts nicht ladbar (Quelle nicht erreichbar)
+Traceback (most recent call last):
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/stateless-snacking-shannon/src/services/parallel_fetch.py", line 91, in _run_task
+    return ("ok", fn(item))
+                  ^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/stateless-snacking-shannon/src/services/trip_report_scheduler.py", line 2801, in _abruf
+    alerts, unavailable = get_official_alerts_with_status(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/stateless-snacking-shannon/tests/tdd/test_3144_sms_vorschau_paritaet.py", line 56, in _abruf
+    raise RuntimeError("Quelle nicht erreichbar")
+RuntimeError: Quelle nicht erreichbar
+WARNING  trip_report_scheduler:trip_report_scheduler.py:2822 trip_report_scheduler: official_alerts nicht ladbar (Quelle nicht erreichbar)
+Traceback (most recent call last):
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/stateless-snacking-shannon/src/services/parallel_fetch.py", line 91, in _run_task
+    return ("ok", fn(item))
+                  ^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/stateless-snacking-shannon/src/services/trip_report_scheduler.py", line 2801, in _abruf
+    alerts, unavailable = get_official_alerts_with_status(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/stateless-snacking-shannon/tests/tdd/test_3144_sms_vorschau_paritaet.py", line 56, in _abruf
+    raise RuntimeError("Quelle nicht erreichbar")
+RuntimeError: Quelle nicht erreichbar
+WARNING  trip_report_scheduler:trip_report_scheduler.py:2822 trip_report_scheduler: official_alerts nicht ladbar (Quelle nicht erreichbar)
+Traceback (most recent call last):
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/stateless-snacking-shannon/src/services/parallel_fetch.py", line 91, in _run_task
+    return ("ok", fn(item))
+                  ^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/stateless-snacking-shannon/src/services/trip_report_scheduler.py", line 2801, in _abruf
+    alerts, unavailable = get_official_alerts_with_status(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/stateless-snacking-shannon/tests/tdd/test_3144_sms_vorschau_paritaet.py", line 56, in _abruf
+    raise RuntimeError("Quelle nicht erreichbar")
+RuntimeError: Quelle nicht erreichbar
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-29T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-29T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_______________ test_ac3_vorschau_zeigt_datenluecke_wie_versand ________________
+
+env = {'mitschrift': Kanalmitschrift({'email': [{'empfaenger': 'aufbau3128-nutzer-a@example.invalid', 'subject': '[Hoehenweg...data_root': PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-7178/data_root3')}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10deac590>
+tmp_path = PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-7178/test_ac3_vorschau_zeigt_datenl0')
+
+    def test_ac3_vorschau_zeigt_datenluecke_wie_versand(env, monkeypatch, tmp_path):
+        """AC-3: Given ein Teilausfall (Wetter fuer ein Segment fehlt) im Tagesfenster /
+        When Versand und SMS-Vorschau laufen / Then tragen beide dieselben
+        ``?``-Token (has_gap wird wie im Versand berechnet)."""
+        _wetter_setzen(monkeypatch, _fixtures_abwandeln(tmp_path / "fx", ohne=("stubai.json",)))
+        _warnungen_setzen(monkeypatch)
+        gesendet = _versand(env, NUTZER_A, TRIP_A, "evening")["sms"]
+        assert "?" in gesendet, f"Vorbedingung: der Versand zeigt Luecken-Token: {gesendet!r}"
+>       assert _vorschau(NUTZER_A, TRIP_A, "evening", MORGEN) == gesendet
+E       AssertionError: assert 'E3 N2 TF- W-...- VS- SU- SD5' == 'E3 N2 TF? W?...? VS? SU? SD5'
+E         
+E         - E3 N2 TF? W? G? R? CT? VS? SU? SD5
+E         ?         ^  ^  ^  ^   ^   ^   ^
+E         + E3 N2 TF- W- G- R- CT- VS- SU- SD5
+E         ?         ^  ^  ^  ^   ^   ^   ^
+
+tests/tdd/test_3144_sms_vorschau_paritaet.py:112: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+ERROR    trip_report_scheduler:trip_report_scheduler.py:188 Weather fetch failed for segment 2 after 1 attempt(s): [fixture] Fixture file not found: /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-7178/test_ac3_vorschau_zeigt_datenl0/fx/stubai.json
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+ERROR    trip_report_scheduler:trip_report_scheduler.py:188 Weather fetch failed for segment 2 after 1 attempt(s): [fixture] Fixture file not found: /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-7178/test_ac3_vorschau_zeigt_datenl0/fx/stubai.json
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+ERROR    trip_report_scheduler:trip_report_scheduler.py:188 Weather fetch failed for segment 2 after 1 attempt(s): [fixture] Fixture file not found: /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-7178/test_ac3_vorschau_zeigt_datenl0/fx/stubai.json
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+ERROR    trip_report_scheduler:trip_report_scheduler.py:188 Weather fetch failed for segment 2 after 1 attempt(s): [fixture] Fixture file not found: /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-7178/test_ac3_vorschau_zeigt_datenl0/fx/stubai.json
+WARNING  trip_report_scheduler:trip_report_scheduler.py:3168 Stage T3 (2026-10-31): kein Ausblick — Abruf nicht abgeschlossen (deadline)
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+ERROR    trip_report_scheduler:trip_report_scheduler.py:188 Weather fetch failed for segment 2 after 1 attempt(s): [fixture] Fixture file not found: /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-7178/test_ac3_vorschau_zeigt_datenl0/fx/stubai.json
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+ERROR    trip_report_scheduler:trip_report_scheduler.py:188 Weather fetch failed for segment 2 after 1 attempt(s): [fixture] Fixture file not found: /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-7178/test_ac3_vorschau_zeigt_datenl0/fx/stubai.json
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_ test_ac7_nachtwetter_schliesst_luecke_im_zielsegment_in_vorschau_wie_versand _
+
+env = {'mitschrift': Kanalmitschrift({'email': [{'empfaenger': 'aufbau3128-nutzer-a@example.invalid', 'subject': '[Hoehenweg...data_root': PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-7178/data_root4')}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10deac800>
+tmp_path = PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-7178/test_ac7_nachtwetter_schliesst0')
+
+    def test_ac7_nachtwetter_schliesst_luecke_im_zielsegment_in_vorschau_wie_versand(
+            env, monkeypatch, tmp_path):
+        """AC-7: Given der Zielort-Reihe fehlen Stunden (Zielsegment-Abruf scheitert), das geholte Nachtwetter am Ziel ist
+        aber vollstaendig / When Versand und SMS-Vorschau laufen / Then berechnen beide
+        ``has_gap`` MIT dem Nachtwetter: keine ``?``-Token, SMS byte-gleich. (Ohne
+        das Nachtwetter in der Berechnung truege die Vorschau faelschlich ``?``.)"""
+        import services.notification_service as ns
+    
+        _wetter_setzen(monkeypatch, _zielsegment_luecke_fixtures(tmp_path / "fx"))
+        _warnungen_setzen(monkeypatch)
+        gesehen: list = []
+        original = ns.compute_has_gap
+    
+        def _zaehlend(segments, night_weather, *args, **kwargs):
+            gesehen.append(night_weather is not None)
+            return original(segments, night_weather, *args, **kwargs)
+    
+        monkeypatch.setattr(ns, "compute_has_gap", _zaehlend)
+        gesendet = _versand(env, NUTZER_A, TRIP_A, "evening")["sms"]
+        assert gesehen == [True], f"Vorbedingung: Nachtwetter liegt vor: {gesehen}"
+        assert "?" not in gesendet, f"Vorbedingung: Nacht schliesst die Luecke: {gesendet!r}"
+        gesehen.clear()
+        assert _vorschau(NUTZER_A, TRIP_A, "evening", MORGEN) == gesendet
+>       assert gesehen == [True], f"Vorschau berechnet has_gap ohne Nachtwetter: {gesehen}"
+E       AssertionError: Vorschau berechnet has_gap ohne Nachtwetter: []
+E       assert [] == [True]
+E         
+E         Right contains one more item: True
+E         Use -v to get more diff
+
+tests/tdd/test_3144_sms_vorschau_paritaet.py:153: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+ERROR    trip_report_scheduler:trip_report_scheduler.py:188 Weather fetch failed for segment Ziel after 1 attempt(s): Cannot compute metrics from empty timeseries
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+ERROR    trip_report_scheduler:trip_report_scheduler.py:188 Weather fetch failed for segment Ziel after 1 attempt(s): Cannot compute metrics from empty timeseries
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_report_scheduler:trip_report_scheduler.py:3168 Stage T3 (2026-10-31): kein Ausblick — Abruf nicht abgeschlossen (deadline)
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+ERROR    trip_report_scheduler:trip_report_scheduler.py:188 Weather fetch failed for segment Ziel after 1 attempt(s): Cannot compute metrics from empty timeseries
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+ERROR    trip_report_scheduler:trip_report_scheduler.py:188 Weather fetch failed for segment Ziel after 1 attempt(s): Cannot compute metrics from empty timeseries
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_____________ test_ac4_vorschau_holt_nachtwetter_auch_ohne_bedarf ______________
+
+env = {'mitschrift': Kanalmitschrift({'email': [{'empfaenger': 'aufbau3128-nutzer-a@example.invalid', 'subject': '[Hoehenweg...data_root': PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-7178/data_root5')}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x111b08e00>
+
+    def test_ac4_vorschau_holt_nachtwetter_auch_ohne_bedarf(env, monkeypatch):
+        """AC-4: Given ein Trip ohne Nacht-Anzeige (``night_weather_needed`` False) /
+        When die SMS-Vorschau laeuft / Then holt sie das Nachtwetter wie der Versand
+        (fuer den Nutzer der Anfrage) und die SMS ist byte-gleich zur zugestellten."""
+        _warnungen_setzen(monkeypatch)
+        trip_id = "t3144-ohne-nacht"
+        _trip_anlegen(NUTZER_A, trip_id, TRIP_NAME_A, ETAPPE_A,
+                      display_config=_ohne_nacht_display_config(trip_id))
+        gesendet = _versand(env, NUTZER_A, trip_id, "morning")["sms"]
+        env["beob"].leeren()
+        assert _vorschau(NUTZER_A, trip_id, "morning", TAG) == gesendet
+>       assert env["beob"].nacht_nutzer == [NUTZER_A], (
+            f"Vorschau holt das Nachtwetter nicht wie der Versand: {env['beob'].nacht_nutzer}"
+        )
+E       AssertionError: Vorschau holt das Nachtwetter nicht wie der Versand: []
+E       assert [] == ['aufbau3128-nutzer-a']
+E         
+E         Right contains one more item: 'aufbau3128-nutzer-a'
+E         Use -v to get more diff
+
+tests/tdd/test_3144_sms_vorschau_paritaet.py:167: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-29T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-29T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+_____________ test_ac5_vorschau_folgt_dem_test_ersatz_des_versands _____________
+
+env = {'mitschrift': Kanalmitschrift({'email': [{'empfaenger': 'aufbau3128-nutzer-a@example.invalid', 'subject': '[TEST] [Ho...data_root': PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-7178/data_root6')}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x111b34f20>
+
+    def test_ac5_vorschau_folgt_dem_test_ersatz_des_versands(env, monkeypatch):
+        """AC-5: Given ein Trip, dessen Etappe in der Vergangenheit liegt, und ein
+        Test-Versand mit Etappen-Ersatz (#768) / When die SMS-Vorschau ohne
+        ausdruecklichen Tag laeuft / Then zeigt sie dieselbe SMS wie der Test-Versand
+        (Wetter-Abruf auf heute geklemmt statt Fehler ``vorschau_wetter_fehlt``)."""
+        from services.trip_report_scheduler import TripReportSchedulerService
+    
+        _warnungen_setzen(monkeypatch)
+        _alter_trip(NUTZER_A, "t3144-alt", TRIP_NAME_A)
+        mit = env["mitschrift"]
+        mit.leeren()
+        ausgang = TripReportSchedulerService(user_id=NUTZER_A)._send_trip_report_outcome(
+            _trip(NUTZER_A, "t3144-alt"), "morning", allow_test_fallback=True,
+        )
+        assert ausgang in ("sent", "no_channels"), f"Vorbedingung: Test-Versand: {ausgang!r}"
+        gesendet = "\n".join(s["body"] for s in mit.sendungen("sms"))
+        assert gesendet, "Vorbedingung: Test-Versand hat eine SMS zugestellt"
+>       assert _vorschau(NUTZER_A, "t3144-alt", "morning") == gesendet
+E       AssertionError: assert 'E1 TF- W- G- R- CT- VS- SU-' == 'E1 TF- W- G3... VS- SU- SD45'
+E         
+E         - E1 TF- W- G30@12 R- CT:SCT@12 VS- SU- SD45
+E         + E1 TF- W- G- R- CT- VS- SU-
+
+tests/tdd/test_3144_sms_vorschau_paritaet.py:210: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-19T17:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-19T17:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+ERROR    trip_report_scheduler:trip_report_scheduler.py:188 Weather fetch failed for segment 1 after 1 attempt(s): Cannot compute metrics from empty timeseries
+ERROR    trip_report_scheduler:trip_report_scheduler.py:188 Weather fetch failed for segment Ziel after 1 attempt(s): Cannot compute metrics from empty timeseries
+ERROR    trip_report_scheduler:trip_report_scheduler.py:188 Weather fetch failed for segment 2 after 1 attempt(s): Cannot compute metrics from empty timeseries
+WARNING  services.segment_weather:segment_weather.py:661 Failed to fetch night weather: Cannot compute metrics from empty timeseries
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_______ test_ac6_zwei_nutzer_je_eigene_vorschau_und_eigene_nachtabfrage ________
+
+env = {'mitschrift': Kanalmitschrift({'email': [{'empfaenger': 'aufbau3128-nutzer-b@example.invalid', 'subject': '[Westweg S...data_root': PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-7178/data_root7')}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x111b35d00>
+
+    def test_ac6_zwei_nutzer_je_eigene_vorschau_und_eigene_nachtabfrage(env, monkeypatch):
+        """AC-6: Given zwei Nutzer mit je eigenem Trip / When beide ihre SMS-Vorschau
+        abrufen / Then entspricht jede der eigenen zugestellten SMS, das Nachtwetter
+        wird je fuer den Nutzer der Anfrage geholt (nie ``default``, nie der andere)
+        und der fremde Trip ist nicht abrufbar."""
+        _warnungen_setzen(monkeypatch, alerts=[_gewitterwarnung()])
+        tid_a = _warn_trip(NUTZER_A, "t3144-zwei-a", TRIP_NAME_A, ETAPPE_A)
+        tid_b = _warn_trip(NUTZER_B, "t3144-zwei-b", TRIP_NAME_B, ETAPPE_B)
+        gesendet_a = _versand(env, NUTZER_A, tid_a, "morning")["sms"]
+        gesendet_b = _versand(env, NUTZER_B, tid_b, "morning")["sms"]
+        assert "!TS:" in gesendet_a and "!TS:" in gesendet_b
+        env["beob"].leeren()
+>       assert _vorschau(NUTZER_A, tid_a, "morning", TAG) == gesendet_a
+E       AssertionError: assert 'E2 TF- W- G3... VS- SU- SD45' == 'E2 TF- W- G3... SD45 !TS:M@5'
+E         
+E         - E2 TF- W- G30@13 R- CT:SCT@13 VS- SU- SD45 !TS:M@5
+E         ?                                           --------
+E         + E2 TF- W- G30@13 R- CT:SCT@13 VS- SU- SD45
+
+tests/tdd/test_3144_sms_vorschau_paritaet.py:225: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-29T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-29T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-29T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+____________ test_ac8_vorschau_holt_nacht_und_warnungen_wie_versand ____________
+
+env = {'mitschrift': Kanalmitschrift({}), 'beob': <tdd.test_trip_briefing_aufbau._Beobachtung object at 0x10f664920>, 'data_root': PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-7178/data_root24')}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10f645e50>
+
+    def test_ac8_vorschau_holt_nacht_und_warnungen_wie_versand(env, monkeypatch):
+        """AC-8 (seit #3144): Given ein Trip mit eingeschalteten amtlichen Warnungen,
+        aber ohne Nacht-Bedarf (``night_weather_needed`` False) / When die SMS-
+        Vorschau laeuft / Then holt sie wie der Versand Nachtwetter UND amtliche
+        Warnungen und rendert mit dem berechneten ``has_gap``; die SMS ist
+        byte-gleich zur Vorschau-Golden (ohne Luecke, ohne Warnung ist der Text
+        gleich)."""
+        import services.official_alerts as oa
+        from services.segment_weather import night_weather_needed
+    
+        beob = env["beob"]
+    
+        def _warnungen(*a, **k):
+            beob.warnungen += 1
+            return [], False
+    
+        monkeypatch.setattr(oa, "get_official_alerts_with_status", _warnungen)
+        _trip_anlegen(NUTZER_A, TRIP_A_OHNE_NACHT, TRIP_NAME_A, ETAPPE_A, official_alerts=True,
+                      display_config=_ohne_nacht_display_config(TRIP_A_OHNE_NACHT))
+        trip = _trip(NUTZER_A, TRIP_A_OHNE_NACHT)
+        assert night_weather_needed(trip.display_config) is False, "Vorbedingung: Gate aus"
+    
+        betreff, sms = _vorschau_sms(NUTZER_A, TRIP_A_OHNE_NACHT, "morning")
+>       assert beob.nacht_nutzer == [NUTZER_A], "AC-8: Vorschau holt Nachtwetter nicht"
+E       AssertionError: AC-8: Vorschau holt Nachtwetter nicht
+E       assert [] == ['aufbau3128-nutzer-a']
+E         
+E         Right contains one more item: 'aufbau3128-nutzer-a'
+E         Use -v to get more diff
+
+tests/tdd/test_trip_briefing_aufbau.py:766: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-29T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-30T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-31T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+_________ test_ac5_alt_name_fetch_main_and_night_delegiert_an_baustein _________
+
+env = {'mitschrift': Kanalmitschrift({}), 'beob': <tests.tdd.test_trip_briefing_aufbau._Beobachtung object at 0x111b26cf0>, 'data_root': PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-7178/data_root40')}
+
+    def test_ac5_alt_name_fetch_main_and_night_delegiert_an_baustein(env):
+        """AC-5: Given ein Trip ohne Nachtbedarf und ein Scheduler mit Wetter /
+        When der Alt-Name ``PreviewService._fetch_main_and_night`` gerufen wird /
+        Then liefert er dasselbe wie ``_vorschau_haupt_und_nacht`` (Nachtwetter seit
+        #3144 immer, wie im Versand); bei leerem Wetter den Fehlercode
+        ``vorschau_wetter_fehlt``.
+    
+        Faengt: Alt-Name entfernt (AttributeError) oder anders verdrahtet."""
+        from services import trip_briefing_aufbau as aufbau
+        from services.preview_service import PreviewService
+        from services.segment_weather import night_weather_needed
+        from tests.tdd.test_trip_briefing_aufbau import (
+            TRIP_A_OHNE_NACHT,
+            _ohne_nacht_display_config,
+        )
+    
+        _trip_anlegen(NUTZER_A, TRIP_A_OHNE_NACHT, TRIP_NAME_A, ETAPPE_A,
+                      display_config=_ohne_nacht_display_config(TRIP_A_OHNE_NACHT))
+        trip = _trip(NUTZER_A, TRIP_A_OHNE_NACHT)
+        assert not night_weather_needed(trip.display_config), "Vorbedingung: kein Nachtbedarf"
+    
+        from services.trip_report_scheduler import TripReportSchedulerService
+    
+        echt = TripReportSchedulerService(user_id=NUTZER_A)
+        segmente = aufbau.trip_segmente_bauen(echt, trip, TAG, persist=False)
+        wetter = aufbau.trip_wetter_laden(echt, segmente)
+        alt = _StubScheduler(wetter)
+        neu = _StubScheduler(wetter)
+    
+        ergebnis_alt = PreviewService._fetch_main_and_night(
+            alt, segmente, trip, TAG, None, NUTZER_A,
+        )
+        ergebnis_neu = aufbau._vorschau_haupt_und_nacht(
+            neu, segmente, trip, TAG, None, NUTZER_A,
+        )
+        assert ergebnis_alt == ergebnis_neu
+>       assert ergebnis_alt[0] == wetter and ergebnis_alt[1] is not None, "Nachtwetter immer (#3144)"
+E       AssertionError: Nachtwetter immer (#3144)
+E       assert ([SegmentWeath...ilable=False)] == [SegmentWeath...ilable=False)]
+E         
+E         Use -v to get more diff and None is not None)
+
+tests/tdd/test_trip_briefing_aufbau_luecken.py:661: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  trip_segments:trip_segments.py:391 Ziel-Segment: Ankunft 2026-10-29T18:51:00+00:00 laesst bis zum Tagesfenster-Ende (bis einschliesslich 19:00 Ortszeit) weniger als eine Stunde — minimales Fenster von 1 h wird verwendet
+____________ test_preview_fetches_night_even_when_neither_selected _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x111c5d910>
+
+    def test_preview_fetches_night_even_when_neither_selected(monkeypatch):
+        """Zielzustand #3144 (loest die Gegenprobe zu AC-8 ab): auch ohne einen der
+        Gruende, die Nachtdaten anzeigen, holt die Vorschau sie genau einmal --
+        wie der Versand (#1313); die Luecken-Erkennung (has_gap) braucht sie.
+    
+        Frueher (bis #3128): Nachtwetter nur bei ``night_weather_needed``.
+    
+        #1651 hat die Liste dieser Gruende um die Gewitter-Metrik erweitert: ab
+        dieser Scheibe speisen Nachtdaten auch den Nacht-Zusatz des
+        Vorschau-Satzes ("nachts starkes Gewitter ab HH:MM"), und ohne sie
+        divergierte die Vorschau vom Versand (AC-11). Der Test schaltet sie
+        deshalb mit ab -- er bewacht weiterhin, dass kein PAUSCHALER Zusatz-Abruf
+        fuer jeden Trip entsteht, jetzt gegen den vollstaendigen Bedingungssatz.
+        """
+        import services.segment_weather as sw
+    
+        calls: list[int] = []
+        real_fetch = sw.fetch_night_weather
+    
+        def _recording_fetch(seg, provider=None, *, user_id=None):
+            calls.append(1)
+            return real_fetch(seg, provider=provider, user_id=user_id)
+    
+        monkeypatch.setattr(sw, "fetch_night_weather", _recording_fetch)
+    
+        target = date.today()
+        trip = _demo_trip_single_stage(target, show_night_block=False)
+        # Issue #1660 Scheibe A: "wind_chill_night" ist ein eigener, per Default
+        # aktivierter Katalogeintrag (analog "temperature_night") -- fuer die
+        # "keiner der Gruende"-Gegenprobe muss auch sie abgewaehlt sein.
+        trip.display_config.metrics = [
+            dataclasses.replace(mc, enabled=False)
+            if mc.metric_id in ("temperature_night", "thunder", "wind_chill_night")
+            else mc
+            for mc in trip.display_config.metrics
+        ]
+    
+        PreviewService()._build_report(
+            trip, target, "evening", now_utc=datetime.now(timezone.utc), demo=True,
+        )
+    
+>       assert calls == [1], (
+            "Die Vorschau muss Nachtdaten wie der Versand genau einmal holen, "
+            "auch wenn keine Nacht-Anzeige gewaehlt ist (#3144)."
+        )
+E       AssertionError: Die Vorschau muss Nachtdaten wie der Versand genau einmal holen, auch wenn keine Nacht-Anzeige gewaehlt ist (#3144).
+E       assert [] == [1]
+E         
+E         Right contains one more item: 1
+E         Use -v to get more diff
+
+tests/unit/test_preview_night_block.py:317: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/stateless-snacking-shannon/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/stateless-snacking-shannon/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_3144_sms_vorschau_paritaet.py::test_ac1_vorschau_zeigt_amtliche_warnung_wie_versand
+FAILED tests/tdd/test_3144_sms_vorschau_paritaet.py::test_ac2_ausfall_der_warnquelle_zeigt_hinweis_nie_entwarnung[quelle_ausgefallen]
+FAILED tests/tdd/test_3144_sms_vorschau_paritaet.py::test_ac2_ausfall_der_warnquelle_zeigt_hinweis_nie_entwarnung[abruf_wirft]
+FAILED tests/tdd/test_3144_sms_vorschau_paritaet.py::test_ac3_vorschau_zeigt_datenluecke_wie_versand
+FAILED tests/tdd/test_3144_sms_vorschau_paritaet.py::test_ac7_nachtwetter_schliesst_luecke_im_zielsegment_in_vorschau_wie_versand
+FAILED tests/tdd/test_3144_sms_vorschau_paritaet.py::test_ac4_vorschau_holt_nachtwetter_auch_ohne_bedarf
+FAILED tests/tdd/test_3144_sms_vorschau_paritaet.py::test_ac5_vorschau_folgt_dem_test_ersatz_des_versands
+FAILED tests/tdd/test_3144_sms_vorschau_paritaet.py::test_ac6_zwei_nutzer_je_eigene_vorschau_und_eigene_nachtabfrage
+FAILED tests/tdd/test_trip_briefing_aufbau.py::test_ac8_vorschau_holt_nacht_und_warnungen_wie_versand
+FAILED tests/tdd/test_trip_briefing_aufbau_luecken.py::test_ac5_alt_name_fetch_main_and_night_delegiert_an_baustein
+FAILED tests/unit/test_preview_night_block.py::test_preview_fetches_night_even_when_neither_selected

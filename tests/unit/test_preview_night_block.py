@@ -273,10 +273,12 @@ def test_preview_night_fetch_follows_night_metric_selection(monkeypatch):
     )
 
 
-def test_preview_skips_night_fetch_when_neither_selected(monkeypatch):
-    """Gegenprobe zu AC-8: ist KEINER der Gruende gegeben, die Nachtdaten
-    noetig machen -> die Vorschau beschafft keine (kein unnoetiger
-    Provider-Aufruf).
+def test_preview_fetches_night_even_when_neither_selected(monkeypatch):
+    """Zielzustand #3144 (loest die Gegenprobe zu AC-8 ab): auch ohne einen der
+    Gruende, die Nachtdaten anzeigen, holt die Vorschau sie genau einmal --
+    wie der Versand (#1313); die Luecken-Erkennung (has_gap) braucht sie.
+
+    Frueher (bis #3128): Nachtwetter nur bei ``night_weather_needed``.
 
     #1651 hat die Liste dieser Gruende um die Gewitter-Metrik erweitert: ab
     dieser Scheibe speisen Nachtdaten auch den Nacht-Zusatz des
@@ -312,8 +314,7 @@ def test_preview_skips_night_fetch_when_neither_selected(monkeypatch):
         trip, target, "evening", now_utc=datetime.now(timezone.utc), demo=True,
     )
 
-    assert calls == [], (
-        "Die Vorschau beschafft Nachtdaten, obwohl weder Nacht-Tabelle noch "
-        "Nacht-Tiefsttemperatur (gemessen/gefuehlt) noch Gewitter-Metrik "
-        "gewaehlt sind."
+    assert calls == [1], (
+        "Die Vorschau muss Nachtdaten wie der Versand genau einmal holen, "
+        "auch wenn keine Nacht-Anzeige gewaehlt ist (#3144)."
     )
