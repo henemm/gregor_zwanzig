@@ -1,0 +1,96 @@
+{
+  "verified_commit": "21daf3a306a1791d33bb700395aded4762a3b92e",
+  "findings": [
+    {
+      "ac": "STAGING",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Staging per auto-deploy auf 21daf3a30 gebracht; /api/health commit=21daf3a, ROOT 200, HEALTH 200",
+      "workflow": "fix-3720-ruhezeit-null"
+    },
+    {
+      "ac": "MAIL-DE-EN",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "staging_mail_pruefen.py --typ beide Exit 0 (de, Wegwerf-Nutzer u-64aa221b angelegt+geloescht) und --typ beide --lang en Exit 0 (Nutzer en): Trip-Briefing und Orts-Vergleich je Validator Exit 0",
+      "workflow": "fix-3720-ruhezeit-null"
+    },
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "radar-alert mail",
+      "evidence": "Echt zugestellte Radar-Mail Trip ohne alert_cooldown_minutes ([GATE3720 Trip leer], Sendeweg send_gate_test_mails aus Staging-Checkout): DE 'hoechstens einmal in 2 Stunden', EN 'at most once in 2 hours'; radar_alert_mail_validator --konfig --kontext trip Exit 0 (de, en +en@)",
+      "workflow": "fix-3720-ruhezeit-null"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "radar-alert mail",
+      "evidence": "Ortsvergleich mit alert_cooldown_minutes=null: Versand ok (main Exit 0), Mails 1 Ort und 2 Orte DE 'hoechstens einmal in 2 Stunden', EN 'at most once in 2 hours'; Validator --kontext vergleich Exit 0 je Mail und Sprache",
+      "workflow": "fix-3720-ruhezeit-null"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "radar-alert mail",
+      "evidence": "Trip und Vergleich mit Ruhezeit 30: DE 'hoechstens einmal in 30 Minuten', EN 'at most once in 30 minutes'; zusaetzlich Standard-Fixtures 90 (Trip: '90 Minuten'/'90 minutes') und 120 (Vergleich: '2 Stunden'/'2 hours'); alle Validator-Laeufe Exit 0",
+      "workflow": "fix-3720-ruhezeit-null"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "radar-alert mail",
+      "evidence": "Trip und Vergleich mit Ruhezeit 0, DE und EN: kein Cooldown-Satz in der Mail, kein '0 Stunden/Minuten'; Validator --konfig (Soll kein Satz) Exit 0 fuer alle 6 Mails",
+      "workflow": "fix-3720-ruhezeit-null"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "PUT /api/trips/{id}, PUT /api/compare/presets/{id}",
+      "evidence": "Staging-Go-API mit Wegwerf-Nutzer u-ec85175d: Trip und Ortsvergleich PUT alert_cooldown_minutes=14 -> 400 alert_cooldown_zu_klein (nichts gespeichert), 15 -> 200 (gespeichert 15), 0 -> 400 alert_cooldown_zu_klein (bleibt 15), 30 -> 200, null -> 200 (Feld leer); Nutzer und Objekte danach geloescht",
+      "workflow": "fix-3720-ruhezeit-null"
+    },
+    {
+      "ac": "AC-8",
+      "status": "PASS",
+      "url": "radar-alert mail",
+      "evidence": "radar_alert_mail_validator --konfig gegen echt zugestellte Staging-Mails: leer -> Soll 120 (2 Stunden) Exit 0, 0 -> Soll kein Satz Exit 0, 30/90/120 Exit 0; Trip und Vergleich, DE und EN (24 Laeufe, alle Exit 0)",
+      "workflow": "fix-3720-ruhezeit-null"
+    }
+  ],
+  "verified_at": "2026-12-03T08:23:21.000540+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging auf 21daf3a; Mailpfade DE/EN gruen; Radar-Mails leer/0/30/90/120 Trip+Vergleich DE/EN mit --konfig Exit 0; API-Grenze 14->400, 15->200 fuer Trip und Vergleich",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "fix-3720-ruhezeit-null": {
+      "verdict": "VERIFIED: Staging auf 21daf3a; Mailpfade DE/EN gruen; Radar-Mails leer/0/30/90/120 Trip+Vergleich DE/EN mit --konfig Exit 0; API-Grenze 14->400, 15->200 fuer Trip und Vergleich",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-03T08:23:21.000540+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
