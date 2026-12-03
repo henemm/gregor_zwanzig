@@ -52,6 +52,12 @@ Hook-Mutationen nicht gelaufen (F007 LOW, Schreibsperre fuer Pfade unter .claude
 Lauf `adversary-tests-run5.txt`: 834 passed, 0 failed (3710-Trio, test_3574, Register-Drift, test_compare_channel_layouts_3039(+fixloop), Einstellung-Auslieferung-Kette, test_2799_s7b1c_orte, Golden-Tests, test_golden_freigabe, test_adr_index_drift, Placements-Tests).
 **Implementierer:** (nicht anwesend)
 
+### Runde 6
+**Adversary:** Anlass: Rebase auf main brachte #3342 (Orte Vortag-Vergleich, Mail ausfuehrlich + Telegram); Konflikte in comparison.py, compare_briefing_aufbau.py, report_config_resolver.py aufgeloest. Vortag-Zeile steht in jeder Ort-Nachricht unter den sichtbaren Wertzeilen, vor dem aufklappbaren Block, nie im Kopf (src/output/renderers/comparison.py:876, :888); `report_type` laeuft Resolver (src/services/report_config_resolver.py:318) -> Aufbau (src/services/compare_briefing_aufbau.py:273) -> Renderer (src/output/renderers/comparison.py:823). Test-Anpassung test_orte_vortag_vergleich_3342.py (Diff a3e2a5de1..fbfbf41bf gelesen) verschaerft AC-10 (genau 1x je Ort, nie im Kopf), F003 unveraendert.
+Mutationen (Sicherung scratchpad/mut6, cp + cmp identisch): M1 Zeile weg, M4 in Kopf, M5 Slot fest evening, M6 Kopf-report_type gekappt, M7 vortag=None je Ort, M8 report_type=None im Aufbau, M9 vortag={} im Aufbau, M10 Resolver-Feld weg, M11 Schalter ignoriert -> alle rot. M12 aequivalent (narrow.py:400). M2 (unescaped), M3 (Position), M13 (Vorschau-Default) nicht rot -> F-R6-1..3 LOW.
+Lauf `adversary-tests-run6.txt`: 76 passed, 0 failed. Entwickler-Lauf nach Rebase `test-rebase-3342-output.txt`: 2647 passed, 0 failed (99 benannte Dateien).
+**Implementierer:** (nicht anwesend)
+
 ## Herkunft der Vorbedingungen
 
 Fixtures, Fake-Telegram-Server und Mitschrift stammen aus dem RED-Commit ca3e1270b; Goldens neu vom Implementierer erzeugt (Diff gelesen: nur Telegram-Texte). Einzige spiegelnde Quelle: _plain_metric_cell fuer AC-6 (F003).
@@ -234,15 +240,63 @@ Confirmation:
   Evidence: Symbol-Strip entfernt -> test_placements_tabelle_endpoint, test_3373, test_3101 rot (M7).
   Status: CONFIRMED
 
+Finding:
+  ID: F-R6-1
+  Severity: LOW
+  Category: edge_case
+  Code reference: src/output/renderers/comparison.py:876
+  Description: Position der Vortag-Zeile (unter Wertzeilen, vor aufklappbarem Block) von keinem Test bewacht (M3 gruen).
+  Spec requirement: #3342 AC-10 verlangt nur "in jedem Ortsblock"; Position ohne AC.
+  Conflict: keine Spec-Verletzung, Testluecke.
+  Remediation: Positionspruefung in test_ac10_telegram_zeile_je_ort.
+
+Finding:
+  ID: F-R6-2
+  Severity: LOW
+  Category: security
+  Code reference: src/output/renderers/comparison.py:888
+  Description: esc() der Vortag-Zeile ungeprueft (M2 gruen); Zeile enthaelt heute nur feste Labels und Zahlen.
+  Spec requirement: Telegram-HTML-Konvention.
+  Conflict: reine Vorsorge, heute nicht wirksam.
+  Remediation: Test mit '&' im Label oder akzeptieren.
+
+Finding:
+  ID: F-R6-3
+  Severity: LOW
+  Category: edge_case
+  Code reference: src/services/compare_briefing_aufbau.py:273
+  Description: Vorschau-Default report_type "morning" ohne Test (M13 gruen); konsistent mit Versand am Ortstag (scheduler_dispatch_service.py:262) und #3342 AC-8.
+  Spec requirement: #2983 Vorschau == Versand.
+  Conflict: keine Verletzung.
+  Remediation: Test fuer compare_kanaltexte_rendern mit report_type=None.
+
+Confirmation:
+  AC: Runde 6 #3342 AC-10 je Ort, nie im Kopf
+  Code reference: src/output/renderers/comparison.py:876
+  Evidence: M1, M4, M7, M9, M11 rot.
+  Status: CONFIRMED
+
+Confirmation:
+  AC: Runde 6 #3342 F003 Slot-Folge
+  Code reference: src/services/report_config_resolver.py:318
+  Evidence: M5, M8, M10 rot (test_f003).
+  Status: CONFIRMED
+
+Confirmation:
+  AC: Runde 6 #3342 AC-1/AC-11 Schalter aus, Kurzform byte-gleich
+  Code reference: src/services/compare_briefing_aufbau.py:94
+  Evidence: M11 rot; test_ac11_sms_premium_und_kurzform_byte_gleich gruen (Kurzform-Zweig compare_briefing_aufbau.py:262).
+  Status: CONFIRMED
+
 ## Verdict
 
-VERIFIED: F001, F002, F003 durch Tests geschlossen und per Mutation (R07, N16, D1, D2) bewiesen; F004 LOW Hinweis ohne Handlungsbedarf. Runde 4: Konfliktaufloesung comparison.py (Rebase #2799 S7b1c) geprueft. Runde 5: F005 (AC-3 Symbol, HIGH) behoben und per 10 Mutationen bewiesen; F006 LOW (Notiz-Feld in FREIGABE.json) und F007 LOW (Hook-Mutationen nicht gelaufen, durch AC-14-Tests und Drift-Waechter abgedeckt) offen ohne Blockade.
+VERIFIED: F001, F002, F003 durch Tests geschlossen und per Mutation (R07, N16, D1, D2) bewiesen; F004 LOW Hinweis ohne Handlungsbedarf. Runde 4: Konfliktaufloesung comparison.py (Rebase #2799 S7b1c) geprueft. Runde 5: F005 (AC-3 Symbol, HIGH) behoben und per 10 Mutationen bewiesen; F006 LOW (Notiz-Feld in FREIGABE.json) und F007 LOW (Hook-Mutationen nicht gelaufen, durch AC-14-Tests und Drift-Waechter abgedeckt) offen ohne Blockade. Runde 6: Zusammenfuehrung mit #3342 (Vortag-Vergleich) per 10 Mutationen bewiesen; F-R6-1..3 LOW (Testluecken, keine Spec-Verletzung). F006 behoben (Notiz an den Telegram-Freigabe-Eintraegen, PO-go 2026-12-03).
 
 ═══════════════════════════════════════
 VERDICT: VERIFIED
 ═══════════════════════════════════════
 The implementation withstood adversary testing.
-Tests: 834 passed, 0 failed (Runde 5)
+Tests: 76 passed, 0 failed (Runde 6); 2647 passed, 0 failed (Rebase-Lauf)
 Edge cases: All checked, none broken
 Regressions: None found
 Checklist: 14/14 points proven
@@ -289,6 +343,55 @@ Checklist: 14/14 points proven
 - fp:8a39552b2054de85c32ccd61bbca8856f1ed48b896c75b685fc0ee98b113fd84  src/output/renderers/comparison.py
 - fp:81479e138fa0f59bee9ad2ea92dedaeafdae7a3788bae5b85e1666726364abce  src/output/renderers/telegram_blocks.py
 - fp:7bd71ad19b491daf6c229b3b3bf8793858913af8b2c1fae2cb9897cc8dd50868  src/services/compare_briefing_aufbau.py
+- fp:ae4e3ce436ec88e764fdaf2b05888d66d4b4bfd468e9352e027866d49691ef3d  src/services/compare_preview_service.py
+- fp:2ff5ad8720ed8c14b5acd88d2ba5188f4d48e36e4d7c2d01e08f545f6c69c089  src/services/notification_service.py
+- fp:ba43e7e6b7e4a3ad3311bff7f1c7c4855eed80c3cc62eaea6fe26d533e1b587b  src/services/placements_view_service.py
+- fp:484a8cd306ab34802059423bf388d238624d0f3d97a8f3b8bcd27d95f53f09d6  src/services/report_config_resolver.py
+- fp:66dbbdd517ace430838738a21c82e752808cc919947fbf357fe1c85cc937fcff  src/services/scheduler_dispatch_service.py
+- fp:7340385e22d9358e0e50923e799bcc245e38e972fcbe2bdbeb6256d48b39ace5  tests/tdd/test_3710_telegram_orte_steckbrief.py
+
+## Geprüfte Dateien
+
+- sha256:ed9e2d4a922d49529bceecfac1a3e824aa7841dad67dcb2d926d180a20fd7176  .claude/hooks/_kanal_parser.py
+- sha256:cbc664b94c23f05ddfc307d894dfbb1575b73946245360a144e90d5fe4095ddc  .claude/hooks/_telegram_pruefung_orte.py
+- sha256:42039f28d95c7fbfaa3972fabb20cffc04121fce810fd3d1df9f15f9b6747553  .claude/hooks/kanal_validator.py
+- sha256:fd2529981fb75bb01d33eeff2df0b9dfba83da3d02a68ad2763478bd6f88c6e4  src/app/metric_catalog.py
+- sha256:9ab29d77484f15c8f5e976a367e08fae5102bee529f1b547afda9b67fedcf87f  src/i18n/messages/en/vergleich.json
+- sha256:f86e7162738d0a3a4e4115a517dde7efa78c4233592271e05532c95bfe8b5dcc  src/output/renderers/comparison.py
+- sha256:e915a607dc25950520ed340af6895172506715c86e5a3d4006d6f5c8b682ca38  src/output/renderers/telegram_blocks.py
+- sha256:2b1a0b9995229569bca46706fa70bed7f242e574e53b0ed7b8e537c6cc75a167  src/services/compare_briefing_aufbau.py
+- sha256:ccab891978064d7694b4aea367e65d518dbe2b792fd253ef69065f2abbc914a7  src/services/compare_preview_service.py
+- sha256:fbfec3afcf8c0230e391cf84bb3f9eda8917e8288312f66e1fd412bb44e9c30f  src/services/notification_service.py
+- sha256:d0461e319db916f1a241f03967bc2ae56abb1f0259959b865e25586983ab49da  src/services/placements_view_service.py
+- sha256:d826a8f7fbc258ee9a40f46550bf0458069650ff99c916c7ea5f44ab5671cec2  src/services/report_config_resolver.py
+- sha256:697d1665542e6df8ebcb5009006fc1dd5cc35b52374cfb8506ba3419bc95338a  src/services/scheduler_dispatch_service.py
+- sha256:d1cedd38489463e9aeae6705452a3c9f1a2165e0e3775430c47fc74b65439e33  tests/tdd/test_3710_telegram_orte_steckbrief.py
+
+## Prüfbasis
+
+- base: b6d979b80a813d68a60ea86147f5ffe3dd02b58b
+- blob:87397868e219019e6f3b19f22357187928ae0d05  .claude/hooks/_kanal_parser.py
+- blob:ddd7e507d0e2c5de56ef0c67043c4075c2c9857f  .claude/hooks/_telegram_pruefung_orte.py
+- blob:52a1b6ca0932738523b6e1c57b36b1006b7e27b6  .claude/hooks/kanal_validator.py
+- blob:632737eeacadfa94cf513ce77cf1068310d5b9a8  src/app/metric_catalog.py
+- blob:598074f31b7c8dd84fe3449343eddc85221a8e5c  src/i18n/messages/en/vergleich.json
+- blob:d2b75196a598f84400a06994fd663f35475c062e  src/output/renderers/comparison.py
+- blob:145b3eb493b5e8de1fe9e18e0b8ac4d652f99b35  src/output/renderers/telegram_blocks.py
+- blob:74ba680b05965c5f6edd5186f2cb86d3fcf4b447  src/services/compare_briefing_aufbau.py
+- blob:2598b52d4de7b561ff32d5030be01054e6485eb2  src/services/compare_preview_service.py
+- blob:fd43d48f79199a0c9662aa1014c766684654bff5  src/services/notification_service.py
+- blob:6eeddb7362251b23d5815cc5b78e9341bc560a01  src/services/placements_view_service.py
+- blob:dbb5680c1526e47509f0a8a2502a9d7a23a9ab4f  src/services/report_config_resolver.py
+- blob:d8e3d32b0a9769f8723a96f29e13ab605f97db17  src/services/scheduler_dispatch_service.py
+- blob:ee78cf95cbe29174aae0c718883b6585eea652d7  tests/tdd/test_3710_telegram_orte_steckbrief.py
+- fp:2751cf1bbe9efb01b10e76e239cacc9fbe603e7f25bd2df05a02b893b23447b0  .claude/hooks/_kanal_parser.py
+- fp:00672292dd660fd013ac0f28bc853070f66f6ec028fab108d0ac7a7bf827b0d8  .claude/hooks/_telegram_pruefung_orte.py
+- fp:302f375c0a5ff6809ab70c125494fc04b05da4f4a0bf879b673787baef0907a2  .claude/hooks/kanal_validator.py
+- fp:5c297a99fa4b1347ab220d1a5263e38480f461becb95346b68ff01616046e948  src/app/metric_catalog.py
+- fp:f745b6013340e7b35f64a5ab01aae181b752f57288015c2933a3d7b5b5473dab  src/i18n/messages/en/vergleich.json
+- fp:b5d1f4dc67451d1ca9ead3fd7c2056b9ba10a8790b4911b1d48db0ff48ea9ac3  src/output/renderers/comparison.py
+- fp:81479e138fa0f59bee9ad2ea92dedaeafdae7a3788bae5b85e1666726364abce  src/output/renderers/telegram_blocks.py
+- fp:343898cc162a8928f8faf46438a8538b91c1bb36d5e544c7f0fd0789edd1a5a9  src/services/compare_briefing_aufbau.py
 - fp:ae4e3ce436ec88e764fdaf2b05888d66d4b4bfd468e9352e027866d49691ef3d  src/services/compare_preview_service.py
 - fp:2ff5ad8720ed8c14b5acd88d2ba5188f4d48e36e4d7c2d01e08f545f6c69c089  src/services/notification_service.py
 - fp:ba43e7e6b7e4a3ad3311bff7f1c7c4855eed80c3cc62eaea6fe26d533e1b587b  src/services/placements_view_service.py
