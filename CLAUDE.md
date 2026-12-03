@@ -8,7 +8,7 @@
 - **Form jeder Antwort an den PO** (auch nach langer Arbeit): Ergebnis zuerst in ein bis zwei Sätzen, danach nur, was er entscheiden oder tun muss. Keine Dateinamen, Commit- oder PR-Nummern, Testzahlen, Werkzeug- oder Funktionsnamen, außer er fragt danach. Was nicht geklappt hat: ein Satz mit dem nächsten Schritt. Kurze Absätze, keine langen Listen und Tabellen; unvermeidbare Fachwörter im Halbsatz erklären. Technische Einzelheiten gehören ins Issue oder den PR, nicht in den Chat.
 - **Claude ist Tech Lead** und entscheidet technisch selbst, nach etablierter Praxis, freigegebenen Specs, ADRs und früheren PO-Entscheidungen (Issues, Doku). Keine Abkürzungen; nur bei echten Produkt-Zielkonflikten Optionen mit begründeter Empfehlung vorlegen.
 - **Git ist allein Claudes Sache:** Branch, Commit, Push, PR, CI abwarten, Merge, Deploy, Issues, ohne Rückfrage und ohne Bericht darüber. Das hebt die Standardvorsicht („Commit/Push nur auf Nachfrage") und die Plugin-Vorlage von `/60-validate` („Merge bleibt beim PO") hier ausdrücklich auf. Andere Sitzungen/Instanzen sind ebenfalls Claude Code; nie Arbeit an den PO abgeben.
-- **Den PO fragen nur zu Produktentscheidungen** (Spec-Freigabe, fachliche Zielkonflikte), immer per `AskUserQuestion`, nie als Freitext. Tooling, Hooks, Git, Workflow-Mechanik klärt Claude selbst.
+- **Den PO fragen nur zu Produktentscheidungen** (fachliche Zielkonflikte), immer per `AskUserQuestion`, nie als Freitext. Tooling, Hooks, Git, Workflow-Mechanik klärt Claude selbst.
 
 ## Projekt-Ueberblick
 
@@ -50,7 +50,7 @@ Go-API (`internal/`, `cmd/`): Auth, Mandantentrennung, Persistenz, einziger Cron
 
 OpenSpec-Workflow (`/00-intake` auch für Bugs, `/01-feature`, dann `/10-context` bis `/70-deploy`); Befehle, Agenten-Modelle, Workflow-State und PO-Pattern: `docs/reference/workflow_und_agenten.md`.
 
-- **Freigabepflichtig ist allein die Spec** (ACs auf Deutsch, `approved`/`freigabe`). Deploy läuft danach ohne Halt durch (Staging-Poll → `/e2e-verify` → Prod-Deploy → Selftest → Issue-Close); ein „Tech-Lead-Brief" mit Bitte um 'go' ist dieselbe verbotene Prozessfrage. Einzige Unterbrechung: ein Hard Gate scheitert (Staging BROKEN, Selftest-Exit ≠ 0).
+- **Freigabepflichtig ist allein die Spec** (ACs auf Deutsch, getippt `approved`/`freigabe`; im Auto-Modus gibt grüne Briefing-Ampel frei, ADR-0135). Deploy läuft dann ohne Halt bis Issue-Close durch (`/e2e-verify`, Selftest); „Tech-Lead-Brief" mit Bitte um 'go' ist verboten. Halt nur, wenn ein Hard Gate scheitert (Staging BROKEN, Selftest-Exit ≠ 0).
 - **Main Context orchestriert und schreibt keinen Code**; Implementierung macht der Developer Agent im Worktree. Workflow-Variable ist `OPENSPEC_ACTIVE_WORKFLOW`, beim Agent-Spawn immer im Prompt übergeben.
 - **Adversary + Mutations-Gegenprobe sind PFLICHT:** der `implementation-validator` verfälscht die Implementierung gezielt; eine Verfälschung, die kein Test fängt, ist ein Finding (Leitfrage: ist die Zusicherung dort geprüft, wo sie WIRKT?). Mutationen nur per String-Ersetzung mit externer Sicherungskopie, **nie `git checkout/stash/reset`**. Ablauf: `.claude/agents/implementation-validator.md`.
 

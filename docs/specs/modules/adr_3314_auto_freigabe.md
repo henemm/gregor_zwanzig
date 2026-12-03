@@ -58,7 +58,7 @@ Im Auto-Modus des Plugins agent-os-openspec gilt eine Spec bei grüner Ampel im 
 
 ## Implementation Details
 
-- ADR-0135: Entscheidung 2026-11-24. Im Auto-Modus ist die Spec freigegeben, wenn das unabhängige PO-Briefing (`po-briefer`, Abschnitt `## Ampel`) grün ist (`workflow.py auto-approve` → `done`). Bei roter oder fehlender Ampel (`human`) oder im Modus manual gibt der PO per `AskUserQuestion` frei (`approved`/`freigabe`). Punkte 2–4 von ADR-0099 bleiben unverändert.
+- ADR-0135: Entscheidung 2026-11-24. Im Auto-Modus ist die Spec freigegeben, wenn das unabhängige PO-Briefing (`po-briefer`, Abschnitt `## Ampel`) grün ist (`workflow.py auto-approve` → `done`). Bei roter oder fehlender Ampel (`human`) oder im Modus manual gibt der PO frei, als getippte Zeile `approved`/`freigabe` (das Plugin erkennt nur getippte Freigaben). Punkte 2–4 von ADR-0099 bleiben unverändert.
 - Geltungsbereich: wirkt nur, wo das Plugin den Modus `auto` ermittelt (Mac-Benutzereinstellung `OPENSPEC_AUTONOMY` plus PyYAML; `autonomy_mode()` fällt ohne PyYAML fail-closed auf manual). Cloud-Sitzungen laufen daher im Modus manual; projektweites Einschalten braucht eine Override-Sperre und ist Folge-Issue #3761.
 - Folgepflichten im ADR nur mit Issue-Nr. oder `*Stand: Dauerregel — …*` (siehe `docs/adr/README.md`).
 - ADR-0099-Status: „Teilweise abgelöst durch [ADR-0135](…) (Punkt 1 …) — sonst Akzeptiert …“; Index-Zeile wortgleich.
@@ -84,7 +84,7 @@ Im Auto-Modus des Plugins agent-os-openspec gilt eine Spec bei grüner Ampel im 
 - **AC-1:** Given ein Workflow im Auto-Modus mit grüner Ampel im PO-Briefing / When `workflow.py auto-approve` die Spec prüft / Then gilt sie laut Doku als freigegeben und der Workflow läuft ohne PO-Rückfrage weiter.
   - Test: Wächtertest liest ADR-0135 und die Regelstellen und prüft, dass die Auto-Modus-Ausnahme mit grüner Ampel dort verbindlich beschrieben ist.
 
-- **AC-2:** Given der Modus manual oder eine rote bzw. fehlende Ampel / When eine Spec freizugeben ist / Then bleibt die Freigabe beim PO per `AskUserQuestion` (`approved`/`freigabe`).
+- **AC-2:** Given der Modus manual oder eine rote bzw. fehlende Ampel / When eine Spec freizugeben ist / Then bleibt die Freigabe beim PO als getippte Zeile `approved`/`freigabe`.
   - Test: Wächtertest prüft, dass in allen vier Stellen die PO-Freigabe für manual und rote Ampel erhalten bleibt.
 
 - **AC-3:** Given die Stellen CLAUDE.md, `workflow_und_agenten.md`, `.claude/commands/README.md` und ADR-0099 / When der Wächtertest sie prüft / Then verlangt keine mehr die Freigabe jeder Spec ohne Auto-Modus-Ausnahme.

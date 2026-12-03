@@ -1,8 +1,8 @@
 # Workflow & Agenten — Detailmechanik
 
 > Ausgelagert aus `CLAUDE.md` (#2640, 2026-10-30). In `CLAUDE.md` bleibt nur der Kern:
-> Spec-Freigabe ist das einzig Freigabepflichtige, Rückfragen nur per `AskUserQuestion`,
-> Deploy läuft ohne Halt, Mutations-Gegenprobe ist Pflicht. Hier steht der Rest wörtlich.
+> Spec-Freigabe ist das einzig Freigabepflichtige (im Auto-Modus bei grüner Ampel automatisch, ADR-0135),
+> Rückfragen nur per `AskUserQuestion`, Deploy läuft ohne Halt, Mutations-Gegenprobe ist Pflicht. Hier steht der Rest wörtlich.
 
 ## Befehle
 
@@ -12,17 +12,17 @@ OpenSpec-Workflow mit Adversary Verification (Einstiege: `/00-intake` — auch B
 |---------|---------|-------------|
 | `/10-context` | Kontext sammeln | — |
 | `/20-analyse` | Request verstehen, Codebase recherchieren | Optional: 3-Satz-Zusammenfassung korrigieren |
-| `/30-write-spec` | Spezifikation erstellen | **Pflicht: ACs auf Deutsch freigeben** (`approved`/`freigabe`) |
+| `/30-write-spec` | Spezifikation erstellen | **Pflicht: ACs auf Deutsch freigeben** (`approved`/`freigabe`); im Auto-Modus bei grüner Briefing-Ampel automatisch (ADR-0135) |
 | `/40-tdd-red` | Fehlschlagende Tests schreiben (RED) | Optional: AC-Test-Mapping lesen |
 | `/50-implement` | Implementieren (GREEN) + Adversary | — |
 | `/60-validate` | Validieren vor Commit | — |
 | `/70-deploy` | Staging-Verifikation + Prod-Deploy | — (läuft autonom, **kein** Freigabe-Halt) |
 
-**Freigabepflichtig ist allein die Spec.** Deploy läuft ohne Halt durch: nach dem Merge zieht die Kette Staging-Poll → `/e2e-verify` → `deploy-gregor-prod.sh` → `prod_selftest.py` → Issue-Close **am Stück**. Der PO liest das Ergebnis danach, nicht vorher als Freigabe. Ein selbst formulierter „Tech-Lead-Brief" mit anschließender Bitte um 'go' ist dieselbe verbotene Prozessfrage in Freitextform. Einzige erlaubte Unterbrechung: ein echtes Hard Gate scheitert (Staging-Verdict BROKEN, Selftest-Exit ≠ 0) — dann eskalieren mit konkretem Befund.
+**Freigabepflichtig ist allein die Spec.** Im Auto-Modus (ADR-0135) schreibt der unabhängige `po-briefer` ein PO-Briefing mit Abschnitt `## Ampel`; ist sie grün, gibt `workflow.py auto-approve` die Spec frei (`AUTO_APPROVE=done`) und der Workflow läuft ohne PO-Rückfrage weiter. Bei roter oder fehlender Ampel (`AUTO_APPROVE=human`) oder im Modus manual (u. a. Cloud-Sitzungen, bis #3761) gibt der PO frei, als getippte Zeile `approved`/`freigabe`. Deploy läuft ohne Halt durch: nach dem Merge zieht die Kette Staging-Poll → `/e2e-verify` → `deploy-gregor-prod.sh` → `prod_selftest.py` → Issue-Close **am Stück**. Der PO liest das Ergebnis danach, nicht vorher als Freigabe. Ein selbst formulierter „Tech-Lead-Brief" mit anschließender Bitte um 'go' ist dieselbe verbotene Prozessfrage in Freitextform. Einzige erlaubte Unterbrechung: ein echtes Hard Gate scheitert (Staging-Verdict BROKEN, Selftest-Exit ≠ 0) — dann eskalieren mit konkretem Befund.
 
 **Herkunft der Befehle:** `/00-…` bis `/60-…` kommen aus dem Plugin agent-os-openspec, in `.claude/commands/` liegen dafür nur generierte Kurzbefehle (Marker `openspec-alias`, Auffrischen per `setup.py . --refresh-aliases`); projekteigen in `.claude/commands/` sind nur `/70-deploy` (ersetzt das Plugin-Template), `/e2e-verify`, `/next-ticket`, `/radar`.
 
-**Rückfragen an den PO IMMER über das `AskUserQuestion`-Tool** — nie als Freitext-Frage am Ende einer Antwort (PO-Vorgabe 2026-10-08). Gilt auch für Spec-Freigaben.
+**Rückfragen an den PO IMMER über das `AskUserQuestion`-Tool** — nie als Freitext-Frage am Ende einer Antwort (PO-Vorgabe 2026-10-08). Ausnahme: die Spec-Freigabe kommt als getippte Zeile `approved`/`freigabe`, weil das Plugin nur getippte Nachrichten als Freigabe erkennt.
 
 ## Adversary Verification
 

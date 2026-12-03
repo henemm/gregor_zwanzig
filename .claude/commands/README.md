@@ -20,8 +20,8 @@ Hooks und `workflow.py` liefert ebenfalls das Plugin (`/home/hem/agent-os-opensp
 
 ## Phasen in Kurzform
 
-`/10-context` → `/20-analyse` → `/30-write-spec` (**einzige Freigabe: ACs auf Deutsch, per
-`AskUserQuestion`**) → `/40-tdd-red` → `/50-implement` (+ Adversary) → `/60-validate` →
+`/10-context` → `/20-analyse` → `/30-write-spec` (**einzige Freigabe: ACs auf Deutsch, `approved`/`freigabe`; im
+Auto-Modus bei grüner Briefing-Ampel automatisch, ADR-0135**) → `/40-tdd-red` → `/50-implement` (+ Adversary) → `/60-validate` →
 `/70-deploy` (PR mergen → `/e2e-verify` → Prod-Deploy → Selftest → Issue-Close, **ohne
 Freigabe-Halt**).
 
