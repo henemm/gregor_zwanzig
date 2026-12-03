@@ -1,7 +1,7 @@
 ---
 entity_id: telegram_format
 type: reference
-version: "1.21"
+version: "1.22"
 status: active
 created: 2026-10-21
 updated: 2026-12-03
@@ -160,6 +160,7 @@ das Menü ist botweit und bleibt deutsch (P7 #2669, Known Limitations); die Zeil
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.22 | 2026-12-03 | 3-Tages-Ausblick (#3707 Nachtrag): Zellen des Ausblicks (Spanne „tief/hoch“ und Einzelwert) zeigen Werte zwischen -0.5 und 0 als „0“, nie „-0“ (gleiche Rundung wie alle übrigen Kanäle); gilt auch für den Mail-Ausblick. |
 | 1.21 | 2026-12-03 | Kurzform-Zeilenumbruch (#3706): Trip-Briefing-Kurzform ein Token je Zeile (`telegram_kurzform_text`), normalisiert gleich dem SMS-Text; SMS, Langform, E-Mail, Premium-SMS unverändert. Orte/Alarme/Warnungen folgen. |
 | 1.20 | 2026-12-03 | Orte-Briefing (#3710, ADR-0134): Wertzeilen je Ort mit Symbol aus dem Metrik-Katalog (`Symbol Label Wert`); Vortag-Zeile „Ggü. Vortag“ (#3342) steht je Ort-Nachricht unter den Wertzeilen. |
 | 1.19 | 2026-12-03 | Orte-Briefing (#3710, ADR-0134): Kopf-Nachricht + je Ort eine HTML-Nachricht (Steckbrief, Rest aufklappbar, Ausblick als `<pre>`, „· 14 Uhr“ statt `@14`); keine Kürzung ganzer Orte mehr. Kurzform unverändert. |
