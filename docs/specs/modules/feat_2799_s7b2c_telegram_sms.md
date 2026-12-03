@@ -132,7 +132,7 @@ Die Nummern AC-1 bis AC-9 gelten nur in dieser Teil-Spec. Bezug zur Gesamt-Spec:
   - Test: echter `render_telegram_bubbles_mit_ampel` mit und ohne gewählte Schneefallgrenze; Text beider Sprachen exakt; Minuszeichen ist U+2212.
 
 - **AC-7:** Given aktiv mit Bezug, Telegram-Kurzübersicht und Stundentabelle / When der Telegram-Text erzeugt wird / Then zeigen die Zellen den absoluten Wert, und `@h` steht nur an Hälften der relativen Stufe gelb oder schlechter (bereinigte Ampel), ohne dass dafür Code geändert wurde
-  - Test: echter Render mit Nullgradgrenze 2300 m (orange) und 2650 m (grün); absolute Zellen; `@h` nur im orangen Fall.
+  - Test: echter Render mit Nullgradgrenze 2300 m (orange) und 2800 m (grün; 2650 m wäre bei 2400 m Bezug gelb, +250 < 300); absolute Zellen; `@h` nur im orangen Fall.
 
 - **AC-8:** Given Orte-SMS, die `build_token_line` teilt, ohne Patch / When der Orte-Golden-Lauf erfolgt / Then bleibt die Orte-SMS byte-gleich zum Bestand
   - Test: `test_orte_kompakt_golden.py` und Orte-SMS-Golden unverändert grün; Orte-Render ohne Patch gleich vor und nach dem Teil.
