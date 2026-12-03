@@ -89,10 +89,12 @@ def _warnmarker(loc_result: LocationResult) -> str:
 
 def _ortszeile(loc_result: LocationResult, renderer_ids: list[str],
                kuerzel: dict[str, str], metric_formats: Optional[dict[str, bool]],
-               lang: Lang) -> str:
-    """Eine Zeile je Ort: ``Name: [!] K Wert K Wert ...``."""
+               lang: Lang, *, ampel_ort: dict) -> str:
+    """Eine Zeile je Ort: ``Name: [!] K Wert K Wert ...``; Nullgrad- und
+    Schneefallgrenze aktiv relativ zur Ortshoehe (#2799 S7b2d1)."""
     from output.renderers.comparison import (
-        _PLAIN_ROWS_BY_ID, _daily_summary, _fmt_overview_cell, _metric_value,
+        _PLAIN_ROWS_BY_ID, _bezug_aktiv, _bezug_zelle, _daily_summary,
+        _fmt_overview_cell, _metric_value,
     )
 
     teile = [f"{loc_result.location.name}:"]
@@ -112,6 +114,8 @@ def _ortszeile(loc_result: LocationResult, renderer_ids: list[str],
         value = _metric_value(loc_result, rid, summary)
         if value is None:
             zelle = "-"
+        elif _bezug_aktiv(rid, ampel=ampel_ort):
+            zelle = _bezug_zelle(loc_result, rid, lang, ampel=ampel_ort)[0] or "-"
         else:
             zelle = _fmt_overview_cell(
                 row[2], value, loc_result, lang=lang, metric_id=rid,
@@ -232,10 +236,11 @@ def render_compare_compact(
 
     bloecke: list[list[str]] = []
     for loc_result in locations:
-        block = [_ortszeile(loc_result, renderer_ids, kuerzel, metric_formats, lang)]
+        # Issue #2799 S7b1c/S7b2d1: Ampel je Ort mit der Ortshoehe als Bezug.
+        ampel_ort = ampel_mit_bezug(ampel, bezug_fuer(loc_result.location))
+        block = [_ortszeile(loc_result, renderer_ids, kuerzel, metric_formats, lang,
+                            ampel_ort=ampel_ort)]
         if outlook_enabled and outlook_metrics != [] and loc_result.error is None:
-            # Issue #2799 S7b1c: Ampel je Ort mit der Ortshoehe als Bezug.
-            ampel_ort = ampel_mit_bezug(ampel, bezug_fuer(loc_result.location))
             block.append(_ausblickzeile(
                 loc_result, outlook_metrics, outlook_metric_formats, lang, ampel=ampel_ort))
         bloecke.append(block)

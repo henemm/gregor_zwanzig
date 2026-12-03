@@ -283,20 +283,24 @@ def render_comparison_text(
         labelled = derive_row_labels(
             select_cv2_rows(CV2_ZEILEN, enabled_metrics), form="long", lang=lang,
         )
+        # Issue #2799 S7b2d1: Ampel je Ort (Ortshoehe) schon fuer die Uebersicht.
+        ampel_ort = ampel_mit_bezug(ampel, bezug_fuer(loc))
         for row in labelled:
             metric_id = row["key"]
             fmt = _PLAIN_FMT[metric_id]
             value = _metric_value(loc_result, metric_id)
-            cell = (
+            if value is None:
+                cell = NO_VALUE
+            elif _bezug_aktiv(metric_id, ampel=ampel_ort):
+                cell = _bezug_zelle(loc_result, metric_id, lang, ampel=ampel_ort)[0] or NO_VALUE
+            else:
                 # Issue #1680 S1: der Klartext-Teil der Mail zeigt die
                 # Herkunft der Gewitterstufe genau wie der HTML-Teil.
-                _fmt_overview_cell(
+                cell = _fmt_overview_cell(
                     fmt, value, loc_result, include_origin=True, lang=lang,
                     metric_id=metric_id,
                     friendly=bool((metric_formats or {}).get(metric_id)),
                 )
-                if value is not None else NO_VALUE
-            )
             lines.append(f"   {row['label']}: {cell}")
 
         lines.append("")
@@ -703,6 +707,46 @@ def _ampel_stunde(loc_result: LocationResult, metric_id: str, value, *, ampel: d
     return f"@{local_dt(ts, location_tz(loc_result.location)).hour:02d}"
 
 
+def _bezug_aktiv(metric_id: str, *, ampel: dict | None) -> bool:
+    """Issue #2799 S7b2d1: Grenze der Orte-Uebersicht relativ zur Ortshoehe?"""
+    from app.ampel import AMPEL_RELATIV, faerbt_an
+
+    catalog_id = _CV2_BY_KEY.get(metric_id, {}).get("metric_id")
+    return (ampel is not None and catalog_id in AMPEL_RELATIV
+            and faerbt_an("orte_uebersicht", catalog_id))
+
+
+def _bezug_zelle(
+    loc_result: LocationResult, metric_id: str, lang: Lang, *, ampel: dict,
+) -> tuple[Optional[str], Optional[str]]:
+    """Issue #2799 S7b2d1: (Text, Stufe) einer Grenze relativ zur Ortshoehe.
+
+    Schaerfster Stundenwert nach Ampel (wie Trip-Pille und Orte-SMS); Text
+    und Stufe aus demselben Treffer, Anzeige gegen den gerundeten Bezug.
+    Ohne Stundenwerte das Aggregat (``_metric_value``), gefiltert nach
+    derselben Regel wie ``messwerte``; "kein Wert" -> ``(None, None)``.
+    Ohne Marker ``bezug_m``: Hinweis „keine Höhe bekannt", Stufe ``None``."""
+    from types import SimpleNamespace
+
+    from app.ampel import ampel_schaerfe, ampel_stufe, schlimmster_index
+    from output.metric_format import messwerte
+    from output.renderers.email.helpers import fmt_bezug_hinweis, fmt_bezug_wert
+
+    if "bezug_m" not in ampel:
+        return fmt_bezug_hinweis(lang), None
+    catalog_id = _CV2_BY_KEY[metric_id]["metric_id"]
+    werte = [w for w, _ts in messwerte(catalog_id, loc_result.hourly_data)]
+    if not werte:  # Rueckfall Aggregat, "kein Wert" nach derselben Regel
+        tag = SimpleNamespace(ts=None, **{get_metric(catalog_id).dp_field:
+                                          _metric_value(loc_result, metric_id)})
+        werte = [w for w, _ts in messwerte(catalog_id, [tag])]
+        if not werte:
+            return None, None
+    wert = werte[schlimmster_index(werte, lambda v: ampel_schaerfe(ampel, catalog_id, v))]
+    return (fmt_bezug_wert(wert, round(ampel["bezug_m"]), "ort", lang),
+            ampel_stufe(ampel, catalog_id, wert))
+
+
 def _plain_metric_cell(
     loc_result: LocationResult, metric_id: str, lang: Lang = "de",
     friendly: bool = False, *, ampel: dict | None, summary=None,
@@ -721,6 +765,9 @@ def _plain_metric_cell(
     value = _metric_value(loc_result, metric_id, summary)
     if value is None:
         return None
+    if _bezug_aktiv(metric_id, ampel=ampel):
+        text = _bezug_zelle(loc_result, metric_id, lang, ampel=ampel)[0]
+        return f"{t(label_key, lang)} {text}" if text is not None else None
     zelle = _fmt_overview_cell(
         fmt, value, loc_result, include_origin=True, lang=lang,
         metric_id=metric_id, friendly=friendly, summary=summary,
@@ -912,7 +959,9 @@ def _telegram_wertzeilen(
     zeilen_ampel = {m["key"]: m for m in build_cv2_metrics(ampel=ampel)} if ampel else {}
 
     def zeile(mid: str) -> str:
-        stufe = _telegram_stufe(zeilen_ampel.get(mid), loc_result, mid, summary)
+        # Issue #2799 S7b2d1: Stufe aus demselben Treffer wie der Zelltext.
+        stufe = (_bezug_zelle(loc_result, mid, lang, ampel=ampel)[1] if _bezug_aktiv(mid, ampel=ampel)
+                 else _telegram_stufe(zeilen_ampel.get(mid), loc_result, mid, summary))
         return wert_zeile(zellen[mid], stufe, lang=lang, symbol=_telegram_symbol(mid))
 
     erste = list(_channel_layout_for_metrics("telegram", verfuegbar).table_columns)
