@@ -101,7 +101,7 @@ describe('AC-3: Produktbegriffe erscheinen im Englischen in der Glossar-Form', (
 		assert.match(en['tip.wertebereiche'], /target range/i);
 		assert.match(en['info.wertebereiche.route'], /target ranges/i);
 		assert.match(en['hilfe.befehle.heute.text'], /stage/i);
-		assert.match(en['hilfe.briefing.morgens'], /location comparison/i);
+		assert.match(en['hilfe.briefing.morgens'], /locations subscription/i);
 		assert.match(en['info.alarme.route'], /alerts/i);
 		assert.match(en['hilfe.briefing.abends'], /Delivery/);
 	});
@@ -122,7 +122,8 @@ describe('AC-3: Produktbegriffe erscheinen im Englischen in der Glossar-Form', (
 
 describe('#3639: Bereichsname „Orte“ in Anlegen, Menü, Liste, Startseite (Glossar „Bereichsname Orte“)', () => {
 	// Seit #3639 heißt der Bereich dort „Orte“/Locations; „Vergleich“/„comparison“ ist kein Bereichsname
-	// mehr. Hilfe- und Erklärtexte (z. B. hilfe.briefing.morgens) tragen ihn bis zum Umbau noch.
+	// mehr. Seit #3657 auch Hilfe (Briefing) und Willkommen-Text; übrige Restnamen (z. B.
+	// onboarding.checkliste.trip_oder_vergleich) tragen ihn bis zum Umbau noch (#3734).
 	const UMGESTELLT = [
 		'vergleich.anlegen.reiter', 'vergleich.anlegen.sperre_orte', 'vergleich.neu.neuer_vergleich', 'vergleich.neu.name',
 		'vergleich.orte.zum_vergleich', 'vergleich.orte.im_vergleich', 'listen.vergleiche.titel',
@@ -141,8 +142,20 @@ describe('#3639: Bereichsname „Orte“ in Anlegen, Menü, Liste, Startseite (G
 			assert.doesNotMatch(alleEn[k], /comparison/i, `${k} (en): ${alleEn[k]}`);
 		}
 	});
-	test('Gegenprobe: ein Hilfetext trägt den alten Namen noch (Messaufbau, nicht Teil der Scheibe)', () => {
-		assert.match(lade('en', 'hilfe.json')['hilfe.briefing.morgens'], /location comparison/i);
+	test('Gegenprobe: ein Resttext trägt den alten Namen noch (Messaufbau, nicht Teil der Scheibe)', () => {
+		assert.match(lade('en', 'home.json')['onboarding.checkliste.trip_oder_vergleich'], /location comparison/i);
+	});
+	// doc-compliance-test (#3657 AC-5): die Glossar-Zeile „Ortsvergleich“ führt Hilfe und Willkommen-Text
+	// als umgestellt, nicht mehr als Rest.
+	test('#3657 AC-5: Glossar-Zeile „Ortsvergleich“ nennt Hilfe und Willkommen als umgestellt', () => {
+		const zeile = GLOSSAR.split('\n').find((z) => z.startsWith('| Ortsvergleich |'));
+		assert.ok(zeile, 'Glossar ohne Zeile „Ortsvergleich“');
+		const [umgestellt, reste] = zeile!.split('Reste:');
+		assert.ok(reste !== undefined, 'Zeile ohne Reste-Angabe');
+		assert.match(umgestellt, /Hilfe/);
+		assert.match(umgestellt, /Willkommen/);
+		assert.match(umgestellt, /#3657/);
+		assert.doesNotMatch(reste.split(')')[0], /Hilfe|Willkommen/);
 	});
 });
 
