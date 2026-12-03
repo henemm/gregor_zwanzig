@@ -45,3 +45,10 @@ Hinweis zur Historie: Der Bau (PR #3609) entstand ohne regulaeren Workflow. Dies
 - **Technical Approach:** je planmaessigem Briefing Tagesaggregat je Ort ablegen (`__vortag_<Datum>`), am Folgetag gegen Aggregat von Zieltag-1 rechnen, gleiche Schwellen/Richtungswoerter wie Trip; Ausgabe nur ausfuehrliche Mail + ausfuehrliches Telegram.
 - **Dependencies:** siehe oben.
 - **Open Questions:** keine (Q1/Q2 vom PO am 2026-11-30 entschieden).
+
+## Übernahme Mac-Sitzung (2026-12-03, Sammelauftrag #3648)
+
+- PR #3609 per update-branch konfliktfrei auf aktuellen `main` gebracht (181 Commits Rückstand).
+- Offen ist allein Staging-Abnahme (`email_spec_validator.py --konfig` mit/ohne Block, DE/EN; Vortag-Stand vorher durch planmäßiges Briefing schreiben lassen) und Livegang.
+- Risiko Merge-Stand: seit dem Cloud-Bau geänderte Orte-Renderer auf `main` (#3091 Tagesfenster, #3604/#3739 SMS-Vorschau, Orte-Anlegen #3638) — Kern-Tests auf dem Merge-Stand neu laufen lassen, Adversary auf dem Merge-Stand.
+- Analyse Merge-Stand: Feature-Kern-Tests (Vortag-Vergleich, Validator, Auflösungsverlust-Wächter) auf dem Merge-Stand 39/39 grün; Frontend-Tests über CI `frontend-test` nach update-branch. Keine neue offene Frage, Spec unverändert gültig.
