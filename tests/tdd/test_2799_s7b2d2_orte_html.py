@@ -58,6 +58,9 @@ from tests.tdd.test_2799_s7b2d1_orte import (
     _ampel_ort,
     _ergebnis,
     _ort,
+    _sms,
+    _sms_ortsteil,
+    _token,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -169,8 +172,16 @@ def _msg(html: str, plain: str, lang: str):
     return email.message_from_bytes(m.as_bytes())
 
 
+def _soll_preset(orte) -> dict:
+    """Preset fuer das Soll des Validators: kein Morgen-/Abend-Briefing, also
+    kein Ausblick-Soll (die Test-Mail hat keinen Ausblick) -- so bleibt kein
+    Befund, der nur am Testaufbau liegt, und Exit 0 ist aussagekraeftig."""
+    return {**_preset(orte), "morning_time": "06:00:00", "morning_enabled": False,
+            "evening_enabled": False}
+
+
 def _konfig(orte, *, hoehen: bool = True) -> dict:
-    k = {"preset": _preset(orte), "orte": {o.location.id: o.location.name for o in orte}}
+    k = {"preset": _soll_preset(orte), "orte": {o.location.id: o.location.name for o in orte}}
     if hoehen:
         k["ortshoehen"] = {o.location.name: o.location.elevation_m for o in orte
                            if o.location.elevation_m is not None}
@@ -372,47 +383,60 @@ def test_validator_faengt_falschen_bezug_toenung_ohne_hoehe_falschen_stundenwert
     if fall == "falscher_bezug":
         falsch = _zelle_umschreiben(html, label, 0,
                                     text=f"{MINUS}50 m unter Ortshöhe (1850 m)")
+        muster = r"Bezug \d+ m .* statt Ortshöhe 1800 m"
     elif fall == "toenung_ohne_hoehe":
         falsch = _zelle_umschreiben(html, label, 1, bg=ZELLE_BG["orange"])
+        muster = r"Hinweis .* getoent \(orange\) -- ohne Ortshöhe keine Tönung"
     else:
         falsch = _zelle_umschreiben(html, label, 0, text="+250 m über Ortshöhe (2050 m)")
+        muster = r"Ampelfarbe orange statt yellow"
     ok, fehler, _w = _pruefe(falsch, plain, "de", _konfig(orte))
-    treffer = [f for f in fehler if label in f]
-    assert not ok and len(treffer) >= 1, f"{fall}: kein Befund an {label!r}: {fehler}"
+    treffer = [f for f in fehler if label in f and re.search(muster, f)]
+    assert not ok and len(treffer) == 1, f"{fall}: keine passende Meldung {muster!r}: {fehler}"
+    # Die anderen beiden Meldungsarten duerfen nicht die Ursache verdecken.
+    andere = [f for f in fehler if label in f and f not in treffer]
+    assert andere == [], f"{fall}: zusaetzliche Zeilenbefunde {andere}"
 
 
-def test_validator_cli_orte_liefert_hoehen(monkeypatch, tmp_path, capsys):
+@pytest.mark.parametrize("lang", ["de", "en"])
+def test_validator_cli_orte_liefert_hoehen(monkeypatch, tmp_path, capsys, lang):
     """AC-6/AC-7 ueber den echten Kommandozeilenweg (``--eml --konfig
-    --orte``): Hoehen aus der ``--orte``-Datei; die echte Mail ohne
-    Zeilenbefund, der falsche Bezug mit Befund. RED heute: Format-Befund an
-    der echten Mail."""
+    --orte``, ``main()`` im selben Prozess, damit der Aktivierungsschalter
+    wirkt): die echte aktive Mail liefert Exit 0, der falsche Bezug Exit 1 mit
+    Bezugsbefund. RED heute: Format-Befund an der echten Mail."""
     _aktiviert(monkeypatch)
     orte = _zwei_orte()
-    html, plain = _mail(*orte)
-    label = LABEL[("de", "freezing_level")]
+    html, plain = _mail(*orte, lang=lang)
+    assert _zeile(html, lang, "freezing_level")[0][1] == "orange", "Vorbedingung: aktive Mail"
+    label = LABEL[(lang, "freezing_level")]
     konfig = tmp_path / "konfig.json"
-    konfig.write_text(json.dumps(_preset(orte)), encoding="utf-8")
+    konfig.write_text(json.dumps(_soll_preset(orte)), encoding="utf-8")
     ortsdatei = tmp_path / "locations.json"
     ortsdatei.write_text(json.dumps([{"id": o.location.id, "name": o.location.name,
                                       "elevation_m": o.location.elevation_m} for o in orte]),
                          encoding="utf-8")
 
-    def lauf(mail_html: str) -> str:
+    def lauf(mail_html: str) -> tuple[int, str]:
         eml = tmp_path / "mail.eml"
-        eml.write_bytes(_msg(mail_html, plain, "de").as_bytes())
+        eml.write_bytes(_msg(mail_html, plain, lang).as_bytes())
         v = _validator()
         monkeypatch.setattr(v, "_write_validation_log", lambda **_kw: None)
         monkeypatch.setattr(sys, "argv", ["email_spec_validator.py", "--eml", str(eml),
                                           "--konfig", str(konfig), "--orte", str(ortsdatei),
                                           "--min-locations", "1"])
-        with pytest.raises(SystemExit):
+        with pytest.raises(SystemExit) as ende:
             v.main()
-        return capsys.readouterr().out
+        return ende.value.code, capsys.readouterr().out
 
-    sauber = lauf(html)
+    code, sauber = lauf(html)
     assert [z for z in sauber.splitlines() if label in z] == [], sauber
-    falsch = lauf(_zelle_umschreiben(html, label, 0, text=f"{MINUS}50 m unter Ortshöhe (1850 m)"))
-    assert [z for z in falsch.splitlines() if label in z], falsch
+    assert code == 0, f"Exit {code} statt 0 fuer die echte aktive Mail: {sauber}"
+
+    code, falsch = lauf(_zelle_umschreiben(html, label, 0, text=(
+        f"{MINUS}50 m unter Ortshöhe (1850 m)" if lang == "de"
+        else f"{MINUS}50 m below location elevation (1850 m)")))
+    assert code == 1, (code, falsch)
+    assert [z for z in falsch.splitlines() if label in z and "Bezug" in z], falsch
 
 
 # ---------------------------------------------------------------------------
@@ -474,3 +498,50 @@ def test_kanal_paritaet_html_stufe_gleich_klartext_sms(monkeypatch):
                                               for t, s in erwartet], metrik
         for text, _stufe_ in erwartet:
             assert text in plain, f"Klartext ohne {text!r}"
+
+
+@pytest.mark.parametrize("premium", [False, True], ids=["sms", "premium_sms"])
+def test_kanal_paritaet_sms_wert_und_stufe_gleich_bezug_zelle(monkeypatch, premium):
+    """AC-9 (Gesamt-AC-23), SMS-Seite des Orts-Vergleichs: die SMS gibt
+    Nullgrad- (``FZ``) und Schneefallgrenze (``SL``) als ganze Meter relativ
+    zur Ortshoehe mit ASCII-Vorzeichen aus (``FZ-50@11``, ``SL+0``), nicht als
+    Text und nicht getoent. Pruefung gegen ``_bezug_zelle`` desselben Ortes:
+    (a) relativer Wert der SMS = relativer Wert im Text der Helfer-Zelle,
+    (b) die Stufe der Helfer-Zelle = Stufe, die die Ampel fuer den absoluten
+    Wert der SMS (Ortshoehe + relativ) ergibt, (c) Ort ohne Hoehe: ``*`` statt
+    Bezug, Helfer-Zelle = Hinweis ohne Stufe."""
+    from app.ampel import ampel_stufe
+    from app.metric_catalog import get_metric
+    from output.renderers.email.compare_html import _bezug_zelle
+    from output.renderers.comparison import _RENDERER_TO_CATALOG_METRIC_ID
+
+    _aktiviert(monkeypatch)
+    orte = _zwei_orte()
+    sms = _sms(_ergebnis(*orte), premium=premium)
+    kuerzel = {"freezing_level": "FZ", "snowfall_limit": "SL"}
+    gesehen = 0
+    for nummer, ort in enumerate(orte, start=1):
+        hoehe = ort.location.elevation_m
+        ampel = _ampel_ort(hoehe)
+        teil = _sms_ortsteil(sms, nummer)
+        for metrik in RELATIV:
+            text, stufe = _bezug_zelle(ort, metrik, "de", ampel=ampel)
+            if hoehe is None:
+                assert text == HINWEIS["de"] and stufe is None, (metrik, text, stufe)
+                assert re.fullmatch(rf"{kuerzel[metrik]}\d+\*(@\d+)?", _token(teil, kuerzel[metrik])), teil
+                gesehen += 1
+                continue
+            if text is None:  # kein Wert: SMS gibt dann ebenfalls kein Token aus
+                assert not re.search(rf"(?<!\S){kuerzel[metrik]}\S", teil), teil
+                continue
+            rel_text = int(re.match(r"([+\u2212])(\d+) m", text).group(2)) * (
+                -1 if text.startswith(MINUS) else 1)
+            token = re.fullmatch(rf"{kuerzel[metrik]}([+-]\d+)(@\d+)?", _token(teil, kuerzel[metrik]))
+            assert token, (metrik, _token(teil, kuerzel[metrik]), teil)
+            assert int(token.group(1)) == rel_text, (metrik, token.group(0), text)
+            cid = _RENDERER_TO_CATALOG_METRIC_ID[metrik]
+            assert get_metric(cid) is not None
+            assert ampel_stufe(ampel, cid, hoehe + int(token.group(1))) == stufe, (
+                metrik, token.group(0), text, stufe)
+            gesehen += 1
+    assert gesehen >= 3, f"zu wenige Kanal-Vergleiche ({gesehen}): {sms!r}"
