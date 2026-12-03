@@ -110,3 +110,7 @@ bei der Abnahme gezeigt (Sammelauftrag #3648).
 - Phase `phase7_validate`; nächster Schritt `/60-validate #16`, danach CI 6/6, Merge, `/70-deploy` (Staging-Abnahme laut #3648).
 - Nebenbefund #3746 (Renderer „nachts ab vor N Tagen“) angelegt, außerhalb Scope. F-R7-1 (LOW, `night_watch is True` vs `is not None`, über Loader unerreichbar) bewusst offen.
 - Projekt hat kein `qa_gate.test_command`; QA-Gate lief im Datei-Modus mit `--checklist`.
+
+## Umfang Ist-Stand (Phase 7, 2026-12-03)
+
+Die Spec schätzte ~170 LoC Produktivcode in ca. 10 Dateien (`loc_limit_override` vorgesehen). Ist: 18 Produktivdateien, ~440 LoC (ohne Tests/Doku), davon 312 LoC im neuen Modul `src/services/trip_alert_night.py`. Gründe: `check_night_thunder` wurde aus `trip_alert.py` in ein eigenes Modul ausgelagert und in Adversary-Runde 3–7 in Hilfsfunktionen (≤50 LoC je Funktion) aufgeteilt; Alarm-Renderer (`src/output/renderers/alert/{model,project,render}.py`), `notification_service.py`, `src/app/models.py`, Mobil-Etappenkarte `StageCardM.svelte` und `types.ts` kamen für Kanal-Parität (AC-11) und Mobil-Ansicht (AC-1) hinzu. Keine Funktionsänderung außerhalb der ACs.
