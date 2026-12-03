@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
+from tests.helpers.ampel_allgemein import AMPEL_ALLGEMEIN
 
 _TZ = ZoneInfo("Europe/Vienna")
 
@@ -117,7 +118,7 @@ def _overview_bubble_und_fusszeile(
     assert bubbles, "render_telegram_bubbles() muss eine nicht-leere Liste liefern"
     matches = [b.text for b in bubbles if "Kurzübersicht" in b.text]
     assert matches, "Kurzübersicht-Bubble nicht gefunden"
-    footer = _tg_day_footer([seg], dc.get_enabled_metric_ids(), tz=_TZ)
+    footer = _tg_day_footer([seg], dc.get_enabled_metric_ids(), tz=_TZ, ampel=AMPEL_ALLGEMEIN)
     return matches[0], footer
 
 

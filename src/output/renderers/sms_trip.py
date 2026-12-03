@@ -31,7 +31,7 @@ from services.risk_engine import RiskEngine
 from services.weather_metrics import WeatherMetricsService
 from utils.ascii_fold import fold_ascii
 from utils.timezone import local_fmt, local_hour
-from output.metric_format import hail_priority, thunder_label_value
+from output.metric_format import hail_priority, messwerte, thunder_label_value
 from output.renderers.alert.official_alerts import official_alerts_to_sms_entries
 from output.renderers.day_window import (
     DAY_WINDOW_END_HOUR, DAY_WINDOW_START_HOUR, build_day_window_points,
@@ -472,6 +472,11 @@ def _segments_to_normalized_forecast(
     visibility_samples_d = _dedup_by_hour_min(visibility_samples)
     freezing_level_samples_d = _dedup_by_hour_min(freezing_level_samples)
     wind_chill_samples_d = _dedup_by_hour_min(wind_chill_samples)
+    # Issue #2799 S7b2c: dieselbe Quelle wie Mail-Pille und Telegram-Fuss
+    # (``messwerte``, Werte <= 0 gefiltert), Tiefstwert je Stunde.
+    snowfall_limit_samples_d = _dedup_by_hour_min([
+        HourlyValue(local_hour(ts, tz), float(w))
+        for w, ts in messwerte("snowfall_limit", window_points)])
 
     # Klasse (c): Tageswerte nach der Schleife (§3 der Spec).
     wind_direction_sector = _dominant_wind_sector(wind_direction_samples)
@@ -556,6 +561,7 @@ def _segments_to_normalized_forecast(
         visibility_hourly=visibility_samples_d,
         freezing_level_hourly=freezing_level_samples_d,
         wind_chill_hourly=wind_chill_samples_d,
+        snowfall_limit_hourly=snowfall_limit_samples_d,
         wind_direction_sector=wind_direction_sector,
         precip_type_dominant=precip_type_dominant,
         sunshine_hours=sunshine_hours,

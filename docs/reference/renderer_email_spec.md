@@ -478,6 +478,22 @@ ohne Gradzeichen). Das **Morgenbriefing** zeigt keine Nacht-Pille (Kwarg `report
 Platzhalter. Orte-Vergleich unverändert (Metrik dort nicht wählbar). Alarm bleibt stumm (S7c2).
 Spec: `docs/specs/modules/feat_2799_s7a3b_nacht.md`.
 
+### Pillen Nullgrad- und Schneefallgrenze relativ (seit #2799 S7b2b, 2026-12-03)
+
+Die Trip-Mail (HTML, Klartext, Kompakt) zeigt die Nullgradgrenze und die Schneefallgrenze relativ zur
+höchsten Stelle der Etappe (`bezug_m` aus der bereinigten Ampel). Die Pille ist DE/EN über den Katalog
+gebildet (`mail.pille.freezing_level_bezug`/`_hinweis`, `mail.pille.snowfall_limit_bezug`/`_hinweis`):
+
+- **Mit Bezug:** `0°-Linie +250 m über höchster Stelle (2650 m) · 14:00` (Minus mit U+2212). Wert ist der
+  schärfste Wert der Ampel, die Zeit seine Stunde, der Bezug wird auf ganze Meter gerundet. Ton über
+  `_pille_ampelton`, also nach der relativen Stufe; Kompakt trägt dieselbe Stufe als Präfix.
+- **Ohne Bezug:** `0°-Linie keine Höhe bekannt, nicht bewertet`, neutral, ohne Stufenfarbe.
+- **Schneefallgrenze:** neue Pille, Werte `<= 0` gelten als kein Wert; ohne Wert entfällt sie.
+- **Ton:** aus den ungerundeten Grenzen, die Anzeige rundet (Randfall).
+
+Bis S7b2f steht `freezing_level` nur bei gepatchter `AMPEL_LESER` auf „aktiv"; die Ausgabe ist bis dahin
+byte-gleich. Telegram und SMS folgen in S7b2c. Spec: `docs/specs/modules/feat_2799_s7b2b_tripmail.md`.
+
 ### Windrichtung: Färbung nach Gegenwind bzw. Sektor (seit Issue #3228, 2026-11-20)
 
 Die Windrichtung ist eine abgeleitete Ampelgröße (ADR-0126). Gefärbt wird nicht nach der Gradzahl,

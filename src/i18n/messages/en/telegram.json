@@ -8,6 +8,8 @@
   "telegram.fuss.sicht_maessig": "fair",
   "telegram.fuss.sicht_schlecht": "poor",
   "telegram.fuss.nullgradgrenze": "Freezing level {hoehe} m",
+  "telegram.fuss.freezing_level_bezug": "Freezing level {bezug}",
+  "telegram.fuss.snowfall_limit_bezug": "Snow line {bezug}",
   "telegram.vortag.zeile": "vs. yesterday: {liste}",
   "telegram.vortag.label_regen": "Rain",
   "telegram.vortag.label_boeen": "Gusts",

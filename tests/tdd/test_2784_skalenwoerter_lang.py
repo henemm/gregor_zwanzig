@@ -24,6 +24,7 @@ from output.renderers.narrow import _overview_line, _tg_day_footer
 from tests.helpers.telegram_briefing_fixture import (
     TZ, _rows, _segment, _trend, build_texts,
 )
+from tests.helpers.ampel_allgemein import AMPEL_ALLGEMEIN
 
 _DE_STUFE = re.compile(r"\b(kein|leicht|mittel|hoch|mäßig|stark|sehr stark|schwach)\b")
 
@@ -93,8 +94,10 @@ def test_ac1_ac4_fusszeile_ohne_gewitter_folgt_der_sprache(lang, wort):
     """AC-1/AC-4: Entwarnungszweig der Fusszeile (Stufe NONE) in ``lang``;
     eine Datenluecke zeigt sprachunabhaengig ``?`` (#1331)."""
     seg = _segment_ohne_gewitter()
-    assert _tg_day_footer([seg], ["thunder"], tz=TZ, lang=lang) == f"⚡ {wort}"
-    assert _tg_day_footer([seg], ["thunder"], tz=TZ, has_gap=True, lang=lang) == "⚡ ?"
+    assert _tg_day_footer([seg], ["thunder"], tz=TZ, lang=lang,
+                          ampel=AMPEL_ALLGEMEIN) == f"⚡ {wort}"
+    assert _tg_day_footer([seg], ["thunder"], tz=TZ, has_gap=True, lang=lang,
+                          ampel=AMPEL_ALLGEMEIN) == "⚡ ?"
 
 
 @pytest.mark.parametrize("lang, wort", [("en", "none"), ("de", "kein")])

@@ -73,6 +73,9 @@ class DailyForecast:
     # Issue #2422 S6 (B1): Stunden-Serie der gefuehlten Temperatur im Tagesfenster
     # (Klasse (b) Invers-Min, Token 'TF'). Reines Laufzeit-Feld, kein Speicherformat.
     wind_chill_hourly: tuple[HourlyValue, ...] = field(default_factory=tuple)
+    # Issue #2799 S7b2c: Stunden-Serie der Schneefallgrenze im Tagesfenster
+    # (Werte <= 0 gefiltert) fuer das relative ``SL`` bei aktiver Ampel.
+    snowfall_limit_hourly: tuple[HourlyValue, ...] = field(default_factory=tuple)
     # Klasse (c) Tageswert ohne Stunde:
     wind_direction_sector: Optional[str] = None   # 8-Sektor-Kompasswert (WD)
     precip_type_dominant: Optional[str] = None    # Ein-Buchstaben-Code G/S/M/R (PT)
