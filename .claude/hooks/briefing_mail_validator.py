@@ -1239,6 +1239,91 @@ def ampel_werte_parsen(text: str) -> dict:
     return _soll_modul().ampel_werte_parsen(text, _AMPEL_SPALTEN)
 
 
+#: #2799 S7b2b (E2): Spalten mit Grenzen relativ zur hoechsten Stelle (Bezug + Offset).
+_RELATIVE_SPALTEN = ("freezing_level", "snowfall_limit")
+
+
+def _bezug_aus_pille(text: str, lang: str) -> tuple[int, int] | None:
+    """(relativ, absolut) aus „+250 m über höchster Stelle (2650 m)"; Vorzeichen
+    ``+``, ASCII ``-`` oder U+2212 (Klartext faltet). Andere Pille -> ``None``."""
+    from utils.ascii_fold import fold_ascii
+
+    norm = fold_ascii(unescape(text)).replace("−", "-")
+    for key in ("ueber_hoechste", "unter_hoechste"):
+        vor, rest = fold_ascii(_soll_modul().t(f"geteilt.bezug.{key}", lang)).split("{rel}")
+        mitte, nach = rest.split("{abs}")
+        treffer = re.search(re.escape(vor) + r"([+-]\d+)" + re.escape(mitte) + r"(\d+)"
+                            + re.escape(nach), norm)
+        if treffer:
+            return int(treffer.group(1)), int(treffer.group(2))
+    return None
+
+
+def pruefe_bezug_pille(text: str, bezug_etappen, lang: str = "de") -> str | None:
+    """#2799 S7b2b (AC-12): relativ = absolut minus Bezug (±1 m), der Bezug ist
+    eine der Etappen-Maximalhoehen aus der Konfiguration (nicht zirkulaer)."""
+    werte = _bezug_aus_pille(text, lang)
+    if werte is None:
+        return None
+    rel, absolut = werte
+    if any(abs(absolut - rel - b) <= 1 for b in bezug_etappen or ()):
+        return None
+    return (f"SOLL: Pille {text!r}: Bezug {absolut - rel} m (absolut {absolut} minus relativ "
+            f"{rel}) nicht in den Etappen-Maximalhoehen {list(bezug_etappen or ())} (±1 m)")
+
+
+def _bezug_der_mail(html: str, plain: str, lang: str) -> float | None:
+    """Angezeigter Bezug: Kennzahlen-Kachel „Max Höhe" (HTML), sonst Klartext
+    „max. N m", sonst aus einer Bezugs-Pille (absolut minus relativ)."""
+    label = re.escape(_soll_modul().t("mail.stats.max_hoehe", lang))
+    kachel = re.search(label + r"\s*</div>\s*<div[^>]*>\s*(\d+(?:\.\d+)?)", unescape(html))
+    klar = re.search(r"\bmax\.\s*(\d+(?:\.\d+)?)\s*m\b", plain)
+    if kachel or klar:
+        return float((kachel or klar).group(1))
+    for pille in _pills(html):
+        werte = _bezug_aus_pille(pille, lang)
+        if werte:
+            return float(werte[1] - werte[0])
+    return None
+
+
+def _relativ_gefaerbt(tabellen: list, relativ: list) -> list[str]:
+    """Relative Spalten, die in einer Etappen-Stundentabelle getoent sind."""
+    m = _soll_modul()
+    labels = {m._REG[x].col_label for x in relativ}
+    return sorted({sp for th, zeilen in tabellen for z in zeilen
+                   for sp, (attrs, inhalt) in zip(th[1:], z[1:])
+                   if sp in labels and m.ampel_farbe(attrs, inhalt) != "green"})
+
+
+def _soll_bezug(html: str, plain: str, s: dict, lang: str, tabellen: list) -> tuple[dict, list[str]]:
+    """#2799 S7b2b: Grenzen der relativen Spalten = Bezug der Mail + Offset; der
+    Bezug muss in ``bezug_etappen`` liegen. Ohne Bezug duerfen relative Spalten
+    nicht getoent sein (mit Hinweis „keine Höhe bekannt" oder ohne Quelle)."""
+    relativ = [x for x in _RELATIVE_SPALTEN if x in _AMPEL_SPALTEN]
+    if not relativ:
+        return s["ampel"], []
+    etappen = s.get("bezug_etappen") or []
+    fehler = [f for f in (pruefe_bezug_pille(p, etappen, lang) for p in _pills(html)) if f]
+    bezug = _bezug_der_mail(html, plain, lang)
+    if bezug is None:
+        gefaerbt = _relativ_gefaerbt(tabellen, relativ)
+        if gefaerbt:
+            quelle = ("Hinweis 'keine Hoehe bekannt'" if _soll_modul().t("geteilt.bezug.keine_hoehe", lang)
+                      in unescape(html) else "kein Bezug (Kachel, Klartext, Pille)")
+            fehler.append(f"SOLL: Ampelfarbe relative Spalte(n) {gefaerbt} getoent, aber {quelle} "
+                          f"in der Mail -- Bezug fehlt")
+        return {k: v for k, v in s["ampel"].items() if k not in relativ}, fehler
+    if not any(abs(bezug - b) <= 1 for b in etappen):
+        fehler.append(f"SOLL: Bezug {bezug:g} m der Mail nicht in den Etappen-Maximalhoehen "
+                      f"{list(etappen)} der Konfiguration")
+    grenzen = dict(s["ampel"])
+    for mid in relativ:
+        grenzen[mid] = {seite: {k: (None if v is None else v + bezug) for k, v in (e or {}).items()}
+                        for seite, e in (s["ampel"].get(mid) or {}).items()}
+    return grenzen, fehler
+
+
 def _soll_ampel(html: str, plain: str, s: dict, lang: str, roh: dict | None = None) -> list[str]:
     """Ampelfarbe der Etappen-Stundentabellen gegen die Ampel-Grenzen; erste
     Abweichung je Tabelle und Spalte. Vergleichswert je Zelle: die Zahl der
@@ -1251,7 +1336,8 @@ def _soll_ampel(html: str, plain: str, s: dict, lang: str, roh: dict | None = No
     m = _soll_modul()
     spalten = {m._REG[x].col_label: x for x in _AMPEL_SPALTEN}
     klar = _klartext_zellen(plain, lang, s.get("etappen", ()))["Etappen-Stundentabelle"]
-    tabellen, roh, fehler = _etappen_tabellen_attrs(html, lang), roh or {}, []
+    tabellen, roh = _etappen_tabellen_attrs(html, lang), roh or {}
+    grenzen, fehler = _soll_bezug(html, plain, s, lang, tabellen)  # #2799 S7b2b
     for mid, segmente in roh.items():
         for sid, liste in segmente.items():
             if not 1 <= int(sid) <= len(tabellen):  # nie still ueberspringen (wie #3232 AC-7)
@@ -1273,9 +1359,9 @@ def _soll_ampel(html: str, plain: str, s: dict, lang: str, roh: dict | None = No
                 liste = (roh.get(mid) or {}).get(str(i + 1)) or []
                 if form == m.ZAHL or re.search(r"\d", werte.get(spalte, "")):
                     text = _strip_tags(inhalt) if form == m.ZAHL else werte[spalte]
-                    diff = _ampel_diff(m, s["ampel"], mid, text, ist)
+                    diff = _ampel_diff(m, grenzen, mid, text, ist)
                 elif j < len(liste) and liste[j] is not None:
-                    stufe = m.ampel_stufe(s["ampel"], mid, float(liste[j]))
+                    stufe = m.ampel_stufe(grenzen, mid, float(liste[j]))
                     diff = f"{ist} statt {stufe}" if stufe is not None and ist != stufe else None
                 elif form == m.SYMBOL:
                     continue  # #2799 S7a2: Symbol (Wolken Einfach) ist kein Vergleichswert

@@ -277,6 +277,15 @@ def test_ac7_bezug_gerundet_ton_aus_ungerundeten_grenzen(monkeypatch):
     assert ton == "ampel_orange", f"Ton aus ungerundeten Grenzen erwartet: {ton}"
 
 
+def test_ac7_relativwert_gegen_gerundeten_bezug(monkeypatch):
+    """Adversary F001: 2400,6 bei Bezug 2400,4 -> gerundet 2401 - 2400 = +1;
+    ungerundet waere es ``round(0,2)`` = +0 neben Absolutwert 2401."""
+    _aktiviert(monkeypatch)
+    aus = _mail(monkeypatch, stats=_stats(2400.4), freezing_level_m=2400.6)
+    text, _ton = _pille(aus["html"], "0°-Linie")
+    assert text.startswith("0°-Linie +1 m über höchster Stelle (2401 m) · "), text
+
+
 # ---------------------------------------------------------------------------
 # AC-8: ohne Aktivierung unveraendert
 # ---------------------------------------------------------------------------
@@ -365,6 +374,33 @@ def test_ac11_bezug_nicht_in_etappen_ist_befund(monkeypatch):
     mod = _validator(monkeypatch)
     fehler = mod._soll_ampel(aus["html"], aus["plain"], _soll(mod, [2500, 1800]), "de")
     assert any("Bezug" in f for f in fehler), f"Bezug 2400 nicht in {{2500, 1800}}: {fehler}"
+
+
+def test_ac11_kachel_bezug_nicht_in_etappen_ohne_pillen_ist_befund(monkeypatch):
+    """Adversary F002: ohne Bezugspillen meldet nur die Gegenprobe des
+    Mail-Bezugs (Kachel „Max Höhe" 2400) gegen ``bezug_etappen``."""
+    aus = _mail_2300(monkeypatch)
+    mod = _validator(monkeypatch)
+    html = _ohne_bezugspillen(aus["html"])
+    fehler = mod._soll_ampel(html, aus["plain"], _soll(mod, [2500, 1800]), "de")
+    assert not any("Pille" in f for f in fehler), f"Testaufbau: keine Pillen-Befunde: {fehler}"
+    assert any(f.startswith("SOLL: Bezug 2400 m der Mail nicht in den Etappen-Maximalhoehen")
+               for f in fehler), f"Mail-Bezug 2400 nicht in {{2500, 1800}}: {fehler}"
+
+
+def test_ac11_hinweis_ohne_bezug_keine_rohen_grenzen(monkeypatch):
+    """Adversary F003: ohne Bezug gelten fuer relative Spalten keine Grenzen.
+    Roh als absolute Grenzen gelesen (oben gelb 300 / orange 800 / rot 1500)
+    waere die ungefaerbte 0°Line-Zelle 2300 m rot -- das darf kein Befund sein."""
+    _aktiviert(monkeypatch)
+    aus = _mail(monkeypatch, stats={}, freezing_level_m=2300)
+    mod = _validator(monkeypatch)
+    soll = _soll(mod, [2400])
+    for mid in RELATIV:
+        soll["ampel"][mid] = {"upper": {"yellow": 300, "orange": 800, "red": 1500}, "lower": {}}
+    assert {s for _t, s in _spalte(aus["html"], FZ).values()} == {"ungetoent"}
+    fehler = mod._soll_ampel(aus["html"], aus["plain"], soll, "de")
+    assert not _befunde(fehler, FZ, SL), fehler
 
 
 def test_ac11_gefaerbt_ohne_quelle_und_ohne_hinweis_ist_befund(monkeypatch):

@@ -1796,6 +1796,33 @@ def _pille_nacht(
             _pille_ampelton("temperature_night", [wert], ampel=ampel))
 
 
+# Issue #2799 S7b2b: Pillen relativ zur hoechsten Stelle (Katalog-Praefix).
+_BEZUG_PILLEN_KEY = {"freezing_level": "nullgradlinie", "snowfall_limit": "schneefallgrenze"}
+
+
+def _pille_bezug(
+    metric_id: str, vals_ts: list, *, tz: "ZoneInfo", lang: Lang, ampel: dict,
+) -> Optional[tuple[str, str]]:
+    """Issue #2799 S7b2b: „0°-Linie +250 m über höchster Stelle (2650 m) · 10:00".
+
+    Wert und Stunde = schaerfster Wert (``ampel_schaerfe``); Anzeige gegen den
+    auf ganze Meter gerundeten Bezug (F001), Ton aus den ungerundeten Grenzen.
+    Ohne Marker ``bezug_m``: Hinweis „keine Höhe bekannt", neutral."""
+    from app.ampel import ampel_schaerfe, schlimmster_index
+    if not vals_ts:
+        return None
+    key = f"mail.pille.{_BEZUG_PILLEN_KEY[metric_id]}"
+    if "bezug_m" not in ampel:
+        return (t(f"{key}_hinweis", lang, hinweis=fmt_bezug_hinweis(lang)),
+                _PILL_NEUTRAL_TONE)
+    werte = [v for v, _ in vals_ts]
+    wert, ts = vals_ts[schlimmster_index(
+        werte, lambda v: ampel_schaerfe(ampel, metric_id, v))]
+    bezug = fmt_bezug_wert(wert, round(ampel["bezug_m"]), "etappe", lang)
+    text = t(f"{key}_bezug", lang, bezug=bezug, zeit=f"{local_hour(ts, tz):02d}:00")
+    return (text, _pille_ampelton(metric_id, werte, ampel=ampel))
+
+
 # Issue #2799 S7a3b: Pillen, deren Wert aus dem Nachtfenster stammt (brauchen
 # ``segments``/``night_weather``/``report_type`` statt Tagesfenster-Punkten).
 _NACHTFENSTER_PILLEN = {"temperature_night": _pille_nacht}
@@ -1823,7 +1850,7 @@ def _pill_for_metric(
     """
     del sms_mention_thresholds  # E1: gespeicherte sms_threshold wirkt nicht mehr
     # Issue #1214 Scheibe 6: kanonische Ordnungsquelle statt lokalem Dict.
-    from app.ampel import schwellen_aus_ampel
+    from app.ampel import faerbt_an, schwellen_aus_ampel
     from output.metric_format import thunder_ordinal
 
     # ---- Klasse 2 — Bereichs-/Kontext-Metriken (mit Uhrzeit, neutral) ----
@@ -1880,12 +1907,22 @@ def _pill_for_metric(
                             int(min(vals)), int(max(vals))),
                 _pille_ampelton("cloud_low", vals, ampel=ampel))
 
+    if metric_id == "snowfall_limit":
+        # Issue #2799 S7b2b: nur bewertet; Werte <= 0 sind "kein Wert" (Entscheid 4).
+        if not faerbt_an("pille", metric_id):
+            return None
+        vals_ts = [(dp.snowfall_limit_m, dp.ts) for dp in all_dps
+                   if dp.snowfall_limit_m is not None and dp.snowfall_limit_m > 0]
+        return _pille_bezug(metric_id, vals_ts, tz=tz, lang=lang, ampel=ampel)
+
     if metric_id == "freezing_level":
         # AC-9: "0°-Linie 2.310–2.550 m · Max 15:00" — Tausenderpunkt
         vals_ts = [(dp.freezing_level_m, dp.ts) for dp in all_dps
                    if dp.freezing_level_m is not None]
         if not vals_ts:
             return None
+        if faerbt_an("pille", metric_id):  # Issue #2799 S7b2b: relativ (E2)
+            return _pille_bezug(metric_id, vals_ts, tz=tz, lang=lang, ampel=ampel)
         min_v = int(min(v for v, _ in vals_ts))
         max_v = int(max(v for v, _ in vals_ts))
         max_ts = max(vals_ts, key=lambda x: x[0])[1]

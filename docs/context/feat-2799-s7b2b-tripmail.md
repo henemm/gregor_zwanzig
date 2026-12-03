@@ -83,3 +83,19 @@ S7b2a (live). Danach S7b2c (Telegram/SMS), d1/d2, e, f. S7b2f: `AMPEL_LESER`, `_
 ### Open Questions
 
 Keine für den PO (Formatdetails an Tech Lead delegiert, Gesamt-Spec freigegeben). Offen für Validierung: trägt der Staging-Testtrip die Kennzahlen-Kachel (zeigt der Staging-Lauf).
+
+## TDD-RED (Phase 5, 2026-12-03)
+
+Tests: `tests/tdd/test_2799_s7b2b_tripmail.py` (28 rot, 3 grün). Von den Tests festgelegte Schnittstellen:
+- Wirkungstests patchen `app.ampel.AMPEL_LESER` und zusätzlich `helpers._PILL_CATALOG_ORDER` (+ `snowfall_limit`, Simulation S7b2f); produktiv bleibt die Liste unverändert.
+- Präfix Schneefallgrenze-Pille DE „Schneefallgrenze“, EN „Snow line“; Zeit = Stunde des schärfsten Werts.
+- Validator: neue Funktion `pruefe_bezug_pille(text, bezug_etappen, lang) -> str | None` (`+`, `-`, U+2212; abs − rel ±1 m in `bezug_etappen`); `_soll_ampel(html, plain, s, lang)` liest `s["bezug_etappen"]`; Befunde zu Bezugsproblemen enthalten „Bezug“, Pillen-Abweichung „Pille“ oder „Bezug“; Bezugsquelle Kachel „Max Höhe“ → Klartext „max. 2400m“ (ohne Leerzeichen) → Pille.
+- `trip_soll(trip)["bezug_etappen"]` = max. Wegpunkthöhe je Etappe (Liste).
+- Hinweis-Pille muss per `kachel_metrik` als `freezing_level` erkannt werden.
+
+## Phase 6 Stand (2026-12-03, Übergabe an frische Sitzung)
+
+- GREEN: 401 Tests grün (`docs/artifacts/feat-2799-s7b2b-tripmail/test-run-output.txt`), GREEN auto-freigegeben.
+- Adversary: Runde 1 BROKEN (F001–F003, nur Testlücken), Runde 2 VERIFIED; Protokoll gestempelt, `qa_gate` meldet „Commit is now allowed".
+- S7b2a-Test AC-10 angepasst (Byte-Gleichheit im gepatchten Rückfall abgelöst durch S7b2b Known Limitations; Rest byte-gleich).
+- Alles gestaged (Protokoll per `git add -f`), Commit NOCH OFFEN wegen Renderer-Mail-Gate (#811). Matrix-Nachweis (70 passed) und `record-compare-lokal` (de+en) sind geschrieben; es fehlt nur der `briefing_mail_validator.py`-Nachweis (`*_briefing_validation.yaml`, passed, frisch). Weg auf dem iMac ohne Test-Postfach: Trip-Mail mit `scripts/send_gate_test_mails.py::build_briefing_mail` und `src/output/channels/email.py::build_mime_message(mail_type="trip-briefing")` als .eml ins Scratchpad, dann `uv run python3 .claude/hooks/briefing_mail_validator.py --mail-type trip-briefing --eml <pfad>`. Danach Commit (`feat(#2799): S7b2b Trip-Mail Nullgrad-/Schneefallgrenze relativ zur hoechsten Stelle`, Trailer), Phase `phase7_validate` setzen und `/60-validate #2799`.
