@@ -158,6 +158,8 @@ die echten Katalog-Listen veraendert.
   der Wächter rot.
   - Test: Zusicherung gegen `MetricDefinition.label_de` — also gegen **Daten**, nicht gegen
     Fließtext. Gegenprobe an einer Kopie mit entferntem Zusatz.
+  - **Abgelöst durch #3642** (`fix_3642_gehzeit_label.md`, 2026-12-03): Seit #3091 gilt das Tagesfenster, der
+    Zusatz „(Gehzeit)" entfällt. Anker der Wache ist das Registerfeld `trip_exklusiv`.
 
 - **AC-5:** Given Kommentare in `src/app/metric_catalog.py` nennen Funktionsnamen / When ein
   genannter Name im Code nicht auflösbar ist / Then wird der Wächter rot und nennt den toten Namen.
@@ -255,3 +257,4 @@ die echten Katalog-Listen veraendert.
 ## Changelog
 
 - 2026-08-19: Initial spec created (#1848 Scheibe C)
+- 2026-12-03: AC-4 abgelöst durch #3642 (Zusatz entfällt, Anker `trip_exklusiv`)
