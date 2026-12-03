@@ -1,0 +1,45 @@
+{
+  "verified_commit": "2f4a34c7daae9afaeb153dea210f3eed9e8c4a2a",
+  "findings": [
+    {
+      "ac": "AC-9",
+      "status": "PASS",
+      "url": "staging compare mail de",
+      "evidence": "staging_mail_pruefen.py --typ compare (DE): echt zugestellte Orts-Vergleich-Mail 'GZM 032252-d6a13de2 Vergleich', email_spec_validator.py Exit 0 (inaktiv byte-gleich, Altform gueltig)",
+      "workflow": "feat-2799-s7b2d2-orte-html"
+    },
+    {
+      "ac": "AC-9",
+      "status": "PASS",
+      "url": "staging compare mail en",
+      "evidence": "staging_mail_pruefen.py --typ compare --lang en: echt zugestellte Mail 'GZM 032252-9d91b815 Vergleich', Validator Exit 0",
+      "workflow": "feat-2799-s7b2d2-orte-html"
+    },
+    {
+      "ac": "AC-1..AC-8",
+      "status": "PASS",
+      "url": "kern-tests",
+      "evidence": "Aktivform erst ab S7b2f fuer Nutzer sichtbar; laut Spec nur in Kern-Tests belegt (test_2799_s7b2d2_orte_html.py gruen, CI 6/6 gruen auf PR #3767)",
+      "workflow": "feat-2799-s7b2d2-orte-html"
+    }
+  ],
+  "verified_at": "2026-12-03T22:53:09.676935+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Orts-Vergleich-Mail DE und EN auf Staging zugestellt, Validator Exit 0 (inaktiv byte-gleich)",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "feat-2799-s7b2d2-orte-html": {
+      "verdict": "VERIFIED: Orts-Vergleich-Mail DE und EN auf Staging zugestellt, Validator Exit 0 (inaktiv byte-gleich)",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-03T22:53:09.676935+00:00"
+    }
+  }
+}
