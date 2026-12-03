@@ -1,6 +1,7 @@
 """Token builder per sms_format.md v2.3 §2/§3 (POSITIONAL)."""
 from __future__ import annotations
 
+import re
 from dataclasses import replace
 from typing import Iterable, Optional
 
@@ -39,13 +40,17 @@ VIGI_HR = "VR:"
 # Truncation, via die geteilte Quelle fold_ascii() (#1253).
 
 
+# #3184: echter km-Bereich = eigenes Wort "km" direkt vor einer Zahl.
+KM_RANGE_RE = re.compile(r"\bkm\s*\d\S*")
+
+
 def _sanitize_stage_name(name: str) -> str:
     """Fold umlauts/accents FIRST, then truncate prefix to 10 chars; preserve km range."""
     name = fold_ascii(name)
-    idx = name.find("km")
-    if idx != -1:
-        prefix = name[:idx].strip()[:10].rstrip()
-        km_part = name[idx:].split()[0]
+    m = KM_RANGE_RE.search(name)
+    if m:
+        prefix = name[:m.start()].strip()[:10].rstrip()
+        km_part = m.group(0)
         return (f"{prefix} {km_part}" if prefix else km_part).rstrip(":")
     return name[:10].strip().rstrip(":")
 

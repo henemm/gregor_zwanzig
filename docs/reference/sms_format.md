@@ -1,7 +1,7 @@
 ---
 entity_id: sms_format
 type: reference
-version: "2.54"
+version: "2.55"
 status: active
 created: 2025-12-27
 updated: 2026-11-29
@@ -141,7 +141,7 @@ Konto-Seite zeigt den Stand als „SMS-Antworten auf Befehle X von Y" (Felder `s
 
 | Token | Bedeutung | Beispiel |
 |-------|-----------|----------|
-| `{Name}` | Etappen-/Location-Name (max 10 Zeichen, ASCII) oder mit km-Bereich, `Etappe N` als `EN`; danach ein Leerzeichen, **kein Doppelpunkt** (Issue #3174, PO 2026-11-19: „Jedes Zeichen ist kostbar!!!“; wie `O1` der Orte-SMS) | `E3`, `Ballone` oder `GR221 km0-11` |
+| `{Name}` | Etappen-/Location-Name (max 10 Zeichen, ASCII) oder mit km-Bereich, `Etappe N` als `EN`; danach ein Leerzeichen, **kein Doppelpunkt** (Issue #3174, PO 2026-11-19: „Jedes Zeichen ist kostbar!!!“; wie `O1` der Orte-SMS) | `E3`, `Ballone` oder `GR221 Mall km0-11` |
 
 **Name-Truncation & km-Bereichs-Bewahrung (Issue #936):**
 1. Falten **zuerst** — Umlaute ersetzen (ä→ae, ö→oe, ü→ue, ß→ss) und alle sonstigen
@@ -152,7 +152,7 @@ Konto-Seite zeigt den Stand als „SMS-Antworten auf Befehle X von Y" (Felder `s
 2. Auf "km" prüfen im Namen. Wenn gefunden:
    - Prefix vor "km" auf **max. 10 Zeichen** kürzen.
    - **Kompletten km-Bereich** (z.B. `km0-11`) bewahren und anhängen.
-   - Beispiel: `GR221 Mallorca km0-11` → `GR221 km0-11` (Name gekürzt, km-Teil vollständig).
+   - Beispiel: `GR221 Mallorca km0-11` → `GR221 Mall km0-11` (Namensteil auf 10 Zeichen gekürzt, km-Teil vollständig; Issue #3184).
 3. Wenn kein "km": Standard-Truncation auf 10 Zeichen.
 4. Trailingde Leerzeichen und `:` entfernen (ein Name wie `Ballone:` ergibt `Ballone`, nie einen Doppelpunkt im Kopf).
 
@@ -960,6 +960,7 @@ Implementationen, die SMS-Text und E-Mail-Subject getrennt erzeugen, sind als **
 | 2.41 | 2026-11-16 | §6: Orts-Überlauf im Ortsvergleich — ein Ort mit amtlicher Warnung fällt nie in ` +k Orte`, er bleibt mit Marker sichtbar; zuerst werden die Zellen aller gezeigten Orte vom Listenende gekürzt (gleiches Budget je Ort), dann entfallen Orte ohne Warnung (#3047 Runde 7, AC-23). |
 | 2.53 | 2026-11-29 | **§3.4h: Anzeige-Rundung im Alarm-Token und Puffer an der Schwelle (Issue #3556, ADR-0106 Nachtrag D5).** Die Zahl im Farbpaar-Token folgt der Anzeige-Rundung der Metrik (`get_decimals`): Niederschlag `R4.6->5.4:Y>O` statt `R5->5`, Punkt-Dezimal auch in DE. Verschärfung und Entwarnung entstehen erst jenseits Schwelle ± Puffer; gleich gerundete Von-/Bis-Werte erzeugen keinen Alarm mehr. Die Stundenzeilen-Überschrift und das DE-Komma gelten nur im Alarm-Pfad (E-Mail, Telegram), nicht im SMS-Token. Keine Änderung am Zeichenbudget (Alarm 140, Premium-SMS 153). Spec: `docs/specs/modules/fix_3556_alarm_schwellen_puffer.md`. |
 | 2.54 | 2026-11-30 | **Tagesfenster gilt für alles (Issue #3091, PO-Entscheidung 2026-11-30, ADR-0035-Nachtrag).** `L`/`D`/`FL`/`FD` lesen das Tagesfenster (`build_day_window_points`; Standard 04–19, Konfiguration `day_window_*`) statt der Gehzeit; dieselbe Punktmenge speist Mail-Pillen (auch Temperatur, Wolken, Feuchte), Kurzzusammenfassung, Telegram-Kurzübersicht, Ausblick und die Stundentabellen (Mail-Etappentabelle, Telegram-Segment-Bubbles: erste Zeile = Fensterstart, letzte = Ankunft bzw. Fensterende). Premium-SMS trägt denselben Text. `N`/`FN` bleiben Nachtfenster. Die Aufteilung aus #1317/#1417 ist abgelöst. |
+| 2.55 | 2026-12-03 | **§3.1: km-Bereich im Etappennamen bleibt in der Trip-SMS erhalten (Issue #3184).** `_sms_stage_prefix` kürzte vor `_sanitize_stage_name` auf 10 Zeichen und verlor `km0-11`; jetzt `GR221 Mallorca km0-11` → `GR221 Mall km0-11`. Spec: `docs/specs/modules/feat_3184_sms_km_bereich.md`. |
 
 **Quellen für v2.0:**
 - Vorgänger-Repo `henemm/weather_email_autobot`:
