@@ -149,7 +149,8 @@ describe('AC-11: Cooldown — ⓘ an der Eyebrow, Hinweistext unveraendert', () 
 		assert.ok(hint, '.hint-Absatz fehlt');
 		assert.equal(
 			sichtbarerText(hint![1]),
-			'Mindestabstand zwischen zwei Alerts derselben Metrik — verhindert Spam bei zappelnden Werten.'
+			// #3720: um den Mindestwert ergaenzt.
+			'Mindestabstand zwischen zwei Alerts derselben Metrik — verhindert Spam bei zappelnden Werten. Mindestens 15 Minuten.'
 		);
 		assert.match(html, /data-testid="alert-cooldown-input"/);
 		assert.match(sichtbarerText(html), /Cooldown/);

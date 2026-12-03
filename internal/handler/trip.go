@@ -291,6 +291,15 @@ func CreateTripHandler(s *store.Store, pythonURL string) http.HandlerFunc {
 		// Trip reaktiviert (fachlich ein Wiederherstellen, AC-9). Das reine
 		// Ueberschreiben bleibt frei (AC-6).
 		reaktiviert := vorhanden != nil && vorhanden.ArchivedAt != nil && trip.ArchivedAt == nil
+		// Issue #3720: Mindest-Ruhezeit; ein Upsert darf den eigenen
+		// Bestandswert unveraendert mitsenden, eine Neuanlage hat keinen.
+		var cooldownBestand *int
+		if vorhanden != nil {
+			cooldownBestand = vorhanden.AlertCooldownMinutes
+		}
+		if alertCooldownVerletzt(w, r, trip.AlertCooldownMinutes, cooldownBestand) {
+			return
+		}
 		// Issue #2359: Kennung von einem Ortsvergleich belegt ⇒ 409, VOR der
 		// Quota-Pruefung (sonst maskiert eine Quota-Ablehnung den Konflikt).
 		if vorhanden == nil {
@@ -458,6 +467,14 @@ func UpdateTripHandler(s *store.Store) http.HandlerFunc {
 		// Feld an einer Etappe, ist die Ueberschreibung zurueckgenommen.
 		if req.Stages != nil && bailIf(w, r, etappenTempoUngueltig(*req.Stages), http.StatusUnprocessableEntity, "invalid_params") {
 			return
+		}
+		// Issue #3720: Mindest-Ruhezeit 15; fehlt/null erlaubt, unveraenderter
+		// Bestandswert erlaubt. Vor jedem Merge, nichts wird geschrieben.
+		if req.AlertCooldownMinutes.Set && !req.AlertCooldownMinutes.Null {
+			neu := req.AlertCooldownMinutes.Value
+			if alertCooldownVerletzt(w, r, &neu, existing.AlertCooldownMinutes) {
+				return
+			}
 		}
 
 		// Issue #3196: tempo (Fortbewegung + Grundtempo) -- fehlt = behalten,

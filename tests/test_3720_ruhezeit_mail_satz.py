@@ -83,9 +83,10 @@ def _nutzer(uid: str, lang: str) -> None:
 _FEHLT = object()
 
 
-def _trip_radar_lauf(uid: str, lang: str, cooldown, *, gesperrt_vor_min: int | None = None):
+def _trip_radar_lauf(uid: str, lang: str, cooldown, *, gesperrt_vor_min: int | None = None,
+                     throttle_hours: int | None = None):
     """EIN echter Trip-Radar-Lauf (``TripAlertService`` mit Produktions-Standard
-    ``throttle_hours=2``). Liefert ``(gesendet, mail_rumpfe)``."""
+    ``throttle_hours=2``, sonst ``throttle_hours``). Liefert ``(gesendet, mail_rumpfe)``."""
     from services.trip_alert import TripAlertService
 
     _nutzer(uid, lang)
@@ -98,10 +99,12 @@ def _trip_radar_lauf(uid: str, lang: str, cooldown, *, gesperrt_vor_min: int | N
         ng.record_throttle(uid, ng.SCOPE_TRIP_RADAR, trip_id,
                            datetime.now(timezone.utc) - timedelta(minutes=gesperrt_vor_min))
     post: list[str] = []
+    extra = {} if throttle_hours is None else {"throttle_hours": throttle_hours}
     svc = TripAlertService(
         settings=ng.settings_email_only(), user_id=uid,
         radar_service=ng.radar_service(ng.CountingFrameSource(onset_minutes=8)),
         mail_sink=lambda subject, body: post.append(body),
+        **extra,
     )
     return svc.check_radar_alerts(), post
 
@@ -207,6 +210,42 @@ def test_ac1_trip_leer_drossel_arbeitet_mit_denselben_120_minuten():
             )
             if erwartet:
                 assert _satz(120, "de") in post[0]
+        finally:
+            ng.clean_uid(uid)
+
+
+def test_ac1_trip_leer_standard_folgt_throttle_hours_in_anzeige_und_drossel():
+    """AC-1 + Spec Implementation Details 1 (Adversary F003): der Trip-Standard kommt fuer
+    Anzeige UND Drossel aus ``throttle_hours * 60``. Echter ``TripAlertService`` mit
+    ``throttle_hours=3``, Trip ohne Ruhezeit: Mail nennt „3 Stunden“, Sperre vor 170 Min
+    haelt zurueck, vor 190 Min nicht (Drossel 180 Min). Der Anzeige-Baustein
+    ``_cooldown_display`` (auch Staging-Debug-Ausloeser) liest denselben Standard; sein
+    Standard ohne Angabe ist der Standard des Dienstes."""
+    import inspect
+
+    from services.radar_alert_service import _cooldown_display
+    from services.trip_alert import TripAlertService
+
+    trip = ng.make_trip("t-3720-drei")
+    trip.alert_cooldown_minutes = None
+    for lang in LANGS:
+        assert _satz(180, lang) in _gerendert(_cooldown_display(trip, throttle_hours=3, lang=lang), lang)
+    dienst_standard = inspect.signature(TripAlertService.__init__).parameters["throttle_hours"].default
+    assert _satz(dienst_standard * 60, "de") in _gerendert(_cooldown_display(trip, lang="de"), "de")
+
+    for vor_min, erwartet in ((170, 0), (190, 1)):
+        uid = ng.fresh_uid(f"3720-trip-drei-{vor_min}")
+        try:
+            with ng.frozen_active_window():
+                ng.reset_radar_cache()
+                gesendet, post = _trip_radar_lauf(uid, "de", None, gesperrt_vor_min=vor_min,
+                                                  throttle_hours=3)
+            assert gesendet == erwartet, (
+                f"throttle_hours=3, Trip ohne Ruhezeit, letzte Meldung vor {vor_min} Min: "
+                f"erwartet {erwartet} Zustellung(en) (Drossel 180 Min), erhalten {gesendet}"
+            )
+            if erwartet:
+                assert _satz(180, "de") in post[0], post[0][-600:]
         finally:
             ng.clean_uid(uid)
 

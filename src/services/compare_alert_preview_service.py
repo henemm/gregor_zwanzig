@@ -158,7 +158,7 @@ def _onset(
         build_onset_message, plan_telegram, render_channel_texts,
     )
     from services.compare_alert import CompareAlertService
-    from services.compare_radar_alert import _DEFAULT_COOLDOWN_MINUTES, _format_cooldown_display
+    from services.compare_radar_alert import _format_cooldown_display
     from services.radar_service import NowcastResult
 
     by_loc = {o["location_id"]: o for o in onsets}
@@ -172,7 +172,8 @@ def _onset(
         ))
         for lid in ordered
     ]
-    cooldown = preset.get("alert_cooldown_minutes", _DEFAULT_COOLDOWN_MINUTES)
+    # Issue #3720: dieselbe Aufloesung wie der Versand (null/fehlend => Standard, 0 => kein Satz).
+    cooldown = preset.get("alert_cooldown_minutes")
     # Issue #2986: derselbe Baustein wie der Versand (tz aus dem ersten Ort).
     msg, tz = build_onset_message(
         entities, preset=preset,

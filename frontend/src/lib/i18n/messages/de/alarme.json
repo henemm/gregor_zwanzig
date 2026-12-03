@@ -32,7 +32,7 @@
 	"alarme.premium_sms.tarif_wird_geprueft": "Tarif wird geprüft — der Kanal lässt sich einen Moment lang nicht umschalten.",
 	"alarme.cooldown.titel": "Cooldown",
 	"alarme.cooldown.einheit": "Minuten",
-	"alarme.cooldown.hinweis": "Mindestabstand zwischen zwei Alerts derselben Metrik — verhindert Spam bei zappelnden Werten.",
+	"alarme.cooldown.hinweis": "Mindestabstand zwischen zwei Alerts derselben Metrik — verhindert Spam bei zappelnden Werten. Mindestens 15 Minuten.",
 	"alarme.stille_stunden.titel": "Stille Stunden",
 	"alarme.stille_stunden.aktiv": "Aktiv",
 	"alarme.stille_stunden.hinweis": "In diesem Zeitraum keine Alerts senden (Ortszeit {zonen_bezug}) — gestaute Alerts gehen mit dem nächsten Morgen-Briefing mit.",

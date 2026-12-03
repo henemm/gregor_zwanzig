@@ -139,6 +139,33 @@ describe('#3720 AC-5: AlertCooldownCard (Alarme-Reiter beim Anlegen)', () => {
 		tippe('');
 		assert.equal(u.cooldown_minutes, undefined);
 	});
+
+	// Adversary F002: Ruecksetzung beim Verlassen des Feldes (cooldownUebernehmen). Gleiche
+	// Technik wie bei StilleStunden: die echten Handler aus dem Instanz-Skript mit EINEM Feld.
+	async function karteHandler(start: number | undefined) {
+		const { u } = await karte(start);
+		assert.equal(typeof u.cooldownEingabe, 'function', 'Messaufbau: cooldownEingabe aus dem echten Skript');
+		assert.equal(typeof u.cooldownUebernehmen, 'function', 'Messaufbau: cooldownUebernehmen aus dem echten Skript');
+		return u;
+	}
+
+	test('verlassen_mit_5_setzt_auf_uebernommenen_wert_30_zurueck', async () => {
+		const u = await karteHandler(GESPEICHERT);
+		const { feld: f, ereignis } = feld('5');
+		u.cooldownEingabe(ereignis);
+		u.cooldownUebernehmen(ereignis);
+		assert.equal(f.value, String(GESPEICHERT), `Feld springt beim Verlassen auf ${GESPEICHERT} zurueck`);
+		assert.equal(u.cooldown_minutes, GESPEICHERT, `cooldown_minutes bleibt ${GESPEICHERT}`);
+	});
+
+	test('verlassen_mit_5_bei_leerem_ausgangswert_leert_das_feld', async () => {
+		const u = await karteHandler(undefined);
+		const { feld: f, ereignis } = feld('5');
+		u.cooldownEingabe(ereignis);
+		u.cooldownUebernehmen(ereignis);
+		assert.equal(f.value, '', 'Feld wird beim Verlassen wieder leer (= Standard)');
+		assert.equal(u.cooldown_minutes, undefined, 'cooldown_minutes bleibt undefined');
+	});
 });
 
 describe('#3720: Mindestwert einmal im Modell (zustellungModell.ts)', () => {

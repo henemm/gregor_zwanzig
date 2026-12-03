@@ -66,6 +66,6 @@
 	"zustellung.stille.bis": "Quiet hours to",
 	"zustellung.anpassen.titel": "Adjust",
 	"zustellung.anpassen.cooldown": "Minimum interval between two alerts",
-	"zustellung.anpassen.cooldown_sub": "of the same metric",
+	"zustellung.anpassen.cooldown_sub": "of the same metric, at least 15 minutes",
 	"zustellung.anpassen.minuten": "minutes"
 }

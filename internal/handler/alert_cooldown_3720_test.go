@@ -358,3 +358,48 @@ func TestRuhezeit3720_BestandFremdesNutzersZaehltNicht(t *testing.T) {
 		}
 	}
 }
+
+// AC-7 (Upsert, Adversary F001): POST /api/trips auf die EIGENE bestehende
+// Kennung ist ein Upsert; der gespeicherte Wert dient als Bestand. 10
+// unveraendert => 200, bleibt 10; 12 => 400, bleibt 10. bob (ebenfalls 10)
+// unberuehrt.
+func TestRuhezeit3720_TripPostUpsertBestand10(t *testing.T) {
+	wege := []schreibweg3720{
+		{"trip-post-upsert", "POST", "/api/trips", "trip", "t1",
+			func(f string) string { return `{"id":"t1",` + tripRumpf3720 + f + `}` }},
+		{"briefing-post-route-upsert", "POST", "/api/briefings", "trip", "t1",
+			func(f string) string { return `{"kind":"route","id":"t1",` + tripRumpf3720 + f + `}` }},
+	}
+	for _, weg := range wege {
+		t.Run(weg.name+" wert=10", func(t *testing.T) {
+			s := newTestStore(t)
+			ruhezeitSeed3720(t, s, "alice", intPtr3720(10))
+			ruhezeitSeed3720(t, s, "bob", intPtr3720(10))
+			vorherB := ruhezeitStand3720(t, s, "bob")
+			w := ruhezeitAnfrage3720(t, ruhezeitRouter3720(s), weg.method, weg.path, "alice", weg.body(ruhezeitFeld3720("10")))
+			if !istErfolg3720(w.Code) {
+				t.Fatalf("%s: Upsert mit unveraendertem Bestand 10 muss gelingen, Status %d: %s", weg.name, w.Code, w.Body.String())
+			}
+			if got := ruhezeitGespeichert3720(t, s, "alice", weg.art, weg.id); got == nil || *got != 10 {
+				t.Errorf("%s: Bestand 10 muss bleiben, gespeichert %s", weg.name, fmtPtr3720(got))
+			}
+			if nachB := ruhezeitStand3720(t, s, "bob"); nachB != vorherB {
+				t.Errorf("%s: Daten von bob veraendert", weg.name)
+			}
+		})
+		t.Run(weg.name+" wert=12", func(t *testing.T) {
+			s := newTestStore(t)
+			ruhezeitSeed3720(t, s, "alice", intPtr3720(10))
+			ruhezeitSeed3720(t, s, "bob", intPtr3720(10))
+			vorherB := ruhezeitStand3720(t, s, "bob")
+			w := ruhezeitAnfrage3720(t, ruhezeitRouter3720(s), weg.method, weg.path, "alice", weg.body(ruhezeitFeld3720("12")))
+			pruefeFehlercode3720(t, weg.name, w)
+			if got := ruhezeitGespeichert3720(t, s, "alice", weg.art, weg.id); got == nil || *got != 10 {
+				t.Errorf("%s: Bestand 10 muss nach Ablehnung bleiben, gespeichert %s", weg.name, fmtPtr3720(got))
+			}
+			if nachB := ruhezeitStand3720(t, s, "bob"); nachB != vorherB {
+				t.Errorf("%s: Daten von bob veraendert", weg.name)
+			}
+		})
+	}
+}
