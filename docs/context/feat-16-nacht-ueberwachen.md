@@ -103,3 +103,10 @@ bei der Abnahme gezeigt (Sammelauftrag #3648).
 - PR #3636 Branch `claude/16-nacht-ueberwachen` gepusht; nächster Schritt `/60-validate #16`, danach CI 6/6, Merge, `/70-deploy`
   (Staging-Abnahme: Etappen-Häkchen im Editor, Handy-Etappenkarte dem PO zeigen laut #3648, Trip-Mail-Validator).
 - Im Worktree liegt ein ungetrackter Symlink `frontend/node_modules` (vom Adversary für vitest angelegt, harmlos).
+
+## Stand Übergabe (2026-12-03, nach Phase 6, zweite Mac-Sitzung)
+
+- Aufteilung `_check_stage` (≤50 Z.) + Testlücken der Adversary-Runden 3–6 geschlossen (98 Tests), Runde 7 VERIFIED (PO-Override nach 2× BROKEN), committet a48bc7474, main eingemischt (e6bef6fd5), gepusht.
+- Phase `phase7_validate`; nächster Schritt `/60-validate #16`, danach CI 6/6, Merge, `/70-deploy` (Staging-Abnahme laut #3648).
+- Nebenbefund #3746 (Renderer „nachts ab vor N Tagen“) angelegt, außerhalb Scope. F-R7-1 (LOW, `night_watch is True` vs `is not None`, über Loader unerreichbar) bewusst offen.
+- Projekt hat kein `qa_gate.test_command`; QA-Gate lief im Datei-Modus mit `--checklist`.
