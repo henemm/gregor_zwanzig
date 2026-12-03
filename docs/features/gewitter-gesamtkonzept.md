@@ -860,6 +860,20 @@ Gewitter, die Stufe sagt „kein" — siehe Abschnitt 5).
 
 ---
 
+### 7.3 Nacht-Gewitter-Warnung je Etappe (#16, ADR-0133)
+
+Eine vierte Alarmart, nur für Etappen mit gesetztem Häkchen „Nacht nach dieser Etappe überwachen“ (Standard aus):
+
+- **Auslöser:** Gewitter in den Nachtstunden am Etappenziel (Ende des Ziel-Segments bis 06:00 Ortszeit des Folgetags). Schwelle ist die vorhandene Gewitter-Empfindlichkeit des Trips.
+- **Einmal je Gewitter:** neu gemeldet nur bei höherer Stufe oder nach neuem Beginn. Sperrzeit und Tages-Obergrenze gelten wie bei jedem Alarm.
+- **Ruhezeit:** einzige Ausnahme (ADR-0133, ergänzt ADR-0021). Alle anderen Alarme bleiben in der Ruhezeit zurückgehalten.
+- **Kanäle:** alle vier, gleiche Aussage „nachts ab HH:MM“.
+- **Nicht enthalten:** Radar-Alarm nachts (Folge-Ticket #3607), Frost, Wind.
+
+Spec: `docs/specs/modules/feat_16_nacht_ueberwachen.md`.
+
+---
+
 ## 8. Wo Gewitter erscheint — neun Ausgabeorte
 
 Eine Wettermetrik hat in diesem Produkt **diverse Ausgabeorte, alle müssen bedient werden**

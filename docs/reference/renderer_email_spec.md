@@ -238,6 +238,17 @@ Die Abweichungs-Alarm-Mail (Trip und Ortsvergleich; `src/output/renderers/alert/
 
 Spec: `docs/specs/modules/feat_1737_alarm_stundenzeilen.md`.
 
+## Nacht-Gewitter-Warnung je Etappe (seit Issue #16, ADR-0133, 2026-12-03)
+
+Die Warnung ist ein Abweichungs-Alarm des Trips mit einem Ereignis, dessen Zeit im Nachtfenster liegt (`nacht=True`). Sie ist kein Vergleich mit dem Briefing:
+
+- Kopfzeile (`render.py::_h1`, nur bei genau einem Ereignis): `{Gewitter} nachts: {Stufe}` (Katalog `alarm.abweichung.h1_nacht`, EN „at night“).
+- Zeitzeile (`render.py::_when_suffix`): `· nachts ab HH:MM` (Katalog `alarm.abweichung.nachts_ab`, EN „at night from“). Die Uhrzeit trägt das Tages-Präfix, wenn der Beginn auf den Folgetag fällt.
+- Fußzeile (`render.py::_stand_footer`): nur „Stand: …“, ohne „verglichen mit …“, weil es keinen Briefing-Vergleich gibt.
+- Marker-Header `X-GZ-Mail-Type: deviation-alert` und Betreff-Logik bleiben unverändert.
+
+Spec: `docs/specs/modules/feat_16_nacht_ueberwachen.md`.
+
 ## Abweichungs-Alarm: Farbsatz der Ampel (seit Issue #2793 S2b)
 
 Der Abweichungs-Alarm folgt der Profil-Ampel des Abos (ADR-0106 P4). Für die Ampel-Metriken (Temperatur, Wind, Böen, Niederschlag, Neuschnee, Sicht, UV, Gewitter) steht statt des Urteils „Änderung über/unter deiner Alarm-Schwelle ({schwelle})" ein Farbsatz aus dem Katalog (`alarm.ampel.*`, DE/EN):

@@ -29,6 +29,7 @@
 	"trip.tempo.einheit": "km/h",
 	"trip.tempo.trip_tempo_verwenden": "Trip-Tempo verwenden",
 	"trip.tempo.eigenes_tempo": "eigenes Tempo",
+	"trip.etappe.nacht_ueberwachen": "Nacht nach dieser Etappe überwachen",
 	"trip.tempo.etappen_zurueckgesetzt.one": "Fortbewegung gewechselt: das eigene Tempo von {count} Etappe wurde zurückgesetzt.",
 	"trip.tempo.etappen_zurueckgesetzt.other": "Fortbewegung gewechselt: das eigene Tempo von {count} Etappen wurde zurückgesetzt.",
 	"trip.uebersicht.reihenfolge_profil": "Reihenfolge & Profil",

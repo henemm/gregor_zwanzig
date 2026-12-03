@@ -61,6 +61,8 @@ class AlertEvent:
     # Kalendertage zwischen Versandtag und `occurred_at` (0 = selber Tag,
     # -1 = gestern, +1 = morgen).
     occurred_day_offset: int = 0
+    # Issue #16: Nacht-Gewitter-Warnung am Etappenziel -> "nachts ab HH:MM".
+    nacht: bool = False
     # Liegt `occurred_at` zum Versandzeitpunkt bereits hinter uns?
     occurred_is_past: bool = False
     # DE-Wochentagskuerzel von `occurred_at` fuer die Kurzform ("Do15" statt

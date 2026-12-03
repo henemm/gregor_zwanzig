@@ -250,6 +250,16 @@
 		zurueckgesetztAnzahl = 0;
 		scheduleSave();
 	}
+	// Issue #16: Häkchen „Nacht nach dieser Etappe überwachen“; aus = Feld entfällt (Bestand bleibt unverändert).
+	function nachtWacheSetzen(stageId: string, an: boolean): void {
+		stages = stages.map((s) => {
+			if (s.id !== stageId) return s;
+			if (an) return { ...s, night_watch: true };
+			const { night_watch: _weg, ...rest } = s;
+			return rest;
+		});
+		scheduleSave();
+	}
 	/** Rumpf eines Etappen-Speicherns: `tempo` nur, wenn der Nutzer es geändert hat. */
 	function etappenRumpf(payload: Stage[] = stages): { stages: Stage[]; tempo?: Tempo } {
 		return tempoLokal ? { stages: payload, tempo: tempoLokal } : { stages: payload };
@@ -848,6 +858,7 @@
 								ontempoaendern={() => { tempoEtappeId = tempoEtappeId === stage.id ? null : stage.id; }}
 								onetappentempo={(neu) => etappenTempoSetzen(stage.id, neu)}
 								ontriptempo={() => etappenTempoZuruecknehmen(stage.id)}
+								onnachtwache={(an) => nachtWacheSetzen(stage.id, an)}
 								isFirst={i === 0}
 								onDateChange={(d) => handleDateChange(stage.id, d)}
 								onStartTimeChange={(t) => handleStartTimeChange(stage.id, t)}
@@ -1072,6 +1083,18 @@
 				onkeydown={(e) => e.stopPropagation()}
 			>{$t('trip.hub.tempo_aendern')}</button>
 		{/if}
+		{#if zeile.nachtWacheMoeglich}
+			<!-- Issue #16: Klick auf das Häkchen darf die Zeile nicht auf-/zuklappen. -->
+			<label class="etappen-nacht-wache" role="presentation" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
+				<input
+					type="checkbox"
+					data-testid="etappen-nacht-wache"
+					checked={zeile.nachtWache === true}
+					onchange={(e) => nachtWacheSetzen(stage.id, e.currentTarget.checked)}
+				/>
+				{$t('trip.etappe.nacht_ueberwachen')}
+			</label>
+		{/if}
 	</Listenzeile>
 	{#if zeile.tempoAendern && tempoEtappeId === stage.id}
 		<div class="etappen-zeile-tempo" data-testid="etappen-tempo-karte">
@@ -1147,6 +1170,15 @@
 	}
 	/* #3527: leiser Knopf wie Mockup `btn sm quiet` (ohne Rahmen, transparent, 12px, ink-2);
 	   das Touch-Ziel bleibt 44px. */
+	.etappen-nacht-wache {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--g-s-1);
+		min-height: var(--g-tap-min);
+		font-size: var(--g-text-12px);
+		color: var(--g-ink-2);
+		cursor: pointer;
+	}
 	.etappen-tempo-knopf {
 		min-height: var(--g-tap-min);
 		padding: 0 var(--g-s-1);

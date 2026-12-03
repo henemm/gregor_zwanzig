@@ -42,6 +42,8 @@
 		onetappentempo?: ((tempo: Tempo) => void) | undefined;
 		/** Issue #3197: „Trip-Tempo verwenden" (derselbe Handler wie Desktop). */
 		ontriptempo?: (() => void) | undefined;
+		/** Issue #16: gesetzt → Häkchen „Nacht nach dieser Etappe überwachen“ (derselbe Handler wie Desktop). */
+		onnachtwache?: ((an: boolean) => void) | undefined;
 	}
 	let {
 		stage,
@@ -55,7 +57,8 @@
 		ontempoaendern = undefined,
 		tempoOffen = false,
 		onetappentempo = undefined,
-		ontriptempo = undefined
+		ontriptempo = undefined,
+		onnachtwache = undefined
 	}: Props = $props();
 
 	// Issue #3197: Gehzeit, Kennzeichen und Knopf aus derselben Quelle wie die Desktop-Liste
@@ -137,6 +140,17 @@
 						>{$t('trip.hub.tempo_aendern')}</button>
 					{/if}
 				</div>
+				{#if zeile.nachtWacheMoeglich && onnachtwache}
+					<label class="nacht-wache" role="presentation" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
+						<input
+							type="checkbox"
+							data-testid="stage-cardm-nacht-wache"
+							checked={zeile.nachtWache === true}
+							onchange={(e) => onnachtwache?.(e.currentTarget.checked)}
+						/>
+						{$t('trip.etappe.nacht_ueberwachen')}
+					</label>
+				{/if}
 				{#if tempoOffen && zeile.tempoAendern && tempo}
 					<div
 						class="tempo-karte-mobil"
@@ -258,6 +272,14 @@
 	.eigenes-tempo {
 		font-size: var(--g-text-xs);
 		font-weight: 600;
+		color: var(--g-ink-2);
+	}
+	.nacht-wache {
+		display: flex;
+		align-items: center;
+		gap: var(--g-s-1);
+		min-height: var(--g-tap-min);
+		font-size: var(--g-text-12px);
 		color: var(--g-ink-2);
 	}
 	.tempo-knopf {

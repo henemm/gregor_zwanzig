@@ -1343,6 +1343,7 @@ type Stage struct {
     Waypoints []Waypoint `json:"waypoints"`
     StartTime *string    `json:"start_time,omitempty"`  // HH:MM (Issue #675)
     GrundtempoKmh *float64 `json:"grundtempo_kmh,omitempty"` // Issue #3197: eigenes Grundtempo 0,5..60 km/h
+    NightWatch *bool `json:"night_watch,omitempty"` // Issue #16: Nacht nach dieser Etappe auf Gewitter überwachen; fehlt = aus, nur true wird geschrieben
 }
 ```
 

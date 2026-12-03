@@ -1,0 +1,48 @@
+V1_breakthrough_immer | GEFANGEN: test_r4_f1_normale_nachtwarnung_verbraucht_den_tages_durchbruch_nicht | ['1 failed, 87 passed, 2 warnings in 3.13s']
+  restored identical
+V3_normalfall_true_true | GEFANGEN: test_r4_f1_normale_nachtwarnung_verbraucht_den_tages_durchbruch_nicht | ['1 failed, 87 passed, 2 warnings in 3.55s']
+  restored identical
+V5_identitaet_now_utc | GEFANGEN: test_r3_f3_sperrzeit_wird_mit_der_echten_uhr_gebucht | ['1 failed, 87 passed, 2 warnings in 3.12s']
+  restored identical
+V9_nicht_zugestellt_log_weg | GEFANGEN: test_r2_f005_nicht_zugestellt_bucht_nichts_und_der_folgelauf_warnt | ['1 failed, 87 passed, 2 warnings in 3.06s']
+  restored identical
+W1_ende_ge_zu_gt | UEBERLEBT | ['88 passed, 2 warnings in 3.59s']
+  restored identical
+W2_start_lt_zu_le | UEBERLEBT | ['88 passed, 2 warnings in 3.15s']
+  restored identical
+W3_night_watch_is_not_False | GEFANGEN: test_ac5_ohne_haekchen_kein_nachtabruf_und_keine_warnung, test_ac10_nur_der_erste_nutzer_wird_gewarnt_zustand_je_nutzer | ['2 failed, 86 passed, 2 warnings in 3.11s']
+  restored identical
+W4_waypoints_ge1 | UEBERLEBT | ['88 passed, 2 warnings in 3.55s']
+  restored identical
+W5_ab_nur_start | GEFANGEN: test_f003_vergangene_nachtstunde_loest_keine_warnung_aus | ['1 failed, 87 passed, 2 warnings in 3.02s']
+  restored identical
+W6_ende_inklusive | GEFANGEN: test_ac9_fensterkanten_in_ortszeit[6-1-False-wien], test_ac9_fensterkanten_in_ortszeit[6-1-False-island] | ['2 failed, 86 passed, 2 warnings in 3.20s']
+  restored identical
+W7_default_sensibel | UEBERLEBT | ['88 passed, 2 warnings in 3.12s']
+  restored identical
+W8_med_major | GEFANGEN: test_ac4_verschaerfung_meldet_neu, test_r2_f001_verschaerfung_bricht_die_sperrzeit, test_r3_f1_durchbruch_wird_gezaehlt_und_der_deckel_haelt_die_naechste_warnung | ['4 failed, 84 passed, 2 warnings in 3.05s']
+  restored identical
+W9_06_auf_07 | GEFANGEN: test_ac9_fensterkanten_in_ortszeit[6-1-False-wien], test_ac9_fensterkanten_in_ortszeit[6-1-False-island], test_r2_f004_nach_dem_fensterende_kein_abruf_auch_ohne_briefing | ['3 failed, 85 passed, 2 warnings in 3.63s']
+  restored identical
+W10_cooldown_le | UEBERLEBT | ['88 passed, 2 warnings in 3.61s']
+  restored identical
+W11_pause_ignoriert | GEFANGEN: test_ac13_pausierter_trip_ohne_abruf_und_ohne_warnung | ['1 failed, 87 passed, 2 warnings in 3.54s']
+  restored identical
+W12_briefing_ignoriert | GEFANGEN: test_f001_briefing_in_minuten_ersetzt_die_nachtwarnung | ['1 failed, 87 passed, 2 warnings in 3.50s']
+  restored identical
+W13_fensterende_letzte | GEFANGEN: test_ac4_eine_warnung_und_zweiter_lauf_meldet_nichts_erneut | ['1 failed, 87 passed, 2 warnings in 3.12s']
+  restored identical
+W14_stage_date_none | GEFANGEN: test_f005_etappennummer_der_nacht_steht_in_der_sms | ['1 failed, 87 passed, 2 warnings in 3.12s']
+  restored identical
+W15_sent_nie_true | GEFANGEN: test_ac4_eine_warnung_und_zweiter_lauf_meldet_nichts_erneut, test_ac4_verschaerfung_meldet_neu, test_ac6_warnung_durchbricht_die_ruhezeit_und_protokoll_nennt_sie_nicht | ['33 failed, 55 passed, 2 warnings in 3.27s']
+  restored identical
+W16_beginn_max | UEBERLEBT | ['88 passed, 2 warnings in 3.53s']
+  restored identical
+W17_spitze_min | UEBERLEBT | ['88 passed, 2 warnings in 3.68s']
+  restored identical
+W18_folgetag_0 | GEFANGEN: test_ac4_eine_warnung_und_zweiter_lauf_meldet_nichts_erneut, test_ac4_verschaerfung_meldet_neu, test_ac6_warnung_durchbricht_die_ruhezeit_und_protokoll_nennt_sie_nicht | ['60 failed, 28 passed, 2 warnings in 3.88s']
+  restored identical
+W19_cooldown_urgency_ignoriert | GEFANGEN: test_r2_f001_verschaerfung_bricht_die_sperrzeit | ['1 failed, 87 passed, 2 warnings in 3.30s']
+  restored identical
+W20_tageszaehler_urgency_weg | GEFANGEN: test_r3_f1_durchbruch_wird_gezaehlt_und_der_deckel_haelt_die_naechste_warnung, test_r4_f1_normale_nachtwarnung_verbraucht_den_tages_durchbruch_nicht | ['2 failed, 86 passed, 2 warnings in 3.05s']
+  restored identical

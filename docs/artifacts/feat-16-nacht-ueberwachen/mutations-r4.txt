@@ -1,0 +1,32 @@
+N12 | FAILED tests/tdd/test_feat16_night_watch_alarm.py::test_r3_f1_durchbruch_wird_gezaehlt_und_der_deckel_haelt_die_naechste_warnung 1 failed, 86 passed, 2 warnings in 3.62s 
+  restored identical
+N3 | FAILED tests/tdd/test_feat16_night_watch_alarm.py::test_r3_f2_abruf_ohne_ergebnis_wird_als_warnung_geloggt_nicht_als_fehler 1 failed, 86 passed, 2 warnings in 3.01s 
+  restored identical
+N4 | FAILED tests/tdd/test_feat16_night_watch_alarm.py::test_r3_f3_sperrzeit_wird_mit_der_echten_uhr_gebucht 1 failed, 86 passed, 2 warnings in 3.04s 
+  restored identical
+V1_breakthrough_immer | 87 passed, 2 warnings in 3.05s 
+  restored identical
+V2_deckel_umgangen | FAILED tests/tdd/test_feat16_night_watch_alarm.py::test_r2_f002_tages_obergrenze_sperrt_ausser_bei_eskalation[HIGH-False] FAILED tests/tdd/test_feat16_night_watch_alarm.py::test_r3_f1_durchbruch_wird_gezaehlt_und_der_deckel_haelt_die_naechste_warnung 2 failed, 85 passed, 2 warnings in 3.03s 
+  restored identical
+V3_durchbruch_nie_gezaehlt_is_allowed_true | 87 passed, 2 warnings in 2.99s 
+  restored identical
+V4_sperrzeit_now_utc | FAILED tests/tdd/test_feat16_night_watch_alarm.py::test_r3_f3_sperrzeit_wird_mit_der_echten_uhr_gebucht 1 failed, 86 passed, 2 warnings in 3.56s 
+  restored identical
+V5_identitaet_now_utc | 87 passed, 2 warnings in 3.01s 
+  restored identical
+V6_warn_als_error | FAILED tests/tdd/test_feat16_night_watch_alarm.py::test_r3_f2_abruf_ohne_ergebnis_wird_als_warnung_geloggt_nicht_als_fehler 1 failed, 86 passed, 2 warnings in 3.00s 
+  restored identical
+V7_warn_log_entfernt | FAILED tests/tdd/test_feat16_night_watch_alarm.py::test_ac13_anbieterausfall_wird_benannt_geloggt_und_wirft_nicht FAILED tests/tdd/test_feat16_night_watch_alarm.py::test_r3_f2_abruf_ohne_ergebnis_wird_als_warnung_geloggt_nicht_als_fehler 2 failed, 85 passed, 2 warnings in 3.01s 
+  restored identical
+V8_tageszaehler_jetzt | ERROR    services.notification_service:notification_service.py:2182 Email alert failed for Nacht-Trip: [email] SMTP permanent error 554: b'5.0.0 rig-1405: abgelehnt' WARNING  trip_alert:trip_alert_night.py:154 Nacht-Gewitter-Warnung fuer Trip t16-r2f005 Etappe S2 nicht zugestellt (transport_failed) FAILED tests/tdd/test_feat16_night_watch_alarm.py::test_f004_tageszaehler_steht_nach_dem_versand_auf_eins FAILED tests/tdd/test_feat16_night_watch_alarm.py::test_r2_f005_nicht_zugestellt_bucht_nichts_und_der_folgelauf_warnt FAILED tests/tdd/test_feat16_night_watch_alarm.py::test_r3_f1_durchbruch_wird_gezaehlt_und_der_deckel_haelt_die_naechste_warnung 3 failed, 84 passed, 2 warnings in 3.04s 
+  restored identical
+V9_nicht_zugestellt_log_weg | 87 passed, 2 warnings in 3.04s 
+  restored identical
+
+ZUSAMMENFASSUNG Runde 4 (12 Mutationen, Original je per diff identisch, Schlussdiff identisch):
+Gefangen (9): N12 (r3_f1), N3 (r3_f2), N4 (r3_f3), V2 Deckel umgangen (r2_f002 + r3_f1), V4 Sperrzeit now_utc (r3_f3), V6 warning->error (r3_f2), V7 Warn-Log entfernt (ac13 + r3_f2), V8 Tageszaehler mit jetzt (f004, r2_f005, r3_f1).
+UEBERLEBT (4):
+ V1 _buche: is_escalation_breakthrough=True immer  -> 87 passed  (MEDIUM, F-R4-1)
+ V3 _tageslimit: normaler Fall return True, True   -> 87 passed  (MEDIUM, F-R4-1, gleiche Ursache)
+ V5 Identitaet mit now_utc statt echter Uhr        -> 87 passed  (LOW, F-R4-2; im Betrieb gleich)
+ V9 Log "nicht zugestellt" entfernt                -> 87 passed  (LOW, F-R4-3)

@@ -454,6 +454,16 @@ Lösen im Ortsvergleich mehrere Orte gleichzeitig einen Regen-/Gewitter-Anmarsch
 
 Spec: `docs/specs/modules/fix_1767_nowcast_mehrort_kurzform.md`.
 
+### 3.4j Nacht-Gewitter-Warnung je Etappe (Issue #16, ADR-0133)
+
+Die Nacht-Warnung einer Etappe mit gesetztem Häkchen `night_watch` ist ein gewöhnlicher Gewitter-Alarm des Ziel-Segments. Die Kurzform bekommt **kein eigenes Nacht-Wort und kein neues Token**: das Gewitter steht als Stufen-Token (`TH:…`, ohne Farbpaar, §3.4h) mit der Zeitangabe, die auch jeder andere Gewitter-Alarm trägt. Beispiel (Etappe 2, Gewitter HIGH ab 02 Uhr am Folgetag): `S2 Ziel: TH:-->H@Fr02 02`.
+
+- **Länge:** SMS ≤ 160 Zeichen, Premium-SMS ≤ 153, Telegram-Kurzform identisch zur SMS. Nie übersetzt (ADR-0104).
+- **Ruhezeit:** Die Warnung wird auch in der Ruhezeit gesendet (ADR-0133). Am Text ändert das nichts.
+- **Kanäle:** alle vier Alarm-Kanäle mit demselben Text (ADR-0095, #1701).
+
+Spec: `docs/specs/modules/feat_16_nacht_ueberwachen.md`.
+
 ### 3.4b Confidence-Symbol `C` — entfallen (v2.34, Issue #2233)
 
 Das in v2.1 (Issue #121) spezifizierte Token `C+`/`C~`/`C?` wurde nie im Builder erzeugt und ist per PO-Entscheid 2026-09-08 aus dem Vertrag gestrichen: `confidence_pct` ist keine wählbare Metrik (#710), und das SMS-Zeichenbudget ist knapp. Die Vorhersage-Verlässlichkeit erscheint nur im E-Mail-Textblock.
