@@ -215,11 +215,11 @@ def test_helfer_schaerfster_stundenwert_text_und_stufe_gleicher_treffer(monkeypa
     ampel = _ampel_ort(1800)
     assert ampel_stufe(ampel, "freezing_level", 2017) == "yellow", "Vorbedingung: Mittel gelb"
 
-    text, stufe = _bezug_zelle(ort, "freezing_level", ampel, "de")
+    text, stufe = _bezug_zelle(ort, "freezing_level", "de", ampel=ampel)
     assert text == f"{MINUS}50 m unter Ortshöhe (1750 m)", text
     assert stufe == ampel_stufe(ampel, "freezing_level", 1750) == "orange", stufe
 
-    text_en, stufe_en = _bezug_zelle(ort, "freezing_level", ampel, "en")
+    text_en, stufe_en = _bezug_zelle(ort, "freezing_level", "en", ampel=ampel)
     assert text_en == f"{MINUS}50 m below location elevation (1750 m)", text_en
     assert stufe_en == "orange"
 
@@ -235,7 +235,7 @@ def test_helfer_rueckfall_aggregat_ohne_stundenwerte(monkeypatch):
     ort.freezing_level_m = 2050  # Engine-Tageswert (Vorrang in ``_metric_value``)
     ampel = _ampel_ort(1800)
 
-    text, stufe = _bezug_zelle(ort, "freezing_level", ampel, "de")
+    text, stufe = _bezug_zelle(ort, "freezing_level", "de", ampel=ampel)
     assert text == "+250 m über Ortshöhe (2050 m)", text
     assert stufe == ampel_stufe(ampel, "freezing_level", 2050) == "yellow", stufe
 
@@ -414,7 +414,7 @@ def test_ort_ohne_hoehe_hinweis_in_klartext_telegram_kompakt_de_en(
     from output.renderers.comparison import _bezug_zelle
 
     for metric in RELATIV:
-        zelle, stufe = _bezug_zelle(result.locations[0], metric, _ampel_ort(None), lang)
+        zelle, stufe = _bezug_zelle(result.locations[0], metric, lang, ampel=_ampel_ort(None))
         assert zelle == hinweis and stufe is None, (zelle, stufe)
 
 
@@ -520,7 +520,7 @@ def test_rueckfall_aggregat_kein_wert_bleibt_ohne_wert(monkeypatch):
     ort = _ort("Grat", 2400, sl={h: 0 for h in range(8, 17)} | {13: -50})
     result = _ergebnis(ort)
 
-    assert _bezug_zelle(ort, "snowfall_limit", _ampel_ort(2400), "de") == (None, None)
+    assert _bezug_zelle(ort, "snowfall_limit", "de", ampel=_ampel_ort(2400)) == (None, None)
     assert _klartext_zelle(_klartext(result), "Grat", "de", "snowfall_limit") == NO_VALUE
     tg = _telegram(result)
     sl = [(p, z) for p, z in _telegram_wertzeilen(tg, "Grat") if z.startswith("Schneefallgrenze")]
@@ -557,7 +557,7 @@ def test_kanal_paritaet_gleiche_stufe_trotz_mildem_tagesmittel(monkeypatch):
 
     from output.renderers.comparison import _bezug_zelle
 
-    _text, stufe = _bezug_zelle(ort, "freezing_level", ampel, "de")
+    _text, stufe = _bezug_zelle(ort, "freezing_level", "de", ampel=ampel)
     sms_stufe = ampel_stufe(ampel, "freezing_level", 1800 - 50)
     assert stufe == sms_stufe == "orange", (stufe, sms_stufe)
     assert _ampel_stunde(ort, "freezing_level", 1750, ampel=ampel) == "@11"

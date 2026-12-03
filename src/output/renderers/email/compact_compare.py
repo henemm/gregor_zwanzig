@@ -114,8 +114,8 @@ def _ortszeile(loc_result: LocationResult, renderer_ids: list[str],
         value = _metric_value(loc_result, rid, summary)
         if value is None:
             zelle = "-"
-        elif _bezug_aktiv(ampel_ort, rid):
-            zelle = _bezug_zelle(loc_result, rid, ampel_ort, lang)[0] or "-"
+        elif _bezug_aktiv(rid, ampel=ampel_ort):
+            zelle = _bezug_zelle(loc_result, rid, lang, ampel=ampel_ort)[0] or "-"
         else:
             zelle = _fmt_overview_cell(
                 row[2], value, loc_result, lang=lang, metric_id=rid,

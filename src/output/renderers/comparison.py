@@ -291,8 +291,8 @@ def render_comparison_text(
             value = _metric_value(loc_result, metric_id)
             if value is None:
                 cell = NO_VALUE
-            elif _bezug_aktiv(ampel_ort, metric_id):
-                cell = _bezug_zelle(loc_result, metric_id, ampel_ort, lang)[0] or NO_VALUE
+            elif _bezug_aktiv(metric_id, ampel=ampel_ort):
+                cell = _bezug_zelle(loc_result, metric_id, lang, ampel=ampel_ort)[0] or NO_VALUE
             else:
                 # Issue #1680 S1: der Klartext-Teil der Mail zeigt die
                 # Herkunft der Gewitterstufe genau wie der HTML-Teil.
@@ -707,7 +707,7 @@ def _ampel_stunde(loc_result: LocationResult, metric_id: str, value, *, ampel: d
     return f"@{local_dt(ts, location_tz(loc_result.location)).hour:02d}"
 
 
-def _bezug_aktiv(ampel: dict | None, metric_id: str) -> bool:
+def _bezug_aktiv(metric_id: str, *, ampel: dict | None) -> bool:
     """Issue #2799 S7b2d1: Grenze der Orte-Uebersicht relativ zur Ortshoehe?"""
     from app.ampel import AMPEL_RELATIV, faerbt_an
 
@@ -717,7 +717,7 @@ def _bezug_aktiv(ampel: dict | None, metric_id: str) -> bool:
 
 
 def _bezug_zelle(
-    loc_result: LocationResult, metric_id: str, ampel: dict, lang: Lang,
+    loc_result: LocationResult, metric_id: str, lang: Lang, *, ampel: dict,
 ) -> tuple[Optional[str], Optional[str]]:
     """Issue #2799 S7b2d1: (Text, Stufe) einer Grenze relativ zur Ortshoehe.
 
@@ -765,8 +765,8 @@ def _plain_metric_cell(
     value = _metric_value(loc_result, metric_id, summary)
     if value is None:
         return None
-    if _bezug_aktiv(ampel, metric_id):
-        text = _bezug_zelle(loc_result, metric_id, ampel, lang)[0]
+    if _bezug_aktiv(metric_id, ampel=ampel):
+        text = _bezug_zelle(loc_result, metric_id, lang, ampel=ampel)[0]
         return f"{t(label_key, lang)} {text}" if text is not None else None
     zelle = _fmt_overview_cell(
         fmt, value, loc_result, include_origin=True, lang=lang,
@@ -960,7 +960,7 @@ def _telegram_wertzeilen(
 
     def zeile(mid: str) -> str:
         # Issue #2799 S7b2d1: Stufe aus demselben Treffer wie der Zelltext.
-        stufe = (_bezug_zelle(loc_result, mid, ampel, lang)[1] if _bezug_aktiv(ampel, mid)
+        stufe = (_bezug_zelle(loc_result, mid, lang, ampel=ampel)[1] if _bezug_aktiv(mid, ampel=ampel)
                  else _telegram_stufe(zeilen_ampel.get(mid), loc_result, mid, summary))
         return wert_zeile(zellen[mid], stufe, lang=lang, symbol=_telegram_symbol(mid))
 
