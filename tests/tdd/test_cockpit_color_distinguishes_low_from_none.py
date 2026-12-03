@@ -155,7 +155,10 @@ def test_ac3_nur_leichtes_gewitter_faerbt_die_etappe_gelb():
 # gelb bzw. rot.
 # ---------------------------------------------------------------------------
 
-def test_ac4_mittleres_gewitter_bleibt_gelb():
+def test_ac4_mittleres_gewitter_ist_orange_unter_allgemein():
+    """Issue #3260 S3b2 (Spec feat_3260_s3b2_pille_abo_ampel): die Pille
+    bewertet Gewitter aus der Abo-Ampel; unter „Allgemein" ist Gewitter
+    „mittel" orange („Kritisch"), wie im Briefing -- nicht mehr gelb."""
     from services.stage_weather import compute_stage_weather
 
     stage, provider = _stage_with_thunder("s_med", 42.0, 8.0, thunder_level=ThunderLevel.MED)
@@ -164,8 +167,8 @@ def test_ac4_mittleres_gewitter_bleibt_gelb():
     results = compute_stage_weather(trip, provider, user_id="nutzer_stage_weather")
 
     assert results["s_med"] is not None
-    assert results["s_med"]["risk"] == "yellow", (
-        f"AC-4: ThunderLevel.MED muss weiterhin 'yellow' liefern, sah {results['s_med']}"
+    assert results["s_med"]["risk"] == "orange", (
+        f"ThunderLevel.MED unter Allgemein muss 'orange' liefern, sah {results['s_med']}"
     )
 
 

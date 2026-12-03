@@ -146,7 +146,7 @@ def test_ac1_endpoint_response_contract_and_null_field():
     }
     assert "wind_max_kmh" in ws
     assert ws["wind_max_kmh"] is None, "Fehlendes Feld muss als JSON null erscheinen, nicht fehlen"
-    assert result["risk"] in ("green", "yellow", "red")
+    assert result["risk"] in ("green", "yellow", "orange", "red")
 
 
 # ---------------------------------------------------------------------------
@@ -174,7 +174,7 @@ def test_ac5_fail_soft_returns_http_200_with_null_result():
     body = resp.json()
     assert body["results"]["broken"] is None
     assert body["results"]["ok"] is not None
-    assert body["results"]["ok"]["risk"] in ("green", "yellow", "red")
+    assert body["results"]["ok"]["risk"] in ("green", "yellow", "orange", "red")
 
 
 # ---------------------------------------------------------------------------

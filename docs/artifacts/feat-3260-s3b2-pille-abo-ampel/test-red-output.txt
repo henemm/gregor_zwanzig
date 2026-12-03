@@ -1,0 +1,804 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.6.0
+rootdir: /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray
+configfile: pyproject.toml
+plugins: socket-0.8.0, xdist-3.8.0, timeout-2.4.0, anyio-4.14.2
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+collected 46 items
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py FFFFFFFFFFFFFFFF.FFF.FF [ 50%]
+FFFF..                                                                   [ 63%]
+tests/tdd/test_stage_weather_parity.py ..F...                            [ 76%]
+tests/tdd/test_stage_weather_endpoint.py .......                         [ 91%]
+tests/tdd/test_cockpit_color_distinguishes_low_from_none.py ..F.         [100%]
+
+=================================== FAILURES ===================================
+_______ test_zeilen_stufe_bewertet_aus_der_ampel[row0-roh_ampel0-orange] _______
+
+row = {'gust': 46.0}, roh_ampel = {'template': 'allgemein'}, soll = 'orange'
+
+    @pytest.mark.parametrize("row, roh_ampel, soll", [
+        ({"gust": 46.0}, ALLGEMEIN, "orange"),                 # AC-1
+        ({"gust": 46.0}, BOEEN_ORANGE_50, "yellow"),           # AC-2
+        ({"gust": 10.0}, ALLGEMEIN, "green"),                  # AC-3
+        ({"gust": 35.0}, ALLGEMEIN, "yellow"),                 # AC-3
+        ({"gust": 65.0}, ALLGEMEIN, "red"),                    # AC-3
+        ({"wind": 70.0, "gust": 20.0}, ALLGEMEIN, "red"),      # AC-9
+        ({"cloud": 85.0, "gust": 10.0}, ALLGEMEIN, "green"),   # AC-7
+        ({"thunder": ThunderLevel.MED}, ALLGEMEIN, "orange"),  # Gewitter mittel
+        ({"thunder": ThunderLevel.HIGH}, ALLGEMEIN, "red"),
+        ({"thunder": 25.0}, ALLGEMEIN, "red"),                 # Legacy-Zahl > 20
+        ({"thunder": 5.0}, ALLGEMEIN, "orange"),               # Legacy-Zahl > 0
+        ({"precip": 2.0, "temp": 29.0}, ALLGEMEIN, "orange"),  # Paar-Eskalation
+        ({}, ALLGEMEIN, "green"),                              # leere Zeile
+    ])
+    def test_zeilen_stufe_bewertet_aus_der_ampel(row, roh_ampel, soll):
+>       from output.metric_format import zeilen_stufe
+E       ImportError: cannot import name 'zeilen_stufe' from 'output.metric_format' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/src/output/metric_format.py)
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:244: ImportError
+_______ test_zeilen_stufe_bewertet_aus_der_ampel[row1-roh_ampel1-yellow] _______
+
+row = {'gust': 46.0}
+roh_ampel = {'template': 'allgemein', 'metrics': {'gust': {'upper': {'yellow': 30, 'orange': 50, 'red': 60}}}}
+soll = 'yellow'
+
+    @pytest.mark.parametrize("row, roh_ampel, soll", [
+        ({"gust": 46.0}, ALLGEMEIN, "orange"),                 # AC-1
+        ({"gust": 46.0}, BOEEN_ORANGE_50, "yellow"),           # AC-2
+        ({"gust": 10.0}, ALLGEMEIN, "green"),                  # AC-3
+        ({"gust": 35.0}, ALLGEMEIN, "yellow"),                 # AC-3
+        ({"gust": 65.0}, ALLGEMEIN, "red"),                    # AC-3
+        ({"wind": 70.0, "gust": 20.0}, ALLGEMEIN, "red"),      # AC-9
+        ({"cloud": 85.0, "gust": 10.0}, ALLGEMEIN, "green"),   # AC-7
+        ({"thunder": ThunderLevel.MED}, ALLGEMEIN, "orange"),  # Gewitter mittel
+        ({"thunder": ThunderLevel.HIGH}, ALLGEMEIN, "red"),
+        ({"thunder": 25.0}, ALLGEMEIN, "red"),                 # Legacy-Zahl > 20
+        ({"thunder": 5.0}, ALLGEMEIN, "orange"),               # Legacy-Zahl > 0
+        ({"precip": 2.0, "temp": 29.0}, ALLGEMEIN, "orange"),  # Paar-Eskalation
+        ({}, ALLGEMEIN, "green"),                              # leere Zeile
+    ])
+    def test_zeilen_stufe_bewertet_aus_der_ampel(row, roh_ampel, soll):
+>       from output.metric_format import zeilen_stufe
+E       ImportError: cannot import name 'zeilen_stufe' from 'output.metric_format' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/src/output/metric_format.py)
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:244: ImportError
+_______ test_zeilen_stufe_bewertet_aus_der_ampel[row2-roh_ampel2-green] ________
+
+row = {'gust': 10.0}, roh_ampel = {'template': 'allgemein'}, soll = 'green'
+
+    @pytest.mark.parametrize("row, roh_ampel, soll", [
+        ({"gust": 46.0}, ALLGEMEIN, "orange"),                 # AC-1
+        ({"gust": 46.0}, BOEEN_ORANGE_50, "yellow"),           # AC-2
+        ({"gust": 10.0}, ALLGEMEIN, "green"),                  # AC-3
+        ({"gust": 35.0}, ALLGEMEIN, "yellow"),                 # AC-3
+        ({"gust": 65.0}, ALLGEMEIN, "red"),                    # AC-3
+        ({"wind": 70.0, "gust": 20.0}, ALLGEMEIN, "red"),      # AC-9
+        ({"cloud": 85.0, "gust": 10.0}, ALLGEMEIN, "green"),   # AC-7
+        ({"thunder": ThunderLevel.MED}, ALLGEMEIN, "orange"),  # Gewitter mittel
+        ({"thunder": ThunderLevel.HIGH}, ALLGEMEIN, "red"),
+        ({"thunder": 25.0}, ALLGEMEIN, "red"),                 # Legacy-Zahl > 20
+        ({"thunder": 5.0}, ALLGEMEIN, "orange"),               # Legacy-Zahl > 0
+        ({"precip": 2.0, "temp": 29.0}, ALLGEMEIN, "orange"),  # Paar-Eskalation
+        ({}, ALLGEMEIN, "green"),                              # leere Zeile
+    ])
+    def test_zeilen_stufe_bewertet_aus_der_ampel(row, roh_ampel, soll):
+>       from output.metric_format import zeilen_stufe
+E       ImportError: cannot import name 'zeilen_stufe' from 'output.metric_format' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/src/output/metric_format.py)
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:244: ImportError
+_______ test_zeilen_stufe_bewertet_aus_der_ampel[row3-roh_ampel3-yellow] _______
+
+row = {'gust': 35.0}, roh_ampel = {'template': 'allgemein'}, soll = 'yellow'
+
+    @pytest.mark.parametrize("row, roh_ampel, soll", [
+        ({"gust": 46.0}, ALLGEMEIN, "orange"),                 # AC-1
+        ({"gust": 46.0}, BOEEN_ORANGE_50, "yellow"),           # AC-2
+        ({"gust": 10.0}, ALLGEMEIN, "green"),                  # AC-3
+        ({"gust": 35.0}, ALLGEMEIN, "yellow"),                 # AC-3
+        ({"gust": 65.0}, ALLGEMEIN, "red"),                    # AC-3
+        ({"wind": 70.0, "gust": 20.0}, ALLGEMEIN, "red"),      # AC-9
+        ({"cloud": 85.0, "gust": 10.0}, ALLGEMEIN, "green"),   # AC-7
+        ({"thunder": ThunderLevel.MED}, ALLGEMEIN, "orange"),  # Gewitter mittel
+        ({"thunder": ThunderLevel.HIGH}, ALLGEMEIN, "red"),
+        ({"thunder": 25.0}, ALLGEMEIN, "red"),                 # Legacy-Zahl > 20
+        ({"thunder": 5.0}, ALLGEMEIN, "orange"),               # Legacy-Zahl > 0
+        ({"precip": 2.0, "temp": 29.0}, ALLGEMEIN, "orange"),  # Paar-Eskalation
+        ({}, ALLGEMEIN, "green"),                              # leere Zeile
+    ])
+    def test_zeilen_stufe_bewertet_aus_der_ampel(row, roh_ampel, soll):
+>       from output.metric_format import zeilen_stufe
+E       ImportError: cannot import name 'zeilen_stufe' from 'output.metric_format' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/src/output/metric_format.py)
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:244: ImportError
+________ test_zeilen_stufe_bewertet_aus_der_ampel[row4-roh_ampel4-red] _________
+
+row = {'gust': 65.0}, roh_ampel = {'template': 'allgemein'}, soll = 'red'
+
+    @pytest.mark.parametrize("row, roh_ampel, soll", [
+        ({"gust": 46.0}, ALLGEMEIN, "orange"),                 # AC-1
+        ({"gust": 46.0}, BOEEN_ORANGE_50, "yellow"),           # AC-2
+        ({"gust": 10.0}, ALLGEMEIN, "green"),                  # AC-3
+        ({"gust": 35.0}, ALLGEMEIN, "yellow"),                 # AC-3
+        ({"gust": 65.0}, ALLGEMEIN, "red"),                    # AC-3
+        ({"wind": 70.0, "gust": 20.0}, ALLGEMEIN, "red"),      # AC-9
+        ({"cloud": 85.0, "gust": 10.0}, ALLGEMEIN, "green"),   # AC-7
+        ({"thunder": ThunderLevel.MED}, ALLGEMEIN, "orange"),  # Gewitter mittel
+        ({"thunder": ThunderLevel.HIGH}, ALLGEMEIN, "red"),
+        ({"thunder": 25.0}, ALLGEMEIN, "red"),                 # Legacy-Zahl > 20
+        ({"thunder": 5.0}, ALLGEMEIN, "orange"),               # Legacy-Zahl > 0
+        ({"precip": 2.0, "temp": 29.0}, ALLGEMEIN, "orange"),  # Paar-Eskalation
+        ({}, ALLGEMEIN, "green"),                              # leere Zeile
+    ])
+    def test_zeilen_stufe_bewertet_aus_der_ampel(row, roh_ampel, soll):
+>       from output.metric_format import zeilen_stufe
+E       ImportError: cannot import name 'zeilen_stufe' from 'output.metric_format' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/src/output/metric_format.py)
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:244: ImportError
+________ test_zeilen_stufe_bewertet_aus_der_ampel[row5-roh_ampel5-red] _________
+
+row = {'wind': 70.0, 'gust': 20.0}, roh_ampel = {'template': 'allgemein'}
+soll = 'red'
+
+    @pytest.mark.parametrize("row, roh_ampel, soll", [
+        ({"gust": 46.0}, ALLGEMEIN, "orange"),                 # AC-1
+        ({"gust": 46.0}, BOEEN_ORANGE_50, "yellow"),           # AC-2
+        ({"gust": 10.0}, ALLGEMEIN, "green"),                  # AC-3
+        ({"gust": 35.0}, ALLGEMEIN, "yellow"),                 # AC-3
+        ({"gust": 65.0}, ALLGEMEIN, "red"),                    # AC-3
+        ({"wind": 70.0, "gust": 20.0}, ALLGEMEIN, "red"),      # AC-9
+        ({"cloud": 85.0, "gust": 10.0}, ALLGEMEIN, "green"),   # AC-7
+        ({"thunder": ThunderLevel.MED}, ALLGEMEIN, "orange"),  # Gewitter mittel
+        ({"thunder": ThunderLevel.HIGH}, ALLGEMEIN, "red"),
+        ({"thunder": 25.0}, ALLGEMEIN, "red"),                 # Legacy-Zahl > 20
+        ({"thunder": 5.0}, ALLGEMEIN, "orange"),               # Legacy-Zahl > 0
+        ({"precip": 2.0, "temp": 29.0}, ALLGEMEIN, "orange"),  # Paar-Eskalation
+        ({}, ALLGEMEIN, "green"),                              # leere Zeile
+    ])
+    def test_zeilen_stufe_bewertet_aus_der_ampel(row, roh_ampel, soll):
+>       from output.metric_format import zeilen_stufe
+E       ImportError: cannot import name 'zeilen_stufe' from 'output.metric_format' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/src/output/metric_format.py)
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:244: ImportError
+_______ test_zeilen_stufe_bewertet_aus_der_ampel[row6-roh_ampel6-green] ________
+
+row = {'cloud': 85.0, 'gust': 10.0}, roh_ampel = {'template': 'allgemein'}
+soll = 'green'
+
+    @pytest.mark.parametrize("row, roh_ampel, soll", [
+        ({"gust": 46.0}, ALLGEMEIN, "orange"),                 # AC-1
+        ({"gust": 46.0}, BOEEN_ORANGE_50, "yellow"),           # AC-2
+        ({"gust": 10.0}, ALLGEMEIN, "green"),                  # AC-3
+        ({"gust": 35.0}, ALLGEMEIN, "yellow"),                 # AC-3
+        ({"gust": 65.0}, ALLGEMEIN, "red"),                    # AC-3
+        ({"wind": 70.0, "gust": 20.0}, ALLGEMEIN, "red"),      # AC-9
+        ({"cloud": 85.0, "gust": 10.0}, ALLGEMEIN, "green"),   # AC-7
+        ({"thunder": ThunderLevel.MED}, ALLGEMEIN, "orange"),  # Gewitter mittel
+        ({"thunder": ThunderLevel.HIGH}, ALLGEMEIN, "red"),
+        ({"thunder": 25.0}, ALLGEMEIN, "red"),                 # Legacy-Zahl > 20
+        ({"thunder": 5.0}, ALLGEMEIN, "orange"),               # Legacy-Zahl > 0
+        ({"precip": 2.0, "temp": 29.0}, ALLGEMEIN, "orange"),  # Paar-Eskalation
+        ({}, ALLGEMEIN, "green"),                              # leere Zeile
+    ])
+    def test_zeilen_stufe_bewertet_aus_der_ampel(row, roh_ampel, soll):
+>       from output.metric_format import zeilen_stufe
+E       ImportError: cannot import name 'zeilen_stufe' from 'output.metric_format' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/src/output/metric_format.py)
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:244: ImportError
+_______ test_zeilen_stufe_bewertet_aus_der_ampel[row7-roh_ampel7-orange] _______
+
+row = {'thunder': <ThunderLevel.MED: 'MED'>}
+roh_ampel = {'template': 'allgemein'}, soll = 'orange'
+
+    @pytest.mark.parametrize("row, roh_ampel, soll", [
+        ({"gust": 46.0}, ALLGEMEIN, "orange"),                 # AC-1
+        ({"gust": 46.0}, BOEEN_ORANGE_50, "yellow"),           # AC-2
+        ({"gust": 10.0}, ALLGEMEIN, "green"),                  # AC-3
+        ({"gust": 35.0}, ALLGEMEIN, "yellow"),                 # AC-3
+        ({"gust": 65.0}, ALLGEMEIN, "red"),                    # AC-3
+        ({"wind": 70.0, "gust": 20.0}, ALLGEMEIN, "red"),      # AC-9
+        ({"cloud": 85.0, "gust": 10.0}, ALLGEMEIN, "green"),   # AC-7
+        ({"thunder": ThunderLevel.MED}, ALLGEMEIN, "orange"),  # Gewitter mittel
+        ({"thunder": ThunderLevel.HIGH}, ALLGEMEIN, "red"),
+        ({"thunder": 25.0}, ALLGEMEIN, "red"),                 # Legacy-Zahl > 20
+        ({"thunder": 5.0}, ALLGEMEIN, "orange"),               # Legacy-Zahl > 0
+        ({"precip": 2.0, "temp": 29.0}, ALLGEMEIN, "orange"),  # Paar-Eskalation
+        ({}, ALLGEMEIN, "green"),                              # leere Zeile
+    ])
+    def test_zeilen_stufe_bewertet_aus_der_ampel(row, roh_ampel, soll):
+>       from output.metric_format import zeilen_stufe
+E       ImportError: cannot import name 'zeilen_stufe' from 'output.metric_format' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/src/output/metric_format.py)
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:244: ImportError
+________ test_zeilen_stufe_bewertet_aus_der_ampel[row8-roh_ampel8-red] _________
+
+row = {'thunder': <ThunderLevel.HIGH: 'HIGH'>}
+roh_ampel = {'template': 'allgemein'}, soll = 'red'
+
+    @pytest.mark.parametrize("row, roh_ampel, soll", [
+        ({"gust": 46.0}, ALLGEMEIN, "orange"),                 # AC-1
+        ({"gust": 46.0}, BOEEN_ORANGE_50, "yellow"),           # AC-2
+        ({"gust": 10.0}, ALLGEMEIN, "green"),                  # AC-3
+        ({"gust": 35.0}, ALLGEMEIN, "yellow"),                 # AC-3
+        ({"gust": 65.0}, ALLGEMEIN, "red"),                    # AC-3
+        ({"wind": 70.0, "gust": 20.0}, ALLGEMEIN, "red"),      # AC-9
+        ({"cloud": 85.0, "gust": 10.0}, ALLGEMEIN, "green"),   # AC-7
+        ({"thunder": ThunderLevel.MED}, ALLGEMEIN, "orange"),  # Gewitter mittel
+        ({"thunder": ThunderLevel.HIGH}, ALLGEMEIN, "red"),
+        ({"thunder": 25.0}, ALLGEMEIN, "red"),                 # Legacy-Zahl > 20
+        ({"thunder": 5.0}, ALLGEMEIN, "orange"),               # Legacy-Zahl > 0
+        ({"precip": 2.0, "temp": 29.0}, ALLGEMEIN, "orange"),  # Paar-Eskalation
+        ({}, ALLGEMEIN, "green"),                              # leere Zeile
+    ])
+    def test_zeilen_stufe_bewertet_aus_der_ampel(row, roh_ampel, soll):
+>       from output.metric_format import zeilen_stufe
+E       ImportError: cannot import name 'zeilen_stufe' from 'output.metric_format' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/src/output/metric_format.py)
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:244: ImportError
+________ test_zeilen_stufe_bewertet_aus_der_ampel[row9-roh_ampel9-red] _________
+
+row = {'thunder': 25.0}, roh_ampel = {'template': 'allgemein'}, soll = 'red'
+
+    @pytest.mark.parametrize("row, roh_ampel, soll", [
+        ({"gust": 46.0}, ALLGEMEIN, "orange"),                 # AC-1
+        ({"gust": 46.0}, BOEEN_ORANGE_50, "yellow"),           # AC-2
+        ({"gust": 10.0}, ALLGEMEIN, "green"),                  # AC-3
+        ({"gust": 35.0}, ALLGEMEIN, "yellow"),                 # AC-3
+        ({"gust": 65.0}, ALLGEMEIN, "red"),                    # AC-3
+        ({"wind": 70.0, "gust": 20.0}, ALLGEMEIN, "red"),      # AC-9
+        ({"cloud": 85.0, "gust": 10.0}, ALLGEMEIN, "green"),   # AC-7
+        ({"thunder": ThunderLevel.MED}, ALLGEMEIN, "orange"),  # Gewitter mittel
+        ({"thunder": ThunderLevel.HIGH}, ALLGEMEIN, "red"),
+        ({"thunder": 25.0}, ALLGEMEIN, "red"),                 # Legacy-Zahl > 20
+        ({"thunder": 5.0}, ALLGEMEIN, "orange"),               # Legacy-Zahl > 0
+        ({"precip": 2.0, "temp": 29.0}, ALLGEMEIN, "orange"),  # Paar-Eskalation
+        ({}, ALLGEMEIN, "green"),                              # leere Zeile
+    ])
+    def test_zeilen_stufe_bewertet_aus_der_ampel(row, roh_ampel, soll):
+>       from output.metric_format import zeilen_stufe
+E       ImportError: cannot import name 'zeilen_stufe' from 'output.metric_format' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/src/output/metric_format.py)
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:244: ImportError
+______ test_zeilen_stufe_bewertet_aus_der_ampel[row10-roh_ampel10-orange] ______
+
+row = {'thunder': 5.0}, roh_ampel = {'template': 'allgemein'}, soll = 'orange'
+
+    @pytest.mark.parametrize("row, roh_ampel, soll", [
+        ({"gust": 46.0}, ALLGEMEIN, "orange"),                 # AC-1
+        ({"gust": 46.0}, BOEEN_ORANGE_50, "yellow"),           # AC-2
+        ({"gust": 10.0}, ALLGEMEIN, "green"),                  # AC-3
+        ({"gust": 35.0}, ALLGEMEIN, "yellow"),                 # AC-3
+        ({"gust": 65.0}, ALLGEMEIN, "red"),                    # AC-3
+        ({"wind": 70.0, "gust": 20.0}, ALLGEMEIN, "red"),      # AC-9
+        ({"cloud": 85.0, "gust": 10.0}, ALLGEMEIN, "green"),   # AC-7
+        ({"thunder": ThunderLevel.MED}, ALLGEMEIN, "orange"),  # Gewitter mittel
+        ({"thunder": ThunderLevel.HIGH}, ALLGEMEIN, "red"),
+        ({"thunder": 25.0}, ALLGEMEIN, "red"),                 # Legacy-Zahl > 20
+        ({"thunder": 5.0}, ALLGEMEIN, "orange"),               # Legacy-Zahl > 0
+        ({"precip": 2.0, "temp": 29.0}, ALLGEMEIN, "orange"),  # Paar-Eskalation
+        ({}, ALLGEMEIN, "green"),                              # leere Zeile
+    ])
+    def test_zeilen_stufe_bewertet_aus_der_ampel(row, roh_ampel, soll):
+>       from output.metric_format import zeilen_stufe
+E       ImportError: cannot import name 'zeilen_stufe' from 'output.metric_format' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/src/output/metric_format.py)
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:244: ImportError
+______ test_zeilen_stufe_bewertet_aus_der_ampel[row11-roh_ampel11-orange] ______
+
+row = {'precip': 2.0, 'temp': 29.0}, roh_ampel = {'template': 'allgemein'}
+soll = 'orange'
+
+    @pytest.mark.parametrize("row, roh_ampel, soll", [
+        ({"gust": 46.0}, ALLGEMEIN, "orange"),                 # AC-1
+        ({"gust": 46.0}, BOEEN_ORANGE_50, "yellow"),           # AC-2
+        ({"gust": 10.0}, ALLGEMEIN, "green"),                  # AC-3
+        ({"gust": 35.0}, ALLGEMEIN, "yellow"),                 # AC-3
+        ({"gust": 65.0}, ALLGEMEIN, "red"),                    # AC-3
+        ({"wind": 70.0, "gust": 20.0}, ALLGEMEIN, "red"),      # AC-9
+        ({"cloud": 85.0, "gust": 10.0}, ALLGEMEIN, "green"),   # AC-7
+        ({"thunder": ThunderLevel.MED}, ALLGEMEIN, "orange"),  # Gewitter mittel
+        ({"thunder": ThunderLevel.HIGH}, ALLGEMEIN, "red"),
+        ({"thunder": 25.0}, ALLGEMEIN, "red"),                 # Legacy-Zahl > 20
+        ({"thunder": 5.0}, ALLGEMEIN, "orange"),               # Legacy-Zahl > 0
+        ({"precip": 2.0, "temp": 29.0}, ALLGEMEIN, "orange"),  # Paar-Eskalation
+        ({}, ALLGEMEIN, "green"),                              # leere Zeile
+    ])
+    def test_zeilen_stufe_bewertet_aus_der_ampel(row, roh_ampel, soll):
+>       from output.metric_format import zeilen_stufe
+E       ImportError: cannot import name 'zeilen_stufe' from 'output.metric_format' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/src/output/metric_format.py)
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:244: ImportError
+______ test_zeilen_stufe_bewertet_aus_der_ampel[row12-roh_ampel12-green] _______
+
+row = {}, roh_ampel = {'template': 'allgemein'}, soll = 'green'
+
+    @pytest.mark.parametrize("row, roh_ampel, soll", [
+        ({"gust": 46.0}, ALLGEMEIN, "orange"),                 # AC-1
+        ({"gust": 46.0}, BOEEN_ORANGE_50, "yellow"),           # AC-2
+        ({"gust": 10.0}, ALLGEMEIN, "green"),                  # AC-3
+        ({"gust": 35.0}, ALLGEMEIN, "yellow"),                 # AC-3
+        ({"gust": 65.0}, ALLGEMEIN, "red"),                    # AC-3
+        ({"wind": 70.0, "gust": 20.0}, ALLGEMEIN, "red"),      # AC-9
+        ({"cloud": 85.0, "gust": 10.0}, ALLGEMEIN, "green"),   # AC-7
+        ({"thunder": ThunderLevel.MED}, ALLGEMEIN, "orange"),  # Gewitter mittel
+        ({"thunder": ThunderLevel.HIGH}, ALLGEMEIN, "red"),
+        ({"thunder": 25.0}, ALLGEMEIN, "red"),                 # Legacy-Zahl > 20
+        ({"thunder": 5.0}, ALLGEMEIN, "orange"),               # Legacy-Zahl > 0
+        ({"precip": 2.0, "temp": 29.0}, ALLGEMEIN, "orange"),  # Paar-Eskalation
+        ({}, ALLGEMEIN, "green"),                              # leere Zeile
+    ])
+    def test_zeilen_stufe_bewertet_aus_der_ampel(row, roh_ampel, soll):
+>       from output.metric_format import zeilen_stufe
+E       ImportError: cannot import name 'zeilen_stufe' from 'output.metric_format' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/src/output/metric_format.py)
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:244: ImportError
+____________ test_ac6_zeilen_stufe_und_row_risk_bewerten_none_nicht ____________
+
+    def test_ac6_zeilen_stufe_und_row_risk_bewerten_none_nicht():
+        """AC-6: Wassersport (Wind unten N/4/8, Temperatur unten 0/5/10). Wind und
+        Temperatur fehlen (abgewaehlt / Datenloch): kein 0.0-Ersatzwert, keine
+        Farbe -- weder in ``zeilen_stufe`` noch im Mail-Stundenpunkt."""
+>       from output.metric_format import zeilen_stufe
+E       ImportError: cannot import name 'zeilen_stufe' from 'output.metric_format' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/src/output/metric_format.py)
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:253: ImportError
+____________ test_ac1_boeen_46_unter_allgemein_orange_wie_briefing _____________
+
+    def test_ac1_boeen_46_unter_allgemein_orange_wie_briefing():
+        stage = _stage("s1", 30.0)
+        trip = _trip("trip-ac1", [stage])
+        provider = _KeyedFakeProvider(_wetter(stage, gust_kmh=46.0))
+    
+>       assert _risk(trip, provider, "s1") == "orange", "AC-1: Boeen 46 unter Allgemein = Kritisch"
+E       AssertionError: AC-1: Boeen 46 unter Allgemein = Kritisch
+E       assert 'green' == 'orange'
+E         
+E         - orange
+E         + green
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:272: AssertionError
+_______________ test_ac2_eigene_ampel_boeen_orange_50_gibt_gelb ________________
+
+    def test_ac2_eigene_ampel_boeen_orange_50_gibt_gelb():
+        stage = _stage("s1", 30.5)
+        trip = _trip("trip-ac2", [stage], BOEEN_ORANGE_50)
+        provider = _KeyedFakeProvider(_wetter(stage, gust_kmh=46.0))
+    
+>       assert _risk(trip, provider, "s1") == "yellow"
+E       AssertionError: assert 'green' == 'yellow'
+E         
+E         - yellow
+E         + green
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:282: AssertionError
+_____________ test_ac3_pille_liefert_alle_vier_stufen[35.0-yellow] _____________
+
+gust = 35.0, soll = 'yellow'
+
+    @pytest.mark.parametrize("gust, soll", [
+        (10.0, "green"), (35.0, "yellow"), (46.0, "orange"), (65.0, "red"),
+    ])
+    def test_ac3_pille_liefert_alle_vier_stufen(gust, soll):
+        stage = _stage("s1", 31.0 + gust / 100.0)
+        trip = _trip(f"trip-ac3-{int(gust)}", [stage])
+        provider = _KeyedFakeProvider(_wetter(stage, gust_kmh=gust))
+    
+>       assert _risk(trip, provider, "s1") == soll
+E       AssertionError: assert 'green' == 'yellow'
+E         
+E         - yellow
+E         + green
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:293: AssertionError
+_____________ test_ac3_pille_liefert_alle_vier_stufen[46.0-orange] _____________
+
+gust = 46.0, soll = 'orange'
+
+    @pytest.mark.parametrize("gust, soll", [
+        (10.0, "green"), (35.0, "yellow"), (46.0, "orange"), (65.0, "red"),
+    ])
+    def test_ac3_pille_liefert_alle_vier_stufen(gust, soll):
+        stage = _stage("s1", 31.0 + gust / 100.0)
+        trip = _trip(f"trip-ac3-{int(gust)}", [stage])
+        provider = _KeyedFakeProvider(_wetter(stage, gust_kmh=gust))
+    
+>       assert _risk(trip, provider, "s1") == soll
+E       AssertionError: assert 'green' == 'orange'
+E         
+E         - orange
+E         + green
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:293: AssertionError
+______________ test_ac3_pille_liefert_alle_vier_stufen[65.0-red] _______________
+
+gust = 65.0, soll = 'red'
+
+    @pytest.mark.parametrize("gust, soll", [
+        (10.0, "green"), (35.0, "yellow"), (46.0, "orange"), (65.0, "red"),
+    ])
+    def test_ac3_pille_liefert_alle_vier_stufen(gust, soll):
+        stage = _stage("s1", 31.0 + gust / 100.0)
+        trip = _trip(f"trip-ac3-{int(gust)}", [stage])
+        provider = _KeyedFakeProvider(_wetter(stage, gust_kmh=gust))
+    
+>       assert _risk(trip, provider, "s1") == soll
+E       AssertionError: assert 'yellow' == 'red'
+E         
+E         - red
+E         + yellow
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:293: AssertionError
+__________________ test_ac9_wind_exakt_70_unter_allgemein_rot __________________
+
+    def test_ac9_wind_exakt_70_unter_allgemein_rot():
+        stage = _stage("s1", 32.5)
+        trip = _trip("trip-ac9", [stage])
+        provider = _KeyedFakeProvider(_wetter(stage, wind10m_kmh=70.0, gust_kmh=20.0))
+    
+>       assert _risk(trip, provider, "s1") == "red", "AC-9: Wind 70 unter Allgemein = Risiko"
+E       AssertionError: AC-9: Wind 70 unter Allgemein = Risiko
+E       assert 'yellow' == 'red'
+E         
+E         - red
+E         + yellow
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:309: AssertionError
+_____________________ test_ac4_zwei_nutzer_je_eigene_ampel _____________________
+
+    def test_ac4_zwei_nutzer_je_eigene_ampel():
+        from fastapi.testclient import TestClient
+    
+        from api.main import app
+        from api.routers import internal as internal_router
+        from app.loader import save_trip
+    
+        stage_a, stage_b = _stage("s1", 33.0), _stage("s1", 33.0)
+        save_trip(_trip("pille-trip", [stage_a], ALLGEMEIN), user_id="pille-nutzer-a")
+        save_trip(_trip("pille-trip", [stage_b], BOEEN_ORANGE_50), user_id="pille-nutzer-b")
+        provider = _KeyedFakeProvider(_wetter(stage_a, gust_kmh=46.0))
+    
+        app.dependency_overrides[internal_router.get_stage_weather_provider] = lambda: provider
+        try:
+            client = TestClient(app)
+            url = "/api/_internal/trips/pille-trip/stages-weather"
+            resp_a = client.get(url, params={"user_id": "pille-nutzer-a"})
+            resp_b = client.get(url, params={"user_id": "pille-nutzer-b"})
+            resp_default = client.get(url, params={"user_id": "default"})
+        finally:
+            app.dependency_overrides.pop(internal_router.get_stage_weather_provider, None)
+    
+        assert resp_a.status_code == 200 and resp_b.status_code == 200, (resp_a.text, resp_b.text)
+>       assert resp_a.json()["results"]["s1"]["risk"] == "orange"
+E       AssertionError: assert 'green' == 'orange'
+E         
+E         - orange
+E         + green
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:339: AssertionError
+______________ test_ac5_pille_gleich_schlechtestem_briefing_punkt ______________
+
+    def test_ac5_pille_gleich_schlechtestem_briefing_punkt():
+        stages = [_stage(name, 34.0 + i) for i, (name, _w) in enumerate(_PARITAET)]
+        by_coord: dict = {}
+        for stage, (_name, felder) in zip(stages, _PARITAET):
+            by_coord.update(_wetter(stage, **felder))
+        provider = _KeyedFakeProvider(by_coord)
+        trip = _trip("trip-ac5", stages)
+    
+        pille = _pille(trip, provider)
+        ist = {s.id: pille[s.id]["risk"] for s in stages}
+        briefing = {s.id: _schlechteste(_briefing_punkte(trip, s, provider)) for s in stages}
+    
+>       assert ist == briefing, f"AC-5: Pille {ist} != Briefing {briefing}"
+E       AssertionError: AC-5: Pille {'ruhig': 'green', 'boeen46': 'green', 'boeen35': 'green', 'wind70': 'yellow', 'gewitter_mittel': 'yellow', 'regen6': 'yellow', 'regen_hitze': 'yellow'} != Briefing {'ruhig': 'green', 'boeen46': 'orange', 'boeen35': 'yellow', 'wind70': 'red', 'gewitter_mittel': 'orange', 'regen6': 'orange', 'regen_hitze': 'orange'}
+E       assert {'ruhig': 'gr...'yellow', ...} == {'ruhig': 'gr...': 'red', ...}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'boeen35': 'green'} != {'boeen35': 'yellow'}
+E         {'boeen46': 'green'} != {'boeen46': 'orange'}
+E         {'gewitter_mittel': 'yellow'} != {'gewitter_mittel': 'orange'}
+E         {'wind70': 'yellow'} != {'wind70': 'red'}...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:371: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 18:03:47,207 WARNING app.loader: Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+2026-12-03 18:03:47,208 WARNING app.loader: Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+2026-12-03 18:03:47,208 WARNING app.loader: Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+2026-12-03 18:03:47,208 WARNING app.loader: Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+2026-12-03 18:03:47,218 WARNING app.loader: Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+2026-12-03 18:03:47,218 WARNING app.loader: Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+2026-12-03 18:03:47,218 WARNING app.loader: Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+2026-12-03 18:03:47,218 WARNING app.loader: Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+2026-12-03 18:03:47,227 WARNING app.loader: Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+2026-12-03 18:03:47,227 WARNING app.loader: Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+2026-12-03 18:03:47,227 WARNING app.loader: Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+2026-12-03 18:03:47,227 WARNING app.loader: Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+2026-12-03 18:03:47,234 WARNING app.loader: Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+2026-12-03 18:03:47,234 WARNING app.loader: Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+2026-12-03 18:03:47,234 WARNING app.loader: Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+2026-12-03 18:03:47,234 WARNING app.loader: Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+2026-12-03 18:03:47,253 WARNING app.loader: Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+2026-12-03 18:03:47,253 WARNING app.loader: Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+2026-12-03 18:03:47,253 WARNING app.loader: Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+2026-12-03 18:03:47,253 WARNING app.loader: Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+2026-12-03 18:03:47,259 WARNING app.loader: Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+2026-12-03 18:03:47,259 WARNING app.loader: Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+2026-12-03 18:03:47,259 WARNING app.loader: Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+2026-12-03 18:03:47,259 WARNING app.loader: Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+2026-12-03 18:03:47,264 WARNING app.loader: Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+2026-12-03 18:03:47,264 WARNING app.loader: Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+2026-12-03 18:03:47,264 WARNING app.loader: Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+2026-12-03 18:03:47,264 WARNING app.loader: Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_________ test_ac6_abgewaehlter_wind_faerbt_weder_pille_noch_briefing __________
+
+    def test_ac6_abgewaehlter_wind_faerbt_weder_pille_noch_briefing():
+        stage = _stage("s1", 42.0)
+        trip = _trip("trip-ac6", [stage], WASSERSPORT, aus=("wind",))
+        provider = _KeyedFakeProvider(_wetter(stage, wind10m_kmh=None, gust_kmh=10.0, t2m_c=20.0))
+    
+        assert _risk(trip, provider, "s1") == "green"
+>       assert set(_briefing_punkte(trip, stage, provider)) == {"green"}, (
+            "AC-6: die abgewaehlte Windspalte darf den Mail-Stundenpunkt nicht orange faerben")
+E       AssertionError: AC-6: die abgewaehlte Windspalte darf den Mail-Stundenpunkt nicht orange faerben
+E       assert {'orange'} == {'green'}
+E         
+E         Extra items in the left set:
+E         'orange'
+E         Extra items in the right set:
+E         'green'
+E         Use -v to get more diff
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:385: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 18:03:47,305 WARNING app.loader: Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+2026-12-03 18:03:47,305 WARNING app.loader: Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+2026-12-03 18:03:47,305 WARNING app.loader: Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+2026-12-03 18:03:47,305 WARNING app.loader: Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+___________ test_ac8_exposition_eskaliert_pille_nicht_sms_we_bleibt ____________
+
+    def test_ac8_exposition_eskaliert_pille_nicht_sms_we_bleibt():
+        """Etappe ueber 1500 m (exponiert), Wind/Boeen 35 km/h. Unter der
+        nachsichtigen Ampel ist das ruhig (Wind gelb erst ab 60, Boeen ab 70); die
+        Expositionsregel der RiskEngine (Wind ab 30) faerbte die Pille bisher gelb."""
+        from app.ampel import resolve_ampel
+        from output.renderers.sms_trip import SMSTripFormatter
+        from services.wind_exposition import WindExpositionService
+    
+        stage = _stage("s1", 43.0, elev=_HIGH_ELEV)
+        trip = _trip("trip-ac8", [stage], WIND_NACHSICHTIG)
+        provider = _KeyedFakeProvider(_wetter(stage, wind10m_kmh=35.0, gust_kmh=35.0))
+    
+>       assert _risk(trip, provider, "s1") == "green", "AC-8: Exposition faerbt die Pille nicht"
+E       AssertionError: AC-8: Exposition faerbt die Pille nicht
+E       assert 'yellow' == 'green'
+E         
+E         - green
+E         + yellow
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:405: AssertionError
+______________ test_morgen_aus_abend_an_nimmt_das_abend_briefing _______________
+
+    def test_morgen_aus_abend_an_nimmt_das_abend_briefing():
+        """Boeen sind nur im Abend-Briefing gewaehlt. Ist das Morgen-Briefing aus,
+        bewertet die Pille nach dem ersten eingeschalteten (Abend): orange."""
+        stage = _stage("s1", 44.0)
+        trip = _trip("trip-abend", [stage], nur_abend=("gust",),
+                     report_config=TripReportConfig(morning_enabled=False, evening_enabled=True))
+        provider = _KeyedFakeProvider(_wetter(stage, gust_kmh=46.0))
+    
+>       assert _risk(trip, provider, "s1") == "orange"
+E       AssertionError: assert 'green' == 'orange'
+E         
+E         - orange
+E         + green
+
+tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:426: AssertionError
+_______________ test_ac3_wind_exactly_70_is_red_under_allgemein ________________
+
+    def test_ac3_wind_exactly_70_is_red_under_allgemein():
+        """AC-3 (neu, #3260 S3b2 AC-9): Wind/Boe exakt 70,0 km/h -> 'red' unter
+        der Ampel „Allgemein" (Grenze ``>=``), wie der Stundenpunkt im Briefing."""
+        from services.stage_weather import compute_stage_weather
+    
+        wp0 = _wp("g1", 2.0, -30.0, _LOW_ELEV, "08:05")
+        wp1 = _wp("g2", 3.0, -30.0, _LOW_ELEV, "10:05")
+        stage = _stage("s1", TARGET_DATE, [wp0, wp1])
+        trip = _trip("trip-ac3", [stage])
+    
+        provider = _KeyedFakeProvider({
+            (2.0, -30.0): {"wind10m_kmh": 70.0, "gust_kmh": 70.0},
+            (3.0, -30.0): {"wind10m_kmh": 70.0, "gust_kmh": 70.0},
+        })
+    
+        results = compute_stage_weather(trip, provider, user_id="nutzer_stage_weather")
+    
+        assert results["s1"] is not None
+>       assert results["s1"]["risk"] == "red", (
+            f"Bei exakt 70,0 km/h unter Allgemein muss 'red' gelten, sah {results['s1']}"
+        )
+E       AssertionError: Bei exakt 70,0 km/h unter Allgemein muss 'red' gelten, sah {'weather_summary': {'temp_min_c': 10.0, 'temp_max_c': 10.0, 'wind_max_kmh': 70.0, 'precip_mm': 0.0, 'wmo_code': 1, 'is_day': 1}, 'risk': 'yellow'}
+E       assert 'yellow' == 'red'
+E         
+E         - red
+E         + yellow
+
+tests/tdd/test_stage_weather_parity.py:190: AssertionError
+____________ test_ac4_mittleres_gewitter_ist_orange_unter_allgemein ____________
+
+    def test_ac4_mittleres_gewitter_ist_orange_unter_allgemein():
+        """Issue #3260 S3b2 (Spec feat_3260_s3b2_pille_abo_ampel): die Pille
+        bewertet Gewitter aus der Abo-Ampel; unter „Allgemein" ist Gewitter
+        „mittel" orange („Kritisch"), wie im Briefing -- nicht mehr gelb."""
+        from services.stage_weather import compute_stage_weather
+    
+        stage, provider = _stage_with_thunder("s_med", 42.0, 8.0, thunder_level=ThunderLevel.MED)
+        trip = Trip(id="trip-ac4-med", name="trip-ac4-med", stages=[stage])
+    
+        results = compute_stage_weather(trip, provider, user_id="nutzer_stage_weather")
+    
+        assert results["s_med"] is not None
+>       assert results["s_med"]["risk"] == "orange", (
+            f"ThunderLevel.MED unter Allgemein muss 'orange' liefern, sah {results['s_med']}"
+        )
+E       AssertionError: ThunderLevel.MED unter Allgemein muss 'orange' liefern, sah {'weather_summary': {'temp_min_c': 10.0, 'temp_max_c': 10.0, 'wind_max_kmh': 10.0, 'precip_mm': 0.0, 'wmo_code': 1, 'is_day': 1}, 'risk': 'yellow'}
+E       assert 'yellow' == 'orange'
+E         
+E         - orange
+E         + yellow
+
+tests/tdd/test_cockpit_color_distinguishes_low_from_none.py:170: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+____________________ test_ac11_ohne_wetterbasis_keine_stufe ____________________
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 18:03:47,409 ERROR services.segment_weather: Provider failed for segment Ziel: [keyed-fake] No fixture for (45.1, -30.0)
+2026-12-03 18:03:47,432 ERROR services.segment_weather: Provider failed for segment 1: [keyed-fake] No fixture for (45.0, -30.0)
+------------------------------ Captured log call -------------------------------
+ERROR    services.segment_weather:segment_weather.py:309 Provider failed for segment Ziel: [keyed-fake] No fixture for (45.1, -30.0)
+ERROR    services.segment_weather:segment_weather.py:309 Provider failed for segment 1: [keyed-fake] No fixture for (45.0, -30.0)
+_________________________ test_ac5_fail_soft_per_stage _________________________
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 18:03:47,581 WARNING trip_segments: Stage zero_wp has less than 2 waypoints
+2026-12-03 18:03:47,640 ERROR services.segment_weather: Provider failed for segment 1: [keyed-fake] No fixture for (10.0, -30.0)
+2026-12-03 18:03:47,672 ERROR services.segment_weather: Provider failed for segment Ziel: [keyed-fake] No fixture for (11.0, -30.0)
+------------------------------ Captured log call -------------------------------
+WARNING  trip_segments:trip_segments.py:195 Stage zero_wp has less than 2 waypoints
+ERROR    services.segment_weather:segment_weather.py:309 Provider failed for segment 1: [keyed-fake] No fixture for (10.0, -30.0)
+ERROR    services.segment_weather:segment_weather.py:309 Provider failed for segment Ziel: [keyed-fake] No fixture for (11.0, -30.0)
+__________ test_f001_broken_segment_build_does_not_crash_other_stages __________
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 18:03:47,716 WARNING services.stage_weather: compute_stage_weather: Segmentbildung fuer Stage 'B' fehlgeschlagen
+Traceback (most recent call last):
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/src/services/stage_weather.py", line 180, in compute_stage_weather_mit_status
+    segments_by_stage[stage.id] = _segments_for_stage(trip, stage)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/src/services/stage_weather.py", line 57, in _segments_for_stage
+    return convert_trip_to_segments(scoped_trip, stage.date)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/src/services/trip_segments.py", line 301, in convert_trip_to_segments
+    dist_km = haversine_km(wp1.lat, wp1.lon, wp2.lat, wp2.lon)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/src/utils/geo.py", line 22, in haversine_km
+    d_lat = (lat2 - lat1) * rad
+             ~~~~~^~~~~~
+TypeError: unsupported operand type(s) for -: 'float' and 'NoneType'
+------------------------------ Captured log call -------------------------------
+WARNING  services.stage_weather:stage_weather.py:182 compute_stage_weather: Segmentbildung fuer Stage 'B' fehlgeschlagen
+Traceback (most recent call last):
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/src/services/stage_weather.py", line 180, in compute_stage_weather_mit_status
+    segments_by_stage[stage.id] = _segments_for_stage(trip, stage)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/src/services/stage_weather.py", line 57, in _segments_for_stage
+    return convert_trip_to_segments(scoped_trip, stage.date)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/src/services/trip_segments.py", line 301, in convert_trip_to_segments
+    dist_km = haversine_km(wp1.lat, wp1.lon, wp2.lat, wp2.lon)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/src/utils/geo.py", line 22, in haversine_km
+    d_lat = (lat2 - lat1) * rad
+             ~~~~~^~~~~~
+TypeError: unsupported operand type(s) for -: 'float' and 'NoneType'
+_____________ test_ac5_fail_soft_returns_http_200_with_null_result _____________
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 18:03:47,816 WARNING trip_segments: Stage broken has less than 2 waypoints
+------------------------------ Captured log call -------------------------------
+WARNING  trip_segments:trip_segments.py:195 Stage broken has less than 2 waypoints
+=========================== short test summary info ============================
+PASSED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_ac3_pille_liefert_alle_vier_stufen[10.0-green]
+PASSED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_ac7_bewoelkung_85_unter_allgemein_gruen
+PASSED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_morgen_an_nimmt_das_morgen_briefing
+PASSED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_ac11_ohne_wetterbasis_keine_stufe
+PASSED tests/tdd/test_stage_weather_parity.py::test_ac1_service_result_shape_and_explicit_none_field
+PASSED tests/tdd/test_stage_weather_parity.py::test_ac2_stage_risk_is_max_over_segments
+PASSED tests/tdd/test_stage_weather_parity.py::test_ac5_fail_soft_per_stage
+PASSED tests/tdd/test_stage_weather_parity.py::test_ac6_empty_stage_id_skipped
+PASSED tests/tdd/test_stage_weather_parity.py::test_f001_broken_segment_build_does_not_crash_other_stages
+PASSED tests/tdd/test_stage_weather_endpoint.py::test_ac1_endpoint_response_contract_and_null_field
+PASSED tests/tdd/test_stage_weather_endpoint.py::test_ac5_fail_soft_returns_http_200_with_null_result
+PASSED tests/tdd/test_stage_weather_endpoint.py::test_ac6_empty_stage_id_missing_key_in_http_response
+PASSED tests/tdd/test_stage_weather_endpoint.py::test_ac7_unknown_trip_returns_404_not_found
+PASSED tests/tdd/test_stage_weather_endpoint.py::test_ac7_store_error_returns_500
+PASSED tests/tdd/test_stage_weather_endpoint.py::test_ac8_user_isolation_no_cross_user_leak
+PASSED tests/tdd/test_stage_weather_endpoint.py::test_f001_unexpected_compute_error_returns_500_store_error
+PASSED tests/tdd/test_cockpit_color_distinguishes_low_from_none.py::test_ac2_risikofreie_etappe_bleibt_gruen
+PASSED tests/tdd/test_cockpit_color_distinguishes_low_from_none.py::test_ac3_nur_leichtes_gewitter_faerbt_die_etappe_gelb
+PASSED tests/tdd/test_cockpit_color_distinguishes_low_from_none.py::test_ac4_hohes_gewitter_bleibt_rot
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_zeilen_stufe_bewertet_aus_der_ampel[row0-roh_ampel0-orange]
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_zeilen_stufe_bewertet_aus_der_ampel[row1-roh_ampel1-yellow]
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_zeilen_stufe_bewertet_aus_der_ampel[row2-roh_ampel2-green]
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_zeilen_stufe_bewertet_aus_der_ampel[row3-roh_ampel3-yellow]
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_zeilen_stufe_bewertet_aus_der_ampel[row4-roh_ampel4-red]
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_zeilen_stufe_bewertet_aus_der_ampel[row5-roh_ampel5-red]
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_zeilen_stufe_bewertet_aus_der_ampel[row6-roh_ampel6-green]
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_zeilen_stufe_bewertet_aus_der_ampel[row7-roh_ampel7-orange]
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_zeilen_stufe_bewertet_aus_der_ampel[row8-roh_ampel8-red]
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_zeilen_stufe_bewertet_aus_der_ampel[row9-roh_ampel9-red]
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_zeilen_stufe_bewertet_aus_der_ampel[row10-roh_ampel10-orange]
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_zeilen_stufe_bewertet_aus_der_ampel[row11-roh_ampel11-orange]
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_zeilen_stufe_bewertet_aus_der_ampel[row12-roh_ampel12-green]
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_ac6_zeilen_stufe_und_row_risk_bewerten_none_nicht
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_ac1_boeen_46_unter_allgemein_orange_wie_briefing
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_ac2_eigene_ampel_boeen_orange_50_gibt_gelb
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_ac3_pille_liefert_alle_vier_stufen[35.0-yellow]
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_ac3_pille_liefert_alle_vier_stufen[46.0-orange]
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_ac3_pille_liefert_alle_vier_stufen[65.0-red]
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_ac9_wind_exakt_70_unter_allgemein_rot
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_ac4_zwei_nutzer_je_eigene_ampel
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_ac5_pille_gleich_schlechtestem_briefing_punkt
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_ac6_abgewaehlter_wind_faerbt_weder_pille_noch_briefing
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_ac8_exposition_eskaliert_pille_nicht_sms_we_bleibt
+FAILED tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py::test_morgen_aus_abend_an_nimmt_das_abend_briefing
+FAILED tests/tdd/test_stage_weather_parity.py::test_ac3_wind_exactly_70_is_red_under_allgemein
+FAILED tests/tdd/test_cockpit_color_distinguishes_low_from_none.py::test_ac4_mittleres_gewitter_ist_orange_unter_allgemein
+================== 27 failed, 19 passed, 2 warnings in 2.37s ===================
