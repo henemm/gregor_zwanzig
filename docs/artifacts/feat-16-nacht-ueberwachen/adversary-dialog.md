@@ -33,7 +33,8 @@ Code reference: frontend/src/lib/components/edit/etappenListe.ts:80 (nachtWacheM
 Code reference: src/app/trip.py:114 (`night_watch: Optional[bool] = None`)
 Code reference: src/app/loader.py:583 (liest nur echtes True, sonst None) und src/app/loader.py:1864 (schreibt Feld nur wenn True -> AC-2/AC-3 Roundtrip)
 Code reference: src/app/models.py:630 (WeatherChange.nacht, Default False)
-Code reference: src/output/renderers/alert/model.py:65 (Ereignis-Feld nacht) und src/output/renderers/alert/project.py:555 (Projektion nacht)
+Code reference: src/output/renderers/alert/model.py:65 (Ereignis-Feld nacht)
+Code reference: src/output/renderers/alert/project.py:555 (Projektion nacht)
 Code reference: src/output/renderers/alert/render.py:380 / :1411 / :1596 ("nachts ab HH:MM", kein Briefing-Vergleich; Katalog -> AC-11/AC-12)
 Code reference: src/services/notification_service.py:1140 (send_deviation_alert: gemeinsamer Versandweg aller Kanaele, vom Nachtpfad ueber trip_alert._send_alert gerufen; keine Aenderung dort noetig, Kanal-Paritaet durch test_ac11 belegt)
 Code reference: src/services/trip_alert.py:1214 (Einhaengung vor allen Ruhezeit-/Abweichungspfaden, fail-soft) und :1368 (check_night_thunder-Delegation)
@@ -107,6 +108,49 @@ VERDICT: VERIFIED
 - fp:c93a0e21ec998f7b08cce860187da6e772fd376180a857115f415e4f857a821b  src/app/models.py
 - fp:9931c30c6691268a06ee28f5b19e82d9547a85c38da8d1fb4442b57248548a88  src/app/trip.py
 - fp:37924940e1be0e97353ab970f8d3ed715b21352a33a3720032d7920190d69c89  src/output/renderers/alert/model.py
+- fp:8530e7147a1e8feea60784da2a0010e79367e607143683134be1b5a9367b4042  src/output/renderers/alert/render.py
+- fp:04bbac41ad7bafde81262251fcae3191f0a21b098c6b0c05e11e7f7c5761b026  src/services/notification_service.py
+- fp:2c8af8b2401de223eb987c9cfcfa2b63116f7d0203e7364ff35878598523af67  src/services/trip_alert.py
+- fp:9f6be50dfd3ab07a1d61c34fd94a4dfffe50b549d84ef773eb57e08845ff155e  src/services/trip_alert_night.py
+
+## Geprüfte Dateien
+
+- sha256:7476712e5848d705c1fcf0cc93967b2f044f97ae022a8d80232f7d247266731d  frontend/src/lib/components/edit/etappenListe.ts
+- sha256:85d28efc7417c31fe07f46ed9872b840221cf4236afa7fbaccc5dbd3c1ffae97  frontend/src/lib/types.ts
+- sha256:1fee44db61682c952ae479437a5a05b9cfd2cd3e2b22a4ce0958a9f076916020  internal/model/trip.go
+- sha256:53fb1ac9268aaf56d1cb2b8a8fb1759adecc954a0a54d21cad764eb43e0bb6cb  src/app/loader.py
+- sha256:b3568fdc2598d3d7f832e18cbe14471e520c29303c9c416016e6d517875bd3bd  src/app/models.py
+- sha256:fb004efce54e71358106b6ccfe07829bd09b4455009043962bde4e60725fa486  src/app/trip.py
+- sha256:a96f63890450c0f6e085a3be2b24284db4ab4a5a80f11598714e6aef054d798a  src/output/renderers/alert/model.py
+- sha256:7c32418b90b54567afa39cd6622ecdc6ab527ce2a559e852b2029002b98b1ac5  src/output/renderers/alert/project.py
+- sha256:5c44a18e50630b7a2f7c6fe51ade18372076f61b1ef1ec2e7ba7aedd675c661b  src/output/renderers/alert/render.py
+- sha256:4fd03ba6fc166893f8084c90c552d703800a8f4d965b4696a678c2c073fa6958  src/services/notification_service.py
+- sha256:7d019d13dbaf8557b5d65b882fb1818a886166dd4c4fa99d4179654772a4e351  src/services/trip_alert.py
+- sha256:18aaebf0d79d5a6f9648705298b9124b4b9438c988ae0910b28405bc7925da6e  src/services/trip_alert_night.py
+
+## Prüfbasis
+
+- base: 6fa0c62af837459b8cb5d1b8005af163c01355c9
+- blob:7d05b0ca28bb63b9cde24422c951eb9abc522007  frontend/src/lib/components/edit/etappenListe.ts
+- blob:46942de5e1fb4ee07c9dd335fbe219198a69ddf1  frontend/src/lib/types.ts
+- blob:cd51345669a8753f33ae8098e8f6d61465b13fe4  internal/model/trip.go
+- blob:3fb519140d8e5acf13b5a8ece592dc2323acdf58  src/app/loader.py
+- blob:28d29f51c5748a04e39319de90f5cda2a8c4659b  src/app/models.py
+- blob:f5939b2506b822d0920eb98717c883fc0d43e7e6  src/app/trip.py
+- blob:028ac1068bfe6417d002ddeba0342891e5700fa2  src/output/renderers/alert/model.py
+- blob:3cd5bf6c6aec0f466a17e1c63793636a38e5b2f1  src/output/renderers/alert/project.py
+- blob:761026f5e65cae7fa26d0346fddb20f7a4b66cfa  src/output/renderers/alert/render.py
+- blob:496f1add59c1c4a20a4e1a3c4a6263db0c742fd2  src/services/notification_service.py
+- blob:d876e40e4d2c775f2e40cdb9f2bd065bf0a7b774  src/services/trip_alert.py
+- blob:808ad54a77f6f5f73fde074cfbaa8ed33ec72dad  src/services/trip_alert_night.py
+- fp:3755f48bd2e9a0f5cae4365fba5873eaa775fab1092b0c672b5946d6d54da39e  frontend/src/lib/components/edit/etappenListe.ts
+- fp:2ef8cd7dd12a6376638883dbd6511dc4669337e78be5cd9540eb2b74ff55bd1e  frontend/src/lib/types.ts
+- fp:317a3d919054b008da718879c840bf961063fd5ef6e1ea3054b96522d227606a  internal/model/trip.go
+- fp:6f0ce294767ab3ec505a0c90d00695866b1e5e9c96363b96325e5682d3d8d26e  src/app/loader.py
+- fp:c93a0e21ec998f7b08cce860187da6e772fd376180a857115f415e4f857a821b  src/app/models.py
+- fp:9931c30c6691268a06ee28f5b19e82d9547a85c38da8d1fb4442b57248548a88  src/app/trip.py
+- fp:37924940e1be0e97353ab970f8d3ed715b21352a33a3720032d7920190d69c89  src/output/renderers/alert/model.py
+- fp:d32f3ca360bdfeada8d678d07b7fddb59b44bc2df46d2b0f12fb4fa52ad40209  src/output/renderers/alert/project.py
 - fp:8530e7147a1e8feea60784da2a0010e79367e607143683134be1b5a9367b4042  src/output/renderers/alert/render.py
 - fp:04bbac41ad7bafde81262251fcae3191f0a21b098c6b0c05e11e7f7c5761b026  src/services/notification_service.py
 - fp:2c8af8b2401de223eb987c9cfcfa2b63116f7d0203e7364ff35878598523af67  src/services/trip_alert.py
