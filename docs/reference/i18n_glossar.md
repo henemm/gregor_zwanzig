@@ -87,7 +87,7 @@
 | Aktivitätsprofil | activity profile | Werte: *general*, *hiking*, *mountaineering*, … (Register prüfen) |
 | Stundenverlauf | hourly view | Abschnitt im Ortsvergleich; Abschnittskopf „STUNDEN" = *HOURLY* (#2666). Ab #3122 auch Spalte der Tabelle „Was steht wo“ (nur Orte, nur E-Mail; ADR-0124 Nr. 2) |
 | Ort (Etikett im Stundenverlauf) | location | Kopf vor jedem Ortsnamen im Stundenverlauf der Orte-Mail, Katalog `vergleich.stunden.ort_eyebrow` (DE „ORT“, EN „LOCATION“; #2923). Nie fest auf Deutsch im Code |
-| Gehzeit | walking hours | Tageswerte „(Gehzeit)" = *(walking hours)*, wie `label_en` im Metrik-Register (#2751) |
+| Gehzeit | walking hours | nur echte Etappen-Gehzeit; die Tageswerte (Tages-Tiefst-/Höchsttemperatur) tragen seit #3642 keinen Zusatz „(Gehzeit)" / *(walking hours)* mehr (#2751, #3642) |
 | Nachtfenster | night window | Nacht-Einzelwert = *single value for the night window* (#2751) |
 | Abo | subscription | „Dieses Abo" = *This subscription*, „Abo bearbeiten" = *Edit subscription* (#2666) |
 | Übersicht | overview | Abschnittskopf „ÜBERSICHT" = *OVERVIEW* (#2666). Ab #3122 der Name der E-Mail-Tabelle der Orte (Tageswerte je Ort) und der E-Mail-Spalte bei Orten in „Was steht wo“ (ADR-0124 Nr. 2, 10). Die Meta-Zeile im Orte-Hub nennt seit #3438 keine „Vergleichstabelle“ (*Comparison table*) mehr: „3 Orte · Morgen-Briefing 07:00“ = *3 locations · Morning briefing 07:00*, Schlüssel `aktionen.kopf.vergleichstabelle` entfallen |
@@ -215,9 +215,9 @@ Kompakt-Mail (ASCII) bei Bewölkung auf Einfach, dieselben Grenzen wie das Wolke
 | Beginn (Regen-/Gewitter-Beginn) | onset | „Niedersch-Beginn“ = *Precip onset* |
 | Cooldown | cooldown | „höchstens einmal in“ = *at most once in* |
 | grün / gelb / orange / rot (Ampelfarbe im Abweichungs-Alarm) | green / yellow / orange / red | Kleingeschrieben im Satz (`alarm.ampel.farbe.*`, #2793); Kurzform-Buchstaben `G/Y/O/R` nie übersetzt |
-| gestiegen (von … auf …) | rose (from … to …) | Verschärfung der Ampelfarbe |
+| verschärft (von … auf …) | worsened (from … to …) | Verschärfung der Ampelfarbe; Ampelwort statt Richtungswort, gilt für jede Metrik gleich (#3631) |
 | großer Sprung | large jump | „weiter rot, großer Sprung“ = *still red, large jump* |
-| Entwarnung (Abweichungs-Alarm) | all clear | „von orange auf gelb zurückgegangen“ = *back from orange to yellow* |
+| Entwarnung (Abweichungs-Alarm) | all clear | „von orange auf gelb entspannt“ = *eased from orange to yellow* (#3631) |
 | Tageshöchst / Tagestief | daily high / daily low | Seite der Temperatur im Ampel-Satz |
 | Niederschlag (Größe im Ampel-Satz, Mail und Telegram) | precipitation | `alarm.ampel.label.precip` (#2868); Betreff bleibt bei der Kurzform „Niedersch“ / „Precip“, SMS nur Token „R“ |
 | Alarm ab | alert from | Schwelle der Ampel je Metrik (`alarm_ab`) |

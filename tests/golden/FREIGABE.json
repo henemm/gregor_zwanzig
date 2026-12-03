@@ -1186,16 +1186,18 @@
    "beleg": "#1996"
   },
   "inbound/hilfe_trip.de.txt": {
-   "sha256": "02f57ab70be13f3b68d715c26926a00092f391038ecca0fc836845257b98a595",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "b71bdbb0e8f8f9b1d450e5fae7e087b5b38ceb6722067b8206bb53adc3503b0d",
+   "art": "fachlich",
+   "datum": "2026-12-03",
+   "beleg": "#3642",
+   "notiz": "Gehzeit-Zusatz an vier Temperatur-Tageswerten entfernt; PO-Freigabe ueber Spec fix_3642 (Vorher/Nachher-Tabelle)"
   },
   "inbound/hilfe_trip.en.txt": {
-   "sha256": "b91bd45280e1b9e804b2ab44b800c5ce66b6007679d20243cf0f75210f17d945",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "e9b2e4ec6219eca1e6b24de6be1f99a8cef16d0a8a36fd676264f6a51eb30221",
+   "art": "fachlich",
+   "datum": "2026-12-03",
+   "beleg": "#3642",
+   "notiz": "Gehzeit-Zusatz an vier Temperatur-Tageswerten entfernt; PO-Freigabe ueber Spec fix_3642 (Vorher/Nachher-Tabelle)"
   },
   "inbound/hilfe_vergleich.de.txt": {
    "sha256": "457f090df8570f945f87a6ac60dfc729fcfb6aaf2ecf4044978717145994ef29",

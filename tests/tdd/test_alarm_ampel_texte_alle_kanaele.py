@@ -31,11 +31,11 @@ from tests.tdd._gsm7_charset import assert_gsm7_clean
 # (alt, neu, SMS-Token, Satz DE, Satz EN)
 _FAELLE = {
     "verschaerfung": (40.0, 55.0, "G40->55:Y>O",
-                      "Böen von gelb auf orange gestiegen: 40 km/h → 55 km/h",
-                      "Gusts rose from yellow to orange: 40 km/h → 55 km/h"),
+                      "Böen von gelb auf orange verschärft: 40 km/h → 55 km/h",
+                      "Gusts worsened from yellow to orange: 40 km/h → 55 km/h"),
     "entwarnung": (55.0, 35.0, "G55->35:O>Y",
-                   "Entwarnung Böen: von orange auf gelb zurückgegangen (55 km/h → 35 km/h)",
-                   "All clear Gusts: back from orange to yellow (55 km/h → 35 km/h)"),
+                   "Entwarnung Böen: von orange auf gelb entspannt (55 km/h → 35 km/h)",
+                   "All clear Gusts: eased from orange to yellow (55 km/h → 35 km/h)"),
 }
 _BEZUG = {"de": "verglichen mit", "en": "compared with"}
 
