@@ -104,3 +104,18 @@ bestehende Staging-Mails dürfen den Validator nicht rot machen.
 ### Open Questions
 
 Keine Produktfrage: Form und Texte sind in Gesamt-Spec (E2, AC-9/AC-10) und S7b2d1 entschieden.
+
+## RED-Befunde (Phase 5, für /50-implement)
+
+- Testdatei `tests/tdd/test_2799_s7b2d2_orte_html.py` legt die Validator-Schnittstelle fest:
+  `_soll_aus_konfiguration.lade_ortshoehen(pfad) -> {Ortsname: Höhe}` (gleiche Quelle wie
+  `lade_ortsnamen`, Orte ohne `elevation_m` fehlen); Hülle `{"preset", "orte", "ortshoehen": {Name: Höhe}}`
+  an `validate_message`; `main()` füllt `ortshoehen` aus `--orte`. Ohne Höhen: kein Befund, aber Eintrag
+  „nicht prüfbar“ mit Zeilennamen in `warnungen`.
+- Neben der HTML-Format-Tabelle meldet heute auch die **Darstellungsprüfung des Klartexts**
+  (`_soll_darstellung_uebersicht` → `darstellung_meldungen`) die relative Zelle bzw. den Hinweis als
+  „soll Zahl zeigen, zeigt Wortstufe“. Diese Prüfung muss die relative Form und den Hinweis für
+  Nullgrad-/Schneefallgrenze ebenfalls als Zahl-Form akzeptieren (HTML und Klartext).
+- Verfälschungen in AC-7 erwarten einen Befund, dessen Text die Zeilenbeschriftung („Nullgradgrenze“) enthält.
+- Test-Konfiguration: `active_metrics` mit Katalogschlüsseln `temp_max_c`, `freezing_level_m`,
+  `snowfall_limit_m`; verbleibende Soll-Befunde „Ausblick“/„Ortsabschnitte“ liegen am Testaufbau und werden gefiltert.
