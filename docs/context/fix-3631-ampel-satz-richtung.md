@@ -87,3 +87,10 @@ Modus-Matrix-Test + Validator; Staging-E2E über Abweichungs-Alarm-Testmail.
 - Mitgezogene Bestandstests auf neuen Wortlaut: `test_alarm_ampel_texte_alle_kanaele.py` (AC-4), `test_alarm_ampel_quellen_gedaechtnis_und_grenzen.py`, `test_2868_ampel_testluecken.py`, `test_alarm_ampel_randpfade.py`, `test_alarm_folgt_ampel_stufenwechsel.py`, `test_deviation_alert_mail_validator.py` (AC-7).
 - **Pflicht in GREEN:** Die Mail-Fixtures `tests/fixtures/mail/deviation_alert*.eml` sind aus dem echten Produktpfad gerendert und tragen noch den alten Wortlaut. Nach der Katalog-Änderung mit `uv run python tests/helpers/gen_deviation_alert_fixtures.py` neu erzeugen; erst dann werden die 7 roten Fälle in `test_deviation_alert_mail_validator.py` grün (Ankertexte dort stehen schon auf „verschärft“).
 - RED-Beleg: 50 rot, alle wegen alter Wörter (gestiegen/zurückgegangen/rose/back from) bzw. Fixture-Anker; 301 grün.
+
+## Stand nach Phase 6 (Übergabe)
+
+- Umsetzung committet, Adversary VERIFIED (2 Runden, 6 Mutationen gefangen), Protokoll versioniert.
+- Renderer-Mail-Gate: Abweichungs-Alarm (Trip, Vergleich, beide Schwellen-Varianten) und Radar als echte Gate-Mails ans Test-Postfach gesendet, alle Prüfer Exit 0 (lokaler Code, noch nicht Staging).
+- `qa_gate.py --run` geht im Projekt nicht (kein test_command); Datei-Modus mit `test-run-output.txt` (621 passed, -v) genutzt.
+- Nächster Schritt: /60-validate, dann /70-deploy (AC-7 live: Prüfer gegen echt zugestellte Staging-Mail).
