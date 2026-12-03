@@ -172,10 +172,7 @@ def _check_stage(
 
     # Sperrzeit (eigener Topf, urgency-bewusst: eine Verschaerfung geht durch)
     # und Tages-Obergrenze wie beim Radar-Gate, OHNE Ruhezeit-Stufe.
-    cooldown = (
-        trip.alert_cooldown_minutes if trip.alert_cooldown_minutes is not None
-        else service._throttle_hours * 60
-    )
+    cooldown = service._effective_cooldown(trip)
     sperr_key = f"{trip.id}:{stage.id}"
     last_at, last_urgency = service._throttle_store.last_sent_with_urgency(
         NACHT_SCOPE, sperr_key,

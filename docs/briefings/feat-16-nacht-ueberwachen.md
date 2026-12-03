@@ -1,7 +1,7 @@
 ---
 spec_file: docs/specs/modules/feat_16_nacht_ueberwachen.md
-spec_sha256: 5a6a2b95dc907634eef9764e6b156ce080222ab57394e4db373281f130faf5cb
-spec_frozen_sha256: 57459b4de5d90390a3a4100f9723d9f7457f739b261f530f917c2fd70fbecb49
+spec_sha256: b0bb4c79eac4acadabd78e3a1bbf0303e7bbea753482a19373391b1b9aacfd3b
+spec_frozen_sha256: 063b2668b21ced4c5093cf0602bdb1bd2cd17e929a64fd19e0ea067381d694bd
 ---
 
 # PO-Briefing: feat-16-nacht-ueberwachen
