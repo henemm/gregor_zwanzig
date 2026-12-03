@@ -1,0 +1,66 @@
+{
+  "verified_commit": "e9e26b3b3affd0255e1ea86e8b9327a49219fc87",
+  "findings": [
+    {
+      "ac": "AC-8",
+      "status": "PASS",
+      "url": "staging compare mail de",
+      "evidence": "staging_mail_pruefen --typ compare (de, full): echt zugestellt, email_spec_validator Exit 0 (GZM 032042-381a8d92) - inaktiver Stand unveraendert",
+      "workflow": "feat-2799-s7b2d1-orte"
+    },
+    {
+      "ac": "AC-8",
+      "status": "PASS",
+      "url": "staging compare mail en",
+      "evidence": "staging_mail_pruefen --typ compare --lang en: zugestellt, Validator Exit 0 (GZM 032042-4fbc0025)",
+      "workflow": "feat-2799-s7b2d1-orte"
+    },
+    {
+      "ac": "AC-3/AC-4/AC-8",
+      "status": "PASS",
+      "url": "staging compare mail compact de",
+      "evidence": "staging_mail_pruefen --typ compare --format compact: Validator Exit 0 (GZM 032042-0163037c)",
+      "workflow": "feat-2799-s7b2d1-orte"
+    },
+    {
+      "ac": "AC-5/AC-8",
+      "status": "PASS",
+      "url": "staging orte sms/premium de",
+      "evidence": "staging_kanal_pruefen --kontext orte --lang de: SMS und Premium-SMS je Exit 0 (3 und 8 Orte)",
+      "workflow": "feat-2799-s7b2d1-orte"
+    },
+    {
+      "ac": "Telegram-Orte",
+      "status": "INFO",
+      "url": "staging telegram orte de",
+      "evidence": "kanal_validator Telegram Exit 1 wegen Hinweis 'ohne Wert' fuer nie eingestellte Metriken - vorbestehender Befund aus #3710, identisch bereits auf 22da4d095 (vor diesem Teil) in #3756 dokumentiert; dieser Teil aendert die ohne-Wert-Logik nicht (AC-8 byte-gleich lokal belegt)",
+      "workflow": "feat-2799-s7b2d1-orte"
+    },
+    {
+      "ac": "EN-Kurzkanaele",
+      "status": "INFO",
+      "url": "staging orte kanal en",
+      "evidence": "nicht gemessen: Registrierung HTTP 429 (Mengenbremse 5/h); EN-Mail bestanden, Kurzkanaele EN durch Kern-Tests (AC-6, AC-10) belegt",
+      "workflow": "feat-2799-s7b2d1-orte"
+    }
+  ],
+  "verified_at": "2026-12-03T20:44:01.376934+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Orts-Vergleich-Mail DE/EN/Kompakt auf Staging zugestellt und Validator Exit 0, Orte-SMS/Premium DE Exit 0; Teil ist bis S7b2f inaktiv; Telegram-Orte-Befund vorbestehend (#3756)",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "feat-2799-s7b2d1-orte": {
+      "verdict": "VERIFIED: Orts-Vergleich-Mail DE/EN/Kompakt auf Staging zugestellt und Validator Exit 0, Orte-SMS/Premium DE Exit 0; Teil ist bis S7b2f inaktiv; Telegram-Orte-Befund vorbestehend (#3756)",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-03T20:44:01.376934+00:00"
+    }
+  }
+}
