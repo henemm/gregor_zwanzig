@@ -1,6 +1,6 @@
 ---
 spec_file: docs/specs/modules/feat_2799_s7b2c_telegram_sms.md
-spec_sha256: 953a9665fa9a86e77e23bf5a7ff311aaed91b6471854beca2ea9504ff6377624
+spec_sha256: fb0ea96b5b6a079509f09447a1ea5367a36b2e4cf0d1822161bf165fc2da0a78
 spec_frozen_sha256: a00bb703ec6216a12fcef6f60b425aac07d5509ba39cf96c48c2ecc0eb7b03f4
 ---
 
