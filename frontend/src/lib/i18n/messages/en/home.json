@@ -102,7 +102,7 @@
 	"home.stand.kurz": "As of: {zeit}",
 	"home.stand.herkunft": "offline, from device storage",
 	"onboarding.willkommen.titel": "Your start with Gregor 20",
-	"onboarding.willkommen.text": "Gregor sends you a briefing every morning and evening for your trips and location comparisons and reports alerts when the weather changes. You can create a trip or a location comparison and send a test email to your verified address beforehand.",
+	"onboarding.willkommen.text": "Gregor sends you a briefing every morning and evening for your trips and locations subscriptions and reports alerts when the weather changes. You can create a trip or a locations subscription and send a test email to your verified address beforehand.",
 	"onboarding.willkommen.testmail": "Send test email",
 	"onboarding.willkommen.neuer_trip": "+ New trip",
 	"onboarding.willkommen.neuer_vergleich": "+ New locations subscription",
