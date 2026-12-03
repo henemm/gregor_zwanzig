@@ -1,6 +1,6 @@
 # Adversary Dialog — feat-2799-s7b2b-tripmail
 Spec: docs/specs/modules/feat_2799_s7b2b_tripmail.md
-Datum: 2026-12-03 08:59
+Datum: 2026-12-03 09:32
 
 ## Checkliste
 - [x] **Input:** Trip-Briefing mit bezugsbereinigter Ampel (`bezug_m`) und `stage_stats`; zur Laufzeit gepatchtes `AMPEL_LESER`.
@@ -22,125 +22,101 @@ Datum: 2026-12-03 08:59
 ## Dialog
 
 ### Runde 1
-**Adversary:** Tests mit benannten Dateien: 181 passed (s7b2b, s7b2a, s7b1b, s7a2, s7a3a, validator_ampelfarbe_orte, Goldens, golden_freigabe, ampel_schwellen_katalog, i18n). Mutationen per String-Ersetzung mit externer Sicherung, danach per cmp identisch:
-- M1 faerbt_an im Zweig freezing_level entfernt: ROT (AC-8). Gefangen.
-- M2 über/unter vertauscht: ROT (AC-1/2/3/5/7). Gefangen.
-- M3 Ton fest neutral: ROT (AC-1/2/3/5/7). Gefangen.
-- M4 Bezug nicht runden: GRÜN. Ungefangen, F001.
-- M5 Werte <=0 nicht filtern: ROT (AC-6). Gefangen.
-- M6 Toleranz 5 m: ROT (AC-12). Gefangen.
-- M7 Gegenprobe gegen bezug_etappen weglassen: GRÜN. Ungefangen, F002.
-- M8 EN-Schlüssel entfernt: ROT (AC-3/AC-5). Gefangen.
-- Zusatz: Pillen-Gegenprobe entfernt ROT; „gefärbt ohne Quelle" entfernt ROT; Offset entfernt ROT; erster statt schärfster Wert ROT; Schnee ohne faerbt_an ROT; Hinweis-Zweig ROT; relative Spalten ohne Bezug nicht streichen GRÜN, F003.
+**Adversary:** Runde 1 (Fix-Pruefung nach BROKEN aus der Validierung: Katalog-Ratsche ADR-0127, Verhaltensneutralitaet). Gelesen: `git diff` des Fixes.
+Code reference: src/app/metric_catalog.py:830 (`NULL_KEIN_WERT = {"snowfall_limit"}`, nur Schneefallgrenze).
+Code reference: src/output/metric_format.py:357 (`messwerte`: None faellt weg, `w <= 0` nur bei NULL_KEIN_WERT).
+Code reference: src/output/renderers/email/helpers.py:1799 (`_pille_bezug`, Schluessel `mail.pille.<metric_id>`), Zweig `AMPEL_RELATIV and faerbt_an` in `_pill_for_metric` (ca. :1906).
+Code reference: .claude/hooks/_soll_aus_konfiguration.py:734 (`_bezug_etappen`), :798 (`bezug_etappen` in trip_soll).
+Code reference: .claude/hooks/briefing_mail_validator.py:1262 (`pruefe_bezug_pille`, Toleranz 1 m), :1299 (`_soll_bezug`).
+Tests (benannte Dateien, Ausgabe unter docs/artifacts/feat-2799-s7b2b-tripmail/, pytest-runde2-a.txt und -b.txt): S7b2b-Datei, Katalog-Ratsche, test_golden_freigabe, alle test_i18n_* (tests/ und tests/unit/) sowie Golden-Mail-Tests (HTML, Klartext, Kompakt, Telegram), Trip-Renderer-Charakterisierung und weitere Trip-Briefing-Tests: alle gruen, 0 Fehlschlaege. Kein Golden im Arbeitsbaum geaendert. Alte i18n-Schluessel und `_BEZUG_PILLEN_KEY` sind nirgends mehr referenziert (grep leer). DE/EN-Paritaet gegeben. Randfaelle direkt an `messwerte` sondiert: Nullgrad 0 und -50 bleiben erhalten, None und fehlendes Attribut fallen weg, leere Liste gibt []; Schneefallgrenze 0/-5/None fallen weg, 1 bleibt. Fix ist verhaltensneutral.
+**Implementierer:** Keine Gegenrede; Runde 1 ohne Befund zur Neutralitaet.
+
+### Runde 2
+**Adversary:** Mutations-Gegenprobe (Sicherungen im Scratchpad, je Mutation per String-Ersetzung, danach Wiederherstellung und `cmp` identisch). Zielsuite: S7b2b-Datei, Ratsche, S7b2a-Vorbau, S7a2-Aktivierung.
+Gefangen: M1 `NULL_KEIN_WERT` leeren (rot: test_ac6_schneefallgrenze_null), M2 `w <= 0` zu `w < 0` (rot), M6 AMPEL_RELATIV-Zweig entfernt (rot: test_ac1), M7 `faerbt_an` entfernt (rot: test_ac6_inaktiv), M8 Filter umgangen (rot), M9 Hinweis-Pfad entfernt (rot: test_ac4), M10 nur erster Datenpunkt (rot: test_ac2). Validator: Toleranz 1 auf 50 m (rot: test_ac12_findet_abweichung), `bezug_etappen` geleert (rot: test_ac9 kachel).
+Nicht gefangen: M4, M5, M3 (Findings unten). Kein Befund zu: aktive Nullgradgrenze ohne Werte (leere Liste, `_pille_bezug` gibt None), unbewertete Schneefallgrenze (M7 faengt es). Keine CRITICAL/HIGH-Befunde.
 
 Finding:
   ID: F001
-  Severity: HIGH
+  Severity: MEDIUM
   Category: edge_case
-  Code reference: src/output/renderers/email/helpers.py:1821
-  Description: `fmt_bezug_wert(wert, round(ampel["bezug_m"]), "etappe", lang)`. Ohne round() blieb der AC-7-Test grün (ganzzahliger Wert 2400, Bezug 2400,4). Mit Wert 2400,6 ergibt ungerundet „+0 m … (2401 m)", gerundet „+1 m … (2401 m)".
-  Spec requirement: AC-7 und Mutation 4
-  Conflict: Mutation 4 wurde von keinem Test gefangen.
-  Remediation: AC-7-Test mit Nachkomma-Wert.
+  Code reference: src/app/metric_catalog.py:830
+  Description: Mutation M4 (`freezing_level` in `NULL_KEIN_WERT`) blieb gruen; Nullgradgrenze 0/negativ ungeschuetzt.
+  Spec requirement: AC-6 (nur Schneefallgrenze 0 ist kein Wert)
+  Conflict: Mutation von keinem Test gefangen.
+  Remediation: Mailtest mit Nullgradgrenze 0 und -50 sowie Direkttest auf `messwerte`. Status: resolved.
 
 Finding:
   ID: F002
   Severity: MEDIUM
   Category: edge_case
-  Code reference: .claude/hooks/briefing_mail_validator.py:1317
-  Description: Gegenprobe des Mail-Bezugs (Kachel/Klartext) gegen bezug_etappen kann entfallen, ohne dass ein Test rot wird; die Pillen-Prüfung (briefing_mail_validator.py:1262) meldet im Testfall dasselbe.
-  Spec requirement: AC-11 / Mutation 7
-  Conflict: Kachel-Prüfung nicht isoliert bewacht.
-  Remediation: AC-11-Test ohne Bezugspillen mit falscher Kachel.
+  Code reference: src/output/metric_format.py:364
+  Description: Mutation M5 (`w is not None` entfernt) blieb gruen; fehlender dp_field-Wert nie getestet.
+  Spec requirement: AC-5/AC-6
+  Conflict: Mutation von keinem Test gefangen.
+  Remediation: Test mit Stunden ohne Wert neben Stunden mit Wert. Status: resolved.
 
 Finding:
   ID: F003
   Severity: LOW
   Category: edge_case
-  Code reference: .claude/hooks/briefing_mail_validator.py:1316
-  Description: Zweig „kein Bezug, relative Spalten aus den Soll-Grenzen streichen" ungeprüft.
-  Spec requirement: Implementation Details Punkt 7
-  Conflict: Wirkung der Zeile nicht belegt.
-  Remediation: Test mit rohen Grenzen im Soll.
+  Code reference: src/output/metric_format.py:365
+  Description: Mutation M3 (`w <= 0` zu `w <= 1`) blieb gruen; Grenzwert 1 m nie getestet.
+  Spec requirement: AC-6
+  Conflict: Mutation von keinem Test gefangen.
+  Remediation: Grenzwerttest 0 / 1. Status: resolved.
 
-Weitere Prüfungen: Der geänderte AC-10-Test in tests/tdd/test_2799_s7b2a_vorbau.py ist scharf (Hinweis-Pille neutral und genau einmal, Original verschwunden, `mit_patch.replace(hinweis, original[0]) == ohne_patch`). `_bezug_etappen` stimmt mit `_compute_stage_stats` überein. Code reference: .claude/hooks/_soll_aus_konfiguration.py:734 (Aufruf in trip_soll Zeile 798).
-Code reference: .claude/hooks/_soll_aus_konfiguration.py:734
+**Implementierer:** Tests fuer F001 bis F003 ergaenzt (nur Testcode, Block „Adversary-Mutationsprobe" am Ende von tests/tdd/test_2799_s7b2b_tripmail.py); ohne Mutation beide Dateien gruen (76 passed).
 
-**Implementierer:** Drei Tests ergänzt (test_ac7_relativwert_gegen_gerundeten_bezug, test_ac11_kachel_bezug_nicht_in_etappen_ohne_pillen_ist_befund, test_ac11_hinweis_ohne_bezug_keine_rohen_grenzen); jede Mutation macht genau ihren Test rot; Produktivcode unverändert. 401 passed.
-
-### Runde 2
-**Adversary:** Die drei neuen Tests geprüft, Mutationen erneut per String-Ersetzung:
-- M4 (Code reference: src/output/renderers/email/helpers.py:1821): ROT durch test_ac7_relativwert_gegen_gerundeten_bezug („+0 m … (2401 m)" statt „+1 m"). Geschlossen.
-- M7 (Code reference: .claude/hooks/briefing_mail_validator.py:1317): ROT durch test_ac11_kachel_bezug_nicht_in_etappen_ohne_pillen_ist_befund (Pillen entfernt, kein „Pille"-Befund, nur die Kachel-Gegenprobe greift). Geschlossen.
-- M11/F003 (Code reference: .claude/hooks/briefing_mail_validator.py:1316): ROT durch test_ac11_hinweis_ohne_bezug_keine_rohen_grenzen („green statt red"). Geschlossen.
-Validator und helpers.py per cmp identisch zur Sicherung. Voller Satz ohne -q: 266 passed, 0 failed. Keine Regression.
-**Implementierer:** keine weiteren Punkte offen.
-
-## Confirmations
-- AC-1: Code reference: src/output/renderers/email/helpers.py:1803 — Pille, Zelle, Präfix orange; Mutation 3 fängt es. CONFIRMED
-- AC-2: Code reference: src/output/renderers/email/helpers.py:1821 — DE-Text, schärfste Stunde; Mutation 2 fängt es. CONFIRMED
-- AC-3: Code reference: src/output/renderers/email/helpers.py:1821 — EN-Text; Mutation 8 fängt es. CONFIRMED
-- AC-4: Code reference: src/output/renderers/email/helpers.py:1815 — Hinweis neutral; Hinweis-Zweig-Mutation fängt es. CONFIRMED
-- AC-5: Code reference: src/output/renderers/email/helpers.py:1915 — Schneefallgrenze-Pille; Mutationen 2, 8 fangen es. CONFIRMED
-- AC-6: Code reference: src/output/renderers/email/helpers.py:1915 — Werte <=0 gefiltert; Mutation 5 fängt es. CONFIRMED
-- AC-7: Code reference: src/output/renderers/email/helpers.py:1821 — Rundung; Mutation 4 jetzt gefangen. CONFIRMED
-- AC-8: Code reference: src/output/renderers/email/helpers.py:1924 — Mutation 1 und Goldens fangen es. CONFIRMED
-- AC-9: Code reference: .claude/hooks/briefing_mail_validator.py:1299 — drei Bezugsquellen ohne Befund. CONFIRMED
-- AC-10: Code reference: .claude/hooks/briefing_mail_validator.py:1299 — falsch getönte Zelle gibt Befund. CONFIRMED
-- AC-11: Code reference: .claude/hooks/briefing_mail_validator.py:1317 — Mutationen 7 und 11 jetzt gefangen. CONFIRMED
-- AC-12: Code reference: .claude/hooks/_soll_aus_konfiguration.py:734 — bezug_etappen mit beiden Maxima; Mutation 6 fängt es. CONFIRMED
+**Adversary (Nachkontrolle):** Mutationen wiederholt gegen S7b2b-Testdatei und Katalog-Ratsche (Ausgabe pytest-runde2-c.txt; Wiederherstellung je per cmp identisch).
+- M4: ROT durch test_nullgrad_null_und_negativ_bleibt_pille_in_mail[0-2400] und [-50-2450] sowie test_messwerte_direkt_null_kein_wert_nur_schneefallgrenze.
+- M5: ROT durch test_schneefall_fehlende_stunden_fallen_weg_ohne_absturz und den Direkttest.
+- M3: ROT durch test_schneefall_grenzwert_ein_meter_bleibt_null_faellt_weg[1-True] und den Direkttest.
+- M1 und M2 erneut gefangen.
+Die Tests sind scharf: Mail ueber den echten Versandweg (kein Mock), Zusicherung auf Pillentext, Ton und Werteliste. F001, F002, F003: resolved. Das uneinheitliche Minus im Klammerwert bei negativer Nullgradgrenze („(-50 m)") stammt aus dem Formatierer des Vorbaus S7b2a und verletzt kein AC von S7b2b.
+**Implementierer:** Keine Gegenrede.
 
 ## Herkunft der Vorbedingungen
 
-Wegpunkthöhen, stage_stats und das Ampel-Template alpen-trekking stammen aus Test-Fixtures und der Konfiguration. bezug_etappen kommt aus trip_soll (Code reference: .claude/hooks/_soll_aus_konfiguration.py:798), nicht aus der Mail, also nicht zirkulär.
+Keine Tabelle erzeugbar (`precondition_origins.default_lang` nicht gesetzt). Vorbedingungen stammen aus Test-Fixtures, dem Arbeitsbaum und eigenen Testlaeufen; `bezug_etappen` kommt aus trip_soll (Code reference: .claude/hooks/_soll_aus_konfiguration.py:798), nicht aus der Mail, also nicht zirkulaer.
 
 ## Verdict
 
 VERDICT: VERIFIED
 
-Alle 8 Pflicht-Mutationen der Spec und die Zusatzmutationen werden gefangen; F001 bis F003 durch Tests geschlossen. 266 passed, 0 failed, keine Regression. Checkliste 15/15.
+Runde 2 nach BROKEN (Katalog-Ratsche ADR-0127): Fix verhaltensneutral (Golden-, Freigabe-, i18n-Tests und Ratsche gruen, kein Golden veraendert). Alle Mutationen gefangen, F001 bis F003 durch Tests geschlossen. Checkliste 15/15.
 
 ## Geprüfte Dateien
 
-- sha256:2cb5a057b944ca41a0dad6e6f9dcd403726942e25b7d8e977870404db70b8933  .claude/hooks/briefing_mail_validator.py
-- sha256:275bdf3c016f637fc9592fec80eb50a0eb0b587a89805a8933fb725331f29979  src/output/renderers/email/helpers.py
+- sha256:4fb8ab96e37d5d87bda82224ef57320e959668586f043645ae1c7500133c1f86  src/app/metric_catalog.py
+- sha256:4738aba7bb417c37c8794d610ed80af914bb3344180fdac2e3d4072347e20ee5  src/output/metric_format.py
 
 ## Prüfbasis
 
 - base: 10c10d7a98effdfc63caffda4aefe7406a33d323
-- blob:4741184067fdc891045ec326aa79898be88d9579  .claude/hooks/briefing_mail_validator.py
-- blob:e683c76fa86d663aa6ae57e18a117dc0ccb00e02  src/output/renderers/email/helpers.py
-- fp:d8390f677a673a84d821350b74d2928612cebb8c1c6e5fc008025179775b75fd  .claude/hooks/briefing_mail_validator.py
-- fp:73890086613efe4ac5be5b8ab10f23b91e6ef8c2b35ca98b4f2e438f4f240faf  src/output/renderers/email/helpers.py
-
-## Geprüfte Dateien
-
-- sha256:8c805e6b846696b7e9a8773abc63caabe8dd887d2d40d0f59f2b656a0d30bedf  .claude/hooks/_soll_aus_konfiguration.py
-- sha256:2cb5a057b944ca41a0dad6e6f9dcd403726942e25b7d8e977870404db70b8933  .claude/hooks/briefing_mail_validator.py
-- sha256:275bdf3c016f637fc9592fec80eb50a0eb0b587a89805a8933fb725331f29979  src/output/renderers/email/helpers.py
-
-## Prüfbasis
-
-- base: 10c10d7a98effdfc63caffda4aefe7406a33d323
-- blob:1333aa6fbcb8f0d4e9ca006f38930e3cc90fc3e0  .claude/hooks/_soll_aus_konfiguration.py
-- blob:4741184067fdc891045ec326aa79898be88d9579  .claude/hooks/briefing_mail_validator.py
-- blob:e683c76fa86d663aa6ae57e18a117dc0ccb00e02  src/output/renderers/email/helpers.py
-- fp:8557abb7943376526e9c1fddfd4951c9808262f70232d7e2f25292d44d04946c  .claude/hooks/_soll_aus_konfiguration.py
-- fp:d8390f677a673a84d821350b74d2928612cebb8c1c6e5fc008025179775b75fd  .claude/hooks/briefing_mail_validator.py
-- fp:73890086613efe4ac5be5b8ab10f23b91e6ef8c2b35ca98b4f2e438f4f240faf  src/output/renderers/email/helpers.py
+- blob:69d3d7cabdd464f8c5a636b792d42cad4ae575be  src/app/metric_catalog.py
+- blob:aabe5b76bf9b87b63d789217662ed50fb02dd680  src/output/metric_format.py
+- fp:955cea6f433d5ad733f591e5a2e68ec7a83553f5fa4ca741eb0580ee8b048ba1  src/app/metric_catalog.py
+- fp:3571574b9df6d8612dbeac546c6fb73ce021fb74d9cd0c80de675512c646be82  src/output/metric_format.py
 
 ## Geprüfte Dateien
 
 - sha256:8c805e6b846696b7e9a8773abc63caabe8dd887d2d40d0f59f2b656a0d30bedf  .claude/hooks/_soll_aus_konfiguration.py
 - sha256:2cb5a057b944ca41a0dad6e6f9dcd403726942e25b7d8e977870404db70b8933  .claude/hooks/briefing_mail_validator.py
-- sha256:275bdf3c016f637fc9592fec80eb50a0eb0b587a89805a8933fb725331f29979  src/output/renderers/email/helpers.py
+- sha256:4fb8ab96e37d5d87bda82224ef57320e959668586f043645ae1c7500133c1f86  src/app/metric_catalog.py
+- sha256:4738aba7bb417c37c8794d610ed80af914bb3344180fdac2e3d4072347e20ee5  src/output/metric_format.py
+- sha256:93034d11b443f7d15c4f80fcbfe1c20c2731cbc66797c073fed97c7fb1902a2b  src/output/renderers/email/helpers.py
 
 ## Prüfbasis
 
-- base: 10c10d7a98effdfc63caffda4aefe7406a33d323
+- base: 3f84b2f3a6fe9d52bd65f9e9de9f57d585577bc9
 - blob:1333aa6fbcb8f0d4e9ca006f38930e3cc90fc3e0  .claude/hooks/_soll_aus_konfiguration.py
 - blob:4741184067fdc891045ec326aa79898be88d9579  .claude/hooks/briefing_mail_validator.py
-- blob:e683c76fa86d663aa6ae57e18a117dc0ccb00e02  src/output/renderers/email/helpers.py
+- blob:69d3d7cabdd464f8c5a636b792d42cad4ae575be  src/app/metric_catalog.py
+- blob:aabe5b76bf9b87b63d789217662ed50fb02dd680  src/output/metric_format.py
+- blob:13089e1f3d626704b278655c36cb50804b5c02ac  src/output/renderers/email/helpers.py
 - fp:8557abb7943376526e9c1fddfd4951c9808262f70232d7e2f25292d44d04946c  .claude/hooks/_soll_aus_konfiguration.py
 - fp:d8390f677a673a84d821350b74d2928612cebb8c1c6e5fc008025179775b75fd  .claude/hooks/briefing_mail_validator.py
-- fp:73890086613efe4ac5be5b8ab10f23b91e6ef8c2b35ca98b4f2e438f4f240faf  src/output/renderers/email/helpers.py
+- fp:955cea6f433d5ad733f591e5a2e68ec7a83553f5fa4ca741eb0580ee8b048ba1  src/app/metric_catalog.py
+- fp:3571574b9df6d8612dbeac546c6fb73ce021fb74d9cd0c80de675512c646be82  src/output/metric_format.py
+- fp:9f4297a24cf7012e867f82e1672edfc0efb008ff23faa4e1163ad8c9d1e4a0c9  src/output/renderers/email/helpers.py

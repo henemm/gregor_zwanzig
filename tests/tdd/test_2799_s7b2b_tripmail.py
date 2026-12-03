@@ -366,7 +366,23 @@ def test_ac10_falsch_getoente_relative_spalte_ist_befund(monkeypatch):
                     r"\1\2", aus["html"])
     assert falsch != aus["html"], "Testaufbau: getoente 0°Line-Zellen"
     fehler = mod._soll_ampel(falsch, aus["plain"], _soll(mod, [2400]), "de")
-    assert _befunde(fehler, FZ), f"gruene statt orange 0°Line-Zelle nicht gemeldet: {fehler}"
+    assert _befunde(fehler, FZ), f"entfaerbte statt orange 0°Line-Zelle nicht gemeldet: {fehler}"
+
+
+def test_ac10_gruen_statt_orange_ist_befund(monkeypatch):
+    """AC-10: 0°Line-Zellen in der GRUENEN Ampelfarbe des Renderers statt orange."""
+    from output.renderers.email.design_tokens import tone_css
+
+    gruen = tone_css("green")[0]
+    aus = _mail_2300(monkeypatch)
+    mod = _validator(monkeypatch)
+    falsch = re.sub(r'(<td\b[^>]*?background:)#[0-9a-fA-F]{6}(;?[^>]*data-label="0°Line")',
+                    rf"\g<1>{gruen}\2", aus["html"])
+    assert falsch != aus["html"], "Testaufbau: getoente 0°Line-Zellen"
+    stufen = {s for _t, s in _spalte(falsch, FZ).values()}
+    assert stufen == {f"? {gruen}"}, f"Testaufbau: Zellen gruen (Renderer-Farbe {gruen}): {stufen}"
+    fehler = mod._soll_ampel(falsch, aus["plain"], _soll(mod, [2400]), "de")
+    assert _befunde(fehler, FZ), f"gruen statt orange 0°Line-Zelle nicht gemeldet: {fehler}"
 
 
 def test_ac11_bezug_nicht_in_etappen_ist_befund(monkeypatch):
@@ -472,3 +488,60 @@ def test_ac12_falsche_pille_in_echter_mail_ist_befund(monkeypatch):
     assert falsch != aus["html"], "Testaufbau: Nullgrad-Pille in der Mail"
     fehler = mod._soll_ampel(falsch, aus["plain"], _soll(mod, [2400]), "de")
     assert any("Pille" in f or "Bezug" in f for f in fehler), fehler
+
+
+# ---------------------------------------------------------------------------
+# Adversary-Mutationsprobe: ``messwerte`` / ``NULL_KEIN_WERT`` (Entscheid 4)
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("wert, relativ", [(0, 2400), (-50, 2450)])
+def test_nullgrad_null_und_negativ_bleibt_pille_in_mail(monkeypatch, wert, relativ):
+    """Mutation F001: nur die Schneefallgrenze kennt „<= 0 = kein Wert";
+    eine Nullgradgrenze von 0 bzw. -50 m ist ein echter Wert (rot bei 2400 m).
+    Absolutwert-Minus (ASCII oder U+2212) ist hier nicht Pruefgegenstand."""
+    _aktiviert(monkeypatch)
+    aus = _mail(monkeypatch, stats=_stats(2400), freezing_level_m=wert)
+    text, ton = _pille(aus["html"], "0°-Linie")
+    assert re.match(rf"0°-Linie {MINUS}{relativ} m unter höchster Stelle "
+                    rf"\([-{MINUS}]?{abs(wert)} m\) · \d\d:00$", text), (
+        f"Nullgradgrenze {wert} m muss als Wert in der Pille stehen: {text!r}")
+    assert ton == "ampel_red", f"Nullgradgrenze {wert} m bei 2400 m ist rot: {ton}"
+
+
+def test_schneefall_fehlende_stunden_fallen_weg_ohne_absturz(monkeypatch):
+    """Mutation F002: fehlende Werte (``None``) neben vorhandenen fallen weg."""
+    _aktiviert(monkeypatch)
+    aus = _mail(monkeypatch, stats=_stats(2400), stunden={6: {"snowfall_limit_m": 2280}},
+                snowfall_limit_m=None, **_FZ_GRUEN)
+    text, ton = _pille(aus["html"], "Schneefallgrenze")
+    assert text == f"Schneefallgrenze {MINUS}120 m unter höchster Stelle (2280 m) · 06:00", text
+    assert ton == "ampel_orange", ton
+
+
+@pytest.mark.parametrize("wert, pille", [(1, True), (0, False)])
+def test_schneefall_grenzwert_ein_meter_bleibt_null_faellt_weg(monkeypatch, wert, pille):
+    """Mutation F003: Grenze ist ``<= 0`` -- 1 m bleibt ein Wert, 0 nicht."""
+    _aktiviert(monkeypatch)
+    aus = _mail(monkeypatch, stats=_stats(2400), snowfall_limit_m=wert, **_FZ_GRUEN)
+    if pille:
+        text, _ton = _pille(aus["html"], "Schneefallgrenze")
+        assert "(1 m)" in text, text
+    else:
+        _keine_pille(aus["html"], "Schneefallgrenze")
+
+
+def test_messwerte_direkt_null_kein_wert_nur_schneefallgrenze():
+    """F001-F003 am Ort der Regel: ``messwerte`` mit echten Datenpunkten."""
+    from output.metric_format import messwerte
+
+    def pkt(h, **w):
+        return _segment(**w).timeseries.data[h]
+
+    fz = [pkt(6, freezing_level_m=0), pkt(7, freezing_level_m=-50), pkt(8, freezing_level_m=None)]
+    assert [w for w, _ts in messwerte("freezing_level", fz)] == [0, -50]
+    sl = [pkt(6, snowfall_limit_m=None), pkt(7, snowfall_limit_m=2280),
+          pkt(8, snowfall_limit_m=None), pkt(9, snowfall_limit_m=1),
+          pkt(10, snowfall_limit_m=0), pkt(11, snowfall_limit_m=-20)]
+    paare = messwerte("snowfall_limit", sl)
+    assert [w for w, _ts in paare] == [2280, 1]
+    assert [ts for _w, ts in paare] == [sl[1].ts, sl[3].ts]
