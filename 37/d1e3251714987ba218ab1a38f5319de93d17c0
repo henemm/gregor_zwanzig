@@ -1,0 +1,59 @@
+{
+  "verified_commit": "37d1e3251714987ba218ab1a38f5319de93d17c0",
+  "findings": [
+    {
+      "ac": "AC-8",
+      "status": "PASS",
+      "url": "staging mail trip de",
+      "evidence": "Echte Trip-Briefing-Mail DE \u00fcber Staging zugestellt (GZM 031005-aab2c662), briefing_mail_validator Exit 0; ohne Aktivierung unver\u00e4ndert",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-8",
+      "status": "PASS",
+      "url": "staging mail compare de",
+      "evidence": "Orts-Vergleich DE zugestellt, email_spec_validator Exit 0 (geteilte helpers.py unver\u00e4ndert wirksam)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-8",
+      "status": "PASS",
+      "url": "staging mail trip en",
+      "evidence": "Trip-Briefing EN an Nutzer en zugestellt (GZM 031006-2b3211a0), Validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-8",
+      "status": "PASS",
+      "url": "staging mail compare en",
+      "evidence": "Orts-Vergleich EN zugestellt, Validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1..AC-7,AC-9..AC-12",
+      "status": "PASS",
+      "url": "lokal",
+      "evidence": "Aktivierung erst S7b2f; per gepatchtem AMPEL_LESER in 41 Kern-Tests belegt, CI 6/6 gr\u00fcn",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-03T10:15:24.722905+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Trip- und Orts-Mail DE/EN auf Staging 37d1e325 zugestellt, Validatoren Exit 0; Telegram-Live Exit 0 (10 passed); Relativ-Bewertung bis S7b2f inaktiv",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Trip- und Orts-Mail DE/EN auf Staging 37d1e325 zugestellt, Validatoren Exit 0; Telegram-Live Exit 0 (10 passed); Relativ-Bewertung bis S7b2f inaktiv",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-03T10:15:24.722905+00:00"
+    }
+  }
+}
