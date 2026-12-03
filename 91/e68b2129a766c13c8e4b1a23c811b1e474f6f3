@@ -1,0 +1,61 @@
+{
+  "verified_commit": "91e68b2129a766c13c8e4b1a23c811b1e474f6f3",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/hilfe",
+      "evidence": "spec-run abnahme-3657 DE und EN auf Staging 91e68b2: Abschnitt hilfe-briefing enthaelt Sollwortlaut Orte-Abo/locations subscription samt Abend-Schluss, kein Ortsvergleich/comparison (frischer Wegwerf-Nutzer je Lauf)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "spec-run abnahme-3657 DE und EN: Karte onboarding-willkommen zeigt vollen Sollwortlaut onboarding.willkommen.text ohne alten Namen; Wegwerf-Nutzer im afterAll geloescht (HTTP 200)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "Playwright sammelt 2 Tests; keine Typfehler in den Abnahme-Dateien (Basisfehler in fremden Dateien unveraendert); Staging-Lauf DE 2/2 und EN 2/2 gruen",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-03T19:45:10.208096+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Abnahme #3657 Hilfe/Willkommen Orte-Abo: spec-run DE 2/2 und EN 2/2 gruen auf Staging 91e68b2",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Abnahme #3657 Hilfe/Willkommen Orte-Abo: spec-run DE 2/2 und EN 2/2 gruen auf Staging 91e68b2",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-03T19:45:10.208096+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
