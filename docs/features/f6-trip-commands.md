@@ -4,7 +4,7 @@
 drei Eingangskanäle auch am **Ortsvergleich** ansprechbar — Details im Abschnitt
 „Ortsvergleich per Nachricht" unten.
 
-**Updated:** 2026-11-19 (#3153 B5, ADR-0124 Nr. 10): Befehlsantworten nennen den Bereich „Orte-Abo“ (EN „Locations subscription“) statt „Ortsvergleich“; die zitierten Antworttexte unten sind angepasst. Der Abschnitt-Titel „Ortsvergleich per Nachricht“ bleibt als interner Name. **Vorher:** 2026-09-28 (Issue #2417, Kurzform englisch — jeder Befehl bekommt ein
+**Updated:** 2026-12-03 (#3546, ADR-0044): Die Zielauflösung der Eingangsbefehle prüft das Ende eines Ortsvergleichs am Ortstag seines ersten Orts statt am UTC-Tag (Details unter „Welcher Tag ist „heute"?“). **Vorher:** 2026-11-19 (#3153 B5, ADR-0124 Nr. 10): Befehlsantworten nennen den Bereich „Orte-Abo“ (EN „Locations subscription“) statt „Ortsvergleich“; die zitierten Antworttexte unten sind angepasst. Der Abschnitt-Titel „Ortsvergleich per Nachricht“ bleibt als interner Name. **Vorher:** 2026-09-28 (Issue #2417, Kurzform englisch — jeder Befehl bekommt ein
 englisches Wort (`TODAY`, `TOMORROW`, `STORMS`, `ROUTE`, `RESTDAY`, `RESUME`, `HELP`
 waren teils schon da, neu `CODES`/`KUERZEL`); die Antwortsprache folgt Kanal/Ziel statt
 der Eingabesprache (Premium-SMS immer englisch, E-Mail immer deutsch, Telegram nach
@@ -418,6 +418,10 @@ Spanne ab jetzt, keine Tagesgrenze — sie läuft über Mitternacht hinaus weite
 Die Befehle `/heute`, `/morgen` und `/glance` folgen noch der Weltzeit — sie lösen einen
 **Versand** aus und brauchen deshalb eine eigene Abwägung. Ebenso `### ruhetag`,
 `/status` und `/jetzt`. Siehe ADR-0044, Abschnitt „Noch nicht umgesetzt".
+
+Ausgenommen ist die **Zielauflösung** der Eingangsbefehls-Kanäle (welcher Trip oder welcher
+Ortsvergleich angesprochen wird): Ein Ortsvergleich gilt seit 2026-12-03 (#3546) als abgelaufen,
+wenn sein Enddatum vor dem Ortstag seines ersten auflösbaren Orts liegt, nicht vor dem UTC-Tag.
 
 ### Zoom-Navigation (via Button-Klicks)
 
