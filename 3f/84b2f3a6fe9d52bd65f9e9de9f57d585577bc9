@@ -1,0 +1,59 @@
+{
+  "verified_commit": "3f84b2f3a6fe9d52bd65f9e9de9f57d585577bc9",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "core:SMSTripFormatter.format_sms",
+      "evidence": "Merge-Commit 3f84b2f: tests/tdd/test_3184_sms_km_bereich.py ueber den echten Versandweg gruen, Kopf 'GR221 Mall km0-11 '; CI test-Job gruen",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "core:SMSTripFormatter.format_sms",
+      "evidence": "'Ballone La ' und 'E3 ' unveraendert, test_3184 + test_3174 gruen",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "core:SMSTripFormatter.format_sms",
+      "evidence": "Okmulgee/Parkmuseum/Marathon10km5/'km Rundweg' kein km-Bereich; ueberlanger km-Token bleibt <=160 Zeichen",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Regression-Trip-DE",
+      "status": "PASS",
+      "url": "staging:trip-briefing",
+      "evidence": "ssh henemm-pruefen mail-pruefen trip de: Betreff GZM 030843-2f15264b, briefing_mail_validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Regression-Trip-EN",
+      "status": "PASS",
+      "url": "staging:trip-briefing",
+      "evidence": "ssh henemm-pruefen mail-pruefen trip en: Betreff GZM 030844-d5a5f4bd, briefing_mail_validator Exit 0",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-03T08:45:09.543849+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging auf 3f84b2f; Trip-Versandweg DE/EN zugestellt und validiert; km-Kopf der Trip-SMS ueber echten Versandweg belegt (AC-1..3)",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging auf 3f84b2f; Trip-Versandweg DE/EN zugestellt und validiert; km-Kopf der Trip-SMS ueber echten Versandweg belegt (AC-1..3)",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-03T08:45:09.543849+00:00"
+    }
+  }
+}
