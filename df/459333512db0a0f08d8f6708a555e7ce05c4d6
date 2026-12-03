@@ -1,0 +1,59 @@
+{
+  "verified_commit": "df459333512db0a0f08d8f6708a555e7ce05c4d6",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "Ungef\u00e4rbter Pfad byte-gleich: staging_kanal_pruefen --kanal alle DE+EN (SMS, Premium-SMS, Telegram rich) Validator Exit 0 gegen gespeicherte Konfiguration; Goldens in CI gr\u00fcn",
+      "workflow": "feat-2799-s7b2c-telegram-sms"
+    },
+    {
+      "ac": "AC-2..AC-7, AC-9",
+      "status": "PASS",
+      "url": "lokal+CI",
+      "evidence": "Relativ-Logik ist bis Aktivierung S7b2f nicht verdrahtet (AMPEL_LESER unver\u00e4ndert) und auf Staging nicht beobachtbar; belegt durch 25 Tests test_2799_s7b2c, Adversary VERIFIED (12 Punkte, 5 Runden), CI 6/6 gr\u00fcn",
+      "workflow": "feat-2799-s7b2c-telegram-sms"
+    },
+    {
+      "ac": "AC-8",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "Orte-SMS/Premium/Telegram im Lauf --kontext beide DE+EN Validator Exit 0",
+      "workflow": "feat-2799-s7b2c-telegram-sms"
+    },
+    {
+      "ac": "Mail",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "staging_mail_pruefen --typ trip DE (GZM 031830-c7cf2db6) und EN (GZM 031830-31421ea6) briefing_mail_validator Exit 0",
+      "workflow": "feat-2799-s7b2c-telegram-sms"
+    },
+    {
+      "ac": "Telegram-Live",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "staging_telegram_live.py 10 passed, 0 skipped, Nachweis f\u00fcr df4593335",
+      "workflow": "feat-2799-s7b2c-telegram-sms"
+    }
+  ],
+  "verified_at": "2026-12-03T18:37:53.237465+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging df45933, Trip-Mail, SMS/Premium/Telegram DE+EN und Telegram-Live gr\u00fcn; Relativ-Logik bis S7b2f inaktiv",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "feat-2799-s7b2c-telegram-sms": {
+      "verdict": "VERIFIED: Staging df45933, Trip-Mail, SMS/Premium/Telegram DE+EN und Telegram-Live gr\u00fcn; Relativ-Logik bis S7b2f inaktiv",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-03T18:37:53.237465+00:00"
+    }
+  }
+}
