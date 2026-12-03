@@ -30,10 +30,42 @@ def cooldown_text(cooldown_min: int, *, lang: Lang = "de") -> str:
     return tn("alarm.dauer.minuten", cooldown_min, lang)  # de .one bleibt "Minuten" (Bestand)
 
 
-def _cooldown_display(trip, *, lang: Lang = "de") -> str:
-    """Format alert cooldown for human readers."""
-    cooldown_min = getattr(trip, "alert_cooldown_minutes", None) or 120
-    return cooldown_text(cooldown_min, lang=lang)
+def effective_cooldown_minutes(configured, *, default_minutes: int = 120) -> int:
+    """Die EINE Aufloesung der wirksamen Ruhezeit in Minuten (Issue #3720).
+
+    ``None``/fehlend => ``default_minutes`` (Trip: ``throttle_hours * 60``,
+    Vergleich: ``_DEFAULT_COOLDOWN_MINUTES``), sonst der Wert unveraendert --
+    auch ``0`` (= keine Drossel, #181). Drossel und Anzeige lesen beide hier."""
+    if configured is None:
+        return default_minutes
+    return configured
+
+
+def cooldown_display_text(configured, *, default_minutes: int = 120, lang: Lang = "de") -> str:
+    """Cooldown-Satz-Dauer aus der wirksamen Ruhezeit (Issue #3720): wirksam
+    ``0`` (keine Drossel) => ``""``, der Renderer laesst den Satz dann weg."""
+    minutes = effective_cooldown_minutes(configured, default_minutes=default_minutes)
+    if minutes <= 0:
+        return ""
+    return cooldown_text(minutes, lang=lang)
+
+
+TRIP_THROTTLE_HOURS_DEFAULT = 2
+"""Produktions-Standard der Trip-Drossel in Stunden (``TripAlertService.throttle_hours``).
+Issue #3720: Drossel und Anzeige des Trips lesen ihren Standard beide hier."""
+
+
+def _cooldown_display(
+    trip, *, throttle_hours: int = TRIP_THROTTLE_HOURS_DEFAULT, lang: Lang = "de",
+) -> str:
+    """Format alert cooldown for human readers (Issue #3720: gemeinsame Aufloesung).
+
+    Standard bei leerer Ruhezeit ist ``throttle_hours * 60`` -- dieselbe Quelle wie die
+    Drossel (``TripAlertService._effective_cooldown``)."""
+    return cooldown_display_text(
+        getattr(trip, "alert_cooldown_minutes", None),
+        default_minutes=throttle_hours * 60, lang=lang,
+    )
 
 
 def build_debug_onset_alert_message(

@@ -21,7 +21,8 @@ Exit codes:
     1 = Spec-Verletzung mit konkreter Fehlerliste (auch fremder/fehlender
         Mailtyp: No-Op ist kein Bestehen, #3627)
     2 = technischer Fehler (IMAP nicht erreichbar), Konfiguration unlesbar,
-        --konfig ohne --kontext, Soll nicht definierbar (Ruhezeit 0/fehlend)
+        --konfig ohne --kontext, Soll nicht definierbar (Ruhezeit negativ/kein
+        Ganzzahlwert; leer = 120 Minuten, 0 = kein Cooldown-Satz, #3720)
 """
 from __future__ import annotations
 
@@ -182,7 +183,9 @@ _SOLL_PRAEFIX = {"de": ("höchstens einmal in", "hoechstens einmal in"),
                  "en": ("at most once in",)}
 _SOLL_DAUER = {"de": {"h1": "{n} Stunde", "h": "{n} Stunden", "m1": "{n} Minuten", "m": "{n} Minuten"},
                "en": {"h1": "{n} hour", "h": "{n} hours", "m1": "{n} minute", "m": "{n} minutes"}}
-_SOLL_UNDEFINIERT = "Soll nicht definiert (siehe #3720)"
+_SOLL_UNDEFINIERT = "Soll nicht definiert (erwartet leer, 0 oder ganze Minuten > 0)"
+# #3720: leere Ruhezeit = Standard-Drossel 120 Minuten; 0 = keine Drossel, kein Cooldown-Satz.
+_SOLL_STANDARD_MINUTEN = 120
 _KLAMMER_RE = re.compile(r"\s*\[([^\]]*)\]")
 
 
@@ -197,7 +200,9 @@ def soll_aus_konfig(konfig, kontext: str | None) -> dict:
     if not isinstance(konfig, dict):
         raise SollFehler("--konfig: kein JSON-Objekt")
     minuten = konfig.get("alert_cooldown_minutes")
-    if isinstance(minuten, bool) or not isinstance(minuten, int) or minuten < 1:
+    if minuten is None or minuten == "":
+        minuten = _SOLL_STANDARD_MINUTEN
+    if isinstance(minuten, bool) or not isinstance(minuten, int) or minuten < 0:
         raise SollFehler(f"Ruhezeit alert_cooldown_minutes={minuten!r}: {_SOLL_UNDEFINIERT}")
     soll = {"kontext": kontext, "minuten": minuten}
     if kontext == "trip":
@@ -224,7 +229,14 @@ def soll_dauer(minuten: int, lang: str) -> str:
 
 
 def _dauer_fehler(body: str, minuten: int, lang: str) -> list[str]:
-    """Jede Fundstelle des Praefixes muss unmittelbar die Soll-Dauer tragen."""
+    """Jede Fundstelle des Praefixes muss unmittelbar die Soll-Dauer tragen.
+
+    Ruhezeit 0 (#3720): keine Drossel, daher ist jeder Cooldown-Satz ein Fehler."""
+    if minuten == 0:
+        ist0 = [m.group(0).strip() for p in _SOLL_PRAEFIX[lang]
+                for m in re.finditer(rf"{re.escape(p)}[^.\n]*", body)]
+        return [f"Ruhezeit 0 (keine Drossel): Soll kein Cooldown-Satz, Ist '{wert}'"
+                for wert in ist0]
     soll = soll_dauer(minuten, lang)
     ist = [m.group(2).strip() for p in _SOLL_PRAEFIX[lang]
            for m in re.finditer(rf"({re.escape(p)}) ([^.\n]*)", body)]
@@ -327,8 +339,9 @@ def validate_message(msg: Message, warnungen: list | None = None,
             "Erwartet: eines von Leichter/Maessiger/Starker Regen, Starker Hagel, Gewitter."
         )
 
-    # P-4: Cooldown-Hinweis vorhanden
-    if not any(hinweis in body for hinweis in w["cooldown"]):
+    # P-4: Cooldown-Hinweis vorhanden (entfaellt bei Soll-Ruhezeit 0, #3720)
+    ruhezeit_null = soll is not None and soll.get("minuten") == 0
+    if not ruhezeit_null and not any(hinweis in body for hinweis in w["cooldown"]):
         errors.append(
             "P-4: Cooldown-Hinweis ('hoechstens einmal in') fehlt im Body."
         )

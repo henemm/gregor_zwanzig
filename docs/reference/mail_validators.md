@@ -1051,7 +1051,10 @@ ohne `--konfig` stderr „Einstellungs-Abgleich nicht geprüft" und Log
 - **Ruhezeit** (`alert_cooldown_minutes`): Vielfaches von 60 ⇒ DE „N Stunde"/„N Stunden",
   EN „N hour"/„N hours"; sonst DE „N Minuten", EN „N minutes" (1 Minute EN „1 minute").
   Geprüft wird der Text unmittelbar nach „höchstens einmal in" bzw. „at most once in".
-  Ruhezeit 0 oder fehlend ⇒ Exit 2 „Soll nicht definiert (siehe #3720)".
+  Ruhezeit fehlend oder `null` ⇒ Soll 120 Minuten („2 Stunden"/„2 hours", Standard wie
+  `effective_cooldown_minutes`); Ruhezeit 0 (Altbestand, keine Drossel) ⇒ Soll „kein
+  Cooldown-Satz in der Mail": jede Fundstelle des Präfixes ist ein Fehler, P-4 entfällt (#3720).
+  Andere Werte (negativ, kein Ganzzahlwert) ⇒ Exit 2 „Soll nicht definiert".
 - **Trip:** Betreff-Klammer = Trip-Name.
 - **Vergleich:** jedes Element der Betreff-Klammer ist ein Ort aus `locations` des Vergleichs
   und steht an der Ortsposition im Body (`_ortsname_treffer`).

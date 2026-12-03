@@ -71,7 +71,7 @@ FREMDER_TRIP = "GATE3628 Fremdtrip Kamm"
 FREMDER_ORT = "Fremdort Weststeig"
 FREMDER_VERGLEICH = "GATE3628 Fremdvergleich Moor"
 HINWEIS_OHNE = "Einstellungs-Abgleich nicht geprüft"
-SOLL_UNDEFINIERT = "Soll nicht definiert (siehe #3720)"
+SOLL_UNDEFINIERT = "Soll nicht definiert"
 
 
 # --------------------------------------------------------------------------- Fixture-Einstellung
@@ -442,12 +442,17 @@ def test_ac6_falscher_vergleichsname_im_betreff_exit_1(draht, tmp_path, lang):
 
 # =========================================================================== AC-7
 @pytest.mark.parametrize("ruhezeit", [0, None], ids=["null", "fehlt"])
-def test_ac7_ruhezeit_null_oder_fehlend_exit_2(tmp_path, ruhezeit):
+def test_ac7_ruhezeit_null_oder_fehlend_hat_definiertes_soll(tmp_path, ruhezeit):
+    """#3720 (AC-8): fehlend => Soll 120 Minuten („2 Stunden“), 0 => Soll „kein
+    Cooldown-Satz“. Die echt gerenderte Mail derselben Einstellung besteht (Exit 0),
+    die Fixture-Mail mit „90 Minuten“ fällt gegen dieses Soll durch (Exit 1)."""
     konfig = _konfig_kopie(tmp_path, "trip", alert_cooldown_minutes=ruhezeit)
+    daten = json.loads(konfig.read_text(encoding="utf-8"))
+    _besteht(*_pruefe(tmp_path, RADAR, radar_trip_mail("de", daten), *_mit_konfig("trip", konfig)))
     lauf, out, _log = _pruefe(tmp_path, RADAR, radar_trip_mail("de"), *_mit_konfig("trip", konfig))
     _kein_argparse_fehler(out)
-    assert lauf.returncode == 2, f"Soll nicht definierbar -> Exit 2, bekam {lauf.returncode}:\n{out}"
-    assert SOLL_UNDEFINIERT in out, out
+    assert lauf.returncode == 1, f"90-Minuten-Mail gegen Soll {ruhezeit!r}: Exit 1, bekam {lauf.returncode}:\n{out}"
+    assert SOLL_UNDEFINIERT not in out, out
 
 
 @pytest.mark.parametrize("pruefer,mail", [(RADAR, "radar"), (OFFICIAL, "warn")])

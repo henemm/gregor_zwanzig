@@ -92,7 +92,8 @@ const PFLICHT: Pflicht[] = [
 	GETEILT('AC-21', 'Tarif wird geprüft', 'ab Level Premium'),
 	GETEILT('AC-24', '^Stille Stunden', '^Minuten', '^Anpassen'),
 	P('AC-24', '^keine Alarme, sie kommen mit dem nächsten Morgen-Briefing'),
-	P('AC-26', '^Mindestabstand zwischen zwei Alarmen', '^derselben Metrik')
+	// #3720: Unterzeile um den Mindestwert ergaenzt.
+	P('AC-26', '^Mindestabstand zwischen zwei Alarmen', '^derselben Metrik, mindestens 15 Minuten')
 ];
 
 describe('AC-35: Katalog zustellung in DE und EN', () => {

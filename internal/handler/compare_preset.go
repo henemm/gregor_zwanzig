@@ -263,6 +263,10 @@ func CreateComparePresetHandler(s *store.Store, pythonURL string) http.HandlerFu
 		if bailIf(w, r, displayConfigAmpelUngueltig(preset.DisplayConfig, true), http.StatusBadRequest, "ampel_ungueltig") {
 			return
 		}
+		// Issue #3720: Mindest-Ruhezeit (Neuanlage, kein Bestand).
+		if alertCooldownVerletzt(w, r, preset.AlertCooldownMinutes, nil) {
+			return
+		}
 
 		// Issue #1395 S6: Sperre um den Schreibvorgang — erst hier moeglich, die
 		// ID entsteht oben im Handler (analog CreateTripHandler). Kein If-Match
@@ -455,6 +459,10 @@ func UpdateComparePresetHandler(s *store.Store) http.HandlerFunc {
 			return
 		}
 		if presetGrenzenVerletzt(w, r, &original, updated) {
+			return
+		}
+		// Issue #3720: Mindest-Ruhezeit; unveraenderter Bestandswert erlaubt.
+		if alertCooldownVerletzt(w, r, updated.AlertCooldownMinutes, original.AlertCooldownMinutes) {
 			return
 		}
 
