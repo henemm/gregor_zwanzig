@@ -1660,7 +1660,7 @@ def test_f021_abo_untere_seite(tmp_path, aendern, exit_soll):
 
 
 @pytest.mark.parametrize("eml,alt,neu,lang", [
-    (DE, "Niederschlag von", "Niedersch von", "de"), (EN, "Precipitation rose", "Precip rose", "en"),
+    (DE, "Niederschlag von", "Niedersch von", "de"), (EN, "Precipitation worsened", "Precip worsened", "en"),
 ], ids=["niedersch", "precip"])
 def test_f021_altkuerzel_im_label(tmp_path, eml, alt, neu, lang):
     # Kurzform vor #2868 bleibt lesbar (Bestandsmails)

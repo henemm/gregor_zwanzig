@@ -215,9 +215,9 @@ Kompakt-Mail (ASCII) bei Bewölkung auf Einfach, dieselben Grenzen wie das Wolke
 | Beginn (Regen-/Gewitter-Beginn) | onset | „Niedersch-Beginn“ = *Precip onset* |
 | Cooldown | cooldown | „höchstens einmal in“ = *at most once in* |
 | grün / gelb / orange / rot (Ampelfarbe im Abweichungs-Alarm) | green / yellow / orange / red | Kleingeschrieben im Satz (`alarm.ampel.farbe.*`, #2793); Kurzform-Buchstaben `G/Y/O/R` nie übersetzt |
-| gestiegen (von … auf …) | rose (from … to …) | Verschärfung der Ampelfarbe |
+| verschärft (von … auf …) | worsened (from … to …) | Verschärfung der Ampelfarbe; Ampelwort statt Richtungswort, gilt für jede Metrik gleich (#3631) |
 | großer Sprung | large jump | „weiter rot, großer Sprung“ = *still red, large jump* |
-| Entwarnung (Abweichungs-Alarm) | all clear | „von orange auf gelb zurückgegangen“ = *back from orange to yellow* |
+| Entwarnung (Abweichungs-Alarm) | all clear | „von orange auf gelb entspannt“ = *eased from orange to yellow* (#3631) |
 | Tageshöchst / Tagestief | daily high / daily low | Seite der Temperatur im Ampel-Satz |
 | Niederschlag (Größe im Ampel-Satz, Mail und Telegram) | precipitation | `alarm.ampel.label.precip` (#2868); Betreff bleibt bei der Kurzform „Niedersch“ / „Precip“, SMS nur Token „R“ |
 | Alarm ab | alert from | Schwelle der Ampel je Metrik (`alarm_ab`) |
