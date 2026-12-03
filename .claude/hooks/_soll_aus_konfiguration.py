@@ -1161,10 +1161,25 @@ def soll_aus_daten(daten: dict, lang: str = "de", ortsnamen: dict | None = None)
                 "Huelle: 'orte' muss ein Objekt {\"<Kennung>\": \"<Name>\"} sein, nicht "
                 f"{type(daten['orte']).__name__} -- erwartet "
                 "{\"preset\": {...}, \"orte\": {\"<Kennung>\": \"<Name>\"}}")
-        return orte_soll(daten["preset"], lang, {**(daten.get("orte") or {}), **(ortsnamen or {})})
+        if daten.get("ortshoehen") is not None and not isinstance(daten["ortshoehen"], dict):
+            raise ValueError("Huelle: 'ortshoehen' muss ein Objekt {\"<Name>\": <Hoehe>} sein, nicht "
+                             f"{type(daten['ortshoehen']).__name__}")
+        soll = orte_soll(daten["preset"], lang, {**(daten.get("orte") or {}), **(ortsnamen or {})})
+        # #2799 S7b2d2: Ortshoehen je Name (``None`` = unbekannt, Bezug nicht pruefbar)
+        return {**soll, "ortshoehen": daten.get("ortshoehen")}
     if "location_ids" in daten or daten.get("kind") == "vergleich":
         return orte_soll(daten, lang, ortsnamen)
     return {"kontext": "trip", "je_report": {r: trip_soll(daten, r) for r in _REPORTS}}
+
+
+def _orts_quelle(pfad: str | Path) -> list | dict:
+    """Orts-Eintraege aus dem Orts-Verzeichnis (``<id>.json`` je Ort) bzw. der
+    JSON-Datei (Liste von ``/api/locations`` oder Zuordnung ``{"<id>": "<Name>"}``)."""
+    pfad = Path(pfad)
+    if pfad.is_dir():
+        return [json.loads(f.read_text(encoding="utf-8")) for f in sorted(pfad.glob("*.json"))]
+    daten = json.loads(pfad.read_text(encoding="utf-8"))
+    return daten if isinstance(daten, (list, dict)) else []
 
 
 def lade_ortsnamen(pfad: str | Path) -> dict[str, str]:
@@ -1172,16 +1187,44 @@ def lade_ortsnamen(pfad: str | Path) -> dict[str, str]:
     (``data/users/<id>/locations/<id>.json``), aus der Orts-Liste der API
     (``GET /api/locations``: Liste von Objekten mit ``id``/``name``) oder aus
     einer Zuordnung ``{"<id>": "<Name>"}``."""
-    pfad = Path(pfad)
-    if pfad.is_dir():
-        eintraege = [json.loads(f.read_text(encoding="utf-8")) for f in sorted(pfad.glob("*.json"))]
-    else:
-        daten = json.loads(pfad.read_text(encoding="utf-8"))
-        if isinstance(daten, dict) and all(isinstance(v, str) for v in daten.values()):
-            return dict(daten)
-        eintraege = daten if isinstance(daten, list) else []
-    return {e["id"]: e["name"] for e in eintraege if isinstance(e, dict)
+    daten = _orts_quelle(pfad)
+    if isinstance(daten, dict):
+        return dict(daten) if all(isinstance(v, str) for v in daten.values()) else {}
+    return {e["id"]: e["name"] for e in daten if isinstance(e, dict)
             and isinstance(e.get("id"), str) and isinstance(e.get("name"), str)}
+
+
+def lade_ortshoehen(pfad: str | Path) -> dict[str, float]:
+    """#2799 S7b2d2: Name -> ``elevation_m`` aus derselben Quelle wie
+    ``lade_ortsnamen``; Orte ohne Hoehe (und eine reine Namens-Zuordnung) fehlen."""
+    daten = _orts_quelle(pfad)
+    return {e["name"]: e["elevation_m"] for e in (daten if isinstance(daten, list) else [])
+            if isinstance(e, dict) and isinstance(e.get("name"), str)
+            and isinstance(e.get("elevation_m"), (int, float)) and not isinstance(e["elevation_m"], bool)}
+
+
+#: #2799 S7b2d2: Zeilen der Vergleichstabelle mit Grenzen relativ zur Ortshoehe.
+ORTE_RELATIV = ("freezing_level", "snowfall_limit")
+
+
+def bezug_aus_zelle(text: str, lang: str) -> tuple[int, int] | None:
+    """(relativ, absolut) einer ganzen Zelle „+250 m über Ortshöhe (2050 m)";
+    Vorzeichen ``+``, ASCII ``-`` oder U+2212. Andere Zelle -> ``None``."""
+    norm = unescape(text).strip().replace("−", "-")
+    for key in ("ueber_ortshoehe", "unter_ortshoehe"):
+        vor, rest = t(f"geteilt.bezug.{key}", lang).split("{rel}")
+        mitte, nach = rest.split("{abs}")
+        treffer = re.fullmatch(re.escape(vor) + r"([+-]\d+)" + re.escape(mitte) + r"(\d+)"
+                               + re.escape(nach), norm)
+        if treffer:
+            return int(treffer.group(1)), int(treffer.group(2))
+    return None
+
+
+def grenzen_mit_hoehe(grenzen: dict, mid: str, hoehe: float) -> dict:
+    """Grenzen der relativen Metrik ``mid`` je Ort: Offset + Ortshoehe (offen bleibt offen)."""
+    return {mid: {seite: {k: (None if v is None else v + hoehe) for k, v in (e or {}).items()}
+                  for seite, e in (grenzen.get(mid) or {}).items()}}
 
 
 def lade_soll(pfad: str | Path, lang: str = "de") -> dict:

@@ -469,6 +469,8 @@ def test_kanal_paritaet_html_stufe_gleich_klartext_sms(monkeypatch):
     for metrik in RELATIV:
         erwartet = [compare_html._bezug_zelle(o, metrik, "de", ampel=_ampel_ort(o.location.elevation_m))
                     for o in orte]
-        assert _zeile(html, "de", metrik) == erwartet, metrik
+        # Gruen bleibt in der Vergleichstabelle ungetoent (``_stufe`` -> None).
+        assert _zeile(html, "de", metrik) == [(t, None if s == "green" else s)
+                                              for t, s in erwartet], metrik
         for text, _stufe_ in erwartet:
             assert text in plain, f"Klartext ohne {text!r}"
