@@ -914,6 +914,14 @@ Der ergänzende `IMAP-MIME-Verhaltenstest` (seit #722, #721, #636) bleibt als
 Unit-/Integrationsbeweis gültig; der Validator kodifiziert genau dieses Muster als
 Gate. Der `email_spec_validator.py` ist für Trip-Briefing-Mails **nicht** zuständig.
 
+**Relative Ampel-Spalten und Pillen (seit #2799 S7b2b, 2026-12-03):** Für Nullgrad- und Schneefallgrenze
+(`freeze_lvl`, `snow_limit`) liest der Validator den Bezug aus der Mail (Kachel „Max Höhe" im HTML,
+„max. N m" im Klartext, sonst aus der Pille: absolut minus relativ, ±1 m). Der Bezug muss in
+`bezug_etappen` aus `trip_soll` (`_soll_aus_konfiguration.py`) liegen, also den Etappen-Maximalhöhen
+entsprechen (nicht zirkulär). Pillen-Regex akzeptiert `+`, ASCII `-` und U+2212. Ohne Bezugsquelle
+darf eine relative Spalte nicht gefärbt sein; steht „keine Höhe bekannt" in der Mail, bleiben die
+Spalten ungefärbt und das ist ok. Prüffunktion: `pruefe_bezug_pille` in `briefing_mail_validator.py`.
+
 ## 3. `renderer_mail_gate.py` — Commit-Gate für Mail-Renderer (seit #811)
 
 > **„Un-überspringbar" ist eine überprüfbare Behauptung — und sie stimmte bis
