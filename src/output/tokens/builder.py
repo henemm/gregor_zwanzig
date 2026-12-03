@@ -41,7 +41,8 @@ VIGI_HR = "VR:"
 
 
 # #3184: echter km-Bereich = eigenes Wort "km" direkt vor einer Zahl.
-KM_RANGE_RE = re.compile(r"\bkm\s*\d\S*")
+# F-M1: Laenge begrenzt, sonst sprengt ein ueberlanger Zahlenblock das 160er-Limit.
+KM_RANGE_RE = re.compile(r"\bkm\s?\d[\d.,\-]{0,9}")
 
 
 def _sanitize_stage_name(name: str) -> str:

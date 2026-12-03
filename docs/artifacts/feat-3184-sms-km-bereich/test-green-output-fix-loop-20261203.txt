@@ -1,0 +1,21 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.6.0
+rootdir: /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/sorted-inventing-whale
+configfile: pyproject.toml
+plugins: socket-0.8.0, xdist-3.8.0, timeout-2.4.0, anyio-4.14.2
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+collected 197 items
+
+tests/tdd/test_3184_sms_km_bereich.py .......                            [  3%]
+tests/tdd/test_3174_trip_sms_ohne_doppelpunkt.py ................        [ 11%]
+tests/tdd/test_issue_811_mode_matrix.py ................................ [ 27%]
+......................................                                   [ 47%]
+tests/unit/test_token_builder.py ..................                      [ 56%]
+tests/tdd/test_ascii_folding.py .............................            [ 71%]
+tests/tdd/test_3373_sms_beispiel_karte.py ....................           [ 81%]
+tests/tdd/test_compare_sms_gsm7_charset.py .........                     [ 85%]
+tests/tdd/test_trip_sms_gsm7_charset.py ............................     [100%]
+
+============================= 197 passed in 3.43s ==============================

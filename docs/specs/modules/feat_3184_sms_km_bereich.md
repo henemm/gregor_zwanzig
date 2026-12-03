@@ -2,7 +2,7 @@
 entity_id: feat_3184_sms_km_bereich
 type: bugfix
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-03
 status: approved
 version: "1.0"
 workflow: feat-3184-sms-km-bereich
@@ -41,15 +41,19 @@ Nur der Kopf der Trip-SMS (auch Premium-SMS und Telegram-Kurzstil des Trips). Di
 
 ## Acceptance Criteria
 
-**AC-1:** Given ein Etappenname „GR221 Mallorca km0-11“ / When die Trip-SMS über den echten Versandweg gebaut wird / Then beginnt sie mit `GR221 Mall km0-11 ` und der km-Bereich ist vollständig enthalten.
+- **AC-1:** Given ein Etappenname „GR221 Mallorca km0-11“ / When die Trip-SMS über den echten Versandweg gebaut wird / Then beginnt sie mit `GR221 Mall km0-11 ` und der km-Bereich ist vollständig enthalten.
+- **AC-2:** Given ein Etappenname ohne km-Bereich („Ballone Langname“) bzw. „Etappe 3: Kamm“ / When die Trip-SMS gebaut wird / Then beginnt sie weiterhin mit `Ballone La ` (10 Zeichen) bzw. `E3 `.
+- **AC-3:** Given ein Etappenname, der „km“ nur als Wortteil enthält („Wanderung Okmulgee“, „Tagesetappe Parkmuseum Rundweg“) / When die Trip-SMS gebaut wird / Then gilt die normale 10-Zeichen-Kürzung („Wanderung “, „Tagesetapp “); als km-Bereich zählt nur das eigene Wort „km“ direkt vor einer Zahl (`km0-11`, `km 5-9`).
 
-**AC-2:** Given ein Etappenname ohne km-Bereich („Ballone Langname“) bzw. „Etappe 3: Kamm“ / When die Trip-SMS gebaut wird / Then beginnt sie weiterhin mit `Ballone La ` (10 Zeichen) bzw. `E3 `.
-
-**AC-3:** Given ein Etappenname, der „km“ nur als Wortteil enthält („Wanderung Okmulgee“, „Tagesetappe Parkmuseum Rundweg“) / When die Trip-SMS gebaut wird / Then gilt die normale 10-Zeichen-Kürzung („Wanderung “, „Tagesetapp “); als km-Bereich zählt nur das eigene Wort „km“ direkt vor einer Zahl (`km0-11`, `km 5-9`).
-
-## Tests
+## Test Plan
 
 - Neu: `tests/tdd/test_3184_sms_km_bereich.py` (echter Versandweg `SMSTripFormatter().format_sms`, kein Mock).
+
+## Definition of Done
+
+- AC-1 bis AC-3 durch `tests/tdd/test_3184_sms_km_bereich.py` über den echten Versandweg belegt (vorher rot, danach grün).
+- Bestandstest `tests/tdd/test_3174_trip_sms_ohne_doppelpunkt.py` an den km-Kopf angepasst und grün.
+- Doku `sms_format.md` §3.1 und Changelog nachgezogen.
 
 ## Doku
 
@@ -58,3 +62,4 @@ Nur der Kopf der Trip-SMS (auch Premium-SMS und Telegram-Kurzstil des Trips). Di
 ## Changelog
 
 - 2026-11-30: Erstfassung.
+- 2026-12-03: Nur Form an das Spec-Gate angepasst (AC-Liste, Test Plan, Definition of Done); Inhalt unverändert.

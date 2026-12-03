@@ -39,3 +39,12 @@ def test_ac3_km_bereich_mit_leerzeichen():
 def test_ac3_km_hinter_buchstabe_oder_ziffer_ist_kein_km_bereich():
     assert _format_sms("Marathon10km5").startswith("Marathon10 "), _format_sms("Marathon10km5")
     assert _format_sms("Huette5km3 Rundweg").startswith("Huette5km3 "), _format_sms("Huette5km3 Rundweg")
+
+
+def test_f_m1_ueberlanger_km_bereich_bricht_versand_nicht_ab():
+    sms = _format_sms("Tour km0-" + "1" * 300)
+    assert len(sms) <= 160, sms
+
+
+def test_f_m2_km_ohne_ziffer_ist_kein_km_bereich():
+    assert _format_sms("Tour km Rundweg").startswith("Tour km Ru"), _format_sms("Tour km Rundweg")

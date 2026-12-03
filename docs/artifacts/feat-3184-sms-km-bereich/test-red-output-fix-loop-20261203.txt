@@ -1,0 +1,75 @@
+.....F.                                                                  [100%]
+=================================== FAILURES ===================================
+___________ test_f_m1_ueberlanger_km_bereich_bricht_versand_nicht_ab ___________
+
+    def test_f_m1_ueberlanger_km_bereich_bricht_versand_nicht_ab():
+>       sms = _format_sms("Tour km0-" + "1" * 300)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_3184_sms_km_bereich.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/tdd/test_3184_sms_km_bereich.py:14: in _format_sms
+    return SMSTripFormatter().format_sms(
+src/output/renderers/sms_trip.py:748: in format_sms
+    return render_sms(token_line, max_length=max_length)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/output/renderers/sms/__init__.py:19: in render_sms
+    return render_line(token_line, max_length)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/output/tokens/render.py:103: in render_line
+    truncated_tokens, was = _truncate(tokens, line.stage_name, max_length)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tokens = []
+stage = 'Tour km0-111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111...1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111'
+mx = 160
+
+    def _truncate(tokens: list[Token], stage: str, mx: int) -> tuple[list[Token], bool]:
+        if len(_draw(stage, tokens)) <= mx:
+            return tokens, False
+        truncated = False
+        for t in [t for t in tokens if t.category == "debug"]:
+            tokens.remove(t)
+            truncated = True
+        if len(_draw(stage, tokens)) <= mx:
+            return tokens, truncated
+        while _drop_last_list_row(tokens):
+            truncated = True
+            if len(_draw(stage, tokens)) <= mx:
+                return tokens, True
+        # Amtliche Bausteine zuletzt, nach aufsteigender Prioritaet (#1318: der
+        # Warnblock traegt die hoechste). Entfernt wird das GEWAEHLTE Token
+        # (Identitaet); einer bleibt immer stehen.
+        while len([t for t in tokens if t.category in _LAST_RESORT]) > 1:
+            cand = sorted(
+                [t for t in tokens if t.category in _LAST_RESORT],
+                key=lambda t: t.priority,
+            )[0]
+            tokens.remove(cand)
+            truncated = True
+            if len(_draw(stage, tokens)) <= mx:
+                return tokens, True
+        if len(_draw(stage, tokens)) > mx:
+>           raise ValueError(
+                f"Cannot truncate token line below {mx} characters; "
+                f"current length {len(_draw(stage, tokens))}"
+            )
+E           ValueError: Cannot truncate token line below 160 characters; current length 309
+
+src/output/tokens/render.py:89: ValueError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/sorted-inventing-whale/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/sorted-inventing-whale/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_3184_sms_km_bereich.py::test_f_m1_ueberlanger_km_bereich_bricht_versand_nicht_ab
