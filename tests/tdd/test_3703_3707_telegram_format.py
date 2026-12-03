@@ -168,6 +168,59 @@ def test_ac5_befehl_timeline_kein_minus_null():
     assert "-0" not in text, text
 
 
+@pytest.mark.parametrize("wert,dezimalen,einheit,erwartet", [
+    (-0.3, 0, "°C", "0°C"),
+    (131, 0, "°", "131°"),
+])
+def test_ac5_compare_html_fmt_metric_ohne_minus_null(wert, dezimalen, einheit, erwartet):
+    """GIVEN compare_html._fmt_metric (Zahlzellen der Vergleichs-HTML-Uebersicht)
+    WHEN -0.3 °C bzw. 131 ° THEN "0°C" (kein "-0") bzw. "131°"."""
+    from output.renderers.email.compare_html import _fmt_metric
+    assert _fmt_metric(wert, dezimalen, einheit) == erwartet
+
+
+def test_ac5_compare_html_uebersichtszeile_temperatur_kein_minus_null():
+    """GIVEN Ortsvergleich mit temp_max=-0.3 an einem Ort
+    WHEN die Uebersichtszeile "Temperatur Maximum" der Vergleichs-HTML-Mail
+    gerendert wird (_render_overview_row -> _fmt_metric, wo die Zusicherung WIRKT)
+    THEN steht ">0°C<" in der Zelle und nirgends "-0"."""
+    from app.ampel import resolve_ampel
+    from app.user import LocationResult, SavedLocation
+    from output.renderers.email.compare_html import (
+        _render_overview_row, build_cv2_metrics, derive_row_labels,
+    )
+    zeilen = derive_row_labels(build_cv2_metrics(ampel=resolve_ampel(None)), "long")
+    m = next(z for z in zeilen if z["key"] == "temp_max")
+    loc = LocationResult(
+        location=SavedLocation(id="o1", name="Ort", lat=42.0, lon=9.0, elevation_m=1000),
+        temp_max=-0.3,
+    )
+    html = _render_overview_row(m, [loc])
+    assert ">0°C<" in html, html
+    assert "-0" not in html, html
+
+
+def test_ac5_stundenabruf_temperatur_kein_minus_null():
+    """GIVEN Trip-Snapshot, alle Stundenpunkte t2m_c=-0.3
+    WHEN der Nutzer per Telegram die Stundenuebersicht abruft
+    (### dd_hours_today -> _handle_hours_drilldown, Temperatur-Spalte)
+    THEN steht "0°C" in der Antwort und nirgends "-0"."""
+    from tests.helpers.adhoc_metrik_fixtures import (
+        lege_trip_an, sende, standard_felder, stundenzeilen,
+    )
+
+    def knapp_unter_null(i: int) -> dict:
+        return {**standard_felder(i), "t2m_c": -0.3}
+
+    fix = lege_trip_an("3707", knapp_unter_null)
+    result = sende(fix, "### dd_hours_today", channel="telegram")
+    body = result.confirmation_body
+    assert result.success is True, body
+    assert len(stundenzeilen(body)) >= 6, body
+    assert "-0" not in body, body
+    assert "0°C" in body, body
+
+
 # ---------------------------------------------------------------------------
 # Validator (AC-6)
 # ---------------------------------------------------------------------------
