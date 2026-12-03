@@ -1258,6 +1258,15 @@ wird gespeichert, aber als „keine Ruhezeit" gelesen. Ortsvergleich-Frontend
 Wert hatte und der Editor-Zustand leer ist; sonst lässt es den Key weg. Spec:
 `docs/specs/bugfix/optional_felder_null_leert.md` (vgl. `docs/specs/bugfix/update_trip_handler_merge.md`).
 
+**Mindestwert der Ruhezeit (Issue #3720, `internal/handler/alert_cooldown.go`):** Gilt für `alert_cooldown_minutes`
+auf Trip **und** ComparePreset (Anlegen und Ändern, auch über den Briefings-Pfad). Ein neuer Wert `< 15` ⇒
+`400` mit Fehlercode `alert_cooldown_zu_klein` (Meldung DE/EN im Fehlerkatalog), nichts wird gespeichert.
+Erlaubt bleiben: Werte `>= 15`, `null` bzw. fehlend (= Standard 120 Minuten, Trip: `throttle_hours*60`), und ein
+unveränderter Bestandswert unter 15 (z. B. 10 aus dem Altbestand), damit Speichern anderer Felder nie scheitert.
+Der Wert `0` ist nur noch Altbestand („keine Drossel“, #181) und über die API nicht mehr neu setzbar.
+Anzeige in der Radar-Mail und Drossel lesen dieselbe Auflösung (`effective_cooldown_minutes` in
+`src/services/radar_alert_service.py`). Spec: `docs/specs/modules/fix_3720_ruhezeit_mindestwert.md`.
+
 **Isolation:** wie jedes trip-/presetgebundene Feld strikt über `user_id` — kein Cross-User-Leck
 (s. `CLAUDE.md` Mandantenfähigkeits-Pflicht).
 
