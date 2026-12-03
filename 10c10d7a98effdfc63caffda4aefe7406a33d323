@@ -2,74 +2,51 @@
   "verified_commit": "10c10d7a98effdfc63caffda4aefe7406a33d323",
   "findings": [
     {
-      "ac": "AC-1",
+      "ac": "AC-11",
       "status": "PASS",
-      "url": "/",
-      "evidence": "Staging spec-run orte-namen-3639 DE+EN, computer+handy: Men\u00fcpunkt zu /compare (Seitenleiste nav-compare, untere Leiste bottom-nav-item-compare) hei\u00dft Orte/Locations",
+      "url": "staging mail-pruefen beide (de)",
+      "evidence": "Staging 10c10d7 (enthaelt #2799 S7b2a afed7c5): Trip-Briefing GZM 030601-886aeaed und Orts-Vergleich echt zugestellt, briefing_mail_validator und email_spec_validator Exit 0; Ausgabe ohne Aktivierung unveraendert",
       "workflow": "unknown"
     },
     {
-      "ac": "AC-2",
+      "ac": "AC-11",
       "status": "PASS",
-      "url": "/compare",
-      "evidence": "h1 der Liste = Orte/Locations, DE+EN, computer+handy",
+      "url": "staging mail-pruefen beide en",
+      "evidence": "Trip-Briefing GZM 030605-ec7d20e1 und Orts-Vergleich (Nutzer en) echt zugestellt, beide Validatoren Exit 0",
       "workflow": "unknown"
     },
     {
-      "ac": "AC-3",
+      "ac": "AC-11",
       "status": "PASS",
-      "url": "/compare/new",
-      "evidence": "Reiter Name, Eyebrow Neues Orte-Abo/New locations subscription, Brotkrumen-Elternteil Orte/Locations, kein vergleich/comparison im sichtbaren Assistententext; DE+EN, computer+handy",
+      "url": "staging_telegram_live.py",
+      "evidence": "Telegram-Live auf Staging 10c10d7: passed=10 skipped=0 failures=0 errors=0, Nachweis e2e_telegram_live/10c10d7.json",
       "workflow": "unknown"
     },
     {
-      "ac": "AC-4",
+      "ac": "AC-1..AC-10",
       "status": "PASS",
-      "url": "/ und /compare",
-      "evidence": "Anlege-Knopf + Neues Orte-Abo / + New locations subscription; DE+EN, computer+handy",
-      "workflow": "unknown"
-    },
-    {
-      "ac": "AC-5",
-      "status": "PASS",
-      "url": "/archiv",
-      "evidence": "Archiv-Reiter Orte n / Locations n; DE+EN. Leertext/L\u00f6schen-R\u00fcckfrage nur lokal per Katalog- und SSR-Test belegt (rein lesende Abnahme)",
+      "url": "Kern-Schicht",
+      "evidence": "Interne Vorbau-Funktionen ohne sichtbare Wirkung: 20 Tests test_2799_s7b2a_vorbau gruen, CI 6/6 gruen, Adversary VERIFIED mit 8 Mutations-Gegenproben",
       "workflow": "unknown"
     }
   ],
-  "verified_at": "2026-12-02T23:57:57.091657+00:00",
+  "verified_at": "2026-12-03T06:05:24.498615+00:00",
   "environment": "staging",
-  "staging_verdict": "VERIFIED: Staging 10c10d7: Abnahme orte-namen-3639 DE und EN je 12/12 gr\u00fcn (Computer+Handy), AC-1 bis AC-5",
-  "scope": "frontend-only",
+  "staging_verdict": "VERIFIED: Staging 10c10d7 inkl. #2799 S7b2a: Trip- und Orts-Vergleichs-Mail DE/EN echt zugestellt, Validatoren Exit 0; Telegram-Live 10/10",
+  "scope": "backend",
   "langs": [
     "de",
     "en"
   ],
-  "frontend_pages_checked": [
-    "/",
-    "/trips",
-    "/trips/new",
-    "/compare",
-    "/compare/new",
-    "/locations"
-  ],
   "verdicts": {
     "unknown": {
-      "verdict": "VERIFIED: Staging 10c10d7: Abnahme orte-namen-3639 DE und EN je 12/12 gr\u00fcn (Computer+Handy), AC-1 bis AC-5",
-      "scope": "frontend-only",
+      "verdict": "VERIFIED: Staging 10c10d7 inkl. #2799 S7b2a: Trip- und Orts-Vergleichs-Mail DE/EN echt zugestellt, Validatoren Exit 0; Telegram-Live 10/10",
+      "scope": "backend",
       "langs": [
         "de",
         "en"
       ],
-      "at": "2026-12-02T23:57:57.091657+00:00",
-      "frontend_pages_checked": [
-        "/",
-        "/trips",
-        "/trips/new",
-        "/compare",
-        "/compare/new",
-        "/locations"
-      ]
+      "at": "2026-12-03T06:05:24.498615+00:00"
     }
   }
 }
