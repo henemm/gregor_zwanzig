@@ -15,7 +15,7 @@ from __future__ import annotations
 import logging
 from dataclasses import replace
 from datetime import datetime, time, timedelta, timezone
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
 from app.day_window import display_end_time
 from app.models import (
@@ -109,6 +109,20 @@ def check_night_thunder(
     return sent
 
 
+class _Treffer(NamedTuple):
+    """Ausgewertete Gewitter-Stunden der Nacht (Spitze, Beginn, Ereignis)."""
+
+    spitze: object
+    beginn: datetime
+    letzte: datetime
+    change: WeatherChange
+    urgency: object
+
+    @property
+    def fenster_ende(self) -> datetime:
+        return self.letzte + timedelta(hours=1)
+
+
 def _check_stage(
     service: "TripAlertService", trip: "Trip", stage: "Stage", now_utc: datetime,
 ) -> bool:
@@ -121,7 +135,33 @@ def _check_stage(
     # Ein Briefing in Minuten bringt die Lage ohnehin (wie jeder Alarm).
     if service._is_briefing_imminent(trip, now_utc):
         return False
+    reihe = _hole_nachtreihe(service, trip, stage, ziel, now_utc)
+    if reihe is None:
+        return False
+    treffer = _werte_aus(service, trip, reihe, now_utc, start_utc, ende_utc)
+    if treffer is None:
+        return False
+    if not _sperren_erlauben(service, trip, stage, treffer, now_utc):
+        return False
+    zone = anchor_tz(trip, now_utc)
+    erlaubt, durchbruch = _tageslimit(service, trip, zone, treffer, now_utc)
+    if not erlaubt:
+        return False
+    ergebnis = _sende_und_protokolliere(
+        service, trip, stage, ziel, reihe, treffer, (start_utc, ende_utc), now_utc,
+    )
+    if not ergebnis.sent:
+        logger.warning(
+            "Nacht-Gewitter-Warnung fuer Trip %s Etappe %s nicht zugestellt (%s)",  # i18n-log
+            trip.id, stage.id, ergebnis.delivery_outcome,
+        )
+        return False  # nichts gebucht: der naechste Lauf versucht es erneut
+    _buche(service, trip, stage, treffer, zone, durchbruch, now_utc)
+    return True
 
+
+def _hole_nachtreihe(service, trip, stage, ziel, now_utc: datetime):
+    """Nachtreihe am Etappenziel oder None (mit Warn-Log)."""
     from services.segment_weather import fetch_night_weather
 
     leer = SegmentWeatherData(
@@ -136,14 +176,19 @@ def _check_stage(
             "Nacht-Gewitter: Wetterabruf fuer Trip %s Etappe %s ohne Ergebnis",  # i18n-log
             trip.id, stage.id,
         )
-        return False
+    return reihe
 
+
+def _werte_aus(
+    service, trip, reihe, now_utc: datetime, start_utc: datetime, ende_utc: datetime,
+) -> "_Treffer | None":
+    """Gewitter-Stunden ab max(jetzt, Beginn) bis Fensterende; None ohne Treffer."""
     ab = max(now_utc, start_utc).replace(minute=0, second=0, microsecond=0)
     stunden = [p for p in reihe.data if ab <= _utc(p.ts) < ende_utc]
     reach_min = _reach_min(service, trip)
     treffer = [p for p in stunden if thunder_ordinal(p.thunder_level) >= reach_min]
     if not treffer:
-        return False
+        return None
     spitze = max(treffer, key=lambda p: thunder_ordinal(p.thunder_level))
     ordinal = thunder_ordinal(spitze.thunder_level)
     beginn = min(_utc(p.ts) for p in treffer)
@@ -156,13 +201,17 @@ def _check_stage(
         direction="increase", segment_id="Ziel", occurred_at=beginn, nacht=True,
     )
     urgency = alert_urgency.urgency_from_changes([change])
-    kennung = f"Nacht:{stage.id}"
-    fenster_start, fenster_ende = beginn, letzte + timedelta(hours=1)
+    return _Treffer(spitze, beginn, letzte, change, urgency)
 
+
+def _sperren_erlauben(service, trip, stage, treffer: _Treffer, now_utc) -> bool:
+    """Identitaets-Gate und Sperrzeit (eigener Topf, urgency-bewusst)."""
+    urgency = treffer.urgency
     gate = check_event_identity_gate(
         user_id=service._user_id, entity_id=trip.id, hazard_class=HAZARD_CLASS_WET,
-        segment_ids=[kennung], severity=urgency, now=now_utc,
-        window_start=fenster_start, window_end=fenster_ende, source="deviation",
+        segment_ids=[f"Nacht:{stage.id}"], severity=urgency, now=now_utc,
+        window_start=treffer.beginn, window_end=treffer.fenster_ende,
+        source="deviation",
     )
     if not gate.allowed:
         service._protokolliere_unterdrueckung(
@@ -173,9 +222,8 @@ def _check_stage(
     # Sperrzeit (eigener Topf, urgency-bewusst: eine Verschaerfung geht durch)
     # und Tages-Obergrenze wie beim Radar-Gate, OHNE Ruhezeit-Stufe.
     cooldown = service._effective_cooldown(trip)
-    sperr_key = f"{trip.id}:{stage.id}"
     last_at, last_urgency = service._throttle_store.last_sent_with_urgency(
-        NACHT_SCOPE, sperr_key,
+        NACHT_SCOPE, f"{trip.id}:{stage.id}",
     )
     verschaerft = last_urgency is None or alert_urgency.exceeds(urgency, last_urgency)
     if (
@@ -187,21 +235,33 @@ def _check_stage(
             gate_reason=alert_log.REASON_COOLDOWN,
         )
         return False
-    zone = anchor_tz(trip, now_utc)
-    durchbruch = False
-    if not alert_daily_limit.is_allowed(
+    return True
+
+
+def _tageslimit(service, trip, zone, treffer: _Treffer, now_utc) -> tuple[bool, bool]:
+    """Tages-Obergrenze mit Eskalations-Durchbruch: (erlaubt, durchbruch)."""
+    if alert_daily_limit.is_allowed(
         service._user_id, now_utc, zone, reason="forecast_change",
     ):
-        durchbruch = alert_daily_limit.escalation_breaks_through(
-            service._user_id, now_utc, zone, urgency,
+        return True, False
+    durchbruch = alert_daily_limit.escalation_breaks_through(
+        service._user_id, now_utc, zone, treffer.urgency,
+    )
+    if not durchbruch:
+        service._protokolliere_unterdrueckung(
+            trip, reason=alert_log.REASON_FORECAST_CHANGE,
+            gate_reason=alert_log.REASON_DAILY_LIMIT,
         )
-        if not durchbruch:
-            service._protokolliere_unterdrueckung(
-                trip, reason=alert_log.REASON_FORECAST_CHANGE,
-                gate_reason=alert_log.REASON_DAILY_LIMIT,
-            )
-            return False
+        return False, False
+    return True, True
 
+
+def _sende_und_protokolliere(
+    service, trip, stage, ziel, reihe, treffer: _Treffer, fenster, now_utc,
+):
+    """Versand ueber die Alarm-Kanaele und Eintrag ins Alarm-Protokoll."""
+    start_utc, ende_utc = fenster
+    change = treffer.change
     nacht = replace(
         ziel, start_point=ziel.end_point, start_time=start_utc, end_time=ende_utc,
         duration_hours=(ende_utc - start_utc).total_seconds() / 3600,
@@ -209,39 +269,44 @@ def _check_stage(
     )
     wetter = [SegmentWeatherData(
         segment=nacht, timeseries=reihe,
-        aggregated=SegmentWeatherSummary(thunder_level_max=spitze.thunder_level),
+        aggregated=SegmentWeatherSummary(
+            thunder_level_max=treffer.spitze.thunder_level,
+        ),
         fetched_at=now_utc, provider="openmeteo",
     )]
     ergebnis = service._send_alert(trip, wetter, [change], stage_date=stage.date)
     effective = service._effective_alert_channels(trip, metrics=[change.metric])
     alert_log.append_entry(
         service._user_id, entity_id=trip.id, entity_type="trip", changes_count=1,
-        severity=urgency, metrics=alert_log.register_pairs_from_changes([change]),
+        severity=treffer.urgency,
+        metrics=alert_log.register_pairs_from_changes([change]),
         reason=alert_log.REASON_FORECAST_CHANGE, effective_channels=effective,
         sent_channels=ergebnis.delivered_channels,
         reachable_channels=ergebnis.attempted_channels,
         below_threshold_channels=service._last_below_threshold_channels,
         blocked_reason_codes=ergebnis.blocked_reason_codes,
-        event_at=beginn.isoformat(),
+        event_at=treffer.beginn.isoformat(),
         measurement_point={"segment_id": "Ziel"},
         source=getattr(getattr(reihe, "meta", None), "provider", None),
     )
-    if not ergebnis.sent:
-        logger.warning(
-            "Nacht-Gewitter-Warnung fuer Trip %s Etappe %s nicht zugestellt (%s)",  # i18n-log
-            trip.id, stage.id, ergebnis.delivery_outcome,
-        )
-        return False  # nichts gebucht: der naechste Lauf versucht es erneut
+    return ergebnis
 
+
+def _buche(service, trip, stage, treffer: _Treffer, zone, durchbruch, now_utc):
+    """Buchung NUR nach Zustellung: Identitaet und Sperrzeit mit echter Uhr,
+    Tages-Obergrenze mit ``now_utc``."""
+    urgency = treffer.urgency
     jetzt = datetime.now(timezone.utc)
     record_event_identity(
         user_id=service._user_id, entity_id=trip.id, hazard_class=HAZARD_CLASS_WET,
-        segment_ids=[kennung], severity=urgency, now=jetzt,
-        window_start=fenster_start, window_end=fenster_ende, source="deviation",
+        segment_ids=[f"Nacht:{stage.id}"], severity=urgency, now=jetzt,
+        window_start=treffer.beginn, window_end=treffer.fenster_ende,
+        source="deviation",
     )
-    service._throttle_store.record(NACHT_SCOPE, sperr_key, jetzt, urgency=urgency)
+    service._throttle_store.record(
+        NACHT_SCOPE, f"{trip.id}:{stage.id}", jetzt, urgency=urgency,
+    )
     alert_daily_limit.increment(
         service._user_id, now_utc, zone, urgency=urgency,
         is_escalation_breakthrough=durchbruch,
     )
-    return True

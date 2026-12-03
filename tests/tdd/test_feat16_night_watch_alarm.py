@@ -746,7 +746,7 @@ def test_r2_f004_nach_dem_fensterende_kein_abruf_auch_ohne_briefing():
     assert anbieter.abrufe == 1
 
 
-def test_r2_f005_nicht_zugestellt_bucht_nichts_und_der_folgelauf_warnt(monkeypatch):
+def test_r2_f005_nicht_zugestellt_bucht_nichts_und_der_folgelauf_warnt(monkeypatch, caplog):
     from services import alert_daily_limit
     from services.trip_alert import TripAlertService
 
@@ -758,7 +758,13 @@ def test_r2_f005_nicht_zugestellt_bucht_nichts_und_der_folgelauf_warnt(monkeypat
         dienst = TripAlertService(settings=rig.settings(), user_id=uid, throttle_hours=2)
         dienst._night_provider = _NachtAnbieter(_gewitter(trip, stunde=2))
         rig.modus["email"] = "fehler"
-        assert dienst.check_night_thunder(trip, jetzt) is False
+        with caplog.at_level(logging.WARNING, logger="trip_alert"):
+            assert dienst.check_night_thunder(trip, jetzt) is False
+        # F-R4-3: die Nicht-Zustellung ist im Betriebslog benannt sichtbar
+        assert any(r.levelno == logging.WARNING and r.name == "trip_alert"
+                   and "nicht zugestellt" in r.getMessage()
+                   and "t16-r2f005" in r.getMessage() and "S2" in r.getMessage()
+                   for r in caplog.records), [r.getMessage() for r in caplog.records]
         assert rig.anzahl_versuche("email") >= 1 and rig.anzahl_angenommen("email") == 0
         assert _nacht_eintraege(uid) == {}
         assert alert_daily_limit.load(uid, jetzt, _zone(trip)) == 0
@@ -801,3 +807,294 @@ def test_r2_f007_nachtabruf_bucht_im_topf_des_echten_nutzers():
     assert anbieter.abrufe == 1
     assert topf.exists(), "Nachtabruf nicht im Budget-Topf des Nutzers gebucht"
     assert "openmeteo" in topf.read_text()
+
+
+# ═══ Mutations-Luecken des Adversary, Runde 3 (F-R3-1 bis F-R3-3) ════════════
+
+
+def _heutiger_tageseintrag(uid: str, jetzt: datetime, zone: ZoneInfo) -> dict:
+    """Heutiger Zonen-Eintrag des Tageszaehlers, gelesen ueber alert_daily_limit."""
+    from services import alert_daily_limit as adl
+
+    return adl._entry_for(
+        adl._load_zones(adl._counter_path(uid)), zone, adl._local_date_str(jetzt, zone),
+    )
+
+
+def test_r3_f1_durchbruch_wird_gezaehlt_und_der_deckel_haelt_die_naechste_warnung():
+    """Free-Tarif, Budget heute mit einer LOW-Meldung erschoepft. Nacht-MED
+    (sensibel -> MODERATE) eskaliert und bricht durch: der Tageszaehler bucht
+    genau einen Durchbruch. Eine weitere Verschaerfung (HIGH) in derselben
+    Ortsnacht findet den Durchbruch-Deckel belegt und bleibt aus."""
+    from services import alert_daily_limit
+
+    uid, senke = _uid("r3f1"), []
+    _tarif(uid, "free")
+    trip = _trip("t16-r3f1", level="sensibel")
+    zone = _zone(trip)
+    jetzt = _ortszeit(trip, "S2", 21)
+    alert_daily_limit.increment(uid, jetzt, zone, urgency="LOW")
+    assert alert_daily_limit.is_allowed(uid, jetzt, zone, reason="forecast_change") is False, \
+        "Messaufbau: Tageszaehler nicht erschoepft"
+
+    erster = _dienst(uid, _NachtAnbieter(_gewitter(trip, stunde=2, stufe=ThunderLevel.MED)), senke)
+    assert erster.check_night_thunder(trip, jetzt) is True
+    assert len(senke) == 1
+    eintrag = _heutiger_tageseintrag(uid, jetzt, zone)
+    assert eintrag.get("escalation_breakthroughs") == 1, eintrag
+    assert eintrag.get("max_urgency_sent") == "MODERATE", eintrag
+    # Deckel ueber die oeffentliche API: HIGH ueberstiege MODERATE, darf aber nicht mehr durch
+    assert alert_daily_limit.escalation_breaks_through(uid, jetzt, zone, "HIGH") is False
+
+    _frische_vorhersage()
+    zweiter = _dienst(uid, _NachtAnbieter(_gewitter(trip, stunde=2, stufe=ThunderLevel.HIGH)), senke)
+    assert zweiter.check_night_thunder(trip, jetzt + timedelta(minutes=15)) is False
+    assert len(senke) == 1
+    assert "daily_limit" in json.dumps(_alert_log(uid)), _alert_log(uid)
+
+
+def test_r3_f2_abruf_ohne_ergebnis_wird_als_warnung_geloggt_nicht_als_fehler(caplog):
+    """Der Anbieter liefert nichts: kein Versand, eine benannte Warnung
+    'ohne Ergebnis' und KEIN Fehler-Log der Fail-soft-Schicht (der Abbruch ist
+    geplant, keine Ausnahme beim Auswerten einer leeren Reihe)."""
+    uid, senke = _uid("r3f2"), []
+    trip = _trip("t16-r3f2")
+    anbieter = _NachtAnbieter(fehler=True)
+    dienst = _dienst(uid, anbieter, senke)
+    with caplog.at_level(logging.WARNING):
+        assert dienst.check_night_thunder(trip, _ortszeit(trip, "S2", 21)) is False
+    meldungen = [(r.levelno, r.name, r.getMessage()) for r in caplog.records]
+    assert anbieter.abrufe >= 1 and senke == []
+    assert any(stufe == logging.WARNING and "ohne Ergebnis" in text and "t16-r3f2" in text
+               and "S2" in text for stufe, _, text in meldungen), meldungen
+    assert not any(stufe >= logging.ERROR and name == "trip_alert" for stufe, name, _ in meldungen), \
+        meldungen
+    assert not any("fehlgeschlagen" in text for _, _, text in meldungen), meldungen
+
+
+def test_r3_f3_sperrzeit_wird_mit_der_echten_uhr_gebucht():
+    """Der Lauf wertet zu einem uebergebenen Zeitpunkt (hier die Nacht vom
+    12./13.08.2026, weit vor der echten Uhr) aus; Sperrzeit und Identitaet
+    stempeln aber den echten Versandzeitpunkt."""
+    from services.trip_alert_night import NACHT_SCOPE
+
+    uid, senke = _uid("r3f3"), []
+    trip = _trip("t16-r3f3")
+    jetzt = _ortszeit(trip, "S2", 21)
+    vorher = datetime.now(timezone.utc)
+    assert vorher - jetzt > timedelta(days=1), "Messaufbau: Pruefzeitpunkt nicht in der Vergangenheit"
+    dienst = _dienst(uid, _NachtAnbieter(_gewitter(trip, stunde=2)), senke)
+    assert dienst.check_night_thunder(trip, jetzt) is True
+    nachher = datetime.now(timezone.utc)
+    gestempelt, dringlichkeit = dienst._throttle_store.last_sent_with_urgency(
+        NACHT_SCOPE, f"{trip.id}:S2",
+    )
+    assert gestempelt is not None and dringlichkeit == "HIGH", (gestempelt, dringlichkeit)
+    assert vorher <= gestempelt <= nachher, (gestempelt, vorher, nachher, jetzt)
+    # F-R4-2: auch die Ereignis-Identitaet traegt den echten Versandzeitpunkt,
+    # gelesen ueber das Melde-Gedaechtnis des Trips (AlertStateService.load).
+    from services.alert_state import AlertStateService
+
+    identitaeten = [
+        e for k, e in AlertStateService(user_id=uid).load(trip.id).items()
+        if k.startswith("event_identity:") and "Nacht:S2" in (e.get("segment_ids") or [])
+    ]
+    assert len(identitaeten) == 1, identitaeten
+    gemeldet = datetime.fromisoformat(identitaeten[0]["reported_at"])
+    assert vorher <= gemeldet <= nachher, (gemeldet, vorher, nachher, jetzt)
+
+
+# ═══ Mutations-Luecken des Adversary, Runde 4 (F-R4-1) ═══════════════════════
+
+
+def test_r4_f1_normale_nachtwarnung_verbraucht_den_tages_durchbruch_nicht():
+    """Free-Tarif, Budget heute noch frei: die Nacht-MED-Warnung (sensibel ->
+    MODERATE) ist ein NORMALER Alarm und bucht keinen Durchbruch. Danach ist das
+    Budget erschoepft; eine echte Eskalation (HIGH) in derselben Ortsnacht findet
+    den Durchbruch frei und geht durch -- und erst sie belegt ihn."""
+    from services import alert_daily_limit
+
+    uid, senke = _uid("r4f1"), []
+    _tarif(uid, "free")
+    trip = _trip("t16-r4f1", level="sensibel")
+    zone = _zone(trip)
+    jetzt = _ortszeit(trip, "S2", 21)
+    assert alert_daily_limit.is_allowed(uid, jetzt, zone, reason="forecast_change") is True, \
+        "Messaufbau: Tagesbudget nicht frei"
+
+    erster = _dienst(uid, _NachtAnbieter(_gewitter(trip, stunde=2, stufe=ThunderLevel.MED)), senke)
+    assert erster.check_night_thunder(trip, jetzt) is True
+    assert len(senke) == 1
+    eintrag = _heutiger_tageseintrag(uid, jetzt, zone)
+    assert eintrag.get("count") == 1, eintrag
+    assert not eintrag.get("escalation_breakthroughs"), eintrag
+    assert alert_daily_limit.is_allowed(uid, jetzt, zone, reason="forecast_change") is False, \
+        "Messaufbau: Tagesbudget nach der ersten Warnung nicht erschoepft"
+    assert alert_daily_limit.escalation_breaks_through(uid, jetzt, zone, "HIGH") is True
+
+    _frische_vorhersage()
+    zweiter = _dienst(uid, _NachtAnbieter(_gewitter(trip, stunde=2, stufe=ThunderLevel.HIGH)), senke)
+    assert zweiter.check_night_thunder(trip, jetzt + timedelta(minutes=15)) is True
+    assert len(senke) == 2
+    eintrag = _heutiger_tageseintrag(uid, jetzt, zone)
+    assert eintrag.get("escalation_breakthroughs") == 1, eintrag
+    assert eintrag.get("max_urgency_sent") == "HIGH", eintrag
+
+
+# ═══ Mutations-Luecken des Adversary, Runde 5 (F-R5-1 bis F-R5-3) ════════════
+
+
+def _nacht_identitaeten(uid: str, trip: Trip, stage_id: str = "S2") -> list:
+    """Ereignis-Identitaeten der Nacht, gelesen ueber AlertStateService.load."""
+    from services.alert_state import AlertStateService
+
+    return [
+        e for k, e in AlertStateService(user_id=uid).load(trip.id).items()
+        if k.startswith("event_identity:") and f"Nacht:{stage_id}" in (e.get("segment_ids") or [])
+    ]
+
+
+def test_r5_f1_mehrere_gewitterstunden_stufe_der_staerksten_beginn_der_ersten():
+    """Nacht mit LOW 00:00 (unter der Schwelle), MED 01:00, nichts 02:00, HIGH
+    03:00 (Empfindlichkeit sensibel, Schwelle MED): die Warnung traegt die Stufe
+    der STAERKSTEN Stunde (HIGH), Beginn = ERSTE Stunde ab Schwelle (01:00, nicht
+    00:00 und nicht 03:00), Fensterende der Identitaet = letzte Treffer-Stunde + 1 h."""
+    uid, senke = _uid("r5f1"), []
+    trip = _trip("t16-r5f1", level="sensibel")
+    stufen = {
+        **_gewitter(trip, stunde=0, stufe=ThunderLevel.LOW),
+        **_gewitter(trip, stunde=1, stufe=ThunderLevel.MED),
+        **_gewitter(trip, stunde=3, stufe=ThunderLevel.HIGH),
+    }
+    beginn = _ortszeit(trip, "S2", 1, tage=1)
+    ende = _ortszeit(trip, "S2", 4, tage=1)
+    dienst = _dienst(uid, _NachtAnbieter(stufen), senke)
+    assert dienst.check_night_thunder(trip, _ortszeit(trip, "S2", 21)) is True
+    assert len(senke) == 1
+    text = _text(senke)
+    zeile = next((z for z in text.splitlines() if "nachts ab" in z), "")
+    # Zeitangabe der Wo-&-wann-Zeile endet auf die Beginn-Stunde (davor ggf.
+    # ein relativer Tagesbezug, weil der Pruefzeitpunkt in der Vergangenheit liegt)
+    assert zeile.rstrip().endswith("01:00"), text
+
+    from services.trip_alert_night import NACHT_SCOPE
+
+    _, dringlichkeit = dienst._throttle_store.last_sent_with_urgency(NACHT_SCOPE, f"{trip.id}:S2")
+    assert dringlichkeit == "HIGH", dringlichkeit
+    eintraege = [e for e in _alert_log(uid) if e.get("entity_id") == trip.id]
+    assert len(eintraege) == 1, eintraege
+    assert eintraege[0].get("severity") == "HIGH", eintraege[0]
+    assert datetime.fromisoformat(eintraege[0]["event_at"]) == beginn, eintraege[0]
+    identitaeten = _nacht_identitaeten(uid, trip)
+    assert len(identitaeten) == 1, identitaeten
+    assert identitaeten[0]["severity"] == "HIGH", identitaeten[0]
+    assert datetime.fromisoformat(identitaeten[0]["window_start"]) == beginn, identitaeten[0]
+    assert datetime.fromisoformat(identitaeten[0]["window_end"]) == ende, identitaeten[0]
+
+
+def test_r5_f2_genau_um_06_00_wird_nicht_mehr_abgerufen():
+    """Fensterende halboffen: um 06:00:00 Ortszeit (sekundengenau) ist die Nacht
+    vorbei, es wird nichts mehr abgerufen. Kontrolle: eine Sekunde davor schon."""
+    uid, senke = _uid("r5f2e"), []
+    trip = _ohne_briefing(_trip("t16-r5f2e"))
+    anbieter = _NachtAnbieter(_gewitter(trip, stunde=5))
+    dienst = _dienst(uid, anbieter, senke)
+    sechs = _ortszeit(trip, "S2", 6, tage=1)
+    assert dienst.check_night_thunder(trip, sechs) is False
+    assert anbieter.abrufe == 0 and senke == []
+    dienst.check_night_thunder(trip, sechs - timedelta(seconds=1))
+    assert anbieter.abrufe == 1
+
+
+def test_r5_f2_genau_bei_der_ankunft_wird_schon_gewarnt():
+    """Fensterbeginn inklusive: zum Ende des Ziel-Segments (sekundengenau) gilt
+    die Nacht bereits, das Gewitter um 02:00 wird gemeldet."""
+    uid, senke = _uid("r5f2a"), []
+    trip = _ohne_briefing(_trip("t16-r5f2a"))
+    anbieter = _NachtAnbieter(_gewitter(trip, stunde=2))
+    dienst = _dienst(uid, anbieter, senke)
+    assert dienst.check_night_thunder(trip, _ankunft_utc(trip)) is True
+    assert anbieter.abrufe == 1 and len(senke) == 1
+
+
+@pytest.mark.parametrize("abstand,erwartet", [
+    (timedelta(minutes=120), True),                         # Sperrzeit genau abgelaufen
+    (timedelta(minutes=120) - timedelta(seconds=1), False),  # eine Sekunde davor: gesperrt
+])
+def test_r5_f2_sperrzeit_endet_sekundengenau(abstand, erwartet):
+    """Sperrzeit 120 min, zuletzt gleiche Stufe (HIGH) gebucht: genau 120 min
+    danach ist sie abgelaufen, eine Sekunde vorher haelt sie noch. Das neue
+    Gewitter hat keine Ereignis-Identitaet, nur die Sperrzeit entscheidet."""
+    from services.trip_alert_night import NACHT_SCOPE
+
+    uid, senke = _uid("r5f2s"), []
+    trip = _mit_sperrzeit(_trip("t16-r5f2s"), 120)
+    jetzt = _ortszeit(trip, "S2", 23)
+    dienst = _dienst(uid, _NachtAnbieter(_gewitter(trip, stunde=4)), senke)
+    dienst._throttle_store.record(NACHT_SCOPE, f"{trip.id}:S2", jetzt - abstand, urgency="HIGH")
+    assert dienst.check_night_thunder(trip, jetzt) is erwartet
+    assert len(senke) == (1 if erwartet else 0)
+
+
+@pytest.mark.parametrize("stufe,erwartet", [(ThunderLevel.MED, False), (ThunderLevel.HIGH, True)])
+def test_r5_f3_ohne_gewitter_einstellung_gilt_standard(stufe, erwartet):
+    """Trip ohne jede Gewitter-Einstellung (keine Anzeige-Konfiguration, der
+    Detektor kennt keine Gewitter-Empfindlichkeit): es gilt standard, MED
+    (reichte nur bei sensibel) warnt nicht, HIGH warnt."""
+    uid, senke = _uid("r5f3"), []
+    trip = _trip("t16-r5f3")
+    trip.display_config = None
+    dienst = _dienst(uid, _NachtAnbieter(_gewitter(trip, stunde=2, stufe=stufe)), senke)
+    assert "thunder_level_max" not in dienst._select_change_detector(trip)._ordinal_levels, \
+        "Messaufbau: der Trip traegt doch eine Gewitter-Empfindlichkeit"
+    assert dienst.check_night_thunder(trip, _ortszeit(trip, "S2", 21)) is erwartet
+    assert len(senke) == (1 if erwartet else 0)
+
+
+# ═══ Mutations-Luecken des Adversary, Runde 6 (F-R6-1, F-R6-2) ═══════════════
+
+
+@pytest.mark.parametrize("minute", [15, 59])
+def test_r6_f1_gewitter_in_der_laufenden_stunde_wird_gewarnt(minute):
+    """Spec: ausgewertet wird ab jetzt, auf die VOLLE STUNDE abgerundet. Ankunft
+    20:00, Pruefung um 22:15 bzw. 22:59 (Nachtfenster, kein Briefing), Gewitter
+    nur in der Stunde 22:00: die laufende Stunde zaehlt, die Warnung geht raus."""
+    uid, senke = _uid("r6f1"), []
+    trip = _ohne_briefing(_trip("t16-r6f1"))
+    jetzt = _ortszeit(trip, "S2", 22, minute=minute)
+    assert _ankunft_utc(trip) < jetzt, "Messaufbau: Pruefzeit liegt vor der Ankunft"
+    anbieter = _NachtAnbieter(_gewitter(trip, stunde=22, tage=0))
+    dienst = _dienst(uid, anbieter, senke)
+    assert dienst.check_night_thunder(trip, jetzt) is True
+    assert anbieter.abrufe == 1 and len(senke) == 1
+
+
+def test_r6_f2_protokolleintrag_traegt_trip_ziel_und_die_zugestellten_kanaele(monkeypatch):
+    """Alarm-Protokoll: der Eintrag gehoert zum Trip (entity_type "trip"), nennt
+    als Messpunkt das Etappenziel und als gesendete Kanaele genau die, die
+    zugestellt wurden. E-Mail und Telegram gewaehlt, Telegram scheitert: im
+    Protokoll steht nur E-Mail als gesendet."""
+    from services.trip_alert import TripAlertService
+
+    rig = KanalRig(monkeypatch)
+    try:
+        uid = _uid("r6f2")
+        premium_profil_schreiben(uid, reply_at=datetime.now(timezone.utc) - timedelta(minutes=5))
+        trip = _trip("t16-r6f2")
+        trip.alert_channels = kanal_auswahl("email", "telegram")
+        rig.modus["telegram"] = "fehler"
+        dienst = TripAlertService(settings=rig.settings(), user_id=uid, throttle_hours=0)
+        dienst._night_provider = _NachtAnbieter(_gewitter(trip, stunde=2))
+        assert dienst.check_night_thunder(trip, _ortszeit(trip, "S2", 21)) is True
+        assert rig.anzahl_angenommen("email") == 1, rig
+        assert rig.anzahl_versuche("telegram") >= 1 and rig.anzahl_angenommen("telegram") == 0, rig
+        eintraege = [e for e in _alert_log(uid) if e.get("entity_id") == trip.id]
+        assert len(eintraege) == 1, eintraege
+        eintrag = eintraege[0]
+        assert eintrag.get("entity_type") == "trip", eintrag
+        assert eintrag.get("measurement_point") == {"segment_id": "Ziel"}, eintrag
+        assert eintrag.get("channels_sent") == ["email"], eintrag
+        nicht = {n["channel"]: n["reason"] for n in eintrag.get("channels_not_sent") or []}
+        assert nicht.get("telegram") == "delivery_failed", eintrag
+    finally:
+        rig.stoppen()

@@ -1,0 +1,30 @@
+Mutations-Gegenprobe Runde 3 (neue Struktur trip_alert_night.py, Hilfsfunktionen).
+Verfahren: Sicherung scratch-r3/night.bak + alert.bak, String-Ersetzung (Skript scratch-r3/mut.py), .pyc geloescht,
+PYTHONDONTWRITEBYTECODE=1 -p no:cacheprovider, Original je Mutation per diff identisch zurueck. 25 Mutationen.
+Unmutiert: 84 passed, 0 failed (pytest-feat16-r3.txt).
+
+CAUGHT  F001a cooldown=0                      -> test_r2_f001_sperrzeit_haelt_ein_neues_gewitterfenster_gleicher_stufe_zurueck
+CAUGHT  F001b verschaerft ignoriert           -> test_r2_f001_verschaerfung_bricht_die_sperrzeit
+CAUGHT  F001c Sperr-Schluessel je Trip (Lesen)-> test_r2_f001_sperrzeit_haelt_..._zurueck
+CAUGHT  F001c2 Sperr-Schluessel je Trip (Buchen) -> test_r2_f001_sperrzeit_haelt_..._zurueck
+CAUGHT  F001d Sperrzeit ganz weg              -> test_r2_f001_sperrzeit_haelt_..._zurueck
+CAUGHT  F002 Tageslimit aus                   -> test_r2_f002_tages_obergrenze_sperrt_ausser_bei_eskalation[HIGH-False]
+CAUGHT  F002b Durchbruch immer                -> test_r2_f002_..._[HIGH-False]
+CAUGHT  F003 Ruhezeit in Lauf-Schleife        -> test_r2_f003_lauf_warnt_auch_in_der_ruhezeit
+CAUGHT  F004 Fensterende entfernt             -> test_r2_f004_nach_dem_fensterende_kein_abruf_auch_ohne_briefing
+CAUGHT  F005 unzugestellt gebucht             -> test_r2_f005_nicht_zugestellt_bucht_nichts_und_der_folgelauf_warnt
+CAUGHT  F006 Ausnahme durchgereicht           -> test_r2_f006_werfende_etappe_stoppt_die_naechste_nicht
+CAUGHT  F007 user 'default' im Abruf          -> test_r2_f007_nachtabruf_bucht_im_topf_des_echten_nutzers
+CAUGHT  N1 _tageslimit Durchbruch nie         -> test_r2_f002_..._[MODERATE-True]
+CAUGHT  N2 _Treffer.fenster_ende ohne +1h     -> test_ac4_eine_warnung_und_zweiter_lauf_meldet_nichts_erneut
+CAUGHT  N5 Buchungs-Kennung ohne Etappe       -> test_ac4_...
+CAUGHT  N6 Gate-Kennung ohne Etappe           -> test_ac4_...
+CAUGHT  N7 Fensterende = Beginn               -> test_ac4_...
+CAUGHT  N8 _buche ohne Tageszaehler           -> test_f004_tageszaehler_steht_nach_dem_versand_auf_eins (+ r2_f005)
+CAUGHT  N9 _buche ohne Identitaets-Buchung    -> test_ac4_...
+CAUGHT  N10 Auswertung ab Beginn statt jetzt  -> test_f003_vergangene_nachtstunde_loest_keine_warnung_aus
+CAUGHT  N11 Briefing-bald-Gate weg            -> test_f001_briefing_in_minuten_ersetzt_die_nachtwarnung
+CAUGHT  N13 Sperrzeit ohne urgency gebucht    -> test_r2_f001_sperrzeit_haelt_..._zurueck
+SURVIVED N12 _tageslimit liefert (True, False) statt (True, True) im Durchbruch (Durchbruch wird nicht gezaehlt)
+SURVIVED N3  _hole_nachtreihe gibt leere Reihe `leer` statt None (Folge: AttributeError, vom Fail-soft der Etappe gefangen, Ergebnis False; nur Log-Stufe/-Text anders)
+SURVIVED N4  _buche nimmt now_utc statt echter Uhr (im Test ist now_utc = echte Uhr; im Betrieb gleich)
