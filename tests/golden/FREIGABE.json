@@ -640,18 +640,18 @@
    "notiz": "Zusammenführung der PO-freigegebenen Fassungen #3587 (1 Ort) und #3639 (Bereichsname Orte) beim Einmischen von main; sichtbare Texte nur die freigegebenen Umbenennungen"
   },
   "f10_vergleich_flaechen/anlegen_weiter.de.html": {
-   "sha256": "dec8226a9f626f3fa3f8a0cc5475a4f2ea0929b082570184994ec56cca1d174a",
+   "sha256": "c7bcbed43a004edb9994d2adb5e8b4f3b6963834a85111149cca98180c92da94",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3639",
-   "notiz": "Bereichsname Orte in Menü, Liste, Archiv, Startseite, Anlegen; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
+   "datum": "2026-12-03",
+   "beleg": "#3720",
+   "notiz": "PO-Ja 2026-12-03: Hinweis Mindest-Ruhezeit 15 Minuten (issuecomment-7370633568)"
   },
   "f10_vergleich_flaechen/anlegen_weiter.en.html": {
-   "sha256": "63fd0e848949fdfe65b5be8fa057ed4cdf7c33a88c0d066a60f189aaa070a898",
+   "sha256": "9f1881daca17a6d798b4a96f62cf9cc2c8c5f8ed3434a24d6c1400fae6d091bf",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3639",
-   "notiz": "Bereichsname Orte in Menü, Liste, Archiv, Startseite, Anlegen; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
+   "datum": "2026-12-03",
+   "beleg": "#3720",
+   "notiz": "PO-Ja 2026-12-03: Hinweis Mindest-Ruhezeit 15 Minuten (issuecomment-7370633568)"
   },
   "f10_vergleich_flaechen/bausteine.de.html": {
    "sha256": "01b2971f58b81146314febe421deada0500b8688c389ef69fc3260bacea3ebe1",
@@ -884,28 +884,32 @@
    "beleg": "#1996"
   },
   "f7_alarme_tab/alarme_tab_route.de.html": {
-   "sha256": "d19db6dfb9457469affa96bbef390a31061add9a55163e4270ce57e0c885a555",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "f50c02588e35a63931cb6964ffc49e9a3e7966a6f166db441c1ae34ea773c725",
+   "art": "fachlich",
+   "datum": "2026-12-03",
+   "beleg": "#3720",
+   "notiz": "PO-Ja 2026-12-03: Hinweis Mindest-Ruhezeit 15 Minuten (issuecomment-7370633568)"
   },
   "f7_alarme_tab/alarme_tab_route.en.html": {
-   "sha256": "ca0356b1601069a0691dccea73daea45d20998763faea9292166131782e83bbd",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "b8f551fa3807bf32e774a8f431013aa32e41da15820a6772e927cfbb1912e3ee",
+   "art": "fachlich",
+   "datum": "2026-12-03",
+   "beleg": "#3720",
+   "notiz": "PO-Ja 2026-12-03: Hinweis Mindest-Ruhezeit 15 Minuten (issuecomment-7370633568)"
   },
   "f7_alarme_tab/alarme_tab_vergleich.de.html": {
-   "sha256": "2d8a4c3bf267a239db41ea6a8fd1f6dde98b9400aeb0d481486e5a6e64637920",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "927efd149f2932d22946603e427c4c948a46737801020e5820d679a5228b2358",
+   "art": "fachlich",
+   "datum": "2026-12-03",
+   "beleg": "#3720",
+   "notiz": "PO-Ja 2026-12-03: Hinweis Mindest-Ruhezeit 15 Minuten (issuecomment-7370633568)"
   },
   "f7_alarme_tab/alarme_tab_vergleich.en.html": {
-   "sha256": "801e53cf620f8f264ee7ed2e7ee98a9724e030967df4b1d84c9c577a10afe5a0",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "5ab628b1051eb9f1ef92829af084a9b37edb6cf4c2690f75098b02778c064570",
+   "art": "fachlich",
+   "datum": "2026-12-03",
+   "beleg": "#3720",
+   "notiz": "PO-Ja 2026-12-03: Hinweis Mindest-Ruhezeit 15 Minuten (issuecomment-7370633568)"
   },
   "f7_alarme_tab/bausteine.de.html": {
    "sha256": "7dd5e320809250e58e4a393229d59b4de04b07508c4292d4e0693b6f5f8372e3",
@@ -932,16 +936,18 @@
    "beleg": "#1996"
   },
   "f7_alarme_tab/zustaende.de.html": {
-   "sha256": "352fb12b3f193a35b17331a0b6816f31111c19834826276355a7020fb50f6667",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "d6aed9c4f8a366acb14df7a7008709be1306b2310cff7e46fb67b136bb60a110",
+   "art": "fachlich",
+   "datum": "2026-12-03",
+   "beleg": "#3720",
+   "notiz": "PO-Ja 2026-12-03: Hinweis Mindest-Ruhezeit 15 Minuten (issuecomment-7370633568)"
   },
   "f7_alarme_tab/zustaende.en.html": {
-   "sha256": "db7efe704c531409f52f875c9da7b58014b6e05d3a975a10939c8c664e9efbf2",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "0735345cf321e28d46f416a294efa67016ce33e36eea2159689995c9a758fedf",
+   "art": "fachlich",
+   "datum": "2026-12-03",
+   "beleg": "#3720",
+   "notiz": "PO-Ja 2026-12-03: Hinweis Mindest-Ruhezeit 15 Minuten (issuecomment-7370633568)"
   },
   "f8_layout_korridor/funktionen.de.txt": {
    "sha256": "555427f9f459812efd8d3538d1d25333371bdf8506a1191c805e632bbdb37931",
@@ -992,40 +998,46 @@
    "beleg": "#1996"
   },
   "f9_trip_flaechen/anlegen_etappen.de.html": {
-   "sha256": "b5e977ee85fff56626b141269868baeafd7f73035d10e52c66840ce642d2b03b",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "f25572c4bc5d5be04526ad8f44650c6886b340dd98839366db9ab4c53a889f96",
+   "art": "fachlich",
+   "datum": "2026-12-03",
+   "beleg": "#3720",
+   "notiz": "PO-Ja 2026-12-03: Hinweis Mindest-Ruhezeit 15 Minuten (issuecomment-7370633568)"
   },
   "f9_trip_flaechen/anlegen_etappen.en.html": {
-   "sha256": "d55cc9220647cb07cd478d1b6c79cf581ae033a6c33449c064e7f213b0950ea7",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "43726cbbf3333278d85ccf9ba7c3157548d0d79948024d7e6a3a80888a67b52a",
+   "art": "fachlich",
+   "datum": "2026-12-03",
+   "beleg": "#3720",
+   "notiz": "PO-Ja 2026-12-03: Hinweis Mindest-Ruhezeit 15 Minuten (issuecomment-7370633568)"
   },
   "f9_trip_flaechen/anlegen_route.de.html": {
-   "sha256": "e8204e550442a3515ffd02fcb82aa9332eb6838f946f8bf8fb302be04897efe7",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "45a21d59136ef39d0e1c3f9e8a0c63537db5c255474e0bd62e86b9666692cc6f",
+   "art": "fachlich",
+   "datum": "2026-12-03",
+   "beleg": "#3720",
+   "notiz": "PO-Ja 2026-12-03: Hinweis Mindest-Ruhezeit 15 Minuten (issuecomment-7370633568)"
   },
   "f9_trip_flaechen/anlegen_route.en.html": {
-   "sha256": "379a1aad200c2c4d69fc37d48fafa9c944ee8a1cd5ee6f94e497a2dc14575452",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "4ea541546aeb9f119ffd3fb48c38ece747036fea6408db83281d65e3c46bfbe2",
+   "art": "fachlich",
+   "datum": "2026-12-03",
+   "beleg": "#3720",
+   "notiz": "PO-Ja 2026-12-03: Hinweis Mindest-Ruhezeit 15 Minuten (issuecomment-7370633568)"
   },
   "f9_trip_flaechen/anlegen_weiter.de.html": {
-   "sha256": "3daf60915d176cf38d17db7353d09966a467d002c5c1ef437418e386f8063273",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "e26f49fad164c9de6b6c25ef35f803e5d6a5ada057b7ecbff9872657c80a5b7f",
+   "art": "fachlich",
+   "datum": "2026-12-03",
+   "beleg": "#3720",
+   "notiz": "PO-Ja 2026-12-03: Hinweis Mindest-Ruhezeit 15 Minuten (issuecomment-7370633568)"
   },
   "f9_trip_flaechen/anlegen_weiter.en.html": {
-   "sha256": "01f7b00346526e248af4d220e12057ab22c7e5421ff36c3dfd6e8d86b067ad55",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "7517b477fdaf2815f497312edd8090b75a545b051b928eb4de994b2f7499f014",
+   "art": "fachlich",
+   "datum": "2026-12-03",
+   "beleg": "#3720",
+   "notiz": "PO-Ja 2026-12-03: Hinweis Mindest-Ruhezeit 15 Minuten (issuecomment-7370633568)"
   },
   "f9_trip_flaechen/edit_felder.de.html": {
    "sha256": "290d2dff693d81afe7ded3cc77562ce647646eb95b6c912e4509d0f8fe8bff62",
