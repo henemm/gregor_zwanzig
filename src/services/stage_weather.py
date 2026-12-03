@@ -22,9 +22,12 @@ from services.segment_weather import SegmentWeatherService
 from services.trip_segments import convert_trip_to_segments
 from services.weather_metrics import aggregate_stage
 from services.wind_exposition import WindExpositionService
-from utils.timezone import to_utc
+from services.trip_day import display_tz
+from utils.timezone import local_dt
 
 if TYPE_CHECKING:
+    from zoneinfo import ZoneInfo
+
     from app.trip import Trip
     from providers.base import WeatherProvider
 
@@ -66,21 +69,18 @@ def _fetch_one(
         return None
 
 
-def _to_utc_date(ts) -> date_type:
-    if ts.tzinfo is not None:
-        return to_utc(ts).date()
-    return ts.date()
-
-
-def _derive_is_day(weather_list: list[SegmentWeatherData], stage_date: date_type) -> Optional[int]:
-    """Analog Go `computeIsDay` (internal/handler/stage_weather.go:122)."""
+def _derive_is_day(
+    weather_list: list[SegmentWeatherData], stage_date: date_type, tz: "ZoneInfo",
+) -> Optional[int]:
+    """Tag/Nacht der Etappe aus den Stundenwerten ihres ORTStags (ADR-0044,
+    #3546): ``tz`` ist Pflicht, damit kein Aufrufer still auf UTC faellt."""
     any_flag = False
     saw_day = False
     for sw in weather_list:
         if sw.timeseries is None:
             continue
         for pt in sw.timeseries.data:
-            if _to_utc_date(pt.ts) != stage_date or pt.is_day is None:
+            if local_dt(pt.ts, tz).date() != stage_date or pt.is_day is None:
                 continue
             any_flag = True
             if pt.is_day == 1:
@@ -128,7 +128,7 @@ def _compute_one_stage(trip: "Trip", stage, segments: list, weather_list: list) 
         "wind_max_kmh": summary.wind_max_kmh,
         "precip_mm": summary.precip_sum_mm,
         "wmo_code": summary.dominant_wmo_code,
-        "is_day": _derive_is_day(ok, stage.date),
+        "is_day": _derive_is_day(ok, stage.date, display_tz(trip, stage.date)),
     }
     # Issue #1474b: `_RISK_TO_COLOR` allein kennt keinen "yellow"-Eintrag fuer
     # RiskLevel.LOW (waere sonst mit "kein Risiko" verwechselbar, s. o.) --

@@ -40,6 +40,7 @@ from services.trip_command_processor import (
     _metric_id_for_word,
     _ohne_praefix,
     _ohne_zitat,
+    _orte_des_nutzers,
     _QUERY_KEYS,
     _VALID_COMMANDS as _PROCESSOR_COMMANDS,
     match_leading_name,
@@ -325,8 +326,8 @@ class InboundTelegramReader:
             ladehinweis_erlaubt = False
         else:
             ziel = resolve_command_target(
-                key, trips, presets, now_utc, channel="telegram", englisch=englisch,
-                lang=lang,
+                key, trips, presets, now_utc, channel="telegram",
+                all_locations=_orte_des_nutzers(user_id), englisch=englisch, lang=lang,
             )
             if ziel.kind is None:
                 befehl_markieren(key)
@@ -547,11 +548,13 @@ class InboundTelegramReader:
             trips = load_all_trips(user_id)
             presets = [compare_preset_to_dict(p) for p in load_compare_presets(user_id)]
             lang = resolve_user_lang(user_id)  # #2673: Kontosprache dieses Chats
+            orte = _orte_des_nutzers(user_id)  # #3546: Ortstag statt UTC-Tag
             if data == "act_pause":
                 ziel = resolve_active_target(trips, presets, now_utc, channel="telegram",
-                                             lang=lang)
+                                             all_locations=orte, lang=lang)
             else:
-                ziel = resolve_trip_only_target(trips, presets, now_utc, lang=lang)
+                ziel = resolve_trip_only_target(trips, presets, now_utc,
+                                                all_locations=orte, lang=lang)
             if ziel.kind is None:
                 befehl_markieren(*_ParseNurProcessor()._parse_command(body))
                 # AC-22: sichtbare Antwort statt stillem No-Op.

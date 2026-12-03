@@ -75,7 +75,7 @@ def test_ac1_aktiver_vergleich_wird_trotz_pausierter_eindeutig(schluessel, kanal
     from services.trip_selection import resolve_command_target
 
     presets = _eins_aktiv_fuenf_pausiert()
-    erg = resolve_command_target(schluessel, [], presets, _now(), channel=kanal)
+    erg = resolve_command_target(schluessel, [], presets, _now(), all_locations={}, channel=kanal)
     assert erg.kind == "vergleich", f"Rückfrage statt Ziel: {erg.text!r}"
     assert erg.target["name"] == "Aktiv-Runde"
     assert erg.text is None
@@ -105,7 +105,7 @@ def test_ac2_pause_weiter_nennen_alle_sechs_vergleiche(schluessel):
     from services.trip_selection import resolve_command_target
 
     presets = _eins_aktiv_fuenf_pausiert()
-    erg = resolve_command_target(schluessel, [], presets, _now(), channel="telegram")
+    erg = resolve_command_target(schluessel, [], presets, _now(), all_locations={}, channel="telegram")
     assert erg.kind is None and erg.text
     for p in presets:
         assert p["name"] in erg.text, (p["name"], erg.text)
@@ -121,7 +121,7 @@ def test_ac3_trip_plus_nur_pausierte_ist_eindeutig_trip(schluessel):
 
     trip = _trip_obj("Korsika", 0)
     presets = [_preset_dict(f"P{i}", paused_at="2026-10-01T08:00:00Z") for i in range(3)]
-    erg = resolve_command_target(schluessel, [trip], presets, _now(), channel="telegram")
+    erg = resolve_command_target(schluessel, [trip], presets, _now(), all_locations={}, channel="telegram")
     assert erg.kind == "route" and erg.target is trip, erg.text
 
 
@@ -131,7 +131,7 @@ def test_ac3_trip_plus_aktiver_vergleich_fragt_weiter_nach(schluessel):
 
     trip = _trip_obj("Korsika", 0)
     presets = [_preset_dict("Aktiv"), _preset_dict("P1", paused_at="2026-10-01T08:00:00Z")]
-    erg = resolve_command_target(schluessel, [trip], presets, _now(), channel="telegram")
+    erg = resolve_command_target(schluessel, [trip], presets, _now(), all_locations={}, channel="telegram")
     assert erg.kind is None and erg.text
     assert "Korsika" in erg.text and "Aktiv" in erg.text
     assert "P1" not in erg.text, "Pausierte erscheinen nicht in der Liste"
@@ -145,7 +145,7 @@ def test_ac4_ein_pausierter_vergleich_bleibt_eindeutig():
     from services.trip_selection import resolve_command_target
 
     p = _preset_dict("Nur-Pause", paused_at="2026-10-01T08:00:00Z")
-    erg = resolve_command_target("heute", [], [p], _now(), channel="telegram")
+    erg = resolve_command_target("heute", [], [p], _now(), all_locations={}, channel="telegram")
     assert erg.kind == "vergleich" and erg.target is p
 
 
@@ -153,7 +153,7 @@ def test_ac4_mehrere_pausierte_fragen_mit_allen_namen_nach():
     from services.trip_selection import resolve_command_target
 
     presets = [_preset_dict(f"Pause-{i}", schedule="manual") for i in range(3)]
-    erg = resolve_command_target("heute", [], presets, _now(), channel="telegram")
+    erg = resolve_command_target("heute", [], presets, _now(), all_locations={}, channel="telegram")
     assert erg.kind is None and erg.text
     for p in presets:
         assert p["name"] in erg.text
@@ -175,7 +175,7 @@ def test_ac5_beide_pausen_varianten_werden_bei_heute_ausgeblendet(pausiert):
         _preset_dict("Pause", **pausiert),
         _preset_dict("Archiv", archived_at="2026-09-01T08:00:00Z"),
     ]
-    erg = resolve_command_target("heute", [], presets, _now(), channel="telegram")
+    erg = resolve_command_target("heute", [], presets, _now(), all_locations={}, channel="telegram")
     assert erg.kind == "vergleich" and erg.target["name"] == "Aktiv", erg.text
 
 
@@ -183,7 +183,7 @@ def test_ac5_archivierter_ist_nie_adressierbar():
     from services.trip_selection import resolve_command_target
 
     presets = [_preset_dict("Archiv", archived_at="2026-09-01T08:00:00Z")]
-    erg = resolve_command_target("heute", [], presets, _now(), channel="telegram")
+    erg = resolve_command_target("heute", [], presets, _now(), all_locations={}, channel="telegram")
     assert erg.kind is None and "Archiv" not in (erg.text or "")
 
 
@@ -195,7 +195,7 @@ def test_ac6_resolve_active_target_ohne_parameter_zaehlt_pausierte_mit():
     from services.trip_selection import resolve_active_target
 
     presets = _eins_aktiv_fuenf_pausiert()
-    erg = resolve_active_target([], presets, _now(), channel="telegram")
+    erg = resolve_active_target([], presets, _now(), all_locations={}, channel="telegram")
     assert erg.kind is None and erg.text
     for p in presets:
         assert p["name"] in erg.text

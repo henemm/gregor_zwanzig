@@ -201,6 +201,15 @@ Regelverstoß — genau das war der Zustand vor #1697.
   (Nachtrag #2266: die beiden `meteoalarm_budget`-Einträge sind mit dem Rückbau des
   MeteoAlarm-Tagesbudgets entfallen und historisch.)
 
+- **Zielauflösung der Eingangsbefehle und Tag/Nacht der Etappe** (#3546, 2026-12-03):
+  `resolve_active_target`, `resolve_trip_only_target` und `resolve_command_target` prüfen das
+  `end_date` eines Ortsvergleichs gegen den Ortstag des ersten auflösbaren Orts
+  (`preset_ortstag`, wie der Versand-Cron), nicht mehr gegen den UTC-Tag. Die Aufrufer laden die
+  Orte des Nutzers und reichen sie als Pflicht-Parameter `all_locations` durch. Die Tag/Nacht-
+  Angabe der Etappe (`stage_weather._derive_is_day`) zählt Stundenwerte nach dem Ortsdatum der
+  Etappenzone (`display_tz`). Bewusst unverändert: der Alarmpfad `compare_alert_guard` bleibt
+  beim Wiener Tag (freigegebene AC #2422 S5).
+
 **Lehre für die Pflege dieser Liste:** Sie war nicht falsch, sondern **unvollständig** — und
 eine unvollständige Restliste liest sich wie eine vollständige. Wer hier etwas einträgt,
 sucht vorher nach `date.today()`/`datetime.now().date()` im ganzen Produktivcode, statt nur

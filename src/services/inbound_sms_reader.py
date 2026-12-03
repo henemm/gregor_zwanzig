@@ -70,6 +70,7 @@ from services.trip_command_processor import (
     befehl_markieren,
     befehl_messung,
     match_leading_name,
+    _orte_des_nutzers,
 )
 # Eigener, NICHT durch Tests ersetzbarer Name fuer die zustandslose
 # Klassifizierung (Issue #2417): `TripCommandProcessor` selbst wird in
@@ -490,7 +491,10 @@ class InboundSmsReader:
             # hilfe/kuerzel/columns (AC-15, #2417 AC-3): ohne Zielaufloesung;
             # die englische HELP-/CODES-Kurzform waehlt `process()` (AC-4).
             return TripCommandProcessor().process(_msg("", befehl))
-        ziel = resolve_command_target(key, trips, presets, now_utc, channel=channel, lang=lang)
+        ziel = resolve_command_target(
+            key, trips, presets, now_utc, channel=channel,
+            all_locations=_orte_des_nutzers(user_id), lang=lang,  # #3546: Ortstag
+        )
         if ziel.kind is None:
             befehl_markieren(key)
             # AC-5/AC-17: identischer Text wie Telegram, kein `process()`.

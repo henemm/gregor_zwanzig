@@ -774,7 +774,7 @@ def test_ac11_nur_trip_bleibt_unveraendert_beim_trip(befehl, kanal):
     uid = kette.nutzer_anlegen("premium")
     trip = _trip(uid, "Korsika")
     erg = resolve_command_target(befehl, [trip], [], datetime.now(tz=timezone.utc),
-                                 channel=kanal)
+                                 channel=kanal, all_locations={})
     assert erg.kind == "route" and erg.target.id == trip.id, erg
 
 
