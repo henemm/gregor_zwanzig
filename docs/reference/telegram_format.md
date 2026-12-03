@@ -1,10 +1,10 @@
 ---
 entity_id: telegram_format
 type: reference
-version: "1.20"
+version: "1.21"
 status: active
 created: 2026-10-21
-updated: 2026-12-02
+updated: 2026-12-03
 tags: [telegram, channel, renderer, inbound, reference]
 ---
 
@@ -36,7 +36,7 @@ Der Stil wird je Trip/Vergleich über `report_config.telegram_style` gewählt: `
 
 | Variante | `rich` | `kurzform` |
 |---|---|---|
-| **Trip-Briefing** | **Multi-Bubble** (ADR-0014): Folge einzelner `sendMessage`-Aufrufe, `parse_mode="HTML"`. Reihenfolge: Kopf → ggf. „amtliche Warnungen nicht abrufbar“ → ggf. Starkregen-Kurzfristhinweis → ggf. amtliche Warnungen → Kurzübersicht (alle konfigurierten Metriken) → je Segment/Ziel eine `<pre>`-Tabelle → optional Ausblick → Aktionen-Bubble mit Inline-Keyboard (nur letzte Bubble trägt `reply_markup`). Scheitern Bubbles, folgt ein Hinweis „unvollständig“ | **eine** Nachricht mit dem SMS-Text (`report.sms_text`), `parse_mode=None`, keine Bubbles/Knöpfe |
+| **Trip-Briefing** | **Multi-Bubble** (ADR-0014): Folge einzelner `sendMessage`-Aufrufe, `parse_mode="HTML"`. Reihenfolge: Kopf → ggf. „amtliche Warnungen nicht abrufbar“ → ggf. Starkregen-Kurzfristhinweis → ggf. amtliche Warnungen → Kurzübersicht (alle konfigurierten Metriken) → je Segment/Ziel eine `<pre>`-Tabelle → optional Ausblick → Aktionen-Bubble mit Inline-Keyboard (nur letzte Bubble trägt `reply_markup`). Scheitern Bubbles, folgt ein Hinweis „unvollständig“ | **eine** Nachricht mit dem SMS-Text, seit #3706 ein Token je Zeile (`report.telegram_kurzform_text`, Zeilenumbruch-Regel unten), `parse_mode=None`, keine Bubbles/Knöpfe |
 | **Orte-Briefing** (ADR-0134, #3710) | **Kopf-Nachricht + je Ort eine Nachricht** aus `render_compare_telegram()` (`list[str]`), je Nachricht `parse_mode="HTML"`, in Abo-Reihenfolge; Tastatur nur an der letzten, Hinweis „unvollständig“ bei Teilfehler. Kopf: `<b>{Abo}</b> · {Briefing-Art} · {Datum}`, ggf. „⚠️ Amtliche Warnungen aktuell nicht abrufbar …“ (B-L2), Zeile „N Orte: a, b, c“ (`vergleich.telegram.orte_zeile`), Nachhol-Hinweis nur hier; kein Wort „Vergleich“. Ort (Steckbrief): `<b>📍 {Name}</b>`, je amtliche Warnung eine Zeile `{Ampelpunkt} <b>{Name}</b> · {Zeitraum}`, die ersten sieben Werte der Telegram-Liste je eine Zeile „Symbol Label Wert“ (Symbol: siehe Absatz „Symbol je Wertzeile“ unten; Ampelpunkt vorn und Fett um „Label Wert“ nur ab gelb, Ampel wie Mail-Übersicht; Stunde „· 14 Uhr“ / „· 14:00“ statt `@14`), danach die Zeile „Ggü. Vortag: …“ (#3342, nur wenn an und ein Vortag-Stand vorliegt); Rest in **einem** `<blockquote expandable>`: „Weitere Werte“, „ohne Wert: …“ (nur mit gespeicherter Auswahl, B-L4), 3-Tages-Ausblick (Kopf + `<pre>`-Tabelle; Schalter aus/leere Liste → entfällt), Quelle der Warnung, Ersatzquellen-Hinweis. Kein Kürzen über alle Orte; Bausteine `telegram_blocks.py` | SMS-Text der Orte (`render_compare_sms`), eine Nachricht, `parse_mode=None` |
 | **Änderungs-/Radar-Alarm** | eine Nachricht aus `alert/render.py::render_telegram()` (fette Kopfzeile, dieselben Sätze wie die E-Mail, #2020), `parse_mode="HTML"`; Ortsvergleich ggf. je Ort aufgefächert | **eine** gemeinsame Nachricht mit dem SMS-Alarmtext, Vorrang vor dem Fan-out je Ort (#1467 K-6) |
 | **Nacht-Gewitter-Warnung** (Etappe mit `night_watch`, #16, ADR-0133) | wie Änderungs-Alarm: Kopf „{Gewitter} nachts: {Stufe}“, Zeile „nachts ab HH:MM“ (Katalog `alarm.abweichung.h1_nacht` / `nachts_ab`), `parse_mode="HTML"`; Stand ohne Vergleichshinweis | SMS-Alarmtext (Kurzform), derselbe Text wie SMS (`sms_format.md` §3.4j) |
@@ -44,6 +44,8 @@ Der Stil wird je Trip/Vergleich über `report_config.telegram_style` gewählt: `
 | **Befehlsantwort** | Klartext-Bestätigung, optional mit Inline-Keyboard (Zoom-Navigation per `callback_query` + `editMessageText`, #655) | — |
 
 > **Soll ab #3122 ([ADR-0124](../adr/0124-was-steht-wo-eine-tabelle.md), PO 2026-11-17):** (1) Der Block heißt überall „3-Tages-Ausblick“: *gebaut mit B4 (#3155)*, Kopf `telegram.kopf.ausblick` = „3-Tages-Ausblick“ / EN „3-day outlook“ in Trip- und Orte-Telegram; der Ausblick steht nur in dem Briefing, das die eine steuernde Stelle nennt (ohne Tabelle: dieselbe Regel wie in der E-Mail, `show_outlook: false` wirkt auch im Telegram). (2) *Gebaut mit B5, siehe unten.* (3) Die Telegram-Liste wird die Spalte „Telegram“ der Tabelle „Was steht wo“ mit **einer** Reihenfolge für alle Stellen; beim Trip zeigt die Spalte ab der achten Metrik „nur Tageswert“ (Nr. 2, 3). (4) Der Ausblick bleibt **eine** Auswahl für E-Mail und Telegram und bekommt „Morgen-Briefing“/„Abend-Briefing“ auch bei Orten (Nr. 4, 6). (5) Der Kurzstil steht genau einmal unter der Tabelle; ist er an, ruht die Telegram-Spalte und es gilt die SMS-Spalte (Nr. 7). Offen für die Spec: Wirkung von „Einfach“ im Orte-Telegram. Bis zum Bau gilt das hier Beschriebene.
+
+**Zeilenumbruch-Regel der Kurzform (#3706, ab 2026-12-03):** Die Kurzform enthält Zeichen für Zeichen den SMS-Text, steht aber nicht mehr in einer Zeile: ein Wertepaar (Token) je Zeile; der Kopf bleibt eine Zeile, auch mit Leerzeichen (Etappenname inkl. `km0-11`); Token mit innerem Leerzeichen bleiben eine Zeile; je Ort bzw. Etappe ein Block mit genau einer Leerzeile davor. Paritäts-Zusicherung: jede Umbruch-Folge zu einem Leerzeichen normalisiert (`re.sub(r"\s*\n+\s*", " ", tg)`) ergibt exakt den SMS-Text; Kürzung (160) wird an der SMS-Form entschieden, daher entfallen in beiden dieselben Token. Umgesetzt für das Trip-Briefing (Scheibe A1); Orte-Briefing, Alarme und amtliche Warnungen folgen (A2/B/C) und sind bis dahin einzeilig. Die Staging-Prüfung (`.claude/tools/staging_kanal_pruefen.py`) normalisiert die Kurzform vor dem Validator. Spec: `docs/specs/modules/feat_3706_telegram_kurzform_zeilen.md`.
 
 **Name „Orte“ (seit #3122 B5, ADR-0124 Nr. 10; Kopf seit #3710):** Das Wort „Vergleich“ und „ORTS-VERGLEICH“ kommen im Telegram nicht vor. Die Kopf-Nachricht des Orte-Briefings trägt seit #3710 `<b>{Abo-Name}</b> · {Briefing-Art} · {Datum}` plus die Zeile „N Orte: …“ (der frühere Titel `ORTE — {Abo-Name}` entfällt im Telegram; Katalog `vergleich.kopf.titel` bleibt für die Mail). Die Kurzform (SMS-Text) hat seit #3172 keinen Kopf und keine Ortsnamen (`sms_format.md` §5b).
 
@@ -158,6 +160,7 @@ das Menü ist botweit und bleibt deutsch (P7 #2669, Known Limitations); die Zeil
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.21 | 2026-12-03 | Kurzform-Zeilenumbruch (#3706): Trip-Briefing-Kurzform ein Token je Zeile (`telegram_kurzform_text`), normalisiert gleich dem SMS-Text; SMS, Langform, E-Mail, Premium-SMS unverändert. Orte/Alarme/Warnungen folgen. |
 | 1.20 | 2026-12-03 | Orte-Briefing (#3710, ADR-0134): Wertzeilen je Ort mit Symbol aus dem Metrik-Katalog (`Symbol Label Wert`); Vortag-Zeile „Ggü. Vortag“ (#3342) steht je Ort-Nachricht unter den Wertzeilen. |
 | 1.19 | 2026-12-03 | Orte-Briefing (#3710, ADR-0134): Kopf-Nachricht + je Ort eine HTML-Nachricht (Steckbrief, Rest aufklappbar, Ausblick als `<pre>`, „· 14 Uhr“ statt `@14`); keine Kürzung ganzer Orte mehr. Kurzform unverändert. |
 | 1.18 | 2026-12-03 | Nacht-Gewitter-Warnung je Etappe (#16, ADR-0133): neue Zeile in der Alarm-Tabelle (Langform wie Änderungs-Alarm mit „nachts“-Texten, Kurzform = SMS-Text). Keine Änderung an den übrigen Formaten. |

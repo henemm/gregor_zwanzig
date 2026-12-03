@@ -27,6 +27,7 @@ nicht uebersteuert) und ``test_ac2_grammatik_minus_vor_zahl_auch_ohne_tf``.
 """
 from __future__ import annotations
 from tests.helpers.ampel_allgemein import AMPEL_ALLGEMEIN
+from tests.helpers.kurzform_zeilen import kurzform_als_sms
 
 import dataclasses
 import re
@@ -71,7 +72,7 @@ def _texte_a_b(monkeypatch) -> dict:
     return {
         "sms": mit_b.sendungen("sms")[0]["body"],
         "premium_sms": mit_b.sendungen("premium_sms")[0]["body"],
-        "telegram_kurzform": kurz[0]["body"],
+        "telegram_kurzform": kurzform_als_sms(kurz[0]["body"]),  # #3706
     }
 
 

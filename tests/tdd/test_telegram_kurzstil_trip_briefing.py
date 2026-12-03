@@ -4,7 +4,8 @@ Telegram-Kurzstil.
 Deckt ab:
 - AC-2 (kurzform): Ist ``telegram_style="kurzform"`` gesetzt, erhält Telegram
   GENAU EINE Nachricht mit demselben kurzen Text wie die SMS-Variante
-  (byte-identisch zu ``report.sms_text``), OHNE Bubbles, OHNE Inline-Knöpfe,
+  (seit #3706 ein Token je Zeile, normalisiert gleich ``report.sms_text``),
+  OHNE Bubbles, OHNE Inline-Knöpfe,
   mit ``parse_mode=None`` (kein HTML).
 - AC-1 (rich / Default): Regression — Telegram erhält weiterhin die reiche
   Bubble-Liste mit ``parse_mode="HTML"``.
@@ -41,6 +42,7 @@ from app.models import (
 )
 from app.trip import Stage, Trip, Waypoint
 from services.notification_service import NotificationService, TripReportRequest
+from tests.helpers.kurzform_zeilen import pruefe_paritaet_mehrzeilig
 from tests.helpers.sms_empfaenger import mit_profil_kanaele  # #1412 S4a+S4b
 
 
@@ -266,16 +268,14 @@ class TestAC2KurzstilRedirectsSmsTextToTelegram:
                 "RED: Kurzstil darf keine Inline-Knöpfe (reply_markup) mitsenden."
             )
 
-            # (d) Byte-identisch zum parallel erzeugten SMS-Text.
+            # (d) #3706: mehrzeilig, normalisiert Zeichen fuer Zeichen gleich
+            #     dem parallel erzeugten SMS-Text.
             assert len(sms_stub.received) == 1, (
                 "Setup: die SMS-Referenz muss genau einmal am Stub angekommen sein."
             )
             sms_text = sms_stub.received[0]["text"]
             assert sms_text, "Setup: SMS-Text darf nicht leer sein."
-            assert payload.get("text") == sms_text, (
-                "RED: Telegram-Body im Kurzstil ist nicht byte-identisch zum "
-                f"SMS-Text.\n  Telegram={payload.get('text')!r}\n  SMS={sms_text!r}"
-            )
+            pruefe_paritaet_mehrzeilig(payload.get("text") or "", sms_text)
         finally:
             tg_stub.stop()
             sms_stub.stop()

@@ -46,6 +46,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -246,7 +247,9 @@ def _pruefe_telegram(eintraege, uid, seit, *, ordner, konfig_pfad, validator_run
     den Ortsnamen (``--orte``)."""
     texte = [str(e.get("text") or "") for e in eigene_eintraege(eintraege, TELEGRAM, uid, seit)]
     if stil == "kurzform":
-        texte = texte[-1:]
+        # #3706 (AC-16): die Kurzform ist mehrzeilig (ein Token je Zeile); der
+        # Validator prueft die SMS-Form -> Umbruch-Folgen zu einem Leerzeichen.
+        texte = [re.sub(r"\s*\n+\s*", " ", t) for t in texte[-1:]]
     text_pfad = _schreibe_privat(Path(ordner) / "telegram.txt", BUBBLE_TRENNER.join(texte))
     argv = ["uv", "run", "python3", str(VALIDATOR), "--kanal", TELEGRAM, "--konfig", konfig_pfad,
             "--text-datei", text_pfad, "--lang", lang]

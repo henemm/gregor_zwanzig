@@ -44,6 +44,7 @@ Tabelle (``variante`` drueckt die Kanal-Listen als ``placements`` aus).
 """
 from __future__ import annotations
 from tests.helpers.ampel_allgemein import AMPEL_ALLGEMEIN
+from tests.helpers.kurzform_zeilen import kurzform_als_sms
 
 
 import pytest
@@ -329,7 +330,7 @@ def _drei_texte(monkeypatch, modus: str | None) -> dict:
     return {
         "sms": mit_b.sendungen("sms")[0]["body"],
         "premium_sms": mit_b.sendungen("premium_sms")[0]["body"],
-        "telegram_kurzform": kurz[0]["body"],
+        "telegram_kurzform": kurzform_als_sms(kurz[0]["body"]),  # #3706
     }
 
 
@@ -607,7 +608,8 @@ def test_ac9_golden_sms_text_und_laenge_nach_s6(monkeypatch):
                                 name="golden_b")
     mit_a, _ = render_trip_dict(monkeypatch, trip_wunsch_als_tabelle(golden_dict("golden_a")),
                                 name="golden_a")
-    kurz = [s for s in mit_a.sendungen("telegram") if s["parse_mode"] is None][0]["body"]
+    kurz = kurzform_als_sms(  # #3706: mehrzeilig, normalisiert == SMS
+        [s for s in mit_a.sendungen("telegram") if s["parse_mode"] is None][0]["body"])
     for kanal, text in (
         ("sms", mit_b.sendungen("sms")[0]["body"]),
         ("premium_sms", mit_b.sendungen("premium_sms")[0]["body"]),
