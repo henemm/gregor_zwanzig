@@ -46,14 +46,19 @@ normalisiert, ergeben den SMS-Text Zeichen für Zeichen.
 - **LoC:** 350-450 (Produktivcode ca. 250-300, Tests/Goldens/Doku der Rest)
 - **Files:** 9-11 Produktiv- und Werkzeugdateien, dazu rund 12 angepasste Tests und ca. 8 Goldens
 - **Effort:** high (in fünf Scheiben A0, A1, A2, B, C, je ≤5 Produktivdateien und ≤250 LoC)
+- **Lieferschnitt (2026-12-03):** #3706 liefert A0 + A1 (Trip-Briefing). A2 → #3758, B → #3759, C → #3760,
+  je eigener PR mit dieser Spec als Grundlage (≤250 LoC je Lieferung). Die Kriterien der Folge-Scheiben stehen
+  im Abschnitt „Folge-Scheiben (eigene Issues)“; deren RED-Tests stehen bis dahin als `xfail(strict=True)` mit
+  Verweis auf das Folge-Issue.
 
 ## Definition of Done
 
-- Alle Scheiben (A0, A1, A2, B, C) ausgeliefert; jede Telegram-Kurzform-Textart (Trip-Briefing, Orte-Briefing, Änderungs-/Radar-Alarm, amtliche Warnung/Entwarnung) erscheint mehrzeilig nach den Zeilenregeln.
-- Paritäts-Tests (AC-1 bis AC-5) und SMS-Byte-Gleichheit (AC-6) grün; alle bestehenden SMS-Goldens unverändert.
-- Telegram-Kurzform-Goldens regeneriert und mit Golden-Freigabe `fachlich` (PO-Vorschau vorher/nachher) vermerkt.
-- `docs/reference/telegram_format.md` (Zeilenumbruch-Regel + Historie) und `sms_format.md` §3.4e/§5b fortgeschrieben; Changelog-Hinweis in den vier abgelösten Specs.
+- Scheiben A0 (Staging-Werkzeug) und A1 (Trip-Briefing) ausgeliefert; das Trip-Briefing erscheint in der Telegram-Kurzform mehrzeilig nach den Zeilenregeln.
+- Paritäts-Test (AC-1) und SMS-Byte-Gleichheit (AC-6) grün; alle bestehenden SMS-Goldens unverändert.
+- Telegram-Kurzform-Goldens des Trip-Briefings regeneriert und mit Golden-Freigabe `fachlich` (PO-Vorschau vorher/nachher) vermerkt.
+- `docs/reference/telegram_format.md` (Zeilenumbruch-Regel + Historie) und `sms_format.md` §3.4e/§5b für das Trip-Briefing fortgeschrieben.
 - Staging-Kanalprüfung der Telegram-Kurzform grün (AC-16), alle 6 CI-Checks grün.
+- Folge-Scheiben A2, B, C (Orte-Briefing, Änderungs-/Radar-Alarm, amtliche Warnung/Entwarnung) werden per Issue #3758, #3759, #3760 verfolgt und sind nicht Teil dieser Lieferung.
 
 ## Dependencies
 
@@ -120,7 +125,7 @@ Einträgen schreibt und per `--text-datei` übergibt. Dort wird bei `stil == "ku
 mit `re.sub(r"\s*\n+\s*", " ", text)` normalisiert. Der Validator und die Gate-Config bleiben unverändert, es
 braucht keinen PO-Override und keine Scheibe D. Zusatznutzen: die Normalisierung ist genau die Paritäts-
 Operation; die Staging-Prüfung beweist damit nebenbei Telegram == SMS-Struktur. Die Zeilenstruktur selbst
-prüfen die Python-Tests (AC-7 bis AC-11), nicht der Validator.
+prüfen die Python-Tests (AC-7 bis AC-9), nicht der Validator.
 
 Geprüft (Tech Lead, 2026-12-03): Die Infrastruktur-Sperre des Edit-Gates umfasst nur `.claude/hooks/` und
 `.claude/agents/`; das Projekt ergänzt keine Pfade. `.claude/tools/` ist frei. Fallback nur für den Fall,
@@ -148,8 +153,7 @@ die nicht umgestellten Textarten bleiben bis dahin einzeilig (zulässig, da Norm
 
 ## Expected Behavior
 
-- **Input:** Telegram-Kurzform-Versand (Trip-Briefing, Orte-Briefing, Änderungs-/Radar-Alarm, amtliche Warnung,
-  Entwarnung) eines Nutzers mit `telegram_style == "kurzform"`.
+- **Input:** Telegram-Kurzform-Versand eines Trip-Briefings an einen Nutzer mit `telegram_style == "kurzform"` (Orte-Briefing, Alarme, amtliche Warnung und Entwarnung: siehe Folge-Scheiben).
 - **Output:** derselbe Inhalt wie die SMS, mit Zeilenumbrüchen nach den Zeilenregeln oben.
 - **Side effects:** keine; SMS, Premium-SMS und E-Mail unverändert; keine neuen Settings-Schlüssel.
 
@@ -167,63 +171,37 @@ die nicht umgestellten Textarten bleiben bis dahin einzeilig (zulässig, da Norm
 
 ## Acceptance Criteria
 
+Gilt für die Lieferung #3706 (Scheiben A0 + A1, Trip-Briefing). Die Kriterien der Folge-Scheiben stehen im
+nächsten Abschnitt.
+
 - **AC-1:** Given ein Trip-Briefing im Kurzstil mit Etappe und mehreren Werten / When der Telegram-Kurzform-Text
   erzeugt wird / Then ergibt der Text mit je Umbruch-Folge zu einem Leerzeichen normalisiert
   (`re.sub(r"\s*\n+\s*", " ", tg)`) exakt den SMS-Text Zeichen für Zeichen.
   - Test: Echter Briefing-Lauf liefert beide Texte; Gleichheit nach Normalisierung, Telegram enthält mehrere Zeilen.
 
-- **AC-2:** Given ein Orte-Briefing mit mindestens drei Orten im Kurzstil / When die Telegram-Kurzform erzeugt wird
-  / Then ist der normalisierte Text gleich dem Orte-SMS-Text Zeichen für Zeichen, auch bei gekürzten Orten
-  (`+k Orte`, `X?`).
-  - Test: Orte-Briefing mit Budget-Überlauf; Paritäts-Vergleich nach Normalisierung.
-
-- **AC-3:** Given ein Änderungs- oder Radar-Alarm eines Trips mit mehreren Segmenten und Onset-Angaben / When die
-  Telegram-Kurzform erzeugt wird / Then ist der normalisierte Text gleich dem Alarm-SMS-Text Zeichen für Zeichen.
-  - Test: Alarm-Lauf mit Änderung und Radar-Onset; Paritäts-Vergleich.
-
-- **AC-4:** Given ein Änderungs- oder Radar-Alarm eines Orts-Vergleichs (`1:R@14:05 3:R@14:40`, `1:+G55:Y>O`) /
-  When die Telegram-Kurzform erzeugt wird / Then ist der normalisierte Text gleich dem Orte-Alarm-SMS-Text
-  Zeichen für Zeichen.
-  - Test: Orte-Alarm-Lauf; Paritäts-Vergleich.
-
-- **AC-5:** Given eine amtliche Warnung mit mehreren Warnungen und Orten sowie eine Entwarnung (Trip und Orte) /
-  When die Telegram-Kurzform erzeugt wird / Then ist der normalisierte Text gleich dem SMS-Text Zeichen für
-  Zeichen, und das `+`-Präfix der Entwarnung steht am ersten Token.
-  - Test: Warnung und Entwarnung je Trip und Orte; Paritäts-Vergleich.
-
 - **AC-6:** Given die bestehenden SMS-Goldens und SMS-Tests / When die SMS aller Textarten gerendert wird / Then
   ist jede SMS byte-gleich zum Stand vor der Änderung, ohne dass ein SMS-Golden neu freigegeben wird.
   - Test: bestehende SMS-Golden-Tests laufen unverändert grün; kein Eintrag für SMS-Dateien in `FREIGABE.json` geändert.
 
-- **AC-7:** Given ein Briefing mit mehreren Werten / When die Telegram-Kurzform erzeugt wird / Then steht jedes
-  Wertepaar (Token) in einer eigenen Zeile.
+- **AC-7:** Given ein Trip-Briefing mit mehreren Werten / When die Telegram-Kurzform erzeugt wird / Then steht
+  jedes Wertepaar (Token) in einer eigenen Zeile.
   - Test: Zeilen des Texts gegen die erwartete Token-Liste (`TH:L->H+HL@17`, `R4->12.5@Mi16`, `Rest6@Fr20`).
 
-- **AC-8:** Given Kopfzeilen mit Leerzeichen (`S3 Seg 3:`, `S3-4 Seg 3-4, Ziel:`, `Alpe Nord, Joch Mitte:`,
-  Etappenname mit `km0-11`) / When die Telegram-Kurzform erzeugt wird / Then bleibt jeder Kopf eine einzige Zeile.
+- **AC-8:** Given der Etappenkopf eines Trip-Briefings mit Etappenname inklusive Leerzeichen und `km0-11` / When
+  die Telegram-Kurzform erzeugt wird / Then bleibt der Etappenkopf samt Etappenname eine einzige Zeile.
   - Test: Kopfzeile ist unverändert als ganze Zeile im Text enthalten, ohne Umbruch darin.
 
-- **AC-9:** Given Token mit innerem Leerzeichen (`G45->72@Do15 13-18`, `R11:30 2,5 h früher`, Warnung mit
-  Zeit und Orten) / When die Telegram-Kurzform erzeugt wird / Then bleibt jedes dieser Token genau eine Zeile.
+- **AC-9:** Given ein Trip-Briefing mit Token mit innerem Leerzeichen (z. B. `G45->72@Do15 13-18`) / When die
+  Telegram-Kurzform erzeugt wird / Then bleibt jedes dieser Token genau eine Zeile.
   - Test: jede solche Zeile steht vollständig in einer Zeile, nie auf zwei verteilt.
 
-- **AC-10:** Given ein Orte-Briefing oder Alarm mit mehreren Orten bzw. Etappen / When die Telegram-Kurzform
-  erzeugt wird / Then beginnt jeder Ort bzw. jede Etappe nach dem ersten einen neuen Block mit genau einer
-  Leerzeile davor.
-  - Test: Text an Leerzeilen teilen ergibt genau einen Block je Ort bzw. Etappe, nie zwei Leerzeilen hintereinander.
-
-- **AC-11:** Given ein Test-Alarm mit Präfix `[TEST]` und ein Alarm mit Hinweis `+ amtl. Warnung s. E-Mail/Telegram`
-  / When die Telegram-Kurzform erzeugt wird / Then steht `[TEST]` ungeteilt in der ersten Zeile und der Hinweis
-  als eine einzige Zeile.
-  - Test: erste Zeile ist genau `[TEST]`; der Hinweis erscheint als vollständige Zeile.
-
 - **AC-12:** Given ein Nutzer mit Sprache Deutsch und einer mit Englisch, beide im Kurzstil / When dasselbe
-  Briefing gerendert wird / Then sind Token und Zeilenstruktur identisch (Kurzform bleibt sprachunabhängig,
-  ADR-0104), nur Etappen- und Ortsnamen können abweichen.
+  Trip-Briefing gerendert wird / Then sind Token und Zeilenstruktur identisch (Kurzform bleibt sprachunabhängig,
+  ADR-0104), nur Etappennamen können abweichen.
   - Test: DE/EN-Rendering gleicher Fixture; Zeilen-Muster (Token-Liste, Leerzeilenpositionen) gleich.
 
-- **AC-13:** Given ein Briefing, das die 160-Zeichen-Grenze überschreitet / When SMS und Telegram-Kurzform erzeugt
-  werden / Then entfallen in beiden dieselben Token (identische Kürzungsentscheidung).
+- **AC-13:** Given ein Trip-Briefing, das die 160-Zeichen-Grenze überschreitet / When SMS und Telegram-Kurzform
+  erzeugt werden / Then entfallen in beiden dieselben Token (identische Kürzungsentscheidung).
   - Test: Überlast-Fixture; Token-Mengen von SMS und normalisiertem Telegram gleich, Länge SMS ≤160.
 
 - **AC-14:** Given Nutzer mit Telegram-Langform (`rich`), E-Mail und Premium-SMS / When Briefing und Alarm
@@ -240,6 +218,25 @@ die nicht umgestellten Textarten bleiben bis dahin einzeilig (zulässig, da Norm
   Hook-Dateien.
   - Test: Werkzeug mit Test-Mitschrift (mehrzeiliger Kurzform-Eintrag), Validator-Runner-Aufruf bekommt den
     normalisierten Text; Exit 0; Hook-Dateien unverändert (git diff leer).
+
+## Folge-Scheiben (eigene Issues)
+
+Die folgenden Kriterien gehören zu den Folge-Scheiben A2, B und C und werden dort mit je eigenem PR
+nachgewiesen (Umfangsgrenze ≤250 LoC je Lieferung). Sie sind bewusst keine Acceptance-Criteria-Bullets dieser
+Lieferung. Ihre RED-Tests stehen bis dahin als `xfail(strict=True)` mit Verweis auf das jeweilige Issue.
+
+| Scheibe | Issue | Kriterien (Wortlaut) |
+|---|---|---|
+| A2 Orte-Briefing | #3758 | AC-2: Given ein Orte-Briefing mit mindestens drei Orten im Kurzstil / When die Telegram-Kurzform erzeugt wird / Then ist der normalisierte Text gleich dem Orte-SMS-Text Zeichen für Zeichen, auch bei gekürzten Orten (`+k Orte`, `X?`). Test: Orte-Briefing mit Budget-Überlauf; Paritäts-Vergleich nach Normalisierung. |
+| A2 Orte-Briefing | #3758 | AC-10 (Orte-Anteil): Given ein Orte-Briefing mit mehreren Orten / When die Telegram-Kurzform erzeugt wird / Then beginnt jeder Ort nach dem ersten einen neuen Block mit genau einer Leerzeile davor. Test: Text an Leerzeilen teilen ergibt genau einen Block je Ort, nie zwei Leerzeilen hintereinander. |
+| A2 Orte-Briefing | #3758 | Orte-Anteile von AC-8, AC-9, AC-12, AC-13: Kopfzeilen `Alpe Nord, Joch Mitte:` bleiben eine Zeile (AC-8); Token mit innerem Leerzeichen bleiben je eine Zeile (AC-9); DE/EN-Orte-Briefing hat gleiche Token und Zeilenstruktur, nur Ortsnamen können abweichen (AC-12); bei Überschreitung der 160-Zeichen-Grenze entfallen in SMS und Telegram-Kurzform dieselben Token (AC-13). |
+| B Änderungs-/Radar-Alarm | #3759 | AC-3: Given ein Änderungs- oder Radar-Alarm eines Trips mit mehreren Segmenten und Onset-Angaben / When die Telegram-Kurzform erzeugt wird / Then ist der normalisierte Text gleich dem Alarm-SMS-Text Zeichen für Zeichen. Test: Alarm-Lauf mit Änderung und Radar-Onset; Paritäts-Vergleich. |
+| B Änderungs-/Radar-Alarm | #3759 | AC-4: Given ein Änderungs- oder Radar-Alarm eines Orts-Vergleichs (`1:R@14:05 3:R@14:40`, `1:+G55:Y>O`) / When die Telegram-Kurzform erzeugt wird / Then ist der normalisierte Text gleich dem Orte-Alarm-SMS-Text Zeichen für Zeichen. Test: Orte-Alarm-Lauf; Paritäts-Vergleich. |
+| B Änderungs-/Radar-Alarm | #3759 | AC-10 (Alarm-Anteil): Given ein Alarm mit mehreren Orten bzw. Etappen / When die Telegram-Kurzform erzeugt wird / Then beginnt jeder Ort bzw. jede Etappe nach dem ersten einen neuen Block mit genau einer Leerzeile davor. |
+| B Änderungs-/Radar-Alarm | #3759 | AC-11: Given ein Test-Alarm mit Präfix `[TEST]` und ein Alarm mit Hinweis `+ amtl. Warnung s. E-Mail/Telegram` / When die Telegram-Kurzform erzeugt wird / Then steht `[TEST]` ungeteilt in der ersten Zeile und der Hinweis als eine einzige Zeile. Test: erste Zeile ist genau `[TEST]`; der Hinweis erscheint als vollständige Zeile. |
+| B Änderungs-/Radar-Alarm | #3759 | Alarm-Anteile von AC-8, AC-9, AC-12, AC-13: Kopfzeilen `S3 Seg 3:`, `S3-4 Seg 3-4, Ziel:` bleiben je eine Zeile (AC-8); Token wie `R11:30 2,5 h früher` bleiben je eine Zeile (AC-9); Zeilenstruktur der Alarme in DE und EN identisch (AC-12); identische Kürzungsentscheidung in SMS und Telegram-Kurzform bei Überlast (AC-13). |
+| C Amtlich + Entwarnung | #3760 | AC-5: Given eine amtliche Warnung mit mehreren Warnungen und Orten sowie eine Entwarnung (Trip und Orte) / When die Telegram-Kurzform erzeugt wird / Then ist der normalisierte Text gleich dem SMS-Text Zeichen für Zeichen, und das `+`-Präfix der Entwarnung steht am ersten Token. Test: Warnung und Entwarnung je Trip und Orte; Paritäts-Vergleich. |
+| C Amtlich + Entwarnung | #3760 | Warnungs-Anteile von AC-9, AC-12, AC-13: eine amtliche Warnung mit Zeit und Orten (`CD:L Di17-Mi10 Zugspitze+Garmisch`) bleibt eine Zeile je Warnung (AC-9); Zeilenstruktur von Warnung und Entwarnung in DE und EN identisch (AC-12); identische Kürzungsentscheidung der Fallback-Leiter in SMS und Telegram-Kurzform (AC-13). |
 
 ## Known Limitations
 
@@ -269,3 +266,6 @@ die nicht umgestellten Textarten bleiben bis dahin einzeilig (zulässig, da Norm
 - 2026-12-03: Pflicht-Abschnitte Scope und Definition of Done ergänzt; Werkzeug-Normalisierung als eigene
   Vorab-Scheibe A0, damit A1 bei 5 Produktivdateien bleibt und die Staging-Prüfung vor der ersten mehrzeiligen
   Ausgabe mehrzeilenfest ist.
+- 2026-12-03: Lieferschnitt #3706 = A0 + A1 (Trip-Briefing). A2/B/C als eigene Specs-Grundlage in
+  #3758/#3759/#3760; deren Kriterien stehen im Abschnitt „Folge-Scheiben (eigene Issues)“, die ACs dieser Spec
+  sind auf AC-1, AC-6, AC-7, AC-8, AC-9, AC-12 bis AC-16 eingeengt (AC-7/8/9/12/13 auf das Trip-Briefing).

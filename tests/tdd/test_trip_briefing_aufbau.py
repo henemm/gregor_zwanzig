@@ -49,6 +49,8 @@ from pathlib import Path
 import pytest
 from freezegun import freeze_time
 
+from tests.helpers.kurzform_zeilen import pruefe_paritaet_mehrzeilig
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 GOLDEN_DIR = REPO_ROOT / "tests" / "golden" / "trip_briefing_aufbau"
 FIXTURES = REPO_ROOT / "fixtures" / "openmeteo"
@@ -406,7 +408,8 @@ def test_ac1_versand_bleibt_byte_gleich(env, monkeypatch, tmp_path, report_type,
     ist = _versand(env, NUTZER_A, trip_id, report_type)
     assert 0 < len(ist["sms"]) <= 160, f"SMS-Laenge {len(ist['sms'])}: {ist['sms']!r}"
     if stil == "kurzform":
-        assert ist["telegram"] == ist["sms"], "Vorbedingung: Telegram-Kurzform = SMS-Text"
+        # #3706: Kurzform mehrzeilig, normalisiert Zeichen fuer Zeichen die SMS.
+        pruefe_paritaet_mehrzeilig(ist["telegram"], ist["sms"])
         # Die Mail haengt nicht am Telegram-Stil; sie ist im Langform-Fall
         # festgehalten (gleiche Etappen/Wetter) -- hier nur die Kurzkanaele.
         ist = {k: ist[k] for k in ("subject", "sms", "premium_sms", "telegram")}

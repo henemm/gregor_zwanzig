@@ -500,6 +500,12 @@ class TripReportFormatter:
             )
         )
 
+        # Issue #3706: Telegram-Kurzform = derselbe SMS-Text, ein Token je
+        # Zeile (gleiche Kuerzung, normalisiert byte-gleich zu ``sms_text``).
+        telegram_kurzform_text = SMSTripFormatter().format_sms(
+            segments, tz=self._tz, max_length=160, trenner="\n", **_sms_kwargs,
+        )
+
         # Issue #1001 AC-10: telegram_kurzform ist wirkungslos (Kurzuebersicht-
         # Bubble erscheint unabhaengig vom Flag) — der fruehere Text-Anhang-
         # Zweig (Issue #614) entfaellt. Feld bleibt aus Altdaten-Kompatibilitaet
@@ -517,6 +523,7 @@ class TripReportFormatter:
             email_plain=email_plain,
             sms_text=sms_text,
             premium_sms_text=premium_sms_text,
+            telegram_kurzform_text=telegram_kurzform_text,
             telegram_bubbles=telegram_bubbles,
             telegram_actions_markup=telegram_actions_markup,
             triggered_by="schedule" if not changes else "change_detection",

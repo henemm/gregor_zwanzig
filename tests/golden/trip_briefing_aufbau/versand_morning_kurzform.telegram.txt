@@ -1,1 +1,9 @@
-E2 TF- W- G30@13 R- CT:SCT@13 VS- SU- SD45
+E2
+TF-
+W-
+G30@13
+R-
+CT:SCT@13
+VS-
+SU-
+SD45

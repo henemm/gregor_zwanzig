@@ -29,3 +29,12 @@ def pruefe_paritaet_mehrzeilig(tg: str, sms: str) -> None:
     assert "\n" not in sms, f"SMS bleibt einzeilig: {sms!r}"
     assert "\n" in tg, f"Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: {tg!r}"
     assert normalisiere(tg) == sms, f"normalisiert != SMS\n  tg ={tg!r}\n  sms={sms!r}"
+
+
+def kurzform_als_sms(tg: str) -> str:
+    """Trip-Telegram-Kurzform (#3706 A1) als SMS-Form: prueft Mehrzeiligkeit
+    (ein Token je Zeile, keine Doppel-Leerzeile) und liefert den normalisierten
+    Text, gegen den die bestehenden SMS-Inhaltsaussagen in voller Staerke gelten."""
+    assert "\n" in tg, f"Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: {tg!r}"
+    assert "\n\n\n" not in tg, f"nie zwei Leerzeilen hintereinander: {tg!r}"
+    return normalisiere(tg)

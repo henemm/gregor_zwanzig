@@ -13,12 +13,19 @@ RED: ``plan_telegram`` liefert in der Kurzform heute den einzeiligen SMS-Text.
 """
 from __future__ import annotations
 
+import pytest
+
 from app.ampel import resolve_ampel
 from output.renderers.alert.model import AlertMessage
 from services.alert_channel_texts import TEST_PREFIX, plan_telegram, render_channel_texts
 from services.notification_service import _AMTL_HINWEIS_SMS_SUFFIX
 from tests.helpers.alarm_fixture import TZ, _gust, nachricht
 from tests.helpers.kurzform_zeilen import bloecke, pruefe_paritaet_mehrzeilig, zeilen
+
+pytestmark = pytest.mark.xfail(
+    strict=True,
+    reason="#3759: Scheibe B (Aenderungs-/Radar-Alarm) noch nicht geliefert (Spec feat_3706, Lieferschnitt)",
+)
 
 HINWEIS = "+ amtl. Warnung s. E-Mail/Telegram"
 

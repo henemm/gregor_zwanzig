@@ -39,10 +39,12 @@ def _fuse(tokens: list[Token]) -> list[str]:
     return parts
 
 
-def _draw(stage: str, tokens: list[Token]) -> str:
+def _draw(stage: str, tokens: list[Token], trenner: str = " ") -> str:
     # #3174: Kopf ohne Doppelpunkt (``E3 N12 ...``), wie die Orte-SMS (#3172);
     # ohne Token steht nur das Praefix, ohne Leerzeichen am Ende.
-    return " ".join([stage, *_fuse(tokens)])
+    # #3706: ``trenner`` "\n" = Telegram-Kurzform (ein Token je Zeile, Kopf
+    # eine Zeile); gleiche Laenge wie " ", daher gleiche Kuerzung.
+    return trenner.join([stage, *_fuse(tokens)])
 
 
 def _drop_last_list_row(tokens: list[Token]) -> bool:
@@ -93,16 +95,19 @@ def _truncate(tokens: list[Token], stage: str, mx: int) -> tuple[list[Token], bo
     return tokens, truncated
 
 
-def render_line(line: TokenLine, max_length: int) -> str:
-    """Render with §6 truncation if needed. Mutates frozen DTO via setattr."""
+def render_line(line: TokenLine, max_length: int, trenner: str = " ") -> str:
+    """Render with §6 truncation if needed. Mutates frozen DTO via setattr.
+
+    #3706: gekuerzt wird immer an der SMS-Form (Trenner " "); ``trenner``
+    bestimmt nur die Ausgabe (``"\n"`` = Telegram-Kurzform)."""
     tokens = list(line.tokens)
     full = _draw(line.stage_name, tokens)
     object.__setattr__(line, "full_length", len(full))
     if len(full) <= max_length:
-        return full
+        return _draw(line.stage_name, tokens, trenner)
     truncated_tokens, was = _truncate(tokens, line.stage_name, max_length)
     object.__setattr__(line, "truncated", was)
-    return _draw(line.stage_name, truncated_tokens)
+    return _draw(line.stage_name, truncated_tokens, trenner)
 
 
 def render_line_with_survivors(line: TokenLine, max_length: int) -> tuple[str, set[str]]:

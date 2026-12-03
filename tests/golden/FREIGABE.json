@@ -1726,10 +1726,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_evening_kurzform.telegram.txt": {
-   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "4d89a9d97ce4afcea1997deb4a97e19fb4fee0411c7360373ee065c7772dfdf5",
+   "art": "fachlich",
+   "datum": "2026-12-03",
+   "beleg": "#3706",
+   "notiz": "PO-Abnahme 2026-12-03: Telegram-Kurzform ein Wertepaar je Zeile (Vorher/Nachher im Chat, approved)"
   },
   "trip_briefing_aufbau/versand_evening_langform.email_html.html": {
    "sha256": "b7fc6b400af597a1ea21cad2f1a7b1e847784d2c9764d62eff372cf9b09c5609",
@@ -1828,10 +1829,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_morning_kurzform.telegram.txt": {
-   "sha256": "6dd4f84a71ca09637315d104c9944367c4704ba8ab156857469a6b5426bd69f2",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "1b36c16e9f5abee31ae39a47830047f42702437d1b881fcad2cd4a137ccc2152",
+   "art": "fachlich",
+   "datum": "2026-12-03",
+   "beleg": "#3706",
+   "notiz": "PO-Abnahme 2026-12-03: Telegram-Kurzform ein Wertepaar je Zeile (Vorher/Nachher im Chat, approved)"
   },
   "trip_briefing_aufbau/versand_morning_langform.email_html.html": {
    "sha256": "8aa2086b8d23a64e4d7603104140984e8c661ae4df28a9fc3b15cea1e844e9e7",

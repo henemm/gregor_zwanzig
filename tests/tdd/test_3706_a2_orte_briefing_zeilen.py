@@ -13,11 +13,18 @@ from __future__ import annotations
 
 import re
 
+import pytest
+
 from services import compare_briefing_aufbau as aufbau
 from services import placements_beispiel as pb
 from tests.helpers.kurzform_zeilen import bloecke, pruefe_paritaet_mehrzeilig, zeilen
 from tests.tdd.test_3172_orte_sms_token_zeile import (
     AC1_AUSWAHL, _beispiel_orte, _kontext, _ortsteile, _vergleich, _viele_orte,
+)
+
+pytestmark = pytest.mark.xfail(
+    strict=True,
+    reason="#3758: Scheibe A2 (Orte-Briefing) noch nicht geliefert (Spec feat_3706, Lieferschnitt)",
 )
 
 KURZ = {"telegram_style": "kurzform"}

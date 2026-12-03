@@ -17,6 +17,8 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
+import pytest
+
 import output.channels.telegram as tg_module
 from output.renderers.alert.official_alerts import render_official_alert_sms_with_allclears
 from services.alert_channel_texts import official_telegram_text
@@ -28,6 +30,11 @@ from tests.helpers.nutzer_tier import nutzer_mit_tier
 from tests.helpers.sms_empfaenger import mit_profil_kanaele
 from tests.tdd.test_telegram_kurzstil_trip_alert import (
     _make_trip, _settings, _SMSStub, _TelegramStub,
+)
+
+pytestmark = pytest.mark.xfail(
+    strict=True,
+    reason="#3760: Scheibe C (amtliche Warnung/Entwarnung) noch nicht geliefert (Spec feat_3706, Lieferschnitt)",
 )
 
 ENTWARNUNG = ["+TS:M>- Seg 1", "HT:M>0 Route"]

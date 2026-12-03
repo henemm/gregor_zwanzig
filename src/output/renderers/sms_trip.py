@@ -38,8 +38,8 @@ from output.renderers.day_window import (
     hiking_field_min_max_ts,
     night_temp_min_c, night_wind_chill_min_c,
 )
-from output.renderers.sms import render_sms
 from output.tokens.builder import KM_RANGE_RE, build_token_line
+from output.tokens.render import render_line
 from output.tokens.dto import (
     DailyForecast, HourlyValue, MetricSpec, NormalizedForecast,
 )
@@ -604,6 +604,7 @@ class SMSTripFormatter:
         day_window_end_hour: int = DAY_WINDOW_END_HOUR,
         sms_alert_min_level: Optional[int] = None,
         ampel: dict,
+        trenner: str = " ",
     ) -> str:
         """Generate v2.0 SMS via TokenLine pipeline.
 
@@ -633,6 +634,9 @@ class SMSTripFormatter:
                 eine Trip-Einstellung, z.B. Vorschau/direkter Testaufruf)
                 faellt auf den Startwert 'gering' (Stufe 2) zurueck --
                 NICHT auf das aeltere ``MIN_SMS_LEVEL`` (Stufe 3).
+            trenner: Issue #3706 — ``" "`` = SMS (Default, byte-gleich),
+                ``"\n"`` = Telegram-Kurzform (ein Token je Zeile, Kopf eine
+                Zeile). Gekuerzt wird in beiden Faellen an der SMS-Form.
 
         Returns:
             v2.0 wire-format string, ≤ max_length chars.
@@ -751,7 +755,8 @@ class SMSTripFormatter:
             stage_name=_sms_stage_prefix(stage_name or "Etappe"),
             ampel=ampel,
         )
-        return render_sms(token_line, max_length=max_length)
+        # render_sms() delegiert nur an render_line(); #3706 braucht den Trenner.
+        return render_line(token_line, max_length, trenner)
 
     def format_alert_sms(
         self,

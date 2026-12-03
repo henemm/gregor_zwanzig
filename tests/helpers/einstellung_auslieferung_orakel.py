@@ -445,8 +445,10 @@ def _kanal_texte(mitschrift, kanal: str) -> tuple[list[str], Optional[str]]:
         bodies = [s["body"] for s in mitschrift.sendungen("telegram") if s["parse_mode"] == "HTML"]
         return bodies, None
     if kanal == "telegram_kurzform":
+        # #3706: Trip-Kurzform ist mehrzeilig; Inhalt == SMS nach Normalisierung.
+        from tests.helpers.kurzform_zeilen import kurzform_als_sms
         s = [x for x in mitschrift.sendungen("telegram") if x["parse_mode"] is None]
-        return [], (s[0]["body"] if s else None)
+        return [], (kurzform_als_sms(s[0]["body"]) if s else None)
     if kanal == "sms":
         s = mitschrift.sendungen("sms")
         return [], (s[0]["body"] if s else None)

@@ -90,3 +90,29 @@ def test_ac13_ueberlast_gleiche_kuerzung_in_sms_und_telegram(monkeypatch):
     assert "SU2" not in sms and "!TS:H@11" in sms, f"Vorbedingung Kuerzung: {sms}"
     pruefe_paritaet_mehrzeilig(tg, sms)
     assert "SU2" not in zeilen(tg) and "!TS:H@11" in zeilen(tg), tg
+
+
+def test_ac9_token_mit_innerem_leerzeichen_bleibt_eine_zeile():
+    """AC-9 (Adversary F001): ein Token mit innerem Leerzeichen (Zeitfenster
+    ``@Do15 13-18``) bleibt in der Kurzform unzerteilt genau EINE Zeile.
+
+    Direkt am gemeinsamen Zeichner ``render_line`` mit realen Token-Objekten:
+    derselbe Aufruf liefert mit Trenner " " die SMS, mit "\\n" die Kurzform."""
+    from output.tokens.dto import Token, TokenLine
+    from output.tokens.render import render_line
+
+    def _linie() -> TokenLine:
+        return TokenLine(stage_name="Col de Lar km0-11", report_type="morning", tokens=(
+            Token("N", "8", "forecast", 10, list_position=0),
+            Token("G", "45->72@Do15 13-18", "forecast", 20, list_position=1),
+            Token("TS:", "H@Do15 14-17", "official_alert", 90),
+            Token("R", "2@14", "forecast", 30, list_position=2),
+        ))
+
+    sms = render_line(_linie(), 160)
+    tg = render_line(_linie(), 160, trenner="\n")
+    assert sms == "Col de Lar km0-11 N8 G45->72@Do15 13-18 !TS:H@Do15 14-17 R2@14", sms
+    pruefe_paritaet_mehrzeilig(tg, sms)
+    assert tg.split("\n") == [
+        "Col de Lar km0-11", "N8", "G45->72@Do15 13-18", "!TS:H@Do15 14-17", "R2@14",
+    ], tg

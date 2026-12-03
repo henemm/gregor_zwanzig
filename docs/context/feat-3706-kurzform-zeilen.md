@@ -174,3 +174,38 @@ feat_3172_orte_sms_token_zeile.md (AC-7 zeichengleich). Neue Spec löst diese By
 1. Trip-Briefing-SMS: wirklich genau ein Kopf (eine Etappe)? (format_sms bekommt einen stage_name)
 2. Wer liest `report.sms_text` noch (Vorschau `preview_service.py:281`)?
 3. Exakte Liste der Byte-Gleichheits-Tests per grep vor Scheibe A.
+
+## Stand Übergabe 2026-12-03 (Phase 6, vor Adversary)
+
+- Lieferschnitt: #3706 = A0 (Staging-Werkzeug-Normalisierung) + A1 (Trip-Briefing). A2/B/C → Folge-Issues
+  #3758/#3759/#3760 (in Auftragsliste). Grund: Scope-Guard 250 LoC je uncommitteter Lieferung; Anheben per
+  `loc_limit_override` wurde vom Auto-Modus-Klassifizierer abgelehnt — nicht erneut versuchen.
+- Implementiert (UNCOMMITTET im Worktree, Commit von src/ braucht Adversary VERIFIED): render.py (Trenner),
+  sms_trip.py, trip_report.py + models.py (`telegram_kurzform_text`), notification_service.py (Trip-Kurzform-Versand),
+  `.claude/tools/staging_kanal_pruefen.py`, Doku telegram_format.md 1.21 + sms_format.md 2.56, umgestellte Bestandstests,
+  RED-Tests A2/B/C als `xfail(strict=True)` mit Issue-Verweis, Spec-Lieferschnitt-Notiz (Spec geändert → PO-Briefing
+  neu erzeugen + set-briefing vor Freigabe-/Phase-Gates).
+- GREEN: 173 passed (`docs/artifacts/feat-3706-kurzform-zeilen/test-green-output.txt`), auto-green done.
+- `qa_gate.py --run` scheitert: kein `qa_gate.test_command` in der Config (Framework-Config, nicht ohne override ändern) —
+  Testlauf-Nachweis stattdessen über benannte pytest-Läufe.
+- Golden-Freigabe `fachlich` offen (PO-Halt): `tests/golden/trip_briefing_aufbau/versand_{morning,evening}_kurzform.telegram.txt`
+  geändert; `tests/test_golden_freigabe.py` rot bis Vermerk in `tests/golden/FREIGABE.json`. Vorschauseite vorher/nachher
+  (git show HEAD:<datei> vs. Worktree) dem PO vorlegen, nach seinem Ja vermerken (Beleg #3706).
+- Nächste Schritte: Phase 6b Adversary (nur A0/A1-ACs prüfen: AC-1, 6, 7, 8 Etappenkopf, 12, 13, 14, 15, 16;
+  übrige laut Lieferschnitt in Folge-Issues), dann Golden-Vorschau an PO, dann /60-validate, /70-deploy.
+
+## Stand Übergabe 2 (2026-12-03, Phase 6b, vor neuem Adversary-Dialog)
+
+- PO hat `approved` getippt: Lieferschnitt A0+A1 freigegeben (Issue-Kommentar #3706); Spec auf A0+A1-ACs eingeengt
+  (AC-1,6,7,8,9,12,13,14,15,16; Rest als Tabelle „Folge-Scheiben“ → #3758/#3759/#3760). Briefing neu, registriert.
+- Golden-Freigabe `fachlich` vermerkt (FREIGABE.json, Beleg #3706); `tests/test_golden_freigabe.py` grün.
+- GREEN auto-freigegeben; `test-run-output.txt` = 177 passed, 11 xfailed (strict, A2/B/C).
+- Runde-1-Adversary (alter Spec-Stand) war VERIFIED inhaltlich, scheiterte aber am Gate (offene Nicht-Liefer-ACs);
+  Protokoll-Kopie im Scratchpad. qa_gate hat dabei evtl. ein BROKEN persistiert (zählt für den 2×BROKEN-Breaker).
+- F001 (AC-9 am Trip-Pfad): strukturell leer — auf dem Trip-Briefing-Pfad entsteht kein Token mit innerem
+  Leerzeichen (nur Etappenkopf, AC-8-Test fängt Split-Mutation). `G45->72@Do15 13-18` ist ein Alarm-Token (#3759).
+  Adversary soll AC-9 so bewerten (Code-Beleg render.py `_draw` join je Token + Probe), kein Produkt-Eingriff.
+- `adversary-dialog.md` ist frisch gescaffoldet (13 offene Punkte) → implementation-validator neu starten, dann
+  add-artifact + stamp + `qa_gate.py docs/artifacts/feat-3706-kurzform-zeilen/test-run-output.txt --checklist …
+  --infra --no-visual "Backend-Renderer ohne UI"` (Datei-Modus; kein qa_gate.test_command im Projekt), dann
+  phase7_validate, Commit, /60-validate, /70-deploy.
