@@ -1,0 +1,482 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.6.0
+rootdir: /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/humble-baking-token
+configfile: pyproject.toml
+plugins: socket-0.8.0, xdist-3.8.0, timeout-2.4.0, anyio-4.14.2
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+collected 17 items
+
+tests/tdd/test_3706_a0_staging_kurzform_normalisiert.py FF               [ 11%]
+tests/tdd/test_3706_a1_trip_briefing_zeilen.py FFFF                      [ 35%]
+tests/tdd/test_3706_a2_orte_briefing_zeilen.py FFF                       [ 52%]
+tests/tdd/test_3706_b_alarm_zeilen.py FFFFF                              [ 82%]
+tests/tdd/test_3706_c_amtlich_zeilen.py FFF                              [100%]
+
+=================================== FAILURES ===================================
+__________ test_ac16_trip_kurzform_kommt_einzeilig_beim_validator_an ___________
+
+staging = <tests.tdd.test_3573_staging_kanal_pruefen._Staging3573 object at 0x10eb84350>
+
+    def test_ac16_trip_kurzform_kommt_einzeilig_beim_validator_an(staging):
+        staging.telegram_bubbles = [TRIP_MEHRZEILIG]
+        runner = _Runner(0)
+        assert _t3573._lauf(staging, runner, stil="kurzform") == 0
+>       assert runner.aufrufe[0]["text"] == (
+            "S3-4 Seg 3-4, Ziel: G45->72@Do15 13-18 R4->12.5@Mi16 Rest6@Fr20 [u-kanal-1]"
+        ), runner.aufrufe[0]["text"]
+E       AssertionError: S3-4 Seg 3-4, Ziel:
+E         G45->72@Do15 13-18
+E         R4->12.5@Mi16
+E         
+E         Rest6@Fr20 [u-kanal-1]
+E       assert 'S3-4 Seg 3-4...0 [u-kanal-1]' == 'S3-4 Seg 3-4...0 [u-kanal-1]'
+E         
+E         - S3-4 Seg 3-4, Ziel: G45->72@Do15 13-18 R4->12.5@Mi16 Rest6@Fr20 [u-kanal-1]
+E         + S3-4 Seg 3-4, Ziel:
+E         + G45->72@Do15 13-18
+E         + R4->12.5@Mi16
+E         + 
+E         + Rest6@Fr20 [u-kanal-1]
+
+tests/tdd/test_3706_a0_staging_kurzform_normalisiert.py:28: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Wegwerf-Nutzer u-kanal-1 angelegt
+PASS telegram (de, kurzform): Validator Exit 0
+Wegwerf-Nutzer geloescht: u-kanal-1
+__________ test_ac16_orte_kurzform_kommt_einzeilig_beim_validator_an ___________
+
+tmp_path = PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-7766/test_ac16_orte_kurzform_kommt_0')
+
+    def test_ac16_orte_kurzform_kommt_einzeilig_beim_validator_an(tmp_path):
+        w = _werkzeug()
+        seit = datetime.now(timezone.utc)
+        eintraege = [{"zeit": (seit + timedelta(seconds=1)).isoformat(), "kanal": "telegram",
+                      "user_id": "u", "text": "O1\nD15\nW-\n\nO2\nD14\nW-"}]
+        konfig = tmp_path / "konfig.json"
+        konfig.write_text("{}", encoding="utf-8")
+        runner = _Runner(0)
+        code = w._pruefe_telegram(eintraege, "u", seit, ordner=tmp_path, konfig_pfad=str(konfig),
+                                  validator_runner=runner, lang="de", stil="kurzform",
+                                  kind="vergleich")
+        assert code == 0
+        assert "--kontext" in runner.aufrufe[0]["argv"]
+>       assert runner.aufrufe[0]["text"] == "O1 D15 W- O2 D14 W-", runner.aufrufe[0]["text"]
+E       AssertionError: O1
+E         D15
+E         W-
+E         
+E         O2
+E         D14
+E         W-
+E       assert 'O1\nD15\nW-\n\nO2\nD14\nW-' == 'O1 D15 W- O2 D14 W-'
+E         
+E         - O1 D15 W- O2 D14 W-
+E         + O1
+E         + D15
+E         + W-
+E         + 
+E         + O2
+E         + D14
+E         + W-
+
+tests/tdd/test_3706_a0_staging_kurzform_normalisiert.py:46: AssertionError
+----------------------------- Captured stdout call -----------------------------
+PASS telegram (de, kurzform): Validator Exit 0
+_________ test_ac1_ac7_ein_token_je_zeile_und_normalisiert_gleich_sms __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ebcd8e0>
+
+    def test_ac1_ac7_ein_token_je_zeile_und_normalisiert_gleich_sms(monkeypatch):
+        tg, sms = _versand(monkeypatch)
+>       pruefe_paritaet_mehrzeilig(tg, sms)
+
+tests/tdd/test_3706_a1_trip_briefing_zeilen.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tg = 'Kurzstil-T N15 D15/19 TF? FN12 FD12/16 W? G? R? TH:? TH+:- CT? SU2'
+sms = 'Kurzstil-T N15 D15/19 TF? FN12 FD12/16 W? G? R? TH:? TH+:- CT? SU2'
+
+    def pruefe_paritaet_mehrzeilig(tg: str, sms: str) -> None:
+        """Telegram ist mehrzeilig UND normalisiert Zeichen fuer Zeichen die SMS."""
+        assert "\n" not in sms, f"SMS bleibt einzeilig: {sms!r}"
+>       assert "\n" in tg, f"Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: {tg!r}"
+               ^^^^^^^^^^
+E       AssertionError: Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: 'Kurzstil-T N15 D15/19 TF? FN12 FD12/16 W? G? R? TH:? TH+:- CT? SU2'
+
+tests/helpers/kurzform_zeilen.py:30: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+________________ test_ac8_etappenkopf_mit_km_bleibt_eine_zeile _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ebcdf70>
+
+    def test_ac8_etappenkopf_mit_km_bleibt_eine_zeile(monkeypatch):
+        tg, sms = _versand(monkeypatch, name="Col de Lar km0-11")
+        assert sms.startswith("Col de Lar km0-11 "), sms
+>       pruefe_paritaet_mehrzeilig(tg, sms)
+
+tests/tdd/test_3706_a1_trip_briefing_zeilen.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tg = 'Col de Lar km0-11 N15 D15/19 TF? FN12 FD12/16 W? G? R? TH:? TH+:- CT? SU2'
+sms = 'Col de Lar km0-11 N15 D15/19 TF? FN12 FD12/16 W? G? R? TH:? TH+:- CT? SU2'
+
+    def pruefe_paritaet_mehrzeilig(tg: str, sms: str) -> None:
+        """Telegram ist mehrzeilig UND normalisiert Zeichen fuer Zeichen die SMS."""
+        assert "\n" not in sms, f"SMS bleibt einzeilig: {sms!r}"
+>       assert "\n" in tg, f"Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: {tg!r}"
+               ^^^^^^^^^^
+E       AssertionError: Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: 'Col de Lar km0-11 N15 D15/19 TF? FN12 FD12/16 W? G? R? TH:? TH+:- CT? SU2'
+
+tests/helpers/kurzform_zeilen.py:30: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+____________ test_ac12_deutsch_und_englisch_gleiche_zeilenstruktur _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1088635c0>
+
+    def test_ac12_deutsch_und_englisch_gleiche_zeilenstruktur(monkeypatch):
+        tg_de, _ = _versand(monkeypatch, lang="de")
+        tg_en, _ = _versand(monkeypatch, lang="en")
+>       assert len(zeilen(tg_de)) > 1, tg_de
+E       AssertionError: Kurzstil-T N15 D15/19 TF? FN12 FD12/16 W? G? R? TH:? TH+:- CT? SU2
+E       assert 1 > 1
+E        +  where 1 = len(['Kurzstil-T N15 D15/19 TF? FN12 FD12/16 W? G? R? TH:? TH+:- CT? SU2'])
+E        +    where ['Kurzstil-T N15 D15/19 TF? FN12 FD12/16 W? G? R? TH:? TH+:- CT? SU2'] = zeilen('Kurzstil-T N15 D15/19 TF? FN12 FD12/16 W? G? R? TH:? TH+:- CT? SU2')
+
+tests/tdd/test_3706_a1_trip_briefing_zeilen.py:83: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+___________ test_ac13_ueberlast_gleiche_kuerzung_in_sms_und_telegram ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108863770>
+
+    def test_ac13_ueberlast_gleiche_kuerzung_in_sms_und_telegram(monkeypatch):
+        tg, sms = _versand(monkeypatch, name="Col de Lar km1000-1150", ueberlast=True)
+        assert len(sms) <= 160, (len(sms), sms)
+        assert "SU2" not in sms and "!TS:H@11" in sms, f"Vorbedingung Kuerzung: {sms}"
+>       pruefe_paritaet_mehrzeilig(tg, sms)
+
+tests/tdd/test_3706_a1_trip_briefing_zeilen.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tg = 'Col de Lar km1000-1150 N15 D15/19 TF? FN12 FD12/16 W? G? R? TH:? TH+:- CT? !TS:H@11 FO:H@14 RA:H@12 WG:H@13 SN:H@14 AW:H@11 IC:H@15 HT:H@11 CD:H@12 FR:H@13 AB'
+sms = 'Col de Lar km1000-1150 N15 D15/19 TF? FN12 FD12/16 W? G? R? TH:? TH+:- CT? !TS:H@11 FO:H@14 RA:H@12 WG:H@13 SN:H@14 AW:H@11 IC:H@15 HT:H@11 CD:H@12 FR:H@13 AB'
+
+    def pruefe_paritaet_mehrzeilig(tg: str, sms: str) -> None:
+        """Telegram ist mehrzeilig UND normalisiert Zeichen fuer Zeichen die SMS."""
+        assert "\n" not in sms, f"SMS bleibt einzeilig: {sms!r}"
+>       assert "\n" in tg, f"Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: {tg!r}"
+               ^^^^^^^^^^
+E       AssertionError: Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: 'Col de Lar km1000-1150 N15 D15/19 TF? FN12 FD12/16 W? G? R? TH:? TH+:- CT? !TS:H@11 FO:H@14 RA:H@12 WG:H@13 SN:H@14 AW:H@11 IC:H@15 HT:H@11 CD:H@12 FR:H@13 AB'
+
+tests/helpers/kurzform_zeilen.py:30: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+__________ test_ac2_ac10_je_ort_ein_block_und_normalisiert_gleich_sms __________
+
+    def test_ac2_ac10_je_ort_ein_block_und_normalisiert_gleich_sms():
+        sms, tg = _texte(_kontext(pb.orte_ergebnis(_beispiel_orte(3)), KURZ))
+>       pruefe_paritaet_mehrzeilig(tg, sms)
+
+tests/tdd/test_3706_a2_orte_briefing_zeilen.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tg = 'O1 D15/19 W30@10(43@16) R1.0@15(1.3@16) PR70%@13 O2 D16/20 W31@10(44@16) R1.0@15(1.3@16) PR70%@13 O3 D17/21 W32@10(45@16) R1.0@15(1.3@16) PR70%@13'
+sms = 'O1 D15/19 W30@10(43@16) R1.0@15(1.3@16) PR70%@13 O2 D16/20 W31@10(44@16) R1.0@15(1.3@16) PR70%@13 O3 D17/21 W32@10(45@16) R1.0@15(1.3@16) PR70%@13'
+
+    def pruefe_paritaet_mehrzeilig(tg: str, sms: str) -> None:
+        """Telegram ist mehrzeilig UND normalisiert Zeichen fuer Zeichen die SMS."""
+        assert "\n" not in sms, f"SMS bleibt einzeilig: {sms!r}"
+>       assert "\n" in tg, f"Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: {tg!r}"
+               ^^^^^^^^^^
+E       AssertionError: Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: 'O1 D15/19 W30@10(43@16) R1.0@15(1.3@16) PR70%@13 O2 D16/20 W31@10(44@16) R1.0@15(1.3@16) PR70%@13 O3 D17/21 W32@10(45@16) R1.0@15(1.3@16) PR70%@13'
+
+tests/helpers/kurzform_zeilen.py:30: AssertionError
+_____________ test_ac13_ueberlauf_plus_k_orte_und_x_je_eine_zeile ______________
+
+    def test_ac13_ueberlauf_plus_k_orte_und_x_je_eine_zeile():
+        orte = _viele_orte(16, warnung_bei=15, ausfall_bei=2)
+        sms, tg = _texte(_kontext(_vergleich(orte), {"active_metrics": AC1_AUSWAHL, **KURZ}))
+        assert re.search(r" \+\d+ Orte X\?$", sms), f"Vorbedingung Ueberlauf: {sms}"
+>       pruefe_paritaet_mehrzeilig(tg, sms)
+
+tests/tdd/test_3706_a2_orte_briefing_zeilen.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tg = 'O1 D15/15 O2 D15/15 O3 D15/15 O4 D15/15 O5 D15/15 O6 D15/15 O7 D15/15 O8 D15/15 O9 D15/15 O10 D15/15 O11 D15/15 O12 D15/15 O16 D15/15 !TS:H@14 +3 Orte X?'
+sms = 'O1 D15/15 O2 D15/15 O3 D15/15 O4 D15/15 O5 D15/15 O6 D15/15 O7 D15/15 O8 D15/15 O9 D15/15 O10 D15/15 O11 D15/15 O12 D15/15 O16 D15/15 !TS:H@14 +3 Orte X?'
+
+    def pruefe_paritaet_mehrzeilig(tg: str, sms: str) -> None:
+        """Telegram ist mehrzeilig UND normalisiert Zeichen fuer Zeichen die SMS."""
+        assert "\n" not in sms, f"SMS bleibt einzeilig: {sms!r}"
+>       assert "\n" in tg, f"Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: {tg!r}"
+               ^^^^^^^^^^
+E       AssertionError: Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: 'O1 D15/15 O2 D15/15 O3 D15/15 O4 D15/15 O5 D15/15 O6 D15/15 O7 D15/15 O8 D15/15 O9 D15/15 O10 D15/15 O11 D15/15 O12 D15/15 O16 D15/15 !TS:H@14 +3 Orte X?'
+
+tests/helpers/kurzform_zeilen.py:30: AssertionError
+________________ test_ac12_deutsch_und_englisch_gleiche_bloecke ________________
+
+    def test_ac12_deutsch_und_englisch_gleiche_bloecke():
+        kontext = _kontext(pb.orte_ergebnis(_beispiel_orte(3)), KURZ)
+        _, tg_de = _texte(kontext, "de")
+        _, tg_en = _texte(kontext, "en")
+>       assert len(bloecke(tg_de)) == 3, tg_de
+E       AssertionError: O1 D15/19 W30@10(43@16) R1.0@15(1.3@16) PR70%@13 O2 D16/20 W31@10(44@16) R1.0@15(1.3@16) PR70%@13 O3 D17/21 W32@10(45@16) R1.0@15(1.3@16) PR70%@13
+E       assert 1 == 3
+E        +  where 1 = len([['O1 D15/19 W30@10(43@16) R1.0@15(1.3@16) PR70%@13 O2 D16/20 W31@10(44@16) R1.0@15(1.3@16) PR70%@13 O3 D17/21 W32@10(45@16) R1.0@15(1.3@16) PR70%@13']])
+E        +    where [['O1 D15/19 W30@10(43@16) R1.0@15(1.3@16) PR70%@13 O2 D16/20 W31@10(44@16) R1.0@15(1.3@16) PR70%@13 O3 D17/21 W32@10(45@16) R1.0@15(1.3@16) PR70%@13']] = bloecke('O1 D15/19 W30@10(43@16) R1.0@15(1.3@16) PR70%@13 O2 D16/20 W31@10(44@16) R1.0@15(1.3@16) PR70%@13 O3 D17/21 W32@10(45@16) R1.0@15(1.3@16) PR70%@13')
+
+tests/tdd/test_3706_a2_orte_briefing_zeilen.py:55: AssertionError
+_____ test_ac3_ac8_ac9_ac11_trip_alarm_test_praefix_kopf_und_token_zeilen ______
+
+    def test_ac3_ac8_ac9_ac11_trip_alarm_test_praefix_kopf_und_token_zeilen():
+        tg, sms = _texte(nachricht("abweichung_mehrfach", "de"), prefix=TEST_PREFIX)
+>       pruefe_paritaet_mehrzeilig(tg, sms)
+
+tests/tdd/test_3706_b_alarm_zeilen.py:36: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tg = '[TEST] S3-4 Seg 3-4, Ziel: G45->72@Do15 13-18 TH:L->H+HL@17 R4->12.5@Mi16 Rest6@Fr20 FZ2400->1850@Sa09 T12->10@Mo12 R11:30 2,5 h früher'
+sms = '[TEST] S3-4 Seg 3-4, Ziel: G45->72@Do15 13-18 TH:L->H+HL@17 R4->12.5@Mi16 Rest6@Fr20 FZ2400->1850@Sa09 T12->10@Mo12 R11:30 2,5 h früher'
+
+    def pruefe_paritaet_mehrzeilig(tg: str, sms: str) -> None:
+        """Telegram ist mehrzeilig UND normalisiert Zeichen fuer Zeichen die SMS."""
+        assert "\n" not in sms, f"SMS bleibt einzeilig: {sms!r}"
+>       assert "\n" in tg, f"Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: {tg!r}"
+               ^^^^^^^^^^
+E       AssertionError: Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: '[TEST] S3-4 Seg 3-4, Ziel: G45->72@Do15 13-18 TH:L->H+HL@17 R4->12.5@Mi16 Rest6@Fr20 FZ2400->1850@Sa09 T12->10@Mo12 R11:30 2,5 h früher'
+
+tests/helpers/kurzform_zeilen.py:30: AssertionError
+_______________ test_ac11_amtlicher_hinweis_ist_eine_ganze_zeile _______________
+
+    def test_ac11_amtlicher_hinweis_ist_eine_ganze_zeile():
+        tg, sms = _texte(nachricht("abweichung_mehrfach", "de"), sms_suffix=_AMTL_HINWEIS_SMS_SUFFIX)
+        assert sms.endswith(" " + HINWEIS), sms
+>       pruefe_paritaet_mehrzeilig(tg, sms)
+
+tests/tdd/test_3706_b_alarm_zeilen.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tg = 'S3-4 Seg 3-4, Ziel: G45->72@Do15 13-18 TH:L->H+HL@17 R4->12.5@Mi16 Rest6@Fr20 FZ2400->1850@Sa09 +2 + amtl. Warnung s. E-Mail/Telegram'
+sms = 'S3-4 Seg 3-4, Ziel: G45->72@Do15 13-18 TH:L->H+HL@17 R4->12.5@Mi16 Rest6@Fr20 FZ2400->1850@Sa09 +2 + amtl. Warnung s. E-Mail/Telegram'
+
+    def pruefe_paritaet_mehrzeilig(tg: str, sms: str) -> None:
+        """Telegram ist mehrzeilig UND normalisiert Zeichen fuer Zeichen die SMS."""
+        assert "\n" not in sms, f"SMS bleibt einzeilig: {sms!r}"
+>       assert "\n" in tg, f"Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: {tg!r}"
+               ^^^^^^^^^^
+E       AssertionError: Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: 'S3-4 Seg 3-4, Ziel: G45->72@Do15 13-18 TH:L->H+HL@17 R4->12.5@Mi16 Rest6@Fr20 FZ2400->1850@Sa09 +2 + amtl. Warnung s. E-Mail/Telegram'
+
+tests/helpers/kurzform_zeilen.py:30: AssertionError
+_____________ test_ac8_buendelkopf_mehrerer_orte_bleibt_eine_zeile _____________
+
+    def test_ac8_buendelkopf_mehrerer_orte_bleibt_eine_zeile():
+        evs = (_gust(location_label="Alpe Nord", segment_id=None, stage_number=None),
+               _gust(location_label="Joch Mitte", segment_id=None, stage_number=None,
+                     metric_id="precipitation", value_from=1.0, value_to=90.0))
+        msg = AlertMessage(trip_short="Alpe Nord, Joch Mitte", stand_at="06:00", events=evs,
+                           ampel=resolve_ampel(None))
+        tg, sms = _texte(msg)
+>       pruefe_paritaet_mehrzeilig(tg, sms)
+
+tests/tdd/test_3706_b_alarm_zeilen.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tg = 'Alpe Nord, Joch Mitte: R1->90@Do15 13-18 G45->72@Do15 13-18'
+sms = 'Alpe Nord, Joch Mitte: R1->90@Do15 13-18 G45->72@Do15 13-18'
+
+    def pruefe_paritaet_mehrzeilig(tg: str, sms: str) -> None:
+        """Telegram ist mehrzeilig UND normalisiert Zeichen fuer Zeichen die SMS."""
+        assert "\n" not in sms, f"SMS bleibt einzeilig: {sms!r}"
+>       assert "\n" in tg, f"Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: {tg!r}"
+               ^^^^^^^^^^
+E       AssertionError: Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: 'Alpe Nord, Joch Mitte: R1->90@Do15 13-18 G45->72@Do15 13-18'
+
+tests/helpers/kurzform_zeilen.py:30: AssertionError
+_____________ test_ac4_ac10_orte_aenderungsalarm_je_ort_ein_block ______________
+
+    def test_ac4_ac10_orte_aenderungsalarm_je_ort_ein_block():
+        evs = (_gust(location_label="Alpe Nord", segment_id=None, stage_number=None),
+               _gust(location_label="Joch Mitte", segment_id=None, stage_number=None,
+                     metric_id="precipitation", value_from=1.0, value_to=90.0))
+        msg = AlertMessage(trip_short="Alpe Nord, Joch Mitte", stand_at="06:00", events=evs,
+                           ampel=resolve_ampel(None))
+        tg, sms = _texte(msg, location_positions={"Alpe Nord": 1, "Joch Mitte": 3})
+        assert sms == "3:+R90@Do15 13-18 1:+G72@Do15 13-18", sms
+>       pruefe_paritaet_mehrzeilig(tg, sms)
+
+tests/tdd/test_3706_b_alarm_zeilen.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tg = '3:+R90@Do15 13-18 1:+G72@Do15 13-18'
+sms = '3:+R90@Do15 13-18 1:+G72@Do15 13-18'
+
+    def pruefe_paritaet_mehrzeilig(tg: str, sms: str) -> None:
+        """Telegram ist mehrzeilig UND normalisiert Zeichen fuer Zeichen die SMS."""
+        assert "\n" not in sms, f"SMS bleibt einzeilig: {sms!r}"
+>       assert "\n" in tg, f"Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: {tg!r}"
+               ^^^^^^^^^^
+E       AssertionError: Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: '3:+R90@Do15 13-18 1:+G72@Do15 13-18'
+
+tests/helpers/kurzform_zeilen.py:30: AssertionError
+__________ test_ac4_ac10_ac12_orte_radar_je_ort_ein_block_sprachfest ___________
+
+    def test_ac4_ac10_ac12_orte_radar_je_ort_ein_block_sprachfest():
+        pos = {"Innsbruck": 1, "Lienz": 3}
+        tg, sms = _texte(nachricht("regen_buendel", "de"), location_positions=pos)
+        tg_en, _ = _texte(nachricht("regen_buendel", "en"), lang="en", location_positions=pos)
+>       pruefe_paritaet_mehrzeilig(tg, sms)
+
+tests/tdd/test_3706_b_alarm_zeilen.py:78: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tg = '1:R2.5@6:25@7:40 3:TH now >@8:10 R2.5'
+sms = '1:R2.5@6:25@7:40 3:TH now >@8:10 R2.5'
+
+    def pruefe_paritaet_mehrzeilig(tg: str, sms: str) -> None:
+        """Telegram ist mehrzeilig UND normalisiert Zeichen fuer Zeichen die SMS."""
+        assert "\n" not in sms, f"SMS bleibt einzeilig: {sms!r}"
+>       assert "\n" in tg, f"Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: {tg!r}"
+               ^^^^^^^^^^
+E       AssertionError: Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: '1:R2.5@6:25@7:40 3:TH now >@8:10 R2.5'
+
+tests/helpers/kurzform_zeilen.py:30: AssertionError
+______________ test_ac5_ac9_orte_mehrere_warnungen_je_eine_zeile _______________
+
+    def test_ac5_ac9_orte_mehrere_warnungen_je_eine_zeile():
+        tg, sms = _orte("gemischte_stufen", False)
+>       pruefe_paritaet_mehrzeilig(tg, sms)
+
+tests/tdd/test_3706_c_amtlich_zeilen.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tg = '!AB nur Toulon FR:M nur Bastia HT:L Do01-23:59 alleOrte'
+sms = '!AB nur Toulon FR:M nur Bastia HT:L Do01-23:59 alleOrte'
+
+    def pruefe_paritaet_mehrzeilig(tg: str, sms: str) -> None:
+        """Telegram ist mehrzeilig UND normalisiert Zeichen fuer Zeichen die SMS."""
+        assert "\n" not in sms, f"SMS bleibt einzeilig: {sms!r}"
+>       assert "\n" in tg, f"Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: {tg!r}"
+               ^^^^^^^^^^
+E       AssertionError: Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: '!AB nur Toulon FR:M nur Bastia HT:L Do01-23:59 alleOrte'
+
+tests/helpers/kurzform_zeilen.py:30: AssertionError
+____ test_ac5_ac8_orte_warnung_mit_kopf_und_entwarnung_plus_am_ersten_token ____
+
+    def test_ac5_ac8_orte_warnung_mit_kopf_und_entwarnung_plus_am_ersten_token():
+        tg, sms = _orte("ortsvergleich_nur", True)
+>       pruefe_paritaet_mehrzeilig(tg, sms)
+
+tests/tdd/test_3706_c_amtlich_zeilen.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tg = 'nur Hyeres: !WG:M Do23-Fr04 RA:M Fr07-13 +TS:M>- Seg 1 HT:M>0 Route'
+sms = 'nur Hyeres: !WG:M Do23-Fr04 RA:M Fr07-13 +TS:M>- Seg 1 HT:M>0 Route'
+
+    def pruefe_paritaet_mehrzeilig(tg: str, sms: str) -> None:
+        """Telegram ist mehrzeilig UND normalisiert Zeichen fuer Zeichen die SMS."""
+        assert "\n" not in sms, f"SMS bleibt einzeilig: {sms!r}"
+>       assert "\n" in tg, f"Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: {tg!r}"
+               ^^^^^^^^^^
+E       AssertionError: Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: 'nur Hyeres: !WG:M Do23-Fr04 RA:M Fr07-13 +TS:M>- Seg 1 HT:M>0 Route'
+
+tests/helpers/kurzform_zeilen.py:30: AssertionError
+_______________ test_ac5_trip_warnung_und_entwarnung_im_versand ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1089e6ff0>
+
+    def test_ac5_trip_warnung_und_entwarnung_im_versand(monkeypatch):
+        def warnung(hazard, stunde):
+            return OfficialAlert(source="vigilance", hazard=hazard, level=3, label=hazard,
+                                 valid_from=datetime(2026, 5, 1, stunde, tzinfo=timezone.utc),
+                                 valid_to=datetime(2026, 5, 1, stunde + 6, tzinfo=timezone.utc),
+                                 region_label="Haute-Corse")
+    
+        gewitter = OfficialAlert(source="geosphere_warn", hazard="thunderstorm", level=1,
+                                 label="Gewitter", region_label="Innsbruck-Land")
+        roh = [SimpleNamespace(kind="lowered", alert=gewitter, scope_ids=["1"], old_rank=3,
+                               new_rank=1, old_level=3, new_level=1),
+               SimpleNamespace(kind="ended", alert=af.hitze(), scope_ids=[], old_rank=3,
+                               new_rank=0, old_level=3, new_level=0)]
+        tg_stub, sms_stub = _TelegramStub(), _SMSStub()
+        try:
+            monkeypatch.setattr(tg_module, "TELEGRAM_API_BASE", tg_stub.base_url)
+            settings = _settings(sms_port=sms_stub.port)
+            svc = NotificationService(settings=settings, user_id=mit_profil_kanaele(
+                nutzer_mit_tier("tdd-3706-c-trip"), settings))
+            svc.send_official_alert(
+                trip=_make_trip("kurzform", send_sms=True),
+                notices=[(warnung("thunderstorm", 12), ["1"]), (warnung("wind_gust", 14), ["1"])],
+                effective_channels={"telegram", "sms"}, telegram_style="kurzform", allclears=roh)
+        finally:
+            tg_stub.stop()
+            sms_stub.stop()
+        tg, sms = tg_stub.sent[0]["text"], sms_stub.received[0]["text"]
+        assert " +" in sms, f"Vorbedingung: Entwarnung in der SMS: {sms}"
+>       pruefe_paritaet_mehrzeilig(tg, sms)
+
+tests/tdd/test_3706_c_amtlich_zeilen.py:85: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tg = 'Seg 1: !TS:M Fr14-20 WG:M Fr16-22 +TS:M>- Seg 1 HT:M>0 Route'
+sms = 'Seg 1: !TS:M Fr14-20 WG:M Fr16-22 +TS:M>- Seg 1 HT:M>0 Route'
+
+    def pruefe_paritaet_mehrzeilig(tg: str, sms: str) -> None:
+        """Telegram ist mehrzeilig UND normalisiert Zeichen fuer Zeichen die SMS."""
+        assert "\n" not in sms, f"SMS bleibt einzeilig: {sms!r}"
+>       assert "\n" in tg, f"Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: {tg!r}"
+               ^^^^^^^^^^
+E       AssertionError: Telegram-Kurzform muss mehrzeilig sein, ist einzeilig: 'Seg 1: !TS:M Fr14-20 WG:M Fr16-22 +TS:M>- Seg 1 HT:M>0 Route'
+
+tests/helpers/kurzform_zeilen.py:30: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/humble-baking-token/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/humble-baking-token/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_3706_a0_staging_kurzform_normalisiert.py::test_ac16_trip_kurzform_kommt_einzeilig_beim_validator_an
+FAILED tests/tdd/test_3706_a0_staging_kurzform_normalisiert.py::test_ac16_orte_kurzform_kommt_einzeilig_beim_validator_an
+FAILED tests/tdd/test_3706_a1_trip_briefing_zeilen.py::test_ac1_ac7_ein_token_je_zeile_und_normalisiert_gleich_sms
+FAILED tests/tdd/test_3706_a1_trip_briefing_zeilen.py::test_ac8_etappenkopf_mit_km_bleibt_eine_zeile
+FAILED tests/tdd/test_3706_a1_trip_briefing_zeilen.py::test_ac12_deutsch_und_englisch_gleiche_zeilenstruktur
+FAILED tests/tdd/test_3706_a1_trip_briefing_zeilen.py::test_ac13_ueberlast_gleiche_kuerzung_in_sms_und_telegram
+FAILED tests/tdd/test_3706_a2_orte_briefing_zeilen.py::test_ac2_ac10_je_ort_ein_block_und_normalisiert_gleich_sms
+FAILED tests/tdd/test_3706_a2_orte_briefing_zeilen.py::test_ac13_ueberlauf_plus_k_orte_und_x_je_eine_zeile
+FAILED tests/tdd/test_3706_a2_orte_briefing_zeilen.py::test_ac12_deutsch_und_englisch_gleiche_bloecke
+FAILED tests/tdd/test_3706_b_alarm_zeilen.py::test_ac3_ac8_ac9_ac11_trip_alarm_test_praefix_kopf_und_token_zeilen
+FAILED tests/tdd/test_3706_b_alarm_zeilen.py::test_ac11_amtlicher_hinweis_ist_eine_ganze_zeile
+FAILED tests/tdd/test_3706_b_alarm_zeilen.py::test_ac8_buendelkopf_mehrerer_orte_bleibt_eine_zeile
+FAILED tests/tdd/test_3706_b_alarm_zeilen.py::test_ac4_ac10_orte_aenderungsalarm_je_ort_ein_block
+FAILED tests/tdd/test_3706_b_alarm_zeilen.py::test_ac4_ac10_ac12_orte_radar_je_ort_ein_block_sprachfest
+FAILED tests/tdd/test_3706_c_amtlich_zeilen.py::test_ac5_ac9_orte_mehrere_warnungen_je_eine_zeile
+FAILED tests/tdd/test_3706_c_amtlich_zeilen.py::test_ac5_ac8_orte_warnung_mit_kopf_und_entwarnung_plus_am_ersten_token
+FAILED tests/tdd/test_3706_c_amtlich_zeilen.py::test_ac5_trip_warnung_und_entwarnung_im_versand
+======================== 17 failed, 2 warnings in 6.67s ========================

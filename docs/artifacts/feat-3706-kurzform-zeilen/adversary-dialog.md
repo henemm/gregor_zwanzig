@@ -88,3 +88,28 @@ VERDICT: VERIFIED (alle ACs belegt, F001 resolved per Mutation M15 rot/gruen, 11
 - fp:bdee42397bcdb6147a6ec97d50f3d3886075a85ac3f97712d19bbf52804811b4  src/output/renderers/trip_report.py
 - fp:db15ec16ca7155e21d35f42d7c3961494c379bb473165e323e14628db4a1e47e  src/output/tokens/render.py
 - fp:9234109a478707a490b5ae1e9aa7c473ce4da41405ad5891a436c912d8143641  src/services/notification_service.py
+
+## Geprüfte Dateien
+
+- sha256:f7f7acd1db58f4c226b53e82ac260540d7a6c73692f38109c42fd7dc7dd03fe3  .claude/tools/staging_kanal_pruefen.py
+- sha256:2d08955022fac29f5ac230cc25b25df40728e9f19c656fff72859c8d48b68693  src/app/models.py
+- sha256:28f86beee2a6ca3e8f507f8ffd493fe10483c2ac222bd5c35600fa95201e52f5  src/output/renderers/sms_trip.py
+- sha256:bcd4a3e60f24a421ded7616aa0a1ec6e60d33bf519a425943a0e29f6c0027794  src/output/renderers/trip_report.py
+- sha256:db2952a0cf647d39aa4d5cb95609d8f95e38c6b6f69ae93f3fc95d6c6bcf23d0  src/output/tokens/render.py
+- sha256:fc793401d4978961301bb972b72ff299f2513c71e8826d1519e8bd79553d6102  src/services/notification_service.py
+
+## Prüfbasis
+
+- base: e9e26b3b3affd0255e1ea86e8b9327a49219fc87
+- blob:b5a89a8d38e48a2fe382976285564540b9cd8a7c  .claude/tools/staging_kanal_pruefen.py
+- blob:1a75a0a40a460426f872513e23fd1a5b9d039d27  src/app/models.py
+- blob:85ec443237b8718ba9936ddcf1f6207f7efbba29  src/output/renderers/sms_trip.py
+- blob:7d33f5eaa0327a5959e39c3f2dbe0e40ddf5a228  src/output/renderers/trip_report.py
+- blob:3034d962c76dac59f141273c155b7b9c6ca0c027  src/output/tokens/render.py
+- blob:a5500abc4925a9c1d401db5ca2d0fd70d5289172  src/services/notification_service.py
+- fp:c725d88efe134fd3c57b6e733657788f823894e27038ae7235994fbc1c999f5a  .claude/tools/staging_kanal_pruefen.py
+- fp:c3bb9452c74a9ef27a49ac95bc94defd4dca9a020cc7309aa834521371cb872c  src/app/models.py
+- fp:39b69d068615fb992aebc9a8c0f02abb30d7a02ce0531f31833f8844ba952a97  src/output/renderers/sms_trip.py
+- fp:bdee42397bcdb6147a6ec97d50f3d3886075a85ac3f97712d19bbf52804811b4  src/output/renderers/trip_report.py
+- fp:db15ec16ca7155e21d35f42d7c3961494c379bb473165e323e14628db4a1e47e  src/output/tokens/render.py
+- fp:9234109a478707a490b5ae1e9aa7c473ce4da41405ad5891a436c912d8143641  src/services/notification_service.py
