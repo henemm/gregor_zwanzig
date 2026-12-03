@@ -17,6 +17,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.helpers.kurzform_zeilen import pruefe_paritaet_mehrzeilig
 from tests.helpers.transport_mitschrift import Kanalmitschrift, aufzeichner_installieren
 from tests.tdd._compare_kette_fixtures import (
     briefing_senden, engine_naht, fixture_dict, nutzer_anlegen, orte_anlegen,
@@ -60,7 +61,9 @@ def test_trip_kurzform_nutzt_sms_auswahl(monkeypatch):
     Gegenprobe rich: die Telegram-Auswahl greift."""
     tg0, sms0 = _trip_text(monkeypatch, stil="kurzform", telegram_layout_aendern=False)
     tg1, sms1 = _trip_text(monkeypatch, stil="kurzform", telegram_layout_aendern=True)
-    assert tg0 == sms0 and tg1 == sms1, "Kurzform: Telegram-Text muss der SMS-Text sein"
+    # #3706: Trip-Kurzform mehrzeilig, normalisiert Zeichen fuer Zeichen die SMS.
+    pruefe_paritaet_mehrzeilig(tg0, sms0)
+    pruefe_paritaet_mehrzeilig(tg1, sms1)
     assert tg1 == tg0, "abweichende Telegram-Auswahl darf die Kurzform nicht veraendern"
 
     r0, _ = _trip_text(monkeypatch, stil="rich", telegram_layout_aendern=False)

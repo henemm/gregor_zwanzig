@@ -951,11 +951,12 @@ class NotificationService:
             if telegram_style == "kurzform":
                 # Issue #1260: Kurzstil — EINE Nachricht mit dem SMS-Text,
                 # ohne Bubbles/Inline-Knöpfe, parse_mode=None (Text ist nicht
-                # HTML-escaped).
+                # HTML-escaped). #3706: ein Token je Zeile.
                 try:
                     self._telegram_output().send(
                         subject=report.email_subject,
-                        body=report.sms_text or report.email_plain,
+                        body=(report.telegram_kurzform_text or report.sms_text
+                              or report.email_plain),
                         parse_mode=None,
                         suppress_subject_line=True,
                     )

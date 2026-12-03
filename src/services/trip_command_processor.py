@@ -44,6 +44,7 @@ from output.metric_format import (
     PRECIP_TYPE_LABEL_DE,
     THUNDER_LABEL_DE,
     format_value,
+    round_text,
     thunder_label_value,
 )
 from output.tokens.metrics import LEVELS as _STUFENBUCHSTABEN
@@ -2124,7 +2125,7 @@ class TripCommandProcessor:
 
         # (Name, Feld, Formatierer, Spaltenbreite, Fehlzeichen)
         spalten = (
-            (self._m("abruf.spalte_temperatur"), "t2m_c", lambda v: f"{v:.0f}°C", 7, "?°C"),
+            (self._m("abruf.spalte_temperatur"), "t2m_c", lambda v: f"{round_text(v)}°C", 7, "?°C"),
             ("Wind",        "wind10m_kmh",   lambda v: f"{v:.0f}km/h",  8, "?"),
             (self._m("abruf.spalte_regen"), "precip_1h_mm", lambda v: f"{v:.1f}mm", 6, "?"),
             (self._m("abruf.spalte_gewitter"), "thunder_level", _t_sym,    0, "—"),
@@ -2489,8 +2490,9 @@ class TripCommandProcessor:
         Issue #2184: `channel` ist der Anfrageweg — Muster wie `with_emoji`
         in `_handle_drilldown()`.
         """
-        t_max = f"{agg['temp_max']:.0f}" if agg['temp_max'] is not None else "?"
-        t_min = f"{agg['temp_min']:.0f}" if agg['temp_min'] is not None else "?"
+        # Issue #3707: gerundete Null ohne Vorzeichen ("0" statt "-0").
+        t_max = round_text(agg['temp_max']) if agg['temp_max'] is not None else "?"
+        t_min = round_text(agg['temp_min']) if agg['temp_min'] is not None else "?"
         wind = f"{agg['wind_max']:.0f}" if agg['wind_max'] is not None else "?"
         if self._en:  # #2417 Abschnitt H: englisch, GSM-7, ohne Emoji
             precip = f"{agg['precip']:.1f}" if agg.get('precip') else "0.0"
@@ -2642,8 +2644,9 @@ class TripCommandProcessor:
             else:
                 lines.append(f"🕐 {local_fmt(p.arrival_time, tz)}")
             m = p.metrics
-            t_min = f"{m.temp_min_c:.0f}" if m.temp_min_c is not None else "?"
-            t_max = f"{m.temp_max_c:.0f}" if m.temp_max_c is not None else "?"
+            # Issue #3707: gerundete Null ohne Vorzeichen ("0" statt "-0").
+            t_min = round_text(m.temp_min_c) if m.temp_min_c is not None else "?"
+            t_max = round_text(m.temp_max_c) if m.temp_max_c is not None else "?"
             wind = f"{m.wind_max_kmh:.0f}" if m.wind_max_kmh is not None else "?"
             precip = f"{m.precip_sum_mm:.1f}" if m.precip_sum_mm is not None else "0.0"
             thunder = m.thunder_level_max

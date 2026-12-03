@@ -1,0 +1,37 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.6.0
+rootdir: /home/hem/gregor_zwanzig/.claude/worktrees/feat-3706
+configfile: pyproject.toml
+plugins: xdist-3.8.0, timeout-2.4.0, anyio-4.14.2, socket-0.8.0
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+collected 163 items
+
+tests/tdd/test_issue_811_mode_matrix.py ................................ [ 19%]
+......................................                                   [ 42%]
+tests/tdd/test_3706_a1_trip_briefing_zeilen.py .....                     [ 46%]
+tests/tdd/test_3706_a2_orte_briefing_zeilen.py xxx                       [ 47%]
+tests/tdd/test_3706_b_alarm_zeilen.py xxxxx                              [ 50%]
+tests/tdd/test_3706_c_amtlich_zeilen.py xxx                              [ 52%]
+tests/tdd/test_sms_einfach_roh_je_metrik.py ............................ [ 69%]
+............                                                             [ 77%]
+tests/tdd/test_sms_gefuehlte_temperatur_kuerzel.py ...............       [ 86%]
+tests/tdd/test_telegram_kurzform_ignoriert_telegram_auswahl.py ...       [ 88%]
+tests/tdd/test_telegram_kurzstil_trip_briefing.py ..                     [ 89%]
+tests/tdd/test_trip_briefing_aufbau.py .................                 [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /home/hem/gregor_zwanzig/.claude/worktrees/feat-3706/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /home/hem/gregor_zwanzig/.claude/worktrees/feat-3706/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 152 passed, 11 xfailed, 2 warnings in 19.26s =================

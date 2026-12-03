@@ -299,13 +299,13 @@ def test_nicht_geteilte_teile_unveraendert():
                           enabled_metrics=["wind_direction_avg", "sunny_hours"])
     lines = plain.splitlines()
 
-    # Uebersichts-Zellformate (#3431): Klartext == HTML, `213 °`/`4.0 h`/`–`.
+    # Uebersichts-Zellformate (#3431, #3707): Klartext == HTML, `213°`/`4.0 h`/`–`.
     idx = lines.index("Innsbruck")
     block = lines[idx:idx + 3]
-    assert any(l.endswith(": 213 °") for l in block), block
+    assert any(l.endswith(": 213°") for l in block), block
     assert any(l.endswith(": 4.0 h") for l in block), block
     text_html = _plain_text(html)
-    assert "213 °" in text_html and "4.0 h" in text_html
+    assert "213°" in text_html and "4.0 h" in text_html
 
     # Ort-Abschnittsform im Klartext: "Name (TZ)" direkt ueber den Stunden,
     # Ausblick-Ueberschrift im selben Block.

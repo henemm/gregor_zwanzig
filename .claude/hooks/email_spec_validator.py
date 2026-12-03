@@ -672,8 +672,9 @@ _SCORE_WINNER_RE = re.compile(
 # durchgelassene Unplausibilitaet.
 #
 # Format und Einheiten-Abstand sind AM RENDERER gemessen, nicht geraten:
-# `_fmt_metric()` (compare_html.py) haengt "°C" und "%" OHNE Leerzeichen an,
-# jede andere Einheit ("°", "hPa", "m", "km/h", "J/kg", "cm", "mm", "h") MIT.
+# `_fmt_metric()` (compare_html.py) haengt "°C", "°" und "%" OHNE Leerzeichen
+# an (Issue #3707: "131°"), jede andere Einheit ("hPa", "m", "km/h", "J/kg",
+# "cm", "mm", "h") MIT.
 # Zeilen mit eigener `fmt`-Funktion (Sicht min) folgen deren Ausgabe.
 #
 # Issue #1420 fuehrte hier eine befristete UEBERGANGS-UNION (Muster
@@ -715,7 +716,7 @@ _OVERVIEW_METRIC_SPEC = [
     ("temperature", None, r'^-?\d+°C$', (-40, 55)),
     ("wind", None, r'^\d+ km/h$', (0, 250)),
     ("gust", None, r'^\d+ km/h$', (0, 300)),
-    ("wind_direction", None, r'^\d+ °$', (0, 360)),
+    ("wind_direction", None, r'^\d+°$', (0, 360)),
     ("precipitation", None, r'^\d+\.\d mm$', (0, 300)),
     ("rain_probability", None, r'^\d+%$', (0, 100)),
     ("sunshine", None, r'^\d+\.\d h$', (0, 24)),

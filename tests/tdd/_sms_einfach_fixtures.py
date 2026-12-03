@@ -9,6 +9,7 @@ SPEC: docs/specs/modules/fix_2422_s6_register_leeren.md
 """
 from __future__ import annotations
 from tests.helpers.ampel_allgemein import AMPEL_ALLGEMEIN
+from tests.helpers.kurzform_zeilen import kurzform_als_sms
 
 import re
 
@@ -104,7 +105,7 @@ def sms_texte(monkeypatch, modi: dict | None = None, *, standard: str = "raw") -
     return {
         "sms": mit_b.sendungen("sms")[0]["body"],
         "premium_sms": mit_b.sendungen("premium_sms")[0]["body"],
-        "telegram_kurzform": kurz[0]["body"],
+        "telegram_kurzform": kurzform_als_sms(kurz[0]["body"]),  # #3706
     }
 
 

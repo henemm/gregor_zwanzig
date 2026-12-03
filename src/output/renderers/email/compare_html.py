@@ -50,7 +50,7 @@ from output.renderers.email.outlook import (
     _outlook_row, _thunder_band, render_outlook_table,
 )
 from output.metric_format import (
-    NO_VALUE, darstellung, format_value, precip_type_label, severity_for,
+    NO_VALUE, darstellung, format_value, precip_type_label, round_text, severity_for,
 )
 from output.renderers.email.helpers import mit_windrichtung
 from services.windrichtung import zeilen_wert_kmh
@@ -189,7 +189,8 @@ def _sev_mit_richtung(sev_level: Optional[str], dp, *, ampel: dict) -> Optional[
 
 
 def _fmt_deg(v) -> str:
-    return f"{v:.0f}°" if v is not None else NO_VALUE
+    # Issue #3707: gerundete Null ohne Vorzeichen ("0°" statt "-0°").
+    return f"{round_text(v)}°" if v is not None else NO_VALUE
 
 
 def _fmt_kmh(v) -> str:
@@ -836,10 +837,11 @@ def loc_thunder_signals(loc: LocationResult, summary=None) -> Optional[list[str]
 def _fmt_metric(value, decimals, unit: str) -> str:
     if value is None:
         return NO_VALUE
-    text = f"{value:.{decimals if decimals is not None else 0}f}"
+    # Issue #3707: ohne "-0" und "°" ohne Leerzeichen ("131°"), wie format_value.
+    text = round_text(value, decimals if decimals is not None else 0)
     if not unit:
         return text
-    return f"{text}{unit}" if unit in ("°C", "%") else f"{text} {unit}"
+    return f"{text}{unit}" if unit in ("°C", "°", "%") else f"{text} {unit}"
 
 
 # Issue #3039: Groessen mit Einfachform, deren Einfach-Zelle im HTML der
