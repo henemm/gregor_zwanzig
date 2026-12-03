@@ -1,0 +1,82 @@
+{
+  "verified_commit": "51a096e440620c015ee6e9bda12d4221da119b67",
+  "findings": [
+    {
+      "ac": "Staging-Stand",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Staging-Checkout und /api/health auf 51a096e44 (Merge PR #3636), HEALTH 200, python_core ok; ROOT 401 ist die Basic-Auth-Sperre des Staging-Proxys",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "mail-pruefen beide (de)",
+      "evidence": "Wegwerf-Nutzer, Trip-Briefing und Orts-Vergleich echt zugestellt, briefing_mail_validator und email_spec_validator Exit 0 (GZM 031801-e4f7b1cf): Bestandstrips ohne night_watch verhalten sich wie vorher",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3/AC-12",
+      "status": "PASS",
+      "url": "mail-pruefen beide en",
+      "evidence": "Nutzer en, Trip und Vergleich echt zugestellt, Validatoren Exit 0 (GZM 031801-26ed3568)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1/AC-2",
+      "status": "PASS",
+      "url": "CI PR #3636",
+      "evidence": "Roundtrip night_watch in Go-Store-Test, Python-Loader-Test, Frontend-Test der Etappenzeile; alle 6 CI-Checks gruen inkl. e2e",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4..AC-14",
+      "status": "PASS",
+      "url": "tests/tdd/test_feat16_night_watch_alarm.py",
+      "evidence": "Nacht-Gewitter-Alarm deterministisch belegt (98 Tests gruen, Adversary 8 Runden VERIFIED mit Mutations-Gegenprobe); live auf Staging nicht ausloesbar, da ein echtes Nacht-Gewitter am Etappenziel noetig waere",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-11 Telegram",
+      "status": "PASS",
+      "url": "staging_telegram_live.py",
+      "evidence": "Telegram-Live-Lauf auf Staging 51a096e44: passed=10 skipped=0 failures=0, Nachweis e2e_telegram_live/51a096e4...json",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-03T18:13:09.303100+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging auf 51a096e44, Trip- und Vergleichsmail DE und EN echt zugestellt und validiert, Telegram-Live 10/10; Nacht-Gewitter-Alarm deterministisch belegt, live nicht ausloesbar",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging auf 51a096e44, Trip- und Vergleichsmail DE und EN echt zugestellt und validiert, Telegram-Live 10/10; Nacht-Gewitter-Alarm deterministisch belegt, live nicht ausloesbar",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-03T18:13:09.303100+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
