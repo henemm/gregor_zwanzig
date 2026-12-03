@@ -152,12 +152,12 @@ def test_ac5_karte_ordnet_werte_trotz_tokenartigem_etappennamen(client):
 
 @pytest.mark.parametrize("sms, etappe, rumpf", [
     # Kopf passt woertlich: mehrteiliges und kuerzelartiges Praefix.
-    ("GR221 Mall N9 W45@10 TH:-", "GR221 Mallorca km0-11", "N9 W45@10 TH:-"),
+    ("GR221 Mall km0-11 N9 W45@10 TH:-", "GR221 Mallorca km0-11", "N9 W45@10 TH:-"),
     ("W99 W30@10 G32@6", "W99", "W30@10 G32@6"),
     ("E3 N12 D17 TH:- TH+:-", "Etappe 3: Kamm", "N12 D17 TH:- TH+:-"),
     # Kopf passt nicht (anderer Kopf gleicher Wortzahl): genau die Wortzahl
     # des berechneten Praefixes faellt weg, nie mehr, nie weniger.
-    ("GR221 Xxxx N9 W45@10 TH:-", "GR221 Mallorca km0-11", "N9 W45@10 TH:-"),
+    ("GR221 Xxxx km0-11 N9 W45@10 TH:-", "GR221 Mallorca km0-11", "N9 W45@10 TH:-"),
     ("W98 W30@10 G32@6", "W99", "W30@10 G32@6"),
     ("E4 N12 D17 TH:-", "Etappe 3: Kamm", "N12 D17 TH:-"),
 ])

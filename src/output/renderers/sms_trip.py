@@ -39,7 +39,7 @@ from output.renderers.day_window import (
     night_temp_min_c, night_wind_chill_min_c,
 )
 from output.renderers.sms import render_sms
-from output.tokens.builder import build_token_line
+from output.tokens.builder import KM_RANGE_RE, build_token_line
 from output.tokens.dto import (
     DailyForecast, HourlyValue, MetricSpec, NormalizedForecast,
 )
@@ -52,7 +52,11 @@ def _sms_stage_prefix(name: str) -> str:
     m = _ETAPPE_RE.match(name or "")
     if m:
         return f"E{m.group(1)}"
-    return fold_ascii(name or "Etappe")[:10].rstrip(":")
+    folded = fold_ascii(name or "Etappe")
+    if KM_RANGE_RE.search(folded):
+        # #3184: km-Bereich ungekuerzt lassen; _sanitize_stage_name kuerzt den Namensteil.
+        return folded.rstrip(":")
+    return folded[:10].rstrip(":")
 
 if TYPE_CHECKING:
     from app.models import WeatherChange
