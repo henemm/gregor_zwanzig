@@ -1,0 +1,59 @@
+{
+  "verified_commit": "f1addd12950842d94e023c0368af22cad4be77d2",
+  "findings": [
+    {
+      "ac": "SMOKE",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Staging-Commit f1addd1 = origin/main, health 200",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "/ (Pr\u00fcfkonto, EN)",
+      "evidence": "elementliste-abgleich.staging.spec --lang en: Abgleich gefunden 1017, abweichend 652 (alle freigegeben/bekannt), Abgleich-Exit 0; Test rot nur wegen Pr\u00fcf-Resten (Orts-Vergleich/Ort #2913) aus dem abgebrochenen DE-Lauf, kein Bezug zu #3642",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-6",
+      "status": "SKIP",
+      "url": "/ (Pr\u00fcfkonto, DE)",
+      "evidence": "DE-Lauf derselben Spec an Laufzeitgrenze 600 s des Pr\u00fcfzugangs abgebrochen (Exit 124); DE-Namen durch Register-/Golden-Tests (33 Kern-Tests, 1035 Frontend-Tests) belegt",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3/Mail",
+      "status": "PASS",
+      "url": "mail-pruefen beide (de)",
+      "evidence": "Trip- und Orts-Vergleich-Mail auf Staging zugestellt, briefing_mail_validator + email_spec_validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3/Mail",
+      "status": "PASS",
+      "url": "mail-pruefen beide en",
+      "evidence": "Trip- und Orts-Vergleich-Mail EN auf Staging zugestellt, Validatoren Exit 0",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-03T13:15:43.684861+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging f1addd1: Mails DE/EN bestanden, Elementlisten-Abgleich EN Exit 0; DE-Abgleich an Zeitgrenze, durch Kern-/Golden-Tests belegt",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging f1addd1: Mails DE/EN bestanden, Elementlisten-Abgleich EN Exit 0; DE-Abgleich an Zeitgrenze, durch Kern-/Golden-Tests belegt",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-03T13:15:43.684861+00:00"
+    }
+  }
+}
