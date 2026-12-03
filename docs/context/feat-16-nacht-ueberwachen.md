@@ -62,3 +62,36 @@ Etappen-Reiter, den es nur beim Trip gibt, also kein Compare-Pendant (Teilungsre
   BUG-DATALOSS-Klasse). Deshalb Feld in Go **und** Python, Roundtrip-Tests.
 - Ein Alarm um 03:00 weckt den Nutzer; das ist der Zweck, aber die Tages-Obergrenze (#1070) muss ihn begrenzen.
 - Lücke 06:00 bis Start der Folgeetappe (Standard 08:00) bleibt wie im Briefing-Nachtblock unüberwacht.
+
+## Übernahme Mac-Sitzung (2026-12-03, Sammelauftrag #3648)
+
+- PR #3636 (Branch `claude/16-nacht-ueberwachen`) mit 198 neueren main-Commits konfliktfrei zusammengeführt (Merge 79d47ae1b).
+- main brachte #3720 (eine Auflösung der wirksamen Sperrzeit: `TripAlertService._effective_cooldown`,
+  `radar_alert_service.effective_cooldown_minutes`). `trip_alert_night._check_stage` löst die Sperrzeit noch
+  selbst auf (gleiches Ergebnis, aber zweite Quelle) → auf `service._effective_cooldown(trip)` umstellen.
+- CI `test` im PR rot, Ursache gemessen: `test_ac13_lauf_prueft_weitere_trips_trotz_ausfall_eines_trips` nutzt die echte
+  Uhr in Reykjavik (UTC+0). Das Nachtfenster beginnt am Ende des Ziel-Segments, das am Tagesfenster-Ende
+  (20:00 Ortszeit) liegt; der Test ist daher nur zwischen 20:00 und ~04:00 UTC grün. Auch vor dem Merge rot
+  (Gegenprobe auf 5e1377a67). Fix: Ort so wählen, dass dessen Ortszeit gerade im Nachtfenster liegt
+  (Reykjavik 0 / Perth +8 / Pitcairn −8, je ohne Sommerzeit, decken je 8 h ab), Gewitter eine Stunde nach jetzt.
+
+## Analysis
+
+**Type:** Feature (Übernahme eines fertig geprüften Cloud-Stands; die fachliche Analyse oben gilt unverändert,
+Spec `docs/specs/modules/feat_16_nacht_ueberwachen.md` mit 14 ACs ist PO-freigegeben, 2026-11-30).
+
+**Affected Files (nur Nachzug auf dem Merge-Stand):**
+- `src/services/trip_alert_night.py` — MODIFY: Sperrzeit über `service._effective_cooldown(trip)` (#3720, eine Quelle).
+- `tests/tdd/test_feat16_night_watch_alarm.py` — MODIFY: AC-13-Lauftest zeitunabhängig (Ort nach aktueller Ortszeit wählen).
+- Übrige 30 Dateien des PR unverändert.
+
+**Scope/Risk:** 2 Dateien, ~30 LoC Nachzug. Risiko niedrig für den Nachzug; die Gesamtänderung (Alarmpfad,
+Ruhezeit-Ausnahme ADR-0133) wird auf dem Merge-Stand erneut per Adversary + Mutations-Gegenprobe geprüft.
+
+**Technical Approach:** RED gegen main-Quellcode belegen (Feature-Tests rot ohne Feature), Nachzug durch Developer,
+Adversary auf Merge-Stand, CI 6/6, Merge, Staging-Abnahme (Etappen-Häkchen im Editor, Trip-Mail-Validator), Prod.
+
+**Dependencies:** #3720 (Sperrzeit-Auflösung), #3091 (Tagesfenster, bestimmt Ende Ziel-Segment = Nachtfensterbeginn).
+
+**Open Questions:** keine (PO-Entscheidungen vom 2026-11-30 in der Spec). Handy-Etappenkarte-Golden „fachlich“ wird
+bei der Abnahme gezeigt (Sammelauftrag #3648).
