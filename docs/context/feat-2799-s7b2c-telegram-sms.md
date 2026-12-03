@@ -80,3 +80,54 @@ ca. 120-170 LoC; `tokens/metrics.py` voraussichtlich unverändert. Neue Testdate
 - Telegram-Fuß nutzte den ersten Segmentwert; aktiv wird es der schärfste Tagesfenster-Wert (Parität mit Mail).
 - Renderer-Commit-Gate (#811) greift evtl. auch für Telegram/SMS-Pfade nicht, aber `src/i18n`-Änderung verlangt Telegram-Live-Nachweis auf dem Server (wie S7b2b).
 - Mock-Theater vermeiden: Tests über echte `build_token_line`/`render_telegram_bubbles_mit_ampel` mit gepatchter `AMPEL_LESER`.
+
+## Analysis
+
+Phase 2 (2026-12-03), Explore ×3 (Dateien, Specs, Abhängigkeiten) + Plan-Bewertung. Bestätigt die obigen Entscheide 1, 2, 4, 5, 6; **Entscheid 3 wird ersetzt** (siehe unten).
+
+**Type:** Feature (Teil S7b2c der Gesamt-Spec `feat_2799_s7_ampel_weitere.md`, ACs Gesamt-AC-1, AC-9 (SMS-Teil), AC-11, AC-22).
+
+### Affected Files (Change Type)
+
+| Datei | Change | Grund |
+|---|---|---|
+| `src/output/tokens/builder.py` | MODIFY | `FZ` (l.286-313, Schleife l.560-577) und `SL` (`_wintersport` l.384-412) relativ mit Bezug bzw. absolut mit Marker `*` ohne Bezug; nur bei `faerbt_an("sms", …)` |
+| `src/output/tokens/dto.py` | MODIFY | neues Feld `DailyForecast.snowfall_limit_hourly` (heute nur Tageswert l.34) |
+| `src/output/renderers/sms_trip.py` | MODIFY | SL-Stundenproben aus `dp.snowfall_limit_m` (analog l.405), Werte `<= 0` gefiltert, an DTO (l.521-557); `bezug_m` kommt über die schon durchgereichte `ampel` (l.741) |
+| `src/output/renderers/narrow.py` | MODIFY | `_tg_day_footer` (l.287-381) mit `ampel`; Aufruf l.1007; Import `fmt_bezug_wert`/`fmt_bezug_hinweis` aus `email/helpers` (narrow importiert dort schon `fmt_val`, l.47) |
+| `src/i18n/messages/{de,en}/telegram.json` | MODIFY (nur falls nötig) | Schlüssel für Schneefallgrenze im Tagesfuß; Bezugstexte selbst kommen aus `geteilt.json` über `fmt_bezug_*` |
+| `tests/tdd/test_2799_s7b2c_telegram_sms.py` | CREATE | Wirkungstests mit gepatchtem `app.ampel.AMPEL_LESER` (Muster `_aktiviert` aus `test_2799_s7b2b_tripmail.py:55`), Byte-Gleichheit inaktiv |
+
+Unverändert: `tokens/metrics.py`, `app/ampel.py` (`bezug_rel_sms` l.262 existiert, bisher ohne Aufrufer), `email/helpers.py` (nur Import-Quelle), `orte_sms.py` (teilt `build_token_line` l.253 → wirkt automatisch mit Ortshöhe, S7b2d1 prüft).
+
+### Scope / Risk
+
+- 4-5 Produktivdateien (Katalog de/en als eine), ca. 150-190 LoC → im Limit.
+- Risiko **mittel**, vor S7b2f aber byte-gleich (AC-22): Goldens `tests/golden/test_sms_golden.py`, `test_telegram_briefing_golden.py`, `test_orte_kompakt_golden.py` müssen unverändert grün bleiben.
+- Premium-SMS läuft über `sms_trip`/`orte_sms` (nicht über `channels/premium_sms.py` direkt) → automatisch paritätisch; Test über echten Premium-Pfad.
+- i18n-Änderung → Telegram-Live-Nachweis auf Staging wie S7b2b.
+
+### Technical Approach
+
+1. SMS `FZ`: aktiv mit Bezug `FZ{bezug_rel_sms(wert, round(bezug_m))}@{h}`, Wert/Stunde = schärfster nach Ampel; keine Null-Form bei grün.
+2. SMS `SL`: aktiv mit Bezug `SL{rel}` ohne Stunde, Wert = schärfster Stundenwert (neues DTO-Feld), Rückfall Tageswert; Invers-Filter #873 entfällt im aktiven Fall.
+3. **Neu (ersetzt Entscheid 3): aktiv ohne Bezug in SMS/Premium-SMS = absoluter Wert wie bisher plus Marker `*` direkt hinter dem Wert**, ungefärbt: `FZ2650*@14`, `SL2280*`. Begründung:
+   - Gesamt-AC-9 verlangt den Hinweis „keine Höhe bekannt, nicht bewertet“ ausdrücklich auch in SMS und Premium-SMS; ohne Marker (alter Entscheid 3) wäre AC-9 verletzt.
+   - Der Wortlaut passt nicht ins SMS-Budget (≈30-35 Zeichen von 160/153) und wäre übersetzter Text in der Token-Zeile (ADR-0042: Kürzel unübersetzt). Formatdetails sind vom PO delegiert → Marker statt Wortlaut; die Bedeutung („absolut, nicht bewertet, keine Höhe bekannt“) steht in `sms_format.md`/`premium_sms_format.md` (Teil S7b2f).
+   - Varianten geprüft: `!` (Plan-Vorschlag) ist **ausgeschlossen**, weil `!` der reservierte Warn-Block-Marker ist („Vorhersage-Tokens tragen nie ein `!`“, sms_format §3.4c, `tokens/render.py:24`); `?` heißt Datenlücke (#1328); übersetzter Text am Ende kollidiert mit ADR-0042 und Kürzung. `*` ist GSM-7-Grundzeichen (1 Zeichen) und in SMS-Token bisher unbelegt (grep geprüft).
+   - Ein Relativwert trägt immer ein Vorzeichen (`FZ+0`), der absolute nie → zusätzlich eindeutig.
+4. Telegram-Tagesfuß: mit `ampel`; aktiv mit Bezug „0°C-Grenze {fmt_bezug_wert}“ (schärfster Tagesfensterwert, Quelle wie Mail-Pille `messwerte`), aktiv ohne Bezug Hinweistext über `fmt_bezug_hinweis`; neu Schneefallgrenze bei aktiver und gewählter Metrik; inaktiv byte-gleich.
+5. Telegram-Kurzübersicht/Stundentabelle: keine Code-Änderung, per Wirkungstest fixiert.
+6. Premium-SMS: dieselbe Token-Zeile.
+
+Import-Entscheid (a): `fmt_bezug_*` aus `email/helpers` importieren (Bestandsmuster, +1 LoC) statt Umzug (+25-40 LoC, 3 Dateien mehr).
+
+### Dependencies
+
+- Abhängig: S7b2a (`bezug_rel_sms`, `fmt_bezug_*`, Wächter), S7b1a (`_ampel` an Telegram/SMS), S7b2b (Mail-Muster, live).
+- Abhängige: S7b2d1 (Orte, teilt Builder; dort Marker `*` mit Ortshöhe-Fehlen = AC-9 im Original-Kontext), S7b2f (Aktivierung, Goldens, Doku `sms_format.md` inkl. `*`, `premium_sms_format.md`, `telegram_format.md`).
+
+### Open Questions
+
+- Keine an den PO (Formatdetail delegiert, Memory „PO delegiert Formatfragen“). In der Spec den Marker `*` als SMS-Form des AC-9-Hinweises festhalten und im Issue vermerken.
+- Für die Implementierung prüfen: liefert `messwerte` (metric_format.py:357) die SL-Stundenwerte schon aus `dp.snowfall_limit_m`, sodass Telegram-Fuß und SMS dieselbe Quelle nutzen (keine Dublette).
