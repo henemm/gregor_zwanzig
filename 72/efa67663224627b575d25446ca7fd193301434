@@ -1,0 +1,45 @@
+{
+  "verified_commit": "72efa67663224627b575d25446ca7fd193301434",
+  "findings": [
+    {
+      "ac": "AC-1/AC-2/AC-3/AC-4",
+      "status": "PASS",
+      "url": "telegram + mail-eingang (staging)",
+      "evidence": "Staging-Telegram-Live-Lauf mit Zielaufl\u00f6sung (resolve_* mit all_locations): 10 passed, 0 skipped, inkl. heute ohne Namen bei Trip und Vergleich; Mail-Befehl status \u00fcber echten Eingang (staging_befehl_pruefen, Szenario B) PASS. Ortstag-Grenzf\u00e4lle LA/Auckland durch Kerntests belegt (zeitpunktabh\u00e4ngig, auf Staging nicht herstellbar).",
+      "workflow": "fix-3546-ortstag-statt-utc"
+    },
+    {
+      "ac": "AC-5/AC-6/AC-7",
+      "status": "PASS",
+      "url": "trip- und compare-briefing (staging)",
+      "evidence": "Echte Staging-Zustellung Trip-Briefing und Orts-Vergleich DE und EN (stage_weather/_derive_is_day mit display_tz im Pfad), Validatoren Exit 0; Mitteleuropa unver\u00e4ndert.",
+      "workflow": "fix-3546-ortstag-statt-utc"
+    },
+    {
+      "ac": "AC-8/AC-9",
+      "status": "PASS",
+      "url": "kern-tests",
+      "evidence": "Pflicht-Parameter und Zeitzonen-W\u00e4chter-Register durch Kerntests und CI (6 Checks gr\u00fcn) belegt.",
+      "workflow": "fix-3546-ortstag-statt-utc"
+    }
+  ],
+  "verified_at": "2026-12-03T18:47:46.054304+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Telegram-Live 10/10, Mail-Befehl, Trip- und Vergleichs-Briefing DE+EN auf Staging 72efa67 bestanden",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "fix-3546-ortstag-statt-utc": {
+      "verdict": "VERIFIED: Telegram-Live 10/10, Mail-Befehl, Trip- und Vergleichs-Briefing DE+EN auf Staging 72efa67 bestanden",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-03T18:47:46.054304+00:00"
+    }
+  }
+}
