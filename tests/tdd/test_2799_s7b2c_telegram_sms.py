@@ -43,7 +43,7 @@ def _aktiviert(monkeypatch) -> None:
 
 def _lauf(monkeypatch, *, hoehe: float | None, lang: str = "de", folge=FOLGE_MIT_SL,
           fz_aggr: int = 2650, sl_aggr: int | None = 2280, stunden: dict | None = None,
-          **wetter) -> dict[str, str]:
+          vorlage: str = "alpen-trekking", **wetter) -> dict[str, str]:
     """Abend-Briefing Alpen-Trekking ueber ``NotificationService`` (SMS,
     Premium-SMS, Telegram). ``hoehe`` None -> ``stage_stats`` ohne Bezugshoehe.
     Rueckgabe ``{"sms", "premium_sms", "telegram"}`` (Telegram: alle Bubbles,
@@ -57,7 +57,7 @@ def _lauf(monkeypatch, *, hoehe: float | None, lang: str = "de", folge=FOLGE_MIT
     for k, v in TRANSPORT_ENV.items():
         monkeypatch.setenv(k, v)
     mit = aufzeichner_installieren(monkeypatch)
-    daten = copy.deepcopy(_daten("alpen-trekking", folge, trip_id="s7b2c-tgsms"))
+    daten = copy.deepcopy(_daten(vorlage, folge, trip_id="s7b2c-tgsms"))
     stats = {"distance_km": 12.0, "ascent_m": 900.0, "descent_m": 100.0}
     if hoehe is not None:
         stats["max_elevation_m"] = hoehe
@@ -283,3 +283,96 @@ def test_ac9_marker_stern_eindeutig_gsm7_laenge_plus_marker(monkeypatch):
     assert "!" not in sms and sms.count("?") == basis.count("?"), sms
     assert sms.isascii() and not (set(sms) & GSM7_ERWEITERUNG), f"GSM-7: {sms!r}"
     assert len(sms) == len(basis) + 2, f"{len(sms)} != {len(basis)} + 2 Marker: {sms!r}"
+
+
+# ---------------------------------------------------------------------------
+# Fix-Runde nach Adversary (F001 bis F005)
+# ---------------------------------------------------------------------------
+
+def _ohne_token(zeile: str, kuerzel: str) -> bool:
+    return re.search(rf"(?<!\S){kuerzel}", zeile) is None
+
+
+def test_f001_sl_tageswert_null_ohne_stundenwerte_entfaellt_wie_in_mail(monkeypatch):
+    """Werte <= 0 heissen "kein Wert" (messwerte): ohne Stundenwerte und mit
+    Tageswert 0 entfaellt SL, statt ``SL-2400`` zu zeigen; Telegram ohne Teil."""
+    _aktiviert(monkeypatch)
+    aus = _lauf(monkeypatch, hoehe=2400, sl_aggr=0, snowfall_limit_m=None, **_GRUEN)
+    for kanal in ("sms", "premium_sms"):
+        assert _ohne_token(aus[kanal], "SL"), aus[kanal]
+    assert "Schneefallgrenze" not in aus["telegram"], aus["telegram"]
+
+
+@pytest.mark.parametrize("lang, soll", [
+    ("de", f"Schneefallgrenze {MINUS}120 m unter höchster Stelle (2280 m)"),
+    ("en", f"Snow line {MINUS}120 m below highest point (2280 m)"),
+])
+def test_f002_tagesfuss_schneefallgrenze_mit_beschriftung(monkeypatch, lang, soll):
+    _aktiviert(monkeypatch)
+    tg = _lauf(monkeypatch, hoehe=2400, lang=lang, freezing_level_m=2650,
+               snowfall_limit_m=2280)["telegram"]
+    assert tg.count(soll) == 1, tg
+
+
+def test_f003_gebrochener_bezug_wird_gerundet_sms_und_telegram(monkeypatch):
+    """Bezug 2399.6 -> 2400; 2650.4 - 2400 = +250 (ungerundet waere +251)."""
+    _aktiviert(monkeypatch)
+    aus = _lauf(monkeypatch, hoehe=2399.6, freezing_level_m=2650.4)
+    for kanal in ("sms", "premium_sms"):
+        assert re.fullmatch(r"FZ\+250@\d+", _token(aus[kanal], "FZ")), aus[kanal]
+    assert "0°C-Grenze +250 m über höchster Stelle (2650 m)" in aus["telegram"], aus["telegram"]
+
+
+def test_f004_schaerfster_wert_statt_tiefstwert_sms_und_telegram(monkeypatch):
+    """Vorlage Skitouren (obere Grenzen, Bezug 2400): Nullgrad gelb >2700,
+    orange >3200; Schneefallgrenze gelb >2400, orange >2700. Schaerfster Wert
+    ist der hoechste, nicht der Tiefstwert und nicht der erste."""
+    _aktiviert(monkeypatch)
+    stunden = {9: {"freezing_level_m": 3300}, 12: {"freezing_level_m": 2500},
+               10: {"snowfall_limit_m": 2900}, 11: {"snowfall_limit_m": 2200}}
+    aus = _lauf(monkeypatch, hoehe=2400, vorlage="skitouren", stunden=stunden,
+                freezing_level_m=2800, snowfall_limit_m=2300)
+    for kanal in ("sms", "premium_sms"):
+        assert _token(aus[kanal], "FZ") == "FZ+900@9", aus[kanal]
+        assert _token(aus[kanal], "SL") == "SL+500", aus[kanal]
+    tg = aus["telegram"]
+    assert "0°C-Grenze +900 m über höchster Stelle (3300 m)" in tg, tg
+    assert "Schneefallgrenze +500 m über höchster Stelle (2900 m)" in tg, tg
+
+
+def test_f004_gruene_stunden_frueheste_stunde_wie_mail_pille(monkeypatch):
+    """Alle Stunden gruen (gleiche Schaerfe): frueheste Stunde des Tagesfensters,
+    nicht der Tiefstwert (Paritaet Mail-Pille, ``schlimmster_index``)."""
+    _aktiviert(monkeypatch)
+    aus = _lauf(monkeypatch, hoehe=2400, stunden={6: {"freezing_level_m": 2750}},
+                freezing_level_m=3000)
+    tok = _token(aus["sms"], "FZ")
+    assert tok.startswith("FZ+600@"), aus["sms"]
+    assert tok != "FZ+350@6", aus["sms"]
+    assert "0°C-Grenze +600 m über höchster Stelle (3000 m)" in aus["telegram"], aus["telegram"]
+
+
+def test_f005_sl_ohne_bezug_zeigt_den_tageswert_wie_bisher(monkeypatch):
+    """Ohne Bezug: absoluter Tageswert wie bisher plus Marker, nicht der
+    Stundenwert (Spec AC-5, Implementation Details 3)."""
+    _aktiviert(monkeypatch)
+    aus = _lauf(monkeypatch, hoehe=None, sl_aggr=2500, snowfall_limit_m=2280, **_GRUEN)
+    for kanal in ("sms", "premium_sms"):
+        assert _token(aus[kanal], "SL") == "SL2500*", aus[kanal]
+
+
+@pytest.mark.parametrize("lang, nullgrad, schneefall", [
+    ("de", "0°C-Grenze", "Schneefallgrenze"),
+    ("en", "Freezing level", "Snow line"),
+])
+def test_f006_f007_tagesfuss_nullgrad_genau_einmal_und_vor_schneefallgrenze(
+        monkeypatch, lang, nullgrad, schneefall):
+    """F006: aktiv mit Bezug steht die Nullgradgrenze nur relativ im Fuss (kein
+    zusaetzlicher absoluter Bestandsteil). F007: Reihenfolge Nullgrad vor
+    Schneefallgrenze. Die Kurzuebersicht nutzt Kuerzel (FZ/SL), zaehlt also nicht."""
+    _aktiviert(monkeypatch)
+    tg = _lauf(monkeypatch, hoehe=2400, lang=lang, freezing_level_m=2650,
+               snowfall_limit_m=2280)["telegram"]
+    assert tg.count(nullgrad) == 1, f"Nullgradgrenze genau einmal: {tg!r}"
+    assert tg.count(schneefall) == 1, tg
+    assert tg.index(nullgrad) < tg.index(schneefall), f"Nullgrad vor Schneefallgrenze: {tg!r}"

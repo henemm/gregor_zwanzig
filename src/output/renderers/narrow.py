@@ -24,7 +24,10 @@ if TYPE_CHECKING:
     from output.renderers.email.outlook_state_hint import OutlookState
     from services.day_comparison import DayComparison
 
-from app.ampel import faerbt_an, gelb_oder_schlechter, hat_ampel, resolve_ampel
+from app.ampel import (
+    AMPEL_RELATIV, ampel_schaerfe, faerbt_an, gelb_oder_schlechter, hat_ampel, resolve_ampel,
+    schlimmster_index,
+)
 from app.metric_catalog import get_metric
 from i18n import Lang, fmt_date, t, tn
 from i18n.format import fmt_date_numeric
@@ -42,9 +45,11 @@ from output.renderers.day_window import (
     hiking_field_min_max_ts, night_temp_min_c, night_wind_chill_min_c,
 )
 from app.thunder_scale import thunder_label
-from output.metric_format import NO_VALUE
+from output.metric_format import NO_VALUE, messwerte
 from output.renderers.compare_outlook_metric_ids import outlook_columns
-from output.renderers.email.helpers import fmt_val, format_trend_tokens
+from output.renderers.email.helpers import (
+    fmt_bezug_hinweis, fmt_bezug_wert, fmt_val, format_trend_tokens,
+)
 from output.renderers.email.thunder_branch import (
     thunder_cell_telegram, thunder_column_index,
 )
@@ -284,6 +289,18 @@ def _day_window_rows(
     )]
 
 
+def _tg_bezug_teil(metric_id: str, punkte: list, *, ampel: dict, lang: Lang) -> Optional[str]:
+    """Issue #2799 S7b2c: schaerfster Tagesfenster-Wert relativ zur hoechsten
+    Stelle (gleiche Quelle und Wahl wie die Mail-Pille); ohne Bezug Hinweis."""
+    werte = [w for w, _ in messwerte(metric_id, punkte)]
+    if not werte:
+        return None
+    if "bezug_m" not in ampel:
+        return fmt_bezug_hinweis(lang)
+    wert = werte[schlimmster_index(werte, lambda v: ampel_schaerfe(ampel, metric_id, v))]
+    return fmt_bezug_wert(wert, round(ampel["bezug_m"]), "etappe", lang)
+
+
 def _tg_day_footer(
     segments: list[SegmentWeatherData],
     enabled_metric_ids: set[str] | list[str],
@@ -294,6 +311,7 @@ def _tg_day_footer(
     day_window_start_hour: int = DAY_WINDOW_START_HOUR,
     day_window_end_hour: int = DAY_WINDOW_END_HOUR,
     lang: Lang = "de",
+    ampel: dict,
 ) -> Optional[str]:
     """Fußzeile mit Tageswerten (AC-6): ⚡ kein|leicht|mittel|hoch · Sicht gut|… · 0°C-Grenze N m.
 
@@ -372,9 +390,19 @@ def _tg_day_footer(
         vis_word = wort("sicht", min_vis, lang)
         parts.append(t("telegram.fuss.sicht", lang, wort=vis_word))
 
-    # 0°C-Grenze
-    if "freezing_level" in enabled and rep_freeze is not None:
+    # 0°C-Grenze; Issue #2799 S7b2c: bewertet relativ zur hoechsten Stelle,
+    # dazu die Schneefallgrenze (Paritaet zur Mail-Pille).
+    if ("freezing_level" in enabled and rep_freeze is not None
+            and not faerbt_an("telegram_stunde", "freezing_level")):
         parts.append(t("telegram.fuss.nullgradgrenze", lang, hoehe=rep_freeze))
+    for mid in AMPEL_RELATIV:
+        if mid in enabled and faerbt_an("telegram_stunde", mid):
+            punkte = build_day_window_points(
+                segments, night_weather, tz,
+                start_hour=day_window_start_hour, end_hour=day_window_end_hour)
+            teil = _tg_bezug_teil(mid, punkte, ampel=ampel, lang=lang)
+            if teil is not None:
+                parts.append(t(f"telegram.fuss.{mid}_bezug", lang, bezug=teil))
 
     if not parts:
         return None
@@ -1010,7 +1038,7 @@ def render_telegram_bubbles_mit_ampel(
         has_gap=has_gap,
         day_window_start_hour=day_window_start_hour,
         day_window_end_hour=day_window_end_hour,
-        lang=lang,
+        lang=lang, ampel=ampel,
     )
     if footer:
         overview_lines.append("")

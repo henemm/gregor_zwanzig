@@ -25,6 +25,7 @@ import pytest
 from app.models import OutlookState
 from output.renderers.narrow import _tg_day_footer, render_telegram_incomplete_hint
 from tests.helpers.telegram_briefing_fixture import TZ, _segment, build_texts
+from tests.helpers.ampel_allgemein import AMPEL_ALLGEMEIN
 
 REPO = Path(__file__).resolve().parents[1]
 KATALOG = REPO / "src" / "i18n" / "messages"
@@ -61,7 +62,7 @@ def _ohne_fremde_bausteine(texts: list[str]) -> list[str]:
 def _footer(vis_m: int) -> str:
     seg = _segment(1, (0.0, 8.4), (7, 12), [])
     seg = replace(seg, aggregated=replace(seg.aggregated, visibility_min_m=vis_m))
-    return _tg_day_footer([seg], _FOOTER_IDS, tz=TZ, lang="en") or ""
+    return _tg_day_footer([seg], _FOOTER_IDS, tz=TZ, lang="en", ampel=AMPEL_ALLGEMEIN) or ""
 
 
 def _alle_englischen_ausgaben() -> list[str]:
