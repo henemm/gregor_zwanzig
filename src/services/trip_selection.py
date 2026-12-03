@@ -127,7 +127,8 @@ def _vergleich_ist_aktiv(preset: dict, heute) -> bool:
     """Adressierbarkeits-Pruefung eines Ortsvergleichs (Issue #2282 Abschnitt
     1) — bewusst NICHT ``is_silenced()`` (Pause zaehlt hier als aktiv, sonst
     waere 'weiter' nie erreichbar). Nur ``archived_at``/``end_date`` machen
-    inaktiv, Referenztag ist der UTC-Kalendertag von ``now_utc``."""
+    inaktiv. Referenztag ``heute`` ist der ORTStag des Presets
+    (``preset_ortstag``, ADR-0044, #3546), nicht der UTC-Kalendertag."""
     if preset.get("archived_at"):
         return False
     end_date = preset.get("end_date")
@@ -139,6 +140,17 @@ def _vergleich_ist_aktiv(preset: dict, heute) -> bool:
         except ValueError:
             pass
     return True
+
+
+def _aktive_vergleiche(presets: list[dict], all_locations: dict,
+                       now_utc: datetime) -> list[dict]:
+    """Aktive Vergleiche, jeder gegen den Ortstag SEINES ersten aufloesbaren
+    Orts (#3546) — dieselbe Rechnung wie der Versand-Cron."""
+    # Lokaler Import: compare_slot_scheduler zieht die Scheduler-Kette nach.
+    from services.compare_slot_scheduler import preset_ortstag
+
+    return [p for p in presets
+            if _vergleich_ist_aktiv(p, preset_ortstag(p, all_locations, now_utc))]
 
 
 # Adversary F003 (#2282 Fix-Loop 1): GSM-7 kennt fuer diese ASCII-Zeichen nur
@@ -226,11 +238,14 @@ def _rueckfrage_mit_laenge(kandidaten: list[tuple[str, str]], laenge: int | None
 
 def resolve_active_target(
     trips: "list[Trip]", presets: list[dict], now_utc: datetime, *, channel: str,
-    englisch: bool = False, lang: Lang = "de", pausierte_ausblenden: bool = False,
+    all_locations: dict, englisch: bool = False, lang: Lang = "de",
+    pausierte_ausblenden: bool = False,
 ) -> ZielErgebnis:
     """Kind-neutrale Auswahl UND alle drei Ergebnistexte in einer Funktion
-    (Issue #2282 Abschnitt 1). Laedt selbst nichts — ``trips``/``presets``
-    kommen vom aufrufenden Reader.
+    (Issue #2282 Abschnitt 1). Laedt selbst nichts — ``trips``/``presets``/
+    ``all_locations`` kommen vom aufrufenden Reader. ``all_locations`` ist
+    Pflicht ohne Default (#3546): ein Vergleich ist aktiv bis einschliesslich
+    ``end_date`` am Ortstag seines ersten aufloesbaren Orts.
 
     Entscheidungstabelle:
       1 Trip, 0 Vergleiche        -> eindeutig Trip
@@ -241,8 +256,7 @@ def resolve_active_target(
     """
     sprache = _antwortsprache(englisch, channel, lang)
     trip = pick_active_trip(trips, now_utc)
-    heute = now_utc.date()
-    vergleiche = [p for p in presets if _vergleich_ist_aktiv(p, heute)]
+    vergleiche = _aktive_vergleiche(presets, all_locations, now_utc)
     if pausierte_ausblenden:
         # Bug #2615 (AC-1/3/4): Pausierte nur ausblenden, wenn danach noch ein
         # Ziel (aktiver Vergleich oder Trip) bleibt -- sonst bisheriges Verhalten.
@@ -267,7 +281,8 @@ def resolve_active_target(
 
 def resolve_trip_only_target(
     trips: "list[Trip]", presets: list[dict], now_utc: datetime,
-    *, channel: str = "", englisch: bool = False, lang: Lang = "de",
+    *, all_locations: dict, channel: str = "", englisch: bool = False,
+    lang: Lang = "de",
 ) -> ZielErgebnis:
     """Zielaufloesung fuer Befehle, die NUR einen Trip adressieren koennen
     (Issue #2417 Implementation Details Punkt 4: `_ROUTE_ONLY`, Metrik-
@@ -283,15 +298,14 @@ def resolve_trip_only_target(
     if trip is not None:
         return ZielErgebnis(kind="route", target=trip, text=None)
 
-    heute = now_utc.date()
-    vergleiche = [p for p in presets if _vergleich_ist_aktiv(p, heute)]
+    vergleiche = _aktive_vergleiche(presets, all_locations, now_utc)
     schluessel = "kein_aktives_ziel" if vergleiche else "kein_kandidat"
     return ZielErgebnis(kind=None, target=None, text=t(f"inbound.ziel.{schluessel}", sprache))
 
 
 def resolve_command_target(
     key: str | None, trips: "list[Trip]", presets: list[dict], now_utc: datetime,
-    *, channel: str, englisch: bool = False, lang: Lang = "de",
+    *, channel: str, all_locations: dict, englisch: bool = False, lang: Lang = "de",
 ) -> ZielErgebnis:
     """Geteilte Klassifizierungs-/Auflösungsfunktion fuer Telegram- UND
     Premium-SMS-Reader (Issue #2417 AC-18): ``key`` ist der bereits
@@ -315,8 +329,10 @@ def resolve_command_target(
     """
     if key in _BEIDE_KINDS_ONLY_SCHLUESSEL:
         return resolve_active_target(
-            trips, presets, now_utc, channel=channel, englisch=englisch, lang=lang,
+            trips, presets, now_utc, channel=channel, all_locations=all_locations,
+            englisch=englisch, lang=lang,
             pausierte_ausblenden=key in _PAUSIERTE_AUSBLENDEN_SCHLUESSEL,
         )
     return resolve_trip_only_target(trips, presets, now_utc, channel=channel,
+                                    all_locations=all_locations,
                                     englisch=englisch, lang=lang)

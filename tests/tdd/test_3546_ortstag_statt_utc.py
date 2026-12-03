@@ -264,6 +264,70 @@ def test_ac4_telegram_eingang_los_angeles_abend_adressiert_vergleich(monkeypatch
     assert _hat_vergleich_adressiert(calls, p["id"]), calls
 
 
+def _knopf_klick(monkeypatch, uid: str, data: str) -> tuple[list[str], list[InboundMessage]]:
+    """Echter Telegram-Knopf-Pfad (callback_query) bis zur Antwort, die die
+    angeklickte Nachricht ersetzt; nur die Telegram-HTTP-Grenze ist ersetzt."""
+    edits: list[str] = []
+    monkeypatch.setattr("app.loader.lookup_user_by_telegram_chat_id",
+                        lambda chat_id, data_dir="data": uid)
+    monkeypatch.setattr("output.channels.telegram.TelegramOutput.edit_message_text",
+                        lambda self, chat_id, message_id, text, reply_markup=None:
+                        edits.append(text))
+    monkeypatch.setattr("output.channels.telegram.TelegramOutput.answer_callback_query",
+                        lambda self, callback_query_id, text=None: None)
+    monkeypatch.setattr("services.notification_service.TelegramOutput.send",
+                        lambda self, subject, body, **kw: 1)
+    calls = _process_recorder(monkeypatch)
+    from services.inbound_telegram_reader import InboundTelegramReader
+
+    settings = Settings(telegram_bot_token="fake:token", telegram_chat_id="12345")
+    update = {"update_id": 2, "callback_query": {
+        "id": "cq-3546", "data": data,
+        "message": {"chat": {"id": 12345}, "message_id": 77,
+                    "date": int(LA_ABEND_UTC.timestamp())},
+    }}
+    with freeze_time(LA_ABEND_UTC):
+        InboundTelegramReader()._process_update(update, settings)
+    return edits, calls
+
+
+def test_ac4_telegram_knopf_pause_los_angeles_abend_adressiert_vergleich(monkeypatch, nutzer):
+    """AC-4 Telegram-Knopf ``act_pause`` (resolve_active_target): 20:00 Ortszeit
+    LA am letzten Tag -> der Vergleich wird pausiert, keine Kein-Kandidat-Antwort."""
+    uid = nutzer()
+    p = _preset_datei(uid, "Sierra", LA_TAG)
+    edits, calls = _knopf_klick(monkeypatch, uid, "act_pause")
+
+    assert edits, "AC-4 Knopf: die angeklickte Nachricht muss eine Antwort erhalten"
+    assert not any(k in e for e in edits for k in (KEIN_KANDIDAT, KEIN_KANDIDAT_EN)), (
+        f"AC-4 Knopf pause: Vergleich am Ortstag aktiv, keine Kein-Kandidat-Antwort: {edits!r}"
+    )
+    assert any(m.trip_name == "Sierra" for m in calls), (
+        f"AC-4 Knopf pause: der Vergleich 'Sierra' muss adressiert werden: {calls!r}"
+    )
+    gespeichert = json.loads((get_briefings_dir(uid) / f"{p['id']}.json").read_text())
+    assert gespeichert.get("schedule") != "daily", (
+        f"AC-4 Knopf pause: Vergleich muss danach pausiert sein: {gespeichert!r}"
+    )
+
+
+def test_ac4_telegram_knopf_trip_only_los_angeles_abend_meldet_kein_aktives_ziel(
+    monkeypatch, nutzer,
+):
+    """AC-4 Telegram-Knopf ``act_skip`` (resolve_trip_only_target): kein Trip,
+    Vergleich am Ortstag LA aktiv -> 'kein aktives Ziel' (nicht 'kein Kandidat',
+    wie es der UTC-Tag 04.12. ergaebe)."""
+    uid = nutzer()
+    _preset_datei(uid, "Sierra", LA_TAG)
+    edits, calls = _knopf_klick(monkeypatch, uid, "act_skip")
+
+    assert edits, "AC-4 Knopf: die angeklickte Nachricht muss eine Antwort erhalten"
+    assert not any(k in e for e in edits for k in (KEIN_KANDIDAT, KEIN_KANDIDAT_EN)), (
+        f"AC-4 Knopf skip: aktiver Vergleich (Ortstag) ist kein 'kein Kandidat': {edits!r}"
+    )
+    assert calls == [], f"ohne aktiven Trip darf kein Befehl laufen: {calls!r}"
+
+
 class _LernAntwort:
     def __init__(self, user_id: str):
         self._uid = user_id

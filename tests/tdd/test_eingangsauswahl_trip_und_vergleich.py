@@ -237,7 +237,7 @@ class TestEntscheidungstabelle:
         from services.trip_selection import resolve_active_target
 
         trip = _trip_obj("Korsika", 0)
-        erg = resolve_active_target([trip], [], _now(), channel="telegram")
+        erg = resolve_active_target([trip], [], _now(), channel="telegram", all_locations={})
         assert erg.kind == "route" and erg.target is trip and erg.text is None
 
     def test_ein_vergleich_ohne_trip_ist_eindeutig_vergleich(self):
@@ -246,7 +246,8 @@ class TestEntscheidungstabelle:
 
         p = _preset_dict("Alpenblick", schedule="manual", previous_schedule="daily",
                          paused_at="2026-09-10T08:00:00Z")
-        erg = resolve_active_target([_trip_obj("Alt", -20)], [p], _now(), channel="telegram")
+        erg = resolve_active_target([_trip_obj("Alt", -20)], [p], _now(), channel="telegram",
+                                    all_locations={})
         assert erg.kind == "vergleich" and erg.target["id"] == p["id"] and erg.text is None
 
     def test_trip_plus_ein_vergleich_ist_mehrdeutig(self):
@@ -255,6 +256,7 @@ class TestEntscheidungstabelle:
 
         erg = resolve_active_target(
             [_trip_obj("Korsika", 0)], [_preset_dict("Alpenblick")], _now(), channel="telegram",
+            all_locations={},
         )
         assert erg.kind is None and erg.target is None
         assert "Korsika" in erg.text and "Alpenblick" in erg.text
@@ -264,6 +266,7 @@ class TestEntscheidungstabelle:
 
         erg = resolve_active_target(
             [], [_preset_dict("Alpenblick"), _preset_dict("Seenblick")], _now(), channel="telegram",
+            all_locations={},
         )
         assert erg.kind is None
         assert "Alpenblick" in erg.text and "Seenblick" in erg.text
@@ -272,32 +275,38 @@ class TestEntscheidungstabelle:
         """Nur archived_at/end_date machen inaktiv — Vergleich mit Enddatum heute bleibt."""
         from services.trip_selection import resolve_active_target
 
-        # Referenztag ist der UTC-Kalendertag von `now_utc` (Vertrag von
-        # `_vergleich_ist_aktiv`), nicht `date.today()` der Prozesszone: der
-        # Root-conftest stellt die Prozesszone bewusst weg von UTC, sonst
-        # kippt der Test in der Stunde um Mitternacht (CI 2026-11-01).
-        from tests.helpers.ortstag import utc_tag
+        # Referenztag ist der ORTStag des Vergleichs (#3546, ADR-0044: Zone
+        # seines ersten aufloesbaren Orts), weder `date.today()` der
+        # Prozesszone noch der UTC-Kalendertag. Auckland liegt weit genug von
+        # UTC, dass ein UTC-Tag hier fast taeglich zu einem anderen Ergebnis
+        # fuehren wuerde.
+        from app.user import SavedLocation
+        from tests.helpers.ortstag import ortstag
 
+        ort = SavedLocation(id="loc-akl", name="Auckland", lat=-36.85, lon=174.76,
+                            elevation_m=50, timezone="Pacific/Auckland")
         jetzt = _now()
-        tag = utc_tag(now_utc=jetzt)
+        tag = ortstag(ort.lat, ort.lon, now_utc=jetzt)
         heute = tag.isoformat()
         gestern = (tag - timedelta(days=2)).isoformat()
         erg = resolve_active_target(
             [],
             [
-                _preset_dict("Archiv", archived_at="2026-09-01T00:00:00Z"),
-                _preset_dict("Vorbei", end_date=gestern),
-                _preset_dict("Heute", end_date=heute),
+                _preset_dict("Archiv", archived_at="2026-09-01T00:00:00Z",
+                             location_ids=[ort.id]),
+                _preset_dict("Vorbei", end_date=gestern, location_ids=[ort.id]),
+                _preset_dict("Heute", end_date=heute, location_ids=[ort.id]),
             ],
             jetzt,
             channel="telegram",
+            all_locations={ort.id: ort},
         )
         assert erg.kind == "vergleich" and erg.target["name"] == "Heute"
 
     def test_keiner_liefert_festen_text(self):
         from services.trip_selection import resolve_active_target
 
-        erg = resolve_active_target([], [], _now(), channel="telegram")
+        erg = resolve_active_target([], [], _now(), channel="telegram", all_locations={})
         assert erg.kind is None and erg.target is None
         assert KEIN_KANDIDAT in erg.text
 
@@ -324,6 +333,7 @@ class TestF002ResolveCommandTargetZiellosGuard:
         trip = _trip_obj("Korsika", 0)
         erg = resolve_command_target(
             key, [trip], [_preset_dict("Alpenblick")], _now(), channel="telegram",
+            all_locations={},
         )
         assert erg.kind == "route" and erg.target is trip and erg.text is None, (
             f"resolve_command_target({key!r}, ...) lief in die Mehrdeutigkeit "
@@ -349,12 +359,12 @@ class TestAC15Kuerzung:
 
         trip = _trip_obj("Korsika Fernwanderweg GR20 komplett Nord-Süd", 0)
         presets = [_preset_dict(n) for n in self.NAMEN]
-        tg = resolve_active_target([trip], presets, _now(), channel="telegram")
+        tg = resolve_active_target([trip], presets, _now(), channel="telegram", all_locations={})
         assert _gsm7_len(tg.text) > 160, "Fixture muss ohne Kürzung über 160 liegen"
         for n in self.NAMEN + [trip.name]:
             assert n in tg.text, f"Telegram darf nicht kürzen: {n!r} fehlt"
 
-        sms = resolve_active_target([trip], presets, _now(), channel="premium_sms")
+        sms = resolve_active_target([trip], presets, _now(), channel="premium_sms", all_locations={})
         assert _gsm7_len(sms.text) <= 153, f"{_gsm7_len(sms.text)} Zeichen: {sms.text!r}"
         for n in self.NAMEN + [trip.name]:
             assert n[:4] in sms.text, f"Kandidat {n!r} fehlt in der gekürzten Rückfrage"
@@ -431,7 +441,7 @@ class TestF003Gsm7UnsichereZeichen:
         trip = _trip_obj("Alpentour", 0)
         presets = [_preset_dict(n) for n in self.NAMEN]
 
-        sms = resolve_active_target([trip], presets, _now(), channel="premium_sms")
+        sms = resolve_active_target([trip], presets, _now(), channel="premium_sms", all_locations={})
 
         assert_gsm7_clean(sms.text, "F003 Ortsvergleich-Rueckfrage (premium_sms)")
         assert _gsm7_len(sms.text) <= 160, f"{_gsm7_len(sms.text)} Zeichen: {sms.text!r}"
@@ -442,7 +452,7 @@ class TestF003Gsm7UnsichereZeichen:
             )
 
         # Telegram bleibt unveraendert (kein Sanierungsbedarf, kein Limit).
-        tg = resolve_active_target([trip], presets, _now(), channel="telegram")
+        tg = resolve_active_target([trip], presets, _now(), channel="telegram", all_locations={})
         for n in self.NAMEN:
             assert n in tg.text, f"Telegram darf Namen nicht falten/kürzen: {n!r} fehlt"
 

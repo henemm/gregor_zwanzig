@@ -77,6 +77,15 @@ def _norm_gefaltet(s: str) -> str:
     return _norm(_gsm7_sicher(s))
 
 
+def _orte_des_nutzers(user_id: str) -> dict:
+    """Orte DIESES Nutzers als ``{id: SavedLocation}`` (#3546) — Grundlage
+    des Ortstags eines Vergleichs (``preset_ortstag``). Geteilt von Telegram-,
+    SMS-Reader und Befehlsverarbeiter; ``user_id`` stammt aus dem Eingang."""
+    from app.loader import load_all_locations
+
+    return {o.id: o for o in load_all_locations(user_id=user_id)}
+
+
 def _rest_ist_gueltiger_befehl(rest: str) -> bool:
     """Adversary F002 (#2282 Fix-Loop 1): Gueltigkeits-Pruefung fuer den Rest
     NACH einem moeglichen Namens-Praefix. Heisst ein Trip/Vergleich zufaellig
@@ -1490,6 +1499,7 @@ class TripCommandProcessor:
 
             erg = resolve_active_target(
                 [trip_treffer], [preset_treffer], msg.received_at, channel=msg.channel,
+                all_locations=_orte_des_nutzers(msg.user_id),  # #3546: Ortstag
                 englisch=self._en, lang=self._lang,
             )
             return CommandResult(
@@ -1594,13 +1604,13 @@ class TripCommandProcessor:
     def _compare_ortstag(self, preset_id: str, msg: InboundMessage) -> date:
         """Ortstag des Presets zum Eingangszeitpunkt (dieselbe Rechnung wie
         der Cron, ``preset_ortstag``). Unbekanntes Preset ⇒ ``KeyError``."""
-        from app.loader import compare_preset_to_dict, load_all_locations, load_compare_presets
+        from app.loader import compare_preset_to_dict, load_compare_presets
         from services.compare_slot_scheduler import preset_ortstag
 
         preset = next((p for p in load_compare_presets(msg.user_id) if p.id == preset_id), None)
         if preset is None:
             raise KeyError(preset_id)
-        orte = {o.id: o for o in load_all_locations(user_id=msg.user_id)}
+        orte = _orte_des_nutzers(msg.user_id)
         return preset_ortstag(compare_preset_to_dict(preset), orte, msg.received_at)
 
     def _compare_versand(

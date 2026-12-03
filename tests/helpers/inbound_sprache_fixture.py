@@ -142,7 +142,8 @@ def _ziel(key, trips, presets, channel: str, lang: str | None) -> str:
     from services.trip_selection import resolve_command_target
 
     kw = {} if lang is None else {"lang": lang}
-    return resolve_command_target(key, trips, presets, JETZT, channel=channel, **kw).text
+    return resolve_command_target(key, trips, presets, JETZT, channel=channel,
+                                  all_locations={}, **kw).text
 
 
 def _abschnitte(faelle: dict[str, str]) -> str:

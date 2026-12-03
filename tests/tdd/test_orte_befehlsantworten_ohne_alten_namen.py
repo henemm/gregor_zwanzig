@@ -85,11 +85,11 @@ def test_orte_zielauswahl_ohne_alten_namen(lang):
     texte = {}
     for kanal in ("telegram", "email", "premium_sms"):
         texte[f"kein_kandidat_{kanal}"] = resolve_command_target(
-            "status", [], [], JETZT, channel=kanal, lang=lang).text
+            "status", [], [], JETZT, channel=kanal, all_locations={}, lang=lang).text
         texte[f"kein_aktives_{kanal}"] = resolve_command_target(
-            "status", [], [eins], JETZT, channel=kanal, lang=lang).text
+            "status", [], [eins], JETZT, channel=kanal, all_locations={}, lang=lang).text
         texte[f"mehrdeutig_{kanal}"] = resolve_command_target(
-            "pause", trips, [eins, zwei], JETZT, channel=kanal, lang=lang).text
+            "pause", trips, [eins, zwei], JETZT, channel=kanal, all_locations={}, lang=lang).text
     _ohne_alten_namen(texte)
     marke = {"de": "(Orte)", "en": "(locations)"}[lang]
     assert marke in texte["mehrdeutig_telegram"], texte["mehrdeutig_telegram"]

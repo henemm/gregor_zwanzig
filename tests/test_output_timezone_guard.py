@@ -975,18 +975,6 @@ KNOWN_VIOLATIONS: dict[str, str] = {
         "Vergleichsseiten liegen in UTC, die Ortstag-Entscheidung faellt "
         "spaeter in der Alarmauswertung."
     ),
-    "src/services/stage_weather.py::_to_utc_date::0": (
-        "OFFEN(#3546) — UTC-Kalendertag eines Zeitreihenpunkts, verglichen "
-        "in _derive_is_day mit dem ORTS-Etappendatum: am Tagesrand falscher Tag."
-    ),
-    "src/services/trip_selection.py::resolve_active_target::0": (
-        "OFFEN(#3546) — heute = now_utc.date() waehlt Etappe/Vorgabe nach "
-        "dem UTC-Tag statt dem Ortstag des Trips."
-    ),
-    "src/services/trip_selection.py::resolve_trip_only_target::0": (
-        "OFFEN(#3546) — heute = now_utc.date(), derselbe UTC-statt-Ortstag-"
-        "Fehler wie resolve_active_target."
-    ),
 }
 
 # Warum kein Zeilen-Ausnahme-Marker (``# tz-ok``, Issue #2015 C5-10, bewusst
