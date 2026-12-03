@@ -95,3 +95,11 @@ Adversary auf Merge-Stand, CI 6/6, Merge, Staging-Abnahme (Etappen-Häkchen im E
 
 **Open Questions:** keine (PO-Entscheidungen vom 2026-11-30 in der Spec). Handy-Etappenkarte-Golden „fachlich“ wird
 bei der Abnahme gezeigt (Sammelauftrag #3648).
+
+## Stand Übergabe (2026-12-03, nach Phase 6)
+
+- Adversary auf dem Merge-Stand: Runde 1 AMBIGUOUS (keine Fehlfunktion, 7 Testlücken F001–F007), Lücken per Tests geschlossen,
+  Runde 2 VERIFIED (11 Mutationen rot). Protokoll `docs/artifacts/feat-16-nacht-ueberwachen/adversary-dialog.md` (committet).
+- PR #3636 Branch `claude/16-nacht-ueberwachen` gepusht; nächster Schritt `/60-validate #16`, danach CI 6/6, Merge, `/70-deploy`
+  (Staging-Abnahme: Etappen-Häkchen im Editor, Handy-Etappenkarte dem PO zeigen laut #3648, Trip-Mail-Validator).
+- Im Worktree liegt ein ungetrackter Symlink `frontend/node_modules` (vom Adversary für vitest angelegt, harmlos).
