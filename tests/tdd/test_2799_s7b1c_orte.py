@@ -15,7 +15,7 @@ Kompakt, Telegram und SMS zeigen sie erst mit S7b2. Beobachtet wird daher an
 der Stelle, an der die Ampel je Ort in den Zellen-/Ausblickbau EINGEHT: die
 echten Bausteine (``_render_location_section``, ``_render_location_outlook``,
 ``hour_cell_texts``, ``_build_location_outlook_rows``, ``render_outlook_plain``,
-``_ausblickzeile``, ``_telegram_location_block``, ``_sms_location_variants``)
+``_ausblickzeile``, ``_telegram_ort_nachricht`` (#3710), ``_sms_location_variants``)
 laufen unveraendert und werden nur mitgeschrieben (Ampel-Argument + Ergebnis).
 In der HTML-Mail wird zusaetzlich die sichtbare Wirkung geprueft.
 
@@ -211,13 +211,14 @@ def _tg_ampel(args, _kwargs):
 
 
 def _telegram(result, **kw) -> str:
+    """Ort-Nachrichten (ohne Kopf-Nachricht, #3710/ADR-0134) als ein Text."""
     with freeze_time(JETZT_UTC):
-        return comparison.render_compare_telegram(result, **kw)
+        return "\n".join(comparison.render_compare_telegram(result, **kw)[1:])
 
 
 def test_ac2_telegram_einfach_und_ausblick_je_ort(monkeypatch):
     _aktiviert(monkeypatch)
-    block = _mitschrift(monkeypatch, comparison, "_telegram_location_block", _tg_ampel, _erstes)
+    block = _mitschrift(monkeypatch, comparison, "_telegram_ort_nachricht", _tg_ampel, _erstes)
     _telegram(_ergebnis(), enabled_metrics=KANAL_METRIKEN,
               metric_formats={m: True for m in KANAL_METRIKEN}, preset=_preset(),
               outlook_enabled=True, outlook_metrics=AUSBLICK)
@@ -258,7 +259,7 @@ def test_ac3_uebersicht_und_kopf_bleiben_bei_der_preset_ampel(monkeypatch):
 
 def test_ac4_telegram_ohne_preset_fehlerfrei_ohne_ampel(monkeypatch):
     _aktiviert(monkeypatch)
-    block = _mitschrift(monkeypatch, comparison, "_telegram_location_block", _tg_ampel, _erstes)
+    block = _mitschrift(monkeypatch, comparison, "_telegram_ort_nachricht", _tg_ampel, _erstes)
     text = _telegram(_ergebnis(), enabled_metrics=KANAL_METRIKEN,
                      metric_formats={m: True for m in KANAL_METRIKEN})
     assert "Gipfel" in text and "Tal" in text, text
@@ -274,7 +275,7 @@ def test_ac6_fehlerort_bleibt_na_gueltige_orte_je_ort(monkeypatch):
     _aktiviert(monkeypatch)
     result = _ergebnis(mit_fehlerort=True)
     sms_teile = _mitschrift(monkeypatch, comparison, "_sms_location_variants", _kw_ampel, _erstes)
-    tg_bloecke = _mitschrift(monkeypatch, comparison, "_telegram_location_block",
+    tg_bloecke = _mitschrift(monkeypatch, comparison, "_telegram_ort_nachricht",
                              _tg_ampel, _erstes)
     sektion = _mitschrift(monkeypatch, compare_html, "_render_location_section",
                           _kw_ampel, _erstes)

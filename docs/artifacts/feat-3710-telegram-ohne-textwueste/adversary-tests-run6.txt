@@ -1,0 +1,126 @@
+........................................................................ [ 94%]
+....                                                                     [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/tranquil-strolling-pearl/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/tranquil-strolling-pearl/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+tests/tdd/test_3710_telegram_orte_versand.py: 6 warnings
+tests/tdd/test_orte_vortag_validator_3342.py: 4 warnings
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/tranquil-strolling-pearl/src/services/scheduler_dispatch_service.py:653: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    entry["letzter_versand"] = _datetime.utcnow().isoformat() + "Z"
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+__________________ test_ac17_beschaedigte_datei_stoert_nicht ___________________
+------------------------------ Captured log call -------------------------------
+WARNING  compare_weather_snapshot:compare_weather_snapshot.py:132 Vortag-Stand orte-vortag__loc-sulden__vortag_2026-10-28.json unlesbar (#3342): Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+___________________ test_load_vortag_fehlend_unlesbar_und_ok ___________________
+------------------------------ Captured log call -------------------------------
+WARNING  compare_weather_snapshot:compare_weather_snapshot.py:132 Vortag-Stand abo__loc-kronplatz__vortag_2026-10-28.json unlesbar (#3342): Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+WARNING  compare_weather_snapshot:compare_weather_snapshot.py:132 Vortag-Stand abo__loc-kronplatz__vortag_2026-10-28.json unlesbar (#3342): 'aggregated'
+WARNING  compare_weather_snapshot:compare_weather_snapshot.py:132 Vortag-Stand abo__loc-kronplatz__vortag_2026-10-28.json unlesbar (#3342): 'int' object has no attribute 'items'
+____ test_zustellung_laeuft_weiter_wenn_speichern_fuer_einen_ort_scheitert _____
+------------------------------ Captured log call -------------------------------
+ERROR    compare_weather_snapshot:compare_weather_snapshot.py:120 Failed to save vortag snapshot orte-vortag/loc-sulden: [Errno 21] Is a directory: '/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-7553/data_root23/users/einstellung-331c0bc4be/compare_weather_snapshots/.orte-vortag__loc-sulden__vortag_2026-10-29.json.6685f5cf4d3b4248a7aa04053e3ab2dd.tmp' -> '/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-7553/data_root23/users/einstellung-331c0bc4be/compare_weather_snapshots/orte-vortag__loc-sulden__vortag_2026-10-29.json'
+________________ test_vortag_speichern_fail_soft_und_error_ort _________________
+------------------------------ Captured log call -------------------------------
+WARNING  compare_briefing_aufbau:compare_briefing_aufbau.py:149 Vortag-Stand Ort loc-kaputt nicht gespeichert (#3342): 'object' object has no attribute 't2m_c'
+WARNING  compare_weather_snapshot:compare_weather_snapshot.py:146 Vortag-Aufraeumen abo fehlgeschlagen: month must be in 1..12
+__________________ test_compare_vortag_laden_fail_soft_je_ort __________________
+------------------------------ Captured log call -------------------------------
+WARNING  compare_briefing_aufbau:compare_briefing_aufbau.py:126 Vortag-Vergleich Ort loc-kaputt uebersprungen (#3342): 'object' object has no attribute 't2m_c'
+___________ test_ac7_http_400_fallback_ohne_html_mit_gleichem_inhalt ___________
+------------------------------ Captured log call -------------------------------
+WARNING  output.channels.telegram:telegram.py:553 Telegram API rejected HTML payload (status 400), retrying without parse_mode (subject='Orte: Tiroler Orte (29.10.2026)')
+WARNING  output.channels.telegram:telegram.py:601 Telegram 400-fallback (no parse_mode) delivered (subject='Orte: Tiroler Orte (29.10.2026)')
+WARNING  output.channels.telegram:telegram.py:553 Telegram API rejected HTML payload (status 400), retrying without parse_mode (subject='Orte: Tiroler Orte (29.10.2026)')
+WARNING  output.channels.telegram:telegram.py:601 Telegram 400-fallback (no parse_mode) delivered (subject='Orte: Tiroler Orte (29.10.2026)')
+__________ test_ac8_teilfehler_reihenfolge_und_hinweis_unvollstaendig __________
+------------------------------ Captured log call -------------------------------
+ERROR    output.channels.telegram:telegram.py:561 Telegram API returned status 500: {"ok": false}
+ERROR    services.notification_service:notification_service.py:1828 Compare telegram 2/4 failed for 'Orte: Tiroler Orte (29.10.2026)': [telegram] Telegram API returned status 500
+=========================== short test summary info ============================
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_resolver_schalter_nur_true_schaltet_ein[True-True]
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_resolver_schalter_nur_true_schaltet_ein[False-False]
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_resolver_schalter_nur_true_schaltet_ein[None-False]
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_resolver_schalter_nur_true_schaltet_ein[ja-False]
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_resolver_schalter_nur_true_schaltet_ein[true-False]
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_ac9_store_prune_und_trennung
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_adapter_saetze_de_en
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_ac1_bestand_ohne_feld_unveraendert_auch_mit_vortag_dateien
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_ac2_block_zeile_je_ort_html_und_text
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_ac3_nur_gewaehlte_metriken
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_ac4_ohne_vortag_kein_block_kein_fehler
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_ac5_nur_orte_mit_vortag
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_ac6_ein_ort_ohne_ortsnamen
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_ac7_schreibt_auch_bei_schalter_aus_und_block_erscheint_danach
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_ac8_on_demand_schreibt_nicht_zeigt_aber_block
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_ac10_telegram_zeile_je_ort
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_ac11_sms_premium_und_kurzform_byte_gleich
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_ac12_kompakt_ignoriert_block
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_ac15_englisch
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_ac16_zwei_nutzer_getrennt
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_ac17_beschaedigte_datei_stoert_nicht
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_vortag_zeilen_schalter_aus_ignoriert_vorhandenen_vortag
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_load_vortag_fehlend_unlesbar_und_ok
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_zustellung_laeuft_weiter_wenn_speichern_fuer_einen_ort_scheitert
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_vortag_speichern_fail_soft_und_error_ort
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_compare_vortag_laden_fail_soft_je_ort
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_ac9_aufraeumgrenze_sieben_tage_bleibt_acht_weg
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_f003_telegram_vortag_zeile_folgt_slot[morning-False]
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_f003_telegram_vortag_zeile_folgt_slot[evening-True]
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_f004_editor_adapter_schalter_nur_true[True-True]
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_f004_editor_adapter_schalter_nur_true[true-False]
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_f004_editor_adapter_schalter_nur_true[1-False]
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_f004_editor_adapter_schalter_nur_true[None-False]
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_f004_editor_adapter_schalter_nur_true[fehlt-False]
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_f004_editor_adapter_schalter_nur_true[False-False]
+PASSED tests/tdd/test_orte_vortag_vergleich_3342.py::test_f004_abgeschaltete_tabellenzeile_nicht_im_vortag_satz
+PASSED tests/tdd/test_3710_telegram_orte_steckbrief.py::test_ac1_drei_orte_kopf_plus_je_ort_eine_nachricht
+PASSED tests/tdd/test_3710_telegram_orte_steckbrief.py::test_ac2_ein_ort_zwei_nachrichten_ohne_vergleich[de-vergleich]
+PASSED tests/tdd/test_3710_telegram_orte_steckbrief.py::test_ac2_ein_ort_zwei_nachrichten_ohne_vergleich[en-comparison]
+PASSED tests/tdd/test_3710_telegram_orte_steckbrief.py::test_ac3_ortsnachricht_warnung_und_werte_je_zeile
+PASSED tests/tdd/test_3710_telegram_orte_steckbrief.py::test_ac4_fett_und_ampelpunkt_nur_ab_gelb
+PASSED tests/tdd/test_3710_telegram_orte_steckbrief.py::test_ac4_stunde_als_uhr_statt_at[de-B\xf6en-\xb7 16 Uhr]
+PASSED tests/tdd/test_3710_telegram_orte_steckbrief.py::test_ac4_stunde_als_uhr_statt_at[en-Gusts-\xb7 16:00]
+PASSED tests/tdd/test_3710_telegram_orte_steckbrief.py::test_ac5_rest_im_aufklappbaren_block
+PASSED tests/tdd/test_3710_telegram_orte_steckbrief.py::test_ac6_acht_orte_neun_nachrichten_wertemenge_gleich
+PASSED tests/tdd/test_3710_telegram_orte_steckbrief.py::test_symbol_jede_katalog_metrik_hat_genau_ein_symbol
+PASSED tests/tdd/test_3710_telegram_orte_steckbrief.py::test_symbol_jede_wertzeile_beginnt_mit_katalog_symbol[de]
+PASSED tests/tdd/test_3710_telegram_orte_steckbrief.py::test_symbol_jede_wertzeile_beginnt_mit_katalog_symbol[en]
+PASSED tests/tdd/test_3710_telegram_orte_steckbrief.py::test_symbol_ab_gelb_ampelpunkt_vor_symbol_und_fett
+PASSED tests/tdd/test_3710_telegram_orte_steckbrief.py::test_ac7_sonderzeichen_escaped_html_gueltig
+PASSED tests/tdd/test_3710_telegram_orte_steckbrief.py::test_ac7_fehlertext_eines_ortes_escaped_html_gueltig
+PASSED tests/tdd/test_3710_telegram_orte_steckbrief.py::test_ac10_kanalparitaet_orte_und_werte
+PASSED tests/tdd/test_3710_telegram_orte_steckbrief.py::test_ac10_kurzform_bleibt_eine_nachricht_mit_sms_text[de]
+PASSED tests/tdd/test_3710_telegram_orte_steckbrief.py::test_ac10_kurzform_bleibt_eine_nachricht_mit_sms_text[en]
+PASSED tests/tdd/test_3710_telegram_orte_steckbrief.py::test_ac11_warnungen_nicht_abrufbar_nur_im_kopf
+PASSED tests/tdd/test_3710_telegram_orte_steckbrief.py::test_ac11_nachhol_hinweis_nur_im_kopf
+PASSED tests/tdd/test_3710_telegram_orte_steckbrief.py::test_ac12_englisch_neue_texte_aus_dem_katalog
+PASSED tests/tdd/test_3710_telegram_orte_versand.py::test_ac6_acht_orte_kommen_alle_an_mitschrift_je_nachricht
+PASSED tests/tdd/test_3710_telegram_orte_versand.py::test_ac7_http_400_fallback_ohne_html_mit_gleichem_inhalt
+PASSED tests/tdd/test_3710_telegram_orte_versand.py::test_ac8_teilfehler_reihenfolge_und_hinweis_unvollstaendig
+PASSED tests/tdd/test_3710_telegram_orte_versand.py::test_ac8_tastatur_nur_an_der_letzten_nachricht
+PASSED tests/tdd/test_3710_telegram_orte_versand.py::test_ac9_zwei_nutzer_strikt_getrennt
+PASSED tests/tdd/test_3710_telegram_orte_versand.py::test_ac10_kurzform_versand_eine_nachricht_ohne_parse_mode_waechter
+PASSED tests/tdd/test_3710_telegram_orte_versand.py::test_ac13_vorschau_nachrichten_mit_leerzeile
+PASSED tests/tdd/test_3710_telegram_orte_versand.py::test_fehlkonfiguration_telegram_wird_durchgereicht_nicht_als_gesendet
+PASSED tests/tdd/test_orte_vortag_validator_3342.py::test_soll_aus_ohne_block_besteht
+PASSED tests/tdd/test_orte_vortag_validator_3342.py::test_soll_an_ohne_block_scheitert
+PASSED tests/tdd/test_orte_vortag_validator_3342.py::test_soll_aus_mit_block_scheitert
+PASSED tests/tdd/test_orte_vortag_validator_3342.py::test_soll_an_mit_block_besteht
+PASSED tests/tdd/test_3710_telegram_orte_validator.py::test_ac14_gueltige_mitschrift_kopf_und_je_ort_besteht
+PASSED tests/tdd/test_3710_telegram_orte_validator.py::test_ac14_fehlender_ort_faellt_durch
+PASSED tests/tdd/test_3710_telegram_orte_validator.py::test_ac14_fehlender_kopf_faellt_durch
+PASSED tests/tdd/test_3710_telegram_orte_validator.py::test_ac14_wort_vergleich_faellt_durch
+PASSED tests/tdd/test_3710_telegram_orte_validator.py::test_ac14_altes_einzelnachricht_format_faellt_durch
+PASSED tests/tdd/test_3710_telegram_orte_validator.py::test_ac14_falsches_symbol_faellt_durch
+PASSED tests/tdd/test_3710_telegram_orte_validator.py::test_ac14_fehlendes_symbol_im_aufklappbaren_block_faellt_durch

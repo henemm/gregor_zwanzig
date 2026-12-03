@@ -27,6 +27,7 @@ from tests.helpers.einstellung_gleich_mail_orte import (
     klartext_ausblick, klartext_stundenverlauf, klartext_vergleichstabelle,
     orte_anlegen, preset_dict, wetter_naht,
 )
+from tests.helpers.orte_telegram_text import orte_telegram_text, ortsbloecke
 from tests.helpers.transport_mitschrift import aufzeichner_installieren
 from tests.tdd._compare_kette_fixtures import (
     nutzer_anlegen, preset_ablegen, preset_laden, settings_fuer, transport_einrichten,
@@ -103,11 +104,24 @@ def senden(mit, p: dict, *, slot: str = "morning", uid: str | None = None) -> di
     assert len(mail) == 1, f"Vorbedingung: genau eine Mail, {mit!r}"
     aus = {"uid": uid, "html": mail[0]["body"], "plain": mail[0]["plain_text_body"],
            "hourly_header": mail[0].get("compare_hourly_enabled")}
-    for kanal in ("telegram", "sms", "premium_sms"):
+    for kanal in ("sms", "premium_sms"):
         sendungen = mit.sendungen(kanal)
         assert len(sendungen) == 1, f"Vorbedingung: genau eine {kanal}-Sendung, {mit!r}"
         aus[kanal] = sendungen[0]["body"]
+    aus["telegram"] = telegram_text(mit, p)
     return aus
+
+
+def telegram_text(mit, p: dict) -> str:
+    """Orte-Telegram einer Sendung (ADR-0134, #3710): Normalstil = Kopf + je Ort
+    eine HTML-Nachricht (als Klartext gelesen), Kurzform = EINE Nachricht."""
+    sendungen = mit.sendungen("telegram")
+    if any(s["parse_mode"] == "HTML" for s in sendungen):
+        assert len(sendungen) == 1 + len(p["location_ids"]), (
+            f"Vorbedingung: Kopf + je Ort eine Telegram-Nachricht, {mit!r}")
+        return orte_telegram_text([s["body"] for s in sendungen])
+    assert len(sendungen) == 1, f"Vorbedingung: genau eine telegram-Sendung, {mit!r}"
+    return sendungen[0]["body"]
 
 
 # ---------------------------------------------------------------------------
@@ -124,15 +138,8 @@ KUERZEL = {"gust": "G", "temperature": "D", "wind": "W", "precipitation": "R",
 
 
 def tg_bloecke(tg: str) -> dict[str, list[str]]:
-    """Telegram -> {Ort: eingerueckte Zeilen des Ortsblocks}."""
-    bloecke: dict[str, list[str]] = {}
-    aktuell = None
-    for z in tg.splitlines():
-        if z in ORTSNAMEN:
-            aktuell = bloecke.setdefault(z, [])
-        elif aktuell is not None and z.startswith("   "):
-            aktuell.append(z.strip())
-    return bloecke
+    """Telegram-Klartext -> {Ort: Zeilen der Ort-Nachricht} (ADR-0134)."""
+    return ortsbloecke(tg)
 
 
 def _tg_kopf() -> str:
@@ -143,7 +150,8 @@ def tg_werte(block: list[str]) -> list[str]:
     """Zell-Kennungen der Telegram-Liste eines Ortes (ohne Ausblick), in Folge."""
     if _tg_kopf() in block:
         block = block[:block.index(_tg_kopf())]
-    zellen = [c for z in block if " · " in z or re.match(r"^\S+ \S", z) for c in z.split(" · ")]
+    # ADR-0134: je Zeile eine Zelle (Stunde `` · 14 Uhr`` dahinter).
+    zellen = [z.split(" · ")[0] for z in block]
     aus = []
     for c in zellen:
         treffer = [m for m, n in TG.items() if c.startswith(n + " ")]

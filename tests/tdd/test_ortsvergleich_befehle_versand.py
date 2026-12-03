@@ -197,6 +197,23 @@ def _briefing_telegram(mit, uid: str) -> list[dict]:
     return [s for s in mit.sendungen("telegram") if str(s["empfaenger"]) == f"chat-{uid}"]
 
 
+def _anzahl_briefings(sendungen: list[dict]) -> int:
+    """Zahl der Orte-Briefings in den Telegram-Sendungen. ADR-0134 (#3710): ein
+    Briefing (Normalstil) = Kopf-Nachricht ("N Orte: ...") + je Ort genau eine
+    Nachricht direkt dahinter; Kurzform = EINE Nachricht ohne ``parse_mode``."""
+    anzahl, i = 0, 0
+    while i < len(sendungen):
+        kopf = sendungen[i]
+        assert not (kopf["body"] or "").startswith("<b>📍"), f"Ort ohne Kopf: {sendungen!r}"
+        m = re.search(r"^(\d+) (?:Orte?|locations?): ", kopf["body"] or "", re.M)
+        n = int(m.group(1)) if kopf["parse_mode"] == "HTML" and m else 0
+        orte = sendungen[i + 1:i + 1 + n]
+        assert len(orte) == n and all((o["body"] or "").startswith("<b>📍") for o in orte), (
+            f"Kopf + {n} Ort-Nachrichten erwartet: {sendungen!r}")
+        anzahl, i = anzahl + 1, i + 1 + n
+    return anzahl
+
+
 def _log(uid: str) -> list[dict]:
     pfad = get_data_dir(uid) / "briefing_log.json"
     if not pfad.exists():
@@ -246,7 +263,7 @@ def test_ac1_report_per_telegram_liefert_auf_allen_aktivierten_kanaelen(monkeypa
     )
     assert len(mit.sendungen("sms")) == 1, mit
     assert len(mit.sendungen("premium_sms")) == 1, mit
-    assert len(_briefing_telegram(mit, uid)) == 1, mit
+    assert _anzahl_briefings(_briefing_telegram(mit, uid)) == 1, mit
     antworten = "\n".join(s["body"] or "" for s in _an_eingang(mit))
     assert "Report wird jetzt gesendet" in antworten, (
         f"AC-1: Bestaetigung im Wortlaut des Trip-report erwartet: {antworten!r}"
@@ -267,7 +284,7 @@ def test_ac2_heute_per_telegram_nur_auf_telegram(mit):
     assert mit.kanaele == ["telegram"], (
         f"AC-2: heute kam ueber Telegram -- NUR Telegram darf bedient werden: {mit!r}"
     )
-    assert len(_briefing_telegram(mit, uid)) == 1, mit
+    assert _anzahl_briefings(_briefing_telegram(mit, uid)) == 1, mit
     assert res.suppress_email_reply is True, "das Briefing IST die Antwort"
     eintraege = [e for e in _log(uid) if e.get("entity_type") == "compare"]
     assert eintraege and eintraege[-1]["channels"] == ["telegram"], eintraege
@@ -300,7 +317,7 @@ def test_ac3_morgen_zieltag_ist_ortstag_plus_eins_und_abendslot(mit):
     ortstag = preset_ortstag(kette.preset_laden(uid, preset["id"]), orte, eingang)
     assert ortstag == date(2026, 7, 7), ortstag
     briefing = _briefing_telegram(mit, uid)
-    assert len(briefing) == 1, f"AC-3: genau ein Briefing auf Telegram: {mit!r} / {res!r}"
+    assert _anzahl_briefings(briefing) == 1, f"AC-3: genau ein Briefing auf Telegram: {mit!r} / {res!r}"
     erwartet = build_compare_preset_subject(preset["name"], ortstag + timedelta(days=1))
     assert erwartet == build_compare_preset_subject(preset["name"], date(2026, 7, 8))
     assert briefing[0]["subject"] == erwartet, (
@@ -696,7 +713,7 @@ def test_ac10_telegram_mit_vergleichsnamen_bedient_genau_den_vergleich(monkeypat
 
     _telegram_eingang(monkeypatch, uid, "alpenblick heute")
 
-    assert len(_briefing_telegram(mit, uid)) == 1, mit
+    assert _anzahl_briefings(_briefing_telegram(mit, uid)) == 1, mit
     assert mit.sendungen("email") == [], "heute ist kanaltreu"
     alle = "\n".join(s["body"] or "" for s in _an_eingang(mit))
     assert "Korsika" not in alle and UEBERGANGSANTWORT not in alle, alle
@@ -730,7 +747,7 @@ def test_ac11_nur_ein_vergleich_ohne_namen_wird_bedient(monkeypatch, mit, befehl
 
     alle = "\n".join(s["body"] or "" for s in _an_eingang(mit))
     assert KEIN_AKTIVES_ZIEL_TEXT not in alle and "Kein aktiver Trip" not in alle, alle
-    assert len(_briefing_telegram(mit, uid)) == 1, (
+    assert _anzahl_briefings(_briefing_telegram(mit, uid)) == 1, (
         f"AC-11: der einzige Vergleich muss bedient werden: {mit!r}"
     )
 

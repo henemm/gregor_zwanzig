@@ -195,8 +195,11 @@ class OrteMail:
     plain: str
     empfaenger: list
     #: #3155: Telegram-Text derselben Sendung (``None`` = kein Telegram
-    #: versendet, z. B. ``send_telegram`` aus).
+    #: versendet, z. B. ``send_telegram`` aus). ADR-0134 (#3710): Normalstil =
+    #: Kopf + je Ort eine HTML-Nachricht, hier als EIN Klartext (Leerzeile
+    #: zwischen den Nachrichten); wortgleich in ``telegram_nachrichten``.
     telegram: Optional[str] = None
+    telegram_nachrichten: Optional[list] = None
 
 
 #: #3155: Briefing-Typ -> Tagesversatz wie im Slot-Scheduler (Morgen = 0,
@@ -253,9 +256,13 @@ def sende_orte_mail(preset_json: dict, *, uid: Optional[str] = None,
     assert len(gesendet) == 1, f"Vorbedingung: genau eine Mail erwartet, {len(gesendet)} gesendet"
     assert len(telegram) <= 1, f"Vorbedingung: hoechstens eine Telegram-Sendung, {len(telegram)}"
     m = gesendet[0]
+    from tests.helpers.orte_telegram_text import orte_telegram_text
+
+    nachrichten = telegram[0] if telegram else None
     return OrteMail(uid, roh, m["subject"],
                     m["html"], m["plain"], list(empfaenger),
-                    telegram[0] if telegram else None)
+                    orte_telegram_text(nachrichten) if nachrichten is not None else None,
+                    nachrichten)
 
 
 def baue_orte_eml(preset_json: dict, *, uid: Optional[str] = None,

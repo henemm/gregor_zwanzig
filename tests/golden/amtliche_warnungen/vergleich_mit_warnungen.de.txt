@@ -161,55 +161,82 @@ Gregor Zwanzig
 
 ===== ✂ =====
 
-ORTE — Golden-Vergleich
-Datum: 29.10.2026
-
+<b>Golden-Vergleich</b> · Briefing · 29.10.2026
 ⚠️ Amtliche Warnungen aktuell nicht abrufbar — bitte selbst pruefen.
+4 Orte: Innsbruck, Lienz, Kufstein, Brenner
 
-Innsbruck
-   Innsbruck · höchste Stufe ORANGE (2/3)
-🟠 Mäßige Gewitterwarnung · Do 29.10. · 11:00–20:00
-🟡 Extreme Hitze · Do 29.10. · 01:00–23:59
-MeteoAlarm · Météo-France
-   Temp max 11°C · Regen 2.4 mm · Gewitter – · Niederschlagsart Regen · Böen 38 km/h · Regenwahrscheinlichkeit 70% · Wind 26 km/h
-   Nullgradgrenze 2400 m · Luftfeuchte Ø 72% · Sonne 4.0 h
-   … +1 gewählte Wettergrößen ohne Wert an diesem Ort
-Lienz
-   Temp max 12°C · Regen 5.4 mm · Gewitter mittel · CAPE, Blitzdichte · Hagel: ja · Niederschlagsart Regen · Böen 39 km/h · Regenwahrscheinlichkeit 70% · Wind 26 km/h
-   Nullgradgrenze 2450 m · Luftfeuchte Ø 72% · Sonne 5.0 h
-   … +1 gewählte Wettergrößen ohne Wert an diesem Ort
-Kufstein
-   Kufstein · Warnstufe ORANGE (2/3)
-🟠 Waldbrand-Gefahr
-Météo-France (Waldbrand)
-   Temp max 13°C · Regen 8.4 mm · Gewitter – · Niederschlagsart Mischniederschlag · Böen 40 km/h · Regenwahrscheinlichkeit 70% · Wind 26 km/h
-   Nullgradgrenze 2500 m · Luftfeuchte Ø 72% · Sonne 6.0 h
-   … +1 gewählte Wettergrößen ohne Wert an diesem Ort
-Brenner
-   Fehler: Zeitueberschreitung beim Abruf
+<b>📍 Innsbruck</b>
+🟠 <b>Mäßige Gewitterwarnung</b> · Do 29.10. · 11:00–20:00
+🟡 <b>Extreme Hitze</b> · Do 29.10. · 01:00–23:59
+🌡️ Temp max 11°C
+🌧️ Regen 2.4 mm
+⚡ Gewitter –
+🌦️ Niederschlagsart Regen
+🌬️ Böen 38 km/h
+☔ Regenwahrscheinlichkeit 70%
+💨 Wind 26 km/h
+<blockquote expandable>Weitere Werte
+🏔️ Nullgradgrenze 2400 m
+💧 Luftfeuchte Ø 72%
+☀️ Sonne 4.0 h
+… +1 gewählte Wettergrößen ohne Wert an diesem Ort
+MeteoAlarm · Météo-France</blockquote>
+
+<b>📍 Lienz</b>
+🌡️ Temp max 12°C
+🌧️ Regen 5.4 mm
+⚡ Gewitter mittel · CAPE, Blitzdichte · Hagel: ja
+🌦️ Niederschlagsart Regen
+🌬️ Böen 39 km/h
+☔ Regenwahrscheinlichkeit 70%
+💨 Wind 26 km/h
+<blockquote expandable>Weitere Werte
+🏔️ Nullgradgrenze 2450 m
+💧 Luftfeuchte Ø 72%
+☀️ Sonne 5.0 h
+… +1 gewählte Wettergrößen ohne Wert an diesem Ort</blockquote>
+
+<b>📍 Kufstein</b>
+🟠 <b>Waldbrand-Gefahr</b>
+🌡️ Temp max 13°C
+🌧️ Regen 8.4 mm
+⚡ Gewitter –
+🌦️ Niederschlagsart Mischniederschlag
+🌬️ Böen 40 km/h
+☔ Regenwahrscheinlichkeit 70%
+💨 Wind 26 km/h
+<blockquote expandable>Weitere Werte
+🏔️ Nullgradgrenze 2500 m
+💧 Luftfeuchte Ø 72%
+☀️ Sonne 6.0 h
+… +1 gewählte Wettergrößen ohne Wert an diesem Ort
+Météo-France (Waldbrand)</blockquote>
+
+<b>📍 Brenner</b>
+Fehler: Zeitueberschreitung beim Abruf
 
 ===== ✂ =====
 
-ORTE
-Datum: 29.10.2026
-
+Briefing · 29.10.2026
 ⚠️ Amtliche Warnungen aktuell nicht abrufbar — bitte selbst pruefen.
+4 Orte: Innsbruck, Lienz, Kufstein, Brenner
 
-Innsbruck
-   Innsbruck · höchste Stufe ORANGE (2/3)
-🟠 Mäßige Gewitterwarnung · Do 29.10. · 11:00–20:00
-🟡 Extreme Hitze · Do 29.10. · 01:00–23:59
-MeteoAlarm · Météo-France
-   keine Werte
-Lienz
-   keine Werte
-Kufstein
-   Kufstein · Warnstufe ORANGE (2/3)
-🟠 Waldbrand-Gefahr
-Météo-France (Waldbrand)
-   keine Werte
-Brenner
-   Fehler: Zeitueberschreitung beim Abruf
+<b>📍 Innsbruck</b>
+🟠 <b>Mäßige Gewitterwarnung</b> · Do 29.10. · 11:00–20:00
+🟡 <b>Extreme Hitze</b> · Do 29.10. · 01:00–23:59
+keine Werte
+<blockquote expandable>MeteoAlarm · Météo-France</blockquote>
+
+<b>📍 Lienz</b>
+keine Werte
+
+<b>📍 Kufstein</b>
+🟠 <b>Waldbrand-Gefahr</b>
+keine Werte
+<blockquote expandable>Météo-France (Waldbrand)</blockquote>
+
+<b>📍 Brenner</b>
+Fehler: Zeitueberschreitung beim Abruf
 
 ===== ✂ =====
 

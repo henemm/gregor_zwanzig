@@ -322,10 +322,16 @@ def _senden(mit, dc: dict) -> dict:
     mail = mit.sendungen("email")
     assert len(mail) == 1, f"Vorbedingung: genau eine Mail, {mit!r}"
     aus = {"email_html": mail[0]["body"], "email_text": mail[0]["plain_text_body"]}
-    for kanal in ("telegram", "sms", "premium_sms"):
+    for kanal in ("sms", "premium_sms"):
         sendungen = mit.sendungen(kanal)
         assert len(sendungen) == 1, f"Vorbedingung: genau eine {kanal}-Sendung, {mit!r}"
         aus[kanal] = sendungen[0]["body"]
+    # ADR-0134 (#3710): Orte-Telegram = Kopf + je Ort eine HTML-Nachricht; das
+    # Orakel haelt sie wortgleich, mit Leerzeile verbunden (wie die Vorschau).
+    tg = mit.sendungen("telegram")
+    assert len(tg) == 1 + len(p["location_ids"]), f"Vorbedingung: Kopf + je Ort, {mit!r}"
+    assert all(s["parse_mode"] == "HTML" for s in tg), tg
+    aus["telegram"] = "\n\n".join(s["body"] for s in tg)
     # Die Nutzerkennung ist je Lauf frisch -- sie ist nicht Teil des Vertrags.
     return {k: v.replace(uid, "<uid>") if isinstance(v, str) else v for k, v in aus.items()}
 

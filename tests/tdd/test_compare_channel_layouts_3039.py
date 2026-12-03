@@ -45,6 +45,8 @@ from tests.tdd.test_compare_einstellung_auslieferung_kette import (  # noqa: F40
     ALLE_MIT_TEXT,
     Lauf,
     _lauf,
+    _telegram_an,
+    _telegram_roh,
     _text,
 )
 # Fixture ``mit`` unter Alias einbinden: pytest registriert sie unter ihrem
@@ -155,15 +157,13 @@ def _html_zeile(html: str, label: str) -> str:
 
 
 def _telegram_zelle(text: str, ort: str, label: str) -> str | None:
-    aktuell = None
-    for zeile in text.splitlines():
-        if zeile in ORTSNAMEN:
-            aktuell = zeile
-            continue
-        if aktuell == ort and zeile.startswith("   "):
-            for zelle in zeile.strip().split(" · "):
-                if zelle.startswith(label + " "):
-                    return zelle[len(label) + 1:]
+    """Wert der Zelle ``label`` am Ort ``ort`` (ADR-0134: Ort-Nachricht, je
+    Zeile ein Wert, Ampelpunkt entfernt)."""
+    from tests.helpers.orte_telegram_text import ortsbloecke
+
+    for zeile in ortsbloecke(text).get(ort, []):
+        if zeile.startswith(label + " "):
+            return zeile[len(label) + 1:]
     return None
 
 
@@ -408,7 +408,7 @@ def test_ac12_zwei_nutzer_bekommen_je_ihre_eigenen_kanal_einstellungen(mit):
     assert a.uid != b.uid
     for lauf in (a, b):
         compare_vorbedingung_pruefen(lauf.snap, ALLE_MIT_TEXT)
-        assert lauf.snap.empfaenger("telegram") == [f"chat-{lauf.uid}"]
+        _telegram_an(lauf)
     for ort in ORTSNAMEN:
         assert _keys(a, "telegram")[ort] == ["temp_max_c", "wind_max_kmh", "cloud_avg_pct", "sunny_hours_h"]
         assert _keys(b, "telegram")[ort] == ["temp_max_c", "gust_max_kmh", "cloud_avg_pct", "sunny_hours_h"]
@@ -432,7 +432,8 @@ def test_ac13_vorschau_und_versand_zeigen_dieselben_zeilen_und_formate(mit):
             lauf.roh["id"], user_id=lauf.uid, target_date=TARGET_DATE,
         )
         assert vorschau["sms"] == _text(lauf.snap, "sms")
-        assert vorschau["telegram"] == _text(lauf.snap, "telegram")
+        # ADR-0134: Vorschau = gesendete HTML-Nachrichten mit Leerzeile.
+        assert vorschau["telegram"] == _telegram_roh(lauf.snap)
         versand_html = lauf.snap.sendungen("email")[-1]["body"]
         assert _html_zeile(vorschau["email_html"], "Böen") == _html_zeile(versand_html, "Böen")
         # Inhalt, nicht nur Gleichheit: die Kanal-Einstellung hat gewirkt.

@@ -26,6 +26,7 @@ from app.models import ForecastDataPoint, ThunderLevel
 from app.user import ComparisonResult, LocationResult, SavedLocation
 from output.metric_format import format_value
 from output.renderers.comparison import render_compare_telegram
+from tests.helpers.orte_telegram_text import orte_telegram_text, ortsbloecke, werte_gruppen
 from services.official_alerts.models import OfficialAlert
 
 # ---------------------------------------------------------------------------
@@ -74,20 +75,23 @@ def _result(locations: list[LocationResult]) -> ComparisonResult:
     )
 
 
-def _location_cells(text: str, name: str, zeile: int = 1) -> list[str]:
-    """Zellen ("Label Wert"-Paare) des Ortsblocks `name` im Telegram-Text.
+def _tg(*args, **kwargs) -> str:
+    """``render_compare_telegram`` als EIN Klartext (ADR-0134, #3710: Kopf + je
+    Ort eine HTML-Nachricht, gelesen wie der Nutzer sie sieht)."""
+    return orte_telegram_text(render_compare_telegram(*args, **kwargs))
 
-    Blockstruktur (`render_compare_telegram`): Ortsname-Zeile, danach eine
-    Zeile "   Zelle1 · Zelle2 · ..." bzw. "   keine Werte"; seit #3047 Runde 7
-    (AC-24) ggf. eine zweite Wertezeile mit den Plaetzen ab 8 (``zeile=2``)."""
-    lines = text.splitlines()
-    for i, line in enumerate(lines):
-        if line == name:
-            cell_line = lines[i + zeile].strip()
-            if cell_line == "keine Werte":
-                return []
-            return [c.strip() for c in cell_line.split(" · ")]
-    raise AssertionError(f"Ortsblock {name!r} nicht gefunden in:\n{text}")
+
+def _location_cells(text: str, name: str, zeile: int = 1) -> list[str]:
+    """Zellen ("Label Wert"-Paare) des Ortes `name` im Telegram-Klartext.
+
+    ADR-0134 (#3710): Ort-Nachricht mit je einer Zelle pro Zeile; ``zeile=1``
+    = die sichtbaren ersten Plaetze, ``zeile=2`` = die aufklappbaren "Weitere
+    Werte" (Plaetze ab 8, #3047 Runde 7 AC-24). "keine Werte" = []."""
+    bloecke = ortsbloecke(text)
+    if name not in bloecke:
+        raise AssertionError(f"Ortsblock {name!r} nicht gefunden in:\n{text}")
+    gruppen = werte_gruppen(bloecke[name])
+    return gruppen[zeile - 1] if len(gruppen) >= zeile else []
 
 
 # ---------------------------------------------------------------------------
@@ -103,7 +107,7 @@ def test_metric_outside_old_six_appears_in_telegram_with_label_and_value():
     loc = LocationResult(
         location=_loc("a", name), hourly_data=_daily_points(dewpoint_c=6.0),
     )
-    text = render_compare_telegram(_result([loc]), enabled_metrics=["dewpoint_avg"])
+    text = _tg(_result([loc]), enabled_metrics=["dewpoint_avg"])
 
     cells = _location_cells(text, name)
     expected_value = format_value("temperature", 6.0, style="plain")
@@ -140,7 +144,7 @@ def test_metric_overflow_shows_seven_cells_and_notice_naming_the_rest():
         "snow_new_cm", "dewpoint_avg", "pressure_avg", "humidity_avg",
         "wind_direction_avg",
     ]
-    text = render_compare_telegram(_result([loc]), enabled_metrics=enabled)
+    text = _tg(_result([loc]), enabled_metrics=enabled)
 
     cells = _location_cells(text, name)
     assert len(cells) == 7, (
@@ -190,16 +194,17 @@ def test_metric_without_value_frees_its_slot_and_is_counted_separately():
         "snow_new_cm", "gust_max", "wind_chill_max", "dewpoint_avg",
         "pressure_avg",
     ]
-    text = render_compare_telegram(_result([loc]), enabled_metrics=enabled)
+    text = _tg(_result([loc]), enabled_metrics=enabled)
 
     cells = _location_cells(text, name)
     # #3047 Runde 7 (AC-24): Plaetze ab 8 stehen in Zeile 2 statt wegzufallen.
     zweite = _location_cells(text, name, zeile=2)
     visible = len(cells) + len(zweite)
     overflow_match = re.search(r"\+(\d+) weitere Wettergrößen", text)
-    no_data_match = re.search(r"\+(\d+) gewählte Wettergrößen ohne Wert", text)
+    # ADR-0134 (#3710): Groessen ohne Wert stehen namentlich in "ohne Wert: a, b".
+    no_data_match = re.search(r"^ohne Wert: (.+)$", text, re.M)
     overflow = int(overflow_match.group(1)) if overflow_match else 0
-    no_data = int(no_data_match.group(1)) if no_data_match else 0
+    no_data = len(no_data_match.group(1).split(", ")) if no_data_match else 0
 
     assert visible + overflow + no_data == len(enabled), (
         f"Invariante verletzt: sichtbare Zellen ({visible}) + Platzmangel-"
@@ -239,10 +244,10 @@ def test_user_order_governs_telegram_cell_sequence_including_new_metric():
     order_b = ["temp_max", "dewpoint_avg"]
 
     cells_a = _location_cells(
-        render_compare_telegram(_result([loc]), enabled_metrics=order_a), name,
+        _tg(_result([loc]), enabled_metrics=order_a), name,
     )
     cells_b = _location_cells(
-        render_compare_telegram(_result([loc]), enabled_metrics=order_b), name,
+        _tg(_result([loc]), enabled_metrics=order_b), name,
     )
 
     assert len(cells_a) == 2 and len(cells_b) == 2, (
@@ -275,7 +280,7 @@ def test_selection_of_only_new_metrics_does_not_render_empty():
         location=_loc("a", name),
         hourly_data=_daily_points(dewpoint_c=4.0, pressure_msl_hpa=1015.0),
     )
-    text = render_compare_telegram(
+    text = _tg(
         _result([loc]), enabled_metrics=["dewpoint_avg", "pressure_avg"],
     )
 
@@ -322,7 +327,7 @@ def test_telegram_alert_time_uses_location_timezone_not_utc():
         location=_loc("a", name, lat=47.27, lon=11.39, timezone_field=None),
         official_alerts=[alert],
     )
-    text = render_compare_telegram(_result([loc]))
+    text = _tg(_result([loc]))
 
     assert "14:00" in text and "18:00" in text, (
         f"Telegram-Text = {text!r}; erwartet die ORTSZEIT-Stunden 14:00-18:00 (Warnung "
@@ -355,7 +360,7 @@ def test_regression_original_six_metrics_values_unchanged():
         "temp_max", "wind_max", "sunny_hours", "cloud_avg", "snow_depth_cm",
         "snow_new_cm",
     ]
-    text = render_compare_telegram(_result([loc]), enabled_metrics=enabled)
+    text = _tg(_result([loc]), enabled_metrics=enabled)
 
     expected_values = [
         format_value("temperature", 16.4, style="plain"),

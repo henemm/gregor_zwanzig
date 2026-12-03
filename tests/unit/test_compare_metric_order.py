@@ -147,14 +147,12 @@ def _sms_labels(msg: str) -> list[str]:
     return [k.group(0) for k in kuerzel if k and k.group(0) in _SMS_LABEL_TOKENS]
 
 
-def _telegram_labels(msg: str) -> list[str]:
-    """Kurz-Labels der Metrik-Zellen des ERSTEN Ortsblocks."""
-    for raw in msg.splitlines():
-        if " · " not in raw and "keine Werte" not in raw:
-            continue
-        cells = raw.strip().split(" · ")
-        return [c.split(" ", 1)[0] for c in cells if c and c != "keine Werte"]
-    return []
+def _telegram_labels(msg: list[str]) -> list[str]:
+    """Kurz-Labels der sichtbaren Metrik-Zellen des ERSTEN Ortes (ADR-0134,
+    #3710: Ort-Nachricht, je Zeile ein Wert)."""
+    from tests.helpers.compare_order import telegram_zellen
+
+    return [c.split(" ", 1)[0] for c in telegram_zellen(msg)]
 
 
 # Zwei Reihenfolgen derselben Metrik-MENGE — der Unterschied ist der ganze Test.

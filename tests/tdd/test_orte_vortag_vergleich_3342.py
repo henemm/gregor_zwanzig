@@ -27,6 +27,7 @@ from tests.helpers.einstellung_gleich_mail_orte import (
     profil_anlegen,
     transport_umgebung,
 )
+from tests.helpers.orte_telegram_text import ort_nachricht, orte_telegram_text
 from tests.helpers.transport_mitschrift import aufzeichner_installieren
 from tests.tdd.test_orte_kompakt_mail import _Engine, _ablegen
 
@@ -278,8 +279,13 @@ def test_ac10_telegram_zeile_je_ort(monkeypatch):
     vor = lambda u: _vortag_schreiben(u, "orte-vortag")  # noqa: E731
     _, _, tg_an, _ = _senden(monkeypatch, _preset(telegram=True), vorher=vor)
     _, _, tg_aus, _ = _senden(monkeypatch, _preset(telegram=True, schalter=False), vorher=vor)
-    assert tg_an and tg_an[0].count("Ggü. Vortag:") == len(NAMEN), tg_an[0]
-    assert "Ggü. Vortag" not in tg_aus[0]
+    # #3710 (ADR-0134): Orte-Telegram = [Kopf, Ort_1, ...]; die Zeile steht je
+    # Ort-Nachricht genau einmal, nie im Kopf.
+    assert tg_an and orte_telegram_text(tg_an[0]).count("Ggü. Vortag:") == len(NAMEN), tg_an[0]
+    assert "Ggü. Vortag" not in orte_telegram_text(tg_an[0][0])
+    for name in NAMEN:
+        assert ort_nachricht(tg_an[0], name).count("Ggü. Vortag:") == 1, name
+    assert "Ggü. Vortag" not in orte_telegram_text(tg_aus[0])
 
 
 def test_ac11_sms_premium_und_kurzform_byte_gleich(monkeypatch):
@@ -509,7 +515,7 @@ def test_f003_telegram_vortag_zeile_folgt_slot(monkeypatch, slot, temp_min_sicht
     _, _, tg, _ = _senden(monkeypatch, _preset(telegram=True), vorher=_vortag_temp_min,
                           report_type=slot)
     assert tg, "Telegram muss zugestellt sein"
-    assert ("Temp min" in tg[0]) is temp_min_sichtbar, tg[0]
+    assert ("Temp min" in orte_telegram_text(tg[0])) is temp_min_sichtbar, tg[0]
 
 
 @pytest.mark.parametrize("wert, soll", [

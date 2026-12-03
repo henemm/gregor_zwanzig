@@ -729,7 +729,7 @@ python3 .claude/hooks/kanal_validator.py --kanal telegram --konfig TRIP.json \
 
 ```bash
 python3 .claude/hooks/kanal_validator.py --kanal telegram --kontext vergleich --konfig PRESET.json \
-    (--text-datei NACHRICHT | --mitschrift DATEI [--user-id U] [--seit ISO]) \
+    (--text-datei NACHRICHTEN | --mitschrift DATEI [--user-id U] [--seit ISO]) \
     --lang de|en [--orte ORTE.json] [--briefing morning|evening] [--log-dir DIR]
 ```
 
@@ -738,11 +738,13 @@ python3 .claude/hooks/kanal_validator.py --kanal telegram --kontext vergleich --
   mit Exit 2. **Grenze:** `auto` erkennt die Hülle `{"preset": …, "orte": …}` nicht als Orte
   (das Kontextschema von #3572 schaut nur auf `location_ids`/`kind` der obersten Ebene); eine Hülle
   bitte mit `--kontext orte` (oder `vergleich`) prüfen.
-- **Eine Nachricht** (`render_compare_telegram`, `parse_mode=None`): `--text-datei` trägt sie, der
-  Mitschrift-Modus den jüngsten Telegram-Eintrag des Nutzers ab `--seit`. `--konfig` ist das rohe
-  Orte-Preset (oder die Hülle `{"preset": …, "orte": {"<id>": "<Name>"}}`), `--orte` die Ortsnamen
-  (Verzeichnis, `/api/locations`-Liste oder Zuordnung) für die Ortsfolge. `--lang` ist Pflicht (Exit 2 ohne),
-  `--briefing` wählt den Briefing-Typ des Versands für den Ausblick (ohne Angabe: irgendein Briefing).
+- **Zustellung = mehrere Nachrichten** (Normalstil, ADR-0134, `render_compare_telegram`, `parse_mode="HTML"`):
+  eine Kopf-Nachricht plus je Ort eine Nachricht in Abo-Folge. `--text-datei` trägt sie getrennt durch eine
+  Zeile `---`; der Mitschrift-Modus nimmt alle Telegram-Einträge des Nutzers ab `--seit` in Zeitfolge.
+  Kurzstil: eine Nachricht (Orte-SMS, `parse_mode=None`), der jüngste Eintrag bzw. der Text.
+  `--konfig` ist das rohe Orte-Preset (oder die Hülle `{"preset": …, "orte": {"<id>": "<Name>"}}`), `--orte`
+  die Ortsnamen (Verzeichnis, `/api/locations`-Liste oder Zuordnung) für die Ortsfolge. `--lang` ist Pflicht
+  (Exit 2 ohne), `--briefing` wählt den Briefing-Typ des Versands für den Ausblick (ohne Angabe: irgendein Briefing).
 - **Soll** (`_telegram_pruefung_orte.py`, `telegram_orte_soll`) allein aus dem rohen `display_config.placements.rows`
   (Spalte `telegram`, `formats.telegram`), der Grundauswahl `active_metrics` und dem Handregister
   `PAAR_ZU_KEY`/`ZWEI_FORMEN`/`STANDARD_EINFACH` (Drift-Wächter in `tests/tdd/test_3574_telegram_orte_validator.py`).
@@ -750,25 +752,28 @@ python3 .claude/hooks/kanal_validator.py --kanal telegram --kontext vergleich --
   heraus, eine Zeile der Grundauswahl ohne Tabellenzeile steht hinten, die erste Zeile je Metrik zählt.
   Zerlegung der Nachricht: `_kanal_parser.telegram_ortsbloecke`/`telegram_zellen`; der Orakel-Parser
   `parse_compare_telegram`/`compare_telegram_erwartung` lebt ebenfalls in `_kanal_parser.py`.
-- **Geprüft** (`telegram_format.md` §2 „Ortsvergleich-Briefing“): Kopf `ORTE — {Name}` / `LOCATIONS — {Name}` und
-  Datumszeile in Kontosprache; je Ort Auswahl und Folge der Zeilen wie in der Tabelle; **Plätze 1–7 in Zeile 1, ab
-  Platz 8 in Zeile 2** (kein Wegfall, kein Kappungshinweis, höchstens zwei Wertzeilen); eine Zeile ohne Wert an
-  einem Ort nur mit dem Hinweis „… +N gewählte Wettergrößen ohne Wert an diesem Ort“; Roh/Einfach je Zeile (nur Größen
-  mit zwei Telegram-Formen: Wind, Böen, Regen, Regenwahrscheinlichkeit, Wolken, Sonne, Windrichtung); der
-  3-Tages-Ausblick je Ort mit Kopf „3-Tages-Ausblick“ / „3-day outlook“ nur wenn der Ausblick des Briefings an
-  ist; Ortsfolge gegen `location_ids` und Hinweis „… +N weitere Orte“ bei Orts-Kürzung; ein Ort mit Abruffehler
-  trägt keinen Werteblock.
+- **Geprüft** (`telegram_format.md` §2 „Orte-Briefing“, Modul `_telegram_pruefung_orte.py`): Kopf-Nachricht =
+  erste Nachricht mit Titel `{Abo} · {Briefing-Art} · {Datum}` und Zeile „N Orte: …“ in Kontosprache (Abo-Folge), sonst
+  nur der Hinweis „Warnungen nicht abrufbar“ und der Nachhol-Absatz; je Ort genau eine Nachricht, die mit `📍 Name`
+  beginnt (fehlend, doppelt, zusätzlich oder in falscher Folge = Verstoß; eine alte Einzelnachricht ohne `📍` fällt
+  durch); Auswahl und Folge der Wertzeilen wie in der Tabelle; **jede Wertzeile mit dem Symbol ihrer Metrik**
+  (`Symbol Label Wert`, #3710); Plätze 1–7 sichtbar, ab Platz 8 unter „Weitere Werte“ im aufklappbaren Block
+  (höchstens ein Block, am Ende); eine Zeile ohne Wert nur im Hinweis „ohne Wert: …“ (nur bei gespeicherter Auswahl);
+  Roh/Einfach je Zeile (nur Größen mit zwei Telegram-Formen: Wind, Böen, Regen, Regenwahrscheinlichkeit, Wolken,
+  Sonne, Windrichtung); kein grünes 🟢, keine Stundenmarke `@14`, Stunde „· 14 Uhr“ / „· 14:00“; das Wort
+  „Vergleich“ kommt nie vor; der 3-Tages-Ausblick je Ort nur wenn der Ausblick des Briefings an ist; Ortsfolge gegen
+  `location_ids`; ein Ort mit Abruffehler trägt keinen Werteblock.
 - **Kurzstil** (`display_config.telegram_style = kurzform`): der Text ist die Orte-SMS (`O1 … O2 … +k Orte X?`),
   höchstens 160 Zeichen, Ortsteile aufsteigend, jedes Token ein Register-Kürzel (ein übersetztes oder
   ausgeschriebenes Kürzel ist ein Verstoß, ADR-0104). Der Inhalt der Orte-SMS gegen die SMS-Liste gehört der
   Orte-SMS-Prüfung (#3572).
-- **Einschränkung:** Wetterwerte, `@h`-Marken, Warntext und die Zeilen des Ausblicks werden nicht geprüft. Bei mehr
-  als 4096 Zeichen kürzt der Renderer ganze Ortsblöcke; geprüft wird der Hinweis, nicht die Kürzungsstelle.
+- **Einschränkung:** die Vortag-Zeile „Ggü. Vortag: …“ (#3342), der Warntext und die Zeilen des Ausblicks werden
+  nicht inhaltlich geprüft (beim Ausblick nur Kopf und Überschrift in Kontosprache).
 - **Staging-Lauf:** `python3 .claude/tools/staging_kanal_pruefen.py --kanal telegram --kontext orte --lang de|en`
   (oder `--kanal alle`; nur Stil `rich`): derselbe Orte-Lauf wie #3572 (ein Wegwerf-Nutzer, Orts-Vergleiche mit
   3 und 8 Orten) verbindet Telegram mit einer erfundenen Chat-ID, löst je Orts-Vergleich
-  `POST /api/briefings/{id}/send?kind=vergleich&channel=telegram` aus, gibt die jüngste Telegram-Nachricht dieses
-  Nutzers ab Auslösezeit mit gespeichertem Preset, Ortsnamen (`--orte`, privat 0600), Konto-Sprache und
+  `POST /api/briefings/{id}/send?kind=vergleich&channel=telegram` aus, gibt alle Telegram-Nachrichten dieses
+  Nutzers ab Auslösezeit (Kopf plus je Ort eine) in Zeitfolge mit gespeichertem Preset, Ortsnamen (`--orte`, privat 0600), Konto-Sprache und
   `--briefing morning` (der Einzelversand des Orts-Vergleichs ist im Produkt das Morgen-Briefing) an den
   Validator (`--kontext orte`) und räumt im `finally` Presets, Orte, Nutzer und private Dateien weg.
   **Live-Lauf offen (Server):** die Kern-Tests laufen ohne Netz, der Lauf gegen Staging steht für DE und EN

@@ -17,6 +17,7 @@ from app.models import ForecastDataPoint
 from app.user import ComparisonResult, LocationResult, SavedLocation
 from output.channels.email import build_mime_message
 from output.renderers.comparison import render_compare_email, render_compare_telegram
+from tests.helpers.orte_telegram_text import klartext, orte_telegram_text
 from output.renderers.compare_hourly_metric_ids import resolve_hourly_metrics
 from output.renderers.compare_metric_ids import resolve_enabled_metrics
 from services.report_config_resolver import resolve_compare_render_options
@@ -248,9 +249,14 @@ class TestMailWirkungAC1AC9:
                 f"Klartext darf bei Leerauswahl keine Wettergroessen-Zeile '{label}' zeigen"
             )
 
-        msg = render_compare_telegram(
+        # ADR-0134 (#3710): Nachrichtenliste; die Ort-Nachrichten tragen nur
+        # Name und "keine Werte", keine Wertzeile.
+        nachrichten = render_compare_telegram(
             result, enabled_metrics=options.enabled_metrics_by_channel["telegram"])
-        assert " · " not in msg.split("\n")[0], "Telegram darf keine Metrik-Zellen zeigen"
+        msg = orte_telegram_text(nachrichten)
+        for ort in nachrichten[1:]:
+            zeilen = klartext(ort).split("\n")
+            assert zeilen[1:] == ["keine Werte"], f"Telegram darf keine Metrik-Zellen zeigen: {zeilen}"
         for label in ("Temp", "Wind", "Sonne", "Wolken"):
             assert f"{label} " not in msg, (
                 f"Telegram darf bei Leerauswahl keine Wettergroessen-Zelle '{label}' zeigen"

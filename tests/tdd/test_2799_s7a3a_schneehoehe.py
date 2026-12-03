@@ -183,6 +183,7 @@ def _orte(profil: str, *, sd_tag, sd_stunde) -> dict[str, str]:
     from output.renderers.comparison import (
         render_compare_email, render_compare_sms, render_compare_telegram,
     )
+    from tests.helpers.orte_telegram_text import orte_telegram_text
 
     def ergebnis():
         e = _orte_ergebnis()
@@ -199,8 +200,10 @@ def _orte(profil: str, *, sd_tag, sd_stunde) -> dict[str, str]:
         html, plain = render_compare_email(
             ergebnis(), enabled_metrics=ORTE_ZEILEN, hourly_metrics=stunden,
             hourly_enabled=True, preset_name="S7a3a-Vergleich", preset=preset)
-        telegram = render_compare_telegram(ergebnis(), enabled_metrics=ORTE_KANAL_SD,
-                                           preset_name="S7a3a-Vergleich", preset=preset)
+        # ADR-0134 (#3710): Nachrichtenliste, gelesen wie der Nutzer (Klartext).
+        telegram = orte_telegram_text(render_compare_telegram(
+            ergebnis(), enabled_metrics=ORTE_KANAL_SD,
+            preset_name="S7a3a-Vergleich", preset=preset))
         sms = render_compare_sms(ergebnis(), enabled_metrics=ORTE_KANAL_SD, preset=preset)
     return {"html": html, "plain": plain, "telegram": telegram, "sms": sms}
 

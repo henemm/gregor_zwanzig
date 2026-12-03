@@ -78,6 +78,7 @@ from app.user import ComparisonResult, LocationResult, SavedLocation  # noqa: E4
 from output.renderers.comparison import (  # noqa: E402
     render_compare_email, render_compare_sms, render_compare_telegram,
 )
+from tests.helpers.orte_telegram_text import orte_telegram_text  # noqa: E402
 from output.renderers.trip_report import TripReportFormatter  # noqa: E402
 from providers.thunder_enrichment import _fuse_thunder_levels  # noqa: E402
 from providers.thunder_routing import thunder_region_for  # noqa: E402
@@ -648,7 +649,8 @@ def test_ac12_compare_sms_und_telegram_zeigen_keine_stunden_herkunft():
 
     ergebnis = _vergleich(ort)
     sms = render_compare_sms(ergebnis, enabled_metrics=["thunder_max"])
-    telegram = render_compare_telegram(ergebnis, enabled_metrics=["thunder_max"])
+    # ADR-0134 (#3710): Nachrichtenliste, gelesen als Klartext.
+    telegram = orte_telegram_text(render_compare_telegram(ergebnis, enabled_metrics=["thunder_max"]))
     html, text = _compare_mail(ort)
 
     assert "Blitzdichte" in text.split("STUNDENVERLAUF", 1)[1], (

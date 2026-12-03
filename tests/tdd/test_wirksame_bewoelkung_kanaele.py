@@ -206,6 +206,7 @@ def _kanaele(ergebnis) -> dict:
     from output.renderers.comparison import (
         render_compare_email, render_compare_sms, render_compare_telegram,
     )
+    from tests.helpers.orte_telegram_text import orte_telegram_text
 
     html, klartext = render_compare_email(
         ergebnis, enabled_metrics=["cloud_avg"], hourly_metrics=["cloud_total_pct"],
@@ -213,8 +214,9 @@ def _kanaele(ergebnis) -> dict:
     )
     return {
         "html": html, "klartext": klartext,
-        "telegram": render_compare_telegram(
-            ergebnis, enabled_metrics=["cloud_avg"], preset=PRESET_ALLGEMEIN),
+        # ADR-0134 (#3710): Nachrichtenliste, gelesen als Klartext.
+        "telegram": orte_telegram_text(render_compare_telegram(
+            ergebnis, enabled_metrics=["cloud_avg"], preset=PRESET_ALLGEMEIN)),
         "sms": render_compare_sms(ergebnis, enabled_metrics=["cloud_avg"]),
     }
 

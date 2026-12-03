@@ -1,15 +1,36 @@
-ORTE — Urlaubsorte
-Datum: 08.07.2026
+<b>Urlaubsorte</b> · Morgen-Briefing · 08.07.2026
+2 Orte: Innsbruck, Bozen
 
-Innsbruck
-   Temp max 22°C · Temp min 12°C · Wind 11 km/h · Regen 0.0 mm · Regenwahrscheinlichkeit 10% · Gewitter – · Sonne 6.0 h
-   Wolken 35% · UV max 5 · Sicht min 9.0 km · Böen 19 km/h
-   … +14 gewählte Wettergrößen ohne Wert an diesem Ort
-   3-Tages-Ausblick
-   ⚠️ Vorhersage derzeit nicht abrufbar.
-Bozen
-   Temp max 27°C · Temp min 15°C · Wind 11 km/h · Regen 0.0 mm · Regenwahrscheinlichkeit 10% · Gewitter – · Sonne 6.0 h
-   Wolken 35% · UV max 5 · Sicht min 9.0 km · Böen 19 km/h
-   … +14 gewählte Wettergrößen ohne Wert an diesem Ort
-   3-Tages-Ausblick
-   ⚠️ Vorhersage derzeit nicht abrufbar.
+<b>📍 Innsbruck</b>
+🌡️ Temp max 22°C
+🌡️ Temp min 12°C
+💨 Wind 11 km/h
+🌧️ Regen 0.0 mm
+☔ Regenwahrscheinlichkeit 10%
+⚡ Gewitter –
+☀️ Sonne 6.0 h
+<blockquote expandable>Weitere Werte
+☁️ Wolken 35%
+🟡 🕶️ <b>UV max 5</b>
+👁️ Sicht min 9.0 km
+🌬️ Böen 19 km/h
+ohne Wert: Schneehöhe, Neuschnee, Nullgradgrenze, Windrichtung, Gefühlte Temp. min, Gefühlte Temp. max, Wolken tief, Wolken mittel, Wolken hoch, Luftfeuchte Ø, Taupunkt Ø, Luftdruck Ø, Niederschlagsart, Schneefallgrenze
+3-Tages-Ausblick
+⚠️ Vorhersage derzeit nicht abrufbar.</blockquote>
+
+<b>📍 Bozen</b>
+🌡️ Temp max 27°C
+🌡️ Temp min 15°C
+💨 Wind 11 km/h
+🌧️ Regen 0.0 mm
+☔ Regenwahrscheinlichkeit 10%
+⚡ Gewitter –
+☀️ Sonne 6.0 h
+<blockquote expandable>Weitere Werte
+☁️ Wolken 35%
+🟡 🕶️ <b>UV max 5</b>
+👁️ Sicht min 9.0 km
+🌬️ Böen 19 km/h
+ohne Wert: Schneehöhe, Neuschnee, Nullgradgrenze, Windrichtung, Gefühlte Temp. min, Gefühlte Temp. max, Wolken tief, Wolken mittel, Wolken hoch, Luftfeuchte Ø, Taupunkt Ø, Luftdruck Ø, Niederschlagsart, Schneefallgrenze
+3-Tages-Ausblick
+⚠️ Vorhersage derzeit nicht abrufbar.</blockquote>

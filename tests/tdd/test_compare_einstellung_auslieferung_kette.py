@@ -128,8 +128,31 @@ def _lauf(mit, vorlage: dict, tier: str = "premium", *, optins: bool = True,
 
 
 def _text(snap: Kanalmitschrift, kanal: str) -> str:
+    if kanal == "telegram":
+        # ADR-0134 (#3710): Normalstil = Kopf + je Ort eine HTML-Nachricht,
+        # gelesen als EIN Klartext (Nachrichten mit Leerzeile verbunden).
+        from tests.helpers.orte_telegram_text import orte_telegram_text
+
+        html = [x["body"] for x in snap.sendungen("telegram") if x["parse_mode"] == "HTML"]
+        if html:
+            return orte_telegram_text(html)
     s = snap.sendungen(kanal)[-1]
     return (s.get("plain_text_body") or s.get("body")) if kanal == "email" else s["body"]
+
+
+def _telegram_roh(snap: Kanalmitschrift) -> str:
+    """Gesendete Telegram-Nachrichten wortgleich (HTML), mit Leerzeile verbunden
+    -- dieselbe Form wie die Kanalvorschau (ADR-0134 AC-13)."""
+    return "\n\n".join(x["body"] for x in snap.sendungen("telegram"))
+
+
+def _telegram_an(lauf: "Lauf") -> None:
+    """Alle Telegram-Nachrichten gingen an DIESEN Nutzer: Normalstil Kopf + je
+    Ort eine Nachricht (ADR-0134), Kurzform genau eine."""
+    tg = lauf.snap.sendungen("telegram")
+    assert set(lauf.snap.empfaenger("telegram")) == {f"chat-{lauf.uid}"}, lauf.snap
+    normal = any(x["parse_mode"] == "HTML" for x in tg)
+    assert len(tg) == (1 + len(lauf.roh["location_ids"]) if normal else 1), lauf.snap
 
 
 def _ist(snap: Kanalmitschrift, kanal: str) -> dict[str, list[str]]:
@@ -195,7 +218,7 @@ def _zwei_nutzer(mit, vorlage: dict, **kw) -> tuple[Lauf, Lauf]:
     assert a.uid != b.uid
     for lauf in (a, b):
         assert lauf.snap.empfaenger("email") == [f"{lauf.uid}@example.invalid"]
-        assert lauf.snap.empfaenger("telegram") == [f"chat-{lauf.uid}"]
+        _telegram_an(lauf)
     return a, b
 
 
@@ -305,8 +328,12 @@ def test_reihenfolge_der_kanal_liste_bestimmt_zellen_und_kappung(mit):
         for ort in ORTSNAMEN:
             assert ist[ort] == zellen, f"Telegram/{ort}: alle Groessen der Kanal-Liste in Listenfolge"
         assert hinweis is None, "kein Kappungshinweis mehr (AC-24)"
-        zeilen = [z for z in tg.splitlines() if z.startswith("   ") and " · " in z]
-        assert [len(z.split(" · ")) for z in zeilen] == [7, 3] * len(ORTSNAMEN), tg
+        # ADR-0134 (#3710): je Ort sieben Werte sichtbar, der Rest unter "Weitere Werte".
+        from tests.helpers.orte_telegram_text import ortsbloecke, werte_gruppen
+
+        bloecke = ortsbloecke(tg)
+        assert [[len(g) for g in werte_gruppen(bloecke[ort])] for ort in ORTSNAMEN] == (
+            [[7, 3]] * len(ORTSNAMEN)), tg
         compare_vorbedingung_pruefen(lauf.snap, ("email", "sms"))
         assert set(_ist(lauf.snap, "sms").get("Innsbruck", [])), "SMS zeigt die Grundauswahl (kein Kanal-Eintrag)"
 
@@ -428,7 +455,7 @@ def test_sms_tageslimit_sperrt_nur_den_betroffenen_nutzer_und_kanal(mit, caplog)
     compare_vorbedingung_pruefen(a.snap, ("email", "telegram"))
     compare_vorbedingung_pruefen(b.snap, ALLE_MIT_TEXT)
     assert a.snap.sendungen("sms") == [] and a.snap.sendungen("premium_sms") == []
-    assert a.snap.empfaenger("telegram") == [f"chat-{a.uid}"]
+    _telegram_an(a)
     gesperrt = [r.getMessage() for r in caplog.records if "sms_daily_limit_exceeded" in r.getMessage()]
     assert any("Kanal sms" in m for m in gesperrt) and any("Kanal premium_sms" in m for m in gesperrt), gesperrt
 
@@ -625,10 +652,10 @@ def test_telegram_kurzstil_erreicht_das_vergleichs_briefing_je_nutzer(mit):
     assert _text(a.snap, "telegram") == _text(a.snap, "sms"), (
         "Kurzstil: der Telegram-Text muss der SMS-Text sein (wie im Trip-Briefing)")
     assert a.snap.sendungen("telegram")[-1]["parse_mode"] is None
-    assert a.snap.empfaenger("telegram") == [f"chat-{a.uid}"]
+    _telegram_an(a)
     assert _text(b.snap, "telegram") != _text(b.snap, "sms")
-    assert "Innsbruck\n   " in _text(b.snap, "telegram") and "Bozen\n   " in _text(b.snap, "telegram")
-    assert b.snap.empfaenger("telegram") == [f"chat-{b.uid}"]
+    assert "📍 Innsbruck\n" in _text(b.snap, "telegram") and "📍 Bozen\n" in _text(b.snap, "telegram")
+    _telegram_an(b)
     for wert in (_FEHLT, "", "unbekannt-xyz"):
         lauf = _lauf(mit, _stil_vorlage(wert), "premium")
         compare_vorbedingung_pruefen(lauf.snap, ALLE_MIT_TEXT)

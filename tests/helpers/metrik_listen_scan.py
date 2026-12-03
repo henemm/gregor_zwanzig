@@ -523,6 +523,15 @@ REGISTERED_LISTS["metric_catalog._ENGLISH_NAMES"] = RegisteredList(
     soll_vollstaendig=lambda: {m.id for m in _METRICS},
 )
 
+# Issue #3710: Symbol je Groesse vor den Telegram-Wertzeilen. Teil des Registers
+# (per ``dataclasses.replace`` als ``MetricDefinition.symbol`` eingetragen);
+# vollstaendig fuer ALLE 32 ``_METRICS``-Eintraege, keine Ausnahme.
+REGISTERED_LISTS["metric_catalog._SYMBOLE"] = RegisteredList(
+    ist=_registriere("src/app/metric_catalog.py", "_SYMBOLE", "schluessel").ist,
+    ort=_registriere("src/app/metric_catalog.py", "_SYMBOLE", "schluessel").ort,
+    soll_vollstaendig=lambda: {m.id for m in _METRICS},
+)
+
 def _ort_passt(fund: Fundstelle, ort: str) -> bool:
     """Schuetzt gegen gleiche Modulnamen in verschiedenen Verzeichnissen."""
     return fund.datei.resolve().as_posix().endswith(ort.rsplit(":", 1)[0])

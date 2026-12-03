@@ -89,15 +89,16 @@ def trip_telegram_kopf(bubbles: list[str]) -> Optional[str]:
 # ---------------------------------------------------------------------------
 
 def orte_telegram_koepfe(text: Optional[str]) -> list[str]:
-    """Ausblick-Koepfe im Orte-Telegram (eingerueckte Kopfzeile je Ort, danach
-    Tageszeilen) -- namensunabhaengig; [] = kein Ausblick."""
+    """Ausblick-Koepfe im Orte-Telegram (Kopfzeile je Ort im aufklappbaren
+    Block, danach Tageszeilen der ``<pre>``-Tabelle; ADR-0134, als Klartext
+    gelesen) -- namensunabhaengig; [] = kein Ausblick."""
     if not text:
         return []
     zeilen = text.splitlines()
     koepfe = []
     for i, z in enumerate(zeilen):
-        if z.startswith("   ") and z.strip().casefold() in _KOPF_ERKENNUNG:
+        if z.strip().casefold() in _KOPF_ERKENNUNG:
             folge = zeilen[i + 1] if i + 1 < len(zeilen) else ""
-            if re.match(r"^\s+\S{2,3}\s", folge):
+            if re.match(r"^\s*\S{2,3}\s", folge):
                 koepfe.append(z.strip())
     return koepfe

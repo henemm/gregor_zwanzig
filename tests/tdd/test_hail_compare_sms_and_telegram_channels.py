@@ -107,9 +107,12 @@ def test_ac7e_compare_telegram_zeigt_hagel_hinweis_nur_beim_true_ort():
     from output.renderers.comparison import render_compare_telegram
 
     result = _result_ein_ort_true_ein_ort_none()
-    telegram = render_compare_telegram(result, enabled_metrics=["thunder_max"])
+    from tests.helpers.orte_telegram_text import ort_nachricht
 
-    vor_ruhigort, *rest = telegram.split("Ruhigort")
+    nachrichten = render_compare_telegram(result, enabled_metrics=["thunder_max"])
+    # ADR-0134 (#3710): je Ort eine Nachricht -- Hinweis nur in der des Hagelorts.
+    telegram = ort_nachricht(nachrichten, "Hagelort")
+    vor_ruhigort, *rest = telegram, ort_nachricht(nachrichten, "Ruhigort")
     assert _HAGEL_HINWEIS in vor_ruhigort, (
         f"Der Ortsvergleich-Telegram-Kanal muss beim Ort mit hail_flag=True "
         f"den Hinweis '{_HAGEL_HINWEIS}' zeigen (Textabschnitt vor "
@@ -129,9 +132,11 @@ def test_ac7e_compare_telegram_rendert_ohne_absturz():
     from output.renderers.comparison import render_compare_telegram
 
     result = _result_ein_ort_true_ein_ort_none()
-    telegram = render_compare_telegram(result, enabled_metrics=["thunder_max"])
+    from tests.helpers.orte_telegram_text import orte_telegram_text
 
-    assert "Hagelort" in telegram and "Ruhigort" in telegram, (
+    telegram = orte_telegram_text(render_compare_telegram(result, enabled_metrics=["thunder_max"]))
+
+    assert "📍 Hagelort" in telegram and "📍 Ruhigort" in telegram, (
         f"Beide Orte muessen im gerenderten Telegram-Text erscheinen: "
         f"{telegram!r}"
     )

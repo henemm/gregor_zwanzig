@@ -75,7 +75,8 @@ class ComparePreviewService:
             "email_html": bericht["email_html"],
             # Issue #3059: bei Kompakt ist das HTML leer, der Text IST die Mail.
             "email_text": bericht["email_text"],
-            "telegram": bericht["telegram"],
+            # ADR-0134 (#3710): Kopf + je Ort eine Nachricht, je Leerzeile getrennt.
+            "telegram": "\n\n".join(bericht["telegram"]),
             "sms": bericht["sms"],
             "sms_char_count": len(bericht["sms"]),
         }

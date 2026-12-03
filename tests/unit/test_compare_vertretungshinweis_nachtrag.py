@@ -85,27 +85,32 @@ def _ueberlauf_ergebnis() -> ComparisonResult:
     return _result(lrs)
 
 
-def test_f002_telegram_hinweis_bleibt_bei_ueberlauf_am_ende_und_im_limit():
+def test_f002_telegram_hinweis_je_ort_und_kein_ort_faellt_weg():
+    """ADR-0134 (#3710) loest die Kuerzung ueber alle Orte ab: auch bei 160
+    Orten kommt JEDER Ort als eigene Nachricht im Limit an (keine Kuerzung,
+    kein "+N weitere Orte"), und der Vertretungshinweis steht in der
+    Nachricht des betroffenen Ortes -- vollstaendig, bei keinem anderen."""
     from output.renderers.channel_layout import CHANNEL_LIMITS
     from output.renderers.comparison import render_compare_telegram
-    from output.renderers.fallback_notice import build_compare_fallback_lines
+    from tests.helpers.orte_telegram_text import klartext, ort_nachricht
 
     max_chars = CHANNEL_LIMITS["telegram"]["max_chars"]
     res = _ueberlauf_ergebnis()
-    ohne = render_compare_telegram(res)
-    zeilen = build_compare_fallback_lines(res.locations, lang="de")
-    assert len(zeilen) == 4, "Testannahme: zwei Orte mit je zwei Zeilen"
-    trailer = "\n".join(zeilen)
-    # Vorbedingung: ohne Hinweis wird bereits gekuerzt, die Luecke zum Limit
-    # ist kleiner als der Hinweis (sonst bewiese der Test die Abzugsregel nicht).
-    assert len(ohne) <= max_chars and max_chars - len(ohne) < len(trailer)
-
     tg = render_compare_telegram(res, show_fallback_notice=True)
-    assert len(tg) <= max_chars, f"Telegram-Limit gerissen: {len(tg)} > {max_chars}"
-    assert tg.endswith(trailer), "Hinweis muss als Abschluss am Ende stehen"
+    assert len(tg) == 1 + len(res.locations), "Kopf + je Ort eine Nachricht"
+    # Je Ort-Nachricht im Limit (der Kopf mit 160 Namen faellt unter die
+    # Sicherung des Senders, ``_truncate_html``, Spec "Implementation Details").
+    assert all(len(n) <= max_chars for n in tg[1:]), f"Telegram-Limit gerissen: {max(map(len, tg[1:]))}"
+    for lr in res.locations:
+        nachricht = ort_nachricht(tg, lr.location.name)
+        zeilen = build_fallback_lines(lr.forecast_meta, lang="de")
+        assert all(z in nachricht for z in zeilen), f"{lr.location.name}: Hinweis fehlt"
+        if not zeilen:
+            assert "Ersatzmodell" not in nachricht, f"{lr.location.name}: fremder Hinweis"
+    assert sum(bool(build_fallback_lines(lr.forecast_meta, lang="de")) for lr in res.locations) == 2
     from i18n import t
-    assert any(t("vergleich.telegram.uebersprungen", "de", n=k) in tg
-               for k in range(1, len(res.locations))), "Kuerzung muss ausgewiesen sein"
+    assert not any(t("vergleich.telegram.uebersprungen", "de", n=k) in klartext(n)
+                   for n in tg for k in range(1, len(res.locations))), "keine Kuerzung mehr"
 
 
 # ------------------------------------------------------------------- F004

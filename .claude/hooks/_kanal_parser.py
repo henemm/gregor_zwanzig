@@ -291,6 +291,22 @@ TELEGRAM_KUERZEL: dict[str, str] = {
     "snow_depth": "SD", "fresh_snow": "NS24+",
 }
 
+#: metric_id -> Symbol vor jeder Telegram-Wertzeile der Orte ("Symbol Label Wert",
+#: #3710). Von Hand, nicht aus ``app.metric_catalog`` importiert (ADR-0127);
+#: Drift-Waechter ``tests/test_kanal_parser_register_drift.py``.
+TELEGRAM_WERT_SYMBOLE: dict[str, str] = {
+    "temperature": "🌡️", "temperature_cold": "🌡️", "temperature_night": "🌡️",
+    "temperature_day_low": "🌡️", "temperature_day_high": "🌡️", "wind_chill": "🌡️",
+    "wind_chill_night": "🌡️", "wind_chill_day_low": "🌡️", "wind_chill_day_high": "🌡️",
+    "humidity": "💧", "dewpoint": "💧", "wind": "💨", "gust": "🌬️", "wind_direction": "🧭",
+    "precipitation": "🌧️", "rain_probability": "☔", "precip_type": "🌦️", "confidence": "🎯",
+    "thunder": "⚡", "cape": "⚡", "snowfall_limit": "🌨️", "freezing_level": "🏔️",
+    "snow_depth": "❄️", "fresh_snow": "🌨️", "cloud_total": "☁️", "cloud_low": "☁️",
+    "cloud_mid": "☁️", "cloud_high": "☁️", "visibility": "👁️", "sunshine": "☀️",
+    "uv_index": "🕶️", "pressure": "📈",
+}
+_WERT_SYMBOLE_LAENGSTE_ZUERST = sorted(set(TELEGRAM_WERT_SYMBOLE.values()), key=lambda s: -len(s))
+
 #: Groessen mit zwei Telegram-Formen (Roh = Zahl, Einfach = Wort/Symbol/Kompass).
 #: Von Hand (``STELLEN_ZWEI_FORMEN``, Stelle ``telegram``).
 TELEGRAM_ZWEI_FORMEN: frozenset[str] = frozenset({
@@ -403,67 +419,133 @@ def telegram_tabelle(zeilen: list[str]) -> tuple[list[str], list[list[str]]]:
 
 
 # ---------------------------------------------------------------------------
-# Telegram, Orts-Vergleich (#3574, S4 von Epic #3090)
+# Telegram, Orte-Briefing (#3574; Format seit #3710 / ADR-0134)
 # ---------------------------------------------------------------------------
-#: Plaetze je Ort in Zeile 1 der Vergleichsnachricht; ab Platz 8 folgt Zeile 2.
+# Das Orte-Briefing ist eine Nachrichtenliste ``[Kopf, Ort_1, ..., Ort_n]`` in
+# Telegram-HTML: je Ort ``<b>📍 Name</b>``, amtliche Warnzeilen, die ersten
+# ``COMPARE_TELEGRAM_ZELLEN_JE_ORT`` Werte sichtbar je EINE Zeile ``Symbol Label Wert``
+# (Ampelpunkt + Fett ab gelb), der Rest in EINEM ``<blockquote expandable>``
+# ("Weitere Werte", "ohne Wert: ...", 3-Tages-Ausblick als ``<pre>``, Quellen).
+#: Sichtbare Werte je Ortsnachricht; ab Platz 8 stehen sie im aufklappbaren Block.
 COMPARE_TELEGRAM_ZELLEN_JE_ORT = 7
 _ZELLTRENNER = " · "
+ORT_PIN = "📍 "
+AMPELPUNKTE = ("🟡", "🟠", "🔴")
+AUSBLICK_KOPF = ("3-Tages-Ausblick", "3-day outlook")
+_TAG = re.compile(r"<[^>]+>")
+_PUNKT_VORN = re.compile(r"^(?:🟡|🟠|🔴|🟢) ")
+AUFKLAPP_AUF = "<blockquote expandable>"
+AUFKLAPP_ZU = "</blockquote>"
 
 
 def compare_telegram_erwartung(erwartet: Optional[list[str]]) -> tuple[list[str], int]:
-    """(Zellen je Ort, Anzahl verdraengter Groessen). #3047 Runde 7 (PO-Entscheidung
-    2026-11-16, AC-24): nichts faellt weg -- die ersten ``COMPARE_TELEGRAM_ZELLEN_JE_ORT``
-    Zellen stehen in Zeile 1, alle weiteren in Zeile 2 desselben Ortes."""
+    """(Werte je Ort, Anzahl verdraengter Groessen). #3047 Runde 7 (AC-24): nichts
+    faellt weg -- die ersten ``COMPARE_TELEGRAM_ZELLEN_JE_ORT`` stehen sichtbar, alle
+    weiteren im aufklappbaren Block derselben Ortsnachricht (ADR-0134)."""
     if erwartet is None:
         return [], 0
     return list(erwartet), 0
 
 
-def telegram_ortsbloecke(text: str, orte: Optional[list[str]] = None
+def telegram_klartext(nachricht: str) -> str:
+    """Telegram-HTML so, wie der Empfaenger es liest: Tags weg, Entities aufgeloest."""
+    import html
+
+    return html.unescape(_TAG.sub("", nachricht))
+
+
+def ohne_ampelpunkt(zeile: str) -> str:
+    """Ampelpunkt am Zeilenanfang entfernen (``🟡 Wind 35 km/h`` -> ``Wind 35 km/h``)."""
+    return _PUNKT_VORN.sub("", zeile)
+
+
+def wert_symbol(zeile: str) -> tuple[Optional[str], str]:
+    """(Symbol, Rest) einer Wertzeile (Klartext, Ampelpunkt wird entfernt):
+    ``🌡️ Temp max 11°C`` -> (``🌡️``, ``Temp max 11°C``); ohne bekanntes Symbol
+    vorn ``(None, Zeile ohne Ampelpunkt)`` (#3710)."""
+    zeile = ohne_ampelpunkt(zeile)
+    for sym in _WERT_SYMBOLE_LAENGSTE_ZUERST:
+        if zeile.startswith(sym + " "):
+            return sym, zeile[len(sym) + 1:]
+    return None, zeile
+
+
+def ist_ortsnachricht(nachricht: str) -> bool:
+    """Eine Ortsnachricht beginnt mit ``📍 Name`` (die Kopf-Nachricht nie)."""
+    return telegram_klartext(nachricht).lstrip().startswith(ORT_PIN)
+
+
+def telegram_ortsbloecke(nachrichten: "list[str] | str", orte: Optional[list[str]] = None
                          ) -> tuple[list[str], list[tuple[str, list[str]]]]:
-    """Zerlegt die Vergleichsnachricht: (Kopfzeilen vor dem ersten Ortsblock,
-    [(Ortsname, eingerueckte Zeilen ohne Einrueckung)]). Ein Ortsblock beginnt
-    mit einer Zeile ohne Einrueckung, die in ``orte`` steht bzw. (ohne ``orte``)
-    von einer eingerueckten Zeile gefolgt wird und nicht hinter einer Zeile ohne
-    Einrueckung steht; Zeilen nach einer Leerzeile (Vertretungshinweise) und
-    unaufgerueckte Fortsetzungszeilen eines Warntextes gehoeren zu keinem Ort."""
-    zeilen = text.split("\n")
+    """(Kopfzeilen, [(Ortsname, Zeilen ohne Ampelpunkt)]) im Klartext. Eingabe: die
+    Nachrichtenliste (HTML) oder EIN Text (Nachrichten mit Leerzeile verbunden, wie die
+    Kanalvorschau). Ein Ort beginnt mit der Zeile ``📍 Name`` und reicht bis zum
+    naechsten; ``orte`` (optional) beschraenkt auf diese Namen."""
+    if isinstance(nachrichten, list):
+        text = "\n\n".join(telegram_klartext(n) for n in nachrichten)
+    else:
+        text = telegram_klartext(nachrichten)
     kopf: list[str] = []
     bloecke: list[tuple[str, list[str]]] = []
     aktuell: Optional[list[str]] = None
-    for i, zeile in enumerate(zeilen):
-        if zeile.startswith("   ") and aktuell is not None:
-            aktuell.append(zeile.strip())
-            continue
-        if not zeile.strip():
-            aktuell = None
-            continue
-        folgt_eingerueckt = i + 1 < len(zeilen) and zeilen[i + 1].startswith("   ")
-        # Ohne Namen: ein Ortsname steht hinter einer Leerzeile oder einer eingerueckten
-        # Zeile, nie hinter einer Zeile ohne Einrueckung (Fortsetzung eines Warntextes).
-        vorher_frei = i > 0 and (not zeilen[i - 1].strip() or zeilen[i - 1].startswith("   "))
-        ist_ort = (zeile in orte) if orte else (folgt_eingerueckt and vorher_frei)
-        if ist_ort:
-            aktuell = []
-            bloecke.append((zeile, aktuell))
-        elif not bloecke:
-            kopf.append(zeile)
+    for zeile in text.split("\n"):
+        if zeile.startswith(ORT_PIN):
+            name = zeile[len(ORT_PIN):].strip()
+            aktuell = [] if orte is None or name in orte else None
+            if aktuell is not None:
+                bloecke.append((name, aktuell))
+        elif zeile.strip():
+            if aktuell is not None:
+                aktuell.append(ohne_ampelpunkt(zeile.strip()))
+            elif not bloecke:
+                kopf.append(zeile.strip())
     return kopf, bloecke
 
 
+def telegram_wertzeile(zeile: str, labels: list[str]) -> Optional[tuple[str, str]]:
+    """(Beschriftung, Wert) einer Wertzeile (Klartext) oder ``None``. Laengste
+    Beschriftung gewinnt (``Wolken tief`` vor ``Wolken``); ein Wert beginnt nie mit dem
+    Trenner (``Gewitter · Do 29.10.`` ist eine Warnzeile)."""
+    zeile = wert_symbol(zeile.strip())[1]
+    for lbl in sorted(set(labels), key=lambda s: -len(s)):
+        if zeile.startswith(lbl + " "):
+            wert = zeile[len(lbl) + 1:].strip()
+            return (lbl, wert) if wert and not wert.startswith("·") else None
+    return None
+
+
+def orte_nachricht_zerlegen(nachricht: str) -> dict:
+    """Ortsnachricht (HTML) -> ``name``, ``kopf_html`` (erste Zeile), ``sichtbar``
+    (HTML-Zeilen vor dem aufklappbaren Block), ``aufklappbar`` (HTML-Zeilen im ersten
+    Block oder ``None``), ``bloecke`` (Anzahl), ``danach`` (Text hinter dem Block)."""
+    zeilen = nachricht.split("\n")
+    name = telegram_klartext(zeilen[0]).strip()
+    name = name[len(ORT_PIN):].strip() if name.startswith(ORT_PIN) else name
+    vor, auf, rest = "\n".join(zeilen[1:]).partition(AUFKLAPP_AUF)
+    innen, zu, danach = rest.partition(AUFKLAPP_ZU)
+    return {
+        "name": name, "kopf_html": zeilen[0],
+        "sichtbar": [z for z in vor.split("\n") if z.strip()],
+        "aufklappbar": [z for z in innen.split("\n") if z.strip()] if auf else None,
+        "bloecke": nachricht.count(AUFKLAPP_AUF),
+        "danach": danach.strip() if zu else rest.strip(),
+    }
+
+
 def telegram_zellen(zeile: str, labels: list[str]) -> Optional[list[tuple[str, str]]]:
-    """(Beschriftung, Wert) je Zelle einer Werte-Zeile des Ortsblocks, oder
-    ``None``, wenn die Zeile mit keiner bekannten Beschriftung beginnt. Die
-    Zellen sind durch `` · `` getrennt; ein Bruchstueck ohne Beschriftung
-    (``Gewitter mittel · CAPE, Blitzdichte · Hagel: ja``) gehoert zur Zelle davor.
-    Laengste Beschriftung gewinnt (``Wolken tief`` vor ``Wolken``)."""
+    """(Beschriftung, Wert) je Zelle einer Zeile, oder ``None``, wenn sie mit keiner
+    bekannten Beschriftung beginnt. Seit ADR-0134 steht je Zeile EIN Wert; ein
+    Bruchstueck ohne Beschriftung hinter `` · `` (``Gewitter mittel · CAPE,
+    Blitzdichte``, Stunde ``· 14 Uhr``) gehoert zur Zelle davor. Laengste
+    Beschriftung gewinnt (``Wolken tief`` vor ``Wolken``)."""
     sortiert = sorted(set(labels), key=lambda s: -len(s))
 
     def beschriftung(teil: str) -> Optional[str]:
         return next((lbl for lbl in sortiert if teil.startswith(lbl + " ")), None)
 
     zellen: list[tuple[str, str]] = []
-    for teil in zeile.split(_ZELLTRENNER):
+    for teil in ohne_ampelpunkt(zeile).split(_ZELLTRENNER):
+        teil = wert_symbol(teil)[1]  # #3710: Symbol vor jeder Zelle ("Symbol Label Wert")
         lbl = beschriftung(teil)
         if lbl is not None:
             zellen.append((lbl, teil[len(lbl) + 1:]))
@@ -474,29 +556,27 @@ def telegram_zellen(zeile: str, labels: list[str]) -> Optional[list[tuple[str, s
     return zellen
 
 
-def parse_compare_telegram(text: str, orte: list[str],
+def parse_compare_telegram(text: "list[str] | str", orte: list[str],
                            labels: list[tuple[str, str]]) -> tuple[dict[str, list[str]], Optional[int]]:
-    """Telegram-Vergleichstext -> ({Ort: [Schluessel in Zellenfolge]}, Anzahl im
-    Ueberlauf-Hinweis genannter verdraengter Groessen oder ``None``).
-    ``labels`` = [(Beschriftung, Schluessel)], laengste zuerst."""
+    """Orte-Telegram (Nachrichtenliste oder ein Text) -> ({Ort: [Schluessel in
+    Wertfolge, sichtbar und aufklappbar]}, Zahl eines ALTEN Ueberlauf-Hinweises
+    ``… +N weitere Wettergroessen`` oder ``None``). Werte stehen vor dem
+    3-Tages-Ausblick. ``labels`` = [(Beschriftung, Schluessel)]."""
+    nach_label = dict(labels)
     ergebnis: dict[str, list[str]] = {}
     hinweis: Optional[int] = None
-    aktuell: Optional[str] = None
-    for zeile in text.splitlines():
-        if zeile in orte:
-            aktuell = zeile
-            ergebnis.setdefault(aktuell, [])
+    for name, zeilen in telegram_ortsbloecke(text)[1]:
+        if name not in orte:
             continue
-        if aktuell is None or not zeile.startswith("   "):
-            continue
-        inhalt = zeile.strip()
-        m = re.match(r"^… \+(\d+) weitere Wettergrößen", inhalt)
-        if m:
-            hinweis = int(m.group(1))
-            continue
-        for zelle in inhalt.split(_ZELLTRENNER):  # Hinweise ("… +N", "keine Werte") tragen keine Beschriftung
-            for label, key in labels:
-                if zelle.startswith(label + " "):
-                    ergebnis[aktuell].append(key)
-                    break
+        keys = ergebnis.setdefault(name, [])
+        for zeile in zeilen:
+            if zeile in AUSBLICK_KOPF:
+                break
+            m = re.match(r"^… \+(\d+) weitere Wettergrößen", zeile)
+            if m:
+                hinweis = int(m.group(1))
+                continue
+            wz = telegram_wertzeile(zeile, list(nach_label))
+            if wz is not None:
+                keys.append(nach_label[wz[0]])
     return ergebnis, hinweis

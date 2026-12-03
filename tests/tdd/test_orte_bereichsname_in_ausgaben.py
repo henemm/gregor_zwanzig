@@ -130,13 +130,16 @@ def _senden(mit, orte: tuple[str, ...], lang: str) -> dict:
     briefing_senden(uid, p["id"], settings_fuer(uid))
     for k in ("email", "telegram", "sms", "premium_sms"):
         assert mit.sendungen(k), f"Vorbedingung: keine {k}-Sendung fuer {uid}"
-    assert mit.empfaenger("telegram") == [f"chat-{uid}"], "Sendung ging nicht an diesen Nutzer"
+    # ADR-0134 (#3710): Kopf + je Ort eine Nachricht, alle an DIESEN Nutzer.
+    assert set(mit.empfaenger("telegram")) == {f"chat-{uid}"}, "Sendung ging nicht an diesen Nutzer"
+    assert len(mit.sendungen("telegram")) == 1 + len(p["location_ids"]), mit
     mail = mit.sendungen("email")[-1]
     aus = {
         "uid": uid, "betreff": mail["subject"], "html": _sichtbar(mail["body"]),
         "roh_html": mail["body"],
         "klartext": mail["plain_text_body"],
-        "telegram": html_mod.unescape(re.sub(r"<[^>]+>", "", mit.sendungen("telegram")[-1]["body"])),
+        "telegram": "\n\n".join(html_mod.unescape(re.sub(r"<[^>]+>", "", x["body"]))
+                                  for x in mit.sendungen("telegram")),
         "sms": mit.sendungen("sms")[-1]["body"],
         "premium_sms": mit.sendungen("premium_sms")[-1]["body"],
     }
@@ -162,6 +165,8 @@ MARKE = {"de": "GREGOR ZWANZIG · Orte", "en": "GREGOR ZWANZIG · Locations"}
 FUSS_DREI = {"de": "3 Orte · Vorlage", "en": "3 locations · Template"}
 UEBERSICHT_DREI = {"de": "Alle Orte · gewählte Metriken", "en": "All locations · selected metrics"}
 STUNDEN_DREI = {"de": "Stundenverlauf · alle Orte", "en": "Hourly view · all locations"}
+ORTE_ZEILE_EINER = {"de": "1 Ort: Tecklenburg", "en": "1 location: Tecklenburg"}
+ORTE_ZEILE_DREI = {"de": "3 Orte: Innsbruck, Bozen, Lienz", "en": "3 locations: Innsbruck, Bozen, Lienz"}
 
 
 @pytest.mark.parametrize("lang", ["de", "en"])
@@ -182,7 +187,11 @@ def test_ac35_drei_orte_heissen_orte_in_allen_kanaelen(mit, lang):
         assert FUSS_DREI[lang] in tx["html"]
         assert UEBERSICHT_DREI[lang] in tx["html"] and STUNDEN_DREI[lang] in tx["html"]
         assert tx["klartext"].splitlines()[0] == KOPF[lang], tx["klartext"][:200]
-        assert tx["telegram"].splitlines()[0] == f"{KOPF[lang]} — Kette Basis", tx["telegram"][:200]
+        # ADR-0134 (#3710): Kopf-Nachricht "Kette Basis · {Briefing} · {Datum}",
+        # darunter "3 Orte: ..." bzw. "3 locations: ..." (Bereich = Orte).
+        kopf = tx["telegram"].splitlines()
+        assert kopf[0].startswith("Kette Basis · "), tx["telegram"][:200]
+        assert kopf[1] == ORTE_ZEILE_DREI[lang], tx["telegram"][:200]
         for kanal in ("sms", "premium_sms"):
             # #3172: drei Orte als O1 O2 O3, ohne Kopf und ohne Namen.
             assert orte_nummern(tx[kanal]) == [1, 2, 3], tx[kanal]
@@ -240,7 +249,9 @@ def test_ac36_ein_ort_uebersicht_und_texte_ohne_mehrzahl(mit, lang):
         for kanal in ("betreff", "html", "klartext", "telegram", "sms", "premium_sms"):
             treffer = MEHRZAHL[lang].findall(tx[kanal])
             assert not treffer, f"{kanal} ({lang}) setzt mehrere Orte voraus: {treffer}"
-        assert tx["telegram"].splitlines()[0] == f"{KOPF[lang]} — Kette Basis"
+        # ADR-0134 (#3710): Kopf-Nachricht mit "1 Ort: ..." (Einzahl).
+        kopf = tx["telegram"].splitlines()
+        assert kopf[0].startswith("Kette Basis · ") and kopf[1] == ORTE_ZEILE_EINER[lang], kopf[:3]
         for kanal in ("sms", "premium_sms"):
             # #3172: Token-Zeile der Trip-SMS, ``O1`` ohne Kopf und Namen.
             assert tx[kanal].startswith("O1 D11"), tx[kanal]

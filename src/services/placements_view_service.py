@@ -894,15 +894,26 @@ def _sms_quellen(metric_id: str, kontext: dict) -> set[str]:
             if rid in liste and rid in _RENDERER_TO_CATALOG_METRIC_ID}
 
 
-def _orte_telegram_werte(telegram: str, ids: list[str], lang: str) -> dict:
-    """Katalog-ID -> ``Label Wert``-Zellen des ersten Orts im Telegram. Nur
-    die eingerueckten Zeilen eines Ortsblocks tragen Zellen; Kopf und
-    Ortsnamen (nicht eingerueckt) sind Freitext und werden nie gedeutet."""
+def _orte_telegram_werte(telegram: list[str], ids: list[str], lang: str) -> dict:
+    """Katalog-ID -> ``Label Wert``-Zellen des ersten Orts im Telegram
+    (ADR-0134: Nachricht 2 = erster Ort, eine Zelle je Zeile, Ampelpunkt und
+    Tags entfernt). Kopf-Nachricht und Ortsname sind Freitext und werden nie
+    gedeutet; die Kurzform (eine Nachricht) traegt keine Zellen."""
+    import html
+    import re
+
     from i18n import t
     from output.renderers.comparison import _PLAIN_ROWS_BY_ID
+    from output.renderers.telegram_blocks import AMPEL_PUNKT
 
-    teile = [p.strip() for zeile in telegram.split("\n") if zeile.startswith("   ")
-             for p in zeile.split(" · ")]
+    from app.metric_catalog import _METRICS
+
+    ort = telegram[1] if len(telegram) > 1 else ""
+    teile = [html.unescape(re.sub(r"<[^>]+>", "", z)).lstrip("".join(AMPEL_PUNKT.values()) + " ")
+             for z in ort.split("\n")[1:]]
+    # #3710: Katalog-Symbol vor der Wertzeile ("Symbol Label Wert") gehoert nicht zur Zelle.
+    symbole = sorted({m.symbol for m in _METRICS if m.symbol}, key=len, reverse=True)
+    teile = [next((p[len(s) + 1:] for s in symbole if p.startswith(s + " ")), p) for p in teile]
     out = {}
     for mid in ids:
         gefunden = []

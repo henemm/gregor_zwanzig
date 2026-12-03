@@ -347,20 +347,21 @@ def _clear_compare_dispatch_error(user_id: str, preset_id: str, report_type: str
 
 
 def _apply_catchup_hint(settings: Settings, user_id: str, hint: str | None,
-                        html_body: str, text_body: str, telegram_text: str, *, lang: Lang):
+                        html_body: str, text_body: str, telegram: list[str], *, lang: Lang):
     """Stellt den Nachhol-Hinweis ueber den geteilten Praefix-Baustein des
-    Trips voran (E-Mail HTML/Plain, Telegram; SMS bewusst nicht)."""
+    Trips voran (E-Mail HTML/Plain, Telegram; SMS bewusst nicht). Telegram ist
+    die Nachrichtenliste (#3710): der Hinweis steht nur in der ersten
+    Nachricht (Kopf), die Ortsnachrichten bleiben unveraendert."""
     if not hint:
-        return html_body, text_body, telegram_text
+        return html_body, text_body, telegram
     from types import SimpleNamespace
 
     from services.notification_service import NotificationService
 
     report = SimpleNamespace(email_html=html_body, email_plain=text_body,
-                             telegram_bubbles=[telegram_text] if telegram_text else [])
+                             telegram_bubbles=list(telegram))
     NotificationService(settings, user_id, lang=lang)._prepend_hint(report, hint)
-    tg = report.telegram_bubbles[0] if report.telegram_bubbles else telegram_text
-    return report.email_html, report.email_plain, tg
+    return report.email_html, report.email_plain, report.telegram_bubbles
 
 
 def _compare_marker_groups(user_id: str) -> dict:
@@ -878,6 +879,7 @@ def send_one_compare_preset(
     # Issue #2983: Berichtsaufbau ueber den gemeinsamen Baustein, zur Laufzeit
     # ueber das Modul aufgeloest (Vorschau und Versand teilen dieselbe Stelle).
     import services.compare_briefing_aufbau as aufbau
+    from services.compare_alert_channels import effective_compare_telegram_style
     from services.notification_service import NotificationService
 
     preset_id = preset.get("id", "")
@@ -1054,6 +1056,8 @@ def send_one_compare_preset(
             # ihr Fehlerpfad gehoert wie bisher zu `record_briefing_dispatch_
             # failure` + `_anchor_and_reset()` (#1629).
             telegram_text=_telegram_text,
+            # ADR-0134 (#3710): Normalstil HTML je Nachricht, Kurzform = SMS-Text.
+            telegram_html=effective_compare_telegram_style(preset) != "kurzform",
             sms_text=_sms_text,
             premium_sms_text=_premium_sms_text,
             recipients=empfaenger,

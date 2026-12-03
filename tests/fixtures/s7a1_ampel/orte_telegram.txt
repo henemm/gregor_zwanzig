@@ -1,7 +1,20 @@
-ORTE — S7a1-Vergleich
-Datum: 20.07.2026
+<b>S7a1-Vergleich</b> · Briefing · 20.07.2026
+2 Orte: Kronplatz, Sulden
 
-Kronplatz
-   Temp max 15°C · Wind 35 km/h · Regen 18.0 mm · Wolken 70% · Wolken tief 60% · Taupunkt Ø 19°C · Sonne 0.5 h
-Sulden
-   Temp max 15°C · Wind 35 km/h · Regen 18.0 mm · Wolken 70% · Wolken tief 60% · Taupunkt Ø 19°C · Sonne 0.5 h
+<b>📍 Kronplatz</b>
+🌡️ Temp max 15°C
+🟡 💨 <b>Wind 35 km/h</b>
+🔴 🌧️ <b>Regen 18.0 mm</b>
+🟡 ☁️ <b>Wolken 70%</b>
+🟡 ☁️ <b>Wolken tief 60%</b>
+🟠 💧 <b>Taupunkt Ø 19°C</b>
+🟠 ☀️ <b>Sonne 0.5 h</b>
+
+<b>📍 Sulden</b>
+🌡️ Temp max 15°C
+🟡 💨 <b>Wind 35 km/h</b>
+🔴 🌧️ <b>Regen 18.0 mm</b>
+🟡 ☁️ <b>Wolken 70%</b>
+🟡 ☁️ <b>Wolken tief 60%</b>
+🟠 💧 <b>Taupunkt Ø 19°C</b>
+🟠 ☀️ <b>Sonne 0.5 h</b>

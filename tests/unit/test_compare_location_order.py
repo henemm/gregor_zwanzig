@@ -98,6 +98,13 @@ def _result(order: list[tuple[str, str]]) -> ComparisonResult:
 # ihres ERSTEN Auftretens im Ausgabe-String die Render-Reihenfolge.
 # ---------------------------------------------------------------------------
 
+def _telegram_orte(result) -> str:
+    """Nur die Ort-Nachrichten des Orte-Telegrams in Versandfolge (ADR-0134,
+    #3710: Kopf + je Ort eine Nachricht) -- die Kopfzeile "N Orte: ..." zaehlt
+    nicht, die Reihenfolge der Nachrichten selbst wird geprueft."""
+    return "\n\n".join(render_compare_telegram(result)[1:])
+
+
 def _order_of(text: str, names: list[str]) -> list[str]:
     idx = {n: text.find(n) for n in names}
     return [n for n in sorted(names, key=lambda n: idx[n]) if idx[n] >= 0]
@@ -146,7 +153,7 @@ class TestAC4RenderersFollowLocationOrder:
         )
 
     def test_telegram_follows_input_order(self):
-        msg = render_compare_telegram(_result(ORDER_A))
+        msg = _telegram_orte(_result(ORDER_A))
         assert _order_of(msg, NAMES_A) == NAMES_A, (
             f"Die Telegram-Nachricht muss {NAMES_A} zeigen.\nNachricht:\n{msg}"
         )
@@ -166,7 +173,7 @@ class TestAC4RenderersFollowLocationOrder:
         matrix = _order_of(_html_matrix_region(html), NAMES_A)
         below = _order_of(_html_below_matrix(html), NAMES_A)
         text = _order_of(render_comparison_text(result, preset=None), NAMES_A)
-        tg = _order_of(render_compare_telegram(result), NAMES_A)
+        tg = _order_of(_telegram_orte(result), NAMES_A)
         assert matrix == below == text == tg == NAMES_A, (
             f"Uneinheitlich: Matrix={matrix} Abschnitte={below} "
             f"Klartext={text} Telegram={tg}, erwartet {NAMES_A}."
@@ -200,8 +207,8 @@ class TestAC2OrderFlipsWithInput:
         )
 
     def test_telegram_flips_with_reversed_order(self):
-        a = _order_of(render_compare_telegram(_result(ORDER_A)), NAMES_A)
-        b = _order_of(render_compare_telegram(_result(ORDER_B)), NAMES_A)
+        a = _order_of(_telegram_orte(_result(ORDER_A)), NAMES_A)
+        b = _order_of(_telegram_orte(_result(ORDER_B)), NAMES_A)
         assert a != b and a == NAMES_A and b == NAMES_B, (
             f"Telegram muss mitkippen: A={a}, B={b}."
         )
@@ -285,7 +292,7 @@ class TestAC6AlphabeticalPresetUnchanged:
     def test_plaintext_and_telegram_alphabetical_input_frozen(self):
         result = self._alpha_result()
         assert _order_of(render_comparison_text(result, preset=None), self.FROZEN) == self.FROZEN
-        assert _order_of(render_compare_telegram(result), self.FROZEN) == self.FROZEN
+        assert _order_of(_telegram_orte(result), self.FROZEN) == self.FROZEN
 
     def test_sms_alphabetical_input_frozen(self):
         """Nebenwirkung (Issue #1362 S5b, Adversary-Fund Runde 3, PO-Entscheidung

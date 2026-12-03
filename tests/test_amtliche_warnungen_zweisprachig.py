@@ -246,7 +246,10 @@ def test_ortsvergleich_mail_und_telegram_reichen_die_sprache_durch():
     assert t("warnung.gefahr.wildfire_risk", "en") in html.splitlines()
     assert "Moderate thunderstorm warning" in html.splitlines()
     assert oa.official_alert_source_label("meteo_forets", lang="en") in txt
-    assert f"{t('warnung.kopf.warnstufe', 'en')} {t('warnung.stufe.orange', 'en')} (2/3)" in txt
+    # ADR-0134 (#3710): Telegram-Ortsnachricht nennt die Warnung als
+    # "Ampelpunkt <b>Name</b> · Zeitraum" (Stufe = Ampelpunkt) in Nutzersprache.
+    assert f"🟠 <b>{t('warnung.gefahr.wildfire_risk', 'en')}</b>" in txt
+    assert "🟠 <b>Moderate thunderstorm warning</b> · Thu 29 Oct · 11:00–20:00" in txt
     assert t("mail.herkunft.amtliche_warnung", "en") in html.splitlines()
     assert "Moderate thunderstorm warning" in txt
     assert sms_aus_txt("vergleich_mit_warnungen", txt) == sms_aus_txt(

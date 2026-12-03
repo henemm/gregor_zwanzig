@@ -88,6 +88,17 @@ def _hinweiszeile() -> str:
     return f"Seefeld: {zeilen[0]}"
 
 
+def _telegram_hinweis_nur_bei_seefeld(nachrichten: list[str]) -> None:
+    """Orte-Telegram (ADR-0134): Vertretungshinweis in der Seefeld-Nachricht,
+    nicht in der Innsbruck-Nachricht."""
+    from output.renderers.fallback_notice import build_fallback_lines
+    from tests.helpers.orte_telegram_text import ort_nachricht
+
+    text = build_fallback_lines(_meta(True), lang="de")[0]
+    assert text in ort_nachricht(nachrichten, "Seefeld"), f"Telegram: {nachrichten!r}"
+    assert text not in ort_nachricht(nachrichten, "Innsbruck"), f"Telegram: {nachrichten!r}"
+
+
 def _lege_vergleich_an() -> tuple[str, dict, list]:
     from app.loader import get_data_root, save_location
     from app.user import SavedLocation
@@ -136,8 +147,10 @@ def test_briefing_versand_mail_und_telegram_tragen_hinweis(provider):
     assert len(mails) == 1 and len(telegramme) == 1
     assert zeile in _html.unescape(mails[0]["html"]), "HTML-Teil der Briefing-Mail"
     assert zeile in mails[0]["text"], "Klartext-Teil der Briefing-Mail"
-    assert zeile in telegramme[0], "Telegram-Langform des Briefings"
-    for ausgabe in (_html.unescape(mails[0]["html"]), mails[0]["text"], telegramme[0]):
+    # ADR-0134 (#3710): der Hinweis steht in der Nachricht SEINES Ortes
+    # (aufklappbar, ohne vorangestellten Ortsnamen), nicht in der des anderen.
+    _telegram_hinweis_nur_bei_seefeld(telegramme[0])
+    for ausgabe in (_html.unescape(mails[0]["html"]), mails[0]["text"]):
         assert "Innsbruck: " not in ausgabe
 
 
@@ -148,5 +161,5 @@ def test_briefing_vorschau_zeigt_hinweis_wie_der_versand(provider):
     vorschau = ComparePreviewService().render_all_channels(PRESET_ID, user_id=uid)
     zeile = _hinweiszeile()
     assert zeile in _html.unescape(vorschau["email_html"]), "E-Mail-Vorschau"
-    assert zeile in vorschau["telegram"], "Telegram-Vorschau"
+    _telegram_hinweis_nur_bei_seefeld(vorschau["telegram"].split("\n\n"))
     assert zeile not in vorschau["sms"], "SMS bleibt ohne Hinweis (AC-11)"
