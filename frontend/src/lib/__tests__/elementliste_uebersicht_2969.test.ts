@@ -171,10 +171,14 @@ const ALT_ANZAHL_3419 = ALT_ANZAHL - 24 + 46 + 2 - 8 + 32;
 // #3720: Mockup-Text Mindest-Ruhezeit 15 Minuten (PO 2026-12-02; vorher d5ee1ab1…6dd30c2f): 8 Zeilen
 // zustellung.anpassen.cooldown_sub (trip/orte × 4 Zustände) tragen „derselben Metrik, mindestens 15 Minuten“
 // bzw. „of the same metric, at least 15 minutes“; ID-Suffix wechselt mit dem Text, Anzahl gleich, sonst byte-gleich.
-const ALT_SHA = '7cc0b8af1839ebe3cb9f04a9fad5d90c3bc8b8cd9a78475a168470829e3b8d96';
+// #3642: Zusatz „(Gehzeit)“ an den vier Tageswert-Metriken entfällt (vorher 7cc0b8af…49f3c9b8): 40 Zeilen
+// (Metrikliste und „Was steht wo“, trip × normal/luecken) tragen die neuen Namen; ID-Suffix wechselt mit dem Text,
+// Anzahl gleich, sonst byte-gleich.
+const ALT_SHA = 'e803e29d68b431c5f400655acc2e04bab3c65e738c017f506da789ab49f3c9b8';
 // #3030 B5: Mockup-Pin nach Handyfassung der Kanal-Tabelle nachgezogen (Elemente unverändert, nur CSS).
 // #3720: Mockup-Text Mindest-Ruhezeit 15 Minuten (PO 2026-12-02; vorher 3e7346b3…111093cfb), Beispielwert 10 → 15.
-const MOCKUP_HASH = 'sha256:74379dabf09a7d480a4a8c744f24b4c2b088b24e0e4c32f7cb8eee38d502dceb';
+// #3642: vier Metrikzeilen ohne „(Gehzeit)“ (vorher 74379dab…d502dceb).
+const MOCKUP_HASH = 'sha256:fe3d80aa60ffe7d13c4a5f203ce8437bb25ec3952bbc9cd35d2f58d22f142eb4';
 
 test('AC-1: 16 Übersicht-Einträge (Trip/Orte × 4 Zustände × Titel/Satz), Abschnitt abschnittskopf, DE/EN aus dem Katalog', () => {
 	const e = uebersicht();

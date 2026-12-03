@@ -273,11 +273,11 @@ describe('#3154 AC-7: SMS-Beispiel und Zeichenzahl in der erzeugten Elementliste
 describe('#3154 AC-4: gesperrte Fensterzellen tragen den Sperr-Grund', () => {
 	const FENSTER = [
 		'Tiefsttemperatur Nacht',
-		'Tages-Tiefsttemperatur (Gehzeit)',
-		'Tages-Höchsttemperatur (Gehzeit)',
+		'Tages-Tiefsttemperatur',
+		'Tages-Höchsttemperatur',
 		'Gefühlte Tiefsttemperatur Nacht',
-		'Gefühlte Tages-Tiefsttemperatur (Gehzeit)',
-		'Gefühlte Tages-Höchsttemperatur (Gehzeit)'
+		'Gefühlte Tages-Tiefsttemperatur',
+		'Gefühlte Tages-Höchsttemperatur'
 	];
 
 	test('sechs Zeilen: keine Haken-Elemente für E-Mail und 3-Tages-Ausblick, aber Telegram und SMS bleiben', () => {
@@ -386,11 +386,11 @@ function mockupZeile(html: string, name: string): string {
 describe('#3154 F004: Mockup selbst — gesperrte Fensterzellen und Gewitter-Knopf (ohne Elementliste)', () => {
 	const FENSTER = [
 		'Tiefsttemperatur Nacht',
-		'Tages-Tiefsttemperatur (Gehzeit)',
-		'Tages-Höchsttemperatur (Gehzeit)',
+		'Tages-Tiefsttemperatur',
+		'Tages-Höchsttemperatur',
 		'Gefühlte Tiefsttemperatur Nacht',
-		'Gefühlte Tages-Tiefsttemperatur (Gehzeit)',
-		'Gefühlte Tages-Höchsttemperatur (Gehzeit)'
+		'Gefühlte Tages-Tiefsttemperatur',
+		'Gefühlte Tages-Höchsttemperatur'
 	];
 
 	test('Trip: jede Fensterzeile gesperrt in E-Mail („keine eigene Spalte“) und Ausblick („kein Tageswert“), Haken in Telegram und SMS', () => {

@@ -95,6 +95,10 @@ class MetricDefinition:
     # Gesetzt auf genau 7 Groessen mit expliziter Rangfolge (Reihenfolge der
     # Sieben-ID-Liste in DEFAULT_TRIP_METRIC_IDS, trip_metric_ids.py).
     trip_default_rank: Optional[int] = None
+    # Issue #3642: Groesse ist dem Trip vorbehalten und wird im Ortsvergleich
+    # NIE angeboten (PO 2026-08-19, #1848 Scheibe C). Anker der
+    # Trip-Exklusivitaets-Wache -- ersetzt den frueheren "(Gehzeit)"-Label-Anker.
+    trip_exklusiv: bool = False
     # Issue #2417 AC-23: EINZIGE Definitionsstelle der Bedeutung jedes
     # Wetter-Kuerzels (Schluessel = Kuerzel wie in der SMS, ohne Grammatik-
     # Doppelpunkt). CODES (en) und KUERZEL (de) lesen sie zur Laufzeit.
@@ -215,11 +219,11 @@ _METRICS: list[MetricDefinition] = [
     # unveraendert aus sms_trip.py (seit #3091 Tagesfenster).
     # #3091: Fenster ist das TAGESFENSTER (build_day_window_points), wie bei
     # allen Ueberblickswerten (PO 2026-11-30, ADR-0035); die Gehzeit-
-    # Fensterung (#1417) ist abgeloest. Das Label-Suffix "(Gehzeit)" ist
-    # historisch. Die Kennung bleibt trotzdem von temperature_min/_max
+    # Fensterung (#1417) ist abgeloest; der Label-Zusatz "(Gehzeit)" ist seit
+    # #3642 entfernt. Die Kennung bleibt trotzdem von temperature_min/_max
     # (Alarm-Vokabular, models.py:1123-1124) getrennt.
     MetricDefinition(
-        id="temperature_day_low", label_de="Tages-Tiefsttemperatur (Gehzeit)",
+        id="temperature_day_low", label_de="Tages-Tiefsttemperatur",
         kuerzel_bedeutung_en={"L": "day min"}, kuerzel_bedeutung_de={"L": "Tagestiefstwert"},
         unit="°C", dp_field="t2m_c", category="temperature",
         default_aggregations=("min",),
@@ -227,6 +231,7 @@ _METRICS: list[MetricDefinition] = [
         providers={"openmeteo": True, "geosphere": True},
         sms_code="L", sms_multi_symbols=("L",), decimals=0,
         trip_default_rank=8,  # Issue #1728: neue Rangstufe, keine Umnummerierung
+        trip_exklusiv=True,
     ),
     # Wie temperature_day_low, Gegenrichtung. Fix #1887 E6 Scheibe A (AC-3):
     # der DEC-8-Kompromiss "TD" ist aufgehoben, nicht nur verschoben -- "TD"
@@ -243,11 +248,11 @@ _METRICS: list[MetricDefinition] = [
     # ueber kurzform_kuerzel() aufgeloest -- DIESELBE Rangfolge, die auch
     # /api/sms-symbols und compact_label benutzen.
     # #3091: Fenster ist das TAGESFENSTER (build_day_window_points); die
-    # Gehzeit-Fensterung ist abgeloest, "(Gehzeit)" im Label historisch. Das
+    # Gehzeit-Fensterung ist abgeloest, Label-Zusatz "(Gehzeit)" seit #3642 weg. Das
     # KUERZEL "D" ("Tageshoechst") wird mit temperature geteilt -- die Kennung
     # selbst bleibt trip-exklusiv (#1848 Scheibe C).
     MetricDefinition(
-        id="temperature_day_high", label_de="Tages-Höchsttemperatur (Gehzeit)",
+        id="temperature_day_high", label_de="Tages-Höchsttemperatur",
         kuerzel_bedeutung_en={"D": "day max"}, kuerzel_bedeutung_de={"D": "Tageshöchstwert"},
         unit="°C", dp_field="t2m_c", category="temperature",
         default_aggregations=("max",),
@@ -257,6 +262,7 @@ _METRICS: list[MetricDefinition] = [
         sms_multi_symbols=("D",),
         decimals=0,
         trip_default_rank=9,
+        trip_exklusiv=True,
     ),
     MetricDefinition(
         id="wind_chill", label_de="Gefühlte Temperatur", unit="°C",
@@ -318,28 +324,30 @@ _METRICS: list[MetricDefinition] = [
     # Tageskennzahl bei "wind_chill") entfaellt ERSATZLOS -- verdoppelte
     # nachweislich "FK" (identisches Feld, Fenster, Aggregation).
     # #3091: Fenster ist das TAGESFENSTER (build_day_window_points); die
-    # Gehzeit-Fensterung ist abgeloest, "(Gehzeit)" im Label historisch.
+    # Gehzeit-Fensterung ist abgeloest, Label-Zusatz "(Gehzeit)" seit #3642 weg.
     MetricDefinition(
         id="wind_chill_day_low",
         kuerzel_bedeutung_en={"FL": "L feels like"}, kuerzel_bedeutung_de={"FL": "L gefühlt"},
-        label_de="Gefühlte Tages-Tiefsttemperatur (Gehzeit)",
+        label_de="Gefühlte Tages-Tiefsttemperatur",
         unit="°C", dp_field="wind_chill_c", category="temperature",
         default_aggregations=("min",),
         compact_label="FL", col_key="felt_day_low", col_label="DayMinF",
         providers={"openmeteo": True, "geosphere": True},
         sms_code="FL", sms_multi_symbols=("FL",), decimals=0,
+        trip_exklusiv=True,
     ),
     # #3091: Fenster ist das TAGESFENSTER (build_day_window_points); die
-    # Gehzeit-Fensterung ist abgeloest, "(Gehzeit)" im Label historisch.
+    # Gehzeit-Fensterung ist abgeloest, Label-Zusatz "(Gehzeit)" seit #3642 weg.
     MetricDefinition(
         id="wind_chill_day_high",
         kuerzel_bedeutung_en={"FD": "D feels like"}, kuerzel_bedeutung_de={"FD": "D gefühlt"},
-        label_de="Gefühlte Tages-Höchsttemperatur (Gehzeit)",
+        label_de="Gefühlte Tages-Höchsttemperatur",
         unit="°C", dp_field="wind_chill_c", category="temperature",
         default_aggregations=("max",),
         compact_label="FD", col_key="felt_day_high", col_label="DayMaxF",
         providers={"openmeteo": True, "geosphere": True},
         sms_code="FD", sms_multi_symbols=("FD",), decimals=0,
+        trip_exklusiv=True,
     ),
     MetricDefinition(
         id="humidity", label_de="Luftfeuchte", unit="%",
@@ -992,12 +1000,12 @@ _ENGLISH_NAMES: dict[str, tuple[str, str, str]] = {
     "temperature": ("Temperature", "Temp", ""),
     "temperature_cold": ("Low temperature alert", "Temp", ""),
     "temperature_night": ("Night low", "", ""),
-    "temperature_day_low": ("Daytime low (walking hours)", "", ""),
-    "temperature_day_high": ("Daytime high (walking hours)", "", ""),
+    "temperature_day_low": ("Daytime low", "", ""),
+    "temperature_day_high": ("Daytime high", "", ""),
     "wind_chill": ("Feels-like temperature", "", ""),
     "wind_chill_night": ("Feels-like night low", "", ""),
-    "wind_chill_day_low": ("Feels-like daytime low (walking hours)", "", ""),
-    "wind_chill_day_high": ("Feels-like daytime high (walking hours)", "", ""),
+    "wind_chill_day_low": ("Feels-like daytime low", "", ""),
+    "wind_chill_day_high": ("Feels-like daytime high", "", ""),
     "humidity": ("Humidity", "Humidity", ""),
     "dewpoint": ("Dew point", "", ""),
     "wind": ("Wind", "Wind", ""),

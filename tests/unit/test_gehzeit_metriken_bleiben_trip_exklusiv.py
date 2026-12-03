@@ -54,7 +54,11 @@ GEHZEIT_METRIC_IDS: tuple[str, ...] = (
     "temperature_day_low", "temperature_day_high",
     "wind_chill_day_low", "wind_chill_day_high",
 )
-GEHZEIT_LABEL_ZUSATZ = "(Gehzeit)"
+# #3642: seit #3091 stammen alle Ueberblickswerte aus dem Tagesfenster -- der
+# Zusatz "(Gehzeit)"/"(walking hours)" ist falsch und entfaellt. Er war bisher
+# der Anker dieses Waechters; Anker ist jetzt das Registerfeld `trip_exklusiv`.
+# Die Zusaetze bleiben nur als VERBOTENE Teilstrings (AC-5).
+VERBOTENE_LABEL_ZUSAETZE: tuple[str, ...] = ("(Gehzeit)", "walking hours")
 
 
 # ---------------------------------------------------------------------------
@@ -111,18 +115,57 @@ def _im_ausblick_waehlbar(
     return sorted(treffer)
 
 
-def _gehzeit_labels_ohne_zusatz(
+def _ist_trip_exklusiv(m: MetricDefinition | None) -> bool:
+    """EIN Lesezugriff auf das Registerfeld (#3642) -- `getattr`, damit ein
+    fehlendes Feld als Befund ('nicht geflaggt') erscheint, nicht als Absturz."""
+    return bool(getattr(m, "trip_exklusiv", False))
+
+
+def _gehzeit_ids_ohne_flag(
     definitionen: list[MetricDefinition] | None = None,
 ) -> list[str]:
-    """AC-4 gegen DATEN (`MetricDefinition.label_de`), nicht gegen Fliesstext:
-    welche der vier haben keinen Registereintrag oder keinen '(Gehzeit)'?"""
+    """AC-4 (#3642) gegen DATEN: welche der vier haben keinen Registereintrag
+    oder tragen `trip_exklusiv` nicht?"""
     if definitionen is None:
         definitionen = get_all_metrics()
     register = {m.id: m for m in definitionen}
     return sorted(
         metric_id for metric_id in GEHZEIT_METRIC_IDS
-        if GEHZEIT_LABEL_ZUSATZ not in (getattr(register.get(metric_id), "label_de", "") or "")
+        if not _ist_trip_exklusiv(register.get(metric_id))
     )
+
+
+def _labels_mit_verbotenem_zusatz(
+    definitionen: list[MetricDefinition] | None = None,
+) -> list[str]:
+    """AC-5 (#3642): welche Registereintraege tragen in `label_de` oder
+    `label_en` noch '(Gehzeit)' bzw. 'walking hours'?"""
+    if definitionen is None:
+        definitionen = get_all_metrics()
+    return sorted(
+        f"{m.id}/{feld}"
+        for m in definitionen
+        for feld in ("label_de", "label_en")
+        if any(z in (getattr(m, feld, "") or "") for z in VERBOTENE_LABEL_ZUSAETZE)
+    )
+
+
+def _doppelte_labels(
+    definitionen: list[MetricDefinition] | None = None,
+) -> list[str]:
+    """AC-5 (#3642): Bezeichnungen, die je Sprache mehrfach vorkommen --
+    ohne den Zusatz darf keine der vier mit einer anderen Metrik kollidieren."""
+    if definitionen is None:
+        definitionen = get_all_metrics()
+    doppelt: list[str] = []
+    for feld in ("label_de", "label_en"):
+        gesehen: set[str] = set()
+        for m in definitionen:
+            label = getattr(m, feld, "") or ""
+            if label in gesehen:
+                doppelt.append(f"{feld}:{label}")
+            gesehen.add(label)
+    return sorted(doppelt)
 
 
 def _kommentartext(quelltext: str) -> str:
@@ -262,28 +305,65 @@ def test_ac3_tuer3_gegenprobe_durchlassender_resolver_wird_gemeldet():
 
 
 # ---------------------------------------------------------------------------
-# AC-4 -- "(Gehzeit)" ist tragend, an den Daten festgenagelt
+# AC-4 -- Anker ist das Registerfeld `trip_exklusiv` (#3642 loest das
+# "(Gehzeit)"-Label als Anker ab, Spec fix_3642_gehzeit_label AC-4)
 # ---------------------------------------------------------------------------
-def test_ac4_alle_vier_label_de_tragen_den_gehzeit_zusatz():
-    """AC-4. Gruen am Bestand (metric_catalog.py:173,190,260,271)."""
-    ohne = _gehzeit_labels_ohne_zusatz()
+def test_ac4_alle_vier_tragen_trip_exklusiv():
+    """AC-4 (#3642): das Registerfeld `trip_exklusiv` ist auf allen vier gesetzt."""
+    ohne = _gehzeit_ids_ohne_flag()
     assert ohne == [], (
-        f"Registereintraege ohne tragenden Zusatz '{GEHZEIT_LABEL_ZUSATZ}': {ohne} -- "
-        "der Zusatz unterscheidet Gehzeit-Fensterung vom konfigurierten Tagesfenster."
+        f"Registereintraege ohne `trip_exklusiv=True`: {ohne} -- das Feld ist "
+        "der Anker der Trip-Exklusivitaets-Wache (#3642)."
     )
 
 
-def test_ac4_gegenprobe_kopie_ohne_zusatz_wird_gemeldet():
+def test_ac4_gegenprobe_kopie_ohne_flag_wird_gemeldet():
     """AC-4 Wirkungsnachweis an einer KOPIE des Registers (dataclasses.replace,
-    kein Mock): der entfernte Zusatz muss auffallen."""
+    kein Mock): ein entferntes Flag muss auffallen."""
     kopie = [
-        replace(m, label_de="Tages-Tiefsttemperatur") if m.id == "temperature_day_low" else m
+        replace(m, trip_exklusiv=False) if m.id == "temperature_day_low" else m
         for m in get_all_metrics()
     ]
-    assert _gehzeit_labels_ohne_zusatz(kopie) == ["temperature_day_low"], (
-        "Waechter bemerkt den entfernten '(Gehzeit)'-Zusatz nicht."
+    assert _gehzeit_ids_ohne_flag(kopie) == ["temperature_day_low"], (
+        "Waechter bemerkt das entfernte `trip_exklusiv` nicht."
     )
-    assert _gehzeit_labels_ohne_zusatz() == [], "Die Gegenprobe hat das ECHTE Register veraendert."
+    assert _gehzeit_ids_ohne_flag() == [], "Die Gegenprobe hat das ECHTE Register veraendert."
+
+
+# ---------------------------------------------------------------------------
+# #3642 AC-5 -- kein Label traegt mehr "(Gehzeit)"/"walking hours", alle
+# Bezeichnungen bleiben je Sprache eindeutig (Pruefung auf DATEN)
+# ---------------------------------------------------------------------------
+def test_3642_ac5_kein_label_traegt_den_gehzeit_zusatz():
+    treffer = _labels_mit_verbotenem_zusatz()
+    assert treffer == [], (
+        f"Labels mit '(Gehzeit)'/'walking hours' (seit #3091 falsch, #3642): {treffer}"
+    )
+
+
+def test_3642_ac5_gegenprobe_kopie_mit_zusatz_wird_gemeldet():
+    kopie = [
+        replace(m, label_en="Daytime high (walking hours)") if m.id == "temperature_day_high"
+        else replace(m, label_de="Tages-Tiefsttemperatur (Gehzeit)") if m.id == "temperature_day_low"
+        else m
+        for m in get_all_metrics()
+    ]
+    treffer = _labels_mit_verbotenem_zusatz(kopie)
+    assert "temperature_day_high/label_en" in treffer, treffer
+    assert "temperature_day_low/label_de" in treffer, treffer
+
+
+def test_3642_ac5_alle_labels_je_sprache_eindeutig():
+    doppelt = _doppelte_labels()
+    assert doppelt == [], f"Doppelte Bezeichnungen im Register: {doppelt}"
+
+
+def test_3642_ac5_gegenprobe_doppeltes_label_wird_gemeldet():
+    kopie = [
+        replace(m, label_de="Temperatur") if m.id == "temperature_day_low" else m
+        for m in get_all_metrics()
+    ]
+    assert _doppelte_labels(kopie) == ["label_de:Temperatur"], _doppelte_labels(kopie)
 
 
 # ---------------------------------------------------------------------------
@@ -393,8 +473,8 @@ def test_ac7_neuer_register_eintrag_mit_day_im_namen_macht_nicht_rot():
     register_kopie = list(get_all_metrics()) + [
         replace(vorbild, id=fremd, label_de="Vorverlagerung des Gewitterbeginns")
     ]
-    assert _gehzeit_labels_ohne_zusatz(register_kopie) == [], (
-        f"Die '(Gehzeit)'-Zusicherung verlangt den Zusatz auch von '{fremd}' -- "
+    assert _gehzeit_ids_ohne_flag(register_kopie) == [], (
+        f"Die `trip_exklusiv`-Zusicherung verlangt das Flag auch von '{fremd}' -- "
         "sie zielt auf ein Namensmuster statt auf die vier benannten Kennungen."
     )
 
@@ -412,15 +492,13 @@ def test_ac7_neuer_register_eintrag_mit_day_im_namen_macht_nicht_rot():
 def _register_gehzeit_ids(
     definitionen: list[MetricDefinition] | None = None,
 ) -> list[str]:
-    """Welche Registereintraege tragen den Zusatz '(Gehzeit)' im `label_de`?
-    Das ist die im Register erkennbare Menge der Gehzeit-Groessen -- unabhaengig
-    davon, was dieser Waechter oben als Literal fuehrt."""
+    """Welche Registereintraege tragen `trip_exklusiv=True` (#3642, vorher:
+    '(Gehzeit)' im `label_de`)? Das ist die im Register erkennbare Menge der
+    Gehzeit-Groessen -- unabhaengig davon, was dieser Waechter oben als
+    Literal fuehrt."""
     if definitionen is None:
         definitionen = get_all_metrics()
-    return sorted(
-        m.id for m in definitionen
-        if GEHZEIT_LABEL_ZUSATZ in (getattr(m, "label_de", "") or "")
-    )
+    return sorted(m.id for m in definitionen if _ist_trip_exklusiv(m))
 
 
 def _mengen_abweichung(
@@ -436,20 +514,20 @@ def _mengen_abweichung(
 
 def test_f002_bewachte_menge_deckt_sich_mit_den_gehzeit_eintraegen_des_registers():
     """Die vier Kennungen stehen nicht mehr allein als Literal da: die erwartete
-    Menge kommt aus dem Register (`label_de` traegt '(Gehzeit)'). Schrumpft das
+    Menge kommt aus dem Register (`trip_exklusiv`, #3642). Schrumpft das
     Literal, wird das rot -- kommt ueber #1468 eine neue Gehzeit-Groesse dazu,
     die hier nicht mitbewacht wird, ebenfalls."""
     abgeleitet = _register_gehzeit_ids()
     assert abgeleitet, (
-        "Positivkontrolle: das Register liefert keinen einzigen Eintrag mit dem "
-        f"Zusatz '{GEHZEIT_LABEL_ZUSATZ}' -- die Ableitung traegt dann nichts und "
+        "Positivkontrolle: das Register liefert keinen einzigen Eintrag mit "
+        "`trip_exklusiv=True` -- die Ableitung traegt dann nichts und "
         "eine Uebereinstimmung waere ueber die leere Menge trivial wahr."
     )
     fehlt_im_waechter, fehlt_im_register = _mengen_abweichung(GEHZEIT_METRIC_IDS, abgeleitet)
     assert (fehlt_im_waechter, fehlt_im_register) == ([], []), (
         "Die bewachte Menge deckt sich nicht mit den Gehzeit-Eintraegen des "
         f"Zentralregisters. Im Waechter (GEHZEIT_METRIC_IDS) fehlen: {fehlt_im_waechter} "
-        f"-- im Register fehlt der '{GEHZEIT_LABEL_ZUSATZ}'-Eintrag zu: {fehlt_im_register}. "
+        f"-- im Register fehlt `trip_exklusiv` zu: {fehlt_im_register}. "
         "Beides ist ein Befund: eine hier stillschweigend entfernte Kennung waere "
         "unbewacht, eine neue Gehzeit-Groesse im Register muss mitbewacht werden."
     )
@@ -471,7 +549,8 @@ def test_f002_gegenprobe_geschrumpfte_und_gewachsene_menge_werden_benannt():
     # (b) Register um eine neue Gehzeit-Groesse gewachsen, Waechter unveraendert.
     vorbild = next(m for m in get_all_metrics() if m.id == "temperature_day_low")
     register_kopie = list(get_all_metrics()) + [
-        replace(vorbild, id="humidity_day_high", label_de="Tages-Höchstfeuchte (Gehzeit)")
+        replace(vorbild, id="humidity_day_high", label_de="Tages-Höchstfeuchte",
+                trip_exklusiv=True)
     ]
     fehlt_im_waechter, fehlt_im_register = _mengen_abweichung(
         GEHZEIT_METRIC_IDS, _register_gehzeit_ids(register_kopie)
@@ -511,9 +590,11 @@ def _verbotene_ids_in_endpoint_antwort(
     ZWEI Wege, weil die Bedienflaeche zwei Felder liest (F-ADV2-1):
     `compareMetricCatalogLoader.ts:57-58` baut Auswahl und Wertebereichs-Zeile
     aus `key`/`label`, `metric_id` ist dort optional und nur Filterfeld (:136).
-    Ein Antwort-Eintrag OHNE `metric_id`, aber mit dem Zusatz '(Gehzeit)' in
-    der Beschriftung, erreicht den Wertebereichs-Editor und den Trip-Reiter
-    genauso -- ueber `metric_id` allein waere er unsichtbar.
+    Ein Antwort-Eintrag OHNE `metric_id`, aber mit der Register-Bezeichnung
+    einer trip-exklusiven Groesse (#3642: `label_de`/`label_en` der geflaggten
+    Eintraege, frueher der Zusatz '(Gehzeit)') in der Beschriftung, erreicht
+    den Wertebereichs-Editor und den Trip-Reiter genauso -- ueber `metric_id`
+    allein waere er unsichtbar.
     """
     if payload is None:
         payload = get_compare_metrics()
@@ -523,13 +604,19 @@ def _verbotene_ids_in_endpoint_antwort(
         for e in eintraege
         if e.get("metric_id") in set(verboten)
     }
-    # Beschriftungs-Weg: unabhaengig von `verboten`, denn '(Gehzeit)' IST das
-    # Merkmal der Gehzeit-Fensterung im Register (vgl. _register_gehzeit_ids).
+    # Beschriftungs-Weg: unabhaengig von `verboten` -- die Bezeichnungen der
+    # im Register geflaggten Eintraege (vgl. _register_gehzeit_ids) plus die
+    # alten Zusaetze, falls eine Beschriftung sie noch traegt.
+    geflaggte_labels = {
+        getattr(m, feld, "") for m in get_all_metrics() if _ist_trip_exklusiv(m)
+        for feld in ("label_de", "label_en")
+    } - {""}
     fundstellen |= {
         f"{e.get('key') or e.get('metric_id') or '<ohne key>'} "
         f"({_FUND_UEBER_LABEL}: {e.get('label')!r})"
         for e in eintraege
-        if GEHZEIT_LABEL_ZUSATZ in (e.get("label") or "")
+        if (e.get("label") or "") in geflaggte_labels
+        or any(z in (e.get("label") or "") for z in VERBOTENE_LABEL_ZUSAETZE)
     }
     return sorted(fundstellen)
 
@@ -562,7 +649,7 @@ def test_f001_positivkontrolle_derselbe_suchweg_findet_temperature_in_der_antwor
 def test_f001_gegenprobe_an_die_antwort_gehaengte_kennung_wird_gemeldet():
     """F001 Wirkungsnachweis an KOPIEN der Nutzlast, auf BEIDEN Wegen -- (a) mit
     `metric_id` (die Mutation des ersten Adversary), (b) OHNE `metric_id`, nur
-    mit '(Gehzeit)' in der Beschriftung (F-ADV2-1: dieser Eintrag erreichte den
+    mit der Register-Bezeichnung in der Beschriftung (F-ADV2-1: erreichte den
     Wertebereichs-Editor, ohne dass ein Test rot wurde)."""
     echt = get_compare_metrics()
 
@@ -576,7 +663,7 @@ def test_f001_gegenprobe_an_die_antwort_gehaengte_kennung_wird_gemeldet():
     ], "Der Waechter bemerkt eine an die Endpoint-Antwort gehaengte Kennung nicht."
 
     # (b) Weg ueber die Beschriftung -- Eintrag OHNE `metric_id`.
-    label = "Gefuehlte Tages-Hoechsttemperatur (Gehzeit)"
+    label = "Gefühlte Tages-Höchsttemperatur"  # Register-label_de nach #3642
     kopie_b = {"metrics": list(echt.get("metrics") or []) + [
         {"key": "wind_chill_day_high_c", "unit": "°C", "decimals": 0, "kind": "range",
          "label": label, "aggregation": "max"}
@@ -584,7 +671,7 @@ def test_f001_gegenprobe_an_die_antwort_gehaengte_kennung_wird_gemeldet():
     assert _verbotene_ids_in_endpoint_antwort(payload=kopie_b) == [
         f"wind_chill_day_high_c ({_FUND_UEBER_LABEL}: {label!r})"
     ], (
-        "Ein Antwort-Eintrag OHNE `metric_id`, aber mit '(Gehzeit)' in der "
+        "Ein Antwort-Eintrag OHNE `metric_id`, aber mit der Register-Bezeichnung in der "
         "Beschriftung faellt nicht auf -- er erreicht die Bedienflaeche ueber "
         "`key`/`label` trotzdem (compareMetricCatalogLoader.ts:57-58)."
     )
@@ -596,7 +683,7 @@ def test_f001_gegenprobe_an_die_antwort_gehaengte_kennung_wird_gemeldet():
 
 def test_f001_regulaerer_eintrag_ohne_gehzeit_zusatz_gilt_nicht_als_verstoss():
     """Falsch-Positiv-Probe zum Beschriftungs-Weg: ein normaler Antwort-Eintrag
-    ohne '(Gehzeit)' im Label darf NICHT anschlagen -- sonst waere die Roete
+    ohne trip-exklusive Bezeichnung darf NICHT anschlagen -- sonst waere die Roete
     des Waechters wertlos, weil jeder neue Ortsvergleich-Eintrag sie ausloest."""
     echt = get_compare_metrics()
     kopie = {"metrics": list(echt.get("metrics") or []) + [
@@ -604,6 +691,6 @@ def test_f001_regulaerer_eintrag_ohne_gehzeit_zusatz_gilt_nicht_als_verstoss():
          "label": "Relative Luftfeuchte (Tagesfenster)", "aggregation": "max"}
     ]}
     assert _verbotene_ids_in_endpoint_antwort(payload=kopie) == [], (
-        "Der Waechter meldet einen regulaeren Eintrag ohne '(Gehzeit)'-Zusatz "
+        "Der Waechter meldet einen regulaeren Eintrag ohne trip-exklusive Bezeichnung "
         "als Verstoss -- Falsch-Positiv."
     )

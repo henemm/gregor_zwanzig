@@ -108,6 +108,13 @@ Ausgabeform definieren: `col_key`/`col_label`, `compact_label`, `sms_code`,
 > (`BAUSTEIN_BEDEUTUNG_*`, `FORMAT_BEDEUTUNG_*`). Doppelungs-Wächter:
 > `tests/unit/test_keine_doppelten_kennungen.py`.
 
+**Registerfeld `trip_exklusiv` (seit #3642, 2026-12-03):** `MetricDefinition.trip_exklusiv`
+(Standard `False`) markiert die Metriken, die nur im Trip angeboten werden. Heute gesetzt auf genau
+vier Tageswerte: `temperature_day_low`/`_high`, `wind_chill_day_low`/`_high`.
+Die Trip-Exklusivitäts-Wache (`tests/unit/test_gehzeit_metriken_bleiben_trip_exklusiv.py`) liest
+dieses Feld statt eines Label-Zusatzes; der Ortsvergleich bietet geflaggte Metriken nie an.
+Spec: `docs/specs/modules/fix_3642_gehzeit_label.md`.
+
 Gemessen am oben genannten Commit:
 
 - **28 Einträge in `_METRICS`** (`metric_catalog.py:92`), davon **26 selectable**
