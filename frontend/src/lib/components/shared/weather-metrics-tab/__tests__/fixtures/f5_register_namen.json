@@ -10,12 +10,12 @@
 		"sms_code": ""
 	},
 	"temperature_day_low": {
-		"label_en": "Daytime low (walking hours)",
+		"label_en": "Daytime low",
 		"col_label": "DayMin",
 		"sms_code": "L"
 	},
 	"temperature_day_high": {
-		"label_en": "Daytime high (walking hours)",
+		"label_en": "Daytime high",
 		"col_label": "DayMax",
 		"sms_code": ""
 	},
@@ -30,12 +30,12 @@
 		"sms_code": "FN"
 	},
 	"wind_chill_day_low": {
-		"label_en": "Feels-like daytime low (walking hours)",
+		"label_en": "Feels-like daytime low",
 		"col_label": "DayMinF",
 		"sms_code": "FL"
 	},
 	"wind_chill_day_high": {
-		"label_en": "Feels-like daytime high (walking hours)",
+		"label_en": "Feels-like daytime high",
 		"col_label": "DayMaxF",
 		"sms_code": "FD"
 	},

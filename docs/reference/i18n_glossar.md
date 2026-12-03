@@ -87,7 +87,7 @@
 | Aktivitätsprofil | activity profile | Werte: *general*, *hiking*, *mountaineering*, … (Register prüfen) |
 | Stundenverlauf | hourly view | Abschnitt im Ortsvergleich; Abschnittskopf „STUNDEN" = *HOURLY* (#2666). Ab #3122 auch Spalte der Tabelle „Was steht wo“ (nur Orte, nur E-Mail; ADR-0124 Nr. 2) |
 | Ort (Etikett im Stundenverlauf) | location | Kopf vor jedem Ortsnamen im Stundenverlauf der Orte-Mail, Katalog `vergleich.stunden.ort_eyebrow` (DE „ORT“, EN „LOCATION“; #2923). Nie fest auf Deutsch im Code |
-| Gehzeit | walking hours | Tageswerte „(Gehzeit)" = *(walking hours)*, wie `label_en` im Metrik-Register (#2751) |
+| Gehzeit | walking hours | nur echte Etappen-Gehzeit; die Tageswerte (Tages-Tiefst-/Höchsttemperatur) tragen seit #3642 keinen Zusatz „(Gehzeit)" / *(walking hours)* mehr (#2751, #3642) |
 | Nachtfenster | night window | Nacht-Einzelwert = *single value for the night window* (#2751) |
 | Abo | subscription | „Dieses Abo" = *This subscription*, „Abo bearbeiten" = *Edit subscription* (#2666) |
 | Übersicht | overview | Abschnittskopf „ÜBERSICHT" = *OVERVIEW* (#2666). Ab #3122 der Name der E-Mail-Tabelle der Orte (Tageswerte je Ort) und der E-Mail-Spalte bei Orten in „Was steht wo“ (ADR-0124 Nr. 2, 10). Die Meta-Zeile im Orte-Hub nennt seit #3438 keine „Vergleichstabelle“ (*Comparison table*) mehr: „3 Orte · Morgen-Briefing 07:00“ = *3 locations · Morning briefing 07:00*, Schlüssel `aktionen.kopf.vergleichstabelle` entfallen |
