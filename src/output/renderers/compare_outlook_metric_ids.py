@@ -457,8 +457,11 @@ def _outlook_text(value: object, column: dict, *, lang: Lang) -> str:
         number = float(value)
     except (TypeError, ValueError):
         return str(value)
+    from output.metric_format import round_text
+
     decimals = column.get("decimals") or 0
-    text = f"{number:.{int(decimals)}f}"
+    # #3707: ohne negative Null ("-0.3" -> "0"), wie alle uebrigen Kanaele.
+    text = round_text(number, int(decimals))
     unit = column.get("unit") or ""
     return f"{text} {unit}".strip()
 
@@ -476,6 +479,8 @@ def format_outlook_range_cell(raw_min: object, raw_max: object, column: dict) ->
     Seite zuerst und ``"-"`` fuer die fehlende (``"13/-"``, spec-woertlich
     "zeigt die Zelle die vorhandene Seite und '-' fuer die fehlende") --
     NICHT die feste Tief/Hoch-Position mit einer Luecke."""
+    from output.metric_format import round_text
+
     decimals = column.get("decimals") or 0
 
     def _num(value: object) -> str | None:
@@ -485,7 +490,8 @@ def format_outlook_range_cell(raw_min: object, raw_max: object, column: dict) ->
             number = float(value)
         except (TypeError, ValueError):
             return str(value)
-        return f"{number:.{int(decimals)}f}"
+        # #3707: ohne negative Null ("-0.3/7" -> "0/7").
+        return round_text(number, int(decimals))
 
     min_str, max_str = _num(raw_min), _num(raw_max)
     if min_str is not None and max_str is not None:
