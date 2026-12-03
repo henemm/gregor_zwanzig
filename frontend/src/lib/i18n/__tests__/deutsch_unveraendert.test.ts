@@ -491,6 +491,7 @@ const NEU_IN_FOLGEPAKETEN = [
 	'wetter.wsw.bloecke.etappen_hinweis',
 	'wetter.wsw.bloecke.vortag',
 	'wetter.wsw.bloecke.vortag_hinweis',
+	'wetter.wsw.bloecke.vortag_hinweis_vergleich',
 	'wetter.wsw.bloecke.nacht',
 	'wetter.wsw.bloecke.nacht_hinweis',
 	// #3154: Grund der Kompakt-Sperre (Etappen-Kennzahlen, Vortag-Vergleich, Nacht-Stundentabelle).

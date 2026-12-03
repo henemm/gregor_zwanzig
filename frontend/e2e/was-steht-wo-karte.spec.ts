@@ -183,8 +183,8 @@ const ALT_TEXTE = ['Kurzstil', 'Mehrtages-Trend', 'E-Mail-Inhalt', 'E-Mail: Form
 /** Bedienelemente der Karte unter der Tabelle: wie oft im Reiter Wetter, je Kontext. */
 const KARTE_EINMAL: Record<HubKind, Record<string, number>> = {
 	route: { 'was-steht-wo-kurzstil': 1, 'was-steht-wo-email-format': 1, 'was-steht-wo-ausblick-morning': 1, 'was-steht-wo-ausblick-evening': 1, 'was-steht-wo-show_stage_stats': 1, 'was-steht-wo-show_yesterday_comparison': 1, 'was-steht-wo-show_night_block': 1, 'was-steht-wo-stundenverlauf': 0 },
-	// #3059 (AC-13): der E-Mail-Format-Schalter steht auch bei Orten genau einmal in der Karte.
-	vergleich: { 'was-steht-wo-kurzstil': 1, 'was-steht-wo-email-format': 1, 'was-steht-wo-ausblick-morning': 1, 'was-steht-wo-ausblick-evening': 1, 'was-steht-wo-show_stage_stats': 0, 'was-steht-wo-show_yesterday_comparison': 0, 'was-steht-wo-show_night_block': 0, 'was-steht-wo-stundenverlauf': 1 }
+	// #3059 (AC-13): der E-Mail-Format-Schalter steht auch bei Orten genau einmal in der Karte; #3342: ebenso „Vergleich mit gestern“.
+	vergleich: { 'was-steht-wo-kurzstil': 1, 'was-steht-wo-email-format': 1, 'was-steht-wo-ausblick-morning': 1, 'was-steht-wo-ausblick-evening': 1, 'was-steht-wo-show_stage_stats': 0, 'was-steht-wo-show_yesterday_comparison': 1, 'was-steht-wo-show_night_block': 0, 'was-steht-wo-stundenverlauf': 1 }
 };
 // #2801 (AC-9): Premium-SMS endgültig = SMS-Inhalt.
 const PREMIUM_HINWEIS = 'Die Premium-SMS bekommt denselben Inhalt wie die SMS.';

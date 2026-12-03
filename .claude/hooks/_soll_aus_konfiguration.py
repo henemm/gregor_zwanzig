@@ -1101,6 +1101,9 @@ def orte_soll(preset: dict, lang: str = "de", ortsnamen: dict | None = None) -> 
         # #3059: E-Mail-Format der Orte steht in ``display_config`` (wie
         # ``telegram_style``); fehlend oder unbekannt = ausfuehrlich.
         "email_format": orte_email_format(preset),
+        # #3342: Vergleich zum Vortag; nur ein ausdrueckliches ``true`` schaltet ein.
+        "vortag_an": (preset.get("display_config") or {}).get("show_yesterday_comparison") is True
+        if isinstance(preset.get("display_config"), dict) else False,
         **_ortsfolge(ids_orte, ortsnamen),
     }
 

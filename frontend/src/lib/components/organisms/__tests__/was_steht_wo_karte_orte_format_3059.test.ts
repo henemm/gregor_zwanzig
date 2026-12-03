@@ -103,7 +103,7 @@ describe('#3059 Format-Schalter im Orte-Kontext (AC-13)', () => {
 	});
 	test('Orte: Trip-Blöcke erscheinen trotz Format-Schalter nicht', async () => {
 		const s = text(await karte(orte(3, { email_format: 'compact' }), { context: 'vergleich' }));
-		for (const w of ['Etappen-Kennzahlen', 'Vortag-Vergleich', 'Nacht-Stundentabelle']) assert.ok(!s.includes(w), `${w} gehört nicht zu Orten`);
+		for (const w of ['Etappen-Kennzahlen', 'Nacht-Stundentabelle']) assert.ok(!s.includes(w), `${w} gehört nicht zu Orten`); // #3342: Vortag-Vergleich gehört seit PO 2026-11-30 zu Orten (eigener Test orte_vortag_3342)
 	});
 	test('Englisch: Format-Schalter bei Orten mit englischen Texten', async () => {
 		locale.set('en');

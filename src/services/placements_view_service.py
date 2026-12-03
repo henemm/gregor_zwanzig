@@ -778,7 +778,9 @@ def _orte_abo_aus(preset: dict, user_id: str, lang: str):
         bloecke={"hourly": preset.get("hourly_enabled", True) is not False,
                  "telegram_style": dc.get("telegram_style", "rich") or "rich",
                  # Issue #3059: E-Mail-Format auch fuer Orte (display_config).
-                 "email_format": compare_email_format(dc)},
+                 "email_format": compare_email_format(dc),
+                 # Issue #3342: Vortag-Vergleich der Orte, Vorgabe aus (nur `true` schaltet ein).
+                 "show_yesterday_comparison": dc.get("show_yesterday_comparison") is True},
     )
     return abo, lambda vm, rt: _orte_muster(preset, orte, vm, lang)
 

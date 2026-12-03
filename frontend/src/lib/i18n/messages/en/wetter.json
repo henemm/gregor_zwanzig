@@ -200,6 +200,7 @@
 	"wetter.wsw.bloecke.etappen_hinweis": "Distance, elevation gain and walking time per stage, email only",
 	"wetter.wsw.bloecke.vortag": "Comparison with yesterday",
 	"wetter.wsw.bloecke.vortag_hinweis": "what has changed since the last briefing, email only",
+	"wetter.wsw.bloecke.vortag_hinweis_vergleich": "how each location changes compared with the day before, in the detailed email and the detailed Telegram message",
 	"wetter.wsw.bloecke.nacht": "Night hourly table",
 	"wetter.wsw.bloecke.nacht_hinweis": "the night hours at the end of the stage, email only",
 	"wetter.wsw.bloecke.kurz": "Short summary",

@@ -1486,6 +1486,7 @@ def pruefe_soll(msg, soll: dict, lang: str = "de", briefing: "str | None" = None
     fehler += _soll_ampel_stunden(body, lang, soll, ampel_werte) if soll["stunden_an"] else []
     fehler += _soll_ortsabschnitte(plain, lang, soll, html[1], fehlerorte)
     nutzernamen = {*html[1], *(soll.get("orte") or []), soll.get("abo_name") or ""}
+    fehler += _soll_vortag(body, plain, lang, soll)
     fehler += _soll_bereichsname(body, plain, lang, len(html[1]), nutzernamen)
     return fehler + _soll_teil("Klartext", [b[1] for b in bloecke if b[1] is not None],
                                [b[0] for b in bloecke], stunden, ausblick, soll)
@@ -1514,6 +1515,25 @@ def _ohne_nutzernamen(text: str, namen) -> str:
     return text
 
 
+def _soll_vortag(body: str, plain: str, lang: str, soll: dict) -> List[str]:
+    """#3342 (AC-18): Block "Vergleich zum Vortag" im HTML- UND Klartext-Teil
+    genau dann, wenn ``show_yesterday_comparison`` im Soll an ist (Vorbedingung
+    der Pruefung: ein Vortag-Stand liegt vor); aus = nirgends."""
+    titel = _t("vergleich.vortag.orte.titel", lang).upper()
+    im_html = titel in _sichtbarer_text(body).upper()
+    im_text = titel in plain.upper()
+    if soll.get("vortag_an"):
+        return [f"VORTAG: Block '{titel}' fehlt ({teil})"
+                for teil, da in (("HTML", im_html), ("Klartext", im_text)) if not da]
+    return [f"VORTAG: Block '{titel}' steht in der Mail ({teil}), obwohl der Schalter aus ist"
+            for teil, da in (("HTML", im_html), ("Klartext", im_text)) if da]
+
+
+def _ohne_vortag_titel(text: str, lang: str) -> str:
+    """Der Titel des Vortag-Blocks enthaelt "Vergleich"/"Comparison" und ist kein alter Bereichsname."""
+    return re.sub(re.escape(_t("vergleich.vortag.orte.titel", lang)), " ", text, flags=re.I)
+
+
 def _soll_bereichsname(body: str, plain: str, lang: str, orte: int, namen=()) -> List[str]:
     """#3122 B5 (AC-35, AC-36): Kopf "ORTE"/"LOCATIONS" in HTML und Klartext,
     kein alter Bereichsname; bei genau einem Ort Fuss "1 Ort" und kein Text, der
@@ -1522,8 +1542,8 @@ def _soll_bereichsname(body: str, plain: str, lang: str, orte: int, namen=()) ->
     kopf = _t("vergleich.kopf.titel", lang)
     sichtbar = _sichtbarer_text(body)
     # Feste Texte (Kopf, Fuss) am vollen Text, Verbote ohne Nutzernamen.
-    teile = (("HTML", _ohne_nutzernamen(sichtbar, namen)),
-             ("Klartext", _ohne_nutzernamen(plain, namen)))
+    teile = (("HTML", _ohne_vortag_titel(_ohne_nutzernamen(sichtbar, namen), lang)),
+             ("Klartext", _ohne_vortag_titel(_ohne_nutzernamen(plain, namen), lang)))
     erste = next((z.strip() for z in plain.splitlines() if z.strip()), "")
     fehler = [] if f"{kopf} · " in sichtbar else [f"NAME: Kopf '{kopf}' fehlt (HTML)"]
     if erste != kopf:

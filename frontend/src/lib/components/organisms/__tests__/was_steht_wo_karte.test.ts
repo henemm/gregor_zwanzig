@@ -401,7 +401,7 @@ describe('Blöcke und Einstellungen je Kanal (AC-29, AC-30, AC-37)', () => {
 		assert.ok(s.includes('Stundenverlauf Stunden-Tabelle je Ort unter der Übersicht, nur in der E-Mail.'));
 		assert.ok(s.includes('Tageswerte der nächsten drei Tage'));
 		assert.ok(s.includes('E-Mail: Format'), 'E-Mail-Format gehört seit #3059 auch zu Orten');
-		for (const w of ['Etappen-Kennzahlen', 'Vortag-Vergleich', 'Nacht-Stundentabelle']) assert.ok(!s.includes(w), `${w} gehört nicht zu Orten`);
+		for (const w of ['Etappen-Kennzahlen', 'Nacht-Stundentabelle']) assert.ok(!s.includes(w), `${w} gehört nicht zu Orten`);
 	});
 	test('ein Ort: „Stunden-Tabelle unter der Übersicht, nur in der E-Mail.“ ohne „je Ort“ (AC-37)', async () => {
 		const s = text(await karte(orte(1), { context: 'vergleich' }));

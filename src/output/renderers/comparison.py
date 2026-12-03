@@ -156,6 +156,7 @@ def render_comparison_text(
     preset: dict,
     metric_formats: dict[str, bool] | None = None,
     hourly_metric_formats: dict[str, bool] | None = None,
+    vortag_zeilen: list | None = None,
 ) -> str:
     """
     Render ComparisonResult als Klartext (v2, Issue #1110). ``lang``: #2666.
@@ -323,6 +324,12 @@ def render_comparison_text(
         lines.extend(fallback_zeilen)
         lines.append("")
 
+    # Issue #3342: Block "Vergleich zum Vortag" (gleich im HTML-Teil).
+    if vortag_zeilen:
+        lines.append(t("vergleich.vortag.orte.titel", lang).upper())
+        lines.extend(z for _name, z in vortag_zeilen)
+        lines.append("")
+
     # Stundentabelle + 3-Tage-Ausblick (Epic #1301 B4) je Ort, direkt
     # untereinander (Issue #1323: der Ausblick folgt unmittelbar auf den
     # Stundenblock desselben Orts, statt gesammelt in einer eigenen
@@ -483,6 +490,7 @@ def render_compare_email(
     show_fallback_notice: bool = False,
     metric_formats: dict[str, bool] | None = None,
     hourly_metric_formats: dict[str, bool] | None = None,
+    vortag_zeilen: list | None = None,
 ) -> tuple[str, str]:
     """Render both HTML and plain-text parts for a compare email (v2, #1110).
 
@@ -530,6 +538,7 @@ def render_compare_email(
         metric_formats=metric_formats,
         # Issue #3097: Roh/Einfach je Stundenverlauf-Spalte (eigener Schalter).
         hourly_metric_formats=hourly_metric_formats,
+        vortag_zeilen=vortag_zeilen,
     )
     text_body = render_comparison_text(
         result, profile=profile, enabled_metrics=enabled_metrics,
@@ -558,6 +567,7 @@ def render_compare_email(
         # Issue #3039: der Klartext zieht dieselbe Zeilenliste samt Format.
         metric_formats=metric_formats,
         hourly_metric_formats=hourly_metric_formats,
+        vortag_zeilen=vortag_zeilen,
     )
     return html_body, text_body
 
@@ -766,8 +776,14 @@ def render_compare_telegram(
     outlook_metrics: list[dict] | None = None,
     outlook_metric_formats: dict[str, bool] | None = None,
     preset: dict | None = None,
+    vortag: dict | None = None,
+    report_type: str = "evening",
 ) -> str:
     """Rendert einen Orts-Vergleich als Telegram-Nachricht (Issue #1270).
+
+    ``vortag`` (Issue #3342): ``{ort_id: DayComparison}``; je Ortsblock eine
+    Zeile "Ggue. Vortag: ..." (leer/fehlend = keine Zeile). ``report_type``
+    = Slot des Briefings (morgens ohne "Temp min"-Delta wie beim Trip).
 
     ``outlook_*``/``preset`` (Issue #3047 B-K7): 3-Tages-Ausblick je Ort mit
     denselben Optionen wie ``render_compare_email`` (Ampel aus ``preset``);
@@ -839,6 +855,8 @@ def render_compare_telegram(
              None if ampel is None
              else ampel_mit_bezug(ampel, bezug_fuer(loc_result.location))),
             zaehle_fehlende=enabled_metrics is not None,
+            vortag=(vortag or {}).get(loc_result.location.id),
+            report_type=report_type,
         )
         for loc_result in locations
     ]
@@ -865,6 +883,7 @@ def render_compare_telegram(
 def _telegram_location_block(
     loc_result, dedup_ids: list[str], lang: Lang, metric_formats: dict[str, bool] | None,
     unresolved_count: int, outlook: tuple, *, zaehle_fehlende: bool = True,
+    vortag=None, report_type: str = "evening",
 ) -> list[str]:
     """Ein Ortsblock des Orts-Vergleichs-Telegrams (Name, Warnung, Werte,
     Ausblick). ``outlook`` = ``(enabled, metrics, formats, ampel)``.
@@ -912,6 +931,13 @@ def _telegram_location_block(
     # Anzahl gewaehlter Groessen), eigene Zeile INNERHALB dieses Ortsblocks.
     if no_data_count > 0:
         block.append("   " + _telegram_no_data_notice(no_data_count, lang))
+    if vortag is not None:
+        # Issue #3342: dieselbe Zeile wie beim Trip (#752), je Ort.
+        from output.renderers.narrow import _tg_vortag_line
+
+        vortag_zeile = _tg_vortag_line(vortag, report_type, lang=lang)
+        if vortag_zeile:
+            block.append("   " + vortag_zeile)
     block.extend(_telegram_outlook_lines(loc_result, outlook, lang))
     return block
 

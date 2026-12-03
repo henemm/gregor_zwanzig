@@ -970,6 +970,21 @@ def _render_fallback_notice_html(locations: list[LocationResult], lang: Lang = "
     return f'<div style="padding:6px 24px 0;">{divs}</div>'
 
 
+def _render_vortag_html(vortag_zeilen, lang: Lang = "de") -> str:
+    """Issue #3342: Block "Vergleich zum Vortag" (eine Zeile je Ort); leer = ``""``."""
+    if not vortag_zeilen:
+        return ""
+    divs = "".join(
+        f'<div style="margin-top:4px;font-size:13px;font-family:{FONT_UI};'
+        f'color:{G_INK};">{_html.escape(z)}</div>'
+        for _name, z in vortag_zeilen
+    )
+    return (
+        f'<div style="padding:14px 24px 0;" data-block="vortag">'
+        f'{_render_section_head(t("vergleich.vortag.orte.titel", lang).upper(), "", "")}{divs}</div>'
+    )
+
+
 def _render_overview_table(
     locations: list[LocationResult],
     enabled_metrics: list[str] | None = None,
@@ -1870,6 +1885,7 @@ def render_compare_html(
     show_fallback_notice: bool = False,
     metric_formats: dict[str, bool] | None = None,
     hourly_metric_formats: dict[str, bool] | None = None,
+    vortag_zeilen: list | None = None,
 ) -> str:
     """Rendert ComparisonResult als HTML-Mail (v2-Layout, Issue #1110).
 
@@ -2004,6 +2020,7 @@ def render_compare_html(
     fallback_html = (
         _render_fallback_notice_html(locations, lang) if show_fallback_notice else ""
     )
+    vortag_html = _render_vortag_html(vortag_zeilen, lang)  # Issue #3342
     # Issue #1278 (Nebenbefund, AC-12): die dritte Angabe war fest "09–16 Uhr" --
     # ein toter Rest des mit #1268 abgeschafften Zeitfensters. Die Bewertung
     # laeuft seit #1268 ueber den ganzen Tag; die Angabe behauptete eine
@@ -2075,7 +2092,7 @@ def render_compare_html(
     body_html = "\n".join(
         part for part in (
             header_html, warnings_html, warn_banner_html, unavailable_banner_html,
-            overview_html, fallback_html, hourly_head_html, per_location_html,
+            overview_html, fallback_html, vortag_html, hourly_head_html, per_location_html,
             undelivered_html, legend_html, abo_html, commands_html, app_footer_html,
         ) if part
     )

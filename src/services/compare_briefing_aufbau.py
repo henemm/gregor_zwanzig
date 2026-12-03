@@ -83,15 +83,91 @@ def compare_wetter_laden(preset: dict, locations: list, zieltag: date, user_id: 
         call_source="vergleich",
         user_id=user_id,  # Issue #2234: Budget beim ausloesenden Nutzer
     )
+    opts = resolve_compare_render_options(preset, report_type=report_type)
     return {
         "preset": preset,
         "result": result,
         "profile": profile,
         # Issue #1209 (Scheibe B); #3122 B1b: Briefing-Typ des Slots.
-        "opts": resolve_compare_render_options(preset, report_type=report_type),
+        "opts": opts,
+        # Issue #3342: Vortag je Ort (nur lesend); {} wenn Schalter aus.
+        "vortag": compare_vortag_laden(preset, result, zieltag, user_id) if opts.show_yesterday_comparison else {},
         "name": preset.get("name", preset.get("id", "")),
         "target_date": zieltag,
+        "report_type": report_type,  # Issue #3342: Slot fuer die Telegram-Vortag-Zeile
     }
+
+
+def compare_vortag_laden(preset: dict, result, zieltag: date, user_id: str) -> dict:
+    """Issue #3342: ``{ort_id: DayComparison}`` fuer Orte mit gespeichertem
+    Vortag-Stand (Zieltag - 1) UND heutigen Stundendaten. Nur lesend (Vorschau
+    ohne Nebenwirkung); fail-soft: jede Ausnahme laesst den Ort ohne Vortag."""
+    import logging
+    from datetime import timedelta
+
+    from services.compare_weather_snapshot import CompareWeatherSnapshotService
+    from services.day_comparison import DayComparisonService
+    from services.weather_metrics import summarize_points
+
+    log = logging.getLogger("compare_briefing_aufbau")
+    store = CompareWeatherSnapshotService(user_id=user_id)
+    gestern = zieltag - timedelta(days=1)
+    out: dict = {}
+    for lr in getattr(result, "locations", None) or []:
+        try:
+            if lr.error or not lr.hourly_data:
+                continue
+            alt = store.load_vortag(preset.get("id", ""), lr.location.id, gestern)
+            heute = summarize_points(lr.hourly_data)
+            if alt is None or heute is None:
+                continue
+            out[lr.location.id] = DayComparisonService().compare_ort(heute, alt)
+        except Exception as exc:  # fail-soft: nie den Versand verhindern
+            log.warning("Vortag-Vergleich Ort %s uebersprungen (#3342): %s",
+                        getattr(getattr(lr, "location", None), "id", "?"), exc)  # i18n-log
+    return out
+
+
+def compare_vortag_speichern(preset: dict, result, zieltag: date, user_id: str) -> None:
+    """Issue #3342: Tagesaggregat je Ort fuer den Zieltag ablegen (immer, auch
+    bei ausgeschaltetem Schalter). Aufrufer entscheidet ``on_demand``."""
+    import logging
+
+    from services.compare_weather_snapshot import CompareWeatherSnapshotService
+    from services.weather_metrics import summarize_points
+
+    log = logging.getLogger("compare_briefing_aufbau")
+    store = CompareWeatherSnapshotService(user_id=user_id)
+    for lr in getattr(result, "locations", None) or []:
+        try:
+            if lr.error or not lr.hourly_data:
+                continue
+            summary = summarize_points(lr.hourly_data)
+            if summary is not None:
+                store.save_vortag(preset.get("id", ""), lr.location.id, zieltag, summary)
+        except Exception as exc:
+            log.warning("Vortag-Stand Ort %s nicht gespeichert (#3342): %s",
+                        getattr(getattr(lr, "location", None), "id", "?"), exc)  # i18n-log
+
+
+def vortag_zeilen(kontext: dict, *, lang: Lang = "de") -> list[tuple[str, str]]:
+    """Issue #3342: ``[(Ortsname, Zeile)]`` des E-Mail-Blocks in Abo-Reihenfolge;
+    leer = kein Block. Bei genau einem Ort im Abo steht der Satz ohne Namen."""
+    from services.day_comparison import summarize_orte_vortag
+
+    opts, vortag = kontext["opts"], kontext.get("vortag") or {}
+    if not opts.show_yesterday_comparison or not vortag:
+        return []
+    locs = kontext["result"].locations
+    einzel = len(locs) == 1
+    zeilen = []
+    for lr in locs:
+        comp = vortag.get(lr.location.id)
+        text = summarize_orte_vortag(
+            comp, list(opts.email_metric_ids), lang=lang, ort=None if einzel else lr.location.name)
+        if text:
+            zeilen.append((lr.location.name, text))
+    return zeilen
 
 
 def compare_email_rendern(kontext: dict, *, lang: Lang = "de", undelivered=None) -> tuple[str, str]:
@@ -135,6 +211,7 @@ def compare_email_rendern(kontext: dict, *, lang: Lang = "de", undelivered=None)
         metric_formats=opts.metric_formats("email"),  # Issue #3039
         lang=lang,
         show_fallback_notice=True,  # Issue #1563
+        vortag_zeilen=vortag_zeilen(kontext, lang=lang),  # Issue #3342
     )
 
 
@@ -188,6 +265,8 @@ def compare_kanaltexte_rendern(kontext: dict, *, lang: Lang = "de") -> tuple[str
         outlook_metrics=opts.outlook_metrics,
         outlook_metric_formats=opts.outlook_metric_formats,
         preset=preset,
+        vortag=kontext.get("vortag") or {},  # Issue #3342
+        report_type=kontext.get("report_type") or "evening",  # Issue #3342
     )
     return sms, telegram
 

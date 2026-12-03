@@ -200,6 +200,7 @@
 	"wetter.wsw.bloecke.etappen_hinweis": "Länge, Höhenmeter und Gehzeit je Etappe, nur in der E-Mail",
 	"wetter.wsw.bloecke.vortag": "Vortag-Vergleich",
 	"wetter.wsw.bloecke.vortag_hinweis": "was sich seit dem letzten Briefing geändert hat, nur in der E-Mail",
+	"wetter.wsw.bloecke.vortag_hinweis_vergleich": "wie sich jeder Ort gegenüber dem Vortag verändert, in der ausführlichen E-Mail und im ausführlichen Telegram",
 	"wetter.wsw.bloecke.nacht": "Nacht-Stundentabelle",
 	"wetter.wsw.bloecke.nacht_hinweis": "die Stunden der Nacht am Etappenziel, nur in der E-Mail",
 	"wetter.wsw.bloecke.kurz": "Kurz-Zusammenfassung",

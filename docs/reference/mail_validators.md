@@ -1211,3 +1211,5 @@ Der Mobile-Vertrag (#831) wird zusätzlich im Matrix-Test über `_data_cells_mob
 in **beiden** Auflösungen geprüft. Selbsttest: `tests/tdd/test_issue_833_gate.py`
 füttert bewusst defekte Mails und beweist, dass das Gate sie rot meldet (kein Mock,
 echte MIME-Artefakte).
+
+- 2026-11-30 (#3342): `email_spec_validator.py` (Orte, mit `--konfig`) prüft den Block „Vergleich zum Vortag“ im HTML- und Klartext-Teil gegen `display_config.show_yesterday_comparison` (`VORTAG:`-Meldungen); der Titel gilt nicht als alter Bereichsname.
