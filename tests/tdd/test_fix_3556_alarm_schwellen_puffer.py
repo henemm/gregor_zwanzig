@@ -5,7 +5,7 @@ SPEC: docs/specs/modules/fix_3556_alarm_schwellen_puffer.md (AC-1 bis AC-13;
 AC-14 ist Live-E2E und laeuft in ``/e2e-verify``).
 
 Bug aus Nutzersicht (Prod 29.11.2026, Orts-Vergleich Handorf): Niederschlag
-4,0 (Anker) -> 5,0 („auf orange gestiegen") -> 4,95 („Entwarnung"), angezeigt
+4,0 (Anker) -> 5,0 („auf orange verschärft") -> 4,95 („Entwarnung"), angezeigt
 als „5,0 mm -> 5,0 mm". Die Tests messen an den echten Einstiegen:
 
 * Kern: ``services.ampel_alarm.ampel_changes`` mit echter aufgeloester Ampel
@@ -367,7 +367,7 @@ def test_fix1_gepufferter_rang_bestimmt_farbe_und_schwere_des_ereignisses():
 def test_fix1_gepufferter_rang_steht_in_der_zugestellten_mail():
     """F002 dort, wo es wirkt: der echte Orts-Vergleichs-Versand
     (``CompareAlertService``) mit 0,5 -> 10,2 mm stellt genau eine Mail zu, die
-    „von gruen auf orange gestiegen" nennt, nie „rot"."""
+    „von gruen auf orange verschärft" nennt, nie „rot"."""
     from tests.helpers.alert_log_fixtures import clean_compare_user
     from tests.tdd.test_alarm_folgt_ampel_stufenwechsel import _uid, _vergleich_lauf
 
@@ -380,7 +380,7 @@ def test_fix1_gepufferter_rang_steht_in_der_zugestellten_mail():
         )
         assert len(mails) == 1, [s for s, _ in mails]
         body = str(mails[0][1])
-        assert "von grün auf orange gestiegen" in body, body
+        assert "von grün auf orange verschärft" in body, body
         assert "rot" not in body, body
     finally:
         clean_compare_user(uid)
@@ -474,7 +474,7 @@ def test_fix2_trip_versand_rueckgang_von_rot_mailt_erst_unter_dem_puffer(neu, ma
     mails = _trip_lauf(uid, trip, {"precip_sum_mm": 4.0}, {"precip_sum_mm": neu})
     assert len(mails) == mails_erwartet, [s for s, _ in mails]
     if mails:
-        assert "von rot auf gelb zurückgegangen" in str(mails[0][1]), mails[0][1]
+        assert "von rot auf gelb entspannt" in str(mails[0][1]), mails[0][1]
 
 
 # ════════════ AC-7 — Unterdrueckungsgrund-Lauf erbt den Puffer ════════════════

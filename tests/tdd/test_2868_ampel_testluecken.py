@@ -83,7 +83,7 @@ def test_ac2_verschaerfung_auf_gelb_hat_dringlichkeit_gering():
     uid = _uid("gelb")
     trip = _trip("trip-2868-gelb", alarm_ab={"gust": "yellow"}, metrics=("gust",))
     mails = _trip_lauf(uid, trip, {"gust_max_kmh": 20.0}, {"gust_max_kmh": 35.0})
-    assert len(mails) == 1 and "von grün auf gelb gestiegen" in mails[0][1], mails
+    assert len(mails) == 1 and "von grün auf gelb verschärft" in mails[0][1], mails
     eintraege = _alarm_eintraege(uid)
     assert len(eintraege) == 1, eintraege
     # Das Protokoll fuehrt MINOR als „LOW" (MODERATE -> „MODERATE", MAJOR -> „HIGH").
@@ -127,12 +127,12 @@ def test_ac3_seite_unten_behaelt_ihre_richtung():
 
 # (alt, neu, Satzanfang DE, Satzanfang EN)
 _NIEDERSCHLAG = {
-    "gestiegen": (2.0, 6.0, "Niederschlag von gelb auf orange gestiegen",
-                  "Precipitation rose from yellow to orange"),
+    "gestiegen": (2.0, 6.0, "Niederschlag von gelb auf orange verschärft",
+                  "Precipitation worsened from yellow to orange"),
     "sprung": (11.0, 22.0, "Niederschlag weiter rot, großer Sprung",
                "Precipitation still red, large jump"),
     "entwarnung": (6.0, 2.0, "Entwarnung Niederschlag: von orange auf gelb",
-                   "All clear Precipitation: back from orange to yellow"),
+                   "All clear Precipitation: eased from orange to yellow"),
 }
 
 

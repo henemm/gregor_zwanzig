@@ -245,7 +245,7 @@ def _ampel_label(e: AlertEvent, lang: Lang = "de") -> str:
 
 
 def _ampel_satz(e: AlertEvent, lang: Lang = "de") -> str:
-    """Kopfzeile eines Ampel-Ereignisses (Spec §4): gestiegen/Sprung/Entwarnung."""
+    """Kopfzeile eines Ampel-Ereignisses (Spec §4): verschärft/Sprung/Entwarnung."""
     werte = {"label": _ampel_label(e, lang), "von": _val(e, e.value_from, lang),
              "bis": _val(e, e.value_to, lang)}
     if e.art == "sprung":

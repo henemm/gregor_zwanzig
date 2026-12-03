@@ -203,7 +203,7 @@ def test_ac1_uv_alarm_nennt_den_stufenwechsel():
                    auswahl=["uv_index_max", "gust_max_kmh"])
         mails = _lauf(uid, _UV_NEU)
         assert mails, "AC-1: UV gruen -> gelb muss bei Orten alarmieren."
-        assert "von grün auf gelb gestiegen" in mails[-1][1], mails[-1][1]
+        assert "von grün auf gelb verschärft" in mails[-1][1], mails[-1][1]
     finally:
         clean_compare_user(uid)
 
@@ -257,7 +257,7 @@ def test_ac4_legacy_preset_ohne_grundauswahl_alarmiert_uv_wie_bisher():
     try:
         _vergleich(uid, alarm_ab={"uv_index": "yellow"}, anker=_UV_ALT, auswahl=None)
         mails = _lauf(uid, _UV_NEU)
-        assert mails and "von grün auf gelb gestiegen" in mails[-1][1], mails
+        assert mails and "von grün auf gelb verschärft" in mails[-1][1], mails
     finally:
         clean_compare_user(uid)
 

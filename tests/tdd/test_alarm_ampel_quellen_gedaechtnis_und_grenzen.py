@@ -112,13 +112,13 @@ _QUELLEN = [
 def test_f101_verschaerfung_je_ampel_quelle_ueber_den_trip(cid, feld, alt, neu, von, bis, richtung):
     """AC-1 je Metrik: GIVEN „Alarm ab Orange" und ein Anker unter Orange /
     WHEN die Prognose die Farbe Orange erreicht (bei Sicht: der Wert FAELLT
-    unter 1000 m) / THEN ein Alarm „von {von} auf {bis} gestiegen", Protokoll
+    unter 1000 m) / THEN ein Alarm „von {von} auf {bis} verschärft", Protokoll
     MODERATE, Eingangs-Datensatz mit der Richtung des Werts."""
     uid = _uid(f"v-{cid}")
     trip = _trip(f"trip-v-{cid}", alarm_ab={cid: "orange"}, metrics=(cid,))
     mails = _trip_lauf(uid, trip, {feld: alt}, {feld: neu})
     assert mails, f"{cid}: {von} -> {bis} bei Alarm ab Orange muss alarmieren."
-    assert f"von {von} auf {bis} gestiegen" in mails[-1][1], mails[-1][1]
+    assert f"von {von} auf {bis} verschärft" in mails[-1][1], mails[-1][1]
     assert _alarm_eintraege(uid)[-1]["severity"] == "MODERATE", _alarm_eintraege(uid)
     assert _change(uid, feld)["direction"] == richtung
 
@@ -128,14 +128,14 @@ def test_f101_verschaerfung_je_ampel_quelle_ueber_den_trip(cid, feld, alt, neu, 
 def test_f101_entwarnung_je_ampel_quelle_ueber_den_trip(cid, feld, alt, neu, von, bis, richtung):
     """AC-3 je Metrik: GIVEN derselbe Aufbau, Anker orange / WHEN die Prognose
     zurueck unter Orange geht (bei Sicht: der Wert STEIGT ueber 1000 m) /
-    THEN eine Entwarnung „von {bis} auf {von} zurückgegangen", Dringlichkeit
+    THEN eine Entwarnung „von {bis} auf {von} entspannt", Dringlichkeit
     aus der verlassenen Farbe Orange (MODERATE), Richtung gegenlaeufig."""
     uid = _uid(f"e-{cid}")
     trip = _trip(f"trip-e-{cid}", alarm_ab={cid: "orange"}, metrics=(cid,))
     mails = _trip_lauf(uid, trip, {feld: neu}, {feld: alt})
     assert mails, f"{cid}: {bis} -> {von} muss entwarnen."
     text = mails[-1][1]
-    assert "Entwarnung" in text and f"von {bis} auf {von} zurückgegangen" in text, text
+    assert "Entwarnung" in text and f"von {bis} auf {von} entspannt" in text, text
     assert _alarm_eintraege(uid)[-1]["severity"] == "MODERATE", _alarm_eintraege(uid)
     gegen = "decrease" if richtung == "increase" else "increase"
     assert _change(uid, feld)["direction"] == gegen
@@ -148,7 +148,7 @@ def test_f101_sicht_steigt_ist_nie_eine_verschaerfung():
     uid = _uid("sicht-rot")
     trip = _trip("trip-sicht-rot", alarm_ab={"visibility": "orange"}, metrics=("visibility",))
     mails = _trip_lauf(uid, trip, {"visibility_min_m": 800.0}, {"visibility_min_m": 400.0})
-    assert mails and "von orange auf rot gestiegen" in mails[-1][1], mails
+    assert mails and "von orange auf rot verschärft" in mails[-1][1], mails
     assert _alarm_eintraege(uid)[-1]["severity"] == "HIGH"
 
     uid2 = _uid("sicht-gut")
@@ -204,17 +204,17 @@ def test_f102_vergleich_drei_laeufe_wiederholung_stumm_neue_stufe_meldet():
     """AC-20 im Orts-Vergleich: GIVEN Boeen „Alarm ab Orange", Anker 40 (gelb),
     Lauf 1 mit 55 meldet „von gelb auf orange" / WHEN Lauf 2 wieder 55 und
     Lauf 3 57 liefert / THEN stumm; Lauf 4 mit 78 (rot) meldet „von orange
-    auf rot gestiegen" (Bezug = zuletzt gemeldet, nicht der Anker)."""
+    auf rot verschärft" (Bezug = zuletzt gemeldet, nicht der Anker)."""
     uid = _uid("cmp-ac20")
     try:
         v = _Vergleich(uid, {"gust": "orange"}, {"gust_max_kmh": 40.0})
         erst = v.lauf({"gust_max_kmh": 55.0})
-        assert erst and "von gelb auf orange gestiegen" in erst[-1][1], erst
+        assert erst and "von gelb auf orange verschärft" in erst[-1][1], erst
         assert v.lauf({"gust_max_kmh": 55.0}) == [], "Vergleich: Wiederholung gemeldet."
         assert v.lauf({"gust_max_kmh": 57.0}) == [], "Vergleich: Sprung 2 gemeldet."
         dritt = v.lauf({"gust_max_kmh": 78.0})
         assert dritt, "Vergleich: orange -> rot ist ein neuer Stufenwechsel."
-        assert "von orange auf rot gestiegen" in dritt[-1][1], dritt[-1][1]
+        assert "von orange auf rot verschärft" in dritt[-1][1], dritt[-1][1]
     finally:
         clean_compare_user(uid)
 
@@ -227,7 +227,7 @@ def test_f102_vergleich_dieselbe_entwarnung_kommt_nicht_erneut():
     try:
         v = _Vergleich(uid, {"gust": "orange"}, {"gust_max_kmh": 55.0})
         erst = v.lauf({"gust_max_kmh": 35.0})
-        assert erst and "von orange auf gelb zurückgegangen" in erst[-1][1], erst
+        assert erst and "von orange auf gelb entspannt" in erst[-1][1], erst
         assert v.lauf({"gust_max_kmh": 35.0}) == [], "Vergleich: Entwarnung wiederholt."
     finally:
         clean_compare_user(uid)
@@ -241,7 +241,7 @@ def test_f102_trip_dieselbe_entwarnung_kommt_nicht_erneut():
     trip = _trip("trip-ew", alarm_ab={"gust": "orange"}, metrics=("gust",))
     anker = {"gust_max_kmh": 55.0}
     erst = _trip_lauf(uid, trip, anker, {"gust_max_kmh": 35.0})
-    assert erst and "von orange auf gelb zurückgegangen" in erst[-1][1], erst
+    assert erst and "von orange auf gelb entspannt" in erst[-1][1], erst
     assert _trip_lauf(uid, trip, anker, {"gust_max_kmh": 35.0}) == []
     assert len(_alarm_eintraege(uid)) == 1, _alarm_eintraege(uid)
 
@@ -270,7 +270,7 @@ def test_f103_zuletzt_gemeldet_null_grad_ist_der_bezug():
     erst = _trip_lauf(uid, trip, anker, {"temp_min_c": 0.0})
     # Issue #3556 D5: 0,0 liegt im Puffer der Gelb-Schwelle (0 + 1), daher
     # endet die Entwarnung auf gelb; Gegenstand hier ist der Bezug 0,0.
-    assert erst and "von orange auf gelb zurückgegangen" in erst[-1][1], erst
+    assert erst and "von orange auf gelb entspannt" in erst[-1][1], erst
     assert _trip_lauf(uid, trip, anker, {"temp_min_c": 0.0}) == []
     assert len(_alarm_eintraege(uid)) == 1, _alarm_eintraege(uid)
 
@@ -346,8 +346,8 @@ def test_f105_gelb_und_orange_gemischt_zaehlt_orange_fuer_die_kanaele(rig):
                       {"gust_max_kmh": 35.0, "precip_sum_mm": 6.0})
     assert rig.anzahl_angenommen("email") == 1, rig
     assert rig.anzahl_versuche("sms") == 0, rig
-    assert "von grün auf gelb gestiegen" in texte["email"], texte["email"]
-    assert "von gelb auf orange gestiegen" in texte["email"], texte["email"]
+    assert "von grün auf gelb verschärft" in texte["email"], texte["email"]
+    assert "von gelb auf orange verschärft" in texte["email"], texte["email"]
     eintrag = _alarm_eintraege(uid)[-1]
     assert eintrag["severity"] == "MODERATE", eintrag
     assert reason_for_channel(eintrag, "sms") == "below_channel_threshold", eintrag
@@ -393,7 +393,7 @@ def test_f201_gleiche_farbe_starke_verschlechterung_ohne_sprung_zweig_stumm(
     {vorlage}, Anker rot / WHEN der Wert innerhalb Rot stark schlechter wird
     (Sicht 400 -> 150 m, UV 8,5 -> 11, Gewitter mittel -> hoch) / THEN kein
     Alarm und kein Protokoll-Eintrag. Kontrolle: derselbe Aufbau mit Anker
-    unter Rot meldet „auf rot gestiegen"."""
+    unter Rot meldet „auf rot verschärft"."""
     uid = _uid(f"ns-{cid}")
     trip = _trip_vorlage(f"trip-ns-{cid}", cid, vorlage, ab)
     mails = _trip_lauf(uid, trip, {feld: anker}, {feld: neu})
@@ -403,7 +403,7 @@ def test_f201_gleiche_farbe_starke_verschlechterung_ohne_sprung_zweig_stumm(
     uid_k = _uid(f"ns-k-{cid}")
     trip_k = _trip_vorlage(f"trip-ns-k-{cid}", cid, vorlage, ab)
     kontroll = _trip_lauf(uid_k, trip_k, {feld: kontrolle}, {feld: neu})
-    assert kontroll and "auf rot gestiegen" in kontroll[-1][1], (cid, kontroll)
+    assert kontroll and "auf rot verschärft" in kontroll[-1][1], (cid, kontroll)
 
 
 def test_f201_gewitter_hoch_auf_mittel_in_wassersport_bleibt_stumm():
@@ -411,7 +411,7 @@ def test_f201_gewitter_hoch_auf_mittel_in_wassersport_bleibt_stumm():
     Rot" in Vorlage Wassersport (mittel = rot, hoch = rot) / WHEN die Stufe
     von „hoch" auf „mittel" zurueckgeht (weiter rot, eine Stufe) / THEN
     weder Alarm („weiter rot, großer Sprung") noch Entwarnung. Kontrolle:
-    „keins" -> „mittel" meldet „von grün auf rot gestiegen"."""
+    „keins" -> „mittel" meldet „von grün auf rot verschärft"."""
     cid, vorlage, ab, feld, anker, neu, kontrolle = _GEWITTER_RUECKGANG
     uid = _uid("ns-th-zurueck")
     trip = _trip_vorlage("trip-ns-th-zurueck", cid, vorlage, ab)
@@ -422,7 +422,7 @@ def test_f201_gewitter_hoch_auf_mittel_in_wassersport_bleibt_stumm():
     uid_k = _uid("ns-th-zurueck-k")
     trip_k = _trip_vorlage("trip-ns-th-zurueck-k", cid, vorlage, ab)
     kontroll = _trip_lauf(uid_k, trip_k, {feld: kontrolle}, {feld: neu})
-    assert kontroll and "von grün auf rot gestiegen" in kontroll[-1][1], kontroll
+    assert kontroll and "von grün auf rot verschärft" in kontroll[-1][1], kontroll
 
 
 # ═══════ F204 — Reihenfolge gleichzeitiger Entwarnungen (verlassene Farbe) ════
