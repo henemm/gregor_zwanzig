@@ -1,0 +1,45 @@
+{
+  "verified_commit": "fe414497f45c3c4f40cc898bdf9602087f36176c",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "staging Telegram-Orte",
+      "evidence": "staging_kanal_pruefen.py --kanal telegram --kontext orte DE/EN: Ausblick-Spannen zeigen 'So Temp: 0/7', 'Mo Temp: 0/5', 'Sa Temp: 0/8'; kein '-0' in allen 4 Nachrichten (3 und 8 Orte, DE und EN); echte Minuswerte bleiben ('-4/4', '-2/-1')",
+      "workflow": "fix-3707-ausblick-minus-null"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "lokal Kern-Schicht",
+      "evidence": "Einzelwert-Zelle _outlook_text: -0.3 -> '0' per tests/tdd/test_3707_ausblick_minus_null.py, Mutation M1 rot; auf Staging tritt die Einzelwert-Form im Orte-Ausblick nicht auf",
+      "workflow": "fix-3707-ausblick-minus-null"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "staging Telegram-Orte + Vergleichsmail",
+      "evidence": "Telegram-Orte DE/EN ohne '-0' im Ausblick-Block (derselbe Ort/Tag wie der Ursprungsbefund 'So -0/7' zeigt jetzt '0/7'); staging_mail_pruefen.py --typ compare DE und EN Exit 0 (Validator E2E bestanden). Telegram-Validator Exit 1 nur wegen vorbestehendem Befund 'ohne Wert'-Hinweis bei nie eingestellter Auswahl (#3756, im Issue #3707 vorab dokumentiert), unabhaengig von diesem Fix",
+      "workflow": "fix-3707-ausblick-minus-null"
+    }
+  ],
+  "verified_at": "2026-12-03T23:26:54.170665+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: kein -0 im 3-Tages-Ausblick auf Staging (Telegram-Orte DE/EN, Vergleichsmail DE/EN Exit 0); Telegram-Validator-Rest ist vorbestehend #3756",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "fix-3707-ausblick-minus-null": {
+      "verdict": "VERIFIED: kein -0 im 3-Tages-Ausblick auf Staging (Telegram-Orte DE/EN, Vergleichsmail DE/EN Exit 0); Telegram-Validator-Rest ist vorbestehend #3756",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-03T23:26:54.170665+00:00"
+    }
+  }
+}
