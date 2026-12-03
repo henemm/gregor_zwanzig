@@ -98,8 +98,8 @@ def relative_day(delta_days: int, lang: Lang) -> str                            
 | temperature | Temperatur | Temperature | Temp → Temp |
 | temperature_cold | Tiefsttemperatur-Alarm | Low temperature alert | Temp → Temp |
 | temperature_night | Nacht-Tiefsttemperatur | Night low | — |
-| temperature_day_low | Tages-Tiefsttemperatur (Gehzeit) | Daytime low (walking hours) | — |
-| temperature_day_high | Tages-Höchsttemperatur (Gehzeit) | Daytime high (walking hours) | — |
+| temperature_day_low | Tages-Tiefsttemperatur | Daytime low | — |
+| temperature_day_high | Tages-Höchsttemperatur | Daytime high | — |
 | (alle weiteren Register-Einträge, z. B. `sunshine`, gefühlte Tages-Tiefst-/Höchsttemperatur) | laut `label_de` | nach demselben Muster (Glossar), P1 vervollständigt die Tabelle in der Spec | ≤ 12 Zeichen |
 | wind_chill | Gefühlte Temperatur | Feels-like temperature | — |
 | wind_chill_night | Gefühlte Nacht-Tiefsttemperatur | Feels-like night low | — |
