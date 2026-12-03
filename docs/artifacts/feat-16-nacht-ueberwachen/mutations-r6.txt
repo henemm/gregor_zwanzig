@@ -1,0 +1,46 @@
+W1_ende_ge_zu_gt | GEFANGEN: test_r5_f2_genau_um_06_00_wird_nicht_mehr_abgerufen ['1 failed, 94 passed, 2 warnings in 3.36s']
+  restored identical
+W2_start_lt_zu_le | GEFANGEN: test_r5_f2_genau_bei_der_ankunft_wird_schon_gewarnt ['1 failed, 94 passed, 2 warnings in 3.19s']
+  restored identical
+W7_default_sensibel | GEFANGEN: test_r5_f3_ohne_gewitter_einstellung_gilt_standard[MED-False] ['1 failed, 94 passed, 2 warnings in 3.21s']
+  restored identical
+W10_cooldown_le | GEFANGEN: test_r5_f2_sperrzeit_endet_sekundengenau[abstand0-True] ['1 failed, 94 passed, 2 warnings in 3.23s']
+  restored identical
+W16_beginn_max | GEFANGEN: test_r5_f1_mehrere_gewitterstunden_stufe_der_staerksten_beginn_der_ersten ['1 failed, 94 passed, 2 warnings in 3.68s']
+  restored identical
+W17_spitze_min | GEFANGEN: test_r5_f1_mehrere_gewitterstunden_stufe_der_staerksten_beginn_der_ersten ['1 failed, 94 passed, 2 warnings in 3.24s']
+  restored identical
+X1_reach_bounds_letzte | GEFANGEN: test_ac4_verschaerfung_meldet_neu, test_ac8_schwelle_folgt_der_vorhandenen_empfindlichkeit[NONE-entspannt-3], test_ac8_schwelle_folgt_der_vorhandenen_empfindlichkeit[LOW-entspannt-3], test_ac8_schwelle_folgt_der_vorhandenen_empfindlichkeit[MED-entspannt-3] ['9 failed, 86 passed, 2 warnings in 3.32s']
+  restored identical
+X2_ziel_erstes_segment | GEFANGEN: test_f002_vor_der_ankunft_nie_gewarnt_auch_ohne_briefing[vorher0], test_f002_vor_der_ankunft_nie_gewarnt_auch_ohne_briefing[vorher1] ['2 failed, 93 passed, 2 warnings in 3.69s']
+  restored identical
+X3_waypoints_ge3 | GEFANGEN: test_ac4_eine_warnung_und_zweiter_lauf_meldet_nichts_erneut, test_ac4_verschaerfung_meldet_neu, test_ac6_warnung_durchbricht_die_ruhezeit_und_protokoll_nennt_sie_nicht, test_ac7_die_ruhezeit_stufe_bleibt_fuer_alle_anderen_alarme_bestehen ['41 failed, 54 passed, 2 warnings in 4.22s']
+  restored identical
+X4_event_at_letzte | GEFANGEN: test_r5_f1_mehrere_gewitterstunden_stufe_der_staerksten_beginn_der_ersten ['1 failed, 94 passed, 2 warnings in 3.77s']
+  restored identical
+X5_severity_default_major | UEBERLEBT ['95 passed, 2 warnings in 3.85s']
+  restored identical
+X6_ab_ohne_stundenrundung | UEBERLEBT ['95 passed, 2 warnings in 3.72s']
+  restored identical
+X7_gate_window_end_beginn | GEFANGEN: test_ac4_eine_warnung_und_zweiter_lauf_meldet_nichts_erneut ['1 failed, 94 passed, 2 warnings in 3.13s']
+  restored identical
+X8_channels_metrics_none PATTERN count 0
+X9_sent_channels_leer | UEBERLEBT ['95 passed, 2 warnings in 3.21s']
+  restored identical
+X10_zone_utc | GEFANGEN: test_f004_tageszaehler_steht_nach_dem_versand_auf_eins, test_r2_f002_tages_obergrenze_sperrt_ausser_bei_eskalation[HIGH-False], test_r2_f005_nicht_zugestellt_bucht_nichts_und_der_folgelauf_warnt, test_r3_f1_durchbruch_wird_gezaehlt_und_der_deckel_haelt_die_naechste_warnung ['5 failed, 90 passed, 2 warnings in 3.14s']
+  restored identical
+X11_vor_ankunft_check_weg | GEFANGEN: test_f002_vor_der_ankunft_nie_gewarnt_auch_ohne_briefing[vorher0], test_f002_vor_der_ankunft_nie_gewarnt_auch_ohne_briefing[vorher1], test_r2_f001_sperrzeit_gilt_je_etappe ['3 failed, 92 passed, 2 warnings in 3.27s']
+  restored identical
+X12_exception_still_ohne_log | GEFANGEN: test_r2_f006_werfende_etappe_stoppt_die_naechste_nicht ['1 failed, 94 passed, 2 warnings in 3.70s']
+  restored identical
+X13_window_start_jetzt PATTERN count 0
+X14_measurement_point_none | UEBERLEBT ['95 passed, 2 warnings in 3.14s']
+  restored identical
+X15_pause_nach_stages | UEBERLEBT ['95 passed, 2 warnings in 3.29s']
+  restored identical
+X16_entity_type_user | UEBERLEBT ['95 passed, 2 warnings in 3.18s']
+  restored identical
+
+ZUSAMMENFASSUNG Runde 6: W1,W2,W7,W10,W16,W17 je GEFANGEN (r5-Tests). 18 neue (X8, X13 Muster ungueltig).
+UEBERLEBT: X6 ab ohne Stundenrundung (MEDIUM, F-R6-1), X9 sent_channels leer, X14, X16 (LOW), X5 (aequivalent), X15 (LOW).
+Original per diff identisch (scratch-r6/orig.py). Unmutiert 95 passed.

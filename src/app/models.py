@@ -625,6 +625,9 @@ class WeatherChange:
     stufe_von: str | None = None
     stufe_bis: str | None = None
     art: str | None = None
+    # Issue #16: True = Nacht-Gewitter-Warnung am Etappenziel (nur Anzeige:
+    # der Renderer schreibt "nachts ab HH:MM"); sonst immer False.
+    nacht: bool = False
 
 
 # --- Trip Weather Config DTOs (Feature 2.6) ---

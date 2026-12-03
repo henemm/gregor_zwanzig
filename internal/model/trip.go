@@ -112,6 +112,10 @@ type Stage struct {
 	// Issue #3197 (ADR-0108): eigenes Grundtempo dieser Etappe in km/h
 	// (0.5..60). nil = Trip-Tempo gilt; Fortbewegung bleibt trip-weit.
 	GrundtempoKmh *float64 `json:"grundtempo_kmh,omitempty"`
+	// Issue #16: "Nacht nach dieser Etappe ueberwachen" (Gewitter-Warnung am
+	// Etappenziel). nil/fehlt = aus; nur true wird geschrieben (Bestand bleibt
+	// byteweise unveraendert).
+	NightWatch *bool `json:"night_watch,omitempty"`
 }
 
 type Trip struct {

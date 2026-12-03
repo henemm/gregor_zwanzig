@@ -8,6 +8,7 @@
       "date": "2026-10-10",
       "start_time": "08:00",
       "grundtempo_kmh": 3.5,
+      "night_watch": true,
       "waypoints": [
         {
           "id": "G1",

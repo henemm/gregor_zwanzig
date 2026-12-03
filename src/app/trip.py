@@ -109,6 +109,9 @@ class Stage:
     # Issue #3197 (ADR-0108): eigenes Grundtempo dieser Etappe in km/h
     # (0,5..60). None = Trip-Tempo gilt. Fortbewegung bleibt trip-weit.
     grundtempo_kmh: Optional[float] = None
+    # Issue #16: "Nacht nach dieser Etappe ueberwachen" (Gewitter am Etappenziel).
+    # None = aus (Bestand); nur True wird geschrieben.
+    night_watch: Optional[bool] = None
 
     @property
     def first_waypoint(self) -> Optional[Waypoint]:

@@ -20,6 +20,9 @@ export interface EtappenZeile {
 	eigenesTempo?: boolean;
 	/** Issue #3197: Knopf „Tempo ändern“ (nur Etappe mit Wegpunkten, Pausentag ohne). */
 	tempoAendern?: boolean;
+	/** Issue #16: Häkchen „Nacht nach dieser Etappe überwachen“ (nur Etappe mit Wegpunkten) und sein Stand. */
+	nachtWacheMoeglich?: boolean;
+	nachtWache?: boolean;
 }
 
 function zahl(lang: Lang, wert: number, nachkomma: number): string {
@@ -73,7 +76,9 @@ export function etappenZeile(stage: Stage, index: number, lang: Lang, t: Katalog
 		zweitzeile: kennzahlen(stage, lang, t),
 		meta,
 		eigenesTempo: istGueltigesGrundtempo(stage.grundtempo_kmh),
-		tempoAendern: true
+		tempoAendern: true,
+		nachtWacheMoeglich: true,
+		nachtWache: stage.night_watch === true
 	};
 }
 

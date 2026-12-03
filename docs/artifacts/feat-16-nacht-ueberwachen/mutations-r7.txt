@@ -1,0 +1,49 @@
+X6_ab_ohne_stundenrundung | GEFANGEN: test_r6_f1_gewitter_in_der_laufenden_stunde_wird_gewarnt[15], test_r6_f1_gewitter_in_der_laufenden_stunde_wird_gewarnt[59] ['2 failed, 96 passed, 2 warnings in 5.13s']
+  restored identical
+X9_sent_channels_leer | GEFANGEN: test_r6_f2_protokolleintrag_traegt_trip_ziel_und_die_zugestellten_kanaele ['1 failed, 97 passed, 2 warnings in 4.76s']
+  restored identical
+X14_measurement_point_none | GEFANGEN: test_r6_f2_protokolleintrag_traegt_trip_ziel_und_die_zugestellten_kanaele ['1 failed, 97 passed, 2 warnings in 4.23s']
+  restored identical
+X16_entity_type_user | GEFANGEN: test_r6_f2_protokolleintrag_traegt_trip_ziel_und_die_zugestellten_kanaele ['1 failed, 97 passed, 2 warnings in 4.38s']
+  restored identical
+Y1_fenster_ende_letzte | GEFANGEN: test_ac4_eine_warnung_und_zweiter_lauf_meldet_nichts_erneut, test_r5_f1_mehrere_gewitterstunden_stufe_der_staerksten_beginn_der_ersten ['2 failed, 96 passed, 2 warnings in 4.31s']
+  restored identical
+Y2_durchbruch_nie_gezaehlt | GEFANGEN: test_r3_f1_durchbruch_wird_gezaehlt_und_der_deckel_haelt_die_naechste_warnung, test_r4_f1_normale_nachtwarnung_verbraucht_den_tages_durchbruch_nicht ['2 failed, 96 passed, 2 warnings in 4.66s']
+  restored identical
+Y3_sperrzeit_topf_je_trip | GEFANGEN: test_r2_f001_sperrzeit_haelt_ein_neues_gewitterfenster_gleicher_stufe_zurueck, test_r3_f3_sperrzeit_wird_mit_der_echten_uhr_gebucht, test_r5_f1_mehrere_gewitterstunden_stufe_der_staerksten_beginn_der_ersten ['3 failed, 95 passed, 2 warnings in 4.71s']
+  restored identical
+Y4_night_watch_not_none | UEBERLEBT ['98 passed, 2 warnings in 4.27s']
+  restored identical
+Y5_nacht_flag_weg | GEFANGEN: test_ac4_eine_warnung_und_zweiter_lauf_meldet_nichts_erneut, test_ac11_vier_kanaele_tragen_dieselbe_aussage, test_ac12_englisch_ueber_den_katalog, test_r5_f1_mehrere_gewitterstunden_stufe_der_staerksten_beginn_der_ersten ['4 failed, 94 passed, 2 warnings in 4.50s']
+  restored identical
+Y6_high_wird_minor | GEFANGEN: test_ac4_verschaerfung_meldet_neu, test_r2_f001_verschaerfung_bricht_die_sperrzeit, test_r2_f002_tages_obergrenze_sperrt_ausser_bei_eskalation[MODERATE-True], test_r3_f1_durchbruch_wird_gezaehlt_und_der_deckel_haelt_die_naechste_warnung ['7 failed, 91 passed, 2 warnings in 4.87s']
+  restored identical
+Y7_verschaerft_immer | GEFANGEN: test_r2_f001_sperrzeit_haelt_ein_neues_gewitterfenster_gleicher_stufe_zurueck, test_r5_f2_sperrzeit_endet_sekundengenau[abstand1-False] ['2 failed, 96 passed, 2 warnings in 4.36s']
+  restored identical
+Y8_folgetag_gleicher_tag | GEFANGEN: test_ac4_eine_warnung_und_zweiter_lauf_meldet_nichts_erneut, test_ac4_verschaerfung_meldet_neu, test_ac6_warnung_durchbricht_die_ruhezeit_und_protokoll_nennt_sie_nicht, test_ac7_die_ruhezeit_stufe_bleibt_fuer_alle_anderen_alarme_bestehen ['68 failed, 30 passed, 2 warnings in 4.46s']
+  restored identical
+Y9_identitaet_je_stage_weg | GEFANGEN: test_ac4_eine_warnung_und_zweiter_lauf_meldet_nichts_erneut, test_r3_f3_sperrzeit_wird_mit_der_echten_uhr_gebucht, test_r5_f1_mehrere_gewitterstunden_stufe_der_staerksten_beginn_der_ersten ['3 failed, 95 passed, 2 warnings in 4.22s']
+  restored identical
+Y10_tageslimit_nicht_gebucht | GEFANGEN: test_f004_tageszaehler_steht_nach_dem_versand_auf_eins, test_r2_f005_nicht_zugestellt_bucht_nichts_und_der_folgelauf_warnt, test_r3_f1_durchbruch_wird_gezaehlt_und_der_deckel_haelt_die_naechste_warnung, test_r4_f1_normale_nachtwarnung_verbraucht_den_tages_durchbruch_nicht ['4 failed, 94 passed, 2 warnings in 4.71s']
+  restored identical
+Y11_stage_date_none | GEFANGEN: test_f005_etappennummer_der_nacht_steht_in_der_sms ['1 failed, 97 passed, 2 warnings in 4.21s']
+  restored identical
+Y12_user_id_abruf_none | GEFANGEN: test_r2_f007_nachtabruf_bucht_im_topf_des_echten_nutzers ['1 failed, 97 passed, 2 warnings in 4.23s']
+  restored identical
+Y13_cooldown_ignoriert | GEFANGEN: test_r2_f001_sperrzeit_haelt_ein_neues_gewitterfenster_gleicher_stufe_zurueck, test_r5_f2_sperrzeit_endet_sekundengenau[abstand1-False] ['2 failed, 96 passed, 2 warnings in 4.21s']
+  restored identical
+Y14_gate_unterdrueckung_ignoriert | GEFANGEN: test_ac4_eine_warnung_und_zweiter_lauf_meldet_nichts_erneut ['1 failed, 97 passed, 2 warnings in 4.71s']
+  restored identical
+Y15_tageslimit_ignoriert | GEFANGEN: test_r2_f002_tages_obergrenze_sperrt_ausser_bei_eskalation[HIGH-False], test_r3_f1_durchbruch_wird_gezaehlt_und_der_deckel_haelt_die_naechste_warnung ['2 failed, 96 passed, 2 warnings in 4.73s']
+  restored identical
+Y16_beginn_nur_nach_jetzt_nicht | GEFANGEN: test_f003_vergangene_nachtstunde_loest_keine_warnung_aus ['1 failed, 97 passed, 2 warnings in 4.24s']
+  restored identical
+Y17_reach_ge_gt | GEFANGEN: test_ac4_eine_warnung_und_zweiter_lauf_meldet_nichts_erneut, test_ac4_verschaerfung_meldet_neu, test_ac6_warnung_durchbricht_die_ruhezeit_und_protokoll_nennt_sie_nicht, test_ac7_die_ruhezeit_stufe_bleibt_fuer_alle_anderen_alarme_bestehen ['40 failed, 58 passed, 2 warnings in 3.92s']
+  restored identical
+Y18_ziel_ende_statt_zeit_obergrenze | GEFANGEN: test_f002_vor_der_ankunft_nie_gewarnt_auch_ohne_briefing[vorher0], test_f002_vor_der_ankunft_nie_gewarnt_auch_ohne_briefing[vorher1] ['2 failed, 96 passed, 2 warnings in 4.36s']
+  restored identical
+
+ZUSAMMENFASSUNG Runde 7: X6, X9, X14, X16 erneut eingebaut: alle vier GEFANGEN (r6_f1[15|59] bzw. r6_f2).
+Neue Mutationen Y1-Y18: 17 gefangen, 1 ueberlebt (Y4 night_watch `is True` -> `is not None`: ueber den Loader nicht erreichbar,
+loader.py:583 normalisiert False zu None; nur direkt konstruiertes Stage(night_watch=False) wuerde ueberwachen; LOW, praktisch aequivalent).
+Original per diff identisch (scratch-r7/orig.py). Unmutiert 98 passed (test-run-output.txt).
