@@ -149,7 +149,7 @@ Konto-Seite zeigt den Stand als „SMS-Antworten auf Befehle X von Y" (Felder `s
    (`docs/adr/0022-ascii-faltung-via-anyascii.md`). Nicht faltbare Buchstaben werden
    zu `?`, nicht gelöscht. Erst danach kürzen (Issue #1253: „erst falten, dann
    kürzen" gilt durchgängig für alle Kanäle, nicht nur den Header).
-2. Auf "km" prüfen im Namen. Wenn gefunden:
+2. Auf einen km-Bereich prüfen: nur das eigene Wort `km` direkt vor einer Zahl (`km0-11`, `km 5-9`; nicht `Okmulgee`, `10km5` oder `km Rundweg`), Zahlenteil höchstens 10 Zeichen (Issue #3184). Wenn gefunden:
    - Prefix vor "km" auf **max. 10 Zeichen** kürzen.
    - **Kompletten km-Bereich** (z.B. `km0-11`) bewahren und anhängen.
    - Beispiel: `GR221 Mallorca km0-11` → `GR221 Mall km0-11` (Namensteil auf 10 Zeichen gekürzt, km-Teil vollständig; Issue #3184).
