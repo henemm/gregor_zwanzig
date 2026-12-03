@@ -89,24 +89,26 @@ def _trip_radar_lauf(uid: str, lang: str, cooldown, *, gesperrt_vor_min: int | N
     ``throttle_hours=2``, sonst ``throttle_hours``). Liefert ``(gesendet, mail_rumpfe)``."""
     from services.trip_alert import TripAlertService
 
-    _nutzer(uid, lang)
-    trip_id = f"trip-{uid}"
-    von, bis = ng.quiet_window_elsewhere(zone=ng.TRIP_ZONE)
-    trip = ng.make_trip(trip_id, quiet_from=von, quiet_to=bis)
-    trip.alert_cooldown_minutes = cooldown  # None = Feld leer
-    ng.save_trip(trip, uid)
-    if gesperrt_vor_min is not None:
-        ng.record_throttle(uid, ng.SCOPE_TRIP_RADAR, trip_id,
-                           datetime.now(timezone.utc) - timedelta(minutes=gesperrt_vor_min))
-    post: list[str] = []
-    extra = {} if throttle_hours is None else {"throttle_hours": throttle_hours}
-    svc = TripAlertService(
-        settings=ng.settings_email_only(), user_id=uid,
-        radar_service=ng.radar_service(ng.CountingFrameSource(onset_minutes=8)),
-        mail_sink=lambda subject, body: post.append(body),
-        **extra,
-    )
-    return svc.check_radar_alerts(), post
+    with ng.frozen_active_window():
+
+        _nutzer(uid, lang)
+        trip_id = f"trip-{uid}"
+        von, bis = ng.quiet_window_elsewhere(zone=ng.TRIP_ZONE)
+        trip = ng.make_trip(trip_id, quiet_from=von, quiet_to=bis)
+        trip.alert_cooldown_minutes = cooldown  # None = Feld leer
+        ng.save_trip(trip, uid)
+        if gesperrt_vor_min is not None:
+            ng.record_throttle(uid, ng.SCOPE_TRIP_RADAR, trip_id,
+                               datetime.now(timezone.utc) - timedelta(minutes=gesperrt_vor_min))
+        post: list[str] = []
+        extra = {} if throttle_hours is None else {"throttle_hours": throttle_hours}
+        svc = TripAlertService(
+            settings=ng.settings_email_only(), user_id=uid,
+            radar_service=ng.radar_service(ng.CountingFrameSource(onset_minutes=8)),
+            mail_sink=lambda subject, body: post.append(body),
+            **extra,
+        )
+        return svc.check_radar_alerts(), post
 
 
 def _trip_mail(lang: str, cooldown, marke: str) -> str:
