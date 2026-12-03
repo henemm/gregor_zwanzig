@@ -56,6 +56,8 @@ from app.thunder_scale import (  # noqa: F401  (Re-Export, s.o.)
 __all__ = [
     "NO_VALUE",
     "format_value",
+    # Issue #3707: gerundete Zahl ohne "-0".
+    "round_text",
     "severity_for",
     "severity_from_thresholds",
     "escalate_pair_watch",
@@ -91,7 +93,20 @@ _UNIT_CONVERSION: dict[tuple[str, str], float] = {
 }
 
 # Suffixe ohne Trennleerzeichen (direkt an die Zahl geklebt).
-_NO_SPACE_UNITS = ("°C", "%")
+# Issue #3707: "°" (Windrichtung roh) ebenfalls ohne Leerzeichen -> "131°".
+_NO_SPACE_UNITS = ("°C", "°", "%")
+
+
+def round_text(value: float, decimals: int = 0) -> str:
+    """Runde ``value`` auf ``decimals`` Stellen, ohne negative Null (Issue #3707).
+
+    ``-0.3`` und ``-0.5`` ergeben ``"0"`` (nicht ``"-0"``), ``-0.6`` bleibt
+    ``"-1"``. Muster wie ``helpers.format_temp_span`` (#3015).
+    """
+    text = f"{float(value):.{decimals}f}"
+    if text.startswith("-") and not text.strip("-0."):
+        text = text[1:]
+    return text
 
 
 def format_value(metric_id: str, value: Optional[float], style: str = "plain") -> str:
@@ -137,7 +152,7 @@ def format_value(metric_id: str, value: Optional[float], style: str = "plain") -
             v = v * factor
         unit = display_unit
 
-    text = f"{v:.{decimals}f}"
+    text = round_text(v, decimals)
     if style == "bare":
         return text
     if not unit:

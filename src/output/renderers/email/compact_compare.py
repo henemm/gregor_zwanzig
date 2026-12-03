@@ -121,8 +121,9 @@ def _ortszeile(loc_result: LocationResult, renderer_ids: list[str],
                 row[2], value, loc_result, lang=lang, metric_id=rid,
                 friendly=bool((metric_formats or {}).get(rid)), summary=summary,
             )
-        # Issue #3431: Katalogformat `213 °` faltet zu `213 ` -- Zelle einzeln
-        # falten und trimmen, sonst Doppel-Leerzeichen in der Ortszeile.
+        # Issue #3431/#3707: Katalogformat `213°` faltet zu `213` -- Zelle
+        # einzeln falten und trimmen (Einheiten mit Leerzeichen wie `4.0 h`
+        # duerfen keine Doppel-Leerzeichen in der Ortszeile erzeugen).
         teile.append(f"{kuerzel[rid]} {_ascii(zelle).strip()}")
     if verworfen:
         # Issue #3059: sichtbares Signal statt stiller Verwerfung (Muster der

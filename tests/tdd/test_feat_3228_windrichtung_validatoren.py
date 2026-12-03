@@ -178,8 +178,8 @@ def test_vergleich_korrekte_mail_besteht_mit_soll(vergleich):
 
 
 @pytest.mark.parametrize("inhalt, von, nach, meldung", [
-    ("0 °", "orange", "transparent", "Vergleichstabelle Ort 'Gatehausen Nord'"),
-    ("180 °", "transparent", "orange", "Vergleichstabelle Ort 'Gatehausen Mitte'"),
+    ("0°", "orange", "transparent", "Vergleichstabelle Ort 'Gatehausen Nord'"),
+    ("180°", "transparent", "orange", "Vergleichstabelle Ort 'Gatehausen Mitte'"),
     ("30 N", "orange", "yellow", "Stundenverlauf Ort 'Gatehausen Nord'"),
 ])
 def test_vergleich_verfaelschte_toenung_genau_eine_meldung(vergleich, inhalt, von, nach, meldung):
@@ -233,7 +233,7 @@ def test_vergleich_leere_stundentabelle_bei_skalarem_soll_meldet(vergleich):
 def test_vergleich_ohne_soll_keine_neue_meldung(vergleich):
     """AC-4: ohne --windrichtung keine Windrichtungs-Meldung."""
     v, (subject, html, plain), _soll = vergleich
-    falsch = _zelle_umfaerben(html, "0 °", "orange", "transparent")
+    falsch = _zelle_umfaerben(html, "0°", "orange", "transparent")
     _ok, fehler = v.validate_message(_msg(subject, falsch, plain, "compare"))
     assert _windrichtung(fehler) == []
 
@@ -448,7 +448,7 @@ def falsche_emls(skript, briefing, tmp_path_factory):
     pfade = {"briefing": d / "b_falsch.eml", "vergleich": d / "v_falsch.eml"}
     pfade["briefing"].write_bytes(_msg(subject, _etappe_umfaerben(briefing[0], html, 2, "orange", "green"),
                                        plain, "trip-briefing").as_bytes())
-    pfade["vergleich"].write_bytes(_msg(cs, _zelle_umfaerben(ch, "0 °", "orange", "transparent"),
+    pfade["vergleich"].write_bytes(_msg(cs, _zelle_umfaerben(ch, "0°", "orange", "transparent"),
                                         cp, "compare").as_bytes())
     return pfade
 

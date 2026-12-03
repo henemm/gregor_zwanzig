@@ -197,7 +197,7 @@ uv_index	137.0	137	137	red
 uv_index	1013.0	1013	1013	red
 uv_index	20000	20000	20000	red
 visibility	None	–	–	None
-visibility	-12.5	-0.0 km	-0.0	red
+visibility	-12.5	0.0 km	0.0	red
 visibility	0	0.0 km	0.0	red
 visibility	0.4	0.0 km	0.0	red
 visibility	7.5	0.0 km	0.0	red
@@ -251,11 +251,11 @@ wind_chill_night	137.0	137°C	137	None
 wind_chill_night	1013.0	1013°C	1013	None
 wind_chill_night	20000	20000°C	20000	None
 wind_direction	None	–	–	None
-wind_direction	-12.5	-12 °	-12	None
-wind_direction	0	0 °	0	None
-wind_direction	0.4	0 °	0	None
-wind_direction	7.5	8 °	8	None
-wind_direction	42	42 °	42	None
-wind_direction	137.0	137 °	137	None
-wind_direction	1013.0	1013 °	1013	None
-wind_direction	20000	20000 °	20000	None
+wind_direction	-12.5	-12°	-12	None
+wind_direction	0	0°	0	None
+wind_direction	0.4	0°	0	None
+wind_direction	7.5	8°	8	None
+wind_direction	42	42°	42	None
+wind_direction	137.0	137°	137	None
+wind_direction	1013.0	1013°	1013	None
+wind_direction	20000	20000°	20000	None

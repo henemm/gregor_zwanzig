@@ -934,7 +934,7 @@ def render_telegram_bubbles_mit_ampel(
     # Baustein, direkt nach dem Kopf, weil sicherheitsrelevant.
     if any_official_alerts_unavailable(segments):
         bubbles.append(TelegramBubble(
-            text=_esc(render_official_alerts_unavailable_plain(ascii_safe=False))
+            text=_esc(render_official_alerts_unavailable_plain(ascii_safe=False, lang=lang))
         ))
 
     # Issue #1439: Starkregen-Kurzfristhinweis (planmaessiger Pfad) — direkt
@@ -1095,7 +1095,7 @@ def render_telegram_bubbles_mit_ampel(
             # Fix #1486: der vierte, gern vergessene Ausgabeweg — Telegram liess
             # die Bubble bisher kommentarlos weg. Reiner Text, kein HTML-Kasten.
             state_line = _esc(render_outlook_state_plain(
-                outlook_state, outlook_horizon_days,
+                outlook_state, outlook_horizon_days, lang=lang,
             ))
             bubbles.append(TelegramBubble(
                 text=t("telegram.kopf.ausblick", lang) + "\n" + state_line))

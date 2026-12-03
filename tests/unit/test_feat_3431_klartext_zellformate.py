@@ -32,7 +32,7 @@ ZEILEN = ["wind_direction_avg", "sunny_hours", "cloud_low_avg",
 
 # Testwerte mit Nachkommastellen und Soll-Zelle (= HTML-Zelle, Katalog).
 WERTE = {
-    "wind_direction_avg": (213.4, "213 °"),
+    "wind_direction_avg": (213.4, "213°"),
     "sunny_hours": (4.0, "4.0 h"),
     "cloud_low_avg": (40.3, "40%"),
     "cloud_mid_avg": (25.4, "25%"),
@@ -102,7 +102,7 @@ def test_klartext_uebersicht_zeigt_katalog_format(lang, key):
     """AC-1/AC-2/AC-3, AC-7: Given ein Orts-Vergleich mit Windrichtung 213.4,
     4.0 Sonnenstunden und Wolken tief/mittel/hoch 40.3/25.4/10.2 / When die
     Vergleichsmail (DE und EN) gerendert wird / Then zeigt die Klartext-
-    Uebersicht ``213 °``, ``4.0 h``, ``40%``/``25%``/``10%`` -- dieselbe
+    Uebersicht ``213°``, ``4.0 h``, ``40%``/``25%``/``10%`` -- dieselbe
     Zelle wie die HTML-Zeile derselben Mail."""
     html, plain = _render_mail(lang)
     soll = WERTE[key][1]
@@ -210,7 +210,7 @@ def test_kompakt_vergleichsmail_gleiches_format(lang):
     zeile = next(l for l in text.splitlines() if l.startswith("Innsbruck:"))
     assert "213.4" not in zeile, zeile
     assert re.search(r"WD 213(?![.\d])", zeile), zeile
-    # Gefaltetes `213 °` darf kein Doppel-Leerzeichen hinterlassen.
+    # Gefaltetes `213°` darf kein Doppel-Leerzeichen hinterlassen.
     assert "WD 213 SU" in zeile, zeile
     assert "  " not in zeile and zeile == zeile.rstrip(), zeile
     for teil in ("SU 4.0 h", "CL 40%", "CM 25%", "CH 10%"):
