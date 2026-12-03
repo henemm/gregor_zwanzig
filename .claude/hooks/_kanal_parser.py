@@ -291,6 +291,22 @@ TELEGRAM_KUERZEL: dict[str, str] = {
     "snow_depth": "SD", "fresh_snow": "NS24+",
 }
 
+#: metric_id -> Symbol vor jeder Telegram-Wertzeile der Orte ("Symbol Label Wert",
+#: #3710). Von Hand, nicht aus ``app.metric_catalog`` importiert (ADR-0127);
+#: Drift-Waechter ``tests/test_kanal_parser_register_drift.py``.
+TELEGRAM_WERT_SYMBOLE: dict[str, str] = {
+    "temperature": "🌡️", "temperature_cold": "🌡️", "temperature_night": "🌡️",
+    "temperature_day_low": "🌡️", "temperature_day_high": "🌡️", "wind_chill": "🌡️",
+    "wind_chill_night": "🌡️", "wind_chill_day_low": "🌡️", "wind_chill_day_high": "🌡️",
+    "humidity": "💧", "dewpoint": "💧", "wind": "💨", "gust": "🌬️", "wind_direction": "🧭",
+    "precipitation": "🌧️", "rain_probability": "☔", "precip_type": "🌦️", "confidence": "🎯",
+    "thunder": "⚡", "cape": "⚡", "snowfall_limit": "🌨️", "freezing_level": "🏔️",
+    "snow_depth": "❄️", "fresh_snow": "🌨️", "cloud_total": "☁️", "cloud_low": "☁️",
+    "cloud_mid": "☁️", "cloud_high": "☁️", "visibility": "👁️", "sunshine": "☀️",
+    "uv_index": "🕶️", "pressure": "📈",
+}
+_WERT_SYMBOLE_LAENGSTE_ZUERST = sorted(set(TELEGRAM_WERT_SYMBOLE.values()), key=lambda s: -len(s))
+
 #: Groessen mit zwei Telegram-Formen (Roh = Zahl, Einfach = Wort/Symbol/Kompass).
 #: Von Hand (``STELLEN_ZWEI_FORMEN``, Stelle ``telegram``).
 TELEGRAM_ZWEI_FORMEN: frozenset[str] = frozenset({
@@ -407,7 +423,7 @@ def telegram_tabelle(zeilen: list[str]) -> tuple[list[str], list[list[str]]]:
 # ---------------------------------------------------------------------------
 # Das Orte-Briefing ist eine Nachrichtenliste ``[Kopf, Ort_1, ..., Ort_n]`` in
 # Telegram-HTML: je Ort ``<b>📍 Name</b>``, amtliche Warnzeilen, die ersten
-# ``COMPARE_TELEGRAM_ZELLEN_JE_ORT`` Werte sichtbar je EINE Zeile ``Label Wert``
+# ``COMPARE_TELEGRAM_ZELLEN_JE_ORT`` Werte sichtbar je EINE Zeile ``Symbol Label Wert``
 # (Ampelpunkt + Fett ab gelb), der Rest in EINEM ``<blockquote expandable>``
 # ("Weitere Werte", "ohne Wert: ...", 3-Tages-Ausblick als ``<pre>``, Quellen).
 #: Sichtbare Werte je Ortsnachricht; ab Platz 8 stehen sie im aufklappbaren Block.
@@ -441,6 +457,17 @@ def telegram_klartext(nachricht: str) -> str:
 def ohne_ampelpunkt(zeile: str) -> str:
     """Ampelpunkt am Zeilenanfang entfernen (``🟡 Wind 35 km/h`` -> ``Wind 35 km/h``)."""
     return _PUNKT_VORN.sub("", zeile)
+
+
+def wert_symbol(zeile: str) -> tuple[Optional[str], str]:
+    """(Symbol, Rest) einer Wertzeile (Klartext, Ampelpunkt wird entfernt):
+    ``🌡️ Temp max 11°C`` -> (``🌡️``, ``Temp max 11°C``); ohne bekanntes Symbol
+    vorn ``(None, Zeile ohne Ampelpunkt)`` (#3710)."""
+    zeile = ohne_ampelpunkt(zeile)
+    for sym in _WERT_SYMBOLE_LAENGSTE_ZUERST:
+        if zeile.startswith(sym + " "):
+            return sym, zeile[len(sym) + 1:]
+    return None, zeile
 
 
 def ist_ortsnachricht(nachricht: str) -> bool:
@@ -479,7 +506,7 @@ def telegram_wertzeile(zeile: str, labels: list[str]) -> Optional[tuple[str, str
     """(Beschriftung, Wert) einer Wertzeile (Klartext) oder ``None``. Laengste
     Beschriftung gewinnt (``Wolken tief`` vor ``Wolken``); ein Wert beginnt nie mit dem
     Trenner (``Gewitter · Do 29.10.`` ist eine Warnzeile)."""
-    zeile = ohne_ampelpunkt(zeile.strip())
+    zeile = wert_symbol(zeile.strip())[1]
     for lbl in sorted(set(labels), key=lambda s: -len(s)):
         if zeile.startswith(lbl + " "):
             wert = zeile[len(lbl) + 1:].strip()
@@ -518,6 +545,7 @@ def telegram_zellen(zeile: str, labels: list[str]) -> Optional[list[tuple[str, s
 
     zellen: list[tuple[str, str]] = []
     for teil in ohne_ampelpunkt(zeile).split(_ZELLTRENNER):
+        teil = wert_symbol(teil)[1]  # #3710: Symbol vor jeder Zelle ("Symbol Label Wert")
         lbl = beschriftung(teil)
         if lbl is not None:
             zellen.append((lbl, teil[len(lbl) + 1:]))

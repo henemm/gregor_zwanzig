@@ -33,19 +33,22 @@ def stunde(text: str, lang: Lang = "de") -> str:
         lambda m: " · " + t("vergleich.telegram.stunde", lang, stunde=int(m.group(1))), text)
 
 
-def wert_zeile(zelle: str, stufe: Optional[str] = None, *, lang: Lang = "de") -> str:
-    """Eine Wertzeile ``Label Wert`` (Klartext, ggf. mit ``@h``) als HTML.
+def wert_zeile(zelle: str, stufe: Optional[str] = None, *, lang: Lang = "de",
+               symbol: str = "") -> str:
+    """Eine Wertzeile ``Symbol Label Wert`` (Klartext, ggf. mit ``@h``) als HTML.
 
-    Ab gelb (``stufe`` in ``AMPEL_PUNKT``) mit Ampelpunkt und fettem
-    ``Label Wert``; gruen/ohne Ampel schlicht. Die Stunde steht hinter dem
-    Wert (`` · 14 Uhr``), nie als ``@14``."""
+    ``symbol`` kommt aus dem Metrik-Katalog (#3710, PO-Regel 2). Ab gelb
+    (``stufe`` in ``AMPEL_PUNKT``) ``Ampelpunkt Symbol <b>Label Wert</b>``;
+    gruen/ohne Ampel schlicht. Die Stunde steht hinter dem Wert
+    (`` · 14 Uhr``), nie als ``@14``."""
     m = _AT_STUNDE.search(zelle)
     kern, rest = (zelle[:m.start()], zelle[m.start():]) if m else (zelle, "")
     rest = esc(stunde(rest, lang))
+    vor = f"{symbol} " if symbol else ""
     punkt = AMPEL_PUNKT.get(stufe or "")
     if punkt is None:
-        return f"{esc(kern)}{rest}"
-    return f"{punkt} <b>{esc(kern)}</b>{rest}"
+        return f"{vor}{esc(kern)}{rest}"
+    return f"{punkt} {vor}<b>{esc(kern)}</b>{rest}"
 
 
 def pre_tabelle(zeilen: Iterable[str], *, lang: Lang = "de") -> str:

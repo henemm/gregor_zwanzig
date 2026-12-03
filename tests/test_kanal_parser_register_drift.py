@@ -101,3 +101,12 @@ def test_telegram_tabellenspalten_gleich_kanalgrenze_des_produkts():
     from output.renderers.channel_layout import CHANNEL_LIMITS
 
     assert _parser().TELEGRAM_TABELLEN_SPALTEN == CHANNEL_LIMITS["telegram"]["max_table_cols"] - 1
+
+
+def test_telegram_wert_symbole_gleich_katalog_je_groesse():
+    """#3710: Handregister der Symbole vor den Telegram-Wertzeilen der Orte gegen
+    den Katalog (``MetricDefinition.symbol``): gleiche Groessen, gleiche Symbole."""
+    hand = _parser().TELEGRAM_WERT_SYMBOLE
+    produkt = {m.id: m.symbol for m in _METRICS}
+    assert dict(hand) == produkt, (
+        f"Symbol-Register weicht ab:\n hand    {dict(hand)}\n produkt {produkt}")

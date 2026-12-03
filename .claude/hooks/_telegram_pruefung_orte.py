@@ -20,7 +20,8 @@ Geprueft (``docs/reference/telegram_format.md``, Orte-Steckbrief):
   Nachricht ohne ``📍`` ist ein Verstoss (das alte Einzelnachricht-Format faellt durch);
 * nirgends das Wort "Vergleich"/"comparison" (ausser in Abo- und Ortsnamen);
 * je Ortsnachricht: gueltiges Telegram-HTML, hoechstens ein aufklappbarer Block am
-  Ende, Warnzeilen vor den Werten, je Zeile EIN Wert, Plaetze 1-7 sichtbar und ab
+  Ende, Warnzeilen vor den Werten, je Zeile EIN Wert mit dem Symbol seiner Groesse
+  vorn (``Symbol Label Wert``, #3710), Plaetze 1-7 sichtbar und ab
   Platz 8 unter "Weitere Werte", Auswahl/Folge/Roh-Einfach wie die Tabelle, Ampelpunkt
   und Fett nur gemeinsam (nie 🟢), keine Stundenmarke ``@14``, Stundenform und alle
   Texte in Kontosprache, fehlende Zeilen genau im Hinweis "ohne Wert: ..." (nur bei
@@ -180,6 +181,13 @@ def telegram_orte_soll(daten: dict, lang: str = "de", ortsnamen: dict | None = N
 def _labels(zeilen_keys: list[str]) -> dict[str, dict[str, str]]:
     """{Sprache: {Beschriftung: key}} fuer alle Zeilen (beide Sprachen)."""
     return {lang: {t(f"vergleich.zeile.{k}", lang): k for k in zeilen_keys} for lang in LANGS}
+
+
+def _symbol_je_label() -> dict[str, str]:
+    """{Beschriftung (beide Sprachen): Soll-Symbol} ueber das Handregister (#3710)."""
+    id_je_key = {key: mid for (mid, _agg), key in PAAR_ZU_KEY.items()}
+    return {lbl: _kanal_parser.TELEGRAM_WERT_SYMBOLE[id_je_key[key]]
+            for je in _labels(list(PAAR_ZU_KEY.values())).values() for lbl, key in je.items()}
 
 
 def _modus(wert: str) -> str | None:
@@ -384,6 +392,11 @@ def _wertzeile(wo: str, zeile_html: str, alle: list[str], bereich: int,
     if len(zellen) > 1:
         fehler.append(f"{wo}: Zeile '{_kanal_parser.telegram_klartext(zeile_html).strip()}' traegt "
                       f"{len(zellen)} Werte statt einem (je Zeile ein Wert)")
+    soll_sym = _symbol_je_label().get(zellen[0][0])
+    ist_sym = _kanal_parser.wert_symbol(_kanal_parser.telegram_klartext(zeile_html).strip())[0]
+    if ist_sym != soll_sym:
+        fehler.append(f"{wo}: Zeile '{zellen[0][0]}': Symbol '{ist_sym or ''}' statt "
+                      f"'{soll_sym}' (Symbol Label Wert)")
     punkt = zeile_html.lstrip().startswith(_kanal_parser.AMPELPUNKTE)
     fett = "<b>" in zeile_html
     if punkt != fett:

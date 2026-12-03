@@ -913,11 +913,17 @@ def _telegram_wertzeilen(
 
     def zeile(mid: str) -> str:
         stufe = _telegram_stufe(zeilen_ampel.get(mid), loc_result, mid, summary)
-        return wert_zeile(zellen[mid], stufe, lang=lang)
+        return wert_zeile(zellen[mid], stufe, lang=lang, symbol=_telegram_symbol(mid))
 
     erste = list(_channel_layout_for_metrics("telegram", verfuegbar).table_columns)
     sichtbar = [zeile(mid) for mid in erste] or [esc(t("vergleich.telegram.keine_werte", lang))]
     return sichtbar, [zeile(mid) for mid in verfuegbar if mid not in erste], fehlend
+
+
+def _telegram_symbol(mid: str) -> str:
+    """Katalog-Symbol (#3710) einer Uebersichtszeile ueber ihre Katalog-Kennung."""
+    metric_id = _CV2_BY_KEY.get(mid, {}).get("metric_id")
+    return get_metric(metric_id).symbol if metric_id else ""
 
 
 def _telegram_stufe(zeile: dict | None, loc_result, mid: str, summary) -> Optional[str]:

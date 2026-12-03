@@ -276,8 +276,118 @@ def _wertzeilen(msg: str, lang: str = "de") -> list[str]:
         for punkt in ALLE_PUNKTE:
             if z.startswith(punkt + " "):
                 z = z[len(punkt) + 1:]
+        symbol, _, kern = z.partition(" ")
+        if symbol in _katalog_symbole():
+            z = kern
         zeilen.append(ohne_stunde(z))
     return zeilen
+
+
+def _katalog_symbole() -> set[str]:
+    from app.metric_catalog import _METRICS
+
+    return {m.symbol for m in _METRICS if m.symbol}
+
+
+# ═══════════════════════ Symbol je Wertzeile (PO-Regel 2) ════════════════════
+
+
+def test_symbol_jede_katalog_metrik_hat_genau_ein_symbol():
+    """AC-3 / PO-Konzept #3710 Regel (2): Given der Metrik-Katalog / Then traegt
+    jede Metrik genau ein nicht-leeres Symbol ohne Leerzeichen (EINE Quelle,
+    kein Literal im Renderer)."""
+    from app.metric_catalog import _METRICS
+
+    ohne = [m.id for m in _METRICS if not getattr(m, "symbol", "")]
+    assert not ohne, f"Metriken ohne Symbol: {ohne}"
+    mit_leerzeichen = [m.id for m in _METRICS if " " in m.symbol.strip() or m.symbol != m.symbol.strip()]
+    assert not mit_leerzeichen, f"Symbol muss ein Zeichen-Token ohne Leerzeichen sein: {mit_leerzeichen}"
+
+
+def _erwartete_symbolzeilen(loc_result, roh: dict, *, lang: str = "de") -> list[str]:
+    """"Symbol Label Wert" je Zelle eines Ortes: Zelle aus der geteilten Quelle,
+    Symbol aus dem Katalog (ueber die Katalog-Kennung der Zeile), ohne Stunde."""
+    from app.ampel import resolve_ampel
+    from app.metric_catalog import get_metric
+    from output.renderers import comparison as cmp
+    from services.report_config_resolver import resolve_compare_render_options
+    from freezegun import freeze_time
+
+    from tests.helpers.vergleichs_mail_fixture import JETZT_UTC
+
+    import copy
+
+    preset_ = copy.deepcopy(roh)
+    opts = resolve_compare_render_options(preset_)
+    enabled = opts.enabled_metrics_by_channel["telegram"]
+    ids = list(dict.fromkeys(enabled if enabled is not None else cmp._NIE_EINGESTELLT_IDS))
+    formen = opts.metric_formats("telegram") or {}
+    ampel = resolve_ampel(preset_)
+    zeilen = []
+    with freeze_time(JETZT_UTC):
+        summary = cmp._daily_summary(loc_result) if loc_result.hourly_data else None
+        for key in ids:
+            zelle = cmp._plain_metric_cell(loc_result, key, lang, friendly=bool(formen.get(key)),
+                                           ampel=ampel, summary=summary)
+            if zelle is not None:
+                symbol = get_metric(cmp._CV2_BY_KEY[key]["metric_id"]).symbol
+                zeilen.append(f"{symbol} {ohne_stunde(zelle)}")
+    return zeilen
+
+
+def _symbol_wertzeilen(msg: str, lang: str = "de") -> list[str]:
+    """Wertzeilen (sichtbar + aufklappbar) als Klartext, nur Ampelpunkt und
+    Stunde entfernt -- das Symbol bleibt stehen."""
+    from i18n import t
+
+    weitere = t("vergleich.telegram.weitere_werte", lang)
+    ausblick = t("telegram.kopf.ausblick", lang)
+    ohne_wert = t("vergleich.telegram.ohne_wert", lang, liste="").strip()
+    zeilen = []
+    for z in klartext(msg).split("\n")[1:]:
+        if z == ausblick:
+            break
+        if z == weitere or z.startswith(ohne_wert):
+            continue
+        for punkt in ALLE_PUNKTE:
+            if z.startswith(punkt + " "):
+                z = z[len(punkt) + 1:]
+        zeilen.append(ohne_stunde(z))
+    return zeilen
+
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+def test_symbol_jede_wertzeile_beginnt_mit_katalog_symbol(lang):
+    """AC-3: Given ein Ort mit allen Werten (7 sichtbar, Rest aufklappbar) / When
+    seine Nachricht erzeugt wird / Then beginnt JEDE Wertzeile -- sichtbar und im
+    aufklappbaren Block -- mit dem Katalog-Symbol ihrer Metrik ("Symbol Label Wert")."""
+    result = result_mit_orten(["Innsbruck", "Lienz", "Kufstein"])
+    roh = preset([])  # nie eingestellt: alle Zeilen
+    msgs = nachrichten(roh, lang=lang, result=result)
+    for loc, msg in zip(result.locations, msgs[1:]):
+        erwartet = _erwartete_symbolzeilen(loc, roh, lang=lang)
+        assert Counter(_symbol_wertzeilen(msg, lang)) == Counter(erwartet), (
+            f"Wertzeilen ohne/mit falschem Symbol:\n{_symbol_wertzeilen(msg, lang)}\n!=\n{erwartet}")
+        block = klartext(aufklappbar(msg)[0])
+        assert any(z.split(" ", 1)[0] in _katalog_symbole() for z in block.split("\n")), (
+            f"aufklappbarer Block ohne Symbol-Wertzeile:\n{block}")
+
+
+def test_symbol_ab_gelb_ampelpunkt_vor_symbol_und_fett():
+    """AC-3/AC-4: Given ein Wert ab gelb / Then lautet die Zeile
+    ``{Ampelpunkt} {Symbol} <b>{Label Wert}</b>``; gruen ``{Symbol} {Label Wert}``."""
+    from app.metric_catalog import get_metric
+
+    innsbruck = nachrichten(preset([(m, "raw") for m in ZEHN]))[1]
+    for label, mid in (("Böen", "gust"), ("Regenwahrscheinlichkeit", "rain_probability")):
+        z = zeile_mit(innsbruck, label)
+        sym = get_metric(mid).symbol
+        assert re.match(rf"^({'|'.join(AMPELPUNKTE)}) {re.escape(sym)} <b>{re.escape(label)} ", z), (
+            f"{label} (ab gelb): erwartet 'Punkt {sym} <b>{label} ...', war {z!r}")
+    for label, mid in (("Temp max", "temperature"), ("Wind", "wind")):
+        z = zeile_mit(innsbruck, label)
+        sym = get_metric(mid).symbol
+        assert z.startswith(f"{sym} {label} "), f"{label} (gruen): erwartet '{sym} {label} ...', war {z!r}"
 
 
 # ═══════════════════════════ AC-7 (Renderer-Teil) ════════════════════════════

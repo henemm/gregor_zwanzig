@@ -484,7 +484,8 @@ def test_ac3_einzelner_wert_verfaelscht(tmp_path):
     roh = preset([("wind", "simplified"), ("temperature", None)],
                  aktiv=[("wind", "max"), ("temperature", "max")])
     msgs = telegram(roh)
-    kaputt = [re.sub(r"^Wind \S+", "Wind 26 km/h", m, count=1, flags=re.M) for m in msgs]
+    # #3710: Wertzeile "Symbol Label Wert" -- das Symbol bleibt, nur der Wert wird verfaelscht.
+    kaputt = [re.sub(r"^((?:💨 )?)Wind \S+", r"\1Wind 26 km/h", m, count=1, flags=re.M) for m in msgs]
     assert kaputt != msgs
     _verstoss(_pruefe_orte(tmp_path, roh, kaputt), nennt=("Roh statt Einfach",))
 

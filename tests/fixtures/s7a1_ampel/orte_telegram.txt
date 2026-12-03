@@ -2,19 +2,19 @@
 2 Orte: Kronplatz, Sulden
 
 <b>📍 Kronplatz</b>
-Temp max 15°C
-🟡 <b>Wind 35 km/h</b>
-🔴 <b>Regen 18.0 mm</b>
-🟡 <b>Wolken 70%</b>
-🟡 <b>Wolken tief 60%</b>
-🟠 <b>Taupunkt Ø 19°C</b>
-🟠 <b>Sonne 0.5 h</b>
+🌡️ Temp max 15°C
+🟡 💨 <b>Wind 35 km/h</b>
+🔴 🌧️ <b>Regen 18.0 mm</b>
+🟡 ☁️ <b>Wolken 70%</b>
+🟡 ☁️ <b>Wolken tief 60%</b>
+🟠 💧 <b>Taupunkt Ø 19°C</b>
+🟠 ☀️ <b>Sonne 0.5 h</b>
 
 <b>📍 Sulden</b>
-Temp max 15°C
-🟡 <b>Wind 35 km/h</b>
-🔴 <b>Regen 18.0 mm</b>
-🟡 <b>Wolken 70%</b>
-🟡 <b>Wolken tief 60%</b>
-🟠 <b>Taupunkt Ø 19°C</b>
-🟠 <b>Sonne 0.5 h</b>
+🌡️ Temp max 15°C
+🟡 💨 <b>Wind 35 km/h</b>
+🔴 🌧️ <b>Regen 18.0 mm</b>
+🟡 ☁️ <b>Wolken 70%</b>
+🟡 ☁️ <b>Wolken tief 60%</b>
+🟠 💧 <b>Taupunkt Ø 19°C</b>
+🟠 ☀️ <b>Sonne 0.5 h</b>

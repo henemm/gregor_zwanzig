@@ -44,6 +44,14 @@ Frage (b), Anpassung von test_2799_s7b1c_orte.py keine Abschwaechung: Der Test z
 Lauf `adversary-tests-run4.txt` (benannte Dateien: 3710-Trio steckbrief/validator/versand, test_2799_s7b1c_orte, test_orte_kompakt_golden, test_3574_telegram_orte_validator, test_adr_index_drift, test_amtliche_warnungen_golden, test_scheduler_texte_golden, test_golden_freigabe): 217 passed, 0 failed.
 **Implementierer:** (nicht anwesend)
 
+### Runde 5
+**Adversary:** Anlass: Nachbefund des Orchestrators — AC-3 („Werte je eine Zeile 'Symbol Label Wert'“, PO-Konzept #3710 Regel 2) war in Runde 1–4 faelschlich bestaetigt (Selbstkorrektur F005: Ampelpunkt/Fett/Label geprueft, Symbol nie an echter Ausgabe gelesen; Tests verlangten es nicht). Nachzug: Feld `symbol` im Metrik-Katalog fuer alle 32 Metriken (src/app/metric_catalog.py:112, Tabelle :1035, `replace` :1051), Renderer `wert_zeile` (src/output/renderers/telegram_blocks.py:36, :47-51), `_telegram_symbol`/`_telegram_wertzeilen` (src/output/renderers/comparison.py:883, :890), Editor-Beispielzellen strippen das Symbol (src/services/placements_view_service.py:914), Staging-Parser/-Validator mit Hand-Register und Soll/Ist-Symbolpruefung (.claude/hooks/_kanal_parser.py:297, :462, :548; .claude/hooks/_telegram_pruefung_orte.py:395) nach PO-override.
+AC-3 an echter Renderer-Ausgabe (`compare_kanaltexte_rendern`, DE+EN, Ampel >= gelb, aufklappbarer Block): jede sichtbare und aufklappbare Wertzeile beginnt mit dem Katalog-Symbol (`🌡️ Temp max 11°C`, `💨 Wind 26 km/h`); ab gelb Ampelpunkt vor Symbol, Fett nur um „Label Wert“ (`🟡 🌧️ <b>Regen 2.4 mm</b>`, `🟠 ☔ <b>Rain probability 70%</b>`). AC-10: `git diff HEAD -- tests/golden` nur 8 Telegram-Dateien; alle 240 geaenderten Golden-/Fixture-Zeilen nach Entfernen von „Symbol + Leerzeichen“ identisch zu HEAD; kein SMS-/Mail-/Kurzform-/Premium-Golden im Diff.
+Mutationen (mutations-7.txt, Sicherung scratchpad/mut5, je `cp` zurueck + `cmp` identisch): M1 Symbol im Renderer weg 53 rot; M2 falsches Wind-Symbol im Katalog 49 rot inkl. Drift-Waechter `test_telegram_wert_symbole_gleich_katalog_je_groesse`; M3 Symbol nur sichtbar 31 rot; M4 Ampelpunkt/Symbol vertauscht 63 rot; M4b Symbol im Fett 1 rot; M7 Strip in placements_view_service weg 6 rot; M9 `_telegram_symbol` leer 54 rot; M10/M11 Boeen ohne/mit falschem Symbol je 49 rot; M13 `replace` im Katalog weg 56 rot. test_3574-Anpassung (Regex `^((?:💨 )?)Wind \S+`) keine Abschwaechung: ersetzt weiter nur den Wert, `assert kaputt != msgs` und „Roh statt Einfach“ unveraendert.
+Hook-Mutationen nicht gelaufen (F007 LOW, Schreibsperre fuer Pfade unter .claude/hooks im Adversary-Kontext); Soll/Ist-Pruefung durch `test_ac14_falsches_symbol_faellt_durch` und `test_ac14_fehlendes_symbol_im_aufklappbaren_block_faellt_durch` (Exit != 0, Meldung nennt „Symbol“) abgedeckt; Hand-Register durch Drift-Waechter (M2 rot).
+Lauf `adversary-tests-run5.txt`: 834 passed, 0 failed (3710-Trio, test_3574, Register-Drift, test_compare_channel_layouts_3039(+fixloop), Einstellung-Auslieferung-Kette, test_2799_s7b1c_orte, Golden-Tests, test_golden_freigabe, test_adr_index_drift, Placements-Tests).
+**Implementierer:** (nicht anwesend)
+
 ## Herkunft der Vorbedingungen
 
 Fixtures, Fake-Telegram-Server und Mitschrift stammen aus dem RED-Commit ca3e1270b; Goldens neu vom Implementierer erzeugt (Diff gelesen: nur Telegram-Texte). Einzige spiegelnde Quelle: _plain_metric_cell fuer AC-6 (F003).
@@ -204,61 +212,86 @@ Confirmation:
   Evidence: liest Nachricht 2 der Liste; N05 rot.
   Status: CONFIRMED
 
+Confirmation:
+  AC: AC-3 (Runde 5, Selbstkorrektur F005)
+  Code reference: src/app/metric_catalog.py:1035
+  Code reference: src/output/renderers/telegram_blocks.py:47
+  Code reference: src/output/renderers/comparison.py:883
+  Evidence: Symbol je Wertzeile an echter Renderer-Ausgabe DE+EN, sichtbar und aufklappbar; M1/M3/M4/M9/M13 rot.
+  Status: CONFIRMED
+
+Confirmation:
+  AC: AC-14 (Runde 5, Symbolpruefung im Staging-Validator)
+  Code reference: .claude/hooks/_telegram_pruefung_orte.py:395
+  Code reference: .claude/hooks/_kanal_parser.py:462
+  Code reference: .claude/hooks/kanal_validator.py:726
+  Evidence: test_ac14_falsches_symbol_faellt_durch, test_ac14_fehlendes_symbol_im_aufklappbaren_block_faellt_durch (Exit != 0); Drift-Waechter Hand-Register == Katalog (M2 rot).
+  Status: CONFIRMED
+
+Confirmation:
+  AC: AC-13 (Runde 5, Editor-Beispielzellen)
+  Code reference: src/services/placements_view_service.py:914
+  Evidence: Symbol-Strip entfernt -> test_placements_tabelle_endpoint, test_3373, test_3101 rot (M7).
+  Status: CONFIRMED
+
 ## Verdict
 
-VERIFIED: F001, F002, F003 durch Tests geschlossen und per Mutation (R07, N16, D1, D2) bewiesen; F004 LOW Hinweis ohne Handlungsbedarf. Runde 4: Konfliktaufloesung comparison.py (Rebase #2799 S7b1c) geprueft, Mutation globale Ampel in test_2799_s7b1c_orte.py gefangen, 217 gruen.
+VERIFIED: F001, F002, F003 durch Tests geschlossen und per Mutation (R07, N16, D1, D2) bewiesen; F004 LOW Hinweis ohne Handlungsbedarf. Runde 4: Konfliktaufloesung comparison.py (Rebase #2799 S7b1c) geprueft. Runde 5: F005 (AC-3 Symbol, HIGH) behoben und per 10 Mutationen bewiesen; F006 LOW (Notiz-Feld in FREIGABE.json) und F007 LOW (Hook-Mutationen nicht gelaufen, durch AC-14-Tests und Drift-Waechter abgedeckt) offen ohne Blockade.
 
 ═══════════════════════════════════════
 VERDICT: VERIFIED
 ═══════════════════════════════════════
 The implementation withstood adversary testing.
-Tests: 217 passed, 0 failed (Runde 4)
+Tests: 834 passed, 0 failed (Runde 5)
 Edge cases: All checked, none broken
 Regressions: None found
 Checklist: 14/14 points proven
 
 ## Geprüfte Dateien
 
-- sha256:8af8388dcc7a0e2ee4c3a2496cb59d3a26bf418ac7ff9442d4d7ba0fdc908cf4  .claude/hooks/_kanal_parser.py
-- sha256:d47254a2d98bc851d38687130cf617302254fcff3b2612c4f99d4f3d9f7eb92a  .claude/hooks/_telegram_pruefung_orte.py
+- sha256:ed9e2d4a922d49529bceecfac1a3e824aa7841dad67dcb2d926d180a20fd7176  .claude/hooks/_kanal_parser.py
+- sha256:cbc664b94c23f05ddfc307d894dfbb1575b73946245360a144e90d5fe4095ddc  .claude/hooks/_telegram_pruefung_orte.py
 - sha256:42039f28d95c7fbfaa3972fabb20cffc04121fce810fd3d1df9f15f9b6747553  .claude/hooks/kanal_validator.py
+- sha256:7352df289a3448ebd2bd1b89403f47b0a73217b0b1bcf2ac80ef06e975bf4ea1  src/app/metric_catalog.py
 - sha256:e82a6be233b0b5190131c37081fc985acc05de8c4bbae060e0b6cc26ff8dd522  src/i18n/messages/en/vergleich.json
-- sha256:2e84a9c5bb0a72c0c56b61b1e6154398099112d54a775312d127fc40f21e24c5  src/output/renderers/comparison.py
-- sha256:19aa89e1bca0bede9c038b9cf3781d6ce6fc9629125560d6b249da94510f257e  src/output/renderers/telegram_blocks.py
+- sha256:ecbc913a5bbe94404a43a3c9ce53762f0526927b559ed45cd6536270c6b0b388  src/output/renderers/comparison.py
+- sha256:e915a607dc25950520ed340af6895172506715c86e5a3d4006d6f5c8b682ca38  src/output/renderers/telegram_blocks.py
 - sha256:4b54c26ab4a56f40f977e3dc554d92ab57b27a9f70221cee49f8c2da9d3e33da  src/services/compare_briefing_aufbau.py
 - sha256:ccab891978064d7694b4aea367e65d518dbe2b792fd253ef69065f2abbc914a7  src/services/compare_preview_service.py
 - sha256:cbb621aba3caf955ef4e52a4c54a82d97b908020c5325d34cedc7725ab8d3aad  src/services/notification_service.py
-- sha256:e5e831701027641adabcfdd2f8aa03bae084595675f866f2da8f1bc0b719b6e5  src/services/placements_view_service.py
+- sha256:69cd05689fd621dcba00138c3ec71c8c4c38e9229fc2cd1ece884afd6e849143  src/services/placements_view_service.py
 - sha256:18b9f4ef46cc2a90a4a730259040ac20ef3d8f491f0af089c6376f284c411c3c  src/services/report_config_resolver.py
 - sha256:8807b85a37173dee1f277b837cf298790fa76679c9d5d4b0558bd2aded9bd2b6  src/services/scheduler_dispatch_service.py
-- sha256:aede3c6e90f2850c02a48036218bb7b92a31b7d5fc12f6b465ac634994d98612  tests/tdd/test_3710_telegram_orte_steckbrief.py
+- sha256:d1cedd38489463e9aeae6705452a3c9f1a2165e0e3775430c47fc74b65439e33  tests/tdd/test_3710_telegram_orte_steckbrief.py
 
 ## Prüfbasis
 
-- base: 4d96b1e31a9b649cfa4c2a3da2f53fcaf69d53f7
-- blob:58f0ad6eb67ec0376c85e99a5308e516ddce0f36  .claude/hooks/_kanal_parser.py
-- blob:28cc1f14a42ec2191272b2598d5a411b80274d11  .claude/hooks/_telegram_pruefung_orte.py
+- base: c73833bee6e28368cacb3cdb6f65d39ddd686855
+- blob:87397868e219019e6f3b19f22357187928ae0d05  .claude/hooks/_kanal_parser.py
+- blob:ddd7e507d0e2c5de56ef0c67043c4075c2c9857f  .claude/hooks/_telegram_pruefung_orte.py
 - blob:52a1b6ca0932738523b6e1c57b36b1006b7e27b6  .claude/hooks/kanal_validator.py
+- blob:5a5c273712c1184ef78da474f7fc10d2ca0c7134  src/app/metric_catalog.py
 - blob:08f1499daceb4e82e6f87596156d12fe3cc5215b  src/i18n/messages/en/vergleich.json
-- blob:ad90156f1ecaf9041b95167fd7800938bf8f2b84  src/output/renderers/comparison.py
-- blob:89e0fcf55374ea74920de756b20ad150b2b13605  src/output/renderers/telegram_blocks.py
+- blob:b21f510a17549285c56e3b61d697a450c87acd03  src/output/renderers/comparison.py
+- blob:145b3eb493b5e8de1fe9e18e0b8ac4d652f99b35  src/output/renderers/telegram_blocks.py
 - blob:95d87f1a75a7caa2b7921d5a776b711d699509c0  src/services/compare_briefing_aufbau.py
 - blob:2598b52d4de7b561ff32d5030be01054e6485eb2  src/services/compare_preview_service.py
 - blob:0979296fc438b3f61de11469c38194c15df65fb2  src/services/notification_service.py
-- blob:c31df2475fb4a520aae7808425a01327f157724e  src/services/placements_view_service.py
+- blob:a0f0a62b83240fc16e07739c94b786462a82f355  src/services/placements_view_service.py
 - blob:291f12a19e35fadec2a6d9192f6cd8241c664ea8  src/services/report_config_resolver.py
 - blob:9ef761be873d03b3bea83224346c56214498e0a6  src/services/scheduler_dispatch_service.py
-- blob:cbe04c87a998a7d716e4fe84876ce1759e2673d7  tests/tdd/test_3710_telegram_orte_steckbrief.py
-- fp:0f60b5978fa68bce01cd449189d3fe646181505307e52418e69e054fe8708a4e  .claude/hooks/_kanal_parser.py
-- fp:940a223ed1065e3363184adce12f53254aff5718e80281953fd6af89f3a99f18  .claude/hooks/_telegram_pruefung_orte.py
+- blob:ee78cf95cbe29174aae0c718883b6585eea652d7  tests/tdd/test_3710_telegram_orte_steckbrief.py
+- fp:2751cf1bbe9efb01b10e76e239cacc9fbe603e7f25bd2df05a02b893b23447b0  .claude/hooks/_kanal_parser.py
+- fp:00672292dd660fd013ac0f28bc853070f66f6ec028fab108d0ac7a7bf827b0d8  .claude/hooks/_telegram_pruefung_orte.py
 - fp:302f375c0a5ff6809ab70c125494fc04b05da4f4a0bf879b673787baef0907a2  .claude/hooks/kanal_validator.py
+- fp:5c297a99fa4b1347ab220d1a5263e38480f461becb95346b68ff01616046e948  src/app/metric_catalog.py
 - fp:f745b6013340e7b35f64a5ab01aae181b752f57288015c2933a3d7b5b5473dab  src/i18n/messages/en/vergleich.json
-- fp:b45e1347c99214c05eebcc97e837c7d5ae9be6bcd532b6bd902b15b512ddaeab  src/output/renderers/comparison.py
-- fp:ab7c04220978c356e44a8a9bf629169455ad2e75d2f4e7966c6e350088175e0c  src/output/renderers/telegram_blocks.py
+- fp:8a39552b2054de85c32ccd61bbca8856f1ed48b896c75b685fc0ee98b113fd84  src/output/renderers/comparison.py
+- fp:81479e138fa0f59bee9ad2ea92dedaeafdae7a3788bae5b85e1666726364abce  src/output/renderers/telegram_blocks.py
 - fp:7bd71ad19b491daf6c229b3b3bf8793858913af8b2c1fae2cb9897cc8dd50868  src/services/compare_briefing_aufbau.py
 - fp:ae4e3ce436ec88e764fdaf2b05888d66d4b4bfd468e9352e027866d49691ef3d  src/services/compare_preview_service.py
 - fp:2ff5ad8720ed8c14b5acd88d2ba5188f4d48e36e4d7c2d01e08f545f6c69c089  src/services/notification_service.py
-- fp:8dba5babc15b2886b9d031d76105894f4e0db18b39263a4e825ded6fc2f28dfa  src/services/placements_view_service.py
+- fp:ba43e7e6b7e4a3ad3311bff7f1c7c4855eed80c3cc62eaea6fe26d533e1b587b  src/services/placements_view_service.py
 - fp:484a8cd306ab34802059423bf388d238624d0f3d97a8f3b8bcd27d95f53f09d6  src/services/report_config_resolver.py
 - fp:66dbbdd517ace430838738a21c82e752808cc919947fbf357fe1c85cc937fcff  src/services/scheduler_dispatch_service.py
-- fp:60e6743a735eddeab6c7897b87c40156bbdf5208e73fc50815cf213a366980d1  tests/tdd/test_3710_telegram_orte_steckbrief.py
+- fp:7340385e22d9358e0e50923e799bcc245e38e972fcbe2bdbeb6256d48b39ace5  tests/tdd/test_3710_telegram_orte_steckbrief.py

@@ -906,9 +906,14 @@ def _orte_telegram_werte(telegram: list[str], ids: list[str], lang: str) -> dict
     from output.renderers.comparison import _PLAIN_ROWS_BY_ID
     from output.renderers.telegram_blocks import AMPEL_PUNKT
 
+    from app.metric_catalog import _METRICS
+
     ort = telegram[1] if len(telegram) > 1 else ""
     teile = [html.unescape(re.sub(r"<[^>]+>", "", z)).lstrip("".join(AMPEL_PUNKT.values()) + " ")
              for z in ort.split("\n")[1:]]
+    # #3710: Katalog-Symbol vor der Wertzeile ("Symbol Label Wert") gehoert nicht zur Zelle.
+    symbole = sorted({m.symbol for m in _METRICS if m.symbol}, key=len, reverse=True)
+    teile = [next((p[len(s) + 1:] for s in symbole if p.startswith(s + " ")), p) for p in teile]
     out = {}
     for mid in ids:
         gefunden = []

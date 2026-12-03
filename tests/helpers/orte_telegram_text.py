@@ -35,9 +35,21 @@ def orte_telegram_text(nachrichten: list[str] | str) -> str:
     return "\n\n".join(klartext(n) for n in nachrichten)
 
 
+def _wert_symbole() -> list[str]:
+    """Katalog-Symbole der Wertzeilen (``MetricDefinition.symbol``, #3710), laengste zuerst."""
+    from app.metric_catalog import _METRICS
+
+    return sorted({m.symbol for m in _METRICS if m.symbol}, key=len, reverse=True)
+
+
 def ohne_ampelpunkt(zeile: str) -> str:
-    """Ampelpunkt am Zeilenanfang entfernen (``🟡 Wind 35 km/h`` -> ``Wind 35 km/h``)."""
-    return _PUNKT_VORN.sub("", zeile)
+    """Ampelpunkt und Katalog-Symbol (#3710) am Zeilenanfang entfernen
+    (``🟡 💨 Wind 35 km/h`` -> ``Wind 35 km/h``): uebrig bleibt ``Label Wert``."""
+    zeile = _PUNKT_VORN.sub("", zeile)
+    for symbol in _wert_symbole():
+        if zeile.startswith(symbol + " "):
+            return zeile[len(symbol) + 1:]
+    return zeile
 
 
 def ort_nachricht(nachrichten: list[str], name: str) -> str:

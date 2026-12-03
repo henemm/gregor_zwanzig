@@ -401,11 +401,12 @@ def test_telegram_and_sms_output_unchanged_by_summary_block_removal():
     sms = render_compare_sms(result, enabled_metrics=enabled)
 
     # ADR-0133 (#3710): Kopf-Nachricht + je Ort eine HTML-Nachricht, ein Wert je
-    # Zeile (ohne Preset keine Ampel, also weder Punkt noch Fettdruck).
+    # Zeile mit Katalog-Symbol vorn (ohne Preset keine Ampel, also weder Punkt noch
+    # Fettdruck).
     recorded_telegram = [
         "<b>Test-Preset</b> · Briefing · 08.07.2026\n2 Orte: Andermatt, Zermatt",
-        "<b>📍 Andermatt</b>\nTemp max 16°C\nRegen 3.0 mm",
-        "<b>📍 Zermatt</b>\nTemp max 16°C\nRegen 3.0 mm",
+        "<b>📍 Andermatt</b>\n🌡️ Temp max 16°C\n🌧️ Regen 3.0 mm",
+        "<b>📍 Zermatt</b>\n🌡️ Temp max 16°C\n🌧️ Regen 3.0 mm",
     ]
     # #3172 (ADR-0125, PO 2026-11-19): Token-Zeile der Trip-SMS, Orte als O1/O2
     # ohne Kopf und Namen; Regen ab Gelb mit Stunde.

@@ -241,48 +241,48 @@ Orte: Tirol (29.10.2026)
 3 Orte: Innsbruck, Stubai, Zillertal
 
 <b>📍 Innsbruck</b>
-Temp max 14°C
-Temp min 4°C
-Wind 12 km/h
-Regen 0.6 mm
-Regenwahrscheinlichkeit 20%
-Gewitter –
-Sonne 4.0 h
+🌡️ Temp max 14°C
+🌡️ Temp min 4°C
+💨 Wind 12 km/h
+🌧️ Regen 0.6 mm
+☔ Regenwahrscheinlichkeit 20%
+⚡ Gewitter –
+☀️ Sonne 4.0 h
 <blockquote expandable>Weitere Werte
-Wolken 40%
-UV max 2
-Sicht min 9.0 km
-Böen 25 km/h
+☁️ Wolken 40%
+🕶️ UV max 2
+👁️ Sicht min 9.0 km
+🌬️ Böen 25 km/h
 ohne Wert: Schneehöhe, Neuschnee, Nullgradgrenze, Windrichtung, Gefühlte Temp. min, Gefühlte Temp. max, Wolken tief, Wolken mittel, Wolken hoch, Luftfeuchte Ø, Taupunkt Ø, Luftdruck Ø, Niederschlagsart, Schneefallgrenze</blockquote>
 
 <b>📍 Stubai</b>
-Temp max 14°C
-Temp min 4°C
-Wind 12 km/h
-Regen 0.6 mm
-Regenwahrscheinlichkeit 20%
-Gewitter –
-Sonne 4.0 h
+🌡️ Temp max 14°C
+🌡️ Temp min 4°C
+💨 Wind 12 km/h
+🌧️ Regen 0.6 mm
+☔ Regenwahrscheinlichkeit 20%
+⚡ Gewitter –
+☀️ Sonne 4.0 h
 <blockquote expandable>Weitere Werte
-Wolken 40%
-UV max 2
-Sicht min 9.0 km
-Böen 25 km/h
+☁️ Wolken 40%
+🕶️ UV max 2
+👁️ Sicht min 9.0 km
+🌬️ Böen 25 km/h
 ohne Wert: Schneehöhe, Neuschnee, Nullgradgrenze, Windrichtung, Gefühlte Temp. min, Gefühlte Temp. max, Wolken tief, Wolken mittel, Wolken hoch, Luftfeuchte Ø, Taupunkt Ø, Luftdruck Ø, Niederschlagsart, Schneefallgrenze</blockquote>
 
 <b>📍 Zillertal</b>
-Temp max 14°C
-Temp min 4°C
-Wind 12 km/h
-Regen 0.6 mm
-Regenwahrscheinlichkeit 20%
-Gewitter –
-Sonne 4.0 h
+🌡️ Temp max 14°C
+🌡️ Temp min 4°C
+💨 Wind 12 km/h
+🌧️ Regen 0.6 mm
+☔ Regenwahrscheinlichkeit 20%
+⚡ Gewitter –
+☀️ Sonne 4.0 h
 <blockquote expandable>Weitere Werte
-Wolken 40%
-UV max 2
-Sicht min 9.0 km
-Böen 25 km/h
+☁️ Wolken 40%
+🕶️ UV max 2
+👁️ Sicht min 9.0 km
+🌬️ Böen 25 km/h
 ohne Wert: Schneehöhe, Neuschnee, Nullgradgrenze, Windrichtung, Gefühlte Temp. min, Gefühlte Temp. max, Wolken tief, Wolken mittel, Wolken hoch, Luftfeuchte Ø, Taupunkt Ø, Luftdruck Ø, Niederschlagsart, Schneefallgrenze</blockquote>
 ----- vorschau.sms -----
 O1 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O2 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O3 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:?

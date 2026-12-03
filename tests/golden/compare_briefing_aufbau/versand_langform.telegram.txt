@@ -2,35 +2,35 @@
 2 Orte: Innsbruck, Bozen
 
 <b>📍 Innsbruck</b>
-Temp max 22°C
-Temp min 12°C
-Wind 11 km/h
-Regen 0.0 mm
-Regenwahrscheinlichkeit 10%
-Gewitter –
-Sonne 6.0 h
+🌡️ Temp max 22°C
+🌡️ Temp min 12°C
+💨 Wind 11 km/h
+🌧️ Regen 0.0 mm
+☔ Regenwahrscheinlichkeit 10%
+⚡ Gewitter –
+☀️ Sonne 6.0 h
 <blockquote expandable>Weitere Werte
-Wolken 35%
-🟡 <b>UV max 5</b>
-Sicht min 9.0 km
-Böen 19 km/h
+☁️ Wolken 35%
+🟡 🕶️ <b>UV max 5</b>
+👁️ Sicht min 9.0 km
+🌬️ Böen 19 km/h
 ohne Wert: Schneehöhe, Neuschnee, Nullgradgrenze, Windrichtung, Gefühlte Temp. min, Gefühlte Temp. max, Wolken tief, Wolken mittel, Wolken hoch, Luftfeuchte Ø, Taupunkt Ø, Luftdruck Ø, Niederschlagsart, Schneefallgrenze
 3-Tages-Ausblick
 ⚠️ Vorhersage derzeit nicht abrufbar.</blockquote>
 
 <b>📍 Bozen</b>
-Temp max 27°C
-Temp min 15°C
-Wind 11 km/h
-Regen 0.0 mm
-Regenwahrscheinlichkeit 10%
-Gewitter –
-Sonne 6.0 h
+🌡️ Temp max 27°C
+🌡️ Temp min 15°C
+💨 Wind 11 km/h
+🌧️ Regen 0.0 mm
+☔ Regenwahrscheinlichkeit 10%
+⚡ Gewitter –
+☀️ Sonne 6.0 h
 <blockquote expandable>Weitere Werte
-Wolken 35%
-🟡 <b>UV max 5</b>
-Sicht min 9.0 km
-Böen 19 km/h
+☁️ Wolken 35%
+🟡 🕶️ <b>UV max 5</b>
+👁️ Sicht min 9.0 km
+🌬️ Böen 19 km/h
 ohne Wert: Schneehöhe, Neuschnee, Nullgradgrenze, Windrichtung, Gefühlte Temp. min, Gefühlte Temp. max, Wolken tief, Wolken mittel, Wolken hoch, Luftfeuchte Ø, Taupunkt Ø, Luftdruck Ø, Niederschlagsart, Schneefallgrenze
 3-Tages-Ausblick
 ⚠️ Vorhersage derzeit nicht abrufbar.</blockquote>

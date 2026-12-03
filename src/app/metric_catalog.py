@@ -110,6 +110,10 @@ class MetricDefinition:
     label_en: str = ""
     alert_label_en: str = ""
     friendly_label_en: str = ""
+    # Issue #3710 (PO-Regel 2): Symbol vor jeder Telegram-Wertzeile
+    # ("Symbol Label Wert"). Sprachneutral, kein Protokoll-Token; gesetzt
+    # ueber _SYMBOLE unten (eine Quelle, kein Literal im Renderer).
+    symbol: str = ""
 
     @property
     def has_friendly_format(self) -> bool:
@@ -1037,6 +1041,26 @@ _METRICS = [
     if m.id in _ENGLISH_NAMES else m
     for m in _METRICS
 ]
+
+# Issue #3710: Symbol je Metrik fuer die Telegram-Wertzeilen ("Symbol Label
+# Wert"). Jede Katalog-Metrik traegt genau eines (Test erzwingt Vollstaendigkeit).
+_SYMBOLE: dict[str, str] = {
+    "temperature": "🌡️", "temperature_cold": "🌡️", "temperature_night": "🌡️",
+    "temperature_day_low": "🌡️", "temperature_day_high": "🌡️",
+    "wind_chill": "🌡️", "wind_chill_night": "🌡️", "wind_chill_day_low": "🌡️",
+    "wind_chill_day_high": "🌡️",
+    "humidity": "💧", "dewpoint": "💧",
+    "wind": "💨", "gust": "🌬️", "wind_direction": "🧭",
+    "precipitation": "🌧️", "rain_probability": "☔", "precip_type": "🌦️",
+    "confidence": "🎯",
+    "thunder": "⚡", "cape": "⚡",
+    "snowfall_limit": "🌨️", "freezing_level": "🏔️",
+    "snow_depth": "❄️", "fresh_snow": "🌨️",
+    "cloud_total": "☁️", "cloud_low": "☁️", "cloud_mid": "☁️", "cloud_high": "☁️",
+    "visibility": "👁️", "sunshine": "☀️", "uv_index": "🕶️", "pressure": "📈",
+}
+
+_METRICS = [replace(m, symbol=_SYMBOLE.get(m.id, "")) for m in _METRICS]
 
 # Lookup by id
 _METRICS_BY_ID: dict[str, MetricDefinition] = {m.id: m for m in _METRICS}

@@ -99,3 +99,28 @@ def test_ac14_altes_einzelnachricht_format_faellt_durch(tmp_path):
         "--mitschrift", str(FIXTURES / "mitschrift_altformat.jsonl"),
         "--user-id", NUTZER, "--seit", SEIT])
     assert lauf.code != 0, f"altes Einzelnachricht-Format muss durchfallen:\n{lauf.ausgabe}"
+
+
+def test_ac14_falsches_symbol_faellt_durch(tmp_path):
+    """AC-3/AC-14 (#3710, "Symbol Label Wert"): Given eine Mitschrift, in der eine
+    sichtbare Wertzeile das Symbol einer ANDEREN Groesse traegt / Then Exit != 0
+    und die Meldung nennt die Zeile."""
+    roh = preset(ZEHN)
+    msgs = nachrichten(roh)
+    falsch = msgs[1].replace("🌡️ Temp max", "☔ Temp max", 1)
+    assert falsch != msgs[1], "Vorbedingung: Temperatur-Zeile mit Symbol"
+    lauf = _lauf(tmp_path, roh, [msgs[0], falsch] + msgs[2:])
+    assert lauf.code != 0, f"falsches Symbol muss durchfallen:\n{lauf.ausgabe}"
+    assert "Symbol" in lauf.ausgabe and "Temp max" in lauf.ausgabe, lauf.ausgabe
+
+
+def test_ac14_fehlendes_symbol_im_aufklappbaren_block_faellt_durch(tmp_path):
+    """AC-3/AC-14 (#3710): Given eine aufklappbare Wertzeile OHNE Symbol / Then Exit != 0."""
+    roh = preset(ZEHN)
+    msgs = nachrichten(roh)
+    block = msgs[1][msgs[1].index("<blockquote expandable>"):]
+    assert "💧 Luftfeuchte" in block, "Vorbedingung: Luftfeuchte steht aufklappbar mit Symbol"
+    ohne = msgs[1].replace("💧 Luftfeuchte", "Luftfeuchte", 1)
+    lauf = _lauf(tmp_path, roh, [msgs[0], ohne] + msgs[2:])
+    assert lauf.code != 0, f"fehlendes Symbol muss durchfallen:\n{lauf.ausgabe}"
+    assert "Luftfeuchte" in lauf.ausgabe, lauf.ausgabe

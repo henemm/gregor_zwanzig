@@ -241,48 +241,48 @@ Locations: Tirol (29 Oct 2026)
 3 locations: Innsbruck, Stubai, Zillertal
 
 <b>📍 Innsbruck</b>
-Temp max 14°C
-Temp min 4°C
-Wind 12 km/h
-Rain 0.6 mm
-Rain probability 20%
-Thunderstorm –
-Sun 4.0 h
+🌡️ Temp max 14°C
+🌡️ Temp min 4°C
+💨 Wind 12 km/h
+🌧️ Rain 0.6 mm
+☔ Rain probability 20%
+⚡ Thunderstorm –
+☀️ Sun 4.0 h
 <blockquote expandable>More values
-Clouds 40%
-UV max 2
-Visibility min 9.0 km
-Gusts 25 km/h
+☁️ Clouds 40%
+🕶️ UV max 2
+👁️ Visibility min 9.0 km
+🌬️ Gusts 25 km/h
 no value: Snow depth, Fresh snow, Freezing level, Wind direction, Feels-like min, Feels-like max, Low clouds, Mid clouds, High clouds, Humidity Ø, Dew point Ø, Pressure Ø, Precipitation type, Snow line</blockquote>
 
 <b>📍 Stubai</b>
-Temp max 14°C
-Temp min 4°C
-Wind 12 km/h
-Rain 0.6 mm
-Rain probability 20%
-Thunderstorm –
-Sun 4.0 h
+🌡️ Temp max 14°C
+🌡️ Temp min 4°C
+💨 Wind 12 km/h
+🌧️ Rain 0.6 mm
+☔ Rain probability 20%
+⚡ Thunderstorm –
+☀️ Sun 4.0 h
 <blockquote expandable>More values
-Clouds 40%
-UV max 2
-Visibility min 9.0 km
-Gusts 25 km/h
+☁️ Clouds 40%
+🕶️ UV max 2
+👁️ Visibility min 9.0 km
+🌬️ Gusts 25 km/h
 no value: Snow depth, Fresh snow, Freezing level, Wind direction, Feels-like min, Feels-like max, Low clouds, Mid clouds, High clouds, Humidity Ø, Dew point Ø, Pressure Ø, Precipitation type, Snow line</blockquote>
 
 <b>📍 Zillertal</b>
-Temp max 14°C
-Temp min 4°C
-Wind 12 km/h
-Rain 0.6 mm
-Rain probability 20%
-Thunderstorm –
-Sun 4.0 h
+🌡️ Temp max 14°C
+🌡️ Temp min 4°C
+💨 Wind 12 km/h
+🌧️ Rain 0.6 mm
+☔ Rain probability 20%
+⚡ Thunderstorm –
+☀️ Sun 4.0 h
 <blockquote expandable>More values
-Clouds 40%
-UV max 2
-Visibility min 9.0 km
-Gusts 25 km/h
+☁️ Clouds 40%
+🕶️ UV max 2
+👁️ Visibility min 9.0 km
+🌬️ Gusts 25 km/h
 no value: Snow depth, Fresh snow, Freezing level, Wind direction, Feels-like min, Feels-like max, Low clouds, Mid clouds, High clouds, Humidity Ø, Dew point Ø, Pressure Ø, Precipitation type, Snow line</blockquote>
 ----- vorschau.sms -----
 O1 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O2 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O3 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:?
