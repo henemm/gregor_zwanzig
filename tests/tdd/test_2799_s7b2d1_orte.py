@@ -509,6 +509,27 @@ def test_rueckfall_aggregat_uebersicht_relativ_sms_ohne_fz_wert(monkeypatch):
     assert not re.search(r"(?<!\S)FZ[+\-]?\d", sms), f"kein FZ-Wert ohne Stundenwert: {sms!r}"
 
 
+def test_rueckfall_aggregat_kein_wert_bleibt_ohne_wert(monkeypatch):
+    """Alle SL-Stundenwerte <= 0 (ADR-0127: "kein Wert"), Aggregat -50: der
+    Rueckfall bildet daraus keinen relativen Text, sondern dieselbe Zelle wie
+    bei fehlendem Wert, ohne Stufe und ohne Ampelpunkt."""
+    from output.metric_format import NO_VALUE
+    from output.renderers.comparison import _bezug_zelle
+
+    _aktiviert(monkeypatch)
+    ort = _ort("Grat", 2400, sl={h: 0 for h in range(8, 17)} | {13: -50})
+    result = _ergebnis(ort)
+
+    assert _bezug_zelle(ort, "snowfall_limit", _ampel_ort(2400), "de") == (None, None)
+    assert _klartext_zelle(_klartext(result), "Grat", "de", "snowfall_limit") == NO_VALUE
+    tg = _telegram(result)
+    sl = [(p, z) for p, z in _telegram_wertzeilen(tg, "Grat") if z.startswith("Schneefallgrenze")]
+    assert not sl, f"keine Schneefallgrenze-Wertzeile ohne Wert: {sl!r}"
+    assert "unter Ortshöhe (-" not in tg and f"({MINUS}50 m)" not in tg, tg
+    zeile = _kompakt_zeile(_kompakt(result), "Grat")
+    assert re.search(r"(?<!\S)SL -(?:\s|$)", zeile), f"SL wie ohne Wert ('-'): {zeile!r}"
+
+
 # ---------------------------------------------------------------------------
 # AC-10: Kanal-Paritaet -- gleiche Stufe trotz mildem Tagesmittel
 # ---------------------------------------------------------------------------

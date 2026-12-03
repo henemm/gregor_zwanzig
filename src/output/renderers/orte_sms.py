@@ -153,6 +153,10 @@ def _stundenreihen(punkte: list) -> dict:
     reihen.update({ziel: _je_stunde([(h, getattr(p, feld, None)) for h, p in punkte],
                                     nur_positiv=False, tiefst=True)
                    for _sym, feld, ziel in _PROBEN_TIEFST})
+    # Issue #2799 S7b2d1: eigene Zeile, nicht ``_PROBEN_TIEFST`` (Werte <= 0
+    # heissen "kein Wert", ``?``-Logik bleibt); liest nur ``builder._sl_bezug``.
+    reihen["snowfall_limit_hourly"] = _je_stunde(
+        [(h, p.snowfall_limit_m) for h, p in punkte], nur_positiv=True, tiefst=True)
     reihen["thunder_hourly"] = _je_stunde(
         [(h, float(thunder_label_value(p.thunder_level))) for h, p in punkte
          if p.thunder_level is not None], nur_positiv=True, tiefst=False)
