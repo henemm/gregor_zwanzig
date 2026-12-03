@@ -1,0 +1,52 @@
+{
+  "verified_commit": "b6d979b80a813d68a60ea86147f5ffe3dd02b58b",
+  "findings": [
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "staging deviation-alert trip (de)",
+      "evidence": "staging_mail_pruefen.py --typ deviation: echt zugestellte Abweichungs-Alarm-Mail (Trip) mit neuem Ampelwort, deviation_alert_mail_validator Exit 0",
+      "workflow": "fix-3631-ampel-satz-richtung"
+    },
+    {
+      "ac": "AC-9",
+      "status": "PASS",
+      "url": "staging deviation-alert vergleich (de)",
+      "evidence": "Orts-Vergleich-Alarm echt zugestellt, Validator Exit 0",
+      "workflow": "fix-3631-ampel-satz-richtung"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "staging deviation-alert trip+vergleich (en)",
+      "evidence": "staging_mail_pruefen.py --typ deviation --lang en: beide Pfade Validator Exit 0",
+      "workflow": "fix-3631-ampel-satz-richtung"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "staging telegram live",
+      "evidence": "staging_telegram_live.py auf b6d979b: 10 passed, 0 skipped, Nachweis e2e_telegram_live geschrieben",
+      "workflow": "fix-3631-ampel-satz-richtung"
+    }
+  ],
+  "verified_at": "2026-12-03T14:06:30.025570+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Abweichungs-Alarm DE/EN (Trip+Vergleich) auf Staging echt zugestellt, Validator Exit 0; Telegram-Live 10/10",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "fix-3631-ampel-satz-richtung": {
+      "verdict": "VERIFIED: Abweichungs-Alarm DE/EN (Trip+Vergleich) auf Staging echt zugestellt, Validator Exit 0; Telegram-Live 10/10",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-03T14:06:30.025570+00:00"
+    }
+  }
+}
