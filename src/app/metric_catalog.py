@@ -825,6 +825,10 @@ SMS_FORMAT_MODE_METRIC_IDS: frozenset = frozenset({
     "cloud_total", "cloud_low", "cloud_mid", "cloud_high",
 })
 
+# Issue #2799 S7b2b (Entscheid 4): Groessen, bei denen ein Wert <= 0 "kein
+# Wert" ist (Schneefallgrenze 0 = kein Schneefall); Leser ``metric_format.messwerte``.
+NULL_KEIN_WERT: frozenset = frozenset({"snowfall_limit"})
+
 SMS_NULLFORM_METRIC_IDS: tuple[str, ...] = (
     "humidity",
     "dewpoint",

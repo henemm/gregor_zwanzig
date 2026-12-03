@@ -203,4 +203,16 @@ def test_ac10_rueckfall_ohne_bezug_faerbt_nullgradgrenze_nicht(monkeypatch):
     assert stufen == {"ungetoent"}, (
         "0°Line 2300 m ueber den Rueckfall ohne Bezug muss ungefaerbt bleiben "
         f"(roh gelesen waere Skitouren rot): {_spalte(mit_patch, FZ_SPALTE)}")
-    assert mit_patch == ohne_patch, "Rueckfall-Mail muss mit und ohne Aktivierung byte-gleich sein"
+    # Byte-Gleichheit im gepatchten Fall abgeloest durch S7b2b Known Limitations
+    # (#2799): ohne Bezug traegt die Pille den Hinweis (neutral), der Rest der
+    # Mail bleibt byte-gleich.
+    from tests.tdd.test_2799_s7a2_ampel_aktivierung import PILLE_STUFE, _pillen
+
+    hinweis = "0°-Linie keine Höhe bekannt, nicht bewertet"
+    original = [t for t in _pillen(ohne_patch) if t.startswith("0°-Linie")]
+    assert len(original) == 1 and original[0] != hinweis, f"Vorbedingung: {_pillen(ohne_patch)}"
+    pillen = _pillen(mit_patch)
+    assert PILLE_STUFE.get(pillen.get(hinweis)) == "neutral", f"Hinweis-Pille neutral: {pillen}"
+    assert mit_patch.count(hinweis) == 1 and original[0] not in mit_patch, pillen
+    assert mit_patch.replace(hinweis, original[0]) == ohne_patch, (
+        "Rueckfall-Mail muss ausser der Hinweis-Pille byte-gleich sein")

@@ -1796,6 +1796,29 @@ def _pille_nacht(
             _pille_ampelton("temperature_night", [wert], ampel=ampel))
 
 
+def _pille_bezug(
+    metric_id: str, vals_ts: list, *, tz: "ZoneInfo", lang: Lang, ampel: dict,
+) -> Optional[tuple[str, str]]:
+    """Issue #2799 S7b2b: „0°-Linie +250 m über höchster Stelle (2650 m) · 10:00".
+
+    Wert und Stunde = schaerfster Wert (``ampel_schaerfe``); Anzeige gegen den
+    auf ganze Meter gerundeten Bezug (F001), Ton aus den ungerundeten Grenzen.
+    Ohne Marker ``bezug_m``: Hinweis „keine Höhe bekannt", neutral."""
+    from app.ampel import ampel_schaerfe, schlimmster_index
+    if not vals_ts:
+        return None
+    key = f"mail.pille.{metric_id}"
+    if "bezug_m" not in ampel:
+        return (t(f"{key}_hinweis", lang, hinweis=fmt_bezug_hinweis(lang)),
+                _PILL_NEUTRAL_TONE)
+    werte = [v for v, _ in vals_ts]
+    wert, ts = vals_ts[schlimmster_index(
+        werte, lambda v: ampel_schaerfe(ampel, metric_id, v))]
+    bezug = fmt_bezug_wert(wert, round(ampel["bezug_m"]), "etappe", lang)
+    text = t(f"{key}_bezug", lang, bezug=bezug, zeit=f"{local_hour(ts, tz):02d}:00")
+    return (text, _pille_ampelton(metric_id, werte, ampel=ampel))
+
+
 # Issue #2799 S7a3b: Pillen, deren Wert aus dem Nachtfenster stammt (brauchen
 # ``segments``/``night_weather``/``report_type`` statt Tagesfenster-Punkten).
 _NACHTFENSTER_PILLEN = {"temperature_night": _pille_nacht}
@@ -1823,8 +1846,8 @@ def _pill_for_metric(
     """
     del sms_mention_thresholds  # E1: gespeicherte sms_threshold wirkt nicht mehr
     # Issue #1214 Scheibe 6: kanonische Ordnungsquelle statt lokalem Dict.
-    from app.ampel import schwellen_aus_ampel
-    from output.metric_format import thunder_ordinal
+    from app.ampel import AMPEL_RELATIV, faerbt_an, schwellen_aus_ampel
+    from output.metric_format import messwerte, thunder_ordinal
 
     # ---- Klasse 2 — Bereichs-/Kontext-Metriken (mit Uhrzeit, neutral) ----
     # Issue #1357: Temperatur ("8–11°C · Max 15:00") und gefuehlte Temperatur
@@ -1879,6 +1902,12 @@ def _pill_for_metric(
         return (_range_pill(t("mail.pille.tiefe_wolken", lang), "%",
                             int(min(vals)), int(max(vals))),
                 _pille_ampelton("cloud_low", vals, ampel=ampel))
+
+    if metric_id in AMPEL_RELATIV and faerbt_an("pille", metric_id):
+        # Issue #2799 S7b2b: bewertet relativ zur hoechsten Stelle (E2); ohne
+        # Bewertung bleibt die 0°-Linie Bereichs-Pille, die Schneefallgrenze fehlt.
+        return _pille_bezug(metric_id, messwerte(metric_id, all_dps),
+                            tz=tz, lang=lang, ampel=ampel)
 
     if metric_id == "freezing_level":
         # AC-9: "0°-Linie 2.310–2.550 m · Max 15:00" — Tausenderpunkt
