@@ -148,7 +148,7 @@ def test_renderer_conform_overview_produces_no_findings(validator):
     laufen / THEN meldet der Pruefer nichts. Heute gruen (nur 5 Zeilen
     geprueft) und nach der Erweiterung auf 24 Zeilen ebenso -- genau das ist
     der Nachweis, dass die neuen Format-Regex zu der Ausgabe passen, die der
-    Renderer wirklich erzeugt (z. B. "180 °" mit Leerzeichen, "21°C" ohne)."""
+    Renderer wirklich erzeugt (z. B. "180°" und "21°C" ohne Leerzeichen, #3707)."""
     body = _overview_mail()
 
     assert validator.validate_plausibility(body) == []
@@ -182,7 +182,7 @@ def test_ac3_every_numeric_row_is_actually_checked(validator, label):
 
 
 def test_ac3_out_of_range_value_is_reported_per_location(validator):
-    """AC-3 (benanntes Beispiel der Spec): GIVEN "Windrichtung" zeigt 450 °,
+    """AC-3 (benanntes Beispiel der Spec): GIVEN "Windrichtung" zeigt 450°,
     also ausserhalb 0-360, in korrektem Format / WHEN der
     Plausibilitaets-Check laeuft / THEN meldet der Pruefer den Wert je Ort --
     und der Format-Check bleibt still, weil nur der Wert unplausibel ist, nicht
@@ -198,7 +198,7 @@ def test_ac3_out_of_range_value_is_reported_per_location(validator):
         f"Der Befund muss Zeile und Wert benennen: {findings}"
     )
     assert validator.validate_format(body) == [], (
-        "'450 °' ist korrekt formatiert -- ein Format-Befund waere falsch"
+        "'450°' ist korrekt formatiert -- ein Format-Befund waere falsch"
     )
 
 
@@ -339,7 +339,7 @@ _OUT_OF_RANGE_VALUES: dict[str, str] = {
     # Issue #1585: "Gewitterenergie (CAPE)" entfallen -- die Zeile wird nicht
     # mehr gerendert, also gibt es dafuer auch keinen Plausibilitaetsbereich.
     "Nullgradgrenze": "6500 m",             # Bereich 0..6000
-    "Windrichtung": "400 °",                # Bereich 0..360
+    "Windrichtung": "400°",                 # Bereich 0..360
     "Gefühlte Temperatur Minimum": "65°C",  # Bereich -50..50
     "Gefühlte Temperatur Maximum": "70°C",  # Bereich -50..55
     "Tiefe Wolken": "150%",                 # Bereich 0..100

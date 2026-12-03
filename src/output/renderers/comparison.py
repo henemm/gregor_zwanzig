@@ -74,7 +74,7 @@ import services.alert_urgency as alert_urgency
 # dem gemeinsamen Filter `select_cv2_rows` (compare_html.py), derselben
 # Quelle wie im HTML-Teil. Wert-Quelle bleibt `_metric_value` (HTML-Paritaet,
 # #1285); die Zellformate kommen aus dem zentralen Format-Katalog wie im
-# HTML-Teil (`213 °`, `4.0 h`, `40%`; Issue #3431, ADR-0095, #1481).
+# HTML-Teil (`213°`, `4.0 h`, `40%`; Issue #3431, #3707, ADR-0095, #1481).
 _PLAIN_FMT: dict[str, object] = {
     "temp_max": lambda v: format_value("temperature", v, style="plain"),
     "wind_max": lambda v: format_value("wind", v, style="plain"),

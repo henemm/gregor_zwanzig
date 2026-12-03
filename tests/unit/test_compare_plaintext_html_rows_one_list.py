@@ -171,7 +171,7 @@ _FORMAT_SNAPSHOT = {
     "temp_min": (-4.5, "-4°C"),
     "gust_max": (41.2, "41 km/h"),
     "freezing_level": (2850.4, "2850 m"),
-    "wind_direction_avg": (213, "213 °"),
+    "wind_direction_avg": (213, "213°"),
     "wind_chill_min": (-8.4, "-8°C"),
     "wind_chill_max": (3.6, "4°C"),
     "cloud_low_avg": (40, "40%"),

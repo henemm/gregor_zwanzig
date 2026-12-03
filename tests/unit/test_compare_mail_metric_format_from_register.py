@@ -292,7 +292,7 @@ _AC7_CASES: tuple[tuple[str, str, object, str], ...] = (
     ("temp_min", "temp_min", -3, "-3°C"),
     ("gust_max", "gust_max", 55, "55 km/h"),
     ("freezing_level", "freezing_level_m", 3200, "3200 m"),
-    ("wind_direction_avg", "wind_direction_avg", 180, "180 °"),
+    ("wind_direction_avg", "wind_direction_avg", 180, "180°"),
     ("wind_chill_min", "wind_chill_min", -5, "-5°C"),
     ("wind_chill_max", "wind_chill_max", 19, "19°C"),
     ("cloud_low_avg", "cloud_low_avg", 40, "40%"),

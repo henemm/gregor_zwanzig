@@ -37,7 +37,7 @@ from output.renderers.email.thunder_branch import (
     thunder_column_index,
 )
 from output.renderers.email.design_tokens import FONT_DATA, tone_css
-from output.metric_format import NO_VALUE
+from output.metric_format import NO_VALUE, round_text
 from utils.geo import degrees_to_compass
 
 
@@ -249,8 +249,9 @@ def render_outlook_table(
         thunder_level = (stage.get("thunder", "NONE") or "NONE").upper()
         gew_str = thunder_cell_html(tokens, stage, lang=lang)
 
-        n_str = f"{temp_min:.0f}°" if temp_min is not None else NO_VALUE
-        d_str = f"{temp_max:.0f}°" if temp_max is not None else NO_VALUE
+        # Issue #3707: gerundete Null ohne Vorzeichen ("0°" statt "-0°").
+        n_str = f"{round_text(temp_min)}°" if temp_min is not None else NO_VALUE
+        d_str = f"{round_text(temp_max)}°" if temp_max is not None else NO_VALUE
         r_str = f"{precip_mm:.1f}" if precip_mm is not None else NO_VALUE
         pr_str = _pr_text(stage)
         wind_str = f"{wind_kmh:.0f}" if wind_kmh is not None else NO_VALUE
