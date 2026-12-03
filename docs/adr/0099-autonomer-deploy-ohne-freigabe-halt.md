@@ -1,6 +1,6 @@
 # ADR-0099: Autonomer Deploy ohne Freigabe-Halt — freigabepflichtig ist allein die Spec
 
-- **Status:** Akzeptiert (rückwirkend dokumentiert 2026-10-21 — PO-Vorgabe 2026-08-03, in CLAUDE.md verankert mit Commit `22e219d88`, 2026-08-05)
+- **Status:** Teilweise abgelöst durch [ADR-0135](0135-auto-modus-spec-freigabe-bei-gruener-ampel.md) (Punkt 1: im Auto-Modus gibt die grüne Briefing-Ampel die Spec frei; PO 2026-11-24, Issue #3314) — sonst Akzeptiert (rückwirkend dokumentiert 2026-10-21 — PO-Vorgabe 2026-08-03, in CLAUDE.md verankert mit Commit `22e219d88`, 2026-08-05)
 - **Datum:** 2026-10-21
 - **Bezug:** CLAUDE.md §„Workflow" (Tabellenzeile `/70-deploy`, Absatz „Freigabepflichtig ist allein die Spec"), Issue #1511, Commits `22e219d88` (Widerspruch aufgelöst) und `c79980add` (`/70-deploy` angeglichen), `.claude/commands/70-deploy.md`; ADR-0085 (CI-Deploy nur mit Nachweis), ADR-0098 (Liefer-Workflow)
 
@@ -14,7 +14,8 @@ beide unverbindlich (Commit-Text `22e219d88`). Zusätzlich überdeckte eine glob
 
 ## Entscheidung
 
-1. **Die einzige PO-Freigabe ist die Spec** (ACs auf Deutsch, `/30-write-spec`).
+1. **Die einzige PO-Freigabe ist die Spec** (ACs auf Deutsch, `/30-write-spec`; im Auto-Modus bei
+   grüner Briefing-Ampel automatisch, siehe ADR-0135).
 2. **Deploy läuft autonom am Stück:** nach dem Merge Staging-Poll → `/e2e-verify` →
    `deploy-gregor-prod.sh` → `prod_selftest.py` → Issue-Close.
 3. **Ein selbst formulierter „Tech-Lead-Brief" mit Bitte um 'go'** ist dieselbe verbotene
