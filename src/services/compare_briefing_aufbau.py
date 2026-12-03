@@ -94,6 +94,7 @@ def compare_wetter_laden(preset: dict, locations: list, zieltag: date, user_id: 
         "vortag": compare_vortag_laden(preset, result, zieltag, user_id) if opts.show_yesterday_comparison else {},
         "name": preset.get("name", preset.get("id", "")),
         "target_date": zieltag,
+        "report_type": report_type,  # Issue #3342: Slot fuer die Telegram-Vortag-Zeile
     }
 
 
@@ -265,6 +266,7 @@ def compare_kanaltexte_rendern(kontext: dict, *, lang: Lang = "de") -> tuple[str
         outlook_metric_formats=opts.outlook_metric_formats,
         preset=preset,
         vortag=kontext.get("vortag") or {},  # Issue #3342
+        report_type=kontext.get("report_type") or "evening",  # Issue #3342
     )
     return sms, telegram
 

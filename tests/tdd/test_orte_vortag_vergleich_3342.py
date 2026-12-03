@@ -75,7 +75,7 @@ def _vortag_schreiben(uid, preset_id, loc_ids=None, *, temp=-6.0, wind=-25.0, ta
         store.save_vortag(preset_id, loc_id, tag, s)
 
 
-def _senden(monkeypatch, roh, *, uid=None, language=None, vorher=None, on_demand=False):
+def _senden(monkeypatch, roh, *, uid=None, language=None, vorher=None, on_demand=False, report_type=None):
     from freezegun import freeze_time
 
     from app.config import Settings
@@ -98,6 +98,7 @@ def _senden(monkeypatch, roh, *, uid=None, language=None, vorher=None, on_demand
             all_locations_cache=load_all_locations(user_id=uid),
             target_date=ZIELTAG, tage_ab_ortstag=0, on_demand=on_demand,
             telegram_sink=telegram.append, sms_sink=lambda t, *a, **k: sms.append(t),
+            report_type=report_type,
         )
     mail = mit.sendungen("email")[0]
     return uid, mail, telegram, sms
@@ -467,3 +468,78 @@ def test_compare_vortag_laden_fail_soft_je_ort(caplog):
     assert any("loc-kaputt" in r.getMessage() for r in caplog.records)
     assert compare_vortag_laden({"id": "abo"}, SimpleNamespace(locations=[]), ZIELTAG, uid) == {}
     assert compare_vortag_laden({"id": "abo"}, SimpleNamespace(), ZIELTAG, uid) == {}
+
+
+# ---------------------------------------------------------------------------
+# Adversary-Befunde F002-F004 (Gegenproben der Mutationen)
+# ---------------------------------------------------------------------------
+
+
+def test_ac9_aufraeumgrenze_sieben_tage_bleibt_acht_weg():
+    """F002 (AC-9 "aelter als sieben Tage"): Stand von Zieltag-7 bleibt,
+    Zieltag-8 wird beim naechsten Schreiben geloescht."""
+    from services.compare_weather_snapshot import CompareWeatherSnapshotService
+    from tests.tdd._einstellung_auslieferung_fixtures import frisches_profil
+
+    uid = frisches_profil()
+    summ = _heute("loc-kronplatz")
+    store = CompareWeatherSnapshotService(user_id=uid)
+    sieben, acht = ZIELTAG - timedelta(days=7), ZIELTAG - timedelta(days=8)
+    store.save_vortag("abo", "loc-kronplatz", acht, summ)
+    store.save_vortag("abo", "loc-kronplatz", sieben, summ)
+    store.save_vortag("abo", "loc-kronplatz", ZIELTAG, summ)  # schreibt + raeumt
+    assert _dateien(uid, "abo") == [
+        f"abo__loc-kronplatz__vortag_{sieben}.json", f"abo__loc-kronplatz__vortag_{ZIELTAG}.json"]
+
+
+def _vortag_temp_min(u):
+    """Gestern nur bei Temp min deutlich anders (heute nachts 8 Grad kaelter)."""
+    from services.compare_weather_snapshot import CompareWeatherSnapshotService
+
+    store = CompareWeatherSnapshotService(user_id=u)
+    for lid in ORTE:
+        h = _heute(lid)
+        store.save_vortag("orte-vortag", lid, GESTERN, dataclasses.replace(h, temp_min_c=h.temp_min_c + 8))
+
+
+@pytest.mark.parametrize("slot, temp_min_sichtbar", [("morning", False), ("evening", True)])
+def test_f003_telegram_vortag_zeile_folgt_slot(monkeypatch, slot, temp_min_sichtbar):
+    """F003: wie beim Trip (#1319) entfaellt morgens das "Temp min"-Delta in der
+    Telegram-Vortag-Zeile; abends erscheint es."""
+    _, _, tg, _ = _senden(monkeypatch, _preset(telegram=True), vorher=_vortag_temp_min,
+                          report_type=slot)
+    assert tg, "Telegram muss zugestellt sein"
+    assert ("Temp min" in tg[0]) is temp_min_sichtbar, tg[0]
+
+
+@pytest.mark.parametrize("wert, soll", [
+    (True, True), ("true", False), (1, False), (None, False), ("fehlt", False), (False, False)])
+def test_f004_editor_adapter_schalter_nur_true(wert, soll):
+    """F004 (AC-13): die Editor-Ansicht meldet den Vortag-Schalter nur bei echtem
+    ``true`` als an -- "true", 1, None und fehlendes Feld sind aus."""
+    from services.placements_view_service import build_placements_preview
+    from tests.tdd._einstellung_auslieferung_fixtures import frisches_profil
+
+    dc = {} if wert == "fehlt" else {"show_yesterday_comparison": wert}
+    antwort = build_placements_preview(
+        "vergleich", {"name": "x", "location_ids": [], "display_config": dc}, frisches_profil())
+    assert antwort["blocks"]["show_yesterday_comparison"] is soll
+
+
+def test_f004_abgeschaltete_tabellenzeile_nicht_im_vortag_satz(monkeypatch):
+    """F004 (AC-3): eine Zeile der Tabelle "Was steht wo", deren E-Mail-Stelle
+    aus ist, gehoert nicht zu den Vortag-Metriken -- weder in der Auswahl noch
+    im Satz der zugestellten Mail."""
+    from services.report_config_resolver import resolve_compare_render_options
+
+    roh = _preset()
+    roh["display_config"]["placements"] = {"version": 1, "rows": [
+        {"metric_id": "temperature", "places": {"email": True}},
+        {"metric_id": "wind", "places": {"email": False, "telegram": True}},
+    ]}
+    opts = resolve_compare_render_options(roh)
+    assert "temperature" in opts.email_metric_ids and "wind" not in opts.email_metric_ids
+    _, mail, _, _ = _senden(monkeypatch, roh, uid="u-3342-f004",
+                            vorher=lambda u: _vortag_schreiben(u, "orte-vortag"))
+    zeilen = [z for z in _block(mail["plain_text_body"]).splitlines() if "wärmer" in z]
+    assert zeilen and not any("windiger" in z for z in zeilen), zeilen

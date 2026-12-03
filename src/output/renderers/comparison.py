@@ -777,11 +777,13 @@ def render_compare_telegram(
     outlook_metric_formats: dict[str, bool] | None = None,
     preset: dict | None = None,
     vortag: dict | None = None,
+    report_type: str = "evening",
 ) -> str:
     """Rendert einen Orts-Vergleich als Telegram-Nachricht (Issue #1270).
 
     ``vortag`` (Issue #3342): ``{ort_id: DayComparison}``; je Ortsblock eine
-    Zeile "Ggue. Vortag: ..." (leer/fehlend = keine Zeile).
+    Zeile "Ggue. Vortag: ..." (leer/fehlend = keine Zeile). ``report_type``
+    = Slot des Briefings (morgens ohne "Temp min"-Delta wie beim Trip).
 
     ``outlook_*``/``preset`` (Issue #3047 B-K7): 3-Tages-Ausblick je Ort mit
     denselben Optionen wie ``render_compare_email`` (Ampel aus ``preset``);
@@ -854,6 +856,7 @@ def render_compare_telegram(
              else ampel_mit_bezug(ampel, bezug_fuer(loc_result.location))),
             zaehle_fehlende=enabled_metrics is not None,
             vortag=(vortag or {}).get(loc_result.location.id),
+            report_type=report_type,
         )
         for loc_result in locations
     ]
@@ -880,7 +883,7 @@ def render_compare_telegram(
 def _telegram_location_block(
     loc_result, dedup_ids: list[str], lang: Lang, metric_formats: dict[str, bool] | None,
     unresolved_count: int, outlook: tuple, *, zaehle_fehlende: bool = True,
-    vortag=None,
+    vortag=None, report_type: str = "evening",
 ) -> list[str]:
     """Ein Ortsblock des Orts-Vergleichs-Telegrams (Name, Warnung, Werte,
     Ausblick). ``outlook`` = ``(enabled, metrics, formats, ampel)``.
@@ -932,7 +935,7 @@ def _telegram_location_block(
         # Issue #3342: dieselbe Zeile wie beim Trip (#752), je Ort.
         from output.renderers.narrow import _tg_vortag_line
 
-        vortag_zeile = _tg_vortag_line(vortag, "evening", lang=lang)
+        vortag_zeile = _tg_vortag_line(vortag, report_type, lang=lang)
         if vortag_zeile:
             block.append("   " + vortag_zeile)
     block.extend(_telegram_outlook_lines(loc_result, outlook, lang))

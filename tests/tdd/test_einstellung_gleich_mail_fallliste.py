@@ -455,6 +455,30 @@ def pruefe_kanal_abdeckung(dateien: dict[str, dict]) -> list[str]:
     ]
 
 
+#: (g) Issue #3342 (AC-18): Zusatzblock "Vergleich mit gestern" der Orte je
+#: Mail-Format mit Schalter aus UND an (Trip: ``trip-ac9--vortag--*``).
+ZUSATZBLOCK_SOLL: dict[tuple[str, str], tuple[tuple[str, ...], tuple[str, ...]]] = {
+    ("orte", "vortag"): (("html", "klartext"), ("aus", "an")),
+}
+
+
+def pruefe_zusatzblock(dateien: dict[str, dict]) -> list[str]:
+    """Je Kontext x Zusatzblock x Format x Schalter mindestens ein gruener Fall
+    mit ``pruefung="zusatzblock"``, ``zusatzblock`` und ``schalter``."""
+    gesehen = {
+        (f.get("kontext"), f.get("zusatzblock"), fmt, f.get("schalter"))
+        for _, f in _alle_faelle(dateien)
+        if f.get("status") == "gruen" and f.get("pruefung") == "zusatzblock"
+        for fmt in _formate(f)
+    }
+    return [
+        f"kein gruener Fall fuer kontext={k}, zusatzblock={block}, format={fmt}, schalter={s}"
+        for (k, block), (formate, schalter) in ZUSATZBLOCK_SOLL.items()
+        for fmt, s in itertools.product(formate, schalter)
+        if (k, block, fmt, s) not in gesehen
+    ]
+
+
 def zaehle_status(dateien: dict[str, dict]) -> dict[str, int]:
     zaehler = Counter(f.get("status") for _, f in _alle_faelle(dateien))
     return {s: zaehler.get(s, 0) for s in ("gruen", "ausnahme", "offen_feature", "rot_erwartet")}
@@ -499,6 +523,12 @@ def test_kanal_abdeckung_runde7(echte_falllisten):
     """(f) AC-22: Telegram/SMS/Premium-SMS je Kontext mit Auswahl-, Reihenfolge-
     und Roh/Einfach-Fall."""
     _melde(pruefe_kanal_abdeckung(_geladen(echte_falllisten)), "Kanal-Abdeckung Runde 7 unvollstaendig")
+
+
+def test_zusatzblock_vortag_orte(echte_falllisten):
+    """(g) #3342 AC-18: die Orte-Fallliste traegt die Dimension "Vortag"
+    (HTML und Klartext, Schalter aus und an)."""
+    _melde(pruefe_zusatzblock(_geladen(echte_falllisten)), "Zusatzblock-Dimension unvollstaendig")
 
 
 def test_testverweise_auffindbar(echte_falllisten):
@@ -950,6 +980,30 @@ def test_selbsttest_kanal_abdeckung_runde7(tmp_path):
         "kein gruener Fall fuer kontext=orte, kanal=premium_sms, aspekt=auswahl",
         "kein gruener Fall fuer kontext=orte, kanal=premium_sms, aspekt=reihenfolge",
         "kein gruener Fall fuer kontext=orte, kanal=premium_sms, aspekt=darstellung",
+    ], fehler
+
+
+def test_selbsttest_zusatzblock_vortag_orte(tmp_path):
+    """(g) #3342: vollstaendig = kein Fehler (auch ``html+klartext`` zaehlt je
+    Teil); ein fehlender Schalterstand oder ein nicht gruener Fall wird benannt."""
+    daten = _syn_daten()
+    orte = daten["fallliste_orte.json"]["faelle"]
+    orte.extend([
+        _syn_fall("vt-aus", "orte_vergleichstabelle", "html+klartext", "zusatzblock",
+                  zusatzblock="vortag", schalter="aus"),
+        _syn_fall("vt-an-h", "orte_vergleichstabelle", "html", "zusatzblock",
+                  zusatzblock="vortag", schalter="an"),
+        _syn_fall("vt-an-k", "orte_vergleichstabelle", "klartext", "zusatzblock",
+                  zusatzblock="vortag", schalter="an"),
+    ])
+    assert pruefe_zusatzblock(lade_falllisten(_schreibe(tmp_path, daten))) == []
+
+    orte[:] = [f for f in orte if f["id"] != "vt-an-k"]
+    orte[-1]["status"], orte[-1]["verweis"] = "offen_feature", "#3342"  # vt-an-h
+    fehler = pruefe_zusatzblock(lade_falllisten(_schreibe(tmp_path, daten)))
+    assert fehler == [
+        "kein gruener Fall fuer kontext=orte, zusatzblock=vortag, format=html, schalter=an",
+        "kein gruener Fall fuer kontext=orte, zusatzblock=vortag, format=klartext, schalter=an",
     ], fehler
 
 

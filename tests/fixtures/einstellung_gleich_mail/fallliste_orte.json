@@ -5166,6 +5166,58 @@
       "status": "gruen",
       "seite": "frontend",
       "verweis": "#3020 R1: Reiter Wetter -> Karte „Was steht wo“ -> PUT (placements); Baustein wasStehtWoStand.ts mitGrundauswahl"
+    },
+    {
+      "id": "O-3342-VORTAG-AUS-H",
+      "liste": "orte_vergleichstabelle",
+      "kontext": "orte",
+      "format": "html",
+      "pruefung": "zusatzblock",
+      "zusatzblock": "vortag",
+      "schalter": "aus",
+      "test": "tests/tdd/test_orte_vortag_vergleich_3342.py::test_ac1_bestand_ohne_feld_unveraendert_auch_mit_vortag_dateien",
+      "ac": "AC-1",
+      "befund": "",
+      "status": "gruen"
+    },
+    {
+      "id": "O-3342-VORTAG-AUS-K",
+      "liste": "orte_vergleichstabelle",
+      "kontext": "orte",
+      "format": "klartext",
+      "pruefung": "zusatzblock",
+      "zusatzblock": "vortag",
+      "schalter": "aus",
+      "test": "tests/tdd/test_orte_vortag_vergleich_3342.py::test_ac1_bestand_ohne_feld_unveraendert_auch_mit_vortag_dateien",
+      "ac": "AC-1",
+      "befund": "",
+      "status": "gruen"
+    },
+    {
+      "id": "O-3342-VORTAG-AN-H",
+      "liste": "orte_vergleichstabelle",
+      "kontext": "orte",
+      "format": "html",
+      "pruefung": "zusatzblock",
+      "zusatzblock": "vortag",
+      "schalter": "an",
+      "test": "tests/tdd/test_orte_vortag_vergleich_3342.py::test_ac2_block_zeile_je_ort_html_und_text",
+      "ac": "AC-2",
+      "befund": "",
+      "status": "gruen"
+    },
+    {
+      "id": "O-3342-VORTAG-AN-K",
+      "liste": "orte_vergleichstabelle",
+      "kontext": "orte",
+      "format": "klartext",
+      "pruefung": "zusatzblock",
+      "zusatzblock": "vortag",
+      "schalter": "an",
+      "test": "tests/tdd/test_orte_vortag_vergleich_3342.py::test_ac2_block_zeile_je_ort_html_und_text",
+      "ac": "AC-2",
+      "befund": "",
+      "status": "gruen"
     }
   ]
 }
