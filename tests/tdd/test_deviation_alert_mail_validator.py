@@ -609,7 +609,7 @@ def test_f001_mail_ohne_ereignis_besteht_nicht(tmp_path):
     assert "kein Ereignis" in out, out
 
 
-_TAGESTIEF_TEXT = ("Tagestief von grün auf orange gestiegen: 5,0 °C → −4,0 °C · Segment 2 · "
+_TAGESTIEF_TEXT = ("Tagestief von grün auf orange verschärft: 5,0 °C → −4,0 °C · Segment 2 · "
                    "stärkste Stunde 09:00: grün → orange\nStunden (vorher → jetzt)\n"
                    "08:00 | 5,0 → -1,0\n09:00 | 5,0 → -4,0\n10:00 | 5,0 → -2,0\n")
 
@@ -673,7 +673,7 @@ def test_f001_text_zeigt_anderes_ereignis_als_html(tmp_path, plain):
 def test_f001_text_zeigt_anderes_farbpaar_bei_gewitter(tmp_path):
     # Gewitter hat keine Grenzprüfung; ohne Farbwörter im Satz fängt nur der Abgleich das Paar.
     mail = _verfaelsche(lade(DE), **_beide(lambda t: t.replace(
-        "Böen von grün auf orange gestiegen", "Gewitter stärker")))
+        "Böen von grün auf orange verschärft", "Gewitter stärker")))
     konfig = _konfig_kopie(tmp_path, KONFIG_A, _gewitter_punkt)
     gut, out_gut, _ = _trip(tmp_path, mail, konfig=konfig)
     assert gut.returncode == 0, out_gut
@@ -995,7 +995,7 @@ def test_f008_uv_index_braucht_alarm_ab_und_grundauswahl(tmp_path, aendern, exit
 def test_f008_sicht_braucht_grundauswahl(tmp_path, aendern, exit_soll):
     # alpen-trekking Sicht unten 100/300/1000: 2,2 und 7,6 rot.
     mail = _verfaelsche(lade(DE), **_beide(lambda t: t.replace(
-        "Niederschlag von gelb auf orange gestiegen", "Sicht von rot auf rot gesunken").replace(
+        "Niederschlag von gelb auf orange verschärft", "Sicht von rot auf rot gesunken").replace(
         "gelb → orange", "rot → rot")))
     lauf, out, _ = _trip(tmp_path, mail, konfig=_konfig_kopie(tmp_path, KONFIG_A, aendern))
     assert lauf.returncode == exit_soll, out

@@ -213,14 +213,14 @@ def test_ac2_kleiner_sprung_innerhalb_rot_alarmiert_nicht():
 
 def test_ac3_entwarnung_orange_auf_gelb_mit_text_und_mittel():
     """AC-3 GIVEN Boeen „Alarm ab Orange", Anker 50 (orange) / WHEN 35 (gelb) /
-    THEN Entwarnung „von orange auf gelb zurückgegangen", Dringlichkeit mittel.
+    THEN Entwarnung „von orange auf gelb entspannt", Dringlichkeit mittel.
 
     RED heute: Δ 15 < 20 -> keine Meldung."""
     uid = _uid("ac3")
     trip = _trip("trip-ac3", alarm_ab={"gust": "orange"}, metrics=("gust",))
     mails = _trip_lauf(uid, trip, {"gust_max_kmh": 50.0}, {"gust_max_kmh": 35.0})
     assert mails, "AC-3: orange -> gelb muss eine Entwarnung senden."
-    assert "von orange auf gelb zurückgegangen" in mails[-1][1], mails[-1][1]
+    assert "von orange auf gelb entspannt" in mails[-1][1], mails[-1][1]
     assert _alarm_eintraege(uid)[-1]["severity"] == "MODERATE"
 
 
@@ -396,7 +396,7 @@ def test_ac14_alle_alarm_ab_nie_ohne_d4_metrik_alarmiert_nicht():
 def test_ac20_drei_laeufe_wiederholung_unterdrueckt_neue_stufe_meldet():
     """AC-20 GIVEN ein zugestellter Boeen-Alarm gelb -> orange (40 -> 55) /
     WHEN der naechste Lauf dieselben Werte bzw. 57 liefert / THEN keine
-    Wiederholung; mit 78 (rot) ein neuer Alarm „von orange auf rot gestiegen".
+    Wiederholung; mit 78 (rot) ein neuer Alarm „von orange auf rot verschärft".
 
     RED heute: 40 -> 55 alarmiert gar nicht (Δ 15 < 20)."""
     uid = _uid("ac20")
@@ -408,4 +408,4 @@ def test_ac20_drei_laeufe_wiederholung_unterdrueckt_neue_stufe_meldet():
     assert _trip_lauf(uid, trip, anker, {"gust_max_kmh": 57.0}) == []
     dritt = _trip_lauf(uid, trip, anker, {"gust_max_kmh": 78.0})
     assert dritt, "AC-20: orange -> rot ist ein neuer Stufenwechsel."
-    assert "von orange auf rot gestiegen" in dritt[-1][1], dritt[-1][1]
+    assert "von orange auf rot verschärft" in dritt[-1][1], dritt[-1][1]

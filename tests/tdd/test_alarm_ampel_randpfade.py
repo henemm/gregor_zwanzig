@@ -336,7 +336,7 @@ def test_vergleich_ohne_wetter_reiter_ergaenzt_die_ampel_metrik():
             mail_sink=lambda subject, body, **_kw: mails.append((subject, body)),
         ).check_all_compare_presets()
         assert mails, "Alt-Vergleich ohne active_metrics: Ergaenzung muss alarmieren."
-        assert "von gelb auf orange gestiegen" in mails[-1][1], mails[-1][1]
+        assert "von gelb auf orange verschärft" in mails[-1][1], mails[-1][1]
     finally:
         clean_compare_user(uid)
 
@@ -391,7 +391,7 @@ def test_gemischte_meldung_mit_einer_verschaerfung_hat_rote_plakette(rig):
     plain, html = _mail_html(rig, trip,
                              {"gust_max_kmh": 55.0, "precip_sum_mm": 2.0},
                              {"gust_max_kmh": 35.0, "precip_sum_mm": 6.0})
-    assert "Entwarnung Böen" in plain and "von gelb auf orange gestiegen: 2,0 mm" in plain, plain
+    assert "Entwarnung Böen" in plain and "von gelb auf orange verschärft: 2,0 mm" in plain, plain
     assert _plakette(html) == G_DANGER, html
 
 
@@ -416,10 +416,10 @@ def test_nur_entwarnungen_in_einer_meldung_haben_gruene_plakette(rig):
 _MEHRFACH_ALT = {"gust_max_kmh": 40.0, "precip_sum_mm": 6.0}
 _MEHRFACH_NEU = {"gust_max_kmh": 55.0, "precip_sum_mm": 2.0}
 _MEHRFACH_SAETZE = {
-    "de": ("Böen von gelb auf orange gestiegen: 40 km/h → 55 km/h",
-           "von orange auf gelb zurückgegangen (6,0 mm → 2,0 mm)"),
-    "en": ("Gusts rose from yellow to orange: 40 km/h → 55 km/h",
-           "back from orange to yellow (6.0 mm → 2.0 mm)"),
+    "de": ("Böen von gelb auf orange verschärft: 40 km/h → 55 km/h",
+           "von orange auf gelb entspannt (6,0 mm → 2,0 mm)"),
+    "en": ("Gusts worsened from yellow to orange: 40 km/h → 55 km/h",
+           "eased from orange to yellow (6.0 mm → 2.0 mm)"),
 }
 _ENTWARNUNG = {"de": "Entwarnung", "en": "All clear"}
 _H1_AENDERUNGEN = {"de": "2 Änderungen seit dem Briefing", "en": "2 changes since the briefing"}
@@ -499,7 +499,7 @@ def test_f304_kontrolle_aktive_boeen_im_selben_aufbau_alarmieren():
                  metrics=("gust",))
     mails = _trip_lauf(uid, trip, {"uv_index_max": 2.0, "gust_max_kmh": 40.0},
                        {"uv_index_max": 2.0, "gust_max_kmh": 55.0})
-    assert mails and "Böen von gelb auf orange gestiegen" in mails[-1][1], mails
+    assert mails and "Böen von gelb auf orange verschärft" in mails[-1][1], mails
 
 
 def test_reihenfolge_nach_farbe_der_neuen_stufe():
@@ -514,7 +514,7 @@ def test_reihenfolge_nach_farbe_der_neuen_stufe():
                        {"gust_max_kmh": 55.0, "precip_sum_mm": 12.0})
     assert mails, "Meldung mit zwei Verschaerfungen erwartet"
     text = mails[-1][1]
-    regen = text.find("von grün auf rot gestiegen: 0,0 mm → 12,0 mm")
-    boeen = text.find("Böen von gelb auf orange gestiegen")
+    regen = text.find("von grün auf rot verschärft: 0,0 mm → 12,0 mm")
+    boeen = text.find("Böen von gelb auf orange verschärft")
     assert regen >= 0 and boeen >= 0, text
     assert regen < boeen, f"Reihenfolge falsch (Niederschlag rot zuerst erwartet): {text!r}"
