@@ -1,0 +1,930 @@
+TAP version 13
+# warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+# Subtest: \#3204 AC-3: Erklärsatz der Nur-Anzeige-Zeilen verweist auf „Was steht wo“ (Mockup-Wortlaut)
+    # Subtest: temperature_day_low: ist Nur-Anzeige (Vorbedingung aus dem Metrik-Register)
+    ok 1 - temperature_day_low: ist Nur-Anzeige (Vorbedingung aus dem Metrik-Register)
+      ---
+      duration_ms: 0.69252
+      type: 'test'
+      ...
+    # Subtest: temperature_day_low DE: wortgleich zum Mockup
+    ok 2 - temperature_day_low DE: wortgleich zum Mockup
+      ---
+      duration_ms: 396.950959
+      type: 'test'
+      ...
+    # Subtest: temperature_day_low EN: nennt den englischen Abschnittsnamen „What goes where“ statt „for each list“
+    ok 3 - temperature_day_low EN: nennt den englischen Abschnittsnamen „What goes where“ statt „for each list“
+      ---
+      duration_ms: 0.940398
+      type: 'test'
+      ...
+    # Subtest: temperature_day_high: ist Nur-Anzeige (Vorbedingung aus dem Metrik-Register)
+    ok 4 - temperature_day_high: ist Nur-Anzeige (Vorbedingung aus dem Metrik-Register)
+      ---
+      duration_ms: 0.060975
+      type: 'test'
+      ...
+    # Subtest: temperature_day_high DE: wortgleich zum Mockup
+    ok 5 - temperature_day_high DE: wortgleich zum Mockup
+      ---
+      duration_ms: 0.684062
+      type: 'test'
+      ...
+    # Subtest: temperature_day_high EN: nennt den englischen Abschnittsnamen „What goes where“ statt „for each list“
+    ok 6 - temperature_day_high EN: nennt den englischen Abschnittsnamen „What goes where“ statt „for each list“
+      ---
+      duration_ms: 0.649315
+      type: 'test'
+      ...
+    # Subtest: wind_direction: ist Nur-Anzeige (Vorbedingung aus dem Metrik-Register)
+    ok 7 - wind_direction: ist Nur-Anzeige (Vorbedingung aus dem Metrik-Register)
+      ---
+      duration_ms: 0.053143
+      type: 'test'
+      ...
+    # Subtest: wind_direction DE: wortgleich zum Mockup
+    ok 8 - wind_direction DE: wortgleich zum Mockup
+      ---
+      duration_ms: 0.65819
+      type: 'test'
+      ...
+    # Subtest: wind_direction EN: nennt den englischen Abschnittsnamen „What goes where“ statt „for each list“
+    ok 9 - wind_direction EN: nennt den englischen Abschnittsnamen „What goes where“ statt „for each list“
+      ---
+      duration_ms: 0.895721
+      type: 'test'
+      ...
+    # Subtest: DE-Katalog nennt den Abschnitt mit seinem Titel wetter.wsw.titel
+    ok 10 - DE-Katalog nennt den Abschnitt mit seinem Titel wetter.wsw.titel
+      ---
+      duration_ms: 0.247232
+      type: 'test'
+      ...
+    1..10
+ok 1 - \#3204 AC-3: Erklärsatz der Nur-Anzeige-Zeilen verweist auf „Was steht wo“ (Mockup-Wortlaut)
+  ---
+  duration_ms: 402.917953
+  type: 'suite'
+  ...
+# warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+# Subtest: AC-5: Untertitel `Einheit · Hinweis` aus dem Katalog DE/EN
+    # Subtest: DE temperature -> „°C · Tageshöchst · Tagestief“ (Mockup Z. 280 ff.)
+    ok 1 - DE temperature -> „°C · Tageshöchst · Tagestief“ (Mockup Z. 280 ff.)
+      ---
+      duration_ms: 0.564142
+      type: 'test'
+      ...
+    # Subtest: DE wind -> „km/h · Mittelwind“ (Mockup Z. 280 ff.)
+    ok 2 - DE wind -> „km/h · Mittelwind“ (Mockup Z. 280 ff.)
+      ---
+      duration_ms: 0.078196
+      type: 'test'
+      ...
+    # Subtest: DE gust -> „km/h · Spitze“ (Mockup Z. 280 ff.)
+    ok 3 - DE gust -> „km/h · Spitze“ (Mockup Z. 280 ff.)
+      ---
+      duration_ms: 0.051333
+      type: 'test'
+      ...
+    # Subtest: DE precipitation -> „mm · Summe“ (Mockup Z. 280 ff.)
+    ok 4 - DE precipitation -> „mm · Summe“ (Mockup Z. 280 ff.)
+      ---
+      duration_ms: 0.083064
+      type: 'test'
+      ...
+    # Subtest: DE rain_probability -> „% · Vorbote, kein Alarm“ (Mockup Z. 280 ff.)
+    ok 5 - DE rain_probability -> „% · Vorbote, kein Alarm“ (Mockup Z. 280 ff.)
+      ---
+      duration_ms: 0.037213
+      type: 'test'
+      ...
+    # Subtest: DE visibility -> „m · Minimum“ (Mockup Z. 280 ff.)
+    ok 6 - DE visibility -> „m · Minimum“ (Mockup Z. 280 ff.)
+      ---
+      duration_ms: 0.033981
+      type: 'test'
+      ...
+    # Subtest: DE freezing_level -> „m · m über höchster Stelle“ (Mockup Z. 280 ff.)
+    ok 7 - DE freezing_level -> „m · m über höchster Stelle“ (Mockup Z. 280 ff.)
+      ---
+      duration_ms: 0.061233
+      type: 'test'
+      ...
+    # Subtest: DE thunder -> „Stufe“ (Mockup Z. 280 ff.)
+    ok 8 - DE thunder -> „Stufe“ (Mockup Z. 280 ff.)
+      ---
+      duration_ms: 0.066704
+      type: 'test'
+      ...
+    # Subtest: DE uv_index -> „Maximum“ (Mockup Z. 280 ff.)
+    ok 9 - DE uv_index -> „Maximum“ (Mockup Z. 280 ff.)
+      ---
+      duration_ms: 0.10039
+      type: 'test'
+      ...
+    # Subtest: Vorbote kommt aus is_precursor, nicht aus einem Eintrag je Metrik
+    ok 10 - Vorbote kommt aus is_precursor, nicht aus einem Eintrag je Metrik
+      ---
+      duration_ms: 9.948705
+      type: 'test'
+      ...
+    # Subtest: display_only zeigt „nur Anzeige, keine Ampel“ vor dem Metrik-Hinweis
+    ok 11 - display_only zeigt „nur Anzeige, keine Ampel“ vor dem Metrik-Hinweis
+      ---
+      duration_ms: 0.151763
+      type: 'test'
+      ...
+    # Subtest: Vorbote mit display_only zeigt „Vorbote, kein Alarm“
+    ok 12 - Vorbote mit display_only zeigt „Vorbote, kein Alarm“
+      ---
+      duration_ms: 0.07287
+      type: 'test'
+      ...
+    # Subtest: Metrik ohne Hinweis: nur die Einheit, kein endender Trennpunkt
+    ok 13 - Metrik ohne Hinweis: nur die Einheit, kein endender Trennpunkt
+      ---
+      duration_ms: 0.088441
+      type: 'test'
+      ...
+    # Subtest: EN: Untertitel aus dem EN-Katalog, gleiche Einheit, anderer Text als DE
+    ok 14 - EN: Untertitel aus dem EN-Katalog, gleiche Einheit, anderer Text als DE
+      ---
+      duration_ms: 0.142626
+      type: 'test'
+      ...
+    # Subtest: HINWEIS_IDS deckt die Mockup-Hinweise ab
+    ok 15 - HINWEIS_IDS deckt die Mockup-Hinweise ab
+      ---
+      duration_ms: 0.057042
+      type: 'test'
+      ...
+    1..15
+ok 2 - AC-5: Untertitel `Einheit · Hinweis` aus dem Katalog DE/EN
+  ---
+  duration_ms: 12.392647
+  type: 'suite'
+  ...
+# Subtest: AC-5: Katalogvollständigkeit DE/EN
+    # Subtest: jeder Hinweis- und abgeleitete Schlüssel existiert in DE und EN, nicht leer
+    ok 1 - jeder Hinweis- und abgeleitete Schlüssel existiert in DE und EN, nicht leer
+      ---
+      duration_ms: 0.189883
+      type: 'test'
+      ...
+    1..1
+ok 3 - AC-5: Katalogvollständigkeit DE/EN
+  ---
+  duration_ms: 0.242181
+  type: 'suite'
+  ...
+# Subtest: MetrikZeile (Server-Render): Untertitel, „grün“, kompakte Bedienelemente
+    # Subtest: AC-5: <small> unter dem Namen zeigt „°C · Tageshöchst · Tagestief“
+    ok 1 - AC-5: <small> unter dem Namen zeigt „°C · Tageshöchst · Tagestief“
+      ---
+      duration_ms: 557.127029
+      type: 'test'
+      ...
+    # Subtest: AC-6: Trennpunkt liegt in der „grün“-Span (Mockup `.gr`)
+    ok 2 - AC-6: Trennpunkt liegt in der „grün“-Span (Mockup `.gr`)
+      ---
+      duration_ms: 4.03085
+      type: 'test'
+      ...
+    # Subtest: AC-7: „Alarm ab“ ist Segmented in der Variante kompakt
+    ok 3 - AC-7: „Alarm ab“ ist Segmented in der Variante kompakt
+      ---
+      duration_ms: 5.191142
+      type: 'test'
+      ...
+    # Subtest: AC-8: Entfernen und „Grenzen ändern“ sind Btn tap mit data-tap="true"
+    ok 4 - AC-8: Entfernen und „Grenzen ändern“ sind Btn tap mit data-tap="true"
+      ---
+      duration_ms: 1.431921
+      type: 'test'
+      ...
+    1..4
+ok 4 - MetrikZeile (Server-Render): Untertitel, „grün“, kompakte Bedienelemente
+  ---
+  duration_ms: 568.181299
+  type: 'suite'
+  ...
+# Subtest: AC-7: Segmented-Atom — Variante kompakt ohne Durchsickern
+    # Subtest: variant="kompakt" -> data-variant am Container; ohne Prop kein Attribut
+    ok 1 - variant="kompakt" -> data-variant am Container; ohne Prop kein Attribut
+      ---
+      duration_ms: 3.672102
+      type: 'test'
+      ...
+    # Subtest: app.css: Hülle card-alt, Rahmen rule-soft, aktives Segment paper/accent-deep — nur unter dem Varianten-Selektor
+    ok 2 - app.css: Hülle card-alt, Rahmen rule-soft, aktives Segment paper/accent-deep — nur unter dem Varianten-Selektor
+      ---
+      duration_ms: 10.940959
+      type: 'test'
+      ...
+    # Subtest: Standard-Segmented bleibt: aktives Segment dunkel gefüllt (CompareTabs, VersandTab …)
+    ok 3 - Standard-Segmented bleibt: aktives Segment dunkel gefüllt (CompareTabs, VersandTab …)
+      ---
+      duration_ms: 1.743935
+      type: 'test'
+      ...
+    # Subtest: MetrikZeile überschreibt die Segmente nicht mehr auf 44 px Mindesthöhe/schwarze Füllung
+    ok 4 - MetrikZeile überschreibt die Segmente nicht mehr auf 44 px Mindesthöhe/schwarze Füllung
+      ---
+      duration_ms: 2.155377
+      type: 'test'
+      ...
+    1..4
+ok 5 - AC-7: Segmented-Atom — Variante kompakt ohne Durchsickern
+  ---
+  duration_ms: 18.706815
+  type: 'suite'
+  ...
+# Subtest: AC-1/2/4/6: Stil der Metrik-Zeile gegen das Mockup
+    # Subtest: AC-1: Raster 32px minmax(130px, 190px) minmax(160px, 1fr) auto, Spaltenabstand 18 px
+    ok 1 - AC-1: Raster 32px minmax(130px, 190px) minmax(160px, 1fr) auto, Spaltenabstand 18 px
+      ---
+      duration_ms: 0.35485
+      type: 'test'
+      ...
+    # Subtest: AC-2: Umbruch per Container-Query ≤ 700 px, keine Viewport-Media-Query
+    ok 2 - AC-2: Umbruch per Container-Query ≤ 700 px, keine Viewport-Media-Query
+      ---
+      duration_ms: 0.374242
+      type: 'test'
+      ...
+    # Subtest: AC-4: Erklärung 12 px
+    ok 3 - AC-4: Erklärung 12 px
+      ---
+      duration_ms: 0.107295
+      type: 'test'
+      ...
+    # Subtest: AC-6: „grün“ im grünen Text-Token --g-ok-fg (hell \#166534), Gewicht 600
+    ok 4 - AC-6: „grün“ im grünen Text-Token --g-ok-fg (hell \#166534), Gewicht 600
+      ---
+      duration_ms: 0.091286
+      type: 'test'
+      ...
+    1..4
+ok 6 - AC-1/2/4/6: Stil der Metrik-Zeile gegen das Mockup
+  ---
+  duration_ms: 1.027896
+  type: 'suite'
+  ...
+# Subtest: AC-2/AC-3: Karte ist Container, kein doppeltes Innen-Padding
+    # Subtest: AC-2: Metrik-Karte hat container-type: inline-size
+    ok 1 - AC-2: Metrik-Karte hat container-type: inline-size
+      ---
+      duration_ms: 0.222299
+      type: 'test'
+      ...
+    # Subtest: AC-3: .wt hat kein seitliches Innen-Padding (Desktop und mobil)
+    ok 2 - AC-3: .wt hat kein seitliches Innen-Padding (Desktop und mobil)
+      ---
+      duration_ms: 0.26833
+      type: 'test'
+      ...
+    1..2
+ok 7 - AC-2/AC-3: Karte ist Container, kein doppeltes Innen-Padding
+  ---
+  duration_ms: 0.551783
+  type: 'suite'
+  ...
+# Subtest: AC-9: Ampel-Leiste nach Mockup (.ticks/.band)
+    # Subtest: Grenzzahlen: 14 px Zeilenhöhe, 10,5 px, ink-3; Abstand 3 px
+    ok 1 - Grenzzahlen: 14 px Zeilenhöhe, 10,5 px, ink-3; Abstand 3 px
+      ---
+      duration_ms: 0.139882
+      type: 'test'
+      ...
+    # Subtest: Leiste ohne Rahmen und ohne Fugen
+    ok 2 - Leiste ohne Rahmen und ohne Fugen
+      ---
+      duration_ms: 0.076473
+      type: 'test'
+      ...
+    1..2
+ok 8 - AC-9: Ampel-Leiste nach Mockup (.ticks/.band)
+  ---
+  duration_ms: 0.268865
+  type: 'suite'
+  ...
+# Subtest: AC-9: Grenzzahlen überlappen sich auch bei 160 px Mittelspalte nicht (entzerreMarken)
+    # Subtest: 160 px: keine Überlappung (≥ 3 px Luft), keine Zahl über den Rand
+    ok 1 - 160 px: keine Überlappung (≥ 3 px Luft), keine Zahl über den Rand
+      ---
+      duration_ms: 0.380021
+      type: 'test'
+      ...
+    # Subtest: genug Platz: jede Zahl bleibt genau über ihrer Grenze (Mockup-Bild)
+    ok 2 - genug Platz: jede Zahl bleibt genau über ihrer Grenze (Mockup-Bild)
+      ---
+      duration_ms: 0.137446
+      type: 'test'
+      ...
+    # Subtest: Gruppe wird um den Mittelwert ihrer Soll-Lagen auseinandergezogen, nicht einseitig verschoben
+    ok 3 - Gruppe wird um den Mittelwert ihrer Soll-Lagen auseinandergezogen, nicht einseitig verschoben
+      ---
+      duration_ms: 0.495988
+      type: 'test'
+      ...
+    1..3
+ok 9 - AC-9: Grenzzahlen überlappen sich auch bei 160 px Mittelspalte nicht (entzerreMarken)
+  ---
+  duration_ms: 1.085092
+  type: 'suite'
+  ...
+# Subtest: AC-4/AC-8: Zeilenhöhe und Trefferflächen der Aktionsspalte (Messung Staging 12.11.)
+    # Subtest: AC-8: Zeilenabstand der umbrechenden Aktionsspalte trennt die 44-px-Trefferflächen von Segment (29 px) und Knopf (28 px)
+    ok 1 - AC-8: Zeilenabstand der umbrechenden Aktionsspalte trennt die 44-px-Trefferflächen von Segment (29 px) und Knopf (28 px)
+      ---
+      duration_ms: 0.215759
+      type: 'test'
+      ...
+    # Subtest: AC-4: 4 Zeilen Erklärung passen bei 1280 in 124 px (12 + 27 Leiste + 4 + 4 Zeilen + 12)
+    ok 2 - AC-4: 4 Zeilen Erklärung passen bei 1280 in 124 px (12 + 27 Leiste + 4 + 4 Zeilen + 12)
+      ---
+      duration_ms: 0.098703
+      type: 'test'
+      ...
+    1..2
+ok 10 - AC-4/AC-8: Zeilenhöhe und Trefferflächen der Aktionsspalte (Messung Staging 12.11.)
+  ---
+  duration_ms: 0.36499
+  type: 'suite'
+  ...
+# Subtest: Befund 1: Gewitter-Leiste beschriftet „keins · mittel · hoch“ (Mockup Z. 344)
+    # Subtest: DE: über den drei Zonen stehen „keins“, „mittel“, „hoch“ — keine leere erste Zone
+    ok 1 - DE: über den drei Zonen stehen „keins“, „mittel“, „hoch“ — keine leere erste Zone
+      ---
+      duration_ms: 13.169386
+      type: 'test'
+      ...
+    # Subtest: Katalog: wetter.gewitter.keins in DE „keins“, in EN eigener Text
+    ok 2 - Katalog: wetter.gewitter.keins in DE „keins“, in EN eigener Text
+      ---
+      duration_ms: 0.677315
+      type: 'test'
+      ...
+    1..2
+ok 11 - Befund 1: Gewitter-Leiste beschriftet „keins · mittel · hoch“ (Mockup Z. 344)
+  ---
+  duration_ms: 13.972028
+  type: 'suite'
+  ...
+# Subtest: Befund 2: Karte 701–960 px (Viewport 1024/1100 mit Seitenleiste) — Aktionsspalte einzeilig
+    # Subtest: 1024 px (Karte 756): Raster bleibt, Mitte und Aktionen teilen sich Spalte 3 bis Ende, Aktionen einzeilig
+    ok 1 - 1024 px (Karte 756): Raster bleibt, Mitte und Aktionen teilen sich Spalte 3 bis Ende, Aktionen einzeilig
+      ---
+      duration_ms: 0.489707
+      type: 'test'
+      ...
+    # Subtest: 1100 px (Karte 832): Raster bleibt, Mitte und Aktionen teilen sich Spalte 3 bis Ende, Aktionen einzeilig
+    ok 2 - 1100 px (Karte 832): Raster bleibt, Mitte und Aktionen teilen sich Spalte 3 bis Ende, Aktionen einzeilig
+      ---
+      duration_ms: 0.246361
+      type: 'test'
+      ...
+    # Subtest: 1280 px (Karte 1012): Mockup-Raster, Aktionsspalte rechts in Spalte 4
+    ok 3 - 1280 px (Karte 1012): Mockup-Raster, Aktionsspalte rechts in Spalte 4
+      ---
+      duration_ms: 0.125453
+      type: 'test'
+      ...
+    # Subtest: 1440 px (Karte 1172): Mockup-Raster, Aktionsspalte rechts in Spalte 4
+    ok 4 - 1440 px (Karte 1172): Mockup-Raster, Aktionsspalte rechts in Spalte 4
+      ---
+      duration_ms: 0.084739
+      type: 'test'
+      ...
+    # Subtest: 390 px: Handy-Layout bleibt (Mitte und Aktionen über die volle Breite)
+    ok 5 - 390 px: Handy-Layout bleibt (Mitte und Aktionen über die volle Breite)
+      ---
+      duration_ms: 0.221164
+      type: 'test'
+      ...
+    1..5
+ok 12 - Befund 2: Karte 701–960 px (Viewport 1024/1100 mit Seitenleiste) — Aktionsspalte einzeilig
+  ---
+  duration_ms: 1.26261
+  type: 'suite'
+  ...
+# Subtest: AC-21: wetter.json DE/EN — Bestandstexte unverändert gegenüber dem Abzweigpunkt von origin/main
+    # Subtest: de/wetter.json: Bestandsschlüssel byte-gleich, nur freigegebene Schlüssel neu
+    ok 1 - de/wetter.json: Bestandsschlüssel byte-gleich, nur freigegebene Schlüssel neu
+      ---
+      duration_ms: 7.432492
+      type: 'test'
+      ...
+    # Subtest: en/wetter.json: Bestandsschlüssel byte-gleich, nur freigegebene Schlüssel neu
+    ok 2 - en/wetter.json: Bestandsschlüssel byte-gleich, nur freigegebene Schlüssel neu
+      ---
+      duration_ms: 7.210469
+      type: 'test'
+      ...
+    # Subtest: \#2966 AC-3: Warnung in zwei Schlüsseln, Wortlaut DE und EN festgeschrieben
+    ok 3 - \#2966 AC-3: Warnung in zwei Schlüsseln, Wortlaut DE und EN festgeschrieben
+      ---
+      duration_ms: 0.395243
+      type: 'test'
+      ...
+    # Subtest: \#3189 AC-4: wetter.vorlage.eigene_aus_herkunft in DE und EN, Platzhalter {name} in beiden
+    ok 4 - \#3189 AC-4: wetter.vorlage.eigene_aus_herkunft in DE und EN, Platzhalter {name} in beiden
+      ---
+      duration_ms: 0.354557
+      type: 'test'
+      ...
+    # Subtest: DE und EN haben dieselben wetter.*-Schlüssel
+    ok 5 - DE und EN haben dieselben wetter.*-Schlüssel
+      ---
+      duration_ms: 1.210926
+      type: 'test'
+      ...
+    1..5
+ok 13 - AC-21: wetter.json DE/EN — Bestandstexte unverändert gegenüber dem Abzweigpunkt von origin/main
+  ---
+  duration_ms: 17.396248
+  type: 'suite'
+  ...
+# Subtest: AC-21: keine hartcodierten Nutzertexte in den neuen Bausteinen
+    # Subtest: atoms/Skelett.svelte: kein Textknoten/beschriftendes Attribut außerhalb des Katalogs
+    ok 1 - atoms/Skelett.svelte: kein Textknoten/beschriftendes Attribut außerhalb des Katalogs
+      ---
+      duration_ms: 1.506252
+      type: 'test'
+      ...
+    # Subtest: molecules/Einstellungszeile.svelte: kein Textknoten/beschriftendes Attribut außerhalb des Katalogs
+    ok 2 - molecules/Einstellungszeile.svelte: kein Textknoten/beschriftendes Attribut außerhalb des Katalogs
+      ---
+      duration_ms: 0.736287
+      type: 'test'
+      ...
+    # Subtest: molecules/ChipLeiste.svelte: kein Textknoten/beschriftendes Attribut außerhalb des Katalogs
+    ok 3 - molecules/ChipLeiste.svelte: kein Textknoten/beschriftendes Attribut außerhalb des Katalogs
+      ---
+      duration_ms: 0.323274
+      type: 'test'
+      ...
+    # Subtest: shared/WetterTab.svelte: kein Textknoten/beschriftendes Attribut außerhalb des Katalogs
+    ok 4 - shared/WetterTab.svelte: kein Textknoten/beschriftendes Attribut außerhalb des Katalogs
+      ---
+      duration_ms: 0.152441
+      type: 'test'
+      ...
+    # Subtest: organisms/wetter-tab/WetterTabInhalt.svelte: kein Textknoten/beschriftendes Attribut außerhalb des Katalogs
+    ok 5 - organisms/wetter-tab/WetterTabInhalt.svelte: kein Textknoten/beschriftendes Attribut außerhalb des Katalogs
+      ---
+      duration_ms: 3.86639
+      type: 'test'
+      ...
+    1..5
+ok 14 - AC-21: keine hartcodierten Nutzertexte in den neuen Bausteinen
+  ---
+  duration_ms: 6.832832
+  type: 'suite'
+  ...
+# warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+# Subtest: AC-3/AC-3b: Zeilenfolge folgt dem Rang aus /api/metrics
+    # Subtest: eigenschaftenAusKatalog reicht `rang` unverändert durch
+    ok 1 - eigenschaftenAusKatalog reicht `rang` unverändert durch
+      ---
+      duration_ms: 528.907993
+      type: 'test'
+      ...
+    # Subtest: Auswahl [Regenwahrscheinlichkeit, Gewitter] → Gewitter steht vorn
+    ok 2 - Auswahl [Regenwahrscheinlichkeit, Gewitter] → Gewitter steht vorn
+      ---
+      duration_ms: 3.436759
+      type: 'test'
+      ...
+    # Subtest: Trip Alpen-Trekking: Zeilen in Mockup-Reihenfolge, unabhängig von der Eingangsreihenfolge
+    ok 3 - Trip Alpen-Trekking: Zeilen in Mockup-Reihenfolge, unabhängig von der Eingangsreihenfolge
+      ---
+      duration_ms: 1.170428
+      type: 'test'
+      ...
+    # Subtest: Orte Allgemein: Zeilen in Mockup-Reihenfolge, unabhängig von der Eingangsreihenfolge
+    ok 4 - Orte Allgemein: Zeilen in Mockup-Reihenfolge, unabhängig von der Eingangsreihenfolge
+      ---
+      duration_ms: 1.254405
+      type: 'test'
+      ...
+    # Subtest: gleicher oder fehlender Rang behält die Auswahl-Reihenfolge (stabil)
+    ok 5 - gleicher oder fehlender Rang behält die Auswahl-Reihenfolge (stabil)
+      ---
+      duration_ms: 1.197072
+      type: 'test'
+      ...
+    # Subtest: „Nicht im Briefing“ bietet in derselben Rangfolge an (Gewitter vor Regenwahrscheinlichkeit)
+    ok 6 - „Nicht im Briefing“ bietet in derselben Rangfolge an (Gewitter vor Regenwahrscheinlichkeit)
+      ---
+      duration_ms: 1.807598
+      type: 'test'
+      ...
+    1..6
+ok 15 - AC-3/AC-3b: Zeilenfolge folgt dem Rang aus /api/metrics
+  ---
+  duration_ms: 539.729993
+  type: 'suite'
+  ...
+# Subtest: AC-1: Vorboten zeigen „Vorbote, kein Alarm“, Gipfel in Wolken nicht
+    # Subtest: wind_chill (de)
+    ok 1 - wind_chill (de)
+      ---
+      duration_ms: 8.463386
+      type: 'test'
+      ...
+    # Subtest: wind_chill (en)
+    ok 2 - wind_chill (en)
+      ---
+      duration_ms: 3.190371
+      type: 'test'
+      ...
+    # Subtest: cloud_total (de)
+    ok 3 - cloud_total (de)
+      ---
+      duration_ms: 1.638262
+      type: 'test'
+      ...
+    # Subtest: cloud_total (en)
+    ok 4 - cloud_total (en)
+      ---
+      duration_ms: 1.245515
+      type: 'test'
+      ...
+    # Subtest: dewpoint (de)
+    ok 5 - dewpoint (de)
+      ---
+      duration_ms: 4.45068
+      type: 'test'
+      ...
+    # Subtest: dewpoint (en)
+    ok 6 - dewpoint (en)
+      ---
+      duration_ms: 1.014413
+      type: 'test'
+      ...
+    # Subtest: pressure (de)
+    ok 7 - pressure (de)
+      ---
+      duration_ms: 1.54924
+      type: 'test'
+      ...
+    # Subtest: pressure (en)
+    ok 8 - pressure (en)
+      ---
+      duration_ms: 0.941791
+      type: 'test'
+      ...
+    # Subtest: cloud_low ist kein Vorbote und zeigt „kein Alarm“
+    ok 9 - cloud_low ist kein Vorbote und zeigt „kein Alarm“
+      ---
+      duration_ms: 1.405672
+      type: 'test'
+      ...
+    1..9
+ok 16 - AC-1: Vorboten zeigen „Vorbote, kein Alarm“, Gipfel in Wolken nicht
+  ---
+  duration_ms: 24.339518
+  type: 'suite'
+  ...
+# Subtest: AC-2: Gewitter-Erklärsatz „mittel oder hoch“
+    # Subtest: mittel=orange, hoch=red, Alarm ab Orange (de)
+    ok 1 - mittel=orange, hoch=red, Alarm ab Orange (de)
+      ---
+      duration_ms: 1.564886
+      type: 'test'
+      ...
+    # Subtest: mittel=orange, hoch=red, Alarm ab Orange (en)
+    ok 2 - mittel=orange, hoch=red, Alarm ab Orange (en)
+      ---
+      duration_ms: 0.966844
+      type: 'test'
+      ...
+    # Subtest: mittel=yellow, hoch=orange, Alarm ab Orange (de)
+    ok 3 - mittel=yellow, hoch=orange, Alarm ab Orange (de)
+      ---
+      duration_ms: 9.698377
+      type: 'test'
+      ...
+    # Subtest: mittel=yellow, hoch=orange, Alarm ab Orange (en)
+    ok 4 - mittel=yellow, hoch=orange, Alarm ab Orange (en)
+      ---
+      duration_ms: 2.875068
+      type: 'test'
+      ...
+    # Subtest: Skala bleibt „keins · mittel · hoch“ (Regressionsschutz)
+    ok 5 - Skala bleibt „keins · mittel · hoch“ (Regressionsschutz)
+      ---
+      duration_ms: 0.328952
+      type: 'test'
+      ...
+    1..5
+ok 17 - AC-2: Gewitter-Erklärsatz „mittel oder hoch“
+  ---
+  duration_ms: 15.664121
+  type: 'suite'
+  ...
+# Subtest: AC-6: Erklärsatz nennt das Stufenwort groß
+    # Subtest: Böen, Alarm ab yellow (de)
+    ok 1 - Böen, Alarm ab yellow (de)
+      ---
+      duration_ms: 1.163176
+      type: 'test'
+      ...
+    # Subtest: Böen, Alarm ab yellow (en)
+    ok 2 - Böen, Alarm ab yellow (en)
+      ---
+      duration_ms: 0.887953
+      type: 'test'
+      ...
+    # Subtest: Böen, Alarm ab orange (de)
+    ok 3 - Böen, Alarm ab orange (de)
+      ---
+      duration_ms: 1.248514
+      type: 'test'
+      ...
+    # Subtest: Böen, Alarm ab orange (en)
+    ok 4 - Böen, Alarm ab orange (en)
+      ---
+      duration_ms: 0.899448
+      type: 'test'
+      ...
+    # Subtest: Böen, Alarm ab red (de)
+    ok 5 - Böen, Alarm ab red (de)
+      ---
+      duration_ms: 2.056099
+      type: 'test'
+      ...
+    # Subtest: Böen, Alarm ab red (en)
+    ok 6 - Böen, Alarm ab red (en)
+      ---
+      duration_ms: 9.300427
+      type: 'test'
+      ...
+    1..6
+ok 18 - AC-6: Erklärsatz nennt das Stufenwort groß
+  ---
+  duration_ms: 15.788102
+  type: 'suite'
+  ...
+# Subtest: AC-5: „9 von 13 Metriken … 3 können keinen auslösen“
+    # Subtest: Messaufbau: 10 alarmfähige, 3 nicht alarmfähige Metriken
+    ok 1 - Messaufbau: 10 alarmfähige, 3 nicht alarmfähige Metriken
+      ---
+      duration_ms: 3.090316
+      type: 'test'
+      ...
+    # Subtest: Zähler (de)
+    ok 2 - Zähler (de)
+      ---
+      duration_ms: 5.100841
+      type: 'test'
+      ...
+    # Subtest: Zähler (en)
+    ok 3 - Zähler (en)
+      ---
+      duration_ms: 2.598104
+      type: 'test'
+      ...
+    # Subtest: Stufe „nie“ senkt nur die erste Zahl
+    ok 4 - Stufe „nie“ senkt nur die erste Zahl
+      ---
+      duration_ms: 1.024931
+      type: 'test'
+      ...
+    1..4
+ok 19 - AC-5: „9 von 13 Metriken … 3 können keinen auslösen“
+  ---
+  duration_ms: 12.011045
+  type: 'suite'
+  ...
+# Subtest: AC-4: Wertebereiche und Alarme-Seite nutzen den Katalognamen
+    # Subtest: Katalog /api/metrics liefert die neuen deutschen Namen
+    ok 1 - Katalog /api/metrics liefert die neuen deutschen Namen
+      ---
+      duration_ms: 0.802676
+      type: 'test'
+      ...
+    # Subtest: Alarme-Seite zeigt denselben Namen
+    ok 2 - Alarme-Seite zeigt denselben Namen
+      ---
+      duration_ms: 0.158524
+      type: 'test'
+      ...
+    1..2
+ok 20 - AC-4: Wertebereiche und Alarme-Seite nutzen den Katalognamen
+  ---
+  duration_ms: 1.026023
+  type: 'suite'
+  ...
+# warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+# Subtest: AC-1/AC-2: Luftdruck (Vorbote ohne Ampel) hat einen eigenen Erklärsatz
+    # Subtest: Echte Katalogdaten: Luftdruck ist Vorbote und reine Anzeige
+    ok 1 - Echte Katalogdaten: Luftdruck ist Vorbote und reine Anzeige
+      ---
+      duration_ms: 312.307076
+      type: 'test'
+      ...
+    # Subtest: AC-1 Deutsch
+    ok 2 - AC-1 Deutsch
+      ---
+      duration_ms: 10.575419
+      type: 'test'
+      ...
+    # Subtest: AC-2 Englisch
+    ok 3 - AC-2 Englisch
+      ---
+      duration_ms: 1.425124
+      type: 'test'
+      ...
+    1..3
+ok 21 - AC-1/AC-2: Luftdruck (Vorbote ohne Ampel) hat einen eigenen Erklärsatz
+  ---
+  duration_ms: 325.121068
+  type: 'suite'
+  ...
+# Subtest: AC-3: Vorboten mit Ampel behalten den Vorbote-Satz
+    # Subtest: wind_chill
+    ok 1 - wind_chill
+      ---
+      duration_ms: 2.885107
+      type: 'test'
+      ...
+    # Subtest: cloud_total
+    ok 2 - cloud_total
+      ---
+      duration_ms: 1.878577
+      type: 'test'
+      ...
+    # Subtest: dewpoint
+    ok 3 - dewpoint
+      ---
+      duration_ms: 1.505771
+      type: 'test'
+      ...
+    1..3
+ok 22 - AC-3: Vorboten mit Ampel behalten den Vorbote-Satz
+  ---
+  duration_ms: 6.640092
+  type: 'suite'
+  ...
+# Subtest: AC-4: reine Anzeige ohne Vorbote behält den Anzeige-Satz
+    # Subtest: wind_direction
+    ok 1 - wind_direction
+      ---
+      duration_ms: 5.201043
+      type: 'test'
+      ...
+    1..1
+ok 23 - AC-4: reine Anzeige ohne Vorbote behält den Anzeige-Satz
+  ---
+  duration_ms: 5.378111
+  type: 'suite'
+  ...
+# Subtest: AC-5: Untertitel und rechte Beschriftung bleiben
+    # Subtest: Luftdruck DE und EN
+    ok 1 - Luftdruck DE und EN
+      ---
+      duration_ms: 1.338461
+      type: 'test'
+      ...
+    1..1
+ok 24 - AC-5: Untertitel und rechte Beschriftung bleiben
+  ---
+  duration_ms: 1.449173
+  type: 'suite'
+  ...
+# Subtest: AC-6: Katalogschlüssel in beiden Sprachen, gleiche Platzhaltermenge
+    # Subtest: wetter.erklaer.vorbote_anzeige
+    ok 1 - wetter.erklaer.vorbote_anzeige
+      ---
+      duration_ms: 0.660269
+      type: 'test'
+      ...
+    1..1
+ok 25 - AC-6: Katalogschlüssel in beiden Sprachen, gleiche Platzhaltermenge
+  ---
+  duration_ms: 0.712733
+  type: 'suite'
+  ...
+# Subtest: Adversary: Weiche des Erklärsatzes (reine Funktion)
+    # Subtest: Alarmfähige Metrik bekommt nie den Vorbote-Anzeige-Satz (auch bei widersprüchlichen Flags)
+    ok 1 - Alarmfähige Metrik bekommt nie den Vorbote-Anzeige-Satz (auch bei widersprüchlichen Flags)
+      ---
+      duration_ms: 1.081788
+      type: 'test'
+      ...
+    1..1
+ok 26 - Adversary: Weiche des Erklärsatzes (reine Funktion)
+  ---
+  duration_ms: 1.150069
+  type: 'suite'
+  ...
+# Subtest: AC-5: das Golden enthaelt die 112 Bestandsschluessel
+ok 27 - AC-5: das Golden enthaelt die 112 Bestandsschluessel
+  ---
+  duration_ms: 0.557663
+  type: 'test'
+  ...
+# Subtest: AC-5: jeder bewusst geaenderte Schluessel ist ein Bestandsschluessel mit anderem Wert
+ok 28 - AC-5: jeder bewusst geaenderte Schluessel ist ein Bestandsschluessel mit anderem Wert
+  ---
+  duration_ms: 0.167981
+  type: 'test'
+  ...
+# Subtest: AC-5: jeder Bestandsschluessel ist mit byte-gleichem Wert in der de-Karte
+ok 29 - AC-5: jeder Bestandsschluessel ist mit byte-gleichem Wert in der de-Karte
+  ---
+  duration_ms: 0.489264
+  type: 'test'
+  ...
+# Subtest: AC-5: die de-Karte enthaelt ausser dem Bestand nur die neuen Schluessel dieses und der Folgepakete
+ok 30 - AC-5: die de-Karte enthaelt ausser dem Bestand nur die neuen Schluessel dieses und der Folgepakete
+  ---
+  duration_ms: 2.108009
+  type: 'test'
+  ...
+# Subtest: AC-5: trFor(de) und tr() mit Standard-Locale liefern die Bestandstexte unveraendert
+ok 31 - AC-5: trFor(de) und tr() mit Standard-Locale liefern die Bestandstexte unveraendert
+  ---
+  duration_ms: 0.63382
+  type: 'test'
+  ...
+# Subtest: Gegenprobe: kaputte Kataloge sind rot und nennen Bereich und Schluessel
+    # Subtest: fehlender englischer Schluessel
+    ok 1 - fehlender englischer Schluessel
+      ---
+      duration_ms: 0.934403
+      type: 'test'
+      ...
+    # Subtest: zusaetzlicher englischer Schluessel
+    ok 2 - zusaetzlicher englischer Schluessel
+      ---
+      duration_ms: 0.167127
+      type: 'test'
+      ...
+    # Subtest: abweichende Platzhalter
+    ok 3 - abweichende Platzhalter
+      ---
+      duration_ms: 0.175785
+      type: 'test'
+      ...
+    # Subtest: gleiche Schluessel und Platzhalter sind gruen
+    ok 4 - gleiche Schluessel und Platzhalter sind gruen
+      ---
+      duration_ms: 0.115266
+      type: 'test'
+      ...
+    1..4
+ok 32 - Gegenprobe: kaputte Kataloge sind rot und nennen Bereich und Schluessel
+  ---
+  duration_ms: 1.974321
+  type: 'suite'
+  ...
+# Subtest: AC-3: die echten 21 Bereichspaare (\#2795: + zustellung, \#3319: + funktionen, \#3440: + test_schicken)
+    # Subtest: je Sprache existieren genau die 21 Bereichsdateien
+    ok 1 - je Sprache existieren genau die 21 Bereichsdateien
+      ---
+      duration_ms: 0.28881
+      type: 'test'
+      ...
+    # Subtest: Schluessel- und Platzhaltermengen sind je Bereich gleich
+    ok 2 - Schluessel- und Platzhaltermengen sind je Bereich gleich
+      ---
+      duration_ms: 9.868146
+      type: 'test'
+      ...
+    # Subtest: kein Schluessel steht in zwei Bereichsdateien
+    ok 3 - kein Schluessel steht in zwei Bereichsdateien
+      ---
+      duration_ms: 1.772782
+      type: 'test'
+      ...
+    # Subtest: index.ts vereinigt genau die Bereichsdateien (de und en)
+    ok 4 - index.ts vereinigt genau die Bereichsdateien (de und en)
+      ---
+      duration_ms: 3.909268
+      type: 'test'
+      ...
+    # Subtest: kein Katalogwert ist leer
+    ok 5 - kein Katalogwert ist leer
+      ---
+      duration_ms: 1.912254
+      type: 'test'
+      ...
+    1..5
+ok 33 - AC-3: die echten 21 Bereichspaare (\#2795: + zustellung, \#3319: + funktionen, \#3440: + test_schicken)
+  ---
+  duration_ms: 18.117211
+  type: 'suite'
+  ...
+1..33
+# tests 120
+# suites 28
+# pass 120
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2231.217952

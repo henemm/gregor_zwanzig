@@ -2,8 +2,7 @@
 // Reiter Wetter und Fortbewegung des Trips (#3196 AC-7).
 //   E102 (gilt heute, muss halten): Bearbeiten eines Trips mit Fortbewegung Rad lässt Vorlage und Metrikwahl stehen,
 //        das Öffnen schreibt nichts.
-//   E101, E103 bis E105 (ausstehend, `todo`): beim Anlegen folgt die Vorlage der Fortbewegung — gilt am lebenden
-//        Reiter nicht (#3358), hier nicht behoben.
+//   E101, E103 bis E105 (#3358, behoben, vorher `todo`): beim Anlegen folgt die Vorlage der Fortbewegung.
 //
 // Messweise: das ECHTE Instanz-Skript von WetterTabInhalt.svelte (tripMehrreiterPruefstand) mit den echten Antworten
 // von /api/metrics und /api/templates; im Bearbeiten samt echter Karte, echtem Speicherer und Ersatz-Server.
@@ -89,7 +88,7 @@ describe('E102: Bearbeiten, die Fortbewegung fasst die gespeicherte Wahl nicht a
 describe('E101, E103 bis E105: Anlegen, die Vorlage folgt der Fortbewegung', () => {
 	const FAELLE = [['fuss', 'alpen-trekking', 'ski', 4], ['rad', 'radtour', 'fuss', 15], ['mtb', 'radtour', 'ski', 10], ['ski', 'skitouren', 'rad', 3]] as const;
 	for (const [f, vorlage, danach, kmh] of FAELLE) {
-		test(`Anlegen: Fortbewegung ${f} ⇒ Vorlage ${vorlage}; ungesicherte Wahl bleibt`, { todo: 'Fehler #3358: der Reiter Wetter liest die Fortbewegung nicht' }, async () => {
+		test(`Anlegen: Fortbewegung ${f} ⇒ Vorlage ${vorlage}; ungesicherte Wahl bleibt`, async () => {
 			const staende: J[] = [];
 			const trip: J = { id: '__new__', name: 'Neu', stages: [], tempo: { fortbewegung: f, grundtempo_kmh: kmh }, display_config: { channels: { email: true } } };
 			const inst = await P.bauen(P.DATEI.wetter, { ...P.LAUFZEIT, context: 'route', trip, createMode: true, onAnlegeStand: (s: J) => staende.push(s) });

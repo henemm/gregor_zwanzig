@@ -6,21 +6,29 @@ Corsica E5
 ━━ Official warnings ━━
   ⚠️ Official warning: Heat (Sat 11 Jul · 12:00–20:00)
 
-Corsica E5: 18–20°C, feels 12–13°C, ⛅, moderate rain max 12:00, moderate wind 20 km/h, gusts up to 85 km/h from 12:00, Thunderstorm high 4:00–18:00
+Corsica E5: 16–20°C, feels 10–13°C, ⛅, moderate rain max 12:00, moderate wind 20 km/h, gusts up to 85 km/h from 12:00, Thunderstorm high 4:00–18:00
 
 ━━ Metrics overview ━━
-  18–20°C · Max 17:00
-  feels 12.0–13.0°C · Max 17:00
+  16–20°C · Max 17:00
+  feels 10.4–13.0°C · Max 17:00
   Wind max 19 km/h (17:00)
   Wind gusts >30 km/h from 04:00 · max 85 (12:00)
   Rain from 12:00 · 8 mm
   Thunderstorm high from 04:00 · strongest 04:00
-  50% cloud cover · Max 12:00
-  Sun 3.0h
+  50% cloud cover · Max 04:00
+  Sun 7.0h
 
 ━━ Segment 1: km 0.0–0.0 | 12:00–17:00 | ↑400m → 1200m ━━
   Time   Temp   Feels   Wind       Gust          Rain       Thdr   SnowL   Cloud   Sun 
   -----  -----  ------  ---------  ------------  ---------  -----  ------  ------  ----
+  04     15.6   10.4    moderate   strong        dry        high   –       ⛅       –   
+  05     15.9   10.6    moderate   strong        dry        high   –       ⛅       –   
+  06     16.2   10.8    moderate   strong        dry        high   –       ⛅       –   
+  07     16.5   11.0    moderate   strong        dry        high   –       ⛅       –   
+  08     16.8   11.2    moderate   strong        dry        high   –       ⛅       –   
+  09     17.1   11.4    moderate   strong        dry        high   –       ⛅       –   
+  10     17.4   11.6    moderate   strong        dry        high   –       ⛅       –   
+  11     17.7   11.8    moderate   strong        dry        high   –       ⛅       –   
   12     18.0   12.0    moderate   very strong   moderate   high   –       ⛅       –   
   13     18.3   12.2    moderate   very strong   dry        high   –       ⛅       –   
   14     18.6   12.4    moderate   very strong   dry        high   –       ⛅       –   

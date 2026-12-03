@@ -54,7 +54,7 @@ import {
 } from '../../shared/anlegeLockEngine.ts';
 
 // #2277 S4: Lock-Engine ist geteilt (shared/anlegeLockEngine.ts); das Compare-Vorderteil
-// (Name, >=2 Orte) wohnt in CompareNewEditor.svelte und wird hier als Wahrheitswert gesetzt.
+// (Name, >=1 Ort; #3587) wohnt in CompareNewEditor.svelte und wird hier als Wahrheitswert gesetzt.
 type CompareNewProgress = {
 	name: string;
 	pickedCount: number;
@@ -66,7 +66,7 @@ type CompareNewProgress = {
 const COMPARE_TAIL: TailIds = { metriken: 'wetter', zustellung: 'zustellung' };
 const COMPARE_STEPS = ['vergleich', 'orte', 'wetter', 'zustellung'];
 const tailOf = (p: CompareNewProgress) => ({
-	metrikenFrei: !!p.name.trim() && p.pickedCount >= 2,
+	metrikenFrei: !!p.name.trim() && p.pickedCount >= 1,
 	metrikenVisited: p.metrikenVisited,
 	zustellungVisited: p.zustellungVisited
 });

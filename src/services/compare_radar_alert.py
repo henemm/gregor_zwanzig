@@ -100,16 +100,19 @@ def _identity_inputs(nowcast, now_utc: datetime) -> tuple:
     )
 
 
-def _format_cooldown_display(cooldown_minutes: int, *, lang: str = "de") -> str:
+def _format_cooldown_display(cooldown_minutes: int | None, *, lang: str = "de") -> str:
     """Menschenlesbarer Cooldown-Hinweis-Text — Muster
     `radar_alert_service.py::_cooldown_display` (Trip-Radar-Pfad), hier auf
     dem bereits aufgelösten `cooldown_minutes`-Wert des Presets statt eines
     Trip-Objekts (Pflicht-Fix, Staging-Befund: fehlender Cooldown-Hinweis in
     Compare-Radar-Alarm-Mails). Issue #2667: derselbe Baustein wie der
-    Trip-Pfad (`radar_alert_service.cooldown_text`), in ``lang``."""
-    from services.radar_alert_service import cooldown_text
+    Trip-Pfad (`radar_alert_service.cooldown_text`), in ``lang``.
+    Issue #3720: gemeinsame Aufloesung -- ``None`` => Standard, ``0`` => leer."""
+    from services.radar_alert_service import cooldown_display_text
 
-    return cooldown_text(cooldown_minutes, lang=lang)
+    return cooldown_display_text(
+        cooldown_minutes, default_minutes=_DEFAULT_COOLDOWN_MINUTES, lang=lang,
+    )
 
 
 # Issue #2050 S6 (E-1): Ereigniszeit-Ableitung aus dem GETEILTEN Baustein --
@@ -229,7 +232,12 @@ class CompareRadarAlertService:
         if not preset.get("radar_alert_enabled", False):
             return False
 
-        cooldown_minutes = preset.get("alert_cooldown_minutes", _DEFAULT_COOLDOWN_MINUTES)
+        # Issue #3720: dieselbe Aufloesung wie die Anzeige (null/fehlend => Standard).
+        from services.radar_alert_service import effective_cooldown_minutes
+
+        cooldown_minutes = effective_cooldown_minutes(
+            preset.get("alert_cooldown_minutes"), default_minutes=_DEFAULT_COOLDOWN_MINUTES,
+        )
         # Issue #1461 S3b-2b (AC-5): die Kanalliste war hier hart auf
         # `{"email"}` verdrahtet — unabhaengig vom Telegram-/SMS-Opt-in des
         # Nutzers (verfallene Begruendung aus #1041 Slice 1b, s. Spec

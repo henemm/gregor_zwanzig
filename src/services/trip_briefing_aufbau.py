@@ -76,6 +76,66 @@ def trip_wetter_laden(scheduler, segments: list, provider=None) -> list:
     return scheduler._fetch_weather(segments, provider=provider)
 
 
+def trip_segmente_mit_testersatz(scheduler, trip, target, report_type, now_utc, *,
+                                 allow_test_fallback: bool, persist: Optional[bool] = None):
+    """Segmente am Zieltag samt Test-Ersatz (#768, #3144): fehlt die Etappe und
+    ist der Ersatz erlaubt, gilt die naechste kommende (sonst fruehste) Etappe.
+    Rueckgabe ``(segments, trip, target)``; ``trip`` ist ggf. der von der
+    Segmentumwandlung fortgeschriebene Trip (``_last_converted_trip``)."""
+    scheduler._last_converted_trip = None
+    segments = trip_segmente_bauen(scheduler, trip, target, persist)
+    if scheduler._last_converted_trip is not None:
+        trip = scheduler._last_converted_trip
+    if not segments and allow_test_fallback:
+        fb = scheduler.select_test_stage(trip, report_type, now_utc)
+        if fb is not None:
+            target = fb.date
+            scheduler._last_converted_trip = None
+            segments = trip_segmente_bauen(scheduler, trip, target, persist)
+            if scheduler._last_converted_trip is not None:
+                trip = scheduler._last_converted_trip
+    return segments, trip, target
+
+
+def trip_test_klemme(scheduler, trip, segments: list, target, now_utc, *,
+                     allow_test_fallback: bool) -> Optional[list]:
+    """Test-Fallback (#1325): liegt die Etappe vor ``heute`` am Ort, wandern die
+    Segmentzeiten NUR fuer den Wetterabruf auf heute. ``None`` = keine Klemme."""
+    from services.trip_day import trip_local_today
+
+    heute_am_ort = trip_local_today(trip, now_utc)
+    if allow_test_fallback and target < heute_am_ort:
+        return scheduler._clamp_segments_to_today(segments, target, today=heute_am_ort)
+    return None
+
+
+def trip_amtliche_warnungen_laden(scheduler, trip, segment_weather: list,
+                                  segments: list) -> list:
+    """Amtliche Warnungen je Segment-Startpunkt (#1087, Schalter #3047 E4);
+    haengt sie an ``segment_weather``. Ausfall -> ``official_alerts_unavailable``
+    (nie Entwarnung, #1348). Rueckgabe: Quellen-Abfragen des Laufs."""
+    from services.amtliche_warnungen_schalter import amtliche_warnungen_an_trip
+
+    if not amtliche_warnungen_an_trip(trip):
+        return []
+    return scheduler._lade_amtliche_warnungen(segment_weather, segments)
+
+
+def trip_has_gap(report_config, segment_weather: list, night_weather, tz) -> bool:
+    """Datenluecke im Tagesfenster (#1331): EINE Stelle fuer Versand
+    (``NotificationService.send_trip_report``) und Vorschau. ``compute_has_gap``
+    wird zur Laufzeit ueber das Modul aufgeloest."""
+    from output.renderers.day_window import resolve_configured_window
+    from services import notification_service as ns
+
+    start, ende = resolve_configured_window(
+        getattr(report_config, "day_window_start_hour", None) if report_config else None,
+        getattr(report_config, "day_window_end_hour", None) if report_config else None,
+    )
+    return ns.compute_has_gap(segment_weather, night_weather, tz,
+                              start_hour=start, end_hour=ende)
+
+
 def _wetterlage_bauen(scheduler, trip, target, trend_rows, *, now_utc, trip_tz):
     """#3396: Konfidenz je Folge-Etappe (Ortsdatum) aus den Trend-Zeilen;
     ohne verwertbaren Wert dort Fallback ueber
@@ -250,25 +310,24 @@ def trip_report_rendern(
 
 def _vorschau_haupt_und_nacht(scheduler, segments, trip, target, provider, user_id):
     """Hauptabruf plus Nachtwetter der Vorschau (#1839: Hauptzweig neben dem
-    Trend). Nachtwetter nur bei ``night_weather_needed`` (heutiger Stand,
-    Angleichung an den Versand in #3144)."""
+    Trend). Nachtwetter wie im Versand IMMER (#1313, #3144): die Luecken-
+    Erkennung (``has_gap``) braucht es auch ohne Nacht-Anzeige."""
     from services.fehler_code import fehler_mit_code
 
     segment_weather = trip_wetter_laden(scheduler, segments, provider=provider)
     if not segment_weather:
         raise fehler_mit_code(RuntimeError, "vorschau_wetter_fehlt",
                               trip_id=trip.id, datum=target.isoformat())
-    from services.segment_weather import fetch_night_weather, night_weather_needed
-    night_weather = None
-    if night_weather_needed(trip.display_config):
-        night_weather = fetch_night_weather(
-            segment_weather[-1], provider=provider, user_id=user_id,
-        )
+    from services.segment_weather import fetch_night_weather
+    night_weather = fetch_night_weather(
+        segment_weather[-1], provider=provider, user_id=user_id,
+    )
     return segment_weather, night_weather
 
 
 def trip_briefing_bauen(scheduler, trip, target, report_type: str, *, now_utc,
-                        provider=None, user_id: Optional[str] = None):
+                        provider=None, user_id: Optional[str] = None,
+                        allow_test_fallback: bool = False):
     """Gesamtaufruf (Segmente -> Wetter -> Anreicherung -> Render) fuer die
     Vorschau. Rueckgabe ``(report, segment_weather, stage_name, trip_tz)``.
 
@@ -281,7 +340,10 @@ def trip_briefing_bauen(scheduler, trip, target, report_type: str, *, now_utc,
     from services.report_config_resolver import resolve_report_render_options
     from utils.timezone import tz_for_coords
 
-    segments = trip_segmente_bauen(scheduler, trip, target, persist=False)
+    segments, trip, target = trip_segmente_mit_testersatz(
+        scheduler, trip, target, report_type, now_utc,
+        allow_test_fallback=allow_test_fallback, persist=False,
+    )
     if not segments:
         # #990: die Frontend-Erkennung (#421) unterscheidet beide Ursachen.
         if trip.get_stage_for_date(target) is None:
@@ -294,6 +356,10 @@ def trip_briefing_bauen(scheduler, trip, target, report_type: str, *, now_utc,
     render_options = resolve_report_render_options(
         trip.report_config, trip.display_config, report_type,
     )
+
+    # #3144: Test-Fallback klemmt den Abruf auf heute (nur Wetter-Eingabe).
+    geklemmt = trip_test_klemme(scheduler, trip, segments, target, now_utc,
+                                allow_test_fallback=allow_test_fallback)
 
     # #1839: Trend in EIGENEM Thread gleichzeitig zu Hauptabruf + Nacht;
     # copy_context() traegt ContextVar-Werte in den Zweig, der `with`-Block
@@ -309,7 +375,7 @@ def trip_briefing_bauen(scheduler, trip, target, report_type: str, *, now_utc,
             )
         try:
             segment_weather, night_weather = _vorschau_haupt_und_nacht(
-                scheduler, segments, trip, target, provider, user_id,
+                scheduler, geklemmt or segments, trip, target, provider, user_id,
             )
         except BaseException:
             if trend_future is not None:
@@ -321,6 +387,9 @@ def trip_briefing_bauen(scheduler, trip, target, report_type: str, *, now_utc,
                     )
             raise
         trend_result = trend_future.result() if trend_future is not None else None
+
+    # #3144: amtliche Warnungen wie im Versand (Ausfall -> Marker, nie Entwarnung).
+    trip_amtliche_warnungen_laden(scheduler, trip, segment_weather, segments)
 
     anr = trip_anreicherung_bauen(
         scheduler, trip, target, segment_weather,
@@ -345,5 +414,7 @@ def trip_briefing_bauen(scheduler, trip, target, report_type: str, *, now_utc,
         multi_day_trend=anr.multi_day_trend,
         outlook_state=anr.outlook_state,
         outlook_horizon_days=anr.outlook_horizon_days,
+        has_gap=trip_has_gap(trip.report_config, segment_weather, anr.night_weather,
+                             trip_tz),
     )
     return report, segment_weather, anr.stage_name, trip_tz

@@ -1,3 +1,8 @@
 {
-  "geteilt.fehler.kind_required": "Briefing kind is missing or invalid (allowed: route, vergleich)"
+  "geteilt.fehler.kind_required": "Briefing kind is missing or invalid (allowed: route, vergleich)",
+  "geteilt.bezug.ueber_hoechste": "{rel} m above highest point ({abs} m)",
+  "geteilt.bezug.unter_hoechste": "{rel} m below highest point ({abs} m)",
+  "geteilt.bezug.ueber_ortshoehe": "{rel} m above location elevation ({abs} m)",
+  "geteilt.bezug.unter_ortshoehe": "{rel} m below location elevation ({abs} m)",
+  "geteilt.bezug.keine_hoehe": "no elevation known, not rated"
 }

@@ -1170,10 +1170,10 @@ export const LISTE_SEL: Record<
 	},
 	vergleich: {
 		url: '/compare',
-		titel: 'Orts-Vergleiche',
+		titel: 'Orte',
 		anlegeUrl: '/compare/new',
 		neuMobil: 'compare-list-new-mobile',
-		neuDesktop: '+ Neuer Vergleich',
+		neuDesktop: '+ Neues Orte-Abo',
 		introKurz: 'Ohne Ranking — läuft, bis du stoppst.',
 		introLang: 'Morgen-Briefing für heute, Abend-Briefing für morgen',
 		suche: 'Suchen…',

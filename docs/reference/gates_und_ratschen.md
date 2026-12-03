@@ -136,6 +136,18 @@ frisch vorliegen: (1) `tests/tdd/test_issue_811_mode_matrix.py` grün, (2) erfol
 `briefing_mail_validator.py`-Lauf. Abhilfe bei Blockade: den Test ausführen, dann Validator grün
 bekommen.
 
+*Alarm-Renderer (#830/#1197, Abweichung seit #3627):* ist eine Datei unter `src/output/renderers/alert/`
+außer `official_alerts.py` gestaged, verlangt das Gate **zwei** frische, bestandene Nachweise des aktiven
+Workflows: `*_radar_alert_validation.yaml` **und** `*_deviation_alert_validation.yaml` (dieselben Renderer
+erzeugen Radar- und Abweichungs-Alarm; Frische gegen die gestagten Alarm-Dateien). Abhilfe für den
+Abweichungs-Nachweis: `uv run python3 scripts/send_gate_test_mails.py --only deviation`, dann
+`uv run python3 .claude/hooks/deviation_alert_mail_validator.py --konfig … --kontext … --subject-contains …`.
+`official_alerts.py` allein verlangt nur den Warn-Nachweis (`*_official_alert_validation.yaml`).
+*Einstellungs-Abgleich (#3628):* Radar- und Warn-Nachweis zählen nur, wenn der jüngste Lauf
+`einstellung_geprueft: true` trägt, also mit `--konfig` und `--kontext trip|vergleich` gelaufen ist.
+Ein Lauf ohne `--konfig` (nur Strukturprüfung) besteht das Gate nicht. Details:
+`docs/reference/mail_validators.md` (Abschnitte 3, 4 und 5).
+
 Seit #3260 (S1e2) prüft die Modus-Matrix auch den Orte-Renderer in Roh und Einfach (Übersicht, Stundenverlauf, 3-Tages-Ausblick, DE und EN), und ein roter Matrix-Test sperrt den Matrix-Nachweis; reine `compare_html.py`-Commits verlangen weiterhin keinen Matrix-Nachweis (Grenze, siehe Known Limitations in `docs/specs/modules/feat_3260_s1e2_orte_modus_matrix.md`).
 
 *Compare-Mail-Nachweis (#1282, Herkunft und lokaler Weg seit #3503):* ist `compare_html.py` oder ein

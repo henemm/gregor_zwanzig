@@ -26,7 +26,9 @@ from functools import partial
 from typing import Optional
 from zoneinfo import ZoneInfo
 
-from app.ampel import hat_ampel, resolve_ampel, vorlage_label_schluessel
+from app.ampel import (
+    ampel_mit_bezug, bezug_fuer, hat_ampel, resolve_ampel, vorlage_label_schluessel,
+)
 from app.metric_catalog import AMPEL_METRIC_IDS, aggregation_label, get_metric
 from app.metric_catalog import form as katalog_form
 from app.models import Corridor, ThunderLevel
@@ -2038,8 +2040,11 @@ def render_compare_html(
     # erhalten (_render_location_section/_render_location_outlook liefern
     # bei fehlenden Daten "").
     def _per_location(loc, i: int) -> str:
+        # Issue #2799 S7b1c: Ampel je Ort mit der Ortshoehe als Bezug (Kopf
+        # und Uebersichtstabelle bleiben bei der Preset-Ampel, S7b2).
+        ampel_ort = ampel_mit_bezug(ampel, bezug_fuer(loc.location))
         section = (
-            _render_location_section(loc, i, hourly_metrics, lang, ampel=ampel,
+            _render_location_section(loc, i, hourly_metrics, lang, ampel=ampel_ort,
                                      hourly_metric_formats=hourly_metric_formats)
             if hourly_enabled else ""
         )
@@ -2051,7 +2056,7 @@ def render_compare_html(
         # ortslos.
         return section + _render_location_outlook(
             loc, i, outlook_metrics, with_location=not section,
-            outlook_metric_formats=outlook_metric_formats, lang=lang, ampel=ampel,
+            outlook_metric_formats=outlook_metric_formats, lang=lang, ampel=ampel_ort,
         )
 
     per_location_html = "".join(

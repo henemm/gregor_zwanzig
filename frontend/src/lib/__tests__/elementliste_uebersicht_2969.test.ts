@@ -167,9 +167,14 @@ const ALT_ANZAHL_3419 = ALT_ANZAHL - 24 + 46 + 2 - 8 + 32;
 // je normal/luecken) tragen jetzt i18n_key, text_en mit Pfeil und luecke false. Keine ID neu oder entfallen.
 // #3510 (28.11.): Pin nachgezogen (vorher Mockup-Hash b459c4b5…849f58). Mockup .kex/.cutn ohne nowrap/Ellipse, mit
 // Silbentrennung; Liste neu erzeugt, nur mockup_hash anders, alle Einträge byte-gleich (ALT_SHA unverändert).
-const ALT_SHA = 'd61aa2198485ffb03e7d8ce8e681edeeeaee406636de8aa806987fb0669a242f';
+// #3587 (30.11.; vorher d61aa219…69a242f): 4 Zeilen Orte-Kopf-Meta („{n} Orte · Morgen-Briefing“) zählen über listen.anzahl.orte ({count}) statt bausteine.vergleich.orte_anzahl ({anzahl}); muster und text_en geändert, keine ID neu oder entfallen, Anzahl gleich.
+// #3720: Mockup-Text Mindest-Ruhezeit 15 Minuten (PO 2026-12-02; vorher d5ee1ab1…6dd30c2f): 8 Zeilen
+// zustellung.anpassen.cooldown_sub (trip/orte × 4 Zustände) tragen „derselben Metrik, mindestens 15 Minuten“
+// bzw. „of the same metric, at least 15 minutes“; ID-Suffix wechselt mit dem Text, Anzahl gleich, sonst byte-gleich.
+const ALT_SHA = '7cc0b8af1839ebe3cb9f04a9fad5d90c3bc8b8cd9a78475a168470829e3b8d96';
 // #3030 B5: Mockup-Pin nach Handyfassung der Kanal-Tabelle nachgezogen (Elemente unverändert, nur CSS).
-const MOCKUP_HASH = 'sha256:3e7346b380fda1a55012438a4af6485ad71d9145e01b153fdb4389e111093cfb';
+// #3720: Mockup-Text Mindest-Ruhezeit 15 Minuten (PO 2026-12-02; vorher 3e7346b3…111093cfb), Beispielwert 10 → 15.
+const MOCKUP_HASH = 'sha256:74379dabf09a7d480a4a8c744f24b4c2b088b24e0e4c32f7cb8eee38d502dceb';
 
 test('AC-1: 16 Übersicht-Einträge (Trip/Orte × 4 Zustände × Titel/Satz), Abschnitt abschnittskopf, DE/EN aus dem Katalog', () => {
 	const e = uebersicht();

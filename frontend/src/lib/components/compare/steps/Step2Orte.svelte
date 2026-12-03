@@ -87,20 +87,20 @@
 	// AC-2: Counter-Text nach CE_OrteTab-Fidelity
 	const counterText = $derived.by(() => {
 		const n = pickedIds.length;
-		if (n < 2) return $t('vergleich.orte.min_erforderlich');
+		if (n < 1) return $t('vergleich.orte.min_erforderlich');
 		if (n <= 5) return $t('vergleich.orte.passt');
 		return $t('vergleich.orte.viel');
 	});
 
 	const counterColor = $derived(
-		pickedIds.length < 2 ? 'var(--g-warn-deep)' : 'var(--g-ink-3)'
+		pickedIds.length < 1 ? 'var(--g-warn-deep)' : 'var(--g-ink-3)'
 	);
 
 	// Issue #1256 Scheibe 8d (AC-6) — dense-Badge-Kurzform (JSX-M Z.234), Desktop
 	// behält counterText/counterColor oben unverändert (längere Formulierung).
 	const denseCounterText = $derived.by(() => {
 		const n = pickedIds.length;
-		if (n < 2) return $t('vergleich.orte.min_kurz');
+		if (n < 1) return $t('vergleich.orte.min_kurz');
 		if (n > 5) return $t('vergleich.orte.viel_kurz');
 		return $t('vergleich.orte.passt');
 	});

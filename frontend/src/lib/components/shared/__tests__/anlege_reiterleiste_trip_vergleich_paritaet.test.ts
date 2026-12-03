@@ -153,12 +153,12 @@ describe('AC-3/AC-9: Parität Trip ↔ Ortsvergleich ab Wetter-Metriken', () => 
 	test('Lock-Hinweise identisch — AUSSER Wetter-Metriken (kind-eigen, begründet)', () => {
 		// Ausnahme (Spec-Entscheidung 1, AC-3): die Eingangsbedingung von
 		// „Wetter-Metriken" ist fachlich verschieden — beim Trip muessen erst alle
-		// GPX hochgeladen sein, beim Ortsvergleich erst mind. 2 Orte gewaehlt.
+		// GPX hochgeladen sein, beim Ortsvergleich erst mindestens ein Ort gewaehlt.
 		// Ein gemeinsamer Hinweistext waere fuer eine der beiden Seiten falsch.
 		const trip = abWetterMetriken(tripReiter());
 		const vergleich = abWetterMetriken(compareReiter());
 		assert.equal(trip[0].lockHint, 'erst alle GPX hochladen', 'Ausnahme Wetter-Metriken: Trip-Hinweis geändert.');
-		assert.equal(vergleich[0].lockHint, 'erst mind. 2 Orte auswählen', 'Ausnahme Wetter-Metriken: Compare-Hinweis geändert.');
+		assert.equal(vergleich[0].lockHint, 'erst einen Ort auswählen', 'Ausnahme Wetter-Metriken: Compare-Hinweis geändert.');
 		assert.deepEqual(
 			trip.slice(1).map((r) => [r.label, r.lockHint]),
 			vergleich.slice(1).map((r) => [r.label, r.lockHint]),

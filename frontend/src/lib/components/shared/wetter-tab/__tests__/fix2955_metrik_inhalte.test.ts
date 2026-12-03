@@ -127,12 +127,18 @@ describe('AC-1: Vorboten zeigen „Vorbote, kein Alarm“, Gipfel in Wolken nich
 		de: ['Vorbote, kein Alarm', 'Nur im Briefing gefärbt. Vorboten lösen keinen Alarm aus.', 'kein Alarm (Vorbote)'],
 		en: ['precursor, no alert', 'Only coloured in the briefing. Precursors do not trigger alerts.', 'no alert (precursor)']
 	};
+	const LUFTDRUCK = {
+		de: 'Vorbote ohne Ampel: nur zur Anzeige, kein Alarm.',
+		en: 'Precursor without a traffic light: display only, no alert.'
+	};
 	for (const id of ['wind_chill', 'cloud_total', 'dewpoint', 'pressure']) {
 		for (const lang of ['de', 'en'] as const) {
 			test(`${id} (${lang})`, async () => {
 				const { eig } = await umgebung();
 				const t = inSprache(lang, () => text(zeile(id, eig[id], { enabled: true, alarm_ab: 'never', lower: {}, upper: {} })));
-				for (const s of SOLL[lang]) assert.ok(t.includes(s), `${id}/${lang}: „${s}“ fehlt in „${t}“`);
+				// #3086: Luftdruck ist Vorbote ohne Ampel und hat einen eigenen Erklärsatz.
+				const soll = id === 'pressure' ? [SOLL[lang][0], LUFTDRUCK[lang], SOLL[lang][2]] : SOLL[lang];
+				for (const s of soll) assert.ok(t.includes(s), `${id}/${lang}: „${s}“ fehlt in „${t}“`);
 			});
 		}
 	}

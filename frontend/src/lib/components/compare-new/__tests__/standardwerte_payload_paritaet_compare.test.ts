@@ -249,13 +249,13 @@ describe('F001: Standardwerte nach besuchtem Schritt Wetter belegen nicht vor', 
 	});
 });
 
-// ── Adversary F002: Klick bei gesperrtem Gate (Katalog GELADEN, nur 1 Ort) ────
+// ── Adversary F002: Klick bei gesperrtem Gate (Katalog GELADEN, kein Ort; #3587) ────
 // Der Katalog ist da — damit greift allein der Gate-Guard des Klick-Handlers,
 // nicht der Katalog-Guard.
 describe('F002: Ortsvergleich — Klick bei gesperrtem Gate speichert nichts', () => {
-	test('nur 1 Ort, Katalog geladen: Klick-Handler loest keinen POST aus und belegt nicht vor', async () => {
+	test('kein Ort, Katalog geladen: Klick-Handler loest keinen POST aus und belegt nicht vor', async () => {
 		presetPosts.length = 0;
-		const e = await anlegeEditor({ name: 'Std', pickedIds: ['loc0'] });
+		const e = await anlegeEditor({ name: 'Std', pickedIds: [] });
 		assert.equal(e.u.nameOk, true, VERTRAG_FEHLT_EDITOR);
 		await mountenUndWarten(e);
 		derivedNeu(e);

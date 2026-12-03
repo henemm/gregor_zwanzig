@@ -8,6 +8,8 @@ version: "1.0"
 tags: [renderer, sms, telegram, compact_summary, email-pillen, hiking-window, issue-1417, issue-1146, issue-806, issue-807]
 ---
 
+> **Nachtrag #3091 (2026-11-30):** `collect_hiking_window_points()` ist entfernt; die Gehzeit-Fensterung ist durch das Tagesfenster abgelöst (`day_window.build_day_window_points` für Überblickswerte, `segment_window_points` für Stundenzeilen; PO-Entscheidung 2026-11-30, ADR-0035-Nachtrag, Spec `feat_3091_tagesfenster_fuer_alles.md`). Aussagen zur Gehzeit unten beschreiben den abgelösten Stand.
+
 <!-- Issue #1417 — PO-Vorgabe woertlich: "Gehzeit darf nicht doppelt berechnet werden." -->
 
 # Eine Gehzeit-Fenster-Quelle fuer Mail-Kachelzeile, SMS, Telegram-Kurzuebersicht und E-Mail-Kurzzusammenfassung (Issue #1417)

@@ -217,4 +217,5 @@ bleibt inhaltlich bestehen.
 ## Changelog
 
 - 2026-11-18: Known Limitations ergaenzt: Lueckentests `tests/tdd/test_trip_briefing_aufbau_luecken.py` und Anpassung `tests/test_preview_trend_laeuft_nebenlaeufig.py`; AC-7-Wortlaut zum Anker im Dispatch-Fehlerpfad praezisiert (Verhalten unveraendert)
+- 2026-11-30: AC-8 abgelöst durch #3144 (Spec feat_3144_sms_vorschau_paritaet.md): die Vorschau-Abweichungen sind angeglichen.
 - 2026-11-18: Initial spec created (Issue #3128, Trip-Teil aus #2983; Drift-Angleichung als #3144 ausgelagert)

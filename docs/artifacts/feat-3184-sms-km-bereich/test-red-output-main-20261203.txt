@@ -1,0 +1,12 @@
+E       AssertionError: Huette5 km3 N9 D13/27 FN7 FD10/20 R8.4@11 PR40%@5(95%@11) W45@10 G70@10 TH:M@11 TH+:- HU- CT- SU-
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x109443ea0>('Huette5km3 ')
+E        +    where <built-in method startswith of str object at 0x109443ea0> = 'Huette5 km3 N9 D13/27 FN7 FD10/20 R8.4@11 PR40%@5(95%@11) W45@10 G70@10 TH:M@11 TH+:- HU- CT- SU-'.startswith
+E        +      where 'Huette5 km3 N9 D13/27 FN7 FD10/20 R8.4@11 PR40%@5(95%@11) W45@10 G70@10 TH:M@11 TH+:- HU- CT- SU-' = _format_sms('Huette5km3 Rundweg')
+
+tests/tdd/test_3184_sms_km_bereich.py:41: AssertionError
+=========================== short test summary info ============================
+FAILED tests/tdd/test_3184_sms_km_bereich.py::test_ac1_km_bereich_bleibt_im_kopf
+FAILED tests/tdd/test_3184_sms_km_bereich.py::test_ac3_km_bereich_mit_leerzeichen
+FAILED tests/tdd/test_3184_sms_km_bereich.py::test_ac3_km_hinter_buchstabe_oder_ziffer_ist_kein_km_bereich
+3 failed, 2 passed in 0.31s

@@ -49,6 +49,7 @@ from services.rain_extent import derive_rain_zones  # Issue #2051 S2a
 from services.trip_segments import measured_segment_km  # Issue #2036
 from services.point_weather import AlertEvaluationConfig, TripSegmentWeatherAdapter
 from services.radar_service import RadarDeadlineExceeded
+from services.radar_alert_service import TRIP_THROTTLE_HOURS_DEFAULT  # Issue #3720
 from services.alert_check_state import (
     AlertCheckStateStore, report_unit_failure, sort_by_last_reached,
 )
@@ -559,7 +560,7 @@ class TripAlertService:
     def __init__(
         self,
         settings: Optional[Settings] = None,
-        throttle_hours: int = 2,
+        throttle_hours: int = TRIP_THROTTLE_HOURS_DEFAULT,
         *,
         user_id: str,
         radar_service: Optional[object] = None,
@@ -1758,6 +1759,15 @@ class TripAlertService:
             ),
         )
 
+    def _effective_cooldown(self, trip: "Trip") -> int:
+        """Wirksame Ruhezeit des Trips aus der EINEN Aufloesung (Issue #3720),
+        Standard ``throttle_hours * 60``; Drossel und Anzeige lesen beide hier."""
+        from services.radar_alert_service import effective_cooldown_minutes
+
+        return effective_cooldown_minutes(
+            trip.alert_cooldown_minutes, default_minutes=self._throttle_hours * 60,
+        )
+
     def _is_throttled_with_cooldown(self, trip: "Trip") -> bool:
         """Check if alert is throttled using per-trip cooldown override.
 
@@ -1773,11 +1783,7 @@ class TripAlertService:
         Returns:
             True if throttled (too soon since last alert)
         """
-        cooldown_minutes = (
-            trip.alert_cooldown_minutes
-            if trip.alert_cooldown_minutes is not None
-            else self._throttle_hours * 60
-        )
+        cooldown_minutes = self._effective_cooldown(trip)
         return self._throttle_store.is_throttled(
             "trip", trip.id, cooldown_minutes, datetime.now(timezone.utc)
         )
@@ -1798,11 +1804,7 @@ class TripAlertService:
         Returns:
             Time remaining until next alert allowed, or None if not throttled
         """
-        cooldown_minutes = (
-            trip.alert_cooldown_minutes
-            if trip.alert_cooldown_minutes is not None
-            else self._throttle_hours * 60
-        )
+        cooldown_minutes = self._effective_cooldown(trip)
         last_alert = self._throttle_store.last_sent("trip", trip.id)
         if last_alert is None:
             return None
@@ -2235,11 +2237,7 @@ class TripAlertService:
                     logger.error(f"Radar alert channel resolution failed for trip {trip.id}: {e}")
                     continue
 
-                cooldown_min = (
-                    trip.alert_cooldown_minutes
-                    if trip.alert_cooldown_minutes is not None
-                    else self._throttle_hours * 60
-                )
+                cooldown_min = self._effective_cooldown(trip)
                 # Issue #1467 S3: dieselbe Kette wie bisher (Ruhezeit -> Sperrzeit
                 # -> Tages-Obergrenze, #1070/#1555), jetzt aus dem geteilten
                 # Baustein, den auch der Vergleichs-Nowcast benutzt. Reihenfolge,
@@ -2747,9 +2745,13 @@ class TripAlertService:
                     continue
 
                 # Cooldown-Anzeige (Issue #2672: geteilter Baustein in Nutzersprache)
-                from services.radar_alert_service import cooldown_text
+                # Issue #3720: gemeinsame Aufloesung, wirksam 0 => kein Satz;
+                # Standard aus derselben Quelle wie die Drossel (throttle_hours).
+                from services.radar_alert_service import _cooldown_display
 
-                cooldown_display = cooldown_text(cooldown_min, lang=self._lang)
+                cooldown_display = _cooldown_display(
+                    trip, throttle_hours=self._throttle_hours, lang=self._lang,
+                )
 
                 # Issue #952 (reopened): kurzes Intensitäts-Label (kein format_now_text-Satz
                 # mehr — der Renderer haengt selbst "ab {onset_time}" an). Briefing-Kontext

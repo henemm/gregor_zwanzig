@@ -1,3 +1,8 @@
 {
-  "geteilt.fehler.kind_required": "Briefing-Art fehlt oder ist ungültig (erlaubt: route, vergleich)"
+  "geteilt.fehler.kind_required": "Briefing-Art fehlt oder ist ungültig (erlaubt: route, vergleich)",
+  "geteilt.bezug.ueber_hoechste": "{rel} m über höchster Stelle ({abs} m)",
+  "geteilt.bezug.unter_hoechste": "{rel} m unter höchster Stelle ({abs} m)",
+  "geteilt.bezug.ueber_ortshoehe": "{rel} m über Ortshöhe ({abs} m)",
+  "geteilt.bezug.unter_ortshoehe": "{rel} m unter Ortshöhe ({abs} m)",
+  "geteilt.bezug.keine_hoehe": "keine Höhe bekannt, nicht bewertet"
 }

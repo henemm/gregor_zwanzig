@@ -98,7 +98,7 @@ describe('AC-6: Deutsch byte-gleich zum Ist-Stand vor der Umstellung (Golden gol
 		// #3276: 'Erscheint nur in der E-Mail.' stand nur in den entfernten Flaechen Stundenverlauf/Ausblick.
 		// #3333: 'Stundenverlauf' stand nur noch in der Wetter-Metriken-Infobox des Alt-Panels im Orte-Anlegen (entfallen, AC-12).
 		const alle = [...Object.keys(FAELLE).map((f) => `${f}.de.html`), 'funktionen.de.txt'].map((f) => readFileSync(path.join(P.GOLDEN_DIR, f), 'utf-8')).join('');
-		for (const s of ['Läuft automatisch', 'Läuft autom.', 'Verglichene Orte', 'Ort hinzufügen', 'Nächster Versand', 'Zuletzt raus', '3 Kandidaten', 'Bearbeiten →', 'Orts-Vergleiche', 'Laufzeit überschritten', 'Setup abschließen', 'Neuer Ort', 'Erkannt · Vorschau', 'min. 2 erforderlich', 'viel — Empfehlung 3–5', 'Eckdaten', 'noch 1 Ort nötig', 'noch 2 Orte nötig', 'erst Vergleich benennen', 'Gesperrt — erst Vergleich benennen', 'Keine weiteren gespeicherten Orte verfügbar.', 'Status-Änderung fehlgeschlagen', 'Täglich 7–9 Uhr', 'vor 1 Woche', 'vor 2 Wochen'])
+		for (const s of ['Läuft automatisch', 'Läuft autom.', 'Verglichene Orte', 'Ort hinzufügen', 'Nächster Versand', 'Zuletzt raus', '3 Kandidaten', 'Bearbeiten →', 'Neues Orte-Abo', 'Laufzeit überschritten', 'Setup abschließen', 'Neuer Ort', 'Erkannt · Vorschau', 'min. 1 erforderlich', 'viel — Empfehlung 3–5', 'Eckdaten', 'noch 1 Ort nötig', 'erst Namen vergeben', 'Gesperrt — erst Namen vergeben', 'Keine weiteren gespeicherten Orte verfügbar.', 'Status-Änderung fehlgeschlagen', 'Täglich 7–9 Uhr', 'vor 1 Woche', 'vor 2 Wochen'])
 			assert.ok(alle.includes(s), s);
 	});
 	test('Messaufbau: jeder deutsche Anker-Text (Festteile) steht im Golden oder in der Funktionstabelle', () => {
@@ -112,7 +112,9 @@ describe('AC-6: Deutsch byte-gleich zum Ist-Stand vor der Umstellung (Golden gol
 			'vergleich.hub.wertebereiche_lang.one', 'vergleich.hub.wertebereiche_lang.other',
 			// #3009 AC-4: Ein-Ort-Fassung derselben Karte, im SSR-Golden ebenfalls „—"; Prüfung in
 			// shared/__tests__/abnahme3009_ein_ort_wertebereiche.test.ts.
-			'vergleich.hub.wertebereiche_lang_ein_ort.one', 'vergleich.hub.wertebereiche_lang_ein_ort.other']);
+			'vergleich.hub.wertebereiche_lang_ein_ort.one', 'vergleich.hub.wertebereiche_lang_ein_ort.other',
+			// #3587: Untergrenze 1 — „noch N Orte nötig" (Mehrzahl) wird im Anlegen nicht mehr erreicht; Mehrzahl-Regel prüft ein Katalogtest (trnFor).
+			'vergleich.neu.noch_orte.other']);
 			// #3276: 'vergleich.stundenverlauf.nicht_in_grundauswahl' entfiel mit CompareHourlyLayoutControls.
 		const fehlt: string[] = [];
 		for (const [k, de] of F10_ANKER) {
@@ -191,9 +193,9 @@ describe('AC-1: Ortsvergleich-Hub englisch, Namen unveraendert, Aktionen wie im 
 	});
 	test('Anlegen-Toast (mobil): Sperr-Hinweis aus der Anlege-Kette, beim Rendern aufgeloest', () => {
 		const { de, en: e } = deDannEn(() => P.anlegenToastRendern());
-		hat(de, 'erst Vergleich benennen');
-		hat(e, 'name the comparison first');
-		hatNicht(e, 'erst Vergleich benennen');
+		hat(de, 'erst Namen vergeben');
+		hat(e, 'enter a name first');
+		hatNicht(e, 'erst Namen vergeben');
 	});
 });
 
@@ -257,7 +259,7 @@ describe('AC-3: Orte-Reiter, Orte-Schritt, Neuer Ort englisch; Nutzlast nur Ort-
 	test('Orte-Schritt und Neuer Ort: Hinweise, Platzhalter, Schaltflaechen englisch; Koordinaten gleich', () => {
 		const { de, en: e } = deDannEn(() => P.orteSchrittRendern() + P.ortNeuRendern());
 		const s = sichtbar(e);
-		for (const t of ['Add new location', 'Smart import · URL from Komoot/Google Maps or coordinates', 'Resolve', 'In comparison · 2', 'min. 2 required', 'many — 3–5 recommended', 'good', 'No locations yet.', 'add on the left or pick below', '… or choose from saved locations', 'No saved locations yet.', 'No locations chosen yet.', 'Choose a location from the library', 'Detected', '＋ Add to comparison', 'Adding…', 'Other · 2', 'Module 1 · Add location', 'New location', 'Detected · preview', 'Source', 'Elevation (DEM)', '3250 m a.s.l.', 'Time zone', 'Country/region', 'Naming', 'Group (optional)', 'Meteorological lens (activity profile)', 'Cancel', 'Save location', 'Saving…', 'detected · komoot', 'General', 'Summer trekking'])
+		for (const t of ['Add new location', 'Smart import · URL from Komoot/Google Maps or coordinates', 'Resolve', 'Selected · 2', 'min. 1 required', 'many — 3–5 recommended', 'good', 'No locations yet.', 'add on the left or pick below', '… or choose from saved locations', 'No saved locations yet.', 'No locations chosen yet.', 'Choose a location from the library', 'Detected', '＋ Add', 'Adding…', 'Other · 2', 'Module 1 · Add location', 'New location', 'Detected · preview', 'Source', 'Elevation (DEM)', '3250 m a.s.l.', 'Time zone', 'Country/region', 'Naming', 'Group (optional)', 'Meteorological lens (activity profile)', 'Cancel', 'Save location', 'Saving…', 'detected · komoot', 'General', 'Summer trekking'])
 			hat(s, t);
 		for (const t of ['placeholder="Komoot URL, Google Maps or coordinates"', 'placeholder="Location name"', 'placeholder="Komoot link, Google Maps URL or coordinates…"', 'aria-label="Close"']) hat(e, t);
 		for (const k of ['47.0789, 11.6856', '47.07890°N · 11.68560°E']) {
@@ -319,16 +321,16 @@ describe('AC-7: Anlege-Flaechen englisch', () => {
 		const { en: e } = deDannEn(() => sichtbar(P.ANLEGE_FAELLE.anlegen_vergleich.map(P.anlegenRendern).join('\n')));
 		// #3198 (S4b-3): keine Profil-Kacheln mehr im Anlege-Editor.
 		for (const weg of ['Winter sports', 'Summer trekking', 'Activity profile']) assert.ok(!e.includes(weg), `„${weg}“ steht noch im Anlege-Editor`);
-		for (const s of ['Basics', 'Comparison name', 'Add locations →', 'Name missing', 'Location comparisons', 'New comparison', 'Enter name', 'Cancel', 'Activate briefing', 'Region optional · max 60', 'No name yet', 'Nothing set up yet']) hat(e, s);
-		// #2837 S2 (AC-3): der mobile Zurück-Pfeil trägt den Elternteil „Location comparisons"
+		for (const s of ['Basics', 'Name of the locations subscription', 'Add locations →', 'Name missing', 'Locations', 'New locations subscription', 'Enter name', 'Cancel', 'Activate briefing', 'Region optional · max 60', 'No name yet', 'Nothing set up yet']) hat(e, s);
+		// #2837 S2 (AC-3): der mobile Zurück-Pfeil trägt den Elternteil „Locations"
 		// (vorher „Comparisons") — je Render Desktop-Pfad UND mobiler Zurück-Pfeil.
-		assert.ok((e.match(/Location comparisons/g) ?? []).length >= 2 * P.ANLEGE_FAELLE.anlegen_vergleich.length, 'mobiler Zurück-Pfeil ohne Elternteil „Location comparisons"');
+		assert.ok((e.match(/Locations/g) ?? []).length >= 2 * P.ANLEGE_FAELLE.anlegen_vergleich.length, 'mobiler Zurück-Pfeil ohne Elternteil „Locations"');
 		assert.deepEqual(deutscheReste(e), []);
 	});
 	test('Anlegen Orte/weiter: Reiter, Fortschritt, Schaltflaechen englisch; Plural exakt', () => {
 		const { en: e } = deDannEn(() => sichtbar([...P.ANLEGE_FAELLE.anlegen_orte, ...P.ANLEGE_FAELLE.anlegen_weiter].map(P.anlegenRendern).join('\n')));
 		// #2794 S3a: kein eigener Wertebereiche-Schritt mehr, Fortschritt mit 4 Abschnitten.
-		for (const s of ['1 more location needed', '2 more locations needed', 'select at least 2 locations', 'Weather →', 'Set up delivery →', '1 / 4 sections set up', 'Set up alerts to activate']) hat(e, s);
+		for (const s of ['1 more location needed', 'select at least one location', 'Weather →', 'Set up delivery →', '1 / 4 sections set up', 'Set up alerts to activate']) hat(e, s);
 		assert.deepEqual(deutscheReste(e), []);
 	});
 });

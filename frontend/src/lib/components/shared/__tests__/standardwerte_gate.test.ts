@@ -252,8 +252,11 @@ describe('Wirkstelle Ortsvergleich (/compare/new): Pflichtangaben (AC-2, AC-5)',
 		assert.equal(e.u.canActivateNow, false, 'Messaufbau: Bestandsknopf muss gesperrt sein');
 		assert.ok(compareKnopfAktiv(e).every((a) => a === true));
 	});
-	test('AC-2: nur 1 Ort => deaktiviert', async () => {
-		assert.ok(compareKnopfAktiv(await compareUmgebung({ orte: 1 })).every((a) => a === false));
+	test('AC-2: kein Ort => deaktiviert (#3587: Untergrenze 1)', async () => {
+		assert.ok(compareKnopfAktiv(await compareUmgebung({ orte: 0 })).every((a) => a === false));
+	});
+	test('AC-2: genau 1 Ort => aktiv (#3587)', async () => {
+		assert.ok(compareKnopfAktiv(await compareUmgebung({ orte: 1 })).every((a) => a === true));
 	});
 	test('AC-2: ohne Namen => deaktiviert', async () => {
 		assert.ok(compareKnopfAktiv(await compareUmgebung({ name: '' })).every((a) => a === false));

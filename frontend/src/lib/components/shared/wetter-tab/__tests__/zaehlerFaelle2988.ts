@@ -9,7 +9,14 @@
 // werden nie aus dem neuen Code nacherzeugt.
 
 import { fixture, type Json } from './wetterTabDaten.ts';
-import { mitAlarmAb, mitEntwurf, mitMetrik, mitVorlage, ohneMetrik, type WetterStand } from '../wetterZustand.ts';
+import { mitAlarmAb, mitEntwurf, mitMetrik, mitVorlage as mitVorlageStand, ohneMetrik, type WetterStand } from '../wetterZustand.ts';
+
+/** Die Faelle sind eingefrorene Sollwerte VOR dem Umbau (Folge der bestehenden Liste). Seit #3368 setzt
+ *  `mitVorlage` zusaetzlich `folgeNeu` (Folge der Vorlage); das pruefen eigene Tests, hier bleibt der Stand ohne. */
+const mitVorlage: typeof mitVorlageStand = (...a) => {
+	const { folgeNeu: _f, ...stand } = mitVorlageStand(...a);
+	return stand;
+};
 import { AUSWAHL_ABLEITUNG, type Kontext } from '../ampelModell.ts';
 
 export const KONTEXTE: Kontext[] = ['route', 'vergleich'];

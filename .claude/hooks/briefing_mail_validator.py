@@ -297,6 +297,22 @@ def _column_hours_sum(html: str, *header_names: str, lang: str = "de") -> float 
     return total if found else None
 
 
+def _etappen_zeilen(html: str, *header_names: str, lang: str = "de") -> int:
+    """Zahl der verschiedenen Stunden der Etappentabellen mit dieser Spalte
+    (ohne 'Nacht am Ziel', jede Stunde einmal -- wie ``_column_hours_sum``)."""
+    stunden: set[str] = set()
+    night = _night_table_blocks(html, lang)
+    for block in _hourly_table_blocks(html, lang):
+        headers = _th_tokens(block)
+        if block in night or not any(h in headers for h in header_names):
+            continue
+        for row_html in _ROW_RE.findall(block):
+            cells = _TD_RE.findall(row_html)
+            if len(cells) == len(headers):
+                stunden.add(_strip_tags(cells[0]))
+    return len(stunden)
+
+
 def _night_table_blocks(html: str, lang: str = "de") -> set[str]:
     """Tabellen der 'Nacht am Ziel'-Sektion (#2104): der Renderer stellt den
     Kopf 'Nacht am Ziel' unmittelbar vor Desktop- UND Mobile-Tabelle."""
@@ -398,8 +414,17 @@ def _check_layer_consistency(html: str, lang: str = "de") -> list[str]:
     return errors
 
 
-def _check_metric_plausibility(html: str, lang: str = "de") -> list[str]:
-    """AC-4: Sonne-Pill vs. Σ Sonnenstunden; ‚kein Regen' vs. Regen-Summe."""
+def _check_metric_plausibility(
+    html: str, lang: str = "de", fenster_stunden: int | None = None,
+) -> list[str]:
+    """AC-4: Sonne-Pill vs. Σ Sonnenstunden; ‚kein Regen' vs. Regen-Summe.
+
+    ``fenster_stunden`` (#3091): Stundenzahl des Tagesfensters. Die Pille liest
+    das ganze Fenster, die Etappentabellen nur den Etappenteil davon (der Rest
+    bis zum Fensterende steht in 'Nacht am Ziel', ohne Sonne-Spalte): die
+    Pille darf die Tabellensumme um hoechstens die Fensterstunden OHNE
+    Tabellenzeile ueberschreiten, nie unterschreiten. ``None`` = Pille und
+    Tabellen decken dieselben Stunden (strenge Gleichheit, Altverhalten)."""
     errors: list[str] = []
     for pill in _pills(html):
         m = re.search(r"Sonne\s+(\d+(?:\.\d+)?)h", pill)
@@ -407,18 +432,20 @@ def _check_metric_plausibility(html: str, lang: str = "de") -> list[str]:
             continue
         pill_min = round(float(m.group(1)) * 60)
         sun_h = _column_hours_sum(html, "Sonne", "Sun", lang=lang)
+        zeilen = _etappen_zeilen(html, "Sonne", "Sun", lang=lang)
+        rest_min = 0 if fenster_stunden is None else max(0, fenster_stunden - zeilen) * 60
         if sun_h is None:
             # Emoji-Modus (#1432): keine 'X h'-Zahlen — statt (wie früher)
             # blind zu überspringen, greift die Obergrenzen-Prüfung: mehr
             # Sonnenminuten als sonnenfähige Stundenzeilen kann es nicht geben.
             cap = _sun_capacity_minutes(html, "Sonne", "Sun", lang=lang)
-            if cap is not None and pill_min > cap + _SONNE_TOL_MIN:
+            if cap is not None and pill_min > cap + rest_min + _SONNE_TOL_MIN:
                 errors.append(
                     f"FULL: Sonne-Widerspruch (Emoji-Modus) — Pill {pill_min} "
                     f"min > Obergrenze {cap:.0f} min der Sonne-Spalte"
                 )
             continue
-        if abs(pill_min - sun_h * 60) > _SONNE_TOL_MIN:
+        if not (sun_h * 60 - _SONNE_TOL_MIN <= pill_min <= sun_h * 60 + rest_min + _SONNE_TOL_MIN):
             errors.append(
                 f"FULL: Sonne-Widerspruch — Pill {pill_min} min vs. Tabelle "
                 f"{sun_h * 60:.0f} min (> {_SONNE_TOL_MIN})"
@@ -556,7 +583,8 @@ def _check_rendered(html: str, daten_erwartet: bool = True,
 # --------------------------------------------------------------------------- #
 def _validate_full(
     msg: Message, lang: str = "de", erwartet: tuple[bool, bool] = (True, False),
-    band: tuple[int, int] | None = (6, 22),
+    band: tuple[int, int] | None = (4, 22),
+    fenster_stunden: int | None = None,
 ) -> tuple[bool, list[str]]:
     """``erwartet`` = (Stundentabelle, Ausblick) laut Soll (#3047 F002);
     ``band`` = erlaubte Stunden (#3047 B-L5: mit ``--konfig`` aus Tagesfenster
@@ -588,7 +616,7 @@ def _validate_full(
         # AC-1 (kann RenderUnavailable werfen)
         errors.extend(_check_rendered(html, stunden_erwartet, ausblick_tag))
         errors.extend(_check_layer_consistency(html, lang))   # AC-3
-        errors.extend(_check_metric_plausibility(html, lang))  # AC-4
+        errors.extend(_check_metric_plausibility(html, lang, fenster_stunden))  # AC-4
 
     if not (msg["Subject"] or "").strip():
         errors.append("FULL: Subject ist leer")
@@ -596,7 +624,7 @@ def _validate_full(
     return len(errors) == 0, errors
 
 
-def _check_plausibility(html: str, lang: str = "de", band: tuple[int, int] | None = (6, 22)) -> list[str]:
+def _check_plausibility(html: str, lang: str = "de", band: tuple[int, int] | None = (4, 22)) -> list[str]:
     """Selbst-Konsistenz der Werte (weit kalibriert gegen False-Positives)."""
     errors: list[str] = []
     ranges = _TEMP_RANGE_RE.findall(html)
@@ -1211,6 +1239,91 @@ def ampel_werte_parsen(text: str) -> dict:
     return _soll_modul().ampel_werte_parsen(text, _AMPEL_SPALTEN)
 
 
+#: #2799 S7b2b (E2): Spalten mit Grenzen relativ zur hoechsten Stelle (Bezug + Offset).
+_RELATIVE_SPALTEN = ("freezing_level", "snowfall_limit")
+
+
+def _bezug_aus_pille(text: str, lang: str) -> tuple[int, int] | None:
+    """(relativ, absolut) aus „+250 m über höchster Stelle (2650 m)"; Vorzeichen
+    ``+``, ASCII ``-`` oder U+2212 (Klartext faltet). Andere Pille -> ``None``."""
+    from utils.ascii_fold import fold_ascii
+
+    norm = fold_ascii(unescape(text)).replace("−", "-")
+    for key in ("ueber_hoechste", "unter_hoechste"):
+        vor, rest = fold_ascii(_soll_modul().t(f"geteilt.bezug.{key}", lang)).split("{rel}")
+        mitte, nach = rest.split("{abs}")
+        treffer = re.search(re.escape(vor) + r"([+-]\d+)" + re.escape(mitte) + r"(\d+)"
+                            + re.escape(nach), norm)
+        if treffer:
+            return int(treffer.group(1)), int(treffer.group(2))
+    return None
+
+
+def pruefe_bezug_pille(text: str, bezug_etappen, lang: str = "de") -> str | None:
+    """#2799 S7b2b (AC-12): relativ = absolut minus Bezug (±1 m), der Bezug ist
+    eine der Etappen-Maximalhoehen aus der Konfiguration (nicht zirkulaer)."""
+    werte = _bezug_aus_pille(text, lang)
+    if werte is None:
+        return None
+    rel, absolut = werte
+    if any(abs(absolut - rel - b) <= 1 for b in bezug_etappen or ()):
+        return None
+    return (f"SOLL: Pille {text!r}: Bezug {absolut - rel} m (absolut {absolut} minus relativ "
+            f"{rel}) nicht in den Etappen-Maximalhoehen {list(bezug_etappen or ())} (±1 m)")
+
+
+def _bezug_der_mail(html: str, plain: str, lang: str) -> float | None:
+    """Angezeigter Bezug: Kennzahlen-Kachel „Max Höhe" (HTML), sonst Klartext
+    „max. N m", sonst aus einer Bezugs-Pille (absolut minus relativ)."""
+    label = re.escape(_soll_modul().t("mail.stats.max_hoehe", lang))
+    kachel = re.search(label + r"\s*</div>\s*<div[^>]*>\s*(\d+(?:\.\d+)?)", unescape(html))
+    klar = re.search(r"\bmax\.\s*(\d+(?:\.\d+)?)\s*m\b", plain)
+    if kachel or klar:
+        return float((kachel or klar).group(1))
+    for pille in _pills(html):
+        werte = _bezug_aus_pille(pille, lang)
+        if werte:
+            return float(werte[1] - werte[0])
+    return None
+
+
+def _relativ_gefaerbt(tabellen: list, relativ: list) -> list[str]:
+    """Relative Spalten, die in einer Etappen-Stundentabelle getoent sind."""
+    m = _soll_modul()
+    labels = {m._REG[x].col_label for x in relativ}
+    return sorted({sp for th, zeilen in tabellen for z in zeilen
+                   for sp, (attrs, inhalt) in zip(th[1:], z[1:])
+                   if sp in labels and m.ampel_farbe(attrs, inhalt) != "green"})
+
+
+def _soll_bezug(html: str, plain: str, s: dict, lang: str, tabellen: list) -> tuple[dict, list[str]]:
+    """#2799 S7b2b: Grenzen der relativen Spalten = Bezug der Mail + Offset; der
+    Bezug muss in ``bezug_etappen`` liegen. Ohne Bezug duerfen relative Spalten
+    nicht getoent sein (mit Hinweis „keine Höhe bekannt" oder ohne Quelle)."""
+    relativ = [x for x in _RELATIVE_SPALTEN if x in _AMPEL_SPALTEN]
+    if not relativ:
+        return s["ampel"], []
+    etappen = s.get("bezug_etappen") or []
+    fehler = [f for f in (pruefe_bezug_pille(p, etappen, lang) for p in _pills(html)) if f]
+    bezug = _bezug_der_mail(html, plain, lang)
+    if bezug is None:
+        gefaerbt = _relativ_gefaerbt(tabellen, relativ)
+        if gefaerbt:
+            quelle = ("Hinweis 'keine Hoehe bekannt'" if _soll_modul().t("geteilt.bezug.keine_hoehe", lang)
+                      in unescape(html) else "kein Bezug (Kachel, Klartext, Pille)")
+            fehler.append(f"SOLL: Ampelfarbe relative Spalte(n) {gefaerbt} getoent, aber {quelle} "
+                          f"in der Mail -- Bezug fehlt")
+        return {k: v for k, v in s["ampel"].items() if k not in relativ}, fehler
+    if not any(abs(bezug - b) <= 1 for b in etappen):
+        fehler.append(f"SOLL: Bezug {bezug:g} m der Mail nicht in den Etappen-Maximalhoehen "
+                      f"{list(etappen)} der Konfiguration")
+    grenzen = dict(s["ampel"])
+    for mid in relativ:
+        grenzen[mid] = {seite: {k: (None if v is None else v + bezug) for k, v in (e or {}).items()}
+                        for seite, e in (s["ampel"].get(mid) or {}).items()}
+    return grenzen, fehler
+
+
 def _soll_ampel(html: str, plain: str, s: dict, lang: str, roh: dict | None = None) -> list[str]:
     """Ampelfarbe der Etappen-Stundentabellen gegen die Ampel-Grenzen; erste
     Abweichung je Tabelle und Spalte. Vergleichswert je Zelle: die Zahl der
@@ -1223,7 +1336,8 @@ def _soll_ampel(html: str, plain: str, s: dict, lang: str, roh: dict | None = No
     m = _soll_modul()
     spalten = {m._REG[x].col_label: x for x in _AMPEL_SPALTEN}
     klar = _klartext_zellen(plain, lang, s.get("etappen", ()))["Etappen-Stundentabelle"]
-    tabellen, roh, fehler = _etappen_tabellen_attrs(html, lang), roh or {}, []
+    tabellen, roh = _etappen_tabellen_attrs(html, lang), roh or {}
+    grenzen, fehler = _soll_bezug(html, plain, s, lang, tabellen)  # #2799 S7b2b
     for mid, segmente in roh.items():
         for sid, liste in segmente.items():
             if not 1 <= int(sid) <= len(tabellen):  # nie still ueberspringen (wie #3232 AC-7)
@@ -1245,9 +1359,9 @@ def _soll_ampel(html: str, plain: str, s: dict, lang: str, roh: dict | None = No
                 liste = (roh.get(mid) or {}).get(str(i + 1)) or []
                 if form == m.ZAHL or re.search(r"\d", werte.get(spalte, "")):
                     text = _strip_tags(inhalt) if form == m.ZAHL else werte[spalte]
-                    diff = _ampel_diff(m, s["ampel"], mid, text, ist)
+                    diff = _ampel_diff(m, grenzen, mid, text, ist)
                 elif j < len(liste) and liste[j] is not None:
-                    stufe = m.ampel_stufe(s["ampel"], mid, float(liste[j]))
+                    stufe = m.ampel_stufe(grenzen, mid, float(liste[j]))
                     diff = f"{ist} statt {stufe}" if stufe is not None and ist != stufe else None
                 elif form == m.SYMBOL:
                     continue  # #2799 S7a2: Symbol (Wolken Einfach) ist kein Vergleichswert
@@ -1383,8 +1497,14 @@ def validate_message(
 
     mail_format = msg["X-GZ-Format"]
     if mail_format == "full":
-        band = _soll_report(msg, soll)["stundenband"] if soll and soll.get("kontext") == "trip" else (6, 22)
-        ok, errors = _validate_full(msg, lang, _tabellen_erwartet(msg, soll), band)
+        if soll and soll.get("kontext") == "trip":
+            report = _soll_report(msg, soll)
+            band = report["stundenband"]
+            fenster = report["tagesfenster"]
+            stunden = (fenster[1] - fenster[0] + 1) if fenster[0] <= fenster[1] else 24 - fenster[0] + fenster[1] + 1
+        else:  # ohne Konfig: Vorgabe-Band 04-22; Fenster unbekannt -> Sonne streng
+            band, stunden = (4, 22), None
+        ok, errors = _validate_full(msg, lang, _tabellen_erwartet(msg, soll), band, stunden)
     elif mail_format == "compact":
         ueberblick = soll is None or soll.get("kontext") != "trip" or _soll_report(msg, soll)["ueberblick"]
         ok, errors = _validate_compact(msg, max_bytes, lang, ueberblick)

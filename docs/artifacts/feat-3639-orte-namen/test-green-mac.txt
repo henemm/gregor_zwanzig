@@ -1,0 +1,42 @@
+
+> frontend@0.0.1 test
+> node --import ./test-lib-loader.mjs --experimental-strip-types --experimental-test-module-mocks --test src/lib/i18n/__tests__/orte_bereichsname_oberflaeche_3639.test.ts
+
+(node:70602) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ AC-1..AC-4 Katalog
+  ✔ ac1_katalog_de_en: zehn Schlüssel haben die neuen Werte, keiner nennt „Vergleich“/„comparison“ (1.000458ms)
+✔ AC-1..AC-4 Katalog (1.861875ms)
+▶ AC-3 Anlege-Assistent (echter CompareNewEditor)
+  ✔ ac2_anlegen_gerendert (de): Eyebrow, Reiter, Sperrhinweis, Spaltenkopf, Brotkrumen, kein „Vergleich“ (268.758708ms)
+  ✔ ac2_anlegen_gerendert (en): Eyebrow, Reiter, Sperrhinweis, Spaltenkopf, Brotkrumen, kein „Vergleich“ (1.402167ms)
+✔ AC-3 Anlege-Assistent (echter CompareNewEditor) (270.289833ms)
+▶ AC-2 Liste und Hub-Kopf
+  ✔ ac2_liste_und_hub_gerendert (de): Überschrift der Liste und Brotkrumen-Elternteil des HubKopf (26.602209ms)
+  ✔ ac2_liste_und_hub_gerendert (en): Überschrift der Liste und Brotkrumen-Elternteil des HubKopf (0.831667ms)
+✔ AC-2 Liste und Hub-Kopf (27.527ms)
+▶ AC-1 Menü (echtes Layout: Sidebar + Handy-Leiste)
+  ✔ ac1_menue_gerendert (de): Hauptmenü und Handy-Leiste heißen „Orte“ (2.294584ms)
+  ✔ ac1_menue_gerendert (en): Hauptmenü und Handy-Leiste heißen „Locations“ (0.674875ms)
+✔ AC-1 Menü (echtes Layout: Sidebar + Handy-Leiste) (3.061833ms)
+▶ AC-4 Startseite (Willkommen-Karte)
+  ✔ ac4_startseite (de): Anlege-Knopf der Orte (0.38ms)
+  ✔ ac4_startseite (en): Anlege-Knopf der Orte (0.160542ms)
+✔ AC-4 Startseite (Willkommen-Karte) (0.587292ms)
+▶ AC-5 Listen- und Archivtexte
+  ✔ ac5_liste_texte katalog: neun Schlüssel DE/EN, kein „Vergleich“/„comparison“ (0.126667ms)
+  ✔ ac5_liste_texte orte_liste (de): Kopfzeile, Einleitung, Leertext der leeren Orte-Liste (0.444209ms)
+  ✔ ac5_liste_texte orte_liste (en): Kopfzeile, Einleitung, Leertext der leeren Orte-Liste (0.326042ms)
+  ✔ ac5_liste_texte archiv (de): Einleitung, Reiter, Typ-Spalte (11.554125ms)
+  ✔ ac5_liste_texte archiv (en): Einleitung, Reiter, Typ-Spalte (0.362583ms)
+✔ AC-5 Listen- und Archivtexte (12.900708ms)
+(node:70602) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 14
+ℹ suites 6
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1734.612417

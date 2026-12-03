@@ -731,6 +731,18 @@ def _trip_aus_tabelle(dc: dict, grund: list[dict]) -> tuple[list[dict], list[str
     return _mit_tabelle(liste, dc), _tabellen_folge(dc, grund_ids, "outlook", "trip")
 
 
+def _bezug_etappen(trip: dict) -> list[float]:
+    """#2799 S7b2b: hoechste Wegpunkthoehe je Etappe (Rechnung wie
+    ``_compute_stage_stats``: Etappen mit weniger als zwei Wegpunkten ohne Wert)."""
+    hoehen = []
+    for st in trip.get("stages") or []:
+        wps = [w for w in (st.get("waypoints") or []) if isinstance(w, dict)] if isinstance(st, dict) else []
+        werte = [w["elevation_m"] for w in wps if isinstance(w.get("elevation_m"), (int, float))]
+        if len(wps) >= 2 and werte:
+            hoehen.append(max(werte))
+    return hoehen
+
+
 def trip_soll(trip: dict, report: str = "evening") -> dict:
     """Soll eines Trip-Briefings fuer ``report`` (morning/evening)."""
     dc = _mit_grundauswahl_tabelle(_trip_display_config(trip), "trip")
@@ -782,7 +794,10 @@ def trip_soll(trip: dict, report: str = "evening") -> dict:
         "warnungen": warnungen_an(trip),
         "ueberblick_folge": ueberblick_folge(liste),
         "ampel": ampel_grenzen(dc),
+        # #2799 S7b2b: Bezug der relativen Spalten (nicht zirkulaer aus der Mail).
+        "bezug_etappen": _bezug_etappen(trip),
         "stundenband": stundenband(trip),
+        "tagesfenster": tagesfenster(rc.get("day_window_start_hour"), rc.get("day_window_end_hour")),
     }
 
 
@@ -984,16 +999,16 @@ def ueberblick_folge(liste: list[dict]) -> list[str]:
 
 
 def stundenband(trip: dict) -> tuple[int, int] | None:
-    """Erlaubte Stunden der Etappentabellen: vom frueheren aus Fensterbeginn
-    (ADR-0035) und Etappenstart (Vorgabe 08:00), hoechstens 06, bis zum
-    spaeteren aus Fensterende und 22; Fenster ueber Mitternacht -> keine Grenze."""
+    """Erlaubte Stunden der Etappentabellen (#3091, ADR-0035-Nachtrag): ab
+    Fensterbeginn -- der erste Etappenteil beginnt am Fensterstart, nie an der
+    Gehzeit-Startzeit, ein frueherer Etappenstart weitet das Band nicht --
+    bis zum spaeteren aus Fensterende und 22; Fenster ueber Mitternacht ->
+    keine Grenze."""
     rc = trip.get("report_config") or {}
     start, ende = tagesfenster(rc.get("day_window_start_hour"), rc.get("day_window_end_hour"))
     if start > ende:
         return None
-    starts = [int(s["start_time"][:2]) for s in trip.get("stages") or [] if isinstance(s, dict)
-              and re.match(r"\d{2}:\d{2}", str(s.get("start_time") or ""))] or [8]
-    return min(start, *starts, 6), max(ende, 22)
+    return start, max(ende, 22)
 
 
 def orte_standardzeilen() -> list[tuple[str, str]]:

@@ -173,7 +173,9 @@ const NEU_FREIGEGEBEN = new Set([
 	'wetter.dialog.name_platzhalter',
 	'wetter.dialog.beschreibung_platzhalter',
 	// #3189 (Spec feat_3189_vorlage_herkunft.md AC-4): Unterzeile „aus {name} gespeichert“ eigener Vorlagen.
-	'wetter.vorlage.eigene_aus_herkunft'
+	'wetter.vorlage.eigene_aus_herkunft',
+	// #3086 (Spec fix_3086_luftdruck_erklaersatz.md AC-1/AC-2/AC-6): Erklärsatz für Vorboten ohne Ampel (Luftdruck).
+	'wetter.erklaer.vorbote_anzeige'
 ]);
 // #2913 Scheibe (c) Fix-Loop 2 (Bildprüfer Runde 1, Befund 1): Label wie im Mockup mit Doppelpunkt. Bewusst geändert,
 // mit genau dem erwarteten neuen Wert — jede andere Änderung bleibt rot.

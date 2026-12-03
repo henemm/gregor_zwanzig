@@ -60,7 +60,7 @@ _VALIDATORS = [
     ("email_spec_validator.py", "*_email_validation.yaml", {"min_locations": 3}),
     ("radar_alert_mail_validator.py", "*_radar_alert_validation.yaml", {}),
     ("official_alert_mail_validator.py", "*_official_alert_validation.yaml", {}),
-    # #3625: Abweichungs-Alarm (Gate-Abnehmer folgt in S3 #3627, daher nicht in _GATE_CASES)
+    # #3625: Abweichungs-Alarm (Gate-Abnehmer seit S3 #3627, siehe _GATE_CASES)
     ("deviation_alert_mail_validator.py", "*_deviation_alert_validation.yaml", {}),
 ]
 
@@ -171,12 +171,20 @@ _GATE_CASES = [
     ),
     (
         "radar_alert_mail_validator.py", "radar_alert_validation",
-        "_radar_validator_log_ok", "src/output/renderers/alert/render.py", {},
+        # #3628 (S4): das Gate zaehlt nur Laeufe mit Einstellungs-Abgleich.
+        "_radar_validator_log_ok", "src/output/renderers/alert/render.py",
+        {"einstellung": True},
     ),
     (
         "official_alert_mail_validator.py", "official_alert_validation",
         "_official_validator_log_ok",
-        "src/output/renderers/alert/official_alerts.py", {},
+        "src/output/renderers/alert/official_alerts.py", {"einstellung": True},
+    ),
+    # #3627 (S3): das Gate verlangt den Abweichungs-Nachweis fuer die
+    # Alarm-Renderer (Frische gegen dieselben Radar-Muster-Dateien).
+    (
+        "deviation_alert_mail_validator.py", "deviation_alert_validation",
+        "_deviation_validator_log_ok", "src/output/renderers/alert/render.py", {},
     ),
 ]
 

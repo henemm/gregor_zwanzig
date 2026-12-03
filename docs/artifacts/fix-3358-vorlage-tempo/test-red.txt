@@ -1,0 +1,145 @@
+TAP version 13
+# warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+# Using CPython 3.13.18 interpreter at: /usr/local/bin/python3
+# Creating virtual environment at: .venv
+#    Building gregor-zwanzig @ file:///home/user/wt-3358
+#       Built gregor-zwanzig @ file:///home/user/wt-3358
+# Installed 59 packages in 27ms
+# Subtest: E102: Bearbeiten, die Fortbewegung fasst die gespeicherte Wahl nicht an
+    # Subtest: Bearbeiten, Trip mit tempo Rad: Metrikwahl bleibt, Öffnen löst keinen PUT aus
+    ok 1 - Bearbeiten, Trip mit tempo Rad: Metrikwahl bleibt, Öffnen löst keinen PUT aus
+      ---
+      duration_ms: 2098.009216
+      type: 'test'
+      ...
+    # Subtest: Gegenprobe E102: eine andere Änderung danach speichert Vorlage und Metrikwahl unverändert mit
+    ok 2 - Gegenprobe E102: eine andere Änderung danach speichert Vorlage und Metrikwahl unverändert mit
+      ---
+      duration_ms: 65.064389
+      type: 'test'
+      ...
+    1..2
+ok 1 - E102: Bearbeiten, die Fortbewegung fasst die gespeicherte Wahl nicht an
+  ---
+  duration_ms: 2163.873241
+  type: 'suite'
+  ...
+# Subtest: E101, E103 bis E105: Anlegen, die Vorlage folgt der Fortbewegung
+    # Subtest: Anlegen: Fortbewegung fuss ⇒ Vorlage alpen-trekking; ungesicherte Wahl bleibt
+    not ok 1 - Anlegen: Fortbewegung fuss ⇒ Vorlage alpen-trekking; ungesicherte Wahl bleibt
+      ---
+      duration_ms: 27.905035
+      type: 'test'
+      location: '/home/user/wt-3358/frontend/src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358.test.ts:92:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        + actual - expected
+        
+        + 'allgemein'
+        - 'alpen-trekking'
+             ^
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 'alpen-trekking'
+      actual: 'allgemein'
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///home/user/wt-3358/frontend/src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358.test.ts:103:11)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Promise.all (index 0)
+        async Suite.run (node:internal/test_runner/test:1442:7)
+        async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: Anlegen: Fortbewegung rad ⇒ Vorlage radtour; ungesicherte Wahl bleibt
+    not ok 2 - Anlegen: Fortbewegung rad ⇒ Vorlage radtour; ungesicherte Wahl bleibt
+      ---
+      duration_ms: 30.35822
+      type: 'test'
+      location: '/home/user/wt-3358/frontend/src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358.test.ts:92:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        + actual - expected
+        
+        + 'allgemein'
+        - 'radtour'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 'radtour'
+      actual: 'allgemein'
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///home/user/wt-3358/frontend/src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358.test.ts:103:11)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: Anlegen: Fortbewegung mtb ⇒ Vorlage radtour; ungesicherte Wahl bleibt
+    not ok 3 - Anlegen: Fortbewegung mtb ⇒ Vorlage radtour; ungesicherte Wahl bleibt
+      ---
+      duration_ms: 24.847854
+      type: 'test'
+      location: '/home/user/wt-3358/frontend/src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358.test.ts:92:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        + actual - expected
+        
+        + 'allgemein'
+        - 'radtour'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 'radtour'
+      actual: 'allgemein'
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///home/user/wt-3358/frontend/src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358.test.ts:103:11)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: Anlegen: Fortbewegung ski ⇒ Vorlage skitouren; ungesicherte Wahl bleibt
+    not ok 4 - Anlegen: Fortbewegung ski ⇒ Vorlage skitouren; ungesicherte Wahl bleibt
+      ---
+      duration_ms: 28.599059
+      type: 'test'
+      location: '/home/user/wt-3358/frontend/src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358.test.ts:92:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        + actual - expected
+        
+        + 'allgemein'
+        - 'skitouren'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 'skitouren'
+      actual: 'allgemein'
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///home/user/wt-3358/frontend/src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358.test.ts:103:11)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    1..4
+not ok 2 - E101, E103 bis E105: Anlegen, die Vorlage folgt der Fortbewegung
+  ---
+  duration_ms: 112.14253
+  type: 'suite'
+  location: '/home/user/wt-3358/frontend/src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358.test.ts:89:1'
+  failureType: 'subtestsFailed'
+  error: '4 subtests failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..2
+# tests 6
+# suites 2
+# pass 2
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2723.56583

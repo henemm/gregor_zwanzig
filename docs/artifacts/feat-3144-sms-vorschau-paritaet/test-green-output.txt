@@ -1,0 +1,17 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.6.0
+rootdir: /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/stateless-snacking-shannon
+configfile: pyproject.toml
+plugins: socket-0.8.0, xdist-3.8.0, timeout-2.4.0, anyio-4.14.2
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+collected 52 items
+
+tests/tdd/test_3144_sms_vorschau_paritaet.py ..........                  [ 19%]
+tests/tdd/test_trip_briefing_aufbau.py .................                 [ 51%]
+tests/tdd/test_trip_briefing_aufbau_luecken.py ................          [ 82%]
+tests/unit/test_preview_night_block.py ......                            [ 94%]
+tests/tdd/test_sms_preview_matches_sent.py ...                           [100%]
+
+============================= 52 passed in 10.35s ==============================

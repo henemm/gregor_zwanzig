@@ -84,7 +84,7 @@ describe('AC-6: Leerzustand eines Bestandskontos auf Englisch', () => {
 		assert.ok(s.includes('Welcome to Gregor 20'), s);
 		assert.ok(s.includes('Create your first trip or start a location comparison.'), s);
 		assert.ok(s.includes('+ New trip'), s);
-		assert.ok(s.includes('+ New comparison'), s);
+		assert.ok(s.includes('+ New locations subscription'), s);
 		assert.doesNotMatch(s, DEUTSCH);
 		assert.deepEqual(restwoerter(leer()), []);
 	});

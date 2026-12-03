@@ -224,10 +224,10 @@ test.describe.serial('Onboarding S2: Willkommen, Startklar-Checkliste, echte Tes
 		await page.close();
 	});
 
-	test('AC-16: "+ Neuer Vergleich" in Kopfzeile und Willkommen fuehrt auf /compare/new', async () => {
+	test('AC-16: "+ Neues Orte-Abo" in Kopfzeile und Willkommen fuehrt auf /compare/new', async () => {
 		const page = await gastKontext!.newPage();
 		await page.goto('/');
-		await page.locator('header[data-slot="page-header"]').getByRole('link', { name: /Neuer Vergleich/ }).click();
+		await page.locator('header[data-slot="page-header"]').getByRole('link', { name: /Neues Orte-Abo/ }).click();
 		await expect(page).toHaveURL(/\/compare\/new(\?|$)/);
 
 		await page.goto('/');

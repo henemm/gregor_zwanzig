@@ -293,6 +293,10 @@ func UpdateBriefingHandler(s *store.Store) http.HandlerFunc {
 		if presetGrenzenVerletzt(w, r, &original, preset) {
 			return
 		}
+		// Issue #3720: Mindest-Ruhezeit wie UpdateComparePresetHandler.
+		if alertCooldownVerletzt(w, r, preset.AlertCooldownMinutes, original.AlertCooldownMinutes) {
+			return
+		}
 		// Issue #1250 Scheibe 7b: nur die eigene Datei per-Datei zurueckschreiben.
 		if err := s.SaveComparePreset(preset); err != nil {
 			writeSaveError(w, r, err)

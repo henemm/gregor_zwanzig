@@ -50,13 +50,36 @@ def _lade_min_executed() -> int:
     return wert
 
 
+def _rote_namen(report: dict) -> list[str]:
+    """Titel der unerwarteten (roten) Testfaelle samt Fehlerzeile, nur fuer die Log-Ausgabe."""
+    namen: list[str] = []
+
+    def gehe(suite: dict, datei: str) -> None:
+        for spec in suite.get("specs", []) or []:
+            for test in spec.get("tests", []) or []:
+                if test.get("status") == "unexpected":
+                    fehler = ""
+                    for res in test.get("results", []) or []:
+                        err = (res.get("error") or {}).get("message") or ""
+                        if err:
+                            fehler = err.strip().splitlines()[0][:300]
+                    namen.append(f"{suite.get('file') or datei}: {spec.get('title')} -- {fehler}")
+        for kind in suite.get("suites", []) or []:
+            gehe(kind, suite.get("file") or datei)
+
+    for suite in report.get("suites", []) or []:
+        gehe(suite, suite.get("file") or "")
+    return namen
+
+
 def main() -> int:
     if len(sys.argv) < 2:
         print("FEHLER: kein Report-Pfad uebergeben. Aufruf: e2e_gate.py <report.json>", file=sys.stderr)
         return 2
     report_pfad = Path(sys.argv[1])
     min_executed = _lade_min_executed()
-    stats = _lade_report(report_pfad).get("stats", {})
+    report = _lade_report(report_pfad)
+    stats = report.get("stats", {})
     expected = int(stats.get("expected", 0))
     unexpected = int(stats.get("unexpected", 0))
     skipped = int(stats.get("skipped", 0))
@@ -73,6 +96,8 @@ def main() -> int:
         print(f"E2E-GATE ROT ({report_pfad.name}):", file=sys.stderr)
         for zeile in verstoesse:
             print(f"  - {zeile}", file=sys.stderr)
+        for name in _rote_namen(report):
+            print(f"  ROT: {name}", file=sys.stderr)
         print(f"Zahlen: expected={expected} unexpected={unexpected} skipped={skipped} "
               f"E2E_MIN_EXECUTED={min_executed}", file=sys.stderr)
         return 1

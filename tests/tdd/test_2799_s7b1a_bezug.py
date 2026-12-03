@@ -346,6 +346,9 @@ def _absolute_ampel(dc) -> dict:
 
     ampel = resolve_ampel(dc)
     ampel["metrics"]["freezing_level"]["lower"] = {"red": 2100, "orange": 2400, "yellow": 2700}
+    # #2799 S7b2a: bezugsbereinigte Ampeln tragen den Marker ``bezug_m``; ohne
+    # ihn liefert ``schwellen_aus_ampel`` fuer relative Metriken keine Grenzen.
+    ampel["bezug_m"] = 2400
     return ampel
 
 

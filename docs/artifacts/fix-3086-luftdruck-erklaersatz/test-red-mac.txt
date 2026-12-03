@@ -1,0 +1,324 @@
+(node:11917) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ AC-21: wetter.json DE/EN — Bestandstexte unverändert gegenüber dem Abzweigpunkt von origin/main
+  ✔ de/wetter.json: Bestandsschlüssel byte-gleich, nur freigegebene Schlüssel neu (7.478042ms)
+  ✔ en/wetter.json: Bestandsschlüssel byte-gleich, nur freigegebene Schlüssel neu (7.079ms)
+  ✔ #2966 AC-3: Warnung in zwei Schlüsseln, Wortlaut DE und EN festgeschrieben (0.232375ms)
+  ✔ #3189 AC-4: wetter.vorlage.eigene_aus_herkunft in DE und EN, Platzhalter {name} in beiden (0.18125ms)
+  ✔ DE und EN haben dieselben wetter.*-Schlüssel (0.308166ms)
+✔ AC-21: wetter.json DE/EN — Bestandstexte unverändert gegenüber dem Abzweigpunkt von origin/main (15.790583ms)
+▶ AC-21: keine hartcodierten Nutzertexte in den neuen Bausteinen
+  ✔ atoms/Skelett.svelte: kein Textknoten/beschriftendes Attribut außerhalb des Katalogs (0.876708ms)
+  ✔ molecules/Einstellungszeile.svelte: kein Textknoten/beschriftendes Attribut außerhalb des Katalogs (0.354584ms)
+  ✔ molecules/ChipLeiste.svelte: kein Textknoten/beschriftendes Attribut außerhalb des Katalogs (0.134292ms)
+  ✔ shared/WetterTab.svelte: kein Textknoten/beschriftendes Attribut außerhalb des Katalogs (0.087583ms)
+  ✔ organisms/wetter-tab/WetterTabInhalt.svelte: kein Textknoten/beschriftendes Attribut außerhalb des Katalogs (2.505375ms)
+✔ AC-21: keine hartcodierten Nutzertexte in den neuen Bausteinen (4.09825ms)
+(node:11918) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ AC-3/AC-3b: Zeilenfolge folgt dem Rang aus /api/metrics
+  ✔ eigenschaftenAusKatalog reicht `rang` unverändert durch (146.811667ms)
+  ✔ Auswahl [Regenwahrscheinlichkeit, Gewitter] → Gewitter steht vorn (0.881833ms)
+  ✔ Trip Alpen-Trekking: Zeilen in Mockup-Reihenfolge, unabhängig von der Eingangsreihenfolge (0.635583ms)
+  ✔ Orte Allgemein: Zeilen in Mockup-Reihenfolge, unabhängig von der Eingangsreihenfolge (0.505875ms)
+  ✔ gleicher oder fehlender Rang behält die Auswahl-Reihenfolge (stabil) (0.546584ms)
+  ✔ „Nicht im Briefing“ bietet in derselben Rangfolge an (Gewitter vor Regenwahrscheinlichkeit) (0.556875ms)
+✔ AC-3/AC-3b: Zeilenfolge folgt dem Rang aus /api/metrics (150.499ms)
+▶ AC-1: Vorboten zeigen „Vorbote, kein Alarm“, Gipfel in Wolken nicht
+  ✔ wind_chill (de) (4.059125ms)
+  ✔ wind_chill (en) (1.068375ms)
+  ✔ cloud_total (de) (0.578208ms)
+  ✔ cloud_total (en) (0.52225ms)
+  ✔ dewpoint (de) (0.532083ms)
+  ✔ dewpoint (en) (0.462917ms)
+  ✖ pressure (de) (0.643417ms)
+  ✖ pressure (en) (0.415875ms)
+  ✔ cloud_low ist kein Vorbote und zeigt „kein Alarm“ (0.545584ms)
+✖ AC-1: Vorboten zeigen „Vorbote, kein Alarm“, Gipfel in Wolken nicht (9.059708ms)
+▶ AC-2: Gewitter-Erklärsatz „mittel oder hoch“
+  ✔ mittel=orange, hoch=red, Alarm ab Orange (de) (0.714666ms)
+  ✔ mittel=orange, hoch=red, Alarm ab Orange (en) (0.55675ms)
+  ✔ mittel=yellow, hoch=orange, Alarm ab Orange (de) (0.761917ms)
+  ✔ mittel=yellow, hoch=orange, Alarm ab Orange (en) (0.405792ms)
+  ✔ Skala bleibt „keins · mittel · hoch“ (Regressionsschutz) (0.189959ms)
+✔ AC-2: Gewitter-Erklärsatz „mittel oder hoch“ (2.707458ms)
+▶ AC-6: Erklärsatz nennt das Stufenwort groß
+  ✔ Böen, Alarm ab yellow (de) (0.500625ms)
+  ✔ Böen, Alarm ab yellow (en) (0.376417ms)
+  ✔ Böen, Alarm ab orange (de) (0.362708ms)
+  ✔ Böen, Alarm ab orange (en) (0.380959ms)
+  ✔ Böen, Alarm ab red (de) (0.34175ms)
+  ✔ Böen, Alarm ab red (en) (0.375708ms)
+✔ AC-6: Erklärsatz nennt das Stufenwort groß (2.415834ms)
+▶ AC-5: „9 von 13 Metriken … 3 können keinen auslösen“
+  ✔ Messaufbau: 10 alarmfähige, 3 nicht alarmfähige Metriken (0.327583ms)
+  ✔ Zähler (de) (0.412833ms)
+  ✔ Zähler (en) (0.335666ms)
+  ✔ Stufe „nie“ senkt nur die erste Zahl (0.334667ms)
+✔ AC-5: „9 von 13 Metriken … 3 können keinen auslösen“ (1.462541ms)
+▶ AC-4: Wertebereiche und Alarme-Seite nutzen den Katalognamen
+  ✔ Katalog /api/metrics liefert die neuen deutschen Namen (0.265125ms)
+  ✔ Alarme-Seite zeigt denselben Namen (0.063ms)
+✔ AC-4: Wertebereiche und Alarme-Seite nutzen den Katalognamen (0.351875ms)
+(node:11919) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ AC-1/AC-2: Luftdruck (Vorbote ohne Ampel) hat einen eigenen Erklärsatz
+  ✔ Echte Katalogdaten: Luftdruck ist Vorbote und reine Anzeige (148.868541ms)
+  ✖ AC-1 Deutsch (3.790333ms)
+  ✖ AC-2 Englisch (0.702375ms)
+✖ AC-1/AC-2: Luftdruck (Vorbote ohne Ampel) hat einen eigenen Erklärsatz (153.815708ms)
+▶ AC-3: Vorboten mit Ampel behalten den Vorbote-Satz
+  ✔ wind_chill (1.189125ms)
+  ✔ cloud_total (0.768875ms)
+  ✔ dewpoint (0.943125ms)
+✔ AC-3: Vorboten mit Ampel behalten den Vorbote-Satz (3.0245ms)
+▶ AC-4: reine Anzeige ohne Vorbote behält den Anzeige-Satz
+  ✔ wind_direction (0.543ms)
+✔ AC-4: reine Anzeige ohne Vorbote behält den Anzeige-Satz (0.604334ms)
+▶ AC-5: Untertitel und rechte Beschriftung bleiben
+  ✔ Luftdruck DE und EN (0.465125ms)
+✔ AC-5: Untertitel und rechte Beschriftung bleiben (0.508958ms)
+▶ AC-6: Katalogschlüssel in beiden Sprachen, gleiche Platzhaltermenge
+  ✖ wetter.erklaer.vorbote_anzeige (0.350833ms)
+✖ AC-6: Katalogschlüssel in beiden Sprachen, gleiche Platzhaltermenge (0.388042ms)
+▶ Adversary: Weiche des Erklärsatzes (reine Funktion)
+  ✖ Alarmfähige Metrik bekommt nie den Vorbote-Anzeige-Satz (auch bei widersprüchlichen Flags) (0.234375ms)
+✖ Adversary: Weiche des Erklärsatzes (reine Funktion) (0.260917ms)
+(node:11920) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ AC-5: das Golden enthaelt die 112 Bestandsschluessel (0.321833ms)
+✔ AC-5: jeder bewusst geaenderte Schluessel ist ein Bestandsschluessel mit anderem Wert (0.090833ms)
+✔ AC-5: jeder Bestandsschluessel ist mit byte-gleichem Wert in der de-Karte (0.31275ms)
+✖ AC-5: die de-Karte enthaelt ausser dem Bestand nur die neuen Schluessel dieses und der Folgepakete (2.658125ms)
+✔ AC-5: trFor(de) und tr() mit Standard-Locale liefern die Bestandstexte unveraendert (0.245958ms)
+ℹ tests 57
+ℹ suites 14
+ℹ pass 50
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 560.994625
+
+✖ failing tests:
+
+test at src/lib/components/shared/wetter-tab/__tests__/fix2955_metrik_inhalte.test.ts:136:4
+✖ pressure (de) (0.643417ms)
+  AssertionError [ERR_ASSERTION]: pressure/de: „Vorbote ohne Ampel: nur zur Anzeige, kein Alarm.“ fehlt in „− pressure hPa · Vorbote, kein Alarm keine Ampel, nur Anzeige Nur im Briefing gefärbt. Vorboten lösen keinen Alarm aus. kein Alarm (Vorbote)“
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/adaptive-kindling-bonbon/frontend/src/lib/components/shared/wetter-tab/__tests__/fix2955_metrik_inhalte.test.ts:141:34)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/lib/components/shared/wetter-tab/__tests__/fix2955_metrik_inhalte.test.ts:136:4
+✖ pressure (en) (0.415875ms)
+  AssertionError [ERR_ASSERTION]: pressure/en: „Precursor without a traffic light: display only, no alert.“ fehlt in „− pressure hPa · precursor, no alert no traffic light, display only Only coloured in the briefing. Precursors do not trigger alerts. no alert (precursor)“
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/adaptive-kindling-bonbon/frontend/src/lib/components/shared/wetter-tab/__tests__/fix2955_metrik_inhalte.test.ts:141:34)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/lib/components/shared/wetter-tab/__tests__/fix3086_luftdruck_erklaersatz.test.ts:59:2
+✖ AC-1 Deutsch (3.790333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Nur im Briefing gefärbt. Vorboten lösen keinen Alarm aus.'
+  - 'Vorbote ohne Ampel: nur zur Anzeige, kein Alarm. Roh oder Einfach stellst du unten unter „Was steht wo“ ein.'
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/adaptive-kindling-bonbon/frontend/src/lib/components/shared/wetter-tab/__tests__/fix3086_luftdruck_erklaersatz.test.ts:61:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Nur im Briefing gefärbt. Vorboten lösen keinen Alarm aus.',
+    expected: 'Vorbote ohne Ampel: nur zur Anzeige, kein Alarm. Roh oder Einfach stellst du unten unter „Was steht wo“ ein.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/components/shared/wetter-tab/__tests__/fix3086_luftdruck_erklaersatz.test.ts:64:2
+✖ AC-2 Englisch (0.702375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Only coloured in the briefing. Precursors do not trigger alerts.'
+  - 'Precursor without a traffic light: display only, no alert. You set raw or simple below under ‘What goes where’.'
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/adaptive-kindling-bonbon/frontend/src/lib/components/shared/wetter-tab/__tests__/fix3086_luftdruck_erklaersatz.test.ts:65:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Only coloured in the briefing. Precursors do not trigger alerts.',
+    expected: 'Precursor without a traffic light: display only, no alert. You set raw or simple below under ‘What goes where’.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/components/shared/wetter-tab/__tests__/fix3086_luftdruck_erklaersatz.test.ts:99:2
+✖ wetter.erklaer.vorbote_anzeige (0.350833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'Vorbote ohne Ampel: nur zur Anzeige, kein Alarm. Roh oder Einfach stellst du unten unter „Was steht wo“ ein.'
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/adaptive-kindling-bonbon/frontend/src/lib/components/shared/wetter-tab/__tests__/fix3086_luftdruck_erklaersatz.test.ts:102:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'Vorbote ohne Ampel: nur zur Anzeige, kein Alarm. Roh oder Einfach stellst du unten unter „Was steht wo“ ein.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/components/shared/wetter-tab/__tests__/fix3086_luftdruck_erklaersatz.test.ts:110:2
+✖ Alarmfähige Metrik bekommt nie den Vorbote-Anzeige-Satz (auch bei widersprüchlichen Flags) (0.234375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'vorbote'
+  - 'vorbote_anzeige'
+            ^
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/adaptive-kindling-bonbon/frontend/src/lib/components/shared/wetter-tab/__tests__/fix3086_luftdruck_erklaersatz.test.ts:114:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'vorbote',
+    expected: 'vorbote_anzeige',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/i18n/__tests__/deutsch_unveraendert.test.ts:755:1
+✖ AC-5: die de-Karte enthaelt ausser dem Bestand nur die neuen Schluessel dieses und der Folgepakete (2.658125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      'admin.einladung.erstellen',
+      'admin.einladung.erstellt',
+      'admin.einladung.kopiert',
+      'admin.einladung.link_kopieren',
+  ...
+      'wetter.erklaer.vorbote',
+  -   'wetter.erklaer.vorbote_anzeige',
+      'wetter.farbe.green',
+      'wetter.farbe.orange',
+      'wetter.farbe.red',
+      'wetter.farbe.yellow',
+      'wetter.gesperrt.grund',
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/adaptive-kindling-bonbon/frontend/src/lib/i18n/__tests__/deutsch_unveraendert.test.ts:757:9)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'admin.einladung.erstellen',               'admin.einladung.erstellt',                  'admin.einladung.kopiert',
+      'admin.einladung.link_kopieren',           'admin.einladung.notiz',                     'admin.einladung.nur_jetzt',
+      'admin.einladung.ohne_notiz',              'admin.einladung.status_benutzt',            'admin.einladung.status_offen',
+      'admin.einladung.status_widerrufen',       'admin.einladung.titel',                     'admin.einladung.widerrufen',
+      'admin.einladung.widerrufen_text',         'admin.einladung.widerrufen_titel',          'admin.fehler.einladung_benutzt',
+      'admin.fehler.einladung_nicht_gefunden',   'admin.fehler.einladung_ungueltig',          'admin.fehler.fehlgeschlagen',
+      'admin.fehler.keine_berechtigung',         'admin.fehler.nutzer_nicht_gefunden',        'admin.fehler.selbst_sperren',
+      'admin.fehler.ungueltig',                  'admin.kopf.eyebrow',                        'admin.kopf.sub',
+      'admin.nutzer.entsperren',                 'admin.nutzer.gesperrt',                     'admin.nutzer.kein_lauf',
+      'admin.nutzer.letzter_report',             'admin.nutzer.offener_antrag',               'admin.nutzer.seit',
+      'admin.nutzer.sperren',                    'admin.nutzer.sperren_text',                 'admin.nutzer.sperren_titel',
+      'admin.nutzer.testnutzer',                 'admin.nutzer.tier',                         'admin.nutzer.tier_von',
+      'admin.nutzer.verbrauch',                  'aktionen.abbrechen',                        'aktionen.aktivieren.erfolg',
+      'aktionen.aktivieren.erfolg_mit_zeit',     'aktionen.aktivieren.hinweis_etappen_datum', 'aktionen.aktivieren.hinweis_name',
+      'aktionen.aktivieren.hinweis_name_orte',   'aktionen.aktivieren.hinweis_orte',          'aktionen.alarms',
+      'aktionen.archive',                        'aktionen.continue_setup',                   'aktionen.delete',
+      'aktionen.edit',                           'aktionen.fehler.allgemein',                 'aktionen.fehler.senden',
+      'aktionen.historie.abend',                 'aktionen.historie.fehler',                  'aktionen.historie.laedt',
+      'aktionen.historie.leer',                  'aktionen.historie.morgen',                  'aktionen.historie.titel',
+      'aktionen.historie.von_hand',              'aktionen.kebab.erfolg_archive',             'aktionen.kebab.erfolg_pause',
+      'aktionen.kebab.erfolg_resume',            'aktionen.kebab.erfolg_unarchive',           'aktionen.kebab.fehler_netz',
+      'aktionen.kebab.fehler_server',            'aktionen.kebab.menue_archive',              'aktionen.kebab.menue_delete',
+      'aktionen.kebab.text_archivieren',         'aktionen.kebab.text_loeschen',              'aktionen.kebab.titel_archivieren',
+      'aktionen.kebab.titel_loeschen',           'aktionen.kopf.abend_briefing',              'aktionen.kopf.aktivieren',
+      'aktionen.kopf.aktivitaet_waehlen',        'aktionen.kopf.eltern_orte',                 'aktionen.kopf.eyebrow_orte',
+      'aktionen.kopf.eyebrow_trip',              'aktionen.kopf.morgen_briefing',             'aktionen.kopf.name_bearbeiten',
+      'aktionen.kopf.ok',                        'aktionen.kopf.region_bearbeiten',           'aktionen.kopf.test_schicken',
+      'aktionen.pause',                          'aktionen.reiter.etappen',                   'aktionen.reiter.orte',
+      'aktionen.reiter.uebersicht',              'aktionen.reiter.wetter',                    'aktionen.reiter.zustellung',
+      'aktionen.resume',                         'aktionen.schliessen',                       'aktionen.senden',
+      'aktionen.sheet.eyebrow',                  'aktionen.speichern',                        'aktionen.speichern_fehlgeschlagen',
+      'aktionen.sperre.oeffnen',                 'aktionen.uebersicht.aktivierung_offen',     'aktionen.uebersicht.briefings',
+      'aktionen.uebersicht.briefings_naechster', 'aktionen.uebersicht.briefings_zeiten',      'aktionen.uebersicht.nicht_geplant',
+      'aktionen.uebersicht.noch_nicht_geplant',
+      ... 1584 more items
+    ],
+    expected: [
+      'admin.einladung.erstellen',               'admin.einladung.erstellt',                  'admin.einladung.kopiert',
+      'admin.einladung.link_kopieren',           'admin.einladung.notiz',                     'admin.einladung.nur_jetzt',
+      'admin.einladung.ohne_notiz',              'admin.einladung.status_benutzt',            'admin.einladung.status_offen',
+      'admin.einladung.status_widerrufen',       'admin.einladung.titel',                     'admin.einladung.widerrufen',
+      'admin.einladung.widerrufen_text',         'admin.einladung.widerrufen_titel',          'admin.fehler.einladung_benutzt',
+      'admin.fehler.einladung_nicht_gefunden',   'admin.fehler.einladung_ungueltig',          'admin.fehler.fehlgeschlagen',
+      'admin.fehler.keine_berechtigung',         'admin.fehler.nutzer_nicht_gefunden',        'admin.fehler.selbst_sperren',
+      'admin.fehler.ungueltig',                  'admin.kopf.eyebrow',                        'admin.kopf.sub',
+      'admin.nutzer.entsperren',                 'admin.nutzer.gesperrt',                     'admin.nutzer.kein_lauf',
+      'admin.nutzer.letzter_report',             'admin.nutzer.offener_antrag',               'admin.nutzer.seit',
+      'admin.nutzer.sperren',                    'admin.nutzer.sperren_text',                 'admin.nutzer.sperren_titel',
+      'admin.nutzer.testnutzer',                 'admin.nutzer.tier',                         'admin.nutzer.tier_von',
+      'admin.nutzer.verbrauch',                  'aktionen.abbrechen',                        'aktionen.aktivieren.erfolg',
+      'aktionen.aktivieren.erfolg_mit_zeit',     'aktionen.aktivieren.hinweis_etappen_datum', 'aktionen.aktivieren.hinweis_name',
+      'aktionen.aktivieren.hinweis_name_orte',   'aktionen.aktivieren.hinweis_orte',          'aktionen.alarms',
+      'aktionen.archive',                        'aktionen.continue_setup',                   'aktionen.delete',
+      'aktionen.edit',                           'aktionen.fehler.allgemein',                 'aktionen.fehler.senden',
+      'aktionen.historie.abend',                 'aktionen.historie.fehler',                  'aktionen.historie.laedt',
+      'aktionen.historie.leer',                  'aktionen.historie.morgen',                  'aktionen.historie.titel',
+      'aktionen.historie.von_hand',              'aktionen.kebab.erfolg_archive',             'aktionen.kebab.erfolg_pause',
+      'aktionen.kebab.erfolg_resume',            'aktionen.kebab.erfolg_unarchive',           'aktionen.kebab.fehler_netz',
+      'aktionen.kebab.fehler_server',            'aktionen.kebab.menue_archive',              'aktionen.kebab.menue_delete',
+      'aktionen.kebab.text_archivieren',         'aktionen.kebab.text_loeschen',              'aktionen.kebab.titel_archivieren',
+      'aktionen.kebab.titel_loeschen',           'aktionen.kopf.abend_briefing',              'aktionen.kopf.aktivieren',
+      'aktionen.kopf.aktivitaet_waehlen',        'aktionen.kopf.eltern_orte',                 'aktionen.kopf.eyebrow_orte',
+      'aktionen.kopf.eyebrow_trip',              'aktionen.kopf.morgen_briefing',             'aktionen.kopf.name_bearbeiten',
+      'aktionen.kopf.ok',                        'aktionen.kopf.region_bearbeiten',           'aktionen.kopf.test_schicken',
+      'aktionen.pause',                          'aktionen.reiter.etappen',                   'aktionen.reiter.orte',
+      'aktionen.reiter.uebersicht',              'aktionen.reiter.wetter',                    'aktionen.reiter.zustellung',
+      'aktionen.resume',                         'aktionen.schliessen',                       'aktionen.senden',
+      'aktionen.sheet.eyebrow',                  'aktionen.speichern',                        'aktionen.speichern_fehlgeschlagen',
+      'aktionen.sperre.oeffnen',                 'aktionen.uebersicht.aktivierung_offen',     'aktionen.uebersicht.briefings',
+      'aktionen.uebersicht.briefings_naechster', 'aktionen.uebersicht.briefings_zeiten',      'aktionen.uebersicht.nicht_geplant',
+      'aktionen.uebersicht.noch_nicht_geplant',
+      ... 1585 more items
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

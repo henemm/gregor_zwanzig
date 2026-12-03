@@ -40,6 +40,11 @@ Usage:
     uv run python3 scripts/send_gate_test_mails.py --lang en --only radar
     uv run python3 scripts/send_gate_test_mails.py --only radar-compare   # #2902
     uv run python3 scripts/send_gate_test_mails.py --only deviation   # #3626
+    uv run python3 scripts/send_gate_test_mails.py --only official-compare   # #3628
+
+#3628: radar, radar-compare, official und official-compare bauen Trip-/Vergleichs-
+name, Orte und Ruhezeit aus ``ALARM_SOLL_FIXTURES`` und geben je Mail den fertigen
+Prueferaufruf (``--konfig``, ``--kontext``, ``--subject-contains``, ``--lang``) aus.
 
 --lang en (Issue #2681): Inhalt, Betreff und X-GZ-Lang englisch, Empfaenger die
 Subadresse gregor-test+en@henemm.com (Nutzer ``en`` der zweisprachigen
@@ -113,22 +118,67 @@ def _test_settings(lang: str = "de") -> Settings | None:
 # (a) Standalone amtliche Warnung -- ueber den echten Versandpfad
 #     NotificationService.send_official_alert() (#1233 Slice B Redesign).
 # ---------------------------------------------------------------------------
-def send_official_alert_mail(settings: Settings, token: str, lang: str = "de") -> bool:
+# #3628 (Scheibe S4): Soll-Einstellung der Alarm-Faelle radar, radar-compare,
+# official und official-compare -- EINZIGE Quelle fuer Sende- UND Prueferseite
+# (Pfad absolut oder relativ zur Repo-Wurzel). Trip- und Vergleichsname, Orte
+# und Ruhezeit der Testmails stammen von hier, nie aus einer Konstante im Skript.
+ALARM_SOLL_FIXTURES = {"trip": "tests/fixtures/alarm_soll/trip.json",
+                       "vergleich": "tests/fixtures/alarm_soll/vergleich.json"}
+ALARM_VALIDATOR = {"radar": ".claude/hooks/radar_alert_mail_validator.py",
+                   "official": ".claude/hooks/official_alert_mail_validator.py"}
+# Die Namen sind fest (Fixture) statt eines Lauf-Tokens (#2813 -> #3628): die
+# Frische des Treffers begrenzt der Prueferaufruf ausdruecklich.
+ALARM_MAX_AGE_MINUTES = 30
+
+
+def _alarm_fixture(kontext: str) -> dict:
+    pfad = Path(ALARM_SOLL_FIXTURES[kontext])
+    pfad = pfad if pfad.is_absolute() else PROJECT_ROOT / pfad
+    return json.loads(pfad.read_text(encoding="utf-8"))
+
+
+def _alarm_trip() -> Trip:
+    """Trip der Soll-Einstellung (nur im Speicher, nie gespeichert)."""
+    konfig = _alarm_fixture("trip")
     stage = Stage(
         id="s1", name="Tag 1", date=date(2026, 7, 13),
         waypoints=[Waypoint(id="w1", name="Gate-Test-Start", lat=46.62, lon=13.68,
                              elevation_m=600)],
     )
-    trip = Trip(id=f"gate-1233-official-{token}", name=f"GATE1233 {token}", stages=[stage])
+    return Trip(id=konfig.get("id", "gate-3628-trip"), name=konfig["name"], stages=[stage],
+                alert_cooldown_minutes=konfig.get("alert_cooldown_minutes"))
 
-    alert = OfficialAlert(
+
+def _alarm_orte(konfig: dict) -> list[SavedLocation]:
+    return [SavedLocation(id=o["id"], name=o["name"], lat=o.get("lat", 47.0),
+                          lon=o.get("lon", 11.0), elevation_m=o.get("elevation_m", 900))
+            for o in konfig["locations"]]
+
+
+def alarm_pruefaufruf(pruefer: str, kontext: str, betreff: str, lang: str) -> str:
+    """Fertiger Prueferaufruf (shlex-zerlegbar) mit der Soll-Fixture als ``--konfig``."""
+    import shlex
+
+    return shlex.join(["uv", "run", "python3", ALARM_VALIDATOR[pruefer],
+                       "--konfig", str(ALARM_SOLL_FIXTURES[kontext]), "--kontext", kontext,
+                       "--subject-contains", betreff, "--lang", lang,
+                       "--max-age-minutes", str(ALARM_MAX_AGE_MINUTES)])
+
+
+def _gate_gewitter() -> OfficialAlert:
+    return OfficialAlert(
         source="geosphere_warn", hazard="thunderstorm", level=3,
         label="Gewitter",
         valid_from=datetime(2026, 7, 13, 15, 0, tzinfo=UTC),
         valid_to=datetime(2026, 7, 13, 21, 0, tzinfo=UTC),
         region_label="Hermagor-Pressegger See",
     )
-    notices = [(alert, ["1"])]
+
+
+def send_official_alert_mail(settings: Settings, token: str, lang: str = "de") -> bool:
+    # #3628: Trip aus der Soll-Einstellung (ALARM_SOLL_FIXTURES["trip"]).
+    trip = _alarm_trip()
+    notices = [(_gate_gewitter(), ["1"])]
 
     # #2681: Sprache direkt am Dienst (NotificationService(lang=...), #2671)
     # statt eines temporaeren Sprachkontos -- derselbe Versandpfad.
@@ -136,6 +186,17 @@ def send_official_alert_mail(settings: Settings, token: str, lang: str = "de") -
     result = ns.send_official_alert(
         trip=trip, notices=notices, effective_channels={"email"},
     )
+    return bool(result.sent and "email" in result.sent_channels)
+
+
+def send_official_compare_mail(settings: Settings, token: str, lang: str = "de") -> bool:
+    """#3628: amtliche Warnung eines Orts-Vergleichs ueber den echten Versandpfad
+    ``send_multi_location_official_alert`` (Vergleich und Orte aus der Fixture)."""
+    konfig = _alarm_fixture("vergleich")
+    orte = _alarm_orte(konfig)
+    ns = NotificationService(settings, f"gate-3628-official-{token}", lang=lang)
+    result = ns.send_multi_location_official_alert(
+        konfig["name"], orte, [(_gate_gewitter(), [orte[0].id])], {"email"})
     return bool(result.sent and "email" in result.sent_channels)
 
 
@@ -485,7 +546,12 @@ def send_compare_mail(settings: Settings, token: str, lang: str = "de") -> bool:
 #     X-GZ-Mail-Type: radar-alert. Erfuellt die Validator-Checks P-1..P-4
 #     (Segment-/km-Label, Onset-Zeit HH:MM, Intensitaet, Cooldown-Hinweis).
 # ---------------------------------------------------------------------------
-def build_radar_alert_message(token: str) -> AlertMessage:
+def build_radar_alert_message(token: str, lang: str = "de") -> AlertMessage:
+    """#3628: Trip-Name und Ruhezeit aus der Soll-Einstellung; die Ruhezeit
+    entsteht ueber den echten Baustein ``_cooldown_display(trip)``."""
+    from services.radar_alert_service import _cooldown_display
+
+    trip = _alarm_trip()
     onset = onset_event_from_fields(SimpleNamespace(
         onset_minutes=25,
         onset_time="14:30",
@@ -507,17 +573,17 @@ def build_radar_alert_message(token: str) -> AlertMessage:
         segment_id="Ziel",
     ))
     return AlertMessage(
-        trip_short=f"GATE1241 {token}",
+        trip_short=trip.name,
         stand_at="13:05",
         events=(onset,),
         source="Radar (DWD)",
-        cooldown_display="2 Stunden",
-        ampel=resolve_ampel(None),  # Issue #2792 S1c-1: Pflichtfeld der Nachricht
+        cooldown_display=_cooldown_display(trip, lang=lang),
+        ampel=resolve_ampel(trip),  # Issue #2792 S1c-1: Pflichtfeld der Nachricht
     )
 
 
 def send_radar_alert_mail(settings: Settings, token: str, lang: str = "de") -> bool:
-    msg = build_radar_alert_message(token)
+    msg = build_radar_alert_message(token, lang)
     if lang == "de":
         send_radar_alert_email(settings, msg)
         return True
@@ -532,43 +598,47 @@ def send_radar_alert_mail(settings: Settings, token: str, lang: str = "de") -> b
 
 
 # ---------------------------------------------------------------------------
-# (e) Ortsvergleich-Radar-Alarm (#2902) -- 1 Ort und 2 Orte ueber die echte
-#     Projektion to_multi_location_onset_alert_message (mit cooldown_display
-#     wie im Versand). Synthetische Ortsnamen tragen den Lauf-Token, damit
-#     /e2e-verify die Mails per --subject-contains findet.
+# (e) Ortsvergleich-Radar-Alarm (#2902) -- 1 Ort und 2 Orte ueber den echten
+#     Versandpfad NotificationService.send_multi_location_radar_alert. #3628:
+#     Orte und Ruhezeit aus der Soll-Einstellung ALARM_SOLL_FIXTURES["vergleich"],
+#     Ruhezeit ueber den echten Baustein ``_format_cooldown_display``.
 # ---------------------------------------------------------------------------
-def build_radar_compare_messages(token: str) -> list[AlertMessage]:
-    from output.renderers.alert.project import to_multi_location_onset_alert_message
-    from services.radar_service import NowcastResult
-
-    def _nachricht(namen: list[str]) -> AlertMessage:
-        groups = [
-            (name, None, NowcastResult(onset_minutes=10 + 5 * i,
-                                       intensity_label="Leichter Regen",
-                                       source="Radar (DWD)"))
-            for i, name in enumerate(namen)
-        ]
-        return to_multi_location_onset_alert_message(
-            groups, tz=ZoneInfo("Europe/Berlin"),
-            stand_at="13:05",
-            cooldown_display="2 Stunden", ampel=resolve_ampel(None),
-        )
-
-    return [_nachricht([f"Ort Eins {token}"]),
-            _nachricht([f"Ort Eins {token}", f"Ort Zwei {token}"])]
+def radar_compare_gruppen() -> list[list[SavedLocation]]:
+    """Orte je Mail: erst der erste Ort allein, dann die ersten zwei."""
+    orte = _alarm_orte(_alarm_fixture("vergleich"))
+    return [orte[:1], orte[:2]]
 
 
 def send_radar_compare_mails(settings: Settings, token: str, lang: str = "de") -> bool:
-    for msg in build_radar_compare_messages(token):
-        if lang == "de":
-            send_radar_alert_email(settings, msg)
-            continue
-        html, plain = render_alert_email(msg, lang=lang)
-        EmailOutput(settings).send(
-            subject=render_alert_subject(msg, lang=lang), body=html,
-            plain_text_body=plain, mail_type="radar-alert", lang=lang,
-        )
-    return True
+    from services.compare_radar_alert import _format_cooldown_display
+    from services.radar_service import NowcastResult
+
+    konfig = _alarm_fixture("vergleich")
+    ns = NotificationService(settings, f"gate-3628-radar-{token}", lang=lang)
+    ok = True
+    for orte in radar_compare_gruppen():
+        entities = [(o.name, o, NowcastResult(onset_minutes=10 + 5 * i,
+                                              intensity_label="Leichter Regen",
+                                              source="Radar (DWD)"))
+                    for i, o in enumerate(orte)]
+        result = ns.send_multi_location_radar_alert(
+            entities, {"email"}, stand_at="13:05", preset=konfig,
+            cooldown_display=_format_cooldown_display(konfig["alert_cooldown_minutes"],
+                                                      lang=lang))
+        ok = ok and bool(result.sent and "email" in result.sent_channels)
+    return ok
+
+
+def alarm_pruefaufrufe(fall: str, lang: str) -> list[str]:
+    """#3628: je gesendeter Mail des Falls ein Prueferaufruf; ``--subject-contains``
+    ist die Betreff-Klammer (Trip-, Vergleichs- bzw. Ortsnamen der Fixture)."""
+    if fall == "radar-compare":
+        return [alarm_pruefaufruf("radar", "vergleich",
+                                  "[" + ", ".join(o.name for o in orte) + "]", lang)
+                for orte in radar_compare_gruppen()]
+    kontext = "vergleich" if fall.endswith("-compare") else "trip"
+    return [alarm_pruefaufruf(fall.split("-")[0], kontext,
+                              f"[{_alarm_fixture(kontext)['name']}]", lang)]
 
 
 # ---------------------------------------------------------------------------
@@ -587,6 +657,10 @@ DEVIATION_FIXTURES = {"trip": "tests/fixtures/deviation_gate/trip.json",
                       "trip-schwelle": "tests/fixtures/deviation_gate/trip_schwelle.json",
                       "vergleich-schwelle": "tests/fixtures/deviation_gate/vergleich_schwelle.json"}
 DEVIATION_VALIDATOR = ".claude/hooks/deviation_alert_mail_validator.py"
+# #3708: Fall-Praefix im Betreff -- Trip-Name (= Fixture-Name) bzw. Ortsnamen des Vergleichs.
+# Einzige Quelle fuer Sendefunktionen UND den Betreff-Filter des Pruefaufrufs.
+DEVIATION_PRAEFIX = {"trip": "GATE3626", "vergleich": "GATE3626",
+                     "trip-schwelle": "GATE3692", "vergleich-schwelle": "GATE3692"}
 _DEV_TAG = (2026, 10, 29)
 _DEV_STUNDEN = range(6, 17)
 _DEV_ALT = {"gust_kmh": {h: 30.0 + (h % 3) for h in _DEV_STUNDEN},
@@ -647,7 +721,7 @@ def send_deviation_trip_mail(settings: Settings, token: str, lang: str = "de") -
     from app.loader import load_trip_from_dict
 
     konfig = _dev_fixture("trip")
-    trip = load_trip_from_dict({**konfig, "name": f"{konfig['name']} {token}"})
+    trip = load_trip_from_dict({**konfig, "name": f"{DEVIATION_PRAEFIX['trip']} {token}"})
     alt, neu = _dev_segment(_DEV_ALT), _dev_segment(_DEV_NEU)
     changes = _dev_changes(resolve_ampel(trip), alt, neu, "1", _DEV_SPITZE)
     ns = NotificationService(settings, f"gate-3626-{token}", lang=lang)
@@ -670,7 +744,7 @@ def send_deviation_compare_mail(settings: Settings, token: str, lang: str = "de"
     neu_w = {**_DEV_NEU, "t2m_c": _DEV_ALT["t2m_c"]}
     entities, anker = [], {}
     for i, (lat, lon) in enumerate(((47.27, 11.39), (46.83, 12.77)), start=1):
-        name = f"GATE3626 {token} Ort {i}"
+        name = f"{DEVIATION_PRAEFIX['vergleich']} {token} Ort {i}"
         alt, neu = _dev_segment(alt_w), _dev_segment(neu_w)
         changes = _dev_changes(ampel, alt, neu, name, ("gust_max_kmh", "precip_sum_mm"))
         entities.append((name, [_dev_punkt(name, neu, lat, lon)], changes))
@@ -695,7 +769,8 @@ def send_deviation_trip_schwelle_mail(settings: Settings, token: str, lang: str 
     from app.loader import load_trip_from_dict
 
     konfig = _dev_fixture("trip-schwelle")
-    trip = load_trip_from_dict({**konfig, "name": f"{konfig['name']} {token}"})
+    trip = load_trip_from_dict({**konfig,
+                                "name": f"{DEVIATION_PRAEFIX['trip-schwelle']} {token}"})
     alt, neu = _dev_segment(_DEV_ALT), _dev_segment(_DEV_NEU)
     changes = _schwellen_beispiele(trip, "1")
     ns = NotificationService(settings, f"gate-3692-{token}", lang=lang)
@@ -710,7 +785,7 @@ def send_deviation_compare_schwelle_mail(settings: Settings, token: str, lang: s
     changes = _schwellen_beispiele(preset)
     entities, anker = [], {}
     for i, (lat, lon) in enumerate(((47.27, 11.39), (46.83, 12.77)), start=1):
-        name = f"GATE3692 {token} Ort {i}"
+        name = f"{DEVIATION_PRAEFIX['vergleich-schwelle']} {token} Ort {i}"
         alt, neu = _dev_segment(_DEV_ALT), _dev_segment(_DEV_NEU)
         entities.append((name, [_dev_punkt(name, neu, lat, lon)], changes))
         anker[name] = _dev_punkt(name, alt, lat, lon)
@@ -718,6 +793,17 @@ def send_deviation_compare_schwelle_mail(settings: Settings, token: str, lang: s
     result = ns.send_multi_location_deviation_alert(
         entities, {"email"}, anchor_points=anker, preset=preset, tz=VIENNA, test=True)
     return bool(result.sent and "email" in result.sent_channels)
+
+
+def deviation_betreff_filter(fall: str, token: str) -> str:
+    """#3708: Betreff-Filter, der genau die Mail dieses Falls trifft. Alle vier Mails tragen
+    denselben Token, der Pruefer nimmt die neueste passende Mail. Trip: ``[<P> <token>]`` (die
+    schliessende Klammer schliesst den Vergleich gleichen Praefixes aus); Vergleich:
+    ``<P> <token> Ort`` (Ortsnamen der Sendefunktion)."""
+    praefix = DEVIATION_PRAEFIX[fall]
+    if fall.split("-")[0] == "trip":
+        return f"[{praefix} {token}]"
+    return f"{praefix} {token} Ort"
 
 
 def deviation_pruefaufruf(fall: str, token: str, lang: str) -> str:
@@ -728,7 +814,8 @@ def deviation_pruefaufruf(fall: str, token: str, lang: str) -> str:
     kontext = fall.split("-")[0]
     return shlex.join(["uv", "run", "python3", DEVIATION_VALIDATOR,
                        "--konfig", DEVIATION_FIXTURES[fall], "--kontext", kontext,
-                       "--subject-contains", token, "--lang", lang])
+                       "--subject-contains", deviation_betreff_filter(fall, token),
+                       "--lang", lang])
 
 
 def send_deviation_mails(settings: Settings, token: str, lang: str = "de") -> bool:
@@ -762,12 +849,35 @@ def _herkunfts_abbruch(lang: str, herkunft) -> str | None:
             "scripts/send_gate_test_mails.py --lang en ...).")
 
 
+_ALARM_FAELLE = (  # (--only, Ausgabe, Sendefunktion); Reihenfolge der Ausgabe
+    ("official", "(a) Standalone amtliche Warnung", send_official_alert_mail),
+    ("official-compare", "(a2) Amtliche Warnung Orts-Vergleich", send_official_compare_mail),
+    ("radar", "(d) Radar-Onset-Alarm", send_radar_alert_mail),
+    ("radar-compare", "(e) Ortsvergleich-Radar-Alarm (1 Ort + 2 Orte)", send_radar_compare_mails),
+)
+
+
+def _sende_alarm_faelle(targets: list[str], settings: Settings, token: str, lang: str) -> bool:
+    """Alarm-Faelle aus der Soll-Einstellung (#3628); je Mail der fertige Prueferaufruf."""
+    ok = True
+    for fall, titel, senden in _ALARM_FAELLE:
+        if fall not in targets:
+            continue
+        sent = senden(settings, token, lang)
+        print(f"{titel} gesendet: {sent}")
+        for aufruf in alarm_pruefaufrufe(fall, lang):
+            print(f"    Pruefaufruf: {aufruf}")
+        ok = ok and sent
+    return ok
+
+
 def main(argv: list[str] | None = None, herkunft=classify_origin) -> int:
     """``herkunft``: Klassifikation der Checkout-Wurzel (Test-Seam, #2813)."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--only",
-        choices=["official", "briefing", "compare", "radar", "radar-compare", "deviation"],
+        choices=["official", "official-compare", "briefing", "compare", "radar",
+                 "radar-compare", "deviation"],
         default=None,
         help="Nur einen der Mail-Pfade senden (default: official/briefing/compare).",
     )
@@ -792,11 +902,7 @@ def main(argv: list[str] | None = None, herkunft=classify_origin) -> int:
 
     targets = [args.only] if args.only else ["official", "briefing", "compare"]
 
-    ok = True
-    if "official" in targets:
-        sent = send_official_alert_mail(settings, token, lang)
-        print(f"(a) Standalone amtliche Warnung gesendet: {sent}")
-        ok = ok and sent
+    ok = _sende_alarm_faelle(targets, settings, token, lang)
     if "briefing" in targets:
         sent = send_briefing_mail(settings, token, lang)
         print(f"(b) Trip-Briefing (full) + WarnBlock gesendet: {sent}")
@@ -807,14 +913,6 @@ def main(argv: list[str] | None = None, herkunft=classify_origin) -> int:
         sent = send_compare_mail(settings, token, lang)
         print(f"(c) Orts-Vergleich + WarnBlock gesendet: {sent}")
         print(f"    Soll Windrichtung: {json.dumps(compare_windrichtung_soll())}")
-        ok = ok and sent
-    if "radar" in targets:
-        sent = send_radar_alert_mail(settings, token, lang)
-        print(f"(d) Radar-Onset-Alarm gesendet: {sent}")
-        ok = ok and sent
-    if "radar-compare" in targets:
-        sent = send_radar_compare_mails(settings, token, lang)
-        print(f"(e) Ortsvergleich-Radar-Alarm (1 Ort + 2 Orte) gesendet: {sent}")
         ok = ok and sent
     if "deviation" in targets:  # #3626: nur mit --only deviation, nie im Standardlauf
         ok = send_deviation_mails(settings, token, lang) and ok
