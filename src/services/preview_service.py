@@ -136,6 +136,7 @@ class PreviewService:
         now_utc: datetime,
         demo: bool = False,
         user_id: str | None = None,
+        allow_test_fallback: bool = False,
     ):
         """Gemeinsame Pipeline: segments → weather → format_email → TripReport.
 
@@ -152,6 +153,9 @@ class PreviewService:
                 verfügbar — unabhängig von API-Limit oder Datum.
             user_id: Nutzer der Anfrage (#2151/#2057) -- der Scheduler misst
                 Etappen mit dessen GPX statt still mit ``users/default``.
+            allow_test_fallback: Test-Ersatz wie im Test-Versand (#768, #3144):
+                Etappe in der Vergangenheit -> Wetterabruf auf heute geklemmt.
+                Aus (Default): ein Zieltag ohne Etappe bleibt Fehler (#990).
 
         Returns: (report, segment_weather, stage_name, trip_tz) — segment_weather,
         stage_name und trip_tz werden von render_sms_preview wiederverwendet
@@ -161,8 +165,8 @@ class PreviewService:
         # nebenlaeufig #1839, Hauptabruf + Nacht, Etappe, Gewitter, Wetterlage,
         # Render) liegt im gemeinsamen Baustein ``trip_briefing_aufbau`` --
         # zur Laufzeit ueber das Modul aufgeloest, damit Vorschau und Versand
-        # denselben Code nutzen. Die Vorschau-Abweichungen (keine amtlichen
-        # Warnungen, has_gap False, Nachtwetter-Gate) bleiben bis #3144.
+        # denselben Code nutzen. Seit #3144 holt die Vorschau wie der Versand
+        # amtliche Warnungen und Nachtwetter und berechnet has_gap.
         from services import trip_briefing_aufbau as aufbau
         from services.trip_report_scheduler import TripReportSchedulerService
         # Ohne user_id bekommt der Scheduler ``None`` statt seines
@@ -186,6 +190,7 @@ class PreviewService:
         report, segment_weather, stage_name, trip_tz = aufbau.trip_briefing_bauen(
             scheduler, trip, target, report_type, now_utc=now_utc,
             provider=provider, user_id=user_id,
+            allow_test_fallback=allow_test_fallback,
         )
         return report, segment_weather, stage_name, trip_tz
 
@@ -220,7 +225,8 @@ class PreviewService:
         Fix #1297: thunder_forecast/multi_day_trend werden jetzt durchgereicht,
         damit die Vorschau denselben Gewitter-Wert wie der Versand zeigt (ADR-0025).
         Fix #1315: night_weather ebenso -- sonst zeigt die Vorschau nie die
-        Sektion "Nacht am Ziel" (has_gap bleibt bewusst False, #1331).
+        Sektion "Nacht am Ziel". has_gap berechnet seit #3144 der Baustein
+        (``trip_has_gap``) wie der Versand; hier bleibt der Parameter Default.
         Fix #1486: outlook_state/outlook_horizon_days ebenso -- die Naht muss
         JEDEN ausblick-bezogenen Parameter des Renders durchreichen koennen,
         sonst divergiert die Vorschau wieder strukturell.
@@ -265,8 +271,12 @@ class PreviewService:
         trip = self._load_trip(trip_id, user_id)
         now_utc = datetime.now(timezone.utc)
         target = self._resolve_target_date(trip, target_date, now_utc=now_utc)
+        # #3144: ohne ausdruecklichen Tag waehlt die Vorschau die Etappe selbst
+        # (wie der Test-Versand) und folgt auch dessen Klemme; ein ausdruecklicher
+        # Tag ohne Etappe bleibt Fehler.
         report, _segment_weather, _stage_name, _trip_tz = self._build_report(
             trip, target, report_type, now_utc=now_utc, demo=demo, user_id=user_id,
+            allow_test_fallback=target_date is None,
         )
         # Issue #954: kein eigener Renderpfad mehr — report.sms_text ist bereits
         # der #944-korrekte Versandtext (inkl. disabled_specs-Filterung).

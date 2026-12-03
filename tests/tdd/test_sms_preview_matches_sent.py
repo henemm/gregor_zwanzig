@@ -18,6 +18,10 @@ RED-Zustand (jetzt):
 GREEN-Zustand (nach Fix):
   - `render_sms_preview()` gibt exakt `report.sms_text` zurück (kein `TH:`).
 
+Stand #3144: die Vorschau holt amtliche Warnungen und Nachtwetter und berechnet
+has_gap wie der Versand; der Gesamtpfad-Nachweis (Versand-SMS == Vorschau-SMS,
+zwei Nutzer) steht in ``test_3144_sms_vorschau_paritaet.py``.
+
 KEINE Mocks. Echter Trip via save_trip, echter FixtureProvider (demo=True),
 echter Renderpfad.
 """
