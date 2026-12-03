@@ -1,0 +1,45 @@
+{
+  "verified_commit": "6413b69204a3886f52363c3d6302d7dedb8927d0",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/api/scheduler/trips/<id>/send",
+      "evidence": "Staging 6413b6920: echter Trip-Versand DE (GZM 030935-869e26dd) und EN (GZM 030936-4ff1a207) ueber den umgestellten Versandweg mit gemeinsamem Warnabruf (trip_amtliche_warnungen_laden) zugestellt, briefing_mail_validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/api/scheduler/trips/<id>/send",
+      "evidence": "has_gap im Versand jetzt ueber trip_has_gap; Trip-Mail DE/EN ohne Validator-Befund (Exit 0), kein Versandabbruch",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1..AC-7",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "Vorschau=Versand byte-gleich ueber echte Pfade render_sms_preview/_send_trip_report_outcome in tests/tdd/test_3144_sms_vorschau_paritaet.py (52 gruen, CI 6/6 gruen), Adversary VERIFIED 15/15 Mutationen. Staging-Abruf der SMS-Vorschau selbst nicht per Pruefzugang abgedeckt (kein Spec), offen benannt.",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-03T09:37:01.643745+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Trip-Versand DE/EN auf Staging 6413b6920 ueber den umgestellten gemeinsamen Baustein zugestellt, Validator Exit 0; Vorschau-Paritaet per Kern-Tests (CI gruen, Adversary VERIFIED)",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Trip-Versand DE/EN auf Staging 6413b6920 ueber den umgestellten gemeinsamen Baustein zugestellt, Validator Exit 0; Vorschau-Paritaet per Kern-Tests (CI gruen, Adversary VERIFIED)",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-03T09:37:01.643745+00:00"
+    }
+  }
+}
