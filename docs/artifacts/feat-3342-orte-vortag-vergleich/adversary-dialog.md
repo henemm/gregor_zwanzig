@@ -72,6 +72,14 @@ Confirmation:
   Evidence: `_soll_vortag` prüft HTML und Klartext gegen `soll["vortag_an"]`; Soll Code reference: .claude/hooks/_soll_aus_konfiguration.py:1105 (nur ausdrückliches true); 4 Validator-Tests mit echtem Prozess `--eml`/`--konfig`.
   Status: CONFIRMED
 
+Weitere geprüfte Stellen (Runde 1):
+Code reference: src/output/renderers/email/compare_html.py:973
+Code reference: src/services/day_comparison.py:319
+Code reference: src/services/placements_view_service.py:783
+Code reference: .claude/hooks/_soll_aus_konfiguration.py:1105
+Code reference: src/services/report_config_resolver.py:311
+Code reference: src/services/compare_weather_snapshot.py:108
+
 Findings Runde 1:
 - F001 MEDIUM spec_violation — Code reference: tests/fixtures/einstellung_gleich_mail/fallliste_orte.json:1 — Fallliste Orte ohne Vortag-Dimension (AC-18, 2. Halbsatz).
 - F002 LOW edge_case — Code reference: src/services/compare_weather_snapshot.py:140 — Mutation `<`→`<=` ungefangen.
@@ -148,6 +156,49 @@ VERDICT: VERIFIED
 - fp:5b2f52dc48c1cdd8e4693d4e5b37ae7c149ff136f90a1fc98d34990dfcb38424  src/output/renderers/comparison.py
 - fp:ee8bac7814718333bbc964d29d8cecd3ff7aefdbae28ca869a7ad560cfbdd214  src/services/compare_briefing_aufbau.py
 - fp:26afa0ab2bbe13c48b54a65931882b597519177b38a75dc7eed8a4a1893cb2f2  src/services/compare_weather_snapshot.py
+- fp:1f9981ec789e72c63a57f60faefb64edf0976c09463f9e687c95aa62a37de03b  src/services/report_config_resolver.py
+- fp:42f19ef21e3b4e670767089a34f96fc6d5c4d4611080c484f4f09f55de9c403a  src/services/scheduler_dispatch_service.py
+- fp:78e5f25a6fecf0976b9b86942dc2a7e4c14fbb3598b98c7f03c3b896ce3b378c  tests/fixtures/einstellung_gleich_mail/fallliste_orte.json
+
+## Geprüfte Dateien
+
+- sha256:cd63997574d2848bc6c1fcd953a0c3af982f0f20b8c06b54a1ce227532aeea68  .claude/hooks/_soll_aus_konfiguration.py
+- sha256:dcb548b9941728b8f733b10febed6dd47a7a41e0108b96fe676ad3d19964ac01  .claude/hooks/email_spec_validator.py
+- sha256:df96bfc06106ad9fe0e0ad05a5fdfa58f6ed515a14b414e52741599630bf3111  frontend/src/lib/components/shared/wetter-tab/wasStehtWoSpeicherung.ts
+- sha256:96b48261785b6ec5a206c8d3d097acc1cc3fcb7e2d36f0cbdc58895d0e263789  src/output/renderers/comparison.py
+- sha256:47dadfbac7b74e4acac8d25c33b6ed97cbd97e80b2ca0e178e0a9d95bca7d269  src/output/renderers/email/compare_html.py
+- sha256:eeb1d878769d176499d042e28d66741c0e506bb3ec88db8eb7fcb15f01f4fa46  src/services/compare_briefing_aufbau.py
+- sha256:3d90b3868af5107a8c425d53b420f815e3c19834a749cf903ab3f3f8946f7ad4  src/services/compare_weather_snapshot.py
+- sha256:9d725627b01b2b0f9520846050b38d38c6ff1f45d78332dfc296457b990c3997  src/services/day_comparison.py
+- sha256:2bcb43167e3fc57da80a6b6f521b0487544758af49f42afee1cf6b9d1b405a46  src/services/placements_view_service.py
+- sha256:33ec3319e0c09cf553b303595bb445a0c26cf4354a2aa53cb2eb73aa14beea31  src/services/report_config_resolver.py
+- sha256:9be6675b29882dbcf0237d0fa7ea342befbefe53c20f2d090284485d8e11fe5c  src/services/scheduler_dispatch_service.py
+- sha256:d3759e539c02abee0fc89bbae75ac590d5a6ad1959575b4c34203ef221b9a46e  tests/fixtures/einstellung_gleich_mail/fallliste_orte.json
+
+## Prüfbasis
+
+- base: 37d1e3251714987ba218ab1a38f5319de93d17c0
+- blob:71697503702eeeb7bb68ffded875ad8c75d000c7  .claude/hooks/_soll_aus_konfiguration.py
+- blob:e9db067f7aff72c497de4b472b669c301527a38e  .claude/hooks/email_spec_validator.py
+- blob:c1cdc620a12a55ad7f1c30d0e2c98e96c23ffa4e  frontend/src/lib/components/shared/wetter-tab/wasStehtWoSpeicherung.ts
+- blob:463b7c3b87d9baa7bf57401c2a3814116c9b754d  src/output/renderers/comparison.py
+- blob:24b2bc30f4d75a63788651a3a2b73238b802d63f  src/output/renderers/email/compare_html.py
+- blob:c8c56da4b787b4e0549332c7fd1fe402cb130c83  src/services/compare_briefing_aufbau.py
+- blob:645cde23c517b47076b60129cf8789935152dfe8  src/services/compare_weather_snapshot.py
+- blob:90fd1b21302a2034962075d4804a8ca96bc923f1  src/services/day_comparison.py
+- blob:31545f5bd31d9119bb64a6b2c04c7408f51d57a3  src/services/placements_view_service.py
+- blob:3e8b05e82e76fae96282faef8d3074d7531d21f4  src/services/report_config_resolver.py
+- blob:8bfe99e7d4a5d384825ca944bd64f198de0549c9  src/services/scheduler_dispatch_service.py
+- blob:f1da8a8a7ee5d5f1976e92772e4f7428cddaf561  tests/fixtures/einstellung_gleich_mail/fallliste_orte.json
+- fp:52aaf2c28325aed5e988ae3b5c2cf97de8101aadac4869dba14f3c1438b41cdc  .claude/hooks/_soll_aus_konfiguration.py
+- fp:239397e7e3bc0e5e4bbda07ba0e260975fa539e3a6cb196e3d7278b41ac8e643  .claude/hooks/email_spec_validator.py
+- fp:4d1dc9626ba583313b54e64bf32903433e1afb6382b3663e05eb0d8768c01504  frontend/src/lib/components/shared/wetter-tab/wasStehtWoSpeicherung.ts
+- fp:5b2f52dc48c1cdd8e4693d4e5b37ae7c149ff136f90a1fc98d34990dfcb38424  src/output/renderers/comparison.py
+- fp:671614a184b556ee8fcb084e9731442e34793b401ed113cdb28a6d23fbd2a2d5  src/output/renderers/email/compare_html.py
+- fp:ee8bac7814718333bbc964d29d8cecd3ff7aefdbae28ca869a7ad560cfbdd214  src/services/compare_briefing_aufbau.py
+- fp:26afa0ab2bbe13c48b54a65931882b597519177b38a75dc7eed8a4a1893cb2f2  src/services/compare_weather_snapshot.py
+- fp:ec30ff18ec0d5038852f2bc8792c5e3719081e37896c503b38ef455379a025f7  src/services/day_comparison.py
+- fp:b5d213deb62ff550a0b9b40411d7432f9f027d0307e8f2bec7e5fcddfecff33e  src/services/placements_view_service.py
 - fp:1f9981ec789e72c63a57f60faefb64edf0976c09463f9e687c95aa62a37de03b  src/services/report_config_resolver.py
 - fp:42f19ef21e3b4e670767089a34f96fc6d5c4d4611080c484f4f09f55de9c403a  src/services/scheduler_dispatch_service.py
 - fp:78e5f25a6fecf0976b9b86942dc2a7e4c14fbb3598b98c7f03c3b896ce3b378c  tests/fixtures/einstellung_gleich_mail/fallliste_orte.json
