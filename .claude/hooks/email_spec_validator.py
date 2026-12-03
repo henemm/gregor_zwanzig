@@ -1052,6 +1052,76 @@ def validate_location_count(body: str, min_expected: int = _MIN_ORTE_STANDARD, *
     return errors
 
 
+def _relativ_labels(lang: str) -> dict:
+    """#2799 S7b2d2: Beschriftung -> Metrik der Zeilen relativ zur Ortshoehe."""
+    return {_get_metric(mid).label(lang): mid for mid in _soll_modul().ORTE_RELATIV}
+
+
+def _relativ_werte(label: str, val: str, lang: str) -> "tuple | None":
+    """(relativ, absolut) einer relativen Zelle dieser Zeile, sonst ``None``."""
+    return _soll_modul().bezug_aus_zelle(val, lang) if label in _relativ_labels(lang) else None
+
+
+def _relativ_zelle(label: str, val: str, lang: str) -> bool:
+    """Relative Form oder Hinweis „keine Höhe bekannt" in einer relativen Zeile."""
+    return label in _relativ_labels(lang) and (
+        unescape(val).strip() == _t("geteilt.bezug.keine_hoehe", lang)
+        or _relativ_werte(label, val, lang) is not None)
+
+
+def _bezug_zellbefund(grenzen: dict, mid: str, hoehe, attrs: str, inhalt: str, lang: str) -> "str | None":
+    """#2799 S7b2d2 (AC-6/AC-7): Bezug = absolut - relativ gegen die Ortshoehe der
+    Konfiguration (±1 m), Farbe gegen Offset + Ortshoehe; Hinweis nie getoent.
+    Die absolute Altform (inaktiv, Bestand) traegt keinen Bezug."""
+    m = _soll_modul()
+    text, ist = m.zelltext(inhalt, True), m.ampel_farbe(attrs, inhalt)
+    if text == _t("geteilt.bezug.keine_hoehe", lang):
+        if ist != "green":
+            return f"Hinweis '{text}' getoent ({ist}) -- ohne Ortshöhe keine Tönung"
+        return None if hoehe is None else f"Hinweis '{text}', aber Ortshöhe {hoehe:g} m bekannt"
+    werte = m.bezug_aus_zelle(text, lang)
+    if werte is None:
+        return None
+    if hoehe is None:
+        return f"'{text}' relativ, aber keine Ortshöhe in der Konfiguration"
+    rel, absolut = werte
+    if abs(absolut - rel - hoehe) > 1:
+        return (f"Bezug {absolut - rel} m (absolut {absolut} minus relativ {rel}) statt "
+                f"Ortshöhe {hoehe:g} m (±1 m)")
+    ort = m.grenzen_mit_hoehe(grenzen, mid, hoehe)
+    erlaubt = m.ampel_erlaubt(ort, mid, str(absolut))
+    if erlaubt and ist not in erlaubt:
+        return f"Ampelfarbe {ist} statt {m.ampel_stufe(ort, mid, absolut)}"
+    return None
+
+
+def pruefe_bezug_orte(body: str, lang: str, soll: "dict | None") -> Tuple[List[str], List[str]]:
+    """#2799 S7b2d2: (Befunde, Hinweise) der Zeilen Nullgrad-/Schneefallgrenze
+    relativ zur Ortshoehe, je Spalte gegen die Hoehe des Ortes aus der
+    Konfiguration (``soll["ortshoehen"]``, nie aus der Mail). Ohne Hoehen:
+    kein Befund, aber Hinweis "nicht prüfbar" (nie still)."""
+    rel, zeilen = _relativ_labels(lang), extract_table_rows(body, lang)
+    orte = [unescape(re.sub(r"^#\d+\s*", "", c)).strip() for c in (zeilen[0][1:] if zeilen else [])]
+    hoehen = (soll or {}).get("ortshoehen")
+    fehler, hinweise = [], []
+    for r in _TR_RE.findall(_uebersicht_html(body, lang) or "")[1:]:
+        zellen = re.findall(r"<t[hd]([^>]*)>(.*?)</t[hd]>", r, re.DOTALL)
+        label = _soll_modul().zelltext(zellen[0][1], True) if zellen else ""
+        if label not in rel or not any(_relativ_zelle(label, re.sub(r"<[^>]+>", "", i), lang)
+                                       for _a, i in zellen[1:]):
+            continue
+        if hoehen is None or not (soll or {}).get("ampel"):
+            hinweise.append(f"HINWEIS: '{label}' relativ zur Ortshöhe -- Bezug und Farbe nicht prüfbar "
+                            "(keine Ortshöhen: --orte mit elevation_m angeben)")
+            continue
+        for i, (attrs, inhalt) in enumerate(zellen[1:]):
+            name = orte[i] if i < len(orte) else ""
+            diff = _bezug_zellbefund(soll["ampel"], rel[label], hoehen.get(name), attrs, inhalt, lang)
+            if diff:
+                fehler.append(f"SOLL: Bezug Vergleichstabelle (HTML) '{label}' Ort {i + 1} ('{name}'): {diff}")
+    return fehler, hinweise
+
+
 def validate_plausibility(body: str, *, lang: str = "de") -> List[str]:
     """v2 (Issue #1108): Wertebereichs-Pruefung der Uebersichtstabellen-
     Metrikzeilen (_OVERVIEW_METRIC_CHECKS -- seit #1404 24, seit #1420 46
@@ -1079,7 +1149,8 @@ def validate_plausibility(body: str, *, lang: str = "de") -> List[str]:
             num_match = re.search(r'-?\d+(\.\d+)?', val)
             if not num_match:
                 continue
-            num = float(num_match.group(0))
+            werte = _relativ_werte(label, val, lang)  # #2799 S7b2d2: absoluter Wert zaehlt
+            num = float(werte[1]) if werte else float(num_match.group(0))
             if not (lo <= num <= hi):
                 errors.append(
                     f"PLAUSIBILITÄT: '{label}' Ort {i+1} Wert '{val}' liegt "
@@ -1117,7 +1188,7 @@ def validate_format(body: str, *, lang: str = "de", einfach: "list | None" = Non
             val = val.strip()
             if val == "–":
                 continue
-            if not pattern.match(val):
+            if not pattern.match(val) and not _relativ_zelle(label, val, lang):
                 errors.append(
                     f"FORMAT: '{label}' Ort {i+1} ist '{val}', erwartet Format "
                     f"gemaess '{label}'-Spalte (Muster: {pattern.pattern})"
@@ -1720,10 +1791,14 @@ def _soll_darstellung_uebersicht(body: str, plain: str, lang: str, soll: dict, b
     m = _soll_modul()
     klartext = [[[paar] for paar in b[1]] for b in _klartext_uebersicht(plain, lang, bekannte, werte=True)
                 if b[1] is not None]
-    return (m.darstellung_meldungen("Vergleichstabelle", [_uebersicht_html_zellen(body, lang)], formen,
-                                    "HTML", True)
-            + m.darstellung_meldungen("Vergleichstabelle", [[z for b in klartext for z in b]], formen,
-                                      "Klartext", False))
+    # #2799 S7b2d2: der Hinweis „keine Höhe bekannt" einer relativen Zeile ist deren Zahl-Form
+    rel, hinweis = _relativ_labels(lang), _t("geteilt.bezug.keine_hoehe", lang)
+    def ohne(zeile: list, html: bool) -> list:  # noqa: E306
+        return [p for p in zeile if not (p[0] in rel and m.zelltext(p[1], html) == hinweis)]
+    return (m.darstellung_meldungen("Vergleichstabelle", [[ohne(z, True) for z in _uebersicht_html_zellen(body, lang)]],
+                                    formen, "HTML", True)
+            + m.darstellung_meldungen("Vergleichstabelle", [[ohne(z, False) for b in klartext for z in b]],
+                                      formen, "Klartext", False))
 
 
 def _ohne_richtung(spalte: str, zelle: str, m) -> str:
@@ -1924,6 +1999,10 @@ def validate_message(
         all_errors.extend(pruefe_windrichtung_orte(body, windrichtung, lang))
     if soll is not None:  # Issue #3047: nur mit --konfig, sonst unveraendert
         all_errors.extend(pruefe_soll(msg, soll, lang, briefing, ampel_werte))
+    bezug_fehler, bezug_hinweise = pruefe_bezug_orte(body, lang, soll)  # #2799 S7b2d2
+    all_errors.extend(bezug_fehler)
+    if warnungen is not None:
+        warnungen.extend(bezug_hinweise)
     all_errors = format_fehler + all_errors
 
     return len(all_errors) == 0, all_errors
@@ -2205,6 +2284,7 @@ def main():
             sys.exit(2)
         try:
             namen = _soll_modul().lade_ortsnamen(args.orte)
+            hoehen = _soll_modul().lade_ortshoehen(args.orte)  # #2799 S7b2d2
         except (OSError, ValueError) as exc:
             print(f"FEHLER: --orte {args.orte!r} nicht lesbar: {exc}")
             sys.exit(2)
@@ -2213,7 +2293,10 @@ def main():
             _soll_modul().soll_aus_daten(konfig)
         if args.orte:  # Zusammenfuehren mit --orte erst nach der Huellen-Pruefung
             preset = konfig["preset"] if isinstance(konfig.get("preset"), dict) else konfig
+            konfig_hoehen = konfig.get("ortshoehen") if preset is not konfig else None
             konfig = {"preset": preset, "orte": {**(konfig.get("orte") or {}), **namen}}
+            if hoehen or konfig_hoehen:  # ohne jede Hoehe: Bezug "nicht prüfbar"
+                konfig["ortshoehen"] = {**(konfig_hoehen or {}), **hoehen}
         args.min_locations = _min_orte(args.min_locations, konfig)
     except ValueError as exc:
         print(f"FEHLER: --konfig {args.konfig!r}: {exc}")

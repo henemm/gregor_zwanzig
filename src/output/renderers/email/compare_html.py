@@ -473,10 +473,14 @@ def _mit_ampel(zeilen: list[dict], *, ampel: dict) -> list[dict]:
 def build_cv2_metrics(*, ampel: dict) -> list[dict]:
     """Uebersichts-Zeilen (``CV2_ZEILEN``) mit an ``ampel`` gebundener Farbe.
     Issue #2799 S7a1: Zeilen ohne eigene "sev" erhalten die generische Stufe,
-    wenn ``faerbt_an("orte_uebersicht", …)`` (zur Renderzeit gelesen)."""
+    wenn ``faerbt_an("orte_uebersicht", …)`` (zur Renderzeit gelesen).
+    Issue #2799 S7b2d2: aktive Grenzen relativ zur Ortshoehe erhalten statt
+    "sev" den Zeilenschluessel ``bezug_loc`` (Text und Stufe je Ort)."""
     from app.ampel import faerbt_an
     zeilen = [
-        {**z, "sev": _make_hour_sev(z["metric_id"])}
+        {**z, "bezug_loc": partial(_bezug_loc, metric_id=z["key"], ampel=ampel)}
+        if _bezug_aktiv(z["key"], ampel=ampel)
+        else {**z, "sev": _make_hour_sev(z["metric_id"])}
         if "sev" not in z and "sev_loc" not in z
         and faerbt_an("orte_uebersicht", z.get("metric_id")) else z
         for z in CV2_ZEILEN
@@ -729,6 +733,61 @@ def _metric_value(loc: LocationResult, key: str, summary=None):
     return getattr(summary, field, None) if summary is not None else None
 
 
+def _cv2_katalog_id(metric_id: str) -> Optional[str]:
+    """Katalog-ID einer Uebersichtszeile (Zeilenschluessel), sonst ``None``."""
+    return next((z.get("metric_id") for z in CV2_ZEILEN if z["key"] == metric_id), None)
+
+
+def _bezug_aktiv(metric_id: str, *, ampel: dict | None) -> bool:
+    """Issue #2799 S7b2d1: Grenze der Orte-Uebersicht relativ zur Ortshoehe?
+    S7b2d2: hierher verlegt (unterste Schicht, ein Helfer fuer alle Orte-Kanaele)."""
+    from app.ampel import AMPEL_RELATIV, faerbt_an
+
+    catalog_id = _cv2_katalog_id(metric_id)
+    return (ampel is not None and catalog_id in AMPEL_RELATIV
+            and faerbt_an("orte_uebersicht", catalog_id))
+
+
+def _bezug_zelle(
+    loc_result: LocationResult, metric_id: str, lang: Lang, *, ampel: dict,
+) -> tuple[Optional[str], Optional[str]]:
+    """Issue #2799 S7b2d1: (Text, Stufe) einer Grenze relativ zur Ortshoehe.
+
+    Schaerfster Stundenwert nach Ampel (wie Trip-Pille und Orte-SMS); Text
+    und Stufe aus demselben Treffer, Anzeige gegen den gerundeten Bezug.
+    Ohne Stundenwerte das Aggregat (``_metric_value``), gefiltert nach
+    derselben Regel wie ``messwerte``; "kein Wert" -> ``(None, None)``.
+    Ohne Marker ``bezug_m``: Hinweis „keine Höhe bekannt", Stufe ``None``."""
+    from types import SimpleNamespace
+
+    from app.ampel import ampel_schaerfe, ampel_stufe, schlimmster_index
+    from output.metric_format import messwerte
+    from output.renderers.email.helpers import fmt_bezug_hinweis, fmt_bezug_wert
+
+    if "bezug_m" not in ampel:
+        return fmt_bezug_hinweis(lang), None
+    catalog_id = _cv2_katalog_id(metric_id)
+    werte = [w for w, _ts in messwerte(catalog_id, loc_result.hourly_data)]
+    if not werte:  # Rueckfall Aggregat, "kein Wert" nach derselben Regel
+        tag = SimpleNamespace(ts=None, **{get_metric(catalog_id).dp_field:
+                                          _metric_value(loc_result, metric_id)})
+        werte = [w for w, _ts in messwerte(catalog_id, [tag])]
+        if not werte:
+            return None, None
+    wert = werte[schlimmster_index(werte, lambda v: ampel_schaerfe(ampel, catalog_id, v))]
+    return (fmt_bezug_wert(wert, round(ampel["bezug_m"]), "ort", lang),
+            ampel_stufe(ampel, catalog_id, wert))
+
+
+def _bezug_loc(
+    loc: LocationResult, lang: Lang, *, metric_id: str, ampel: dict,
+) -> tuple[Optional[str], Optional[str]]:
+    """Issue #2799 S7b2d2: (Text, Stufe) der HTML-Zelle mit der Ampel DIESES
+    Ortes (Bezug = seine Hoehe); Text und Stufe aus demselben Treffer."""
+    return _bezug_zelle(loc, metric_id, lang,
+                        ampel=ampel_mit_bezug(ampel, bezug_fuer(loc.location)))
+
+
 def loc_hail_flag(loc: LocationResult, summary=None) -> Optional[bool]:
     """Issue #1475 Nachbesserung (Punkt 5b): DER EINE Weg, an das Hagel-
     Kennzeichen eines verglichenen Ortes zu kommen — genutzt von der
@@ -850,6 +909,10 @@ def _render_overview_row(
         sev_level = sev_fn(value) if (sev_fn and value is not None) else None
         if m.get("sev_loc") and value is not None:  # #3228: Wert je Ort
             sev_level = m["sev_loc"](loc)
+        # #2799 S7b2d2: relativ zur Ortshoehe, Text und Stufe aus demselben Treffer
+        bezug = m["bezug_loc"](loc, lang) if m.get("bezug_loc") and value is not None else None
+        if bezug is not None:
+            sev_level = _to_compare(bezug[1])
         bg, fg, weight = "transparent", G_INK, "500"
         if sev_level and sev_level != "ok":
             # Issue #1214 Scheibe 2: Zell-Toenung ueber die zentrale tone_css-
@@ -859,9 +922,11 @@ def _render_overview_row(
         fmt_fn = m.get("fmt")
         einfach = (
             einfach_fn(m, value, loc, summaries.get(id(loc)), lang)
-            if einfach_fn is not None and value is not None else None
+            if einfach_fn is not None and value is not None and bezug is None else None
         )
-        if einfach is not None:
+        if bezug is not None:
+            text = _html.escape(bezug[0]) if bezug[0] is not None else NO_VALUE
+        elif einfach is not None:
             # Issue #3039: Einfach aus `channel_layouts["email"]`; die
             # Zelltoenung (`sev`) oben bleibt unveraendert.
             text = einfach
