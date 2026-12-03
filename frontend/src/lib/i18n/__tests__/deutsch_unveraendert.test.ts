@@ -347,7 +347,6 @@ const NEU_IN_FOLGEPAKETEN = [
 	'bausteine.etappe.hoehe',
 	'bausteine.etappe.eta',
 	'bausteine.etappe.wegpunkt',
-	'bausteine.vergleich.orte_anzahl',
 	'bausteine.setup.fortschritt',
 	'bausteine.setup.weiter_bei',
 	'bausteine.setup.bereit',
@@ -492,6 +491,7 @@ const NEU_IN_FOLGEPAKETEN = [
 	'wetter.wsw.bloecke.etappen_hinweis',
 	'wetter.wsw.bloecke.vortag',
 	'wetter.wsw.bloecke.vortag_hinweis',
+	'wetter.wsw.bloecke.vortag_hinweis_vergleich',
 	'wetter.wsw.bloecke.nacht',
 	'wetter.wsw.bloecke.nacht_hinweis',
 	// #3154: Grund der Kompakt-Sperre (Etappen-Kennzahlen, Vortag-Vergleich, Nacht-Stundentabelle).
@@ -565,6 +565,7 @@ const NEU_IN_FOLGEPAKETEN = [
 	'wetter.erklaer.gewitter_nie',
 	'wetter.erklaer.nie',
 	'wetter.erklaer.vorbote',
+	'wetter.erklaer.vorbote_anzeige',
 	'wetter.erklaer.anzeige',
 	'wetter.erklaer.ohne_grenze',
 	'wetter.gewitter.mittel',
@@ -716,6 +717,8 @@ test('AC-5: das Golden enthaelt die 112 Bestandsschluessel', () => {
  * und Alarme; seit S3a gibt es nur Uebersicht · Etappen/Orte · Wetter · Zustellung.
  */
 const GEAENDERT: Record<string, string> = {
+	// #3639 (S6c, ADR-0124 Nr. 10): Anlege-Knopf der Startseite nennt den Bereich „Orte“ statt „Vergleich“.
+	'onboarding.willkommen.neuer_vergleich': '+ Neues Orte-Abo',
 	'telegram_kurzstil.hinweis_aktiv':
 		'Telegram bekommt denselben kurzen Ein-Zeilen-Text wie SMS, ohne Knöpfe. Inhalt und Werte folgen der SMS-Auswahl im Reiter Zustellung; die Telegram-Auswahl gilt nur für das ausführliche Telegram.',
 	'hilfe.briefing.abends':

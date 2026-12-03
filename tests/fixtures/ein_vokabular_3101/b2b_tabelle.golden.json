@@ -6,6 +6,7 @@
    "evening": false,
    "morning": true
   },
+  "show_yesterday_comparison": false,
   "telegram_style": "rich"
  },
  "columns": [

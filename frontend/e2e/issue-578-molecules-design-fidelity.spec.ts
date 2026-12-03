@@ -44,11 +44,11 @@ test.describe('Issue #578: Sidebar 1:1 nach brand-kit.jsx', () => {
 	// AC-1: Vier Items in fester Reihenfolge mit JSX-Wortlaut.
 	test('AC-1: Sidebar zeigt vier Items in JSX-Reihenfolge', async ({ page }) => {
 		const sidebar = page.locator('[data-testid="desktop-sidebar"]');
-		const items = sidebar.locator('a').filter({ hasText: /Startseite|Meine Trips|Orts-Vergleich|Archiv/ });
+		const items = sidebar.locator('a').filter({ hasText: /Startseite|Meine Trips|Orte|Archiv/ });
 		await expect(items).toHaveCount(4);
 		await expect(items.nth(0)).toContainText('Startseite');
 		await expect(items.nth(1)).toContainText('Meine Trips');
-		await expect(items.nth(2)).toContainText('Orts-Vergleich');
+		await expect(items.nth(2)).toContainText('Orte');
 		await expect(items.nth(3)).toContainText('Archiv');
 	});
 
@@ -108,7 +108,7 @@ test.describe('Issue #578: Sidebar 1:1 nach brand-kit.jsx', () => {
 		await page.waitForURL(/\/trips/, { timeout: 10_000 });
 		expect(page.url()).toContain('/trips');
 
-		await sidebar.locator('a').filter({ hasText: 'Orts-Vergleich' }).first().click();
+		await sidebar.locator('a').filter({ hasText: 'Orte' }).first().click();
 		await page.waitForURL(/\/compare/, { timeout: 10_000 });
 		expect(page.url()).toContain('/compare');
 

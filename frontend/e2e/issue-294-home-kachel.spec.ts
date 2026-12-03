@@ -99,18 +99,18 @@ test.describe('Issue #294 — Home Kachel-Übersicht', () => {
 		expect(page.url()).toContain(`/compare/${id}`);
 	});
 
-	// AC-6: CTAs sichtbar (+ Neue Trip, + Neuer Vergleich)
+	// AC-6: CTAs sichtbar (+ Neue Trip, + Neues Orte-Abo)
 	test('AC-6: CTA-Links für neue Trip und neuen Vergleich sichtbar', async ({ page }) => {
 		/**
 		 * GIVEN: User ist eingeloggt und hat Daten
 		 * WHEN: User öffnet /
-		 * THEN: "Neue Trip"- und "Neuer Vergleich"-Links sind sichtbar
+		 * THEN: "Neue Trip"- und "Neues Orte-Abo"-Links sind sichtbar
 		 */
 		await page.goto('/');
 		await page.waitForLoadState('networkidle');
 
 		await expect(page.locator('a', { hasText: /\+ Neue Trip/ })).toBeVisible();
-		await expect(page.locator('a', { hasText: /\+ Neuer Vergleich/ })).toBeVisible();
+		await expect(page.locator('a', { hasText: /\+ Neues Orte-Abo/ })).toBeVisible();
 	});
 
 	// AC-7: Kein Forecast-API-Call und kein Scheduler-Status-Call

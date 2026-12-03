@@ -52,7 +52,7 @@ Punkte-Kennung `etappen`/`orte` wird auf die eigene umgeschrieben). Konkret:
 Die Adresse wird einmalig per `replaceState` auf die neue Kennung umgeschrieben. Unbekannte Werte fallen auf `uebersicht`
 zurück. testids folgen den Kennungen, z. B. `trip-detail-tab-uebersicht`. Die Anlage-Editoren (`TripNewEditor`,
 `CompareNewEditor`) nutzen dieselben Kennungen; die Anlege-Ketten heißen Route · Etappen · Wegpunkte · Wetter · Zustellung
-(Trip) bzw. Vergleich · Orte · Wetter · Zustellung (Vergleich); „Fertig/Anlegen" wird nach dem Besuch von „Zustellung"
+(Trip) bzw. Name · Orte · Wetter · Zustellung (Orte-Abo, seit #3639); „Fertig/Anlegen" wird nach dem Besuch von „Zustellung"
 freigeschaltet. Optik: Desktop eine Grundlinie, aktiver Reiter Gewicht 600 mit 2px-Akzentunterstrich, Badges Mono 10px
 neutral; mobil Pill-Form (`mobile/MTabBar.svelte`). `compare/compareTabsResolve.ts`
 und `wertebereicheTabId()` sind entfallen.

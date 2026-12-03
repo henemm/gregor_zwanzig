@@ -583,7 +583,7 @@ Entscheide §8). Ersatz:
 | Wordmark | Erste Zeile der Übersicht (`routes/+page.svelte`, `data-testid="home-wordmark-row"`, mit Datum als Mono-Caption) |
 | Seitentitel/Eyebrow via `topAppBarStore` | `<PageHeader eyebrow title>` der Seite (AP-011); Store gelöscht |
 | `leftIcon: back` + `backHref` | `<PageHeader back={{ href, label, onclick? }}>` — rendert `<BackLink>` (Atom) über dem Eyebrow (mit `onclick` als `<button>` statt `<a href>`, z. B. Abbrechen-Wächter in `/trips/new`); auch allein nutzbar (Compare-Hub) |
-| Rechts-Slot („Neuer Vergleich", „Aktivieren") | Rechts-Slot des `<PageHeader>` bzw. `<EditorStickyFooter context="vergleich">` (geteilter Sticky-Footer, `shared/`) |
+| Rechts-Slot („Neues Orte-Abo“, „Aktivieren“) | Rechts-Slot des `<PageHeader>` bzw. `<EditorStickyFooter context="vergleich">` (geteilter Sticky-Footer, `shared/`) |
 | Hamburger → Drawer | **Konto-Kreis** in `BottomNav` → `<KontoSheet>` |
 | Glocke / Plus | entfallen (AP-004/AP-012) |
 
@@ -631,7 +631,7 @@ Schwebende Glas-Leiste (iOS-27-Stil) für Mobile-Viewports (< 900px). 4 Workspac
 |------|-------|-------|
 | LayoutDashboard | Übersicht | `/` |
 | Route | Trips | `/trips` |
-| GitCompare | Vergleich | `/compare` |
+| GitCompare | Orte | `/compare` |
 | Archive | Archiv | `/archiv` |
 
 **Per-Item Styling:**
@@ -678,7 +678,7 @@ The shell is orchestrated in `frontend/src/routes/+layout.svelte`:
 **Responsive Breakpoint:** 900px (custom `@custom-variant` in `app.css`)
 - **< 900px:** BottomNav + Konto-Kreis visible, kein Balken oben, Sidebar hidden
 - **>= 900px:** BottomNav hidden, Sidebar full sidebar (unchanged)
-- **Anlege-Seiten `/trips/new` + `/compare/new`:** BottomNav mobil ausgeblendet (`istAnlegeSeite` in `+layout.svelte`); Speichern/Abbrechen im Fuß des geteilten Rahmens `shared/anlege-rahmen/AnlegeRahmen.svelte` (Pfad oben mit Link zur Liste, Eyebrow „Neuer Trip“/„Neuer Vergleich“, Fuß-Testid `cm-desktop-footer`; ADR-0110, #2837 S2), `<main>` mit `mobile-scroll-pad--ohne-nav` (#2277 S2b)
+- **Anlege-Seiten `/trips/new` + `/compare/new`:** BottomNav mobil ausgeblendet (`istAnlegeSeite` in `+layout.svelte`); Speichern/Abbrechen im Fuß des geteilten Rahmens `shared/anlege-rahmen/AnlegeRahmen.svelte` (Pfad oben mit Link zur Liste, Eyebrow „Neuer Trip“/„Neues Orte-Abo“, Fuß-Testid `cm-desktop-footer`; ADR-0110, #2837 S2), `<main>` mit `mobile-scroll-pad--ohne-nav` (#2277 S2b)
 
 **CSS Utilities:**
 - `--g-nav-*` — Geometrie und Glas der schwebenden Leiste (`docs/design-system/TOKENS.md`)
@@ -774,6 +774,12 @@ Im Ort-/Vergleichs-Kontext (`vergleich`) werden nur Metriken des Vergleichs-Kata
 keine trip-exklusiven Gehzeit- und Nacht-Größen. Im Trip-Kontext (`route`) bleibt es bei allen zentralen
 Metriken. Die bestehende Auswahl wird nie verändert, nur das Angebot. Spec:
 `docs/specs/modules/fix_2944_orts_nicht_im_briefing.md`.
+„−" an einer Eltern-Metrik (Temperatur, Gefühlte Temperatur) im Trip-Kontext (Fix #3363, 2026-12-02): `ohneMetrik`
+in `shared/wetter-tab/wetterZustand.ts` nimmt die abgeleiteten Kinder (Nacht-Tiefst, Tagestief, Tageshoch) mit, sofern
+sie lückenlos direkt hinter dem Elter stehen. Einzeln vorher entfernte Kinder bleiben in ihrem Zustand. Im
+Orts-Vergleich (`vergleich`) entfernt „−" nur die eine Größe. Die Mail-Seite (`mail_validators.md`, Haken-Erbe) ist davon nicht betroffen.
+Spec: `docs/specs/bugfix/bug_3363_abgeleitete_mit_abwaehlen.md`.
+Vorlage folgt Fortbewegung beim Anlegen (Fix #3358, 2026-12-02): Im Anlege-Modus des Trips wählt der Reiter Wetter die Vorlage passend zur Fortbewegung (zu Fuß `alpen-trekking`, Rad und MTB `radtour`, Ski `skitouren`), Zuordnung `FORTBEWEGUNG_ZU_VORLAGE` in `shared/wetter-tab/vorlageFortbewegung.ts`. Der Effekt wirkt nur, solange der Nutzer im Reiter nichts geändert hat und noch keine Ampel gemeldet ist; Bearbeiten und Orts-Vergleich bleiben unverändert. Spec: `docs/specs/modules/fix_3358_vorlage_folgt_fortbewegung.md`.
 
 ---
 

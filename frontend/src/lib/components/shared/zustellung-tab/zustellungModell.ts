@@ -18,6 +18,15 @@ import { CHANNEL_THRESHOLD_KEYS, DEFAULT_CHANNEL_THRESHOLDS, resolveChannelThres
 import { ABEND_STANDARD, MORGEN_STANDARD, hhmm, leseBriefingStartwerte } from '../briefingStartwerte.ts';
 import { formatDateRange } from '../../../utils/tripHero.ts';
 
+// Issue #3720: Mindest-Ruhezeit (alert_cooldown_minutes) fuer Trip und Ortsvergleich, EINE Quelle
+// fuer StilleStunden.svelte und AlertCooldownCard.svelte (Server prueft dasselbe, alert_cooldown.go).
+export const MIN_RUHEZEIT_MINUTEN = 15;
+
+/** Gueltige neue Ruhezeit: ganze Zahl ab `MIN_RUHEZEIT_MINUTEN`. */
+export function ruhezeitGueltig(n: number): boolean {
+	return Number.isInteger(n) && n >= MIN_RUHEZEIT_MINUTEN;
+}
+
 export type KanalId = 'email' | 'telegram' | 'sms' | 'premium_sms';
 export const KANAELE: readonly KanalId[] = ['email', 'telegram', 'sms', 'premium_sms'];
 export type Dringlichkeit = 'LOW' | 'MODERATE' | 'HIGH';

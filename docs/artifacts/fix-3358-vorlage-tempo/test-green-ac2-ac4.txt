@@ -1,0 +1,43 @@
+TAP version 13
+# warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+# Subtest: AC-2: eigene Wahl bleibt beim Wechsel der Fortbewegung
+    # Subtest: selbst gewählte Vorlage bleibt, auch wenn danach MTB gewählt wird
+    ok 1 - selbst gewählte Vorlage bleibt, auch wenn danach MTB gewählt wird
+      ---
+      duration_ms: 872.41799
+      type: 'test'
+      ...
+    # Subtest: entfernte Metrik bleibt entfernt, Wechsel auf Ski ändert nichts
+    ok 2 - entfernte Metrik bleibt entfernt, Wechsel auf Ski ändert nichts
+      ---
+      duration_ms: 69.689519
+      type: 'test'
+      ...
+    1..2
+ok 1 - AC-2: eigene Wahl bleibt beim Wechsel der Fortbewegung
+  ---
+  duration_ms: 942.77522
+  type: 'suite'
+  ...
+# Subtest: AC-4: Neuaufbau mit gemeldeter Ampel überschreibt die Vorlage nicht
+    # Subtest: Trip trägt schon eine Ampel (Vorlage skitouren), Fortbewegung Rad ändert sie nicht
+    ok 1 - Trip trägt schon eine Ampel (Vorlage skitouren), Fortbewegung Rad ändert sie nicht
+      ---
+      duration_ms: 60.410709
+      type: 'test'
+      ...
+    1..1
+ok 2 - AC-4: Neuaufbau mit gemeldeter Ampel überschreibt die Vorlage nicht
+  ---
+  duration_ms: 60.663591
+  type: 'suite'
+  ...
+1..2
+# tests 3
+# suites 2
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1565.172809

@@ -21,7 +21,7 @@ import html as _html
 import re as _re
 from typing import Optional
 
-from app.ampel import ampel_seite, resolve_ampel
+from app.ampel import ampel_mit_bezug, ampel_seite, bezug_fuer, resolve_ampel
 from app.metric_catalog import get_metric
 from app.models import Corridor, MetricConfig, UnifiedWeatherDisplayConfig
 from app.profile import ActivityProfile
@@ -156,6 +156,7 @@ def render_comparison_text(
     preset: dict,
     metric_formats: dict[str, bool] | None = None,
     hourly_metric_formats: dict[str, bool] | None = None,
+    vortag_zeilen: list | None = None,
 ) -> str:
     """
     Render ComparisonResult als Klartext (v2, Issue #1110). ``lang``: #2666.
@@ -323,6 +324,12 @@ def render_comparison_text(
         lines.extend(fallback_zeilen)
         lines.append("")
 
+    # Issue #3342: Block "Vergleich zum Vortag" (gleich im HTML-Teil).
+    if vortag_zeilen:
+        lines.append(t("vergleich.vortag.orte.titel", lang).upper())
+        lines.extend(z for _name, z in vortag_zeilen)
+        lines.append("")
+
     # Stundentabelle + 3-Tage-Ausblick (Epic #1301 B4) je Ort, direkt
     # untereinander (Issue #1323: der Ausblick folgt unmittelbar auf den
     # Stundenblock desselben Orts, statt gesammelt in einer eigenen
@@ -347,13 +354,15 @@ def render_comparison_text(
         # hourly_enabled=False laesst die Tabelle entfallen -- der Ausblick
         # haengt NICHT an dieser Bedingung (Issue #1323, bleibt unabhaengig).
         have_hourly = hourly_block_visible([loc_result], hourly_enabled)
+        # Issue #2799 S7b1c: Ampel je Ort mit der Ortshoehe als Bezug.
+        ampel_ort = ampel_mit_bezug(ampel, bezug_fuer(loc_result.location))
         outlook_rows = (
             # Issue #2049: dieselbe Zuordnung wie der HTML-Pfad -- der
             # Pflicht-Validator liest nur HTML und ist im Klartext blind
             # (#1366-Erfahrung), die Zellen muessen trotzdem uebereinstimmen.
             _build_location_outlook_rows(
                 loc_result, outlook_metrics, outlook_metric_formats, lang,
-                ampel=ampel)
+                ampel=ampel_ort)
             if outlook_enabled and loc_result.outlook_hourly_data else []
         )
         # Fix #1505 (AC-4): bei eingeschaltetem Ausblick ohne Zeilen (weder
@@ -394,7 +403,7 @@ def render_comparison_text(
                 # Windrichtung #1335) -- nur das Zeitlabel ist je Medium.
                 cells = [f"{label} {text}" for label, text in hour_cell_texts(
                     dp, visible_hour_metrics, merge_wind_dir, lang=lang,
-                    hourly_metric_formats=hourly_metric_formats, ampel=ampel,
+                    hourly_metric_formats=hourly_metric_formats, ampel=ampel_ort,
                     html=False)]
                 section_lines.append(f"   {ts}  " + "  ".join(cells))
         if outlook_rows:
@@ -407,7 +416,7 @@ def render_comparison_text(
             section_lines.append(render_outlook_plain(
                 outlook_rows, show_acc=False, metrics=outlook_metrics,
                 heading=t("vergleich.ausblick.titel", lang), show_name=False, lang=lang,
-                ampel=ampel,
+                ampel=ampel_ort,
             ).strip("\n"))
         elif outlook_state_text:
             # Fix #1505 (AC-4): benannter Zustand an derselben Stelle wie
@@ -481,6 +490,7 @@ def render_compare_email(
     show_fallback_notice: bool = False,
     metric_formats: dict[str, bool] | None = None,
     hourly_metric_formats: dict[str, bool] | None = None,
+    vortag_zeilen: list | None = None,
 ) -> tuple[str, str]:
     """Render both HTML and plain-text parts for a compare email (v2, #1110).
 
@@ -528,6 +538,7 @@ def render_compare_email(
         metric_formats=metric_formats,
         # Issue #3097: Roh/Einfach je Stundenverlauf-Spalte (eigener Schalter).
         hourly_metric_formats=hourly_metric_formats,
+        vortag_zeilen=vortag_zeilen,
     )
     text_body = render_comparison_text(
         result, profile=profile, enabled_metrics=enabled_metrics,
@@ -556,6 +567,7 @@ def render_compare_email(
         # Issue #3039: der Klartext zieht dieselbe Zeilenliste samt Format.
         metric_formats=metric_formats,
         hourly_metric_formats=hourly_metric_formats,
+        vortag_zeilen=vortag_zeilen,
     )
     return html_body, text_body
 
@@ -764,8 +776,14 @@ def render_compare_telegram(
     outlook_metrics: list[dict] | None = None,
     outlook_metric_formats: dict[str, bool] | None = None,
     preset: dict | None = None,
+    vortag: dict | None = None,
+    report_type: str = "evening",
 ) -> str:
     """Rendert einen Orts-Vergleich als Telegram-Nachricht (Issue #1270).
+
+    ``vortag`` (Issue #3342): ``{ort_id: DayComparison}``; je Ortsblock eine
+    Zeile "Ggue. Vortag: ..." (leer/fehlend = keine Zeile). ``report_type``
+    = Slot des Briefings (morgens ohne "Temp min"-Delta wie beim Trip).
 
     ``outlook_*``/``preset`` (Issue #3047 B-K7): 3-Tages-Ausblick je Ort mit
     denselben Optionen wie ``render_compare_email`` (Ampel aus ``preset``);
@@ -829,11 +847,16 @@ def render_compare_telegram(
         raise TypeError("render_compare_telegram: preset ist Pflicht bei outlook_enabled")
     # Issue #3047 B-L3: die Preset-Ampel wirkt auch auf Einfach-Zellen der Liste.
     ampel = resolve_ampel(preset) if preset is not None else None
-    outlook = (outlook_enabled, outlook_metrics, outlook_metric_formats, ampel)
+    # Issue #2799 S7b1c: je Ort mit Ortshoehe als Bezug; ohne Preset bleibt None.
     blocks: list[list[str]] = [
         _telegram_location_block(
-            loc_result, dedup_ids, lang, metric_formats, unresolved_count, outlook,
+            loc_result, dedup_ids, lang, metric_formats, unresolved_count,
+            (outlook_enabled, outlook_metrics, outlook_metric_formats,
+             None if ampel is None
+             else ampel_mit_bezug(ampel, bezug_fuer(loc_result.location))),
             zaehle_fehlende=enabled_metrics is not None,
+            vortag=(vortag or {}).get(loc_result.location.id),
+            report_type=report_type,
         )
         for loc_result in locations
     ]
@@ -860,6 +883,7 @@ def render_compare_telegram(
 def _telegram_location_block(
     loc_result, dedup_ids: list[str], lang: Lang, metric_formats: dict[str, bool] | None,
     unresolved_count: int, outlook: tuple, *, zaehle_fehlende: bool = True,
+    vortag=None, report_type: str = "evening",
 ) -> list[str]:
     """Ein Ortsblock des Orts-Vergleichs-Telegrams (Name, Warnung, Werte,
     Ausblick). ``outlook`` = ``(enabled, metrics, formats, ampel)``.
@@ -907,6 +931,13 @@ def _telegram_location_block(
     # Anzahl gewaehlter Groessen), eigene Zeile INNERHALB dieses Ortsblocks.
     if no_data_count > 0:
         block.append("   " + _telegram_no_data_notice(no_data_count, lang))
+    if vortag is not None:
+        # Issue #3342: dieselbe Zeile wie beim Trip (#752), je Ort.
+        from output.renderers.narrow import _tg_vortag_line
+
+        vortag_zeile = _tg_vortag_line(vortag, report_type, lang=lang)
+        if vortag_zeile:
+            block.append("   " + vortag_zeile)
     block.extend(_telegram_outlook_lines(loc_result, outlook, lang))
     return block
 
@@ -1199,8 +1230,9 @@ def _render_compare_sms_body(
     """
     locations = location_render_order(result.locations)
     forms = [
-        _sms_location_variants(loc, enabled_metrics, metric_formats,
-                               nummer=i + 1, ampel=ampel)
+        # Issue #2799 S7b1c: Ampel je Ort mit der Ortshoehe als Bezug.
+        _sms_location_variants(loc, enabled_metrics, metric_formats, nummer=i + 1,
+                               ampel=ampel_mit_bezug(ampel, bezug_fuer(loc.location)))
         for i, loc in enumerate(locations)
     ]
     if max_chars is None or not forms:

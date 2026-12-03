@@ -195,15 +195,18 @@ export interface Felder {
 }
 type Rumpf = Record<string, unknown>;
 
+/** #3362: fehlend = an (Vorgabe des Python-Kerns); gespeichertes null = aus, wie im Renderer (None). */
+const an = (v: unknown): boolean => v !== false && v !== null;
+
 /** Startwerte der Schalter aus `blocks` der Antwort (fehlende Werte: Vorgaben des Python-Kerns). */
 export function felderAusAntwort(a: Pick<PlacementsAntwort, 'blocks'>): Felder {
 	const b = (a?.blocks ?? {}) as Record<string, unknown>;
 	return {
-		show_stage_stats: b.show_stage_stats !== false,
-		show_yesterday_comparison: b.show_yesterday_comparison !== false,
-		show_night_block: b.show_night_block !== false,
-		show_compact_summary: b.show_compact_summary !== false,
-		show_stability: b.show_stability !== false,
+		show_stage_stats: an(b.show_stage_stats),
+		show_yesterday_comparison: an(b.show_yesterday_comparison),
+		show_night_block: an(b.show_night_block),
+		show_compact_summary: an(b.show_compact_summary),
+		show_stability: an(b.show_stability),
 		email_format: b.email_format === 'compact' ? 'compact' : 'full',
 		telegram_style: b.telegram_style === 'kurzform' ? 'kurzform' : 'rich',
 		hourly_enabled: b.hourly !== false
@@ -241,7 +244,7 @@ export function felderNutzlast(kind: Kind, neu: Felder, alt: Felder): Rumpf {
 	}
 	// #3059: Orte tragen das E-Mail-Format in `display_config` (wie den Kurzstil); Teilfeld, der Server mischt
 	// `display_config` feldweise (Read-Modify-Write) — `telegram_style` und alle übrigen Felder bleiben.
-	const dc = nurGeaendert(neu, alt, ['email_format']);
+	const dc = nurGeaendert(neu, alt, ['email_format', 'show_yesterday_comparison']);
 	return zusammen(nurGeaendert(neu, alt, ['hourly_enabled']), kurzstil(kind, neu, alt), Object.keys(dc).length ? { display_config: dc } : {});
 }
 

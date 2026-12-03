@@ -68,7 +68,7 @@ describe('AC-6: Deutsch byte-gleich zum Ist-Stand vor der Umstellung (Golden gol
 	}
 	test('Messaufbau: Golden enthaelt die deutschen Texte und Zaehler', () => {
 		const alle = Object.keys(FAELLE).map((f) => readFileSync(path.join(GOLDEN_DIR, `${f}.de.html`), 'utf-8')).join('');
-		for (const s of ['Mein Konto', 'SMS-Kontingent (heute)', '4 von 4', 'vor 3 Min', 'Benutzt von karl am', 'Orts-Vergleich', 'Dunkles Design', 'Kanäle &amp; Empfänger'])
+		for (const s of ['Mein Konto', 'SMS-Kontingent (heute)', '4 von 4', 'vor 3 Min', 'Benutzt von karl am', 'Meine Trips', 'Orte', 'Dunkles Design', 'Kanäle &amp; Empfänger'])
 			assert.ok(alle.includes(s), s);
 	});
 });

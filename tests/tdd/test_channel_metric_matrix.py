@@ -4183,6 +4183,12 @@ def test_ac_s7_6_kurz_email_pillen_folgen_der_eingestellten_reihenfolge(metric_i
 # Issue #2799 S7a2 -- BEWUSST FORTGESCHRIEBEN: Sonnenstunden folgen der Ampel
 # („allgemein" gelb unter 3 h) -> 2.5 h traegt das Gelb-Praefix "!". Bewoelkung
 # 50 % (gelb erst ab 60) bleibt ohne Praefix.
+#
+# #3091 -- BEWUSST FORTGESCHRIEBEN (PO 2026-11-30): Bewoelkung, Feuchte und
+# Sonne lesen jetzt das Tagesfenster (Standard 04-19) statt der Gehzeit der
+# Etappe: der erste Hoechstwert liegt um 04:00 statt 08:00, die Sonnenstunden
+# summieren das ganze Fenster (8.0 h, gruen, ohne "!"). Auswahl, Reihenfolge
+# und alle Wind-/Regen-/Gewitter-Pillen (schon Tagesfenster) unveraendert.
 _S7_PILLEN_BASIS_KATALOGORDNUNG = [
     "3-20C - Max 11:00",
     "gef. 1.0-18.0C - Max 11:00",
@@ -4192,9 +4198,9 @@ _S7_PILLEN_BASIS_KATALOGORDNUNG = [
     "!!! Regen-W. >30% ab 05:00 - max 95% (11:00)",
     # #1493: Stufenwort in der Pille (Ampelpraefix und Reihenfolge unveraendert).
     "!! Gewitter mittel ab 11:00 - staerkste 11:00",
-    "50% bewoelkt - Max 08:00",
-    "Feuchte 55-55% - Max 08:00",
-    "! Sonne 2.5h",
+    "50% bewoelkt - Max 04:00",
+    "Feuchte 55-55% - Max 04:00",
+    "Sonne 8.0h",
 ]
 
 

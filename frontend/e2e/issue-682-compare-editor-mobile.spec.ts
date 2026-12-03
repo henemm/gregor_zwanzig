@@ -121,7 +121,7 @@ test.describe('Issue #682 — Compare-Editor Mobile-Parität', () => {
 
 		// #2347 S2: Zusicherungen aus AC-24 der entfernten mobilen Compare-Sammelspec
 		// übernommen (Datei entfällt) — Toast-Text, kein Tab-Wechsel, CTA bleibt.
-		await expect(page.locator('[role="status"]:visible')).toContainText('erst Vergleich benennen');
+		await expect(page.locator('[role="status"]:visible')).toContainText('erst Namen vergeben');
 		await expect(page.locator('[data-testid="cm-mobile-tab-vergleich"]:visible')).toHaveAttribute(
 			'data-active',
 			'true'

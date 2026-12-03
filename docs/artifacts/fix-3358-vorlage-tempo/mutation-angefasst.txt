@@ -1,0 +1,141 @@
+TAP version 13
+# warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+# Subtest: AC-2: eigene Wahl bleibt beim Wechsel der Fortbewegung
+    # Subtest: selbst gewählte Vorlage bleibt, auch wenn danach MTB gewählt wird
+    not ok 1 - selbst gewählte Vorlage bleibt, auch wenn danach MTB gewählt wird
+      ---
+      duration_ms: 1020.642161
+      type: 'test'
+      location: '/home/user/wt-3358/frontend/src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358_ac2_ac4.test.ts:68:2'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        + actual - expected
+        
+        + 'radtour'
+        - 'skitouren'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 'skitouren'
+      actual: 'radtour'
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///home/user/wt-3358/frontend/src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358_ac2_ac4.test.ts:75:10)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Promise.all (index 0)
+        async Suite.run (node:internal/test_runner/test:1442:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: entfernte Metrik bleibt entfernt, Wechsel auf Ski ändert nichts
+    not ok 2 - entfernte Metrik bleibt entfernt, Wechsel auf Ski ändert nichts
+      ---
+      duration_ms: 100.102837
+      type: 'test'
+      location: '/home/user/wt-3358/frontend/src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358_ac2_ac4.test.ts:77:2'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly deep-equal:
+        + actual - expected
+        ... Skipped lines
+        
+          [
+            'temperature',
+            'temperature_night',
+            'temperature_day_low',
+            'temperature_day_high',
+        ...
+            'wind_chill_day_high',
+        +   'wind',
+            'gust',
+            'precipitation',
+        -   'rain_probability',
+        -   'thunder',
+            'visibility',
+            'cloud_total',
+            'cloud_low',
+        -   'uv_index',
+            'freezing_level',
+            'snowfall_limit',
+        +   'fresh_snow',
+        +   'snow_depth'
+          ]
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+        0: 'temperature'
+        1: 'temperature_night'
+        2: 'temperature_day_low'
+        3: 'temperature_day_high'
+        4: 'wind_chill'
+        5: 'wind_chill_night'
+        6: 'wind_chill_day_low'
+        7: 'wind_chill_day_high'
+        8: 'gust'
+        9: 'precipitation'
+        10: 'rain_probability'
+        11: 'thunder'
+        12: 'visibility'
+        13: 'cloud_total'
+        14: 'cloud_low'
+        15: 'uv_index'
+        16: 'freezing_level'
+        17: 'snowfall_limit'
+      actual:
+        0: 'temperature'
+        1: 'temperature_night'
+        2: 'temperature_day_low'
+        3: 'temperature_day_high'
+        4: 'wind_chill'
+        5: 'wind_chill_night'
+        6: 'wind_chill_day_low'
+        7: 'wind_chill_day_high'
+        8: 'wind'
+        9: 'gust'
+        10: 'precipitation'
+        11: 'visibility'
+        12: 'cloud_total'
+        13: 'cloud_low'
+        14: 'freezing_level'
+        15: 'snowfall_limit'
+        16: 'fresh_snow'
+        17: 'snow_depth'
+      operator: 'deepStrictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///home/user/wt-3358/frontend/src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358_ac2_ac4.test.ts:83:10)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    1..2
+not ok 1 - AC-2: eigene Wahl bleibt beim Wechsel der Fortbewegung
+  ---
+  duration_ms: 1121.704466
+  type: 'suite'
+  location: '/home/user/wt-3358/frontend/src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358_ac2_ac4.test.ts:67:1'
+  failureType: 'subtestsFailed'
+  error: '2 subtests failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: AC-4: Neuaufbau mit gemeldeter Ampel überschreibt die Vorlage nicht
+    # Subtest: Trip trägt schon eine Ampel (Vorlage skitouren), Fortbewegung Rad ändert sie nicht
+    ok 1 - Trip trägt schon eine Ampel (Vorlage skitouren), Fortbewegung Rad ändert sie nicht
+      ---
+      duration_ms: 78.074697
+      type: 'test'
+      ...
+    1..1
+ok 2 - AC-4: Neuaufbau mit gemeldeter Ampel überschreibt die Vorlage nicht
+  ---
+  duration_ms: 78.313749
+  type: 'suite'
+  ...
+1..2
+# tests 3
+# suites 2
+# pass 1
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1622.319213

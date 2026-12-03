@@ -354,6 +354,18 @@ def _als_zahl(wert) -> Optional[float]:
         return None
 
 
+def messwerte(metric_id: str, punkte: Iterable) -> list:
+    """(Wert, Zeitpunkt) je Datenpunkt aus dem Katalogfeld ``dp_field``.
+
+    Fehlende Werte fallen weg, bei ``NULL_KEIN_WERT`` auch Werte <= 0
+    (Issue #2799 S7b2b, Entscheid 4)."""
+    from app.metric_catalog import NULL_KEIN_WERT
+    feld = get_metric(metric_id).dp_field
+    paare = [(getattr(dp, feld, None), dp.ts) for dp in punkte]
+    return [(w, ts) for w, ts in paare
+            if w is not None and not (metric_id in NULL_KEIN_WERT and w <= 0)]
+
+
 def _stufe(metric_id: str, wert, *, ampel: Optional[dict]) -> Optional[str]:
     """Ampelstufe aus der Abo-Ampel; Gewitter ueber ``thunder_color``. Ohne
     Ampel (``None``, reine Textfassung) keine Stufe."""

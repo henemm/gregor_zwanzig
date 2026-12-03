@@ -279,7 +279,7 @@ Untertitel-Block: Eyebrow oben, Title 22 px / `font-weight: 600` / `letter-spaci
   `shared/anlege-rahmen/AnlegeReiter.svelte` (Unterstrich auf allen Breiten, Zustände erledigt/gesperrt).
   Eine dritte, handgebaute Leiste ist nicht zulässig. Trip und Vergleich tragen jeweils dieselbe Leiste.
 - **Listen:** Trip-Liste und Vergleichsliste sind Tabellen (`ListTable`), am Handy Karten-Zeilen; AP-003
-  gilt für sie nicht mehr. Anlege-Aktion „+ Neuer Trip"/„+ Neuer Vergleich" überall `Btn primary` (Ink).
+  gilt für sie nicht mehr. Anlege-Aktion „+ Neuer Trip"/„+ Neues Orte-Abo" überall `Btn primary` (Ink).
 - **Fortschritt beim Anlegen** (`AnlegeFortschritt.svelte`): erledigt gefüllt `--g-accent` (3,94:1),
   offen ohne Füllung mit 1-px-Kontur `--g-ink-3` (5,13:1); der Zähler „n / 5" nennt den Stand als Text.
 - **Hilfsklassen** (TOKENS.md §12, `app.css`): `.mono` = `--g-font-mono` mit `"tnum", "zero"`;

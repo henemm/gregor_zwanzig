@@ -79,7 +79,7 @@ export function setupStepTrip(trip: Trip): SetupStep[] {
 /**
  * Setup-Schritte für einen ComparePreset (in fester Reihenfolge):
  *   1. Vergleich  — immer done (Entwurf existiert)
- *   2. Orte       — done wenn location_ids.length >= 2
+ *   2. Orte       — done wenn location_ids.length >= 1 (#3587, ADR-0107 Nr. 1: ein Ort genügt)
  *   3. Wetter     — done wenn display_config.active_metrics nicht leer ODER keine Liste
  *      gespeichert (dann gilt die Vorlage); offen nur bei ausdrücklich leerer Liste.
  *      #2794 Fix-Loop B4: alte ideal_ranges werden nicht mehr ausgewertet (und nie verändert).
@@ -113,7 +113,7 @@ export function setupStepCompare(preset: ComparePreset): SetupStep[] {
 
 	return [
 		{ label: tr('bausteine.checkliste.vergleich'), done: true },
-		{ label: tr('bausteine.checkliste.orte'), done: locCount >= 2 },
+		{ label: tr('bausteine.checkliste.orte'), done: locCount >= 1 },
 		{ label: tr('bausteine.checkliste.wetter'), done: hasWetter },
 		{ label: tr('bausteine.checkliste.layout'), done: hasLayout },
 		{ label: tr('bausteine.checkliste.versand'), done: hasActiveSend }

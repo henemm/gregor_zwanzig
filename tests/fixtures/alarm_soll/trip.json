@@ -1,0 +1,5 @@
+{
+  "id": "gate-3628-trip",
+  "name": "GATE3628 Probetrip Felsgrat",
+  "alert_cooldown_minutes": 90
+}

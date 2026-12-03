@@ -392,7 +392,6 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     # -> Katalog-Label des Farbpaar-Satzes im Alarmtext.
     (_R + "alert/render.py", "_AMPEL_SEITEN_LABEL", "schluessel"),
     (_R + "email/helpers.py", "_AGGREGATION_PILL_METRICS", "schluessel"),
-    (_R + "email/helpers.py", "_DAY_WINDOW_PILL_IDS", "element"),
     (_R + "email/html.py", "_COL_KEY_TO_METRIC_ID", "wert"),
     # Issue #2799 S7a1: ``_FALLBACK_COL_KEY_TO_METRIC_ID`` entfiel -- die
     # Rueckfall-Toenung leitet aus Katalog-``col_key`` und

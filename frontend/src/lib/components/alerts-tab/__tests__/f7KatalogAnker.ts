@@ -54,7 +54,8 @@ export const F7_ANKER: [schluessel: string, de: string, en: string][] = [
 	// Cooldown und Stille Stunden
 	['alarme.cooldown.titel', 'Cooldown', 'Cooldown'],
 	['alarme.cooldown.einheit', 'Minuten', 'minutes'],
-	['alarme.cooldown.hinweis', 'Mindestabstand zwischen zwei Alerts derselben Metrik — verhindert Spam bei zappelnden Werten.', 'Minimum gap between two alerts for the same metric — prevents spam from fluctuating values.'],
+	// #3720: Mindest-Ruhezeit 15 Minuten im Hinweis.
+	['alarme.cooldown.hinweis', 'Mindestabstand zwischen zwei Alerts derselben Metrik — verhindert Spam bei zappelnden Werten. Mindestens 15 Minuten.', 'Minimum gap between two alerts for the same metric — prevents spam from fluctuating values. At least 15 minutes.'],
 	['alarme.stille_stunden.titel', 'Stille Stunden', 'Quiet hours'],
 	['alarme.stille_stunden.aktiv', 'Aktiv', 'Active'],
 	['alarme.stille_stunden.hinweis', 'In diesem Zeitraum keine Alerts senden (Ortszeit <zonen_bezug>) — gestaute Alerts gehen mit dem nächsten Morgen-Briefing mit.', 'Do not send alerts in this period (local time <zonen_bezug>) — queued alerts go out with the next morning briefing.'],

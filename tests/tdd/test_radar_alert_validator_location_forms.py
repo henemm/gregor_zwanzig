@@ -325,25 +325,44 @@ def test_2902_p1_meldung_nennt_auch_die_ortsnamen_form():
 # das Postfach tut. Die Live-Zustellung selbst laeuft in /e2e-verify.
 # ---------------------------------------------------------------------------
 
-from tests.tdd.test_gate_testmails_zweisprachig import _sende, draht  # noqa: E402,F401
+from tests.tdd.test_gate_testmails_zweisprachig import _skript, draht  # noqa: E402,F401
+
+
+def _radar_compare_pruefaufrufe(out: str) -> list[list[str]]:
+    import shlex
+
+    return [shlex.split(z.split("Pruefaufruf:", 1)[1]) for z in out.splitlines()
+            if "radar_alert_mail_validator.py" in z]
 
 
 def test_2902_nachweis_sender_radar_compare_liefert_ein_und_zwei_orte(draht, capsys, tmp_path):  # noqa: F811 (pytest-Fixture)
     import email as email_mod
+    import json
 
     from tests.helpers.mail_lang_fixture import validator_lauf
 
-    mails, token = _sende(draht, capsys, "--only", "radar-compare")
+    vorher = len(draht)
+    assert _skript().main(["--only", "radar-compare"]) == 0
+    mails = draht[vorher:]
+    aufrufe = _radar_compare_pruefaufrufe(capsys.readouterr().out)
+    # #2813 -> #3628: Ortsnamen exakt aus der Soll-Fixture statt Lauf-Token; die Mail wird
+    # ueber die Betreff-Klammer gefunden, die Frische begrenzt --max-age-minutes.
+    fixture = Path(__file__).resolve().parents[2] / "tests/fixtures/alarm_soll/vergleich.json"
+    soll_orte = {o["name"] for o in json.loads(fixture.read_text())["locations"]}
 
     assert len(mails) == 2, f"Erwartet 1-Ort- und 2-Orte-Mail, eingeliefert: {len(mails)}"
+    assert len(aufrufe) == 2, f"je Mail ein Pruefaufruf erwartet: {aufrufe}"
     betreffe = []
-    for empfaenger, roh in mails:
+    for (empfaenger, roh), argv in zip(mails, aufrufe):
         msg = email_mod.message_from_string(roh)
         assert msg["X-GZ-Mail-Type"] == "radar-alert"
         assert empfaenger == ["gregor-test@henemm.com"]
         betreff = str(email_mod.header.make_header(email_mod.header.decode_header(msg["Subject"])))
         betreffe.append(betreff)
-        assert token in betreff, f"Lauf-Token fehlt im Ortsnamen/Betreff: {betreff!r}"
+        fragment = argv[argv.index("--subject-contains") + 1]
+        assert betreff.startswith(fragment), (fragment, betreff)
+        assert set(fragment.strip("[]").split(", ")) <= soll_orte, fragment
+        assert "--max-age-minutes" in argv, argv
         lauf, _ = validator_lauf(tmp_path, "radar_alert_mail_validator", roh.encode(),
                                  "--lang", "de")
         assert lauf.returncode == 0, lauf.stdout + lauf.stderr

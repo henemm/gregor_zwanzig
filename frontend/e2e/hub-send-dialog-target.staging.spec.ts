@@ -140,9 +140,9 @@ async function oeffneMenuepunkt(page: Page, kind: HubKind, id: string, punkt: st
 /**
  * Titel des Lösch-Dialogs je kind. Kind-Zweig nur für den Text (Begründung: der
  * Bestätigungstitel ist je Seite formuliert — Trip „Trip löschen", Vergleich
- * „Vergleich löschen?"); die Zusicherung „eigener Text, nicht der Sende-Dialog" ist identisch.
+ * „Orte-Abo löschen?"); die Zusicherung „eigener Text, nicht der Sende-Dialog" ist identisch.
  */
-const loeschTitel = (kind: HubKind) => (kind === 'route' ? 'Trip löschen' : 'Vergleich löschen?');
+const loeschTitel = (kind: HubKind) => (kind === 'route' ? 'Trip löschen' : 'Orte-Abo löschen?');
 
 /** Der gesperrte Dialog nennt das tatsächliche (fehlende) Ziel — nie „0 Empfänger". */
 const GESPERRT_TEXT = /es (kann|wird) nichts (gesendet|zugestellt)/;

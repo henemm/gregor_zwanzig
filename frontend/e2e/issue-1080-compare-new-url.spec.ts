@@ -84,7 +84,7 @@ test.describe('Issue #1080: compare/new — Ort per URL/Koordinaten hinzufügen 
 
 		// "Erkannt"-Vorschau abwarten (kein eigenes data-testid auf dem Preview-Block —
 		// der Hinzufügen-Button existiert nur innerhalb von {#if preview}).
-		const addBtn = desktop(page).getByRole('button', { name: /Zum Vergleich hinzufügen/ });
+		const addBtn = desktop(page).getByRole('button', { name: /＋ Hinzufügen/ });
 		await expect(addBtn).toBeVisible({ timeout: 15_000 });
 		await addBtn.click();
 
@@ -95,8 +95,8 @@ test.describe('Issue #1080: compare/new — Ort per URL/Koordinaten hinzufügen 
 		await expect(pickedItem).toBeVisible({ timeout: 8_000 });
 		await expect(pickedItem).toHaveCount(1);
 
-		// Header-Zähler "Im Vergleich · N" erhöht sich um 1.
-		await expect(desktop(page).getByText('Im Vergleich · 1', { exact: false })).toBeVisible();
+		// Header-Zähler "Ausgewählt · N" erhöht sich um 1.
+		await expect(desktop(page).getByText('Ausgewählt · 1', { exact: false })).toBeVisible();
 
 		// AC-4: angezeigter Name ist NICHT die rohe Eingabe (hier: Koordinaten-String,
 		// nicht z.B. eine importierte URL). Bei Dezimal-Import ohne suggested_name ist der
@@ -118,7 +118,7 @@ test.describe('Issue #1080: compare/new — Ort per URL/Koordinaten hinzufügen 
 		const resolveBtn = desktop(page).locator('[data-testid="compare-step2-resolve-btn"]');
 		await resolveBtn.click();
 
-		const addBtn = desktop(page).getByRole('button', { name: /Zum Vergleich hinzufügen/ });
+		const addBtn = desktop(page).getByRole('button', { name: /＋ Hinzufügen/ });
 		await expect(addBtn).toBeVisible({ timeout: 15_000 });
 
 		// RED: existiert auf aktuellem Staging noch nicht.

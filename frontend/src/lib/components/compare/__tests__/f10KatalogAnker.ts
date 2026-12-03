@@ -78,10 +78,10 @@ export const F10_ANKER: [schluessel: string, de: string, en: string][] = [
 
 	// ── vergleich.orte.* — Orte-Schritt beim Anlegen (Step2Orte) und Orts-Gruppen ──
 	['vergleich.orte.weitere', 'Weitere', 'Other'],
-	['vergleich.orte.min_erforderlich', 'min. 2 erforderlich', 'min. 2 required'],
+	['vergleich.orte.min_erforderlich', 'min. 1 erforderlich', 'min. 1 required'],
 	['vergleich.orte.passt', 'passt', 'good'],
 	['vergleich.orte.viel', 'viel — Empfehlung 3–5', 'many — 3–5 recommended'],
-	['vergleich.orte.min_kurz', 'min. 2', 'min. 2'],
+	['vergleich.orte.min_kurz', 'min. 1', 'min. 1'],
 	['vergleich.orte.viel_kurz', 'viel — Empf. 3–5', 'many — rec. 3–5'],
 	['vergleich.orte.format_unbekannt', 'Format nicht erkannt', 'Format not recognised'],
 	['vergleich.orte.fehler_hinzufuegen', 'Fehler beim Hinzufügen', 'Error while adding'],
@@ -96,8 +96,8 @@ export const F10_ANKER: [schluessel: string, de: string, en: string][] = [
 	['vergleich.orte.hinzufuegen', 'Hinzufügen', 'Add'],
 	['vergleich.orte.erkannt', 'Erkannt', 'Detected'],
 	['vergleich.orte.name_platzhalter', 'Name des Ortes', 'Location name'],
-	['vergleich.orte.zum_vergleich', '＋ Zum Vergleich hinzufügen', '＋ Add to comparison'],
-	['vergleich.orte.im_vergleich', 'Im Vergleich · <anzahl>', 'In comparison · <anzahl>'],
+	['vergleich.orte.zum_vergleich', '＋ Hinzufügen', '＋ Add'],
+	['vergleich.orte.im_vergleich', 'Ausgewählt · <anzahl>', 'Selected · <anzahl>'],
 	['vergleich.orte.noch_keine', 'Noch keine Orte.', 'No locations yet.'],
 	['vergleich.orte.links_oder_unten', 'links hinzufügen oder unten auswählen', 'add on the left or pick below'],
 	['vergleich.orte.aus_gespeicherten', '… oder aus gespeicherten Orten wählen', '… or choose from saved locations'],
@@ -137,7 +137,7 @@ export const F10_ANKER: [schluessel: string, de: string, en: string][] = [
 	['vergleich.gruppe.kein_profil', '— Kein Profil —', '— No profile —'],
 
 	// ── vergleich.neu.* — Anlegen (CompareNewEditor, Vorlage); #3384 S4: auto_report (AddReportCard) gelöscht ──
-	['vergleich.neu.neuer_vergleich', 'Neuer Vergleich', 'New comparison'],
+	['vergleich.neu.neuer_vergleich', 'Neues Orte-Abo', 'New locations subscription'],
 	['vergleich.neu.bereit_titel', 'Bereit zum Aktivieren', 'Ready to activate'],
 	['vergleich.neu.bereit_zeile.one', '„<name>" · <count> Orte', '“<name>” · <count> location'],
 	['vergleich.neu.bereit_zeile.other', '„<name>" · <count> Orte', '“<name>” · <count> locations'],
@@ -146,7 +146,7 @@ export const F10_ANKER: [schluessel: string, de: string, en: string][] = [
 	['vergleich.neu.alarme_zum_aktivieren', 'Alarme einrichten zum Aktivieren', 'Set up alerts to activate'],
 	['vergleich.neu.aktivieren', 'Briefing aktivieren', 'Activate briefing'],
 	['vergleich.neu.eckdaten', 'Eckdaten', 'Basics'],
-	['vergleich.neu.name', 'Name des Vergleichs', 'Comparison name'],
+	['vergleich.neu.name', 'Name des Orte-Abos', 'Name of the locations subscription'],
 	['vergleich.neu.name_hinweis', 'Erscheint im Mail-Betreff. Kurz & wiedererkennbar.', 'Appears in the email subject. Short & recognisable.'],
 	['vergleich.neu.name_beispiel', 'z.B. Skitouren Hochkönig', 'e.g. Hochkönig skiing'],
 	['vergleich.neu.optional_max', 'optional · max 60', 'optional · max 60'],
@@ -154,7 +154,7 @@ export const F10_ANKER: [schluessel: string, de: string, en: string][] = [
 	['vergleich.neu.aktivitaetsprofil', 'Aktivitätsprofil', 'Activity profile'],
 	['vergleich.neu.name_fehlt', 'Name fehlt', 'Name missing'],
 	['vergleich.neu.orte_hinzufuegen', 'Orte hinzufügen →', 'Add locations →'],
-	['vergleich.neu.min_orte', 'min. 2 Orte auswählen', 'select at least 2 locations'],
+	['vergleich.neu.min_orte', 'mind. einen Ort auswählen', 'select at least one location'],
 	['vergleich.neu.wetter_metriken', 'Wetter →', 'Weather →'], // #2794 S3a 4b (AC-33)
 	['vergleich.neu.tab_gesperrt', 'Tab gesperrt', 'Tab locked'],
 	['vergleich.neu.name_eingeben', 'Name eingeben', 'Enter name'],

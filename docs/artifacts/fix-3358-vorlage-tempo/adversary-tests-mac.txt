@@ -1,0 +1,42 @@
+
+> frontend@0.0.1 test
+> node --import ./test-lib-loader.mjs --experimental-strip-types --experimental-test-module-mocks --test src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358.test.ts src/lib/components/trip-new/__tests__/vorlage_folgt_fortbewegung_3358_ac2_ac4.test.ts
+
+(node:9471) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ E102: Bearbeiten, die Fortbewegung fasst die gespeicherte Wahl nicht an
+  ✔ Bearbeiten, Trip mit tempo Rad: Metrikwahl bleibt, Öffnen löst keinen PUT aus (433.12275ms)
+  ✔ Gegenprobe E102: eine andere Änderung danach speichert Vorlage und Metrikwahl unverändert mit (43.316542ms)
+✔ E102: Bearbeiten, die Fortbewegung fasst die gespeicherte Wahl nicht an (476.870875ms)
+▶ E101, E103 bis E105: Anlegen, die Vorlage folgt der Fortbewegung
+  ✔ Anlegen: Fortbewegung fuss ⇒ Vorlage alpen-trekking; ungesicherte Wahl bleibt (16.124083ms)
+  ✔ Anlegen: Fortbewegung rad ⇒ Vorlage radtour; ungesicherte Wahl bleibt (15.037334ms)
+  ✔ Anlegen: Fortbewegung mtb ⇒ Vorlage radtour; ungesicherte Wahl bleibt (14.285958ms)
+  ✔ Anlegen: Fortbewegung ski ⇒ Vorlage skitouren; ungesicherte Wahl bleibt (13.7665ms)
+✔ E101, E103 bis E105: Anlegen, die Vorlage folgt der Fortbewegung (59.389667ms)
+(node:9472) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ AC-2: eigene Wahl bleibt beim Wechsel der Fortbewegung
+  ✔ selbst gewählte Vorlage bleibt, auch wenn danach MTB gewählt wird (410.307583ms)
+  ✔ entfernte Metrik bleibt entfernt, Wechsel auf Ski ändert nichts (19.5915ms)
+✔ AC-2: eigene Wahl bleibt beim Wechsel der Fortbewegung (430.304625ms)
+▶ AC-4: Neuaufbau mit gemeldeter Ampel überschreibt die Vorlage nicht
+  ✔ Trip trägt schon eine Ampel (Vorlage skitouren), Fortbewegung Rad ändert sie nicht (21.81775ms)
+✔ AC-4: Neuaufbau mit gemeldeter Ampel überschreibt die Vorlage nicht (21.986542ms)
+▶ AC-1 (Adversary): ohne eigene Handlung folgt die Vorlage auch einem zweiten Wechsel
+  ✔ zu Fuß -> Rad -> Ski: jede Wahl setzt die Vorlage, der Anlege-POST trägt die letzte (21.863334ms)
+✔ AC-1 (Adversary): ohne eigene Handlung folgt die Vorlage auch einem zweiten Wechsel (21.94925ms)
+▶ Zuordnung (Adversary): Vorlage fehlt im Katalog
+  ✔ vorlageFuerFortbewegung liefert null statt einer unbekannten ID; ohne Tempo ebenfalls null (0.251208ms)
+✔ Zuordnung (Adversary): Vorlage fehlt im Katalog (0.299667ms)
+▶ AC-3 (Adversary): Bearbeiten eines Trips mit Rad ohne gespeicherte Ampel
+  ✔ Vorlage wird nicht auf Radtour umgestellt, Öffnen schreibt nichts (192.854333ms)
+✔ AC-3 (Adversary): Bearbeiten eines Trips mit Rad ohne gespeicherte Ampel (192.922292ms)
+ℹ tests 12
+ℹ suites 7
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 951.88

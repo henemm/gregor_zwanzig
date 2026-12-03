@@ -26,7 +26,9 @@ from functools import partial
 from typing import Optional
 from zoneinfo import ZoneInfo
 
-from app.ampel import hat_ampel, resolve_ampel, vorlage_label_schluessel
+from app.ampel import (
+    ampel_mit_bezug, bezug_fuer, hat_ampel, resolve_ampel, vorlage_label_schluessel,
+)
 from app.metric_catalog import AMPEL_METRIC_IDS, aggregation_label, get_metric
 from app.metric_catalog import form as katalog_form
 from app.models import Corridor, ThunderLevel
@@ -968,6 +970,21 @@ def _render_fallback_notice_html(locations: list[LocationResult], lang: Lang = "
     return f'<div style="padding:6px 24px 0;">{divs}</div>'
 
 
+def _render_vortag_html(vortag_zeilen, lang: Lang = "de") -> str:
+    """Issue #3342: Block "Vergleich zum Vortag" (eine Zeile je Ort); leer = ``""``."""
+    if not vortag_zeilen:
+        return ""
+    divs = "".join(
+        f'<div style="margin-top:4px;font-size:13px;font-family:{FONT_UI};'
+        f'color:{G_INK};">{_html.escape(z)}</div>'
+        for _name, z in vortag_zeilen
+    )
+    return (
+        f'<div style="padding:14px 24px 0;" data-block="vortag">'
+        f'{_render_section_head(t("vergleich.vortag.orte.titel", lang).upper(), "", "")}{divs}</div>'
+    )
+
+
 def _render_overview_table(
     locations: list[LocationResult],
     enabled_metrics: list[str] | None = None,
@@ -1868,6 +1885,7 @@ def render_compare_html(
     show_fallback_notice: bool = False,
     metric_formats: dict[str, bool] | None = None,
     hourly_metric_formats: dict[str, bool] | None = None,
+    vortag_zeilen: list | None = None,
 ) -> str:
     """Rendert ComparisonResult als HTML-Mail (v2-Layout, Issue #1110).
 
@@ -2002,6 +2020,7 @@ def render_compare_html(
     fallback_html = (
         _render_fallback_notice_html(locations, lang) if show_fallback_notice else ""
     )
+    vortag_html = _render_vortag_html(vortag_zeilen, lang)  # Issue #3342
     # Issue #1278 (Nebenbefund, AC-12): die dritte Angabe war fest "09–16 Uhr" --
     # ein toter Rest des mit #1268 abgeschafften Zeitfensters. Die Bewertung
     # laeuft seit #1268 ueber den ganzen Tag; die Angabe behauptete eine
@@ -2021,8 +2040,11 @@ def render_compare_html(
     # erhalten (_render_location_section/_render_location_outlook liefern
     # bei fehlenden Daten "").
     def _per_location(loc, i: int) -> str:
+        # Issue #2799 S7b1c: Ampel je Ort mit der Ortshoehe als Bezug (Kopf
+        # und Uebersichtstabelle bleiben bei der Preset-Ampel, S7b2).
+        ampel_ort = ampel_mit_bezug(ampel, bezug_fuer(loc.location))
         section = (
-            _render_location_section(loc, i, hourly_metrics, lang, ampel=ampel,
+            _render_location_section(loc, i, hourly_metrics, lang, ampel=ampel_ort,
                                      hourly_metric_formats=hourly_metric_formats)
             if hourly_enabled else ""
         )
@@ -2034,7 +2056,7 @@ def render_compare_html(
         # ortslos.
         return section + _render_location_outlook(
             loc, i, outlook_metrics, with_location=not section,
-            outlook_metric_formats=outlook_metric_formats, lang=lang, ampel=ampel,
+            outlook_metric_formats=outlook_metric_formats, lang=lang, ampel=ampel_ort,
         )
 
     per_location_html = "".join(
@@ -2070,7 +2092,7 @@ def render_compare_html(
     body_html = "\n".join(
         part for part in (
             header_html, warnings_html, warn_banner_html, unavailable_banner_html,
-            overview_html, fallback_html, hourly_head_html, per_location_html,
+            overview_html, fallback_html, vortag_html, hourly_head_html, per_location_html,
             undelivered_html, legend_html, abo_html, commands_html, app_footer_html,
         ) if part
     )

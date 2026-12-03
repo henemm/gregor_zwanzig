@@ -254,19 +254,25 @@ def _validator_log_ok(shared: Path, name: str, repo: Path, staged: list[str]) ->
     return False
 
 
-def _radar_validator_log_ok(shared: Path, name: str, repo: Path, staged: list[str]) -> bool:
-    """Juengstes radar_alert_validation.yaml mit workflow_id == name, passed: true
-    UND validated_at FRISCHER als die letzte Radar-Datei-mtime (Freshness analog Briefing).
+def _alert_log_ok(shared: Path, name: str, repo: Path, staged: list[str],
+                  kind: str, is_file, einstellung_pflicht: bool = False) -> bool:
+    """Juengstes ``*_<kind>.yaml`` mit workflow_id == name, passed: true UND
+    validated_at FRISCHER als die letzte mtime der gestagten Dateien, fuer die
+    ``is_file`` gilt (Freshness analog Briefing). Gemeinsamer Kern fuer
+    Radar-, Warn- und Abweichungs-Nachweis (#3627). ``einstellung_pflicht``
+    (#3628): zusaetzlich ``einstellung_geprueft: true`` im juengsten Lauf.
+
+    Fail-safe: fehlendes/unparsbares validated_at → ungueltig → block.
     """
     log_dir = shared / ".claude" / "workflows" / "_log"
     if not log_dir.exists():
         return False
     logs = sorted(
-        log_dir.glob("*_radar_alert_validation.yaml"),
+        log_dir.glob(f"*_{kind}.yaml"),
         key=lambda p: p.stat().st_mtime, reverse=True,
     )
-    radar_mtime = max(
-        ((repo / n).stat().st_mtime for n in staged if _is_radar_file(n)),
+    file_mtime = max(
+        ((repo / n).stat().st_mtime for n in staged if is_file(n)),
         default=0.0,
     )
     for log in logs:
@@ -280,6 +286,9 @@ def _radar_validator_log_ok(shared: Path, name: str, repo: Path, staged: list[st
         passed = re.search(r"^passed:\s*(\w+)", text, re.M)
         if not (passed and passed.group(1).strip().lower() == "true"):
             return False
+        abgleich = re.search(r"^einstellung_geprueft:\s*(\w+)", text, re.M)
+        if einstellung_pflicht and not (abgleich and abgleich.group(1).lower() == "true"):
+            return False
         vat = re.search(r"^validated_at:\s*'?([^'\n]+)'?", text, re.M)
         if not vat:
             return False
@@ -291,54 +300,34 @@ def _radar_validator_log_ok(shared: Path, name: str, repo: Path, staged: list[st
             vat_ts = vat_dt.timestamp()
         except (ValueError, TypeError):
             return False
-        if vat_ts < radar_mtime:
+        if vat_ts < file_mtime:
             return False
         return True
     return False
+
+
+def _radar_validator_log_ok(shared: Path, name: str, repo: Path, staged: list[str]) -> bool:
+    """Radar-Nachweis (*_radar_alert_validation.yaml), Frische gegen Radar-Dateien;
+    zaehlt nur mit Einstellungs-Abgleich (#3628)."""
+    return _alert_log_ok(shared, name, repo, staged,
+                         "radar_alert_validation", _is_radar_file, einstellung_pflicht=True)
 
 
 def _official_validator_log_ok(shared: Path, name: str, repo: Path, staged: list[str]) -> bool:
-    """Juengstes official_alert_validation.yaml mit workflow_id == name, passed: true
-    UND validated_at FRISCHER als die letzte official_alerts.py-mtime (Freshness
-    analog Briefing/Radar, #1197).
+    """Warn-Nachweis (*_official_alert_validation.yaml), Frische gegen
+    official_alerts.py (#1197); zaehlt nur mit Einstellungs-Abgleich (#3628)."""
+    return _alert_log_ok(shared, name, repo, staged,
+                         "official_alert_validation", _is_official_file, einstellung_pflicht=True)
+
+
+def _deviation_validator_log_ok(shared: Path, name: str, repo: Path, staged: list[str]) -> bool:
+    """Abweichungs-Nachweis (*_deviation_alert_validation.yaml, #3627).
+
+    Frische gegen dieselben Radar-Muster-Dateien: render.py/project.py/model.py
+    erzeugen Radar- UND Abweichungs-Alarm.
     """
-    log_dir = shared / ".claude" / "workflows" / "_log"
-    if not log_dir.exists():
-        return False
-    logs = sorted(
-        log_dir.glob("*_official_alert_validation.yaml"),
-        key=lambda p: p.stat().st_mtime, reverse=True,
-    )
-    official_mtime = max(
-        ((repo / n).stat().st_mtime for n in staged if _is_official_file(n)),
-        default=0.0,
-    )
-    for log in logs:
-        try:
-            text = log.read_text()
-        except OSError:
-            continue
-        wid = re.search(r"^workflow_id:\s*(\S+)", text, re.M)
-        if not wid or wid.group(1).strip().strip("'\"") != name:
-            continue
-        passed = re.search(r"^passed:\s*(\w+)", text, re.M)
-        if not (passed and passed.group(1).strip().lower() == "true"):
-            return False
-        vat = re.search(r"^validated_at:\s*'?([^'\n]+)'?", text, re.M)
-        if not vat:
-            return False
-        try:
-            vat_str = vat.group(1).strip().strip("'\"")
-            vat_dt = datetime.fromisoformat(vat_str)
-            if vat_dt.tzinfo is None:
-                vat_dt = vat_dt.replace(tzinfo=timezone.utc)
-            vat_ts = vat_dt.timestamp()
-        except (ValueError, TypeError):
-            return False
-        if vat_ts < official_mtime:
-            return False
-        return True
-    return False
+    return _alert_log_ok(shared, name, repo, staged,
+                         "deviation_alert_validation", _is_radar_file)
 
 
 def _compare_validator_log_ok(shared: Path, name: str, repo: Path, staged: list[str]) -> bool:
@@ -553,6 +542,13 @@ def _do_hook(repo: Path, shared: Path, name: str) -> None:
         if radar_staged else True
     )
 
+    # Abweichungs-Alarm-Validator (#3627): dieselben Alarm-Renderer erzeugen
+    # auch den Abweichungs-Alarm; official_alerts.py allein verlangt ihn nicht.
+    deviation_ok = (
+        _deviation_validator_log_ok(shared, name, repo, staged)
+        if radar_staged else True
+    )
+
     # Official-Alert-Validator nur erforderlich wenn official_alerts.py staged.
     official_ok = (
         _official_validator_log_ok(shared, name, repo, staged)
@@ -588,7 +584,8 @@ def _do_hook(repo: Path, shared: Path, name: str) -> None:
             # keinen Sinn, wird übersprungen.
             golden_ok = True
 
-    if matrix_ok and validator_ok and radar_ok and official_ok and compare_ok and golden_ok:
+    if (matrix_ok and validator_ok and radar_ok and deviation_ok and official_ok
+            and compare_ok and golden_ok):
         sys.exit(0)
 
     missing = []
@@ -607,15 +604,32 @@ def _do_hook(repo: Path, shared: Path, name: str) -> None:
         )
     if not radar_ok:
         missing.append(
-            "  - radar_alert_mail_validator.py-Erfolgsnachweis fehlt.\n"
-            "    Abhilfe: uv run python3 .claude/hooks/radar_alert_mail_validator.py "
-            "gegen die echt zugestellte Radar-Alert-Mail (Exit 0)."
+            "  - radar_alert_mail_validator.py-Erfolgsnachweis mit Einstellungs-Abgleich "
+            "fehlt/veraltet (einstellung_geprueft: true, #3628).\n"
+            "    Abhilfe: uv run python3 scripts/send_gate_test_mails.py --only radar "
+            "(bzw. --only radar-compare),\n"
+            "    dann den ausgegebenen Pruefaufruf uv run python3 "
+            ".claude/hooks/radar_alert_mail_validator.py --konfig <fixture.json> "
+            "--kontext trip|vergleich --subject-contains <Betreff> (Exit 0)."
+        )
+    if not deviation_ok:
+        missing.append(
+            "  - deviation_alert_mail_validator.py-Erfolgsnachweis fehlt/veraltet "
+            "(Abweichungs-Alarm, #3627).\n"
+            "    Abhilfe: uv run python3 scripts/send_gate_test_mails.py --only deviation,\n"
+            "    dann uv run python3 .claude/hooks/deviation_alert_mail_validator.py "
+            "--konfig <trip-oder-vergleich.json> --kontext trip|vergleich "
+            "--subject-contains <Betreff> (Exit 0)."
         )
     if not official_ok:
         missing.append(
-            "  - official_alert_mail_validator.py-Erfolgsnachweis fehlt.\n"
-            "    Abhilfe: uv run python3 .claude/hooks/official_alert_mail_validator.py "
-            "gegen die echt zugestellte Standalone-Amtliche-Warnung-Mail (Exit 0)."
+            "  - official_alert_mail_validator.py-Erfolgsnachweis mit Einstellungs-Abgleich "
+            "fehlt/veraltet (einstellung_geprueft: true, #3628).\n"
+            "    Abhilfe: uv run python3 scripts/send_gate_test_mails.py --only official "
+            "(bzw. --only official-compare),\n"
+            "    dann den ausgegebenen Pruefaufruf uv run python3 "
+            ".claude/hooks/official_alert_mail_validator.py --konfig <fixture.json> "
+            "--kontext trip|vergleich --subject-contains <Betreff> (Exit 0)."
         )
     if not compare_ok:
         missing.append(

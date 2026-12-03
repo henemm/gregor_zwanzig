@@ -25,7 +25,7 @@ from __future__ import annotations
 import logging
 from typing import Optional
 
-from app.ampel import resolve_ampel
+from app.ampel import ampel_mit_bezug, bezug_fuer, resolve_ampel
 from app.metric_catalog import get_metric
 from app.user import ComparisonResult, LocationResult
 from i18n import Lang, t, tn
@@ -234,8 +234,10 @@ def render_compare_compact(
     for loc_result in locations:
         block = [_ortszeile(loc_result, renderer_ids, kuerzel, metric_formats, lang)]
         if outlook_enabled and outlook_metrics != [] and loc_result.error is None:
+            # Issue #2799 S7b1c: Ampel je Ort mit der Ortshoehe als Bezug.
+            ampel_ort = ampel_mit_bezug(ampel, bezug_fuer(loc_result.location))
             block.append(_ausblickzeile(
-                loc_result, outlook_metrics, outlook_metric_formats, lang, ampel=ampel))
+                loc_result, outlook_metrics, outlook_metric_formats, lang, ampel=ampel_ort))
         bloecke.append(block)
 
     fuss = ["-" * 20, _ascii(render_origin_footer_text(build_origin_footer(

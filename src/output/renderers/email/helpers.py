@@ -1796,6 +1796,29 @@ def _pille_nacht(
             _pille_ampelton("temperature_night", [wert], ampel=ampel))
 
 
+def _pille_bezug(
+    metric_id: str, vals_ts: list, *, tz: "ZoneInfo", lang: Lang, ampel: dict,
+) -> Optional[tuple[str, str]]:
+    """Issue #2799 S7b2b: „0°-Linie +250 m über höchster Stelle (2650 m) · 10:00".
+
+    Wert und Stunde = schaerfster Wert (``ampel_schaerfe``); Anzeige gegen den
+    auf ganze Meter gerundeten Bezug (F001), Ton aus den ungerundeten Grenzen.
+    Ohne Marker ``bezug_m``: Hinweis „keine Höhe bekannt", neutral."""
+    from app.ampel import ampel_schaerfe, schlimmster_index
+    if not vals_ts:
+        return None
+    key = f"mail.pille.{metric_id}"
+    if "bezug_m" not in ampel:
+        return (t(f"{key}_hinweis", lang, hinweis=fmt_bezug_hinweis(lang)),
+                _PILL_NEUTRAL_TONE)
+    werte = [v for v, _ in vals_ts]
+    wert, ts = vals_ts[schlimmster_index(
+        werte, lambda v: ampel_schaerfe(ampel, metric_id, v))]
+    bezug = fmt_bezug_wert(wert, round(ampel["bezug_m"]), "etappe", lang)
+    text = t(f"{key}_bezug", lang, bezug=bezug, zeit=f"{local_hour(ts, tz):02d}:00")
+    return (text, _pille_ampelton(metric_id, werte, ampel=ampel))
+
+
 # Issue #2799 S7a3b: Pillen, deren Wert aus dem Nachtfenster stammt (brauchen
 # ``segments``/``night_weather``/``report_type`` statt Tagesfenster-Punkten).
 _NACHTFENSTER_PILLEN = {"temperature_night": _pille_nacht}
@@ -1823,8 +1846,8 @@ def _pill_for_metric(
     """
     del sms_mention_thresholds  # E1: gespeicherte sms_threshold wirkt nicht mehr
     # Issue #1214 Scheibe 6: kanonische Ordnungsquelle statt lokalem Dict.
-    from app.ampel import schwellen_aus_ampel
-    from output.metric_format import thunder_ordinal
+    from app.ampel import AMPEL_RELATIV, faerbt_an, schwellen_aus_ampel
+    from output.metric_format import messwerte, thunder_ordinal
 
     # ---- Klasse 2 — Bereichs-/Kontext-Metriken (mit Uhrzeit, neutral) ----
     # Issue #1357: Temperatur ("8–11°C · Max 15:00") und gefuehlte Temperatur
@@ -1879,6 +1902,12 @@ def _pill_for_metric(
         return (_range_pill(t("mail.pille.tiefe_wolken", lang), "%",
                             int(min(vals)), int(max(vals))),
                 _pille_ampelton("cloud_low", vals, ampel=ampel))
+
+    if metric_id in AMPEL_RELATIV and faerbt_an("pille", metric_id):
+        # Issue #2799 S7b2b: bewertet relativ zur hoechsten Stelle (E2); ohne
+        # Bewertung bleibt die 0°-Linie Bereichs-Pille, die Schneefallgrenze fehlt.
+        return _pille_bezug(metric_id, messwerte(metric_id, all_dps),
+                            tz=tz, lang=lang, ampel=ampel)
 
     if metric_id == "freezing_level":
         # AC-9: "0°-Linie 2.310–2.550 m · Max 15:00" — Tausenderpunkt
@@ -2160,15 +2189,6 @@ def _pill_for_metric(
     return None
 
 
-# Issue #1317-Nachtrag: NUR die SMS-Wert-Token R/PR/W/G/TH: teilen sich das
-# erweiterte Tagesfenster 04-19+Ziel (build_day_window_points). Temperatur/
-# gefuehlte Temperatur (SMS-Token N/D bleiben auf der Wanderzeit, s.
-# tokens/builder.py) und alle uebrigen Pillen bleiben auf der bisherigen
-# Wanderzeit-Quelle — sonst zeigt die Temperatur-Kachel eine andere Spanne
-# als SMS N/D (ADR-0025-Widerspruch, QA-Befund zu #1319 Scheibe A).
-_DAY_WINDOW_PILL_IDS = frozenset({"wind", "gust", "precipitation", "rain_probability", "thunder"})
-
-
 def build_metrics_summary_pills(
     segments: list,
     metric_ids: list[str],
@@ -2206,13 +2226,10 @@ def build_metrics_summary_pills(
         erwaehnt wird nach dem Praedikat „gelb oder schlechter" der Ampel.
     tz: local timezone for hour formatting.
     night_weather: Issue #1317 / Epic #1319 — Rohdaten Ankunft→06:00 am Ziel;
-        None = fail-soft, reine Segment-Fensterung (AC-9). Nur die Wert-Pillen
-        Wind/Boen/Regen/Regenwahrsch./Gewitter (``_DAY_WINDOW_PILL_IDS``)
-        decken damit dasselbe Tagesfenster 04-19 ab wie SMS/Kurzzusammenfassung/
-        Telegram-Fusszeile (ADR-0025-Konsistenz). Temperatur/gefuehlte
-        Temperatur und alle uebrigen Pillen bleiben auf der Wanderzeit-Quelle
-        (QA-Nachtrag: sonst widerspricht die Temperatur-Kachel den SMS-Token
-        N/D — s. ``day_window.collect_hiking_window_points``).
+        None = fail-soft, reine Segment-Fensterung (AC-9). Seit #3091 decken
+        ALLE Pillen (auch Temperatur, gefuehlte Temperatur, Wolken, Feuchte)
+        dasselbe Tagesfenster ab wie SMS/Kurzzusammenfassung/Telegram
+        (ADR-0035, ADR-0095); die Gehzeit-Aufteilung #1317/#1417 ist abgeloest.
     has_gap: Issue #1331/#1334 F002 — vom Aufrufer bereits per
         ``notification_service.compute_has_gap()`` (aus
         ``day_window.build_day_window_points()``) ermittelte
@@ -2230,16 +2247,14 @@ def build_metrics_summary_pills(
     zuvor: Katalog-Reihenfolge). Groessen ohne Eintrag in
     ``_PILL_CATALOG_ORDER`` erzeugen unveraendert keine Pille.
     """
-    from output.renderers.day_window import (
-        build_day_window_points, collect_hiking_window_points,
-    )
+    from output.renderers.day_window import build_day_window_points
+    # Issue #3091 (loest #1317-Nachtrag/#1417 ab): ALLE Pillen lesen das
+    # Tagesfenster -- dieselbe Punktliste wie SMS, Telegram und
+    # Kurzzusammenfassung. Keine Gehzeit-Aufteilung mehr (ADR-0035/0095).
     window_dps = build_day_window_points(
         segments, night_weather, tz,
         start_hour=day_window_start_hour, end_hour=day_window_end_hour,
     )
-    # Issue #1417: dieselbe Quelle, aus der SMS/Telegram/Kurzzusammenfassung
-    # ihre Gehzeit-Extrema ziehen — kein zweiter Rechenweg mehr.
-    hiking_dps = collect_hiking_window_points(segments)
 
     # Issue #1703 Scheibe 7 (AC-S7-6): in der UEBERGEBENEN Reihenfolge rendern.
     # Bis dahin wurde ``metric_ids`` hier zu ``set(metric_ids)`` kollabiert und
@@ -2255,14 +2270,31 @@ def build_metrics_summary_pills(
         if mid not in pill_ids or mid in seen:
             continue
         seen.add(mid)
-        dps = window_dps if mid in _DAY_WINDOW_PILL_IDS else hiking_dps
         nachtfenster = _NACHTFENSTER_PILLEN.get(mid)
         if nachtfenster is not None:
             pill = nachtfenster(segments, night_weather, tz=tz, lang=lang,
                                 ampel=ampel, report_type=report_type)
         else:
-            pill = _pill_for_metric(mid, sms_mention_thresholds, dps, tz=tz,
+            pill = _pill_for_metric(mid, sms_mention_thresholds, window_dps, tz=tz,
                                     has_gap=has_gap, lang=lang, ampel=ampel)
         if pill is not None:
             pills.append(pill)
     return pills
+
+
+# Issue #2799 S7b2a: Anzeigewert relativ zur Bezugshoehe (E2), Etappe und Ort.
+_BEZUG_KONTEXT = {"etappe": "hoechste", "ort": "ortshoehe"}
+
+
+def fmt_bezug_wert(wert_m: float, bezug_m: float, kontext: str, lang: Lang) -> str:
+    """„+250 m über höchster Stelle (2650 m)"; Minus als U+2212, ``+0`` bei Gleichstand."""
+    rel = round(wert_m - bezug_m)
+    richtung = "ueber" if rel >= 0 else "unter"
+    vorzeichen = "+" if rel >= 0 else "\u2212"
+    key = f"geteilt.bezug.{richtung}_{_BEZUG_KONTEXT[kontext]}"
+    return t(key, lang, rel=f"{vorzeichen}{abs(rel)}", abs=round(wert_m))
+
+
+def fmt_bezug_hinweis(lang: Lang) -> str:
+    """Hinweis, wenn keine Bezugshoehe bekannt ist (E2)."""
+    return t("geteilt.bezug.keine_hoehe", lang)

@@ -264,6 +264,17 @@ def _summarize_metric_driven(
     lang: Lang = "de",
 ) -> str:
     """AC-3: metrik-getriebenes, relevanz-gefiltertes Summary."""
+    words = _salient_words(comparison, selected_metrics, lang)
+    if not words:
+        return t("vergleich.vortag.aehnlich", lang)
+    return _summary_sentence(words, lang)
+
+
+def _salient_words(
+    comparison: "DayComparison", selected_metrics: List[str], lang: Lang = "de",
+) -> List[str]:
+    """Richtungswoerter der spuerbar veraenderten Metriken (max. 6, nach
+    |delta| absteigend); leer = keine spuerbare Veraenderung."""
     # Durchschnittsdelta pro Metrik über alle Segmente berechnen
     avg_deltas: List[tuple[str, float]] = []
     for mid in selected_metrics:
@@ -302,10 +313,27 @@ def _summarize_metric_driven(
     salient.sort(key=lambda x: abs(x[1]), reverse=True)
     salient = salient[:6]
 
-    if not salient:
-        return t("vergleich.vortag.aehnlich", lang)
+    return [_direction_word(mid, avg > 0, lang) for mid, avg in salient]
 
-    return _summary_sentence([_direction_word(mid, avg > 0, lang) for mid, avg in salient], lang)
+
+def summarize_orte_vortag(
+    comparison: Optional["DayComparison"], selected_metrics: List[str], *, lang: Lang = "de",
+    ort: Optional[str] = None,
+) -> str:
+    """Issue #3342: Vortag-Zeile EINES Ortes (``Ort: waermer und windiger``).
+
+    ``ort=None`` (Abo mit genau einem Ort) laesst den Namen weg. Leere Auswahl
+    oder fehlender Vergleich = ``""`` (kein Block). Keine spuerbare Aenderung =
+    ``aehnliches Wetter``. Keine Zeitwoerter (stimmt im Morgen- und Abend-Slot)."""
+    if comparison is None or not comparison.entries or not selected_metrics:
+        return ""
+    words = _salient_words(comparison, list(selected_metrics), lang)
+    if not words:
+        text = t("vergleich.vortag.orte.aehnlich", lang)
+    else:
+        und = f" {t('vergleich.vortag.und', lang)} "
+        text = und.join(words) if len(words) <= 2 else ", ".join(words[:-1]) + und + words[-1]
+    return text if ort is None else t("vergleich.vortag.orte.zeile", lang, ort=ort, text=text)
 
 
 def _direction(delta: float, key: str) -> ComparisonDirection:
@@ -356,6 +384,50 @@ def _missing_entry(segment_id: int) -> DayComparisonEntry:
     )
 
 
+def _entry_from_summaries(sid: int, t, y) -> DayComparisonEntry:
+    """Delta-Eintrag aus zwei Tagesaggregaten (geteilt Trip-Segment/Orte, #3342)."""
+    return DayComparisonEntry(
+        segment_id=sid,
+        temp_min=_float_delta(t.temp_min_c, y.temp_min_c, "temp_min_c"),
+        temp_max=_float_delta(t.temp_max_c, y.temp_max_c, "temp_max_c"),
+        wind_max=_float_delta(t.wind_max_kmh, y.wind_max_kmh, "wind_max_kmh"),
+        gust_max=_float_delta(t.gust_max_kmh, y.gust_max_kmh, "gust_max_kmh"),
+        precip_sum=_float_delta(t.precip_sum_mm, y.precip_sum_mm, "precip_sum_mm"),
+        thunder=_thunder_delta(t.thunder_level_max, y.thunder_level_max),
+        # AC-3: neue Metriken aus SegmentWeatherSummary
+        wind_chill_min=_float_delta(t.wind_chill_min_c, y.wind_chill_min_c, "wind_chill_min_c"),
+        cloud_avg=_float_delta(
+            float(t.cloud_avg_pct) if t.cloud_avg_pct is not None else None,
+            float(y.cloud_avg_pct) if y.cloud_avg_pct is not None else None,
+            "cloud_avg_pct",
+        ),
+        uv_index_max=_float_delta(t.uv_index_max, y.uv_index_max, "uv_index_max"),
+        sunshine_sum=_float_delta(t.sunny_hours, y.sunny_hours, "sunny_hours"),
+        pop_max=_float_delta(
+            float(t.pop_max_pct) if t.pop_max_pct is not None else None,
+            float(y.pop_max_pct) if y.pop_max_pct is not None else None,
+            "pop_max_pct",
+        ),
+        visibility_min=_float_delta(
+            float(t.visibility_min_m) if t.visibility_min_m is not None else None,
+            float(y.visibility_min_m) if y.visibility_min_m is not None else None,
+            "visibility_min_m",
+        ),
+        dewpoint_avg=_float_delta(t.dewpoint_avg_c, y.dewpoint_avg_c, "dewpoint_avg_c"),
+        freezing_level=_float_delta(
+            float(t.freezing_level_m) if t.freezing_level_m is not None else None,
+            float(y.freezing_level_m) if y.freezing_level_m is not None else None,
+            "freezing_level_m",
+        ),
+        humidity_avg=_float_delta(
+            float(t.humidity_avg_pct) if t.humidity_avg_pct is not None else None,
+            float(y.humidity_avg_pct) if y.humidity_avg_pct is not None else None,
+            "humidity_avg_pct",
+        ),
+        pressure_avg=_float_delta(t.pressure_avg_hpa, y.pressure_avg_hpa, "pressure_avg_hpa"),
+    )
+
+
 class DayComparisonService:
     """Berechnet Deltas zwischen heutiger und gestriger Wettervorhersage."""
 
@@ -381,48 +453,10 @@ class DayComparisonService:
                 entries.append(_missing_entry(sid))
                 continue
 
-            t = seg_today.aggregated
-            y = seg_yday.aggregated
-
-            entries.append(DayComparisonEntry(
-                segment_id=sid,
-                temp_min=_float_delta(t.temp_min_c, y.temp_min_c, "temp_min_c"),
-                temp_max=_float_delta(t.temp_max_c, y.temp_max_c, "temp_max_c"),
-                wind_max=_float_delta(t.wind_max_kmh, y.wind_max_kmh, "wind_max_kmh"),
-                gust_max=_float_delta(t.gust_max_kmh, y.gust_max_kmh, "gust_max_kmh"),
-                precip_sum=_float_delta(t.precip_sum_mm, y.precip_sum_mm, "precip_sum_mm"),
-                thunder=_thunder_delta(t.thunder_level_max, y.thunder_level_max),
-                # AC-3: neue Metriken aus SegmentWeatherSummary
-                wind_chill_min=_float_delta(t.wind_chill_min_c, y.wind_chill_min_c, "wind_chill_min_c"),
-                cloud_avg=_float_delta(
-                    float(t.cloud_avg_pct) if t.cloud_avg_pct is not None else None,
-                    float(y.cloud_avg_pct) if y.cloud_avg_pct is not None else None,
-                    "cloud_avg_pct",
-                ),
-                uv_index_max=_float_delta(t.uv_index_max, y.uv_index_max, "uv_index_max"),
-                sunshine_sum=_float_delta(t.sunny_hours, y.sunny_hours, "sunny_hours"),
-                pop_max=_float_delta(
-                    float(t.pop_max_pct) if t.pop_max_pct is not None else None,
-                    float(y.pop_max_pct) if y.pop_max_pct is not None else None,
-                    "pop_max_pct",
-                ),
-                visibility_min=_float_delta(
-                    float(t.visibility_min_m) if t.visibility_min_m is not None else None,
-                    float(y.visibility_min_m) if y.visibility_min_m is not None else None,
-                    "visibility_min_m",
-                ),
-                dewpoint_avg=_float_delta(t.dewpoint_avg_c, y.dewpoint_avg_c, "dewpoint_avg_c"),
-                freezing_level=_float_delta(
-                    float(t.freezing_level_m) if t.freezing_level_m is not None else None,
-                    float(y.freezing_level_m) if y.freezing_level_m is not None else None,
-                    "freezing_level_m",
-                ),
-                humidity_avg=_float_delta(
-                    float(t.humidity_avg_pct) if t.humidity_avg_pct is not None else None,
-                    float(y.humidity_avg_pct) if y.humidity_avg_pct is not None else None,
-                    "humidity_avg_pct",
-                ),
-                pressure_avg=_float_delta(t.pressure_avg_hpa, y.pressure_avg_hpa, "pressure_avg_hpa"),
-            ))
+            entries.append(_entry_from_summaries(sid, seg_today.aggregated, seg_yday.aggregated))
 
         return DayComparison(entries=entries)
+
+    def compare_ort(self, heute, gestern) -> DayComparison:
+        """Issue #3342: Vergleich zweier Tagesaggregate EINES Ortes."""
+        return DayComparison(entries=[_entry_from_summaries(1, heute, gestern)])

@@ -106,3 +106,28 @@ die Stundentabelle zeigte durchgehend 24 Zeilen.
   `app/day_window.py::display_end_time()`, das die gewonnene Randstunde
   ausschließlich am Ziel-Segment aus der Anzeige heraushält
   (Spec `docs/specs/modules/fix_1599_tagesfenster_randstunde.md`).
+
+## Nachtrag 2026-11-30 (Issue #3091): Das Tagesfenster gilt für ALLES
+
+**PO-Entscheidung 2026-11-30:** Das Tagesfenster gilt nicht nur für Wind, Böen, Regen
+und Gewitter, sondern für **alle Überblickswerte** (auch Temperatur Tief/Hoch,
+gefühlte Temperatur, Wolken, Feuchte u. ä.) **und die Stundentabellen** — in E-Mail,
+SMS (`L`/`D`/`FL`/`FD`), Telegram und Premium-SMS gleich (Kanal-Parität, ADR-0095).
+
+- **Abgelöst:** die Aufteilung aus #1317/#1417 („Temperatur, Wolken, Feuchte rechnen
+  über die Gehzeit der Etappe, Wind/Regen/Gewitter über das Tagesfenster") und die
+  Scheibenregel #1498. Auslöser war die zweite Wahrheit in einer Mail: Tagesfenster
+  10–14, aber „Max 08:00“ neben „Böen ab 10:00“ (#3091). Punkt 2 dieser Entscheidung
+  („Das Fenster wirkt auf Anzeige und Bewertung“) gilt damit auch für die Etappentabelle
+  der Trip-Mail und die Telegram-Segment-Tabellen; sie folgen dem Fenster statt der
+  Gehzeit.
+- **Umsetzung:** EINE Fensterwahl in `day_window.py` — `build_day_window_points`
+  (Überblickswerte; Etappe ab Fensterstart bis Ankunft, danach das Ziel bis Fensterende)
+  und `segment_window_points` (Stundenzeilen je Etappenteil, dieselbe Segment-Regel).
+  `collect_hiking_window_points` entfällt.
+- **Bleibt:** Nachtwerte (`N`/`FN`, „Nacht am Ziel“) sind Nachtfenster; die Kennungen
+  der Tageswerte (`temperature_day_low` …) bleiben trip-exklusiv (#1848 Scheibe C),
+  nur ihr Fenster ist ein anderes. Das Label-Suffix „(Gehzeit)“ ist historisch.
+- **Preis:** Bestehende Trips ändern einmalig ihre Werte und Tabellen: Standard 4–19
+  zeigt die Etappentabelle ab 04 Uhr (nicht ab Etappenstart); Etappen außerhalb des
+  Fensters liefern dort keine Zeilen.

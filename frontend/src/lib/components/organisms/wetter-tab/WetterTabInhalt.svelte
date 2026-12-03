@@ -34,6 +34,7 @@
 	import { eintragAusAbo, loeseAmpelnAuf, type Aufgeloest } from '../../shared/wetter-tab/ampelAufloesung.ts';
 	import { SPEICHERER, anlegeSpeicherer, type SpeicherOptionen } from '../../shared/wetter-tab/wetterTabSpeicherung.ts';
 	import * as Z from '../../shared/wetter-tab/wetterZustand.ts';
+	import { vorlageFuerFortbewegung } from '../../shared/wetter-tab/vorlageFortbewegung.ts';
 	import type { KarteAnlegeStand } from '../../shared/wetter-tab/wasStehtWoSpeicherung.ts';
 
 	interface Props {
@@ -76,6 +77,11 @@
 	let altSchluessel: AltSchluessel = {};
 	let katalogIds = $state<Set<string>>(new Set());
 	let gemeldet = '';
+	// #3358: Vorlage folgt der Fortbewegung nur beim Anlegen, nur solange der Nutzer nichts angefasst hat
+	// und nur bei frischem Start (noch keine gemeldete Ampel an der Abo-Sicht; nach einem Neuaufbau gilt
+	// der gemeldete Stand). Einfache Merker, keine Reaktivitaet noetig.
+	let angefasst = false;
+	let frischerStart = false;
 	// #3122 B3b: Karte „Was steht wo“ (Grundauswahl „−“/„+“ schreibt ihre Zeile im selben Speichervorgang mit).
 	let karte = $state<WasStehtWoKarte | undefined>();
 	const aboId = $derived(String((trip ?? preset)?.id ?? ''));
@@ -130,6 +136,7 @@
 			if (!stand) {
 				stand = Z.standAusAbo(context, abo(), d.aufgeloest, altSchluessel, { eig: d.eig, alsVorlage: createMode });
 				gemeldet = signatur(stand);
+				frischerStart = createMode && !(abo().display_config as { ampel?: unknown } | undefined)?.ampel;
 				if (createMode) melden();
 			}
 			phase = 'bereit';
@@ -142,7 +149,8 @@
 	});
 
 	/** Jede Aenderung: neuer Stand; nur wenn sich Gespeichertes aendert, meldet der Speicherer. */
-	function aendern(neu: Z.WetterStand): void {
+	function aendern(neu: Z.WetterStand, vomNutzer = true): void {
+		if (vomNutzer) angefasst = true;
 		// #3122 B3b (Spec Nr. 13, Fix-Loop F2): „−“, „+“ und Vorlagenwechsel schreiben die Tabelle im selben Vorgang mit.
 		if (stand) karte?.grundauswahlGeaendert(stand.auswahl, neu.auswahl);
 		const metrikVorher = JSON.stringify(stand?.auswahl ?? []);
@@ -155,6 +163,12 @@
 		// Melden, damit der Entwurf die neue Auswahl trägt. Der Kartenstand fließt nie in den Entwurf zurück.
 		if (createMode && JSON.stringify(neu.auswahl) !== metrikVorher) karte?.vorschauNachMetrik();
 	}
+	// #3358 (AC-7): Anlegen, Fortbewegung gewaehlt und noch nichts angefasst => Vorlage der Fortbewegung.
+	$effect(() => {
+		if (!createMode || !stand || !daten || angefasst || !frischerStart) return;
+		const id = vorlageFuerFortbewegung(trip?.tempo, daten.vorlagen);
+		if (id && id !== stand.vorlageId) aendern(Z.mitVorlage(stand, id, daten.vorlagen, context, altSchluessel), false);
+	});
 	function neuGeladen(frisch: Z.AboSicht, aufgeloest: Aufgeloest): void {
 		if (!daten) return;
 		stand = Z.standAusAbo(context, frisch, aufgeloest, altSchluessel, { eig: daten.eig });
@@ -200,7 +214,7 @@
 	function entfernen(id: string): void {
 		if (offen === id) ((offen = null), (entwurf = null), (fehler = []));
 		hinzu = null;
-		aendern(Z.ohneMetrik(stand!, id));
+		aendern(Z.ohneMetrik(stand!, id, context));
 	}
 	function hinzufuegen(id: string): void {
 		aendern(Z.mitMetrik(stand!, id, context));

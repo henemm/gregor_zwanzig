@@ -7,6 +7,7 @@
 	import UhrzeitFeld from '$lib/components/molecules/UhrzeitFeld.svelte';
 	import { t } from '$lib/i18n';
 	import type { ZustellungStand } from '../../shared/zustellung-tab/zustellungModell.ts';
+	import { MIN_RUHEZEIT_MINUTEN, ruhezeitGueltig } from '../../shared/zustellung-tab/zustellungModell.ts';
 
 	interface Props {
 		stand: ZustellungStand;
@@ -14,19 +15,19 @@
 	}
 	let { stand, onaendern }: Props = $props();
 
-	// Minutenfeld: jede gueltige Eingabe (ganze Zahl >= 0) geht sofort als neuer Stand an den
+	// Minutenfeld: jede gueltige Eingabe (ganze Zahl >= 15, #3720) geht sofort als neuer Stand an den
 	// Speicherer (entprellt, ueberlebt so ein Neuladen ohne Verlassen des Felds, #2316/#2317 wie
-	// das fruehere Cooldown-Feld); ungueltige Zwischenstaende (leer, Komma) werden nie gemeldet.
+	// das fruehere Cooldown-Feld); ungueltige Zwischenstaende (leer, Komma, < 15) werden nie gemeldet.
 	function cooldownEingabe(e: Event): void {
 		const roh = (e.currentTarget as HTMLInputElement).value.trim();
 		const n = Number(roh);
-		if (roh !== '' && Number.isInteger(n) && n >= 0 && n !== stand.cooldown) onaendern({ ...stand, cooldown: n });
+		if (roh !== '' && ruhezeitGueltig(n) && n !== stand.cooldown) onaendern({ ...stand, cooldown: n });
 	}
-	// Beim Verlassen: ungueltige Eingabe auf den gespeicherten Wert zuruecksetzen.
+	// Beim Verlassen: ungueltige Eingabe (auch < 15) auf den gespeicherten Wert zuruecksetzen.
 	function cooldownUebernehmen(e: Event): void {
 		const roh = (e.currentTarget as HTMLInputElement).value.trim();
 		const n = Number(roh);
-		if (roh === '' || !Number.isInteger(n) || n < 0) {
+		if (roh === '' || !ruhezeitGueltig(n)) {
 			(e.currentTarget as HTMLInputElement).value = String(stand.cooldown);
 			return;
 		}
@@ -58,7 +59,7 @@
 			<span class="zt-minuten">
 				<Input
 					type="number"
-					min="0"
+					min={MIN_RUHEZEIT_MINUTEN}
 					step="1"
 					inputmode="numeric"
 					value={stand.cooldown}

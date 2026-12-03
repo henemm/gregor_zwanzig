@@ -32,7 +32,7 @@
 	"alarme.premium_sms.tarif_wird_geprueft": "Checking your level — the channel cannot be switched for a moment.",
 	"alarme.cooldown.titel": "Cooldown",
 	"alarme.cooldown.einheit": "minutes",
-	"alarme.cooldown.hinweis": "Minimum gap between two alerts for the same metric — prevents spam from fluctuating values.",
+	"alarme.cooldown.hinweis": "Minimum gap between two alerts for the same metric — prevents spam from fluctuating values. At least 15 minutes.",
 	"alarme.stille_stunden.titel": "Quiet hours",
 	"alarme.stille_stunden.aktiv": "Active",
 	"alarme.stille_stunden.hinweis": "Do not send alerts in this period (local time {zonen_bezug}) — queued alerts go out with the next morning briefing.",

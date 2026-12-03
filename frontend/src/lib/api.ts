@@ -2,6 +2,8 @@ import type { ApiError, Stage } from './types.js';
 import type { NachladeKennung } from './pwa/geraetespeicher.ts';
 import {
 	enqueueTripWrite,
+	hatOffeneSchreibvorgaenge,
+	haengeBarriereAn,
 	etagVersion,
 	extractTripId,
 	getKnownEtag,
@@ -132,7 +134,9 @@ async function send<T>(
 	body?: unknown,
 	optionen?: AbrufOptionen,
 	/** #2317: nimmt den ETag der Antwort und das Registry-Ergebnis auf. */
-	fassung?: AntwortFassung
+	fassung?: AntwortFassung,
+	/** #3381: Verlassen-Flush neben offenen Schreibvorgaengen — sein Stempel gilt unbedingt. */
+	ueberholt = false
 ): Promise<T> {
 	// Issue #1395 S3: den Stand ERST HIER nachschlagen — innerhalb der
 	// Warteschlange, also zu dem Zeitpunkt, zu dem die Anfrage tatsaechlich
@@ -243,7 +247,7 @@ async function send<T>(
 		const etag = res.headers.get('ETag');
 		if (etag) {
 			let inRegistry = true;
-			if (serializedWrite) setKnownEtag(tripId, etag);
+			if (serializedWrite || ueberholt) setKnownEtag(tripId, etag);
 			else inRegistry = setKnownEtagIfUnchanged(tripId, etag, versionAtStart);
 			if (fassung) {
 				fassung.etag = etag;
@@ -270,8 +274,15 @@ async function request<T>(method: string, path: string, body?: unknown, extra?: 
 	// das alte If-Match (s. `send`) — dann ist die Ablehnung gewollt.
 	const isUnloadFlush = extra?.keepalive === true;
 	const serializedWrite = method === 'PUT' && tripId !== null && !isUnloadFlush;
-	const run = () => send<T>(method, path, tripId, serializedWrite, body, extra);
-	return serializedWrite ? enqueueTripWrite(tripId as string, run) : run();
+	// #3381: ein Verlassen-Flush, der neben offenen Schreibvorgaengen startet,
+	// aendert den Server-Stempel. Er startet trotzdem sofort; spaetere Vorgaenge
+	// warten auf ihn (Barriere) und uebernehmen seinen Stempel (`ueberholt`).
+	const ueberholt = isUnloadFlush && method === 'PUT' && tripId !== null && hatOffeneSchreibvorgaenge(tripId);
+	const run = () => send<T>(method, path, tripId, serializedWrite, body, extra, undefined, ueberholt);
+	if (serializedWrite) return enqueueTripWrite(tripId as string, run);
+	const lauf = run();
+	if (ueberholt) haengeBarriereAn(tripId as string, lauf);
+	return lauf;
 }
 
 export const api = {

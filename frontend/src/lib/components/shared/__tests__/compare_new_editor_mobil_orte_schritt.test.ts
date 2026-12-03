@@ -85,11 +85,15 @@ describe('AC-6 mobil (F001): Auswahl des Editors erreicht den mobilen Orte-Schri
 		assert.match(sichtbarerText(innen(mobil, 'compare-step2-counter')), /passt/, 'mobiler Zähler reagiert nicht auf die Auswahl');
 	});
 
-	test('mobiler Zähler und Weiter-Knopf folgen der Auswahl (1 Ort ⇒ gesperrt, 2 Orte ⇒ frei)', async () => {
+	test('mobiler Zähler und Weiter-Knopf folgen der Auswahl (0 Orte ⇒ gesperrt, 1 und 2 Orte ⇒ frei; #3587)', async () => {
+		const keiner = await renderMobilOrte([]);
+		assert.match(sichtbarerText(innen(keiner.mobil, 'compare-step2-counter')), /min\. 1/);
+		assert.match(sichtbarerText(keiner.mobil), /noch 1 Ort nötig/);
 		const einer = await renderMobilOrte(['loc-b']);
 		assert.deepEqual(testids(einer.mobil, 'compare-step2-picked-item-'), ['compare-step2-picked-item-loc-b']);
-		assert.match(sichtbarerText(innen(einer.mobil, 'compare-step2-counter')), /min\. 2/);
-		assert.match(sichtbarerText(einer.mobil), /noch 1 Ort nötig/);
+		assert.match(sichtbarerText(innen(einer.mobil, 'compare-step2-counter')), /passt/);
+		assert.match(sichtbarerText(einer.mobil), /Wetter →/);
+		assert.doesNotMatch(sichtbarerText(einer.mobil), /Ort(e)? nötig/);
 		const zwei = await renderMobilOrte(['loc-b', 'loc-a']);
 		assert.match(sichtbarerText(zwei.mobil), /Wetter →/); // #2794 S3a 4b: Reitername „Wetter"
 		assert.doesNotMatch(sichtbarerText(zwei.mobil), /Ort(e)? nötig/);
@@ -178,13 +182,18 @@ describe('AC-6 mobil (F001): Abwählen im mobilen Orte-Schritt wirkt im Editor-Z
 		assert.deepEqual(netz.presetPosts().map((p) => p.koerper?.location_ids), [['loc-b', 'loc-c']], 'POST trägt den mobil abgewählten Ort weiter');
 	});
 
-	test('✕ an zwei von drei Orten ⇒ Editor hält 1 Ort, Weiter gesperrt', async () => {
+	test('✕ an zwei von drei Orten ⇒ Editor hält 1 Ort, Weiter frei; ✕ am letzten ⇒ gesperrt (#3587)', async () => {
 		const { e, entferne } = await mobilerSchritt(['loc-a', 'loc-b', 'loc-c']);
 		entferne('loc-a');
 		entferne('loc-c');
 		derivedNeu(e);
 		assert.deepEqual(e.u.wiz.pickedIds, ['loc-b'], 'Abwählen im mobilen Orte-Schritt erreicht den Editor-Zustand nicht');
-		assert.equal(e.u.orteContinueReady, false, 'Weiter-Knopf bleibt trotz nur 1 Ort frei');
+		assert.equal(e.u.orteContinueReady, true, 'Weiter-Knopf bei einem Ort gesperrt');
+		assert.equal(e.u.orteOk, true);
+		entferne('loc-b');
+		derivedNeu(e);
+		assert.deepEqual(e.u.wiz.pickedIds, [], 'Abwählen des letzten Ortes erreicht den Editor-Zustand nicht');
+		assert.equal(e.u.orteContinueReady, false, 'Weiter-Knopf bleibt ohne Ort frei');
 		assert.equal(e.u.orteOk, false);
 	});
 });
@@ -193,7 +202,7 @@ describe('AC-6 Desktop: Aus-/Abwählen im Desktop-Orte-Schritt wirkt im Editor-Z
 	test('Bibliotheks-Kachel wählt einen Ort aus ⇒ wiz.pickedIds, Weiter frei, POST mit beiden Orten', async () => {
 		const { e, waehle } = await orteSchrittAmMount('desktop', ['loc-b']);
 		derivedNeu(e);
-		assert.equal(e.u.orteContinueReady, false, 'Vorbedingung: 1 Ort ⇒ Weiter gesperrt');
+		assert.equal(e.u.orteContinueReady, true, 'Vorbedingung: 1 Ort ⇒ Weiter frei (#3587)');
 		// onclick der Bibliotheks-Kachel (`() => togglePick(loc.id)`) für die Kachel von loc-a.
 		waehle!('loc-a');
 		derivedNeu(e);

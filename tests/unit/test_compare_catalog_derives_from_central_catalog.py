@@ -61,7 +61,7 @@ CENTRAL_METRICS_COVERED_ELSEWHERE: dict[str, str] = {
     #
     # 🔴 AUSDRUECKLICH NICHT WERTGLEICH -- die beiden Seiten fenstern
     # verschieden und liefern deshalb VERSCHIEDENE ZAHLEN:
-    #   * Trip K/D: `collect_hiking_window_points()` -- die GEHZEIT entlang
+    #   * Trip K/D: `build_day_window_points()` (seit #3091; vorher `collect_hiking_window_points()`, Gehzeit) entlang
     #     der Route, Segmentgrenzen inklusiv/exklusiv gemischt
     #     (sms_trip.py:237-239, renderers/day_window.py:186).
     #   * Compare temp_min_c/temp_max_c: `resolve_configured_window()` --

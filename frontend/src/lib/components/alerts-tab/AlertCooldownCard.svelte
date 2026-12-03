@@ -3,10 +3,29 @@
 	import { Eyebrow } from '$lib/components/atoms';
 	import BegriffErklaerung from '$lib/components/molecules/BegriffErklaerung.svelte';
 	import { t } from '$lib/i18n';
+	import { MIN_RUHEZEIT_MINUTEN, ruhezeitGueltig } from '../shared/zustellung-tab/zustellungModell.ts';
 
     let { cooldown_minutes = $bindable<number | undefined>(undefined) }: {
         cooldown_minutes?: number;
     } = $props();
+
+    // Issue #3720: leer = Standard (undefined); nur Werte ab 15 werden uebernommen, kleinere
+    // Zwischenstaende lassen den zuletzt gueltigen Wert stehen.
+    function cooldownEingabe(e: Event): void {
+        const roh = (e.currentTarget as HTMLInputElement).value.trim();
+        if (roh === '') {
+            cooldown_minutes = undefined;
+            return;
+        }
+        const n = Number(roh);
+        if (ruhezeitGueltig(n)) cooldown_minutes = n;
+    }
+    // Beim Verlassen: ungueltige Eingabe (< 15) auf den uebernommenen Wert zuruecksetzen.
+    function cooldownUebernehmen(e: Event): void {
+        const feld = e.currentTarget as HTMLInputElement;
+        const roh = feld.value.trim();
+        if (roh !== '' && !ruhezeitGueltig(Number(roh))) feld.value = String(cooldown_minutes ?? '');
+    }
 </script>
 
 <div class="cooldown-card" data-testid="alert-cooldown-card">
@@ -18,12 +37,10 @@
     <div class="input-row">
         <input
             type="number"
-            min="0"
+            min={MIN_RUHEZEIT_MINUTEN}
             value={cooldown_minutes ?? ''}
-            oninput={(e) => {
-                const v = parseInt((e.target as HTMLInputElement).value);
-                cooldown_minutes = isNaN(v) ? undefined : v;
-            }}
+            oninput={cooldownEingabe}
+            onchange={cooldownUebernehmen}
             data-testid="alert-cooldown-input"
             class="cooldown-input"
         />

@@ -228,27 +228,37 @@ test('AC-4 geloeschter Ort erscheint nicht in pickedIds', () => {
 	assert.deepEqual(s.pickedIds, ['a', 'c']);
 });
 
-// ── AC-5: <2 Orte => Folge-Reiter bleibt gesperrt ────────────────────────────
-// Spec-Wortlaut "Orte-Reiter gesperrt": die Lock-Engine sperrt bei <2 Orten den Reiter NACH
+// ── AC-5: kein Ort => Folge-Reiter bleibt gesperrt (Untergrenze 1, #3587) ───────────────────
+// Spec-Wortlaut "Orte-Reiter gesperrt": die Lock-Engine sperrt ohne Ort den Reiter NACH
 // Orte (metriken); Orte selbst ist ab gesetztem Namen offen (sonst koennte man keinen Ort
 // nachwaehlen). Gemessen wird deshalb die reale Lock-Engine.
 
-test('AC-5 bei nur einem vorhandenen Ort bleibt der Reiter nach Orte gesperrt, Orte offen', () => {
-	const s = belegt(vorlage(), [loc('a')]);
-	assert.deepEqual(s.pickedIds, ['a']);
-	// Vorderteil wie in CompareNewEditor.svelte: Orte frei ab Namen, Metriken ab Name + >=2 Orten.
+function offenFuer(s: { name: string; pickedIds: string[] }): Set<string> {
+	// Vorderteil wie in CompareNewEditor.svelte: Orte frei ab Namen, Metriken ab Name + >=1 Ort.
 	const offen: Set<string> = tailUnlocked(
 		{ metriken: 'wetter-metriken', wertebereiche: 'wertebereiche', alarme: 'alarme' },
 		{
-			metrikenFrei: !!s.name.trim() && s.pickedIds.length >= 2,
+			metrikenFrei: !!s.name.trim() && s.pickedIds.length >= 1,
 			metrikenVisited: false,
 			wertebereicheVisited: false,
 			alarmeVisited: false
 		}
 	);
 	if (s.name.trim()) offen.add('orte');
+	return offen;
+}
+test('AC-5 bei nur einem vorhandenen Ort ist der Reiter nach Orte offen (Untergrenze 1)', () => {
+	const s = belegt(vorlage(), [loc('a')]);
+	assert.deepEqual(s.pickedIds, ['a']);
+	const offen = offenFuer(s);
 	assert.ok(offen.has('orte'), 'Orte-Reiter muss offen sein, um Orte nachzuwaehlen');
-	assert.ok(!offen.has('wetter-metriken'), 'Metriken-Reiter muss bei <2 Orten gesperrt bleiben');
+	assert.ok(offen.has('wetter-metriken'), 'Metriken-Reiter muss bei einem Ort offen sein');
+});
+test('AC-5 ohne vorhandenen Ort bleibt der Reiter nach Orte gesperrt, Orte offen', () => {
+	const s = belegt(vorlage(), []);
+	const offen = offenFuer(s);
+	assert.ok(offen.has('orte'), 'Orte-Reiter muss offen sein, um Orte nachzuwaehlen');
+	assert.ok(!offen.has('wetter-metriken'), 'Metriken-Reiter muss ohne Ort gesperrt bleiben');
 });
 test('AC-5 keine Platzhalter-IDs: null vorhandene Orte => pickedIds leer', () => {
 	assert.deepEqual(belegt(vorlage(), []).pickedIds, []);

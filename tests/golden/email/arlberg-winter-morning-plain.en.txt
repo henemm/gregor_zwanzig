@@ -3,21 +3,27 @@ Arlberg Winter - Morning Report
 Arlberg
 11.07.2026
 
-Arlberg: 17–19°C, feels 12–13°C, ⛅, dry, moderate wind 18 km/h, gusts up to 110 km/h from 10:00
+Arlberg: 16–19°C, feels 10–13°C, ⛅, dry, moderate wind 18 km/h, gusts up to 110 km/h from 10:00
 
 ━━ Metrics overview ━━
-  17–19°C · Max 15:00
-  feels 11.6–12.6°C · Max 15:00
+  16–19°C · Max 15:00
+  feels 10.4–12.6°C · Max 15:00
   Wind max 18 km/h (15:00)
   Wind gusts >30 km/h from 04:00 · max 110 (10:00)
   no rain
   no thunderstorm
-  50% cloud cover · Max 10:00
-  Sun 3.0h
+  50% cloud cover · Max 04:00
+  Sun 6.0h
 
 ━━ Segment 1: km 0.0–0.0 | 10:00–15:00 | ↑1500m → 2300m ━━
   Time   Temp   Feels   Wind       Gust          Rain   Thdr   SnowL   Cloud   Sun 
   -----  -----  ------  ---------  ------------  -----  -----  ------  ------  ----
+  04     15.6   10.4    moderate   strong        dry    none   –       ⛅       –   
+  05     15.9   10.6    moderate   strong        dry    none   –       ⛅       –   
+  06     16.2   10.8    moderate   strong        dry    none   –       ⛅       –   
+  07     16.5   11.0    moderate   strong        dry    none   –       ⛅       –   
+  08     16.8   11.2    moderate   strong        dry    none   –       ⛅       –   
+  09     17.1   11.4    moderate   strong        dry    none   –       ⛅       –   
   10     17.4   11.6    moderate   very strong   dry    none   –       ⛅       –   
   11     17.7   11.8    moderate   strong        dry    none   –       ⛅       –   
   12     18.0   12.0    moderate   very strong   dry    none   –       ⛅       –   

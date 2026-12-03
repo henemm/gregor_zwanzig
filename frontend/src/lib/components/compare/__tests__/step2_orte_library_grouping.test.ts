@@ -112,10 +112,10 @@ describe('AC-12 (Regressionsanker): Smart-Import bleibt unverändert', () => {
 		);
 	});
 
-	test('min-2-Validierungs-Copy "min. 2 erforderlich" ist weiterhin vorhanden', () => {
+	test('min-1-Validierungs-Copy "min. 1 erforderlich" ist weiterhin vorhanden', () => {
 		assert.ok(
-			readStep2().includes('min. 2 erforderlich'),
-			'Counter-Text "min. 2 erforderlich" muss unterhalb von 2 gewählten Orten erhalten bleiben'
+			readStep2().includes('min. 1 erforderlich'),
+			'Counter-Text "min. 1 erforderlich" muss bei null gewählten Orten erhalten bleiben (#3587: Untergrenze 1)'
 		);
 	});
 

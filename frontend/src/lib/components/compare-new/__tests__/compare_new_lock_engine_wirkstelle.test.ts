@@ -65,8 +65,9 @@ function activateDisabled(h: string): boolean {
 
 describe('AC-6: Vorderteil an der Reiterleiste', () => {
 	test('leerer Name: Orte gesperrt', () => assert.equal(locked(html({}), 'orte'), true));
-	test('Name, 1 Ort: Orte frei, Wetter gesperrt', () => {
-		const h = html({ name: 'X', picked: 1 });
+	test('Name, 1 Ort: Wetter frei (Untergrenze 1, #3587)', () => assert.equal(locked(html({ name: 'X', picked: 1 }), 'wetter'), false));
+	test('Name, kein Ort: Orte frei, Wetter gesperrt', () => {
+		const h = html({ name: 'X', picked: 0 });
 		assert.equal(locked(h, 'orte'), false);
 		assert.equal(locked(h, 'wetter'), true);
 	});
@@ -137,8 +138,8 @@ describe('F003: konjunktive Kette bei uebersprungenem Flag (Compare-Semantik wie
 		const h = html({ ...base, zustellung: true });
 		assert.equal(locked(h, 'zustellung'), true);
 	});
-	test('Vorderteil offen (1 Ort): Wetter und Zustellung gesperrt trotz Besuchs-Flags', () => {
-		const h = html({ name: 'X', picked: 1, wetter: true, zustellung: true });
+	test('Vorderteil offen (kein Ort): Wetter und Zustellung gesperrt trotz Besuchs-Flags', () => {
+		const h = html({ name: 'X', picked: 0, wetter: true, zustellung: true });
 		assert.equal(locked(h, 'wetter'), true);
 		assert.equal(locked(h, 'zustellung'), true);
 	});
