@@ -1,0 +1,68 @@
+{
+  "verified_commit": "6fa0c62af837459b8cb5d1b8005af163c01355c9",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "staging mail-pruefen compare de/en",
+      "evidence": "Echt zugestellte Orte-Mail (Abo ohne show_yesterday_comparison) DE und EN, email_spec_validator Exit 0, kein Vortag-Block",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-18",
+      "status": "PASS",
+      "url": "staging mail-pruefen compare de/en",
+      "evidence": "Validator auf Merge-Stand 6fa0c62 gegen echt zugestellte Staging-Mail Exit 0 (Soll aus); Soll-an/aus-Fehlschlag per 4 Validator-Prozesstests belegt; Block-an auf Staging nicht herstellbar ohne planmaessiges Briefing des Vortags (kein Seed ueber Pruefzugang)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2..AC-17",
+      "status": "PASS",
+      "url": "kern-tests",
+      "evidence": "693 Kern-Tests inkl. echter Versandkette send_one_compare_preset gruen, Adversary 2 Runden VERIFIED, 33 Mutationen gefangen; CI 6/6 gruen",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Regression Trip",
+      "status": "PASS",
+      "url": "staging mail-pruefen trip de",
+      "evidence": "Trip-Briefing echt zugestellt, briefing_mail_validator Exit 0",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-03T12:13:31.283395+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Orte-Mail DE/EN und Trip-Mail auf Staging 6fa0c62 zugestellt, Validatoren Exit 0; Telegram-Live 10/10; Vortag-Block-an per Kern- und Validator-Prozesstests",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Orte-Mail DE/EN und Trip-Mail auf Staging 6fa0c62 zugestellt, Validatoren Exit 0; Telegram-Live 10/10; Vortag-Block-an per Kern- und Validator-Prozesstests",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-03T12:13:31.283395+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
