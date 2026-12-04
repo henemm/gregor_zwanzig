@@ -1,0 +1,66 @@
+{
+  "verified_commit": "ff804b06c18116641007bbe624c99650181d75f6",
+  "findings": [
+    {
+      "ac": "Mail-DE",
+      "status": "PASS",
+      "url": "staging_mail_pruefen --typ beide",
+      "evidence": "Trip- und Orts-Vergleich-Mail (Wegwerf-Nutzer, de) zugestellt, briefing_mail_validator und email_spec_validator Exit 0 (Marker GZM 040824-bd0c79c5)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Mail-EN",
+      "status": "PASS",
+      "url": "staging_mail_pruefen --typ beide --lang en",
+      "evidence": "Trip- und Orts-Vergleich-Mail Nutzer en zugestellt, beide Validatoren Exit 0 (Marker GZM 040824-5c9c350b)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Befehl-Mail-Eingang",
+      "status": "PASS",
+      "url": "staging_befehl_pruefen --szenario status",
+      "evidence": "status-Mail ueber echten Eingang (Port 25), Antwortmail erhalten, PASS B",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Telegram-Live",
+      "status": "PASS",
+      "url": "staging_telegram_live.py",
+      "evidence": "10 passed, 0 skipped, Nachweis e2e_telegram_live/ff804b06...json",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Telegram-Orte-DE",
+      "status": "PASS",
+      "url": "staging_kanal_pruefen --kanal telegram --kontext orte --lang de",
+      "evidence": "Validator Exit 0; Nachricht zeigt live den geaenderten Hinweis 'Amtliche Warnungen aktuell nicht abrufbar \u2014 bitte selbst pr\u00fcfen.' mit Umlaut",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Telegram-Orte-EN",
+      "status": "PASS",
+      "url": "staging_kanal_pruefen --kanal telegram --kontext orte --lang en",
+      "evidence": "Validator Exit 0 (3 und 8 Orte); EN-Hinweis 'Official warnings are currently unavailable \u2014 please check yourself.' unveraendert",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-04T09:12:34.763493+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: #3592 Umlaut-Korrektur auf Staging ff804b06 gemessen: Mail DE/EN, Befehl status, Telegram-Live, Telegram-Orte DE/EN je Exit 0",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: #3592 Umlaut-Korrektur auf Staging ff804b06 gemessen: Mail DE/EN, Befehl status, Telegram-Live, Telegram-Orte DE/EN je Exit 0",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-04T09:12:34.763493+00:00"
+    }
+  }
+}
