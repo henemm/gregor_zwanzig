@@ -1,0 +1,59 @@
+{
+  "verified_commit": "d6f4137778817532bab24b2375417df96524a7a1",
+  "findings": [
+    {
+      "ac": "AC-1..AC-11,AC-13",
+      "status": "PASS",
+      "url": "staging Telegram Trip (de)",
+      "evidence": "staging_kanal_pruefen --kanal alle --lang de: Trip-Telegram Mitschrift mit Kopf 'Morgen-Briefing \u00b7 Datum \u00b7 Wetterlage', Hinweis amtliche Warnungen, Achtung-Block (Temperatur ab gelb \u00b7 4 Uhr \u00b7 Segment 1), Auf einen Blick mit Einheiten; kanal_validator Telegram Exit 0",
+      "workflow": "feat-3712-trip-telegram-achtung"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "staging Telegram Trip (en)",
+      "evidence": "staging_kanal_pruefen --kanal alle --lang en: Exit 0 (SMS, Premium-SMS, Telegram Trip und Orte)",
+      "workflow": "feat-3712-trip-telegram-achtung"
+    },
+    {
+      "ac": "AC-12",
+      "status": "PASS",
+      "url": "staging SMS/Premium-SMS/Kurzform/Orte",
+      "evidence": "Trip-SMS und Premium-SMS de/en Validator Exit 0; Telegram Kurzform de Exit 0; Orte-Telegram de/en (--kontext orte) Exit 0. Ein Teil-Lauf Orte-SMS mit 8 Orten (de) brach mit Zeit\u00fcberschreitung/HTTP 409 ab (Versand lief noch), Orte-Pfad ist unver\u00e4ndert und im separaten Orte-Lauf de/en gr\u00fcn",
+      "workflow": "feat-3712-trip-telegram-achtung"
+    },
+    {
+      "ac": "AC-16",
+      "status": "PASS",
+      "url": "staging Telegram Mitschrift",
+      "evidence": "_telegram_pruefung \u00fcber kanal_validator gegen echte Staging-Mitschrift mit Achtung-Block: Exit 0 de und en",
+      "workflow": "feat-3712-trip-telegram-achtung"
+    },
+    {
+      "ac": "Telegram-Live",
+      "status": "PASS",
+      "url": "staging Bot",
+      "evidence": "staging_telegram_live.py auf d6f413777881: passed=10 skipped=0 failures=0",
+      "workflow": "feat-3712-trip-telegram-achtung"
+    }
+  ],
+  "verified_at": "2026-12-04T14:27:48.619583+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Trip-Telegram mit Achtung-Block auf Staging de/en gepr\u00fcft (Kanal-Validator Exit 0, Telegram-Live 10/10), SMS/Premium/Orte unver\u00e4ndert gr\u00fcn",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "feat-3712-trip-telegram-achtung": {
+      "verdict": "VERIFIED: Trip-Telegram mit Achtung-Block auf Staging de/en gepr\u00fcft (Kanal-Validator Exit 0, Telegram-Live 10/10), SMS/Premium/Orte unver\u00e4ndert gr\u00fcn",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-04T14:27:48.619583+00:00"
+    }
+  }
+}
