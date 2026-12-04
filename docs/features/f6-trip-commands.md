@@ -173,7 +173,7 @@ abgelehnt — kein Wetterabruf.
   (nie „Kein Regen erkannt"); gilt ebenso für `JETZT`. Seit #1405 S4a meldet
   `CommandResult.success` nur bei tatsächlicher Wirkung `True`; gesperrter Trip/Ortsvergleich
   („Befehl nicht ausgefuehrt … in einer Minute erneut senden") und Programmfehler
-  („konnte nicht sicher ausgefuehrt werden … mit STATUS pruefen") liefern `success=False`.
+  („konnte nicht sicher ausgeführt werden … mit STATUS prüfen") liefern `success=False`.
 
 **Bekannte Grenze:** Die Antwort deckt nur das aktuell aktive Wegpunkt-Segment ab, nicht
 die volle Resttagesetappe (Bestandsgrenze aus S2a/S2b im Alarm-Pfad — dieselben Bausteine
