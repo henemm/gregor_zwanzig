@@ -127,15 +127,16 @@ def test_ac2_multi_event_telegram_rows_are_distinguishable_by_segment():
 
     msg = _three_thunder_events_trip_path()
     telegram_text = render_telegram(msg)
-    # Issue #1948 S6 (AC-11): render_telegram() haengt seither eine Stand-
-    # Zeile als LETZTE Zeile an -- die Metrik-Zeile ist seither die
-    # zweitletzte Zeile, nicht mehr die letzte.
-    metric_line = telegram_text.split("\n")[-2]
+    # Issue #3713: je Ereignis ein Zweizeiler; die eingerueckte Zeile 2
+    # traegt den Segment-/Zeitbezug (vorher eine `·`-Kette in einer Zeile).
+    zeilen2 = [z for z in telegram_text.split("\n") if z.startswith("\u00a0" * 4)]
+    assert len(zeilen2) == 3, f"je Ereignis eine Ort-/Zeitzeile erwartet: {zeilen2!r}"
 
     for segment in ("Segment 4", "Segment 5", "Segment 6"):
-        assert segment in metric_line, (
-            f"Telegram-Metrik-Zeile traegt nicht '{segment}': {metric_line!r}"
+        assert sum(segment in z for z in zeilen2) == 1, (
+            f"Telegram-Ereigniszeilen tragen '{segment}' nicht genau einmal: {zeilen2!r}"
         )
+    assert len(set(zeilen2)) == 3, f"Ereigniszeilen nicht unterscheidbar: {zeilen2!r}"
 
 
 # ---------------------------------------------------------------------------

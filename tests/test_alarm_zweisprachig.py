@@ -111,7 +111,8 @@ def test_ac1_mehrfach_englisch_mit_zahlenformat():
     assert t("alarm.abweichung.h1_mehrere", "en", n=5) == k["klartext"].splitlines()[0]
     assert f"↑ {t('alarm.abweichung.ueber_schwelle', 'en', n=4)}" in k["klartext"]
     assert f"↑ {t('alarm.abweichung.ueber_schwelle', 'en', n=4)}: " in k["betreff"]
-    assert "2,400 ↓ 1,850 m" in k["klartext"] and "4→12.5 mm" in k["telegram"]
+    # Issue #3713: Telegram-Wertzeile `alt → <b>neu</b>` je Ereignis.
+    assert "2,400 ↓ 1,850 m" in k["klartext"] and "4 → <b>12.5 mm</b>" in k["telegram"]
     assert "2.400 ↓ 1.850 m" in render_fall("abweichung_mehrfach", "de")["klartext"]
     stufen = f"{t('alarm.abweichung.aenderung', 'en', wert='2 ' + tn('alarm.einheit.stufe', 2, 'en'))}"
     assert stufen in k["klartext"]
@@ -192,7 +193,10 @@ def test_beginn_verschiebung_allein_englisch():
     html, plain = render_email(msg, lang="en")
     assert plain.splitlines()[0] == t("alarm.beginn.verschiebt", "en", label=label)
     zeile = f"{t('alarm.beginn.label', 'en', label=label)}: 14:00 → 11:30 ({frueher} · Segment 3)"
-    assert zeile in plain and zeile in render_telegram(msg, lang="en")
+    # Issue #3713: Telegram traegt dieselben Angaben als Zweizeiler.
+    tg = (f"⏱ <b>{t('alarm.beginn.label', 'en', label=label)}</b> 14:00 → <b>11:30</b>\n"
+          f"{chr(0xA0) * 4}{frueher} · Segment 3")
+    assert zeile in plain and tg in render_telegram(msg, lang="en")
     assert f"{t('alarm.beginn.label', 'en', label=label)} · Segment 3" in html
     assert f"({frueher})" in html and t("alarm.mail.stand", "en", stand="06:00") in plain
     assert render_subject(msg, lang="en") == (
@@ -439,7 +443,10 @@ def test_einzelwert_mit_dezimalen_englisch_an_jeder_stelle():
     label = get_alert_label("precipitation", "en")
     assert k["betreff"].endswith(f"{label}: {von}→{bis}")
     assert k["klartext"].splitlines()[0] == t("alarm.abweichung.h1", "en", label=label, von=von, bis=bis)
-    assert f"{label} · {t('alarm.abweichung.schwelle', 'en', wert=schwelle)} · {von} ↑ {bis} · " in k["telegram"]
+    # Issue #3713: Werte in der Telegram-Wertzeile, Schwelle im aufklappbaren Block.
+    assert f"<b>{label}</b> {von} → <b>{bis}</b> ↑" in k["telegram"]
+    assert (f"<blockquote expandable>{t('alarm.abweichung.schwelle', 'en', wert=schwelle)} · "
+            f"{t('alarm.abweichung.aenderung', 'en', wert=t('alarm.abweichung.ueber', 'en'))}") in k["telegram"]
     assert f"{label} · mm: {von} ↑ {bis}" in k["klartext"]
     assert t("alarm.abweichung.aenderung", "en", wert=format_metric_value("mm", 8.0, lang="en")) in k["klartext"]
     assert t("alarm.abweichung.seite_schwelle", "en", seite=t("alarm.abweichung.ueber", "en"),
@@ -454,7 +461,7 @@ def test_einzelwert_stufenmetrik_englisch():
                   hours=(), hours_range=None)
     k = _alle_langform(msg)
     leicht, hoch = _gewitter_wort("LOW"), _gewitter_wort("HIGH")
-    assert f"{leicht} ↑ {hoch} · {_hagel('en')}" in k["telegram"]
+    assert f"{leicht} → <b>{hoch}</b> ↑ · {_hagel('en')}" in k["telegram"]  # Issue #3713
     assert f"{leicht} ↑ {hoch} · {_hagel('en')}" in k["klartext"]
     assert f"{leicht}→{hoch}" in k["betreff"]
     stufe = "1 " + tn("alarm.einheit.stufe", 1, "en")
@@ -495,10 +502,12 @@ def test_beginn_verschiebung_am_ziel_morgen_englisch():
     label = t("alarm.beginn.label", "en", label=get_alert_label("precipitation", "en"))
     frueher = t("alarm.beginn.frueher", "en", betrag="2.5")
     zeile = f"{label}: 14:00 → {morgen} ({frueher} · {ziel})"
+    # Issue #3713: Telegram traegt dieselben Angaben als Zweizeiler.
+    tg = f"⏱ <b>{label}</b> 14:00 → <b>{morgen}</b>\n{chr(0xA0) * 4}{frueher} · {ziel}"
     for evs in ((), (_gust(),)):
         k = _alle_langform(AlertMessage(trip_short="T", stand_at="06:00", events=evs,
                                         onset_shift_events=(oe,), ampel=resolve_ampel(None)))
-        assert zeile in k["klartext"] and zeile in k["telegram"]
+        assert zeile in k["klartext"] and tg in k["telegram"]
         assert f"{label} · {ziel}" in k["html"] and f"14:00 → {morgen} ({frueher})" in k["html"]
         assert t("mail.herkunft.abweichungs_alarm", "en") in k["klartext"]
         for text in k.values():

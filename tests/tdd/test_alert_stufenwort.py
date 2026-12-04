@@ -105,11 +105,14 @@ def test_ac2_telegram_metrikzeile_einzelereignis_exaktes_literal():
     'Gewitter · Schwelle 1 Stufe · mittel ↑ hoch · Änderung über'."""
     msg = _single_thunder_msg(value_from=2.0, value_to=3.0, threshold=1.0)
     tg = render_telegram(msg)
-    metric_line = tg.split("\n")[1]
-    expected = f"Gewitter · Schwelle 1 Stufe · {W_MED} ↑ {W_HIGH} · Änderung über"
+    # Issue #3713: Wertzeile (Zeile 1 des Ereignis-Zweizeilers) sichtbar,
+    # Schwellen-Satz im aufklappbaren Block -- beide exakt.
+    metric_line = tg.split("\n")[2]
+    expected = f"⚡ <b>Gewitter</b> {W_MED} → <b>{W_HIGH}</b> ↑"
     assert metric_line == expected, (
         f"Telegram-Metrikzeile weicht ab.\n  erwartet: {expected!r}\n  bekommen: {metric_line!r}"
     )
+    assert "<blockquote expandable>Schwelle 1 Stufe · Änderung über" in tg, tg
 
 
 # ===========================================================================
@@ -124,14 +127,15 @@ def test_ac3_telegram_multi_metrik_zeile_stufenwort_andere_metrik_unveraendert()
     Einheit behalten (hier: '1.400→280 m')."""
     msg = _multi_thunder_visibility_msg()
     tg = render_telegram(msg)
-    metric_line = tg.split("\n")[1]
-    assert f"{W_MED}→{W_HIGH}" in metric_line, (
+    # Issue #3713: ein Ereignis je Zeile -- die Wertzeilen aller Ereignisse.
+    metric_line = "\n".join(z for z in tg.split("\n") if " → <b>" in z)
+    assert f"{W_MED} → <b>{W_HIGH}</b>" in metric_line, (
         f"Stufenwort fehlt in der Multi-Metrik-Zeile: {metric_line!r}"
     )
-    assert "2→3" not in metric_line, (
+    assert "2 → <b>3" not in metric_line, (
         f"Rohe Ordinalzahl '2→3' darf nicht mehr vorkommen: {metric_line!r}"
     )
-    assert "1.400→280 m" in metric_line, (
+    assert "1.400 → <b>280 m</b>" in metric_line, (
         f"Nicht-Stufen-Metrik 'Sicht' soll unveraendert ihre Messzahl mit Einheit zeigen: {metric_line!r}"
     )
 
@@ -283,8 +287,9 @@ def test_ac15_nicht_stufen_metrik_zahlformat_unveraendert_regressionswaechter():
         f"Zahlformat der Nicht-Stufen-Metrik hat sich veraendert: {first_line!r}"
     )
     tg = render_telegram(msg)
-    metric_line = tg.split("\n")[1]
-    assert "Schwelle 40 km/h" in metric_line and "20 km/h ↑ 80 km/h" in metric_line, (
+    # Issue #3713: Werte in der Wertzeile, Schwelle im aufklappbaren Block.
+    metric_line = tg.split("\n")[2] + "\n" + tg.split("<blockquote expandable>")[1]
+    assert "Schwelle 40 km/h" in metric_line and "20 km/h → <b>80 km/h</b> ↑" in metric_line, (
         f"Telegram-Zahlformat der Nicht-Stufen-Metrik hat sich veraendert: {metric_line!r}"
     )
 
@@ -308,7 +313,8 @@ def test_ac16_ortsvergleich_alarm_zeigt_ebenfalls_stufenwort():
     tg = render_telegram(msg)
     expected = f"{W_MED} ↑ {W_HIGH}"
     assert expected in plain, f"Ortsvergleich-E-Mail zeigt kein Stufenwort: {plain!r}"
-    assert expected in tg, f"Ortsvergleich-Telegram zeigt kein Stufenwort: {tg!r}"
+    # Issue #3713: Telegram-Wertzeile `alt → <b>neu</b> Pfeil`.
+    assert f"{W_MED} → <b>{W_HIGH}</b> ↑" in tg, f"Ortsvergleich-Telegram zeigt kein Stufenwort: {tg!r}"
 
 
 # ===========================================================================

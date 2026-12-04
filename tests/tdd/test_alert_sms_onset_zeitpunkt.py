@@ -474,9 +474,13 @@ def test_ac10_email_telegram_betreff_bleiben_am_countdown_format(segment_id, ort
     assert subject == f"[KHW 403] {ort} · Gewitter in 8 Min", (
         f"Betreff hat sich veraendert: {subject!r}"
     )
+    # Issue #3713: Telegram-Langform ein Ereignis je Zeile, Details im Block.
     assert telegram == (
-        f"<b>KHW 403 · {ort} · Gewitter in 8 Min</b>\n"
-        f"15:40 · Gewitter mit Hagel · Radar (ICON-D2)"
+        f"<b>KHW 403 · {ort} · Gewitter in 8 Min</b>\n\n"
+        f"⚡ <b>Gewitter</b> in 8 Min\n"
+        f"    {ort} · 15:40\n"
+        f"<blockquote expandable>Intensität: Gewitter mit Hagel\n"
+        f"Quelle: Radar (ICON-D2)</blockquote>"
     ), f"Telegram hat sich veraendert: {telegram!r}"
     assert "Gewitter in 8 Min" in plain, (
         f"E-Mail hat die Countdown-Ueberschrift verloren: {plain!r}"

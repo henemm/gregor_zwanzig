@@ -50,6 +50,7 @@
   "alarm.abweichung.h1_nacht": "{label} nachts: {bis}",
   "alarm.abweichung.betroffen": "betroffen {von}–{bis}",
   "alarm.abweichung.stunden_kopf": "Stunden (vorher → jetzt)",
+  "alarm.telegram.stunden_gekuerzt": "… +{n} weitere Stunden in der E-Mail",
   "alarm.abweichung.legacy_kopf": "Wetter ändert sich seit dem Briefing",
   "alarm.niederschlag.bis_jetzt": "Bis jetzt",
   "alarm.niederschlag.ab_jetzt": "Ab jetzt",

@@ -4,5 +4,5 @@
  "premium_sms": "S3 Seg 1-2: G40->85@12 T8->-2@11 TH:-->M@16 VS3000->300@17 R1->14@13 TH17:00 2 h später",
  "sms": "S3 Seg 1-2: G40->85@12 T8->-2@11 TH:-->M@16 VS3000->300@17 R1->14@13 TH17:00 2 h später",
  "subject": "[Golden Korridor Trip] Segment 1–2 · ↑ 5 über Schwelle: Böen 85 km/h, Temp -2 °C, Gewitter mittel",
- "telegram": "<b>Golden Korridor Trip · Segment 1–2 · 5 über Schwelle</b>\nBöen Segment 1 · stärkste Stunde 12:00 40→85 km/h · Temp Segment 1 · stärkste Stunde 11:00 8→-2 °C · Gewitter Segment 2 · stärkste Stunde 16:00 kein→mittel · Sicht Segment 2 · stärkste Stunde 17:00 3.000→300 m · Niedersch Segment 1 · stärkste Stunde 13:00 1→14 mm\nGewitter-Beginn: 15:00 → 17:00 (2 h später · Segment 2)\nStand: heute 09:30 · verglichen mit So 06:00"
+ "telegram": "<b>Golden Korridor Trip · Segment 1–2 · 5 über Schwelle</b>\n\n🌬️ <b>Böen</b> 40 → <b>85 km/h</b> ↑\n    Segment 1 · stärkste Stunde 12:00\n🌡️ <b>Temp</b> 8 → <b>-2 °C</b> ↓\n    Segment 1 · stärkste Stunde 11:00\n⚡ <b>Gewitter</b> kein → <b>mittel</b> ↑\n    Segment 2 · stärkste Stunde 16:00\n👁️ <b>Sicht</b> 3.000 → <b>300 m</b> ↓\n    Segment 2 · stärkste Stunde 17:00\n🌧️ <b>Niedersch</b> 1 → <b>14 mm</b> ↑\n    Segment 1 · stärkste Stunde 13:00\n⏱ <b>Gewitter-Beginn</b> 15:00 → <b>17:00</b>\n    2 h später · Segment 2\n<i>Stand: heute 09:30 · verglichen mit So 06:00</i>"
 }

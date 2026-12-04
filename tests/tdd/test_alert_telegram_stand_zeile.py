@@ -53,7 +53,8 @@ def test_ac11_telegram_stand_zeile_bei_bekanntem_referenzzeitpunkt():
     msg = _single_thunder_msg(2.0, 3.0, 1.0, reference_at="18:03", stand_at="10:00")
     tg = render_telegram(msg)
     last_line = tg.splitlines()[-1]
-    expected = "Stand: heute 10:00 · verglichen mit 18:03"
+    # Issue #3713: Stand-Zeile kursiv, Text unveraendert.
+    expected = "<i>Stand: heute 10:00 · verglichen mit 18:03</i>"
     assert last_line == expected, (
         f"Telegram-Stand-Zeile weicht ab.\n  erwartet: {expected!r}\n  bekommen: {last_line!r}"
     )
@@ -67,7 +68,8 @@ def test_ac11_telegram_stand_zeile_bei_fehlendem_referenzzeitpunkt():
     msg = _single_thunder_msg(2.0, 3.0, 1.0, reference_at=None, stand_at="10:00")
     tg = render_telegram(msg)
     last_line = tg.splitlines()[-1]
-    expected = "Stand: heute 10:00 · verglichen mit dem letzten Briefing"
+    # Issue #3713: Stand-Zeile kursiv, Text unveraendert.
+    expected = "<i>Stand: heute 10:00 · verglichen mit dem letzten Briefing</i>"
     assert last_line == expected, (
         f"Telegram-Stand-Zeile (Rückfall) weicht ab.\n  erwartet: {expected!r}\n  "
         f"bekommen: {last_line!r}"
