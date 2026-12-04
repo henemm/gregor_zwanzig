@@ -1047,17 +1047,52 @@ def _render_telegram_onset_multi(msg: AlertMessage, lang: Lang = "de") -> str:
     """Issue #1767: EINE Nachricht, Kopf `alarm.regen.buendel`, je Ort ein
     Zweizeiler (Issue #3713), Ortsname vorn in Zeile 2; Details und
     Intensitaet je Ort sowie die Quelle genau einmal im aufklappbaren Block."""
-    lines = [f"<b>{_esc(t('alarm.regen.buendel', lang, n=len(msg.events)))}</b>",
-             *_tg_bezug(msg, lang), ""]
-    block = []
+    kopf = t("alarm.regen.buendel", lang, n=len(msg.events))
+    return _tg_buendel_text(msg, lang, kopf, _tg_buendel_orte(msg, lang))
+
+
+def _tg_buendel_orte(msg: AlertMessage, lang: Lang) -> list[tuple[list[str], str]]:
+    """Je Ort (Issue #3794): Zweizeiler und Detailzeile, als Einheit untrennbar."""
+    orte = []
     for e in msg.events:
         wort = t("alarm.regen.gewitter_hagel", lang) if e.is_convective else _onset_kind(e, lang)
-        lines += _tg_onset_zeilen(e, _location_of((e,), e.location_label, lang=lang), wort,
+        zeilen = _tg_onset_zeilen(e, _location_of((e,), e.location_label, lang=lang), wort,
                                   lang, ab=True)
         teile = [x for x in (_tg_onset_details(e, lang), _intensity(e, lang)) if x]
-        block.append(tb.esc(f"{e.location_label}: {' · '.join(teile)}"))
+        orte.append((zeilen, tb.esc(f"{e.location_label}: {' · '.join(teile)}")))
+    return orte
+
+
+def _tg_buendel_text(msg: AlertMessage, lang: Lang, kopf: str,
+                     orte: list[tuple[list[str], str]]) -> str:
+    """Kopf, Bezugszeile, Zweizeiler der `orte`, Block mit Details und Quelle."""
+    lines = [f"<b>{_esc(kopf)}</b>", *_tg_bezug(msg, lang), ""]
+    block = []
+    for zeilen, detail in orte:
+        lines += zeilen
+        block.append(detail)
     block.append(tb.esc(t("alarm.mail.quelle", lang, quelle=_distinct_source_labels(msg))))
     return "\n".join([*lines, tb.aufklappbar(block)])
+
+
+def _tg_buendel_teile(msg: AlertMessage, lang: Lang, budget: int) -> list[str]:
+    """Issue #3794: ganze Orte gierig in Teile <= `budget`, Reihenfolge erhalten.
+    Gepackt wird mit dem laengsten moeglichen Kopf (i = m = Ortszahl), der
+    endgueltige Kopf ist nie laenger. Ein allein zu langer Ort steht allein."""
+    n = len(msg.events)
+    kopf_max = t("alarm.regen.buendel_teil", lang, n=n, i=n, m=n)
+    gruppen: list[list] = [[]]
+    for ort in _tg_buendel_orte(msg, lang):
+        probe = gruppen[-1] + [ort]
+        if gruppen[-1] and len(_tg_buendel_text(msg, lang, kopf_max, probe)) > budget:
+            gruppen.append([ort])
+        else:
+            gruppen[-1] = probe
+    m = len(gruppen)
+    return [
+        _tg_buendel_text(msg, lang, t("alarm.regen.buendel_teil", lang, n=n, i=i, m=m), g)
+        for i, g in enumerate(gruppen, 1)
+    ]
 
 
 def _render_telegram_onset(msg: AlertMessage, lang: Lang = "de") -> str:
@@ -1906,6 +1941,19 @@ def render_telegram(msg: AlertMessage, *, lang: Lang = "de") -> str:
             lines += _telegram_shift_zeilen(oe, lang, msg.location_label)
         return "\n".join(lines)
     return _render_telegram_aenderung(msg, lang)
+
+
+def render_telegram_parts(
+    msg: AlertMessage, *, lang: Lang = "de", budget: int = _TELEGRAM_BUDGET,
+) -> list[str]:
+    """Issue #3794: Telegram-Langform als Teile. Passt der Text ins `budget`
+    oder ist er kein Radar-Buendel, genau ein Teil = `render_telegram`; sonst
+    das Buendel mit ganzen Orten auf mehrere Teile „Teil i/m“ verteilt."""
+    text = render_telegram(msg, lang=lang)
+    buendel = msg.source == COMPARE_RADAR_SOURCE and len(msg.events) > 1
+    if len(text) <= budget or not buendel:
+        return [text]
+    return _tg_buendel_teile(msg, lang, budget)
 
 
 def _sms_token(

@@ -378,10 +378,16 @@ def test_ac8_teil_2_scheitert_hinweis_unvollstaendig(versand):
     from output.renderers.narrow import render_telegram_incomplete_hint
 
     versand["fake"].ablehnen = lambda nr: nr == 2
-    result = _senden(versand, 60)
+    result = _senden(versand, 100)
     sent = versand["fake"].sent
     assert len(sent) >= 4, (
         f"erwartet: mindestens 3 Teile + Hinweis, gesendet {len(sent)} Anfrage(n)")
+    # Teil 2 ist ein MITTLERER Teil: der letzte Teil muss trotzdem gesendet sein.
+    m = len(sent) - 1
+    assert sent[-2]["text"].startswith("<b>Regen-Alarm: 100 Orte"), sent[-2]["text"][:80]
+    assert sent[-2]["text"].split("\n")[0] == \
+        f"<b>{esc(KOPF_TEIL['de'].format(n=100, i=m, m=m))}</b>", (
+            "nach dem gescheiterten Teil 2 muss der letzte Teil „Teil m/m“ gesendet werden")
     assert sent[-1]["text"] == render_telegram_incomplete_hint(1, lang="de"), (
         "nach einer Teilzustellung muss der Hinweis „unvollständig“ als letzte Nachricht gehen")
     assert result.telegram_fully_sent is False
@@ -479,3 +485,42 @@ def test_ac10_telegram_langform_anderer_alarme_unveraendert(fall, lang):
     """[Regressionsschutz, heute gruen] Einzel-Radar, Nachtrag, Aenderungs-Alarm
     (inkl. Kappungsfall) und einteiliges Buendel im Telegram byte-gleich."""
     assert telegram(fall, lang) == referenz_3794()["telegram"][f"{fall}.{lang}"]
+
+
+@pytest.mark.parametrize("lang", SPRACHEN)
+@pytest.mark.parametrize("fall", ["regen_einzel", "nachtrag", "abweichung_wind",
+                                  "abweichung_mehrfach", "maximal"])
+def test_ac10_nicht_buendel_ueber_budget_bleibt_ein_teil(fall, lang):
+    """Befund F001: nur das Radar-BUENDEL wird geteilt. Einzel-Radar und
+    Aenderungs-Alarm bleiben auch UEBER dem Budget genau ein Teil, byte-gleich
+    zu ``render_telegram``, ohne „Teil i/m“-Kopf."""
+    from output.renderers.alert.render import render_telegram, render_telegram_parts
+    from tests.tdd._3713_alarm_fixture import nachricht
+
+    msg = nachricht(fall, lang)
+    text = render_telegram(msg, lang=lang)
+    budget = len(text) // 2
+    assert len(text) > budget
+    teile = render_telegram_parts(msg, lang=lang, budget=budget)
+    assert teile == [text], f"{fall}: Nicht-Buendel darf nie geteilt werden, {len(teile)} Teile"
+    assert f" · {TEIL_WORT[lang]} " not in teile[0].split("\n")[0]
+
+
+@pytest.mark.parametrize("lang", SPRACHEN)
+def test_ac10_aenderungs_alarm_ueber_budget_plan_eine_blase(lang):
+    """Befund F001, Versandplan: ein Aenderungs-Alarm, dessen Text das echte
+    ``_TELEGRAM_BUDGET`` ueberschreitet (24 Ereignisse), bleibt EINE Blase ohne
+    fan_out -- die Teilung gilt nur dem Radar-Buendel."""
+    from output.renderers.alert.render import render_telegram
+    from services.alert_channel_texts import plan_telegram, render_channel_texts
+    from tests.tdd._3713_alarm_fixture import MAXIMAL_METRIKEN, _msg, maximal_events
+
+    msg = _msg(events=maximal_events(6, MAXIMAL_METRIKEN * 2))
+    text = render_telegram(msg, lang=lang)
+    assert len(text) > _budget(), "Fall muss ueber dem Budget liegen"
+    texts = render_channel_texts(msg, lang=lang, prefix=TEST_PREFIX)
+    assert tuple(texts.telegram_parts) == (TEST_PREFIX + text,)
+    plan = plan_telegram(msg, texts, style="rich", tz=af.TZ, lang=lang, prefix=TEST_PREFIX)
+    assert plan.fan_out is False and len(plan.bubbles) == 1
+    assert plan.bubbles[0].parse_mode == "HTML"
+    assert plan.bubbles[0].render() == TEST_PREFIX + text

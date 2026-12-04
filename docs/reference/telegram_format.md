@@ -1,7 +1,7 @@
 ---
 entity_id: telegram_format
 type: reference
-version: "1.25"
+version: "1.26"
 status: active
 created: 2026-10-21
 updated: 2026-12-04
@@ -23,7 +23,7 @@ Kurzform: `docs/reference/sms_format.md`.
 |---|---|
 | API | Telegram Bot API `sendMessage` / `editMessageText` / `answerCallbackQuery` / `setMyCommands` |
 | Empfänger | `telegram_chat_id` aus `user.json` (einziger Schreiber `POST /api/internal/telegram-connect`, #2141) |
-| Längenlimit | **4096 Zeichen je Nachricht** (`MAX_MESSAGE_LENGTH`). Länger → gekürzt; bei HTML tag-sicher (`_truncate_html` schließt offene Tags), sonst hart. Kein Aufteilen auf mehrere Nachrichten |
+| Längenlimit | **4096 Zeichen je Nachricht** (`MAX_MESSAGE_LENGTH`). Länger → gekürzt; bei HTML tag-sicher (`_truncate_html` schließt offene Tags), sonst hart (letzte Sicherung). Kein generisches Aufteilen im Sender; einzig das Radar-Bündel eines Ortsvergleichs teilt der Renderer selbst auf mehrere Nachrichten auf (#3794, §Radar-Bündel) |
 | Formatierung | `parse_mode="HTML"` für formatierte Nachrichten (`<b>`, `<pre>`); Nutzdaten laufen durch dieselbe `_esc()`-Maskierung wie E-Mail-HTML (ADR-0012). Default bleibt `parse_mode=None` |
 | HTML-Fehler | Antwortet Telegram mit HTTP 400 auf eine HTML-Nachricht, wird **einmal ohne `parse_mode`** nachgesendet (Tags gestrippt, Entities unescaped) |
 | Drossel | Sende-Slot je Chat (`telegram_rate_limit_max_per_window`); Wartezeit hart gedeckelt auf 30 s (`SEND_SLOT_MAX_WAIT_SECONDS`); 429 → `retry_after` (Fallback 1 s) |
@@ -83,7 +83,7 @@ Der Stil wird je Trip/Vergleich über `report_config.telegram_style` gewählt: `
 - **Radar:** Zeile 1 `🌧️ <b>Regen</b> in 25 Min` bzw. `⚡ <b>Gewitter</b> …` (kein Vorher-Wert), Zeile 2 `{Ort/km} · {Beginn} · {Ende}`; läuft der Regen bereits, steht „läuft bereits“ nur in Zeile 1. Bezugszeile eines Nachtrags („Ergänzung zur amtlichen Warnung“) bzw. Verschärfungszeile bleibt sichtbar direkt unter dem Kopf. Radar trägt wie bisher keine Stand-Zeile.
 - **Aufklappbarer Block:** Änderung: Schwellen-Satz `Schwelle 20 km/h · Änderung über` (nur Einzel-Alarm; beim Nacht-Gewitter mit der Vorher-Stufe, `Schwelle 1 Stufe · leicht ↑ hoch · Änderung über`), bei Ampel der volle Farbsatz wie in der Mail, „Bis jetzt/Ab jetzt“ (Einzel-Alarm mit Restmenge), je Ereignis mit Stunden (Mehrfach-Alarm mit Namen davor) „Stunden (vorher → jetzt)“ und eine `<pre>`-Tabelle mit den Stundenzeilen und „betroffen …“. Radar: Reichweite, Unschärfe, Nass-Zonen, Ausdehnung, „Gewitter ungeprüft“ in einer Zeile, dann `Intensität: …` und `Quelle: …`; Bündel je Ort `{Ort}: {Details · Intensität}` und die Quelle genau einmal. Ein leerer Block entfällt.
 - **Länge (Änderungs-Alarm, `_render_telegram_aenderung`):** Der Renderer hält die Nachricht unter 4096 Zeichen abzüglich 200 Zeichen Reserve (amtlicher Block) und Test-Präfix (`_TELEGRAM_BUDGET`), damit `_truncate_html` nicht greift. Reicht das nicht, werden zuerst die Stundenzeilen des **letzten** Ereignisses gekappt (die stärksten bleiben), dann des vorletzten; je gekapptem Ereignis steht im Block „… +N weitere Stunden in der E-Mail“ (Katalog `alarm.telegram.stunden_gekuerzt`). Kopf, Ereigniszeilen, Schwellen-/Farbsatz und Stand-Zeile werden nie gekürzt; sind nach dem Kappen aller Stundenzeilen die Ereigniszeilen allein zu lang, greift die Kürzung von `_truncate_html` (tag-sicher).
-- **Bekannte Lücke (Folge-Issue #3794):** Der Radar-Bündel mehrerer Orte (`_render_telegram_onset_multi`) hat keine eigene Kappung. Ab etwa 29 Orten kann die Nachricht 4096 Zeichen überschreiten; dann kürzt `_truncate_html` das Listenende. Einzel-Radar und Änderungs-Alarm sind davon nicht betroffen.
+- **Länge (Radar-Bündel, #3794, geschlossen):** Passt das Bündel ins `_TELEGRAM_BUDGET`, bleibt es eine Nachricht, Zeichen für Zeichen wie vorher. Sonst verteilt `render_telegram_parts` ganze Orte (Zweizeiler und Detailzeile im aufklappbaren Block desselben Teils) in Reihenfolge auf mehrere Nachrichten ≤ Budget; Kopf je Teil `Regen-Alarm: N Orte · Teil i/m` / `Rain alert: N locations · part i/m` (Katalog `alarm.regen.buendel_teil`, N = alle Orte), Bezugs-/Verschärfungszeile und Quelle in jedem Teil, `[TEST] ` vor jedem Teil. Versand als eigene Blasen über den Mehrblasen-Weg (`fan_out`); scheitert ein Teil, geht der Hinweis „unvollständig“ hinaus. Die Alarm-Vorschau zeigt dieselben Teile. Kurzform, E-Mail, SMS, Premium-SMS unverändert.
 - E-Mail, SMS, Premium-SMS und Kurzform bleiben Zeichen für Zeichen unverändert. Spec: `docs/specs/modules/feat_3713_alarm_telegram_zeilen.md`.
 
 **Radar-Alarm im Ortsvergleich mit mehreren Orten (#1767, Layout seit #3713):** `rich` sendet **eine** Nachricht: Kopf `<b>Regen-Alarm: N Orte</b>` (Katalog `alarm.regen.buendel`), danach je Ort ein Zweizeiler (`🌧️ <b>Regen</b> in 5 Min`, eingerückt `Zermatt · ab 14:05`), sortiert nach Beginn; im aufklappbaren Block je Ort `Zermatt: leichter Regen` und einmal `Quelle: …`; kein Namens-Join im Kopf, kein `km 0–0`. `kurzform` sendet den SMS-Alarmtext `1:R@14:05 3:R@14:40` (`sms_format.md` §3.4i). Ein auslösender Ort unverändert.
@@ -173,6 +173,7 @@ das Menü ist botweit und bleibt deutsch (P7 #2669, Known Limitations); die Zeil
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.26 | 2026-12-04 | Radar-Bündel (#3794): zu lange Bündel gehen als mehrere Nachrichten „Teil i/m“ mit ganzen Orten hinaus statt still gekürzt; Bündel, die in eine Nachricht passen, unverändert. Kurzform, E-Mail, SMS, Premium-SMS unverändert. |
 | 1.25 | 2026-12-04 | Änderungs- und Radar-Alarm (#3713, Scheibe D von #3710): ein Ereignis je Zeile (Wertzeile mit Symbol und `alt → <b>neu</b>`, eingerückte Ort-/Zeitzeile), Schwellen, Farbsatz, Restmenge, Stunden (`<pre>`), Radar-Details, Intensität und Quelle in einem aufklappbaren Block, Stand kursiv; Kappungsregel für die 4096-Grenze (Änderungs-Alarm); Radar-Bündel ohne Kappung, Lücke bei >~29 Orten in #3794. Kopfzeilen, E-Mail, SMS, Premium-SMS und Kurzform unverändert. |
 | 1.24 | 2026-12-04 | Trip-Briefing (#3712, ADR-0136): Kopf, Hinweise, amtliche Warnung und Kurzübersicht in einer ersten Nachricht mit Achtung-Block, „Auf einen Blick“ (Symbol Label Wert) und aufklappbaren Datenhinweisen; Ausblick als `<pre>`-Tabelle. Segment- und Aktionen-Nachricht, Kurzform, SMS, Mail, Orte unverändert. |
 | 1.23 | 2026-12-04 | 3-Tages-Ausblick (#3762): Einzelwert-Zellen schreiben `°`, `°C` und `%` ohne Leerzeichen (`WDir: 250°`, `Dew: 8°C`, `Cloud: 70%`), wie die Orte-Übersicht derselben Nachricht; `km/h`, `mm`, `km` behalten ihr Leerzeichen. Eine Regel (`metric_format.mit_einheit`) für Trip- und Orte-Telegram sowie den Mail-Ausblick. |

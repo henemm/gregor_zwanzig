@@ -64,6 +64,7 @@
   "alarm.beginn.frueher": "{betrag} h früher",
   "alarm.beginn.spaeter": "{betrag} h später",
   "alarm.regen.buendel": "Regen-Alarm: {n} Orte",
+  "alarm.regen.buendel_teil": "Regen-Alarm: {n} Orte · Teil {i}/{m}",
   "alarm.regen.badge": "Radar-Nowcast",
   "alarm.regen.gewitter_hagel": "Gewitter/Hagel",
   "alarm.regen.laeuft": "läuft bereits",
