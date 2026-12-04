@@ -1,0 +1,110 @@
+{
+  "verified_commit": "7d573d29893b06c3fd45cdc4d82d2427f3931605",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/api/briefings/{id}/placements?kind=route",
+      "evidence": "Trip Profil wandern: grundauswahl quelle=profil, metrics gleich WEATHER_TEMPLATES['wandern'] (10, gleiche Folge). Reiter Wetter (Nutzer de und Nutzer en) zeigt dieselben 10 Metriken (Mengengleichheit; Reiter-Anzeigefolge Katalogfolge, uv_index vor sunshine), kein Fehlerzustand.",
+      "workflow": "fix-3718-reiter-ohne-anzeige"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/api/briefings/{id}/placements?kind=route",
+      "evidence": "display_config nur {placements}: grundauswahl quelle=profil, 10 Profil-Metriken.",
+      "workflow": "fix-3718-reiter-ohne-anzeige"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/api/briefings/{id}/placements?kind=route",
+      "evidence": "weather_config [temp_min_c, wind_max_kmh] ohne display_config: quelle=weather_config, metrics [temperature, wind]; Reiter zeigt genau diese (de und en).",
+      "workflow": "fix-3718-reiter-ohne-anzeige"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/api/briefings/{id}/placements?kind=route",
+      "evidence": "Gemessen mit display_config {metrics: [], placements:{rows}}: quelle=display_config (Register-Standard), nicht Profil. Einschraenkung: ein reines {} ist ueber die Go-Anlage auf Staging nicht herstellbar (die Anlage ergaenzt placements) und wurde live nicht gemessen; durch Kern-/Frontend-Tests belegt.",
+      "workflow": "fix-3718-reiter-ohne-anzeige"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/trips/{id}",
+      "evidence": "Trip vor/nach Oeffnen des Reiters Wetter textgleich (Nutzer de und en); einzige Nicht-GET-Aufrufe POST /api/ampel/aufloesung (lesend). GET placements aendert den Trip nicht.",
+      "workflow": "fix-3718-reiter-ohne-anzeige"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/trips/{id}",
+      "evidence": "Live per Playwright (Nutzer en, Profil wandern, display_config nur placements): Entfernen von humidity speichert display_config.metrics enabled = Profil-Grundauswahl minus humidity (9, genau). Hinzufuegen von temperature_day_low speichert Profil-Grundauswahl plus temperature_day_low (11). placements: outlook_reports und version unveraendert, alle uebrigen Zeilen unveraendert und in gleicher Folge; nicht byteweise gleich, weil der Reiter die Zeile der geaenderten Metrik mitentfernt bzw. als {metric_id} mitanlegt (nur diese eine Zeile).",
+      "workflow": "fix-3718-reiter-ohne-anzeige"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/trips/{id}",
+      "evidence": "Nur der live beobachtete Normalfall: kein Fehlerzustand, kein Register-Standard. Fehlerfall live nicht herstellbar, durch Frontend-Tests grundauswahl_nachladen_3718/grundauswahl_ohne_anzeige_3718 belegt.",
+      "workflow": "fix-3718-reiter-ohne-anzeige"
+    },
+    {
+      "ac": "AC-8",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/api/briefings/{id}/placements?kind=route",
+      "evidence": "Nutzer B: GET auf Trip von A -> 404 ohne Trip-Daten; A erhaelt 200 mit eigener grundauswahl.",
+      "workflow": "fix-3718-reiter-ohne-anzeige"
+    },
+    {
+      "ac": "Mail-Regression de",
+      "status": "PASS",
+      "url": "python3 .claude/tools/staging_mail_pruefen.py --typ trip",
+      "evidence": "Exit 0",
+      "workflow": "fix-3718-reiter-ohne-anzeige"
+    },
+    {
+      "ac": "Mail-Regression en",
+      "status": "PASS",
+      "url": "python3 .claude/tools/staging_mail_pruefen.py --typ trip --lang en",
+      "evidence": "Exit 0",
+      "workflow": "fix-3718-reiter-ohne-anzeige"
+    }
+  ],
+  "verified_at": "2026-12-04T10:21:59.638925+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Bug #3718 auf Staging 7d573d2: grundauswahl je Quelle korrekt, Reiter Wetter de/en gleich Lader-Grundauswahl, Oeffnen speichert nichts, Aendern speichert Grundauswahl plus/minus eine Metrik, Fremdzugriff 404, Mail-Regression de/en Exit 0",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "fix-3718-reiter-ohne-anzeige": {
+      "verdict": "VERIFIED: Bug #3718 auf Staging 7d573d2: grundauswahl je Quelle korrekt, Reiter Wetter de/en gleich Lader-Grundauswahl, Oeffnen speichert nichts, Aendern speichert Grundauswahl plus/minus eine Metrik, Fremdzugriff 404, Mail-Regression de/en Exit 0",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-04T10:21:59.638925+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
