@@ -130,7 +130,8 @@ Die folgenden Komponenten leben im Python-Core:
    - `render_telegram_bubbles()` – Telegram-Format (`src/output/renderers/narrow.py`,
      seit Issue #1001, ersetzt `render_narrow()` für `channel == "telegram"` vollständig):
      rendert eine Liste von `TelegramBubble`-Objekten statt eines Prosa-Textblocks —
-     Kopf-, Kurzübersicht-, je Segment-, Ziel-, optional Ausblick- und Aktionen-Bubble
+     Trip: erste Nachricht (Kopf, Achtung-Block, „Auf einen Blick“, Datenhinweise, seit
+     ADR-0136), je Segment-, Ziel-, optional Ausblick- und Aktionen-Bubble
      (mit Inline-Keyboard). Segment-/Ziel-/Ausblick-Bubbles enthalten echte
      spaltenausgerichtete Monospace-Tabellen (`_narrow_table()`, `<pre>` +
      `parse_mode="HTML"`) statt der früheren `_tg_segment_line()`-Prosa-Zeile. Versand
