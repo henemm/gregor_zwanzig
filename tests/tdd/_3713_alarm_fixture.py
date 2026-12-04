@@ -15,6 +15,11 @@ sowie die alte Telegram-Langform (nur als Inhalts-Orakel fuer AC-3, "nichts
 faellt weg"). Erzeugt mit dem Code vor dem Umbau:
 
     uv run python -m tests.tdd._3713_alarm_fixture
+
+#3794 haelt den Stand vor der Aufteilung des Radar-Buendels fest
+(``tests/fixtures/alarm_3794_mehrteilig/vorher.json``):
+
+    uv run python -m tests.tdd._3713_alarm_fixture 3794
 """
 from __future__ import annotations
 
@@ -182,17 +187,28 @@ def buendel_orte(n: int):
     return tuple(f"Ort {i:02d} Hütte am Bergsee" for i in range(1, n + 1))
 
 
-def _buendel_viele(lang):
+def buendel_viele(lang, n: int = 20, **extra):
+    """Radar-Buendel mit ``n`` Orten (#3794: fuer 60 und 200 Orte parametrisiert).
+    Fuer ``n <= 50`` und ohne ``extra`` byte-gleich zum Bestandsfall (20 Orte);
+    ``extra`` setzt weitere ``AlertMessage``-Felder (z. B. ``addendum_reference``)."""
     from output.renderers.alert.project import COMPARE_RADAR_SOURCE
+
+    def _uhr(minuten: int) -> str:
+        return f"{6 + minuten // 60:02d}:{minuten % 60:02d}"
 
     evs = tuple(
         af._onset(location_label=name, segment_id=None, source_label="INCA",
                   intensity_label="Starker Regen", event_end_time="08:40",
-                  onset_minutes=10 + i, onset_time=f"06:{10 + i:02d}")
-        for i, name in enumerate(buendel_orte(20))
+                  onset_minutes=10 + i, onset_time=_uhr(10 + i))
+        for i, name in enumerate(buendel_orte(n))
     )
     return _msg(trip_short="Vergleich viele Orte", events=evs, source=COMPARE_RADAR_SOURCE,
-                cooldown_display=af._cooldown_vergleich(90, None if lang == "de" else lang))
+                cooldown_display=af._cooldown_vergleich(90, None if lang == "de" else lang),
+                **extra)
+
+
+def _buendel_viele(lang):
+    return buendel_viele(lang, 20)
 
 
 ZUSATZ = {
@@ -226,12 +242,17 @@ def kanaele(fall: str, lang: str) -> dict[str, str]:
     Bausteine: Renderer direkt und ``render_channel_texts``/``plan_telegram``
     (mit und ohne Test-Praefix). Premium-SMS und Telegram-Kurzform senden im
     Versand denselben ``sms_body`` (``notification_service``)."""
+    return kanaele_msg(nachricht(fall, lang), lang)
+
+
+def kanaele_msg(msg, lang: str) -> dict[str, str]:
+    """Wie ``kanaele``, aber fuer eine fertige Nachricht (#3794: Buendel mit
+    60/200 Orten, die nicht in ``ALLE_FAELLE`` stehen)."""
     from output.renderers.alert.render import (
         render_email, render_sms, render_subject,
     )
     from services.alert_channel_texts import plan_telegram, render_channel_texts
 
-    msg = nachricht(fall, lang)
     out = {"betreff": render_subject(msg, lang=lang), "sms": render_sms(msg)}
     html_, plain = render_email(msg, lang=lang)
     for name, prefix in (("versand", ""), ("versand_test", TEST_PREFIX)):
@@ -354,8 +375,43 @@ def inhalts_tokens(text: str) -> set[str]:
     return {t.rstrip(",") for t in roh if t.rstrip(",")}
 
 
+# ---------------------------------------------------------------------------
+# #3794: Vorher-Stand vor der Aufteilung des Radar-Buendels
+# ---------------------------------------------------------------------------
+
+REFERENZ_3794 = (Path(__file__).resolve().parents[1] / "fixtures" / "alarm_3794_mehrteilig"
+                 / "vorher.json")
+#: Telegram-Langform, die #3794 NICHT veraendern darf (einteiliges Buendel,
+#: Einzel-Radar, Aenderungs-Alarm einschliesslich Kappungsfall).
+FAELLE_3794_TELEGRAM = ("regen_buendel", "buendel_viele", "regen_einzel", "regen_spaet",
+                        "nachtrag", "abweichung_wind", "abweichung_mehrfach", "maximal")
+#: Ortszahlen, deren uebrige Kanaele (E-Mail, SMS, Premium-SMS, Kurzform) gleich bleiben.
+ORTSZAHLEN_3794 = (60, 200)
+
+
+def referenz_3794_erzeugen() -> dict:
+    daten = {"_hinweis": (
+        "Stand VOR #3794 (Telegram-Radar-Buendel mehrteilig). Muss byte-gleich "
+        "bleiben (AC-1, AC-10). Nie neu erzeugen, um einen roten Test gruen zu machen."),
+        "telegram": {}, "kanaele": {}}
+    for lang in SPRACHEN:
+        for fall in FAELLE_3794_TELEGRAM:
+            daten["telegram"][f"{fall}.{lang}"] = telegram(fall, lang)
+        for n in ORTSZAHLEN_3794:
+            daten["kanaele"][f"buendel_{n}.{lang}"] = kanaele_msg(buendel_viele(lang, n), lang)
+    return daten
+
+
+def referenz_3794() -> dict:
+    return json.loads(REFERENZ_3794.read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
-    REFERENZ.parent.mkdir(parents=True, exist_ok=True)
-    REFERENZ.write_text(json.dumps(referenz_erzeugen(), ensure_ascii=False, indent=1,
-                                   sort_keys=True) + "\n", encoding="utf-8")
-    print(REFERENZ)
+    import sys
+
+    ziel, daten = ((REFERENZ_3794, referenz_3794_erzeugen()) if sys.argv[1:] == ["3794"]
+                   else (REFERENZ, referenz_erzeugen()))
+    ziel.parent.mkdir(parents=True, exist_ok=True)
+    ziel.write_text(json.dumps(daten, ensure_ascii=False, indent=1,
+                               sort_keys=True) + "\n", encoding="utf-8")
+    print(ziel)
