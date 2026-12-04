@@ -400,6 +400,9 @@ def _tg_day_footer(
     if ("freezing_level" in enabled and rep_freeze is not None
             and not faerbt_an("telegram_stunde", "freezing_level")):
         parts.append(t("telegram.fuss.nullgradgrenze", lang, hoehe=rep_freeze))
+    # S7b2f1: Tageswerte je Metrik als Rueckfall ohne Stundenwerte (nur
+    # Nullgradgrenze hat ein Tagesaggregat; Schneefallgrenze faellt nicht zurueck).
+    tageswerte = {"freezing_level": rep_freeze}
     for mid in AMPEL_RELATIV:
         if mid in enabled and faerbt_an("telegram_stunde", mid):
             punkte = build_day_window_points(
@@ -407,7 +410,7 @@ def _tg_day_footer(
                 start_hour=day_window_start_hour, end_hour=day_window_end_hour)
             teil = _tg_bezug_teil(
                 mid, punkte, ampel=ampel, lang=lang,
-                rueckfall=rep_freeze if mid == "freezing_level" else None)
+                rueckfall=tageswerte.get(mid))
             if teil is not None:
                 parts.append(t(f"telegram.fuss.{mid}_bezug", lang, bezug=teil))
 
