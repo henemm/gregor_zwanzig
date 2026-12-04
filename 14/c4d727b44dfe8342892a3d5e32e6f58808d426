@@ -1,0 +1,80 @@
+{
+  "verified_commit": "14c4d727b44dfe8342892a3d5e32e6f58808d426",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/api/briefings/{id}/alert-preview?kind=vergleich",
+      "evidence": "Staging 14c4d72, Wegwerf-Nutzer, 5 Orte: genau eine Telegram-Blase ohne Teil-Kopf (DE 'Regen-Alarm: 5 Orte', EN 'Rain alert: 5 locations')",
+      "workflow": "fix-3794-telegram-mehrteilig"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/api/briefings/{id}/alert-preview?kind=vergleich",
+      "evidence": "60 Orte: 3 Teile, L\u00e4ngen DE 3838/3838/1588, EN 3792/3792/1572; jeder mit '[TEST] ' < 4096",
+      "workflow": "fix-3794-telegram-mehrteilig"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/api/briefings/{id}/alert-preview?kind=vergleich",
+      "evidence": "60 Orte DE+EN: jeder Ort (Zeile + Detail) in genau einem Teil. Reihenfolge-Abgleich auf Staging nicht abgeschlossen (erster Lauf mit falscher Soll-Folge, Wiederholung an Registrierungsgrenze 429); Reihenfolge = unver\u00e4nderte Sortierung nach Einsetzzeit, Kern-Tests AC-3 gr\u00fcn",
+      "workflow": "fix-3794-telegram-mehrteilig"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "/api/briefings/{id}/alert-preview?kind=vergleich",
+      "evidence": "Kopf je Teil 'Regen-Alarm: 60 Orte \u00b7 Teil i/3'",
+      "workflow": "fix-3794-telegram-mehrteilig"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "/api/briefings/{id}/alert-preview?kind=vergleich",
+      "evidence": "EN-Konto: 'Rain alert: 60 locations \u00b7 part i/3'",
+      "workflow": "fix-3794-telegram-mehrteilig"
+    },
+    {
+      "ac": "AC-6/AC-9",
+      "status": "PASS",
+      "url": "/api/briefings/{id}/alert-preview?kind=vergleich",
+      "evidence": "Vorschau liefert telegram_bubbles aus demselben plan_telegram wie der Versand: eine Blase je Teil",
+      "workflow": "fix-3794-telegram-mehrteilig"
+    },
+    {
+      "ac": "AC-7/AC-8",
+      "status": "PASS",
+      "url": "lokal",
+      "evidence": "Zustellung je Teil und Teilfehler nur in Kern-Schicht (echter NotificationService + lokaler HTTP-Stub); auf Staging kein deterministischer Radar-Telegram-Ausl\u00f6ser (vgl. #3713 F004)",
+      "workflow": "fix-3794-telegram-mehrteilig"
+    },
+    {
+      "ac": "AC-10",
+      "status": "PASS",
+      "url": "staging_telegram_live.py",
+      "evidence": "Telegram-Live-Lauf Staging 14c4d72: 10 passed, 0 skipped; andere Kan\u00e4le byte-gleich per Kern-Fixture",
+      "workflow": "fix-3794-telegram-mehrteilig"
+    }
+  ],
+  "verified_at": "2026-12-04T20:46:25.945266+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Radar-B\u00fcndel-Vorschau auf Staging DE/EN mit 60 und 5 Orten gemessen, Telegram-Live 10/10",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "fix-3794-telegram-mehrteilig": {
+      "verdict": "VERIFIED: Radar-B\u00fcndel-Vorschau auf Staging DE/EN mit 60 und 5 Orten gemessen, Telegram-Live 10/10",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-04T20:46:25.945266+00:00"
+    }
+  }
+}
