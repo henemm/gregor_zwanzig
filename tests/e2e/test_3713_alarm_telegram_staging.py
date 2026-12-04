@@ -111,11 +111,27 @@ def test_ac14_aenderungs_alarm_kommt_im_neuen_layout_an(lang):
 
 
 def test_ac14_radar_alarm_kommt_im_neuen_layout_an():
-    """Radar-Teil von AC-14. Auf Staging gibt es heute keinen Ausloeser, der einen
-    Radar-Alarm ueber Telegram zustellt: der Test-Alarm (#3441) kennt nur den
-    Aenderungs-Alarm, ``POST /api/debug/trigger-radar-alert`` sendet nur eine Mail.
-    Der Radar-Zweig ist in der Kern-Schicht abgedeckt
-    (``tests/tdd/test_3713_alarm_telegram_radar.py``); fuer den Live-Beleg braucht es
-    einen Staging-Ausloeser mit Telegram (Folgearbeit, im Issue vermerkt)."""
-    pytest.skip("kein Staging-Ausloeser fuer Radar-Telegram vorhanden "
-                "(Debug-Route sendet nur Mail) -- siehe Docstring")
+    """Radar-Teil von AC-14 -- bewusst uebersprungen (Adversary-Befund F004).
+
+    Gepruefte Wege auf Staging (Stand 04.12.2026), keiner stellt einen
+    Radar-/Onset-Alarm deterministisch als Telegram an das Pruefkonto zu:
+
+    * ``POST /api/briefings/{id}/test-alert?kind=route|vergleich`` (#3441,
+      ``alert_test_service``): baut nur einen Aenderungs-Alarm.
+    * ``POST /api/debug/trigger-radar-alert`` (``api/routers/debug.py``): baut
+      eine Onset-Nachricht, sendet aber nur die Mail
+      (``send_radar_alert_email`` an das Test-Postfach).
+    * ``POST /api/scheduler/radar-alert-checks`` bzw.
+      ``compare-radar-alert-checks``: echte Radar-Abfrage -- loest nur bei
+      tatsaechlich einsetzendem Regen aus, also nicht reproduzierbar.
+    * ``/api/trips/{id}/alert-preview`` und ``/api/briefings/{id}/alert-preview``:
+      liefern den Telegram-Text, versenden ihn aber nicht (kein Nachweis, dass
+      Telegram das HTML annimmt).
+
+    Der Radar-Zweig ist in der Kern-Schicht vollstaendig abgedeckt
+    (``tests/tdd/test_3713_alarm_telegram_radar.py``). Fuer den Live-Beleg fehlt
+    ein Staging-Ausloeser mit Telegram; ein neuer Endpoint gehoert nicht in
+    diese Scheibe (Folge-Issue, in der Spec vermerkt)."""
+    pytest.skip("kein deterministischer Staging-Ausloeser fuer Radar-Telegram: "
+                "Test-Alarm nur Aenderung, Debug-Route nur Mail, Scheduler nur bei "
+                "echtem Regen, Vorschau ohne Versand -- siehe Docstring (F004)")

@@ -432,11 +432,15 @@ def test_ac5_radar_ein_ort_haelt_die_invariante_1041():
 # AC-6 — Radar, 2 Orte bleibt wie seit #1767
 # ---------------------------------------------------------------------------
 
+# Issue #3713: je Ort ein Zweizeiler (Wetterwort + Wann, eingerueckt Ort ·
+# Beginn), Intensitaet je Ort im aufklappbaren Block -- dieselben Angaben.
 @pytest.mark.parametrize("lang,betreff,kopf,zeile", [
     ("de", "[Ort Eins, Ort Zwei] Regen-Alarm: 2 Orte", "<b>Regen-Alarm: 2 Orte</b>",
-     rf"Ort Eins · Regen in 30 Min: ab {_UHR} · leichter Regen"),
+     (r"🌧️ <b>Regen</b> in 30 Min", rf"\xa0{{4}}Ort Eins · ab {_UHR}",
+      r"(<blockquote expandable>)?Ort Eins: leichter Regen")),
     ("en", "[Ort Eins, Ort Zwei] Rain alert: 2 locations", "<b>Rain alert: 2 locations</b>",
-     rf"Ort Eins · Rain in 30 min: from {_UHR} · light rain"),
+     (r"🌧️ <b>Rain</b> in 30 min", rf"\xa0{{4}}Ort Eins · from {_UHR}",
+      r"(<blockquote expandable>)?Ort Eins: light rain")),
 ])
 def test_ac6_radar_zwei_orte_bleibt_wie_seit_1767(lang, betreff, kopf, zeile):
     """AC-6 (Invariante, heute gruen): der Mehrort-Radar behaelt seinen Kopf
@@ -445,7 +449,8 @@ def test_ac6_radar_zwei_orte_bleibt_wie_seit_1767(lang, betreff, kopf, zeile):
 
     assert k["Betreff"] == betreff
     assert _kopf(k["Telegram"]) == kopf
-    assert any(re.fullmatch(zeile, z) for z in k["Telegram"].splitlines()), k["Telegram"]
+    for muster in zeile:
+        assert any(re.fullmatch(muster, z) for z in k["Telegram"].splitlines()), (muster, k["Telegram"])
     assert re.fullmatch(rf"1:R@{_SMS_UHR} 2:R@{_SMS_UHR}", k["SMS/Premium-SMS/Telegram-Kurzform"])
     assert re.fullmatch(rf"Ort Eins:R@{_SMS_UHR} Ort Zwei:R@{_SMS_UHR}",
                         k["SMS ohne Ortsnummern (Vorschau/Validator)"])
@@ -622,7 +627,7 @@ TRIP_REFERENZ = {
     },
     ('trip_radar', 'de'): {
         'subject': '[KHW 403] Segment 3 · Gewitter in 8 Min',
-        'telegram': '<b>KHW 403 · Segment 3 · Gewitter in 8 Min</b>\n14:08 · kraeftiger Regen · Radar (GeoSphere INCA)',
+        'telegram': '<b>KHW 403 · Segment 3 · Gewitter in 8 Min</b>\n\n⚡ <b>Gewitter</b> in 8 Min\n\xa0\xa0\xa0\xa0Segment 3 · 14:08\n<blockquote expandable>Intensität: kraeftiger Regen\nQuelle: Radar (GeoSphere INCA)</blockquote>',
         'email_plain': 'Gewitter in 8 Min\n\nRadar-Nowcast\n\nWo & wann: Segment 3 · ab 14:08\nIntensität: kraeftiger Regen\nQuelle: Radar (GeoSphere INCA)\nBriefing: nicht angekuendigt\n\nStand: heute 10:00\nCooldown: Du erhältst diese Warnung höchstens einmal in 60 Min. Bei Meldungen aus anderen Quellen (amtliche Warnung/Radar) greift dieser Cooldown nicht.\n\nRegen-/Gewitter-Alarm · Radar (GeoSphere INCA)',
         'sms': 'Seg 3: TH@14:08',
     },
@@ -646,7 +651,7 @@ TRIP_REFERENZ = {
     },
     ('trip_radar', 'en'): {
         'subject': '[KHW 403] Segment 3 · Thunderstorm in 8 min',
-        'telegram': '<b>KHW 403 · Segment 3 · Thunderstorm in 8 min</b>\n14:08 · kraeftiger Regen · Radar (GeoSphere INCA)',
+        'telegram': '<b>KHW 403 · Segment 3 · Thunderstorm in 8 min</b>\n\n⚡ <b>Thunderstorm</b> in 8 min\n\xa0\xa0\xa0\xa0Segment 3 · 14:08\n<blockquote expandable>Intensity: kraeftiger Regen\nSource: Radar (GeoSphere INCA)</blockquote>',
         'email_plain': 'Thunderstorm in 8 min\n\nRadar nowcast\n\nWhere & when: Segment 3 · from 14:08\nIntensity: kraeftiger Regen\nSource: Radar (GeoSphere INCA)\nBriefing: nicht angekuendigt\n\nAs of today 10:00\nCooldown: you receive this alert at most once in 60 Min. Alerts from other sources (official warning/radar) are not affected by this cooldown.\n\nRain/thunderstorm alert (radar) · Radar (GeoSphere INCA)',
         'sms': 'Seg 3: TH@14:08',
     },

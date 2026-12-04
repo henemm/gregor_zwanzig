@@ -194,3 +194,27 @@ def test_ac11_buendel_sonderzeichen_maskiert_in_zeile_2_und_block(lang):
             zip(paare, (SONDER, SONDER_2))] == [True, True], f"Ortsnamen maskiert erwartet:\n{text}"
     kb = block(text)
     assert esc(SONDER) in kb and esc(SONDER_2) in kb, f"Ortsnamen maskiert im Block erwartet: {kb!r}"
+
+
+# ═══ F002: Bezugszeile des Nachtrags maskiert (Einzel und Bündel) ═════════════
+
+BEZUG_SONDER = "Ergänzung zur Warnung <b>Sturm & Hagel</b> von 05:40"
+
+
+@pytest.mark.parametrize("lang", SPRACHEN)
+@pytest.mark.parametrize("fall", ["nachtrag", "regen_buendel"])
+def test_ac11_nachtrag_bezugszeile_maskiert(fall, lang):
+    """`addendum_reference` ist Klartext (trip_alert.py) und steht sichtbar
+    direkt unter dem Kopf -- `<`, `>`, `&` maskiert, sonst lehnt Telegram das
+    HTML ab und der Versand fällt auf Klartext zurück."""
+    from dataclasses import replace
+
+    from output.renderers.alert.render import render_telegram
+    from tests.tdd._3713_alarm_fixture import nachricht
+
+    msg = replace(nachricht(fall, lang), addendum_reference=BEZUG_SONDER)
+    text = render_telegram(msg, lang=lang)
+    assert html_fehler(text) == [], f"ungültiges Telegram-HTML: {html_fehler(text)}\n{text}"
+    assert sichtbare_zeilen(text)[1] == esc(BEZUG_SONDER), (
+        f"Bezugszeile maskiert direkt unter dem Kopf erwartet:\n{text}")
+    assert klartext(sichtbare_zeilen(text)[1]) == BEZUG_SONDER, "ausgeschrieben, nichts verschluckt"

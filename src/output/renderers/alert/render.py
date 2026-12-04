@@ -617,10 +617,17 @@ def _intensity(e: OnsetEvent, lang: Lang = "de") -> str:
 def _onset_suffixes(e: OnsetEvent, lang: Lang = "de") -> str:
     """Die additiven Langform-Angaben hinter Beginn bzw. Zeitpunkt -- in
     Betreff, E-Mail und Telegram dieselbe Kette (#2051, #2050 S4b-2)."""
+    return f"{_onset_end_suffix(e, lang)}{_onset_detail_suffixes(e, lang)}"
+
+
+def _onset_detail_suffixes(e: OnsetEvent, lang: Lang = "de") -> str:
+    """Die Kette OHNE das Ende: Reichweite, Unschaerfe, Nass-Zonen, Ausdehnung,
+    ungepruefte Gewitter -- die Telegram-Langform legt sie in den
+    aufklappbaren Block (Issue #3713), das Ende bleibt sichtbar."""
     return (
-        f"{_onset_end_suffix(e, lang)}{_onset_reach_suffix(e, lang)}"
-        f"{_onset_sharpness_suffix(e, lang)}{_onset_extent_suffix(e, lang)}"
-        f"{_onset_gap_suffix(e, lang)}{_onset_convective_suffix(e, lang)}"
+        f"{_onset_reach_suffix(e, lang)}{_onset_sharpness_suffix(e, lang)}"
+        f"{_onset_extent_suffix(e, lang)}{_onset_gap_suffix(e, lang)}"
+        f"{_onset_convective_suffix(e, lang)}"
     )
 
 
@@ -1009,46 +1016,67 @@ def _render_email_onset(msg: AlertMessage, lang: Lang = "de") -> tuple[str, str]
     return _onset_mail(msg, h1, data_rows, footer, lang)
 
 
+def _tg_bezug(msg: AlertMessage, lang: Lang) -> list[str]:
+    """Issue #2018 (AC-B3) / #2848: Bezugs- bzw. Verschaerfungszeile, sichtbar
+    direkt unter dem Kopf (ordnet die Nachricht ein, Issue #3713 Nr. 8)."""
+    if msg.addendum_reference:
+        return [tb.esc(msg.addendum_reference)]
+    if msg.verschaerfung is not None:
+        return [tb.esc(_verschaerfung_text(msg, lang))]
+    return []
+
+
+def _tg_onset_zeilen(e: OnsetEvent, ort: str, wort: str, lang: Lang, *, ab: bool) -> list[str]:
+    """Radar-Ereignis als Zweizeiler (Issue #3713): Zeile 1 Symbol, fettes
+    Wetterwort, Wann; Zeile 2 eingerueckt Ort · Beginn · Ende. Im Laufend-Fall
+    steht „laeuft bereits" nur in Zeile 1 (keine Wiederholung)."""
+    sym = tb.symbol("thunder" if e.is_convective else "precipitation")
+    z1 = f"{f'{sym} ' if sym else ''}<b>{tb.esc(wort)}</b> {tb.esc(_onset_wann_kopf(e, lang))}"
+    beginn = "" if getattr(e, "already_running", False) else (
+        " · " + _onset_wann_zeile(e, ab=ab, lang=lang))
+    return [z1, tb.EINZUG + tb.esc(f"{ort}{beginn}{_onset_end_suffix(e, lang)}")]
+
+
+def _tg_onset_details(e: OnsetEvent, lang: Lang) -> str:
+    """Block-Teil eines Radar-Ereignisses: Reichweite · Unschaerfe · Nass ·
+    Ausdehnung · Gewitter ungeprueft (Klartext, ohne fuehrende Fuge)."""
+    return _onset_detail_suffixes(e, lang).removeprefix(" · ")
+
+
 def _render_telegram_onset_multi(msg: AlertMessage, lang: Lang = "de") -> str:
-    """Issue #1767: EINE Nachricht, Kopf `alarm.regen.buendel`, je Ort eine
-    Zeile (dieselben Zeilen wie die Buendel-Mail), Quelle einmal am Ende --
-    kein Namens-Join im Kopf, kein `km 0–0`."""
-    lines = [f"<b>{_esc(t('alarm.regen.buendel', lang, n=len(msg.events)))}</b>"]
-    if msg.addendum_reference:  # Issue #2018 (AC-B3), wie im Einzelzweig
-        lines.append(msg.addendum_reference)
-    elif msg.verschaerfung is not None:  # Issue #2848
-        lines.append(_esc(_verschaerfung_text(msg, lang)))
-    lines += [_esc(f"{k}: {v}") for k, v in _onset_multi_rows(msg, lang)]
-    lines.append(_esc(t("alarm.mail.quelle", lang, quelle=_distinct_source_labels(msg))))
-    return "\n".join(lines)
+    """Issue #1767: EINE Nachricht, Kopf `alarm.regen.buendel`, je Ort ein
+    Zweizeiler (Issue #3713), Ortsname vorn in Zeile 2; Details und
+    Intensitaet je Ort sowie die Quelle genau einmal im aufklappbaren Block."""
+    lines = [f"<b>{_esc(t('alarm.regen.buendel', lang, n=len(msg.events)))}</b>",
+             *_tg_bezug(msg, lang), ""]
+    block = []
+    for e in msg.events:
+        wort = t("alarm.regen.gewitter_hagel", lang) if e.is_convective else _onset_kind(e, lang)
+        lines += _tg_onset_zeilen(e, _location_of((e,), e.location_label, lang=lang), wort,
+                                  lang, ab=True)
+        teile = [x for x in (_tg_onset_details(e, lang), _intensity(e, lang)) if x]
+        block.append(tb.esc(f"{e.location_label}: {' · '.join(teile)}"))
+    block.append(tb.esc(t("alarm.mail.quelle", lang, quelle=_distinct_source_labels(msg))))
+    return "\n".join([*lines, tb.aufklappbar(block)])
 
 
 def _render_telegram_onset(msg: AlertMessage, lang: Lang = "de") -> str:
+    """Radar einzeln (Issue #3713): Kopf unveraendert, Bezugszeile sichtbar,
+    Ereignis-Zweizeiler, Details/Intensitaet/Quelle im aufklappbaren Block."""
     if msg.source == COMPARE_RADAR_SOURCE and len(msg.events) > 1:
         return _render_telegram_onset_multi(msg, lang)
     e = msg.events[0]
     label = _onset_kind(e, lang)
-    kopf = _kopf_ort(msg, _km_str_onset(e, msg.location_label, lang))  # Issue #2598
+    km = _km_str_onset(e, msg.location_label, lang)
+    kopf = _kopf_ort(msg, km)  # Issue #2598
     first = f"<b>{_esc(f'{msg.trip_short} · {kopf}{label} {_onset_wann_kopf(e, lang)}')}</b>"
-    # Issue #2051 S1: das Ende additiv HINTER der Beginn-Zeit, vor Intensitaet
-    # und Quelle -- ohne behauptbares Ende byte-identisch wie bisher (AC-19).
-    # Issue #2051 S2b: die Ausdehnung als LETZTES Suffix der Detailzeile, vor
-    # Intensitaet und Quelle -- ohne Zonen byte-identisch wie bisher (AC-2).
-    # Issue #2050 S4b-2: dieselben zwei Kennzeichnungen wie in E-Mail und
-    # Betreff -- Telegram ist kein nachrangiger Kanal (auf dem Pass ist es
-    # der gelesene).
-    second = (
-        f"{_onset_wann_zeile(e, lang=lang)}{_onset_suffixes(e, lang)} · "
-        f"{_intensity(e, lang)} · {e.source_label}"
-    )
-    # Issue #2018 (AC-B3): die Bezugszeile steht als EIGENE Zeile zwischen Kopf
-    # und Detailtext -- bei `None` bleibt der Text unveraendert.
-    if msg.addendum_reference:
-        return "\n".join([first, msg.addendum_reference, second])
-    # Issue #2848: Verschaerfungs-Hinweis an derselben Stelle (eigene Zeile).
-    if msg.verschaerfung is not None:
-        return "\n".join([first, _esc(_verschaerfung_text(msg, lang)), second])
-    return "\n".join([first, second])
+    block = tb.aufklappbar([
+        tb.esc(_tg_onset_details(e, lang)),
+        tb.esc(f"{t('alarm.mail.intensitaet', lang)}: {_intensity(e, lang)}"),
+        tb.esc(t("alarm.mail.quelle", lang, quelle=e.source_label)),
+    ])
+    return "\n".join([first, *_tg_bezug(msg, lang), "",
+                      *_tg_onset_zeilen(e, km, label, lang, ab=False), block])
 
 
 def _sms_onset_time(

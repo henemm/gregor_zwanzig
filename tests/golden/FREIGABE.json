@@ -64,10 +64,11 @@
    "beleg": "#1996"
   },
   "abweichungs_radar_alarm/nachtrag.de.txt": {
-   "sha256": "ff9465ace79cbd771b5edbf9ab98fe30571f9c0407008164438634fac5a20621",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "6e00c647c6700d0483a91c5e49f45452fb386ceb0933d6c54a4510b66802033d",
+   "art": "fachlich",
+   "datum": "2026-12-04",
+   "beleg": "#3713",
+   "notiz": "Telegram-Abschnitt neu: Radar ein Ereignis je Zeile, Details im aufklappbaren Block (Spec feat_3713 Vorher/Nachher, Spec-Freigabe)"
   },
   "abweichungs_radar_alarm/nachtrag.en.html": {
    "sha256": "6330fee479954b4a60e4f81b86d543420beb4b3006cb6ef551907b51c82861b7",
@@ -76,10 +77,11 @@
    "beleg": "#1996"
   },
   "abweichungs_radar_alarm/nachtrag.en.txt": {
-   "sha256": "20cd1d237db743431be11745de9a8edfeb8f7cf6d1dace2db7dcf9ed42085501",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "d99d73f19177d6644bc5795ddac7c364c0852b323caeac972050ce982888c786",
+   "art": "fachlich",
+   "datum": "2026-12-04",
+   "beleg": "#3713",
+   "notiz": "Telegram-Abschnitt neu: Radar ein Ereignis je Zeile, Details im aufklappbaren Block (Spec feat_3713 Vorher/Nachher, Spec-Freigabe)"
   },
   "abweichungs_radar_alarm/regen_buendel.de.html": {
    "sha256": "cf3bf0a1344b9b3971ca7ba74039a6f13a520587478bc5e603e3594a67ddee7b",
@@ -88,10 +90,11 @@
    "beleg": "#1996"
   },
   "abweichungs_radar_alarm/regen_buendel.de.txt": {
-   "sha256": "28571f259d565c5a5cce111f992d97a7682ce11543eb9ee972d8e34c3834252d",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "88923a757448d55fc56ac4b8161f26265357d8db1d4ba50840a7dd041c33e4d7",
+   "art": "fachlich",
+   "datum": "2026-12-04",
+   "beleg": "#3713",
+   "notiz": "Telegram-Abschnitt neu: Radar ein Ereignis je Zeile, Details im aufklappbaren Block (Spec feat_3713 Vorher/Nachher, Spec-Freigabe)"
   },
   "abweichungs_radar_alarm/regen_buendel.en.html": {
    "sha256": "5f981c97b1792d9dc21c7db93885f8e94472a4d66ab70348549a58698c43c758",
@@ -100,10 +103,11 @@
    "beleg": "#1996"
   },
   "abweichungs_radar_alarm/regen_buendel.en.txt": {
-   "sha256": "0d876fac8a3681426b34fefe957883b1bb974987f6d1fe1a1b1ce4d24d3a19c6",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "1406f0916a0f5cfdd497c140ffd94f12dff7c986c4a2f3ba1d9bcd5f674fd9f7",
+   "art": "fachlich",
+   "datum": "2026-12-04",
+   "beleg": "#3713",
+   "notiz": "Telegram-Abschnitt neu: Radar ein Ereignis je Zeile, Details im aufklappbaren Block (Spec feat_3713 Vorher/Nachher, Spec-Freigabe)"
   },
   "abweichungs_radar_alarm/regen_einzel.de.html": {
    "sha256": "3ac071bc3b007b433b20b9cf537ff06388dbbe97b8b5bd05062da81d573b518d",
@@ -112,10 +116,11 @@
    "beleg": "#1996"
   },
   "abweichungs_radar_alarm/regen_einzel.de.txt": {
-   "sha256": "aaf8bdb0dc2b932e977bf4dea0e3eaa1dd3ca53a806bb1614af26c7d15ccc5d7",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "a43f306af3bc868bcc90f3a8e31d7e270234d7a83520eeef61bd232f89d121f2",
+   "art": "fachlich",
+   "datum": "2026-12-04",
+   "beleg": "#3713",
+   "notiz": "Telegram-Abschnitt neu: Radar ein Ereignis je Zeile, Details im aufklappbaren Block (Spec feat_3713 Vorher/Nachher, Spec-Freigabe)"
   },
   "abweichungs_radar_alarm/regen_einzel.en.html": {
    "sha256": "2201b16d5da1715e414f637cb97703ad74c15cf1417e4f873a195fdca126d120",
@@ -124,10 +129,11 @@
    "beleg": "#1996"
   },
   "abweichungs_radar_alarm/regen_einzel.en.txt": {
-   "sha256": "525609e5b132812b964d2f76948a587da9d5eade700df75a3b9afe8d61fc7804",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "9a5fef3b2d090eb6ebff2828b945fa40ff76178c2ffcd8e4aeec17bcaace2d86",
+   "art": "fachlich",
+   "datum": "2026-12-04",
+   "beleg": "#3713",
+   "notiz": "Telegram-Abschnitt neu: Radar ein Ereignis je Zeile, Details im aufklappbaren Block (Spec feat_3713 Vorher/Nachher, Spec-Freigabe)"
   },
   "abweichungs_radar_alarm/regen_spaet.de.html": {
    "sha256": "488cc25c0574d07ac8a9668d17830f085f4b3a92c2f0318e803eae57a0616076",
@@ -136,10 +142,11 @@
    "beleg": "#1996"
   },
   "abweichungs_radar_alarm/regen_spaet.de.txt": {
-   "sha256": "b75691b3403d448d22622b6bcfb84c75ba50c134485c2cee864e3233f3ebde18",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "e3b9970ef07e3fc2a39892dfb73a659345776021a113cca7c04915d1cc4ba03e",
+   "art": "fachlich",
+   "datum": "2026-12-04",
+   "beleg": "#3713",
+   "notiz": "Telegram-Abschnitt neu: Radar ein Ereignis je Zeile, Details im aufklappbaren Block (Spec feat_3713 Vorher/Nachher, Spec-Freigabe)"
   },
   "abweichungs_radar_alarm/regen_spaet.en.html": {
    "sha256": "2145305885b47eaf0c1d0070234e5093deac9a1bd3c59cb2bd611af6f4e8dabe",
@@ -148,10 +155,11 @@
    "beleg": "#1996"
   },
   "abweichungs_radar_alarm/regen_spaet.en.txt": {
-   "sha256": "30df658c7bb78fb164b469b16d28542dcd81fd330c0ee782d1cc0fa94152a466",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "0208d2025ad1c3ddc24988bde6b9abc771982eb4b626880854f3aa65b5bfd37c",
+   "art": "fachlich",
+   "datum": "2026-12-04",
+   "beleg": "#3713",
+   "notiz": "Telegram-Abschnitt neu: Radar ein Ereignis je Zeile, Details im aufklappbaren Block (Spec feat_3713 Vorher/Nachher, Spec-Freigabe)"
   },
   "amtliche_warnungen/einzelne_warnung.de.html": {
    "sha256": "d6656fd924933f059753782dad280415481fbae43177f4bc4513a8a4028b64db",
@@ -1367,10 +1375,11 @@
    "beleg": "#1996"
   },
   "onset_2982/golden.json": {
-   "sha256": "6e9f27b85a323e9643ce6eb08e7732d789249cbdc028e86030a3bbcf880f157a",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "c9a3fa47d68e4f7730d5a372f72a9a4b6cff479e269fdd3b4390511c636857f5",
+   "art": "fachlich",
+   "datum": "2026-12-04",
+   "beleg": "#3713",
+   "notiz": "Telegram-Abschnitt neu: Radar ein Ereignis je Zeile, Details im aufklappbaren Block (Spec feat_3713 Vorher/Nachher, Spec-Freigabe)"
   },
   "scheduler_texte/texte.de.txt": {
    "sha256": "f6cd976aa7ddb0792e27344741bec66ba9422c28052c02915ce42a74e61c6afd",

@@ -3,7 +3,7 @@ entity_id: feat_3713_alarm_telegram_zeilen
 type: feature
 created: 2026-12-04
 updated: 2026-12-04
-status: draft
+status: approved
 version: "1.0"
 workflow: feat-3713-alarm-telegram-zeilen
 tags: [telegram, alarm, renderer, radar, scheibe-d, adr-0095, adr-0104]
@@ -13,7 +13,7 @@ tags: [telegram, alarm, renderer, radar, scheibe-d, adr-0095, adr-0104]
 
 ## Approval
 
-- [ ] Approved
+- [x] Approved (PO, Freigabe im Workflow)
 
 ## Purpose
 
@@ -100,14 +100,14 @@ Der Änderungs-Alarm (Abweichung, Ampel-Farbsatz, Beginn-Verschiebung, Nacht-Gew
 - Zeile 1: `{Symbol} <b>{Name}</b> {alt} → <b>{neu}</b> {Pfeil}` (Pfeil aus `arrow(e)`). Ampel-Ereignis: ` · {Farbwort} → <b>{Farbwort}</b>` angehängt; Hagel-Hinweis (`_hail_note_suffix`) bleibt an Zeile 1.
 - Zeile 2: `EINZUG` + `_where_when(...)` (Ort/Segment · Zeitbezug), Ortsname und Trip-Name laufen durch `telegram_blocks.esc`.
 - Beginn-Verschiebung: eigene Ereigniszeile `⏱ <b>{Label}-Beginn</b> {von} → <b>{nach}</b>`, Zeile 2 `EINZUG` + `{Verschiebungstext} · {Ort}` (aus `_shift_text`, `_onset_shift_where`).
-- Nacht-Gewitter (kein „alt“): Zeile 1 `⚡ <b>Gewitter</b> <b>{Stufe}</b>`, Zeile 2 `EINZUG` + `{Ort} · nachts ab {Zeit}`.
+- Nacht-Gewitter (kein „alt“): Zeile 1 `⚡ <b>Gewitter</b> <b>{Stufe}</b>`, Zeile 2 `EINZUG` + `{Ort} · nachts ab {Zeit}`; der bisherige Schwellen-Satz samt Vorher-Stufe steht im aufklappbaren Block (F005).
 - Radar/Onset (kein „alt“): Zeile 1 `{Symbol} <b>{Wetterwort}</b> {Wann-Kopf}`, Zeile 2 `EINZUG` + `{Ort/km} · {Beginn} · {Ende}`; im Laufend-Fall entfällt die Wiederholung „läuft bereits“ in Zeile 2.
 - Bündel: je Ort ein solcher Zweizeiler (Ortsname in Zeile 2), Quelle einmal im Block.
 - `EINZUG` ist eine Konstante aus vier geschützten Leerzeichen (U+00A0), damit Telegram den Einzug nicht abschneidet; die Beispiele unten zeigen sie als normale Leerzeichen.
 
-**Aufklappbarer Block (EIN `<blockquote expandable>` je Nachricht, `telegram_blocks.aufklappbar`):** Schwellen-Satz und „Änderung über“ (Teile aus `alarm.abweichung.schwelle` / `aenderung`), bei Ampel der volle Farbsatz, „Bis jetzt/Ab jetzt“ (Einzel-Alarm), je Ereignis Name, „Stunden (vorher → jetzt)“, `<pre>`-Tabelle und Kappungszeile „betroffen …“. Radar: Reichweite, Unschärfe, Nass-Zonen, Ausdehnung, ungeprüftes Gewitter (die Suffix-Kette von `_onset_suffixes` ohne den Ende-Teil), Intensität, Quelle(n). Ein leerer Block entfällt.
+**Aufklappbarer Block (EIN `<blockquote expandable>` je Nachricht, `telegram_blocks.aufklappbar`):** Schwellen-Satz und „Änderung über“ (Teile aus `alarm.abweichung.schwelle` / `aenderung`; beim Nacht-Gewitter mit der Vorher-Stufe wie bisher, z. B. „Schwelle 1 Stufe · leicht ↑ hoch · Änderung über“), bei Ampel der volle Farbsatz, „Bis jetzt/Ab jetzt“ (Einzel-Alarm), je Ereignis Name, „Stunden (vorher → jetzt)“, `<pre>`-Tabelle und Kappungszeile „betroffen …“. Radar: Reichweite, Unschärfe, Nass-Zonen, Ausdehnung, ungeprüftes Gewitter (die Suffix-Kette von `_onset_suffixes` ohne den Ende-Teil), Intensität, Quelle(n). Ein leerer Block entfällt.
 
-**Neue Katalogschlüssel (DE und EN gleichzeitig, Paritätstest):** `alarm.telegram.stunden_gekuerzt` („… +{n} weitere Stunden in der E-Mail“ / „… +{n} more hours in the email“), `alarm.telegram.details` (Überschrift des Blocks bei Radar, DE „Details“ / EN „Details“). Alles Übrige verwendet vorhandene Schlüssel.
+**Neue Katalogschlüssel (DE und EN gleichzeitig, Paritätstest):** `alarm.telegram.stunden_gekuerzt` („… +{n} weitere Stunden in der E-Mail“ / „… +{n} more hours in the email“). Alles Übrige verwendet vorhandene Schlüssel. (Ein zunächst vorgesehener Schlüssel `alarm.telegram.details` als Überschrift des Radar-Blocks entfällt: die freigegebenen Beispiele zeigen den Block ohne Überschrift, Adversary-Befund F006.)
 
 **Länge (4096) und Kappungsregel:** `_truncate_html` in `telegram.py` kürzt bei Überschreitung still und würde Inhalt verlieren. Der Renderer stellt deshalb selbst sicher, dass eine Nachricht (inklusive Präfix `[TEST] ` und amtlichem Block aus `_embed_official_notices`, Reserve 200 Zeichen) unter 4096 Zeichen bleibt. Reicht es nicht, gilt genau diese Regel: Zuerst werden die Stundenzeilen des **letzten** Ereignisses gekappt, dann des vorletzten usw. (je Ereignis bleiben die stärksten Stunden, der Rest weicht dem sichtbaren Hinweis `alarm.telegram.stunden_gekuerzt` im Block). **Nie gekürzt werden** Kopfzeile, Ereigniszeilen (Zeile 1 und 2), Schwellen-/Farbsatz-Zeilen und die Stand-Zeile. Bleibt es trotz vollständig gekappter Stundenblöcke über der Grenze (praktisch ausgeschlossen), gilt der Maximalfall-Test als rot, es wird nicht still gekürzt.
 
@@ -259,9 +259,10 @@ Nachher:
 
 ⚡ <b>Gewitter</b> <b>hoch</b>
     Segment 2 · nachts ab 23:00
+<blockquote expandable>Schwelle 1 Stufe · leicht ↑ hoch · Änderung über</blockquote>
 <i>Stand: heute 18:00</i>
 ```
-(Kein Vorher-Wert und kein Vergleichshinweis: die Nacht-Warnung ist eine reine Vorhersage; Schwellen-Satz entfällt wie bisher bei „kein Vergleich“.)
+(Sichtbar kein Vorher-Wert und kein Vergleichshinweis: die Nacht-Warnung ist eine Vorhersage für die Nacht. Der bisherige Schwellen-Satz samt Vorher-Stufe stand vorher im Telegram und steht weiter in der E-Mail; er wandert deshalb unverändert in den aufklappbaren Block, nichts fällt weg (ADR-0095, Tech-Lead-Entscheidung zu Adversary-Befund F005, 04.12.2026). Eine frühere Fassung dieses Beispiels ließ ihn mit der unzutreffenden Begründung „wie bisher“ weg.)
 
 *7. Radar einzeln (Golden `regen_einzel`, plus `regen_spaet`)*
 
@@ -424,3 +425,4 @@ Testpolitik: keine `Mock()`/`patch()`/`MagicMock`; echte Renderer-Aufrufe über 
 ## Changelog
 
 - 2026-12-04: Initial spec created (Scheibe D von Issue #3710, Issue #3713)
+- 2026-12-04: Fix-Runde nach Adversary (Tech-Lead-Entscheidungen): F005 Nacht-Gewitter behält den Schwellen-Satz im aufklappbaren Block (Beispiel 6 korrigiert); F006 Schlüssel `alarm.telegram.details` entfällt (nur noch 1 neuer Katalogschlüssel), `_email_line` entfällt (kein Aufrufer mehr) — die Nennungen in „Affected Files“, „Unangetastet“ und „Out of Scope“ sind damit überholt (Spec-Freeze, dort nicht geändert); F008 Freigabe nachgetragen. F004: Radar-Teil von AC-14 hat keinen deterministischen Staging-Auslöser mit Telegram-Versand; Live-Nachweis nur für den Änderungs-Alarm, Radar in der Kern-Schicht belegt, Prüfweg als Folge-Issue #3792.
