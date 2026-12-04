@@ -727,19 +727,8 @@ def ampel_level(metric_id: str, value, *, ampel: dict) -> "Optional[str]":
     return severity_for(metric_id, value, ampel=ampel)
 
 
-_STUFEN_FOLGE = ("green", "yellow", "orange", "red")
-
-
-def mit_windrichtung(stufe: "Optional[str]", row: "dict | None", *, ampel: dict) -> "Optional[str]":
-    """Issue #3228: hoehere der beiden Stufen (``stufe`` und Windrichtungs-Ampel
-    aus ``row["_wind_unerwuenscht_kmh"]``), nicht addiert. Ohne Seitenkanal
-    bleibt ``stufe`` unveraendert."""
-    if not row or "_wind_unerwuenscht_kmh" not in row:
-        return stufe
-    from output.metric_format import severity_for
-    richtung = severity_for("wind_direction", row["_wind_unerwuenscht_kmh"], ampel=ampel)
-    return max((s for s in (stufe, richtung) if s is not None),
-               key=_STUFEN_FOLGE.index, default=None)
+# #3260 S3b2: zog nach metric_format; Re-Export haelt Bestandsimporte gueltig.
+from output.metric_format import mit_windrichtung  # noqa: E402,F401  (Re-Export)
 
 
 # Mapping: fmt_val col_key → metric catalog id fuer Ampel-Lookup

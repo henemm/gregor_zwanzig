@@ -3,10 +3,12 @@ Service: compute_stage_weather -- Etappen-Wetter + Risiko-Zusammenfassung.
 
 Slice R1 von Issue #1212 (ADR-0015). Spiegelt den Go-Handler
 `StagesWeatherHandler` (internal/handler/stage_weather.go) fachlich, nutzt
-aber die Python-RiskEngine als Single Source of Truth der Risikostufe --
-damit Cockpit und Briefing fuer identische Wetterdaten dieselbe Farbe zeigen.
+Issue #3260 S3b2: die Pille bewertet aus der Abo-Ampel des Trips mit
+derselben Funktion wie der Stunden-Risikopunkt des Briefings
+(``metric_format.zeilen_stufe``) und liefert ``green|yellow|orange|red``.
 
-Spec: docs/specs/modules/stage_weather_python_endpoint.md
+Spec: docs/specs/modules/stage_weather_python_endpoint.md,
+docs/specs/modules/feat_3260_s3b2_pille_abo_ampel.md
 """
 from __future__ import annotations
 
@@ -16,13 +18,18 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date as date_type
 from typing import TYPE_CHECKING, Optional
 
-from app.models import RiskLevel, SegmentWeatherData
-from services.risk_engine import RiskEngine
+from app.ampel import ampel_mit_bezug, bezug_fuer, resolve_ampel
+from app.day_window import resolve_configured_window
+from app.metric_catalog import build_default_display_config, get_metric
+from app.models import SegmentWeatherData
+from output.metric_format import zeilen_stufe
+from output.renderers.day_window import segment_window_points
+from services.report_config_resolver import resolve_trip_view, trip_enabled_reports
 from services.segment_weather import SegmentWeatherService
 from services.trip_segments import convert_trip_to_segments
 from services.weather_metrics import aggregate_stage
-from services.wind_exposition import WindExpositionService
 from services.trip_day import display_tz
+from services.windrichtung import segment_peilung_deg, zeilen_wert_kmh
 from utils.timezone import local_dt
 
 if TYPE_CHECKING:
@@ -33,9 +40,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-_LEVEL_ORDER = {RiskLevel.LOW: 0, RiskLevel.MODERATE: 1, RiskLevel.HIGH: 2}
-_RISK_TO_COLOR = {RiskLevel.HIGH: "red", RiskLevel.MODERATE: "yellow"}
-_DEFAULT_MIN_ELEVATION_M = 1500.0
+_STUFEN = ("green", "yellow", "orange", "red")
 
 
 def _segments_for_stage(trip: "Trip", stage) -> list:
@@ -90,6 +95,51 @@ def _derive_is_day(
     return 1 if saw_day else 0
 
 
+def _pillen_felder(trip: "Trip") -> list[tuple[str, str]]:
+    """(col_key, dp_field) der Metriken, die das Briefing der Etappe zeigt:
+    Morgen-Briefing, ist es aus, das erste eingeschaltete (#3260 S3b2)."""
+    rc = trip.report_config
+    aktiv = trip_enabled_reports(rc)
+    dc = trip.display_config or build_default_display_config()
+    view = resolve_trip_view(rc, dc, aktiv[0] if aktiv else "morning")
+    felder = []
+    for row in view.email or ():
+        try:
+            metric = get_metric(row.metric_id)
+        except KeyError:
+            continue
+        if row.enabled and metric.selectable:
+            felder.append((metric.col_key, metric.dp_field))
+    return felder
+
+
+def _stage_stufe(trip: "Trip", stage, weather_list: list) -> str:
+    """Issue #3260 S3b2: schlechteste Farbe des Stunden-Risikopunkts, den das
+    Briefing der Etappe zeigt -- Abo-Ampel mit Bezug, Tagesfenster und
+    Stundenpunkte wie im Briefing, Bewertung ``zeilen_stufe``. Ohne Zeilen
+    ``green``. ``weather_list`` traegt die urspruengliche Segmentliste
+    (Index-Semantik von ``segment_window_points``)."""
+    # Bezug wie der Briefing-Pfad (trip_report.py:195); wirkt erst, wenn relative Metriken bewertet werden.
+    ampel = ampel_mit_bezug(resolve_ampel(trip), bezug_fuer(stage))
+    rc = trip.report_config
+    start_h, end_h = resolve_configured_window(
+        getattr(rc, "day_window_start_hour", None), getattr(rc, "day_window_end_hour", None))
+    tz = display_tz(trip, stage.date)
+    felder = _pillen_felder(trip)
+    worst = "green"
+    for idx, sw in enumerate(weather_list):
+        if sw is None:
+            continue
+        peilung = segment_peilung_deg(sw.segment)
+        for dp in segment_window_points(weather_list, idx, tz, start_h, end_h):
+            row = {col: getattr(dp, feld, None) for col, feld in felder}
+            unerwuenscht = zeilen_wert_kmh(ampel, dp, peilung)
+            if unerwuenscht is not None:
+                row["_wind_unerwuenscht_kmh"] = unerwuenscht
+            worst = max(worst, zeilen_stufe(row, ampel=ampel), key=_STUFEN.index)
+    return worst
+
+
 def _compute_one_stage(trip: "Trip", stage, segments: list, weather_list: list) -> Optional[dict]:
     if not stage.date or not stage.waypoints or not segments:
         return None
@@ -97,25 +147,6 @@ def _compute_one_stage(trip: "Trip", stage, segments: list, weather_list: list) 
     ok = [w for w in weather_list if w is not None and not w.has_error]
     if not ok:
         return None
-
-    min_elev = _DEFAULT_MIN_ELEVATION_M
-    if trip.report_config and trip.report_config.wind_exposition_min_elevation_m is not None:
-        min_elev = trip.report_config.wind_exposition_min_elevation_m
-    exposed = WindExpositionService().detect_exposed_from_segments(segments, min_elevation_m=min_elev)
-
-    engine = RiskEngine()
-    max_level = RiskLevel.LOW
-    # Issue #1474b: `get_max_risk_level()` liefert bei einer LEEREN
-    # Risikoliste ebenfalls RiskLevel.LOW -- "kein Risiko" und "Risiko der
-    # Stufe leicht" waeren ohne dieses Zusatzmerkmal nicht unterscheidbar.
-    has_any_risk = False
-    for sw in ok:
-        assessment = engine.assess_segment(sw, exposed)
-        if assessment.risks:
-            has_any_risk = True
-        level = engine.get_max_risk_level(assessment)
-        if _LEVEL_ORDER[level] > _LEVEL_ORDER[max_level]:
-            max_level = level
 
     try:
         summary = aggregate_stage(ok)
@@ -130,22 +161,13 @@ def _compute_one_stage(trip: "Trip", stage, segments: list, weather_list: list) 
         "wmo_code": summary.dominant_wmo_code,
         "is_day": _derive_is_day(ok, stage.date, display_tz(trip, stage.date)),
     }
-    # Issue #1474b: `_RISK_TO_COLOR` allein kennt keinen "yellow"-Eintrag fuer
-    # RiskLevel.LOW (waere sonst mit "kein Risiko" verwechselbar, s. o.) --
-    # `has_any_risk` liefert genau die fehlende Unterscheidung nach.
-    if max_level == RiskLevel.HIGH:
-        risk_color = "red"
-    elif max_level == RiskLevel.MODERATE or has_any_risk:
-        risk_color = "yellow"
-    else:
-        risk_color = "green"
-    return {"weather_summary": weather_summary, "risk": risk_color}
+    return {"weather_summary": weather_summary, "risk": _stage_stufe(trip, stage, weather_list)}
 
 
 def compute_stage_weather(
     trip: "Trip", provider: "WeatherProvider", *, user_id: str,
 ) -> dict[str, Optional[dict]]:
-    """Pro Stage in trip.stages: Wetter-Summary + Risiko (green/yellow/red).
+    """Pro Stage in trip.stages: Wetter-Summary + Risiko (green/yellow/orange/red).
 
     Leere Stage-ID -> Stage komplett uebersprungen. Fail-soft -> None bei
     fehlendem Datum, 0 Waypoints, keinen Segmenten oder falls alle Segment-

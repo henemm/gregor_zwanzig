@@ -12,12 +12,12 @@ Netz. Soll-Werte stehen als Literale da.
 
 Test-Einstiege, die die Implementierung bereitstellen muss
 -----------------------------------------------------------
-1. ``output.metric_format.zeilen_stufe(row: dict, ampel: dict) -> str``
+1. ``output.metric_format.zeilen_stufe(row: dict, *, ampel: dict) -> str``
    mit Ergebnis in ``{"green", "yellow", "orange", "red"}``; ``row`` traegt
    Katalog-Spaltenschluessel (``get_metric(mid).col_key``: ``gust``,
    ``wind``, ``precip``, ``pop``, ``visibility``, ``thunder``, ``temp``,
    ``fresh_snow``, ...). ``None`` = nicht bewertet; leere Zeile = ``green``.
-   (Aufruf hier positional ``zeilen_stufe(row, ampel)``.)
+   (``ampel`` keyword-only, Projektregel ``test_profil_ampel_kette.py`` F002.)
 2. ``output.renderers.email.html._row_risk(row, *, ampel)`` bleibt mit
    Signatur bestehen (Adapter ok/yellow/watch/risk).
 3. Pille: der bestehende oeffentliche Pfad
@@ -243,7 +243,7 @@ def _schlechteste(stufen: list[str]) -> str:
 def test_zeilen_stufe_bewertet_aus_der_ampel(row, roh_ampel, soll):
     from output.metric_format import zeilen_stufe
 
-    assert zeilen_stufe(row, _ampel(roh_ampel)) == soll
+    assert zeilen_stufe(row, ampel=_ampel(roh_ampel)) == soll
 
 
 def test_ac6_zeilen_stufe_und_row_risk_bewerten_none_nicht():
@@ -255,7 +255,7 @@ def test_ac6_zeilen_stufe_und_row_risk_bewerten_none_nicht():
 
     ampel = _ampel(WASSERSPORT)
     row = {"wind": None, "temp": None, "gust": 10.0, "precip": 0.0}
-    assert zeilen_stufe(row, ampel) == "green"
+    assert zeilen_stufe(row, ampel=ampel) == "green"
     assert _row_risk(row, ampel=ampel) == "ok", (
         "AC-6: fehlender Wind darf den Mail-Stundenpunkt nicht als 0.0 km/h faerben")
 
@@ -450,3 +450,108 @@ def test_ac11_ohne_wetterbasis_keine_stufe():
     result = _pille(trip, leer)["ohne"]
     assert result is None or result.get("risk") is None, (
         f"AC-11: ohne Datenpunkte keine Stufe, war {result}")
+
+
+# ---------------------------------------------------------------------------
+# Adversary Runde 1 (F001-F004): Zusicherungen dort pruefen, wo sie wirken
+# ---------------------------------------------------------------------------
+
+class _StundenProvider(_KeyedFakeProvider):
+    """Wie ``_KeyedFakeProvider``, aber ``extra`` nur in den UTC-Stunden
+    ``stunden`` (sonst ruhig) -- damit Tagesfenster und Zeitzone wirken."""
+
+    def __init__(self, by_coord: dict, stunden: set, extra: dict) -> None:
+        super().__init__(by_coord)
+        self._stunden = stunden
+        self._extra = extra
+
+    def fetch_forecast(self, location, start=None, end=None, enrich_ensemble=True,
+                       enrich_snow=True) -> NormalizedTimeseries:
+        import dataclasses
+
+        ts = super().fetch_forecast(location, start, end, enrich_ensemble, enrich_snow)
+        data = [dataclasses.replace(dp, **self._extra) if dp.ts.hour in self._stunden else dp
+                for dp in ts.data]
+        return NormalizedTimeseries(meta=ts.meta, data=data)
+
+
+def test_f001_windrichtung_seitenkanal_faerbt_pille_wie_briefing():
+    """F001: Radtour, Sektor N markiert, Wind 22 km/h aus Norden. Wind allein
+    ist gelb (20/30/45), die Windrichtungs-Ampel (10/20/30) orange: die Pille
+    folgt dem Seitenkanal wie der Stundenpunkt des Briefings."""
+    stage = _stage("s1", 50.0)
+    ampel = {"template": "radtour",
+             "metrics": {"wind_direction": {"modus": "sektoren", "sektoren": ["N"]}}}
+    trip = _trip("trip-f001", [stage], ampel)
+    provider = _KeyedFakeProvider(
+        _wetter(stage, wind10m_kmh=22.0, gust_kmh=10.0, wind_direction_deg=0.0))
+
+    assert _risk(trip, provider, "s1") == "orange"
+    assert _schlechteste(_briefing_punkte(trip, stage, provider)) == "orange"
+
+
+@pytest.mark.parametrize("stunden, soll", [
+    ({1, 2}, "green"),    # vor dem Tagesfenster (4-19 Uhr)
+    ({6}, "orange"),      # im Fenster, vor der Ankunft
+])
+def test_f002_boeen_nur_im_tagesfenster_zaehlen(stunden, soll):
+    """F002: Boeen 46 nur in einzelnen Stunden (Ozean-Etappe, Zone UTC). Ausserhalb
+    des konfigurierten Tagesfensters zeigt das Briefing keine Zeile -- die Pille
+    bleibt gruen; im Fenster orange. Jeweils gleich dem Briefing."""
+    stage = _stage("s1", 51.0 + len(stunden) / 10.0)
+    trip = _trip(f"trip-f002-{min(stunden)}", [stage])
+    provider = _StundenProvider(_wetter(stage), stunden, {"gust_kmh": 46.0})
+
+    assert _risk(trip, provider, "s1") == soll
+    assert _schlechteste(_briefing_punkte(trip, stage, provider)) == soll
+
+
+def test_f002_fenster_in_der_ortszeit_nicht_utc():
+    """F002 (Zeitzone): Etappe bei Rom (Europe/Rome, Juli UTC+2). Boeen 46 um
+    02/03 Uhr UTC = 04/05 Uhr Ortszeit liegen IM Fenster (ab 4 Uhr Ortszeit);
+    in UTC gelesen laegen sie davor. Soll orange, gleich dem Briefing."""
+    stage = _stage("s1", 42.0, 12.0)
+    trip = _trip("trip-f002-tz", [stage])
+    provider = _StundenProvider(_wetter(stage), {2, 3}, {"gust_kmh": 46.0})
+
+    assert _risk(trip, provider, "s1") == "orange"
+    assert _schlechteste(_briefing_punkte(trip, stage, provider)) == "orange"
+
+
+def test_f003_abgewaehlter_wind_mit_wert_faerbt_pille_nicht():
+    """F003a: Wassersport, Windspalte abgewaehlt, Wind 50 km/h (gewaehlt waere
+    das rot). Die Pille bewertet nur gewaehlte Metriken: green, wie das Briefing."""
+    stage = _stage("s1", 52.0)
+    trip = _trip("trip-f003a", [stage], WASSERSPORT, aus=("wind",))
+    provider = _KeyedFakeProvider(_wetter(stage, wind10m_kmh=50.0, gust_kmh=10.0, t2m_c=20.0))
+
+    assert _risk(trip, provider, "s1") == "green"
+    assert set(_briefing_punkte(trip, stage, provider)) == {"green"}
+
+
+def test_f003_gewaehlter_wind_ohne_wert_faerbt_pille_nicht():
+    """F003b: Wassersport (Wind-Untergrenzen N/4/8), Windspalte gewaehlt, Wert
+    fehlt: kein 0.0-Ersatz in der Pillenzeile -- green."""
+    stage = _stage("s1", 52.5)
+    trip = _trip("trip-f003b", [stage], WASSERSPORT)
+    provider = _KeyedFakeProvider(_wetter(stage, wind10m_kmh=None, gust_kmh=10.0, t2m_c=20.0))
+
+    assert _risk(trip, provider, "s1") == "green"
+
+
+@pytest.mark.parametrize("thunder, soll", [(25.0, "red"), (5.0, "orange"), (0.0, None)])
+def test_f004_gewitterzelle_legacy_zahl_getoent(thunder, soll):
+    """F004: Mail-Gewitterzelle mit rohem Zahlenwert (Legacy #1425) wird ueber
+    ``gewitter_stufe`` getoent: > 20 rot, > 0 orange, sonst ungetoent."""
+    from output.renderers.email.design_tokens import tone_css
+    from output.renderers.email.html import _render_html_table
+
+    html = _render_html_table([{"time": "14", "gust": 10.0, "thunder": thunder}],
+                              friendly_keys=set(), indicator_keys=set(),
+                              ampel=_ampel(ALLGEMEIN))
+    zelle = re.search(r'<td style="([^"]*)" data-label="Thdr"', html)
+    assert zelle, "Messaufbau: Gewitterzelle fehlt"
+    if soll is None:
+        assert "background:" not in zelle.group(1)
+    else:
+        assert f"background:{tone_css(soll)[0]};" in zelle.group(1)

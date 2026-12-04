@@ -1,0 +1,34 @@
+........................................................................ [  9%]
+........................................................................ [ 19%]
+.............................................s.......................... [ 29%]
+........................................................................ [ 39%]
+........................................................................ [ 49%]
+........................................................................ [ 58%]
+........................................................................ [ 68%]
+........................................................................ [ 78%]
+........................................................................ [ 88%]
+........................................................................ [ 98%]
+..............                                                           [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+tests/tdd/test_feat_3260_s1c_zusammenfassung_telegram.py::test_ac17_radtour_telegram_windrichtung_ohne_stunden_marke
+tests/tdd/test_feat_3260_s1c_zusammenfassung_telegram.py::test_ac6_zwei_nutzer_windrichtung_ohne_marke_keine_fremddaten[a_zuerst]
+tests/tdd/test_feat_3260_s1c_zusammenfassung_telegram.py::test_ac6_zwei_nutzer_windrichtung_ohne_marke_keine_fremddaten[a_zuerst]
+tests/tdd/test_feat_3260_s1c_zusammenfassung_telegram.py::test_ac6_zwei_nutzer_windrichtung_ohne_marke_keine_fremddaten[b_zuerst]
+tests/tdd/test_feat_3260_s1c_zusammenfassung_telegram.py::test_ac6_zwei_nutzer_windrichtung_ohne_marke_keine_fremddaten[b_zuerst]
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/rosy-waddling-cray/src/services/scheduler_dispatch_service.py:653: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    entry["letzter_versand"] = _datetime.utcnow().isoformat() + "Z"
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/tdd/test_feat_3228_windrichtung_validatoren.py:270: Segment-IDs gibt es nur im Briefing-Soll
