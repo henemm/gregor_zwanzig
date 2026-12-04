@@ -457,13 +457,13 @@ def _outlook_text(value: object, column: dict, *, lang: Lang) -> str:
         number = float(value)
     except (TypeError, ValueError):
         return str(value)
-    from output.metric_format import round_text
+    from output.metric_format import mit_einheit, round_text
 
     decimals = column.get("decimals") or 0
     # #3707: ohne negative Null ("-0.3" -> "0"), wie alle uebrigen Kanaele.
     text = round_text(number, int(decimals))
-    unit = column.get("unit") or ""
-    return f"{text} {unit}".strip()
+    # #3762: °, °C, % ohne Leerzeichen, wie Uebersicht (eine Regel).
+    return mit_einheit(text, column.get("unit") or "")
 
 
 def format_outlook_range_cell(raw_min: object, raw_max: object, column: dict) -> str:

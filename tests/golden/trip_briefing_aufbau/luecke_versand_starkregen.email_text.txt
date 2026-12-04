@@ -98,7 +98,7 @@ Ankunft 20:51 → Morgen 06:00
 
 
 3-Tages-Ausblick
-Sa  Kamm 3                     Temp -5/2  Feels -/-  Wind 20 km/h  Gust 30 km/h  Rain 2.4 mm  Cloud 47 %  Visib 7000 m  Sun 12.0 h  SnowH 45 cm  NewSn –  ACC –
+Sa  Kamm 3                     Temp -5/2  Feels -/-  Wind 20 km/h  Gust 30 km/h  Rain 2.4 mm  Cloud 47%  Visib 7000 m  Sun 12.0 h  SnowH 45 cm  NewSn –  ACC –
 
 
 ── Antwort-Kommandos ──

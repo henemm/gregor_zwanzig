@@ -47,9 +47,10 @@ def test_ac1_spannen_zelle_hoch_negative_null():
 
 @pytest.mark.parametrize("lang", ["de", "en"])
 @pytest.mark.parametrize("wert, dezimalen, einheit, erwartet", [
-    (-0.3, 0, "°C", "0 °C"),
+    # #3762: °C ohne Leerzeichen (eine Regel metric_format.mit_einheit).
+    (-0.3, 0, "°C", "0°C"),
     (-0.3, 0, "", "0"),
-    (-0.6, 0, "°C", "-1 °C"),
+    (-0.6, 0, "°C", "-1°C"),
     (5.0, 0, "km/h", "5 km/h"),
     (-0.04, 1, "mm", "0.0 mm"),
     (2.35, 1, "mm", "2.4 mm"),

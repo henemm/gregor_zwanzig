@@ -47,9 +47,9 @@ Ankunft 12:00 → Morgen 06:00
 
 
 3-Tages-Ausblick
-<WT>  Etappe 1                   Temp 15/15  Wind 20 km/h  Gust 45 km/h  WDir 250 °  Rain 48.0 mm  Cloud 70 %  UV 5  Rain% 60 %  ACC –
-<WT>  Etappe 2                   Temp 15/15  Wind 20 km/h  Gust 45 km/h  WDir 250 °  Rain 48.0 mm  Cloud 70 %  UV 5  Rain% 60 %  ACC –
-<WT>  Etappe 3                   Temp 15/15  Wind 20 km/h  Gust 45 km/h  WDir 250 °  Rain 48.0 mm  Cloud 70 %  UV 5  Rain% 60 %  ACC –
+<WT>  Etappe 1                   Temp 15/15  Wind 20 km/h  Gust 45 km/h  WDir 250°  Rain 48.0 mm  Cloud 70%  UV 5  Rain% 60%  ACC –
+<WT>  Etappe 2                   Temp 15/15  Wind 20 km/h  Gust 45 km/h  WDir 250°  Rain 48.0 mm  Cloud 70%  UV 5  Rain% 60%  ACC –
+<WT>  Etappe 3                   Temp 15/15  Wind 20 km/h  Gust 45 km/h  WDir 250°  Rain 48.0 mm  Cloud 70%  UV 5  Rain% 60%  ACC –
 
 
 ── Antwort-Kommandos ──

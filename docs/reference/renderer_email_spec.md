@@ -2,7 +2,7 @@
 
 This document defines how E-Mail reports are generated in Gregor Zwanzig.
 
-**Last Updated:** 2026-12-01 (Issue #3260 S2d — Orts-Alarm-Stundenzeilen folgen Roh/Einfach der Stelle `email`, Abschnitt „Abweichungs-Alarm: Stundenzeilen“); 2026-11-30 (Issue #2799 S7a3b — Pille „Nacht“ im Abendbriefing, nach der Ampel getönt); 2026-11-30 (Issue #2868 — Ampel-Satz nennt die Niederschlagsgröße ausgeschrieben, Sprung-Richtung für Stufen-Größen); 2026-11-21 (Issue #3139 — Niederschlagsart `precip_type` zeigt das Wort der Nutzersprache statt Programmname, Zeile „Wort" in der Anzeige-Tabelle)
+**Last Updated:** 2026-12-04 (Issue #3762 — 3-Tages-Ausblick schreibt `°`, `°C`, `%` ohne Leerzeichen, eine Regel `metric_format.mit_einheit`, Abschnitt „3-Tages-Ausblick (Sektion 6)“); 2026-12-01 (Issue #3260 S2d — Orts-Alarm-Stundenzeilen folgen Roh/Einfach der Stelle `email`, Abschnitt „Abweichungs-Alarm: Stundenzeilen“); 2026-11-30 (Issue #2799 S7a3b — Pille „Nacht“ im Abendbriefing, nach der Ampel getönt); 2026-11-30 (Issue #2868 — Ampel-Satz nennt die Niederschlagsgröße ausgeschrieben, Sprung-Richtung für Stufen-Größen); 2026-11-21 (Issue #3139 — Niederschlagsart `precip_type` zeigt das Wort der Nutzersprache statt Programmname, Zeile „Wort" in der Anzeige-Tabelle)
 
 **Vorher:** 2026-09-15 (Issue #2136/ADR-0068 — Pfad 1 des Ausblicks („Altform-Zweig")
 verliert seine hartkodierte Kürzel-Namensliste `N · D · R · PR · Wind · Böen · Gew`; Spaltenköpfe
@@ -129,6 +129,11 @@ Detaillierte Sektionsspezifikationen: siehe `docs/specs/_archive/modules/issue_8
     der Metrik-Auswahl nicht erscheinen. Die Spalte wird am `outlook_columns()`/`cells`-Mechanismus
     vorbei fest hinter den gewählten Metriken angehängt.
 - **Sonnenstunden im Ausblick (seit Issue #2098):** Werden beim Aggregieren mehrerer Segmente zu einer Etappe mit der Regel `sum` zusammengefasst (nicht `–`; `sunny_hours` trägt Katalog-Definition `summary_fields={"sum": "sunny_hours"}`)
+- **Zahl + Einheit im Ausblick (seit Issue #3762):** Einzelwert-Zellen schreiben `°`, `°C` und `%`
+  ohne Leerzeichen (`250°`, `8°C`, `60%`), alle anderen Einheiten mit (`20 km/h`, `48.0 mm`) —
+  dieselbe Form wie Übersicht und Vergleichstabelle. Die Regel steht nur in
+  `metric_format.mit_einheit` (Ausblick-Zelle `_outlook_text`, `format_value`,
+  `compare_html._fmt_metric`). Gilt in HTML, Nur-Text und Kompakt (Kompakt in ASCII: `8C`, `70%`).
 - **Gewitter-Badge:** `⚡ Gewitter {zeitangabe}` in `#a8104a` mit light-red Hintergrund und Border
 
 #### Antwort-Kommandos (Sektion 7 – NEU)

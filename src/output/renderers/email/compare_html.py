@@ -50,7 +50,8 @@ from output.renderers.email.outlook import (
     _outlook_row, _thunder_band, render_outlook_table,
 )
 from output.metric_format import (
-    NO_VALUE, darstellung, format_value, precip_type_label, round_text, severity_for,
+    NO_VALUE, darstellung, format_value, mit_einheit, precip_type_label, round_text,
+    severity_for,
 )
 from output.renderers.email.helpers import mit_windrichtung
 from services.windrichtung import zeilen_wert_kmh
@@ -839,9 +840,8 @@ def _fmt_metric(value, decimals, unit: str) -> str:
         return NO_VALUE
     # Issue #3707: ohne "-0" und "°" ohne Leerzeichen ("131°"), wie format_value.
     text = round_text(value, decimals if decimals is not None else 0)
-    if not unit:
-        return text
-    return f"{text}{unit}" if unit in ("°C", "°", "%") else f"{text} {unit}"
+    # Issue #3762: Einheiten-Regel nur noch in metric_format.mit_einheit.
+    return mit_einheit(text, unit)
 
 
 # Issue #3039: Groessen mit Einfachform, deren Einfach-Zelle im HTML der

@@ -100,9 +100,9 @@ Kronplatz (CET)
    15:00  Temp 10°  Wind 25  Rain 0.8  Rain% 70%  Thdr –  UV 2  Visib 10.5  Gust 37  Feels 3°
    16:00  Temp 10°  Wind 26  Rain ·  Rain% 15%  Thdr –  UV 3  Visib 10.0  Gust 38  Feels 3°
 3-Tages-Ausblick
-Fr  Temp 6/11  Wind 28 km/h  Rain 1.6 mm  Rain% 70 %  Thdr ⚡–  Gust 40 km/h
-Sa  Temp 6/11  Wind 28 km/h  Rain 1.6 mm  Rain% 70 %  Thdr ⚡–  Gust 40 km/h
-So  Temp 6/11  Wind 28 km/h  Rain 1.6 mm  Rain% 70 %  Thdr ⚡–  Gust 40 km/h
+Fr  Temp 6/11  Wind 28 km/h  Rain 1.6 mm  Rain% 70%  Thdr ⚡–  Gust 40 km/h
+Sa  Temp 6/11  Wind 28 km/h  Rain 1.6 mm  Rain% 70%  Thdr ⚡–  Gust 40 km/h
+So  Temp 6/11  Wind 28 km/h  Rain 1.6 mm  Rain% 70%  Thdr ⚡–  Gust 40 km/h
 
 Sulden (CET)
    08:00  Temp 7°  Wind 18  Rain ·  Rain% 15%  Thdr –  UV 4  Visib 14.0  Gust 35  Feels 4°
@@ -115,9 +115,9 @@ Sulden (CET)
    15:00  Temp 10°  Wind 25  Rain 1.8  Rain% 70%  Thdr leicht · CAPE, Blitzdichte · Hagel: ja  UV 2  Visib 10.5  Gust 42  Feels 4°
    16:00  Temp 11°  Wind 26  Rain ·  Rain% 15%  Thdr –  UV 3  Visib 10.0  Gust 43  Feels 4°
 3-Tages-Ausblick
-Fr  Temp 7/12  Wind 28 km/h  Rain 3.6 mm  Rain% 70 %  Thdr ⚡mittel@13 · CAPE, Blitzdichte · Hagel: ja  Gust 45 km/h
-Sa  Temp 7/12  Wind 28 km/h  Rain 3.6 mm  Rain% 70 %  Thdr ⚡mittel@13 · CAPE, Blitzdichte · Hagel: ja  Gust 45 km/h
-So  Temp 7/12  Wind 28 km/h  Rain 3.6 mm  Rain% 70 %  Thdr ⚡mittel@13 · CAPE, Blitzdichte · Hagel: ja  Gust 45 km/h
+Fr  Temp 7/12  Wind 28 km/h  Rain 3.6 mm  Rain% 70%  Thdr ⚡mittel@13 · CAPE, Blitzdichte · Hagel: ja  Gust 45 km/h
+Sa  Temp 7/12  Wind 28 km/h  Rain 3.6 mm  Rain% 70%  Thdr ⚡mittel@13 · CAPE, Blitzdichte · Hagel: ja  Gust 45 km/h
+So  Temp 7/12  Wind 28 km/h  Rain 3.6 mm  Rain% 70%  Thdr ⚡mittel@13 · CAPE, Blitzdichte · Hagel: ja  Gust 45 km/h
 
 Ahrntal (CET)
    08:00  Temp 8°  Wind 18  Rain ·  Rain% 15%  Thdr –  UV 4  Visib 14.0  Gust 40  Feels 5°
@@ -130,9 +130,9 @@ Ahrntal (CET)
    15:00  Temp 12°  Wind 25  Rain 2.8  Rain% 70%  Thdr –  UV 2  Visib 10.5  Gust 47  Feels 5°
    16:00  Temp 12°  Wind 26  Rain ·  Rain% 15%  Thdr –  UV 3  Visib 10.0  Gust 48  Feels 5°
 3-Tages-Ausblick
-Fr  Temp 8/13  Wind 28 km/h  Rain 5.6 mm  Rain% 70 %  Thdr ⚡–  Gust 50 km/h
-Sa  Temp 8/13  Wind 28 km/h  Rain 5.6 mm  Rain% 70 %  Thdr ⚡–  Gust 50 km/h
-So  Temp 8/13  Wind 28 km/h  Rain 5.6 mm  Rain% 70 %  Thdr ⚡–  Gust 50 km/h
+Fr  Temp 8/13  Wind 28 km/h  Rain 5.6 mm  Rain% 70%  Thdr ⚡–  Gust 50 km/h
+Sa  Temp 8/13  Wind 28 km/h  Rain 5.6 mm  Rain% 70%  Thdr ⚡–  Gust 50 km/h
+So  Temp 8/13  Wind 28 km/h  Rain 5.6 mm  Rain% 70%  Thdr ⚡–  Gust 50 km/h
 
 Einheiten: Temp, Feels °C · Wind, Gust km/h · Rain mm · Rain% % · Visib km
 Spalten: Temp = Temperatur · Rain = Niederschlag · Rain% = Regenwahrscheinlichkeit · Thdr = Gewitter · UV = UV-Index · Visib = Sichtweite · Gust = Böen · Feels = Gefühlte Temperatur
