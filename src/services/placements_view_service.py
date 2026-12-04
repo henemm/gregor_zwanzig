@@ -832,11 +832,15 @@ def _orte_sms_reihen(ort, kontext: dict, ampel: dict) -> list:
     """Token des Orts je Form von "alle Listenzeilen" (Index 0) bis "keine" --
     dieselbe Funktion und dieselben Angaben wie ``render_compare_sms``
     (Auswahl, Roh/Einfach, Abo-Ampel ``ampel`` aus ``_orte_muster``; #3172)."""
+    from app.ampel import ampel_mit_bezug, bezug_fuer
     from output.renderers.orte_sms import orte_token_reihen
 
     opts = kontext["opts"]
+    # #2799 S7b2f1: Bezug je Ort wie im Versand (Ortshoehe, sonst ohne
+    # relative Metriken) -- Vorschau-Token gleich gesendetem Token.
     return orte_token_reihen(ort, opts.enabled_metrics_by_channel["sms"],
-                             opts.metric_formats("sms"), ampel=ampel)
+                             opts.metric_formats("sms"),
+                             ampel=ampel_mit_bezug(ampel, bezug_fuer(ort.location)))
 
 
 def _renderer_ids(metric_id: str) -> list[str]:
