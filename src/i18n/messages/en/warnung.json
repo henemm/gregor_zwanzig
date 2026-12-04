@@ -14,6 +14,7 @@
   "warnung.eaws.4": "high",
   "warnung.eaws.5": "very high",
   "warnung.entwarnung.wort": "All clear",
+  "warnung.telegram.quellen": "Sources",
   "warnung.entwarnung.uebergang": "Level {alt} → {neu}",
   "warnung.entwarnung.beendet": "ended",
   "warnung.gefahr.extreme_heat": "Heat",

@@ -26,9 +26,13 @@ GR20 Golden · Official warning · Météo-France (wildfire) · Prefecture (acce
 ===== ✂ =====
 
 <b>GR20 Golden · highest level RED (3/3)</b>
-🔴 Access closed — Monts Toulonnais · only Toulon
-🟠 Wildfire risk · only Bastia
-🟡 Heat · Thu 29 Oct · 01:00–23:59 · all locations
+🔴 <b>Access closed — Monts Toulonnais</b>
+    📍 only Toulon
+🟠 <b>Wildfire risk</b>
+    📍 only Bastia
+🟡 <b>Heat</b>
+    Thu 29 Oct · 01:00–23:59
+    📍 all locations
 Météo-France (wildfire) · Prefecture (access closure) · Météo-France
 
 ===== ✂ =====

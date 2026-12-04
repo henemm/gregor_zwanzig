@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, Optional
 from zoneinfo import ZoneInfo
 
 from i18n import Lang, fmt_date, fmt_weekday, t, tn
+from output.renderers.telegram_blocks import EINZUG, aufklappbar, esc, warn_zeile
 from output.tokens.hazard_symbols import (
     HAZARD_ORDER, HAZARD_SMS_SYMBOLS, LEVEL_LETTERS, LEVELLESS_HAZARDS,
     MIN_SMS_LEVEL, NUMERIC_LEVEL_HAZARDS, sms_symbol_for,
@@ -2222,22 +2223,35 @@ def render_official_alert_telegram(
         # Issue #1441: Lagebericht-Stufe statt Awareness-Leiter im Kopf.
         head = (f"{prefix} · {scope_part}{t('warnung.gefahr.avalanche_bulletin', lang)} "
                 f"{_rank(leading.alert)}{leading.alert.level_modifier or ''}")
-    lines = [f"<b>{_html.escape(head)}</b>"]
+    # Issue #3714: eine Warnung je Block -- Zeile 1 Ampelpunkt + fetter Name,
+    # eingerueckt Label-Rest/Zeitraum, dann (nur uneinheitlich) der Umfang.
+    lines = [f"<b>{esc(head)}</b>"]
     for n in ordered:
-        emoji = _level_emoji(n.alert.level)
-        scope = "" if (not show_scope or uniform_scope) else f" · {_html.escape(n.scope_label)}"
-        body = _html.escape(_display_label(n.alert, lang=lang))
-        if n.alert.valid_from and n.alert.valid_to:
-            body = f"{body} · {_html.escape(_format_validity(n.alert, tz, lang=lang))}"
-        lines.append(f"{emoji} {body}{scope}")
-    lines.append(_html.escape(source_label))
-    # Issue #1441 (CC BY 4.0): Link zum Bulletin des Warndienstes.
-    for n in ordered:
-        if _is_eaws(n.alert) and n.alert.url:
-            lines.append(_html.escape(n.alert.url))
+        kopf, rest = _label_teilen(_display_label(n.alert, lang=lang))
+        lines.append(warn_zeile(_level_emoji(n.alert.level), kopf))
+        zeit = (_format_validity(n.alert, tz, lang=lang)
+                if n.alert.valid_from and n.alert.valid_to else "")
+        zeile2 = " · ".join(teil for teil in (rest, zeit) if teil)
+        if zeile2:
+            lines.append(EINZUG + esc(zeile2))
+        if show_scope and not uniform_scope:
+            lines.append(f"{EINZUG}📍 {esc(n.scope_label)}")
+    lines.append(esc(source_label))
+    # Issue #1441 (CC BY 4.0): Link zum Bulletin des Warndienstes; mit den
+    # Massgeblichkeits-Hinweisen im aufklappbaren Block "Quellen" (#3714).
+    quellen = [esc(n.alert.url) for n in ordered if _is_eaws(n.alert) and n.alert.url]
     notes = official_alert_authority_notes([n.alert for n in ordered], lang=lang)
-    lines.extend(_html.escape(note) for note in notes)
+    quellen.extend(esc(note) for note in notes)
+    if quellen:
+        lines.append(aufklappbar([t("warnung.telegram.quellen", lang), *quellen]))
     return "\n".join(lines)
+
+
+def _label_teilen(label: str) -> tuple[str, str]:
+    """Issue #3714: Label am ERSTEN `` · `` in fetten Kopf und Rest teilen
+    (Lagebericht-Zusatz wandert in Zeile 2); ohne Trenner bleibt es ganz."""
+    kopf, _trenner, rest = label.partition(" · ")
+    return kopf, rest
 
 
 def _tag_hour(d: "datetime") -> str:

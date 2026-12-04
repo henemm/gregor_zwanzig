@@ -168,10 +168,11 @@
    "beleg": "#1996"
   },
   "amtliche_warnungen/einzelne_warnung.de.txt": {
-   "sha256": "63b35bbb210c341278c4b3ba5de28b3fd03682023f088f1115b5a7caaf28d8e8",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "ca309ac76b73bb00c2b78ada2c449f9129100004280cf1b6005249bc39990f53",
+   "art": "fachlich",
+   "datum": "2026-12-04",
+   "beleg": "#3714",
+   "notiz": "Telegram-Langform amtliche Warnung: Block je Warnung, aufklappbarer Block Quellen (Spec feat_3714, Vorher/Nachher-Vorschau, PO-Konzept #3710 Entscheidung 4); nur Abschnitt Telegram"
   },
   "amtliche_warnungen/einzelne_warnung.en.html": {
    "sha256": "53e8e985b28f9093163a518e0a51416bb1f335e04ac9279e901b6010a6b47ad6",
@@ -180,10 +181,11 @@
    "beleg": "#1996"
   },
   "amtliche_warnungen/einzelne_warnung.en.txt": {
-   "sha256": "1c7b34df14ac84ee85405f9804141654555076e32aba1d1d49b41869cb4821b4",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "4d7581852a079723a853f91333f99d2f57bab87db58e99718de36bc9741c8577",
+   "art": "fachlich",
+   "datum": "2026-12-04",
+   "beleg": "#3714",
+   "notiz": "Telegram-Langform amtliche Warnung: Block je Warnung, aufklappbarer Block Quellen (Spec feat_3714, Vorher/Nachher-Vorschau, PO-Konzept #3710 Entscheidung 4); nur Abschnitt Telegram"
   },
   "amtliche_warnungen/entwarnung.de.html": {
    "sha256": "c44b5dce1f7c7df86ade53d162822fcfbf26fd14f9a94c7a200c92defed0b735",
@@ -216,10 +218,11 @@
    "beleg": "#1996"
   },
   "amtliche_warnungen/gemischte_stufen.de.txt": {
-   "sha256": "f5f518c2cc11b4c9954d94d8a665bffdd8d3bf899ead8f62dcb6aa995518fdc9",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "4f7c181ba037824e5d1623b633e50ea0c77b164cff30ffa86c168eaded892afd",
+   "art": "fachlich",
+   "datum": "2026-12-04",
+   "beleg": "#3714",
+   "notiz": "Telegram-Langform amtliche Warnung: Block je Warnung, aufklappbarer Block Quellen (Spec feat_3714, Vorher/Nachher-Vorschau, PO-Konzept #3710 Entscheidung 4); nur Abschnitt Telegram"
   },
   "amtliche_warnungen/gemischte_stufen.en.html": {
    "sha256": "8198e183d9ec6cc72ac3373ef99c65fa6d9390e4141bbdd2ddda6fdc8be4422c",
@@ -228,10 +231,11 @@
    "beleg": "#1996"
   },
   "amtliche_warnungen/gemischte_stufen.en.txt": {
-   "sha256": "ea5e7f77ff99c3a409938bcbfe28cab91b6a08d350bc9122bbb07d51701b8cb8",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "6c24d75f6ff9c6b1edf05ab33729d2d63c4dffe5fa496e4c58e3f29779639a2d",
+   "art": "fachlich",
+   "datum": "2026-12-04",
+   "beleg": "#3714",
+   "notiz": "Telegram-Langform amtliche Warnung: Block je Warnung, aufklappbarer Block Quellen (Spec feat_3714, Vorher/Nachher-Vorschau, PO-Konzept #3710 Entscheidung 4); nur Abschnitt Telegram"
   },
   "amtliche_warnungen/lawinen_lagebericht.de.html": {
    "sha256": "2741b78c071937acabb7c08caa436ff103d9f3e30e49e7c91d767eabe262f143",
@@ -240,10 +244,11 @@
    "beleg": "#1996"
   },
   "amtliche_warnungen/lawinen_lagebericht.de.txt": {
-   "sha256": "d31c3a664eb6357ee492e83f96f3e58a2af0940134def7c712d21fed643f4b20",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "d0ea6ff887de2d18c8a417a41caf3cdd33a30ad91418d4b63280e0dbcf91085f",
+   "art": "fachlich",
+   "datum": "2026-12-04",
+   "beleg": "#3714",
+   "notiz": "Telegram-Langform amtliche Warnung: Block je Warnung, aufklappbarer Block Quellen (Spec feat_3714, Vorher/Nachher-Vorschau, PO-Konzept #3710 Entscheidung 4); nur Abschnitt Telegram"
   },
   "amtliche_warnungen/lawinen_lagebericht.en.html": {
    "sha256": "feff5330d10de4b40537ea050fbc277ff7a7dc2ea0c1501e2105787e8b9f880c",
@@ -252,10 +257,11 @@
    "beleg": "#1996"
   },
   "amtliche_warnungen/lawinen_lagebericht.en.txt": {
-   "sha256": "2d53df607207b85ad49c8ac5ca196109af46e17e8340d8c82a788debbc0fc80a",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "643db0d11be1784023cd978f7ad7cb44a998d169b998ed15fb58bd2e2d739635",
+   "art": "fachlich",
+   "datum": "2026-12-04",
+   "beleg": "#3714",
+   "notiz": "Telegram-Langform amtliche Warnung: Block je Warnung, aufklappbarer Block Quellen (Spec feat_3714, Vorher/Nachher-Vorschau, PO-Konzept #3710 Entscheidung 4); nur Abschnitt Telegram"
   },
   "amtliche_warnungen/ortsvergleich_nur.de.html": {
    "sha256": "07c423d0af02e06675bdeae2ab3643e325fb9143eba3276f87a7bdfe3022ced3",
@@ -264,10 +270,11 @@
    "beleg": "#1996"
   },
   "amtliche_warnungen/ortsvergleich_nur.de.txt": {
-   "sha256": "aea7f3de6dc169486da7d6e381072431c6a77556a38d53a5f5e2c22f0b402474",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "c875760f52341dd2512898d88eb8937c6f064b6a4b6b21b60b27294d39b05ab1",
+   "art": "fachlich",
+   "datum": "2026-12-04",
+   "beleg": "#3714",
+   "notiz": "Telegram-Langform amtliche Warnung: Block je Warnung, aufklappbarer Block Quellen (Spec feat_3714, Vorher/Nachher-Vorschau, PO-Konzept #3710 Entscheidung 4); nur Abschnitt Telegram"
   },
   "amtliche_warnungen/ortsvergleich_nur.en.html": {
    "sha256": "fb22a7c549a097c77980dae9f844f18ea905b084a6299be9487bd178c4624487",
@@ -276,10 +283,11 @@
    "beleg": "#1996"
   },
   "amtliche_warnungen/ortsvergleich_nur.en.txt": {
-   "sha256": "34631197a54e9b7c335a6b1858d8f7b51cc86f9c18637de3370b417f3d6e8eb7",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "15252540c17d89775bbb27f34b109889ce8a4e34c37439f3c237defb2790707d",
+   "art": "fachlich",
+   "datum": "2026-12-04",
+   "beleg": "#3714",
+   "notiz": "Telegram-Langform amtliche Warnung: Block je Warnung, aufklappbarer Block Quellen (Spec feat_3714, Vorher/Nachher-Vorschau, PO-Konzept #3710 Entscheidung 4); nur Abschnitt Telegram"
   },
   "amtliche_warnungen/quelltext_franzoesisch.de.html": {
    "sha256": "f4edc3cb26d5211575cdb8408e7dfd26efed84bba6c74e08a068e243bd8bf154",
@@ -288,10 +296,11 @@
    "beleg": "#1996"
   },
   "amtliche_warnungen/quelltext_franzoesisch.de.txt": {
-   "sha256": "d0e7dfcf3ec337b2cc745e53a392a4556c571f73b8bc9beea8f68090ccff9d89",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "1676d4254a8c57d82d80b0f08b498a583bc392639cafe934bd08a0caf0d48ff6",
+   "art": "fachlich",
+   "datum": "2026-12-04",
+   "beleg": "#3714",
+   "notiz": "Telegram-Langform amtliche Warnung: Block je Warnung, aufklappbarer Block Quellen (Spec feat_3714, Vorher/Nachher-Vorschau, PO-Konzept #3710 Entscheidung 4); nur Abschnitt Telegram"
   },
   "amtliche_warnungen/quelltext_franzoesisch.en.html": {
    "sha256": "e43ab06aaca26eb34bbbd7a5484a22f57ef09373fda0dfb4a12dabe548e85f29",
@@ -300,10 +309,11 @@
    "beleg": "#1996"
   },
   "amtliche_warnungen/quelltext_franzoesisch.en.txt": {
-   "sha256": "ecec259205c32c3db6aa949edce17c1db939e682ed58d226f60689513af52183",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "1b1d6db6f47b33a810d09e83e178e56c9d5793e2ee4fca2362a9cf31a55420e9",
+   "art": "fachlich",
+   "datum": "2026-12-04",
+   "beleg": "#3714",
+   "notiz": "Telegram-Langform amtliche Warnung: Block je Warnung, aufklappbarer Block Quellen (Spec feat_3714, Vorher/Nachher-Vorschau, PO-Konzept #3710 Entscheidung 4); nur Abschnitt Telegram"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.de.html": {
    "sha256": "a2b6ab1f07537c7db7aa4f31eb546498ecc471448d5da3bc1957050de719d448",
