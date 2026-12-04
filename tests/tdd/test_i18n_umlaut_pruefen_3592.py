@@ -54,7 +54,7 @@ def _keine_ersatzschreibung(t: str) -> None:
 # ------------------------------------------------------------------ AC-1
 
 
-def test_ac1_telegram_orte_de_bitte_selbst_pruefen_mit_umlaut(mit):
+def test_ac1_telegram_orte_de_bitte_selbst_pruefen_mit_umlaut(mit):  # noqa: F811
     STATE["unavailable"] = True
     for _uid, snap in zwei_nutzer(mit, preset(), lang="de"):
         tg = text(snap, "telegram")
@@ -62,7 +62,7 @@ def test_ac1_telegram_orte_de_bitte_selbst_pruefen_mit_umlaut(mit):
         _keine_ersatzschreibung(tg)
 
 
-def test_ac1_ac5_telegram_orte_en_unveraendert(mit):
+def test_ac1_ac5_telegram_orte_en_unveraendert(mit):  # noqa: F811
     STATE["unavailable"] = True
     for _uid, snap in zwei_nutzer(mit, preset(), lang="en"):
         tg = text(snap, "telegram")
@@ -73,7 +73,7 @@ def test_ac1_ac5_telegram_orte_en_unveraendert(mit):
 # ------------------------------------------------------------------ AC-2
 
 
-def test_ac2_orts_mail_html_de_text_und_detail_mit_umlaut(mit):
+def test_ac2_orts_mail_html_de_text_und_detail_mit_umlaut(mit):  # noqa: F811
     STATE["unavailable"] = True
     for _uid, snap in zwei_nutzer(mit, preset(), lang="de"):
         mail = snap.sendungen("email")[-1]
@@ -174,7 +174,7 @@ def test_ac6_fehlerantwort_kurzform_kanal_de_konto_bleibt_en_ohne_umlaut(netz, k
 # ------------------------------------------------------------------ AC-6
 
 
-def test_ac6_sms_und_premium_sms_orte_bleiben_x_token_ohne_umlaut(mit):
+def test_ac6_sms_und_premium_sms_orte_bleiben_x_token_ohne_umlaut(mit):  # noqa: F811
     STATE["unavailable"] = True
     for _uid, snap in zwei_nutzer(mit, preset(), lang="de"):
         sms = text(snap, "sms")
