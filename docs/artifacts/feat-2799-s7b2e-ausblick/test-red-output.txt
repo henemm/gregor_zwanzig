@@ -1,0 +1,509 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.6.0
+rootdir: /home/hem/gregor_zwanzig/.claude/worktrees/feat-2799-s7b2c
+configfile: pyproject.toml
+plugins: xdist-3.8.0, timeout-2.4.0, anyio-4.14.2, socket-0.8.0
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+collected 112 items
+
+tests/tdd/test_2799_s7b2e_ausblick.py FFFFFFFFF..FF                      [ 11%]
+tests/tdd/test_2799_s7a1_ampel_ableitung.py .......................FFF.. [ 36%]
+....                                                                     [ 40%]
+tests/tdd/test_2799_s7a2_ampel_aktivierung.py ....................FF.... [ 63%]
+..............                                                           [ 75%]
+tests/tdd/test_2799_s7a3b_nacht.py .........................FF           [100%]
+
+=================================== FAILURES ===================================
+__ test_ausblick_html_zwei_etappen_verschiedene_farbe_und_relativer_text[de] ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x774be0ea5d60>
+lang = 'de'
+
+    @pytest.mark.parametrize("lang", ["de", "en"])
+    def test_ausblick_html_zwei_etappen_verschiedene_farbe_und_relativer_text(monkeypatch, lang):
+        """AC-1: Etappe 1 hoechste Stelle 1800 m, Etappe 2 2400 m, beide
+        Nullgradgrenze 2100 m. HTML: "+300 m über höchster Stelle (2100 m)"
+        ungetoent bzw. "−300 m unter höchster Stelle (2100 m)" orange (Katalogform,
+        U+2212); Schneefall 1500 m -300 orange bzw. -900 rot. Der Bezug kommt je
+        Etappe aus dem echten ``_build_stage_trend``.
+        RED heute: beide Zeilen "2100 m", ungetoent."""
+        _aktiviert(monkeypatch)
+        trip = _trip((1200, 1800), (1500, 2400))
+        rep = _bericht(trip, _ausblick(trip, lang), lang)
+        zeilen = _html_zeilen(rep.email_html)
+>       assert zeilen == [_soll(lang, 1800), _soll(lang, 2400)], zeilen
+E       AssertionError: [[('2100 m', None), ('1500 m', None)], [('2100 m', None), ('1500 m', None)]]
+E       assert [[('2100 m', ...00 m', None)]] == [[('+300 m üb... m)', 'red')]]
+E         
+E         At index 0 diff: [('2100 m', None), ('1500 m', None)] != [('+300 m über höchster Stelle (2100 m)', None), ('−300 m unter höchster Stelle (1500 m)', 'orange')]
+E         Use -v to get more diff
+
+tests/tdd/test_2799_s7b2e_ausblick.py:260: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+__ test_ausblick_html_zwei_etappen_verschiedene_farbe_und_relativer_text[en] ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x774be0ea5880>
+lang = 'en'
+
+    @pytest.mark.parametrize("lang", ["de", "en"])
+    def test_ausblick_html_zwei_etappen_verschiedene_farbe_und_relativer_text(monkeypatch, lang):
+        """AC-1: Etappe 1 hoechste Stelle 1800 m, Etappe 2 2400 m, beide
+        Nullgradgrenze 2100 m. HTML: "+300 m über höchster Stelle (2100 m)"
+        ungetoent bzw. "−300 m unter höchster Stelle (2100 m)" orange (Katalogform,
+        U+2212); Schneefall 1500 m -300 orange bzw. -900 rot. Der Bezug kommt je
+        Etappe aus dem echten ``_build_stage_trend``.
+        RED heute: beide Zeilen "2100 m", ungetoent."""
+        _aktiviert(monkeypatch)
+        trip = _trip((1200, 1800), (1500, 2400))
+        rep = _bericht(trip, _ausblick(trip, lang), lang)
+        zeilen = _html_zeilen(rep.email_html)
+>       assert zeilen == [_soll(lang, 1800), _soll(lang, 2400)], zeilen
+E       AssertionError: [[('2100 m', None), ('1500 m', None)], [('2100 m', None), ('1500 m', None)]]
+E       assert [[('2100 m', ...00 m', None)]] == [[('+300 m ab... m)', 'red')]]
+E         
+E         At index 0 diff: [('2100 m', None), ('1500 m', None)] != [('+300 m above highest point (2100 m)', None), ('−300 m below highest point (1500 m)', 'orange')]
+E         Use -v to get more diff
+
+tests/tdd/test_2799_s7b2e_ausblick.py:260: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+______ test_ausblick_klartext_kompakt_telegram_de_en_gleiche_aussage[de] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x774be0ea59d0>
+lang = 'de'
+
+    @pytest.mark.parametrize("lang", ["de", "en"])
+    def test_ausblick_klartext_kompakt_telegram_de_en_gleiche_aussage(monkeypatch, lang):
+        """AC-2: Klartext und Telegram zeigen je Etappe denselben relativen Text
+        wie das HTML; die Kompakt-Zelle (``cells_ascii``) traegt dieselbe Form mit
+        U+2212, die Kompakt-Mail ihre 7bit-Faltung; Telegram ohne Toenung.
+        RED heute: absolute Werte in allen Kanaelen."""
+        _aktiviert(monkeypatch)
+        trip = _trip((1200, 1800), (1500, 2400))
+        rows = _ausblick(trip, lang)
+        soll = [[t for t, _s in _soll(lang, h)] for h in (1800, 2400)]
+    
+        voll = _bericht(trip, rows, lang)
+        html_texte = [[t for t, _s in z] for z in _html_zeilen(voll.email_html)]
+        klartext = _klartext_zeilen(voll.email_plain)
+        tage = [s.date for s in trip.stages]
+        bubble = _telegram_bubble(voll)
+        telegram = _telegram_zeilen(bubble, tage)
+>       assert klartext == soll, klartext
+E       AssertionError: [['2100 m', '1500 m'], ['2100 m', '1500 m']]
+E       assert [['2100 m', '...m', '1500 m']] == [['+300 m übe...le (1500 m)']]
+E         
+E         At index 0 diff: ['2100 m', '1500 m'] != ['+300 m über höchster Stelle (2100 m)', '−300 m unter höchster Stelle (1500 m)']
+E         Use -v to get more diff
+
+tests/tdd/test_2799_s7b2e_ausblick.py:286: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+______ test_ausblick_klartext_kompakt_telegram_de_en_gleiche_aussage[en] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x774be0ea5d60>
+lang = 'en'
+
+    @pytest.mark.parametrize("lang", ["de", "en"])
+    def test_ausblick_klartext_kompakt_telegram_de_en_gleiche_aussage(monkeypatch, lang):
+        """AC-2: Klartext und Telegram zeigen je Etappe denselben relativen Text
+        wie das HTML; die Kompakt-Zelle (``cells_ascii``) traegt dieselbe Form mit
+        U+2212, die Kompakt-Mail ihre 7bit-Faltung; Telegram ohne Toenung.
+        RED heute: absolute Werte in allen Kanaelen."""
+        _aktiviert(monkeypatch)
+        trip = _trip((1200, 1800), (1500, 2400))
+        rows = _ausblick(trip, lang)
+        soll = [[t for t, _s in _soll(lang, h)] for h in (1800, 2400)]
+    
+        voll = _bericht(trip, rows, lang)
+        html_texte = [[t for t, _s in z] for z in _html_zeilen(voll.email_html)]
+        klartext = _klartext_zeilen(voll.email_plain)
+        tage = [s.date for s in trip.stages]
+        bubble = _telegram_bubble(voll)
+        telegram = _telegram_zeilen(bubble, tage)
+>       assert klartext == soll, klartext
+E       AssertionError: [['2100 m', '1500 m'], ['2100 m', '1500 m']]
+E       assert [['2100 m', '...m', '1500 m']] == [['+300 m abo...nt (1500 m)']]
+E         
+E         At index 0 diff: ['2100 m', '1500 m'] != ['+300 m above highest point (2100 m)', '−300 m below highest point (1500 m)']
+E         Use -v to get more diff
+
+tests/tdd/test_2799_s7b2e_ausblick.py:286: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_________ test_ausblick_etappe_ohne_hoehe_absolut_neutral_kein_fehler __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x774be2721e20>
+
+    def test_ausblick_etappe_ohne_hoehe_absolut_neutral_kein_fehler(monkeypatch):
+        """AC-3: Etappe 1 hat nur EINEN Wegpunkt (``_compute_stage_stats`` -> {},
+        keine hoechste Stelle; ``bezug_fuer(stage)`` saehe dagegen 1800 m) -> Zelle
+        absolut und ungetoent wie heute. Etappe 2 (2400 m) im selben Ausblick
+        bleibt relativ. RED heute: Etappe 2 absolut."""
+        _aktiviert(monkeypatch)
+        trip = _trip((1800,), (1500, 2400))
+        rep = _bericht(trip, _ausblick(trip, "de"), "de")
+        zeilen = _html_zeilen(rep.email_html)
+        assert zeilen[0] == [("2100 m", None), ("1500 m", None)], zeilen[0]
+>       assert zeilen[1] == _soll("de", 2400), zeilen[1]
+E       AssertionError: [('2100 m', None), ('1500 m', None)]
+E       assert [('2100 m', N...500 m', None)] == [('−300 m unt...0 m)', 'red')]
+E         
+E         At index 0 diff: ('2100 m', None) != ('−300 m unter höchster Stelle (2100 m)', 'orange')
+E         Use -v to get more diff
+
+tests/tdd/test_2799_s7b2e_ausblick.py:315: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+______________ test_ausblick_schneefallgrenze_null_bleibt_strich _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x774be251f830>
+
+    def test_ausblick_schneefallgrenze_null_bleibt_strich(monkeypatch):
+        """AC-3 (Sonderfall Schneefallgrenze): ohne Wert bleibt "–", der Wert 0
+        bleibt wie ohne Aktivierung (absolut, nie "… unter höchster Stelle (0 m)");
+        die Nullgradgrenze derselben Zeilen ist relativ.
+        RED heute: Nullgrad-Zellen absolut."""
+        trip = _trip((1200, 1800), (1500, 2400))
+        werte = {trip.stages[0].date: (FZ, None), trip.stages[1].date: (FZ, 0)}
+        vorher = _ausblick(trip, "de", werte)
+        _aktiviert(monkeypatch)
+        nachher = _ausblick(trip, "de", werte)
+        assert nachher[0]["cells"][1] == "–", nachher[0]["cells"]
+        assert nachher[0]["cell_bg"][1] == "", nachher[0]["cell_bg"]
+        assert nachher[1]["cells"][1] == vorher[1]["cells"][1], nachher[1]["cells"]
+        assert nachher[1]["cells_ascii"][1] == vorher[1]["cells_ascii"][1]
+        assert nachher[1]["cells_html"][1] == vorher[1]["cells_html"][1]
+        assert "Stelle" not in nachher[1]["cells"][1]
+>       assert [r["cells"][0] for r in nachher] == [_rel("de", 300, FZ), _rel("de", -300, FZ)]
+E       AssertionError: assert ['2100 m', '2100 m'] == ['+300 m über...lle (2100 m)']
+E         
+E         At index 0 diff: '2100 m' != '+300 m über höchster Stelle (2100 m)'
+E         Use -v to get more diff
+
+tests/tdd/test_2799_s7b2e_ausblick.py:335: AssertionError
+__________ test_ausblick_orte_gleiche_zellform_kontext_ortshoehe[de] ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x774be254ce90>
+lang = 'de'
+
+    @pytest.mark.parametrize("lang", ["de", "en"])
+    def test_ausblick_orte_gleiche_zellform_kontext_ortshoehe(monkeypatch, lang):
+        """AC-4: Ort 1800 m, Nullgradgrenze 2100 m -> "+300 m über Ortshöhe
+        (2100 m)" in HTML und Klartext des echten Orts-Vergleichs. Gegenprobe:
+        derselbe Baustein ``build_outlook_row`` mit demselben Rohwert und Bezug im
+        Kontext "route" ergibt die Etappenform -- nur der Kontext wechselt den Text.
+        RED heute: "2100 m"."""
+        from output.renderers.email.compare_html import _build_location_outlook_rows
+        from output.renderers.email.outlook import build_outlook_row
+        from services.weather_metrics import summarize_points
+        from tests.helpers.vergleichs_mail_fixture import _preset
+    
+        _aktiviert(monkeypatch)
+        ort = _ort(1800.0)
+        soll = [_rel(lang, 300, FZ, "ort"), _rel(lang, -300, SL, "ort")]
+        html, plain = _orte_mail(ort, lang)
+>       assert [[t for t, _s in z] for z in _html_zeilen(html)] == [soll], _html_zeilen(html)
+E       AssertionError: [[('2100 m', None), ('1500 m', 'orange')]]
+E       assert [['2100 m', '1500 m']] == [['+300 m übe...he (1500 m)']]
+E         
+E         At index 0 diff: ['2100 m', '1500 m'] != ['+300 m über Ortshöhe (2100 m)', '−300 m unter Ortshöhe (1500 m)']
+E         Use -v to get more diff
+
+tests/tdd/test_2799_s7b2e_ausblick.py:390: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  utils.timezone:timezone.py:139 Keine aufloesbare Zeitzone fuer golden-preset — es gilt Weltzeit (UTC). Ruhezeit, Tageszaehler und Faelligkeit rechnen damit NICHT in der Ortszeit.
+__________ test_ausblick_orte_gleiche_zellform_kontext_ortshoehe[en] ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x774bcf1832c0>
+lang = 'en'
+
+    @pytest.mark.parametrize("lang", ["de", "en"])
+    def test_ausblick_orte_gleiche_zellform_kontext_ortshoehe(monkeypatch, lang):
+        """AC-4: Ort 1800 m, Nullgradgrenze 2100 m -> "+300 m über Ortshöhe
+        (2100 m)" in HTML und Klartext des echten Orts-Vergleichs. Gegenprobe:
+        derselbe Baustein ``build_outlook_row`` mit demselben Rohwert und Bezug im
+        Kontext "route" ergibt die Etappenform -- nur der Kontext wechselt den Text.
+        RED heute: "2100 m"."""
+        from output.renderers.email.compare_html import _build_location_outlook_rows
+        from output.renderers.email.outlook import build_outlook_row
+        from services.weather_metrics import summarize_points
+        from tests.helpers.vergleichs_mail_fixture import _preset
+    
+        _aktiviert(monkeypatch)
+        ort = _ort(1800.0)
+        soll = [_rel(lang, 300, FZ, "ort"), _rel(lang, -300, SL, "ort")]
+        html, plain = _orte_mail(ort, lang)
+>       assert [[t for t, _s in z] for z in _html_zeilen(html)] == [soll], _html_zeilen(html)
+E       AssertionError: [[('2100 m', None), ('1500 m', 'orange')]]
+E       assert [['2100 m', '1500 m']] == [['+300 m abo...on (1500 m)']]
+E         
+E         At index 0 diff: ['2100 m', '1500 m'] != ['+300 m above location elevation (2100 m)', '−300 m below location elevation (1500 m)']
+E         Use -v to get more diff
+
+tests/tdd/test_2799_s7b2e_ausblick.py:390: AssertionError
+_____________ test_trend_zeile_ohne_bezug_m_bleibt_neutral_absolut _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x774bcf182a50>
+
+    def test_trend_zeile_ohne_bezug_m_bleibt_neutral_absolut(monkeypatch):
+        """AC-5: ``trend_zeile`` ohne ``bezug_m`` (Pruefkatalog, #3091-Tests) bleibt
+        auch bei aktivem ``AMPEL_LESER`` absolut und ungetoent, ohne Fehler.
+        Gegenprobe: mit ``bezug_m`` die relative Form und Toenung.
+        RED heute: ``trend_zeile`` kennt ``bezug_m`` nicht (TypeError)."""
+        from services.trip_report_scheduler import trend_zeile
+        from services.weather_metrics import aggregate_stage
+    
+        _aktiviert(monkeypatch)
+        trip = _trip((1200, 1800))
+        segs = [_swd(trip.stages[0].date, FZ, SL)]
+        ohne = trend_zeile(trip, aggregate_stage(segs), segs, "Sa", UTC, report_type="evening")
+        assert ohne["cells"] == ["2100 m", "1500 m"], ohne["cells"]
+        assert ohne["cell_bg"] == ["", ""], ohne["cell_bg"]
+    
+>       mit = trend_zeile(trip, aggregate_stage(segs), segs, "Sa", UTC, report_type="evening",
+                          bezug_m=2400.0)
+E       TypeError: trend_zeile() got an unexpected keyword argument 'bezug_m'
+
+tests/tdd/test_2799_s7b2e_ausblick.py:422: TypeError
+_________ test_stelle_ausblick_gate_ohne_und_mit_patch[freezing_level] _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x774be251d190>
+metrik = 'freezing_level'
+
+    @pytest.mark.parametrize("metrik", RELATIV)
+    def test_stelle_ausblick_gate_ohne_und_mit_patch(monkeypatch, metrik):
+        """AC-7: Stelle ``"ausblick"`` ohne Ausnahmemetrik; ``faerbt_an`` ist bis
+        zur Aktivierung falsch, nach dem Laufzeit-Patch wahr.
+        RED heute: unbekannte Stelle -> KeyError."""
+        from app.ampel import AMPEL_BESTANDSAUSNAHMEN, faerbt_an
+    
+>       assert AMPEL_BESTANDSAUSNAHMEN["ausblick"] == frozenset()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'ausblick'
+
+tests/tdd/test_2799_s7b2e_ausblick.py:476: KeyError
+_________ test_stelle_ausblick_gate_ohne_und_mit_patch[snowfall_limit] _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x774bcf183050>
+metrik = 'snowfall_limit'
+
+    @pytest.mark.parametrize("metrik", RELATIV)
+    def test_stelle_ausblick_gate_ohne_und_mit_patch(monkeypatch, metrik):
+        """AC-7: Stelle ``"ausblick"`` ohne Ausnahmemetrik; ``faerbt_an`` ist bis
+        zur Aktivierung falsch, nach dem Laufzeit-Patch wahr.
+        RED heute: unbekannte Stelle -> KeyError."""
+        from app.ampel import AMPEL_BESTANDSAUSNAHMEN, faerbt_an
+    
+>       assert AMPEL_BESTANDSAUSNAHMEN["ausblick"] == frozenset()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'ausblick'
+
+tests/tdd/test_2799_s7b2e_ausblick.py:476: KeyError
+____ test_ratsche_gefaerbt_je_stelle_gleich_leser_minus_ausnahme[ausblick] _____
+
+stelle = 'ausblick'
+
+    @pytest.mark.parametrize("stelle", STELLEN)
+    def test_ratsche_gefaerbt_je_stelle_gleich_leser_minus_ausnahme(stelle):
+        from app.ampel import AMPEL_BESTANDSAUSNAHMEN, AMPEL_LESER, faerbt_an
+    
+>       gefaerbt = {m for m in _alle_metrik_ids() if faerbt_an(stelle, m)}
+                                                     ^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_2799_s7a1_ampel_ableitung.py:590: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+stelle = 'ausblick', metric_id = 'temperature'
+
+    def faerbt_an(stelle: str, metric_id: Optional[str]) -> bool:
+        """Faerbt die Stelle diese Metrik? ``hat_ampel`` minus Bestandsausnahme;
+        liest ``AMPEL_LESER`` beim Aufruf (Aktivierung nur ueber die Konstante).
+        Unbekannte Stelle -> ``KeyError``."""
+>       return hat_ampel(metric_id) and metric_id not in AMPEL_BESTANDSAUSNAHMEN[stelle]
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'ausblick'
+
+src/app/ampel.py:382: KeyError
+____________ test_ratsche_ausnahmen_benannt_und_teilmenge_der_leser ____________
+
+    def test_ratsche_ausnahmen_benannt_und_teilmenge_der_leser():
+        from app.ampel import AMPEL_BESTANDSAUSNAHMEN, AMPEL_LESER
+    
+>       assert set(AMPEL_BESTANDSAUSNAHMEN) == set(STELLEN), sorted(AMPEL_BESTANDSAUSNAHMEN)
+E       AssertionError: ['orte_uebersicht', 'pille', 'sms', 'stundentabelle', 'telegram_stunde']
+E       assert {'orte_uebers...egram_stunde'} == {'ausblick', ...egram_stunde'}
+E         
+E         Extra items in the right set:
+E         'ausblick'
+E         Use -v to get more diff
+
+tests/tdd/test_2799_s7a1_ampel_ableitung.py:599: AssertionError
+_______________ test_ratsche_faerbt_an_liest_leser_zur_laufzeit ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x774bce6f35c0>
+
+    def test_ratsche_faerbt_an_liest_leser_zur_laufzeit(monkeypatch):
+        from app.ampel import faerbt_an
+    
+        # seit S7a2 ist cloud_total aktiviert -> Probe mit der (ungefaerbten) Luftfeuchte
+        assert not any(faerbt_an(s, "humidity") for s in STELLEN), "Vorbedingung: heute ungefaerbt"
+        _aktiviert(monkeypatch, {"humidity"})
+>       assert all(faerbt_an(s, "humidity") for s in STELLEN), (
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "faerbt_an muss AMPEL_LESER beim Aufruf lesen (S7a2 aktiviert nur ueber die Konstante)")
+
+tests/tdd/test_2799_s7a1_ampel_ableitung.py:613: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/tdd/test_2799_s7a1_ampel_ableitung.py:613: in <genexpr>
+    assert all(faerbt_an(s, "humidity") for s in STELLEN), (
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+stelle = 'ausblick', metric_id = 'humidity'
+
+    def faerbt_an(stelle: str, metric_id: Optional[str]) -> bool:
+        """Faerbt die Stelle diese Metrik? ``hat_ampel`` minus Bestandsausnahme;
+        liest ``AMPEL_LESER`` beim Aufruf (Aktivierung nur ueber die Konstante).
+        Unbekannte Stelle -> ``KeyError``."""
+>       return hat_ampel(metric_id) and metric_id not in AMPEL_BESTANDSAUSNAHMEN[stelle]
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'ausblick'
+
+src/app/ampel.py:382: KeyError
+_____________________ test_ac9_ausnahmen_je_stelle_benannt _____________________
+
+    def test_ac9_ausnahmen_je_stelle_benannt():
+        from app.ampel import AMPEL_BESTANDSAUSNAHMEN
+    
+>       assert dict(AMPEL_BESTANDSAUSNAHMEN) == SOLL_AUSNAHMEN_S7A2, sorted(AMPEL_BESTANDSAUSNAHMEN.items())
+E       AssertionError: [('orte_uebersicht', frozenset({'fresh_snow', 'wind_chill'})), ('pille', frozenset()), ('sms', frozenset()), ('stundentabelle', frozenset({'fresh_snow', 'sunshine', 'uv_index', 'wind_chill'})), ('telegram_stunde', frozenset({'sunshine'}))]
+E       assert {'stundentabe...zenset(), ...} == {'stundentabe...zenset(), ...}
+E         
+E         Omitting 5 identical items, use -vv to show
+E         Right contains 1 more item:
+E         {'ausblick': frozenset()}
+E         Use -v to get more diff
+
+tests/tdd/test_2799_s7a2_ampel_aktivierung.py:759: AssertionError
+______ test_ac9_gefaerbt_je_stelle_gleich_leser_minus_ausnahme[ausblick] _______
+
+stelle = 'ausblick'
+
+    @pytest.mark.parametrize("stelle", sorted(SOLL_AUSNAHMEN_S7A2))
+    def test_ac9_gefaerbt_je_stelle_gleich_leser_minus_ausnahme(stelle):
+        from app.ampel import AMPEL_LESER, faerbt_an
+    
+>       gefaerbt = {m for m in _alle_metrik_ids() if faerbt_an(stelle, m)}
+                                                     ^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_2799_s7a2_ampel_aktivierung.py:766: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+stelle = 'ausblick', metric_id = 'temperature'
+
+    def faerbt_an(stelle: str, metric_id: Optional[str]) -> bool:
+        """Faerbt die Stelle diese Metrik? ``hat_ampel`` minus Bestandsausnahme;
+        liest ``AMPEL_LESER`` beim Aufruf (Aktivierung nur ueber die Konstante).
+        Unbekannte Stelle -> ``KeyError``."""
+>       return hat_ampel(metric_id) and metric_id not in AMPEL_BESTANDSAUSNAHMEN[stelle]
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'ausblick'
+
+src/app/ampel.py:382: KeyError
+_____________ test_ac12_nacht_in_ampel_leser_ohne_bestandsausnahme _____________
+
+    def test_ac12_nacht_in_ampel_leser_ohne_bestandsausnahme():
+        """AC-12: ``temperature_night`` ist in ``AMPEL_LESER``, ohne neuen Eintrag
+        in ``AMPEL_BESTANDSAUSNAHMEN`` (bleibt Stand S7a2). RED heute: fehlt."""
+        from app.ampel import AMPEL_BESTANDSAUSNAHMEN, AMPEL_LESER
+    
+        assert "temperature_night" in AMPEL_LESER, sorted(AMPEL_LESER)
+>       assert dict(AMPEL_BESTANDSAUSNAHMEN) == SOLL_AUSNAHMEN_S7A2, sorted(AMPEL_BESTANDSAUSNAHMEN.items())
+E       AssertionError: [('orte_uebersicht', frozenset({'fresh_snow', 'wind_chill'})), ('pille', frozenset()), ('sms', frozenset()), ('stundentabelle', frozenset({'fresh_snow', 'sunshine', 'uv_index', 'wind_chill'})), ('telegram_stunde', frozenset({'sunshine'}))]
+E       assert {'stundentabe...zenset(), ...} == {'stundentabe...zenset(), ...}
+E         
+E         Omitting 5 identical items, use -vv to show
+E         Right contains 1 more item:
+E         {'ausblick': frozenset()}
+E         Use -v to get more diff
+
+tests/tdd/test_2799_s7a3b_nacht.py:481: AssertionError
+_______________ test_ac12_pille_faerbt_nacht_und_menge_je_stelle _______________
+
+    def test_ac12_pille_faerbt_nacht_und_menge_je_stelle():
+        """AC-12: an der Stelle Pille ist die Nacht-Tiefsttemperatur gefaerbt; die
+        gefaerbte Menge je Stelle bleibt ``AMPEL_LESER`` minus Bestandsausnahme.
+        RED heute: Pille faerbt die Metrik nicht."""
+        from app.ampel import AMPEL_LESER, faerbt_an
+    
+        assert faerbt_an("pille", "temperature_night"), "Stelle Pille färbt die Nacht nicht"
+        for stelle, ausnahme in SOLL_AUSNAHMEN_S7A2.items():
+>           gefaerbt = {m for m in _alle_metrik_ids() if faerbt_an(stelle, m)}
+                                                         ^^^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_2799_s7a3b_nacht.py:492: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+stelle = 'ausblick', metric_id = 'temperature'
+
+    def faerbt_an(stelle: str, metric_id: Optional[str]) -> bool:
+        """Faerbt die Stelle diese Metrik? ``hat_ampel`` minus Bestandsausnahme;
+        liest ``AMPEL_LESER`` beim Aufruf (Aktivierung nur ueber die Konstante).
+        Unbekannte Stelle -> ``KeyError``."""
+>       return hat_ampel(metric_id) and metric_id not in AMPEL_BESTANDSAUSNAHMEN[stelle]
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'ausblick'
+
+src/app/ampel.py:382: KeyError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /home/hem/gregor_zwanzig/.claude/worktrees/feat-2799-s7b2c/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /home/hem/gregor_zwanzig/.claude/worktrees/feat-2799-s7b2c/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_2799_s7b2e_ausblick.py::test_ausblick_html_zwei_etappen_verschiedene_farbe_und_relativer_text[de]
+FAILED tests/tdd/test_2799_s7b2e_ausblick.py::test_ausblick_html_zwei_etappen_verschiedene_farbe_und_relativer_text[en]
+FAILED tests/tdd/test_2799_s7b2e_ausblick.py::test_ausblick_klartext_kompakt_telegram_de_en_gleiche_aussage[de]
+FAILED tests/tdd/test_2799_s7b2e_ausblick.py::test_ausblick_klartext_kompakt_telegram_de_en_gleiche_aussage[en]
+FAILED tests/tdd/test_2799_s7b2e_ausblick.py::test_ausblick_etappe_ohne_hoehe_absolut_neutral_kein_fehler
+FAILED tests/tdd/test_2799_s7b2e_ausblick.py::test_ausblick_schneefallgrenze_null_bleibt_strich
+FAILED tests/tdd/test_2799_s7b2e_ausblick.py::test_ausblick_orte_gleiche_zellform_kontext_ortshoehe[de]
+FAILED tests/tdd/test_2799_s7b2e_ausblick.py::test_ausblick_orte_gleiche_zellform_kontext_ortshoehe[en]
+FAILED tests/tdd/test_2799_s7b2e_ausblick.py::test_trend_zeile_ohne_bezug_m_bleibt_neutral_absolut
+FAILED tests/tdd/test_2799_s7b2e_ausblick.py::test_stelle_ausblick_gate_ohne_und_mit_patch[freezing_level]
+FAILED tests/tdd/test_2799_s7b2e_ausblick.py::test_stelle_ausblick_gate_ohne_und_mit_patch[snowfall_limit]
+FAILED tests/tdd/test_2799_s7a1_ampel_ableitung.py::test_ratsche_gefaerbt_je_stelle_gleich_leser_minus_ausnahme[ausblick]
+FAILED tests/tdd/test_2799_s7a1_ampel_ableitung.py::test_ratsche_ausnahmen_benannt_und_teilmenge_der_leser
+FAILED tests/tdd/test_2799_s7a1_ampel_ableitung.py::test_ratsche_faerbt_an_liest_leser_zur_laufzeit
+FAILED tests/tdd/test_2799_s7a2_ampel_aktivierung.py::test_ac9_ausnahmen_je_stelle_benannt
+FAILED tests/tdd/test_2799_s7a2_ampel_aktivierung.py::test_ac9_gefaerbt_je_stelle_gleich_leser_minus_ausnahme[ausblick]
+FAILED tests/tdd/test_2799_s7a3b_nacht.py::test_ac12_nacht_in_ampel_leser_ohne_bestandsausnahme
+FAILED tests/tdd/test_2799_s7a3b_nacht.py::test_ac12_pille_faerbt_nacht_und_menge_je_stelle
+================== 18 failed, 94 passed, 2 warnings in 10.97s ==================
