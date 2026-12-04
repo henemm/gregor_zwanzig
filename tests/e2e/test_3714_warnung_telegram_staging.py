@@ -79,6 +79,14 @@ def test_ac12_warnung_kommt_im_blocklayout_im_test_chat_an(tmp_path, lang):
                           label="Extreme Hitze", valid_from=jetzt,
                           valid_to=jetzt + timedelta(hours=12), region_label="Var & Alpes")
     uid = f"e2e-3714-{lang}-{uuid.uuid4().hex[:6]}"
+    # Empfaenger kommt aus dem Profil (recipient.for_user); erfundene Chat-ID im
+    # isolierten Datenbaum der Testsitzung -- die Herkunftssperre (#1476) leitet
+    # den Versand aus dem Arbeitsordner auf den Staging-Test-Chat um.
+    from app.loader import get_data_dir
+
+    profil = get_data_dir(uid)
+    profil.mkdir(parents=True, exist_ok=True)
+    (profil / "user.json").write_text(json.dumps({"telegram_chat_id": "900000000"}))
     trip = _make_trip("rich", send_sms=False)
     trip.name = "[TEST] #3714 Tirol & Werdenfels"
     svc = NotificationService(settings=settings, user_id=uid)
