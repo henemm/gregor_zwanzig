@@ -27,7 +27,7 @@ English: send HELP
 [[Gibtsnicht] Trip nicht gefunden]
 
 Kein Trip mit Name 'Gibtsnicht' gefunden.
-Bitte pruefen ob der Trip-Name korrekt ist.
+Bitte prüfen ob der Trip-Name korrekt ist.
 ----- telegram_mehrdeutig -----
 [Error]
 

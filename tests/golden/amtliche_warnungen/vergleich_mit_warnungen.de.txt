@@ -3,7 +3,7 @@ ORTE
 Datum: Donnerstag, 29.10.2026
 Erstellt: 29.10.2026 05:00 (CET)
 
-⚠️ Amtliche Warnungen aktuell nicht abrufbar — bitte selbst pruefen.
+⚠️ Amtliche Warnungen aktuell nicht abrufbar — bitte selbst prüfen.
 
 --------------------------------------------------
 Innsbruck
@@ -162,7 +162,7 @@ Gregor Zwanzig
 ===== ✂ =====
 
 <b>Golden-Vergleich</b> · Briefing · 29.10.2026
-⚠️ Amtliche Warnungen aktuell nicht abrufbar — bitte selbst pruefen.
+⚠️ Amtliche Warnungen aktuell nicht abrufbar — bitte selbst prüfen.
 4 Orte: Innsbruck, Lienz, Kufstein, Brenner
 
 <b>📍 Innsbruck</b>
@@ -218,7 +218,7 @@ Fehler: Zeitueberschreitung beim Abruf
 ===== ✂ =====
 
 Briefing · 29.10.2026
-⚠️ Amtliche Warnungen aktuell nicht abrufbar — bitte selbst pruefen.
+⚠️ Amtliche Warnungen aktuell nicht abrufbar — bitte selbst prüfen.
 4 Orte: Innsbruck, Lienz, Kufstein, Brenner
 
 <b>📍 Innsbruck</b>

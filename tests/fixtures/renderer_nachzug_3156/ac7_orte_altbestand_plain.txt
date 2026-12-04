@@ -3,7 +3,7 @@ ORTE
 Datum: <WT>, <DATUM>
 Erstellt: <ZEIT>
 
-⚠️ Amtliche Warnungen aktuell nicht abrufbar — bitte selbst pruefen.
+⚠️ Amtliche Warnungen aktuell nicht abrufbar — bitte selbst prüfen.
 
 --------------------------------------------------
 Kronplatz

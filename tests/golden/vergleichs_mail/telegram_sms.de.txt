@@ -1,5 +1,5 @@
 <b>Golden-Vergleich</b> · Briefing · 29.10.2026
-⚠️ Amtliche Warnungen aktuell nicht abrufbar — bitte selbst pruefen.
+⚠️ Amtliche Warnungen aktuell nicht abrufbar — bitte selbst prüfen.
 4 Orte: Innsbruck, Lienz, Kufstein, Brenner
 
 <b>📍 Innsbruck</b>
@@ -48,7 +48,7 @@
 Fehler: Zeitueberschreitung beim Abruf
 ----
 Briefing · 29.10.2026
-⚠️ Amtliche Warnungen aktuell nicht abrufbar — bitte selbst pruefen.
+⚠️ Amtliche Warnungen aktuell nicht abrufbar — bitte selbst prüfen.
 4 Orte: Innsbruck, Lienz, Kufstein, Brenner
 
 <b>📍 Innsbruck</b>

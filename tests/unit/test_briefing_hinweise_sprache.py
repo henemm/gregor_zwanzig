@@ -69,7 +69,7 @@ def test_nicht_abrufbar_englisch_und_deutsch():
     assert plain(ascii_safe=True, lang="en").startswith("!! Official warnings")
     assert "Official warnings currently unavailable</strong>" in html(lang="en")
     assert "Bitte" not in html(lang="en") and "Warndienst" not in html(lang="en")
-    assert plain() == "⚠️ Amtliche Warnungen aktuell nicht abrufbar — bitte selbst pruefen."
+    assert plain() == "⚠️ Amtliche Warnungen aktuell nicht abrufbar — bitte selbst prüfen."
     assert plain(lang="de") == plain()
     assert html(lang="de") == html()
     assert "Amtliche Warnungen aktuell nicht abrufbar</strong>" in html()

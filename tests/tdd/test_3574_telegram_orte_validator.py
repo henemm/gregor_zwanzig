@@ -649,7 +649,7 @@ def test_ac5_nachhol_absatz_im_kopf_ist_erlaubt(tmp_path):
 def test_ac5_warnungen_nicht_abrufbar_in_der_ortsnachricht_ist_verstoss(tmp_path):
     """AC-5 (Spec AC-11): der Hinweis 'Warnungen nicht abrufbar' steht nur im Kopf."""
     roh, msgs = _gueltig(FUENF)
-    hinweis = "⚠️ Amtliche Warnungen aktuell nicht abrufbar — bitte selbst pruefen."
+    hinweis = "⚠️ Amtliche Warnungen aktuell nicht abrufbar — bitte selbst prüfen."
     assert hinweis in msgs[0], msgs[0]
     kaputt = _bearbeite(msgs, "Lienz", _einfuegen(0, hinweis))
     _verstoss(_pruefe_orte(tmp_path, roh, kaputt), nennt=("Warnungen nicht abrufbar",))

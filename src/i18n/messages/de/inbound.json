@@ -1,6 +1,6 @@
 {
   "inbound.antwort.fehler.betreff": "Befehl fehlgeschlagen",
-  "inbound.antwort.fehler.text": "Befehl konnte nicht sicher ausgefuehrt werden. Bitte mit STATUS pruefen, bevor du ihn erneut sendest.",
+  "inbound.antwort.fehler.text": "Befehl konnte nicht sicher ausgeführt werden. Bitte mit STATUS prüfen, bevor du ihn erneut sendest.",
   "inbound.antwort.kontingent.betreff": "Tageskontingent erschöpft",
   "inbound.antwort.kontingent.text": "Tageskontingent für Abrufe erschöpft, automatische Briefings und Alarme laufen weiter.",
   "inbound.antwort.intern.betreff": "Fehler",
@@ -10,7 +10,7 @@
   "inbound.antwort.mehrdeutig": "Mehrdeutig",
   "inbound.antwort.trip_nicht_gefunden.betreff": "[{trip_name}] Trip nicht gefunden",
   "inbound.antwort.trip_nicht_gefunden.text": "Kein Trip mit Name '{trip_name}' gefunden.",
-  "inbound.antwort.trip_nicht_gefunden.pruefen": "Bitte pruefen ob der Trip-Name korrekt ist.",
+  "inbound.antwort.trip_nicht_gefunden.pruefen": "Bitte prüfen ob der Trip-Name korrekt ist.",
   "inbound.antwort.tag.heute": "Heute",
   "inbound.antwort.tag.morgen": "Morgen",
   "inbound.antwort.tag_klein.heute": "heute",
