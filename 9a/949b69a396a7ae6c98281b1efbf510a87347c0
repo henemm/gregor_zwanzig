@@ -1,0 +1,45 @@
+{
+  "verified_commit": "9a949b69a396a7ae6c98281b1efbf510a87347c0",
+  "findings": [
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "staging mail trip+compare de",
+      "evidence": "staging_mail_pruefen --typ beide (de): Trip-Briefing und Orts-Vergleich echt zugestellt, briefing_mail_validator und email_spec_validator Exit 0; Stelle 'ausblick' inaktiv, Ausblick unveraendert absolut",
+      "workflow": "feat-2799-s7b2e-ausblick"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "staging mail trip+compare en",
+      "evidence": "staging_mail_pruefen --typ beide --lang en: Trip und Vergleich an +en@ zugestellt, beide Validatoren Exit 0",
+      "workflow": "feat-2799-s7b2e-ausblick"
+    },
+    {
+      "ac": "AC-1..AC-5,AC-7",
+      "status": "PASS",
+      "url": "lokal",
+      "evidence": "Relative Zellform nur bei aktiviertem AMPEL_LESER (Laufzeit-Patch); auf Staging inaktiv per Design, belegt durch echte Renderer-Tests (87 gruen) und Adversary VERIFIED mit Mutationen; Aktivierung folgt S7b2f",
+      "workflow": "feat-2799-s7b2e-ausblick"
+    }
+  ],
+  "verified_at": "2026-12-04T06:57:00.786926+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Trip- und Vergleichsmail DE/EN auf Staging zugestellt und validiert, Ausgabe ohne Aktivierung unveraendert",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "feat-2799-s7b2e-ausblick": {
+      "verdict": "VERIFIED: Trip- und Vergleichsmail DE/EN auf Staging zugestellt und validiert, Ausgabe ohne Aktivierung unveraendert",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-04T06:57:00.786926+00:00"
+    }
+  }
+}
