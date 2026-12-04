@@ -85,10 +85,25 @@ def _ordered(notices):
     return _sort_notices(notices)
 
 
+_EINZUG = "\u00a0" * 4
+_PUNKTE = ("🟢", "🟡", "🟠", "🔴")
+
+
 def _tg_parts(notices):
-    """(Kopfzeile, Warnungszeilen) der gerenderten Telegram-Nachricht."""
+    """(Kopfzeile, Warnungsbloecke) der gerenderten Telegram-Nachricht.
+
+    #3714: je Warnung ein Block (Zeile 1 Ampelpunkt + fetter Name, Folgezeilen
+    eingerueckt); ein "Block" ist hier dessen Zeilen, mit "\\n" verbunden."""
     lines = _telegram(notices).split("\n")
-    return lines[0], lines[1:1 + len(notices)]
+    bloecke: list[list[str]] = []
+    for z in lines[1:]:
+        if z.startswith(_PUNKTE):
+            bloecke.append([z])
+        elif z.startswith(_EINZUG) and bloecke:
+            bloecke[-1].append(z)
+        else:
+            break
+    return lines[0], ["\n".join(b) for b in bloecke]
 
 
 # ---------------------------------------------------------------------------
@@ -484,8 +499,10 @@ def test_ac9_telegram_lines_uniform_scope_stay_lean():
     telegram = _telegram(notices)
     assert telegram == (
         "<b>Le Var · Toulon, Hyeres · Warnstufe ORANGE (2/3)</b>\n"
-        "🟠 Extreme Hitze · Fr 10.07. · 06:00–20:00\n"
-        "🟠 Sturm · Sa 11.07. · 15:00–21:00\n"
+        "🟠 <b>Extreme Hitze</b>\n"
+        f"{_EINZUG}Fr 10.07. · 06:00–20:00\n"
+        "🟠 <b>Sturm</b>\n"
+        f"{_EINZUG}Sa 11.07. · 15:00–21:00\n"
         "Météo-France"
     ), f"Telegram bei einheitlichem Umfang veraendert: {telegram!r}"
 
@@ -500,7 +517,8 @@ def test_ac9_telegram_lines_uniform_scope_stay_lean():
     # Gueltigkeit — kein Umfangs-Anhang wie im uneinheitlichen Fall (AC-8).
     from output.renderers.alert.official_alerts import _display_label, _format_validity
     for n, line in zip(_ordered(notices), lines):
-        expected = f"🟠 {_display_label(n.alert)} · {_format_validity(n.alert, UTC)}"
+        expected = (f"🟠 <b>{_display_label(n.alert)}</b>\n"
+                    f"{_EINZUG}{_format_validity(n.alert, UTC)}")
         assert line == expected, (
             f"Umfangs-Behandlung der Zeile veraendert (erwartet schlank ohne "
             f"Umfang): {line!r} != {expected!r}"

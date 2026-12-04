@@ -26,6 +26,7 @@ import socket
 import threading
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -55,9 +56,15 @@ def _golden_txt(fall: str, lang: str) -> list[str]:
     return af.golden_pfad(f"{fall}.{lang}.txt").read_text(encoding="utf-8").split(af.TRENNER)
 
 
+_VORHER = Path(__file__).resolve().parents[1] / "fixtures" / \
+    "amtliche_warnung_telegram_vorher_3714.json"
+
+
 def _alt_tg(fall: str, lang: str) -> str:
-    """Telegram-Langform VOR dem Umbau (Golden, Abschnitt 2 der Warn-Faelle)."""
-    return _golden_txt(fall, lang)[2]
+    """Telegram-Langform VOR dem Umbau: Abschnitt 2 der Warn-Goldens im Stand vor
+    der Neufreigabe (AC-13), eingefroren, weil die Goldens selbst die neue Form
+    tragen (sonst verloere AC-4 sein Orakel)."""
+    return json.loads(_VORHER.read_text(encoding="utf-8"))[f"{fall}.{lang}"]
 
 
 def klartext(text: str) -> str:
@@ -300,6 +307,54 @@ def test_ac7_embed_maskiert_telegram_mail_klartext_unveraendert():
     assert klartext(angehaengt) == mail_anhang, "Telegram = Mail-Klartext, nur maskiert"
 
 
+def test_ac7_ortsname_mit_sonderzeichen_in_pin_zeile_maskiert():
+    """Adversary F001: uneinheitlicher Umfang -> je Block eine 📍-Zeile mit dem
+    Ortsnamen aus dem Ortsvergleich; Sonderzeichen darin muessen maskiert sein."""
+    gewitter = _alert(source="geosphere_warn", hazard="thunderstorm", level=3,
+                      label="Gewitter", valid_from=_zeit(29, 10), valid_to=_zeit(29, 18),
+                      region_label="Nord")
+    wind = _alert(source="geosphere_warn", hazard="wind_gust", level=2, label="Sturm",
+                  valid_from=_zeit(29, 12), valid_to=_zeit(29, 20), region_label="Süd")
+    notices = oa.build_compare_official_alert_notices(
+        ["a", "b", "c"], {"a": SONDER, "b": "Bergdorf", "c": "Talort"},
+        [(gewitter, ["a"]), (wind, ["b"])], lang="de")
+    text = oa.render_official_alert_telegram(
+        notices, prefix="Vergleich", source_label="GeoSphere Austria", tz=af.TZ,
+        show_scope=True, lang="de")
+    assert html_fehler(text) is None, f"{html_fehler(text)}\n{text}"
+    pins = [z for z in text.split("\n") if "📍" in z]
+    assert len(pins) == 2, f"uneinheitlicher Umfang -> 📍 je Block:\n{text}"
+    assert any("Müller &amp; Söhne &lt;Hütte&gt;" in z for z in pins), text
+    assert "<Hütte>" not in text, text
+    assert SONDER in klartext(text)
+
+
+def test_ac7_quellen_hinweis_mit_sonderzeichen_maskiert():
+    """Adversary F002: Hinweise im aufklappbaren Quellen-Block werden maskiert.
+    Echter Eingabeweg: die Sprachkennung eines MeteoAlarm-CAP-Blocks landet
+    (unbekannt -> Grossbuchstaben) im Quelltext-Hinweis."""
+    from services.official_alerts.meteoalarm import _extract_alerts_from_cap
+
+    cap = (
+        '<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2"><info>'
+        "<language>&lt;&amp;</language><event>Thunderstorm — Zone A</event>"
+        "<onset>2026-10-29T10:00:00+00:00</onset><expires>2026-10-29T18:00:00+00:00</expires>"
+        "<parameter><valueName>awareness_level</valueName><value>3; orange; Severe</value>"
+        "</parameter><parameter><valueName>awareness_type</valueName>"
+        "<value>3; thunderstorm</value></parameter>"
+        "<area><areaDesc>Zone A</areaDesc></area></info></alert>")
+    alerts = _extract_alerts_from_cap(cap)
+    assert len(alerts) == 1 and alerts[0].label_lang == "<&", alerts
+    notices = oa.build_official_alert_notices(
+        SimpleNamespace(all_waypoints=[0, 1, 2]), [(alerts[0], ["1"])], lang="en")
+    text = oa.render_official_alert_telegram(
+        notices, prefix="Trip", source_label="MeteoAlarm", tz=af.TZ, lang="en")
+    assert html_fehler(text) is None, f"{html_fehler(text)}\n{text}"
+    block = text[text.index("<blockquote expandable>"):]
+    assert "Source text in &lt;&amp;" in block, text
+    assert "Source text in <&" in klartext(block), text
+
+
 # ---- Fake-Telegram, der ungueltiges HTML wie die Bot-API ablehnt -------------
 
 def _freier_port() -> int:
@@ -475,7 +530,7 @@ def test_ac11_zwei_nutzer_strikt_getrennt(telegram):
     nutzer = [(f"tdd-3714-a-{uuid.uuid4().hex[:6]}", "Alpha-Trip Nordroute", "Ötztal",
                "Gewitter Nord"),
               (f"tdd-3714-b-{uuid.uuid4().hex[:6]}", "Beta-Trip Südroute", "Vinschgau",
-               "Sturm Süd")]
+               "Gewitter Süd")]
     alle = {w for _, name, region, label in nutzer for w in (name, region, label)}
     for uid, name, region, label in nutzer:
         telegram.sent.clear()

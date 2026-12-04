@@ -20,7 +20,8 @@ GR20 Golden · Amtliche Warnung · MeteoAlarm
 ===== ✂ =====
 
 <b>GR20 Golden · gesamte Route · Warnstufe ORANGE (2/3)</b>
-🟠 Mäßige Gewitterwarnung · Do 29.10. · 11:00–20:00
+🟠 <b>Mäßige Gewitterwarnung</b>
+    Do 29.10. · 11:00–20:00
 MeteoAlarm
 
 ===== ✂ =====

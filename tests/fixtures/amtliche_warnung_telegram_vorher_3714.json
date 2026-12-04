@@ -1,0 +1,12 @@
+{
+  "einzelne_warnung.de": "<b>GR20 Golden · gesamte Route · Warnstufe ORANGE (2/3)</b>\n🟠 Mäßige Gewitterwarnung · Do 29.10. · 11:00–20:00\nMeteoAlarm",
+  "einzelne_warnung.en": "<b>GR20 Golden · entire route · Warning level ORANGE (2/3)</b>\n🟠 Moderate thunderstorm warning · Thu 29 Oct · 11:00–20:00\nMeteoAlarm",
+  "gemischte_stufen.de": "<b>GR20 Golden · höchste Stufe ROT (3/3)</b>\n🔴 Zugang gesperrt — Monts Toulonnais · nur Toulon\n🟠 Waldbrand-Gefahr · nur Bastia\n🟡 Extreme Hitze · Do 29.10. · 01:00–23:59 · alle Orte\nMétéo-France (Waldbrand) · Präfektur (Zugangssperre) · Météo-France",
+  "gemischte_stufen.en": "<b>GR20 Golden · highest level RED (3/3)</b>\n🔴 Access closed — Monts Toulonnais · only Toulon\n🟠 Wildfire risk · only Bastia\n🟡 Heat · Thu 29 Oct · 01:00–23:59 · all locations\nMétéo-France (wildfire) · Prefecture (access closure) · Météo-France",
+  "ortsvergleich_nur.de": "<b>GR20 Golden · nur Hyères · Warnstufe ORANGE (2/3)</b>\n🟠 Sturm · Do 29.10. · 23:00 – Fr 30.10. 04:00\n🟠 Starkregen · Fr 30.10. · 07:00–13:00\nGeoSphere Austria",
+  "ortsvergleich_nur.en": "<b>GR20 Golden · only Hyères · Warning level ORANGE (2/3)</b>\n🟠 Storm · Thu 29 Oct · 23:00 – Fri 30 Oct 04:00\n🟠 Heavy rain · Fri 30 Oct · 07:00–13:00\nGeoSphere Austria",
+  "lawinen_lagebericht.de": "<b>GR20 Golden · Segment 2 · Lawinenstufe 3+</b>\n🟠 Lawinenstufe 3+ (erheblich) oberhalb Waldgrenze (vormittags) · Triebschnee, Altschnee · Do 29.10. · 16:00 – Fr 30.10. 16:00\nWSL-Institut für Schnee- und Lawinenforschung SLF\nhttps://www.slf.ch/de/lawinenbulletin\nMaßgeblich ist der Originalbericht des SLF.",
+  "lawinen_lagebericht.en": "<b>GR20 Golden · Segment 2 · Avalanche level 3+</b>\n🟠 Avalanche level 3+ (considerable) above treeline (in the morning) · wind slab, persistent weak layers · Thu 29 Oct · 16:00 – Fri 30 Oct 16:00\nWSL-Institut für Schnee- und Lawinenforschung SLF\nhttps://www.slf.ch/de/lawinenbulletin\nThe original SLF report is authoritative.",
+  "quelltext_franzoesisch.de": "<b>GR20 Golden · Segment 1 · Warnstufe ORANGE (2/3)</b>\n🟠 Orages — Chablais · Do 29.10. · 11:00–20:00\nMeteoAlarm",
+  "quelltext_franzoesisch.en": "<b>GR20 Golden · Segment 1 · Warning level ORANGE (2/3)</b>\n🟠 Orages — Chablais · Thu 29 Oct · 11:00–20:00\nMeteoAlarm\nSource text in French"
+}

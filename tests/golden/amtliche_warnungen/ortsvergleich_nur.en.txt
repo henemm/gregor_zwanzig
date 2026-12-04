@@ -23,8 +23,10 @@ GR20 Golden · Official warning · GeoSphere Austria
 ===== ✂ =====
 
 <b>GR20 Golden · only Hyères · Warning level ORANGE (2/3)</b>
-🟠 Storm · Thu 29 Oct · 23:00 – Fri 30 Oct 04:00
-🟠 Heavy rain · Fri 30 Oct · 07:00–13:00
+🟠 <b>Storm</b>
+    Thu 29 Oct · 23:00 – Fri 30 Oct 04:00
+🟠 <b>Heavy rain</b>
+    Fri 30 Oct · 07:00–13:00
 GeoSphere Austria
 
 ===== ✂ =====

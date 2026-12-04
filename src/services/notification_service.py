@@ -539,6 +539,7 @@ def _embed_official_notices(
         build_official_alert_notices, render_official_alert_notice_plain,
         render_warn_block,
     )
+    from output.renderers.telegram_blocks import esc
 
     embed_segment_km = _measured_event_km(alert_msg)
     embed_notices = build_official_alert_notices(
@@ -556,7 +557,8 @@ def _embed_official_notices(
         texts,
         html=texts.html.replace("</body></html>", embedded_html + "</body></html>"),
         plain=texts.plain + "\n\n" + extra_text,
-        telegram_body=texts.telegram_body + "\n\n" + extra_text,
+        # Issue #3714: Telegram ist HTML -- nur dort maskieren, Mail-Klartext bleibt.
+        telegram_body=texts.telegram_body + "\n\n" + esc(extra_text),
     )
 
 
