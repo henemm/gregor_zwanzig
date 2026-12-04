@@ -212,6 +212,21 @@ def test_eigene_metrics_liste_quelle_display_config(client):
     assert set(g["metrics"]) >= {"wind", "precipitation", "gust"}
 
 
+
+def test_altes_dateiformat_mit_trip_huelle_eigene_liste_quelle_display_config(client):
+    """Altbestand im Format ``{"trip": {...}}`` (der Lader packt aus): die eigene Liste
+    steht in der Huelle und gilt als ``display_config``, nicht als Profil-Vorlage."""
+    dc = {"metrics": [{"metric_id": m, "enabled": True, "bucket": "primary", "order": i}
+                      for i, m in enumerate(["wind", "gust"])]}
+    pfad = _trip(NUTZER_A, "t3718-huelle", aggregation={"profile": "wandern"}, display_config=dc)
+    pfad.write_text(json.dumps({"trip": json.loads(pfad.read_text(encoding="utf-8"))}), encoding="utf-8")
+    lader = _lader_grundauswahl(NUTZER_A, "t3718-huelle")
+    assert set(lader) >= {"wind", "gust"} and set(lader) != set(WANDERN_VORLAGE), \
+        "Messaufbau: Lader liest die Huelle und nimmt die eigene Liste"
+    g = _grundauswahl(client, "t3718-huelle")
+    assert g["quelle"] == "display_config"
+    assert g["metrics"] == lader
+
 # ---------------------------------------------------------------------------
 # AC-8: zwei Nutzer
 # ---------------------------------------------------------------------------

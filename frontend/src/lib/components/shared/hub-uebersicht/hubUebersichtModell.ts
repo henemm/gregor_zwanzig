@@ -35,10 +35,11 @@ import {
 	vergleichsKatalogIds,
 	type Ampel,
 	type AltSchluessel,
+	type Grundauswahl,
 	type MetrikEigenschaften,
 	type VorlagenAmpeln
 } from '../wetter-tab/ampelModell.ts';
-import { standAusAbo, type AboSicht } from '../wetter-tab/wetterZustand.ts';
+import { GrundauswahlFehlt, standAusAbo, type AboSicht } from '../wetter-tab/wetterZustand.ts';
 
 export type KennzahlId = 'status' | 'naechster-versand' | 'briefings' | 'zuletzt-raus' | 'kanaele';
 export type Sprungziel = { tab: string; anchor?: 'versand' };
@@ -144,21 +145,29 @@ export function tripAlertKanaele(trip: Trip): Kanal[] {
 function tripAlarmZaehler(
 	trip: Trip,
 	aufgeloest: Aufgeloest | null | undefined,
-	eig: Record<string, MetrikEigenschaften> | null | undefined
+	eig: Record<string, MetrikEigenschaften> | null | undefined,
+	grundauswahl?: Grundauswahl | null
 ): ReturnType<typeof alarmZaehler> | null {
 	if (!aufgeloest || !eig) return null;
 	// #3047 p5c: mit `eig` wie der Reiter — „nie eingestellt" = Register-Standard der Mail, nicht die Vorlage.
-	const stand = standAusAbo('route', trip as unknown as AboSicht, aufgeloest, {}, { eig });
-	return alarmZaehler(stand.ampel, stand.auswahl, eig);
+	// #3718: ohne eigene Anzeige-Einstellung die Grundauswahl des Laders; noch nicht geladen ⇒ wie Ladefehler.
+	try {
+		const stand = standAusAbo('route', trip as unknown as AboSicht, aufgeloest, {}, { eig, grundauswahl });
+		return alarmZaehler(stand.ampel, stand.auswahl, eig);
+	} catch (e) {
+		if (e instanceof GrundauswahlFehlt) return null;
+		throw e;
+	}
 }
 
 /** Text der Alarm-Zeile der Trip-Übersicht = Zähler des Reiters Wetter; Ladefehler ⇒ „—". */
 export function tripAlarmAbText(
 	trip: Trip,
 	aufgeloest: Aufgeloest | null | undefined,
-	eig: Record<string, MetrikEigenschaften> | null | undefined
+	eig: Record<string, MetrikEigenschaften> | null | undefined,
+	grundauswahl?: Grundauswahl | null
 ): string {
-	const z = tripAlarmZaehler(trip, aufgeloest, eig);
+	const z = tripAlarmZaehler(trip, aufgeloest, eig, grundauswahl);
 	if (!z) return '—';
 	return tr(z.schluessel as MessageKey, z.werte);
 }

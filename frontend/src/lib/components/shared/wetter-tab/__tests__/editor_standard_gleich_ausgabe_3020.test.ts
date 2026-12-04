@@ -92,18 +92,13 @@ function reiterMenge(liste: Liste, abo: Json, antwort?: Json): string[] {
 	return Z.standAusAbo(KIND[liste], abo, aufgeloestVon(abo), KIND[liste] === 'vergleich' ? ALT : {}, { eig: EIG, grundauswahl: antwort?.grundauswahl } as never).auswahl;
 }
 
-/** Befund B9 (r1-g-belege.md): `display_config` NUR mit `placements`. #3718: bleibt bis zur Implementierung (GREEN)
- *  ausgenommen, weil das Test-Gate einen vorher grünen Test in TDD-RED nicht rot werden lässt; denselben Weg prüfen
- *  die neuen Fälle `ohne_anzeige_*` (Weg „tabelle") rot. Die Implementierung ENTFERNT diese Ausnahme (Spec DoD). */
-const BEFUND_B9 = schluessel('trip_tabellen', 'altbestand_ohne_metrics', 'tabelle');
-
 /** `erwartet` gilt für diesen Weg auch auf der Python-Seite (sonst nur Karte = Ausgabe). */
 function pruefe(liste: Liste, id: string, erwartetGilt: Weg | null): void {
 	for (const weg of ['roh', 'tabelle'] as Weg[]) {
 		const s = aus(liste, id, weg);
 		const karte = karteFolge(s.antwort, STELLE[liste]);
 		assert.deepEqual(karte, ausgabeFolge(liste, s), `${id} (${weg}): Karte zeigt an ${STELLE[liste]} eine andere Folge als die Ausgabe`);
-		if (schluessel(liste, id, weg) !== BEFUND_B9) assert.deepEqual(menge(reiterMenge(liste, s.abo, s.antwort)), menge(s.antwort.rows.map((r: Json) => r.metric_id)), `${id} (${weg}): Reiter Wetter zeigt eine andere Menge als die Karte`);
+		assert.deepEqual(menge(reiterMenge(liste, s.abo, s.antwort)), menge(s.antwort.rows.map((r: Json) => r.metric_id)), `${id} (${weg}): Reiter Wetter zeigt eine andere Menge als die Karte`);
 		if (weg === erwartetGilt) assert.deepEqual(karte, imKartenVokabular(liste, zustand(liste, id).erwartet), `${id} (${weg}): andere Folge als editor_standard.json`);
 	}
 }

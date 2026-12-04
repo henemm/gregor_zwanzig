@@ -409,7 +409,34 @@ export type AuswahlQuellen = {
 	eig?: Record<string, MetrikEigenschaften>;
 	/** Anlege-Kette: ohne Liste gilt die Vorlage (einziger verbliebener Vorlagen-Rueckfall). */
 	alsVorlage?: boolean;
+	/** #3718 (A2): vom Lader aufgeloeste Grundauswahl des Trips, Feld `grundauswahl` der Antwort
+	 *  `GET /api/briefings/{id}/placements`; `null` = Abruf gescheitert. */
+	grundauswahl?: Grundauswahl | null;
 };
+
+/** #3718: Grundauswahl, die der Python-Lader fuer einen Trip waehlt (Mail und Karte), mit Herkunft. */
+export type Grundauswahl = { quelle: 'display_config' | 'weather_config' | 'profil'; metrics: string[] };
+
+/** `display_config` traegt allein die Tabelle `placements` (wie Python loader `_nur_placements`, #3122 B2b). */
+function nurPlacements(dc: unknown): boolean {
+	if (!dc || typeof dc !== 'object' || Array.isArray(dc)) return false;
+	const p = (dc as Record<string, unknown>).placements;
+	return Object.keys(dc).length === 1 && !!p && typeof p === 'object' && !Array.isArray(p);
+}
+
+/** #3718: Gilt die Server-Grundauswahl (Lader) statt einer eigenen Liste? Als Daten je Kontext
+ *  (Ratsche context_herkunft_zweige_eingefroren): Trip ohne `display_config` (Schluessel fehlt) oder
+ *  nur mit `placements`; `{}`/`metrics: []`/`null` bleiben Register-Standard. Der Vergleich kennt den
+ *  Fall nicht. */
+const GRUNDAUSWAHL_GILT: Record<Kontext, (dc: unknown) => boolean> = {
+	route: (dc) => dc === undefined || nurPlacements(dc),
+	vergleich: () => false
+};
+
+/** #3718: braucht die Erst-Hydration (ohne Anlege-Kette) die Server-Grundauswahl? */
+export function grundauswahlNoetig(context: Kontext, displayConfig: unknown, quellen: AuswahlQuellen = {}): boolean {
+	return !quellen.alsVorlage && GRUNDAUSWAHL_GILT[context](displayConfig);
+}
 
 /** Auswahl lesen: Trip aus `metrics[]` (enabled, mit Python-Ableitung der Kind-Groessen),
  *  Vergleich aus `active_metrics` (eindeutig, Alt- und Neuformat pro Element). Fehlt die Liste
@@ -424,6 +451,7 @@ export function auswahlLesen(
 	alt: AltSchluessel = {},
 	quellen: AuswahlQuellen = {}
 ): string[] {
+	if (grundauswahlNoetig(context, displayConfig, quellen) && quellen.grundauswahl) return [...quellen.grundauswahl.metrics];
 	const liste = AUSWAHL_QUELLE[context](displayConfig, alt);
 	if (liste) return liste;
 	const standard = quellen.alsVorlage ? [] : MAIL_STANDARD[context](quellen.eig ?? {}, alt);

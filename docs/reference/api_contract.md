@@ -1550,7 +1550,15 @@ placements = { version: 1,
             // Orte: hourly, email_format (#3059, aus display_config.email_format, fehlend = "full") },
   legend: { metrics: [ { metric_id, kuerzel, meaning } ],   // Kürzel, die der SMS-Renderer der Fläche für Metriken mit SMS-Haken sendet (Trip-Symboltabellen, Orte kurzform_kuerzel je Auswertung, z. B. Temperatur -> D/L); meaning aus kuerzel_bedeutung_de/en (metric_catalog.kuerzel_bedeutung: das Register-Kürzel der Orte-SMS, z. B. NS, liest die Bedeutung seiner Grammatikform NS24+), null wenn der Katalog keine führt
             fixed: [ { token, key } ] },                    // @14, !TS:H@14, L, M, H, WG, RA, AV4, X? -- Texte im Frontend
-  example_version: int }        // Version des festen Beispiel-Datensatzes
+  example_version: int,         // Version des festen Beispiel-Datensatzes
+  grundauswahl: { quelle: "display_config"|"weather_config"|"profil",   // nur Trip (#3718); im Ortsvergleich fehlt das Feld
+                  metrics: [<katalog-id>, ...] } }  // gewählte Metriken, die der Lader (app.loader.load_trip) für den Trip
+                                // wählt, in Lader-Folge (enabled, ohne abgeleitete Kinder). quelle: eigene Anzeige-Einstellung
+                                // (auch {}, metrics: [] oder null = Register-Standard), sonst Migration aus weather_config bzw.
+                                // Profil-Vorlage WEATHER_TEMPLATES[aggregation.profile] (fehlt display_config oder trägt es nur
+                                // placements, #3122 B2b). Der Reiter Wetter nimmt diese Liste, wenn das Abo keine eigene
+                                // Anzeige-Einstellung trägt (Reiter = Karte = Mail); fehlt sie, zeigt er einen Fehler statt
+                                // des Register-Standards. Die Vorschau (#3304) liefert das Feld für den Trip-Entwurf ebenso.
 ```
 
 - **Beispielwerte, SMS-Beispiel, Marken** entstehen aus dem festen Datensatz `src/services/placements_beispiel.py` (ohne Wetterabruf) über die Renderer des Versands: Trip `TripReportFormatter.format_email` (Abend-Briefing, Morgen nur bei reinem Morgen-Abo), Orte `compare_briefing_aufbau.compare_email_rendern`/`compare_kanaltexte_rendern`. Gelesen wird die fertige Ausgabe (HTML-Stundentabelle bzw. Übersicht, Telegram, SMS, Ausblick-Zeile). `passt_nicht_mehr`: Metrik mit SMS-Haken, deren Kürzel in der Beispiel-SMS fehlt (Trip: hinter der letzten enthaltenen; Orte: im ersten Ort). Gilt auch für Abos ohne gespeicherte Tabelle (`stored: false`), bei Orten mit nie eingestellter Grundauswahl über die Vorgabefolge, die der SMS-Renderer selbst nimmt. `nur_tageswert` (nur Trip): Telegram-Metrik ohne Spalte in der Telegram-Stundentabelle (Spaltenberechnung des Renderers, `CHANNEL_LIMITS`).
@@ -5486,6 +5494,7 @@ Ablage: `GZ_DATA_DIR/mcp/clients.json` (DCR-Clients) und `GZ_DATA_DIR/mcp/tokens
 
 ## Changelog
 
+- 2026-12-04: Issue #3718 (Spec `docs/specs/modules/fix_3718_reiter_grundauswahl_ohne_anzeige.md`) — `GET /api/briefings/{id}/placements?kind=route` und die Vorschau (`kind=route`) tragen neu `grundauswahl: {quelle, metrics}`: die vom unveränderten Lader gewählte Grundauswahl des Trips (`display_config` | `weather_config` | `profil`). Der Reiter Wetter zeigt für Trips ohne eigene Anzeige-Einstellung (fehlendes `display_config` oder nur `placements`) diese Auswahl statt des Register-Standards; Speichern aus dem Reiter schreibt Grundauswahl ± die geänderte Größe, `placements` bleiben. Ortsvergleich unverändert (kein Feld). Go reicht die Antwort unverändert durch.
 - 2026-12-03: Issue #3260 S3b2 (Spec `docs/specs/modules/feat_3260_s3b2_pille_abo_ampel.md`) — Stage-Weather-DTO `risk` (Abschnitt 23) hat den Wert `orange` als vierte Stufe: `green|yellow|orange|red`. Die Pille wird aus der Abo-Ampel bewertet (Parität mit dem Briefing), nicht mehr über die RiskEngine. Feldnamen und Struktur unverändert; `null` bei fehlender Wetterbasis.
 - 2026-11-30: Issue #3120 (Spec `docs/specs/modules/fix_3120_delta_alarm_ortszeitzone.md`) — Das Orts-Feld `timezone` wird von Python gelesen und beim Speichern erhalten (vorher verloren; Abschnitt 25). Kein Schema-Bruch: Feld nur wenn gesetzt, `omitempty` wie Go. Der Abweichungs-Alarm des Ortsvergleichs zeigt Uhrzeiten in der Orts-Zeitzone (Rückfall Koordinaten); Alarm-Felder bleiben unverändert.
 - 2026-11-28: Issue #2799 S7a2 (Spec `docs/specs/modules/feat_2799_s7a2_ampel_aktivierung.md`) — `cloud_total`, `cloud_low`, `dewpoint`, `sunshine` färben nach der Abo-Ampel (Pille, Trip-Stundentabelle, Orte-Übersicht/-Stunden, Ausblick, Telegram, SMS/Premium-SMS); Sonnenstunden nur als Tageswert (neue Stelle `telegram_stunde`). SMS-Token `CT`/`CL`/`DP`/`SU` zeigen ihren Wert erst ab Gelb (`sms_format.md` v2.51). Kein Endpunkt, kein Schemafeld geändert; Alarm unverändert.

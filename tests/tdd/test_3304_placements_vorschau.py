@@ -33,6 +33,8 @@ VORSCHAU = "/api/briefings/placements/vorschau"
 SCHLUESSEL = {"kind", "lang", "stored", "placements", "location_count", "columns",
               "fixed_rows", "rows", "sms_example", "outlook_reports", "blocks",
               "legend", "example_version"}
+#: #3718: der Trip traegt zusaetzlich die Grundauswahl des Laders (Orte nicht).
+SCHLUESSEL_TRIP = SCHLUESSEL | {"grundauswahl"}
 NAMEN_B = ("Bregenz", "Feldkirch")
 
 
@@ -108,7 +110,7 @@ def test_ac1_trip_vorschau_gleich_get_ansicht_nur_stored_false(client, rc):
     gespeichert = _get_ok(client, "v3304-trip", "route")
     vorschau = _vorschau_ok(client, "route", _entwurf(datei))
 
-    assert set(vorschau) == set(gespeichert) == SCHLUESSEL
+    assert set(vorschau) == set(gespeichert) == SCHLUESSEL_TRIP
     assert vorschau["stored"] is False
     assert _ohne_stored(vorschau) == _ohne_stored(gespeichert)
 
@@ -360,7 +362,7 @@ def test_ac9_regression_get_und_erstanlage_unveraendert(client, kind):
     else:
         _orte(NUTZER_A, "reg3304", anzahl=2)
     gelesen = _get_ok(client, "reg3304", kind)
-    assert set(gelesen) == SCHLUESSEL and gelesen["stored"] is False
+    assert set(gelesen) == (SCHLUESSEL_TRIP if kind == "route" else SCHLUESSEL) and gelesen["stored"] is False
     erst = client.get("/api/briefings/reg3304/placements/erstanlage",
                       params={"kind": kind, "user_id": NUTZER_A})
     assert erst.status_code == 200 and erst.json()["placements"] == gelesen["placements"]
@@ -432,7 +434,7 @@ def test_fix1_trip_entwurf_ohne_kennung_gleich_get_ansicht(client, rc, leer):
 
     vorschau = _vorschau_ok(client, "route", entwurf)
 
-    assert set(vorschau) == SCHLUESSEL
+    assert set(vorschau) == SCHLUESSEL_TRIP
     assert vorschau["stored"] is False
     assert _ohne_stored(vorschau) == _ohne_stored(gespeichert)
     assert not {"id", "entity_id", "briefing_id"} & set(vorschau)
