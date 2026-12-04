@@ -43,7 +43,7 @@ def _hinweise(tg: str, lang: str) -> dict[str, list[str]]:
 
 
 @pytest.mark.parametrize("lang", ["de", "en"])
-def test_ac1_nie_eingestellt_kein_ohne_wert_hinweis(mit, lang):
+def test_ac1_nie_eingestellt_kein_ohne_wert_hinweis(mit, lang):  # noqa: F811
     """AC-1: nie eingestellt + Orte ohne Niederschlagsart/Schneefallgrenze ->
     kein Hinweis "ohne Wert" (bzw. "no value") in irgendeinem Ortsblock."""
     for uid, snap in zwei_nutzer(mit, _nie_eingestellt(), lang=lang):
@@ -55,7 +55,7 @@ def test_ac1_nie_eingestellt_kein_ohne_wert_hinweis(mit, lang):
 
 
 @pytest.mark.parametrize("lang", ["de", "en"])
-def test_ac2_gespeichert_hinweis_nennt_genau_die_fehlenden(mit, lang):
+def test_ac2_gespeichert_hinweis_nennt_genau_die_fehlenden(mit, lang):  # noqa: F811
     """AC-2: gespeicherte Auswahl mit Niederschlagsart (an keinem Ort ein Wert)
     -> Hinweis bleibt und nennt genau diese Groesse."""
     from i18n import t
