@@ -300,7 +300,6 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     ("src/app/ampel.py", "AMPEL_LESER", "element"),
     # Issue #2799 S7a1: benannte Bestandsausnahmen je Faerbe-Stelle.
     ("src/app/ampel.py", "AMPEL_BESTANDSAUSNAHMEN['stundentabelle']", "element"),
-    ("src/app/ampel.py", "AMPEL_BESTANDSAUSNAHMEN['orte_uebersicht']", "element"),
     # Issue #2799 S7b1a: Metriken mit relativ (Offset zur Bezugshoehe)
     # gespeicherten Grenzen (Katalog-Kennungen aus _METRICS).
     ("src/app/ampel.py", "AMPEL_RELATIV", "element"),

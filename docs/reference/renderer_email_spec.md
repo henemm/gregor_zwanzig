@@ -457,6 +457,7 @@ Orte-Stunden (Bewölkung, tiefe Wolken, Taupunkt), 3-Tages-Ausblick und Trip-Stu
 die Stufe der Abo-Vorlage. **Sonnenstunden nur als Tageswert:** die Spalte „Sonne“ der
 Trip-Stundentabelle bleibt ungefärbt (Bestandsausnahme `stundentabelle`, die Spalte trägt stündlich
 die Direktstrahlung), ebenso die Telegram-Stundenzeilen; die Sonnen-Pille färbt die Tagessumme.
+**Seit #3260 S3c (2026-12-04)** färben gefühlte Temperatur (`wind_chill`), UV (`uv_index`) und Neuschnee (`fresh_snow`) in Trip-Stundentabelle, Nachttabelle, Orte-Übersicht und Orte-Stundenverlauf ebenfalls. Einzige stündliche Ausnahme bleibt `sunshine` in der Trip-Stundentabelle. Die Entscheidung fällt über `faerbt_an(stelle, metrik)`; Stelle `orte_stunden` ist neu. Spec: `docs/specs/modules/feat_3260_s3c_faerbung_eine_quelle.md`.
 Alarm bleibt für alle vier stumm (ADR-0010, `alarm_ab` = nie). Spec:
 `docs/specs/modules/feat_2799_s7a2_ampel_aktivierung.md`.
 

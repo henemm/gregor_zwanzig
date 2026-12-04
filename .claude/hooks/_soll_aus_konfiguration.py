@@ -1031,7 +1031,8 @@ def zieltag_versatz(preset: dict) -> set[int]:
 
 #: Zeilen der Vergleichstabelle mit Zell-Toenung, die der Validator prueft (Sicht ungeprueft).
 _ORTE_AMPEL = frozenset({"temperature", "wind", "gust", "precipitation", "rain_probability", "uv_index",
-                         "snow_depth"})  # #2799 S7a3a
+                         "snow_depth",  # #2799 S7a3a
+                         "wind_chill", "fresh_snow"})  # #3260 S3c
 
 
 def _orte_aus_tabelle(dc: dict, grundpaare: list[tuple[str, str]] | None) -> tuple:

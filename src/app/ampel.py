@@ -367,8 +367,11 @@ def hat_ampel(metric_id: Optional[str]) -> bool:
 AMPEL_BESTANDSAUSNAHMEN: dict[str, frozenset] = {
     # S7a2: ``sunshine`` traegt stuendlich ``dni_wm2`` -- nur der Tageswert
     # wird gefaerbt, nie eine Stundenzelle bzw. Telegram-Stundenzeile.
-    "stundentabelle": frozenset({"wind_chill", "uv_index", "fresh_snow", "sunshine"}),
-    "orte_uebersicht": frozenset({"wind_chill", "fresh_snow"}),
+    # #3260 S3c: gefuehlte Temperatur, UV und Neuschnee faerben ueberall.
+    "stundentabelle": frozenset({"sunshine"}),
+    "orte_uebersicht": frozenset(),
+    # #3260 S3c: Orte-Stundenverlauf (``compare_html._hour_zeilen``).
+    "orte_stunden": frozenset(),
     "pille": frozenset(),
     "sms": frozenset(),
     "telegram_stunde": frozenset({"sunshine"}),

@@ -130,6 +130,8 @@ Reihenfolge: S7a1, S7a2, S7a3, S7b1, S7b2, **S7f-ADR-Nachtrag vor S7c1**, S7c1, 
 
 ### Nachtrag Teil S7a1 (2026-11-28, technisch, keine sichtbare Änderung)
 
+> **Überholt in diesem Punkt (#3260 S3c, 2026-12-04, Nachtrag ADR-0106):** Die Bestandsausnahmen für gefühlte Temperatur, UV und Neuschnee (ungefärbt in Stundentabelle, Orte-Übersicht, Orte-Stunden) sind aufgehoben; einzige Ausnahme bleibt Sonnenstunden stündlich. Spec: `docs/specs/modules/feat_3260_s3c_faerbung_eine_quelle.md`.
+
 Befund der Kartierung: Die Kanäle fragen die Ampel heute über getrennte Listen bzw. feste Zweige ab, und sie färben bewusst nicht jede Metrik aus `AMPEL_LESER` (Stundentabelle: gefühlte Temperatur, UV, Neuschnee ungetönt; Orte-Übersicht: gefühlte Temperatur und Neuschnee ohne Stufe; Orte-Stunden: gefühlte Temperatur ausgenommen). `AMPEL_METRIC_IDS` (und die Aliasse `_AMPEL_CAPABLE_METRIC_IDS`, `_FRIENDLY_AMPEL_METRIC_IDS`, `placements`) ist keine Farb-, sondern eine **Form**-Entscheidung („Einfach = Ampelpunkt“); Telegram (`narrow.py`), Outlook (`_metric_column_bg`) und Orte-Stunden (`_hour_zeilen`) lesen bereits über `hat_ampel`/`severity_for`.
 
 Umsetzung S7a1 (≤5 Produktiv-Dateien):

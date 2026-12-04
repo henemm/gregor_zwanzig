@@ -26,6 +26,8 @@ Grundlage: `docs/context/feat-2799-s7a2-aktivierung.md` (Analyse und Tech-Lead-E
 
 ## Source
 
+> **Überholt in diesem Punkt (#3260 S3c, 2026-12-04, Nachtrag ADR-0106):** Die Bestandsausnahmen für gefühlte Temperatur, UV und Neuschnee (ungefärbt in Stundentabelle, Orte-Übersicht, Orte-Stunden) sind aufgehoben; einzige Ausnahme bleibt Sonnenstunden stündlich. Spec: `docs/specs/modules/feat_3260_s3c_faerbung_eine_quelle.md`.
+
 - `src/app/ampel.py`: `AMPEL_LESER` (vier neue ids), `AMPEL_BESTANDSAUSNAHMEN` (`stundentabelle` um `sunshine`, neue Stelle `telegram_stunde`)
 - `src/output/tokens/metrics.py`: `_peak_per_ampel_stufe`, `render_threshold_peak_value` (Einfach-Form für CT/CL)
 - `src/output/tokens/builder.py`: SU-Token (Tageswert mit Ampel-Stufe)

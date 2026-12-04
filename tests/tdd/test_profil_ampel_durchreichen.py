@@ -190,9 +190,8 @@ def test_vergleich_listen_werden_je_ampel_gebaut_unabhaengig_von_der_reihenfolge
 @pytest.mark.parametrize("ampel", [ALLG, SKI], ids=["allgemein", "skitouren"])
 def test_vergleich_stundenzeilen_mit_ampel_sind_dieselben_wie_heute(ampel):
     """Byte-Gleichheit S1c-1: genau diese Stundenspalten tragen eine Ampel
-    (heutiger Stand ``HOUR_METRICS``, gemessen in /40) — Taupunkt, Bewölkung,
-    gefühlte Temperatur usw. bleiben ohne Farbe, auch wenn die Vorlage Daten
-    für sie führt."""
+    (heutiger Stand ``HOUR_METRICS``, gemessen in /40); seit #3260 S3c auch
+    die gefühlte Temperatur (Entscheidung über ``faerbt_an("orte_stunden")``)."""
     from output.renderers.email.compare_html import build_hour_metrics
     mit_sev = {r["metric_id"] for r in build_hour_metrics(ampel=ampel) if "sev" in r}
     assert mit_sev == {
@@ -202,6 +201,8 @@ def test_vergleich_stundenzeilen_mit_ampel_sind_dieselben_wie_heute(ampel):
         "cloud_total", "cloud_low", "dewpoint",
         # #2799 S7a3a (AC-2): Orte-Stunden faerben Schneehoehe
         "snow_depth",
+        # #3260 S3c: gefuehlte Temperatur ohne Bestandsausnahme
+        "wind_chill",
     }
 
 
@@ -213,7 +214,11 @@ def test_vergleich_uebersichtszeilen_mit_ampel_sind_dieselben_wie_heute():
         "temp_max", "wind_max", "precip_sum", "pop_max", "thunder_max",
         # #2799 S7a3a (AC-2): Schneehoehe in der Orte-Uebersicht
         "sunny_hours", "cloud_avg", "uv_max", "visibility_min", "snow_depth_cm",
+        # #3260 S3c: Neuschnee ohne Bestandsausnahme
+        "snow_new_cm",
         "temp_min", "gust_max",
+        # #3260 S3c: gefuehlte Temperatur ohne Bestandsausnahme
+        "wind_chill_min", "wind_chill_max",
         "cloud_low_avg", "dewpoint_avg",
     ]
 

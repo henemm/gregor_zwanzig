@@ -420,8 +420,8 @@ def build_trip_corridor_id_map() -> dict[str, str]:
 
 def _stundentabelle_metrik(key: str) -> Optional[str]:
     """Issue #2799 S7a1: Katalog-Metrik einer Stundentabellen-Spalte fuer die
-    Roh-Modus-Rueckfall-Toenung, wenn ``faerbt_an("stundentabelle", …)``;
-    sonst ``None``. ``"vis"`` ist der Alt-Schluessel der Sicht (#1927)."""
+    generische Ampel-Toenung (Roh- und Einfach-Modus), wenn
+    ``faerbt_an("stundentabelle", …)``; sonst ``None``. ``"vis"`` ist der Alt-Schluessel der Sicht (#1927)."""
     from app.ampel import faerbt_an
     from app.metric_catalog import get_metric_by_col_key
     try:

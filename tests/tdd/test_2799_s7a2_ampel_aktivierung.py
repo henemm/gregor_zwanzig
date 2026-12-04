@@ -730,9 +730,12 @@ def test_ac8_sms_zeichenbudget_mit_allen_vier_spitzen(monkeypatch):
 
 #: Bestandsausnahmen nach S7a2 (Spec AC-9): Stundentabelle und Telegram-Stunde
 #: ohne Sonnenstunden, Pille und SMS ohne Ausnahme, Orte-Uebersicht wie S7a1.
+#: #3260 S3c: gefuehlte Temperatur, UV, Neuschnee ohne Ausnahme; neue Stelle
+#: ``orte_stunden`` (Orte-Stundenverlauf) ohne Ausnahme.
 SOLL_AUSNAHMEN_S7A2 = {
-    "stundentabelle": frozenset({"wind_chill", "uv_index", "fresh_snow", "sunshine"}),
-    "orte_uebersicht": frozenset({"wind_chill", "fresh_snow"}),
+    "stundentabelle": frozenset({"sunshine"}),
+    "orte_uebersicht": frozenset(),
+    "orte_stunden": frozenset(),
     "pille": frozenset(),
     "sms": frozenset(),
     "telegram_stunde": frozenset({"sunshine"}),
@@ -833,14 +836,16 @@ def _validator_drift(mod) -> set[str]:
 def test_ac10_validator_prueft_genau_die_stundentabellen_menge():
     """AC-10: die vom Validator geprueften Ampel-Groessen sind genau
     ``faerbt_an("stundentabelle", …)`` -- Bewoelkung, tiefe Wolken, Taupunkt,
-    Temperatur, Sicht ja, Sonnenstunden und die Bestandsausnahmen nein.
+    Temperatur, Sicht ja, Sonnenstunden nein; seit #3260 S3c auch gefuehlte
+    Temperatur, UV und Neuschnee ja.
     Seit dem Rebase auf #3260 S1d fuehrt der Validator die Liste von Hand
     (kein Produktimport); diese Gleichheit ist die Drift-Ratsche."""
     mod = _validator_frisch()
     geprueft = {m for m in _alle_metrik_ids() if _akzeptiert_ampel_werte(mod, m)}
     assert {"cloud_total", "cloud_low", "dewpoint", "temperature", "visibility"} <= geprueft, \
         sorted(geprueft)
-    assert not geprueft & {"sunshine", "wind_chill", "uv_index", "fresh_snow"}, sorted(geprueft)
+    assert "sunshine" not in geprueft, sorted(geprueft)
+    assert {"wind_chill", "uv_index", "fresh_snow"} <= geprueft, sorted(geprueft)  # #3260 S3c
     assert not _validator_drift(mod), sorted(_validator_drift(mod))
 
 
