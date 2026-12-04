@@ -1435,18 +1435,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.email_html.html": {
-   "sha256": "31f85c66457de9172a2dc5cc0e4a6e2513fbdb964c83246149bf30a06a8244df",
+   "sha256": "f1d6997814d949a517feb62b5e2e91ab8c617e4175d41b1cf8c0467d7d4abb42",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
+   "datum": "2026-12-04",
+   "beleg": "#3762",
+   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.email_text.txt": {
-   "sha256": "5a9a004c595490543267b0116387f2ec3f8dfdeb7afa9247dd58686d46094fd8",
+   "sha256": "cd150ef5bb9da9a185e78b83e98bae34dffe5ef4543d89fc363fc1f6535dfc9e",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
+   "datum": "2026-12-04",
+   "beleg": "#3762",
+   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.premium_sms.txt": {
    "sha256": "cc35d39c0a075369e84bc4a7de8786b3a8e0c143e99e9ed0c54a4d16cfb7565a",
@@ -1467,25 +1467,25 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.telegram.txt": {
-   "sha256": "8b55da7b497def41f86066ef875e8f492ac351b92f68363cac63b65a5b572d8e",
+   "sha256": "591608353ff5b3d685dc2576ca6c39bb9b6c2ab592bdfd8d8a78c15423c0d3ea",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
+   "datum": "2026-12-04",
+   "beleg": "#3762",
+   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.email_html.html": {
-   "sha256": "0e9e5376b923ff28602624ccfd83deaa479b205a27291ca659a300ca35c209b3",
+   "sha256": "866a777528e827d4b85819874a41c7c222ae70d7754a922470323a5d8b80226c",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
+   "datum": "2026-12-04",
+   "beleg": "#3762",
+   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.email_text.txt": {
-   "sha256": "d19f00d0c6c6c3b9fbe31c7995774200f731a639a5d43c758d4aa1a5aafd4bc1",
+   "sha256": "d6d488ca980e099195661b283adeae91100ffcb5cde7e5d5aa55998e6d0aee95",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
+   "datum": "2026-12-04",
+   "beleg": "#3762",
+   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.premium_sms.txt": {
    "sha256": "96f44bb46fab87551697c025d661e266ca663c29893bd8404cd94ff80b2a4b60",
@@ -1506,25 +1506,25 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.telegram.txt": {
-   "sha256": "0ff46b866ac62f34dc5f764e612b45434c160d371ecc2f777ad5dbcf917160c9",
+   "sha256": "9a937997be90fffbd74ab3c85f672943b2221af4e93dc47326c352762f007ec4",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
+   "datum": "2026-12-04",
+   "beleg": "#3762",
+   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.email_html.html": {
-   "sha256": "b7fc6b400af597a1ea21cad2f1a7b1e847784d2c9764d62eff372cf9b09c5609",
+   "sha256": "e428e6453769c62c979788d1dcbb1eee6e3bb55753dce5730c79cf52ac585090",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
+   "datum": "2026-12-04",
+   "beleg": "#3762",
+   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.email_text.txt": {
-   "sha256": "0037e9d90172b28f33dbc6bcf290575dcd0abcad5bb7663d79807e2195492dc2",
+   "sha256": "a0e76eb16db4207d0329e836feab4bb00271a52e765a1bf2a5a998e85ad89307",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
+   "datum": "2026-12-04",
+   "beleg": "#3762",
+   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1545,25 +1545,25 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.telegram.txt": {
-   "sha256": "73576f2901e9f3563a92cc57391aaf0745e59ea29d8e98b0e35d9d95d74ee8e0",
+   "sha256": "328b85d59b4a6589334821393d2a547599b9192cf9fb8fcc3ff3b7ddc285bfa5",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
+   "datum": "2026-12-04",
+   "beleg": "#3762",
+   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.email_html.html": {
-   "sha256": "b719fd52da813f2514dc9712f25572fa5e9a4af788a11e898105c0fd6decf0cf",
+   "sha256": "d0c8431b3bd7cd942a5cb83e35a80bf9099a26928a43b66f03c944afcc70dcb6",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
+   "datum": "2026-12-04",
+   "beleg": "#3762",
+   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.email_text.txt": {
-   "sha256": "29d54241ee169e4c584830d5092f862cb9545552c91f5585314af8567da96724",
+   "sha256": "046a45e3d89807944a1e9b4e60e8599835092bd2c7b042bc748583001c07143c",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
+   "datum": "2026-12-04",
+   "beleg": "#3762",
+   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1584,25 +1584,25 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.telegram.txt": {
-   "sha256": "17f9923ef9dad24b15bd466988da7da3dddaeadbfe21e99ae4fa71361969cf8b",
+   "sha256": "c852938ed4476b5910d00a2be456782e31aed4bb3c75fa3f5cc4da22597b8904",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
+   "datum": "2026-12-04",
+   "beleg": "#3762",
+   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.email_html.html": {
-   "sha256": "869c6830032c1cc4eb8c39e7bc601d1b6dd0388e42644ac57a5c7d64d4535c65",
+   "sha256": "d7375a84999297594bcebb6e6082ab4d3630f2b99be43606d0e4c996a2c7eac0",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
+   "datum": "2026-12-04",
+   "beleg": "#3762",
+   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.email_text.txt": {
-   "sha256": "eac3337a2c6916c9f76ea4eb4aad82b7e221ce123b5dc56c8c052d6f8a4d218f",
+   "sha256": "52c329cba128c57c5a63757fb996f36220ebc6b15a211a5ef01684910b59a106",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
+   "datum": "2026-12-04",
+   "beleg": "#3762",
+   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1623,25 +1623,25 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.telegram.txt": {
-   "sha256": "73576f2901e9f3563a92cc57391aaf0745e59ea29d8e98b0e35d9d95d74ee8e0",
+   "sha256": "328b85d59b4a6589334821393d2a547599b9192cf9fb8fcc3ff3b7ddc285bfa5",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
+   "datum": "2026-12-04",
+   "beleg": "#3762",
+   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.email_html.html": {
-   "sha256": "60c5d45d574609a327fde390bbd4f43ac70f5255c1843924d4b0aee347dce39e",
+   "sha256": "4b6cbc1d6d4d65b8090e2cea7cb6005c93c7a3102c23aef1b3fd0b6a89c96167",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
+   "datum": "2026-12-04",
+   "beleg": "#3762",
+   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.email_text.txt": {
-   "sha256": "fb229f129e1c74eb162a59dc069271f55bb227d0d60d5d2559d0ede6a6d0be63",
+   "sha256": "d38d336f8c986899a3d50252a5d685ac6c2ee594f68464e0067aa46003b48746",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
+   "datum": "2026-12-04",
+   "beleg": "#3762",
+   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1662,11 +1662,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.telegram.txt": {
-   "sha256": "706ea236f1888caf88e36c5290947de0c01cc44085d4e4d41761678e94305ac0",
+   "sha256": "d4c112b15ed79d129bc036c505bed610110c3f3a851038156df99bf7950899fe",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
+   "datum": "2026-12-04",
+   "beleg": "#3762",
+   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.email_html.html": {
    "sha256": "586ad11a9f7338d51479841c3a31e47d7b772f79c15811c3d42abe6e9a6c9b48",
@@ -1733,18 +1733,18 @@
    "notiz": "PO-Abnahme 2026-12-03: Telegram-Kurzform ein Wertepaar je Zeile (Vorher/Nachher im Chat, approved)"
   },
   "trip_briefing_aufbau/versand_evening_langform.email_html.html": {
-   "sha256": "b7fc6b400af597a1ea21cad2f1a7b1e847784d2c9764d62eff372cf9b09c5609",
+   "sha256": "e428e6453769c62c979788d1dcbb1eee6e3bb55753dce5730c79cf52ac585090",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
+   "datum": "2026-12-04",
+   "beleg": "#3762",
+   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/versand_evening_langform.email_text.txt": {
-   "sha256": "0037e9d90172b28f33dbc6bcf290575dcd0abcad5bb7663d79807e2195492dc2",
+   "sha256": "a0e76eb16db4207d0329e836feab4bb00271a52e765a1bf2a5a998e85ad89307",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
+   "datum": "2026-12-04",
+   "beleg": "#3762",
+   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/versand_evening_langform.premium_sms.txt": {
    "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
@@ -1765,25 +1765,25 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_evening_langform.telegram.txt": {
-   "sha256": "73576f2901e9f3563a92cc57391aaf0745e59ea29d8e98b0e35d9d95d74ee8e0",
+   "sha256": "328b85d59b4a6589334821393d2a547599b9192cf9fb8fcc3ff3b7ddc285bfa5",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
+   "datum": "2026-12-04",
+   "beleg": "#3762",
+   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.email_html.html": {
-   "sha256": "656fdba66e502d3ecdd81de27b7f6832b8a45864f78790952825a6f77c36a131",
+   "sha256": "11968244820facc8a47d0a331f236e2c047cb6907ac83fe17a252027dc51d004",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
+   "datum": "2026-12-04",
+   "beleg": "#3762",
+   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.email_text.txt": {
-   "sha256": "c4b67ade3e0c3c4cf11de3716229c4ead4fb022aa715dcd80ce8b1693ddf1eff",
+   "sha256": "08f0327bfa7c7b61e702efbeba35a50460009902a59c834190662f0e8f0527ea",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
+   "datum": "2026-12-04",
+   "beleg": "#3762",
+   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.premium_sms.txt": {
    "sha256": "2e64010024c6879599fac10b4686aac4af65175ff01ef95bb2ce5019f1ff24ed",
@@ -1804,11 +1804,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.telegram.txt": {
-   "sha256": "5da35ce85027e86634b42b08d268c5ad83fc59b5ce9fb8d953cd3c53783d035a",
+   "sha256": "e3c34a7294a3e1fe7b4e4d107d29390034a60ac220460cb8fcebc86c201b95a2",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
+   "datum": "2026-12-04",
+   "beleg": "#3762",
+   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/versand_morning_kurzform.premium_sms.txt": {
    "sha256": "6dd4f84a71ca09637315d104c9944367c4704ba8ab156857469a6b5426bd69f2",
