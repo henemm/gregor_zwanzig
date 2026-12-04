@@ -8,23 +8,17 @@ Echter Versand-Baustein ``compare_kanaltexte_rendern`` (Kontext und Fixtures aus
 Langform-Goldens unveraendert) decken die bestehenden Tests ab.
 
 RED: die Kurzform ist heute ``[sms]`` -- eine Zeile ohne Bloecke.
+Spec der Scheibe: docs/specs/modules/feat_3758_orte_kurzform_zeilen.md (#3758).
 """
 from __future__ import annotations
 
 import re
-
-import pytest
 
 from services import compare_briefing_aufbau as aufbau
 from services import placements_beispiel as pb
 from tests.helpers.kurzform_zeilen import bloecke, pruefe_paritaet_mehrzeilig, zeilen
 from tests.tdd.test_3172_orte_sms_token_zeile import (
     AC1_AUSWAHL, _beispiel_orte, _kontext, _ortsteile, _vergleich, _viele_orte,
-)
-
-pytestmark = pytest.mark.xfail(
-    strict=True,
-    reason="#3758: Scheibe A2 (Orte-Briefing) noch nicht geliefert (Spec feat_3706, Lieferschnitt)",
 )
 
 KURZ = {"telegram_style": "kurzform"}
@@ -61,3 +55,17 @@ def test_ac12_deutsch_und_englisch_gleiche_bloecke():
     _, tg_en = _texte(kontext, "en")
     assert len(bloecke(tg_de)) == 3, tg_de
     assert tg_de == tg_en, (tg_de, tg_en)
+
+
+def test_ac4_warnblock_je_token_eine_zeile():
+    """#3758 AC-4: Ort mit amtlicher Warnung -- der ``!``-Warnblock steht als
+    eigene Zeile(n) im Block seines Ortes, nie mit Nachbar-Token in einer Zeile."""
+    orte = _viele_orte(3, warnung_bei=1)
+    sms, tg = _texte(_kontext(_vergleich(orte), {"active_metrics": AC1_AUSWAHL, **KURZ}))
+    assert "!" in sms, f"Vorbedingung Warnblock: {sms}"
+    pruefe_paritaet_mehrzeilig(tg, sms)
+    b = bloecke(tg)
+    assert [blk[0] for blk in b] == ["O1", "O2", "O3"], tg
+    warn = [z for z in b[1] if z.startswith("!")]
+    assert len(warn) == 1, b[1]
+    assert warn[0] in sms.split(" "), (warn[0], sms)
