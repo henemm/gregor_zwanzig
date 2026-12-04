@@ -1,7 +1,7 @@
 ---
 entity_id: telegram_format
 type: reference
-version: "1.23"
+version: "1.24"
 status: active
 created: 2026-10-21
 updated: 2026-12-04
@@ -48,6 +48,8 @@ Der Stil wird je Trip/Vergleich über `report_config.telegram_style` gewählt: `
 **Zeilenumbruch-Regel der Kurzform (#3706, ab 2026-12-03):** Die Kurzform enthält Zeichen für Zeichen den SMS-Text, steht aber nicht mehr in einer Zeile: ein Wertepaar (Token) je Zeile; der Kopf bleibt eine Zeile, auch mit Leerzeichen (Etappenname inkl. `km0-11`); Token mit innerem Leerzeichen bleiben eine Zeile; je Ort bzw. Etappe ein Block mit genau einer Leerzeile davor. Paritäts-Zusicherung: jede Umbruch-Folge zu einem Leerzeichen normalisiert (`re.sub(r"\s*\n+\s*", " ", tg)`) ergibt exakt den SMS-Text; Kürzung (160) wird an der SMS-Form entschieden, daher entfallen in beiden dieselben Token. Umgesetzt für das Trip-Briefing (Scheibe A1); Orte-Briefing, Alarme und amtliche Warnungen folgen (A2/B/C) und sind bis dahin einzeilig. Die Staging-Prüfung (`.claude/tools/staging_kanal_pruefen.py`) normalisiert die Kurzform vor dem Validator. Spec: `docs/specs/modules/feat_3706_telegram_kurzform_zeilen.md`.
 
 **Name „Orte“ (seit #3122 B5, ADR-0124 Nr. 10; Kopf seit #3710):** Das Wort „Vergleich“ und „ORTS-VERGLEICH“ kommen im Telegram nicht vor. Die Kopf-Nachricht des Orte-Briefings trägt seit #3710 `<b>{Abo-Name}</b> · {Briefing-Art} · {Datum}` plus die Zeile „N Orte: …“ (der frühere Titel `ORTE — {Abo-Name}` entfällt im Telegram; Katalog `vergleich.kopf.titel` bleibt für die Mail). Die Kurzform (SMS-Text) hat seit #3172 keinen Kopf und keine Ortsnamen (`sms_format.md` §5b).
+
+**Regen im festen 3-Tages-Ausblick (#3594, 2026-12-04):** Gilt für Trip und Orte im Telegram, nur wo der Ausblick ohne Spaltenauswahl gebaut wird (fester Zweig). Die Regenzelle trägt immer das Präfix `R`: über der Ampel-Schwelle `R1.8 · 13 Uhr` (EN `· 13:00`), darunter `R1.6` (ohne `mm`, ohne Stunde), ohne Regen `R–`. Die Tageszeile bricht nur zwischen ganzen Zellen um (Breite 56); der Gewitter-Zusatz (z. B. `⚡mittel · 13 Uhr · CAPE, Blitzdichte`) bleibt auf einer Zeile. Konfigurierter Ausblick (Spaltenauswahl) und Mail-Ausblick bleiben unverändert. Spec: `docs/specs/modules/fix_3594_ausblick_regen_umbruch.md`.
 
 **Kurzstil der Orte = Token-Zeile der Trip-SMS (seit #3172, ADR-0125):** Der Kurzstil eines Orte-Abos sendet die Orte-SMS, und die schreibt je Ort dieselbe Token-Zeile wie die Trip-SMS, die Orte nummeriert wie Etappen, ohne Kopf und ohne Namen, z. B. `O1 D15/19 W30@10(43@16) O2 D16/20 W31@10(44@16) O3 D17/21 W32@10(45@16)`. Die frühere Zellform (`Aabenraa D 19C W 43 km/h +21`) mit den Zählern `+N`/`?N` ist abgelöst; `-` heißt geprüft und unauffällig, `?` kein Wert. Regeln: `sms_format.md` §5b/§6.
 
@@ -160,6 +162,7 @@ das Menü ist botweit und bleibt deutsch (P7 #2669, Known Limitations); die Zeil
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.24 | 2026-12-04 | 3-Tages-Ausblick (#3594): fester Zweig (ohne Spaltenauswahl) in Trip und Orte schreibt Regen immer mit `R` (`R1.8 · 13 Uhr`, `R1.6`, `R–`) statt `2.5mm`; Tageszeile bricht nur zwischen ganzen Zellen um, Gewitter-Zusatz bleibt unzerrissen. Mail-Ausblick und konfigurierter Zweig unverändert. |
 | 1.23 | 2026-12-04 | 3-Tages-Ausblick (#3762): Einzelwert-Zellen schreiben `°`, `°C` und `%` ohne Leerzeichen (`WDir: 250°`, `Dew: 8°C`, `Cloud: 70%`), wie die Orte-Übersicht derselben Nachricht; `km/h`, `mm`, `km` behalten ihr Leerzeichen. Eine Regel (`metric_format.mit_einheit`) für Trip- und Orte-Telegram sowie den Mail-Ausblick. |
 | 1.22 | 2026-12-03 | 3-Tages-Ausblick (#3707 Nachtrag): Zellen des Ausblicks (Spanne „tief/hoch“ und Einzelwert) zeigen Werte zwischen -0.5 und 0 als „0“, nie „-0“ (gleiche Rundung wie alle übrigen Kanäle); gilt auch für den Mail-Ausblick. |
 | 1.21 | 2026-12-03 | Kurzform-Zeilenumbruch (#3706): Trip-Briefing-Kurzform ein Token je Zeile (`telegram_kurzform_text`), normalisiert gleich dem SMS-Text; SMS, Langform, E-Mail, Premium-SMS unverändert. Orte/Alarme/Warnungen folgen. |
