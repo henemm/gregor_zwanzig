@@ -271,6 +271,8 @@ def compare_kanaltexte_rendern(kontext: dict, *, lang: Lang = "de") -> tuple[str
         # (Versatz 0 = Morgen, ``_compare_slot``; wie die Trip-Vorschau) --
         # Vorschau == Versand (#2983).
         report_type=opts.report_type or "morning",
+        # Issue #3756 (#3047 B-L4): "ohne Wert" nur bei gespeicherter Auswahl.
+        zaehle_fehlende=opts.auswahl_eingestellt,
     )
     return sms, telegram
 

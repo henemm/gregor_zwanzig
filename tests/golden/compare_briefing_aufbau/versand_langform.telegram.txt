@@ -14,7 +14,6 @@
 🟡 🕶️ <b>UV max 5</b>
 👁️ Sicht min 9.0 km
 🌬️ Böen 19 km/h
-ohne Wert: Schneehöhe, Neuschnee, Nullgradgrenze, Windrichtung, Gefühlte Temp. min, Gefühlte Temp. max, Wolken tief, Wolken mittel, Wolken hoch, Luftfeuchte Ø, Taupunkt Ø, Luftdruck Ø, Niederschlagsart, Schneefallgrenze
 3-Tages-Ausblick
 ⚠️ Vorhersage derzeit nicht abrufbar.</blockquote>
 
@@ -31,6 +30,5 @@ ohne Wert: Schneehöhe, Neuschnee, Nullgradgrenze, Windrichtung, Gefühlte Temp.
 🟡 🕶️ <b>UV max 5</b>
 👁️ Sicht min 9.0 km
 🌬️ Böen 19 km/h
-ohne Wert: Schneehöhe, Neuschnee, Nullgradgrenze, Windrichtung, Gefühlte Temp. min, Gefühlte Temp. max, Wolken tief, Wolken mittel, Wolken hoch, Luftfeuchte Ø, Taupunkt Ø, Luftdruck Ø, Niederschlagsart, Schneefallgrenze
 3-Tages-Ausblick
 ⚠️ Vorhersage derzeit nicht abrufbar.</blockquote>

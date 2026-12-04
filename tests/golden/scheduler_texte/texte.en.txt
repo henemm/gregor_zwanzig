@@ -252,8 +252,7 @@ Locations: Tirol (29 Oct 2026)
 ☁️ Clouds 40%
 🕶️ UV max 2
 👁️ Visibility min 9.0 km
-🌬️ Gusts 25 km/h
-no value: Snow depth, Fresh snow, Freezing level, Wind direction, Feels-like min, Feels-like max, Low clouds, Mid clouds, High clouds, Humidity Ø, Dew point Ø, Pressure Ø, Precipitation type, Snow line</blockquote>
+🌬️ Gusts 25 km/h</blockquote>
 
 <b>📍 Stubai</b>
 🌡️ Temp max 14°C
@@ -267,8 +266,7 @@ no value: Snow depth, Fresh snow, Freezing level, Wind direction, Feels-like min
 ☁️ Clouds 40%
 🕶️ UV max 2
 👁️ Visibility min 9.0 km
-🌬️ Gusts 25 km/h
-no value: Snow depth, Fresh snow, Freezing level, Wind direction, Feels-like min, Feels-like max, Low clouds, Mid clouds, High clouds, Humidity Ø, Dew point Ø, Pressure Ø, Precipitation type, Snow line</blockquote>
+🌬️ Gusts 25 km/h</blockquote>
 
 <b>📍 Zillertal</b>
 🌡️ Temp max 14°C
@@ -282,8 +280,7 @@ no value: Snow depth, Fresh snow, Freezing level, Wind direction, Feels-like min
 ☁️ Clouds 40%
 🕶️ UV max 2
 👁️ Visibility min 9.0 km
-🌬️ Gusts 25 km/h
-no value: Snow depth, Fresh snow, Freezing level, Wind direction, Feels-like min, Feels-like max, Low clouds, Mid clouds, High clouds, Humidity Ø, Dew point Ø, Pressure Ø, Precipitation type, Snow line</blockquote>
+🌬️ Gusts 25 km/h</blockquote>
 ----- vorschau.sms -----
 O1 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O2 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O3 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:?
 ----- alarm.gesendet -----

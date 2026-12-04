@@ -252,8 +252,7 @@ Orte: Tirol (29.10.2026)
 ☁️ Wolken 40%
 🕶️ UV max 2
 👁️ Sicht min 9.0 km
-🌬️ Böen 25 km/h
-ohne Wert: Schneehöhe, Neuschnee, Nullgradgrenze, Windrichtung, Gefühlte Temp. min, Gefühlte Temp. max, Wolken tief, Wolken mittel, Wolken hoch, Luftfeuchte Ø, Taupunkt Ø, Luftdruck Ø, Niederschlagsart, Schneefallgrenze</blockquote>
+🌬️ Böen 25 km/h</blockquote>
 
 <b>📍 Stubai</b>
 🌡️ Temp max 14°C
@@ -267,8 +266,7 @@ ohne Wert: Schneehöhe, Neuschnee, Nullgradgrenze, Windrichtung, Gefühlte Temp.
 ☁️ Wolken 40%
 🕶️ UV max 2
 👁️ Sicht min 9.0 km
-🌬️ Böen 25 km/h
-ohne Wert: Schneehöhe, Neuschnee, Nullgradgrenze, Windrichtung, Gefühlte Temp. min, Gefühlte Temp. max, Wolken tief, Wolken mittel, Wolken hoch, Luftfeuchte Ø, Taupunkt Ø, Luftdruck Ø, Niederschlagsart, Schneefallgrenze</blockquote>
+🌬️ Böen 25 km/h</blockquote>
 
 <b>📍 Zillertal</b>
 🌡️ Temp max 14°C
@@ -282,8 +280,7 @@ ohne Wert: Schneehöhe, Neuschnee, Nullgradgrenze, Windrichtung, Gefühlte Temp.
 ☁️ Wolken 40%
 🕶️ UV max 2
 👁️ Sicht min 9.0 km
-🌬️ Böen 25 km/h
-ohne Wert: Schneehöhe, Neuschnee, Nullgradgrenze, Windrichtung, Gefühlte Temp. min, Gefühlte Temp. max, Wolken tief, Wolken mittel, Wolken hoch, Luftfeuchte Ø, Taupunkt Ø, Luftdruck Ø, Niederschlagsart, Schneefallgrenze</blockquote>
+🌬️ Böen 25 km/h</blockquote>
 ----- vorschau.sms -----
 O1 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O2 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O3 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:?
 ----- alarm.gesendet -----

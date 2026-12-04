@@ -781,6 +781,7 @@ def render_compare_telegram(
     preset: dict | None = None,
     vortag: dict | None = None,
     report_type: Optional[str] = None,
+    zaehle_fehlende: bool | None = None,
 ) -> list[str]:
     """Orte-Briefing als Telegram-Nachrichtenliste (ADR-0134, Issue #3710):
     ``[Kopf, Ort_1, ..., Ort_n]`` in Abo-Reihenfolge, je Nachricht
@@ -800,6 +801,9 @@ def render_compare_telegram(
     hinweis je Ort im aufklappbaren Block. ``unresolved_count`` (Issue #1405
     S3): gewaehlte Eintraege ohne Renderer-Zuordnung, Hinweis je Ort.
     ``report_type`` (#3710): Briefing-Art in der Kopfzeile.
+    ``zaehle_fehlende`` (Issue #3756, #3047 B-L4): Hinweis "ohne Wert" je Ort
+    nur bei gespeicherter Auswahl; ``None`` = abgeleitet aus
+    ``enabled_metrics is not None``.
 
     Reine Funktion, kein Score/Rang. Die ersten Plaetze (Tabellen-Budget
     ``CHANNEL_LIMITS["telegram"]``, 7 Werte) stehen sichtbar je eine Zeile,
@@ -818,6 +822,8 @@ def render_compare_telegram(
         raise TypeError("render_compare_telegram: preset ist Pflicht bei outlook_enabled")
     ampel = resolve_ampel(preset) if preset is not None else None
     kopf = _telegram_kopf(result.target_date, locations, preset_name, report_type, lang)
+    if zaehle_fehlende is None:
+        zaehle_fehlende = enabled_metrics is not None
     # Issue #2799 S7b1c: je Ort mit Ortshoehe als Bezug; ohne Preset bleibt None.
     # Wirkt auf Wertzeilen UND Ausblick (beide lesen outlook[3]).
     return [kopf] + [
@@ -826,7 +832,7 @@ def render_compare_telegram(
             (outlook_enabled, outlook_metrics, outlook_metric_formats,
              None if ampel is None
              else ampel_mit_bezug(ampel, bezug_fuer(loc_result.location))),
-            zaehle_fehlende=enabled_metrics is not None, fallback=show_fallback_notice,
+            zaehle_fehlende=zaehle_fehlende, fallback=show_fallback_notice,
             vortag=(vortag or {}).get(loc_result.location.id),
             report_type=report_type or "evening",
         )
