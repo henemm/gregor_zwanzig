@@ -372,6 +372,8 @@ AMPEL_BESTANDSAUSNAHMEN: dict[str, frozenset] = {
     "pille": frozenset(),
     "sms": frozenset(),
     "telegram_stunde": frozenset({"sunshine"}),
+    # S7b2e: Mehrtages-Ausblick je Etappe, ohne Ausnahmemetrik.
+    "ausblick": frozenset(),
 }
 
 

@@ -335,15 +335,28 @@ def test_ausblick_schneefallgrenze_null_bleibt_strich(monkeypatch):
     assert [r["cells"][0] for r in nachher] == [_rel("de", 300, FZ), _rel("de", -300, FZ)]
 
 
+def test_ausblick_schneefallgrenze_null_ungetoent_bei_aktivem_gate(monkeypatch):
+    """AC-3 (Adversary F001): Schneefallgrenze 0 heisst "kein Wert"
+    (``NULL_KEIN_WERT``, Regel aus ``messwerte``). Bei aktivem Gate und
+    bekannter hoechster Stelle (2400 m) zeigt die Zelle "0 m" und bleibt
+    ungetoent -- nie rot nach dem Rohwert 0.
+    RED vor dem Fix: ``cell_bg`` "background:#f7d3e2;" (rot)."""
+    _aktiviert(monkeypatch)
+    trip = _trip((1500, 2400))
+    zeilen = _ausblick(trip, "de", {trip.stages[0].date: (FZ, 0)})
+    assert zeilen[0]["cells"][1] == "0 m", zeilen[0]["cells"]
+    assert zeilen[0]["cell_bg"][1] == "", zeilen[0]["cell_bg"]
+
+
 # ---------------------------------------------------------------------------
 # AC-4 Orte: derselbe Baustein, Kontext Ortshoehe
 # ---------------------------------------------------------------------------
 
-def _ort(hoehe: float | None):
+def _ort(hoehe: float | None, fz: float = FZ):
     from app.user import LocationResult, SavedLocation
     from tests.helpers.vergleichs_mail_fixture import _dp
 
-    punkte = [_dp(datetime(2026, 10, 30, h - 1, 0), 0, h, freezing_level_m=FZ, snowfall_limit_m=SL)
+    punkte = [_dp(datetime(2026, 10, 30, h - 1, 0), 0, h, freezing_level_m=fz, snowfall_limit_m=SL)
               for h in range(8, 17)]
     heute = [_dp(datetime(2026, 10, 29, h - 1, 0), 0, h) for h in range(8, 17)]
     return LocationResult(
@@ -398,6 +411,20 @@ def test_ausblick_orte_gleiche_zellform_kontext_ortshoehe(monkeypatch, lang):
                               metrics=list(AUSBLICK), lang=lang, context="route", ampel=ampel)
     assert route["cells"] == [_rel(lang, 300, FZ), _rel(lang, -300, SL)], route["cells"]
     assert route["cell_bg"] == orte[0]["cell_bg"], "Farbe haengt am Kontext statt am Bezug"
+
+
+def test_ausblick_orte_bezug_gerundet_nicht_ganzzahlige_ortshoehe(monkeypatch):
+    """AC-4 (Adversary F003): nicht ganzzahlige Ortshoehe wird als Bezug
+    gerundet, BEVOR die Differenz gebildet wird. Die Aggregation liefert den
+    Rohwert schon ganzzahlig (2101 m); bei ganzzahligem Rohwert unterscheiden
+    sich beide Wege nur bei einem .5-Bezug und ungeradem Rohwert (Python
+    rundet .5 zur geraden Zahl): Ortshoehe 1800.5 -> Bezug 1800,
+    2101 - 1800 = +301; ohne Rundung des Bezugs round(300.5) = +300."""
+    _aktiviert(monkeypatch)
+    html, plain = _orte_mail(_ort(1800.5, fz=2101), "de")
+    soll_fz = "+301 m über Ortshöhe (2101 m)"
+    assert _html_zeilen(html)[0][0][0] == soll_fz, _html_zeilen(html)
+    assert _klartext_zeilen(plain)[0][0] == soll_fz, plain
 
 
 # ---------------------------------------------------------------------------

@@ -23,7 +23,7 @@ from zoneinfo import ZoneInfo
 
 import httpx
 
-from app.ampel import resolve_ampel
+from app.ampel import ampel_mit_bezug, bezug_fuer, resolve_ampel
 from app.config import Settings, resolve_public_url
 from app.loader import LoaderError, get_data_dir, load_all_trips, update_trip
 from i18n import Lang, resolve_user_lang, t
@@ -420,7 +420,7 @@ def _ausblick_zeilen(report_config, display_config, report_type: str):
 
 def trend_zeile(
     stage_trip, agg, seg_weather: list, weekday: str, tz, *,
-    report_type: str, lang: Lang = "de",
+    report_type: str, lang: Lang = "de", bezug_m: Optional[float] = None,
 ) -> dict:
     """Eine Ausblick-Zeile, wie ``_build_trend`` sie baut (#3047 F007: aus
     ``_build_trend`` herausgeloest, ohne Verhaltensaenderung, damit der
@@ -429,6 +429,8 @@ def trend_zeile(
     ``agg``: Tagesaggregat der Etappe; ``seg_weather``: deren Wetterdaten;
     ``tz``: Zeitzone (Pflicht, der Aufrufer loest sie auf).
     ``date``/``name``/``note`` setzt der Aufrufer.
+    ``bezug_m``: hoechste Stelle der Etappe (#2799 S7b2e); ``None`` = ohne
+    Bezug, Nullgrad-/Schneefallgrenze bleiben absolut und neutral.
     """
     # Epic #1301 B4: Zeilenbau in geteilten Baustein extrahiert
     # (build_outlook_row, Trip/Compare-Teilungs-Invariante).
@@ -452,7 +454,8 @@ def trend_zeile(
         agg, _flat_points, weekday, tz,
         # Issue #2792 S1c-4b (Spec v1.5 Punkt 3): je stage_trip dessen
         # Ampel; `sms_threshold` wirkt nicht mehr (E1).
-        ampel=resolve_ampel(stage_trip),
+        # #2799 S7b2e: Bezug je Etappe fuer die relativen Metriken.
+        ampel=ampel_mit_bezug(resolve_ampel(stage_trip), bezug_m),
         # #3122: die Ausblick-Zeilen des View-Models (Auswahl, Folge, Roh/
         # Einfach) statt der rohen Konfiguration; ``()`` = Block entfaellt.
         outlook_rows=_ausblick_zeilen(_rc, dc, report_type), report_type=report_type,
@@ -3192,6 +3195,8 @@ class TripReportSchedulerService:
                     stage_trip, agg, seg_weather,
                     fmt_weekday(stage.date, self._lang), _tz,
                     report_type=report_type, lang=self._lang,
+                    # #2799 S7b2e: dieselbe Quelle wie der Hauptpfad.
+                    bezug_m=bezug_fuer(self._compute_stage_stats(stage)),
                 )
                 # Issue #1275: explicit calendar date so the thunder forecast
                 # can reuse this row (matched by date, gap-safe) instead of
