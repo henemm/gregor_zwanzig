@@ -1,18 +1,24 @@
-Pruefkatalog 3047
-Abend <DATUM>
-=====
-Kurzübersicht
-T 15.0
-W 20
-G 45@04
-WD 250°
-R 2.0@04
-CT 70@04
-UV 5.0@04
-PR 60@04
+<b>🥾 Pruefkatalog 3047</b>
+Abend-Briefing · <DATUM>
 
-… +1 weitere Wettergrößen nur als Tageswert
-(Telegram-Limit)
+<b>Achtung</b>
+🟠 ☔ <b>Regenwahrscheinlichkeit 60%</b> · 4 Uhr · Segment 1
+🟠 🌬️ <b>Böen 45 km/h</b> · 4 Uhr · Segment 1
+🟡 ☁️ <b>Bewölkung 70%</b> · 4 Uhr · Segment 1
+🟡 🕶️ <b>UV-Index 5.0</b> · 4 Uhr · Segment 1
+🟡 🌧️ <b>Niederschlag 2.0 mm</b> · 4 Uhr · Segment 1
+
+<b>Auf einen Blick</b>
+🌡️ Temperatur 15.0°C
+💨 Wind 20 km/h
+🟠 🌬️ <b>Böen 45 km/h</b> · 4 Uhr
+🧭 Windrichtung 250°
+🟡 🌧️ <b>Niederschlag 2.0 mm</b> · 4 Uhr
+🟡 ☁️ <b>Bewölkung 70%</b> · 4 Uhr
+🟡 🕶️ <b>UV-Index 5.0</b> · 4 Uhr
+🟠 ☔ <b>Regenwahrscheinlichkeit 60%</b> · 4 Uhr
+<blockquote expandable><b>Hinweise zu den Daten</b>
+… +1 weitere Wettergrößen nur als Tageswert (Telegram-Limit)</blockquote>
 =====
 Segment 1 · 0.0–12.0 km · ↑900 m ↓100 m
 <pre>
@@ -29,11 +35,11 @@ Zt T    W  G  WD   R   CT UV
 </pre>
 =====
 3-Tages-Ausblick
-<WT> <TT.MM.>  Temp: 15/15  Wind: 20 km/h  Gust: 45 km/h
+<pre><WT> <TT.MM.>  Temp: 15/15  Wind: 20 km/h  Gust: 45 km/h
 WDir: 250°  Rain: 48.0 mm  Cloud: 70%  UV: 5  Rain%: 60%
 <WT> <TT.MM.>  Temp: 15/15  Wind: 20 km/h  Gust: 45 km/h
 WDir: 250°  Rain: 48.0 mm  Cloud: 70%  UV: 5  Rain%: 60%
 <WT> <TT.MM.>  Temp: 15/15  Wind: 20 km/h  Gust: 45 km/h
-WDir: 250°  Rain: 48.0 mm  Cloud: 70%  UV: 5  Rain%: 60%
+WDir: 250°  Rain: 48.0 mm  Cloud: 70%  UV: 5  Rain%: 60%</pre>
 =====
 Aktionen

@@ -1,23 +1,23 @@
-GR20 Nord
-Morning 29 Oct 2026
----
-<b>Official warning · Segment 1, 🏁 Destination · Warning level ORANGE (2/3)</b>
-🟠 Thunderstorm · Thu 29 Oct · 12:00–18:00
-MeteoAlarm
----
-Summary
-T 8.0-13.5
-W 14-25
-G 24-35@15
-R 0.0-0.2
-TH light
-VS 15
-FZ 2800
+<b>🥾 GR20 Nord</b>
+Morning briefing · 29 Oct 2026
 
+<b>Heads-up</b>
+🟡 🌬️ <b>Wind gusts 24 – 35 km/h</b> · 15:00 · Segment 1, Destination
+🟡 ⚡ <b>Thunderstorm light</b> · Destination
+🟠 <b>Thunderstorm</b> · Thu 29 Oct · 12:00–18:00 · Segment 1, 🏁 Destination
+
+<b>At a glance</b>
+🌡️ Temperature 8.0 – 13.5°C
+💨 Wind 14 – 25 km/h
+🟡 🌬️ <b>Wind gusts 24 – 35 km/h</b> · 15:00
+🌧️ Precipitation 0.0 – 0.2 mm
+🟡 ⚡ <b>Thunderstorm light</b>
+👁️ Visibility 15 km
+🏔️ Freezing level 2800 m
+<blockquote expandable><b>Notes on the data</b>
 Air mass light · Visibility good · Freezing level 2800 m
-
-vs. yesterday: Gusts +12.0km/h, Rain +3.5mm,
-Thunderstorm +1.0
+vs. yesterday: Gusts +12.0km/h, Rain +3.5mm, Thunderstorm +1.0
+MeteoAlarm</blockquote>
 ---
 Segment 1 · 0.0–8.4 km · ↑850 m ↓250 m
 <pre>
@@ -41,6 +41,6 @@ Hr T    W  G  R   TH    VS FZ
 </pre>
 ---
 3-day outlook
-Fri 30 Oct  5.0/15.0°C  R–  NW20.0  ⚡–
+<pre>Fri 30 Oct  5.0/15.0°C  R–  NW20.0  ⚡–</pre>
 ---
 Actions

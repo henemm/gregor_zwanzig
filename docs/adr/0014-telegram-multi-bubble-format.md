@@ -1,6 +1,6 @@
 # ADR-0014: Telegram-Ausgabe — Multi-Bubble-Tabellenformat ersetzt Prosa
 
-- **Status:** Akzeptiert
+- **Status:** Akzeptiert — teilweise abgelöst durch ADR-0136 (Kopf, amtliche Warnung und Kurzübersicht des Trip-Telegrams stehen seit #3712 in einer ersten Nachricht mit Achtung-Block; Segment-Tabellen, Ausblick und Aktionen bleiben)
 - **Datum:** 2026-07-03
 - **Bezug:** GitHub-Issue #1001, `docs/specs/modules/feat_1001_telegram_redesign.md`,
   ADR-0004 (Signal entfernt), ADR-0012 (Telegram `parse_mode="HTML"`)

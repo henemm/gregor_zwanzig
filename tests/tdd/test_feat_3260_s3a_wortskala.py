@@ -322,7 +322,8 @@ SICHT = {12000: ("gut", "good"), 10000: ("gut", "good"), 9999: ("mäßig", "fair
 
 def _sicht_wort(bubbles: list[str], lang: str) -> str:
     kopf = "Sicht" if lang == "de" else "Visibility"
-    treffer = [m.group(1) for b in bubbles for z in b.splitlines()
+    # #3712: Fusszeile im aufklappbaren Datenhinweis-Block (Tags entfernt).
+    treffer = [m.group(1) for b in bubbles for z in re.sub(r"<[^>]+>", "", b).splitlines()
                if (m := re.fullmatch(rf"{kopf} (.+)", z.strip()))]
     assert len(treffer) == 1, f"Vorbedingung: genau eine Sicht-Fusszeile: {bubbles}"
     return treffer[0]

@@ -72,14 +72,19 @@ def _telegram_bubbles(
     return report.telegram_bubbles
 
 
+_BLICK = "<b>Auf einen Blick</b>"
+
+
 def _kurzuebersicht_bubble(bubbles: list[str]) -> str:
     """Findet die Kurzuebersicht-Bubble am PRAEFIX ihres Textes, nicht per
     festem Index -- die Bubble-Reihenfolge darf sich aendern, ohne dass der
     Test aus dem falschen Grund bricht (AC-1-Vorgabe)."""
+    # #3712 (ADR-0136): die Kurzuebersicht ist der Block "Auf einen Blick" der
+    # ersten Nachricht; der Hinweis steht dort im aufklappbaren Datenhinweis-Block.
     for text in bubbles:
-        if text.startswith("Kurzübersicht"):
+        if _BLICK in text.split("\n"):
             return text
-    raise AssertionError(f"keine Kurzuebersicht-Bubble gefunden: {bubbles!r}")
+    raise AssertionError(f"keine Nachricht mit 'Auf einen Blick' gefunden: {bubbles!r}")
 
 
 # --- AC-1: >7 aktive primary-Metriken -> Hinweis mit korrektem N ----------
@@ -133,8 +138,12 @@ def test_notice_appears_exactly_once_across_bubbles_with_multiple_segments():
         f"AC-3: Hinweistext soll GENAU EINMAL ueber alle Bubbles vorkommen, "
         f"gefunden in {len(hits)} Bubbles: {bubbles!r}"
     )
-    assert hits[0].startswith("Kurzübersicht"), (
-        f"AC-3: Hinweistext steht nicht in der Kurzuebersicht-Bubble: {hits[0]!r}"
+    assert _BLICK in hits[0].split("\n"), (
+        f"AC-3: Hinweistext steht nicht in der Uebersichts-Nachricht: {hits[0]!r}"
+    )
+    block = hits[0].split("<blockquote expandable>", 1)[-1]
+    assert "<blockquote expandable>" in hits[0] and fragment in " ".join(block.split()), (
+        f"AC-3/#3712: Hinweistext steht nicht im aufklappbaren Datenhinweis-Block: {hits[0]!r}"
     )
     for b in bubbles:
         if "<pre>" in b:

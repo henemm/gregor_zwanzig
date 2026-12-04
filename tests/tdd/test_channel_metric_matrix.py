@@ -2797,9 +2797,13 @@ def _s4_telegram_bubbles(dc: UnifiedWeatherDisplayConfig) -> list[str]:
 
 
 def _s4_kurzuebersicht(dc: UnifiedWeatherDisplayConfig) -> list[str]:
+    from tests.helpers.telegram_uebersicht import kurzuebersicht_text
+
     bubbles = _s4_telegram_bubbles(dc)
     assert len(bubbles) >= 2, f"AC-S4: Kurzuebersicht-Bubble fehlt: {bubbles!r}"
-    kb = bubbles[1]
+    # #3712: Block "Auf einen Blick" der ersten Nachricht, in Kuerzelform gelesen.
+    kb = kurzuebersicht_text(bubbles)
+    assert kb, f"AC-S4: 'Auf einen Blick' fehlt in der ersten Nachricht: {bubbles[0]!r}"
     return [
         line for line in kb.splitlines()
         if line.strip() and line.strip() != "Kurzübersicht"
@@ -4308,8 +4312,10 @@ def test_ac_s7_7b_zwei_reihenfolge_quellen_in_einem_renderer():
         report_type="evening", tz=F.TZ, trip_name="Issue1703S7",
         night_weather=F.night_weather(),
     )
+    from tests.helpers.telegram_uebersicht import kurzuebersicht_text
+
     zeilen = [
-        z.strip() for z in bubbles[1].text.splitlines()
+        z.strip() for z in kurzuebersicht_text(bubbles).splitlines()
         if z.strip() and z.strip() != "Kurzübersicht"
     ]
     assert _s7_kurzuebersicht_index(zeilen, "wind") < _s7_kurzuebersicht_index(

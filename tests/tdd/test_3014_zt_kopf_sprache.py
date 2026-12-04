@@ -27,7 +27,7 @@ _METRIK_KOPF = ["T", "W", "G", "R", "TH", "VS", "FZ"]
 
 
 def _tabellen(texts: list[str]) -> list[str]:
-    tabs = [b for b in texts if "<pre>" in b]
+    tabs = [b for b in texts if "<pre>\n" in b]  # #3712: Ausblick-<pre> ohne Umbruch
     assert len(tabs) == 2, "Vorbedingung: Segment- und Ziel-Tabelle"
     return tabs
 

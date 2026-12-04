@@ -26,6 +26,7 @@ from tests.tdd.test_3237_golden_vier_kanaele import (  # noqa: F401  (Uhr-Fixtur
     _trip_ausgabe,
     _trip_daten,
 )
+from tests.helpers.telegram_uebersicht import kurzuebersicht_zeilen
 
 #: Groesse, die nur morgens gilt; Telegram-Kuerzel und SMS-Token ``W``.
 MORGEN_ONLY = "wind"
@@ -47,7 +48,11 @@ def _telegram_spalten(telegram: str) -> list[str]:
 
 
 def _kurzuebersicht_hat_wind(telegram: str) -> bool:
-    return any(re.fullmatch(r"W \S+", z.strip()) for z in telegram.splitlines())
+    # Seit #3712 steht die Uebersicht als "Auf einen Blick" in der ersten
+    # Nachricht; der Helfer liefert ihre Wertzeilen in der frueheren Kuerzelform.
+    zeilen = kurzuebersicht_zeilen(telegram.split("\n---\n"))
+    assert zeilen, f"Vorbedingung: Telegram-Uebersicht 'Auf einen Blick' vorhanden:\n{telegram}"
+    return any(re.fullmatch(r"W \S+", z.strip()) for z in zeilen)
 
 
 def _sms_hat_wind(sms: str) -> bool:

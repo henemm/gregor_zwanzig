@@ -1,22 +1,23 @@
-GR20 Nord
-Morgen 29.10.2026
----
-<b>Amtliche Warnung · Segment 1, 🏁 Ziel · Warnstufe ORANGE (2/3)</b>
-🟠 Gewitter · Do 29.10. · 12:00–18:00
-MeteoAlarm
----
-Kurzübersicht
-T 8.0-13.5
-W 14-25
-G 24-35@15
-R 0.0-0.2
-TH leicht
-VS 15
-FZ 2800
+<b>🥾 GR20 Nord</b>
+Morgen-Briefing · 29.10.2026
 
+<b>Achtung</b>
+🟡 🌬️ <b>Böen 24 – 35 km/h</b> · 15 Uhr · Segment 1, Ziel
+🟡 ⚡ <b>Gewitter leicht</b> · Ziel
+🟠 <b>Gewitter</b> · Do 29.10. · 12:00–18:00 · Segment 1, 🏁 Ziel
+
+<b>Auf einen Blick</b>
+🌡️ Temperatur 8.0 – 13.5°C
+💨 Wind 14 – 25 km/h
+🟡 🌬️ <b>Böen 24 – 35 km/h</b> · 15 Uhr
+🌧️ Niederschlag 0.0 – 0.2 mm
+🟡 ⚡ <b>Gewitter leicht</b>
+👁️ Sichtweite 15 km
+🏔️ Nullgradgrenze 2800 m
+<blockquote expandable><b>Hinweise zu den Daten</b>
 Luftmasse leicht · Sicht gut · 0°C-Grenze 2800 m
-
 Ggü. Vortag: Böen +12.0km/h, Regen +3.5mm, Gewitter +1.0
+MeteoAlarm</blockquote>
 ---
 Segment 1 · 0.0–8.4 km · ↑850 m ↓250 m
 <pre>
@@ -40,6 +41,6 @@ Zt T    W  G  R   TH     VS FZ
 </pre>
 ---
 3-Tages-Ausblick
-Fr 30.10.  5.0/15.0°C  R–  NW20.0  ⚡–
+<pre>Fr 30.10.  5.0/15.0°C  R–  NW20.0  ⚡–</pre>
 ---
 Aktionen

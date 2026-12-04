@@ -24,6 +24,7 @@ Warnungen sichtbar werden.
 """
 from __future__ import annotations
 
+import re
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -135,39 +136,40 @@ def _bubbles(alerts: list[OfficialAlert] | None = None) -> list[str]:
 
 
 def _warn_bubbles(texts: list[str], label: str) -> list[str]:
-    return [t for t in texts if label in t]
+    """Warnzeilen ``{Ampelpunkt} <b>{Ereignis}</b> · {Zeitraum} · {Umfang}`` mit
+    ``label`` im Ereignis (#3712, ADR-0136: die Warnung steht im Achtung-Block der
+    ersten Nachricht statt in einer eigenen Bubble)."""
+    muster = re.compile(rf"^(?:🟡|🟠|🔴) <b>[^<]*{re.escape(label)}")
+    return [z for t in texts for z in t.split("\n") if muster.match(z)]
+
+
+#: Stufe -> Ampelpunkt der Warnzeile (vorher Stufenwort "Warnstufe ORANGE (2/3)").
+_PUNKT = {4: "🔴", 3: "🟠", 2: "🟡"}
 
 
 # ---------------------------------------------------------------------------
 # AC-8 — Warnung >= orange erscheint ausgeschrieben in einer Bubble
 # ---------------------------------------------------------------------------
-@pytest.mark.parametrize(
-    ("level", "level_word", "position"),
-    [(4, "ROT", "3/3"), (3, "ORANGE", "2/3")],
-)
-def test_ac8_official_alert_appears_written_out_in_a_bubble(
-    level: int, level_word: str, position: str,
-):
-    """Gewitterwarnung Stufe ORANGE/ROT -> eine Bubble nennt sie ausgeschrieben.
+@pytest.mark.parametrize("level", [4, 3])
+def test_ac8_official_alert_appears_written_out_in_a_bubble(level: int):
+    """Gewitterwarnung Stufe ORANGE/ROT -> die erste Nachricht nennt sie
+    ausgeschrieben im Achtung-Block (#3712: Zeile ``Ampelpunkt <b>Ereignis</b> ·
+    Zeitraum``; die Stufe zeigt der Ampelpunkt der geteilten Stufen-Abbildung
+    ``_level_emoji``, Zeitraum aus ``_format_validity``)."""
+    from output.renderers.alert.official_alerts import _level_emoji
 
-    Geprueft wird zusaetzlich, dass der Text die Handschrift des GETEILTEN
-    `render_official_alert_telegram` traegt (Stufenwort + n/3-Position), statt
-    eines neu erfundenen Renderers.
-    """
     texts = _bubbles([_alert("thunderstorm", level)])
     hits = _warn_bubbles(texts, "Gewitter")
     assert hits, (
-        f"Keine Bubble nennt die amtliche Gewitterwarnung (Stufe {level}) "
+        f"Keine Nachricht nennt die amtliche Gewitterwarnung (Stufe {level}) "
         f"ausgeschrieben. Bubbles: {texts!r}"
     )
     warn = hits[0]
-    assert level_word in warn, (
-        f"Stufenwort {level_word!r} fehlt in der Warn-Bubble: {warn!r}"
+    assert warn.startswith(f"{_level_emoji(level)} <b>") and _PUNKT[level] == _level_emoji(level), (
+        f"Stufe {level} (Ampelpunkt {_PUNKT[level]}) fehlt in der Warnzeile: {warn!r}"
     )
-    assert position in warn, (
-        f"Stufen-Position {position!r} (Handschrift von "
-        f"render_official_alert_telegram) fehlt in der Warn-Bubble: {warn!r}"
-    )
+    assert "14:00" in warn and "18:00" in warn, f"Zeitraum fehlt in der Warnzeile: {warn!r}"
+    assert warn in texts[0].split("\n"), f"Warnzeile nicht in der ersten Nachricht: {texts!r}"
 
 
 def test_ac8_bubble_is_not_sms_shortened():
@@ -241,16 +243,22 @@ def test_ac8_no_alert_bubbles_unchanged_and_addition_is_additive():
     unveraendert erhalten (die Warn-Bubble kommt additiv dazu)."""
     baseline = _bubbles()
     assert baseline, "render_telegram_bubbles() muss Bubbles liefern"
-    assert not any("Gewitter" in t or "Warnstufe" in t for t in baseline), (
+    assert not _warn_bubbles(baseline, "") and not any("Warnstufe" in t for t in baseline), (
         f"Ohne amtliche Warnung darf keine Warn-Spur erscheinen: {baseline!r}"
     )
 
     with_alert = _bubbles([_alert("thunderstorm", 4)])
-    missing = [t for t in baseline if t not in with_alert]
+    missing = [t for t in baseline[1:] if t not in with_alert]
     assert not missing, (
-        "Die Warn-Bubble darf bestehende Bubbles nicht veraendern oder "
+        "Die Warnung darf bestehende Bubbles nicht veraendern oder "
         f"verdraengen. Verlorene/veraenderte Bubbles: {missing!r}"
     )
+    # #3712: die Warnung steht additiv im Achtung-Block der ersten Nachricht --
+    # die Wertzeilen "Auf einen Blick" bleiben Zeichen fuer Zeichen gleich.
+    def blick(t: str) -> str:
+        return t.split("<b>Auf einen Blick</b>", 1)[1].split("<blockquote", 1)[0]
+    assert blick(with_alert[0]) == blick(baseline[0]), (with_alert[0], baseline[0])
+    assert len(with_alert) == len(baseline), "keine eigene Warn-Bubble mehr (#3712)"
 
 
 # ---------------------------------------------------------------------------
@@ -344,12 +352,12 @@ def test_fb02_format_email_without_trip_still_works():
 # ---------------------------------------------------------------------------
 # #1430 AC-6 — Lawinenwarnung (MeteoAlarm Typ 9) im Telegram-Trip-Bericht
 # ---------------------------------------------------------------------------
-@pytest.mark.parametrize(("level", "level_word"), [(4, "ROT"), (3, "ORANGE")])
-def test_1430_lawinenwarnung_erscheint_als_lawine_mit_stufe(level: int, level_word: str):
+@pytest.mark.parametrize("level", [4, 3])
+def test_1430_lawinenwarnung_erscheint_als_lawine_mit_stufe(level: int):
     texts = _bubbles([_alert("avalanche", level)])
     hits = _warn_bubbles(texts, "Lawine")
     assert hits, f"Keine Bubble nennt die Lawinenwarnung (Stufe {level}): {texts!r}"
-    assert level_word in hits[0], f"Stufenwort {level_word!r} fehlt: {hits[0]!r}"
+    assert hits[0].startswith(_PUNKT[level] + " "), f"Stufe {level} fehlt: {hits[0]!r}"
     assert "9; avalanche" not in hits[0] and "AW" not in hits[0], (
         f"Rohtext bzw. SMS-Kuerzel in der Telegram-Bubble: {hits[0]!r}"
     )

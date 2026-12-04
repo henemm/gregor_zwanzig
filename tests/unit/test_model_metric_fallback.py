@@ -248,7 +248,9 @@ class TestFooterFallbackInfo:
             segments, "Test Trip", "morning",
             report_config=TripReportConfig(email_format="compact"),
         )
-        overview = [b for b in full.telegram_bubbles if "Kurz" in b]
+        # #3712 (ADR-0136): Uebersicht = erste Nachricht ("Auf einen Blick" +
+        # aufklappbare Datenhinweise mit dem Herkunftshinweis).
+        overview = [b for b in full.telegram_bubbles if "<b>Auf einen Blick</b>" in b]
         assert overview, "Kurzuebersicht-Bubble nicht gefunden"
         return {
             "html": full.email_html,
@@ -457,7 +459,9 @@ class TestFooterFallbackInfo:
             [seg], "Test Trip", "morning",
             report_config=TripReportConfig(email_format="compact"),
         )
-        overview = [b for b in full.telegram_bubbles if "Kurz" in b]
+        # #3712 (ADR-0136): Uebersicht = erste Nachricht ("Auf einen Blick" +
+        # aufklappbare Datenhinweise mit dem Herkunftshinweis).
+        overview = [b for b in full.telegram_bubbles if "<b>Auf einen Blick</b>" in b]
         assert overview, "Kurzuebersicht-Bubble nicht gefunden"
 
         ausgaben = {

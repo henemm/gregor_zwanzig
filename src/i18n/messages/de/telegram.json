@@ -19,5 +19,10 @@
   "telegram.segment.ziel": "Ziel",
   "telegram.segment.keine_daten": "Seg {id}: keine Daten",
   "telegram.warnung.praefix": "Amtliche Warnung",
-  "telegram.tabelle.zeit": "Zt"
+  "telegram.tabelle.zeit": "Zt",
+  "telegram.kopf.achtung": "Achtung",
+  "telegram.achtung.ruhig": "✅ nichts Auffälliges",
+  "telegram.kopf.blick": "Auf einen Blick",
+  "telegram.kopf.datenhinweise": "Hinweise zu den Daten",
+  "telegram.kopf.wetterlage": "Wetterlage: {label}"
 }

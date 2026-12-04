@@ -110,3 +110,12 @@ def test_telegram_wert_symbole_gleich_katalog_je_groesse():
     produkt = {m.id: m.symbol for m in _METRICS}
     assert dict(hand) == produkt, (
         f"Symbol-Register weicht ab:\n hand    {dict(hand)}\n produkt {produkt}")
+
+
+def test_telegram_wert_labels_gleich_katalog_je_groesse_und_sprache():
+    """#3712: Handregister der Labels der Trip-Wertzeilen („Symbol Label Wert“ unter
+    „Auf einen Blick“) gegen den Katalog (``MetricDefinition.label(lang)``), DE und EN."""
+    hand = _parser().TELEGRAM_WERT_LABELS
+    produkt = {m.id: (m.label("de"), m.label("en")) for m in _METRICS}
+    assert dict(hand) == produkt, (
+        f"Label-Register weicht ab:\n hand    {dict(hand)}\n produkt {produkt}")

@@ -83,7 +83,11 @@ def _lauf(monkeypatch, *, hoehe: float | None, lang: str = "de", folge=FOLGE_MIT
         sendungen = mit.sendungen(kanal)
         assert sendungen, f"Vorbedingung: Kanal {kanal} versendet: {mit!r}"
         aus[kanal] = "\n=====\n".join(s["body"] for s in sendungen)
-    aus["telegram"] = " ".join(aus["telegram"].split())
+    from tests.helpers.telegram_uebersicht import alte_sicht
+
+    # #3712: erste Nachricht in der frueheren Kurzuebersicht-Form gelesen
+    # (Achtung-Block wiederholt nur Wertzeilen aus "Auf einen Blick").
+    aus["telegram"] = " ".join(alte_sicht(aus["telegram"]).split())
     return aus
 
 

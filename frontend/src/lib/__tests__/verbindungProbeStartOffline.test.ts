@@ -2,6 +2,9 @@
 // Verbindung" (`navigator.onLine === false`), ist der Store von Anfang an
 // offline — und die Probe muss dann OHNE weiteres Ereignis anlaufen, sonst
 // bleibt die App gesperrt, bis zufaellig ein anderer Abruf gelingt.
+// Seit #3788 entsperrt sie aber erst, wenn das Geraet wieder online meldet:
+// solange `navigator.onLine === false`, hebt auch eine gelungene Probe die
+// Sperre nicht auf (negatives Geraetesignal ist verlaesslich).
 //
 // Eigene Datei, weil der Store ein Singleton ist, das sich nur einmal startet
 // (`#gestartet`); node --test faehrt jede Datei in einem eigenen Prozess.
@@ -29,7 +32,8 @@ const documentStandIn = Object.assign(new EventTarget(), {
 	visibilityState: 'visible' as 'visible' | 'hidden'
 });
 (globalThis as { document?: unknown }).document = documentStandIn;
-Object.defineProperty(globalThis, 'navigator', { value: { onLine: false }, configurable: true });
+const navigatorStandIn = { onLine: false };
+Object.defineProperty(globalThis, 'navigator', { value: navigatorStandIn, configurable: true });
 
 const warte = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -41,7 +45,7 @@ const modul = (await import('../stores/verbindung.svelte.ts')) as unknown as {
 	setzeProbeIntervall: (ms: number) => void;
 };
 
-test('Start mit navigator.onLine === false ⇒ Probe laeuft ohne weiteres Ereignis an und entsperrt', { timeout: 1500 }, async () => {
+test('Start mit navigator.onLine === false ⇒ Probe laeuft ohne weiteres Ereignis an, entsperrt erst nach Geraetemeldung online', { timeout: 2000 }, async () => {
 	let health = 0;
 	(globalThis as { fetch: unknown }).fetch = async (input: unknown) => {
 		if (String(input) === '/api/health') health += 1;
@@ -56,7 +60,11 @@ test('Start mit navigator.onLine === false ⇒ Probe laeuft ohne weiteres Ereign
 		assert.equal(modul.verbindung.offline, true, 'Messaufbau: Geraetemeldung offline ⇒ Store offline');
 		await warte(100);
 		assert.ok(health >= 1, 'ohne weiteres Ereignis muss die Probe anlaufen');
-		assert.equal(modul.verbindung.offline, false, 'die gelungene Probe entsperrt');
+		assert.equal(modul.verbindung.offline, true, 'solange das Geraet offline meldet, bleibt die App gesperrt (#3788)');
+		// Verbindung kehrt zurueck: Geraet meldet online, die naechste Probe entsperrt.
+		Object.defineProperty(navigatorStandIn, 'onLine', { value: true, configurable: true, writable: true });
+		await warte(100);
+		assert.equal(modul.verbindung.offline, false, 'nach Geraetemeldung online entsperrt die gelungene Probe');
 		const nachEntsperren = health;
 		await warte(100);
 		assert.equal(health, nachEntsperren, 'nach dem Entsperren darf keine Probe mehr laufen');

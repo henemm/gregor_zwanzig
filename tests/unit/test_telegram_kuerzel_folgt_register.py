@@ -221,7 +221,11 @@ def _kurzuebersicht(metric_ids: list[str]) -> str:
         segments=[_segment()], seg_tables=[rows], dc=_dc(metric_ids),
         report_type="evening", tz=_TZ, trip_name="Kuerzel S4",
     )
-    return next(b.text for b in bubbles if "Kurzübersicht" in b.text)
+    from tests.helpers.telegram_uebersicht import kurzuebersicht_text
+
+    text = kurzuebersicht_text(bubbles)  # #3712: Block "Auf einen Blick"
+    assert text, [b.text for b in bubbles]
+    return text
 
 
 # ═══════════════════════════════════════════════════════════════════════════

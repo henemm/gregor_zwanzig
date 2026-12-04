@@ -356,7 +356,8 @@ def test_ac16_trip_beispielwerte_aus_dem_renderer(client):
     sms = antwort["sms_example"]["text"]
     wind = _zeile(antwort, "wind")["cells"]
     assert wind["sms"]["example"].startswith("W") and wind["sms"]["example"] in sms.split(" ")
-    assert wind["telegram"]["example"].startswith("W ")
+    # #3712 (ADR-0136): Zeile "[Ampelpunkt ]Symbol Label Wert" aus "Auf einen Blick".
+    assert re.sub(r"^(?:🟡|🟠|🔴) ", "", wind["telegram"]["example"]).startswith("💨 Wind ")
     # Zahl ohne Ampel in der Stundentabelle, mit Spaltenkuerzel davor (#3283 B3)
     temp = _zeile(antwort, "visibility")["cells"]["email"]
     assert re.fullmatch(r"Visib \d+(\.\d)?", temp["example"]) and temp["ampel"] is None

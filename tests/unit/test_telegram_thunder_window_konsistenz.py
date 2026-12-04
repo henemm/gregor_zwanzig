@@ -128,7 +128,10 @@ def _thunder_statements(*, night_thunder, has_gap):
         dc=_make_dc(), report_type="evening", tz=_TZ,
         trip_name="Konsistenz 1498", night_weather=night, has_gap=has_gap,
     )
-    overview = next(b.text for b in bubbles if "Kurzübersicht" in b.text)
+    from tests.helpers.telegram_uebersicht import kurzuebersicht_text
+
+    overview = kurzuebersicht_text(bubbles)  # #3712: Block "Auf einen Blick"
+    assert overview, [b.text for b in bubbles]
     statements = []
     for line in overview.splitlines():
         marke = next((m for m in marken if line.startswith(m)), None)

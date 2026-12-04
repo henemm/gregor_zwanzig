@@ -477,8 +477,12 @@ def _kurzuebersicht_wert(bodies: list[str], compact_label: str) -> Optional[str]
     die zusaetzlich zur Stunden-Tabelle mitgesendet wird. Fuer eine wegen des
     Telegram-7er-Tabellenlimits (Issue #360) aus der Stunden-Tabelle
     verdraengte Metrik (z.B. ``gust``) ist dies die einzige Fundstelle."""
+    from tests.helpers.telegram_uebersicht import alte_folge
+
     muster = re.compile(rf"^{re.escape(compact_label)}\s+(\S.*)$")
-    for body in bodies:
+    # #3712 (ADR-0136): die Kurzuebersicht ist der Block "Auf einen Blick" der
+    # ersten Nachricht -- in Kuerzelform gelesen.
+    for body in alte_folge(bodies):
         for zeile in body.splitlines():
             m = muster.match(zeile.strip())
             if m:

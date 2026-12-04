@@ -116,7 +116,10 @@ def _overview_bubble_und_fusszeile(
         tz=_TZ, trip_name="Footer Gating Test",
     )
     assert bubbles, "render_telegram_bubbles() muss eine nicht-leere Liste liefern"
-    matches = [b.text for b in bubbles if "Kurzübersicht" in b.text]
+    from tests.helpers.telegram_uebersicht import kurzuebersicht_text
+
+    # #3712: Block "Auf einen Blick" + Datenhinweise der ersten Nachricht.
+    matches = [b for b in [kurzuebersicht_text(bubbles)] if "Kurzübersicht" in b]
     assert matches, "Kurzübersicht-Bubble nicht gefunden"
     footer = _tg_day_footer([seg], dc.get_enabled_metric_ids(), tz=_TZ, ampel=AMPEL_ALLGEMEIN)
     return matches[0], footer

@@ -292,7 +292,9 @@ class TestTelegramDayNight:
         14 Uhr kam nie durch, weil nur der 24h-Peak gezeigt wurde. Genau das
         bleibt abgewehrt."""
         body = _render_telegram([_stage(hourly_thunder=_FALL_B_HOURLY, thunder="MED")])
-        assert "mittel" in body and "@14" in body, (
+        # #3712 (ADR-0136): Stunde im Ausblick " · 14 Uhr" statt "@14".
+        ausblick = body.split("3-Tages-Ausblick")[-1]
+        assert "mittel · 14 Uhr" in ausblick, (
             f"Tagesgewitter fehlt in Telegram:\n{body}"
         )
         assert "hoch" not in body and "nachts" not in body, (
@@ -332,8 +334,9 @@ class TestTelegramDayNight:
         bleibt Fall C (Tag staerker als Nacht), damit weiterhin belegt ist,
         dass die Zelle dem TAGESFENSTER folgt und nicht dem 24h-Peak."""
         body = _render_telegram([_stage(hourly_thunder=_FALL_C_HOURLY, thunder="HIGH")])
-        assert "hoch" in body and "@14" in body
-        assert "@22" not in body and "nachts" not in body, (
+        ausblick = body.split("3-Tages-Ausblick")[-1]  # #3712: " · 14 Uhr" statt "@14"
+        assert "hoch · 14 Uhr" in ausblick
+        assert "22 Uhr" not in ausblick and "nachts" not in body, (
             f"Die Telegram-Vorschau zeigt eine Nachtangabe (#1848 A3):\n{body}"
         )
 
@@ -867,4 +870,4 @@ class TestEscalationWithinWindowShowsPeak:
         tg = _render_telegram(
             [_stage(hourly_thunder=_ESCALATION_DAY_HOURLY, thunder="HIGH")]
         )
-        assert "leicht@5(hoch@15)" in tg, tg
+        assert "leicht · 5 Uhr(hoch · 15 Uhr)" in tg, tg  # #3712: Orte-Stundenform
