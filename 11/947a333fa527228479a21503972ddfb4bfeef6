@@ -1,0 +1,73 @@
+{
+  "verified_commit": "11947a333fa527228479a21503972ddfb4bfeef6",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "staging trip mail",
+      "evidence": "staging_mail_pruefen --typ beide (de und en): Trip-Briefing zugestellt, briefing_mail_validator Exit 0 je Sprache",
+      "workflow": "fix-3762-ausblick-grad"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "staging trip telegram",
+      "evidence": "staging_kanal_pruefen --kanal telegram --lang de/en: Trip-Telegram BESTANDEN, kanal_validator Exit 0 je Sprache",
+      "workflow": "fix-3762-ausblick-grad"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "staging orte telegram",
+      "evidence": "staging_kanal_pruefen --kanal telegram --kontext orte --lang de/en (3 und 8 Orte): Exit 0 je Sprache. Im kombinierten de-Lauf scheiterte nur der 8-Orte-Testversand an einem Lese-Timeout (Transport), der getrennte Orte-Lauf de bestand vollstaendig",
+      "workflow": "fix-3762-ausblick-grad"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "staging compare mail",
+      "evidence": "staging_mail_pruefen --typ beide (de und en): Orts-Vergleich zugestellt, email_spec_validator Exit 0 je Sprache",
+      "workflow": "fix-3762-ausblick-grad"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "lokal",
+      "evidence": "km/h, mm, km mit Leerzeichen: Kern-Tests test_3762_ausblick_einheit.py gruen, CI 6/6 gruen",
+      "workflow": "fix-3762-ausblick-grad"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "lokal",
+      "evidence": "kein -0 im Ausblick: Kern-Tests test_ac6_* gruen (auf Staging nicht herstellbar, Wetterdaten echt)",
+      "workflow": "fix-3762-ausblick-grad"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "lokal",
+      "evidence": "mit_einheit einzige Regel fuer Uebersicht/Vergleich/Ausblick: test_ac7_* gruen, Adversary VERIFIED",
+      "workflow": "fix-3762-ausblick-grad"
+    }
+  ],
+  "verified_at": "2026-12-04T07:28:32.499699+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Trip- und Orts-Mail sowie Trip- und Orte-Telegram auf Staging zugestellt und validiert, de und en",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "fix-3762-ausblick-grad": {
+      "verdict": "VERIFIED: Trip- und Orts-Mail sowie Trip- und Orte-Telegram auf Staging zugestellt und validiert, de und en",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-04T07:28:32.499699+00:00"
+    }
+  }
+}
