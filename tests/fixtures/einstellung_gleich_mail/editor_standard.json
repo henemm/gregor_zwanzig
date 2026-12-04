@@ -682,6 +682,62 @@
      ]
     },
     {
+     "id": "ohne_anzeige_allgemein",
+     "beschreibung": "#3718: Trip OHNE display_config (Schluessel fehlt), ohne Profil: der Lader nimmt die Profil-Vorlage allgemein (#111), nicht den Register-Standard. Weg 'tabelle' = display_config nur aus placements (#3122 B2b).",
+     "eingabe": {},
+     "erwartet": [
+      "temperature",
+      "temperature_night",
+      "wind",
+      "gust",
+      "precipitation",
+      "rain_probability",
+      "cloud_total",
+      "sunshine"
+     ]
+    },
+    {
+     "id": "ohne_anzeige_wandern",
+     "beschreibung": "#3718 AC-1/AC-2: Trip OHNE display_config mit Profil wandern: Profil-Vorlage WEATHER_TEMPLATES['wandern'] in Lader-Folge.",
+     "eingabe": {
+      "aggregation": {
+       "profile": "wandern"
+      }
+     },
+     "erwartet": [
+      "temperature",
+      "temperature_night",
+      "humidity",
+      "wind",
+      "gust",
+      "precipitation",
+      "rain_probability",
+      "cloud_total",
+      "sunshine",
+      "uv_index"
+     ]
+    },
+    {
+     "id": "ohne_anzeige_weather_config",
+     "beschreibung": "#3718 AC-3: Trip OHNE display_config mit Altformat weather_config (Feature 2.6): Migration ueber _OLD_METRIC_MAP.",
+     "eingabe": {
+      "weather_config": {
+       "trip_id": "ohne-anzeige-wc",
+       "enabled_metrics": [
+        "temp_max_c",
+        "wind_max_kmh",
+        "precip_sum_mm"
+       ],
+       "updated_at": "2026-01-01T00:00:00"
+      }
+     },
+     "erwartet": [
+      "temperature",
+      "wind",
+      "precipitation"
+     ]
+    },
+    {
      "id": "bewusst_leer_alle_aus",
      "beschreibung": "Leerauswahl, wie der Editor sie speichert: alle Eintraege enabled:false ohne bucket (#1394 Fall B)",
      "eingabe": {
