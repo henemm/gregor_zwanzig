@@ -56,9 +56,12 @@ S7A2_METRIKEN = frozenset({"cloud_total", "cloud_low", "dewpoint", "sunshine"})
 
 #: Bestandsausnahmen je Stelle, von Hand aus dem Nachtrag S7a1 (Punkt 1);
 #: #2799 S7a2: Sonnenstunden nur als Tageswert (Stundentabelle, Telegram-Stunde).
+#: #3260 S3c: Ausnahmen fuer gefuehlte Temperatur, UV, Neuschnee aufgehoben;
+#: neue Stelle ``orte_stunden`` (Orte-Stundenverlauf) ohne Ausnahme.
 SOLL_AUSNAHMEN = {
-    "stundentabelle": frozenset({"wind_chill", "uv_index", "fresh_snow", "sunshine"}),
-    "orte_uebersicht": frozenset({"wind_chill", "fresh_snow"}),
+    "stundentabelle": frozenset({"sunshine"}),
+    "orte_uebersicht": frozenset(),
+    "orte_stunden": frozenset(),
     "pille": frozenset(),
     "sms": frozenset(),
     "telegram_stunde": frozenset({"sunshine"}),
@@ -76,6 +79,7 @@ OHNE_GRENZE_IN_ALLGEMEIN = frozenset({"snow_depth"})
 HEUTE_GETOENT_STUNDENTABELLE = frozenset({
     "temperature", "wind", "gust", "precipitation", "rain_probability", "visibility",
     "cloud_total", "cloud_low", "dewpoint",
+    "wind_chill", "uv_index", "fresh_snow",  # #3260 S3c
 })
 
 #: Trip-Grundauswahl der Fixture: S7-Metriken plus die Bestands-Ampelmetriken.
@@ -506,15 +510,18 @@ def test_naht_orte_uebersicht_zeilen_ohne_sev_tragen_stufe(monkeypatch):
         + "\n".join(fehler))
 
 
-def test_naht_orte_uebersicht_bestandsausnahmen_bleiben_ungefaerbt(monkeypatch):
-    """Gefuehlte Temperatur und Neuschnee bleiben in der Orte-Uebersicht ohne
-    Stufe (Bestandsausnahme), auch wenn sie in ``AMPEL_LESER`` stehen."""
+def test_naht_orte_uebersicht_gefuehlt_und_neuschnee_nach_ampel(monkeypatch):
+    """#3260 S3c (vormals Bestandsausnahme): gefuehlte Temperatur und Neuschnee
+    tragen in der Orte-Uebersicht ihre Ampelstufe. Fixture "allgemein":
+    gefuehlt -3 °C (gelb unter 0) -> gelb; Neuschnee 6 cm (gelb ab 10) -> gruen,
+    also ohne Hintergrund."""
     _aktiviert(monkeypatch)
     uebersicht = _orte_uebersicht(_orte_ausgaben()["html"])
-    for anfang in ("Gefühlte Temperatur", "Neuschnee"):
+    soll = {"Gefühlte Temperatur": [ZELLE_BG["yellow"]] * 2, "Neuschnee": [None, None]}
+    for anfang, farben in soll.items():
         treffer = [v for k, v in uebersicht.items() if k.startswith(anfang)]
         assert treffer, f"Vorbedingung: Zeile {anfang}: {sorted(uebersicht)}"
-        assert treffer[0] == [None, None], f"Bestandsausnahme {anfang} gefaerbt: {treffer[0]}"
+        assert treffer[0] == farben, f"Zeile {anfang}: {treffer[0]} statt {farben}"
 
 
 @pytest.mark.parametrize("kuerzel, grund", [
@@ -574,7 +581,8 @@ def test_naht_telegram_paritaet_taupunkt_als_ampelmetrik(monkeypatch):
 # ---------------------------------------------------------------------------
 
 STELLEN = ("stundentabelle", "orte_uebersicht", "pille", "sms", "telegram_stunde",
-           "ausblick")  # #2799 S7b2e
+           "ausblick",  # #2799 S7b2e
+           "orte_stunden")  # #3260 S3c
 
 
 def _alle_metrik_ids() -> list[str]:
@@ -635,7 +643,8 @@ def _getoente_stundenspalten(monkeypatch) -> set[str]:
 
 def test_ratsche_stundentabelle_heute_getoente_menge(monkeypatch):
     """Waechter: getoent sind genau die sechs Bestandsmetriken plus die drei
-    Stunden-Metriken von S7a2 (Sonnenstunden nie als Stundenzelle)."""
+    Stunden-Metriken von S7a2 und die drei von #3260 S3c (Sonnenstunden nie
+    als Stundenzelle)."""
     assert _getoente_stundenspalten(monkeypatch) == HEUTE_GETOENT_STUNDENTABELLE
 
 

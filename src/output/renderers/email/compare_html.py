@@ -27,7 +27,7 @@ from typing import Optional
 from zoneinfo import ZoneInfo
 
 from app.ampel import (
-    ampel_mit_bezug, bezug_fuer, hat_ampel, resolve_ampel, vorlage_label_schluessel,
+    ampel_mit_bezug, bezug_fuer, faerbt_an, resolve_ampel, vorlage_label_schluessel,
 )
 from app.metric_catalog import AMPEL_METRIC_IDS, aggregation_label, get_metric
 from app.metric_catalog import form as katalog_form
@@ -431,12 +431,9 @@ _HOUR_FMT_OVERRIDES = {
     "thunder": _fmt_thunder,       # Enum -- nicht generisch rundbar
     "precip_type": _fmt_precip_type,  # Enum -- dito
 }
-# Ampel-Ausnahmen. ``None`` heisst AUSDRUECKLICH "keine Faerbung" -- die
-# gefuehlte Temperatur traegt zwar Katalog-Schwellen, blieb in der
-# Stundentabelle aber seit jeher ungetoent; das bleibt so (AC-4, kein stiller
-# Anzeigewechsel fuer Bestands-Vergleiche).
+# Abweichende Ampel-Formeln; OB eine Spalte faerbt, entscheidet allein
+# ``faerbt_an("orte_stunden", …)`` (#3260 S3c).
 _HOUR_SEV_OVERRIDES: dict[str, object] = {
-    "wind_chill": None,
     "precipitation": _sev_rain_safe,  # None/0 sollen dieselbe Stufe liefern
     "thunder": _sev_thunder,          # Enum statt Zahl
 }
@@ -457,9 +454,6 @@ def _make_hour_sev(metric_id: str):
     def sev(value, *, ampel: dict):
         return _to_compare(severity_for(metric_id, value, ampel=ampel))
     return sev
-
-
-_UNSET = object()  # "nicht in den Ausnahmen genannt" != "ausdruecklich keine Ampel"
 
 
 def _mit_ampel(zeilen: list[dict], *, ampel: dict) -> list[dict]:
@@ -506,13 +500,15 @@ def _hour_zeilen() -> list[dict]:
             "metric_id": metric_id,
             "fmt": _HOUR_FMT_OVERRIDES.get(metric_id) or _make_hour_fmt(metric_id),
         }
-        sev = _HOUR_SEV_OVERRIDES.get(metric_id, _UNSET)
-        if sev is _UNSET and hat_ampel(metric_id):
-            # Ohne Ampel-Schwellen KEINE Ampel verdrahten -- sonst uebersetzte
-            # "keine Aussage" in ein stilles Gruen (tests/tdd/
-            # test_compare_katalog_schwellen.py).
+        # Ohne Ampel-Schwellen KEINE Ampel verdrahten -- sonst uebersetzte
+        # "keine Aussage" in ein stilles Gruen (tests/tdd/
+        # test_compare_katalog_schwellen.py). Entscheidung einzig ueber
+        # ``faerbt_an`` (#3260 S3c), keine zweite Liste; Gewitter (Enum) und
+        # Niederschlag tragen ihre eigene Formel aus ``_HOUR_SEV_OVERRIDES``.
+        sev = _HOUR_SEV_OVERRIDES.get(metric_id)
+        if sev is None and faerbt_an("orte_stunden", metric_id):
             sev = _make_hour_sev(metric_id)
-        if sev is not None and sev is not _UNSET:
+        if sev is not None:
             row["sev"] = sev
         rows.append(row)
     return rows

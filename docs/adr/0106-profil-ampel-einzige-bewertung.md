@@ -61,6 +61,13 @@ Der PO nennt die Oberfläche dazu „eine Katastrophe“. Nutzer denken in „ge
 - Der SMS-Token `WE` bleibt auf `risk_thresholds` und Exposition gestützt; die Entfernung gehört zu Schritt 6 (#3260).
 - Überholt in diesem Punkt: `docs/specs/modules/stage_weather_python_endpoint.md` (RiskEngine-Pille, g/y/r), `docs/specs/modules/fix_1474b_gewitterschwelle_cockpit.md` (`has_any_risk`).
 
+### Nachtrag 2026-12-04 · Bestandsausnahmen für gefühlte Temperatur, UV und Neuschnee aufgehoben (Issue #3260, Scheibe S3c)
+
+- Nr. 3 gilt ausnahmslos: Jede Zelle einer Größe mit Ampel-Grenzen erscheint in der Abo-Ampelfarbe, auch gefühlte Temperatur (`wind_chill`), UV (`uv_index`) und Neuschnee (`fresh_snow`) in Trip-Stundentabelle, Nachttabelle, Orte-Übersicht und Orte-Stundenverlauf; die Orte-Telegram-Markierungen folgen (Parität, ADR-0095).
+- Einzige verbleibende Ausnahme: Sonnenstunden stündlich (Stundentabelle, Telegram-Stunde), weil dort stündlich DNI-Werte stehen.
+- Ob eine Stelle färbt, entscheidet allein `faerbt_an(stelle, metrik)` in `src/app/ampel.py`; der Orte-Stundenverlauf ist dafür die eigene Stelle `orte_stunden`. Keine zweite Liste je Renderer (ADR-0127).
+- Überholt in diesem Punkt: die Bestandsausnahmen in `docs/specs/modules/feat_2799_s7_ampel_weitere.md`, `feat_2799_s7a1_ampel_ableitung.md` (AC-5 „ungefärbt“) und `feat_2799_s7a2_ampel_aktivierung.md`. Spec: `docs/specs/modules/feat_3260_s3c_faerbung_eine_quelle.md`.
+
 ## Verworfene Alternativen
 
 - **Δ wie heute, nur einfacher benannt** (Karte `alarm_logik`, Variante „delta_einfach“): Die Ampel hätte nur das Briefing gefärbt und der Alarm einen zweiten Maßstab behalten. Damit blieben zwei Skalen je Metrik.

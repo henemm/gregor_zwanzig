@@ -36,6 +36,8 @@ Teil-PR S7a1 der freigegebenen Gesamt-Spec `feat_2799_s7_ampel_weitere.md` (Lief
 
 ## Scope
 
+> **Überholt in diesem Punkt (#3260 S3c, 2026-12-04, Nachtrag ADR-0106):** Die Bestandsausnahmen für gefühlte Temperatur, UV und Neuschnee (ungefärbt in Stundentabelle, Orte-Übersicht, Orte-Stunden) sind aufgehoben; einzige Ausnahme bleibt Sonnenstunden stündlich. Spec: `docs/specs/modules/feat_3260_s3c_faerbung_eine_quelle.md`.
+
 **In Scope:** Ableitung der vier Farb-Entscheidungsstellen aus `faerbt_an`; benannte Bestandsausnahmen (`stundentabelle`: gefühlte Temperatur, UV, Neuschnee; `orte_uebersicht`: gefühlte Temperatur, Neuschnee; `pille`, `sms`: keine); Pillen-Stufe aus dem schärfsten Tageswert je Seite.
 
 **Out of Scope:** Form-Listen (`AMPEL_METRIC_IDS` und Aliasse), Alarm-Stunden (S7c), Nullgrad-/Schneefallgrenze (S7b), Validator-Spalten (S7a2), jede Aktivierung neuer Metriken (S7a2).
