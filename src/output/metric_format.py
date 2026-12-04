@@ -159,6 +159,17 @@ def format_value(metric_id: str, value: Optional[float], style: str = "plain") -
     text = round_text(v, decimals)
     if style == "bare":
         return text
+    return mit_einheit(text, unit)
+
+
+def mit_einheit(text: str, unit: Optional[str]) -> str:
+    """Setze Zahl-Text und Einheit zusammen (Issue #3762, eine Regel).
+
+    Leere Einheit -> ``text``; ``°C``, ``°``, ``%`` ohne Leerzeichen
+    (``"250°"``, ``"60%"``); alle anderen mit Leerzeichen (``"15 km/h"``).
+    Einzige Stelle dieser Regel fuer Uebersicht, Vergleichstabelle und
+    3-Tages-Ausblick.
+    """
     if not unit:
         return text
     if unit in _NO_SPACE_UNITS:

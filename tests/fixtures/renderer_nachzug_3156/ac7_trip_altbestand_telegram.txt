@@ -30,13 +30,10 @@ Zt T    W  G  WD   R   CT UV
 =====
 3-Tages-Ausblick
 <WT> <TT.MM.>  Temp: 15/15  Wind: 20 km/h  Gust: 45 km/h
-WDir: 250 °  Rain: 48.0 mm  Cloud: 70 %  UV: 5
-Rain%: 60 %
+WDir: 250°  Rain: 48.0 mm  Cloud: 70%  UV: 5  Rain%: 60%
 <WT> <TT.MM.>  Temp: 15/15  Wind: 20 km/h  Gust: 45 km/h
-WDir: 250 °  Rain: 48.0 mm  Cloud: 70 %  UV: 5
-Rain%: 60 %
+WDir: 250°  Rain: 48.0 mm  Cloud: 70%  UV: 5  Rain%: 60%
 <WT> <TT.MM.>  Temp: 15/15  Wind: 20 km/h  Gust: 45 km/h
-WDir: 250 °  Rain: 48.0 mm  Cloud: 70 %  UV: 5
-Rain%: 60 %
+WDir: 250°  Rain: 48.0 mm  Cloud: 70%  UV: 5  Rain%: 60%
 =====
 Aktionen

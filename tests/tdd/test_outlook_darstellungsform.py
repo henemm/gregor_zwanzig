@@ -53,8 +53,9 @@ def test_ac2_ohne_outlook_metric_formats_bleibt_die_ausgabe_roh():
 
     by_id = {c["metric_id"]: c for c in columns}
     faelle = {
-        "wind_direction": (225, "225 °"),
-        "cloud_total": (60, "60 %"),
+        # #3762: Rohform schreibt ° und % ohne Leerzeichen.
+        "wind_direction": (225, "225°"),
+        "cloud_total": (60, "60%"),
         "sunshine": (4.2, "4.2 h"),
     }
     for metric_id, (raw, erwartet_roh) in faelle.items():

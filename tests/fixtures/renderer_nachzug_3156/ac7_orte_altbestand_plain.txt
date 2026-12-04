@@ -43,9 +43,9 @@ Kronplatz (CET)
    15:00  Gust 37  Rain 0.8  Temp 10°  Rain% 70%
    16:00  Gust 38  Rain ·  Temp 10°  Rain% 15%
 3-Tages-Ausblick
-<WT>  Gust 40 km/h  Rain 1.6 mm  Temp 6/11  Sun wechselhaft  Rain% 70 %
-<WT>  Gust 40 km/h  Rain 1.6 mm  Temp 6/11  Sun wechselhaft  Rain% 70 %
-<WT>  Gust 40 km/h  Rain 1.6 mm  Temp 6/11  Sun wechselhaft  Rain% 70 %
+<WT>  Gust 40 km/h  Rain 1.6 mm  Temp 6/11  Sun wechselhaft  Rain% 70%
+<WT>  Gust 40 km/h  Rain 1.6 mm  Temp 6/11  Sun wechselhaft  Rain% 70%
+<WT>  Gust 40 km/h  Rain 1.6 mm  Temp 6/11  Sun wechselhaft  Rain% 70%
 
 Sulden (CET)
    08:00  Gust 35  Rain ·  Temp 7°  Rain% 15%
@@ -58,9 +58,9 @@ Sulden (CET)
    15:00  Gust 42  Rain 1.8  Temp 10°  Rain% 70%
    16:00  Gust 43  Rain ·  Temp 11°  Rain% 15%
 3-Tages-Ausblick
-<WT>  Gust 45 km/h  Rain 3.6 mm  Temp 7/12  Sun wechselhaft  Rain% 70 %
-<WT>  Gust 45 km/h  Rain 3.6 mm  Temp 7/12  Sun wechselhaft  Rain% 70 %
-<WT>  Gust 45 km/h  Rain 3.6 mm  Temp 7/12  Sun wechselhaft  Rain% 70 %
+<WT>  Gust 45 km/h  Rain 3.6 mm  Temp 7/12  Sun wechselhaft  Rain% 70%
+<WT>  Gust 45 km/h  Rain 3.6 mm  Temp 7/12  Sun wechselhaft  Rain% 70%
+<WT>  Gust 45 km/h  Rain 3.6 mm  Temp 7/12  Sun wechselhaft  Rain% 70%
 
 Ahrntal (CET)
    08:00  Gust 40  Rain ·  Temp 8°  Rain% 15%
@@ -73,9 +73,9 @@ Ahrntal (CET)
    15:00  Gust 47  Rain 2.8  Temp 12°  Rain% 70%
    16:00  Gust 48  Rain ·  Temp 12°  Rain% 15%
 3-Tages-Ausblick
-<WT>  Gust 50 km/h  Rain 5.6 mm  Temp 8/13  Sun wechselhaft  Rain% 70 %
-<WT>  Gust 50 km/h  Rain 5.6 mm  Temp 8/13  Sun wechselhaft  Rain% 70 %
-<WT>  Gust 50 km/h  Rain 5.6 mm  Temp 8/13  Sun wechselhaft  Rain% 70 %
+<WT>  Gust 50 km/h  Rain 5.6 mm  Temp 8/13  Sun wechselhaft  Rain% 70%
+<WT>  Gust 50 km/h  Rain 5.6 mm  Temp 8/13  Sun wechselhaft  Rain% 70%
+<WT>  Gust 50 km/h  Rain 5.6 mm  Temp 8/13  Sun wechselhaft  Rain% 70%
 
 Einheiten: Gust km/h · Rain mm · Temp °C · Rain% %
 Spalten: Gust = Böen · Rain = Niederschlag · Temp = Temperatur · Rain% = Regenwahrscheinlichkeit · Sun = Sonnenstunden

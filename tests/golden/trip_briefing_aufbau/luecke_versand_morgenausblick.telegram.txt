@@ -98,10 +98,10 @@ Zt T   TF G  R   CT VS  SU
 
 3-Tages-Ausblick
 Fr 30.10.  Temp: -5/2  Feels: -/-  Gust: 30 km/h
-Rain: 2.4 mm  Cloud: 47 %  Visib: 7000 m  Sun: 12.0 h
+Rain: 2.4 mm  Cloud: 47%  Visib: 7000 m  Sun: 12.0 h
 SnowH: 45 cm  NewSn: –
 Sa 31.10.  Temp: -5/2  Feels: -/-  Gust: 30 km/h
-Rain: 2.4 mm  Cloud: 47 %  Visib: 7000 m  Sun: 12.0 h
+Rain: 2.4 mm  Cloud: 47%  Visib: 7000 m  Sun: 12.0 h
 SnowH: 45 cm  NewSn: –
 
 <<<BUBBLE>>>

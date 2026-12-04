@@ -150,8 +150,9 @@ def test_p9_trip_telegram_ausblick_bricht_nur_zwischen_werten_um(monkeypatch):
         assert all(len(z) <= 56 for z in zeilen), f"Trip: Zeile > 56 Zeichen: {zeilen}"
         # Inhalt vollstaendig: die Zellen des Golden-Altstands stehen alle da.
         flach = "  ".join(z.strip() for z in zeilen)
+        # #3762: % im Ausblick ohne Leerzeichen ("Cloud: 60%").
         for zelle in ("Temp: -5/-5", "Wind: 20 km/h", "Gust: 30 km/h", "Rain: 3.6 mm",
-                      "Cloud: 60 %", "Visib: 7000 m", "Sun: 12.0 h", "SnowH: 45 cm"):
+                      "Cloud: 60%", "Visib: 7000 m", "Sun: 12.0 h", "SnowH: 45 cm"):
             assert zelle in flach, f"Trip: Zelle {zelle!r} fehlt/zerteilt: {zeilen}"
 
 
