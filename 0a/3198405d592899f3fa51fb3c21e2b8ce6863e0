@@ -1,0 +1,52 @@
+{
+  "verified_commit": "0a3198405d592899f3fa51fb3c21e2b8ce6863e0",
+  "findings": [
+    {
+      "ac": "AC-12",
+      "status": "PASS",
+      "url": "Telegram Staging-Test-Chat",
+      "evidence": "tests/e2e/test_3714_warnung_telegram_staging.py gegen Staging-Bot und Test-Chat, DE und EN je PASSED: echte amtliche Warnung (Lawinenlagebericht + Hitze, Trip-Name mit &) ueber send_official_alert zugestellt, Mitschrift mit <b>-Kopf, zwei Bloecken mit Einzug, <blockquote expandable>Quellen/Sources, SLF-Link; kein Klartext-Rueckfall",
+      "workflow": "feat-3714-warnung-telegram-bloecke"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "Telegram Staging-Test-Chat",
+      "evidence": "Trip-Name 'Tirol & Werdenfels' und Region 'Var & Alpes' im echten Versand: Telegram nahm das HTML an (kein 400-Notweg)",
+      "workflow": "feat-3714-warnung-telegram-bloecke"
+    },
+    {
+      "ac": "Telegram-Live",
+      "status": "PASS",
+      "url": "staging_telegram_live.py",
+      "evidence": "10 passed, 0 skipped, Nachweis e2e_telegram_live/0a3198405d59.json",
+      "workflow": "feat-3714-warnung-telegram-bloecke"
+    },
+    {
+      "ac": "AC-8",
+      "status": "PASS",
+      "url": "staging_mail_pruefen.py --typ beide",
+      "evidence": "Trip- und Orts-Vergleich-Mail DE und EN zugestellt, briefing_mail_validator und email_spec_validator je Exit 0 (Mailwege unveraendert)",
+      "workflow": "feat-3714-warnung-telegram-bloecke"
+    }
+  ],
+  "verified_at": "2026-12-04T22:10:58.540513+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: amtliche Warnung im Telegram-Blocklayout DE/EN im Staging-Test-Chat angenommen, Telegram-Live 10/10, Trip- und Vergleichs-Mail DE/EN Exit 0",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "feat-3714-warnung-telegram-bloecke": {
+      "verdict": "VERIFIED: amtliche Warnung im Telegram-Blocklayout DE/EN im Staging-Test-Chat angenommen, Telegram-Live 10/10, Trip- und Vergleichs-Mail DE/EN Exit 0",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-04T22:10:58.540513+00:00"
+    }
+  }
+}
