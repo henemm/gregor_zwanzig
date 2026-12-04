@@ -1,0 +1,68 @@
+{
+  "verified_commit": "a9f35c1b0b2464437de0179ffa91e8d76b72b8d8",
+  "findings": [
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/trips/<temp-trip>:AC-4",
+      "evidence": "DE+EN (Profil- und Cookie-Sprache): vor Offline subscription-kebab enabled, kein offline-sperre-hinweis; next-briefings-Antwort per page.route zurueckgehalten (1); setOffline(true) -> kebab disabled; verspaetete Antwort freigegeben, gz-abruf-gelungen=1 angekommen; danach kebab weiter disabled, offline-sperre-hinweis sichtbar, 0 schreibende Anfragen. Screenshots docs/artifacts/fix-3788-offline-sperre-wettlauf/ac4-{de,en}-offline.png",
+      "workflow": "fix-3788-offline-sperre-wettlauf"
+    },
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/trips/<temp-trip>:AC-1",
+      "evidence": "Store-Verhalten live belegt durch AC-4-Lauf: verspaetete gz-abruf-gelungen bei navigator.onLine=false hebt Sperre nicht auf (DE+EN)",
+      "workflow": "fix-3788-offline-sperre-wettlauf"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/trips/<temp-trip>:AC-3",
+      "evidence": "nach setOffline(false) Entsperrung nach 13.7 s (DE und EN), kebab enabled, Hinweis count 0; Screenshots ac4-{de,en}-online.png",
+      "workflow": "fix-3788-offline-sperre-wettlauf"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/trips/<temp-trip>:AC-2",
+      "evidence": "online: Seite unmittelbar bedienbar, Entsperrung ueber Probe/Abruf nach Wiederkehr des Netzes (13.7 s) wie bisher; onLine=true-Zweig sonst nur per Unit-Test belegt",
+      "workflow": "fix-3788-offline-sperre-wettlauf"
+    }
+  ],
+  "verified_at": "2026-12-04T15:13:25.425619+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: 4/4 ACs gruen",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "fix-3788-offline-sperre-wettlauf": {
+      "verdict": "VERIFIED: 4/4 ACs gruen",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-04T15:13:25.425619+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
