@@ -85,7 +85,7 @@ Je Ort eine HTML-Nachricht:
 - `<b>📍 Name</b>` (Name escaped).
 - Amtliche Warnungen dieses Ortes: Ampelpunkt, fetter Name, Zeitraum.
 - Die ersten Werte der Telegram-Liste (Obergrenze 7) je eine Zeile "Symbol Label Wert"; Ampelpunkt und `<b>` nur ab gelb (`gelb_oder_schlechter`); Stunde als "· 14 Uhr" (DE) bzw. "· 14:00" (EN) statt "@14".
-- Rest in `<blockquote expandable>`: weitere Werte, "ohne Wert: ...", 3-Tages-Ausblick als `<pre>`-Tabelle, Ersatzquellen-Hinweis.
+- Rest in `<blockquote expandable>`: weitere Werte, "ohne Wert: ..." (nur bei gespeicherter Werte-Auswahl, B-L4, #3756), 3-Tages-Ausblick als `<pre>`-Tabelle, Ersatzquellen-Hinweis.
 - Nutzertexte (Ortsname, Warntexte) werden ueber das gemeinsame Escaping gefuehrt.
 
 Versand: `send_compare_report` iteriert ueber die Nachrichtenliste in Reihenfolge Kopf -> Orte; Normalstil mit `parse_mode="HTML"`, Kurzform bleibt eine Nachricht SMS-Text mit `parse_mode=None` (bis Scheibe B). HTTP-400-Fallback im Sender sendet ohne `parse_mode` mit entfernten Tags; Inhalt bleibt erhalten. Schlaegt eine von mehreren Nachrichten fehl, folgt der Hinweis "unvollstaendig" wie beim Trip. `_truncate_html` bleibt als reine Sicherung je Nachricht (Ort <= ca. 1300 Zeichen). Protokoll-Token (`sms_code`, Kuerzel) werden nie uebersetzt; neue Texte nur ueber den Katalog.
@@ -179,4 +179,5 @@ Testpolitik: keine `Mock()`/`patch()`/`MagicMock`; echte Renderer-Aufrufe, Versa
 
 ## Changelog
 
+- 2026-12-04: "ohne Wert: ..." nur bei gespeicherter Werte-Auswahl (#3756, Regel #3047 B-L4); ohne gespeicherte Auswahl entfallen fehlende Zeilen stillschweigend.
 - 2026-12-02: Initial spec created (Scheibe A von Issue #3710)
