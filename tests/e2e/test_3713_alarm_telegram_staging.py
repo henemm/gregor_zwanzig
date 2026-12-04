@@ -56,6 +56,19 @@ def _werkzeug():
     return kp
 
 
+def _core_secret(pw, env: dict) -> str:
+    """Staging-Secret bevorzugt aus der Staging-.env (conftest setzt ein Test-Secret in os.environ)."""
+    try:
+        for z in Path(pw.STAGING_ENV).read_text().splitlines():
+            if "=" in z and not z.lstrip().startswith("#"):
+                k, v = z.split("=", 1)
+                if k.strip() == "GZ_CORE_SHARED_SECRET" and v.strip().strip("'\""):
+                    return v.strip().strip("'\"")
+    except OSError:
+        pass
+    return env["GZ_CORE_SHARED_SECRET"]
+
+
 def _api_und_leser(kp):
     pw = kp._lade_modul("_gz_staging_befehl_pruefen", "staging_befehl_pruefen.py")
     env = pw._lade_env()
@@ -63,9 +76,10 @@ def _api_und_leser(kp):
     if fehlend:
         pytest.fail(f"Staging-Zugangsdaten fehlen: {', '.join(fehlend)}")
     kp.pruefe_kein_live_versand(env)
+    sitzung = kp._mail_werkzeug().SitzungsTransport()
     api = kp._kanal_api_klasse()(
         env.get("GZ_STAGING_BASE_URL", kp.STANDARD_BASIS), env.get("GZ_STAGING_CORE_URL", ""),
-        env["GZ_CORE_SHARED_SECRET"], pw.http_transport(),
+        _core_secret(pw, env), sitzung,
         helfer_transport=pw.http_transport(),
         helfer_zugang=(env["GZ_AUTH_USER"], env["GZ_AUTH_PASS"]),
         intern_url=env.get("GZ_STAGING_INTERN_URL", kp.STANDARD_INTERN))
