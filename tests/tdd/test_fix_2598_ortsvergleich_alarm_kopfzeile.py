@@ -178,6 +178,23 @@ def _kopf(telegram: str) -> str:
     return telegram.splitlines()[0]
 
 
+#: Issue #3713: eingerueckte Zeile 2 eines Telegram-Ereignis-Zweizeilers.
+EINZUG = " " * 4
+
+
+def _tg_beginn(mail_zeile: str) -> list[str]:
+    """Issue #3713: dieselbe Beginn-Zeile wie in der Mail
+    (``Name: alt → neu (Verschiebung · Ort)``) als Telegram-Zweizeiler."""
+    m = re.fullmatch(r"(.+): (\S+) → (\S+) \((.+)\)", mail_zeile)
+    assert m, mail_zeile
+    name, von, nach, rest = m.groups()
+    return [f"⏱ <b>{name}</b> {von} → <b>{nach}</b>", EINZUG + rest]
+
+
+def _enthaelt_folge(zeilen: list[str], folge: list[str]) -> bool:
+    return any(zeilen[i:i + len(folge)] == folge for i in range(len(zeilen)))
+
+
 # Derselbe Ortsname (oder dieselbe Ortsliste) zweimal hintereinander, nur durch
 # Leerraum, Trenner oder Klammern getrennt: "Ort Eins · Ort Eins",
 # "[Ort Eins] Ort Eins", "Ort Eins Ort Eins:".
@@ -218,7 +235,7 @@ def test_ac1_ein_ort_eine_metrik_nennt_den_namen_einmal(lang, betreff, kopf, zei
 
     assert k["Betreff"] == betreff
     assert _kopf(k["Telegram"]) == kopf
-    assert zeile in k["Telegram"].splitlines(), k["Telegram"]
+    assert EINZUG + zeile in k["Telegram"].splitlines(), k["Telegram"]  # Issue #3713
     wo = "Wo & wann" if lang == "de" else "Where & when"
     assert f"{wo}: {zeile}" in k["Mail (Text)"].splitlines()
     for kanal, text in k.items():
@@ -316,7 +333,7 @@ def test_ac4_nur_beginn_verschiebung_nennt_den_ort_statt_km(lang, betreff, begin
     k = _kanaele(FAELLE["1 Ort, nur Beginn"](), lang)
 
     assert k["Betreff"] == betreff
-    assert beginn_zeile in k["Telegram"].splitlines(), k["Telegram"]
+    assert _enthaelt_folge(k["Telegram"].splitlines(), _tg_beginn(beginn_zeile)), k["Telegram"]
     assert beginn_zeile in k["Mail (Text)"].splitlines(), k["Mail (Text)"]
 
 
@@ -335,8 +352,8 @@ def test_ac4_beginn_verschiebung_neben_aenderung_nennt_den_ort(lang, beginn_zeil
     k = _kanaele(FAELLE["1 Ort, Böen + Beginn"](), lang)
 
     zeilen = k["Telegram"].splitlines()
-    assert ereignis_zeile in zeilen, k["Telegram"]
-    assert beginn_zeile in zeilen, k["Telegram"]
+    assert EINZUG + ereignis_zeile in zeilen, k["Telegram"]  # Issue #3713
+    assert _enthaelt_folge(zeilen, _tg_beginn(beginn_zeile)), k["Telegram"]
     assert beginn_zeile in k["Mail (Text)"].splitlines(), k["Mail (Text)"]
 
 
@@ -352,14 +369,18 @@ def test_ac4_zwei_orte_beginn_zeile_nennt_den_eigenen_ort(lang, label, frueher):
     k = _kanaele(FAELLE["2 Orte, nur Beginn"](), lang)
     erwartet = [f"{label}: 12:00 → 10:00 ({frueher} · {name})" for name in (EINS, ZWEI)]
 
-    for kanal in ("Telegram", "Mail (Text)"):
-        zeilen = [z for z in k[kanal].splitlines() if z.startswith(f"{label}:")]
-        assert zeilen == erwartet, k[kanal]
+    zeilen = [z for z in k["Mail (Text)"].splitlines() if z.startswith(f"{label}:")]
+    assert zeilen == erwartet, k["Mail (Text)"]
+    # Issue #3713: Telegram traegt dieselben Angaben als Zweizeiler je Ort.
+    tg = k["Telegram"].splitlines()
+    tg_paare = [tg[i:i + 2] for i, z in enumerate(tg) if z.startswith(f"⏱ <b>{label}</b>")]
+    assert tg_paare == [_tg_beginn(z) for z in erwartet], k["Telegram"]
     html_zeilen = [z for z in k["Mail (HTML)"].splitlines() if z.startswith(label)]
     assert html_zeilen == [f"{label} · {EINS}", f"{label} · {ZWEI}"], k["Mail (HTML)"]
-    for kanal in ("Telegram", "Mail (Text)", "Mail (HTML)"):
+    for kanal in ("Mail (Text)", "Mail (HTML)"):
         ereignis = [z for z in k[kanal].splitlines() if z.startswith(label)]
         assert all("Ort Eins, Ort Zwei" not in z for z in ereignis), k[kanal]
+    assert all("Ort Eins, Ort Zwei" not in z for p in tg_paare for z in p), k["Telegram"]
 
 
 # ---------------------------------------------------------------------------
@@ -582,19 +603,20 @@ def test_ac7_alarm_vorschau_zeigt_weder_km_null_noch_doppelten_namen(env, fall):
 TRIP_REFERENZ = {
     ('trip_delta', 'de'): {
         'subject': '[KHW 403] Segment 3 · ↑ Böen: 50 km/h→80 km/h',
-        'telegram': '<b>KHW 403 · Segment 3 · ↑ Böen</b>\nBöen · Schwelle 20 km/h · 50 km/h ↑ 80 km/h · Änderung über\nSegment 3 · stärkste Stunde 16:00\nStand: heute 10:00 · verglichen mit dem letzten Briefing',
+        'telegram': '<b>KHW 403 · Segment 3 · ↑ Böen</b>\n\n🌬️ <b>Böen</b> 50 km/h → <b>80 km/h</b> ↑\n\xa0\xa0\xa0\xa0Segment 3 · stärkste Stunde 16:00\n<blockquote expandable>Schwelle 20 km/h · Änderung über</blockquote>\n<i>Stand: heute 10:00 · verglichen mit dem letzten Briefing</i>',
         'email_plain': 'Böen 50 km/h → 80 km/h seit dem Briefing\n\n↑ Änderung über deiner Alarm-Schwelle (20 km/h)\n\nBöen · km/h: 50 km/h ↑ 80 km/h\nÄnderung 30 km/h: über Alarm-Schwelle 20 km/h ✗\nWo & wann: Segment 3 · stärkste Stunde 16:00\n\nStand: heute 10:00 · verglichen mit dem letzten Briefing\n\nAbweichungs-Alarm · Open-Meteo',
         'sms': 'Seg 3: G50->80@16',
     },
     ('trip_delta_multi', 'de'): {
         'subject': '[KHW 403] Segment 3–4 · ↑ 2 über Schwelle: Böen 80 km/h, Böen 80 km/h',
-        'telegram': '<b>KHW 403 · Segment 3–4 · 2 über Schwelle</b>\nBöen Segment 3 · stärkste Stunde 16:00 50→80 km/h · Böen Segment 4 · stärkste Stunde 16:00 50→80 km/h\nStand: heute 10:00 · verglichen mit dem letzten Briefing',
+        # Issue #3713: Telegram ein Ereignis je Zeile (Werte, Orte, Zeiten gleich).
+        'telegram': '<b>KHW 403 · Segment 3–4 · 2 über Schwelle</b>\n\n🌬️ <b>Böen</b> 50 → <b>80 km/h</b> ↑\n\xa0\xa0\xa0\xa0Segment 3 · stärkste Stunde 16:00\n🌬️ <b>Böen</b> 50 → <b>80 km/h</b> ↑\n\xa0\xa0\xa0\xa0Segment 4 · stärkste Stunde 16:00\n<i>Stand: heute 10:00 · verglichen mit dem letzten Briefing</i>',
         'email_plain': '2 Werte über der Alarm-Schwelle\n\n↑ 2 über Schwelle\n\nBöen · Segment 3 · stärkste Stunde 16:00 · Änderung 30 · Schwelle 20: 50 ↑ 80 km/h über\nBöen · Segment 4 · stärkste Stunde 16:00 · Änderung 30 · Schwelle 20: 50 ↑ 80 km/h über\n\nStand: heute 10:00 · verglichen mit dem letzten Briefing · Segment 3–4\n\nAbweichungs-Alarm · Open-Meteo',
         'sms': 'Seg 3-4: G50->80@16 G50->80@16',
     },
     ('trip_delta_onset', 'de'): {
         'subject': '[KHW 403] Segment 3 · ↑ Böen: 50 km/h→80 km/h',
-        'telegram': '<b>KHW 403 · Segment 3 · ↑ Böen</b>\nBöen · Schwelle 20 km/h · 50 km/h ↑ 80 km/h · Änderung über\nSegment 3 · stärkste Stunde 16:00\nGewitter-Beginn: 14:00 → 12:00 (2 h früher · Segment 3)\nStand: heute 10:00 · verglichen mit dem letzten Briefing',
+        'telegram': '<b>KHW 403 · Segment 3 · ↑ Böen</b>\n\n🌬️ <b>Böen</b> 50 km/h → <b>80 km/h</b> ↑\n\xa0\xa0\xa0\xa0Segment 3 · stärkste Stunde 16:00\n⏱ <b>Gewitter-Beginn</b> 14:00 → <b>12:00</b>\n\xa0\xa0\xa0\xa02 h früher · Segment 3\n<blockquote expandable>Schwelle 20 km/h · Änderung über</blockquote>\n<i>Stand: heute 10:00 · verglichen mit dem letzten Briefing</i>',
         'email_plain': 'Böen 50 km/h → 80 km/h seit dem Briefing\n\n↑ Änderung über deiner Alarm-Schwelle (20 km/h)\n\nBöen · km/h: 50 km/h ↑ 80 km/h\nÄnderung 30 km/h: über Alarm-Schwelle 20 km/h ✗\nWo & wann: Segment 3 · stärkste Stunde 16:00\n\nGewitter-Beginn: 14:00 → 12:00 (2 h früher · Segment 3)\n\nStand: heute 10:00 · verglichen mit dem letzten Briefing\n\nAbweichungs-Alarm · Open-Meteo',
         'sms': 'Seg 3: G50->80@16 TH12:00 2 h früher',
     },
@@ -606,19 +628,19 @@ TRIP_REFERENZ = {
     },
     ('trip_delta', 'en'): {
         'subject': '[KHW 403] Segment 3 · ↑ Gusts: 50 km/h→80 km/h',
-        'telegram': '<b>KHW 403 · Segment 3 · ↑ Gusts</b>\nGusts · Threshold 20 km/h · 50 km/h ↑ 80 km/h · Change above\nSegment 3 · peak hour 16:00\nAs of today 10:00 · compared with the last briefing',
+        'telegram': '<b>KHW 403 · Segment 3 · ↑ Gusts</b>\n\n🌬️ <b>Gusts</b> 50 km/h → <b>80 km/h</b> ↑\n\xa0\xa0\xa0\xa0Segment 3 · peak hour 16:00\n<blockquote expandable>Threshold 20 km/h · Change above</blockquote>\n<i>As of today 10:00 · compared with the last briefing</i>',
         'email_plain': 'Gusts 50 km/h → 80 km/h since the briefing\n\n↑ Change above your alert threshold (20 km/h)\n\nGusts · km/h: 50 km/h ↑ 80 km/h\nChange 30 km/h: above alert threshold 20 km/h ✗\nWhere & when: Segment 3 · peak hour 16:00\n\nAs of today 10:00 · compared with the last briefing\n\nDeviation alert · Open-Meteo',
         'sms': 'Seg 3: G50->80@16',
     },
     ('trip_delta_multi', 'en'): {
         'subject': '[KHW 403] Segment 3–4 · ↑ 2 over threshold: Gusts 80 km/h, Gusts 80 km/h',
-        'telegram': '<b>KHW 403 · Segment 3–4 · 2 over threshold</b>\nGusts Segment 3 · peak hour 16:00 50→80 km/h · Gusts Segment 4 · peak hour 16:00 50→80 km/h\nAs of today 10:00 · compared with the last briefing',
+        'telegram': '<b>KHW 403 · Segment 3–4 · 2 over threshold</b>\n\n🌬️ <b>Gusts</b> 50 → <b>80 km/h</b> ↑\n\xa0\xa0\xa0\xa0Segment 3 · peak hour 16:00\n🌬️ <b>Gusts</b> 50 → <b>80 km/h</b> ↑\n\xa0\xa0\xa0\xa0Segment 4 · peak hour 16:00\n<i>As of today 10:00 · compared with the last briefing</i>',
         'email_plain': '2 values above the alert threshold\n\n↑ 2 over threshold\n\nGusts · Segment 3 · peak hour 16:00 · Change 30 · Threshold 20: 50 ↑ 80 km/h above\nGusts · Segment 4 · peak hour 16:00 · Change 30 · Threshold 20: 50 ↑ 80 km/h above\n\nAs of today 10:00 · compared with the last briefing · Segment 3–4\n\nDeviation alert · Open-Meteo',
         'sms': 'Seg 3-4: G50->80@16 G50->80@16',
     },
     ('trip_delta_onset', 'en'): {
         'subject': '[KHW 403] Segment 3 · ↑ Gusts: 50 km/h→80 km/h',
-        'telegram': '<b>KHW 403 · Segment 3 · ↑ Gusts</b>\nGusts · Threshold 20 km/h · 50 km/h ↑ 80 km/h · Change above\nSegment 3 · peak hour 16:00\nThunder onset: 14:00 → 12:00 (2 h earlier · Segment 3)\nAs of today 10:00 · compared with the last briefing',
+        'telegram': '<b>KHW 403 · Segment 3 · ↑ Gusts</b>\n\n🌬️ <b>Gusts</b> 50 km/h → <b>80 km/h</b> ↑\n\xa0\xa0\xa0\xa0Segment 3 · peak hour 16:00\n⏱ <b>Thunder onset</b> 14:00 → <b>12:00</b>\n\xa0\xa0\xa0\xa02 h earlier · Segment 3\n<blockquote expandable>Threshold 20 km/h · Change above</blockquote>\n<i>As of today 10:00 · compared with the last briefing</i>',
         'email_plain': 'Gusts 50 km/h → 80 km/h since the briefing\n\n↑ Change above your alert threshold (20 km/h)\n\nGusts · km/h: 50 km/h ↑ 80 km/h\nChange 30 km/h: above alert threshold 20 km/h ✗\nWhere & when: Segment 3 · peak hour 16:00\n\nThunder onset: 14:00 → 12:00 (2 h earlier · Segment 3)\n\nAs of today 10:00 · compared with the last briefing\n\nDeviation alert · Open-Meteo',
         'sms': 'Seg 3: G50->80@16 TH12:00 2 h früher',
     },

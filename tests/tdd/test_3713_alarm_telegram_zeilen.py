@@ -29,7 +29,7 @@ from i18n import t
 from output.renderers.alert.render import render_email
 from tests.tdd._3710_steckbrief_helfer import html_fehler
 from tests.tdd._3713_alarm_fixture import (
-    EINZUG, SONDER, block, bloecke, ereignis_paare, esc, inhalts_tokens, klartext,
+    EINZUG, SONDER, SONDER_2, block, bloecke, ereignis_paare, esc, inhalts_tokens, klartext,
     nachricht, pre_bloecke, sichtbar, sichtbare_zeilen, symbol, telegram, vorher, zeile2,
 )
 
@@ -303,6 +303,10 @@ def test_ac6_nacht_gewitter_ohne_alt_wert_und_ohne_vergleich(lang):
     assert alt_stufe not in offen and "→" not in klartext(z1)
     assert VERGLEICH[lang] not in klartext(text), "Nacht-Warnung trägt keinen Vergleichshinweis"
     _assert_stand_kursiv(text, "nacht", lang)
+    # F005 / ADR-0095: der bisherige Schwellen-Satz samt Vorher-Stufe steht im
+    # aufklappbaren Block, nichts fällt weg.
+    assert f"{alt_stufe} ↑ {stufe}" in klartext(block(text)), text
+    _assert_nichts_faellt_weg(text, "nacht", lang)
 
 
 # ═══ AC-10: Englisch ══════════════════════════════════════════════════════════
@@ -325,9 +329,6 @@ def test_ac10_neue_katalogschluessel_in_beiden_sprachen(lang):
     gekuerzt = t("alarm.telegram.stunden_gekuerzt", lang, n=7)
     assert gekuerzt != "alarm.telegram.stunden_gekuerzt" and "7" in gekuerzt, (
         f"Katalogschlüssel alarm.telegram.stunden_gekuerzt fehlt ({lang}): {gekuerzt!r}")
-    details = t("alarm.telegram.details", lang)
-    assert details != "alarm.telegram.details" and details.strip(), (
-        f"Katalogschlüssel alarm.telegram.details fehlt ({lang}): {details!r}")
 
 
 # ═══ AC-11: Sonderzeichen maskiert ════════════════════════════════════════════
@@ -342,3 +343,51 @@ def test_ac11_sonderzeichen_in_kopf_und_ereigniszeile_maskiert(lang):
     assert paare[0][1].startswith(EINZUG + esc(SONDER) + " · "), (
         f"Ortsname maskiert in Zeile 2 erwartet: {paare[0][1]!r}")
     assert zeile2(paare[0][1]).startswith(SONDER + " · "), "ausgeschrieben, nichts verschluckt"
+
+
+@pytest.mark.parametrize("lang", SPRACHEN)
+@pytest.mark.parametrize("fall", ["verschiebung_allein", "abweichung_mehrfach"])
+def test_ac11_beginn_verschiebung_ortsname_maskiert(fall, lang):
+    """F001: die Beginn-Verschiebung nennt ihren Ort in Zeile 2 -- mit `<`, `>`,
+    `&` im Ortsnamen maskiert, allein und im Mehrfach-Alarm."""
+    from dataclasses import replace
+
+    from output.renderers.alert.render import render_telegram
+
+    basis = nachricht(fall, lang)
+    oe = replace(basis.onset_shift_events[0], location_label=SONDER_2)
+    text = render_telegram(replace(basis, onset_shift_events=(oe,)), lang=lang)
+    assert html_fehler(text) == [], f"ungültiges Telegram-HTML: {html_fehler(text)}\n{text}"
+    name, von, nach, wo = VERSCHIEBUNG[lang]
+    soll = (f"⏱ <b>{esc(name)}</b> {von} → <b>{nach}</b>",
+            EINZUG + esc(wo.replace("Segment 3", SONDER_2)))
+    assert ereignis_paare(text)[-1] == soll, f"Verschiebung mit maskiertem Ort erwartet:\n{text}"
+    assert zeile2(soll[1]).endswith(" · " + SONDER_2), "ausgeschrieben, nichts verschluckt"
+
+
+# ═══ F003: Ortsangabe je Ereignis im Mehrfach-Alarm (Orte-Kontext) ═════════════
+
+@pytest.mark.parametrize("lang", SPRACHEN)
+def test_ac2_mehrfach_ort_je_ereignis_eigenes_label_vor_nachrichtenlabel(lang):
+    """Zeile 2 nimmt `e.location_label or msg.location_label`: ein Ereignis mit
+    eigenem Ortsnamen nennt diesen, eines ohne fällt auf den Namen der
+    Nachricht zurück -- nie einen fremden Ort, nie `km …`."""
+    from app.ampel import resolve_ampel
+    from output.renderers.alert.model import AlertMessage
+    from output.renderers.alert.render import render_telegram
+    from tests.helpers import alarm_fixture as af
+
+    a = af._gust(location_label="Innsbruck", segment_id=None, stage_number=None)
+    b = af._gust(metric_id="wind", value_from=20.0, value_to=55.0, location_label=None,
+                 segment_id=None, stage_number=None, hours=(), hours_range=None)
+    msg = AlertMessage(trip_short="Orte", stand_at="06:00", events=(a, b),
+                       location_label="Lienz", ampel=resolve_ampel(None))
+    orte = [zeile2(z2).split(" · ")[0] for _, z2 in ereignis_paare(render_telegram(msg, lang=lang))]
+    assert sorted(orte) == ["Innsbruck", "Lienz"], orte
+
+    zwei = AlertMessage(trip_short="Orte", stand_at="06:00",
+                        events=(a, af._gust(location_label="Hall in Tirol", segment_id=None,
+                                            stage_number=None, value_to=90.0)),
+                        ampel=resolve_ampel(None))
+    orte = [zeile2(z2).split(" · ")[0] for _, z2 in ereignis_paare(render_telegram(zwei, lang=lang))]
+    assert sorted(orte) == ["Hall in Tirol", "Innsbruck"], orte

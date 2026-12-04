@@ -9,11 +9,11 @@
    "notiz": "PO-Ja 2026-11-29: Stunden-Kopf + SMS-Dezimale (issuecomment-7260627813)"
   },
   "abweichungs_radar_alarm/abweichung_mehrfach.de.txt": {
-   "sha256": "b3855678ef33193ef64d80669b5f642fe9642d22fce58c369f48546b23dfd5ed",
+   "sha256": "b8ba5cdc7e7840e00a8cbbcb96cb2d51a3d0496b4e2dc8dde7607fe84c6b46ff",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3556",
-   "notiz": "PO-Ja 2026-11-29: Stunden-Kopf + SMS-Dezimale (issuecomment-7260627813)"
+   "datum": "2026-12-04",
+   "beleg": "#3713",
+   "notiz": "Telegram-Abschnitt neu: ein Ereignis je Zeile, aufklappbarer Block (Spec feat_3713 Vorher/Nachher, Spec-Freigabe)"
   },
   "abweichungs_radar_alarm/abweichung_mehrfach.en.html": {
    "sha256": "116581674c36b6e14c811581cb141a882642784d5f01d36cd364495563b6ad46",
@@ -23,11 +23,11 @@
    "notiz": "PO-Ja 2026-11-29: Stunden-Kopf + SMS-Dezimale (issuecomment-7260627813)"
   },
   "abweichungs_radar_alarm/abweichung_mehrfach.en.txt": {
-   "sha256": "7629aacb1e0869a9f77dd6042942302968ad347e6b16f18c155407fe7e01f2ae",
+   "sha256": "7040091f1c4e05ca79e0528100409e27e2f91027eb5f222d2e7ffa4f24654442",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3556",
-   "notiz": "PO-Ja 2026-11-29: Stunden-Kopf + SMS-Dezimale (issuecomment-7260627813)"
+   "datum": "2026-12-04",
+   "beleg": "#3713",
+   "notiz": "Telegram-Abschnitt neu: ein Ereignis je Zeile, aufklappbarer Block (Spec feat_3713 Vorher/Nachher, Spec-Freigabe)"
   },
   "abweichungs_radar_alarm/abweichung_wind.de.html": {
    "sha256": "2bf866de03e0feaffe6cd8a35539f6d47daf06c027c3bd0b73f9e83cd7289eef",
@@ -37,11 +37,11 @@
    "notiz": "PO-Ja 2026-11-29: Stunden-Kopf + SMS-Dezimale (issuecomment-7260627813)"
   },
   "abweichungs_radar_alarm/abweichung_wind.de.txt": {
-   "sha256": "35e8cf7db8a0c2f414ae5accef18f93935c488859a46c7779c283263930994ff",
+   "sha256": "0100f90db7144d839a8de1942aa2e890c8e1235319246ec2f7ab09571821315d",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3556",
-   "notiz": "PO-Ja 2026-11-29: Stunden-Kopf + SMS-Dezimale (issuecomment-7260627813)"
+   "datum": "2026-12-04",
+   "beleg": "#3713",
+   "notiz": "Telegram-Abschnitt neu: ein Ereignis je Zeile, aufklappbarer Block (Spec feat_3713 Vorher/Nachher, Spec-Freigabe)"
   },
   "abweichungs_radar_alarm/abweichung_wind.en.html": {
    "sha256": "573444fa515a31f860678a11d26a49c751832b5bad4c3e204063a7ff18357767",
@@ -51,11 +51,11 @@
    "notiz": "PO-Ja 2026-11-29: Stunden-Kopf + SMS-Dezimale (issuecomment-7260627813)"
   },
   "abweichungs_radar_alarm/abweichung_wind.en.txt": {
-   "sha256": "f88eb87f53a9ae09d328c04d8983f6c5f5a6be8726004c1c4ebeb5f6e640bd56",
+   "sha256": "695c39e73505417149e8b7633aea0adb68144ab9bb993becb8ccb91e96762bde",
    "art": "fachlich",
-   "datum": "2026-11-29",
-   "beleg": "#3556",
-   "notiz": "PO-Ja 2026-11-29: Stunden-Kopf + SMS-Dezimale (issuecomment-7260627813)"
+   "datum": "2026-12-04",
+   "beleg": "#3713",
+   "notiz": "Telegram-Abschnitt neu: ein Ereignis je Zeile, aufklappbarer Block (Spec feat_3713 Vorher/Nachher, Spec-Freigabe)"
   },
   "abweichungs_radar_alarm/nachtrag.de.html": {
    "sha256": "d36b86013ac76e2b701ca8fe25a74367e56756a712101de2e0cdb5f85647c0da",

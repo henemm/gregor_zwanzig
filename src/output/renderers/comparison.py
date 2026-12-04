@@ -30,7 +30,9 @@ from output.renderers.channel_layout import (
     render_for_channel, selection_gap_notice,
 )
 from output.renderers.fallback_notice import build_compare_fallback_lines, build_fallback_lines
-from output.renderers.telegram_blocks import aufklappbar, esc, pre_tabelle, warn_zeile, wert_zeile
+from output.renderers.telegram_blocks import (
+    aufklappbar, esc, pre_tabelle, symbol as _katalog_symbol, warn_zeile, wert_zeile,
+)
 # #3712: Ausblick-Zeilenbau liegt beim Trip-Renderer, Orte nutzen denselben Code.
 from output.renderers.narrow import _ausblick_tageszeilen
 from output.renderers.compare_metric_catalog import (
@@ -940,8 +942,7 @@ def _telegram_wertzeilen(
 
 def _telegram_symbol(mid: str) -> str:
     """Katalog-Symbol (#3710) einer Uebersichtszeile ueber ihre Katalog-Kennung."""
-    metric_id = _CV2_BY_KEY.get(mid, {}).get("metric_id")
-    return get_metric(metric_id).symbol if metric_id else ""
+    return _katalog_symbol(_CV2_BY_KEY.get(mid, {}).get("metric_id"))
 
 
 def _telegram_stufe(zeile: dict | None, loc_result, mid: str, summary) -> Optional[str]:
