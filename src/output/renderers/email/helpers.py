@@ -1022,6 +1022,7 @@ def format_trend_tokens(stage: dict, *, lang: Lang = "de", ampel: dict) -> dict:
     """
     from app.ampel import ampel_schaerfe, ampel_stufe
     from output.tokens.metrics import render_threshold_peak_value
+    from output.metric_format import NO_VALUE
 
     # Temperature
     tl = stage.get("temp_lo")
@@ -1043,6 +1044,8 @@ def format_trend_tokens(stage: dict, *, lang: Lang = "de", ampel: dict) -> dict:
         precip_str = f"{pm:g}mm"
     else:
         precip_str = "–"
+    # #3594: Rohwert ohne Einheit (Telegram-Ausblick schreibt ``R{wert}``).
+    precip_plain = f"{pm:g}" if pm > 0 else NO_VALUE
     precip_highlight = bool(pm > 1)
 
     # Wind
@@ -1157,6 +1160,7 @@ def format_trend_tokens(stage: dict, *, lang: Lang = "de", ampel: dict) -> dict:
     return {
         "temp_str": temp_str,
         "precip_str": precip_str,
+        "precip_plain": precip_plain,
         "precip_highlight": precip_highlight,
         "wind_str": wind_str,
         "wind_highlight": wind_highlight,
