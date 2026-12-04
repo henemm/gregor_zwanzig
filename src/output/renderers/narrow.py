@@ -800,7 +800,8 @@ def _outlook_lines(
         tok = format_trend_tokens(stage, lang=lang, ampel=ampel)
         weekday = _stage_day(stage, lang)
         pt, wt = tok["precip_token"], tok["wind_token"]
-        precip_part = f"R{pt}" if pt != "-" else (tok["precip_str"] if tok["precip_str"] != NO_VALUE else f"R{NO_VALUE}")
+        # #3594: Regenzelle immer mit ``R`` (R1.8@13 / R1.6 / R–), kein ``mm``.
+        precip_part = f"R{pt}" if pt != "-" else f"R{tok['precip_plain']}"
         wind_part = f"W{wt}" if wt != "-" else tok["wind_str"]
         # Issue #1653: Tag/Nacht getrennt statt 24h-Peak -- Fall B zeigte
         # bisher nur das staerkere Nachtgewitter, das Tagesgewitter kam nie
@@ -813,11 +814,12 @@ def _outlook_lines(
         # Issue #1671: Zweigwahl aus dem geteilten Helfer (identisch zu
         # compact.py/outlook.py). #1848 A3: auch die Formatierung steht jetzt
         # dort (`thunder_cell_telegram`) -- DIESELBE Quelle, die der
-        # konfigurierbare Zweig oben ruft. Ein Zeilenumbruch auf
-        # _TG_PROSE_WIDTH bleibt hinnehmbar (Wort-Umbruch).
+        # konfigurierbare Zweig oben ruft. #3594: umbrochen wird nur
+        # zwischen ganzen Zellen (Gewitter-Zusatz bleibt ganz).
         thunder_part = thunder_cell_telegram(tok, stage, lang=lang)
-        trend_line = f"{weekday}  {tok['temp_str']}  {precip_part}  {wind_part}  {thunder_part}"
-        lines.extend(_wrap(trend_line, _TG_PROSE_WIDTH))
+        lines.extend(_wrap_cells(
+            [weekday, tok["temp_str"], precip_part, wind_part, thunder_part],
+            _TG_PROSE_WIDTH))
         note = stage.get("note")
         if note:
             lines.extend(_wrap(f"    ↳ {note}", _TG_PROSE_WIDTH))

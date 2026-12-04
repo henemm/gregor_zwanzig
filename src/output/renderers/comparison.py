@@ -1010,18 +1010,17 @@ def _ausblick_tageszeilen(rows: list[dict], metrics, lang: Lang, *, ampel) -> li
     dem Trip), die Stunde ERST umgestellt (`` · 14 Uhr`` statt ``@14``) und DANN
     auf die Telegram-Breite umbrochen -- sonst ragte die laengere Stundenform
     ueber die Zeilenbreite hinaus (#3047 p9, #3710). Umbrochen wird nur
-    zwischen ganzen Zellen (feste Zeile ohne Auswahl: an Wortgrenzen, wie
-    ``narrow``); ein ``↳``-Vermerk bleibt unveraendert dahinter."""
-    from output.renderers.narrow import _TG_PROSE_WIDTH, _outlook_lines, _wrap, _wrap_cells
+    zwischen ganzen Zellen, im festen Zweig wie mit Auswahl (#3594: der
+    Gewitter-Zusatz bleibt ganz); ein ``↳``-Vermerk bleibt unveraendert
+    dahinter."""
+    from output.renderers.narrow import _TG_PROSE_WIDTH, _outlook_lines, _wrap_cells
 
-    sep = " " if metrics is None else "  "
     zeilen: list[str] = []
     for stage in rows:
         tag = _outlook_lines([stage], metrics, lang=lang, ampel=ampel)[1:]
         vermerk = next((i for i, z in enumerate(tag) if z.lstrip().startswith("↳")), len(tag))
-        ganz = stunde(sep.join(tag[:vermerk]), lang)
-        zeilen += (_wrap(ganz, _TG_PROSE_WIDTH) if metrics is None
-                   else _wrap_cells([c for c in ganz.split(sep) if c], _TG_PROSE_WIDTH))
+        zellen = [stunde(c, lang) for c in "  ".join(tag[:vermerk]).split("  ") if c]
+        zeilen += _wrap_cells(zellen, _TG_PROSE_WIDTH)
         zeilen += [stunde(z, lang) for z in tag[vermerk:]]
     return zeilen
 
