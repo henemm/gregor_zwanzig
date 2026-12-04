@@ -240,6 +240,10 @@ class CompareRenderOptions:
     # Issue #3710: Briefing-Typ des Versand-Slots (``morning``/``evening``) fuer
     # die Kopf-Nachricht des Orte-Telegrams; ``None`` = Vorschau/irgendein Typ.
     report_type: Optional[str] = None
+    # Issue #3756 (#3047 B-L4): Werte-Auswahl gespeichert (``active_metrics``
+    # ist eine Liste). Nur dann nennt das Orte-Telegram fehlende Werte
+    # ("ohne Wert: ..."); nie eingestellt = Zeilen entfallen ohne Hinweis.
+    auswahl_eingestellt: bool = True
 
     def metric_formats(self, channel: str) -> Optional[dict[str, bool]]:
         """`{renderer_id: einfach}` eines Kanals fuer die Renderer; `None` =
@@ -300,8 +304,8 @@ def resolve_compare_render_options(
         for ch in kanaele
     }
     # Issue #1405 S3: Hinweiszaehler -- Grundauswahl ueber die Resolver-Hilfe.
-    unaufloesbar = len(dict.fromkeys(
-        grundauswahl(display_config, "compare", report_type).unaufloesbar))
+    basis = grundauswahl(display_config, "compare", report_type)
+    unaufloesbar = len(dict.fromkeys(basis.unaufloesbar))
     return CompareRenderOptions(
         **hourly,
         corridors=_compare_corridors(preset) or None,
@@ -316,6 +320,7 @@ def resolve_compare_render_options(
         show_yesterday_comparison=(
             isinstance(display_config, dict) and display_config.get("show_yesterday_comparison") is True),
         report_type=report_type,
+        auswahl_eingestellt=not basis.nie_eingestellt,
     )
 
 

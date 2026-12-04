@@ -89,3 +89,44 @@ def test_ac3_randfaelle_wie_der_pruefer(auswahl, gespeichert):
     opts = resolve_compare_render_options(p, report_type="evening")
     assert pruefer.telegram_orte_soll(p)["zaehlt_fehlende"] is gespeichert
     assert opts.auswahl_eingestellt is gespeichert
+
+
+def _direkt_ergebnis():
+    """Echtes Vergleichsergebnis (zwei Orte, ohne Niederschlagsart u. a.)."""
+    from app.user import SavedLocation
+    from tests.tdd._compare_kette_fixtures import ORTE
+    from tests.tdd.test_3047_runde7_orte_kanaele import _ergebnis
+
+    orte = [SavedLocation(id=k, name=n, lat=la, lon=lo, elevation_m=600)
+            for k, (n, la, lo) in ORTE.items()]
+    return _ergebnis(orte, {})
+
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+def test_renderer_ohne_auswahl_leitet_kein_hinweis_ab(lang):
+    """F001: ``render_compare_telegram`` ohne ``enabled_metrics`` und ohne
+    ``zaehle_fehlende`` (None) -> kein Hinweis "ohne Wert"; mit
+    ``enabled_metrics`` (zaehle_fehlende weiter None) -> Hinweis vorhanden.
+    Bewacht die None-Ableitung in beide Richtungen."""
+    from output.renderers.comparison import render_compare_telegram
+    from tests.helpers.orte_telegram_text import orte_telegram_text
+
+    ohne = orte_telegram_text(render_compare_telegram(_direkt_ergebnis(), lang=lang))
+    bloecke = _hinweise(ohne, lang)
+    assert bloecke, f"Vorbedingung: Ortsbloecke erwartet:\n{ohne}"
+    assert all(z == [] for z in bloecke.values()), f"Hinweis ohne Auswahl:\n{ohne}"
+
+    mit_auswahl = orte_telegram_text(render_compare_telegram(
+        _direkt_ergebnis(), enabled_metrics=["temperature", "precip_type"], lang=lang))
+    bloecke = _hinweise(mit_auswahl, lang)
+    assert bloecke and all(z for z in bloecke.values()), \
+        f"Hinweis fehlt trotz Auswahl:\n{mit_auswahl}"
+
+
+def test_render_options_default_auswahl_eingestellt_ist_true():
+    """F002: ``CompareRenderOptions`` ohne Angabe -> ``auswahl_eingestellt is True``
+    (Bestandsaufrufer ohne Resolver nennen fehlende Werte weiter)."""
+    from services.report_config_resolver import CompareRenderOptions
+
+    opts = CompareRenderOptions(hourly_metrics=None, hourly_enabled=False)
+    assert opts.auswahl_eingestellt is True
