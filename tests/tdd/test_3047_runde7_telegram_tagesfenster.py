@@ -107,9 +107,12 @@ def _senden(monkeypatch, data: dict, lang: str):
 
 
 def _kurzuebersicht(mit, lang: str) -> str:
-    for s in mit.sendungen("telegram"):
-        if s["body"].startswith(KOPF[lang]):
-            return s["body"]
+    """#3712: Block "Auf einen Blick" der ersten Nachricht in Kuerzelform."""
+    from tests.helpers.telegram_uebersicht import kurzuebersicht_text
+
+    text = kurzuebersicht_text([s["body"] for s in mit.sendungen("telegram")], kopf=KOPF[lang], lang=lang)
+    if text:
+        return text
     raise AssertionError(f"keine Kurzuebersicht: {mit.sendungen('telegram')}")
 
 

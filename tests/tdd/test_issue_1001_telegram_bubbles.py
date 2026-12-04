@@ -197,6 +197,29 @@ class TestAC2SegmentBubbleTable:
 # ===========================================================================
 
 
+def _symbol_label(mid: str, lang: str = "de") -> str:
+    """#3712: Anfang einer Wertzeile "Symbol Label" aus dem Katalog."""
+    from app.metric_catalog import get_metric
+
+    return f"{get_metric(mid).symbol} {get_metric(mid).label(lang)}"
+
+
+def _blick_zeilen(text: str) -> list[str]:
+    """#3712: Klartext der Wertzeilen unter "Auf einen Blick" (ohne Ampelpunkt)."""
+    import html as _html
+    import re as _re
+
+    zeilen = text.split("<blockquote", 1)[0].split("\n")
+    start = zeilen.index("<b>Auf einen Blick</b>") + 1
+    out = []
+    for z in zeilen[start:]:
+        if not z.strip():
+            break
+        k = _html.unescape(_re.sub(r"<[^>]+>", "", z))
+        out.append(_re.sub(r"^(?:🟡|🟠|🔴) ", "", k))
+    return out
+
+
 class TestAC3KurzuebersichtAlleMetriken:
     def test_all_ten_metrics_in_overview_bubble_regardless_of_kurzform_flag(self):
         from output.renderers.narrow import _compact_label, render_telegram_bubbles
@@ -216,21 +239,26 @@ class TestAC3KurzuebersichtAlleMetriken:
                 tz=_TZ, trip_name="AC3 Test",
             )
             assert len(bubbles) >= 2, (
-                f"Erwarte mindestens Kopf+Kurzübersicht-Bubble (kurzform={kurzform_flag}), "
+                f"Erwarte mindestens erste Nachricht + Aktionen (kurzform={kurzform_flag}), "
                 f"waren {len(bubbles)}"
             )
-            # Bubble-Reihenfolge lt. Spec: [0]=Kopf, [1]=Kurzübersicht.
-            overview_text = bubbles[1].text
+            # #3712 (ADR-0136): die Kurzuebersicht ist der Block "Auf einen Blick"
+            # der ersten Nachricht, je Groesse eine Zeile "Symbol Label Wert".
+            overview_text = bubbles[0].text
+            zeilen = _blick_zeilen(overview_text)
             missing = [
                 # #2422 S6 (B5): wind_direction (Skalenmodus) neben wind ist in die
                 # Windzeile verschmolzen -- keine eigene Kurzuebersicht-Zeile mehr.
                 m for m in metric_ids
-                if m != "wind_direction" and _compact_label(m) not in overview_text
+                if m != "wind_direction"
+                and not any(z.startswith(_symbol_label(m) + " ") for z in zeilen)
             ]
             assert not missing, (
-                f"Kurzübersicht-Bubble (kurzform={kurzform_flag}) fehlt Kürzel für: "
+                f"'Auf einen Blick' (kurzform={kurzform_flag}) fehlt die Zeile fuer: "
                 f"{[_compact_label(m) for m in missing]}\n{overview_text}"
             )
+            assert len(zeilen) == len(metric_ids) - 1, (
+                f"je Groesse genau eine Zeile erwartet: {zeilen}")
 
 
 # ===========================================================================
@@ -696,8 +724,10 @@ class TestF001OverviewThunderMatchesFooterWorstValue:
             seg_tables=[rows_morning, rows_afternoon],
             dc=dc, report_type="morning", tz=_TZ, trip_name="F001 Regression",
         )
-        assert len(bubbles) >= 2, f"Erwarte mindestens Kopf+Kurzübersicht, waren {len(bubbles)}"
-        overview_text = bubbles[1].text
+        assert len(bubbles) >= 2, f"Erwarte mindestens erste Nachricht + Aktionen, waren {len(bubbles)}"
+        # #3712 (ADR-0136): Kurzuebersicht = Block "Auf einen Blick" der ersten
+        # Nachricht, Fusszeile = erste Zeile im aufklappbaren Datenhinweis-Block.
+        overview_text = bubbles[0].text
 
         # Issue #1719 S4: die Kurzuebersicht-ZEILE traegt seit der Kuerzel-
         # Vereinheitlichung das Kurzform-Kuerzel der Groesse ("TH"), die
@@ -708,11 +738,10 @@ class TestF001OverviewThunderMatchesFooterWorstValue:
         # laengst wieder da waere. Nachgemessen 2026-08-12: mit der alten
         # Auswahl faengt er die reaktivierte Regression NICHT.
         # Das Kuerzel wird deshalb aus dem Katalog GEHOLT, nicht abgetippt.
-        from app.metric_catalog import get_metric
-        tg_kuerzel = get_metric("thunder").compact_label
-
+        tg_kuerzel = _symbol_label("thunder")
+        block = overview_text.split("<blockquote expandable>", 1)[-1].split("\n")
         thunder_lines = [
-            ln for ln in overview_text.splitlines()
+            ln for ln in _blick_zeilen(overview_text) + block
             if ln.startswith(f"{tg_kuerzel} ") or ln.startswith("⚡")
         ]
         assert thunder_lines, (

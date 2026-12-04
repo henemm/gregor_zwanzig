@@ -60,6 +60,8 @@ TELEGRAM_ERWARTET = [
 
 def _datenzeilen(block: str) -> list[str]:
     """Zeilen des Ausblick-Blocks ohne Ueberschrift und ohne Notizzeilen."""
+    # #3712 (ADR-0136): der Telegram-Ausblick steht als <pre>-Tabelle.
+    block = block.replace("<pre>", "").replace("</pre>", "")
     return [z for z in maskiere_wochentage(block).splitlines()[1:]
             if not z.lstrip().startswith("↳")]
 

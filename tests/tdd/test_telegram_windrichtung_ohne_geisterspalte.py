@@ -202,7 +202,10 @@ def test_ac13_kurzuebersicht_hat_keine_eigene_wd_zeile_richtung_steckt_in_der_wi
     Mutation (Filter in ``narrow.py`` entfernt) -> ``WD –`` steht wieder da -> rot."""
     mit, _ = _golden_b_senden(monkeypatch)
     bodies, _ = _kanal_texte(mit, "telegram_rich")
-    uebersicht = next(b for b in bodies if b.startswith("Kurzübersicht"))
+    from tests.helpers.telegram_uebersicht import kurzuebersicht_text
+
+    uebersicht = kurzuebersicht_text(bodies)  # #3712: Block "Auf einen Blick"
+    assert uebersicht, bodies
     zeilen = uebersicht.splitlines()
     assert not any(z.split()[:1] == [_WD] for z in zeilen if z.strip()), (
         f"AC-13: eigene {_WD!r}-Zeile in der Kurzuebersicht: {zeilen}"

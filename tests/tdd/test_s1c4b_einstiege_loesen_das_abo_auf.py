@@ -163,7 +163,9 @@ def test_trip_mail_kompakt_bewertet_nach_der_vorlage_des_abos(reihenfolge):
 
 def _temp_zeile(bubbles: list[str]) -> str:
     """Kurzübersicht-Zeile der Temperatur (``T 2.0-9.0…``)."""
-    for b in bubbles:
+    from tests.helpers.telegram_uebersicht import kurzuebersicht_text
+
+    for b in [kurzuebersicht_text(bubbles)]:  # #3712: "Auf einen Blick"
         for z in b.splitlines():
             if z.startswith("T ") and "9.0" in z:
                 return z

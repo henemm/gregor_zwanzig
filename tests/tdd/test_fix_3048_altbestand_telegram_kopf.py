@@ -271,14 +271,14 @@ def _kopf(report_type: str, **kw) -> str:
 
 def _kopfzeile(kopf: str) -> str:
     zeilen = kopf.splitlines()
-    assert zeilen[0] == "Kopf 3052", zeilen
+    assert zeilen[0] == "<b>🥾 Kopf 3052</b>", zeilen  # #3712: fetter Trip-Name
     return zeilen[1]
 
 
 @pytest.mark.parametrize("report_type, soll", [
-    ("evening", "Abend 15.07.2026"),
-    ("morning", "Morgen 15.07.2026"),
-    ("alert", "Alarm 15.07.2026"),
+    ("evening", "Abend-Briefing · 15.07.2026"),
+    ("morning", "Morgen-Briefing · 15.07.2026"),
+    ("alert", "Alarm-Briefing · 15.07.2026"),
 ])
 def test_telegram_kopf_deutsch(report_type, soll):
     """AC-6: deutsche Nutzer sehen die Briefing-Art auf Deutsch."""
@@ -287,13 +287,13 @@ def test_telegram_kopf_deutsch(report_type, soll):
 
 def test_telegram_kopf_ohne_lang_ist_deutsch():
     """AC-6: Bestandsaufrufer ohne ``lang`` (Default de) bekommen Deutsch."""
-    assert _kopfzeile(_kopf("evening")) == "Abend 15.07.2026"
+    assert _kopfzeile(_kopf("evening")) == "Abend-Briefing · 15.07.2026"
 
 
 @pytest.mark.parametrize("report_type, soll", [
     # #3591: englisches Datum in Kontosprache.
-    ("evening", "Evening 15 Jul 2026"),
-    ("morning", "Morning 15 Jul 2026"),
+    ("evening", "Evening briefing · 15 Jul 2026"),
+    ("morning", "Morning briefing · 15 Jul 2026"),
 ])
 def test_telegram_kopf_englisch(report_type, soll):
     """AC-7: englische Nutzer sehen weiter ``Evening``/``Morning``."""
@@ -301,8 +301,8 @@ def test_telegram_kopf_englisch(report_type, soll):
 
 
 @pytest.mark.parametrize("language, soll", [
-    ("en", "Evening 20 Jul 2026"),  # #3591
-    ("de", "Abend 20.07.2026"),
+    ("en", "Evening briefing · 20 Jul 2026"),  # #3591, #3712
+    ("de", "Abend-Briefing · 20.07.2026"),
 ])
 def test_telegram_kopf_im_versand_folgt_nutzersprache(monkeypatch, language, soll):
     """AC-6/AC-7 dort, wo der Nutzer es erreicht (Gegenprobe F001): Profil mit
@@ -318,13 +318,13 @@ def test_telegram_kopf_im_versand_folgt_nutzersprache(monkeypatch, language, sol
     assert sendungen, f"{language}: keine Telegram-Sendung: {mitschrift!r}"
     assert {s["empfaenger"] for s in sendungen} == {f"chat-{uid}"}
     zeilen = sendungen[0]["body"].splitlines()
-    assert zeilen[0] == "Pruefkatalog 3047", zeilen
+    assert zeilen[0] == "<b>🥾 Pruefkatalog 3047</b>", zeilen
     assert zeilen[1] == soll, f"{language}: Telegram-Kopf {zeilen[1]!r}, Soll {soll!r}"
 
 
 @pytest.mark.parametrize("lang, soll", [
-    ("de", "Sonder 15.07.2026"),
-    ("en", "Sonder 15 Jul 2026"),  # #3591
+    ("de", "Sonder-Briefing · 15.07.2026"),
+    ("en", "Sonder briefing · 15 Jul 2026"),  # #3591, #3712
 ])
 def test_telegram_kopf_unbekannter_typ_faellt_auf_title_zurueck(lang, soll):
     """AC-8: unbekannter Typ -> ``.title()``-Form, Datum bleibt, kein Fehler."""
@@ -346,7 +346,7 @@ def test_mail_und_telegram_nennen_dieselbe_briefing_art(lang, soll, datum):
     assert briefing_typ("evening", lang) == soll
     mail_kopf = t("mail.kopf.briefing", lang, typ=briefing_typ("evening", lang))
     assert soll in mail_kopf
-    assert _kopfzeile(_kopf("evening", lang=lang)) == f"{soll} {datum}"
+    assert _kopfzeile(_kopf("evening", lang=lang)) == f"{mail_kopf} · {datum}"  # #3712
 
 
 def test_mail_html_nutzt_die_geteilte_quelle():

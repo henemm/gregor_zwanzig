@@ -196,6 +196,27 @@ def test_ac1_tripname_escaped_html_gueltig():
     assert html_fehler(msgs[0]) == [], f"{html_fehler(msgs[0])}\n{msgs[0]}"
 
 
+@pytest.mark.parametrize("lang", ["de", "en"])
+def test_ac1_wetterlage_label_byte_genau_durchgereicht(lang):
+    """AC-1/AC-2 (F004): Given ein Wetterlage-Label in gemischter Schreibweise
+    ("Fragil-Test") / Then steht es Zeichen fuer Zeichen hinter "Wetterlage:"/"Air mass:"
+    -- weder gross geschrieben noch uebersetzt (Protokoll-Token).
+
+    Direkt ueber den Telegram-Renderer (``render_telegram_bubbles``): die Mail-Renderer
+    im gemeinsamen Einstieg ``format_email`` kennen nur die drei Bestands-Labels
+    (STABIL/WECHSELHAFT/FRAGIL) und wuerden an einem anderen Label scheitern."""
+    from output.renderers.narrow import render_telegram_bubbles
+    from tests.tdd._3712_trip_fixture import TZ, stabilitaet
+
+    segs = segmente("ruhig")
+    bubbles = render_telegram_bubbles(
+        segments=segs, seg_tables=[[] for _ in segs], dc=display_config(METRIKEN_SIEBEN),
+        report_type="morning", tz=TZ, trip_name=TRIP_NAME,
+        stability_result=stabilitaet("Fragil-Test"), lang=lang)
+    zeile = bubbles[0].text.split("\n")[1]
+    assert zeile.split(" · ")[-1] == f"{TEXT[lang]['wetterlage']}: Fragil-Test", zeile
+
+
 # ═══════════════════════════ AC-2 ════════════════════════════════════════════
 
 
@@ -351,6 +372,60 @@ def test_ac6_warnzeile_steht_am_ende_des_achtung_blocks():
     assert all(_metrik_der_zeile(z, "de", METRIKEN_GEWITTER) for z in e.achtung[:-1]), e.achtung
 
 
+#: Ereignisname mit HTML-Sonderzeichen (Adversary F001): "Wind" steckt im Label,
+#: also ersetzt das Label das Typ-Wort (``_display_label`` Fall a) und kommt roh an.
+EREIGNIS_ROH = "Wind & <Sturm>"
+EREIGNIS_ESC = "Wind &amp; &lt;Sturm&gt;"
+
+
+def test_ac6_warnzeile_ereignisname_escaped_trip():
+    """AC-6 (Escaping, ADR-0012, F001): Given eine amtliche Warnung mit Ereignis
+    "Wind & <Sturm>" / Then steht im Achtung-Block des Trip-Telegrams
+    ``<b>Wind &amp; &lt;Sturm&gt;</b>``, nirgends roh "<Sturm>", gueltiges HTML."""
+    from tests.tdd._3712_trip_fixture import STAGE_NAME, TZ, warnung
+    from output.renderers.trip_report import TripReportFormatter
+
+    msgs = list(TripReportFormatter().format_email(
+        segmente("ruhig", alerts=[warnung(label=EREIGNIS_ROH, hazard="wind")]),
+        trip_name=TRIP_NAME, report_type="morning", display_config=display_config(METRIKEN_SIEBEN),
+        tz=TZ, stage_name=STAGE_NAME, lang="de",
+    ).telegram_bubbles)
+    e = Erste(msgs[0])
+    assert e.achtung_kopf == "<b>Achtung</b>" and e.achtung, f"Achtung-Block fehlt:\n{msgs[0]}"
+    assert f"<b>{EREIGNIS_ESC}</b>" in e.achtung[-1], f"Warnzeile nicht escaped: {e.achtung}"
+    for i, m in enumerate(msgs):
+        assert "<Sturm>" not in m, f"Nachricht {i} enthaelt rohes '<Sturm>':\n{m}"
+    assert html_fehler(msgs[0]) == [], f"{html_fehler(msgs[0])}\n{msgs[0]}"
+
+
+def test_ac6_warnzeile_ereignisname_escaped_orte():
+    """AC-6 (F001, geteilter Baustein ``warn_zeile``): Given dieselbe Warnung an einem
+    Ort des Orte-Telegrams / Then steht ``<b>Wind &amp; &lt;Sturm&gt;</b>`` in dessen
+    Ortsnachricht, nirgends roh "<Sturm>", gueltiges HTML."""
+    import dataclasses
+    from datetime import datetime, timezone
+
+    from services.official_alerts.models import OfficialAlert
+    from tests.tdd._3710_steckbrief_helfer import nachrichten as orte_nachrichten
+    from tests.tdd._telegram_orte_fixtures import ZEHN, preset, voll_result
+
+    alarm = OfficialAlert(
+        source="geosphere", hazard="wind", level=3, label=EREIGNIS_ROH,
+        valid_from=datetime(2026, 10, 29, 11, 0, tzinfo=timezone.utc),
+        valid_to=datetime(2026, 10, 29, 19, 0, tzinfo=timezone.utc), region_label="Osttirol",
+    )
+    result = voll_result()
+    orte = list(result.locations)
+    orte[1] = dataclasses.replace(orte[1], official_alerts=[alarm])
+    msgs = orte_nachrichten(preset(ZEHN), result=dataclasses.replace(result, locations=orte))
+    treffer = [m for m in msgs[1:] if any(z.startswith(p + f" <b>{EREIGNIS_ESC}</b>")
+                                          for z in m.split("\n") for p in AMPELPUNKTE)]
+    assert len(treffer) == 1, f"genau eine Ortsnachricht mit escapter Warnzeile erwartet:\n{msgs}"
+    for i, m in enumerate(msgs):
+        assert "<Sturm>" not in m, f"Nachricht {i} enthaelt rohes '<Sturm>':\n{m}"
+        assert html_fehler(m) == [], f"{html_fehler(m)}\n{m}"
+
+
 # ═══════════════════════════ AC-7 ════════════════════════════════════════════
 
 
@@ -399,6 +474,129 @@ def test_ac8_wertzeilen_punkt_und_fett_nur_ab_gelb_stunde_in_worten(lang):
     assert not re.search(r"@\d", klartext(e.msg)), f"'@Stunde' in Nachricht 1:\n{e.msg}"
 
 
+#: Tech-Lead-Vorgabe (Konzept Z. 80/81/392): Spanne mit " – ", Stunde GENAU EINMAL
+#: am Ende -- die des massgeblichen Endes (Boeen: Maximum 88 um 15 Uhr; Sicht:
+#: Minimum 1.5 km um 13 Uhr). Soll von Hand aus der Fixture-Wahrheit.
+SPANNE = {
+    "de": {"gust": "🔴 🌬️ <b>Böen 18 – 88 km/h</b> · 15 Uhr",
+           "visibility": "🟡 👁️ <b>Sichtweite 1.5 – 30 km</b> · 13 Uhr",
+           "temperature": "🌡️ Temperatur 9.6 – 14.0°C"},
+    "en": {"gust": "🔴 🌬️ <b>Wind gusts 18 – 88 km/h</b> · 15:00",
+           "visibility": "🟡 👁️ <b>Visibility 1.5 – 30 km</b> · 13:00",
+           "temperature": "🌡️ Temperature 9.6 – 14.0°C"},
+}
+_STUNDE_IN_SPANNE = re.compile(r"(?: Uhr|:00)\s*[-–]")
+
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+def test_ac8_spanne_mit_halbgeviertstrich_und_stunde_genau_einmal(lang):
+    """AC-8 / AC-5 (Tech-Lead-Vorgabe): Given die Lage "gewitter" / Then steht jede
+    Spanne als ``lo – hi`` mit der Stunde genau einmal am Ende (am massgeblichen Ende,
+    bei Sicht das Minimum) -- nie ``32 · 4 Uhr-42 · 14 Uhr``; die Achtung-Zeile ist
+    Zeichen fuer Zeichen die Blick-Zeile."""
+    e = _erste("gewitter", lang)
+    blick = e.blick_je_metrik(METRIKEN_GEWITTER)
+    for mid, soll in SPANNE[lang].items():
+        assert blick[mid] == soll, f"{mid}: {blick[mid]!r} != {soll!r}"
+    for z in e.blick + e.achtung:
+        k = klartext(z)
+        assert len(_STUNDE.findall(k)) <= 1, f"Stunde mehrfach: {z!r}"
+        assert not _STUNDE_IN_SPANNE.search(k), f"Stunde mitten in der Spanne: {z!r}"
+        assert not re.search(r"\d-\d", k), f"Spanne ohne ' – ': {z!r}"
+    achtung_kern = {z.split(" · Segment")[0].split(" · Ziel")[0].split(" · Destination")[0]
+                    for z in e.achtung}
+    for mid in ("gust", "visibility"):
+        assert SPANNE[lang][mid] in achtung_kern, f"{mid}: Achtung != Blick: {e.achtung}"
+
+
+#: Unabhaengiges Orakel (Katalog-Einheiten, Orte-Schreibweise): ``°C``/``%`` angeklebt,
+#: sonst mit Leerzeichen; Sicht in km (Anzeige-Einheit).
+EINHEIT_SOLL = {"temperature": "°C", "wind": " km/h", "gust": " km/h", "precipitation": " mm",
+                "rain_probability": "%", "visibility": " km", "freezing_level": " m"}
+
+
+def _einheit(wert: str) -> str:
+    """Text hinter der letzten Zahl des Werts (vor `` · Stunde``/Zusatz)."""
+    kern = wert.split(" · ")[0]
+    m = re.search(r"\d(\D*)$", kern)
+    return m.group(1) if m else ""
+
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+def test_ac8_wertzeilen_tragen_die_einheit_wie_der_orte_steckbrief(lang):
+    """AC-3/AC-8 (Tech-Lead-Entscheidung #3712, Trip/Orte-Teilung): Given die Lage
+    "gewitter" / Then traegt jede Zahlen-Wertzeile unter "Auf einen Blick" ihre Einheit
+    hinter dem Wert und vor der Stunde (``Böen 18 – 88 km/h · 15 Uhr``), genau wie der
+    Orte-Steckbrief dieselbe Groesse schreibt (gleiches Symbol, gleiche Einheit und
+    Schreibweise); Woerter/Symbole (Gewitter, Bewoelkung) bleiben ohne Einheit; die
+    Achtung-Zeile bleibt die Blick-Zeile."""
+    e = _erste("gewitter", lang)
+    blick = e.blick_je_metrik(METRIKEN_GEWITTER)
+    for mid, soll in EINHEIT_SOLL.items():
+        wert = _wert(blick[mid], mid, lang)
+        assert _einheit(wert) == soll, f"{mid} ({lang}): Einheit {soll!r} fehlt in {blick[mid]!r}"
+        if _STUNDE.search(wert):
+            assert re.search(rf"\d{re.escape(soll)}{_STUNDE.pattern}", wert), (
+                f"{mid}: Einheit nicht direkt vor der Stunde: {blick[mid]!r}")
+    for mid in ("thunder", "cloud_total"):
+        assert not re.search(r"\d", _wert(blick[mid], mid, lang).split(" · ")[0]), blick[mid]
+    # Gegenprobe gegen die Orte-Darstellung derselben Groesse (Symbol als Bindeglied).
+    orte = [_ohne_punkt(klartext(z)) for n in orte_telegram(lang)
+            for z in _BQ.sub("", n).split("\n")]
+    verglichen = []
+    for mid in EINHEIT_SOLL:
+        sym = get_metric(mid).symbol
+        orte_einheiten = {_einheit(z) for z in orte if z.startswith(sym + " ")
+                          and re.search(r"\d", z.split(" · ")[0])}
+        if orte_einheiten:
+            assert orte_einheiten == {_einheit(_wert(blick[mid], mid, lang))}, (
+                f"{mid} ({lang}): Trip {blick[mid]!r} vs Orte {orte_einheiten}")
+            verglichen.append(mid)
+    assert set(verglichen) >= {"temperature", "wind", "gust", "precipitation",
+                               "rain_probability"}, verglichen
+    for z in e.achtung:
+        assert any(z == b or z.startswith(b + " · ") for b in e.blick), z
+
+
+#: Fixture-Wahrheit mit eingeschmolzener Windrichtung (270 Grad = W in DE und EN):
+#: Wind 10 km/h ruhig; bei "gewitter" 10 bis 52 km/h, Spitze 15 Uhr.
+WIND_MIT_RICHTUNG = {
+    "de": {"gewitter": "🟠 💨 Wind 10 – 52 km/h W · 15 Uhr", "ruhig": "💨 Wind 10 km/h W"},
+    "en": {"gewitter": "🟠 💨 Wind 10 – 52 km/h W · 15:00", "ruhig": "💨 Wind 10 km/h W"},
+}
+
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+@pytest.mark.parametrize("lage", ["gewitter", "ruhig"])
+def test_ac8_einheit_steht_vor_der_eingeschmolzenen_windrichtung(lang, lage):
+    """AC-8 (Tech-Lead-Entscheidung #3712): Given Wind mit zusammengefuehrter Richtung /
+    Then steht die Einheit vor der Richtung (``Wind 10 – 52 km/h W · 15 Uhr``), nie
+    ``10 W – 52 W`` oder ``20 W`` (liest sich wie Watt); die Stunde bleibt am Ende,
+    die Achtung-Zeile ist Zeichen fuer Zeichen die Blick-Zeile."""
+    mets = METRIKEN_GEWITTER + ["wind_direction"]
+    e = _erste(lage, lang, metriken=mets)
+    blick = e.blick_je_metrik([m for m in mets if m != "wind_direction"])
+    assert klartext(blick["wind"]) == WIND_MIT_RICHTUNG[lang][lage], blick["wind"]
+    wind_achtung = [z for z in e.achtung if _metrik_der_zeile(z, lang, ["wind", "gust"]) == "wind"]
+    assert bool(wind_achtung) is (lage == "gewitter"), e.achtung
+    for z in wind_achtung:
+        assert z.startswith(blick["wind"] + " · "), (z, blick["wind"])
+
+
+@pytest.mark.parametrize("wert, soll", [
+    ("20 SO", "20 km/h SO"), ("20 SE@7", "20 km/h SE@7"),
+    ("10 NO – 52 NO@15", "10 – 52 km/h NO@15"), ("10 NE – 52 NE@15", "10 – 52 km/h NE@15"),
+    ("10 SW – 52 W@15", "10 km/h SW – 52 km/h W@15"), ("10 – 52@15", "10 – 52 km/h@15"),
+])
+def test_ac8_einheit_vor_richtung_jede_richtung_de_und_en(wert, soll):
+    """Gleiche Regel fuer jede Groesse mit angehaengter Himmelsrichtung (DE ``NO/SO``,
+    EN ``NE/SE``); verschiedene Richtungen an den Enden bleiben beide erhalten,
+    die Zahlen unveraendert."""
+    from output.renderers.narrow import _wert_mit_einheit
+
+    assert _wert_mit_einheit(get_metric("wind"), wert) == soll
+
+
 def test_ac8_sonnenstunden_und_gruene_werte_ohne_punkt():
     """AC-8: Given eine ruhige Lage mit Sonnenstunden und Groessen ohne Schwellen / Then
     traegt keine Wertzeile Punkt oder Fett, jede beginnt mit ihrem Katalog-Symbol."""
@@ -413,7 +611,9 @@ def test_ac8_sonnenstunden_und_gruene_werte_ohne_punkt():
 # ═══════════════════════════ AC-9 ════════════════════════════════════════════
 
 
-FALLBACK = dict(fallback_model="icon_eu", fallback_metrics=["temperature_2m"],
+# Ersatzmodell fuer Temperatur UND Gewitterfeld (CAPE) -> zwei Ersatzquellen-Zeilen
+# (Gewitter- und Wetterzeile, ``build_fallback_lines`` R1), Vorbedingung von AC-9.
+FALLBACK = dict(fallback_model="icon_eu", fallback_metrics=["temperature_2m", "cape_ml_jkg"],
                 fallback_reason="metric_gap")
 
 

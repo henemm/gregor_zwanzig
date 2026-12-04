@@ -24,6 +24,7 @@ from output.renderers.narrow import _overview_line, _tg_day_footer
 from tests.helpers.telegram_briefing_fixture import (
     TZ, _rows, _segment, _trend, build_texts,
 )
+from tests.helpers.telegram_uebersicht import erste_nachricht, kurzuebersicht_text, ohne_pre
 from tests.helpers.ampel_allgemein import AMPEL_ALLGEMEIN
 
 _DE_STUFE = re.compile(r"\b(kein|leicht|mittel|hoch|mäßig|stark|sehr stark|schwach)\b")
@@ -34,13 +35,22 @@ _DE_STUFE = re.compile(r"\b(kein|leicht|mittel|hoch|mäßig|stark|sehr stark|sch
 # ---------------------------------------------------------------------------
 
 def _bubble(texts: list[str], kopf: str) -> str:
-    treffer = [b for b in texts if b.startswith(kopf)]
+    """Bubble mit Kopf ``kopf``; #3712: "Kurzübersicht"/"Summary" ist der Block
+    "Auf einen Blick" der ersten Nachricht (Kuerzelform, plus die ganze erste
+    Nachricht, damit die Sprachpruefung auch den Achtung-Block erfasst); der
+    Ausblick steht als ``<pre>``-Tabelle."""
+    if kopf in ("Kurzübersicht", "Summary"):
+        lang = "de" if kopf == "Kurzübersicht" else "en"
+        text = kurzuebersicht_text(texts, kopf=kopf, lang=lang)
+        assert text, f"Bubble {kopf!r} nicht eindeutig: {texts!r}"
+        return text + "\n\n" + erste_nachricht(texts, lang)
+    treffer = [ohne_pre(b) for b in texts if b.startswith(kopf)]
     assert len(treffer) == 1, f"Bubble {kopf!r} nicht eindeutig: {texts!r}"
     return treffer[0]
 
 
 def _tabellen(texts: list[str]) -> list[str]:
-    tabs = [b for b in texts if "<pre>" in b]
+    tabs = [b for b in texts if "<pre>\n" in b]  # #3712: Ausblick-<pre> ohne Umbruch
     assert len(tabs) == 2, "Vorbedingung: Segment- und Ziel-Tabelle"
     return tabs
 

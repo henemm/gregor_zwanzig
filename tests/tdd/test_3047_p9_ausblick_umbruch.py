@@ -141,7 +141,9 @@ def test_p9_trip_telegram_ausblick_bricht_nur_zwischen_werten_um(monkeypatch):
         bubbles = [s["body"] for s in erg["telegram"]]
         ausblick = [b for b in bubbles if b.splitlines()[0] in ("3-Tages-Ausblick", "3-day outlook")]
         assert len(ausblick) == 1, f"Vorbedingung: genau eine Ausblick-Bubble: {bubbles}"
-        zeilen = ausblick[0].splitlines()[1:]
+        # #3712 (ADR-0136): Ausblick als <pre>-Tabelle, gelesen ohne Huelle.
+        assert ausblick[0].count("<pre>") == 1 and ausblick[0].endswith("</pre>"), ausblick[0]
+        zeilen = ausblick[0].replace("<pre>", "").replace("</pre>", "").splitlines()[1:]
         assert _tageskoepfe(zeilen) >= 1, f"Vorbedingung: Ausblick-Tag fehlt: {zeilen}"
         assert len(zeilen) > _tageskoepfe(zeilen), f"Vorbedingung: Zeile bricht um: {zeilen}"
         kaputt = _zerbrochene_zellen(zeilen)

@@ -579,7 +579,9 @@ def test_ac21_trip_telegram_zeigt_strich_fuer_groesse_ohne_wert():
             display_config=h.display_config(), tz=h.TZ,
             multi_day_trend=h.outlook_rows(), stage_name="E3",
         )
-    uebersicht = report.telegram_bubbles[1]
+    from tests.helpers.telegram_uebersicht import kurzuebersicht_text
+
+    uebersicht = kurzuebersicht_text(report.telegram_bubbles)  # #3712: "Auf einen Blick"
     assert re.search(r"^W\s+–", uebersicht, re.M), (
         f"Zeile 'W' darf nicht verschwinden, sondern '–' tragen: {uebersicht!r}"
     )

@@ -1,26 +1,24 @@
 Hinweis: Für folgende Abschnitte liegen aktuell keine Wetterdaten vor (Segment 2) — eine Aktualisierung wird nachgeliefert.
 
-Hoehenweg Nord
-Abend 30.10.2026
+<b>🥾 Hoehenweg Nord</b>
+Abend-Briefing · 30.10.2026
 
-<<<BUBBLE>>>
+✅ nichts Auffälliges
 
-Kurzübersicht
-T 2.0
-TF –
-W 15
-G 22
-R 0.1
-CT ⛅
-VS 9.0
-SU sonnig
-SD 5
-NS24+ –
-
+<b>Auf einen Blick</b>
+🌡️ Temperatur 2.0°C
+🌡️ Gefühlte Temperatur –
+💨 Wind 15 km/h
+🌬️ Böen 22 km/h
+🌧️ Niederschlag 0.1 mm
+☁️ Bewölkung ⛅
+👁️ Sichtweite 9.0 km
+☀️ Sonnenstunden sonnig
+❄️ Schneehöhe 5 cm
+🌨️ Neuschnee –
+<blockquote expandable><b>Hinweise zu den Daten</b>
 Sicht mäßig
-
-… +3 weitere Wettergrößen nur als Tageswert
-(Telegram-Limit)
+… +3 weitere Wettergrößen nur als Tageswert (Telegram-Limit)</blockquote>
 
 <<<BUBBLE>>>
 
@@ -76,9 +74,9 @@ Zt T   TF W  G  R   CT VS
 <<<BUBBLE>>>
 
 3-Tages-Ausblick
-Sa 31.10.  Temp: 2/2  Feels: -/-  Wind: 15 km/h
+<pre>Sa 31.10.  Temp: 2/2  Feels: -/-  Wind: 15 km/h
 Gust: 22 km/h  Rain: 0.6 mm  Cloud: 40%  Visib: 9000 m
-Sun: 6.0 h  SnowH: 5 cm  NewSn: –
+Sun: 6.0 h  SnowH: 5 cm  NewSn: –</pre>
 
 <<<BUBBLE>>>
 

@@ -248,11 +248,11 @@ def present_symbols(sms: str, symbols=TEMP_SYMBOLS) -> set[str]:
 
 
 def overview_bubble(report) -> str:
-    """Die Kurzuebersicht-Bubble aus einem ``TripReport``."""
-    for bubble in report.telegram_bubbles:
-        if "Kurzübersicht" in bubble:
-            return bubble
-    return ""
+    """Die Kurzuebersicht des Trip-Telegrams in Kuerzelform (#3712: Block "Auf
+    einen Blick" der ersten Nachricht, ``tests/helpers/telegram_uebersicht.py``)."""
+    from tests.helpers.telegram_uebersicht import kurzuebersicht_text
+
+    return kurzuebersicht_text(report.telegram_bubbles or [])
 
 
 def overview_line(report, label: str) -> str:

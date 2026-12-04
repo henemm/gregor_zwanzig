@@ -353,7 +353,9 @@ def _kurzuebersicht(vorlage: str, je_stunde, *metriken: str, report_type: str = 
         _segmente(je_stunde=je_stunde), trip_name="FL1", report_type=report_type,
         display_config=dc, stage_name="E1", tz=TZ, night_weather=nacht,
         report_config=TripReportConfig(trip_id="fl1", email_format="full"))
-    bubble = next((b for b in rep.telegram_bubbles if "Kurzübersicht" in b), "")
+    from tests.helpers.telegram_uebersicht import kurzuebersicht_text
+
+    bubble = kurzuebersicht_text(rep.telegram_bubbles)  # #3712: "Auf einen Blick"
     assert bubble, f"Vorbedingung: Kurzuebersicht fehlt: {rep.telegram_bubbles}"
     zeilen = {}
     for z in bubble.splitlines():
@@ -376,7 +378,7 @@ def test_telegram_untere_haelfte_wind_traegt_stunde_bei_wassersport(reihenfolge)
             # Kurzuebersicht bewertet im Tagesfenster 04-19 wie SMS/Mail --
             # das erste 3-km/h-Minimum liegt dort um 04, nicht mehr am
             # Gehzeit-Beginn 08 (Scheibenregel #1498 abgeloest).
-            assert w == "3@04-15", w
+            assert w == "3-15@04", w  # #3712: Spanne mit der Stunde genau einmal, am massgeblichen Ende (Minimum)
         else:
             assert w == "3-15", w
 
@@ -388,7 +390,7 @@ def test_telegram_untere_haelfte_temperatur_nach_vorlage(reihenfolge):
     je = lambda h: {"t2m_c": -12.0 if h == 9 else 1.0}  # noqa: E731
     for vorlage in reihenfolge:
         t = _kurzuebersicht(vorlage, je, "temperature")["T"]
-        erwartet = "-12.0@09-1.0" if vorlage == "allgemein" else "-12.0-1.0"
+        erwartet = "-12.0-1.0@09" if vorlage == "allgemein" else "-12.0-1.0"  # #3712: Spanne mit der Stunde genau einmal, am massgeblichen Ende
         assert t == erwartet, (vorlage, t)
 
 
@@ -400,11 +402,11 @@ def test_telegram_sicht_bewertet_meter_nach_vorlage(reihenfolge):
     je = lambda h: {"visibility_m": 1500 if h == 11 else 20000}  # noqa: E731
     for vorlage in reihenfolge:
         vs = _kurzuebersicht(vorlage, je, "visibility")["VS"]
-        lo = vs.split("-", 1)[0]
+        # #3712: Stunde genau einmal, am massgeblichen Ende (hier das Minimum).
         if vorlage == "allgemein":
-            assert lo.endswith("@11"), (vorlage, vs)
+            assert vs == "1.5-20@11", (vorlage, vs)
         else:
-            assert "@" not in lo, (vorlage, vs)
+            assert "@" not in vs, (vorlage, vs)
 
 
 @pytest.mark.parametrize("vorlage", ["allgemein", "skitouren"])
@@ -414,7 +416,7 @@ def test_telegram_dichter_nebel_unter_100_m_ist_rot_nicht_gruen(vorlage):
     die Stunde; eine „<= 100 heisst km"-Vermutung machte daraus 80 km (gruen)."""
     je = lambda h: {"visibility_m": 80 if h == 11 else 20000}  # noqa: E731
     vs = _kurzuebersicht(vorlage, je, "visibility")["VS"]
-    assert vs.split("-", 1)[0].endswith("@11"), (vorlage, vs)
+    assert vs == "0.1-20@11", (vorlage, vs)  # #3712: Spanne mit der Stunde genau einmal, am massgeblichen Ende (Minimum)
 
 
 def test_telegram_abend_nachtwert_traegt_nie_eine_stunde():

@@ -583,20 +583,27 @@ def test_ac6_eltern_sperre_der_karte_aendert_die_versand_aufloesung_nicht(fall, 
 # AC-7: Nacht im E-Mail- und Telegram-Beispiel bei Nachtblock
 # ---------------------------------------------------------------------------
 
-def _kurzuebersicht(bubbles: list[str], compact_label: str) -> str | None:
+def _kurzuebersicht(bubbles: list[str], mid: str) -> str | None:
+    """#3712 (ADR-0136): die Wertzeile ``[Ampelpunkt ]Symbol Label Wert`` der
+    Groesse ``mid`` aus "Auf einen Blick" der ersten Nachricht, als Klartext
+    so, wie der Nutzer sie liest (Tags entfernt, Entitaeten aufgeloest)."""
     import html
+    import re
 
-    from i18n import t
+    from app.metric_catalog import get_metric
 
-    kopf = t("telegram.kopf.zusammenfassung", "de")
-    blase = next((b for b in bubbles if b.split("\n", 1)[0] == kopf), "")
-    return next((html.unescape(z) for z in blase.split("\n")[1:]
-                 if html.unescape(z).startswith(compact_label + " ")), None)
+    from tests.helpers.telegram_uebersicht import erste_nachricht
+
+    m = get_metric(mid)
+    kopf = f"{m.symbol} {m.label('de')} "
+    sicht = erste_nachricht(bubbles, "de").split("<blockquote", 1)[0].split("\n")
+    zeilen = sicht[sicht.index("<b>Auf einen Blick</b>") + 1:]
+    klar = [html.unescape(re.sub(r"<[^>]+>", "", z)) for z in zeilen]
+    return next((z for z in klar
+                 if re.sub(r"^(?:🟡|🟠|🔴) ", "", z).startswith(kopf)), None)
 
 
 def test_ac7_telegram_und_email_beispiel_mit_nacht_wie_versand(client):
-    from app.metric_catalog import get_metric
-
     kennung = "t-3373-ac7"
     _trip(NUTZER_A, kennung, grund=["temperature", "wind_chill", "wind", "gust"])
     antwort = _ok(client, kennung)
@@ -606,7 +613,7 @@ def test_ac7_telegram_und_email_beispiel_mit_nacht_wie_versand(client):
     # Telegram: Kurzuebersicht des Versands schliesst die Nacht ein (Tiefstwert
     # der Nacht, Spitzen bis Fensterende).
     for mid in ("temperature", "wind_chill", "wind", "gust"):
-        soll = _kurzuebersicht(bericht.telegram_bubbles, get_metric(mid).compact_label)
+        soll = _kurzuebersicht(bericht.telegram_bubbles, mid)
         assert soll, f"Vorbedingung: Versand-Kurzuebersicht hat {mid}"
         ist = _zeile(antwort, mid)["cells"]["telegram"]["example"]
         assert ist == soll, f"Telegram-Beispiel {mid}: {ist!r} statt {soll!r} (mit Nacht)"

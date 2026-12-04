@@ -263,7 +263,10 @@ def _telegram_bubbles(code: int) -> list[str]:
 def _metrikzeile_und_fusszeile(bubbles: list[str]) -> tuple[str, str]:
     """Die Kurzuebersichts-Gewitterzeile (``_overview_line``) und die
     Fusszeile (``_tg_day_footer``) -- als VERSCHIEDENE Zeilen belegt."""
-    for bubble in bubbles:
+    from tests.helpers.telegram_uebersicht import kurzuebersicht_text
+
+    # #3712: Block "Auf einen Blick" der ersten Nachricht in Kuerzelform.
+    for bubble in [kurzuebersicht_text(bubbles)]:
         zeilen = bubble.splitlines()
         if "Kurzübersicht" not in [z.strip() for z in zeilen]:
             continue
@@ -346,7 +349,9 @@ def test_metrikzeile_ohne_gewitterstufe_nennt_keinen_hagel():
         display_config=build_default_display_config(), tz=ZoneInfo("UTC"),
         stage_name="Etappe A",
     )
-    kurz = [b for b in bericht.telegram_bubbles
+    from tests.helpers.telegram_uebersicht import kurzuebersicht_text
+
+    kurz = [b for b in [kurzuebersicht_text(bericht.telegram_bubbles)]  # #3712
             if "Kurzübersicht" in [z.strip() for z in b.splitlines()]]
     assert kurz, f"Vorbedingung: keine Kurzuebersicht in {bericht.telegram_bubbles!r}"
     zeilen = [z.strip() for z in kurz[0].splitlines()]

@@ -3,7 +3,8 @@
 SPEC: docs/specs/fast/fix-3591-tg-datum.md (AC-1..AC-3)
 
 Echter ``render_telegram_bubbles`` ueber die Golden-Fixture, kein Mock.
-Das Soll steht von Hand als Literal.
+Das Soll steht von Hand als Literal. Seit #3712 (ADR-0136) lautet die
+Kopfzeile ``{Briefing-Art}-Briefing · {Datum}`` (Katalog ``mail.kopf.briefing``).
 
 Lauf:
     uv run pytest tests/tdd/test_fix_3591_tg_kopf_datum.py -q
@@ -26,12 +27,12 @@ def _kopf(texts: list[str]) -> list[str]:
 
 def test_ac1_englischer_kopf_datum_in_kontosprache():
     texts = build_texts(lang="en")
-    assert _kopf(texts)[1] == "Morning 29 Oct 2026"
+    assert _kopf(texts)[1] == "Morning briefing · 29 Oct 2026"
     assert all("29.10.2026" not in t for t in texts)
 
 
 def test_ac2_deutscher_kopf_unveraendert():
-    assert _kopf(build_texts(lang="de"))[1] == "Morgen 29.10.2026"
+    assert _kopf(build_texts(lang="de"))[1] == "Morgen-Briefing · 29.10.2026"
 
 
 def test_ac3_englischer_kopf_nimmt_ortsdatum_nicht_utc_datum():
@@ -45,4 +46,4 @@ def test_ac3_englischer_kopf_nimmt_ortsdatum_nicht_utc_datum():
         report_type="morning", tz=tz, trip_name="GR20 Nord", lang="en",
     )
     kopf = bubbles[0].text.split("\n")
-    assert kopf[1] == "Morning 29 Oct 2026"
+    assert kopf[1] == "Morning briefing · 29 Oct 2026"

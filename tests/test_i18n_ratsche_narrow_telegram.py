@@ -84,7 +84,8 @@ def test_deutsche_gegenprobe_wird_erkannt():
     de = build_texts(lang="de", error_segment=True) + [
         render_telegram_incomplete_hint(3, lang="de")]
     gefunden = treffer(de)
-    assert any("Kurzübersicht" in s for s in gefunden)
+    # #3712 (ADR-0136): die Kurzuebersicht heisst "Auf einen Blick" (erste Nachricht).
+    assert any("Auf einen Blick" in s for s in gefunden)
     assert any("keine Daten" in s for s in gefunden)
     assert any("unvollständig" in s for s in gefunden)
 

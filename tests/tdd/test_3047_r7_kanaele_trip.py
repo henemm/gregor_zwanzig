@@ -111,10 +111,12 @@ def _zwei_nutzer(monkeypatch, data: dict, **kw):
 
 
 def _kurzuebersicht(mit) -> list[str]:
-    for s in mit.sendungen("telegram"):
-        kopf = s["body"].splitlines()[0]
-        if kopf in ("Kurzübersicht", "Summary"):
-            return s["body"].splitlines()
+    """#3712: Block "Auf einen Blick" der ersten Nachricht in Kuerzelform."""
+    from tests.helpers.telegram_uebersicht import kurzuebersicht_text
+
+    zeilen = kurzuebersicht_text([s["body"] for s in mit.sendungen("telegram")]).splitlines()
+    if zeilen:
+        return zeilen
     raise AssertionError(f"keine Kurzuebersicht: {mit}")
 
 

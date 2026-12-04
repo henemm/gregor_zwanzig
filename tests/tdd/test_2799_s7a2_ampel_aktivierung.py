@@ -178,8 +178,11 @@ def _alle_sonnenzellen(html: str) -> list[tuple[str, str]]:
 
 
 def _tg_zeile(tg: str, kuerzel: str) -> str:
-    """Zeile ``{kuerzel} …`` der Telegram-Kurzuebersicht."""
-    z = [l for l in tg.splitlines() if l.startswith(f"{kuerzel} ")]
+    """Zeile ``{kuerzel} …`` der Telegram-Kurzuebersicht (#3712: Block "Auf
+    einen Blick" der ersten Nachricht, in Kuerzelform gelesen)."""
+    from tests.helpers.telegram_uebersicht import alte_sicht
+
+    z = [l for l in alte_sicht(tg).splitlines() if l.startswith(f"{kuerzel} ")]
     assert z, f"Vorbedingung: Telegram-Zeile {kuerzel}: {tg!r}"
     return z[0]
 
@@ -320,8 +323,11 @@ def test_ac2_tiefe_wolken_orange_einfach_form(monkeypatch):
     if ton != "ampel_orange":
         fehler.append(f"E-Mail Pille '{text}': {ton} statt ampel_orange (schärfster Wert 75 %)")
     zeile = _tg_zeile(aus["telegram"], "CL")
-    if not re.fullmatch(r"CL 45@\d\d-75@10", zeile):
-        fehler.append(f"Telegram: beide Hälften gelb/orange -> beide mit @h: {zeile!r}")
+    # #3712 (Tech-Lead-Vorgabe): Spanne "45 – 75 · 10 Uhr" -- die Stunde steht genau
+    # einmal, am massgeblichen (schaerferen) Ende; die gelbe Unterhaelfte zeigt der
+    # Ampelpunkt der Zeile, ihre Stunde Tabelle und SMS.
+    if not re.fullmatch(r"CL 45-75@10", zeile):
+        fehler.append(f"Telegram: Spanne mit der Stunde des orangen Endes: {zeile!r}")
     wert = _sms_beide(aus, "CL")
     erst, spitze = cloud_stufe(45), cloud_stufe(75)
     soll = f":{erst}@4" if erst == spitze else f":{erst}@4({spitze}@10)"
@@ -349,8 +355,9 @@ def test_ac3_taupunkt_orange_trip_alle_kanaele(monkeypatch):
     if ton != "ampel_orange":
         fehler.append(f"E-Mail Pille '{text}': {ton} statt ampel_orange (schärfster Wert 19 °C)")
     zeile = _tg_zeile(aus["telegram"], "DP")
-    if not re.fullmatch(r"DP 17\.0@\d\d-19\.0@10", zeile):
-        fehler.append(f"Telegram: 17 °C gelb und 19 °C orange -> beide mit @h: {zeile!r}")
+    # #3712: Stunde genau einmal, am orangen Ende (19 °C um 10 Uhr).
+    if not re.fullmatch(r"DP 17\.0-19\.0@10", zeile):
+        fehler.append(f"Telegram: Spanne mit der Stunde des orangen Endes: {zeile!r}")
     wert = _sms_beide(aus, "DP")
     if wert != "17@4(19@10)":
         fehler.append(f"SMS/Premium-SMS: DP{wert} statt DP17@4(19@10)")

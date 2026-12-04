@@ -532,11 +532,11 @@ def sms_night(report) -> Extrema:
 
 
 def overview_bubble(report) -> str:
-    for bubble in report.telegram_bubbles or []:
-        text = bubble if isinstance(bubble, str) else getattr(bubble, "text", "")
-        if "Kurzübersicht" in text:
-            return text
-    return ""
+    """Die Kurzuebersicht des Trip-Telegrams in Kuerzelform (#3712: Block "Auf
+    einen Blick" der ersten Nachricht, ``tests/helpers/telegram_uebersicht.py``)."""
+    from tests.helpers.telegram_uebersicht import kurzuebersicht_text
+
+    return kurzuebersicht_text(report.telegram_bubbles or [])
 
 
 def overview_line(report, label: str) -> str:

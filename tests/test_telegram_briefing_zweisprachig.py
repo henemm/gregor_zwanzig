@@ -23,6 +23,7 @@ from services.trip_command_processor import ACTIONS_BUBBLE_BUTTONS
 from tests.helpers.telegram_briefing_fixture import (
     BUBBLE_SEP, build_bubbles, build_texts, golden_path,
 )
+from tests.helpers.telegram_uebersicht import datenhinweise, kurzuebersicht_text, ohne_pre
 
 MESSAGES = Path(__file__).resolve().parents[1] / "src" / "i18n" / "messages"
 
@@ -36,13 +37,27 @@ def _golden_de() -> list[str]:
 
 
 def _bubble(texts: list[str], kopf: str) -> str:
-    treffer = [b for b in texts if b.split("\n", 1)[0] == kopf]
+    """#3712 (ADR-0136): "Kurzübersicht"/"Summary" ist der Block "Auf einen
+    Blick" der ersten Nachricht (in Kuerzelform gelesen), der Ausblick steht
+    als ``<pre>``-Tabelle."""
+    if kopf in ("Kurzübersicht", "Summary"):
+        text = kurzuebersicht_text(texts, kopf=kopf, lang="de" if kopf == "Kurzübersicht" else "en")
+        assert text, (kopf, texts)
+        return text
+    treffer = [ohne_pre(b) for b in texts if b.split("\n", 1)[0] == kopf]
     assert len(treffer) == 1, (kopf, texts)
     return treffer[0]
 
 
-def _warn_index(texts: list[str]) -> int:
-    return next(i for i, b in enumerate(texts) if b.startswith("<b>"))
+_WARNZEILE = re.compile(r"^(?:🟡|🟠|🔴) <b>")
+
+
+def _warnung(texts: list[str]) -> str:
+    """#3712: die Warnzeile im Achtung-Block der ersten Nachricht (vorher eigene
+    Warn-Bubble ``<b>Amtliche Warnung · …</b>``)."""
+    zeilen = [z for z in texts[0].split("\n") if _WARNZEILE.match(z)]
+    assert len(zeilen) == 1, texts[0]
+    return zeilen[0]
 
 
 # --- AC-1 ------------------------------------------------------------------
@@ -70,7 +85,7 @@ def test_ac1_englische_ueberschriften_fusszeile_vortag_und_praefix():
     ]))
     assert vortag == "vs. yesterday: Gusts +12.0km/h, Rain +3.5mm, Thunderstorm +1.0"
     assert vortag in ueber
-    assert texts[_warn_index(texts)].startswith("<b>Official warning · ")
+    assert _warnung(texts).startswith(f"🟠 <b>{t('warnung.gefahr.thunderstorm', 'en')}</b> · ")
     assert t("telegram.segment.ziel", "en") + " · 8.4–14.2 km" in "\n".join(texts)
 
 
@@ -87,8 +102,8 @@ def _deutsche_fragmente() -> set[str]:
 
 def test_ac1_kein_deutsches_katalogwort_in_den_englischen_bubbles():
     texts = build_texts(lang="en")
-    # Die Warnungs-Bubble ist bis auf das Praefix P6-Rahmen (AC-5).
-    del texts[_warn_index(texts)]
+    # Die Warnzeile ist P6-Rahmen (AC-5) -- #3712: sie steht in der ersten Nachricht.
+    texts[0] = texts[0].replace(_warnung(texts), "")
     frags = _deutsche_fragmente()
     assert frags, "Katalog telegram.* ist leer"
     joined = "\n".join(texts)
@@ -111,7 +126,7 @@ def test_ac3_kuerzel_zahlen_und_tabellen_identisch_zu_deutsch():
     assert "TH leicht" in ue_de[1:ende] and "TH light" in ue_en[1:ende]
     tabellen = 0
     for b_de, b_en in zip(de, en):
-        if "<pre>" in b_de:
+        if "<pre>\n" in b_de:  # #3712: Ausblick-<pre> ohne Umbruch
             tabellen += 1
             tab_de = b_de.split("<pre>", 1)[1].split("\n")
             tab_en = b_en.split("<pre>", 1)[1].split("\n")
@@ -174,26 +189,27 @@ def test_ac4_hinweis_unvollstaendig_deutsch_byte_gleich(n, soll):
 # --- AC-5 -------------------------------------------------------------------
 
 def test_ac5_warnung_praefix_englisch_eigennamen_unveraendert():
+    """#3712 (ADR-0136): Warnzeile ``Ampelpunkt <b>Ereignis</b> · Zeitraum ·
+    Umfang`` im Achtung-Block; die Stufe ORANGE zeigt der Ampelpunkt 🟠, die
+    Behoerde steht in den aufklappbaren Datenhinweisen."""
     texts = build_texts(lang="en")
-    warn = texts[_warn_index(texts)]
-    assert warn.startswith(f"<b>{t('telegram.warnung.praefix', 'en')} · ")
-    assert "ORANGE" in warn
-    assert "MeteoAlarm" in warn
-    de_warn = _golden_de()[_warn_index(_golden_de())]
-    # Behoerde (letzte Zeile) unveraendert; Rahmen (P6 #2668) und Segment-Bezug
+    warn = _warnung(texts)
+    assert warn.startswith("🟠 <b>")
+    de_texte = _golden_de()
+    de_warn = _warnung(de_texte)
+    # Behoerde unveraendert; Rahmen (P6 #2668) und Segment-Bezug
     # (P5 #2667) in der Sprache des Briefings.
     from output.renderers.alert.segments import format_segment_reference
 
-    assert warn.split(" · ")[1] == format_segment_reference(["1", "Ziel"], lang="en")
-    assert de_warn.split(" · ")[1] == format_segment_reference(["1", "Ziel"])
-    assert warn.splitlines()[-1] == de_warn.splitlines()[-1]
+    assert warn.split(" · ")[-1] == format_segment_reference(["1", "Ziel"], lang="en")
+    assert de_warn.split(" · ")[-1] == format_segment_reference(["1", "Ziel"])
+    assert datenhinweise(texts)[-1] == datenhinweise(de_texte)[-1] == "MeteoAlarm"
 
 
 def test_ac5_englischer_rahmen_aus_p6():
     texts = build_texts(lang="en")
-    warn = texts[_warn_index(texts)]
-    assert f"{t('warnung.kopf.warnstufe', 'en')} {t('warnung.stufe.orange', 'en')} (2/3)" in warn
-    assert t("warnung.gefahr.thunderstorm", "en") in warn
+    warn = _warnung(texts)
+    assert warn.startswith(f"🟠 <b>{t('warnung.gefahr.thunderstorm', 'en')}</b> · Thu 29 Oct · ")
 
 
 # --- AC-6 -------------------------------------------------------------------
@@ -257,8 +273,9 @@ def test_ac10_zwei_nutzer_je_eigene_sprache_in_beiden_reihenfolgen(zwei_nutzer):
     for reihenfolge in (("nutzer-a", "nutzer-b"), ("nutzer-b", "nutzer-a")):
         out = {uid: _briefing(uid) for uid in reihenfolge}
         a, b = "\n".join(out["nutzer-a"]), "\n".join(out["nutzer-b"])
-        assert "Summary" in a and "Kurzübersicht" not in a
-        assert "Kurzübersicht" in b and "Summary" not in b
+        # #3712: Ueberschrift "At a glance" / "Auf einen Blick" (erste Nachricht).
+        assert "At a glance" in a and "Auf einen Blick" not in a
+        assert "Auf einen Blick" in b and "At a glance" not in b
         assert "Trip nutzer-a" in a and "nutzer-b" not in a
         assert "Trip nutzer-b" in b and "nutzer-a" not in b
         assert out["nutzer-b"][1:] == _golden_de()[1:]
@@ -268,7 +285,7 @@ def test_ac10_ohne_user_id_kein_rueckfall_auf_default_nutzer(zwei_nutzer):
     # "default" hat en -- ein leerer/fehlender Kontext darf diese Daten nie lesen.
     for kaputt in ("", None):
         assert resolve_user_lang(kaputt) == "de"
-    assert "Kurzübersicht" in "\n".join(build_texts(lang=resolve_user_lang("")))
+    assert "Auf einen Blick" in "\n".join(build_texts(lang=resolve_user_lang("")))  # #3712
 
 
 # --- Fix-Loop Adversary F001-F003 ------------------------------------------
@@ -324,7 +341,7 @@ def test_3590_ziel_etappe_heisst_englisch_destination_wie_in_der_warnung():
     assert any(b.startswith("Destination · 8.4–14.2 km") for b in en), en
     assert "Finish" not in gesamt
     # AC-2: Warnung und Tabelle benutzen dasselbe Wort
-    warnung = next(b for b in en if b.startswith("<b>Official warning"))
+    warnung = _warnung(en)  # #3712: Warnzeile im Achtung-Block
     assert "🏁 Destination" in warnung
     # AC-3: Deutsch unveraendert "Ziel"
     de = build_texts(lang="de")

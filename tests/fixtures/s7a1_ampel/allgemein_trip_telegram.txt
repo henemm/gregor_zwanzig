@@ -1,25 +1,36 @@
-Pruefkatalog 3047
-Abend 20.07.2026
-=====
-Kurzübersicht
-T 15.0
-TF -3.0-13.0
-W 35@04
-G 55@04
-R 2.0@04
-PR 60@04
-CT 50-70@10
-CL 40-60@10
-DP 19.0@04
-SU 0.5 h@10
-UV 7.0@04
-VS 8.0
-FZ 2300
-SD 25
-NS24+ 6
+<b>🥾 Pruefkatalog 3047</b>
+Abend-Briefing · 20.07.2026
 
-… +8 weitere Wettergrößen nur als Tageswert
-(Telegram-Limit)
+<b>Achtung</b>
+🟠 ☔ <b>Regenwahrscheinlichkeit 60%</b> · 4 Uhr · Segment 1
+🟠 🌬️ <b>Böen 55 km/h</b> · 4 Uhr · Segment 1
+🟠 🕶️ <b>UV-Index 7.0</b> · 4 Uhr · Segment 1
+🟠 💧 <b>Taupunkt 19.0°C</b> · 4 Uhr · Segment 1
+🟠 ☀️ <b>Sonnenstunden 0.5 h</b> · 10 Uhr
+🟡 ☁️ <b>Bewölkung 50 – 70%</b> · 10 Uhr · Segment 1
+🟡 ☁️ <b>Tiefe Wolken 40 – 60%</b> · 10 Uhr · Segment 1
+🟡 💨 <b>Wind 35 km/h</b> · 4 Uhr · Segment 1
+🟡 🌡️ <b>Gefühlte Temperatur -3.0 – 13.0°C</b> · Segment 1
+🟡 🌧️ <b>Niederschlag 2.0 mm</b> · 4 Uhr · Segment 1
+
+<b>Auf einen Blick</b>
+🌡️ Temperatur 15.0°C
+🟡 🌡️ <b>Gefühlte Temperatur -3.0 – 13.0°C</b>
+🟡 💨 <b>Wind 35 km/h</b> · 4 Uhr
+🟠 🌬️ <b>Böen 55 km/h</b> · 4 Uhr
+🟡 🌧️ <b>Niederschlag 2.0 mm</b> · 4 Uhr
+🟠 ☔ <b>Regenwahrscheinlichkeit 60%</b> · 4 Uhr
+🟡 ☁️ <b>Bewölkung 50 – 70%</b> · 10 Uhr
+🟡 ☁️ <b>Tiefe Wolken 40 – 60%</b> · 10 Uhr
+🟠 💧 <b>Taupunkt 19.0°C</b> · 4 Uhr
+🟠 ☀️ <b>Sonnenstunden 0.5 h</b> · 10 Uhr
+🟠 🕶️ <b>UV-Index 7.0</b> · 4 Uhr
+👁️ Sichtweite 8.0 km
+🏔️ Nullgradgrenze 2300 m
+❄️ Schneehöhe 25 cm
+🌨️ Neuschnee 6 cm
+<blockquote expandable><b>Hinweise zu den Daten</b>
+… +8 weitere Wettergrößen nur als Tageswert (Telegram-Limit)</blockquote>
 =====
 Segment 1 · 0.0–12.0 km · ↑900 m ↓100 m
 <pre>

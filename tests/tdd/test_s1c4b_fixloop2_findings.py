@@ -138,7 +138,10 @@ def _kachel(html: str, anfang: str) -> tuple[str, str]:
 
 
 def _telegram_zeile(rep, kuerzel: str) -> str:
-    bubble = next(b for b in rep.telegram_bubbles if "Kurzübersicht" in b)
+    from tests.helpers.telegram_uebersicht import kurzuebersicht_text
+
+    bubble = kurzuebersicht_text(rep.telegram_bubbles)  # #3712: "Auf einen Blick"
+    assert bubble, rep.telegram_bubbles
     return next(z.split(" ", 1)[1] for z in bubble.splitlines() if z.startswith(kuerzel + " "))
 
 
@@ -156,7 +159,9 @@ def test_wind_kachel_sms_und_telegram_tragen_dieselbe_untere_spitze(reihenfolge)
         rep = _sendung(vorlage, lambda h: {"wind10m_kmh": _WIND_UNTEN.get(h, 12.0)})
         text, ton = _kachel(rep.email_html, "Wind")
         sms_w = next(t for t in rep.sms_text.split() if t.startswith("W"))
-        tg_unten = _telegram_zeile(rep, "W").split("-", 1)[0]
+        # #3712: Spanne mit der Stunde genau einmal, am massgeblichen Ende.
+        tg = _telegram_zeile(rep, "W")
+        tg_unten, tg_stunde = tg.split("-", 1)[0], tg.rpartition("@")[2] if "@" in tg else None
         if vorlage == "wassersport":
             assert text == "Wind <8 km/h ab 09:00 · min 3 (12:00)", text
             assert ton == "ampel_orange", ton
@@ -164,11 +169,11 @@ def test_wind_kachel_sms_und_telegram_tragen_dieselbe_untere_spitze(reihenfolge)
             beginn = re.search(r"ab (\d\d):00", text).group(1)
             spitze, um = re.search(r"min (\d+) \((\d\d):00\)", text).groups()
             assert sms_w == f"W6@{int(beginn)}({spitze}@{int(um)})"
-            assert tg_unten == f"{spitze}@{um}", tg_unten
+            assert (tg_unten, tg_stunde) == (spitze, um), tg
         else:
             assert text.startswith("Wind max 12 km/h"), text
             assert sms_w == "W-", rep.sms_text
-            assert "@" not in tg_unten, tg_unten
+            assert tg_stunde is None, tg
 
 
 @pytest.mark.parametrize("reihenfolge", REIHENFOLGEN)
