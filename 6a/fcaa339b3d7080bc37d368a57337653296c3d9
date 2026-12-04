@@ -1,0 +1,52 @@
+{
+  "verified_commit": "6afcaa339b3d7080bc37d368a57337653296c3d9",
+  "findings": [
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "staging mail-pruefen beide de",
+      "evidence": "Ohne umgelegten Schalter: Trip-Briefing und Orts-Vergleich echt zugestellt, Validatoren Exit 0 (GZM 041031-d4044030)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "staging mail-pruefen beide en",
+      "evidence": "Englisch: Trip-Briefing und Orts-Vergleich echt zugestellt, Validatoren Exit 0 (GZM 041032-6e35502c)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1..AC-4",
+      "status": "PASS",
+      "url": "lokal",
+      "evidence": "Verhalten liegt hinter AMPEL_LESER-Schalter (S7b2f2), auf Staging nicht sichtbar; belegt durch Kerntests und Adversary (8 Mutationen gefangen), CI gruen",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "CI",
+      "evidence": "Goldens unveraendert und gruen, FREIGABE.json unveraendert",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-04T10:32:33.427106+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: S7b2f1: Mailpfade DE/EN auf Staging zugestellt und validiert, Ausgabe ohne Schalter unveraendert; Bezugslogik hinter Schalter per Kerntests belegt",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: S7b2f1: Mailpfade DE/EN auf Staging zugestellt und validiert, Ausgabe ohne Schalter unveraendert; Bezugslogik hinter Schalter per Kerntests belegt",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-04T10:32:33.427106+00:00"
+    }
+  }
+}
