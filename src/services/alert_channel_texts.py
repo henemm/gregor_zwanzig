@@ -21,7 +21,7 @@ from i18n import Lang, t
 from output.renderers.alert import project as _project
 from output.renderers.alert.model import AlertMessage
 from output.renderers.alert.render import (
-    render_email, render_sms, render_subject, render_telegram,
+    render_email, render_sms, render_subject, render_telegram, render_telegram_parts,
 )
 from utils.timezone import local_fmt, resolve_location_tz, tz_for_coords
 
@@ -42,6 +42,13 @@ class AlertChannelTexts:
     plain: str
     telegram_body: str
     sms_body: str
+    #: Issue #3794: Telegram-Langform als Teile (je eine Blase); Standard
+    #: `(telegram_body,)`. Mehr als ein Teil nur beim zu langen Radar-Buendel.
+    telegram_parts: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if not self.telegram_parts:
+            object.__setattr__(self, "telegram_parts", (self.telegram_body,))
 
 
 @dataclass(frozen=True)
@@ -120,14 +127,17 @@ def render_channel_texts(
     #3441) steht vor Betreff, Telegram-Text und SMS; er kuerzt das SMS-Limit
     genauso VOR dem Rendern."""
     html, plain = render_email(msg, lang=lang)
+    parts = render_telegram_parts(msg, lang=lang)  # Issue #3794
+    body = parts[0] if len(parts) == 1 else render_telegram(msg, lang=lang)
     sms = render_sms(
         msg, limit=SMS_LIMIT - len(sms_suffix) - len(prefix),
         location_positions=location_positions,
     )
     return AlertChannelTexts(
         subject=prefix + render_subject(msg, lang=lang), html=html, plain=plain,
-        telegram_body=prefix + render_telegram(msg, lang=lang),
+        telegram_body=prefix + body,
         sms_body=prefix + sms + sms_suffix,
+        telegram_parts=tuple(prefix + p for p in parts),
     )
 
 
@@ -163,6 +173,12 @@ def plan_telegram(
             _group_bubble(msg, g, tz=tz, anchor_points=anchor_points, lang=lang,
                           prefix=prefix, location_tzs=location_tzs)
             for g in groups
+        ])
+    if len(texts.telegram_parts) > 1:
+        # Issue #3794: zu langes Radar-Buendel, eine HTML-Blase je Teil.
+        return TelegramPlan(True, [
+            TelegramBubble(f"Teil {i}", "HTML", lambda p=p: p)
+            for i, p in enumerate(texts.telegram_parts, 1)
         ])
     return TelegramPlan(False, [TelegramBubble("", "HTML", lambda: texts.telegram_body)])
 
