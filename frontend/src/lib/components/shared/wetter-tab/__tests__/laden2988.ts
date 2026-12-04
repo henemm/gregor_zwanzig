@@ -9,7 +9,9 @@ import { pathToFileURL } from 'node:url';
 import * as D from './wetterTabDaten.ts';
 import type { Json } from './wetterTabDaten.ts';
 import { attributAusdruck, findeKomponenten, ohneTypen, umgebungFuer, werte, type Knoten } from '../../__tests__/svelteInstanzPruefstand.ts';
-import type { Kontext } from '../ampelModell.ts';
+import { grundauswahlNoetig, type Kontext } from '../ampelModell.ts';
+import { tabellenPfad } from '../wasStehtWoSpeicherung.ts';
+import { placementsOrakel } from './placementsOrakel.ts';
 
 export type { Json };
 export const KONTEXTE: Kontext[] = ['route', 'vergleich'];
@@ -38,6 +40,19 @@ export async function funktion(datei: string, name: string): Promise<Json> {
 	const f = (await modul(datei))[name];
 	assert.equal(typeof f, 'function', `TDD RED: ${datei} exportiert ${name} nicht`);
 	return f;
+}
+
+/** #3718: Grundauswahl des Laders, wie der Reiter sie fuer ein Abo ohne eigene Anzeige-Einstellung ueber
+ *  GET /api/briefings/{id}/placements bekommt (echtes Python); sonst `undefined` (nichts angefragt). */
+const GRUNDAUSWAHL = new Map<string, Json>();
+export function grundauswahlVon(context: Kontext, abo: Json): Json | undefined {
+	if (!abo || !grundauswahlNoetig(context, abo.display_config)) return undefined;
+	const schluessel = JSON.stringify([context, abo]);
+	if (!GRUNDAUSWAHL.has(schluessel)) {
+		const [o] = placementsOrakel([{ id: String(abo.id ?? 'laden-2988'), nutzer: 'laden-2988', kind: context, abo }]);
+		GRUNDAUSWAHL.set(schluessel, o.antwort.grundauswahl);
+	}
+	return structuredClone(GRUNDAUSWAHL.get(schluessel));
 }
 
 /** Ein Versprechen, das der Test selbst einloest (Reihenfolge und Zwischenstand). */
@@ -79,6 +94,7 @@ export async function baue(context: Kontext, abo: Json, o: Optionen = {}) {
 	const api = {
 		get: async (pfad: string) => {
 			aufrufe.push({ methode: 'GET', pfad });
+			if (abo && pfad === tabellenPfad(context, String(abo.id))) return { grundauswahl: grundauswahlVon(context, abo) };
 			if (!(pfad in daten) && o.netz) return o.netz.get(pfad);
 			if (!(pfad in daten)) throw new Error(`unerwartet: GET ${pfad}`);
 			return structuredClone(daten[pfad]);

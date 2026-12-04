@@ -84,15 +84,13 @@ function ausgabeFolge(liste: Liste, s: OrakelStand): string[] {
 }
 const imKartenVokabular = (liste: Liste, folge: string[]) => (KIND[liste] === 'route' ? folge : [...new Set(folge.map((k) => ALT[k]?.metric_id ?? k))]);
 
-/** Der Reiter Wetter: Menge der Grundauswahl aus dem gespeicherten Abo. */
-function reiterMenge(liste: Liste, abo: Json): string[] {
-	return Z.standAusAbo(KIND[liste], abo, aufgeloestVon(abo), KIND[liste] === 'vergleich' ? ALT : {}, { eig: EIG }).auswahl;
+/** Der Reiter Wetter: Menge der Grundauswahl aus dem gespeicherten Abo. #3718 (Variante A2): der Reiter bekommt die
+ *  vom Lader aufgelöste Grundauswahl aus derselben Antwort `GET /api/briefings/{id}/placements` (Feld `grundauswahl`,
+ *  als `quellen.grundauswahl`), die er für die Karte ohnehin lädt. Befund B9 (`display_config` nur aus `placements`)
+ *  ist damit keine Ausnahme mehr. */
+function reiterMenge(liste: Liste, abo: Json, antwort?: Json): string[] {
+	return Z.standAusAbo(KIND[liste], abo, aufgeloestVon(abo), KIND[liste] === 'vergleich' ? ALT : {}, { eig: EIG, grundauswahl: antwort?.grundauswahl } as never).auswahl;
 }
-
-/** Befund B9 (r1-g-belege.md): `display_config` NUR mit `placements` liest der Python-Kern als „kein display_config“
- *  (Profil-Vorgabe, loader `_nur_placements`), der Reiter Wetter zeigt den Register-Standard. Kein Katalogfall; bis
- *  zur Klärung ohne Reiter-Vergleich, Karte = Ausgabe bleibt geprüft. */
-const BEFUND_B9 = schluessel('trip_tabellen', 'altbestand_ohne_metrics', 'tabelle');
 
 /** `erwartet` gilt für diesen Weg auch auf der Python-Seite (sonst nur Karte = Ausgabe). */
 function pruefe(liste: Liste, id: string, erwartetGilt: Weg | null): void {
@@ -100,8 +98,7 @@ function pruefe(liste: Liste, id: string, erwartetGilt: Weg | null): void {
 		const s = aus(liste, id, weg);
 		const karte = karteFolge(s.antwort, STELLE[liste]);
 		assert.deepEqual(karte, ausgabeFolge(liste, s), `${id} (${weg}): Karte zeigt an ${STELLE[liste]} eine andere Folge als die Ausgabe`);
-		if (schluessel(liste, id, weg) !== BEFUND_B9)
-			assert.deepEqual(menge(reiterMenge(liste, s.abo)), menge(s.antwort.rows.map((r: Json) => r.metric_id)), `${id} (${weg}): Reiter Wetter zeigt eine andere Menge als die Karte`);
+		assert.deepEqual(menge(reiterMenge(liste, s.abo, s.antwort)), menge(s.antwort.rows.map((r: Json) => r.metric_id)), `${id} (${weg}): Reiter Wetter zeigt eine andere Menge als die Karte`);
 		if (weg === erwartetGilt) assert.deepEqual(karte, imKartenVokabular(liste, zustand(liste, id).erwartet), `${id} (${weg}): andere Folge als editor_standard.json`);
 	}
 }
@@ -112,6 +109,10 @@ describe('#3020 G38: Editor-Standard = Ausgabe (Frontend-Seite)', () => {
 	// #3047 H5 (#1394): leere Liste = Altbestand (Fall A); alle enabled:false = bewusst leer (Fall B)
 	test('frontend_seite_trip_tabellen_leere_liste_altbestand', () => pruefe('trip_tabellen', 'altbestand_leere_liste', 'roh'));
 	test('frontend_seite_trip_tabellen_bewusst_leer_alle_aus', () => pruefe('trip_tabellen', 'bewusst_leer_alle_aus', 'roh'));
+	// #3718: ohne display_config (roh) bzw. nur placements (tabelle) gilt wie in Mail und Karte die Lader-Grundauswahl.
+	test('frontend_seite_trip_tabellen_ohne_anzeige_allgemein_3718', () => pruefe('trip_tabellen', 'ohne_anzeige_allgemein', 'roh'));
+	test('frontend_seite_trip_tabellen_ohne_anzeige_wandern_3718', () => pruefe('trip_tabellen', 'ohne_anzeige_wandern', 'roh'));
+	test('frontend_seite_trip_tabellen_ohne_anzeige_weather_config_3718', () => pruefe('trip_tabellen', 'ohne_anzeige_weather_config', 'roh'));
 	for (const z of gespeicherte('trip_tabellen'))
 		test(`frontend_seite_trip_tabellen_gespeichert ${z.id}`, () => {
 			const roh = aus('trip_tabellen', z.id, 'roh');

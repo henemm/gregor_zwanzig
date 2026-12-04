@@ -25,7 +25,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from tests.tdd.test_3304_placements_vorschau import NUTZER_A, SCHLUESSEL, VORSCHAU, _baum
+from tests.tdd.test_3304_placements_vorschau import NUTZER_A, SCHLUESSEL_TRIP, VORSCHAU, _baum
 
 GRUNDAUSWAHL = ["temperature", "temperature_night", "temperature_day_low", "temperature_day_high",
                 "wind", "gust", "precipitation", "rain_probability", "thunder", "cloud_total", "sunshine"]
@@ -83,7 +83,7 @@ def test_frueher_entwurf_ohne_datum_liefert_tabelle_statt_422(client):
     antwort = _vorschau(client, entwurf)
     assert antwort.status_code == 200, antwort.text
     body = antwort.json()
-    assert set(body) == SCHLUESSEL
+    assert set(body) == SCHLUESSEL_TRIP  # #3718: Trip mit grundauswahl
     assert body["stored"] is False
     assert [r["metric_id"] for r in body["rows"]] == GRUNDAUSWAHL
     assert [c["stelle"] for c in body["columns"]]

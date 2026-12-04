@@ -11,8 +11,9 @@
 
 import type { Ampel, MetricPreset } from '../../../types.ts';
 import { eintragAusAbo, eintragAusVorlage, loeseAmpelnAuf, type Aufgeloest, type AufloesungClient } from './ampelAufloesung.ts';
-import { aktiveMetriken, eigenschaftenAusKatalog, vorlagenAusTemplates } from './ampelModell.ts';
-import type { Kontext, MetrikEigenschaften, VorlagenAmpeln } from './ampelModell.ts';
+import { aktiveMetriken, eigenschaftenAusKatalog, grundauswahlNoetig, vorlagenAusTemplates } from './ampelModell.ts';
+import type { Grundauswahl, Kontext, MetrikEigenschaften, VorlagenAmpeln } from './ampelModell.ts';
+import { tabellenPfad } from './wasStehtWoSpeicherung.ts';
 import type { MessageKey } from '../../../i18n/index.ts';
 import type { AboSicht } from './wetterZustand.ts';
 
@@ -132,4 +133,18 @@ export async function ladeWetterDaten(client: LeseClient, kind: Kontext, abo: Ab
 		eigene: eigene.map((p, i) => eigeneVorlageAus(p, ampeln[i].ampel)),
 		aufgeloest
 	};
+}
+
+/** #3718 (A2): Grundauswahl des Laders fuer ein Abo ohne eigene Anzeige-Einstellung (Feld `grundauswahl` der
+ *  Antwort `GET /api/briefings/{id}/placements`). Braucht der Kontext sie nicht (eigene Liste, `{}`, Vergleich,
+ *  Anlege-Kette), fragt er nichts an: `undefined`. Fehlt das Feld: `null`; scheitert der Abruf, wirft er. */
+export async function ladeGrundauswahl(
+	client: LeseClient,
+	kind: Kontext,
+	abo: AboSicht | null | undefined,
+	alsVorlage = false
+): Promise<Grundauswahl | null | undefined> {
+	if (!abo || !grundauswahlNoetig(kind, abo.display_config, { alsVorlage })) return undefined;
+	const antwort = await client.get<{ grundauswahl?: Grundauswahl | null } | null>(tabellenPfad(kind, String(abo.id ?? '')));
+	return antwort?.grundauswahl ?? null;
 }

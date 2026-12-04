@@ -4,7 +4,7 @@
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { AUFLOESUNG, KONTEXTE, aufgeloestVon, baue, echterPost, funktion, json, modul, oeffne, pythonAufloesung, refVorlagen, referenzLaden, sollAmpel, type Json } from './laden2988.ts';
+import { AUFLOESUNG, KONTEXTE, aufgeloestVon, baue, echterPost, funktion, grundauswahlVon, json, modul, oeffne, pythonAufloesung, refVorlagen, referenzLaden, sollAmpel, type Json } from './laden2988.ts';
 import { live, liveVergleichsKatalog } from './wetterTabDaten.ts';
 import { toCompareSelectionEntries } from '../../weather-metrics-tab/compareMetricSelection.ts';
 import type { Kontext } from '../ampelModell.ts';
@@ -48,7 +48,8 @@ async function lade(context: Kontext, abo: Json, c = client()): Promise<Json> {
 }
 async function standAus(context: Kontext, abo: Json, d: Json): Promise<Json> {
 	const f = await funktion('wetterZustand.ts', 'standAusAbo');
-	return f(context, abo, d.aufgeloest, await altSchluessel(context), { eig: d.eig });
+	// #3718: ohne eigene Anzeige-Einstellung gibt der Reiter die Grundauswahl des Laders mit (wie im Reiter selbst).
+	return f(context, abo, d.aufgeloest, await altSchluessel(context), { eig: d.eig, grundauswahl: grundauswahlVon(context, abo) });
 }
 const preset = (id: string, rest: Json): Json => ({ id, name: `V ${id}`, is_default: false, created_at: '2026-01-01T00:00:00Z', metrics: [], ...rest });
 const ABO = { id: 'x', name: 'X', display_config: { ampel: { template: 'wandern', metrics: { gust: { alarm_ab: 'red' } } } } };

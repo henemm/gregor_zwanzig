@@ -29,8 +29,8 @@
 	import AnpassenKarte from './AnpassenKarte.svelte';
 	import WasStehtWoKarte from './WasStehtWoKarte.svelte';
 	import { alarmZaehler, altSchluesselAusKatalog, ausgebbarTeilen, briefingAngebot, gewitterFehler, grenzenFehler, zeilenGruppen } from '../../shared/wetter-tab/ampelModell.ts';
-	import type { AlarmAb, AltSchluessel, Farbe, Kontext } from '../../shared/wetter-tab/ampelModell.ts';
-	import { eigeneVorlageAus, ladeWetterDaten, ortAnzahlVon, vorlageHerkunft, type WetterDaten } from '../../shared/wetter-tab/wetterTabLaden.ts';
+	import type { AlarmAb, AltSchluessel, Farbe, Grundauswahl, Kontext } from '../../shared/wetter-tab/ampelModell.ts';
+	import { eigeneVorlageAus, ladeGrundauswahl, ladeWetterDaten, ortAnzahlVon, vorlageHerkunft, type WetterDaten } from '../../shared/wetter-tab/wetterTabLaden.ts';
 	import { eintragAusAbo, loeseAmpelnAuf, type Aufgeloest } from '../../shared/wetter-tab/ampelAufloesung.ts';
 	import { SPEICHERER, anlegeSpeicherer, type SpeicherOptionen } from '../../shared/wetter-tab/wetterTabSpeicherung.ts';
 	import * as Z from '../../shared/wetter-tab/wetterZustand.ts';
@@ -123,7 +123,12 @@
 		const eintrag = () => JSON.stringify(eintragAusAbo(abo()));
 		try {
 			let gefragt = eintrag();
-			const [d, katalog] = await Promise.all([ladeWetterDaten(api, context, abo()), VERGLEICHS_KATALOG[context]()]);
+			// #3718: ohne eigene Anzeige-Einstellung gilt die Grundauswahl des Laders (wie Karte und Mail).
+			const [d, katalog, grundauswahl] = await Promise.all([
+				ladeWetterDaten(api, context, abo()),
+				VERGLEICHS_KATALOG[context](),
+				stand ? undefined : ladeGrundauswahl(api, context, abo(), createMode)
+			]);
 			// Aendert sich das Abo waehrend des Ladens (noch laufendes Speichern), gilt die Antwort nicht mehr.
 			while (gefragt !== eintrag()) {
 				gefragt = eintrag();
@@ -134,7 +139,7 @@
 			katalogIds = new Set(katalog.flatMap((e) => (e.metric_id ? [e.metric_id] : [])));
 			daten = d;
 			if (!stand) {
-				stand = Z.standAusAbo(context, abo(), d.aufgeloest, altSchluessel, { eig: d.eig, alsVorlage: createMode });
+				stand = Z.standAusAbo(context, abo(), d.aufgeloest, altSchluessel, { eig: d.eig, alsVorlage: createMode, grundauswahl });
 				gemeldet = signatur(stand);
 				frischerStart = createMode && !(abo().display_config as { ampel?: unknown } | undefined)?.ampel;
 				if (createMode) melden();
@@ -171,11 +176,30 @@
 	});
 	function neuGeladen(frisch: Z.AboSicht, aufgeloest: Aufgeloest): void {
 		if (!daten) return;
-		stand = Z.standAusAbo(context, frisch, aufgeloest, altSchluessel, { eig: daten.eig });
-		gemeldet = signatur(stand);
-		offen = null;
-		entwurf = null;
-		fehler = [];
+		const eig = daten.eig;
+		const setzen = (grundauswahl: Grundauswahl | null | undefined) => {
+			stand = Z.standAusAbo(context, frisch, aufgeloest, altSchluessel, { eig, grundauswahl });
+			gemeldet = signatur(stand);
+			offen = null;
+			entwurf = null;
+			fehler = [];
+		};
+		try {
+			setzen(undefined);
+		} catch (e) {
+			// #3718 AC-7: ohne eigene Anzeige-Einstellung erst die Grundauswahl des Laders holen; scheitert das, Fehler.
+			if (!(e instanceof Z.GrundauswahlFehlt)) throw e;
+			phase = 'laedt';
+			ladeGrundauswahl(api, context, frisch)
+				.then((g) => {
+					setzen(g);
+					phase = 'bereit';
+				})
+				.catch(() => {
+					stand = null; // „Erneut laden“ hydriert dann neu
+					phase = 'fehler';
+				});
+		}
 	}
 
 	// ── Grenzen ändern (AC-16, AC-17, AC-18) ──────────────────────────────────

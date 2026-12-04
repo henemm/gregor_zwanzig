@@ -7,7 +7,8 @@
 	// Issue #2682: echte Briefing-/Alert-Kanäle (EINE Regel mit der Kanäle-Kennzahl der Übersicht).
 	import { tripAlarmAbText, tripAlertKanaele, tripBriefingKanaele, tripWetterAlarmAktiv } from '../shared/hub-uebersicht/hubUebersichtModell.ts';
 	// Issue #2794 U4: Alarm-Zeile = „Alarm ab"-Zähler des Reiters Wetter (aufgelöste Ampel).
-	import { eigenschaftenAusKatalog } from '../shared/wetter-tab/ampelModell.ts';
+	import { eigenschaftenAusKatalog, type Grundauswahl } from '../shared/wetter-tab/ampelModell.ts';
+	import { ladeGrundauswahl } from '../shared/wetter-tab/wetterTabLaden.ts';
 	import { erstelleTripAufloesung, type TripAufloesung } from '../shared/hub-uebersicht/tripAufloesung.ts';
 	import { fetchStageRisk, type StageRisk } from '$lib/utils/stageRisk';
 	// Feature #1435 Etappe E3a: Block Wetter. `metricsCatalog` kommt
@@ -63,7 +64,17 @@
 	const eig = $derived(metricsCatalog ? eigenschaftenAusKatalog(metricsCatalog as unknown as Record<string, Record<string, unknown>[]>) : null);
 	// AC-15 + #2794 U4: Alarm-Zeile aktiv, wenn der Trip eine Wetter-Alarm-Quelle hat (inkl. Ampel wie der Server).
 	const wetterAlarmAktiv = $derived(tripWetterAlarmAktiv(trip, aufloesung.aufgeloest, eig));
-	const alarmAbText = $derived((void $locale, tripAlarmAbText(trip, aufloesung.aufgeloest, eig)));
+	// #3718: ohne eigene Anzeige-Einstellung zählt der Reiter auf der Grundauswahl des Laders (wie Mail); sie
+	// kommt vom Server (placements-Antwort). Ausstehend oder gescheitert ⇒ „—“, nie der Register-Standard.
+	let grundauswahl = $state<Grundauswahl | null | undefined>(undefined);
+	$effect(() => {
+		const id = trip?.id;
+		grundauswahl = undefined;
+		ladeGrundauswahl(api, 'route', trip as never)
+			.then((g) => id === trip?.id && (grundauswahl = g))
+			.catch(() => id === trip?.id && (grundauswahl = null));
+	});
+	const alarmAbText = $derived((void $locale, tripAlarmAbText(trip, aufloesung.aufgeloest, eig, grundauswahl)));
 
 	// i18n F9: die Namensliste kommt sprachabhaengig aus F5 — `$locale` haelt sie reaktiv.
 	const metricsState = $derived.by(() =>

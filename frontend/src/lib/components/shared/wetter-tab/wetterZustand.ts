@@ -18,6 +18,7 @@ import {
 	ausgebbarTeilen,
 	AUSWAHL_ABLEITUNG,
 	auswahlLesen,
+	grundauswahlNoetig,
 	ohneZeile,
 	vergleichsKatalogIds,
 	zuruecksetzen,
@@ -87,6 +88,15 @@ function nurAusgebbar(context: Kontext, auswahl: string[], alt: AltSchluessel): 
 	return ids.size ? ausgebbarTeilen(context, auswahl, ids).zeilen : auswahl;
 }
 
+/** #3718 AC-7: Der Trip hat keine eigene Anzeige-Einstellung und die Server-Grundauswahl (Lader) fehlt
+ *  oder ist gescheitert — kein stiller Register-Standard, der Aufrufer zeigt Fehler/Ladezustand. */
+export class GrundauswahlFehlt extends Error {
+	constructor() {
+		super('Grundauswahl des Trips nicht geladen (#3718)');
+		this.name = 'GrundauswahlFehlt';
+	}
+}
+
 /** Erst-Hydration aus dem gespeicherten Abo. Ohne eigene Auswahl gilt der Mail-Standard
  *  (#3047 E1, `quellen.eig` fuer den Trip-Register-Standard); `quellen.alsVorlage`: die Vorlage
  *  (Anlege-Kette). Ampel und Vorlagen-ID kommen fertig vom Server (#2988, `aufgeloest`). */
@@ -97,7 +107,9 @@ export function standAusAbo(
 	alt: AltSchluessel = {},
 	quellen: AuswahlQuellen = {}
 ): WetterStand {
-	const dc = (abo?.display_config ?? {}) as Record<string, unknown>;
+	// #3718: „Schluessel fehlt“ bleibt von `{}`/`null` unterscheidbar (Lader-Regel); `null` und „kein Abo“ lesen wie `{}`.
+	const dc = (abo ? (abo.display_config === null ? {} : abo.display_config) : {}) as Record<string, unknown> | undefined;
+	if (grundauswahlNoetig(context, dc, quellen) && !quellen.grundauswahl) throw new GrundauswahlFehlt();
 	const vorlageId = aufgeloest.vorlage_id;
 	const ampel: Ampel = { ...klon(aufgeloest.ampel), template: vorlageId };
 	const auswahl = auswahlLesen(context, dc as Parameters<typeof auswahlLesen>[1], ampel, alt, quellen);

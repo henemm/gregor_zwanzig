@@ -88,9 +88,12 @@ def build_placements_view(kind: str, entity_id: str, user_id: str) -> dict:
         raise AboNichtGefunden(entity_id)
     lang = resolve_user_lang(user_id)
     if kind == "route":
-        abo, muster_fn = _trip_abo(entity_id, user_id, lang)
-    else:
-        abo, muster_fn = _orte_abo(entity_id, user_id, lang)
+        trip = _trip_laden(entity_id, user_id)
+        abo, muster_fn = _trip_abo_aus(trip, lang)
+        # #3718: nur der Trip kennt "keine Anzeige-Einstellung" (Lader-Grundauswahl).
+        return {**_ansicht(kind, abo, muster_fn, lang),
+                "grundauswahl": _trip_grundauswahl(trip, _trip_roh(entity_id, user_id))}
+    abo, muster_fn = _orte_abo(entity_id, user_id, lang)
     return _ansicht(kind, abo, muster_fn, lang)
 
 
@@ -114,13 +117,16 @@ def build_placements_preview(kind: str, draft, user_id: str) -> dict:
     lang = resolve_user_lang(user_id)
     draft = _mit_platzhalter_kennung(draft)
     try:
+        extra = {}
         if kind == "route":
-            abo, muster_fn = _trip_abo_aus(_entwurf_trip(draft), lang)
+            trip = _entwurf_trip(draft)
+            abo, muster_fn = _trip_abo_aus(trip, lang)
+            extra = {"grundauswahl": _trip_grundauswahl(trip, draft)}  # #3718, wie GET
         else:
             abo, muster_fn = _orte_abo_aus(_entwurf_preset(draft), user_id, lang)
     except (LookupError, TypeError, ValueError, AttributeError) as e:
         raise EntwurfUnlesbar(str(e)) from e
-    return {**_ansicht(kind, abo, muster_fn, lang), "stored": False}
+    return {**_ansicht(kind, abo, muster_fn, lang), **extra, "stored": False}
 
 
 #: Kennung eines Entwurfs ohne ``id`` (die vergibt erst die Anlage). Nur
@@ -431,12 +437,46 @@ def _legende(zeilen: list[dict], surface: str, vm, lang: str) -> dict:
 # ---------------------------------------------------------------------------
 
 def _trip_abo(entity_id: str, user_id: str, lang: str):
+    return _trip_abo_aus(_trip_laden(entity_id, user_id), lang)
+
+
+def _trip_laden(entity_id: str, user_id: str):
     from app.loader import get_data_root, load_trip
 
     trip = load_trip(entity_id, data_dir=get_data_root(), user_id=user_id)
     if trip is None:
         raise AboNichtGefunden(entity_id)
-    return _trip_abo_aus(trip, lang)
+    return trip
+
+
+def _trip_roh(entity_id: str, user_id: str) -> dict:
+    """Gespeichertes Trip-JSON wie auf der Platte (fuer die Form von ``display_config``)."""
+    import json
+
+    from app.loader import get_data_root, user_dir
+
+    pfad = user_dir(get_data_root(), user_id) / "briefings" / f"{entity_id}.json"
+    return json.loads(pfad.read_text(encoding="utf-8"))
+
+
+def _trip_grundauswahl(trip, roh: dict) -> dict:
+    """#3718 (A2): die Grundauswahl, die der unveraenderte Lader fuer diesen
+    Trip waehlt (gewaehlte Metriken in Lader-Folge), und woher sie kommt:
+    ``display_config`` (eigene Anzeige-Einstellung, auch ``{}``/``null``),
+    sonst ``weather_config`` (Migration) bzw. ``profil`` (Vorlage, #111).
+    Die Fallunterscheidung ist die des Laders (``_nur_placements``) auf dem
+    gespeicherten bzw. Entwurfs-JSON ``roh``."""
+    from app.loader import _nur_placements
+
+    roh = roh.get("trip", roh)
+    if "display_config" in roh and not _nur_placements(roh.get("display_config")):
+        quelle = "display_config"
+    elif trip.weather_config is not None:
+        quelle = "weather_config"
+    else:
+        quelle = "profil"
+    return {"quelle": quelle,
+            "metrics": [m.metric_id for m in trip.display_config.metrics if m.enabled]}
 
 
 def _trip_abo_aus(trip, lang: str):
