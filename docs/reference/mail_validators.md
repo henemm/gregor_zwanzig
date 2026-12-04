@@ -412,7 +412,7 @@ Lückenschluss Runde 7 (#3047 B-L5, Paket p4b), alle nur mit `--konfig`:
   (`ampel.template` > `preset_name` > Profil > „allgemein", Abo-Grenzen je
   Metrik überschreiben; gelesen wird nur die statische Vorlagentabelle). Trip:
   je Stunde für die Ampel-Spalten `_AMPEL_SPALTEN` (seit #2799 S7a2: Temperatur,
-  Wind, Böen, Regen, Regen-W., Sicht, Bewölkung, tiefe Wolken, Taupunkt, seit #2799 S7a3a Schneehöhe; Sicht
+  Wind, Böen, Regen, Regen-W., Sicht, Bewölkung, tiefe Wolken, Taupunkt, seit #2799 S7a3a Schneehöhe, seit #3260 S3c gefühlte Temperatur, UV, Neuschnee; Sicht
   Zelle in km gegen Grenzen in m, `_ANZEIGE_FAKTOR`; Sonnenstunden-Stundenspalte
   bewusst nicht, nur Tageswert). Die Liste ist von Hand gepflegt und per pytest-
   Ratsche an `faerbt_an("stundentabelle", …)` gebunden
@@ -426,7 +426,7 @@ Lückenschluss Runde 7 (#3047 B-L5, Paket p4b), alle nur mit `--konfig`:
   fest, die Ampel folgt den Grenzen des Abos (#3237). Ampelpunkt ohne Zahl und
   ohne Rohwert = Befund „kein Vergleichswert“, nie stilles Bestehen. Erste
   Abweichung je Tabelle und Spalte. Orte: Tönung der Zahl-Zellen der Vergleichstabelle
-  (Temperatur, Wind, Böen, Niederschlag, Regen-W., UV; Sicht ungeprüft). Eine
+  (Temperatur, gefühlte Temperatur, Wind, Böen, Niederschlag, Regen-W., UV, Neuschnee; Sicht ungeprüft; seit #3260 S3c). Eine
   gerundete Zahl darf eine halbe letzte Stelle abweichen.
 - **Orte, Ampelpunkt (Einfach, seit #3260 S1d2):** jeder Punkt in Vergleichstabelle
   (Übersicht, erste Abweichung je Zeile) und Stundenverlauf (HTML, je Ort und Spalte)
