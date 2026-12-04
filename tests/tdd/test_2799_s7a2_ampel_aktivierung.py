@@ -736,6 +736,8 @@ SOLL_AUSNAHMEN_S7A2 = {
     "pille": frozenset(),
     "sms": frozenset(),
     "telegram_stunde": frozenset({"sunshine"}),
+    # #2799 S7b2e: Stelle Mehrtages-Ausblick, ohne Ausnahmemetrik.
+    "ausblick": frozenset(),
 }
 
 

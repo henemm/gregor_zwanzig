@@ -62,6 +62,8 @@ SOLL_AUSNAHMEN = {
     "pille": frozenset(),
     "sms": frozenset(),
     "telegram_stunde": frozenset({"sunshine"}),
+    # #2799 S7b2e: Mehrtages-Ausblick (Nullgrad-/Schneefallgrenze je Etappe), ohne Ausnahme.
+    "ausblick": frozenset(),
 }
 
 #: In der Trip-Stundentabelle (Roh-Modus) getoente Metriken (Nachtrag S7a1;
@@ -571,7 +573,8 @@ def test_naht_telegram_paritaet_taupunkt_als_ampelmetrik(monkeypatch):
 # (c) Ratsche AC-18 -- rot bis S7a1 (``faerbt_an`` fehlt)
 # ---------------------------------------------------------------------------
 
-STELLEN = ("stundentabelle", "orte_uebersicht", "pille", "sms", "telegram_stunde")
+STELLEN = ("stundentabelle", "orte_uebersicht", "pille", "sms", "telegram_stunde",
+           "ausblick")  # #2799 S7b2e
 
 
 def _alle_metrik_ids() -> list[str]:
