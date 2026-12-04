@@ -926,7 +926,7 @@ Gate. Der `email_spec_validator.py` ist für Trip-Briefing-Mails **nicht** zust�
 `bezug_etappen` aus `trip_soll` (`_soll_aus_konfiguration.py`) liegen, also den Etappen-Maximalhöhen
 entsprechen (nicht zirkulär). Pillen-Regex akzeptiert `+`, ASCII `-` und U+2212. Ohne Bezugsquelle
 darf eine relative Spalte nicht gefärbt sein; steht „keine Höhe bekannt" in der Mail, bleiben die
-Spalten ungefärbt und das ist ok. Prüffunktion: `pruefe_bezug_pille` in `briefing_mail_validator.py`.
+Spalten ungefärbt und das ist ok. Prüffunktion: `pruefe_bezug_pille` in `briefing_mail_validator.py`. Die Pillen-Vorlagen (`geteilt.bezug.*`) holt der Validator mit unveränderten `{rel}`/`{abs}`-Platzhaltern (seit 2026-12-04, #3786), sonst protokolliert der Katalog bei jedem Lauf eine Fehlplatzhalter-Warnung.
 
 ## 3. `renderer_mail_gate.py` — Commit-Gate für Mail-Renderer (seit #811)
 
