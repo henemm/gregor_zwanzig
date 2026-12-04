@@ -8,7 +8,7 @@ Spec: docs/specs/modules/issue_912_pill_textformat.md
 Referenz-Fixture: tests/tdd/test_issue_664_metrics_summary.py::_build_segments
 """
 from __future__ import annotations
-from app.ampel import resolve_ampel
+from app.ampel import ampel_mit_bezug, resolve_ampel
 
 import sys
 from datetime import datetime, timezone
@@ -489,7 +489,9 @@ class TestAC9FreezingLevel:
             _dp(8, freezing_level_m=2550),
         ]
         segs = [_make_segment(dps, start_h_utc=6, end_h_utc=9)]
-        return build_metrics_summary_pills(segs, ["freezing_level"], {}, tz=TZ, ampel=resolve_ampel(None))
+        # #2799 S7b2f1: Hoehenbezug = hoechste Stelle des Segments (1200 m).
+        ampel = ampel_mit_bezug(resolve_ampel(None), 1200)
+        return build_metrics_summary_pills(segs, ["freezing_level"], {}, tz=TZ, ampel=ampel)
 
     def test_freezing_level_no_old_label(self):
         """SOLL: '0°-Grenze' erscheint nicht mehr."""

@@ -16,6 +16,7 @@ GREEN-Zustand (nach β4-Implementation):
 """
 from __future__ import annotations
 from tests.helpers.ampel_allgemein import AMPEL_ALLGEMEIN
+from app.ampel import ampel_mit_bezug
 
 from pathlib import Path
 
@@ -84,7 +85,8 @@ def _stubaier_token_line() -> TokenLine:
     return build_token_line(
         forecast, config,
         report_type="evening",
-        stage_name="Stubaier", ampel=AMPEL_ALLGEMEIN,
+        # #2799 S7b2f1: Hoehenbezug = Gipfel (3200 m).
+        stage_name="Stubaier", ampel=ampel_mit_bezug(AMPEL_ALLGEMEIN, 3200),
     )
 
 

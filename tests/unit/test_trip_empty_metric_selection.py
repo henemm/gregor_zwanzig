@@ -313,11 +313,12 @@ class TestCreateFlowPayloadRendersExactlySevenDefaults:
     Katalogliste als dc.metrics, nicht mit den kuenstlichen Fall-A/Fall-B-
     Kurzformen."""
 
-    def _format(self, report_type, dc):
+    def _format(self, report_type, dc, stage_stats=None):
         from output.renderers.trip_report import TripReportFormatter
         return TripReportFormatter().format_email(
             segments=_build_segments(), trip_name="GR20 Test",
             report_type=report_type, display_config=dc, tz=TZ,
+            stage_stats=stage_stats,
         )
 
     # Issue #1552 Nachbesserung (Adversary-Befund Fix-Loop 1): die Mail hat
@@ -343,7 +344,9 @@ class TestCreateFlowPayloadRendersExactlySevenDefaults:
     )
 
     def test_ac1_seven_enabled_shows_exactly_the_seven_target_metrics(self):
-        report = self._format("morning", _create_flow_dc(seven_enabled=True))
+        # #2799 S7b2f1: Hoehenbezug = hoechste Stelle der Segmente (1200 m).
+        report = self._format("morning", _create_flow_dc(seven_enabled=True),
+                              stage_stats={"max_elevation_m": 1200})
         plain = report.email_plain
         assert "Metriken-Überblick" in plain, (
             "AC-1: der aus buildCreateTripPayload()-aehnlichem Payload "

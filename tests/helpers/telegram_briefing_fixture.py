@@ -19,7 +19,8 @@ from app.models import (
     Provider, SegmentWeatherData, SegmentWeatherSummary, ThunderLevel, TripSegment,
     UnifiedWeatherDisplayConfig,
 )
-from output.renderers.narrow import render_telegram_bubbles
+from app.ampel import ampel_mit_bezug, resolve_ampel
+from output.renderers.narrow import render_telegram_bubbles_mit_ampel
 from services.day_comparison import (
     ComparisonDirection, DayComparison, DayComparisonEntry, MetricDelta,
 )
@@ -34,6 +35,8 @@ METRIC_IDS = ["temperature", "wind", "gust", "precipitation", "thunder",
               "visibility", "freezing_level"]
 REGION = "Haute-Corse"
 TRIP_NAME = "GR20 Nord"
+#: Hoechste Stelle der Fixture-Etappen (``end_point.elevation_m``).
+HOECHSTE_STELLE_M = 1800.0
 
 
 def _dp(ts: datetime, thunder: ThunderLevel) -> ForecastDataPoint:
@@ -139,8 +142,11 @@ def build_bubbles(*, trip_name: str = TRIP_NAME, error_segment: bool = False,
     tables.append(_rows(range(12, 17)))
     kwargs = {"multi_day_trend": _trend(date(2026, 10, 30)),
               "day_comparison": _day_comparison(), **overrides}
-    return render_telegram_bubbles(
-        segments=segments, seg_tables=tables, dc=_display_config(),
+    dc = _display_config()
+    # #2799 S7b2f1: Hoehenbezug = hoechste Stelle der Etappen (1800 m).
+    return render_telegram_bubbles_mit_ampel(
+        segments=segments, seg_tables=tables, dc=dc,
+        ampel=ampel_mit_bezug(resolve_ampel(dc), HOECHSTE_STELLE_M),
         report_type="morning", tz=TZ, trip_name=trip_name, **kwargs,
     )
 

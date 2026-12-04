@@ -289,10 +289,15 @@ def _day_window_rows(
     )]
 
 
-def _tg_bezug_teil(metric_id: str, punkte: list, *, ampel: dict, lang: Lang) -> Optional[str]:
+def _tg_bezug_teil(metric_id: str, punkte: list, *, ampel: dict, lang: Lang,
+                   rueckfall: Optional[float] = None) -> Optional[str]:
     """Issue #2799 S7b2c: schaerfster Tagesfenster-Wert relativ zur hoechsten
-    Stelle (gleiche Quelle und Wahl wie die Mail-Pille); ohne Bezug Hinweis."""
+    Stelle (gleiche Quelle und Wahl wie die Mail-Pille); ohne Bezug Hinweis.
+    S7b2f1: ohne Stundenwerte zaehlt ``rueckfall`` (Tageswert) als einziger
+    Wert, wie bei den Orten (S7b2d1 AC-9)."""
     werte = [w for w, _ in messwerte(metric_id, punkte)]
+    if not werte and rueckfall is not None:
+        werte = [rueckfall]
     if not werte:
         return None
     if "bezug_m" not in ampel:
@@ -395,12 +400,17 @@ def _tg_day_footer(
     if ("freezing_level" in enabled and rep_freeze is not None
             and not faerbt_an("telegram_stunde", "freezing_level")):
         parts.append(t("telegram.fuss.nullgradgrenze", lang, hoehe=rep_freeze))
+    # S7b2f1: Tageswerte je Metrik als Rueckfall ohne Stundenwerte (nur
+    # Nullgradgrenze hat ein Tagesaggregat; Schneefallgrenze faellt nicht zurueck).
+    tageswerte = {"freezing_level": rep_freeze}
     for mid in AMPEL_RELATIV:
         if mid in enabled and faerbt_an("telegram_stunde", mid):
             punkte = build_day_window_points(
                 segments, night_weather, tz,
                 start_hour=day_window_start_hour, end_hour=day_window_end_hour)
-            teil = _tg_bezug_teil(mid, punkte, ampel=ampel, lang=lang)
+            teil = _tg_bezug_teil(
+                mid, punkte, ampel=ampel, lang=lang,
+                rueckfall=tageswerte.get(mid))
             if teil is not None:
                 parts.append(t(f"telegram.fuss.{mid}_bezug", lang, bezug=teil))
 
