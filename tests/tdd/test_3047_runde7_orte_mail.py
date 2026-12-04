@@ -23,7 +23,7 @@ from tests.helpers.einstellung_gleich_mail_orte import _tabellen, preset_dict, s
 
 #: von Hand: Hinweistext "nicht abrufbar" (Katalog mail.hinweis.warnungen_nicht_abrufbar.text)
 HINWEIS = {
-    "de": "Amtliche Warnungen aktuell nicht abrufbar — bitte selbst pruefen.",
+    "de": "Amtliche Warnungen aktuell nicht abrufbar — bitte selbst prüfen.",
     "en": "Official warnings are currently unavailable — please check yourself.",
 }
 #: von Hand: HTML-Kasten-Titel desselben Hinweises

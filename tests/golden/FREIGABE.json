@@ -298,17 +298,18 @@
    "beleg": "#1996"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.de.html": {
-   "sha256": "8e938dce061ec3763368195ec41e859385d21c52a53f5b61cfdc5226d30d1e75",
+   "sha256": "a2b6ab1f07537c7db7aa4f31eb546498ecc471448d5da3bc1957050de719d448",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3645"
+   "datum": "2026-12-04",
+   "beleg": "#3592",
+   "notiz": "PO-Freigabe 2026-12-04: pruefen→prüfen, ausgefuehrt→ausgeführt"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.de.txt": {
-   "sha256": "7d63231629ad0fc5c88098e67784af99588bc00224b6b626a5f140fe90f58df8",
+   "sha256": "1caaa53e95ae0752b5f6d6364c8b28f34c15487ff41548c0b5213977b697c6c8",
    "art": "fachlich",
-   "datum": "2026-12-03",
-   "beleg": "#3710",
-   "notiz": "PO-Ja 2026-12-03 („go“): Orte-Telegram als Kopf + eine Nachricht je Ort, Symbol je Wertzeile (ADR-0134); Mail/SMS byte-gleich"
+   "datum": "2026-12-04",
+   "beleg": "#3592",
+   "notiz": "PO-Freigabe 2026-12-04: pruefen→prüfen, ausgefuehrt→ausgeführt"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.en.html": {
    "sha256": "0068ffc5dccb6e6bf70921cd060105e6be315fc6b346a6adcac05d3f190904b4",
@@ -1257,10 +1258,11 @@
    "beleg": "#1996"
   },
   "inbound/reader.de.txt": {
-   "sha256": "f4ab69cfdbc7fcd9a57a3c67571d4df8ca1426bc9e6f798817f15385cb085638",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "61f815ff999b1efe80103a28a2c4c49557d7cbbd11de0fd6a2156257a22e2ff5",
+   "art": "fachlich",
+   "datum": "2026-12-04",
+   "beleg": "#3592",
+   "notiz": "PO-Freigabe 2026-12-04: pruefen→prüfen, ausgefuehrt→ausgeführt"
   },
   "inbound/reader.en.txt": {
    "sha256": "85c539e69564a679c0806780407fef87b5f9282554472c148845fbb242f047d6",
@@ -2004,16 +2006,18 @@
    "beleg": "#1996"
   },
   "vergleichs_mail/ortsvergleich_3orte.de.html": {
-   "sha256": "7ffaa0eec30b186e994e67d0eed5ccf93f373cadf8d6fe5cdfde25de8fc082bd",
+   "sha256": "1d163dead44cb40c3bf9cf520afcd54cdb20d0c46750047f61978f02a03d3c27",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3645"
+   "datum": "2026-12-04",
+   "beleg": "#3592",
+   "notiz": "PO-Freigabe 2026-12-04: pruefen→prüfen, ausgefuehrt→ausgeführt"
   },
   "vergleichs_mail/ortsvergleich_3orte.de.txt": {
-   "sha256": "43c295da302c80239408f394b05baddf073124fe9c1d8358244d7556232c9146",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "61d3a31d3e319b16f7ed4b6fd2c74022710ec4f94136df45e6e4bc647b8234d4",
+   "art": "fachlich",
+   "datum": "2026-12-04",
+   "beleg": "#3592",
+   "notiz": "PO-Freigabe 2026-12-04: pruefen→prüfen, ausgefuehrt→ausgeführt"
   },
   "vergleichs_mail/ortsvergleich_3orte.en.html": {
    "sha256": "4df828d4f7c47eee864844584de1b067c87ee07fc029678b482794fe48b909b1",
@@ -2042,11 +2046,11 @@
    "notiz": "Neue Byte-Golden des heutigen Orte-Kompakt-Stands (S7b1c, #2799), kein Verhalten geaendert; Checkliste: Einheiten, Hoehen, Tokens ok, keine Platzhalter"
   },
   "vergleichs_mail/telegram_sms.de.txt": {
-   "sha256": "fd2fb7021913535ef422fa326bfeda998fad542f2f91bb6174518c5379b30c98",
+   "sha256": "429b222acdc5e1cfbed4898b60c32dc8a3d48d183312bad663d43809b1c5f57a",
    "art": "fachlich",
-   "datum": "2026-12-03",
-   "beleg": "#3710",
-   "notiz": "PO-Ja 2026-12-03 („go“): Orte-Telegram als Kopf + eine Nachricht je Ort, Symbol je Wertzeile (ADR-0134); Mail/SMS byte-gleich"
+   "datum": "2026-12-04",
+   "beleg": "#3592",
+   "notiz": "PO-Freigabe 2026-12-04: pruefen→prüfen, ausgefuehrt→ausgeführt"
   },
   "vergleichs_mail/telegram_sms.en.txt": {
    "sha256": "ae2307c20610f48995c9358e3a7600a2b7d335fd022ace121711944284c3d426",
