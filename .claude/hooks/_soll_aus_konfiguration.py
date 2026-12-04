@@ -1213,7 +1213,7 @@ def bezug_aus_zelle(text: str, lang: str) -> tuple[int, int] | None:
     Vorzeichen ``+``, ASCII ``-`` oder U+2212. Andere Zelle -> ``None``."""
     norm = unescape(text).strip().replace("−", "-")
     for key in ("ueber_ortshoehe", "unter_ortshoehe"):
-        vor, rest = t(f"geteilt.bezug.{key}", lang).split("{rel}")
+        vor, rest = t(f"geteilt.bezug.{key}", lang, rel="{rel}", abs="{abs}").split("{rel}")
         mitte, nach = rest.split("{abs}")
         treffer = re.fullmatch(re.escape(vor) + r"([+-]\d+)" + re.escape(mitte) + r"(\d+)"
                                + re.escape(nach), norm)
