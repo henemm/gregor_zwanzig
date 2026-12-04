@@ -264,11 +264,14 @@ def test_ac2_orte_mail_uebersicht_und_stunden_orange():
 def test_ac3_telegram_trip_marke_an_stunde_des_minimums(monkeypatch):
     """AC-3: Schneehoehe 60 cm (gruen), um 10 Uhr 25 cm (orange) -> die
     Telegram-Zeile ``SD`` markiert die untere Haelfte mit der Stunde des
-    Minimums (``SD 25@10-60``); die gruene obere Haelfte bleibt ohne Marke.
+    Minimums (``SD 25@10-60``, seit #3712 ``25 – 60 · 10 Uhr``); die gruene
+    obere Haelfte bleibt ohne Marke.
     RED heute: ``SD 25-60@08`` (Spitze, keine Ampel)."""
     aus = _trip(monkeypatch, "skitouren", snow_depth_cm=60, stunden={10: {"snow_depth_cm": 25}})
     zeile = _tg_zeile(aus["telegram"], "SD")
-    assert zeile == "SD 25@10-60", f"Telegram-Zeile Schneehöhe: {zeile!r} statt 'SD 25@10-60'"
+    # #3712 (Tech-Lead-Vorgabe): Spanne "25 – 60 · 10 Uhr" -- die Stunde steht genau
+    # einmal und ist die des massgeblichen (orangen) Minimums.
+    assert zeile == "SD 25-60@10", f"Telegram-Zeile Schneehöhe: {zeile!r} statt 'SD 25-60@10'"
 
 
 def test_ac3_telegram_trip_gleichbleibend_25_traegt_marke(monkeypatch):

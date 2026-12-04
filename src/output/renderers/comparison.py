@@ -30,7 +30,9 @@ from output.renderers.channel_layout import (
     render_for_channel, selection_gap_notice,
 )
 from output.renderers.fallback_notice import build_compare_fallback_lines, build_fallback_lines
-from output.renderers.telegram_blocks import aufklappbar, esc, pre_tabelle, stunde, wert_zeile
+from output.renderers.telegram_blocks import aufklappbar, esc, pre_tabelle, warn_zeile, wert_zeile
+# #3712: Ausblick-Zeilenbau liegt beim Trip-Renderer, Orte nutzen denselben Code.
+from output.renderers.narrow import _ausblick_tageszeilen
 from output.renderers.compare_metric_catalog import (
     COMPARE_METRIC_CATALOG, kuerzel_metric_id_for,
 )
@@ -977,9 +979,9 @@ def _telegram_warn_zeilen(loc_result, lang: Lang) -> tuple[list[str], list[str]]
     ordered = _sort_notices(build_official_alert_notices(None, [(a, []) for a in filtered], lang=lang))
     zeilen = []
     for n in ordered:
-        zeit = (f" · {esc(_format_validity(n.alert, tz=tz, lang=lang))}"
+        zeit = (_format_validity(n.alert, tz=tz, lang=lang)
                 if n.alert.valid_from and n.alert.valid_to else "")
-        zeilen.append(f"{_level_emoji(n.alert.level)} <b>{esc(_display_label(n.alert, lang=lang))}</b>{zeit}")
+        zeilen.append(warn_zeile(_level_emoji(n.alert.level), _display_label(n.alert, lang=lang), zeit))
     quellen = [" · ".join(dict.fromkeys(official_alert_source_label(a.source, lang=lang) for a in filtered))]
     quellen += [n.alert.url for n in ordered if _is_eaws(n.alert) and n.alert.url]
     quellen += official_alert_authority_notes([n.alert for n in ordered], lang=lang)
@@ -1003,27 +1005,6 @@ def _telegram_ausblick(loc_result, outlook: tuple, lang: Lang) -> list[str]:
     if not rows:
         return [kopf, esc(render_outlook_state_plain(OutlookState.UNAVAILABLE, lang=lang))]
     return [kopf, pre_tabelle(_ausblick_tageszeilen(rows, metrics, lang, ampel=ampel), lang=lang)]
-
-
-def _ausblick_tageszeilen(rows: list[dict], metrics, lang: Lang, *, ampel) -> list[str]:
-    """Ausblick-Zeilen je Tag aus ``narrow._outlook_lines`` (EIN Zellenbau mit
-    dem Trip), die Stunde ERST umgestellt (`` · 14 Uhr`` statt ``@14``) und DANN
-    auf die Telegram-Breite umbrochen -- sonst ragte die laengere Stundenform
-    ueber die Zeilenbreite hinaus (#3047 p9, #3710). Umbrochen wird nur
-    zwischen ganzen Zellen (feste Zeile ohne Auswahl: an Wortgrenzen, wie
-    ``narrow``); ein ``↳``-Vermerk bleibt unveraendert dahinter."""
-    from output.renderers.narrow import _TG_PROSE_WIDTH, _outlook_lines, _wrap, _wrap_cells
-
-    sep = " " if metrics is None else "  "
-    zeilen: list[str] = []
-    for stage in rows:
-        tag = _outlook_lines([stage], metrics, lang=lang, ampel=ampel)[1:]
-        vermerk = next((i for i, z in enumerate(tag) if z.lstrip().startswith("↳")), len(tag))
-        ganz = stunde(sep.join(tag[:vermerk]), lang)
-        zeilen += (_wrap(ganz, _TG_PROSE_WIDTH) if metrics is None
-                   else _wrap_cells([c for c in ganz.split(sep) if c], _TG_PROSE_WIDTH))
-        zeilen += [stunde(z, lang) for z in tag[vermerk:]]
-    return zeilen
 
 
 

@@ -369,8 +369,9 @@ def test_ac3_telegram_trendblock_nennt_die_zutat():
     Block vor der Pruefung wieder zusammengefuegt, s. ``_telegram_ausblick``)."""
     bericht = _mail([_ausblick_zeile([_dp(16, cape=400.0, cin=5.0)])])
     block = _telegram_ausblick(bericht)
-    assert "leicht@16 · CAPE" in block, (
-        f"Der Telegram-Ausblick muss 'leicht@16 · CAPE' zeigen: {block!r}")
+    # #3712 (ADR-0136): Stunde im Ausblick " · 16 Uhr" statt "@16".
+    assert "leicht · 16 Uhr · CAPE" in block, (
+        f"Der Telegram-Ausblick muss 'leicht · 16 Uhr · CAPE' zeigen: {block!r}")
 
 
 def test_ac4_zwei_tragende_zutaten_werden_beide_genannt():

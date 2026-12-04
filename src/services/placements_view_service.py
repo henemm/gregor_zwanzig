@@ -768,17 +768,25 @@ def _html_stundentabelle(html: str, ids: list[str]) -> dict:
 
 
 def _telegram_kurzuebersicht(bubbles: list[str], ids: list[str], lang: str) -> dict:
-    """Trip: Zeile der Kurzuebersicht je Metrik (``<Kuerzel> <Wert>``)."""
+    """Trip: Wertzeile je Metrik aus dem Block „Auf einen Blick" der ersten
+    Nachricht (#3712: ``[Ampelpunkt ]Symbol Label Wert``, Tags entfernt)."""
+    import re
+
     from app.metric_catalog import get_metric
     from i18n import t
+    from output.renderers.telegram_blocks import AMPEL_PUNKT, esc
 
-    kopf = t("telegram.kopf.zusammenfassung", lang)
-    blase = next((b for b in bubbles if b.split("\n", 1)[0] == kopf), "")
-    zeilen = [_html.unescape(z) for z in blase.split("\n")[1:]]
+    kopf = f"<b>{esc(t('telegram.kopf.blick', lang))}</b>"
+    erste = bubbles[0].split("\n") if bubbles else []
+    start = erste.index(kopf) + 1 if kopf in erste else len(erste)
+    zeilen = [_html.unescape(re.sub(r"<[^>]+>", "", z)) for z in erste[start:]
+              if z.strip() and not z.startswith("<blockquote")]
+    punkte = "".join(AMPEL_PUNKT.values()) + " "
     out = {}
     for mid in ids:
-        praefix = get_metric(mid).compact_label + " "
-        zeile = next((z for z in zeilen if z.startswith(praefix)), None)
+        metrik = get_metric(mid)
+        praefix = f"{metrik.symbol} {metrik.label(lang)} "
+        zeile = next((z for z in zeilen if z.lstrip(punkte).startswith(praefix)), None)
         if zeile is not None:
             out[mid] = (zeile, None)
     return out

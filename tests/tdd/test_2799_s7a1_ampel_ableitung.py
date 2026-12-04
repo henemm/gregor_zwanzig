@@ -562,7 +562,10 @@ def test_naht_telegram_paritaet_taupunkt_als_ampelmetrik(monkeypatch):
     """Paritaetsprobe: Telegram liest schon heute ueber ``hat_ampel``; nach
     Aufnahme traegt der Taupunkt (19 °C, orange) die Stunde wie W/G."""
     def dp_zeile(tg: str) -> str:
-        z = [l for l in tg.splitlines() if l.startswith("DP ")]
+        from tests.helpers.telegram_uebersicht import alte_sicht
+
+        # #3712: Block "Auf einen Blick" der ersten Nachricht in Kuerzelform.
+        z = [l for l in alte_sicht(tg).splitlines() if l.startswith("DP ")]
         assert z, f"Vorbedingung: Telegram-Zeile DP: {tg!r}"
         return z[0]
 

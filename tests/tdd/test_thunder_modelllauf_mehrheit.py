@@ -753,8 +753,11 @@ def test_ac10_alle_vier_kanaele_zeigen_die_angehobene_stufe():
     )
 
     # Telegram: Kurzuebersicht-Zeile "TH <stufe>".
-    elevated_telegram = "\n".join(elevated_report.telegram_bubbles)
-    baseline_telegram = "\n".join(baseline_report.telegram_bubbles)
+    # #3712: erste Nachricht ("Auf einen Blick") in Kuerzelform gelesen.
+    from tests.helpers.telegram_uebersicht import alte_folge
+
+    elevated_telegram = "\n".join(alte_folge(elevated_report.telegram_bubbles))
+    baseline_telegram = "\n".join(alte_folge(baseline_report.telegram_bubbles))
     assert "TH hoch" in elevated_telegram, (
         f"Telegram-Bubbles zeigen nach der Anhebung kein 'TH hoch'. "
         f"Bubbles: {elevated_report.telegram_bubbles!r}"

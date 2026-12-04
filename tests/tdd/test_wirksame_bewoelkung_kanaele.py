@@ -153,7 +153,12 @@ def test_trip_schleierwolken_in_allen_vier_kanaelen(monkeypatch, tmp_path):
     telegram = "\n".join(s["body"] for s in mit.sendungen("telegram"))
     tabelle = telegram.split("<pre>", 1)[1].split("</pre>", 1)[0]
     assert tabelle.count("⛅") == 9, f"AC-1: Einfach-Modus ⛅ je Stunde: {tabelle}"
-    assert "☁️" not in telegram and "🌥️" not in telegram, telegram
+    # #3712: "☁️" ist zugleich Katalog-Symbol der Wertzeile "☁️ Bewölkung …" der
+    # ersten Nachricht -- gesucht wird die Stufen-Ikone, also in Kuerzelform.
+    from tests.helpers.telegram_uebersicht import alte_folge
+
+    stufen = "\n".join(alte_folge([s["body"] for s in mit.sendungen("telegram")]))
+    assert "☁️" not in stufen and "🌥️" not in stufen, stufen
     # AC-8: keine Stunde erreicht auch nur die gelbe Grenze der Grundeinstellung.
     assert max(stunden) < _GELB_AB
 

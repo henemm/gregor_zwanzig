@@ -51,6 +51,14 @@ def wert_zeile(zelle: str, stufe: Optional[str] = None, *, lang: Lang = "de",
     return f"{punkt} {vor}<b>{esc(kern)}</b>{rest}"
 
 
+def warn_zeile(punkt: str, ereignis: str, *zusaetze: str) -> str:
+    """Amtliche Warnung als Zeile ``{Ampelpunkt} <b>{Ereignis}</b> · {Zeitraum}``
+    (Klartext rein, HTML raus; leere Zusaetze entfallen). Geteilt von Orte-
+    Steckbrief und Trip-Achtung-Block (#3712)."""
+    rest = "".join(f" · {esc(z)}" for z in zusaetze if z)
+    return f"{punkt} <b>{esc(ereignis)}</b>{rest}"
+
+
 def pre_tabelle(zeilen: Iterable[str], *, lang: Lang = "de") -> str:
     """Monospace-Tabelle (``<pre>``) aus Klartext-Zeilen, Stunden umgestellt."""
     inhalt = "\n".join(stunde(z, lang) for z in zeilen)
@@ -63,4 +71,5 @@ def aufklappbar(zeilen: Iterable[str]) -> str:
     return f"<blockquote expandable>{inhalt}</blockquote>" if inhalt else ""
 
 
-__all__ = ["AMPEL_PUNKT", "aufklappbar", "esc", "pre_tabelle", "stunde", "wert_zeile"]
+__all__ = ["AMPEL_PUNKT", "aufklappbar", "esc", "pre_tabelle", "stunde", "warn_zeile",
+           "wert_zeile"]

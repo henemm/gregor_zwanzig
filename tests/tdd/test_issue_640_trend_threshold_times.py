@@ -7,6 +7,8 @@ SPEC: docs/specs/modules/issue_640_trend_threshold_times.md AC-1..AC-9
 IMPORTANT: NO mocks, NO patch, NO MagicMock. Real function calls only.
 """
 from __future__ import annotations
+
+import re
 from tests.helpers.ampel_allgemein import AMPEL_ALLGEMEIN
 
 from zoneinfo import ZoneInfo
@@ -322,8 +324,10 @@ class TestTelegramInlineTokens:
             hourly_thunder=(),
         )]
         body = _render_narrow("telegram", trend=trend)
-        # The @ should appear in the body for precip
-        assert "@" in body, f"No @ found in telegram body:\n{body}"
+        # #3712 (ADR-0136): der Ausblick nutzt den Orte-Zeilenbau, die Stunde
+        # steht als " · 15 Uhr" statt "@15" -- gesucht im Ausblick-Teil.
+        ausblick = body.split("3-Tages-Ausblick")[-1]
+        assert "R6.0 · 15 Uhr" in ausblick, f"No hour mark for precip in telegram outlook:\n{body}"
 
     def test_telegram_trend_line_format_with_at_tokens(self):
         """AC-3: Telegram trend line has inline tokens like 'R0.5@10(6@15) W17@16'."""
@@ -334,8 +338,9 @@ class TestTelegramInlineTokens:
             hourly_thunder=(),
         )]
         body = _render_narrow("telegram", trend=trend)
-        # At least one @-token should appear
-        assert "@10" in body or "@15" in body or "@16" in body, (
+        # #3712: Stundenmarke im Ausblick als " · HH Uhr" (Orte-Zeilenbau).
+        ausblick = body.split("3-Tages-Ausblick")[-1]
+        assert re.search(r" · (10|15|16) Uhr", ausblick), (
             f"No hour tokens found in:\n{body}"
         )
 
@@ -375,8 +380,8 @@ class TestTelegramInlineTokens:
         # No @ in threshold lines for this stage
         trend_section = body.split("Ausblick")[-1]
         # Compact form: no @ times for metrics below threshold
-        assert "@" not in trend_section, (
-            f"Unexpected @ in trend section:\n{trend_section}"
+        assert "@" not in trend_section and " Uhr" not in trend_section, (
+            f"Unexpected hour mark in trend section:\n{trend_section}"
         )
 
     def test_telegram_temp_no_at_in_trend_line(self):
@@ -404,7 +409,11 @@ class TestTelegramInlineTokens:
             thunder="HIGH",
         )]
         body = _render_narrow("telegram", trend=trend)
-        for line in body.split("\n"):
+        # #3712 (ADR-0136): die Stunden-Tokens stehen im Ausblick (<pre>-Tabelle);
+        # gemessen wird dessen sichtbare Breite (ohne <pre>-Huelle). Die erste
+        # Nachricht (Wertzeilen, aufklappbarer Block) umbricht Telegram selbst.
+        ausblick = body.split("3-Tages-Ausblick", 1)[1]
+        for line in re.sub(r"</?pre>", "", ausblick).split("\n"):
             assert len(line) <= 56, f"Line too long ({len(line)}): {line!r}"
 
     def test_telegram_thunder_token_uses_med_high_labels(self):
@@ -503,8 +512,13 @@ class TestTokenSourceOfTruth:
         precip_token = tok["precip_token"]
 
         body = _render_narrow("telegram", trend=[stage])
-        # The precip_token produced by format_trend_tokens must appear verbatim
-        assert precip_token in body, (
+        # The precip_token produced by format_trend_tokens must appear verbatim --
+        # #3712: nach der geteilten Stunden-Umstellung des Orte-Zeilenbaus
+        # (``telegram_blocks.stunde``: "@15" -> " · 15 Uhr").
+        from src.output.renderers.telegram_blocks import stunde
+
+        precip_token = stunde(precip_token, "de")
+        assert precip_token != tok["precip_token"] and precip_token in body, (
             f"Telegram didn't use format_trend_tokens result '{precip_token}':\n{body}"
         )
 

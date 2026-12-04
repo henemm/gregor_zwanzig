@@ -79,7 +79,9 @@ def _alle_kanaele(monkeypatch, metrics: list) -> dict:
     ms, _t, uid = lauf("full")
     html, plain = mail_teile(ms)
     tg = [s["body"] for s in ms.sendungen("telegram")]
-    ov = next(b for b in tg if b.startswith("Kurzübersicht")).splitlines()[1:]
+    from tests.helpers.telegram_uebersicht import kurzuebersicht_text
+
+    ov = kurzuebersicht_text(tg).splitlines()[1:]  # #3712: Block "Auf einen Blick"
     tab = next(b for b in tg if "<pre>" in b).split("<pre>")[1].strip().splitlines()[0].split()[1:]
     mk, _t2, uid2 = lauf("compact")
     kompakt = next(z for z in mail_teile(mk)[1].splitlines() if re.match(r"^(Mo|Di|Mi)  ", z))

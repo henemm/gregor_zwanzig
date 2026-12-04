@@ -133,16 +133,18 @@ def test_telegram_zeigt_amtliche_warnung_ohne_ausrufezeichen_praefix():
           `comparison.py:723-725`).
     """
     from output.renderers.comparison import render_compare_telegram
-    from output.renderers.narrow import _official_alert_bubble
+    from output.renderers.narrow import _amtliche_warnungen
 
     thunder, flood = _two_official_alerts()
 
     trip_seg = _segment_with_alerts([thunder, flood])
-    trip_bubble = _official_alert_bubble([trip_seg], ZoneInfo("UTC"), trip=_trip())
-    assert trip_bubble is not None, "Vorbedingung: die Trip-Telegram-Bubble muss entstehen"
-    assert "!" not in trip_bubble.text, (
+    # #3712: Warnzeilen + Quellen der ersten Nachricht statt eigener Bubble.
+    zeilen, quellen = _amtliche_warnungen([trip_seg], ZoneInfo("UTC"), trip=_trip())
+    assert len(zeilen) == 2, "Vorbedingung: beide Trip-Telegram-Warnzeilen muessen entstehen"
+    trip_text = "\n".join(zeilen + quellen)
+    assert "!" not in trip_text, (
         f"Trip-Telegram darf keinen '!'-Marker zeigen (Emoji-Kennzeichnung "
-        f"stattdessen): {trip_bubble.text!r}"
+        f"stattdessen): {trip_text!r}"
     )
 
     location = SavedLocation(id="loc-1614b", name="Testort", lat=LAT, lon=LON, elevation_m=1000)

@@ -1,23 +1,24 @@
-Hoehenweg Nord
-Morgen 29.10.2026
+<b>🥾 Hoehenweg Nord</b>
+Morgen-Briefing · 29.10.2026
 
-<<<BUBBLE>>>
+<b>Achtung</b>
+🟡 🌡️ <b>Temperatur -5.0 – 2.0°C</b> · 13 Uhr · Segment 2
+🟡 🌬️ <b>Böen 22 – 30 km/h</b> · 13 Uhr · Segment 2
+🟡 ☁️ <b>Bewölkung ⛅</b> · 13 Uhr · Segment 2
 
-Kurzübersicht
-T -5.0@13-2.0
-TF –
-G 22-30@13
-R 0.1-0.3
-CT ⛅@13
-VS 7.0-9.0
-SU sonnig
-SD 5-45
-NS24+ –
-
+<b>Auf einen Blick</b>
+🟡 🌡️ <b>Temperatur -5.0 – 2.0°C</b> · 13 Uhr
+🌡️ Gefühlte Temperatur –
+🟡 🌬️ <b>Böen 22 – 30 km/h</b> · 13 Uhr
+🌧️ Niederschlag 0.1 – 0.3 mm
+🟡 ☁️ <b>Bewölkung ⛅</b> · 13 Uhr
+👁️ Sichtweite 7.0 – 9.0 km
+☀️ Sonnenstunden sonnig
+❄️ Schneehöhe 5 – 45 cm
+🌨️ Neuschnee –
+<blockquote expandable><b>Hinweise zu den Daten</b>
 Sicht mäßig
-
-… +2 weitere Wettergrößen nur als Tageswert
-(Telegram-Limit)
+… +2 weitere Wettergrößen nur als Tageswert (Telegram-Limit)</blockquote>
 
 <<<BUBBLE>>>
 
@@ -97,12 +98,12 @@ Zt T   TF G  R   CT VS  SU
 <<<BUBBLE>>>
 
 3-Tages-Ausblick
-Fr 30.10.  Temp: -5/2  Feels: -/-  Gust: 30 km/h
+<pre>Fr 30.10.  Temp: -5/2  Feels: -/-  Gust: 30 km/h
 Rain: 2.4 mm  Cloud: 47%  Visib: 7000 m  Sun: 12.0 h
 SnowH: 45 cm  NewSn: –
 Sa 31.10.  Temp: -5/2  Feels: -/-  Gust: 30 km/h
 Rain: 2.4 mm  Cloud: 47%  Visib: 7000 m  Sun: 12.0 h
-SnowH: 45 cm  NewSn: –
+SnowH: 45 cm  NewSn: –</pre>
 
 <<<BUBBLE>>>
 

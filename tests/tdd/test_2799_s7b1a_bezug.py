@@ -292,7 +292,10 @@ def _briefing(monkeypatch, stage_stats: dict) -> dict[str, str]:
 
 
 def _fz_tg(tg: str) -> str:
-    z = [l for l in tg.splitlines() if l.startswith("FZ ")]
+    from tests.helpers.telegram_uebersicht import alte_sicht
+
+    # #3712: Block "Auf einen Blick" der ersten Nachricht in Kuerzelform.
+    z = [l for l in alte_sicht(tg).splitlines() if l.startswith("FZ ")]
     assert len(z) == 1, f"Vorbedingung: genau eine Telegram-Zeile FZ: {tg!r}"
     return z[0]
 

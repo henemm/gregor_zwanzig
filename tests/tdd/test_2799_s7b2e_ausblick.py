@@ -224,7 +224,10 @@ def _klartext_zeilen(plain: str, label_fz: str = "0°Line", label_sl: str = "Sno
 def _telegram_bubble(rep) -> str:
     treffer = [b for b in rep.telegram_bubbles if "0°Line:" in b]
     assert len(treffer) == 1, f"Vorbedingung: genau eine Ausblick-Bubble: {rep.telegram_bubbles!r}"
-    return treffer[0]
+    # #3712 (ADR-0136): der Ausblick steht als <pre>-Tabelle; Inhalt sonst
+    # byte-gleich, die Huelle selbst prueft tests/tdd/test_3712_* (AC-10).
+    assert treffer[0].count("<pre>") == 1 and treffer[0].endswith("</pre>"), treffer[0]
+    return treffer[0].replace("<pre>", "").replace("</pre>", "")
 
 
 def _telegram_zeilen(bubble: str, tage: list[date]) -> list[list[str]]:

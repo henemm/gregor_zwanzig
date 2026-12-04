@@ -307,6 +307,37 @@ TELEGRAM_WERT_SYMBOLE: dict[str, str] = {
 }
 _WERT_SYMBOLE_LAENGSTE_ZUERST = sorted(set(TELEGRAM_WERT_SYMBOLE.values()), key=lambda s: -len(s))
 
+#: metric_id -> (Label DE, Label EN) der Trip-Wertzeilen „Symbol Label Wert" im Block
+#: „Auf einen Blick" (#3712). Von Hand, nicht aus ``app.metric_catalog`` importiert
+#: (ADR-0127); Drift-Waechter ``tests/test_kanal_parser_register_drift.py``.
+TELEGRAM_WERT_LABELS: dict[str, tuple[str, str]] = {
+    "temperature": ("Temperatur", "Temperature"),
+    "temperature_cold": ("Tiefsttemperatur-Alarm", "Low temperature alert"),
+    "temperature_night": ("Tiefsttemperatur Nacht", "Night low"),
+    "temperature_day_low": ("Tages-Tiefsttemperatur", "Daytime low"),
+    "temperature_day_high": ("Tages-Höchsttemperatur", "Daytime high"),
+    "wind_chill": ("Gefühlte Temperatur", "Feels-like temperature"),
+    "wind_chill_night": ("Gefühlte Tiefsttemperatur Nacht", "Feels-like night low"),
+    "wind_chill_day_low": ("Gefühlte Tages-Tiefsttemperatur", "Feels-like daytime low"),
+    "wind_chill_day_high": ("Gefühlte Tages-Höchsttemperatur", "Feels-like daytime high"),
+    "humidity": ("Luftfeuchte", "Humidity"), "dewpoint": ("Taupunkt", "Dew point"),
+    "wind": ("Wind", "Wind"), "gust": ("Böen", "Wind gusts"),
+    "wind_direction": ("Windrichtung", "Wind direction"),
+    "precipitation": ("Niederschlag", "Precipitation"),
+    "rain_probability": ("Regenwahrscheinlichkeit", "Rain probability"),
+    "confidence": ("Sicherheit", "Confidence"), "thunder": ("Gewitter", "Thunderstorm"),
+    "cape": ("Gewitterenergie (CAPE)", "Thunderstorm energy (CAPE)"),
+    "snowfall_limit": ("Schneefallgrenze", "Snow line"),
+    "precip_type": ("Niederschlagsart", "Precipitation type"),
+    "cloud_total": ("Bewölkung", "Cloud cover"), "cloud_low": ("Tiefe Wolken", "Low clouds"),
+    "cloud_mid": ("Mittelhohe Wolken", "Mid-level clouds"),
+    "cloud_high": ("Hohe Wolken", "High clouds"), "visibility": ("Sichtweite", "Visibility"),
+    "sunshine": ("Sonnenstunden", "Sunshine hours"), "uv_index": ("UV-Index", "UV index"),
+    "pressure": ("Luftdruck", "Air pressure"),
+    "freezing_level": ("Nullgradgrenze", "Freezing level"),
+    "snow_depth": ("Schneehöhe", "Snow depth"), "fresh_snow": ("Neuschnee", "Fresh snow"),
+}
+
 #: Groessen mit zwei Telegram-Formen (Roh = Zahl, Einfach = Wort/Symbol/Kompass).
 #: Von Hand (``STELLEN_ZWEI_FORMEN``, Stelle ``telegram``).
 TELEGRAM_ZWEI_FORMEN: frozenset[str] = frozenset({
@@ -468,6 +499,21 @@ def wert_symbol(zeile: str) -> tuple[Optional[str], str]:
         if zeile.startswith(sym + " "):
             return sym, zeile[len(sym) + 1:]
     return None, zeile
+
+
+def trip_wertzeile(zeile_html: str, lang: str) -> Optional[tuple[str, str, Optional[str]]]:
+    """(metric_id, Wert, Ampelpunkt oder ``None``) einer Trip-Wertzeile
+    ``[Punkt ]Symbol Label Wert`` (#3712) oder ``None``. Symbol und Label muessen
+    zur selben Groesse gehoeren; laengstes Label gewinnt (``Wind gusts`` vor ``Wind``)."""
+    klar = telegram_klartext(zeile_html).strip()
+    punkt = next((p for p in AMPELPUNKTE if klar.startswith(p + " ")), None)
+    sym, rest = wert_symbol(klar)
+    nr = 1 if lang == "en" else 0
+    for mid, labels in sorted(TELEGRAM_WERT_LABELS.items(), key=lambda kv: -len(kv[1][nr])):
+        lbl = labels[nr]
+        if TELEGRAM_WERT_SYMBOLE.get(mid) == sym and (rest == lbl or rest.startswith(lbl + " ")):
+            return mid, rest[len(lbl):].strip(), punkt
+    return None
 
 
 def ist_ortsnachricht(nachricht: str) -> bool:

@@ -1417,18 +1417,18 @@
    "beleg": "#1996"
   },
   "telegram_briefing/briefing_normalstil.de.txt": {
-   "sha256": "2c7caada5984e1d284089299368b4334e2ebb4468f60eb91883eb78af2f148b3",
+   "sha256": "1d00609ae0e38c651a7967a0f1b644ec6f133337785037e8b08d5c71d22d67c8",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
+   "datum": "2026-12-04",
+   "beleg": "#3712",
+   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
   },
   "telegram_briefing/briefing_normalstil.en.txt": {
-   "sha256": "1b410d4e016a8dd877c8a2f0dbaa68f0ad2b5895b8c29de30246d6f678bed0a8",
+   "sha256": "e75218a7b56a45c5fe21a8e5823fde50f7885464fcf881e42b177981a956ee69",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3591 (fachlich)"
+   "datum": "2026-12-04",
+   "beleg": "#3712",
+   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
   },
   "text_report/stubaier-skitour-evening.txt": {
    "sha256": "e238c9e36080a3d0043ad06b7abd492d8bd795480ba9a2d5ff0c0ff67f12cf9b",
@@ -1469,11 +1469,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.telegram.txt": {
-   "sha256": "591608353ff5b3d685dc2576ca6c39bb9b6c2ab592bdfd8d8a78c15423c0d3ea",
+   "sha256": "5315fb69964b954f148a0108c3ca084d2c4812144866d12e4619416954c42b06",
    "art": "fachlich",
    "datum": "2026-12-04",
-   "beleg": "#3762",
-   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
+   "beleg": "#3712",
+   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.email_html.html": {
    "sha256": "866a777528e827d4b85819874a41c7c222ae70d7754a922470323a5d8b80226c",
@@ -1508,11 +1508,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.telegram.txt": {
-   "sha256": "9a937997be90fffbd74ab3c85f672943b2221af4e93dc47326c352762f007ec4",
+   "sha256": "d1182029a98335dc2e2e6a39f2c399a8dbbd6aece4189576d89a776ed3a83b26",
    "art": "fachlich",
    "datum": "2026-12-04",
-   "beleg": "#3762",
-   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
+   "beleg": "#3712",
+   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.email_html.html": {
    "sha256": "e428e6453769c62c979788d1dcbb1eee6e3bb55753dce5730c79cf52ac585090",
@@ -1547,11 +1547,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.telegram.txt": {
-   "sha256": "328b85d59b4a6589334821393d2a547599b9192cf9fb8fcc3ff3b7ddc285bfa5",
+   "sha256": "9e86eccfd0f29e0fd5b6ec9178f72092b1ea063521fb262518c4da06ba627d3d",
    "art": "fachlich",
    "datum": "2026-12-04",
-   "beleg": "#3762",
-   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
+   "beleg": "#3712",
+   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.email_html.html": {
    "sha256": "d0c8431b3bd7cd942a5cb83e35a80bf9099a26928a43b66f03c944afcc70dcb6",
@@ -1586,11 +1586,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.telegram.txt": {
-   "sha256": "c852938ed4476b5910d00a2be456782e31aed4bb3c75fa3f5cc4da22597b8904",
+   "sha256": "5886581f26817a64c73f33be519d75e28c5046cfac01e586e9131cb2aa1fde76",
    "art": "fachlich",
    "datum": "2026-12-04",
-   "beleg": "#3762",
-   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
+   "beleg": "#3712",
+   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.email_html.html": {
    "sha256": "d7375a84999297594bcebb6e6082ab4d3630f2b99be43606d0e4c996a2c7eac0",
@@ -1625,11 +1625,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.telegram.txt": {
-   "sha256": "328b85d59b4a6589334821393d2a547599b9192cf9fb8fcc3ff3b7ddc285bfa5",
+   "sha256": "9e86eccfd0f29e0fd5b6ec9178f72092b1ea063521fb262518c4da06ba627d3d",
    "art": "fachlich",
    "datum": "2026-12-04",
-   "beleg": "#3762",
-   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
+   "beleg": "#3712",
+   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.email_html.html": {
    "sha256": "4b6cbc1d6d4d65b8090e2cea7cb6005c93c7a3102c23aef1b3fd0b6a89c96167",
@@ -1664,11 +1664,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.telegram.txt": {
-   "sha256": "d4c112b15ed79d129bc036c505bed610110c3f3a851038156df99bf7950899fe",
+   "sha256": "e42a7f348165a3678f6290997436eb48614aea9680ec534ded6ad2777f14f04d",
    "art": "fachlich",
    "datum": "2026-12-04",
-   "beleg": "#3762",
-   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
+   "beleg": "#3712",
+   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.email_html.html": {
    "sha256": "586ad11a9f7338d51479841c3a31e47d7b772f79c15811c3d42abe6e9a6c9b48",
@@ -1697,11 +1697,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.telegram.txt": {
-   "sha256": "c6f7ac76f085f8a42c632d050ff0c3b7e145ce9e17b1b21898adc7618c497f62",
+   "sha256": "1820b8b5563be150ed106ed65b15acd69f0f044dc4327796ced29d36d3ba132b",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
+   "datum": "2026-12-04",
+   "beleg": "#3712",
+   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.tupel.json": {
    "sha256": "d2061236f9dc02e5d6aae91af9eea3350f8b3f37d0d47410bec06204d039b8e5",
@@ -1767,11 +1767,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_evening_langform.telegram.txt": {
-   "sha256": "328b85d59b4a6589334821393d2a547599b9192cf9fb8fcc3ff3b7ddc285bfa5",
+   "sha256": "9e86eccfd0f29e0fd5b6ec9178f72092b1ea063521fb262518c4da06ba627d3d",
    "art": "fachlich",
    "datum": "2026-12-04",
-   "beleg": "#3762",
-   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
+   "beleg": "#3712",
+   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.email_html.html": {
    "sha256": "11968244820facc8a47d0a331f236e2c047cb6907ac83fe17a252027dc51d004",
@@ -1806,11 +1806,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.telegram.txt": {
-   "sha256": "e3c34a7294a3e1fe7b4e4d107d29390034a60ac220460cb8fcebc86c201b95a2",
+   "sha256": "e45ef2b4949def4a9d127148998e841b45353f05ad199cff82e0e29a9a3d0eef",
    "art": "fachlich",
    "datum": "2026-12-04",
-   "beleg": "#3762",
-   "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
+   "beleg": "#3712",
+   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
   },
   "trip_briefing_aufbau/versand_morning_kurzform.premium_sms.txt": {
    "sha256": "6dd4f84a71ca09637315d104c9944367c4704ba8ab156857469a6b5426bd69f2",
@@ -1870,11 +1870,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_morning_langform.telegram.txt": {
-   "sha256": "d6ced4a088df73cc6931f8e80f0fa754fc6ce3aed29ee63e6fe705efa501086d",
+   "sha256": "2dce0c9a65418979189ad48e64a6f8c5a232e1159d65c2c0c0a4bd4ef8ab855b",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
+   "datum": "2026-12-04",
+   "beleg": "#3712",
+   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
   },
   "trip_briefing_aufbau/versand_morning_langform_gewitter.email_html.html": {
    "sha256": "8d4a83fe2bc6bc460302842d7ccf6709157e73bef6791f1d7dc8770a990ed651",
@@ -1909,11 +1909,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_morning_langform_gewitter.telegram.txt": {
-   "sha256": "d0bc0741338158ddee7b7fe1e6ff5b61eb06270f171594c57bb78ea72965d262",
+   "sha256": "ae21ec0eef6b80f8d770a7808d3aeca328c925f825be9b638f6d574e0c43e2d1",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
+   "datum": "2026-12-04",
+   "beleg": "#3712",
+   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
   },
   "trip_briefing_aufbau/vorschau_evening.email_html.html": {
    "sha256": "120dcf9ba7a152ba939d35725c30005516e72fca6e22ff30fd2ab5554b6a4f1a",
@@ -1942,11 +1942,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/vorschau_evening.telegram.txt": {
-   "sha256": "2124dac2233e2766fa2be33e0fb61e3057fba0a48458faace683a36c02073574",
+   "sha256": "ca14d48d06a37ad569d3fa0d27ee1dcb907999112dd01d660f27c7a4167faf6b",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
+   "datum": "2026-12-04",
+   "beleg": "#3712",
+   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
   },
   "trip_briefing_aufbau/vorschau_evening.tupel.json": {
    "sha256": "d2061236f9dc02e5d6aae91af9eea3350f8b3f37d0d47410bec06204d039b8e5",
@@ -1981,11 +1981,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/vorschau_morning.telegram.txt": {
-   "sha256": "d6ced4a088df73cc6931f8e80f0fa754fc6ce3aed29ee63e6fe705efa501086d",
+   "sha256": "2dce0c9a65418979189ad48e64a6f8c5a232e1159d65c2c0c0a4bd4ef8ab855b",
    "art": "fachlich",
-   "datum": "2026-11-30",
-   "beleg": "#3091",
-   "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091)"
+   "datum": "2026-12-04",
+   "beleg": "#3712",
+   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
   },
   "trip_briefing_aufbau/vorschau_morning.tupel.json": {
    "sha256": "d2061236f9dc02e5d6aae91af9eea3350f8b3f37d0d47410bec06204d039b8e5",
