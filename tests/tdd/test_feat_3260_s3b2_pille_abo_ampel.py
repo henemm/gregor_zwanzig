@@ -555,3 +555,46 @@ def test_f004_gewitterzelle_legacy_zahl_getoent(thunder, soll):
         assert "background:" not in zelle.group(1)
     else:
         assert f"background:{tone_css(soll)[0]};" in zelle.group(1)
+
+
+# ---------------------------------------------------------------------------
+# Adversary F006: unbekannte Kennung in der Ansicht wird gemeldet
+# ---------------------------------------------------------------------------
+
+def test_unbekannte_metrik_in_der_ansicht_wird_gemeldet_und_faerbt_nicht(monkeypatch, caplog):
+    """F006: eine Kennung ohne Register-Eintrag in der Briefing-Ansicht wird
+    verworfen UND als WARNING gemeldet (#1405: nichts still schlucken); die
+    Pille bleibt wie ohne sie (Boeen 46 unter Allgemein = orange).
+
+    Datenweg: es gibt heute keinen echten Weg, auf dem eine unbekannte
+    Kennung in ``view.email`` gelangt -- gespeicherte Tabellen filtert
+    ``placements._read_row``, die Grundauswahl ``grundauswahl`` (beide ueber
+    ``_METRICS_BY_ID``). Der Zweig ist Schutz gegen kuenftige Ansichts-
+    Quellen. Daher ein schmaler ``monkeypatch``: er ruft die ECHTE
+    ``resolve_trip_view`` und haengt nur eine Fremd-Kennung vorne an.
+    """
+    import dataclasses
+    import logging
+
+    from services import stage_weather
+    from services.channel_list_resolver import ChannelRow
+
+    echt = stage_weather.resolve_trip_view
+
+    def _mit_fremd_id(rc, dc, report_type):
+        view = echt(rc, dc, report_type)
+        fremd = ChannelRow("altkennung_xyz", True, None, -1)
+        return dataclasses.replace(view, email=(fremd, *(view.email or ())))
+
+    monkeypatch.setattr(stage_weather, "resolve_trip_view", _mit_fremd_id)
+    stage = _stage("s1", 53.0)
+    trip = _trip("trip-f006", [stage])
+    provider = _KeyedFakeProvider(_wetter(stage, gust_kmh=46.0))
+
+    with caplog.at_level(logging.WARNING, logger="services.stage_weather"):
+        assert _risk(trip, provider, "s1") == "orange"
+
+    meldungen = [r for r in caplog.records
+                 if r.name == "services.stage_weather" and r.levelno == logging.WARNING]
+    assert any("altkennung_xyz" in r.getMessage() for r in meldungen), (
+        f"F006: verworfene Kennung muss gemeldet werden, war {[r.getMessage() for r in meldungen]}")

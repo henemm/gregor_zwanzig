@@ -103,13 +103,21 @@ def _pillen_felder(trip: "Trip") -> list[tuple[str, str]]:
     dc = trip.display_config or build_default_display_config()
     view = resolve_trip_view(rc, dc, aktiv[0] if aktiv else "morning")
     felder = []
+    dropped: list[str] = []
     for row in view.email or ():
         try:
             metric = get_metric(row.metric_id)
         except KeyError:
+            dropped.append(row.metric_id)
             continue
         if row.enabled and metric.selectable:
             felder.append((metric.col_key, metric.dp_field))
+    if dropped:
+        logger.warning(
+            "_pillen_felder: %s ohne Eintrag im zentralen Register -- Groesse "
+            "faerbt die Etappen-Pille nicht (vgl. #1405, #3260 S3b2)",
+            dropped,
+        )
     return felder
 
 

@@ -55,10 +55,10 @@ Pro Stage in `trip.stages`:
 4. Exposition: `detect_exposed_from_segments(segments, min_elevation_m = trip.report_config.wind_exposition_min_elevation_m or 1500)`.
 5. Wetter je Segment: `SegmentWeatherService(provider).fetch_segment_weather(seg, enrich_ensemble=False)` —
    **parallel** via `ThreadPoolExecutor` (flach über alle (Stage,Segment)-Paare; I/O-bound, threadsicher).
-6. Risiko: je Segment `assess_segment(sw, exposed_sections)` → `get_max_risk_level`; **Stage-Risiko = max** über die Segmente.
+6. ~~Risiko: je Segment `assess_segment(sw, exposed_sections)` → `get_max_risk_level`; **Stage-Risiko = max** über die Segmente.~~ **Überholt durch #3260 S3b2 (2026-12-03):** Die Pille wird aus der Abo-Ampel bewertet (`_stage_stufe`, Stufe je Stundenzeile über `metric_format.zeilen_stufe`, Maximum), nicht mehr über RiskEngine und Exposition. Siehe `docs/specs/modules/feat_3260_s3b2_pille_abo_ampel.md`.
 7. `weather_summary`: `aggregate_stage(seg_weather)` → `temp_min_c`, `temp_max_c`, `wind_max_kmh`, `precip_mm` (aus precip_sum), `wmo_code` (dominant).
 8. `is_day`: aus den Timeseries der Stage — `1`, wenn ≥1 Punkt am Stage-Tag `is_day==1`; `0`, wenn Punkte aber keiner ==1; `null`, wenn kein Punkt am Tag ein is_day trägt (analog Go `computeIsDay`).
-9. RiskLevel → `"red"` (HIGH) / `"yellow"` (MODERATE) / `"green"` (sonst).
+9. ~~RiskLevel → `"red"` (HIGH) / `"yellow"` (MODERATE) / `"green"` (sonst).~~ **Überholt durch #3260 S3b2 (2026-12-03):** Vier Stufen `green|yellow|orange|red` aus der Abo-Ampel des Trips (Stunden-Risikopunkt des Briefings derselben Etappe); ohne Wetterbasis keine Stufe (`null`).
 
 **Ensemble/Confidence (Regel 10) wird NICHT gefetcht** — siehe Known Limitations (farbneutral).
 
@@ -78,8 +78,9 @@ Pro Stage in `trip.stages`:
     "weather_summary": {"temp_min_c": <float|null>, "temp_max_c": <float|null>,
       "wind_max_kmh": <float|null>, "precip_mm": <float|null>,
       "wmo_code": <int|null>, "is_day": <int|null>},
-    "risk": "green"|"yellow"|"red"} | null}}
+    "risk": "green"|"yellow"|"orange"|"red"} | null}}
   ```
+  *Überholt durch #3260 S3b2 (2026-12-03): Der Vertrag ist `green|yellow|orange|red` (vorher g/y/r).*
   Nullbare Felder werden **explizit als `null`** ausgegeben (nicht weggelassen). Ein Stage-Result ist
   entweder komplett `null` oder hat sowohl `weather_summary` (non-null) als auch `risk` (non-null).
 - **Side effects:** keine (Read-only; kein Mailversand, kein Marker-Schreiben).
@@ -88,6 +89,8 @@ Pro Stage in `trip.stages`:
 
 - **AC-1:** (Response-Vertrag 1:1) Given ein Trip mit gültigen Etappen und Wetterdaten / When der Endpoint mit korrektem `user_id` aufgerufen wird / Then liefert er HTTP 200 mit `{"results": {...}}`, wobei jedes Stage-Result die Felder `weather_summary` (`temp_min_c, temp_max_c, wind_max_kmh, precip_mm, wmo_code, is_day`) und `risk` trägt, und nullbare Felder explizit als `null` serialisiert sind.
   - Test: Kern-Test gegen Fixture-Provider prüft, dass die JSON-Struktur und alle Feldnamen exakt dem Go-Schema entsprechen (inkl. `null`-Serialisierung eines fehlenden Werts).
+
+> **AC-2, AC-3, AC-4 überholt durch #3260 S3b2 (2026-12-03):** Die Pille wird nicht mehr über RiskEngine und Exposition bewertet, sondern über die Abo-Ampel. Die Texte unten bleiben als Historie stehen. Gültig ist die Spec `docs/specs/modules/feat_3260_s3b2_pille_abo_ampel.md`.
 
 - **AC-2:** (Risiko = max über Segmente, Briefing-Parität) Given eine Etappe, in der genau ein Segment ein HIGH-Risiko hat und die übrigen green sind / When der Endpoint die Etappe bewertet / Then ist `risk` der Etappe `"red"` (das Maximum), identisch zur Briefing-Bewertung derselben Segmente.
   - Test: Kern-Test mit aufgezeichneten Segment-Wetterdaten, in denen ein Segment HIGH auslöst; Ergebnis-Risk == `"red"`.
@@ -130,4 +133,5 @@ Pro Stage in `trip.stages`:
 
 ## Changelog
 
+- 2026-12-03: #3260 S3b2 — Schritte 6 und 9, Vertrag (g/y/r wird `green|yellow|orange|red`) sowie AC-2, AC-3, AC-4 als überholt markiert (Pille aus der Abo-Ampel, nicht RiskEngine). Spec `docs/specs/modules/feat_3260_s3b2_pille_abo_ampel.md`.
 - 2026-07-10: Initial spec created (Slice R1 von #1212)

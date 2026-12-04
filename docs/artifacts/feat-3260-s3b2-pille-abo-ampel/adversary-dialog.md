@@ -104,6 +104,79 @@ Mutationen erneut (Sicherung extern, je `diff -q` identisch, `git diff --stat` u
 Tests: alle benannten Dateien (48) gruen, 1 vorbestehender Skip; Ausgabe `docs/artifacts/feat-3260-s3b2-pille-abo-ampel/adversary-test-output-r2.txt`.
 F001-F004 behoben, F005 akzeptiert. Keine neuen Findings. Hinweis: Aenderungen weiterhin unstaged.
 
+### Runde 4 (Fix-Loop nach Validierung)
+**Adversary:**
+Geprueft: Nachbesserung 1 (`_pillen_felder` sammelt unbekannte `metric_id` und meldet per `logger.warning`; Code reference: src/services/stage_weather.py:116) und Nachbesserung 2 (Registereintraege `_ZEILEN_METRIKEN`, `_PAAR_PARTNER` statt `html.py::severities`; Code reference: src/output/metric_format.py:280 und :282, Nutzung :327). Adapter und Re-Export unveraendert (Code reference: src/output/renderers/email/html.py:166, Code reference: src/output/renderers/email/helpers.py:731).
+Tests (benannte Dateien: test_metrik_listen_register_ratchet, test_resolution_loss_guard, test_feat_3260_s3b2_pille_abo_ampel, test_stage_weather_parity, test_stage_weather_endpoint, test_profil_ampel_kette, test_ein_katalog_eine_verarbeitung_ratsche): alle gruen, 0 failed.
+Mutationen (String-Ersetzung, Sicherung im Scratchpad, danach per `diff` identisch):
+- MA2: `dropped.append(...)` entfernt (stilles `continue`) -> GEFANGEN (test_resolution_loss_guard::test_no_unlisted_resolution_drops).
+- MA: gesamter `if dropped: logger.warning(...)`-Block entfernt, Sammlung bleibt -> NICHT GEFANGEN (Guard 9 passed; s3b2-, parity- und endpoint-Tests gruen).
+- MB1: `"visibility"` aus `_ZEILEN_METRIKEN` gestrichen -> GEFANGEN (test_profil_ampel_kette[sicht], [neuschnee]).
+- MB2: Registereintrag `_ZEILEN_METRIKEN` aus metrik_listen_scan.py entfernt -> GEFANGEN (test_keine_unregistrierte_register_liste_unter_src_und_api).
+- MB3: `fresh_snow` aus `_PAAR_PARTNER` gestrichen -> GEFANGEN (test_profil_ampel_kette[neuschnee], `yellow` statt `watch`).
+Sonde (c) (Scratchpad, geloescht): View mit `["gust","gibts_nicht_xyz","temperature"]` -> keine Exception, Felder `[gust, temp]`, Pille orange (wie ohne Fremd-ID), Warnung mit der ID erscheint; nur unbekannte ID -> `[]`, Pille green (keine Falschfaerbung, keine Falsch-Rot). Hinweis: unbekannte IDs kommen nur ueber die View-Tabelle (`placements`), nicht ueber `display_config.metrics`.
+
+Finding:
+  ID: F006
+  Severity: MEDIUM
+  Category: edge_case
+  Code reference: src/services/stage_weather.py:116
+  Description: Die Meldung des verworfenen Eintrags (`logger.warning(... dropped)`) ist durch keinen Test bewacht. Der Resolution-Loss-Guard akzeptiert auch die nur gesammelte, nie protokollierte Liste, weil `dropped.append` in `_loop_finding_lines` als Ausgabesammlung (`outputs`, `_branch_marks_instead_of_dropping`) zaehlt; kein AC-Test prueft per caplog.
+  Spec requirement: Regressionsfix Resolution-Loss (#1405): Verworfenes muss gemeldet werden, nicht still verschwinden
+  Conflict: Mutation MA (warning-Block entfernt) bleibt in allen Zielsuiten gruen; die Zusicherung "gemeldet" ist ungeprueft, der Verlust waere wieder still.
+  Remediation: Test mit caplog: View mit unbekannter ID (monkeypatch von `services.stage_weather.resolve_trip_view`) -> WARNING enthaelt die ID, Pille unveraendert.
+
+**Implementierer:**
+Offen, siehe Runde 5.
+
+### Runde 5 (Fix-Loop nach Validierung)
+**Adversary:**
+Zweiter Durchgang gegen die uebrigen Punkte: Registerlisten-Ratsche ist an der Stelle verankert, an der sie wirkt (Mutation MB2 rot; MB1/MB3 rot ueber die Mail-/Pillen-Kette, nicht nur ueber die Ratsche). Die Nutzung der beiden Tupel liegt in `zeilen_stufe` (Code reference: src/output/metric_format.py:327 und :331), das Briefing und Pille gemeinsam nutzen (Code reference: src/output/renderers/email/html.py:166). AC-1..AC-11 weiter durch die Kern-Tests belegt (alle gruen), AC-10 durch Ratsche (HOECHSTSTAND unveraendert niedriger, Register aktuell). Keine Regression gefunden; einziges offenes Finding ist F006 (Testluecke, kein Laufzeitfehler).
+Confirmation:
+  AC: AC-1..AC-11
+  Code reference: src/services/stage_weather.py:124
+  Evidence: Kern-Tests test_feat_3260_s3b2_pille_abo_ampel, parity, endpoint und profil_ampel_kette gruen; Pille ruft zeilen_stufe wie das Briefing.
+  Status: CONFIRMED
+**Implementierer:**
+Offen: F006 (caplog-Test).
+
+### Runde 6 (Schlussrunde F006)
+**Adversary:**
+Geprueft: neuer Test `test_unbekannte_metrik_in_der_ansicht_wird_gemeldet_und_faerbt_nicht` (tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py:564). Code reference: src/services/stage_weather.py:116 (Warnung), Code reference: src/services/stage_weather.py:124 (`_stage_stufe`), Code reference: src/services/stage_weather.py:147 (Bewertung per `zeilen_stufe`), Code reference: src/output/metric_format.py:317 (`zeilen_stufe`), Code reference: src/output/renderers/email/helpers.py:731 (Re-Export), Code reference: src/output/renderers/email/html.py:166 (Briefing-Adapter `_row_risk`).
+
+(1) Begruendung "kein echter Datenweg": bestaetigt. `placements._read_row` verwirft IDs ohne Katalogeintrag (src/services/placements.py:78), `_ordered_rows` laesst nur Grundauswahl-IDs zu (placements.py:172-182), `grundauswahl` filtert ueber `_METRICS_BY_ID` und `selectable` (src/services/channel_list_resolver.py:121). Der Test-Monkeypatch ist daher fuer diesen Zweig legitim und schmal: er ruft die echte `resolve_trip_view` und haengt nur die Fremdzeile an.
+(2) Kein Mock-Theater: `_pillen_felder`, `get_metric`, `_stage_stufe`, `zeilen_stufe`, Fake-Provider und Ampel laufen echt; Zusicherungen am Nutzerergebnis (Pille == orange) und am Log (caplog, Fremd-ID im WARNING-Text).
+(3) Mutationen (String-Ersetzung, Sicherung im Scratchpad, je `diff` identisch zurueck):
+- MA gesamter `if dropped: logger.warning`-Block entfernt -> GEFANGEN (Assertion "verworfene Kennung muss gemeldet werden, war []"). Das war der Befund aus F006.
+- MD `logger.warning` -> `logger.debug` -> GEFANGEN.
+- ME KeyError-Zweig `return []` -> GEFANGEN (Pille nicht mehr orange).
+- MF KeyError-Zweig `raise` -> GEFANGEN.
+- MC Fremd-ID als ('wind','gust') faerben -> NICHT gefangen, aequivalent: Boeen sind in der Testansicht schon gewaehlt, das Duplikat aendert die Stufe nicht. MG Fremd-ID als ('temp','temp_c') -> NICHT gefangen: Testdaten tragen keine Temperatur, die faerben koennte. Beides schwache Restluecke der Haelfte "faerbt nicht" (Testdaten nur Boeen), Finding F007 LOW, kein Blocker; die Faerbung einer Fremd-ID gaebe es nur durch Absicht im Code, nicht durch Zufall.
+(4) Regressionslauf (7 benannte Dateien, 265 Tests): alle gruen, 0 Fehlschlaege; Ausgabe `docs/artifacts/feat-3260-s3b2-pille-abo-ampel/adversary-test-output-r6.txt`.
+
+Finding:
+  ID: F007
+  Severity: LOW
+  Category: edge_case
+  Code reference: src/services/stage_weather.py:111
+  Description: Der Test belegt "faerbt nicht" nur gegen Mutationen, die das Ergebnis aendern (return/raise); eine Fremd-ID, die als zusaetzliche, bereits vorhandene oder wertlose Zeile gefaerbt wuerde, bleibt unbemerkt, weil die Testdaten nur Boeen enthalten.
+  Spec requirement: F006-Remediation: Pille unveraendert bei unbekannter ID
+  Conflict: Aequivalente Mutation (MC) und datenlose (MG) bleiben gruen; kein beobachtbarer Nutzerfehler.
+  Remediation: Optional zweiten Wert (z. B. Temperatur 40) in die Testwetterdaten legen.
+
+Confirmation:
+  AC: F006
+  Code reference: src/services/stage_weather.py:116
+  Evidence: Warnung mit Fremd-ID ist durch caplog-Test bewacht (MA, MD rot), Pille bleibt orange (ME, MF rot).
+  Status: CONFIRMED
+Confirmation:
+  AC: AC-1..AC-11
+  Code reference: src/services/stage_weather.py:147
+  Evidence: Pille ruft zeilen_stufe wie das Briefing (src/output/renderers/email/html.py:166, src/output/metric_format.py:317, src/output/renderers/email/helpers.py:731); alle 265 Tests gruen.
+  Status: CONFIRMED
+**Implementierer:**
+Keine offenen Punkte (F007 LOW akzeptiert).
+
 ## Herkunft der Vorbedingungen
 
 Keine externen Vorbedingungen ausser Fixtures (`_KeyedFakeProvider`, echte Objekte). Sonden-Datei: Scratchpad `test_probe_adv.py`.
@@ -112,7 +185,7 @@ Keine externen Vorbedingungen ausser Fixtures (`_KeyedFakeProvider`, echte Objek
 
 VERDICT: VERIFIED
 
-Alle Checklistenpunkte (Input, Output, Side effects, AC-1..AC-11) belegt; 7 zuvor ungefangene Mutationen gefangen bzw. als aequivalent begruendet (M10, M14, M14c).
+Schlussrunde: F006 behoben (caplog-Test faengt Entfernen und Abschwaechen der Warnung sowie Fehlverhalten im KeyError-Zweig). Restluecke F007 (LOW, Testdaten nur Boeen) ist kein Blocker. AC-1..AC-11 belegt, 265 Tests gruen, keine Regression.
 
 ## Geprüfte Dateien
 
@@ -166,3 +239,41 @@ Alle Checklistenpunkte (Input, Output, Side effects, AC-1..AC-11) belegt; 7 zuvo
 - fp:e250b54442e017ae1cf9aa41bcb20c870314083bd2071b86f110d127d2f9246e  src/output/renderers/email/helpers.py
 - fp:1c765498c5d7218b19d8802bfe4151a76ed6e6b9ac63438d41206b56e5cddbff  src/output/renderers/email/html.py
 - fp:d1224f927ceb76105c3c71f8751083ca494de83d0422ad7d73c878b41864b202  src/services/stage_weather.py
+
+## Geprüfte Dateien
+
+- sha256:603d5e6f2d462679aa77208eca0c4b7cc44d870a23149908f685ddf74d9b2744  src/output/metric_format.py
+- sha256:1e417bdce3e0064a1f13a020d426e7d9277fb80e66e1f929f919e6f5c8796ce8  src/output/renderers/email/helpers.py
+- sha256:b342a8c396a4d0400ababa15a0e1b380fe85b73a1196b16900e471e9ca37c0c9  src/output/renderers/email/html.py
+- sha256:3f160233f93c36d03973b577862d640704ca6f75fcf7b38be4948c9101ea055d  src/services/stage_weather.py
+
+## Prüfbasis
+
+- base: fe414497f45c3c4f40cc898bdf9602087f36176c
+- blob:56a93b7f012a105df700a0d99d6aedfdb5d781b5  src/output/metric_format.py
+- blob:dec9e35df63b14fee83afc680cad5feb0b052fff  src/output/renderers/email/helpers.py
+- blob:2fb9713e8515e43b3e36e07a2be3ced7a1f4d6ee  src/output/renderers/email/html.py
+- blob:bb25c4b066279971960f78ed059df118f03c8148  src/services/stage_weather.py
+- fp:c8db14d56b79f8940c08cc932a2d559f7e169b71a22079d64858977c704d6a65  src/output/metric_format.py
+- fp:e250b54442e017ae1cf9aa41bcb20c870314083bd2071b86f110d127d2f9246e  src/output/renderers/email/helpers.py
+- fp:1c765498c5d7218b19d8802bfe4151a76ed6e6b9ac63438d41206b56e5cddbff  src/output/renderers/email/html.py
+- fp:6aae6638f5d9d99b99f010f8e2f8f23bc69003c43ffb9d89f2fde17c9c326367  src/services/stage_weather.py
+
+## Geprüfte Dateien
+
+- sha256:603d5e6f2d462679aa77208eca0c4b7cc44d870a23149908f685ddf74d9b2744  src/output/metric_format.py
+- sha256:1e417bdce3e0064a1f13a020d426e7d9277fb80e66e1f929f919e6f5c8796ce8  src/output/renderers/email/helpers.py
+- sha256:b342a8c396a4d0400ababa15a0e1b380fe85b73a1196b16900e471e9ca37c0c9  src/output/renderers/email/html.py
+- sha256:3f160233f93c36d03973b577862d640704ca6f75fcf7b38be4948c9101ea055d  src/services/stage_weather.py
+
+## Prüfbasis
+
+- base: fe414497f45c3c4f40cc898bdf9602087f36176c
+- blob:56a93b7f012a105df700a0d99d6aedfdb5d781b5  src/output/metric_format.py
+- blob:dec9e35df63b14fee83afc680cad5feb0b052fff  src/output/renderers/email/helpers.py
+- blob:2fb9713e8515e43b3e36e07a2be3ced7a1f4d6ee  src/output/renderers/email/html.py
+- blob:bb25c4b066279971960f78ed059df118f03c8148  src/services/stage_weather.py
+- fp:c8db14d56b79f8940c08cc932a2d559f7e169b71a22079d64858977c704d6a65  src/output/metric_format.py
+- fp:e250b54442e017ae1cf9aa41bcb20c870314083bd2071b86f110d127d2f9246e  src/output/renderers/email/helpers.py
+- fp:1c765498c5d7218b19d8802bfe4151a76ed6e6b9ac63438d41206b56e5cddbff  src/output/renderers/email/html.py
+- fp:6aae6638f5d9d99b99f010f8e2f8f23bc69003c43ffb9d89f2fde17c9c326367  src/services/stage_weather.py

@@ -53,6 +53,14 @@ Der PO nennt die Oberfläche dazu „eine Katastrophe“. Nutzer denken in „ge
   - **Rundungsnetz:** sind Von- und Bis-Wert nach der Anzeige-Rundung der Metrik (`get_decimals`) gleich, entsteht kein Ereignis, einheitlich für alle vier Kanäle (ADR-0095).
   - Verworfen: 1 Anzeigeeinheit (pendelt weiter bei 5,1/4,9), 10 % der Schwelle (Tagestief bei 0 °C ohne Puffer), halbe Sprung-Schwelle (verschluckt echte Alarme wie 4 → 9,9 mm).
 
+### Nachtrag 2026-12-03 · Die Etappen-Pille ist Leser der Ampel (Issue #3260, Scheibe S3b-2)
+
+- Die Etappen-Pille (Stage-Weather, App) bewertet eine Etappe nicht mehr über die RiskEngine, feste Schwellen und Wind-Exposition, sondern über dieselbe Abo-Ampel wie das Briefing: Stufe je Stundenzeile über `zeilen_stufe` in `src/output/metric_format.py`, Pille = schlechteste Stufe des Stunden-Risikopunkts. Vier Stufen `green|yellow|orange|red`.
+- Das Wort beschreibt, die Farbe bewertet: Die Pille benennt den Zustand, die Ampel des Abos bestimmt die Farbe. Keine zweite Metrikliste neben dem Katalog (ADR-0127).
+- Abgewählte Metriken und fehlende Werte werden nicht bewertet (kein Rückfall auf 0.0). Ohne Wetterbasis bleibt die Pille ohne Stufe.
+- Der SMS-Token `WE` bleibt auf `risk_thresholds` und Exposition gestützt; die Entfernung gehört zu Schritt 6 (#3260).
+- Überholt in diesem Punkt: `docs/specs/modules/stage_weather_python_endpoint.md` (RiskEngine-Pille, g/y/r), `docs/specs/modules/fix_1474b_gewitterschwelle_cockpit.md` (`has_any_risk`).
+
 ## Verworfene Alternativen
 
 - **Δ wie heute, nur einfacher benannt** (Karte `alarm_logik`, Variante „delta_einfach“): Die Ampel hätte nur das Briefing gefärbt und der Alarm einen zweiten Maßstab behalten. Damit blieben zwei Skalen je Metrik.
