@@ -131,7 +131,7 @@ def test_ac1_service_result_shape_and_explicit_none_field():
     assert "wind_max_kmh" in ws
     assert ws["wind_max_kmh"] is None, "Fehlender Wind-Wert muss explizit None sein, nicht weggelassen"
     assert ws["temp_min_c"] is not None
-    assert result["risk"] in ("green", "yellow", "red")
+    assert result["risk"] in ("green", "yellow", "orange", "red")
 
 
 # ---------------------------------------------------------------------------
@@ -163,12 +163,15 @@ def test_ac2_stage_risk_is_max_over_segments():
 
 
 # ---------------------------------------------------------------------------
-# AC-3: Grenzwert 70,0 -> gelb (Python-Semantik '> high')
+# AC-3: Grenzwert 70,0 -> rot unter der Ampel „Allgemein"
+# Issue #3260 S3b2 (Spec feat_3260_s3b2_pille_abo_ampel, AC-9): die Pille
+# bewertet aus der Abo-Ampel (Wind rot ab >= 70), wie das Briefing. Der alte
+# Erwartungswert 'yellow' (RiskEngine '> high') ist bewusst ueberholt.
 # ---------------------------------------------------------------------------
 
-def test_ac3_wind_exactly_70_is_yellow_not_red():
-    """AC-3: Wind/Boe exakt 70,0 km/h -> 'yellow' (nicht 'red'), weil Python
-    '> high' verlangt (Go war '>= high')."""
+def test_ac3_wind_exactly_70_is_red_under_allgemein():
+    """AC-3 (neu, #3260 S3b2 AC-9): Wind/Boe exakt 70,0 km/h -> 'red' unter
+    der Ampel „Allgemein" (Grenze ``>=``), wie der Stundenpunkt im Briefing."""
     from services.stage_weather import compute_stage_weather
 
     wp0 = _wp("g1", 2.0, -30.0, _LOW_ELEV, "08:05")
@@ -184,53 +187,16 @@ def test_ac3_wind_exactly_70_is_yellow_not_red():
     results = compute_stage_weather(trip, provider, user_id="nutzer_stage_weather")
 
     assert results["s1"] is not None
-    assert results["s1"]["risk"] == "yellow", (
-        f"Bei exakt 70,0 km/h muss 'yellow' gelten (nicht 'red'), sah {results['s1']}"
+    assert results["s1"]["risk"] == "red", (
+        f"Bei exakt 70,0 km/h unter Allgemein muss 'red' gelten, sah {results['s1']}"
     )
 
 
-# ---------------------------------------------------------------------------
-# AC-4: Wind-Exposition (Regel 9) escaliert gegenueber identischem
-# nicht-exponierten Segment
-# ---------------------------------------------------------------------------
-
-def test_ac4_wind_exposition_escalates_vs_non_exposed():
-    """AC-4: Exponiertes Segment (Hoehe >= 1500m) + Wind im Expositions-Band
-    (30-50 km/h) wird hoeher eingestuft als ein identisches, nicht-exponiertes
-    Segment mit demselben Wind."""
-    from services.stage_weather import compute_stage_weather
-
-    provider = _KeyedFakeProvider({
-        (4.0, -30.0): {"wind10m_kmh": 35.0},
-        (5.0, -30.0): {"wind10m_kmh": 35.0},
-        (6.0, -30.0): {"wind10m_kmh": 35.0},
-        (7.0, -30.0): {"wind10m_kmh": 35.0},
-    })
-
-    exposed_stage = _stage("exposed", TARGET_DATE, [
-        _wp("g1", 4.0, -30.0, _HIGH_ELEV, "08:10"),
-        _wp("g2", 5.0, -30.0, _HIGH_ELEV, "10:10"),
-    ])
-    non_exposed_stage = _stage("plain", TARGET_DATE, [
-        _wp("g1", 6.0, -30.0, _LOW_ELEV, "08:15"),
-        _wp("g2", 7.0, -30.0, _LOW_ELEV, "10:15"),
-    ])
-    trip = _trip("trip-ac4", [exposed_stage, non_exposed_stage])
-
-    results = compute_stage_weather(trip, provider, user_id="nutzer_stage_weather")
-
-    assert results["plain"] is not None
-    assert results["plain"]["risk"] == "green", (
-        f"Nicht-exponiert bei 35 km/h muss green bleiben, sah {results['plain']}"
-    )
-    assert results["exposed"] is not None
-    assert results["exposed"]["risk"] != "green", (
-        f"Exponiert bei 35 km/h muss ueber green liegen (Regel 9), sah {results['exposed']}"
-    )
-    assert results["exposed"]["risk"] != results["plain"]["risk"], (
-        "Exposition (Regel 9) muss das exponierte Segment hoeher einstufen als das "
-        "identische, nicht-exponierte Segment"
-    )
+# AC-4 (Wind-Exposition eskaliert die Pille) entfaellt mit Issue #3260 S3b2
+# (Spec feat_3260_s3b2_pille_abo_ampel, AC-8): die Pille ist Leser der
+# Abo-Ampel, die Exposition wirkt nur noch auf den SMS-Token ``WE``. Der
+# Nachweis „Exposition eskaliert die Pille nicht" steht in
+# tests/tdd/test_feat_3260_s3b2_pille_abo_ampel.py.
 
 
 # ---------------------------------------------------------------------------
@@ -272,7 +238,7 @@ def test_ac5_fail_soft_per_stage():
     results = compute_stage_weather(trip, provider, user_id="nutzer_stage_weather")
 
     assert results["ok"] is not None
-    assert results["ok"]["risk"] in ("green", "yellow", "red")
+    assert results["ok"]["risk"] in ("green", "yellow", "orange", "red")
     assert results["no_date"] is None
     assert results["zero_wp"] is None
     assert results["fetch_fails"] is None
@@ -341,4 +307,4 @@ def test_f001_broken_segment_build_does_not_crash_other_stages():
 
     assert results["B"] is None, f"Kaputte Segmentbildung muss die Stage auf None setzen, sah {results['B']}"
     assert results["A"] is not None, "Eine kaputte Stage darf andere Stages nicht mitreissen"
-    assert results["A"]["risk"] in ("green", "yellow", "red")
+    assert results["A"]["risk"] in ("green", "yellow", "orange", "red")

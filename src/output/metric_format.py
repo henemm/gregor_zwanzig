@@ -80,6 +80,10 @@ __all__ = [
     # Issue #3260 S3a: EINE Wortskala je Groesse.
     "wortstufe",
     "wort",
+    # Issue #3260 S3b2: EINE Bewertung je Stundenzeile (Briefing + Pille).
+    "zeilen_stufe",
+    "gewitter_stufe",
+    "mit_windrichtung",
 ]
 
 # Issue #1670: EIN "kein Wert"-Platzhalter fuer Trip- UND Compare-Mail.
@@ -267,6 +271,68 @@ def escalate_pair_watch(severities: dict) -> Optional[str]:
         if _side_is_yellow(severities, left) and _side_is_yellow(severities, right):
             return "orange"
     return None
+
+
+_STUFEN_FOLGE = ("green", "yellow", "orange", "red")
+
+#: Issue #3260 S3b2: Metriken des Stunden-Risikopunkts (Briefing-Zeile und
+#: Etappen-Pille) -- die Metrikmenge der Pille steht nur hier.
+_ZEILEN_METRIKEN = ("gust", "wind", "precipitation", "rain_probability", "visibility")
+#: Nur Partner der Paar-Eskalation (faerben die Zeile allein nicht).
+_PAAR_PARTNER = ("temperature", "fresh_snow")
+
+
+def mit_windrichtung(stufe: Optional[str], row: Optional[dict], *, ampel: dict) -> Optional[str]:
+    """Issue #3228: hoehere der beiden Stufen (``stufe`` und Windrichtungs-Ampel
+    aus ``row["_wind_unerwuenscht_kmh"]``), nicht addiert. Ohne Seitenkanal
+    bleibt ``stufe`` unveraendert. #3260 S3b2: zog aus ``email/helpers.py``
+    hierher; helpers re-exportiert."""
+    if not row or "_wind_unerwuenscht_kmh" not in row:
+        return stufe
+    richtung = severity_for("wind_direction", row["_wind_unerwuenscht_kmh"], ampel=ampel)
+    return max((s for s in (stufe, richtung) if s is not None),
+               key=_STUFEN_FOLGE.index, default=None)
+
+
+def gewitter_stufe(wert, *, ampel: dict) -> Optional[str]:
+    """Gewitter einer Stundenzeile: Stufenwort/Enum ueber ``thunder_color`` mit
+    der Abo-Ampel; roher Zahlenwert (Legacy-Datenpfad #1425) > 20 rot, > 0
+    orange; sonst ``None`` (keine Aussage)."""
+    from app.ampel import thunder_color
+
+    if isinstance(wert, str):
+        stufe = ThunderLevel.__members__.get(wert.upper())
+        band = thunder_color(stufe, ampel) if stufe is not None else None
+        if band is not None:
+            return band
+    zahl = _als_zahl(wert)
+    if zahl is None:
+        return None
+    # gz-thunder-scale: roher Zahlenwert (Legacy-Datenpfad #1425), keine diskrete Stufe -- bewusst kein thunder_ampel_band()
+    if zahl > 20:
+        return "red"
+    return "orange" if zahl > 0 else None
+
+
+def zeilen_stufe(row: dict, *, ampel: dict) -> str:
+    """Issue #3260 S3b2: Stufe ``green|yellow|orange|red`` einer Stundenzeile
+    (Katalog-Spaltenschluessel ``col_key``) -- der Stunden-Risikopunkt des
+    Briefings und die Etappen-Pille. Schaerfste Stufe aus Boeen, Wind (inkl.
+    Windrichtungs-Seitenkanal), Regen, Regen-Wahrscheinlichkeit, Sicht und
+    Gewitter; eine gelbe Zeile eskaliert auf orange, wenn ein Metrik-Paar
+    (``escalate_pair_watch``) beidseitig gelb ist. ``None`` bzw. ein fehlender
+    Wert wird nicht bewertet (kein 0.0-Ersatz); leere Zeile = ``green``."""
+    stufen = {
+        mid: severity_for(mid, _als_zahl(row.get(get_metric(mid).col_key)), ampel=ampel)
+        for mid in _ZEILEN_METRIKEN + _PAAR_PARTNER
+    }
+    stufen["wind"] = mit_windrichtung(stufen["wind"], row, ampel=ampel)
+    stufen["thunder"] = gewitter_stufe(row.get(get_metric("thunder").col_key), ampel=ampel)
+    worst = max((stufen[mid] for mid in _ZEILEN_METRIKEN + ("thunder",) if stufen[mid]),
+                default="green", key=_STUFEN_FOLGE.index)
+    if worst == "yellow" and escalate_pair_watch(stufen) == "orange":
+        return "orange"
+    return worst
 
 
 def label(metric_id: str, style: str = "label_de") -> str:

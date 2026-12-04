@@ -139,6 +139,8 @@ braucht **keine neue Verdrahtung**, nur das fehlende `.get(...)`.
 
 ### Hälfte B — Cockpit unterscheidet „kein Risiko vorhanden" von „Risiko der Stufe leicht"
 
+> **Überholt durch #3260 S3b2 (2026-12-03):** `has_any_risk` entfällt. Die Etappen-Pille wird aus der Abo-Ampel bewertet, Gewitter über die Ampel (`thunder_level`, Stufe „leicht" fest gelb, ADR-0106 P2). Der Abschnitt unten beschreibt den früheren Mechanismus und bleibt als Historie stehen. Gültig: `docs/specs/modules/feat_3260_s3b2_pille_abo_ampel.md`.
+
 `_compute_one_stage()` (`stage_weather.py:97-117`): statt nur der Höchststufe wird
 zusätzlich erfasst, ob IRGENDEIN Segment ein nicht-leeres `RiskAssessment.risks` hatte:
 
@@ -201,6 +203,8 @@ Known Limitations zur heutigen Alleinstellung von Gewitter).
     rot, ist die Umsetzung falsch, nicht der Test (CLAUDE.md-Vorgabe).
 
 **Hälfte B — Cockpit**
+
+> **AC-2, AC-3, AC-4 überholt durch #3260 S3b2 (2026-12-03):** Die Cockpit-Farbe kommt aus der Abo-Ampel (`thunder_level`), nicht aus `has_any_risk` und `_RISK_TO_COLOR`. Die Texte bleiben als Historie stehen.
 
 - **AC-3:** (Cockpit zeigt „leicht" künftig als Gelb) Given eine Etappe, deren einziges
   erkanntes Risiko ein leichtes Gewitter ist (`ThunderLevel.LOW`, sonst keine Risiken) /
@@ -302,4 +306,5 @@ Known Limitations zur heutigen Alleinstellung von Gewitter).
 
 ## Changelog
 
+- 2026-12-03: #3260 S3b2 — Hälfte B (`has_any_risk`, Cockpit-Gelb für „leicht") und AC-2, AC-3, AC-4 als überholt markiert; Gewitter-Farbe im Cockpit kommt aus der Abo-Ampel (`thunder_level`). Spec `docs/specs/modules/feat_3260_s3b2_pille_abo_ampel.md`.
 - 2026-08-03: Initial spec created (Issue #1474, Folge-Scheibe zu S3).

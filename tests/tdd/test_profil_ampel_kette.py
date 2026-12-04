@@ -942,6 +942,8 @@ DIENST_EINSTIEGE = {
     # Zeilenbeschriftung der Uebersicht auf.
     ("placements_view_service.py", "_trip_muster"): 1,
     ("placements_view_service.py", "_orte_muster"): 2,
+    # #3260 S3b2, ADR-0106: Etappen-Pille liest die Abo-Ampel
+    ("stage_weather.py", "_stage_stufe"): 1,
 }
 # #2796 S4a: diese Einstiege bestimmen nur die Vorlagen-ID (``template_id_for``), sie
 # loesen keine Ampel auf -- kein ``resolve_ampel``-Aufruf (die Mail loest selbst auf).

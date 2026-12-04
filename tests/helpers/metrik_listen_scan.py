@@ -400,12 +400,15 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     # drei neue Fundstellen. ``_PAIR_WATCH_ESCALATIONS`` ist eine 3-Tupel-Liste
     # von Metrik-Paaren; jedes Paar-Tupel qualifiziert einzeln als Sammlung
     # (Muster ``_DERIVED_METRIC_RULES`` oben), das mittlere Paar hat als
-    # zweites Element selbst ein Alternativ-Tupel ([1][1]). ``severities`` in
-    # ``_row_risk`` ist das Dict, das ``escalate_pair_watch`` konsumiert.
+    # zweites Element selbst ein Alternativ-Tupel ([1][1]).
     ("src/output/metric_format.py", "_PAIR_WATCH_ESCALATIONS[0]", "element"),
     ("src/output/metric_format.py", "_PAIR_WATCH_ESCALATIONS[1][1]", "element"),
     ("src/output/metric_format.py", "_PAIR_WATCH_ESCALATIONS[2]", "element"),
-    (_R + "email/html.py", "severities", "schluessel"),
+    # #3260 S3b2: von html.py::_row_risk (``severities``-Dict) nach
+    # metric_format.py::zeilen_stufe umgezogen; die Metrikmenge, die
+    # ``escalate_pair_watch`` dort konsumiert, steht in diesen zwei Tupeln.
+    ("src/output/metric_format.py", "_ZEILEN_METRIKEN", "element"),
+    ("src/output/metric_format.py", "_PAAR_PARTNER", "element"),
     ("src/services/day_comparison.py", "_METRIC_ID_TO_ENTRY_ATTR", "schluessel"),
     # #2666: Richtungswoerter liegen im Katalog, die Kennungsmenge bleibt hier.
     ("src/services/day_comparison.py", "_DIRECTION_METRICS", "element"),

@@ -5187,9 +5187,16 @@ die Python-`RiskEngine` — künftige Single Source of Truth der Cockpit-Risiko-
 - Nullbare Felder werden **explizit als `null`** serialisiert (nicht weggelassen).
 - Ein Stage-Result ist entweder komplett `null` (Fail-soft, s.u.) oder trägt sowohl
   `weather_summary` (non-null) als auch `risk` (non-null).
-- `risk` ∈ `"green"` \| `"yellow"` \| `"red"` — Maximum über alle Segmente der Etappe
-  (identisch zur Briefing-Bewertung derselben Segmente, inkl. Wind-Exposition Regel 9).
-  **Seit Issue #1474 Folge-Scheibe (`fix-1474-gewitterschwelle-cockpit`, 2026-08-04):**
+- `risk` ∈ `"green"` \| `"yellow"` \| `"orange"` \| `"red"` — **Seit Issue #3260 S3b2 (2026-12-03):**
+  die schlechteste Stufe des Stunden-Risikopunkts des Briefings derselben Etappe, bewertet
+  aus der Abo-Ampel des Trips (`metric_format.zeilen_stufe`, Funktion `_stage_stufe`). Vier
+  Stufen wie in der Ampel; RiskEngine und Wind-Exposition färben die Pille nicht mehr (Regel 9
+  entfällt für die Pille, der SMS-`WE`-Token bleibt unverändert). Eine Etappe ohne Wetterbasis
+  liefert `null` für das Stage-Result (kein Falsch-Grün). Spec:
+  `docs/specs/modules/feat_3260_s3b2_pille_abo_ampel.md`.
+  *Historisch (überholt durch S3b2):* Maximum über alle Segmente per RiskEngine mit
+  Wind-Exposition Regel 9, nur drei Werte.
+  **Seit Issue #1474 Folge-Scheibe (`fix-1474-gewitterschwelle-cockpit`, 2026-08-04, überholt durch #3260 S3b2):**
   `green` heißt „kein Segment hatte irgendein erkanntes Risiko"; `yellow` deckt sowohl
   `RiskLevel.MODERATE` als auch `RiskLevel.LOW` ab, sobald **mindestens ein** Segment
   überhaupt ein Risiko hatte (z. B. ein leichtes Gewitter) — vorher zeigte eine Etappe mit
@@ -5479,6 +5486,7 @@ Ablage: `GZ_DATA_DIR/mcp/clients.json` (DCR-Clients) und `GZ_DATA_DIR/mcp/tokens
 
 ## Changelog
 
+- 2026-12-03: Issue #3260 S3b2 (Spec `docs/specs/modules/feat_3260_s3b2_pille_abo_ampel.md`) — Stage-Weather-DTO `risk` (Abschnitt 23) hat den Wert `orange` als vierte Stufe: `green|yellow|orange|red`. Die Pille wird aus der Abo-Ampel bewertet (Parität mit dem Briefing), nicht mehr über die RiskEngine. Feldnamen und Struktur unverändert; `null` bei fehlender Wetterbasis.
 - 2026-11-30: Issue #3120 (Spec `docs/specs/modules/fix_3120_delta_alarm_ortszeitzone.md`) — Das Orts-Feld `timezone` wird von Python gelesen und beim Speichern erhalten (vorher verloren; Abschnitt 25). Kein Schema-Bruch: Feld nur wenn gesetzt, `omitempty` wie Go. Der Abweichungs-Alarm des Ortsvergleichs zeigt Uhrzeiten in der Orts-Zeitzone (Rückfall Koordinaten); Alarm-Felder bleiben unverändert.
 - 2026-11-28: Issue #2799 S7a2 (Spec `docs/specs/modules/feat_2799_s7a2_ampel_aktivierung.md`) — `cloud_total`, `cloud_low`, `dewpoint`, `sunshine` färben nach der Abo-Ampel (Pille, Trip-Stundentabelle, Orte-Übersicht/-Stunden, Ausblick, Telegram, SMS/Premium-SMS); Sonnenstunden nur als Tageswert (neue Stelle `telegram_stunde`). SMS-Token `CT`/`CL`/`DP`/`SU` zeigen ihren Wert erst ab Gelb (`sms_format.md` v2.51). Kein Endpunkt, kein Schemafeld geändert; Alarm unverändert.
 - 2026-11-27: Issue #3440 (Spec `docs/specs/modules/feat_3440_test_schicken_menue.md`, Scheibe S5a von #2797) — `POST /api/briefings/{id}/send` nimmt optional `channel` (`email|telegram|sms|premium_sms`) und sendet dann nur an diesen Kanal; unbekannt ⇒ 400 `invalid_channel` (Go und Python). Neu: `422 email_unverified` (Einzelversand an E-Mail bei unbestätigter Adresse). Erfolgsantwort für Trip und Vergleich enthält `sent_channels`. Kein Schema-Bruch: ohne `channel` bleibt das bisherige Verhalten. Abschnitt 10.1.

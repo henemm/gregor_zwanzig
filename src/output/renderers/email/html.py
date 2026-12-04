@@ -21,7 +21,7 @@ from app.models import (
     Corridor, SegmentWeatherData, ThunderLevel, UnifiedWeatherDisplayConfig,
     WeatherChange,
 )
-from output.metric_format import escalate_pair_watch, severity_for, thunder_ampel_band
+from output.metric_format import gewitter_stufe, severity_for, zeilen_stufe
 from output.renderers.email.helpers import _thunder_band
 
 if TYPE_CHECKING:
@@ -152,121 +152,25 @@ def _risk_dot(color: str) -> str:
     )
 
 
-def _safe_float(v, default: float = 0.0) -> float:
-    """Best-effort numeric coercion; non-numeric values (e.g. enums) → default."""
-    try:
-        return float(v)
-    except (TypeError, ValueError):
-        return default
-
-
-_AMPEL_BAND_RISK = {"green": "ok", "yellow": "yellow", "orange": "watch", "red": "risk"}
+# Issue #3260 S3b2: Stufe -> Punkt-Vokabular des Zeilenpunkts.
+_STUFE_ZU_PUNKT = {"green": "ok", "yellow": "yellow", "orange": "watch", "red": "risk"}
 
 
 def _thunder_risk_level(thunder, *, ampel: dict) -> Optional[str]:
-    """Bestimmt den Risiko-Beitrag von Gewitter fuer `_row_risk` (Issue #1418
-    Fehler 1; Issue #1927 v1.1: eigenstaendige Gelb-Stufe fuer LOW). `r["thunder"]`
-    traegt in beiden Produktionspfaden (`trip_report.py: _dp_to_row` /
-    `_aggregate_night_block`) einen `ThunderLevel`-Stufenwert (NONE/LOW/MED/HIGH,
-    Issue #1474), keinen Zahlenwert — ein reiner `> 20`-Zahlenvergleich
-    (frueher via `_safe_float`) war deshalb immer falsch. `ThunderLevel` erbt
-    von `str`, daher deckt der String-Vergleich sowohl die Enum-Instanz als
-    auch die reine String-Form ("HIGH"/"MED"/"LOW", s. `outlook.py`/
-    `helpers.py`: `.upper()` auf `stage.get("thunder", ...)`) ab. Der
-    historische Zahlenwert (Regressionsschutz AC-7, #1377 — Gewitter war
-    dort ausdruecklich ausgenommen) bleibt als Fallback erhalten.
-
-    Die Stufen-Uebersetzung liest seit Issue #2011 tatsaechlich
-    `thunder_ampel_band()` (`metric_format.py`: NONE→green, LOW→yellow,
-    MED→orange, HIGH→red) statt einer eigenen Wort-Kette; NONE liefert damit
-    'ok' statt None (an jeder Pruefstelle gleich wirkungslos, s. Spec
-    fix_2010_2011_gewitter_stufenwoerter „Known Limitations").
-    Liefert 'risk'/'watch'/'yellow'/'ok'/None (kein Beitrag) — nie einen Absturz.
-
-    Issue #2792 S1c-4b Fix-Loop 1 (F001, AC-5, Spec Punkt 7): der Zeilenpunkt
-    ist eine Farbe -- die Stufe wird ueber dieselbe zentrale Abbildung
-    ``thunder_color`` mit der Abo-Ampel uebersetzt wie die Gewitterzelle
-    (Wassersport „mittel" = rot), nicht ueber das statische Band.
-    """
-    if isinstance(thunder, str):
-        stufe = ThunderLevel.__members__.get(thunder.upper())
-        band = _thunder_band(stufe, ampel=ampel) if stufe is not None else None
-        if band is not None:
-            return _AMPEL_BAND_RISK[band]
-
-    num = _safe_float(thunder, None)
-    if num is not None:
-        # gz-thunder-scale: roher Zahlenwert (Legacy-Datenpfad #1425), keine diskrete Stufe -- bewusst kein thunder_ampel_band()
-        if num > 20:
-            return "risk"
-        if num > 0:
-            return "watch"
-    return None
+    """Gewitter-Beitrag im Punkt-Vokabular ('risk'/'watch'/'yellow'/'ok'/None).
+    Issue #3260 S3b2: duenner Adapter auf ``metric_format.gewitter_stufe``
+    (Stufe ueber die Abo-Ampel, Legacy-Zahl > 20 rot / > 0 orange)."""
+    return _STUFE_ZU_PUNKT.get(gewitter_stufe(thunder, ampel=ampel))
 
 
 def _row_risk(r: dict, *, ampel: dict) -> str:
-    """Bestimmt Risk-Level pro Tabellenzeile aus Katalog-Schwellen (Issue #1377
-    Scheibe B, AC-10; Issue #1927 Wiedereroeffnung, Spec
-    fix_1927_risk_dot_kombi_regel). Gewitter-Zellfaerbung bleibt hartcodiert
-    (kein `display_thresholds` im Katalog, s. Spec „Known Limitations") —
-    Wind/Böen/Regen/Regenwahrsch./Sicht fragen dieselbe `severity_for`-Quelle
-    wie die Einzelzellen; die schärfste der resultierenden Stufen entscheidet
-    zusammen mit Gewitter (Stufenvergleich, s. `_thunder_risk_level`, Issue
-    #1418 Fehler 1). Das Punkt-Vokabular ist seit #1927 echt vierwertig
-    (green→ok, yellow→yellow, orange→watch, red→risk); eine gelbe Zeile
-    eskaliert zusätzlich auf orange/watch, wenn eines der drei fest
-    definierten Metrik-Paare (`escalate_pair_watch`) beide Partner gleichzeitig
-    gelb liefert.
-    """
-    thunder_level = _thunder_risk_level(r.get("thunder"), ampel=ampel)
-    if thunder_level == "risk":
-        return "risk"
+    """Stunden-Risikopunkt einer Tabellenzeile ('ok'/'yellow'/'watch'/'risk').
 
-    # Fix #1927: Katalog-Spaltenschluessel ist "visibility"
-    # (metric_catalog.py:556, col_key="visibility") — "vis" existiert in keiner
-    # Produktionszeile und fiel deshalb immer auf den Default 99 km zurueck.
-    # Issue #2792 S1c-4b Fix-Loop 1: die Zeilen tragen Sicht in Metern
-    # (``_dp_to_row``); die fruehere Vermutung „<= 100 heisst km" machte
-    # dichten Nebel (80 m) zu 80 km und den Zeilenpunkt gruen. Fehlt der Wert,
-    # bleibt die Sicht unbewertet (kein Ersatzwert).
-    vis_raw = r.get("visibility")
-    vis_m = None if vis_raw is None else _safe_float(vis_raw, float("nan"))
-    if vis_m is not None and vis_m != vis_m:  # nicht numerisch
-        vis_m = None
-
-    gust_sev = severity_for("gust", _safe_float(r.get("gust")), ampel=ampel)
-    # Issue #3228: Windrichtung (Seitenkanal) hebt die Windstufe, nie addiert.
-    wind_sev = mit_windrichtung(
-        severity_for("wind", _safe_float(r.get("wind")), ampel=ampel), r, ampel=ampel)
-    precip_sev = severity_for("precipitation", _safe_float(r.get("precip")), ampel=ampel)
-    pop_sev = severity_for("rain_probability", _safe_float(r.get("pop")), ampel=ampel)
-    visibility_sev = severity_for("visibility", vis_m, ampel=ampel)
-
-    _STAGES = ("green", "yellow", "orange", "red")
-    levels = [gust_sev, wind_sev, precip_sev, pop_sev, visibility_sev]
-    worst = max((lvl for lvl in levels if lvl is not None), default="green", key=_STAGES.index)
-
-    if worst == "yellow":
-        severities = {
-            "precipitation": precip_sev,
-            "temperature": severity_for("temperature", _safe_float(r.get("temp")), ampel=ampel),
-            "rain_probability": pop_sev,
-            "thunder": thunder_level,
-            "wind": wind_sev,
-            "gust": gust_sev,
-            "visibility": visibility_sev,
-            "fresh_snow": severity_for("fresh_snow", _safe_float(r.get("fresh_snow")), ampel=ampel),
-        }
-        if escalate_pair_watch(severities) == "orange":
-            worst = "orange"
-
-    if worst == "red":
-        return "risk"
-    if worst == "orange" or thunder_level == "watch":
-        return "watch"
-    if worst == "yellow" or thunder_level == "yellow":
-        return "yellow"
-    return "ok"
+    Issue #3260 S3b2: duenner Adapter -- die Bewertung (Boeen, Wind inkl.
+    Richtung, Regen, Regen-W., Sicht, Gewitter, Paar-Eskalation) ist
+    ``metric_format.zeilen_stufe``, dieselbe Funktion wie die Etappen-Pille.
+    Fehlende Werte (``None``) werden nicht bewertet."""
+    return _STUFE_ZU_PUNKT[zeilen_stufe(r, ampel=ampel)]
 
 
 # Fix #1927: Der Risk-Punkt hat keine eigene Palette mehr. Das vierwertige
@@ -671,7 +575,7 @@ def _render_html_table(
             # `thunder` als reinen Zahlenwert statt ThunderLevel-Stufe (z.B.
             # aeltere Test-/Datenpfade) -- `thunder_ampel_band` kennt nur
             # Stufen und liefert dafuer still `None` (kein Hintergrund). Der
-            # Zahlen-Rueckfall ueber `_thunder_risk_level` (risk/watch,
+            # Zahlen-Rueckfall ueber `gewitter_stufe` (rot/orange,
             # Stand vor #1491) bleibt an dieser EINEN Stelle erhalten.
             # Issue #2792 S1c-4b (AC-5): Stufenwert ueber die zentrale
             # Abbildung `thunder_color` mit der Abo-Ampel.
@@ -679,10 +583,7 @@ def _render_html_table(
                 if isinstance(raw_val, str):
                     cell_bg = _ampel_cell_bg(_thunder_band(raw_val, ampel=ampel))
                 else:
-                    _numeric_thunder_level = {
-                        "risk": "red", "watch": "orange",
-                    }.get(_thunder_risk_level(raw_val, ampel=ampel))
-                    cell_bg = _ampel_cell_bg(_numeric_thunder_level)
+                    cell_bg = _ampel_cell_bg(gewitter_stufe(raw_val, ampel=ampel))
 
             # Issue #2792 S1c-4b (AC-24): keine Korridor-Markierung mehr.
             # Issue #995 (Gruppe B): Zell-Tönung + Padding direkt inline auf das

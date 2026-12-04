@@ -134,7 +134,7 @@
       "VERARBEITUNG_AUSSEN": 7
     },
     "src/output/renderers/email/html.py": {
-      "ID_SAMMLUNG": 3,
+      "ID_SAMMLUNG": 2,
       "ID_VERZWEIGUNG": 2,
       "SCHWELLE": 2,
       "VERARBEITUNG_AUSSEN": 1
@@ -216,5 +216,5 @@
       "VERARBEITUNG_AUSSEN": 1
     }
   },
-  "hoechststand": 382
+  "hoechststand": 381
 }
