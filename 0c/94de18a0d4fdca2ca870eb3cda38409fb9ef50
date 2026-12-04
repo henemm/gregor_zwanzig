@@ -1,0 +1,52 @@
+{
+  "verified_commit": "0c94de18a0d4fdca2ca870eb3cda38409fb9ef50",
+  "findings": [
+    {
+      "ac": "AC-11",
+      "status": "PASS",
+      "url": "staging mail (trip, de)",
+      "evidence": "mail-pruefen beide: Trip-Briefing GZM 041124-e9a1079f zugestellt, briefing_mail_validator Exit 0 mit nachgezogenen _AMPEL_SPALTEN (gefuehlte Temperatur, UV, Neuschnee)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-11",
+      "status": "PASS",
+      "url": "staging mail (compare, de)",
+      "evidence": "Orts-Vergleich GZM 041124-e9a1079f Vergleich zugestellt, email_spec_validator Exit 0 mit _ORTE_AMPEL",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-11",
+      "status": "PASS",
+      "url": "staging mail (trip+compare, en)",
+      "evidence": "mail-pruefen beide en: GZM 041124-e2f5d942 Trip und Vergleich zugestellt, beide Validatoren Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1..AC-10",
+      "status": "PASS",
+      "url": "Kern-Schicht",
+      "evidence": "tests/tdd/test_3260_s3c_faerbung_eine_quelle.py 18 passed mit echtem Renderer; CI 6/6 gruen auf PR #3783; Staging /api/health commit 0c94de18a",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-04T11:24:47.834604+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: S3c Faerbung: Trip- und Orts-Mail DE/EN auf Staging zugestellt, Validatoren Exit 0 (AC-11); AC-1 bis AC-10 in Kern-Tests und CI gruen",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: S3c Faerbung: Trip- und Orts-Mail DE/EN auf Staging zugestellt, Validatoren Exit 0 (AC-11); AC-1 bis AC-10 in Kern-Tests und CI gruen",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-04T11:24:47.834604+00:00"
+    }
+  }
+}
