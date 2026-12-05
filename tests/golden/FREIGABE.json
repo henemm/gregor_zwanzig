@@ -689,16 +689,18 @@
    "beleg": "#1996"
   },
   "f10_vergleich_flaechen/funktionen.de.txt": {
-   "sha256": "3c1cc4fa5e9ce3fb82b512a33a51f40a83303904bb2de07f183dad5337c5a211",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "80d0f802bb1527c63f91181916105866275037d8f46aa292062b811d40478211",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3813",
+   "notiz": "Checkliste 3 Schritte nach Reitern, Kürzel-Hilfe ohne C, Entwurfstext ohne Idealwerte (Spec feat_3260_s4a Vorher/Nachher, Spec-Freigabe im PO-Auftrag #3260 ohne Rückfrage)"
   },
   "f10_vergleich_flaechen/funktionen.en.txt": {
-   "sha256": "6d276244737e4aca26ae8e649c8a5fa4d39610db23a5b728f82465069c0cfb2c",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "e3e7bf76caa7a1ccc5d008e62768c10932a1f283902d625fae46f17361d95a9b",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3813",
+   "notiz": "Checkliste 3 Schritte nach Reitern, Kürzel-Hilfe ohne C, Entwurfstext ohne Idealwerte (Spec feat_3260_s4a Vorher/Nachher, Spec-Freigabe im PO-Auftrag #3260 ohne Rückfrage)"
   },
   "f10_vergleich_flaechen/hub_orte.de.html": {
    "sha256": "7d434fcfafd65564a4d14939522510305ca20fc01a14603c91b2c7b257b29fa1",
@@ -777,18 +779,18 @@
    "notiz": "Bereichsname Orte in Menü, Liste, Archiv, Startseite, Anlegen; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
   },
   "f3_home_listen/cockpit_planung.de.html": {
-   "sha256": "14a77aea017fc217685822bf07bd7da274722269f53778faf03877d1ef61ab50",
+   "sha256": "353de24900ae965729a9ebfc43da41915c863a85127a5b95734da3e6257fc83a",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3639",
-   "notiz": "Bereichsname Orte in Menü, Liste, Archiv, Startseite, Anlegen; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
+   "datum": "2026-12-05",
+   "beleg": "#3813",
+   "notiz": "Checkliste 3 Schritte nach Reitern, Kürzel-Hilfe ohne C, Entwurfstext ohne Idealwerte (Spec feat_3260_s4a Vorher/Nachher, Spec-Freigabe im PO-Auftrag #3260 ohne Rückfrage)"
   },
   "f3_home_listen/cockpit_planung.en.html": {
-   "sha256": "b857352d50a49f2e6de1063cee771e59c422274f29b8c9592208b867b78c2734",
-   "art": "technisch",
-   "datum": "2026-12-02",
-   "beleg": "#3639",
-   "notiz": "Zusammenführung der PO-freigegebenen Fassungen #3587 (1 Ort) und #3639 (Bereichsname Orte) beim Einmischen von main; sichtbare Texte nur die freigegebenen Umbenennungen"
+   "sha256": "4e74413bec7f15550a07504fa5062c492b2d6aac3601fff5b7c78d1421e4947b",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3813",
+   "notiz": "Checkliste 3 Schritte nach Reitern, Kürzel-Hilfe ohne C, Entwurfstext ohne Idealwerte (Spec feat_3260_s4a Vorher/Nachher, Spec-Freigabe im PO-Auftrag #3260 ohne Rückfrage)"
   },
   "f3_home_listen/cockpit_trip.de.html": {
    "sha256": "b38a28b1a6eb2e1ff281ab47f2267083622ac0d57d44dda0d4cc29b65fbf2a2f",
@@ -1237,22 +1239,25 @@
    "beleg": "#1996"
   },
   "inbound/kuerzel.de.txt": {
-   "sha256": "28db394d7c0bbcb23bab89a7871892a9117e3f74ce2b7803f5abca668e723376",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "53f705cde5d8066d009a5a6286d916318db086767e7e32b4d172e7e49bf50955",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3813",
+   "notiz": "Checkliste 3 Schritte nach Reitern, Kürzel-Hilfe ohne C, Entwurfstext ohne Idealwerte (Spec feat_3260_s4a Vorher/Nachher, Spec-Freigabe im PO-Auftrag #3260 ohne Rückfrage)"
   },
   "inbound/kuerzel.en.txt": {
-   "sha256": "06d59eb45beb2e32518568de66dd4acf5a76f986ec6e083bfed632329624fb4c",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "b30fc7224f626281f90f0e08f138e36d4db6204e232d9c12da8f5f37fa88634b",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3813",
+   "notiz": "Checkliste 3 Schritte nach Reitern, Kürzel-Hilfe ohne C, Entwurfstext ohne Idealwerte (Spec feat_3260_s4a Vorher/Nachher, Spec-Freigabe im PO-Auftrag #3260 ohne Rückfrage)"
   },
   "inbound/kurz_codes.en.txt": {
-   "sha256": "06d59eb45beb2e32518568de66dd4acf5a76f986ec6e083bfed632329624fb4c",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "b30fc7224f626281f90f0e08f138e36d4db6204e232d9c12da8f5f37fa88634b",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3813",
+   "notiz": "Checkliste 3 Schritte nach Reitern, Kürzel-Hilfe ohne C, Entwurfstext ohne Idealwerte (Spec feat_3260_s4a Vorher/Nachher, Spec-Freigabe im PO-Auftrag #3260 ohne Rückfrage)"
   },
   "inbound/kurz_hilfe.en.txt": {
    "sha256": "a69b902370d2a960120c8660a4031381bd672e14276c226bc961b6f334a5b51b",
@@ -1376,16 +1381,18 @@
    "beleg": "#1996"
   },
   "inbound/weitere.de.txt": {
-   "sha256": "19eb4539acd439be70caf58bd8ec6e54ef42e025daddadaff081d38238760799",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "13f0e4f078c504abd982016565892474270d4dfa17a1ae76b450bc79f29dc61d",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3813",
+   "notiz": "Checkliste 3 Schritte nach Reitern, Kürzel-Hilfe ohne C, Entwurfstext ohne Idealwerte (Spec feat_3260_s4a Vorher/Nachher, Spec-Freigabe im PO-Auftrag #3260 ohne Rückfrage)"
   },
   "inbound/weitere.en.txt": {
-   "sha256": "85993aad93cf9ea879842767dcf0c65db017d2949be5ade88d83de060b9ee93d",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "6bb9f2c3b328e020f97314e5de7709a2758fbf2390c7a22bc915a6679f44f1f3",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3813",
+   "notiz": "Checkliste 3 Schritte nach Reitern, Kürzel-Hilfe ohne C, Entwurfstext ohne Idealwerte (Spec feat_3260_s4a Vorher/Nachher, Spec-Freigabe im PO-Auftrag #3260 ohne Rückfrage)"
   },
   "onset_2982/golden.json": {
    "sha256": "c9a3fa47d68e4f7730d5a372f72a9a4b6cff479e269fdd3b4390511c636857f5",
