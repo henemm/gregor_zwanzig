@@ -1573,7 +1573,8 @@ def test_f017_leere_grundauswahl_und_unbekannter_modus(tmp_path, aendern, exit_s
     ({"aggregation": {"profile": "wintersport"}}, "visibility", "unten", True, False),
     ({"aggregation": {"profile": "wintersport"}}, "fresh_snow", "oben", True, False),
     ({"aggregation": {"profile": "wandern"}}, "uv_index", "oben", True, False),
-    ({"aggregation": {"profile": "summer_trekking"}}, "uv_index", "oben", False, False),
+    # #3776: summer_trekking -> alpen-trekking (uv_index aktiv)
+    ({"aggregation": {"profile": "summer_trekking"}}, "uv_index", "oben", True, False),
     # nur die Tabelle gespeichert: Standard wie ohne display_config, Form aus der Tabelle
     ({"aggregation": {"profile": "wintersport"}, "display_config": {"placements": {"rows": []}}},
      "visibility", "unten", True, False),
@@ -1583,7 +1584,7 @@ def test_f017_leere_grundauswahl_und_unbekannter_modus(tmp_path, aendern, exit_s
     ({"display_config": {"metrics": []}}, "uv_index", "oben", False, False),
 ], ids=["ohne_dc_boeen", "ohne_dc_gewitter", "ohne_dc_sicht", "ohne_dc_tagestief", "dc_null_gewitter",
         "ohne_dc_wintersport_sicht", "ohne_dc_wintersport_neuschnee", "ohne_dc_wandern_uv",
-        "ohne_dc_trekking_ohne_uv", "nur_tabelle_wintersport", "nur_tabelle_roh",
+        "ohne_dc_trekking_mit_uv", "nur_tabelle_wintersport", "nur_tabelle_roh",
         "dc_null_sicht", "dc_null_wind", "metrics_leer_uv"])
 def test_f017_standard_des_ladepfads(konfig, mid, seite, aktiv, einfach):
     pruefer = _modul()
