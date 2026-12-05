@@ -1075,16 +1075,18 @@
    "beleg": "#1996"
   },
   "f9_trip_flaechen/etappen.de.html": {
-   "sha256": "d204cdc3ec7f6614c87b29e6c7040f5c3fccdbf033c0e3aa7be9c6ea01ccf3f5",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "facaec2f59a4f2ce40b94258b1bac82461e08d4793c12e627d3cb93e98e91703",
+   "art": "technisch",
+   "datum": "2026-12-05",
+   "beleg": "#3774",
+   "notiz": "Prüfstand-Ausgabe der nie eingebundenen StageList/StageDetailRow entfernt; übrige Zeilen byte-gleich, für Nutzer nichts sichtbar"
   },
   "f9_trip_flaechen/etappen.en.html": {
-   "sha256": "48d3f3dd1ff5f59b231c89a107c8249e9186feb0589d3b119c4be35295b26523",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "b7d148e4903099a1e6d174e0de845efe8c622389ceed42167a479223ddfcc8e8",
+   "art": "technisch",
+   "datum": "2026-12-05",
+   "beleg": "#3774",
+   "notiz": "Prüfstand-Ausgabe der nie eingebundenen StageList/StageDetailRow entfernt; übrige Zeilen byte-gleich, für Nutzer nichts sichtbar"
   },
   "f9_trip_flaechen/etappen_editor_desktop.de.html": {
    "sha256": "dceaa697556aa1e17c9221cd1b61de871486f9b201aa8c746184cb06a36555c9",

@@ -593,8 +593,6 @@ const BESTAND: string[] = [
 	'lib/components/trip-detail/FullProfile.svelte',
 	'lib/components/trip-detail/HubOverview.svelte',
 	'lib/components/trip-detail/ReportLine.svelte',
-	'lib/components/trip-detail/StageDetailRow.svelte',
-	'lib/components/trip-detail/StageList.svelte',
 	'lib/components/trip-detail/TripHeader.svelte',
 	'lib/components/trip-detail/TripStageRow.svelte',
 	'lib/components/trip-detail/TripTabs.svelte',
@@ -703,7 +701,8 @@ const BESTAND: string[] = [
 // #3020 R2: Restbestand geloescht, davon in BESTAND OutputLayoutEditor, ActiveMetricRow, BucketSection,
 // BucketSectionOff, ChannelLimitMarkers, PresetRow, TablePreview (162 → 155).
 // #3458: alerts-tab/AlertPreviewCard.svelte geloescht (Alarm-Vorschau-Oberflaeche) (155 → 154).
-const BESTAND_OBERGRENZE = 154;
+// #3774: zwei tote trip-detail-Etappenkomponenten geloescht (eine Risiko→Pille-Quelle) (154 → 152).
+const BESTAND_OBERGRENZE = 152;
 
 /** Token-Verstöße je Baustein-Datei (Ist-Stand 2026-11-10, ADR-0112). Darf nur sinken. */
 const AUSNAHMEN: Ausnahmen = {
