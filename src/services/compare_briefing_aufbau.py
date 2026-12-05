@@ -215,10 +215,11 @@ def compare_email_rendern(kontext: dict, *, lang: Lang = "de", undelivered=None)
     )
 
 
-def _orte_sms_rendern(kontext: dict, max_chars: int) -> str:
+def _orte_sms_rendern(kontext: dict, max_chars: int, *, telegram: bool = False) -> str:
     """Orte-SMS mit Zeichengrenze ``max_chars`` (Issue #3172, ADR-0125):
     Hervorhebung `@h` nach der Abo-Ampel wie im Trip (aufgeloest im Renderer
-    aus ``preset``, Einstieg wie ``render_compare_telegram``)."""
+    aus ``preset``, Einstieg wie ``render_compare_telegram``). ``telegram``
+    (#3758): derselbe Inhalt als Telegram-Kurzform (ein Token je Zeile)."""
     from output.renderers.comparison import render_compare_sms
 
     opts = kontext["opts"]
@@ -226,7 +227,7 @@ def _orte_sms_rendern(kontext: dict, max_chars: int) -> str:
         kontext["result"], enabled_metrics=opts.enabled_metrics_by_channel["sms"],
         unresolved_count=opts.unresolved_by_channel.get("sms", 0),
         metric_formats=opts.metric_formats("sms"),
-        preset=kontext["preset"], max_chars=max_chars,
+        preset=kontext["preset"], max_chars=max_chars, telegram=telegram,
     )
 
 
@@ -242,7 +243,8 @@ def compare_premium_sms_rendern(kontext: dict, sms: str) -> str:
 
 def compare_kanaltexte_rendern(kontext: dict, *, lang: Lang = "de") -> tuple[str, list[str]]:
     """(SMS-Text, Telegram-Nachrichten). Telegram-Stil "kurzform" = EINE
-    Nachricht mit dem Text der SMS (Issue #2422 S5, AC-28), sonst Kopf-Nachricht
+    Nachricht mit dem Text der SMS (Issue #2422 S5, AC-28), seit #3758 je Ort
+    ein Block mit einem Token je Zeile (normalisiert == SMS), sonst Kopf-Nachricht
     + je Ort eine Nachricht (ADR-0134, #3710). Die SMS hat 160 Zeichen wie die
     Trip-SMS (#3172); die Premium-SMS liefert ``compare_premium_sms_rendern``."""
     from output.renderers.comparison import ORTE_SMS_MAX_ZEICHEN, render_compare_telegram
@@ -251,7 +253,7 @@ def compare_kanaltexte_rendern(kontext: dict, *, lang: Lang = "de") -> tuple[str
     opts, result, preset = kontext["opts"], kontext["result"], kontext["preset"]
     sms = _orte_sms_rendern(kontext, ORTE_SMS_MAX_ZEICHEN)
     if effective_compare_telegram_style(preset) == "kurzform":
-        return sms, [sms]
+        return sms, [_orte_sms_rendern(kontext, ORTE_SMS_MAX_ZEICHEN, telegram=True)]
     telegram = render_compare_telegram(
         result,
         enabled_metrics=opts.enabled_metrics_by_channel["telegram"],

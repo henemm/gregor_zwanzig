@@ -400,8 +400,12 @@ def test_ac10_kurzform_versand_eine_nachricht_ohne_parse_mode_waechter(umgebung)
     sent = fake.an(numerische_chat_id(NUTZER_A))
     assert len(sent) == 1, f"Kurzform = genau eine Nachricht, waren {len(sent)}"
     assert "parse_mode" not in sent[0]
-    assert sms.calls and sent[0]["text"] == sms.calls[0][0][0], (sent[0]["text"], sms.calls)
-    assert re.match(r"^O1 ", sent[0]["text"]), sent[0]["text"]
+    # #3758: Kurzform mehrzeilig (ein Token je Zeile), normalisiert == SMS.
+    from tests.helpers.kurzform_zeilen import kurzform_als_sms
+
+    text = kurzform_als_sms(sent[0]["text"])
+    assert sms.calls and text == sms.calls[0][0][0], (sent[0]["text"], sms.calls)
+    assert re.match(r"^O1\n", sent[0]["text"]), sent[0]["text"]
 
 
 # ═══════════════════════════ AC-13 ═══════════════════════════════════════════

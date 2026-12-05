@@ -704,6 +704,11 @@ Doppelpunkt**, zwischen Orten steht **ein Leerzeichen** (kein `; `). Die Karte �
 | alle Orte ohne Daten | `O1 n/a O2 n/a` (kein Sondertext; der Versand schickt dann nichts, `no_weather`) |
 | leere SMS-Liste | `O1 O2` |
 
+**Telegram-Kurzstil (#3758, Scheibe A2 aus #3706):** derselbe Text, aber je Ort ein Block mit
+einem Token je Zeile (`+k Orte`/`X?` je eine Zeile am Ende); Umbrüche zu je einem Leerzeichen
+normalisiert ergeben die SMS Zeichen für Zeichen, die SMS selbst bleibt byte-gleich
+(`telegram_format.md` §2).
+
 **Zeichengrenze:** 160 wie die Trip-SMS (`SMSTripFormatter.format_sms(max_length=160)`). Die
 Premium-SMS ist derselbe Text, solange er ≤ 153 Zeichen hat; sonst kürzt derselbe Renderer mit 153
 (Regel wie beim Trip, #3100; `compare_briefing_aufbau.compare_premium_sms_rendern`).
@@ -974,6 +979,7 @@ Implementationen, die SMS-Text und E-Mail-Subject getrennt erzeugen, sind als **
 | 2.54 | 2026-11-30 | **Tagesfenster gilt für alles (Issue #3091, PO-Entscheidung 2026-11-30, ADR-0035-Nachtrag).** `L`/`D`/`FL`/`FD` lesen das Tagesfenster (`build_day_window_points`; Standard 04–19, Konfiguration `day_window_*`) statt der Gehzeit; dieselbe Punktmenge speist Mail-Pillen (auch Temperatur, Wolken, Feuchte), Kurzzusammenfassung, Telegram-Kurzübersicht, Ausblick und die Stundentabellen (Mail-Etappentabelle, Telegram-Segment-Bubbles: erste Zeile = Fensterstart, letzte = Ankunft bzw. Fensterende). Premium-SMS trägt denselben Text. `N`/`FN` bleiben Nachtfenster. Die Aufteilung aus #1317/#1417 ist abgelöst. |
 | 2.55 | 2026-12-03 | **§3.1: km-Bereich im Etappennamen bleibt in der Trip-SMS erhalten (Issue #3184).** `_sms_stage_prefix` kürzte vor `_sanitize_stage_name` auf 10 Zeichen und verlor `km0-11`; jetzt `GR221 Mallorca km0-11` → `GR221 Mall km0-11`. Spec: `docs/specs/modules/feat_3184_sms_km_bereich.md`. |
 | 2.56 | 2026-12-03 | **§3.4e: Hinweis Telegram-Kurzform mehrzeilig (Issue #3706).** Die Trip-Kurzform zeigt ein Token je Zeile; normalisiert gleich dem SMS-Text. SMS-Text unverändert. Spec: `docs/specs/modules/feat_3706_telegram_kurzform_zeilen.md`. |
+| 2.57 | 2026-12-04 | **§5b: Hinweis Orte-Telegram-Kurzform mehrzeilig (Issue #3758).** Je Ort ein Block, ein Token je Zeile; normalisiert gleich der Orte-SMS. Orte-SMS und Premium-SMS unverändert. Spec: `docs/specs/modules/feat_3758_orte_kurzform_zeilen.md`. |
 
 **Quellen für v2.0:**
 - Vorgänger-Repo `henemm/weather_email_autobot`:
