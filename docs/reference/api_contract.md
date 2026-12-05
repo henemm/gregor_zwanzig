@@ -1555,7 +1555,8 @@ placements = { version: 1,
                   metrics: [<katalog-id>, ...] } }  // gewählte Metriken, die der Lader (app.loader.load_trip) für den Trip
                                 // wählt, in Lader-Folge (enabled, ohne abgeleitete Kinder). quelle: eigene Anzeige-Einstellung
                                 // (auch {}, metrics: [] oder null = Register-Standard), sonst Migration aus weather_config bzw.
-                                // Profil-Vorlage WEATHER_TEMPLATES[aggregation.profile] (fehlt display_config oder trägt es nur
+                                // Profil-Vorlage WEATHER_TEMPLATES[vorlage_fuer_profil(aggregation.profile)] (Zuordnung in
+                                // app/profile.py, summer_trekking → alpen-trekking, #3776; fehlt display_config oder trägt es nur
                                 // placements, #3122 B2b). Der Reiter Wetter nimmt diese Liste, wenn das Abo keine eigene
                                 // Anzeige-Einstellung trägt (Reiter = Karte = Mail); fehlt sie, zeigt er einen Fehler statt
                                 // des Register-Standards. Die Vorschau (#3304) liefert das Feld für den Trip-Entwurf ebenso.
