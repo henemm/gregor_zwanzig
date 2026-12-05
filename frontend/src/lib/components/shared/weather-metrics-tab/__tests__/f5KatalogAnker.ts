@@ -15,15 +15,13 @@
 
 export const F5_ANKER: [schluessel: string, de: string, en: string][] = [
 	// Reiter: Laden, Fehler, Speichern-Leiste (WeatherMetricsTab)
-	['wertebereiche.tab.laedt', 'Lade Metriken…', 'Loading metrics…'],
+	// #3815: wertebereiche.tab.laedt und wertebereiche.reihenfolge.roh/.einfach entfielen mit ihrem
+	// letzten Verwender, dem Wetter-Dialog der Orte-Liste.
 	['wertebereiche.tab.speichert', 'Speichern…', 'Saving…'],
 	// Preset speichern (SavePresetDialog): seit #2794 S3a Teil-PR 3 (AC-42) ueber den Katalog
 	// `wetter.dialog.*` (Anker dort: s3a2794_teil3_wetter_katalog); die Schluessel
 	// `wertebereiche.preset_dialog.*` sind mit Zeithorizonten und Zusammenfassung entfallen.
 	// #3020 R2: Kategorien wertebereiche.kategorie.* entfielen mit BucketSectionOff/MetricOffShelf.
-	// Reihenfolge (WeatherV2Reihenfolge, LayoutTab-Zaehlwort)
-	['wertebereiche.reihenfolge.roh', 'Roh', 'Raw'],
-	['wertebereiche.reihenfolge.einfach', 'Einfach', 'Simple'],
 	// Gewitter-Stufen (ordinalLabels aus /api/compare/metrics, Stufe als Kennung)
 	['wertebereiche.gewitter_stufe.kein', 'Kein', 'None'],
 	['wertebereiche.gewitter_stufe.leicht', 'Leicht', 'Light'],

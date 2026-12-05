@@ -15,7 +15,6 @@
 	"listen.orte.leer_titel": "No locations yet",
 	"listen.orte.leer_text": "Add locations to fetch and compare weather data.",
 	"listen.orte.hinzufuegen": "Add location",
-	"listen.orte.wetter": "Weather",
 	"listen.orte.bearbeiten_titel": "Edit location",
 	"listen.orte.loeschen_titel": "Delete location",
 	"listen.orte.loeschen_text": "Do you really want to delete \"{name}\"? This action cannot be undone.",
@@ -82,7 +81,6 @@
 	"listen.meldung.fehler_loeschen": "Error while deleting",
 	"listen.meldung.fehler_reaktivieren": "Error while reactivating",
 	"listen.meldung.fehler_speichern": "Error while saving",
-	"listen.meldung.fehler_wetter_konfiguration": "Error while saving the weather configuration",
 	"listen.meldung.status_fehlgeschlagen": "Status change failed. Please try again.",
 	"listen.meldung.loeschen_fehlgeschlagen": "Deleting failed. Please try again.",
 	"listen.orte.form.name_platzhalter": "Location name",
@@ -97,10 +95,5 @@
 	"listen.orte.form.bergfex_platzhalter": "e.g. hochfuegen",
 	"listen.orte.form.keine_gruppe": "No group",
 	"listen.orte.form.name_fehlt": "Name is required",
-	"listen.orte.form.koordinaten_null": "Coordinates must not both be 0",
-	"listen.orte.metriken.frage": "Which metrics should the report show?",
-	"listen.orte.metriken.template": "Load template",
-	"listen.orte.metriken.kein_template": "-- No template --",
-	"listen.orte.metriken.fehler_laden": "Failed to load metrics",
-	"listen.orte.metriken.speichert": "Saving…"
+	"listen.orte.form.koordinaten_null": "Coordinates must not both be 0"
 }

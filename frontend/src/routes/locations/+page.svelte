@@ -7,12 +7,10 @@
 	import * as Dialog from '$lib/components/ui/dialog/index.js';
 	import LocationForm from '$lib/components/LocationForm.svelte';
 	import LocationNewModal from '$lib/components/compare/LocationNewModal.svelte';
-	import WeatherConfigDialog from '$lib/components/WeatherConfigDialog.svelte';
 	import { ortInUseHinweis, type OrtInUseHinweis } from '$lib/utils/ortLoeschenSperre';
 	import { EmptyState } from '$lib/components/ui/empty-state/index.js';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import MapPinIcon from '@lucide/svelte/icons/map-pin';
-	import CloudSunIcon from '@lucide/svelte/icons/cloud-sun';
 	import PencilIcon from '@lucide/svelte/icons/pencil';
 	import Trash2Icon from '@lucide/svelte/icons/trash-2';
 	import { t, tr } from '$lib/i18n/index.js';
@@ -39,7 +37,6 @@
 	let dialogMode: 'create' | 'edit' | null = $state(null);
 	let editTarget: Location | null = $state(null);
 	let deleteTarget: Location | null = $state(null);
-	let weatherTarget: Location | null = $state(null);
 	let error: string | null = $state(null);
 	let inUse: OrtInUseHinweis | null = $state(null);
 
@@ -96,20 +93,6 @@
 		editTarget = null;
 		error = null;
 	}
-
-	async function handleWeatherSave(config: Record<string, unknown>) {
-		if (!weatherTarget) return;
-		error = null;
-		try {
-			await api.put(`/api/locations/${weatherTarget.id}/weather-config`, config);
-			await refetchLocations();
-			weatherTarget = null;
-		} catch (e: unknown) {
-			error = (e as { error?: string; detail?: string })?.detail
-				?? (e as { error?: string })?.error
-				?? tr('listen.meldung.fehler_wetter_konfiguration');
-		}
-	}
 </script>
 
 <div class="space-y-4">
@@ -165,7 +148,6 @@
 						</Table.Cell>
 						<Table.Cell class="text-right">
 							<div class="inline-flex gap-0.5">
-								<Btn variant="ghost" size="icon-sm" title={$t('listen.orte.wetter')} onclick={() => (weatherTarget = loc)}><CloudSunIcon class="size-3.5" /></Btn>
 								<Btn variant="ghost" size="icon-sm" title={$t('home.kachel.bearbeiten')} onclick={() => openEdit(loc)}><PencilIcon class="size-3.5" /></Btn>
 								<Btn variant="ghost" size="icon-sm" title={$t('listen.aktion.loeschen')} onclick={() => { inUse = null; deleteTarget = loc; }}><Trash2Icon class="size-3.5" /></Btn>
 							</div>
@@ -206,16 +188,6 @@
 		{/if}
 	</Dialog.Content>
 </Dialog.Root>
-
-<!-- Weather Config Dialog -->
-<WeatherConfigDialog
-	open={weatherTarget !== null}
-	entityName={weatherTarget?.name ?? ''}
-	currentConfig={weatherTarget?.display_config}
-	entityType="location"
-	onsave={handleWeatherSave}
-	onclose={() => (weatherTarget = null)}
-/>
 
 <!-- Delete Confirmation Dialog -->
 <Dialog.Root
