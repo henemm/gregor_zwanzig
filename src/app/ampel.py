@@ -21,7 +21,7 @@ from typing import Any, Optional
 
 from app.ampel_templates import AMPEL_TEMPLATES, DEFAULT_TEMPLATE
 from app.models import ThunderLevel
-from app.profile import ActivityProfile
+from app.profile import PROFIL_ZU_VORLAGE, ActivityProfile
 from services.windrichtung import MODI as _WIND_MODI, SEKTOREN as _WIND_SEKTOREN
 
 logger = logging.getLogger(__name__)
@@ -33,7 +33,7 @@ ALARM_AB = frozenset({"never", "yellow", "orange", "red"})
 ALARM_AB_GEWITTER = frozenset({"never", "orange", "red"})
 _RANG = {"yellow": 1, "orange": 2, "red": 3}
 _THUNDER_HOCH = frozenset({"orange", "red"})
-_PROFIL_ZU_VORLAGE = {"summer_trekking": "alpen-trekking"}
+_PROFIL_ZU_VORLAGE = PROFIL_ZU_VORLAGE  # #3776: geteilt aus app.profile
 
 
 def _feld(obj: Any, name: str) -> Any:

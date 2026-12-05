@@ -1720,7 +1720,9 @@ def build_default_display_config_for_profile(
     """Build a UnifiedWeatherDisplayConfig with metrics enabled for the given profile."""
     from app.models import MetricConfig, UnifiedWeatherDisplayConfig
 
-    template = WEATHER_TEMPLATES.get(profile.value, WEATHER_TEMPLATES["allgemein"])
+    from app.profile import vorlage_fuer_profil
+
+    template = WEATHER_TEMPLATES.get(vorlage_fuer_profil(profile.value), WEATHER_TEMPLATES["allgemein"])
     enabled_ids = set(template["metrics"])
     metrics = []
     for metric_def in get_all_metrics():
