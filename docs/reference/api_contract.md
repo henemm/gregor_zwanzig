@@ -2518,7 +2518,7 @@ der Code nie gesendet hat.
 
 **Notes:**
 
-- Frontend uses `format_modes` to filter dropdown options in der Metrik-Auswahl der Editoren (WeatherMetricsTab, WeatherConfigDialog)
+- Frontend uses `format_modes` to filter dropdown options in der Metrik-Auswahl der Editoren (WeatherMetricsTab; der Wetter-Dialog je Ort in der Orte-Liste ist mit #3815 entfernt, der Endpunkt `/api/locations/{id}/weather-config` bleibt für Bestandsclients bestehen)
 - `MetricConfig.format_mode` in persisted configs (e.g., `trips.json`, `locations.json`) refers to one of the values in the corresponding metric's `format_modes` array
 - Legacy code may use `MetricConfig.use_friendly_format` (deprecated boolean) — loader automatically maps to `format_mode` for backward compatibility
 - **Confidence (`confidence`) is NOT a selectable per-stage weather metric** (Issue #710): Forecast reliability is a meta-attribute (Ensemble API, multi-day validity) and appears only as forecast-reliability hints in email/SMS output (e.g., "From Wednesday, forecast confidence is lower") and as SMS icon indicators. The metric definition exists internally for aggregation/scoring but is marked `selectable=false` and filtered from `/api/metrics` — **never appears in Trip Editor/Wizard/Metric Selector UI, even for legacy trips with saved `confidence` metric configs** (configs load silently, metric ignored in render paths). This rule (since 2026-06-10) prevents the metric from re-appearing across future versions.

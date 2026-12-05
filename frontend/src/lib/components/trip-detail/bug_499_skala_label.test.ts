@@ -18,31 +18,14 @@ import { dirname, join } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-const WEATHER_CONFIG_DLG = join(here, '..', 'WeatherConfigDialog.svelte');
 // Issue #1311 (C1, Fix-Loop 1): SavePresetDialog.svelte nach
 // shared/weather-metrics-tab/ verschoben (Teilung Trip+Vergleich).
 const SAVE_PRESET_DLG    = join(here, '..', 'shared', 'weather-metrics-tab', 'SavePresetDialog.svelte');
 
 // --- AC-1 / AC-4: ActiveMetricRow und TablePreview sind mit #3020 R2 gelöscht (keine Prüflinge mehr).
 
-// --- AC-2: Issue #629 — scale/symbol-Dropdown durch Roh/Einfach-Toggle ersetzt ---
-// Das ursprüngliche #499-Label "Skala"→"Einfach" betraf das 4-Wert-Dropdown.
-// #629 entfernt scale/symbol komplett aus der UI (Boolean-Toggle Roh/Einfach),
-// damit ist die #499-Intention ("kein 'Skala'") verschärft erfüllt: es gibt gar
-// keine scale/symbol-Option mehr.
-
-test('AC-2 (#629): WeatherConfigDialog bietet kein scale/symbol-Label mehr', () => {
-	const src = readFileSync(WEATHER_CONFIG_DLG, 'utf-8');
-	assert.ok(!src.includes("scale: '"), 'WeatherConfigDialog darf kein scale-Label mehr haben');
-	assert.ok(!src.includes("symbol: '"), 'WeatherConfigDialog darf kein symbol-Label mehr haben');
-	assert.ok(!src.includes("scale: 'Skala'"), "WeatherConfigDialog darf scale: 'Skala' nicht enthalten");
-});
-
-test('AC-2 (#629): WeatherConfigDialog bietet Roh/Einfach-Toggle', () => {
-	const src = readFileSync(WEATHER_CONFIG_DLG, 'utf-8');
-	assert.ok(src.includes('Einfach'), 'WeatherConfigDialog muss Toggle-Label "Einfach" enthalten');
-	assert.ok(src.includes('Roh'), 'WeatherConfigDialog muss Toggle-Label "Roh" enthalten');
-});
+// --- AC-2 (#629): Prüfling war der Wetter-Dialog der Orte-Liste; mit #3815 gelöscht (keine Prüflinge mehr).
+// Der Roh/Einfach-Umschalter der Wetter-Reiter von Trip und Vergleich wird dort geprüft.
 
 // --- AC-3: Preset-Zusammenfassung SavePresetDialog ---
 
