@@ -1519,16 +1519,18 @@
    "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.premium_sms.txt": {
-   "sha256": "96f44bb46fab87551697c025d661e266ca663c29893bd8404cd94ff80b2a4b60",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "a37b629c15b9c63fd21a171d636229062eaf61bc6b071094548f2af4f1b04878",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.sms.txt": {
-   "sha256": "96f44bb46fab87551697c025d661e266ca663c29893bd8404cd94ff80b2a4b60",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "a37b629c15b9c63fd21a171d636229062eaf61bc6b071094548f2af4f1b04878",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.subject.txt": {
    "sha256": "fc4146189940d5ae45646c0f768f533ae0863678f86f8c5da80dbadad9513184",
@@ -1558,16 +1560,18 @@
    "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.premium_sms.txt": {
-   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "66c6b1eb841f0ce7128d651d06c04dd2963f0600ff26f04d44b0467104e716bd",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.sms.txt": {
-   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "66c6b1eb841f0ce7128d651d06c04dd2963f0600ff26f04d44b0467104e716bd",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.subject.txt": {
    "sha256": "181f80af63d431e81ceb0a1f7a2896c6eb47dcf32b0110213c90c24aaad73ebc",
@@ -1597,16 +1601,18 @@
    "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.premium_sms.txt": {
-   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "66c6b1eb841f0ce7128d651d06c04dd2963f0600ff26f04d44b0467104e716bd",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.sms.txt": {
-   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "66c6b1eb841f0ce7128d651d06c04dd2963f0600ff26f04d44b0467104e716bd",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.subject.txt": {
    "sha256": "755f65d7e362a8d33ed25ac63152d38012d7daa54739517f741389e6f0815653",
@@ -1636,16 +1642,18 @@
    "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.premium_sms.txt": {
-   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "66c6b1eb841f0ce7128d651d06c04dd2963f0600ff26f04d44b0467104e716bd",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.sms.txt": {
-   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "66c6b1eb841f0ce7128d651d06c04dd2963f0600ff26f04d44b0467104e716bd",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.subject.txt": {
    "sha256": "755f65d7e362a8d33ed25ac63152d38012d7daa54739517f741389e6f0815653",
@@ -1675,16 +1683,18 @@
    "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.premium_sms.txt": {
-   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "66c6b1eb841f0ce7128d651d06c04dd2963f0600ff26f04d44b0467104e716bd",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.sms.txt": {
-   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "66c6b1eb841f0ce7128d651d06c04dd2963f0600ff26f04d44b0467104e716bd",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.subject.txt": {
    "sha256": "755f65d7e362a8d33ed25ac63152d38012d7daa54739517f741389e6f0815653",
@@ -1714,10 +1724,11 @@
    "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.sms.txt": {
-   "sha256": "5a607e9129e8998eca2827575671651b7d9e37a4b266ee34f1e3dd1fe0ecc40f",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "fca88e1b8560ba8eacc53d0e431af74ad6f07e8bbe32c7e91eb2116a6d265037",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.subject.txt": {
    "sha256": "3dba15da4d386b405900c450ee1d4bcea72ccf7d80793694a2271d39e9e9cb56",
@@ -1739,16 +1750,18 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_evening_kurzform.premium_sms.txt": {
-   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "66c6b1eb841f0ce7128d651d06c04dd2963f0600ff26f04d44b0467104e716bd",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/versand_evening_kurzform.sms.txt": {
-   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "66c6b1eb841f0ce7128d651d06c04dd2963f0600ff26f04d44b0467104e716bd",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/versand_evening_kurzform.subject.txt": {
    "sha256": "755f65d7e362a8d33ed25ac63152d38012d7daa54739517f741389e6f0815653",
@@ -1757,11 +1770,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_evening_kurzform.telegram.txt": {
-   "sha256": "4d89a9d97ce4afcea1997deb4a97e19fb4fee0411c7360373ee065c7772dfdf5",
+   "sha256": "c85f2a2b7c9c78f201da5ca7634813f374645ab98a40270bc1d63a7f818a13ce",
    "art": "fachlich",
-   "datum": "2026-12-03",
-   "beleg": "#3706",
-   "notiz": "PO-Abnahme 2026-12-03: Telegram-Kurzform ein Wertepaar je Zeile (Vorher/Nachher im Chat, approved)"
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/versand_evening_langform.email_html.html": {
    "sha256": "e428e6453769c62c979788d1dcbb1eee6e3bb55753dce5730c79cf52ac585090",
@@ -1778,16 +1791,18 @@
    "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/versand_evening_langform.premium_sms.txt": {
-   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "66c6b1eb841f0ce7128d651d06c04dd2963f0600ff26f04d44b0467104e716bd",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/versand_evening_langform.sms.txt": {
-   "sha256": "2ea8e318b4ea476bcca24010401f57c891d0f3b319a804d3cdbebaafcd8312da",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "66c6b1eb841f0ce7128d651d06c04dd2963f0600ff26f04d44b0467104e716bd",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/versand_evening_langform.subject.txt": {
    "sha256": "755f65d7e362a8d33ed25ac63152d38012d7daa54739517f741389e6f0815653",
@@ -1817,16 +1832,18 @@
    "notiz": "PO-Ja 2026-12-04: °/% ohne Leerzeichen im 3-Tages-Ausblick (issuecomment-7404026757)"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.premium_sms.txt": {
-   "sha256": "2e64010024c6879599fac10b4686aac4af65175ff01ef95bb2ce5019f1ff24ed",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "7a3b935bd0dbe6ba9b6ac0d801368de9cc1423c65f4347fc4fcf5a53c2fd9ef4",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.sms.txt": {
-   "sha256": "2e64010024c6879599fac10b4686aac4af65175ff01ef95bb2ce5019f1ff24ed",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "7a3b935bd0dbe6ba9b6ac0d801368de9cc1423c65f4347fc4fcf5a53c2fd9ef4",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.subject.txt": {
    "sha256": "755f65d7e362a8d33ed25ac63152d38012d7daa54739517f741389e6f0815653",
@@ -1842,16 +1859,18 @@
    "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
   },
   "trip_briefing_aufbau/versand_morning_kurzform.premium_sms.txt": {
-   "sha256": "6dd4f84a71ca09637315d104c9944367c4704ba8ab156857469a6b5426bd69f2",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "dc3ca3b78b481e3fb887a3c3ca23fc925a9c4cd3d46c334790e06669c6f8fc78",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/versand_morning_kurzform.sms.txt": {
-   "sha256": "6dd4f84a71ca09637315d104c9944367c4704ba8ab156857469a6b5426bd69f2",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "dc3ca3b78b481e3fb887a3c3ca23fc925a9c4cd3d46c334790e06669c6f8fc78",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/versand_morning_kurzform.subject.txt": {
    "sha256": "fc4146189940d5ae45646c0f768f533ae0863678f86f8c5da80dbadad9513184",
@@ -1860,11 +1879,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_morning_kurzform.telegram.txt": {
-   "sha256": "1b36c16e9f5abee31ae39a47830047f42702437d1b881fcad2cd4a137ccc2152",
+   "sha256": "7e0c3772e8d3a00100d84546f0866b5ec9c1a19f8e36cd2b285cd8af9e8a3ea2",
    "art": "fachlich",
-   "datum": "2026-12-03",
-   "beleg": "#3706",
-   "notiz": "PO-Abnahme 2026-12-03: Telegram-Kurzform ein Wertepaar je Zeile (Vorher/Nachher im Chat, approved)"
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/versand_morning_langform.email_html.html": {
    "sha256": "8aa2086b8d23a64e4d7603104140984e8c661ae4df28a9fc3b15cea1e844e9e7",
@@ -1881,16 +1900,18 @@
    "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/versand_morning_langform.premium_sms.txt": {
-   "sha256": "6dd4f84a71ca09637315d104c9944367c4704ba8ab156857469a6b5426bd69f2",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "dc3ca3b78b481e3fb887a3c3ca23fc925a9c4cd3d46c334790e06669c6f8fc78",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/versand_morning_langform.sms.txt": {
-   "sha256": "6dd4f84a71ca09637315d104c9944367c4704ba8ab156857469a6b5426bd69f2",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "dc3ca3b78b481e3fb887a3c3ca23fc925a9c4cd3d46c334790e06669c6f8fc78",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/versand_morning_langform.subject.txt": {
    "sha256": "fc4146189940d5ae45646c0f768f533ae0863678f86f8c5da80dbadad9513184",
@@ -1920,16 +1941,18 @@
    "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/versand_morning_langform_gewitter.premium_sms.txt": {
-   "sha256": "937f102fc73bc65a4b59c66607fc5893ab6b52afc4e24e702d9bd8fdf62169c1",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "94af138a9e008a69cf5398aa1db12177e92571c43a7bc53703067fd12542a47b",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/versand_morning_langform_gewitter.sms.txt": {
-   "sha256": "937f102fc73bc65a4b59c66607fc5893ab6b52afc4e24e702d9bd8fdf62169c1",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "94af138a9e008a69cf5398aa1db12177e92571c43a7bc53703067fd12542a47b",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/versand_morning_langform_gewitter.subject.txt": {
    "sha256": "fc4146189940d5ae45646c0f768f533ae0863678f86f8c5da80dbadad9513184",
@@ -1959,10 +1982,11 @@
    "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/vorschau_evening.sms.txt": {
-   "sha256": "5a607e9129e8998eca2827575671651b7d9e37a4b266ee34f1e3dd1fe0ecc40f",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "fca88e1b8560ba8eacc53d0e431af74ad6f07e8bbe32c7e91eb2116a6d265037",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/vorschau_evening.subject.txt": {
    "sha256": "3dba15da4d386b405900c450ee1d4bcea72ccf7d80793694a2271d39e9e9cb56",
@@ -1998,10 +2022,11 @@
    "notiz": "PO-Entscheidung 2026-11-30: Tagesfenster gilt für alles (Issue-Kommentar #3091); Merge mit main: Inhalt vereint mit #3260 (fachlich)"
   },
   "trip_briefing_aufbau/vorschau_morning.sms.txt": {
-   "sha256": "6dd4f84a71ca09637315d104c9944367c4704ba8ab156857469a6b5426bd69f2",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "dc3ca3b78b481e3fb887a3c3ca23fc925a9c4cd3d46c334790e06669c6f8fc78",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3816",
+   "notiz": "PO-Ja 2026-12-05 (Auswahldialog, Vorher/Nachher CT:SCT@13 -> CT60@13): Bewölkung in SMS/Premium-SMS/Telegram-Kurzform immer als Zahl (E2); Diff nur Wolken-Token"
   },
   "trip_briefing_aufbau/vorschau_morning.subject.txt": {
    "sha256": "fc4146189940d5ae45646c0f768f533ae0863678f86f8c5da80dbadad9513184",

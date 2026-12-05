@@ -73,10 +73,10 @@ SMS_KUERZEL_MEHRFACH: dict[str, tuple[str, ...]] = {
     "thunder": ("TH:", "TH+:"),
 }
 
-#: Groessen mit zwei SMS-Formen (Roh = Zahl, Einfach = Stufe). Von Hand.
-SMS_EINFACHFORM_IDS: frozenset[str] = frozenset({
-    "cloud_total", "cloud_low", "cloud_mid", "cloud_high",
-})
+#: #3816 (E2): Bewoelkung steht in jeder SMS als Zahl (``CT70@13``). Eine
+#: Wolken-Stufe (``CT:SCT@13``) ist keine gueltige Wolkenform mehr; dieses
+#: Muster dient nur der klaren Fehlermeldung im Kanal-Validator.
+WOLKEN_STUFE = re.compile(r"(C[TLMH]):(CLR|FEW|SCT|BKN|OVC)\b")
 
 #: Symbol -> metric_id (invers zu SMS_KUERZEL_EINZELN/SMS_KUERZEL_MEHRFACH).
 _SMS_SYMBOL_TO_METRIC: dict[str, str] = {}
@@ -93,12 +93,10 @@ def _ist_numerisch(wert: str) -> bool:
 
 #: Wert-Grammatik der SMS-/Kurzform-Tokens (Vorbild test_sms_user_metric_order.py).
 _RANGE_HALF = r"-?\d+|-|\?"
-#: #2422 S6: Einfach-Stufenwerte der SMS (Doppelpunkt gehoert ins Kuerzel, #1824 B:
-#: ``CT:SCT@4``) und optionales Minus vor Zahlen (``TF-3@6``).
-_STUFE = r"(?:CLR|FEW|SCT|BKN|OVC|[LMH]|-)"
+#: Optionales Minus vor Zahlen (``TF-3@6``). Seit #3816 keine Wolken-Stufe
+#: (``CT:SCT@4``) mehr.
 _VALUE_GRAMMAR = (
     rf"(?:(?:{_RANGE_HALF})/(?:{_RANGE_HALF})"
-    rf"|:{_STUFE}(?:@\d+(?:\({_STUFE}@\d+\))?)?"
     r"|(?:-?\d+(?:\.\d+)?%?|[LMH])(?:@\d+(?:\((?:-?\d+(?:\.\d+)?%?|[LMH])@\d+\))?)?|-|\?)"
 )
 
@@ -134,10 +132,8 @@ def parse_sms_artig(text: str) -> tuple[list[str], dict[str, Optional[str]]]:
         if mid in ids:
             continue  # Mehrfachsymbole (TH:/TH+:) -> erste Fundstelle zaehlt
         ids.append(mid)
-        if wert in ("-", "?") or re.fullmatch(r":-(?:@\d+)?", wert):
+        if wert in ("-", "?"):
             modi[mid] = None
-        elif wert.startswith(":"):
-            modi[mid] = "friendly"  # #2422 S6: Einfach-Stufe (CT:SCT@4)
         elif re.fullmatch(r"[LMH]", wert):
             modi[mid] = "friendly"
         else:
@@ -172,8 +168,6 @@ _WARN_FOLGE = re.compile(r"[A-Z]{2,3}(?::[LMH](?:@\d+)?)?|AV\d")
 def _wert_passt(symbol: str, wert: str) -> bool:
     if symbol.endswith(":"):
         return bool(re.fullmatch(_STUFENWERT, wert))
-    if wert.startswith(":"):
-        return bool(re.fullmatch(rf":{_STUFENWERT}", wert))
     if re.fullmatch(r"[LMH](?:@\d+)?", wert):
         return True
     return bool(re.fullmatch(_ZAHLWERT, wert))
@@ -181,9 +175,9 @@ def _wert_passt(symbol: str, wert: str) -> bool:
 
 def wert_modus(wert: str) -> Optional[str]:
     """``raw`` | ``friendly`` | ``None`` (Null-Form/Luecke, kein Modus ablesbar)."""
-    if wert in ("-", "?") or re.fullmatch(r":?[-?](?:@\d+)?", wert):
+    if re.fullmatch(r"[-?](?:@\d+)?", wert):
         return None
-    if wert.startswith(":") or re.match(r"[A-Z]", wert):
+    if re.match(r"[A-Z]", wert):
         return "friendly"
     return "raw"
 

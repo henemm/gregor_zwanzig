@@ -226,28 +226,16 @@ def alle_waehlbaren_metrik_ids() -> tuple[str, ...]:
 _SMS_ARTIGE_KANAELE = ("sms", "premium_sms", "telegram_kurzform")
 
 
-def _sms_format_menge() -> frozenset:
-    """#2422 S6 (AC-8): die Groessen, die in SMS/Premium-SMS/Kurzform zwei
-    Formen (Roh/Einfach) haben -- gelesen zur AUFRUFZEIT aus der PRODUKT-
-    Konstante ``app.metric_catalog.SMS_FORMAT_MODE_METRIC_IDS`` (dieselbe Quelle
-    wie SMS-Builder und Editor, ``/api/metrics`` -> ``sms_format_capable``).
-    KEINE Oracle-eigene Liste. Fehlt die Konstante (RED-Zustand), ist die Menge
-    leer -- die klare Fehlermeldung traegt der dedizierte AC-8-Test, damit nicht
-    ~15 unbeteiligte S1-Waechter aus dem falschen Grund rot werden."""
-    import app.metric_catalog as katalog
-
-    return frozenset(getattr(katalog, "SMS_FORMAT_MODE_METRIC_IDS", ()))
-
-
 def hat_roh_einfach_dimension(metric_id: str, kanal: Optional[str] = None) -> bool:
     """Hat ``metric_id`` im Kanal ``kanal`` eine Roh/Einfach-Dimension?
 
     E-Mail/Telegram rich: jede Groesse mit ``has_friendly_format``. In den
-    SMS-artigen Kanaelen (``sms``/``premium_sms``/``telegram_kurzform``) nur
-    Groessen der Produktkonstante ``SMS_FORMAT_MODE_METRIC_IDS`` (#2422 S6).
-    Ohne ``kanal`` (Altaufrufer, AC-11): die Katalog-Aussage."""
+    SMS-artigen Kanaelen (``sms``/``premium_sms``/``telegram_kurzform``) keine
+    Groesse: #3816 (#3260 S5, PO-Entscheidung E2) -- die SMS hat keine Formwahl,
+    Bewoelkung steht dort immer als Zahl (frueher ``SMS_FORMAT_MODE_METRIC_IDS``,
+    #2422 S6). Ohne ``kanal`` (Altaufrufer, AC-11): die Katalog-Aussage."""
     if kanal in _SMS_ARTIGE_KANAELE:
-        return metric_id in _sms_format_menge()
+        return False
     return _HAS_FRIENDLY.get(metric_id, False)
 
 

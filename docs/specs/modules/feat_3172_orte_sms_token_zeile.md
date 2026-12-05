@@ -107,6 +107,7 @@ Nur die Orte-Kurznachricht (SMS, Premium-SMS, Telegram-Kurzstil der Orte). Mail,
   - Test: Kern-Schicht über `compare_kanaltexte_rendern` und den Premium-Pfad.
 
 - **AC-8:** Given eine SMS-Spalte mit nutzergewählter Reihenfolge, einer abgewählten Größe und Bewölkung auf Einfach / When die SMS gerendert wird / Then folgen die Token der Listenfolge, die abgewählte Größe fehlt ganz, und die Bewölkung steht als Stufe (`CT:SCT@13`), auf Roh als Zahl (`CT70@13`).
+  - **Überholt durch #3260 S5 (feat_3260_s5_wolken_als_zahl), 2026-12-05 (#3816):** Der Wolken-Teil gilt nicht mehr; die Bewölkung steht in der Orte-SMS immer als Zahl (`CT70@13`), ein gespeichertes Einfach wirkt nicht. Listenfolge und Abwahl bleiben gültig.
   - Test: Kern-Schicht.
 
 - **AC-9:** Given zwei verschiedene Nutzer mit je einem Orte-Abo (drei Orte) / When jeder die Karte „Was steht wo“ abruft / Then zeigt das SMS-Beispiel jeweils die Token-Zeile des eigenen Abos, die Beispielwerte der SMS-Spalte sind Token derselben SMS (z. B. `W13@9`), Metriken, deren Token nicht mehr in die SMS passen, tragen „passt nicht mehr“, und kein Nutzer sieht Orte des anderen.

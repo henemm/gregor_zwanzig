@@ -41,6 +41,16 @@ entfallen sind ``test_ac5_modus_ist_je_metrik_nicht_kanalweit`` und
 ``test_ac8_groesse_in_der_konstante_roh_und_einfach_text_verschieden`` (beide
 setzten eine wirksame SMS-Formwahl voraus). Auswahl und Folge kommen aus der
 Tabelle (``variante`` drueckt die Kanal-Listen als ``placements`` aus).
+
+#3816 (#3260 S5, PO-Entscheidung E2, SPEC docs/specs/modules/feat_3260_s5_wolken_als_zahl.md):
+Die Bewoelkung steht in SMS, Premium-SMS und Telegram-Kurzform immer als Zahl
+(``CT70@4``). Die Stufenform (``CLR``..``OVC``), ``SMS_FORMAT_MODE_METRIC_IDS``,
+``STUFEN_FN``/``cloud_stufe`` und ``sms_format_capable`` sind entfernt; der Builder
+kennt fuer Wolken nur noch die Zahl, auch bei einer Spec mit ``format_mode``
+``symbol`` und Emoji-``friendly_label``. Die Tests unten pruefen jetzt die Zahl;
+entfallen sind die Tests, die nur noch die entfernte Konstante bzw. die
+Stufenabbildung selbst pruefen (S6b AC-1..AC-3, AC-8 Konstante/Endpoint) --
+ihr Nicht-Mehr-Existieren bewacht ``test_3260_s5_wolken_als_zahl.py`` (AC-8).
 """
 from __future__ import annotations
 from tests.helpers.ampel_allgemein import AMPEL_ALLGEMEIN
@@ -61,12 +71,10 @@ from tests.tdd._sms_einfach_fixtures import (
     AMPEL_REIHENFOLGE,
     AMPEL_ZU_STUFE,
     SPEC_OHNE_SMS_FORM,
-    SPEC_SMS_FORMAT_IDS,
     WOLKEN,
     WOLKEN_SYMBOL,
     sms_texte,
     spec,
-    stufe_aus_email_band,
     token,
     tokens_von,
     variante,
@@ -112,29 +120,25 @@ def _ampel_wolken_ab_1() -> dict:
 
 
 @pytest.mark.parametrize("symbol", ["CT", "CL", "CM", "CH"])
-def test_ac5_wolken_bandgrenzen_roh_und_einfach(symbol):
-    """AC-5: Given eine Wolken-Metrik mit Spitzenwert ``v`` % um 4 Uhr, When
-    ``format_mode`` Roh ist, Then ``<SYM><v>@4``; When Einfach, Then
-    ``<SYM>:<STUFE>@4`` mit ``CLR`` (<=10), ``FEW`` (<=30), ``SCT`` (<=70), ``BKN``
-    (<=90), ``OVC`` (>90) -- die Stufe ABGELEITET aus den Baendern der
-    E-Mail-Klassifikation ``cloud_emoji`` (nicht hart kopiert). Geprueft wird JEDER
-    ganzzahlige Wert 1..100 (faengt die Grenzen 10/11, 30/31, 70/71, 90/91 und
-    jede Verschiebung um 1, Mutation 5).
+def test_ac5_wolken_jede_spec_form_ergibt_die_zahl(symbol):
+    """AC-5, Stand #3816: Given eine Wolken-Metrik mit Spitzenwert ``v`` % um 4
+    Uhr, When die Spec ``format_mode`` Roh ODER ``symbol`` mit Emoji-
+    ``friendly_label`` traegt, Then lautet das Token in beiden Faellen
+    ``<SYM><v>@4`` -- nie eine Stufe, nie ein Emoji. Geprueft wird JEDER
+    ganzzahlige Wert 1..100.
 
-    Mutationen: ``format_mode`` nicht durchreichen -> Einfach-Text bleibt Zahl
-    (rot); Emoji-``friendly_label`` statt Stufe -> rot."""
+    Mutationen: Stufen-Abbildung wieder einbauen -> rot; Wolken-Spec in den
+    ``friendly_label``-Zweig fallen lassen (Emoji) -> rot."""
     feld = _CLOUD_FELD[symbol]
     falsch: list[str] = []
     ampel = _ampel_wolken_ab_1()
     for v in range(1, 101):
-        roh = zeile({feld: (_hv(4, v),)}, [spec(symbol, "raw", _CLOUD_ID[symbol])], ampel=ampel)
-        einfach = zeile({feld: (_hv(4, v),)}, [spec(symbol, "symbol", _CLOUD_ID[symbol])],
-                        ampel=ampel)
-        soll_roh, soll_einfach = f"{symbol}{v}@4", f"{symbol}:{stufe_aus_email_band(v)}@4"
-        if soll_roh not in tokens_von(roh):
-            falsch.append(f"v={v} roh: {soll_roh!r} fehlt in {roh!r}")
-        if soll_einfach not in tokens_von(einfach):
-            falsch.append(f"v={v} einfach: {soll_einfach!r} fehlt in {einfach!r}")
+        soll = f"{symbol}{v}@4"
+        for modus in ("raw", "symbol"):
+            text = zeile({feld: (_hv(4, v),)}, [spec(symbol, modus, _CLOUD_ID[symbol])],
+                         ampel=ampel)
+            if soll not in tokens_von(text):
+                falsch.append(f"v={v} {modus}: {soll!r} fehlt in {text!r}")
     assert not falsch, "AC-5: " + "; ".join(falsch[:6]) + (
         f" ... ({len(falsch)} Abweichungen)" if len(falsch) > 6 else ""
     )
@@ -151,52 +155,47 @@ def test_ac5_wolken_nullform_ohne_sample_bleibt_minus_in_beiden_modi():
     )
 
 
-def test_ac5_wolken_erst_und_spitzenwert_als_stufen():
-    """AC-5: Mit Schwelle (Erst-/Spitzenwert) gilt ``Stufe@h(Stufe@h)``:
-    75 % um 4 Uhr, Spitze 95 % um 9 Uhr -> Roh ``CT75@4(95@9)``, Einfach
-    ``CT:BKN@4(OVC@9)`` (Worst-Case-Beispiel der Spec). Gleiche Stufe an
-    verschiedenen Stunden kollabiert NICHT (``CT:SCT@4(SCT@9)``); die Schwelle
-    selbst arbeitet weiter auf den ZAHLEN."""
+def test_ac5_wolken_erst_und_spitzenwert_als_zahl():
+    """AC-5, Stand #3816: Mit Ampel (allgemein gelb 60, orange 85) gilt
+    ``Zahl@h(Zahl@h)``: 75 % um 4 Uhr, Spitze 95 % um 9 Uhr -> ``CT75@4(95@9)``
+    in Roh UND Einfach (``symbol``). Zwei gelbe Werte 60/70 ergeben
+    ``CT60@4(70@9)`` -- die Klammer folgt den Zahlen, nicht mehr einer Stufe."""
     # Issue #2792 S1c-4b (E1): die eingestellte Schwelle (`threshold=`) wirkt
-    # nicht mehr. #2799 S7a2: Bewoelkung folgt der Ampel (allgemein gelb 60,
-    # orange 85) -- erste gelbe Stunde und schlimmster Wert, Einfach-Form mit
-    # Stufe; gleiche Stufe kollabiert (Klammer nur bei Verschlechterung).
+    # nicht mehr. #2799 S7a2: Bewoelkung folgt der Ampel -- erste gelbe Stunde
+    # und schlimmster Wert. #3816: immer als Zahl.
     serie = (_hv(4, 75), _hv(9, 95))
     roh = zeile({"cloud_total_hourly": serie}, [spec("CT", "raw", "cloud_total", threshold=50.0)])
     einfach = zeile({"cloud_total_hourly": serie}, [spec("CT", "symbol", "cloud_total", threshold=50.0)])
     assert "CT75@4(95@9)" in tokens_von(roh), roh
-    assert "CT:BKN@4(OVC@9)" in tokens_von(einfach), (
-        f"AC-5: erwartet 'CT:BKN@4(OVC@9)', erhalten {einfach!r}"
-    )
+    assert tokens_von(einfach) == tokens_von(roh), (roh, einfach)
     gleich = (_hv(4, 60), _hv(9, 70))
     for thr in (50.0, 65.0):
         einfach2 = zeile({"cloud_total_hourly": gleich},
                          [spec("CT", "symbol", "cloud_total", threshold=thr)])
-        assert "CT:SCT@4" in tokens_von(einfach2), (thr, einfach2)
+        assert "CT60@4(70@9)" in tokens_von(einfach2), (thr, einfach2)
 
 
-def test_ac5_orakel_liest_roh_als_raw_und_einfach_als_friendly():
-    """AC-5: das Orakel erkennt ``CT70@4`` als "raw" und ``CT:SCT@4`` als
-    "friendly" (Grammatik-Erweiterung um ``:``-Stufenwerte). Reiner Parser-Test
-    (heute gruen, Guard der Orakel-Erweiterung)."""
+def test_ac5_orakel_liest_zahl_als_raw_und_kennt_keine_stufe():
+    """AC-5, Stand #3816: das Orakel (Hook-Parser) erkennt ``CT70@4`` als "raw";
+    eine Wolken-Stufe (``CT:SCT@4``) ist keine gueltige Wolkenform mehr und wird
+    keiner Metrik zugeordnet."""
     from tests.helpers.einstellung_auslieferung_orakel import parse_sms_artig
 
     _, roh = parse_sms_artig("E1 CT70@4 CL40@4")
-    _, einfach = parse_sms_artig("E1 CT:SCT@4 CL:BKN@4(OVC@9)")
+    ids, _ = parse_sms_artig("E1 CT:SCT@4 CL:BKN@4(OVC@9)")
     assert roh["cloud_total"] == "raw" and roh["cloud_low"] == "raw"
-    assert einfach["cloud_total"] == "friendly" and einfach["cloud_low"] == "friendly"
+    assert "cloud_total" not in ids and "cloud_low" not in ids, ids
 
 
 # ═══════════════════════════ AC-5/AC-10: Produktpfad ═════════════════════════
 
 
 def test_ac5_produktpfad_wolken_roh_und_einfach_in_allen_drei_kanaelen(monkeypatch):
-    """AC-5 (Produktpfad, Stand #3237 / Spec #3122 Teil A Nr. 4): gespeichertes
-    Trip-JSON mit allen vier Wolken-Metriken an der Stelle SMS der Tabelle -> echter
-    Loader/Resolver/Formatter -> SMS, Premium-SMS und Telegram-Kurzform. Werte der
-    Fixture: CT 70, CL 40, CM 30, CH 20 %. Die SMS hat keine Wahl: die Bewoelkung
-    steht fest als Stufe aus den E-Mail-Baendern (die Form ohne Einstellung),
-    ein Roh-Wunsch bleibt ohne Wirkung -- beide Texte sind gleich."""
+    """AC-5 (Produktpfad, Stand #3816): gespeichertes Trip-JSON mit allen vier
+    Wolken-Metriken an der Stelle SMS der Tabelle -> echter Loader/Resolver/
+    Formatter -> SMS, Premium-SMS und Telegram-Kurzform. Werte der Fixture: CT 70,
+    CL 40, CM 30, CH 20 %. Die SMS hat keine Wahl: die Bewoelkung steht immer als
+    Zahl, ein gespeichertes Format bleibt ohne Wirkung -- beide Texte sind gleich."""
     werte = {"cloud_total": 70, "cloud_low": 40, "cloud_mid": 30, "cloud_high": 20}
     roh_texte = sms_texte(monkeypatch, standard="raw")
     einfach_texte = sms_texte(monkeypatch, standard="einfach")
@@ -211,19 +210,17 @@ def test_ac5_produktpfad_wolken_roh_und_einfach_in_allen_drei_kanaelen(monkeypat
                 # #2799 S7a2: tiefe Wolken 40 % liegen unter Gelb (allgemein 50) -> Null-Form
                 assert token(einfach_texte[kanal], sym) == "CL-", einfach_texte[kanal]
                 continue
-            assert token(einfach_texte[kanal], sym) == f"{sym}:{stufe_aus_email_band(pct)}@4", (
-                f"AC-5 ({kanal}, einfach): {sym} erwartet "
-                f"{sym}:{stufe_aus_email_band(pct)}@4 in {einfach_texte[kanal]!r}"
+            assert token(einfach_texte[kanal], sym) == f"{sym}{pct}@4", (
+                f"AC-5 ({kanal}, einfach): {sym} erwartet {sym}{pct}@4 in "
+                f"{einfach_texte[kanal]!r}"
             )
 
 
 def test_ac10_bestandsnutzer_katalog_default_einfach_raw_bleibt_zahl(monkeypatch):
-    """AC-10 (PO-Freigabe), Stand #3237 / Spec #3122 Teil A Nr. 4: Trip-JSON OHNE
-    ``format_mode``/``use_friendly_format`` (Katalog-Default ``symbol``) zeigt die
-    Wolke als Stufe (``CT:SCT@4``). Ein ausdrueckliches ``format_mode: "raw"`` im
-    SMS-Layout war die "abweichend gewaehlte Wolken-Form", die mit der Tabelle
-    entfaellt: die SMS hat keine Wahl, es erscheint ebenfalls die Stufe und der
-    Text ist zeichengleich. Fuer ``thunder``/``wind_direction``/``sunshine``/
+    """AC-10, Stand #3816: Trip-JSON OHNE ``format_mode``/``use_friendly_format``
+    (Katalog-Default ``symbol``) zeigt die Wolke als Zahl (``CT70@4``). Ein
+    ausdrueckliches ``format_mode: "raw"`` im SMS-Layout aendert nichts: die SMS
+    hat keine Wahl, der Text ist zeichengleich. Fuer ``thunder``/``wind_direction``/``sunshine``/
     Ampel-Groessen aendert sich nichts (siehe Guard ``test_ac8_groessen_ohne_sms_form_...``)."""
     from tests.tdd._sms_einfach_fixtures import variante as _v
 
@@ -232,8 +229,8 @@ def test_ac10_bestandsnutzer_katalog_default_einfach_raw_bleibt_zahl(monkeypatch
     mit_r, _ = render_trip_dict(monkeypatch, _v("golden_b", {"cloud_total": "raw_explizit"}),
                                 name="s6-raw")
     for kanal in ("sms", "premium_sms"):
-        assert token(mit_d.sendungen(kanal)[0]["body"], "CT") == "CT:SCT@4", (
-            f"AC-10 ({kanal}): Katalog-Default muss als Stufe erscheinen: "
+        assert token(mit_d.sendungen(kanal)[0]["body"], "CT") == "CT70@4", (
+            f"AC-10 ({kanal}): Katalog-Default muss als Zahl erscheinen: "
             f"{mit_d.sendungen(kanal)[0]['body']!r}"
         )
         assert mit_r.sendungen(kanal)[0]["body"] == mit_d.sendungen(kanal)[0]["body"], (
@@ -243,67 +240,10 @@ def test_ac10_bestandsnutzer_katalog_default_einfach_raw_bleibt_zahl(monkeypatch
 
 
 # ═════════════ S6b: CAPE raus, Zusicherung an der Wirkstelle ═══════════════
-# SPEC: docs/specs/modules/fix_2422_s6b_cape_aus_roh_einfach.md (AC-1 bis AC-4).
-# Loest AC-6, den CAPE-Teil von AC-7 und den cape-Teil von AC-8 aus S6 ab.
-
-
-def test_s6b_ac1_jede_roh_einfach_groesse_ist_waehlbar():
-    """S6b AC-1 (Invariante): jede Id in ``SMS_FORMAT_MODE_METRIC_IDS`` ist im
-    echten Katalog ``selectable=True`` UND besteht ``models._is_selectable`` --
-    sonst filtert die Kanal-Kaskade sie aus jedem Layout und ihr Roh/Einfach-Modus
-    kann nie wirken (Staging-Befund S6: ``cape``).
-
-    Mutation: ``"cape"`` zurueck in die Konstante -> rot."""
-    from app.metric_catalog import SMS_FORMAT_MODE_METRIC_IDS, get_metric
-    from app.models import _is_selectable
-
-    nicht_waehlbar = sorted(
-        mid for mid in SMS_FORMAT_MODE_METRIC_IDS
-        if not (get_metric(mid).selectable and _is_selectable(mid))
-    )
-    assert not nicht_waehlbar, (
-        f"S6b AC-1: nicht waehlbare Groessen in SMS_FORMAT_MODE_METRIC_IDS: "
-        f"{nicht_waehlbar} -- ihr Roh/Einfach-Modus erreicht nie einen Kanaltext"
-    )
-
-
-def test_s6b_ac2_endpoint_sms_format_capable_genau_die_konstante_und_die_wolken():
-    """S6b AC-2 (Wirkstelle Endpoint): ``GET /api/metrics`` meldet
-    ``sms_format_capable=true`` fuer GENAU die Ids der Konstante -- ohne
-    Schnittmenge mit der Antwort: eine Id der Konstante, die der Endpoint nicht
-    fuehrt (nicht waehlbar), ist eine Abweichung. Und die Menge sind genau die vier
-    Wolken-Groessen (wortgleich aus der Spec).
-
-    Mutation: ``"cape"`` zurueck in die Konstante -> rot (Konstante != Endpoint)."""
-    import app.metric_catalog as katalog
-    from api.routers.config import get_metrics
-
-    eintraege = [m for gruppe in get_metrics().values() for m in gruppe]
-    wahr = {m["id"] for m in eintraege if m.get("sms_format_capable") is True}
-    assert wahr == {"cloud_total", "cloud_low", "cloud_mid", "cloud_high"}, (
-        f"S6b AC-2: sms_format_capable=true fuer {sorted(wahr)}"
-    )
-    assert wahr == set(katalog.SMS_FORMAT_MODE_METRIC_IDS), (
-        f"S6b AC-2: Konstante {sorted(katalog.SMS_FORMAT_MODE_METRIC_IDS)} verspricht "
-        f"mehr, als der Endpoint anbietet ({sorted(wahr)})"
-    )
-
-
-def test_s6b_ac3_stufen_fn_spiegelt_die_konstante_ohne_cp():
-    """S6b AC-3 (Drift): die Kuerzel von ``STUFEN_FN`` sind genau die SMS-Kuerzel
-    der Ids in ``SMS_FORMAT_MODE_METRIC_IDS`` (``CT``/``CL``/``CM``/``CH``); fuer
-    ``CP`` gibt es keine Stufenabbildung -- eine spaetere Freischaltung von
-    ``cape`` erbt keine ungeprueften Baender.
-
-    Mutation: ``STUFEN_FN["CP"]`` wieder einfuegen -> rot."""
-    from app.metric_catalog import SMS_FORMAT_MODE_METRIC_IDS, SMS_SYMBOL_BY_METRIC
-    from output.tokens.metrics import STUFEN_FN
-
-    soll = {SMS_SYMBOL_BY_METRIC[mid] for mid in SMS_FORMAT_MODE_METRIC_IDS}
-    assert "CP" not in STUFEN_FN, "S6b AC-3: STUFEN_FN fuehrt noch eine CAPE-Stufe"
-    assert set(STUFEN_FN) == soll == {"CT", "CL", "CM", "CH"}, (
-        f"S6b AC-3: STUFEN_FN={sorted(STUFEN_FN)}, Kuerzel der Konstante={sorted(soll)}"
-    )
+# SPEC: docs/specs/modules/fix_2422_s6b_cape_aus_roh_einfach.md (AC-4).
+# AC-1 bis AC-3 (Konstante waehlbar, Endpoint-Feld, ``STUFEN_FN``-Drift) sind
+# durch #3816 ueberholt: Konstante, Feld und Stufenabbildung gibt es nicht mehr
+# (bewacht in ``test_3260_s5_wolken_als_zahl.py``, AC-8).
 
 
 def _mit_cape(golden: str, modus: str | None) -> dict:
@@ -355,10 +295,9 @@ def test_s6b_ac4_bestandstrip_mit_cape_format_mode_bleibt_byte_gleich(monkeypatc
 
 
 def test_s6b_ac4_vorschau_kennt_keine_cape_einfachform():
-    """S6b AC-4 (Vorschau, Builder-Naht ``build_sms_fidelity_specs``): auch ein
-    ``format_by_metric`` mit ``cape: "symbol"`` (Altbestand) erzeugt keine
-    CAPE-Stufe ``CP:`` -- cape hat keine Roh/Einfach-Form mehr, Roh und Einfach
-    rendern denselben Text.
+    """S6b AC-4 (Vorschau, Builder-Naht ``build_sms_fidelity_specs``): die
+    Vorschau erzeugt keine CAPE-Stufe ``CP:`` und keine Wolken-Stufe -- seit #3816
+    nimmt sie gar keine Formwahl mehr entgegen.
 
     Hinweis: Steht ``cape`` in ``metric_ids``, zeigt die Editor-Vorschau ``CP<n>``
     als Zahl -- unveraendertes Vor-S6-Verhalten; der Editor bietet ``cape`` nicht
@@ -372,15 +311,13 @@ def test_s6b_ac4_vorschau_kennt_keine_cape_einfachform():
         [segment()], tz=TZ, night_weather=night_weather(),
     )
 
-    def vorschau(fm: str) -> str:
-        specs = build_sms_fidelity_specs(["cloud_total", "cape"], format_by_metric={"cape": fm})
-        return render_line(
-            build_token_line(forecast, specs, report_type="evening", stage_name="E1", ampel=AMPEL_ALLGEMEIN), 160,
-        )
-
-    einfach, roh = vorschau("symbol"), vorschau("raw")
-    assert "CP:" not in einfach, f"S6b AC-4: Vorschau zeigt eine CAPE-Stufe: {einfach!r}"
-    assert einfach == roh, f"S6b AC-4: cape Roh/Einfach unterscheiden sich: {roh!r} vs {einfach!r}"
+    specs = build_sms_fidelity_specs(["cloud_total", "cape"])
+    text = render_line(
+        build_token_line(forecast, specs, report_type="evening", stage_name="E1", ampel=AMPEL_ALLGEMEIN), 160,
+    )
+    assert "CP:" not in text, f"S6b AC-4: Vorschau zeigt eine CAPE-Stufe: {text!r}"
+    assert "CT:" not in text and "CT70@4" in tokens_von(text), (
+        f"#3816: Vorschau zeigt die Bewoelkung nicht als Zahl: {text!r}")
 
 
 # ═══════════════════════════ AC-7: Kanalgleichheit ══════════════════════════
@@ -407,10 +344,10 @@ def test_ac7_guard_gewitter_stufe_entspricht_thunder_ampel_band(stufe_name):
     assert band in AMPEL_REIHENFOLGE
 
 
-def test_ac7_wolken_produktpfad_sms_stufe_gleich_email_emoji_band(monkeypatch):
-    """AC-7 (Produktpfad): dieselbe Stunde, dieselben Rohwerte (CT 70 %, CL 40 %).
-    Die E-Mail (Einfach) zeigt das Emoji-Band von ``cloud_emoji``; die SMS (Einfach)
-    die Stufe aus DEMSELBEN Band. Erwartung aus den Quellfunktionen abgeleitet."""
+def test_ac7_wolken_produktpfad_email_emoji_sms_zahl(monkeypatch):
+    """AC-7 (Produktpfad), Stand #3816: dieselbe Stunde, dieselben Rohwerte (CT 70
+    %, CL 40 %). Die E-Mail (Einfach) zeigt weiter das Emoji-Band von
+    ``cloud_emoji`` (unveraendert); die SMS zeigt denselben Rohwert als Zahl."""
     from output.metric_format import cloud_emoji
     from tests.helpers.einstellung_auslieferung_orakel import roh_wert_der_metrik
 
@@ -427,54 +364,16 @@ def test_ac7_wolken_produktpfad_sms_stufe_gleich_email_emoji_band(monkeypatch):
         )
         sym = WOLKEN_SYMBOL[mid]
         # #2799 S7a2: tiefe Wolken 40 % unter Gelb (allgemein 50) -> SMS Null-Form
-        soll = "CL-" if mid == "cloud_low" else f"{sym}:{stufe_aus_email_band(pct)}@4"
+        soll = "CL-" if mid == "cloud_low" else f"{sym}{pct}@4"
         assert token(mit.sendungen("sms")[0]["body"], sym) == soll, (
-            f"AC-7: SMS-Stufe weicht vom E-Mail-Band ab: {mit.sendungen('sms')[0]['body']!r}")
+            f"AC-7: SMS zeigt nicht die Zahl {soll!r}: {mit.sendungen('sms')[0]['body']!r}")
 
 
-# ═══════════════════════════ AC-8: eine Quelle ══════════════════════════════
-
-
-def test_ac8_konstante_ist_die_spec_menge():
-    """AC-8: ``app.metric_catalog.SMS_FORMAT_MODE_METRIC_IDS`` (Muster
-    ``SMS_NULLFORM_METRIC_IDS``) = {cloud_total, cloud_low, cloud_mid, cloud_high}
-    (S6b: ``cape`` gestrichen). Gegen die WORTGLEICHE Spec-Menge, nicht gegen eine aus dem Produkt
-    gelesene."""
-    import app.metric_catalog as katalog
-
-    konstante = getattr(katalog, "SMS_FORMAT_MODE_METRIC_IDS", None)
-    assert konstante is not None, (
-        "AC-8: app.metric_catalog fuehrt keine Konstante SMS_FORMAT_MODE_METRIC_IDS "
-        "-- die EINE Quelle fuer SMS-Builder, Editor und Orakel fehlt."
-    )
-    assert frozenset(konstante) == frozenset(SPEC_SMS_FORMAT_IDS), (
-        f"AC-8: {sorted(konstante)} statt {sorted(SPEC_SMS_FORMAT_IDS)}"
-    )
-
-
-def test_ac8_endpoint_feld_sms_format_capable_liest_die_konstante():
-    """AC-8 (Drift Katalog-Konstante <-> Endpoint): ``GET /api/metrics`` traegt je
-    Metrik ``sms_format_capable`` (bool) == ``id in SMS_FORMAT_MODE_METRIC_IDS``.
-    Die Antwort fuehrt nur waehlbare Groessen -- ``cape`` (``selectable=False``)
-    fehlt dort; wahr ist das Feld also fuer die vier Wolken-Groessen."""
-    import app.metric_catalog as katalog
-    from api.routers.config import get_metrics
-
-    konstante = frozenset(getattr(katalog, "SMS_FORMAT_MODE_METRIC_IDS", ()))
-    eintraege = [m for gruppe in get_metrics().values() for m in gruppe]
-    assert eintraege, "Testaufbau: /api/metrics liefert nichts"
-    fehlend = [m["id"] for m in eintraege if "sms_format_capable" not in m]
-    assert not fehlend, (
-        f"AC-8: /api/metrics fuehrt das Feld 'sms_format_capable' nicht ({len(fehlend)} "
-        f"Metriken, z.B. {fehlend[:3]})"
-    )
-    wahr = {m["id"] for m in eintraege if m["sms_format_capable"] is True}
-    assert wahr == (konstante & {m["id"] for m in eintraege}), (
-        f"AC-8: sms_format_capable weicht von der Konstante ab: wahr={sorted(wahr)}, "
-        f"Konstante={sorted(konstante)}"
-    )
-    assert wahr == set(WOLKEN), f"AC-8: erwartet die vier Wolken-Groessen, erhalten {sorted(wahr)}"
-    assert all(isinstance(m["sms_format_capable"], bool) for m in eintraege)
+# ═══════════════════════════ AC-8: keine Formwahl in der SMS ═════════════════
+# ``test_ac8_konstante_ist_die_spec_menge`` und
+# ``test_ac8_endpoint_feld_sms_format_capable_liest_die_konstante`` sind mit #3816
+# entfallen (Konstante und Feld gibt es nicht mehr; Gegenprobe in
+# ``test_3260_s5_wolken_als_zahl.py``, AC-8).
 
 
 def _text_fuer(monkeypatch, mid: str, modus: str) -> str:
@@ -508,56 +407,35 @@ def test_ac8_guard_groessen_ohne_sms_form_roh_und_einfach_byte_gleich(monkeypatc
 
 @pytest.mark.parametrize("mid", PRODUKT_ERREICHBAR)
 def test_ac8_konstante_und_verhalten_stimmen_je_groesse_ueberein(monkeypatch, mid):
-    """AC-8, Stand #3237 (Spec #3122 Teil A Nr. 4 und AC-6: "jedes Format fuer die
-    SMS bleibt ohne Wirkung"): fuer jede der elf produkterreichbaren Groessen
+    """AC-8, Stand #3237/#3816 (Spec #3122 Teil A Nr. 4 und AC-6: "jedes Format fuer
+    die SMS bleibt ohne Wirkung"): fuer jede der elf produkterreichbaren Groessen
     ist der SMS-Text mit Roh und mit Einfach zeichengleich -- auch fuer die
-    Wolken-Groessen der Konstante (dort gilt fest die Stufe)."""
+    Wolken-Groessen (dort gilt fest die Zahl)."""
     roh, einfach = _text_fuer(monkeypatch, mid, "raw"), _text_fuer(monkeypatch, mid, "einfach")
     assert roh == einfach, (
         f"AC-8: {mid}: ein SMS-Format wirkt.\nroh={roh!r}\neinfach={einfach!r}"
     )
 
 
-def test_ac8_orakel_liest_die_produktkonstante_keine_eigene_liste(monkeypatch):
-    """AC-8: ``hat_roh_einfach_dimension(metric_id, kanal)`` prueft in ``sms``/
-    ``premium_sms``/``telegram_kurzform`` genau die Groessen der PRODUKT-Konstante
-    -- zur Aufrufzeit gelesen. Beweis: eine umgesetzte Konstante aendert das
-    Orakel sichtbar (Mutation: eigene Test-Liste -> rot). E-Mail/Telegram rich
-    bleiben bei ``has_friendly_format``."""
-    import app.metric_catalog as katalog
+def test_ac8_orakel_kennt_in_sms_kanaelen_keine_roh_einfach_dimension():
+    """AC-8, Stand #3816: in ``sms``/``premium_sms``/``telegram_kurzform`` hat
+    keine Groesse eine Roh/Einfach-Dimension (auch die Wolken nicht); E-Mail und
+    Telegram rich bleiben bei ``has_friendly_format``."""
     from tests.helpers.einstellung_auslieferung_orakel import hat_roh_einfach_dimension
 
-    monkeypatch.setattr(katalog, "SMS_FORMAT_MODE_METRIC_IDS", frozenset({"sunshine"}),
-                        raising=False)
     for kanal in ("sms", "premium_sms", "telegram_kurzform"):
-        assert hat_roh_einfach_dimension("sunshine", kanal) is True
-        assert hat_roh_einfach_dimension("cloud_total", kanal) is False
+        for mid in WOLKEN + ("thunder", "sunshine", "wind_direction", "wind"):
+            assert not hat_roh_einfach_dimension(mid, kanal), (kanal, mid)
     for kanal in ("email_html", "telegram_rich"):
         assert hat_roh_einfach_dimension("cloud_total", kanal) is True
         assert hat_roh_einfach_dimension("wind", kanal) is False
     assert hat_roh_einfach_dimension("cloud_total") is True  # Altaufruf ohne Kanal (AC-11 S1)
 
 
-def test_ac8_orakel_prueft_echte_konstante_in_den_sms_kanaelen():
-    """AC-8: gegen die ECHTE Produktkonstante prueft das Orakel in den drei
-    SMS-artigen Kanaelen die Wolken-Groessen (nicht ``sunshine``/``thunder``)."""
-    from tests.helpers.einstellung_auslieferung_orakel import hat_roh_einfach_dimension
-
-    for kanal in ("sms", "premium_sms", "telegram_kurzform"):
-        for mid in WOLKEN:
-            assert hat_roh_einfach_dimension(mid, kanal), (
-                f"AC-8: {mid} muss im Kanal {kanal!r} eine Roh/Einfach-Dimension "
-                f"haben (Produktkonstante fehlt oder unvollstaendig)"
-            )
-        for mid in ("thunder", "sunshine", "wind_direction", "wind"):
-            assert not hat_roh_einfach_dimension(mid, kanal)
-
-
 def test_ac8_vakuum_schutz_jede_produkterreichbare_groesse_hat_einen_geprueften_modus(monkeypatch):
-    """AC-8 (Vakuum-Schutz), Stand #3237: fuer jede Groesse der Konstante, die
-    einen Kanaltext erreichen kann (die vier Wolken-Groessen), liest das Orakel
-    in BEIDEN Varianten die feste Stufenform "friendly" -- nie ``None``
-    (ungeprueft), nie "raw" (die SMS hat keine Wahl, Spec #3122 Teil A Nr. 4).
+    """AC-8 (Vakuum-Schutz), Stand #3816: fuer die vier Wolken-Groessen liest das
+    Orakel in BEIDEN Varianten die feste Zahlform "raw" -- nie ``None``
+    (ungeprueft), nie "friendly" (die SMS hat keine Wahl, keine Stufe).
     Varianten der Goldens, weil ``cloud_mid``/``cloud_high`` in keinem
     Golden-SMS-Layout stehen."""
     from tests.helpers.einstellung_auslieferung_orakel import parse_sms_artig
@@ -569,13 +447,13 @@ def test_ac8_vakuum_schutz_jede_produkterreichbare_groesse_hat_einen_geprueften_
         _, modi_einfach = parse_sms_artig(einfach[kanal])
         for mid in WOLKEN:
             if mid == "cloud_low":
-                # #2799 S7a2: tiefe Wolken 40 % unter Gelb -> Null-Form (Stufenform: AC-2 S7a2)
+                # #2799 S7a2: tiefe Wolken 40 % unter Gelb -> Null-Form
                 assert token(roh[kanal], "CL") == token(einfach[kanal], "CL") == "CL-", roh[kanal]
                 continue
-            assert modi_roh.get(mid) == "friendly", (
+            assert modi_roh.get(mid) == "raw", (
                 f"({kanal}) {mid} roh-Wunsch: {modi_roh.get(mid)!r} -- Text {roh[kanal]!r}"
             )
-            assert modi_einfach.get(mid) == "friendly", (
+            assert modi_einfach.get(mid) == "raw", (
                 f"({kanal}) {mid} einfach: {modi_einfach.get(mid)!r} -- Text {einfach[kanal]!r}"
             )
 
@@ -589,7 +467,8 @@ def test_ac8_vakuum_schutz_jede_produkterreichbare_groesse_hat_einen_geprueften_
 #: #3174: Kopf ohne Doppelpunkt (``E1 ``) -> 60 Zeichen.
 #: #2799 S7a2: Sonnenstunden folgen der Ampel, 16 h liegen nicht unter Gelb
 #: (allgemein gelb < 3 h) -> ``SU-`` statt ``SU16`` (59 Zeichen).
-GOLDEN_SMS_NACH_S6 = "E1 TF-3@6 W- R2.0@4 PR60%@4 G45@4 TH:M@4 TH+:- CT:SCT@4 SU-"
+#: #3816: Bewoelkung als Zahl ``CT70@4`` statt Stufe ``CT:SCT@4`` (57 Zeichen).
+GOLDEN_SMS_NACH_S6 = "E1 TF-3@6 W- R2.0@4 PR60%@4 G45@4 TH:M@4 TH+:- CT70@4 SU-"
 
 
 def test_ac9_golden_sms_text_und_laenge_nach_s6(monkeypatch):
@@ -599,7 +478,7 @@ def test_ac9_golden_sms_text_und_laenge_nach_s6(monkeypatch):
     64 Zeichen, in SMS, Premium-SMS und Telegram-Kurzform. HANDGESCHRIEBENE
     Soll-Werte (nicht aus dem aktuellen Output eingefroren). Die unveraenderten
     Goldens tragen ``cloud_total`` mit ``use_friendly_format: true``."""
-    assert len(GOLDEN_SMS_NACH_S6) == 59
+    assert len(GOLDEN_SMS_NACH_S6) == 57
     # #3237: die Kanal-Listen der Goldens wirken nur als Tabelle "Was steht wo".
     from tests.helpers.tabelle_aus_wunsch import trip_wunsch_als_tabelle
     from tests.tdd._einstellung_auslieferung_fixtures import golden_dict
@@ -616,7 +495,7 @@ def test_ac9_golden_sms_text_und_laenge_nach_s6(monkeypatch):
         ("telegram_kurzform", kurz),
     ):
         assert text == GOLDEN_SMS_NACH_S6, (
-            f"AC-9 ({kanal}): erwartet {GOLDEN_SMS_NACH_S6!r} (59 Zeichen), "
+            f"AC-9 ({kanal}): erwartet {GOLDEN_SMS_NACH_S6!r} (57 Zeichen), "
             f"erhalten {text!r} ({len(text)} Zeichen)"
         )
 
@@ -625,15 +504,15 @@ def test_ac9_golden_sms_text_und_laenge_nach_s6(monkeypatch):
 def test_ac9_gsm7_und_laenge_jede_roh_einfach_kombination(monkeypatch, standard):
     """AC-9: jede Roh/Einfach-Kombination der Golden-Layouts besteht GSM-7 (kein
     Emoji, keine Umlaute im Token) und bleibt <= 160 Zeichen -- in allen drei
-    SMS-artigen Kanaelen. Vakuum-Schutz: in der Einfach-Variante steht ``CT:`` im
-    Text (sonst prueft der Wächter nur Zahlen)."""
+    SMS-artigen Kanaelen. Vakuum-Schutz: in der Einfach-Variante steht die
+    Bewoelkung als Zahl ``CT70@4`` im Text (#3816, keine Stufe)."""
     for kanal, text in sms_texte(monkeypatch, standard=standard).items():
         assert_gsm7_clean(text, f"{kanal} ({standard})")
         assert len(text) <= 160, f"AC-9 ({kanal}, {standard}): {len(text)} Zeichen"
         if standard == "einfach":
-            # #2799 S7a2: CL 40 % liegt unter Gelb (Null-Form), CT 70 % traegt die Stufe
-            assert "CT:" in text and "CL-" in text, (
-                f"AC-9 ({kanal}): die Einfach-Variante traegt keine Stufen-Token "
+            # #2799 S7a2: CL 40 % liegt unter Gelb (Null-Form), CT 70 % traegt die Zahl
+            assert "CT70@4" in tokens_von(text) and "CL-" in text and "CT:" not in text, (
+                f"AC-9 ({kanal}): die Einfach-Variante traegt die Wolke nicht als Zahl "
                 f"(Vakuum): {text!r}"
             )
 
@@ -642,24 +521,17 @@ def test_ac9_gsm7_und_laenge_jede_roh_einfach_kombination(monkeypatch, standard)
 
 
 def test_ac11_vorschau_und_versand_tragen_dieselben_wolken_token(monkeypatch):
-    """AC-11: Editor-Vorschau (``validator_render_service.build_sms_fidelity_specs``)
-    und echter Versand rendern denselben Trip mit denselben Roh/Einfach-
-    Einstellungen -- die Wolken-Token sind zeichengleich (CT/CM Einfach, CL/CH
-    Roh). Dieselbe Prognose fuer beide Wege (Produzent ``_segments_to_normalized_
-    forecast`` ueber die Fixture-Segmente).
-
-    Erwartete Signatur (analog ``build_extended_metric_specs(format_by_metric=None)``
-    aus der Spec): ``build_sms_fidelity_specs(metric_ids, format_by_metric=None)``
-    mit ``{metric_id: "raw"|"symbol"}``. Waehlt /50 einen anderen Namen, ist diese
-    EINE Stelle anzupassen."""
+    """AC-11, Stand #3816: Editor-Vorschau (``validator_render_service.
+    build_sms_fidelity_specs``) und echter Versand rendern denselben Trip -- die
+    Wolken-Token sind zeichengleich und stehen als Zahl. Gespeicherte Formate
+    (CT/CM Einfach, CL/CH Roh) wirken im Versand nicht; die Vorschau kennt keine
+    Formwahl. Dieselbe Prognose fuer beide Wege (Produzent
+    ``_segments_to_normalized_forecast`` ueber die Fixture-Segmente)."""
     from output.renderers.sms_trip import _segments_to_normalized_forecast
     from output.tokens.builder import build_token_line
     from output.tokens.render import render_line
     from services.validator_render_service import build_sms_fidelity_specs
 
-    # #3237 / Spec #3122 Teil A Nr. 4: die SMS hat keine Wahl -- der Versand
-    # zeigt die Wolken fest als Stufe, ein Roh-Wunsch (CL/CH) bleibt ohne Wirkung.
-    # Die Vorschau bekommt deshalb die einzige Form der SMS.
     modi = {"cloud_total": "einfach", "cloud_low": "raw", "cloud_mid": "einfach",
             "cloud_high": "raw"}
     real = sms_texte(monkeypatch, modi)["sms"]
@@ -668,15 +540,7 @@ def test_ac11_vorschau_und_versand_tragen_dieselben_wolken_token(monkeypatch):
     )
     ids = list(variante("golden_b")["display_config"]["channel_layouts"]["sms"])
     aktive = [m["metric_id"] for m in ids if m.get("enabled")]
-    formate = {"cloud_total": "symbol", "cloud_low": "symbol", "cloud_mid": "symbol",
-              "cloud_high": "symbol"}
-    try:
-        specs = build_sms_fidelity_specs(aktive, format_by_metric=formate)
-    except TypeError as exc:
-        pytest.fail(
-            "AC-11: build_sms_fidelity_specs kennt die Roh/Einfach-Wahl noch nicht "
-            f"(erwartet Schluesselwort 'format_by_metric'): {exc}"
-        )
+    specs = build_sms_fidelity_specs(aktive)
     vorschau = render_line(
         build_token_line(forecast, specs, report_type="evening", stage_name="E1", ampel=AMPEL_ALLGEMEIN), 160,
     )
@@ -685,7 +549,7 @@ def test_ac11_vorschau_und_versand_tragen_dieselben_wolken_token(monkeypatch):
             f"AC-11: {sym} weicht ab -- Vorschau {token(vorschau, sym)!r} vs Versand "
             f"{token(real, sym)!r}.\nVorschau: {vorschau!r}\nVersand:  {real!r}"
         )
-    for sym in ("CT", "CM", "CH"):
-        assert token(real, sym).startswith(f"{sym}:"), f"AC-11: {sym} -- Versand ohne Stufe: {real!r}"
+    for sym, pct in (("CT", 70), ("CM", 30), ("CH", 20)):
+        assert token(real, sym) == f"{sym}{pct}@4", f"AC-11: {sym} -- Versand ohne Zahl: {real!r}"
     # #2799 S7a2: tiefe Wolken 40 % unter Gelb (allgemein 50) -> Null-Form in beiden Wegen
     assert token(real, "CL") == "CL-", real

@@ -170,8 +170,8 @@ def _metrik_folge(sms: str) -> list[str]:
 SMS_FOLGE = ["cloud_total", "precipitation", "gust", "wind", "temperature"]
 
 SOLL_FOLGE = {
-    "morning": "E1 CT:SCT@4 R2.0@4 G45@4 W- D15/15",
-    "evening": "E1 CT:SCT@4 R2.0@4 G45@4 W- N15 D15/15",
+    "morning": "E1 CT70@4 R2.0@4 G45@4 W- D15/15",
+    "evening": "E1 CT70@4 R2.0@4 G45@4 W- N15 D15/15",
 }
 
 
@@ -191,8 +191,8 @@ def test_ac2_sms_folgt_sms_auswahl(report_type):
 
 
 SOLL_NIE = {
-    "morning": "E1 G45@4 D15/15 PR60%@4 W- WD:W TH:M@4 TH+:- CT:SCT@4 R2.0@4 UV5@4 HU-",
-    "evening": "E1 G45@4 N15 D15/15 PR60%@4 W- WD:W TH:M@4 TH+:- CT:SCT@4 R2.0@4 UV5@4 HU-",
+    "morning": "E1 G45@4 D15/15 PR60%@4 W- WD:W TH:M@4 TH+:- CT70@4 R2.0@4 UV5@4 HU-",
+    "evening": "E1 G45@4 N15 D15/15 PR60%@4 W- WD:W TH:M@4 TH+:- CT70@4 R2.0@4 UV5@4 HU-",
 }
 
 
@@ -229,7 +229,7 @@ def test_ac2_sms_folge_niederschlag_boe_bewoelkung():
     """
     # Festwert aus ehemals AC-6 (#3099), #3208.
     sms = _sms(_trip(_trip_dict(_liste(["precipitation", "gust", "cloud_total"]))))
-    assert sms == "E1 R2.0@4 G45@4 CT:SCT@4", sms
+    assert sms == "E1 R2.0@4 G45@4 CT70@4", sms
 
 
 # ---------------------------------------------------------------------------
@@ -237,15 +237,14 @@ def test_ac2_sms_folge_niederschlag_boe_bewoelkung():
 # ---------------------------------------------------------------------------
 
 # #3237 (Spec #3122 Nr. 4 und Nr. 8, AC-6): die SMS hat keine Wahl -- ein
-# gespeichertes Format fuer die SMS bleibt ohne Wirkung, Bewoelkung steht fest
-# in der Form, die ohne Einstellung erscheint (Stufe). Bis #3237 zeigte ein
-# SMS-Eintrag ``format_mode: raw`` die Prozentzahl.
-@pytest.mark.parametrize("fmt,soll", [("raw", "E1 CT:SCT@4 G45@4"),
-                                      ("symbol", "E1 CT:SCT@4 G45@4"),
-                                      (None, "E1 CT:SCT@4 G45@4")],
+# gespeichertes Format fuer die SMS bleibt ohne Wirkung. #3816 (#3260 S5, PO E2):
+# die Bewoelkung steht dort immer als Zahl (bis #3816 fest als Stufe).
+@pytest.mark.parametrize("fmt,soll", [("raw", "E1 CT70@4 G45@4"),
+                                      ("symbol", "E1 CT70@4 G45@4"),
+                                      (None, "E1 CT70@4 G45@4")],
                          ids=["roh", "einfach", "ohne_angabe"])
 def test_ac3_bewoelkung_roh_einfach_ohne_angabe(fmt, soll):
-    """AC-3 (#3237): Bewoelkung in der SMS immer als Stufe (CT:SCT) -- Roh,
+    """AC-3 (#3237, #3816): Bewoelkung in der SMS immer als Zahl (CT70) -- Roh,
     Einfach und ohne Angabe sind gleich (SMS-Format ohne Wirkung)."""
     erste = _ohne_angabe("cloud_total", 0) if fmt is None else _mc("cloud_total", 0, fmt)
     sms = _sms(_trip(_trip_dict([erste, _mc("gust", 1)])))
@@ -254,13 +253,13 @@ def test_ac3_bewoelkung_roh_einfach_ohne_angabe(fmt, soll):
 
 def test_ac3_kanal_format_gewinnt_gegen_grundauswahl():
     """AC-3 (#3237): weder ein Roh in der Grundauswahl noch ein Roh in der
-    SMS-Liste aendert die SMS -- Bewoelkung steht fest als Stufe."""
+    SMS-Liste aendert die SMS -- Bewoelkung steht fest als Zahl (#3816)."""
     grund_roh = [_mc(m, i, "raw" if m == "cloud_total" else None)
                  for i, m in enumerate(GRUNDAUSWAHL)]
     a = _sms(_trip(_trip_dict([_ohne_angabe("cloud_total", 0), _mc("gust", 1)], grund=grund_roh)))
     b = _sms(_trip(_trip_dict([_mc("cloud_total", 0, "raw"), _mc("gust", 1)])))
-    assert a == "E1 CT:SCT@4 G45@4", a
-    assert b == "E1 CT:SCT@4 G45@4", b
+    assert a == "E1 CT70@4 G45@4", a
+    assert b == "E1 CT70@4 G45@4", b
 
 
 @pytest.mark.parametrize("mid,sym,roh_wert", [("cloud_total", "CT", "70"),
@@ -268,9 +267,9 @@ def test_ac3_kanal_format_gewinnt_gegen_grundauswahl():
                                                ("cloud_mid", "CM", "30"),
                                                ("cloud_high", "CH", "20")])
 def test_ac3_alle_vier_format_metriken_roh_und_einfach(mid, sym, roh_wert):
-    """AC-3 (#3237): alle vier Format-Metriken -- die SMS zeigt immer die Stufe
-    (``SYM:`` + Buchstaben); ein Roh-Wunsch fuer die SMS bleibt ohne Wirkung
-    (vorher: Prozentwert ``roh_wert``)."""
+    """AC-3 (#3237, #3816): alle vier Wolken-Metriken -- die SMS zeigt immer die
+    Zahl ``roh_wert`` (nie eine Stufe); ein gespeichertes Format fuer die SMS
+    bleibt ohne Wirkung (#3237 bis #3816: fest die Stufe)."""
     grund = _liste(GRUNDAUSWAHL + ([mid] if mid not in GRUNDAUSWAHL else []))
     roh = _sms(_trip(_trip_dict([_mc(mid, 0, "raw")], grund=grund)))
     einfach = _sms(_trip(_trip_dict([_mc(mid, 0, "symbol")], grund=grund)))
@@ -279,8 +278,8 @@ def test_ac3_alle_vier_format_metriken_roh_und_einfach(mid, sym, roh_wert):
         # #2799 S7a2: tiefe Wolken 40 % liegen unter Gelb (allgemein 50) -> Null-Form
         assert einfach == "E1 CL-", einfach
     else:
-        assert re.fullmatch(rf"E1 {sym}:[A-Z]+@\d+", einfach), einfach
-    assert not re.search(rf"{sym}{roh_wert}@", roh), roh
+        assert einfach == f"E1 {sym}{roh_wert}@4", einfach
+    assert ":" not in roh, roh
     assert roh == ohne == einfach, (roh, ohne, einfach)
 
 
@@ -326,8 +325,8 @@ def test_ac5_warnblock_hinten_bei_zwei_folgen(report_type):
     der Warnblock ``!TS:M@10`` steht in beiden Faellen am Ende."""
     a = _sms(_trip(_trip_dict(_liste(FOLGE_A))), report_type, warnung=3)
     b = _sms(_trip(_trip_dict(_liste(FOLGE_B))), report_type, warnung=3)
-    assert a == "E1 TH:M@4 TH+:- G45@4 R2.0@4 CT:SCT@4 !TS:M@10", a
-    assert b == "E1 CT:SCT@4 R2.0@4 G45@4 TH:M@4 TH+:- !TS:M@10", b
+    assert a == "E1 TH:M@4 TH+:- G45@4 R2.0@4 CT70@4 !TS:M@10", a
+    assert b == "E1 CT70@4 R2.0@4 G45@4 TH:M@4 TH+:- !TS:M@10", b
 
 
 @pytest.mark.parametrize("sms_liste", [[], [_mc("thunder", 0, enabled=False), _mc("gust", 1)]],
@@ -351,7 +350,10 @@ def test_ac5_kuerzung_vom_listenende_warnblock_bleibt_hinten(umgekehrt):
 
     liste = list(reversed(_LANGE_LISTE)) if umgekehrt else list(_LANGE_LISTE)
     grund = _liste(GRUNDAUSWAHL + list(_EXTRA))
-    sms = _sms(_trip(_trip_dict(_liste(liste), grund=grund)), warnung=3, wetter=_WETTER_AB_GELB)
+    # #3816: Wolken als Zahl sind kuerzer als die fruehere Stufe -- Luftfeuchte ab
+    # 90 % (``HU95@4``) haelt die Zeile ueber 160 Zeichen, damit gekuerzt wird.
+    wetter = {**_WETTER_AB_GELB, "humidity_pct": 95}
+    sms = _sms(_trip(_trip_dict(_liste(liste), grund=grund)), warnung=3, wetter=wetter)
     assert len(sms) <= 160, sms
     assert sms.endswith(" !TS:M@10"), sms
     erhalten = sorted(set(_listenplaetze(sms, liste)))
@@ -373,7 +375,7 @@ def test_ac8_trip_zwei_nutzer_je_eigene_sms(reihenfolge):
     folge = [("a", a), ("b", b)] if reihenfolge == "ab" else [("b", b), ("a", a)]
     ist = {name: _sms(t) for name, t in folge}
     # #3237: Nutzer a waehlt Bewoelkung Roh -- in der SMS ohne Wirkung (Stufe).
-    assert ist == {"a": "E1 G45@4 CT:SCT@4", "b": "E1 CT:SCT@4 R2.0@4 G45@4"}, ist
+    assert ist == {"a": "E1 G45@4 CT70@4", "b": "E1 CT70@4 R2.0@4 G45@4"}, ist
 
 
 # ---------------------------------------------------------------------------
@@ -397,7 +399,7 @@ def test_ac10_kanal_schwelle_wirkt_metrik_schwelle_nicht(kanal, soll_warnung, me
     """AC-10: Warnstufe 3 (orange). Kanal-Schwelle LOW -> Warnblock, HIGH -> keiner;
     ein ``sms_threshold`` je Metrik aendert die SMS nicht (#2792 E1)."""
     sms = _sms(_schwellen_trip(kanal, metrik_schwelle), warnung=3)
-    basis = "E1 TH:M@4 TH+:- G45@4 R2.0@4 CT:SCT@4"
+    basis = "E1 TH:M@4 TH+:- G45@4 R2.0@4 CT70@4"
     assert sms == (basis + " !TS:M@10" if soll_warnung else basis), sms
 
 
@@ -412,7 +414,7 @@ def test_adapter_ids_nur_enabled():
 
     rows = (ChannelRow("gust", True, None, 0), ChannelRow("temperature", False, None, 1),
             ChannelRow("precipitation", True, None, 2))
-    ids, _pos, _fmt = sms_rows_to_maps(rows)
+    ids, _pos = sms_rows_to_maps(rows)
     assert ids == {"gust", "precipitation"}
 
 
@@ -424,55 +426,40 @@ def test_adapter_position_resolver_folge():
 
     rows = (ChannelRow("cloud_total", True, None, 0), ChannelRow("precipitation", True, None, 1),
             ChannelRow("gust", True, None, 2), ChannelRow("temperature", True, None, 3))
-    _ids, pos, _fmt = sms_rows_to_maps(rows)
+    _ids, pos = sms_rows_to_maps(rows)
     assert {m: pos[m] for m in ("cloud_total", "precipitation", "gust", "temperature")} == {
         "cloud_total": 0, "precipitation": 1, "gust": 2, "temperature": 3}
 
 
-@pytest.mark.parametrize("fmt,soll", [(None, "symbol"), ("raw", "raw"), ("symbol", "symbol")],
-                         ids=["ohne_angabe", "roh", "einfach"])
-def test_adapter_format_none_ist_katalog_standard(fmt, soll):
-    """Adapter (AC-3): ``format=None`` -> Katalog-Standard ``symbol`` (NICHT Roh),
-    ``raw`` bleibt Roh."""
+@pytest.mark.parametrize("fmt", [None, "raw", "symbol", "simplified"],
+                         ids=["ohne_angabe", "roh", "symbol", "einfach"])
+def test_adapter_liefert_kein_format_mehr(fmt):
+    """Adapter (#3816, #3260 S5): die SMS hat keine Formwahl mehr -- der Adapter
+    liefert nur noch Menge und Folge; ein gespeichertes ``format`` der Zeile wird
+    nicht gelesen (Bewoelkung immer als Zahl)."""
     from output.renderers.sms_trip import sms_rows_to_maps
     from services.channel_list_resolver import ChannelRow
 
-    _ids, _pos, formate = sms_rows_to_maps((ChannelRow("cloud_total", True, fmt, 0),))
-    assert formate == {"cloud_total": soll}
-
-
-def test_adapter_format_nur_fuer_format_metriken():
-    """Adapter: ``format_by_metric`` nur fuer ``SMS_FORMAT_MODE_METRIC_IDS``; ein
-    Format an Wind/Windrichtung/Temperatur bleibt aussen vor."""
-    from app.metric_catalog import SMS_FORMAT_MODE_METRIC_IDS
-    from output.renderers.sms_trip import sms_rows_to_maps
-    from services.channel_list_resolver import ChannelRow
-
-    rows = (ChannelRow("wind_direction", True, "raw", 0), ChannelRow("wind", True, "raw", 1),
-            ChannelRow("temperature", True, "raw", 2), ChannelRow("cloud_low", True, "raw", 3),
-            ChannelRow("cloud_high", True, None, 4))
-    _ids, _pos, formate = sms_rows_to_maps(rows)
-    assert formate == {"cloud_low": "raw", "cloud_high": "symbol"}
-    assert set(formate) <= SMS_FORMAT_MODE_METRIC_IDS
+    erg = sms_rows_to_maps((ChannelRow("cloud_total", True, fmt, 0),))
+    assert erg == ({"cloud_total"}, {"cloud_total": 0})
 
 
 def test_adapter_unbekannte_ids_wirkungslos():
-    """Adapter: eine unbekannte ID wirft nicht und bekommt kein Format; die
-    bekannten Zeilen behalten ihre Werte."""
+    """Adapter: eine unbekannte ID wirft nicht; die bekannten Zeilen behalten
+    ihre Werte."""
     from output.renderers.sms_trip import sms_rows_to_maps
     from services.channel_list_resolver import ChannelRow
 
     rows = (ChannelRow("gibt_es_nicht", True, "raw", 0), ChannelRow("cloud_total", True, "raw", 1))
-    ids, pos, formate = sms_rows_to_maps(rows)
+    ids, pos = sms_rows_to_maps(rows)
     assert "cloud_total" in ids and pos["cloud_total"] == 1
-    assert formate == {"cloud_total": "raw"}
 
 
 def test_adapter_leere_liste():
     """Adapter: bewusst leere SMS-Liste -> leere Abbildungen."""
     from output.renderers.sms_trip import sms_rows_to_maps
 
-    assert sms_rows_to_maps(()) == (set(), {}, {})
+    assert sms_rows_to_maps(()) == (set(), {})
 
 
 # ---------------------------------------------------------------------------
@@ -497,7 +484,7 @@ def _orte_sms(cloud_fmt: str | None) -> list[dict]:
 
 
 def _orte_kuerzel_folge(ortsteil: str) -> list[str]:
-    """#3172 (ADR-0125): Kuerzel der Token-Zeile (``CT:SCT@11`` -> ``CT``)."""
+    """#3172 (ADR-0125): Kuerzel der Token-Zeile (``CT35@11`` -> ``CT``)."""
     kuerzel = (re.match(r"[A-Z]+", t) for t in ortsteil.split(" ")[1:])
     return [k.group(0) for k in kuerzel if k and k.group(0) in ORTE_KUERZEL.values()]
 
@@ -511,7 +498,7 @@ def _orte_wolke(ortsteil: str) -> str:
 #: Wolken-Token Orte-SMS (Innsbruck, Stundenspitze 35 % um 11 Uhr). #3237
 #: (Spec #3122 Nr. 4/Nr. 8, AC-6): die SMS hat keine Wahl, ein Format fuer die
 #: SMS bleibt ohne Wirkung -- Orte zeigen fest die Form ohne Einstellung (Zahl).
-#: Bis #3237: Einfach = Stufe ``CT:SCT@11``.
+#: Bis #3237: Einfach = Stufe (seit #3816 gibt es keine Stufe mehr).
 #: #2799 S7a2: Bewoelkung folgt der Ampel (allgemein gelb ab 60) -- 35 % ist
 #: unauffaellig, das Token zeigt die Null-Form (vorher ``35@11``).
 ORTE_WOLKE = {"raw": "-", "simplified": "-"}

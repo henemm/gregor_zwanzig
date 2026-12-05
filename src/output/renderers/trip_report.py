@@ -389,13 +389,12 @@ class TripReportFormatter:
             SMS_MULTI_SYMBOLS_BY_METRIC, SMS_NULLFORM_METRIC_IDS,
             SMS_SYMBOL_BY_METRIC, build_extended_metric_specs, sms_rows_to_maps,
         )
-        # Issue #3099 (ADR-0121): Menge, Nutzer-Position und Roh/Einfach der
-        # SMS kommen aus der SMS-Liste des Resolvers (unkollabierte dc, Muster
-        # #3096/#3098); der Altpfad get_metrics_for_channel("sms") entfaellt.
-        # Die Editor-Reihenfolge wirkt immer (#2422 S2a); Warnblock bleibt hinten.
-        sms_metric_ids, _sms_position_by_metric, _sms_format_by_metric = (
-            sms_rows_to_maps(_channel_view.sms)
-        )
+        # Issue #3099 (ADR-0121): Menge und Nutzer-Position der SMS kommen aus
+        # der SMS-Liste des Resolvers (unkollabierte dc, Muster #3096/#3098);
+        # der Altpfad get_metrics_for_channel("sms") entfaellt. Die Editor-
+        # Reihenfolge wirkt immer (#2422 S2a); Warnblock bleibt hinten.
+        # Issue #3816: keine Roh/Einfach-Wahl mehr in der SMS.
+        sms_metric_ids, _sms_position_by_metric = sms_rows_to_maps(_channel_view.sms)
         # Issue #2792 S1c-4b (E1, Spec v1.5 Punkt 4): die frueheren SMS-
         # Schwellwerte aus `MetricConfig.sms_threshold` (#624/#1482) entfallen;
         # die SMS bekommt die Ampel derselben dc wie die Mail (unten).
@@ -434,7 +433,7 @@ class TripReportFormatter:
         # `if spec is None and not samples: continue` liess sie bei fehlenden
         # Daten komplett entfallen statt die Null-Form (§9) zu rendern.
         _disabled_sms_specs += build_extended_metric_specs(
-            active_metric_ids, _sms_position_by_metric, _sms_format_by_metric,
+            active_metric_ids, _sms_position_by_metric,
         )
         # Issue #1410 §6: die Temperatur-Token erscheinen NUR bei aktivierter
         # Metrik -- dasselbe Pruefmuster wie oben fuer SD/SL. Anders als dort

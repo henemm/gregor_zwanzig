@@ -607,19 +607,16 @@ _PLAIN_ROWS_BY_ID = {row[0]: row for row in _PLAIN_ROWS}
 
 
 def _friendly_overview_text(
-    metric_id: str, value, *, sms: bool, lang: Lang = "de",
+    metric_id: str, value, *, lang: Lang = "de",
 ) -> str | None:
     """Einfachform einer Uebersichtszeile (Issue #3039) oder ``None`` (= Roh).
 
     Wiederverwendung statt Parallel-Logik: Text-Kanaele (Telegram, Klartext
     der Mail) nutzen dieselbe Wort-/Symbol-Kette wie der Ausblick
     (``_friendly_outlook_text``: Tageswerte, Wind-/Boeen-Wort, Wolkensymbol,
-    Himmelsrichtung). Die SMS kennt eine Einfachform nur fuer
-    ``SMS_FORMAT_MODE_METRIC_IDS`` (Wolken als GSM-7-Stufe wie die Trip-SMS),
-    sonst bleibt sie Roh. Ohne eigene Einfachform bleibt die Zahl."""
-    from app.metric_catalog import SMS_FORMAT_MODE_METRIC_IDS
+    Himmelsrichtung). Die SMS kennt keine Einfachform (Issue #3816, #3260 S5:
+    Bewoelkung immer als Zahl). Ohne eigene Einfachform bleibt die Zahl."""
     from output.renderers.compare_outlook_metric_ids import _friendly_outlook_text
-    from output.tokens.metrics import cloud_stufe
 
     catalog_id = _CV2_BY_KEY.get(metric_id, {}).get("metric_id")
     if catalog_id is None or isinstance(value, bool):
@@ -628,15 +625,13 @@ def _friendly_overview_text(
         number = float(value)
     except (TypeError, ValueError):
         return None
-    if sms:
-        return cloud_stufe(number) if catalog_id in SMS_FORMAT_MODE_METRIC_IDS else None
     return _friendly_outlook_text(catalog_id, number, lang)
 
 
 def _fmt_overview_cell(
     fmt, value, loc_result: LocationResult, *, include_origin: bool = False,
     lang: Lang = "de", metric_id: str | None = None, friendly: bool = False,
-    sms: bool = False, summary=None,
+    summary=None,
 ) -> str:
     """Issue #1475 Nachbesserung (Punkt 5b, Aufrufstellen 3/5/6): DIE EINE
     Stelle, an der die Ortsvergleich-Kanaele Klartext, SMS und Telegram ihren
@@ -652,11 +647,11 @@ def _fmt_overview_cell(
     mehr (Token-Zeile, ``output/renderers/orte_sms.py``).
 
     Issue #3039: ``friendly`` (Einfach aus ``channel_layouts``) schaltet fuer
-    ``metric_id`` die Einfachform zu; ``sms`` beschraenkt sie auf die
-    GSM-7-sicheren SMS-Formen. Default ``False`` = heutiger Festzustand.
+    ``metric_id`` die Einfachform zu. Default ``False`` = heutiger
+    Festzustand. Die SMS hat keine Einfachform (Issue #3816).
     """
     if friendly and metric_id is not None:
-        einfach = _friendly_overview_text(metric_id, value, sms=sms, lang=lang)
+        einfach = _friendly_overview_text(metric_id, value, lang=lang)
         if einfach is not None:
             return einfach
     if fmt is _fmt_thunder:
@@ -1201,7 +1196,8 @@ def _render_compare_sms_body(
     (#3758) liefert dieselbe Auswahl in der Telegram-Kurzform.
 
     ``metric_formats`` (Issue #3039): ``{renderer_id: einfach}`` aus
-    ``channel_layouts``; Einfach wirkt wie im Trip (``CT:SCT@13``).
+    ``channel_layouts``; wirkt in der SMS nicht (#3816: keine Formwahl,
+    Bewoelkung immer als Zahl ``CT70@13``).
 
     Reine Funktion, kein Score/Rang (AC-3). Die Orte heissen ``O1``, ``O2``,
     ... in der Reihenfolge des Abos, ueber ALLE Orte gezaehlt; ein Ort ohne

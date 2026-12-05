@@ -327,11 +327,8 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     ("src/app/metric_catalog.py", "COMPACT_LABEL_EXCEPTIONS", "schluessel"),
     # Issue #3156: OUTLOOK_FRIENDLY_CAPABLE ist kein Literal mehr, sondern aus
     # STELLEN_ZWEI_FORMEN abgeleitet -- Laufzeit-Eintrag unten.
-    # Issue #2422 S6 (B2): SMS_FORMAT_MODE_METRIC_IDS ist die EINE Quelle fuer
-    # "diese Groesse hat in der SMS zwei Formen (Roh/Einfach)" -- speist
-    # SMS-Builder, SMS-Reiter im Editor (/api/metrics sms_format_capable) und das
-    # Orakel (Drift-Test test_sms_einfach_roh_je_metrik.py).
-    ("src/app/metric_catalog.py", "SMS_FORMAT_MODE_METRIC_IDS", "element"),
+    # Issue #3816 (#3260 S5): SMS_FORMAT_MODE_METRIC_IDS (#2422 S6) entfallen --
+    # die SMS hat keine Formwahl mehr, Bewoelkung steht dort immer als Zahl.
     # Issue #3122 (Spec feat_3122_was_steht_wo Nr. 4/5): EINE Quelle fuer
     # Roh/Einfach je Stelle der Tabelle "Was steht wo" und die Fenstergroessen
     # ohne Stundenwert (gesperrte Stellen). Deckung mit den alten Listen:
