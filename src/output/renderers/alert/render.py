@@ -591,10 +591,11 @@ def _render_email_onset_shift_only(msg: AlertMessage, lang: Lang = "de") -> tupl
     return _with_origin(html, plain, "deviation-alert", "Open-Meteo", lang=lang)
 
 
-def _render_sms_onset_shift_only(msg: AlertMessage, limit: int) -> str:
+def _render_sms_onset_shift_only(msg: AlertMessage, limit: int, *, tg: bool = False) -> str:
+    sep = _trenner(tg)[0]  # Issue #3759: Telegram-Kurzform ein Token je Zeile
     prefix = _stage_prefix(msg.onset_shift_events)  # Issue #2122
-    head = f"{prefix}{_ascii_alert_location(_onset_shift_location(msg))[:24]}: "
-    body = head + " ".join(
+    head = f"{prefix}{_ascii_alert_location(_onset_shift_location(msg))[:24]}:{sep}"
+    body = head + sep.join(
         _sms_onset_shift_token(oe) for oe in msg.onset_shift_events
     )
     return body if len(body) <= limit else body[:limit]
@@ -891,13 +892,13 @@ def _verschaerfung_text(msg: AlertMessage, lang: Lang = "de") -> str:
     return t("alarm.verschaerfung", lang, menge=_zahl(menge), basis=_zahl(basis))
 
 
-def _sms_verschaerfung_token(msg: AlertMessage) -> str:
+def _sms_verschaerfung_token(msg: AlertMessage, sep: str = " ") -> str:
     """Issue #2848: Kurzform `UP <Y>><X> ` (ASCII/GSM-7, nie uebersetzt) oder
-    leer ohne Kennzeichen."""
+    leer ohne Kennzeichen. `sep` (#3759): Telegram-Kurzform `"\\n"`."""
     if msg.verschaerfung is None:
         return ""
     basis, menge = msg.verschaerfung
-    return f"UP {basis:.1f}>{menge:.1f} "
+    return f"UP {basis:.1f}>{menge:.1f}{sep}"
 
 
 def _box_html(text: str) -> str:
@@ -1282,7 +1283,7 @@ def _sms_onset_extent_suffix(zonen: tuple[RainZone, ...], budget: int) -> str:
 
 def _render_sms_onset(
     msg: AlertMessage, limit: int = 140,
-    location_positions: dict[str, int] | None = None,
+    location_positions: dict[str, int] | None = None, *, tg: bool = False,
 ) -> str:
     """Issue #1948 S4: die Nowcast-/Onset-Kurznachricht nennt einen ZEITPUNKT
     (`TH@15:40`) statt eines Countdowns (`TH!8`) und spricht im Kopf dieselbe
@@ -1306,7 +1307,8 @@ def _render_sms_onset(
     Ortsvergleich-Buendel mit MEHR ALS EINEM Ort nennt jeden Ort mit eigenem
     Token (`_render_sms_onset_multi`); Trip- und Ein-Ort-Fall unveraendert."""
     if msg.source == COMPARE_RADAR_SOURCE and len(msg.events) > 1:
-        return _render_sms_onset_multi(msg, limit, location_positions)
+        return _render_sms_onset_multi(msg, limit, location_positions, tg=tg)
+    sep = _trenner(tg)[0]  # Issue #3759: Telegram-Kurzform ein Token je Zeile
     e = msg.events[0]
     token = _sms_onset_token(e)
     prefix = _stage_prefix(msg.events)  # Issue #2122
@@ -1321,7 +1323,7 @@ def _render_sms_onset(
     # Radar-Token. Es steht VOR der Zonenauswahl im `body`, deren Budget
     # (`limit - len(body)`) ist damit um seine Laenge reserviert: Zonen und
     # Marker weichen zuerst, nie Kopf, Hinweis oder Radar-Token.
-    body = f"{head}: {_sms_verschaerfung_token(msg)}{token}"
+    body = f"{head}:{sep}{_sms_verschaerfung_token(msg, sep)}{token}"
     # Issue #2051 S2b: das Zonen-Kuerzel ist das ZULETZT angefuegte Element --
     # dieselbe Sichtbarkeitsregel wie `_onset_extent_suffix` in der Langform
     # (nur vermessene Etappe, nur nicht-leere Zonen), und nur so viel, wie
@@ -1348,6 +1350,7 @@ def _render_sms_onset(
 
 def _render_sms_onset_multi(
     msg: AlertMessage, limit: int, location_positions: dict[str, int] | None,
+    *, tg: bool = False,
 ) -> str:
     """Issue #1767: Mehrort-Kurzform `1:R@14:05 3:R@14:40` -- je Ort das
     Token aus `_sms_onset_token`, davor die Ortsnummer im Preset (Muster
@@ -1362,8 +1365,11 @@ def _render_sms_onset_multi(
         pos = (location_positions or {}).get(name)
         tag = str(pos) if pos else _ascii_alert_location(name)[:12]
         tokens.append(f"{tag}:{_sms_onset_token(e)}")
+    # Issue #3759: je Ort ein Block (Telegram-Kurzform), Ueberlauf als Schlussblock.
+    sep, block = _trenner(tg)
     return _fit_tokens_with_overflow(
-        _sms_verschaerfung_token(msg), tokens, limit, keep_first=True,
+        _sms_verschaerfung_token(msg, sep), tokens, limit, keep_first=True,
+        seps=[block] * len(tokens), over_sep=block,
     )
 
 
@@ -2067,12 +2073,25 @@ def _sms_rest_token(e: AlertEvent) -> str | None:
 # Fliesstext nicht mehr auseinanderzuhalten.
 _ADDENDUM_SMS_PREFIX = "Erg "
 
+#: Issue #3759: Blockgrenze (Ortswechsel) der Telegram-Kurzform, EIN Zeichen
+#: wie das SMS-Leerzeichen -- Auswahl, ``+k`` und harter Endschnitt treffen
+#: so in SMS und Telegram dieselbe Entscheidung. Erst ganz am Ende von
+#: `render_sms` zur Leerzeile aufgeloest.
+_TG_BLOCK = "\x1e"
+
+
+def _trenner(tg: bool) -> tuple[str, str]:
+    """(Token-Trenner, Block-Trenner): SMS `(" ", " ")`, Telegram-Kurzform
+    `("\\n", _TG_BLOCK)` -- je ein Zeichen (#3759)."""
+    return ("\n", _TG_BLOCK) if tg else (" ", " ")
+
 
 def render_sms(
     msg: AlertMessage,
     limit: int = 140,
     location_positions: dict[str, int] | None = None,
     addendum: bool = False,
+    telegram: bool = False,
 ) -> str:
     """Kurznachricht ueber alle SMS-artigen Kanaele.
 
@@ -2081,19 +2100,27 @@ def render_sms(
     ausdruecklich --, wird der Kern-Text mit einem um die Praefixlaenge
     VERKLEINERTEN Limit gerendert und das Praefix danach vorangestellt. Die
     Laengen-Zusicherung entsteht damit aus der bestehenden Kuerzungslogik,
-    nicht aus einer zweiten Laengenpruefung."""
+    nicht aus einer zweiten Laengenpruefung.
+
+    Issue #3759: `telegram=True` liefert die Telegram-Kurzform -- derselbe
+    Text, aber Kopf, Token und `Erg` je eine Zeile, je Ort ein Block.
+    Normalisiert (Umbrueche -> ein Leerzeichen) ist sie die SMS; der
+    Default bleibt byte-gleich."""
     if addendum or msg.addendum_reference is not None:
         kern = _render_sms_body(
-            msg, limit - len(_ADDENDUM_SMS_PREFIX), location_positions,
+            msg, limit - len(_ADDENDUM_SMS_PREFIX), location_positions, tg=telegram,
         )
-        return _ADDENDUM_SMS_PREFIX + kern
-    return _render_sms_body(msg, limit, location_positions)
+        text = _ADDENDUM_SMS_PREFIX.rstrip() + _trenner(telegram)[0] + kern
+    else:
+        text = _render_sms_body(msg, limit, location_positions, tg=telegram)
+    return text.replace(_TG_BLOCK, "\n\n") if telegram else text
 
 
 def _render_sms_body(
     msg: AlertMessage,
     limit: int = 140,
     location_positions: dict[str, int] | None = None,
+    *, tg: bool = False,
 ) -> str:
     """Längenbasierte Kürzung: Kopf immer; Tokens nach severity, solange das
     Ergebnis inkl. evtl. ' +k'-Suffix ≤limit bleibt; Rest → ' +k'.
@@ -2123,9 +2150,10 @@ def _render_sms_body(
     `fix_1744_alarm_format_angleichen.md` fuer diesen Pfad auf.
     """
     if msg.source is not None:
-        return _render_sms_onset(msg, limit, location_positions)
+        return _render_sms_onset(msg, limit, location_positions, tg=tg)
     if not msg.events and msg.onset_shift_events:
-        return _render_sms_onset_shift_only(msg, limit)
+        return _render_sms_onset_shift_only(msg, limit, tg=tg)
+    sep, block = _trenner(tg)
     evs = _sorted(msg)
     # Nur der gebuendelte Mehr-Orte-Fall traegt per-Event-`location_label`
     # (`project.py:215`) — er und der Ein-Ort-Fall sind zwei VERSCHIEDENE
@@ -2138,11 +2166,11 @@ def _render_sms_body(
         # zurueckbringen.
         head = ""
     elif multi_location:
-        head = f"{_ascii(msg.location_label or msg.trip_short)[:24]}: "
+        head = f"{_ascii(msg.location_label or msg.trip_short)[:24]}:{sep}"
     elif msg.location_label:
         # Issue #2598: Ortsname einmal (vorher `'Graz Graz: '`, trip_short
         # und location_label tragen denselben Namen).
-        head = f"{_ascii(msg.location_label)[:24]}: "
+        head = f"{_ascii(msg.location_label)[:24]}:{sep}"
     else:
         # Issue #1935/#1779 (E3/E4): Trip-Δ-Pfad -- dieselbe Ortsaufloesung
         # wie Betreff/E-Mail/Telegram (`_km_str`), Emoji ENTFERNT statt
@@ -2152,41 +2180,69 @@ def _render_sms_body(
         # -- fehlt es bei irgendeinem, entfaellt es GANZ (AC-8). Der Compare-
         # Pfad setzt `stage_number` nie -> Praefix bleibt leer (AC-9).
         prefix = _stage_prefix(list(evs) + list(msg.onset_shift_events))
-        head = f"{prefix}{_ascii_alert_location(_km_str(msg))}: "
-    # Issue #2020 Scheibe 2: das Restmengen-Token steht DIREKT neben dem
-    # Delta-Token desselben Ereignisses -- sonst stuenden bei mehreren
-    # Ereignissen Menge und Rest an unzusammenhaengenden Stellen.
+        head = f"{prefix}{_ascii_alert_location(_km_str(msg))}:{sep}"
+    tokens, seps = _sms_body_tokens(msg, evs, location_positions, sep, block)
+    return _fit_tokens_with_overflow(
+        head, tokens, limit, seps=seps, over_sep=block if multi_location else sep,
+    )
+
+
+def _sms_body_tokens(
+    msg: AlertMessage, evs, location_positions: dict[str, int] | None,
+    sep: str, block: str,
+) -> tuple[list[str], list[str]]:
+    """Token der Aenderungs-Kurzform samt Trenner VOR jedem Token (#3759):
+    Ortswechsel zwischen Ereignissen = `block`, sonst `sep`.
+
+    Issue #2020 Scheibe 2: das Restmengen-Token steht DIREKT neben dem
+    Delta-Token desselben Ereignisses -- sonst stuenden bei mehreren
+    Ereignissen Menge und Rest an unzusammenhaengenden Stellen."""
     tokens: list[str] = []
+    seps: list[str] = []
+    vorher = None
     for e in evs:
+        seps.append(block if tokens and e.location_label != vorher else sep)
         tokens.append(_sms_token(e, location_positions))
+        vorher = e.location_label
         rest = _sms_rest_token(e)
         if rest:
             tokens.append(rest)
-    tokens += [_sms_onset_shift_token(oe) for oe in msg.onset_shift_events]
-    return _fit_tokens_with_overflow(head, tokens, limit)
+            seps.append(sep)
+    for oe in msg.onset_shift_events:
+        tokens.append(_sms_onset_shift_token(oe))
+        seps.append(sep)
+    return tokens, seps
 
 
 def _fit_tokens_with_overflow(
     head: str, tokens: list[str], limit: int, *, keep_first: bool = False,
+    seps: list[str] | None = None, over_sep: str = " ",
 ) -> str:
     """Greedy-Budget der Kurzform (aus `_render_sms_body` ausgelagert, #1767):
     Tokens ganz oder gar nicht, solange `head + Tokens + ' +k'` <= `limit`;
     der Rest wird als ` +k` gezaehlt. `keep_first=True` behaelt das erste
     Token auch dann, wenn es allein nicht passt (Mehrort-Onset: der
-    dringendste Ort faellt nie weg); der harte Endschnitt bleibt Netz."""
-    kept: list[str] = []
-    for tok in tokens:
-        omitted = len(tokens) - len(kept) - 1  # weggelassen, wenn wir hier stoppen
-        marker = f" +{omitted}" if omitted > 0 else ""
-        candidate = head + " ".join(kept + [tok]) + marker
-        if len(candidate) <= limit or (keep_first and not kept):
-            kept.append(tok)
+    dringendste Ort faellt nie weg); der harte Endschnitt bleibt Netz.
+
+    Issue #3759: `seps[i]` ist der Trenner VOR `tokens[i]`, `over_sep` der vor
+    ` +k` -- je genau ein Zeichen (Default `" "`), damit die Telegram-Kurzform
+    dieselbe Auswahl trifft wie die SMS."""
+    seps = seps or [" "] * len(tokens)
+
+    def joined(n: int) -> str:
+        return "".join((seps[i] if i else "") + tokens[i] for i in range(n))
+
+    n = 0
+    for i in range(len(tokens)):
+        omitted = len(tokens) - i - 1  # weggelassen, wenn wir hier stoppen
+        marker = f"{over_sep}+{omitted}" if omitted > 0 else ""
+        if len(head + joined(i + 1) + marker) <= limit or (keep_first and i == 0):
+            n = i + 1
         else:
             break
-    omitted = len(tokens) - len(kept)
-    body = head + " ".join(kept)
-    if omitted > 0:
-        body += f" +{omitted}"
+    body = head + joined(n)
+    if len(tokens) > n:
+        body += f"{over_sep}+{len(tokens) - n}"
     # Garantie len<=limit auch im Degenerationsfall (Kopf+Suffix allein zu lang).
     return body if len(body) <= limit else body[:limit]
 

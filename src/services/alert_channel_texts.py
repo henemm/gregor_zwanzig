@@ -45,10 +45,15 @@ class AlertChannelTexts:
     #: Issue #3794: Telegram-Langform als Teile (je eine Blase); Standard
     #: `(telegram_body,)`. Mehr als ein Teil nur beim zu langen Radar-Buendel.
     telegram_parts: tuple[str, ...] = ()
+    #: Issue #3759: Telegram-Kurzform (ein Token je Zeile, je Ort ein Block);
+    #: normalisiert == `sms_body`. Standard: `sms_body`.
+    telegram_kurzform: str = ""
 
     def __post_init__(self) -> None:
         if not self.telegram_parts:
             object.__setattr__(self, "telegram_parts", (self.telegram_body,))
+        if not self.telegram_kurzform:
+            object.__setattr__(self, "telegram_kurzform", self.sms_body)
 
 
 @dataclass(frozen=True)
@@ -129,15 +134,20 @@ def render_channel_texts(
     html, plain = render_email(msg, lang=lang)
     parts = render_telegram_parts(msg, lang=lang)  # Issue #3794
     body = parts[0] if len(parts) == 1 else render_telegram(msg, lang=lang)
-    sms = render_sms(
-        msg, limit=SMS_LIMIT - len(sms_suffix) - len(prefix),
-        location_positions=location_positions,
-    )
+    limit = SMS_LIMIT - len(sms_suffix) - len(prefix)
+    sms = render_sms(msg, limit=limit, location_positions=location_positions)
+    # Issue #3759: dieselbe Kuerzung, Zeilen statt Leerzeichen; `[TEST]` und
+    # der amtliche Hinweis je eine eigene Zeile.
+    kurz = render_sms(msg, limit=limit, location_positions=location_positions,
+                      telegram=True)
+    kurz = (prefix.rstrip() + "\n" if prefix else "") + kurz + (
+        "\n" + sms_suffix.lstrip() if sms_suffix else "")
     return AlertChannelTexts(
         subject=prefix + render_subject(msg, lang=lang), html=html, plain=plain,
         telegram_body=prefix + body,
         sms_body=prefix + sms + sms_suffix,
         telegram_parts=tuple(prefix + p for p in parts),
+        telegram_kurzform=kurz,
     )
 
 
@@ -162,12 +172,12 @@ def plan_telegram(
     lang: Lang, prefix: str = "", location_tzs: Optional[dict] = None,
 ) -> TelegramPlan:
     """Kurzform hat VORRANG vor der Auffaecherung je Ort (#1467 K-6): genau
-    EINE Blase = SMS-Text ohne parse_mode. Mit `groups` eine HTML-Blase je
+    EINE Blase ohne parse_mode = SMS-Text mit Zeilen (#3759). Mit `groups` eine HTML-Blase je
     Ort (lazy gerendert, Fehlerhaertung je Ort im Dispatcher), sonst eine.
     `prefix` (Test-Alarm, #3441) steht vor jeder Blase je Ort; die anderen
     Blasen tragen ihn bereits ueber `texts`."""
     if style == "kurzform":
-        return TelegramPlan(False, [TelegramBubble("", None, lambda: texts.sms_body)])
+        return TelegramPlan(False, [TelegramBubble("", None, lambda: texts.telegram_kurzform)])
     if groups:
         return TelegramPlan(True, [
             _group_bubble(msg, g, tz=tz, anchor_points=anchor_points, lang=lang,

@@ -389,7 +389,10 @@ def test_plan_telegram_kurzform_hat_vorrang_vor_auffaecherung(env):  # noqa: F81
     assert kurz.fan_out is False
     assert len(kurz.bubbles) == 1
     assert kurz.bubbles[0].parse_mode is None
-    assert kurz.bubbles[0].render() == texts.sms_body
+    # #3759: mehrzeilig, normalisiert Zeichen fuer Zeichen der SMS-Text.
+    from tests.helpers.kurzform_zeilen import pruefe_paritaet_mehrzeilig
+
+    pruefe_paritaet_mehrzeilig(kurz.bubbles[0].render(), texts.sms_body)
 
     reich = plan_telegram(msg, texts, style="rich", groups=groups, tz=tz, lang="de")
     assert reich.fan_out is True
@@ -531,6 +534,13 @@ def test_official_telegram_text_kurzform_ist_sms(env):  # noqa: F811
 
 
 def _assert_pin(got: dict, ref: dict, label: str) -> None:
+    if label.endswith("kurzform"):
+        # #3759: Kurzform-Blase ist mehrzeilig, normalisiert == Referenz (SMS).
+        from tests.helpers.kurzform_zeilen import normalisiere, pruefe_paritaet_mehrzeilig
+
+        for b, r in zip(got["telegram_bubbles"], ref["telegram_bubbles"]):
+            pruefe_paritaet_mehrzeilig(b, r)
+        got = {**got, "telegram_bubbles": [normalisiere(b) for b in got["telegram_bubbles"]]}
     for key in ("subject", "sms", "telegram_bubbles"):
         assert got[key] == ref[key], (
             f"{label}: '{key}' weicht von der Referenz ab.\n"

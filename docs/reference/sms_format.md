@@ -4,7 +4,7 @@ type: reference
 version: "2.55"
 status: active
 created: 2025-12-27
-updated: 2026-11-29
+updated: 2026-12-05
 tags: [sms, compact, tokens, single-source-of-truth]
 ---
 
@@ -399,7 +399,7 @@ Quelle des Flags: `src/output/tokens/dto.py` (`NormalizedForecast.official_alert
 
 Die Telegram-Kurzform (`telegram_style="kurzform"`, Schalter „Telegram im SMS-Kurzstil") sendet den `sms_text` und übernimmt damit die SMS-Auswahl (Metriken, Reihenfolge, Layout aus `channel_layouts.sms`, im Ortsvergleich `channel_active_metrics.sms`) 1:1; Quelle ist seit #3099 in beiden Kontexten `resolve_channel_lists(...).sms`. Das ist **gewolltes Verhalten** (PO-Entscheidung 2026-10-09), kein Defekt: eine abweichende Telegram-Auswahl bleibt bei Kurzform wirkungslos und gilt nur für das ausführliche Telegram (`rich`). Abgesichert durch `tests/tdd/test_telegram_kurzform_ignoriert_telegram_auswahl.py`; in der Oberfläche erklärt der Hinweis am Schalter die Regel. Spec: `docs/specs/modules/telegram_kurzform_sms_auswahl_2455.md`.
 
-**Zeilenumbruch (#3706):** Seit 2026-12-03 steht die Telegram-Kurzform des Trip-Briefings mit einem Token je Zeile (Kopf eine Zeile). Inhalt und Kürzung sind die der SMS: Umbrüche zu je einem Leerzeichen normalisiert ergeben den SMS-Text Zeichen für Zeichen; die SMS selbst bleibt byte-gleich. Regel: `telegram_format.md` §2.
+**Zeilenumbruch (#3706):** Seit 2026-12-03 steht die Telegram-Kurzform des Trip-Briefings mit einem Token je Zeile (Kopf eine Zeile); seit #3759 (2026-12-05) ebenso die Kurzform der Änderungs- und Radar-Alarme (`render_sms(..., telegram=True)`: Trenner `\n` statt Leerzeichen, Ortswechsel als Leerzeile, Kürzung und `+k` identisch zur SMS). Inhalt und Kürzung sind die der SMS: Umbrüche zu je einem Leerzeichen normalisiert ergeben den SMS-Text Zeichen für Zeichen; die SMS selbst bleibt byte-gleich. Regel: `telegram_format.md` §2.
 
 ### 3.4f Zeitspanne am Abweichungs-Alarm-Token (Issue #1737)
 
