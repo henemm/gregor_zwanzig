@@ -4,6 +4,7 @@ type: module
 created: 2026-11-25
 updated: 2026-11-25
 status: draft
+superseded_by: [feat_3260_s4a_oberflaeche_checkliste_kuerzel (AC-5)]
 version: "1.0"
 workflow: feat-3297-trip-pfad-ohne-altfelder
 tags: [was-steht-wo, placements, rueckbau, frontend, epic-3122]

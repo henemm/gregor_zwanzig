@@ -102,3 +102,9 @@ Uneinheitlich:
 - Rot über den echten Bestand: 28 Befunde, davon 14 Altlücken mit Pfad-Zielen auf Specs (z. B. `telegram_webhook_inbound` muss `supersedes: [inbound_telegram_reader]` bekommen), 4 neue Specs vom 2026-12-05 ohne `supersedes:` (s4a, feat_3759, feat_3760, fix_3774), 5 Live-Specs auf `draft`.
 - `issue_568_home_redesign` (Paar s4a) hat **keinen Frontmatter-Kopf**: minimalen Kopf (`status`, `superseded_by`) ergänzen, Rest unverändert.
 - Dazu: Vorlage `supersedes: []`, 70-deploy Schritt 1 `status: implemented`, Zeile in `docs/reference/gates_und_ratschen.md` mit `test_spec_supersedes_drift` und `2027-03-05`, Satz in `docs/README.md`.
+
+## Phase 6 Stand (Übergabe 2026-12-05)
+
+- Developer-Agent fertig: 46 Spec-Köpfe + `_template.md`, `.claude/commands/70-deploy.md`, `docs/reference/gates_und_ratschen.md`, `docs/README.md` geändert (noch **nicht committed**, liegen im Worktree). Wächter 16/16 grün, Begleitlauf 31 Testdateien grün (2887 passed). Beleg: `docs/artifacts/docs-3817-spec-supersedes/test-green-output.txt` (git-ignoriert, lokal).
+- Offen: `qa_gate.py --run` bricht ab „Kein Testbefehl konfiguriert“ (openspec.yaml ohne `qa_gate.test_command`). Klären, wie frühere Workflows `test-run-output.txt` erzeugt haben (z. B. fix-3691), dann GREEN-Artefakt registrieren, `auto-green`, Phase `phase6b_adversary`, Adversary mit Mutations-Gegenprobe (Rückverweis entfernen, Ziel umbenennen, Live-Spec auf draft).
+- s4a steht weiter auf `status: draft` (nicht Auftrag).

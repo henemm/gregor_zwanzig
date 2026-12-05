@@ -4,6 +4,7 @@ type: feature
 created: 2026-11-15
 updated: 2026-11-15
 status: draft
+superseded_by: [feat_3122_was_steht_wo (channel_layouts → placements)]
 version: "1.0"
 workflow: feat-3039-vergleich-kanal-layouts
 tags: [vergleich, kanaele, channel_layouts, renderer, adr-0050, adr-0095]

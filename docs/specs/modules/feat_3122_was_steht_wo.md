@@ -4,6 +4,8 @@ type: feature
 created: 2026-11-17
 updated: 2026-11-21
 status: approved
+superseded_by: [ADR-0125 (Nr. 16, AC-35 bis AC-37)]
+supersedes: [feat_3097_orte_stundenverlauf_darstellung (Form je Stelle, Teil A Nr. 4), fix_2049_ausblick_darstellungsform (Form je Stelle, Teil A Nr. 4), feat_3039_vergleich_kanal_layouts (channel_layouts → placements)]
 version: "1.0"
 tags: [issue-3122, adr-0124, epic-2791, epic-2795, was-steht-wo, resolver, speicherformat, orte, ausblick]
 ---

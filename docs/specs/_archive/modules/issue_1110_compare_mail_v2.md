@@ -4,6 +4,7 @@ type: module
 created: 2026-07-08
 updated: 2026-07-08
 status: implemented
+supersedes: [issue_253_compare_email, issue_460_compare_email_template]
 version: "1.0"
 issue: 1110
 tags: [compare, email, renderer, html, python, redesign]

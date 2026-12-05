@@ -4,6 +4,7 @@ type: module
 created: 2026-06-07
 updated: 2026-06-07
 status: implemented
+supersedes: [inbound_telegram_reader]
 version: "1.0"
 tags: [telegram, webhook, inbound, security, scheduler]
 ---

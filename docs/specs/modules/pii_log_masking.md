@@ -4,6 +4,7 @@ type: module
 created: 2026-09-27
 updated: 2026-09-27
 status: draft
+supersedes: [fix-1847-briefing-empfaenger-log]
 version: "1.0"
 tags: [pii, logging, datenschutz, multi-user]
 ---

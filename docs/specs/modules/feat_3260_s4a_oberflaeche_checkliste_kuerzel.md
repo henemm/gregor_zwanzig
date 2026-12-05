@@ -4,6 +4,7 @@ type: feature
 created: 2026-12-05
 updated: 2026-12-05
 status: draft
+supersedes: [feat_2417_kurzform_englisch (AC-9, AC-10), feat_3297_trip_pfad_ohne_altfelder (AC-5), issue_568_home_redesign (5 Schritte)]
 version: "1.0"
 workflow: feat-3260-s4-oberflaeche
 tags: [startseite, checkliste, kuerzel, i18n, issue-3260, issue-3813, issue-3814, issue-3815]

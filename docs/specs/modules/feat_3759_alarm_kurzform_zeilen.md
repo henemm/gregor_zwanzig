@@ -4,6 +4,7 @@ type: feature
 created: 2026-12-05
 updated: 2026-12-05
 status: draft
+supersedes: []
 workflow: feat-3759-alarm-zeilen
 version: "1.0"
 tags: [telegram, kurzform, sms, alarm, radar, darstellung, "#3759", "#3706"]

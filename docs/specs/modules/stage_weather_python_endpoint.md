@@ -4,6 +4,7 @@ type: module
 created: 2026-07-10
 updated: 2026-07-10
 status: implemented
+superseded_by: [feat_3260_s3b2_pille_abo_ampel (Schritte 6 und 9, Vertrag g/y/r, AC-2 bis AC-4)]
 version: "1.0"
 tags: [risk, weather, cockpit, adr-0015, issue-1212]
 ---
