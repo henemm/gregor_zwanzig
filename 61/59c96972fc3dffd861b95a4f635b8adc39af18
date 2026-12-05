@@ -1,0 +1,52 @@
+{
+  "verified_commit": "6159c96972fc3dffd861b95a4f635b8adc39af18",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/api/briefings/placements/vorschau?kind=route",
+      "evidence": "Staging 6159c96, angemeldeter Nutzer en: Trip-Entwurf Profil summer_trekking ohne display_config -> grundauswahl quelle=profil, 14 Metriken = Vorlage Alpen-Trekking",
+      "workflow": "fix-3776-sommer-trekking-vorlage"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/api/briefings/placements/vorschau?kind=route",
+      "evidence": "Profil allgemein -> 8 Metriken Allgemein, Profil wandern -> 10 Metriken Wandern, unver\u00e4ndert",
+      "workflow": "fix-3776-sommer-trekking-vorlage"
+    },
+    {
+      "ac": "AC-3/AC-4/AC-5",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "Kerntests 442 passed lokal, CI 6/6 gr\u00fcn; Lader-Fallback, geteilte Zuordnung und eigene Anzeige-Einstellung per Test belegt",
+      "workflow": "fix-3776-sommer-trekking-vorlage"
+    },
+    {
+      "ac": "Mailpfade",
+      "status": "PASS",
+      "url": "staging_mail_pruefen.py",
+      "evidence": "Trip-Briefing DE und EN Exit 0, Abweichungs-Alarm Trip DE und EN Exit 0 (ge\u00e4nderter Validator gegen echt zugestellte Mail)",
+      "workflow": "fix-3776-sommer-trekking-vorlage"
+    }
+  ],
+  "verified_at": "2026-12-05T07:36:52.670833+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Sommer-Trekking-Grundauswahl auf Staging gemessen, Mailpfade DE/EN bestanden",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "fix-3776-sommer-trekking-vorlage": {
+      "verdict": "VERIFIED: Sommer-Trekking-Grundauswahl auf Staging gemessen, Mailpfade DE/EN bestanden",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-05T07:36:52.670833+00:00"
+    }
+  }
+}
