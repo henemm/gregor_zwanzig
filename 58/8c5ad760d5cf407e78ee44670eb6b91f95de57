@@ -1,0 +1,45 @@
+{
+  "verified_commit": "588c5ad760d5cf407e78ee44670eb6b91f95de57",
+  "findings": [
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "staging_kanal_pruefen --kanal telegram --kontext orte --stil kurzform",
+      "evidence": "Staging 588c5ad76, Wegwerf-Nutzer, echte Zustellung Orte-Briefing Telegram-Kurzform 3 und 8 Orte: DE Exit 0, EN Exit 0 (Wiederholung nach Registrier-429); normalisiert == Orte-SMS, Validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "staging_kanal_pruefen --kanal alle --kontext orte",
+      "evidence": "Orte-SMS und Orte-Premium-SMS 3/8 Orte DE und EN Validator Exit 0; Orte-Telegram rich DE und EN Validator Exit 0; ein DE-rich-Versand an Telegram-Mengenbremse HTTP 422 (#3769), rich DE in anderem Lauf Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1..AC-5",
+      "status": "PASS",
+      "url": "tests",
+      "evidence": "Zeilenstruktur (Bloecke, ein Token je Zeile, +k Orte/X?, DE=EN) per Kern-Tests 439 passed, Adversary 2 Runden VERIFIED; Staging-Pruefung normalisiert laut Spec",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-05T06:49:51.902666+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Orte-Telegram-Kurzform auf Staging echt zugestellt DE/EN Exit 0, Orte-SMS/Premium/rich unveraendert gruen",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Orte-Telegram-Kurzform auf Staging echt zugestellt DE/EN Exit 0, Orte-SMS/Premium/rich unveraendert gruen",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-05T06:49:51.902666+00:00"
+    }
+  }
+}
