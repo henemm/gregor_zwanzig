@@ -46,7 +46,10 @@ abschließend definierte bestätigt.
    Tagesfenster am Ort; es gibt kein Etappenziel mit Nacht und keinen Folgetag im Bericht (der
    Folgetag steht im 3-Tages-Ausblick der Mail). Die Gewitter-Zeile bei Orten ist `TH:` allein.
 6. Auswahl und Reihenfolge der Token kommen unverändert aus der SMS-Spalte der Tabelle „Was steht
-   wo“ (ADR-0124); Roh/Einfach wirkt wie im Trip (`CT:SCT@13`).
+   wo“ (ADR-0124); die Schreibweise der Werte ist dieselbe wie im Trip.
+   > **Nachtrag 2026-12-05 (Issue #3818):** Wolken stehen in jeder SMS als Zahl in Prozent
+   > (`CT70@13`), wie im Nachtrag von ADR-0124 (E2, #3816) festgehalten. Die frühere
+   > Stufenschreibweise (`CT:SCT@13`) ist entfallen.
 
 ## Verworfene Alternativen
 

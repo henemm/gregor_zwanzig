@@ -17,6 +17,11 @@ Prüfmuster je Doku:
   (b) ein ersetzender Beleg ist vorhanden (ADR-/Issue-Verweis oder Stichwort,
       tolerant formuliert).
 
+Sammelwächter (Fix-Runde 1, Befund F005): die zehn seit #3277 entfernten
+Altfelder stehen in den geänderten Nachschlage-Dokus nur noch in Absätzen
+mit historischem Vermerk; Changelog-Abschnitte und datierte Einträge sind
+Historie. Der Kaskaden-Satz in api_contract.md wird satzgenau geprüft.
+
 AC-13 (die übrigen Doku-Wächter laufen grün) ist ein Lauf-Nachweis über
 benannte Testdateien und wird nicht in dieser Datei nachgebaut (kein
 pytest-in-pytest). AC-12-Teil „git diff berührt vier Dateien nicht“ ist ein
@@ -210,12 +215,15 @@ def test_ac5_adr_0125_nr6_wolken_als_zahl_statt_sct():
     und der Nachtrag nennt #3816 und „Zahl“.
     """
     text = _text(_adr("0125"))
-    nr6 = _norm(_abschnitt(text, "6. Auswahl und Reihenfolge der Token", r"^\s*$|^## "))
+    # Abschnitt Nr. 6 samt eingerücktem Nachtrag (endet an der Leerzeile).
+    nr6 = _norm(_abschnitt(text, "6. Auswahl und Reihenfolge der Token", r"^\s*$|^## |^7\. "))
     if "SCT@13" in nr6:
         assert "3816" in nr6 or "Nachtrag" in nr6, (
             f"ADR-0125 Nr. 6 nennt `CT:SCT@13` weiter als gültig: {nr6!r}"
         )
-    assert "#3816" in text and "Zahl" in text
+    # Der Nachtrag muss am Punkt Nr. 6 selbst stehen, nicht nur irgendwo in der Datei.
+    assert "#3816" in nr6, f"ADR-0125 Nr. 6 verweist nicht auf #3816: {nr6[:300]!r}"
+    assert "als Zahl" in nr6, f"ADR-0125 Nr. 6 sagt nicht „als Zahl“: {nr6[:300]!r}"
 
 
 def test_ac6_adr_index_status_folgt_den_dateien():
@@ -378,10 +386,20 @@ def test_ac9_navigation_tabelle_statt_listen_je_kanal():
     THEN steht die Tabelle „Was steht wo“ statt Listen je Kanal, und der
     Übergangsreiter ist Vergangenheit.
     """
-    norm = _norm(_text(NAVIGATION))
+    text = _text(NAVIGATION)
+    norm = _norm(text)
     assert "stehen Listen je Kanal" not in norm
     assert "ist bis S3b ein Übergangsreiter" not in norm
-    assert "Was steht wo" in norm
+
+    # Reiter Wetter: die Tabellenzeile `wetter` nennt die Tabelle, keine Listen.
+    wetter = [b for b in _bloecke(text) if b.startswith("| `wetter` |")]
+    assert wetter, "Zeile des Reiters Wetter fehlt"
+    assert "Was steht wo" in wetter[0], f"Reiter Wetter ohne „Was steht wo“: {wetter[0][:300]}"
+    assert "Listen je Kanal" not in wetter[0], f"Reiter Wetter nennt Listen je Kanal: {wetter[0][:300]}"
+
+    # „Listen je Kanal“ darf sonst nur noch historisch markiert vorkommen.
+    gueltig = _gueltige_erwaehnungen(text, "Listen je Kanal")
+    assert not gueltig, "„Listen je Kanal“ steht noch als gültig:\n" + "\n".join(gueltig)
 
 
 # ---------------------------------------------------------------- AC-10
@@ -448,6 +466,55 @@ def test_ac11_gewitter_gesamtkonzept_alarm_ab_statt_empfindlichkeit():
     assert "0106" in norm and "Alarm ab" in norm, "§7.1 nennt „Alarm ab“ (ADR-0106) nicht"
 
 
+def test_ac11_gewitter_7_1_alarm_ab_stufen_und_delta_rest():
+    """GIVEN §7.1 beschreibt den Gewitter-Alarm über die Ampel „Alarm ab“
+    WHEN §7.1 gelesen wird
+    THEN nennt er die Stufen Nie · Orange · Rot, dass „leicht“ allein nie einen
+    Alarm auslöst, und dass auf der Δ-Logik nur `thunder_onset` als eine der
+    vier Δ-Metriken bleibt.
+    """
+    norm = _norm(_abschnitt(_text(GEWITTER), "### 7.1", r"^### 7\.2"))
+    assert re.search(r"\*{0,2}Nie\s*·\s*Orange\s*·\s*Rot\*{0,2}", norm), "§7.1: Stufen Nie · Orange · Rot fehlen"
+    assert re.search(r"leicht\W{0,3}\s+allein\s+löst\s+nie\s+einen\s+Alarm\s+aus", norm), (
+        "§7.1: „leicht“ allein löst nie einen Alarm aus fehlt"
+    )
+    assert re.search(r"`thunder_onset`, eine der vier Δ-Metriken", norm), (
+        "§7.1: `thunder_onset` als eine der vier Δ-Metriken fehlt"
+    )
+    for metrik in ("freezing_level", "snow_line", "precipitation_heavy_onset"):
+        assert f"`{metrik}`" in norm, f"§7.1: Δ-Metrik {metrik} fehlt"
+
+
+def test_ac11_gewitter_7_3_nacht_schwelle_aus_empfindlichkeit():
+    """GIVEN §7.3 beschreibt die Schwelle der Nacht-Gewitter-Warnung (ADR-0133 Nr. 2)
+    WHEN §7.3 gelesen wird
+    THEN steht die Schwelle code-wahr (`ORDINAL_LEVEL_BOUNDS`: entspannt/standard
+    ab „hoch“, sensibel ab „mittel“), und dass die Ampel „Alarm ab“ dort nicht wirkt.
+    """
+    norm = _norm(_abschnitt(_text(GEWITTER), "### 7.3", r"^## 8"))
+    assert "`ORDINAL_LEVEL_BOUNDS`" in norm, "§7.3: ORDINAL_LEVEL_BOUNDS fehlt"
+    assert re.search(r"entspannt\W{1,3}\s*und\s*\W{0,2}standard\W{1,3}\s*ab\s+Stufe\s+\W{0,2}hoch", norm), (
+        "§7.3: entspannt/standard ab hoch fehlt"
+    )
+    assert re.search(r"sensibel\W{1,3}\s*ab\s+\W{0,2}mittel", norm), "§7.3: sensibel ab mittel fehlt"
+    assert re.search(r"Alarm ab\W{1,3}\s*\(7\.1\)\s*wirkt hier nicht", norm), "§7.3: „Alarm ab wirkt hier nicht“ fehlt"
+
+
+def test_adr_0107_nachtrag_kein_ein_ort_zweig():
+    """GIVEN ADR-0107 Nr. 2 sagte „ohne Vergleichstabelle, ab zwei Orten kommt sie dazu“
+    WHEN der Nachtrag 2026-12-05 (#3818) gelesen wird
+    THEN steht dort der gebaute Stand: Übersicht bei jeder Ortszahl, kein
+    eigener Ein-Ort-Zweig ohne Tabelle.
+    """
+    text = _text(_adr("0107"))
+    nachtrag = [b for b in _bloecke(text) if "Nachtrag 2026-12-05" in b]
+    assert len(nachtrag) == 1, "ADR-0107: Nachtrag 2026-12-05 fehlt"
+    n = _norm(nachtrag[0])
+    assert re.search(r"es gibt keinen eigenen Ein-Ort-Zweig", n), f"Nachtrag ohne „kein Ein-Ort-Zweig“: {n[:300]}"
+    assert re.search(r"bei \*{0,2}jeder\*{0,2} Ortszahl", n), f"Nachtrag ohne „Übersicht bei jeder Ortszahl“: {n[:300]}"
+    assert "überholt" in n, "Nachtrag kennzeichnet den alten Halbsatz nicht als überholt"
+
+
 def test_ac11_i18n_glossar_orte_sms_ohne_kopf_und_gebaut():
     """GIVEN i18n_glossar.md nennt „SMS-Kopf sprachfest „Orte TT.MM.:““, die
     Zeile „Orts-Briefing … Bis zum Bau im Bestand“ und „die Tabelle ist noch
@@ -495,8 +562,202 @@ def test_ac11_external_validator_detector_thresholds_nur_vier_delta_metriken():
     punkt = [b for b in _bloecke(text) if "detector-thresholds" in b]
     assert punkt, "Punkt detector-thresholds fehlt"
     block = " ".join(punkt)
-    assert "0106" in block or "Ampel" in block, f"detector-thresholds ohne Verweis auf Ampel/ADR-0106: {block[:300]}"
-    assert re.search(r"vier|freezing_level", block), f"detector-thresholds ohne die vier Δ-Metriken: {block[:300]}"
+    assert "0106" in block, f"detector-thresholds ohne Verweis auf ADR-0106: {block[:300]}"
+    assert "Ampel" in block, f"detector-thresholds ohne Verweis auf die Ampel: {block[:300]}"
+    assert re.search(r"\bvier\b", block), f"detector-thresholds nennt nicht „vier“ Δ-Metriken: {block[:300]}"
+    for metrik in ("freezing_level", "snow_line", "thunder_onset", "precipitation_heavy_onset"):
+        assert f"`{metrik}`" in block, f"detector-thresholds ohne Δ-Metrik {metrik}: {block[:300]}"
+
+
+# ---------------------------------------------------------------- Altfelder (#3277)
+
+# Die zehn seit #3277 entfernten Altfelder (``ALTFELDER`` in src/app/loader.py).
+ALTFELDER = (
+    "channel_layouts",
+    "channel_layouts_per_report",
+    "channel_active_metrics",
+    "outlook_metrics",
+    "outlook_metric_formats",
+    "hourly_metrics",
+    "hourly_metric_formats",
+    "show_outlook",
+    "multi_day_trend_reports",
+    "outlook_enabled",
+)
+HISTORISCH_ALTFELD = HISTORISCH + ("Altfeld",)
+
+# In dieser Scheibe geänderte Nachschlage-Dokus.
+NACHSCHLAGE_DOKUS = (
+    API_CONTRACT,
+    METRIC_MATRIX,
+    RENDERER_SPEC,
+    NAVIGATION,
+    TELEGRAM_FORMAT,
+    MAIL_VALIDATORS,
+    I18N_GLOSSAR,
+    SCOPE,
+    GEWITTER,
+)
+
+_CHANGELOG_KOPF = re.compile(r"^(#{1,6}) .*(Changelog|Änderungen)\s*$")
+_DATUM_EINTRAG = re.compile(r"^(- |\|[^|]*\|\s*)?\*{0,2}\d{4}-\d{2}-\d{2}\b")
+
+
+def _ohne_changelog(text: str) -> str:
+    """Text ohne Changelog-/Änderungs-Abschnitte (dort ist alles Historie)."""
+    aus: list[str] = []
+    ebene = 0
+    for zeile in text.splitlines():
+        kopf = re.match(r"^(#{1,6}) ", zeile)
+        if ebene and kopf and len(kopf.group(1)) <= ebene:
+            ebene = 0
+        m = _CHANGELOG_KOPF.match(zeile)
+        if m:
+            ebene = len(m.group(1))
+        if not ebene:
+            aus.append(zeile)
+    return "\n".join(aus)
+
+
+_SATZ_GRENZE = re.compile(r"(?<=[.!?;])\s+(?=[A-ZÄÖÜ*„(`🔴])")
+# Kopfzeile „**Updated:** 2026-…; 2026-…“ ist eine Kette datierter Einträge = Historie.
+_UPDATED_KOPF = re.compile(r"^\*\*(Updated|Aktualisiert)\b[^*]*:\*\*\s*\d{4}-\d{2}-\d{2}")
+
+
+def _saetze(block: str) -> list[str]:
+    """Sätze eines Blocks; Zitat-Marker (``>``) entfernt, Tabellenzeilen
+    zerfallen zusätzlich in Zellen."""
+    block = re.sub(r"(?:^|(?<=\s))>+(?=\s|$)", " ", block)
+    teile = block.split("|") if block.lstrip().startswith("|") else [block]
+    return [s.strip() for teil in teile for s in _SATZ_GRENZE.split(teil) if s.strip()]
+
+
+def _historisch(satz: str) -> bool:
+    """Satz trägt selbst einen historischen Vermerk (Groß-/Kleinschreibung egal)."""
+    klein = satz.lower()
+    return any(h.lower() in klein for h in HISTORISCH_ALTFELD)
+
+
+def _gueltige_altfeld_erwaehnungen(text: str, feld: str) -> list[str]:
+    """SÄTZE, die ``feld`` als eigenen Namen ohne eigenen historischen Vermerk nennen.
+
+    Satz-Granularität (F011): ein Historisch-Wort im Nachbarsatz desselben
+    Absatzes deckt den Satz nicht. Datierte Einträge (``- 2026-…``,
+    Versionszeilen ``| 1.7 | 2026-…``) sind als ganzer Block Historie.
+    """
+    muster = re.compile(rf"(?<![\w]){re.escape(feld)}(?![\w])")
+    return [
+        s[:200]
+        for b in _bloecke(_ohne_changelog(text))
+        if not _DATUM_EINTRAG.match(b) and not _UPDATED_KOPF.match(b)
+        for s in _saetze(b)
+        if muster.search(s) and not _historisch(s)
+    ]
+
+
+def test_altfelder_nur_historisch_in_nachschlage_dokus():
+    """GIVEN die zehn Altfelder sind seit #3277 entfernt (``ALTFELDER``)
+    WHEN eine der in dieser Scheibe geänderten Nachschlage-Dokus sie nennt
+    THEN steht im selben SATZ ein historischer Vermerk
+    (entfallen/entfernt/abgelöst/früher/überholt/nicht mehr gelesen/Altfeld);
+    Changelog-Abschnitte, datierte Einträge und die „**Updated:**“-Kette sind Historie.
+    """
+    fehler = []
+    for doku in NACHSCHLAGE_DOKUS:
+        text = _text(doku)
+        for feld in ALTFELDER:
+            for block in _gueltige_altfeld_erwaehnungen(text, feld):
+                fehler.append(f"{doku.relative_to(ROOT)} `{feld}`: {block}")
+    assert not fehler, "Altfelder stehen noch als gültig:\n" + "\n".join(fehler)
+
+
+def test_api_contract_kaskade_satz_selbst_historisch():
+    """GIVEN api_contract.md nennt die frühere Orte-Kaskade
+    `channel_layouts` → `channel_active_metrics`
+    WHEN der Satz gelesen wird, der beide Felder nennt
+    THEN ist dieser Satz selbst historisch markiert (nicht nur irgendein Wort
+    im selben Block).
+    """
+    text = _norm(_ohne_changelog(_text(API_CONTRACT)))
+    saetze = re.split(r"(?<=[.!?])\s+(?=[A-ZÄÖÜ*„(])", text)
+    treffer = [
+        s for s in saetze
+        if "channel_layouts" in s and "channel_active_metrics" in s
+        and not _DATUM_EINTRAG.match(s)
+    ]
+    ungueltig = [s[:240] for s in treffer if not any(h in s for h in HISTORISCH_ALTFELD)]
+    assert not ungueltig, "Kaskaden-Satz ohne eigenen historischen Vermerk:\n" + "\n".join(ungueltig)
+
+
+# ---------------------------------------------------------------- Fix-Runde 3 (F013, F014)
+
+
+def _gueltige_saetze(text: str, muster: str, extra_historisch: tuple[str, ...] = ()) -> list[str]:
+    """SÄTZE (ohne Changelog/datierte Einträge), die ``muster`` (Regex) treffen
+    und keinen eigenen historischen Vermerk tragen."""
+    rx = re.compile(muster)
+    return [
+        s[:200]
+        for b in _bloecke(_ohne_changelog(text))
+        if not _DATUM_EINTRAG.match(b) and not _UPDATED_KOPF.match(b)
+        for s in _saetze(b)
+        if rx.search(s)
+        and not (_historisch(s) or any(h.lower() in s.lower() for h in extra_historisch))
+    ]
+
+
+def test_f013_api_contract_gewitter_empfindlichkeit_abgeloest_durch_ampel():
+    """GIVEN api_contract.md beschrieb, dass bei `thunder_level_max` die
+    Empfindlichkeitsstufe über das erreichte Niveau wirkt
+    WHEN der Absatz „Gefahrenstufen-Größe Gewitter“ gelesen wird
+    THEN ist er als abgelöst durch die Profil-Ampel (ADR-0106) markiert, sagt
+    „dieser Weg ist entfallen“ und nennt die drei Rest-Lesestellen
+    (`_reach_min`, `_vergleich_regeln`, `has_metric_levels`); der alte Wortlaut
+    steht nirgends als gültiger Satz.
+    """
+    text = _text(API_CONTRACT)
+    absatz = [b for b in _bloecke(text) if b.startswith("**Gefahrenstufen-Größe Gewitter")]
+    assert len(absatz) == 1, "Absatz „Gefahrenstufen-Größe Gewitter“ fehlt oder ist doppelt"
+    a = _norm(absatz[0])
+    for beleg in ("abgelöst", "ADR-0106", "dieser Weg ist entfallen",
+                  "_reach_min", "_vergleich_regeln", "has_metric_levels"):
+        assert beleg in a, f"Absatz Gewitter-Empfindlichkeit nennt {beleg!r} nicht: {a[:300]}"
+
+    gueltig = _gueltige_saetze(text, r"Empfindlichkeitsstufe\s+hier\s+über\s+das\s+erreichte\s+Niveau")
+    assert not gueltig, "Alter Wortlaut (Niveau-Logik) steht noch als gültig:\n" + "\n".join(gueltig)
+
+
+def test_f013_vergleichstabelle_nur_als_frueherer_name():
+    """GIVEN die Orte-Mail-Tabelle heißt seit ADR-0124 Nr. 10 „Übersicht“
+    WHEN mail_validators.md und renderer_email_spec.md „Vergleichstabelle“ nennen
+    THEN steht im selben Satz ein historischer Vermerk (früher/früheren Namen/
+    Meldungstext), und „Übersicht“ kommt in beiden Dokus vor.
+    """
+    fehler = []
+    for doku in (MAIL_VALIDATORS, RENDERER_SPEC):
+        text = _text(doku)
+        assert "Übersicht" in text, f"{doku.relative_to(ROOT)} nennt die „Übersicht“ nicht"
+        for s in _gueltige_saetze(text, r"Vergleichstabelle", ("Meldungstext",)):
+            fehler.append(f"{doku.relative_to(ROOT)}: {s}")
+    assert not fehler, "„Vergleichstabelle“ steht noch als gültiger Name:\n" + "\n".join(fehler)
+    assert "Orte-Übersicht" in _text(MAIL_VALIDATORS)
+    assert "Orte-Übersicht" in _text(RENDERER_SPEC)
+
+
+def test_f014_gewitter_7_1_empfindlichkeit_entfallen_drei_lesestellen():
+    """GIVEN §7.1 ersetzt die Empfindlichkeitsstufen durch „Alarm ab“
+    WHEN §7.1 gelesen wird
+    THEN sagt er, dass die Empfindlichkeitsstufen als Einstellung für den
+    Gewitter-Alarm entfallen sind, und dass der gespeicherte Wert noch an drei
+    Stellen gelesen wird (`_reach_min`, `_vergleich_regeln`, Δ-Logik).
+    """
+    norm = _norm(_abschnitt(_text(GEWITTER), "### 7.1", r"^### 7\.2"))
+    assert re.search(
+        r"Empfindlichkeitsstufen.{0,80}sind als Einstellung für den Gewitter-Alarm entfallen", norm
+    ), "§7.1: „Empfindlichkeitsstufen … sind als Einstellung für den Gewitter-Alarm entfallen“ fehlt"
+    assert re.search(r"an drei Stellen gelesen", norm), "§7.1: „an drei Stellen gelesen“ fehlt"
+    for stelle in ("_reach_min", "_vergleich_regeln", "has_metric_levels"):
+        assert stelle in norm, f"§7.1: Lesestelle {stelle} fehlt"
 
 
 # ---------------------------------------------------------------- AC-12
