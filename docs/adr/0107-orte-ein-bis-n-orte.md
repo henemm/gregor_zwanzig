@@ -1,6 +1,6 @@
 # ADR-0107: „Orte“ statt „Ortsvergleich“ — ein Orts-Briefing gilt ab einem Ort, die Vergleichstabelle ab zwei, ohne Rangfolge
 
-- **Status:** Vorgeschlagen — der Name „Orts-Briefing“ in Nr. 2 ist durch [ADR-0124](0124-was-steht-wo-eine-tabelle.md) Nr. 10 abgelöst (PO 2026-11-17, Issue #3122): Der Bereich heißt einheitlich „Orte“, auch bei einem Ort. Nr. 1 und Nr. 3 bis 6 sind unberührt.
+- **Status:** Akzeptiert — Nr. 2 (Name) abgelöst durch 0124 Nr. 10 (PO 2026-11-17, Issue #3122; siehe [ADR-0124](0124-was-steht-wo-eine-tabelle.md)): Der Bereich heißt einheitlich „Orte“, auch bei einem Ort. Nr. 1 und Nr. 3 bis 6 sind unberührt und gebaut (Validator ab einem Ort #3588, kein Ranking). Status „Akzeptiert“ seit 2026-12-05 (#3818).
 - **Datum:** 2026-11-03
 - **Bezug:** Epic #2791, Scheibe S6 #2798, Kontext `docs/context/einstellungen_neu.md` §2.1, §2.2 (Karte `ein_ort`); berührt `.claude/hooks/email_spec_validator.py` (`min_locations: int = 3`, Zeilen 1096 und 1129; Prüfung Zeile 980), das Compare-Mail-Template, `docs/reference/mail_validators.md` und CLAUDE.md §„Mail-Validatoren“ (≥3 Orte); **bestätigt** ADR-0097 (Code-Teilung Trip/Ortsvergleich) und ADR-0095 (Kanal-Parität)
 - **Ergänzt durch:** [ADR-0124](0124-was-steht-wo-eine-tabelle.md) (Nr. 10: ein Name „Orte“, EN „Locations“; „Vergleich“, „Orts-Vergleich“ und „Orts-Briefing“ entfallen als Name in Oberfläche, Mail, Telegram und SMS; kein Text setzt mehrere Orte voraus; die E-Mail-Tabelle der Orte heißt „Übersicht“)
@@ -15,6 +15,8 @@ Der Ortsvergleich ist heute als Vergleich gebaut: Die Mail ist eine Vergleichsta
 2. **Ein Ort** ergibt ein **Orts-Briefing**: dieselben Metriken, dieselbe Ampel, dieselben Kanäle wie beim Vergleich, aber ohne Vergleichstabelle. Ab **zwei Orten** kommt die Vergleichstabelle dazu.
 
    > **Nachtrag 2026-11-17 (Issue #3122):** Der Name „Orts-Briefing“ ist durch ADR-0124 Nr. 10 abgelöst. Auch ein einzelner Ort läuft unter „Orte“; kein Text setzt mehrere Orte voraus (nicht „alle Orte“, nicht „1 Orte“). Die E-Mail-Tabelle der Orte heißt „Übersicht“, nicht „Vergleichstabelle“. Der Inhalt von Nr. 2 (ein Ort genügt, gleiche Metriken, Ampel und Kanäle) bleibt.
+
+   > **Nachtrag 2026-12-05 (Issue #3818):** Gebauter Stand zur Tabelle: Die Orte-Mail zeigt die Übersicht bei **jeder** Ortszahl gleich aufgebaut, auch bei einem Ort (dann eine Ortsspalte); es gibt keinen eigenen Ein-Ort-Zweig ohne Tabelle (`render_compare_html` in `src/output/renderers/email/compare_html.py`, Klartext je Ort in `src/output/renderers/comparison.py`). Nur der Titel richtet sich nach der Zahl („Gewählte Metriken“ bei einem Ort, „Alle Orte · gewählte Metriken“ ab zwei, #3122 B5 AC-36). Der Halbsatz „ohne Vergleichstabelle, ab zwei Orten kommt sie dazu“ ist damit überholt.
 
 3. **Kein Ranking**, kein Score, keine Rangfolge der Orte (B7 bleibt entfallen).
 4. Jeder Kanal beantwortet die Frage auch für einen Ort (ADR-0095): E-Mail, Telegram, SMS, Premium-SMS.

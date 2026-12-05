@@ -863,7 +863,7 @@ Epochensekunden**; die lesbare Aufbereitung dort ist als Nebenbefund in #1199 no
 | show_highlights                 | bool        | Highlights/Zusammenfassung anzeigen? (default: true, Issue #621) |
 | daily_summary_metrics           | list[str]   | Metriken in der Tages-Summe (default: `["precipitation","wind","visibility","thunder"]`, Issue #621) |
 | show_metrics_summary            | bool        | Optionaler Metriken-Überblick am Beginn (default: false, Issue #664/795) — wenn true: farbige Pillen pro konfigurierter Metrik mit SMS-identischen Erwähnungsschwellen (seit #2422 S3, 2026-09-28: auch bei eigenem E-Mail-Kanal-Layout — die globale `sms_threshold` wird auf die kollabierte E-Mail-Liste übertragen, eine am Layout-Eintrag selbst gesetzte Schwelle behält Vorrang). **Pill-Inhalts-Format (Issue #795):** Ereignis-Metriken (wind/gust/precip/pop/thunder/visibility/humidity) zeigen „<Label> ab HH:00 · Spitze <X> um HH:00" (oder ruhige Form unter Schwelle); Bereichs-Metriken (temp/wind_chill/cloud/freezing_level/dewpoint/uv/sunshine) zeigen „<Label> min–max <Einheit>" ohne Uhrzeit. **Pill-Farbe (Issue #759/#795):** EIN Ampel-System (🟢🟡🟠🔴) pro Spitzenwert nach der Profil-Ampel des Abos (`faerbt_an("pille", …)`, seit #2799 S7a2 auch Bewölkung, tiefe Wolken, Taupunkt und Sonnenstunden-Tageswert); HTML = WCAG-AA-Vollfarb-Kapsel (weißer Text ≥4.5:1); Plain = dieselben 4 Emojis wie die Stundentabelle; Compact (7bit/ASCII) = ASCII-Schwerezeichen (grün→kein, gelb→`!`, orange→`!!`, rot→`!!!`). Ersetzt Quick-Take und blendet Tages-Summe aus. |
-| show_outlook                    | bool        | Großwetterlage anzeigen? (default: true, Issue #721). Seit #3155 (2026-11-19) steuert er **nur noch die Großwetterlage** (Haken „Großwetterlage“ im Reiter Wetter, Kopf der Vollformat-Mail, zusätzlich an `show_stability`). Der 3-Tages-Ausblick (Etappen-Tabelle mit Uhrzeiten und Vorhersage-Sicherheit, `confidence_pct`) hängt nicht mehr daran. **Eine steuernde Stelle** für den Ausblick ist `outlook_reports` (Abschnitt „Tabelle … `display_config.placements`“): je Briefing `morning`/`evening`, für Trip und Orte; `[]` = Block aus. Fehlt die Tabelle (Altbestand), leitet `_legacy_outlook_reports` (`src/services/placements.py`) die Liste ab: `show_outlook: false` (nicht Kompakt) bzw. leere `outlook_metrics` = aus, sonst `multi_day_trend_reports` (`report_config`, dann `display_config`), Fallback `["evening"]`. Bestands-Trips ohne Tabelle mit `show_outlook: false` zeigen deshalb auch in Telegram keinen Ausblick mehr (bewusste Änderung). Vorbelegung bei der Anlage: Trip schreibt `multi_day_trend_reports` (beide Briefings ⇒ nur Abend; nur Morgen ⇒ Morgen), Orte-Anlage (`POST /api/compare/presets`) schreibt `display_config.placements.outlook_reports` nach derselben Regel, ohne mitgeschickte `placements` zu überschreiben. Die Kompakt-Mail und Telegram werten `show_outlook` nicht aus; SMS und Premium-SMS tragen keinen Ausblick-Block (nur das Token `TH+`, `docs/reference/sms_format.md`). `display_config.outlook_metrics` `[]` lässt den Block ebenfalls entfallen. Vorgeschichte: [ADR-0124](../adr/0124-was-steht-wo-eine-tabelle.md) Nr. 6, [ADR-0109](../adr/0109-reiterstruktur-wetter-zustellung.md) Nr. 4. |
+| show_outlook (entfallen)        | —           | **Entfallen seit #3277** (Altfeld, wird beim Laden entfernt, `ALTFELDER` in `src/app/loader.py`; ebenso `multi_day_trend_reports` und `display_config.outlook_metrics`). Die Großwetterlage steuert `show_stability`. Den 3-Tages-Ausblick (Etappen-Tabelle mit Uhrzeiten und Vorhersage-Sicherheit, `confidence_pct`) steuert allein `outlook_reports` in `display_config.placements` (Abschnitt „Tabelle … `display_config.placements`“): je Briefing `morning`/`evening`, für Trip und Orte; `[]` = Block aus; ohne gespeicherten Wert gilt die Vorbelegung Abend, ist nur das Morgen-Briefing eingeschaltet, Morgen (`resolve_outlook_reports` in `src/services/placements.py`). SMS und Premium-SMS tragen keinen Ausblick-Block (nur das Token `TH+`, `docs/reference/sms_format.md`). Vorgeschichte: [ADR-0124](../adr/0124-was-steht-wo-eine-tabelle.md) Nr. 6, [ADR-0109](../adr/0109-reiterstruktur-wetter-zustellung.md) Nr. 4. |
 | email_format                    | str         | E-Mail-Format-Schalter (default: `"full"`): `"full"` = multipart-HTML mit Stundentabellen (unverändert); `"compact"` = reine text/plain-Mail, nur ASCII, ohne HTML, mit fix Kopf + Metriken-Überblick + Ausblick + Footer, ~95% kleiner. Baustein-Toggles greifen bei compact NICHT. Siehe Issue #722. |
 | show_yesterday_comparison       | bool        | Vortag-Vergleich-Sektion in E-Mail anzeigen? (default: true, Issues #750 #752) — wenn true und Vortag-Snapshot vorhanden: zeigt Delta-Tabelle in HTML und Plain; fehlender Snapshot führt zu sanftem Überspringen (kein Fehler). Der Toggle wirkt einheitlich auf beide Kanäle: `format_email` nullt `day_comparison` bei `false`, sodass auch die Vortag-Zeile in der ersten Telegram-Nachricht „Auf einen Blick“ (`render_telegram_bubbles()`, Issue #1001; seit #3712 ADR-0136) entfällt. |
 | day_window_start_hour           | int \| null | Start des konfigurierbaren Tagesfensters für SMS/Kurzzusammenfassung/Metriken-Pillen/Telegram-Kurzübersicht und -Fußzeile sowie die Stundentabellen der Etappen — seit #3091 für ALLE Überblickswerte inkl. Temperatur, Wolken, Feuchte, nicht mehr nur Wind/Regen/Gewitter (default/null: 4, Epic #1319 Scheibe B). Ungültige Werte (außerhalb 0–23, `start >= end`) werden beim Laden still auf `null` zurückgesetzt. |
@@ -2612,7 +2612,7 @@ Optionaler Query-Parameter `lang` (`de`|`en`, seit #2751): wählt nur die Sprach
 |-------|------|-------------|
 | metrics[].key | string | Identisch zu `compare_metric_ids.FRONTEND_TO_RENDERER_METRIC_ID`-Keys (keine sechste Kopie der Keyliste) |
 | metrics[].kind | string | `range` (23 Einträge, mit `rangeMin`/`rangeMax`/`step`), `enum` (`precip_type_dominant`, mit `enumValues`) oder `ordinal` (`thunder_level_max`, mit `ordinalLabels` — übernimmt die im Editor tatsächlich sichtbare Stufen-Darstellung statt des rohen Enum, PO-Entscheidung 2026-07-12; seit #1474/#1911 vierstufig `["kein","leicht","mittel","hoch"]`, aus der kanonischen Quelle `THUNDER_LABEL_DE` abgeleitet) |
-| metrics[].higherIsBetter | bool | Richtung für die Compare-Winner-Box (`true` = höherer Wert gewinnt) |
+| metrics[].higherIsBetter | bool | Richtung „höherer Wert ist besser“ (Katalog-Eigenschaft; die frühere Winner-Box der Orte-Mail ist entfallen, ADR-0107 Nr. 3) |
 | metrics[].alertMetric | string \| null | **Neu #1435 E1a-1.** Die Alarm-Identität des Paares (Größe, Auswertung), aufgelöst über `metric_catalog.alert_metric_for(metric_id, aggregation)` — `null`, wenn diese Zeile keinen Alarm auslösen kann. Steht an **allen 26** Einträgen, auch den nicht alarmfähigen (dort `null`). Ersetzt die vorherige, unabhängig gepflegte Herkunft von `alarmCapable` |
 | metrics[].alarmCapable | bool | Seit Teil 3 (#1350). Ab #1435 E1a-1 die **Boolean-Sicht auf `alertMetric`** (`alertMetric is not None`), nicht mehr eine zweite, handgepflegte Liste — steuert unverändert die „Warnen"-Button-Sperre im Schwellen-Editor. Die Menge ist verhaltensneutral identisch geblieben: genau dieselben 10 Keys wie zuvor aus `compare_alert.py::_SUMMARY_KEY_TO_CATALOG_ID` (nachgewiesen in `tests/unit/test_alert_metric_identity_delivery.py`); `compare_alert.py` bleibt das tatsächlich alarmauslösende Modul und ist von dieser Etappe unverändert |
 | metrics[].metric_id | string | Seit Issue #1373 S2 Scheibe A. Kennung der zugrundeliegenden Größe im zentralen Wetterkatalog (`src/app/metric_catalog.py`), z. B. `"temperature"` |
@@ -2874,17 +2874,15 @@ Manages persisted Compare-Preset configurations for automatic, multi-location co
 
 **`display_config.ampel`** (#2792 S1a): Profil-Ampel des Vergleichs, gleiche Struktur wie beim Trip (§11 „Profil-Ampel“); fehlt `ampel.template`, bestimmt `profil` die Vorlage. Der Anlege-Editor (`/compare/new`) schickt seit #3198 immer `ampel.template` (die im Reiter Wetter gewählte Vorlage, Standard `allgemein`) und konstant `profil: "allgemein"`; die Rückfallkette greift dort nur noch bei Fremdclients oder Bestandsdaten.
 
-**`display_config.channel_active_metrics`** (#1703 S8, ADR-0053): `{email|telegram|sms: [...]}` je Kanal eine Auswahl der Übersichtszeilen im Speicherformat von `active_metrics` (Kennung-Auswertung-Paar oder Altform-Zeichenkette); Listenposition = Reihenfolge. Geschnitten mit der Grundauswahl `active_metrics` (ADR-0050); fehlender Kanal-Schlüssel = Grundauswahl, leere Liste = leer. Kein Format.
-
 **`display_config.email_format`** (#3059, ADR-0124 Nachtrag 2026-11-24): `"full"` (Vorgabe, auch wenn das Feld fehlt) oder `"compact"`. Steuert nur die E-Mail eines Orte-Abos: `"compact"` ergibt eine reine ASCII-Textmail mit Kopf `X-GZ-Format: compact`, einer Zeile je Ort, optionaler Zeile „3-Tages-Ausblick“ und Grenze unter 2 KB (Hinweis „+N Orte nicht gezeigt“). Kein Stundenverlauf. Telegram, SMS und Premium-SMS sind davon unabhängig. Speichern per Read-Modify-Write; `telegram_style` bleibt erhalten. Unbekannte Werte gelten als `"full"`.
 
-**`display_config.channel_layouts`** (#3039, ADR-0119): `{email|telegram|sms: [{"metric_id": "<Kennung>", "enabled": bool, "use_friendly_format": bool}]}`; Listenposition = Reihenfolge, Kennungen aus dem Metrik-Katalog (eine Kennung erzeugt alle ihre Vergleichszeilen, z. B. `temperature` → Höchst- und Tiefstwert). Kaskade je Kanal: `channel_layouts[kanal]` → `channel_active_metrics[kanal]` → Grundauswahl. Regeln: `enabled:false` blendet nur in diesem Kanal aus; Schnitt mit der Grundauswahl (fehlt `active_metrics`, kein Schnitt); Werte der Grundauswahl ohne Eintrag erscheinen eingeschaltet am Ende; fehlt `use_friendly_format`, gilt Roh; Einfach wirkt nur bei Metriken mit mehr als einem `format_mode`, in der SMS nur für Wolken (GSM-7-Stufe). Premium-SMS sendet den SMS-Text. Ohne `channel_layouts` ist die Ausgabe unverändert (Festzustand). Go speichert das Feld unvalidiert und ersetzt es beim Merge als Ganzes; `compareEditorSave.ts` erhielt es beim Speichern bis #3276; seit 2026-11-23 sendet der Ortsvergleich es weder beim Anlegen noch beim Speichern (Stand siehe Block unter der Überschrift „Soll ab #3122“).
+**`display_config.placements`** (Tabelle „Was steht wo“, ADR-0124; gebaut #3122, Abschnitt „Tabelle … `display_config.placements`“): einzige gespeicherte Quelle dafür, welche Metrik an welcher Stelle (E-Mail, Telegram, SMS, Stundenverlauf, Ausblick) in welcher Darstellung und Reihenfolge erscheint, für Trip und Orte gleich (`rows[].places`, `rows[].formats`, `outlook_reports`). Gelesen über `src/services/placements.py` und den Resolver `resolve_channel_lists(display_config, surface="compare", …)` (`src/services/channel_list_resolver.py`); ohne Tabelle gilt die Grundauswahl (#3237). Premium-SMS bekommt den SMS-Inhalt (ADR-0131).
 
-**Lesen über die kanonische Kanal-Liste (#3057, ADR-0121):** Die Kaskade oben liest `resolve_compare_render_options()` über den reinen Resolver `resolve_channel_lists(display_config, surface="compare", …)` (`src/services/channel_list_resolver.py`). Zusätzlich lesbar, nicht geschrieben: je Zeile `format` (`raw|simplified|null`, Vorrang vor `use_friendly_format`); Schlüssel `premium_sms` (fehlt er, gilt die SMS-Liste). Die Ausgabe bleibt unverändert; Schreibweg und Eager-Migration folgen mit #3058/#3060. **Ein Vokabular (#3101, ADR-0121 Nachtrag 4):** Die Zeilen der Orte-Kanallisten im View-Model tragen `metric_id` = Katalog-ID (`temperature`) und `aggregation` (`max`/`min`/`sum`/`avg`), je Zeile genau eine Renderer-Zeile; Renderer-Kennungen (`temp_max`) bildet erst der Adapter vor dem Renderer (`compare_metric_ids.renderer_kennung`). Gespeichertes Format und zugestellte Ausgabe bleiben unverändert.
+**Entfallene Orte-Altfelder (seit #3277):** `channel_layouts`, `channel_layouts_per_report`, `channel_active_metrics`, `outlook_metrics`, `outlook_metric_formats`, `hourly_metrics`, `hourly_metric_formats`, `outlook_enabled` (sowie beim Trip `show_outlook`, `multi_day_trend_reports`) werden weder geschrieben noch gelesen und beim Laden entfernt (`ALTFELDER` in `src/app/loader.py`). Die frühere Kaskade je Kanal (`channel_layouts` → `channel_active_metrics` → Grundauswahl, #3039/#1703) ist damit abgelöst.
 
-> **Soll ab #3122 (ADR-0124, PO 2026-11-17):** Im Reiter Wetter ersetzt **eine** Tabelle „Was steht wo“ die geplante Karte „Inhalt je Kanal und Fläche“ (#3060, #3031–#3037). Das gespeicherte Format wird mit dem Bau neu geschnitten: je Metrik ein Satz Stellen-Flaggen, eine Darstellung je Stelle, **eine** Reihenfolge, für Trip und Orte gleich (ADR-0124, Konsequenzen). Betroffen sind `channel_layouts`, `channel_active_metrics`, `outlook_metrics`/`outlook_metric_formats`, `hourly_metrics`/`hourly_metric_formats`, `outlook_enabled`, `hourly_enabled` und beim Trip `show_outlook`/`multi_day_trend_reports`. Migration nach Read-Modify-Write mit Merge (ADR-0101). Bis zum Bau gilt das in diesem Dokument Beschriebene; Felder und Texte werden mit dem Bau nachgezogen, nicht vorher.
+**Ein Vokabular (#3101, ADR-0121 Nachtrag 4):** Die Zeilen der Orte-Kanallisten im View-Model tragen `metric_id` = Katalog-ID (`temperature`) und `aggregation` (`max`/`min`/`sum`/`avg`), je Zeile genau eine Renderer-Zeile; Renderer-Kennungen (`temp_max`) bildet erst der Adapter vor dem Renderer (`compare_metric_ids.renderer_kennung`). Gespeichertes Format und zugestellte Ausgabe bleiben unverändert.
 
-> **Stand 2026-11-23 (Issue #3276, Epic #3122):** Der Ortsvergleich sendet beim Anlegen (POST) und Speichern (PUT) die sechs Altschlüssel `channel_layouts`, `outlook_metrics`, `outlook_metric_formats`, `channel_active_metrics`, `hourly_metrics`, `hourly_metric_formats` nicht mehr, auch nicht leer (ein leerer Wert würde im Merge den Bestand ersetzen). Gespeicherte Werte bleiben in den Daten erhalten und werden für Abos mit Tabelle nicht mehr gelesen; ihre Entfernung folgt mit #3277. Stundenverlauf und Ausblick stellt der Ortsvergleich nur noch über die Tabelle „Was steht wo“ (`display_config.placements`) ein; die alten Bedienflächen (`CompareHourlyLayoutControls.svelte` gelöscht, Ausblick entfernt) sind weg. Beim Anlegen schreibt der Server die Tabelle aus der Grundauswahl, der POST trägt sie nicht selbst. Der Trip-Pfad ist davon nicht berührt (#3297).
+> **Gebaut (#3122, ADR-0124; Altfelder entfernt mit #3277):** Im Reiter Wetter steht **eine** Tabelle „Was steht wo“ (je Metrik ein Satz Stellen-Flaggen, eine Darstellung je Stelle, **eine** Reihenfolge, für Trip und Orte gleich). Seit #3276 sendet die Orte-Bearbeitung beim Anlegen (POST) und Speichern (PUT) keine Altschlüssel mehr; seit #3277 sind sie entfallen (siehe oben). Stundenverlauf und Ausblick stellt der Ortsvergleich nur noch über die Tabelle „Was steht wo“ (`display_config.placements`) ein; die alten Bedienflächen (`CompareHourlyLayoutControls.svelte` gelöscht, Ausblick entfernt) sind weg. Beim Anlegen schreibt der Server die Tabelle aus der Grundauswahl, der POST trägt sie nicht selbst. Der Trip-Pfad ist davon nicht berührt (#3297).
 
 ### ComparePreset DTO
 
@@ -2893,7 +2891,7 @@ type ComparePreset struct {
     ID                   string                 `json:"id"`                                    // "cp-{hex}", auto-generated
     Name                 string                 `json:"name"`
     UserID               string                 `json:"user_id"`                               // set from Auth-Context, server-managed
-    LocationIDs          []string               `json:"location_ids"`                          // 2+ locations to compare
+    LocationIDs          []string               `json:"location_ids"`                          // 1+ locations (ADR-0107: ab einem Ort)
     Schedule             string                 `json:"schedule"`                              // DEPRECATED für Zeitplan-Zwecke (Issue #1232 Scheibe 2a): trägt nur noch Pause-Semantik — "manual" = pausiert, jeder andere Wert ("daily"|"weekly"|Altdaten wie "daily_morning"/"daily_evening") = aktiv. Der tatsächliche Rhythmus kommt aus den Slot-Feldern unten.
     PreviousSchedule     string                 `json:"previous_schedule,omitempty"`           // schedule saved before pause (Issue #631, server-managed)
     Profil               string                 `json:"profil"`                                // ActivityProfile: WINTERSPORT|ALPINE_TOURING|SUMMER_TREKKING|ALLGEMEIN
@@ -2902,7 +2900,7 @@ type ComparePreset struct {
     ForecastHours        int                    `json:"forecast_hours"`                        // @deprecated Issue #1268: nicht mehr vom Dispatch gelesen; bleibt in der Persistenz zur Bestandssicherung. Der Dispatch verwendet fest 96 h (Issue #1305, zuvor 48 h). Legacy-Erklärung: 24 | 48 | 72 — Vorhersage-Horizont für Compare-Versand (Issue #764, default 48)
     Empfaenger           []string               `json:"empfaenger"`                            // @deprecated Issue #1452 (2026-08-02): inert für den Versand — bleibt persistiert (Read-Modify-Write-Pflicht, Bestandsschutz), wird aber weder von den drei Alert-Services noch vom regulären Compare-Dispatch mehr gelesen. Einzige Empfänger-Quelle ist seither `Settings().with_user_profile(user_id)` (`mail_to`/`telegram_chat_id`/`sms_to`), analog `trip_alert.py:125`.
     LetzterVersand       *time.Time             `json:"letzter_versand,omitempty"`             // last send timestamp (server-managed)
-    TopOrtLetzterVersand *string                `json:"top_ort_letzter_versand,omitempty"`     // highest-ranked location from last send (server-managed)
+    TopOrtLetzterVersand *string                `json:"top_ort_letzter_versand,omitempty"`     // erster Ort des letzten Versands, kein Ranking (server-managed)
     DisplayConfig        map[string]interface{} `json:"display_config,omitempty"`              // opaque config (Issue #680: active_metrics, ideal_ranges, etc.)
     HourlyEnabled        *bool                  `json:"hourly_enabled,omitempty"`              // Issue #1107, Pointer-Muster analog OfficialAlertsEnabled (#1040): nil/true = Stundenverlauf-Sektion sichtbar (Default), false = komplett weggelassen (Mail behält Übersichtstabelle). Seit Issue #1299 (C2 von Epic #1301) im Hub-Layout-Tab (`CompareTabs.svelte`, `activeTab==="layout"`) bedienbar — vorher nur über den seit S3 weggeleiteten Legacy-`CompareEditor` erreichbar.
     MorningEnabled       *bool                  `json:"morning_enabled,omitempty"`             // Issue #1232 Scheibe 2a: Zwei-Slot-Zeitplan analog Trip. nil = Altdaten vor Migration (Load-Migration setzt echten Wert), sonst true/false
@@ -3023,42 +3021,8 @@ oder `archived_at` gesetzt); zusätzlich `end_date` gesetzt und `< heute`.
   noch `metric_alert_levels` (Alarm-Schwelle je Metrik), unverändert. Die
   Legacy-Semantik (absent = alle alarmfähigen feuern) bleibt davon unberührt.
 - `ideal_ranges`: `Record<string, IdealRange>` — Min/Max-Idealwerte pro Metrik (z.B. `{"temp_max_c": {"min": 15, "max": 35}, ...}`). Wird vom Compare-Engine zur Bewertung verwendet.
-- `hourly_metrics`: `string[]` — Ausgewählte Größen für die STUNDEN-Sektion der Vergleichs-Mail. **Seit Issue #1406 Scheibe B (E2 von #1435, 2026-08-01):** kein eigenständiges Compare-Vokabular mehr — der Vorrat ist der zentrale Wetterkatalog (`src/app/metric_catalog.py`, 24 wählbare Größen; 22 davon bekommen eine Wert-Spalte, s.u.). **Geschrieben werden Katalog-IDs** (`"temperature"`, `"humidity"`, …). **Gelesen wird dauerhaft beides:** die zehn historischen Kurzschlüssel (`temp_c`, `wind_chill_c`, `wind_kmh`, `gust_kmh`, `precip_mm`, `uv_index`, `thunder_level`, `pop_pct`, `visibility_m`, `wind_dir_deg`) bleiben als Lese-Alias bestehen — keine Migration, kein Datenumbau. Einzige Auflösungsquelle: `src/output/renderers/compare_hourly_metric_ids.py` (`FRONTEND_TO_HOURLY_METRIC_ID` = Alias-Tabelle, `resolve_hourly_metrics()` = Auflösung nach `dp_field`); die früheren Frontend-Module `compareHourlyMetricDefs.ts::ALL_HOURLY_METRICS` und `compareHourlyCatalogIds.ts` sind ersatzlos entfallen, die Bedienfläche speist sich aus derselben Katalogantwort wie Übersicht und Ausblick (`GET /api/compare/metrics`). **Zwei benannte Ausnahmen** ohne eigene Spalte: `wind_direction` (reines Merge-Signal, wandert als Kompasstext in die Wind-Zelle) und `sunshine` (`HOURLY_EXCLUDED_METRIC_IDS`, AC-11 — stündlich nur als Einstrahlung in W/m² verfügbar; die Katalogantwort meldet das als `hourlySelectable=false` samt Begründung). **Key absent/`None` heißt seit #1406 B nicht mehr „alle Spalten", sondern die ausgesprochene Vorgabemenge der neun historischen Spalten** (`HOURLY_DEFAULT_METRIC_IDS`: Temp, Feels, Wind, Gust, Rain, UV, Thdr, Rain%, Visib) — sonst spränge jeder nie eingestellte Vergleich ungefragt von 9 auf 22 Spalten. **Seit Issue #1366 + #1361 Befund 3 (S3 Scheibe B von Epic #1372, 2026-07-26):** Key absent = Default „alle sichtbar" (Legacy-Fallback); Feld vorhanden und `[]` (bewusst leer) oder vollständig unauflösbar = „keine Spalten" — der Stundenverlauf-Block entfällt dafür ganz (nicht nur die Uhrzeit-Spalte übrig), weil der Resolver diesen Fall zusätzlich auf `hourly_enabled=False` abbildet. Eine Leerauswahl im UI wird seither unbedingt als `[]` gesendet, der Key wird beim Speichern nicht mehr weggelassen (vorher: „leer/absent → alle sichtbar", `buildComparePresetSavePayload`/`buildNewComparePresetPayload` in `compareEditorSave.ts`). Details: `docs/specs/modules/compare_empty_metric_selection.md`. **Schreiber seit Issue #1299 (C2 von Epic #1301):** bedienbar im Hub-Layout-Tab (`CompareTabs.svelte`, `activeTab==="layout"`, `flushPendingLayoutSave`/`hydrateLayoutFieldsFromPreset`/`rollbackLayoutSnapshot` in `compareHubWizardBridge.ts`, Muster wie die C1-Wetter-Metriken-Bridge; die Bridge existiert seit #2276 S6f nicht mehr, die Layout-Funktionen liegen seit #2276 S4 in `shared/weather-metrics-tab/weatherMetricsCompareSave.ts`). Vorher nur über den seit S3 weggeleiteten Legacy-`CompareEditor` (`CompareInhaltSection.svelte`) erreichbar. **Seit Issue #3047 (O5, AC-10, ADR-0050):** eine gespeicherte Liste nimmt nur aus der Grundauswahl (`active_metrics`, falls gesetzt) — Schnitt in gespeicherter Folge; bleibt nichts übrig, gilt der Rückfall `HOURLY_DEFAULT_METRIC_IDS` ∩ Grundauswahl, ist auch der leer, die stündlich wählbaren Größen der Grundauswahl (der Block verschwindet nicht still). `[]`, `hourly_enabled=false` und „nie eingestellt“ bleiben wie oben (`resolve_hourly_metrics(hourly_metrics, enabled_metrics)`). **Seit #3276 (2026-11-23)** sendet der Ortsvergleich `hourly_metrics` weder beim Anlegen noch beim Speichern; den Stundenverlauf stellt nur noch die Tabelle „Was steht wo“ ein (Stand-Block unter „Soll ab #3122“).
-- `outlook_metrics`: **Kennungsformat** (`string[]`), seit Issue #1848 Scheibe A2 (2026-08-20): `["temperature", "gust"]` — reine Katalog-IDs, dasselbe Vokabular wie Kanal-An/Aus, Reihenfolge, SMS-Kürzel und Schwellwerte, und dasselbe wie `hourly_metrics`. Welche **Auswertungen** eine Kennung zeigt, leitet der Katalog ab (`compare_outlook_metric_ids.derived_aggregations()`: alle Auswertungen aus `available_aggregations()`, die eine Compare-Katalogzeile haben, in dieser Reihenfolge) — Tief und Hoch derselben Größe ergeben EINE Spannen-Spalte (`9/27`, #1848 A1), eine Halbauswahl ist deshalb nicht mehr darstellbar. **Gelesen wird dauerhaft auch die Paar-Altform** `[{"metric_id": ..., "aggregation": ...}]` (ADR-0037, bis #1848 A2 das Schreibformat): sie wird beim Laden auf die Kennung reduziert, zwei Paare derselben Größe werden zu EINEM Eintrag. Geschrieben wird sie nicht mehr. Ausgewählte Größen für den 3-TAGES-AUSBLICK-Block je Ort (Katalog: alle 24 `selectable=True`-Größen mit `summary_fields` aus `src/app/metric_catalog.py` — seit #1406 B derselbe Vorrat wie beim Stundenverlauf, der früher eigene 9er-Katalog ist entfallen). Aufgelöst über `src/output/renderers/compare_outlook_metric_ids.py` gegen `compare_metric_catalog.key_for()` + `metric_catalog._METRICS`; unbekannte/ungültige Paare werden verworfen und per `logger.warning` protokolliert, Reihenfolge bleibt Auswahlreihenfolge. **Seit Issue #1361 Befund 2 + #1368 (S3 Scheibe A von Epic #1372, 2026-07-27):** Key absent/`None` = Default „die bisherigen sieben Spalten" (Temp min/max, Regen, Regen-Wahrscheinlichkeit, Wind, Böen, Gewitter, wie vor dieser Lieferung); Feld vorhanden und `[]` (bewusst leer) = der 3-Tages-Ausblick-Block entfällt für alle Orte vollständig (Überschrift UND Tabelle), analog zur `hourly_metrics`-Kopplung an `hourly_enabled=False` in `resolve_compare_render_options()`. Spaltenköpfe kommen seit #2136/ADR-0068 (2026-09-15) aus `metric_catalog.col_label` (dieselbe Quelle wie die Etappentabelle), **nicht** mehr aus `compare_metric_catalog.label`; das frühere Kollisionsargument (mehrere Temperatur-Auswertungen liefern identisch „Temp") ist durch die seit #1848 A1 bestehende Merge-/Dedup-Logik entkräftet (Restkollisionen tragen `aggregation_label_de()` als Suffix). Schreiber: `shared/OutlookLayoutControls.svelte` (bis #2346 S3 `CompareOutlookLayoutControls.svelte`) im Wetter-Metriken-Reiter — **eine geteilte Bedienfläche, zwei Flächen** (seit #3276 schreibt nur noch der Trip; der Ortsvergleich bietet diese Fläche nicht mehr): Ortsvergleich (`context="vergleich"`, mit Ein/Aus-Schalter) UND **Trip** (`context="route"`, ohne Schalter — sein Ein/Aus liegt in `report_config.show_outlook`). Der Trip schreibt seit ADR-0055 / Issue #1720 S1 ebenfalls `outlook_metrics`; die frühere ADR-0037-Aussage, der Trip bleibe ohne eigene Auswahlmöglichkeit, ist damit überholt. Die Auswahlliste zeigt seit #1848 A2 **einen Eintrag je Größe** (kein getrenntes Kästchen für Minimum und Maximum). Details: `docs/adr/0037-datengetriebener-ausblick-aus-metrik-katalog.md`, Spec `docs/specs/modules/issue_1361_1368_ausblick_konfigurierbar.md`.
-- `outlook_metric_formats`: `Record<string, boolean>`, seit Issue #2049 — Sibling-Feld
-  neben `outlook_metrics`, KEINE Rückkehr zur Objektform (die hatte #1848 A2 bewusst
-  abgeschafft). Schlüssel = Katalog-ID, Wert `true` = „Einfach" (Wortstufe/Symbol statt
-  Rohzahl), `false`/fehlender Eintrag = „Roh". Der Default ohne jeden Eintrag ist **hart
-  „Roh"** — unabhängig vom Katalog-Feld `default_format_mode` (dessen Rückfall für
-  `cloud_total`/`sunshine`/`wind_direction` `symbol`/`scale` wäre); der Ausblick übernimmt
-  diesen Kanal-Rückfall bewusst nicht, um bestehende Trips optisch unverändert zu lassen.
-  Fähig sind genau zehn Größen (`OUTLOOK_FRIENDLY_CAPABLE`, seit 2026-11-20 / #3156 nicht mehr
-  handgepflegt, sondern abgeleitet aus `STELLEN_ZWEI_FORMEN` in `src/app/metric_catalog.py`,
-  Stelle `outlook`; `_AMPEL_CAPABLE_METRIC_IDS` ist nur noch Alias): `wind_direction`, `cloud_total`, `cloud_low`, `cloud_mid`,
-  `cloud_high`, `wind`, `gust`, `precipitation`, `rain_probability`, `sunshine`. Für alle
-  anderen Größen (u.a. `thunder`, `temperature`, `wind_chill`, `cape`, `visibility`) zeigt
-  der Ausblick unverändert die Rohform, unabhängig vom Feldwert. Wirkt in allen vier
-  Ausgabeorten des Ausblicks (E-Mail HTML, E-Mail Klartext, E-Mail kompakt, Telegram) —
-  identisch für Trip (`context="route"`) und Ortsvergleich (`context="vergleich"`), da
-  beide denselben Zellenbau (`compare_outlook_metric_ids.py::format_outlook_value`)
-  durchlaufen. Go braucht keine Struct-Änderung: `DisplayConfig` ist schemalos,
-  `mergeConfigMap` reicht das Unterfeld automatisch durch. Schreiber:
-  `shared/OutlookLayoutControls.svelte` (dieselbe Bedienfläche wie `outlook_metrics`; seit #3276 schreibt im Ortsvergleich nichts mehr, nur der Trip-Zweig).
-  Spec: `docs/specs/modules/fix_2049_ausblick_darstellungsform.md`.
-- `hourly_metric_formats`: `Record<string, boolean>`, seit Issue #3097 (ADR-0121 Nachtrag 3b)
-  — Roh/Einfach je Zeile im **Stundenverlauf** der Orts-Vergleich-Mail (HTML und Klartext)
-  und der Editor-Vorschau, Sibling-Feld neben `hourly_metrics`. Schlüssel = Katalog-ID, Wert
-  `true` = „Einfach", `false`/fehlender Eintrag/Feld fehlt = „Roh" (Mail byte-gleich zum Stand
-  ohne Feld). Eigener Schalter, unabhängig von `channel_layouts.email` (Vergleichstabelle) und
-  `outlook_metric_formats` (Ausblick). Einfachformen: Wind/Böen Ampelpunkt (HTML) bzw.
-  Wortstufe (Klartext), Wolken Symbol, Windrichtung Kompass, Regenwahrscheinlichkeit und
-  Sonnenschein Wortskala, Niederschlag Stunden-Intensität (`trocken`/`leicht`/`mäßig`/`stark`,
-  `format_precip_intensity`). Größen ohne Einfachform (u.a. `temperature`, `thunder`) bleiben
-  Roh, auch wenn ein Eintrag gesetzt ist. Der Resolver liefert daraus `hourly[].format`
-  (`simplified`/`raw`/`null`). Keine Go-Änderung (`DisplayConfig` schemalos). Schreiber:
-  `compare/CompareHourlyLayoutControls.svelte` (Read-Modify-Write) bis #3276; die Datei ist seit 2026-11-23 gelöscht, der Ortsvergleich schreibt das Feld nicht mehr. Additiv auch im
-  Validator-Vertrag `POST /api/_validator/compare-email-preview` (`hourly_metric_formats`).
-  Spec: `docs/specs/modules/feat_3097_orte_stundenverlauf_darstellung.md`.
+- **Entfallen seit #3277:** die früheren Felder `hourly_metrics`, `hourly_metric_formats`, `outlook_metrics` und `outlook_metric_formats` (Stundenverlauf und 3-Tages-Ausblick je Abo). Sie werden nicht mehr geschrieben oder gelesen und beim Laden entfernt (`ALTFELDER` in `src/app/loader.py`). Auswahl, Reihenfolge und Roh/Einfach für Stundenverlauf (`rows[].formats.hourly`) und Ausblick (`rows[].formats.outlook`, `outlook_reports`) stehen in der Tabelle `display_config.placements` (ADR-0124, Abschnitt „Tabelle … `display_config.placements`“). Gültig bleiben `hourly_enabled` (Top-Level) und die Katalog-Regeln für den Stundenverlauf (`src/output/renderers/compare_hourly_metric_ids.py`, z. B. `sunshine` ohne eigene Spalte).
+- `outlook_metrics` (**entfallen seit #3277**, nur noch Historie): war die Ausblick-Auswahl je Abo, geschrieben von Trip (ADR-0055) und Orten, im Kennungsformat `string[]` (`["temperature", "gust"]`, #1848 A2), die Paar-Altform (ADR-0037) war lesbar. Heute steht die Ausblick-Auswahl in der Spalte Ausblick der Tabelle `display_config.placements`; der Auflöser `compare_outlook_metric_ids.py` liest die Paar-Altform weiterhin.
 - `output_layout`: opaque (zukünftig) — Spalten-Reihenfolge, Formatierung per Kanal
 - `schedule_config`: opaque (zukünftig) — Wiederholungs-Details
 
@@ -3108,7 +3072,7 @@ oder `archived_at` gesetzt); zusätzlich `end_date` gesetzt und `< heute`.
 - **Server-Managed Fields:** On CREATE, `id` is auto-generated (`cp-{hex}`) and `user_id` is set from context. On UPDATE, `user_id` and `created_at` are never overwritten from request body. `letzter_versand`, `top_ort_letzter_versand`, and `previous_schedule` are server-managed (not client-writable).
 - **forecast_hours (Issue #764, @deprecated #1268):** Vorhersage-Horizont — Legacy-Erklärung: (24|48|72 Stunden) wurde beim Orts-Vergleich-Versand verwendet. **Seit Issue #1268:** Das Feld ist deprecated und wird vom Dispatch nicht mehr gelesen. Der Versand verwendet fest 96 h (Issue #1305, zuvor 48 h — geteilte Konstante `COMPARE_FORECAST_HOURS` in `src/services/comparison_engine.py`). Beim Bearbeiten wird der Wert aus dem Preset nicht mehr hydratisiert und nicht mehr in den Request-Body geschrieben. Die Go-API akzeptiert den Wert bei PUT zum Bestandsschutz (RMW-Spread), schreibt ihn aber nicht selbst. Neue Presets erhalten 0 (Go Zero-Value, keine Editor-Eingabe). Bekannte Limitation #1280 (s. Spec #1268): Versandzeit-Genauigkeit (Minuten vs. Stunden) sichtbar geworden; **PO-Entscheid liegt vor** (2026-07-16: Eingabe auf volle Stunden begrenzen), Umsetzung in #1280.
 - **display_config (Issue #680):** Opaque JSON object stored as `map[string]interface{}` (no server-side schema validation). Contains `active_metrics` (persisted Metrik-Auswahl), `ideal_ranges` (Bewertungs-Schwellwerte), und zukünftig `output_layout` + `schedule_config`. Round-Trip beim Update: Server gibt `display_config` unverändert zurück, Frontend reicht nur geänderte Felder. Bestandsfelder erhalten sich automatisch (RMW-Semantik). **Fix #1191:** `CompareAlertService._build_eval_config` reicht `display_config` seither auch in die Δ-Alarm-Auswertung durch (vorher immer `None`, wodurch der #961-Deaktivierungs-Filter für Compare-Presets wirkungslos blieb — analog zum Trip-Pfad in `trip_alert.py`). Migrations-Skript `scripts/migrate_1191_compare_active_metrics.py` setzt auf Bestands-Presets ohne `active_metrics` einmalig den vollen Metrik-Satz (bewahrt „alles feuert", jetzt explizit + abschaltbar).
-- **POST /api/compare/presets/{id}/send:** Immediate send endpoint (Issue #627). Executes comparison engine and emails `settings.mail_to` immediately, regardless of `schedule` value (bypasses time-based gating). **Seit Issue #1452 (2026-08-02):** `empfaenger` wird für die Empfängerermittlung nicht mehr gelesen — s. Section 18 für Details. If `mail_to` is missing, the send fails. Returns HTTP 200 with `{"status":"ok","winner":"<top_location>","empfaenger_count":N}` on success (`empfaenger_count` ist seit #1452 stets 1). Updates `letzter_versand` and `top_ort_letzter_versand` server-side.
+- **POST /api/compare/presets/{id}/send:** Alt-Route für den sofortigen Versand eines Orte-Abos (Issue #627), unabhängig von `schedule`. Seit #2280 gleiche Antwortform und Fehler wie `POST /api/briefings/{id}/send` (Section 10.1); die früheren Antwortfelder `winner` und `empfaenger_count` sind entfallen. Empfänger sind die konfigurierten Kanäle des Nutzers (seit #1452 nicht `empfaenger`). Schreibt `letzter_versand` und `top_ort_letzter_versand` (erster Ort, kein Ranking). Details: Section 18.
 - **previous_schedule Field (Issue #631):** When a preset is paused (`schedule='manual'`), the frontend sets `previous_schedule` to the prior schedule value (`"daily"` or `"weekly"`). On reactivation, `schedule` is restored from `previous_schedule`. This field is preserved across reloads (backend-persistent); altdata without this field remain unaffected (omitempty). **Seit Issue #2282 (Scheibe S1)** gibt es einen zweiten, serverseitigen Schreibpfad mit identischer Regel (leer → `"daily"`): `resume_compare_preset()` (`src/services/scheduler_dispatch_service.py`), ausgelöst durch den Inbound-Befehl `WEITER` an einem per Nachricht pausierten Ortsvergleich (Telegram/Premium-SMS/E-Mail). Beide Pfade schreiben dieselbe Datei nach demselben Muster, kein Konflikt.
 - **LocationIDs Validation:** Backend does not validate that referenced location IDs exist in `data/users/{userID}/locations.json`. Invalid IDs cause errors only during send.
 - **official_warnings (Issue #1258):** Identische Semantik wie beim Trip — s. Section 10.5 „official_warnings (Issue #1258)" für Feld-Format, Legacy-Fallback (`official_alert_triggers_enabled`), Migration und PUT-RMW-Verhalten (inkl. Feld-Level-Preserve von `sources`).
@@ -3340,7 +3304,7 @@ Das neue `ComparePreset`-Datenmodell für Auto-Briefings (Orts-Vergleiche) mit C
 | hour_to | integer | @deprecated Issue #1268: nicht mehr vom Versand gelesen; der Versand rechnet fest über den ganzen Tag (0–23). Bleibt in Bestandsdaten zur Bestandssicherung. |
 | empfaenger | string[] | @deprecated Issue #1452: ignoriert, ohne Validierung round-getrippt (seit #2161); Empfaenger kommen aus dem Nutzerprofil |
 | letzter_versand | datetime \| null | ISO-8601 UTC des letzten Versands |
-| top_ort_letzter_versand | string \| null | Ort mit höchstem Score beim letzten Versand |
+| top_ort_letzter_versand | string \| null | Name des ersten Orts beim letzten Versand (kein Ranking, ADR-0107 Nr. 3) |
 | created_at | datetime | Erstellungszeitpunkt (ISO-8601 UTC) |
 
 ### Endpoints
@@ -3472,71 +3436,22 @@ Bei mindestens einem fehlgeschlagenen fälligen Preset (seit Issue #1290, identi
 
 ## 18) Compare-Preset Immediate Send (Issue #627)
 
-On-demand send for a single Compare-Preset: triggers comparison engine and emails all configured recipients immediately, bypassing schedule-based gating.
+**Alt-Route, gleiche Antwort wie Section 10.1.** `POST /api/compare/presets/{id}/send` (Go-Proxy
+`SendComparePresetHandler` in `internal/handler/compare_preset.go`, hängt `user_id` aus dem
+Auth-Kontext an) leitet an `POST /api/scheduler/compare-presets/{id}/send` im Python-Kern weiter.
+Dieser delegiert seit #2280 auf denselben Helfer wie der kind-neutrale Handversand
+`POST /api/briefings/{id}/send` (`send_briefing("vergleich", …)` in `api/routers/briefings_send.py`).
+Antwortform, Fehlervokabular, Sende-Lock und Kanalwahl sind deshalb **genau die aus Section 10.1**
+(`status`, `kind`, `id`, `sent`, `sent_channels`, ggf. `failed_channels`, `fehlende_orte`).
 
-**Handler:** `api/routers/scheduler.py` (Python endpoint) | `internal/handler/compare_preset.go` (Go proxy) | **Routing:** `internal/router/router.go`
+**Entfallen:** die früheren Antwortfelder `winner` und `empfaenger_count` (abgelöst durch
+Section 10.1, #2280) und jede Rangfolge der Orte (ADR-0107 Nr. 3, kein Ranking).
 
-### POST /api/scheduler/compare-presets/{id}/send
-
-Executes comparison and sends report for a single preset immediately (regardless of `schedule` value).
-
-**Query Parameters:**
-
-| Param | Type | Required | Description |
-|-------|------|----------|-------------|
-| `user_id` | string | yes | User identifier — seit Issue #2151 Scheibe A explizit Pflicht (appended by Go proxy; anti-spoofing via Auth-Context) |
-
-**Response 200 (Success):**
-
-```json
-{
-  "status": "ok",
-  "winner": "Säntis",
-  "empfaenger_count": 1
-}
-```
-
-**Field Definitions:**
-
-| Field | Type | Description |
-|-------|------|-------------|
-| status | enum | `"ok"` on success |
-| winner | string | Highest-ranked location name from comparison |
-| empfaenger_count | int | Number of recipients the email was sent to — **seit Issue #1452 (2026-08-02) stets `1`**, da `mail_to` ein einzelnes Settings-Feld ist (kein Preset-`empfaenger`-Array mehr als Quelle) |
-
-**Behavior:**
-
-1. Go proxy (`SendComparePresetHandler`) extracts `{id}` from URL, appends `user_id` from Auth-Context to query string
-2. Proxy forwards POST to Python endpoint: `/api/scheduler/compare-presets/{id}/send?user_id=...`
-3. Python endpoint:
-   - Loads über `load_compare_presets(strict=True)` (Issue #1250 Scheibe 1) — liest seit Issue #1250 S7b per-Datei `data/users/{user_id}/briefings/*.json` mit `kind == "vergleich"` statt der alten Single-File `compare_presets.json` (nur noch Migrations-Quelle/Rollback)
-   - Finds preset by `id` (404 if not found)
-   - Validates `settings.mail_to` is non-empty (**seit Issue #1452, 2026-08-02:** `preset["empfaenger"]` ist inert — keine Lese-Quelle mehr für den Versand, ausschließlich die Konto-Settings des Users zählen)
-   - Calls Compare Engine with `target_date=today`, `forecast_hours=COMPARE_FORECAST_HOURS` (feste geteilte Konstante, 96 h — Issue #1305, zuvor 48 h seit #1268; `preset["forecast_hours"]` wird nicht gelesen; uses preset's `hour_from`, `hour_to`, `profil`)
-   - Renders Compare-Email template and sends via Resend to all recipients
-   - Updates `letzter_versand` (current ISO-datetime UTC) and `top_ort_letzter_versand` (winner) in preset
-   - Returns HTTP 200 with winner and recipient count
-
-**Error Responses:**
-
-| Status | Body | Scenario |
-|--------|------|----------|
-| 422 | FastAPI validation error | Missing or empty `user_id` query parameter (Issue #2151 Scheibe A) |
-| 422 | `{"detail":"Preset <id>: kein Empfaenger — mail_to fehlt in den Konto-Settings"}` | Keine `mail_to`-Adresse in den Konto-Settings des Users (dokumentierte Korrektur 2026-08-02, Issue #1452 — vorheriger Stand dieser Zeile beschrieb einen `400`/`no_recipients`-Fehlerkörper, der im Code nicht mehr existiert) |
-| 404 | `{"error":"not_found"}` | Preset ID not found in user's preset list |
-| 500 | `{"error":"send_failed","detail":"..."}` | Email dispatch failed (network/Resend error) |
-
-**Side Effects:**
-
-- Email sent to `settings.mail_to` (seit Issue #1452, 2026-08-02 — nicht mehr `preset["empfaenger"]` oder ein Fallback darauf)
-- `data/users/{user_id}/briefings/{id}.json` (kind=vergleich) per-Datei-RMW via `save_compare_preset_status` updated with `letzter_versand` (ISO-datetime) and `top_ort_letzter_versand` (location name) — Issue #1250 S7b
-- No effect on `schedule` — paused presets (`schedule='manual'`) can still be sent immediately
-
-**Notes:**
-
-- Ignores `schedule` value entirely (sends even if `schedule='manual'` or `'weekly'`)
-- User isolation enforced via Go proxy's `appendUserID()` function — client cannot spoof another user's `user_id`
-- Idempotent for recipients (same `mail_to` re-sent on retry), but updates `letzter_versand` each time
+**Seiteneffekte:** `letzter_versand` (ISO-Zeitpunkt UTC) und `top_ort_letzter_versand` (Name des
+ersten Orts des Versands, kein Ranking; `scheduler_dispatch_service.py`) werden per
+Read-Modify-Write in `data/users/{user_id}/briefings/{id}.json` (kind=vergleich) geschrieben;
+`schedule` bleibt unberührt, pausierte Abos lassen sich trotzdem sofort senden. Empfänger sind
+die konfigurierten Kanäle des angemeldeten Nutzers (seit #1452 nicht mehr `preset["empfaenger"]`).
 
 ---
 
@@ -5265,13 +5180,20 @@ Spec: `docs/specs/modules/rework_1460_t1_relevanzfilter.md`, ADR: `docs/adr/0043
 
 **Alarmquelle Profil-Ampel (#2794 Teil 3, 2026-11-10):** Der Alarm-Lauf (`src/services/trip_alert.py`) wird zusätzlich durch `ampel_alarmquelle_aktiv` freigegeben: hat mindestens eine **aktive** Metrik `display_config.ampel.metrics.<id>.alarm_ab` ≠ `never`, alarmiert der Trip/Vergleich auch ohne Empfindlichkeitsstufen (`metric_alert_levels`). Welche Felder alarmfähig sind, liefert `alarmfaehige_felder()` in `src/services/ampel_alarm.py` (reine Anzeige-Metriken, `display_only`, nie).
 
-**Bei Gefahrenstufen-Größen (aktuell: Gewitter/`thunder_level_max`) wirkt die
-Empfindlichkeitsstufe seit #1460 T1 über das erreichte Niveau, nicht über die Sprunggröße**
-(löst den Rest des ADR-0040-Anliegens auf, ohne einen zweiten Alarm-Typ zu brauchen):
-„sensibel" meldet jeden Stufenwechsel, „standard" das Erreichen/Verlassen der höchsten Stufe,
-„entspannt" nur den vollen Sprung zwischen „kein Gewitter" und der höchsten Stufe — **symmetrisch
-für Verschärfung UND Entwarnung**. `weather_change_detection.py::detect_changes()` vergleicht für
-alle anderen (stetigen) Größen unverändert `abs(delta) > threshold`. Details: ADR-0043.
+**Gefahrenstufen-Größe Gewitter (`thunder_level_max`): Empfindlichkeit als Alarm-Regler abgelöst
+durch die Profil-Ampel (ADR-0106, #2793 S2b).** Früher (#1460 T1, ADR-0043) wirkte die
+Empfindlichkeitsstufe hier über das erreichte Niveau: „sensibel" jeder Stufenwechsel, „standard"
+Erreichen/Verlassen der höchsten Stufe, „entspannt" nur der volle Sprung — dieser Weg ist
+entfallen, `thunder_level_max` steht nicht in `D4_ALERT_METRICS`
+(`src/services/deviation_alert_engine.py`). Der Gewitter-Alarm hängt heute an der Ampel „Alarm ab“
+(Nie · Orange · Rot, `src/services/ampel_alarm.py`). Der gespeicherte Wert in
+`metric_alert_levels` wird für Gewitter nur noch gelesen als Schwelle der Nacht-Gewitter-Warnung
+(`trip_alert_night.py::_reach_min`, `ORDINAL_LEVEL_BOUNDS`, ADR-0133 Nr. 2), beim Test-Alarm eines
+Orte-Abos zur Auswahl der Beispiel-Änderungen (`alert_test_service.py::_vergleich_regeln`) und als
+Kennzeichen „Alarmquelle vorhanden“ (`has_metric_levels` in `trip_alert.py`). Die Niveau-Logik in
+`weather_change_detection.py` bleibt im Code, wird vom Alarm-Lauf für Gewitter aber nicht mehr
+erreicht. Für die stetigen Δ-Größen vergleicht `detect_changes()` unverändert
+`abs(delta) > threshold`.
 
 **Bei den beiden Beginn-Größen (#1468, `thunder_onset`/`precipitation_heavy_onset`) wirkt die
 Empfindlichkeitsstufe über ein richtungsabhängiges Schwellen-PAAR** — die dritte Weiche neben
