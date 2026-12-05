@@ -3,10 +3,10 @@ entity_id: feat_3260_s5_wolken_als_zahl
 type: module
 created: 2026-12-05
 updated: 2026-12-05
-status: draft
+status: implemented
 version: "1.0"
 workflow: fix-3816-wolken-als-zahl
-supersedes: [feat_3172 AC-8 (Orte-SMS Wolken Roh/Einfach), fix_2422_s6 und fix_2422_s6b (Wolken-Stufen in der SMS), ADR-0124 Nr. 5 bzw. Nachtrag Nr. 7, ADR-0125 Nr. 6 (jeweils nur der Wolken-Teil)]
+supersedes: [feat_3172_orte_sms_token_zeile (AC-8 Orte-SMS Wolken Roh/Einfach), fix_2422_s6_register_leeren (Wolken-Stufen in der SMS), fix_2422_s6b_cape_aus_roh_einfach (Wolken-Stufen in der SMS), ADR-0124 (Nr. 5 bzw. Nachtrag Nr. 7, nur Wolken-Teil), ADR-0125 (Nr. 6, nur Wolken-Teil)]
 tags: [sms, premium-sms, telegram, wolken, kanal-paritaet, issue-3816, issue-3260]
 ---
 

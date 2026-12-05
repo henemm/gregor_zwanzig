@@ -3,7 +3,7 @@ entity_id: feat_3260_s6a_spec_supersedes
 type: feature
 created: 2026-12-05
 updated: 2026-12-05
-status: approved
+status: implemented
 version: "1.0"
 workflow: docs-3817-spec-supersedes
 tags: [issue-3817, issue-3260, issue-3256, schritt-6, specs, supersedes, superseded_by, waechter, doc-compliance-test]

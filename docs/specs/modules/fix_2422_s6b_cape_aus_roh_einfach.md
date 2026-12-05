@@ -8,6 +8,7 @@ version: "1.0"
 tags: [sms, roh-einfach, cape, invariante, kanaele, fix]
 workflow: fix-2422-s6b-cape
 issues: ["#2422"]
+superseded_by: [feat_3260_s5_wolken_als_zahl (Wolken-Stufen in der SMS)]
 ---
 
 # Fix #2422 (Scheibe S6b): CAPE aus der Roh/Einfach-Liste streichen
