@@ -238,15 +238,17 @@ def official_telegram_text(
     dto_notices: list, ac_notices: list, *, style: str, prefix: str,
     source_label: str, tz, lang: Lang,
 ) -> str:
-    """Amtlich, Telegram: Kurzform = amtlicher SMS-Text (#1260 S4), sonst die
-    reiche Compare-Warnvorlage."""
+    """Amtlich, Telegram: Kurzform = amtlicher SMS-Text (#1260 S4) mit einem
+    Wertepaar je Zeile (#3760, normalisiert == SMS), sonst die reiche
+    Compare-Warnvorlage."""
     from output.renderers.alert.official_alerts import (
         render_official_alert_sms_with_allclears,
     )
     from services.notification_service import _official_telegram_rich
 
     if style == "kurzform":
-        return render_official_alert_sms_with_allclears(dto_notices, ac_notices, tz=tz)[0]
+        return render_official_alert_sms_with_allclears(
+            dto_notices, ac_notices, tz=tz, sep="\n")[0]
     return _official_telegram_rich(
         dto_notices, ac_notices, prefix=prefix, source_label=source_label, tz=tz, lang=lang,
     )

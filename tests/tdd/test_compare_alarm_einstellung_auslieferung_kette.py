@@ -432,11 +432,9 @@ def test_alarme_honorieren_telegram_kurzstil(mit, art):
             tg = [s["body"] for s in snap.sendungen("telegram")]
             sms = [s["body"] for s in snap.sendungen("sms")]
             assert len(sms) == 1 and tg, f"{art}/{stil!r}: Telegram und SMS muessen ankommen"
-            if kurz and art == "amtlich":
-                # Amtliche Warnung: Kurzstil bleibt bis #3760 (Scheibe C) der SMS-Text.
-                assert tg == sms, f"{art}: Kurzstil -> Telegram-Text muss der SMS-Text sein"
-            elif kurz:
-                # #3759: Kurzstil mehrzeilig, normalisiert Zeichen fuer Zeichen die SMS.
+            if kurz:
+                # #3759/#3760: Kurzstil (auch amtlich) mehrzeilig, normalisiert
+                # Zeichen fuer Zeichen die SMS.
                 assert len(tg) == 1, f"{art}: Kurzstil -> genau eine Telegram-Nachricht"
                 pruefe_paritaet_mehrzeilig(tg[0], sms[0])
             else:

@@ -363,11 +363,8 @@ class TestAC4OfficialAlertKurzstil:
                 f"nutzen; gefunden parse_mode={payload.get('parse_mode')!r}."
             )
             assert "reply_markup" not in payload
-            assert payload.get("text") == sms_text, (
-                "RED: Telegram-Body der amtlichen Warnung im Kurzstil ist nicht "
-                "identisch zum render_official_alert_sms-Text.\n"
-                f"  Telegram={payload.get('text')!r}\n  SMS={sms_text!r}"
-            )
+            # #3760: Kurzform mehrzeilig, normalisiert Zeichen fuer Zeichen die SMS.
+            pruefe_paritaet_mehrzeilig(payload.get("text") or "", sms_text)
             # FORTGESCHRIEBEN (#1948 S5, AC-12): die Parität bleibt bestehen,
             # aber BEIDE Texte tragen jetzt die neue Grammatik — Ortskopf statt
             # Trip-Name, Kürzel:Stufe statt `AMT {WORT}{Pos}/3`.

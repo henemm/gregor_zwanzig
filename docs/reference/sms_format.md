@@ -1,7 +1,7 @@
 ---
 entity_id: sms_format
 type: reference
-version: "2.58"
+version: "2.59"
 status: active
 created: 2025-12-27
 updated: 2026-12-05
@@ -477,6 +477,8 @@ Die SMS und Premium-SMS bleiben bei Alarmen eine Zeile mit Leerzeichen als Trenn
 - Token mit innerem Leerzeichen (`G45->72@Do15 13-18`, `R11:30 2,5 h früher`, Zonen-Suffix ` km8-12`) bleiben in einer Zeile.
 
 Kürzung (welche Token entfallen), Länge (Alarm ≤ 140 Zeichen) und Wortlaut sind für SMS und Telegram gleich; normalisiert (Zeilenumbrüche als Leerzeichen gelesen) ist die Telegram-Kurzform identisch zur Alarm-SMS. Premium-SMS und E-Mail bleiben unverändert. Spec: `docs/specs/modules/feat_3759_alarm_kurzform_zeilen.md`.
+
+**Amtliche Warnung und Entwarnung (seit #3760, Scheibe C aus #3706):** Die Telegram-Kurzform der amtlichen Warnung (Trip und Orte, Versand und Vorschau) nutzt den amtlichen SMS-Text (§3.4c) mit Zeilenumbruch als Trenner (`render_official_alert_sms_with_allclears(..., sep="\n")`): Ortskopf (`nur Hyeres:`, mit Etappen-Präfix `S5 Seg 1:`) allein in der ersten Zeile, jede Warnung samt Zeit und Ort (`HT:L Do01-23:59 alleOrte`) in einer eigenen Zeile, jede Entwarnung in einer eigenen Zeile mit dem `+` am ersten Entwarn-Token (`+TS:M>- Seg 1`), Überlauf `+k` als eigene letzte Zeile. Beide Trenner sind ein Zeichen lang, daher entfallen in SMS und Telegram dieselben Token, und die Entwarnung steht in der Kurzform genau dann, wenn sie in der SMS steht. Die amtliche SMS und Premium-SMS bleiben byte-gleich. Spec: `docs/specs/modules/feat_3760_amtlich_kurzform_zeilen.md`.
 
 ### 3.4b Confidence-Symbol `C` — entfallen (v2.34, Issue #2233)
 
@@ -993,6 +995,7 @@ Implementationen, die SMS-Text und E-Mail-Subject getrennt erzeugen, sind als **
 | 2.56 | 2026-12-03 | **§3.4e: Hinweis Telegram-Kurzform mehrzeilig (Issue #3706).** Die Trip-Kurzform zeigt ein Token je Zeile; normalisiert gleich dem SMS-Text. SMS-Text unverändert. Spec: `docs/specs/modules/feat_3706_telegram_kurzform_zeilen.md`. |
 | 2.57 | 2026-12-04 | **§5b: Hinweis Orte-Telegram-Kurzform mehrzeilig (Issue #3758).** Je Ort ein Block, ein Token je Zeile; normalisiert gleich der Orte-SMS. Orte-SMS und Premium-SMS unverändert. Spec: `docs/specs/modules/feat_3758_orte_kurzform_zeilen.md`. |
 | 2.58 | 2026-12-05 | **Neuer §3.4k: Telegram-Kurzform der Änderungs- und Radar-Alarme mehrzeilig (Issue #3759, Scheibe B aus #3706).** Kopf, Token und Hinweise je eigene Zeile, Orte je Block; normalisiert gleich der Alarm-SMS. SMS, Premium-SMS, E-Mail und Telegram-Langform unverändert. Spec: `docs/specs/modules/feat_3759_alarm_kurzform_zeilen.md`. Header-Version (stand auf 2.55, obwohl Changelog bis 2.57 reichte) ebenfalls auf 2.58 gezogen. |
+| 2.59 | 2026-12-05 | **§3.4k: Hinweis Telegram-Kurzform der amtlichen Warnung und Entwarnung mehrzeilig (Issue #3760, Scheibe C aus #3706).** Kopf, je Warnung und je Entwarnung eine Zeile, `+k` eigene Zeile; normalisiert gleich der amtlichen SMS. Amtliche SMS und Premium-SMS byte-gleich. Spec: `docs/specs/modules/feat_3760_amtlich_kurzform_zeilen.md`. |
 
 **Quellen für v2.0:**
 - Vorgänger-Repo `henemm/weather_email_autobot`:

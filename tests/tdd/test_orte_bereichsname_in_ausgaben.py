@@ -29,6 +29,7 @@ from datetime import datetime
 
 import pytest
 
+from tests.helpers.kurzform_zeilen import kurzform_als_sms
 from tests.helpers.orte_sms import orte_nummern
 
 from app.loader import get_data_dir, save_location
@@ -426,7 +427,8 @@ def _warn_kanaele_orte(orte: tuple[str, ...], betroffen: tuple[str, ...], lang: 
     }
     return {
         "betreff": head.subject, "html": _sichtbar(head.html), "klartext": head.plain,
-        "telegram": tg["rich"], "telegram_kurz": tg["kurzform"],
+        # #3760: Kurzform ist mehrzeilig; normalisiert gilt jede SMS-Aussage.
+        "telegram": tg["rich"], "telegram_kurz": kurzform_als_sms(tg["kurzform"]),
         "sms": head.sms, "premium_sms": head.sms,
     }
 
