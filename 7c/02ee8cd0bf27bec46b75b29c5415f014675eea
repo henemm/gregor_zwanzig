@@ -1,0 +1,52 @@
+{
+  "verified_commit": "7c02ee8cd0bf27bec46b75b29c5415f014675eea",
+  "findings": [
+    {
+      "ac": "AC-8",
+      "status": "PASS",
+      "url": "staging: POST /api/briefings/{id}/test-alert?kind=route",
+      "evidence": "Wegwerf-Nutzer de+en, Trip telegram_style=kurzform, echter Test-Alarm; Mitschrift Telegram '[TEST]\\nS1 Seg 1:\\nG40->100', normalisiert == SMS '[TEST] S1 Seg 1: G40->100'",
+      "workflow": "feat-3759-alarm-zeilen"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "staging: POST /api/briefings/{id}/test-alert?kind=vergleich",
+      "evidence": "Orts-Vergleich 3 Orte de+en, Kurzform: [TEST] eigene Zeile, Bl\u00f6cke bei Ortswechsel mit genau einer Leerzeile, +10 eigener Schlussblock, normalisiert == Alarm-SMS; kein HTML",
+      "workflow": "feat-3759-alarm-zeilen"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "DE- und EN-Nutzer erhalten identische Kurzform-Alarmtexte (Trip und Vergleich)",
+      "workflow": "feat-3759-alarm-zeilen"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "SMS-Alarmtext in Mitschrift einzeilig unver\u00e4ndert; staging_kanal_pruefen --kanal telegram --stil kurzform de/en Exit 0 (Briefing-Pfad unver\u00e4ndert)",
+      "workflow": "feat-3759-alarm-zeilen"
+    }
+  ],
+  "verified_at": "2026-12-05T08:39:08.972006+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: echter Test-Alarm (Trip+Vergleich, DE+EN) auf Staging in Telegram-Kurzform zeilenweise zugestellt, normalisiert gleich Alarm-SMS; Kanalpr\u00fcfung Telegram-Kurzform DE/EN Exit 0",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "feat-3759-alarm-zeilen": {
+      "verdict": "VERIFIED: echter Test-Alarm (Trip+Vergleich, DE+EN) auf Staging in Telegram-Kurzform zeilenweise zugestellt, normalisiert gleich Alarm-SMS; Kanalpr\u00fcfung Telegram-Kurzform DE/EN Exit 0",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-05T08:39:08.972006+00:00"
+    }
+  }
+}
