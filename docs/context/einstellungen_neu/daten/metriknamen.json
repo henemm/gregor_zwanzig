@@ -17,7 +17,7 @@
 {"id": "wind_direction", "label_de": "Windrichtung", "alert_label": "", "compact_label": "WD", "col_label": "WDir", "sms_code": "WD", "sms_multi_symbols": [], "kuerzel": ["WD"]},
 {"id": "precipitation", "label_de": "Niederschlag", "alert_label": "Niedersch", "compact_label": "R", "col_label": "Rain", "sms_code": "R", "sms_multi_symbols": [], "kuerzel": ["R"]},
 {"id": "rain_probability", "label_de": "Regenwahrscheinlichkeit", "alert_label": "Regen%", "compact_label": "PR", "col_label": "Rain%", "sms_code": "PR", "sms_multi_symbols": [], "kuerzel": ["PR"]},
-{"id": "confidence", "label_de": "Sicherheit", "alert_label": "", "compact_label": "Conf", "col_label": "Conf", "sms_code": "", "sms_multi_symbols": [], "kuerzel": ["C"]},
+{"id": "confidence", "label_de": "Sicherheit", "alert_label": "", "compact_label": "Conf", "col_label": "Conf", "sms_code": "", "sms_multi_symbols": [], "kuerzel": []},
 {"id": "thunder", "label_de": "Gewitter", "alert_label": "Gewitter", "compact_label": "TH", "col_label": "Thdr", "sms_code": "TH", "sms_multi_symbols": [], "kuerzel": ["TH", "TH+"]},
 {"id": "cape", "label_de": "Gewitterenergie (CAPE)", "alert_label": "CAPE", "compact_label": "CP", "col_label": "CAPE", "sms_code": "CP", "sms_multi_symbols": [], "kuerzel": ["CP"]},
 {"id": "snowfall_limit", "label_de": "Schneefallgrenze", "alert_label": "0°-Grenze", "compact_label": "SL", "col_label": "SnowL", "sms_code": "SL", "sms_multi_symbols": [], "kuerzel": ["SL"]},

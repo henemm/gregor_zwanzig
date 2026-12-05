@@ -256,14 +256,18 @@ describe('#3297 AC-4: Kanal-Stil-Nutzlast nur mit telegram_style', () => {
 
 // ── Typ + Verhalten Home-Anzeige ──────────────────────────────────────────────
 
-describe('#3297 AC-6: DisplayConfig kennt placements, hasLayout wertet es aus', () => {
-	test('typisierter Trip mit placements (rows + outlook_reports) gilt als „Layout je Kanal“ erledigt', () => {
+// #3813 (ADR-0109): der Schritt „Layout je Kanal“ ist entfallen (#3297 AC-5 überholt); „Was steht wo“
+// gehört zum Reiter Wetter, der Schritt Wetter zählt allein die gewählten Metriken.
+describe('#3297 AC-6: DisplayConfig kennt placements; #3813: placements allein machen „Wetter“ nicht erledigt', () => {
+	test('typisierter Trip mit placements (rows + outlook_reports), ohne Metriken → Wetter offen, kein Layout-Schritt', () => {
 		// Kein Cast auf display_config: der Typ-Check (svelte-check) prueft per Ueberschuss-Pruefung des
 		// Objekt-Literals, dass `placements` ein bekanntes Feld von DisplayConfig ist.
 		const dc: DisplayConfig = {
 			placements: { rows: [{ metric_id: 'wind_max_kmh', places: { email: ['tabelle'] } }], outlook_reports: ['evening'] }
 		};
 		const t = { id: 't-3297', name: 'Typ 3297', stages: [], display_config: dc } as unknown as Trip;
-		assert.equal(setupStepTrip(t)[3].done, true, 'placements.rows werden fuer „Layout“ nicht ausgewertet');
+		const steps = setupStepTrip(t);
+		assert.equal(steps.length, 3, 'Checkliste hat drei Schritte (Etappen · Wetter · Zustellung)');
+		assert.equal(steps[1].done, false, 'placements.rows allein dürfen den Schritt Wetter nicht erledigen');
 	});
 });

@@ -120,16 +120,17 @@ describe('AC-23 Naht 1 — reportSlotAktiv gegen die geteilte Tabelle', () => {
 // #3384 S4: Naht 2a (getReportSchedule, utils/rightColumn.ts) mit der Waise gelöscht.
 
 // ─────────────────────────────────────────────────────────────────────────────
-describe('AC-23 Naht 2b — setupStepTrip, Schritt "Reports" (cockpitHelpers568)', () => {
+// #3813: der Schritt heißt seit der Checkliste nach Reitern „Zustellung" (früher „Reports").
+describe('AC-23 Naht 2b — setupStepTrip, Schritt "Zustellung" (cockpitHelpers568)', () => {
 	for (const f of FAELLE) {
-		test(`setupStepTrip.Reports — ${f.name}`, () => {
-			const schritt = setupStepTrip(tripOf(f)).find((s) => s.label === 'Reports');
-			assert.ok(schritt, 'Schritt "Reports" fehlt');
+		test(`setupStepTrip.Zustellung — ${f.name}`, () => {
+			const schritt = setupStepTrip(tripOf(f)).find((s) => s.label === 'Zustellung');
+			assert.ok(schritt, 'Schritt "Zustellung" fehlt');
 			const erwartet = f.slot_morning || f.slot_evening;
 			assert.equal(
 				schritt.done,
 				erwartet,
-				`Reports-Haken fuer ${JSON.stringify(f.report_config)}: erwartet ${erwartet} ` +
+				`Zustellung-Haken fuer ${JSON.stringify(f.report_config)}: erwartet ${erwartet} ` +
 					'(morning || evening nach Tabelle), cockpitHelpers568.ts:61-62 liest strikt === true'
 			);
 		});
