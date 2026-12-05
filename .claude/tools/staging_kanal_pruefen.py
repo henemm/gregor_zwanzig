@@ -373,11 +373,13 @@ def _trip_lauf(kanaele, *, api, ordner, angelegt, tag, heute, stil, **raender) -
                           for kanal in kanaele])
 
 
-def _orte_lauf(kanaele, *, api, ordner, angelegt, tag, **raender) -> int:
+def _orte_lauf(kanaele, *, api, ordner, angelegt, tag, stil="rich", **raender) -> int:
     """Orte anlegen (8, die ersten 3 teilen sich beide Vergleiche), je Anzahl ein
     Preset, je Kanal ``kind=vergleich`` und Validator mit ``--kontext orte``.
     SMS, Premium-SMS (#3572) und Telegram (#3574, Stil ``rich``: die eine Nachricht
-    des Nutzers ab Ausloesezeit, Validator mit den Ortsnamen ``--orte``)."""
+    des Nutzers ab Ausloesezeit, Validator mit den Ortsnamen ``--orte``).
+    #3758: ``stil="kurzform"`` setzt nach dem Anlegen ``display_config.telegram_style``
+    per Merge-PUT (wie der Editor; die Orts-Standardvorlage der Erstanlage bleibt)."""
     kanaele = [k for k in kanaele if k in ALLE_KANAELE]
     if not kanaele:
         return 0
@@ -394,6 +396,8 @@ def _orte_lauf(kanaele, *, api, ordner, angelegt, tag, **raender) -> int:
             # Anfragekanal selbst (user_tier.resolve_restricted_channel_flags, #2282).
             presets.append(api.lege_preset_an(baue_preset(tag, ids[:anzahl])))
             angelegt["presets"].append(presets[-1])
+            if stil != "rich":
+                api.setze_telegram_stil(presets[-1], stil)
         gespeichert = {pid: api.lies_objekt("compare", pid) for pid in presets}
     except Exception as exc:  # noqa: BLE001
         print(f"Abbruch: Orte/Orts-Vergleich nicht angelegt oder nicht lesbar - {exc}",
@@ -413,7 +417,8 @@ def _orte_lauf(kanaele, *, api, ordner, angelegt, tag, **raender) -> int:
         for kanal in kanaele:
             codes.append(_pruefe_kanal(kanal, api=api, objekt_id=pid, ordner=unter,
                                        konfig_pfad=konfig_pfad, sms_texte=sms_texte,
-                                       kind="vergleich", orte_pfad=orte_pfad, **raender))
+                                       kind="vergleich", orte_pfad=orte_pfad, stil=stil,
+                                       **raender))
         texte += list(sms_texte.values())
     warn_regeln_ausweisen(texte)
     return bestimme_exit(codes)
@@ -446,7 +451,7 @@ def fuehre_lauf(kanaele, *, api, mitschrift_leser, validator_runner, tag, lang="
         if kontext in ("trip", "beide"):
             codes.append(_trip_lauf(kanaele, heute=heute, stil=stil, **raender))
         if kontext in ("orte", "beide"):
-            codes.append(_orte_lauf(kanaele, **raender))
+            codes.append(_orte_lauf(kanaele, stil=stil, **raender))
     finally:
         codes.append(_raeume_auf(api, angelegt, ordner))
     return bestimme_exit(codes)
@@ -518,6 +523,12 @@ def _kanal_api_klasse():
             if not isinstance(antwort, dict) or not antwort:
                 raise pw.StagingFehler("GET /api/trips/... ohne Objekt")
             return antwort
+
+        def setze_telegram_stil(self, preset_id: str, stil: str) -> None:
+            """#3758: Telegram-Stil des Orts-Vergleichs; die Go-API mergt display_config
+            eine Ebene tief (mergeBriefingPatch), die Tabelle der Erstanlage bleibt."""
+            self._rufe("PUT", f"{self._basis}/api/compare/presets/{quote(preset_id, safe='')}",
+                       {"display_config": {"telegram_style": stil}})
 
         def sende_test(self, objekt_id: str, kanal: str, kind: str = "route") -> dict:
             if not self._username or self._username == "default":
