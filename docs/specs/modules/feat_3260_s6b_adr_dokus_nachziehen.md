@@ -3,7 +3,7 @@ entity_id: feat_3260_s6b_adr_dokus_nachziehen
 type: feature
 created: 2026-12-05
 updated: 2026-12-05
-status: draft
+status: implemented
 version: "1.0"
 workflow: docs-3818-adr-dokus-nachziehen
 tags: [issue-3818, issue-3260, issue-3256, schritt-6, adr, doku, nachschlage-dokus, doc-compliance-test]
