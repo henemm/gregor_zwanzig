@@ -4,6 +4,7 @@ type: module
 created: 2026-11-28
 updated: 2026-11-28
 status: draft
+superseded_by: [feat_3260_s3c_faerbung_eine_quelle (AC-5 ungefärbt)]
 version: "1.0"
 issue: 2799
 epic: 2791

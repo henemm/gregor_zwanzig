@@ -4,6 +4,7 @@ type: module
 created: 2026-08-21
 updated: 2026-08-21
 status: implemented
+supersedes: [fix_2020_alarm_zeitangaben]
 version: "1.0"
 tags: [alert, deviation-alert, blickrichtung, restmenge, zeitangaben, issue-2020, scheibe-2]
 ---

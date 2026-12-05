@@ -4,6 +4,7 @@ type: bugfix
 created: 2026-10-01
 updated: 2026-10-01
 status: implemented
+supersedes: [issue_1395_s3_etag_registry]
 workflow: fix-1433-mehrreiter-412-datenverlust
 version: "1.0"
 tags: [trip, konfliktschutz, etag, if-match, teilfelder, mehrreiter, "#1433", "#2381", "#2375", "#2345"]

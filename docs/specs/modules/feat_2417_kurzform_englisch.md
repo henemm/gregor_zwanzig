@@ -4,6 +4,7 @@ type: module
 created: 2026-09-27
 updated: 2026-09-27
 status: implemented
+superseded_by: [feat_3260_s4a_oberflaeche_checkliste_kuerzel (AC-9, AC-10)]
 version: "1.1"
 tags: [befehle, kurzform, premium-sms, telegram, metrik-katalog, englisch]
 ---

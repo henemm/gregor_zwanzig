@@ -2,8 +2,8 @@
 entity_id: feat_3156_renderer_nachzug_roh_einfach
 type: feature
 created: 2026-11-20
-updated: 2026-11-20
-status: draft
+updated: 2026-12-05
+status: implemented
 version: "1.0"
 workflow: feat-3156-renderer-nachzug-roh-einfach
 tags: [renderer, katalog, roh-einfach, epic-3122]

@@ -4,6 +4,7 @@ type: refactor
 created: 2026-12-05
 updated: 2026-12-05
 status: draft
+supersedes: []
 version: "1.0"
 workflow: fix-3774-orange-pille
 tags: [etappen-pille, frontend, aufraeumen, ampel, issue-3774, issue-3260]

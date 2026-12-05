@@ -1,3 +1,9 @@
+---
+entity_id: issue_568_home_redesign
+status: implemented
+superseded_by: [feat_3260_s4a_oberflaeche_checkliste_kuerzel (5 Schritte)]
+---
+
 # Spec: Startseite-Redesign — Cockpit + Planungs-/Leerzustand (#568)
 
 **Issue:** #568  

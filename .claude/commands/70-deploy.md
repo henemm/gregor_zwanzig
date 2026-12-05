@@ -47,6 +47,10 @@ wf ship-status done <N>   # archiviert den Workflow (ARCHIVED=…)
 
 CI bleibt rot oder Merge unmoeglich: `wf ship-status failed <N> --note "<Befund>"`, Befund ans Issue.
 
+Vor dem Push steht der Spec-Kopf der ausgelieferten Spec auf `status: implemented`, und jede
+Spec, die sie ablöst, traegt `superseded_by` (Gegenseite `supersedes`; Waechter
+`tests/test_spec_supersedes_drift.py`, #3817).
+
 ⚠️ Vorher `git fetch origin` und rebasen. **Nie `git stash`** (geteilter Stapel ueber alle
 Arbeitsordner) — externe Sicherung anlegen, `git -c rebase.autoStash=true rebase origin/main`,
 danach `md5sum -c` gegenpruefen. Der Autostash loest die Vormerkung teilweise auf: nach dem

@@ -4,6 +4,7 @@ type: bugfix
 created: 2026-02-11
 updated: 2026-02-12
 status: deprecated
+supersedes: [safari_subscriptions_fix]
 version: "1.1"
 tags: [ui, bugfix, safari, nicegui, websocket, factory-pattern]
 related_specs:

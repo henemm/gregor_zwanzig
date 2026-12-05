@@ -4,6 +4,7 @@ type: feature
 created: 2026-12-05
 updated: 2026-12-05
 status: draft
+supersedes: []
 workflow: feat-3760-amtlich-zeilen
 version: "1.0"
 tags: [telegram, kurzform, sms, amtliche-warnung, entwarnung, darstellung, "#3760", "#3706"]

@@ -4,6 +4,7 @@ type: module
 created: 2026-02-16
 updated: 2026-02-16
 status: draft
+superseded_by: [feat_3260_s3b2_pille_abo_ampel (risk_thresholds als Bewertungsquelle der Pille)]
 version: "1.0"
 tags: [risk, formatter, thresholds, metric-catalog, display, configurable]
 ---

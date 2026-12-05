@@ -7,6 +7,7 @@ status: approved
 version: "1.0"
 workflow: feat-3172-orte-sms-token-zeile
 tags: [orte, sms, premium-sms, telegram, kurzstil, token-zeile, kanal-paritaet]
+superseded_by: [feat_3260_s5_wolken_als_zahl (AC-8 Wolken Roh/Einfach)]
 ---
 
 # Orte-SMS und Orte-Kurzstil in der Token-Schreibweise der Trip-SMS (Issue #3172)

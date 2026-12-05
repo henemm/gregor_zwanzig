@@ -4,6 +4,7 @@ type: feature
 created: 2026-12-04
 updated: 2026-12-04
 status: approved
+supersedes: [feat_2799_s7_ampel_weitere (Bestandsausnahmen wind_chill, uv_index, fresh_snow), feat_2799_s7a1_ampel_ableitung (AC-5 ungefärbt), feat_2799_s7a2_ampel_aktivierung (Ausnahmen von der Färbung)]
 version: "1.0"
 workflow: feat-3260-s3c-faerbung-eine-quelle
 tags: [ampel, faerbung, trip-mail, orte, telegram, issue-3260]

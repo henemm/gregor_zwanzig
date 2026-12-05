@@ -4,6 +4,7 @@ type: bugfix
 created: 2026-08-03
 updated: 2026-08-03
 status: implemented
+superseded_by: [feat_3260_s3b2_pille_abo_ampel (has_any_risk)]
 version: "1.0"
 tags: [gewitter, cockpit, mail, sms, issue-1474]
 ---

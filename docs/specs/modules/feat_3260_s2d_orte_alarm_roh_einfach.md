@@ -6,7 +6,7 @@ updated: 2026-12-01
 status: draft
 version: "1.0"
 workflow: feat-3260-s2d-orte-alarm-roh-einfach
-supersedes: [feat_1737_alarm_stundenzeilen AC-5 (Orts-Alarm-Stundenwerte immer roh)]
+supersedes: [feat_1737_alarm_stundenzeilen (AC-5: Orts-Alarm-Stundenwerte immer roh)]
 tags: [orts-vergleich, alarm, stundenzeilen, roh-einfach, kanal-paritaet, issue-3260]
 ---
 
