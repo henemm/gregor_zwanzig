@@ -63,6 +63,8 @@ sobald die nächste Reise startet."
 Zwei Karten: nächster geplanter Trip + ältester unvollständiger Vergleich
 (erster ComparePreset ohne ≥ 1 aktivem Kanal).
 
+> **Überholt (#3813, Spec `feat_3260_s4a_oberflaeche_checkliste_kuerzel.md`):** Die „5 Schritte“ unten gelten nicht mehr. Seit ADR-0109 nennt die Checkliste nur die Reiter: Trip Etappen · Wetter · Zustellung, Orte Orte · Wetter · Zustellung (drei Schritte).
+
 **Trip-Schritte** (in Reihenfolge):
 1. Route — done wenn `stages.length >= 1`
 2. Etappen — done wenn ≥ 1 Stage mit gesetztem `date`

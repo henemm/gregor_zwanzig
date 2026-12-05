@@ -492,11 +492,11 @@ _METRICS: list[MetricDefinition] = [
     # Issue #710/#715 PO-Regel (dauerhaft): confidence ist KEINE waehlbare
     # Wetter-Metrik. selectable=False schliesst sie aus dem user-sichtbaren
     # Katalog aus. Die MetricDefinition bleibt fuer interne Berechnung/
-    # Aggregation/Vorhersage-Hinweis (build_confidence_hint, SMS-Symbol) erhalten.
+    # Aggregation/Vorhersage-Hinweis (build_confidence_hint) erhalten.
+    # #3814 (ADR-0093, #2233): kein SMS-Kuerzel, daher keine kuerzel_bedeutung —
+    # sonst erklaert die Kuerzel-Hilfe (codes_text) ein „C", das in keiner SMS steht.
     MetricDefinition(
         id="confidence", label_de="Sicherheit", unit="%",
-        kuerzel_bedeutung_en={"C": "confidence"},
-        kuerzel_bedeutung_de={"C": "Vorhersage-Verlässlichkeit"},
         dp_field="confidence_pct", category="atmosphere",
         default_aggregations=("min",),
         compact_label="Conf", col_key="confidence", col_label="Conf",

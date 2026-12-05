@@ -217,8 +217,9 @@ describe('B4 (AC-11): Checkliste „Wetter" folgt der Auswahl, nicht den alten I
 	const wetter = async (dc: Record<string, unknown> | undefined) => {
 		const steps = (await cockpit()).setupStepCompare(preset(dc));
 		const { tr } = await i18n();
-		assert.equal(steps[2].label, tr('bausteine.checkliste.wetter'), 'Fixtur-Schutz: dritter Schritt ist Wetter');
-		return steps[2].done as boolean;
+		// #3813: Orte · Wetter · Zustellung — Wetter ist der zweite Schritt.
+		assert.equal(steps[1].label, tr('bausteine.checkliste.wetter'), 'Fixtur-Schutz: zweiter Schritt ist Wetter');
+		return steps[1].done as boolean;
 	};
 
 	test('active_metrics nicht leer ⇒ erledigt', async () => {

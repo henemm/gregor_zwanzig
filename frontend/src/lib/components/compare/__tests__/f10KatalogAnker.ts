@@ -38,7 +38,8 @@ export const F10_ANKER: [schluessel: string, de: string, en: string][] = [
 	// ── vergleich.aktivierung.* — Aktivierungs-Karte im Versand-Abschnitt (compareHubPersistenz.ts) ──
 	['vergleich.aktivierung.aktiv_text', 'Läuft automatisch — unbegrenzt, bis du pausierst. Das Briefing geht zu den konfigurierten Zeiten in die Kanäle.', 'Runs automatically — with no end date until you pause it. The briefing goes out to the channels at the configured times.'],
 	['vergleich.aktivierung.pausiert_text', 'Pausiert. Es geht aktuell kein Briefing raus.', 'Paused. No briefing is going out at the moment.'],
-	['vergleich.aktivierung.entwurf_text', 'Noch nicht aktiv. Sobald Orte, Idealwerte und mindestens ein Kanal stehen, kannst du den Vergleich aktivieren.', 'Not active yet. As soon as locations, target ranges and at least one channel are set, you can activate the comparison.'],
+	// #3815 Teil 1: ohne „Idealwerte“/„target ranges“, heutige Reiter Orte/Wetter/Zustellung.
+	['vergleich.aktivierung.entwurf_text', 'Noch nicht aktiv. Aktivieren kannst du, sobald unter Orte mindestens ein Ort, unter Wetter die Metriken und unter Zustellung ein Kanal eingerichtet sind.', 'Not active yet. You can activate once Locations has at least one location, Weather has its metrics and Delivery has a channel.'],
 	['aktionen.kopf.aktivieren', 'Aktivieren', 'Activate'], // #2913 c2: vormals vergleich.aktivierung.aktivieren (ein Text, ein Schlüssel)
 
 	// ── vergleich.hub.* — Hub: Kennzahlen, Orte-Reiter, Seite /compare/[id] ──
