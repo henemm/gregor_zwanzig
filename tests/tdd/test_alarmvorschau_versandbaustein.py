@@ -520,7 +520,9 @@ def test_official_telegram_text_kurzform_ist_sms(env):  # noqa: F811
         notices, [], style="kurzform", prefix="Vergleich X",
         source_label=head.source_label, tz=tz, lang="de",
     )
-    assert kurz == head.sms
+    from tests.helpers.kurzform_zeilen import pruefe_paritaet_mehrzeilig
+
+    pruefe_paritaet_mehrzeilig(kurz, head.sms)  # #3760: Zeilen, normalisiert == SMS
     reich = official_telegram_text(
         notices, [], style="rich", prefix="Vergleich X",
         source_label=head.source_label, tz=tz, lang="de",

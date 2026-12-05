@@ -1558,10 +1558,14 @@ class NotificationService:
         if "telegram" in effective_channels and self._settings.can_send_telegram():
             try:
                 # Issue #1260 S3: Kurzstil sendet den SMS-Text (Plaintext,
-                # parse_mode=None) statt der reichen Telegram-Warnvorlage.
+                # parse_mode=None) statt der reichen Telegram-Warnvorlage;
+                # #3760: ein Wertepaar je Zeile (normalisiert == sms_body).
                 if telegram_style == "kurzform":
+                    kurz_body = render_official_alert_sms_with_allclears(
+                        dto_notices, ac_notices, tz=alert_tz, sep="\n",
+                    )[0]
                     self._telegram_output().send(
-                        subject=subject, body=sms_body,
+                        subject=subject, body=kurz_body,
                         parse_mode=None, suppress_subject_line=True,
                     )
                 else:

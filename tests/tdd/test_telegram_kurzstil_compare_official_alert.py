@@ -43,6 +43,7 @@ from datetime import datetime, timezone
 import output.channels.telegram as tg_module
 from app.config import Settings
 from services.notification_service import NotificationService
+from tests.helpers.kurzform_zeilen import pruefe_paritaet_mehrzeilig
 from tests.helpers.nutzer_tier import nutzer_mit_tier
 from services.official_alerts.models import OfficialAlert
 from tests.helpers.sms_empfaenger import mit_profil_kanaele  # #1412 S4a+S4b
@@ -220,11 +221,8 @@ class TestAC5CompareOfficialKurzstil:
             assert "reply_markup" not in payload, (
                 "RED: Kurzstil darf keine Inline-Knöpfe (reply_markup) mitsenden."
             )
-            assert payload.get("text") == sms_text, (
-                "RED: Telegram-Body der amtlichen Compare-Warnung im Kurzstil ist "
-                "nicht identisch zum render_official_alert_sms-Text.\n"
-                f"  Telegram={payload.get('text')!r}\n  SMS={sms_text!r}"
-            )
+            # #3760: Kurzform mehrzeilig, normalisiert Zeichen fuer Zeichen die SMS.
+            pruefe_paritaet_mehrzeilig(payload.get("text") or "", sms_text)
             # FORTGESCHRIEBEN (#1948 S5, AC-12): die Parität bleibt bestehen,
             # aber BEIDE Texte tragen jetzt die neue Grammatik — Ortskopf statt
             # Preset-Name, Kürzel:Stufe statt `AMT {WORT}{Pos}/3`.

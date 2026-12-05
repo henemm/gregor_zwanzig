@@ -2304,7 +2304,9 @@ def _tag_time(alert: "OfficialAlert", tz: "ZoneInfo | None" = None) -> str:
     return f"{tag}{_tag_hour(vf)}-{_tag_hour(vt)}"
 
 
-def _sms_pack(head: str, tokens: list[str], limit: int, suffix: str = "") -> tuple[str, int]:
+def _sms_pack(
+    head: str, tokens: list[str], limit: int, suffix: str = "", *, sep: str = " ",
+) -> tuple[str, int]:
     """Budget-Kuerzung analog `render_sms` (Issue #1216 F002): Kopf immer,
     Tokens werden solange behalten wie Kopf + behaltene Tokens + evtl.
     ' +K'-Auslassungsmarker + `suffix` (z.B. die Reichweite) <=limit bleiben.
@@ -2315,23 +2317,27 @@ def _sms_pack(head: str, tokens: list[str], limit: int, suffix: str = "") -> tup
     koennen, ob selbst das ERSTE (schwerste) Token nicht mehr hineinpasst, um
     dann die abgestufte Rueckfallebene zu greifen -- statt einer leeren oder
     mitten im Wort abgeschnittenen SMS (`body[:limit]` blieb bisher das
-    einzige, unzureichende Sicherheitsnetz)."""
+    einzige, unzureichende Sicherheitsnetz).
+
+    `sep` (#3760, genau ein Zeichen): Trenner zwischen Token und vor dem
+    Marker; Default `" "` = SMS, `"\n"` = Telegram-Kurzform mit Zeilen.
+    Gleiche Laenge -> identische Kuerzung in beiden Kanaelen."""
     kept: list[str] = []
     for tok in tokens:
         omitted = len(tokens) - len(kept) - 1
-        marker = f" +{omitted}" if omitted > 0 else ""
-        candidate = head + " ".join(kept + [tok]) + marker + suffix
+        marker = f"{sep}+{omitted}" if omitted > 0 else ""
+        candidate = head + sep.join(kept + [tok]) + marker + suffix
         if len(candidate) <= limit:
             kept.append(tok)
         else:
             break
     omitted = len(tokens) - len(kept)
-    marker = f" +{omitted}" if omitted > 0 else ""
-    body = head + " ".join(kept) + marker + suffix
+    marker = f"{sep}+{omitted}" if omitted > 0 else ""
+    body = head + sep.join(kept) + marker + suffix
     return (body if len(body) <= limit else body[:limit]), len(kept)
 
 
-def _word_boundary_truncate(text: str, limit: int) -> str:
+def _word_boundary_truncate(text: str, limit: int, sep: str = " ") -> str:
     """Letztes Sicherheitsnetz (#1249 Runde 3, Stufe 4): kuerzt `text` auf
     `limit` Zeichen an einer WORTGRENZE (nie mitten im Wort) und haengt "..."
     an, wenn dadurch gekuerzt wurde. Nur erreichbar, wenn selbst das blanke
@@ -2348,7 +2354,9 @@ def _word_boundary_truncate(text: str, limit: int) -> str:
         return text
     budget = max(limit - len(ellipsis), 0)
     cut = text[:budget]
-    boundary = cut.rfind(" ")
+    # #3760: Schnitt am letzten Trenner (Leerzeichen oder `sep`) -- dieselbe
+    # Position wie in der SMS, da beide Trenner ein Zeichen lang sind.
+    boundary = max(cut.rfind(" "), cut.rfind(sep))
     if boundary > 0:
         return cut[:boundary] + ellipsis
     return text[:limit]
@@ -2377,7 +2385,7 @@ def _sms_leading_variants(code: str, time_part: str, location: str) -> list[str]
 
 def _sms_pack_with_fallback(
     head: str, leading_variants: list[str], tail_tokens: list[str],
-    limit: int, full_suffix: str,
+    limit: int, full_suffix: str, *, sep: str = " ",
 ) -> str:
     """Baut die SMS mit abgestufter Rueckfallebene fuer die schwerste Warnung
     (#1249 Runde 3, Adversary F004 CRITICAL). Ortsnamen sind nutzereingegeben
@@ -2405,13 +2413,15 @@ def _sms_pack_with_fallback(
     for i, variant in enumerate(leading_variants):
         suffix = full_suffix if i == 0 else ""
         for head_variant in dict.fromkeys((head, "")):
-            body, kept = _sms_pack(head_variant, [variant] + tail_tokens, limit, suffix)
+            body, kept = _sms_pack(
+                head_variant, [variant] + tail_tokens, limit, suffix, sep=sep,
+            )
             if kept >= 1:
                 return body
     # Stufe 4: selbst das blanke Kuerzel passt nicht -- praktisch unerreichbar,
     # seit der Kopf weggelassen werden darf.
     minimal = leading_variants[-1]
-    return minimal if len(minimal) <= limit else _word_boundary_truncate(minimal, limit)
+    return minimal if len(minimal) <= limit else _word_boundary_truncate(minimal, limit, sep)
 
 
 # Vierstufige SMS-DARSTELLUNGS-Leiter (#1948 S5, Randbedingung 1): eigene,
@@ -2440,7 +2450,7 @@ def _sms_hazard_token(alert: "OfficialAlert", time_part: str) -> str:
 
 def render_official_alert_sms(
     notices: list["OfficialAlertNotice"], *, limit: int = 140,
-    tz: "ZoneInfo | None" = None,
+    tz: "ZoneInfo | None" = None, sep: str = " ",
 ) -> str:
     """GSM-7/ASCII, <=limit, Zielbild `Seg 4: !TH:L 12-22 HT:L` (#1948 S5).
 
@@ -2464,7 +2474,11 @@ def render_official_alert_sms(
     Ort weglassen -> Zeit weglassen -> nur Kuerzel) unveraendert bleibt. Sie
     garantiert weiterhin, dass die schwerste Warnung IMMER mit greifbarem
     Inhalt in der SMS steht (Adversary F004), jetzt zusaetzlich abgesichert
-    durch die Kopf-Rueckfallebene (N-3)."""
+    durch die Kopf-Rueckfallebene (N-3).
+
+    `sep` (#3760): ersetzt jedes TRENN-Leerzeichen (nach dem Kopf, zwischen
+    Token, vor `+k`); innere Leerzeichen (Token + Zeit + Ort, `S5 Seg 3:`)
+    bleiben. Default `" "` haelt die SMS byte-gleich."""
     from .render import _ascii, _stage_prefix
 
     ordered = _sort_notices(notices)
@@ -2481,7 +2495,10 @@ def render_official_alert_sms(
         )
         for n in ordered
     ]
-    head = f"{prefix}{_ascii(f'{leading.sms_scope}: ')}" if uniform_scope else prefix
+    # #3760: ohne Ortskopf ist das Leerzeichen hinter dem Etappen-Praefix
+    # ("S5 ") ein Trenner und wird `sep`; mit Ortskopf bleibt es innen.
+    head = (f"{prefix}{_ascii(f'{leading.sms_scope}:')}{sep}" if uniform_scope
+            else (prefix[:-1] + sep if prefix else ""))
     # `access_ban` traegt nie eine Stunde -- auch nicht als Fallback-Variante.
     leading_time = (
         "" if leading.alert.hazard in LEVELLESS_HAZARDS | NUMERIC_LEVEL_HAZARDS
@@ -2498,7 +2515,7 @@ def render_official_alert_sms(
             "" if uniform_scope else leading.sms_scope,
         )
     ]
-    return _sms_pack_with_fallback(head, leading_variants, tokens[1:], limit, "")
+    return _sms_pack_with_fallback(head, leading_variants, tokens[1:], limit, "", sep=sep)
 
 
 def _trip_total_segment_ids(trip: "Trip | None") -> list[str]:
@@ -2902,37 +2919,47 @@ def _allclear_sms_token(n: OfficialAllClearNotice) -> str:
 
 
 def render_official_allclear_sms_block(
-    allclears: list[OfficialAllClearNotice], *, with_scope: bool = False,
+    allclears: list[OfficialAllClearNotice], *, with_scope: bool = False, sep: str = " ",
 ) -> str:
-    """`+`-Block (GSM-7-Basiszeichen): ein `+`, Folgetoken durch Leerzeichen."""
+    """`+`-Block (GSM-7-Basiszeichen): ein `+`, Folgetoken durch `sep`
+    (Default Leerzeichen, Telegram-Kurzform Zeilenumbruch, #3760)."""
     from .render import _ascii
 
-    tokens = [_allclear_sms_token(n) + (f" {n.sms_scope}" if with_scope else "") for n in allclears]
-    return _ascii("+" + " ".join(tokens))
+    tokens = [_ascii(_allclear_sms_token(n) + (f" {n.sms_scope}" if with_scope else ""))
+              for n in allclears]
+    return "+" + sep.join(tokens)
 
 
 def render_official_alert_sms_with_allclears(
     notices: list["OfficialAlertNotice"], allclears: list[OfficialAllClearNotice], *,
-    tz: "ZoneInfo | None", limit: int = 140,
+    tz: "ZoneInfo | None", limit: int = 140, sep: str = " ",
 ) -> tuple[str, bool]:
     """SMS mit Entwarnungs-Block: ``(text, entwarnung_enthalten)``. Warnungen
     haben Vorrang -- der Block kommt nur hinzu, wenn KEINE Warnung gekuerzt
     wurde und er vollstaendig passt; sonst gilt die Entwarnung auf diesem Kanal
-    als nicht zugestellt (AC-12)."""
+    als nicht zugestellt (AC-12).
+
+    `sep` (#3760): Trenner wie in `render_official_alert_sms`, auch vor dem
+    Entwarnblock und zwischen Entwarn-Token; gleiche Laenge -> gleiche
+    Entscheidung `entwarnung_enthalten` in SMS und Telegram-Kurzform."""
     from .render import _ascii
 
     if not notices:
         scopes = {n.sms_scope for n in allclears}
-        head = _ascii(f"{allclears[0].sms_scope}: ") if len(scopes) == 1 else ""
-        text = head + render_official_allclear_sms_block(allclears, with_scope=len(scopes) > 1)
-        return (text, True) if len(text) <= limit else (_word_boundary_truncate(text, limit), False)
-    warn = render_official_alert_sms(notices, limit=limit, tz=tz)
+        head = _ascii(f"{allclears[0].sms_scope}:") + sep if len(scopes) == 1 else ""
+        text = head + render_official_allclear_sms_block(
+            allclears, with_scope=len(scopes) > 1, sep=sep)
+        if len(text) <= limit:
+            return text, True
+        return _word_boundary_truncate(text, limit, sep), False
+    warn = render_official_alert_sms(notices, limit=limit, tz=tz, sep=sep)
     if not allclears:
         return warn, False
-    untruncated = render_official_alert_sms(notices, limit=10**6, tz=tz)
+    untruncated = render_official_alert_sms(notices, limit=10**6, tz=tz, sep=sep)
     warn_scopes = {n.sms_scope for n in notices}
     with_scope = len(warn_scopes) > 1 or {n.sms_scope for n in allclears} != warn_scopes
-    candidate = f"{warn} {render_official_allclear_sms_block(allclears, with_scope=with_scope)}"
+    block = render_official_allclear_sms_block(allclears, with_scope=with_scope, sep=sep)
+    candidate = f"{warn}{sep}{block}"
     if warn == untruncated and len(candidate) <= limit:
         return candidate, True
     return warn, False
