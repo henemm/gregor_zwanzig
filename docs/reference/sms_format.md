@@ -1,10 +1,10 @@
 ---
 entity_id: sms_format
 type: reference
-version: "2.55"
+version: "2.58"
 status: active
 created: 2025-12-27
-updated: 2026-11-29
+updated: 2026-12-05
 tags: [sms, compact, tokens, single-source-of-truth]
 ---
 
@@ -399,7 +399,7 @@ Quelle des Flags: `src/output/tokens/dto.py` (`NormalizedForecast.official_alert
 
 Die Telegram-Kurzform (`telegram_style="kurzform"`, Schalter „Telegram im SMS-Kurzstil") sendet den `sms_text` und übernimmt damit die SMS-Auswahl (Metriken, Reihenfolge, Layout aus `channel_layouts.sms`, im Ortsvergleich `channel_active_metrics.sms`) 1:1; Quelle ist seit #3099 in beiden Kontexten `resolve_channel_lists(...).sms`. Das ist **gewolltes Verhalten** (PO-Entscheidung 2026-10-09), kein Defekt: eine abweichende Telegram-Auswahl bleibt bei Kurzform wirkungslos und gilt nur für das ausführliche Telegram (`rich`). Abgesichert durch `tests/tdd/test_telegram_kurzform_ignoriert_telegram_auswahl.py`; in der Oberfläche erklärt der Hinweis am Schalter die Regel. Spec: `docs/specs/modules/telegram_kurzform_sms_auswahl_2455.md`.
 
-**Zeilenumbruch (#3706):** Seit 2026-12-03 steht die Telegram-Kurzform des Trip-Briefings mit einem Token je Zeile (Kopf eine Zeile). Inhalt und Kürzung sind die der SMS: Umbrüche zu je einem Leerzeichen normalisiert ergeben den SMS-Text Zeichen für Zeichen; die SMS selbst bleibt byte-gleich. Regel: `telegram_format.md` §2.
+**Zeilenumbruch (#3706):** Seit 2026-12-03 steht die Telegram-Kurzform des Trip-Briefings mit einem Token je Zeile (Kopf eine Zeile); seit #3759 (2026-12-05) ebenso die Kurzform der Änderungs- und Radar-Alarme (`render_sms(..., telegram=True)`: Trenner `\n` statt Leerzeichen, Ortswechsel als Leerzeile, Kürzung und `+k` identisch zur SMS). Inhalt und Kürzung sind die der SMS: Umbrüche zu je einem Leerzeichen normalisiert ergeben den SMS-Text Zeichen für Zeichen; die SMS selbst bleibt byte-gleich. Regel: `telegram_format.md` §2.
 
 ### 3.4f Zeitspanne am Abweichungs-Alarm-Token (Issue #1737)
 
@@ -460,11 +460,23 @@ Spec: `docs/specs/modules/fix_1767_nowcast_mehrort_kurzform.md`.
 
 Die Nacht-Warnung einer Etappe mit gesetztem Häkchen `night_watch` ist ein gewöhnlicher Gewitter-Alarm des Ziel-Segments. Die Kurzform bekommt **kein eigenes Nacht-Wort und kein neues Token**: das Gewitter steht als Stufen-Token (`TH:…`, ohne Farbpaar, §3.4h) mit der Zeitangabe, die auch jeder andere Gewitter-Alarm trägt. Beispiel (Etappe 2, Gewitter HIGH ab 02 Uhr am Folgetag): `S2 Ziel: TH:-->H@Fr02 02`.
 
-- **Länge:** SMS ≤ 160 Zeichen, Premium-SMS ≤ 153, Telegram-Kurzform identisch zur SMS. Nie übersetzt (ADR-0104).
+- **Länge:** SMS ≤ 160 Zeichen, Premium-SMS ≤ 153, Telegram-Kurzform normalisiert identisch zur SMS (Zeilenumbrüche, §3.4k). Nie übersetzt (ADR-0104).
 - **Ruhezeit:** Die Warnung wird auch in der Ruhezeit gesendet (ADR-0133). Am Text ändert das nichts.
 - **Kanäle:** alle vier Alarm-Kanäle mit demselben Text (ADR-0095, #1701).
 
 Spec: `docs/specs/modules/feat_16_nacht_ueberwachen.md`.
+
+### 3.4k Telegram-Kurzform der Alarme: Zeilenumbruch (Issue #3759)
+
+Die SMS und Premium-SMS bleiben bei Alarmen eine Zeile mit Leerzeichen als Trenner. Die Telegram-Kurzform (`AlertChannelTexts.telegram_kurzform`, `plan_telegram(style="kurzform")`) nutzt denselben Text mit Zeilenumbrüchen als Trenner:
+
+- Kopf (z. B. `S3 Ziel:`, Bündelkopf `Alpe Nord, Joch Mitte:`) allein in der ersten Zeile; `Erg`, `UP a>b`, jedes Token je eigene Zeile.
+- Orte (Ortsnummer oder Ortsname je Ort): je Ort ein Block, Blöcke durch eine Leerzeile getrennt.
+- `[TEST]` allein in der ersten Zeile; ` + amtl. Warnung s. E-Mail/Telegram` als letzte Zeile.
+- Überlauf ` +k` in einer eigenen Zeile (im Blockfall im eigenen Schlussblock).
+- Token mit innerem Leerzeichen (`G45->72@Do15 13-18`, `R11:30 2,5 h früher`, Zonen-Suffix ` km8-12`) bleiben in einer Zeile.
+
+Kürzung (welche Token entfallen), Länge (Alarm ≤ 140 Zeichen) und Wortlaut sind für SMS und Telegram gleich; normalisiert (Zeilenumbrüche als Leerzeichen gelesen) ist die Telegram-Kurzform identisch zur Alarm-SMS. Premium-SMS und E-Mail bleiben unverändert. Spec: `docs/specs/modules/feat_3759_alarm_kurzform_zeilen.md`.
 
 ### 3.4b Confidence-Symbol `C` — entfallen (v2.34, Issue #2233)
 
@@ -980,6 +992,7 @@ Implementationen, die SMS-Text und E-Mail-Subject getrennt erzeugen, sind als **
 | 2.55 | 2026-12-03 | **§3.1: km-Bereich im Etappennamen bleibt in der Trip-SMS erhalten (Issue #3184).** `_sms_stage_prefix` kürzte vor `_sanitize_stage_name` auf 10 Zeichen und verlor `km0-11`; jetzt `GR221 Mallorca km0-11` → `GR221 Mall km0-11`. Spec: `docs/specs/modules/feat_3184_sms_km_bereich.md`. |
 | 2.56 | 2026-12-03 | **§3.4e: Hinweis Telegram-Kurzform mehrzeilig (Issue #3706).** Die Trip-Kurzform zeigt ein Token je Zeile; normalisiert gleich dem SMS-Text. SMS-Text unverändert. Spec: `docs/specs/modules/feat_3706_telegram_kurzform_zeilen.md`. |
 | 2.57 | 2026-12-04 | **§5b: Hinweis Orte-Telegram-Kurzform mehrzeilig (Issue #3758).** Je Ort ein Block, ein Token je Zeile; normalisiert gleich der Orte-SMS. Orte-SMS und Premium-SMS unverändert. Spec: `docs/specs/modules/feat_3758_orte_kurzform_zeilen.md`. |
+| 2.58 | 2026-12-05 | **Neuer §3.4k: Telegram-Kurzform der Änderungs- und Radar-Alarme mehrzeilig (Issue #3759, Scheibe B aus #3706).** Kopf, Token und Hinweise je eigene Zeile, Orte je Block; normalisiert gleich der Alarm-SMS. SMS, Premium-SMS, E-Mail und Telegram-Langform unverändert. Spec: `docs/specs/modules/feat_3759_alarm_kurzform_zeilen.md`. Header-Version (stand auf 2.55, obwohl Changelog bis 2.57 reichte) ebenfalls auf 2.58 gezogen. |
 
 **Quellen für v2.0:**
 - Vorgänger-Repo `henemm/weather_email_autobot`:

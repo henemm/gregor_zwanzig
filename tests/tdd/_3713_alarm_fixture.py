@@ -240,8 +240,8 @@ def telegram(fall: str, lang: str) -> str:
 def kanaele(fall: str, lang: str) -> dict[str, str]:
     """Alle Kanaele AUSSER der Telegram-Langform ueber die echten Versand-
     Bausteine: Renderer direkt und ``render_channel_texts``/``plan_telegram``
-    (mit und ohne Test-Praefix). Premium-SMS und Telegram-Kurzform senden im
-    Versand denselben ``sms_body`` (``notification_service``)."""
+    (mit und ohne Test-Praefix). Premium-SMS sendet im Versand den ``sms_body``;
+    die Telegram-Kurzform normalisiert genau diesen Text (#3759)."""
     return kanaele_msg(nachricht(fall, lang), lang)
 
 
@@ -252,6 +252,7 @@ def kanaele_msg(msg, lang: str) -> dict[str, str]:
         render_email, render_sms, render_subject,
     )
     from services.alert_channel_texts import plan_telegram, render_channel_texts
+    from tests.helpers.kurzform_zeilen import normalisiere, pruefe_paritaet_mehrzeilig
 
     out = {"betreff": render_subject(msg, lang=lang), "sms": render_sms(msg)}
     html_, plain = render_email(msg, lang=lang)
@@ -267,7 +268,11 @@ def kanaele_msg(msg, lang: str) -> dict[str, str]:
         out[f"{name}_betreff"] = texts.subject
         out[f"{name}_sms"] = texts.sms_body
         out[f"{name}_premium_sms"] = texts.sms_body
-        out[f"{name}_telegram_kurzform"] = plan.bubbles[0].render()
+        # #3759: die Kurzform ist mehrzeilig; Referenz-Wert ist ihre normalisierte
+        # Form, die Zeichen fuer Zeichen der SMS gleicht (Inhaltsaussage unveraendert).
+        tg = plan.bubbles[0].render()
+        pruefe_paritaet_mehrzeilig(tg, texts.sms_body)
+        out[f"{name}_telegram_kurzform"] = normalisiere(tg)
     return out
 
 

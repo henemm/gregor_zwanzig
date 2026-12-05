@@ -36,6 +36,7 @@ Mutations-Gegenprobe spaeter antritt.
 """
 from __future__ import annotations
 from app.ampel import resolve_ampel
+from tests.helpers.kurzform_zeilen import pruefe_paritaet_mehrzeilig
 
 import http.server
 import json
@@ -702,11 +703,8 @@ def test_ac11_all_three_short_channels_carry_the_same_stage_prefix(monkeypatch):
             f"Setup-Kontrolle: SMS und Premium-SMS muessen denselben Text "
             f"tragen, gemessen: {sms_texts!r}"
         )
-        assert sms_texts == {telegram_text}, (
-            "AC-11: SMS/Premium-SMS und Telegram-Kurzform muessen "
-            f"byte-identisch sein — SMS/Premium={sms_texts!r}, "
-            f"Telegram={telegram_text!r}"
-        )
+        # #3759: Telegram-Kurzform mehrzeilig, normalisiert byte-gleich zur SMS.
+        pruefe_paritaet_mehrzeilig(telegram_text, next(iter(sms_texts)))
         assert telegram_text.startswith("S3 "), (
             f"AC-11: der gemeinsame Text muss das Etappen-Praefix tragen, "
             f"gemessen: {telegram_text!r}"

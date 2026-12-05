@@ -54,6 +54,7 @@ from app.user import SavedLocation
 from i18n import t
 
 from tests.helpers.compare_briefings import write_compare_briefings
+from tests.helpers.kurzform_zeilen import normalisiere
 from tests.helpers.nutzer_tier import nutzer_mit_tier
 from tests.helpers.sms_empfaenger import mit_profil_kanaele
 
@@ -166,6 +167,14 @@ class _Wire:
 
     def telegram_texts(self) -> list[str]:
         return [p.get("text", "") for p in self.telegram.received]
+
+    def kurzform_texts(self) -> list[str]:
+        """#3759: Telegram-Kurzform ist mehrzeilig; normalisiert (Umbrueche ->
+        ein Leerzeichen) traegt sie Zeichen fuer Zeichen den SMS-Text."""
+        texte = self.telegram_texts()
+        for tg in texte:
+            assert "\n" in tg, f"Telegram-Kurzform muss mehrzeilig sein: {tg!r}"
+        return [normalisiere(tg) for tg in texte]
 
 
 @pytest.fixture
@@ -420,7 +429,7 @@ def test_ac2_premium_sms_und_telegram_kurzstil_identisch_zur_sms(data_root, wire
     uid = _uid("ac2")
     _ortsvergleich_lauf(wire, uid, DREI_ORTE, {"Zermatt": 5, "Verbier": 40})
 
-    sms, premium, tg = wire.sms(), wire.premium(), wire.telegram_texts()
+    sms, premium, tg = wire.sms(), wire.premium(), wire.kurzform_texts()
     assert len(sms) == 1 and len(premium) == 1 and len(tg) == 1, (
         f"Je EINE Nachricht pro Kanal erwartet: sms={sms!r} premium={premium!r} tg={tg!r}"
     )
@@ -584,7 +593,7 @@ def test_ac5_zwanzig_orte_budget_und_ueberlaufzaehler(data_root, wire):
     minuten = {o.name: 41 - 2 * i for i, o in enumerate(ZWANZIG_ORTE, start=1)}
     _ortsvergleich_lauf(wire, uid, ZWANZIG_ORTE, minuten)
 
-    sms, premium, tg = wire.sms(), wire.premium(), wire.telegram_texts()
+    sms, premium, tg = wire.sms(), wire.premium(), wire.kurzform_texts()
     assert len(sms) == 1, f"Erwartet genau EINE SMS: {sms!r}"
     text = sms[0]
     assert premium == [text] and tg == [text], (
@@ -628,7 +637,7 @@ def test_ac6_reihenfolge_nach_beginn_in_kurzform(data_root, wire):
 
     erwartet = "2:R@14:10@14:30 3:R@14:10@14:30 1:R@14:40@15:00"
     for kanal, texte in (("SMS", wire.sms()), ("Premium-SMS", wire.premium()),
-                         ("Telegram-Kurzstil", wire.telegram_texts())):
+                         ("Telegram-Kurzstil", wire.kurzform_texts())):
         assert texte == [erwartet], f"{kanal}: erwartet {erwartet!r}, war {texte!r}"
         assert _positionen_der_tokens(texte[0]) == [2, 3, 1]
 
@@ -749,7 +758,7 @@ def test_ac8_ein_ort_ortsvergleich_und_trip_byte_identisch(data_root, wire):
     ein_ort = "Zermatt: R@14:05@14:25"
     assert wire.sms() == [ein_ort], f"Ein-Ort-Compare veraendert: {wire.sms()!r}"
     assert wire.premium() == [ein_ort]
-    assert wire.telegram_texts() == [ein_ort]
+    assert wire.kurzform_texts() == [ein_ort]
 
     preset_id = next(p.stem for p in (get_data_dir(uid) / "briefings").glob("*.json"))
     vorschau = _vorschau(uid, preset_id, [(ZERMATT.id, 5, "leichter Regen", False)])
