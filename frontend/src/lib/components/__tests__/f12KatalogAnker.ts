@@ -1,7 +1,8 @@
 // Issue #2661 (i18n F12) — feste Literal-Anker fuer JEDEN neuen Katalogwert des
 // Pakets: Schluessel -> de | en, Platzhalter als <name>. Die deutschen Literale
 // sind der Wortlaut VOR der Umstellung (Basis e574fd9ed) in BrandIcon,
-// BrandWordmark, AppFooter, LocationForm, WeatherConfigDialog und +layout.svelte.
+// BrandWordmark, AppFooter, LocationForm, dem Wetter-Dialog der Orte-Liste (#3815 entfernt)
+// und +layout.svelte.
 // NICHT aus dem Katalog nachziehen: eine Abweichung ist ein Befund.
 // Verwendet in f12_reste_sprache.test.ts und deutsch_unveraendert.test.ts (NEU_IN_F12).
 
@@ -40,11 +41,6 @@ export const F12_ANKER: [schluessel: string, de: string, en: string][] = [
 	['listen.orte.form.bergfex_platzhalter', 'z.B. hochfuegen', 'e.g. hochfuegen'],
 	['listen.orte.form.keine_gruppe', 'Keine Gruppe', 'No group'],
 	['listen.orte.form.name_fehlt', 'Name ist erforderlich', 'Name is required'],
-	['listen.orte.form.koordinaten_null', 'Koordinaten dürfen nicht beide 0 sein', 'Coordinates must not both be 0'],
-	// ── WeatherConfigDialog ──
-	['listen.orte.metriken.frage', 'Welche Metriken sollen im Report angezeigt werden?', 'Which metrics should the report show?'],
-	['listen.orte.metriken.template', 'Template laden', 'Load template'],
-	['listen.orte.metriken.kein_template', '-- Kein Template --', '-- No template --'],
-	['listen.orte.metriken.fehler_laden', 'Fehler beim Laden der Metriken', 'Failed to load metrics'],
-	['listen.orte.metriken.speichert', 'Speichern…', 'Saving…']
+	['listen.orte.form.koordinaten_null', 'Koordinaten dürfen nicht beide 0 sein', 'Coordinates must not both be 0']
+	// #3815: die Anker listen.orte.metriken.* entfielen mit dem Wetter-Dialog der Orte-Liste.
 ];
