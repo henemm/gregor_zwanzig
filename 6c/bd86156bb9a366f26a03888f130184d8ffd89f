@@ -1,0 +1,89 @@
+{
+  "verified_commit": "6cbd86156bb9a366f26a03888f130184d8ffd89f",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "staging kanal sms/premium_sms",
+      "evidence": "staging_kanal_pruefen.py --kanal beide --kontext beide DE+EN Exit 0; Wolken als Zahl bzw. Null-Form (CT-, CT100@4, CT61@4(100@6)), keine Stufe",
+      "workflow": "fix-3816-wolken-als-zahl"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "staging kanal",
+      "evidence": "kanal_validator gegen gespeicherte Konfiguration Exit 0, keine Stufenform trotz Formatfeld",
+      "workflow": "fix-3816-wolken-als-zahl"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "staging kanal",
+      "evidence": "Validator pr\u00fcft L\u00e4nge 160 / Premium-Budget, Exit 0 DE+EN, Orte-SMS mit 3 und 8 Orten",
+      "workflow": "fix-3816-wolken-als-zahl"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "staging telegram kurzform",
+      "evidence": "--kanal telegram --stil kurzform DE+EN Exit 0, gleiche Token wie SMS",
+      "workflow": "fix-3816-wolken-als-zahl"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "kanal_validator",
+      "evidence": "Validator mit Stufen-Erkennung lief auf echter Staging-Mitschrift Exit 0",
+      "workflow": "fix-3816-wolken-als-zahl"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "staging orte-sms",
+      "evidence": "CT61@4(100@6) Klammerform live; Gr\u00fcnbereich CT-",
+      "workflow": "fix-3816-wolken-als-zahl"
+    },
+    {
+      "ac": "Regression Mail",
+      "status": "PASS",
+      "url": "staging mail",
+      "evidence": "staging_mail_pruefen.py --typ beide DE+EN: Trip- und Vergleichs-Mail zugestellt, Validatoren Exit 0",
+      "workflow": "fix-3816-wolken-als-zahl"
+    }
+  ],
+  "verified_at": "2026-12-05T16:47:02.280733+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: SMS, Premium-SMS, Telegram-Kurzform (Trip+Orte) und Mails DE/EN auf Staging gepr\u00fcft, Wolken als Zahl",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "fix-3816-wolken-als-zahl": {
+      "verdict": "VERIFIED: SMS, Premium-SMS, Telegram-Kurzform (Trip+Orte) und Mails DE/EN auf Staging gepr\u00fcft, Wolken als Zahl",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-05T16:47:02.280733+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
