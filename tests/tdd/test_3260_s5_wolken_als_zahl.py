@@ -404,3 +404,34 @@ def test_ac8_trip_sms_mit_gespeichertem_einfach_ohne_stufe_fuer_alle_vier(monkey
                         gespeichert="simplified")
     for kanal, text in texte.items():
         assert not STUFE.search(text), f"{kanal}: {text!r}"
+
+
+# ═══════════════════════════ Doku (AC-8, AC-9) ═══════════════════════════════
+
+_DOKU_FORMATE = ("sms_format.md", "premium_sms_format.md", "telegram_format.md")
+_STUFE_IN_DOKU = re.compile(r"C[TLMH]:?(CLR|FEW|SCT|BKN|OVC)")
+
+
+# doc-compliance-test
+def test_ac8_doku_formate_ohne_wolken_stufen():
+    """AC-8 (Doku). Die drei Format-Dokus fuehren kein Wolken-Stufen-Token mehr
+    und verweisen auf #3816."""
+    for name in _DOKU_FORMATE:
+        text = (REPO_ROOT / "docs" / "reference" / name).read_text(encoding="utf-8")
+        assert not _STUFE_IN_DOKU.search(text), f"{name}: Wolken-Stufen-Token"
+        assert "#3816" in text, f"{name}: Verweis auf #3816 fehlt"
+
+
+# doc-compliance-test
+def test_ac9_adr_nachtraege_und_ueberholt_vermerke():
+    """AC-9. ADR-0124/0125 tragen den Nachtrag vom 2026-12-05 (#3816); feat_3172
+    und fix_2422_s6/s6b sind als ueberholt durch feat_3260_s5 markiert."""
+    for name in ("0124-was-steht-wo-eine-tabelle.md",
+                 "0125-orte-sms-token-zeile-der-trip-sms.md"):
+        text = (REPO_ROOT / "docs" / "adr" / name).read_text(encoding="utf-8")
+        assert "## Nachtrag 2026-12-05" in text, f"{name}: Nachtrag fehlt"
+        assert "#3816" in text, f"{name}: #3816 fehlt"
+    for name in ("feat_3172_orte_sms_token_zeile.md", "fix_2422_s6_register_leeren.md",
+                 "fix_2422_s6b_cape_aus_roh_einfach.md"):
+        text = (REPO_ROOT / "docs" / "specs" / "modules" / name).read_text(encoding="utf-8")
+        assert "Überholt durch #3260 S5 (feat_3260_s5" in text, f"{name}: Vermerk fehlt"
