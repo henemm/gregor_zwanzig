@@ -1,0 +1,61 @@
+{
+  "verified_commit": "34c6f5f058453c505ceb3d357244092e9149f900",
+  "findings": [
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "/trips/<wegwerf-trip>",
+      "evidence": "Staging 34c6f5f, Wegwerf-Trip mit 7 Etappen (Helferkonto DE, Nutzer en EN), danach geloescht (204). Hub-Etappenzeilen per Playwright: DE Pillen OK/Achten/Risiko/Kritisch, eine Pille data-tone=orange 'Kritisch'; EN OK/Caution/Risk, data-tone=orange 'Critical'.",
+      "workflow": "fix-3774-orange-pille"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/trips/<wegwerf-trip>",
+      "evidence": "Kein Element data-testid=trip-stage-list im DOM (DE und EN); 7 Zeilen trip-stage-row-<index> aus TripStageRow.",
+      "workflow": "fix-3774-orange-pille"
+    },
+    {
+      "ac": "AC-1/AC-3/AC-5/AC-6",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "Strukturell, per Kern-Tests belegt: Frontend-Suite 12723 pass/0 fail, svelte-check 31/69 unter Baseline 34/132, CI 6/6 gruen (PR #3809).",
+      "workflow": "fix-3774-orange-pille"
+    }
+  ],
+  "verified_at": "2026-12-05T11:23:51.725649+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Etappen-Pillen auf Staging DE/EN unveraendert, orange=Kritisch/Critical, alte Liste weg",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "fix-3774-orange-pille": {
+      "verdict": "VERIFIED: Etappen-Pillen auf Staging DE/EN unveraendert, orange=Kritisch/Critical, alte Liste weg",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-05T11:23:51.725649+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
