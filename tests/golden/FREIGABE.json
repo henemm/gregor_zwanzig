@@ -835,16 +835,18 @@
    "notiz": "Bereichsname Orte in Menü, Liste, Archiv, Startseite, Anlegen; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
   },
   "f3_home_listen/orte_liste.de.html": {
-   "sha256": "b8d84ebd8b0c313f38605f5757f7f09a7da024903d0d8312124fa43d1592b353",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "160b8bf5a0b3cf93871a54284cca9cb10a89415fe6c3ee9d3fab02716bfa8c0f",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3815",
+   "notiz": "Orte-Liste ohne Wetter-Knopf je Ort, wie in der freigegebenen Spec (PO-Freigabe #3260); sonst byte-gleich, DE/EN parallel"
   },
   "f3_home_listen/orte_liste.en.html": {
-   "sha256": "7e28cdb87078e318c0979029a68071b8b9de49a904626395b2f078aebdb2a871",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "22f8e66782ffec5202a4fe9947d9b5f120d819fb692f8490075bd0a3f10bf765",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3815",
+   "notiz": "Orte-Liste ohne Wetter-Knopf je Ort, wie in der freigegebenen Spec (PO-Freigabe #3260); sonst byte-gleich, DE/EN parallel"
   },
   "f3_home_listen/trip_liste.de.html": {
    "sha256": "b15fb01800f6a6021830428ac48f4e62bbe37317c56fe965b726a1f6ef5d77ac",
