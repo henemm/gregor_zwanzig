@@ -361,7 +361,7 @@ def _orte_uebersicht(html: str) -> dict[str, list[str | None]]:
 
 
 def _sms_token(sms: str, kuerzel: str) -> str:
-    """Wertteil des Tokens ``kuerzel`` der ersten SMS-Zeile (``CT:SCT@10`` -> ``:SCT@10``)."""
+    """Wertteil des Tokens ``kuerzel`` der ersten SMS-Zeile (``CT70@10`` -> ``70@10``)."""
     for tok in sms.split("\n")[0].split():
         m = re.match(rf"^{kuerzel}(?=[-:\d])(.*)$", tok)
         if m:

@@ -380,9 +380,10 @@ def _representative_symbol(metric_id: str) -> str:
 _RANGE_HALF = r"-?\d+|-|\?"
 # #2422 S6: zwei Erweiterungen der Wert-Grammatik -- (1) Einfach-Stufen mit
 # Doppelpunkt im Kuerzel (``CT:SCT@4``, ``CP:M@14``; Konvention #1824 B) -- die
-# Wolken-Groessen sind im Katalog-Default Einfach und erscheinen seit B2 als Stufe;
+# Wolken-Groessen erschienen seit B2 als Stufe -- seit #3816 (#3260 S5) wieder
+# immer als Zahl, die Wolken-Stufen CLR..OVC sind aus der Grammatik entfernt;
 # (2) optionales Minus vor Zahlen (``TF-3@6``, Invers-Min-Token mit negativem Wert).
-_STUFE = r"(?:CLR|FEW|SCT|BKN|OVC|[LMH]|-)"
+_STUFE = r"(?:[LMH]|-)"
 _GRAMMAR_SUFFIX = re.compile(
     rf"(?:(?:{_RANGE_HALF})/(?:{_RANGE_HALF})"
     rf"|:{_STUFE}(?:@\d+(?:\({_STUFE}@\d+\))?)?"

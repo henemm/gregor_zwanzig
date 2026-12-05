@@ -363,6 +363,8 @@ Metrik verdrängt (Kommentar `test_einstellung_gleich_auslieferung.py:~743-748` 
 
 ## Acceptance Criteria
 
+> **Überholt durch #3260 S5 (feat_3260_s5_wolken_als_zahl), 2026-12-05 (#3816):** Der Wolken-Teil (B2: AC-5, der Wolken-Teil von AC-7, AC-8, AC-9 und AC-10 sowie AC-11, soweit er die Wolken-Stufe der SMS betrifft) gilt nicht mehr: Bewölkung steht in SMS, Premium-SMS und Telegram-Kurzform immer als Zahl, `SMS_FORMAT_MODE_METRIC_IDS`, `cloud_stufe`/`STUFEN_FN` und `sms_format_capable` sind entfernt. B1 (`TF`) und die übrigen Teile bleiben gültig.
+
 **AC-1:** (B1, `TF` erscheint) Given ein Trip mit aktiver „Gefühlte Temperatur" (`wind_chill`) im
 SMS-Kanal-Layout (Fall KHW 403, Position aus dem Layout) und Stundenwerten der gefühlten Temperatur im
 Tagesfenster, When das Briefing als SMS, Premium-SMS und Telegram-Kurzform gesendet wird, Then enthalten
