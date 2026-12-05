@@ -1,0 +1,73 @@
+{
+  "verified_commit": "5030709c0c18e63ebe298720d0bf7a2772f6e77f",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "core",
+      "evidence": "Kerntest test_3706_c_amtlich_zeilen (Orte mehrere Warnungen je Zeile, normalisiert == SMS); CI 6/6 gruen auf Merge-Stand",
+      "workflow": "feat-3760-amtlich-zeilen"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "core",
+      "evidence": "Kerntest Kopf allein, + am ersten Entwarn-Token; Staging-Zustellung zeigt Kopf 'Seg 1:' allein in Zeile 1",
+      "workflow": "feat-3760-amtlich-zeilen"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "Echter Versandpfad send_official_alert mit Staging-.env (env=staging) an den Staging-Test-Chat: Mitschrift 'Seg 1:\\n!TS:M 14-20\\nWG:M 16-22\\n+TS:M>- Seg 1\\nHT:M>0 Route', genau eine Zeile mit +; SMS-Paritaet ueber Kerntest AC-3 (SMS-Kanal mit Staging-Daten aus dem Arbeitsordner nicht freigeschaltet)",
+      "workflow": "feat-3760-amtlich-zeilen"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "core",
+      "evidence": "Kerntest Ueberlast: gleiche Kuerzung, +k eigene letzte Zeile",
+      "workflow": "feat-3760-amtlich-zeilen"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "Staging-Zustellung DE und EN zeichengleich (tests/e2e/test_3760_amtlich_kurzform_staging.py, 2 passed)",
+      "workflow": "feat-3760-amtlich-zeilen"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "core",
+      "evidence": "Golden test_amtliche_warnungen_golden gruen ohne Neufreigabe; Offline-Volllauf 30223 passed, 4 rot rein umgebungsbedingt",
+      "workflow": "feat-3760-amtlich-zeilen"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com",
+      "evidence": "Staging auf 5030709; Live-Test 2 passed (mehrzeilig, kein HTML); staging_kanal_pruefen --kanal telegram --stil kurzform DE und EN Exit 0",
+      "workflow": "feat-3760-amtlich-zeilen"
+    }
+  ],
+  "verified_at": "2026-12-05T11:12:08.240846+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: amtliche Warnung+Entwarnung kommt auf Staging mehrzeilig in der Telegram-Kurzform an (DE/EN), Kanalpruefung Kurzform DE/EN Exit 0",
+  "scope": "docs-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "feat-3760-amtlich-zeilen": {
+      "verdict": "VERIFIED: amtliche Warnung+Entwarnung kommt auf Staging mehrzeilig in der Telegram-Kurzform an (DE/EN), Kanalpruefung Kurzform DE/EN Exit 0",
+      "scope": "docs-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-05T11:12:08.240846+00:00"
+    }
+  }
+}
