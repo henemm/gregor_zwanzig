@@ -459,11 +459,14 @@ def _altformat_folge(metrics: list) -> list[dict]:
              "order": platz.get(e.get("metric_id"), ("secondary", 0))[1]} for e in eintraege]
 
 
-#: Von Hand aus WEATHER_TEMPLATES / loader._OLD_METRIC_MAP, Stand #3273;
+#: Von Hand aus WEATHER_TEMPLATES / loader._OLD_METRIC_MAP, Stand #3776;
 #: Gleichlauf bewacht test_ac8 (ADR-0127 Nr. 5: Soll von Hand, kein Produktimport).
-#: Profil -> Grundauswahl in Register-Folge; jedes andere Profil (auch
-#: summer_trekking, fehlend, unbekannt) -> ``allgemein``.
+#: Profil -> Grundauswahl in Register-Folge (summer_trekking -> Vorlage
+#: alpen-trekking, #3776); fehlend/unbekannt -> ``allgemein``.
 _PROFIL_GRUNDAUSWAHL = {
+    "summer_trekking": ("temperature", "temperature_night", "wind_chill", "wind", "gust",
+                        "precipitation", "rain_probability", "thunder", "snowfall_limit",
+                        "cloud_total", "cloud_low", "visibility", "uv_index", "freezing_level"),
     "allgemein": ("temperature", "temperature_night", "wind", "gust", "precipitation",
                   "rain_probability", "cloud_total", "sunshine"),
     "wandern": ("temperature", "temperature_night", "humidity", "wind", "gust", "precipitation",
