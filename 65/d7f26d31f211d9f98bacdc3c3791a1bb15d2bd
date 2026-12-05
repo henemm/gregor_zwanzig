@@ -1,0 +1,61 @@
+{
+  "verified_commit": "65d7f26d31f211d9f98bacdc3c3791a1bb15d2bd",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/locations:AC-1",
+      "evidence": "DE Pruefkonto und EN E2E-EN-Konto: je Ort genau zwei Buttons Bearbeiten/Loeschen bzw. Edit/Delete, kein Wetter-Knopf, 0 Cloud-Icons, kein Text Wetter-Anzeige. Screenshots docs/artifacts/fix-3815-orte-wetterdialog/ac-1-pass-de.png und ac-1-pass-en.png",
+      "workflow": "fix-3815-orte-wetterdialog"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/locations:AC-2",
+      "evidence": "Test-Ort mit display_config per PUT weather-config 200, ueber Orte-Liste Name geaendert und gespeichert, display_config danach identisch (DE und EN), Testorte entfernt.",
+      "workflow": "fix-3815-orte-wetterdialog"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com:AC-3",
+      "evidence": "Quelltext- und Testpruefung, nicht im Browser; CI von Pull Request 3822 gruen.",
+      "workflow": "fix-3815-orte-wetterdialog"
+    }
+  ],
+  "verified_at": "2026-12-05T15:43:36.592460+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: 3/3 ACs gruen",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "fix-3815-orte-wetterdialog": {
+      "verdict": "VERIFIED: 3/3 ACs gruen",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-05T15:43:36.592460+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
