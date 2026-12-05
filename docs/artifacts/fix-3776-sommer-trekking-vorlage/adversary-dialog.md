@@ -68,8 +68,6 @@ Confirmation: Soll-Hook CONFIRMED, Code reference: .claude/hooks/_soll_aus_konfi
 - Validator-Soll `_TRIP_OHNE_DC`: Handkopie (ADR-0127 Nr. 5); Einmal-Drift-Messung 45 Vergleiche, 0 Abweichungen.
 - Sicherungen: Scratchpad *.bak; src-Dateien nach Mutation per diff identisch; Hook-Dateien nie veraendert (diff identisch zu den Sicherungen).
 
-## Verdict
-
 ## Nachtrag Runde 3 (F001 Gleichlauf-Test)
 **Adversary:**
 - Tests (benannte Dateien test_deviation_alert_mail_validator, test_3776, test_3273): alle gruen, Ausgabe in docs/artifacts/fix-3776-sommer-trekking-vorlage/test-output.txt (Block-Fortschritt bis 100 %, keine Fehlschlaege).
@@ -80,6 +78,15 @@ Confirmation: Soll-Hook CONFIRMED, Code reference: .claude/hooks/_soll_aus_konfi
 - Drift-Wache fuer Mail-Validator jetzt vorhanden (108 Faelle). F001-Status: BEHOBEN.
 - Restfinding F002 (LOW, anti_pattern): Code reference: .claude/hooks/_soll_aus_konfiguration.py:920 — `_PROFIL_VORLAGE` ist vorbestehende Handkopie ohne gefundenen Gleichlauf-Test; kein Blocker fuer #3776.
 - Alle Dateien wurden nur gelesen bzw. im Speicher veraendert; src-Mutationen aus Runde 1 per diff identisch zurueckgesetzt.
+
+### Zitierte Stellen (Zusammenstellung der obigen Belege)
+Code reference: .claude/hooks/_soll_aus_konfiguration.py:466
+Code reference: .claude/hooks/_soll_aus_konfiguration.py:920
+Code reference: .claude/hooks/deviation_alert_mail_validator.py:117
+Code reference: src/app/ampel.py:36
+Code reference: src/app/metric_catalog.py:1723
+Code reference: src/app/profile.py:33
+Code reference: src/app/profile.py:38
 
 ## Verdict
 VERDICT: VERIFIED
@@ -93,3 +100,25 @@ VERDICT: VERIFIED
 - base: 588c5ad760d5cf407e78ee44670eb6b91f95de57
 - blob:b07b555ed12859af63a338acc20a1967d7bfa1ea  .claude/hooks/deviation_alert_mail_validator.py
 - fp:c2c57d7acc2795a399ffc5bcdd9c22776fce5d05a61026f46d322e2c76d4fbab  .claude/hooks/deviation_alert_mail_validator.py
+
+## Geprüfte Dateien
+
+- sha256:dc471eb8de1a12795df4576d0c90e4616554ae683f65947fa119f99513ffab51  .claude/hooks/_soll_aus_konfiguration.py
+- sha256:ae7f5f3b6ad7a954352fbd095bf96d42343dd8303e9bc8478877fb097c78ae43  .claude/hooks/deviation_alert_mail_validator.py
+- sha256:7c46bb70a5cbccffa2f40536c2763553e85556d9aa6f88eefc841bc155f3bd0b  src/app/ampel.py
+- sha256:eb7463fb74957ad068aeb89cab352f40cf143eed98323d58e83f0218f02fddd0  src/app/metric_catalog.py
+- sha256:578fa05faded7e8a85f13a125c790b8a2b12390e5dda57f79a3df3b5e48373c1  src/app/profile.py
+
+## Prüfbasis
+
+- base: 588c5ad760d5cf407e78ee44670eb6b91f95de57
+- blob:db7b0c6fc33e9d20c30827d643bc4bb1859faa1e  .claude/hooks/_soll_aus_konfiguration.py
+- blob:b07b555ed12859af63a338acc20a1967d7bfa1ea  .claude/hooks/deviation_alert_mail_validator.py
+- blob:9e1204a1aaeb19eacf9a9e4c25690e423f0a70a5  src/app/ampel.py
+- blob:4906475e53075f70bf228e83e219e122513c8cac  src/app/metric_catalog.py
+- blob:fe781507f3dc9d779b8384437b08be9519be0dd4  src/app/profile.py
+- fp:69c8792cd24ad3d51bac8142e8c49e6733b54ff46e7e737568617a3954652075  .claude/hooks/_soll_aus_konfiguration.py
+- fp:c2c57d7acc2795a399ffc5bcdd9c22776fce5d05a61026f46d322e2c76d4fbab  .claude/hooks/deviation_alert_mail_validator.py
+- fp:d930f3fa1f0b0f70bbb79a2aa9a2a7c1f1fccd345f3552099408792fa28c8c39  src/app/ampel.py
+- fp:febc41cf6367614c7f96020ded30b7777aade6c31502383a9a16ff9c9a7070a0  src/app/metric_catalog.py
+- fp:0d1d7029fb088ee21b9c1fc6c1bb1e75321cd228c7ec6eb7ed035499525e5ca0  src/app/profile.py
