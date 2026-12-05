@@ -85,3 +85,26 @@ def test_ac4_ac10_ac12_orte_radar_je_ort_ein_block_sprachfest():
     pruefe_paritaet_mehrzeilig(tg, sms)
     assert bloecke(tg) == [["1:R2.5@6:25@7:40"], ["3:TH now >@8:10 R2.5"]], tg
     assert tg_en == tg, (tg, tg_en)
+
+
+def test_ac2_trip_radar_einzelalarm_kopf_und_token_je_zeile():
+    tg, sms = _texte(nachricht("regen_einzel", "de"))
+    pruefe_paritaet_mehrzeilig(tg, sms)
+    assert tg.split("\n") == ["S5 km 0-12:", "R#2.5@6:25 >@Fr0:40? km2-4,9-11>"], tg
+
+
+def test_ac2_nachtrag_praefix_eigene_zeile():
+    tg, sms = _texte(nachricht("nachtrag", "de"))
+    pruefe_paritaet_mehrzeilig(tg, sms)
+    assert tg.split("\n") == ["Erg", "Ziel:", "R2.5@6:25"], tg
+
+
+def test_ac5_ueberlauf_gleiche_kuerzung_und_eigene_zeile():
+    evs = tuple(_gust(value_to=50.0 + i) for i in range(12))
+    msg = AlertMessage(trip_short="GR20", stand_at="06:00", events=evs,
+                       ampel=resolve_ampel(None))
+    tg, sms = _texte(msg)
+    assert len(sms) <= 140 and sms.rsplit(" ", 1)[1].startswith("+"), sms
+    pruefe_paritaet_mehrzeilig(tg, sms)
+    assert zeilen(tg)[-1] == sms.rsplit(" ", 1)[1], tg
+    assert zeilen(tg)[0] == "S3 Seg 3:" and all(" " not in z for z in zeilen(tg)[1:]), tg
