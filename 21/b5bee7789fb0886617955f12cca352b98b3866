@@ -1,0 +1,96 @@
+{
+  "verified_commit": "21b5bee7789fb0886617955f12cca352b98b3866",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Staging, Wegwerf-Nutzer, DE: Trip-Kachel zeigt Etappen, Wetter, Zustellung, '2 von 3 Schritten' (Etappen erledigt), keine Alt-Schritte. Screenshot /tmp/claude-1000/s/739420030878/scratchpad/start_A_de.png",
+      "workflow": "feat-3260-s4-oberflaeche"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "EN: Stages, Weather, Delivery, '2 of 3 steps'; Vergleich: Locations, Weather, Delivery; kein Route/Layout/Reports. Screenshot /tmp/claude-1000/s/739420030878/scratchpad/start_A_en.png",
+      "workflow": "feat-3260-s4-oberflaeche"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Trip mit Metriken: Wetter erledigt (3 von 3 / 3 of 3); Reports aus: Zustellung offen (2 von 3), DE+EN. Screenshots start_B_*.png, start_C_*.png",
+      "workflow": "feat-3260-s4-oberflaeche"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Ortsvergleich mit 1 Ort: Orte/Wetter/Zustellung (EN Locations/Weather/Delivery), 2 von 3, Zustellung offen ohne Versand; DE+EN. Zustellung-erledigt bei aktivem Versand nur per Unit-Test.",
+      "workflow": "feat-3260-s4-oberflaeche"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "CTA-Link der Trip-Kachel: Wetter offen -> ?tab=wetter; Zustellung offen -> ?tab=zustellung#versand; alles erledigt -> ?tab=uebersicht; DE+EN. Fall ohne Etappen erzeugt auf der Startseite keine Kachel (nur Unit-Test).",
+      "workflow": "feat-3260-s4-oberflaeche"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "mail-eingang",
+      "evidence": "Echter Mail-Eingang (Port 25, Poll am Kern), Antwort per IMAP: KUERZEL (DE) und CODES (EN) ohne Kuerzel C; DE 'Weitere: SD Schneehoehe, Z:/MAX/M: ...', EN 'More: SD snow depth, Z:/MAX/M: ...'. Telegram-Live separat in Hauptsitzung.",
+      "workflow": "feat-3260-s4-oberflaeche"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "mail-eingang",
+      "evidence": "Kuerzel-Hilfe DE+EN auf Staging ohne C; Erreichbarkeit je Kuerzel nur im Kern-Test.",
+      "workflow": "feat-3260-s4-oberflaeche"
+    },
+    {
+      "ac": "AC-8",
+      "status": "PASS",
+      "url": "/compare/<id>?tab=zustellung",
+      "evidence": "Entwurfs-Ortsvergleich DE: 'Noch nicht aktiv. Aktivieren kannst du, sobald unter Orte mindestens ein Ort, unter Wetter die Metriken und unter Zustellung ein Kanal eingerichtet sind.' EN: 'Not active yet. You can activate once Locations has at least one location, ...'; kein Idealwerte/target ranges. Screenshots hub_de.png, hub_en.png",
+      "workflow": "feat-3260-s4-oberflaeche"
+    }
+  ],
+  "verified_at": "2026-12-05T14:17:38.894905+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Startseiten-Checkliste, Kuerzel-Hilfe ohne C, Entwurfstext auf Staging DE/EN gemessen (Wegwerf-Nutzer, echter Mail-Eingang)",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "feat-3260-s4-oberflaeche": {
+      "verdict": "VERIFIED: Startseiten-Checkliste, Kuerzel-Hilfe ohne C, Entwurfstext auf Staging DE/EN gemessen (Wegwerf-Nutzer, echter Mail-Eingang)",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-05T14:17:38.894905+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
