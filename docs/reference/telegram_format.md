@@ -1,7 +1,7 @@
 ---
 entity_id: telegram_format
 type: reference
-version: "1.29"
+version: "1.30"
 status: active
 created: 2026-10-21
 updated: 2026-12-05
@@ -54,7 +54,7 @@ Der Stil wird je Trip/Vergleich über `report_config.telegram_style` gewählt: `
 **Kurzstil der Orte = Token-Zeile der Trip-SMS (seit #3172, ADR-0125):** Der Kurzstil eines Orte-Abos sendet die Orte-SMS, und die schreibt je Ort dieselbe Token-Zeile wie die Trip-SMS, die Orte nummeriert wie Etappen, ohne Kopf und ohne Namen, z. B. `O1 D15/19 W30@10(43@16) O2 D16/20 W31@10(44@16) O3 D17/21 W32@10(45@16)`. Die frühere Zellform (`Aabenraa D 19C W 43 km/h +21`) mit den Zählern `+N`/`?N` ist abgelöst; `-` heißt geprüft und unauffällig, `?` kein Wert. Regeln: `sms_format.md` §5b/§6.
 
 **Hervorhebung im Trip-Briefing (Profil-Ampel, #2792 S1c-4b):** Die Hervorhebung folgt der Profil-Ampel des Abos, nicht mehr `sms_threshold`: Spitzenwert `@{h}` ab gelb oder schlechter (beidseitig), Gewitter ab „leicht“, Temperatur mit Stunde nur ab Gelb. Die Regeln stehen in `sms_format.md` §3.2 und §3.2a.
-- **`kurzform`:** sendet den SMS-Text, daher gilt der Token-Vertrag der SMS unverändert.
+- **`kurzform`:** sendet den SMS-Text, daher gilt der Token-Vertrag der SMS unverändert. Bewölkung (`CT`/`CL`/`CM`/`CH`) steht damit seit #3816 immer als Zahl (`CT70@13`, `CT70@13(95@16)`), ohne Wahl und ohne Stufenform; die Langform (`rich`) bleibt unverändert.
 - **`rich`:** behält sein eigenes Zeilenformat (Symbol, Leerzeichen, Wert, Temperatur mit Dezimalstelle, zweistellige Stunde), z. B. `T -5.0@08` und `G 30@04` (Fixture `tests/fixtures/befehl_antwortzeit/golden_berichte.json`). Dieselben Hervorhebungsregeln gelten, nur die Schreibweise ist eine andere.
 - Die Alarm-Stundenzeilen (Änderungs-Alarm) nutzen dieselbe Ampel des Abos. Seit 2026-11-29 (#3556) steht über ihnen die Überschrift „Stunden (vorher → jetzt)“ (EN „Hours (before → now)“) und deutsche Zahlen haben ein Dezimalkomma; die Kurzform (SMS-Text) bleibt Punkt-Dezimal.
 - **Seit #2799 S7a2** tragen auch Bewölkung (`CT`), tiefe Wolken (`CL`) und Taupunkt (`DP`) die Marke `@{h}` ab Gelb. **Sonnenstunden nur als Tageswert:** „Auf einen Blick“ zeigt die Tagessumme (Roh `SU 0.5 h`, Einfach das Tageswort, z. B. `SU trübe`); ist sie nach der Ampel gelb oder schlechter, trägt sie die Marke der sonnigsten Stunde (`SU 0.5 h@10`). Stündliche Sonnenwerte (Segment-Tabellen) tragen nie eine Marke (`AMPEL_BESTANDSAUSNAHMEN["telegram_stunde"]`).
@@ -185,6 +185,7 @@ das Menü ist botweit und bleibt deutsch (P7 #2669, Known Limitations); die Zeil
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.30 | 2026-12-05 | Kurzform (#3816, #3260 Schritt 5): Bewölkung `CT`/`CL`/`CM`/`CH` wie in der SMS immer als Zahl, die Stufenform entfällt; ein gespeichertes SMS-Format wirkt nicht. Langform und E-Mail unverändert. Spec: `docs/specs/modules/feat_3260_s5_wolken_als_zahl.md`. |
 | 1.29 | 2026-12-05 | Kurzform-Zeilenumbruch amtliche Warnung und Entwarnung (#3760, Scheibe C aus #3706): Ortskopf, je Warnung (samt Zeit und Ort) und je Entwarnung eine Zeile, `+` am ersten Entwarn-Token, `+k` eigene Zeile; Trip und Orte, Versand und Vorschau; normalisiert gleich der amtlichen SMS. SMS, Premium-SMS, E-Mail und Langform unverändert. Spec: `docs/specs/modules/feat_3760_amtlich_kurzform_zeilen.md`. |
 | 1.28 | 2026-12-05 | Kurzform-Zeilenumbruch Änderungs- und Radar-Alarm (#3759, Scheibe B aus #3706): Kopf, `Erg`, `UP a>b` und jedes Token je eine Zeile, je Ort ein Block, `[TEST]` und amtlicher Hinweis je eigene Zeile, `+k` eigene Zeile; normalisiert gleich der Alarm-SMS. SMS, Premium-SMS, Langform, E-Mail unverändert. |
 | 1.27 | 2026-12-04 | Amtliche Warnung (#3714, Scheibe E von #3710): eine Warnung je Block (Ampelpunkt und fetter Name, eingerückt Label-Rest und Zeitraum, dann 📍 Umfang), Links und Hinweise in einem aufklappbaren Block „Quellen“/„Sources“, Quellenzeile sichtbar; angehängter amtlicher Text im Änderungs-Alarm maskiert. Kopfzeile, Entwarnung, E-Mail, SMS, Premium-SMS und Kurzform unverändert. |

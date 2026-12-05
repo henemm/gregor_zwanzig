@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo
 
 from app.metric_catalog import (
     SMS_MULTI_SYMBOLS_BY_METRIC,  # noqa: F401  Re-Export, s. #1719 S4 unten
-    SMS_FORMAT_MODE_METRIC_IDS, SMS_NULLFORM_METRIC_IDS, SMS_SYMBOL_BY_METRIC,
+    SMS_NULLFORM_METRIC_IDS, SMS_SYMBOL_BY_METRIC,
 )
 from app.models import (
     ExposedSection, NormalizedTimeseries, PrecipType, RiskLevel, RiskType,
@@ -70,7 +70,6 @@ if TYPE_CHECKING:
 def build_extended_metric_specs(
     active_metric_ids: set[str],
     position_by_metric: Optional[dict[str, int]] = None,
-    format_by_metric: Optional[dict[str, str]] = None,
 ) -> list[MetricSpec]:
     """#1660 B Fix-Loop: MetricSpecs fuer die 14 erweiterten Metriken in BEIDEN
     Faellen (Muster #1410, wie schon SMS_MULTI_SYMBOLS_BY_METRIC unten fuer
@@ -84,48 +83,31 @@ def build_extended_metric_specs(
     Issue #1677 DEC-2: ``position_by_metric`` ist additiv (Default None ->
     leeres Dict, jedes Symbol bekommt ``position=None``, byte-identisch zum
     Vorzustand). Der Aufrufer (trip_report.py) uebergibt nur dann Werte,
-    wenn eine SMS-spezifische Kaskadenebene aktiv ist (Aktivierungs-Gate)."""
+    wenn eine SMS-spezifische Kaskadenebene aktiv ist (Aktivierungs-Gate).
+
+    Issue #3816 (#3260 S5): die Specs tragen nie ein Format -- die SMS hat je
+    Groesse genau eine Form (Bewoelkung immer als Zahl)."""
     position_by_metric = position_by_metric or {}
     return [
         MetricSpec(
             symbol=SMS_SYMBOL_BY_METRIC[metric_id],
             enabled=metric_id in active_metric_ids,
             position=position_by_metric.get(metric_id),
-            **sms_format_fields(metric_id, format_by_metric),
         )
         for metric_id in SMS_NULLFORM_METRIC_IDS
     ]
 
 
-def sms_format_fields(
-    metric_id: str, format_by_metric: Optional[dict[str, str]],
-) -> dict:
-    """Issue #2422 S6 (B2): ``format_mode``/``use_friendly_format`` einer
-    MetricSpec -- NUR fuer Groessen mit SMS-Einfachform
-    (``SMS_FORMAT_MODE_METRIC_IDS``); alle anderen haben in der SMS eine Form.
-    ``format_by_metric`` = ``{metric_id: aufgeloester Modus}`` (je Metrik)."""
-    mode = (format_by_metric or {}).get(metric_id)
-    if mode is None or metric_id not in SMS_FORMAT_MODE_METRIC_IDS:
-        return {}
-    return {"format_mode": mode, "use_friendly_format": mode in ("symbol", "scale")}
-
-
-def sms_rows_to_maps(rows) -> tuple[set[str], dict[str, int], dict[str, str]]:
+def sms_rows_to_maps(rows) -> tuple[set[str], dict[str, int]]:
     """Issue #3099 (ADR-0121): SMS-Zeilen des Resolvers -> Abbildungen fuer die
     SMS-Specs. ``ids`` = ``enabled``-Zeilen; ``position_by_metric`` = Index in der
-    Resolver-Folge; ``format_by_metric`` nur fuer ``SMS_FORMAT_MODE_METRIC_IDS``
-    ueber ``_resolve_format_mode`` (``format=None`` = Katalog-Standard, nie Roh)."""
-    from app.loader import _resolve_format_mode
-
+    Resolver-Folge. Issue #3816 (#3260 S5): ein gespeichertes ``format`` der
+    SMS-Zeile bleibt als Datum stehen, wird aber nicht gelesen (keine Wahl in
+    der SMS, Bewoelkung immer als Zahl)."""
     rows = tuple(rows or ())
     ids = {r.metric_id for r in rows if r.enabled}
     position_by_metric = {r.metric_id: i for i, r in enumerate(rows)}
-    format_by_metric = {
-        r.metric_id: _resolve_format_mode(
-            {} if r.format is None else {"format_mode": r.format}, r.metric_id)
-        for r in rows if r.metric_id in SMS_FORMAT_MODE_METRIC_IDS
-    }
-    return ids, position_by_metric, format_by_metric
+    return ids, position_by_metric
 
 
 # RiskType → SMS risk label (German, ultra-compact). Used by format_alert_sms.

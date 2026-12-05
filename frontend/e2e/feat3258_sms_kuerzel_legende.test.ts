@@ -248,7 +248,7 @@ function liveLegende(sprache: L.Sprache, ctx: string): string[] {
 
 /** SMS-Beispielwerte des Prüf-Datensatzes (Trip), live gemessen. */
 const SMS_ZEILE =
-	"Port d'And D14/18 W30@10(41@15) G35@7(59@15) PR70%@13 R1.0@15 TF- FN12 FD12/16 TH:L@14(M@15) TH+:- VS- FZ3300@4 UV6@12(7@13) SL2900 CL:SCT@15 N14";
+	"Port d'And D14/18 W30@10(41@15) G35@7(59@15) PR70%@13 R1.0@15 TF- FN12 FD12/16 TH:L@14(M@15) TH+:- VS- FZ3300@4 UV6@12(7@13) SL2900 CL60@15 N14";
 const SMS_WERTE: Record<L.Sprache, string[]> = {
 	de: ['FN12', 'FD12/16', SMS_ZEILE],
 	en: ['TF- FN12 FD12/16', 'FN12', 'FD12/16', SMS_ZEILE],

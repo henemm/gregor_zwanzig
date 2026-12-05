@@ -825,17 +825,9 @@ _METRICS: list[MetricDefinition] = [
 # _SMS_SYMBOL_METRIC_IDS UND in trip_report.py's disabled-only-Schleife -- das
 # Auseinanderdriften war genau die Ursache des Fix-Loop-Bugs (Root-Cause:
 # aktive Metriken bekamen NIE eine MetricSpec, nur abgewaehlte).
-# Issue #2422 S6 (B2): EINE Quelle fuer "diese Groesse hat in SMS/Premium-SMS/
-# Telegram-Kurzform zwei Formen (Roh = Zahl, Einfach = GSM-7-Stufe)". Sie speist
-# den SMS-Builder (Einfachform nur hier), den SMS-Reiter im Editor
-# (`/api/metrics` Feld `sms_format_capable`) und das Test-Orakel. Alle anderen
-# Groessen haben in der SMS genau EINE Form (Gewitter 'TH:' ist bereits die
-# Stufe, 'WD:' der Sektor, 'SU' eine Tagessumme, Ampel-Groessen bleiben Zahl).
-# Issue #2422 S6b: NUR waehlbare Groessen -- `cape` ist seit #1585
-# selectable=False und im Editor/Layout nicht erreichbar, daher hier nicht gefuehrt.
-SMS_FORMAT_MODE_METRIC_IDS: frozenset = frozenset({
-    "cloud_total", "cloud_low", "cloud_mid", "cloud_high",
-})
+# Issue #3816 (#3260 S5, PO-Entscheidung E2): keine Groesse hat in SMS/Premium-
+# SMS/Telegram-Kurzform zwei Formen; Bewoelkung steht dort immer als Zahl. Die
+# fruehere Konstante ``SMS_FORMAT_MODE_METRIC_IDS`` (#2422 S6) ist entfallen.
 
 # Issue #2799 S7b2b (Entscheid 4): Groessen, bei denen ein Wert <= 0 "kein
 # Wert" ist (Schneefallgrenze 0 = kein Schneefall); Leser ``metric_format.messwerte``.

@@ -11,14 +11,14 @@
  "sms": [
   {
    "subject": "[TEST] [Golden Trip] Etappe 3 — Abend",
-   "body": "E3 N-5 TF- W- G30@4 R- CT:SCT@4 VS- SU- SD45",
+   "body": "E3 N-5 TF- W- G30@4 R- CT60@4 VS- SU- SD45",
    "plain_text_body": ""
   }
  ],
  "premium_sms": [
   {
    "subject": "[TEST] [Golden Trip] Etappe 3 — Abend",
-   "body": "E3 N-5 TF- W- G30@4 R- CT:SCT@4 VS- SU- SD45",
+   "body": "E3 N-5 TF- W- G30@4 R- CT60@4 VS- SU- SD45",
    "plain_text_body": ""
   }
  ],

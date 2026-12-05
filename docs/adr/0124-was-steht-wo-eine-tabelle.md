@@ -117,3 +117,11 @@ Ergänzt Nr. 6 (dort „Beim Trip stehen hier außerdem … Vortag-Vergleich“)
 Präzisiert Nr. 11 der Entscheidung („wie bisher“ war mehrdeutig); nichts wird still zurückgenommen. Spec: `docs/specs/modules/feat_3260_s2d_orte_alarm_roh_einfach.md`.
 
 - **Nr. 11:** Roh/Einfach der Alarm-Stundenzeilen folgt der Stelle E-Mail (Alarm-Mail) bzw. Telegram (Telegram-Blasen) der Tabelle, für Trip **und** Orte, beide Kanäle unabhängig voneinander. Gemeinsamer Baustein `services/alert_format_modes.py` (ADR-0127). Ohne gespeicherte Tabelle bleiben Orts-Alarme roh. SMS und Premium-SMS tragen keine Stundenzeilen und sind nicht betroffen. Überholt `feat_1737` AC-5 („Orts-Alarm immer roh“).
+
+## Nachtrag 2026-12-05: Wolken in der SMS immer als Zahl (#3816)
+
+Überholt den Wolken-Teil von Nr. 5 der Entscheidung („SMS und Premium-SMS … bleiben bei den Kürzeln“) und von Nr. 7 der Spec-Festlegungen („Die SMS behält je Fläche die Form, die heute ohne Einstellung erscheint“, für Wolken bis hierhin die Stufe); nichts wird still zurückgenommen. PO-Entscheidung E2 vom 2026-11-21 (Epic #3260, Schritt 5). Spec: `docs/specs/modules/feat_3260_s5_wolken_als_zahl.md`.
+
+- **Nr. 5 / Nr. 7:** Bewölkung (`CT`, `CL`, `CM`, `CH`) steht in Trip-SMS, Orte-SMS, Premium-SMS und Telegram-Kurzstil immer als Zahl in Prozent (`CT70@13`, `CT70@13(95@16)`). Die Stufenform und jede Wahl Roh/Einfach für Wolken in der SMS entfallen; `sms` bleibt keine Format-Stelle (ADR-0127).
+- **Daten:** Ein gespeichertes SMS-Format bleibt als Datum stehen (keine Migration), wirkt aber nicht.
+- **Unverändert:** Telegram-Langform und E-Mail behalten ihre Wolkenform; die Ampel (Wert erst ab Gelb, schlimmster Wert in Klammern) bleibt.

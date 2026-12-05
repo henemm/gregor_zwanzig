@@ -666,7 +666,7 @@ sonst Trip). Konfiguration ist das gespeicherte Compare-Preset.
   Tabellenfolge; die SMS hängt nicht am E-Mail-Schalter. Ohne `rows` gilt die Grundauswahl, nie
   eingestellt die Vergleichstabelle der Mail (`D W R PR TH SU CT UV VS SD NS L G …`, `L` im Bereich
   von `D`). `N`, `FN`, `TH+:`, `TF` entfallen immer; Wolken stehen immer als Zahl (`CT84@16`, E2
-  #3260), eine Stufe ist ein Verstoß.
+  #3260; seit #3816 ohne Wahl), eine Stufe ist ein Verstoß.
 - **Zerlegung** (`_kanal_parser.orte_teile`): Ortsteile `O{n} …`, `O{n} n/a`, ` +k Orte`, `X?` am
   Ende; je Ortsteil dieselbe Token-Prüfung wie beim Trip.
 - **Geprüft:** Ortsnummern aufsteigend, nie größer als die Zahl der Orte, ohne ` +k Orte`
