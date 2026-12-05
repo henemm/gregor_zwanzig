@@ -35,9 +35,6 @@
       "FRONTEND_LISTE": 3,
       "FRONTEND_VERZWEIGUNG": 1
     },
-    "frontend/src/lib/components/trip-detail/StageDetailRow.svelte": {
-      "FRONTEND_SCHWELLE": 1
-    },
     "frontend/src/lib/components/trip-detail/metricsEditor.ts": {
       "FRONTEND_LISTE": 10
     },
@@ -216,5 +213,5 @@
       "VERARBEITUNG_AUSSEN": 1
     }
   },
-  "hoechststand": 381
+  "hoechststand": 380
 }

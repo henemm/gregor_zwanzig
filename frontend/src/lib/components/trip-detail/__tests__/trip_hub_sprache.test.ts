@@ -144,12 +144,14 @@ describe('AC-1: Trip-Hub englisch, Namen unveraendert', () => {
 		assert.deepEqual(deutscheReste(en, [...DATEN, 'trip.status.draft']), []);
 	});
 
-	test('Etappen: Datum `Wed 1 Jul` (de unveraendert `01.07.`), Kennzahlen und Risiko englisch, Etappen-Namen gleich', () => {
+	// #3774: die toten Etappen-Listen-Komponenten (eigenes Datums-/Kennzahlen-/Risiko-Mapping) sind
+	// geloescht; die sichtbaren Etappen-Flaechen sind TripStageRow (Pille ueber riskToPill) und das
+	// Hoehenprofil. Kennzahlen-Woerter und Datumsformat belegt der Vorschau-Rahmen (unten).
+	test('Etappen: Leerzustand und Pille englisch, Etappen-Namen und Zahlen gleich', () => {
 		const { de, en } = deDannEn(() => sichtbar(P.etappenRendern()));
-		hat(de, '01.07.');
-		hat(de, 'Distanz');
-		for (const s of ['Wed 1 Jul', 'Thu 2 Jul', 'Distance', 'Ascent', 'Descent', 'Waypoints', 'Medium', 'Low', 'High', 'Wind 34 km/h', 'No stages planned', 'Calenzana – Ortu di u Piobbu', 'Ortu – Carrozzu', '1350 m']) hat(en, s);
-		hatNicht(en, '01.07.');
+		hat(de, 'Keine Etappen geplant');
+		for (const s of ['No stages planned', 'OK', 'Calenzana – Ortu di u Piobbu', '↑1350 m', '12.4 km']) hat(en, s);
+		hatNicht(en, 'Keine Etappen geplant');
 		hatNicht(en, ' Hm');
 		assert.deepEqual(deutscheReste(en, DATEN), []);
 	});
