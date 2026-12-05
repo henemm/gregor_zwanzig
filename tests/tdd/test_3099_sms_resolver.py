@@ -38,6 +38,7 @@ import pytest
 from app.loader import load_trip
 from app.models import UnifiedWeatherDisplayConfig
 from output.renderers.trip_report import TripReportFormatter
+from tests.helpers.kurzform_zeilen import kurzform_als_sms
 from tests.tdd._einstellung_auslieferung_fixtures import (
     STAGE_NAME, TZ, frisches_profil, golden_dict, night_weather, segment,
 )
@@ -554,7 +555,8 @@ def test_ac7_orte_telegram_kurzform_gleich_sms(mit):
     p = preset({"sms": _orte_sms("raw")})
     p["display_config"]["telegram_style"] = "kurzform"
     for _uid, snap in zwei_nutzer(mit, p):
-        assert text(snap, "telegram") == text(snap, "sms")
+        # #3758: Kurzform mehrzeilig, normalisiert Zeichen fuer Zeichen die SMS.
+        assert kurzform_als_sms(text(snap, "telegram")) == text(snap, "sms")
         assert _orte_kuerzel_folge(_sms_ort(text(snap, "sms"), "Innsbruck")) == ["R", "CT", "G"]
 
 

@@ -32,6 +32,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.helpers.kurzform_zeilen import kurzform_als_sms
 from tests.tdd._telegram_orte_fixtures import (
     ACHT, ALLE_PAARE, FUENF, ORTE, PRESET_NAME, SIEBEN, ZEHN, preset, rendere, telegram,
     voll_result, zeile,
@@ -798,8 +799,10 @@ def test_ac8_kurzstil_text_ist_die_orte_sms(tmp_path):
     roh = preset(KURZ_ZEILEN, stil="kurzform")
     for lang in ("de", "en"):
         sms, tg = rendere(roh, lang=lang)
-        assert tg == [sms]
-        _bestanden(_pruefe_orte(tmp_path / lang, roh, tg[0], lang=lang), tg[0])
+        # #3758: Kurzform mehrzeilig; der Validator bekommt sie normalisiert
+        # (wie ``staging_kanal_pruefen``, #3706 A0) -- dann Zeichen fuer Zeichen die SMS.
+        assert len(tg) == 1 and kurzform_als_sms(tg[0]) == sms, (tg, sms)
+        _bestanden(_pruefe_orte(tmp_path / lang, roh, sms, lang=lang), sms)
 
 
 KURZ_ZEILEN = ["wind", "precipitation", "rain_probability", "temperature", "gust", "cloud_total"]
@@ -811,7 +814,7 @@ KURZ_ZEILEN = ["wind", "precipitation", "rain_probability", "temperature", "gust
 def test_ac8_uebersetztes_kuerzel_ist_verstoss(tmp_path, alt, neu):
     """AC-8: ein Kuerzel des Kurzstils ist ausgeschrieben/uebersetzt -> Verstoss."""
     roh = preset(KURZ_ZEILEN, stil="kurzform")
-    tg = rendere(roh)[1][0]
+    tg = kurzform_als_sms(rendere(roh)[1][0])  # #3758: normalisiert wie A0
     assert alt in tg, tg
     lauf = _pruefe_orte(tmp_path, roh, tg.replace(alt, neu, 1))
     _verstoss(lauf, nennt=("Register-Kuerzel",))
@@ -835,7 +838,7 @@ def test_ac8_kurzstil_text_im_normalstil(tmp_path):
 def test_ac8_kurzstil_zu_lang_und_ortsfolge(tmp_path):
     """AC-8: ueber 160 Zeichen und Ortsteile in falscher Folge sind Verstoesse."""
     roh = preset(FUENF, stil="kurzform")
-    tg = rendere(roh)[1][0]
+    tg = kurzform_als_sms(rendere(roh)[1][0])  # #3758: normalisiert wie A0
     _verstoss(_pruefe_orte(tmp_path / "a", roh, tg + " " + "O9 " * 40), nennt=("Laenge",))
     teile = re.split(r" (?=O\d+ )", tg)
     teile[0], teile[1] = teile[1], teile[0]

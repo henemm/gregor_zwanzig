@@ -367,10 +367,11 @@
    "beleg": "#1996"
   },
   "compare_briefing_aufbau/versand_kurzform.telegram.txt": {
-   "sha256": "acaee509305057237c66173ccde9c8084366e8197cf6ce3f6d7e77112e6a3cf0",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "f603a5a5de90f8e36a57074652814706554a78505cf8905a5dfb538363920fe9",
+   "art": "fachlich",
+   "datum": "2026-12-05",
+   "beleg": "#3758",
+   "notiz": "PO-Abnahme 2026-12-05: Orte-Telegram-Kurzform je Ort ein Block, ein Wert je Zeile (Vorher/Nachher-Artefakt, Auswahldialog Ja)"
   },
   "compare_briefing_aufbau/versand_langform.email_html.html": {
    "sha256": "b62d97b4d849fba77495df6e8065ba2bb7ea9a3a9048f72456cb0e972c2d371d",
@@ -1392,18 +1393,18 @@
    "notiz": "Telegram-Abschnitt neu: Radar ein Ereignis je Zeile, Details im aufklappbaren Block (Spec feat_3713 Vorher/Nachher, Spec-Freigabe)"
   },
   "scheduler_texte/texte.de.txt": {
-   "sha256": "f6cd976aa7ddb0792e27344741bec66ba9422c28052c02915ce42a74e61c6afd",
+   "sha256": "0a043f28d385322d252c4a7bafbe2f9c296b168fdb466d8f7a1cc72877d289c4",
    "art": "fachlich",
-   "datum": "2026-12-04",
-   "beleg": "#3756",
-   "notiz": "PO-Ja 2026-12-04: 'ohne Wert' nur bei gespeicherter Auswahl (issuecomment-7403138209)"
+   "datum": "2026-12-05",
+   "beleg": "#3758",
+   "notiz": "PO-Abnahme 2026-12-05: Orte-Telegram-Kurzform je Ort ein Block, ein Wert je Zeile (Vorher/Nachher-Artefakt, Auswahldialog Ja)"
   },
   "scheduler_texte/texte.en.txt": {
-   "sha256": "22f52a39dd10a92a0f91e4db02b748f7559d4c55f5ec7e881a17a1675bec1f71",
+   "sha256": "9f983ca1145ceeb07621e4b226aba94784d5fbec744a201bf3ffe8d6ffce8b7f",
    "art": "fachlich",
-   "datum": "2026-12-04",
-   "beleg": "#3756",
-   "notiz": "PO-Ja 2026-12-04: 'ohne Wert' nur bei gespeicherter Auswahl (issuecomment-7403138209)"
+   "datum": "2026-12-05",
+   "beleg": "#3758",
+   "notiz": "PO-Abnahme 2026-12-05: Orte-Telegram-Kurzform je Ort ein Block, ein Wert je Zeile (Vorher/Nachher-Artefakt, Auswahldialog Ja)"
   },
   "sms/arlberg-winter-morning.txt": {
    "sha256": "e221ed4cd39d0727da72e7de636cbe251b502b3424d90e6b630b7c9b4cbbf06e",

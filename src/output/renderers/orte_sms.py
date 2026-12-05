@@ -271,24 +271,26 @@ def orte_kennung(nummer: int) -> str:
     return f"O{nummer}"
 
 
-def orte_ortsteil(kennung: str, tokens: list[Token]) -> str:
+def orte_ortsteil(kennung: str, tokens: list[Token], trenner: str = " ") -> str:
     """Ortsteil ``"O{n} {Token}"`` -- ohne Doppelpunkt (PO 2026-11-19: jedes
     Zeichen zaehlt); Warnblock ``!`` wie im Trip (``render._fuse``). Ohne
-    Token (leere SMS-Liste) steht nur ``O{n}``."""
-    return " ".join([kennung, *_fuse(tokens)])
+    Token (leere SMS-Liste) steht nur ``O{n}``. #3758: ``trenner`` "\n" =
+    Telegram-Kurzform (ein Token je Zeile), gleiche Laenge wie " "."""
+    return trenner.join([kennung, *_fuse(tokens)])
 
 
 def orte_token_formen(
     loc: LocationResult, enabled_metrics: Optional[list[str]],
     metric_formats: Optional[dict[str, bool]], *, nummer: int, ampel: dict,
+    trenner: str = " ",
 ) -> list[str]:
     """Formen des Ortsteils ``O{n} {Token}`` zu ``orte_token_reihen``.
-    Ort ohne Daten: ``O{n} n/a``."""
+    Ort ohne Daten: ``O{n} n/a`` (``trenner`` wie ``orte_ortsteil``)."""
     kennung = orte_kennung(nummer)
     if loc.error is not None:
-        return [f"{kennung} n/a"]
+        return [f"{kennung}{trenner}n/a"]
     reihen = orte_token_reihen(loc, enabled_metrics, metric_formats, ampel=ampel)
-    return [orte_ortsteil(kennung, tokens) for tokens in reihen]
+    return [orte_ortsteil(kennung, tokens, trenner) for tokens in reihen]
 
 
 def orte_kuerzel_je_metrik() -> dict[str, str]:

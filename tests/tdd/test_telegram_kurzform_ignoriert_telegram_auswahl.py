@@ -108,7 +108,9 @@ def test_vergleich_kurzform_nutzt_sms_auswahl(mit):
     b = ["temperature", "snow_depth"]
     tg_a, sms_a = _vergleich_text(mit, stil="kurzform", telegram_metriken=a)
     tg_b, sms_b = _vergleich_text(mit, stil="kurzform", telegram_metriken=b)
-    assert tg_a == sms_a and tg_b == sms_b, "Kurzform: Telegram-Text muss der SMS-Text sein"
+    # #3758: Orte-Kurzform mehrzeilig, normalisiert Zeichen fuer Zeichen die SMS.
+    pruefe_paritaet_mehrzeilig(tg_a, sms_a)
+    pruefe_paritaet_mehrzeilig(tg_b, sms_b)
     assert tg_b == tg_a, "abweichende Telegram-Auswahl darf die Kurzform nicht veraendern"
 
     r_a, _ = _vergleich_text(mit, stil="rich", telegram_metriken=a)
