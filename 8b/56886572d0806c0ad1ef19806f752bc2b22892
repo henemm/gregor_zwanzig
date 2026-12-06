@@ -1,0 +1,80 @@
+{
+  "verified_commit": "8b56886572d0806c0ad1ef19806f752bc2b22892",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "NICHT_AUF_STAGING_MESSBAR",
+      "url": "Telegram Orte/Trip",
+      "evidence": "Fester Ausblick (ohne Spaltenauswahl) auf Staging nicht herstellbar: Orte-Versandweg hat immer Spaltenauswahl; ein Trip ohne display_config bekommt beim Anlegen eine Standard-Anzeige-Konfiguration (Zusatzmessung Abend-Briefing DE/EN, Exit 0). Beleg allein Kern-Test tests/tdd/test_3594_ausblick_regen_umbruch.py (19 passed auf 8b56886572d0).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "NICHT_AUF_STAGING_MESSBAR",
+      "url": "Telegram Orte",
+      "evidence": "Wie AC-1: fester Zweig auf Staging nicht herstellbar; Beleg allein Kern-Test tests/tdd/test_3594_ausblick_regen_umbruch.py (19 passed auf 8b56886572d0) (R1.8 \u00b7 13 Uhr / 13:00).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "NICHT_AUF_STAGING_MESSBAR",
+      "url": "Telegram Orte",
+      "evidence": "Wie AC-1: fester Zweig auf Staging nicht herstellbar; Beleg allein Kern-Test tests/tdd/test_3594_ausblick_regen_umbruch.py (19 passed auf 8b56886572d0) (R\u2013, nur R-Zellen).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "NICHT_AUF_STAGING_MESSBAR",
+      "url": "Telegram Trip",
+      "evidence": "Trip-Abend-Briefing auf Staging (Einzelversand am Kern, DE und EN, Exit 0) zeigt den Ausblick mit Spaltenauswahl, nicht den festen Zweig. Beleg fester Zweig allein Kern-Test tests/tdd/test_3594_ausblick_regen_umbruch.py (19 passed auf 8b56886572d0) inkl. Referenz telegram_bubble.txt.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "NICHT_AUF_STAGING_MESSBAR",
+      "url": "Telegram",
+      "evidence": "Im Dezember kein Gewitter auf Staging, fester Zweig nicht herstellbar; Beleg allein Kern-Test tests/tdd/test_3594_ausblick_regen_umbruch.py (19 passed auf 8b56886572d0) (Gewitter-Zelle unzerrissen).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-6",
+      "status": "NICHT_AUF_STAGING_MESSBAR",
+      "url": "Telegram",
+      "evidence": "Fester Zweig nicht herstellbar; Beleg allein Kern-Test tests/tdd/test_3594_ausblick_regen_umbruch.py (19 passed auf 8b56886572d0). Auf Staging gemessen (Zweig mit Spaltenauswahl): alle Ausblick-Zeilen <= 56 Zeichen (Trip-Abend max. 55), Umbruch nur zwischen Zellen.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-8",
+      "status": "PASS",
+      "url": "Telegram Orte + Trip",
+      "evidence": "Ausblick mit Spaltenauswahl unver\u00e4ndert mit Label je Zelle: Orte DE 'Mi  Temp: 3/5  Wind: 9 km/h  Rain: 14.8 mm  Rain%: 100%', Trip-Abend DE 'Rain: 8.3 mm  Rain%: 100%  Cloud: 100%  Sun: 0.0 h', EN 'Wed 9 Dec  Temp: -1/1  Wind: 11 km/h  Gust: 91 km/h'. staging_kanal_pruefen telegram: orte de/en Exit 0, trip de Exit 0, trip en Exit 0; staging_telegram_live Exit 0 (10 passed).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Mail",
+      "status": "PASS",
+      "url": "Mail Trip + Vergleich",
+      "evidence": "staging_mail_pruefen.py --typ beide: de Exit 0, en Exit 0 (echt zugestellte Staging-Mail).",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-06T09:52:14.551153+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging-L\u00e4ufe Mail/Telegram DE+EN alle Exit 0, Ausblick mit Spaltenauswahl unver\u00e4ndert; fester Ausblick-Zweig auf Staging NICHT herstellbar, allein durch Kern-Test (19 passed) belegt",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging-L\u00e4ufe Mail/Telegram DE+EN alle Exit 0, Ausblick mit Spaltenauswahl unver\u00e4ndert; fester Ausblick-Zweig auf Staging NICHT herstellbar, allein durch Kern-Test (19 passed) belegt",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-06T09:52:14.551153+00:00"
+    }
+  }
+}
