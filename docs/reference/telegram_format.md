@@ -1,10 +1,10 @@
 ---
 entity_id: telegram_format
 type: reference
-version: "1.30"
+version: "1.31"
 status: active
 created: 2026-10-21
-updated: 2026-12-05
+updated: 2026-12-06
 tags: [telegram, channel, renderer, inbound, reference]
 ---
 
@@ -51,6 +51,8 @@ Der Stil wird beim Trip über `report_config.telegram_style`, bei Orten über
 **Zeilenumbruch-Regel der Kurzform (#3706, ab 2026-12-03):** Die Kurzform enthält Zeichen für Zeichen den SMS-Text, steht aber nicht mehr in einer Zeile: ein Wertepaar (Token) je Zeile; der Kopf bleibt eine Zeile, auch mit Leerzeichen (Etappenname inkl. `km0-11`); Token mit innerem Leerzeichen bleiben eine Zeile; je Ort bzw. Etappe ein Block mit genau einer Leerzeile davor. Paritäts-Zusicherung: jede Umbruch-Folge zu einem Leerzeichen normalisiert (`re.sub(r"\s*\n+\s*", " ", tg)`) ergibt exakt den SMS-Text; Kürzung (160) wird an der SMS-Form entschieden, daher entfallen in beiden dieselben Token. Umgesetzt für Trip-Briefing (A1), Orte-Briefing (A2, #3758) sowie Änderungs- und Radar-Alarme (B, #3759; Trip und Orte, Versand und Vorschau, Kürzung `+k` positionsgleich zur SMS); amtliche Warnungen folgen (C, #3760) und sind bis dahin einzeilig. Die Staging-Prüfung (`.claude/tools/staging_kanal_pruefen.py`) normalisiert die Kurzform vor dem Validator. Spec: `docs/specs/modules/feat_3706_telegram_kurzform_zeilen.md`.
 
 **Name „Orte“ (seit #3122 B5, ADR-0124 Nr. 10; Kopf seit #3710):** Das Wort „Vergleich“ und „ORTS-VERGLEICH“ kommen im Telegram nicht vor. Die Kopf-Nachricht des Orte-Briefings trägt seit #3710 `<b>{Abo-Name}</b> · {Briefing-Art} · {Datum}` plus die Zeile „N Orte: …“ (der frühere Titel `ORTE — {Abo-Name}` entfällt im Telegram; Katalog `vergleich.kopf.titel` bleibt für die Mail). Die Kurzform (SMS-Text) hat seit #3172 keinen Kopf und keine Ortsnamen (`sms_format.md` §5b).
+
+**Regen im festen 3-Tages-Ausblick (#3594, 2026-12-04):** Gilt für Trip und Orte im Telegram, nur wo der Ausblick ohne Spaltenauswahl gebaut wird (fester Zweig). Die Regenzelle trägt immer das Präfix `R`: über der Ampel-Schwelle `R1.8 · 13 Uhr` (EN `· 13:00`), darunter `R1.6` (ohne `mm`, ohne Stunde), ohne Regen `R–`. Die Tageszeile bricht nur zwischen ganzen Zellen um (Breite 56); der Gewitter-Zusatz (z. B. `⚡mittel · 13 Uhr · CAPE, Blitzdichte`) bleibt auf einer Zeile. Konfigurierter Ausblick (Spaltenauswahl) und Mail-Ausblick bleiben unverändert. Spec: `docs/specs/modules/fix_3594_ausblick_regen_umbruch.md`.
 
 **Kurzstil der Orte = Token-Zeile der Trip-SMS (seit #3172, ADR-0125):** Der Kurzstil eines Orte-Abos sendet die Orte-SMS, und die schreibt je Ort dieselbe Token-Zeile wie die Trip-SMS, die Orte nummeriert wie Etappen, ohne Kopf und ohne Namen, z. B. `O1 D15/19 W30@10(43@16) O2 D16/20 W31@10(44@16) O3 D17/21 W32@10(45@16)`. Die frühere Zellform (`Aabenraa D 19C W 43 km/h +21`) mit den Zählern `+N`/`?N` ist abgelöst; `-` heißt geprüft und unauffällig, `?` kein Wert. Regeln: `sms_format.md` §5b/§6.
 
@@ -186,6 +188,7 @@ das Menü ist botweit und bleibt deutsch (P7 #2669, Known Limitations); die Zeil
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.31 | 2026-12-06 | 3-Tages-Ausblick (#3594): fester Zweig (ohne Spaltenauswahl) in Trip und Orte schreibt Regen immer mit `R` (`R1.8 · 13 Uhr`, `R1.6`, `R–`) statt `2.5mm`; Tageszeile bricht nur zwischen ganzen Zellen um, Gewitter-Zusatz bleibt unzerrissen. Mail-Ausblick und konfigurierter Zweig unverändert. |
 | 1.30 | 2026-12-05 | Kurzform (#3816, #3260 Schritt 5): Bewölkung `CT`/`CL`/`CM`/`CH` wie in der SMS immer als Zahl, die Stufenform entfällt; ein gespeichertes SMS-Format wirkt nicht. Langform und E-Mail unverändert. Spec: `docs/specs/modules/feat_3260_s5_wolken_als_zahl.md`. |
 | 1.29 | 2026-12-05 | Kurzform-Zeilenumbruch amtliche Warnung und Entwarnung (#3760, Scheibe C aus #3706): Ortskopf, je Warnung (samt Zeit und Ort) und je Entwarnung eine Zeile, `+` am ersten Entwarn-Token, `+k` eigene Zeile; Trip und Orte, Versand und Vorschau; normalisiert gleich der amtlichen SMS. SMS, Premium-SMS, E-Mail und Langform unverändert. Spec: `docs/specs/modules/feat_3760_amtlich_kurzform_zeilen.md`. |
 | 1.28 | 2026-12-05 | Kurzform-Zeilenumbruch Änderungs- und Radar-Alarm (#3759, Scheibe B aus #3706): Kopf, `Erg`, `UP a>b` und jedes Token je eine Zeile, je Ort ein Block, `[TEST]` und amtlicher Hinweis je eigene Zeile, `+k` eigene Zeile; normalisiert gleich der Alarm-SMS. SMS, Premium-SMS, Langform, E-Mail unverändert. |

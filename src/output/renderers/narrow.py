@@ -897,7 +897,8 @@ def _outlook_lines(
         tok = format_trend_tokens(stage, lang=lang, ampel=ampel)
         weekday = _stage_day(stage, lang)
         pt, wt = tok["precip_token"], tok["wind_token"]
-        precip_part = f"R{pt}" if pt != "-" else (tok["precip_str"] if tok["precip_str"] != NO_VALUE else f"R{NO_VALUE}")
+        # #3594: Regenzelle immer mit ``R`` (R1.8@13 / R1.6 / R–), kein ``mm``.
+        precip_part = f"R{pt}" if pt != "-" else f"R{tok['precip_plain']}"
         wind_part = f"W{wt}" if wt != "-" else tok["wind_str"]
         # Issue #1653: Tag/Nacht getrennt statt 24h-Peak -- Fall B zeigte
         # bisher nur das staerkere Nachtgewitter, das Tagesgewitter kam nie
@@ -910,11 +911,12 @@ def _outlook_lines(
         # Issue #1671: Zweigwahl aus dem geteilten Helfer (identisch zu
         # compact.py/outlook.py). #1848 A3: auch die Formatierung steht jetzt
         # dort (`thunder_cell_telegram`) -- DIESELBE Quelle, die der
-        # konfigurierbare Zweig oben ruft. Ein Zeilenumbruch auf
-        # _TG_PROSE_WIDTH bleibt hinnehmbar (Wort-Umbruch).
+        # konfigurierbare Zweig oben ruft. #3594: umbrochen wird nur
+        # zwischen ganzen Zellen (Gewitter-Zusatz bleibt ganz).
         thunder_part = thunder_cell_telegram(tok, stage, lang=lang)
-        trend_line = f"{weekday}  {tok['temp_str']}  {precip_part}  {wind_part}  {thunder_part}"
-        lines.extend(_wrap(trend_line, _TG_PROSE_WIDTH))
+        lines.extend(_wrap_cells(
+            [weekday, tok["temp_str"], precip_part, wind_part, thunder_part],
+            _TG_PROSE_WIDTH))
         note = stage.get("note")
         if note:
             lines.extend(_wrap(f"    ↳ {note}", _TG_PROSE_WIDTH))
@@ -926,16 +928,15 @@ def _ausblick_tageszeilen(rows: list[dict], metrics, lang: Lang, *, ampel) -> li
     und Orte, #3712 hierher verlegt), die Stunde ERST umgestellt (`` · 14 Uhr``
     statt ``@14``) und DANN auf die Telegram-Breite umbrochen -- sonst ragte die
     laengere Stundenform ueber die Zeilenbreite hinaus (#3047 p9, #3710).
-    Umbrochen wird nur zwischen ganzen Zellen (feste Zeile ohne Auswahl: an
-    Wortgrenzen); ein ``↳``-Vermerk bleibt unveraendert dahinter."""
-    sep = " " if metrics is None else "  "
+    Umbrochen wird nur zwischen ganzen Zellen, im festen Zweig wie mit Auswahl
+    (#3594: der Gewitter-Zusatz bleibt ganz); ein ``↳``-Vermerk bleibt
+    unveraendert dahinter."""
     zeilen: list[str] = []
     for stage in rows:
         tag = _outlook_lines([stage], metrics, lang=lang, ampel=ampel)[1:]
         vermerk = next((i for i, z in enumerate(tag) if z.lstrip().startswith("↳")), len(tag))
-        ganz = stunde(sep.join(tag[:vermerk]), lang)
-        zeilen += (_wrap(ganz, _TG_PROSE_WIDTH) if metrics is None
-                   else _wrap_cells([c for c in ganz.split(sep) if c], _TG_PROSE_WIDTH))
+        zellen = [stunde(c, lang) for c in "  ".join(tag[:vermerk]).split("  ") if c]
+        zeilen += _wrap_cells(zellen, _TG_PROSE_WIDTH)
         zeilen += [stunde(z, lang) for z in tag[vermerk:]]
     return zeilen
 
