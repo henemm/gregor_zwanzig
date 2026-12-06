@@ -2549,9 +2549,11 @@ Issue #1351 Teil 1.)
 
 ### GET /api/compare/metrics
 
-Optionaler Query-Parameter `lang` (`de`|`en`, seit #2751): wählt nur die Sprache von
-`hourlyNotSelectableReason`; fehlt er oder ist er unbekannt, ist die Antwort die deutsche
-(statischer Katalog ohne Nutzerbezug). Antwort: `{"metrics": [...], "default_order": [...]}`,
+Optionaler Query-Parameter `lang` (`de`|`en`, seit #2751): wählte die Sprache von
+`hourlyNotSelectableReason`; seit #3819 sind `hourlySelectable` und
+`hourlyNotSelectableReason` ohne Leser entfallen, die Antwort ist in jeder Sprache gleich
+(Parameter bleibt angenommen; statischer Katalog ohne Nutzerbezug). Welche Größen im
+Stundenverlauf gesperrt sind, steht allein im Katalog (`stellen_sperre(…, "hourly", …)`). Antwort: `{"metrics": [...], "default_order": [...]}`,
 `metrics` genau 26 Einträge, Reihenfolge deckungsgleich mit `ALL_METRICS` im Frontend.
 `default_order` ist die Mail-Standardfolge der wählbaren Schlüssel (seit #2989, s. Field Definitions).
 
@@ -5310,7 +5312,7 @@ Wortgleich an drei Stellen implementiert (keine Duplikate zulässig):
 | Ort | Datei | Zweck |
 |---|---|---|
 | Frontend-Util (entfernt, Datei nicht mehr vorhanden; Verzeichnis `shared/corridor-editor/` seit #2794 S3a Teil-PR 4a weg) | `frontend/src/lib/components/shared/corridor-editor/corridorMatch.ts` | ersetzt `shared/layout-tab/ltIdealRange.ts::isIdealGood()`, Basis für Editor-Live-Vorschau |
-| Python-Port | `src/services/corridor_match.py::corridor_inside()` | Compare-Mail-Renderer (`compare_html.py`) |
+| Python-Port (entfernt, #3819: ohne Aufrufer) | `src/services/corridor_match.py::corridor_inside()` | war für den Compare-Mail-Renderer vorgesehen, nie angeschlossen |
 
 ```js
 function corridorInside(value, min, max) {
@@ -5862,8 +5864,8 @@ Ablage: `GZ_DATA_DIR/mcp/clients.json` (DCR-Clients) und `GZ_DATA_DIR/mcp/tokens
   `display_config.hourly_metrics` unverändert `string[]`; geschrieben werden ab
   jetzt Katalog-IDs, die zehn historischen Kurzformen bleiben dauerhaft lesbar
   (keine Migration). Neue, rein additive Felder in der Antwort von
-  `GET /api/compare/metrics`: `hourlySelectable`, `hourlyNotSelectableReason`,
-  `hourlyDefault`, `hourlyMergeOnly`, `hourly_legacy_keys` — damit die
+  `GET /api/compare/metrics`: `hourlySelectable`, `hourlyNotSelectableReason`
+  (beide seit #3819 entfallen, ohne Leser), `hourlyDefault`, `hourlyMergeOnly`, `hourly_legacy_keys` — damit die
   Bedienfläche weder eine eigene Alias-Tabelle noch eigenes Wissen über
   Ausnahmen braucht. `POST /api/_validator/compare-email-preview` nimmt neu ein
   optionales `hourly_metrics` entgegen (vorher zeigte die Vorschau immer die
@@ -6111,7 +6113,7 @@ Ablage: `GZ_DATA_DIR/mcp/clients.json` (DCR-Clients) und `GZ_DATA_DIR/mcp/tokens
   `src/app/models.py`. Vereinheitlicht künftig Trip-Alert-Schwellwerte und Compare-Idealbereiche
   hinter einem gemeinsamen Editor (Slices 3–7, folgen), ohne den bestehenden Δ-Wächter
   (`AlertRule`/`metric_alert_levels`) zu verändern — rein additiv. Single-Source-Matchlogik
-  `corridorInside()` in Python (`src/services/corridor_match.py`) und TS
+  `corridorInside()` in Python (`src/services/corridor_match.py`, seit #3819 ohne Aufrufer entfernt) und TS
   (TS-Seite `shared/corridor-editor/corridorMatch.ts` nicht mehr vorhanden, Verzeichnis seit #2794 S3a Teil-PR 4a entfernt). Loader normalisiert malformed
   `range` defensiv (nie trip-unladbar). Siehe Section 24 und
   `docs/specs/_archive/modules/issue_1231_korridor_editor.md`.

@@ -5,6 +5,8 @@
 // des Ortsvergleichs die Begruendung „stuendlich nicht waehlbar" (Sonnenstunden)
 // auf Deutsch, weil der Lader `/api/compare/metrics` ohne `lang` abruft und die
 // Antwort einmal je Seiten-Load fuer ALLE Sprachen zwischenspeichert.
+// #3819: die Begruendung selbst ist (ohne Leser) entfallen; geprueft bleiben
+// Abruf mit `lang`, Zwischenspeicher je Sprache und Antwort genau dieser Sprache.
 //
 // Netzgrenze ist `globalThis.fetch` (kein Mock der eigenen Annahme): die Antwort
 // je Sprache ist die ECHTE Katalogausgabe des Python-Core
@@ -75,10 +77,11 @@ function katalogFetch(input: unknown): Promise<Response> {
 	);
 }
 
-function sonnenGrund(entries: Array<Record<string, unknown>>): unknown {
-	const e = entries.find((x) => x.metric_id === 'sunshine' && x.hourlyNotSelectableReason);
-	assert.ok(e, 'Katalog enthaelt keinen Sonnenstunden-Eintrag mit Begruendung');
-	return e.hourlyNotSelectableReason;
+/** #3819: die Sonnenstunden-Begruendung (``hourlyNotSelectableReason``) ist
+ * ohne Leser entfallen; Beleg der Sprache ist seither allein der Abruf
+ * (``lang``) und die Antwort genau dieser Sprache. */
+function wieLive(lang: Lang): unknown {
+	return toCompareSelectionEntries(LIVE[lang] as never);
 }
 
 function langDerAbrufe(): Array<string | null> {
@@ -88,12 +91,11 @@ function langDerAbrufe(): Array<string | null> {
 before(() => {
 	const stdout = execFileSync('uv', ['run', 'python3', '-c', PY_SCRIPT], { cwd: REPO_ROOT, encoding: 'utf-8' });
 	LIVE = JSON.parse(stdout.trim());
-	// Vorbedingung des Bugs: die echte Quelle liefert je Sprache einen anderen Text.
-	assert.notEqual(
-		sonnenGrund(LIVE.en.metrics),
-		sonnenGrund(LIVE.de.metrics),
-		'Vorbedingung: Python-Katalog liefert die Sonnenstunden-Begruendung je Sprache verschieden'
-	);
+	assert.ok(LIVE.de.metrics.length > 0 && LIVE.en.metrics.length > 0, 'Vorbedingung: Katalog nicht leer');
+	// #3819: die Begruendungsfelder des Stundenausschlusses sind entfallen.
+	for (const e of [...LIVE.de.metrics, ...LIVE.en.metrics]) {
+		assert.ok(!('hourlyNotSelectableReason' in e) && !('hourlySelectable' in e), String(e.metric_id));
+	}
 });
 
 beforeEach(() => {
@@ -109,16 +111,12 @@ afterEach(() => {
 });
 
 describe('#3021 Vergleichs-Katalog in Nutzersprache', () => {
-	test('AC-1: Sprache Englisch ⇒ Anfrage traegt lang=en, Sonnenstunden-Begruendung kommt englisch an', async () => {
+	test('AC-1: Sprache Englisch ⇒ Anfrage traegt lang=en, Antwort dieser Sprache kommt an', async () => {
 		const lader = await frischerLader();
 		locale.set('en');
 		const entries = (await lader.loadCompareSelectionEntries()) as unknown as Array<Record<string, unknown>>;
 		assert.deepEqual(langDerAbrufe(), ['en'], `Abruf ohne/mit falscher Sprache: ${abrufe.join(', ')}`);
-		assert.equal(
-			sonnenGrund(entries),
-			sonnenGrund(LIVE.en.metrics),
-			'Englischer Nutzer sieht die Begruendung nicht englisch'
-		);
+		assert.deepEqual(entries, wieLive('en'), 'Englischer Nutzer bekommt nicht die englische Antwort');
 	});
 
 	test('AC-2: Sprache Deutsch ⇒ Anfrage traegt lang=de, Eintraege wie bisher', async () => {
@@ -133,15 +131,11 @@ describe('#3021 Vergleichs-Katalog in Nutzersprache', () => {
 		const lader = await frischerLader();
 		locale.set('de');
 		const vorher = (await lader.loadCompareSelectionEntries()) as unknown as Array<Record<string, unknown>>;
-		assert.equal(sonnenGrund(vorher), sonnenGrund(LIVE.de.metrics));
+		assert.deepEqual(vorher, wieLive('de'));
 		locale.set('en');
 		const nachher = (await lader.loadCompareSelectionEntries()) as unknown as Array<Record<string, unknown>>;
 		assert.deepEqual(langDerAbrufe(), ['de', 'en'], `Abrufe nach Sprachwechsel: ${abrufe.join(', ')}`);
-		assert.equal(
-			sonnenGrund(nachher),
-			sonnenGrund(LIVE.en.metrics),
-			'Nach dem Wechsel auf Englisch bleibt die deutsche Begruendung stehen'
-		);
+		assert.deepEqual(nachher, wieLive('en'), 'Nach dem Wechsel auf Englisch bleibt die deutsche Antwort stehen');
 	});
 
 	test('AC-4: gleiche Sprache ⇒ alle Ableitungen teilen EINEN Abruf (mit lang)', async () => {
@@ -164,7 +158,7 @@ describe('#3021 Vergleichs-Katalog in Nutzersprache', () => {
 		fehlerFuer.add('en');
 		await assert.rejects(lader.loadCompareSelectionEntries(), 'Der fehlgeschlagene englische Abruf muss als Fehler ankommen');
 		const geheilt = (await lader.loadCompareSelectionEntries()) as unknown as Array<Record<string, unknown>>;
-		assert.equal(sonnenGrund(geheilt), sonnenGrund(LIVE.en.metrics), 'Wiederholen liefert den englischen Katalog nicht');
+		assert.deepEqual(geheilt, wieLive('en'), 'Wiederholen liefert den englischen Katalog nicht');
 		locale.set('de');
 		const deWieder = await lader.loadCompareSelectionEntries();
 		assert.deepEqual(deWieder, toCompareSelectionEntries(LIVE.de as never));
@@ -175,7 +169,7 @@ describe('#3021 Vergleichs-Katalog in Nutzersprache', () => {
 		);
 	});
 
-	test('AC-6: Kennungen sind in beiden Sprachen gleich, nur die Begruendung unterscheidet sich (kein Schein-Diff)', async () => {
+	test('AC-6: Kennungen sind in beiden Sprachen gleich (kein Schein-Diff)', async () => {
 		const lader = await frischerLader();
 		locale.set('en');
 		const en = (await lader.loadCompareSelectionEntries()) as unknown as Array<Record<string, unknown>>;
@@ -184,7 +178,6 @@ describe('#3021 Vergleichs-Katalog in Nutzersprache', () => {
 		const kennung = (xs: Array<Record<string, unknown>>) =>
 			xs.map((x) => ({ metric: x.metric, metric_id: x.metric_id, aggregation: x.aggregation, ordinalLabels: x.ordinalLabels }));
 		assert.deepEqual(kennung(en), kennung(de), 'Kennungen unterscheiden sich je Sprache — Schein-Diff im Hub');
-		assert.notEqual(sonnenGrund(en), sonnenGrund(de), 'Begruendung muss sich je Sprache unterscheiden');
 		assert.deepEqual(langDerAbrufe(), ['en', 'de']);
 	});
 });

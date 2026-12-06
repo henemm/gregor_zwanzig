@@ -55,7 +55,6 @@ class MetricDefinition:
     display_unit: str = ""  # Unit for legend if different from `unit` (e.g. "km" for visibility)
     # RISK-04: Configurable display/risk thresholds (catalog defaults)
     display_thresholds: dict[str, float] = field(default_factory=dict)
-    highlight_threshold: Optional[float] = None
     risk_thresholds: dict[str, float] = field(default_factory=dict)
     exposition_risk_thresholds: dict[str, float] = field(default_factory=dict)
     # Issue #435: Format-Modi pro Metrik. SPEC docs/specs/modules/issue_435_metric_format_modes.md
@@ -398,7 +397,6 @@ _METRICS: list[MetricDefinition] = [
         # ausschliesslich zu "gust" (Entkreuzung, AC-1).
         change_alert_metric="wind_change",
         display_thresholds={"yellow": 30.0, "orange": 50.0, "red": 70.0},
-        highlight_threshold=50.0,
         risk_thresholds={"medium": 50.0, "high": 70.0},
         exposition_risk_thresholds={"medium": 30, "high": 50},
         format_modes=("raw", "simplified"),
@@ -420,7 +418,6 @@ _METRICS: list[MetricDefinition] = [
         # 50/65/80 -- vormals wich der Punkt-/Klartext-Wert von der
         # Zellfarbe derselben Mail ab, die schon 30 km/h nutzte.
         display_thresholds={"yellow": 30.0, "orange": 45.0, "red": 60.0},
-        highlight_threshold=60.0,
         risk_thresholds={"medium": 50.0, "high": 70.0},
         exposition_risk_thresholds={"medium": 40, "high": 60},
         format_modes=("raw", "simplified"),
@@ -480,7 +477,6 @@ _METRICS: list[MetricDefinition] = [
         # für Katalog-Vollständigkeit (sms_code PR).
         default_change_threshold=20.0,
         display_thresholds={"yellow": 30.0, "orange": 60.0, "red": 80.0},
-        highlight_threshold=80.0,
         risk_thresholds={"medium": 80},
         # Issue #3156: Einfach (Wortstufe im Text, Ampelpunkt im HTML) laut
         # STELLEN_ZWEI_FORMEN; Standard bleibt die Zahl.
@@ -542,15 +538,11 @@ _METRICS: list[MetricDefinition] = [
         summary_fields={"max": "cape_max_jkg"},
         default_change_threshold=500.0,
         alert_metrics={"max": "cape"},  # #1435 E1a
-        # Workflow fix-briefing-grid-and-summary (PO-go 2026-07-22, CAPE-
-        # Bergkalibrierung): Berg-Gewitter triggern orographisch bei deutlich
-        # niedrigerem CAPE als die Flachland-Konvektionsskala (vormals
-        # yellow:1000/orange:2500/red:3500) — dauergrün trotz realer
-        # Gewitterwarnung. Neu kalibriert fuer Gebirgs-Kontext.
-        # default_change_threshold (Alarm-Schwelle) bewusst unveraendert
-        # (separate Metrik-Bedeutung).
-        display_thresholds={"yellow": 300.0, "orange": 800.0, "red": 1500.0},
-        highlight_threshold=1000.0,
+        # #3819: keine ``display_thresholds`` mehr -- die CAPE-Ampel
+        # (300/800/1500, Bergkalibrierung 2026-07-22) hatte keinen Leser
+        # (``AMPEL_METRIC_IDS`` fuehrt CAPE nicht; Bewertung allein ueber die
+        # Profil-Ampel, ADR-0106). default_change_threshold (Alarm-Schwelle)
+        # bleibt (separate Metrik-Bedeutung).
         # risk_thresholds bewusst NICHT gesetzt (Issue #1592 Scheibe C2,
         # AC-7): die Leiter 1000/2000 J/kg war unbelegt und wurde nur von
         # der gestrichenen CAPE-Regel der RiskEngine gelesen.
@@ -1356,8 +1348,11 @@ STUNDEN_MARKE: frozenset = frozenset({"wind", "gust", "precipitation", "rain_pro
 # Spec Teil A Nr. 5: Groessen, die ein Zeitfenster zusammenfassen (Nacht,
 # Tagestief/-hoch) -- ohne Stundenwert, daher keine eigene Spalte
 # in der Stundentabelle der Trip-Mail und gesperrt im Stundenverlauf.
-# Deckungsgleich mit ``email.helpers.NO_HOURLY_COLUMN_METRIC_IDS`` und (plus
-# Sonnenstunden) ``compare_hourly_metric_ids.HOURLY_EXCLUDED_METRIC_IDS``.
+# #3819: einzige Quelle der gesperrten Stellen; die Renderer-Mengen
+# (``email.helpers.NO_HOURLY_COLUMN_METRIC_IDS``,
+# ``channel_layout.VISIBILITY_GATE_IDS``) sind Alias hierauf,
+# ``compare_hourly_metric_ids.HOURLY_EXCLUDED_METRIC_IDS`` ist ueber
+# ``stellen_sperre(., "hourly", .)`` abgeleitet (plus Sonnenstunden).
 FENSTER_METRIC_IDS: frozenset = frozenset({
     "temperature_night", "wind_chill_night",
     "temperature_day_low", "temperature_day_high",
@@ -1403,6 +1398,11 @@ def _hat_sms_kuerzel(metric_id: str) -> bool:
     )
 
 
+#: Sperrgrund "keine eigene Spalte" (Fenstergroessen in der Stundentabelle der
+#: Trip-Mail); gelesen auch von ``services.placements`` (#3819, eine Quelle).
+GRUND_KEINE_EIGENE_SPALTE = "keine_eigene_spalte"
+
+
 def stellen_sperre(metric_id: object, stelle: object, surface: object) -> Optional[str]:
     """Grund-Schluessel, wenn ``metric_id`` an ``stelle`` keine eigene Ausgabe
     hat (Spec #3122 Nr. 5), sonst ``None``. Eine Bedingung (z. B. Nachttief
@@ -1412,7 +1412,7 @@ def stellen_sperre(metric_id: object, stelle: object, surface: object) -> Option
     if stelle == "hourly" and (metric_id in FENSTER_METRIC_IDS or metric_id == "sunshine"):
         return "kein_stundenwert"
     if stelle == "email" and surface == "trip" and metric_id in FENSTER_METRIC_IDS:
-        return "keine_eigene_spalte"
+        return GRUND_KEINE_EIGENE_SPALTE
     if stelle == "outlook" and not available_aggregations(metric_id):
         return "kein_tageswert"
     if stelle == "sms" and not _hat_sms_kuerzel(metric_id):

@@ -4,7 +4,7 @@
       "VALIDATOR_IMPORT": 3
     },
     ".claude/hooks/_soll_aus_konfiguration.py": {
-      "VALIDATOR_IMPORT": 27
+      "VALIDATOR_IMPORT": 25
     },
     ".claude/hooks/email_spec_validator.py": {
       "VALIDATOR_IMPORT": 4
@@ -103,7 +103,7 @@
       "ID_SAMMLUNG": 1
     },
     "src/output/renderers/channel_layout.py": {
-      "ID_SAMMLUNG": 2,
+      "ID_SAMMLUNG": 1,
       "ID_VERZWEIGUNG": 1
     },
     "src/output/renderers/compact_summary.py": {
@@ -111,7 +111,7 @@
       "VERARBEITUNG_AUSSEN": 12
     },
     "src/output/renderers/compare_hourly_metric_ids.py": {
-      "ID_SAMMLUNG": 4
+      "ID_SAMMLUNG": 2
     },
     "src/output/renderers/compare_outlook_metric_ids.py": {
       "VERARBEITUNG_AUSSEN": 3
@@ -125,7 +125,7 @@
       "VERARBEITUNG_AUSSEN": 8
     },
     "src/output/renderers/email/helpers.py": {
-      "ID_SAMMLUNG": 9,
+      "ID_SAMMLUNG": 8,
       "ID_VERZWEIGUNG": 27,
       "SCHWELLE": 2,
       "VERARBEITUNG_AUSSEN": 7
@@ -213,5 +213,5 @@
       "VERARBEITUNG_AUSSEN": 1
     }
   },
-  "hoechststand": 380
+  "hoechststand": 374
 }

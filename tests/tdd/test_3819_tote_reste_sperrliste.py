@@ -463,8 +463,8 @@ def test_6_ac7_toter_risikopfad_im_trip_renderer_entfernt():
 
 #: Heutige Schluessel (2026-12-06) ohne die drei toten.
 _TREND_SCHLUESSEL = frozenset({
-    "temp_str", "precip_str", "wind_str", "thunder_word", "thunder_plain",
-    "precip_token", "wind_token", "gust_token", "thunder_token",
+    "temp_str", "precip_str", "precip_plain", "wind_str", "thunder_word",
+    "thunder_plain", "precip_token", "wind_token", "gust_token", "thunder_token",
     "thunder_day_token", "thunder_night_token", "thunder_day_origin",
     "thunder_day_level", "thunder_day_carriers",
 })

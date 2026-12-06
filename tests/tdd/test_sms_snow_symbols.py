@@ -92,22 +92,6 @@ def _symbols_of(line) -> list[str]:
     return [t.symbol for t in line.tokens]
 
 
-def _thresholds_like_trip_report(configured: dict[str, float]) -> dict[str, float]:
-    """Ableitung der Schwellwert-Map GENAU wie `trip_report.py:263-267`.
-
-    Der Nutzer konfiguriert per `metric_id`; das Symbol entsteht erst hier ueber
-    `SMS_SYMBOL_BY_METRIC`. Zieht diese Konstante nicht mit dem Token-Builder
-    mit, greift der Filter LAUTLOS nicht mehr — deshalb wird die Map hier
-    ueber dieselbe Quelle gebaut statt Symbole direkt hinzuschreiben.
-    """
-    from output.renderers.sms_trip import SMS_SYMBOL_BY_METRIC
-    return {
-        SMS_SYMBOL_BY_METRIC[mid]: thr
-        for mid, thr in configured.items()
-        if mid in SMS_SYMBOL_BY_METRIC
-    }
-
-
 def _disabled_specs_like_trip_report(active_metric_ids: set[str]) -> list[MetricSpec]:
     """Abwahl-Ableitung GENAU wie `trip_report.py:270-276` (Bug #944)."""
     from output.renderers.sms_trip import SMS_SYMBOL_BY_METRIC
@@ -116,10 +100,6 @@ def _disabled_specs_like_trip_report(active_metric_ids: set[str]) -> list[Metric
         for mid, sym in SMS_SYMBOL_BY_METRIC.items()
         if mid not in active_metric_ids
     ]
-
-
-def _spec_list(thresholds: dict[str, float]) -> list[MetricSpec]:
-    return [MetricSpec(symbol=sym, threshold=thr) for sym, thr in thresholds.items()]
 
 
 # ---------------------------------------------------------------------------
@@ -153,89 +133,27 @@ def test_ac1_legacy_snow_symbols_are_gone(report_type: str):
 
 
 # ---------------------------------------------------------------------------
-# AC-2 — Schwellwert-Filter Schneehoehe (#624) wirkt weiter
+# AC-2/AC-3 — Schwellwert-Filter Schneehoehe (#624) und Schneefallgrenze (#873)
+# #3819: die Spec-Schwelle (``MetricSpec.threshold``) ist entfernt -- kein
+# Aufrufer setzte sie mehr (die gespeicherte ``sms_threshold`` wirkt seit
+# #2792 S1c-4b nicht, E1). Die Token stehen daher wertunabhaengig in der Zeile;
+# Abwahl (AC-4) bleibt der einzige Filter.
 # ---------------------------------------------------------------------------
 
-def test_ac2_snow_depth_below_threshold_stays_suppressed():
-    """AC-2: Schneehoehe unter dem konfigurierten Schwellwert -> kein Token."""
-    thresholds = _thresholds_like_trip_report({"snow_depth": 50.0})
-    line = _line(_winter_day(snow_depth_cm=20.0), _spec_list(thresholds))
-
-    # Nicht-Leerlauf-Nachweis: OHNE Schwellwert erscheint der Token bei
-    # denselben Daten. Sonst waere die Abwesenheit unten auch dann "gruen",
-    # wenn das Symbol schlicht gar nicht existiert.
-    unfiltered = _symbols_of(_line(_winter_day(snow_depth_cm=20.0)))
-    assert "SD" in unfiltered, (
-        "AC-2 Vorbedingung: ohne Schwellwert MUSS der SD-Token erscheinen — "
-        f"sonst misst dieser Test nichts. Symbole: {unfiltered!r}"
-    )
-
-    assert "SD" not in _symbols_of(line), (
-        "AC-2: Schneehoehe 20 cm liegt unter der Schwelle 50 cm — der "
-        f"SD-Token darf nicht erscheinen. Symbole: {_symbols_of(line)!r}"
-    )
+@pytest.mark.parametrize("snow_depth_cm", [20.0, 180.0])
+def test_ac2_snow_depth_token_ohne_schwellenfilter(snow_depth_cm: float):
+    """AC-2 (#3819): Schneehoehe unter wie ueber der frueheren Schwelle ->
+    der SD-Token steht mit dem Wert in der Zeile."""
+    line = _line(_winter_day(snow_depth_cm=snow_depth_cm), [MetricSpec(symbol="SD")])
+    assert f"SD{int(snow_depth_cm)}" in line.render(400), line.render(400)
 
 
-def test_ac2_snow_depth_above_threshold_shows_token():
-    """AC-2 Gegenprobe: Wert oberhalb der Schwelle -> Token erscheint."""
-    thresholds = _thresholds_like_trip_report({"snow_depth": 50.0})
-    line = _line(_winter_day(snow_depth_cm=180.0), _spec_list(thresholds))
-
-    assert "SD" in _symbols_of(line), (
-        "AC-2 Gegenprobe: Schneehoehe 180 cm liegt ueber der Schwelle 50 cm — "
-        f"der SD-Token MUSS erscheinen. Symbole: {_symbols_of(line)!r}"
-    )
-    assert "SD180" in line.render(400)
-
-
-# ---------------------------------------------------------------------------
-# AC-3 — INVERSE Schwellwertlogik der Schneefallgrenze (#873) wirkt weiter
-# ---------------------------------------------------------------------------
-
-def test_ac3_snowfall_limit_above_threshold_stays_suppressed():
-    """AC-3: hohe Schneefallgrenze = irrelevant -> unterdrueckt (invers)."""
-    thresholds = _thresholds_like_trip_report({"snowfall_limit": 2000.0})
-    line = _line(_winter_day(snowfall_limit_m=3000.0), _spec_list(thresholds))
-
-    # Nicht-Leerlauf-Nachweis (s. AC-2).
-    unfiltered = _symbols_of(_line(_winter_day(snowfall_limit_m=3000.0)))
-    assert "SL" in unfiltered, (
-        "AC-3 Vorbedingung: ohne Schwellwert MUSS der SL-Token erscheinen — "
-        f"sonst misst dieser Test nichts. Symbole: {unfiltered!r}"
-    )
-
-    assert "SL" not in _symbols_of(line), (
-        "AC-3: Schneefallgrenze 3000 m liegt UEBER der Schwelle 2000 m — bei "
-        "inverser Logik darf der SL-Token nicht erscheinen. Symbole: "
-        f"{_symbols_of(line)!r}"
-    )
-
-
-def test_ac3_snowfall_limit_below_threshold_shows_token():
-    """AC-3 Gegenprobe: tiefe Schneefallgrenze -> Token erscheint."""
-    thresholds = _thresholds_like_trip_report({"snowfall_limit": 2000.0})
-    line = _line(_winter_day(snowfall_limit_m=1500.0), _spec_list(thresholds))
-
-    assert "SL" in _symbols_of(line), (
-        "AC-3 Gegenprobe: Schneefallgrenze 1500 m liegt UNTER der Schwelle "
-        f"2000 m — der SL-Token MUSS erscheinen. Symbole: {_symbols_of(line)!r}"
-    )
-    assert "SL1500" in line.render(400)
-
-
-def test_ac3_snowfall_limit_logic_is_not_the_normal_direction():
-    """AC-3: die Umstellung darf die inverse Logik nicht in die normale
-    Richtung kippen — derselbe Schwellwert, beide Werte, gegensaetzlich."""
-    thresholds = _thresholds_like_trip_report({"snowfall_limit": 2000.0})
-    high = _symbols_of(_line(_winter_day(snowfall_limit_m=3000.0),
-                             _spec_list(thresholds)))
-    low = _symbols_of(_line(_winter_day(snowfall_limit_m=1500.0),
-                            _spec_list(thresholds)))
-
-    assert ("SL" in low) and ("SL" not in high), (
-        "AC-3: erwartet wird 'tief zeigt, hoch unterdrueckt' (invers). "
-        f"tief={low!r} hoch={high!r}"
-    )
+@pytest.mark.parametrize("snowfall_limit_m", [1500.0, 3000.0])
+def test_ac3_snowfall_limit_token_ohne_schwellenfilter(snowfall_limit_m: float):
+    """AC-3 (#3819): tiefe wie hohe Schneefallgrenze -> der SL-Token steht
+    mit dem Wert in der Zeile (kein inverser Filter mehr)."""
+    line = _line(_winter_day(snowfall_limit_m=snowfall_limit_m), [MetricSpec(symbol="SL")])
+    assert f"SL{int(snowfall_limit_m)}" in line.render(400), line.render(400)
 
 
 # ---------------------------------------------------------------------------
@@ -828,11 +746,12 @@ def test_ac10_stored_settings_use_metric_id_not_symbol():
             f"geladenen Einstellungen: {stored!r}"
         )
 
-    # Und die geladene Einstellung greift nach der Umstellung weiterhin.
-    thresholds = _thresholds_like_trip_report(
-        {mid: thr for mid, thr in stored.items() if thr is not None}
-    )
-    assert thresholds == {"SD": 50.0, "SL": 2000.0}, (
+    # Aus den gespeicherten metric_ids entstehen die NEUEN Symbole. Die
+    # gespeicherte Schwelle bleibt erhalten, wirkt aber nicht (E1, #3819;
+    # Entfernen des Feldes ist #3829).
+    from output.renderers.sms_trip import SMS_SYMBOL_BY_METRIC
+    symbole = {SMS_SYMBOL_BY_METRIC[mid] for mid in stored if mid in SMS_SYMBOL_BY_METRIC}
+    assert symbole == {"SD", "SL"}, (
         "AC-10: aus den gespeicherten metric_ids muessen die NEUEN Symbole "
-        f"entstehen: {thresholds!r}"
+        f"entstehen: {symbole!r}"
     )

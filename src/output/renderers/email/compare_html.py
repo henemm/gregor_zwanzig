@@ -408,7 +408,8 @@ CV2_ZEILEN = [
 # Issue #1406 Scheibe B: die Spaltenliste wird nicht mehr getippt, sondern aus
 # dem zentralen Register ABGELEITET (`hourly_selectable_metric_ids()`) --
 # abzueglich des Merge-Signals Windrichtung (keine eigene Spalte) und der
-# ausdruecklich ausgenommenen Groessen (AC-11, `HOURLY_EXCLUDED_METRIC_IDS`).
+# ausdruecklich ausgenommenen Groessen (AC-11, `HOURLY_EXCLUDED_METRIC_IDS`,
+# seit #3819 aus dem Katalog abgeleitet: ``stellen_sperre(., "hourly", .)``).
 # Damit gibt es keine zehnte Handkopie des Vokabulars mehr.
 #
 # Formatierung: Standard ist der geteilte, katalog-getriebene

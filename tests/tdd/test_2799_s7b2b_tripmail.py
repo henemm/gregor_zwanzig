@@ -238,7 +238,7 @@ def test_ac5_ton_gleich_pille_ampelton(monkeypatch):
     _aktiviert(monkeypatch)
     ampel = ampel_mit_bezug(resolve_ampel({"ampel": {"template": "alpen-trekking"}}), 2400)
     dps = _segment(snowfall_limit_m=2280).timeseries.data
-    pille = _pill_for_metric("snowfall_limit", {}, dps, tz=TZ, lang="de", ampel=ampel)
+    pille = _pill_for_metric("snowfall_limit", dps, tz=TZ, lang="de", ampel=ampel)
     assert pille is not None, "Schneefallgrenze-Pille fehlt"
     assert pille[1] == _pille_ampelton("snowfall_limit", [2280.0], ampel=ampel) == "ampel_orange"
 
@@ -259,7 +259,7 @@ def test_ac6_inaktiv_keine_schneefallgrenze_pille(monkeypatch):
 
     ampel = ampel_mit_bezug(resolve_ampel({"ampel": {"template": "alpen-trekking"}}), 2400)
     dps = _segment(snowfall_limit_m=2280).timeseries.data
-    assert _pill_for_metric("snowfall_limit", {}, dps, tz=TZ, lang="de", ampel=ampel) is None
+    assert _pill_for_metric("snowfall_limit", dps, tz=TZ, lang="de", ampel=ampel) is None
     aus = _mail(monkeypatch, stats=_stats(2400), snowfall_limit_m=2280)
     _keine_pille(aus["html"], "Schneefallgrenze")
 

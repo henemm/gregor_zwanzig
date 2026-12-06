@@ -56,15 +56,15 @@ def test_allgemein_gleicht_dem_bisherigen_katalog_ausser_cape():
 
     Verglichen wird gegen den ECHTEN Katalog (alle Groessen inkl. nicht
     waehlbarer), nicht gegen eine Kopie der Zahlen. Nie lockern.
+    #3819: CAPE traegt im Katalog keine ``display_thresholds`` mehr (ohne
+    Leser) -- 9 statt 10 Groessen; die CAPE-Farbe entfaellt weiter (P1).
     """
     katalog = {m.id: m.display_thresholds for m in metric_catalog._METRICS
                if m.display_thresholds}
-    assert len(katalog) == 10 and "cape" in katalog
+    assert len(katalog) == 9 and "cape" not in katalog
     aufgeloest = ampel_for({})
+    assert aufgeloest.get("cape", {}) == {}, "CAPE-Farbe entfaellt (P1)"
     for mid, erwartet in katalog.items():
-        if mid == "cape":
-            assert aufgeloest.get("cape", {}) == {}, "CAPE-Farbe entfaellt (P1)"
-            continue
         assert aufgeloest[mid] == erwartet, mid
 
 

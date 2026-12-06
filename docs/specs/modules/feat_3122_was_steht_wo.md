@@ -4,7 +4,7 @@ type: feature
 created: 2026-11-17
 updated: 2026-11-21
 status: approved
-superseded_by: [ADR-0125 (Nr. 16, AC-35 bis AC-37)]
+superseded_by: [ADR-0125 (Nr. 16, AC-35 bis AC-37), feat_3260_s6c_tote_reste_sperrliste (Nr. 5: gesperrte Stellen allein aus dem Katalog, Handlisten abgeleitet bzw. Alias)]
 supersedes: [feat_3097_orte_stundenverlauf_darstellung (Form je Stelle, Teil A Nr. 4), fix_2049_ausblick_darstellungsform (Form je Stelle, Teil A Nr. 4), feat_3039_vergleich_kanal_layouts (channel_layouts → placements)]
 version: "1.0"
 tags: [issue-3122, adr-0124, epic-2791, epic-2795, was-steht-wo, resolver, speicherformat, orte, ausblick]
@@ -122,7 +122,7 @@ Abhängigkeiten: B1 → B2 → B3 → B6 → B7. B4 und B5 laufen nach B1 parall
 
 Die SMS und die Premium-SMS haben keine Wahl. Wo eine Größe dort bisher zwei Formen hatte (Bewölkung), gilt fest die Form, die heute ohne Einstellung erscheint. Der Bau zieht die Renderer nach, wo sie hinter der Tabelle zurückbleiben: Wortstufe für Wind, Böen, Niederschlag und Regenwahrscheinlichkeit in der Nur-Text-Mail und im Trip-Telegram, Regenwahrscheinlichkeit in Orte-Übersicht und Orte-Telegram. Im Orte-Telegram trägt „Einfach“ bei Wind, Böen, Niederschlag und Regenwahrscheinlichkeit wie heute die Stunden-Marke `@h`; den Fall „Zahl mit Marke“ gibt es nicht mehr.
 
-**5. Gesperrte Stellen.** Der Katalog führt je Metrik auch, an welchen Stellen sie eine eigene Ausgabe hat (heute verteilt auf `NO_HOURLY_COLUMN_METRIC_IDS`, `HOURLY_EXCLUDED_METRIC_IDS`, `VISIBILITY_GATE_IDS`, die anzeigbaren Auswertungen des Ausblicks und die SMS-Kürzel-Tabellen). Wo sie keine hat, zeigt die Tabelle einen Strich mit Grund statt eines Hakens. Gründe: „kein Stundenwert“ (z. B. Sonnenstunden im Stundenverlauf), „keine eigene Spalte“ (z. B. Tiefsttemperatur Nacht in der Stundentabelle der Trip-Mail), „kein Tageswert“ (Ausblick), „kein Kürzel“ (SMS). Wo die Ausgabe von einer Bedingung abhängt (Tiefsttemperatur Nacht in Telegram: nur abends), bleibt der Haken.
+**5. Gesperrte Stellen.** Der Katalog führt je Metrik auch, an welchen Stellen sie eine eigene Ausgabe hat (Stand der Spec: verteilt auf `NO_HOURLY_COLUMN_METRIC_IDS`, `HOURLY_EXCLUDED_METRIC_IDS`, `VISIBILITY_GATE_IDS`, die anzeigbaren Auswertungen des Ausblicks und die SMS-Kürzel-Tabellen; seit #3819 sind die drei Mengen aus dem Katalog abgeleitet bzw. Alias auf `FENSTER_METRIC_IDS`, s. `feat_3260_s6c_tote_reste_sperrliste`). Wo sie keine hat, zeigt die Tabelle einen Strich mit Grund statt eines Hakens. Gründe: „kein Stundenwert“ (z. B. Sonnenstunden im Stundenverlauf), „keine eigene Spalte“ (z. B. Tiefsttemperatur Nacht in der Stundentabelle der Trip-Mail), „kein Tageswert“ (Ausblick), „kein Kürzel“ (SMS). Wo die Ausgabe von einer Bedingung abhängt (Tiefsttemperatur Nacht in Telegram: nur abends), bleibt der Haken.
 
 **6. 3-Tages-Ausblick: eine steuernde Stelle.** Der Ausblick steht im Briefing eines Typs genau dann, wenn der Typ in `outlook_reports` steht und mindestens eine Metrik dort gilt. Das gilt in jeder Ausgabe gleich: HTML-Mail, Nur-Text-Mail, Kompakt-Mail und Telegram, für Trip und Orte. `show_outlook`, `multi_day_trend_reports` (beide Fundorte), `outlook_enabled` und „leere Liste = aus“ entfallen als Steuerung. Die Kompakt-Mail ignoriert weiterhin die übrigen Block-Schalter (#722), den Ausblick steuert auch dort nur diese Stelle. Die Großwetterlage hängt allein an `show_stability`. Vorbelegung, wenn `outlook_reports` fehlt: `["evening"]`; ist beim Abo nur das Morgen-Briefing eingeschaltet, `["morning"]` (PO 2026-11-17).
 

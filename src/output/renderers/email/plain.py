@@ -261,7 +261,7 @@ def render_plain_mit_ampel(
         # wirkt nicht mehr. Issue #1728 Scheibe 1 (DEC-5): unbedingt die
         # Spanne, kein Lesen von ``mc.aggregations``.
         _plain_pills = build_metrics_summary_pills(
-            segments, _pill_metric_ids, {}, tz=tz,
+            segments, _pill_metric_ids, tz=tz,
             night_weather=night_weather, has_gap=has_gap,
             day_window_start_hour=day_window_start_hour,
             day_window_end_hour=day_window_end_hour, lang=lang, ampel=ampel,

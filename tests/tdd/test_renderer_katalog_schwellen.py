@@ -184,8 +184,8 @@ def test_ac5_temperature_and_wind_chill_pill_32c_is_orange():
     `_PILL_NEUTRAL_TONE` (Kachel heute in jedem Fall neutral)."""
     dp = _dp(t2m_c=32.0, wind_chill_c=32.0)
 
-    pill_temp = _pill_for_metric("temperature", {}, [dp], tz=TZ, ampel=resolve_ampel(None))
-    pill_wc = _pill_for_metric("wind_chill", {}, [dp], tz=TZ, ampel=resolve_ampel(None))
+    pill_temp = _pill_for_metric("temperature", [dp], tz=TZ, ampel=resolve_ampel(None))
+    pill_wc = _pill_for_metric("wind_chill", [dp], tz=TZ, ampel=resolve_ampel(None))
 
     assert pill_temp is not None
     assert pill_wc is not None
@@ -301,15 +301,15 @@ def test_ac8_dewpoint_and_sunshine_pill_folgen_der_ampel():
     assert severity_for("dewpoint", 12.0, ampel=resolve_ampel(None)) == "green"
     assert severity_for("sunshine", 3.0, ampel=resolve_ampel(None)) == "green"
 
-    pill_dew = _pill_for_metric("dewpoint", {}, [_dp(dewpoint_c=12.0)], tz=TZ,
+    pill_dew = _pill_for_metric("dewpoint", [_dp(dewpoint_c=12.0)], tz=TZ,
                                 ampel=resolve_ampel(None))
     assert pill_dew is not None and pill_dew[1] == "ampel_green", pill_dew
-    pill_dew = _pill_for_metric("dewpoint", {}, [_dp(dewpoint_c=19.0)], tz=TZ,
+    pill_dew = _pill_for_metric("dewpoint", [_dp(dewpoint_c=19.0)], tz=TZ,
                                 ampel=resolve_ampel(None))
     assert pill_dew is not None and pill_dew[1] == "ampel_orange", pill_dew
 
     dp_sun = _dp(dni_wm2=800.0, cloud_total_pct=10)
-    pill_sun = _pill_for_metric("sunshine", {}, [dp_sun], tz=TZ, ampel=resolve_ampel(None))
+    pill_sun = _pill_for_metric("sunshine", [dp_sun], tz=TZ, ampel=resolve_ampel(None))
     assert pill_sun is not None, "Erwartungs-Grundlage: DNI-Wert erzeugt eine Sonnenschein-Kachel"
     assert pill_sun[1] == "ampel_yellow", pill_sun  # Tageswert 1.0 h < 3 h
 
@@ -320,7 +320,7 @@ def test_sunshine_pill_zeigt_stunden_nicht_minuten():
     Text Stunden mit einer Nachkommastelle ('X.Xh'), NICHT Minuten ('X min')
     — der Katalog definiert unit='h' mit decimals=1 fuer 'sunshine'."""
     dp_sun = _dp(dni_wm2=800.0, cloud_total_pct=10)
-    pill_sun = _pill_for_metric("sunshine", {}, [dp_sun], tz=TZ, ampel=resolve_ampel(None))
+    pill_sun = _pill_for_metric("sunshine", [dp_sun], tz=TZ, ampel=resolve_ampel(None))
     assert pill_sun is not None, "Erwartungs-Grundlage: DNI-Wert erzeugt eine Sonnenschein-Kachel"
     text = pill_sun[0]
     assert "min" not in text, f"Zeigt noch Minuten: {text!r}"

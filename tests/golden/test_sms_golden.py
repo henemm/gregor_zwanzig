@@ -44,12 +44,12 @@ def _default_specs():
     return [
         MetricSpec(symbol="N", enabled=True),
         MetricSpec(symbol="D", enabled=True),
-        MetricSpec(symbol="R", enabled=True, threshold=0.2),
-        MetricSpec(symbol="PR", enabled=True, threshold=20.0),
-        MetricSpec(symbol="W", enabled=True, threshold=10.0),
-        MetricSpec(symbol="G", enabled=True, threshold=20.0),
-        MetricSpec(symbol="TH:", enabled=True, threshold=1.0),
-        MetricSpec(symbol="TH+:", enabled=True, threshold=1.0),
+        MetricSpec(symbol="R", enabled=True),
+        MetricSpec(symbol="PR", enabled=True),
+        MetricSpec(symbol="W", enabled=True),
+        MetricSpec(symbol="G", enabled=True),
+        MetricSpec(symbol="TH:", enabled=True),
+        MetricSpec(symbol="TH+:", enabled=True),
         # #1435 E3b: Register-Kuerzel (SD/NS24+/SL) statt der frueheren
         # Trip-Eigennamen SN/SN24+/SFL.
         MetricSpec(symbol="SD", enabled=True),

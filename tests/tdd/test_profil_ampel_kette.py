@@ -424,8 +424,8 @@ def test_kachel_toenung_folgt_der_ampel(metric_id, felder, ampel, erwartet, allg
     Wind/Böen, Regen, Regenwahrscheinlichkeit, Sicht."""
     from output.renderers.email.helpers import _pill_for_metric
     dps = [_dp(10, **felder), _dp(11, **felder)]
-    assert _pill_for_metric(metric_id, {}, dps, tz=TZ, ampel=ampel)[1] == erwartet
-    assert _pill_for_metric(metric_id, {}, dps, tz=TZ, ampel=ALLG)[1] == allgemein
+    assert _pill_for_metric(metric_id, dps, tz=TZ, ampel=ampel)[1] == erwartet
+    assert _pill_for_metric(metric_id, dps, tz=TZ, ampel=ALLG)[1] == allgemein
 
 
 def _briefing_segment():
@@ -457,7 +457,7 @@ def test_kachelreihe_reicht_die_ampel_an_jede_kachel(ampel, erwartet):
     und Böen 52 aus echten Segmentdaten."""
     from output.renderers.email.helpers import build_metrics_summary_pills
     pills = build_metrics_summary_pills(
-        [_briefing_segment()], ["temperature", "gust"], {}, tz=TZ, ampel=ampel)
+        [_briefing_segment()], ["temperature", "gust"], tz=TZ, ampel=ampel)
     assert [tone for _t, tone in pills] == erwartet
 
 

@@ -160,19 +160,17 @@ def test_ac5_wolken_erst_und_spitzenwert_als_zahl():
     ``Zahl@h(Zahl@h)``: 75 % um 4 Uhr, Spitze 95 % um 9 Uhr -> ``CT75@4(95@9)``
     in Roh UND Einfach (``symbol``). Zwei gelbe Werte 60/70 ergeben
     ``CT60@4(70@9)`` -- die Klammer folgt den Zahlen, nicht mehr einer Stufe."""
-    # Issue #2792 S1c-4b (E1): die eingestellte Schwelle (`threshold=`) wirkt
-    # nicht mehr. #2799 S7a2: Bewoelkung folgt der Ampel -- erste gelbe Stunde
+    # Issue #2792 S1c-4b (E1): eine eingestellte Schwelle wirkt nicht mehr
+    # (``MetricSpec.threshold`` seit #3819 entfernt). #2799 S7a2: Bewoelkung folgt der Ampel -- erste gelbe Stunde
     # und schlimmster Wert. #3816: immer als Zahl.
     serie = (_hv(4, 75), _hv(9, 95))
-    roh = zeile({"cloud_total_hourly": serie}, [spec("CT", "raw", "cloud_total", threshold=50.0)])
-    einfach = zeile({"cloud_total_hourly": serie}, [spec("CT", "symbol", "cloud_total", threshold=50.0)])
+    roh = zeile({"cloud_total_hourly": serie}, [spec("CT", "raw", "cloud_total")])
+    einfach = zeile({"cloud_total_hourly": serie}, [spec("CT", "symbol", "cloud_total")])
     assert "CT75@4(95@9)" in tokens_von(roh), roh
     assert tokens_von(einfach) == tokens_von(roh), (roh, einfach)
     gleich = (_hv(4, 60), _hv(9, 70))
-    for thr in (50.0, 65.0):
-        einfach2 = zeile({"cloud_total_hourly": gleich},
-                         [spec("CT", "symbol", "cloud_total", threshold=thr)])
-        assert "CT60@4(70@9)" in tokens_von(einfach2), (thr, einfach2)
+    einfach2 = zeile({"cloud_total_hourly": gleich}, [spec("CT", "symbol", "cloud_total")])
+    assert "CT60@4(70@9)" in tokens_von(einfach2), einfach2
 
 
 def test_ac5_orakel_liest_zahl_als_raw_und_kennt_keine_stufe():

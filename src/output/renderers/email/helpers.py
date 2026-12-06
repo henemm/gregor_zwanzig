@@ -25,7 +25,7 @@ from zoneinfo import ZoneInfo
 
 from app.day_window import hour_in_window
 from app.metric_catalog import (
-    AMPEL_METRIC_IDS, get_col_defs, get_metric, get_metric_by_col_key,
+    AMPEL_METRIC_IDS, FENSTER_METRIC_IDS, get_col_defs, get_metric, get_metric_by_col_key,
 )
 from app.models import (
     ForecastDataPoint, NormalizedTimeseries, ThunderLevel,
@@ -95,11 +95,8 @@ def should_merge_wind_dir(dc: UnifiedWeatherDisplayConfig) -> bool:
 # Issue #1728 Scheibe 1: die vier Tagesrichtungen sind ebenfalls reine
 # Sichtbarkeits-Gates ohne eigenen Stundenwert -- ohne diese Ausnahme
 # entstuende eine Spalte, die mit der Elterngroesse kollidiert.
-NO_HOURLY_COLUMN_METRIC_IDS: frozenset[str] = frozenset({
-    "temperature_night", "wind_chill_night",
-    "temperature_day_low", "temperature_day_high",
-    "wind_chill_day_low", "wind_chill_day_high",
-})
+# #3819 (ADR-0127): Alias auf die Katalog-Quelle, keine Handliste mehr.
+NO_HOURLY_COLUMN_METRIC_IDS: frozenset[str] = FENSTER_METRIC_IDS
 
 
 def dp_to_row(dp: ForecastDataPoint, dc: UnifiedWeatherDisplayConfig,
@@ -1005,10 +1002,7 @@ def format_trend_tokens(stage: dict, *, lang: Lang = "de", ampel: dict) -> dict:
         dict with keys:
             temp_str        — '8–16°C' / '16°C' / '–'
             precip_str      — '3mm' / '–'
-            precip_highlight — bool (precip_mm > 1)
             wind_str        — 'W20' / '20'
-            wind_highlight  — bool (wind_kmh > 30)
-            wind_risk       — bool (wind_kmh >= 50)
             thunder_word    — 'kein' / 'leicht' / 'mittel' / 'hoch'
             thunder_plain   — '⚡–' / '⚡leicht' / '⚡mittel' / '⚡hoch'
                               (#2176: die LOW-Form wird von den Ausblick-
@@ -1046,14 +1040,11 @@ def format_trend_tokens(stage: dict, *, lang: Lang = "de", ampel: dict) -> dict:
         precip_str = "–"
     # #3594: Rohwert ohne Einheit (Telegram-Ausblick schreibt ``R{wert}``).
     precip_plain = f"{pm:g}" if pm > 0 else NO_VALUE
-    precip_highlight = bool(pm > 1)
 
     # Wind
     wk = stage.get("wind_kmh", 0) or 0
     wd = stage.get("wind_dir", "") or ""
     wind_str = f"{wd}{wk}" if wd else f"{wk}"
-    wind_highlight = bool(wk > 30)
-    wind_risk = bool(wk >= 50)
 
     # Thunder
     thunder = (stage.get("thunder", "NONE") or "NONE").upper()
@@ -1161,10 +1152,7 @@ def format_trend_tokens(stage: dict, *, lang: Lang = "de", ampel: dict) -> dict:
         "temp_str": temp_str,
         "precip_str": precip_str,
         "precip_plain": precip_plain,
-        "precip_highlight": precip_highlight,
         "wind_str": wind_str,
-        "wind_highlight": wind_highlight,
-        "wind_risk": wind_risk,
         "thunder_word": t_data["word"],
         "thunder_plain": t_data["plain"],
         # Issue #640: @-time tokens (single source of truth)
@@ -1819,7 +1807,6 @@ _NACHTFENSTER_PILLEN = {"temperature_night": _pille_nacht}
 
 def _pill_for_metric(
     metric_id: str,
-    sms_mention_thresholds: dict,
     all_dps: list,
     *,
     tz: "ZoneInfo",
@@ -1834,10 +1821,9 @@ def _pill_for_metric(
     Ereignis vs. ruhige Klartext-Form; die FARBE kommt aus derselben Ampel.
     Klasse 2 (Bereich): „min–max Einheit", neutral.
 
-    ``sms_mention_thresholds`` ist seit S1c-4b ohne Wirkung (E1); der
-    Positionsparameter bleibt fuer bestehende Aufrufer.
+    Die fruehere Erwaehnungsschwelle (``sms_threshold``) wirkt seit S1c-4b
+    nicht mehr (E1); der Parameter ist seit #3819 entfernt.
     """
-    del sms_mention_thresholds  # E1: gespeicherte sms_threshold wirkt nicht mehr
     # Issue #1214 Scheibe 6: kanonische Ordnungsquelle statt lokalem Dict.
     from app.ampel import AMPEL_RELATIV, faerbt_an, schwellen_aus_ampel
     from output.metric_format import messwerte, thunder_ordinal
@@ -2185,7 +2171,6 @@ def _pill_for_metric(
 def build_metrics_summary_pills(
     segments: list,
     metric_ids: list[str],
-    sms_mention_thresholds: dict,
     *,
     tz: "ZoneInfo",
     night_weather: Optional[NormalizedTimeseries] = None,
@@ -2215,8 +2200,8 @@ def build_metrics_summary_pills(
         Config-Eintraege und trug keine Absicht; Katalogordnung war die
         stabilere Wahl. Seit die Eingabe eine Nutzerabsicht traegt, verwirft
         die Katalogordnung sie.
-    sms_mention_thresholds: ohne Wirkung seit Issue #2792 S1c-4b (E1) --
-        erwaehnt wird nach dem Praedikat „gelb oder schlechter" der Ampel.
+    Erwaehnt wird nach dem Praedikat „gelb oder schlechter" der Ampel (Issue
+        #2792 S1c-4b, E1); die Erwaehnungsschwelle ist seit #3819 entfernt.
     tz: local timezone for hour formatting.
     night_weather: Issue #1317 / Epic #1319 — Rohdaten Ankunft→06:00 am Ziel;
         None = fail-soft, reine Segment-Fensterung (AC-9). Seit #3091 decken
@@ -2268,7 +2253,7 @@ def build_metrics_summary_pills(
             pill = nachtfenster(segments, night_weather, tz=tz, lang=lang,
                                 ampel=ampel, report_type=report_type)
         else:
-            pill = _pill_for_metric(mid, sms_mention_thresholds, window_dps, tz=tz,
+            pill = _pill_for_metric(mid, window_dps, tz=tz,
                                     has_gap=has_gap, lang=lang, ampel=ampel)
         if pill is not None:
             pills.append(pill)

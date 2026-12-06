@@ -4,6 +4,7 @@ type: bugfix
 created: 2026-12-03
 updated: 2026-12-03
 status: draft
+superseded_by: [feat_3260_s6c_tote_reste_sperrliste (HOURLY_EXCLUDED_METRIC_IDS aus dem Katalog abgeleitet statt handgepflegt)]
 workflow: fix-3642-gehzeit-label
 version: "1.0"
 tags: [metric-catalog, i18n, trip-exklusiv]
