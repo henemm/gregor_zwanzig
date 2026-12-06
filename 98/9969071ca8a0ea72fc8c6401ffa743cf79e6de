@@ -1,0 +1,52 @@
+{
+  "verified_commit": "989969071ca8a0ea72fc8c6401ffa743cf79e6de",
+  "findings": [
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "Trip-Mail und Orte-Mail DE+EN real zugestellt (staging_mail_pruefen --typ beide, Marker GZM 062000/062001), Validatoren Exit 0; SMS, Premium-SMS, Telegram Trip+Orte (3 und 8 Orte) DE+EN via staging_kanal_pruefen, kanal_validator Exit 0 (Telegram Orte EN erst nach Abklingen der Chat-Mengenbremse, Wiederholung PASS)",
+      "workflow": "chore-3819-tote-reste-sperrliste"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "email_spec_validator (Orte-Mail) und briefing_mail_validator (Trip) mit neuem Soll aus eigenen Handmengen gegen echte Staging-Mails DE+EN gruen",
+      "workflow": "chore-3819-tote-reste-sperrliste"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "/api/compare/metrics",
+      "evidence": "Frontend ohne hourlySelectable: CI frontend-test, svelte-check, e2e gruen auf PR #3831; Orte-Vergleich-Anlage per API auf Staging fehlerfrei",
+      "workflow": "chore-3819-tote-reste-sperrliste"
+    },
+    {
+      "ac": "Telegram-Scope",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "staging_telegram_live.py: passed=10 skipped=0, Nachweis fuer 989969071",
+      "workflow": "chore-3819-tote-reste-sperrliste"
+    }
+  ],
+  "verified_at": "2026-12-06T20:11:47.641648+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Mails und alle Kurzkanaele DE+EN auf Staging gruen, Telegram-Live 10/10",
+  "scope": "docs-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "chore-3819-tote-reste-sperrliste": {
+      "verdict": "VERIFIED: Mails und alle Kurzkanaele DE+EN auf Staging gruen, Telegram-Live 10/10",
+      "scope": "docs-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-06T20:11:47.641648+00:00"
+    }
+  }
+}
