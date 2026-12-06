@@ -21,7 +21,7 @@ from output.tokens.dto import (
 from output.tokens.hazard_symbols import alert_entry_token_parts, katalog_bedeutung
 from output.tokens.metrics import (
     render_temperature, render_threshold_peak_value, render_int,
-    render_inverse_min_value, STUFEN_FN,
+    render_inverse_min_value,
 )
 
 FORECAST_TH = "TH:"
@@ -200,6 +200,9 @@ _GEWITTER_AB_LEICHT = 1.0
 #: Issue #2792 S1c-4b (Spec §5 Punkt 5): Luftfeuchte hat keinen Ampel-Leser;
 #: Erwaehnung/Hervorhebung fest ab diesem Wert (Prozent), Kurzkanal und Mail.
 LUFTFEUCHTE_ERWAEHNUNG_AB_PCT = 90.0
+#: Issue #3816 (#3260 S5, PO-Entscheidung E2): Bewoelkungs-Kuerzel stehen in
+#: der Kurzform immer als Zahl, ein gespeichertes Format wirkt dort nie.
+_WOLKEN_KUERZEL = frozenset({"CT", "CL", "CM", "CH"})
 
 
 def _visible(spec: Optional[MetricSpec], rt: ReportType) -> bool:
@@ -244,9 +247,11 @@ def _mk_metric(symbol: str, samples: tuple, spec: Optional[MetricSpec],
                *, ampel: dict) -> Optional[Token]:
     if not _visible(spec, rt):
         return None
-    stufe_fn = (STUFEN_FN.get(symbol)
-                if spec and _spec_uses_friendly_token(spec) else None)
-    if stufe_fn is None and spec and _spec_uses_friendly_token(spec) and spec.friendly_label:
+    # Issue #3816 (#3260 S5): Bewoelkung (CT/CL/CM/CH) steht in der SMS immer
+    # als Zahl -- nie Stufe, nie Friendly-Label/Emoji, egal welches Format die
+    # Spec traegt (SMS ist keine Format-Stelle, ADR-0127).
+    if (spec and symbol not in _WOLKEN_KUERZEL and _spec_uses_friendly_token(spec)
+            and spec.friendly_label):
         value = f"\x00{spec.friendly_label}"
     else:
         # Issue #2792 S1c-4b: Hervorhebung nach der Abo-Ampel (gelb oder
@@ -262,10 +267,8 @@ def _mk_metric(symbol: str, samples: tuple, spec: Optional[MetricSpec],
         )
         thr = (_GEWITTER_AB_LEICHT if is_level
                else LUFTFEUCHTE_ERWAEHNUNG_AB_PCT if symbol == "HU" else None)
-        # Issue #2422 S6 (B2): Einfach = GSM-7-Stufe (``CT:SCT@4``) statt des
-        # Emoji-Labels -- nur fuer Groessen mit SMS-Einfachform (STUFEN_FN).
         value = render_threshold_peak_value(
-            symbol, samples, thr, is_level=is_level, stufe_fn=stufe_fn,
+            symbol, samples, thr, is_level=is_level,
             ampel_stufe=ampel_stufe_fn, ampel_schaerfe=ampel_schaerfe_fn)
         # Issue #1328 (verschaerft 2026-07-20, PO-Entscheidung): jede
         # Entwarnung "-" wird bei einer Datenluecke im Fenster zu "?"

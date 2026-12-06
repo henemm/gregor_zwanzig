@@ -380,9 +380,10 @@ def _representative_symbol(metric_id: str) -> str:
 _RANGE_HALF = r"-?\d+|-|\?"
 # #2422 S6: zwei Erweiterungen der Wert-Grammatik -- (1) Einfach-Stufen mit
 # Doppelpunkt im Kuerzel (``CT:SCT@4``, ``CP:M@14``; Konvention #1824 B) -- die
-# Wolken-Groessen sind im Katalog-Default Einfach und erscheinen seit B2 als Stufe;
+# Wolken-Groessen erschienen seit B2 als Stufe -- seit #3816 (#3260 S5) wieder
+# immer als Zahl, die Wolken-Stufen CLR..OVC sind aus der Grammatik entfernt;
 # (2) optionales Minus vor Zahlen (``TF-3@6``, Invers-Min-Token mit negativem Wert).
-_STUFE = r"(?:CLR|FEW|SCT|BKN|OVC|[LMH]|-)"
+_STUFE = r"(?:[LMH]|-)"
 _GRAMMAR_SUFFIX = re.compile(
     rf"(?:(?:{_RANGE_HALF})/(?:{_RANGE_HALF})"
     rf"|:{_STUFE}(?:@\d+(?:\({_STUFE}@\d+\))?)?"
@@ -2797,9 +2798,13 @@ def _s4_telegram_bubbles(dc: UnifiedWeatherDisplayConfig) -> list[str]:
 
 
 def _s4_kurzuebersicht(dc: UnifiedWeatherDisplayConfig) -> list[str]:
+    from tests.helpers.telegram_uebersicht import kurzuebersicht_text
+
     bubbles = _s4_telegram_bubbles(dc)
     assert len(bubbles) >= 2, f"AC-S4: Kurzuebersicht-Bubble fehlt: {bubbles!r}"
-    kb = bubbles[1]
+    # #3712: Block "Auf einen Blick" der ersten Nachricht, in Kuerzelform gelesen.
+    kb = kurzuebersicht_text(bubbles)
+    assert kb, f"AC-S4: 'Auf einen Blick' fehlt in der ersten Nachricht: {bubbles[0]!r}"
     return [
         line for line in kb.splitlines()
         if line.strip() and line.strip() != "Kurzübersicht"
@@ -4308,8 +4313,10 @@ def test_ac_s7_7b_zwei_reihenfolge_quellen_in_einem_renderer():
         report_type="evening", tz=F.TZ, trip_name="Issue1703S7",
         night_weather=F.night_weather(),
     )
+    from tests.helpers.telegram_uebersicht import kurzuebersicht_text
+
     zeilen = [
-        z.strip() for z in bubbles[1].text.splitlines()
+        z.strip() for z in kurzuebersicht_text(bubbles).splitlines()
         if z.strip() and z.strip() != "Kurzübersicht"
     ]
     assert _s7_kurzuebersicht_index(zeilen, "wind") < _s7_kurzuebersicht_index(

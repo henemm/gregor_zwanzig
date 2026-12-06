@@ -507,8 +507,9 @@ def test_ac5_telegram_und_sms_bleiben_zeichengleich():
         f"Das SMS-Gewitter-Token muss zeichengleich zum Stand vor #1493 "
         f"bleiben: {bericht.sms_text!r}")
     block = _telegram_ausblick(bericht)
-    assert "⚡mittel@14(hoch@18) · CAPE" in block, (
-        f"Der Telegram-Trendblock muss zeichengleich zum Stand vor #1493 "
+    # #3712 (ADR-0136): Inhalt wie vor #1493, Stunde jetzt " · 14 Uhr" statt "@14".
+    assert "⚡mittel · 14 Uhr(hoch · 18 Uhr) · CAPE" in block, (
+        f"Der Telegram-Trendblock muss inhaltlich gleich zum Stand vor #1493 "
         f"bleiben — er fuehrte die Onset-Stunde bereits: {block!r}")
 
 

@@ -231,7 +231,47 @@ ORTE
 Datum: Donnerstag, 29.10.2026
 Erstellt: 29.10.2026 05:00 (CET)
 ----- vergleich_kurzform.telegram -----
-O1 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O2 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O3 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:?
+O1
+D4/14
+W-
+R-
+PR-
+TH:-
+SU-
+CT-
+UV-
+VS-
+G-
+FZ?
+WD:?
+
+O2
+D4/14
+W-
+R-
+PR-
+TH:-
+SU-
+CT-
+UV-
+VS-
+G-
+FZ?
+WD:?
+
+O3
+D4/14
+W-
+R-
+PR-
+TH:-
+SU-
+CT-
+UV-
+VS-
+G-
+FZ?
+WD:?
 ----- vergleich_kurzform.sms -----
 O1 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O2 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:? O3 D4/14 W- R- PR- TH:- SU- CT- UV- VS- G- FZ? WD:?
 ----- vorschau.subject -----

@@ -87,7 +87,7 @@ from app.metric_catalog import (  # noqa: E402
 # SMS-Kuerzel-Register von Hand im Pruefer (ADR-0127, kein Produktimport;
 # Drift-Waechter tests/test_kanal_parser_register_drift.py).
 from _kanal_parser import (  # noqa: E402
-    SMS_EINFACHFORM_IDS, SMS_KUERZEL_EINZELN, SMS_KUERZEL_MEHRFACH,
+    SMS_KUERZEL_EINZELN, SMS_KUERZEL_MEHRFACH,
     TELEGRAM_KUERZEL, TELEGRAM_STANDARD_EINFACH, TELEGRAM_TABELLEN_SPALTEN,
     TELEGRAM_ZWEI_FORMEN,
 )
@@ -459,11 +459,14 @@ def _altformat_folge(metrics: list) -> list[dict]:
              "order": platz.get(e.get("metric_id"), ("secondary", 0))[1]} for e in eintraege]
 
 
-#: Von Hand aus WEATHER_TEMPLATES / loader._OLD_METRIC_MAP, Stand #3273;
+#: Von Hand aus WEATHER_TEMPLATES / loader._OLD_METRIC_MAP, Stand #3776;
 #: Gleichlauf bewacht test_ac8 (ADR-0127 Nr. 5: Soll von Hand, kein Produktimport).
-#: Profil -> Grundauswahl in Register-Folge; jedes andere Profil (auch
-#: summer_trekking, fehlend, unbekannt) -> ``allgemein``.
+#: Profil -> Grundauswahl in Register-Folge (summer_trekking -> Vorlage
+#: alpen-trekking, #3776); fehlend/unbekannt -> ``allgemein``.
 _PROFIL_GRUNDAUSWAHL = {
+    "summer_trekking": ("temperature", "temperature_night", "wind_chill", "wind", "gust",
+                        "precipitation", "rain_probability", "thunder", "snowfall_limit",
+                        "cloud_total", "cloud_low", "visibility", "uv_index", "freezing_level"),
     "allgemein": ("temperature", "temperature_night", "wind", "gust", "precipitation",
                   "rain_probability", "cloud_total", "sunshine"),
     "wandern": ("temperature", "temperature_night", "humidity", "wind", "gust", "precipitation",
@@ -1329,8 +1332,9 @@ def _sms_einheiten(gewaehlt: list[str], orte: bool = False) -> list[dict]:
     """Soll-Einheiten der SMS aus gewaehlten Register-IDs in Folge (Trip und Orte).
 
     Tiefst- und Hoechstwert-Zeile bilden EIN Bereichs-Token an der Stelle der
-    Hoechstwert-Zeile. Trip: Wolken in der Standardform des Registers (#3237).
-    Orte: ``N``/``FN``/``TH+:``/``TF`` entfallen, Wolken immer als Zahl (E2 #3260)."""
+    Hoechstwert-Zeile. Orte: ``N``/``FN``/``TH+:``/``TF`` entfallen. Wolken
+    stehen in Trip und Orte immer als Zahl (E2 #3260, #3816): die SMS kennt
+    keine zweite Form, ``einfach`` ist daher immer ``None``."""
     bereich_tief = {tief: hoch for tief, hoch in _SMS_BEREICH
                     if tief in gewaehlt and hoch in gewaehlt}
     bereich_hoch = {hoch: tief for tief, hoch in bereich_tief.items()}
@@ -1343,13 +1347,9 @@ def _sms_einheiten(gewaehlt: list[str], orte: bool = False) -> list[dict]:
             continue
         symbole = [(s, s in _SMS_NUR_MIT_WERT or (not orte and (
                     s in _SMS_NUR_ABENDS or s in _SMS_NUR_MIT_FOLGETAG))) for s in kuerzel]
-        if mid not in SMS_EINFACHFORM_IDS:
-            einfach = None
-        else:
-            einfach = False if orte else standard_form(mid) == "simplified"
         zeilen = [bereich_hoch[mid], mid] if mid in bereich_hoch else [mid]
         soll.append({"zeilen": zeilen, "symbole": symbole,
-                     "bereich": mid in bereich_hoch, "einfach": einfach})
+                     "bereich": mid in bereich_hoch, "einfach": None})
     return soll
 
 

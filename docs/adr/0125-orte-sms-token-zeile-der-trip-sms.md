@@ -46,7 +46,10 @@ abschließend definierte bestätigt.
    Tagesfenster am Ort; es gibt kein Etappenziel mit Nacht und keinen Folgetag im Bericht (der
    Folgetag steht im 3-Tages-Ausblick der Mail). Die Gewitter-Zeile bei Orten ist `TH:` allein.
 6. Auswahl und Reihenfolge der Token kommen unverändert aus der SMS-Spalte der Tabelle „Was steht
-   wo“ (ADR-0124); Roh/Einfach wirkt wie im Trip (`CT:SCT@13`).
+   wo“ (ADR-0124); die Schreibweise der Werte ist dieselbe wie im Trip.
+   > **Nachtrag 2026-12-05 (Issue #3818):** Wolken stehen in jeder SMS als Zahl in Prozent
+   > (`CT70@13`), wie im Nachtrag von ADR-0124 (E2, #3816) festgehalten. Die frühere
+   > Stufenschreibweise (`CT:SCT@13`) ist entfallen.
 
 ## Verworfene Alternativen
 
@@ -70,3 +73,9 @@ abschließend definierte bestätigt.
   `+N` gezählt (wie im Trip). Die Karte „Was steht wo“ zeigt keinen Rest-Zähler mehr.
 - **Folgepflichten:** Änderungen an der Token-Grammatik gelten ab jetzt für Trip und Orte; der
   Orte-Pfad darf keine eigene Formatierung mehr einführen (ein Pendant wäre ein Verstoß wie #1170).
+
+## Nachtrag 2026-12-05: Wolken in der SMS immer als Zahl (#3816)
+
+Überholt den Halbsatz „Roh/Einfach wirkt wie im Trip“ in Nr. 6 für die Bewölkung; nichts wird still zurückgenommen. PO-Entscheidung E2 vom 2026-11-21 (Epic #3260, Schritt 5). Spec: `docs/specs/modules/feat_3260_s5_wolken_als_zahl.md`.
+
+- **Nr. 6:** Bewölkung (`CT`, `CL`, `CM`, `CH`) steht in Orte-SMS und Trip-SMS (und damit in Premium-SMS und Telegram-Kurzstil) immer als Zahl (`CT84@16`), nie als Stufe. Ein gespeichertes Format wirkt in der SMS nicht und bleibt als Datum stehen. Die übrige Token-Grammatik gilt unverändert für Trip und Orte.

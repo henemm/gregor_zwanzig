@@ -24,8 +24,8 @@ bleibt ohne Marke. Sonnenstunden: nur der Tageswert zaehlt -- an einem gruenen
 Tag traegt die SU-Zeile keine Marke, an einem orangen Tag schon, und nie haengt
 eine Marke an einem stuendlichen Nullwert (DNI-Falle).
 
-Lesart SMS (Spec Implementation Details 4): CT/CL bleiben Einfach-Form
-(``CT:SCT@10``), Zeitpunkt = erste gelbe Stunde; DP/SU folgen der SMS-Ampel-Form
+Lesart SMS (Spec Implementation Details 4): CT/CL stehen seit #3816 (#3260 S5)
+als Zahl (``CT65@10(70@11)``, bis dahin Einfach-Form), Zeitpunkt = erste gelbe Stunde; DP/SU folgen der SMS-Ampel-Form
 (unter Gelb Null-Form ``-``). Die Spec schreibt ``DP:-``/``SU:0``; das reale
 Token-Format dieser Kuerzel hat keinen Doppelpunkt (``sms_format.md`` §3.2a,
 ``DP-``, ``SU5``), daher prueft dieser Test ``DP-``, ``SU0``, ``SU-``.
@@ -178,8 +178,11 @@ def _alle_sonnenzellen(html: str) -> list[tuple[str, str]]:
 
 
 def _tg_zeile(tg: str, kuerzel: str) -> str:
-    """Zeile ``{kuerzel} …`` der Telegram-Kurzuebersicht."""
-    z = [l for l in tg.splitlines() if l.startswith(f"{kuerzel} ")]
+    """Zeile ``{kuerzel} …`` der Telegram-Kurzuebersicht (#3712: Block "Auf
+    einen Blick" der ersten Nachricht, in Kuerzelform gelesen)."""
+    from tests.helpers.telegram_uebersicht import alte_sicht
+
+    z = [l for l in alte_sicht(tg).splitlines() if l.startswith(f"{kuerzel} ")]
     assert z, f"Vorbedingung: Telegram-Zeile {kuerzel}: {tg!r}"
     return z[0]
 
@@ -271,9 +274,8 @@ _AC1 = dict(cloud_total_pct=50, cloud_low_pct=10,
 
 def test_ac1_bewoelkung_gelb_in_allen_vier_kanaelen(monkeypatch):
     """AC-1: Bewoelkung 70 % (allgemein gelb ab 60) ist gelb in Stundentabelle,
-    Pille, Telegram (Marke) und SMS/Premium-SMS (``CT:SCT@10``, erste gelbe
-    Stunde 10). RED heute: Zelle und Pille ungefaerbt, SMS nennt die Spitze
-    (``CT:SCT@11``)."""
+    Pille, Telegram (Marke) und SMS/Premium-SMS (``CT65@10(70@11)``, erste gelbe
+    Stunde 10, Spitze in Klammern; seit #3816 als Zahl, vorher Stufe)."""
     aus = _trip(monkeypatch, "allgemein", **_AC1)
     fehler = []
     wolken = _spalte(aus["html"], "Cloud")
@@ -291,8 +293,8 @@ def test_ac1_bewoelkung_gelb_in_allen_vier_kanaelen(monkeypatch):
     if not re.search(r"70@11$", ct):
         fehler.append(f"Telegram: Spitze 70 % (gelb) muss die Marke @11 tragen: {ct!r}")
     wert = _sms_beide(aus, "CT")
-    if wert != ":SCT@10":
-        fehler.append(f"SMS/Premium-SMS: CT{wert} statt CT:SCT@10 (Einfach-Form, erste gelbe Stunde)")
+    if wert != "65@10(70@11)":
+        fehler.append(f"SMS/Premium-SMS: CT{wert} statt CT65@10(70@11) (Zahl, erste gelbe Stunde)")
     assert not fehler, "AC-1 Bewölkung gelb (allgemein):\n" + "\n".join(fehler)
 
 
@@ -307,9 +309,8 @@ _AC2 = dict(cloud_total_pct=30, cloud_low_pct=45, stunden={10: {"cloud_low_pct":
 def test_ac2_tiefe_wolken_orange_einfach_form(monkeypatch):
     """AC-2: tiefe Wolken 75 % (Skitouren orange ab 70) sind orange in
     Stundentabelle und Pille, Telegram markiert gelbe und orange Haelfte, das
-    SMS-Token ``CL`` bleibt Einfach-Form mit der ersten gelben Stunde (4 Uhr,
-    Fensterbeginn) und der Spitze. RED heute: ungefaerbt, ``CL:BKN@10``."""
-    from output.tokens.metrics import cloud_stufe
+    SMS-Token ``CL`` steht seit #3816 als Zahl mit der ersten gelben Stunde (4 Uhr,
+    Fensterbeginn) und der Spitze (``CL45@4(75@10)``; vorher Stufenform)."""
 
     aus = _trip(monkeypatch, "skitouren", **_AC2)
     fehler = []
@@ -320,15 +321,14 @@ def test_ac2_tiefe_wolken_orange_einfach_form(monkeypatch):
     if ton != "ampel_orange":
         fehler.append(f"E-Mail Pille '{text}': {ton} statt ampel_orange (schärfster Wert 75 %)")
     zeile = _tg_zeile(aus["telegram"], "CL")
-    if not re.fullmatch(r"CL 45@\d\d-75@10", zeile):
-        fehler.append(f"Telegram: beide Hälften gelb/orange -> beide mit @h: {zeile!r}")
+    # #3712 (Tech-Lead-Vorgabe): Spanne "45 – 75 · 10 Uhr" -- die Stunde steht genau
+    # einmal, am massgeblichen (schaerferen) Ende; die gelbe Unterhaelfte zeigt der
+    # Ampelpunkt der Zeile, ihre Stunde Tabelle und SMS.
+    if not re.fullmatch(r"CL 45-75@10", zeile):
+        fehler.append(f"Telegram: Spanne mit der Stunde des orangen Endes: {zeile!r}")
     wert = _sms_beide(aus, "CL")
-    erst, spitze = cloud_stufe(45), cloud_stufe(75)
-    soll = f":{erst}@4" if erst == spitze else f":{erst}@4({spitze}@10)"
-    if wert != soll:
-        fehler.append(f"SMS/Premium-SMS: CL{wert} statt CL{soll} (Einfach-Form, erste gelbe Stunde)")
-    if not re.fullmatch(r":[A-Z]{3}@\d+(\([A-Z]{3}@\d+\))?", wert):
-        fehler.append(f"SMS: CL{wert} ist nicht die Einfach-Form (nie Zahlform)")
+    if wert != "45@4(75@10)":
+        fehler.append(f"SMS/Premium-SMS: CL{wert} statt CL45@4(75@10) (Zahl, erste gelbe Stunde)")
     assert not fehler, "AC-2 tiefe Wolken orange (skitouren):\n" + "\n".join(fehler)
 
 
@@ -349,8 +349,9 @@ def test_ac3_taupunkt_orange_trip_alle_kanaele(monkeypatch):
     if ton != "ampel_orange":
         fehler.append(f"E-Mail Pille '{text}': {ton} statt ampel_orange (schärfster Wert 19 °C)")
     zeile = _tg_zeile(aus["telegram"], "DP")
-    if not re.fullmatch(r"DP 17\.0@\d\d-19\.0@10", zeile):
-        fehler.append(f"Telegram: 17 °C gelb und 19 °C orange -> beide mit @h: {zeile!r}")
+    # #3712: Stunde genau einmal, am orangen Ende (19 °C um 10 Uhr).
+    if not re.fullmatch(r"DP 17\.0-19\.0@10", zeile):
+        fehler.append(f"Telegram: Spanne mit der Stunde des orangen Endes: {zeile!r}")
     wert = _sms_beide(aus, "DP")
     if wert != "17@4(19@10)":
         fehler.append(f"SMS/Premium-SMS: DP{wert} statt DP17@4(19@10)")
@@ -711,7 +712,7 @@ def test_ac8_paritaet_gruene_werte_nirgends_hervorgehoben(monkeypatch):
 
 def test_ac8_sms_zeichenbudget_mit_allen_vier_spitzen(monkeypatch):
     """AC-8: alle vier Tokens mit Spitzenwerten (Bewoelkung und tiefe Wolken
-    gelb ab 4 Uhr, OVC um 14; Taupunkt 17 -> 24 °C; 0 Sonnenstunden) stehen
+    gelb ab 4 Uhr, 95 % um 14 (seit #3816 als Zahl); Taupunkt 17 -> 24 °C; 0 Sonnenstunden) stehen
     vollstaendig in SMS und Premium-SMS (byte-gleich), Gesamtlaenge <= 160.
     RED heute: Tokens zeigen nur die Spitze."""
     aus = _trip(monkeypatch, "allgemein", cloud_total_pct=65, cloud_low_pct=55, dewpoint_c=17.0,
@@ -719,7 +720,7 @@ def test_ac8_sms_zeichenbudget_mit_allen_vier_spitzen(monkeypatch):
                                          "dewpoint_c": 24.0}})
     assert aus["sms"] == aus["premium_sms"], (aus["sms"], aus["premium_sms"])
     assert len(aus["sms"]) <= 160, f"SMS {len(aus['sms'])} Zeichen: {aus['sms']!r}"
-    soll = {"CT": ":SCT@4(OVC@14)", "CL": ":SCT@4(OVC@14)", "DP": "17@4(24@14)", "SU": "0"}
+    soll = {"CT": "65@4(95@14)", "CL": "55@4(95@14)", "DP": "17@4(24@14)", "SU": "0"}
     ist = {k: _sms_token(aus["sms"], k) for k in soll}
     assert ist == soll, f"SMS-Tokens {ist} statt {soll}: {aus['sms']!r}"
 

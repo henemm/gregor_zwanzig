@@ -1,25 +1,28 @@
-Hoehenweg Nord
-Abend 30.10.2026
+<b>🥾 Hoehenweg Nord</b>
+Abend-Briefing · 30.10.2026
 
-<<<BUBBLE>>>
+<b>Achtung</b>
+🔴 🌬️ <b>Böen 22 – 75 km/h</b> · 11 Uhr · Segment 1, Segment 2
+🟠 💨 <b>Wind 15 – 50 km/h</b> · 11 Uhr · Segment 1, Segment 2
+🟠 ⚡ <b>Gewitter mittel</b> · Segment 1, Segment 2
+🟡 🌧️ <b>Niederschlag 0.1 – 3.0 mm</b> · 16 Uhr · Segment 1, Segment 2
+🟡 ☁️ <b>Bewölkung ⛅</b> · 14 Uhr · Segment 2
 
-Kurzübersicht
-T 2.0
-TF –
-W 15-50@11
-G 22-75@11
-R 0.1-3.0@16
-TH mittel
-CT ⛅@14
-VS 7.0-9.0
-SU sonnig
-SD 5-45
-NS24+ –
-
+<b>Auf einen Blick</b>
+🌡️ Temperatur 2.0°C
+🌡️ Gefühlte Temperatur –
+🟠 💨 <b>Wind 15 – 50 km/h</b> · 11 Uhr
+🔴 🌬️ <b>Böen 22 – 75 km/h</b> · 11 Uhr
+🟡 🌧️ <b>Niederschlag 0.1 – 3.0 mm</b> · 16 Uhr
+🟠 ⚡ <b>Gewitter mittel</b>
+🟡 ☁️ <b>Bewölkung ⛅</b> · 14 Uhr
+👁️ Sichtweite 7.0 – 9.0 km
+☀️ Sonnenstunden sonnig
+❄️ Schneehöhe 5 – 45 cm
+🌨️ Neuschnee –
+<blockquote expandable><b>Hinweise zu den Daten</b>
 ⚡ mittel · Sicht mäßig
-
-… +4 weitere Wettergrößen nur als Tageswert
-(Telegram-Limit)
+… +4 weitere Wettergrößen nur als Tageswert (Telegram-Limit)</blockquote>
 
 <<<BUBBLE>>>
 
@@ -99,11 +102,11 @@ Zt T   TF W  G  R   TH   CT
 <<<BUBBLE>>>
 
 3-Tages-Ausblick
-Sa 31.10.  Temp: -5/2  Feels: -/-  Wind: 50 km/h
-Gust: 75 km/h  Rain: 17.5 mm  Thdr: ⚡mittel@11
+<pre>Sa 31.10.  Temp: -5/2  Feels: -/-  Wind: 50 km/h
+Gust: 75 km/h  Rain: 17.5 mm  Thdr: ⚡mittel · 11 Uhr
 Cloud: 47%  Visib: 7000 m  Sun: 12.0 h  SnowH: 45 cm
 NewSn: –
-    ↳ Gewitter möglich · Regen 18 mm · Böen bis 50 km/h
+    ↳ Gewitter möglich · Regen 18 mm · Böen bis 50 km/h</pre>
 
 <<<BUBBLE>>>
 

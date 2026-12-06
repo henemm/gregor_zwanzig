@@ -42,7 +42,7 @@ describe('F002: Checklisten-Einträge stammen aus Schlüsseln, die DE und EN fü
 			const d = labels('de', f);
 			const e = labels('en', f);
 			assert.equal(d.length, e.length);
-			assert.ok(d.length >= 5, 'Messaufbau: Checkliste leer');
+			assert.ok(d.length >= 3, 'Messaufbau: Checkliste leer'); // #3813: drei Schritte
 			const ohne = d.map((t, i) => [t, e[i], schluesselFuer(t, e[i])] as const).filter(([, , k]) => k.length === 0);
 			assert.deepEqual(ohne.map(([t, x]) => `${t} / ${x}`), [], 'Zeilen ohne Katalogschlüssel in DE und EN');
 		});

@@ -19,5 +19,10 @@
   "telegram.segment.ziel": "Destination",
   "telegram.segment.keine_daten": "Seg {id}: no data",
   "telegram.warnung.praefix": "Official warning",
-  "telegram.tabelle.zeit": "Hr"
+  "telegram.tabelle.zeit": "Hr",
+  "telegram.kopf.achtung": "Heads-up",
+  "telegram.achtung.ruhig": "✅ nothing notable",
+  "telegram.kopf.blick": "At a glance",
+  "telegram.kopf.datenhinweise": "Notes on the data",
+  "telegram.kopf.wetterlage": "Air mass: {label}"
 }

@@ -253,7 +253,7 @@ Test order: Safari (strictest) → Firefox → Chrome.
 ## Known Limitations
 
 1. **Alert Feed:** Placeholder only—no backend endpoint exists yet
-2. **Risk-Based Stage Colors:** All stages show `tone="default"` until Risk Engine integration (future). Backend piece landed: `GET /api/_internal/trips/{trip_id}/stages-weather` (Issue #1212, Slice R1) now exposes a per-stage risk traffic light computed by the Python RiskEngine (see `docs/reference/api_contract.md` Section 23). Not yet wired to `StagePill`/`riskTone` — that's Slice R2 (Go proxy + frontend consumption).
+2. **Risk-Based Stage Colors:** All stages show `tone="default"` until Risk Engine integration (future). Backend piece landed: `GET /api/_internal/trips/{trip_id}/stages-weather` (Issue #1212, Slice R1) now exposes a per-stage risk traffic light computed by the Python RiskEngine (see `docs/reference/api_contract.md` Section 23). Not yet wired to `StagePill`/`riskTone` — that's Slice R2 (Go proxy + frontend consumption). **Stand 2026-12-05 (#3774):** überholt — Etappen-Pillen laufen über `riskToPill` in `frontend/src/lib/utils/stageRisk.ts` (vier Stufen inkl. `orange`, #3260); `riskTone` und die toten Komponenten `StageList`/`StageDetailRow` sind entfernt.
 3. **Multiple Trips Same Day:** Uses first match (acceptable edge case)
 4. **Weather Location:** Based on first waypoint only, not live GPS position
 5. **Greeting:** Static "Guten Tag"—no time-of-day logic in Phase 1
@@ -334,5 +334,6 @@ None—pure frontend changes, no backend schema modifications.
 
 | Date | Change |
 |------|--------|
+| 2026-12-05 | Issue #3774: `riskTone`/`RiskPillTone` (cockpitHelpers) sowie die nicht eingebundenen Komponenten `StageList`/`StageDetailRow` entfernt; einzige Abbildung Risiko→Pille ist `riskToPill` (`stageRisk.ts`). |
 | 2026-07-10 | Issue #1212 (Slice R1): new internal Python endpoint `GET /api/_internal/trips/{trip_id}/stages-weather` computes per-stage risk traffic light via RiskEngine — future SSoT for `riskTone` (see api_contract.md Section 23). Not yet consumed by frontend/Go; R2 pending. |
 | 2026-05-09 | Complete dashboard redesign: ActiveTripCard, StageStrip, BriefingsTimeline, AlertFeed, BottomRow. 24 E2E tests. Epic #134 (Issues #147–#152) ✓ |

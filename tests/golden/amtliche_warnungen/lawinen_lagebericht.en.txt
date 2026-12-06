@@ -19,10 +19,12 @@ GR20 Golden · Official warning · WSL-Institut für Schnee- und Lawinenforschun
 ===== ✂ =====
 
 <b>GR20 Golden · Segment 2 · Avalanche level 3+</b>
-🟠 Avalanche level 3+ (considerable) above treeline (in the morning) · wind slab, persistent weak layers · Thu 29 Oct · 16:00 – Fri 30 Oct 16:00
+🟠 <b>Avalanche level 3+ (considerable) above treeline (in the morning)</b>
+    wind slab, persistent weak layers · Thu 29 Oct · 16:00 – Fri 30 Oct 16:00
 WSL-Institut für Schnee- und Lawinenforschung SLF
+<blockquote expandable>Sources
 https://www.slf.ch/de/lawinenbulletin
-The original SLF report is authoritative.
+The original SLF report is authoritative.</blockquote>
 
 ===== ✂ =====
 

@@ -19,7 +19,8 @@ GR20 Golden · Amtliche Warnung · MeteoAlarm
 ===== ✂ =====
 
 <b>GR20 Golden · Segment 1 · Warnstufe ORANGE (2/3)</b>
-🟠 Orages — Chablais · Do 29.10. · 11:00–20:00
+🟠 <b>Orages — Chablais</b>
+    Do 29.10. · 11:00–20:00
 MeteoAlarm
 
 ===== ✂ =====

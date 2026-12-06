@@ -191,19 +191,17 @@ def test_trip_briefing_sms_stays_gsm7_clean_with_dense_token_line():
     assert_gsm7_clean(full, "Trip-Briefing-SMS (ungekuerzt, alle Token)")
 
 
-def test_trip_briefing_sms_einfach_modi_bleiben_gsm7_rein_und_tragen_stufen_token():
-    """#2422 S6 (AC-9): der GSM-7-Waechter deckt auch die EINFACH-Modi ab.
+def test_trip_briefing_sms_einfach_modi_bleiben_gsm7_rein_und_tragen_zahlen():
+    """#2422 S6 (AC-9), Stand #3816 (#3260 S5): der GSM-7-Waechter deckt auch
+    Wolken-Specs mit gespeichertem Einfach ab.
 
-    Wolken (``CT``/``CL``/``CM``/``CH``) tragen
-    ``format_mode="symbol"`` (Einfach) UND das Emoji-``friendly_label`` des Katalogs
-    -- der bisherige Einfach-Zweig des Builders gaebe dieses Emoji aus (nicht GSM-7,
-    UCS-2-Kostenverdopplung). Erwartet: ASCII-Stufe ``CT:BKN@...`` (Doppelpunkt im
-    Kuerzel, #1824 B), weder Emoji noch Zahl.
+    Wolken (``CT``/``CL``/``CM``/``CH``) tragen ``format_mode="symbol"`` (Einfach)
+    UND das Emoji-``friendly_label`` des Katalogs -- ein Einfach-Zweig des Builders
+    gaebe dieses Emoji aus (nicht GSM-7, UCS-2-Kostenverdopplung). Erwartet seit
+    #3816: die Zahl (``CT90@4``), weder Emoji noch Stufe.
 
-    Vakuum-Schutz: die Einfach-Stufen MUESSEN im ungekuerzten Text stehen
-    (``CT:``/``CL:``/``CM:``/``CH:``) -- sonst prueft der Waechter nur
-    Zahlen. (#2422 S6b: CAPE hat keine Einfachform mehr.) Bug-Nachweis: heute steht dort das Emoji-Label (oder die Zahl), der
-    Waechter wird ROT, sobald es im Text steht bzw. die Stufe fehlt."""
+    Vakuum-Schutz: die vier Wolken-Token MUESSEN mit Zahl im ungekuerzten Text
+    stehen -- sonst prueft der Waechter nichts."""
     from app.metric_catalog import get_metric
     from output.tokens.dto import MetricSpec
 
@@ -227,11 +225,15 @@ def test_trip_briefing_sms_einfach_modi_bleiben_gsm7_rein_und_tragen_stufen_toke
     sms = formatter.format_sms([_dense_segment()], **kwargs)
     full = formatter.format_sms([_dense_segment()], max_length=2000, **kwargs)
 
-    fehlend = [sym for sym in ("CT:", "CL:", "CM:", "CH:") if sym not in full]
+    import re
+
+    fehlend = [sym for sym in ("CT", "CL", "CM", "CH")
+               if not re.search(rf"(?<= ){sym}\d+@\d+", full)]
     assert not fehlend, (
-        f"AC-9 (S6): die Einfach-Stufen-Token {fehlend} stehen nicht im "
-        f"ungekuerzten Text {full!r} -- der Waechter pruefte sonst nur Zahlen."
+        f"#3816: die Wolken-Token {fehlend} stehen nicht als Zahl im "
+        f"ungekuerzten Text {full!r} -- der Waechter pruefte sonst nichts."
     )
+    assert not re.search(r"C[TLMH]:", full), f"#3816: Wolken-Stufe im Text: {full!r}"
     assert_gsm7_clean(sms, "Trip-Briefing-SMS Einfach-Modi (Versandtext, 160 Zeichen)")
     assert_gsm7_clean(full, "Trip-Briefing-SMS Einfach-Modi (ungekuerzt)")
     assert len(sms) <= 160

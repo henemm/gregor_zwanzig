@@ -111,10 +111,12 @@ def _tabelle(bubbles: list[str]) -> tuple[list[str], list[list[str]]] | None:
 
 
 def _kurzuebersicht(bubbles: list[str]) -> list[str]:
-    for b in bubbles:
-        zeilen = b.splitlines()
-        if zeilen and zeilen[0] in ("Kurzübersicht", "Summary"):
-            return zeilen[1:]
+    """#3712: Block "Auf einen Blick" der ersten Nachricht in Kuerzelform."""
+    from tests.helpers.telegram_uebersicht import kurzuebersicht_text
+
+    zeilen = kurzuebersicht_text(bubbles).splitlines()
+    if zeilen:
+        return zeilen[1:]
     raise AssertionError(f"keine Kurzuebersicht: {bubbles}")
 
 
@@ -227,8 +229,9 @@ def test_ac3_ohne_angabe_gleich_katalog_standard_explizit():
 # AC-4: Windrichtung Roh/Einfach DE/EN, Kopf-Typ (#3063)
 # ---------------------------------------------------------------------------
 
-KOPF_TYP = {("morning", "de"): "Morgen", ("evening", "de"): "Abend",
-            ("morning", "en"): "Morning", ("evening", "en"): "Evening"}
+#: #3712 (ADR-0136): Kopfzeile ``{Briefing-Art}-Briefing · {Datum}``.
+KOPF_TYP = {("morning", "de"): "Morgen-Briefing", ("evening", "de"): "Abend-Briefing",
+            ("morning", "en"): "Morning briefing", ("evening", "en"): "Evening briefing"}
 
 
 @pytest.mark.parametrize("lang", ["de", "en"])
@@ -258,7 +261,7 @@ def test_ac4_telegram_kopf_typ_in_nutzersprache(report_type, lang):
     """AC-4 / #3063 P1: der Kopf nennt den Berichtstyp in der Sprache des Nutzers."""
     tg = [_mc("wind", 0), _mc("gust", 1)]
     kopf = _bubbles(_dc(_trip_dict(tg)), report_type, lang)[0].splitlines()
-    assert kopf[1].split()[0] == KOPF_TYP[(report_type, lang)], kopf
+    assert kopf[1].split(" · ")[0] == KOPF_TYP[(report_type, lang)], kopf
 
 
 # ---------------------------------------------------------------------------

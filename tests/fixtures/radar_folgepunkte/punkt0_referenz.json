@@ -57,7 +57,7 @@
     "mail": "[Folgepunkte Trip] km 0-24 · Regen in 20 Min · letzter Regen gegen 12:50 · Nass km 6-10, km 14-14\nRegen in 20 Min\n\nRadar-Nowcast\n\nWo & wann: km 0-24 · ab 12:20 · letzter Regen gegen 12:50 · Nass km 6-10, km 14-14\nIntensität: mäßiger Regen\nQuelle: Radar (DWD)\nBriefing: nicht angekündigt\n\nStand: heute 12:00\nCooldown: Du erhältst diese Warnung höchstens einmal in 2 Stunden. Bei Meldungen aus anderen Quellen (amtliche Warnung/Radar) greift dieser Cooldown nicht.\n\nRegen-/Gewitter-Alarm · Radar (DWD)",
     "premium_sms": "S1 km 0-24: R@12:20@12:50 km6-10,14-14",
     "sms": "S1 km 0-24: R@12:20@12:50 km6-10,14-14",
-    "telegram": "<b>Folgepunkte Trip · km 0-24 · Regen in 20 Min</b>\n12:20 · letzter Regen gegen 12:50 · Nass km 6-10, km 14-14 · mäßiger Regen · Radar (DWD)"
+    "telegram": "<b>Folgepunkte Trip · km 0-24 · Regen in 20 Min</b>\n\n🌧️ <b>Regen</b> in 20 Min\n    km 0-24 · 12:20 · letzter Regen gegen 12:50\n<blockquote expandable>Nass km 6-10, km 14-14\nIntensität: mäßiger Regen\nQuelle: Radar (DWD)</blockquote>"
   },
   "nicht_zugestellt": [],
   "triggered_count": 1,

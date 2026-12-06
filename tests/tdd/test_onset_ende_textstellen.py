@@ -60,6 +60,7 @@ from tests.helpers.nutzer_tier import nutzer_mit_tier
 from tests.helpers.nowcast_gate_fixtures import clean_uid, fresh_uid, make_trip
 from tests.helpers.tagesbezug import expected_day_and_time, extract_day_and_time
 from tests.helpers.sms_empfaenger import mit_profil_kanaele  # #1412 S4a+S4b
+from tests.helpers.kurzform_zeilen import pruefe_paritaet_mehrzeilig
 
 # Issue #2096: zwei gestellte Uhren fuer den Buendel-Fall, dessen
 # Konstruktor die Uhrzeiten aus `datetime.now()` ableitet. Mittags liegt
@@ -679,9 +680,7 @@ def test_ac12_sms_premium_sms_und_telegram_kurzstil_zeigen_dasselbe_ende(
             "RED: Premium-SMS und SMS muessen denselben Renderer-Ausgang "
             f"tragen.\n  premium = {premium_text!r}\n  sms     = {sms_text!r}"
         )
-        assert telegram_text == sms_text, (
-            "RED: der Telegram-Kurzstil muss denselben Text tragen wie die "
-            f"SMS.\n  telegram = {telegram_text!r}\n  sms      = {sms_text!r}"
-        )
+        # #3759: Kurzstil mehrzeilig, normalisiert Zeichen fuer Zeichen die SMS.
+        pruefe_paritaet_mehrzeilig(telegram_text, sms_text)
     finally:
         clean_uid(uid)

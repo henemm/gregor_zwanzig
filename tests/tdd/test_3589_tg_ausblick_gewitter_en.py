@@ -15,9 +15,11 @@ from output.renderers.comparison import render_compare_telegram
 from output.tokens.dto import HourlyValue
 from tests.helpers.orte_telegram_text import orte_telegram_text, ortsbloecke
 from tests.helpers.telegram_briefing_fixture import _trend, build_texts
+from tests.helpers.telegram_uebersicht import ohne_pre
 from tests.helpers.vergleichs_mail_fixture import (
     JETZT_UTC, KANAL_METRIKEN, PRESET_NAME, _preset, build_result, freeze_time,
 )
+
 
 
 def _orte_ausblick(lang: str, ort: str = "Lienz") -> str:
@@ -53,7 +55,7 @@ def _trip_ausblick_zeile(lang: str) -> str:
     kopf = "3-day outlook" if lang == "en" else "3-Tages-Ausblick"
     bubble = [b for b in build_texts(lang=lang, multi_day_trend=trend) if b.startswith(kopf)]
     assert len(bubble) == 1, bubble
-    return bubble[0].splitlines()[1]
+    return ohne_pre(bubble[0].splitlines()[1])  # #3712: Ausblick als <pre>
 
 
 def test_ac2_trip_telegram_en_ausblick_gewitter_englisch_ohne_stundenreihe():
@@ -80,7 +82,7 @@ def _ausblick_zeile(lang: str, outlook_metrics=None, **stufe) -> str:
                                      outlook_metrics=outlook_metrics)
               if b.startswith(kopf)]
     assert len(bubble) == 1, bubble
-    return " ".join(bubble[0].splitlines()[1:])
+    return ohne_pre(" ".join(bubble[0].splitlines()[1:]))  # #3712: Ausblick als <pre>
 
 
 def test_f001_fester_zweig_en_low_ohne_stundenreihe_light_ohne_blitz():
@@ -99,10 +101,11 @@ def test_f002_fester_zweig_en_tag_reiner_low_token_ohne_blitz():
     fehlendes ``lang`` an thunder_cell_telegram (narrow.py)."""
     zeile = _ausblick_zeile("en", thunder="LOW",
                             hourly_thunder=(HourlyValue(hour=13, value=1),))
-    assert zeile.endswith("  light@13"), zeile
+    # #3712: Ausblick im Orte-Zeilenbau, Stunde " · 13:00" / " · 13 Uhr" statt "@13".
+    assert zeile.endswith("  light · 13:00"), zeile
     assert "⚡" not in zeile, zeile
     assert _ausblick_zeile("de", thunder="LOW", hourly_thunder=(
-        HourlyValue(hour=13, value=1),)).endswith("  leicht@13")
+        HourlyValue(hour=13, value=1),)).endswith("  leicht · 13 Uhr")
 
 
 def test_f002_fester_zweig_en_tag_gemischter_token_mit_blitz():
@@ -110,7 +113,7 @@ def test_f002_fester_zweig_en_tag_gemischter_token_mit_blitz():
     Regressionsanker gegen eine Ueberkorrektur der LOW-Regel in EN."""
     zeile = _ausblick_zeile("en", thunder="HIGH", hourly_thunder=(
         HourlyValue(hour=11, value=1), HourlyValue(hour=15, value=3)))
-    assert zeile.endswith("⚡light@11(high@15)"), zeile
+    assert zeile.endswith("⚡light · 11:00(high · 15:00)"), zeile  # #3712
 
 
 def test_f003_konfigurierbarer_zweig_en_med_und_low():
@@ -132,5 +135,5 @@ def test_f003_konfigurierbarer_zweig_en_tag_token_englisch():
     zeile = _ausblick_zeile("en", ["temperature", "thunder"], thunder="MED",
                             cells=["5/15", "x"],
                             hourly_thunder=(HourlyValue(hour=13, value=2),))
-    assert zeile.endswith("Thdr: ⚡medium@13"), zeile
+    assert zeile.endswith("Thdr: ⚡medium · 13:00"), zeile  # #3712
     assert "mittel" not in zeile, zeile

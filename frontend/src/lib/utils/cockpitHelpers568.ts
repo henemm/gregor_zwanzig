@@ -4,12 +4,9 @@
 // Pure-Function-Helfer für die neuen Cockpit-Views auf der Startseite.
 // Keine Mocks, keine Seiteneffekte — testbar via node --test.
 //
-// Hinweis: setupStep*-Funktionen lesen Felder, die im aktuellen Typsystem
-// (Trip / ComparePreset) noch nicht alle deklariert sind (z.B. layout_mode,
-// ideal_values, subscriptions). Sie greifen daher defensiv über einen
-// Record-Cast zu, damit die Helper auch dann arbeiten, wenn das Backend
-// ein zusätzliches Feld liefert. Die TS-Signaturen Trip/ComparePreset
-// bleiben weiterhin die nominale API.
+// Hinweis: setupStepCompare liest Felder, die im Typ ComparePreset nicht
+// alle deklariert sind (report_config). Es greift daher defensiv über einen
+// Record-Cast zu. Die TS-Signaturen Trip/ComparePreset bleiben die nominale API.
 
 import type { Trip, ComparePreset } from '../types.ts';
 import { tripStatus } from './tripStatus.ts';
@@ -40,69 +37,68 @@ function stageDates(trip: Trip): string[] {
 }
 
 /**
- * Setup-Schritte für einen Trip (in fester Reihenfolge):
- *   1. Route   — done wenn stages.length >= 1
- *   2. Etappen — done wenn ≥1 Stage mit gesetztem `date`
- *   3. Wetter  — done wenn display_config.metrics?.length > 0
- *   4. Layout  — done wenn display_config.placements.rows nicht leer
- *   5. Reports — done wenn morning_enabled || evening_enabled
+ * Setup-Schritte für einen Trip (in fester Reihenfolge, je Schritt ein Reiter, ADR-0109):
+ *   1. Etappen    — done wenn ≥1 Stage mit gesetztem `date`
+ *   2. Wetter     — done wenn display_config.metrics?.length > 0
+ *   3. Zustellung — done wenn morning_enabled || evening_enabled
  *
  * F001-Fix (Adversary): Wetter-Metriken liegen in display_config.metrics,
  * nicht in report_config.metrics.
- * #3297 (ADR-0124 Nr. 5): „Layout konfiguriert“ liest allein die Tabelle
- * „Was steht wo“ (`placements.rows`); Vorlagenname und Altfelder zählen nicht.
+ * #3813: „Wetter" zählt nur die gewählten Metriken; „Was steht wo"
+ * (`placements`) ist Teil des Reiters Wetter und kein eigener Schritt mehr.
  */
 export function setupStepTrip(trip: Trip): SetupStep[] {
 	const stages = trip.stages ?? [];
 	const dc = trip.display_config ?? {};
 	const dcMetrics = Array.isArray(dc.metrics) ? dc.metrics : [];
-	const hasMetrics = dcMetrics.length > 0;
-	const rows = dc.placements?.rows;
-	const hasLayout = Array.isArray(rows) && rows.length > 0;
 
 	// Issue #2422 S3 (N2): dieselbe Slot-Regel wie der Versand.
 	const morning = reportSlotAktiv(trip.report_config, 'morning');
 	const evening = reportSlotAktiv(trip.report_config, 'evening');
 
 	return [
-		{ label: tr('bausteine.checkliste.route'), done: stages.length >= 1 },
 		{
 			label: tr('bausteine.checkliste.etappen'),
 			done: stages.some((s) => typeof s?.date === 'string' && s.date.length > 0)
 		},
-		{ label: tr('bausteine.checkliste.wetter'), done: hasMetrics },
-		{ label: tr('bausteine.checkliste.layout'), done: hasLayout },
-		{ label: tr('bausteine.checkliste.reports'), done: morning || evening }
+		{ label: tr('bausteine.checkliste.wetter'), done: dcMetrics.length > 0 },
+		{ label: tr('bausteine.checkliste.zustellung'), done: morning || evening }
 	];
 }
 
+/** Reiter je Trip-Schritt (gleiche Reihenfolge wie `setupStepTrip`). */
+const TRIP_TAB_MAP = ['etappen', 'wetter', 'zustellung#versand'];
+
 /**
- * Setup-Schritte für einen ComparePreset (in fester Reihenfolge):
- *   1. Vergleich  — immer done (Entwurf existiert)
- *   2. Orte       — done wenn location_ids.length >= 1 (#3587, ADR-0107 Nr. 1: ein Ort genügt)
- *   3. Wetter     — done wenn display_config.active_metrics nicht leer ODER keine Liste
+ * Ziel der Aktion auf der Trip-Kachel (#3813, AC-5): ohne Trip oder ohne
+ * Etappen → Anlegen (`/trips/new`); alles erledigt → Übersicht; sonst der
+ * Reiter des ersten offenen Schritts.
+ */
+export function tripCtaHref(trip: Trip | null, steps: SetupStep[]): string {
+	if (!trip || (trip.stages ?? []).length === 0) return '/trips/new';
+	const firstOpen = steps.findIndex((s) => !s.done);
+	if (firstOpen < 0) return `/trips/${trip.id}?tab=uebersicht`;
+	return `/trips/${trip.id}?tab=${TRIP_TAB_MAP[firstOpen] ?? 'uebersicht'}`;
+}
+
+/**
+ * Setup-Schritte für einen ComparePreset (in fester Reihenfolge, je Schritt ein Reiter, ADR-0109):
+ *   1. Orte       — done wenn location_ids.length >= 1 (#3587, ADR-0107 Nr. 1: ein Ort genügt)
+ *   2. Wetter     — done wenn display_config.active_metrics nicht leer ODER keine Liste
  *      gespeichert (dann gilt die Vorlage); offen nur bei ausdrücklich leerer Liste.
  *      #2794 Fix-Loop B4: alte ideal_ranges werden nicht mehr ausgewertet (und nie verändert).
- *   4. Layout je Kanal — done wenn display_config.active_metrics nicht leer (Nutzer hat
- *      tatsächlich Metriken ausgewählt)
- *   5. Versand    — done wenn report_config.morning_enabled || evening_enabled
+ *   3. Zustellung — done wenn report_config.morning_enabled || evening_enabled
  *
  * F002-Fix (Adversary): Orte liegen in location_ids (string[]), nicht locations.
- * Idealwerte und Layout in display_config; Versand in report_config.
- *
- * F006-Fix (Adversary, #1351 Fix-Loop): channel_layouts/preset_name sind seit
- * #1351 (AC-6) kein Compare-Feld mehr und werden vom Editor nie gesetzt — als
- * Fortschritts-Signal wären sie ab sofort dauerhaft leer. active_metrics ist
- * der Tab, den der Nutzer tatsächlich bedient (analog Trip-Schritt „Wetter").
+ * #3813: die Alt-Schritte „Vergleich" und „Layout je Kanal" sind entfallen.
  */
 export function setupStepCompare(preset: ComparePreset): SetupStep[] {
 	const locCount = Array.isArray(preset.location_ids) ? preset.location_ids.length : 0;
 
 	const dc = (preset.display_config ?? {}) as Record<string, unknown>;
 	const activeMetrics = dc['active_metrics'];
-	const hasLayout = Array.isArray(activeMetrics) && activeMetrics.length > 0;
 	// #2794 Fix-Loop B4: wie der Reiter Wetter — ohne gespeicherte Liste gilt die Vorlage.
-	const hasWetter = hasLayout || !Array.isArray(activeMetrics);
+	const hasWetter = !Array.isArray(activeMetrics) || activeMetrics.length > 0;
 
 	const rc = (preset as unknown as Record<string, unknown>)['report_config'];
 	const rcObj = rc && typeof rc === 'object' && !Array.isArray(rc)
@@ -112,11 +108,9 @@ export function setupStepCompare(preset: ComparePreset): SetupStep[] {
 		rcObj['morning_enabled'] === true || rcObj['evening_enabled'] === true;
 
 	return [
-		{ label: tr('bausteine.checkliste.vergleich'), done: true },
 		{ label: tr('bausteine.checkliste.orte'), done: locCount >= 1 },
 		{ label: tr('bausteine.checkliste.wetter'), done: hasWetter },
-		{ label: tr('bausteine.checkliste.layout'), done: hasLayout },
-		{ label: tr('bausteine.checkliste.versand'), done: hasActiveSend }
+		{ label: tr('bausteine.checkliste.zustellung'), done: hasActiveSend }
 	];
 }
 

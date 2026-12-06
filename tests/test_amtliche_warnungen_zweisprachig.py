@@ -445,12 +445,14 @@ def test_briefing_mail_warnblock_quelle_englisch():
 def test_briefing_telegram_warnung_voller_umfang_und_quelle_englisch():
     from types import SimpleNamespace
 
-    from output.renderers.narrow import _official_alert_bubble
+    from output.renderers.narrow import _amtliche_warnungen
     from tests.helpers.telegram_briefing_fixture import TZ as TTZ, _segment
 
     brand = _alarm("wildfire_risk", 3, "Waldbrand-Gefahr — Stufe 3", source="meteo_forets")
     segs = [_segment(1, (0.0, 8.4), (7, 12), [brand]), _segment("Ziel", (8.4, 14.2), (12, 16), [brand])]
     trip = SimpleNamespace(all_waypoints=[0, 1], alert_channel_thresholds={})
-    text = _official_alert_bubble(segs, TTZ, trip, lang="en").text
-    assert f" · {t('warnung.umfang.gesamte_route', 'en')} · " in text
+    # #3712: Warnzeile im Achtung-Block, Quelle in den aufklappbaren Datenhinweisen.
+    zeilen, quellen = _amtliche_warnungen(segs, TTZ, trip, lang="en")
+    text = "\n".join(zeilen + quellen)
+    assert len(zeilen) == 1 and zeilen[0].endswith(f" · {t('warnung.umfang.gesamte_route', 'en')}")
     assert oa.official_alert_source_label("meteo_forets", lang="en") in text

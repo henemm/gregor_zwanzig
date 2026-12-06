@@ -771,14 +771,15 @@ def test_f002_unbekannter_kanal_faellt_auf_low():
 def test_t6_telegram_briefing_zeigt_gelbe_warnung_ohne_wert_weiterhin():
     """T6 / AC-11 / AC-13: das Telegram-Briefing nutzt die Telegram-Schwelle
     (Vorbelegung gering) und zeigt die gelbe Warnung weiterhin."""
-    from output.renderers.narrow import _official_alert_bubble
+    from output.renderers.narrow import _amtliche_warnungen
     from tests.unit.test_renderers_email import _make_segment_weather
 
     sw = _make_segment_weather()
     sw.official_alerts = [_gelb_alert()]
-    bubble = _official_alert_bubble([sw], ZoneInfo("UTC"), trip=_briefing_trip(None))
-    assert bubble is not None and "Amtliche Warnung" in bubble.text, (
-        f"T6: Telegram ohne Wert muss die gelbe Warnung zeigen: {bubble!r}"
+    # #3712: Warnzeilen im Achtung-Block der ersten Nachricht statt eigener Bubble.
+    zeilen, _quellen = _amtliche_warnungen([sw], ZoneInfo("UTC"), trip=_briefing_trip(None))
+    assert len(zeilen) == 1 and zeilen[0].startswith("🟡 <b>"), (
+        f"T6: Telegram ohne Wert muss die gelbe Warnung zeigen: {zeilen!r}"
     )
 
 

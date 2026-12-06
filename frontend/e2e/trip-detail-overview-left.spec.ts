@@ -6,15 +6,19 @@
 // Voraussetzung: Test-Trip `e2e-cockpit-test` aus global.setup.ts
 // (3 Stages: Gestern 2026-05-11, Heute 2026-05-12, Morgen 2026-05-13).
 //
-// Erwartet: Alle Tests scheitern in RED-Phase, weil
-//   - TripOverview.svelte noch nicht existiert
-//   - FullProfile / StageList / StageDetailRow noch nicht existieren
-//   - TestIDs trip-overview, trip-full-profile, trip-stage-list, trip-stage-row-*
-//     noch nicht im DOM sind.
+// #3774: Die ursprüngliche Etappen-Kartenliste (eigene Komponenten mit Code-Pille,
+// data-selected/data-active und Leer-Hinweis) war seit HubOverview tot und ist gelöscht.
+// Die Übersicht zeigt FullProfile + je Etappe eine TripStageRow (TestID
+// `trip-stage-row-<index>`). AC-2, AC-7 und AC-15 prüfen jetzt diese Zeilen; AC-6 nur noch
+// das Profil. AC-8, AC-9, AC-10 und AC-18 sind entfernt: sie prüften Merkmale der gelöschten
+// Karten (Code-Pille, Datum „TT.MM.", „Hm", data-selected/data-active), die TripStageRow
+// nicht hat. Inhalt und Lesbarkeit der Zeilen: trip-hub-etappenliste-titel.spec.ts.
 
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 const TRIP_ID = 'e2e-cockpit-test';
+/** Etappenzeile der Übersicht (TripStageRow, `data-testid="trip-stage-row-{index}"`). */
+const zeile = (page: Page, i: number) => page.getByTestId(`trip-stage-row-${i}`);
 const STAGE_1 = 'e2e-stage-1'; // Gestern
 const STAGE_2 = 'e2e-stage-2'; // Heute (aktive Stage)
 const STAGE_3 = 'e2e-stage-3'; // Morgen
@@ -39,15 +43,15 @@ test.describe('Epic #135 Step 4 — Trip-Detail Overview, linke Spalte (#156 + #
 	// HubOverview + Hub-Kopf abgelöst (#487, #1435 E3a, #2347 S2), 0 Treffer für
 	// diese testids in frontend/src. Nachfolger: hub-kopf-aufbau.spec.ts.
 
-	test('AC-2: FullProfile + StageList in DOM-Reihenfolge', async ({ page }) => {
+	test('AC-2: FullProfile + Etappenzeilen in DOM-Reihenfolge', async ({ page }) => {
 		await page.goto(`/trips/${TRIP_ID}`);
 		await expect(page.getByTestId('trip-full-profile')).toBeVisible();
-		await expect(page.getByTestId('trip-stage-list')).toBeVisible();
+		await expect(zeile(page, 0)).toBeVisible();
 
-		// DOM-Reihenfolge prüfen: trip-full-profile vor trip-stage-list innerhalb left-column
+		// DOM-Reihenfolge prüfen: trip-full-profile vor der ersten Etappenzeile
 		const orderOk = await page.evaluate(() => {
 			const profile = document.querySelector('[data-testid="trip-full-profile"]');
-			const list = document.querySelector('[data-testid="trip-stage-list"]');
+			const list = document.querySelector('[data-testid="trip-stage-row-0"]');
 			if (!profile || !list) return false;
 			// DOCUMENT_POSITION_FOLLOWING = 4
 			return (profile.compareDocumentPosition(list) & 4) !== 0;
@@ -142,19 +146,13 @@ test.describe('Epic #135 Step 4 — Trip-Detail Overview, linke Spalte (#156 + #
 			});
 		});
 		expect(hasOutline).toBe(true);
-
-		// Card der Stage 2 ist data-selected="true"
-		await expect(page.getByTestId(`trip-stage-row-${STAGE_2}`)).toHaveAttribute(
-			'data-selected',
-			'true'
-		);
 	});
 
-	test('AC-7: StageList rendert 3 Cards für 3 Stages in Reihenfolge', async ({ page }) => {
+	test('AC-7: Übersicht rendert 3 Etappenzeilen für 3 Stages in Reihenfolge', async ({ page }) => {
 		await page.goto(`/trips/${TRIP_ID}`);
-		await expect(page.getByTestId(`trip-stage-row-${STAGE_1}`)).toBeVisible();
-		await expect(page.getByTestId(`trip-stage-row-${STAGE_2}`)).toBeVisible();
-		await expect(page.getByTestId(`trip-stage-row-${STAGE_3}`)).toBeVisible();
+		await expect(zeile(page, 0)).toContainText('Gestern');
+		await expect(zeile(page, 1)).toContainText('Heute');
+		await expect(zeile(page, 2)).toContainText('Morgen');
 
 		// Reihenfolge im DOM
 		const order = await page.evaluate(
@@ -167,106 +165,9 @@ test.describe('Epic #135 Step 4 — Trip-Detail Overview, linke Spalte (#156 + #
 				const r2ToR3 = (r2.compareDocumentPosition(r3) & 4) !== 0;
 				return r1ToR2 && r2ToR3;
 			},
-			{ s1: STAGE_1, s2: STAGE_2, s3: STAGE_3 }
+			{ s1: 0, s2: 1, s3: 2 }
 		);
 		expect(order).toBe(true);
-	});
-
-	test('AC-8: Stage-Card zeigt Code + Datum + km + Hm + Waypoint-Count + Stage-Name', async ({
-		page
-	}) => {
-		await page.goto(`/trips/${TRIP_ID}`);
-		const card2 = page.getByTestId(`trip-stage-row-${STAGE_2}`);
-		await expect(card2).toBeVisible();
-
-		// Code-Pill T02 (zweite reguläre Stage)
-		const pill = page.getByTestId(`trip-stage-row-code-${STAGE_2}`);
-		await expect(pill).toBeVisible();
-		await expect(pill).toContainText(/T0?2/);
-
-		// Stage-Name "Heute"
-		await expect(card2).toContainText('Heute');
-
-		// Datum-Format "DD.MM." gemaess Spec — heutiges Datum dynamisch
-		// berechnen, weil global.setup.ts STAGE_2 immer auf `today` setzt.
-		// Hartes Datum (z.B. "12.05.") wuerde nur am Spec-Erstelltag passen
-		// und ist Test-Drift, kein realer Verhaltensvertrag.
-		const today = new Date();
-		const todayDdMm =
-			String(today.getDate()).padStart(2, '0') +
-			'.' +
-			String(today.getMonth() + 1).padStart(2, '0') +
-			'.';
-		await expect(card2).toContainText(todayDdMm);
-
-		// km-Wert (Distanz STAGE_2 ≈ 11 km zwischen wp-2 und wp-3 → "km" sichtbar)
-		await expect(card2).toContainText(/km/);
-
-		// Hm (Aufstieg/Abstieg) sichtbar
-		await expect(card2).toContainText(/Hm/);
-
-		// Waypoint-Count = 2
-		await expect(card2).toContainText('2');
-	});
-
-	test('AC-9: Klick auf Card 1 → data-selected="true", Outline im Profil bei Stage 1', async ({
-		page
-	}) => {
-		await page.goto(`/trips/${TRIP_ID}`);
-		await page.getByTestId(`trip-stage-row-${STAGE_1}`).click();
-
-		// Card 1 selected, andere nicht
-		await expect(page.getByTestId(`trip-stage-row-${STAGE_1}`)).toHaveAttribute(
-			'data-selected',
-			'true'
-		);
-		await expect(page.getByTestId(`trip-stage-row-${STAGE_2}`)).toHaveAttribute(
-			'data-selected',
-			'false'
-		);
-		await expect(page.getByTestId(`trip-stage-row-${STAGE_3}`)).toHaveAttribute(
-			'data-selected',
-			'false'
-		);
-
-		// Selected-Outline im SVG sichtbar
-		const hasOutline = await page.evaluate(() => {
-			const profile = document.querySelector('[data-testid="trip-full-profile"]');
-			if (!profile) return false;
-			const rects = Array.from(profile.querySelectorAll('rect'));
-			return rects.some((r) => {
-				const fill = r.getAttribute('fill');
-				const stroke = r.getAttribute('stroke');
-				return (fill === 'none' || fill === '') && stroke !== null && stroke !== 'none';
-			});
-		});
-		expect(hasOutline).toBe(true);
-	});
-
-	test('AC-10: Bidirektional — Klick im Profil dann auf Card → Card-Status in Sync', async ({
-		page
-	}) => {
-		await page.goto(`/trips/${TRIP_ID}`);
-
-		// 1) Klick im Profil auf Stage 2
-		await page.getByTestId(`trip-full-profile-stage-${STAGE_2}`).click();
-		await expect(page.getByTestId(`trip-stage-row-${STAGE_2}`)).toHaveAttribute(
-			'data-selected',
-			'true'
-		);
-
-		// 2) Klick auf Card von Stage 1
-		await page.getByTestId(`trip-stage-row-${STAGE_1}`).click();
-
-		// Card 1 selected, Card 2 nicht mehr selected
-		await expect(page.getByTestId(`trip-stage-row-${STAGE_1}`)).toHaveAttribute(
-			'data-selected',
-			'true'
-		);
-		await expect(page.getByTestId(`trip-stage-row-${STAGE_2}`)).toHaveAttribute(
-			'data-selected',
-			'false'
-		);
 	});
 
 	test('AC-15: Empty-State bei stages = []', async ({ page, request }) => {
@@ -282,9 +183,9 @@ test.describe('Epic #135 Step 4 — Trip-Detail Overview, linke Spalte (#156 + #
 
 		await page.goto(`/trips/${EMPTY_TRIP_ID}`);
 
-		// Empty-States sichtbar
+		// Empty-State sichtbar (der Leer-Hinweis steht im Profil); keine Etappenzeile
 		await expect(page.getByTestId('trip-full-profile-empty')).toBeVisible();
-		await expect(page.getByTestId('trip-stage-empty')).toBeVisible();
+		await expect(zeile(page, 0)).toHaveCount(0);
 
 		// Kein SVG mit Polyline
 		const polylineCount = await page
@@ -309,43 +210,5 @@ test.describe('Epic #135 Step 4 — Trip-Detail Overview, linke Spalte (#156 + #
 		}
 		// Step 2: Breadcrumb (Issue #699: innere nav entfernt → äußere Bar)
 		await expect(page.getByTestId('trip-detail-breadcrumb-bar')).toBeVisible();
-	});
-
-	test('AC-18: Active + Selected gleichzeitig möglich (heutige Stage angeklickt)', async ({
-		page
-	}) => {
-		await page.goto(`/trips/${TRIP_ID}`);
-		// Klick auf die heutige Stage (STAGE_2)
-		await page.getByTestId(`trip-stage-row-${STAGE_2}`).click();
-
-		const card = page.getByTestId(`trip-stage-row-${STAGE_2}`);
-		await expect(card).toHaveAttribute('data-selected', 'true');
-		await expect(card).toHaveAttribute('data-active', 'true');
-
-		// Im SVG sind Active-Fill (opacity zwischen 0 und 1) UND Selected-Outline (stroke != none) sichtbar
-		const both = await page.evaluate(() => {
-			const profile = document.querySelector('[data-testid="trip-full-profile"]');
-			if (!profile) return { activeFill: false, selectedOutline: false };
-			const rects = Array.from(profile.querySelectorAll('rect'));
-			const activeFill = rects.some((r) => {
-				const fill = r.getAttribute('fill');
-				const opacity = r.getAttribute('opacity');
-				return (
-					fill !== null &&
-					fill !== 'none' &&
-					opacity !== null &&
-					parseFloat(opacity) > 0 &&
-					parseFloat(opacity) < 1
-				);
-			});
-			const selectedOutline = rects.some((r) => {
-				const fill = r.getAttribute('fill');
-				const stroke = r.getAttribute('stroke');
-				return (fill === 'none' || fill === '') && stroke !== null && stroke !== 'none';
-			});
-			return { activeFill, selectedOutline };
-		});
-		expect(both.activeFill).toBe(true);
-		expect(both.selectedOutline).toBe(true);
 	});
 });

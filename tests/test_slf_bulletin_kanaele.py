@@ -23,6 +23,7 @@ stehen nur innerhalb der Tests.
 """
 from __future__ import annotations
 from tests.helpers.ampel_allgemein import AMPEL_ALLGEMEIN, PRESET_ALLGEMEIN
+from tests.helpers.kurzform_zeilen import pruefe_paritaet_mehrzeilig
 
 import dataclasses
 import re
@@ -452,12 +453,13 @@ def test_ac20_telegram_langform_zeigt_feinstufe_in_zeile_und_kopfzeile(monkeypat
 
 def test_ac20_telegram_kurzform_ist_identisch_zum_sms_text_ohne_feinstufe(monkeypatch):
     """AC-20. GIVEN dieselbe Warnung (Positivkontrolle ``level_modifier == "-"``) WHEN der Trip-Alarm
-    im Telegram-Kurzstil versendet wird THEN ist die Telegram-Nachricht identisch zur SMS und
-    traegt ``AV3`` ohne Feinstufe."""
+    im Telegram-Kurzstil versendet wird THEN ist die Telegram-Nachricht normalisiert identisch
+    zur SMS (#3760: ein Wertepaar je Zeile) und traegt ``AV3`` ohne Feinstufe."""
     mit = _trip_versand(monkeypatch, _muenstertal_minus(monkeypatch), telegram_style="kurzform")
     telegram, sms = _einzige(mit, "telegram")["body"], _einzige(mit, "sms")["body"]
 
-    assert telegram == sms
+    # #3760: Kurzform mehrzeilig, normalisiert Zeichen fuer Zeichen die SMS.
+    pruefe_paritaet_mehrzeilig(telegram, sms)
     assert len(_av_token(telegram, 3)) == 1 and not _FEINSTUFE_SMS.search(telegram), telegram
 
 

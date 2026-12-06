@@ -1,3 +1,9 @@
+---
+entity_id: issue_568_home_redesign
+status: implemented
+superseded_by: [feat_3260_s4a_oberflaeche_checkliste_kuerzel (5 Schritte)]
+---
+
 # Spec: Startseite-Redesign — Cockpit + Planungs-/Leerzustand (#568)
 
 **Issue:** #568  
@@ -62,6 +68,8 @@ sobald die nächste Reise startet."
 
 Zwei Karten: nächster geplanter Trip + ältester unvollständiger Vergleich
 (erster ComparePreset ohne ≥ 1 aktivem Kanal).
+
+> **Überholt (#3813, Spec `feat_3260_s4a_oberflaeche_checkliste_kuerzel.md`):** Die „5 Schritte“ unten gelten nicht mehr. Seit ADR-0109 nennt die Checkliste nur die Reiter: Trip Etappen · Wetter · Zustellung, Orte Orte · Wetter · Zustellung (drei Schritte).
 
 **Trip-Schritte** (in Reihenfolge):
 1. Route — done wenn `stages.length >= 1`

@@ -13,6 +13,7 @@ die Katalog-``compact_label`` gemappt.
 from __future__ import annotations
 
 import inspect
+import re
 from dataclasses import dataclass
 from datetime import date
 from typing import TYPE_CHECKING, Optional
@@ -25,8 +26,8 @@ if TYPE_CHECKING:
     from services.day_comparison import DayComparison
 
 from app.ampel import (
-    AMPEL_RELATIV, ampel_schaerfe, faerbt_an, gelb_oder_schlechter, hat_ampel, resolve_ampel,
-    schlimmster_index,
+    AMPEL_RELATIV, ampel_schaerfe, ampel_stufe, faerbt_an, gelb_oder_schlechter, hat_ampel,
+    resolve_ampel, schlimmster_index, thunder_color,
 )
 from app.metric_catalog import get_metric
 from i18n import Lang, fmt_date, t, tn
@@ -36,6 +37,9 @@ from utils.timezone import local_dt, local_hour
 
 from output.renderers.alert.render import _esc
 from output.renderers.fallback_notice import build_fallback_lines, select_fallback_meta
+from output.renderers.telegram_blocks import (
+    AMPEL_PUNKT, aufklappbar, pre_tabelle, stunde, warn_zeile, wert_zeile,
+)
 from output.renderers.briefing_typ import briefing_typ
 from output.renderers.channel_layout import (
     VISIBILITY_GATE_IDS, render_for_channel, telegram_metric_notice,
@@ -45,7 +49,7 @@ from output.renderers.day_window import (
     hiking_field_min_max_ts, night_temp_min_c, night_wind_chill_min_c,
 )
 from app.thunder_scale import thunder_label
-from output.metric_format import NO_VALUE, messwerte
+from output.metric_format import NO_VALUE, messwerte, mit_einheit
 from output.renderers.compare_outlook_metric_ids import outlook_columns
 from output.renderers.email.helpers import (
     fmt_bezug_hinweis, fmt_bezug_wert, fmt_val, format_trend_tokens,
@@ -493,18 +497,21 @@ class TelegramBubble:
     reply_markup: Optional[dict] = None
 
 
-def _official_alert_bubble(
+def _amtliche_warnungen(
     segments: list[SegmentWeatherData], tz: ZoneInfo, trip: Optional["Trip"] = None,
     *, lang: Lang = "de",
-) -> Optional[TelegramBubble]:
-    """Amtliche Warnungen als eigene Bubble (Issue #1318 Scheibe B, AC-8).
+) -> tuple[list[str], list[str]]:
+    """Amtliche Warnungen der ersten Nachricht (#3712, vorher eigene Bubble
+    #1318 Scheibe B): ``(Warnzeilen, Quellenzeilen)`` als Telegram-HTML.
 
-    Nutzt den GETEILTEN `render_official_alert_telegram` — kein zweiter
-    Renderer, keine SMS-Kuerzel, keine Kappung (Telegram ist ausgeschrieben).
+    Je Warnung eine Zeile ``{Ampelpunkt} <b>{Ereignis}</b> · {Zeitraum}``
+    (Muster des Orte-Steckbriefs, ``telegram_blocks.warn_zeile``), hoechste
+    Stufe zuerst, dahinter der Umfang (Segmente) wie bisher in der Warn-
+    Nachricht. Quelle, Lagebericht-Link und Behoerden-Hinweise stehen in den
+    aufklappbaren Datenhinweisen. Ohne Warnung >= Schwelle: ``([], [])``.
     Gefiltert wird ueber dieselbe Schwelle wie die Trip-SMS: beide Kanaele
     zeigen dieselbe Teilmenge, nur unterschiedlich lang ausformuliert
-    (ADR-0025). Ohne Warnung >= Filter -> `None` -> Bubble-Liste bleibt
-    bit-identisch zum Stand vor #1318.
+    (ADR-0025).
 
     Issue #1461 S3b-2a: die Schwelle ist die per Telegram-Kanal eingestellte
     Trip-Kanal-Schwelle (Startwert 'gering' == Stufe 2) statt des aelteren
@@ -515,19 +522,38 @@ def _official_alert_bubble(
     Warnung selbst haengt an den Segmenten und darf nie an einem fehlenden
     Kontext-Parameter scheitern.
     """
-    import services.alert_urgency as alert_urgency
     from output.renderers.alert.official_alerts import (
-        build_official_alert_notices, official_alert_source_label,
-        render_official_alert_telegram,
+        _display_label, _format_validity, _is_eaws, _level_emoji, _sort_notices,
+        official_alert_authority_notes, official_alert_source_label,
     )
 
+    notices, alerts = _warn_notices(segments, trip, lang=lang)
+    if not notices:
+        return [], []
+    ordered = _sort_notices(notices)
+    zeilen = [warn_zeile(
+        _level_emoji(n.alert.level), _display_label(n.alert, lang=lang),
+        _format_validity(n.alert, tz=tz, lang=lang) if n.alert.valid_from and n.alert.valid_to
+        else "", n.scope_label,
+    ) for n in ordered]
+    quellen = [" · ".join(dict.fromkeys(
+        official_alert_source_label(a.source, lang=lang) for a in alerts))]
+    quellen += [n.alert.url for n in ordered if _is_eaws(n.alert) and n.alert.url]
+    quellen += official_alert_authority_notes([n.alert for n in ordered], lang=lang)
+    return zeilen, [_esc(q) for q in quellen]
+
+
+def _warn_notices(segments: list[SegmentWeatherData], trip: Optional["Trip"], *,
+                  lang: Lang) -> tuple[list, list]:
+    """(Notices, gefilterte Warnungen) ab der Telegram-Schwelle des Trips
+    (#1461 S3b-2a, #2801: eine Quelle, Vorbelegung 'gering')."""
+    import services.alert_urgency as alert_urgency
+    from output.renderers.alert.official_alerts import build_official_alert_notices
     from services.alert_channel_threshold import resolve_threshold
 
-    # Issue #2801: Telegram-Schwelle aus der einen Quelle (Vorbelegung 'gering').
     _min_level = alert_urgency.min_official_level_for_threshold(resolve_threshold(
         "telegram", trip.alert_channel_thresholds if trip else None,
     ))
-
     tagged = [
         (alert, [str(sd.segment.segment_id)])
         for sd in segments
@@ -535,17 +561,8 @@ def _official_alert_bubble(
         if alert.level >= _min_level
     ]
     if not tagged:
-        return None
-    notices = build_official_alert_notices(trip, tagged, lang=lang)
-    if not notices:
-        return None
-    sources = list(dict.fromkeys(
-        official_alert_source_label(alert.source, lang=lang) for alert, _ in tagged
-    ))
-    return TelegramBubble(text=render_official_alert_telegram(
-        notices, prefix=t("telegram.warnung.praefix", lang), source_label=" · ".join(sources), tz=tz,
-        lang=lang,
-    ))
+        return [], []
+    return build_official_alert_notices(trip, tagged, lang=lang), [a for a, _ in tagged]
 
 
 # Issue #2792 S1c-4b: das gemeinsame Praedikat „gelb oder schlechter" ist
@@ -555,17 +572,21 @@ def _official_alert_bubble(
 # Einheit wie die Ampel-Grenzen, keine Umrechnung.
 
 
-def _sonnen_tageswert(metric_id: str, label: str, seg_tables: list[list[dict]], fkeys: set[str],
-                      *, ampel: dict, lang: Lang, format_modes: Optional[dict[str, str]]) -> str:
+def _sonnen_tageswert(metric_id: str, seg_tables: list[list[dict]], fkeys: set[str],
+                      *, ampel: dict, lang: Lang,
+                      format_modes: Optional[dict[str, str]]) -> tuple[str, Optional[float]]:
     """Issue #2799 S7a2: Sonnenstunden nur als Tageswert (Summe der Stunden-
     anteile ``_sunny_hours`` im Tagesfenster) in der Form des Katalogs
     (Roh: Zahl, Einfach: Tageswort); Marke ``@hh`` = sonnigste Stunde, nur wenn
-    der Tageswert nach der Ampel gelb oder schlechter ist."""
+    der Tageswert nach der Ampel gelb oder schlechter ist.
+
+    Rueckgabe ``(Wert, Tageswert)`` -- der Tageswert traegt die Ampelstufe der
+    Wertzeile (#3712); ``None`` ohne Zeilen."""
     from output.metric_format import darstellung
 
     rows = [r for rows in seg_tables for r in rows]
     if not rows:
-        return f"{label} {NO_VALUE}"
+        return NO_VALUE, None
     total = round(sum(float(r.get("_sunny_hours") or 0.0) for r in rows), 1)
     key = _col_key(metric_id)
     mode = (format_modes or {}).get(key)
@@ -574,14 +595,55 @@ def _sonnen_tageswert(metric_id: str, label: str, seg_tables: list[list[dict]], 
                        fmt="simplified" if einfach else "raw", ampel=ampel,
                        wertart="tag", lang=lang).text
     if not gelb_oder_schlechter(ampel, metric_id, total):
-        return f"{label} {text}"
+        return text, total
     peak = max(rows, key=lambda r: float(r.get("_sunny_hours") or 0.0))
     # Ohne jede Sonnenstunde gibt es keine sonnigste Stunde -> keine Marke.
     stunde = peak.get("time", "") if peak.get("_sunny_hours") else ""
-    return f"{label} {text}@{stunde}" if stunde else f"{label} {text}"
+    return (f"{text}@{stunde}" if stunde else text), total
+
+
+#: Schaerfe eines Werts ohne Hervorhebung (Form wie ``ampel_schaerfe``).
+_KEINE_SCHAERFE: tuple = (0, 0.0)
+
+
+def _stufe_der_zahlen(metric_id: str, zahlen: list[float],
+                      *, ampel: dict) -> tuple[Optional[str], tuple]:
+    """Issue #3712: (Ampelstufe ab gelb oder ``None``, Schaerfe) der
+    schlechteren der bereits berechneten Zahlen einer Wertzeile
+    (``ampel_schaerfe``). Groessen ohne Ampel tragen keine Stufe."""
+    if not zahlen or not hat_ampel(metric_id):
+        return None, _KEINE_SCHAERFE
+    schlimm = max(zahlen, key=lambda z: ampel_schaerfe(ampel, metric_id, z))
+    stufe = ampel_stufe(ampel, metric_id, schlimm)
+    if stufe not in AMPEL_PUNKT:
+        return None, _KEINE_SCHAERFE
+    return stufe, ampel_schaerfe(ampel, metric_id, schlimm)
+
+
+def _gewitter_stufe(level: Optional[ThunderLevel], *, ampel: dict) -> tuple[Optional[str], tuple]:
+    """Issue #3712: Stufe der Gewitter-Wertzeile ueber die Gewitterfarbe
+    (``thunder_color``); Schaerfe = Stufenrang."""
+    try:
+        stufe_wort = ThunderLevel(level) if level is not None else None
+    except ValueError:  # kein Gewitterwort (z. B. Platzhalter) -> keine Stufe
+        stufe_wort = None
+    farbe = thunder_color(stufe_wort, ampel) if stufe_wort is not None else None
+    if farbe not in AMPEL_PUNKT:
+        return None, _KEINE_SCHAERFE
+    return farbe, (list(AMPEL_PUNKT).index(farbe) + 1, 0.0)
 
 
 def _overview_line(
+    metric_id: str, seg_tables: list[list[dict]], fkeys: set[str], *, ampel: dict, **kwargs,
+) -> str:
+    """Eine Kurzübersicht-Zeile ``{Kürzel} {Wert}`` (String-Huelle um
+    ``_overview_teile``, byte-gleich zum Stand vor #3712)."""
+    label, wert, _stufe, _schaerfe, _blick = _overview_teile(
+        metric_id, seg_tables, fkeys, ampel=ampel, **kwargs)
+    return f"{label} {wert}"
+
+
+def _overview_teile(
     metric_id: str, seg_tables: list[list[dict]], fkeys: set[str],
     *, report_type: str = "evening", night_min_c: Optional[float] = None,
     night_wind_chill_min_c: Optional[float] = None,
@@ -642,14 +704,23 @@ def _overview_line(
     darf diese Zeile keine positive Entwarnung "kein" zeigen (das waere eine
     Aussage ueber ein unbeobachtetes Zeitfenster) -- sie zeigt stattdessen
     den Unsicherheitsmarker "?", identisch zur Fusszeile derselben Bubble.
+
+    Issue #3712 (Variante B, eine Rechenquelle): Rueckgabe ``(Kuerzel, Wert,
+    Stufe, Schaerfe, Blick-Wert)``. Die Stufe (ab gelb, sonst ``None``) entsteht
+    dort, wo die Zahlen schon vorliegen: schlechtere Haelfte der angezeigten
+    Zahlen, Gewitter ueber die Gewitterfarbe, Sonnenstunden ueber den Tageswert.
+    Der Blick-Wert ist dieselbe Aussage fuer "Auf einen Blick": Spanne
+    ``lo – hi`` mit der Stunde genau einmal (``_spanne``), sonst gleich ``Wert``.
     """
     label = _compact_label(metric_id)
     key = _col_key(metric_id)
     if key is None:
-        return f"{label} {NO_VALUE}"
+        return label, NO_VALUE, None, _KEINE_SCHAERFE, NO_VALUE
     if hat_ampel(metric_id) and not faerbt_an("telegram_stunde", metric_id):
-        return _sonnen_tageswert(metric_id, label, seg_tables, fkeys, ampel=ampel, lang=lang,
-                                 format_modes=format_modes)
+        wert, tag = _sonnen_tageswert(metric_id, seg_tables, fkeys, ampel=ampel, lang=lang,
+                                      format_modes=format_modes)
+        return (label, wert, *_stufe_der_zahlen(
+            metric_id, [tag] if tag is not None else [], ampel=ampel), wert)
 
     hiking = None
     if metric_id == "temperature":
@@ -659,8 +730,9 @@ def _overview_line(
 
     hits = [r for rows in seg_tables for r in rows if r.get(key) is not None]
     if not hits and hiking is None:
-        return f"{label} {NO_VALUE}"
+        return label, NO_VALUE, None, _KEINE_SCHAERFE, NO_VALUE
 
+    stufe: tuple[Optional[str], tuple] = (None, _KEINE_SCHAERFE)
     try:
         if hiking is not None:
             lo = fmt_val(key, hiking[0], friendly_keys=fkeys, lang=lang, ampel=ampel,
@@ -682,12 +754,16 @@ def _overview_line(
             peak_hour = hi_row.get("time", "")
             min_hour = lo_row.get("time", "")
         lo_is_night = False
+        lo_zahl = lo_num
         if metric_id in ("temperature", "wind_chill") and report_type == "evening":
             _night_val = (night_min_c if metric_id == "temperature"
                           else night_wind_chill_min_c)
             if _night_val is not None:
                 lo = f"{_night_val:.1f}"
                 lo_is_night = True
+                lo_zahl = float(_night_val)
+        # Issue #3712: Stufe aus den angezeigten Zahlen (schlechtere Haelfte).
+        stufe = _stufe_der_zahlen(metric_id, [lo_zahl, hi_num], ampel=ampel)
         if faerbt_an("telegram_stunde", metric_id):
             # Issue #2792 S1c-4b (AC-1/AC-7, §5): `@h` nur an einer Haelfte,
             # die nach der Abo-Ampel gelb oder schlechter ist (beidseitig);
@@ -697,14 +773,19 @@ def _overview_line(
             hi_tag = (f"@{peak_hour}" if peak_hour
                       and gelb_oder_schlechter(ampel, metric_id, hi_num) else "")
             if lo == hi:
-                value = f"{hi}{hi_tag or lo_tag}"
+                value = blick = f"{hi}{hi_tag or lo_tag}"
             else:
                 value = f"{lo}{lo_tag}-{hi}{hi_tag}"
+                unten = ampel_schaerfe(ampel, metric_id, lo_zahl) > ampel_schaerfe(
+                    ampel, metric_id, hi_num)
+                blick = _spanne(lo, hi, (lo_tag or hi_tag) if unten else (hi_tag or lo_tag))
         elif lo == hi:
-            value = lo
+            value = blick = lo
         else:
-            value = f"{lo}-{hi}@{peak_hour}" if peak_hour else f"{lo}-{hi}"
+            tag = f"@{peak_hour}" if peak_hour else ""
+            value, blick = f"{lo}-{hi}{tag}", _spanne(lo, hi, tag)
     except (TypeError, ValueError):
+        stufe = (None, _KEINE_SCHAERFE)
         if metric_id == "thunder":
             if day_thunder_sev is not None:
                 # #1498: identische Quelle UND identisches Wort wie die
@@ -716,6 +797,7 @@ def _overview_line(
                 else:
                     value = thunder_label(
                         _SEV_TO_THUNDER_LEVEL[day_thunder_sev], lang=lang)
+                    stufe = _gewitter_stufe(_SEV_TO_THUNDER_LEVEL[day_thunder_sev], ampel=ampel)
                     # Issue #2205 (AC-15/16): Hagel aus derselben
                     # Tagesfenster-Quelle wie die Fusszeile.
                     if day_thunder_hail_note:
@@ -733,10 +815,20 @@ def _overview_line(
                 else:
                     value = _cell(metric_id, worst_row, fkeys, ampel=ampel, lang=lang,
                                   format_modes=format_modes)
+                    stufe = _gewitter_stufe(worst_row.get(key), ampel=ampel)
         else:
             value = _cell(metric_id, hits[-1], fkeys, ampel=ampel, lang=lang,
                           format_modes=format_modes)
-    return f"{label} {value}"
+        blick = value
+    return (label, value, *stufe, blick)
+
+
+def _spanne(lo: str, hi: str, stunde_tag: str) -> str:
+    """Issue #3712: Spanne der Zeile "Auf einen Blick" -- ``{lo} – {hi}`` mit
+    der Stunde GENAU EINMAL am Ende (die des massgeblichen Endes, ``@h``;
+    ``wert_zeile`` macht daraus `` · h Uhr``). Die Kuerzelform
+    ``_overview_line`` bleibt unveraendert ``lo@h-hi@h``."""
+    return f"{lo} – {hi}{stunde_tag}"
 
 
 def _segment_mini_header(seg_data: SegmentWeatherData, *, lang: Lang = "de") -> str:
@@ -747,9 +839,14 @@ def _segment_mini_header(seg_data: SegmentWeatherData, *, lang: Lang = "de") -> 
         f"–{seg.end_point.distance_from_start_km:.1f} km"
     )
     height_range = f"↑{seg.ascent_m:.0f} m ↓{seg.descent_m:.0f} m"
-    is_ziel = str(seg.segment_id) == "Ziel"  # i18n-token: Segment-ID, kein Text
-    label = t("telegram.segment.ziel", lang) if is_ziel else f"Segment {seg.segment_id}"
-    return f"{label} · {km_range} · {height_range}"
+    return f"{_segment_bezeichnung(seg_data, lang=lang)} · {km_range} · {height_range}"
+
+
+def _segment_bezeichnung(seg_data: SegmentWeatherData, *, lang: Lang = "de") -> str:
+    """``Segment N`` bzw. ``Ziel`` (Kopf der Segment-Nachricht, Achtung-Zusatz #3712)."""
+    seg_id = seg_data.segment.segment_id
+    is_ziel = str(seg_id) == "Ziel"  # i18n-token: Segment-ID, kein Text
+    return t("telegram.segment.ziel", lang) if is_ziel else f"Segment {seg_id}"
 
 
 def _stage_day(stage: dict, lang: Lang) -> str:
@@ -826,6 +923,24 @@ def _outlook_lines(
     return lines
 
 
+def _ausblick_tageszeilen(rows: list[dict], metrics, lang: Lang, *, ampel) -> list[str]:
+    """Ausblick-Zeilen je Tag aus ``_outlook_lines`` (EIN Zellenbau fuer Trip
+    und Orte, #3712 hierher verlegt), die Stunde ERST umgestellt (`` · 14 Uhr``
+    statt ``@14``) und DANN auf die Telegram-Breite umbrochen -- sonst ragte die
+    laengere Stundenform ueber die Zeilenbreite hinaus (#3047 p9, #3710).
+    Umbrochen wird nur zwischen ganzen Zellen, im festen Zweig wie mit Auswahl
+    (#3594: der Gewitter-Zusatz bleibt ganz); ein ``↳``-Vermerk bleibt
+    unveraendert dahinter."""
+    zeilen: list[str] = []
+    for stage in rows:
+        tag = _outlook_lines([stage], metrics, lang=lang, ampel=ampel)[1:]
+        vermerk = next((i for i, z in enumerate(tag) if z.lstrip().startswith("↳")), len(tag))
+        zellen = [stunde(c, lang) for c in "  ".join(tag[:vermerk]).split("  ") if c]
+        zeilen += _wrap_cells(zellen, _TG_PROSE_WIDTH)
+        zeilen += [stunde(z, lang) for z in tag[vermerk:]]
+    return zeilen
+
+
 def render_telegram_incomplete_hint(missing_count: int, *, lang: Lang = "de") -> str:
     """Hinweis „Briefing unvollstaendig" (Issue #1370). Pure function.
 
@@ -875,10 +990,10 @@ def render_telegram_bubbles_mit_ampel(
 ) -> list[TelegramBubble]:
     """Render die Telegram-Briefing-Bubble-Liste (Issue #1001). Pure function.
 
-    Reihenfolge: Kopf, Kurzuebersicht (alle konfigurierten Metriken,
-    ``telegram_kurzform`` wirkungslos — AC-10), je Segment/Ziel eine Tabellen-
-    Bubble, optionaler Ausblick (nur wenn ``multi_day_trend`` gesetzt),
-    Aktionen (Inline-Keyboard).
+    Reihenfolge (#3712, ADR-0136): erste Nachricht (Kopf, Hinweise, Achtung
+    oder „nichts Auffälliges", „Auf einen Blick" mit allen konfigurierten
+    Metriken, aufklappbare Datenhinweise), je Segment/Ziel eine Tabellen-
+    Bubble, optionaler Ausblick (``<pre>``-Tabelle), Aktionen (Inline-Keyboard).
 
     ``has_gap`` (Issue #1331/#1334 F008): vom echten Versandpfad bereits per
     ``notification_service.compute_has_gap()`` (aus
@@ -896,196 +1011,280 @@ def render_telegram_bubbles_mit_ampel(
     # Issue #2792 S1c-4b / #2799 S7b1a: die Ampel loest der Einstieg
     # ``render_telegram_bubbles`` bzw. das Trip-Briefing auf.
     layout = render_for_channel("telegram", dc, report_type)
-    bubbles: list[TelegramBubble] = []
-    # Issue #1319 Scheibe D: EINE Berechnung, an die Kurzuebersicht-
-    # Temperatur-Zeile durchgereicht (fail-soft None bei fehlendem
-    # night_weather/leerem Nachtfenster).
-    _night_min_c = night_temp_min_c(night_weather, segments, tz)
-    # Issue #1410 (F4): dieselbe Berechnung fuer die gefuehlte Temperatur.
-    _night_felt_min_c = night_wind_chill_min_c(night_weather, segments, tz)
-
-    # Issue #3091 (loest #1417 ab): EINE Tagesfenster-Berechnung, an die Kurzuebersicht-Zeilen fuer
-    # Temperatur/gefuehlte Temperatur durchgereicht -- dieselbe Quelle wie
-    # Mail-Kachelzeile, SMS und Kurzzusammenfassung. `max_ts` derselben
-    # Ableitung liefert die Spitzenstunde (Format wie `_dp_to_row`: `%02d`).
-    _hiking_points = build_day_window_points(
-        segments, night_weather, tz,
-        start_hour=day_window_start_hour, end_hour=day_window_end_hour,
+    fenster = {"start_hour": day_window_start_hour, "end_hour": day_window_end_hour}
+    blick = _blick_zeilen(
+        segments, dc, report_type=report_type, tz=tz, fkeys=fkeys,
+        night_weather=night_weather, has_gap=has_gap, fenster=fenster, ampel=ampel,
+        lang=lang, format_modes=format_modes)
+    warn, quellen = _amtliche_warnungen(segments, tz, trip, lang=lang)
+    # Issue #1331/#1334 F008: has_gap kommt als expliziter Parameter vom
+    # echten Versandpfad -- dieser Renderer rechnet die Luecke nicht nach.
+    footer = _tg_day_footer(
+        [sd for sd in segments if not sd.has_error], dc.get_enabled_metric_ids(),
+        night_weather=night_weather, tz=tz, has_gap=has_gap,
+        day_window_start_hour=day_window_start_hour,
+        day_window_end_hour=day_window_end_hour, lang=lang, ampel=ampel,
     )
+    erste = _erste_nachricht(
+        _kopf_zeilen(trip_name, segments, report_type, tz, stability_result, lang),
+        _hinweis_zeilen(segments, starkregen_hint_text, lang),
+        _achtung_zeilen(blick, segments, seg_tables, warn, ampel=ampel, lang=lang),
+        [w.text for w in blick],
+        _datenhinweise([footer] if footer else [], segments, day_comparison, report_type,
+                       layout.demoted_count, quellen, lang),
+        lang,
+    )
+    bubbles = [TelegramBubble(text=erste)]
+    bubbles += _segment_bubbles(segments, seg_tables, layout, fkeys, ampel=ampel, lang=lang,
+                                format_modes=format_modes)
+    ausblick = _ausblick_bubble(multi_day_trend, outlook_metrics, outlook_state,
+                                outlook_horizon_days, ampel=ampel, lang=lang)
+    if ausblick is not None:
+        bubbles.append(ausblick)
+    # Aktionen-Bubble — einzige Bubble mit reply_markup.
+    bubbles.append(TelegramBubble(
+        text=t("telegram.kopf.aktionen", lang), reply_markup=ACTIONS_BUBBLE_BUTTONS))
+    return bubbles
+
+
+# ---------------------------------------------------------------------------
+# Issue #3712 (ADR-0136): erste Nachricht mit Achtung-Block
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class _Wertzeile:
+    """Eine Zeile „Auf einen Blick" (HTML ``Symbol Label Wert``) mit Stufe/Schaerfe."""
+    mid: str
+    text: str
+    stufe: Optional[str]
+    schaerfe: tuple
+
+
+def _kopf_zeilen(trip_name: str, segments: list[SegmentWeatherData], report_type: str,
+                 tz: ZoneInfo, stability_result: Optional[StabilityResult],
+                 lang: Lang) -> list[str]:
+    """``<b>🥾 {Trip}</b>`` und ``{Briefing-Art} · {Datum}[ · Wetterlage: {Label}]``.
+
+    Datum in Ortszeit (Bug #397) und Kontosprache (#3591); Briefing-Art aus
+    derselben Quelle wie die Mail (#3052). Das Wetterlage-Label bleibt
+    unuebersetzt (Protokoll-Token) und ersetzt die fruehere Zeile ``WL: …``."""
+    zeilen = [f"<b>🥾 {_esc(trip_name)}</b>"] if trip_name else []
+    teile = [t("mail.kopf.briefing", lang, typ=briefing_typ(report_type, lang))]
+    if segments:
+        teile.append(fmt_date_numeric(local_dt(segments[0].segment.start_time, tz), lang))
+    if stability_result is not None:
+        teile.append(t("telegram.kopf.wetterlage", lang, label=stability_result.label))
+    return zeilen + [_esc(" · ".join(teile))]
+
+
+def _hinweis_zeilen(segments: list[SegmentWeatherData], starkregen_hint_text: Optional[str],
+                    lang: Lang) -> list[str]:
+    """„Amtliche Warnungen nicht abrufbar" (#1349) und Starkregen-Kurzfrist-
+    hinweis (#1439) -- sicherheitsrelevant, daher ueber dem Achtung-Block."""
+    zeilen = []
+    if any_official_alerts_unavailable(segments):
+        zeilen.append(_esc(render_official_alerts_unavailable_plain(ascii_safe=False, lang=lang)))
+    if starkregen_hint_text:
+        zeilen.append(_esc(render_starkregen_hint_plain(starkregen_hint_text)))
+    return zeilen
+
+
+def _blick_kontext(segments: list[SegmentWeatherData], *, tz: ZoneInfo,
+                   night_weather: Optional["NormalizedTimeseries"], fenster: dict) -> dict:
+    """Die EINE Tagesfenster-Berechnung je Briefing fuer alle Wertzeilen.
+
+    #1319 D/#1410: Nacht-Untergrenzen; #3091: Temperatur-Extrema aus dem
+    Tagesfenster (``max_ts`` liefert die Spitzenstunde, Format ``%02d``);
+    #1498/#2205: Gewitter und Hagel aus derselben Quelle wie die Fusszeile;
+    #3047 Runde 7 (B-L1): alle Groessen im Tagesfenster wie SMS/Mail."""
+    ok = [sd for sd in segments if not sd.has_error]
+    punkte = build_day_window_points(segments, night_weather, tz, **fenster)
 
     def _extrema(field: str) -> Optional[tuple[float, float, str, str]]:
-        # Issue #2792 S1c-4b: zusaetzlich die Stunde des Minimums (`@h` der
-        # unteren Haelfte, wenn sie gelb oder schlechter ist).
-        found = hiking_field_min_max_ts(_hiking_points, field)
+        found = hiking_field_min_max_ts(punkte, field)
         if found is None:
             return None
         return (found[0], found[1], f"{local_hour(found[3], tz):02d}",
                 f"{local_hour(found[2], tz):02d}")
 
-    _hiking_temp = _extrema("t2m_c")
-    _hiking_felt = _extrema("wind_chill_c")
+    return {
+        "night_min": night_temp_min_c(night_weather, segments, tz),
+        "night_felt": night_wind_chill_min_c(night_weather, segments, tz),
+        "hiking_temp_extrema": _extrema("t2m_c"),
+        "hiking_felt_extrema": _extrema("wind_chill_c"),
+        "day_thunder_sev": _day_window_thunder_severity(ok, night_weather, tz, **fenster),
+        "day_thunder_hail_note": _day_window_hail_note(ok, night_weather, tz, **fenster),
+    }
 
-    # 1. Kopf-Bubble.
-    head_lines: list[str] = []
-    if trip_name:
-        head_lines.extend(_wrap(_esc(trip_name), _TG_PROSE_WIDTH))
-    report_date = ""
-    if segments:
-        # Bug #397: Datums-Header in Ortszeit; #3591: Format in Kontosprache.
-        report_date = fmt_date_numeric(
-            local_dt(segments[0].segment.start_time, tz), lang)
-    # Issue #3052: Briefing-Art in Nutzersprache, dieselbe Quelle wie die Mail.
-    head2 = f"{briefing_typ(report_type, lang)} {report_date}".strip()
-    if head2:
-        head_lines.extend(_wrap(_esc(head2), _TG_PROSE_WIDTH))
-    if stability_result is not None:
-        head_lines.extend(_wrap(_esc(f"WL: {stability_result.label}"), _TG_PROSE_WIDTH))
-    bubbles.append(TelegramBubble(text="\n".join(head_lines)))
 
-    # 1a. Amtliche Warnungen nicht abrufbar (#1349 Scheibe 2) — geteilter
-    # Baustein, direkt nach dem Kopf, weil sicherheitsrelevant.
-    if any_official_alerts_unavailable(segments):
-        bubbles.append(TelegramBubble(
-            text=_esc(render_official_alerts_unavailable_plain(ascii_safe=False, lang=lang))
-        ))
+def _wertzeile(mid: str, wert: str, stufe: Optional[str], schaerfe: tuple,
+               lang: Lang) -> _Wertzeile:
+    """``Symbol Label Wert`` (Katalog-Symbol und -Label, ``@h`` -> `` · h Uhr``),
+    ab gelb mit Ampelpunkt und Fettdruck (``telegram_blocks.wert_zeile``)."""
+    metrik = get_metric(mid)
+    text = wert_zeile(f"{metrik.label(lang)} {_wert_mit_einheit(metrik, wert)}", stufe,
+                      lang=lang, symbol=metrik.symbol)
+    return _Wertzeile(mid, text, stufe, schaerfe)
 
-    # Issue #1439: Starkregen-Kurzfristhinweis (planmaessiger Pfad) — direkt
-    # nach dem Kopf, weil zeitkritisch.
-    if starkregen_hint_text:
-        bubbles.append(TelegramBubble(
-            text=_esc(render_starkregen_hint_plain(starkregen_hint_text))
-        ))
 
-    # 1b. Amtliche Warnungen (#1318 AC-8) — direkt nach dem Kopf, weil
-    # sicherheitsrelevant. Ohne Warnung >= MIN_SMS_LEVEL entfaellt sie ganz.
-    warn_bubble = _official_alert_bubble(segments, tz, trip, lang=lang)
-    if warn_bubble is not None:
-        bubbles.append(warn_bubble)
+# Zahl oder Spanne ``lo – hi`` (#3712), je Ende optional mit eingeschmolzener
+# Himmelsrichtung (`` W``, DE/EN), optional gefolgt von der Stunde ``@h``.
+_ZAHL_RICHTUNG = r"(-?\d+(?:\.\d+)?)( (?:N|NO|NE|O|E|SO|SE|S|SW|W|NW))?"
+_BLICK_ZAHL = re.compile(rf"{_ZAHL_RICHTUNG}(?: – {_ZAHL_RICHTUNG})?(@\d{{1,2}})?")
 
-    # 2. Kurzuebersicht-Bubble — ALLE konfigurierten Metriken (AC-3), immer
-    # vorhanden, unabhaengig von telegram_kurzform (AC-10).
-    # #1498: EINE Tagesfenster-Berechnung fuer die Gewitter-Aussage, an die
-    # Kurzuebersicht durchgereicht — dieselbe Quelle (und Segment-Auswahl),
-    # aus der die Fusszeile unten liest. Kurzuebersicht und Fusszeile
-    # derselben Bubble koennen sich damit strukturell nicht mehr
-    # widersprechen (vorher: Gehzeit-Reihen vs. Tagesfenster).
-    _day_thunder_sev = _day_window_thunder_severity(
-        [sd for sd in segments if not sd.has_error], night_weather, tz,
-        start_hour=day_window_start_hour, end_hour=day_window_end_hour,
-    )
-    _day_thunder_hail_note = _day_window_hail_note(
-        [sd for sd in segments if not sd.has_error], night_weather, tz,
-        start_hour=day_window_start_hour, end_hour=day_window_end_hour,
-    )
-    # #3047 Runde 7 (B-L1): alle Groessen der Kurzuebersicht im Tagesfenster
-    # wie SMS/Mail. Kein Rueckfall auf die Gehzeit-Reihen: liegt keine
-    # Stunde im Fenster, zeigt auch die SMS fuer diese Groessen nichts.
-    _overview_tables = [_day_window_rows(
-        segments, night_weather, tz, dc,
-        start_hour=day_window_start_hour, end_hour=day_window_end_hour,
-    )]
-    overview_lines: list[str] = [t("telegram.kopf.zusammenfassung", lang)]
-    # Issue #1484: die Nacht-Untergrenze der T-Zeile folgt der EIGENEN
-    # Groesse "temperature_night". Ohne aktive "temperature" bekommt sie
-    # abends eine eigene Zeile mit dem Register-Kuerzel (TN).
-    _enabled_ids = set(dc.get_enabled_metric_ids())
-    _night_selected = "temperature_night" in _enabled_ids
-    # Issue #1660 Scheibe A: dieselbe Abspaltung jetzt auch fuer die
-    # gefuehlte Nacht-Untergrenze -- "wind_chill_night" statt unbedingt
-    # "wind_chill".
-    _felt_night_selected = "wind_chill_night" in _enabled_ids
-    # #2422 S6 (B5): zusammengefuehrte Windrichtung hat keine eigene Zeile --
-    # die Richtung steckt in der Windzeile (geteilter Helfer wie Tabelle/Mail).
+
+def _wert_mit_einheit(metrik, wert: str) -> str:
+    """Issue #3712: Katalog-Einheit (``display_unit`` vor ``unit``) hinter einen
+    reinen Zahlen-/Spannenwert, nach derselben Regel wie der Orte-Steckbrief
+    (``metric_format.mit_einheit``: ``°C``/``%`` angeklebt, sonst mit
+    Leerzeichen), vor der Stunde ``@h``. Eine angehaengte Himmelsrichtung
+    steht hinter der Einheit (``20 km/h W``); gleiche Richtung an beiden
+    Enden einer Spanne einmal am Ende (``10 – 52 km/h W``), verschiedene je
+    Ende (``10 km/h SW – 52 km/h W``). Woerter, Symbole, ``–`` und Werte mit
+    eigener Einheit bleiben unveraendert; die Zahlen selbst nie."""
+    m = _BLICK_ZAHL.fullmatch(wert)
+    if m is None:
+        return wert
+    lo, lo_dir, hi, hi_dir, stunde = m.groups()
+    einheit = metrik.display_unit or metrik.unit
+    if hi is None:
+        kern = mit_einheit(lo, einheit) + (lo_dir or "")
+    elif lo_dir == hi_dir:
+        kern = mit_einheit(f"{lo} – {hi}", einheit) + (hi_dir or "")
+    else:
+        kern = (f"{mit_einheit(lo, einheit)}{lo_dir or ''} – "
+                f"{mit_einheit(hi, einheit)}{hi_dir or ''}")
+    return kern + (stunde or "")
+
+
+def _nacht_wertzeile(mid: str, k: dict, enabled: set[str], report_type: str,
+                     *, ampel: dict, lang: Lang) -> Optional[_Wertzeile]:
+    """Issue #1484/#1660: eigene Zeile der Nacht-Untergrenze (``<tag>_night``)
+    nur abends und nur ohne die zugehoerige Tagesgroesse ``<tag>`` (die traegt
+    den Nachtwert selbst)."""
+    wert = k["night_min"] if mid == "temperature_night" else k["night_felt"]
+    if mid.removesuffix("_night") in enabled or report_type != "evening" or wert is None:
+        return None
+    return _wertzeile(mid, f"{wert:.1f}", *_stufe_der_zahlen(mid, [wert], ampel=ampel), lang)
+
+
+def _blick_zeilen(segments: list[SegmentWeatherData], dc: UnifiedWeatherDisplayConfig, *,
+                  report_type: str, tz: ZoneInfo, fkeys: set[str],
+                  night_weather: Optional["NormalizedTimeseries"], has_gap: bool,
+                  fenster: dict, ampel: dict, lang: Lang,
+                  format_modes: Optional[dict[str, str]]) -> list[_Wertzeile]:
+    """„Auf einen Blick": je konfigurierter Metrik eine Zeile in Auswahlfolge
+    (AC-3 von #1001, ``telegram_kurzform`` wirkungslos). Wert, Stufe und
+    Schaerfe aus ``_overview_teile`` -- eine Rechenquelle (Paritaet zu SMS/Mail)."""
     from output.renderers.email.helpers import should_merge_wind_dir
-    _merge_wind_dir = should_merge_wind_dir(dc)
-    for mid in dc.get_enabled_metric_ids():
-        if mid == "wind_direction" and _merge_wind_dir:
-            continue
-        if mid == "temperature_night":
-            if ("temperature" in _enabled_ids or report_type != "evening"
-                    or _night_min_c is None):
-                continue
-            from app.metric_catalog import get_metric
-            overview_lines.extend(_wrap(_esc(
-                f"{get_metric('temperature_night').compact_label} "
-                f"{_night_min_c:.1f}"), _TG_PROSE_WIDTH))
-            continue
-        if mid == "wind_chill_night":
-            if ("wind_chill" in _enabled_ids or report_type != "evening"
-                    or _night_felt_min_c is None):
-                continue
-            from app.metric_catalog import get_metric
-            overview_lines.extend(_wrap(_esc(
-                f"{get_metric('wind_chill_night').compact_label} "
-                f"{_night_felt_min_c:.1f}"), _TG_PROSE_WIDTH))
-            continue
-        # Issue #1728 Scheibe 1: die vier Tagesrichtungen sind reine
-        # Sichtbarkeits-Gates der Kurzform (SMS-Token K/D/FK/FD) und tragen
-        # in der Telegram-Kurzuebersicht keinen eigenen Wert -- die T-/TF-
-        # Zeile zeigt die Spanne dort bereits unbedingt. Ohne diese Ausnahme
-        # entstuenden vier leere Zeilen ("K –", "D –", "FK –", "FD –").
-        # Die beiden Nachtfenster-Skalare sind oben eigens behandelt.
-        if mid in VISIBILITY_GATE_IDS:
-            continue
-        overview_lines.extend(_wrap(_esc(_overview_line(
-            mid, _overview_tables, fkeys, report_type=report_type,
-            night_min_c=_night_min_c if _night_selected else None,
-            night_wind_chill_min_c=(
-                _night_felt_min_c if _felt_night_selected else None
-            ),
-            hiking_temp_extrema=_hiking_temp,
-            hiking_felt_extrema=_hiking_felt,
-            has_gap=has_gap,
-            day_thunder_sev=_day_thunder_sev,
-            day_thunder_hail_note=_day_thunder_hail_note,
-            ampel=ampel, lang=lang, format_modes=format_modes,
-        )), _TG_PROSE_WIDTH))
-    # Issue #1331/#1334 F008: has_gap kommt als expliziter Parameter vom
-    # echten Versandpfad (notification_service.compute_has_gap() aus
-    # day_window.build_day_window_points(), einziger Berechnungspunkt) —
-    # dieser Renderer rechnet die Luecke nicht selbst nach.
-    footer = _tg_day_footer(
-        [sd for sd in segments if not sd.has_error], dc.get_enabled_metric_ids(),
-        night_weather=night_weather, tz=tz,
-        has_gap=has_gap,
-        day_window_start_hour=day_window_start_hour,
-        day_window_end_hour=day_window_end_hour,
-        lang=lang, ampel=ampel,
-    )
-    if footer:
-        overview_lines.append("")
-        overview_lines.extend(_wrap(_esc(footer), _TG_PROSE_WIDTH))
-    # Issue #1492 S2b AC-3: Herkunfts-Vertretung als eigene Zeile(n) UNTER der
-    # Tagesfußzeile, in derselben Kurzübersicht-Bubble. Wortlaut aus dem
-    # geteilten Modul (R6) — identisch zu Voll- und Kompakt-Mail (AC-10). Die
-    # Telegram-KURZFORM erreicht diesen Renderer nicht (sie sendet
-    # `report.sms_text`), deshalb bleibt das SMS-Budget unberührt (AC-7).
-    # Segmentauswahl GETEILT mit den drei Mail-Renderern
-    # (`select_fallback_meta`) — keine kanal-eigene Auswahlregel mehr.
-    for _fb_line in build_fallback_lines(select_fallback_meta(segments)):
-        overview_lines.extend(_wrap(_esc(_fb_line), _TG_PROSE_WIDTH))
-    vortag_line = _tg_vortag_line(day_comparison, report_type, lang=lang)
-    if vortag_line:
-        overview_lines.append("")
-        overview_lines.extend(_wrap(_esc(vortag_line), _TG_PROSE_WIDTH))
-    # Issue #1741: Kappungshinweis (>7 primary-Metriken verlieren ihre
-    # stuendliche Aufloesung in der Segment-Tabelle) -- ans Ende der
-    # Kurzuebersicht, EINMAL fuer den ganzen Trip (dieselbe `layout`-
-    # Berechnung wie die Segment-Tabellen oben, nicht je Segment neu).
-    notice = telegram_metric_notice(layout.demoted_count, context="route", lang=lang)
-    if notice:
-        overview_lines.append("")
-        overview_lines.extend(_wrap(_esc(notice), _TG_PROSE_WIDTH))
-    bubbles.append(TelegramBubble(text="\n".join(overview_lines)))
 
-    # 3./4. Segment-/Ziel-Bubbles: Mini-Header + echte Monospace-Tabelle.
+    k = _blick_kontext(segments, tz=tz, night_weather=night_weather, fenster=fenster)
+    tabellen = [_day_window_rows(segments, night_weather, tz, dc, **fenster)]
+    enabled = set(dc.get_enabled_metric_ids())
+    zeilen: list[_Wertzeile] = []
+    for mid in dc.get_enabled_metric_ids():
+        # vor den Gates: die Nachtfenster-Skalare (Katalog ``*_night``) sind eigens behandelt
+        if mid.endswith("_night"):
+            zeile = _nacht_wertzeile(mid, k, enabled, report_type, ampel=ampel, lang=lang)
+            zeilen += [zeile] if zeile else []
+            continue
+        # #2422 S6 (B5): zusammengefuehrte Windrichtung steckt in der Windzeile;
+        # #1728: die vier Tagesrichtungen sind reine Sichtbarkeits-Gates.
+        if (mid == "wind_direction" and should_merge_wind_dir(dc)) or mid in VISIBILITY_GATE_IDS:
+            continue
+        _label, _kurz, stufe, schaerfe, wert = _overview_teile(
+            mid, tabellen, fkeys, report_type=report_type,
+            night_min_c=k["night_min"] if "temperature_night" in enabled else None,
+            night_wind_chill_min_c=k["night_felt"] if "wind_chill_night" in enabled else None,
+            hiking_temp_extrema=k["hiking_temp_extrema"],
+            hiking_felt_extrema=k["hiking_felt_extrema"], has_gap=has_gap,
+            day_thunder_sev=k["day_thunder_sev"], day_thunder_hail_note=k["day_thunder_hail_note"],
+            ampel=ampel, lang=lang, format_modes=format_modes)
+        zeilen.append(_wertzeile(mid, wert, stufe, schaerfe, lang))
+    return zeilen
+
+
+def _zelle_ab_gelb(mid: str, wert, *, ampel: dict) -> bool:
+    """Erreicht eine Stundenzelle der Segment-Tabelle gelb oder schlechter?"""
+    if wert is None:
+        return False
+    if mid == "thunder":
+        return _gewitter_stufe(wert, ampel=ampel)[0] is not None
+    if not faerbt_an("telegram_stunde", mid):
+        return False
+    try:
+        return gelb_oder_schlechter(ampel, mid, float(wert))
+    except (TypeError, ValueError):
+        return False
+
+
+def _segmente_ab_gelb(mid: str, segments: list[SegmentWeatherData],
+                      seg_tables: list[list[dict]], *, ampel: dict, lang: Lang) -> str:
+    """Segmente bzw. Ziel, deren Stundenzeilen diese Groesse gelb oder
+    schlechter erreichen ("" wenn keines -- nie ein Segment erfinden, das
+    Tagesfenster reicht ueber die Gehzeit hinaus)."""
+    key = _col_key(mid)
+    return ", ".join(
+        _segment_bezeichnung(sd, lang=lang) for sd, rows in zip(segments, seg_tables)
+        if not sd.has_error and any(_zelle_ab_gelb(mid, r.get(key), ampel=ampel) for r in rows))
+
+
+def _achtung_zeilen(blick: list[_Wertzeile], segments: list[SegmentWeatherData],
+                    seg_tables: list[list[dict]], warn: list[str], *, ampel: dict,
+                    lang: Lang) -> list[str]:
+    """``<b>Achtung</b>`` + die Wertzeilen ab gelb (Text = Blick-Zeile, eine
+    Quelle), vom schaerfsten Wert abwaerts, je mit `` · {Segmente}``; danach
+    die amtlichen Warnungen. Ohne beides: ``✅ nichts Auffälliges``."""
+    auffaellig = sorted((w for w in blick if w.stufe), key=lambda w: w.schaerfe, reverse=True)
+    zeilen = []
+    for w in auffaellig:
+        orte = _segmente_ab_gelb(w.mid, segments, seg_tables, ampel=ampel, lang=lang)
+        zeilen.append(f"{w.text} · {_esc(orte)}" if orte else w.text)
+    zeilen += warn
+    if not zeilen:
+        return [_esc(t("telegram.achtung.ruhig", lang))]
+    return [f"<b>{_esc(t('telegram.kopf.achtung', lang))}</b>", *zeilen]
+
+
+def _datenhinweise(fusszeile: list[str], segments: list[SegmentWeatherData],
+                   day_comparison: Optional["DayComparison"], report_type: str,
+                   demoted_count: int, quellen: list[str], lang: Lang) -> str:
+    """Aufklappbarer Block „Hinweise zu den Daten": Tages-Fusszeile, Ersatz-
+    quellen (#1492, Auswahl geteilt mit der Mail), Vortag (#752), Kappungs-
+    hinweis (#1741) und Quellen der amtlichen Warnung; leer -> ""."""
+    zeilen = list(fusszeile)
+    zeilen += build_fallback_lines(select_fallback_meta(segments))
+    vortag = _tg_vortag_line(day_comparison, report_type, lang=lang)
+    notice = telegram_metric_notice(demoted_count, context="route", lang=lang)
+    zeilen += [z for z in (vortag, notice) if z]
+    html_zeilen = [_esc(z) for z in zeilen] + quellen
+    if not html_zeilen:
+        return ""
+    return aufklappbar([f"<b>{_esc(t('telegram.kopf.datenhinweise', lang))}</b>", *html_zeilen])
+
+
+def _erste_nachricht(kopf: list[str], hinweise: list[str], achtung: list[str],
+                     blick: list[str], block: str, lang: Lang) -> str:
+    """Kopf, Leerzeile, ggf. Hinweise, Achtung (oder ✅), Leerzeile,
+    ``<b>Auf einen Blick</b>`` + Wertzeilen, aufklappbare Datenhinweise."""
+    zeilen = [*kopf, ""]
+    if hinweise:
+        zeilen += [*hinweise, ""]
+    zeilen += [*achtung, "", f"<b>{_esc(t('telegram.kopf.blick', lang))}</b>", *blick]
+    return "\n".join(zeilen + ([block] if block else []))
+
+
+def _segment_bubbles(segments: list[SegmentWeatherData], seg_tables: list[list[dict]],
+                     layout, fkeys: set[str], *, ampel: dict, lang: Lang,
+                     format_modes: Optional[dict[str, str]]) -> list[TelegramBubble]:
+    """Je Segment/Ziel eine Bubble: Mini-Header + echte Monospace-Tabelle."""
+    bubbles = []
     for seg_data, rows in zip(segments, seg_tables):
-        seg = seg_data.segment
         if seg_data.has_error:
             bubbles.append(TelegramBubble(text=_esc(
-                t("telegram.segment.keine_daten", lang, id=seg.segment_id))))
+                t("telegram.segment.keine_daten", lang, id=seg_data.segment.segment_id))))
             continue
-
         text_lines = _wrap(_esc(_segment_mini_header(seg_data, lang=lang)), _TG_PROSE_WIDTH)
         if layout.table_columns and rows:
             table_lines = _narrow_table(
@@ -1094,29 +1293,27 @@ def render_telegram_bubbles_mit_ampel(
             escaped_table = "\n".join(_esc(ln) for ln in table_lines)
             text_lines = text_lines + ["<pre>", escaped_table, "</pre>"]
         bubbles.append(TelegramBubble(text="\n".join(text_lines)))
-
-    # 5. Ausblick-Bubble (nur wenn multi_day_trend nicht leer).
-    # #1720 S2: eine bewusst geleerte Auswahl ([]) laesst die Bubble GANZ
-    # entfallen -- auch den Zustands-Fallback (identisch zu compact.py).
-    if outlook_metrics != []:
-        if multi_day_trend:
-            outlook = [_esc(ln) for ln in
-                       _outlook_lines(multi_day_trend, outlook_metrics, lang=lang, ampel=ampel)]
-            bubbles.append(TelegramBubble(text="\n".join(outlook)))
-        elif outlook_state is not None and outlook_state != _OutlookState.FOUND:
-            # Fix #1486: der vierte, gern vergessene Ausgabeweg — Telegram liess
-            # die Bubble bisher kommentarlos weg. Reiner Text, kein HTML-Kasten.
-            state_line = _esc(render_outlook_state_plain(
-                outlook_state, outlook_horizon_days, lang=lang,
-            ))
-            bubbles.append(TelegramBubble(
-                text=t("telegram.kopf.ausblick", lang) + "\n" + state_line))
-
-    # 6. Aktionen-Bubble — einzige Bubble mit reply_markup.
-    bubbles.append(TelegramBubble(
-        text=t("telegram.kopf.aktionen", lang), reply_markup=ACTIONS_BUBBLE_BUTTONS))
-
     return bubbles
+
+
+def _ausblick_bubble(multi_day_trend: Optional[list[dict]], outlook_metrics: Optional[list[dict]],
+                     outlook_state: Optional["OutlookState"], outlook_horizon_days: Optional[int],
+                     *, ampel: dict, lang: Lang) -> Optional[TelegramBubble]:
+    """3-Tages-Ausblick als Kopf + ``<pre>``-Tabelle (#3712, derselbe Zeilenbau
+    wie bei Orten). #1720 S2: eine bewusst geleerte Auswahl ([]) laesst die
+    Bubble GANZ entfallen; Fix #1486: ohne Daten die Zustandszeile."""
+    if outlook_metrics == []:
+        return None
+    kopf = t("telegram.kopf.ausblick", lang)
+    if multi_day_trend:
+        tabelle = pre_tabelle(
+            _ausblick_tageszeilen(multi_day_trend, outlook_metrics, lang, ampel=ampel), lang=lang)
+        return TelegramBubble(text=f"{_esc(kopf)}\n{tabelle}")
+    if outlook_state is not None and outlook_state != _OutlookState.FOUND:
+        state_line = _esc(render_outlook_state_plain(
+            outlook_state, outlook_horizon_days, lang=lang))
+        return TelegramBubble(text=kopf + "\n" + state_line)
+    return None
 
 
 # #2799 S7b1a: der Einstieg ``render_telegram_bubbles`` reicht per ``**kwargs``

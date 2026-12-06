@@ -470,7 +470,10 @@ def test_ac10_kurzform_bleibt_eine_nachricht_mit_sms_text(lang):
     fuer Zeichen der SMS-Text (Protokoll-Token unuebersetzt)."""
     roh = preset(ZEHN, stil="kurzform")
     sms, tg = rendere(roh, lang=lang)
-    assert tg == [sms], f"Kurzform muss [sms] sein, war {tg!r}"
+    # #3758: eine Nachricht, mehrzeilig, normalisiert Zeichen fuer Zeichen die SMS.
+    from tests.helpers.kurzform_zeilen import kurzform_als_sms
+
+    assert len(tg) == 1 and kurzform_als_sms(tg[0]) == sms, f"Kurzform muss [sms] sein, war {tg!r}"
     sms_de, _ = rendere(roh, lang="de")
     assert sms == sms_de, "SMS/Kurzform ist sprachunabhaengig (Protokoll-Token)"
 

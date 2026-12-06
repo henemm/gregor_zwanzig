@@ -4,6 +4,7 @@ type: module
 created: 2026-09-05
 updated: 2026-09-15
 status: draft
+supersedes: [logout_session_blacklist]
 version: "1.1"
 tags: [auth, session, security]
 ---

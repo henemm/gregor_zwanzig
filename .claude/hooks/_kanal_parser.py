@@ -73,10 +73,10 @@ SMS_KUERZEL_MEHRFACH: dict[str, tuple[str, ...]] = {
     "thunder": ("TH:", "TH+:"),
 }
 
-#: Groessen mit zwei SMS-Formen (Roh = Zahl, Einfach = Stufe). Von Hand.
-SMS_EINFACHFORM_IDS: frozenset[str] = frozenset({
-    "cloud_total", "cloud_low", "cloud_mid", "cloud_high",
-})
+#: #3816 (E2): Bewoelkung steht in jeder SMS als Zahl (``CT70@13``). Eine
+#: Wolken-Stufe (``CT:SCT@13``) ist keine gueltige Wolkenform mehr; dieses
+#: Muster dient nur der klaren Fehlermeldung im Kanal-Validator.
+WOLKEN_STUFE = re.compile(r"(C[TLMH]):(CLR|FEW|SCT|BKN|OVC)\b")
 
 #: Symbol -> metric_id (invers zu SMS_KUERZEL_EINZELN/SMS_KUERZEL_MEHRFACH).
 _SMS_SYMBOL_TO_METRIC: dict[str, str] = {}
@@ -93,12 +93,10 @@ def _ist_numerisch(wert: str) -> bool:
 
 #: Wert-Grammatik der SMS-/Kurzform-Tokens (Vorbild test_sms_user_metric_order.py).
 _RANGE_HALF = r"-?\d+|-|\?"
-#: #2422 S6: Einfach-Stufenwerte der SMS (Doppelpunkt gehoert ins Kuerzel, #1824 B:
-#: ``CT:SCT@4``) und optionales Minus vor Zahlen (``TF-3@6``).
-_STUFE = r"(?:CLR|FEW|SCT|BKN|OVC|[LMH]|-)"
+#: Optionales Minus vor Zahlen (``TF-3@6``). Seit #3816 keine Wolken-Stufe
+#: (``CT:SCT@4``) mehr.
 _VALUE_GRAMMAR = (
     rf"(?:(?:{_RANGE_HALF})/(?:{_RANGE_HALF})"
-    rf"|:{_STUFE}(?:@\d+(?:\({_STUFE}@\d+\))?)?"
     r"|(?:-?\d+(?:\.\d+)?%?|[LMH])(?:@\d+(?:\((?:-?\d+(?:\.\d+)?%?|[LMH])@\d+\))?)?|-|\?)"
 )
 
@@ -134,10 +132,8 @@ def parse_sms_artig(text: str) -> tuple[list[str], dict[str, Optional[str]]]:
         if mid in ids:
             continue  # Mehrfachsymbole (TH:/TH+:) -> erste Fundstelle zaehlt
         ids.append(mid)
-        if wert in ("-", "?") or re.fullmatch(r":-(?:@\d+)?", wert):
+        if wert in ("-", "?"):
             modi[mid] = None
-        elif wert.startswith(":"):
-            modi[mid] = "friendly"  # #2422 S6: Einfach-Stufe (CT:SCT@4)
         elif re.fullmatch(r"[LMH]", wert):
             modi[mid] = "friendly"
         else:
@@ -172,8 +168,6 @@ _WARN_FOLGE = re.compile(r"[A-Z]{2,3}(?::[LMH](?:@\d+)?)?|AV\d")
 def _wert_passt(symbol: str, wert: str) -> bool:
     if symbol.endswith(":"):
         return bool(re.fullmatch(_STUFENWERT, wert))
-    if wert.startswith(":"):
-        return bool(re.fullmatch(rf":{_STUFENWERT}", wert))
     if re.fullmatch(r"[LMH](?:@\d+)?", wert):
         return True
     return bool(re.fullmatch(_ZAHLWERT, wert))
@@ -181,9 +175,9 @@ def _wert_passt(symbol: str, wert: str) -> bool:
 
 def wert_modus(wert: str) -> Optional[str]:
     """``raw`` | ``friendly`` | ``None`` (Null-Form/Luecke, kein Modus ablesbar)."""
-    if wert in ("-", "?") or re.fullmatch(r":?[-?](?:@\d+)?", wert):
+    if re.fullmatch(r"[-?](?:@\d+)?", wert):
         return None
-    if wert.startswith(":") or re.match(r"[A-Z]", wert):
+    if re.match(r"[A-Z]", wert):
         return "friendly"
     return "raw"
 
@@ -306,6 +300,37 @@ TELEGRAM_WERT_SYMBOLE: dict[str, str] = {
     "uv_index": "🕶️", "pressure": "📈",
 }
 _WERT_SYMBOLE_LAENGSTE_ZUERST = sorted(set(TELEGRAM_WERT_SYMBOLE.values()), key=lambda s: -len(s))
+
+#: metric_id -> (Label DE, Label EN) der Trip-Wertzeilen „Symbol Label Wert" im Block
+#: „Auf einen Blick" (#3712). Von Hand, nicht aus ``app.metric_catalog`` importiert
+#: (ADR-0127); Drift-Waechter ``tests/test_kanal_parser_register_drift.py``.
+TELEGRAM_WERT_LABELS: dict[str, tuple[str, str]] = {
+    "temperature": ("Temperatur", "Temperature"),
+    "temperature_cold": ("Tiefsttemperatur-Alarm", "Low temperature alert"),
+    "temperature_night": ("Tiefsttemperatur Nacht", "Night low"),
+    "temperature_day_low": ("Tages-Tiefsttemperatur", "Daytime low"),
+    "temperature_day_high": ("Tages-Höchsttemperatur", "Daytime high"),
+    "wind_chill": ("Gefühlte Temperatur", "Feels-like temperature"),
+    "wind_chill_night": ("Gefühlte Tiefsttemperatur Nacht", "Feels-like night low"),
+    "wind_chill_day_low": ("Gefühlte Tages-Tiefsttemperatur", "Feels-like daytime low"),
+    "wind_chill_day_high": ("Gefühlte Tages-Höchsttemperatur", "Feels-like daytime high"),
+    "humidity": ("Luftfeuchte", "Humidity"), "dewpoint": ("Taupunkt", "Dew point"),
+    "wind": ("Wind", "Wind"), "gust": ("Böen", "Wind gusts"),
+    "wind_direction": ("Windrichtung", "Wind direction"),
+    "precipitation": ("Niederschlag", "Precipitation"),
+    "rain_probability": ("Regenwahrscheinlichkeit", "Rain probability"),
+    "confidence": ("Sicherheit", "Confidence"), "thunder": ("Gewitter", "Thunderstorm"),
+    "cape": ("Gewitterenergie (CAPE)", "Thunderstorm energy (CAPE)"),
+    "snowfall_limit": ("Schneefallgrenze", "Snow line"),
+    "precip_type": ("Niederschlagsart", "Precipitation type"),
+    "cloud_total": ("Bewölkung", "Cloud cover"), "cloud_low": ("Tiefe Wolken", "Low clouds"),
+    "cloud_mid": ("Mittelhohe Wolken", "Mid-level clouds"),
+    "cloud_high": ("Hohe Wolken", "High clouds"), "visibility": ("Sichtweite", "Visibility"),
+    "sunshine": ("Sonnenstunden", "Sunshine hours"), "uv_index": ("UV-Index", "UV index"),
+    "pressure": ("Luftdruck", "Air pressure"),
+    "freezing_level": ("Nullgradgrenze", "Freezing level"),
+    "snow_depth": ("Schneehöhe", "Snow depth"), "fresh_snow": ("Neuschnee", "Fresh snow"),
+}
 
 #: Groessen mit zwei Telegram-Formen (Roh = Zahl, Einfach = Wort/Symbol/Kompass).
 #: Von Hand (``STELLEN_ZWEI_FORMEN``, Stelle ``telegram``).
@@ -468,6 +493,21 @@ def wert_symbol(zeile: str) -> tuple[Optional[str], str]:
         if zeile.startswith(sym + " "):
             return sym, zeile[len(sym) + 1:]
     return None, zeile
+
+
+def trip_wertzeile(zeile_html: str, lang: str) -> Optional[tuple[str, str, Optional[str]]]:
+    """(metric_id, Wert, Ampelpunkt oder ``None``) einer Trip-Wertzeile
+    ``[Punkt ]Symbol Label Wert`` (#3712) oder ``None``. Symbol und Label muessen
+    zur selben Groesse gehoeren; laengstes Label gewinnt (``Wind gusts`` vor ``Wind``)."""
+    klar = telegram_klartext(zeile_html).strip()
+    punkt = next((p for p in AMPELPUNKTE if klar.startswith(p + " ")), None)
+    sym, rest = wert_symbol(klar)
+    nr = 1 if lang == "en" else 0
+    for mid, labels in sorted(TELEGRAM_WERT_LABELS.items(), key=lambda kv: -len(kv[1][nr])):
+        lbl = labels[nr]
+        if TELEGRAM_WERT_SYMBOLE.get(mid) == sym and (rest == lbl or rest.startswith(lbl + " ")):
+            return mid, rest[len(lbl):].strip(), punkt
+    return None
 
 
 def ist_ortsnachricht(nachricht: str) -> bool:

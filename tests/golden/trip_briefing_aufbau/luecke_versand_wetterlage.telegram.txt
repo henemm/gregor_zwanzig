@@ -1,25 +1,24 @@
-Hoehenweg Nord
-Abend 30.10.2026
-WL: FRAGIL
+<b>🥾 Hoehenweg Nord</b>
+Abend-Briefing · 30.10.2026 · Wetterlage: FRAGIL
 
-<<<BUBBLE>>>
+<b>Achtung</b>
+🟡 🌬️ <b>Böen 22 – 30 km/h</b> · 13 Uhr · Segment 2
+🟡 ☁️ <b>Bewölkung ⛅</b> · 13 Uhr · Segment 2
 
-Kurzübersicht
-T 2.0
-TF –
-W 15-20
-G 22-30@13
-R 0.1-0.3
-CT ⛅@13
-VS 7.0-9.0
-SU sonnig
-SD 5-45
-NS24+ –
-
+<b>Auf einen Blick</b>
+🌡️ Temperatur 2.0°C
+🌡️ Gefühlte Temperatur –
+💨 Wind 15 – 20 km/h
+🟡 🌬️ <b>Böen 22 – 30 km/h</b> · 13 Uhr
+🌧️ Niederschlag 0.1 – 0.3 mm
+🟡 ☁️ <b>Bewölkung ⛅</b> · 13 Uhr
+👁️ Sichtweite 7.0 – 9.0 km
+☀️ Sonnenstunden sonnig
+❄️ Schneehöhe 5 – 45 cm
+🌨️ Neuschnee –
+<blockquote expandable><b>Hinweise zu den Daten</b>
 Sicht mäßig
-
-… +3 weitere Wettergrößen nur als Tageswert
-(Telegram-Limit)
+… +3 weitere Wettergrößen nur als Tageswert (Telegram-Limit)</blockquote>
 
 <<<BUBBLE>>>
 
@@ -99,9 +98,9 @@ Zt T   TF W  G  R   CT VS
 <<<BUBBLE>>>
 
 3-Tages-Ausblick
-Sa 31.10.  Temp: -5/2  Feels: -/-  Wind: 20 km/h
+<pre>Sa 31.10.  Temp: -5/2  Feels: -/-  Wind: 20 km/h
 Gust: 30 km/h  Rain: 2.4 mm  Cloud: 47%  Visib: 7000 m
-Sun: 12.0 h  SnowH: 45 cm  NewSn: –
+Sun: 12.0 h  SnowH: 45 cm  NewSn: –</pre>
 
 <<<BUBBLE>>>
 

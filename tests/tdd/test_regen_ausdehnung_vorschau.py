@@ -161,9 +161,15 @@ _AC13_GOLD = {
         "\n"
         "Regen-/Gewitter-Alarm · Radar (DWD)"
     ),
+    # Issue #3713: Telegram-Langform ein Ereignis je Zeile, Intensitaet und
+    # Quelle im aufklappbaren Block -- dieselben Angaben.
     "telegram": (
         "<b>Vorschau-Trip · 🏁 Ziel · Regen in 25 Min</b>\n"
-        "15:00 · letzter Regen gegen 16:30 · Mäßiger Regen · Radar (DWD)"
+        "\n"
+        "🌧️ <b>Regen</b> in 25 Min\n"
+        "    🏁 Ziel · 15:00 · letzter Regen gegen 16:30\n"
+        "<blockquote expandable>Intensität: Mäßiger Regen\n"
+        "Quelle: Radar (DWD)</blockquote>"
     ),
     "sms": "Ziel: R2.5@15:00@16:30",
 }

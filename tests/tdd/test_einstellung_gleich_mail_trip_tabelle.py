@@ -136,10 +136,12 @@ def telegram_koepfe(mit) -> list[str]:
 
 
 def telegram_ausblick(mit) -> Optional[str]:
-    """Die Ausblick-Bubble (Titel ``Ausblick``) oder None."""
+    """Die Ausblick-Bubble (Titel ``Ausblick``) oder None; #3712 (ADR-0136):
+    die Tabelle steht in ``<pre>``, gelesen wird ihr Text ohne Huelle."""
     for b in telegram_bubbles(mit):
         if b.splitlines() and b.splitlines()[0] in ("3-Tages-Ausblick", "3-day outlook"):
-            return b
+            assert b.count("<pre>") == 1 and b.endswith("</pre>"), b
+            return b.replace("<pre>", "").replace("</pre>", "")
     return None
 
 
@@ -352,7 +354,9 @@ def test_ac5_boeen_nur_text_mail_einfach_ist_wortstufe(monkeypatch):
 
 def _tg_kurz(mit, kuerzel: str) -> str:
     """Wert der Zeile ``kuerzel`` in der Telegram-Kurzuebersicht."""
-    for b in telegram_bubbles(mit):
+    from tests.helpers.telegram_uebersicht import kurzuebersicht_text
+
+    for b in [kurzuebersicht_text(telegram_bubbles(mit))]:  # #3712: "Auf einen Blick"
         zeilen = b.splitlines()
         if zeilen and zeilen[0] in ("Kurzübersicht", "Summary"):
             for z in zeilen[1:]:

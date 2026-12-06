@@ -104,8 +104,13 @@ EXPECTED_HTML = (
     '<div style="color:#b5b1a6;">Radar (DWD)</div></div>'
     '</body></html>'
 )
+# FORTGESCHRIEBEN (Issue #3713): ein Ereignis je Zeile, Intensitaet und Quelle
+# im aufklappbaren Block -- dieselben Angaben.
 EXPECTED_TELEGRAM = (
-    '<b>GR20-Test · km 5–18 · Regen in 12 Min</b>\n14:35 · leichter Regen · Radar (DWD)'
+    '<b>GR20-Test · km 5–18 · Regen in 12 Min</b>\n\n'
+    '🌧️ <b>Regen</b> in 12 Min\n'
+    '    km 5–18 · 14:35\n'
+    '<blockquote expandable>Intensität: leichter Regen\nQuelle: Radar (DWD)</blockquote>'
 )
 # Issue #1935/#1779 (E4): Trip-Radar/Onset-Kopf verliert den Trip-Namen.
 # FORTGESCHRIEBEN (Issue #1948 S4): Zeitpunkt statt Countdown, Kopf in

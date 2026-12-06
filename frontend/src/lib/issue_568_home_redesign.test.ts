@@ -52,29 +52,28 @@ test('#568 dayProgress: 0 von 0 → 0 % (kein Division-by-zero)', () => {
 	assert.strictEqual(dayProgress(0, 0), 0);
 });
 
-test('#568 setupStepTrip: leerer Trip → Schritte 1-4 offen, Reports nach Slot-Regel', () => {
+// #3813 (ADR-0109): drei Schritte je Reiter — Etappen · Wetter · Zustellung.
+test('#568 setupStepTrip: leerer Trip → Etappen und Wetter offen, Zustellung nach Slot-Regel', () => {
 	const steps = setupStepTrip(trip());
-	assert.strictEqual(steps.length, 5);
-	assert.ok(steps.slice(0, 4).every((s) => !s.done), 'Schritte 1-4 sollten offen sein');
+	assert.strictEqual(steps.length, 3);
+	assert.ok(steps.slice(0, 2).every((s) => !s.done), 'Etappen und Wetter sollten offen sein');
 	// Issue #2422 S3 (Verdikt N2): ein Trip ohne report_config bekommt sein
 	// Briefing (Versand-Regel reportSlotAktiv) — die Anzeige folgt derselben Regel.
-	assert.strictEqual(steps[4].done, true, 'Reports: ohne report_config liefert der Versand aus');
+	assert.strictEqual(steps[2].done, true, 'Zustellung: ohne report_config liefert der Versand aus');
 });
 
-test('#568 setupStepTrip: Trip mit 1 Stage ohne Datum → nur Schritt 1 done', () => {
+test('#568 setupStepTrip: Trip mit 1 Stage ohne Datum → Etappen offen', () => {
 	const t = trip({ stages: [{ id: 's1', name: 'D1', waypoints: [] } as unknown as import('./types.ts').Stage] });
 	const steps = setupStepTrip(t);
-	assert.strictEqual(steps[0].done, true, 'Route-Schritt: ≥1 Stage → done');
-	assert.strictEqual(steps[1].done, false, 'Etappen-Schritt: kein Datum → offen');
+	assert.strictEqual(steps[0].label, 'Etappen');
+	assert.strictEqual(steps[0].done, false, 'Etappen-Schritt: kein Datum → offen');
 });
 
-test('#568 setupStepTrip: vollständiger Trip → alle 5 Schritte done', () => {
+test('#568 setupStepTrip: vollständiger Trip → alle 3 Schritte done', () => {
 	const t = trip({
 		stages: [{ id: 's1', name: 'D1', date: '2026-07-01', waypoints: [] }],
 		display_config: {
-			metrics: [{ metric_id: 'wind_speed', enabled: true, use_friendly_format: false }],
-			// #3297 (AC-5): „Layout“ zählt allein die Tabelle `placements.rows` (vorher preset_name).
-			placements: { rows: [{ metric_id: 'wind_max_kmh', places: { email: ['tabelle'] } }] }
+			metrics: [{ metric_id: 'wind_speed', enabled: true, use_friendly_format: false }]
 		},
 		report_config: {
 			morning_enabled: true,
@@ -82,63 +81,44 @@ test('#568 setupStepTrip: vollständiger Trip → alle 5 Schritte done', () => {
 		}
 	});
 	const steps = setupStepTrip(t);
+	assert.strictEqual(steps.length, 3);
 	assert.ok(steps.every((s) => s.done), 'Vollständiger Trip: alle Schritte done');
 });
 
-// #3297 (AC-5): Quelle des Schritts „Layout je Kanal“ ist allein `display_config.placements.rows`
-// (nicht leer). Vorlagenname und Altfelder (`channel_layouts`) zaehlen nicht mehr (ADR-0124 Nr. 5).
-const LAYOUT_KONSTELLATIONEN: { fall: string; dc: Record<string, unknown>; done: boolean }[] = [
-	{ fall: 'nicht leere placements.rows (Bestandstrip)', dc: { placements: { rows: [{ metric_id: 'wind_max_kmh', places: { email: ['tabelle'] } }] } }, done: true },
-	{ fall: 'nur channel_layouts (Altfeld)', dc: { channel_layouts: { email: ['wind_max_kmh'] }, channel_layouts_per_report: { morning: {} } }, done: false },
-	{ fall: 'nur preset_name (Vorlagenname)', dc: { preset_name: 'Sommer-Trekking' }, done: false },
-	{ fall: 'leere placements.rows', dc: { placements: { rows: [], outlook_reports: ['evening'] } }, done: false }
-];
-for (const k of LAYOUT_KONSTELLATIONEN) {
-	test(`#3297 AC-5 setupStepTrip „Layout je Kanal“: ${k.fall} → ${k.done ? 'erledigt' : 'offen'}`, () => {
-		const steps = setupStepTrip(trip({ display_config: k.dc as Trip['display_config'] }));
-		assert.strictEqual(steps[3].done, k.done, `Layout-Schritt bei „${k.fall}“`);
-	});
-}
-
-// #3297 (AC-5): vollständiger Trip im heutigen Format (Tabelle statt Vorlagenname). Der Bestandstest
-// „#568 vollständiger Trip“ oben nutzt noch `preset_name` und ist in GREEN auf `placements` umzustellen.
-test('#3297 AC-5 setupStepTrip: vollständiger Trip mit Tabelle → alle 5 Schritte done', () => {
-	const t = trip({
-		stages: [{ id: 's1', name: 'D1', date: '2026-07-01', waypoints: [] }],
-		display_config: {
-			metrics: [{ metric_id: 'wind_speed', enabled: true, use_friendly_format: false }],
-			placements: { rows: [{ metric_id: 'wind_max_kmh', places: { email: ['tabelle'] } }], outlook_reports: ['evening'] }
-		} as Trip['display_config'],
-		report_config: { morning_enabled: true, evening_enabled: false }
-	});
-	assert.ok(setupStepTrip(t).every((s) => s.done), 'Vollständiger Trip mit Tabelle: alle Schritte done');
+// #3813: „Was steht wo“ (`placements`) ist Teil des Reiters Wetter und kein eigener
+// Schritt mehr; die Tabelle allein macht den Schritt Wetter nicht erledigt.
+test('#3813 setupStepTrip: nur Tabelle „Was steht wo“, keine Metriken → Wetter offen', () => {
+	const steps = setupStepTrip(trip({
+		display_config: { placements: { rows: [{ metric_id: 'wind_max_kmh', places: { email: ['tabelle'] } }] } } as Trip['display_config']
+	}));
+	assert.deepEqual(steps.map((s) => s.label), ['Etappen', 'Wetter', 'Zustellung']);
+	assert.strictEqual(steps[1].done, false);
 });
 
-test('#568 setupStepCompare: leerer Vergleich → alle 5 Schritte offen (außer Step 1)', () => {
+test('#568 setupStepCompare: leerer Vergleich → Orte offen', () => {
 	const steps = setupStepCompare(comparePreset());
-	// Step 1 (Vergleich) ist immer done
-	assert.strictEqual(steps[0].done, true, 'Vergleich-Schritt: immer done');
-	assert.strictEqual(steps[1].done, false, 'Orte-Schritt: 0 Locations → offen');
+	assert.strictEqual(steps.length, 3);
+	assert.strictEqual(steps[0].done, false, 'Orte-Schritt: 0 Locations → offen');
 });
 
 test('#568 setupStepCompare: 2 location_ids → Orte-Schritt done', () => {
 	const steps = setupStepCompare(comparePreset({
 		location_ids: ['l1', 'l2']
 	}));
-	assert.strictEqual(steps[1].done, true, 'Orte-Schritt: 2 location_ids → done');
+	assert.strictEqual(steps[0].done, true, 'Orte-Schritt: 2 location_ids → done');
 });
 
 // #3587 (ADR-0107 Nr. 1, Adversary F001): ein Orte-Abo darf genau EINEN Ort haben —
 // der Schritt „Orte" gilt dann als erledigt, die Startseite meldet ihn nicht als offen.
 test('#3587 setupStepCompare: genau 1 location_id → Orte-Schritt done', () => {
 	const steps = setupStepCompare(comparePreset({ location_ids: ['l1'] }));
-	assert.strictEqual(steps[1].label, 'Orte');
-	assert.strictEqual(steps[1].done, true, 'Orte-Schritt: 1 location_id → done');
+	assert.strictEqual(steps[0].label, 'Orte');
+	assert.strictEqual(steps[0].done, true, 'Orte-Schritt: 1 location_id → done');
 });
 
 test('#3587 setupStepCompare: 0 location_ids → Orte-Schritt offen', () => {
 	const steps = setupStepCompare(comparePreset({ location_ids: [] }));
-	assert.strictEqual(steps[1].done, false, 'Orte-Schritt: 0 location_ids → offen');
+	assert.strictEqual(steps[0].done, false, 'Orte-Schritt: 0 location_ids → offen');
 });
 
 test('#3587 firstIncompleteCompare: vollständiges Abo mit genau 1 Ort → null', () => {
@@ -159,22 +139,20 @@ test('#3587 firstIncompleteCompare: sonst vollständiges Abo ohne Ort → unvoll
 	assert.strictEqual(firstIncompleteCompare([preset])?.id, 'c1', '0-Ort-Abo bleibt unvollständig');
 });
 
-// #1351 Fix-Loop (Adversary F006, HIGH): channel_layouts/preset_name sind seit
-// #1351 (AC-6) kein Compare-Feld mehr — der "Layout"-Schritt muss auf ein
-// tatsächlich vom Nutzer bedientes Signal (active_metrics) umgestellt sein,
-// sonst bleibt er für JEDEN Vergleich für immer offen.
-test('#1351 F006 setupStepCompare: ausgewählte active_metrics → Layout-Schritt done', () => {
+// #1351 Fix-Loop (Adversary F006) / #3813: der Schritt „Wetter“ liest active_metrics
+// (der Layout-Schritt ist entfallen); eine ausdrücklich leere Liste lässt ihn offen.
+test('#3813 setupStepCompare: ausgewählte active_metrics → Wetter-Schritt done', () => {
 	const steps = setupStepCompare(comparePreset({
 		display_config: { active_metrics: ['wind_speed', 'temp_max_c'] }
 	}));
-	assert.strictEqual(steps[3].label, 'Layout je Kanal');
-	assert.strictEqual(steps[3].done, true, 'Layout-Schritt: gesetzte active_metrics → done');
+	assert.strictEqual(steps[1].label, 'Wetter');
+	assert.strictEqual(steps[1].done, true, 'Wetter-Schritt: gesetzte active_metrics → done');
 });
 
-test('#1351 F006 setupStepCompare: frischer, unkonfigurierter Vergleich → Layout-Schritt offen', () => {
-	const steps = setupStepCompare(comparePreset());
-	assert.strictEqual(steps[3].label, 'Layout je Kanal');
-	assert.strictEqual(steps[3].done, false, 'Layout-Schritt: keine active_metrics → offen');
+test('#3813 setupStepCompare: ausdrücklich leere active_metrics → Wetter-Schritt offen', () => {
+	const steps = setupStepCompare(comparePreset({ display_config: { active_metrics: [] } }));
+	assert.strictEqual(steps[1].label, 'Wetter');
+	assert.strictEqual(steps[1].done, false, 'Wetter-Schritt: leere active_metrics → offen');
 });
 
 test('#568 nextPlannedTrip: gibt ersten Trip mit zukünftigem Startdatum zurück', () => {
@@ -210,7 +188,7 @@ test('#568 firstIncompleteCompare: vollständiger Vergleich → null', () => {
 		location_ids: ['l1', 'l2'],
 		// #1351 F006-Fix: channel_layouts ist kein Compare-Signal mehr (AC-6) —
 		// active_metrics (tatsächlich vom Nutzer im Wetter-Metriken-Tab gepflegt)
-		// steht jetzt für den "Layout"-Schritt.
+		// steht für den Schritt "Wetter" (#3813).
 		display_config: { ideal_ranges: { wind_speed: { min: 0, max: 20 } }, active_metrics: ['wind_speed'] }
 	}) as unknown as import('./types.ts').ComparePreset;
 	(preset as unknown as Record<string, unknown>)['report_config'] = { morning_enabled: true };

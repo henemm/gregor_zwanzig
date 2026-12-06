@@ -16,6 +16,11 @@ Cooldown: Du erhältst diese Warnung höchstens einmal in 1 Stunde. Bei Meldunge
 Regen-/Gewitter-Alarm · Radar (DWD)
 ----- telegram -----
 <b>GR20 Golden · Segment 2 · Gewitter ab Fr15:40</b>
-morgen 15:40 · letzter Regen gegen morgen 17:10 · Radar reicht bis 09:00 · Starker Hagel/Gewitter · Radar (DWD)
+
+⚡ <b>Gewitter</b> ab Fr15:40
+    Segment 2 · morgen 15:40 · letzter Regen gegen morgen 17:10
+<blockquote expandable>Radar reicht bis 09:00
+Intensität: Starker Hagel/Gewitter
+Quelle: Radar (DWD)</blockquote>
 ----- sms -----
 Seg 2: TH@Fr15:40@Fr17:10 R2.5

@@ -361,7 +361,7 @@ def _orte_uebersicht(html: str) -> dict[str, list[str | None]]:
 
 
 def _sms_token(sms: str, kuerzel: str) -> str:
-    """Wertteil des Tokens ``kuerzel`` der ersten SMS-Zeile (``CT:SCT@10`` -> ``:SCT@10``)."""
+    """Wertteil des Tokens ``kuerzel`` der ersten SMS-Zeile (``CT70@10`` -> ``70@10``)."""
     for tok in sms.split("\n")[0].split():
         m = re.match(rf"^{kuerzel}(?=[-:\d])(.*)$", tok)
         if m:
@@ -562,7 +562,10 @@ def test_naht_telegram_paritaet_taupunkt_als_ampelmetrik(monkeypatch):
     """Paritaetsprobe: Telegram liest schon heute ueber ``hat_ampel``; nach
     Aufnahme traegt der Taupunkt (19 °C, orange) die Stunde wie W/G."""
     def dp_zeile(tg: str) -> str:
-        z = [l for l in tg.splitlines() if l.startswith("DP ")]
+        from tests.helpers.telegram_uebersicht import alte_sicht
+
+        # #3712: Block "Auf einen Blick" der ersten Nachricht in Kuerzelform.
+        z = [l for l in alte_sicht(tg).splitlines() if l.startswith("DP ")]
         assert z, f"Vorbedingung: Telegram-Zeile DP: {tg!r}"
         return z[0]
 

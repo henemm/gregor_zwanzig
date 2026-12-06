@@ -15,8 +15,13 @@ Cooldown: you receive this alert at most once in 90 minutes. Alerts from other s
 Rain/thunderstorm alert (radar) · INCA
 ----- telegram -----
 <b>Rain alert: 2 locations</b>
-Innsbruck · Rain in 25 min: from 06:25 · last rain around 07:40 · Moderate rain
-Lienz · Thunderstorm/hail already ongoing: already ongoing · rain until at least 08:10 · Thunderstorm
-Source: INCA, Radar (DWD)
+
+🌧️ <b>Rain</b> in 25 min
+    Innsbruck · from 06:25 · last rain around 07:40
+⚡ <b>Thunderstorm/hail</b> already ongoing
+    Lienz · rain until at least 08:10
+<blockquote expandable>Innsbruck: Moderate rain
+Lienz: Thunderstorm
+Source: INCA, Radar (DWD)</blockquote>
 ----- sms -----
 Innsbruck:R2.5@6:25@7:40 Lienz:TH now >@8:10 R2.5

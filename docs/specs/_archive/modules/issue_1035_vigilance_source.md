@@ -4,6 +4,7 @@ type: feature
 created: 2026-07-06
 updated: 2026-07-06
 status: implemented
+supersedes: [issue_1035_official_alerts_vigilance]
 version: "1.0"
 workflow: feature-1035-vigilance-alerts
 tags: [compare, alerts, official-alerts, meteofrance]

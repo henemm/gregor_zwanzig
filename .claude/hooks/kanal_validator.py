@@ -196,7 +196,13 @@ def pruefe_struktur(text: str, soll: list[dict], grenze: int, *,
 
     # Kurzform sprachunabhaengig: jedes Token muss ein Register-Kuerzel sein.
     for t in tokens:
-        if t["art"] == "unbekannt":
+        if t["art"] != "unbekannt":
+            continue
+        stufe = _kanal_parser.WOLKEN_STUFE.match(t["token"])
+        if stufe:
+            mid = _kanal_parser._SMS_SYMBOL_TO_METRIC.get(stufe.group(1), stufe.group(1))
+            fehler.append(f"Zeile {mid} ('{t['token']}'): Wolken-Stufe statt Zahl (#3816)")
+        else:
             fehler.append(
                 f"Token '{t['token']}' ist kein Register-Kuerzel (uebersetztes oder "
                 "fremdes Kuerzel? die Kurzform ist in jeder Sprache gleich, ADR-0104)")
@@ -235,13 +241,6 @@ def pruefe_struktur(text: str, soll: list[dict], grenze: int, *,
         i, k = index[symbol]
         einheit = soll[i]
         folge.append((i, k, t))
-        if einheit["einfach"] is not None and t["modus"] is not None:
-            ist_einfach = t["modus"] == "friendly"
-            if ist_einfach != einheit["einfach"]:
-                soll_form = "Einfach" if einheit["einfach"] else "Roh"
-                ist_form = "Einfach" if ist_einfach else "Roh"
-                fehler.append(f"Zeile {mid} ('{t['token']}'): {ist_form} statt {soll_form} "
-                              "(SMS ohne Wahl: Standardform des Registers, #3237)")
         if einheit["bereich"] and "/" not in t["wert"]:
             fehler.append(f"Zeile {_name(einheit)} ('{t['token']}'): Bereich Tiefst/Hoechst erwartet")
         if not einheit["bereich"] and "/" in t["wert"]:

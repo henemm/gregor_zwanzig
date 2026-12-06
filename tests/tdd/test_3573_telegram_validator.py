@@ -27,6 +27,7 @@ CLI-Vertrag, den diese Tests festschreiben
 from __future__ import annotations
 
 import copy
+import html
 import re
 from pathlib import Path
 
@@ -107,15 +108,23 @@ def _gueltig(zeilen: list, *, lang: str = "de") -> tuple[dict, list[str]]:
     return data, _bubbles(data, lang=lang)
 
 
+#: Ueberschrift der Uebersicht in der ersten Nachricht (#3712, ADR-0136; vorher eigene
+#: Bubble "Kurzübersicht" mit Kuerzelzeilen).
+BLICK = {"de": "<b>Auf einen Blick</b>", "en": "<b>At a glance</b>"}
+_TAGS = re.compile(r"<[^>]+>")
+_PUNKTE = ("🟡 ", "🟠 ", "🔴 ")
+
+
 def _uebersicht_index(bubbles: list[str]) -> int:
     for i, b in enumerate(bubbles):
-        if b.splitlines()[0] in ("Kurzübersicht", "Summary"):
+        if any(k in b.split("\n") for k in BLICK.values()):
             return i
-    raise AssertionError(f"keine Kurzuebersicht: {bubbles}")
+    raise AssertionError(f"keine Uebersicht 'Auf einen Blick': {bubbles}")
 
 
 def _tabelle_index(bubbles: list[str]) -> int:
-    return next(i for i, b in enumerate(bubbles) if "<pre>" in b)
+    """Erste Segment-Tabelle (die erste Nachricht und der Ausblick sind keine)."""
+    return next(i for i, b in enumerate(bubbles) if "<pre>\n" in b)
 
 
 def _ersetze_bubble(bubbles: list[str], i: int, neu: str) -> list[str]:
@@ -125,6 +134,55 @@ def _ersetze_bubble(bubbles: list[str], i: int, neu: str) -> list[str]:
 def _uebersicht_zeilen(bubbles: list[str]) -> tuple[int, list[str]]:
     i = _uebersicht_index(bubbles)
     return i, bubbles[i].split("\n")
+
+
+def _blick_bereich(zeilen: list[str]) -> range:
+    """Zeilen-Indizes der Wertzeilen unter "Auf einen Blick" (bis Leerzeile/Block)."""
+    start = next(n for n, z in enumerate(zeilen) if z in BLICK.values()) + 1
+    ende = next((n for n in range(start, len(zeilen))
+                 if not zeilen[n].strip() or zeilen[n].startswith("<blockquote")), len(zeilen))
+    return range(start, ende)
+
+
+def _klar(zeile: str) -> str:
+    k = html.unescape(_TAGS.sub("", zeile))
+    return next((k[len(p):] for p in _PUNKTE if k.startswith(p)), k)
+
+
+def _wertzeile_von(mid: str, lang: str = "de") -> str:
+    """Anfang der Wertzeile einer Groesse im Klartext: "Symbol Label"."""
+    from app.metric_catalog import get_metric
+
+    return f"{get_metric(mid).symbol} {get_metric(mid).label(lang)}"
+
+
+def _blick_index(zeilen: list[str], mid: str, lang: str = "de") -> int:
+    kopf = _wertzeile_von(mid, lang)
+    treffer = [n for n in _blick_bereich(zeilen)
+               if _klar(zeilen[n]) == kopf or _klar(zeilen[n]).startswith(kopf + " ")]
+    assert len(treffer) == 1, f"genau eine Wertzeile {kopf!r} erwartet: {zeilen}"
+    return treffer[0]
+
+
+def _blick_mids(bubbles: list[str], lang: str) -> list[str]:
+    """Groessen der Wertzeilen unter "Auf einen Blick" in Textfolge."""
+    from app.metric_catalog import get_all_metrics
+
+    _i, zeilen = _uebersicht_zeilen(bubbles)
+    mids = sorted((m.id for m in get_all_metrics()), key=lambda m: -len(_wertzeile_von(m, lang)))
+    out = []
+    for n in _blick_bereich(zeilen):
+        k = _klar(zeilen[n])
+        out.append(next(m for m in mids if k == _wertzeile_von(m, lang)
+                        or k.startswith(_wertzeile_von(m, lang) + " ")))
+    return out
+
+
+def _block_neu(bubble: str, zeilen_neu) -> str:
+    """Ersetzt die Zeilen im aufklappbaren Block (``zeilen_neu(alt) -> neu``)."""
+    vor, _, rest = bubble.partition("<blockquote expandable>")
+    innen, _, nach = rest.partition("</blockquote>")
+    return f"{vor}<blockquote expandable>{chr(10).join(zeilen_neu(innen.split(chr(10))))}</blockquote>{nach}"
 
 
 # ═══════════ AC-1: Kurzuebersicht = alle Zeilen der Telegram-Liste ═══════════
@@ -150,8 +208,7 @@ def test_ac1_richtiges_briefing_besteht(tmp_path, zeilen, lang, report_type):
 def test_ac1_falsche_folge(tmp_path):
     data, bubbles = _gueltig(TG_FUENF)
     i, zeilen = _uebersicht_zeilen(bubbles)
-    ids = {z.split(" ", 1)[0]: n for n, z in enumerate(zeilen)}
-    a, b = ids["R"], ids["G"]
+    a, b = _blick_index(zeilen, "precipitation"), _blick_index(zeilen, "gust")
     zeilen[a], zeilen[b] = zeilen[b], zeilen[a]
     lauf = _pruefe_tg(tmp_path, data, _ersetze_bubble(bubbles, i, "\n".join(zeilen)))
     _verstoss(lauf, nennt=("Reihenfolge", "precipitation", "gust"))
@@ -160,7 +217,7 @@ def test_ac1_falsche_folge(tmp_path):
 def test_ac1_fehlende_zeile(tmp_path):
     data, bubbles = _gueltig(TG_FUENF)
     i, zeilen = _uebersicht_zeilen(bubbles)
-    ohne = [z for z in zeilen if not z.startswith("G ")]
+    ohne = zeilen[:_blick_index(zeilen, "gust")] + zeilen[_blick_index(zeilen, "gust") + 1:]
     assert len(ohne) == len(zeilen) - 1, f"Vorbedingung: {zeilen}"
     lauf = _pruefe_tg(tmp_path, data, _ersetze_bubble(bubbles, i, "\n".join(ohne)))
     _verstoss(lauf, nennt=("gust", "'G'"))
@@ -169,7 +226,7 @@ def test_ac1_fehlende_zeile(tmp_path):
 def test_ac1_zusaetzliche_nicht_gewaehlte_zeile(tmp_path):
     data, bubbles = _gueltig(TG_FUENF)
     i, zeilen = _uebersicht_zeilen(bubbles)
-    zeilen.insert(2, "HU 65")
+    zeilen.insert(_blick_bereich(zeilen).start + 1, f"{_wertzeile_von('humidity')} 65")
     lauf = _pruefe_tg(tmp_path, data, _ersetze_bubble(bubbles, i, "\n".join(zeilen)))
     _verstoss(lauf, nennt=("humidity", "HU"))
 
@@ -178,7 +235,8 @@ def test_ac1_abgewaehlte_zeile_steht_nicht_im_text_und_ist_kein_verstoss(tmp_pat
     """AC-1: eine in der Tabelle abgewaehlte Zeile fehlt zu Recht."""
     daten = _telegram_daten(["gust", "wind"])
     bubbles = _bubbles(daten)
-    assert not any(z.startswith("T ") for z in bubbles[_uebersicht_index(bubbles)].split("\n"))
+    assert "temperature" not in _blick_mids(bubbles, "de"), bubbles[0]
+    assert _blick_mids(bubbles, "de") == ["gust", "wind"], bubbles[0]
     _bestanden(_pruefe_tg(tmp_path, daten, bubbles), _text(bubbles))
 
 
@@ -254,16 +312,18 @@ HINWEIS = {
 
 
 def _ohne_hinweis(bubbles: list[str]) -> list[str]:
-    i, zeilen = _uebersicht_zeilen(bubbles)
-    start = next(n for n, z in enumerate(zeilen) if z.startswith("… +"))
-    return _ersetze_bubble(bubbles, i, "\n".join(zeilen[:start]).rstrip("\n"))
+    i = _uebersicht_index(bubbles)
+    neu = _block_neu(bubbles[i], lambda alt: [z for z in alt if not z.startswith("… +")])
+    assert neu != bubbles[i], f"Vorbedingung: Hinweis im aufklappbaren Block: {bubbles[i]}"
+    return _ersetze_bubble(bubbles, i, neu)
 
 
 @pytest.mark.parametrize("lang", ["de", "en"])
 def test_ac3_hinweis_zehn_zeilen_besteht(tmp_path, lang):
     data, bubbles = _gueltig(TG_ZEHN, lang=lang)
-    assert HINWEIS[lang].split()[0] in bubbles[_uebersicht_index(bubbles)], "Vorbedingung"
-    assert "+2" in bubbles[_uebersicht_index(bubbles)]
+    block = bubbles[_uebersicht_index(bubbles)].split("<blockquote expandable>")[1]
+    assert HINWEIS[lang].split()[0] in block, "Vorbedingung: Hinweis im aufklappbaren Block"
+    assert "+2" in block
     _bestanden(_pruefe_tg(tmp_path, data, bubbles, lang=lang), _text(bubbles))
 
 
@@ -285,10 +345,11 @@ def test_ac3_falsche_zahl_im_hinweis_ist_verstoss(tmp_path):
 def test_ac3_deutscher_hinweis_im_englischen_konto_ist_verstoss(tmp_path):
     """AC-3/AC-5: englisches Konto, der Hinweis steht deutsch."""
     data, bubbles = _gueltig(TG_ZEHN, lang="en")
-    i, zeilen = _uebersicht_zeilen(bubbles)
-    start = next(n for n, z in enumerate(zeilen) if z.startswith("… +"))
-    gemischt = "\n".join(zeilen[:start]) + (
-        "\n… +2 weitere Wettergrößen nur als Tageswert\n(Telegram-Limit)")
+    i = _uebersicht_index(bubbles)
+    deutsch = "… +2 weitere Wettergrößen nur als Tageswert (Telegram-Limit)"
+    gemischt = _block_neu(bubbles[i], lambda alt: [
+        deutsch if z.startswith("… +") else z for z in alt])
+    assert deutsch in gemischt, "Vorbedingung"
     lauf = _pruefe_tg(tmp_path, data, _ersetze_bubble(bubbles, i, gemischt), lang="en")
     _verstoss(lauf, nennt=("Hinweis", "Telegram-Limit"))
 
@@ -296,7 +357,9 @@ def test_ac3_deutscher_hinweis_im_englischen_konto_ist_verstoss(tmp_path):
 def test_ac3_hinweis_bei_sieben_zeilen_ist_zuviel(tmp_path):
     data, bubbles = _gueltig(TG_SIEBEN)
     i = _uebersicht_index(bubbles)
-    mit = bubbles[i] + "\n\n… +1 weitere Wettergrößen nur als Tageswert (Telegram-Limit)"
+    mit = _block_neu(bubbles[i], lambda alt: alt + [
+        "… +1 weitere Wettergrößen nur als Tageswert (Telegram-Limit)"])
+    assert "+1 weitere" in mit, f"Vorbedingung: aufklappbarer Block vorhanden: {bubbles[i]}"
     lauf = _pruefe_tg(tmp_path, data, _ersetze_bubble(bubbles, i, mit))
     _verstoss(lauf, nennt=("Hinweis", "kein Hinweis"))
 
@@ -385,9 +448,9 @@ def test_ac5_kuerzel_sind_in_beiden_sprachen_gleich(tmp_path):
     DE und EN gleich, beide bestehen."""
     data = _telegram_daten(TG_ZEHN)
     de, en = _bubbles(data, lang="de"), _bubbles(data, lang="en")
-    kz = lambda b: [z.split(" ", 1)[0] for z in b[_uebersicht_index(b)].split("\n")[1:]  # noqa: E731
-                    if z.split(" ", 1)[0] in KUERZEL.values()]
-    assert kz(de) == kz(en), "Vorbedingung Produkt"
+    # #3712: Zeilen tragen "Symbol Label" statt Kuerzel; die Groessen-Folge ist gleich.
+    assert _blick_mids(de, "de") == _blick_mids(en, "en"), "Vorbedingung Produkt"
+    assert set(_blick_mids(de, "de")) <= set(KUERZEL), _blick_mids(de, "de")
     _bestanden(_pruefe_tg(tmp_path / "de", data, de, lang="de"), _text(de))
     _bestanden(_pruefe_tg(tmp_path / "en", data, en, lang="en"), _text(en))
 
@@ -479,7 +542,8 @@ def test_ac7_text_ohne_kurzuebersicht_ist_verstoss(tmp_path):
     data, bubbles = _gueltig(TG_FUENF)
     i = _uebersicht_index(bubbles)
     lauf = _pruefe_tg(tmp_path, data, bubbles[:i] + bubbles[i + 1:])
-    _verstoss(lauf, nennt=("Kurzübersicht", "Summary"))
+    # #3712: die Uebersicht heisst "Auf einen Blick" / "At a glance" (erste Nachricht).
+    _verstoss(lauf, nennt=("Auf einen Blick", "At a glance"))
 
 
 @pytest.mark.parametrize("fall", ["bestanden", "verstoss", "ladefehler"])
@@ -596,8 +660,9 @@ def test_f001_roh_einfach_nur_in_der_kurzuebersicht_ist_verstoss(tmp_path):
 def test_f002_nur_die_ueberschrift_in_falscher_sprache(tmp_path):
     data, bubbles = _gueltig(TG_FUENF, lang="de")
     i = _uebersicht_index(bubbles)
+    assert BLICK["de"] in bubbles[i], "Vorbedingung"
     lauf = _pruefe_tg(tmp_path, data, _ersetze_bubble(
-        bubbles, i, bubbles[i].replace("Kurzübersicht", "Summary", 1)))
+        bubbles, i, bubbles[i].replace(BLICK["de"], BLICK["en"], 1)))
     _verstoss(lauf, nennt=("Sprache",))
     assert "Ueberschrift" in lauf.ausgabe, lauf.ausgabe
 
@@ -664,14 +729,15 @@ def test_f007_nachtgroesse_ist_hoechstens_optionale_zeile(tmp_path, report_type)
     data = _telegram_daten(["wind", "temperature_night"])
     bubbles = _bubbles(data, report_type=report_type)
     uebersicht = bubbles[_uebersicht_index(bubbles)]
-    assert ("N 15.0" in uebersicht) is (report_type == "evening"), uebersicht
+    nacht = f"{_wertzeile_von('temperature_night')} 15.0"
+    assert (nacht in uebersicht) is (report_type == "evening"), uebersicht
     _bestanden(_pruefe_tg(tmp_path, data, bubbles), _text(bubbles))
 
 
 def test_f007_nachtzeile_ohne_gewaehlte_nachtgroesse_ist_zusaetzlich(tmp_path):
     data, bubbles = _gueltig(["wind", "gust"])
     i, zeilen = _uebersicht_zeilen(bubbles)
-    zeilen.insert(1, "N 15.0")
+    zeilen.insert(_blick_bereich(zeilen).start, f"{_wertzeile_von('temperature_night')} 15.0")
     _verstoss(_pruefe_tg(tmp_path, data, _ersetze_bubble(bubbles, i, "\n".join(zeilen))),
               nennt=("'N'",))
 
@@ -679,7 +745,7 @@ def test_f007_nachtzeile_ohne_gewaehlte_nachtgroesse_ist_zusaetzlich(tmp_path):
 def test_f008_zeile_steht_doppelt_in_der_kurzuebersicht(tmp_path):
     data, bubbles = _gueltig(TG_FUENF)
     i, zeilen = _uebersicht_zeilen(bubbles)
-    zeilen.insert(2, "G 45@04")
+    zeilen.insert(_blick_bereich(zeilen).start + 2, zeilen[_blick_index(zeilen, "gust")])
     lauf = _pruefe_tg(tmp_path, data, _ersetze_bubble(bubbles, i, "\n".join(zeilen)))
     _verstoss(lauf, nennt=("doppelt",))
 
@@ -687,18 +753,23 @@ def test_f008_zeile_steht_doppelt_in_der_kurzuebersicht(tmp_path):
 def test_f009_verschmolzen_aber_richtung_fehlt_in_der_windzeile(tmp_path):
     data, bubbles = _gueltig(["wind", "wind_direction", "gust"])
     i = _uebersicht_index(bubbles)
-    assert "W 20 W\n" in bubbles[i]
+    # Seit #3712: Einheit vor der eingeschmolzenen Richtung („💨 Wind 20 km/h W“).
+    mit = f"{_wertzeile_von('wind')} 20 km/h W\n"
+    assert mit in bubbles[i], bubbles[i]
     lauf = _pruefe_tg(tmp_path, data, _ersetze_bubble(
-        bubbles, i, bubbles[i].replace("W 20 W\n", "W 20\n")))
+        bubbles, i, bubbles[i].replace(mit, f"{_wertzeile_von('wind')} 20 km/h\n")))
     _verstoss(lauf, nennt=("Windrichtung fehlt",))
 
 
 def test_f009_richtung_steckt_in_der_windzeile_obwohl_eigene_zeile(tmp_path):
     data, bubbles = _gueltig(["wind", ("wind_direction", "raw"), "gust"])
     i = _uebersicht_index(bubbles)
-    assert "W 20\n" in bubbles[i]
+    # Seit #3712 traegt die Trip-Wertzeile die Einheit („💨 Wind 20 km/h“).
+    ohne = f"{_wertzeile_von('wind')} 20 km/h\n"
+    assert ohne in bubbles[i], bubbles[i]
+    assert f"\n{_wertzeile_von('wind_direction')} " in bubbles[i], bubbles[i]
     lauf = _pruefe_tg(tmp_path, data, _ersetze_bubble(
-        bubbles, i, bubbles[i].replace("W 20\n", "W 20 W\n")))
+        bubbles, i, bubbles[i].replace(ohne, f"{_wertzeile_von('wind')} 20 km/h W\n")))
     _verstoss(lauf, nennt=("Windrichtung steckt",))
 
 

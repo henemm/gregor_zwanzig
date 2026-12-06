@@ -4,6 +4,7 @@ type: module
 created: 2026-02-18
 updated: 2026-02-18
 status: implemented
+superseded_by: [feat_3260_s3b2_pille_abo_ampel (exposition_risk_thresholds als Bewertungsquelle der Pille)]
 version: "1.0"
 tags: [risk, wind, gpx, elevation, exposition, service]
 ---

@@ -68,7 +68,10 @@ def _warnung():
 
 #: #2799 S7a2: DP/CL/SU zeigen ihren Wert erst ab Gelb (Ampel-Form). Damit die lange
 #: SMS-Liste weiter ueber 160 Zeichen liegt, tragen die Kuerzungstests Werte ab Gelb.
-_WETTER_AB_GELB = {"dewpoint_c": 19.0, "cloud_low_pct": 60, "dni_wm2": 0.0}
+#: #3816: Wolken als Zahl sind kuerzer als die fruehere Stufe -- Luftfeuchte ab 90 %
+#: (``HU95@4``), Wind und Sicht ab Gelb (``W35@4``, ``VS0.8@4``) halten die Liste ueber 160 Zeichen.
+_WETTER_AB_GELB = {"dewpoint_c": 19.0, "cloud_low_pct": 60, "dni_wm2": 0.0, "humidity_pct": 95,
+                   "wind10m_kmh": 35.0, "visibility_m": 800.0}
 
 
 def _senden(monkeypatch, data: dict, *, lang: str | None = None, warn: bool = False,
@@ -111,10 +114,12 @@ def _zwei_nutzer(monkeypatch, data: dict, **kw):
 
 
 def _kurzuebersicht(mit) -> list[str]:
-    for s in mit.sendungen("telegram"):
-        kopf = s["body"].splitlines()[0]
-        if kopf in ("Kurzübersicht", "Summary"):
-            return s["body"].splitlines()
+    """#3712: Block "Auf einen Blick" der ersten Nachricht in Kuerzelform."""
+    from tests.helpers.telegram_uebersicht import kurzuebersicht_text
+
+    zeilen = kurzuebersicht_text([s["body"] for s in mit.sendungen("telegram")]).splitlines()
+    if zeilen:
+        return zeilen
     raise AssertionError(f"keine Kurzuebersicht: {mit}")
 
 

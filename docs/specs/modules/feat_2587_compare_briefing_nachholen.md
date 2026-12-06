@@ -2,8 +2,9 @@
 entity_id: feat_2587_compare_briefing_nachholen
 type: feature
 created: 2026-10-31
-updated: 2026-10-31
-status: draft
+updated: 2026-12-05
+status: implemented
+superseded_by: [feat_3260_s2b2_orte_mail_nachholen (Known Limitation Teilerfolg)]
 version: "1.0"
 tags: [briefing, ortsvergleich, dispatch, retry, issue-2587, observability, code-teilung]
 ---

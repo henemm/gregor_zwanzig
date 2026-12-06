@@ -1,6 +1,6 @@
 # ADR-0056: Rollierender Alarm-Anker statt ausschließlich briefing-gebundenem Snapshot
 
-- **Status:** Akzeptiert
+- **Status:** Akzeptiert — Begründung des Amendments #1987 S1 (Empfangslage) korrigiert durch ADR-0095; Entscheidung „Anker je Kanal“ unverändert (Nachtrag 2026-12-05, #3818)
 - **Datum:** 2026-08-16
 - **Bezug:** Issue #1916 (Alarm-Vergleichsbasis rollierend + Referenz-Zeitpunkt sichtbar),
   löst ADR-0009 (Teil "Snapshot wird beim Briefing-Versand persistiert") ab, Bezug #1897
@@ -85,6 +85,13 @@ der nur auf einem Teil der Kanäle zustellbar war, verlor der nicht bediente Kan
 dauerhaft. Er wurde gegen einen Stand verglichen, den sein Empfänger nie erhalten hat. Auf dem
 Karnischen Höhenweg trifft das den Regelfall, nicht den Ausnahmefall: auf der Hütte kommt nur
 Premium-SMS an, auf dem Pass nur E-Mail und Telegram.
+
+> **Nachtrag 2026-12-05 (Issue #3818):** Die Prämisse „auf der Hütte kommt nur Premium-SMS an,
+> auf dem Pass nur E-Mail und Telegram“ ist durch [ADR-0095](0095-kanal-paritaet-jeder-kanal-jede-frage.md)
+> korrigiert (PO-Korrektur 2026-09-05): Die Empfangslage unterwegs ist unvorhersehbar, auf der
+> Hütte eher WLAN als Satellit, auf dem Pass normaler Handyempfang. Die Entscheidung „Anker je
+> Kanal“ gilt unverändert; sie trägt bei unvorhersehbarer Empfangslage sogar stärker, weil jeder
+> Kanal einzeln ausfallen kann.
 
 **Ergänzung:** Der rollierende Anker (Tier 2) wird ab #1987 S1 **je Kanal** geführt —
 eine Datei `{trip_id}_alarm_anchor_{channel}.json` je Kanal. Fortgeschrieben wird ein

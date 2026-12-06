@@ -21,7 +21,7 @@ from i18n import Lang, t
 from output.renderers.alert import project as _project
 from output.renderers.alert.model import AlertMessage
 from output.renderers.alert.render import (
-    render_email, render_sms, render_subject, render_telegram,
+    render_email, render_sms, render_subject, render_telegram, render_telegram_parts,
 )
 from utils.timezone import local_fmt, resolve_location_tz, tz_for_coords
 
@@ -42,6 +42,18 @@ class AlertChannelTexts:
     plain: str
     telegram_body: str
     sms_body: str
+    #: Issue #3794: Telegram-Langform als Teile (je eine Blase); Standard
+    #: `(telegram_body,)`. Mehr als ein Teil nur beim zu langen Radar-Buendel.
+    telegram_parts: tuple[str, ...] = ()
+    #: Issue #3759: Telegram-Kurzform (ein Token je Zeile, je Ort ein Block);
+    #: normalisiert == `sms_body`. Standard: `sms_body`.
+    telegram_kurzform: str = ""
+
+    def __post_init__(self) -> None:
+        if not self.telegram_parts:
+            object.__setattr__(self, "telegram_parts", (self.telegram_body,))
+        if not self.telegram_kurzform:
+            object.__setattr__(self, "telegram_kurzform", self.sms_body)
 
 
 @dataclass(frozen=True)
@@ -120,14 +132,22 @@ def render_channel_texts(
     #3441) steht vor Betreff, Telegram-Text und SMS; er kuerzt das SMS-Limit
     genauso VOR dem Rendern."""
     html, plain = render_email(msg, lang=lang)
-    sms = render_sms(
-        msg, limit=SMS_LIMIT - len(sms_suffix) - len(prefix),
-        location_positions=location_positions,
-    )
+    parts = render_telegram_parts(msg, lang=lang)  # Issue #3794
+    body = parts[0] if len(parts) == 1 else render_telegram(msg, lang=lang)
+    limit = SMS_LIMIT - len(sms_suffix) - len(prefix)
+    sms = render_sms(msg, limit=limit, location_positions=location_positions)
+    # Issue #3759: dieselbe Kuerzung, Zeilen statt Leerzeichen; `[TEST]` und
+    # der amtliche Hinweis je eine eigene Zeile.
+    kurz = render_sms(msg, limit=limit, location_positions=location_positions,
+                      telegram=True)
+    kurz = (prefix.rstrip() + "\n" if prefix else "") + kurz + (
+        "\n" + sms_suffix.lstrip() if sms_suffix else "")
     return AlertChannelTexts(
         subject=prefix + render_subject(msg, lang=lang), html=html, plain=plain,
-        telegram_body=prefix + render_telegram(msg, lang=lang),
+        telegram_body=prefix + body,
         sms_body=prefix + sms + sms_suffix,
+        telegram_parts=tuple(prefix + p for p in parts),
+        telegram_kurzform=kurz,
     )
 
 
@@ -152,17 +172,23 @@ def plan_telegram(
     lang: Lang, prefix: str = "", location_tzs: Optional[dict] = None,
 ) -> TelegramPlan:
     """Kurzform hat VORRANG vor der Auffaecherung je Ort (#1467 K-6): genau
-    EINE Blase = SMS-Text ohne parse_mode. Mit `groups` eine HTML-Blase je
+    EINE Blase ohne parse_mode = SMS-Text mit Zeilen (#3759). Mit `groups` eine HTML-Blase je
     Ort (lazy gerendert, Fehlerhaertung je Ort im Dispatcher), sonst eine.
     `prefix` (Test-Alarm, #3441) steht vor jeder Blase je Ort; die anderen
     Blasen tragen ihn bereits ueber `texts`."""
     if style == "kurzform":
-        return TelegramPlan(False, [TelegramBubble("", None, lambda: texts.sms_body)])
+        return TelegramPlan(False, [TelegramBubble("", None, lambda: texts.telegram_kurzform)])
     if groups:
         return TelegramPlan(True, [
             _group_bubble(msg, g, tz=tz, anchor_points=anchor_points, lang=lang,
                           prefix=prefix, location_tzs=location_tzs)
             for g in groups
+        ])
+    if len(texts.telegram_parts) > 1:
+        # Issue #3794: zu langes Radar-Buendel, eine HTML-Blase je Teil.
+        return TelegramPlan(True, [
+            TelegramBubble(f"Teil {i}", "HTML", lambda p=p: p)
+            for i, p in enumerate(texts.telegram_parts, 1)
         ])
     return TelegramPlan(False, [TelegramBubble("", "HTML", lambda: texts.telegram_body)])
 
@@ -212,15 +238,17 @@ def official_telegram_text(
     dto_notices: list, ac_notices: list, *, style: str, prefix: str,
     source_label: str, tz, lang: Lang,
 ) -> str:
-    """Amtlich, Telegram: Kurzform = amtlicher SMS-Text (#1260 S4), sonst die
-    reiche Compare-Warnvorlage."""
+    """Amtlich, Telegram: Kurzform = amtlicher SMS-Text (#1260 S4) mit einem
+    Wertepaar je Zeile (#3760, normalisiert == SMS), sonst die reiche
+    Compare-Warnvorlage."""
     from output.renderers.alert.official_alerts import (
         render_official_alert_sms_with_allclears,
     )
     from services.notification_service import _official_telegram_rich
 
     if style == "kurzform":
-        return render_official_alert_sms_with_allclears(dto_notices, ac_notices, tz=tz)[0]
+        return render_official_alert_sms_with_allclears(
+            dto_notices, ac_notices, tz=tz, sep="\n")[0]
     return _official_telegram_rich(
         dto_notices, ac_notices, prefix=prefix, source_label=source_label, tz=tz, lang=lang,
     )

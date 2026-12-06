@@ -492,11 +492,11 @@ _METRICS: list[MetricDefinition] = [
     # Issue #710/#715 PO-Regel (dauerhaft): confidence ist KEINE waehlbare
     # Wetter-Metrik. selectable=False schliesst sie aus dem user-sichtbaren
     # Katalog aus. Die MetricDefinition bleibt fuer interne Berechnung/
-    # Aggregation/Vorhersage-Hinweis (build_confidence_hint, SMS-Symbol) erhalten.
+    # Aggregation/Vorhersage-Hinweis (build_confidence_hint) erhalten.
+    # #3814 (ADR-0093, #2233): kein SMS-Kuerzel, daher keine kuerzel_bedeutung —
+    # sonst erklaert die Kuerzel-Hilfe (codes_text) ein „C", das in keiner SMS steht.
     MetricDefinition(
         id="confidence", label_de="Sicherheit", unit="%",
-        kuerzel_bedeutung_en={"C": "confidence"},
-        kuerzel_bedeutung_de={"C": "Vorhersage-Verlässlichkeit"},
         dp_field="confidence_pct", category="atmosphere",
         default_aggregations=("min",),
         compact_label="Conf", col_key="confidence", col_label="Conf",
@@ -825,17 +825,9 @@ _METRICS: list[MetricDefinition] = [
 # _SMS_SYMBOL_METRIC_IDS UND in trip_report.py's disabled-only-Schleife -- das
 # Auseinanderdriften war genau die Ursache des Fix-Loop-Bugs (Root-Cause:
 # aktive Metriken bekamen NIE eine MetricSpec, nur abgewaehlte).
-# Issue #2422 S6 (B2): EINE Quelle fuer "diese Groesse hat in SMS/Premium-SMS/
-# Telegram-Kurzform zwei Formen (Roh = Zahl, Einfach = GSM-7-Stufe)". Sie speist
-# den SMS-Builder (Einfachform nur hier), den SMS-Reiter im Editor
-# (`/api/metrics` Feld `sms_format_capable`) und das Test-Orakel. Alle anderen
-# Groessen haben in der SMS genau EINE Form (Gewitter 'TH:' ist bereits die
-# Stufe, 'WD:' der Sektor, 'SU' eine Tagessumme, Ampel-Groessen bleiben Zahl).
-# Issue #2422 S6b: NUR waehlbare Groessen -- `cape` ist seit #1585
-# selectable=False und im Editor/Layout nicht erreichbar, daher hier nicht gefuehrt.
-SMS_FORMAT_MODE_METRIC_IDS: frozenset = frozenset({
-    "cloud_total", "cloud_low", "cloud_mid", "cloud_high",
-})
+# Issue #3816 (#3260 S5, PO-Entscheidung E2): keine Groesse hat in SMS/Premium-
+# SMS/Telegram-Kurzform zwei Formen; Bewoelkung steht dort immer als Zahl. Die
+# fruehere Konstante ``SMS_FORMAT_MODE_METRIC_IDS`` (#2422 S6) ist entfallen.
 
 # Issue #2799 S7b2b (Entscheid 4): Groessen, bei denen ein Wert <= 0 "kein
 # Wert" ist (Schneefallgrenze 0 = kein Schneefall); Leser ``metric_format.messwerte``.
@@ -1720,7 +1712,9 @@ def build_default_display_config_for_profile(
     """Build a UnifiedWeatherDisplayConfig with metrics enabled for the given profile."""
     from app.models import MetricConfig, UnifiedWeatherDisplayConfig
 
-    template = WEATHER_TEMPLATES.get(profile.value, WEATHER_TEMPLATES["allgemein"])
+    from app.profile import vorlage_fuer_profil
+
+    template = WEATHER_TEMPLATES.get(vorlage_fuer_profil(profile.value), WEATHER_TEMPLATES["allgemein"])
     enabled_ids = set(template["metrics"])
     metrics = []
     for metric_def in get_all_metrics():

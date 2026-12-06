@@ -1,5 +1,5 @@
 {
- "_hinweis": "Eingefrorener Altstand (vor #2439 /50): seriell, ohne Vorwaermen. Erzeugt aus tests/fixtures/openmeteo (FixtureProvider), Trip Reykjavik 4 Etappen, send_test_report_outcome('evening'). Normalisiert: Datum/Wochentag/Stempel/UID. Neu eingefroren #2792 S1c-4b (Profil-Ampel): Erwaehnung ab Gelb der Ampel 'allgemein' statt sms_threshold/DEFAULTS (E1, AC-19 e), Temperatur gelb/@h (AC-1). Zuordnung: docs/artifacts/feat-2792-s1c4b-umschalten/golden-diff-zuordnung.md. Nachtrag VS: VS/TF-Tiefstwert nur ab Gelb der Ampel (E1). #3047 AC-17: Tabellenkoepfe Zeit/Risiko und Klartext-Kopf 'Abend-Briefing' in Nutzersprache (gezielte Ersetzung, sonst unveraendert). Merge main (#3015 Temperaturspanne) und #3047 F8: aus gemergtem Code neu erzeugt; dabei HTML-Markenzeile 'Abend-Briefing' (F6, Nutzersprache) nachgezogen. #3047 Runde 7 B-L1: Telegram-Kurzuebersicht im Tagesfenster wie SMS (Etappe 3 'G 30@08' -> 'G 30@04', SMS G30@4; gezielte Ersetzung). #3047 p9: Telegram-Ausblick bricht nur zwischen ganzen Zellen um ('Gust:'/'30 km/h' und 'Sun:'/'12.0 h' -> Umbruch vor 'Gust: 30 km/h' und 'Sun: 12.0 h'; gezielte Ersetzung, Inhalt unveraendert). #3196 (ADR-0108, Gehzeit nach DAV/DIN 33466 statt Naismith): aus dem Code neu erzeugt; geaendert sind nur die aus den Ankunftszeiten abgeleiteten Stunden/Zeilen der Etappen. Neu eingefroren #3237 (nur email.plain_text_body): Nur-Text-Mail folgt der HTML-Mail bei Roh/Einfach (Spec #3122 Nr. 4) -- Wind/Boeen/Regen als Wortstufe statt Zahl. Neu eingefroren #2799 S7a2: Bewoelkung, tiefe Wolken, Taupunkt, Sonnenstunden (Tageswert) folgen der Ampel (Faerbung, SMS-Form CT/CL/DP/SU, Telegram-Sonnenstunden als Tageswert). Merge #3091 (Tagesfenster fuer alles) mit main: aus dem gemergten Code neu erzeugt; Pillen, Kurzuebersicht und Stundentabellen folgen dem Tagesfenster statt der Gehzeit. #3762: 3-Tages-Ausblick schreibt °, °C und % ohne Leerzeichen (aus dem Code neu erzeugt, nur Ausblick-Zellen geaendert).",
+ "_hinweis": "Eingefrorener Altstand (vor #2439 /50): seriell, ohne Vorwaermen. Erzeugt aus tests/fixtures/openmeteo (FixtureProvider), Trip Reykjavik 4 Etappen, send_test_report_outcome('evening'). Normalisiert: Datum/Wochentag/Stempel/UID. Neu eingefroren #2792 S1c-4b (Profil-Ampel): Erwaehnung ab Gelb der Ampel 'allgemein' statt sms_threshold/DEFAULTS (E1, AC-19 e), Temperatur gelb/@h (AC-1). Zuordnung: docs/artifacts/feat-2792-s1c4b-umschalten/golden-diff-zuordnung.md. Nachtrag VS: VS/TF-Tiefstwert nur ab Gelb der Ampel (E1). #3047 AC-17: Tabellenkoepfe Zeit/Risiko und Klartext-Kopf 'Abend-Briefing' in Nutzersprache (gezielte Ersetzung, sonst unveraendert). Merge main (#3015 Temperaturspanne) und #3047 F8: aus gemergtem Code neu erzeugt; dabei HTML-Markenzeile 'Abend-Briefing' (F6, Nutzersprache) nachgezogen. #3047 Runde 7 B-L1: Telegram-Kurzuebersicht im Tagesfenster wie SMS (Etappe 3 'G 30@08' -> 'G 30@04', SMS G30@4; gezielte Ersetzung). #3047 p9: Telegram-Ausblick bricht nur zwischen ganzen Zellen um ('Gust:'/'30 km/h' und 'Sun:'/'12.0 h' -> Umbruch vor 'Gust: 30 km/h' und 'Sun: 12.0 h'; gezielte Ersetzung, Inhalt unveraendert). #3196 (ADR-0108, Gehzeit nach DAV/DIN 33466 statt Naismith): aus dem Code neu erzeugt; geaendert sind nur die aus den Ankunftszeiten abgeleiteten Stunden/Zeilen der Etappen. Neu eingefroren #3237 (nur email.plain_text_body): Nur-Text-Mail folgt der HTML-Mail bei Roh/Einfach (Spec #3122 Nr. 4) -- Wind/Boeen/Regen als Wortstufe statt Zahl. Neu eingefroren #2799 S7a2: Bewoelkung, tiefe Wolken, Taupunkt, Sonnenstunden (Tageswert) folgen der Ampel (Faerbung, SMS-Form CT/CL/DP/SU, Telegram-Sonnenstunden als Tageswert). Merge #3091 (Tagesfenster fuer alles) mit main: aus dem gemergten Code neu erzeugt; Pillen, Kurzuebersicht und Stundentabellen folgen dem Tagesfenster statt der Gehzeit. #3762: 3-Tages-Ausblick schreibt °, °C und % ohne Leerzeichen (aus dem Code neu erzeugt, nur Ausblick-Zellen geaendert). #3712 (ADR-0136): nur der Telegram-Teil aus dem Code neu erzeugt (erste Nachricht mit Achtung-Block, 'Auf einen Blick' mit Einheiten, aufklappbare Datenhinweise, Ausblick als <pre>); alle anderen Kanaele byte-gleich.",
  "ausgang": "sent",
  "email": [
   {
@@ -11,26 +11,21 @@
  "sms": [
   {
    "subject": "[TEST] [Golden Trip] Etappe 3 — Abend",
-   "body": "E3 N-5 TF- W- G30@4 R- CT:SCT@4 VS- SU- SD45",
+   "body": "E3 N-5 TF- W- G30@4 R- CT60@4 VS- SU- SD45",
    "plain_text_body": ""
   }
  ],
  "premium_sms": [
   {
    "subject": "[TEST] [Golden Trip] Etappe 3 — Abend",
-   "body": "E3 N-5 TF- W- G30@4 R- CT:SCT@4 VS- SU- SD45",
+   "body": "E3 N-5 TF- W- G30@4 R- CT60@4 VS- SU- SD45",
    "plain_text_body": ""
   }
  ],
  "telegram": [
   {
    "subject": "[TEST] [Golden Trip] Etappe 3 — Abend",
-   "body": "Test-Vorschau für Etappe 3 am <DATUM>\n\nGolden Trip\nAbend <DATUM>",
-   "plain_text_body": ""
-  },
-  {
-   "subject": "[TEST] [Golden Trip] Etappe 3 — Abend",
-   "body": "Kurzübersicht\nT -5.0@04\nTF –\nW 20\nG 30@04\nR 0.3\nCT ⛅@04\nVS 7.0\nSU sonnig\nSD 45\nNS24+ –\n\nSicht mäßig\n\n… +3 weitere Wettergrößen nur als Tageswert\n(Telegram-Limit)",
+   "body": "Test-Vorschau für Etappe 3 am <DATUM>\n\n<b>🥾 Golden Trip</b>\nAbend-Briefing · <DATUM>\n\n<b>Achtung</b>\n🟡 🌡️ <b>Temperatur -5.0°C</b> · 4 Uhr · Segment 1, Ziel\n🟡 🌬️ <b>Böen 30 km/h</b> · 4 Uhr · Segment 1, Ziel\n🟡 ☁️ <b>Bewölkung ⛅</b> · 4 Uhr · Segment 1, Ziel\n\n<b>Auf einen Blick</b>\n🟡 🌡️ <b>Temperatur -5.0°C</b> · 4 Uhr\n🌡️ Gefühlte Temperatur –\n💨 Wind 20 km/h\n🟡 🌬️ <b>Böen 30 km/h</b> · 4 Uhr\n🌧️ Niederschlag 0.3 mm\n🟡 ☁️ <b>Bewölkung ⛅</b> · 4 Uhr\n👁️ Sichtweite 7.0 km\n☀️ Sonnenstunden sonnig\n❄️ Schneehöhe 45 cm\n🌨️ Neuschnee –\n<blockquote expandable><b>Hinweise zu den Daten</b>\nSicht mäßig\n… +3 weitere Wettergrößen nur als Tageswert (Telegram-Limit)</blockquote>",
    "plain_text_body": ""
   },
   {
@@ -45,7 +40,7 @@
   },
   {
    "subject": "[TEST] [Golden Trip] Etappe 3 — Abend",
-   "body": "3-Tages-Ausblick\n<WT> <TT.MM.>  Temp: -5/-5  Feels: -/-  Wind: 20 km/h\nGust: 30 km/h  Rain: 3.6 mm  Cloud: 60%  Visib: 7000 m\nSun: 12.0 h  SnowH: 45 cm  NewSn: –",
+   "body": "3-Tages-Ausblick\n<pre><WT> <TT.MM.>  Temp: -5/-5  Feels: -/-  Wind: 20 km/h\nGust: 30 km/h  Rain: 3.6 mm  Cloud: 60%  Visib: 7000 m\nSun: 12.0 h  SnowH: 45 cm  NewSn: –</pre>",
    "plain_text_body": ""
   },
   {

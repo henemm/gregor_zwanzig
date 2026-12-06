@@ -65,7 +65,10 @@ def _telegram_text(value, *, lang: str, format_modes: dict | None = None) -> str
         segments=segments, seg_tables=tables, dc=dc, report_type="morning",
         tz=fx.TZ, trip_name=fx.TRIP_NAME, lang=lang, format_modes=format_modes,
     )
-    return "\n".join(b.text for b in bubbles)
+    from tests.helpers.telegram_uebersicht import alte_folge
+
+    # #3712: erste Nachricht ("Auf einen Blick") in Kuerzelform gelesen.
+    return "\n".join(alte_folge(bubbles))
 
 
 def test_ac1_telegram_de_zeigt_regen():

@@ -45,6 +45,7 @@ from app.models import (
 )
 from output.renderers.trip_report import TripReportFormatter
 from services.trip_segments import convert_trip_to_segments
+from tests.helpers.telegram_uebersicht import alte_folge
 
 _HERE = Path(__file__).resolve().parent
 FALL = json.loads((_HERE / "fixtures" / "naismith_dav_paritaet.json").read_text(encoding="utf-8"))[
@@ -112,7 +113,8 @@ def _ohne_wanduhr(text: str) -> str:
 def _kanaele(report) -> dict[str, str]:
     return {
         "email": _ohne_wanduhr(report.email_plain),
-        "telegram": "\n".join(report.telegram_bubbles),
+        # #3712: erste Nachricht ("Auf einen Blick") in Kuerzelform gelesen.
+        "telegram": "\n".join(alte_folge(report.telegram_bubbles)),
         "sms": report.sms_text or "",
         "premium_sms": report.premium_sms_text or report.sms_text or "",
     }

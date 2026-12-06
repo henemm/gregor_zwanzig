@@ -13,13 +13,17 @@ dem Katalog in der Kontosprache: das ist die Wahrheit ueber den Wortlaut.
 
 Geprueft (``docs/reference/telegram_format.md`` §2):
 
-* Kurzuebersicht: genau die Zeilen der Telegram-Liste in gespeicherter Folge;
-* Segment-Tabelle(n): genau die ersten 7 Zeilen als Spalten, in Folge;
+* „Auf einen Blick“ in der ersten Nachricht (#3712, ADR-0136): genau die Zeilen
+  der Telegram-Liste in gespeicherter Folge, je Zeile „Symbol Label Wert“;
+* Achtung-Block: genau die Wertzeilen ab gelb, Zeichen fuer Zeichen wie unter
+  „Auf einen Blick“ (sonst „✅ nichts Auffälliges“);
+* Segment-Tabelle(n): genau die ersten 7 Zeilen als Spalten, in Folge (der
+  Ausblick ist keine Segment-Tabelle);
 * Hinweis „+N weitere ...“ mit N = Zeilen - 7, nur bei N > 0, im Katalogwortlaut
-  der Kontosprache;
-* Roh/Einfach je Zeile in Kurzuebersicht und Tabelle (nur Groessen mit zwei
+  der Kontosprache, im aufklappbaren Block „Hinweise zu den Daten“;
+* Roh/Einfach je Zeile in der Uebersicht und Tabelle (nur Groessen mit zwei
   Telegram-Formen); Windrichtung (Einfach) in der Windzeile;
-* Sprache: Ueberschrift der Kurzuebersicht und Kopf der Zeitspalte.
+* Sprache: Ueberschriften der ersten Nachricht und Kopf der Zeitspalte.
 """
 from __future__ import annotations
 
@@ -42,11 +46,19 @@ _TAG = re.compile(r"<[^>]+>")
 _PRE = re.compile(r"<pre>\n?(.*?)\n?</pre>", re.DOTALL)
 #: Zahl, Bereich ``a-b``, Einheit, Stundenmarke ``@hh`` (Kurzuebersicht-Wert).
 _ZAHL = r"-?\d+(?:\.\d+)?"
-_EINHEIT = r"(?:\s?(?:h|%|°C|°|km/h|mm|m))?"
-_NUMERISCH = re.compile(rf"{_ZAHL}{_EINHEIT}(?:-{_ZAHL}{_EINHEIT})?")
+#: Einheiten wie der Orte-Steckbrief (#3712: auch Trip-Wertzeilen tragen sie).
+_EINHEIT = r"(?:\s?(?:h|%|°C|°|km/h|km|mm|cm|m|hPa|J/kg))?"
+#: Spanne alt ``10-14`` (Kurzform) bzw. ``10 – 14`` ("Auf einen Blick", #3712).
+_NUMERISCH = re.compile(rf"{_ZAHL}{_EINHEIT}(?:(?:-| – ){_ZAHL}{_EINHEIT})?")
 _KOMPASS = r"(?:NE|NW|SE|SW|NO|SO|N|E|S|W|O)"
 _RICHTUNG_AM_ENDE = re.compile(rf"^(.*\S)\s+{_KOMPASS}$")
 _FORM = {True: "Einfach", False: "Roh"}
+#: Aufklappbarer Block der ersten Nachricht (#3712).
+_BLOCK = re.compile(r"<blockquote expandable>(.*?)</blockquote>", re.DOTALL)
+#: Stunde der Wertzeile (`` · 14 Uhr`` / `` · 14:00``), statt der alten Marke ``@14``.
+_STUNDE = re.compile(r" · \d{1,2}(?: Uhr|:00)")
+#: Warnzeile im Achtung-Block: ``Ampelpunkt <b>Ereignis</b> ...``.
+_WARNZEILE = re.compile(r"^(?:🟡|🟠|🔴) <b>")
 
 
 def bubbles_aus_text(text: str) -> list[str]:
@@ -81,35 +93,92 @@ def _ohne_richtung(wert: str) -> tuple[str, bool]:
 
 
 # --------------------------------------------------------------------------- #
-# Kurzuebersicht
+# Erste Nachricht: „Auf einen Blick", Achtung, Datenhinweise (#3712, ADR-0136)
 # --------------------------------------------------------------------------- #
-def _uebersicht(bubbles: list[str], lang: str) -> tuple[int | None, str | None, list[str]]:
-    """(Index, gefundene Ueberschrift, Absaetze der Bubble) der Kurzuebersicht."""
-    ueberschriften = {t("telegram.kopf.zusammenfassung", s) for s in ("de", "en")}
+def _fett(key: str, lang: str) -> str:
+    return f"<b>{html.escape(t(key, lang), quote=False)}</b>"
+
+
+def _erste(bubbles: list[str]) -> tuple[int | None, str | None, list[str], list[str]]:
+    """(Index, Sprache der Ueberschrift, sichtbare HTML-Zeilen, Klartextzeilen des
+    aufklappbaren Blocks) der Nachricht mit dem Block „Auf einen Blick"."""
     for i, bubble in enumerate(bubbles):
-        zeilen = klartext(bubble).split("\n")
-        if zeilen and zeilen[0] in ueberschriften:
-            return i, zeilen[0], zeilen
-    return None, None, []
+        sicht = _BLOCK.sub("", bubble).split("\n")
+        for sprache in ("de", "en"):
+            if _fett("telegram.kopf.blick", sprache) in sicht:
+                bloecke = _BLOCK.findall(bubble)
+                block = klartext(bloecke[0]).split("\n") if bloecke else []
+                return i, sprache, sicht, block
+    return None, None, [], []
 
 
-def _eintraege(zeilen: list[str], bekannt: set[str]) -> tuple[list[tuple[str, str]], list[str]]:
-    """(Kuerzel, Wert) je Zeile der Kurzuebersicht und die Absaetze danach.
-    Eine Zeile ohne bekanntes Kuerzel setzt die vorige fort (Umbruch bei 56)."""
-    eintraege: list[tuple[str, str]] = []
-    rest = 1
-    for rest, zeile in enumerate(zeilen[1:], start=1):
-        if zeile == "":
+def _eintraege(sicht: list[str], sprache: str) -> list[tuple[str, str, str, str | None]]:
+    """(Kuerzel, Wert ohne Stunde, HTML-Zeile, Ampelpunkt) je Wertzeile unter
+    „Auf einen Blick" (bis zur Leerzeile). Eine Zeile ohne passendes ``Symbol
+    Label`` steht mit ihrem Klartext als Kuerzel da (-> „zusaetzliche Zeile")."""
+    start = sicht.index(_fett("telegram.kopf.blick", sprache)) + 1
+    eintraege = []
+    for zeile in sicht[start:]:
+        if not zeile.strip():
             break
-        kuerzel, _, wert = zeile.partition(" ")
-        if kuerzel in bekannt or not eintraege:
-            eintraege.append((kuerzel, wert))
-        else:
-            eintraege[-1] = (eintraege[-1][0], f"{eintraege[-1][1]} {zeile}")
-    else:
-        rest = len(zeilen)
-    absaetze = [_norm(p) for p in "\n".join(zeilen[rest:]).split("\n\n") if p.strip()]
-    return eintraege, absaetze
+        treffer = _kanal_parser.trip_wertzeile(zeile, sprache)
+        if treffer is None:
+            eintraege.append((klartext(zeile).strip(), "", zeile, None))
+            continue
+        mid, wert, punkt = treffer
+        eintraege.append((_kanal_parser.TELEGRAM_KUERZEL[mid], _STUNDE.sub("", wert), zeile, punkt))
+    return eintraege
+
+
+def _achtung_block(sicht: list[str], lang: str) -> tuple[str | None, list[str]]:
+    """(Ueberschrift oder ``None``, Zeilen) des Achtung-Blocks (bis zur Leerzeile)."""
+    koepfe = {_fett("telegram.kopf.achtung", s) for s in ("de", "en")}
+    i = next((n for n, z in enumerate(sicht) if z in koepfe), None)
+    if i is None:
+        return None, []
+    zeilen = []
+    for zeile in sicht[i + 1:]:
+        if not zeile.strip():
+            break
+        zeilen.append(zeile)
+    return sicht[i], zeilen
+
+
+def _pruefe_achtung(sicht: list[str], eintraege: list, lang: str) -> list[str]:
+    """Der Achtung-Block traegt GENAU die Wertzeilen ab gelb, Zeichen fuer Zeichen
+    wie unter „Auf einen Blick" (dahinter nur `` · Segmente``); Warnzeilen
+    (``Punkt <b>Ereignis</b>``) duerfen folgen. Ohne beides ``✅ nichts Auffälliges``."""
+    kopf, zeilen = _achtung_block(sicht, lang)
+    werte = [z for z in zeilen if not _WARNZEILE.match(z)]
+    gelb = [e[2] for e in eintraege if e[3]]
+    fehler = []
+    if kopf is not None and kopf != _fett("telegram.kopf.achtung", lang):
+        fehler.append(f"Sprache: Ueberschrift '{klartext(kopf)}' statt "
+                      f"'{t('telegram.kopf.achtung', lang)}' (Kontosprache {lang})")
+    if kopf is None and not any(z.strip() == html.escape(t("telegram.achtung.ruhig", lang),
+                                                          quote=False) for z in sicht):
+        fehler.append("Weder Achtung-Block noch die Zeile "
+                      f"'{t('telegram.achtung.ruhig', lang)}' in der ersten Nachricht")
+    for g in gelb:
+        if not [z for z in werte if z == g or z.startswith(g + " · ")]:
+            fehler.append(f"Achtung-Block: Zeile ab gelb '{klartext(g)}' fehlt oder weicht von "
+                          "der Zeile unter 'Auf einen Blick' ab")
+    for z in werte:
+        if not [g for g in gelb if z == g or z.startswith(g + " · ")]:
+            fehler.append(f"Achtung-Block: Zeile '{klartext(z)}' hat keine gleichlautende "
+                          "Zeile ab gelb unter 'Auf einen Blick'")
+    return fehler
+
+
+def _pruefe_block(block: list[str], lang: str) -> list[str]:
+    """Kopf des aufklappbaren Blocks „Hinweise zu den Daten" in der Kontosprache."""
+    if not block:
+        return []
+    soll = t("telegram.kopf.datenhinweise", lang)
+    if block[0] != soll:
+        return [f"Sprache/Struktur: aufklappbarer Block beginnt mit '{block[0]}' statt "
+                f"'{soll}' (Kontosprache {lang})"]
+    return []
 
 
 def _pruefe_folge(ist: list[str], soll: list[dict], optional: list[str]) -> list[str]:
@@ -239,20 +308,22 @@ def pruefe_telegram(bubbles: list[str], soll: dict, lang: str,
     """(Verstoesse, Hinweise) des ausfuehrlichen Telegram-Briefings."""
     fehler: list[str] = []
     hinweise: list[str] = []
-    i, ueberschrift, zeilen = _uebersicht(bubbles, lang)
+    i, sprache, sicht, block = _erste(bubbles)
     if i is None:
-        erwartet = " / ".join(t("telegram.kopf.zusammenfassung", s) for s in ("de", "en"))
-        return [f"Keine Kurzuebersicht in den Bubbles (Ueberschrift {erwartet})"], hinweise
-    richtig = t("telegram.kopf.zusammenfassung", lang)
-    if ueberschrift != richtig:
-        fehler.append(f"Sprache: Ueberschrift der Kurzuebersicht '{ueberschrift}' statt "
-                      f"'{richtig}' (Kontosprache {lang})")
-    bekannt = set(_kanal_parser.TELEGRAM_KUERZEL.values())
-    eintraege, absaetze = _eintraege(zeilen, bekannt)
-    fehler += _pruefe_folge([k for k, _w in eintraege], soll["zeilen"], soll["optional"])
-    fehler += _pruefe_formen(eintraege, soll)
-    fehler += _pruefe_hinweis(absaetze, soll, lang, kontext)
-    tabellen = [_PRE.search(b) for b in bubbles]
+        erwartet = " / ".join(t("telegram.kopf.blick", s) for s in ("de", "en"))
+        return [f"Keine Uebersicht in der ersten Nachricht (Ueberschrift {erwartet})"], hinweise
+    if sprache != lang:
+        fehler.append(f"Sprache: Ueberschrift '{t('telegram.kopf.blick', sprache)}' statt "
+                      f"'{t('telegram.kopf.blick', lang)}' (Kontosprache {lang})")
+    eintraege = _eintraege(sicht, sprache)
+    fehler += _pruefe_folge([e[0] for e in eintraege], soll["zeilen"], soll["optional"])
+    fehler += _pruefe_formen([(e[0], e[1]) for e in eintraege], soll)
+    fehler += _pruefe_achtung(sicht, eintraege, lang)
+    fehler += _pruefe_block(block, lang)
+    fehler += _pruefe_hinweis([_norm(z) for z in block[1:] if z.strip()], soll, lang, kontext)
+    # Segment-Tabellen: ohne die erste Nachricht und ohne den Ausblick (auch <pre>, #3712).
+    tabellen = [_PRE.search(b) for n, b in enumerate(bubbles) if n != i
+                and klartext(b).split("\n")[0] not in _kanal_parser.AUSBLICK_KOPF]
     tabellen = [html.unescape(m.group(1)).split("\n") for m in tabellen if m]
     if not tabellen and soll["tabelle"]:
         fehler.append("Keine Segment-Tabelle in den Bubbles (Spalten erwartet: "

@@ -161,10 +161,20 @@ Abschnitt „Sprache").
 es liefert (Trip: das ganze Trip-Objekt mit `display_config`/`report_config`;
 Orte: das Preset, für die Ortsfolge mit `--orte PFAD` oder als Hülle
 `{"preset": {...}, "orte": {"<id>": "<Name>"}}`). `.claude/hooks/_soll_aus_konfiguration.py` leitet daraus
-das Soll ab — nur aus der Datei und dem statischen Register (`col_label`,
-`label`, Compare-Katalogtabelle), **nie** über ein `resolve_*` des Produkts
-(Spiegel-Test-Verbot; einzige Ausnahme: Ausblick je Briefing, #3155, unten). `pruefe_soll(msg, soll, lang)` vergleicht dann im
-**HTML- und im Klartext-Teil**:
+das Soll ab.
+
+**Regel (ADR-0127 Nr. 5, #3260 T6):** Ein Validator leitet sein Soll nicht aus Produktcode ab. Er führt
+die Erwartung von Hand aus der freigegebenen Tabelle bzw. Spec abgeschrieben und importiert keine
+Produktliste und kein `resolve_*` des Produkts (Spiegel-Test-Verbot); das Produkt liest dieses Soll nie.
+
+**Altbestand (noch nicht regelkonform, Abbau in #3825):** `_soll_aus_konfiguration.py` importiert heute
+noch Produktlisten und -funktionen, u. a. aus `app.metric_catalog`, `app.loader`, `app.ampel_templates`,
+`output.renderers.*` und `services.placements`/`services.channel_list_resolver` (z. B. für den Ausblick je
+Briefing, #3155, unten). Diese Importe stehen gezählt in der Ausnahmeliste der Katalog-Ratsche
+(`tests/unit/ein_katalog_ausnahmen.json`, Art `VALIDATOR_IMPORT`), die nur schrumpfen darf. Wo der
+Validator ein Produkt-Soll übernimmt, prüft er insoweit nur die Übereinstimmung mit sich selbst.
+
+`pruefe_soll(msg, soll, lang)` vergleicht im **HTML- und im Klartext-Teil**:
 
 - **Trip:** Spaltenfolge jeder Etappen-Stundentabelle und der Nachttabelle
   (E-Mail-Liste der Kaskade, nach `bucket`/`order`), Kopf des 3-Tages-Ausblicks;
@@ -180,12 +190,11 @@ das Soll ab — nur aus der Datei und dem statischen Register (`col_label`,
   Spalte (#435). Die Meldung nennt Tabelle und Spalte („Darstellung
   Etappen-Stundentabelle (Klartext) 1: Spalte 'Cloud' soll Symbol/Wort
   (Einfach) zeigen, zeigt Zahl (Roh)").
-- **Orte:** Zeilenfolge der Vergleichstabelle (`channel_layouts.email` vor
-  `channel_active_metrics.email`, geschnitten mit `active_metrics`), Ortsfolge (`location_ids`), Spalten des
-  Stundenverlaufs je Ort (`hourly_metrics`, `hourly_enabled`), Ausblick-Kopf
-  (`outlook_metrics`, `outlook_enabled`). Diese Altfeld-Regeln sind seit #3237 überholt:
-  gelesen wird nur noch die Tabelle `placements.rows` (Regel „Auswahl und Reihenfolge mit Tabelle (#3242)“);
-  ein Abo ohne Tabelle wird aus seiner Grundauswahl umgerechnet.
+- **Orte:** Zeilenfolge der Übersicht, Ortsfolge (`location_ids`), Spalten des Stundenverlaufs je Ort
+  (`hourly_enabled`) und Ausblick-Kopf, alles aus der Tabelle `placements.rows` (Regel „Auswahl und
+  Reihenfolge mit Tabelle (#3242)“); ein Abo ohne Tabelle wird aus seiner Grundauswahl umgerechnet. Die
+  früheren Altfeld-Regeln (Kaskade über `channel_active_metrics`, `hourly_metrics`, `outlook_metrics`,
+  `outlook_enabled`) sind seit #3237 überholt, die Felder seit #3277 entfallen.
 
 Soll-Regel Orte-Stundenverlauf (Konzept §5.8 „Jede Liste nimmt nur aus den
 Metriken oben"): gespeichert = Schnitt mit der Grundauswahl (`active_metrics`)
@@ -210,7 +219,7 @@ Exit 2 und der Meldung „FEHLER: --konfig … Huelle: 'orte' muss ein Objekt
 **Quelle der Darstellung Roh/Einfach (#3218):** Trägt das Abo die Tabelle
 `display_config.placements` (Zeilenliste `rows`), gilt für die Darstellung
 allein `rows[].formats` — wie im Renderer: Trip-Stundentabelle (`formats.email`,
-HTML inklusive Ampel-Ausnahme, Klartext), Orte-Vergleichstabelle
+HTML inklusive Ampel-Ausnahme, Klartext), Orte-Übersicht
 (`formats.email`) und Ausblick Trip und Orte (`formats.outlook`). Es zählt die
 erste Zeile je `metric_id`; ein Wert gilt nur an einer Stelle mit zwei Formen
 (`zwei_formen_stellen`) und nur als `raw`/`simplified`; fehlt er oder ist er
@@ -227,9 +236,9 @@ hinten (überall an), `rows: []` = ganze Grundauswahl; `places[stelle] is False`
 = aus; Sperre laut `stellen_sperre` entfällt, außer `keine_eigene_spalte`
 (Trip-Fenstergrößen bleiben in der E-Mail-Liste); Ausblick und Orte-Stundenverlauf
 nur bei E-Mail an. Gilt für Trip-Stundentabelle und -Ausblick sowie Orte-
-Vergleichstabelle (Katalog-ID aufgeweitet auf ihre Auswertungen der
+Übersicht (Katalog-ID aufgeweitet auf ihre Auswertungen der
 Grundauswahl), -Stundenverlauf und -Ausblick; Orte ohne `active_metrics` nehmen
-die Standardzeilen. `channel_layouts`, `outlook_metrics`, `hourly_metrics` und
+die Standardzeilen. Die früheren Felder `channel_layouts`, `outlook_metrics`, `hourly_metrics` und
 die `metrics`-Folge wirken nicht mehr (seit #3237 auch nicht ohne Tabelle; dort gilt die Grundauswahl).
 Trips ohne `display_config` bzw. nur mit `placements` (#3273) nehmen wie der Loader
 die Grundauswahl aus `weather_config` (Altnamen), sonst aus der Profil-Vorlage
@@ -245,7 +254,7 @@ festen Spalten — im Klartext dieselben wie im HTML. Jede Abweichung ist Exit 1
 mit einer `SOLL:`-Meldung, die die Spalte nennt („Spalte fehlt: 'Rain'",
 „Spalte zu viel: 'UV'", „an Position 1 steht 'Temp' statt 'Gust'"), ebenso ein
 Block, der nur in einem der beiden Teile steht. Nie eingestellte Listen ohne
-dokumentierte Folge (Trip-Altbestand ohne `metrics`, Orte-Vergleichstabelle
+dokumentierte Folge (Trip-Altbestand ohne `metrics`, Orte-Übersicht
 ohne `active_metrics`) prüft der Validator nicht; ihre Vorgabe
 sichert der Editor-Standard-Abgleich (AC-13). Ohne `--konfig` ist das Verhalten
 unverändert.
@@ -253,12 +262,12 @@ unverändert.
 **3-Tages-Ausblick: ein Name, ein Briefing (#3155, Scheibe B4, AC-12)**, nur mit `--konfig`:
 
 - **Soll aus einer Regel:** ob der Ausblick im Morgen- bzw. Abend-Briefing steht,
-  liefert `ausblick_briefings` in `_soll_aus_konfiguration.py` über die **echten**
-  Funktionen aus `src/services/placements.py` (Spec-Vorgabe, bewusste Ausnahme vom
-  `resolve_*`-Verbot oben): mit Tabelle `resolve_outlook_reports` + `outlook_applies`,
-  sonst `_legacy_outlook_reports` (Trip samt Kompakt-Ausnahme, Orte samt
-  Anlage-Marke `display_config.placements.outlook_reports` ohne `rows`). Die
-  Altfelder `show_outlook`/`multi_day_trend_reports` liest der Validator nicht mehr selbst.
+  liefert `ausblick_briefings` in `_soll_aus_konfiguration.py` heute über die
+  Produktfunktionen aus `src/services/placements.py` (`resolve_outlook_reports` +
+  `outlook_applies`; ohne `rows` auf der Grundauswahl-Tabelle
+  `placements_aus_grundauswahl`). Das ist Altbestand, der der Regel ADR-0127 Nr. 5
+  widerspricht; Abbau in #3825 (siehe „Altbestand“ oben). Die Altfelder
+  `show_outlook`/`multi_day_trend_reports` sind seit #3277 entfallen.
 - **Nur im eingestellten Briefing:** ein Ausblick im falschen Briefing scheitert
   mit „SOLL: Ausblick (HTML) erscheint im Abend-Briefing, laut Konfiguration steht
   er nur im Morgen-Briefing“; fehlt er im eingestellten Briefing, „Ausblick-Block
@@ -292,8 +301,8 @@ Randfälle (dritte Nachprüfung #3047, N1–N7), alle nur mit `--konfig`:
   („verwaiste Ueberschrift (HTML) 'SEG 1'"); Fehler-Etappen mit Hinweistext
   ausgenommen.
 - **Roh/Einfach:** der Trip-Kompakt-Ausblick wird je Spalte wie der Klartext
-  geprüft (`outlook_metric_formats`; „Darstellung Ausblick (Kompakt)"). Orte:
-  Vergleichszeilen, die `channel_layouts.email` auf Einfach stellt
+  geprüft (`placements.rows[].formats.outlook`; „Darstellung Ausblick (Kompakt)"). Orte:
+  Zeilen der Übersicht, die `placements.rows[].formats.email` auf Einfach stellt
   (Ampelpunkt/Wort ohne Zahl), sind kein FORMAT-Fehler.
 
 Randfälle (vierte Prüfung #3047, F001–F008a), alle nur mit `--konfig`:
@@ -342,7 +351,7 @@ Randfälle (fünfte Prüfung #3047, F1, F2, A3c), alle nur mit `--konfig`:
   Doppel-Leerzeichen hinter dem 26-Zeichen-Feld. Hinweiszeilen („↳") gehören
   nicht zu den Spalten.
 - **Roh/Einfach im Orte-Ausblick (A3c):** der Orte-Validator prüft die
-  Ausblick-Zellen in HTML und Klartext je Spalte gegen `outlook_metric_formats`
+  Ausblick-Zellen in HTML und Klartext je Spalte gegen `placements.rows[].formats.outlook`
   — dieselbe Mechanik wie der Trip (`darstellung_meldungen` in
   `_soll_aus_konfiguration.py`), dieselben Ausnahmen (Visibility, Temperatur
   ohne Einfach-Form, Gewitter ungeprüft); Meldung „Darstellung Ausblick
@@ -363,11 +372,12 @@ Ergänzungen Runde 7 (#3047 AC-27/AC-28), alle nur mit `--konfig`:
   `show_yesterday_comparison: false` → kein Vortag-Vergleich. „An" wird nicht
   verlangt (datenabhängig). Das Kompaktformat ignoriert die Baustein-Schalter
   (PO-Entscheidung #722): Kennzahlen und Ausblick trotz Aus sind dort kein Fehler.
-- **Roh/Einfach der Vergleichstabelle (B-V3):** je Zeile laut
-  `channel_layouts.email` — Einfach: HTML Ampelpunkt (Wind, Böen,
+- **Roh/Einfach der Übersicht (B-V3):** je Zeile laut
+  `placements.rows[].formats.email` (früher `channel_layouts.email`, entfallen seit #3277) — Einfach: HTML Ampelpunkt (Wind, Böen,
   Niederschlag, Regenwahrscheinlichkeit) bzw. Wort, Klartext Wort; sonst Zahl.
   Gewitter, Niederschlagsart, Windrichtung ungeprüft. Meldung „Darstellung
-  Vergleichstabelle (Klartext) 1: Spalte 'Wind' …".
+  Vergleichstabelle (Klartext) 1: Spalte 'Wind' …" (der Meldungstext trägt noch den früheren
+  Namen der Übersicht).
 - **Klartext-Stundenverlauf (B-V4):** jede Stundenzeile je Ort, nicht nur die erste.
 - **Tagesfenster (B-V5):** Orte: `day_window_start_hour`/`_end_hour` nach der
   Regel aus ADR-0035 (beide 0–23, verschieden, sonst 4–19; Start > Ende = über
@@ -380,7 +390,7 @@ Ergänzungen Runde 7 (#3047 AC-27/AC-28), alle nur mit `--konfig`:
   erkannt (Etikett-Span + Name), nicht am Wort „ORT" (#3074); ausgenommen sind
   nur die Katalog-Etiketten Übersicht/Stunden/Ausblick. Bei Stundenverlauf an
   muss jeder erwartete Ort (ohne Ortsfehler) einen Abschnitt haben.
-- **Amtliche Warnungen (AC-28, E4):** die Warnzeile der HTML-Vergleichstabelle
+- **Amtliche Warnungen (AC-28, E4):** die Warnzeile der HTML-Übersicht
   gehört zum Soll, wenn der Briefing-Schalter (`official_alerts_enabled`) oder
   der Alarm-Schalter (`official_warnings.enabled`, sonst
   `official_alert_triggers_enabled`) an ist („beides an"); nur beide aus = keine
@@ -425,11 +435,11 @@ Lückenschluss Runde 7 (#3047 B-L5, Paket p4b), alle nur mit `--konfig`:
   des Klartexts (seit Spec #3122 Nr. 4) ist kein Vergleichswert: ihre Skala ist
   fest, die Ampel folgt den Grenzen des Abos (#3237). Ampelpunkt ohne Zahl und
   ohne Rohwert = Befund „kein Vergleichswert“, nie stilles Bestehen. Erste
-  Abweichung je Tabelle und Spalte. Orte: Tönung der Zahl-Zellen der Vergleichstabelle
+  Abweichung je Tabelle und Spalte. Orte: Tönung der Zahl-Zellen der Übersicht
   (Temperatur, gefühlte Temperatur, Wind, Böen, Niederschlag, Regen-W., UV, Neuschnee; Sicht ungeprüft; seit #3260 S3c). Eine
   gerundete Zahl darf eine halbe letzte Stelle abweichen.
-- **Orte, Ampelpunkt (Einfach, seit #3260 S1d2):** jeder Punkt in Vergleichstabelle
-  (Übersicht, erste Abweichung je Zeile) und Stundenverlauf (HTML, je Ort und Spalte)
+- **Orte, Ampelpunkt (Einfach, seit #3260 S1d2):** jeder Punkt in der Übersicht
+  (erste Abweichung je Zeile) und Stundenverlauf (HTML, je Ort und Spalte)
   wird gegen die Abo-Stufe geprüft. Vergleichswert: Zahl der Zelle, sonst Rohwert aus
   `--ampel-werte JSON` (Form: `{"gust": {"uebersicht": [45, …], "1": [45, …]}}`;
   `uebersicht` je Ort, Ort-Nr je Stunde), sonst Befund „Farbe nicht pruefbar“. Wind mit
@@ -445,7 +455,7 @@ Lückenschluss Runde 7 (#3047 B-L5, Paket p4b), alle nur mit `--konfig`:
   Etappentabellen nur den Etappenteil; Pille ≥ Tabellensumme, und höchstens um
   die Fensterstunden ohne Tabellenzeile größer (Rest steht in „Nacht am Ziel"). Nur mit `--konfig` (Fenster bekannt); ohne `--konfig` gilt strenge Gleichheit.
 - **Orte, Grundauswahl nie eingestellt** (`active_metrics` fehlt, keine
-  Kanal-Liste): Soll = alle Zeilen der Vergleichstabelle in Standardfolge
+  Kanal-Liste): Soll = alle Zeilen der Übersicht in Standardfolge
   (`CV2_ZEILEN`), wie die Mail; vorher blieb die Zeilenliste ungeprüft.
 - **Orte, Zieltag:** Klartext `Datum:` gegen `Erstellt:` — Morgen-Slot
   (`morning_enabled`, Vorgabe an) = derselbe Tag, Abend-Slot
@@ -522,7 +532,7 @@ Verhalten unverändert.
   setzt der Renderer zu jeder Tönung einen Punkt derselben Stufe. Fehlt er bei einer
   Tönung ungleich green, lautet die Meldung `Toenung X/Punkt fehlt`.
 - **Vergleich** (`email_spec_validator.py`, Schlüssel `orte`): Ortsname →
-  `[Stufe Windrichtungs-Zeile der Vergleichstabelle, Stufe Wind-Zelle je Stunde]`.
+  `[Stufe Windrichtungs-Zeile der Übersicht, Stufe Wind-Zelle je Stunde]`.
   Der Stundenverlauf wird als Liste verglichen, die Meldung nennt die Stunde.
 - Gemeinsame Hilfsfunktion `zellstufe()` und Eingabeprüfung
   `windrichtung_soll_parsen()` in `_soll_aus_konfiguration.py`. Ungültige Eingabe
@@ -664,9 +674,9 @@ sonst Trip). Konfiguration ist das gespeicherte Compare-Preset.
 - **Soll** (`_soll_aus_konfiguration.orte_sms_soll`) aus dem rohen `placements.rows`, Spalte `sms`:
   Zeile gewählt, wenn `places.sms` nicht `false` ist und ihre Metrik in `active_metrics` steht, in
   Tabellenfolge; die SMS hängt nicht am E-Mail-Schalter. Ohne `rows` gilt die Grundauswahl, nie
-  eingestellt die Vergleichstabelle der Mail (`D W R PR TH SU CT UV VS SD NS L G …`, `L` im Bereich
+  eingestellt die Übersicht der Mail (`D W R PR TH SU CT UV VS SD NS L G …`, `L` im Bereich
   von `D`). `N`, `FN`, `TH+:`, `TF` entfallen immer; Wolken stehen immer als Zahl (`CT84@16`, E2
-  #3260), eine Stufe ist ein Verstoß.
+  #3260; seit #3816 ohne Wahl), eine Stufe ist ein Verstoß.
 - **Zerlegung** (`_kanal_parser.orte_teile`): Ortsteile `O{n} …`, `O{n} n/a`, ` +k Orte`, `X?` am
   Ende; je Ortsteil dieselbe Token-Prüfung wie beim Trip.
 - **Geprüft:** Ortsnummern aufsteigend, nie größer als die Zahl der Orte, ohne ` +k Orte`
@@ -696,7 +706,7 @@ python3 .claude/hooks/kanal_validator.py --kanal telegram --konfig TRIP.json \
 ```
 
 - **Stil folgt der gespeicherten Konfiguration** (`report_config.telegram_style`):
-  - *ausführlich* (`rich`): die Bubbles werden von `_telegram_pruefung.py` geprüft. `--text-datei`
+  - *ausführlich* (`rich`): die Bubbles werden von `_telegram_pruefung.py` geprüft (erste Nachricht mit Achtung-Block, ADR-0136). `--text-datei`
     trägt die Bubbles getrennt durch eine Zeile `---`, der Mitschrift-Modus alle Telegram-Einträge
     des Nutzers ab `--seit` in Zeitfolge. `--lang` ist Pflicht (Exit 2 ohne).
   - *Kurzstil* (`kurzform`): die eine Nachricht ist der SMS-Text zur SMS-Liste und wird mit den
@@ -705,11 +715,12 @@ python3 .claude/hooks/kanal_validator.py --kanal telegram --konfig TRIP.json \
   `telegram`, `formats.telegram`) und dem Handregister `_kanal_parser.TELEGRAM_*` (Kürzel, Größen mit
   zwei Telegram-Formen, Standard); Drift-Wächter `tests/test_kanal_parser_register_drift.py`.
   Nie über `resolve_channel_lists`. Die Tagesfenster-Größen und Nachtgrößen sind nie Zeile oder Spalte.
-- **Geprüft:** Kurzübersicht = genau alle Zeilen der Telegram-Liste in gespeicherter Folge;
+- **Geprüft:** „Auf einen Blick“ (erste Nachricht) = genau alle Zeilen der Telegram-Liste in gespeicherter Folge, je Zeile „Symbol Label Wert“;
+  Achtung-Block = genau die Wertzeilen ab gelb, Zeichen für Zeichen wie unter „Auf einen Blick“ (dahinter nur ` · Segmente`), Warnzeilen am Ende, sonst „✅ nichts Auffälliges“; Datenhinweise im aufklappbaren Block „Hinweise zu den Daten“;
   Segment-Tabelle(n) = genau die ersten 7 Zeilen als Spalten (Windrichtung mit Einfach steckt in der
   Windzeile und belegt weder Zeile noch Spalte); Hinweis „… +N weitere Wettergrößen nur als Tageswert
   (Telegram-Limit)“ mit N = Zeilen − 7 im Katalogwortlaut `allgemein.telegram_limit.route.*` der
-  Kontosprache, bei höchstens 7 Zeilen kein Hinweis; Roh/Einfach je Zeile in Kurzübersicht und Tabelle
+  Kontosprache, bei höchstens 7 Zeilen kein Hinweis; Roh/Einfach je Zeile in „Auf einen Blick“ und Tabelle
   (nur Größen mit zwei Telegram-Formen); Sprache von Überschrift, Zeitspalte und Hinweis.
 - **Kontextneutral:** `--kontext route` (gleichbedeutend `trip`; Standard `auto` erkennt den Trip
   an der Konfiguration) prüft den Trip; `vergleich` bzw. `orte` (auch `auto` mit Orts-Konfiguration)
@@ -717,7 +728,7 @@ python3 .claude/hooks/kanal_validator.py --kanal telegram --konfig TRIP.json \
   orte|vergleich` endet mit Exit 2.
 - **Einschränkung:** bricht der Renderer eine zu breite Tabelle auf 32 Zeichen um, ist die Kopfzeile
   unvollständig; der Prüfer meldet dann einen `HINWEIS` und prüft die Spalten dieser Tabelle nicht.
-  Wetterwerte, `@h`-Marken, Ausblick, Warn- und Aktionen-Bubble werden nicht geprüft.
+  Wetterwerte, `@h`-Marken, Ausblick und Aktionen-Bubble werden nicht geprüft.
 - **Staging-Lauf:** `python3 .claude/tools/staging_kanal_pruefen.py --kanal telegram --lang de|en
   [--stil rich|kurzform]` (`--kanal alle` = SMS, Premium-SMS und Telegram). Der Wegwerf-Nutzer wird vorher
   über den Verbindungs-Token und die interne Route `telegram-connect` mit einer erfundenen, je Lauf
@@ -925,7 +936,7 @@ Gate. Der `email_spec_validator.py` ist für Trip-Briefing-Mails **nicht** zust�
 `bezug_etappen` aus `trip_soll` (`_soll_aus_konfiguration.py`) liegen, also den Etappen-Maximalhöhen
 entsprechen (nicht zirkulär). Pillen-Regex akzeptiert `+`, ASCII `-` und U+2212. Ohne Bezugsquelle
 darf eine relative Spalte nicht gefärbt sein; steht „keine Höhe bekannt" in der Mail, bleiben die
-Spalten ungefärbt und das ist ok. Prüffunktion: `pruefe_bezug_pille` in `briefing_mail_validator.py`.
+Spalten ungefärbt und das ist ok. Prüffunktion: `pruefe_bezug_pille` in `briefing_mail_validator.py`. Die Pillen-Vorlagen (`geteilt.bezug.*`) holt der Validator mit unveränderten `{rel}`/`{abs}`-Platzhaltern (seit 2026-12-04, #3786), sonst protokolliert der Katalog bei jedem Lauf eine Fehlplatzhalter-Warnung.
 
 ## 3. `renderer_mail_gate.py` — Commit-Gate für Mail-Renderer (seit #811)
 

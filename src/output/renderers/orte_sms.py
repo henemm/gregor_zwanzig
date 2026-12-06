@@ -27,14 +27,14 @@ from dataclasses import replace
 from typing import Optional
 
 from app.metric_catalog import (
-    SMS_FORMAT_MODE_METRIC_IDS, SMS_MULTI_SYMBOLS_BY_METRIC, SMS_SYMBOL_BY_METRIC, get_metric,
+    SMS_MULTI_SYMBOLS_BY_METRIC, SMS_SYMBOL_BY_METRIC,
 )
 from app.user import LocationResult
 from output.metric_format import thunder_label_value
 from output.renderers.alert.official_alerts import official_alerts_to_sms_entries
 from output.renderers.email.compare_html import _daily_summary, _metric_value, loc_hail_flag
 from output.renderers.sms_trip import (
-    _dominant_precip_type_code, _dominant_wind_sector, sms_format_fields,
+    _dominant_precip_type_code, _dominant_wind_sector,
 )
 from output.tokens.builder import BEREICH_PAARE, build_token_line
 from output.tokens.dto import DailyForecast, HourlyValue, MetricSpec, NormalizedForecast, Token
@@ -83,40 +83,30 @@ _BEREICH = {hoch: tief for tief, hoch in BEREICH_PAARE}
 # MetricSpecs aus der SMS-Spalte
 # ---------------------------------------------------------------------------
 
-def _einfach_modus(metric_id: str) -> str:
-    """Einfach-Modus des Trips fuer eine Groesse mit SMS-Einfachform."""
-    m = get_metric(metric_id)
-    if m.default_format_mode != "raw":
-        return m.default_format_mode
-    return next((x for x in m.format_modes if x != "raw"), "raw")
-
-
 def orte_metric_specs(
     enabled_metrics: Optional[list[str]], metric_formats: Optional[dict[str, bool]],
 ) -> list[MetricSpec]:
     """Eine ``MetricSpec`` je Kurzform-Kuerzel des Katalogs (Muster
-    ``trip_report``): ``enabled`` = in der SMS-Liste, ``position`` = Listenplatz,
-    Roh/Einfach ueber ``sms_format_fields``. ``None`` ("nie eingestellt") =
+    ``trip_report``): ``enabled`` = in der SMS-Liste, ``position`` = Listenplatz.
+    ``metric_formats`` (gespeichertes Einfach) wirkt in der SMS nicht (#3816:
+    keine Wahl, Bewoelkung immer als Zahl). ``None`` ("nie eingestellt") =
     ``_NIE_EINGESTELLT_IDS`` in dieser Folge. ``N``/``FN``/``TH+:``/``TF`` sind
     fuer Orte immer aus (ADR-0125 Nr. 5)."""
     from output.renderers.comparison import _NIE_EINGESTELLT_IDS, _RENDERER_TO_CATALOG_METRIC_ID
 
     rids = list(dict.fromkeys(_NIE_EINGESTELLT_IDS if enabled_metrics is None else enabled_metrics))
     position: dict[str, int] = {}
-    modus: dict[str, str] = {}
     for i, rid in enumerate(rids):
         cid = _RENDERER_TO_CATALOG_METRIC_ID.get(rid)
         if cid is None or cid in position:
             continue
         position[cid] = i
-        if cid in SMS_FORMAT_MODE_METRIC_IDS:
-            modus[cid] = _einfach_modus(cid) if (metric_formats or {}).get(rid) is True else "raw"
     paare = [(cid, sym) for cid, sym in SMS_SYMBOL_BY_METRIC.items()
              if cid not in SMS_MULTI_SYMBOLS_BY_METRIC]
     paare += [(cid, sym) for cid, syms in SMS_MULTI_SYMBOLS_BY_METRIC.items() for sym in syms]
     return [
         MetricSpec(symbol=sym, enabled=cid in position and sym not in _IMMER_AUS,
-                   position=position.get(cid), **sms_format_fields(cid, modus))
+                   position=position.get(cid))
         for cid, sym in paare
     ]
 
@@ -271,24 +261,26 @@ def orte_kennung(nummer: int) -> str:
     return f"O{nummer}"
 
 
-def orte_ortsteil(kennung: str, tokens: list[Token]) -> str:
+def orte_ortsteil(kennung: str, tokens: list[Token], trenner: str = " ") -> str:
     """Ortsteil ``"O{n} {Token}"`` -- ohne Doppelpunkt (PO 2026-11-19: jedes
     Zeichen zaehlt); Warnblock ``!`` wie im Trip (``render._fuse``). Ohne
-    Token (leere SMS-Liste) steht nur ``O{n}``."""
-    return " ".join([kennung, *_fuse(tokens)])
+    Token (leere SMS-Liste) steht nur ``O{n}``. #3758: ``trenner`` "\n" =
+    Telegram-Kurzform (ein Token je Zeile), gleiche Laenge wie " "."""
+    return trenner.join([kennung, *_fuse(tokens)])
 
 
 def orte_token_formen(
     loc: LocationResult, enabled_metrics: Optional[list[str]],
     metric_formats: Optional[dict[str, bool]], *, nummer: int, ampel: dict,
+    trenner: str = " ",
 ) -> list[str]:
     """Formen des Ortsteils ``O{n} {Token}`` zu ``orte_token_reihen``.
-    Ort ohne Daten: ``O{n} n/a``."""
+    Ort ohne Daten: ``O{n} n/a`` (``trenner`` wie ``orte_ortsteil``)."""
     kennung = orte_kennung(nummer)
     if loc.error is not None:
-        return [f"{kennung} n/a"]
+        return [f"{kennung}{trenner}n/a"]
     reihen = orte_token_reihen(loc, enabled_metrics, metric_formats, ampel=ampel)
-    return [orte_ortsteil(kennung, tokens) for tokens in reihen]
+    return [orte_ortsteil(kennung, tokens, trenner) for tokens in reihen]
 
 
 def orte_kuerzel_je_metrik() -> dict[str, str]:

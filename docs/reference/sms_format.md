@@ -1,10 +1,10 @@
 ---
 entity_id: sms_format
 type: reference
-version: "2.55"
+version: "2.60"
 status: active
 created: 2025-12-27
-updated: 2026-11-29
+updated: 2026-12-05
 tags: [sms, compact, tokens, single-source-of-truth]
 ---
 
@@ -279,7 +279,7 @@ Levels für `TH`/`TH+`:
 
 Drei Wertegrammatik-Klassen:
 
-- **(a) Threshold-Peak** (ganzzahlig): `HU` (Luftfeuchtigkeit %), `DP` (Taupunkt °C), `CP` (CAPE J/kg), `UV` (UV-Index), `CT`/`CL`/`CM`/`CH` (Bewölkung gesamt/tief/mittel/hoch %). Beispiel: `HU88@14(92@17)`. **Stand #2792 S1c-4b:** `UV` ist Ampel-gesteuert (gelb oder schlechter, Form wie bei `W`). `HU` erwähnt ab **fest 90 %** (benannte Konstante, keine Ampel-Grenze). `CP`, `CM`, `CH` haben keinen Ampel-Leser: sie zeigen immer den **Spitzenwert mit Stunde** (`{max}@{h}`, z. B. `CM:FEW@4`), ohne Hervorhebung; nur bei fehlenden bzw. nicht positiven Werten die Null-Form. **Seit #2799 S7a2** folgen `DP`, `CT` und `CL` der Profil-Ampel wie `W`: Wert erst ab Gelb, `@hh` der ersten gelben Stunde, schlimmster Wert in Klammern, sonst Null-Form. `CT`/`CL` behalten die Einfach-Form (Stufe statt Zahl): `CT:SCT@10`, bei Verschlechterung `CT:SCT@10(OVC@14)`; gleiche Stufe ohne Klammer. Beispiele: `DP17@4(19@10)`, unter Gelb `DP-`, `CT-`, `CL-`.
+- **(a) Threshold-Peak** (ganzzahlig): `HU` (Luftfeuchtigkeit %), `DP` (Taupunkt °C), `CP` (CAPE J/kg), `UV` (UV-Index), `CT`/`CL`/`CM`/`CH` (Bewölkung gesamt/tief/mittel/hoch %). Beispiel: `HU88@14(92@17)`. **Stand #2792 S1c-4b:** `UV` ist Ampel-gesteuert (gelb oder schlechter, Form wie bei `W`). `HU` erwähnt ab **fest 90 %** (benannte Konstante, keine Ampel-Grenze). `CP`, `CM`, `CH` haben keinen Ampel-Leser: sie zeigen immer den **Spitzenwert mit Stunde** (`{max}@{h}`, z. B. `CM60@4`), ohne Hervorhebung; nur bei fehlenden bzw. nicht positiven Werten die Null-Form. **Seit #2799 S7a2** folgen `DP`, `CT` und `CL` der Profil-Ampel wie `W`: Wert erst ab Gelb, `@hh` der ersten gelben Stunde, schlimmster Wert in Klammern, sonst Null-Form. **Seit #3816 (#3260 S5, PO-Entscheidung E2)** steht die Bewölkung (`CT`/`CL`/`CM`/`CH`) in jeder SMS, Premium-SMS und Telegram-Kurzform **immer als Zahl in Prozent**, es gibt keine Wahl und keine Stufenform: `CT70@13`, bei Verschlechterung `CT70@13(95@16)`. Ein gespeichertes Format wirkt in der SMS nicht. Beispiele: `DP17@4(19@10)`, `CM60@4`, unter Gelb `DP-`, `CT-`, `CL-`.
 - **(b) Invers-Min** (wie `SL`, aber MIT Stunde und Null-Form statt Weglassen): `VS` (Sichtweite, angezeigt in km mit einer Dezimale, DTO-Feld ist Meter), `FZ` (Nullgradgrenze, m ganzzahlig; bis 2026-08-17 `NL`, wegen Kollisionsvermeidung mit dem Schnee-/`SL`-Bereich auf `FZ` umgestellt, Fix #1926). Zeigt den Tages-**Tiefst**wert mit Stunde. Die frühere schwellenabhängige Anzeige über `sms_threshold` entfällt mit #2792 S1c-4b. Beispiel: `VS0.6@11`. Die Sicht-Erwähnung in der Mail folgt der Ampel (untere Seite, gelb oder schlechter).
 - **(c) Tageswert ohne Stunde:** `WD:` (dominante 8-Sektor-Windrichtung N/NO/O/SO/S/SW/W/NW, Beispiel `WD:NW`), `PT:` (dominante Niederschlagsart, Rang `FREEZING_RAIN`>`SNOW`>`MIXED`>`RAIN`, Codes `G`/`S`/`M`/`R`, Beispiel `PT:S`), `SU` (Sonnenstunden, gerundet), `HP` (Luftdruck-Tagesmittel hPa, gerundet). **Seit #2799 S7a2** folgt `SU` der Profil-Ampel (untere Grenze, Tageswert): Wert nur, wenn der Tageswert gelb oder schlechter ist (z. B. `SU0` bei 0,5 h), sonst `SU-` (z. B. 8 h in „Wandern“).
 
@@ -399,7 +399,7 @@ Quelle des Flags: `src/output/tokens/dto.py` (`NormalizedForecast.official_alert
 
 Die Telegram-Kurzform (`telegram_style="kurzform"`, Schalter „Telegram im SMS-Kurzstil") sendet den `sms_text` und übernimmt damit die SMS-Auswahl (Metriken, Reihenfolge, Layout aus `channel_layouts.sms`, im Ortsvergleich `channel_active_metrics.sms`) 1:1; Quelle ist seit #3099 in beiden Kontexten `resolve_channel_lists(...).sms`. Das ist **gewolltes Verhalten** (PO-Entscheidung 2026-10-09), kein Defekt: eine abweichende Telegram-Auswahl bleibt bei Kurzform wirkungslos und gilt nur für das ausführliche Telegram (`rich`). Abgesichert durch `tests/tdd/test_telegram_kurzform_ignoriert_telegram_auswahl.py`; in der Oberfläche erklärt der Hinweis am Schalter die Regel. Spec: `docs/specs/modules/telegram_kurzform_sms_auswahl_2455.md`.
 
-**Zeilenumbruch (#3706):** Seit 2026-12-03 steht die Telegram-Kurzform des Trip-Briefings mit einem Token je Zeile (Kopf eine Zeile). Inhalt und Kürzung sind die der SMS: Umbrüche zu je einem Leerzeichen normalisiert ergeben den SMS-Text Zeichen für Zeichen; die SMS selbst bleibt byte-gleich. Regel: `telegram_format.md` §2.
+**Zeilenumbruch (#3706):** Seit 2026-12-03 steht die Telegram-Kurzform des Trip-Briefings mit einem Token je Zeile (Kopf eine Zeile); seit #3759 (2026-12-05) ebenso die Kurzform der Änderungs- und Radar-Alarme (`render_sms(..., telegram=True)`: Trenner `\n` statt Leerzeichen, Ortswechsel als Leerzeile, Kürzung und `+k` identisch zur SMS). Inhalt und Kürzung sind die der SMS: Umbrüche zu je einem Leerzeichen normalisiert ergeben den SMS-Text Zeichen für Zeichen; die SMS selbst bleibt byte-gleich. Regel: `telegram_format.md` §2.
 
 ### 3.4f Zeitspanne am Abweichungs-Alarm-Token (Issue #1737)
 
@@ -460,11 +460,25 @@ Spec: `docs/specs/modules/fix_1767_nowcast_mehrort_kurzform.md`.
 
 Die Nacht-Warnung einer Etappe mit gesetztem Häkchen `night_watch` ist ein gewöhnlicher Gewitter-Alarm des Ziel-Segments. Die Kurzform bekommt **kein eigenes Nacht-Wort und kein neues Token**: das Gewitter steht als Stufen-Token (`TH:…`, ohne Farbpaar, §3.4h) mit der Zeitangabe, die auch jeder andere Gewitter-Alarm trägt. Beispiel (Etappe 2, Gewitter HIGH ab 02 Uhr am Folgetag): `S2 Ziel: TH:-->H@Fr02 02`.
 
-- **Länge:** SMS ≤ 160 Zeichen, Premium-SMS ≤ 153, Telegram-Kurzform identisch zur SMS. Nie übersetzt (ADR-0104).
+- **Länge:** SMS ≤ 160 Zeichen, Premium-SMS ≤ 153, Telegram-Kurzform normalisiert identisch zur SMS (Zeilenumbrüche, §3.4k). Nie übersetzt (ADR-0104).
 - **Ruhezeit:** Die Warnung wird auch in der Ruhezeit gesendet (ADR-0133). Am Text ändert das nichts.
 - **Kanäle:** alle vier Alarm-Kanäle mit demselben Text (ADR-0095, #1701).
 
 Spec: `docs/specs/modules/feat_16_nacht_ueberwachen.md`.
+
+### 3.4k Telegram-Kurzform der Alarme: Zeilenumbruch (Issue #3759)
+
+Die SMS und Premium-SMS bleiben bei Alarmen eine Zeile mit Leerzeichen als Trenner. Die Telegram-Kurzform (`AlertChannelTexts.telegram_kurzform`, `plan_telegram(style="kurzform")`) nutzt denselben Text mit Zeilenumbrüchen als Trenner:
+
+- Kopf (z. B. `S3 Ziel:`, Bündelkopf `Alpe Nord, Joch Mitte:`) allein in der ersten Zeile; `Erg`, `UP a>b`, jedes Token je eigene Zeile.
+- Orte (Ortsnummer oder Ortsname je Ort): je Ort ein Block, Blöcke durch eine Leerzeile getrennt.
+- `[TEST]` allein in der ersten Zeile; ` + amtl. Warnung s. E-Mail/Telegram` als letzte Zeile.
+- Überlauf ` +k` in einer eigenen Zeile (im Blockfall im eigenen Schlussblock).
+- Token mit innerem Leerzeichen (`G45->72@Do15 13-18`, `R11:30 2,5 h früher`, Zonen-Suffix ` km8-12`) bleiben in einer Zeile.
+
+Kürzung (welche Token entfallen), Länge (Alarm ≤ 140 Zeichen) und Wortlaut sind für SMS und Telegram gleich; normalisiert (Zeilenumbrüche als Leerzeichen gelesen) ist die Telegram-Kurzform identisch zur Alarm-SMS. Premium-SMS und E-Mail bleiben unverändert. Spec: `docs/specs/modules/feat_3759_alarm_kurzform_zeilen.md`.
+
+**Amtliche Warnung und Entwarnung (seit #3760, Scheibe C aus #3706):** Die Telegram-Kurzform der amtlichen Warnung (Trip und Orte, Versand und Vorschau) nutzt den amtlichen SMS-Text (§3.4c) mit Zeilenumbruch als Trenner (`render_official_alert_sms_with_allclears(..., sep="\n")`): Ortskopf (`nur Hyeres:`, mit Etappen-Präfix `S5 Seg 1:`) allein in der ersten Zeile, jede Warnung samt Zeit und Ort (`HT:L Do01-23:59 alleOrte`) in einer eigenen Zeile, jede Entwarnung in einer eigenen Zeile mit dem `+` am ersten Entwarn-Token (`+TS:M>- Seg 1`), Überlauf `+k` als eigene letzte Zeile. Beide Trenner sind ein Zeichen lang, daher entfallen in SMS und Telegram dieselben Token, und die Entwarnung steht in der Kurzform genau dann, wenn sie in der SMS steht. Die amtliche SMS und Premium-SMS bleiben byte-gleich. Spec: `docs/specs/modules/feat_3760_amtlich_kurzform_zeilen.md`.
 
 ### 3.4b Confidence-Symbol `C` — entfallen (v2.34, Issue #2233)
 
@@ -704,6 +718,11 @@ Doppelpunkt**, zwischen Orten steht **ein Leerzeichen** (kein `; `). Die Karte �
 | alle Orte ohne Daten | `O1 n/a O2 n/a` (kein Sondertext; der Versand schickt dann nichts, `no_weather`) |
 | leere SMS-Liste | `O1 O2` |
 
+**Telegram-Kurzstil (#3758, Scheibe A2 aus #3706):** derselbe Text, aber je Ort ein Block mit
+einem Token je Zeile (`+k Orte`/`X?` je eine Zeile am Ende); Umbrüche zu je einem Leerzeichen
+normalisiert ergeben die SMS Zeichen für Zeichen, die SMS selbst bleibt byte-gleich
+(`telegram_format.md` §2).
+
 **Zeichengrenze:** 160 wie die Trip-SMS (`SMSTripFormatter.format_sms(max_length=160)`). Die
 Premium-SMS ist derselbe Text, solange er ≤ 153 Zeichen hat; sonst kürzt derselbe Renderer mit 153
 (Regel wie beim Trip, #3100; `compare_briefing_aufbau.compare_premium_sms_rendern`).
@@ -723,11 +742,11 @@ Regeln je Ort:
   „nie eingestellt“ folgt der Vergleichstabelle der Mail (Registerfolge `D W R PR TH SU CT UV VS SD
   NS L G …`, #3047 Runde 7, B-L4). Tiefst- und Höchstwert stehen wie im Trip als Bereich unter dem
   Höchstwert-Kürzel (`D-5/0`, `FD12/17`). **Wolken (`CT`, `CL`, `CM`, `CH`) stehen in der Orte-SMS
-  immer als Zahl** (`CT84@16`), nie als Stufe (`CT:SCT@13`): PO-Entscheidung E2 vom 2026-11-21
+  immer als Zahl** (`CT84@16`), nie als Stufe: PO-Entscheidung E2 vom 2026-11-21
   (#3260, „Bewölkung in SMS und Premium-SMS: beide als Zahl, keine Wahl in der SMS“), bestätigt
   2026-11-30. Ein gespeichertes Format (auch Einfach) wirkt in der SMS nicht; `sms` ist keine
-  Format-Stelle. Der Kanal-Validator (#3572) meldet eine Stufe in der Orte-SMS als Verstoß. Die
-  Trip-SMS zeigt Wolken bis #3260 Schritt 5 noch als Stufe.
+  Format-Stelle. Der Kanal-Validator (#3572) meldet eine Stufe in der Orte-SMS als Verstoß. Seit
+  #3816 (#3260 Schritt 5) gilt dasselbe für die Trip-SMS.
 - **Werte:** Stundengrößen (`R`, `PR`, `W`, `G`, `TH:`, `HU`, `DP`, `UV`, `CT`/`CL`/`CM`/`CH`, `VS`,
   `FZ`, `WD:`, `PT:`) aus den Stundenwerten des Tagesfensters am Ort (Ortszeit); Tageswerte
   (`L`, `D`, `FL`, `FD`, `SU`, `HP`, `SD`, `NS24+`, `SL`) aus derselben Quelle wie die Orte-Mail.
@@ -866,7 +885,7 @@ Ballone N9 D16 R- PR- W- G- TH:- TH+:-
 | `DP` | `dewpoint_c` hourly | Ampel-Hervorhebung + MAX (Klasse a, seit #2799 S7a2, s. §3.2a) | ✅ vorhanden (Issue #1660 Scheibe B) |
 | `CP` | `cape_jkg` hourly | Spitze + MAX (Klasse a, kein Ampel-Leser, s. §3.2a) | ✅ vorhanden (Issue #1660 Scheibe B) |
 | `UV` | `uv_index` hourly | Ampel-Hervorhebung + MAX (Klasse a) | ✅ vorhanden (Issue #1660 Scheibe B) |
-| `CT`/`CL` | `cloud_total_pct`/`cloud_low_pct` hourly | Ampel-Hervorhebung + MAX (Klasse a, seit #2799 S7a2, Einfach-Form, s. §3.2a) |
+| `CT`/`CL` | `cloud_total_pct`/`cloud_low_pct` hourly | Ampel-Hervorhebung + MAX (Klasse a, seit #2799 S7a2, immer als Zahl seit #3816, s. §3.2a) |
 | `CM`/`CH` | `cloud_mid_pct`/`cloud_high_pct` hourly | Spitze + MAX (Klasse a, kein Ampel-Leser, s. §3.2a) | ✅ vorhanden (Issue #1660 Scheibe B) |
 | `VS` | `visibility_m` hourly | Tages-MIN + Stunde, Anzeige in km (Klasse b, Invers-Gate) | ✅ vorhanden (Issue #1660 Scheibe B) |
 | `FZ` (bis 2026-08-17 `NL`, Fix #1926) | `freezing_level_m` hourly | Tages-MIN + Stunde (Klasse b, Invers-Gate) | ✅ vorhanden (Issue #1660 Scheibe B) |
@@ -949,7 +968,7 @@ Implementationen, die SMS-Text und E-Mail-Subject getrennt erzeugen, sind als **
 | 2.30 | 2026-09-08 | **Neuer §5a: Ad-hoc-Verlauf in Kurzform (Issue #2207, Epic #2133 Scheibe S5).** Der Ad-hoc-Verlauf einer Einzelgröße erreichte Premium-SMS bisher wortwörtlich als derselbe ausgeschriebene Text wie E-Mail und Telegram (Wortlabel, `HH:MM`-Uhrzeiten, kein Längenbudget) — auf dem Satellitengerät teuer und teils gar nicht darstellbar. Neu für die Kanäle `premium_sms`/`sms`: Bereichsnotation `{Kürzel} {wert}@{h1}-{h2}` bzw. `{wert}@{h}` (Kürzel aus `sms_code`, ersatzweise `col_label`; `+` am Kürzel für den Folgetag wie `TH+`), `?@{h}` für einen vorliegenden Zeitpunkt ohne Wert (§4-Bedeutung „unbekannt"), `{Kürzel} no data` für eine insgesamt unbefüllte Größe. Nicht-numerische Größen tragen dabei dieselben Kürzel wie im Briefing (Windrichtung als Himmelsrichtung `W`/`NW` nach §3.2a, Gewitter als Stufenbuchstabe `-`/`L`/`M`/`H` nach §3.2/§4) — beides aus den vorhandenen Quellen des Briefing-Pfads (`degrees_to_compass()` bzw. `thunder_label_value()` + `tokens/metrics.LEVELS`), keine zweite Umrechnung. Eigene Kürzungsregel (bewusst NICHT die Token-Rangfolge aus §6, die einen anderen Nachrichtentyp betrifft): nach `fold_ascii()` gemessen, hintere **ganze** Gruppen fallen weg, Anhang `+{N}h not shown` nur bei tatsächlicher Kürzung. Genau eine Nachricht je Verlauf. **Keine** Änderung an der Token-Zeile (§2–§6) und **keine** Änderung an der E-Mail-/Telegram-Langform. Grouping-Kern mit der Langform geteilt (`_gruppiere_wechselpunkte()`, aus #2185 herausgelöst). Spec: `docs/specs/modules/feat_2207_kurzform_verlauf.md`. |
 | 2.31 | 2026-09-19 | **`PR` bekommt einen zweiten, metrik-lokalen `?`-Auslöser (Fix #1794).** Bisher löste für `PR` ausschließlich das segmentweite `has_data_gap` die `?`-Form aus. Fällt `pop_pct` trotz vollständiger Fensterpunkte durchgängig `None` (WEATHER-05a/05b-Fallback für dieses Feld erschöpft), zeigte `PR` bislang fälschlich die Null-Form `PR-` statt eines Fehlend-Hinweises. Neues DTO-Feld `pop_all_missing` (`DailyForecast`, `dto.py`), berechnet in `_segments_to_normalized_forecast()` (`sms_trip.py`), in `build_token_line()` (`builder.py`) nur für `sym == "PR"` mit `has_data_gap` ODER-verknüpft. Ein echtes `pop_pct=0` bleibt unverändert `PR-`. Betrifft §4 (`?`-Form-Hinweis). Spec: `docs/specs/modules/fix_1794_arome_precip_prob_null.md`. |
 | 2.32 | 2026-09-27 | **Kurzform ist englisch — Kürzel bereinigt (Issue #2417).** Eingabe-Kürzel `temperature` (Stundenverlauf) wechselt von `D` auf `T`, weil `D` in der SMS bereits der Tageshöchstwert ist (kein Formatwechsel — nur betroffen ist die per Nachricht abfragbare Bedeutung, siehe §3.4c). Amtliche Warn-Kürzel `TS`/`FO`/`RA`/`WG`/`AB` ersetzen `TH`/`FL`/`HR`/`W`/`CL` (§3.4c), Météo-France-Vigilance `VR:`/`VT:` ersetzt `HR:`/`TH:` (§3.3/§3.4). Neuer Befehl `CODES`/`KUERZEL` liefert die vollständige Kürzel-Legende auf Anfrage. Spec: `docs/specs/modules/feat_2417_kurzform_englisch.md`. |
-| 2.33 | 2026-10-01 | **Register leeren (Issue #2422 S6).** (B1) `TF` ist jetzt auch im **Trip** ein Token (Eltern-Metrik `wind_chill`): `TF<Tiefstwert °C>@<Stunde>` über das Tagesfenster, `TF-` ohne Stundenwerte, `TF?` bei Datenlücke; fällt beim Kürzen als allererstes Komfort-Token (`TF`, `FN`, `FL`, `FD`); `KÜRZEL`/`CODES` im Trip-Kontext nennen `TF` wieder (löst #2454 AC-6/AC-7 ab). (B2) Roh/Einfach je Metrik wirkt jetzt in SMS, Premium-SMS und Telegram-Kurzform für Wolken (`cloud_total`/`low`/`mid`/`high`): Einfach-Stufen identisch zu den E-Mail-Bändern (z. B. `CT:SCT@4` statt `CT70@4`); Quelle `SMS_FORMAT_MODE_METRIC_IDS`, Bestandsnutzer behalten den Default. (B3) Telegram rich nutzt seine eigene Roh/Einfach-Einstellung statt der E-Mail-Einstellung. (B5) Keine Windrichtungs-Geisterspalte in Telegram, wenn `wind_direction` mit Wind zusammengeführt ist. Spec: `docs/specs/modules/fix_2422_s6_register_leeren.md`. |
+| 2.33 | 2026-10-01 | **Register leeren (Issue #2422 S6).** (B1) `TF` ist jetzt auch im **Trip** ein Token (Eltern-Metrik `wind_chill`): `TF<Tiefstwert °C>@<Stunde>` über das Tagesfenster, `TF-` ohne Stundenwerte, `TF?` bei Datenlücke; fällt beim Kürzen als allererstes Komfort-Token (`TF`, `FN`, `FL`, `FD`); `KÜRZEL`/`CODES` im Trip-Kontext nennen `TF` wieder (löst #2454 AC-6/AC-7 ab). (B2) Roh/Einfach je Metrik wirkt jetzt in SMS, Premium-SMS und Telegram-Kurzform für Wolken (`cloud_total`/`low`/`mid`/`high`): Einfach-Stufen identisch zu den E-Mail-Bändern (Stufenwort statt Zahl); Bestandsnutzer behalten den Default. **Überholt durch v2.60 (#3816): Bewölkung in der SMS immer als Zahl.** (B3) Telegram rich nutzt seine eigene Roh/Einfach-Einstellung statt der E-Mail-Einstellung. (B5) Keine Windrichtungs-Geisterspalte in Telegram, wenn `wind_direction` mit Wind zusammengeführt ist. Spec: `docs/specs/modules/fix_2422_s6_register_leeren.md`. |
 | 2.34 | 2026-10-08 | **Confidence-Symbol `C+`/`C~`/`C?` gestrichen (Issue #2233, PO-Entscheid 2026-09-08).** Das Token war seit v2.1 spezifiziert, wurde aber nie erzeugt (`"C"` fehlt in `POSITIONAL`/`PRIORITY` von `src/output/tokens/builder.py`). §2-Zeile und §3.4b entfernt; keine Codeänderung. |
 | 2.35 | 2026-10-21 | Neuer §1a: Befehlseingang je Kanal (Ist-Stand) — normale SMS hat keinen Befehlseingang; Verweise auf `telegram_format.md` und `premium_sms_format.md`. Keine Formatänderung. |
 | 2.36 | 2026-10-21 | Neuer §3.4f: Abweichungs-Alarm-Token trägt die Zeitspanne `HH-HH` der betroffenen Stunden (ASCII-Bindestrich, GSM-7), Stufen-Tokens unverändert (Issue #1737). |
@@ -966,7 +985,7 @@ Implementationen, die SMS-Text und E-Mail-Subject getrennt erzeugen, sind als **
 | 2.48 | 2026-11-19 | **Trip-SMS ohne Doppelpunkt nach dem Präfix (Issue #3174, PO-Auswahl „Beide ohne“ 2026-11-19, ADR-0125 Nr. 2).** Kopf `{Name}` statt `{Name}:` — `E3 N12 D17 …`, `GR221 km0-11 …`, `Ballone …`; ohne Token steht nur das Präfix. Ein Zeichen mehr Platz für Werte (§6 misst denselben Text). Kürzel-Doppelpunkte (`TH:`, `WD:`, `PT:`, `VR:`/`VT:` …) bleiben. Gilt für SMS, Premium-SMS und Telegram-Kurzstil des Trips; damit schreiben Trip und Orte (`O1 …`, v2.47) wieder eine Form. Betrifft §2, §3.1, §5, §5b, §6, §7, §8. Spec: `docs/specs/modules/feat_3174_trip_sms_ohne_doppelpunkt.md`. |
 | 2.49 | 2026-11-20 | **§5a: Premium-SMS-Grenze 153 statt 160 (Issue #3133).** Die Kürzung des Ad-hoc-Verlaufs liest die Grenze kanalabhängig aus `CHANNEL_LIMITS` (`premium_sms` 153, `sms` unverändert 160). Premium-Befehlsantworten sind je genau eine Nachricht ≤ 153 (HILFE/KUERZEL seitenweise, Rest mit `~` gekürzt), s. `premium_sms_format.md` §4. Spec: `docs/specs/modules/fix_3133_premium_antwort_laenge.md`. |
 | 2.50 | 2026-11-28 | **Vorbelegung der Alarm-Schwelle je Kanal (Issue #2801, [ADR-0131](../adr/0131-alarm-schwelle-vorbelegung-je-kanal.md)).** Ohne gesetzten Wert gilt für die SMS die Schwelle „mittel“ (`MODERATE`), für die Premium-SMS „hoch“ (`HIGH`), für E-Mail und Telegram weiter „gering“. Folge für das Trip-Briefing: die niedrigste amtliche Warnstufe im SMS-Text folgt der SMS-Schwelle (ADR-0046), ohne gesetzten Wert fehlen Warnungen der Stufe gering in SMS und Premium-SMS. Ein gesetzter Wert (auch „gering“) gilt unverändert. Die Premium-SMS bekommt endgültig den SMS-Inhalt (153 Zeichen). |
-| 2.51 | 2026-11-28 | **§3.2/§3.2a: `CT`, `CL`, `DP`, `SU` folgen der Profil-Ampel (Issue #2799 S7a2).** Wert erst ab Gelb, sonst Null-Form (`DP-`, `SU-`, `CT-`, `CL-`); `CT`/`CL` in Einfach-Form mit der ersten gelben Stunde (`CT:SCT@10`, `CT:SCT@10(OVC@14)`), `DP` mit Spitze (`DP17@4(19@10)`), `SU` als Tageswert ohne Stunde (`SU0`). Bewusste Änderung gegenüber `SU8`/`DP19@14` (Kanal-Parität, ADR-0095). Gilt für SMS, Premium-SMS und Orte-SMS. Spec: `docs/specs/modules/feat_2799_s7a2_ampel_aktivierung.md`. |
+| 2.51 | 2026-11-28 | **§3.2/§3.2a: `CT`, `CL`, `DP`, `SU` folgen der Profil-Ampel (Issue #2799 S7a2).** Wert erst ab Gelb, sonst Null-Form (`DP-`, `SU-`, `CT-`, `CL-`); `CT`/`CL` damals in Einfach-Form mit der ersten gelben Stunde (seit v2.60 als Zahl, `CT70@10(95@14)`), `DP` mit Spitze (`DP17@4(19@10)`), `SU` als Tageswert ohne Stunde (`SU0`). Bewusste Änderung gegenüber `SU8`/`DP19@14` (Kanal-Parität, ADR-0095). Gilt für SMS, Premium-SMS und Orte-SMS. Spec: `docs/specs/modules/feat_2799_s7a2_ampel_aktivierung.md`. |
 | 2.52 | 2026-11-28 | **§3.6: `SD` folgt der Profil-Ampel, Regel C (Issue #2799 S7a3a).** Wert, wenn die Vorlage für die Schneehöhe keine Grenze hat oder die Stufe gelb oder schlechter ist, sonst Null-Form `SD-`; kein `@h`. Beispiele `SD25` (Skitouren 25 cm), `SD-` (Skitouren 60 cm), `SD80` (Allgemein 80 cm). Bewusste Änderung unter Skitouren/Wintersport (vorher immer der Wert, Kanal-Parität ADR-0095); übrige Vorlagen unverändert. Gilt für SMS, Premium-SMS und Orte-SMS. Spec: `docs/specs/modules/feat_2799_s7a3a_schneehoehe.md`. |
 | 2.54 | 2026-11-29 | **`N` bleibt immer mit Zahl (Issue #2799 S7a3b).** Die Nacht-Tiefsttemperatur ist jetzt Ampel-Metrik (Pille „Nacht“ in der Abendmail); in SMS und Premium-SMS steht `N` weiter bei jeder Stufe mit Zahl (`N5`, `N-1`, `N-4`, `N-20`), ohne Null-Form `N-` bei Grün und ohne `@h`. Datenlücke unverändert. Text der SMS unverändert. Spec: `docs/specs/modules/feat_2799_s7a3b_nacht.md`. |
 | 2.41 | 2026-11-16 | §6: Orts-Überlauf im Ortsvergleich — ein Ort mit amtlicher Warnung fällt nie in ` +k Orte`, er bleibt mit Marker sichtbar; zuerst werden die Zellen aller gezeigten Orte vom Listenende gekürzt (gleiches Budget je Ort), dann entfallen Orte ohne Warnung (#3047 Runde 7, AC-23). |
@@ -974,6 +993,10 @@ Implementationen, die SMS-Text und E-Mail-Subject getrennt erzeugen, sind als **
 | 2.54 | 2026-11-30 | **Tagesfenster gilt für alles (Issue #3091, PO-Entscheidung 2026-11-30, ADR-0035-Nachtrag).** `L`/`D`/`FL`/`FD` lesen das Tagesfenster (`build_day_window_points`; Standard 04–19, Konfiguration `day_window_*`) statt der Gehzeit; dieselbe Punktmenge speist Mail-Pillen (auch Temperatur, Wolken, Feuchte), Kurzzusammenfassung, Telegram-Kurzübersicht, Ausblick und die Stundentabellen (Mail-Etappentabelle, Telegram-Segment-Bubbles: erste Zeile = Fensterstart, letzte = Ankunft bzw. Fensterende). Premium-SMS trägt denselben Text. `N`/`FN` bleiben Nachtfenster. Die Aufteilung aus #1317/#1417 ist abgelöst. |
 | 2.55 | 2026-12-03 | **§3.1: km-Bereich im Etappennamen bleibt in der Trip-SMS erhalten (Issue #3184).** `_sms_stage_prefix` kürzte vor `_sanitize_stage_name` auf 10 Zeichen und verlor `km0-11`; jetzt `GR221 Mallorca km0-11` → `GR221 Mall km0-11`. Spec: `docs/specs/modules/feat_3184_sms_km_bereich.md`. |
 | 2.56 | 2026-12-03 | **§3.4e: Hinweis Telegram-Kurzform mehrzeilig (Issue #3706).** Die Trip-Kurzform zeigt ein Token je Zeile; normalisiert gleich dem SMS-Text. SMS-Text unverändert. Spec: `docs/specs/modules/feat_3706_telegram_kurzform_zeilen.md`. |
+| 2.57 | 2026-12-04 | **§5b: Hinweis Orte-Telegram-Kurzform mehrzeilig (Issue #3758).** Je Ort ein Block, ein Token je Zeile; normalisiert gleich der Orte-SMS. Orte-SMS und Premium-SMS unverändert. Spec: `docs/specs/modules/feat_3758_orte_kurzform_zeilen.md`. |
+| 2.58 | 2026-12-05 | **Neuer §3.4k: Telegram-Kurzform der Änderungs- und Radar-Alarme mehrzeilig (Issue #3759, Scheibe B aus #3706).** Kopf, Token und Hinweise je eigene Zeile, Orte je Block; normalisiert gleich der Alarm-SMS. SMS, Premium-SMS, E-Mail und Telegram-Langform unverändert. Spec: `docs/specs/modules/feat_3759_alarm_kurzform_zeilen.md`. Header-Version (stand auf 2.55, obwohl Changelog bis 2.57 reichte) ebenfalls auf 2.58 gezogen. |
+| 2.59 | 2026-12-05 | **§3.4k: Hinweis Telegram-Kurzform der amtlichen Warnung und Entwarnung mehrzeilig (Issue #3760, Scheibe C aus #3706).** Kopf, je Warnung und je Entwarnung eine Zeile, `+k` eigene Zeile; normalisiert gleich der amtlichen SMS. Amtliche SMS und Premium-SMS byte-gleich. Spec: `docs/specs/modules/feat_3760_amtlich_kurzform_zeilen.md`. |
+| 2.60 | 2026-12-05 | **§3.2a/§5b: Bewölkung in jeder SMS immer als Zahl (Issue #3816, Epic #3260 Schritt 5, PO-Entscheidung E2).** `CT`/`CL`/`CM`/`CH` stehen in Trip-SMS, Orte-SMS, Premium-SMS und Telegram-Kurzform immer als Zahl in Prozent (`CT70@13`, `CT70@13(95@16)`); die Stufenform und die Wahl Roh/Einfach für Wolken in der SMS entfallen. Ein gespeichertes Format bleibt als Datum stehen, wirkt aber nicht. Ampel-Logik unverändert (Wert erst ab Gelb, schlimmster Wert in Klammern). Spec: `docs/specs/modules/feat_3260_s5_wolken_als_zahl.md`. |
 
 **Quellen für v2.0:**
 - Vorgänger-Repo `henemm/weather_email_autobot`:

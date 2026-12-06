@@ -30,7 +30,11 @@ from output.renderers.channel_layout import (
     render_for_channel, selection_gap_notice,
 )
 from output.renderers.fallback_notice import build_compare_fallback_lines, build_fallback_lines
-from output.renderers.telegram_blocks import aufklappbar, esc, pre_tabelle, stunde, wert_zeile
+from output.renderers.telegram_blocks import (
+    aufklappbar, esc, pre_tabelle, symbol as _katalog_symbol, warn_zeile, wert_zeile,
+)
+# #3712: Ausblick-Zeilenbau liegt beim Trip-Renderer, Orte nutzen denselben Code.
+from output.renderers.narrow import _ausblick_tageszeilen
 from output.renderers.compare_metric_catalog import (
     COMPARE_METRIC_CATALOG, kuerzel_metric_id_for,
 )
@@ -603,19 +607,16 @@ _PLAIN_ROWS_BY_ID = {row[0]: row for row in _PLAIN_ROWS}
 
 
 def _friendly_overview_text(
-    metric_id: str, value, *, sms: bool, lang: Lang = "de",
+    metric_id: str, value, *, lang: Lang = "de",
 ) -> str | None:
     """Einfachform einer Uebersichtszeile (Issue #3039) oder ``None`` (= Roh).
 
     Wiederverwendung statt Parallel-Logik: Text-Kanaele (Telegram, Klartext
     der Mail) nutzen dieselbe Wort-/Symbol-Kette wie der Ausblick
     (``_friendly_outlook_text``: Tageswerte, Wind-/Boeen-Wort, Wolkensymbol,
-    Himmelsrichtung). Die SMS kennt eine Einfachform nur fuer
-    ``SMS_FORMAT_MODE_METRIC_IDS`` (Wolken als GSM-7-Stufe wie die Trip-SMS),
-    sonst bleibt sie Roh. Ohne eigene Einfachform bleibt die Zahl."""
-    from app.metric_catalog import SMS_FORMAT_MODE_METRIC_IDS
+    Himmelsrichtung). Die SMS kennt keine Einfachform (Issue #3816, #3260 S5:
+    Bewoelkung immer als Zahl). Ohne eigene Einfachform bleibt die Zahl."""
     from output.renderers.compare_outlook_metric_ids import _friendly_outlook_text
-    from output.tokens.metrics import cloud_stufe
 
     catalog_id = _CV2_BY_KEY.get(metric_id, {}).get("metric_id")
     if catalog_id is None or isinstance(value, bool):
@@ -624,15 +625,13 @@ def _friendly_overview_text(
         number = float(value)
     except (TypeError, ValueError):
         return None
-    if sms:
-        return cloud_stufe(number) if catalog_id in SMS_FORMAT_MODE_METRIC_IDS else None
     return _friendly_outlook_text(catalog_id, number, lang)
 
 
 def _fmt_overview_cell(
     fmt, value, loc_result: LocationResult, *, include_origin: bool = False,
     lang: Lang = "de", metric_id: str | None = None, friendly: bool = False,
-    sms: bool = False, summary=None,
+    summary=None,
 ) -> str:
     """Issue #1475 Nachbesserung (Punkt 5b, Aufrufstellen 3/5/6): DIE EINE
     Stelle, an der die Ortsvergleich-Kanaele Klartext, SMS und Telegram ihren
@@ -648,11 +647,11 @@ def _fmt_overview_cell(
     mehr (Token-Zeile, ``output/renderers/orte_sms.py``).
 
     Issue #3039: ``friendly`` (Einfach aus ``channel_layouts``) schaltet fuer
-    ``metric_id`` die Einfachform zu; ``sms`` beschraenkt sie auf die
-    GSM-7-sicheren SMS-Formen. Default ``False`` = heutiger Festzustand.
+    ``metric_id`` die Einfachform zu. Default ``False`` = heutiger
+    Festzustand. Die SMS hat keine Einfachform (Issue #3816).
     """
     if friendly and metric_id is not None:
-        einfach = _friendly_overview_text(metric_id, value, sms=sms, lang=lang)
+        einfach = _friendly_overview_text(metric_id, value, lang=lang)
         if einfach is not None:
             return einfach
     if fmt is _fmt_thunder:
@@ -938,8 +937,7 @@ def _telegram_wertzeilen(
 
 def _telegram_symbol(mid: str) -> str:
     """Katalog-Symbol (#3710) einer Uebersichtszeile ueber ihre Katalog-Kennung."""
-    metric_id = _CV2_BY_KEY.get(mid, {}).get("metric_id")
-    return get_metric(metric_id).symbol if metric_id else ""
+    return _katalog_symbol(_CV2_BY_KEY.get(mid, {}).get("metric_id"))
 
 
 def _telegram_stufe(zeile: dict | None, loc_result, mid: str, summary) -> Optional[str]:
@@ -977,9 +975,9 @@ def _telegram_warn_zeilen(loc_result, lang: Lang) -> tuple[list[str], list[str]]
     ordered = _sort_notices(build_official_alert_notices(None, [(a, []) for a in filtered], lang=lang))
     zeilen = []
     for n in ordered:
-        zeit = (f" · {esc(_format_validity(n.alert, tz=tz, lang=lang))}"
+        zeit = (_format_validity(n.alert, tz=tz, lang=lang)
                 if n.alert.valid_from and n.alert.valid_to else "")
-        zeilen.append(f"{_level_emoji(n.alert.level)} <b>{esc(_display_label(n.alert, lang=lang))}</b>{zeit}")
+        zeilen.append(warn_zeile(_level_emoji(n.alert.level), _display_label(n.alert, lang=lang), zeit))
     quellen = [" · ".join(dict.fromkeys(official_alert_source_label(a.source, lang=lang) for a in filtered))]
     quellen += [n.alert.url for n in ordered if _is_eaws(n.alert) and n.alert.url]
     quellen += official_alert_authority_notes([n.alert for n in ordered], lang=lang)
@@ -1003,26 +1001,6 @@ def _telegram_ausblick(loc_result, outlook: tuple, lang: Lang) -> list[str]:
     if not rows:
         return [kopf, esc(render_outlook_state_plain(OutlookState.UNAVAILABLE, lang=lang))]
     return [kopf, pre_tabelle(_ausblick_tageszeilen(rows, metrics, lang, ampel=ampel), lang=lang)]
-
-
-def _ausblick_tageszeilen(rows: list[dict], metrics, lang: Lang, *, ampel) -> list[str]:
-    """Ausblick-Zeilen je Tag aus ``narrow._outlook_lines`` (EIN Zellenbau mit
-    dem Trip), die Stunde ERST umgestellt (`` · 14 Uhr`` statt ``@14``) und DANN
-    auf die Telegram-Breite umbrochen -- sonst ragte die laengere Stundenform
-    ueber die Zeilenbreite hinaus (#3047 p9, #3710). Umbrochen wird nur
-    zwischen ganzen Zellen, im festen Zweig wie mit Auswahl (#3594: der
-    Gewitter-Zusatz bleibt ganz); ein ``↳``-Vermerk bleibt unveraendert
-    dahinter."""
-    from output.renderers.narrow import _TG_PROSE_WIDTH, _outlook_lines, _wrap_cells
-
-    zeilen: list[str] = []
-    for stage in rows:
-        tag = _outlook_lines([stage], metrics, lang=lang, ampel=ampel)[1:]
-        vermerk = next((i for i, z in enumerate(tag) if z.lstrip().startswith("↳")), len(tag))
-        zellen = [stunde(c, lang) for c in "  ".join(tag[:vermerk]).split("  ") if c]
-        zeilen += _wrap_cells(zellen, _TG_PROSE_WIDTH)
-        zeilen += [stunde(z, lang) for z in tag[vermerk:]]
-    return zeilen
 
 
 
@@ -1064,7 +1042,7 @@ def _official_alert_sms_marker(
 def _sms_location_variants(
     loc_result, enabled_metrics: list[str] | None,
     metric_formats: dict[str, bool] | None = None,
-    *, nummer: int, ampel: dict,
+    *, nummer: int, ampel: dict, trenner: str = " ",
 ) -> list[str]:
     """Formen EINES Ortsteils der SMS, absteigend nach Listenzeilen (Index d =
     d Listenzeilen vom Listenende entfernt; letzte Form: keine Listenzeile).
@@ -1081,11 +1059,13 @@ def _sms_location_variants(
     sichtbar noch im ``+k Orte`` gezaehlt. Amtliche Warnungen stehen als
     ``!``-Block am Ende des Ortsteils und fallen beim Kuerzen nie weg (#1332).
     ``ampel`` = aufgeloeste Abo-Ampel (Pflicht, kein stiller Fallback, F002).
+    ``trenner`` (#3758): Token-Trenner, ``_TG_TOKEN`` fuer die Telegram-Kurzform.
     """
     from output.renderers.orte_sms import orte_token_formen
 
     return orte_token_formen(
         loc_result, enabled_metrics, metric_formats, nummer=nummer, ampel=ampel,
+        trenner=trenner,
     )
 
 
@@ -1105,9 +1085,17 @@ def _location_sms_alert_marker(loc_result) -> str:
 #: (Regel wie beim Trip, #3100; ``compare_briefing_aufbau``).
 ORTE_SMS_MAX_ZEICHEN = 160
 
+#: #3758 (Scheibe A2 aus #3706): Trenner der Telegram-Kurzform -- ein Token je
+#: Zeile, je Ort ein Block (eine Leerzeile dazwischen). Gemessen und gekuerzt
+#: wird immer an der SMS-Form (Trenner " "), damit beide dieselben Orte und
+#: Token behalten; normalisiert ist die Telegram-Form die SMS.
+_TG_TOKEN = "\n"
+_TG_BLOCK = "\n\n"
+
 
 def _sms_fit_locations(
     forms: list[list[str]], gewarnt: set[int], max_chars: int,
+    *, ausgabe: list[list[str]] | None = None,
 ) -> str | None:
     """Issue #3047 AC-23 / #3172 (ADR-0125 Nr. 4). Einpassung von hinten:
 
@@ -1123,7 +1111,11 @@ def _sms_fit_locations(
     ``forms[i]`` = Formen des Ortes i (``_sms_location_variants``, Index d =
     d Zeilen entfernt). Orte stehen durch ein Leerzeichen getrennt
     hintereinander (PO 2026-11-19: jedes Zeichen zaehlt). ``None`` = nicht
-    einmal ein Ort ohne Zeile passt (Degenerationsfall beim Aufrufer)."""
+    einmal ein Ort ohne Zeile passt (Degenerationsfall beim Aufrufer).
+
+    ``ausgabe`` (#3758): Telegram-Formen derselben Gestalt wie ``forms``; die
+    Wahl trifft die SMS-Form, ausgegeben werden dann die Telegram-Formen, je
+    Ort ein Block, ``+k Orte`` als eigener Schlussblock."""
     n = len(forms)
     shown = list(range(n))
     while shown:
@@ -1132,10 +1124,13 @@ def _sms_fit_locations(
         # Ohne jede Listenzeile (leere SMS-Liste) ist k = 0 die einzige Form.
         floor = 0 if len(shown) == 1 or all(i in gewarnt for i in shown) else min(1, meiste)
         for k in range(meiste, floor - 1, -1):
-            parts = (forms[i][max(len(forms[i]) - 1 - k, 0)] for i in shown)
-            body = " ".join(parts) + notice
+            wahl = [(i, max(len(forms[i]) - 1 - k, 0)) for i in shown]
+            body = " ".join(forms[i][d] for i, d in wahl) + notice
             if len(body) <= max_chars:
-                return body
+                if ausgabe is None:
+                    return body
+                return _TG_BLOCK.join(ausgabe[i][d] for i, d in wahl) + (
+                    _sms_location_overflow_notice(n - len(shown), _TG_BLOCK))
         ohne = [i for i in shown if i not in gewarnt]
         shown.remove(ohne[-1] if ohne else shown[-1])
     return None
@@ -1149,8 +1144,13 @@ def render_compare_sms(
     metric_formats: dict[str, bool] | None = None,
     preset: dict | None = None,
     max_chars: int = ORTE_SMS_MAX_ZEICHEN,
+    telegram: bool = False,
 ) -> str:
     """Orte-SMS (Issue #1270), Kern: ``_render_compare_sms_body``.
+
+    ``telegram`` (#3758, A2 aus #3706): Telegram-Kurzform -- derselbe Inhalt,
+    je Ort ein Block, ein Token je Zeile, ``+k Orte``/``X?`` je eine Zeile im
+    Schlussblock. Kuerzung und Budget wie die SMS (gemessen an der SMS-Form).
 
     Issue #3172 (ADR-0125, PO 2026-11-19): je Ort ``O{n} {Token}`` -- die
     Token-Zeile der Trip-SMS, ohne Kopf, ohne Datum, ohne Ortsnamen, Orte
@@ -1172,10 +1172,15 @@ def render_compare_sms(
         f" {_UNAVAILABLE_SYMBOL}"
         if any_official_alerts_unavailable(result.locations) else ""
     )
-    return _render_compare_sms_body(
+    body = _render_compare_sms_body(
         result, enabled_metrics=enabled_metrics, metric_formats=metric_formats,
-        max_chars=max_chars - len(marker), ampel=ampel,
-    ) + marker
+        max_chars=max_chars - len(marker), ampel=ampel, telegram=telegram,
+    )
+    if not (telegram and marker):
+        return body + marker
+    # Telegram: ``X?`` als eigene Zeile, im Schlussblock nach ``+k Orte``.
+    schluss = "\n" if body.rpartition(_TG_BLOCK)[2].startswith("+") else _TG_BLOCK
+    return body + schluss + _UNAVAILABLE_SYMBOL
 
 
 def _render_compare_sms_body(
@@ -1185,11 +1190,14 @@ def _render_compare_sms_body(
     metric_formats: dict[str, bool] | None,
     max_chars: int | None,
     ampel: dict,
+    telegram: bool = False,
 ) -> str:
-    """Rendert die Orte-SMS ohne ``X?`` (Issue #1270, #3172).
+    """Rendert die Orte-SMS ohne ``X?`` (Issue #1270, #3172); ``telegram``
+    (#3758) liefert dieselbe Auswahl in der Telegram-Kurzform.
 
     ``metric_formats`` (Issue #3039): ``{renderer_id: einfach}`` aus
-    ``channel_layouts``; Einfach wirkt wie im Trip (``CT:SCT@13``).
+    ``channel_layouts``; wirkt in der SMS nicht (#3816: keine Formwahl,
+    Bewoelkung immer als Zahl ``CT70@13``).
 
     Reine Funktion, kein Score/Rang (AC-3). Die Orte heissen ``O1``, ``O2``,
     ... in der Reihenfolge des Abos, ueber ALLE Orte gezaehlt; ein Ort ohne
@@ -1202,24 +1210,39 @@ def _render_compare_sms_body(
     ``len <= max_chars``.
     """
     locations = location_render_order(result.locations)
-    forms = [
-        # Issue #2799 S7b1c: Ampel je Ort mit der Ortshoehe als Bezug.
-        _sms_location_variants(loc, enabled_metrics, metric_formats, nummer=i + 1,
-                               ampel=ampel_mit_bezug(ampel, bezug_fuer(loc.location)))
-        for i, loc in enumerate(locations)
-    ]
+
+    def _formen(trenner: str) -> list[list[str]]:
+        return [
+            # Issue #2799 S7b1c: Ampel je Ort mit der Ortshoehe als Bezug.
+            _sms_location_variants(loc, enabled_metrics, metric_formats, nummer=i + 1,
+                                   ampel=ampel_mit_bezug(ampel, bezug_fuer(loc.location)),
+                                   trenner=trenner)
+            for i, loc in enumerate(locations)
+        ]
+
+    forms = _formen(" ")
+    tg_forms = _formen(_TG_TOKEN) if telegram else None
     if max_chars is None or not forms:
+        if tg_forms is not None:
+            return _TG_BLOCK.join(f[0] for f in tg_forms)
         return " ".join(f[0] for f in forms)
 
     gewarnt = {i for i, loc in enumerate(locations) if _location_sms_alert_marker(loc)}
-    body = _sms_fit_locations(forms, gewarnt, max_chars)
+    body = _sms_fit_locations(forms, gewarnt, max_chars, ausgabe=tg_forms)
     if body is not None:
         return body
     # Degenerationsfall: schon der erste Ort ohne Listenzeile (nur sein
     # Warnblock) sprengt das Budget -- dann EIN sichtbar gekuerzter Ortsteil.
     marker = _sms_location_overflow_notice(len(forms) - 1)
-    body = _sichtbar_gekuerzt(forms[0][-1], max_chars - len(marker)) + marker
-    return body[:max_chars]
+    gekuerzt = _sichtbar_gekuerzt(forms[0][-1], max_chars - len(marker))
+    body = (gekuerzt + marker)[:max_chars]
+    if tg_forms is None or body != gekuerzt + marker:
+        return body
+    # #3758: Telegram positionsgleich aus der gekuerzten SMS-Form ableiten.
+    gleich = next((j for j, (a, b) in enumerate(zip(forms[0][-1], gekuerzt)) if a != b),
+                  min(len(forms[0][-1]), len(gekuerzt)))
+    return (tg_forms[0][-1][:gleich] + gekuerzt[gleich:]
+            + _sms_location_overflow_notice(len(forms) - 1, _TG_BLOCK))
 
 
 def _sichtbar_gekuerzt(text: str, budget: int) -> str:
@@ -1233,9 +1256,10 @@ def _sichtbar_gekuerzt(text: str, budget: int) -> str:
     return fitted
 
 
-def _sms_location_overflow_notice(omitted: int) -> str:
+def _sms_location_overflow_notice(omitted: int, trenner: str = " ") -> str:
     """Orts-Ueberlauf-Hinweis (#1269) am NACHRICHTENENDE: zaehlt weggelassene
-    ORTE, mit dem Zusatz "Orte" (#1362 S5b). Leer, wenn nichts entfaellt."""
+    ORTE, mit dem Zusatz "Orte" (#1362 S5b). Leer, wenn nichts entfaellt.
+    ``trenner`` (#3758): ``_TG_BLOCK`` = eigener Schlussblock im Telegram."""
     if omitted <= 0:
         return ""
-    return f" +{omitted} Orte"
+    return f"{trenner}+{omitted} Orte"

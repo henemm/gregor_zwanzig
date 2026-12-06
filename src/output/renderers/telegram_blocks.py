@@ -18,6 +18,10 @@ from i18n import Lang, t
 #: Ampelpunkt je Stufe; gruen traegt keinen Punkt (Hervorhebung nur ab gelb).
 AMPEL_PUNKT = {"yellow": "🟡", "orange": "🟠", "red": "🔴"}
 
+#: Einzug der zweiten Zeile eines Alarm-Ereignisses (#3713): vier geschuetzte
+#: Leerzeichen (U+00A0), damit Telegram den Einzug nicht abschneidet.
+EINZUG = "\u00a0" * 4
+
 #: Alte Stundenmarke ``@14`` der Wertzellen und Ausblick-Token.
 _AT_STUNDE = _re.compile(r"@(\d{1,2})\b")
 
@@ -25,6 +29,20 @@ _AT_STUNDE = _re.compile(r"@(\d{1,2})\b")
 def esc(text: str) -> str:
     """Telegram-HTML-Escaping fuer Nutzertexte (``&``, ``<``, ``>``)."""
     return _html.escape(text, quote=False)
+
+
+def symbol(metric_id: Optional[str]) -> str:
+    """Katalog-Symbol (#3710) einer Metrik-Kennung; unbekannt/leer -> "" statt
+    Fehler (Nachsicht wie ``alert.render._is_level_metric``). Eine Quelle fuer
+    Orte-Steckbrief (#3710) und Alarm-Ereigniszeile (#3713)."""
+    if not metric_id:
+        return ""
+    from app.metric_catalog import get_metric
+
+    try:
+        return get_metric(metric_id).symbol or ""
+    except KeyError:
+        return ""
 
 
 def stunde(text: str, lang: Lang = "de") -> str:
@@ -51,6 +69,14 @@ def wert_zeile(zelle: str, stufe: Optional[str] = None, *, lang: Lang = "de",
     return f"{punkt} {vor}<b>{esc(kern)}</b>{rest}"
 
 
+def warn_zeile(punkt: str, ereignis: str, *zusaetze: str) -> str:
+    """Amtliche Warnung als Zeile ``{Ampelpunkt} <b>{Ereignis}</b> · {Zeitraum}``
+    (Klartext rein, HTML raus; leere Zusaetze entfallen). Geteilt von Orte-
+    Steckbrief und Trip-Achtung-Block (#3712)."""
+    rest = "".join(f" · {esc(z)}" for z in zusaetze if z)
+    return f"{punkt} <b>{esc(ereignis)}</b>{rest}"
+
+
 def pre_tabelle(zeilen: Iterable[str], *, lang: Lang = "de") -> str:
     """Monospace-Tabelle (``<pre>``) aus Klartext-Zeilen, Stunden umgestellt."""
     inhalt = "\n".join(stunde(z, lang) for z in zeilen)
@@ -63,4 +89,5 @@ def aufklappbar(zeilen: Iterable[str]) -> str:
     return f"<blockquote expandable>{inhalt}</blockquote>" if inhalt else ""
 
 
-__all__ = ["AMPEL_PUNKT", "aufklappbar", "esc", "pre_tabelle", "stunde", "wert_zeile"]
+__all__ = ["AMPEL_PUNKT", "EINZUG", "aufklappbar", "esc", "pre_tabelle", "stunde", "symbol",
+           "warn_zeile", "wert_zeile"]

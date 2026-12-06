@@ -485,7 +485,8 @@ _CODES_WETTER = (
     ("HP",), ("FZ",),
 )
 # Issue #1441: 'AV' steht als Warn-Kuerzel (Lagebericht) unter "Warnungen nach !".
-_CODES_WEITERE = (("SD",), ("C",), ("Z:", "MAX", "M:"))
+# #3814: kein „C" (Verlaesslichkeit steht in keiner SMS, ADR-0093, #2233).
+_CODES_WEITERE = (("SD",), ("Z:", "MAX", "M:"))
 
 
 def _codes_gruppe(codes: tuple, bedeutung: dict) -> str:

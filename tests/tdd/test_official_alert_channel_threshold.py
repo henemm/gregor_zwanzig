@@ -139,21 +139,20 @@ def test_trip_telegram_bubble_folgt_derselben_kanal_schwelle():
     WHEN  die Telegram-Bubble fuer dieselbe GELB-Warnung gerendert wird
     THEN  erscheint sie im ersten Fall und fehlt im zweiten.
     """
-    from output.renderers.narrow import _official_alert_bubble
+    from output.renderers.narrow import _amtliche_warnungen
 
     seg = _segment_with_alert(_gelb_alert())
 
-    bubble_low = _official_alert_bubble([seg], ZoneInfo("UTC"), trip=_trip(None))
-    assert bubble_low is not None and "Amtliche Warnung" in bubble_low.text, (
-        f"Bei Startwert-Schwelle muss die GELB-Warnung in der Telegram-Bubble "
-        f"erscheinen: {bubble_low!r}"
+    # #3712: Warnzeilen im Achtung-Block der ersten Nachricht statt eigener Bubble.
+    zeilen_low, _q = _amtliche_warnungen([seg], ZoneInfo("UTC"), trip=_trip(None))
+    assert len(zeilen_low) == 1 and zeilen_low[0].startswith("🟡 <b>"), (
+        f"Bei Startwert-Schwelle muss die GELB-Warnung im Telegram-Briefing "
+        f"erscheinen: {zeilen_low!r}"
     )
 
-    bubble_high = _official_alert_bubble(
-        [seg], ZoneInfo("UTC"), trip=_trip({"telegram": "HIGH"}),
-    )
-    assert bubble_high is None, (
-        f"Bei hochgesetzter Telegram-Schwelle darf keine Bubble entstehen: {bubble_high!r}"
+    hoch = _amtliche_warnungen([seg], ZoneInfo("UTC"), trip=_trip({"telegram": "HIGH"}))
+    assert hoch == ([], []), (
+        f"Bei hochgesetzter Telegram-Schwelle darf keine Warnzeile entstehen: {hoch!r}"
     )
 
 

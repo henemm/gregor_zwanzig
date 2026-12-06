@@ -214,7 +214,9 @@ def _sms_n_value(sms: str) -> str | None:
 
 def _telegram_temp_line(report) -> str:
     """Die 'T ...'-Zeile aus der Telegram-Kurzuebersicht-Bubble."""
-    for bubble in report.telegram_bubbles:
+    from tests.helpers.telegram_uebersicht import kurzuebersicht_text
+
+    for bubble in [kurzuebersicht_text(report.telegram_bubbles)]:  # #3712
         if "Kurzübersicht" in bubble:
             for line in bubble.splitlines():
                 if line.startswith("T "):

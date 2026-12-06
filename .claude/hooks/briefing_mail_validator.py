@@ -1251,7 +1251,8 @@ def _bezug_aus_pille(text: str, lang: str) -> tuple[int, int] | None:
 
     norm = fold_ascii(unescape(text)).replace("−", "-")
     for key in ("ueber_hoechste", "unter_hoechste"):
-        vor, rest = fold_ascii(_soll_modul().t(f"geteilt.bezug.{key}", lang)).split("{rel}")
+        vorlage = _soll_modul().t(f"geteilt.bezug.{key}", lang, rel="{rel}", abs="{abs}")
+        vor, rest = fold_ascii(vorlage).split("{rel}")
         mitte, nach = rest.split("{abs}")
         treffer = re.search(re.escape(vor) + r"([+-]\d+)" + re.escape(mitte) + r"(\d+)"
                             + re.escape(nach), norm)

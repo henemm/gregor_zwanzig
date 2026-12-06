@@ -1,10 +1,10 @@
 ---
 entity_id: premium_sms_format
 type: reference
-version: "1.6"
+version: "1.7"
 status: active
 created: 2026-10-21
-updated: 2026-11-30
+updated: 2026-12-05
 tags: [premium-sms, garmin, inreach, sms, channel, inbound, reference]
 ---
 
@@ -34,7 +34,7 @@ ADR-0049 (eigener Kanal), ADR-0095 (Kanal-Parität, Alarm-Kanal in Trip und Orts
 
 > **Endgültig (2026-11-28, [ADR-0131](../adr/0131-alarm-schwelle-vorbelegung-je-kanal.md), Issue #2801):** Die Premium-SMS bekommt endgültig denselben Inhalt wie die SMS, ohne eigene Auswahl und ohne eigene Spalte (von hinten auf 153 Zeichen gekürzt, amtliche Warnungen zuletzt). Bei Alarmen unterscheidet sie sich allein über die Dringlichkeits-Schwelle: ohne gesetzten Wert meldet die Premium-SMS nur bei „hoch“, die SMS ab „mittel“, E-Mail und Telegram ab „gering“. Ein gesetzter Wert gilt unverändert.
 
-**Hervorhebung (#2792 S1c-4b):** Da der Text der SMS entspricht, gilt auch hier die Profil-Ampel des Abos: Spitzenwerte `@{h}` ab gelb oder schlechter (beidseitig), Gewitter ab „leicht“, Temperatur mit Stunde nur ab Gelb. Die Regeln stehen in `sms_format.md` §3.2 und §3.2a; `sms_threshold` wirkt nicht mehr. Seit #2799 S7a2 folgen auch `CT`, `CL`, `DP` und `SU` der Ampel (unter Gelb `-`, z. B. `SU-`, `DP-`; `CT:SCT@10` mit der ersten gelben Stunde) — byte-gleich zur SMS (`sms_format.md` §3.2a, v2.51). Seit #2799 S7a3a folgt auch die Schneehöhe `SD` der Ampel (Regel C): Wert bei Vorlage ohne Grenze oder ab Gelb (`SD25`, `SD80`), sonst `SD-`, kein `@h` (`sms_format.md` §3.6, v2.52). Seit #2799 S7a3b ist die Nacht-Tiefsttemperatur Ampel-Metrik der Mail; `N` steht wie in der SMS immer mit Zahl (`N4`, `N-3`), ohne Null-Form und ohne `@h` (`sms_format.md` v2.54).
+**Hervorhebung (#2792 S1c-4b):** Da der Text der SMS entspricht, gilt auch hier die Profil-Ampel des Abos: Spitzenwerte `@{h}` ab gelb oder schlechter (beidseitig), Gewitter ab „leicht“, Temperatur mit Stunde nur ab Gelb. Die Regeln stehen in `sms_format.md` §3.2 und §3.2a; `sms_threshold` wirkt nicht mehr. Seit #2799 S7a2 folgen auch `CT`, `CL`, `DP` und `SU` der Ampel (unter Gelb `-`, z. B. `SU-`, `DP-`; `CT70@10` mit der ersten gelben Stunde) — byte-gleich zur SMS (`sms_format.md` §3.2a, v2.51). Seit #2799 S7a3a folgt auch die Schneehöhe `SD` der Ampel (Regel C): Wert bei Vorlage ohne Grenze oder ab Gelb (`SD25`, `SD80`), sonst `SD-`, kein `@h` (`sms_format.md` §3.6, v2.52). Seit #2799 S7a3b ist die Nacht-Tiefsttemperatur Ampel-Metrik der Mail; `N` steht wie in der SMS immer mit Zahl (`N4`, `N-3`), ohne Null-Form und ohne `@h` (`sms_format.md` v2.54). Seit #3816 (#3260 Schritt 5) steht die Bewölkung (`CT`/`CL`/`CM`/`CH`) wie in der SMS immer als Zahl (`CT70@13`, `CT70@13(95@16)`), ohne Wahl und ohne Stufenform (`sms_format.md` v2.60).
 
 ## 2. Unterschiede zur normalen SMS
 

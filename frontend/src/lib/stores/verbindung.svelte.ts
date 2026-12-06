@@ -14,6 +14,9 @@
 //     Signal ist es untauglich: `navigator.onLine` meldet nur eine vorhandene
 //     Netzwerkschnittstelle, nicht einen erreichbaren Server. Entsperrt wird
 //     erst, wenn ein Abruf nachweislich GELUNGEN ist.
+//   * Solange das Geraet selbst offline meldet, hebt auch eine (verspaetete)
+//     Erfolgsantwort die Sperre nicht auf — das negative Geraetesignal ist
+//     verlaesslich, die Antwort stammt von einer Anfrage vor dem Netzverlust (#3788).
 
 import { api } from '../api.ts';
 
@@ -104,6 +107,9 @@ class Verbindung {
 			this.#probeAbgleichen();
 		});
 		window.addEventListener(ABRUF_GELUNGEN, () => {
+			// #3788: Meldet das Geraet offline, stammt die Erfolgsmeldung von einer
+			// vor dem Netzverlust abgeschickten Anfrage — Sperre und Probe bleiben.
+			if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
 			this.offline = false;
 			this.#probeAbgleichen();
 		});

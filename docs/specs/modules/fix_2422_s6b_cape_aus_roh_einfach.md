@@ -8,6 +8,7 @@ version: "1.0"
 tags: [sms, roh-einfach, cape, invariante, kanaele, fix]
 workflow: fix-2422-s6b-cape
 issues: ["#2422"]
+superseded_by: [feat_3260_s5_wolken_als_zahl (Wolken-Stufen in der SMS)]
 ---
 
 # Fix #2422 (Scheibe S6b): CAPE aus der Roh/Einfach-Liste streichen
@@ -86,6 +87,8 @@ CAPE in Alarmen, Highlights und Gewitter-Ablation (`trip_report.py`, `test_thund
 - **Side effects:** keine; nutzersichtbar ändert sich nichts, weil `cape` nirgends angeboten wird.
 
 ## Acceptance Criteria
+
+> **Überholt durch #3260 S5 (feat_3260_s5_wolken_als_zahl), 2026-12-05 (#3816):** AC-1, AC-2, AC-3 und AC-5 (Wolken-Stufen in der SMS, Konstante `SMS_FORMAT_MODE_METRIC_IDS`, Feld `sms_format_capable`, `STUFEN_FN`) sind überholt: Bewölkung steht in der SMS immer als Zahl, die Konstante, das Feld und die Stufenabbildung sind entfernt. AC-4 (kein `CP`-Token, `cape` bleibt ausgefiltert) gilt weiter.
 
 - **AC-1:** Given der Metrik-Katalog, When die Invariante läuft, Then ist jede Id in `SMS_FORMAT_MODE_METRIC_IDS` im Katalog wählbar (`selectable=True`, besteht `models._is_selectable`).
   - Test: `tests/tdd/test_sms_einfach_roh_je_metrik.py`, Invariante gegen den echten Katalog. Mutation: `cape` erneut in die Konstante aufnehmen macht diesen Test rot.

@@ -20,7 +20,7 @@ if str(REPO / "src") not in sys.path:
     sys.path.insert(0, str(REPO / "src"))
 
 from app.metric_catalog import (  # noqa: E402
-    _METRICS, SMS_FORMAT_MODE_METRIC_IDS, SMS_MULTI_SYMBOLS_BY_METRIC, SMS_SYMBOL_BY_METRIC,
+    _METRICS, SMS_MULTI_SYMBOLS_BY_METRIC, SMS_SYMBOL_BY_METRIC,
     STELLEN_ZWEI_FORMEN, standard_form,
 )
 
@@ -55,11 +55,16 @@ def test_mehrfach_kuerzel_gleich_produkt_inklusive_kuerzel_reihenfolge_je_eintra
         f"Kuerzel-Reihenfolge je Eintrag):\n hand    {hand}\n produkt {produkt}")
 
 
-def test_einfachform_groessen_gleich_produkt():
-    hand = _parser().SMS_EINFACHFORM_IDS
-    assert set(hand) == set(SMS_FORMAT_MODE_METRIC_IDS), (
-        f"Einfachform-Groessen weichen ab: hand {sorted(hand)}, "
-        f"produkt {sorted(SMS_FORMAT_MODE_METRIC_IDS)}")
+def test_sms_hat_keine_zwei_formen_weder_produkt_noch_pruefer():
+    """#3816 (#3260 S5, PO-Entscheidung E2): keine Groesse hat in der SMS zwei
+    Formen -- das Produkt fuehrt die SMS an keiner Metrik als Stelle mit zwei
+    Formen (``STELLEN_ZWEI_FORMEN``), und der Pruefer kennt keine
+    Einfachform-Liste mehr (fruehere Drift-Paarung ``SMS_EINFACHFORM_IDS`` <->
+    ``SMS_FORMAT_MODE_METRIC_IDS``, beide entfallen)."""
+    produkt = sorted(m for m, stellen in STELLEN_ZWEI_FORMEN.items() if "sms" in stellen)
+    assert not produkt, f"Produkt fuehrt eine SMS-Formwahl: {produkt}"
+    assert not hasattr(_parser(), "SMS_EINFACHFORM_IDS"), (
+        "Pruefer fuehrt noch eine SMS-Einfachform-Liste (SMS_EINFACHFORM_IDS)")
 
 
 # --- Telegram-Register (#3573, S3 von Epic #3090) ---------------------------------
@@ -110,3 +115,12 @@ def test_telegram_wert_symbole_gleich_katalog_je_groesse():
     produkt = {m.id: m.symbol for m in _METRICS}
     assert dict(hand) == produkt, (
         f"Symbol-Register weicht ab:\n hand    {dict(hand)}\n produkt {produkt}")
+
+
+def test_telegram_wert_labels_gleich_katalog_je_groesse_und_sprache():
+    """#3712: Handregister der Labels der Trip-Wertzeilen („Symbol Label Wert“ unter
+    „Auf einen Blick“) gegen den Katalog (``MetricDefinition.label(lang)``), DE und EN."""
+    hand = _parser().TELEGRAM_WERT_LABELS
+    produkt = {m.id: (m.label("de"), m.label("en")) for m in _METRICS}
+    assert dict(hand) == produkt, (
+        f"Label-Register weicht ab:\n hand    {dict(hand)}\n produkt {produkt}")

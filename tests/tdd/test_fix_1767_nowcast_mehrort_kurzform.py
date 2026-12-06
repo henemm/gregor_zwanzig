@@ -54,6 +54,7 @@ from app.user import SavedLocation
 from i18n import t
 
 from tests.helpers.compare_briefings import write_compare_briefings
+from tests.helpers.kurzform_zeilen import normalisiere
 from tests.helpers.nutzer_tier import nutzer_mit_tier
 from tests.helpers.sms_empfaenger import mit_profil_kanaele
 
@@ -166,6 +167,14 @@ class _Wire:
 
     def telegram_texts(self) -> list[str]:
         return [p.get("text", "") for p in self.telegram.received]
+
+    def kurzform_texts(self) -> list[str]:
+        """#3759: Telegram-Kurzform ist mehrzeilig; normalisiert (Umbrueche ->
+        ein Leerzeichen) traegt sie Zeichen fuer Zeichen den SMS-Text."""
+        texte = self.telegram_texts()
+        for tg in texte:
+            assert "\n" in tg, f"Telegram-Kurzform muss mehrzeilig sein: {tg!r}"
+        return [normalisiere(tg) for tg in texte]
 
 
 @pytest.fixture
@@ -420,7 +429,7 @@ def test_ac2_premium_sms_und_telegram_kurzstil_identisch_zur_sms(data_root, wire
     uid = _uid("ac2")
     _ortsvergleich_lauf(wire, uid, DREI_ORTE, {"Zermatt": 5, "Verbier": 40})
 
-    sms, premium, tg = wire.sms(), wire.premium(), wire.telegram_texts()
+    sms, premium, tg = wire.sms(), wire.premium(), wire.kurzform_texts()
     assert len(sms) == 1 and len(premium) == 1 and len(tg) == 1, (
         f"Je EINE Nachricht pro Kanal erwartet: sms={sms!r} premium={premium!r} tg={tg!r}"
     )
@@ -437,6 +446,24 @@ def test_ac2_premium_sms_und_telegram_kurzstil_identisch_zur_sms(data_root, wire
 
 def _zeile_mit(text: str, needle: str) -> list[str]:
     return [z for z in text.splitlines() if needle in z]
+
+
+#: Issue #3713: Telegram-Langform je Ort ein Zweizeiler -- die eingerueckte
+#: Zeile 2 traegt Ort, Beginn und Ende; Intensitaet je Ort und Quelle stehen
+#: im aufklappbaren Block (``Ort: Intensitaet``).
+_EINZUG = " " * 4
+
+
+def _ort_zeilen(text: str, needle: str | None = None) -> list[str]:
+    """Eingerueckte Ereignis-Zeilen (Zeile 2) der Telegram-Langform."""
+    return [z for z in text.splitlines()
+            if z.startswith(_EINZUG) and (needle is None or needle in z)]
+
+
+def _block_zeilen(text: str, needle: str | None = None) -> list[str]:
+    """Zeilen des aufklappbaren Blocks der Telegram-Langform."""
+    block = text.partition("<blockquote expandable>")[2].partition("</blockquote>")[0]
+    return [z for z in block.splitlines() if needle is None or needle in z]
 
 
 @freeze_time(GEFRORENE_UHR)
@@ -467,13 +494,19 @@ def test_ac3_telegram_langform_eine_nachricht_mit_zeile_je_ort(data_root, wire):
     )
     assert "km 0" not in text and "km0" not in text, f"km 0–0 im Text: {text!r}"
     assert "Zermatt, Verbier" not in text, f"Namens-Join im Text: {text!r}"
-    z_zermatt, z_verbier = _zeile_mit(text, "Zermatt"), _zeile_mit(text, "Verbier")
+    # Issue #3713: je Ort genau EIN Zweizeiler (Zeit) und EINE Blockzeile
+    # (Intensitaet); keine weitere Zeile nennt den Ort.
+    z_zermatt, z_verbier = _ort_zeilen(text, "Zermatt"), _ort_zeilen(text, "Verbier")
+    b_zermatt, b_verbier = _block_zeilen(text, "Zermatt"), _block_zeilen(text, "Verbier")
     assert len(z_zermatt) == 1 and len(z_verbier) == 1, (
         f"Je genau EINE Zeile fuer Zermatt und Verbier erwartet: {text!r}"
     )
-    assert "14:05" in z_zermatt[0] and "leichter Regen" in z_zermatt[0], z_zermatt[0]
-    assert "14:40" in z_verbier[0] and "mäßiger Regen" in z_verbier[0], z_verbier[0]
+    assert len(b_zermatt) == 1 and len(b_verbier) == 1, text
+    assert len(_zeile_mit(text, "Zermatt")) == 2 and len(_zeile_mit(text, "Verbier")) == 2, text
+    assert "14:05" in z_zermatt[0] and "leichter Regen" in b_zermatt[0], (z_zermatt, b_zermatt)
+    assert "14:40" in z_verbier[0] and "mäßiger Regen" in b_verbier[0], (z_verbier, b_verbier)
     assert "14:40" not in z_zermatt[0] and "14:05" not in z_verbier[0]
+    assert "mäßiger Regen" not in b_zermatt[0] and "leichter Regen" not in b_verbier[0]
 
 
 # ---------------------------------------------------------------------------
@@ -502,7 +535,9 @@ def test_ac4_englischer_nutzer_telegram_englisch(data_root, wire):
     kopf = t("alarm.regen.buendel", "en", n=2)
     assert kopf == "Rain alert: 2 locations"
     assert text.splitlines()[0] == f"<b>{kopf}</b>", f"EN-Kopf fehlt: {text!r}"
-    z_zermatt, z_verbier = _zeile_mit(text, "Zermatt"), _zeile_mit(text, "Verbier")
+    # Issue #3713: Intensitaet je Ort im aufklappbaren Block.
+    z_zermatt, z_verbier = _block_zeilen(text, "Zermatt"), _block_zeilen(text, "Verbier")
+    assert len(_ort_zeilen(text, "Zermatt")) == 1 and len(_ort_zeilen(text, "Verbier")) == 1, text
     assert len(z_zermatt) == 1 and "light rain" in z_zermatt[0], text
     assert len(z_verbier) == 1 and "moderate rain" in z_verbier[0], text
     for deutsch in ("Regen-Alarm", "leichter Regen", "mäßiger Regen", " Orte"):
@@ -558,7 +593,7 @@ def test_ac5_zwanzig_orte_budget_und_ueberlaufzaehler(data_root, wire):
     minuten = {o.name: 41 - 2 * i for i, o in enumerate(ZWANZIG_ORTE, start=1)}
     _ortsvergleich_lauf(wire, uid, ZWANZIG_ORTE, minuten)
 
-    sms, premium, tg = wire.sms(), wire.premium(), wire.telegram_texts()
+    sms, premium, tg = wire.sms(), wire.premium(), wire.kurzform_texts()
     assert len(sms) == 1, f"Erwartet genau EINE SMS: {sms!r}"
     text = sms[0]
     assert premium == [text] and tg == [text], (
@@ -602,7 +637,7 @@ def test_ac6_reihenfolge_nach_beginn_in_kurzform(data_root, wire):
 
     erwartet = "2:R@14:10@14:30 3:R@14:10@14:30 1:R@14:40@15:00"
     for kanal, texte in (("SMS", wire.sms()), ("Premium-SMS", wire.premium()),
-                         ("Telegram-Kurzstil", wire.telegram_texts())):
+                         ("Telegram-Kurzstil", wire.kurzform_texts())):
         assert texte == [erwartet], f"{kanal}: erwartet {erwartet!r}, war {texte!r}"
         assert _positionen_der_tokens(texte[0]) == [2, 3, 1]
 
@@ -634,10 +669,11 @@ def test_ac6_reihenfolge_nach_beginn_in_telegram_und_email(data_root, wire):
     )
     tg = wire.telegram_texts()
     assert len(tg) == 1, f"Erwartet genau EINE Telegram-Nachricht: {tg!r}"
-    zeilen = [z for z in tg[0].splitlines()[1:] if any(n in z for n in namen)]
-    assert [next(n for n in namen if n in z) for z in zeilen] == erwartet, (
-        f"Telegram-Zeilen nicht nach Beginn sortiert: {tg[0]!r}"
-    )
+    # Issue #3713: Ereigniszeilen UND Blockzeilen je Ort in derselben Reihenfolge.
+    for zeilen in (_ort_zeilen(tg[0]), [z for z in _block_zeilen(tg[0]) if any(n in z for n in namen)]):
+        assert [next(n for n in namen if n in z) for z in zeilen] == erwartet, (
+            f"Telegram-Zeilen nicht nach Beginn sortiert: {tg[0]!r}"
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -722,7 +758,7 @@ def test_ac8_ein_ort_ortsvergleich_und_trip_byte_identisch(data_root, wire):
     ein_ort = "Zermatt: R@14:05@14:25"
     assert wire.sms() == [ein_ort], f"Ein-Ort-Compare veraendert: {wire.sms()!r}"
     assert wire.premium() == [ein_ort]
-    assert wire.telegram_texts() == [ein_ort]
+    assert wire.kurzform_texts() == [ein_ort]
 
     preset_id = next(p.stem for p in (get_data_dir(uid) / "briefings").glob("*.json"))
     vorschau = _vorschau(uid, preset_id, [(ZERMATT.id, 5, "leichter Regen", False)])
@@ -928,9 +964,13 @@ def test_f002_telegram_langform_mehrort_traegt_bezugszeile():
 
     bezug = t("alarm.nachtrag.amtlich", "de")
     msg = replace(_buendel([(ZERMATT, 5), (VERBIER, 40)]), addendum_reference=bezug)
-    zeilen = render_telegram(msg, lang="de").splitlines()
+    text = render_telegram(msg, lang="de")
+    zeilen = text.splitlines()
     assert zeilen[1] == bezug, f"Bezugszeile fehlt: {zeilen!r}"
-    assert "Zermatt" in zeilen[2] and "Verbier" in zeilen[3], zeilen
+    # Issue #3713: beide Orte folgen als Zweizeiler (Ortsname in Zeile 2).
+    orte = _ort_zeilen(text)
+    assert len(orte) == 2 and "Zermatt" in orte[0] and "Verbier" in orte[1], zeilen
+    assert zeilen.index(orte[0]) > 1, zeilen
 
 
 @freeze_time(GEFRORENE_UHR)
@@ -979,8 +1019,9 @@ def test_f004_laufender_ort_steht_in_allen_kanaelen_vorn(data_root, wire):
     erwartet = ["Chamonix", "Verbier", "Zermatt"]
     tg = wire.telegram_texts()
     assert len(tg) == 1, tg
-    tg_zeilen = [z for z in tg[0].splitlines()[1:] if any(n in z for n in namen)]
-    assert [next(n for n in namen if n in z) for z in tg_zeilen] == erwartet, tg[0]
+    # Issue #3713: Ereigniszeilen UND Blockzeilen je Ort in derselben Reihenfolge.
+    for tg_zeilen in (_ort_zeilen(tg[0]), [z for z in _block_zeilen(tg[0]) if any(n in z for n in namen)]):
+        assert [next(n for n in namen if n in z) for z in tg_zeilen] == erwartet, tg[0]
     assert len(mails) == 1, mails
     mail_zeilen = [z for z in mails[0][1].splitlines() if any(n in z for n in namen)]
     assert [next(n for n in namen if n in z) for z in mail_zeilen] == erwartet, mails[0][1]

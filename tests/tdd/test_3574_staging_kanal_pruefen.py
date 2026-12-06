@@ -67,6 +67,13 @@ class _TgOrteApi(_OrteApi, _Api3573):
         self._st.mitschrift.append({
             "zeit": (jetzt - timedelta(hours=2)).isoformat(), "kanal": "telegram",
             "user_id": self._uid, "empfaenger": "*********123", "text": "ALT [veraltet]"})
+        if (preset.get("display_config") or {}).get("telegram_style") == "kurzform":
+            # #3758: Kurzform = EINE mehrzeilige Nachricht (je Ort ein Block).
+            self._st.mitschrift.append({
+                "zeit": jetzt.isoformat(), "kanal": "telegram", "user_id": self._uid,
+                "empfaenger": "*********123",
+                "text": f"Ort 1\nW26@14\n\nOrt 2\nW30@15 [{self._uid}:telegram:{objekt_id}]"})
+            return {"ok": True}
         # ADR-0134 (#3710): Kopf-Nachricht + je Ort eine Nachricht, je ein Eintrag.
         # Gleiche Zeit: die Zeitfolge ist stabil (Dateifolge), kein Eintrag in der Zukunft.
         for text in ["<b>Test</b> · Morgen-Briefing · 30.11.2026\n1 Ort: Ort 1",
@@ -77,10 +84,22 @@ class _TgOrteApi(_OrteApi, _Api3573):
         return {"ok": True}
 
 
+    def setze_telegram_stil(self, preset_id: str, stil: str) -> None:
+        """Wie ``PUT /api/compare/presets/{id}`` mit ``{"display_config": {"telegram_style": …}}``:
+        die Go-API mergt display_config eine Ebene tief (mergeBriefingPatch), die
+        Tabelle der Erstanlage bleibt erhalten."""
+        preset = self._st.presets[preset_id]
+        assert preset["_eigentuemer"] == self._uid, "nur eigenes Preset"
+        preset["display_config"] = {**(preset.get("display_config") or {}),
+                                    "telegram_style": stil}
+        self._st.stil_gesetzt.append((preset_id, stil))
+
+
 class _TgOrteStaging(_OrteStaging, _Staging3573):
     def __init__(self) -> None:
         _Staging3573.__init__(self)
         _OrteStaging.__init__(self)
+        self.stil_gesetzt: list[tuple[str, str]] = []
 
     def api(self):
         return _TgOrteApi(self)
@@ -105,10 +124,10 @@ def staging():
 
 
 def _lauf(staging, runner, *, kanaele=("telegram",), kontext="orte", lang="de",
-          tag="t3574-aaaa"):
+          tag="t3574-aaaa", **extra):
     return _werkzeug().fuehre_lauf(list(kanaele), api=staging.api(),
                                    mitschrift_leser=staging.leser(), validator_runner=runner,
-                                   tag=tag, lang=lang, kontext=kontext)
+                                   tag=tag, lang=lang, kontext=kontext, **extra)
 
 
 def _tg_orte(runner) -> list[dict]:
@@ -331,3 +350,64 @@ def test_ac11_echte_api_loest_kind_vergleich_channel_telegram_aus():
     assert aufrufe == [
         ("POST", "https://staging.invalid/api/briefings/p-1/send?kind=vergleich&channel=telegram"),
     ], aufrufe
+
+
+# ═══════════════════ #3758 AC-7: --stil kurzform im Orte-Lauf ══════════════════
+
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+def test_3758_ac7_orte_lauf_mit_kurzform_prueft_den_kurzstil(staging, privat_tmp, capsys, lang):
+    """``--stil kurzform`` im Orte-Kontext: jedes Orts-Vergleich-Preset traegt nach dem
+    Anlegen ``display_config.telegram_style == "kurzform"`` (Merge, Tabelle bleibt), der
+    Validator bekommt das GESPEICHERTE Preset mit Kurzstil und die eine mehrzeilige
+    Nachricht normalisiert zu einer Zeile; die Ausgabe nennt den Stil."""
+    runner = _TgRunner(0)
+    assert _lauf(staging, runner, lang=lang, stil="kurzform") == 0
+    pids = sorted(p["id"] for p in staging.angelegte_presets)
+    assert sorted(staging.stil_gesetzt) == [(p, "kurzform") for p in pids], staging.stil_gesetzt
+    tg = _tg_orte(runner)
+    assert sorted(a["konfig"]["id"] for a in tg) == pids, tg
+    for a in tg:
+        dc = a["konfig"]["display_config"]
+        assert dc["telegram_style"] == "kurzform", a["konfig"]
+        assert "placements" in dc, "display_config gemergt, nicht ersetzt"
+        assert "\n" not in a["text"], a["text"]
+        assert a["text"] == (f"Ort 1 W26@14 Ort 2 W30@15 "
+                             f"[{staging_uid(a)}:telegram:{a['konfig']['id']}]"), a["text"]
+    aus = capsys.readouterr().out
+    assert aus.count(f"PASS telegram ({lang}, kurzform)") == 2, aus
+    assert "rich)" not in aus, aus
+    _alles_aufgeraeumt(staging, privat_tmp)
+
+
+def staging_uid(aufruf: dict) -> str:
+    """Nutzerkennung aus dem Ende des Validator-Texts (``[uid:telegram:pid]``)."""
+    return aufruf["text"].rsplit("[", 1)[1].split(":", 1)[0]
+
+
+def test_3758_ac7_orte_lauf_rich_bleibt_standard_ohne_stil_aenderung(staging, privat_tmp, capsys):
+    runner = _TgRunner(0)
+    assert _lauf(staging, runner) == 0
+    assert staging.stil_gesetzt == [], "rich: Preset unveraendert"
+    for a in _tg_orte(runner):
+        assert "telegram_style" not in a["konfig"]["display_config"], a["konfig"]
+    assert capsys.readouterr().out.count("PASS telegram (de, rich)") == 2
+
+
+def test_3758_ac7_echte_api_setzt_den_stil_per_merge_put():
+    w = _werkzeug()
+    aufrufe: list[tuple] = []
+
+    def transport(methode, url, headers, body):
+        aufrufe.append((methode, url, body))
+        return 200, {"ok": True}
+
+    api = w._kanal_api_klasse()("https://staging.invalid", "", "geheim", transport,
+                                intern_url="http://localhost:8091")
+    api._username = "u-echt"
+    api.setze_telegram_stil("p-1", "kurzform")
+    assert len(aufrufe) == 1, aufrufe
+    methode, url, body = aufrufe[0]
+    assert (methode, url) == ("PUT", "https://staging.invalid/api/compare/presets/p-1")
+    rumpf = json.loads(body) if isinstance(body, (str, bytes)) else body
+    assert rumpf == {"display_config": {"telegram_style": "kurzform"}}, rumpf

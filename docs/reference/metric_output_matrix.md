@@ -143,12 +143,12 @@ katalog-getriebene Liste mit handgeschriebenen Ausnahmen.
 | E-Mail mobile Kompaktzeilen (in der **Voll**mail) | `src/output/renderers/email/html.py:878` `_render_mobile_compact_rows()`; Aufrufe `:1206`, `:1264`, `:1290` (Nachtzeilen) | katalog-getrieben (erbt `col_order`) | **unbewacht** |
 | Kurzform-Mail (eigenes Format `compact`) | `src/output/renderers/email/compact.py:96` `render_compact()`; Pillen-Aufruf `:176` | katalog-getrieben über `resolve_trip_active_metrics` | **unbewacht** |
 | Kompakt-Zusammenfassung (Fließtext-Block **in** der Vollmail) | `src/output/renderers/compact_summary.py:567` `_format_thunder()`, Aufruf `:243`; aktiviert über `src/output/renderers/trip_report.py:173` `options.show_compact_summary`, Formatter-Einstieg `trip_report.py:942` | handgeschrieben — `thunder` ist die **einzige** Metrik mit eigener Formatier-Methode | nur metrikspezifisch: `tests/tdd/test_hail_compact_summary_thunder.py:75`, `:89`, `:107` (Gewitter/Hagel) und seit #1680 S2 `test_thunder_origin_trip.py` für den Herkunfts-Zusatz (beide Textzweige, bis `email_plain`). Als Metrik×Kanal-Ort weiterhin **unbewacht** |
-| Ausblick / 3-Tages-Tabelle (Trip-Mail) | `src/output/renderers/email/outlook.py` — **zwei** Renderpfade: Pfad 1 (Standardfall ohne Metrik-Auswahl) UND seit #1720 S1 der katalog-getriebene Metrik-Zweig (`build_outlook_row():564`, `row["cells"]`) | **teilweise** katalog-getrieben (KORRIGIERT 2026-08-15, #1841): setzt der Nutzer unter „Wertebereiche → 3-Tages-Vorschau" eine Auswahl, übergeben `email/html.py:1364` und `email/plain.py:344` sehr wohl `metrics=` — der Trip erreicht `outlook_columns()` seit #1720 S1. 🔴 **Korrektur (2026-09-15, #2136/ADR-0068):** die Zeile nannte Pfad 1 bisher „Altpfad mit festen Spalten Tag/N/D/R/PR/Wind/Böen/Gew (+ACC) — eine eigene, handgepflegte Namensliste". Diese Namensliste ist entfernt: Pfad 1 leitet seine Spaltenköpfe (HTML `_pfad1_labels`) und Klartext-Tokenpräfixe jetzt aus `MetricDefinition.col_label` desselben zentralen Registers ab, das auch die Etappentabelle speist (`get_metric(...).col_label`, plus `aggregation_label_de()` als Kollisionsauflösung für die beiden Temperatur-Spalten Tief/Hoch). Die Spaltenzahl/-reihenfolge bleibt fix acht (Pfad 1 wird dadurch nicht katalog-getrieben im Sinne dieser Spalte — eine neue Katalog-Metrik erscheint dort weiterhin nicht automatisch, nur die Beschriftung ist jetzt Register-Quelle statt Handschrift) | Altpfad: `tests/tdd/test_trip_outlook_parity.py` (Byte-Golden). Metrik-Zweig: `tests/tdd/test_trip_outlook_metric_selection.py`, Gewitterquelle `tests/tdd/test_vorschau_metrik_tagesfenster.py` (#1841) |
+| Ausblick / 3-Tages-Tabelle (Trip-Mail) | `src/output/renderers/email/outlook.py` — **zwei** Renderpfade: Pfad 1 (Standardfall ohne Metrik-Auswahl) UND seit #1720 S1 der katalog-getriebene Metrik-Zweig (`build_outlook_row():564`, `row["cells"]`) | **teilweise** katalog-getrieben (KORRIGIERT 2026-08-15, #1841): trägt die Spalte Ausblick der Tabelle „Was steht wo“ eine Auswahl (früher Reiter „Wertebereiche → 3-Tages-Vorschau", entfallen), übergeben `email/html.py:1364` und `email/plain.py:344` sehr wohl `metrics=` — der Trip erreicht `outlook_columns()` seit #1720 S1. 🔴 **Korrektur (2026-09-15, #2136/ADR-0068):** die Zeile nannte Pfad 1 bisher „Altpfad mit festen Spalten Tag/N/D/R/PR/Wind/Böen/Gew (+ACC) — eine eigene, handgepflegte Namensliste". Diese Namensliste ist entfernt: Pfad 1 leitet seine Spaltenköpfe (HTML `_pfad1_labels`) und Klartext-Tokenpräfixe jetzt aus `MetricDefinition.col_label` desselben zentralen Registers ab, das auch die Etappentabelle speist (`get_metric(...).col_label`, plus `aggregation_label_de()` als Kollisionsauflösung für die beiden Temperatur-Spalten Tief/Hoch). Die Spaltenzahl/-reihenfolge bleibt fix acht (Pfad 1 wird dadurch nicht katalog-getrieben im Sinne dieser Spalte — eine neue Katalog-Metrik erscheint dort weiterhin nicht automatisch, nur die Beschriftung ist jetzt Register-Quelle statt Handschrift) | Altpfad: `tests/tdd/test_trip_outlook_parity.py` (Byte-Golden). Metrik-Zweig: `tests/tdd/test_trip_outlook_metric_selection.py`, Gewitterquelle `tests/tdd/test_vorschau_metrik_tagesfenster.py` (#1841) |
 | Ausblick: Gewitter-Sonderbehandlung | `email/outlook.py:38` `_THUNDER_TOKEN_RE`; Wortlaut-Map `:195–198` (dritte LOW/MED/HIGH-Übersetzung im Code) | handgeschrieben | teilbewacht über Gewitter-Tests, nicht über die Matrix |
 | Telegram rich (Bubbles) | Menge, Folge, Roh/Einfach: `resolve_channel_lists(dc, "trip", report_type).telegram` → Adapter `src/output/renderers/email/helpers.py:1283` `telegram_metric_configs()` (#3098); Darstellung `src/output/renderers/narrow.py:661` → `src/output/renderers/channel_layout.py:75` `render_for_channel()`; Limits `channel_layout.py:45` `CHANNEL_LIMITS` | gemischt — Ausnahme `VISIBILITY_GATE_IDS` `channel_layout.py:75` (hieß bis #1728 S1 `_NIGHT_SCALAR_IDS` und führte 2 statt 6 Größen); seit #1856 E7 gewächtert in `tests/helpers/metrik_listen_scan.py` | `tests/tdd/test_channel_metric_matrix.py:114` + Ende-zu-Ende ab gespeichertem Trip-JSON: `tests/tdd/test_einstellung_gleich_auslieferung.py` (#2422 S1; B3 Roh/Einfach behoben, Register-Eintrag entfernt) |
-| Telegram Kurzübersicht / Trendzeile | `narrow.py:346` (Zeilentupel), `narrow.py:528–532`, `narrow.py:586–597` (drei hartkodierte Gewitter-Zweige) | handgeschrieben | **unbewacht** als eigener Ausgabeort |
+| Telegram „Auf einen Blick“ (erste Nachricht, ADR-0136) / Trendzeile | `narrow.py:346` (Zeilentupel), `narrow.py:528–532`, `narrow.py:586–597` (drei hartkodierte Gewitter-Zweige) | handgeschrieben | **unbewacht** als eigener Ausgabeort |
 | SMS Trip (Kurzform) | Menge, Folge, Roh/Einfach: `resolve_channel_lists(dc, "trip", report_type).sms` → Adapter `src/output/renderers/sms_trip.py:109` `sms_rows_to_maps()` (#3099); Formatierung `src/output/renderers/sms_trip.py:579` `format_sms()`; Symbole `sms_trip.py:116` `SMS_SYMBOL_BY_METRIC` aus `metric_catalog.py:938` `get_sms_code()` | gemischt | `tests/tdd/test_channel_metric_matrix.py:210` (nur Auswahl/Reihenfolge) + Ende-zu-Ende ab gespeichertem Trip-JSON: `tests/tdd/test_einstellung_gleich_auslieferung.py` (#2422 S1; deckt denselben `sms_text` auch für Telegram-Kurzstil und Premium-SMS ab. B1 `wind_chill` ohne Kürzel und B2 `format_mode` kanalweit befristet im Register, kein Fix) |
-| Premium-SMS Trip und Orte (Garmin inReach) | Folgt vorerst der SMS (ADR-0124 Nr. 8): Menge, Folge und Roh/Einfach aus `resolve_channel_lists(...).sms`; der Resolver-Schlüssel `premium_sms` ist eine Kopie der SMS-Liste, eine abweichende `channel_layouts.premium_sms` wird bewusst nicht gelesen (eigene Auswahl erst mit #2801). Grenze 153 statt 160 (`src/output/renderers/channel_layout.py` `CHANNEL_LIMITS`); Trip-Briefing: `trip_report.py` erzeugt `premium_sms_text` mit derselben Kürzungsregel vom Listenende, amtliche Warnung bleibt (ADR-0121 Nr. 6, #3100) | gemischt (wie SMS) | Fallliste `tests/fixtures/einstellung_gleich_mail/fallliste_premium_sms.json` (Präfix `psms-`, im Wächter `test_einstellung_gleich_mail_fallliste.py` registriert) mit Nachweis über den echten Empfangsweg in `tests/tdd/test_3100_premium_sms_fallliste.py` (Trip und Orte, zwei Nutzer, Kürzung 153) |
+| Premium-SMS Trip und Orte (Garmin inReach) | Bekommt endgültig den SMS-Inhalt (ADR-0131 Nr. 5, Issue #2801; löst ADR-0124 Nr. 8 „vorerst“ ab): keine eigene Auswahl, keine eigene Spalte in „Was steht wo“; Menge, Folge und Darstellung aus `resolve_channel_lists(...).sms`, der Resolver-Schlüssel `premium_sms` ist eine Kopie der SMS-Liste. Grenze 153 statt 160 (`src/output/renderers/channel_layout.py` `CHANNEL_LIMITS`); Trip-Briefing: `trip_report.py` erzeugt `premium_sms_text` mit derselben Kürzungsregel vom Listenende, amtliche Warnung bleibt (ADR-0121 Nr. 6, #3100) | gemischt (wie SMS) | Fallliste `tests/fixtures/einstellung_gleich_mail/fallliste_premium_sms.json` (Präfix `psms-`, im Wächter `test_einstellung_gleich_mail_fallliste.py` registriert) mit Nachweis über den echten Empfangsweg in `tests/tdd/test_3100_premium_sms_fallliste.py` (Trip und Orte, zwei Nutzer, Kürzung 153) |
 | SMS: Grammatik-Ausnahmen | `sms_trip.py:114` `_SMS_SYMBOL_GRAMMAR` (`thunder` → `TH:`, `fresh_snow` → `NS24+`) | handgeschrieben (2 benannte Fälle) | Ratsche in der SMS-Suite, nicht in der Matrix |
 | SMS: Token-Reihenfolge/Auffüllung | `src/output/tokens/builder.py:47` `PRIORITY` (40+ Symbole), `:78` `POSITIONAL` (33), `:112` `DEFAULTS` | handgeschrieben | **unbewacht** gegen den Katalog |
 | SMS: Kaskade | `sms_trip.py` liest **weder** `get_metrics_for_channel()` **noch** `cascade_source_for_channel()`; die Trip-SMS bekommt Menge, Folge und Format seit #3099 aus `resolve_channel_lists(...).sms` über `src/output/renderers/trip_report.py:383–385` (`sms_rows_to_maps`), also nicht mehr über den Altpfad | Bruch, seit 2026-11-17 behoben (#3099) | s. Fläche 10. 🔴 **Korrektur 2026-09-27 (Fix #2422 S2a, B9):** das frühere Aktivierungs-Gate — `position` nur bei Kaskadenquelle `per_report`/`per_channel`, bei `global` fiel die Ausgabe auf die feste `POSITIONAL`-Sortierung zurück (#1677 DEC-2, Byte-Identität) — ist entfernt. `position` wird jetzt **immer** aus der SMS-Kaskade abgeleitet, unabhängig von der Quelle; DEC-2 gilt ab dieser Scheibe als abgelöst (`docs/specs/modules/fix_2422_s2a_editor_gleich_gespeichert.md`) |
@@ -163,8 +163,8 @@ katalog-getriebene Liste mit handgeschriebenen Ausnahmen.
 | HTML-Übersichtstabelle (Orte = Spalten) | `src/output/renderers/email/compare_html.py:294` `CV2_METRICS`; Beschriftungen/Einheit/Nachkommastellen abgeleitet `compare_html.py:745` `derive_row_labels()` | gemischt — handgeschrieben bleiben Zeilen-Existenz, Reihenfolge, `aggregation`, `sev` und die drei `fmt`-Ausnahmen; Einheit und Nachkommastellen leitet `derive_row_labels()` seit #1848 B (2026-08-19) aus dem zentralen Register (`get_metric()`) ab | Zeilen-**Existenz** bewacht, **Zellwert unbewacht** (Fläche 4) |
 | HTML-Stundentabelle | `compare_html.py:428` über `hourly_selectable_metric_ids()`; Ausnahmen `:384` `_HOUR_FMT_OVERRIDES` (10), `:400` `_HOUR_SEV_OVERRIDES` (3) | gemischt | `tests/unit/test_compare_hourly_catalog_columns.py:122` — der **einzige** echte Wirkungs-Vollständigkeitstest im Bestand |
 | Klartext-Teil derselben Mail | `src/output/renderers/comparison.py` `_PLAIN_FMT` (handgeschriebene Format-Zuordnung je Metrik-ID; Import-Prüfung `_pruefe_plain_fmt` gegen `CV2_ZEILEN`), `_PLAIN_ROWS` leitet Zeilen und Reihenfolge aus `CV2_ZEILEN` ab; gerendert über den gemeinsamen Filter `select_cv2_rows` (`compare_html.py`, seit #2991) | Format handgeschrieben, Zeilen und Reihenfolge abgeleitet | Zeilen-Existenz und Reihenfolge durch die Import-Prüfung und `select_cv2_rows` gesichert (`tests/unit/test_compare_plaintext_html_rows_one_list.py`); Werte-Parität zum HTML nur durch geteilte Formatierer, nicht durch Assertion |
-| Compare Telegram | `comparison.py:668` `render_for_channel(channel, dc, …)`; Labels/Formate `comparison.py:498` `_PLAIN_ROWS_BY_ID` | katalog-getrieben | **unbewacht** — der Matrix-Test kennt Compare überhaupt nicht |
-| Compare SMS | `comparison.py:488` `_CHANNEL_METRICS`; Zellbau `comparison.py:641` `_sms_metric_cell()` über `_fmt_overview_cell()` | handgeschrieben | **unbewacht** · 🔴 **Korrektur 2026-08-11 (am Code gemessen):** hier stand „genau 6 Metriken“ — das ist falsch. `_CHANNEL_METRICS` ist eine **Rangliste** für die Platzvergabe, **keine Auswahl**. Jede vom Nutzer gewählte Metrik erscheint in der Compare-SMS, auch Gewitter. Wer sich auf die alte Lesart verlässt, hält einen Ausgabeort für tot, der lebt |
+| Orte-Telegram | Gebaut (#3710, ADR-0134): Kopf plus je Ort eine Nachricht, `comparison.py` `render_compare_telegram()` (`_telegram_kopf()`, `_telegram_ort_nachricht()`), Bausteine `src/output/renderers/telegram_blocks.py`; Menge und Folge aus der Telegram-Spalte der Tabelle `placements`. Kurzstil (`display_config.telegram_style`) = SMS-Text (ADR-0124 Nr. 7) | katalog-getrieben | `tests/tdd/test_3710_telegram_orte_steckbrief.py`, `test_3710_telegram_orte_versand.py` |
+| Orte-SMS | Gebaut (#3172, ADR-0125): je Ort die Token-Zeile der Trip-SMS (`O1 `, `O2 ` …, kein Kopf), `comparison.py` `render_compare_sms()` → `src/output/renderers/orte_sms.py` `orte_token_formen()` über `build_token_line`; Menge und Folge aus der SMS-Spalte der Tabelle `placements`. Die frühere Zellform (`_sms_metric_cell()`, Rangliste `_CHANNEL_METRICS`) ist entfallen | Token-Schreibweise der Trip-SMS | `tests/tdd/test_3172_orte_sms_token_zeile.py`, `test_3172_orte_premium_versandweg.py` |
 | **Herkunft der Gewitterstufe — Ortsvergleich** (Zusatz `· CAPE`, #1680 S1, live 2026-08-12) | Träger-Ermittlung `src/output/metric_format.py` `thunder_signal_carriers()` + Katalog `THUNDER_SIGNAL_LABEL_DE`; Ortsauflösung `compare_html.py` `loc_thunder_signals()`; Anhängen `_fmt_thunder(v, hail, signals)`; Kanalschalter `comparison.py` `_fmt_overview_cell(..., include_origin=)` | katalog-getrieben (vier feste Signalschlüssel; ein unbekannter Name fällt roh durch, wird nie erfunden) | `tests/tdd/test_thunder_origin_compare.py` (12 ACs, jedes durch die volle Renderkette bis zum zurückgegebenen Body) + `test_thunder_origin_snapshot_roundtrip.py`. **Erscheint NUR in HTML-Übersicht, Klartext und Telegram** — SMS/Premium-SMS aktiv abgewählt (`include_origin=False`, mit Begründungskommentar im Code), Compare-**Stundentabelle** bewusst ohne (`_HOUR_FMT_OVERRIDES` übergibt den Parameter nicht) |
 | **Herkunft der Gewitterstufe — Trip** (#1680 S2, live 2026-08-12) | Vereinigungsregel `src/output/metric_format.py` `union_of_max_carriers()` (**die eine** Stelle, an der `"thunder_level_max_signals": "union_of_max_carriers"` gerechnet wird; Vorbild `hail_priority()`). Drei Andockstellen, alle über denselben Helfer: `weather_metrics.py:616` `_compute_thunder_level_signals()` (Stunden→Segment, jetzt dünner Wrapper) · `trip_command_processor.py:804` `_aggregate_day()` (Wegpunkte→Tag) · `day_window.py:56` `_merge_hour()` (Punkte→Stunde). Anzeige: `compact_summary.py:567` `_format_thunder()` und `trip_command_processor.py:863` `_fmt_gewitter()` | katalog-getrieben; Nennreihenfolge = Erstauftrittsreihenfolge, die pro Datenpunkt bereits die Katalogreihenfolge von `THUNDER_SIGNAL_LABEL_DE` ist | `tests/tdd/test_thunder_origin_trip.py` (13 Tests, jeder bis zum zugestellten Text: `email_plain` bzw. `confirmation_body`). **Erscheint NUR in Kurzzusammenfassung und GEWITTER-Antwort**, also E-Mail + Telegram — SMS/Premium-SMS aktiv abgewählt mit Begründungskommentar. 🔴 `_format_thunder()` hat **zwei** Textzweige (`friendly=True` → `⚡ möglich …`, Default aus `build_default_display_config()`; `False` → `Gewitter möglich …`) — beide tragen den Zusatz, je ein eigener Test. Ein Suffix nur an einem Zweig wäre grün getestet und für den Normalnutzer unsichtbar |
 | **Herkunft der Gewitterstufe — vier weitere Orte** (#1680 S3, live 2026-08-13) | Pille `email/helpers.py:1743` `_pill_for_metric()` (Träger über `union_of_max_carriers()` aus den Tagesfenster-Punkten) · Kommando-Timeline `trip_command_processor.py:954` `_fmt_timeline()` (aus `p.metrics.thunder_level_max_signals`) · GLANCE-Tageszeile `trip_command_processor.py:853` `_fmt_day_agg()` (liest `agg["thunder_signals"]`, seit S2 vorhanden) · Ortsvergleich-Stundentabelle `compare_html.py:992` `_render_hour_row()` und `comparison.py:330` (dritter Parameter an `_fmt_thunder`, seit S1 vorhanden) | katalog-getrieben | `tests/tdd/test_thunder_origin_four_places.py` (17 Tests, jeder bis zum zugestellten Text). 🔴 **Die F001-Garantie aus S2 trägt an der Stundenzelle NICHT** — dort wird `dp.thunder_level_signals` **roh** durchgereicht, ohne `union_of_max_carriers()`. Dass eine `NONE`-Stunde nicht zu `— · CAPE` wird, hält allein `thunder_signal_carriers()` (leere Liste bei `NONE`); einziger Wächter ist `test_ac16_ohne_gewitter_bleibt_die_compare_stundenzelle_zeichengleich`. 🔴 **„kein Gewitter" heißt an den Orten DREI verschiedene Dinge**: Pille `kein Gewitter` · Timeline/GLANCE `kein` · Compare-Stundenzelle `—`. Nicht harmonisieren. Der Zusatz sitzt an der **Aufrufstelle**, nicht im Rumpf von `_fmt_thunder` — der speist auch die S1-Übersichtszeile |
@@ -172,7 +172,7 @@ katalog-getriebene Liste mit handgeschriebenen Ausnahmen.
 | **Herkunft der Gewitterstufe — Mehrtages-Ausblick** (#1680 S5a, live 2026-08-13) | Träger-Feld `email/outlook.py` `build_outlook_row()` (`hourly_thunder_signals`, additiv); Einfügestelle HTML `email/outlook.py:238-242`, Klartext `:378-383`; Telegram `narrow.py:571` `_outlook_lines()`, Herkunfts-Zusatz `:595-597`; Compare-Ausblick `compare_outlook_metric_ids.py:117` `format_outlook_value()` → `compare_html.py` `_fmt_thunder()` | katalog-getrieben (`union_of_max_carriers()`, seit S5b in `src/app/thunder_scale.py`, zuvor `src/output/metric_format.py`, dort weiterhin per Re-Export erreichbar) | `tests/tdd/test_thunder_origin_outlook.py`. 🔴 **Korrektur (2026-08-14, #1680 S5b):** Diese Zeile behauptete bis hierhin „Bei beiden gehen die Träger **strukturell** verloren: `HourlyValue` (`tokens/dto.py:15-18`) ist ein frozen Dataclass mit nur `hour` und `value`" — das ist **widerlegt**, nicht bloß überholt (gemessen im S5a-Workflow selbst, s. `feat_1680_s5a_gewitter_herkunft_ausblick.md` „Am Code gemessen" Punkt 4). `build_outlook_row()` bekommt die rohen `ForecastDataPoint`s und verengt sie **selbst** zu `HourlyValue`; `dp.thunder_level_signals` liegt zum Verengungszeitpunkt noch vor, wurde aber nie gelesen. Eine Änderung an `HourlyValue` war nie nötig — die falsche Begründung stand unwidersprochen über S2, S3, S4 und die erste Fassung dieser Zeile hinweg (vier Scheiben). **Weiterhin gültig:** anders als hier bis 2026-08-13 spekuliert, ist der Mehrtages-Ausblick **nicht** Verbraucher von `aggregate_stage()` geworden: S5a berechnet die Herkunft direkt in der Darstellungsschicht, nicht über `aggregate_stage()`. 🔴 **Überholt (2026-09-15, #2195):** Der Satz „`aggregate_stage()` kennt `union_of_max_carriers` weiterhin nicht, Dispatch-Zweig ohne erreichbaren Verbraucher" stimmt seit `ad3477e7` nicht mehr — Anlass war jedoch nicht der hier erwartete Mehrtages-Ausblick-Verbraucher, sondern ein unabhängiger Bug: die Etappen-Tagesaggregation (`aggregate_stage()`, jetzt `weather_metrics.py:1391-1400`) verlor die Gewitter-Träger der Etappe, weil sie über den generischen `else`-Zweig (`values[0]`) statt über `union_of_max_carriers()` lief. Der neue Zweig sitzt bewusst VOR dem `is not None`-Vorfilter (wie `hail_priority` daneben). Details: `docs/specs/modules/bug_2195_tageswert_feldverlust.md`. **Go-DTO und Frontend fallen weiterhin ersatzlos** — in `internal/` wird `model.SegmentWeatherSummary` nirgends konstruiert oder gelesen, im Frontend rendert keine Komponente eine echte Gewitterstufe |
 | **Herkunft der Gewitterstufe — Gewitter-Vorschau** (#1680 S5b, live 2026-08-14) | `src/services/trip_report_scheduler.py` `_thunder_entry_from_trend_row()` (Primärpfad, Z. 2352) und `_build_thunder_forecast()` (Rückfallpfad, Z. 2582), beide über die Weiche `_build_thunder_forecast_from_trend_or_fetch()` (Z. 2232) angesteuert; Renderer `email/plain.py:311-332`/`email/html.py:1311-1329` übernehmen den fertigen `text` unverändert — **kein** Renderer-Code geändert | katalog-getrieben (`union_of_max_carriers()`, `src/app/thunder_scale.py`) | `tests/tdd/test_thunder_origin_preview.py` (14 ACs). Letzter Ausgabeort ohne Herkunft aus #1680 — Issue damit schließbar. SMS/Premium-SMS/Telegram/Kompakt-Mail bleiben strukturell ohne Herkunft (AC-9/AC-10) |
 | Compare Ausblick | `src/output/renderers/compare_outlook_metric_ids.py:78` `outlook_columns()`; Aufrufe `comparison.py:348` (Klartext), `compare_html.py:1101`/`:1175` (HTML) — **der einzige** Pfad, der `outlook_columns()` tatsächlich erreicht | katalog-getrieben, 25 Paare aus `get_compare_metric_catalog()`. 🔴 **Korrektur (2026-09-15, #2136/ADR-0068):** das Spaltenlabel selbst kam bisher aus dem deutschen Langnamen des Compare-Katalogs (bewusste Abweichung von `col_label`, ADR-0037 „Verworfene Alternativen" Punkt 3 — dessen Kollisionsargument, zwei Temperatur-Aggregationen ergäben zweimal „Temp", ist inzwischen durch die seit #1848 A1 bestehende `_merge_min_max_pairs()`- und Duplikat-Suffix-Mechanik entkräftet). Seither `catalog["col_label"]`, dieselbe Quelle wie Pfad 1 des Trip-Ausblicks; die Merge-/Dedup-Logik bleibt unverändert und hängt einem Restkollisionsfall `aggregation_label_de()` an | `tests/tdd/test_channel_metric_matrix.py` AC-S2-1..8 (#1703 S2) — Spalte, Kopf-Eindeutigkeit, **Zellwert**, beide Aggregationspfade gegeneinander; Soll aus `tests/helpers/outlook_columns.py` gerechnet |
-| Compare-ID-Auswahlmodule | `compare_hourly_metric_ids.py`, `compare_metric_ids.py`, `compare_outlook_metric_ids.py` (Neuformat `{"metric_id","aggregation"}`) · 🔴 **Korrektur 2026-08-20 (#1848 A2, am Code gemessen):** `compare_outlook_metric_ids.py` speichert seither die reine Kennung (`"temperature"`), nicht mehr das Paar — die Paar-Altform (`{"metric_id","aggregation"}`, ADR-0037) bleibt nur noch lesbar, geschrieben wird sie nicht mehr. `compare_hourly_metric_ids.py` und `compare_metric_ids.py` sind davon unberührt. Details: `docs/adr/0055-trip-ausblick-waehlbare-spalten.md` Nachtrag, Spec `feat_1848_a2_ausblick_kennungen.md` | katalog-getrieben | teilbewacht |
+| Orte-ID-Module | `compare_hourly_metric_ids.py`, `compare_metric_ids.py`, `compare_outlook_metric_ids.py`: lösen Katalog-Kennungen in Spalten und Renderer-Kennungen auf (Paar-Altform aus ADR-0037 bleibt lesbar). Gespeichert wird die Auswahl seit #3122 nur noch in der Tabelle `display_config.placements` (Spalten Stundenverlauf und Ausblick); die früheren Felder `hourly_metrics`/`outlook_metrics` sind seit #3277 entfallen (`ALTFELDER` in `src/app/loader.py`) | katalog-getrieben | teilbewacht |
 
 ### 2.3 Alarme und amtliche Warnungen
 
@@ -189,12 +189,12 @@ katalog-getriebene Liste mit handgeschriebenen Ausnahmen.
 
 | Stelle | Datei:Zeile | Anmerkung |
 |---|---|---|
-| Kanal-Kaskade (drei Ebenen) | `src/app/models.py:649` `_cascade_source_for_channel()` (geteilte Bedingungsprüfung, #1677 DEC-2), `:762` `get_metrics_for_channel()`, `:802` `cascade_source_for_channel()` | **ein** Ableitungsweg; `per_report` → `per_channel` → `global`. Seit #3057 (ADR-0121) lesen `get_metrics_for_channel()` und `resolve_compare_render_options()` die Kanal-Listen über den reinen Resolver `resolve_channel_lists()` (`src/services/channel_list_resolver.py`); die Auflösung selbst steht dort, die Adapter ändern nur das Lesen. Ende-zu-Ende gespeichertes Trip-JSON → Transport (nur `per_channel_layouts`, nicht die `per_report`-/`global`-Kaskadenstufe): `tests/tdd/test_einstellung_gleich_auslieferung.py` (#2422 S1) |
-| Persistenz | `src/app/loader.py:840` (`channel_layouts` lesen), `:872` (`channel_layouts_per_report`), `:914` | Lesen 1×, Schreiben 2× |
+| Tabelle „Was steht wo“ (gebaut #3122, ADR-0124) | `src/services/placements.py` (Lesen, Auflösen, `outlook_reports`), `src/services/channel_list_resolver.py` `resolve_channel_lists()` (Listen je Kanal aus `placements`; ohne Tabelle aus der Grundauswahl, #3237) | **ein** Ableitungsweg für alle vier Kanäle, Trip und Orte. Die frühere Kanal-Kaskade (`per_report` → `per_channel` → `global`, `get_metrics_for_channel()`/`cascade_source_for_channel()`) ist entfallen. Ende-zu-Ende gespeichertes Trip-JSON → Transport: `tests/tdd/test_einstellung_gleich_auslieferung.py` (#2422 S1) |
+| Persistenz | `display_config.placements` (`rows[].places`, `rows[].formats`, `outlook_reports`), geladen in `src/app/loader.py`; Altfelder (`channel_layouts`, `channel_layouts_per_report`, `channel_active_metrics`, …) werden seit #3277 beim Laden entfernt (`ALTFELDER`) | eine Speicherstelle |
 | API Metrik-Liste | `api/routers/config.py:73` `get_metrics()` — filtert auf `selectable` | Nicht-wählbare Metriken sind für das Frontend unsichtbar |
 | API SMS-Symbole | `api/routers/config.py:31` `get_sms_symbols()`, Hazards `:46`/`:65` | zwei Symbolregister nebeneinander |
-| Frontend Trip | `frontend/src/lib/components/shared/WeatherMetricsTab.svelte:411`, `:755–771` — Reihenfolge **je Kanal** (`channel_layouts`) | |
-| Frontend Compare | Übersicht: `channelActiveMetricKeys` (#1703 Scheibe 8, live 2026-08-13; Träger `compareWizardState.svelte.ts` seit #2727 entfernt, Zustand liegt jetzt lokal in `CompareNewEditor.svelte`/`CompareTabs.svelte`) — kanalweise wie beim Trip. Ausblick/Stundenverlauf: weiterhin `activeMetricKeys` + je eigene globale Liste, **keine Kanal-Tabs** | struktureller Bruch besteht nur noch für Ausblick/Stundenverlauf; Übersicht gelöst (ADR-0053), Wächter `tests/unit/test_compare_channel_metrics_reach_the_renderer.py` (Wirkung) + `frontend/e2e/compare-uebersicht-kanal-{bedienung,persistenz}.staging.spec.ts` (Oberfläche) |
+| Frontend Trip | `frontend/src/lib/components/organisms/wetter-tab/WasStehtWoKarte.svelte` im Reiter Wetter (`WetterTabInhalt.svelte`): eine Tabelle „Was steht wo“ (Zeile = Metrik, Spalte = Stelle), eine Reihenfolge für alle Stellen; die frühere Reihenfolge je Kanal (`channel_layouts`) ist entfallen | Lesen/Schreiben über `GET|PUT /api/briefings/{id}/placements` |
+| Frontend Orte | dieselbe Karte wie beim Trip (`WasStehtWoKarte.svelte`, `context="vergleich"`), zusätzlich mit der Spalte Stundenverlauf; die früheren Kanal-Tabs (`channelActiveMetricKeys`, #1703 Scheibe 8) und die eigenen Listen für Ausblick und Stundenverlauf sind entfallen | ein Code für Trip und Orte (ADR-0097, ADR-0124) |
 
 ## 3. Sonderstrecken-Katalog
 
@@ -324,15 +324,21 @@ Modul-Docstring sind nachgezogen. Spec:
 > `narrow.py:_outlook_lines()` und `email/compact.py`s Trend-Block haben seit
 > #1720 S2 einen zweiten, katalog-getriebenen Zweig, der dieselbe
 > `resolve_trip_outlook_metrics()`/`outlook_columns()`-Auflösung wie
-> HTML/Klartext liest, sobald `display_config.outlook_metrics` gesetzt ist —
+> HTML/Klartext liest, sobald `display_config.outlook_metrics` (Altfeld, seit #3277 entfernt) gesetzt ist —
 > `outlook.py` wird zwar weiterhin nicht importiert (Formatierung bleibt
 > eigenständig, Label-Wert-Muster statt Legende), aber die Auswahl wirkt
-> jetzt auch hier. Der Legacy-Zweig (`outlook_metrics is None`) bleibt
-> unverändert bestehen und weiterhin unbewacht in diesem Sinn. Neue Wächter:
+> jetzt auch hier. Der Legacy-Zweig (`outlook_metrics is None`) blieb damals
+> unverändert bestehen und weiterhin unbewacht in diesem Sinn (Feld seit #3277 entfernt). Neue Wächter:
 > Charakterisierungstest für den Legacy-Zustand plus Wirkort-Dispatch-Tests
 > für den Katalog-Zweig (Muster `test_trip_outlook_dispatch_mail.py`,
 > `test_telegram_rate_limit.py:274`). Details:
 > `docs/specs/modules/feat_1720_s2_ausblick_kompakt_telegram.md`.
+> **Nachtrag 2026-12-05 (#3818):** Das gespeicherte Feld `display_config.outlook_metrics`
+> ist seit #3277 entfallen. Seit #3237 liefert der Resolver (`resolve_channel_lists` in
+> `src/services/channel_list_resolver.py`) die Ausblick-Auswahl immer aus der Tabelle
+> `placements` (ohne Tabelle aus der Grundauswahl), nie `None`; der Legacy-Zweig
+> (`outlook_metrics is None`) ist damit im Versandweg entfallen und nur noch im Renderer-Code
+> als Parameter-Vorgabe erreichbar.
 
 **Fläche 3 — Nicht-wählbare Register-Metriken.** `metric_catalog.py:695` —
 `get_all_metrics()` gibt `[m for m in _METRICS if m.selectable]` zurück. Jeder
@@ -713,11 +719,12 @@ ist benannt (AC-S7-7). `format_stage_summary()` hat keine Reihenfolge-Achse
 
 Den strukturellen Bruch zwischen `compareWizardState.svelte.ts`
 (`wiz.activeMetricKeys`, eine globale Liste) und dem Trip-Editor
-(`WeatherMetricsTab.svelte:755–771`, `channel_layouts` je Kanal) für die
+(`WeatherMetricsTab.svelte:755–771`, `channel_layouts` je Kanal, Altfeld, seit #3277
+entfernt) für die
 **Übersichtstabelle** aufgelöst. PRs #1813 + #1819, Merge `2fd4be0b`/`21a6a1ef`.
 
 Geliefert: kanal-eigene Metrikauswahl (E-Mail/Telegram/SMS) für
-`display_config.channel_active_metrics`, die volle Kette Oberfläche →
+`display_config.channel_active_metrics` (Altfeld, seit #3277 entfernt), die volle Kette Oberfläche →
 Speicherweg → Resolver → Renderer — nicht nur die Oberfläche, das war die von
 ADR-0053 verlangte Bedingung für die Entscheidungs-Umkehr gegenüber
 #1287/#1291/#1351 („Attrappen"). Backend: `resolve_channel_enabled_metrics()`
@@ -745,29 +752,31 @@ Aufrufstellen umgestellt (`scheduler_dispatch_service.py:439/505/509`,
 > diesem Abschnitt sind historisch. Verbindlich: `docs/reference/api_contract.md` (Abschnitt „Tabelle
 > Was steht wo“) und `docs/specs/modules/feat_3237_altpfad_entfernen.md`.
 
-**Zuschnitt-Korrektur festhalten:** Stundenverlauf (`hourly_metrics`) und
-Ausblick (`outlook_metrics`) bleiben **global** — eigene, getrennt
+**Zuschnitt-Korrektur festhalten (früherer Stand):** Stundenverlauf (`hourly_metrics`) und
+Ausblick (`outlook_metrics`) blieben **global** — eigene, getrennt
 gespeicherte Auswahllisten, bewusste Schnitt-Entscheidung (ADR-0053), keine
 Auslassung. Eine Folge-Scheibe müsste dieselbe Kette (Resolver, Persistenz,
-Editor) dafür wiederholen.
+Editor) dafür wiederholen. (Stand 2026-08; beide Felder sind seit #3277 entfallen, siehe
+Nachtrag #3122 unten.)
 
 > **Nachtrag 2026-08-21 (Issue #1848 Scheibe A3, ✅ ERLEDIGT):** Die
 > Folge-Scheibe für den Ausblick kam — mit anderem Zuschnitt als hier
 > erwartet. Statt einer Kanal-Ebene bekam der Ausblick eine **Bindung an die
 > Grundauswahl** (dasselbe Muster wie der Trip-Ausblick, ADR-0055): keine
 > unabhängige zweite Auswahl mehr, nur noch Abwählen/Zurückholen aus der
-> Grundauswahl der Fläche. `outlook_metrics` bleibt ohne Kanal-Ebene — dieser
-> Teil der obigen Aussage gilt fort. Der **Stundenverlauf** ist von diesem
+> Grundauswahl der Fläche. Das frühere Feld `outlook_metrics` blieb ohne Kanal-Ebene — dieser
+> Teil der obigen Aussage galt fort. Der **Stundenverlauf** ist von diesem
 > Nachtrag nicht betroffen und bleibt wie oben beschrieben. Details:
 > `docs/specs/modules/feat_1848_a3_ausblick_erbt_grundauswahl.md`,
 > [ADR-0059](../adr/0059-compare-ausblick-erbt-grundauswahl.md) (löst
-> ADR-0053 Punkt 1 für den Ausblick ab).
+> ADR-0053 Punkt 1 für den Ausblick ab). Das Feld `outlook_metrics` ist seit #3277
+> entfallen (Tabelle `placements`, ADR-0124).
 
 > **Nachtrag 2026-08-22 (Issue #2049, ✅ ERLEDIGT):** Der Ausblick hat neben
 > der *Auswahl* jetzt auch eine **Darstellungsform** je Metrik — Roh
-> (`44 km/h`, `225`) oder Einfach (`sehr stark`, `SW`). Gespeichert als
+> (`44 km/h`, `225`) oder Einfach (`sehr stark`, `SW`). Früher gespeichert als
 > `display_config.outlook_metric_formats`, ein **separates** `{id: bool}`-Dict
-> neben `outlook_metrics`; letzteres bleibt dadurch eine reine `list[str]`
+> neben `outlook_metrics`; letzteres blieb dadurch eine reine `list[str]`
 > (keine Rückkehr zur Objektform, #1848 A2). Einen Umschalter bekommen nur die
 > zehn Kennungen aus `metric_catalog.OUTLOOK_FRIENDLY_CAPABLE`
 > (`wind_direction`, `cloud_total/_low/_mid/_high`, `wind`, `gust`,
@@ -776,7 +785,8 @@ Editor) dafür wiederholen.
 > ihr Aussehen nicht. Die Fähigkeitsliste ist **eine** Quelle für Frontend und
 > Backend: eine erzwungene Markierung an einer Metrik ohne Umschalter bleibt
 > wirkungslos (auf Staging gegengeprüft). Details:
-> `docs/specs/modules/fix_2049_ausblick_darstellungsform.md`.
+> `docs/specs/modules/fix_2049_ausblick_darstellungsform.md`. Beide Felder sind seit #3277
+> entfallen; die Darstellungsform steht heute in `placements.rows[].formats.outlook`.
 
 > **Nachtrag 2026-11-20 (Issue #3156, ADR-0124 Nr. 5):** Die Fähigkeitsliste des Ausblicks
 > (zehn Kennungen) ist nicht mehr handgepflegt, sondern abgeleitet aus `STELLEN_ZWEI_FORMEN`
@@ -790,20 +800,23 @@ Editor) dafür wiederholen.
 > `src/output/renderers/compare_hourly_metric_ids.py`: gespeicherte Liste = Schnitt mit der
 > Grundauswahl; nie eingestellt = Grundauswahl, soweit stündlich wählbar; leere Grundauswahl =
 > Block entfällt). Unverändert gilt: weder Ausblick noch Stundenverlauf haben eine Kanal-Ebene.
-> (2) **Soll, noch nicht gebaut:** [ADR-0124](../adr/0124-was-steht-wo-eine-tabelle.md) (PO
-> 2026-11-17) löst die getrennt gespeicherten Auswahllisten ab. Im Reiter Wetter steht **eine**
-> Tabelle „Was steht wo“ (Zeile = Metrik der Grundauswahl; Spalten E-Mail, Telegram, SMS mit
-> Premium-SMS, Stundenverlauf nur Orte, 3-Tages-Ausblick) mit **einer** Reihenfolge. Stundenverlauf
-> und Ausblick folgen der E-Mail-Auswahl mit Abwahl je Metrik; Roh/Einfach je Stelle nur bei
-> Metriken mit zwei Formen. ADR-0124 löst ADR-0059 und ADR-0053 Punkt 1 insoweit ab. Bis zum Bau
-> beschreibt dieses Dokument den heutigen Stand.
+> (2) **Gebaut (#3122, Altpfad entfernt #3237, Altfelder entfernt #3277):**
+> [ADR-0124](../adr/0124-was-steht-wo-eine-tabelle.md) (PO 2026-11-17) hat die getrennt
+> gespeicherten Auswahllisten abgelöst. Im Reiter Wetter steht **eine** Tabelle „Was steht wo“
+> (Zeile = Metrik der Grundauswahl; Spalten E-Mail, Telegram, SMS, Stundenverlauf nur Orte,
+> 3-Tages-Ausblick) mit **einer** Reihenfolge, gespeichert in `display_config.placements`.
+> Premium-SMS bekommt endgültig den SMS-Inhalt (ADR-0131 Nr. 5). Stundenverlauf und Ausblick
+> folgen der E-Mail-Auswahl mit Abwahl je Metrik; Roh/Einfach je Stelle nur bei Metriken mit
+> zwei Formen. ADR-0124 löst ADR-0059 und ADR-0053 Punkt 1 insoweit ab; die Beschreibungen der
+> Auswahllisten in diesem Abschnitt sind damit historisch.
 
 Bauform: additiv. `CompareRenderOptions.enabled_metrics` behält seine
 Bedeutung (reine globale Auflösung); `enabled_metrics_by_channel` tritt
 daneben. Kein Go-Schema-Change — `DisplayConfig`
 (`internal/model/compare_preset.go:48`) bleibt untypisiertes Blob,
-`config_merge.go` ersetzt `channel_active_metrics` als GANZEN Top-Level-Key
-(RMW-Pflicht beim Speichern, wie beim Trip).
+`config_merge.go` ersetzte das frühere Feld `channel_active_metrics` als GANZEN Top-Level-Key
+(RMW-Pflicht beim Speichern, wie beim Trip). Stand 2026-08; `channel_active_metrics` ist
+seit #3277 entfallen.
 
 **ADR-0053** löst die Abschaffungs-Entscheidungen aus #1287/#1291
 (2026-07-18, „Attrappen") und #1351 Teil 2 (2026-07-24) ab; schreibt
@@ -861,8 +874,9 @@ Abwägung bleibt zur Nachvollziehbarkeit stehen.
       Satz ohne die Präzisierung liest, schneidet Scheibe 7 zu breit zu.
       Ursprüngliche Abwägung: Heute führt der
       Compare-Editor eine globale Metrik-Liste (`wiz.activeMetricKeys`), der
-      Trip-Editor Layouts je Kanal (`channel_layouts`) — der Umbau stellt die
-      Trip/Compare-Teilungsvorgabe auch hier her.
+      Trip-Editor Layouts je Kanal (`channel_layouts`, früheres Feld) — der Umbau stellt die
+      Trip/Compare-Teilungsvorgabe auch hier her. (`channel_layouts` ist seit #3277
+      entfallen; heute gilt die Tabelle `placements`, ADR-0124.)
 
 - [x] PO-Entscheidung (b) **Form-Dimension als eigene Achse: JA** (Empfehlung
       bestätigt). Form (Aggregation, `format_mode`, Symbol-Grammatik) wird

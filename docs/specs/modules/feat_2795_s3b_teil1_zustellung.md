@@ -2,8 +2,8 @@
 entity_id: feat_2795_s3b_teil1_zustellung
 type: module
 created: 2026-11-12
-updated: 2026-11-13
-status: draft
+updated: 2026-12-05
+status: implemented
 version: "1.0"
 tags: [hub, reiter, zustellung, briefing-zeiten, kanal-tabelle, alarme, stille-stunden, i18n, epic-2791]
 workflow: feature-2795-s3b-teil1-zustellung

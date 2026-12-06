@@ -20,7 +20,8 @@ GR20 Golden · Official warning · MeteoAlarm
 ===== ✂ =====
 
 <b>GR20 Golden · entire route · Warning level ORANGE (2/3)</b>
-🟠 Moderate thunderstorm warning · Thu 29 Oct · 11:00–20:00
+🟠 <b>Moderate thunderstorm warning</b>
+    Thu 29 Oct · 11:00–20:00
 MeteoAlarm
 
 ===== ✂ =====

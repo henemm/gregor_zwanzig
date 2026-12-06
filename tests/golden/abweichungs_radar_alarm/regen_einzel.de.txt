@@ -16,6 +16,11 @@ Cooldown: Du erhältst diese Warnung höchstens einmal in 2 Stunden. Bei Meldung
 Regen-/Gewitter-Alarm · Radar (DWD)
 ----- telegram -----
 <b>GR20 Golden · km 0-12 · Regen in 25 Min</b>
-06:25 · Regen mindestens bis morgen 00:40 · Radar reicht bis 08:55 · Ortsangabe ab 07:30 unscharf · Nass km 2-4, km 9-11 · Ausdehnung unvollständig gemessen · Gewitter ungeprüft · Starker Regen · Radar (DWD)
+
+🌧️ <b>Regen</b> in 25 Min
+    km 0-12 · 06:25 · Regen mindestens bis morgen 00:40
+<blockquote expandable>Radar reicht bis 08:55 · Ortsangabe ab 07:30 unscharf · Nass km 2-4, km 9-11 · Ausdehnung unvollständig gemessen · Gewitter ungeprüft
+Intensität: Starker Regen
+Quelle: Radar (DWD)</blockquote>
 ----- sms -----
 S5 km 0-12: R#2.5@6:25 >@Fr0:40? km2-4,9-11>

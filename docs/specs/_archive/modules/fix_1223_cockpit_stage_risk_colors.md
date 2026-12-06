@@ -4,6 +4,7 @@ type: module
 created: 2026-07-11
 updated: 2026-07-11
 status: implemented
+superseded_by: [feat_3260_s3b1_etappen_pille_vier_stufen (PO-Mapping drei Wörter)]
 version: "1.0"
 tags: [frontend, weather, cockpit, bugfix]
 ---
