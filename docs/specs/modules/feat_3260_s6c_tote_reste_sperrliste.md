@@ -3,7 +3,7 @@ entity_id: feat_3260_s6c_tote_reste_sperrliste
 type: refactor
 created: 2026-12-06
 updated: 2026-12-06
-status: draft
+status: implemented
 version: "1.0"
 workflow: chore-3819-tote-reste-sperrliste
 tags: [issue-3819, issue-3260, issue-3256, schritt-6, tote-reste, ein-katalog, sperrliste, ratsche]
