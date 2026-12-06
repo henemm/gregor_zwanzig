@@ -953,7 +953,7 @@ Liste; am Ende von Schritt 6 ist sie leer. Grenzfälle werden durch Umbau oder U
 nie durch Nachsicht in der Erkennung.
 
 Stand 2026-11-28 (Scheibe D1, #3260): die Validatoren importieren `AMPEL_METRIC_IDS` und
-`OUTLOOK_FRIENDLY_CAPABLE` nicht mehr; `hoechststand` in `ein_katalog_ausnahmen.json` ist 406.
+`OUTLOOK_FRIENDLY_CAPABLE` nicht mehr; `hoechststand` in `ein_katalog_ausnahmen.json` ist 406. Stand 2026-12-06 (#3819, Schritt 6c): `hoechststand` und die Konstante `HOECHSTSTAND` stehen auf 374 (vorher 380; gesenkt, nie erhöht).
 Zweiter Zähler, derselbe Grundsatz: die benannten Renderer-Ausnahmen der Form-Prüfung
 (`RENDERER_AUSNAHMEN` in `.claude/hooks/_soll_aus_konfiguration.py`) zählt
 `tests/tdd/test_validator_genau_eine_form.py` über `HOECHSTSTAND_AUSNAHMEN` (seit #3515: 0, nur sinkend).
