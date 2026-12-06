@@ -756,10 +756,10 @@ Scheibe 3 (#1170). Scheduler: `POST /api/scheduler/compare-alert-checks`, Go-Cro
      nur wirkungslos. `Corridor.range`/`.mark` (Anzeige-Markierung) sind davon unberührt —
      sie waren nie ein Alarm-Auslöser.
      Spec: `docs/specs/modules/rework_1460_t1_relevanzfilter.md`.
-   - Match-Logik `corridorInside(value, min, max)` wortgleich an zwei Stellen: TS
-     `frontend/src/lib/components/shared/corridor-editor/corridorMatch.ts` und Python
-     `src/services/corridor_match.py::corridor_inside()` (Consumer:
-     `src/output/renderers/email/compare_html.py`, Slice 7) — darf nur einmal implementiert sein.
+   - Match-Logik `corridorInside(value, min, max)` an genau einer Stelle: TS
+     `frontend/src/lib/components/shared/corridor-editor/corridorMatch.ts`. Die frühere Python-Fassung
+     `src/services/corridor_match.py::corridor_inside()` ist seit #3819 (2026-12-06) ohne Aufrufer
+     entfernt; die Match-Logik steht damit nur noch in TypeScript.
      Diese Anzeige-Markierung ist von der oben beschriebenen Alarm-Abschaltung unberührt.
 
 8. **Alarm-Eingangsprotokoll (Issue #1948 Scheibe S1)**
