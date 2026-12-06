@@ -120,7 +120,6 @@ class MetricSpec:
     enabled: bool = True
     morning_enabled: bool = True
     evening_enabled: bool = True
-    threshold: Optional[float] = None
     use_friendly_format: bool = False
     friendly_label: str = ""
     # Issue #435: explicit format_mode (raw/scale/simplified/symbol).

@@ -231,14 +231,13 @@ def test_risk_engine_without_exposed_sections_unchanged():
 
 # --- 5. Formatter Labels ---
 
-def test_trip_report_wind_exposition_labels():
-    """TripReportFormatter must have WIND_EXPOSITION labels."""
-    from app.models import RiskLevel, RiskType
+def test_trip_report_ohne_eigene_risiko_labels():
+    """#3819: der Trip-Renderer fuehrt keine eigene Risiko-Beschriftung mehr
+    (``_RISK_LABELS``/``_determine_risk`` ohne Aufrufer entfernt); die
+    Windexposition wird allein im SMS-Pfad beschriftet (Test darunter)."""
     from output.renderers.trip_report import TripReportFormatter
 
-    labels = TripReportFormatter._RISK_LABELS
-    assert (RiskType.WIND_EXPOSITION, RiskLevel.HIGH) in labels
-    assert (RiskType.WIND_EXPOSITION, RiskLevel.MODERATE) in labels
+    assert not hasattr(TripReportFormatter, "_RISK_LABELS")
 
 
 def test_sms_trip_wind_exposition_labels():

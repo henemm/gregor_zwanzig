@@ -6,7 +6,7 @@
 
 ## Kontext
 
-Die Bestandsaufnahme vom 2026-11-21 (`docs/context/3260/`) fand rund 590 Stellen, die außerhalb von `src/app/metric_catalog.py` und `src/output/metric_format.py` Metrik-Wissen halten oder Metrik-Werte verarbeiten: fünf Listen „alarmfähig", fünf Mengen „wird gefärbt", vier Handkopien „gesperrte Stellen", zwei Wind-Wortskalen mit verschiedenen Grenzen, ein zweiter Orte-Katalog, feste Trend-Schwellen ohne Abo-Ampel, Wortskalen und Schwellenstufen im Frontend, Handkopien in Go, und Mail-Validatoren, die ihr Soll aus Produktlisten importieren. Jede dieser Kopien wurde einzeln korrekt gebaut und driftete später, weil eine Änderung nicht alle Kopien erreichte (#3255: der Katalog bildete nur ab, OB eine Stelle zwei Formen hat; der Validator spiegelte das Produkt und konnte den Fehler nicht sehen).
+Die Bestandsaufnahme vom 2026-11-21 (`docs/context/3260/`) fand rund 590 Stellen, die außerhalb von `src/app/metric_catalog.py` und `src/output/metric_format.py` Metrik-Wissen halten oder Metrik-Werte verarbeiten: fünf Listen „alarmfähig", fünf Mengen „wird gefärbt", vier Handkopien „gesperrte Stellen" (seit #3819 abgebaut: aus dem Katalog abgeleitet bzw. Alias auf `FENSTER_METRIC_IDS`, die Begründungstexte ohne Leser entfernt), zwei Wind-Wortskalen mit verschiedenen Grenzen, ein zweiter Orte-Katalog, feste Trend-Schwellen ohne Abo-Ampel, Wortskalen und Schwellenstufen im Frontend, Handkopien in Go, und Mail-Validatoren, die ihr Soll aus Produktlisten importieren. Jede dieser Kopien wurde einzeln korrekt gebaut und driftete später, weil eine Änderung nicht alle Kopien erreichte (#3255: der Katalog bildete nur ab, OB eine Stelle zwei Formen hat; der Validator spiegelte das Produkt und konnte den Fehler nicht sehen).
 
 ## Entscheidung
 

@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from app.metric_catalog import FENSTER_METRIC_IDS
 from i18n import Lang, t, tn
 
 if TYPE_CHECKING:  # pragma: no cover - nur fuer Typannotation
@@ -75,11 +76,9 @@ _PRIMARY_SLOTS = 5
 # #1484/#1660 A/#1728 S1: reine Sichtbarkeits-Gates ohne eigenen Stundenwert
 # (Nachtfenster-Skalare + Tagesrichtungen). Sie tragen ihren Wert ueber
 # SMS-Token bzw. Abend-Untergrenzen und duerfen nie in einem Bucket landen.
-VISIBILITY_GATE_IDS: frozenset[str] = frozenset({
-    "temperature_night", "wind_chill_night",
-    "temperature_day_low", "temperature_day_high",
-    "wind_chill_day_low", "wind_chill_day_high",
-})
+# #3819 (ADR-0127): Alias auf die Katalog-Quelle ``FENSTER_METRIC_IDS``
+# (kanaluebergreifend "keine Tabellenspalte", auch Telegram), keine Handliste.
+VISIBILITY_GATE_IDS: frozenset[str] = FENSTER_METRIC_IDS
 
 
 @dataclass(frozen=True)

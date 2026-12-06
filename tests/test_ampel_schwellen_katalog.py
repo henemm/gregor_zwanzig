@@ -210,7 +210,7 @@ class TestAC5VisibilityPlaintextLineTint:
             ts=datetime(2026, 7, 11, 8, 0, tzinfo=timezone.utc),
             visibility_m=800,
         )
-        pill = _pill_for_metric("visibility", {}, [dp], tz=TZ, ampel=resolve_ampel(None))
+        pill = _pill_for_metric("visibility", [dp], tz=TZ, ampel=resolve_ampel(None))
         assert pill is not None, "Erwartete (text, tone)-Pille fuer visibility"
         text, tone = pill
         assert tone != "ampel_green", (

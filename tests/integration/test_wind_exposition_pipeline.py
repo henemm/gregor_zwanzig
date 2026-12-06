@@ -2,7 +2,8 @@
 F7b: Pipeline-Integration Wind-Exposition — Integration Tests
 
 Tests that exposed_sections flow through the pipeline:
-Scheduler → Formatter → RiskEngine
+Scheduler → RiskEngine → SMS-Formatter (#3819: der Trip-Renderer fuehrt keine eigene
+Risiko-Beschriftung mehr)
 
 SPEC: docs/specs/modules/wind_exposition_pipeline.md v1.0
 """
@@ -201,31 +202,41 @@ class TestCumulativeDistance:
 
 
 # ===========================================================================
-# Test 2-6: format_email exposed_sections → RiskEngine
+# Test 2-6: exposed_sections → RiskEngine → lebender SMS-Pfad
+# #3819 (Epic #3260 S6c): ``TripReportFormatter._determine_risk`` hatte keinen
+# Aufrufer (toter Rest) und ist entfernt. Dieselben Faelle laufen jetzt auf
+# dem lebenden Pfad: ``RiskEngine.assess_segment`` (Stufe) und
+# ``SMSTripFormatter.format_sms`` (Label). Frueher "Exposed Ridge/Wind" =
+# MODERATE -> SMS ``GratWind``; "Exposed Ridge/Storm" = HIGH -> ``GratSturm``.
 # ===========================================================================
 
+_GRAT = [ExposedSection(start_km=0.0, end_km=2.0, max_elevation_m=2400.0, exposition_type="GRAT")]
+
+
+def _exposition_stufen(seg, exposed) -> list[str]:
+    from app.models import RiskType
+    from services.risk_engine import RiskEngine
+
+    return [r.level.value for r in RiskEngine().assess_segment(seg, exposed_sections=exposed).risks
+            if r.type == RiskType.WIND_EXPOSITION]
+
+
+def _sms(seg, exposed) -> str:
+    from output.renderers.sms_trip import SMSTripFormatter
+
+    return SMSTripFormatter().format_sms(segments=[seg], exposed_sections=exposed,
+                                         ampel=AMPEL_ALLGEMEIN)
+
+
 class TestTripReportExposedSections:
-    """format_email() passes exposed_sections to RiskEngine."""
+    """exposed_sections erreichen die RiskEngine; die Trip-Mail bleibt frei
+    von Risiko-Labels (der Trip-Renderer fuehrt keine eigenen mehr)."""
 
     def test_exposed_sections_passed_to_engine(self):
-        """Segment at 2400m + wind 35 km/h → _determine_risk returns WIND_EXPOSITION."""
-        from output.renderers.trip_report import TripReportFormatter
-
+        """Segment at 2400m + wind 35 km/h → WIND_EXPOSITION (SMS GratWind)."""
         seg = _make_segment(1, 0.0, 2.0, 2400.0, 2400.0, wind_max=35.0, gust_max=40.0)
-        exposed = [ExposedSection(start_km=0.0, end_km=2.0, max_elevation_m=2400.0, exposition_type="GRAT")]
-
-        formatter = TripReportFormatter()
-        # format_email stores exposed_sections for _determine_risk
-        report = formatter.format_email(
-            segments=[seg],
-            trip_name="Test",
-            report_type="morning",
-            exposed_sections=exposed,
-        )
-
-        # After format_email, _determine_risk should use stored exposed_sections
-        level, label = formatter._determine_risk(seg)
-        assert "Exposed Ridge" in label
+        assert _exposition_stufen(seg, _GRAT) == ["moderate"]
+        assert "GratWind" in _sms(seg, _GRAT)
 
     def test_no_exposition_below_threshold(self):
         """All segments under 2000m → no WIND_EXPOSITION risk."""
@@ -243,60 +254,39 @@ class TestTripReportExposedSections:
 
         # Should NOT contain exposed ridge label
         assert "Exposed Ridge" not in report.email_html
+        assert _exposition_stufen(seg, []) == []
 
     def test_low_wind_no_exposition_risk(self):
         """Segment at 2400m + wind 25 km/h → no WIND_EXPOSITION risk (under 30 threshold)."""
         from output.renderers.trip_report import TripReportFormatter
 
         seg = _make_segment(1, 0.0, 2.0, 2400.0, 2400.0, wind_max=25.0, gust_max=28.0)
-        exposed = [ExposedSection(start_km=0.0, end_km=2.0, max_elevation_m=2400.0, exposition_type="GRAT")]
 
         formatter = TripReportFormatter()
         report = formatter.format_email(
             segments=[seg],
             trip_name="Test",
             report_type="morning",
-            exposed_sections=exposed,
+            exposed_sections=_GRAT,
         )
 
         # Wind under 30 km/h — should NOT trigger WIND_EXPOSITION
         assert "Exposed Ridge" not in report.email_html
+        assert _exposition_stufen(seg, _GRAT) == []
+        sms = _sms(seg, _GRAT)
+        assert "GratWind" not in sms and "GratSturm" not in sms, sms
 
     def test_exposition_moderate_risk(self):
-        """Wind 35 km/h + exposed → MODERATE WIND_EXPOSITION via _determine_risk."""
-        from output.renderers.trip_report import TripReportFormatter
-
+        """Wind 35 km/h + exposed → MODERATE WIND_EXPOSITION (SMS GratWind)."""
         seg = _make_segment(1, 0.0, 2.0, 2400.0, 2400.0, wind_max=35.0, gust_max=38.0)
-        exposed = [ExposedSection(start_km=0.0, end_km=2.0, max_elevation_m=2400.0, exposition_type="GRAT")]
-
-        formatter = TripReportFormatter()
-        formatter.format_email(
-            segments=[seg],
-            trip_name="Test",
-            report_type="morning",
-            exposed_sections=exposed,
-        )
-
-        level, label = formatter._determine_risk(seg)
-        assert "Exposed Ridge/Wind" in label
+        assert _exposition_stufen(seg, _GRAT) == ["moderate"]
+        assert "GratWind" in _sms(seg, _GRAT)
 
     def test_exposition_high_risk(self):
-        """Wind 55 km/h + exposed → HIGH WIND_EXPOSITION via _determine_risk."""
-        from output.renderers.trip_report import TripReportFormatter
-
+        """Wind 55 km/h + exposed → HIGH WIND_EXPOSITION (SMS GratSturm)."""
         seg = _make_segment(1, 0.0, 2.0, 2400.0, 2400.0, wind_max=55.0, gust_max=65.0)
-        exposed = [ExposedSection(start_km=0.0, end_km=2.0, max_elevation_m=2400.0, exposition_type="GRAT")]
-
-        formatter = TripReportFormatter()
-        formatter.format_email(
-            segments=[seg],
-            trip_name="Test",
-            report_type="morning",
-            exposed_sections=exposed,
-        )
-
-        level, label = formatter._determine_risk(seg)
-        assert "Exposed Ridge/Storm" in label
+        assert _exposition_stufen(seg, _GRAT) == ["high"]
+        assert "GratSturm" in _sms(seg, _GRAT)
 
 
 # ===========================================================================
@@ -384,17 +374,11 @@ class TestTripLevelElevationConfig:
         )
         assert len(exposed) > 0, "1600m segment should be exposed with min_elevation_m=1500"
 
-        # Now verify risk engine picks it up
-        from output.renderers.trip_report import TripReportFormatter
-        formatter = TripReportFormatter()
-        formatter.format_email(
-            segments=[seg_data],
-            trip_name="Test",
-            report_type="morning",
-            exposed_sections=exposed,
-        )
-        level, label = formatter._determine_risk(seg_data)
-        assert "Exposed Ridge" in label
+        # Now verify risk engine picks it up (#3819: lebender SMS-Pfad statt
+        # des entfernten ``TripReportFormatter._determine_risk``).
+        assert _exposition_stufen(seg_data, exposed), exposed
+        sms = _sms(seg_data, exposed)
+        assert "GratWind" in sms or "GratSturm" in sms, sms
 
     def test_default_min_elevation_1500(self):
         """Global default is now 1500m (not 2000m). Segment at 1600m → detected."""

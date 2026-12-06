@@ -104,7 +104,7 @@ def test_ac1_unconfigured_trip_sms_thunder_token_default_threshold_unchanged():
 def test_ac5_prosa_pille_meldet_gewitter_ab_leicht_am_standard_trip():
     from output.renderers.email.helpers import _pill_for_metric
 
-    result = _pill_for_metric("thunder", {}, _dps_only_low(), tz=TZ, ampel=resolve_ampel(None))
+    result = _pill_for_metric("thunder", _dps_only_low(), tz=TZ, ampel=resolve_ampel(None))
     assert result is not None, "Erwartet ein (text, tone)-Tupel, erhalten None"
     text, _tone = result
     # #1493 trug das Stufenwort nach, #2176 nimmt die Ereignisbehauptung
@@ -127,7 +127,7 @@ def test_ac6_konfigurierte_schwelle_haelt_prosa_pille_bei_leicht_nicht_mehr_stil
     from output.renderers.email.helpers import _pill_for_metric
 
     result = _pill_for_metric(
-        "thunder", {"thunder": 2.0}, _dps_only_low(), tz=TZ, ampel=resolve_ampel(None),
+        "thunder", _dps_only_low(), tz=TZ, ampel=resolve_ampel(None),
     )
     assert result is not None
     text, _tone = result
@@ -163,7 +163,7 @@ def test_ac6_konfigurierte_schwelle_ueber_med_haelt_prosa_pille_bei_med_nicht_st
     from output.renderers.email.helpers import _pill_for_metric
 
     result = _pill_for_metric(
-        "thunder", {"thunder": 3.0}, _dps_reaching_med(), tz=TZ, ampel=resolve_ampel(None),
+        "thunder", _dps_reaching_med(), tz=TZ, ampel=resolve_ampel(None),
     )
     assert result is not None
     text, _tone = result

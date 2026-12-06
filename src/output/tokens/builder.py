@@ -183,9 +183,10 @@ FORMAT_BEDEUTUNG_DE: dict[str, str] = katalog_bedeutung(
 _POSITION_SORTABLE_CATEGORIES = {"forecast", "wintersport"}
 
 # Issue #2792 S1c-4b (E1, Spec §5 Punkt 9): die frueheren festen
-# Hervorhebungsschwellen (``DEFAULTS``) und ``MetricSpec.threshold`` wirken
-# nicht mehr. Hervorgehoben wird die erste Stunde, in der die Metrik nach der
-# Abo-Ampel gelb oder schlechter ist (beidseitig); Gewitter ab „leicht".
+# Hervorhebungsschwellen (``DEFAULTS``) wirken nicht mehr;
+# ``MetricSpec.threshold`` ist seit #3819 entfernt. Hervorgehoben wird die
+# erste Stunde, in der die Metrik nach der Abo-Ampel gelb oder schlechter ist
+# (beidseitig); Gewitter ab „leicht".
 def ampel_metrik_je_kuerzel(symbol: str) -> Optional[str]:
     """Kuerzel -> Metrik der Profil-Ampel (Issue #2799 S7a1): Umkehrung der
     Katalog-Zuordnung ``SMS_SYMBOL_BY_METRIC``, nur wenn
@@ -255,7 +256,7 @@ def _mk_metric(symbol: str, samples: tuple, spec: Optional[MetricSpec],
         value = f"\x00{spec.friendly_label}"
     else:
         # Issue #2792 S1c-4b: Hervorhebung nach der Abo-Ampel (gelb oder
-        # schlechter, beidseitig) statt `DEFAULTS`/`spec.threshold` (E1);
+        # schlechter, beidseitig) statt `DEFAULTS` (E1, Spec-Schwelle seit #3819 weg);
         # Gewitter ab „leicht"; Groessen ohne Ampel-Leser zeigen ihre Spitze.
         metrik = ampel_metrik_je_kuerzel(symbol)
         ampel_stufe_fn = (
@@ -317,7 +318,7 @@ def _mk_inverse_min_metric(symbol: str, samples: tuple, spec: Optional[MetricSpe
     Issue #2792 S1c-4b: fuer Kuerzel mit Ampel-Leser (VS, TF) zeigt der Token
     den Tiefstwert nur, wenn er nach der Abo-Ampel gelb oder schlechter ist
     (dasselbe Praedikat wie die Mail-Erwaehnung); sonst Nullform ``-``.
-    ``spec.threshold`` wirkt dort nicht mehr (E1)."""
+    Eine Schwelle je Spec gibt es seit #3819 nicht mehr."""
     if not _visible(spec, rt):
         return None
     if spec and _spec_uses_friendly_token(spec) and spec.friendly_label:
@@ -340,8 +341,8 @@ def _mk_inverse_min_metric(symbol: str, samples: tuple, spec: Optional[MetricSpe
                 if not gelb_oder_schlechter(ampel, metrik, tiefst):
                     value = "-"
         else:
-            thr = spec.threshold if (spec and spec.threshold is not None) else None
-            value = render_inverse_min_value(symbol, samples, thr,
+            # #3819: ``MetricSpec.threshold`` entfallen (kein Aufrufer setzte sie).
+            value = render_inverse_min_value(symbol, samples, None,
                                               unit_factor=unit_factor, decimals=decimals)
         value = _gap_or(value, has_gap)
     return Token(
@@ -453,16 +454,8 @@ def _wintersport(day: DailyForecast, by_sym: dict[str, MetricSpec],
             continue
         if val is None:
             continue
-        spec = by_sym.get(sym)
-        if spec and spec.threshold is not None:
-            # Issue #873: Schneefallgrenze ist INVERS -- hoch = irrelevant.
-            # Issue #1435 E3b: Kuerzel 'SFL' -> 'SL', Logik unveraendert.
-            if sym == "SL":
-                if val > spec.threshold:
-                    continue
-            else:
-                if val < spec.threshold:
-                    continue
+        # #3819: der Schwellen-Filter aus #873 (``MetricSpec.threshold``) ist
+        # entfallen -- kein Aufrufer setzte die Schwelle fuer SD/NS24+/SL.
         wert = "-" if sym == "SD" and _sd_null_form(val, ampel=ampel) else render_int(val)
         out.append(Token(sym, wert, "wintersport", PRIORITY[sym]))
     return out

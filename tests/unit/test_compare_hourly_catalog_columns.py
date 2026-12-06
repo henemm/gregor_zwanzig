@@ -278,17 +278,15 @@ def test_the_exemption_set_is_named_in_production_code():
 
 
 def test_the_catalog_answer_tells_the_editor_why_a_metric_is_exempt():
-    """AC-11 (Datenweg zur Bedienflaeche): Given eine Groesse ist vom
-    Stundenverlauf ausgenommen / When die Bedienflaeche ihre Katalogantwort
-    holt / Then steht die Ausnahme dort maschinenlesbar drin, samt Begruendung
-    — sonst muesste das Frontend die Ausnahme selbst wissen, und wir haetten
-    den fuenften Vokabular-Ort (AC-10), gegen den diese Scheibe antritt.
-
-    Der Feldname ist bewusst nicht vorgeschrieben; geprueft wird der Vertrag
-    (Muster: ``test_ac6_transition_union_carries_a_review_date``). Die
-    Begruendung muss den Grund nennen und auf Bewoelkung und UV-Index
-    verweisen (Spec AC-11).
+    """AC-11 (Datenweg), Stand #3819: Given eine Groesse ist vom Stundenverlauf
+    ausgenommen / When die Bedienflaeche ihre Katalogantwort holt und eine
+    Auswahl mit genau dieser Groesse speichert / Then traegt die Antwort keine
+    eigenen Ausnahme-Felder mehr (``hourlySelectable``/
+    ``hourlyNotSelectableReason`` hatten seit #3298 keinen Leser und sind
+    entfallen), und der Aufloeser verwirft die Groesse -- das Wissen steht
+    allein im Katalog (``stellen_sperre(., "hourly", .)``), nicht im Browser.
     """
+    from app.metric_catalog import stellen_sperre
     from output.renderers.compare_metric_catalog import get_compare_metric_catalog
 
     ausgenommen = hourly_excluded_metric_ids()
@@ -300,32 +298,11 @@ def test_the_catalog_answer_tells_the_editor_why_a_metric_is_exempt():
     )
 
     for eintrag in eintraege:
-        marker = next(
-            (eintrag[f] for f in ("hourlySelectable", "hourly_selectable")
-             if f in eintrag), None,
-        )
-        assert marker is False, (
-            f"Katalogzeile {eintrag.get('key')!r} ({eintrag['metric_id']}) nennt "
-            "keine maschinenlesbare Stundenverlauf-Ausnahme (erwartet z. B. "
-            f"hourlySelectable=False): {sorted(eintrag)}"
-        )
-        grund = next(
-            (eintrag[f] for f in ("hourlyNotSelectableReason",
-                                  "hourly_not_selectable_reason", "hourlyHint")
-             if f in eintrag), "",
-        )
-        assert grund and grund.strip(), (
-            f"Katalogzeile {eintrag.get('key')!r} nennt keinen Grund fuer die "
-            "Ausnahme — AC-11 verlangt einen sichtbaren Hinweis statt "
-            "kommentarlosen Fehlens."
-        )
-        klein = grund.lower()
-        assert "bewölk" in klein or "bewoelk" in klein, (
-            f"Der Hinweis verweist nicht auf die Bewoelkung: {grund!r}"
-        )
-        assert "uv" in klein, (
-            f"Der Hinweis verweist nicht auf den UV-Index: {grund!r}"
-        )
+        felder = {"hourlySelectable", "hourlyNotSelectableReason"} & set(eintrag)
+        assert not felder, (eintrag["metric_id"], sorted(felder))
+        mid = eintrag["metric_id"]
+        assert stellen_sperre(mid, "hourly", "compare") == "kein_stundenwert", mid
+        assert get_metric(mid).dp_field not in resolve_hourly_metrics([mid, "temperature"]), mid
 
 
 @pytest.mark.parametrize(

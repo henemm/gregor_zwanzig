@@ -25,8 +25,6 @@ export interface CompareSelectionEntry {
 	kuerzel_metric_id?: string;
 	// Issue #1406 Scheibe B: Stundenverlauf-Angaben, unveraendert aus der
 	// Katalogantwort durchgereicht (s. types.ts CompareMetricCatalogEntry).
-	hourlySelectable?: boolean;
-	hourlyNotSelectableReason?: string;
 	hourlyDefault?: boolean;
 	hourlyMergeOnly?: boolean;
 	hourly_legacy_keys?: string[];
@@ -71,10 +69,6 @@ export function toCompareSelectionEntries(
 			: {}),
 		// #1406 B: nur ergaenzen, wenn der Endpoint sie liefert — sonst braechen
 		// die strikten deepEqual-Vergleiche aus #1350 (AC-2).
-		...(m.hourlySelectable !== undefined ? { hourlySelectable: m.hourlySelectable } : {}),
-		...(m.hourlyNotSelectableReason !== undefined
-			? { hourlyNotSelectableReason: m.hourlyNotSelectableReason }
-			: {}),
 		...(m.hourlyDefault !== undefined ? { hourlyDefault: m.hourlyDefault } : {}),
 		...(m.hourlyMergeOnly !== undefined ? { hourlyMergeOnly: m.hourlyMergeOnly } : {}),
 		...(m.hourly_legacy_keys !== undefined

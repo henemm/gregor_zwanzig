@@ -59,11 +59,11 @@ def _baseline_config() -> list[MetricSpec]:
         # von der Registeraenderung unberuehrt.
         MetricSpec(symbol="K", enabled=True),
         MetricSpec(symbol="D", enabled=True),
-        MetricSpec(symbol="R", enabled=True, threshold=0.2),
-        MetricSpec(symbol="PR", enabled=True, threshold=20.0),
-        MetricSpec(symbol="W", enabled=True, threshold=10.0),
-        MetricSpec(symbol="G", enabled=True, threshold=20.0),
-        MetricSpec(symbol="TH:", enabled=True, threshold=1.0),
+        MetricSpec(symbol="R", enabled=True),
+        MetricSpec(symbol="PR", enabled=True),
+        MetricSpec(symbol="W", enabled=True),
+        MetricSpec(symbol="G", enabled=True),
+        MetricSpec(symbol="TH:", enabled=True),
         MetricSpec(symbol="SD", enabled=True),
         MetricSpec(symbol="NS24+", enabled=True),
         MetricSpec(symbol="SL", enabled=True),
@@ -121,7 +121,7 @@ def test_ac12_ohne_liste_faellt_standardfolge_von_hinten():
         pressure_avg_hpa=1013.4,
     )
     full_config = baseline_config + [
-        MetricSpec(symbol="HU", enabled=True, threshold=85.0),
+        MetricSpec(symbol="HU", enabled=True),
         MetricSpec(symbol="DP", enabled=True),
         MetricSpec(symbol="CP", enabled=True),
         MetricSpec(symbol="UV", enabled=True),
@@ -129,7 +129,7 @@ def test_ac12_ohne_liste_faellt_standardfolge_von_hinten():
         MetricSpec(symbol="CL", enabled=True),
         MetricSpec(symbol="CM", enabled=True),
         MetricSpec(symbol="CH", enabled=True),
-        MetricSpec(symbol="VS", enabled=True, threshold=1.0),
+        MetricSpec(symbol="VS", enabled=True),
         MetricSpec(symbol="NL", enabled=True),
         # Issue #1824 (B): Symbole tragen den Grammatik-Doppelpunkt.
         MetricSpec(symbol="WD:", enabled=True),
@@ -190,8 +190,8 @@ def test_ac14_sms_and_telegram_kurzform_share_the_same_rendered_text():
         wind_direction_sector="NW",
     )
     config = [
-        MetricSpec(symbol="HU", enabled=True, threshold=85.0),
-        MetricSpec(symbol="VS", enabled=True, threshold=1.0),
+        MetricSpec(symbol="HU", enabled=True),
+        MetricSpec(symbol="VS", enabled=True),
         # Issue #1824 (B): Symbol traegt den Grammatik-Doppelpunkt.
         MetricSpec(symbol="WD:", enabled=True),
     ]

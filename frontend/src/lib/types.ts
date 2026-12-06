@@ -606,13 +606,12 @@ export interface CompareMetricCatalogEntry {
 	// Issue #1406 Scheibe B: alles, was die Stundenverlauf-Grundauswahl über
 	// eine Größe wissen muss — aus `compare_hourly_metric_ids.py` abgeleitet,
 	// damit im Browser keine zweite Zuordnungstabelle entsteht (AC-10).
-	// `hourlySelectable=false` + Begründung = sichtbar, aber nicht anwählbar
-	// (AC-11, „Sonnenstunden"). `hourlyDefault` = Teil der Vorgabemenge eines
-	// nie eingestellten Vergleichs. `hourlyMergeOnly` = erzeugt nie eine
-	// eigene Spalte (Windrichtung). `hourly_legacy_keys` = die historischen
-	// Kurzschlüssel, unter denen Altbestand gespeichert sein kann (AC-4).
-	hourlySelectable?: boolean;
-	hourlyNotSelectableReason?: string;
+	// `hourlyDefault` = Teil der Vorgabemenge eines nie eingestellten
+	// Vergleichs. `hourlyMergeOnly` = erzeugt nie eine eigene Spalte
+	// (Windrichtung). `hourly_legacy_keys` = die historischen Kurzschlüssel,
+	// unter denen Altbestand gespeichert sein kann (AC-4). #3819: die Felder
+	// `hourlySelectable`/`hourlyNotSelectableReason` hatten keinen Leser und
+	// sind entfallen.
 	hourlyDefault?: boolean;
 	hourlyMergeOnly?: boolean;
 	hourly_legacy_keys?: string[];

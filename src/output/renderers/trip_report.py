@@ -8,7 +8,7 @@ Generates HTML + plain-text via the channel renderer (β3 Adapter).
 
 DEPRECATION (β3, render-pipeline-consolidation): This class is now a thin
 Adapter that delegates RENDER to src.output.renderers.email.render_email().
-Domain logic (compact_summary, RiskEngine, subject building)
+Domain logic (compact_summary, subject building)
 stays here. β6 will remove this Adapter when all callers move to the
 renderer directly. SPEC: docs/specs/modules/output_channel_renderers.md §A8.
 """
@@ -33,8 +33,6 @@ from app.models import (
     ExposedSection,
     ForecastDataPoint,
     NormalizedTimeseries,
-    RiskLevel,
-    RiskType,
     SegmentWeatherData,
     StabilityResult,
     TripReport,
@@ -53,7 +51,6 @@ from services.alert_channel_threshold import resolve_threshold
 from services.report_config_resolver import (
     ReportRenderOptions, resolve_report_render_options, resolve_trip_view,
 )
-from services.risk_engine import RiskEngine
 from output.renderers.email import render_email_mit_ampel
 from output.renderers.email.helpers import (
     NO_HOURLY_COLUMN_METRIC_IDS,
@@ -168,23 +165,11 @@ class TripReportFormatter:
         # leben friendly/format/indicator keys, Kacheln, Nacht und Kompakt.
         active_metrics = channel_metric_configs(_email_rows, dc)
         # Force enabled=True on all active metrics so downstream guards don't skip them
-        # Issue #2422 S3 (AC-16): Layout-Eintraege tragen keine
-        # Erwaehnungsschwelle -- die globale (KL-4, wie in der SMS) wird
-        # uebernommen; ein am Layout-Eintrag gesetzter Wert gewinnt.
-        _globale_schwelle = {
-            mc.metric_id: mc.sms_threshold for mc in _dc_uncollapsed.metrics
-        }
-        active_metrics = [
-            dataclasses.replace(
-                mc, enabled=True,
-                sms_threshold=(mc.sms_threshold if mc.sms_threshold is not None
-                               else _globale_schwelle.get(mc.metric_id)),
-            )
-            for mc in active_metrics
-        ]
+        # #3819: die Erwaehnungsschwelle (``sms_threshold``) wird nicht mehr
+        # durchkopiert -- sie wirkt seit #2792 S1c-4b nirgends (Abo-Ampel).
+        active_metrics = [dataclasses.replace(mc, enabled=True) for mc in active_metrics]
         dc = dataclasses.replace(dc, metrics=active_metrics)
         self._tz = tz or ZoneInfo("UTC")
-        self._exposed_sections = exposed_sections
         self._friendly_keys = build_friendly_keys(dc)
         trip_id = trip_name.lower().replace(" ", "-")
         trip_id = "".join(c for c in trip_id if c.isalnum() or c == "-")
@@ -882,45 +867,6 @@ class TripReportFormatter:
             shortcode=shortcode or None,
         )
         return build_email_subject(line, lang=lang)
-
-    # ------------------------------------------------------------------
-    # Risk (per segment, used for overview)
-    # ------------------------------------------------------------------
-
-    # Risk labels for RiskEngine → formatter display
-    _RISK_LABELS: dict[tuple[RiskType, RiskLevel], str] = {
-        (RiskType.THUNDERSTORM, RiskLevel.HIGH): "⚠️ Thunder",
-        (RiskType.THUNDERSTORM, RiskLevel.MODERATE): "⚠️ Thunder Risk",
-        # Issue #1474 (AC-12): deutsches Wort statt generischem englischen
-        # Fallback ("Thunderstorm") -- die einzige LOW-Instanz im ganzen
-        # System (s. Spec Known Limitations).
-        # Issue #2176: LOW traegt keine Gewitter-Ereignisbehauptung mehr --
-        # dieselbe Umstellung wie `sms_trip._SMS_RISK_LABELS`.
-        (RiskType.THUNDERSTORM, RiskLevel.LOW): "⚠️ Luftmasse leicht",
-        (RiskType.WIND, RiskLevel.HIGH): "⚠️ Storm",
-        (RiskType.WIND, RiskLevel.MODERATE): "⚠️ High Wind",
-        (RiskType.RAIN, RiskLevel.HIGH): "⚠️ Heavy Rain",
-        (RiskType.RAIN, RiskLevel.MODERATE): "⚠️ Heavy Rain",
-        (RiskType.WIND_CHILL, RiskLevel.HIGH): "⚠️ Extreme Cold",
-        (RiskType.POOR_VISIBILITY, RiskLevel.HIGH): "⚠️ Low Visibility",
-        (RiskType.WIND_EXPOSITION, RiskLevel.HIGH): "⚠️ Exposed Ridge/Storm",
-        (RiskType.WIND_EXPOSITION, RiskLevel.MODERATE): "⚠️ Exposed Ridge/Wind",
-    }
-
-    def _determine_risk(self, segment: SegmentWeatherData) -> tuple[str, str]:
-        """Determine segment risk level via RiskEngine (F8 v2.0)."""
-        engine = RiskEngine()
-        assessment = engine.assess_segment(
-            segment,
-            exposed_sections=getattr(self, '_exposed_sections', None),
-        )
-        if not assessment.risks:
-            return ("none", "✓ OK")
-        top = assessment.risks[0]  # Sorted: HIGH first
-        label = self._RISK_LABELS.get(
-            (top.type, top.level), f"⚠️ {top.type.value.title()}"
-        )
-        return (top.level.value, label)
 
     # ------------------------------------------------------------------
     # Value formatting helpers

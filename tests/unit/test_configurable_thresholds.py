@@ -22,10 +22,10 @@ class TestMetricDefinitionFields:
         assert hasattr(md, "display_thresholds"), "display_thresholds field missing"
         assert isinstance(md.display_thresholds, dict)
 
-    def test_highlight_threshold_field_exists(self) -> None:
-        """MetricDefinition must have a highlight_threshold Optional[float] field."""
+    def test_highlight_threshold_field_entfernt(self) -> None:
+        """#3819: ``highlight_threshold`` hatte keinen Leser und ist entfernt."""
         md = get_metric("gust")
-        assert hasattr(md, "highlight_threshold"), "highlight_threshold field missing"
+        assert not hasattr(md, "highlight_threshold")
 
     def test_risk_thresholds_field_exists(self) -> None:
         """MetricDefinition must have a risk_thresholds dict field."""
@@ -52,20 +52,10 @@ class TestCatalogPopulation:
         md = get_metric("gust")
         assert md.display_thresholds == {"yellow": 30.0, "orange": 45.0, "red": 60.0}
 
-    def test_gust_highlight_threshold(self) -> None:
-        """Gust highlight at > 60 km/h."""
-        md = get_metric("gust")
-        assert md.highlight_threshold == 60.0
-
     def test_gust_risk_thresholds(self) -> None:
         """Gust risk: medium > 50, high > 70."""
         md = get_metric("gust")
         assert md.risk_thresholds == {"medium": 50.0, "high": 70.0}
-
-    def test_wind_highlight_threshold(self) -> None:
-        """Wind highlight at > 50 km/h."""
-        md = get_metric("wind")
-        assert md.highlight_threshold == 50.0
 
     def test_wind_risk_thresholds(self) -> None:
         """Wind risk: medium > 50, high > 70."""
@@ -87,19 +77,12 @@ class TestCatalogPopulation:
         md = get_metric("rain_probability")
         assert md.display_thresholds == {"yellow": 30.0, "orange": 60.0, "red": 80.0}
 
-    def test_rain_probability_highlight(self) -> None:
-        """Rain probability highlight at >= 80%."""
-        md = get_metric("rain_probability")
-        assert md.highlight_threshold == 80.0
-
     def test_cape_display_thresholds(self) -> None:
-        """CAPE: 4-stufige Ampel yellow/orange/red — Berg-Kalibrierung (Workflow
-        fix-briefing-grid-and-summary): Berg-Gewitter triggern orographisch bei
-        deutlich niedrigerem CAPE als die vormalige Flachland-Konvektionsskala
-        (yellow:1000/orange:2500/red:3500, Issue #814 AC-4), die deshalb im
-        Gebirgs-Kontext dauergrün zeigte."""
+        """CAPE traegt seit #3819 keine ``display_thresholds`` mehr: die
+        Berg-Kalibrierung 300/800/1500 hatte keinen Leser (CAPE faerbt seit
+        #2792 S1c-4b nicht, ``AMPEL_METRIC_IDS`` fuehrt CAPE nicht)."""
         md = get_metric("cape")
-        assert md.display_thresholds == {"yellow": 300.0, "orange": 800.0, "red": 1500.0}
+        assert md.display_thresholds == {}
 
     def test_cape_risk_thresholds(self) -> None:
         """CAPE hat KEINE risk_thresholds mehr (Issue #1592 Scheibe C2).
@@ -148,7 +131,6 @@ class TestCatalogPopulation:
         md = get_metric("pressure")
         assert md.display_thresholds == {}
         assert md.risk_thresholds == {}
-        assert md.highlight_threshold is None
 
 
 # =====================================================================

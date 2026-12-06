@@ -450,10 +450,11 @@ def soll_stundenverlauf(roh: dict, standard: tuple[str, ...]) -> Optional[list[s
 
 def _stuendlich_waehlbar() -> set[str]:
     """Register-Kennungen ohne die vom Stundenverlauf ausgenommenen (AC-11,
-    benannte Register-Menge, keine Aufloesung)."""
-    from output.renderers.compare_hourly_metric_ids import HOURLY_EXCLUDED_METRIC_IDS
+    Sperre aus dem Katalog, keine Aufloesung; #3819: ``stellen_sperre`` statt
+    der frueheren Handliste)."""
+    from app.metric_catalog import stellen_sperre
 
-    return {m.id for m in _katalog()} - HOURLY_EXCLUDED_METRIC_IDS
+    return {m.id for m in _katalog() if not stellen_sperre(m.id, "hourly", "compare")}
 
 
 def soll_ausblick(roh: dict) -> Optional[list[str]]:

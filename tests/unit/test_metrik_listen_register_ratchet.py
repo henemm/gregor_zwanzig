@@ -70,13 +70,11 @@ HAZARD_DATEI = REPO_ROOT / "src" / "output" / "tokens" / "hazard_symbols.py"
 POSITIV_DATEI = REPO_ROOT / "src" / "output" / "renderers" / "channel_layout.py"
 
 MP_SCHLUESSEL = "channel_layout.METRIC_PRIORITY"
-HER_SCHLUESSEL = "compare_hourly_metric_ids.HOURLY_EXCLUSION_REASON"
-HER_DATEI = REPO_ROOT / "src/output/renderers/compare_hourly_metric_ids.py"
-# Die vier Schluessel, die #1728 S1 dort per Schleife nachtraegt statt literal.
-HER_NACHGETRAGEN = frozenset({
-    "temperature_day_low", "temperature_day_high",
-    "wind_chill_day_low", "wind_chill_day_high",
-})
+# #3819: der fruehere Schleifen-Nachtrag ``HOURLY_EXCLUSION_REASON`` ist
+# entfallen; die Laufzeit-Lesung wird an einer abgeleiteten Katalog-Menge
+# geprueft, die ``_literal`` gar nicht sieht (Dict-Comprehension).
+LZ_SCHLUESSEL = "metric_catalog.SMS_MULTI_SYMBOLS_BY_METRIC"
+LZ_DATEI = REPO_ROOT / "src/app/metric_catalog.py"
 
 # AC-5: Vorzustand zum Stand der Spec (2026-08-15). Die Ausnahmeliste darf nur
 # SCHRUMPFEN — waechst sie, muss jemand diese Zeile bewusst aendern.
@@ -386,27 +384,21 @@ def test_tippfehler_in_einer_ast_gelesenen_liste_wird_gemeldet(tmp_path):
     assert "wegwerf_liste.py" in text, f"Ohne Fundstelle unbrauchbar: {text!r}"
 
 
-def test_per_schleife_nachgetragene_schluessel_werden_mitgeprueft():
-    """Gegenstueck zum Test darueber: ``HOURLY_EXCLUSION_REASON`` fuehrt drei
-    Schluessel literal, die vier restlichen traegt #1728 S1 per Schleife nach
-    (``compare_hourly_metric_ids.py:84-96``). Wer hier ``_literal`` liest,
-    prueft 3 von 7 und schweigt ausgerechnet ueber die NEUEN Kennungen —
-    Stufe 1 sieht die Schleife ohnehin nicht, ein Tippfehler dort entkaeme
-    also beiden Stufen. Diese eine Registrierung liest deshalb das echte
-    Objekt; faellt sie je auf ``_registriere`` zurueck, wird dieser Test rot.
+def test_abgeleitete_menge_wird_zur_laufzeit_mitgeprueft():
+    """Gegenstueck zum Test darueber: eine aus dem Katalog ABGELEITETE Menge
+    (``SMS_MULTI_SYMBOLS_BY_METRIC``, Dict-Comprehension) hat kein Literal --
+    wer hier ``_literal`` liest, prueft nichts. Diese Registrierung liest
+    deshalb das echte Objekt; faellt sie je auf ``_registriere`` zurueck, wird
+    dieser Test rot (#3819 ersetzt den frueheren Fall
+    ``HOURLY_EXCLUSION_REASON``, der mit seinem Schleifen-Nachtrag entfiel).
     """
-    literal = set(_literal(HER_DATEI, "HOURLY_EXCLUSION_REASON", "schluessel")[0])
-    ist = set(REGISTERED_LISTS[HER_SCHLUESSEL].ist())
+    from app.metric_catalog import SMS_MULTI_SYMBOLS_BY_METRIC
 
-    assert literal < ist, (
-        f"Die Registrierung sieht nur {sorted(ist)!r} — nicht mehr als das "
-        f"Literal {sorted(literal)!r}. Dann liest sie wieder den Quelltext."
-    )
-    assert ist - literal == set(HER_NACHGETRAGEN), (
-        f"Zur Laufzeit kommen {sorted(ist - literal)!r} hinzu, erwartet waren "
-        f"{sorted(HER_NACHGETRAGEN)!r}. Aendert sich der Schleifen-Nachtrag, "
-        "gehoert diese Zeile bewusst nachgezogen."
-    )
+    with pytest.raises(LookupError):
+        _literal(LZ_DATEI, "SMS_MULTI_SYMBOLS_BY_METRIC", "schluessel")
+    ist = set(REGISTERED_LISTS[LZ_SCHLUESSEL].ist())
+    assert ist == set(SMS_MULTI_SYMBOLS_BY_METRIC) and ist, (
+        f"Die Registrierung sieht {sorted(ist)!r} statt des echten Objekts.")
 
 
 def test_entfernte_ausnahme_macht_die_luecke_in_metric_priority_sichtbar():

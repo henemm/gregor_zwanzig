@@ -377,7 +377,8 @@ def build_trip_corridor_id_map() -> dict[str, str]:
       3,5 mm Stundenwert zu pruefen waere fachlich falsch (analog
       compare_metric_ids.CORRIDOR_METRIC_TO_HOUR_KEY, PO-Entscheidung).
     - `kind == "enum"` -- der Wert der Stundenspalte ist eine Enum-Instanz
-      (precip_type_dominant -> PrecipType), die `corridor_inside()` gegen die
+      (precip_type_dominant -> PrecipType), die ein Zahlenvergleich (frueher
+      `corridor_inside()`, seit #3819 ohne Aufrufer entfernt) gegen die
       Zahlengrenzen des Korridors nicht vergleichen kann
       (`TypeError: '<' not supported between instances of 'PrecipType' and
       'int'`, im RED-Lauf belegt -- die Trip-Mail wuerde abstuerzen). Fuer
@@ -1220,7 +1221,7 @@ def render_html_mit_ampel(
         # wirkt nicht mehr. Issue #1728 Scheibe 1 (DEC-5): die Kachel zeigt
         # unbedingt die Spanne -- ``mc.aggregations`` wird nicht gelesen.
         _pills = build_metrics_summary_pills(
-            segments, _pill_metric_ids, {}, tz=tz,
+            segments, _pill_metric_ids, tz=tz,
             night_weather=night_weather, has_gap=has_gap,
             day_window_start_hour=day_window_start_hour,
             day_window_end_hour=day_window_end_hour,
