@@ -1,0 +1,188 @@
+EEEEEEEEEEEEEEEEEEEEEFF......                                            [100%]
+==================================== ERRORS ====================================
+____ ERROR at setup of test_ac1_gleicher_schluessel_mehrfach_ein_netzaufruf ____
+tests/tdd/test_ensemble_kontingent_3834.py:197: in cache
+    from providers import ensemble_cache
+E   ImportError: cannot import name 'ensemble_cache' from 'providers' (/home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/src/providers/__init__.py)
+_ ERROR at setup of test_ac1_trip_lauf_mehrere_anreicherungen_selber_punkt_ein_aufruf _
+tests/tdd/test_ensemble_kontingent_3834.py:197: in cache
+    from providers import ensemble_cache
+E   ImportError: cannot import name 'ensemble_cache' from 'providers' (/home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/src/providers/__init__.py)
+_ ERROR at setup of test_ac2_parallele_threads_gleicher_schluessel_ein_aufruf __
+tests/tdd/test_ensemble_kontingent_3834.py:197: in cache
+    from providers import ensemble_cache
+E   ImportError: cannot import name 'ensemble_cache' from 'providers' (/home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/src/providers/__init__.py)
+________ ERROR at setup of test_ac2_parallele_etappen_abrufe_ein_aufruf ________
+tests/tdd/test_ensemble_kontingent_3834.py:197: in cache
+    from providers import ensemble_cache
+E   ImportError: cannot import name 'ensemble_cache' from 'providers' (/home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/src/providers/__init__.py)
+_ ERROR at setup of test_ac3_anderes_datum_eigener_aufruf_gewitteranteil_aus_richtigem_fenster _
+tests/tdd/test_ensemble_kontingent_3834.py:197: in cache
+    from providers import ensemble_cache
+E   ImportError: cannot import name 'ensemble_cache' from 'providers' (/home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/src/providers/__init__.py)
+_ ERROR at setup of test_ac3_anderer_punkt_oder_hoehe_eigener_aufruf[lat_3_dezimale] _
+tests/tdd/test_ensemble_kontingent_3834.py:197: in cache
+    from providers import ensemble_cache
+E   ImportError: cannot import name 'ensemble_cache' from 'providers' (/home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/src/providers/__init__.py)
+_ ERROR at setup of test_ac3_anderer_punkt_oder_hoehe_eigener_aufruf[lon_3_dezimale] _
+tests/tdd/test_ensemble_kontingent_3834.py:197: in cache
+    from providers import ensemble_cache
+E   ImportError: cannot import name 'ensemble_cache' from 'providers' (/home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/src/providers/__init__.py)
+_ ERROR at setup of test_ac3_anderer_punkt_oder_hoehe_eigener_aufruf[hoehe_gerundet_anders] _
+tests/tdd/test_ensemble_kontingent_3834.py:197: in cache
+    from providers import ensemble_cache
+E   ImportError: cannot import name 'ensemble_cache' from 'providers' (/home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/src/providers/__init__.py)
+_ ERROR at setup of test_ac3_anderer_punkt_oder_hoehe_eigener_aufruf[hoehe_fehlt] _
+tests/tdd/test_ensemble_kontingent_3834.py:197: in cache
+    from providers import ensemble_cache
+E   ImportError: cannot import name 'ensemble_cache' from 'providers' (/home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/src/providers/__init__.py)
+_ ERROR at setup of test_ac4_429_daily_keine_weiteren_aufrufe_auch_fuer_andere_schluessel _
+tests/tdd/test_ensemble_kontingent_3834.py:197: in cache
+    from providers import ensemble_cache
+E   ImportError: cannot import name 'ensemble_cache' from 'providers' (/home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/src/providers/__init__.py)
+_ ERROR at setup of test_ac5_pause_uebersteht_neustart_und_endet_nach_mitternacht _
+tests/tdd/test_ensemble_kontingent_3834.py:197: in cache
+    from providers import ensemble_cache
+E   ImportError: cannot import name 'ensemble_cache' from 'providers' (/home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/src/providers/__init__.py)
+__ ERROR at setup of test_ac5_beschaedigte_pausedatei_fail_open[json_kaputt] ___
+tests/tdd/test_ensemble_kontingent_3834.py:197: in cache
+    from providers import ensemble_cache
+E   ImportError: cannot import name 'ensemble_cache' from 'providers' (/home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/src/providers/__init__.py)
+______ ERROR at setup of test_ac5_beschaedigte_pausedatei_fail_open[leer] ______
+tests/tdd/test_ensemble_kontingent_3834.py:197: in cache
+    from providers import ensemble_cache
+E   ImportError: cannot import name 'ensemble_cache' from 'providers' (/home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/src/providers/__init__.py)
+__ ERROR at setup of test_ac5_beschaedigte_pausedatei_fail_open[falscher_typ] __
+tests/tdd/test_ensemble_kontingent_3834.py:197: in cache
+    from providers import ensemble_cache
+E   ImportError: cannot import name 'ensemble_cache' from 'providers' (/home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/src/providers/__init__.py)
+_ ERROR at setup of test_ac5_beschaedigte_pausedatei_fail_open[falsches_datum] _
+tests/tdd/test_ensemble_kontingent_3834.py:197: in cache
+    from providers import ensemble_cache
+E   ImportError: cannot import name 'ensemble_cache' from 'providers' (/home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/src/providers/__init__.py)
+_____ ERROR at setup of test_ac5_beschaedigte_pausedatei_fail_open[liste] ______
+tests/tdd/test_ensemble_kontingent_3834.py:197: in cache
+    from providers import ensemble_cache
+E   ImportError: cannot import name 'ensemble_cache' from 'providers' (/home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/src/providers/__init__.py)
+__ ERROR at setup of test_ac5_pausedatei_waehrend_pause_beschaedigt_fail_open __
+tests/tdd/test_ensemble_kontingent_3834.py:197: in cache
+    from providers import ensemble_cache
+E   ImportError: cannot import name 'ensemble_cache' from 'providers' (/home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/src/providers/__init__.py)
+________ ERROR at setup of test_ac5_fehlende_pausedatei_normaler_abruf _________
+tests/tdd/test_ensemble_kontingent_3834.py:197: in cache
+    from providers import ensemble_cache
+E   ImportError: cannot import name 'ensemble_cache' from 'providers' (/home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/src/providers/__init__.py)
+_____________ ERROR at setup of test_ac6_429_kurz_15_minuten_pause _____________
+tests/tdd/test_ensemble_kontingent_3834.py:197: in cache
+    from providers import ensemble_cache
+E   ImportError: cannot import name 'ensemble_cache' from 'providers' (/home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/src/providers/__init__.py)
+_ ERROR at setup of test_ac7_journal_genau_ein_eintrag_je_pause[429_daily-429_daily] _
+tests/tdd/test_ensemble_kontingent_3834.py:197: in cache
+    from providers import ensemble_cache
+E   ImportError: cannot import name 'ensemble_cache' from 'providers' (/home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/src/providers/__init__.py)
+_ ERROR at setup of test_ac7_journal_genau_ein_eintrag_je_pause[429_short-429_short] _
+tests/tdd/test_ensemble_kontingent_3834.py:197: in cache
+    from providers import ensemble_cache
+E   ImportError: cannot import name 'ensemble_cache' from 'providers' (/home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/src/providers/__init__.py)
+=================================== FAILURES ===================================
+_________________ test_ac8_riegel_sperrt_echten_ensemble_host __________________
+.venv/lib/python3.12/site-packages/httpx/_transports/default.py:101: in map_httpcore_exceptions
+    yield
+.venv/lib/python3.12/site-packages/httpx/_transports/default.py:250: in handle_request
+    resp = self._pool.handle_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpcore/_sync/connection_pool.py:256: in handle_request
+    raise exc from None
+.venv/lib/python3.12/site-packages/httpcore/_sync/connection_pool.py:236: in handle_request
+    response = connection.handle_request(
+.venv/lib/python3.12/site-packages/httpcore/_sync/http_proxy.py:288: in handle_request
+    connect_response = self._connection.handle_request(
+.venv/lib/python3.12/site-packages/httpcore/_sync/connection.py:101: in handle_request
+    raise exc
+.venv/lib/python3.12/site-packages/httpcore/_sync/connection.py:78: in handle_request
+    stream = self._connect(request)
+             ^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpcore/_sync/connection.py:124: in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpcore/_backends/sync.py:207: in connect_tcp
+    with map_exceptions(exc_map):
+/usr/lib/python3.12/contextlib.py:158: in __exit__
+    self.gen.throw(value)
+.venv/lib/python3.12/site-packages/httpcore/_exceptions.py:14: in map_exceptions
+    raise to_exc(exc) from exc
+E   httpcore.ConnectError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+tests/tdd/test_ensemble_kontingent_3834.py:678: in test_ac8_riegel_sperrt_echten_ensemble_host
+    client.get(f"https://{_ECHTER_HOST}/v1/ensemble", params={"latitude": 46.61})
+.venv/lib/python3.12/site-packages/httpx/_client.py:1053: in get
+    return self.request(
+.venv/lib/python3.12/site-packages/httpx/_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx/_client.py:914: in send
+    response = self._send_handling_auth(
+.venv/lib/python3.12/site-packages/httpx/_client.py:942: in _send_handling_auth
+    response = self._send_handling_redirects(
+.venv/lib/python3.12/site-packages/httpx/_client.py:979: in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx/_client.py:1014: in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/app/egress_guard.py:120: in _guarded_httpx_handle_request
+    return _orig_httpx_handle_request(self, request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx/_transports/default.py:249: in handle_request
+    with map_httpcore_exceptions():
+/usr/lib/python3.12/contextlib.py:158: in __exit__
+    self.gen.throw(value)
+.venv/lib/python3.12/site-packages/httpx/_transports/default.py:118: in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+E   httpx.ConnectError: [Errno 111] Connection refused
+______________ test_ac8_riegel_stoppt_provider_mit_standard_host _______________
+tests/tdd/test_ensemble_kontingent_3834.py:699: in test_ac8_riegel_stoppt_provider_mit_standard_host
+    assert any("3834" in f for f in fehler), (
+E   AssertionError: Provider-Abruf an ensemble-api.open-meteo.com wurde nicht vom Riegel gestoppt: ['[Errno 111] Connection refused']
+E   assert False
+E    +  where False = any(<generator object test_ac8_riegel_stoppt_provider_mit_standard_host.<locals>.<genexpr> at 0x76a4aa636c20>)
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:847 Ensemble fetch failed: [Errno 111] Connection refused
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_ensemble_kontingent_3834.py::test_ac8_riegel_sperrt_echten_ensemble_host
+FAILED tests/tdd/test_ensemble_kontingent_3834.py::test_ac8_riegel_stoppt_provider_mit_standard_host
+ERROR tests/tdd/test_ensemble_kontingent_3834.py::test_ac1_gleicher_schluessel_mehrfach_ein_netzaufruf
+ERROR tests/tdd/test_ensemble_kontingent_3834.py::test_ac1_trip_lauf_mehrere_anreicherungen_selber_punkt_ein_aufruf
+ERROR tests/tdd/test_ensemble_kontingent_3834.py::test_ac2_parallele_threads_gleicher_schluessel_ein_aufruf
+ERROR tests/tdd/test_ensemble_kontingent_3834.py::test_ac2_parallele_etappen_abrufe_ein_aufruf
+ERROR tests/tdd/test_ensemble_kontingent_3834.py::test_ac3_anderes_datum_eigener_aufruf_gewitteranteil_aus_richtigem_fenster
+ERROR tests/tdd/test_ensemble_kontingent_3834.py::test_ac3_anderer_punkt_oder_hoehe_eigener_aufruf[lat_3_dezimale]
+ERROR tests/tdd/test_ensemble_kontingent_3834.py::test_ac3_anderer_punkt_oder_hoehe_eigener_aufruf[lon_3_dezimale]
+ERROR tests/tdd/test_ensemble_kontingent_3834.py::test_ac3_anderer_punkt_oder_hoehe_eigener_aufruf[hoehe_gerundet_anders]
+ERROR tests/tdd/test_ensemble_kontingent_3834.py::test_ac3_anderer_punkt_oder_hoehe_eigener_aufruf[hoehe_fehlt]
+ERROR tests/tdd/test_ensemble_kontingent_3834.py::test_ac4_429_daily_keine_weiteren_aufrufe_auch_fuer_andere_schluessel
+ERROR tests/tdd/test_ensemble_kontingent_3834.py::test_ac5_pause_uebersteht_neustart_und_endet_nach_mitternacht
+ERROR tests/tdd/test_ensemble_kontingent_3834.py::test_ac5_beschaedigte_pausedatei_fail_open[json_kaputt]
+ERROR tests/tdd/test_ensemble_kontingent_3834.py::test_ac5_beschaedigte_pausedatei_fail_open[leer]
+ERROR tests/tdd/test_ensemble_kontingent_3834.py::test_ac5_beschaedigte_pausedatei_fail_open[falscher_typ]
+ERROR tests/tdd/test_ensemble_kontingent_3834.py::test_ac5_beschaedigte_pausedatei_fail_open[falsches_datum]
+ERROR tests/tdd/test_ensemble_kontingent_3834.py::test_ac5_beschaedigte_pausedatei_fail_open[liste]
+ERROR tests/tdd/test_ensemble_kontingent_3834.py::test_ac5_pausedatei_waehrend_pause_beschaedigt_fail_open
+ERROR tests/tdd/test_ensemble_kontingent_3834.py::test_ac5_fehlende_pausedatei_normaler_abruf
+ERROR tests/tdd/test_ensemble_kontingent_3834.py::test_ac6_429_kurz_15_minuten_pause
+ERROR tests/tdd/test_ensemble_kontingent_3834.py::test_ac7_journal_genau_ein_eintrag_je_pause[429_daily-429_daily]
+ERROR tests/tdd/test_ensemble_kontingent_3834.py::test_ac7_journal_genau_ein_eintrag_je_pause[429_short-429_short]
