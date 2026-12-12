@@ -3,7 +3,7 @@ entity_id: fix_3833_meteoalarm_de_timeout
 type: bugfix
 created: 2026-12-12
 updated: 2026-12-12
-status: draft
+status: implemented
 workflow: fix-3833-meteoalarm-de-timeout
 supersedes: []
 version: "1.0"
