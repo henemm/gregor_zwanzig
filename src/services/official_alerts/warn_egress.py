@@ -48,6 +48,8 @@ WARN_NOT_COVERED_TTL = 24 * 3600.0  # Sekunden — 24h
 
 # Issue #1539 S1b (C4-64): Single-flight je (Cache, Schluessel). Wartezeit der
 # Mitflieger auf den Leader (Providerfrist + Puffer); danach holen sie selbst ab.
+# #3833: muss groesser bleiben als connect + read der laengsten Abruffrist plus
+# Uebertragung (aktuell MeteoAlarm DE: 5 + 50 + ca. 10 s).
 WARN_FLIGHT_WAIT_TIMEOUT_S = 90.0
 _FLIGHTS = SingleFlight()
 

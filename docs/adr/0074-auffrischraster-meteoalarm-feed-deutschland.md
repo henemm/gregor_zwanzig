@@ -16,7 +16,7 @@ Land. Gemessen am 2026-09-19: 5,5 MB je Abruf (254 Warnungen × 8 Sprachen), Ser
 
 Deutschland erhält einen eigenen Cache-Eintrag im Feed-Cache (Schlüssel = Ländercode `DE`) mit
 demselben Raster wie Italien und Österreich: **1800 s nach Erfolg, 60 s nach Fehlschlag**. Der
-Abruf-Timeout bleibt 15 s. Die daraus folgende Datenmenge von rund 240 MB pro Tag und Umgebung wird
+Abruf-Timeout bleibt 15 s (für DE seit 2026-12-12 überholt, s. Nachtrag unten). Die daraus folgende Datenmenge von rund 240 MB pro Tag und Umgebung wird
 bewusst getragen.
 
 ## Verworfene Alternativen
@@ -55,3 +55,14 @@ für MeteoAlarm-Daten (kolportiert als „5–10 min Verzug“)?
 - **Ergebnis:** Die TTL von 1800 s (`WARN_SUCCESS_TTL`) bleibt unverändert, ebenso das
   Auffrischraster dieses ADR. Eine Änderung ohne Beleg würde ein neues ADR erfordern.
   Wiedervorlage nur, wenn eine Primärquelle mit konkreter Auflage auftaucht.
+
+## Nachtrag Abruf-Frist DE (2026-12-12, Issue #3833)
+
+- Der DE-Feed wiegt inzwischen ca. 12 MB ohne Kompression; die Antwort kommt auf dem Server nach
+  8 bis 35 s. Die 15-s-Frist riss deshalb mit `ReadTimeout`, deutsche Warnungen fehlten, und der
+  Wetterquellen-Wächter meldete falsch „DOWN“.
+- **Abgelöst für DE:** Der Feed Deutschland bekommt eine eigene Frist (connect 5 s, read 50 s,
+  write 10 s, pool 5 s). Alle anderen Länder bleiben bei 15 s.
+- **Unverändert:** Raster 1800 s / 60 s, Cache-Schlüssel `DE`, die Bandbreiten-Entscheidung.
+- **Folgepflicht berührt:** Mit 8 bis 35 s liegt der Abruf über der halben Frist (bei 50 s Lesefrist
+  25 s). Die Neuabwägung des Rasters auf Basis einer Woche Betriebsmessung ist Issue #3836.
