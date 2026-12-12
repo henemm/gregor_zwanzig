@@ -437,3 +437,50 @@ def test_ac4_analyze_script_breaks_down_by_source_endpoint_hour(tmp_path):
     )
     # Status-Quote 200/429/sonstige
     assert "200" in proc.stdout and "429" in proc.stdout
+
+
+def test_parallel_log_api_call_leaves_call_log_global_untouched(tmp_path, monkeypatch):
+    """#3834 F-Race: parallele ``_log_api_call`` mit gesetztem Override.
+
+    GIVEN providers.openmeteo.DIAGNOSTICS_PATH ist gesetzt (Test-Override) und
+          call_log.DIAGNOSTICS_PATH hat einen eigenen Ausgangswert
+    WHEN  viele Threads ueber eine Barriere gleichzeitig ``_log_api_call`` rufen
+    THEN  steht call_log.DIAGNOSTICS_PATH danach wieder auf dem Ausgangswert
+          (kein global umgeschalteter Zustand bleibt haengen) und jede Zeile
+          liegt in der Override-Datei, keine in der call_log-eigenen Datei.
+    KEIN Mock: echter Provider, echte Dateien, echte Threads.
+    """
+    import threading
+
+    import providers.call_log as call_log
+    import providers.openmeteo as om
+
+    override = tmp_path / "override" / "calls.jsonl"
+    eigen = tmp_path / "eigen" / "calls.jsonl"
+    monkeypatch.setattr(om, "DIAGNOSTICS_PATH", override, raising=False)
+    monkeypatch.setattr(call_log, "DIAGNOSTICS_PATH", eigen)
+
+    provider = om.OpenMeteoProvider()
+    threads_n, rounds = 16, 20
+    barrier = threading.Barrier(threads_n)
+
+    def worker() -> None:
+        for _ in range(rounds):
+            barrier.wait()
+            provider._log_api_call("https://api.open-meteo.com/v1/race", 429)
+
+    threads = [threading.Thread(target=worker) for _ in range(threads_n)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=60)
+
+    assert call_log.DIAGNOSTICS_PATH == eigen, (
+        f"call_log.DIAGNOSTICS_PATH haengt auf {call_log.DIAGNOSTICS_PATH} "
+        f"statt Ausgangswert {eigen}"
+    )
+    lines = override.read_text().splitlines() if override.exists() else []
+    assert len(lines) == threads_n * rounds, (
+        f"{len(lines)} statt {threads_n * rounds} Zeilen in der Override-Datei"
+    )
+    assert not eigen.exists(), "Zeilen sind in der call_log-eigenen Datei gelandet"

@@ -316,6 +316,18 @@ Versatz umgeht die Lastspitze, er behebt sie nicht** — die Restfehlerquote
 "echt geprüft, trocken" unterscheidet, siehe
 `docs/specs/modules/fix_1628_nowcast_datenluecke.md`.
 
+**Ensemble-Abrufe (`ensemble-api.open-meteo.com`, #3834, 2026-12-12):** Der Ensemble-Abruf
+(`OpenMeteoProvider._fetch_ensemble_spread`, Spread und Gewitteranteil) läuft über den
+In-Prozess-Cache `src/providers/ensemble_cache.py`. Schlüssel: Host, Punkt auf 3 Dezimalen,
+gerundete Höhe, Datumsfenster; Erfolg 3 h, leer oder Fehler 10 min, höchstens 256 Einträge.
+Gleichzeitige Abrufe desselben Schlüssels gehen als ein Netzaufruf (Single-Flight). Bei 429
+pausiert der Abruf: Body mit „Daily“ bis 00:00 UTC, sonst 15 min. Die Pause liegt in
+`<Datenwurzel>/diagnostics/ensemble_pause.json` (beschädigte Datei = keine Pause, fail-open)
+und erzeugt genau einen `enrichment_health`-Eintrag (Pfad `ensemble`, Ausgang
+`self_throttled`, Detail `429_daily` bzw. `429_short`) beim Eintritt. Während der Pause
+liefert der Abruf `{}`, der Spread fehlt still. Die Freigabe des Hosts für Staging (#3348)
+bleibt bestehen. Kontingent-Hintergrund: Abschnitt „Kontingent-Regeln (Open-Meteo)“.
+
 ## Kontingent-Regeln (Météo-France)
 
 Rate-Limit **100 Anfragen/Minute pro API und pro Benutzerkonto** (seit Januar

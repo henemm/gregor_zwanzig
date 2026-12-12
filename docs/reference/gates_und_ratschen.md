@@ -342,6 +342,14 @@ Umgehung). Jede Abweichung blockt: Zusatz-Flags, andere Worker-Zahl oder Verteil
 `| tee`, `; echo`, Mehrzeilenform mit `\`, anderer Leerraum. Grenze: Ausgang aus Kindprozessen (curl, Go, Playwright) ist nicht
 erfasst. Am Server gemessen (2026-11-27, Commit cf1a2db0d, neben Prod/Staging, #3323): seriell 35:04 min, parallel 20:48 min; Spitzen-RSS parallel ca. 2,1 GB; Protokoll `docs/artifacts/feat-3323-servermessung/messprotokoll.md`.
 
+## Test-Riegel Ensemble-Host (#3834, seit 2026-12-12)
+
+`tests/conftest.py::_install_ensemble_riegel` (nach dem Muster des Mail-Riegels) sperrt im Kern-Testlauf `ensemble-api.open-meteo.com` mit einem
+Hinweis auf #3834. Ausgenommen sind Tests mit Marker `live` oder `staging`, lokale Ersatzserver und
+Tests, die den Host über `ENSEMBLE_BASE_HOST` bzw. `ensemble_base_host` umlenken. Ein autouse-Reset
+setzt Ensemble-Cache, Locks und Pause je Test zurück. Der Egress-Wächter (`src/app/egress_guard.py`)
+lässt den Host für Staging weiterhin frei (#3348); der Riegel wirkt nur im Test.
+
 ## Parallele Kern-Suite in CI (#3209, seit 2026-11-22)
 
 Der CI-Job `test` läuft mit `pytest-xdist` auf 4 Workern: `-n 4 --dist loadgroup` (zusätzlich zu
