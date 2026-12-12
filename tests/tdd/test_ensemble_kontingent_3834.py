@@ -116,7 +116,7 @@ class _Ersatzserver:
     """Echter HTTP-Server auf 127.0.0.1; zaehlt Aufrufe thread-sicher."""
 
     def __init__(self) -> None:
-        self.modus = "fixture"  # fixture | synthetisch | 429_daily | 429_short
+        self.modus = "fixture"  # fixture | synthetisch | leer | 500 | 429_daily | 429_short
         self.verzoegerung_s = 0.0
         self.gewittercode: Dict[str, int] = {}
         self.queries: List[Dict[str, List[str]]] = []
@@ -142,6 +142,12 @@ class _Ersatzserver:
                     self._antwort(429, {"error": True,
                                         "reason": "Minutely API request limit exceeded. "
                                                   "Please try again in one minute."})
+                    return
+                if modus == "leer":
+                    self._antwort(200, {})
+                    return
+                if modus == "500":
+                    self._antwort(500, {"error": True})
                     return
                 if modus == "synthetisch":
                     q = parse_qs(teile.query)
@@ -720,3 +726,266 @@ def test_ac8_riegel_laesst_lokalen_ersatzserver_durch(server, tmp_path, monkeypa
         )
         assert ergebnis, f"Umgelenkter Host {host} wurde blockiert."
     assert server.aufrufe == 2
+
+
+# ---------------------------------------------------------------------------
+# Cache-Lebensdauer und Groessengrenze (Spec Implementation Details 1)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("modus", ["leer", "500"])
+def test_negativ_cache_leer_und_fehler_10_minuten(server, cache, modus):
+    """GIVEN der Ersatzserver liefert eine leere Antwort bzw. HTTP 500
+    WHEN derselbe Schluessel nach 9 min und nach 11 min erneut abgerufen wird
+         (Quelle inzwischen gesund)
+    THEN bei 9 min kein Netzaufruf ({} aus dem Negativ-Cache), bei 11 min
+         genau ein neuer Aufruf mit Werten.
+    """
+    server.modus = modus
+    p = _provider(server)
+    assert p._fetch_ensemble_spread(_WOLAYERSEE, _TAG_A, _TAG_A_ENDE) == {}
+    assert server.aufrufe == 1
+
+    server.modus = "fixture"
+    cache.set_clock(lambda: _JETZT + timedelta(minutes=9))
+    assert p._fetch_ensemble_spread(_WOLAYERSEE, _TAG_A, _TAG_A_ENDE) == {}
+    assert server.aufrufe == 1, "Leeres/fehlerhaftes Ergebnis nicht 10 min gecacht."
+
+    cache.set_clock(lambda: _JETZT + timedelta(minutes=11))
+    ergebnis = p._fetch_ensemble_spread(_WOLAYERSEE, _TAG_A, _TAG_A_ENDE)
+    assert server.aufrufe == 2, "Negativ-Cache laeuft nicht nach 10 min ab."
+    assert ergebnis
+
+
+def test_erfolg_cache_3_stunden(server, cache):
+    """GIVEN ein erfolgreicher Abruf
+    WHEN derselbe Schluessel nach 2:59 h und nach 3:01 h erneut abgerufen wird
+    THEN bei 2:59 h kein Netzaufruf (gleiche Werte), bei 3:01 h genau ein neuer.
+    """
+    p = _provider(server)
+    erst = p._fetch_ensemble_spread(_WOLAYERSEE, _TAG_A, _TAG_A_ENDE)
+    assert erst and server.aufrufe == 1
+
+    cache.set_clock(lambda: _JETZT + timedelta(hours=2, minutes=59))
+    assert p._fetch_ensemble_spread(_WOLAYERSEE, _TAG_A, _TAG_A_ENDE) == erst
+    assert server.aufrufe == 1, "Erfolg nicht 3 h gecacht."
+
+    cache.set_clock(lambda: _JETZT + timedelta(hours=3, minutes=1))
+    assert p._fetch_ensemble_spread(_WOLAYERSEE, _TAG_A, _TAG_A_ENDE)
+    assert server.aufrufe == 2, "Erfolgs-Cache laeuft nicht nach 3 h ab."
+
+
+def _ort(i: int) -> Location:
+    return Location(latitude=round(40.0 + i * 0.001, 3), longitude=12.87,
+                    name=f"L{i}", elevation_m=1950)
+
+
+def test_lru_grenze_256_aeltester_fliegt_kuerzlich_genutzter_bleibt(server, cache):
+    """GIVEN 256 verschiedene Schluessel im Cache, Schluessel 0 danach erneut
+         genutzt (Treffer)
+    WHEN ein 257. Schluessel dazukommt
+    THEN bleibt der kuerzlich genutzte Schluessel 0 im Cache (kein Netzaufruf),
+         der nun aelteste Schluessel 1 ist verdraengt (neuer Netzaufruf).
+    """
+    p = _provider(server)
+    for i in range(256):
+        p._fetch_ensemble_spread(_ort(i), _TAG_A, _TAG_A_ENDE)
+    assert server.aufrufe == 256
+
+    p._fetch_ensemble_spread(_ort(0), _TAG_A, _TAG_A_ENDE)
+    assert server.aufrufe == 256, "Schluessel 0 sollte noch gecacht sein."
+
+    p._fetch_ensemble_spread(_ort(256), _TAG_A, _TAG_A_ENDE)
+    assert server.aufrufe == 257
+
+    p._fetch_ensemble_spread(_ort(0), _TAG_A, _TAG_A_ENDE)
+    assert server.aufrufe == 257, "Kuerzlich genutzter Schluessel wurde verdraengt."
+
+    p._fetch_ensemble_spread(_ort(1), _TAG_A, _TAG_A_ENDE)
+    assert server.aufrufe == 258, (
+        "Aeltester Schluessel nicht verdraengt — Cache waechst ueber 256 Eintraege."
+    )
+
+
+# ---------------------------------------------------------------------------
+# Nachtrag Gegenpruefung (F001-F007)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "start,ende,erwartet",
+    [
+        (_TAG_A - timedelta(days=1), _TAG_A_ENDE, ("2026-09-18", "2026-09-19")),
+        (_TAG_A, _TAG_B_ENDE, ("2026-09-19", "2026-09-20")),
+    ],
+    ids=["nur_start_anders", "nur_end_anders"],
+)
+def test_f001_nur_start_oder_nur_end_anders_eigener_aufruf(server, cache, start, ende, erwartet):
+    """GIVEN ein gecachter Abruf fuer Wolayersee, Fenster 19.09.-19.09.
+    WHEN derselbe Punkt mit gleicher Hoehe abgerufen wird, nur start bzw. nur
+         end anders
+    THEN eigener Netzaufruf mit genau diesem Fenster (#1983).
+    """
+    p = _provider(server)
+    p._fetch_ensemble_spread(_WOLAYERSEE, _TAG_A, _TAG_A_ENDE)
+    p._fetch_ensemble_spread(_WOLAYERSEE, start, ende)
+
+    assert server.aufrufe == 2, "Anderes Datumsfenster lieferte Werte aus dem Cache."
+    q = server.queries[1]
+    assert (q["start_date"][0], q["end_date"][0]) == erwartet
+
+
+def test_f002_echte_uhr_pause_utc_hoechstens_24h(server, cache):
+    """GIVEN die echte Uhr (kein set_clock) und ein 429 Daily
+    WHEN die Pause eintritt
+    THEN ist ihr Ende in der Pausedatei zeitzonenbehaftet in UTC, liegt in
+         (jetzt, jetzt+24 h] und weitere Abrufe gehen nicht ans Netz.
+    """
+    cache.set_clock(None)
+    server.modus = "429_daily"
+    p = _provider(server)
+    vorher = datetime.now(timezone.utc)
+    assert p._fetch_ensemble_spread(_WOLAYERSEE, _TAG_A, _TAG_A_ENDE) == {}
+
+    daten = json.loads(_pause_datei(cache).read_text())
+    bis = datetime.fromisoformat(daten["until"])
+    assert bis.tzinfo is not None and bis.utcoffset() == timedelta(0), (
+        f"Pause-Ende nicht in UTC: {daten['until']!r}"
+    )
+    assert vorher < bis <= vorher + timedelta(hours=24, seconds=5)
+    assert (bis.hour, bis.minute, bis.second) == (0, 0, 0), "Daily-Pause endet nicht um 00:00 UTC."
+
+    server.modus = "fixture"
+    assert p._fetch_ensemble_spread(_WOLAYERSEE, _TAG_B, _TAG_B_ENDE) == {}
+    cache.reset()  # Neustart: Pause muss aus der Datei weiter greifen
+    assert p._fetch_ensemble_spread(_WOLAYERSEE, _TAG_B, _TAG_B_ENDE) == {}
+    assert server.aufrufe == 1
+
+
+def test_f003_zwei_threads_429_gleichzeitig_ein_journaleintrag(server, cache):
+    """GIVEN zwei Threads mit verschiedenen Schluesseln, Ersatzserver mit
+         Verzoegerung antwortet beiden mit 429 Daily
+    WHEN beide gleichzeitig abrufen
+    THEN beide gehen ans Netz (2 Aufrufe), im Journal steht genau 1 Eintrag.
+    """
+    server.modus = "429_daily"
+    server.verzoegerung_s = 0.5
+    barriere = threading.Barrier(2)
+    fehler: List[BaseException] = []
+    orte = [_WOLAYERSEE, Location(latitude=47.01, longitude=11.5, name="B", elevation_m=800)]
+
+    def _lauf(loc: Location) -> None:
+        try:
+            p = _provider(server)
+            barriere.wait(timeout=5)
+            p._fetch_ensemble_spread(loc, _TAG_A, _TAG_A_ENDE)
+        except BaseException as e:  # noqa: BLE001
+            fehler.append(e)
+
+    threads = [threading.Thread(target=_lauf, args=(o,)) for o in orte]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=20)
+
+    assert not fehler, fehler
+    assert server.aufrufe == 2
+    eintraege = _ensemble_journal()
+    assert len(eintraege) == 1, f"{len(eintraege)} Journal-Eintraege bei zwei 429: {eintraege}"
+
+
+def test_f004_veraendertes_ergebnis_veraendert_den_cache_nicht(server, cache):
+    """GIVEN ein erfolgreicher Abruf
+    WHEN der Aufrufer das zurueckgegebene Dict veraendert (beim Netzabruf und
+         beim Cache-Treffer) und erneut abruft
+    THEN liefert der Cache die unveraenderten Werte, ohne Netzaufruf.
+    """
+    p = _provider(server)
+    erst = p._fetch_ensemble_spread(_WOLAYERSEE, _TAG_A, _TAG_A_ENDE)
+    original = dict(erst)
+    assert original
+    erst.clear()
+
+    zweit = p._fetch_ensemble_spread(_WOLAYERSEE, _TAG_A, _TAG_A_ENDE)
+    assert zweit == original, "Veraenderung am Netzabruf-Ergebnis schlug in den Cache durch."
+    zweit[next(iter(zweit))] = None
+    zweit.pop(next(reversed(list(zweit))))
+
+    dritt = p._fetch_ensemble_spread(_WOLAYERSEE, _TAG_A, _TAG_A_ENDE)
+    assert dritt == original, "Veraenderung am Cache-Treffer schlug in den Cache durch."
+    assert server.aufrufe == 1
+
+
+def test_f005_pausedatei_nicht_schreibbar_pause_greift_trotzdem(server, cache):
+    """GIVEN <Datenwurzel>/diagnostics ist eine Datei statt eines Ordners
+    WHEN ein 429 Daily eintritt
+    THEN kein Absturz, die Pause im Speicher blockiert weitere Abrufe.
+    """
+    import shutil
+
+    from app.loader import get_data_root
+
+    diag = get_data_root() / "diagnostics"
+    if diag.is_dir():
+        shutil.rmtree(diag)
+    diag.parent.mkdir(parents=True, exist_ok=True)
+    diag.write_text("kein ordner")
+
+    server.modus = "429_daily"
+    p = _provider(server)
+    assert p._fetch_ensemble_spread(_WOLAYERSEE, _TAG_A, _TAG_A_ENDE) == {}
+    server.modus = "fixture"
+    for loc, s, e in _andere_schluessel():
+        assert p._fetch_ensemble_spread(loc, s, e) == {}
+    assert server.aufrufe == 1, "Pause im Speicher greift nicht, wenn die Datei fehlschlaegt."
+
+
+def test_f005_pausedatei_mit_naivem_zeitstempel_fail_open(server, cache):
+    """GIVEN eine Pausedatei mit naivem Zeitstempel (ohne Zeitzone), der nach
+         jetzt liegt
+    WHEN nach Neustart abgerufen wird
+    THEN kein Absturz, normaler Netzaufruf mit Werten (fail-open).
+    """
+    pfad = _pause_datei(cache)
+    pfad.parent.mkdir(parents=True, exist_ok=True)
+    pfad.write_text(json.dumps({"until": "2026-12-12T23:00:00", "detail": "429_daily"}))
+    cache.reset()
+    cache.set_clock(lambda: _JETZT)
+
+    ergebnis = _provider(server)._fetch_ensemble_spread(_WOLAYERSEE, _TAG_A, _TAG_A_ENDE)
+    assert server.aufrufe == 1
+    assert ergebnis
+
+
+def test_f007_schluessel_locks_wachsen_nicht(server, cache):
+    """GIVEN viele verschiedene Schluessel nacheinander abgerufen
+    WHEN die Abrufe fertig sind
+    THEN haelt das Modul keine Locks je Schluessel mehr (begrenzt, kein Leck).
+    """
+    p = _provider(server)
+    for i in range(50):
+        p._fetch_ensemble_spread(_ort(i), _TAG_A, _TAG_A_ENDE)
+    assert server.aufrufe == 50
+    assert len(cache._key_locks) == 0, (
+        f"{len(cache._key_locks)} Schluessel-Locks nach 50 Abrufen — waechst unbegrenzt."
+    )
+
+
+def test_f005_pausedatei_ersetzen_scheitert_pause_und_journal_greifen(server, cache):
+    """GIVEN der Pfad der Pausedatei ist ein Ordner (Ersetzen scheitert),
+         diagnostics/ selbst ist beschreibbar
+    WHEN ein 429 Daily eintritt
+    THEN kein Absturz, die Pause im Speicher blockiert weitere Abrufe und
+         der Journal-Eintrag wird trotzdem geschrieben (genau 1).
+    """
+    _pause_datei(cache).mkdir(parents=True, exist_ok=True)
+
+    server.modus = "429_daily"
+    p = _provider(server)
+    assert p._fetch_ensemble_spread(_WOLAYERSEE, _TAG_A, _TAG_A_ENDE) == {}
+    server.modus = "fixture"
+    for loc, s, e in _andere_schluessel():
+        assert p._fetch_ensemble_spread(loc, s, e) == {}
+    assert server.aufrufe == 1
+    eintraege = _ensemble_journal()
+    assert len(eintraege) == 1 and eintraege[0]["detail"] == "429_daily", eintraege

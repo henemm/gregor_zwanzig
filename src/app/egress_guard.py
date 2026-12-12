@@ -32,7 +32,9 @@ class EgressBlockedError(Exception):
 INVENTORY: dict[str, IsolationKind] = {
     "api.open-meteo.com": IsolationKind.TEST_ACCESS,
     "air-quality-api.open-meteo.com": IsolationKind.TEST_ACCESS,
-    # Issue #3348: Open-Meteo-Ensemble (Verlaesslichkeit, Grosswetterlage, Gewitter-Mehrheit) -- gleicher kontingentfreier Anbieter wie api.open-meteo.com.
+    # Issue #3348: Open-Meteo-Ensemble (Verlaesslichkeit, Grosswetterlage, Gewitter-Mehrheit) -- Staging braucht den Host.
+    # Issue #3834: NICHT kontingentfrei -- Tageskontingent je IP (geteilt mit Prod);
+    # Schutz ueber providers.ensemble_cache und den Test-Riegel in tests/conftest.py.
     "ensemble-api.open-meteo.com": IsolationKind.TEST_ACCESS,
     "dataset.api.hub.geosphere.at": IsolationKind.TEST_ACCESS,
     # Scheibe 2b #1348: Test/Staging erreichen echte Warn-APIs nicht mehr

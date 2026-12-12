@@ -634,25 +634,20 @@ class OpenMeteoProvider:
         Issue #338: Thin-Wrapper auf call_log.log_api_call() (fail-soft).
 
         Die bestehenden Tests konfigurieren providers.openmeteo.DIAGNOSTICS_PATH
-        um; damit diese Umkonfiguration weiter greift, wird ein hier gesetzter
-        DIAGNOSTICS_PATH vor dem Delegieren an call_log gespiegelt.
+        um; ein hier gesetzter Override wird als ``path`` an call_log
+        durchgereicht.
 
-        Issue #1633: gespiegelt wird nur ein TATSAECHLICH gesetzter Override.
-        Ohne Override (Normalfall, beide ``None``) löst `call_log` selbst über
-        die Datenwurzel auf; ein call_log-eigener Test-Override bleibt dann
-        stehen, statt still überschrieben zu werden.
+        Issue #1633: ohne Override (Normalfall, ``None``) löst `call_log`
+        selbst über die Datenwurzel auf; ein call_log-eigener Test-Override
+        bleibt dann wirksam.
+
+        Issue #3834: kein Umschalten des Modul-Globals
+        ``call_log.DIAGNOSTICS_PATH`` mehr — paralleles Loggen aus mehreren
+        Threads liess ihn sonst auf einem fremden Pfad haengen.
         """
         import providers.openmeteo as _om
 
-        if _om.DIAGNOSTICS_PATH is None:
-            call_log.log_api_call(endpoint, status, error)
-            return
-        prev = call_log.DIAGNOSTICS_PATH
-        call_log.DIAGNOSTICS_PATH = _om.DIAGNOSTICS_PATH
-        try:
-            call_log.log_api_call(endpoint, status, error)
-        finally:
-            call_log.DIAGNOSTICS_PATH = prev
+        call_log.log_api_call(endpoint, status, error, path=_om.DIAGNOSTICS_PATH)
 
     def _fetch_deadline_seconds(self) -> float:
         """Fristdauer je ``_request``-Aufruf, gelesen zur AUFRUFZEIT.
@@ -805,6 +800,21 @@ class OpenMeteoProvider:
         start: Optional[datetime] = None,
         end: Optional[datetime] = None,
     ) -> Dict[datetime, "EnsembleHourStats"]:
+        """Issue #3834: Kontingentschutz (Cache, Single-Flight, 429-Pause)
+        vor dem Netzabruf; Ergebnisformat unveraendert, bei Pause ``{}``."""
+        from providers import ensemble_cache
+
+        key = ensemble_cache.schluessel(self._ensemble_host, location, start, end)
+        return ensemble_cache.abrufen(
+            key, lambda: self._ensemble_netzabruf(location, start, end)
+        )
+
+    def _ensemble_netzabruf(
+        self,
+        location: "Location",
+        start: Optional[datetime] = None,
+        end: Optional[datetime] = None,
+    ) -> Dict[datetime, "EnsembleHourStats"]:
         """
         Fetch ensemble spread from OpenMeteo Ensemble API. Best-effort.
 
@@ -836,6 +846,11 @@ class OpenMeteoProvider:
         try:
             response = self._client.get(url, params=params, timeout=ENSEMBLE_TIMEOUT)
             self._log_api_call(url, response.status_code)  # Issue #338
+            if response.status_code == 429:
+                # Issue #3834: Kontingent erschoepft -> Pause statt Neuanfrage.
+                from providers import ensemble_cache
+
+                ensemble_cache.melde_429(response.text)
             response.raise_for_status()
             data = response.json()
         except httpx.HTTPStatusError as e:

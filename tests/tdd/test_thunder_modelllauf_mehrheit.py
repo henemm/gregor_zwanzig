@@ -584,6 +584,11 @@ def test_ac7_ausfall_laesst_stufe_und_wahrscheinlichkeit_unveraendert(monkeypatc
     )
 
     # Gegenprobe: ein ERFOLGREICHER Abruf liefert eine echte Statistik.
+    # Issue #3834: gleicher Schluessel wie (a)/(b) -- deren leeres Ergebnis
+    # liegt 10 min im Negativ-Cache; Neustart simulieren (Speicher leeren).
+    from providers import ensemble_cache
+
+    ensemble_cache.reset()
     payload = _load_base_payload()
     _set_hour_share(payload, 0, n_valid=20, n_thunder=1)  # 5%
     expected_ts = _ts_for_hour(payload, 0)
