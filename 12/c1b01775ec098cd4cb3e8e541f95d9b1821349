@@ -1,0 +1,52 @@
+{
+  "verified_commit": "12c1b01775ec098cd4cb3e8e541f95d9b1821349",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "staging core meteoalarm_feed._get_cached_feed('DE')",
+      "evidence": "Staging-Checkout 12c1b01: DE-Feed real abgerufen in 34.3 s (ueber alter 15-s-Frist), 419 Warnungen geparst, DE_TIMEOUT read=50 s aktiv",
+      "workflow": "fix-3833-meteoalarm-de-timeout"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "staging core meteoalarm_feed._get_cached_feed('AT')",
+      "evidence": "AT bleibt bei TIMEOUT=15.0, Abruf 0.6 s, 218 Warnungen",
+      "workflow": "fix-3833-meteoalarm-de-timeout"
+    },
+    {
+      "ac": "REG-de",
+      "status": "PASS",
+      "url": "staging_mail_pruefen.py --typ trip",
+      "evidence": "Trip-Briefing DE zugestellt, Validator Exit 0 (GZM 121345-8938dc67)",
+      "workflow": "fix-3833-meteoalarm-de-timeout"
+    },
+    {
+      "ac": "REG-en",
+      "status": "PASS",
+      "url": "staging_mail_pruefen.py --typ trip --lang en",
+      "evidence": "Trip-Briefing EN zugestellt, Validator Exit 0 (GZM 121345-001feaba)",
+      "workflow": "fix-3833-meteoalarm-de-timeout"
+    }
+  ],
+  "verified_at": "2026-12-12T13:46:42.505776+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: DE-Feed auf Staging in 34 s abgerufen (alte Frist 15 s), Trip-Mail DE/EN Exit 0",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "fix-3833-meteoalarm-de-timeout": {
+      "verdict": "VERIFIED: DE-Feed auf Staging in 34 s abgerufen (alte Frist 15 s), Trip-Mail DE/EN Exit 0",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-12T13:46:42.505776+00:00"
+    }
+  }
+}
