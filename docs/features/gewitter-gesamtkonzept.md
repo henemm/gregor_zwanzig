@@ -801,7 +801,7 @@ Geometrie, Österreich die gecachte ZAMG-Antwort).
 ⚠️ **Einziger echter Vorbehalt: die Größe.** 13,5 MB gegen 2–3 MB bei IT/AT, **ohne gzip**
 (gemessen: `Accept-Encoding: gzip` ändert nichts). Das Zeitbudget von 15 s
 (`meteoalarm_feed.py:55`) trägt die gemessenen 4 s, ist aber knapper als bei den Nachbarn —
-bei schlechter Netzlage zu beobachten.
+bei schlechter Netzlage zu beobachten. *Stand 2026-12-12 (#3833): DE hat eine eigene Lesefrist von 50 s, die 15 s gelten nur noch für die übrigen Länder; Details ADR-0074, Nachtrag.*
 
 **Damit entfallen zwei frühere Annahmen dieses Konzepts:** Der Meteoalarm-Weg ist *nicht*
 verkontingentiert, und die DWD-Stufen 3 und 4 fallen im Feed *nicht* zusammen — beides steht im
