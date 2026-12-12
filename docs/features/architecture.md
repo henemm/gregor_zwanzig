@@ -117,7 +117,7 @@ Override (`api/bind_guard.py`, Spec `docs/specs/modules/core_bind_guard.md`).
 Die folgenden Komponenten leben im Python-Core:
 
 1. **Business-Logik**
-   - **Provider-Adapter**: holen Rohdaten von Wetter-APIs — Standard Open-Meteo, Fallback-Kette siehe `docs/reference/decision_matrix.md`
+   - **Provider-Adapter**: holen Rohdaten von Wetter-APIs — Standard Open-Meteo, Fallback-Kette siehe `docs/reference/decision_matrix.md`; Ensemble-Abrufe laufen über einen Cache mit 429-Pause (`src/providers/ensemble_cache.py`, #3834)
    - **Normalizer**: wandelt Daten in ein gemeinsames DTO ([api_contract.md](../reference/api_contract.md))
    - **Risk Engine**: bewertet Forecasts anhand Schwellen (Regen, Gewitter, Wind, Hitze)
    - **Report Formatter**: erzeugt kurze Texte + Debug-Anhang
