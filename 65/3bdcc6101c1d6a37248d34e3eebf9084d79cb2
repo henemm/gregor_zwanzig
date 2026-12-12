@@ -1,0 +1,52 @@
+{
+  "verified_commit": "653bdcc6101c1d6a37248d34e3eebf9084d79cb2",
+  "findings": [
+    {
+      "ac": "AC-1..AC-9",
+      "status": "PASS",
+      "url": "lokal/CI",
+      "evidence": "Kern-Tests (37 Zieltests, 2702 im QA-Lauf) und CI 6/6 gruen; Adversary VERIFIED mit Mutationsgegenprobe",
+      "workflow": "ensemble-kontingent-3834"
+    },
+    {
+      "ac": "Trip/Compare-Mail DE",
+      "status": "PASS",
+      "url": "/api/scheduler/.../send",
+      "evidence": "staging_mail_pruefen --typ beide: Trip und Vergleich zugestellt, Validator Exit 0 (GZM 121613-859e0375), Ensemble-Anreicherung laeuft ueber den neuen Cache",
+      "workflow": "ensemble-kontingent-3834"
+    },
+    {
+      "ac": "Trip/Compare-Mail EN",
+      "status": "PASS",
+      "url": "/api/scheduler/.../send",
+      "evidence": "staging_mail_pruefen --typ beide --lang en: beide Validator Exit 0 (GZM 121613-b3353486)",
+      "workflow": "ensemble-kontingent-3834"
+    },
+    {
+      "ac": "AC-10 (Teil)",
+      "status": "PASS",
+      "url": "/var/lib/gregor-staging/diagnostics/openmeteo_calls.jsonl",
+      "evidence": "Nach Deploy a1ed5bcd4 ab 16 UTC 7 Ensemble-Abrufe, alle 200, kein 429, keine Pausedatei; Tageszaehlung ueber einen vollen UTC-Tag folgt am 13.12.",
+      "workflow": "ensemble-kontingent-3834"
+    }
+  ],
+  "verified_at": "2026-12-12T16:14:13.972955+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging a1ed5bcd4, Trip- und Orts-Mail DE/EN zugestellt und validiert, Ensemble-Abrufe 200 ohne 429",
+  "scope": "docs-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "ensemble-kontingent-3834": {
+      "verdict": "VERIFIED: Staging a1ed5bcd4, Trip- und Orts-Mail DE/EN zugestellt und validiert, Ensemble-Abrufe 200 ohne 429",
+      "scope": "docs-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-12T16:14:13.972955+00:00"
+    }
+  }
+}
