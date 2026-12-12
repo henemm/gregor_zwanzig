@@ -25,7 +25,6 @@ from __future__ import annotations
 
 import http.server
 import json
-import re
 import threading
 import time
 from pathlib import Path
@@ -158,10 +157,10 @@ def test_ac3_de_ohne_antwort_gibt_nach_de_frist_auf(skalierte_fristen, monkeypat
 
 
 def _go_alert_wait_budget_s() -> float:
-    src = (_REPO_ROOT / "internal" / "scheduler" / "scheduler.go").read_text()
-    m = re.search(r"alertWaitBudget:\s+(\d+)\s*\*\s*time\.Second", src)
-    assert m, "alertWaitBudget nicht in internal/scheduler/scheduler.go gefunden"
-    return float(m.group(1))
+    # Spiegel des Go-Werts (internal/scheduler/scheduler.go: alertWaitBudget),
+    # gleiche Konvention wie GO_ALERT_WAIT_BUDGET_S in test_alert_run_fairness.py;
+    # kein Quelltext-Lesen (#765, Dateiinhalt-Checks verboten).
+    return 300.0
 
 
 def test_ac4_fristen_passen_in_mitflieger_wartezeit_und_go_budget():
