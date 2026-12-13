@@ -1,0 +1,45 @@
+{
+  "verified_commit": "aad8750b75da120249c36aa7ff7f2280d2fb0e10",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "opendata.dwd.de DISTRICT_MUL.zip (live)",
+      "evidence": "Live-DWD-Paket 13.12. mit Code aad8750b7 geparst: 51 Warnungen, 342 Zellen, Binnensee-Zellen 203159000/203258000/203259000/203464000 (exakt die 4 Alarm-Zellen von infra#672) im Paket, Drift-Journal ohne unknown_warncell",
+      "workflow": "fix-3848-dwd-binnenseen"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "staging trip+compare de",
+      "evidence": "staging_mail_pruefen --typ beide: Trip- und Vergleichs-Mail zugestellt, Validatoren Exit 0",
+      "workflow": "fix-3848-dwd-binnenseen"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "staging trip+compare en",
+      "evidence": "staging_mail_pruefen --typ beide --lang en: Trip- und Vergleichs-Mail zugestellt, Validatoren Exit 0",
+      "workflow": "fix-3848-dwd-binnenseen"
+    }
+  ],
+  "verified_at": "2026-12-13T10:33:00.103374+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Binnensee-Zellen im Live-DWD-Paket ohne Drift-Eintrag, Trip/Vergleich-Mail de+en auf Staging bestanden",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "fix-3848-dwd-binnenseen": {
+      "verdict": "VERIFIED: Binnensee-Zellen im Live-DWD-Paket ohne Drift-Eintrag, Trip/Vergleich-Mail de+en auf Staging bestanden",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-13T10:33:00.103374+00:00"
+    }
+  }
+}
