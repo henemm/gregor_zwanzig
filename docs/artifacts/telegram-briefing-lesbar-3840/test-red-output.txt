@@ -1,0 +1,457 @@
+FFFFFFFFFF..FFFFFFF......                                                [100%]
+=================================== FAILURES ===================================
+______ test_ac1_stundenverlauf_sichtbar_unter_werten_vor_vortag_und_block ______
+tests/tdd/test_3840_telegram_orte_lesbar.py:273: in test_ac1_stundenverlauf_sichtbar_unter_werten_vor_vortag_und_block
+    assert KOPF_STUNDEN_DE in sichtbar(msg), (
+E   AssertionError: AC-1: Ueberschrift '<b>Stundenverlauf</b> (Ortszeit)' muss SICHTBAR (ausserhalb des aufklappbaren Blocks) stehen:
+E     <b>📍 Innsbruck</b>
+E     🌡️ Temp max 11°C
+E     🟡 🌡️ <b>Gefühlte Temp. min -2°C</b>
+E     💨 Wind 26 km/h
+E     🟡 🌬️ <b>Böen 38 km/h</b>
+E     🟡 🌧️ <b>Regen 2.4 mm</b>
+E     🟡 🕶️ <b>UV max 4</b>
+E     ⚡ Gewitter –
+E     Ggü. Vortag: Böen +12.0km/h, Regen +3.5mm, Gewitter +1.0
+E     <blockquote expandable>Weitere Werte
+E     🟠 ☔ <b>Regenwahrscheinlichkeit 70%</b>
+E     3-Tages-Ausblick
+E     <pre>Fr  Temp: 6/11  Feels: 3/3  Wind: 28 km/h  Gust: 40 km/h
+E     Rain: 1.6 mm  UV: 4  Thdr: ⚡–  Rain%: 70%
+E     Sa  Temp: 6/11  Feels: 3/3  Wind: 28 km/h  Gust: 40 km/h
+E     Rain: 1.6 mm  UV: 4  Thdr: ⚡–  Rain%: 70%
+E     So  Temp: 6/11  Feels: 3/3  Wind: 28 km/h  Gust: 40 km/h
+E     Rain: 1.6 mm  UV: 4  Thdr: ⚡–  Rain%: 70%</pre></blockquote>
+E   assert '<b>Stundenverlauf</b> (Ortszeit)' in '<b>📍 Innsbruck</b>\n🌡️ Temp max 11°C\n🟡 🌡️ <b>Gefühlte Temp. min -2°C</b>\n💨 Wind 26 km/h\n🟡 🌬️ <b>Böen 38 km/h</b>\n🟡 🌧️ <b>Regen 2.4 mm</b>\n🟡 🕶️ <b>UV max 4</b>\n⚡ Gewitter –\nGgü. Vortag: Böen +12.0km/h, Regen +3.5mm, Gewitter +1.0\n'
+E    +  where '<b>📍 Innsbruck</b>\n🌡️ Temp max 11°C\n🟡 🌡️ <b>Gefühlte Temp. min -2°C</b>\n💨 Wind 26 km/h\n🟡 🌬️ <b>Böen 38 km/h</b>\n🟡 🌧️ <b>Regen 2.4 mm</b>\n🟡 🕶️ <b>UV max 4</b>\n⚡ Gewitter –\nGgü. Vortag: Böen +12.0km/h, Regen +3.5mm, Gewitter +1.0\n' = sichtbar('<b>📍 Innsbruck</b>\n🌡️ Temp max 11°C\n🟡 🌡️ <b>Gefühlte Temp. min -2°C</b>\n💨 Wind 26 km/h\n🟡 🌬️ <b>Böen 38 km/h</b>\n...So  Temp: 6/11  Feels: 3/3  Wind: 28 km/h  Gust: 40 km/h\nRain: 1.6 mm  UV: 4  Thdr: ⚡–  Rain%: 70%</pre></blockquote>')
+_ test_ac2_zellen_gleich_der_mail_zellkette_reihenfolge_kuerzel_rechtsbuendig[Innsbruck] _
+tests/tdd/test_3840_telegram_orte_lesbar.py:304: in test_ac2_zellen_gleich_der_mail_zellkette_reihenfolge_kuerzel_rechtsbuendig
+    _i, tabelle, _e = _stundenverlauf(msg)
+                      ^^^^^^^^^^^^^^^^^^^^
+tests/tdd/test_3840_telegram_orte_lesbar.py:167: in _stundenverlauf
+    assert kopf in zeilen, (
+E   AssertionError: Ueberschrift '<b>Stundenverlauf</b> (Ortszeit)' des Stundenverlaufs fehlt in der Ort-Nachricht:
+E     <b>📍 Innsbruck</b>
+E     🌡️ Temp max 11°C
+E     🟡 🌡️ <b>Gefühlte Temp. min -2°C</b>
+E     💨 Wind 26 km/h
+E     🟡 🌬️ <b>Böen 38 km/h</b>
+E     🟡 🌧️ <b>Regen 2.4 mm</b>
+E     🟡 🕶️ <b>UV max 4</b>
+E     ⚡ Gewitter –
+E     <blockquote expandable>Weitere Werte
+E     🟠 ☔ <b>Regenwahrscheinlichkeit 70%</b>
+E     3-Tages-Ausblick
+E     <pre>Fr  Temp: 6/11  Feels: 3/3  Wind: 28 km/h  Gust: 40 km/h
+E     Rain: 1.6 mm  UV: 4  Thdr: ⚡–  Rain%: 70%
+E     Sa  Temp: 6/11  Feels: 3/3  Wind: 28 km/h  Gust: 40 km/h
+E     Rain: 1.6 mm  UV: 4  Thdr: ⚡–  Rain%: 70%
+E     So  Temp: 6/11  Feels: 3/3  Wind: 28 km/h  Gust: 40 km/h
+E     Rain: 1.6 mm  UV: 4  Thdr: ⚡–  Rain%: 70%</pre></blockquote>
+E   assert '<b>Stundenverlauf</b> (Ortszeit)' in ['<b>📍 Innsbruck</b>', '🌡️ Temp max 11°C', '🟡 🌡️ <b>Gefühlte Temp. min -2°C</b>', '💨 Wind 26 km/h', '🟡 🌬️ <b>Böen 38 km/h</b>', '🟡 🌧️ <b>Regen 2.4 mm</b>', ...]
+_ test_ac2_zellen_gleich_der_mail_zellkette_reihenfolge_kuerzel_rechtsbuendig[Kufstein] _
+tests/tdd/test_3840_telegram_orte_lesbar.py:304: in test_ac2_zellen_gleich_der_mail_zellkette_reihenfolge_kuerzel_rechtsbuendig
+    _i, tabelle, _e = _stundenverlauf(msg)
+                      ^^^^^^^^^^^^^^^^^^^^
+tests/tdd/test_3840_telegram_orte_lesbar.py:167: in _stundenverlauf
+    assert kopf in zeilen, (
+E   AssertionError: Ueberschrift '<b>Stundenverlauf</b> (Ortszeit)' des Stundenverlaufs fehlt in der Ort-Nachricht:
+E     <b>📍 Kufstein</b>
+E     🌡️ Temp max 13°C
+E     🟡 🌡️ <b>Gefühlte Temp. min -2°C</b>
+E     💨 Wind 26 km/h
+E     🟡 🌬️ <b>Böen 40 km/h</b>
+E     🟠 🌧️ <b>Regen 8.4 mm</b>
+E     🟡 🕶️ <b>UV max 4</b>
+E     ⚡ Gewitter –
+E     <blockquote expandable>Weitere Werte
+E     🟠 ☔ <b>Regenwahrscheinlichkeit 70%</b>
+E     3-Tages-Ausblick
+E     ⚠️ Vorhersage derzeit nicht abrufbar.</blockquote>
+E   assert '<b>Stundenverlauf</b> (Ortszeit)' in ['<b>📍 Kufstein</b>', '🌡️ Temp max 13°C', '🟡 🌡️ <b>Gefühlte Temp. min -2°C</b>', '💨 Wind 26 km/h', '🟡 🌬️ <b>Böen 40 km/h</b>', '🟠 🌧️ <b>Regen 8.4 mm</b>', ...]
+____ test_ac3_jede_pre_zeile_hoechstens_32_zeichen_mit_kappungshinweis[de] _____
+tests/tdd/test_3840_telegram_orte_lesbar.py:351: in test_ac3_jede_pre_zeile_hoechstens_32_zeichen_mit_kappungshinweis
+    assert len(z) <= 32, (
+E   AssertionError: AC-3 (de): <pre>-Zeile mit 53 > 32 Zeichen: 'Fr  Feels: 3/3  Wind: 28 km/h  WDir: S  Gust: 40 km/h'
+E     <b>📍 Innsbruck</b>
+E     🟡 🌡️ <b>Gefühlte Temp. min -2°C</b>
+E     💨 Wind 26 km/h
+E     🧭 Windrichtung SW
+E     🟡 🌬️ <b>Böen 38 km/h</b>
+E     🟠 ☔ <b>Regenwahrscheinlichkeit 70%</b>
+E     🟡 🌧️ <b>Regen 2.4 mm</b>
+E     ☀️ Sonne wechselhaft
+E     <blockquote expandable>Weitere Werte
+E     ⚡ Gewitter –
+E     ☁️ Wolken ⛅
+E     🟡 🕶️ <b>UV max 4</b>
+E     ☁️ Wolken tief 🌤️
+E     ☁️ Wolken mittel ⛅
+E     ☁️ Wolken hoch ☀️
+E     💧 Luftfeuchte Ø 72%
+E     🌦️ Niederschlagsart Regen
+E     💧 Taupunkt Ø 1°C
+E     👁️ Sicht min 10.0 km
+E     🌡️ Temp max 11°C
+E     3-Tages-Ausblick
+E     <pre>Fr  Feels: 3/3  Wind: 28 km/h  WDir: S  Gust: 40 km/h
+E     Rain%: 70%  Rain: 1.6 mm  Sun: wechselhaft  Thdr: ⚡–
+E     Cloud: ⛅  UV: 4  CldLow: 🌤️  CldMid: ⛅  CldHi: 🌤️
+E     Humid: 73%  PType: Regen  Dew: 1°C  Visib: 9000 m
+E     Temp: 6/11
+E     Sa  Feels: 3/3  Wind: 28 km/h  WDir: S  Gust: 40 km/h
+E     Rain%: 70%  Rain: 1.6 mm  Sun: wechselhaft  Thdr: ⚡–
+E     Cloud: ⛅  UV: 4  CldLow: 🌤️  CldMid: ⛅  CldHi: 🌤️
+E     Humid: 73%  PType: Regen  Dew: 1°C  Visib: 9000 m
+E     Temp: 6/11
+E     So  Feels: 3/3  Wind: 28 km/h  WDir: S  Gust: 40 km/h
+E     Rain%: 70%  Rain: 1.6 mm  Sun: wechselhaft  Thdr: ⚡–
+E     Cloud: ⛅  UV: 4  CldLow: 🌤️  CldMid: ⛅  CldHi: 🌤️
+E     Humid: 73%  PType: Regen  Dew: 1°C  Visib: 9000 m
+E     Temp: 6/11</pre></blockquote>
+E   assert 53 <= 32
+E    +  where 53 = len('Fr  Feels: 3/3  Wind: 28 km/h  WDir: S  Gust: 40 km/h')
+____ test_ac3_jede_pre_zeile_hoechstens_32_zeichen_mit_kappungshinweis[en] _____
+tests/tdd/test_3840_telegram_orte_lesbar.py:351: in test_ac3_jede_pre_zeile_hoechstens_32_zeichen_mit_kappungshinweis
+    assert len(z) <= 32, (
+E   AssertionError: AC-3 (en): <pre>-Zeile mit 54 > 32 Zeichen: 'Fri  Feels: 3/3  Wind: 28 km/h  WDir: S  Gust: 40 km/h'
+E     <b>📍 Innsbruck</b>
+E     🟡 🌡️ <b>Feels-like min -2°C</b>
+E     💨 Wind 26 km/h
+E     🧭 Wind direction SW
+E     🟡 🌬️ <b>Gusts 38 km/h</b>
+E     🟠 ☔ <b>Rain probability 70%</b>
+E     🟡 🌧️ <b>Rain 2.4 mm</b>
+E     ☀️ Sun changeable
+E     <blockquote expandable>More values
+E     ⚡ Thunderstorm –
+E     ☁️ Clouds ⛅
+E     🟡 🕶️ <b>UV max 4</b>
+E     ☁️ Low clouds 🌤️
+E     ☁️ Mid clouds ⛅
+E     ☁️ High clouds ☀️
+E     💧 Humidity Ø 72%
+E     🌦️ Precipitation type Rain
+E     💧 Dew point Ø 1°C
+E     👁️ Visibility min 10.0 km
+E     🌡️ Temp max 11°C
+E     3-day outlook
+E     <pre>Fri  Feels: 3/3  Wind: 28 km/h  WDir: S  Gust: 40 km/h
+E     Rain%: 70%  Rain: 1.6 mm  Sun: changeable  Thdr: ⚡–
+E     Cloud: ⛅  UV: 4  CldLow: 🌤️  CldMid: ⛅  CldHi: 🌤️
+E     Humid: 73%  PType: Rain  Dew: 1°C  Visib: 9000 m
+E     Temp: 6/11
+E     Sat  Feels: 3/3  Wind: 28 km/h  WDir: S  Gust: 40 km/h
+E     Rain%: 70%  Rain: 1.6 mm  Sun: changeable  Thdr: ⚡–
+E     Cloud: ⛅  UV: 4  CldLow: 🌤️  CldMid: ⛅  CldHi: 🌤️
+E     Humid: 73%  PType: Rain  Dew: 1°C  Visib: 9000 m
+E     Temp: 6/11
+E     Sun  Feels: 3/3  Wind: 28 km/h  WDir: S  Gust: 40 km/h
+E     Rain%: 70%  Rain: 1.6 mm  Sun: changeable  Thdr: ⚡–
+E     Cloud: ⛅  UV: 4  CldLow: 🌤️  CldMid: ⛅  CldHi: 🌤️
+E     Humid: 73%  PType: Rain  Dew: 1°C  Visib: 9000 m
+E     Temp: 6/11</pre></blockquote>
+E   assert 54 <= 32
+E    +  where 54 = len('Fri  Feels: 3/3  Wind: 28 km/h  WDir: S  Gust: 40 km/h')
+____________ test_ac4_stundenspalte_ohne_wert_entfaellt_mit_hinweis ____________
+tests/tdd/test_3840_telegram_orte_lesbar.py:381: in test_ac4_stundenspalte_ohne_wert_entfaellt_mit_hinweis
+    _i, tabelle, _e = _stundenverlauf(msg)
+                      ^^^^^^^^^^^^^^^^^^^^
+tests/tdd/test_3840_telegram_orte_lesbar.py:167: in _stundenverlauf
+    assert kopf in zeilen, (
+E   AssertionError: Ueberschrift '<b>Stundenverlauf</b> (Ortszeit)' des Stundenverlaufs fehlt in der Ort-Nachricht:
+E     <b>📍 Innsbruck</b>
+E     🌡️ Temp max 11°C
+E     💨 Wind 26 km/h
+E     🟡 🌬️ <b>Böen 38 km/h</b>
+E     <blockquote expandable>3-Tages-Ausblick
+E     <pre>Fr  Temp: 6/11  Wind: 28 km/h  Gust: 40 km/h
+E     Sa  Temp: 6/11  Wind: 28 km/h  Gust: 40 km/h
+E     So  Temp: 6/11  Wind: 28 km/h  Gust: 40 km/h</pre></blockquote>
+E   assert '<b>Stundenverlauf</b> (Ortszeit)' in ['<b>📍 Innsbruck</b>', '🌡️ Temp max 11°C', '💨 Wind 26 km/h', '🟡 🌬️ <b>Böen 38 km/h</b>', '<blockquote expandable>3-Tages-Ausblick', '<pre>Fr  Temp: 6/11  Wind: 28 km/h  Gust: 40 km/h', ...]
+_________ test_ac4_ausblick_zeile_ohne_wert_entfaellt_gewitter_bleibt __________
+tests/tdd/test_3840_telegram_orte_lesbar.py:405: in test_ac4_ausblick_zeile_ohne_wert_entfaellt_gewitter_bleibt
+    assert _zeile_mit_namen(zeilen, NAMEN_DE["wind"]) is not None, (
+E   AssertionError: AC-4/AC-6: Zeile 'Wind km/h' fehlt im gedrehten Ausblick:
+E     Fr  Wind: 28 km/h  Thdr: ⚡–  Visib: –
+E     Sa  Wind: 28 km/h  Thdr: ⚡–  Visib: –
+E     So  Wind: 28 km/h  Thdr: ⚡–  Visib: –
+E   assert None is not None
+E    +  where None = _zeile_mit_namen(['Fr  Wind: 28 km/h  Thdr: ⚡–  Visib: –', 'Sa  Wind: 28 km/h  Thdr: ⚡–  Visib: –', 'So  Wind: 28 km/h  Thdr: ⚡–  Visib: –'], 'Wind km/h')
+___________________ test_ac5_ohne_stundenverlauf_kein_block ____________________
+tests/tdd/test_3840_telegram_orte_lesbar.py:426: in test_ac5_ohne_stundenverlauf_kein_block
+    assert all(KOPF_STUNDEN_DE in m for m in an[1:]), (
+E   AssertionError: Gegenprobe AC-5: mit eingeschaltetem Stundenverlauf muss jede Ort-Nachricht '<b>Stundenverlauf</b> (Ortszeit)' tragen:
+E     <b>Wochenende Tirol</b> · Morgen-Briefing · 29.10.2026
+E     ⚠️ Amtliche Warnungen aktuell nicht abrufbar — bitte selbst prüfen.
+E     3 Orte: Innsbruck, Lienz, Kufstein
+E     
+E     <b>📍 Innsbruck</b>
+E     🌡️ Temp max 11°C
+E     🟡 🌡️ <b>Gefühlte Temp. min -2°C</b>
+E     💨 Wind 26 km/h
+E     🟡 🌬️ <b>Böen 38 km/h</b>
+E     🟡 🌧️ <b>Regen 2.4 mm</b>
+E     🟡 🕶️ <b>UV max 4</b>
+E     ⚡ Gewitter –
+E     <blockquote expandable>Weitere Werte
+E     🟠 ☔ <b>Regenwahrscheinlichkeit 70%</b>
+E     3-Tages-Ausblick
+E     <pre>Fr  Temp: 6/11  Feels: 3/3  Wind: 28 km/h  Gust: 40 km/h
+E     Rain: 1.6 mm  UV: 4  Thdr: ⚡–  Rain%: 70%
+E     Sa  Temp: 6/11  Feels: 3/3  Wind: 28 km/h  Gust: 40 km/h
+E     Rain: 1.6 mm  UV: 4  Thdr: ⚡–  Rain%: 70%
+E     So  Temp: 6/11  Feels: 3/3  Wind: 28 km/h  Gust: 40 km/h
+E     Rain: 1.6 mm  UV: 4  Thdr: ⚡–  Rain%: 70%</pre></blockquote>
+E     
+E     <b>📍 Lienz</b>
+E     🌡️ Temp max 12°C
+E     🟡 🌡️ <b>Gefühlte Temp. min -2°C</b>
+E     💨 Wind 26 km/h
+E     🟡 🌬️ <b>Böen 39 km/h</b>
+E     🟠 🌧️ <b>Regen 5.4 mm</b>
+E     🟡 🕶️ <b>UV max 4</b>
+E     🟠 ⚡ <b>Gewitter mittel · CAPE, Blitzdichte · Hagel: ja</b>
+E     <blockquote expandable>Weitere Werte
+E     🟠 ☔ <b>Regenwahrscheinlichkeit 70%</b>
+E     3-Tages-Ausblick
+E     <pre>Fr  Temp: 7/12  Feels: 4/4  Wind: 28 km/h  Gust: 45 km/h
+E     Rain: 3.6 mm  UV: 4
+E     Thdr: ⚡mittel · 13 Uhr · CAPE, Blitzdichte  Rain%: 70%
+E     Sa  Temp: 7/12  Feels: 4/4  Wind: 28 km/h  Gust: 45 km/h
+E     Rain: 3.6 mm  UV: 4
+E     Thdr: ⚡mittel · 13 Uhr · CAPE, Blitzdichte  Rain%: 70%
+E     So  Temp: 7/12  Feels: 4/4  Wind: 28 km/h  Gust: 45 km/h
+E     Rain: 3.6 mm  UV: 4
+E     Thdr: ⚡mittel · 13 Uhr · CAPE, Blitzdichte  Rain%: 70%</pre></blockquote>
+E     
+E     <b>📍 Kufstein</b>
+E     🌡️ Temp max 13°C
+E     🟡 🌡️ <b>Gefühlte Temp. min -2°C</b>
+E     💨 Wind 26 km/h
+E     🟡 🌬️ <b>Böen 40 km/h</b>
+E     🟠 🌧️ <b>Regen 8.4 mm</b>
+E     🟡 🕶️ <b>UV max 4</b>
+E     ⚡ Gewitter –
+E     <blockquote expandable>Weitere Werte
+E     🟠 ☔ <b>Regenwahrscheinlichkeit 70%</b>
+E     3-Tages-Ausblick
+E     ⚠️ Vorhersage derzeit nicht abrufbar.</blockquote>
+E   assert False
+E    +  where False = all(<generator object test_ac5_ohne_stundenverlauf_kein_block.<locals>.<genexpr> at 0x10be8bc60>)
+__ test_ac6_ausblick_gedreht_tage_als_spalten_namen_mit_einheit_rechtsbuendig __
+tests/tdd/test_3840_telegram_orte_lesbar.py:452: in test_ac6_ausblick_gedreht_tage_als_spalten_namen_mit_einheit_rechtsbuendig
+    assert zeilen[0].split() == _tage("de"), (
+E   AssertionError: AC-6: Kopfzeile muss die Tag-Kuerzel ['Fr', 'Sa', 'So'] tragen, war 'Fr  Rain%: 70%  Gust: 40 km/h  Rain: 1.6 mm'
+E   assert ['Fr', 'Rain%..., 'km/h', ...] == ['Fr', 'Sa', 'So']
+E     
+E     At index 1 diff: 'Rain%:' != 'Sa'
+E     Left contains 6 more items, first extra item: 'Gust:'
+E     Use -v to get more diff
+________ test_ac7_trip_ausblick_mit_auswahl_hat_dieselbe_gedrehte_form _________
+tests/tdd/test_3840_telegram_orte_lesbar.py:512: in test_ac7_trip_ausblick_mit_auswahl_hat_dieselbe_gedrehte_form
+    assert tabelle[0].split() == _tage("de"), (
+E   AssertionError: AC-7: Trip-Ausblick muss als Kopf die Tag-Kuerzel tragen, war 'Fr  Rain%: 70%  Gust: 40 km/h  Rain: 1.6 mm'
+E   assert ['Fr', 'Rain%..., 'km/h', ...] == ['Fr', 'Sa', 'So']
+E     
+E     At index 1 diff: 'Rain%:' != 'Sa'
+E     Left contains 6 more items, first extra item: 'Gust:'
+E     Use -v to get more diff
+_________ test_ac8_vermerk_mit_tagkuerzel_unter_tabelle_nach_ohne_wert _________
+tests/tdd/test_3840_telegram_orte_lesbar.py:551: in test_ac8_vermerk_mit_tagkuerzel_unter_tabelle_nach_ohne_wert
+    assert kopf is not None, f"AC-8: gedrehte Kopfzeile {tage} fehlt:\n" + "\n".join(zeilen)
+E   AssertionError: AC-8: gedrehte Kopfzeile ['Fr', 'Sa', 'So'] fehlt:
+E     3-Tages-Ausblick
+E     Fr  Wind: 28 km/h  Thdr: ⚡–  Visib: –
+E     Sa  Wind: 28 km/h  Thdr: ⚡–  Visib: –
+E         ↳ Datenlücke 14–16 Uhr
+E     So  Wind: 28 km/h  Thdr: ⚡–  Visib: –
+E   assert None is not None
+_ test_ac9_quellenzeile_beschriftet_folgezeilen_unveraendert[de-Warnquelle: ] __
+tests/tdd/test_3840_telegram_orte_lesbar.py:589: in test_ac9_quellenzeile_beschriftet_folgezeilen_unveraendert
+    assert soll in block, (
+E   AssertionError: AC-9 (de): Quellenzeile 'Warnquelle: GeoSphere Austria · WSL-Institut für Schnee- und Lawinenforschung SLF' fehlt im Block:
+E     Weitere Werte
+E     🟠 ☔ <b>Regenwahrscheinlichkeit 70%</b>
+E     3-Tages-Ausblick
+E     <pre>Fr  Temp: 6/11  Feels: 3/3  Wind: 28 km/h  Gust: 40 km/h
+E     Rain: 1.6 mm  UV: 4  Thdr: ⚡–  Rain%: 70%
+E     Sa  Temp: 6/11  Feels: 3/3  Wind: 28 km/h  Gust: 40 km/h
+E     Rain: 1.6 mm  UV: 4  Thdr: ⚡–  Rain%: 70%
+E     So  Temp: 6/11  Feels: 3/3  Wind: 28 km/h  Gust: 40 km/h
+E     Rain: 1.6 mm  UV: 4  Thdr: ⚡–  Rain%: 70%</pre>
+E     GeoSphere Austria · WSL-Institut für Schnee- und Lawinenforschung SLF
+E     https://avalanche.report/bulletin?a=1&amp;b=2
+E     Maßgeblich ist der Originalbericht des SLF.
+E   assert 'Warnquelle: GeoSphere Austria · WSL-Institut für Schnee- und Lawinenforschung SLF' in ['Weitere Werte', '🟠 ☔ <b>Regenwahrscheinlichkeit 70%</b>', '3-Tages-Ausblick', '<pre>Fr  Temp: 6/11  Feels: 3/3  Wind...40 km/h', 'Rain: 1.6 mm  UV: 4  Thdr: ⚡–  Rain%: 70%', 'Sa  Temp: 6/11  Feels: 3/3  Wind: 28 km/h  Gust: 40 km/h', ...]
+_ test_ac9_quellenzeile_beschriftet_folgezeilen_unveraendert[en-Warning source: ] _
+tests/tdd/test_3840_telegram_orte_lesbar.py:589: in test_ac9_quellenzeile_beschriftet_folgezeilen_unveraendert
+    assert soll in block, (
+E   AssertionError: AC-9 (en): Quellenzeile 'Warning source: GeoSphere Austria · WSL-Institut für Schnee- und Lawinenforschung SLF' fehlt im Block:
+E     More values
+E     🟠 ☔ <b>Rain probability 70%</b>
+E     3-day outlook
+E     <pre>Fri  Temp: 6/11  Feels: 3/3  Wind: 28 km/h
+E     Gust: 40 km/h  Rain: 1.6 mm  UV: 4  Thdr: ⚡–  Rain%: 70%
+E     Sat  Temp: 6/11  Feels: 3/3  Wind: 28 km/h
+E     Gust: 40 km/h  Rain: 1.6 mm  UV: 4  Thdr: ⚡–  Rain%: 70%
+E     Sun  Temp: 6/11  Feels: 3/3  Wind: 28 km/h
+E     Gust: 40 km/h  Rain: 1.6 mm  UV: 4  Thdr: ⚡–  Rain%: 70%</pre>
+E     GeoSphere Austria · WSL-Institut für Schnee- und Lawinenforschung SLF
+E     https://avalanche.report/bulletin?a=1&amp;b=2
+E     The original SLF report is authoritative.
+E   assert 'Warning source: GeoSphere Austria · WSL-Institut für Schnee- und Lawinenforschung SLF' in ['More values', '🟠 ☔ <b>Rain probability 70%</b>', '3-day outlook', '<pre>Fri  Temp: 6/11  Feels: 3/3  Wind: 28 km/h', 'Gust: 40 km/h  Rain: 1.6 mm  UV: 4  Thdr: ⚡–  Rain%: 70%', 'Sat  Temp: 6/11  Feels: 3/3  Wind: 28 km/h', ...]
+______ test_ac10_zwei_nutzer_stundenverlauf_ausblick_warnquelle_getrennt _______
+/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3840-telegram-briefing/tests/tdd/test_3840_telegram_orte_lesbar.py:737: in test_ac10_zwei_nutzer_stundenverlauf_ausblick_warnquelle_getrennt
+    _i, stunden, _e = _stundenverlauf(ortmsg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^
+/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3840-telegram-briefing/tests/tdd/test_3840_telegram_orte_lesbar.py:167: in _stundenverlauf
+    assert kopf in zeilen, (
+E   AssertionError: Ueberschrift '<b>Stundenverlauf</b> (Ortszeit)' des Stundenverlaufs fehlt in der Ort-Nachricht:
+E     <b>📍 Sonnalpe Nord</b>
+E     🟠 <b>Gewitter</b> · Mi 08.07. · 12:00–20:00
+E     🟠 🌡️ <b>Temp max 31°C</b>
+E     🟡 💨 <b>Wind 41 km/h</b>
+E     ⚡ Gewitter –
+E     <blockquote expandable>3-Tages-Ausblick
+E     <pre>Do  Temp: 31/31  Wind: 41 km/h  Thdr: ⚡–
+E     Fr  Temp: 31/31  Wind: 41 km/h  Thdr: ⚡–
+E     Sa  Temp: 31/31  Wind: 41 km/h  Thdr: ⚡–</pre>
+E     GeoSphere Austria</blockquote>
+E   assert '<b>Stundenverlauf</b> (Ortszeit)' in ['<b>📍 Sonnalpe Nord</b>', '🟠 <b>Gewitter</b> · Mi 08.07. · 12:00–20:00', '🟠 🌡️ <b>Temp max 31°C</b>', '🟡 💨 <b>Wind 41 km/h</b>', '⚡ Gewitter –', '<blockquote expandable>3-Tages-Ausblick', ...]
+___________ test_ac11_englisch_ueberschrift_namen_hinweis_warnquelle ___________
+tests/tdd/test_3840_telegram_orte_lesbar.py:782: in test_ac11_englisch_ueberschrift_namen_hinweis_warnquelle
+    assert kopf is not None, f"AC-11: EN-Ueberschrift des Stundenverlaufs fehlt:\n{msg}"
+E   AssertionError: AC-11: EN-Ueberschrift des Stundenverlaufs fehlt:
+E     <b>📍 Innsbruck</b>
+E     🟠 <b>Thunderstorm</b> · Thu 29 Oct · 12:00–20:00
+E     🟠 <b>Avalanche level 3 (considerable)</b> · Thu 29 Oct · 12:00 – Fri 30 Oct 16:00
+E     🟡 🌡️ <b>Feels-like min -2°C</b>
+E     💨 Wind 26 km/h
+E     🧭 Wind direction SW
+E     🟡 🌬️ <b>Gusts 38 km/h</b>
+E     🟠 ☔ <b>Rain probability 70%</b>
+E     🟡 🌧️ <b>Rain 2.4 mm</b>
+E     ☀️ Sun changeable
+E     <blockquote expandable>More values
+E     ⚡ Thunderstorm –
+E     ☁️ Clouds ⛅
+E     🟡 🕶️ <b>UV max 4</b>
+E     ☁️ Low clouds 🌤️
+E     ☁️ Mid clouds ⛅
+E     ☁️ High clouds ☀️
+E     💧 Humidity Ø 72%
+E     🌦️ Precipitation type Rain
+E     💧 Dew point Ø 1°C
+E     👁️ Visibility min 10.0 km
+E     3-day outlook
+E     <pre>Fri  Feels: 3/3  Wind: 28 km/h  WDir: S  Gust: 40 km/h
+E     Rain%: 70%  Rain: 1.6 mm  Sun: changeable  Thdr: ⚡–
+E     Cloud: ⛅  UV: 4  CldLow: 🌤️  CldMid: ⛅  CldHi: 🌤️
+E     Humid: 73%  PType: Rain  Dew: 1°C  Visib: –
+E     Sat  Feels: 3/3  Wind: 28 km/h  WDir: S  Gust: 40 km/h
+E     Rain%: 70%  Rain: 1.6 mm  Sun: changeable  Thdr: ⚡–
+E     Cloud: ⛅  UV: 4  CldLow: 🌤️  CldMid: ⛅  CldHi: 🌤️
+E     Humid: 73%  PType: Rain  Dew: 1°C  Visib: –
+E     Sun  Feels: 3/3  Wind: 28 km/h  WDir: S  Gust: 40 km/h
+E     Rain%: 70%  Rain: 1.6 mm  Sun: changeable  Thdr: ⚡–
+E     Cloud: ⛅  UV: 4  CldLow: 🌤️  CldMid: ⛅  CldHi: 🌤️
+E     Humid: 73%  PType: Rain  Dew: 1°C  Visib: –</pre>
+E     GeoSphere Austria · WSL-Institut für Schnee- und Lawinenforschung SLF
+E     https://avalanche.report/bulletin?a=1&amp;b=2
+E     The original SLF report is authoritative.</blockquote>
+E   assert None is not None
+_______________ test_ac11_katalog_neue_texte_de_en_und_paritaet ________________
+tests/tdd/test_3840_telegram_orte_lesbar.py:812: in test_ac11_katalog_neue_texte_de_en_und_paritaet
+    assert key in de and de[key].startswith("Warnquelle:"), f"AC-11: {key} DE fehlt/falsch"
+E   AssertionError: AC-11: vergleich.telegram.warnquelle DE fehlt/falsch
+E   assert ('vergleich.telegram.warnquelle' in {'vergleich.zeile.amtliche_warnungen': 'Amtliche Warnungen', 'vergleich.stunden.zeit': 'Zeit', 'vergleich.stunden.ort_eyebrow': 'ORT', 'vergleich.kopf.titel': 'ORTE', ...})
+____________ test_ac12_voller_inhalt_je_ort_hoechstens_4096_zeichen ____________
+tests/tdd/test_3840_telegram_orte_lesbar.py:844: in test_ac12_voller_inhalt_je_ort_hoechstens_4096_zeichen
+    _i, tabelle, _e = _stundenverlauf(voll)
+                      ^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/test_3840_telegram_orte_lesbar.py:167: in _stundenverlauf
+    assert kopf in zeilen, (
+E   AssertionError: Ueberschrift '<b>Stundenverlauf</b> (Ortszeit)' des Stundenverlaufs fehlt in der Ort-Nachricht:
+E     <b>📍 Innsbruck</b>
+E     🟠 <b>Gewitter</b> · Do 29.10. · 12:00–20:00
+E     🟠 <b>Lawinenstufe 3 (erheblich)</b> · Do 29.10. · 12:00 – Fr 30.10. 16:00
+E     🟡 🌡️ <b>Gefühlte Temp. min -2°C</b>
+E     💨 Wind 26 km/h
+E     🧭 Windrichtung SW
+E     🟡 🌬️ <b>Böen 38 km/h</b>
+E     🟠 ☔ <b>Regenwahrscheinlichkeit 70%</b>
+E     🟡 🌧️ <b>Regen 2.4 mm</b>
+E     ☀️ Sonne wechselhaft
+E     <blockquote expandable>Weitere Werte
+E     ⚡ Gewitter –
+E     ☁️ Wolken ⛅
+E     🟡 🕶️ <b>UV max 4</b>
+E     ☁️ Wolken tief 🌤️
+E     ☁️ Wolken mittel ⛅
+E     ☁️ Wolken hoch ☀️
+E     💧 Luftfeuchte Ø 72%
+E     🌦️ Niederschlagsart Regen
+E     💧 Taupunkt Ø 1°C
+E     👁️ Sicht min 9.0 km
+E     🌡️ Temp max 11°C
+E     ❄️ Schneehöhe 12 cm
+E     🌨️ Neuschnee 4 cm
+E     🏔️ Nullgradgrenze 2400 m
+E     📈 Luftdruck Ø 1012 hPa
+E     🌨️ Schneefallgrenze 2100 m
+E     3-Tages-Ausblick
+E     <pre>Fr  Feels: 3/3  Wind: 28 km/h  WDir: S  Gust: 40 km/h
+E     Rain%: 70%  Rain: 1.6 mm  Sun: wechselhaft  Thdr: ⚡–
+E     Cloud: ⛅  UV: 4  CldLow: 🌤️  CldMid: ⛅  CldHi: 🌤️
+E     Humid: 73%  PType: Regen  Dew: 1°C  Visib: 9000 m
+E     Sa  Feels: 3/3  Wind: 28 km/h  WDir: S  Gust: 40 km/h
+E     Rain%: 70%  Rain: 1.6 mm  Sun: wechselhaft  Thdr: ⚡–
+E     Cloud: ⛅  UV: 4  CldLow: 🌤️  CldMid: ⛅  CldHi: 🌤️
+E     Humid: 73%  PType: Regen  Dew: 1°C  Visib: 9000 m
+E     So  Feels: 3/3  Wind: 28 km/h  WDir: S  Gust: 40 km/h
+E     Rain%: 70%  Rain: 1.6 mm  Sun: wechselhaft  Thdr: ⚡–
+E     Cloud: ⛅  UV: 4  CldLow: 🌤️  CldMid: ⛅  CldHi: 🌤️
+E     Humid: 73%  PType: Regen  Dew: 1°C  Visib: 9000 m</pre>
+E     GeoSphere Austria · WSL-Institut für Schnee- und Lawinenforschung SLF
+E     https://avalanche.report/bulletin?a=1&amp;b=2
+E     Maßgeblich ist der Originalbericht des SLF.
+E     Einzelne Wetterwerte von Ersatzmodell: DWD Europa (Temperatur)</blockquote>
+E   assert '<b>Stundenverlauf</b> (Ortszeit)' in ['<b>📍 Innsbruck</b>', '🟠 <b>Gewitter</b> · Do 29.10. · 12:00–20:00', '🟠 <b>Lawinenstufe 3 (erheblich)</b> · Do 29.10. · 12:00 – Fr 30.10. 16:00', '🟡 🌡️ <b>Gefühlte Temp. min -2°C</b>', '💨 Wind 26 km/h', '🧭 Windrichtung SW', ...]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3840-telegram-briefing/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3840-telegram-briefing/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+tests/tdd/test_3840_telegram_orte_lesbar.py::test_ac10_zwei_nutzer_stundenverlauf_ausblick_warnquelle_getrennt
+tests/tdd/test_3840_telegram_orte_lesbar.py::test_ac13_orte_kurzform_mail_sms_byte_gleich_golden[langform]
+tests/tdd/test_3840_telegram_orte_lesbar.py::test_ac13_orte_kurzform_mail_sms_byte_gleich_golden[kurzform]
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3840-telegram-briefing/src/services/scheduler_dispatch_service.py:653: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    entry["letzter_versand"] = _datetime.utcnow().isoformat() + "Z"
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_3840_telegram_orte_lesbar.py::test_ac1_stundenverlauf_sichtbar_unter_werten_vor_vortag_und_block
+FAILED tests/tdd/test_3840_telegram_orte_lesbar.py::test_ac2_zellen_gleich_der_mail_zellkette_reihenfolge_kuerzel_rechtsbuendig[Innsbruck]
+FAILED tests/tdd/test_3840_telegram_orte_lesbar.py::test_ac2_zellen_gleich_der_mail_zellkette_reihenfolge_kuerzel_rechtsbuendig[Kufstein]
+FAILED tests/tdd/test_3840_telegram_orte_lesbar.py::test_ac3_jede_pre_zeile_hoechstens_32_zeichen_mit_kappungshinweis[de]
+FAILED tests/tdd/test_3840_telegram_orte_lesbar.py::test_ac3_jede_pre_zeile_hoechstens_32_zeichen_mit_kappungshinweis[en]
+FAILED tests/tdd/test_3840_telegram_orte_lesbar.py::test_ac4_stundenspalte_ohne_wert_entfaellt_mit_hinweis
+FAILED tests/tdd/test_3840_telegram_orte_lesbar.py::test_ac4_ausblick_zeile_ohne_wert_entfaellt_gewitter_bleibt
+FAILED tests/tdd/test_3840_telegram_orte_lesbar.py::test_ac5_ohne_stundenverlauf_kein_block
+FAILED tests/tdd/test_3840_telegram_orte_lesbar.py::test_ac6_ausblick_gedreht_tage_als_spalten_namen_mit_einheit_rechtsbuendig
+FAILED tests/tdd/test_3840_telegram_orte_lesbar.py::test_ac7_trip_ausblick_mit_auswahl_hat_dieselbe_gedrehte_form
+FAILED tests/tdd/test_3840_telegram_orte_lesbar.py::test_ac8_vermerk_mit_tagkuerzel_unter_tabelle_nach_ohne_wert
+FAILED tests/tdd/test_3840_telegram_orte_lesbar.py::test_ac9_quellenzeile_beschriftet_folgezeilen_unveraendert[de-Warnquelle: ]
+FAILED tests/tdd/test_3840_telegram_orte_lesbar.py::test_ac9_quellenzeile_beschriftet_folgezeilen_unveraendert[en-Warning source: ]
+FAILED tests/tdd/test_3840_telegram_orte_lesbar.py::test_ac10_zwei_nutzer_stundenverlauf_ausblick_warnquelle_getrennt
+FAILED tests/tdd/test_3840_telegram_orte_lesbar.py::test_ac11_englisch_ueberschrift_namen_hinweis_warnquelle
+FAILED tests/tdd/test_3840_telegram_orte_lesbar.py::test_ac11_katalog_neue_texte_de_en_und_paritaet
+FAILED tests/tdd/test_3840_telegram_orte_lesbar.py::test_ac12_voller_inhalt_je_ort_hoechstens_4096_zeichen
