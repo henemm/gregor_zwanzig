@@ -1,3 +1,529 @@
+# Quelle: GitHub Actions run 49162686021, job test (id 151235029110), Head 5797fcf8d; Präfix 'test<TAB>Schritt<TAB>Zeitstempel ' entfernt
+Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {bd2b1a01-6323-47c6-a77f-d18c567f8d7b}
+Region: eastus2
+Cloud: Azure
+##[endgroup]
+##[group]Operating System
+Ubuntu
+24.04.5
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-24.04
+Version: 20261129.29.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Download action repository 'astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a' (SHA:38f3f104447c67c051c4a08e39b64a148898af3a)
+Complete job name: test
+##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+with:
+  repository: henemm/gregor_zwanzig
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+##[endgroup]
+Syncing repository: henemm/gregor_zwanzig
+##[group]Getting Git version info
+Working directory is '/home/runner/work/gregor_zwanzig/gregor_zwanzig'
+[command]/usr/bin/git version
+git version 2.56.1
+##[endgroup]
+Temporarily overriding HOME='/home/runner/work/_temp/9f8f8339-b014-462e-b9be-4a9f8c397600' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/gregor_zwanzig/gregor_zwanzig
+Deleting the contents of '/home/runner/work/gregor_zwanzig/gregor_zwanzig'
+##[group]Initializing the repository
+[command]/usr/bin/git init /home/runner/work/gregor_zwanzig/gregor_zwanzig
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /home/runner/work/gregor_zwanzig/gregor_zwanzig/.git/
+[command]/usr/bin/git remote add origin https://github.com/henemm/gregor_zwanzig
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +a72f34415bb23ac445158de57312347e33751d99:refs/remotes/pull/3859/merge
+From https://github.com/henemm/gregor_zwanzig
+ * [new ref]         a72f34415bb23ac445158de57312347e33751d99 -> pull/3859/merge
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force refs/remotes/pull/3859/merge
+Note: switching to 'refs/remotes/pull/3859/merge'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at a72f344 Merge 5797fcf8d3dde2e81e143e0a1fc305faf1593c23 into 1b885e7e37a5220269f795c9bd980753d6a294c1
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+a72f34415bb23ac445158de57312347e33751d99
+##[group]Run astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a
+with:
+  version: 0.11.32
+  github-token: ***
+  enable-cache: false
+  cache-dependency-glob: **/uv.lock
+  prune-cache: true
+  ignore-nothing-to-cache: false
+##[endgroup]
+(node:2129) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Downloading uv from "https://github.com/astral-sh/uv/releases/download/0.11.32/uv-x86_64-unknown-linux-gnu.tar.gz" ...
+[command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/c7d9eea9-3e07-42f5-a5ca-8236867607d6 -f /home/runner/work/_temp/a52c4e8e-7a79-4e8b-b094-1041ea191e4c
+Added /opt/hostedtoolcache/uv/0.11.32/x86_64 to the path
+Added /home/runner/.local/bin to the path
+Set UV_CACHE_DIR to /home/runner/work/_temp/setup-uv-cache
+Successfully installed uv version 0.11.32
+##[group]Run uv python install 3.12
+^[[36;1muv python install 3.12^[[0m
+shell: /usr/bin/bash -e {0}
+env:
+  UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+##[endgroup]
+Downloading cpython-3.12.13-linux-x86_64-gnu (download) (32.6MiB)
+ Downloaded cpython-3.12.13-linux-x86_64-gnu (download)
+Installed Python 3.12.13 in 753ms
+ + cpython-3.12.13-linux-x86_64-gnu (python3.12)
+##[group]Run uv sync --dev
+^[[36;1muv sync --dev^[[0m
+shell: /usr/bin/bash -e {0}
+env:
+  UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+##[endgroup]
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+Resolved 72 packages in 0.77ms
+   Building gregor-zwanzig @ file:///home/runner/work/gregor_zwanzig/gregor_zwanzig
+Downloading pillow (6.8MiB)
+Downloading ruff (13.6MiB)
+Downloading timezonefinder (51.3MiB)
+Downloading pydantic-core (2.0MiB)
+Downloading numpy (15.8MiB)
+Downloading playwright (43.8MiB)
+Downloading rasterio (35.9MiB)
+Downloading pygments (1.2MiB)
+ Downloaded pydantic-core
+ Downloaded pillow
+ Downloaded pygments
+ Downloaded ruff
+ Downloaded rasterio
+ Downloaded timezonefinder
+ Downloaded playwright
+      Built gregor-zwanzig @ file:///home/runner/work/gregor_zwanzig/gregor_zwanzig
+ Downloaded numpy
+Prepared 59 packages in 1.76s
+Installed 59 packages in 44ms
+ + affine==2.4.0
+ + annotated-doc==0.0.4
+ + annotated-types==0.7.0
+ + anyascii==0.3.3
+ + anyio==4.14.2
+ + astral==3.2
+ + attrs==25.3.0
+ + beautifulsoup4==4.14.3
+ + certifi==2026.10.23
+ + cffi==2.0.0
+ + click==8.3.3
+ + cligj==0.7.2
+ + execnet==2.1.2
+ + fastapi==0.136.1
+ + flatbuffers==25.12.19
+ + freezegun==1.5.5
+ + gpxpy==1.6.2
+ + greenlet==3.3.0
+ + gregor-zwanzig==0.2.0 (from file:///home/runner/work/gregor_zwanzig/gregor_zwanzig)
+ + h11==0.16.0
+ + h3==4.4.2
+ + httpcore==1.0.9
+ + httpx==0.28.1
+ + idna==3.20
+ + iniconfig==2.1.0
+ + jsonschema==4.25.1
+ + jsonschema-specifications==2025.4.1
+ + numpy==2.4.2
+ + packaging==25.0
+ + pillow==13.0.0
+ + playwright==1.57.0
+ + pluggy==1.6.0
+ + pycparser==3.0
+ + pydantic==2.12.5
+ + pydantic-core==2.41.5
+ + pydantic-settings==2.16.2
+ + pyee==13.0.0
+ + pygments==2.21.0
+ + pyparsing==3.3.2
+ + pytest==9.2.0
+ + pytest-socket==0.8.0
+ + pytest-timeout==2.4.0
+ + pytest-xdist==3.8.0
+ + python-dateutil==2.9.0.post0
+ + python-dotenv==1.2.4
+ + python-multipart==0.0.33
+ + pyyaml==6.0.3
+ + rasterio==1.5.0
+ + referencing==0.36.2
+ + rpds-py==0.27.1
+ + ruff==0.14.10
+ + six==1.17.0
+ + soupsieve==4.1
+ + starlette==1.10.0
+ + tenacity==9.1.2
+ + timezonefinder==8.2.1
+ + typing-extensions==4.15.0
+ + typing-inspection==0.4.2
+ + uvicorn==0.47.0
+##[group]Run uv run playwright install --with-deps chromium
+^[[36;1muv run playwright install --with-deps chromium^[[0m
+shell: /usr/bin/bash -e {0}
+env:
+  UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+##[endgroup]
+Installing dependencies...
+Switching to root user to install dependencies...
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+Hit:2 http://azure.archive.ubuntu.com/ubuntu noble InRelease
+Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+Get:4 http://azure.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+Get:5 http://azure.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+Get:7 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [942 kB]
+Get:8 https://packages.microsoft.com/ubuntu/24.04/prod noble/main armhf Packages [12.7 kB]
+Get:9 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [865 kB]
+Get:10 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1549 kB]
+Get:11 http://azure.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [329 kB]
+Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1757 kB]
+Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [363 kB]
+Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2082 kB]
+Get:15 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [471 kB]
+Get:16 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [50.7 kB]
+Get:17 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [14.9 kB]
+Get:18 http://azure.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [31.2 kB]
+Get:19 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1312 kB]
+Get:20 http://azure.archive.ubuntu.com/ubuntu noble-security/main Translation-en [259 kB]
+Get:21 http://azure.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1297 kB]
+Get:22 http://azure.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [273 kB]
+Get:23 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1979 kB]
+Get:24 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [451 kB]
+Get:25 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [54.3 kB]
+Get:26 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse Translation-en [13.5 kB]
+Fetched 14.5 MB in 1s (11.5 MB/s)
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+libatk-bridge2.0-0t64 is already the newest version (2.52.0-1build1).
+libatk-bridge2.0-0t64 set to manually installed.
+libatk1.0-0t64 is already the newest version (2.52.0-1build1).
+libatk1.0-0t64 set to manually installed.
+libatspi2.0-0t64 is already the newest version (2.52.0-1build1).
+libatspi2.0-0t64 set to manually installed.
+libcairo2 is already the newest version (1.18.0-3build1).
+libcairo2 set to manually installed.
+libdrm2 is already the newest version (2.4.125-1ubuntu0.1~24.04.2).
+libdrm2 set to manually installed.
+libgbm1 is already the newest version (25.2.8-0ubuntu0.24.04.5).
+libgbm1 set to manually installed.
+libglib2.0-0t64 is already the newest version (2.80.0-6ubuntu3.10).
+libglib2.0-0t64 set to manually installed.
+libnspr4 is already the newest version (2:4.35-1.1build1).
+libnspr4 set to manually installed.
+libnss3 is already the newest version (2:3.98-1ubuntu0.3).
+libnss3 set to manually installed.
+libpango-1.0-0 is already the newest version (1.52.1+ds-1build1).
+libpango-1.0-0 set to manually installed.
+libx11-6 is already the newest version (2:1.8.7-1ubuntu0.1).
+libx11-6 set to manually installed.
+libxcb1 is already the newest version (1.15-1ubuntu2).
+libxcb1 set to manually installed.
+libxcomposite1 is already the newest version (1:0.4.5-1build3).
+libxcomposite1 set to manually installed.
+libxdamage1 is already the newest version (1:1.1.6-1build1).
+libxdamage1 set to manually installed.
+libxext6 is already the newest version (2:1.3.4-1build2).
+libxext6 set to manually installed.
+libxfixes3 is already the newest version (1:6.0.0-2build1).
+libxfixes3 set to manually installed.
+libxkbcommon0 is already the newest version (1.6.0-1build1).
+libxkbcommon0 set to manually installed.
+libxrandr2 is already the newest version (2:1.5.2-2build1).
+libxrandr2 set to manually installed.
+xvfb is already the newest version (2:21.1.12-1ubuntu1.9).
+fonts-noto-color-emoji is already the newest version (2.047-0ubuntu0.24.04.1).
+libfontconfig1 is already the newest version (2.15.0-1.1ubuntu2).
+libfontconfig1 set to manually installed.
+libfreetype6 is already the newest version (2.13.2+dfsg-1ubuntu0.2).
+libfreetype6 set to manually installed.
+fonts-liberation is already the newest version (1:2.1.5-3).
+fonts-liberation set to manually installed.
+The following additional packages will be installed:
+  dbus dbus-bin dbus-daemon dbus-session-bus-common dbus-system-bus-common
+  dbus-user-session libasound2-data xfonts-encodings xfonts-utils
+Suggested packages:
+  alsa-utils libasound2-plugins cups-common
+Recommended packages:
+  fonts-ipafont-mincho fonts-tlwg-loma alsa-ucm-conf alsa-topology-conf
+The following NEW packages will be installed:
+  fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf fonts-unifont
+  fonts-wqy-zenhei xfonts-cyrillic xfonts-encodings xfonts-scalable
+  xfonts-utils
+The following packages will be upgraded:
+  dbus dbus-bin dbus-daemon dbus-session-bus-common dbus-system-bus-common
+  dbus-user-session libasound2-data libasound2t64 libcups2t64 libdbus-1-3
+10 upgraded, 9 newly installed, 0 to remove and 152 not upgraded.
+Need to get 22.3 MB of archives.
+After this operation, 79.6 MB of additional disk space will be used.
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+Get:2 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-ipafont-gothic all 00303-21ubuntu1 [3513 kB]
+Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-system-bus-common all 1.14.10-4ubuntu4.2 [82.4 kB]
+Get:4 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-session-bus-common all 1.14.10-4ubuntu4.2 [81.2 kB]
+Get:5 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-user-session amd64 1.14.10-4ubuntu4.2 [9968 B]
+Get:6 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-daemon amd64 1.14.10-4ubuntu4.2 [118 kB]
+Get:7 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-bin amd64 1.14.10-4ubuntu4.2 [39.3 kB]
+Get:8 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus amd64 1.14.10-4ubuntu4.2 [24.3 kB]
+Get:9 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libdbus-1-3 amd64 1.14.10-4ubuntu4.2 [211 kB]
+Get:10 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 fonts-freefont-ttf all 20211204+svn4273-2 [5641 kB]
+Get:11 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-tlwg-loma-otf all 1:0.7.3-1 [107 kB]
+Get:12 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-unifont all 1:15.1.01-1build1 [2993 kB]
+Get:13 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-wqy-zenhei all 0.9.45-8 [7472 kB]
+Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libasound2t64 amd64 1.2.11-1ubuntu0.6 [397 kB]
+Get:15 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libasound2-data all 1.2.11-1ubuntu0.6 [21.8 kB]
+Get:16 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 libcups2t64 amd64 2.4.7-1.2ubuntu7.17 [275 kB]
+Get:17 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-encodings all 1:1.0.5-0ubuntu2 [578 kB]
+Get:18 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-utils amd64 1:7.7+6build3 [94.4 kB]
+Get:19 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 xfonts-cyrillic all 1:1.0.5+nmu1 [384 kB]
+Get:20 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-scalable all 1:1.0.3-1.3 [304 kB]
+Fetched 22.3 MB in 0s (113 MB/s)
+Selecting previously unselected package fonts-ipafont-gothic.
+(Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 217194 files and directories currently installed.)
+Preparing to unpack .../00-fonts-ipafont-gothic_00303-21ubuntu1_all.deb ...
+Unpacking fonts-ipafont-gothic (00303-21ubuntu1) ...
+Preparing to unpack .../01-dbus-system-bus-common_1.14.10-4ubuntu4.2_all.deb ...
+Unpacking dbus-system-bus-common (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+Preparing to unpack .../02-dbus-session-bus-common_1.14.10-4ubuntu4.2_all.deb ...
+Unpacking dbus-session-bus-common (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+Preparing to unpack .../03-dbus-user-session_1.14.10-4ubuntu4.2_amd64.deb ...
+Unpacking dbus-user-session (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+Preparing to unpack .../04-dbus-daemon_1.14.10-4ubuntu4.2_amd64.deb ...
+Unpacking dbus-daemon (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+Preparing to unpack .../05-dbus-bin_1.14.10-4ubuntu4.2_amd64.deb ...
+Unpacking dbus-bin (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+Preparing to unpack .../06-dbus_1.14.10-4ubuntu4.2_amd64.deb ...
+Unpacking dbus (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+Preparing to unpack .../07-libdbus-1-3_1.14.10-4ubuntu4.2_amd64.deb ...
+Unpacking libdbus-1-3:amd64 (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+Selecting previously unselected package fonts-freefont-ttf.
+Preparing to unpack .../08-fonts-freefont-ttf_20211204+svn4273-2_all.deb ...
+Unpacking fonts-freefont-ttf (20211204+svn4273-2) ...
+Selecting previously unselected package fonts-tlwg-loma-otf.
+Preparing to unpack .../09-fonts-tlwg-loma-otf_1%3a0.7.3-1_all.deb ...
+Unpacking fonts-tlwg-loma-otf (1:0.7.3-1) ...
+Selecting previously unselected package fonts-unifont.
+Preparing to unpack .../10-fonts-unifont_1%3a15.1.01-1build1_all.deb ...
+Unpacking fonts-unifont (1:15.1.01-1build1) ...
+Selecting previously unselected package fonts-wqy-zenhei.
+Preparing to unpack .../11-fonts-wqy-zenhei_0.9.45-8_all.deb ...
+Unpacking fonts-wqy-zenhei (0.9.45-8) ...
+Preparing to unpack .../12-libasound2t64_1.2.11-1ubuntu0.6_amd64.deb ...
+Unpacking libasound2t64:amd64 (1.2.11-1ubuntu0.6) over (1.2.11-1ubuntu0.5) ...
+Preparing to unpack .../13-libasound2-data_1.2.11-1ubuntu0.6_all.deb ...
+Unpacking libasound2-data (1.2.11-1ubuntu0.6) over (1.2.11-1ubuntu0.5) ...
+Preparing to unpack .../14-libcups2t64_2.4.7-1.2ubuntu7.17_amd64.deb ...
+Unpacking libcups2t64:amd64 (2.4.7-1.2ubuntu7.17) over (2.4.7-1.2ubuntu7.14) ...
+Selecting previously unselected package xfonts-encodings.
+Preparing to unpack .../15-xfonts-encodings_1%3a1.0.5-0ubuntu2_all.deb ...
+Unpacking xfonts-encodings (1:1.0.5-0ubuntu2) ...
+Selecting previously unselected package xfonts-utils.
+Preparing to unpack .../16-xfonts-utils_1%3a7.7+6build3_amd64.deb ...
+Unpacking xfonts-utils (1:7.7+6build3) ...
+Selecting previously unselected package xfonts-cyrillic.
+Preparing to unpack .../17-xfonts-cyrillic_1%3a1.0.5+nmu1_all.deb ...
+Unpacking xfonts-cyrillic (1:1.0.5+nmu1) ...
+Selecting previously unselected package xfonts-scalable.
+Preparing to unpack .../18-xfonts-scalable_1%3a1.0.3-1.3_all.deb ...
+Unpacking xfonts-scalable (1:1.0.3-1.3) ...
+Setting up fonts-wqy-zenhei (0.9.45-8) ...
+Setting up fonts-freefont-ttf (20211204+svn4273-2) ...
+Setting up libasound2-data (1.2.11-1ubuntu0.6) ...
+Setting up libasound2t64:amd64 (1.2.11-1ubuntu0.6) ...
+Setting up fonts-tlwg-loma-otf (1:0.7.3-1) ...
+Setting up libdbus-1-3:amd64 (1.14.10-4ubuntu4.2) ...
+Setting up xfonts-encodings (1:1.0.5-0ubuntu2) ...
+Setting up fonts-ipafont-gothic (00303-21ubuntu1) ...
+update-alternatives: using /usr/share/fonts/opentype/ipafont-gothic/ipag.ttf to provide /usr/share/fonts/truetype/fonts-japanese-gothic.ttf (fonts-japanese-gothic.ttf) in auto mode
+Setting up dbus-session-bus-common (1.14.10-4ubuntu4.2) ...
+Setting up dbus-system-bus-common (1.14.10-4ubuntu4.2) ...
+Setting up libcups2t64:amd64 (2.4.7-1.2ubuntu7.17) ...
+Setting up dbus-bin (1.14.10-4ubuntu4.2) ...
+Setting up fonts-unifont (1:15.1.01-1build1) ...
+Setting up dbus-daemon (1.14.10-4ubuntu4.2) ...
+Setting up xfonts-utils (1:7.7+6build3) ...
+Setting up dbus-user-session (1.14.10-4ubuntu4.2) ...
+Setting up dbus (1.14.10-4ubuntu4.2) ...
+A reboot is required to replace the running dbus-daemon.
+Please reboot the system when convenient.
+Setting up xfonts-cyrillic (1:1.0.5+nmu1) ...
+Setting up xfonts-scalable (1:1.0.3-1.3) ...
+Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+Processing triggers for man-db (2.12.0-4build2) ...
+Not building database; man-db/auto-update is not 'true'.
+Processing triggers for fontconfig (2.15.0-1.1ubuntu2) ...
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ /etc/needrestart/restart.d/dbus.service
+ systemctl restart networkd-dispatcher.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+Downloading Chromium 143.0.7499.4 (playwright build v1200) from https://cdn.playwright.dev/dbazure/download/playwright/builds/chromium/1200/chromium-linux.zip
+(node:2992) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+|                                                                                |   0% of 164.7 MiB
+|■■■■■■■■                                                                        |  10% of 164.7 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 164.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 164.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 164.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 164.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 164.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 164.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 164.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 164.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 164.7 MiB
+Chromium 143.0.7499.4 (playwright build v1200) downloaded to /home/runner/.cache/ms-playwright/chromium-1200
+Downloading FFMPEG playwright build v1011 from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1011/ffmpeg-linux.zip
+(node:3003) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+|                                                                                |   0% of 2.3 MiB
+|■■■■■■■■                                                                        |  10% of 2.3 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 2.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 2.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 2.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 2.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 2.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 2.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 2.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 2.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 2.3 MiB
+FFMPEG playwright build v1011 downloaded to /home/runner/.cache/ms-playwright/ffmpeg-1011
+Downloading Chromium Headless Shell 143.0.7499.4 (playwright build v1200) from https://cdn.playwright.dev/dbazure/download/playwright/builds/chromium/1200/chromium-headless-shell-linux.zip
+(node:3014) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+|                                                                                |   0% of 109.7 MiB
+|■■■■■■■■                                                                        |  10% of 109.7 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 109.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 109.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 109.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 109.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 109.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 109.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 109.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 109.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 109.7 MiB
+Chromium Headless Shell 143.0.7499.4 (playwright build v1200) downloaded to /home/runner/.cache/ms-playwright/chromium_headless_shell-1200
+##[group]Run TDD_EXCLUDES=$(grep -v '^#' .github/ci_tdd_excludes.txt | sed 's/^/--ignore=/' | tr '\n' ' ')
+^[[36;1mTDD_EXCLUDES=$(grep -v '^#' .github/ci_tdd_excludes.txt | sed 's/^/--ignore=/' | tr '\n' ' ')^[[0m
+^[[36;1muv run pytest \^[[0m
+^[[36;1m  -n 4 --dist loadgroup \^[[0m
+^[[36;1m  --disable-socket --allow-unix-socket \^[[0m
+^[[36;1m  --allow-hosts=127.0.0.1,::1,localhost \^[[0m
+^[[36;1m  --ignore=tests/red/ \^[[0m
+^[[36;1m  $TDD_EXCLUDES \^[[0m
+^[[36;1m  --tb=short -rfE^[[0m
+shell: /usr/bin/bash -e {0}
+env:
+  UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+##[endgroup]
 bringing up nodes...
 bringing up nodes...
 
@@ -8,20 +534,20 @@ bringing up nodes...
 ........................................................................ [  1%]
 ........................................................................ [  1%]
 ........................................................................ [  1%]
-..........................s............................................. [  1%]
+........................................................................ [  1%]
 ........................................................................ [  2%]
 ........................................................................ [  2%]
 ........................................................................ [  2%]
 ........................................................................ [  2%]
 ........................................................................ [  3%]
+.................................s...................................... [  3%]
 ........................................................................ [  3%]
 ........................................................................ [  3%]
-........................................................................ [  3%]
 ........................................................................ [  4%]
 ........................................................................ [  4%]
 ........................................................................ [  4%]
 ........................................................................ [  4%]
-........................................................................ [  4%]
+........................................................................ [  5%]
 ........................................................................ [  5%]
 ........................................................................ [  5%]
 ........................................................................ [  5%]
@@ -36,9 +562,8 @@ bringing up nodes...
 ........................................................................ [  7%]
 ........................................................................ [  8%]
 ........................................................................ [  8%]
-..................sssss..ss............................................. [  8%]
+..........sssssss....................................................... [  8%]
 ........................................................................ [  8%]
-........................................................................ [  8%]
 ........................................................................ [  9%]
 ........................................................................ [  9%]
 ........................................................................ [  9%]
@@ -47,11 +572,11 @@ bringing up nodes...
 ........................................................................ [ 10%]
 ........................................................................ [ 10%]
 ........................................................................ [ 10%]
+........................................................................ [ 10%]
 ........................................................................ [ 11%]
 ........................................................................ [ 11%]
 ........................................................................ [ 11%]
 ........................................................................ [ 11%]
-........................................................................ [ 12%]
 ........................................................................ [ 12%]
 ........................................................................ [ 12%]
 ........................................................................ [ 12%]
@@ -68,7 +593,7 @@ bringing up nodes...
 ........................................................................ [ 15%]
 ........................................................................ [ 15%]
 ........................................................................ [ 15%]
-........................................................................ [ 16%]
+........................................................................ [ 15%]
 ........................................................................ [ 16%]
 ........................................................................ [ 16%]
 ........................................................................ [ 16%]
@@ -106,7 +631,7 @@ bringing up nodes...
 ........................................................................ [ 24%]
 ........................................................................ [ 24%]
 ........................................................................ [ 24%]
-........................................................................ [ 24%]
+........................................................................ [ 25%]
 ........................................................................ [ 25%]
 ........................................................................ [ 25%]
 ........................................................................ [ 25%]
@@ -123,7 +648,6 @@ bringing up nodes...
 ........................................................................ [ 28%]
 ........................................................................ [ 28%]
 ........................................................................ [ 28%]
-........................................................................ [ 28%]
 ........................................................................ [ 29%]
 ........................................................................ [ 29%]
 ........................................................................ [ 29%]
@@ -136,7 +660,7 @@ bringing up nodes...
 ........................................................................ [ 31%]
 ........................................................................ [ 31%]
 ........................................................................ [ 31%]
-........................................................................ [ 32%]
+........................................................................ [ 31%]
 ........................................................................ [ 32%]
 ........................................................................ [ 32%]
 ........................................................................ [ 32%]
@@ -144,7 +668,7 @@ bringing up nodes...
 ........................................................................ [ 33%]
 ........................................................................ [ 33%]
 ........................................................................ [ 33%]
-........................................................................ [ 33%]
+.........................................s.............................. [ 33%]
 ........................................................................ [ 34%]
 ........................................................................ [ 34%]
 ........................................................................ [ 34%]
@@ -162,20 +686,20 @@ bringing up nodes...
 ........................................................................ [ 37%]
 ........................................................................ [ 37%]
 ........................................................................ [ 37%]
-.....................................................X.................. [ 38%]
+........................................................................ [ 38%]
+.......................................................X................ [ 38%]
 ........................................................................ [ 38%]
 ........................................................................ [ 38%]
-........................................................................ [ 38%]
 ........................................................................ [ 39%]
 ........................................................................ [ 39%]
 ........................................................................ [ 39%]
 ........................................................................ [ 39%]
 ........................................................................ [ 40%]
-....................sFs................................................. [ 40%]
-........................................................................ [ 40%]
+.....................................................................ss. [ 40%]
 ........................................................................ [ 40%]
 ........................................................................ [ 40%]
 ........................................................................ [ 41%]
+..................................s..................................... [ 41%]
 ........................................................................ [ 41%]
 ........................................................................ [ 41%]
 ........................................................................ [ 41%]
@@ -191,7 +715,6 @@ bringing up nodes...
 ........................................................................ [ 44%]
 ........................................................................ [ 44%]
 ........................................................................ [ 44%]
-........................................................................ [ 44%]
 ........................................................................ [ 45%]
 ........................................................................ [ 45%]
 ........................................................................ [ 45%]
@@ -200,18 +723,18 @@ bringing up nodes...
 ........................................................................ [ 46%]
 ........................................................................ [ 46%]
 ........................................................................ [ 46%]
-......................................................................s. [ 47%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+.....................................................s.................. [ 47%]
 ........................................................................ [ 47%]
 ........................................................................ [ 47%]
-........................................................................ [ 47%]
 ........................................................................ [ 48%]
 ........................................................................ [ 48%]
-.............s.......................................................... [ 48%]
+..................................................................s..... [ 48%]
 ........................................................................ [ 48%]
-........................................................................ [ 48%]
-.......................................................................x [ 49%]
-.x...x.................................................................. [ 49%]
 ........................................................................ [ 49%]
+........................................................................ [ 49%]
+....................................................x.x..x.............. [ 49%]
 ........................................................................ [ 49%]
 ........................................................................ [ 50%]
 ........................................................................ [ 50%]
@@ -219,43 +742,42 @@ bringing up nodes...
 ........................................................................ [ 50%]
 ........................................................................ [ 51%]
 ........................................................................ [ 51%]
-.........................................................FFFFF.......... [ 51%]
+........................................................................ [ 51%]
+........................................................................ [ 51%]
 ........................................................................ [ 51%]
 ........................................................................ [ 52%]
 ........................................................................ [ 52%]
 ........................................................................ [ 52%]
 ........................................................................ [ 52%]
-............s.sss..s..........................s......................... [ 52%]
-...........ss..........s................................................ [ 53%]
-........s....s.......................................................... [ 53%]
+.............................................................s.ss..s.... [ 53%]
+..s.................s.......................................s.....s..... [ 53%]
+.............s..........................................s....s.......... [ 53%]
 ........................................................................ [ 53%]
-........................................................................ [ 53%]
 ........................................................................ [ 54%]
 ........................................................................ [ 54%]
 ........................................................................ [ 54%]
 ........................................................................ [ 54%]
-..........................................ss............................ [ 55%]
 ........................................................................ [ 55%]
-.ss..ss................................................................. [ 55%]
+....................................................................ss.. [ 55%]
 ........................................................................ [ 55%]
-........................................s............s.................. [ 56%]
+..........................ss..ss........................................ [ 55%]
 ........................................................................ [ 56%]
+.....................................................................s.. [ 56%]
+...........s............................................................ [ 56%]
 ........................................................................ [ 56%]
-......................................................xx................ [ 56%]
 ........................................................................ [ 56%]
 ........................................................................ [ 57%]
 ........................................................................ [ 57%]
-........................................s............................... [ 57%]
 ........................................................................ [ 57%]
+...............................s........................................ [ 57%]
 ........................................................................ [ 58%]
 ........................................................................ [ 58%]
 ........................................................................ [ 58%]
 ........................................................................ [ 58%]
-.........................................................F.............. [ 59%]
 ........................................................................ [ 59%]
 ........................................................................ [ 59%]
 ........................................................................ [ 59%]
-........................................................................ [ 60%]
+........................................................................ [ 59%]
 ........................................................................ [ 60%]
 ........................................................................ [ 60%]
 ........................................................................ [ 60%]
@@ -268,14 +790,14 @@ bringing up nodes...
 ........................................................................ [ 62%]
 ........................................................................ [ 62%]
 ........................................................................ [ 62%]
+........................................................................ [ 62%]
 ........................................................................ [ 63%]
 ........................................................................ [ 63%]
 ........................................................................ [ 63%]
 ........................................................................ [ 63%]
 ........................................................................ [ 64%]
-.............................s.......................................... [ 64%]
 ........................................................................ [ 64%]
-........................................................................ [ 64%]
+.....s.................................................................. [ 64%]
 ........................................................................ [ 64%]
 ........................................................................ [ 65%]
 ........................................................................ [ 65%]
@@ -285,20 +807,20 @@ bringing up nodes...
 ........................................................................ [ 66%]
 ........................................................................ [ 66%]
 ........................................................................ [ 66%]
+........................................................................ [ 67%]
 ........................................................................ [ 67%]
 ........................................................................ [ 67%]
 ........................................................................ [ 67%]
 ........................................................................ [ 67%]
 ........................................................................ [ 68%]
-...........................................................F.F.F........ [ 68%]
-..................................................................F..... [ 68%]
 ........................................................................ [ 68%]
 ........................................................................ [ 68%]
-.............................................s.......................... [ 69%]
+..........................................s............................. [ 68%]
 ........................................................................ [ 69%]
 ........................................................................ [ 69%]
 ........................................................................ [ 69%]
-................F....................................................... [ 70%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
 ........................................................................ [ 70%]
 ........................................................................ [ 70%]
 ........................................................................ [ 70%]
@@ -316,21 +838,21 @@ bringing up nodes...
 ........................................................................ [ 73%]
 ........................................................................ [ 73%]
 ........................................................................ [ 74%]
+.....................................x.................................. [ 74%]
 ........................................................................ [ 74%]
-......................................x................................. [ 74%]
 ........................................................................ [ 74%]
-...............s...........FF....F...........F.......................... [ 75%]
 ........................................................................ [ 75%]
 ........................................................................ [ 75%]
 ........................................................................ [ 75%]
-........................................................................ [ 76%]
+........................................................................ [ 75%]
 ........................................................................ [ 76%]
 ........................................................................ [ 76%]
 ........................................................................ [ 76%]
 ........................................................................ [ 76%]
 ........................................................................ [ 77%]
 ........................................................................ [ 77%]
-.............................................................F.......... [ 77%]
+........................................................................ [ 77%]
+........................................................................ [ 77%]
 ........................................................................ [ 77%]
 ........................................................................ [ 78%]
 ........................................................................ [ 78%]
@@ -344,7 +866,6 @@ bringing up nodes...
 ........................................................................ [ 80%]
 ........................................................................ [ 80%]
 ........................................................................ [ 80%]
-........................................................................ [ 80%]
 ........................................................................ [ 81%]
 ........................................................................ [ 81%]
 ........................................................................ [ 81%]
@@ -353,11 +874,11 @@ bringing up nodes...
 ........................................................................ [ 82%]
 ........................................................................ [ 82%]
 ........................................................................ [ 82%]
+........................................................................ [ 82%]
+........................................................................ [ 83%]
+.s....ssss..ss.....ss..........................................s........ [ 83%]
 ........................................................................ [ 83%]
 ........................................................................ [ 83%]
-........................................................................ [ 83%]
-........................................................................ [ 83%]
-........................................................................ [ 84%]
 ........................................................................ [ 84%]
 ........................................................................ [ 84%]
 ........................................................................ [ 84%]
@@ -369,12 +890,12 @@ bringing up nodes...
 ........................................................................ [ 86%]
 ........................................................................ [ 86%]
 ........................................................................ [ 86%]
-.......................................................................F [ 86%]
-FFF.F..............................................F.................... [ 87%]
-......................................x.............................FF.. [ 87%]
-....................F................................................... [ 87%]
+........................................................................ [ 86%]
 ........................................................................ [ 87%]
-........................................................................ [ 88%]
+...............................................x........................ [ 87%]
+........................................................................ [ 87%]
+........................................................................ [ 87%]
+........................................................................ [ 87%]
 ........................................................................ [ 88%]
 ........................................................................ [ 88%]
 ........................................................................ [ 88%]
@@ -388,14 +909,14 @@ FFF.F..............................................F.................... [ 87%]
 ........................................................................ [ 90%]
 ........................................................................ [ 90%]
 ........................................................................ [ 91%]
-....................................................................s..s [ 91%]
-..s..................................................................... [ 91%]
-..................................................................sss.s. [ 91%]
+........................................................................ [ 91%]
+...................s....s............................s.................. [ 91%]
+........................................................................ [ 91%]
+....................ss.ss........s...................................... [ 92%]
 ........................................................................ [ 92%]
 ........................................................................ [ 92%]
 ........................................................................ [ 92%]
-........................................................................ [ 92%]
-........................................................................ [ 92%]
+........................................................................ [ 93%]
 ........................................................................ [ 93%]
 ........................................................................ [ 93%]
 ........................................................................ [ 93%]
@@ -404,11 +925,10 @@ FFF.F..............................................F.................... [ 87%]
 ........................................................................ [ 94%]
 ........................................................................ [ 94%]
 ........................................................................ [ 94%]
-..............................................................s......... [ 95%]
+........................................................................ [ 95%]
+......s......s.......................................................... [ 95%]
 ........................................................................ [ 95%]
 ........................................................................ [ 95%]
-........................................................................ [ 95%]
-........................................................................ [ 96%]
 ........................................................................ [ 96%]
 ........................................................................ [ 96%]
 ........................................................................ [ 96%]
@@ -421,1150 +941,19 @@ FFF.F..............................................F.................... [ 87%]
 ........................................................................ [ 98%]
 ........................................................................ [ 98%]
 ........................................................................ [ 98%]
+........................................................................ [ 98%]
 ........................................................................ [ 99%]
 ........................................................................ [ 99%]
 ........................................................................ [ 99%]
 ........................................................................ [ 99%]
-.........................................................                [100%]
-=================================== FAILURES ===================================
-___________ test_ac6_localhost_wird_vom_mail_riegel_nicht_abgewiesen ___________
-[gw0] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-    def test_ac6_localhost_wird_vom_mail_riegel_nicht_abgewiesen():
-        """GIVEN aktiver Waechter / WHEN SMTP an localhost (Port ohne Dienst)
-        / THEN kein EgressBlockedError (ein abgelehnter Verbindungsaufbau ist ok)."""
-        try:
->           smtplib.SMTP("127.0.0.1", 1, timeout=2)
-
-tests/tdd/test_core_mail_egress_deny.py:183: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/smtplib.py:255: in __init__
-    (code, msg) = self.connect(host, port)
-                  ^^^^^^^^^^^^^^^^^^^^^^^^
-tests/conftest.py:1343: in _smtp_connect
-    return prev_smtp(self, host, port, source_address)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-src/app/egress_guard.py:135: in _guarded_smtp_connect
-    return _orig_smtp_connect(self, host, port, source_address)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/smtplib.py:341: in connect
-    self.sock = self._get_socket(host, port, self.timeout)
-                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/smtplib.py:312: in _get_socket
-    return socket.create_connection((host, port), timeout,
-/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/socket.py:850: in create_connection
-    sock.connect(sa)
-.venv/lib/python3.12/site-packages/pytest_socket/__init__.py:349: in guarded_connect
-    return _true_connect(inst, *args)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^
-tests/_loopback_port_guard.py:135: in guarded_connect
-    _check_loopback_port(args[0])
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-address = ('127.0.0.1', 1)
-
-    def _check_loopback_port(address: object) -> None:
-        """Loopback-Ziel mit fremdem Port -> SocketConnectBlockedError."""
-        if not isinstance(address, tuple) or len(address) < 2:
-            return
-        host, port = address[0], address[1]
-        if not _is_loopback_host(host):
-            return
-        with _lock:
-            owned = port in _bound_ports
-        if not owned:
->           raise _blocked(f"{host}:{port}")
-E           pytest_socket.SocketConnectBlockedError: A test tried to use socket.socket.connect() with host "127.0.0.1:1" (allowed: "127.0.0.1,::1,localhost").
-
-tests/_loopback_port_guard.py:114: SocketConnectBlockedError
-____________ test_ac3_gestern_zone_traegt_den_ganzen_utc_tag[0-0-0] ____________
-[gw1] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-stunde = 0, minute = 0, sekunde = 0
-
-    @pytest.mark.parametrize("stunde,minute,sekunde", [
-        (0, 0, 0), (9, 15, 0), (9, 45, 0), (23, 45, 0), (23, 59, 59),
-    ])
-    def test_ac3_gestern_zone_traegt_den_ganzen_utc_tag(stunde, minute, sekunde):
-        jetzt = datetime(2026, 9, 15, stunde, minute, sekunde, tzinfo=timezone.utc)
-        zone = gestern_zone_fuer(jetzt)
-        erwartet = (jetzt.date() - timedelta(days=1)).isoformat()
->       assert _prozesstag_unter_zone(zone, jetzt) == erwartet, (
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-            f"Zone {zone!r} traegt um {jetzt.isoformat()} nicht (UTC-Tag-1)."
-        )
-
-tests/tdd/test_gestern_zone_hilfe.py:39: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-tests/tdd/test_gestern_zone_hilfe.py:24: in _prozesstag_unter_zone
-    proc = subprocess.run(
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-input = None, capture_output = True, timeout = 10, check = True
-popenargs = (['date', '--date=@1789430400', '+%F'],)
-kwargs = {'text': True, 'env': {'TZ': '<-24>+24', 'PATH': '/usr/bin:/bin'}, 'stdout': -1, 'stderr': -1}
-
-    def run(*popenargs,
-            input=None, capture_output=False, timeout=None, check=False, **kwargs):
-        """Run command with arguments and return a CompletedProcess instance.
-    
-        The returned instance will have attributes args, returncode, stdout and
-        stderr. By default, stdout and stderr are not captured, and those attributes
-        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
-        or pass capture_output=True to capture both.
-    
-        If check is True and the exit code was non-zero, it raises a
-        CalledProcessError. The CalledProcessError object will have the return code
-        in the returncode attribute, and output & stderr attributes if those streams
-        were captured.
-    
-        If timeout (seconds) is given and the process takes too long,
-         a TimeoutExpired exception will be raised.
-    
-        There is an optional argument "input", allowing you to
-        pass bytes or a string to the subprocess's stdin.  If you use this argument
-        you may not also use the Popen constructor's "stdin" argument, as
-        it will be used internally.
-    
-        By default, all communication is in bytes, and therefore any "input" should
-        be bytes, and the stdout and stderr will be bytes. If in text mode, any
-        "input" should be a string, and stdout and stderr will be strings decoded
-        according to locale encoding, or by "encoding" if set. Text mode is
-        triggered by setting any of text, encoding, errors or universal_newlines.
-    
-        The other arguments are the same as for the Popen constructor.
-        """
-        if input is not None:
-            if kwargs.get('stdin') is not None:
-                raise ValueError('stdin and input arguments may not both be used.')
-            kwargs['stdin'] = PIPE
-    
-        if capture_output:
-            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
-                raise ValueError('stdout and stderr arguments may not be used '
-                                 'with capture_output.')
-            kwargs['stdout'] = PIPE
-            kwargs['stderr'] = PIPE
-    
-        with Popen(*popenargs, **kwargs) as process:
-            try:
-                stdout, stderr = process.communicate(input, timeout=timeout)
-            except TimeoutExpired as exc:
-                process.kill()
-                if _mswindows:
-                    # Windows accumulates the output in a single blocking
-                    # read() call run on child threads, with the timeout
-                    # being done in a join() on those threads.  communicate()
-                    # _after_ kill() is required to collect that and add it
-                    # to the exception.
-                    exc.stdout, exc.stderr = process.communicate()
-                else:
-                    # POSIX _communicate already populated the output so
-                    # far into the TimeoutExpired exception.
-                    process.wait()
-                raise
-            except:  # Including KeyboardInterrupt, communicate handled that.
-                process.kill()
-                # We don't call process.wait() as .__exit__ does that for us.
-                raise
-            retcode = process.poll()
-            if check and retcode:
->               raise CalledProcessError(retcode, process.args,
-                                         output=stdout, stderr=stderr)
-E               subprocess.CalledProcessError: Command '['date', '--date=@1789430400', '+%F']' returned non-zero exit status 1.
-
-/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/subprocess.py:571: CalledProcessError
-___________ test_ac3_gestern_zone_traegt_den_ganzen_utc_tag[9-15-0] ____________
-[gw1] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-stunde = 9, minute = 15, sekunde = 0
-
-    @pytest.mark.parametrize("stunde,minute,sekunde", [
-        (0, 0, 0), (9, 15, 0), (9, 45, 0), (23, 45, 0), (23, 59, 59),
-    ])
-    def test_ac3_gestern_zone_traegt_den_ganzen_utc_tag(stunde, minute, sekunde):
-        jetzt = datetime(2026, 9, 15, stunde, minute, sekunde, tzinfo=timezone.utc)
-        zone = gestern_zone_fuer(jetzt)
-        erwartet = (jetzt.date() - timedelta(days=1)).isoformat()
->       assert _prozesstag_unter_zone(zone, jetzt) == erwartet, (
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-            f"Zone {zone!r} traegt um {jetzt.isoformat()} nicht (UTC-Tag-1)."
-        )
-
-tests/tdd/test_gestern_zone_hilfe.py:39: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-tests/tdd/test_gestern_zone_hilfe.py:24: in _prozesstag_unter_zone
-    proc = subprocess.run(
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-input = None, capture_output = True, timeout = 10, check = True
-popenargs = (['date', '--date=@1789463700', '+%F'],)
-kwargs = {'text': True, 'env': {'TZ': '<-24>+24', 'PATH': '/usr/bin:/bin'}, 'stdout': -1, 'stderr': -1}
-
-    def run(*popenargs,
-            input=None, capture_output=False, timeout=None, check=False, **kwargs):
-        """Run command with arguments and return a CompletedProcess instance.
-    
-        The returned instance will have attributes args, returncode, stdout and
-        stderr. By default, stdout and stderr are not captured, and those attributes
-        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
-        or pass capture_output=True to capture both.
-    
-        If check is True and the exit code was non-zero, it raises a
-        CalledProcessError. The CalledProcessError object will have the return code
-        in the returncode attribute, and output & stderr attributes if those streams
-        were captured.
-    
-        If timeout (seconds) is given and the process takes too long,
-         a TimeoutExpired exception will be raised.
-    
-        There is an optional argument "input", allowing you to
-        pass bytes or a string to the subprocess's stdin.  If you use this argument
-        you may not also use the Popen constructor's "stdin" argument, as
-        it will be used internally.
-    
-        By default, all communication is in bytes, and therefore any "input" should
-        be bytes, and the stdout and stderr will be bytes. If in text mode, any
-        "input" should be a string, and stdout and stderr will be strings decoded
-        according to locale encoding, or by "encoding" if set. Text mode is
-        triggered by setting any of text, encoding, errors or universal_newlines.
-    
-        The other arguments are the same as for the Popen constructor.
-        """
-        if input is not None:
-            if kwargs.get('stdin') is not None:
-                raise ValueError('stdin and input arguments may not both be used.')
-            kwargs['stdin'] = PIPE
-    
-        if capture_output:
-            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
-                raise ValueError('stdout and stderr arguments may not be used '
-                                 'with capture_output.')
-            kwargs['stdout'] = PIPE
-            kwargs['stderr'] = PIPE
-    
-        with Popen(*popenargs, **kwargs) as process:
-            try:
-                stdout, stderr = process.communicate(input, timeout=timeout)
-            except TimeoutExpired as exc:
-                process.kill()
-                if _mswindows:
-                    # Windows accumulates the output in a single blocking
-                    # read() call run on child threads, with the timeout
-                    # being done in a join() on those threads.  communicate()
-                    # _after_ kill() is required to collect that and add it
-                    # to the exception.
-                    exc.stdout, exc.stderr = process.communicate()
-                else:
-                    # POSIX _communicate already populated the output so
-                    # far into the TimeoutExpired exception.
-                    process.wait()
-                raise
-            except:  # Including KeyboardInterrupt, communicate handled that.
-                process.kill()
-                # We don't call process.wait() as .__exit__ does that for us.
-                raise
-            retcode = process.poll()
-            if check and retcode:
->               raise CalledProcessError(retcode, process.args,
-                                         output=stdout, stderr=stderr)
-E               subprocess.CalledProcessError: Command '['date', '--date=@1789463700', '+%F']' returned non-zero exit status 1.
-
-/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/subprocess.py:571: CalledProcessError
-___________ test_ac3_gestern_zone_traegt_den_ganzen_utc_tag[9-45-0] ____________
-[gw1] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-stunde = 9, minute = 45, sekunde = 0
-
-    @pytest.mark.parametrize("stunde,minute,sekunde", [
-        (0, 0, 0), (9, 15, 0), (9, 45, 0), (23, 45, 0), (23, 59, 59),
-    ])
-    def test_ac3_gestern_zone_traegt_den_ganzen_utc_tag(stunde, minute, sekunde):
-        jetzt = datetime(2026, 9, 15, stunde, minute, sekunde, tzinfo=timezone.utc)
-        zone = gestern_zone_fuer(jetzt)
-        erwartet = (jetzt.date() - timedelta(days=1)).isoformat()
->       assert _prozesstag_unter_zone(zone, jetzt) == erwartet, (
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-            f"Zone {zone!r} traegt um {jetzt.isoformat()} nicht (UTC-Tag-1)."
-        )
-
-tests/tdd/test_gestern_zone_hilfe.py:39: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-tests/tdd/test_gestern_zone_hilfe.py:24: in _prozesstag_unter_zone
-    proc = subprocess.run(
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-input = None, capture_output = True, timeout = 10, check = True
-popenargs = (['date', '--date=@1789465500', '+%F'],)
-kwargs = {'text': True, 'env': {'TZ': '<-24>+24', 'PATH': '/usr/bin:/bin'}, 'stdout': -1, 'stderr': -1}
-
-    def run(*popenargs,
-            input=None, capture_output=False, timeout=None, check=False, **kwargs):
-        """Run command with arguments and return a CompletedProcess instance.
-    
-        The returned instance will have attributes args, returncode, stdout and
-        stderr. By default, stdout and stderr are not captured, and those attributes
-        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
-        or pass capture_output=True to capture both.
-    
-        If check is True and the exit code was non-zero, it raises a
-        CalledProcessError. The CalledProcessError object will have the return code
-        in the returncode attribute, and output & stderr attributes if those streams
-        were captured.
-    
-        If timeout (seconds) is given and the process takes too long,
-         a TimeoutExpired exception will be raised.
-    
-        There is an optional argument "input", allowing you to
-        pass bytes or a string to the subprocess's stdin.  If you use this argument
-        you may not also use the Popen constructor's "stdin" argument, as
-        it will be used internally.
-    
-        By default, all communication is in bytes, and therefore any "input" should
-        be bytes, and the stdout and stderr will be bytes. If in text mode, any
-        "input" should be a string, and stdout and stderr will be strings decoded
-        according to locale encoding, or by "encoding" if set. Text mode is
-        triggered by setting any of text, encoding, errors or universal_newlines.
-    
-        The other arguments are the same as for the Popen constructor.
-        """
-        if input is not None:
-            if kwargs.get('stdin') is not None:
-                raise ValueError('stdin and input arguments may not both be used.')
-            kwargs['stdin'] = PIPE
-    
-        if capture_output:
-            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
-                raise ValueError('stdout and stderr arguments may not be used '
-                                 'with capture_output.')
-            kwargs['stdout'] = PIPE
-            kwargs['stderr'] = PIPE
-    
-        with Popen(*popenargs, **kwargs) as process:
-            try:
-                stdout, stderr = process.communicate(input, timeout=timeout)
-            except TimeoutExpired as exc:
-                process.kill()
-                if _mswindows:
-                    # Windows accumulates the output in a single blocking
-                    # read() call run on child threads, with the timeout
-                    # being done in a join() on those threads.  communicate()
-                    # _after_ kill() is required to collect that and add it
-                    # to the exception.
-                    exc.stdout, exc.stderr = process.communicate()
-                else:
-                    # POSIX _communicate already populated the output so
-                    # far into the TimeoutExpired exception.
-                    process.wait()
-                raise
-            except:  # Including KeyboardInterrupt, communicate handled that.
-                process.kill()
-                # We don't call process.wait() as .__exit__ does that for us.
-                raise
-            retcode = process.poll()
-            if check and retcode:
->               raise CalledProcessError(retcode, process.args,
-                                         output=stdout, stderr=stderr)
-E               subprocess.CalledProcessError: Command '['date', '--date=@1789465500', '+%F']' returned non-zero exit status 1.
-
-/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/subprocess.py:571: CalledProcessError
-___________ test_ac3_gestern_zone_traegt_den_ganzen_utc_tag[23-45-0] ___________
-[gw1] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-stunde = 23, minute = 45, sekunde = 0
-
-    @pytest.mark.parametrize("stunde,minute,sekunde", [
-        (0, 0, 0), (9, 15, 0), (9, 45, 0), (23, 45, 0), (23, 59, 59),
-    ])
-    def test_ac3_gestern_zone_traegt_den_ganzen_utc_tag(stunde, minute, sekunde):
-        jetzt = datetime(2026, 9, 15, stunde, minute, sekunde, tzinfo=timezone.utc)
-        zone = gestern_zone_fuer(jetzt)
-        erwartet = (jetzt.date() - timedelta(days=1)).isoformat()
->       assert _prozesstag_unter_zone(zone, jetzt) == erwartet, (
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-            f"Zone {zone!r} traegt um {jetzt.isoformat()} nicht (UTC-Tag-1)."
-        )
-
-tests/tdd/test_gestern_zone_hilfe.py:39: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-tests/tdd/test_gestern_zone_hilfe.py:24: in _prozesstag_unter_zone
-    proc = subprocess.run(
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-input = None, capture_output = True, timeout = 10, check = True
-popenargs = (['date', '--date=@1789515900', '+%F'],)
-kwargs = {'text': True, 'env': {'TZ': '<-24>+24', 'PATH': '/usr/bin:/bin'}, 'stdout': -1, 'stderr': -1}
-
-    def run(*popenargs,
-            input=None, capture_output=False, timeout=None, check=False, **kwargs):
-        """Run command with arguments and return a CompletedProcess instance.
-    
-        The returned instance will have attributes args, returncode, stdout and
-        stderr. By default, stdout and stderr are not captured, and those attributes
-        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
-        or pass capture_output=True to capture both.
-    
-        If check is True and the exit code was non-zero, it raises a
-        CalledProcessError. The CalledProcessError object will have the return code
-        in the returncode attribute, and output & stderr attributes if those streams
-        were captured.
-    
-        If timeout (seconds) is given and the process takes too long,
-         a TimeoutExpired exception will be raised.
-    
-        There is an optional argument "input", allowing you to
-        pass bytes or a string to the subprocess's stdin.  If you use this argument
-        you may not also use the Popen constructor's "stdin" argument, as
-        it will be used internally.
-    
-        By default, all communication is in bytes, and therefore any "input" should
-        be bytes, and the stdout and stderr will be bytes. If in text mode, any
-        "input" should be a string, and stdout and stderr will be strings decoded
-        according to locale encoding, or by "encoding" if set. Text mode is
-        triggered by setting any of text, encoding, errors or universal_newlines.
-    
-        The other arguments are the same as for the Popen constructor.
-        """
-        if input is not None:
-            if kwargs.get('stdin') is not None:
-                raise ValueError('stdin and input arguments may not both be used.')
-            kwargs['stdin'] = PIPE
-    
-        if capture_output:
-            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
-                raise ValueError('stdout and stderr arguments may not be used '
-                                 'with capture_output.')
-            kwargs['stdout'] = PIPE
-            kwargs['stderr'] = PIPE
-    
-        with Popen(*popenargs, **kwargs) as process:
-            try:
-                stdout, stderr = process.communicate(input, timeout=timeout)
-            except TimeoutExpired as exc:
-                process.kill()
-                if _mswindows:
-                    # Windows accumulates the output in a single blocking
-                    # read() call run on child threads, with the timeout
-                    # being done in a join() on those threads.  communicate()
-                    # _after_ kill() is required to collect that and add it
-                    # to the exception.
-                    exc.stdout, exc.stderr = process.communicate()
-                else:
-                    # POSIX _communicate already populated the output so
-                    # far into the TimeoutExpired exception.
-                    process.wait()
-                raise
-            except:  # Including KeyboardInterrupt, communicate handled that.
-                process.kill()
-                # We don't call process.wait() as .__exit__ does that for us.
-                raise
-            retcode = process.poll()
-            if check and retcode:
->               raise CalledProcessError(retcode, process.args,
-                                         output=stdout, stderr=stderr)
-E               subprocess.CalledProcessError: Command '['date', '--date=@1789515900', '+%F']' returned non-zero exit status 1.
-
-/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/subprocess.py:571: CalledProcessError
-__________ test_ac3_gestern_zone_traegt_den_ganzen_utc_tag[23-59-59] ___________
-[gw1] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-stunde = 23, minute = 59, sekunde = 59
-
-    @pytest.mark.parametrize("stunde,minute,sekunde", [
-        (0, 0, 0), (9, 15, 0), (9, 45, 0), (23, 45, 0), (23, 59, 59),
-    ])
-    def test_ac3_gestern_zone_traegt_den_ganzen_utc_tag(stunde, minute, sekunde):
-        jetzt = datetime(2026, 9, 15, stunde, minute, sekunde, tzinfo=timezone.utc)
-        zone = gestern_zone_fuer(jetzt)
-        erwartet = (jetzt.date() - timedelta(days=1)).isoformat()
->       assert _prozesstag_unter_zone(zone, jetzt) == erwartet, (
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-            f"Zone {zone!r} traegt um {jetzt.isoformat()} nicht (UTC-Tag-1)."
-        )
-
-tests/tdd/test_gestern_zone_hilfe.py:39: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-tests/tdd/test_gestern_zone_hilfe.py:24: in _prozesstag_unter_zone
-    proc = subprocess.run(
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-input = None, capture_output = True, timeout = 10, check = True
-popenargs = (['date', '--date=@1789516799', '+%F'],)
-kwargs = {'text': True, 'env': {'TZ': '<-24>+24', 'PATH': '/usr/bin:/bin'}, 'stdout': -1, 'stderr': -1}
-
-    def run(*popenargs,
-            input=None, capture_output=False, timeout=None, check=False, **kwargs):
-        """Run command with arguments and return a CompletedProcess instance.
-    
-        The returned instance will have attributes args, returncode, stdout and
-        stderr. By default, stdout and stderr are not captured, and those attributes
-        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
-        or pass capture_output=True to capture both.
-    
-        If check is True and the exit code was non-zero, it raises a
-        CalledProcessError. The CalledProcessError object will have the return code
-        in the returncode attribute, and output & stderr attributes if those streams
-        were captured.
-    
-        If timeout (seconds) is given and the process takes too long,
-         a TimeoutExpired exception will be raised.
-    
-        There is an optional argument "input", allowing you to
-        pass bytes or a string to the subprocess's stdin.  If you use this argument
-        you may not also use the Popen constructor's "stdin" argument, as
-        it will be used internally.
-    
-        By default, all communication is in bytes, and therefore any "input" should
-        be bytes, and the stdout and stderr will be bytes. If in text mode, any
-        "input" should be a string, and stdout and stderr will be strings decoded
-        according to locale encoding, or by "encoding" if set. Text mode is
-        triggered by setting any of text, encoding, errors or universal_newlines.
-    
-        The other arguments are the same as for the Popen constructor.
-        """
-        if input is not None:
-            if kwargs.get('stdin') is not None:
-                raise ValueError('stdin and input arguments may not both be used.')
-            kwargs['stdin'] = PIPE
-    
-        if capture_output:
-            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
-                raise ValueError('stdout and stderr arguments may not be used '
-                                 'with capture_output.')
-            kwargs['stdout'] = PIPE
-            kwargs['stderr'] = PIPE
-    
-        with Popen(*popenargs, **kwargs) as process:
-            try:
-                stdout, stderr = process.communicate(input, timeout=timeout)
-            except TimeoutExpired as exc:
-                process.kill()
-                if _mswindows:
-                    # Windows accumulates the output in a single blocking
-                    # read() call run on child threads, with the timeout
-                    # being done in a join() on those threads.  communicate()
-                    # _after_ kill() is required to collect that and add it
-                    # to the exception.
-                    exc.stdout, exc.stderr = process.communicate()
-                else:
-                    # POSIX _communicate already populated the output so
-                    # far into the TimeoutExpired exception.
-                    process.wait()
-                raise
-            except:  # Including KeyboardInterrupt, communicate handled that.
-                process.kill()
-                # We don't call process.wait() as .__exit__ does that for us.
-                raise
-            retcode = process.poll()
-            if check and retcode:
->               raise CalledProcessError(retcode, process.args,
-                                         output=stdout, stderr=stderr)
-E               subprocess.CalledProcessError: Command '['date', '--date=@1789516799', '+%F']' returned non-zero exit status 1.
-
-/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/subprocess.py:571: CalledProcessError
-___ test_fixloop8_unix_socket_bind_bleibt_nutzbar_und_zaehlt_nicht_als_port ____
-[gw0] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-tmp_path = PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw0/test_fixloop8_unix_socket_bind0')
-
-    @pytest.mark.skipif(not hasattr(socket, "AF_UNIX"), reason="kein AF_UNIX")
-    def test_fixloop8_unix_socket_bind_bleibt_nutzbar_und_zaehlt_nicht_als_port(tmp_path):
-        """F003: Unix-Socket-Bind (Pfad und Abstract-Namespace) unter
-        ``--allow-unix-socket`` funktioniert (Echo-Roundtrip) und fuegt dem
-        Bind-Set der Loopback-Ports nichts hinzu (``tracking_bind``/``_is_inet``)."""
-        proc = _run_inner(tmp_path, _UNIX_SOURCE, OFFLINE_FORM)
-        _assert_plugin_loaded(proc)
-        text = _out(proc)
->       assert proc.returncode == 0, text
-E       AssertionError: ============================= test session starts ==============================
-E         platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.6.0
-E         rootdir: /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw0/test_fixloop8_unix_socket_bind0
-E         configfile: pytest.ini
-E         plugins: socket-0.8.0, xdist-3.8.0, timeout-2.4.0, anyio-4.14.2
-E         collected 2 items
-E         
-E         test_inner.py FF                                                         [100%]
-E         
-E         =================================== FAILURES ===================================
-E         __________________________ test_unix_socket_mit_pfad ___________________________
-E         
-E         tmp_path = PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10572/test_unix_socket_mit_pfad0')
-E         
-E             def test_unix_socket_mit_pfad(tmp_path):
-E                 vorher = _snapshot()
-E                 path = str(tmp_path / "s.sock")
-E                 server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-E                 try:
-E         >           server.bind(path)
-E         
-E         test_inner.py:39: 
-E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-E         
-E         self = <socket.socket [closed] fd=-1, family=1, type=1, proto=0>
-E         address = '/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10572/test_unix_socket_mit_pfad0/s.sock'
-E         
-E             def tracking_bind(self, address):
-E         >       real_bind(self, address)
-E         E       OSError: AF_UNIX path too long
-E         
-E         /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/tests/_loopback_port_guard.py:127: OSError
-E         _______________________ test_unix_socket_abstrakter_name _______________________
-E         
-E             def test_unix_socket_abstrakter_name():
-E                 # Linux-Abstract-Namespace: getsockname() liefert bytes -- ein Index [1]
-E                 # waere ein int und saehe aus wie ein Port.
-E                 vorher = _snapshot()
-E                 name = b"\0gz1755-" + str(os.getpid()).encode()
-E                 server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-E                 try:
-E         >           server.bind(name)
-E         
-E         test_inner.py:53: 
-E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-E         
-E         self = <socket.socket [closed] fd=-1, family=1, type=1, proto=0>
-E         address = b'\x00gz1755-79806'
-E         
-E             def tracking_bind(self, address):
-E         >       real_bind(self, address)
-E         E       FileNotFoundError: [Errno 2] No such file or directory
-E         
-E         /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/tests/_loopback_port_guard.py:127: FileNotFoundError
-E         =============================== warnings summary ===============================
-E         ../../../../../../../../../../Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
-E           /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
-E           The CallSpec2 alias will be removed in pytest 10.
-E           Update imports to use CallSpec instead.
-E           See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
-E             from _pytest.python import CallSpec2
-E         
-E         -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-E         =========================== short test summary info ============================
-E         FAILED test_inner.py::test_unix_socket_mit_pfad - OSError: AF_UNIX path too long
-E         FAILED test_inner.py::test_unix_socket_abstrakter_name - FileNotFoundError: [...
-E         ========================= 2 failed, 1 warning in 0.03s =========================
-E         
-E         
-E       assert 1 == 0
-E        +  where 1 = CompletedProcess(args=['/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python',...ileNotFoundError: [...\n========================= 2 failed, 1 warning in 0.03s =========================\n', stderr='').returncode
-
-tests/tdd/test_loopback_port_guard_offline_lauf.py:620: AssertionError
-_________________ test_fail_when_legacy_trips_dir_still_exists _________________
-[gw0] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-tmp_path = PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw0/test_fail_when_legacy_trips_di0')
-
-    def test_fail_when_legacy_trips_dir_still_exists(tmp_path):
-        """Given `users/henning/trips.TOT-legacy-1250-nicht-lesen/` existiert
-        noch / When der Wächter gegen diesen Root läuft / Then meldet er FAIL
-        mit dem Fundpfad im Detail."""
-        mod = _load_prod_selftest_module()
-        assert hasattr(mod, "check_dead_trips_guard"), (
-            "AC-8 verletzt: prod_selftest.check_dead_trips_guard fehlt"
-        )
-    
-        users_root = tmp_path / "users"
-        legacy = users_root / "henning" / "trips.TOT-legacy-1250-nicht-lesen"
-        legacy.mkdir(parents=True)
-    
-        finding = mod.check_dead_trips_guard(users_root=users_root)
-    
->       assert finding.get("status") == "FAIL", f"erwartet FAIL, war: {finding!r}"
-E       AssertionError: erwartet FAIL, war: {'check': 'dead_trips_guard', 'status': 'SKIPPED', 'detail': 'find fehlgeschlagen (Exit 1): sudo: a password is required'}
-E       assert 'SKIPPED' == 'FAIL'
-E         
-E         - FAIL
-E         + SKIPPED
-
-tests/tdd/test_prod_selftest_1708c_dead_trips_guard.py:63: AssertionError
-_________________ test_fail_when_plain_trips_dir_still_exists __________________
-[gw0] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-tmp_path = PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw0/test_fail_when_plain_trips_dir0')
-
-    def test_fail_when_plain_trips_dir_still_exists(tmp_path):
-        """Given `users/default/trips/` (Originalname, wie auf Staging/lokal)
-        existiert noch / When der Wächter läuft / Then FAIL -- beide
-        Namensmuster werden gleichwertig erkannt."""
-        mod = _load_prod_selftest_module()
-    
-        users_root = tmp_path / "users"
-        (users_root / "default" / "trips").mkdir(parents=True)
-    
-        finding = mod.check_dead_trips_guard(users_root=users_root)
-    
->       assert finding.get("status") == "FAIL", f"erwartet FAIL, war: {finding!r}"
-E       AssertionError: erwartet FAIL, war: {'check': 'dead_trips_guard', 'status': 'SKIPPED', 'detail': 'find fehlgeschlagen (Exit 1): sudo: a password is required'}
-E       assert 'SKIPPED' == 'FAIL'
-E         
-E         - FAIL
-E         + SKIPPED
-
-tests/tdd/test_prod_selftest_1708c_dead_trips_guard.py:80: AssertionError
-__________________ test_pass_when_neither_name_pattern_exists __________________
-[gw0] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-tmp_path = PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw0/test_pass_when_neither_name_pa0')
-
-    def test_pass_when_neither_name_pattern_exists(tmp_path):
-        """Given `users/default/` enthält nur `briefings/` (lebender Pfad) /
-        When der Wächter läuft / Then PASS."""
-        mod = _load_prod_selftest_module()
-    
-        users_root = tmp_path / "users"
-        (users_root / "default" / "briefings").mkdir(parents=True)
-    
-        finding = mod.check_dead_trips_guard(users_root=users_root)
-    
->       assert finding.get("status") == "PASS", f"erwartet PASS, war: {finding!r}"
-E       AssertionError: erwartet PASS, war: {'check': 'dead_trips_guard', 'status': 'SKIPPED', 'detail': 'find fehlgeschlagen (Exit 1): sudo: a password is required'}
-E       assert 'SKIPPED' == 'PASS'
-E         
-E         - PASS
-E         + SKIPPED
-
-tests/tdd/test_prod_selftest_1708c_dead_trips_guard.py:93: AssertionError
-_________ test_f005_open_locked_rechecks_inode_after_waiting_for_lock __________
-[gw0] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-tmp_path = PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw0/test_f005_open_locked_rechecks0')
-
-    def test_f005_open_locked_rechecks_inode_after_waiting_for_lock(tmp_path):
-        """Inode-Nachpruefung einzeln bewacht: Wartet ein Aufrufer auf die Sperre
-        und ersetzt der Vorgaenger die Datei per rename, muss der Aufrufer die
-        NEUE Datei gesperrt bekommen, nicht die verwaiste alte."""
-        import fcntl
-        import threading
-        import time
-    
-        path = tmp_path / "prod_send_release.json"
-        path.write_text("{}")
-        holder = os.open(str(path), os.O_RDWR)
-        fcntl.flock(holder, fcntl.LOCK_EX)
-    
-        result: dict = {}
-    
-        def _worker():
-            try:
-                result["fd"] = _gz_mod._gz_open_locked(path, create=False)
-            except BaseException as exc:  # Diagnose im Assert unten
-                result["exc"] = exc
-    
-        def _fds_on_path() -> int:
-            count = 0
-            for name in os.listdir("/proc/self/fd"):
-                try:
-                    if os.readlink(f"/proc/self/fd/{name}") == str(path):
-                        count += 1
-                except OSError:
-                    pass
-            return count
-    
-        worker = threading.Thread(target=_worker, daemon=True)
-        worker.start()
-        try:
-            deadline = time.monotonic() + 10
->           while _fds_on_path() < 2:
-                  ^^^^^^^^^^^^^^
-
-tests/tdd/test_prod_send_release.py:490: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-    def _fds_on_path() -> int:
-        count = 0
->       for name in os.listdir("/proc/self/fd"):
-                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-E       FileNotFoundError: [Errno 2] No such file or directory: '/proc/self/fd'
-
-tests/tdd/test_prod_send_release.py:478: FileNotFoundError
-______ test_ac12_trip_laufdauer_unter_60_prozent_der_einzelverzoegerungen ______
-[gw1] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x12813ec00>
-uhr = <tdd.test_radar_parallel_fetch._Uhr object at 0x12813f170>
-trip_umgebung = <function trip_umgebung.<locals>._bau at 0x128aa0e00>
-
-    def test_ac12_trip_laufdauer_unter_60_prozent_der_einzelverzoegerungen(
-        monkeypatch, uhr, trip_umgebung
-    ):
-        uid, trip = trip_umgebung("ac12")
-        soll = _soll_punkte(_MALLORCA, monkeypatch)
-        sechs = soll[:6]
-        assert len(sechs) == 6, f"Testvoraussetzung: sechs Zonenpunkte, waren {len(sechs)}"
-        rand = _Rand(soll, verzoegerung=lambda idx, m: 0.5).installiere(monkeypatch)
-    
-        start = _ECHT()
-        lauf = _trip_lauf(uid, rand)
-        gemessen = _ECHT() - start
-    
-        _assert_in_workern(rand, ab_index=1)
-        summe = 0.5 * len(rand.hauptabrufe())
-        assert len(rand.hauptabrufe()) == 6, f"Sechs Abrufe erwartet, waren {len(rand.hauptabrufe())}"
->       assert lauf.duration_s < 0.6 * summe, (
-            f"duration_s {lauf.duration_s:.2f}s muss unter 60 % der Summe der "
-            f"Einzelverzoegerungen ({summe:.1f}s) liegen"
-        )
-E       AssertionError: duration_s 2.29s muss unter 60 % der Summe der Einzelverzoegerungen (3.0s) liegen
-E       assert 2.2871753328945488 < (0.6 * 3.0)
-E        +  where 2.2871753328945488 = AlertCheckRunResult(alerts_sent=0, checked=1, skipped=0, duration_s=2.2871753328945488, hit_deadline=False, skipped_ids=[], failed=0).duration_s
-
-tests/tdd/test_radar_parallel_fetch.py:1334: AssertionError
------------------------------ Captured stderr call -----------------------------
-2026-08-18 07:30:00,000 INFO trip_alert: Alarm-Fenster trip=tdd-s4-trip-7cf5fb quelle=radar start=2026-08-18T10:00+00:00 ende=2026-08-18T13:27+00:00
------------------------------- Captured log call -------------------------------
-INFO     trip_alert:trip_alert.py:205 Alarm-Fenster trip=tdd-s4-trip-7cf5fb quelle=radar start=2026-08-18T10:00+00:00 ende=2026-08-18T13:27+00:00
-___ TestGateWriteVerdictModeA.test_write_verdict_verified_includes_timestamp ___
-[gw1] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-self = <tdd.test_staging_gate.TestGateWriteVerdictModeA object at 0x11ce82240>
-tmp_path = PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw1/test_write_verdict_verified_in0')
-
-    def test_write_verdict_verified_includes_timestamp(self, tmp_path):
-        """AC-2: e2e_verified.json enthält verified_at als ISO-Timestamp."""
-        findings = tmp_path / "findings.json"
-        findings.write_text(json.dumps([]))
-        out_path = tmp_path / "e2e_verified.json"
-        _run_gate([
-            "--write-verdict", "VERIFIED: smoke only", "--langs", "de,en",
-            "--findings-json", str(findings),
-            "--e2e-path", str(out_path),
-        ])
->       assert out_path.exists()
-E       AssertionError: assert False
-E        +  where False = exists()
-E        +    where exists = PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw1/test_write_verdict_verified_in0/e2e_verified.json').exists
-
-tests/tdd/test_staging_gate.py:430: AssertionError
-______ TestGateWriteVerdictModeA.test_write_verdict_verified_creates_file ______
-[gw0] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-self = <tdd.test_staging_gate.TestGateWriteVerdictModeA object at 0x120a6b020>
-tmp_path = PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw0/test_write_verdict_verified_cr0')
-
-    def test_write_verdict_verified_creates_file(self, tmp_path):
-        """AC-2: --write-verdict VERIFIED schreibt e2e_verified.json mit verified_commit."""
-        findings = tmp_path / "findings.json"
-        findings.write_text(json.dumps([
-            {"ac": "AC-1", "status": "PASS", "url": "https://staging.gregor20.henemm.com/trips:AC-1", "evidence": "button gefunden"},
-        ]))
-        out_path = tmp_path / "e2e_verified.json"
-        rc, out, err = _run_gate([
-            "--write-verdict", "VERIFIED: 1/1 ACs grün", "--langs", "de,en",
-            "--findings-json", str(findings),
-            "--e2e-path", str(out_path),
-        ])
->       assert rc == 0, f"Erwartet Exit 0 bei VERIFIED, bekam {rc}.\nstdout: {out}\nstderr: {err}"
-E       AssertionError: Erwartet Exit 0 bei VERIFIED, bekam 1.
-E         stdout: 
-E         stderr: FEHLER: Zugangsdaten fuer den Browserlauf fehlen (GZ_VALIDATOR_USER, GZ_VALIDATOR_PASS, GZ_AUTH_USER, GZ_AUTH_PASS) — der Nachweis ist nicht erbringbar. Kein Freifahrtschein: Gate blockt.
-E         [staging-gate] FEHLER: Scope 'full-stack' beruehrt das Frontend, aber der Browserlauf ueber die Kernseiten wurde nicht bestanden (Issue #1558). Verdict verweigert. Echter Notfall (Staging tot o.ae.): GZ_SKIP_FRONTEND_BROWSER_GATE=1 setzen — laut, geloggt, und die Attestation wird als ungeprueft markiert. GZ_SKIP_E2E_GATE wirkt hier NICHT (nur im Deploy-Check).
-E         
-E       assert 1 == 0
-
-tests/tdd/test_staging_gate.py:406: AssertionError
-_____ TestGateWriteVerdictModeA.test_write_verdict_ambiguous_returns_exit0 _____
-[gw0] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-self = <tdd.test_staging_gate.TestGateWriteVerdictModeA object at 0x120a6bda0>
-tmp_path = PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw0/test_write_verdict_ambiguous_r0')
-
-    def test_write_verdict_ambiguous_returns_exit0(self, tmp_path):
-        """AMBIGUOUS → Exit 0 (kein harter Block, aber kein VERIFIED)."""
-        findings = tmp_path / "findings.json"
-        findings.write_text(json.dumps([]))
-        out_path = tmp_path / "e2e_verified.json"
-        rc, _, _ = _run_gate([
-            "--write-verdict", "AMBIGUOUS: Screenshot nicht auswertbar", "--langs", "de,en",
-            "--findings-json", str(findings),
-            "--e2e-path", str(out_path),
-        ])
->       assert rc == 0, f"AMBIGUOUS soll Exit 0 liefern, bekam {rc}"
-E       AssertionError: AMBIGUOUS soll Exit 0 liefern, bekam 1
-E       assert 1 == 0
-
-tests/tdd/test_staging_gate.py:477: AssertionError
-_ TestFix4VerdictWhitelistCaseSensitiveAndTrimmed.test_padded_correct_case_verified_is_accepted_and_passes_check_roundtrip _
-[gw1] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-self = <tdd.test_staging_gate.TestFix4VerdictWhitelistCaseSensitiveAndTrimmed object at 0x11ce82750>
-tmp_path = PosixPath('/private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw1/test_padded_correct_case_verif0')
-
-    def test_padded_correct_case_verified_is_accepted_and_passes_check_roundtrip(
-        self, tmp_path
-    ):
-        """Schreib-/Lese-Rundlauf: ' VERIFIED: mit rand ' (nur Rand-Whitespace,
-        korrekte Gross-/Kleinschreibung) wird getrimmt akzeptiert UND ein
-        anschliessender --check-Lauf gegen genau diese Datei akzeptiert sie
-        ebenfalls (F001-Kern: Schreib- und Lese-Pfad duerfen nie auseinander-
-        laufen)."""
-        out_path = tmp_path / "e2e_verified.json"
-        findings = tmp_path / "findings.json"
-        findings.write_text(json.dumps([]))
-    
-        rc_write, out_w, err_w = _run_gate(
-            [
-                "--write-verdict", " VERIFIED: mit rand ", "--langs", "de,en",
-                "--findings-json", str(findings),
-                "--e2e-path", str(out_path),
-            ]
-        )
->       assert rc_write == 0, (
-            f"' VERIFIED: mit rand ' (korrekte Gross-/Kleinschreibung, nur "
-            f"Rand-Whitespace) muss Exit 0 liefern, bekam {rc_write}.\n"
-            f"stdout: {out_w}\nstderr: {err_w}"
-        )
-E       AssertionError: ' VERIFIED: mit rand ' (korrekte Gross-/Kleinschreibung, nur Rand-Whitespace) muss Exit 0 liefern, bekam 1.
-E         stdout: 
-E         stderr: FEHLER: Zugangsdaten fuer den Browserlauf fehlen (GZ_VALIDATOR_USER, GZ_VALIDATOR_PASS, GZ_AUTH_USER, GZ_AUTH_PASS) — der Nachweis ist nicht erbringbar. Kein Freifahrtschein: Gate blockt.
-E         [staging-gate] FEHLER: Scope 'full-stack' beruehrt das Frontend, aber der Browserlauf ueber die Kernseiten wurde nicht bestanden (Issue #1558). Verdict verweigert. Echter Notfall (Staging tot o.ae.): GZ_SKIP_FRONTEND_BROWSER_GATE=1 setzen — laut, geloggt, und die Attestation wird als ungeprueft markiert. GZ_SKIP_E2E_GATE wirkt hier NICHT (nur im Deploy-Check).
-E         
-E       assert 1 == 0
-
-tests/tdd/test_staging_gate.py:834: AssertionError
-_____________ test_checkout_root_derives_from_channel_module_depth _____________
-[gw0] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-    def test_checkout_root_derives_from_channel_module_depth():
-        """`<wurzel>/src/output/channels/<datei>.py` -> `<wurzel>`."""
->       assert checkout_root(
-            Path("/home/hem/gregor_zwanzig/src/output/channels/telegram.py")  # gz-main-path: Beispiel-EINGABE fuer die Wurzel-Ableitung, kein Ladepfad — der echte Hauptrepo-Pfad ist hier bedeutungstragend, weil die naechste Zusicherung ihn gegen gregor_zwanzig_staging abgrenzt
-        ) == Path("/home/hem/gregor_zwanzig")
-E       AssertionError: assert PosixPath('/System/Volumes/Data/home/hem/gregor_zwanzig') == PosixPath('/home/hem/gregor_zwanzig')
-E        +  where PosixPath('/System/Volumes/Data/home/hem/gregor_zwanzig') = checkout_root(PosixPath('/home/hem/gregor_zwanzig/src/output/channels/telegram.py'))
-E        +    where PosixPath('/home/hem/gregor_zwanzig/src/output/channels/telegram.py') = Path('/home/hem/gregor_zwanzig/src/output/channels/telegram.py')
-E        +  and   PosixPath('/home/hem/gregor_zwanzig') = Path('/home/hem/gregor_zwanzig')
-
-tests/tdd/test_telegram_origin_guard.py:216: AssertionError
-_________ test_ohne_nachweis_ist_das_gate_zu_und_die_ci_erzeugt_keinen _________
-[gw0] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-sb = <test_ci_prod_gate.Sandbox object at 0x12cd5cdd0>
-
-    def test_ohne_nachweis_ist_das_gate_zu_und_die_ci_erzeugt_keinen(sb: Sandbox):
-        """AC-1: Code-Stand auf origin/main ohne Nachweis -> closed, Nachweis-Dir leer."""
-        sb.land("src/app.py", "X = 1\n")
-        assert sb.proofs() == []
-    
-        proc = _run_gate(sb.checkout)
-    
->       assert proc.returncode == 0, f"stdout={proc.stdout} stderr={proc.stderr}"
-E       AssertionError: stdout= stderr=Von /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/ci-prod-gate-9da0fsxa/origin
-E            86f55c4..5ba375c  main       -> origin/main
-E         [e2e-nachweis-holen] refs/notes/e2e-verified existiert auf origin (noch) nicht — keine Nachweise zu holen.
-E         /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci_prod_gate.sh: line 54: scope_args[@]: unbound variable
-E         
-E       assert 1 == 0
-E        +  where 1 = CompletedProcess(args=['bash', '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci...r_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci_prod_gate.sh: line 54: scope_args[@]: unbound variable\n').returncode
-
-tests/test_ci_prod_gate.py:160: AssertionError
-___________ test_echter_nachweis_fuer_den_zielstand_oeffnet_das_gate ___________
-[gw1] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-sb = <test_ci_prod_gate.Sandbox object at 0x125f483e0>
-
-    def test_echter_nachweis_fuer_den_zielstand_oeffnet_das_gate(sb: Sandbox):
-        """AC-2: gueltiger, vom echten Erzeuger geschriebener Nachweis -> open."""
-        sb.land("src/app.py", "X = 2\n")
-        sha = sb.verify_session_head()
-        assert sb.proofs() == [f"{sha}.json"]
-    
-        proc = _run_gate(sb.checkout)
-    
->       assert proc.returncode == 0, f"stdout={proc.stdout} stderr={proc.stderr}"
-E       AssertionError: stdout= stderr=Von /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/ci-prod-gate-z5mc8otc/origin
-E            86f55c4..5c3a582  main       -> origin/main
-E         [e2e-nachweis-holen] fertig (0 Nachweis-Datei(en) neu geschrieben).
-E         /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci_prod_gate.sh: line 54: scope_args[@]: unbound variable
-E         
-E       assert 1 == 0
-E        +  where 1 = CompletedProcess(args=['bash', '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci...r_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci_prod_gate.sh: line 54: scope_args[@]: unbound variable\n').returncode
-
-tests/test_ci_prod_gate.py:173: AssertionError
-__________ test_gate_aendert_weder_head_noch_arbeitsbaum_noch_status ___________
-[gw1] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-sb = <test_ci_prod_gate.Sandbox object at 0x12affc380>
-
-    def test_gate_aendert_weder_head_noch_arbeitsbaum_noch_status(sb: Sandbox):
-        """AC-4: uncommittete getrackte Aenderung + zurueckliegender HEAD bleiben unberuehrt."""
-        sb.land("src/app.py", "X = 5\n")
-        (sb.checkout / "README.md").write_text("WIP einer parallelen Session\n", encoding="utf-8")
-    
-        def snapshot() -> dict:
-            return {
-                "head": _git(sb.checkout, "rev-parse", "HEAD").stdout,
-                "status": _git(sb.checkout, "status", "--porcelain", "--untracked-files=all").stdout,
-                "diff": _git(sb.checkout, "diff").stdout,
-                "stash": _git(sb.checkout, "stash", "list").stdout,
-                "tags": _git(sb.checkout, "tag", "--list").stdout,
-                "readme": (sb.checkout / "README.md").read_text(encoding="utf-8"),
-                "app": (sb.checkout / "src" / "app.py").read_text(encoding="utf-8"),
-            }
-    
-        before = snapshot()
-        assert before["status"].strip(), "Vorbedingung: Arbeitsbaum muss schmutzig sein"
-    
-        proc = _run_gate(sb.checkout)
-    
->       assert proc.returncode == 0, f"stdout={proc.stdout} stderr={proc.stderr}"
-E       AssertionError: stdout= stderr=Von /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/ci-prod-gate-dk3a4vmw/origin
-E            a32298b..a09c394  main       -> origin/main
-E         [e2e-nachweis-holen] refs/notes/e2e-verified existiert auf origin (noch) nicht — keine Nachweise zu holen.
-E         /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci_prod_gate.sh: line 54: scope_args[@]: unbound variable
-E         
-E       assert 1 == 0
-E        +  where 1 = CompletedProcess(args=['bash', '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci...r_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci_prod_gate.sh: line 54: scope_args[@]: unbound variable\n').returncode
-
-tests/test_ci_prod_gate.py:210: AssertionError
-___ test_nachweis_fuer_aelteren_stand_genuegt_nicht_fuer_neueren_code_commit ___
-[gw0] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-sb = <test_ci_prod_gate.Sandbox object at 0x12cc4e9c0>
-
-    def test_nachweis_fuer_aelteren_stand_genuegt_nicht_fuer_neueren_code_commit(sb: Sandbox):
-        """AC-3: Nachweis fuer B, danach Code-Commit C auf origin/main -> closed."""
-        sb.land("src/app.py", "X = 3\n")
-        sb.verify_session_head()
-        sb.land("src/app.py", "X = 4\n")
-    
-        proc = _run_gate(sb.checkout)
-    
->       assert proc.returncode == 0, f"stdout={proc.stdout} stderr={proc.stderr}"
-E       AssertionError: stdout= stderr=Von /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/ci-prod-gate-66klbvjc/origin
-E            4cc308c..7b1233b  main       -> origin/main
-E         [e2e-nachweis-holen] fertig (0 Nachweis-Datei(en) neu geschrieben).
-E         /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci_prod_gate.sh: line 54: scope_args[@]: unbound variable
-E         
-E       assert 1 == 0
-E        +  where 1 = CompletedProcess(args=['bash', '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci...r_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci_prod_gate.sh: line 54: scope_args[@]: unbound variable\n').returncode
-
-tests/test_ci_prod_gate.py:185: AssertionError
-____________ test_reiner_doku_merge_oeffnet_das_gate_ohne_nachweis _____________
-[gw0] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-sb = <test_ci_prod_gate.Sandbox object at 0x12d36a720>
-
-    def test_reiner_doku_merge_oeffnet_das_gate_ohne_nachweis(sb: Sandbox):
-        """AC-6: nur .md/docs geaendert -> open, auch ohne Nachweis."""
-        sb.land("README.md", "neue Doku\n")
-        sb.land("docs/notiz.md", "mehr Doku\n")
-        assert sb.proofs() == []
-    
-        proc = _run_gate(sb.checkout)
-    
->       assert proc.returncode == 0, f"stdout={proc.stdout} stderr={proc.stderr}"
-E       AssertionError: stdout= stderr=Von /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/ci-prod-gate-a_7kg999/origin
-E            151ba4d..28d7511  main       -> origin/main
-E         [e2e-nachweis-holen] refs/notes/e2e-verified existiert auf origin (noch) nicht — keine Nachweise zu holen.
-E         /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci_prod_gate.sh: line 54: scope_args[@]: unbound variable
-E         
-E       assert 1 == 0
-E        +  where 1 = CompletedProcess(args=['bash', '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci...r_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci_prod_gate.sh: line 54: scope_args[@]: unbound variable\n').returncode
-
-tests/test_ci_prod_gate.py:235: AssertionError
-__________________ test_geerbtes_skip_flag_wird_neutralisiert __________________
-[gw1] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-sb = <test_ci_prod_gate.Sandbox object at 0x12b78e480>
-
-    def test_geerbtes_skip_flag_wird_neutralisiert(sb: Sandbox):
-        """F002: GZ_SKIP_E2E_GATE=1 in der Umgebung darf das Gate nicht oeffnen."""
-        sb.land("src/app.py", "X = 9\n")
-    
-        proc = _run_gate_env(sb.checkout, {"GZ_SKIP_E2E_GATE": "1"})
-    
->       assert proc.returncode == 0, f"stdout={proc.stdout} stderr={proc.stderr}"
-E       AssertionError: stdout= stderr=Von /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/ci-prod-gate-1p5whrnm/origin
-E            1740b2c..ad6867b  main       -> origin/main
-E         [e2e-nachweis-holen] refs/notes/e2e-verified existiert auf origin (noch) nicht — keine Nachweise zu holen.
-E         /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci_prod_gate.sh: line 54: scope_args[@]: unbound variable
-E         
-E       assert 1 == 0
-E        +  where 1 = CompletedProcess(args=['bash', '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci...r_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci_prod_gate.sh: line 54: scope_args[@]: unbound variable\n').returncode
-
-tests/test_ci_prod_gate.py:287: AssertionError
-_______________ test_ac2_ci_prod_gate_holt_die_note_und_oeffnet ________________
-[gw0] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-welt = <test_e2e_nachweis_transport.Welt object at 0x12bb5b5f0>
-
-    def test_ac2_ci_prod_gate_holt_die_note_und_oeffnet(welt: Welt):
-        """Nur eine Note auf origin (keine lokale Datei auf dem Server) -> ci_prod_gate.sh
-        holt sie vor dem Gate und meldet PROD_GATE=open."""
-        c1 = welt.land("src/app.py", "X = 50\n")
-        payload = _real_payload(welt, c1)
-        welt.push_note(c1, json.dumps(payload, indent=2))
-        assert welt.server_proofs() == []
-    
-        proc = _run_ci_gate(welt.server)
-    
->       assert proc.returncode == 0, f"stdout={proc.stdout} stderr={proc.stderr}"
-E       AssertionError: stdout= stderr=Von /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/e2e-nachweis-transport-ghafwich/origin
-E            bf5e290..8e46a65  main       -> origin/main
-E         [e2e-nachweis-holen] Nachweis fuer 8e46a658 abgelegt: /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/e2e-nachweis-transport-ghafwich/server/.claude/e2e_verified/8e46a658a040c2c7a4e9c3bc783a70f229fd4d32.json
-E         [e2e-nachweis-holen] fertig (1 Nachweis-Datei(en) neu geschrieben).
-E         /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci_prod_gate.sh: line 54: scope_args[@]: unbound variable
-E         
-E       assert 1 == 0
-E        +  where 1 = CompletedProcess(args=['bash', '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci...r_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci_prod_gate.sh: line 54: scope_args[@]: unbound variable\n').returncode
-
-tests/test_e2e_nachweis_transport.py:469: AssertionError
-_________ test_ac2_ci_prod_gate_bleibt_zu_bei_note_mit_fremdem_commit __________
-[gw1] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-welt = <test_e2e_nachweis_transport.Welt object at 0x12b7bf290>
-
-    def test_ac2_ci_prod_gate_bleibt_zu_bei_note_mit_fremdem_commit(welt: Welt):
-        c1 = welt.land("src/app.py", "X = 60\n")
-        payload = _real_payload(welt, c1)
-        c2 = welt.land("src/app.py", "X = 61\n")
-        welt.push_note(c2, json.dumps(payload, indent=2))  # verified_commit = c1
-    
-        proc = _run_ci_gate(welt.server)
-    
->       assert proc.returncode == 0, f"stdout={proc.stdout} stderr={proc.stderr}"
-E       AssertionError: stdout= stderr=Von /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/e2e-nachweis-transport-tfsympv2/origin
-E            3ae664a..0a3b288  main       -> origin/main
-E         [e2e-nachweis-holen] Note an 0a3b288b verworfen (unlesbar oder verified_commit passt nicht).
-E         [e2e-nachweis-holen] fertig (0 Nachweis-Datei(en) neu geschrieben).
-E         /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci_prod_gate.sh: line 54: scope_args[@]: unbound variable
-E         
-E       assert 1 == 0
-E        +  where 1 = CompletedProcess(args=['bash', '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci...r_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci_prod_gate.sh: line 54: scope_args[@]: unbound variable\n').returncode
-
-tests/test_e2e_nachweis_transport.py:482: AssertionError
-_______ test_ac1_ac2_ende_zu_ende_sitzung_attestiert_server_gate_oeffnet _______
-[gw0] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/bin/python
-
-welt = <test_e2e_nachweis_transport.Welt object at 0x12c2fea80>
-
-    def test_ac1_ac2_ende_zu_ende_sitzung_attestiert_server_gate_oeffnet(welt: Welt):
-        """Sitzung ausserhalb des Servers: write-verdict veroeffentlicht, der Server
-        (ohne lokale Datei) sieht den Nachweis ueber ci_prod_gate.sh."""
-        sha = welt.land("src/app.py", "X = 70\n")
-        proc = welt.write_verdict()
-        assert proc.returncode == 0, proc.stdout + proc.stderr
-    
-        gate = _run_ci_gate(welt.server)
-    
->       assert _gate_lines(gate) == ["PROD_GATE=open"], gate.stdout + gate.stderr
-E       AssertionError: Von /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/e2e-nachweis-transport-yfj8_kfy/origin
-E            3ae664a..7b9ae72  main       -> origin/main
-E         [e2e-nachweis-holen] Nachweis fuer 7b9ae721 abgelegt: /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/e2e-nachweis-transport-yfj8_kfy/server/.claude/e2e_verified/7b9ae7214436c45fff13f0401e891e0bce74e35f.json
-E         [e2e-nachweis-holen] fertig (1 Nachweis-Datei(en) neu geschrieben).
-E         /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/scripts/ci_prod_gate.sh: line 54: scope_args[@]: unbound variable
-E         
-E       assert [] == ['PROD_GATE=open']
-E         
-E         Right contains one more item: 'PROD_GATE=open'
-E         Use -v to get more diff
-
-tests/test_e2e_nachweis_transport.py:496: AssertionError
+.........................                                                [100%]
 =============================== warnings summary ===============================
 .venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
 .venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
 .venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
-  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
   The CallSpec2 alias will be removed in pytest 10.
   Update imports to use CallSpec instead.
   See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
@@ -1573,7 +962,9 @@ tests/test_e2e_nachweis_transport.py:496: AssertionError
 tests/conftest.py:130
 tests/conftest.py:130
 tests/conftest.py:130
-  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+tests/conftest.py:130
+tests/conftest.py:130
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
     from starlette.testclient import TestClient
 
 tests/tdd/test_ortsvergleich_hoehe_und_cache.py: 1 warning
@@ -1584,7 +975,7 @@ tests/tdd/test_thunder_enrichment_shared_path.py: 1 warning
 tests/tdd/test_thunder_named_signals_enrichment.py: 4 warnings
 tests/tdd/test_wegpunkt_hoehe_im_request.py: 5 warnings
 tests/test_provider_tz_normalization.py: 2 warnings
-  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/lib/python3.12/site-packages/pytest_socket/__init__.py:356: UserWarning: A test tried to use socket.socket.connect() with host "138.22.189.233" (allowed: "127.0.0.1,::1,localhost (127.0.0.1,::1)").
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/.venv/lib/python3.12/site-packages/pytest_socket/__init__.py:356: UserWarning: A test tried to use socket.socket.connect() with host "138.22.189.233" (allowed: "127.0.0.1,::1,localhost (127.0.0.1,::1)").
     raise SocketConnectBlockedError(allowed_list, host)
 
 tests/tdd/test_3047_p9_ausblick_umbruch.py: 4 warnings
@@ -1627,7 +1018,7 @@ tests/tdd/test_erstes_planmaessiges_briefing_marker.py: 6 warnings
 tests/tdd/test_feat_3260_s1c_zusammenfassung_telegram.py: 5 warnings
 tests/tdd/test_feat_3260_s2a_orte_zustellbilanz.py: 5 warnings
 tests/tdd/test_feat_3260_s2b2_orte_mail_nachholen.py: 5 warnings
-tests/tdd/test_feat_3260_tabelle_form_je_stelle.py: 24 warnings
+tests/tdd/test_feat_3260_tabelle_form_je_stelle.py: 40 warnings
 tests/tdd/test_i18n_umlaut_pruefen_3592.py: 8 warnings
 tests/tdd/test_issue_461_compare_preset_dispatch.py: 5 warnings
 tests/tdd/test_orte_bereichsname_in_ausgaben.py: 8 warnings
@@ -1648,45 +1039,22 @@ tests/unit/test_compare_preview_second_call_uses_cache.py: 3 warnings
 tests/unit/test_compare_versand_parallel.py: 6 warnings
 tests/unit/test_compare_vertretungshinweis_aufrufer.py: 1 warning
 tests/unit/test_compare_vertretungshinweis_nachtrag.py: 1 warning
-  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/src/services/scheduler_dispatch_service.py:653: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/src/services/scheduler_dispatch_service.py:653: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
     entry["letzter_versand"] = _datetime.utcnow().isoformat() + "Z"
 
 tests/tdd/test_abruf_kontingent_interaktiv.py: 1 warning
 tests/tdd/test_compare_outlook.py: 1 warning
+tests/tdd/test_compare_preset_send.py: 1 warning
 tests/tdd/test_fix_3245_niederschlagsart.py: 56 warnings
 tests/tdd/test_hail_flag_wmo_signal.py: 2 warnings
 tests/tdd/test_issue_1141_cross_provider_fallback.py: 1 warning
 tests/test_slf_bulletin_abdeckung.py: 1 warning
-  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/lib/python3.12/site-packages/pytest_socket/__init__.py:356: UserWarning: A test tried to use socket.socket.connect() with host "141.38.2.164" (allowed: "127.0.0.1,::1,localhost (127.0.0.1,::1)").
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/.venv/lib/python3.12/site-packages/pytest_socket/__init__.py:356: UserWarning: A test tried to use socket.socket.connect() with host "141.38.2.164" (allowed: "127.0.0.1,::1,localhost (127.0.0.1,::1)").
     raise SocketConnectBlockedError(allowed_list, host)
 
 tests/tdd/test_abruf_kontingent_manuell.py::test_anreicherung_wird_im_kontext_dem_nutzer_zugerechnet
-  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/lib/python3.12/site-packages/pytest_socket/__init__.py:356: UserWarning: A test tried to use socket.socket.connect() with host "188.40.99.226" (allowed: "127.0.0.1,::1,localhost (127.0.0.1,::1)").
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/.venv/lib/python3.12/site-packages/pytest_socket/__init__.py:356: UserWarning: A test tried to use socket.socket.connect() with host "167.114.211.86" (allowed: "127.0.0.1,::1,localhost (127.0.0.1,::1)").
     raise SocketConnectBlockedError(allowed_list, host)
-
-tests/tdd/test_alert_validator_subject_contains_2813.py::test_cli_kein_treffer_endet_mit_exit_2[official]
-tests/tdd/test_alert_validator_subject_contains_2813.py::test_leeres_fragment_wird_abgelehnt[-official]
-tests/tdd/test_alert_validator_subject_contains_2813.py::test_leeres_fragment_wird_abgelehnt[   -official]
-  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-    f"validated_at: '{datetime.utcnow().isoformat()}'",
-
-tests/tdd/test_alert_validator_subject_contains_2813.py: 6 warnings
-tests/tdd/test_briefing_validator_noop_not_pass.py: 1 warning
-tests/tdd/test_compare_validator_mail_selection.py: 3 warnings
-tests/tdd/test_deviation_alert_mail_validator.py: 7 warnings
-tests/tdd/test_issue_465_workflow_optimierung.py: 1 warning
-tests/tdd/test_issue_816_alert_deviation.py: 1 warning
-tests/tdd/test_validator_log_shared_repo_path.py: 10 warnings
-tests/tdd/test_validator_log_unique_filenames.py: 30 warnings
-tests/tdd/test_validatoren_lang_verdrahtung.py: 16 warnings
-  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.claude/hooks/_validator_log.py:67: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S_%f")
-
-tests/tdd/test_alert_validator_subject_contains_2813.py::test_cli_kein_treffer_endet_mit_exit_2[radar]
-tests/tdd/test_alert_validator_subject_contains_2813.py::test_leeres_fragment_wird_abgelehnt[-radar]
-tests/tdd/test_alert_validator_subject_contains_2813.py::test_leeres_fragment_wird_abgelehnt[   -radar]
-  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-    f"validated_at: '{datetime.utcnow().isoformat()}'",
 
 tests/tdd/test_befehle_pausierte_vergleiche.py: 1 warning
 tests/tdd/test_befehle_premium_sms_e2e.py: 2 warnings
@@ -1700,16 +1068,29 @@ tests/tdd/test_trip_schreibsperre.py: 1 warning
 tests/tdd/test_vergleich_pause_weiter.py: 6 warnings
 tests/tdd/test_vergleichs_mail_antwortbefehle.py: 2 warnings
 tests/unit/test_user_dir_guard_zwei_nutzer.py: 2 warnings
-  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/src/services/scheduler_dispatch_service.py:676: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/src/services/scheduler_dispatch_service.py:676: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
     now_iso = _datetime.utcnow().isoformat() + "Z"
 
 tests/tdd/test_briefing_validator_noop_not_pass.py::test_noop_validation_log_marks_not_passed_and_skipped
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw1/test_noop_validation_log_marks0/hooks_briefing_validator_noop_log/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  /tmp/pytest-of-runner/pytest-0/popen-gw1/test_noop_validation_log_marks0/hooks_briefing_validator_noop_log/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
     "validated_at": datetime.utcnow().isoformat(),
 
+tests/tdd/test_briefing_validator_noop_not_pass.py: 1 warning
+tests/tdd/test_compare_validator_mail_selection.py: 3 warnings
+tests/tdd/test_deviation_alert_mail_validator.py: 7 warnings
+tests/tdd/test_issue_465_workflow_optimierung.py: 1 warning
+tests/tdd/test_issue_816_alert_deviation.py: 1 warning
+tests/tdd/test_validator_log_shared_repo_path.py: 10 warnings
+tests/tdd/test_validatoren_lang_verdrahtung.py: 16 warnings
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/.claude/hooks/_validator_log.py:67: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S_%f")
+
+tests/tdd/test_bug305_mobile_email.py::TestMobileLayoutPlaywright::test_header_row_hidden_at_375px
+tests/tdd/test_bug305_mobile_email.py::TestMobileCompactLayoutPlaywright::test_mobile_compact_no_overflow_at_375px
 tests/tdd/test_bug305_mobile_email.py::TestMobileCompactLayoutPlaywright::test_desktop_only_hidden_at_375px
 tests/tdd/test_bug305_mobile_email.py::TestMobileLayoutPlaywright::test_table_has_no_internal_overflow_at_375px
-  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/lib/python3.12/site-packages/_pytest/fixtures.py:1392: PytestRemovedIn10Warning: Class-scoped fixtures defined as instance methods are deprecated.
+tests/tdd/test_bug305_mobile_email.py::TestMobileCompactLayoutPlaywright::test_mobile_compact_visible_at_375px
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/.venv/lib/python3.12/site-packages/_pytest/fixtures.py:1392: PytestRemovedIn10Warning: Class-scoped fixtures defined as instance methods are deprecated.
   Instance attributes set in the 'html_path' fixture will NOT be visible to test methods,
   as each test gets a new instance while the fixture runs only once per class.
   Use a @classmethod decorator below @pytest.fixture and set attributes on cls instead.
@@ -1718,32 +1099,45 @@ tests/tdd/test_bug305_mobile_email.py::TestMobileLayoutPlaywright::test_table_ha
 
 tests/tdd/test_bug_338_openmeteo_call_counter.py::test_ac2_trend_path_sets_source_trend
 tests/tdd/test_bug_338_openmeteo_call_counter.py::test_ac2_preview_path_sets_source_vorschau
-  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/lib/python3.12/site-packages/pytest_socket/__init__.py:110: UserWarning: A test tried to use socket.getaddrinfo.
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/.venv/lib/python3.12/site-packages/pytest_socket/__init__.py:110: UserWarning: A test tried to use socket.getaddrinfo.
     raise SocketBlockedError("A test tried to use socket.getaddrinfo.")
 
+tests/tdd/test_compare_validator_mail_selection.py::test_age_limit_cannot_be_stretched_into_a_silent_shutdown
+tests/tdd/test_compare_validator_mail_selection.py::test_age_limit_cannot_be_stretched_into_a_silent_shutdown
 tests/tdd/test_compare_validator_mail_selection.py::test_validation_log_records_age_guard_reason_in_plain_text
-tests/tdd/test_compare_validator_mail_selection.py::test_age_limit_cannot_be_stretched_into_a_silent_shutdown
-tests/tdd/test_compare_validator_mail_selection.py::test_age_limit_cannot_be_stretched_into_a_silent_shutdown
 tests/tdd/test_issue_465_workflow_optimierung.py::test_ac10_email_validator_creates_yaml_log
-  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
     "validated_at": datetime.utcnow().isoformat(),
 
-tests/tdd/test_core_mail_egress_deny.py::test_ac6_localhost_wird_vom_mail_riegel_nicht_abgewiesen
-  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/tests/_loopback_port_guard.py:101: UserWarning: A test tried to use socket.socket.connect() with host "127.0.0.1:1" (allowed: "127.0.0.1,::1,localhost").
-    return SocketConnectBlockedError(_allowed_list, host if isinstance(host, str) else None)
-
-tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_keine_mail_im_postfach_ist_exit_1[leeres_postfach]
 tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_keine_mail_im_postfach_ist_exit_1[nur_fremde_mailtypen]
-tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_einzige_alarm_mail_mit_fremdem_absender_bleibt_exit_2
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_keine_mail_im_postfach_ist_exit_1[leeres_postfach]
 tests/tdd/test_deviation_alert_mail_validator.py::test_ac8_alte_alarm_mail_im_hauptlauf_bleibt_exit_2[zu_alt]
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_einzige_alarm_mail_mit_fremdem_absender_bleibt_exit_2
 tests/tdd/test_deviation_alert_mail_validator.py::test_ac8_alte_alarm_mail_im_hauptlauf_bleibt_exit_2[ohne_serverzeit]
-tests/tdd/test_deviation_alert_mail_validator.py::test_f019_postfach_weg_prueft_absender_ohne_naht[dienst_absender]
 tests/tdd/test_deviation_alert_mail_validator.py::test_f019_postfach_weg_prueft_absender_ohne_naht[fremder_absender]
-  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.claude/hooks/deviation_alert_mail_validator.py:539: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+tests/tdd/test_deviation_alert_mail_validator.py::test_f019_postfach_weg_prueft_absender_ohne_naht[dienst_absender]
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/.claude/hooks/deviation_alert_mail_validator.py:539: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
     f"validated_at: '{datetime.utcnow().isoformat()}'", f"workflow_id: {q(workflow_id)}",
 
+tests/tdd/test_file_lock_timeout.py::test_update_logs_warning_with_lock_path_when_timed_out[throttle_store]
+  /home/runner/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=3040) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+tests/tdd/test_file_lock_timeout.py::test_update_does_not_raise_when_lock_times_out[throttle_store]
+  /home/runner/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=3043) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+tests/tdd/test_file_lock_timeout.py::test_update_does_not_raise_when_lock_times_out[forecast_budget]
+  /home/runner/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=3034) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+tests/tdd/test_file_lock_timeout.py::test_acquire_exclusive_returns_false_when_locked_by_other_process
+tests/tdd/test_file_lock_timeout.py::test_update_logs_warning_with_lock_path_when_timed_out[forecast_budget]
+  /home/runner/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=3037) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
 tests/tdd/test_issue_1110_compare_mail_v2.py::TestCompareMailV2Validator::test_ac9_validate_structure_akzeptiert_v2_html_fehlerfrei
-  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/.venv/lib/python3.12/site-packages/_pytest/fixtures.py:1392: PytestRemovedIn10Warning: Class-scoped fixtures defined as instance methods are deprecated.
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/.venv/lib/python3.12/site-packages/_pytest/fixtures.py:1392: PytestRemovedIn10Warning: Class-scoped fixtures defined as instance methods are deprecated.
   Instance attributes set in the 'validator_module' fixture will NOT be visible to test methods,
   as each test gets a new instance while the fixture runs only once per class.
   Use a @classmethod decorator below @pytest.fixture and set attributes on cls instead.
@@ -1751,191 +1145,123 @@ tests/tdd/test_issue_1110_compare_mail_v2.py::TestCompareMailV2Validator::test_a
     fixturefunc = resolve_fixture_function(fixturedef, request)
 
 tests/tdd/test_issue_816_alert_deviation.py::test_ac9_deviation_alert_log_separates_failed_from_skipped
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw1/test_ac9_deviation_alert_log_s0/hooks_briefing_validator_ac9_log/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  /tmp/pytest-of-runner/pytest-0/popen-gw0/test_ac9_deviation_alert_log_s0/hooks_briefing_validator_ac9_log/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_validator_log_shared_repo_path.py::test_validator_writes_log_into_shared_main_repo_not_worktree[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
+  /tmp/pytest-of-runner/pytest-0/popen-gw1/test_validator_writes_log_into0/worktree/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_validator_log_shared_repo_path.py::test_validator_writes_log_into_shared_main_repo_not_worktree[radar_alert_mail_validator.py-*_radar_alert_validation.yaml-extra_kwargs2]
+  /tmp/pytest-of-runner/pytest-0/popen-gw3/test_validator_writes_log_into0/worktree/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
+tests/tdd/test_validator_log_shared_repo_path.py::test_validator_writes_log_into_shared_main_repo_not_worktree[deviation_alert_mail_validator.py-*_deviation_alert_validation.yaml-extra_kwargs4]
+  /tmp/pytest-of-runner/pytest-0/popen-gw1/test_validator_writes_log_into1/worktree/.claude/hooks/deviation_alert_mail_validator.py:539: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'", f"workflow_id: {q(workflow_id)}",
+
+tests/tdd/test_validator_log_shared_repo_path.py::test_validator_writes_log_into_shared_main_repo_not_worktree[official_alert_mail_validator.py-*_official_alert_validation.yaml-extra_kwargs3]
+  /tmp/pytest-of-runner/pytest-0/popen-gw3/test_validator_writes_log_into1/worktree/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
+tests/tdd/test_validator_log_shared_repo_path.py::test_validator_log_write_succeeds_without_git_repo_fail_soft[briefing_mail_validator.py-*_briefing_validation.yaml-extra_kwargs0]
+  /tmp/pytest-of-runner/pytest-0/popen-gw1/test_validator_log_write_succe0/standalone_no_git/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
     "validated_at": datetime.utcnow().isoformat(),
 
 tests/tdd/test_validator_log_shared_repo_path.py::test_validator_writes_log_into_shared_main_repo_not_worktree[briefing_mail_validator.py-*_briefing_validation.yaml-extra_kwargs0]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw1/test_validator_writes_log_into0/worktree/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-    "validated_at": datetime.utcnow().isoformat(),
-
-tests/tdd/test_validator_log_shared_repo_path.py::test_validator_writes_log_into_shared_main_repo_not_worktree[official_alert_mail_validator.py-*_official_alert_validation.yaml-extra_kwargs3]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw0/test_validator_writes_log_into0/worktree/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-    f"validated_at: '{datetime.utcnow().isoformat()}'",
-
-tests/tdd/test_validator_log_shared_repo_path.py::test_validator_writes_log_into_shared_main_repo_not_worktree[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw1/test_validator_writes_log_into1/worktree/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-    "validated_at": datetime.utcnow().isoformat(),
-
-tests/tdd/test_validator_log_shared_repo_path.py::test_validator_writes_log_into_shared_main_repo_not_worktree[deviation_alert_mail_validator.py-*_deviation_alert_validation.yaml-extra_kwargs4]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw0/test_validator_writes_log_into1/worktree/.claude/hooks/deviation_alert_mail_validator.py:539: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-    f"validated_at: '{datetime.utcnow().isoformat()}'", f"workflow_id: {q(workflow_id)}",
-
-tests/tdd/test_validator_log_shared_repo_path.py::test_validator_log_write_succeeds_without_git_repo_fail_soft[briefing_mail_validator.py-*_briefing_validation.yaml-extra_kwargs0]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw0/test_validator_log_write_succe0/standalone_no_git/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-    "validated_at": datetime.utcnow().isoformat(),
-
-tests/tdd/test_validator_log_shared_repo_path.py::test_validator_log_write_succeeds_without_git_repo_fail_soft[radar_alert_mail_validator.py-*_radar_alert_validation.yaml-extra_kwargs2]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw0/test_validator_log_write_succe1/standalone_no_git/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-    f"validated_at: '{datetime.utcnow().isoformat()}'",
-
-tests/tdd/test_validator_log_shared_repo_path.py::test_validator_log_write_succeeds_without_git_repo_fail_soft[deviation_alert_mail_validator.py-*_deviation_alert_validation.yaml-extra_kwargs4]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw0/test_validator_log_write_succe2/standalone_no_git/.claude/hooks/deviation_alert_mail_validator.py:539: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-    f"validated_at: '{datetime.utcnow().isoformat()}'", f"workflow_id: {q(workflow_id)}",
-
-tests/tdd/test_validator_log_shared_repo_path.py::test_validator_writes_log_into_shared_main_repo_not_worktree[radar_alert_mail_validator.py-*_radar_alert_validation.yaml-extra_kwargs2]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw1/test_validator_writes_log_into2/worktree/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-    f"validated_at: '{datetime.utcnow().isoformat()}'",
-
-tests/tdd/test_validator_log_shared_repo_path.py::test_validator_log_write_succeeds_without_git_repo_fail_soft[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw1/test_validator_log_write_succe0/standalone_no_git/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  /tmp/pytest-of-runner/pytest-0/popen-gw0/test_validator_writes_log_into0/worktree/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
     "validated_at": datetime.utcnow().isoformat(),
 
 tests/tdd/test_validator_log_shared_repo_path.py::test_validator_log_write_succeeds_without_git_repo_fail_soft[official_alert_mail_validator.py-*_official_alert_validation.yaml-extra_kwargs3]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw1/test_validator_log_write_succe1/standalone_no_git/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  /tmp/pytest-of-runner/pytest-0/popen-gw3/test_validator_log_write_succe0/standalone_no_git/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
     f"validated_at: '{datetime.utcnow().isoformat()}'",
 
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[briefing_mail_validator.py-*_briefing_validation.yaml-extra_kwargs0]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[briefing_mail_validator.py-*_briefing_validation.yaml-extra_kwargs0]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[briefing_mail_validator.py-*_briefing_validation.yaml-extra_kwargs0]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[briefing_mail_validator.py-*_briefing_validation.yaml-extra_kwargs0]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[briefing_mail_validator.py-*_briefing_validation.yaml-extra_kwargs0]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw0/test_runs_in_the_same_second_k0/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+tests/tdd/test_validator_log_shared_repo_path.py::test_validator_log_write_succeeds_without_git_repo_fail_soft[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
+  /tmp/pytest-of-runner/pytest-0/popen-gw0/test_validator_log_write_succe0/standalone_no_git/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
     "validated_at": datetime.utcnow().isoformat(),
 
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw0/test_runs_in_the_same_second_k1/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-    "validated_at": datetime.utcnow().isoformat(),
-
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[official_alert_mail_validator.py-*_official_alert_validation.yaml-extra_kwargs3]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[official_alert_mail_validator.py-*_official_alert_validation.yaml-extra_kwargs3]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[official_alert_mail_validator.py-*_official_alert_validation.yaml-extra_kwargs3]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[official_alert_mail_validator.py-*_official_alert_validation.yaml-extra_kwargs3]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[official_alert_mail_validator.py-*_official_alert_validation.yaml-extra_kwargs3]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw1/test_runs_in_the_same_second_k0/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+tests/tdd/test_validator_log_shared_repo_path.py::test_validator_log_write_succeeds_without_git_repo_fail_soft[radar_alert_mail_validator.py-*_radar_alert_validation.yaml-extra_kwargs2]
+  /tmp/pytest-of-runner/pytest-0/popen-gw1/test_validator_log_write_succe1/standalone_no_git/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
     f"validated_at: '{datetime.utcnow().isoformat()}'",
 
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[radar_alert_mail_validator.py-*_radar_alert_validation.yaml-extra_kwargs2]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[radar_alert_mail_validator.py-*_radar_alert_validation.yaml-extra_kwargs2]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[radar_alert_mail_validator.py-*_radar_alert_validation.yaml-extra_kwargs2]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[radar_alert_mail_validator.py-*_radar_alert_validation.yaml-extra_kwargs2]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[radar_alert_mail_validator.py-*_radar_alert_validation.yaml-extra_kwargs2]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw0/test_runs_in_the_same_second_k2/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-    f"validated_at: '{datetime.utcnow().isoformat()}'",
-
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[deviation_alert_mail_validator.py-*_deviation_alert_validation.yaml-extra_kwargs4]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[deviation_alert_mail_validator.py-*_deviation_alert_validation.yaml-extra_kwargs4]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[deviation_alert_mail_validator.py-*_deviation_alert_validation.yaml-extra_kwargs4]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[deviation_alert_mail_validator.py-*_deviation_alert_validation.yaml-extra_kwargs4]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[deviation_alert_mail_validator.py-*_deviation_alert_validation.yaml-extra_kwargs4]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw1/test_runs_in_the_same_second_k1/.claude/hooks/deviation_alert_mail_validator.py:539: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+tests/tdd/test_validator_log_shared_repo_path.py::test_validator_log_write_succeeds_without_git_repo_fail_soft[deviation_alert_mail_validator.py-*_deviation_alert_validation.yaml-extra_kwargs4]
+  /tmp/pytest-of-runner/pytest-0/popen-gw0/test_validator_log_write_succe1/standalone_no_git/.claude/hooks/deviation_alert_mail_validator.py:539: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
     f"validated_at: '{datetime.utcnow().isoformat()}'", f"workflow_id: {q(workflow_id)}",
 
-tests/tdd/test_validator_log_unique_filenames.py::test_gate_accepts_a_collided_log[email_spec_validator.py-email_validation-_compare_validator_log_ok-src/output/renderers/email/compare_html.py-extra_kwargs1]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw0/test_gate_accepts_a_collided_l0/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[email_spec_validator]
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[email_spec_validator]
+  /tmp/pytest-of-runner/pytest-0/popen-gw3/test_f001_main_mit_lang_en_pru0/repo/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
     "validated_at": datetime.utcnow().isoformat(),
 
-tests/tdd/test_validator_log_unique_filenames.py::test_gate_accepts_a_collided_log[radar_alert_mail_validator.py-radar_alert_validation-_radar_validator_log_ok-src/output/renderers/alert/render.py-extra_kwargs2]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw0/test_gate_accepts_a_collided_l1/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-    f"validated_at: '{datetime.utcnow().isoformat()}'",
-
-tests/tdd/test_validator_log_unique_filenames.py::test_gate_accepts_a_collided_log[briefing_mail_validator.py-briefing_validation-_validator_log_ok-src/output/renderers/trip_report.py-extra_kwargs0]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw1/test_gate_accepts_a_collided_l0/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-    "validated_at": datetime.utcnow().isoformat(),
-
-tests/tdd/test_validator_log_unique_filenames.py::test_gate_accepts_a_collided_log[deviation_alert_mail_validator.py-deviation_alert_validation-_deviation_validator_log_ok-src/output/renderers/alert/render.py-extra_kwargs4]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw0/test_gate_accepts_a_collided_l2/.claude/hooks/deviation_alert_mail_validator.py:539: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-    f"validated_at: '{datetime.utcnow().isoformat()}'", f"workflow_id: {q(workflow_id)}",
-
-tests/tdd/test_validator_log_unique_filenames.py::test_gate_accepts_a_collided_log[official_alert_mail_validator.py-official_alert_validation-_official_validator_log_ok-src/output/renderers/alert/official_alerts.py-extra_kwargs3]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw1/test_gate_accepts_a_collided_l1/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[radar_alert_mail_validator]
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[radar_alert_mail_validator]
+  /tmp/pytest-of-runner/pytest-0/popen-gw3/test_f001_main_mit_lang_en_pru1/repo/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
     f"validated_at: '{datetime.utcnow().isoformat()}'",
 
 tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[briefing_mail_validator]
 tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[briefing_mail_validator]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw1/test_f001_main_mit_lang_en_pru0/repo/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-    "validated_at": datetime.utcnow().isoformat(),
-
-tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[email_spec_validator]
-tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[email_spec_validator]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw1/test_f001_main_mit_lang_en_pru1/repo/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  /tmp/pytest-of-runner/pytest-0/popen-gw1/test_f001_main_mit_lang_en_pru0/repo/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
     "validated_at": datetime.utcnow().isoformat(),
 
 tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[official_alert_mail_validator]
 tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[official_alert_mail_validator]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw1/test_f001_main_mit_lang_en_pru2/repo/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  /tmp/pytest-of-runner/pytest-0/popen-gw1/test_f001_main_mit_lang_en_pru1/repo/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
     f"validated_at: '{datetime.utcnow().isoformat()}'",
-
-tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_de_prueft_die_deutsche_mail[briefing_mail_validator]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw1/test_f001_main_mit_lang_de_pru0/repo/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-    "validated_at": datetime.utcnow().isoformat(),
 
 tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_de_prueft_die_deutsche_mail[email_spec_validator]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw1/test_f001_main_mit_lang_de_pru1/repo/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-    "validated_at": datetime.utcnow().isoformat(),
-
-tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_de_prueft_die_deutsche_mail[official_alert_mail_validator]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw1/test_f001_main_mit_lang_de_pru2/repo/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-    f"validated_at: '{datetime.utcnow().isoformat()}'",
-
-tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[radar_alert_mail_validator]
-tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[radar_alert_mail_validator]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw0/test_f001_main_mit_lang_en_pru0/repo/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-    f"validated_at: '{datetime.utcnow().isoformat()}'",
-
-tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_de_prueft_die_deutsche_mail[radar_alert_mail_validator]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw0/test_f001_main_mit_lang_de_pru0/repo/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-    f"validated_at: '{datetime.utcnow().isoformat()}'",
-
-tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_reicht_to_contains_an_die_auswahl[radar_alert_mail_validator]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw0/test_f001_main_reicht_to_conta0/repo/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-    f"validated_at: '{datetime.utcnow().isoformat()}'",
-
-tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_reicht_to_contains_an_die_auswahl[briefing_mail_validator]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw1/test_f001_main_reicht_to_conta0/repo/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  /tmp/pytest-of-runner/pytest-0/popen-gw1/test_f001_main_mit_lang_de_pru0/repo/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
     "validated_at": datetime.utcnow().isoformat(),
 
 tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_reicht_to_contains_an_die_auswahl[email_spec_validator]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw1/test_f001_main_reicht_to_conta1/repo/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  /tmp/pytest-of-runner/pytest-0/popen-gw1/test_f001_main_reicht_to_conta0/repo/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
     "validated_at": datetime.utcnow().isoformat(),
 
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_de_prueft_die_deutsche_mail[briefing_mail_validator]
+  /tmp/pytest-of-runner/pytest-0/popen-gw3/test_f001_main_mit_lang_de_pru0/repo/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_de_prueft_die_deutsche_mail[radar_alert_mail_validator]
+  /tmp/pytest-of-runner/pytest-0/popen-gw3/test_f001_main_mit_lang_de_pru1/repo/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_de_prueft_die_deutsche_mail[official_alert_mail_validator]
+  /tmp/pytest-of-runner/pytest-0/popen-gw0/test_f001_main_mit_lang_de_pru0/repo/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
 tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_reicht_to_contains_an_die_auswahl[official_alert_mail_validator]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-10559/popen-gw1/test_f001_main_reicht_to_conta2/repo/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  /tmp/pytest-of-runner/pytest-0/popen-gw0/test_f001_main_reicht_to_conta0/repo/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_reicht_to_contains_an_die_auswahl[briefing_mail_validator]
+  /tmp/pytest-of-runner/pytest-0/popen-gw3/test_f001_main_reicht_to_conta0/repo/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_reicht_to_contains_an_die_auswahl[radar_alert_mail_validator]
+  /tmp/pytest-of-runner/pytest-0/popen-gw2/test_f001_main_reicht_to_conta0/repo/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
     f"validated_at: '{datetime.utcnow().isoformat()}'",
 
 tests/test_freezegun_stapel_reparatur.py::test_a_test_hinterlaesst_den_unterbrochenen_start_absichtlich
-  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/tests/conftest.py:1656: RuntimeWarning: freezegun-Stapel nach tests/test_freezegun_stapel_reparatur.py::test_a_test_hinterlaesst_den_unterbrochenen_start_absichtlich bei Tiefe 1 statt 0 (unterbrochener freeze_time-Start, z. B. durch pytest-timeout) -- auf 0 repariert, damit die Folgetests eine gestellte Uhr behalten.
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/tests/conftest.py:1659: RuntimeWarning: freezegun-Stapel nach tests/test_freezegun_stapel_reparatur.py::test_a_test_hinterlaesst_den_unterbrochenen_start_absichtlich bei Tiefe 1 statt 0 (unterbrochener freeze_time-Start, z. B. durch pytest-timeout) -- auf 0 repariert, damit die Folgetests eine gestellte Uhr behalten.
     warnings.warn(
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-=========================== short test summary info ============================
-FAILED tests/tdd/test_core_mail_egress_deny.py::test_ac6_localhost_wird_vom_mail_riegel_nicht_abgewiesen
-FAILED tests/tdd/test_gestern_zone_hilfe.py::test_ac3_gestern_zone_traegt_den_ganzen_utc_tag[0-0-0]
-FAILED tests/tdd/test_gestern_zone_hilfe.py::test_ac3_gestern_zone_traegt_den_ganzen_utc_tag[9-15-0]
-FAILED tests/tdd/test_gestern_zone_hilfe.py::test_ac3_gestern_zone_traegt_den_ganzen_utc_tag[9-45-0]
-FAILED tests/tdd/test_gestern_zone_hilfe.py::test_ac3_gestern_zone_traegt_den_ganzen_utc_tag[23-45-0]
-FAILED tests/tdd/test_gestern_zone_hilfe.py::test_ac3_gestern_zone_traegt_den_ganzen_utc_tag[23-59-59]
-FAILED tests/tdd/test_loopback_port_guard_offline_lauf.py::test_fixloop8_unix_socket_bind_bleibt_nutzbar_und_zaehlt_nicht_als_port
-FAILED tests/tdd/test_prod_selftest_1708c_dead_trips_guard.py::test_fail_when_legacy_trips_dir_still_exists
-FAILED tests/tdd/test_prod_selftest_1708c_dead_trips_guard.py::test_fail_when_plain_trips_dir_still_exists
-FAILED tests/tdd/test_prod_selftest_1708c_dead_trips_guard.py::test_pass_when_neither_name_pattern_exists
-FAILED tests/tdd/test_prod_send_release.py::test_f005_open_locked_rechecks_inode_after_waiting_for_lock
-FAILED tests/tdd/test_radar_parallel_fetch.py::test_ac12_trip_laufdauer_unter_60_prozent_der_einzelverzoegerungen
-FAILED tests/tdd/test_staging_gate.py::TestGateWriteVerdictModeA::test_write_verdict_verified_includes_timestamp
-FAILED tests/tdd/test_staging_gate.py::TestGateWriteVerdictModeA::test_write_verdict_verified_creates_file
-FAILED tests/tdd/test_staging_gate.py::TestGateWriteVerdictModeA::test_write_verdict_ambiguous_returns_exit0
-FAILED tests/tdd/test_staging_gate.py::TestFix4VerdictWhitelistCaseSensitiveAndTrimmed::test_padded_correct_case_verified_is_accepted_and_passes_check_roundtrip
-FAILED tests/tdd/test_telegram_origin_guard.py::test_checkout_root_derives_from_channel_module_depth
-FAILED tests/test_ci_prod_gate.py::test_ohne_nachweis_ist_das_gate_zu_und_die_ci_erzeugt_keinen
-FAILED tests/test_ci_prod_gate.py::test_echter_nachweis_fuer_den_zielstand_oeffnet_das_gate
-FAILED tests/test_ci_prod_gate.py::test_gate_aendert_weder_head_noch_arbeitsbaum_noch_status
-FAILED tests/test_ci_prod_gate.py::test_nachweis_fuer_aelteren_stand_genuegt_nicht_fuer_neueren_code_commit
-FAILED tests/test_ci_prod_gate.py::test_reiner_doku_merge_oeffnet_das_gate_ohne_nachweis
-FAILED tests/test_ci_prod_gate.py::test_geerbtes_skip_flag_wird_neutralisiert
-FAILED tests/test_e2e_nachweis_transport.py::test_ac2_ci_prod_gate_holt_die_note_und_oeffnet
-FAILED tests/test_e2e_nachweis_transport.py::test_ac2_ci_prod_gate_bleibt_zu_bei_note_mit_fremdem_commit
-FAILED tests/test_e2e_nachweis_transport.py::test_ac1_ac2_ende_zu_ende_sitzung_attestiert_server_gate_oeffnet
-26 failed, 30508 passed, 50 skipped, 7 xfailed, 1 xpassed, 1560 warnings in 1806.89s (0:30:06)
+30131 passed, 81 skipped, 5 xfailed, 1 xpassed, 1516 warnings in 934.62s (0:15:34)
+Post job cleanup.
+(node:67860) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/45bcefd8-f7c4-4d4f-93ab-0aa927b64fe7' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/gregor_zwanzig/gregor_zwanzig
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
