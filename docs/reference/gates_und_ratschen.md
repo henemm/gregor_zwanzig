@@ -69,9 +69,16 @@ deren Host in `src/app/egress_guard.INVENTORY` als `TEST_ACCESS` steht (heute nu
 
 - **Unbekannte Zelle:** Verdict verweigert (Exit 1, kein Artefakt), die Zellen stehen in der Meldung.
 - **Netz-/Abruffehler:** laute Warnung „Zonenprüfung NICHT ERBRACHT", kein Block.
-- **Probe-Modul nicht ladbar:** fail-soft mit Warnung (Grundsatz #1558 AC-8). Hinweis: die Probe braucht
-  die Projekt-venv (`httpx`, `src/`); läuft `staging_gate.py` mit einem Python ohne `httpx`, greift dieser
-  Fall. Deshalb führt `/e2e-verify` die Probe zusätzlich ausdrücklich mit `uv run` aus.
+- **Aufrufendes Python ohne Projekt-Pakete** (System-`python3` ohne `httpx`, so ruft `/e2e-verify`
+  `--write-verdict` auf): Ein `ImportError` beim Laden führt nicht ins fail-soft, sondern startet die Probe
+  als Unterprozess mit dem Projekt-Interpreter (`uv run --no-sync --project <repo> python …`, Rückfall
+  `<repo>/.venv/bin/python`, Ausgabe `--json`). Befund blockt also auch dort. Test:
+  `tests/tdd/test_staging_gate_warnquellen_interpreter.py` (Interpreter mit `-S`, ohne site-packages).
+- **Probe-Modul nicht ladbar** (Datei fehlt, Syntaxfehler, oder auch der Unterprozess liefert keinen
+  Befund): fail-soft mit Warnung (Grundsatz #1558 AC-8).
+- **Kern-Testlauf:** `tests/conftest.py` setzt `GZ_SKIP_WARNQUELLEN_PROBE=1` für jeden Test und dessen
+  Unterprozesse (wie `GZ_E2E_PUBLISH=0`); Helfer mit eigener Umgebung (`_clean_env`, `_run_gate*`) setzen
+  ihn selbst. Die Probe-Tests nehmen ihn gezielt wieder heraus und laufen ohne Netz.
 
 **Notausgang: `GZ_SKIP_WARNQUELLEN_PROBE=1`** (exakt `1`, laut auf stderr als „ungeprüft"); jeder andere
 Wert ist wirkungslos.

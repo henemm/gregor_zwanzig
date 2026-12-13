@@ -390,7 +390,9 @@ uv run python3 .claude/tools/warnquellen_probe.py
   dabei, im Finding vermerken (der Prod-Wächter `check-gregor20.sh` 2d bleibt der Schutz).
 
 `--write-verdict` führt dieselbe Probe selbst aus (Untergate `_warnquellen_probe_gate`): ein
-Befund verweigert das Verdict, ein Abruffehler warnt nur laut. Notausgang nur im echten
+Befund verweigert das Verdict, ein Abruffehler warnt nur laut. Das gilt auch beim Aufruf mit dem
+System-`python3`: fehlen dort die Projekt-Pakete, startet das Gate die Probe mit dem
+Projekt-Interpreter (`uv run` bzw. `.venv/bin/python`). Notausgang nur im echten
 Notfall: `GZ_SKIP_WARNQUELLEN_PROBE=1` (exakt `1`, laut als ungeprüft geloggt). Details:
 `docs/reference/gates_und_ratschen.md`, Abschnitt „Warnquellen-Probe-Gate".
 

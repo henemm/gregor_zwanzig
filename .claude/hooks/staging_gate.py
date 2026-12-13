@@ -361,6 +361,7 @@ def _beruehrt_warnquellen(changed: list | None) -> bool:
 
 
 def _warnquellen_probe_laden():
+    """(Modul, None) oder (None, Ladefehler) -- im aufrufenden Interpreter."""
     import importlib.util
 
     try:
@@ -368,11 +369,67 @@ def _warnquellen_probe_laden():
             "_warnquellen_probe_gate", str(WARNQUELLEN_PROBE_PATH))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-    except Exception as exc:  # noqa: BLE001 -- fail-soft NUR beim Laden (#1558 AC-8)
-        _log(f"WARN: Warnquellen-Probe {WARNQUELLEN_PROBE_PATH} nicht ladbar ({exc}) -- "
-             "Zonenpruefung der Warnquellen uebersprungen.", stream=sys.stderr)
-        return None
-    return mod
+    except Exception as exc:  # noqa: BLE001 -- Ladefehler, Auswertung beim Aufrufer
+        return None, exc
+    return mod, None
+
+
+def _projekt_interpreter(repo: Path) -> list:
+    """Befehlspraefixe fuer den Projekt-Interpreter (uv-venv), in Vorrang-Reihenfolge."""
+    import shutil
+
+    kandidaten = []
+    if shutil.which("uv"):
+        kandidaten.append(["uv", "run", "--no-sync", "--project", str(repo), "python"])
+    venv_python = repo / ".venv" / "bin" / "python"
+    if venv_python.exists():
+        kandidaten.append([str(venv_python)])
+    return kandidaten
+
+
+def _warnquellen_probe_subprozess(kwargs: dict) -> dict | None:
+    """#3852: fehlen dem aufrufenden Python die Projektabhaengigkeiten (System-
+    ``python3`` ohne httpx), laeuft die Probe mit dem Projekt-Interpreter als
+    Unterprozess (``--json``). None = kein Interpreter lieferte einen Befund."""
+    import tempfile
+
+    probe = Path(WARNQUELLEN_PROBE_PATH).resolve()
+    repo = probe.parents[2]
+    with tempfile.TemporaryDirectory() as tmp:
+        args = ["--json"]
+        if kwargs.get("url"):
+            args += ["--url", str(kwargs["url"])]
+        if kwargs.get("timeout"):
+            args += ["--timeout", str(kwargs["timeout"])]
+        if kwargs.get("feed_bytes") is not None:
+            feed = Path(tmp) / "feed.zip"
+            feed.write_bytes(kwargs["feed_bytes"])
+            args += ["--feed-file", str(feed)]
+        for praefix in _projekt_interpreter(repo):
+            try:
+                proc = subprocess.run([*praefix, str(probe), *args], capture_output=True,
+                                      text=True, cwd=str(repo),
+                                      timeout=float(kwargs.get("timeout") or 30) + 120)
+                befund = json.loads(proc.stdout.strip().splitlines()[-1])
+            except (OSError, subprocess.SubprocessError, ValueError, IndexError):
+                continue
+            if isinstance(befund, dict):
+                return befund
+    return None
+
+
+def _warnquellen_probe_ausfuehren(kwargs: dict) -> dict | None:
+    """Befund der Probe; None = fail-soft (Modul fehlt/kaputt, #1558 AC-8)."""
+    mod, exc = _warnquellen_probe_laden()
+    if mod is not None:
+        return mod.probe(**kwargs)
+    if isinstance(exc, ImportError):
+        befund = _warnquellen_probe_subprozess(kwargs)
+        if befund is not None:
+            return befund
+    _log(f"WARN: Warnquellen-Probe {WARNQUELLEN_PROBE_PATH} nicht ladbar ({exc}) -- "
+         "Zonenpruefung der Warnquellen uebersprungen.", stream=sys.stderr)
+    return None
 
 
 def _warnquellen_probe_gate(changed: list | None, probe_result: dict | None = None,
@@ -392,10 +449,9 @@ def _warnquellen_probe_gate(changed: list | None, probe_result: dict | None = No
              "Stand UNGEPRUEFT.", stream=sys.stderr)
         return 0
     if probe_result is None:
-        mod = _warnquellen_probe_laden()
-        if mod is None:
+        probe_result = _warnquellen_probe_ausfuehren(probe_kwargs or {})
+        if probe_result is None:
             return 0
-        probe_result = mod.probe(**(probe_kwargs or {}))
     unbekannt = {n: b["cells"] for n, b in probe_result.items() if b.get("status") == "unknown"}
     if unbekannt:
         zellen = "; ".join(f"{n}: {', '.join(c)}" for n, c in unbekannt.items())

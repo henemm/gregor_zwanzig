@@ -9,7 +9,7 @@ bekannt ist. Gesperrte Warn-Hosts werden nie angesprochen. Die Probe schreibt
 nichts ins Warn-Journal (Parser-Journal wird in ein Wegwerf-Verzeichnis gelenkt).
 
 Aufruf (braucht die Projekt-venv):
-    uv run python3 .claude/tools/warnquellen_probe.py [--url URL] [--timeout S] [--feed-file ZIP]
+    uv run python3 .claude/tools/warnquellen_probe.py [--url URL] [--timeout S] [--feed-file ZIP] [--json]
 
 Exit 0 = keine unbekannte Zelle, 1 = unbekannte Zelle(n), 2 = Netz-/Abruffehler
 (Zonenpruefung nicht erbracht).
@@ -17,6 +17,7 @@ Exit 0 = keine unbekannte Zelle, 1 = unbekannte Zelle(n), 2 = Netz-/Abruffehler
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -90,9 +91,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--url", default=None, help="Feed-URL ueberschreiben")
     ap.add_argument("--timeout", type=float, default=None, help="Zeitlimit in Sekunden")
     ap.add_argument("--feed-file", type=Path, default=None, help="lokale Feed-Datei statt Abruf")
+    ap.add_argument("--json", action="store_true",
+                    help="Befund als JSON auf stdout (fuer staging_gate, #3852)")
     args = ap.parse_args(argv)
     feed = args.feed_file.read_bytes() if args.feed_file is not None else None
     befund = probe(url=args.url, timeout=args.timeout, feed_bytes=feed)
+    if args.json:
+        print(json.dumps(befund))
+        return exit_code(befund)
     if not befund:
         print("Keine auf Staging erreichbare Warnquelle -- Zonenpruefung nicht erbracht.")
     for name, b in befund.items():
