@@ -36,7 +36,7 @@ import pytest
 from tests.tdd._dwd_cap_fixtures import (
     BASEL, DUESSELDORF, FRIESLAND, GARMISCH, GARMISCH_REGION, INNSBRUCK, SCHNEE_GAP,
     STURM_GAP, STURM_GAP_BIS, STURM_GAP_VON, T_SNAPSHOT, caches_leeren, dwd_auf_server,
-    dwd_zip_bytes, eintrag, journal, journal_umlenken, ma_codes, ma_feed_de,
+    dwd_eintraege, dwd_zip_bytes, eintrag, journal, journal_umlenken, ma_codes, ma_feed_de,
     ma_feed_vorbelegen, nur_quellen, variante, warn_server, zip_aus,
 )
 
@@ -274,19 +274,28 @@ def test_t6_unbekannter_ii_code_ins_drift_journal_bekannte_warnung_bleibt(
         f"Drift-Journal ohne unknown_event_code 999: {journal(jpfad)}")
 
 
-def test_t6_unbekannte_warnzelle_ins_drift_journal_kuestenzellen_nicht(
+def test_t6_unbekannte_warnzelle_ins_drift_journal_kuesten_und_seezellen_nicht(
     monkeypatch, server, jpfad,
 ):
-    """AC-4 / Spec Impl. 3 (unbekannte Zelle).
-    GIVEN die eingefrorene Aufnahme -- ein echter Eintrag traegt die im
-          Kreis-Layer unbekannte Zelle ``203464000``, ein anderer nur die
-          Seezelle ``501000006``
+    """AC-4 / Spec Impl. 3 (unbekannte Zelle), korrigiert durch #3848.
+    GIVEN die eingefrorene Aufnahme -- ein echter Eintrag traegt neben den
+          Kreisen die Binnensee-Zellen ``203464000`` (Zwischenahner Meer) und
+          ``203258000`` (Duemmer See), ein anderer nur die Seezelle
+          ``501000006``; dazu eine Variante desselben Eintrags, in der die
+          Seezelle durch eine wirklich unbekannte Kreis-Zelle ``199999000``
+          ersetzt ist
     WHEN  die Warnungen fuer Friesland ermittelt werden
     THEN  Friesland bekommt seine Windwarnung, kein Ausfall; das Journal fuehrt
-          ``unknown_warncell`` fuer ``203464000``, aber keine ``501``-Zelle.
+          ``unknown_warncell`` fuer ``199999000``, aber weder eine ``501``- noch
+          eine Binnensee-Zelle (``2...``): deren Seeflaeche liegt in einem
+          Kreis, ihr Fehlen ist kein Drift (Fehlalarm 13.12.2026, #3848).
     """
     dwd_cap = dwd_auf_server(monkeypatch, server)
-    server.dwd(dwd_zip_bytes())
+    eintraege = dwd_eintraege()
+    see_name, see_xml = next((n, x) for n, x in eintraege.items() if b"203464000" in x)
+    eintraege["UNBEKANNT." + see_name] = see_xml.replace(b"203464000", b"199999000").replace(
+        b"<identifier>", b"<identifier>UNBEKANNT.")
+    server.dwd(zip_aus(eintraege))
 
     alerts, failed, _nc = _abruf(dwd_cap.DwdCapSource(), FRIESLAND)
 
@@ -295,8 +304,10 @@ def test_t6_unbekannte_warnzelle_ins_drift_journal_kuestenzellen_nicht(
     drift = [z for z in journal(jpfad) if z.get("drift") == "unknown_warncell"
              and z.get("service") == "dwd_cap:DE"]
     zellen = {str(z["zone_code"]) for z in drift}
-    assert "203464000" in zellen, f"unbekannte Zelle fehlt im Drift-Journal: {journal(jpfad)}"
+    assert "199999000" in zellen, f"unbekannte Zelle fehlt im Drift-Journal: {journal(jpfad)}"
     assert not {z for z in zellen if z.startswith("501")}, zellen
+    assert not {z for z in zellen if z.startswith("2")}, (
+        f"Binnensee-Zellen faelschlich als Drift gemeldet: {zellen}")
 
 
 # ═══════════════════════════ Test 7 (AC-4 Status/Severity) ═══════════════════
