@@ -5590,8 +5590,8 @@ Ablage: `GZ_DATA_DIR/mcp/clients.json` (DCR-Clients) und `GZ_DATA_DIR/mcp/tokens
   Reihenfolge setzen (Array-Position wird beim Laden verworfen, `auto_distribute()` greift).
 - 2026-09-08: Issue #2130 — Passkey-RP-ID/Origins werden nicht mehr auf dem Default `localhost`
   belassen, sondern aus `GZ_PUBLIC_HOST` abgeleitet (`internal/config/webauthn.go`, verdrahtet
-  über `cmd/server/main.go`). `GET /api/health` liefert zusätzlich `webauthn_rpid` (effektiver
-  Wert, `internal/router/router.go`/`internal/handler/proxy.go`), geprüft vom
+  über `cmd/server/main.go`). `GET /api/health` liefert zusätzlich `webauthn_rpid` (seit #3854 nur mit Header
+  `X-GZ-Status-Token`; effektiver Wert, `internal/router/router.go`/`internal/handler/proxy.go`), geprüft vom
   Post-Deploy-Selbsttest. Neu registrierte Passkeys fordern zudem `ResidentKey: preferred`
   (`/register/public/begin`: `required`), damit sie im Autofill-Dialog auffindbar sind. Siehe
   Section B) oben und `docs/specs/modules/passkey_rp_konfiguration.md`.
