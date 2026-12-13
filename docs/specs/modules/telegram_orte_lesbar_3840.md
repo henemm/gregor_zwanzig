@@ -2,8 +2,8 @@
 entity_id: telegram_orte_lesbar_3840
 type: feature
 created: 2026-12-12
-updated: 2026-12-12
-status: draft
+updated: 2026-12-13
+status: implemented
 workflow: telegram-briefing-lesbar-3840
 supersedes: []
 version: "1.0"
