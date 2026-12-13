@@ -3,7 +3,7 @@ entity_id: health_status_token
 type: module
 created: 2026-12-13
 updated: 2026-12-13
-status: draft
+status: implemented
 supersedes: []
 version: "1.0"
 tags: [security, health, status-token, "#3854"]
