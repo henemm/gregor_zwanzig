@@ -157,7 +157,9 @@ def _collect_cap_info_entries(cap_source: "str | bytes") -> list[dict]:
     return entries
 
 
-def _group_and_map_info_entries(entries: list[dict]) -> list[OfficialAlert]:
+def _group_and_map_info_entries(
+    entries: list[dict], source: str = "meteoalarm",
+) -> list[OfficialAlert]:
     """Gruppiert normalisierte Info-Eintraege (identische ``type_raw``/
     ``level_raw``/``onset``/``expires``/``area_desc``) zu je EINER Warnung,
     waehlt daraus den bevorzugten Sprachblock fuer den Text (Issue #1445 S1:
@@ -165,7 +167,9 @@ def _group_and_map_info_entries(entries: list[dict]) -> list[OfficialAlert]:
     (``_collect_cap_info_entries``) UND dem JSON-Feed-Sammelweg
     (``meteoalarm_feed._info_entries_from_alert``)). Eintraege ohne
     ``level_raw``/``type_raw`` oder mit unbekanntem/gefiltertem Typ/Level
-    werden uebersprungen -- nie ein Crash der gesamten Antwort."""
+    werden uebersprungen -- nie ein Crash der gesamten Antwort.
+    Issue #3842: ``source`` setzt ``OfficialAlert.source`` (DWD direkt: ``"dwd"``);
+    der Default haelt alle Bestandsaufrufer bytegleich."""
     groups: dict[tuple, list[dict]] = {}
     order: list[tuple] = []
     for entry in entries:
@@ -205,7 +209,7 @@ def _group_and_map_info_entries(entries: list[dict]) -> list[OfficialAlert]:
             label = preferred.get("event") or preferred.get("headline") or hazard
             alerts.append(
                 OfficialAlert(
-                    source="meteoalarm",
+                    source=source,
                     hazard=hazard,
                     level=level,
                     label=label,

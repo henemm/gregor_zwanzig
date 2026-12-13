@@ -388,3 +388,181 @@ def test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm(monkeypatch, server, gruppe,
     assert {a.hazard for a in alerts} == erwartet, (
         f"{gruppe} (II {ii}): DWD {[(a.hazard, a.level) for a in alerts]} vs MeteoAlarm {erwartet}")
     assert all(a.level == 2 for a in alerts), alerts
+
+
+# ═══════════════ Amtliche DWD-Codeliste (Tech-Lead-Entscheid #3842) ═════════
+#
+# Quelle: DWD, "Warnungen (WW/WU) -- Stand 01.02.2024", Version 6,
+# https://www.dwd.de/DE/leistungen/opendata/help/warnungen/warning_codes_pdf.pdf
+# Je II-Code der MeteoAlarm-``awareness_type`` (Regel, kein Modell). Die
+# erwartete Gefahr kommt aus dem UNVERAENDERTEN geteilten Mapper
+# (``meteoalarm._TYPE_HAZARD_MAP``), nicht aus der Implementierung.
+
+_AMTLICH_TYP: dict[str, int] = {
+    **{c: 1 for c in ("51", "52", "53", "54", "55", "56")},
+    **{c: 2 for c in ("70", "71", "72", "73", "74", "75", "76", "84", "85", "86", "87")},
+    **{c: 3 for c in ("31", "33", "34", "36", "38", "40", "41", "42", "44", "45", "46",
+                      "48", "49", "90", "91", "92", "93", "95", "96")},
+    "59": 4,
+    "247": 5, "248": 5,
+    "22": 6, "82": 6,
+    **{c: 7 for c in ("11", "12", "13", "14", "15", "16")},
+    **{c: 10 for c in ("61", "62", "63", "64", "65", "66", "88", "89")},
+}
+#: Bewusst nicht angezeigt, ohne Drift: 79 Leiterseilschwingungen (nicht im
+#: Open-Data-CAP), 98/99 Test, 246 UV-Index (kein MeteoAlarm-Typ), 57/58
+#: Binnensee Starkwind/Sturm (Seewarnung, analog Kueste).
+_AMTLICH_IGNORIERT = ("79", "98", "99", "246", "57", "58")
+
+
+def _garmisch_mit(monkeypatch, server, *, kennung, **felder):
+    """Eine aus der echten Garmisch-Sturmwarnung abgeleitete Variante als
+    einziges Paket; liefert (Warnungen, failed)."""
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+    _n, sturm = eintrag(STURM_GAP)
+    name, xml = variante(sturm, kennung=kennung, **felder)
+    server.dwd(zip_aus({name: xml}))
+    alerts, failed, _nc = _abruf(dwd_cap.DwdCapSource(), GARMISCH)
+    return alerts, failed
+
+
+def _drift_codes(jpfad) -> set:
+    return {str(z["zone_code"]) for z in journal(jpfad)
+            if z.get("drift") == "unknown_event_code" and z.get("service") == "dwd_cap:DE"}
+
+
+@pytest.mark.parametrize("ii", sorted([*_AMTLICH_TYP, *_AMTLICH_IGNORIERT], key=int))
+def test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift(
+    monkeypatch, server, jpfad, ii,
+):
+    """Tech-Lead-Entscheid #3842 (a).
+    GIVEN ein DWD-Eintrag (Garmisch, Severity Moderate) mit einem II-Code der
+          amtlichen DWD-Liste
+    WHEN  die Warnungen fuer Garmisch ermittelt werden
+    THEN  erscheint er mit der Gefahr seines amtlichen Typs (Stufe 3) bzw. --
+          Nebel, Kueste, Ignore-Menge -- gar nicht, und es entsteht NIE ein
+          ``unknown_event_code``-Drift.
+    """
+    from services.official_alerts.meteoalarm import _TYPE_HAZARD_MAP
+
+    alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+                                   event_de=f"AMTLICHER CODE {ii}")
+    assert failed is False
+    erwartet = set() if ii in _AMTLICH_IGNORIERT else (
+        {_TYPE_HAZARD_MAP[_AMTLICH_TYP[ii]]} if _AMTLICH_TYP[ii] in _TYPE_HAZARD_MAP else set())
+    assert {a.hazard for a in alerts} == erwartet, (ii, alerts)
+    assert all(a.level == 3 for a in alerts), alerts
+    assert ii not in _drift_codes(jpfad), f"II {ii} steht in der amtlichen Liste, kein Drift"
+
+
+@pytest.mark.parametrize("ii, event, severity, gefahr, stufe", [
+    ("56", "EXTREME ORKANBÖEN", "Extreme", "wind_gust", 4),
+    ("41", "SCHWERES GEWITTER mit ORKANBÖEN", "Severe", "thunderstorm", 4),
+    ("73", "EXTREM STARKER SCHNEEFALL", "Extreme", "snow", 4),
+    ("248", "EXTREME HITZE", "Extreme", "extreme_heat", 4),
+], ids=["orkan_56", "gewitter_41", "schnee_73", "hitze_248"])
+def test_unwetter_codes_werden_angezeigt(monkeypatch, server, jpfad, ii, event, severity,
+                                         gefahr, stufe):
+    """Tech-Lead-Entscheid #3842 (b).
+    GIVEN ein Unwetter-Eintrag (II 56/41/73/248) mit Severity Severe/Extreme
+    WHEN  die Warnungen fuer Garmisch ermittelt werden
+    THEN  erscheint er mit der richtigen Gefahr und Stufe 4, ohne Drift.
+    """
+    alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"UNW-{ii}", ii=ii,
+                                   event_de=event, severity=severity)
+    assert failed is False
+    assert [(a.hazard, a.level, a.label) for a in alerts] == [(gefahr, stufe, event)], alerts
+    assert not _drift_codes(jpfad)
+
+
+def test_vorabinformation_erscheint_wie_bei_meteoalarm_als_warnung(monkeypatch, server, jpfad):
+    """Tech-Lead-Entscheid #3842 (c, korrigiert: gleiches Verhalten wie heute).
+    GIVEN ein Eintrag II 85 mit ``event`` "VORABINFORMATION GLATTEIS"
+          (Severity Severe) -- MeteoAlarm-DE fuehrt genau diesen Eintrag als
+          ``awareness_type`` 2 (Fixture ``feed_germany_zeitgleich``)
+    WHEN  die Warnungen fuer Garmisch ermittelt werden
+    THEN  erscheint er als Glaette-Warnung (``snow``) mit Stufe aus der
+          Severity (4), ohne Ausfall und ohne Drift.
+    Gegenprobe: II 99 TEST-VORABINFORMATION erscheint nicht (Ignore-Menge),
+    ebenfalls ohne Drift.
+    """
+    alerts, failed = _garmisch_mit(monkeypatch, server, kennung="VORAB85", ii="85",
+                                   group="SLIPPERINESS", event_de="VORABINFORMATION GLATTEIS",
+                                   severity="Severe")
+    assert failed is False
+    assert [(a.hazard, a.level, a.label) for a in alerts] == [
+        ("snow", 4, "VORABINFORMATION GLATTEIS")], alerts
+    assert not _drift_codes(jpfad)
+
+    from services.official_alerts import dwd_cap  # bereits auf den lokalen Server gelenkt
+
+    dwd_cap._cache.clear()
+    _n, sturm = eintrag(STURM_GAP)
+    name, xml = variante(sturm, kennung="VORAB99", ii="99",
+                         event_de="TEST-VORABINFORMATION UNWETTER", severity="Severe")
+    server.dwd(zip_aus({name: xml}))
+    gegen, failed99, _nc = _abruf(dwd_cap.DwdCapSource(), GARMISCH)
+    assert failed99 is False
+    assert gegen == [], f"Test-Vorabinformation 99 angezeigt: {gegen}"
+    assert not _drift_codes(jpfad)
+
+
+def test_uv_index_246_erscheint_nicht_und_schreibt_keinen_drift(monkeypatch, server, jpfad):
+    """Tech-Lead-Entscheid #3842 (d).
+    GIVEN ein Eintrag II 246 (UV-INDEX) neben nichts sonst
+    WHEN  die Warnungen fuer Garmisch ermittelt werden
+    THEN  erscheint er nicht, kein Ausfall und KEIN ``unknown_event_code``.
+    """
+    alerts, failed = _garmisch_mit(monkeypatch, server, kennung="UV", ii="246",
+                                   event_de="UV-INDEX", severity="Minor")
+    assert failed is False
+    assert alerts == []
+    assert "246" not in _drift_codes(jpfad)
+
+
+# ═══════════════ Adversary F001/F002: Rueckzug und Aufhebung ═════════════════
+
+
+def _umgeschrieben(xml: bytes, *, msg_type=None, response_type=None) -> bytes:
+    """Echter Eintrag mit ersetztem ``msgType`` bzw. ``responseType`` (in ALLEN
+    Sprachbloecken) -- deterministisch aus der Fixture, nie frei erfunden."""
+    import xml.etree.ElementTree as ET
+
+    ns = "{urn:oasis:names:tc:emergency:cap:1.2}"
+    ET.register_namespace("", "urn:oasis:names:tc:emergency:cap:1.2")
+    root = ET.fromstring(xml)
+    if msg_type is not None:
+        root.find(ns + "msgType").text = msg_type
+    if response_type is not None:
+        for info in root.findall(ns + "info"):
+            for rt in info.findall(ns + "responseType"):
+                rt.text = response_type
+    return b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + ET.tostring(
+        root, encoding="utf-8")
+
+
+@pytest.mark.parametrize("fall", ["cancel", "allclear"])
+def test_rueckzug_cancel_und_aufhebung_allclear_erscheinen_nicht(monkeypatch, server, fall):
+    """Adversary F001 (msgType Cancel) / F002 (responseType AllClear), Spec Impl. 3.
+    GIVEN die echte Garmisch-Sturmwarnung, einmal als ``msgType=Cancel``,
+          einmal mit ``responseType=AllClear`` in allen Sprachbloecken
+    WHEN  die Warnungen fuer Garmisch ermittelt werden
+    THEN  erscheint keine Warnung und kein Ausfall -- ein Rueckzug bzw. eine
+          Aufhebung ist nie selbst eine Warnung.
+    Positivkontrolle: derselbe unveraenderte Eintrag erscheint (wind_gust, 3).
+    """
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+    name, sturm = eintrag(STURM_GAP)
+    server.dwd(zip_aus({name: sturm}))
+    kontrolle, _f, _nc = _abruf(dwd_cap.DwdCapSource(), GARMISCH)
+    assert [(a.hazard, a.level) for a in kontrolle] == [("wind_gust", 3)], kontrolle
+
+    dwd_cap._cache.clear()
+    if fall == "cancel":
+        xml = _umgeschrieben(sturm, msg_type="Cancel")
+    else:
+        xml = _umgeschrieben(sturm, response_type="AllClear")
+    server.dwd(zip_aus({name: xml}))
+    alerts, failed, _nc = _abruf(dwd_cap.DwdCapSource(), GARMISCH)
+    assert failed is False
+    assert alerts == [], f"{fall}: Rueckzug/Aufhebung als Warnung angezeigt: {alerts}"

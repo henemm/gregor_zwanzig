@@ -16,6 +16,7 @@ from services.official_alerts.base import (
     register_official_alert_source,
 )
 from services.official_alerts.dpc import DpcSource
+from services.official_alerts.dwd_cap import DwdCapSource
 from services.official_alerts.geosphere_warn import GeoSphereWarnSource
 from services.official_alerts.massif_closure import MassifClosureSource
 from services.official_alerts.meteo_forets import MeteoForetsSource
@@ -42,12 +43,14 @@ register_official_alert_source(MassifClosureSource())
 register_official_alert_source(GeoSphereWarnSource())
 register_official_alert_source(MeteoAlarmFeedSource("IT"))
 register_official_alert_source(MeteoAlarmFeedSource("AT"))
-# Issue #1681: MeteoAlarmFeedSource("DE") NACH AT, VOR DpcSource -- keine
-# funktionale Abhaengigkeit (eigene DWD-Kreisgeometrie, kein ZAMG-Cache);
+# Issue #3842 (ADR-0137): Deutschland direkt vom DWD (DwdCapSource) statt
+# MeteoAlarmFeedSource("DE") (#1681), an derselben Stelle NACH AT, VOR CH/DPC --
+# keine funktionale Abhaengigkeit (eigene DWD-Kreisgeometrie, kein ZAMG-Cache);
 # Gewitter-Tie-Break "zuerst registriert gewinnt" betrifft DE nur bei
 # Ueberschneidung mit DPC. "Nicht zustaendig"-Antworten von AT/GeoSphere/DPC
 # kompensieren einen DE-Ausfall nicht (warn_egress.mark_not_covered, AC-3).
-register_official_alert_source(MeteoAlarmFeedSource("DE"))
+# Ruecknahme: diese Zeile wieder durch MeteoAlarmFeedSource("DE") ersetzen.
+register_official_alert_source(DwdCapSource())
 # Issue #1442 S1: MeteoAlarmFeedSource("CH") NACH DE, VOR DpcSource und SLF --
 # Gewitter-Tie-Break "zuerst registriert gewinnt" (#1427 S2); SLF liefert eine
 # andere Gefahrenart (avalanche_bulletin), Wetterwarnung steht vor der Lawine.
@@ -102,6 +105,7 @@ __all__ = [
     "MassifClosureSource",
     "GeoSphereWarnSource",
     "MeteoAlarmFeedSource",
+    "DwdCapSource",
     "DpcSource",
     "AvalancheReportSource",
     "SlfSource",
