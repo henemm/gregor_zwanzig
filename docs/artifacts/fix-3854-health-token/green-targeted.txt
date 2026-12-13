@@ -69,3 +69,12 @@ FAILED tests/tdd/test_prod_selftest_1708c_dead_trips_guard.py::test_fail_when_pl
 FAILED tests/tdd/test_prod_selftest_1708c_dead_trips_guard.py::test_pass_when_neither_name_pattern_exists
 FAILED tests/tdd/test_prod_selftest_1708c_dead_trips_guard.py::test_pass_when_neither_name_pattern_exists
 Die drei dead_trips_guard-FAILs sind vorbestehend (sudo: a password is required auf macOS), auch ohne Patch; alle uebrigen Tests gruen, inkl. AC-7 (TestCheckHealthStatusToken).
+
+## F001: run_selftest ohne GZ_STATUS_TOKEN (2026-12-13T12:58:57Z)
+Neuer Test: tests/tdd/test_prod_selftest_rpid_gate.py::TestRunSelftestOhneStatusToken::test_run_selftest_ohne_token_exit_1_mit_hinweis
+Ohne Mutation: uv run pytest -q tests/tdd/test_prod_selftest_rpid_gate.py -> 12/12 PASSED
+Mutation prod_selftest.py:858 'if not health_ok:' -> 'if False:' (Sicherungskopie im Scratchpad):
+E       AssertionError: AC-7: ohne GZ_STATUS_TOKEN muss der Selbsttest mit Exit 1 abbrechen, bekam 0
+/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/tests/tdd/test_prod_selftest_rpid_gate.py:286: AssertionError
+FAILED tests/tdd/test_prod_selftest_rpid_gate.py::TestRunSelftestOhneStatusToken::test_run_selftest_ohne_token_exit_1_mit_hinweis
+Rueckbau: cmp byte-gleich mit Sicherungskopie, git diff leer. Test haengt nicht von sudo ab (findings=[] endet vor Phase 5).

@@ -259,3 +259,34 @@ class TestCheckHealthStatusToken:
         ok, msg = mod._check_health()
 
         assert ok is False, f"AC-7: mit falschem Token kommt nur die Kurzform -> FAIL, bekommen {(ok, msg)!r}"
+
+
+class TestRunSelftestOhneStatusToken:
+    """AC-7, Wirkstelle run_selftest: fehlt GZ_STATUS_TOKEN, bricht der
+    gesamte Selbsttest in Phase 2 mit Exit 1 ab und der Bericht nennt das
+    Token (F001: die Verdrahtung `if not health_ok` war sonst ungeprueft).
+
+    findings=[] haelt den Lauf vor Phase 5 (sudo-Wächter): ohne Abbruch in
+    Phase 2 endete er mit Exit 0 („keine Findings zu prüfen“)."""
+
+    def test_run_selftest_ohne_token_exit_1_mit_hinweis(self, health_server, tmp_path, monkeypatch):
+        from tests.tdd.conftest import _init_evidence_free_repo, _make_e2e_verified
+
+        root = tmp_path / "repo"
+        head = _init_evidence_free_repo(root)
+        monkeypatch.setattr(mod, "REPO_DIR", root)
+        assert not (root / ".env").exists() and not (tmp_path / ".env").exists()
+
+        e2e_path = _make_e2e_verified(tmp_path, verified_commit=head, findings=[])
+        workflow_name = "fix-3854-ac7-ohne-token"
+        report_path = root / "docs" / "artifacts" / workflow_name / "prod-selftest.md"
+
+        rc = mod.run_selftest(e2e_path, workflow_name, scope="backend", explicit_path=True)
+
+        assert rc == 1, f"AC-7: ohne GZ_STATUS_TOKEN muss der Selbsttest mit Exit 1 abbrechen, bekam {rc}"
+        bericht = report_path.read_text()
+        assert "**Verdict: FAIL**" in bericht, f"Bericht muss FAIL zeigen:\n{bericht}"
+        assert "GZ_STATUS_TOKEN" in bericht, f"Bericht muss das fehlende Token nennen:\n{bericht}"
+        assert health_server == [], (
+            f"ohne Token darf /api/health gar nicht erst abgefragt werden, gesehen: {health_server!r}"
+        )
