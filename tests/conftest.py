@@ -218,6 +218,9 @@ def _e2e_nachweis_nicht_veroeffentlichen():
     Bewusst ohne ``monkeypatch`` (Begruendung wie ``_core_auth_secret_configured``).
     """
     os.environ["GZ_E2E_PUBLISH"] = "0"
+    # #3852: die Warnquellen-Probe in write_verdict holt den echten DWD-Feed;
+    # die Kern-Schicht fasst nie echtes Netz an (auch nicht in Subprozessen).
+    os.environ["GZ_SKIP_WARNQUELLEN_PROBE"] = "1"
     yield
 
 
