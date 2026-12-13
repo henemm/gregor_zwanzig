@@ -1,6 +1,6 @@
 # ADR-0074: Auffrischraster für den MeteoAlarm-Feed Deutschland — 30 Minuten, Bandbreite bewusst getragen
 
-- **Status:** Akzeptiert
+- **Status:** Akzeptiert — **für Deutschland abgelöst durch [ADR-0137](0137-de-warnungen-direkt-vom-dwd.md)** (2026-12-13, #3842: DE-Warnungen kommen direkt vom DWD, der MeteoAlarm-Feed Deutschland wird nicht mehr abgerufen; das Raster gilt für DE nicht mehr, übrige Aussagen bleiben als Historie)
 - **Datum:** 2026-09-19
 - **Bezug:** GitHub-Issue #1681, Spec `docs/specs/modules/feat_1681_meteoalarm_de.md`; konkretisiert ADR-0039
 

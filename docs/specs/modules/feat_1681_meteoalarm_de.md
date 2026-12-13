@@ -9,6 +9,8 @@ tags: [official-alerts, meteoalarm, germany, dwd, warn-egress]
 workflow: feat-1681-meteoalarm-de
 ---
 
+> **Status-Vermerk 2026-12-13 (#3842):** Für Deutschland abgelöst. DE-Warnungen kommen seit #3842 direkt vom DWD (ADR-0137, `docs/specs/modules/feat_3842_dwd_warnungen_direkt.md`); der hier beschriebene Weg über `feeds-germany` wird nicht mehr abgerufen, Rückbau in #3843.
+
 <!-- Issue #1681, Epic-Bezug #1419 (Rang 10/E6), #2258. Folgeschritt nach #1445 (S1 Italien, S3 Österreich). -->
 
 # MeteoAlarm Deutschland: Anbindung an den kontingentfreien MeteoAlarm-Feed
