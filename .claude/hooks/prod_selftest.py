@@ -169,9 +169,14 @@ def _staging_to_prod_url(staging_url: str) -> str:
 
 
 def _http_get(
-    url: str, follow_redirects: bool = False, timeout: float | None = None
+    url: str,
+    follow_redirects: bool = False,
+    timeout: float | None = None,
+    headers: dict[str, str] | None = None,
 ) -> tuple[int, bytes, str]:
     """HTTP-GET via stdlib. Returns (status_code, body, location).
+
+    headers: zusaetzliche Anfrage-Header (#3854: X-GZ-Status-Token).
 
     timeout: None -> PROBE_TIMEOUT (zur Laufzeit gelesen, #3219).
 
@@ -179,7 +184,7 @@ def _http_get(
     follow_redirects=False: HTTPError(3xx) wird abgefangen → status_code aus dem Fehler.
     Raises urllib.error.URLError bei DNS/Connect-Fehlern (vom Caller behandelt).
     """
-    req = urllib.request.Request(url, method="GET")
+    req = urllib.request.Request(url, method="GET", headers=headers or {})
     if not follow_redirects:
         # NoRedirectHandler: 3xx werfen HTTPError statt zu folgen
         opener = urllib.request.build_opener(_NoRedirectHandler())
@@ -366,11 +371,43 @@ def _probe_ac(finding: dict) -> dict:
         }
 
 
+def _status_token() -> str:
+    """GZ_STATUS_TOKEN aus der Umgebung, sonst aus .env (Arbeitsverzeichnis,
+    dann REPO_DIR). Nur stdlib: der Selbsttest laeuft mit System-python3.
+    Leerer String, wenn nirgends gesetzt (#3854)."""
+    wert = os.environ.get("GZ_STATUS_TOKEN", "").strip()
+    for pfad in (Path.cwd() / ".env", REPO_DIR / ".env"):
+        if wert:
+            break
+        try:
+            zeilen = pfad.read_text().splitlines() if pfad.is_file() else []
+        except OSError:
+            zeilen = []
+        for zeile in zeilen:
+            schluessel, _, rest = zeile.strip().partition("=")
+            if schluessel.removeprefix("export ").strip() == "GZ_STATUS_TOKEN":
+                wert = rest.strip().strip("'\"")
+    return wert
+
+
 def _check_health() -> tuple[bool, str]:
-    """Prüft /api/health. Returns (ok, message)."""
+    """Prüft /api/health. Returns (ok, message).
+
+    #3854: die Detailfelder (u. a. webauthn_rpid) liefert /api/health nur mit
+    X-GZ-Status-Token. Fehlt GZ_STATUS_TOKEN, scheitert die Pruefung laut."""
+    token = _status_token()
+    if not token:
+        return False, (
+            "GZ_STATUS_TOKEN fehlt (Umgebung oder .env) — /api/health liefert "
+            "ohne Status-Token keine Details, RP-ID-Pruefung unmoeglich"
+        )
     try:
         status, body, _location = _normalize_http_get_result(
-            _http_get(HEALTH_URL, follow_redirects=True)
+            _http_get(
+                HEALTH_URL,
+                follow_redirects=True,
+                headers={"X-GZ-Status-Token": token},
+            )
         )
         if status != 200:
             return False, f"HTTP {status}"

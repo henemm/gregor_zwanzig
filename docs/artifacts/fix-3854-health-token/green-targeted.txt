@@ -61,3 +61,11 @@ test_prod_selftest_1708c_dead_trips_guard.py::test_pass_when_neither_name_patter
 
 ## svelte-check
 Nicht lokal lauffaehig (.svelte-kit/tsconfig.json fehlt, svelte-kit sync im Worktree ohne Wirkung); wird vom CI-Check svelte-check abgedeckt.
+
+## pytest nach Einspielen des Selbsttest-Patches (override durch PO, 2026-12-13T12:23:43Z)
+uv run pytest -q tests/tdd/test_prod_selftest_rpid_gate.py tests/tdd/test_attestation_findings_typsicher.py tests/tdd/test_prod_selftest_1708c_dead_trips_guard.py
+FAILED tests/tdd/test_prod_selftest_1708c_dead_trips_guard.py::test_fail_when_legacy_trips_dir_still_exists
+FAILED tests/tdd/test_prod_selftest_1708c_dead_trips_guard.py::test_fail_when_plain_trips_dir_still_exists
+FAILED tests/tdd/test_prod_selftest_1708c_dead_trips_guard.py::test_pass_when_neither_name_pattern_exists
+FAILED tests/tdd/test_prod_selftest_1708c_dead_trips_guard.py::test_pass_when_neither_name_pattern_exists
+Die drei dead_trips_guard-FAILs sind vorbestehend (sudo: a password is required auf macOS), auch ohne Patch; alle uebrigen Tests gruen, inkl. AC-7 (TestCheckHealthStatusToken).
