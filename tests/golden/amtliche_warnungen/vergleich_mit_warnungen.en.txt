@@ -180,7 +180,7 @@ Gregor Zwanzig
 💧 Humidity Ø 72%
 ☀️ Sun 4.0 h
 … +1 selected weather value without data at this location
-MeteoAlarm · Météo-France</blockquote>
+Warning source: MeteoAlarm · Météo-France</blockquote>
 
 <b>📍 Lienz</b>
 🌡️ Temp max 12°C
@@ -210,7 +210,7 @@ MeteoAlarm · Météo-France</blockquote>
 💧 Humidity Ø 72%
 ☀️ Sun 6.0 h
 … +1 selected weather value without data at this location
-Météo-France (wildfire)</blockquote>
+Warning source: Météo-France (wildfire)</blockquote>
 
 <b>📍 Brenner</b>
 Error: Zeitueberschreitung beim Abruf
@@ -225,7 +225,7 @@ Briefing · 29 Oct 2026
 🟠 <b>Moderate thunderstorm warning</b> · Thu 29 Oct · 11:00–20:00
 🟡 <b>Heat</b> · Thu 29 Oct · 01:00–23:59
 no values
-<blockquote expandable>MeteoAlarm · Météo-France</blockquote>
+<blockquote expandable>Warning source: MeteoAlarm · Météo-France</blockquote>
 
 <b>📍 Lienz</b>
 no values
@@ -233,7 +233,7 @@ no values
 <b>📍 Kufstein</b>
 🟠 <b>Wildfire risk</b>
 no values
-<blockquote expandable>Météo-France (wildfire)</blockquote>
+<blockquote expandable>Warning source: Météo-France (wildfire)</blockquote>
 
 <b>📍 Brenner</b>
 Error: Zeitueberschreitung beim Abruf

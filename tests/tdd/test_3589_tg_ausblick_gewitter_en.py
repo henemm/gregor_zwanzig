@@ -116,24 +116,42 @@ def test_f002_fester_zweig_en_tag_gemischter_token_mit_blitz():
     assert zeile.endswith("⚡light · 11:00(high · 15:00)"), zeile  # #3712
 
 
+def _gedreht(lang: str, outlook_metrics, **stufe):
+    """#3840: gedrehter Ausblick (konfigurierbarer Zweig) der echten Trip-Bubble."""
+    from i18n import t
+    from tests.helpers.ausblick_gedreht import ausblick_lesen
+
+    trend = _trend(date(2026, 10, 30))
+    trend[0].update(stufe)
+    kopf = t("telegram.kopf.ausblick", lang)
+    bubble = [b for b in build_texts(lang=lang, multi_day_trend=trend,
+                                     outlook_metrics=outlook_metrics) if b.startswith(kopf)]
+    assert len(bubble) == 1, bubble
+    a = ausblick_lesen(bubble[0], kopf)
+    return a, a.werte(t("telegram.ausblick_zeile.thunder", lang))
+
+
 def test_f003_konfigurierbarer_zweig_en_med_und_low():
     """F003: konfigurierbarer Zweig (outlook_metrics mit thunder) -- EN MED
     „⚡medium“, LOW „light“ ohne ⚡; faengt fehlendes ``lang`` an
     thunder_cell_telegram im konfigurierbaren Zweig (narrow.py)."""
     metriken = ["temperature", "thunder"]
-    med = _ausblick_zeile("en", metriken, thunder="MED", cells=["5/15", "x"])
-    assert med.endswith("Thdr: ⚡medium"), med
-    low = _ausblick_zeile("en", metriken, thunder="LOW", cells=["5/15", "x"])
-    assert low.endswith("Thdr: light"), low
-    assert "mittel" not in med and "leicht" not in low
+    # #3840: gedreht -- die Gewitter-Zelle traegt die Stufe (⚡ entfaellt in der Zelle).
+    a_med, med = _gedreht("en", metriken, thunder="MED", cells=["5/15", "x"])
+    assert med and med[0] == "medium", a_med.tabelle
+    a_low, low = _gedreht("en", metriken, thunder="LOW", cells=["5/15", "x"])
+    assert low and low[0] == "light", a_low.tabelle
+    alles = "\n".join(a_med.tabelle + a_med.darunter + a_low.tabelle + a_low.darunter)
+    assert "mittel" not in alles and "leicht" not in alles, alles
 
 
 def test_f003_konfigurierbarer_zweig_en_tag_token_englisch():
     """F003: konfigurierbarer Zweig mit Stundenreihe -- der Tages-Token
     ``medium@13`` stammt aus ``format_trend_tokens(..., lang=lang)``; faengt
     fehlendes ``lang`` an format_trend_tokens im konfigurierbaren Zweig."""
-    zeile = _ausblick_zeile("en", ["temperature", "thunder"], thunder="MED",
-                            cells=["5/15", "x"],
-                            hourly_thunder=(HourlyValue(hour=13, value=2),))
-    assert zeile.endswith("Thdr: ⚡medium · 13:00"), zeile  # #3712
-    assert "mittel" not in zeile, zeile
+    a, werte = _gedreht("en", ["temperature", "thunder"], thunder="MED",
+                        cells=["5/15", "x"], hourly_thunder=(HourlyValue(hour=13, value=2),))
+    # #3840: Stufe in der Zelle, der volle Tages-Token als Vermerk unter der Tabelle.
+    assert werte and werte[0] == "medium", a.tabelle
+    assert f"{a.tage[0]} ↳ ⚡medium · 13:00" in a.darunter, a.darunter
+    assert "mittel" not in "\n".join(a.tabelle + a.darunter)

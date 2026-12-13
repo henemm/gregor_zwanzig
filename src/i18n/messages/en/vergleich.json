@@ -119,5 +119,8 @@
   "vergleich.vortag.tiefer.humidity": "drier",
   "vergleich.vortag.hoeher.pressure": "higher pressure",
   "vergleich.vortag.tiefer.pressure": "lower pressure",
-  "vergleich.sms.ort_nummer": "Location 1 in the order of the subscription"
+  "vergleich.sms.ort_nummer": "Location 1 in the order of the subscription",
+  "vergleich.telegram.warnquelle": "Warning source: {quelle}",
+  "vergleich.telegram.stundenverlauf": "Hourly view",
+  "vergleich.telegram.ortszeit": "local time"
 }

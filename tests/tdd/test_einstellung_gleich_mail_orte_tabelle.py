@@ -173,12 +173,12 @@ def tg_ausblick_zellen(block: list[str]) -> dict[str, str] | None:
     zeilen = tg_ausblick(block)
     if zeilen is None:
         return None
+    # #3840: gedrehter Ausblick, in die Lesart ``Label: Wert`` uebersetzt.
+    from tests.helpers.ausblick_gedreht import alte_paare
+
     aus: dict[str, str] = {}
-    for z in zeilen:
-        for teil in z.split("  "):
-            m = re.match(r"^(\S+): (.+)$", teil.strip())
-            if m:
-                aus.setdefault(m.group(1), m.group(2))
+    for kopf, wert in alte_paare(zeilen):
+        aus.setdefault(kopf, wert)
     return aus
 
 

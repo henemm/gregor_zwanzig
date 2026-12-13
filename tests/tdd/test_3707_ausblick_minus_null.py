@@ -9,6 +9,7 @@ Vergleichs-Fixture -- netzfrei, kein Mock.
 from __future__ import annotations
 
 import dataclasses
+import html
 
 import pytest
 
@@ -89,14 +90,28 @@ def _ausblick_block(lang: str, tief: float) -> str:
     return ort[start:ort.index("</pre>", start)]
 
 
+def _temperatur_zellen(lang: str, tief: float) -> list[str]:
+    """#3840: Tageswerte der Temperatur-Zeile im gedrehten Ausblick (Zeilenname =
+    Katalog-Label der Groesse, keine Einheit im Namen)."""
+    from app.metric_catalog import get_metric
+    from tests.helpers.ausblick_gedreht import Ausblick
+
+    block = _ausblick_block(lang, tief)
+    tabelle = html.unescape(block.removeprefix("<pre>")).split("\n")
+    ausblick = Ausblick(tabelle[0].split(), tabelle, [], {})
+    werte = ausblick.werte(get_metric("temperature").label(lang))
+    assert werte and len(werte) == 3, f"Temperatur-Zeile fehlt:\n{block}"
+    return werte
+
+
 @pytest.mark.parametrize("lang", ["de", "en"])
 def test_ac3_telegram_orte_ausblick_kein_minus_null(lang):
     block = _ausblick_block(lang, -0.3)
-    assert "Temp: 0/7" in block, block
+    assert _temperatur_zellen(lang, -0.3) == ["0/7"] * 3, block  # #3840 gedreht
     assert "-0" not in block, block
 
 
 @pytest.mark.parametrize("lang", ["de", "en"])
 def test_ac3_gegenprobe_echtes_minus_bleibt(lang):
     block = _ausblick_block(lang, -0.6)
-    assert "Temp: -1/7" in block, block
+    assert _temperatur_zellen(lang, -0.6) == ["-1/7"] * 3, block  # #3840 gedreht

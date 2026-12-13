@@ -167,8 +167,21 @@ def test_ac1_zehn_zeilen_stehen_sieben_sichtbar_drei_aufklappbar():
         sicht, auf = _werte(zeilen)
         assert (len(sicht), len(auf)) == (7, 3), msgs
         assert all(len(_PARSER.telegram_zellen(_klar(zeilen[i]), LABELS)) == 1 for i in sicht + auf)
-    text = _datei(msgs)
+    # #3840: einzig erlaubter Kappungshinweis ist der des Stundenverlaufs (gekappte
+    # Spalten, Katalogtext); jeder andere Kuerzungshinweis bleibt verboten.
+    text = _ohne_stundenverlauf_kappung(_datei(msgs))
     assert "weitere Wettergrößen" not in text and "vollständig" not in text
+
+
+def _ohne_stundenverlauf_kappung(text: str) -> str:
+    """Entfernt genau den Katalogtext ``allgemein.telegram_limit.stundenverlauf``
+    (#3840) aus ``text``; alles andere bleibt."""
+    from i18n import tn
+
+    for lang in ("de", "en"):
+        for n in range(1, 40):
+            text = text.replace(tn("allgemein.telegram_limit.stundenverlauf", n, lang), "")
+    return text
 
 
 def test_ac1_telegram_aus_und_rest_hinten():
@@ -177,6 +190,11 @@ def test_ac1_telegram_aus_und_rest_hinten():
     roh = preset([("wind", None, True), ("gust", None, False), ("temperature", None, True)],
                  aktiv=[("temperature", "max"), ("wind", "max"), ("gust", "max"), ("uv_index", "max")])
     ort = _klar(telegram(roh)[1])
+    # #3840: geprueft wird der Wertebereich vor dem Ausblick -- der gedrehte Ausblick
+    # traegt eigene Zeilennamen ("Böen km/h") und folgt seiner eigenen Auswahl.
+    from i18n import t
+
+    ort = ort.split(t("telegram.kopf.ausblick", "de"))[0]
     assert "Böen" not in ort and ort.index("Wind") < ort.index("Temp max") < ort.index("UV max")
 
 
@@ -227,7 +245,7 @@ def test_ac1_amtliche_warnung_im_ortsblock_stoert_die_pruefung_nicht(tmp_path, m
     wird trotzdem gefunden."""
     roh, msgs = _gueltig(ZEHN, result=_mit_warnung(voll_result()))
     lienz = msgs[_ort(msgs, "Lienz")].split("\n")
-    assert _klar(lienz[1]).startswith("🟠 Gewitter · ") and "\nMeteoAlarm" in msgs[2], msgs[2]
+    assert _klar(lienz[1]).startswith("🟠 Gewitter · ") and "\nWarnquelle: MeteoAlarm" in msgs[2], msgs[2]
     orte = ORTE if mit_namen else None
     _bestanden(_pruefe_orte(tmp_path / "a", roh, msgs, orte=orte), _datei(msgs))
     weg = _bearbeite(msgs, "Lienz", lambda z: _ohne(_werte(z)[1][:1])(z))

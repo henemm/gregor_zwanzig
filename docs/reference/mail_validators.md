@@ -774,6 +774,7 @@ python3 .claude/hooks/kanal_validator.py --kanal telegram --kontext vergleich --
   Sonne, Windrichtung); kein grünes 🟢, keine Stundenmarke `@14`, Stunde „· 14 Uhr“ / „· 14:00“; das Wort
   „Vergleich“ kommt nie vor; der 3-Tages-Ausblick je Ort nur wenn der Ausblick des Briefings an ist; Ortsfolge gegen
   `location_ids`; ein Ort mit Abruffehler trägt keinen Werteblock.
+  Seit #3840 zusätzlich: der sichtbare Stundenverlauf (Überschrift „Stundenverlauf (Ortszeit)“ bzw. EN „Hourly view (local time)“ in Kontosprache, jede `<pre>`-Zeile höchstens 32 Zeichen, Vermerke `HH ↳ …` vor dem aufklappbaren Block, Hinweis gekappter Spalten im Block); die Zeile „Warnquelle: …“ wird nicht inhaltlich geprüft.
 - **Kurzstil** (`display_config.telegram_style = kurzform`): der Text ist die Orte-SMS (`O1 … O2 … +k Orte X?`),
   höchstens 160 Zeichen, Ortsteile aufsteigend, jedes Token ein Register-Kürzel (ein übersetztes oder
   ausgeschriebenes Kürzel ist ein Verstoß, ADR-0104). Der Inhalt der Orte-SMS gegen die SMS-Liste gehört der

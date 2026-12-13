@@ -406,14 +406,54 @@ def _wertzeile(wo: str, zeile_html: str, alle: list[str], bereich: int,
     return True
 
 
+#: ``14 ↳ ⚡mittel · CAPE · Hagel: ja`` -- Gewitter-Zusatz je Stunde (#3840)
+_STUNDEN_VERMERK = re.compile(r"^\d{2} ↳ ")
+
+
+def _stundenverlauf_titel() -> dict[str, str]:
+    """Ueberschrift des sichtbaren Stundenverlaufs (#3840) je Sprache, als Klartext."""
+    return {sp: f"{t('vergleich.telegram.stundenverlauf', sp)} ({t('vergleich.telegram.ortszeit', sp)})"
+            for sp in LANGS}
+
+
+def _stundenverlauf_kappung() -> set[str]:
+    """Hinweise auf gekappte Spalten des Stundenverlaufs (#3840), alle Sprachen."""
+    return {tn("allgemein.telegram_limit.stundenverlauf", n, sp) for sp in LANGS for n in range(1, 20)}
+
+
+def _tabellenzeile(wo: str, zeile_html: str) -> list[str]:
+    """Zeile einer ``<pre>``-Tabelle: hoechstens 32 Zeichen (#3840, AC-3)."""
+    klar = _kanal_parser.telegram_klartext(zeile_html).rstrip()
+    if len(klar) > 32:
+        return [f"{wo}: Tabellenzeile '{klar}' hat {len(klar)} Zeichen (hoechstens 32)"]
+    return []
+
+
 def _sichtbar(wo: str, zeilen: list[str], alle: list[str], lang: str,
               werte: list, fehler: list[str]) -> bool:
     """Sichtbarer Teil: Warnzeilen, dann Werte (je Zeile einer) oder 'keine Werte'.
     Rueckgabe: 'keine Werte' gesehen."""
     keine = _je_sprache("vergleich.telegram.keine_werte")
     keine_gesehen = False
+    verlauf = _stundenverlauf_titel()
+    in_tabelle = False
     for zeile in zeilen:
         klar = _kanal_parser.telegram_klartext(zeile).strip()
+        if in_tabelle:  # Zeile der Stundentabelle (#3840)
+            fehler += _tabellenzeile(wo, zeile)
+            in_tabelle = "</pre>" not in zeile
+            continue
+        sp = _sprache_von(klar, verlauf)
+        if sp:
+            if sp != lang:
+                fehler.append(f"Sprache: {wo}, '{klar}' statt '{verlauf[lang]}' (Kontosprache {lang})")
+            continue
+        if zeile.lstrip().startswith("<pre>"):
+            fehler += _tabellenzeile(wo, zeile)
+            in_tabelle = "</pre>" not in zeile
+            continue
+        if _STUNDEN_VERMERK.match(klar):
+            continue  # Gewitter-Zusatz einer Stunde unter der Tabelle (#3840)
         if _wertzeile(wo, zeile, alle, 1, werte, fehler):
             continue
         if klar in keine.values():
@@ -455,6 +495,8 @@ def _aufklappbar(wo: str, zeilen: list[str], alle: list[str], lang: str,
         if sp_ohne:
             out["ohne_wert"] = (klar, sp_ohne)
             continue
+        if klar in _stundenverlauf_kappung():
+            continue  # gekappte Spalten des Stundenverlaufs (#3840), keine Werte-Kappung
         if klar.startswith("…"):
             out["plus"].append(_norm(klar))
             continue

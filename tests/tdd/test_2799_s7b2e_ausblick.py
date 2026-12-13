@@ -222,26 +222,31 @@ def _klartext_zeilen(plain: str, label_fz: str = "0°Line", label_sl: str = "Sno
 
 
 def _telegram_bubble(rep) -> str:
-    treffer = [b for b in rep.telegram_bubbles if "0°Line:" in b]
+    """#3840: die Ausblick-Bubble (gedrehte <pre>-Tabelle, darunter Zeilen
+    ``Name: Tag Wert · ...`` fuer Werte, die nicht in die Tagesspalten passen)."""
+    koepfe = ("3-Tages-Ausblick", "3-day outlook")
+    treffer = [b for b in rep.telegram_bubbles if b.split("\n", 1)[0] in koepfe]
     assert len(treffer) == 1, f"Vorbedingung: genau eine Ausblick-Bubble: {rep.telegram_bubbles!r}"
-    # #3712 (ADR-0136): der Ausblick steht als <pre>-Tabelle; Inhalt sonst
-    # byte-gleich, die Huelle selbst prueft tests/tdd/test_3712_* (AC-10).
-    assert treffer[0].count("<pre>") == 1 and treffer[0].endswith("</pre>"), treffer[0]
-    return treffer[0].replace("<pre>", "").replace("</pre>", "")
+    assert treffer[0].count("<pre>") == 1, treffer[0]
+    return treffer[0]
 
 
 def _telegram_zeilen(bubble: str, tage: list[date]) -> list[list[str]]:
-    """Je Etappe [Nullgrad-Text, Schneefall-Text]; Umbrueche werden zu Leerzeichen."""
-    flach = " ".join(bubble.split())
-    monat_en = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-    naechster = r"(?= (?:Mo|Di|Mi|Do|Fr|Sa|So|Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d|$)"
-    out = []
-    for tag in tage:
-        datum = rf"(?:{tag.day:02d}\.{tag.month:02d}\.|{tag.day:02d} {monat_en[tag.month - 1]})"
-        m = re.search(rf"{datum} 0°Line: (.+?) SnowL: (.+?){naechster}", flach)
-        assert m, f"Vorbedingung: Ausblickzeile {tag} in der Bubble: {bubble!r}"
-        out.append([m.group(1), m.group(2)])
-    return out
+    """Je Etappe [Nullgrad-Text, Schneefall-Text] aus dem gedrehten Ausblick
+    (#3840): Tabellenzelle oder -- bei breitem Relativtext -- die Zeile darunter."""
+    from app.metric_catalog import get_metric
+    from tests.helpers.ausblick_gedreht import ausblick_lesen
+
+    lang = "de" if bubble.startswith("3-Tages") else "en"
+    a = ausblick_lesen(bubble, bubble.split("\n", 1)[0])
+    assert len(a.tage) == len(tage), f"Vorbedingung: {len(tage)} Tage: {a.tabelle}"
+    spalten = []
+    for mid in ("freezing_level", "snowfall_limit"):
+        name = get_metric(mid).label(lang)
+        werte = a.werte(name) or a.klartext.get(name)
+        assert werte and len(werte) == len(tage), f"{name}: {a.tabelle} / {a.darunter}"
+        spalten.append(werte)
+    return [list(z) for z in zip(*spalten)]
 
 
 # ---------------------------------------------------------------------------

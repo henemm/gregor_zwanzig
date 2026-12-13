@@ -323,11 +323,11 @@
    "notiz": "PO-Freigabe 2026-12-04: pruefen→prüfen, ausgefuehrt→ausgeführt"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.de.txt": {
-   "sha256": "1caaa53e95ae0752b5f6d6364c8b28f34c15487ff41548c0b5213977b697c6c8",
+   "sha256": "aedc89bd65ed43bd9ba149cdf315b2140563b8850fb76968fd0f326cf467130b",
    "art": "fachlich",
-   "datum": "2026-12-04",
-   "beleg": "#3592",
-   "notiz": "PO-Freigabe 2026-12-04: pruefen→prüfen, ausgefuehrt→ausgeführt"
+   "datum": "2026-12-13",
+   "beleg": "#3840",
+   "notiz": "Orte-Telegram-Langform: Quellenzeile der amtlichen Warnung beschriftet (Warnquelle:/Warning source:, AC-9); uebrige Abschnitte unveraendert"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.en.html": {
    "sha256": "0068ffc5dccb6e6bf70921cd060105e6be315fc6b346a6adcac05d3f190904b4",
@@ -336,11 +336,11 @@
    "beleg": "#3645"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.en.txt": {
-   "sha256": "0bc3c010bfa7d4e638900b322647bc666c6cf0de57323f95bb9198d98e8d0167",
+   "sha256": "de8fca28ca81476ff8e2a05f8cbe5d739dde9f35c1c92c46d0901816c5e2e942",
    "art": "fachlich",
-   "datum": "2026-12-03",
-   "beleg": "#3710",
-   "notiz": "PO-Ja 2026-12-03 („go“): Orte-Telegram als Kopf + eine Nachricht je Ort, Symbol je Wertzeile (ADR-0134); Mail/SMS byte-gleich"
+   "datum": "2026-12-13",
+   "beleg": "#3840",
+   "notiz": "Orte-Telegram-Langform: Quellenzeile der amtlichen Warnung beschriftet (Warnquelle:/Warning source:, AC-9); uebrige Abschnitte unveraendert"
   },
   "compare_briefing_aufbau/versand_kurzform.email_html.html": {
    "sha256": "b62d97b4d849fba77495df6e8065ba2bb7ea9a3a9048f72456cb0e972c2d371d",
@@ -398,11 +398,11 @@
    "beleg": "#1996"
   },
   "compare_briefing_aufbau/versand_langform.telegram.txt": {
-   "sha256": "3af69956d1d7d5616cc85faaa0c9fc965095417d73cf0837973f1ab2453acb41",
+   "sha256": "98330d6ca8b1998da233dc23112992b4b6578134a12289b04082c44dd4f990e0",
    "art": "fachlich",
-   "datum": "2026-12-04",
-   "beleg": "#3756",
-   "notiz": "PO-Ja 2026-12-04: 'ohne Wert' nur bei gespeicherter Auswahl (issuecomment-7403138209)"
+   "datum": "2026-12-13",
+   "beleg": "#3840",
+   "notiz": "Telegram-Langform: sichtbarer Stundenverlauf je Ort, gedrehter Ausblick mit Auswahl, Warnquelle beschriftet (Spec telegram_orte_lesbar_3840, Entwurf A, Spec-Freigabe); Kurzform/Mail/SMS unveraendert"
   },
   "email/arlberg-winter-morning-compact.en.txt": {
    "sha256": "a8d6fc661094ac9b59cc94421c7ae0a6a013620b72b9c8f418ffc92805e3ac1a",
@@ -1500,11 +1500,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_has_gap.telegram.txt": {
-   "sha256": "5315fb69964b954f148a0108c3ca084d2c4812144866d12e4619416954c42b06",
+   "sha256": "65a08b53765f6bd280a39328b862cfa04eb4e5e6e3c49bffce47a5d7789bd7ef",
    "art": "fachlich",
-   "datum": "2026-12-04",
-   "beleg": "#3712",
-   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
+   "datum": "2026-12-13",
+   "beleg": "#3840",
+   "notiz": "Telegram-Langform: gedrehter 3-Tages-Ausblick mit Auswahl (Spec telegram_orte_lesbar_3840, Entwurf A, Spec-Freigabe); uebrige Kanaele unveraendert"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.email_html.html": {
    "sha256": "866a777528e827d4b85819874a41c7c222ae70d7754a922470323a5d8b80226c",
@@ -1541,11 +1541,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_morgenausblick.telegram.txt": {
-   "sha256": "d1182029a98335dc2e2e6a39f2c399a8dbbd6aece4189576d89a776ed3a83b26",
+   "sha256": "9354ade726d3addedd32dd95bf29a0d0fd6471952e4385e75b28419319b5c12d",
    "art": "fachlich",
-   "datum": "2026-12-04",
-   "beleg": "#3712",
-   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
+   "datum": "2026-12-13",
+   "beleg": "#3840",
+   "notiz": "Telegram-Langform: gedrehter 3-Tages-Ausblick mit Auswahl (Spec telegram_orte_lesbar_3840, Entwurf A, Spec-Freigabe); uebrige Kanaele unveraendert"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.email_html.html": {
    "sha256": "e428e6453769c62c979788d1dcbb1eee6e3bb55753dce5730c79cf52ac585090",
@@ -1582,11 +1582,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_shortcode.telegram.txt": {
-   "sha256": "9e86eccfd0f29e0fd5b6ec9178f72092b1ea063521fb262518c4da06ba627d3d",
+   "sha256": "3421dabcb97972c863a157a7e97ae7f1e79700813913108fb85fe497343b3e83",
    "art": "fachlich",
-   "datum": "2026-12-04",
-   "beleg": "#3712",
-   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
+   "datum": "2026-12-13",
+   "beleg": "#3840",
+   "notiz": "Telegram-Langform: gedrehter 3-Tages-Ausblick mit Auswahl (Spec telegram_orte_lesbar_3840, Entwurf A, Spec-Freigabe); uebrige Kanaele unveraendert"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.email_html.html": {
    "sha256": "d0c8431b3bd7cd942a5cb83e35a80bf9099a26928a43b66f03c944afcc70dcb6",
@@ -1623,11 +1623,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_starkregen.telegram.txt": {
-   "sha256": "5886581f26817a64c73f33be519d75e28c5046cfac01e586e9131cb2aa1fde76",
+   "sha256": "ce956ca5bbd76d6bf0f0dcac6da0636ee54b48db951db0a080cd903739cdd2d9",
    "art": "fachlich",
-   "datum": "2026-12-04",
-   "beleg": "#3712",
-   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
+   "datum": "2026-12-13",
+   "beleg": "#3840",
+   "notiz": "Telegram-Langform: gedrehter 3-Tages-Ausblick mit Auswahl (Spec telegram_orte_lesbar_3840, Entwurf A, Spec-Freigabe); uebrige Kanaele unveraendert"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.email_html.html": {
    "sha256": "d7375a84999297594bcebb6e6082ab4d3630f2b99be43606d0e4c996a2c7eac0",
@@ -1664,11 +1664,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_undelivered.telegram.txt": {
-   "sha256": "9e86eccfd0f29e0fd5b6ec9178f72092b1ea063521fb262518c4da06ba627d3d",
+   "sha256": "3421dabcb97972c863a157a7e97ae7f1e79700813913108fb85fe497343b3e83",
    "art": "fachlich",
-   "datum": "2026-12-04",
-   "beleg": "#3712",
-   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
+   "datum": "2026-12-13",
+   "beleg": "#3840",
+   "notiz": "Telegram-Langform: gedrehter 3-Tages-Ausblick mit Auswahl (Spec telegram_orte_lesbar_3840, Entwurf A, Spec-Freigabe); uebrige Kanaele unveraendert"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.email_html.html": {
    "sha256": "4b6cbc1d6d4d65b8090e2cea7cb6005c93c7a3102c23aef1b3fd0b6a89c96167",
@@ -1705,11 +1705,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/luecke_versand_wetterlage.telegram.txt": {
-   "sha256": "e42a7f348165a3678f6290997436eb48614aea9680ec534ded6ad2777f14f04d",
+   "sha256": "a4710608637883bbba070e32efee67fa5c0ae627dfd987aee9ca6cf77d852bfa",
    "art": "fachlich",
-   "datum": "2026-12-04",
-   "beleg": "#3712",
-   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
+   "datum": "2026-12-13",
+   "beleg": "#3840",
+   "notiz": "Telegram-Langform: gedrehter 3-Tages-Ausblick mit Auswahl (Spec telegram_orte_lesbar_3840, Entwurf A, Spec-Freigabe); uebrige Kanaele unveraendert"
   },
   "trip_briefing_aufbau/luecke_vorschau_wetterlage.email_html.html": {
    "sha256": "586ad11a9f7338d51479841c3a31e47d7b772f79c15811c3d42abe6e9a6c9b48",
@@ -1813,11 +1813,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_evening_langform.telegram.txt": {
-   "sha256": "9e86eccfd0f29e0fd5b6ec9178f72092b1ea063521fb262518c4da06ba627d3d",
+   "sha256": "3421dabcb97972c863a157a7e97ae7f1e79700813913108fb85fe497343b3e83",
    "art": "fachlich",
-   "datum": "2026-12-04",
-   "beleg": "#3712",
-   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
+   "datum": "2026-12-13",
+   "beleg": "#3840",
+   "notiz": "Telegram-Langform: sichtbarer Stundenverlauf je Ort, gedrehter Ausblick mit Auswahl (Wort-/Symbolwerte ohne Einheit im Namen), Warnquelle beschriftet (Spec telegram_orte_lesbar_3840, Entwurf A, Spec-Freigabe); Kurzform/Mail/SMS unveraendert"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.email_html.html": {
    "sha256": "11968244820facc8a47d0a331f236e2c047cb6907ac83fe17a252027dc51d004",
@@ -1854,11 +1854,11 @@
    "beleg": "#1996"
   },
   "trip_briefing_aufbau/versand_evening_langform_gewitter.telegram.txt": {
-   "sha256": "e45ef2b4949def4a9d127148998e841b45353f05ad199cff82e0e29a9a3d0eef",
+   "sha256": "637fdfd654c766c9777d746bb36601732ce02af2cf5f2d620a965ff137b491ac",
    "art": "fachlich",
-   "datum": "2026-12-04",
-   "beleg": "#3712",
-   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
+   "datum": "2026-12-13",
+   "beleg": "#3840",
+   "notiz": "Telegram-Langform: sichtbarer Stundenverlauf je Ort, gedrehter Ausblick mit Auswahl (Wort-/Symbolwerte ohne Einheit im Namen), Warnquelle beschriftet (Spec telegram_orte_lesbar_3840, Entwurf A, Spec-Freigabe); Kurzform/Mail/SMS unveraendert"
   },
   "trip_briefing_aufbau/versand_morning_kurzform.premium_sms.txt": {
    "sha256": "dc3ca3b78b481e3fb887a3c3ca23fc925a9c4cd3d46c334790e06669c6f8fc78",

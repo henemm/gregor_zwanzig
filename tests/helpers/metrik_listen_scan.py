@@ -519,6 +519,16 @@ REGISTERED_LISTS["metric_catalog._SYMBOLE"] = RegisteredList(
     soll_vollstaendig=lambda: {m.id for m in _METRICS},
 )
 
+# Issue #3840: Zeilen des gedrehten Telegram-Ausblicks (Einheit hinter dem
+# Zeilennamen, PO-Wortlaut). Teil des Registers (per ``dataclasses.replace`` als
+# ``MetricDefinition.ausblick_einheit``); bewusst nur die 17 Ausblick-Groessen
+# mit eigenem Zeilennamen -- alle anderen nutzen ihr Katalog-Label (``None``).
+REGISTERED_LISTS["metric_catalog._AUSBLICK_EINHEIT"] = RegisteredList(
+    ist=_registriere("src/app/metric_catalog.py", "_AUSBLICK_EINHEIT", "schluessel").ist,
+    ort=_registriere("src/app/metric_catalog.py", "_AUSBLICK_EINHEIT", "schluessel").ort,
+    begruendung="#3840: nur Ausblick-Groessen mit eigenem Zeilennamen (PO-Wortlaut)",
+)
+
 def _ort_passt(fund: Fundstelle, ort: str) -> bool:
     """Schuetzt gegen gleiche Modulnamen in verschiedenen Verzeichnissen."""
     return fund.datei.resolve().as_posix().endswith(ort.rsplit(":", 1)[0])

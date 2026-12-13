@@ -93,23 +93,41 @@ def _ausblick_block(block: list[str], lang: str) -> list[str]:
     return block[block.index(kopf) + 1:]
 
 
+def _zeilenname(mid: str, lang: str) -> str:
+    """#3840: Zeilenname der gedrehten Tabelle (Katalog + Einheit von Hand)."""
+    from app.metric_catalog import get_metric
+    from i18n import t
+
+    einheit = {"wind": "km/h", "gust": "km/h", "precipitation": "mm", "rain_probability": "%",
+               "cloud_total": "%", "visibility": "km", "sunshine": "h"}.get(mid)
+    if einheit is None:
+        return get_metric(mid).label(lang)
+    return f"{t(f'telegram.ausblick_zeile.{mid}', lang)} {einheit}"
+
+
 @pytest.mark.parametrize("lang", ["de", "en"])
 def test_p9_orte_telegram_ausblick_bricht_nur_zwischen_werten_um(mit, lang):
-    """GIVEN ein Ortsvergleich mit sechs Ausblick-Groessen in Roh (Tageszeile > 56 Zeichen)
+    """GIVEN ein Ortsvergleich mit sechs Ausblick-Groessen in Roh
     WHEN  das Briefing ueber ``send_one_compare_preset`` an Telegram geht (zwei Nutzer)
-    THEN  ist jede Ausblick-Zeile aus ganzen Zellen gebaut -- kein ``Wind: 28`` / ``km/h``."""
+    THEN  (#3840, gedreht) steht je Groesse genau eine ganze Tabellenzeile mit drei
+          ganzen Tageswerten, keine Zeile ist umbrochen oder breiter als 32 Zeichen --
+          kein ``Wind: 28`` / ``km/h`` mehr moeglich."""
+    from i18n import t
+    from tests.helpers.ausblick_gedreht import ausblick_lesen
+
     for uid, snap in zwei_nutzer(mit, _lang_preset(), lang=lang):
         tg = text(snap, "telegram")
-        bloecke = ortsbloecke(tg)
-        assert bloecke, f"Vorbedingung: keine Ortsbloecke ({uid}):\n{tg}"
-        for name, block in bloecke.items():
-            zeilen = _ausblick_block(block, lang)
-            assert _tageskoepfe(zeilen) == 3, f"{uid}/{name}: drei Ausblick-Tage erwartet:\n{tg}"
-            assert len(zeilen) > 3, f"Vorbedingung: Zeilen muessen umbrechen ({name}):\n{tg}"
-            kaputt = _zerbrochene_zellen(zeilen)
-            assert not kaputt, f"{uid}/{name}: Umbruch mitten im Wert: {kaputt}\n{tg}"
-            assert not _unnoetig_umbrochen(zeilen), f"{uid}/{name}: Umbruch ohne Not:\n{tg}"
-            assert all(len(z) <= 56 for z in zeilen), f"{name}: Zeile > 56 Zeichen:\n{tg}"
+        orte = [n for s in snap.sendungen("telegram") if s["parse_mode"] == "HTML"
+                for n in s["body"].split("\n\n") if n.startswith("<b>📍 ")]
+        assert orte, f"Vorbedingung: keine Ort-Nachrichten ({uid}):\n{tg}"
+        for n in orte:
+            a = ausblick_lesen(n, t("telegram.kopf.ausblick", lang))
+            assert len(a.tage) == 3, f"{uid}: drei Ausblick-Tage erwartet:\n{n}"
+            for mid in _LANG:
+                werte = a.werte(_zeilenname(mid, lang))
+                assert werte and len(werte) == 3 and all(re.search(r"\d", w) for w in werte), (
+                    f"{uid}: Zeile {_zeilenname(mid, lang)!r} nicht ganz: {a.tabelle}")
+            assert all(len(z) <= 32 for z in a.tabelle), f"{uid}: Zeile > 32 Zeichen: {a.tabelle}"
 
 
 # ---------------------------------------------------------------------------
@@ -141,21 +159,24 @@ def test_p9_trip_telegram_ausblick_bricht_nur_zwischen_werten_um(monkeypatch):
         bubbles = [s["body"] for s in erg["telegram"]]
         ausblick = [b for b in bubbles if b.splitlines()[0] in ("3-Tages-Ausblick", "3-day outlook")]
         assert len(ausblick) == 1, f"Vorbedingung: genau eine Ausblick-Bubble: {bubbles}"
-        # #3712 (ADR-0136): Ausblick als <pre>-Tabelle, gelesen ohne Huelle.
-        assert ausblick[0].count("<pre>") == 1 and ausblick[0].endswith("</pre>"), ausblick[0]
-        zeilen = ausblick[0].replace("<pre>", "").replace("</pre>", "").splitlines()[1:]
-        assert _tageskoepfe(zeilen) >= 1, f"Vorbedingung: Ausblick-Tag fehlt: {zeilen}"
-        assert len(zeilen) > _tageskoepfe(zeilen), f"Vorbedingung: Zeile bricht um: {zeilen}"
-        kaputt = _zerbrochene_zellen(zeilen)
-        assert not kaputt, f"Trip: Umbruch mitten im Wert: {kaputt}\n{ausblick[0]}"
-        assert not _unnoetig_umbrochen(zeilen), f"Trip: Umbruch ohne Not: {zeilen}"
-        assert all(len(z) <= 56 for z in zeilen), f"Trip: Zeile > 56 Zeichen: {zeilen}"
-        # Inhalt vollstaendig: die Zellen des Golden-Altstands stehen alle da.
-        flach = "  ".join(z.strip() for z in zeilen)
-        # #3762: % im Ausblick ohne Leerzeichen ("Cloud: 60%").
-        for zelle in ("Temp: -5/-5", "Wind: 20 km/h", "Gust: 30 km/h", "Rain: 3.6 mm",
-                      "Cloud: 60%", "Visib: 7000 m", "Sun: 12.0 h", "SnowH: 45 cm"):
-            assert zelle in flach, f"Trip: Zelle {zelle!r} fehlt/zerteilt: {zeilen}"
+        # #3712 (ADR-0136) + #3840: Ausblick als gedrehte <pre>-Tabelle.
+        from tests.helpers.ausblick_gedreht import ausblick_lesen
+
+        a = ausblick_lesen(ausblick[0], ausblick[0].splitlines()[0])
+        assert a.tage, f"Vorbedingung: Ausblick-Tag fehlt: {a.tabelle}"
+        assert all(len(z) <= 32 for z in a.tabelle), f"Trip: Zeile > 32 Zeichen: {a.tabelle}"
+        # Inhalt vollstaendig: die Werte des Golden-Altstands stehen alle da (erster
+        # Tag; Einheit jetzt im Zeilennamen, Sicht in km, Schneehoehe ohne eigenen Namen).
+        lang = "de" if ausblick[0].startswith("3-Tages") else "en"
+        from app.metric_catalog import get_metric
+
+        soll = {_zeilenname("temperature", lang): "-5/-5", _zeilenname("wind", lang): "20",
+                _zeilenname("gust", lang): "30", _zeilenname("precipitation", lang): "3.6",
+                _zeilenname("cloud_total", lang): "60", _zeilenname("visibility", lang): "7.0",
+                _zeilenname("sunshine", lang): "12.0", get_metric("snow_depth").label(lang): "45 cm"}
+        for name, wert in soll.items():
+            werte = a.werte(name)
+            assert werte and werte[0] == wert, f"Trip: {name!r} = {werte}, Soll {wert!r}: {a.tabelle}"
 
 
 # ---------------------------------------------------------------------------

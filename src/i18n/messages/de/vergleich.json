@@ -119,5 +119,8 @@
   "vergleich.vortag.tiefer.humidity": "trockener",
   "vergleich.vortag.hoeher.pressure": "höherer Luftdruck",
   "vergleich.vortag.tiefer.pressure": "niedrigerer Luftdruck",
-  "vergleich.sms.ort_nummer": "Ort 1 in der Reihenfolge des Abos"
+  "vergleich.sms.ort_nummer": "Ort 1 in der Reihenfolge des Abos",
+  "vergleich.telegram.warnquelle": "Warnquelle: {quelle}",
+  "vergleich.telegram.stundenverlauf": "Stundenverlauf",
+  "vergleich.telegram.ortszeit": "Ortszeit"
 }
