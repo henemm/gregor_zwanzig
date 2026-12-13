@@ -1,0 +1,52 @@
+{
+  "verified_commit": "2dcfd01b5a0f37e7f1f8d1a76e75db920dd02824",
+  "findings": [
+    {
+      "ac": "Telegram-Live",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "staging_telegram_live.py auf 2dcfd01b5: 10 passed, 0 skipped, 0 failures",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Orte-Telegram DE",
+      "status": "PASS",
+      "url": "/api/briefings/<id>/send?kind=vergleich&channel=telegram",
+      "evidence": "staging_kanal_pruefen.py --kanal telegram --kontext orte --lang de: Vergleiche mit 3 und 8 Orten, kanal_validator Exit 0 je Nachricht; Kopf, Stundenverlauf-Tabelle, aufklappbare Weitere Werte, 3-Tages-Ausblick lesbar",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Orte-Telegram EN",
+      "status": "PASS",
+      "url": "/api/briefings/<id>/send?kind=vergleich&channel=telegram",
+      "evidence": "--lang en: 3 und 8 Orte Validator Exit 0 (zweiter Lauf; erster Lauf 8 Orte HTTP 422 durch Drossel 18/min des gemeinsamen Staging-Test-Chats nach unmittelbar vorausgegangenem DE-Lauf, kein Produktbefund)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Regression Orte-Mail DE/EN",
+      "status": "PASS",
+      "url": "compare",
+      "evidence": "staging_mail_pruefen.py --typ compare (de) und --lang en: zugestellt, email_spec_validator Exit 0",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-13T10:28:57.289287+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Orte-Telegram DE/EN (3 und 8 Orte) und Telegram-Live gruen, Orte-Mail DE/EN ohne Regression",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Orte-Telegram DE/EN (3 und 8 Orte) und Telegram-Live gruen, Orte-Mail DE/EN ohne Regression",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-13T10:28:57.289287+00:00"
+    }
+  }
+}
