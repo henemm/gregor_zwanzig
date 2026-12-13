@@ -1,0 +1,110 @@
+{
+  "verified_commit": "d370ccf5c38dd4462dcff7892572599050111592",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "curl ohne Header gegen Staging d370ccf5: HTTP 200, Body exakt {\"status\":\"ok\"}",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "curl mit falschem Token: HTTP 200, Body exakt {\"status\":\"ok\"}, kein Fehlerhinweis",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "curl mit leerem Header: HTTP 200, nur status (fail-closed); leer konfiguriert per Go-Handler-Test belegt",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "CI-Run 49168384977 Deploy-Warteschritt mit Secret GZ_STATUS_TOKEN: Versuch 1/12 Staging=d370ccf Erwartet=d370ccf -> commit nur mit Token sichtbar",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "degraded bleibt 200 mit/ohne Token: Go-Handler-Test, CI go-test gr\u00fcn auf d370ccf5",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "/account",
+      "evidence": "Frontend-Load-Test (Header nur am Health-Aufruf, kein Token in Daten), CI frontend-test gr\u00fcn",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "prod_selftest",
+      "evidence": "test_prod_selftest_rpid_gate gegen echten lokalen Server mit/ohne Token, CI test gr\u00fcn; Live-Lauf folgt nach Prod-Deploy",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-8",
+      "status": "PASS",
+      "url": "CI deploy",
+      "evidence": "CI-Run 49168384977 Job deploy success, Warteschritt erkennt Commit mit Secret",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-9",
+      "status": "PASS",
+      "url": "/api/scheduler/status",
+      "evidence": "StatusTokenValid/RequireStatusToken Go-Tests gr\u00fcn",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Regression-Mail",
+      "status": "PASS",
+      "url": "mail",
+      "evidence": "ssh henemm-pruefen mail-pruefen beide (de) und beide en: beide Exit 0",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-13T22:14:20.761598+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Health-Kurzform ohne/falsch/leer Token auf Staging gemessen, commit mit echtem Token per CI-Warteschritt, Mail DE/EN Exit 0",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Health-Kurzform ohne/falsch/leer Token auf Staging gemessen, commit mit echtem Token per CI-Warteschritt, Mail DE/EN Exit 0",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-13T22:14:20.761598+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
