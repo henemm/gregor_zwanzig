@@ -594,13 +594,17 @@ jobs:
         # Jetzt: ok, sobald der Staging-Commit EXPECTED ENTHAELT
         # (merge-base --is-ancestor). Das frische Fetch pro Versuch ist
         # noetig, weil Staging neuer sein kann als der ausgecheckte Stand.
+        # #3854: commit liefert /api/health nur mit X-GZ-Status-Token; ohne
+        # Secret bleibt STAGING leer und der Schritt scheitert sichtbar.
+        env:
+          GZ_STATUS_TOKEN: ${{ secrets.GZ_STATUS_TOKEN }}
         run: |
           EXPECTED="${{ github.sha }}"
           BASE="https://staging.gregor20.henemm.com"
           echo "Erwarte Commit ${EXPECTED:0:7} (oder Nachfolger) auf Staging..."
           for i in $(seq 1 12); do
             git fetch -q origin main
-            STAGING=$(curl -s "$BASE/api/health" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('commit',''))" 2>/dev/null || echo "")
+            STAGING=$(curl -s -H "X-GZ-Status-Token: $GZ_STATUS_TOKEN" "$BASE/api/health" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('commit',''))" 2>/dev/null || echo "")
             echo "Versuch $i/12: Staging=${STAGING:0:7} Erwartet=${EXPECTED:0:7}"
             if [ -n "$STAGING" ] && git merge-base --is-ancestor "$EXPECTED" "$STAGING" 2>/dev/null; then
               echo "Staging aktuell (enthaelt Erwartet)." && break

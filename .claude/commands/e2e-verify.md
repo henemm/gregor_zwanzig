@@ -30,14 +30,16 @@ Ablauf:
 ```bash
 BASE="${GZ_SVELTE_BASE:-https://staging.gregor20.henemm.com}"
 EXPECTED=$(git rev-parse HEAD)
-STAGING=$(curl -s "$BASE/api/health" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('commit','?'))" 2>/dev/null)
+# #3854: commit liefert /api/health nur mit X-GZ-Status-Token (Token aus .env).
+GZ_STATUS_TOKEN="${GZ_STATUS_TOKEN:-$(grep -E '^GZ_STATUS_TOKEN=' .env 2>/dev/null | head -1 | cut -d= -f2- | tr -d "\"'")}"
+STAGING=$(curl -s -H "X-GZ-Status-Token: $GZ_STATUS_TOKEN" "$BASE/api/health" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('commit','?'))" 2>/dev/null)
 echo "Staging: ${STAGING:0:7} | Erwartet: ${EXPECTED:0:7}"
 if [ "${STAGING:0:7}" != "${EXPECTED:0:7}" ]; then
   echo "→ Deploy triggern..."
   bash /home/hem/henemm-infra/scripts/auto-deploy-gregor-staging.sh
   for i in 1 2 3 4 5; do
     sleep 30
-    STAGING=$(curl -s "$BASE/api/health" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('commit','?'))" 2>/dev/null)
+    STAGING=$(curl -s -H "X-GZ-Status-Token: $GZ_STATUS_TOKEN" "$BASE/api/health" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('commit','?'))" 2>/dev/null)
     echo "Versuch $i: ${STAGING:0:7}"
     [ "${STAGING:0:7}" = "${EXPECTED:0:7}" ] && break
   done

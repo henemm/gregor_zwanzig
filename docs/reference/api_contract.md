@@ -270,7 +270,7 @@ Fehlerantworten der Go-API, die über `handler.WriteError`/`WriteErrorWith` lauf
 | `/api/gpx/parse` | POST |
 | `/api/groups` | GET, POST |
 | `/api/groups/{id}` | DELETE, PATCH |
-| `/api/health` | GET |
+| `/api/health` | GET | — öffentlich, immer 200: ohne gültigen Header `X-GZ-Status-Token` nur `{"status":"ok"\|"degraded"}`; mit gültigem Status-Token (`GZ_STATUS_TOKEN`, ADR-0079) zusätzlich `version`, `python_core`, `commit`, `webauthn_rpid` (#3854)
 | `/api/internal/premium-sms-learn` | POST | — Auth `X-GZ-Core-Auth`: 401 fehlend/falsch, 503 nicht konfiguriert (#2159); interner Lernweg der Garmin-Antwortadresse (#1676 S1; im Inventar nachgetragen #2218)
 | `/api/internal/telegram-connect` | POST | — Auth `X-GZ-Core-Auth`: 401 fehlend/falsch, 503 nicht konfiguriert (#2159); interner Verknüpfungsweg des Telegram-Kontos (#2141)
 | `/api/locations` | GET, POST |
@@ -3626,7 +3626,7 @@ genau einmal (auch bei gleichzeitigen Anfragen). Erst hier wird die Adresse X ei
   `GZ_PUBLIC_HOST` gesetzt ist (#2200 — bis dahin läuft Staging weiter auf dem Prod-Default).
   Explizite `GZ_WEBAUTHN_RP_ID`/`GZ_WEBAUTHN_RP_ORIGINS` bleiben als Override erhalten (z.B.
   lokal, wo `PublicHost` selbst nicht auf `localhost` zeigen soll). Die effektive RP-ID ist über
-  `GET /api/health` (Feld `webauthn_rpid`) beobachtbar und wird vom Post-Deploy-Selbsttest
+  `GET /api/health` (Feld `webauthn_rpid`, seit #3854 nur mit Header `X-GZ-Status-Token`) beobachtbar und wird vom Post-Deploy-Selbsttest
   (`prod_selftest.py`) gegen den erwarteten Hostnamen geprüft — vor #2130 lief Passkey in
   Produktion nie, weil der Server unbemerkt `rpId: "localhost"` sendete (#878). Details:
   `docs/specs/modules/passkey_rp_konfiguration.md`.
@@ -5419,6 +5419,7 @@ Ablage: `GZ_DATA_DIR/mcp/clients.json` (DCR-Clients) und `GZ_DATA_DIR/mcp/tokens
 
 ## Changelog
 
+- 2026-12-13: Issue #3854 (Spec `docs/specs/modules/health_status_token.md`) — `GET /api/health` gibt ohne gültigen Header `X-GZ-Status-Token` nur noch `{"status":"ok"|"degraded"}` aus; `version`, `python_core`, `commit` und `webauthn_rpid` nur mit dem Status-Token (`GZ_STATUS_TOKEN`, gleiche Vergleichslogik wie `/api/scheduler/status`, `middleware.StatusTokenValid`). Falsches oder fehlendes Token: dieselbe Kurzform, HTTP 200, kein Fehlerhinweis; leer konfiguriertes Token ist nie gültig. Immer HTTP 200, auch bei `degraded`.
 - 2026-12-06: Issue #3819 (Epic #3260 Schritt 6c, Spec `docs/specs/modules/feat_3260_s6c_tote_reste_sperrliste.md`) — `GET /api/compare/metrics`: die Felder `hourlySelectable` und `hourlyNotSelectableReason` entfallen (ohne Leser). Welche Größen im Stundenverlauf gesperrt sind, steht allein im Katalog. Sonst keine Änderung an Feldern oder Antwortform; die Ausgaben der Kanäle bleiben unverändert.
 - 2026-12-04: Issue #3718 (Spec `docs/specs/modules/fix_3718_reiter_grundauswahl_ohne_anzeige.md`) — `GET /api/briefings/{id}/placements?kind=route` und die Vorschau (`kind=route`) tragen neu `grundauswahl: {quelle, metrics}`: die vom unveränderten Lader gewählte Grundauswahl des Trips (`display_config` | `weather_config` | `profil`). Der Reiter Wetter zeigt für Trips ohne eigene Anzeige-Einstellung (fehlendes `display_config` oder nur `placements`) diese Auswahl statt des Register-Standards; Speichern aus dem Reiter schreibt Grundauswahl ± die geänderte Größe, `placements` bleiben. Ortsvergleich unverändert (kein Feld). Go reicht die Antwort unverändert durch.
 - 2026-12-03: Issue #3260 S3b2 (Spec `docs/specs/modules/feat_3260_s3b2_pille_abo_ampel.md`) — Stage-Weather-DTO `risk` (Abschnitt 23) hat den Wert `orange` als vierte Stufe: `green|yellow|orange|red`. Die Pille wird aus der Abo-Ampel bewertet (Parität mit dem Briefing), nicht mehr über die RiskEngine. Feldnamen und Struktur unverändert; `null` bei fehlender Wetterbasis.

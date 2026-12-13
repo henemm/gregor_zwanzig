@@ -1,4 +1,5 @@
 import type { PageServerLoad } from './$types.js';
+import { env } from '$env/dynamic/private';
 import { apiBase as API } from '$lib/server/apiBase.js';
 import { deriveLinkCodeExists, deriveLinkCodeLegacy } from '$lib/utils/premiumSmsLinkCodeHelpers';
 
@@ -17,13 +18,20 @@ const FALLBACK_TEMPLATES = [
 export const load: PageServerLoad = async ({ cookies }) => {
 	const session = cookies.get('gz_session');
 	const h = { headers: { Cookie: `gz_session=${session}` } };
+	// Issue #3854: /api/health liefert die Version nur mit Status-Token. Eigener
+	// Header-Satz nur fuer diesen Aufruf; das Token geht nie an andere Endpunkte
+	// oder in die Seitendaten.
+	const statusToken = env.GZ_STATUS_TOKEN;
+	const healthInit = statusToken
+		? { headers: { ...h.headers, 'X-GZ-Status-Token': statusToken } }
+		: h;
 
 	const [profile, scheduler, health, apiTemplates, trips, comparePresets, locations, presets, linkCodeResult, smsDailyUsage] =
 		await Promise.all([
 			fetch(`${API()}/api/auth/profile`, h).then(r => r.ok ? r.json() : null).catch(() => null),
 			// Issue #2155 S2: eigener Laufzustand; der volle Status braucht das Maschinen-Token.
 			fetch(`${API()}/api/scheduler/status/me`, h).then(r => r.ok ? r.json() : null).catch(() => null),
-			fetch(`${API()}/api/health`, h).then(r => r.ok ? r.json() : null).catch(() => null),
+			fetch(`${API()}/api/health`, healthInit).then(r => r.ok ? r.json() : null).catch(() => null),
 			fetch(`${API()}/api/templates`, h).then(r => r.ok ? r.json() : null).catch(() => null),
 			fetch(`${API()}/api/trips`, h).then(r => r.ok ? r.json() : []).catch(() => []),
 			// Issue #1250 Scheibe 0 (AC-2): Zähler zählt die echten ComparePresets

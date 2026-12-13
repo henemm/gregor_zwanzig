@@ -242,7 +242,7 @@ go build -o gregor-api ./cmd/server
 ### Post-Deploy-Checks
 
 - `https://gregor20.henemm.com/` → HTTP 200/302
-- `https://gregor20.henemm.com/api/health` → HTTP 200 (enthält Commit-Hash)
+- `https://gregor20.henemm.com/api/health` → HTTP 200; ohne Header nur `{"status":"ok"}`, Commit-Hash und weitere Details nur mit Header `X-GZ-Status-Token: $GZ_STATUS_TOKEN` (#3854)
 - `systemctl status gregor-api gregor-python gregor-frontend`
 - Logs prüfen: `journalctl -u gregor-api -f`
 

@@ -118,8 +118,10 @@ def test_verdict_becomes_fail_when_guard_fails(tmp_path, monkeypatch):
     root = tmp_path / "repo"
     head = _init_evidence_free_repo(root)
     monkeypatch.setattr(mod, "REPO_DIR", root)
+    # #3854: Health-Check braucht GZ_STATUS_TOKEN und gibt den Header mit.
+    monkeypatch.setenv("GZ_STATUS_TOKEN", "dead-trips-test-token-3854")
     monkeypatch.setattr(
-        mod, "_http_get", lambda url, follow_redirects=False: (200, _health_ok_body(mod), "")
+        mod, "_http_get", lambda url, follow_redirects=False, **_kw: (200, _health_ok_body(mod), "")
     )
     monkeypatch.setattr(
         mod,
@@ -152,8 +154,10 @@ def test_verdict_unchanged_when_guard_passes(tmp_path, monkeypatch):
     root = tmp_path / "repo"
     head = _init_evidence_free_repo(root)
     monkeypatch.setattr(mod, "REPO_DIR", root)
+    # #3854: Health-Check braucht GZ_STATUS_TOKEN und gibt den Header mit.
+    monkeypatch.setenv("GZ_STATUS_TOKEN", "dead-trips-test-token-3854")
     monkeypatch.setattr(
-        mod, "_http_get", lambda url, follow_redirects=False: (200, _health_ok_body(mod), "")
+        mod, "_http_get", lambda url, follow_redirects=False, **_kw: (200, _health_ok_body(mod), "")
     )
     monkeypatch.setattr(
         mod,
