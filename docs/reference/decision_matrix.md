@@ -47,13 +47,21 @@ Direktanbieter `de_direct` (DWD-GRIB2), `eu_direct` (DWD-EU), `geosphere` (Zeitr
 Regelbetrieb nur Gewitter-/Schneesignale liefern, keine Temperatur; die Asymmetrie greift nur beim
 in ADR-0018 bereits abgesicherten Cross-Provider-Totalausfall.
 
-Amtliche Warnquellen (`official_alerts`-Registry: GeoSphere, MeteoAlarm (IT/AT/DE/CH/NO/SE/FI/ES, seit #1442 S3a auch PT/NL/PL; BE und UK bewusst noch nicht),
+Amtliche Warnquellen (`official_alerts`-Registry: GeoSphere, **DWD direkt** (`dwd_cap`, Deutschland, seit 2026-12-13, #3842, ADR-0137), MeteoAlarm (IT/AT/CH/NO/SE/FI/ES, seit #1442 S3a auch PT/NL/PL; DE nicht mehr; BE und UK bewusst noch nicht),
 DPC, Vigilance, Météo des forêts, Massiv-Sperren, Lawinen-Lagebericht avalanche.report
 (EAWS-Stufen 1–5, #1441, ADR-0089), SLF-Lawinenlagebericht Schweiz (`slf_bulletin`,
 aws.slf.ch/CAAML, #1441 S3, ADR-0091)) sind **nicht** Teil dieser Tabelle —
 sie sind kein Wetter-Provider im Sinne von `get_provider()`, sondern ein eigenständiges,
 länderneutrales Warnungs-System. Details: `docs/features/epic-1073-alerts-at-it.md`
-(AT/IT) sowie Issue #1681 (DE, `docs/specs/modules/feat_1681_meteoalarm_de.md`).
+(AT/IT) sowie Issue #1681 (DE bis 2026-12-13, `docs/specs/modules/feat_1681_meteoalarm_de.md`, abgelöst).
+
+**Deutschland (seit 2026-12-13, #3842, ADR-0137):** Amtliche Warnungen kommen direkt vom DWD
+(Open Data, CAP-ZIP `DISTRICT_DWD_STAT`, Quelle `DwdCapSource` in `src/services/official_alerts/dwd_cap.py`,
+Journal-Dienst `dwd_cap:DE`). Grund: der MeteoAlarm-Feed Deutschland (rund 12 MB, bis 45 s, HTTP 500
+am 12./13.12.) war nicht verlässlich; der DWD-Weg ist rund 0,8 MB und ~0,2 s. MeteoAlarm bleibt für
+alle anderen Länder. Stufe und Gefahrenart werden aus DWD-Severity und Ereigniscode `II` nach einer
+festen Regeltabelle abgeleitet; unbekannte Codes gehen ins Drift-Journal. Anzeige-Herkunft „DWD“.
+Der tote DE-Zweig in `meteoalarm_feed.py` wird mit Folge-Issue #3843 zurückgebaut.
 
 ## 🔴 Abrufnamen IMMER gegen das Angebot des Dienstes prüfen (Lehre aus #1457, 2026-08-03)
 

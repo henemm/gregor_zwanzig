@@ -1,0 +1,256 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                                           [100%]
+=================================== FAILURES ===================================
+_ test_t1_garmisch_aktive_warnung_mit_stufe_gefahr_zeitraum_region_und_herkunft_dwd _
+tests/tdd/test_dwd_cap_source.py:97: in test_t1_garmisch_aktive_warnung_mit_stufe_gefahr_zeitraum_region_und_herkunft_dwd
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+_ test_t3_deutscher_punkt_ohne_warnung_leere_liste_ohne_ausfall[zelle_ohne_warnung] _
+tests/tdd/test_dwd_cap_source.py:144: in test_t3_deutscher_punkt_ohne_warnung_leere_liste_ohne_ausfall
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+_ test_t3_deutscher_punkt_ohne_warnung_leere_liste_ohne_ausfall[gueltiges_leeres_zip] _
+tests/tdd/test_dwd_cap_source.py:144: in test_t3_deutscher_punkt_ohne_warnung_leere_liste_ohne_ausfall
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+_ test_t4_abruf_scheitert_gilt_als_nicht_abrufbar_nicht_als_keine_warnung[http_500] _
+tests/tdd/test_dwd_cap_source.py:181: in test_t4_abruf_scheitert_gilt_als_nicht_abrufbar_nicht_als_keine_warnung
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+_ test_t4_abruf_scheitert_gilt_als_nicht_abrufbar_nicht_als_keine_warnung[abgeschnittenes_zip] _
+tests/tdd/test_dwd_cap_source.py:181: in test_t4_abruf_scheitert_gilt_als_nicht_abrufbar_nicht_als_keine_warnung
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+_ test_t4_abruf_scheitert_gilt_als_nicht_abrufbar_nicht_als_keine_warnung[keine_antwort_in_frist] _
+tests/tdd/test_dwd_cap_source.py:181: in test_t4_abruf_scheitert_gilt_als_nicht_abrufbar_nicht_als_keine_warnung
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+_______ test_t4_einzelne_defekte_xml_faerbt_den_abruf_nicht_als_ausfall ________
+tests/tdd/test_dwd_cap_source.py:211: in test_t4_einzelne_defekte_xml_faerbt_den_abruf_nicht_als_ausfall
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+_ test_t5_punkt_ausserhalb_deutschlands_nicht_zustaendig_ohne_ausfall_ohne_abruf[innsbruck] _
+tests/tdd/test_dwd_cap_source.py:234: in test_t5_punkt_ausserhalb_deutschlands_nicht_zustaendig_ohne_ausfall_ohne_abruf
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+_ test_t5_punkt_ausserhalb_deutschlands_nicht_zustaendig_ohne_ausfall_ohne_abruf[basel] _
+tests/tdd/test_dwd_cap_source.py:234: in test_t5_punkt_ausserhalb_deutschlands_nicht_zustaendig_ohne_ausfall_ohne_abruf
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+____ test_t6_unbekannter_ii_code_ins_drift_journal_bekannte_warnung_bleibt _____
+tests/tdd/test_dwd_cap_source.py:261: in test_t6_unbekannter_ii_code_ins_drift_journal_bekannte_warnung_bleibt
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+______ test_t6_unbekannte_warnzelle_ins_drift_journal_kuestenzellen_nicht ______
+tests/tdd/test_dwd_cap_source.py:288: in test_t6_unbekannte_warnzelle_ins_drift_journal_kuestenzellen_nicht
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+______ test_t7_testwarnung_erscheint_nicht_extreme_erscheint_als_stufe_4 _______
+tests/tdd/test_dwd_cap_source.py:313: in test_t7_testwarnung_erscheint_nicht_extreme_erscheint_als_stufe_4
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+____________ test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm[wind] _____________
+tests/tdd/test_dwd_cap_source.py:374: in test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+___________ test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm[glaette] ___________
+tests/tdd/test_dwd_cap_source.py:374: in test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+___________ test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm[schnee] ____________
+tests/tdd/test_dwd_cap_source.py:374: in test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+__________ test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm[gewitter] ___________
+tests/tdd/test_dwd_cap_source.py:374: in test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+____________ test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm[nebel] ____________
+tests/tdd/test_dwd_cap_source.py:374: in test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+____________ test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm[frost] ____________
+tests/tdd/test_dwd_cap_source.py:374: in test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+___________ test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm[kueste] ____________
+tests/tdd/test_dwd_cap_source.py:374: in test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+_________ test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm[dauerregen] __________
+tests/tdd/test_dwd_cap_source.py:374: in test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+__ test_t2_identitaet_je_warnzelle_gleich_abweichungen_nur_erklaerte_klassen ___
+tests/tdd/test_dwd_cap_aequivalenz.py:113: in test_t2_identitaet_je_warnzelle_gleich_abweichungen_nur_erklaerte_klassen
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+___ test_t9_umstieg_kein_neualarm_keine_schein_entwarnung_alt_eintrag_still ____
+tests/tdd/test_dwd_cap_umstieg.py:174: in test_t9_umstieg_kein_neualarm_keine_schein_entwarnung_alt_eintrag_still
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+_ test_t10_registrierung_de_vom_dwd_it_weiter_meteoalarm_feeds_germany_nie_abgerufen _
+tests/tdd/test_dwd_cap_umstieg.py:224: in test_t10_registrierung_de_vom_dwd_it_weiter_meteoalarm_feeds_germany_nie_abgerufen
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+_________ test_t11_herkunft_dwd_in_allen_kanaelen_nie_meteoalarm[trip] _________
+tests/tdd/test_dwd_cap_umstieg.py:301: in test_t11_herkunft_dwd_in_allen_kanaelen_nie_meteoalarm
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+______ test_t11_herkunft_dwd_in_allen_kanaelen_nie_meteoalarm[vergleich] _______
+tests/tdd/test_dwd_cap_umstieg.py:301: in test_t11_herkunft_dwd_in_allen_kanaelen_nie_meteoalarm
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+_____________________ test_t11_briefing_nennt_herkunft_dwd _____________________
+tests/tdd/test_dwd_cap_umstieg.py:339: in test_t11_briefing_nennt_herkunft_dwd
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+___________ test_t13_entwarnung_aus_dem_dwd_paket[vorzeitig_beendet] ___________
+tests/tdd/test_dwd_cap_umstieg.py:375: in test_t13_entwarnung_aus_dem_dwd_paket
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+________________ test_t13_entwarnung_aus_dem_dwd_paket[gesenkt] ________________
+tests/tdd/test_dwd_cap_umstieg.py:375: in test_t13_entwarnung_aus_dem_dwd_paket
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+___________ test_t13_entwarnung_aus_dem_dwd_paket[abruf_gescheitert] ___________
+tests/tdd/test_dwd_cap_umstieg.py:375: in test_t13_entwarnung_aus_dem_dwd_paket
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+_________ test_t13_entwarnung_aus_dem_dwd_paket[planmaessiger_ablauf] __________
+tests/tdd/test_dwd_cap_umstieg.py:375: in test_t13_entwarnung_aus_dem_dwd_paket
+    dwd_cap = dwd_auf_server(monkeypatch, server)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/_dwd_cap_fixtures.py:317: in dwd_auf_server
+    from services.official_alerts import dwd_cap
+E   ImportError: cannot import name 'dwd_cap' from 'services.official_alerts' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/src/services/official_alerts/__init__.py)
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3842-dwd-warnungen/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_dwd_cap_source.py::test_t1_garmisch_aktive_warnung_mit_stufe_gefahr_zeitraum_region_und_herkunft_dwd
+FAILED tests/tdd/test_dwd_cap_source.py::test_t3_deutscher_punkt_ohne_warnung_leere_liste_ohne_ausfall[zelle_ohne_warnung]
+FAILED tests/tdd/test_dwd_cap_source.py::test_t3_deutscher_punkt_ohne_warnung_leere_liste_ohne_ausfall[gueltiges_leeres_zip]
+FAILED tests/tdd/test_dwd_cap_source.py::test_t4_abruf_scheitert_gilt_als_nicht_abrufbar_nicht_als_keine_warnung[http_500]
+FAILED tests/tdd/test_dwd_cap_source.py::test_t4_abruf_scheitert_gilt_als_nicht_abrufbar_nicht_als_keine_warnung[abgeschnittenes_zip]
+FAILED tests/tdd/test_dwd_cap_source.py::test_t4_abruf_scheitert_gilt_als_nicht_abrufbar_nicht_als_keine_warnung[keine_antwort_in_frist]
+FAILED tests/tdd/test_dwd_cap_source.py::test_t4_einzelne_defekte_xml_faerbt_den_abruf_nicht_als_ausfall
+FAILED tests/tdd/test_dwd_cap_source.py::test_t5_punkt_ausserhalb_deutschlands_nicht_zustaendig_ohne_ausfall_ohne_abruf[innsbruck]
+FAILED tests/tdd/test_dwd_cap_source.py::test_t5_punkt_ausserhalb_deutschlands_nicht_zustaendig_ohne_ausfall_ohne_abruf[basel]
+FAILED tests/tdd/test_dwd_cap_source.py::test_t6_unbekannter_ii_code_ins_drift_journal_bekannte_warnung_bleibt
+FAILED tests/tdd/test_dwd_cap_source.py::test_t6_unbekannte_warnzelle_ins_drift_journal_kuestenzellen_nicht
+FAILED tests/tdd/test_dwd_cap_source.py::test_t7_testwarnung_erscheint_nicht_extreme_erscheint_als_stufe_4
+FAILED tests/tdd/test_dwd_cap_source.py::test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm[wind]
+FAILED tests/tdd/test_dwd_cap_source.py::test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm[glaette]
+FAILED tests/tdd/test_dwd_cap_source.py::test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm[schnee]
+FAILED tests/tdd/test_dwd_cap_source.py::test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm[gewitter]
+FAILED tests/tdd/test_dwd_cap_source.py::test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm[nebel]
+FAILED tests/tdd/test_dwd_cap_source.py::test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm[frost]
+FAILED tests/tdd/test_dwd_cap_source.py::test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm[kueste]
+FAILED tests/tdd/test_dwd_cap_source.py::test_t8_typgruppe_gleiche_gefahr_wie_meteoalarm[dauerregen]
+FAILED tests/tdd/test_dwd_cap_aequivalenz.py::test_t2_identitaet_je_warnzelle_gleich_abweichungen_nur_erklaerte_klassen
+FAILED tests/tdd/test_dwd_cap_umstieg.py::test_t9_umstieg_kein_neualarm_keine_schein_entwarnung_alt_eintrag_still
+FAILED tests/tdd/test_dwd_cap_umstieg.py::test_t10_registrierung_de_vom_dwd_it_weiter_meteoalarm_feeds_germany_nie_abgerufen
+FAILED tests/tdd/test_dwd_cap_umstieg.py::test_t11_herkunft_dwd_in_allen_kanaelen_nie_meteoalarm[trip]
+FAILED tests/tdd/test_dwd_cap_umstieg.py::test_t11_herkunft_dwd_in_allen_kanaelen_nie_meteoalarm[vergleich]
+FAILED tests/tdd/test_dwd_cap_umstieg.py::test_t11_briefing_nennt_herkunft_dwd
+FAILED tests/tdd/test_dwd_cap_umstieg.py::test_t13_entwarnung_aus_dem_dwd_paket[vorzeitig_beendet]
+FAILED tests/tdd/test_dwd_cap_umstieg.py::test_t13_entwarnung_aus_dem_dwd_paket[gesenkt]
+FAILED tests/tdd/test_dwd_cap_umstieg.py::test_t13_entwarnung_aus_dem_dwd_paket[abruf_gescheitert]
+FAILED tests/tdd/test_dwd_cap_umstieg.py::test_t13_entwarnung_aus_dem_dwd_paket[planmaessiger_ablauf]

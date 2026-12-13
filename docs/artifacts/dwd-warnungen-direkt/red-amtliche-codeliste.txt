@@ -1,0 +1,154 @@
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"AMTL-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"UNW-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"UNW-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"UNW-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung=f"UNW-{ii}", ii=ii,
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung="VORAB", ii="40",
+        assert failed is False
+        alerts, failed = _garmisch_mit(monkeypatch, server, kennung="UV", ii="246",
+        assert failed is False
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[12]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[13]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[14]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[15]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[16]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[34]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[36]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[38]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[40]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[41]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[42]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[44]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[45]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[46]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[48]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[49]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[54]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[55]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[56]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[57]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[58]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[61]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[62]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[65]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[66]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[73]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[74]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[75]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[76]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[79]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[82]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[86]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[88]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[89]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[90]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[91]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[92]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[93]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[95]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[96]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[98]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[99]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[246]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[247]
+FAILED tests/tdd/test_dwd_cap_source.py::test_amtliche_codeliste_jeder_code_abgebildet_oder_bewusst_ignoriert_nie_drift[248]
+FAILED tests/tdd/test_dwd_cap_source.py::test_unwetter_codes_werden_angezeigt[orkan_56]
+FAILED tests/tdd/test_dwd_cap_source.py::test_unwetter_codes_werden_angezeigt[gewitter_41]
+FAILED tests/tdd/test_dwd_cap_source.py::test_unwetter_codes_werden_angezeigt[schnee_73]
+FAILED tests/tdd/test_dwd_cap_source.py::test_unwetter_codes_werden_angezeigt[hitze_248]
+FAILED tests/tdd/test_dwd_cap_source.py::test_vorabinformation_unwetter_erscheint_nicht
+FAILED tests/tdd/test_dwd_cap_source.py::test_uv_index_246_erscheint_nicht_und_schreibt_keinen_drift
+51 failed, 36 passed in 46.09s

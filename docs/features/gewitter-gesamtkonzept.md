@@ -759,6 +759,11 @@ eingecheckte DWD-Kreisgeometrie (`dwd_zones.py`, 402 Kreise). Wer in Deutschland
 bekommt damit dieselben amtlichen Gewitterwarnungen wie bisher schon in Frankreich, Italien und
 Österreich. Details: `docs/specs/modules/feat_1681_meteoalarm_de.md`.
 
+✅ **Nachtrag 2026-12-13 (#3842):** Für Deutschland kommen die amtlichen Warnungen jetzt direkt vom
+DWD (`DwdCapSource`, ADR-0137) statt über den MeteoAlarm-Feed. Die Warnungen bleiben inhaltlich
+gleich; die Quelle wird als „DWD“ angezeigt. Details: `docs/reference/decision_matrix.md`,
+Kontext `docs/context/dwd-warnungen-direkt.md`.
+
 **Für E6 gibt es bereits Tickets — kein neues anlegen** (geprüft 2026-08-08):
 
 | Issue | Inhalt | Stand |
