@@ -3,7 +3,7 @@ entity_id: warnquellen_zonenabdeckung
 type: feature
 created: 2026-12-13
 updated: 2026-12-13
-status: draft
+status: implemented
 supersedes: []
 version: "1.0"
 workflow: waechter-staging-journal-3852
