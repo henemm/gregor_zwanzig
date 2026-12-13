@@ -1,0 +1,102 @@
+=== RED #3854 2026-12-13T12:04:45Z commit 05fd3a2f7 ===
+
+### go test ./internal/handler/ ./internal/middleware/ ./internal/router/ ./cmd/server/ (Log-Zeilen gefiltert)
+# github.com/henemm/gregor-api/internal/middleware [github.com/henemm/gregor-api/internal/middleware.test]
+internal/middleware/status_token_test.go:51:13: undefined: StatusTokenValid
+# github.com/henemm/gregor-api/internal/handler [github.com/henemm/gregor-api/internal/handler.test]
+internal/handler/handler_test.go:47:54: too many arguments in call to HealthHandler
+	have (string, string, string, string)
+	want (string, string, string)
+internal/handler/handler_test.go:76:72: too many arguments in call to HealthHandler
+	have (string, string, string, string)
+	want (string, string, string)
+internal/handler/health_commit_test.go:22:54: too many arguments in call to HealthHandler
+	have (string, string, string, string)
+	want (string, string, string)
+internal/handler/health_commit_test.go:49:72: too many arguments in call to HealthHandler
+	have (string, string, string, string)
+	want (string, string, string)
+internal/handler/health_rpid_test.go:26:57: too many arguments in call to HealthHandler
+	have (string, string, string, string)
+	want (string, string, string)
+internal/handler/health_rpid_test.go:61:51: too many arguments in call to HealthHandler
+	have (string, string, string, string)
+	want (string, string, string)
+internal/handler/health_rpid_test.go:82:69: too many arguments in call to HealthHandler
+	have (string, string, string, string)
+	want (string, string, string)
+internal/handler/health_status_token_test.go:30:73: too many arguments in call to HealthHandler
+	have (string, string, string, string)
+	want (string, string, string)
+FAIL	github.com/henemm/gregor-api/internal/handler [build failed]
+FAIL	github.com/henemm/gregor-api/internal/middleware [build failed]
+--- FAIL: TestHealthRouteReichtStatusTokenDurch (0.00s)
+    health_rpid_verdrahtung_test.go:183: ohne Header: erwartet exakt {status}, bekommen map[commit:test-3854 python_core:unavailable status:degraded version:0.1.0 webauthn_rpid:gregor20.henemm.com]
+FAIL
+FAIL	github.com/henemm/gregor-api/internal/router	4.555s
+ok  	github.com/henemm/gregor-api/cmd/server	(cached)
+FAIL
+
+### frontend: node --test src/routes/account/__tests__/health_status_token_load.test.ts
+▶ #3854 AC-6 — Kontoseite holt /api/health mit Status-Token
+  ✖ Health-Aufruf traegt X-GZ-Status-Token aus GZ_STATUS_TOKEN, Version bleibt sichtbar (1.863834ms)
+  ✔ kein anderer Aufruf traegt das Token (weder Header noch URL) (0.931166ms)
+  ✔ die an den Browser gehenden Daten enthalten das Token nicht (0.133042ms)
+  ✔ Session-Cookie bleibt an allen Aufrufen erhalten (0.084041ms)
+  ✔ ohne konfiguriertes Token wird kein leerer Token-Header gesendet (0.08075ms)
+✖ #3854 AC-6 — Kontoseite holt /api/health mit Status-Token (3.583875ms)
+ℹ tests 5
+ℹ suites 1
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 249.886625
+
+✖ failing tests:
+
+test at src/routes/account/__tests__/health_status_token_load.test.ts:90:2
+✖ Health-Aufruf traegt X-GZ-Status-Token aus GZ_STATUS_TOKEN, Version bleibt sichtbar (1.863834ms)
+  AssertionError [ERR_ASSERTION]: der Health-Aufruf muss den Header X-GZ-Status-Token mit dem Wert aus GZ_STATUS_TOKEN tragen
+  + actual - expected
+  
+  + undefined
+  - 'kontoseite-status-token-3854-0123456789abcdef'
+  
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'kontoseite-status-token-3854-0123456789abcdef',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+### uv run pytest tests/tdd/test_prod_selftest_rpid_gate.py
+.......FFF.                                                              [100%]
+=================================== FAILURES ===================================
+________ TestCheckHealthStatusToken.test_token_aus_umgebung_ergibt_pass ________
+/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/tests/tdd/test_prod_selftest_rpid_gate.py:232: in test_token_aus_umgebung_ergibt_pass
+    assert health_server == [AC7_TOKEN], (
+E   AssertionError: AC-7: /api/health muss mit X-GZ-Status-Token aus GZ_STATUS_TOKEN abgefragt werden, gesehene Header: [None]
+E   assert [None] == ['selftest-st...456789abcdef']
+E     
+E     At index 0 diff: None != 'selftest-status-token-3854-0123456789abcdef'
+E     Use -v to get more diff
+_______ TestCheckHealthStatusToken.test_token_aus_env_datei_ergibt_pass ________
+/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/tests/tdd/test_prod_selftest_rpid_gate.py:243: in test_token_aus_env_datei_ergibt_pass
+    assert health_server == [AC7_TOKEN], (
+E   AssertionError: AC-7: Token muss auch aus der .env gelesen werden, gesehene Header: [None]
+E   assert [None] == ['selftest-st...456789abcdef']
+E     
+E     At index 0 diff: None != 'selftest-status-token-3854-0123456789abcdef'
+E     Use -v to get more diff
+______ TestCheckHealthStatusToken.test_ohne_token_lauter_fail_mit_hinweis ______
+/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/tests/tdd/test_prod_selftest_rpid_gate.py:252: in test_ohne_token_lauter_fail_mit_hinweis
+    assert "GZ_STATUS_TOKEN" in msg, (
+E   AssertionError: AC-7: die Meldung muss klar auf das fehlende GZ_STATUS_TOKEN hinweisen, bekommen "webauthn_rpid fehlt in /api/health — Passkey-RP-ID unbewacht (erwartet '127.0.0.1')"
+E   assert 'GZ_STATUS_TOKEN' in "webauthn_rpid fehlt in /api/health — Passkey-RP-ID unbewacht (erwartet '127.0.0.1')"
+=========================== short test summary info ============================
+FAILED tests/tdd/test_prod_selftest_rpid_gate.py::TestCheckHealthStatusToken::test_token_aus_umgebung_ergibt_pass
+FAILED tests/tdd/test_prod_selftest_rpid_gate.py::TestCheckHealthStatusToken::test_token_aus_env_datei_ergibt_pass
+FAILED tests/tdd/test_prod_selftest_rpid_gate.py::TestCheckHealthStatusToken::test_ohne_token_lauter_fail_mit_hinweis

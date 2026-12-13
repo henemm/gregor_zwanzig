@@ -43,8 +43,10 @@ func TestHealthHandlerPythonUp(t *testing.T) {
 	py := startFakePython()
 	defer py.Close()
 
-	h := HealthHandler(py.URL, "test-sha", "localhost")
+	// Issue #3854: Detailfelder nur mit gueltigem Status-Token.
+	h := HealthHandler(py.URL, "test-sha", "localhost", healthTestToken)
 	req := httptest.NewRequest("GET", "/api/health", nil)
+	req.Header.Set("X-GZ-Status-Token", healthTestToken)
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, req)
 
@@ -70,8 +72,10 @@ func TestHealthHandlerPythonUp(t *testing.T) {
 }
 
 func TestHealthHandlerPythonDown(t *testing.T) {
-	h := HealthHandler("http://127.0.0.1:19999", "test-sha", "localhost")
+	// Issue #3854: Detailfelder nur mit gueltigem Status-Token.
+	h := HealthHandler("http://127.0.0.1:19999", "test-sha", "localhost", healthTestToken)
 	req := httptest.NewRequest("GET", "/api/health", nil)
+	req.Header.Set("X-GZ-Status-Token", healthTestToken)
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, req)
 

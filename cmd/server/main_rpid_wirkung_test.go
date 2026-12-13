@@ -40,6 +40,8 @@ func freierPort(t *testing.T) string {
 	return port
 }
 
+const mainStatusToken = "main-status-token-3854-0123456789abcdef"
+
 func TestLaufenderServerFuehrtAbgeleiteteRPID(t *testing.T) {
 	const publicHost = "https://staging.gregor20.henemm.com"
 	const erwarteteRPID = "staging.gregor20.henemm.com"
@@ -70,6 +72,8 @@ func TestLaufenderServerFuehrtAbgeleiteteRPID(t *testing.T) {
 		// GIVEN: allein die oeffentliche Adresse ist gesetzt, keine expliziten
 		// WebAuthn-Variablen.
 		"GZ_PUBLIC_HOST=" + publicHost,
+		// Issue #3854: Detailfelder nur mit Status-Token.
+		"GZ_STATUS_TOKEN=" + mainStatusToken,
 	}
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
@@ -86,7 +90,9 @@ func TestLaufenderServerFuehrtAbgeleiteteRPID(t *testing.T) {
 	var body []byte
 	deadline := time.Now().Add(20 * time.Second)
 	for {
-		resp, err := http.Get(url)
+		req, _ := http.NewRequest(http.MethodGet, url, nil)
+		req.Header.Set("X-GZ-Status-Token", mainStatusToken)
+		resp, err := http.DefaultClient.Do(req)
 		if err == nil {
 			body, _ = io.ReadAll(resp.Body)
 			resp.Body.Close()

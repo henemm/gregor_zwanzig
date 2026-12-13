@@ -23,8 +23,10 @@ func TestHealthHandlerReturnsWebauthnRPIDField(t *testing.T) {
 	defer py.Close()
 
 	const testRPID = "gregor20.henemm.com"
-	h := HealthHandler(py.URL, "abc1234def5678", testRPID)
+	h := HealthHandler(py.URL, "abc1234def5678", testRPID, healthTestToken)
 	req := httptest.NewRequest("GET", "/api/health", nil)
+	// Issue #3854: Detailfelder nur mit gueltigem Status-Token.
+	req.Header.Set("X-GZ-Status-Token", healthTestToken)
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, req)
 
@@ -56,8 +58,10 @@ func TestHealthHandlerWebauthnRPIDIsInjectedNotHardcoded(t *testing.T) {
 	defer py.Close()
 
 	const testRPID = "staging.gregor20.henemm.com"
-	h := HealthHandler(py.URL, "deadbeef", testRPID)
+	h := HealthHandler(py.URL, "deadbeef", testRPID, healthTestToken)
 	req := httptest.NewRequest("GET", "/api/health", nil)
+	// Issue #3854: Detailfelder nur mit gueltigem Status-Token.
+	req.Header.Set("X-GZ-Status-Token", healthTestToken)
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, req)
 
@@ -75,8 +79,10 @@ func TestHealthHandlerWebauthnRPIDIsInjectedNotHardcoded(t *testing.T) {
 // sehen, wenn ohnehin etwas klemmt.
 func TestHealthHandlerWebauthnRPIDPresentWhenPythonDown(t *testing.T) {
 	const testRPID = "gregor20.henemm.com"
-	h := HealthHandler("http://127.0.0.1:19999", "deadbeef", testRPID)
+	h := HealthHandler("http://127.0.0.1:19999", "deadbeef", testRPID, healthTestToken)
 	req := httptest.NewRequest("GET", "/api/health", nil)
+	// Issue #3854: Detailfelder nur mit gueltigem Status-Token.
+	req.Header.Set("X-GZ-Status-Token", healthTestToken)
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, req)
 
