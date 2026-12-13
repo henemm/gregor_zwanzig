@@ -372,6 +372,28 @@ Ein SKIPPED Telegram-Live-Test zählt **nicht** als grün. Das
 verweigert es das Verdict (Exit ≠ 0). Eine Chat-ID im Environment ersetzt den
 Nachweis nicht (#686 AC-5, #2541).
 
+## Schritt 3d: Warnquellen-Scope — Live-Probe der Zonenabdeckung (#3852)
+
+Wenn der Change `src/services/official_alerts/` berührt, prüft die Live-Probe auf dem Server,
+ob jede Warnzelle des aktuellen Gesamtfeeds in der eingecheckten Zonenkarte steht. Abgerufen
+werden nur Warnquellen, deren Host auf Staging erreichbar ist (`egress_guard.INVENTORY` =
+`TEST_ACCESS`, heute nur DWD `opendata.dwd.de`); die Probe schreibt nichts ins Warn-Journal.
+
+```bash
+uv run python3 .claude/tools/warnquellen_probe.py
+```
+
+- **Exit 0:** keine unbekannte Zelle — Nutzernachweis, als Finding aufnehmen.
+- **Exit 1:** unbekannte Zelle(n), die Ausgabe nennt sie. Zonen-Drift wie #3848: Zonenkarte
+  bzw. Ausnahmen in der Quelle nachziehen, kein Nachweis.
+- **Exit 2:** Netz-/Abruffehler — Zonenprüfung nicht erbracht. Erneut versuchen; bleibt es
+  dabei, im Finding vermerken (der Prod-Wächter `check-gregor20.sh` 2d bleibt der Schutz).
+
+`--write-verdict` führt dieselbe Probe selbst aus (Untergate `_warnquellen_probe_gate`): ein
+Befund verweigert das Verdict, ein Abruffehler warnt nur laut. Notausgang nur im echten
+Notfall: `GZ_SKIP_WARNQUELLEN_PROBE=1` (exakt `1`, laut als ungeprüft geloggt). Details:
+`docs/reference/gates_und_ratschen.md`, Abschnitt „Warnquellen-Probe-Gate".
+
 ## Schritt 4: Test-Trip aufraeumen
 
 Den auf Staging angelegten Test-Trip wieder loeschen, damit Staging sauber bleibt.

@@ -57,6 +57,34 @@ wenn sie **Vorfahre von HEAD** ist (`git merge-base --is-ancestor`), sonst `HEAD
 einem Nachfahren (Parallel-Merge mitten im Lauf) rückwärts und lieferte einen falschen Scope. Test:
 `tests/tdd/test_staging_gate_scope_basis.py`. *Regel-Budget: Prüfdatum 2027-02-25.*
 
+## Warnquellen-Probe-Gate (#3852, seit 2026-12-13)
+
+Berührt der Änderungssatz `src/services/official_alerts/` (Datei-Diff `_e2e_paths._git_diff_names` gegen
+dieselbe Basis wie die Scope-Erkennung, `_scope_diff_base()`; fehlgeschlagener Diff gilt konservativ als
+berührt), ruft `staging_gate.py --write-verdict` das Untergate `_warnquellen_probe_gate` auf. Es lädt
+`.claude/tools/warnquellen_probe.py` (`WARNQUELLEN_PROBE_PATH`) und holt den Gesamtfeed jeder Warnquelle,
+deren Host in `src/app/egress_guard.INVENTORY` als `TEST_ACCESS` steht (heute nur `dwd_cap` /
+`opendata.dwd.de`); gesperrte Warn-Hosts werden nie angesprochen. Ausgewertet wird mit
+`dwd_cap.unknown_cells` — derselben Funktion, die der Drift-Wächter im Betrieb nutzt.
+
+- **Unbekannte Zelle:** Verdict verweigert (Exit 1, kein Artefakt), die Zellen stehen in der Meldung.
+- **Netz-/Abruffehler:** laute Warnung „Zonenprüfung NICHT ERBRACHT", kein Block.
+- **Probe-Modul nicht ladbar:** fail-soft mit Warnung (Grundsatz #1558 AC-8). Hinweis: die Probe braucht
+  die Projekt-venv (`httpx`, `src/`); läuft `staging_gate.py` mit einem Python ohne `httpx`, greift dieser
+  Fall. Deshalb führt `/e2e-verify` die Probe zusätzlich ausdrücklich mit `uv run` aus.
+
+**Notausgang: `GZ_SKIP_WARNQUELLEN_PROBE=1`** (exakt `1`, laut auf stderr als „ungeprüft"); jeder andere
+Wert ist wirkungslos.
+
+**Abgrenzung zu `check-gregor20.sh` Abschnitt 2d (henemm-infra):** 2d ist der Prod-Wächter und liest das
+Prod-Warn-Journal (Zonen-Drift, Frische). Die Probe prüft vor dem Live-Gang den aktuellen Feed gegen die
+eingecheckte Zonenkarte; sie kopiert die 2d-Logik nicht und ersetzt sie nicht — eine später neu auftretende
+Zelle fängt weiter 2d. Das Staging-Warn-Journal wird bewusst nicht ausgewertet: der Egress-Guard sperrt dort
+alle echten Warn-Hosts außer `opendata.dwd.de`, Zonen-Drift wäre strukturell 0. Offline-Gegenstück:
+`tests/tdd/test_warnquellen_zonenabdeckung.py` (Aufzeichnung + Meta-Test „jede Drift-Quelle abgedeckt").
+Tests des Untergates: `tests/tdd/test_staging_gate_warnquellen_probe.py`. *Regel-Budget: Prüfdatum
+2027-03-13. Fang-Beleg: #3848 (DWD-Binnensee-Zellen als Zonen-Drift, Kern-Heartbeat aus).*
+
 ## Zugangsdaten: DREI Quellen, nicht zwei (2026-08-08)
 
 Bei einer Blockade **zuerst hier** nachsehen, nicht in der `.env` des Arbeitsordners.
