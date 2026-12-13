@@ -3,7 +3,7 @@ entity_id: feat_3842_dwd_warnungen_direkt
 type: feature
 created: 2026-12-13
 updated: 2026-12-13
-status: draft
+status: implemented
 workflow: dwd-warnungen-direkt
 supersedes: []
 version: "1.0"
