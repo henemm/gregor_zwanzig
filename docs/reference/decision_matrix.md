@@ -61,6 +61,9 @@ Journal-Dienst `dwd_cap:DE`). Grund: der MeteoAlarm-Feed Deutschland (rund 12 MB
 am 12./13.12.) war nicht verlässlich; der DWD-Weg ist rund 0,8 MB und ~0,2 s. MeteoAlarm bleibt für
 alle anderen Länder. Stufe und Gefahrenart werden aus DWD-Severity und Ereigniscode `II` nach einer
 festen Regeltabelle abgeleitet; unbekannte Codes gehen ins Drift-Journal. Anzeige-Herkunft „DWD“.
+Warnzellen außerhalb der eingecheckten Zonenkarte (Küsten `501…` und Binnenseen `2…` ausgenommen) gehen
+als `unknown_warncell` ins Drift-Journal; die Live-Probe vor dem Staging-Gang prüft den Gesamtfeed auf
+dieselbe Weise (`dwd_cap.unknown_cells`, Details `docs/reference/gates_und_ratschen.md`, #3852).
 Der tote DE-Zweig in `meteoalarm_feed.py` wird mit Folge-Issue #3843 zurückgebaut.
 
 ## 🔴 Abrufnamen IMMER gegen das Angebot des Dienstes prüfen (Lehre aus #1457, 2026-08-03)
