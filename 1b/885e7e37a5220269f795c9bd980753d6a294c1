@@ -1,0 +1,52 @@
+{
+  "verified_commit": "1b885e7e37a5220269f795c9bd980753d6a294c1",
+  "findings": [
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Staging auf 1b885e7 (health 200, python_core ok). Live-Probe warnquellen_probe.py gegen echten DWD-Gesamtfeed: Exit 0, 'dwd_cap: ok, keine unbekannte Warnzelle'. write-verdict faehrt das Untergate auf dem Server erneut.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-10",
+      "status": "PASS",
+      "url": "opendata.dwd.de",
+      "evidence": "Probe ruft nur TEST_ACCESS-Host opendata.dwd.de ab, schreibt nichts ins Warn-Journal.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1..AC-4,AC-6..AC-9",
+      "status": "PASS",
+      "url": "CI",
+      "evidence": "Kern-Schicht deterministisch: alle 6 CI-Checks gruen auf PR #3857 (Merge 1b885e7); Adversary-Dialog VERIFIED, 13 Punkte.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Regression-Mail",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "mail-pruefen beide de: Exit 0; mail-pruefen beide en: Exit 0 (Trip- und Orte-Mail real zugestellt, Validatoren bestanden).",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-13T13:26:40.856340+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging 1b885e7: Warnquellen-Live-Probe ohne unbekannte Zelle, Trip-/Orte-Mail DE und EN bestanden, CI 6/6 gruen",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging 1b885e7: Warnquellen-Live-Probe ohne unbekannte Zelle, Trip-/Orte-Mail DE und EN bestanden, CI 6/6 gruen",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-13T13:26:40.856340+00:00"
+    }
+  }
+}
