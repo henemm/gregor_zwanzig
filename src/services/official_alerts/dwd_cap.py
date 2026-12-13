@@ -148,16 +148,24 @@ def _parse_warning(xml: bytes) -> Optional[dict]:
     return {"cells": _cells(de), "entries": [_info_entry(i, type_num) for i in infos]}
 
 
-def _log_unknown_cells(warnings: list[dict]) -> None:
-    """Drift-Waechter: Zellen ausserhalb der eingecheckten Kreisgeometrie
-    (ausser Kuesten- ``501...`` und Binnensee-Zellen ``2...``), einmal je Abruf."""
-    seen: set[str] = set()
+def unknown_cells(warnings: list[dict]) -> list[str]:
+    """Zellen ausserhalb der eingecheckten Kreisgeometrie (ausser Kuesten-
+    ``501...`` und Binnensee-Zellen ``2...``), je Zelle einmal, in der
+    Reihenfolge des ersten Auftretens. Rein, ohne Journal (#3852: geteilt von
+    Drift-Waechter und Live-Probe ``.claude/tools/warnquellen_probe.py``)."""
+    seen: dict[str, None] = {}
     for warning in warnings:
         for cell in warning["cells"]:
-            if (cell not in dwd_zones.KNOWN_WARNCELLIDS and not cell.startswith(_NO_DRIFT_PREFIXES)
-                    and cell not in seen):
-                seen.add(cell)
-                warn_egress.log_zone_drift(_SERVICE, cell, True, "unknown_warncell")
+            if cell not in dwd_zones.KNOWN_WARNCELLIDS and not cell.startswith(_NO_DRIFT_PREFIXES):
+                seen.setdefault(cell, None)
+    return list(seen)
+
+
+def _log_unknown_cells(warnings: list[dict]) -> None:
+    """Drift-Waechter: je unbekannter Zelle (``unknown_cells``) ein
+    Journal-Eintrag ``unknown_warncell``, einmal je Abruf."""
+    for cell in unknown_cells(warnings):
+        warn_egress.log_zone_drift(_SERVICE, cell, True, "unknown_warncell")
 
 
 def _parse_zip(resp: httpx.Response) -> list[dict]:

@@ -1,0 +1,233 @@
+FFFFF..FFFFFFFFFFFFFFFFFFFFFFFFFFFF                                      [100%]
+=================================== FAILURES ===================================
+_______________ test_ac1_aufzeichnung_hat_keine_unbekannte_zelle _______________
+tests/tdd/test_warnquellen_zonenabdeckung.py:118: in test_ac1_aufzeichnung_hat_keine_unbekannte_zelle
+    unbekannt = dwd_cap.unknown_cells(warnings)
+                ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'services.official_alerts.dwd_cap' has no attribute 'unknown_cells'. Did you mean: '_log_unknown_cells'?
+_______________ test_ac2_unbekannte_zelle_genau_einmal_gemeldet ________________
+tests/tdd/test_warnquellen_zonenabdeckung.py:140: in test_ac2_unbekannte_zelle_genau_einmal_gemeldet
+    assert dwd_cap.unknown_cells(warnings) == [PHANTOM]
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'services.official_alerts.dwd_cap' has no attribute 'unknown_cells'. Did you mean: '_log_unknown_cells'?
+__________________ test_ac2_reihenfolge_des_ersten_auftretens __________________
+tests/tdd/test_warnquellen_zonenabdeckung.py:153: in test_ac2_reihenfolge_des_ersten_auftretens
+    assert dwd_cap.unknown_cells(warnings) == ["188888888", PHANTOM]
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'services.official_alerts.dwd_cap' has no attribute 'unknown_cells'. Did you mean: '_log_unknown_cells'?
+__________ test_ac2_log_unknown_cells_schreibt_je_zelle_einen_eintrag __________
+tests/tdd/test_warnquellen_zonenabdeckung.py:166: in test_ac2_log_unknown_cells_schreibt_je_zelle_einen_eintrag
+    assert dwd_cap.unknown_cells(warnings) == [PHANTOM]
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'services.official_alerts.dwd_cap' has no attribute 'unknown_cells'. Did you mean: '_log_unknown_cells'?
+___________ test_ac3_alle_registrierten_drift_quellen_sind_abgedeckt ___________
+tests/tdd/test_warnquellen_zonenabdeckung.py:275: in test_ac3_alle_registrierten_drift_quellen_sind_abgedeckt
+    befund = eintrag["check"](Path(eintrag["fixture"]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/test_warnquellen_zonenabdeckung.py:182: in _pruefe_dwd_cap
+    return dwd_cap.unknown_cells(_parse_fixture(fixture.read_bytes()))
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'services.official_alerts.dwd_cap' has no attribute 'unknown_cells'. Did you mean: '_log_unknown_cells'?
+________________ test_ac10_probe_quellen_nur_test_access_hosts _________________
+tests/tdd/test_warnquellen_zonenabdeckung.py:332: in test_ac10_probe_quellen_nur_test_access_hosts
+    mod = _probe_mod()
+          ^^^^^^^^^^^^
+tests/tdd/test_warnquellen_zonenabdeckung.py:93: in _probe_mod
+    assert PROBE_PATH.exists(), f"Probe-Werkzeug fehlt: {PROBE_PATH}"
+E   AssertionError: Probe-Werkzeug fehlt: /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/tools/warnquellen_probe.py
+E   assert False
+E    +  where False = exists()
+E    +    where exists = PosixPath('/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/tools/warnquellen_probe.py').exists
+______________ test_ac10_auswahl_folgt_der_inventory_zur_laufzeit ______________
+tests/tdd/test_warnquellen_zonenabdeckung.py:351: in test_ac10_auswahl_folgt_der_inventory_zur_laufzeit
+    mod = _probe_mod()
+          ^^^^^^^^^^^^
+tests/tdd/test_warnquellen_zonenabdeckung.py:93: in _probe_mod
+    assert PROBE_PATH.exists(), f"Probe-Werkzeug fehlt: {PROBE_PATH}"
+E   AssertionError: Probe-Werkzeug fehlt: /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/tools/warnquellen_probe.py
+E   assert False
+E    +  where False = exists()
+E    +    where exists = PosixPath('/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/tools/warnquellen_probe.py').exists
+___________________ test_ac10_probe_mit_aufzeichnung_ist_ok ____________________
+tests/tdd/test_warnquellen_zonenabdeckung.py:359: in test_ac10_probe_mit_aufzeichnung_ist_ok
+    mod = _probe_mod()
+          ^^^^^^^^^^^^
+tests/tdd/test_warnquellen_zonenabdeckung.py:93: in _probe_mod
+    assert PROBE_PATH.exists(), f"Probe-Werkzeug fehlt: {PROBE_PATH}"
+E   AssertionError: Probe-Werkzeug fehlt: /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/tools/warnquellen_probe.py
+E   assert False
+E    +  where False = exists()
+E    +    where exists = PosixPath('/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/tools/warnquellen_probe.py').exists
+_________ test_ac10_probe_meldet_unbekannte_zelle_ohne_journal_eintrag _________
+tests/tdd/test_warnquellen_zonenabdeckung.py:372: in test_ac10_probe_meldet_unbekannte_zelle_ohne_journal_eintrag
+    mod = _probe_mod()
+          ^^^^^^^^^^^^
+tests/tdd/test_warnquellen_zonenabdeckung.py:93: in _probe_mod
+    assert PROBE_PATH.exists(), f"Probe-Werkzeug fehlt: {PROBE_PATH}"
+E   AssertionError: Probe-Werkzeug fehlt: /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/tools/warnquellen_probe.py
+E   assert False
+E    +  where False = exists()
+E    +    where exists = PosixPath('/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/tools/warnquellen_probe.py').exists
+________________ test_ac10_unerreichbarer_feed_ist_abruffehler _________________
+tests/tdd/test_warnquellen_zonenabdeckung.py:383: in test_ac10_unerreichbarer_feed_ist_abruffehler
+    mod = _probe_mod()
+          ^^^^^^^^^^^^
+tests/tdd/test_warnquellen_zonenabdeckung.py:93: in _probe_mod
+    assert PROBE_PATH.exists(), f"Probe-Werkzeug fehlt: {PROBE_PATH}"
+E   AssertionError: Probe-Werkzeug fehlt: /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/tools/warnquellen_probe.py
+E   assert False
+E    +  where False = exists()
+E    +    where exists = PosixPath('/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/tools/warnquellen_probe.py').exists
+_____________________ test_ac10_main_exitcodes_und_ausgabe _____________________
+tests/tdd/test_warnquellen_zonenabdeckung.py:394: in test_ac10_main_exitcodes_und_ausgabe
+    mod = _probe_mod()
+          ^^^^^^^^^^^^
+tests/tdd/test_warnquellen_zonenabdeckung.py:93: in _probe_mod
+    assert PROBE_PATH.exists(), f"Probe-Werkzeug fehlt: {PROBE_PATH}"
+E   AssertionError: Probe-Werkzeug fehlt: /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/tools/warnquellen_probe.py
+E   assert False
+E    +  where False = exists()
+E    +    where exists = PosixPath('/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/tools/warnquellen_probe.py').exists
+_______ test_ac9_notausgang_variable_und_probe_pfad_sind_modul_attribute _______
+tests/tdd/test_staging_gate_warnquellen_probe.py:108: in test_ac9_notausgang_variable_und_probe_pfad_sind_modul_attribute
+    assert sg.SKIP_WARNQUELLEN_PROBE_VAR == SKIP_VAR
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'staging_gate_wqp' has no attribute 'SKIP_WARNQUELLEN_PROBE_VAR'
+________ test_ac4_unbekannte_zelle_blockt_mit_zellliste_und_notausgang _________
+tests/tdd/test_staging_gate_warnquellen_probe.py:120: in test_ac4_unbekannte_zelle_blockt_mit_zellliste_und_notausgang
+    rc = sg._warnquellen_probe_gate(TOUCHED, probe_result=UNKNOWN)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'staging_gate_wqp' has no attribute '_warnquellen_probe_gate'
+______________ test_ac4_echter_probe_lauf_mit_phantom_feed_blockt ______________
+tests/tdd/test_staging_gate_warnquellen_probe.py:131: in test_ac4_echter_probe_lauf_mit_phantom_feed_blockt
+    rc = sg._warnquellen_probe_gate(TOUCHED, probe_kwargs={"feed_bytes": _zip_mit_phantom()})
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'staging_gate_wqp' has no attribute '_warnquellen_probe_gate'
+____________ test_ac4_unbekannter_aenderungssatz_gilt_als_beruehrt _____________
+tests/tdd/test_staging_gate_warnquellen_probe.py:142: in test_ac4_unbekannter_aenderungssatz_gilt_als_beruehrt
+    monkeypatch.setattr(sg, "WARNQUELLEN_PROBE_PATH", _probe_datei(tmp_path, "unknown", marker))
+E   AttributeError: <module 'staging_gate_wqp' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/hooks/staging_gate.py'> has no attribute 'WARNQUELLEN_PROBE_PATH'
+___________________ test_ac5_sauberes_ergebnis_laesst_durch ____________________
+tests/tdd/test_staging_gate_warnquellen_probe.py:156: in test_ac5_sauberes_ergebnis_laesst_durch
+    assert sg._warnquellen_probe_gate(TOUCHED, probe_result=OK) == 0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'staging_gate_wqp' has no attribute '_warnquellen_probe_gate'
+___________ test_ac5_echter_probe_lauf_mit_aufzeichnung_laesst_durch ___________
+tests/tdd/test_staging_gate_warnquellen_probe.py:162: in test_ac5_echter_probe_lauf_mit_aufzeichnung_laesst_durch
+    rc = sg._warnquellen_probe_gate(TOUCHED, probe_kwargs={"feed_bytes": FIXTURE_ZIP.read_bytes()})
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'staging_gate_wqp' has no attribute '_warnquellen_probe_gate'
+_________________ test_ac6_ohne_bezug_kein_abruf_keine_warnung _________________
+tests/tdd/test_staging_gate_warnquellen_probe.py:176: in test_ac6_ohne_bezug_kein_abruf_keine_warnung
+    rc = sg._warnquellen_probe_gate(UNTOUCHED, probe_kwargs={"url": DEAD_URL, "timeout": 1})
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'staging_gate_wqp' has no attribute '_warnquellen_probe_gate'
+_______________ test_ac6_ohne_bezug_wird_probe_nicht_aufgerufen ________________
+tests/tdd/test_staging_gate_warnquellen_probe.py:188: in test_ac6_ohne_bezug_wird_probe_nicht_aufgerufen
+    monkeypatch.setattr(sg, "WARNQUELLEN_PROBE_PATH", _probe_datei(tmp_path, "unknown", marker))
+E   AttributeError: <module 'staging_gate_wqp' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/hooks/staging_gate.py'> has no attribute 'WARNQUELLEN_PROBE_PATH'
+____________ test_ac6_leerer_aenderungssatz_laesst_ohne_probe_durch ____________
+tests/tdd/test_staging_gate_warnquellen_probe.py:199: in test_ac6_leerer_aenderungssatz_laesst_ohne_probe_durch
+    monkeypatch.setattr(sg, "WARNQUELLEN_PROBE_PATH", _probe_datei(tmp_path, "unknown", marker))
+E   AttributeError: <module 'staging_gate_wqp' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/hooks/staging_gate.py'> has no attribute 'WARNQUELLEN_PROBE_PATH'
+____________ test_ac7_nicht_erreichbarer_feed_warnt_laut_ohne_block ____________
+tests/tdd/test_staging_gate_warnquellen_probe.py:212: in test_ac7_nicht_erreichbarer_feed_warnt_laut_ohne_block
+    rc = sg._warnquellen_probe_gate(TOUCHED, probe_kwargs={"url": DEAD_URL, "timeout": 1})
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'staging_gate_wqp' has no attribute '_warnquellen_probe_gate'
+______________ test_ac7_injizierter_abruffehler_warnt_ohne_block _______________
+tests/tdd/test_staging_gate_warnquellen_probe.py:221: in test_ac7_injizierter_abruffehler_warnt_ohne_block
+    rc = sg._warnquellen_probe_gate(TOUCHED, probe_result=ERROR)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'staging_gate_wqp' has no attribute '_warnquellen_probe_gate'
+___________ test_ac8_fehlendes_probe_modul_laesst_mit_warnung_durch ____________
+tests/tdd/test_staging_gate_warnquellen_probe.py:235: in test_ac8_fehlendes_probe_modul_laesst_mit_warnung_durch
+    monkeypatch.setattr(sg, "WARNQUELLEN_PROBE_PATH", tmp_path / "gibt_es_nicht.py")
+E   AttributeError: <module 'staging_gate_wqp' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/hooks/staging_gate.py'> has no attribute 'WARNQUELLEN_PROBE_PATH'
+____________ test_ac8_kaputtes_probe_modul_laesst_mit_warnung_durch ____________
+tests/tdd/test_staging_gate_warnquellen_probe.py:248: in test_ac8_kaputtes_probe_modul_laesst_mit_warnung_durch
+    monkeypatch.setattr(sg, "WARNQUELLEN_PROBE_PATH", kaputt)
+E   AttributeError: <module 'staging_gate_wqp' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/hooks/staging_gate.py'> has no attribute 'WARNQUELLEN_PROBE_PATH'
+__________________ test_ac9_notausgang_eins_ueberspringt_laut __________________
+tests/tdd/test_staging_gate_warnquellen_probe.py:265: in test_ac9_notausgang_eins_ueberspringt_laut
+    monkeypatch.setattr(sg, "WARNQUELLEN_PROBE_PATH", _probe_datei(tmp_path, "unknown", marker))
+E   AttributeError: <module 'staging_gate_wqp' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/hooks/staging_gate.py'> has no attribute 'WARNQUELLEN_PROBE_PATH'
+__________________ test_ac9_andere_werte_sind_wirkungslos[0] ___________________
+tests/tdd/test_staging_gate_warnquellen_probe.py:279: in test_ac9_andere_werte_sind_wirkungslos
+    monkeypatch.setattr(sg, "WARNQUELLEN_PROBE_PATH", _probe_datei(tmp_path, "unknown"))
+E   AttributeError: <module 'staging_gate_wqp' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/hooks/staging_gate.py'> has no attribute 'WARNQUELLEN_PROBE_PATH'
+_________________ test_ac9_andere_werte_sind_wirkungslos[true] _________________
+tests/tdd/test_staging_gate_warnquellen_probe.py:279: in test_ac9_andere_werte_sind_wirkungslos
+    monkeypatch.setattr(sg, "WARNQUELLEN_PROBE_PATH", _probe_datei(tmp_path, "unknown"))
+E   AttributeError: <module 'staging_gate_wqp' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/hooks/staging_gate.py'> has no attribute 'WARNQUELLEN_PROBE_PATH'
+_________________ test_ac9_andere_werte_sind_wirkungslos[yes] __________________
+tests/tdd/test_staging_gate_warnquellen_probe.py:279: in test_ac9_andere_werte_sind_wirkungslos
+    monkeypatch.setattr(sg, "WARNQUELLEN_PROBE_PATH", _probe_datei(tmp_path, "unknown"))
+E   AttributeError: <module 'staging_gate_wqp' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/hooks/staging_gate.py'> has no attribute 'WARNQUELLEN_PROBE_PATH'
+__________________ test_ac9_andere_werte_sind_wirkungslos[ 1] __________________
+tests/tdd/test_staging_gate_warnquellen_probe.py:279: in test_ac9_andere_werte_sind_wirkungslos
+    monkeypatch.setattr(sg, "WARNQUELLEN_PROBE_PATH", _probe_datei(tmp_path, "unknown"))
+E   AttributeError: <module 'staging_gate_wqp' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/hooks/staging_gate.py'> has no attribute 'WARNQUELLEN_PROBE_PATH'
+___________________ test_ac9_andere_werte_sind_wirkungslos[] ___________________
+tests/tdd/test_staging_gate_warnquellen_probe.py:279: in test_ac9_andere_werte_sind_wirkungslos
+    monkeypatch.setattr(sg, "WARNQUELLEN_PROBE_PATH", _probe_datei(tmp_path, "unknown"))
+E   AttributeError: <module 'staging_gate_wqp' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/hooks/staging_gate.py'> has no attribute 'WARNQUELLEN_PROBE_PATH'
+___________ test_write_verdict_blockt_bei_befund_in_official_alerts ____________
+tests/tdd/test_staging_gate_warnquellen_probe.py:329: in test_write_verdict_blockt_bei_befund_in_official_alerts
+    monkeypatch.setattr(sg, "WARNQUELLEN_PROBE_PATH", _probe_datei(tmp_path, "unknown"))
+E   AttributeError: <module 'staging_gate_wqp' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/hooks/staging_gate.py'> has no attribute 'WARNQUELLEN_PROBE_PATH'
+___________ test_write_verdict_schreibt_nachweis_bei_sauberer_probe ____________
+tests/tdd/test_staging_gate_warnquellen_probe.py:345: in test_write_verdict_schreibt_nachweis_bei_sauberer_probe
+    monkeypatch.setattr(sg, "WARNQUELLEN_PROBE_PATH", _probe_datei(tmp_path, "ok", marker))
+E   AttributeError: <module 'staging_gate_wqp' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/hooks/staging_gate.py'> has no attribute 'WARNQUELLEN_PROBE_PATH'
+________________ test_write_verdict_ohne_bezug_ruft_probe_nicht ________________
+tests/tdd/test_staging_gate_warnquellen_probe.py:360: in test_write_verdict_ohne_bezug_ruft_probe_nicht
+    monkeypatch.setattr(sg, "WARNQUELLEN_PROBE_PATH", _probe_datei(tmp_path, "unknown", marker))
+E   AttributeError: <module 'staging_gate_wqp' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.claude/hooks/staging_gate.py'> has no attribute 'WARNQUELLEN_PROBE_PATH'
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3852-waechter-staging-journal/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_warnquellen_zonenabdeckung.py::test_ac1_aufzeichnung_hat_keine_unbekannte_zelle
+FAILED tests/tdd/test_warnquellen_zonenabdeckung.py::test_ac2_unbekannte_zelle_genau_einmal_gemeldet
+FAILED tests/tdd/test_warnquellen_zonenabdeckung.py::test_ac2_reihenfolge_des_ersten_auftretens
+FAILED tests/tdd/test_warnquellen_zonenabdeckung.py::test_ac2_log_unknown_cells_schreibt_je_zelle_einen_eintrag
+FAILED tests/tdd/test_warnquellen_zonenabdeckung.py::test_ac3_alle_registrierten_drift_quellen_sind_abgedeckt
+FAILED tests/tdd/test_warnquellen_zonenabdeckung.py::test_ac10_probe_quellen_nur_test_access_hosts
+FAILED tests/tdd/test_warnquellen_zonenabdeckung.py::test_ac10_auswahl_folgt_der_inventory_zur_laufzeit
+FAILED tests/tdd/test_warnquellen_zonenabdeckung.py::test_ac10_probe_mit_aufzeichnung_ist_ok
+FAILED tests/tdd/test_warnquellen_zonenabdeckung.py::test_ac10_probe_meldet_unbekannte_zelle_ohne_journal_eintrag
+FAILED tests/tdd/test_warnquellen_zonenabdeckung.py::test_ac10_unerreichbarer_feed_ist_abruffehler
+FAILED tests/tdd/test_warnquellen_zonenabdeckung.py::test_ac10_main_exitcodes_und_ausgabe
+FAILED tests/tdd/test_staging_gate_warnquellen_probe.py::test_ac9_notausgang_variable_und_probe_pfad_sind_modul_attribute
+FAILED tests/tdd/test_staging_gate_warnquellen_probe.py::test_ac4_unbekannte_zelle_blockt_mit_zellliste_und_notausgang
+FAILED tests/tdd/test_staging_gate_warnquellen_probe.py::test_ac4_echter_probe_lauf_mit_phantom_feed_blockt
+FAILED tests/tdd/test_staging_gate_warnquellen_probe.py::test_ac4_unbekannter_aenderungssatz_gilt_als_beruehrt
+FAILED tests/tdd/test_staging_gate_warnquellen_probe.py::test_ac5_sauberes_ergebnis_laesst_durch
+FAILED tests/tdd/test_staging_gate_warnquellen_probe.py::test_ac5_echter_probe_lauf_mit_aufzeichnung_laesst_durch
+FAILED tests/tdd/test_staging_gate_warnquellen_probe.py::test_ac6_ohne_bezug_kein_abruf_keine_warnung
+FAILED tests/tdd/test_staging_gate_warnquellen_probe.py::test_ac6_ohne_bezug_wird_probe_nicht_aufgerufen
+FAILED tests/tdd/test_staging_gate_warnquellen_probe.py::test_ac6_leerer_aenderungssatz_laesst_ohne_probe_durch
+FAILED tests/tdd/test_staging_gate_warnquellen_probe.py::test_ac7_nicht_erreichbarer_feed_warnt_laut_ohne_block
+FAILED tests/tdd/test_staging_gate_warnquellen_probe.py::test_ac7_injizierter_abruffehler_warnt_ohne_block
+FAILED tests/tdd/test_staging_gate_warnquellen_probe.py::test_ac8_fehlendes_probe_modul_laesst_mit_warnung_durch
+FAILED tests/tdd/test_staging_gate_warnquellen_probe.py::test_ac8_kaputtes_probe_modul_laesst_mit_warnung_durch
+FAILED tests/tdd/test_staging_gate_warnquellen_probe.py::test_ac9_notausgang_eins_ueberspringt_laut
+FAILED tests/tdd/test_staging_gate_warnquellen_probe.py::test_ac9_andere_werte_sind_wirkungslos[0]
+FAILED tests/tdd/test_staging_gate_warnquellen_probe.py::test_ac9_andere_werte_sind_wirkungslos[true]
+FAILED tests/tdd/test_staging_gate_warnquellen_probe.py::test_ac9_andere_werte_sind_wirkungslos[yes]
+FAILED tests/tdd/test_staging_gate_warnquellen_probe.py::test_ac9_andere_werte_sind_wirkungslos[ 1]
+FAILED tests/tdd/test_staging_gate_warnquellen_probe.py::test_ac9_andere_werte_sind_wirkungslos[]
+FAILED tests/tdd/test_staging_gate_warnquellen_probe.py::test_write_verdict_blockt_bei_befund_in_official_alerts
+FAILED tests/tdd/test_staging_gate_warnquellen_probe.py::test_write_verdict_schreibt_nachweis_bei_sauberer_probe
+FAILED tests/tdd/test_staging_gate_warnquellen_probe.py::test_write_verdict_ohne_bezug_ruft_probe_nicht

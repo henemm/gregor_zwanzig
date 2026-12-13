@@ -63,6 +63,8 @@ def _clean_env(**extra: str) -> dict:
     env = {k: v for k, v in os.environ.items() if not k.startswith("GZ_")}
     env.pop("OPENSPEC_ACTIVE_WORKFLOW", None)
     env["GZ_ACTIVE_WORKFLOW"] = "nachweis-transport-test"
+    # #3852: Kern-Schicht ohne Live-Probe (echtes Netz); extra darf ueberschreiben.
+    env["GZ_SKIP_WARNQUELLEN_PROBE"] = "1"
     env.update(extra)
     return env
 

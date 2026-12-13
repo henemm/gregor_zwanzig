@@ -144,6 +144,7 @@ def _telegram_nachweis_fuer_head():
 def _run_gate(args: list[str], env_extra: dict | None = None) -> tuple[int, str, str]:
     env = os.environ.copy()
     env["GZ_ACTIVE_WORKFLOW"] = "issue-521-staging-validator"
+    env["GZ_SKIP_WARNQUELLEN_PROBE"] = "1"  # #3852: Kern-Schicht ohne Live-Probe
     if env_extra:
         env.update(env_extra)
     with _telegram_nachweis_fuer_head():
@@ -210,6 +211,7 @@ def _repo_head_sha(repo: Path) -> str:
 def _run_gate_in(repo: Path, args: list[str], env_extra: dict | None = None) -> tuple[int, str, str]:
     env = os.environ.copy()
     env["GZ_ACTIVE_WORKFLOW"] = "issue-521-staging-validator"
+    env["GZ_SKIP_WARNQUELLEN_PROBE"] = "1"  # #3852: Kern-Schicht ohne Live-Probe
     if env_extra:
         env.update(env_extra)
     result = subprocess.run(
