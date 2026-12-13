@@ -283,7 +283,7 @@ func New(deps Deps) chi.Router {
 	// Issue #2130: Quelle ist die effektive RP-ID der real gebauten Instanz,
 	// nicht deps.Config.WebAuthnRPID (der nicht abgeleitete Rohwert) — sonst
 	// meldete /api/health etwas anderes, als der Browser bei begin bekommt.
-	r.Get("/api/health", handler.HealthHandler(deps.Config.PythonCoreURL, deps.GitCommit, deps.WebAuthn.Config.RPID))
+	r.Get("/api/health", handler.HealthHandler(deps.Config.PythonCoreURL, deps.GitCommit, deps.WebAuthn.Config.RPID, statusToken))
 	r.Get("/api/config", handler.ProxyHandler(deps.Config.PythonCoreURL, "/config"))
 	r.Get("/api/metrics", handler.ProxyHandler(deps.Config.PythonCoreURL, "/metrics"))
 	// Issue #1895 S3a (AC-35): Alarm-Zeile -> alert_metric_channels-Schluessel.

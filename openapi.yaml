@@ -16,8 +16,18 @@ paths:
   /api/health:
     get:
       summary: Health check
-      description: Returns Go API status and Python core availability.
+      description: >-
+        Returns the Go API status. Without a valid X-GZ-Status-Token header the
+        response is only {"status": ...}; with a valid status token (GZ_STATUS_TOKEN)
+        it additionally contains version, python_core, commit and webauthn_rpid
+        (Issue #3854). A wrong or missing token yields the short form, never an error.
       operationId: getHealth
+      parameters:
+        - name: X-GZ-Status-Token
+          in: header
+          required: false
+          schema:
+            type: string
       tags: [system]
       responses:
         "200":
@@ -499,7 +509,10 @@ components:
   schemas:
     HealthResponse:
       type: object
-      required: [status, version, python_core]
+      description: >-
+        Only status is always present. The detail fields are returned only with a
+        valid X-GZ-Status-Token header (Issue #3854).
+      required: [status]
       properties:
         status:
           type: string
@@ -510,6 +523,11 @@ components:
         python_core:
           type: string
           enum: [ok, unavailable]
+        commit:
+          type: string
+        webauthn_rpid:
+          type: string
+          example: gregor20.henemm.com
 
     Location:
       type: object

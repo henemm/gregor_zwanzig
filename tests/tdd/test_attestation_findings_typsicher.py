@@ -150,7 +150,8 @@ class _HealthOkRecorder:
         self._webauthn_rpid = urlparse(mod.PROD_BASE).hostname
         self.calls: list[str] = []
 
-    def __call__(self, url: str, follow_redirects: bool = False):
+    def __call__(self, url: str, follow_redirects: bool = False, **_kwargs):
+        # **_kwargs: seit #3854 gibt _check_health den Header X-GZ-Status-Token mit.
         self.calls.append(url)
         if url == self._health_url:
             body = json.dumps(
@@ -421,6 +422,8 @@ def test_prod_selftest_survives_mixed_findings_without_crash(tmp_path, monkeypat
     monkeypatch.setattr(mod, "REPO_DIR", root)
     recorder = _HealthOkRecorder(mod)
     monkeypatch.setattr(mod, "_http_get", recorder)
+    # #3854: Health-Check braucht GZ_STATUS_TOKEN, sonst lauter FAIL.
+    monkeypatch.setenv("GZ_STATUS_TOKEN", "attestation-test-token-3854")
     # Phase 5 (#1708 Scheibe C) sonst als echter sudo-find-Aufruf gegen
     # /var/lib/gregor/users — nicht Gegenstand dieses Bugs (AC-5).
     monkeypatch.setattr(
@@ -475,6 +478,8 @@ def test_prod_selftest_survives_non_list_findings_field(tmp_path, monkeypatch):
     monkeypatch.setattr(mod, "REPO_DIR", root)
     recorder = _HealthOkRecorder(mod)
     monkeypatch.setattr(mod, "_http_get", recorder)
+    # #3854: Health-Check braucht GZ_STATUS_TOKEN, sonst lauter FAIL.
+    monkeypatch.setenv("GZ_STATUS_TOKEN", "attestation-test-token-3854")
 
     e2e_path = tmp_path / "e2e_verified.json"
     e2e_path.write_text(json.dumps({
@@ -516,6 +521,8 @@ def test_prod_selftest_all_unusable_findings_is_not_pass(tmp_path, monkeypatch):
     monkeypatch.setattr(mod, "REPO_DIR", root)
     recorder = _HealthOkRecorder(mod)
     monkeypatch.setattr(mod, "_http_get", recorder)
+    # #3854: Health-Check braucht GZ_STATUS_TOKEN, sonst lauter FAIL.
+    monkeypatch.setenv("GZ_STATUS_TOKEN", "attestation-test-token-3854")
 
     e2e_path = tmp_path / "e2e_verified.json"
     e2e_path.write_text(json.dumps({
@@ -571,6 +578,8 @@ def test_prod_selftest_falls_back_to_ancestor_on_non_dict_exact_match(tmp_path, 
     monkeypatch.setattr(mod, "REPO_DIR", root)
     recorder = _HealthOkRecorder(mod)
     monkeypatch.setattr(mod, "_http_get", recorder)
+    # #3854: Health-Check braucht GZ_STATUS_TOKEN, sonst lauter FAIL.
+    monkeypatch.setenv("GZ_STATUS_TOKEN", "attestation-test-token-3854")
 
     att_dir = root / ".claude" / "e2e_verified"
     att_dir.mkdir(parents=True, exist_ok=True)

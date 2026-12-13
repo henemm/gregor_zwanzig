@@ -68,7 +68,9 @@ class _HealthResponder:
         self.status = status
         self.calls: list[str] = []
 
-    def __call__(self, url: str, follow_redirects: bool = False):
+    def __call__(self, url: str, follow_redirects: bool = False, **_kwargs):
+        # **_kwargs: seit #3854 darf _check_health zusaetzlich Header
+        # (X-GZ-Status-Token) mitgeben; dieser Seam ignoriert sie bewusst.
         self.calls.append(url)
         return self.status, json.dumps(self.payload).encode("utf-8")
 
@@ -80,6 +82,12 @@ def test_expected_rpid_is_derived_from_prod_base():
 
 class TestCheckHealthRpidGate:
     """AC-4: _check_health() haelt webauthn_rpid gegen den Prod-Hostnamen."""
+
+    @pytest.fixture(autouse=True)
+    def _status_token_gesetzt(self, monkeypatch):
+        # Seit #3854 braucht der Health-Check GZ_STATUS_TOKEN; diese Klasse
+        # prueft die RP-ID-Logik und setzt das Token deshalb immer.
+        monkeypatch.setenv("GZ_STATUS_TOKEN", "rpid-gate-token-3854-0123456789abcdef")
 
     @pytest.mark.parametrize(
         "falsche_rpid",
@@ -144,3 +152,141 @@ class TestCheckHealthRpidGate:
 
         ok, _msg = mod._check_health()
         assert ok is False, "status != ok muss weiterhin False ergeben"
+
+
+# ---------------------------------------------------------------------------
+# Issue #3854 AC-7: /api/health gibt Details nur mit X-GZ-Status-Token.
+# Spec: docs/specs/modules/health_status_token.md
+#
+# Echter lokaler HTTP-Server (kein _http_get-Ersatz): er verhaelt sich wie das
+# neue Backend und liefert die volle Antwort NUR, wenn der Header dem Token
+# entspricht, sonst die Kurzform {"status":"ok"}. Hermetisch: GZ_STATUS_TOKEN
+# aus der Umgebung entfernt, Arbeitsverzeichnis und REPO_DIR auf tmp_path
+# (dort liegt ggf. die .env), PROD_BASE/HEALTH_URL auf den Testserver.
+# ---------------------------------------------------------------------------
+
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+AC7_TOKEN = "selftest-status-token-3854-0123456789abcdef"
+
+
+@pytest.fixture
+def health_server(monkeypatch, tmp_path):
+    gesehen: list[str | None] = []
+
+    class _Handler(BaseHTTPRequestHandler):
+        def do_GET(self):  # noqa: N802
+            kopf = self.headers.get("X-GZ-Status-Token")
+            gesehen.append(kopf)
+            if self.path != "/api/health":
+                self.send_response(404)
+                self.end_headers()
+                return
+            host = self.server.server_address[0]
+            if kopf == AC7_TOKEN:
+                payload = {
+                    "status": "ok",
+                    "version": "0.1.0",
+                    "python_core": "ok",
+                    "commit": "abc1234",
+                    "webauthn_rpid": host,
+                }
+            else:
+                payload = {"status": "ok"}
+            rumpf = json.dumps(payload).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(rumpf)))
+            self.end_headers()
+            self.wfile.write(rumpf)
+
+        def log_message(self, *args):  # still
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+
+    monkeypatch.setattr(mod, "PROD_BASE", base)
+    monkeypatch.setattr(mod, "HEALTH_URL", f"{base}/api/health")
+    monkeypatch.setattr(mod, "REPO_DIR", tmp_path)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("GZ_STATUS_TOKEN", raising=False)
+    try:
+        yield gesehen
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+class TestCheckHealthStatusToken:
+    """AC-7: Health-Pruefung sendet GZ_STATUS_TOKEN, fehlt es: lauter FAIL."""
+
+    def test_token_aus_umgebung_ergibt_pass(self, health_server, monkeypatch):
+        monkeypatch.setenv("GZ_STATUS_TOKEN", AC7_TOKEN)
+
+        ok, msg = mod._check_health()
+
+        assert health_server == [AC7_TOKEN], (
+            f"AC-7: /api/health muss mit X-GZ-Status-Token aus GZ_STATUS_TOKEN abgefragt werden, "
+            f"gesehene Header: {health_server!r}"
+        )
+        assert ok is True, f"AC-7: mit gueltigem Token muss die Pruefung gruen sein, bekommen {(ok, msg)!r}"
+
+    def test_token_aus_env_datei_ergibt_pass(self, health_server, tmp_path):
+        (tmp_path / ".env").write_text(f"GZ_STATUS_TOKEN={AC7_TOKEN}\n")
+
+        ok, msg = mod._check_health()
+
+        assert health_server == [AC7_TOKEN], (
+            f"AC-7: Token muss auch aus der .env gelesen werden, gesehene Header: {health_server!r}"
+        )
+        assert ok is True, f"AC-7: Token aus .env muss gruen ergeben, bekommen {(ok, msg)!r}"
+
+    def test_ohne_token_lauter_fail_mit_hinweis(self, health_server):
+        ok, msg = mod._check_health()
+
+        assert ok is False, f"AC-7: ohne Token darf die Pruefung nicht gruen sein, bekommen {(ok, msg)!r}"
+        assert "GZ_STATUS_TOKEN" in msg, (
+            f"AC-7: die Meldung muss klar auf das fehlende GZ_STATUS_TOKEN hinweisen, bekommen {msg!r}"
+        )
+
+    def test_falsches_token_ergibt_fail(self, health_server, monkeypatch):
+        monkeypatch.setenv("GZ_STATUS_TOKEN", "falsch")
+
+        ok, msg = mod._check_health()
+
+        assert ok is False, f"AC-7: mit falschem Token kommt nur die Kurzform -> FAIL, bekommen {(ok, msg)!r}"
+
+
+class TestRunSelftestOhneStatusToken:
+    """AC-7, Wirkstelle run_selftest: fehlt GZ_STATUS_TOKEN, bricht der
+    gesamte Selbsttest in Phase 2 mit Exit 1 ab und der Bericht nennt das
+    Token (F001: die Verdrahtung `if not health_ok` war sonst ungeprueft).
+
+    findings=[] haelt den Lauf vor Phase 5 (sudo-Wächter): ohne Abbruch in
+    Phase 2 endete er mit Exit 0 („keine Findings zu prüfen“)."""
+
+    def test_run_selftest_ohne_token_exit_1_mit_hinweis(self, health_server, tmp_path, monkeypatch):
+        from tests.tdd.conftest import _init_evidence_free_repo, _make_e2e_verified
+
+        root = tmp_path / "repo"
+        head = _init_evidence_free_repo(root)
+        monkeypatch.setattr(mod, "REPO_DIR", root)
+        assert not (root / ".env").exists() and not (tmp_path / ".env").exists()
+
+        e2e_path = _make_e2e_verified(tmp_path, verified_commit=head, findings=[])
+        workflow_name = "fix-3854-ac7-ohne-token"
+        report_path = root / "docs" / "artifacts" / workflow_name / "prod-selftest.md"
+
+        rc = mod.run_selftest(e2e_path, workflow_name, scope="backend", explicit_path=True)
+
+        assert rc == 1, f"AC-7: ohne GZ_STATUS_TOKEN muss der Selbsttest mit Exit 1 abbrechen, bekam {rc}"
+        bericht = report_path.read_text()
+        assert "**Verdict: FAIL**" in bericht, f"Bericht muss FAIL zeigen:\n{bericht}"
+        assert "GZ_STATUS_TOKEN" in bericht, f"Bericht muss das fehlende Token nennen:\n{bericht}"
+        assert health_server == [], (
+            f"ohne Token darf /api/health gar nicht erst abgefragt werden, gesehen: {health_server!r}"
+        )

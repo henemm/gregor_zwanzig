@@ -1,0 +1,1267 @@
+# Quelle: GitHub Actions run 49162686021, job test (id 151235029110), Head 5797fcf8d; Präfix 'test<TAB>Schritt<TAB>Zeitstempel ' entfernt
+Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {bd2b1a01-6323-47c6-a77f-d18c567f8d7b}
+Region: eastus2
+Cloud: Azure
+##[endgroup]
+##[group]Operating System
+Ubuntu
+24.04.5
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-24.04
+Version: 20261129.29.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Download action repository 'astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a' (SHA:38f3f104447c67c051c4a08e39b64a148898af3a)
+Complete job name: test
+##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+with:
+  repository: henemm/gregor_zwanzig
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+##[endgroup]
+Syncing repository: henemm/gregor_zwanzig
+##[group]Getting Git version info
+Working directory is '/home/runner/work/gregor_zwanzig/gregor_zwanzig'
+[command]/usr/bin/git version
+git version 2.56.1
+##[endgroup]
+Temporarily overriding HOME='/home/runner/work/_temp/9f8f8339-b014-462e-b9be-4a9f8c397600' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/gregor_zwanzig/gregor_zwanzig
+Deleting the contents of '/home/runner/work/gregor_zwanzig/gregor_zwanzig'
+##[group]Initializing the repository
+[command]/usr/bin/git init /home/runner/work/gregor_zwanzig/gregor_zwanzig
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /home/runner/work/gregor_zwanzig/gregor_zwanzig/.git/
+[command]/usr/bin/git remote add origin https://github.com/henemm/gregor_zwanzig
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +a72f34415bb23ac445158de57312347e33751d99:refs/remotes/pull/3859/merge
+From https://github.com/henemm/gregor_zwanzig
+ * [new ref]         a72f34415bb23ac445158de57312347e33751d99 -> pull/3859/merge
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force refs/remotes/pull/3859/merge
+Note: switching to 'refs/remotes/pull/3859/merge'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at a72f344 Merge 5797fcf8d3dde2e81e143e0a1fc305faf1593c23 into 1b885e7e37a5220269f795c9bd980753d6a294c1
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+a72f34415bb23ac445158de57312347e33751d99
+##[group]Run astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a
+with:
+  version: 0.11.32
+  github-token: ***
+  enable-cache: false
+  cache-dependency-glob: **/uv.lock
+  prune-cache: true
+  ignore-nothing-to-cache: false
+##[endgroup]
+(node:2129) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Downloading uv from "https://github.com/astral-sh/uv/releases/download/0.11.32/uv-x86_64-unknown-linux-gnu.tar.gz" ...
+[command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/c7d9eea9-3e07-42f5-a5ca-8236867607d6 -f /home/runner/work/_temp/a52c4e8e-7a79-4e8b-b094-1041ea191e4c
+Added /opt/hostedtoolcache/uv/0.11.32/x86_64 to the path
+Added /home/runner/.local/bin to the path
+Set UV_CACHE_DIR to /home/runner/work/_temp/setup-uv-cache
+Successfully installed uv version 0.11.32
+##[group]Run uv python install 3.12
+^[[36;1muv python install 3.12^[[0m
+shell: /usr/bin/bash -e {0}
+env:
+  UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+##[endgroup]
+Downloading cpython-3.12.13-linux-x86_64-gnu (download) (32.6MiB)
+ Downloaded cpython-3.12.13-linux-x86_64-gnu (download)
+Installed Python 3.12.13 in 753ms
+ + cpython-3.12.13-linux-x86_64-gnu (python3.12)
+##[group]Run uv sync --dev
+^[[36;1muv sync --dev^[[0m
+shell: /usr/bin/bash -e {0}
+env:
+  UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+##[endgroup]
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+Resolved 72 packages in 0.77ms
+   Building gregor-zwanzig @ file:///home/runner/work/gregor_zwanzig/gregor_zwanzig
+Downloading pillow (6.8MiB)
+Downloading ruff (13.6MiB)
+Downloading timezonefinder (51.3MiB)
+Downloading pydantic-core (2.0MiB)
+Downloading numpy (15.8MiB)
+Downloading playwright (43.8MiB)
+Downloading rasterio (35.9MiB)
+Downloading pygments (1.2MiB)
+ Downloaded pydantic-core
+ Downloaded pillow
+ Downloaded pygments
+ Downloaded ruff
+ Downloaded rasterio
+ Downloaded timezonefinder
+ Downloaded playwright
+      Built gregor-zwanzig @ file:///home/runner/work/gregor_zwanzig/gregor_zwanzig
+ Downloaded numpy
+Prepared 59 packages in 1.76s
+Installed 59 packages in 44ms
+ + affine==2.4.0
+ + annotated-doc==0.0.4
+ + annotated-types==0.7.0
+ + anyascii==0.3.3
+ + anyio==4.14.2
+ + astral==3.2
+ + attrs==25.3.0
+ + beautifulsoup4==4.14.3
+ + certifi==2026.10.23
+ + cffi==2.0.0
+ + click==8.3.3
+ + cligj==0.7.2
+ + execnet==2.1.2
+ + fastapi==0.136.1
+ + flatbuffers==25.12.19
+ + freezegun==1.5.5
+ + gpxpy==1.6.2
+ + greenlet==3.3.0
+ + gregor-zwanzig==0.2.0 (from file:///home/runner/work/gregor_zwanzig/gregor_zwanzig)
+ + h11==0.16.0
+ + h3==4.4.2
+ + httpcore==1.0.9
+ + httpx==0.28.1
+ + idna==3.20
+ + iniconfig==2.1.0
+ + jsonschema==4.25.1
+ + jsonschema-specifications==2025.4.1
+ + numpy==2.4.2
+ + packaging==25.0
+ + pillow==13.0.0
+ + playwright==1.57.0
+ + pluggy==1.6.0
+ + pycparser==3.0
+ + pydantic==2.12.5
+ + pydantic-core==2.41.5
+ + pydantic-settings==2.16.2
+ + pyee==13.0.0
+ + pygments==2.21.0
+ + pyparsing==3.3.2
+ + pytest==9.2.0
+ + pytest-socket==0.8.0
+ + pytest-timeout==2.4.0
+ + pytest-xdist==3.8.0
+ + python-dateutil==2.9.0.post0
+ + python-dotenv==1.2.4
+ + python-multipart==0.0.33
+ + pyyaml==6.0.3
+ + rasterio==1.5.0
+ + referencing==0.36.2
+ + rpds-py==0.27.1
+ + ruff==0.14.10
+ + six==1.17.0
+ + soupsieve==4.1
+ + starlette==1.10.0
+ + tenacity==9.1.2
+ + timezonefinder==8.2.1
+ + typing-extensions==4.15.0
+ + typing-inspection==0.4.2
+ + uvicorn==0.47.0
+##[group]Run uv run playwright install --with-deps chromium
+^[[36;1muv run playwright install --with-deps chromium^[[0m
+shell: /usr/bin/bash -e {0}
+env:
+  UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+##[endgroup]
+Installing dependencies...
+Switching to root user to install dependencies...
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+Hit:2 http://azure.archive.ubuntu.com/ubuntu noble InRelease
+Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+Get:4 http://azure.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+Get:5 http://azure.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+Get:7 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [942 kB]
+Get:8 https://packages.microsoft.com/ubuntu/24.04/prod noble/main armhf Packages [12.7 kB]
+Get:9 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [865 kB]
+Get:10 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1549 kB]
+Get:11 http://azure.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [329 kB]
+Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1757 kB]
+Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [363 kB]
+Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2082 kB]
+Get:15 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [471 kB]
+Get:16 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [50.7 kB]
+Get:17 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [14.9 kB]
+Get:18 http://azure.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [31.2 kB]
+Get:19 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1312 kB]
+Get:20 http://azure.archive.ubuntu.com/ubuntu noble-security/main Translation-en [259 kB]
+Get:21 http://azure.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1297 kB]
+Get:22 http://azure.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [273 kB]
+Get:23 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1979 kB]
+Get:24 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [451 kB]
+Get:25 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [54.3 kB]
+Get:26 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse Translation-en [13.5 kB]
+Fetched 14.5 MB in 1s (11.5 MB/s)
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+libatk-bridge2.0-0t64 is already the newest version (2.52.0-1build1).
+libatk-bridge2.0-0t64 set to manually installed.
+libatk1.0-0t64 is already the newest version (2.52.0-1build1).
+libatk1.0-0t64 set to manually installed.
+libatspi2.0-0t64 is already the newest version (2.52.0-1build1).
+libatspi2.0-0t64 set to manually installed.
+libcairo2 is already the newest version (1.18.0-3build1).
+libcairo2 set to manually installed.
+libdrm2 is already the newest version (2.4.125-1ubuntu0.1~24.04.2).
+libdrm2 set to manually installed.
+libgbm1 is already the newest version (25.2.8-0ubuntu0.24.04.5).
+libgbm1 set to manually installed.
+libglib2.0-0t64 is already the newest version (2.80.0-6ubuntu3.10).
+libglib2.0-0t64 set to manually installed.
+libnspr4 is already the newest version (2:4.35-1.1build1).
+libnspr4 set to manually installed.
+libnss3 is already the newest version (2:3.98-1ubuntu0.3).
+libnss3 set to manually installed.
+libpango-1.0-0 is already the newest version (1.52.1+ds-1build1).
+libpango-1.0-0 set to manually installed.
+libx11-6 is already the newest version (2:1.8.7-1ubuntu0.1).
+libx11-6 set to manually installed.
+libxcb1 is already the newest version (1.15-1ubuntu2).
+libxcb1 set to manually installed.
+libxcomposite1 is already the newest version (1:0.4.5-1build3).
+libxcomposite1 set to manually installed.
+libxdamage1 is already the newest version (1:1.1.6-1build1).
+libxdamage1 set to manually installed.
+libxext6 is already the newest version (2:1.3.4-1build2).
+libxext6 set to manually installed.
+libxfixes3 is already the newest version (1:6.0.0-2build1).
+libxfixes3 set to manually installed.
+libxkbcommon0 is already the newest version (1.6.0-1build1).
+libxkbcommon0 set to manually installed.
+libxrandr2 is already the newest version (2:1.5.2-2build1).
+libxrandr2 set to manually installed.
+xvfb is already the newest version (2:21.1.12-1ubuntu1.9).
+fonts-noto-color-emoji is already the newest version (2.047-0ubuntu0.24.04.1).
+libfontconfig1 is already the newest version (2.15.0-1.1ubuntu2).
+libfontconfig1 set to manually installed.
+libfreetype6 is already the newest version (2.13.2+dfsg-1ubuntu0.2).
+libfreetype6 set to manually installed.
+fonts-liberation is already the newest version (1:2.1.5-3).
+fonts-liberation set to manually installed.
+The following additional packages will be installed:
+  dbus dbus-bin dbus-daemon dbus-session-bus-common dbus-system-bus-common
+  dbus-user-session libasound2-data xfonts-encodings xfonts-utils
+Suggested packages:
+  alsa-utils libasound2-plugins cups-common
+Recommended packages:
+  fonts-ipafont-mincho fonts-tlwg-loma alsa-ucm-conf alsa-topology-conf
+The following NEW packages will be installed:
+  fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf fonts-unifont
+  fonts-wqy-zenhei xfonts-cyrillic xfonts-encodings xfonts-scalable
+  xfonts-utils
+The following packages will be upgraded:
+  dbus dbus-bin dbus-daemon dbus-session-bus-common dbus-system-bus-common
+  dbus-user-session libasound2-data libasound2t64 libcups2t64 libdbus-1-3
+10 upgraded, 9 newly installed, 0 to remove and 152 not upgraded.
+Need to get 22.3 MB of archives.
+After this operation, 79.6 MB of additional disk space will be used.
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+Get:2 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-ipafont-gothic all 00303-21ubuntu1 [3513 kB]
+Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-system-bus-common all 1.14.10-4ubuntu4.2 [82.4 kB]
+Get:4 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-session-bus-common all 1.14.10-4ubuntu4.2 [81.2 kB]
+Get:5 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-user-session amd64 1.14.10-4ubuntu4.2 [9968 B]
+Get:6 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-daemon amd64 1.14.10-4ubuntu4.2 [118 kB]
+Get:7 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-bin amd64 1.14.10-4ubuntu4.2 [39.3 kB]
+Get:8 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus amd64 1.14.10-4ubuntu4.2 [24.3 kB]
+Get:9 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libdbus-1-3 amd64 1.14.10-4ubuntu4.2 [211 kB]
+Get:10 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 fonts-freefont-ttf all 20211204+svn4273-2 [5641 kB]
+Get:11 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-tlwg-loma-otf all 1:0.7.3-1 [107 kB]
+Get:12 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-unifont all 1:15.1.01-1build1 [2993 kB]
+Get:13 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-wqy-zenhei all 0.9.45-8 [7472 kB]
+Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libasound2t64 amd64 1.2.11-1ubuntu0.6 [397 kB]
+Get:15 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libasound2-data all 1.2.11-1ubuntu0.6 [21.8 kB]
+Get:16 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 libcups2t64 amd64 2.4.7-1.2ubuntu7.17 [275 kB]
+Get:17 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-encodings all 1:1.0.5-0ubuntu2 [578 kB]
+Get:18 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-utils amd64 1:7.7+6build3 [94.4 kB]
+Get:19 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 xfonts-cyrillic all 1:1.0.5+nmu1 [384 kB]
+Get:20 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-scalable all 1:1.0.3-1.3 [304 kB]
+Fetched 22.3 MB in 0s (113 MB/s)
+Selecting previously unselected package fonts-ipafont-gothic.
+(Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 217194 files and directories currently installed.)
+Preparing to unpack .../00-fonts-ipafont-gothic_00303-21ubuntu1_all.deb ...
+Unpacking fonts-ipafont-gothic (00303-21ubuntu1) ...
+Preparing to unpack .../01-dbus-system-bus-common_1.14.10-4ubuntu4.2_all.deb ...
+Unpacking dbus-system-bus-common (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+Preparing to unpack .../02-dbus-session-bus-common_1.14.10-4ubuntu4.2_all.deb ...
+Unpacking dbus-session-bus-common (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+Preparing to unpack .../03-dbus-user-session_1.14.10-4ubuntu4.2_amd64.deb ...
+Unpacking dbus-user-session (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+Preparing to unpack .../04-dbus-daemon_1.14.10-4ubuntu4.2_amd64.deb ...
+Unpacking dbus-daemon (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+Preparing to unpack .../05-dbus-bin_1.14.10-4ubuntu4.2_amd64.deb ...
+Unpacking dbus-bin (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+Preparing to unpack .../06-dbus_1.14.10-4ubuntu4.2_amd64.deb ...
+Unpacking dbus (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+Preparing to unpack .../07-libdbus-1-3_1.14.10-4ubuntu4.2_amd64.deb ...
+Unpacking libdbus-1-3:amd64 (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+Selecting previously unselected package fonts-freefont-ttf.
+Preparing to unpack .../08-fonts-freefont-ttf_20211204+svn4273-2_all.deb ...
+Unpacking fonts-freefont-ttf (20211204+svn4273-2) ...
+Selecting previously unselected package fonts-tlwg-loma-otf.
+Preparing to unpack .../09-fonts-tlwg-loma-otf_1%3a0.7.3-1_all.deb ...
+Unpacking fonts-tlwg-loma-otf (1:0.7.3-1) ...
+Selecting previously unselected package fonts-unifont.
+Preparing to unpack .../10-fonts-unifont_1%3a15.1.01-1build1_all.deb ...
+Unpacking fonts-unifont (1:15.1.01-1build1) ...
+Selecting previously unselected package fonts-wqy-zenhei.
+Preparing to unpack .../11-fonts-wqy-zenhei_0.9.45-8_all.deb ...
+Unpacking fonts-wqy-zenhei (0.9.45-8) ...
+Preparing to unpack .../12-libasound2t64_1.2.11-1ubuntu0.6_amd64.deb ...
+Unpacking libasound2t64:amd64 (1.2.11-1ubuntu0.6) over (1.2.11-1ubuntu0.5) ...
+Preparing to unpack .../13-libasound2-data_1.2.11-1ubuntu0.6_all.deb ...
+Unpacking libasound2-data (1.2.11-1ubuntu0.6) over (1.2.11-1ubuntu0.5) ...
+Preparing to unpack .../14-libcups2t64_2.4.7-1.2ubuntu7.17_amd64.deb ...
+Unpacking libcups2t64:amd64 (2.4.7-1.2ubuntu7.17) over (2.4.7-1.2ubuntu7.14) ...
+Selecting previously unselected package xfonts-encodings.
+Preparing to unpack .../15-xfonts-encodings_1%3a1.0.5-0ubuntu2_all.deb ...
+Unpacking xfonts-encodings (1:1.0.5-0ubuntu2) ...
+Selecting previously unselected package xfonts-utils.
+Preparing to unpack .../16-xfonts-utils_1%3a7.7+6build3_amd64.deb ...
+Unpacking xfonts-utils (1:7.7+6build3) ...
+Selecting previously unselected package xfonts-cyrillic.
+Preparing to unpack .../17-xfonts-cyrillic_1%3a1.0.5+nmu1_all.deb ...
+Unpacking xfonts-cyrillic (1:1.0.5+nmu1) ...
+Selecting previously unselected package xfonts-scalable.
+Preparing to unpack .../18-xfonts-scalable_1%3a1.0.3-1.3_all.deb ...
+Unpacking xfonts-scalable (1:1.0.3-1.3) ...
+Setting up fonts-wqy-zenhei (0.9.45-8) ...
+Setting up fonts-freefont-ttf (20211204+svn4273-2) ...
+Setting up libasound2-data (1.2.11-1ubuntu0.6) ...
+Setting up libasound2t64:amd64 (1.2.11-1ubuntu0.6) ...
+Setting up fonts-tlwg-loma-otf (1:0.7.3-1) ...
+Setting up libdbus-1-3:amd64 (1.14.10-4ubuntu4.2) ...
+Setting up xfonts-encodings (1:1.0.5-0ubuntu2) ...
+Setting up fonts-ipafont-gothic (00303-21ubuntu1) ...
+update-alternatives: using /usr/share/fonts/opentype/ipafont-gothic/ipag.ttf to provide /usr/share/fonts/truetype/fonts-japanese-gothic.ttf (fonts-japanese-gothic.ttf) in auto mode
+Setting up dbus-session-bus-common (1.14.10-4ubuntu4.2) ...
+Setting up dbus-system-bus-common (1.14.10-4ubuntu4.2) ...
+Setting up libcups2t64:amd64 (2.4.7-1.2ubuntu7.17) ...
+Setting up dbus-bin (1.14.10-4ubuntu4.2) ...
+Setting up fonts-unifont (1:15.1.01-1build1) ...
+Setting up dbus-daemon (1.14.10-4ubuntu4.2) ...
+Setting up xfonts-utils (1:7.7+6build3) ...
+Setting up dbus-user-session (1.14.10-4ubuntu4.2) ...
+Setting up dbus (1.14.10-4ubuntu4.2) ...
+A reboot is required to replace the running dbus-daemon.
+Please reboot the system when convenient.
+Setting up xfonts-cyrillic (1:1.0.5+nmu1) ...
+Setting up xfonts-scalable (1:1.0.3-1.3) ...
+Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+Processing triggers for man-db (2.12.0-4build2) ...
+Not building database; man-db/auto-update is not 'true'.
+Processing triggers for fontconfig (2.15.0-1.1ubuntu2) ...
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ /etc/needrestart/restart.d/dbus.service
+ systemctl restart networkd-dispatcher.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+Downloading Chromium 143.0.7499.4 (playwright build v1200) from https://cdn.playwright.dev/dbazure/download/playwright/builds/chromium/1200/chromium-linux.zip
+(node:2992) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+|                                                                                |   0% of 164.7 MiB
+|■■■■■■■■                                                                        |  10% of 164.7 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 164.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 164.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 164.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 164.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 164.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 164.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 164.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 164.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 164.7 MiB
+Chromium 143.0.7499.4 (playwright build v1200) downloaded to /home/runner/.cache/ms-playwright/chromium-1200
+Downloading FFMPEG playwright build v1011 from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1011/ffmpeg-linux.zip
+(node:3003) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+|                                                                                |   0% of 2.3 MiB
+|■■■■■■■■                                                                        |  10% of 2.3 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 2.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 2.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 2.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 2.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 2.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 2.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 2.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 2.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 2.3 MiB
+FFMPEG playwright build v1011 downloaded to /home/runner/.cache/ms-playwright/ffmpeg-1011
+Downloading Chromium Headless Shell 143.0.7499.4 (playwright build v1200) from https://cdn.playwright.dev/dbazure/download/playwright/builds/chromium/1200/chromium-headless-shell-linux.zip
+(node:3014) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+|                                                                                |   0% of 109.7 MiB
+|■■■■■■■■                                                                        |  10% of 109.7 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 109.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 109.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 109.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 109.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 109.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 109.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 109.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 109.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 109.7 MiB
+Chromium Headless Shell 143.0.7499.4 (playwright build v1200) downloaded to /home/runner/.cache/ms-playwright/chromium_headless_shell-1200
+##[group]Run TDD_EXCLUDES=$(grep -v '^#' .github/ci_tdd_excludes.txt | sed 's/^/--ignore=/' | tr '\n' ' ')
+^[[36;1mTDD_EXCLUDES=$(grep -v '^#' .github/ci_tdd_excludes.txt | sed 's/^/--ignore=/' | tr '\n' ' ')^[[0m
+^[[36;1muv run pytest \^[[0m
+^[[36;1m  -n 4 --dist loadgroup \^[[0m
+^[[36;1m  --disable-socket --allow-unix-socket \^[[0m
+^[[36;1m  --allow-hosts=127.0.0.1,::1,localhost \^[[0m
+^[[36;1m  --ignore=tests/red/ \^[[0m
+^[[36;1m  $TDD_EXCLUDES \^[[0m
+^[[36;1m  --tb=short -rfE^[[0m
+shell: /usr/bin/bash -e {0}
+env:
+  UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+##[endgroup]
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  0%]
+........................................................................ [  0%]
+........................................................................ [  0%]
+........................................................................ [  0%]
+........................................................................ [  1%]
+........................................................................ [  1%]
+........................................................................ [  1%]
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  2%]
+........................................................................ [  2%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+.................................s...................................... [  3%]
+........................................................................ [  3%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  4%]
+........................................................................ [  4%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  5%]
+........................................................................ [  5%]
+........................................................................ [  5%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  6%]
+........................................................................ [  6%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  7%]
+........................................................................ [  7%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [  8%]
+..........sssssss....................................................... [  8%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [  9%]
+........................................................................ [  9%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 10%]
+........................................................................ [ 10%]
+........................................................................ [ 10%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 11%]
+........................................................................ [ 11%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 12%]
+........................................................................ [ 12%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 13%]
+........................................................................ [ 13%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 14%]
+........................................................................ [ 14%]
+........................................................................ [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 15%]
+........................................................................ [ 15%]
+........................................................................ [ 15%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 16%]
+........................................................................ [ 16%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 17%]
+........................................................................ [ 17%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 18%]
+........................................................................ [ 18%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 19%]
+........................................................................ [ 19%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 20%]
+........................................................................ [ 20%]
+........................................................................ [ 20%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 21%]
+........................................................................ [ 21%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 22%]
+........................................................................ [ 22%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 23%]
+........................................................................ [ 23%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 24%]
+........................................................................ [ 24%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 25%]
+........................................................................ [ 25%]
+........................................................................ [ 25%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 26%]
+........................................................................ [ 26%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 27%]
+........................................................................ [ 27%]
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 28%]
+........................................................................ [ 28%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 29%]
+........................................................................ [ 29%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 30%]
+........................................................................ [ 30%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 31%]
+........................................................................ [ 31%]
+........................................................................ [ 31%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 32%]
+........................................................................ [ 32%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 33%]
+........................................................................ [ 33%]
+.........................................s.............................. [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 34%]
+........................................................................ [ 34%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 35%]
+........................................................................ [ 35%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+........................................................................ [ 36%]
+........................................................................ [ 36%]
+........................................................................ [ 36%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 37%]
+........................................................................ [ 37%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+.......................................................X................ [ 38%]
+........................................................................ [ 38%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 39%]
+........................................................................ [ 39%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+.....................................................................ss. [ 40%]
+........................................................................ [ 40%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+..................................s..................................... [ 41%]
+........................................................................ [ 41%]
+........................................................................ [ 41%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 42%]
+........................................................................ [ 42%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 43%]
+........................................................................ [ 43%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 44%]
+........................................................................ [ 44%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 45%]
+........................................................................ [ 45%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 46%]
+........................................................................ [ 46%]
+........................................................................ [ 46%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+.....................................................s.................. [ 47%]
+........................................................................ [ 47%]
+........................................................................ [ 47%]
+........................................................................ [ 48%]
+........................................................................ [ 48%]
+..................................................................s..... [ 48%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+........................................................................ [ 49%]
+....................................................x.x..x.............. [ 49%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 50%]
+........................................................................ [ 50%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 51%]
+........................................................................ [ 51%]
+........................................................................ [ 51%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 52%]
+........................................................................ [ 52%]
+........................................................................ [ 52%]
+.............................................................s.ss..s.... [ 53%]
+..s.................s.......................................s.....s..... [ 53%]
+.............s..........................................s....s.......... [ 53%]
+........................................................................ [ 53%]
+........................................................................ [ 54%]
+........................................................................ [ 54%]
+........................................................................ [ 54%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+....................................................................ss.. [ 55%]
+........................................................................ [ 55%]
+..........................ss..ss........................................ [ 55%]
+........................................................................ [ 56%]
+.....................................................................s.. [ 56%]
+...........s............................................................ [ 56%]
+........................................................................ [ 56%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 57%]
+........................................................................ [ 57%]
+...............................s........................................ [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 58%]
+........................................................................ [ 58%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 59%]
+........................................................................ [ 59%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 60%]
+........................................................................ [ 60%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 61%]
+........................................................................ [ 61%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 62%]
+........................................................................ [ 62%]
+........................................................................ [ 62%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 63%]
+........................................................................ [ 63%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 64%]
+.....s.................................................................. [ 64%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 65%]
+........................................................................ [ 65%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+........................................................................ [ 66%]
+........................................................................ [ 66%]
+........................................................................ [ 66%]
+........................................................................ [ 67%]
+........................................................................ [ 67%]
+........................................................................ [ 67%]
+........................................................................ [ 67%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+........................................................................ [ 68%]
+........................................................................ [ 68%]
+..........................................s............................. [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 69%]
+........................................................................ [ 69%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 70%]
+........................................................................ [ 70%]
+........................................................................ [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 71%]
+........................................................................ [ 71%]
+........................................................................ [ 71%]
+........................................................................ [ 72%]
+........................................................................ [ 72%]
+........................................................................ [ 72%]
+........................................................................ [ 72%]
+........................................................................ [ 72%]
+........................................................................ [ 73%]
+........................................................................ [ 73%]
+........................................................................ [ 73%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+.....................................x.................................. [ 74%]
+........................................................................ [ 74%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 75%]
+........................................................................ [ 75%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 76%]
+........................................................................ [ 76%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 77%]
+........................................................................ [ 77%]
+........................................................................ [ 77%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 78%]
+........................................................................ [ 78%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 79%]
+........................................................................ [ 79%]
+........................................................................ [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 80%]
+........................................................................ [ 80%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 81%]
+........................................................................ [ 81%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+........................................................................ [ 82%]
+........................................................................ [ 82%]
+........................................................................ [ 82%]
+........................................................................ [ 82%]
+........................................................................ [ 83%]
+.s....ssss..ss.....ss..........................................s........ [ 83%]
+........................................................................ [ 83%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+........................................................................ [ 84%]
+........................................................................ [ 84%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 85%]
+........................................................................ [ 85%]
+........................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 86%]
+........................................................................ [ 86%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+...............................................x........................ [ 87%]
+........................................................................ [ 87%]
+........................................................................ [ 87%]
+........................................................................ [ 87%]
+........................................................................ [ 88%]
+........................................................................ [ 88%]
+........................................................................ [ 88%]
+........................................................................ [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 89%]
+........................................................................ [ 89%]
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 90%]
+........................................................................ [ 90%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+........................................................................ [ 91%]
+...................s....s............................s.................. [ 91%]
+........................................................................ [ 91%]
+....................ss.ss........s...................................... [ 92%]
+........................................................................ [ 92%]
+........................................................................ [ 92%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 93%]
+........................................................................ [ 93%]
+........................................................................ [ 93%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 94%]
+........................................................................ [ 94%]
+........................................................................ [ 94%]
+........................................................................ [ 95%]
+......s......s.......................................................... [ 95%]
+........................................................................ [ 95%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+........................................................................ [ 96%]
+........................................................................ [ 96%]
+........................................................................ [ 96%]
+........................................................................ [ 97%]
+........................................................................ [ 97%]
+........................................................................ [ 97%]
+........................................................................ [ 97%]
+........................................................................ [ 98%]
+........................................................................ [ 98%]
+........................................................................ [ 98%]
+........................................................................ [ 98%]
+........................................................................ [ 98%]
+........................................................................ [ 99%]
+........................................................................ [ 99%]
+........................................................................ [ 99%]
+........................................................................ [ 99%]
+.........................                                                [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+tests/conftest.py:130
+tests/conftest.py:130
+tests/conftest.py:130
+tests/conftest.py:130
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+tests/tdd/test_ortsvergleich_hoehe_und_cache.py: 1 warning
+tests/tdd/test_issue_1141_cross_provider_fallback.py: 1 warning
+tests/tdd/test_openmeteo_explizite_einheiten.py: 4 warnings
+tests/tdd/test_thunder_enrichment_fuses_level_shared_path.py: 1 warning
+tests/tdd/test_thunder_enrichment_shared_path.py: 1 warning
+tests/tdd/test_thunder_named_signals_enrichment.py: 4 warnings
+tests/tdd/test_wegpunkt_hoehe_im_request.py: 5 warnings
+tests/test_provider_tz_normalization.py: 2 warnings
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/.venv/lib/python3.12/site-packages/pytest_socket/__init__.py:356: UserWarning: A test tried to use socket.socket.connect() with host "138.22.189.233" (allowed: "127.0.0.1,::1,localhost (127.0.0.1,::1)").
+    raise SocketConnectBlockedError(allowed_list, host)
+
+tests/tdd/test_3047_p9_ausblick_umbruch.py: 4 warnings
+tests/tdd/test_3047_runde7_orte_kanaele.py: 36 warnings
+tests/tdd/test_3047_runde7_orte_luecken.py: 24 warnings
+tests/tdd/test_3047_runde7_orte_sms_kuerzung.py: 10 warnings
+tests/tdd/test_3098_telegram_resolver.py: 18 warnings
+tests/tdd/test_3099_sms_resolver.py: 18 warnings
+tests/tdd/test_3100_premium_sms_fallliste.py: 4 warnings
+tests/tdd/test_3156_renderer_nachzug_roh_einfach.py: 9 warnings
+tests/tdd/test_3354_compact_orte_mailpruefung.py: 1 warning
+tests/tdd/test_3594_ausblick_regen_umbruch.py: 4 warnings
+tests/tdd/test_3710_telegram_orte_versand.py: 6 warnings
+tests/tdd/test_3756_orte_telegram_ohne_wert.py: 8 warnings
+tests/tdd/test_3840_telegram_orte_lesbar.py: 4 warnings
+tests/tdd/test_abruf_kontingent_manuell.py: 1 warning
+tests/tdd/test_briefing_log_kaputte_datei.py: 3 warnings
+tests/tdd/test_briefing_log_vergleich_eintrag.py: 5 warnings
+tests/tdd/test_briefing_log_nutzer_isolation.py: 2 warnings
+tests/tdd/test_briefings_send_endpoint.py: 17 warnings
+tests/tdd/test_compare_alarm_einstellung_auslieferung_kette.py: 2 warnings
+tests/tdd/test_compare_briefing_anchor_and_memory_reset.py: 2 warnings
+tests/tdd/test_compare_briefing_aufbau.py: 15 warnings
+tests/tdd/test_compare_briefing_nachholen.py: 13 warnings
+tests/tdd/test_compare_briefing_vermerk.py: 5 warnings
+tests/tdd/test_compare_channel_layouts_3039.py: 40 warnings
+tests/tdd/test_compare_channel_layouts_3039_fixloop.py: 18 warnings
+tests/tdd/test_compare_cron_provider_totalausfall.py: 1 warning
+tests/tdd/test_compare_dispatch_failed_tally.py: 3 warnings
+tests/tdd/test_compare_dispatch_korrupte_datei_toleranz.py: 11 warnings
+tests/tdd/test_compare_einstellung_auslieferung_kette.py: 236 warnings
+tests/tdd/test_compare_faelligkeit_fenster.py: 1 warning
+tests/tdd/test_compare_missing_locations.py: 4 warnings
+tests/tdd/test_compare_preset_loader.py: 1 warning
+tests/tdd/test_compare_preset_schreibsperre.py: 241 warnings
+tests/tdd/test_compare_preset_send.py: 8 warnings
+tests/tdd/test_einstellung_gleich_mail_orte_tabelle.py: 30 warnings
+tests/tdd/test_einstellung_gleich_mail_validatoren.py: 75 warnings
+tests/tdd/test_erstes_planmaessiges_briefing_marker.py: 6 warnings
+tests/tdd/test_feat_3260_s1c_zusammenfassung_telegram.py: 5 warnings
+tests/tdd/test_feat_3260_s2a_orte_zustellbilanz.py: 5 warnings
+tests/tdd/test_feat_3260_s2b2_orte_mail_nachholen.py: 5 warnings
+tests/tdd/test_feat_3260_tabelle_form_je_stelle.py: 40 warnings
+tests/tdd/test_i18n_umlaut_pruefen_3592.py: 8 warnings
+tests/tdd/test_issue_461_compare_preset_dispatch.py: 5 warnings
+tests/tdd/test_orte_bereichsname_in_ausgaben.py: 8 warnings
+tests/tdd/test_orte_kompakt_validator_3059.py: 2 warnings
+tests/tdd/test_orte_validator_untergrenze_3588.py: 4 warnings
+tests/tdd/test_orte_vortag_validator_3342.py: 4 warnings
+tests/tdd/test_ortsvergleich_befehle_versand.py: 38 warnings
+tests/tdd/test_s1c4b_fixloop3_versandweg.py: 8 warnings
+tests/tdd/test_telegram_style_config_roundtrip.py: 1 warning
+tests/tdd/test_validatoren_ausblick_3155.py: 5 warnings
+tests/tdd/test_vergleichs_mail_antwortbefehle.py: 2 warnings
+tests/test_2795_fixrunde2.py: 2 warnings
+tests/test_2795_fixrunde3.py: 2 warnings
+tests/test_compare_vergleich_cutover.py: 1 warning
+tests/test_selection_conservation_rendered.py: 4 warnings
+tests/test_validator_server.py: 3 warnings
+tests/unit/test_compare_preview_second_call_uses_cache.py: 3 warnings
+tests/unit/test_compare_versand_parallel.py: 6 warnings
+tests/unit/test_compare_vertretungshinweis_aufrufer.py: 1 warning
+tests/unit/test_compare_vertretungshinweis_nachtrag.py: 1 warning
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/src/services/scheduler_dispatch_service.py:653: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    entry["letzter_versand"] = _datetime.utcnow().isoformat() + "Z"
+
+tests/tdd/test_abruf_kontingent_interaktiv.py: 1 warning
+tests/tdd/test_compare_outlook.py: 1 warning
+tests/tdd/test_compare_preset_send.py: 1 warning
+tests/tdd/test_fix_3245_niederschlagsart.py: 56 warnings
+tests/tdd/test_hail_flag_wmo_signal.py: 2 warnings
+tests/tdd/test_issue_1141_cross_provider_fallback.py: 1 warning
+tests/test_slf_bulletin_abdeckung.py: 1 warning
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/.venv/lib/python3.12/site-packages/pytest_socket/__init__.py:356: UserWarning: A test tried to use socket.socket.connect() with host "141.38.2.164" (allowed: "127.0.0.1,::1,localhost (127.0.0.1,::1)").
+    raise SocketConnectBlockedError(allowed_list, host)
+
+tests/tdd/test_abruf_kontingent_manuell.py::test_anreicherung_wird_im_kontext_dem_nutzer_zugerechnet
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/.venv/lib/python3.12/site-packages/pytest_socket/__init__.py:356: UserWarning: A test tried to use socket.socket.connect() with host "167.114.211.86" (allowed: "127.0.0.1,::1,localhost (127.0.0.1,::1)").
+    raise SocketConnectBlockedError(allowed_list, host)
+
+tests/tdd/test_befehle_pausierte_vergleiche.py: 1 warning
+tests/tdd/test_befehle_premium_sms_e2e.py: 2 warnings
+tests/tdd/test_befehle_telegram_e2e.py: 3 warnings
+tests/tdd/test_befehlsantwort_erfolg_heisst_wirkung.py: 5 warnings
+tests/tdd/test_compare_preset_schreibsperre.py: 241 warnings
+tests/tdd/test_eingangsauswahl_trip_und_vergleich.py: 9 warnings
+tests/tdd/test_haertung_testluecken.py: 1 warning
+tests/tdd/test_kurzform_befehle_englisch.py: 9 warnings
+tests/tdd/test_trip_schreibsperre.py: 1 warning
+tests/tdd/test_vergleich_pause_weiter.py: 6 warnings
+tests/tdd/test_vergleichs_mail_antwortbefehle.py: 2 warnings
+tests/unit/test_user_dir_guard_zwei_nutzer.py: 2 warnings
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/src/services/scheduler_dispatch_service.py:676: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    now_iso = _datetime.utcnow().isoformat() + "Z"
+
+tests/tdd/test_briefing_validator_noop_not_pass.py::test_noop_validation_log_marks_not_passed_and_skipped
+  /tmp/pytest-of-runner/pytest-0/popen-gw1/test_noop_validation_log_marks0/hooks_briefing_validator_noop_log/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_briefing_validator_noop_not_pass.py: 1 warning
+tests/tdd/test_compare_validator_mail_selection.py: 3 warnings
+tests/tdd/test_deviation_alert_mail_validator.py: 7 warnings
+tests/tdd/test_issue_465_workflow_optimierung.py: 1 warning
+tests/tdd/test_issue_816_alert_deviation.py: 1 warning
+tests/tdd/test_validator_log_shared_repo_path.py: 10 warnings
+tests/tdd/test_validatoren_lang_verdrahtung.py: 16 warnings
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/.claude/hooks/_validator_log.py:67: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S_%f")
+
+tests/tdd/test_bug305_mobile_email.py::TestMobileLayoutPlaywright::test_header_row_hidden_at_375px
+tests/tdd/test_bug305_mobile_email.py::TestMobileCompactLayoutPlaywright::test_mobile_compact_no_overflow_at_375px
+tests/tdd/test_bug305_mobile_email.py::TestMobileCompactLayoutPlaywright::test_desktop_only_hidden_at_375px
+tests/tdd/test_bug305_mobile_email.py::TestMobileLayoutPlaywright::test_table_has_no_internal_overflow_at_375px
+tests/tdd/test_bug305_mobile_email.py::TestMobileCompactLayoutPlaywright::test_mobile_compact_visible_at_375px
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/.venv/lib/python3.12/site-packages/_pytest/fixtures.py:1392: PytestRemovedIn10Warning: Class-scoped fixtures defined as instance methods are deprecated.
+  Instance attributes set in the 'html_path' fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use a @classmethod decorator below @pytest.fixture and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+tests/tdd/test_bug_338_openmeteo_call_counter.py::test_ac2_trend_path_sets_source_trend
+tests/tdd/test_bug_338_openmeteo_call_counter.py::test_ac2_preview_path_sets_source_vorschau
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/.venv/lib/python3.12/site-packages/pytest_socket/__init__.py:110: UserWarning: A test tried to use socket.getaddrinfo.
+    raise SocketBlockedError("A test tried to use socket.getaddrinfo.")
+
+tests/tdd/test_compare_validator_mail_selection.py::test_age_limit_cannot_be_stretched_into_a_silent_shutdown
+tests/tdd/test_compare_validator_mail_selection.py::test_age_limit_cannot_be_stretched_into_a_silent_shutdown
+tests/tdd/test_compare_validator_mail_selection.py::test_validation_log_records_age_guard_reason_in_plain_text
+tests/tdd/test_issue_465_workflow_optimierung.py::test_ac10_email_validator_creates_yaml_log
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_keine_mail_im_postfach_ist_exit_1[nur_fremde_mailtypen]
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_keine_mail_im_postfach_ist_exit_1[leeres_postfach]
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac8_alte_alarm_mail_im_hauptlauf_bleibt_exit_2[zu_alt]
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_einzige_alarm_mail_mit_fremdem_absender_bleibt_exit_2
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac8_alte_alarm_mail_im_hauptlauf_bleibt_exit_2[ohne_serverzeit]
+tests/tdd/test_deviation_alert_mail_validator.py::test_f019_postfach_weg_prueft_absender_ohne_naht[fremder_absender]
+tests/tdd/test_deviation_alert_mail_validator.py::test_f019_postfach_weg_prueft_absender_ohne_naht[dienst_absender]
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/.claude/hooks/deviation_alert_mail_validator.py:539: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'", f"workflow_id: {q(workflow_id)}",
+
+tests/tdd/test_file_lock_timeout.py::test_update_logs_warning_with_lock_path_when_timed_out[throttle_store]
+  /home/runner/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=3040) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+tests/tdd/test_file_lock_timeout.py::test_update_does_not_raise_when_lock_times_out[throttle_store]
+  /home/runner/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=3043) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+tests/tdd/test_file_lock_timeout.py::test_update_does_not_raise_when_lock_times_out[forecast_budget]
+  /home/runner/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=3034) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+tests/tdd/test_file_lock_timeout.py::test_acquire_exclusive_returns_false_when_locked_by_other_process
+tests/tdd/test_file_lock_timeout.py::test_update_logs_warning_with_lock_path_when_timed_out[forecast_budget]
+  /home/runner/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=3037) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+tests/tdd/test_issue_1110_compare_mail_v2.py::TestCompareMailV2Validator::test_ac9_validate_structure_akzeptiert_v2_html_fehlerfrei
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/.venv/lib/python3.12/site-packages/_pytest/fixtures.py:1392: PytestRemovedIn10Warning: Class-scoped fixtures defined as instance methods are deprecated.
+  Instance attributes set in the 'validator_module' fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use a @classmethod decorator below @pytest.fixture and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+tests/tdd/test_issue_816_alert_deviation.py::test_ac9_deviation_alert_log_separates_failed_from_skipped
+  /tmp/pytest-of-runner/pytest-0/popen-gw0/test_ac9_deviation_alert_log_s0/hooks_briefing_validator_ac9_log/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_validator_log_shared_repo_path.py::test_validator_writes_log_into_shared_main_repo_not_worktree[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
+  /tmp/pytest-of-runner/pytest-0/popen-gw1/test_validator_writes_log_into0/worktree/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_validator_log_shared_repo_path.py::test_validator_writes_log_into_shared_main_repo_not_worktree[radar_alert_mail_validator.py-*_radar_alert_validation.yaml-extra_kwargs2]
+  /tmp/pytest-of-runner/pytest-0/popen-gw3/test_validator_writes_log_into0/worktree/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
+tests/tdd/test_validator_log_shared_repo_path.py::test_validator_writes_log_into_shared_main_repo_not_worktree[deviation_alert_mail_validator.py-*_deviation_alert_validation.yaml-extra_kwargs4]
+  /tmp/pytest-of-runner/pytest-0/popen-gw1/test_validator_writes_log_into1/worktree/.claude/hooks/deviation_alert_mail_validator.py:539: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'", f"workflow_id: {q(workflow_id)}",
+
+tests/tdd/test_validator_log_shared_repo_path.py::test_validator_writes_log_into_shared_main_repo_not_worktree[official_alert_mail_validator.py-*_official_alert_validation.yaml-extra_kwargs3]
+  /tmp/pytest-of-runner/pytest-0/popen-gw3/test_validator_writes_log_into1/worktree/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
+tests/tdd/test_validator_log_shared_repo_path.py::test_validator_log_write_succeeds_without_git_repo_fail_soft[briefing_mail_validator.py-*_briefing_validation.yaml-extra_kwargs0]
+  /tmp/pytest-of-runner/pytest-0/popen-gw1/test_validator_log_write_succe0/standalone_no_git/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_validator_log_shared_repo_path.py::test_validator_writes_log_into_shared_main_repo_not_worktree[briefing_mail_validator.py-*_briefing_validation.yaml-extra_kwargs0]
+  /tmp/pytest-of-runner/pytest-0/popen-gw0/test_validator_writes_log_into0/worktree/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_validator_log_shared_repo_path.py::test_validator_log_write_succeeds_without_git_repo_fail_soft[official_alert_mail_validator.py-*_official_alert_validation.yaml-extra_kwargs3]
+  /tmp/pytest-of-runner/pytest-0/popen-gw3/test_validator_log_write_succe0/standalone_no_git/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
+tests/tdd/test_validator_log_shared_repo_path.py::test_validator_log_write_succeeds_without_git_repo_fail_soft[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
+  /tmp/pytest-of-runner/pytest-0/popen-gw0/test_validator_log_write_succe0/standalone_no_git/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_validator_log_shared_repo_path.py::test_validator_log_write_succeeds_without_git_repo_fail_soft[radar_alert_mail_validator.py-*_radar_alert_validation.yaml-extra_kwargs2]
+  /tmp/pytest-of-runner/pytest-0/popen-gw1/test_validator_log_write_succe1/standalone_no_git/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
+tests/tdd/test_validator_log_shared_repo_path.py::test_validator_log_write_succeeds_without_git_repo_fail_soft[deviation_alert_mail_validator.py-*_deviation_alert_validation.yaml-extra_kwargs4]
+  /tmp/pytest-of-runner/pytest-0/popen-gw0/test_validator_log_write_succe1/standalone_no_git/.claude/hooks/deviation_alert_mail_validator.py:539: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'", f"workflow_id: {q(workflow_id)}",
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[email_spec_validator]
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[email_spec_validator]
+  /tmp/pytest-of-runner/pytest-0/popen-gw3/test_f001_main_mit_lang_en_pru0/repo/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[radar_alert_mail_validator]
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[radar_alert_mail_validator]
+  /tmp/pytest-of-runner/pytest-0/popen-gw3/test_f001_main_mit_lang_en_pru1/repo/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[briefing_mail_validator]
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[briefing_mail_validator]
+  /tmp/pytest-of-runner/pytest-0/popen-gw1/test_f001_main_mit_lang_en_pru0/repo/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[official_alert_mail_validator]
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[official_alert_mail_validator]
+  /tmp/pytest-of-runner/pytest-0/popen-gw1/test_f001_main_mit_lang_en_pru1/repo/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_de_prueft_die_deutsche_mail[email_spec_validator]
+  /tmp/pytest-of-runner/pytest-0/popen-gw1/test_f001_main_mit_lang_de_pru0/repo/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_reicht_to_contains_an_die_auswahl[email_spec_validator]
+  /tmp/pytest-of-runner/pytest-0/popen-gw1/test_f001_main_reicht_to_conta0/repo/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_de_prueft_die_deutsche_mail[briefing_mail_validator]
+  /tmp/pytest-of-runner/pytest-0/popen-gw3/test_f001_main_mit_lang_de_pru0/repo/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_de_prueft_die_deutsche_mail[radar_alert_mail_validator]
+  /tmp/pytest-of-runner/pytest-0/popen-gw3/test_f001_main_mit_lang_de_pru1/repo/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_de_prueft_die_deutsche_mail[official_alert_mail_validator]
+  /tmp/pytest-of-runner/pytest-0/popen-gw0/test_f001_main_mit_lang_de_pru0/repo/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_reicht_to_contains_an_die_auswahl[official_alert_mail_validator]
+  /tmp/pytest-of-runner/pytest-0/popen-gw0/test_f001_main_reicht_to_conta0/repo/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_reicht_to_contains_an_die_auswahl[briefing_mail_validator]
+  /tmp/pytest-of-runner/pytest-0/popen-gw3/test_f001_main_reicht_to_conta0/repo/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_reicht_to_contains_an_die_auswahl[radar_alert_mail_validator]
+  /tmp/pytest-of-runner/pytest-0/popen-gw2/test_f001_main_reicht_to_conta0/repo/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
+tests/test_freezegun_stapel_reparatur.py::test_a_test_hinterlaesst_den_unterbrochenen_start_absichtlich
+  /home/runner/work/gregor_zwanzig/gregor_zwanzig/tests/conftest.py:1659: RuntimeWarning: freezegun-Stapel nach tests/test_freezegun_stapel_reparatur.py::test_a_test_hinterlaesst_den_unterbrochenen_start_absichtlich bei Tiefe 1 statt 0 (unterbrochener freeze_time-Start, z. B. durch pytest-timeout) -- auf 0 repariert, damit die Folgetests eine gestellte Uhr behalten.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+30131 passed, 81 skipped, 5 xfailed, 1 xpassed, 1516 warnings in 934.62s (0:15:34)
+Post job cleanup.
+(node:67860) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/45bcefd8-f7c4-4d4f-93ab-0aa927b64fe7' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/gregor_zwanzig/gregor_zwanzig
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
