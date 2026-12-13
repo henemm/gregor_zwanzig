@@ -102,11 +102,20 @@ Zt T   TF W  G  R   TH   CT
 <<<BUBBLE>>>
 
 3-Tages-Ausblick
-<pre>Sa 31.10.  Temp: -5/2  Feels: -/-  Wind: 50 km/h
-Gust: 75 km/h  Rain: 17.5 mm  Thdr: ⚡mittel · 11 Uhr
-Cloud: 47%  Visib: 7000 m  Sun: 12.0 h  SnowH: 45 cm
-NewSn: –
-    ↳ Gewitter möglich · Regen 18 mm · Böen bis 50 km/h</pre>
+<pre>               Sa
+Temperatur   -5/2
+Gefühlt       -/-
+Wind km/h      50
+Böen km/h      75
+Regen mm     17.5
+Gewitter   mittel
+Wolken %       47
+Sicht km      7.0
+Sonne h      12.0
+Schneehöhe  45 cm</pre>
+ohne Wert: Neuschnee
+Sa ↳ ⚡mittel · 11 Uhr
+Sa ↳ Gewitter möglich · Regen 18 mm · Böen bis 50 km/h
 
 <<<BUBBLE>>>
 

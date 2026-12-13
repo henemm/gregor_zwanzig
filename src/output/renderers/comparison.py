@@ -34,7 +34,9 @@ from output.renderers.telegram_blocks import (
     aufklappbar, esc, pre_tabelle, symbol as _katalog_symbol, warn_zeile, wert_zeile,
 )
 # #3712: Ausblick-Zeilenbau liegt beim Trip-Renderer, Orte nutzen denselben Code.
-from output.renderers.narrow import _ausblick_tageszeilen
+from output.renderers.narrow import (  # _ausblick_tageszeilen: Re-Export (#3712-Tests)
+    _TG_TABLE_WIDTH, _ausblick_tageszeilen, _tabelle_gekappt, ausblick_telegram,  # noqa: F401
+)
 from output.renderers.compare_metric_catalog import (
     COMPARE_METRIC_CATALOG, kuerzel_metric_id_for,
 )
@@ -59,7 +61,7 @@ from output.renderers.email.undelivered_hint import (
     has_undelivered, render_undelivered_plain,
 )
 from utils.timezone import (
-    first_resolvable_tz, local_dt, local_fmt, local_stamp, location_tz, tz_abbrev,
+    first_resolvable_tz, local_dt, local_fmt, local_hour, local_stamp, location_tz, tz_abbrev,
 )
 from output.renderers.email.outlook import render_outlook_plain
 from output.metric_format import NO_VALUE, format_value, stunden_marke_erlaubt
@@ -781,6 +783,9 @@ def render_compare_telegram(
     vortag: dict | None = None,
     report_type: Optional[str] = None,
     zaehle_fehlende: bool | None = None,
+    hourly_metrics: list[str] | None = None,
+    hourly_enabled: bool = True,
+    hourly_metric_formats: dict[str, bool] | None = None,
 ) -> list[str]:
     """Orte-Briefing als Telegram-Nachrichtenliste (ADR-0134, Issue #3710):
     ``[Kopf, Ort_1, ..., Ort_n]`` in Abo-Reihenfolge, je Nachricht
@@ -803,6 +808,9 @@ def render_compare_telegram(
     ``zaehle_fehlende`` (Issue #3756, #3047 B-L4): Hinweis "ohne Wert" je Ort
     nur bei gespeicherter Auswahl; ``None`` = abgeleitet aus
     ``enabled_metrics is not None``.
+    ``hourly_*`` (Issue #3840): sichtbarer Stundenverlauf je Ort wie in der
+    Mail (Spalten, Zellkette); ``hourly_metrics=None`` oder ohne ``preset``
+    = kein Stundenverlauf.
 
     Reine Funktion, kein Score/Rang. Die ersten Plaetze (Tabellen-Budget
     ``CHANNEL_LIMITS["telegram"]``, 7 Werte) stehen sichtbar je eine Zeile,
@@ -834,6 +842,7 @@ def render_compare_telegram(
             zaehle_fehlende=zaehle_fehlende, fallback=show_fallback_notice,
             vortag=(vortag or {}).get(loc_result.location.id),
             report_type=report_type or "evening",
+            stunden=(hourly_metrics, hourly_enabled, hourly_metric_formats),
         )
         for loc_result in locations
     ]
@@ -862,12 +871,13 @@ def _telegram_kopf(zieltag, locations, preset_name: Optional[str], report_type: 
 def _telegram_ort_nachricht(
     loc_result, dedup_ids: list[str], lang: Lang, metric_formats: dict[str, bool] | None,
     unresolved_count: int, outlook: tuple, *, zaehle_fehlende: bool, fallback: bool,
-    vortag=None, report_type: str = "evening",
+    vortag=None, report_type: str = "evening", stunden: tuple = (None, False, None),
 ) -> str:
     """Steckbrief eines Ortes: ``<b>📍 Name</b>``, amtliche Warnungen, die
     ersten Werte je eine Zeile, ggf. die Zeile "Ggue. Vortag: ..." (#3342),
     Rest (weitere Werte, "ohne Wert: ...", Ausblick, Quellen-/Ersatzquellen-
-    Hinweise) in EINEM aufklappbaren Block.
+    Hinweise) in EINEM aufklappbaren Block. Der Stundenverlauf (#3840) steht
+    sichtbar zwischen Wertzeilen und Vortag-Zeile.
 
     ``zaehle_fehlende=False`` (#3047 B-L4, "nie eingestellt"): Zeilen ohne
     Wert entfallen ohne Hinweis, wie in der Mail (``rowless_count(None) == 0``)."""
@@ -877,17 +887,81 @@ def _telegram_ort_nachricht(
     warn, quellen = _telegram_warn_zeilen(loc_result, lang)
     sichtbar, weitere, fehlend = _telegram_wertzeilen(
         loc_result, dedup_ids, lang, metric_formats, ampel=outlook[3])
+    verlauf, stunden_fehlend, kappung = _telegram_stundenverlauf(loc_result, stunden, lang,
+                                                                 ampel=outlook[3])
+    fehlend += [n for n in stunden_fehlend if n not in fehlend]
     rest = ([esc(t("vergleich.telegram.weitere_werte", lang))] + weitere) if weitere else []
     if zaehle_fehlende and fehlend:
         rest.append(esc(t("vergleich.telegram.ohne_wert", lang, liste=", ".join(fehlend))))
+    if kappung:
+        rest.append(esc(kappung))
     if unresolved_count > 0:
         rest.append(esc(_telegram_no_data_notice(unresolved_count, lang)))
     rest += _telegram_ausblick(loc_result, outlook, lang) + quellen
     if fallback:
         rest += [esc(z) for z in build_fallback_lines(loc_result.forecast_meta, lang=lang)]
     block = aufklappbar(rest)
-    return "\n".join([kopf, *warn, *sichtbar, *_telegram_vortag_zeile(vortag, report_type, lang)]
+    return "\n".join([kopf, *warn, *sichtbar, *verlauf,
+                      *_telegram_vortag_zeile(vortag, report_type, lang)]
                      + ([block] if block else []))
+
+
+def _telegram_stundenverlauf(loc_result, stunden: tuple, lang: Lang, *,
+                             ampel: dict | None) -> tuple[list[str], list[str], str]:
+    """Issue #3840: (sichtbare Zeilen, Namen ohne Wert, Kappungshinweis).
+
+    Ueberschrift + ``<pre>``-Tabelle: Spalten und Zellen wie die Orte-Mail
+    (``_visible_hour_metrics``, ``hour_cell_texts(html=False)``), Kopf mit
+    Katalog-Kuerzeln, Zahlen rechtsbuendig, Zeit = Ortszeit-Stunde. Spalten
+    ohne Wert in allen Stunden entfallen; passt die Tabelle nicht in
+    ``_TG_TABLE_WIDTH``, entfallen hintere Spalten mit Hinweis. Gewitter zeigt
+    nur die Stufe; Uhrzeit-/Herkunfts-/Hagel-Zusatz steht je Stunde sichtbar
+    direkt unter der Tabelle als ``HH ↳ ⚡<volle Zelle>`` (eine Zeile)."""
+    from output.renderers.channel_layout import telegram_metric_notice
+    from output.renderers.email.compare_html import build_hour_metrics
+
+    metrics, enabled, formats = stunden
+    if metrics is None or ampel is None or not hourly_block_visible([loc_result], enabled):
+        return [], [], ""
+    alle = _visible_hour_metrics(list(metrics), build_hour_metrics(ampel=ampel))
+    punkte = loc_result.hourly_data
+    werte = [m for m in alle if any(getattr(dp, m["key"], None) is not None for dp in punkte)]
+    fehlend = [get_metric(m["metric_id"]).label(lang) for m in alle if m not in werte]
+    if not werte:
+        return [], fehlend, ""
+    matrix, vermerke = _stunden_matrix(loc_result, werte, metrics, formats, lang, ampel=ampel)
+    zeilen, gekappt = _tabelle_gekappt(matrix, _TG_TABLE_WIDTH)
+    titel = (f"<b>{esc(t('vergleich.telegram.stundenverlauf', lang))}</b> "
+             f"({esc(t('vergleich.telegram.ortszeit', lang))})")
+    return ([titel, pre_tabelle(zeilen, lang=lang), *[esc(v) for v in vermerke]], fehlend,
+            telegram_metric_notice(gekappt, context="stundenverlauf", lang=lang))
+
+
+def _stunden_matrix(loc_result, werte: list[dict], metrics, formats, lang: Lang, *,
+                    ampel: dict) -> tuple[list[list[str]], list[str]]:
+    """(Kopf + je Stunde eine Zellenzeile, Gewitter-Vermerke ``HH ↳ ⚡...``):
+    Zellen aus der Zellkette der Orte-Mail, die Gewitterzelle auf die Stufe
+    gekuerzt (``gewitter_stufenwort``); was dabei wegfaellt, traegt der Vermerk."""
+    from output.metric_format import gewitter_stufenwort
+
+    merge, tz = _should_merge_wind_dir(list(metrics)), location_tz(loc_result.location)
+    matrix = [[t("telegram.tabelle.zeit", lang)]
+              + [get_metric(m["metric_id"]).compact_label for m in werte]]
+    vermerke: list[str] = []
+    for dp in loc_result.hourly_data:
+        stunde_ = f"{local_hour(dp.ts, tz):02d}"
+        zellen = [stunde_]
+        for m, (_label, text) in zip(werte, hour_cell_texts(
+                dp, werte, merge, lang=lang, hourly_metric_formats=formats, ampel=ampel,
+                html=False)):
+            if m["fmt"] is _fmt_thunder:
+                kurz = gewitter_stufenwort(text)
+                if kurz != text.lstrip("⚡"):
+                    vermerke.append(f"{stunde_} ↳ ⚡{text.lstrip('⚡')}")
+                text = kurz
+            zellen.append(text)
+        matrix.append(zellen)
+    return matrix, vermerke
 
 
 def _telegram_vortag_zeile(vortag, report_type: str, lang: Lang) -> list[str]:
@@ -978,7 +1052,9 @@ def _telegram_warn_zeilen(loc_result, lang: Lang) -> tuple[list[str], list[str]]
         zeit = (_format_validity(n.alert, tz=tz, lang=lang)
                 if n.alert.valid_from and n.alert.valid_to else "")
         zeilen.append(warn_zeile(_level_emoji(n.alert.level), _display_label(n.alert, lang=lang), zeit))
-    quellen = [" · ".join(dict.fromkeys(official_alert_source_label(a.source, lang=lang) for a in filtered))]
+    # Issue #3840: Quellenzeile beschriftet ("Warnquelle: ...").
+    quellen = [t("vergleich.telegram.warnquelle", lang, quelle=" · ".join(dict.fromkeys(
+        official_alert_source_label(a.source, lang=lang) for a in filtered)))]
     quellen += [n.alert.url for n in ordered if _is_eaws(n.alert) and n.alert.url]
     quellen += official_alert_authority_notes([n.alert for n in ordered], lang=lang)
     return zeilen, [esc(q) for q in quellen]
@@ -1000,7 +1076,7 @@ def _telegram_ausblick(loc_result, outlook: tuple, lang: Lang) -> list[str]:
     kopf = esc(t("telegram.kopf.ausblick", lang))
     if not rows:
         return [kopf, esc(render_outlook_state_plain(OutlookState.UNAVAILABLE, lang=lang))]
-    return [kopf, pre_tabelle(_ausblick_tageszeilen(rows, metrics, lang, ampel=ampel), lang=lang)]
+    return [kopf, ausblick_telegram(rows, metrics, lang, ampel=ampel)]
 
 
 

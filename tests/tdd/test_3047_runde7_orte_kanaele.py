@@ -303,7 +303,10 @@ def test_k6_leere_kanal_liste_bleibt_leer(mit):
         tg = text(snap, "telegram")
         for block in ortsbloecke(tg).values():
             assert not wertezeilen(block), f"Telegram: leer bleibt leer:\n{tg}"
-            assert not any(re.match(r"(Böen|Temp|Wind|Regen|Wolken|Sonne) ", z) for z in block), tg
+            # #3840: die Zeilen des gedrehten Ausblicks ("Wind km/h ...") sind keine
+            # Wertzeilen der Telegram-Liste -- geprueft wird der Teil davor.
+            vor = block[:block.index("3-Tages-Ausblick")] if "3-Tages-Ausblick" in block else block
+            assert not any(re.match(r"(Böen|Temp|Wind|Regen|Wolken|Sonne) ", z) for z in vor), tg
 
 
 def test_k6_gegenprobe_ohne_liste_volle_grundauswahl(mit):
@@ -366,17 +369,31 @@ def _ausblick_zeilen(block: list[str], lang: str) -> list[str]:
     return block[block.index(kopf) + 1:]
 
 
-def _pruefe_ausblick(tg: str, lang: str) -> None:
-    namen = ("Gust", "Temp", "Wind")  # von Hand: Spaltenkoepfe des Registers (wie Trip)
-    for name, block in ortsbloecke(tg).items():
-        tage = [z for z in _ausblick_zeilen(block, lang) if ":" in z]
-        assert len(tage) == 3, f"{name}: drei Ausblick-Tage erwartet:\n{tg}"
-        for tag in tage:
-            felder = re.findall(r"(\S+(?: \S+)?): (\S+(?: \S+)?)(?:  |$)", tag.split("  ", 1)[1])
-            assert [f[0] for f in felder] == list(namen), f"{name}: Folge {felder}"
-            werte = dict(zip(AUSBLICK, (f[1] for f in felder)))
-            assert not re.search(r"\d", werte["gust"]), f"Boeen Einfach: {tag}"
-            assert re.search(r"\d", werte["wind"]), f"Wind Roh: {tag}"
+def _pruefe_ausblick(nachrichten: list[str] | str, lang: str) -> None:
+    """#3840 (gedrehter Ausblick): je Ort drei Tage; Boeen (Einfach, Wortwerte)
+    stehen als Zeile ``Name: Tag Wert · ...`` unter der Tabelle, Temperatur und
+    Wind (Roh, Zahlen) in der Tabelle in gespeicherter Folge."""
+    from app.metric_catalog import get_metric
+    from i18n import t
+    from tests.helpers.ausblick_gedreht import ausblick_lesen
+
+    if isinstance(nachrichten, str):  # Vorschau: Nachrichten durch Leerzeile getrennt
+        nachrichten = nachrichten.split("\n\n")
+    orte = [n for n in nachrichten if n.startswith("<b>📍 ")]
+    assert orte, f"Vorbedingung: Ort-Nachrichten fehlen: {nachrichten}"
+    for n in orte:
+        a = ausblick_lesen(n, t("telegram.kopf.ausblick", lang))
+        assert len(a.tage) == 3, f"drei Ausblick-Tage erwartet:\n{n}"
+        temp = get_metric("temperature").label(lang)
+        wind = t("telegram.ausblick_zeile.wind", lang) + " km/h"
+        boeen = a.klartext.get(t("telegram.ausblick_zeile.gust", lang))
+        assert boeen and len(boeen) == 3 and not any(re.search(r"\d", w) for w in boeen), (
+            f"Boeen Einfach (Wortwerte unter der Tabelle): {a.darunter}\n{n}")
+        for name in (temp, wind):
+            werte = a.werte(name)
+            assert werte and all(re.search(r"\d", w) for w in werte), f"{name} Roh: {a.tabelle}"
+        namen = [z for z in a.tabelle[1:] if z.startswith((temp + " ", wind + " "))]
+        assert namen[0].startswith(temp) and namen[1].startswith(wind), f"Folge: {a.tabelle}"
 
 
 @pytest.mark.parametrize("lang", ["de", "en"])
@@ -408,10 +425,10 @@ def test_k7_ausblick_im_orte_telegram_renderer(mit, lang):
                 outlook_enabled=opts.outlook_enabled, outlook_metrics=opts.outlook_metrics,
                 outlook_metric_formats=opts.outlook_metric_formats, preset=gespeichert,
             )
-            tg = orte_telegram_text(tg)  # ADR-0134: Nachrichtenliste als Klartext
             if soll:
                 _pruefe_ausblick(tg, lang)
-            else:
+            tg = orte_telegram_text(tg)  # ADR-0134: Nachrichtenliste als Klartext
+            if not soll:
                 assert not any("3-Tages-Ausblick" in z or "3-day outlook" in z for z in tg.splitlines()), tg
 
 
@@ -430,7 +447,9 @@ def test_k7_ausblick_im_orte_telegram_kette(mit, lang):
         for uid, snap in zwei_nutzer(mit, p, lang=lang):
             tg = text(snap, "telegram")
             if soll:
-                _pruefe_ausblick(tg, lang)
+                _pruefe_ausblick([n for s in snap.sendungen("telegram")
+                                  if s["parse_mode"] == "HTML" for n in s["body"].split("\n\n")],
+                                 lang)
             else:
                 assert not any(z.strip() in ("3-Tages-Ausblick", "3-day outlook") for z in tg.splitlines()), tg
 

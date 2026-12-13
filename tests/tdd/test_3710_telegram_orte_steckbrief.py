@@ -268,10 +268,13 @@ def _wertzeilen(msg: str, lang: str = "de") -> list[str]:
     weitere = t("vergleich.telegram.weitere_werte", lang)
     ausblick = t("telegram.kopf.ausblick", lang)
     zeilen = []
-    for z in klartext(msg).split("\n")[1:]:
+    from tests.helpers.orte_telegram_text import ohne_stundenverlauf
+
+    # #3840: der sichtbare Stundenverlauf (Ueberschrift + Tabelle) ist keine Wertzeile.
+    for z in ohne_stundenverlauf(klartext(msg).split("\n")[1:]):
         if z == ausblick:
             break
-        if z == weitere:
+        if z == weitere or z.startswith("…"):  # #3840: Kappungshinweis Stundenverlauf
             continue
         for punkt in ALLE_PUNKTE:
             if z.startswith(punkt + " "):
@@ -344,10 +347,13 @@ def _symbol_wertzeilen(msg: str, lang: str = "de") -> list[str]:
     ausblick = t("telegram.kopf.ausblick", lang)
     ohne_wert = t("vergleich.telegram.ohne_wert", lang, liste="").strip()
     zeilen = []
-    for z in klartext(msg).split("\n")[1:]:
+    from tests.helpers.orte_telegram_text import ohne_stundenverlauf
+
+    # #3840: der sichtbare Stundenverlauf (Ueberschrift + Tabelle) ist keine Wertzeile.
+    for z in ohne_stundenverlauf(klartext(msg).split("\n")[1:]):
         if z == ausblick:
             break
-        if z == weitere or z.startswith(ohne_wert):
+        if z == weitere or z.startswith(ohne_wert) or z.startswith("…"):  # #3840: Kappung
             continue
         for punkt in ALLE_PUNKTE:
             if z.startswith(punkt + " "):

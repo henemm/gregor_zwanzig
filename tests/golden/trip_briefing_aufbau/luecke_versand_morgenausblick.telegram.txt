@@ -98,12 +98,16 @@ Zt T   TF G  R   CT VS  SU
 <<<BUBBLE>>>
 
 3-Tages-Ausblick
-<pre>Fr 30.10.  Temp: -5/2  Feels: -/-  Gust: 30 km/h
-Rain: 2.4 mm  Cloud: 47%  Visib: 7000 m  Sun: 12.0 h
-SnowH: 45 cm  NewSn: –
-Sa 31.10.  Temp: -5/2  Feels: -/-  Gust: 30 km/h
-Rain: 2.4 mm  Cloud: 47%  Visib: 7000 m  Sun: 12.0 h
-SnowH: 45 cm  NewSn: –</pre>
+<pre>              Fr    Sa
+Temperatur  -5/2  -5/2
+Gefühlt      -/-   -/-
+Böen km/h     30    30
+Regen mm     2.4   2.4
+Wolken %      47    47
+Sicht km     7.0   7.0
+Sonne h     12.0  12.0
+Schneehöhe 45 cm 45 cm</pre>
+ohne Wert: Neuschnee
 
 <<<BUBBLE>>>
 

@@ -113,6 +113,11 @@ class MetricDefinition:
     # ("Symbol Label Wert"). Sprachneutral, kein Protokoll-Token; gesetzt
     # ueber _SYMBOLE unten (eine Quelle, kein Literal im Renderer).
     symbol: str = ""
+    # Issue #3840: Zeile des gedrehten Telegram-Ausblicks. ``None`` = keine eigene
+    # Zeilenbezeichnung (Katalog-Label), sonst Einheit hinter dem Zeilennamen
+    # (``""`` = Name ohne Einheit); Name im i18n-Katalog ``telegram.ausblick_zeile.<id>``.
+    # Gesetzt ueber _AUSBLICK_EINHEIT unten (PO-Wortlaut Issue #3840).
+    ausblick_einheit: Optional[str] = None
 
     @property
     def has_friendly_format(self) -> bool:
@@ -1045,6 +1050,17 @@ _SYMBOLE: dict[str, str] = {
 }
 
 _METRICS = [replace(m, symbol=_SYMBOLE.get(m.id, "")) for m in _METRICS]
+
+#: Issue #3840 (PO-Entscheidung Entwurf A, Kommentar 7659562071): Einheit hinter
+#: dem Zeilennamen des gedrehten Telegram-Ausblicks; "" = Zeile ohne Einheit.
+_AUSBLICK_EINHEIT: dict[str, str] = {
+    "wind_chill": "°", "wind": "km/h", "wind_direction": "", "gust": "km/h",
+    "rain_probability": "%", "precipitation": "mm", "sunshine": "h", "thunder": "",
+    "cloud_total": "%", "uv_index": "", "cloud_low": "%", "cloud_mid": "%",
+    "cloud_high": "%", "humidity": "%", "precip_type": "", "dewpoint": "°",
+    "visibility": "km",
+}
+_METRICS = [replace(m, ausblick_einheit=_AUSBLICK_EINHEIT.get(m.id)) for m in _METRICS]
 
 # Lookup by id
 _METRICS_BY_ID: dict[str, MetricDefinition] = {m.id: m for m in _METRICS}

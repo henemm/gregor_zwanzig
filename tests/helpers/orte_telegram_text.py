@@ -72,6 +72,27 @@ def wertzeilen(nachricht_klartext: str) -> list[str]:
 WEITERE = ("Weitere Werte", "More values")
 #: Kopf des 3-Tages-Ausblicks (``telegram.kopf.ausblick``).
 AUSBLICK = ("3-Tages-Ausblick", "3-day outlook")
+#: Kopf des sichtbaren Stundenverlaufs (#3840, ``vergleich.telegram.stundenverlauf``
+#: + ``ortszeit``); darunter die ``<pre>``-Tabelle (Kopf ``Zt``/``Hr``, je Stunde eine Zeile).
+STUNDENVERLAUF = ("Stundenverlauf (Ortszeit)", "Hourly view (local time)")
+_STUNDENZEILE = re.compile(r"^(?:Zt|Hr)\b|^\d{2}(?: |$)")
+
+
+def ohne_stundenverlauf(block: list[str]) -> list[str]:
+    """Zeilen eines Ortsblocks ohne den Stundenverlauf (#3840): Ueberschrift und
+    die direkt folgenden Tabellenzeilen entfallen, alles andere bleibt."""
+    aus, in_tabelle = [], False
+    for zeile in block:
+        if zeile.strip() in STUNDENVERLAUF:
+            in_tabelle = True
+            continue
+        if in_tabelle and _STUNDENZEILE.match(zeile.strip()):
+            continue
+        in_tabelle = False
+        aus.append(zeile)
+    return aus
+
+
 #: Zeilen eines Ortes, die keine Wertzelle sind (Hinweise).
 _HINWEIS = ("ohne Wert:", "no value:", "…", "keine Werte", "no values")
 
@@ -92,7 +113,9 @@ def ortsbloecke(text: str) -> dict[str, list[str]]:
 def werte_gruppen(block: list[str]) -> list[list[str]]:
     """Wertzellen eines Ortsblocks (ohne amtliche Warnung): ``[sichtbare
     Zellen]`` und -- falls vorhanden -- ``[aufklappbare "Weitere Werte"]``.
-    Je Zeile genau eine Zelle; Hinweise und Ausblick gehoeren nicht dazu."""
+    Je Zeile genau eine Zelle; Hinweise, Stundenverlauf (#3840) und Ausblick
+    gehoeren nicht dazu."""
+    block = ohne_stundenverlauf(block)
     for kopf in AUSBLICK:
         if kopf in block:
             block = block[:block.index(kopf)]
@@ -105,5 +128,6 @@ def werte_gruppen(block: list[str]) -> list[list[str]]:
     return [g for g in gruppen if g]
 
 
-__all__ = ["AMPELPUNKTE", "AUSBLICK", "WEITERE", "klartext", "ohne_ampelpunkt",
+__all__ = ["AMPELPUNKTE", "AUSBLICK", "STUNDENVERLAUF", "WEITERE", "klartext",
+           "ohne_ampelpunkt", "ohne_stundenverlauf",
            "ort_nachricht", "orte_telegram_text", "ortsbloecke", "werte_gruppen", "wertzeilen"]

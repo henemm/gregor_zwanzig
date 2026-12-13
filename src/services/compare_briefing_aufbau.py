@@ -275,6 +275,10 @@ def compare_kanaltexte_rendern(kontext: dict, *, lang: Lang = "de") -> tuple[str
         report_type=opts.report_type or "morning",
         # Issue #3756 (#3047 B-L4): "ohne Wert" nur bei gespeicherter Auswahl.
         zaehle_fehlende=opts.auswahl_eingestellt,
+        # Issue #3840: sichtbarer Stundenverlauf je Ort wie in der Mail.
+        hourly_metrics=opts.hourly_metrics,
+        hourly_enabled=opts.hourly_enabled,
+        hourly_metric_formats=opts.hourly_metric_formats,
     )
     return sms, telegram
 

@@ -958,3 +958,44 @@ def hail_priority(values: Iterable[Optional[bool]]) -> Optional[bool]:
 # vom Zeitplaner aufgerufen) braucht denselben Wortlaut. Re-Export haelt alle
 # bestehenden `from output.metric_format import format_hail_note` gueltig.
 from app.thunder_scale import format_hail_note  # noqa: E402,F401
+
+
+def gewitter_stufenwort(zelle: str) -> str:
+    """Issue #3840: Stufenwort einer Gewitterzelle fuer schmale Tabellen --
+    ``⚡mittel · CAPE · Hagel: ja`` -> ``mittel``; ``leicht@11(hoch@15)`` -> die
+    Spitze ``hoch``; Uhrzeit, Herkunft und Hagel stehen als Vermerk daneben."""
+    import re as _re
+
+    kern = zelle.split(" · ")[0].lstrip("⚡")
+    spitze = _re.search(r"\(([^@)]+)", kern)
+    return (spitze.group(1) if spitze else kern.split("@")[0]).strip() or NO_VALUE
+
+
+def ausblick_wert(metric_id: str, zelle: str, spalten_einheit: str) -> str:
+    """Issue #3840: Zelle des gedrehten Telegram-Ausblicks ohne Einheit -- die
+    Einheit steht im Zeilennamen (``MetricDefinition.ausblick_einheit``). Weicht
+    die Spalteneinheit von der Anzeigeeinheit des Katalogs ab (Sicht m -> km),
+    rechnet ``format_value`` um. Groessen ohne Einheit im Namen bleiben roh."""
+    from app.metric_catalog import get_metric
+
+    try:
+        m = get_metric(metric_id)
+    except KeyError:
+        return zelle
+    ziel = m.ausblick_einheit
+    if not ziel or not spalten_einheit:
+        return zelle
+    # Einheit als ganzes Token: "9000 m" bzw. "69%" -- nie "12.5 km" -> "12.5 k".
+    wert = zelle[:-len(spalten_einheit)]
+    if not zelle.endswith(spalten_einheit) or not (
+            wert.endswith(" ") or wert[-1:].isdigit()):
+        return zelle
+    wert = wert.rstrip()
+    anzeige = m.display_unit or m.unit
+    if spalten_einheit != anzeige:
+        try:
+            wert = format_value(metric_id, float(wert), style="plain")
+        except ValueError:
+            return wert
+        wert = wert.removesuffix(anzeige).rstrip()
+    return wert

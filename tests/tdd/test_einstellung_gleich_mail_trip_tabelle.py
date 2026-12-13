@@ -140,8 +140,19 @@ def telegram_ausblick(mit) -> Optional[str]:
     die Tabelle steht in ``<pre>``, gelesen wird ihr Text ohne Huelle."""
     for b in telegram_bubbles(mit):
         if b.splitlines() and b.splitlines()[0] in ("3-Tages-Ausblick", "3-day outlook"):
-            assert b.count("<pre>") == 1 and b.endswith("</pre>"), b
-            return b.replace("<pre>", "").replace("</pre>", "")
+            assert b.count("<pre>") == 1, b
+            # #3840: gedrehter Ausblick -> in die Lesart ``Label: Wert`` je Tag
+            # uebersetzt (Werte unveraendert, Kopf = col_label des Registers).
+            from tests.helpers.ausblick_gedreht import alte_paare
+
+            text = b.replace("<pre>", "").replace("</pre>", "")
+            zeilen = text.splitlines()
+            lang = "de" if zeilen[0] == "3-Tages-Ausblick" else "en"
+            tage, paare = zeilen[1].split(), alte_paare(zeilen[1:], lang)
+            je = len(paare) // max(1, len(tage))
+            return "\n".join([zeilen[0]] + [
+                f"{tag}  " + "  ".join(f"{k}: {w}" for k, w in paare[i * je:(i + 1) * je])
+                for i, tag in enumerate(tage)])
     return None
 
 
@@ -513,8 +524,10 @@ def test_ac9_vorbelegung_nur_morgen_briefing_eingeschaltet(monkeypatch):
     assert len(zellen) == len(AUSBLICK_TAGE) and all(
         re.fullmatch(r"45( km/h)?", z) for z in zellen), zellen
     tg = telegram_ausblick(mit)
-    assert tg is not None and tg.count(f"{ausblick_label('gust')}: 45 km/h") == len(
-        AUSBLICK_TAGE), tg
+    # #3840: gedrehter Ausblick -- die Einheit steht im Zeilennamen ("Böen km/h"),
+    # der Wert 45 je Tag (Lesart ``Label: Wert`` ueber ``telegram_ausblick``).
+    assert tg is not None and len(re.findall(
+        rf"{ausblick_label('gust')}: 45(?![\d.])", tg)) == len(AUSBLICK_TAGE), tg
 
 
 # ---------------------------------------------------------------------------
