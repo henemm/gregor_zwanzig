@@ -40,6 +40,12 @@ _cache: dict = {}
 
 _NS = "{urn:oasis:names:tc:emergency:cap:1.2}"
 _COAST_PREFIX = "501"  # Kuesten-/Seezellen ohne Geometrie (feat_1681)
+# Binnensee-Zellen (``2...``: Bodensee, Duemmer, Steinhuder Meer, Zwischenahner
+# Meer ...) haben im Kreis-Layer kein Gegenstueck: die Seeflaeche liegt in einem
+# Kreis, dessen Zelle dieselbe Warnung mitfuehrt; reine Seewarnungen (II 57/58)
+# sind ohnehin ignoriert. Kein Drift (Fehlalarm 13.12.2026, #3848).
+_LAKE_PREFIX = "2"
+_NO_DRIFT_PREFIXES = (_COAST_PREFIX, _LAKE_PREFIX)
 
 # Stufe = DWD-Severity + 1, Extreme auf 4 gedeckelt. Beleg: im zeitgleichen
 # MeteoAlarm-Feed gilt ausnahmslos Minor -> 2, Moderate -> 3, Severe -> 4
@@ -144,11 +150,11 @@ def _parse_warning(xml: bytes) -> Optional[dict]:
 
 def _log_unknown_cells(warnings: list[dict]) -> None:
     """Drift-Waechter: Zellen ausserhalb der eingecheckten Kreisgeometrie
-    (ausser Kuestenzellen ``501...``), einmal je Abruf."""
+    (ausser Kuesten- ``501...`` und Binnensee-Zellen ``2...``), einmal je Abruf."""
     seen: set[str] = set()
     for warning in warnings:
         for cell in warning["cells"]:
-            if (cell not in dwd_zones.KNOWN_WARNCELLIDS and not cell.startswith(_COAST_PREFIX)
+            if (cell not in dwd_zones.KNOWN_WARNCELLIDS and not cell.startswith(_NO_DRIFT_PREFIXES)
                     and cell not in seen):
                 seen.add(cell)
                 warn_egress.log_zone_drift(_SERVICE, cell, True, "unknown_warncell")

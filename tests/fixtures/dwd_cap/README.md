@@ -48,7 +48,7 @@ gefunden als zellnächster Gitterpunkt zum Schwerpunkt des größten Rings):
 | `109272000` | Kreis Freyung-Grafenau | 48.832, 13.4713 | Schnee + schwere Sturmböen |
 | `115091000` | Kreis Wittenberg | 51.8062, 12.698 | Schnee + Wind |
 | `105111000` | Stadt Düsseldorf | 51.2343, 6.8309 | **keine** DWD-Warnung (deutscher Punkt ohne Warnung) |
-| `903455001` | Kreis Friesland - Binnenland | 53.4207, 8.0344 | Küsten-Kreis; Eintrag trägt zusätzlich die im Kreis-Layer unbekannte Zelle `203464000` |
+| `903455001` | Kreis Friesland - Binnenland | 53.4207, 8.0344 | Küsten-Kreis; Eintrag trägt zusätzlich die Binnensee-Zellen `203464000` (Zwischenahner Meer) und `203258000` (Dümmer See), die im Kreis-Layer fehlen und bewusst kein Drift sind (#3848) |
 | `501000006` | (Seezelle, ohne Geometrie) | – | Küstenereignis II 11 |
 
 - **DWD-ZIP:** alle 22 Einträge des Vollabrufs, deren `de-DE`-Block eine der

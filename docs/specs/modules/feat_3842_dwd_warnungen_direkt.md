@@ -3,7 +3,7 @@ entity_id: feat_3842_dwd_warnungen_direkt
 type: feature
 created: 2026-12-13
 updated: 2026-12-13
-status: draft
+status: implemented
 workflow: dwd-warnungen-direkt
 supersedes: []
 version: "1.0"
@@ -78,7 +78,7 @@ Hinweis zum Schnitt: Die Doku- und Testdateien zaehlen nicht zur App-Code-Grenze
 3. **Abbildung als Regel-Tabelle, kein Modell.** Aus den DWD-Feldern werden die beiden Parameter erzeugt, die der geteilte Mapper erwartet:
    - **Stufe** aus `severity`: Minor -> 2, Moderate -> 3, Severe -> 4, Extreme -> 4 (Stufe = DWD-Severity + 1, Extreme gedeckelt auf 4).
    - **Typ** aus `eventCode II` (DWD-Warn-ID) ueber eine feste Tabelle `II -> awareness_type`. **Pflicht des Implementierers:** Die Tabelle wird aus einem echten, zeitnah aufgezeichneten Live-Snapshot abgeleitet (alle vorkommenden `II` mit `event` und dem `awareness_type`, den MeteoAlarm im gleichzeitigen Feed dafuer setzt), nicht aus dem Kopf. Bekannte Gruppen als Ausgangspunkt: Wind -> 1; Glaette/Schnee/Glatteis -> 2; Gewitter -> 3; Nebel -> 4; Frost -> 6; Kuestenereignisse (Boeen/Starkwind II 11/12) -> 7; Dauerregen -> 10. Weitere vorkommende Gruppen (z. B. Hitze/UV, Tauwetter, Vorabinformation) werden aus dem Snapshot entschieden und in der Tabelle mit Kommentar belegt.
-   - **Unbekannter `II`-Code:** `warn_egress.log_zone_drift("dwd_cap:DE", <II-Code>, True, "unknown_event_code")`, keine Ausnahme, kein stilles Verwerfen; die Warnung wird fuer diesen Lauf nicht angezeigt, der Drift ist im Journal sichtbar. Unbekannte Zell-ID (nicht in `KNOWN_WARNCELLIDS`, ausser Kuestenpraefix `501`) analog mit `"unknown_warncell"`.
+   - **Unbekannter `II`-Code:** `warn_egress.log_zone_drift("dwd_cap:DE", <II-Code>, True, "unknown_event_code")`, keine Ausnahme, kein stilles Verwerfen; die Warnung wird fuer diesen Lauf nicht angezeigt, der Drift ist im Journal sichtbar. Unbekannte Zell-ID (nicht in `KNOWN_WARNCELLIDS`, ausser Kuestenpraefix `501` und Binnensee-Praefix `2`, Nachtrag #3848) analog mit `"unknown_warncell"`.
    - **Status/Typ:** Meldungen mit `status != Actual` (Test, Exercise, System, Draft) werden verworfen. Rueckzug laeuft ueber Verschwinden aus dem Momentaufnahme-ZIP (ADR-0090: Entwarnung nach Bestaetigung in zwei aufeinanderfolgenden Alarm-Laeufen bei gesunder Quelle); `msgType Cancel` ist nie selbst eine Warnung.
    - **Filter bleiben im geteilten Mapper:** Stufe < 2 verworfen, Typ 4 (Nebel) und 7 (Kueste) verworfen, `responseType AllClear` verworfen.
 4. **Geteilter Mapper.** `_group_and_map_info_entries(entries, source="meteoalarm")` setzt `OfficialAlert.source=source`. `DwdCapSource` ruft ihn mit `source="dwd"`. Alle Bestandsaufrufer (`meteoalarm_feed`, XML-Weg) bleiben ohne Aenderung bytegleich im Ergebnis. `area_desc` ist das `areaDesc` des abgefragten Kreises (wie heute `_area_desc` fuer DE), damit `region_label` und damit `official_alert_state_key` zwischen beiden Wegen gleich ausfallen.
@@ -160,6 +160,7 @@ Kern-Tests laufen deterministisch ohne Netz gegen die eingefrorenen Fixtures unt
 - **Zeitversatz der Momentaufnahmen.** DWD und MeteoAlarm aktualisieren zeitversetzt; bei Updates mit neuem Beginn weichen Identitaetsschluessel kurzzeitig ab (erklaerte Klasse im Aequivalenztest). MeteoAlarm fuehrt zudem abgelaufene Warnungen bis ca. 5,8 Tage, das DWD-Paket nicht.
 - **COMMUNEUNION nicht genutzt.** Nur das Kreisprodukt (`DISTRICT`), passend zur eingecheckten Geometrie; Gemeindeverband-Warnungen haben andere Zell-IDs und sind kein Bestandteil.
 - **Kuesten- und Seezellen** (`501...`) bleiben wie in `feat_1681` ohne Geometrie und damit ohne Zuordnung.
+- **Binnensee-Zellen** (`2...`, z. B. Duemmer See, Steinhuder Meer, Zwischenahner Meer, Bodensee-West; Nachtrag #3848): kein Gegenstueck im Kreis-Layer, kein Drift. Die Seeflaeche liegt in einer Kreiszelle, die dieselbe Warnung traegt (geprueft 13.12.2026 per `warncell_at`); reine Seewarnungen (II 57/58) sind ignoriert. Bis #3848 loesten sie einen Fehlalarm des Integritaetswaechters aus.
 - **Tabellenpflege.** Neue DWD-Ereigniscodes erscheinen zuerst nur im Drift-Journal; die Tabelle wird dann nachgezogen. Das ist gewollt (sichtbar statt still).
 - **Staging.** `opendata.dwd.de` ist dort erreichbar (`TEST_ACCESS`); die Kern-Tests bleiben trotzdem netzfrei.
 - Nicht im Scope: Rueckbau des toten DE-Zweigs in `meteoalarm_feed.py` (Folge-Issue #3843), Anpassung des Monitors `check-gregor20.sh` Regel 2d (henemm-infra#666), Raster-Abwaegung #3836 (gegenstandslos).
