@@ -3,7 +3,7 @@ entity_id: fix_3834_ensemble_kontingent
 type: bugfix
 created: 2026-12-12
 updated: 2026-12-12
-status: draft
+status: implemented
 workflow: ensemble-kontingent-3834
 supersedes: []
 version: "1.0"
