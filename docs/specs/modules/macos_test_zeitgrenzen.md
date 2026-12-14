@@ -3,7 +3,7 @@ entity_id: macos_test_zeitgrenzen
 type: bugfix
 created: 2026-12-14
 updated: 2026-12-14
-status: draft
+status: implemented
 workflow: fix-3862-imac-zeitgrenzen
 supersedes: []
 version: "1.0"
