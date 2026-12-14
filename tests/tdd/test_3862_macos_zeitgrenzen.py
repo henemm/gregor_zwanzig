@@ -165,3 +165,153 @@ def test_ac6_server_nimmt_zwoelf_gleichzeitige_verbindungen_an():
         for s in socks:
             s.close()
         server.server_close()
+
+
+# ---------------------------------------------------------------------------
+# Fix-Runde (Adversary F001-F004)
+# ---------------------------------------------------------------------------
+
+@pytest.mark.timeout(10, "thread")
+def _beispiel_positional():  # wird nur als Item-Vorlage gesammelt, nie ausgefuehrt
+    pass
+
+
+@pytest.mark.timeout(0)
+def _beispiel_aus():  # wird nur als Item-Vorlage gesammelt, nie ausgefuehrt
+    pass
+
+
+def _item(request, name):
+    return pytest.Function.from_parent(request.node.parent, name=name)
+
+
+def _erwarteter_grundwert(config):
+    """Vorrang wie pytest-timeout: --timeout, PYTEST_TIMEOUT, ini."""
+    import os
+
+    for roh in (config.getoption("timeout", None),
+                os.environ.get("PYTEST_TIMEOUT"),
+                config.getini("timeout")):
+        if roh is not None and str(roh).strip() != "":
+            return float(roh)
+    return None
+
+
+def test_f001_f004_config_weg_darwin(request):
+    """F001/F004: Given das echte request.config / When wende_auf_config_an auf
+    darwin / Then Grundwert nach pytest-timeout-Vorrang (hier 30), global x3,
+    Marker 120 -> 360 mit method="thread"."""
+    from tests.helpers.plattform_timeout import (
+        ermittle_grundwert,
+        wende_auf_config_an,
+    )
+
+    erwartet = _erwarteter_grundwert(request.config)
+    assert ermittle_grundwert(request.config) == erwartet
+    if request.config.getoption("timeout", None) is None:
+        import os
+
+        if not os.environ.get("PYTEST_TIMEOUT"):
+            assert erwartet == 30
+
+    ohne, mit = _beispiel_items(request)
+    wende_auf_config_an(request.config, [ohne, mit], "darwin")
+
+    assert ohne.get_closest_marker("timeout").args == (erwartet * 3,)
+    m_mit = mit.get_closest_marker("timeout")
+    assert m_mit.args == (360,)
+    assert m_mit.kwargs.get("method") == "thread"
+
+
+def test_f001_config_weg_linux_unveraendert(request):
+    """F001: Given das echte request.config / When wende_auf_config_an auf linux
+    / Then bleiben die Marker aller Items unveraendert."""
+    from tests.helpers.plattform_timeout import wende_auf_config_an
+
+    items = _beispiel_items(request)
+    vorher = [_marker_bild(i) for i in items]
+    wende_auf_config_an(request.config, items, "linux")
+    assert [_marker_bild(i) for i in items] == vorher
+
+
+def test_f002_positionale_methode_bleibt(request):
+    """F002: Given @pytest.mark.timeout(10, "thread") / When darwin / Then
+    args (30, "thread")."""
+    item = _item(request, "_beispiel_positional")
+    _wende_an()([item], 30, "darwin")
+    assert item.get_closest_marker("timeout").args == (30, "thread")
+
+
+@pytest.mark.parametrize("grundwert", [0, None])
+def test_f003_ausgeschaltet_ergaenzt_keinen_marker(request, grundwert):
+    """F003: Given globale Grenze 0/None und Item ohne Marker / When darwin /
+    Then kein timeout-Marker ergaenzt."""
+    item = _item(request, "_beispiel_ohne_marker")
+    _wende_an()([item], grundwert, "darwin")
+    assert item.get_closest_marker("timeout") is None
+
+
+def test_f003_marker_null_bleibt_null(request):
+    """F003: Given @pytest.mark.timeout(0) / When darwin / Then bleibt 0."""
+    item = _item(request, "_beispiel_aus")
+    _wende_an()([item], 30, "darwin")
+    assert [m.args for m in item.iter_markers("timeout")] == [(0,)]
+
+
+# ---------------------------------------------------------------------------
+# Zweite Fix-Runde (F005/F006)
+# ---------------------------------------------------------------------------
+
+class _FesteConfig:
+    """Testdatenobjekt (kein Mock): liefert feste Option- und ini-Werte."""
+
+    def __init__(self, option, ini):
+        self._option = option
+        self._ini = ini
+
+    def getoption(self, name, default=None):
+        return self._option if name == "timeout" else default
+
+    def getini(self, name):
+        return self._ini if name == "timeout" else ""
+
+
+_KEINE = object()
+
+
+@pytest.mark.parametrize(
+    "option, umgebung, ini, erwartet",
+    [
+        (7, "8", "9", 7.0),
+        (None, "8", "9", 8.0),
+        (None, _KEINE, "9", 9.0),
+        (None, "", "", None),
+        (None, _KEINE, "", None),
+    ],
+)
+def test_f005_vorrangfolge_grundwert(monkeypatch, option, umgebung, ini, erwartet):
+    """F005: Given Option/PYTEST_TIMEOUT/ini / When ermittle_grundwert / Then
+    --timeout vor PYTEST_TIMEOUT vor ini, Leerstring ergibt None."""
+    from tests.helpers.plattform_timeout import ermittle_grundwert
+
+    if umgebung is _KEINE:
+        monkeypatch.delenv("PYTEST_TIMEOUT", raising=False)
+    else:
+        monkeypatch.setenv("PYTEST_TIMEOUT", umgebung)
+    assert ermittle_grundwert(_FesteConfig(option, ini)) == erwartet
+
+
+@pytest.mark.timeout(timeout=120, method="thread")
+def _beispiel_kwarg():  # wird nur als Item-Vorlage gesammelt, nie ausgefuehrt
+    pass
+
+
+def test_f006_kwarg_form_wird_skaliert(request):
+    """F006: Given @pytest.mark.timeout(timeout=120, method="thread") / When
+    darwin / Then vorangestellt args (360,), kein timeout-kwarg, method bleibt."""
+    item = _item(request, "_beispiel_kwarg")
+    _wende_an()([item], 30, "darwin")
+    m = item.get_closest_marker("timeout")
+    assert m.args == (360,)
+    assert "timeout" not in m.kwargs
+    assert m.kwargs.get("method") == "thread"

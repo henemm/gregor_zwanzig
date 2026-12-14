@@ -1,7 +1,7 @@
 ---
 spec_file: docs/specs/modules/macos_test_zeitgrenzen.md
-spec_sha256: 826626c83ff2b8563a8583908ca296ec5358084c996911fa2d29a11aeb080a76
-spec_frozen_sha256: 3c7eab2224437bb81ae2359379c8146aeab98daa4bc620fa01438e21e59a3f87
+spec_sha256: 3b9c4203036e42efe7951150fc865d34e7ecea606ad23c5c7dddcdb422b65092
+spec_frozen_sha256: 52db9cebdc601ab4ddc6e230b398af5716072cc9bc624bc7716d4e38c2a74d3a
 ---
 
 # PO-Briefing: fix-3862-imac-zeitgrenzen
@@ -16,7 +16,7 @@ Der Komplett-Testlauf auf dem iMac soll unter hoher Last ohne Fehlalarme durchla
 
 ## Definition of Done
 
-Der iMac-Komplettlauf unter Last endet ohne die bisherigen 27 Roten, Linux und CI prüfen unverändert streng, der Nachweis steht im Issue.
+Linux und CI prüfen unverändert streng; der iMac-Komplettlauf ohne die bisherigen 27 Roten wird nach dem Zusammenführen im Issue belegt.
 
 ## Wie geprüft wird
 
@@ -24,8 +24,7 @@ Neue Tests belegen Zeitfaktor, unveränderte Linux-Grenzen und den Verbindungsst
 
 ## Kritische Anmerkungen
 
-- Chromium-Timeouts werden nur gedämpft (dreifache Zeit auf macOS); die Ursache ist unbewiesen, Nachweis erst durch den iMac-Lauf.
-- Statt einer robusteren Zeitschwelle wird die belegte Ursache (Verbindungsstau) behoben; die Schwelle 0,75 bleibt.
+- Der iMac-Beleg ist nachgelagert, erst nach dem Zusammenführen möglich; Chromium-Timeouts sind bis dahin nur gedämpft, Ursache unbewiesen.
 - Echte Hänger werden auf dem Mac erst nach 90 statt 30 Sekunden erkannt.
 
 ## Freigabe-Frage

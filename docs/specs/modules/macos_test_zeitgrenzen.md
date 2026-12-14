@@ -82,7 +82,7 @@ Analyse und Messungen: `docs/context/fix-3862-imac-zeitgrenzen.md` (Entscheidung
 - **AC-7:** Given der Antwortzeit-Test `test_ac6_vorwaermen` / When er nach der Aenderung laeuft / Then bleibt die Schwelle unveraendert bei 0,75 (Gesamtzeit unter 0,75 mal serielle Zeit) und der Test ist gruen.
   - Test: `tests/test_befehl_antwortzeit.py::test_ac6_vorwaermen` laeuft ohne Aenderung an Schwelle und Testlogik; Pruefung der Konstante 0,75 im Test per Review und Lauf.
 
-- **AC-8:** Given der lokale Offline-Volllauf auf dem iMac unter hoher Last / When er nach der Aenderung ausgefuehrt wird / Then endet er ohne Rote in den beiden bekannten Klassen (Chromium-Timeouts, Vorwaermen-Zeitverhaeltnis), und der Beleg wird im Issue festgehalten.
+- **AC-8 (nachgelagert):** Given der lokale Offline-Volllauf auf dem iMac unter hoher Last / When er nach der Aenderung ausgefuehrt wird / Then endet er ohne Rote in den beiden bekannten Klassen (Chromium-Timeouts, Vorwaermen-Zeitverhaeltnis), und der Beleg wird im Issue festgehalten.
   - Test: iMac-Volllauf (`nice -n 10 uv run pytest -n 2 --dist loadgroup ... --loopback-own-ports`) durch den dafuer vorgesehenen Weg; Ergebnis mit Load-Angabe im Issue. Tritt eine neue macOS-Rote auf, wird dazu ein Folge-Issue angelegt.
 
 ## Scope
@@ -121,3 +121,4 @@ Analyse und Messungen: `docs/context/fix-3862-imac-zeitgrenzen.md` (Entscheidung
 ## Changelog
 
 - 2026-12-14: Initial spec created (Issue #3862, Variante A)
+- 2026-12-14: AC-8 als nachgelagert markiert (nur auf dem iMac nach Merge belegbar, Inhalt unveraendert)

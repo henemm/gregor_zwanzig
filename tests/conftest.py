@@ -988,6 +988,10 @@ def pytest_collection_modifyitems(config, items):
             for m in item.iter_markers("xdist_group")
         ):
             item.add_marker(pytest.mark.xdist_group(_ECHTDATEN_GRUPPE))
+    # Issue #3862: macOS-Volllauf verdreifacht die Zeitgrenzen (sonst wirkungslos).
+    from tests.helpers.plattform_timeout import wende_auf_config_an
+
+    wende_auf_config_an(config, items, sys.platform)
 
 
 class _XdistGruppenSuffix:

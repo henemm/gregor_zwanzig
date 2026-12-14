@@ -128,6 +128,8 @@ def _raster(wert: float) -> bytes:
 
 class _Server(ThreadingHTTPServer):
     daemon_threads = True
+    # #3862: macOS setzt Verbindungen bei vollem Backlog (Default 5) per RST zurueck.
+    request_queue_size = 128
 
     def __init__(self, addr, handler, *, verzoegerung_s: float, regel: Optional[Regel]):
         super().__init__(addr, handler)
