@@ -1,0 +1,38 @@
+{
+  "verified_commit": "e97accc9887fa47edc2b35cf1245e570944058af",
+  "findings": [
+    {
+      "ac": "Scope",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Diff d370ccf5..e97accc9: nur tests/, docs/ und scripts/ci_prod_gate.sh (Bash-3.2-Absicherung leeres Array); kein Code in src/, api/, internal/, frontend/, cmd/; detect_scope=docs-only",
+      "workflow": "fix-3856-macos-volllauf"
+    },
+    {
+      "ac": "Staging-Stand",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Staging-Checkout steht auf e97accc98, Staging ROOT HTTP 200",
+      "workflow": "fix-3856-macos-volllauf"
+    },
+    {
+      "ac": "Gate-Skript",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "bash scripts/ci_prod_gate.sh auf Linux laeuft durch und liefert eine PROD_GATE-Zeile (set -u mit leerem scope_args kein Abbruch); CI 6/6 gruen auf PR #3861",
+      "workflow": "fix-3856-macos-volllauf"
+    }
+  ],
+  "verified_at": "2026-12-14T09:22:25.609256+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: nur Tests/Doku/Gate-Skript, Staging auf e97accc98 erreichbar",
+  "scope": "docs-only",
+  "verdicts": {
+    "fix-3856-macos-volllauf": {
+      "verdict": "VERIFIED: nur Tests/Doku/Gate-Skript, Staging auf e97accc98 erreichbar",
+      "scope": "docs-only",
+      "langs": [],
+      "at": "2026-12-14T09:22:25.609256+00:00"
+    }
+  }
+}
