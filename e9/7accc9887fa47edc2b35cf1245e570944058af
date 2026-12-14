@@ -21,18 +21,39 @@
       "url": "-",
       "evidence": "bash scripts/ci_prod_gate.sh auf Linux laeuft durch und liefert eine PROD_GATE-Zeile (set -u mit leerem scope_args kein Abbruch); CI 6/6 gruen auf PR #3861",
       "workflow": "fix-3856-macos-volllauf"
+    },
+    {
+      "ac": "Trip-Mail DE",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "staging_mail_pruefen.py --typ trip: Mail GZM 140922-0fca2c54 zugestellt, briefing_mail_validator Exit 0",
+      "workflow": "fix-3856-macos-volllauf"
+    },
+    {
+      "ac": "Trip-Mail EN",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "staging_mail_pruefen.py --typ trip --lang en: Mail GZM 140922-dcde92f2 an +en@ zugestellt, Validator Exit 0",
+      "workflow": "fix-3856-macos-volllauf"
     }
   ],
-  "verified_at": "2026-12-14T09:22:25.609256+00:00",
+  "verified_at": "2026-12-14T09:23:05.938363+00:00",
   "environment": "staging",
-  "staging_verdict": "VERIFIED: nur Tests/Doku/Gate-Skript, Staging auf e97accc98 erreichbar",
+  "staging_verdict": "VERIFIED: Staging e97accc98, Trip-Mail DE+EN Validator Exit 0, nur Tests/Doku/Gate-Skript geaendert",
   "scope": "docs-only",
+  "langs": [
+    "de",
+    "en"
+  ],
   "verdicts": {
     "fix-3856-macos-volllauf": {
-      "verdict": "VERIFIED: nur Tests/Doku/Gate-Skript, Staging auf e97accc98 erreichbar",
+      "verdict": "VERIFIED: Staging e97accc98, Trip-Mail DE+EN Validator Exit 0, nur Tests/Doku/Gate-Skript geaendert",
       "scope": "docs-only",
-      "langs": [],
-      "at": "2026-12-14T09:22:25.609256+00:00"
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-14T09:23:05.938363+00:00"
     }
   }
 }
