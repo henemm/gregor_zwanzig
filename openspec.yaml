@@ -289,4 +289,4 @@ deploy:
 # docs/reference/gates_und_ratschen.md (gleicher Befehl wie broad_test_run_gate).
 qa_gate:
   test_command: "nice -n 10 uv run pytest -n 2 --dist loadgroup --disable-socket --allow-unix-socket --allow-hosts=127.0.0.1,::1,localhost --loopback-own-ports --ignore=tests/red/ --no-header -rfE --tb=short"
-  timeout: 3000
+  run_timeout: 3000  # Schlüssel heißt run_timeout (qa_gate.py _run_config), nicht timeout (#3866)
