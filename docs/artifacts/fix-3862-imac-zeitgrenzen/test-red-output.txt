@@ -1,0 +1,62 @@
+FFFFF.F                                                                  [100%]
+=================================== FAILURES ===================================
+______________________ test_ac1_linux_bleibt_unveraendert ______________________
+tests/tdd/test_3862_macos_zeitgrenzen.py:46: in test_ac1_linux_bleibt_unveraendert
+    skaliere = _skaliere()
+               ^^^^^^^^^^^
+tests/tdd/test_3862_macos_zeitgrenzen.py:28: in _skaliere
+    from tests.helpers.plattform_timeout import skaliere_timeout
+E   ModuleNotFoundError: No module named 'tests.helpers.plattform_timeout'
+_________________________ test_ac2_darwin_verdreifacht _________________________
+tests/tdd/test_3862_macos_zeitgrenzen.py:54: in test_ac2_darwin_verdreifacht
+    skaliere = _skaliere()
+               ^^^^^^^^^^^
+tests/tdd/test_3862_macos_zeitgrenzen.py:28: in _skaliere
+    from tests.helpers.plattform_timeout import skaliere_timeout
+E   ModuleNotFoundError: No module named 'tests.helpers.plattform_timeout'
+__________________ test_ac3_ausgeschaltete_grenze_bleibt_aus ___________________
+tests/tdd/test_3862_macos_zeitgrenzen.py:62: in test_ac3_ausgeschaltete_grenze_bleibt_aus
+    skaliere = _skaliere()
+               ^^^^^^^^^^^
+tests/tdd/test_3862_macos_zeitgrenzen.py:28: in _skaliere
+    from tests.helpers.plattform_timeout import skaliere_timeout
+E   ModuleNotFoundError: No module named 'tests.helpers.plattform_timeout'
+____________________ test_ac4_darwin_setzt_skalierte_marker ____________________
+tests/tdd/test_3862_macos_zeitgrenzen.py:99: in test_ac4_darwin_setzt_skalierte_marker
+    _wende_an()([ohne, mit], 30, "darwin")
+    ^^^^^^^^^^^
+tests/tdd/test_3862_macos_zeitgrenzen.py:34: in _wende_an
+    from tests.helpers.plattform_timeout import wende_plattform_timeouts_an
+E   ModuleNotFoundError: No module named 'tests.helpers.plattform_timeout'
+__________________ test_ac5_linux_laesst_marker_unveraendert ___________________
+tests/tdd/test_3862_macos_zeitgrenzen.py:116: in test_ac5_linux_laesst_marker_unveraendert
+    _wende_an()(items, 30, "linux")
+    ^^^^^^^^^^^
+tests/tdd/test_3862_macos_zeitgrenzen.py:34: in _wende_an
+    from tests.helpers.plattform_timeout import wende_plattform_timeouts_an
+E   ModuleNotFoundError: No module named 'tests.helpers.plattform_timeout'
+__________ test_ac6_server_nimmt_zwoelf_gleichzeitige_verbindungen_an __________
+tests/tdd/test_3862_macos_zeitgrenzen.py:160: in test_ac6_server_nimmt_zwoelf_gleichzeitige_verbindungen_an
+    assert not offen, (
+E   AssertionError: 6 von 12 Verbindungen nach 1 s nicht etabliert (request_queue_size=5)
+E   assert not {<socket.socket fd=23, family=2, type=1, proto=0, laddr=('127.0.0.1', 59166)>, <socket.socket fd=18, family=2, type=1,...=1, proto=0, laddr=('127.0.0.1', 59160)>, <socket.socket fd=19, family=2, type=1, proto=0, laddr=('127.0.0.1', 59136)>}
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /home/hem/gregor_zwanzig/.claude/worktrees/3862-imac-zeitgrenzen/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /home/hem/gregor_zwanzig/.claude/worktrees/3862-imac-zeitgrenzen/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_3862_macos_zeitgrenzen.py::test_ac1_linux_bleibt_unveraendert
+FAILED tests/tdd/test_3862_macos_zeitgrenzen.py::test_ac2_darwin_verdreifacht
+FAILED tests/tdd/test_3862_macos_zeitgrenzen.py::test_ac3_ausgeschaltete_grenze_bleibt_aus
+FAILED tests/tdd/test_3862_macos_zeitgrenzen.py::test_ac4_darwin_setzt_skalierte_marker
+FAILED tests/tdd/test_3862_macos_zeitgrenzen.py::test_ac5_linux_laesst_marker_unveraendert
+FAILED tests/tdd/test_3862_macos_zeitgrenzen.py::test_ac6_server_nimmt_zwoelf_gleichzeitige_verbindungen_an

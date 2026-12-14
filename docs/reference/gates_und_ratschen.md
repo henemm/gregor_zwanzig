@@ -379,6 +379,8 @@ erfasst. Am Server gemessen (2026-11-27, Commit cf1a2db0d, neben Prod/Staging, #
 
 **Volllauf auf macOS (iMac, #3856, Stand 2026-12-14):** Der Offline-Volllauf läuft dort in einer Sitzung **auf dem iMac selbst**, nicht per `ssh` (das Gate blockt `ssh`-Präfixe). Die beiden Befehle oben gelten unverändert; das Skript `scripts/ci_prod_gate.sh` ist für Bash 3.2 abgesichert. Erwartet grün, bis auf Timeouts unter Last (Folge-Issue #3862).
 
+**Zeitgrenzen plattformabhängig (#3862, Stand 2026-12-14):** Auf macOS gilt für Tests mit Timeout-Marker der Faktor 3 (`tests/helpers/plattform_timeout.py`, eingehängt über `tests/conftest.py`); Linux/CI bleiben unverändert. Neue Zeitgrenzen in Tests nie als feste Zahl gegen die Plattform bauen, sondern über den Marker `@pytest.mark.timeout(N)` setzen, den der Helfer je Plattform skaliert. Die globale Grenze (`timeout = 30` in `pyproject.toml`) wird auf macOS ebenfalls verdreifacht. Spec: `docs/specs/modules/macos_test_zeitgrenzen.md`.
+
 ## Test-Riegel Ensemble-Host (#3834, seit 2026-12-12)
 
 `tests/conftest.py::_install_ensemble_riegel` (nach dem Muster des Mail-Riegels) sperrt im Kern-Testlauf `ensemble-api.open-meteo.com` mit einem
