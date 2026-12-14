@@ -95,3 +95,16 @@ VERIFIED (Linux-Teil vollstaendig belegt; AC-12 offen, iMac-Nachweis folgt)
 - blob:dc83fa56262b34197da5e1f2deb1a676ddfead84  tests/tdd/test_staging_gate.py
 - fp:454d472b7652a74575b53ac1e462b20c005e59e421adca163787fd17da693d36  scripts/ci_prod_gate.sh
 - fp:6558a86f4541cd3c472d736a2e470ffc4d2b387d4c58aaadd49586d6d238697c  tests/tdd/test_staging_gate.py
+
+## Geprüfte Dateien
+
+- sha256:5bae456d4a46129d510be8d333af2d8315a43c7c9df4ac1541c84c79e22c0dd4  scripts/ci_prod_gate.sh
+- sha256:c8996f52e07fc98c306e8d6b76dcd0e54adc90965285a4733afb6865a6ba9699  tests/tdd/test_staging_gate.py
+
+## Prüfbasis
+
+- base: d370ccf5c38dd4462dcff7892572599050111592
+- blob:09bd4a138bc8e0070e57d35ad3693504432d076f  scripts/ci_prod_gate.sh
+- blob:dc83fa56262b34197da5e1f2deb1a676ddfead84  tests/tdd/test_staging_gate.py
+- fp:454d472b7652a74575b53ac1e462b20c005e59e421adca163787fd17da693d36  scripts/ci_prod_gate.sh
+- fp:6558a86f4541cd3c472d736a2e470ffc4d2b387d4c58aaadd49586d6d238697c  tests/tdd/test_staging_gate.py
