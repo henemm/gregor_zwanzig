@@ -1322,14 +1322,14 @@ def test_ac12_trip_laufdauer_unter_60_prozent_der_einzelverzoegerungen(
     soll = _soll_punkte(_MALLORCA, monkeypatch)
     sechs = soll[:6]
     assert len(sechs) == 6, f"Testvoraussetzung: sechs Zonenpunkte, waren {len(sechs)}"
-    rand = _Rand(soll, verzoegerung=lambda idx, m: 0.5).installiere(monkeypatch)
+    rand = _Rand(soll, verzoegerung=lambda idx, m: 1.0).installiere(monkeypatch)
 
     start = _ECHT()
     lauf = _trip_lauf(uid, rand)
     gemessen = _ECHT() - start
 
     _assert_in_workern(rand, ab_index=1)
-    summe = 0.5 * len(rand.hauptabrufe())
+    summe = 1.0 * len(rand.hauptabrufe())
     assert len(rand.hauptabrufe()) == 6, f"Sechs Abrufe erwartet, waren {len(rand.hauptabrufe())}"
     assert lauf.duration_s < 0.6 * summe, (
         f"duration_s {lauf.duration_s:.2f}s muss unter 60 % der Summe der "

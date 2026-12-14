@@ -452,6 +452,10 @@ def test_f005_open_locked_refuses_symlink_with_eloop(tmp_path):
     assert target.read_text() == "{}"
 
 
+@pytest.mark.skipif(
+    not os.path.isdir("/proc/self/fd"),
+    reason="braucht /proc/self/fd (Linux); fehlt z. B. auf macOS (#3856)",
+)
 def test_f005_open_locked_rechecks_inode_after_waiting_for_lock(tmp_path):
     """Inode-Nachpruefung einzeln bewacht: Wartet ein Aufrufer auf die Sperre
     und ersetzt der Vorgaenger die Datei per rename, muss der Aufrufer die
