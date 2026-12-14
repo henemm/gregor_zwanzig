@@ -1,0 +1,8 @@
+Datum: 2026-12-14 08:44-08:47 MEZ
+Commit: e4c7a9026a6d4c21e906cf4fc609d73285971cad
+uptime vorher: 8:44 load averages: 14,60 34,89 73,68
+uptime nachher: 8:47 load averages: 55,41 42,18 68,36
+Exit-Code: 1
+Summary: 1 failed, 373 passed, 83 warnings in 190.90s (0:03:10)
+FAILED-Zeilen:
+FAILED tests/test_befehl_antwortzeit.py::test_ac6_vorwaermen_laedt_hoechstens_zwei_fenster_gleichzeitig_und_ueberlappt_wartezeit

@@ -51,7 +51,7 @@ if [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]; then
   scope_args=(--scope backend)
 fi
 
-if python3 .claude/hooks/staging_gate.py --check --expected-commit origin/main "${scope_args[@]}" >&2; then
+if python3 .claude/hooks/staging_gate.py --check --expected-commit origin/main ${scope_args[@]+"${scope_args[@]}"} >&2; then
   echo "PROD_GATE=open"
 else
   echo "PROD_GATE=closed"

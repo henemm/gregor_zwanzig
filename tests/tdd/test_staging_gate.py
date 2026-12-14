@@ -401,7 +401,7 @@ class TestGateWriteVerdictModeA:
         ]))
         out_path = tmp_path / "e2e_verified.json"
         rc, out, err = _run_gate([
-            "--write-verdict", "VERIFIED: 1/1 ACs grün", "--langs", "de,en",
+            "--write-verdict", "VERIFIED: 1/1 ACs grün", "--langs", "de,en", "--scope", "backend",
             "--findings-json", str(findings),
             "--e2e-path", str(out_path),
         ])
@@ -425,7 +425,7 @@ class TestGateWriteVerdictModeA:
         findings.write_text(json.dumps([]))
         out_path = tmp_path / "e2e_verified.json"
         _run_gate([
-            "--write-verdict", "VERIFIED: smoke only", "--langs", "de,en",
+            "--write-verdict", "VERIFIED: smoke only", "--langs", "de,en", "--scope", "backend",
             "--findings-json", str(findings),
             "--e2e-path", str(out_path),
         ])
@@ -472,11 +472,71 @@ class TestGateWriteVerdictModeA:
         findings.write_text(json.dumps([]))
         out_path = tmp_path / "e2e_verified.json"
         rc, _, _ = _run_gate([
-            "--write-verdict", "AMBIGUOUS: Screenshot nicht auswertbar", "--langs", "de,en",
+            "--write-verdict", "AMBIGUOUS: Screenshot nicht auswertbar", "--langs", "de,en", "--scope", "backend",
             "--findings-json", str(findings),
             "--e2e-path", str(out_path),
         ])
         assert rc == 0, f"AMBIGUOUS soll Exit 0 liefern, bekam {rc}"
+
+
+class TestWriteVerdictScopeOverrideEntkoppelt:
+    """#3856 (Adversary F-E1): Die --write-verdict-Tests oben geben
+    ``--scope backend`` explizit mit, damit ihr Ergebnis nicht vom HEAD des
+    echten Checkouts abhaengt. Dieser Test beweist, dass der Override WIRKT:
+    Test-Repo mit festem Frontend-HEAD, Browser-Gate ohne Zugangsdaten."""
+
+    def test_scope_backend_override_umgeht_browser_gate_bei_frontend_head(self, tmp_path):
+        repo = _setup_repo(tmp_path)
+        # Das echte Browser-Gate (samt Helfer) mitkopieren -- fehlt es, laeuft
+        # staging_gate fail-soft durch und die Kopplung waere nicht pruefbar.
+        hooks = repo / ".claude" / "hooks"
+        for name in ("e2e_frontend_browser_gate.py", "design_fidelity_diff.py"):
+            shutil.copy(_HOOKS_SRC / name, hooks / name)
+        (repo / "frontend" / "src").mkdir(parents=True)
+        (repo / "frontend" / "src" / "x.svelte").write_text("<p>x</p>\n")
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-m", "frontend change")
+
+        findings = tmp_path / "findings.json"
+        findings.write_text(json.dumps([]))
+        # Zugangsdaten des Browser-Gates neutralisieren: leere Werte gewinnen
+        # gegen das setdefault-Nachladen, die Staging-.env zeigt ins Leere.
+        ohne_zugang = {
+            "GZ_VALIDATOR_USER": "", "GZ_VALIDATOR_PASS": "",
+            "GZ_AUTH_USER": "", "GZ_AUTH_PASS": "",
+            "GZ_STAGING_ENV_PATH": str(tmp_path / "keine-staging.env"),
+            "GZ_SKIP_FRONTEND_BROWSER_GATE": "0",
+        }
+        basis = [
+            "--write-verdict", "VERIFIED: scope-override", "--langs", "de,en",
+            "--findings-json", str(findings),
+        ]
+
+        # Gegenprobe: ohne Override leitet das Gate "Frontend" ab und blockt
+        # mangels Zugangsdaten -- der Aufbau erzeugt die Kopplung wirklich.
+        auto_path = tmp_path / "auto.json"
+        rc_auto, out_a, err_a = _run_gate_in(
+            repo, basis + ["--e2e-path", str(auto_path)], env_extra=ohne_zugang
+        )
+        assert rc_auto != 0, (
+            f"Ohne --scope muss das Browser-Gate blocken, bekam Exit 0.\n"
+            f"stdout: {out_a}\nstderr: {err_a}"
+        )
+        assert not auto_path.exists(), "Ohne --scope darf kein Verdict geschrieben werden"
+
+        out_path = tmp_path / "e2e_verified.json"
+        rc, out, err = _run_gate_in(
+            repo, basis + ["--scope", "backend", "--e2e-path", str(out_path)],
+            env_extra=ohne_zugang,
+        )
+        assert rc == 0, (
+            f"--scope backend muss das Browser-Gate umgehen, bekam Exit {rc}.\n"
+            f"stdout: {out}\nstderr: {err}"
+        )
+        assert out_path.exists(), "e2e_verified.json wurde nicht geschrieben"
+        data = json.loads(out_path.read_text())
+        assert data["verified_commit"] == _repo_head_sha(repo)
+        assert data["staging_verdict"].startswith("VERIFIED")
 
 
 class TestDetectCommittedScope:
@@ -828,7 +888,7 @@ class TestFix4VerdictWhitelistCaseSensitiveAndTrimmed:
 
         rc_write, out_w, err_w = _run_gate(
             [
-                "--write-verdict", " VERIFIED: mit rand ", "--langs", "de,en",
+                "--write-verdict", " VERIFIED: mit rand ", "--langs", "de,en", "--scope", "backend",
                 "--findings-json", str(findings),
                 "--e2e-path", str(out_path),
             ]

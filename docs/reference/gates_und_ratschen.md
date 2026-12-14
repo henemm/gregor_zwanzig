@@ -377,6 +377,8 @@ Umgehung). Jede Abweichung blockt: Zusatz-Flags, andere Worker-Zahl oder Verteil
 `| tee`, `; echo`, Mehrzeilenform mit `\`, anderer Leerraum. Grenze: Ausgang aus Kindprozessen (curl, Go, Playwright) ist nicht
 erfasst. Am Server gemessen (2026-11-27, Commit cf1a2db0d, neben Prod/Staging, #3323): seriell 35:04 min, parallel 20:48 min; Spitzen-RSS parallel ca. 2,1 GB; Protokoll `docs/artifacts/feat-3323-servermessung/messprotokoll.md`.
 
+**Volllauf auf macOS (iMac, #3856, Stand 2026-12-14):** Der Offline-Volllauf läuft dort in einer Sitzung **auf dem iMac selbst**, nicht per `ssh` (das Gate blockt `ssh`-Präfixe). Die beiden Befehle oben gelten unverändert; das Skript `scripts/ci_prod_gate.sh` ist für Bash 3.2 abgesichert. Erwartet grün, bis auf Timeouts unter Last (Folge-Issue #3862).
+
 ## Test-Riegel Ensemble-Host (#3834, seit 2026-12-12)
 
 `tests/conftest.py::_install_ensemble_riegel` (nach dem Muster des Mail-Riegels) sperrt im Kern-Testlauf `ensemble-api.open-meteo.com` mit einem

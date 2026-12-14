@@ -551,8 +551,13 @@ def test_fixloop8_verbindung_beim_import_zum_fremden_port_ist_gesperrt(tmp_path,
 
 _UNIX_SOURCE = '''
 import os
+import shutil
 import socket
+import sys
+import tempfile
 import threading
+
+import pytest
 
 import _loopback_port_guard as guard
 
@@ -582,9 +587,12 @@ def _echo_roundtrip(server, address):
     return data
 
 
-def test_unix_socket_mit_pfad(tmp_path):
+def test_unix_socket_mit_pfad():
+    # Kurzer Pfad unter /tmp: AF_UNIX-Pfade sind auf macOS auf 104 Byte
+    # begrenzt, tmp_path liegt dort zu tief (#3856).
     vorher = _snapshot()
-    path = str(tmp_path / "s.sock")
+    verzeichnis = tempfile.mkdtemp(dir="/tmp")
+    path = os.path.join(verzeichnis, "s.sock")
     server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     try:
         server.bind(path)
@@ -592,8 +600,13 @@ def test_unix_socket_mit_pfad(tmp_path):
         assert _echo_roundtrip(server, path) == b"unix-1755"
     finally:
         server.close()
+        shutil.rmtree(verzeichnis, ignore_errors=True)
 
 
+@pytest.mark.skipif(
+    not sys.platform.startswith("linux"),
+    reason="Abstract-Namespace fuer AF_UNIX gibt es nur unter Linux (#3856)",
+)
 def test_unix_socket_abstrakter_name():
     # Linux-Abstract-Namespace: getsockname() liefert bytes -- ein Index [1]
     # waere ein int und saehe aus wie ein Port.
@@ -618,5 +631,8 @@ def test_fixloop8_unix_socket_bind_bleibt_nutzbar_und_zaehlt_nicht_als_port(tmp_
     _assert_plugin_loaded(proc)
     text = _out(proc)
     assert proc.returncode == 0, text
-    assert "2 passed" in text, text
+    # Linux: beide Faelle laufen; ausserhalb Linux entfaellt nur der
+    # Abstract-Namespace-Fall (#3856).
+    erwartet = "2 passed" if sys.platform.startswith("linux") else "1 passed, 1 skipped"
+    assert erwartet in text, text
     assert "SocketBlockedError" not in text

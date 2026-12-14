@@ -26,6 +26,7 @@ import tempfile
 from pathlib import Path
 
 import pytest
+from pytest_socket import SocketConnectBlockedError
 
 from app.egress_guard import EgressBlockedError
 
@@ -183,7 +184,9 @@ def test_ac6_localhost_wird_vom_mail_riegel_nicht_abgewiesen():
         smtplib.SMTP("127.0.0.1", 1, timeout=2)
     except EgressBlockedError as exc:  # pragma: no cover - das waere der Fehler
         pytest.fail(f"localhost darf nicht vom Mail-Riegel gesperrt sein: {exc}")
-    except OSError:
+    except (OSError, SocketConnectBlockedError):
+        # Abgelehnter Verbindungsaufbau (OSError) oder der Loopback-Port-
+        # Waechter des Offline-Laufs (--loopback-own-ports) ist ok (#3856).
         pass
 
 

@@ -1,0 +1,58 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 40%]
+........................................................................ [ 80%]
+.........F..........................                                     [100%]
+=================================== FAILURES ===================================
+___________ test_ac6_localhost_wird_vom_mail_riegel_nicht_abgewiesen ___________
+[gw0] linux -- Python 3.12.3 /home/hem/gregor_zwanzig/.claude/worktrees/3856-macos-volllauf/.venv/bin/python
+tests/tdd/test_core_mail_egress_deny.py:183: in test_ac6_localhost_wird_vom_mail_riegel_nicht_abgewiesen
+    smtplib.SMTP("127.0.0.1", 1, timeout=2)
+/usr/lib/python3.12/smtplib.py:255: in __init__
+    (code, msg) = self.connect(host, port)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/conftest.py:1346: in _smtp_connect
+    return prev_smtp(self, host, port, source_address)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/app/egress_guard.py:135: in _guarded_smtp_connect
+    return _orig_smtp_connect(self, host, port, source_address)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/smtplib.py:341: in connect
+    self.sock = self._get_socket(host, port, self.timeout)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/smtplib.py:312: in _get_socket
+    return socket.create_connection((host, port), timeout,
+/usr/lib/python3.12/socket.py:837: in create_connection
+    sock.connect(sa)
+.venv/lib/python3.12/site-packages/pytest_socket/__init__.py:349: in guarded_connect
+    return _true_connect(inst, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/_loopback_port_guard.py:135: in guarded_connect
+    _check_loopback_port(args[0])
+tests/_loopback_port_guard.py:114: in _check_loopback_port
+    raise _blocked(f"{host}:{port}")
+E   pytest_socket.SocketConnectBlockedError: A test tried to use socket.socket.connect() with host "127.0.0.1:1" (allowed: "127.0.0.1,::1,localhost").
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /home/hem/gregor_zwanzig/.claude/worktrees/3856-macos-volllauf/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+tests/conftest.py:130
+tests/conftest.py:130
+  /home/hem/gregor_zwanzig/.claude/worktrees/3856-macos-volllauf/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+tests/tdd/test_core_mail_egress_deny.py::test_ac6_localhost_wird_vom_mail_riegel_nicht_abgewiesen
+  /home/hem/gregor_zwanzig/.claude/worktrees/3856-macos-volllauf/tests/_loopback_port_guard.py:101: UserWarning: A test tried to use socket.socket.connect() with host "127.0.0.1:1" (allowed: "127.0.0.1,::1,localhost").
+    return SocketConnectBlockedError(_allowed_list, host if isinstance(host, str) else None)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_core_mail_egress_deny.py::test_ac6_localhost_wird_vom_mail_riegel_nicht_abgewiesen
