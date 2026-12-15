@@ -34,6 +34,7 @@ from app.ampel import (
 )
 from app.metric_catalog import get_metric
 from i18n import Lang, fmt_date, t, tn
+from i18n.catalog import get_catalog
 from i18n.format import fmt_date_numeric
 from app.models import SegmentWeatherData, StabilityResult, ThunderLevel, UnifiedWeatherDisplayConfig
 from utils.timezone import local_dt, local_hour
@@ -1104,38 +1105,55 @@ def _ausblick_namen(eintraege: list[tuple]) -> list[str]:
     return [voll if anzahl[n] > 1 else n for voll, n in zip(mit, namen)]
 
 
-def _ausblick_tabelle(eintraege: list[tuple], tage: list[str]) -> list[str]:
-    """Gedrehte Tabelle: je Groesse eine Zeile ``Name Einheit`` + Tageswerte
-    rechtsbuendig. Passt ein Name nicht vor die Werte, steht er in einer eigenen
-    Zeile und seine Werte in der naechsten (#3869 B3/AC-4)."""
-    if not eintraege:
-        return []
-    namen = _ausblick_namen(eintraege)
-    platz = _TG_TABLE_WIDTH - sum(
-        1 + max(_anzeige_breite(x) for x in spalte)
-        for spalte in zip(tage, *(w for _m, _n, w in eintraege)))
-    kurz = {n for n in namen if _anzeige_breite(n) <= platz}
-    matrix = [["", *tage]]
-    for name, (_m, _n, werte) in zip(namen, eintraege):
-        matrix.append([name if name in kurz else "", *werte])
-    zeilen = _rechts_tabelle(matrix, links=1)
-    out = zeilen[:1]
-    for name, zeile in zip(namen, zeilen[1:]):
-        out += [zeile] if name in kurz else [name, zeile]
-    return out
+def _ausblick_kurzname(mid: Optional[str], name: str, lang: Lang) -> str:
+    """Kurzname (``telegram.ausblick_zeile_kurz.*``) samt Einheit von ``name``;
+    Groessen ohne Katalogeintrag behalten ``name`` (#3872)."""
+    key = f"telegram.ausblick_zeile_kurz.{mid}"
+    if key not in get_catalog().texte[lang]:
+        return name
+    return t(key, lang) + name.removeprefix(_gedreht_name(mid, lang))
+
+
+def _ausblick_tabelle(eintraege: list[tuple], tage: list[str],
+                      lang: Lang) -> tuple[list[str], list[tuple]]:
+    """(Tabellenzeilen, Eintraege ohne Platz) des gedrehten Ausblicks (#3872): je
+    Groesse genau eine Zeile ``Name Einheit`` + Tageswerte rechtsbuendig. Der Name
+    darf in den freien Platz vor dem ersten Wert ragen; der Kurzname steht nur bei
+    der Groesse, der der Platz fehlt. Passt eine Zeile auch damit nicht, faellt die
+    breiteste dieser Zeilen heraus (nie Gewitter), der Rest wird neu gerechnet."""
+    drin, raus = list(eintraege), []
+    while drin:
+        breiten = [max(_anzeige_breite(x) for x in spalte)
+                   for spalte in zip(tage, *(w for _m, _n, w in drin))]
+        platz = _TG_TABLE_WIDTH - sum(1 + b for b in breiten[1:])
+        namen = [n if _anzeige_breite(f"{n} {w[0]}") <= platz else _ausblick_kurzname(m, n, lang)
+                 for n, (m, _n, w) in zip(_ausblick_namen(drin), drin)]
+        gew = thunder_column_index([{"metric_id": m} for m, _n, _w in drin])
+        ohne_platz = [(_anzeige_breite(" ".join([n, *w])), i)
+                      for i, (n, (_m, _n, w)) in enumerate(zip(namen, drin))
+                      if i != gew and _anzeige_breite(f"{n} {w[0]}") > platz]
+        if not ohne_platz:
+            ende = min(max(_anzeige_breite(n) for n in namen) + 1 + breiten[0], platz)
+            return _rechts_tabelle([
+                [name + _auffuellen(werte[0], ende - _anzeige_breite(name), links=False), *werte[1:]]
+                for name, werte in zip(["", *namen], [tage, *(w for _m, _n, w in drin)])]), raus
+        raus.append(drin.pop(max(ohne_platz)[1]))
+    return [], raus
 
 
 def _ausblick_gedreht(rows: list[dict], metrics, lang: Lang, *,
                       ampel) -> tuple[list[str], list[str], list[tuple], list[str]]:
     """Ausblick mit Auswahl als gedrehte Tabelle (#3840, #3869 Entwurf A):
-    (Tabellenzeilen, zu breite Werte als ``Name: Mo w · Di w``, Groessen ohne
-    Wert als ``(metric_id, Name)``, gebuendelte ``↳``-Vermerke). Gewitter
-    bleibt immer in der Tabelle."""
+    (Tabellenzeilen, Groessen mit zu breiten Werten oder ohne Platz in der
+    Tabelle (#3872) als ``Name: Mo w · Di w``, Groessen ohne Wert als
+    ``(metric_id, Name)``, gebuendelte ``↳``-Vermerke). Gewitter bleibt immer
+    in der Tabelle."""
     eintraege, ohne, gewitter = _gedreht_eintraege(rows, outlook_columns(metrics), lang,
                                                    ampel=ampel)
     tage = [_stage_wochentag(s, lang) for s in rows]
     grenze = min(_AUSBLICK_ZELLE_MAX, _TG_TABLE_WIDTH // max(1, len(tage)) - 1)
-    drin = [all(_anzeige_breite(x) <= grenze for x in w) for _m, _n, w in eintraege]
+    schmal = [e for e in eintraege if all(_anzeige_breite(x) <= grenze for x in e[2])]
+    tabelle, raus = _ausblick_tabelle(schmal, tage, lang)
     # Ausserhalb der Tabelle fehlt die Einheit: teilen sich Groessen einen
     # Kurznamen ("Regen"), steht dort ihr volles Katalog-Label (#3840).
     doppelt = Counter(n for _m, n, _w in eintraege) + Counter(n for _m, n in ohne)
@@ -1144,14 +1162,14 @@ def _ausblick_gedreht(rows: list[dict], metrics, lang: Lang, *,
         return _voller_name(m, lang) if doppelt[n] > 1 else n
 
     breit: list[str] = []
-    for (m, n, werte), in_tabelle in zip(eintraege, drin):
-        if not in_tabelle:
+    for eintrag in eintraege:
+        if eintrag not in schmal or eintrag in raus:
+            m, n, werte = eintrag
             breit += _zellen_packen([f"{name(m, n)}: {tage[0]} {werte[0]}"] + [
                 f"{tag} {w}" for tag, w in zip(tage[1:], werte[1:])], _TG_PROSE_WIDTH)
     vermerke = [(i, v) for i, (stage, detail) in enumerate(zip(rows, gewitter))
                 for v in (detail, stage.get("note")) if v]
-    return (_ausblick_tabelle([e for e, d in zip(eintraege, drin) if d], tage), breit,
-            [(m, name(m, n)) for m, n in ohne],
+    return (tabelle, breit, [(m, name(m, n)) for m, n in ohne],
             [f"{bereiche} ↳ {v}" for bereiche, v in vermerke_gebuendelt(vermerke, tage)])
 
 

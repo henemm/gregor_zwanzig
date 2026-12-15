@@ -781,7 +781,9 @@ python3 .claude/hooks/kanal_validator.py --kanal telegram --kontext vergleich --
     Kontosprache; eine oder mehrere Tabellen, jede mit eigener Zeitspalte und denselben Stunden, jede Spalte nur
     einmal, jede Zeile höchstens 32 Zeichen, keine Einheit (`°`, `%`) in den Zellen. Kein Hinweis auf gekappte Spalten.
   - **3-Tages-Ausblick** sichtbar vor dem aufklappbaren Block: fette Überschrift, höchstens eine Tabelle, jede Zeile
-    höchstens 32 Zeichen, nie ohne Inhalt.
+    höchstens 32 Zeichen, nie ohne Inhalt. Seit #3872 ist jede Größe genau eine Zeile. Verstoß: eine Zeile „ohne
+    Namen“, „ohne Wert unter Mi, Do, Fr“ (`–` zählt als Wert) oder „Wert '41' steht nicht unter Do“ (er endet nicht
+    mit dem Tageskopf). Kurznamen bei Platzmangel („Temp °“, „Gef. °“ / „Feels °“) bestehen.
   - **Vermerke** (`09–11, 14 Uhr ↳ …`, `Mi–Fr ↳ …`): gleicher Text nur einmal, in Kontosprache.
   - **Legende** im Kopf: genau ein aufklappbarer Block, wenn ein Ort einen Stundenverlauf zeigt, sonst keiner; erklärt
     genau die gezeigten Kürzel in deren Folge und Kontosprache, zuletzt die Ampelpunkte; höchstens 44 Zeichen je Zeile.

@@ -1146,7 +1146,7 @@ def test_f004_ort_ohne_stundendaten_kein_block_kein_ohne_wert_aus_stunden():
 def test_f005_breite_ausblickwerte_bleiben_an_ihrem_platz_in_der_tabelle():
     """F005, mit #3869 AC-4 umgekehrt: Given Temperaturspannen ``-15/-12`` / When der
     gedrehte Ausblick gebaut wird / Then bleibt die Temperatur ungekuerzt als erste Zeile
-    ``Temperatur °`` in der Tabelle, nichts davon steht darunter, und jede ``<pre>``-Zeile
+    ``Temp °`` (Kurzname bei Platzmangel, #3872) in der Tabelle, nichts davon steht darunter, und jede ``<pre>``-Zeile
     hat hoechstens 32 Zeichen. (Breitere Werte: Entscheid A.)"""
     result = voll_result()
     loc = result.locations[0]
@@ -1155,11 +1155,11 @@ def test_f005_breite_ausblickwerte_bleiben_an_ihrem_platz_in_der_tabelle():
     result = _ort_ersetzen(result, 0, outlook_hourly_data=punkte)
     msg = _telegram(preset(["temperature", "wind", "gust", "humidity"]), result=result)[1]
     tabelle, danach = _ausblick(msg)
-    gelesen = H.lies_ausblick(tabelle, ["Temperatur °", "Wind km/h", "Böen km/h", "Feuchte %"])
-    assert [n for n, _w in gelesen] == ["Temperatur °", "Wind km/h", "Böen km/h", "Feuchte %"], (
+    gelesen = H.lies_ausblick(tabelle, ["Temp °", "Wind km/h", "Böen km/h", "Feuchte %"])
+    assert [n for n, _w in gelesen] == ["Temp °", "Wind km/h", "Böen km/h", "Feuchte %"], (
         "F005: Zeilen oder Reihenfolge falsch:\n" + "\n".join(tabelle))
     assert gelesen[0][1] == ["-15/-12"] * 3, f"F005: Temperaturwerte falsch: {tabelle}"
-    assert not [z for z in danach if "-15/-12" in z or "Temperatur" in z], danach
+    assert not [z for z in danach if "-15/-12" in z or "Temp" in z], danach
     assert all(len(z) <= 32 for z in tabelle), f"F005: <pre>-Zeile > 32: {tabelle}"
 
 

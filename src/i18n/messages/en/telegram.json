@@ -47,5 +47,7 @@
   "telegram.ausblick_zeile.fresh_snow": "New snow",
   "telegram.ausblick_zeile.freezing_level": "0° level",
   "telegram.ausblick_zeile.snowfall_limit": "Snow line",
-  "telegram.ausblick_zeile.pressure": "Press"
+  "telegram.ausblick_zeile.pressure": "Press",
+  "telegram.ausblick_zeile_kurz.temperature": "Temp",
+  "telegram.ausblick_zeile_kurz.wind_chill": "Feels"
 }

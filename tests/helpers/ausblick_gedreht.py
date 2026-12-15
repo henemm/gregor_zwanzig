@@ -34,26 +34,6 @@ def _enden(text: str) -> list[int]:
     return out
 
 
-def _nach_spalten(zeile: str, enden: list[int]) -> list[str]:
-    """Zellen einer Wertezeile nach den Anzeigespalten der Tageskoepfe."""
-    pos = _enden(zeile)
-    return ["".join(ch for ch, p in zip(zeile, pos) if von < p <= bis)
-            for von, bis in zip([0] + enden, enden)]
-
-
-def namen_einzeilig(tabelle: list[str], namen: frozenset[str] = frozenset()) -> list[str]:
-    """Tabelle mit jedem Zeilennamen vor seinen Werten: steht er seit #3869 allein
-    (er passte nicht vor breite Werte), folgen sie eingerueckt in der naechsten Zeile.
-    ``namen``: bekannte Zeilennamen, falls der Aufrufer die Einrueckung schon entfernt hat."""
-    out = tabelle[:1]
-    for z in tabelle[1:]:
-        if len(out) > 1 and (z.startswith(" ") or out[-1] in namen):
-            out[-1] = f"{out[-1]} {z.strip()}"
-        else:
-            out.append(z)
-    return out
-
-
 @dataclass
 class Ausblick:
     tage: list[str]
@@ -72,15 +52,11 @@ class Ausblick:
             i = kopf.index(tag, start)
             start = i + len(tag)
             tag_enden.append(k_enden[start - 1])
-        zeilen = namen_einzeilig(self.tabelle)[1:]
-        treffer = [z for z in zeilen if z.startswith(name + " ")]
+        treffer = [z for z in self.tabelle[1:] if z.startswith(name + " ")]
         if not treffer:
             return None
         assert len(treffer) == 1, f"Zeilenname {name!r} mehrfach: {treffer}"
         zeile = treffer[0]
-        if zeile not in self.tabelle:  # Name in eigener Zeile: Werte in der naechsten (#3869)
-            i = self.tabelle.index(name)
-            return [w.strip() for w in _nach_spalten(self.tabelle[i + 1], tag_enden)]
         z_enden = _enden(zeile)
         grenzen = [z_enden[len(name) - 1]] + tag_enden
         return ["".join(ch for ch, p in zip(zeile, z_enden) if von < p <= bis).strip()
@@ -133,7 +109,8 @@ def _namen_je_metrik(lang: str) -> list[tuple[str, str]]:
     from app.metric_catalog import _METRICS
     from i18n import t
 
-    namen = []
+    # Kurznamen bei Platzmangel (#3872), woertlich aus der Spec
+    namen = [("Temp °", "temperature"), ("Gef. °", "wind_chill")] if lang == "de" else []
     for m in _METRICS:
         namen.append((m.label(lang), m.id))
         if m.ausblick_einheit is not None:
@@ -161,7 +138,7 @@ def alte_paare(zeilen: list[str], lang: str = "de") -> list[tuple[str, str]]:
     from app.metric_catalog import get_metric
 
     namen = _namen_je_metrik(lang)
-    zeilen = namen_einzeilig([z for z in zeilen if z.strip()], frozenset(n for n, _ in namen))
+    zeilen = [z for z in zeilen if z.strip()]
     tage = zeilen[0].split()
     je_metrik: dict[str, list[str]] = {}
     unter = False

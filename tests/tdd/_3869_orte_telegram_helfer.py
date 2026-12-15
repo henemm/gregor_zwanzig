@@ -289,30 +289,24 @@ def lies_stunden(tabelle: list[str]) -> tuple[list[str], dict[str, list[str]]]:
 
 
 def lies_ausblick(tabelle: list[str], namen: list[str]) -> list[tuple[str, list[str]]]:
-    """[(Zeilenname, Werte Mi Do Fr)] in Lesefolge. ``namen``: die erwarteten
-    Zeilennamen; steht ein Name allein, folgen seine Werte in der nächsten Zeile."""
+    """[(Zeilenname, Werte Mi Do Fr)] in Lesefolge, je Zeile eine Größe (#3872).
+    ``namen``: die erwarteten Zeilennamen; eine Zeile ohne solchen Namen erscheint
+    mit ihrem ganzen Text und ohne Werte."""
     kopf = tabelle[0]
     pos, enden, start = _enden(kopf), [], 0
     for tag in kopf.split():
         start = kopf.index(tag, start) + len(tag)
         enden.append(pos[start - 1])
-    out, i = [], 1
-    while i < len(tabelle):
-        z = tabelle[i]
+    out = []
+    for z in tabelle[1:]:
         name = next((n for n in sorted(namen, key=len, reverse=True)
-                     if z.rstrip() == n or z.startswith(n + " ")), None)
+                     if z.startswith(n + " ")), None)
         if name is None:
             out.append((z.strip(), []))
-            i += 1
             continue
-        if z.rstrip() == name and i + 1 < len(tabelle):
-            i += 1
-            rest = tabelle[i]
-        else:
-            rest = " " * len(name) + z[len(name):]
+        rest = " " * len(name) + z[len(name):]
         assert breite(rest) <= enden[-1], f"Werte ragen über die Tagesspalten: {rest!r}"
         out.append((name, _zellen(rest, enden)))
-        i += 1
     return out
 
 
@@ -415,6 +409,8 @@ AUSBLICK_NAME = {
         "snowfall_limit": ("Snow line", "m"), "pressure": ("Press", "hPa"),
     },
 }
+#: Kurznamen bei Platzmangel (Spec #3872, wörtlich); EN hat keine eigenen.
+AUSBLICK_KURZ = {"de": {"Temperatur °": "Temp °", "Gefühlt °": "Gef. °"}, "en": {}}
 _EINHEIT_AM_ENDE = re.compile(r"(?<=\d)\s?(?:km/h|mm|hPa|cm|°C|°|%|h|m)$")
 
 

@@ -9,9 +9,11 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from datetime import date, timedelta
 
 import _kanal_parser as kp
 from i18n import t
+from i18n.format import fmt_weekday
 
 LANGS = ("de", "en")
 #: Zeichen je ``<pre>``-Zeile und je Kuerzelzeile der Legende; Telegram-Grenze je Nachricht.
@@ -29,6 +31,15 @@ _VERMERK = re.compile(r"^[^↳]* ↳ (.+)$")
 _RICHTUNG = re.compile(r"(?<=\S) [NOSWE]{1,3}(?= |$)")
 #: Kurzname im Ausblick, den sich zwei Groessen teilen ("Regen"): die Einheit entscheidet.
 _EINHEIT_BEI_GLEICHEM_NAMEN = {"rain_probability": "%", "precipitation": "mm"}
+#: Im Ausblick nicht waehlbar, daher ohne Zeilennamen im Katalog (von Hand).
+_NICHT_IM_AUSBLICK = frozenset({
+    "temperature_cold", "temperature_night", "temperature_day_low", "temperature_day_high",
+    "wind_chill_night", "wind_chill_day_low", "wind_chill_day_high", "cape", "confidence"})
+#: Groessen mit Kurznamen bei Platzmangel (#3872).
+_MIT_KURZNAMEN = frozenset({"temperature", "wind_chill"})
+#: Einheit hinter dem Zeilennamen der Ausblick-Tabelle und Tageskuerzel ihres Kopfs (#3872).
+_NAMENS_EINHEIT = re.compile(r" (?:km/h|km|hPa|mm|cm|[mh%°])(?= |$)")
+_TAGE = {fmt_weekday(date(2024, 1, 1) + timedelta(days=i), sp) for sp in LANGS for i in range(7)}
 
 
 # --------------------------------------------------------------------------- #
@@ -220,9 +231,56 @@ def pruefe_stunden(wo: str, block: "tuple[str, list[str]] | None", lang: str) ->
     return fehler + _vermerk_doppelt(wo, vermerke), kuerzel
 
 
+def _ausblick_namen(mid: str, lang: str) -> set[str]:
+    """Voller Name, Zeilenname und Kurzname bei Platzmangel (#3872) einer Groesse."""
+    kurz = {t(f"telegram.ausblick_zeile_kurz.{mid}", lang)} if mid in _MIT_KURZNAMEN else set()
+    return {_name(mid, lang), t(f"telegram.ausblick_zeile.{mid}", lang)} | kurz
+
+
+def _namen_ende(zeile: str) -> int:
+    """Zeichenstelle hinter Name und Einheit einer Ausblickzeile, 0 = ohne Namen."""
+    ende = max((len(name) for mid in kp.TELEGRAM_WERT_LABELS if mid not in _NICHT_IM_AUSBLICK
+                for sp in LANGS for name in _ausblick_namen(mid, sp) if f"{zeile} ".startswith(f"{name} ")), default=0)
+    einheit = _NAMENS_EINHEIT.match(zeile, ende) if ende else None
+    return einheit.end() if einheit else ende
+
+
+def _worte(zeile: str, ab: int = 0) -> list[tuple[str, int, int]]:
+    """(Wort, Anfang, Ende) ab Zeichenstelle ``ab``, Anfang und Ende in Anzeigebreite."""
+    return [(m.group(), breite(zeile[:m.start()]), breite(zeile[:m.end()]))
+            for m in re.finditer(r"\S+", zeile) if m.start() >= ab]
+
+
+def _ausblick_zeilen(wo: str, tabelle: list[str]) -> list[str]:
+    """Jede Zeile der gedrehten Ausblick-Tabelle traegt einen Namen und unter jedem Tag
+    einen Wert, der mit dem Tageskopf endet (#3872); ``–`` ist ein Wert. Der feste
+    Ausblick (Zeile je Tag, kein Kopf aus Tageskuerzeln) ist nicht gemeint."""
+    tage = _worte(tabelle[0])
+    if not tage or any(tag not in _TAGE for tag, _a, _e in tage):
+        return []
+    fehler: list[str] = []
+    for zeile in tabelle[1:]:
+        was = f"{wo}: 3-Tages-Ausblick, Zeile '{zeile}'"
+        ab = _namen_ende(zeile)
+        if not ab:
+            fehler.append(f"{was} ohne Namen einer Groesse")
+        # Spalte = erster Tag, dessen Kopf hinter dem Wortanfang endet; es zaehlt ihr letztes Wort.
+        letztes: dict[int, tuple[str, int]] = {}
+        for wort, anfang, ende in _worte(zeile, ab):
+            spalte = next((i for i, (_t, _a, e) in enumerate(tage) if anfang < e), len(tage) - 1)
+            letztes[spalte] = (wort, ende)
+        leer = [tag for i, (tag, _a, _e) in enumerate(tage) if i not in letztes]
+        if leer:
+            fehler.append(f"{was} ohne Wert unter {', '.join(leer)}")
+        fehler += [f"{was}: Wert '{wort}' steht nicht unter {tage[i][0]}"
+                   for i, (wort, ende) in letztes.items() if ende != tage[i][2]]
+    return fehler
+
+
 def pruefe_ausblick(wo: str, block: "tuple[str, list[str]] | None", lang: str,
                     an: bool) -> tuple[list[str], list[str]]:
-    """(Verstoesse, Klartextzeilen) des sichtbaren 3-Tages-Ausblicks."""
+    """(Verstoesse, Klartextzeilen) des sichtbaren 3-Tages-Ausblicks: hoechstens eine
+    Tabelle bis 32 Zeichen, je Groesse genau eine Zeile (``_ausblick_zeilen``)."""
     titel = ausblick_titel()
     if block is None:
         return ([f"{wo}: 3-Tages-Ausblick fehlt (Kopf '{titel[lang]}' sichtbar vor dem "
@@ -236,7 +294,7 @@ def pruefe_ausblick(wo: str, block: "tuple[str, list[str]] | None", lang: str,
     if len(tabellen) > 1:
         fehler.append(f"{wo}: 3-Tages-Ausblick mit {len(tabellen)} Tabellen statt einer")
     for tabelle in tabellen:
-        fehler += _zu_breit(wo, tabelle)
+        fehler += _zu_breit(wo, tabelle) + _ausblick_zeilen(wo, tabelle)
     vermerke = []
     for zeile in text:
         if kp.wert_symbol(zeile)[0] is not None:
@@ -260,7 +318,7 @@ def _ausblick_groessen(zeilen: list[str], gewaehlt: list[str], lang: str) -> tup
     gewinnt (``Snow line`` vor ``Snow``); teilen sich zwei gewaehlte Groessen einen Namen,
     entscheidet die Einheit. Ohne Einheit (Ampelpunkte) bleibt offen, welche es ist."""
     namen = {(mid, name) for mid in gewaehlt if mid in kp.TELEGRAM_WERT_LABELS
-             for name in (_name(mid, lang), t(f"telegram.ausblick_zeile.{mid}", lang))}
+             for name in _ausblick_namen(mid, lang)}
     out: set[str] = set()
     vielleicht: set[str] = set()
     for zeile in zeilen:

@@ -161,8 +161,8 @@ def _winterausblick() -> list:
 def test_zellbreite_sieben_zeichen_in_der_tabelle_acht_darunter():
     msg = H.telegram(H.abo(["wind", "temperature", "precip_type"]),
                      result=H.ergebnis(H.ort(outlook=_winterausblick())))[1]
-    ist = _ausblick(msg, ["Wind km/h", "Temperatur °", "Art"])
-    assert ist == {"Wind km/h": ["33"] * 3, "Temperatur °": ["-12/-10"] * 3}, msg
+    ist = _ausblick(msg, ["Wind km/h", "Temp °", "Art"])
+    assert ist == {"Wind km/h": ["33"] * 3, "Temp °": ["-12/-10"] * 3}, msg
     assert H.sichtbare_zeilen(msg)[-1] == "Art: Mi Eisregen · Do Eisregen · Fr Eisregen", msg
 
 
