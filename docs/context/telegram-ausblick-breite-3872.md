@@ -45,3 +45,14 @@ narrow.py, telegram.json (de, en), Orte-Prüfer: rund 60 Zeilen. Dazu Tests und 
 
 ### Risiko
 Niedrig. Kein Datenschema, keine anderen Kanäle.
+
+## Übergabe an Spec, Tests und Nachweis
+- Issue-Kommentar mit Analyse und Vorschau ist gepostet (15.12.2026). Entwurf A ist eine Tech-Lead-Entscheidung, Henning hat sie nicht gesehen.
+- Rechenregel: Name + 1 + Breite(erster Wert) <= 32 − Summe(1 + Breite der Spalten 2..n). Ende der ersten Tagesspalte = min(längster Name + 1 + Breite Spalte 1, dieser Platz); heute passende Tabellen bleiben zeichengleich.
+- Kurznamen: Katalog `telegram.ausblick_zeile_kurz.{temperature,wind_chill}`, DE Temp/Gef., EN Temp/Feels, Einheit angehängt.
+- Strukturtest über alle wählbaren Ausblickgrößen mit Extremwerten, DE und EN: je Größe eine Zeile, höchstens 32 Zeichen, Werte enden unter dem Tageskopf.
+- Leser verschärfen, die die zweizeilige Form dulden: `lies_ausblick` (`tests/tdd/_3869_orte_telegram_helfer.py`), `namen_einzeilig` und `werte` (`tests/helpers/ausblick_gedreht.py`). `test_zellbreite_sieben_zeichen_in_der_tabelle_acht_darunter` erwartet „Temperatur °“.
+- Orte-Prüfer `pruefe_ausblick`: Zeile ohne Namen oder ohne Wert unter jedem Tag melden; `_ausblick_groessen` muss die Kurznamen kennen.
+- Staging-Nachweis (echt zugestellt, 393 und 375 pt, hell und dunkel): Vorlage `docs/artifacts/orte-telegram-nachpruefung-3869/werkzeug/lauf.py`, `render_ios.py` eine Ebene höher. Erfundene Ortsnamen, Koordinaten mit zweistelligen Minusgraden tief und hoch an allen drei Tagen; zwischen DE und EN mindestens 60 s Pause.
+- Bilder: `/tmp/claude-1000/s/034238028588/scratchpad/shot.sh` rendert auf dem iMac in `~/gz3872` (Ordner am Ende löschen; iMac-Platte war fast voll).
+- Server-Checkout nicht anfassen. Leitung: herdr-Agent gzleitung (wAQ). Nach Abschluss Leitung benachrichtigen und eigenen herdr-Bereich selbst schließen.
