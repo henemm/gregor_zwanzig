@@ -114,3 +114,13 @@ Noch nicht geändert: Änderungen an den Prüfwerkzeugen brauchen Hennings getip
 - Zusatz der Leitung (wAQ): Leerzeichen im Gewittervermerk („4 Uhr(mittel · 7 Uhr)“) in diesem Durchgang beheben, im Handybild-Beleg zeigen, andere Kanäle prüfen und im Issue vermerken. Danach Nachprüfung der Änderung durch denselben Adversary.
 - PO-Entscheidung 2026-12-15: Gate-Grenze einmalig auf 650, weil das Gate den Prüfer mitzählt; App-Code (`src`) bleibt unter 450.
 - Leerzeichen-Befund: Orte-Ausblickvermerk und Trip-Ausblick mit Auswahl betroffen (behoben); fester Trip-Ausblick betroffen, bleibt wegen AC-12; Mail nicht betroffen; SMS, Premium-SMS und Kurzform bewusst ohne Leerzeichen (`sms_format.md`).
+
+## Übergabe an /60-validate (2026-12-15, 15:00 MEZ)
+
+- Commit f161dd695 enthält die Umsetzung; Volllauf davor 30819 grün, Adversary VERIFIED (3 Runden). Noch nicht committet: dieses Dokument und das neu gestempelte Briefing. `.claude/gate-events.jsonl` und `.claude/herdr_plan_pane.log` nie mitliefern.
+- AC-14 trägt jetzt das Label „(nachgelagert)“. Deshalb wurde die Spec über `phase3_spec` mit neuem Briefing automatisch neu freigegeben.
+- OFFEN, zuerst erledigen: Die GREEN-Freigabe ging dabei verloren, `auto-green` meldete `human`, weil der Testnachweis älter als 30 Minuten war. Die Phasen wurden trotzdem bis `phase7_validate` weitergeschaltet. Nachholen: benannte Dateien aus `green-targeted.txt` frisch laufen lassen, Artefakt neu registrieren, `auto-green`; `status` muss „GREEN Approved: Yes“ zeigen.
+- AC-14 auf Staging: sechs Konfigurationen aus `~/.cache/gz3869` (privat) mit `werkzeug/lauf.py` (Pfad `S` auf das eigene Scratchpad setzen), DE und EN nicht direkt hintereinander (60 s Pause), Orte-Prüfer je Zustellung. Steht dort ein HINWEIS, die Stundenspalten gegen die Mail desselben Versands halten. Ein mehrstufiges Gewitter mit dem Prüfer direkt belegen.
+- Handybilder nur mit erfundenen Orten ins Issue, B1 bis B9 einzeln, dazu der Gewittervermerk „4 Uhr (mittel · 7 Uhr)“.
+- Im Issue vermerken: fester Trip-Ausblick in Telegram zeigt weiter „Uhr(“ (AC-12), Mail nicht betroffen, SMS/Premium-SMS/Kurzform gewollt ohne Leerzeichen.
+- Nach Abschluss Leitung wAQ (Agent gzleitung) per `herdr agent prompt` benachrichtigen, eigenen Bereich zeitversetzt schließen.

@@ -3,7 +3,7 @@ entity_id: telegram_orte_nachpruefung_3869
 type: bugfix
 created: 2026-12-15
 updated: 2026-12-15
-status: draft
+status: implemented
 workflow: orte-telegram-nachpruefung-3869
 supersedes: []
 version: "1.0"
