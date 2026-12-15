@@ -56,3 +56,8 @@ Niedrig. Kein Datenschema, keine anderen Kanäle.
 - Staging-Nachweis (echt zugestellt, 393 und 375 pt, hell und dunkel): Vorlage `docs/artifacts/orte-telegram-nachpruefung-3869/werkzeug/lauf.py`, `render_ios.py` eine Ebene höher. Erfundene Ortsnamen, Koordinaten mit zweistelligen Minusgraden tief und hoch an allen drei Tagen; zwischen DE und EN mindestens 60 s Pause.
 - Bilder: `/tmp/claude-1000/s/034238028588/scratchpad/shot.sh` rendert auf dem iMac in `~/gz3872` (Ordner am Ende löschen; iMac-Platte war fast voll).
 - Server-Checkout nicht anfassen. Leitung: herdr-Agent gzleitung (wAQ). Nach Abschluss Leitung benachrichtigen und eigenen herdr-Bereich selbst schließen.
+
+## Übergabe RED → Umsetzung (15.12.2026)
+- Tests: `tests/tdd/test_3872_telegram_ausblick_breite.py` (Rechenregel als `_soll_tabelle`), Leser verschärft, `test_f005_*` (#3840) und zwei #3869-Tests auf Kurznamen umgestellt. Rotlauf: `docs/artifacts/telegram-ausblick-breite-3872/test-red-output.txt`.
+- Auffangnetz: passt etwas auch mit Kurzname nicht, immer nur die EINE Größe mit dem größten Platzbedarf herausnehmen (nie Gewitter), neu rechnen, wiederholen. Sonst fielen bei vier Tagen auch „Wind“ und „Gefühlt“ heraus.
+- Wortlaut der Prüfer-Meldungen: „ohne Namen“, „ohne Wert unter Mi, Do, Fr“, „Wert '41' steht nicht unter Do“. Ein „–“ zählt als Wert.

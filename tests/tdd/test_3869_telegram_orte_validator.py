@@ -95,7 +95,7 @@ ORT_FAELSCHUNGEN = {
     "unbekanntes_kuerzel": ([("<pre>Zt CT HU", "<pre>Zt XX HU")], "unbekanntes Kuerzel 'XX'"),
     "zeitspalte_fremdsprache": ([("<pre>Zt CT HU", "<pre>Hr CT HU")], "beginnt mit 'Hr' statt der Zeitspalte"),
     # B2/B4 Ausblick
-    "ausblick_zeile_zu_breit": ([("Wind km/h     33", "Wind km/h        33")],
+    "ausblick_zeile_zu_breit": ([("Wind km/h       33", "Wind km/h          33")],
                                 "Zeichen breit (hoechstens 32 Zeichen)"),
     "ausblick_ueberschrift_nicht_fett": ([("<b>3-Tages-Ausblick</b>", "3-Tages-Ausblick")],
                                          "Ueberschrift '3-Tages-Ausblick' ist nicht fett"),
@@ -157,7 +157,7 @@ NICHT_IM_VERLAUF = "gewaehlt, aber nicht im Stundenverlauf: "
 
 
 @pytest.mark.parametrize("lang,zeile,name", [
-    ("de", "Wolken %      54     54     54\n", "Bewölkung"),
+    ("de", "Wolken %        54     54     54\n", "Bewölkung"),
     ("en", "Cloud %       54    54    54\n", "Cloud cover")], ids=SPRACHEN)
 def test_fehlende_ausblickzeile_ohne_nennung_faellt_auf(tmp_path, lang, zeile, name):
     """Eine fuer den Ausblick gewaehlte Groesse fehlt dort, ohne in "ohne Wert" zu stehen ->
@@ -345,7 +345,7 @@ def test_zwei_ausblick_tabellen_fallen_auf(tmp_path):
     """B2: alle Ausblickzeilen stehen da, aber auf zwei Tabellen mit eigenem Tageskopf
     verteilt -> Exit 1, allein wegen der Anzahl."""
     roh, msgs = _basis()
-    kopf = "              Mi     Do     Fr\n"
+    kopf = "                Mi     Do     Fr\n"
     geteilt = _ersetze(msgs[1], ("\nRegen %  ", f"</pre>\n<pre>{kopf}Regen %  "))
     assert len(H.ausblicktabellen(geteilt)) == 2, geteilt
     _genau_ein_verstoss(_pruefe(tmp_path, roh, [msgs[0], geteilt]), "3-Tages-Ausblick mit 2 Tabellen statt einer")

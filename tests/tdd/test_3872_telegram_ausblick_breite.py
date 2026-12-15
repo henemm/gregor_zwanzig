@@ -145,6 +145,31 @@ def test_ac2_waechter_breiter_wert_nur_am_ersten_tag_zaehlt_je_tag():
         "Temperatur ° -12/-10 3/8 3/8")
 
 
+def test_ac2_schmaler_erster_wert_behaelt_vollen_namen():
+    """AC-2: über den Namen entscheidet der ERSTE Tageswert: 3/8 lässt "Temperatur °" Platz
+    (12 + 1 + 3 = 16 = 32 - 2 x 8), auch wenn die späteren Tage breit sind."""
+    punkte = H.ausblick(je=lambda d, h: {
+        **_frost(d, h), **({"t2m_c": 3.0 if h < 12 else 8.0} if d == 0 else {})})
+    tabelle = _tabelle(_nachricht(["temperature", "wind"], punkte))
+    assert tabelle == [
+        "              Mi      Do      Fr",
+        "Temperatur ° 3/8 -12/-10 -12/-10",
+        "Wind km/h     33      41      38"]
+    assert H.breite(tabelle[1]) == 32
+
+
+def test_ac2_breiter_erster_wert_kuerzt_trotz_schmalem_letzten():
+    """AC-2 (Gegenfall): erster Wert breit, letzter schmal: "Temp °". Die gefühlte Temperatur
+    ist umgekehrt, hält die letzte Spalte breit und behält "Gefühlt °"."""
+    punkte = H.ausblick(je=lambda d, h: {
+        "t2m_c": (3.0 if h < 12 else 8.0) if d == 2 else (-12.0 if h < 12 else -10.0),
+        "wind_chill_c": (-12.0 if h < 12 else -10.0) if d == 2 else (3.0 if h < 12 else 8.0)})
+    assert _tabelle(_nachricht(["temperature", "wind_chill"], punkte)) == [
+        "              Mi      Do      Fr",
+        "Temp °   -12/-10 -12/-10     3/8",
+        "Gefühlt °    3/8     3/8 -12/-10"]
+
+
 # ═══════════════════════════ AC-3: alle wählbaren Größen ═════════════════════
 
 
