@@ -1,0 +1,59 @@
+{
+  "verified_commit": "7809caf1520329c890412214251cdca2e0a6ca5e",
+  "findings": [
+    {
+      "ac": "AC-14",
+      "status": "PASS",
+      "url": "/api/briefings/{id}/send?kind=vergleich&channel=telegram",
+      "evidence": "Sechs Konfigurationen (DE und EN, 1/3/8 Orte) als Wegwerf-Nutzer zugestellt, Orte-Pruefer je Zustellung Exit 0, in 393 pt und 375 pt gerendert, B1 bis B9 einzeln am Bild abgehakt, keine Tabellenzeile bricht um",
+      "workflow": "orte-telegram-nachpruefung-3869"
+    },
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/api/briefings/{id}/send",
+      "evidence": "Stundenspalten gegen die Mail desselben Versands gehalten (5 Konfigurationen): alle Spalten mit Wert vorhanden, Sichtweite auch in der Mail ohne Wert",
+      "workflow": "orte-telegram-nachpruefung-3869"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "/api/briefings/{id}/send",
+      "evidence": "Gewitterlage zugestellt: je eine Zeile '06-23 Uhr' und 'Do-Sa'. Mehrstufiger Vermerk '4 Uhr (mittel, 7 Uhr)' kam live nicht vor, nur lokal mit echtem Renderer und Pruefer DE/EN Exit 0 belegt",
+      "workflow": "orte-telegram-nachpruefung-3869"
+    },
+    {
+      "ac": "AC-9",
+      "status": "PASS",
+      "url": "/api/briefings/{id}/send",
+      "evidence": "Amtliche Warnung zugestellt: 'Di 15.12. 20:00 - Mi 16.12. 10:00'",
+      "workflow": "orte-telegram-nachpruefung-3869"
+    },
+    {
+      "ac": "AC-12",
+      "status": "PASS",
+      "url": "/api/briefings/{id}/send",
+      "evidence": "Mail Trip und Orte DE/EN, SMS, Premium-SMS und Telegram Trip und Orte DE/EN, Windrichtungs-Faerbung DE/EN: alle Validatoren Exit 0. Trip-Mail DE im ersten Anlauf mit Zeitueberschreitung waehrend paralleler Laeufe, Wiederholung bestanden. Telegram-Live 10 von 10",
+      "workflow": "orte-telegram-nachpruefung-3869"
+    }
+  ],
+  "verified_at": "2026-12-15T15:01:33.766255+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Orte-Telegram B1 bis B9 auf Staging zugestellt, geprueft und am Bild abgehakt",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "orte-telegram-nachpruefung-3869": {
+      "verdict": "VERIFIED: Orte-Telegram B1 bis B9 auf Staging zugestellt, geprueft und am Bild abgehakt",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-15T15:01:33.766255+00:00"
+    }
+  }
+}
