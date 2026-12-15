@@ -26,13 +26,15 @@ Bug. Nachgestellt mit dem echten Renderer (Testhelfer #3869, Winterausblick) und
 ### Messung
 - Spannen `tief/hoch` gibt es nur bei Temperatur und gefühlter Temperatur. Alle anderen Größen haben höchstens 4 bis 5 Zeichen je Wert (Wortwerte bis 7, dort ist der Name kurz).
 - Name + Leerzeichen + erster Wert haben zusammen mindestens 16 Zeichen Platz. Darüber liegen nur „Temperatur °“ (12 + 1 + 7) und „Gefühlt °“ (9 + 1 + 7).
+- Nachgemessen am echten Renderer (alle 23 Ausblickgrößen, Extremwerte, Roh und Einfach, DE und EN): Über 16 liegen nur Temperatur (20) und gefühlte Temperatur (17), beide DE. Genau 16 brauchen „0°-Grenze m“, „SF-Grenze m“, „Snow line m“ mit vierstelligem Wert. „Neuschnee cm“ käme erst ab 1000 cm je Tag darüber (unrealistisch).
 - 32 Zeichen passen auf 375 pt (rechnerisch 36), bei 393 pt 39.
 
 ### Lösung (gewählt, A)
 1. Der Name darf in den freien Platz vor dem ersten Tageswert hineinragen; die Werte bleiben rechtsbündig unter ihrem Tag.
 2. Nur wenn das nicht reicht, steht ein Kurzname: `Temp °`, `Gef. °` (EN `Temp °`, `Feels °`).
 3. Die Form „Name allein, Werte darunter“ entfällt. Tabellen, die heute schon passen, bleiben Zeichen für Zeichen gleich.
-4. Der Orte-Prüfer meldet jede Tabellenzeile ohne Namen oder ohne Wert unter jedem Tag.
+4. Auffangnetz: Passt eine Zeile trotz Kurzname nicht, steht die Größe ungekürzt unter der Tabelle (`Name: Mi w · Do w · Fr w`, vorhandene Form für zu breite Werte), nie zweizeilig und nie gekürzt.
+5. Der Orte-Prüfer meldet jede Tabellenzeile ohne Namen oder ohne Wert unter jedem Tag.
 
 ### Alternativen
 - **B Tabelle nach Tagen teilen** (wie der Stundenverlauf): volle Namen, aber jede Größe zweimal und der Dreitagesvergleich zerrissen. Verstößt gegen „jede Größe bleibt eine Zeile“.
