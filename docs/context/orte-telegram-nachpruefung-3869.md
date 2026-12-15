@@ -62,5 +62,6 @@ Ohne Befund: 32 Zeichen passen (ab 375 pt, auch quer), Spalten mit Emoji fluchte
 ### Alternativen
 A: „Einfach“ als Ampelpunkt wie in der Mail. B: „Einfach“ als Wort, unterscheidet „stark“/„sehr stark“. Beide zeigen alle Spalten. Kippt: ADR-0134 (Ausblick im aufklappbaren Teil), Kappungshinweis aus #3840.
 
-### Open Questions
-- [ ] PO: A oder B; B9 auffällige Werte sichtbar?
+### PO-Entscheidung 2026-12-15
+- [x] Entwurf A (Ampelpunkt in beiden Tabellen), B verworfen.
+- [x] B9: Werte ab Gelb immer sichtbar, in Nutzer-Reihenfolge, zusätzlich zu den ersten sieben.
