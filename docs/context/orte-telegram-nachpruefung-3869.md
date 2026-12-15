@@ -28,7 +28,7 @@ ADR-0095 (Kanalparität), ADR-0134 (Nachricht je Ort), ADR-0042 (Namensform), #3
 Bug (Nachprüfung #3840). Ergebnis: **nicht vollständig gelöst**.
 
 ### Messweg
-- 6 Konfigurationen echt über Staging zugestellt (15.12.2026, Stand a3d2c17ff): 17 Werte DE/EN (Auswahl und Formen wie im produktiven Vergleich, erfundene Orte), Gewitterlage (Rohwerte), Bergorte mit Warnung und langem Namen, 1 Ort, 8 Orte Standardvorlage. Dazu je die Mail desselben Versands.
+- 6 Konfigurationen echt über Staging zugestellt (15.12.2026, Stand a3d2c17ff): 17 Werte DE/EN (erfundene Orte), Gewitterlage (Rohwerte), Bergorte mit Warnung und langem Namen, 1 Ort, 8 Orte Standardvorlage. Zu drei davon die Mail derselben Konfiguration.
 - `entities` der Telegram-Antwort gelesen: `pre` liegt innerhalb `expandable_blockquote`.
 - Darstellung aus dem offenen Telegram-iOS-Quelltext nachgebildet (Menlo 13 pt in `<pre>`, Zitat 14 pt, zugeklappt ab 3 Zeilen, `pre` teilt das Zitat in mehrere Blöcke) und auf macOS mit echtem Menlo/Apple-Emoji gerendert. Kein Foto eines echten iPhones.
 
