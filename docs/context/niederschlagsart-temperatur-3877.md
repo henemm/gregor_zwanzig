@@ -87,3 +87,10 @@ Nachgelagert lesen alle Stellen `dp.wmo_code`/`dp.precip_type`. Schnee-Codes hab
 
 ### Open Questions
 - keine für den PO; die Schwellen sind belegt.
+
+### Gegenprüfung (Teilagent, nur lesend; Variante A bestätigt)
+Auflagen für die Spec:
+- Punkte ohne `wmo_code` bleiben ganz unberührt, auch ihre `precip_type` (GeoSphere-Reihe im Totalausfall läuft ebenfalls durch `_abschliessen`).
+- Die Regel dreht nur eine vorhandene Art (Regen/Schnee) und legt nie eine an; trockene Stunden bleiben ohne Art.
+- Aufruf nach `_enrich_thunder`, neben `normalisiere_bewoelkung`; gleicher Aufruf in `fixture.py`.
+- `wmo_code` ist danach nicht mehr der Rohcode: ADR und `decision_matrix.md` nennen es.
