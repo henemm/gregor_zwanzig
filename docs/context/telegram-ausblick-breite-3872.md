@@ -1,0 +1,45 @@
+# Context: telegram-ausblick-breite-3872
+
+## Request Summary
+Im 3-Tages-Ausblick der Orts-Telegram-Nachricht rücken breite Werte (dreimal `-12/-10`) unter ihren Namen. Jede Größe soll eine Zeile bleiben, auch auf 375 pt, ohne gekürzte Werte.
+
+## Related Files
+| Datei | Relevanz |
+|---|---|
+| `src/output/renderers/narrow.py` (`_ausblick_tabelle`, `_ausblick_namen`, `_ausblick_gedreht`) | baut die Tabelle, setzt zu lange Namen in eine eigene Zeile |
+| `src/i18n/messages/{de,en}/telegram.json` (`telegram.ausblick_zeile.*`) | Zeilennamen |
+| `.claude/hooks/_telegram_pruefung_orte_tabellen.py` (`pruefe_ausblick`) | Orte-Prüfer, kennt bisher nur die Zeilenbreite |
+| `tests/tdd/test_3869_telegram_orte_nachpruefung.py`, `tests/tdd/_3869_orte_telegram_helfer.py`, `tests/helpers/ausblick_gedreht.py` | Leser akzeptieren heute die zweizeilige Form |
+| `docs/reference/telegram_format.md`, `docs/reference/mail_validators.md` | beschreiben die zweizeilige Form |
+
+## Existing Specs
+`docs/specs/modules/telegram_orte_nachpruefung_3869.md` (Abschnitt „Breite Werte im Ausblick“, AC-4), ADR-0042 (Namensform), ADR-0134.
+
+## Analysis
+
+### Type
+Bug. Nachgestellt mit dem echten Renderer (Testhelfer #3869, Winterausblick) und im Nachweisbild 2 von #3869.
+
+### Ursache
+`_ausblick_tabelle` gibt jedem Namen nur die Namensspalte: `32 − Summe(1 + breiteste Zelle je Tag)`. Bei drei Spalten mit 7 Zeichen bleiben 8. Schon „Wind km/h“ (9) passt nicht, obwohl vor der kurzen Zahl „33“ fünf Zeichen frei sind. Alle zu langen Namen bekommen eine eigene Zeile.
+
+### Messung
+- Spannen `tief/hoch` gibt es nur bei Temperatur und gefühlter Temperatur. Alle anderen Größen haben höchstens 4 bis 5 Zeichen je Wert (Wortwerte bis 7, dort ist der Name kurz).
+- Name + Leerzeichen + erster Wert haben zusammen mindestens 16 Zeichen Platz. Darüber liegen nur „Temperatur °“ (12 + 1 + 7) und „Gefühlt °“ (9 + 1 + 7).
+- 32 Zeichen passen auf 375 pt (rechnerisch 36), bei 393 pt 39.
+
+### Lösung (gewählt, A)
+1. Der Name darf in den freien Platz vor dem ersten Tageswert hineinragen; die Werte bleiben rechtsbündig unter ihrem Tag.
+2. Nur wenn das nicht reicht, steht ein Kurzname: `Temp °`, `Gef. °` (EN `Temp °`, `Feels °`).
+3. Die Form „Name allein, Werte darunter“ entfällt. Tabellen, die heute schon passen, bleiben Zeichen für Zeichen gleich.
+4. Der Orte-Prüfer meldet jede Tabellenzeile ohne Namen oder ohne Wert unter jedem Tag.
+
+### Alternativen
+- **B Tabelle nach Tagen teilen** (wie der Stundenverlauf): volle Namen, aber jede Größe zweimal und der Dreitagesvergleich zerrissen. Verstößt gegen „jede Größe bleibt eine Zeile“.
+- **C Grenze auf 36 Zeichen anheben:** volle Namen, aber auf 375 pt ohne Reserve; bei etwas größerer Schrift bricht die ganze Tabelle um. Kippt die Grenze 32 aus #1001 AC-9.
+
+### Affected Files
+narrow.py, telegram.json (de, en), Orte-Prüfer: rund 60 Zeilen. Dazu Tests und Referenzdoku. Geteilt mit dem Trip-Ausblick mit Auswahl (gleicher Fehler, gleiche Behebung).
+
+### Risiko
+Niedrig. Kein Datenschema, keine anderen Kanäle.
