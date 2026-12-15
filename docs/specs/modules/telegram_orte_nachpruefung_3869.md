@@ -149,7 +149,7 @@ Größen auf „Einfach“ stehen ohne Einheit („W Wind mit Richtung“), „m
 - **AC-13:** Given zwei Nutzer mit verschiedenen Orten, Auswahlen und Ampel-Einstellungen / When Vorschau und Versand für beide gebaut werden / Then enthalten Legende, Stundenverlauf, Ampelpunkte und Ausblick nur Auswahl und Werte des jeweiligen Nutzers, und Vorschau und Versand liefern denselben Text.
   - Test: Zwei Nutzer mit getrennten Datenverzeichnissen über `compare_kanaltexte_rendern` und den Versandpfad.
 
-- **AC-14:** Given die sechs Konfigurationen der Nachprüfung / When sie nach der Auslieferung auf Staging erneut echt zugestellt und in iPhone-Breite gerendert werden / Then ist jeder der neun Befunde B1 bis B9 an einem Bild als behoben belegt, keine Tabellenzeile bricht um und der Beleg mit erfundenen Orten steht im Issue.
+- **AC-14 (nachgelagert):** Given die sechs Konfigurationen der Nachprüfung / When sie nach der Auslieferung auf Staging erneut echt zugestellt und in iPhone-Breite gerendert werden / Then ist jeder der neun Befunde B1 bis B9 an einem Bild als behoben belegt, keine Tabellenzeile bricht um und der Beleg mit erfundenen Orten steht im Issue.
   - Test: Live-Prüfung mit dem Prüfwerkzeug aus `docs/artifacts/orte-telegram-nachpruefung-3869/`, Abhakliste B1 bis B9 mit Bild.
 
 ## Test Plan

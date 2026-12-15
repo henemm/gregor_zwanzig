@@ -18,6 +18,7 @@ import re
 import unicodedata
 from dataclasses import dataclass
 from datetime import date
+from functools import lru_cache
 from typing import TYPE_CHECKING, Optional
 from zoneinfo import ZoneInfo
 
@@ -84,6 +85,10 @@ _TG_PROSE_WIDTH = 56
 # den breitest moeglichen Zellwerten — siehe
 # tests/tdd/test_issue_1001_telegram_bubbles.py::TestAC9TableWidthLimitStructural.
 _TG_TABLE_WIDTH = 32
+
+# #3869 (AC-4): breiteste Zelle des gedrehten Ausblicks ("-12/-10"); breitere
+# Werte (lange Woerter, Bezugshoehen) stehen unter der Tabelle.
+_AUSBLICK_ZELLE_MAX = 7
 
 
 def _col_key(metric_id: str) -> Optional[str]:
@@ -537,8 +542,8 @@ def _amtliche_warnungen(
     ordered = _sort_notices(notices)
     zeilen = [warn_zeile(
         _level_emoji(n.alert.level), _display_label(n.alert, lang=lang),
-        _format_validity(n.alert, tz=tz, lang=lang) if n.alert.valid_from and n.alert.valid_to
-        else "", n.scope_label,
+        _format_validity(n.alert, tz=tz, lang=lang, telegram=True)
+        if n.alert.valid_from and n.alert.valid_to else "", n.scope_label,
     ) for n in ordered]
     quellen = [" · ".join(dict.fromkeys(
         official_alert_source_label(a.source, lang=lang) for a in alerts))]
@@ -958,16 +963,62 @@ def _rechts_tabelle(matrix: list[list[str]], *, links: int = 0) -> list[str]:
                      for i, (c, b) in enumerate(zip(z, breiten))).rstrip() for z in matrix]
 
 
-def _tabelle_gekappt(matrix: list[list[str]], width: int) -> tuple[list[str], int]:
-    """(Zeilen, Zahl gekappter Spalten): haengt hintere Spalten ab, bis jede
-    Zeile in ``width`` passt -- Kappung statt Umbruch, je Datenzeile genau eine
-    Zeile (#3840). Die erste Spalte (Zeit) bleibt immer."""
-    n = len(matrix[0])
-    for k in range(n, 1, -1):
-        zeilen = _rechts_tabelle([z[:k] for z in matrix])
-        if max(max(_anzeige_breite(z), len(z)) for z in zeilen) <= width:
-            break
-    return zeilen, n - k
+def _spalten_aufteilen(breiten: list[int], platz: int) -> tuple[int, ...]:
+    """Spaltenzahl je Tabelle (#3869 B1): kleinste Tabellenzahl, bei der jede in
+    ``platz`` passt (je Spalte ein Trennzeichen), dabei so gleichmaessig wie
+    moeglich; die Reihenfolge bleibt. Eine einzelne Spalte passt immer."""
+    n = len(breiten)
+
+    @lru_cache(maxsize=None)
+    def rest(ab: int, tabellen: int, kleinste: int, groesste: int) -> Optional[tuple[int, ...]]:
+        if tabellen == 0:
+            return () if ab == n else None
+        for k in range(min(groesste, n - ab), kleinste - 1, -1):
+            if k == 1 or sum(b + 1 for b in breiten[ab:ab + k]) <= platz:
+                danach = rest(ab + k, tabellen - 1, kleinste, groesste)
+                if danach is not None:
+                    return (k, *danach)
+        return None
+
+    for tabellen in range(1, n + 1):
+        for unterschied in range(n):
+            for kleinste in range(1, n - unterschied + 1):
+                teilung = rest(0, tabellen, kleinste, kleinste + unterschied)
+                if teilung is not None:
+                    return teilung
+    return ()
+
+
+def tabellen_geteilt(matrix: list[list[str]], width: int) -> list[list[str]]:
+    """Matrix (erste Spalte = Zeit) als eine oder mehrere Tabellen bis ``width``,
+    jede mit eigener Zeitspalte (#3869 B1): Teilen statt Kappen."""
+    breiten = [max(_anzeige_breite(z[i]) for z in matrix) for i in range(len(matrix[0]))]
+    tabellen, ab = [], 1
+    for anzahl in _spalten_aufteilen(breiten[1:], width - breiten[0]):
+        tabellen.append(_rechts_tabelle([[z[0], *z[ab:ab + anzahl]] for z in matrix]))
+        ab += anzahl
+    return tabellen
+
+
+def vermerke_gebuendelt(vermerke: list[tuple[int, str]],
+                        marken: list[str]) -> list[tuple[str, str]]:
+    """(Bereiche, Vermerk) je verschiedenem Text in der Folge des ersten
+    Auftretens (#3869 B4). ``vermerke``: (Stelle in ``marken``, Text); in den
+    Daten benachbarte Stellen werden ``09–23``, Luecken ``09–11, 14–16``."""
+    stellen: dict[str, list[int]] = {}
+    for i, text in vermerke:
+        stellen.setdefault(text, []).append(i)
+    out = []
+    for text, idx in stellen.items():
+        laeufe: list[list[int]] = []
+        for i in idx:
+            if laeufe and i <= laeufe[-1][1] + 1:
+                laeufe[-1][1] = i
+            else:
+                laeufe.append([i, i])
+        out.append((", ".join(marken[a] if a == b else f"{marken[a]}–{marken[b]}"
+                              for a, b in laeufe), text))
+    return out
 
 
 def _ausblick_einheit(mid: Optional[str]) -> Optional[str]:
@@ -1005,30 +1056,29 @@ def _stage_wochentag(stage: dict, lang: Lang) -> str:
 
 def _gedreht_eintraege(rows: list[dict], columns: list[dict], lang: Lang, *, ampel):
     """(Eintraege ``(metric_id, Name, Werte)``, Namen ohne Wert, Gewitter-
-    Details je Tag) des gedrehten Ausblicks aus ``stage["cells"]``; Gewitter
-    ueber ``thunder_cell_telegram`` (Stufe in der Zelle, Rest als Vermerk)."""
+    Details je Tag) des gedrehten Ausblicks aus ``stage["cells_telegram"]``
+    (#3869: Ampelpunkt wie die HTML-Mail); Gewitter ueber
+    ``thunder_cell_telegram`` (Stufe in der Zelle, Rest als Vermerk)."""
     gew = thunder_column_index(columns)
     eintraege, ohne, gewitter = [], [], [""] * len(rows)
     for i, spalte in enumerate(columns):
         werte = []
         for n, stage in enumerate(rows):
-            cells = stage.get("cells") or []
+            cells = stage.get("cells_telegram") or stage.get("cells") or []
             zelle = (thunder_cell_telegram(format_trend_tokens(stage, lang=lang, ampel=ampel),
                                            stage, lang=lang) if i == gew
                      else cells[i] if i < len(cells) else NO_VALUE)
             werte.append(gewitter_stufenwort(zelle) if i == gew else ausblick_wert(
                 spalte.get("metric_id"), zelle, spalte.get("unit") or ""))
             if i == gew and zelle.lstrip("⚡") != werte[-1]:
-                gewitter[n] = zelle  # Uhrzeit/Herkunft passen nicht in die Zelle
+                # Uhrzeit/Herkunft passen nicht in die Zelle
+                gewitter[n] = f"⚡ {zelle.lstrip('⚡')}"
         name = _gedreht_name(spalte.get("metric_id"), lang)
         if i != gew and all(w in ("", NO_VALUE) for w in werte):
             ohne.append((spalte.get("metric_id"), name))
         else:
             eintraege.append((spalte.get("metric_id"), name, werte))
     return eintraege, ohne, gewitter
-
-
-_WORT = re.compile(r"[^\W\d_]")
 
 
 def _zellen_packen(zellen: list[str], width: int, sep: str = " · ") -> list[str]:
@@ -1043,55 +1093,96 @@ def _zellen_packen(zellen: list[str], width: int, sep: str = " · ") -> list[str
     return zeilen
 
 
+def _ausblick_namen(eintraege: list[tuple]) -> list[str]:
+    """Zeilennamen der Tabelle: Einheit nur bei Zahlenwerten (#3840). Hiessen
+    danach zwei Zeilen gleich (Regen % und Regen mm beide als Ampelpunkt),
+    behalten sie ihre Einheit (#3869)."""
+    mit = [f"{n} {_ausblick_einheit(m)}" if _ausblick_einheit(m) else n for m, n, _w in eintraege]
+    namen = [voll if any(re.search(r"\d", x) for x in w) else n
+             for voll, (_m, n, w) in zip(mit, eintraege)]
+    anzahl = Counter(namen)
+    return [voll if anzahl[n] > 1 else n for voll, n in zip(mit, namen)]
+
+
+def _ausblick_tabelle(eintraege: list[tuple], tage: list[str]) -> list[str]:
+    """Gedrehte Tabelle: je Groesse eine Zeile ``Name Einheit`` + Tageswerte
+    rechtsbuendig. Passt ein Name nicht vor die Werte, steht er in einer eigenen
+    Zeile und seine Werte in der naechsten (#3869 B3/AC-4)."""
+    if not eintraege:
+        return []
+    namen = _ausblick_namen(eintraege)
+    platz = _TG_TABLE_WIDTH - sum(
+        1 + max(_anzeige_breite(x) for x in spalte)
+        for spalte in zip(tage, *(w for _m, _n, w in eintraege)))
+    kurz = {n for n in namen if _anzeige_breite(n) <= platz}
+    matrix = [["", *tage]]
+    for name, (_m, _n, werte) in zip(namen, eintraege):
+        matrix.append([name if name in kurz else "", *werte])
+    zeilen = _rechts_tabelle(matrix, links=1)
+    out = zeilen[:1]
+    for name, zeile in zip(namen, zeilen[1:]):
+        out += [zeile] if name in kurz else [name, zeile]
+    return out
+
+
 def _ausblick_gedreht(rows: list[dict], metrics, lang: Lang, *,
-                      ampel) -> tuple[list[str], list[str]]:
-    """Ausblick mit Auswahl als gedrehte Tabelle (#3840, Entwurf A):
-    (Tabellenzeilen, Zeilen darunter). Kopf = Tag-Kuerzel, je Groesse eine
-    Zeile ``Name Einheit`` mit den Tageswerten rechtsbuendig. Darunter: Groessen
-    mit Wortwerten (Einfach) oder zu breiten Werten als ``Name: Mo w · Di w``,
-    dann "ohne Wert" (Gewitter bleibt immer in der Tabelle), dann die
-    ``↳``-Vermerke mit Tag-Kuerzel."""
+                      ampel) -> tuple[list[str], list[str], list[tuple], list[str]]:
+    """Ausblick mit Auswahl als gedrehte Tabelle (#3840, #3869 Entwurf A):
+    (Tabellenzeilen, zu breite Werte als ``Name: Mo w · Di w``, Groessen ohne
+    Wert als ``(metric_id, Name)``, gebuendelte ``↳``-Vermerke). Gewitter
+    bleibt immer in der Tabelle."""
     eintraege, ohne, gewitter = _gedreht_eintraege(rows, outlook_columns(metrics), lang,
                                                    ampel=ampel)
     tage = [_stage_wochentag(s, lang) for s in rows]
-    # Einheit am Namen nur bei Zahlenwerten; Wortwerte (Einfach) wandern darunter,
-    # Symbol-/Emoji-Werte bleiben in der Tabelle, ihr Name ohne Einheit (#3840).
-    tabelle = [(m, f"{n} {_ausblick_einheit(m)}" if _ausblick_einheit(m)
-                and any(re.search(r"\d", x) for x in w) else n, w)
-               for m, n, w in eintraege
-               if not (_ausblick_einheit(m) and any(_WORT.search(x) for x in w))]
-    namen = max([_anzeige_breite(n) for _m, n, _w in tabelle] or [0])
-    platz = (_TG_TABLE_WIDTH - namen) // max(1, len(tage)) - 1
-    tabelle = [e for e in tabelle if all(_anzeige_breite(x) <= platz for x in e[2])]
-    drin = {m for m, _n, _w in tabelle}
-    darunter: list[str] = []
+    grenze = min(_AUSBLICK_ZELLE_MAX, _TG_TABLE_WIDTH // max(1, len(tage)) - 1)
+    drin = [all(_anzeige_breite(x) <= grenze for x in w) for _m, _n, w in eintraege]
     # Ausserhalb der Tabelle fehlt die Einheit: teilen sich Groessen einen
     # Kurznamen ("Regen"), steht dort ihr volles Katalog-Label (#3840).
     doppelt = Counter(n for _m, n, _w in eintraege) + Counter(n for _m, n in ohne)
-    for m, name, werte in eintraege:
-        if m not in drin:
-            name = _voller_name(m, lang) if doppelt[name] > 1 else name
-            darunter += _zellen_packen([f"{name}: {tage[0]} {werte[0]}"] + [
+
+    def name(m: str, n: str) -> str:
+        return _voller_name(m, lang) if doppelt[n] > 1 else n
+
+    breit: list[str] = []
+    for (m, n, werte), in_tabelle in zip(eintraege, drin):
+        if not in_tabelle:
+            breit += _zellen_packen([f"{name(m, n)}: {tage[0]} {werte[0]}"] + [
                 f"{tag} {w}" for tag, w in zip(tage[1:], werte[1:])], _TG_PROSE_WIDTH)
-    if ohne:
-        liste = ", ".join(_voller_name(m, lang) if doppelt[n] > 1 else n for m, n in ohne)
-        darunter += _wrap(t("vergleich.telegram.ohne_wert", lang, liste=liste),
-                          _TG_PROSE_WIDTH)
-    for tag, stage, detail in zip(tage, rows, gewitter):
-        for vermerk in (detail, stage.get("note")):
-            if vermerk:
-                darunter += _wrap(f"{tag} ↳ {vermerk}", _TG_PROSE_WIDTH)
-    return _rechts_tabelle([["", *tage]] + [[n, *w] for _m, n, w in tabelle], links=1), darunter
+    vermerke = [(i, v) for i, (stage, detail) in enumerate(zip(rows, gewitter))
+                for v in (detail, stage.get("note")) if v]
+    return (_ausblick_tabelle([e for e, d in zip(eintraege, drin) if d], tage), breit,
+            [(m, name(m, n)) for m, n in ohne],
+            [f"{bereiche} ↳ {v}" for bereiche, v in vermerke_gebuendelt(vermerke, tage)])
+
+
+def ausblick_teile(rows: list[dict], metrics, lang: Lang, *,
+                   ampel) -> tuple[str, dict[str, bool]]:
+    """(Ausblick-Rumpf als Telegram-HTML, Katalog-Kennung -> hat einen Wert)
+    fuer Orte: "ohne Wert" buendelt dort der Aufrufer (#3869 B6)."""
+    if metrics is None:
+        return ausblick_telegram(rows, None, lang, ampel=ampel), {}
+    tabelle, breit, ohne, vermerke = _ausblick_gedreht(rows, metrics, lang, ampel=ampel)
+    leer = Counter(m for m, _n in ohne)
+    spalten = Counter(c["metric_id"] for c in outlook_columns(metrics))
+    return (_ausblick_html(tabelle, breit + vermerke, lang),
+            {m: n > leer[m] for m, n in spalten.items()})
+
+
+def _ausblick_html(tabelle: list[str], darunter: list[str], lang: Lang) -> str:
+    darunter = [re.sub(r"(@\d+)\(", r"\1 (", z) for z in darunter]  # "14 Uhr (mittel · 15 Uhr)"
+    return "\n".join(z for z in [pre_tabelle(tabelle, lang=lang),
+                                 *(_esc(stunde(z, lang)) for z in darunter)] if z)
 
 
 def ausblick_telegram(rows: list[dict], metrics, lang: Lang, *, ampel) -> str:
-    """Ausblick-Rumpf als Telegram-HTML (Trip und Orte, #3840): ``<pre>``-
-    Tabelle, mit Auswahl gedreht und die Zeilen darunter als Text."""
+    """Ausblick-Rumpf als Telegram-HTML (Trip, #3840): ``<pre>``-Tabelle, mit
+    Auswahl gedreht und die Zeilen darunter als Text, samt "ohne Wert"."""
     if metrics is None:
         return pre_tabelle(_ausblick_tageszeilen(rows, None, lang, ampel=ampel), lang=lang)
-    tabelle, darunter = _ausblick_gedreht(rows, metrics, lang, ampel=ampel)
-    return "\n".join([pre_tabelle(tabelle, lang=lang)]
-                     + [_esc(stunde(z, lang)) for z in darunter])
+    tabelle, breit, ohne, vermerke = _ausblick_gedreht(rows, metrics, lang, ampel=ampel)
+    fehlend = _wrap(t("vergleich.telegram.ohne_wert", lang, liste=", ".join(n for _m, n in ohne)),
+                    _TG_PROSE_WIDTH) if ohne else []
+    return _ausblick_html(tabelle, breit + fehlend + vermerke, lang)
 
 
 def _ausblick_tageszeilen(rows: list[dict], metrics, lang: Lang, *, ampel) -> list[str]:

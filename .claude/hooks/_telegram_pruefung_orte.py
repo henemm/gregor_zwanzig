@@ -15,18 +15,21 @@ Geprueft (``docs/reference/telegram_format.md``, Orte-Steckbrief):
 
 * Kopf = erste Nachricht, keine Ortsnachricht; Titel ``{Abo} · {Briefing-Art} ·
   {Datum}`` und Zeile ``N Orte: a, b`` (Abo-Folge) in Kontosprache; sonst nur der
-  Hinweis "Warnungen nicht abrufbar" und ein Nachhol-Absatz davor;
-* je Ort genau eine Nachricht ``📍 Name`` (fehlend/zusaetzlich/doppelt/Folge); eine
+  Hinweis "Warnungen nicht abrufbar", ein Nachhol-Absatz davor und die aufklappbare
+  Legende der Kuerzel, die der Stundenverlauf zeigt (#3869);
+* je Ort genau eine Nachricht ``📍 Name`` (fehlend/zusaetzlich/doppelt/Folge), ueberlang
+  gefolgt von ``📍 Name (Fortsetzung)``; hoechstens 4096 Zeichen je Nachricht; eine
   Nachricht ohne ``📍`` ist ein Verstoss (das alte Einzelnachricht-Format faellt durch);
 * nirgends das Wort "Vergleich"/"comparison" (ausser in Abo- und Ortsnamen);
-* je Ortsnachricht: gueltiges Telegram-HTML, hoechstens ein aufklappbarer Block am
-  Ende, Warnzeilen vor den Werten, je Zeile EIN Wert mit dem Symbol seiner Groesse
-  vorn (``Symbol Label Wert``, #3710), Plaetze 1-7 sichtbar und ab
-  Platz 8 unter "Weitere Werte", Auswahl/Folge/Roh-Einfach wie die Tabelle, Ampelpunkt
-  und Fett nur gemeinsam (nie 🟢), keine Stundenmarke ``@14``, Stundenform und alle
-  Texte in Kontosprache, fehlende Zeilen genau im Hinweis "ohne Wert: ..." (nur bei
-  gespeicherter Grundauswahl), "… +N" nur fuer nicht abbildbare Eintraege, "keine
-  Werte" nur ohne Werte, 3-Tages-Ausblick nur wenn er fuer das Briefing an ist;
+* je Ort: gueltiges Telegram-HTML, hoechstens ein aufklappbarer Block am Ende und
+  darin keine Tabelle, Warnzeilen vor den Werten, je Zeile EIN Wert mit dem Symbol
+  seiner Groesse vorn (``Symbol Label Wert``, #3710), sichtbar die Plaetze 1-7 und jeder
+  spaetere Wert mit Ampelpunkt (#3869), der Rest unter "Weitere Werte",
+  Auswahl/Folge/Roh-Einfach wie die Tabelle, Ampelpunkt und Fett nur gemeinsam (nie 🟢),
+  keine Stundenmarke ``@14``, Stundenform und alle Texte in Kontosprache, "… +N" nur
+  fuer nicht abbildbare Eintraege, "keine Werte" nur ohne Werte;
+* Stundenverlauf, sichtbarer 3-Tages-Ausblick (nur wenn er fuer das Briefing an ist),
+  die eine Zeile "ohne Wert: ..." und die Legende: ``_telegram_pruefung_orte_tabellen``;
 * Kurzstil (``display_config.telegram_style == "kurzform"``): der Text ist die
   Orte-SMS, jedes Token ein Register-Kuerzel, nie uebersetzt (ADR-0104).
 """
@@ -45,6 +48,7 @@ for _p in (str(_HOOKS), str(_SRC)):
         sys.path.insert(0, _p)
 
 import _kanal_parser  # noqa: E402
+import _telegram_pruefung_orte_tabellen as tabellen  # noqa: E402
 from i18n import t, tn  # noqa: E402
 
 LANGS = ("de", "en")
@@ -128,8 +132,10 @@ def telegram_orte_soll(daten: dict, lang: str = "de", ortsnamen: dict | None = N
 
     Ergebnis: ``stil`` (``rich`` | ``kurzform``), ``zeilen`` (je Zeile ``key``,
     ``metric_id``, ``label`` in ``lang``, ``einfach`` -- ``True``/``False`` nur bei
-    Groessen mit zwei Telegram-Formen), ``unaufloesbar`` (gewaehlte, nicht abbildbare
-    Eintraege), ``zaehlt_fehlende`` (Grundauswahl gespeichert: fehlende Werte stehen im
+    Groessen mit zwei Telegram-Formen), ``gewaehlt`` (Katalog-Kennungen der Grundauswahl
+    und der Tabelle, gleich an welcher Stelle), ``stunden``/``ausblick`` (Kennungen der
+    Stundenspalten und Ausblickzeilen in Folge, gleiches Soll wie die Orte-Mail),``unaufloesbar`` (gewaehlte, nicht abbildbare
+    Eintraege),``zaehlt_fehlende`` (Grundauswahl gespeichert: fehlende Werte stehen im
     Hinweis "ohne Wert"), ``abo_name``, ``ort_ids``, ``orte`` (Namen in Abo-Folge oder
     ``None``, dann ``orte_unpruefbar``), ``ausblick_briefings``."""
     import _soll_aus_konfiguration as sk
@@ -163,11 +169,16 @@ def telegram_orte_soll(daten: dict, lang: str = "de", ortsnamen: dict | None = N
     # Gewaehlte, aber nicht abbildbare Eintraege zaehlt der Renderer im Hinweis "… +N".
     unaufloesbar = max(0, len({repr(e) for e in roh}) - len(paare)) if paare is not None else 0
     an = sk.orte_ausblick_briefings(daten)
+    _paare, ausblick_ids, stunden_ids = sk._orte_aus_tabelle(dc, paare)
     ids_orte = [i for i in daten.get("location_ids") or [] if isinstance(i, str)]
     name = daten.get("name", daten.get("id", ""))
     stil = (daten.get("display_config") or {}).get("telegram_style", "rich")
     return {
         "stil": "kurzform" if stil == "kurzform" else "rich", "zeilen": zeilen,
+        "gewaehlt": frozenset(ids) | {z["metric_id"] for z in rows if isinstance(z, dict)
+                                      and isinstance(z.get("metric_id"), str)},
+        "ausblick": list(ausblick_ids or []),
+        "stunden": stunden_ids if daten.get("hourly_enabled", True) is not False else [],
         "unaufloesbar": unaufloesbar, "zaehlt_fehlende": paare is not None,
         "abo_name": name if isinstance(name, str) else "", "ort_ids": ids_orte,
         "ausblick_briefings": tuple(r for r in REPORTS if an[r]),
@@ -337,15 +348,42 @@ def _kopf(kopf_html: str, soll: dict, lang: str, briefing: str | None,
 # --------------------------------------------------------------------------- #
 # Ortsnachricht
 # --------------------------------------------------------------------------- #
-def _pruefe_werte(wo: str, werte: list[tuple[str, str, int]], soll: dict,
+def _folge_und_platz(wo: str, werte: list[tuple[str, str, int, bool]], keys: list[str],
+                     zeilen: list[dict]) -> list[str]:
+    """Folge der Auswahl je Bereich und Platz (#3869 B9): sichtbar stehen die ersten
+    ``ZEILE_1`` vorhandenen Werte und jeder spaetere mit Ampelpunkt, sonst keiner."""
+    folge = [z["key"] for z in zeilen]
+    fehler: list[str] = []
+    for bereich, wort in _BEREICH.items():
+        pos = [folge.index(k) for k, w in zip(keys, werte) if k in folge and w[2] == bereich]
+        for a, b in zip(pos, pos[1:]):
+            if b < a:
+                fehler.append(f"{wo}: Reihenfolge ({wort}): Zeile '{zeilen[b]['label']}' steht nach "
+                              f"Zeile '{zeilen[a]['label']}', Soll ist umgekehrt")
+                break
+    vorhanden = [k for k in folge if k in keys]
+    for (lbl, _w, bereich, punkt), key in zip(werte, keys):
+        if key not in vorhanden:
+            continue
+        platz = vorhanden.index(key) + 1
+        soll_bereich = 1 if platz <= ZEILE_1 or punkt else 2
+        if bereich != soll_bereich:
+            fehler.append(f"{wo}: Platz {platz} ('{lbl}', {'mit' if punkt else 'ohne'} Ampelpunkt) steht "
+                          f"{_BEREICH[bereich]} statt {_BEREICH[soll_bereich]} (sichtbar: Plaetze "
+                          f"1-{ZEILE_1} und jeder Wert mit Ampelpunkt, sonst unter 'Weitere Werte')")
+    return fehler
+
+
+def _pruefe_werte(wo: str, werte: list[tuple[str, str, int, bool]], soll: dict,
                   lang: str) -> tuple[list[str], list[str]]:
     """(Verstoesse, fehlende Zeilen-Schluessel): Auswahl, Folge, Platz (sichtbar/
-    aufklappbar) und Roh/Einfach der Werte eines Ortes."""
+    aufklappbar) und Roh/Einfach der Werte ``(Beschriftung, Wert, Bereich, Ampelpunkt)``
+    eines Ortes."""
     fehler: list[str] = []
     labels = _labels(list(PAAR_ZU_KEY.values()))
     nach_key = {z["key"]: z for z in soll["zeilen"]}
     keys: list[str] = []
-    for lbl, _w, _b in werte:
+    for lbl, *_ in werte:
         key = labels[lang].get(lbl)
         if key is None:
             key = next((labels[sp][lbl] for sp in LANGS if lbl in labels[sp]), None)
@@ -354,33 +392,20 @@ def _pruefe_werte(wo: str, werte: list[tuple[str, str, int]], soll: dict,
                               f"'{t(f'vergleich.zeile.{key}', lang)}' (Kontosprache {lang})")
         keys.append(key or lbl)
     gesehen: set[str] = set()
-    for (lbl, _w, _b), key in zip(werte, keys):
+    for (lbl, *_), key in zip(werte, keys):
         if key not in nach_key:
             fehler.append(f"{wo}: Zusaetzliche, nicht gewaehlte Zeile '{lbl}'")
         elif key in gesehen:
             fehler.append(f"{wo}: Zeile '{lbl}' steht doppelt")
         gesehen.add(key)
-    folge = [z["key"] for z in soll["zeilen"]]
-    pos = [folge.index(k) for k in dict.fromkeys(keys) if k in nach_key]
-    for a, b in zip(pos, pos[1:]):
-        if b < a:
-            fehler.append(f"{wo}: Reihenfolge: Zeile '{nach_key[folge[b]]['label']}' steht vor "
-                          f"Zeile '{nach_key[folge[a]]['label']}', Soll ist umgekehrt")
-            break
-    for platz, (lbl, _w, bereich) in enumerate(werte, start=1):
-        soll_bereich = 1 if platz <= ZEILE_1 else 2
-        if bereich != soll_bereich:
-            fehler.append(f"{wo}: Platz {platz} ('{lbl}') steht {_BEREICH[bereich]} statt "
-                          f"{_BEREICH[soll_bereich]} (Plaetze 1-{ZEILE_1} sichtbar, ab Platz "
-                          f"{ZEILE_1 + 1} unter 'Weitere Werte')")
-            break
-    for (lbl, wert, _b), key in zip(werte, keys):
+    fehler += _folge_und_platz(wo, werte, keys, soll["zeilen"])
+    for (lbl, wert, *_), key in zip(werte, keys):
         z = nach_key.get(key)
         modus = _modus(wert) if z and z["einfach"] is not None else None
         if modus is not None and (modus == "friendly") != z["einfach"]:
             fehler.append(f"{wo}: Zeile '{lbl}': {_FORM[modus == 'friendly']} statt "
                           f"{_FORM[z['einfach']]} (Wert '{wert}')")
-    return fehler, [k for k in folge if k not in gesehen]
+    return fehler, [z["key"] for z in soll["zeilen"] if z["key"] not in gesehen]
 
 
 def _wertzeile(wo: str, zeile_html: str, alle: list[str], bereich: int,
@@ -402,58 +427,23 @@ def _wertzeile(wo: str, zeile_html: str, alle: list[str], bereich: int,
     if punkt != fett:
         fehler.append(f"{wo}: Zeile '{zellen[0][0]}': Ampelpunkt und Fettdruck nur gemeinsam "
                       f"(ab gelb) -- {'Punkt ohne Fett' if punkt else 'Fett ohne Punkt'}")
-    werte += [(lbl, w, bereich) for lbl, w in zellen]
+    werte += [(lbl, w, bereich, punkt) for lbl, w in zellen]
     return True
-
-
-#: ``14 ↳ ⚡mittel · CAPE · Hagel: ja`` -- Gewitter-Zusatz je Stunde (#3840)
-_STUNDEN_VERMERK = re.compile(r"^\d{2} ↳ ")
-
-
-def _stundenverlauf_titel() -> dict[str, str]:
-    """Ueberschrift des sichtbaren Stundenverlaufs (#3840) je Sprache, als Klartext."""
-    return {sp: f"{t('vergleich.telegram.stundenverlauf', sp)} ({t('vergleich.telegram.ortszeit', sp)})"
-            for sp in LANGS}
-
-
-def _stundenverlauf_kappung() -> set[str]:
-    """Hinweise auf gekappte Spalten des Stundenverlaufs (#3840), alle Sprachen."""
-    return {tn("allgemein.telegram_limit.stundenverlauf", n, sp) for sp in LANGS for n in range(1, 20)}
-
-
-def _tabellenzeile(wo: str, zeile_html: str) -> list[str]:
-    """Zeile einer ``<pre>``-Tabelle: hoechstens 32 Zeichen (#3840, AC-3)."""
-    klar = _kanal_parser.telegram_klartext(zeile_html).rstrip()
-    if len(klar) > 32:
-        return [f"{wo}: Tabellenzeile '{klar}' hat {len(klar)} Zeichen (hoechstens 32)"]
-    return []
 
 
 def _sichtbar(wo: str, zeilen: list[str], alle: list[str], lang: str,
               werte: list, fehler: list[str]) -> bool:
-    """Sichtbarer Teil: Warnzeilen, dann Werte (je Zeile einer) oder 'keine Werte'.
-    Rueckgabe: 'keine Werte' gesehen."""
+    """Sichtbare Zeilen vor Stundenverlauf und Ausblick: Warnzeilen, dann Werte (je Zeile
+    einer) oder 'keine Werte', zuletzt ggf. die Vortag-Zeile (ohne Stundenverlauf steht
+    sie direkt unter den Werten). Rueckgabe: 'keine Werte' gesehen."""
     keine = _je_sprache("vergleich.telegram.keine_werte")
     keine_gesehen = False
-    verlauf = _stundenverlauf_titel()
-    in_tabelle = False
-    for zeile in zeilen:
+    for i, zeile in enumerate(zeilen):
         klar = _kanal_parser.telegram_klartext(zeile).strip()
-        if in_tabelle:  # Zeile der Stundentabelle (#3840)
-            fehler += _tabellenzeile(wo, zeile)
-            in_tabelle = "</pre>" not in zeile
+        if tabellen.ist_vortag(klar) and i == len(zeilen) - 1:
+            if not klar.startswith(t("telegram.vortag.zeile", lang, liste="")):
+                fehler.append(f"Sprache: {wo}, '{klar}' (Kontosprache {lang})")
             continue
-        sp = _sprache_von(klar, verlauf)
-        if sp:
-            if sp != lang:
-                fehler.append(f"Sprache: {wo}, '{klar}' statt '{verlauf[lang]}' (Kontosprache {lang})")
-            continue
-        if zeile.lstrip().startswith("<pre>"):
-            fehler += _tabellenzeile(wo, zeile)
-            in_tabelle = "</pre>" not in zeile
-            continue
-        if _STUNDEN_VERMERK.match(klar):
-            continue  # Gewitter-Zusatz einer Stunde unter der Tabelle (#3840)
         if _wertzeile(wo, zeile, alle, 1, werte, fehler):
             continue
         if klar in keine.values():
@@ -472,20 +462,21 @@ def _sichtbar(wo: str, zeilen: list[str], alle: list[str], lang: str,
 
 def _aufklappbar(wo: str, zeilen: list[str], alle: list[str], lang: str,
                  werte: list, fehler: list[str]) -> dict:
-    """Aufklappbarer Block: "Weitere Werte" + Werte, "ohne Wert: ...", "… +N",
-    3-Tages-Ausblick; danach (Quellen, Ersatzquellen) frei."""
+    """Aufklappbarer Block: "Weitere Werte" + Werte, "ohne Wert: ...", "… +N"; danach
+    (Quellen, Ersatzquellen) freier Text. Keine Tabelle, kein Ausblick (#3869, AC-2)."""
     weitere = _je_sprache("vergleich.telegram.weitere_werte")
-    ausblick = _je_sprache("telegram.kopf.ausblick")
+    titel = set(tabellen.ausblick_titel().values()) | set(tabellen.verlauf_titel().values())
     ohne = {sp: t("vergleich.telegram.ohne_wert", sp, liste="") for sp in LANGS}
-    out: dict = {"weitere": None, "ohne_wert": None, "plus": [], "ausblick": None, "ausblick_text": []}
+    out: dict = {"weitere": None, "ohne_wert": None, "plus": []}
     vorher = len(werte)
-    for i, zeile in enumerate(zeilen):
+    frei = False
+    if any("<pre>" in z for z in zeilen):
+        fehler.append(f"{wo}: Tabelle im aufklappbaren Block (Tabellen stehen sichtbar)")
+    for zeile in zeilen:
         klar = _kanal_parser.telegram_klartext(zeile).strip()
-        sp = _sprache_von(klar, ausblick)
-        if sp:
-            out["ausblick"] = sp
-            out["ausblick_text"] = [_kanal_parser.telegram_klartext(z) for z in zeilen[i + 1:]]
-            break
+        if klar in titel:
+            fehler.append(f"{wo}: '{klar}' steht im aufklappbaren Block statt sichtbar")
+            continue
         if _sprache_von(klar, weitere):
             out["weitere"] = _sprache_von(klar, weitere)
             if len(werte) > vorher:
@@ -493,18 +484,21 @@ def _aufklappbar(wo: str, zeilen: list[str], alle: list[str], lang: str,
             continue
         sp_ohne = next((s for s in LANGS if klar.startswith(ohne[s])), None)
         if sp_ohne:
-            out["ohne_wert"] = (klar, sp_ohne)
+            if out["ohne_wert"] is not None:
+                fehler.append(f"{wo}: Hinweis '{klar}' ist die zweite Zeile 'ohne Wert' (eine je Ort)")
+            else:
+                out["ohne_wert"] = klar
             continue
-        if klar in _stundenverlauf_kappung():
-            continue  # gekappte Spalten des Stundenverlaufs (#3840), keine Werte-Kappung
         if klar.startswith("…"):
             out["plus"].append(_norm(klar))
             continue
-        if _wertzeile(wo, zeile, alle, 2, werte, fehler):
+        # Hinter Quellen-/Ersatzquellen-Hinweisen (freier Text) zaehlt nur noch eine Zeile
+        # mit Wert-Symbol als Wert.
+        if (not frei or _kanal_parser.wert_symbol(klar)[0]) and _wertzeile(wo, zeile, alle, 2, werte, fehler):
             if out["weitere"] is None:
                 fehler.append(f"{wo}: aufklappbare Werte ohne Kopf '{weitere[lang]}'")
             continue
-        break  # Quellen-/Ersatzquellen-Hinweise: frei
+        frei = True
     if out["weitere"] is not None and len(werte) == vorher:
         fehler.append(f"{wo}: Kopf '{weitere[lang]}' ohne Werte")
     if out["weitere"] not in (None, lang):
@@ -513,26 +507,9 @@ def _aufklappbar(wo: str, zeilen: list[str], alle: list[str], lang: str,
     return out
 
 
-def _hinweise(wo: str, auf: dict, fehlt: list[str], soll: dict, lang: str) -> list[str]:
-    """"ohne Wert: ..." genau fuer die fehlenden Zeilen, "… +N" nur fuer nicht
-    abbildbare Eintraege."""
+def _plus_hinweise(wo: str, auf: dict, soll: dict, lang: str) -> list[str]:
+    """"… +N" nur fuer nicht abbildbare Eintraege der Auswahl."""
     fehler: list[str] = []
-    namen = [next(z["label"] for z in soll["zeilen"] if z["key"] == k) for k in fehlt]
-    erwartet = (t("vergleich.telegram.ohne_wert", lang, liste=", ".join(namen))
-                if soll["zaehlt_fehlende"] and fehlt else None)
-    if auf["ohne_wert"]:
-        zeile, sp = auf["ohne_wert"]
-        if sp != lang:
-            fehler.append(f"Sprache: {wo}, Hinweis '{zeile}' (Kontosprache {lang})")
-        elif erwartet is None:
-            fehler.append(f"{wo}: Hinweis '{zeile}' steht, obwohl " + (
-                "keine gewaehlte Zeile fehlt" if not fehlt else
-                "die Auswahl nie eingestellt ist (fehlende Zeilen entfallen ohne Hinweis)"))
-        elif zeile != erwartet:
-            fehler.append(f"{wo}: Hinweis '{zeile}' weicht ab; erwartet '{erwartet}'")
-    elif erwartet:
-        fehler.append(f"{wo}: {len(fehlt)} Zeile(n) fehlen ohne Hinweis ({', '.join(namen)}); "
-                      f"erwartet '{erwartet}' im aufklappbaren Block")
     plus = _luecke(soll["unaufloesbar"], lang) if soll["unaufloesbar"] > 0 else None
     for h in auf["plus"]:
         if h != plus:
@@ -543,20 +520,6 @@ def _hinweise(wo: str, auf: dict, fehlt: list[str], soll: dict, lang: str) -> li
     if plus and not auf["plus"]:
         fehler.append(f"{wo}: Hinweis '{plus}' fehlt (nicht abbildbare Eintraege der Auswahl)")
     return fehler
-
-
-def _ausblick(wo: str, auf: dict, lang: str, ausblick_an: bool) -> list[str]:
-    kopf = t("telegram.kopf.ausblick", lang)
-    if ausblick_an and auf["ausblick"] is None:
-        return [f"{wo}: 3-Tages-Ausblick fehlt (Kopf '{kopf}' im aufklappbaren Block)"]
-    if not ausblick_an and auf["ausblick"] is not None:
-        return [f"{wo}: 3-Tages-Ausblick steht im Text, obwohl der Ausblick dieses Briefings aus ist"]
-    if auf["ausblick"] not in (None, lang):
-        return [f"Sprache: {wo}, Kopf des Ausblicks '{t('telegram.kopf.ausblick', auf['ausblick'])}' "
-                f"statt '{kopf}' (Kontosprache {lang})"]
-    if auf["ausblick"] is not None and not "".join(auf["ausblick_text"]).strip():
-        return [f"{wo}: 3-Tages-Ausblick ohne Inhalt"]
-    return []
 
 
 def _textregeln(wo: str, nachricht: str, lang: str) -> list[str]:
@@ -579,27 +542,50 @@ def _textregeln(wo: str, nachricht: str, lang: str) -> list[str]:
     return fehler
 
 
-def _pruefe_ortsnachricht(nachricht: str, soll: dict, lang: str,
-                          ausblick_an: bool) -> tuple[str, list[str], list[str]]:
-    """(Ortsname, Verstoesse, Hinweise) einer Ortsnachricht."""
-    teile = _kanal_parser.orte_nachricht_zerlegen(nachricht)
-    wo = f"Ort '{teile['name']}'"
-    fehler = [f"{wo}: HTML ungueltig: {f}" for f in html_fehler(nachricht)]
-    if teile["kopf_html"].strip() != f"<b>📍 {html.escape(teile['name'], quote=False)}</b>":
-        fehler.append(f"{wo}: erste Zeile '{teile['kopf_html']}' statt '<b>📍 Name</b>'")
-    if teile["bloecke"] > 1:
-        fehler.append(f"{wo}: {teile['bloecke']} aufklappbare Bloecke statt hoechstens einem")
-    if teile["danach"]:
-        fehler.append(f"{wo}: Text hinter dem aufklappbaren Block (der Block steht am Ende)")
-    fehler += _textregeln(wo, nachricht, lang)
-    sicht = [_kanal_parser.telegram_klartext(z).strip() for z in teile["sichtbar"]]
+def _ort_zusammensetzen(wo: str, nachrichten: list[str], lang: str) -> tuple[list[str], list[str], list[str]]:
+    """(Verstoesse, sichtbare Zeilen, aufklappbare Zeilen) eines Ortes ueber alle seine
+    Nachrichten (mehrere nur bei Ueberlaenge, #3869 AC-11)."""
+    fehler: list[str] = []
+    sichtbar: list[str] = []
+    aufklappbar: list[str] = []
+    bloecke = 0
+    for nachricht in nachrichten:
+        teile = _kanal_parser.orte_nachricht_zerlegen(nachricht)
+        fehler += [f"{wo}: HTML ungueltig: {f}" for f in html_fehler(nachricht)]
+        if teile["kopf_html"].strip() != f"<b>📍 {html.escape(teile['name'], quote=False)}</b>":
+            fehler.append(f"{wo}: erste Zeile '{teile['kopf_html']}' statt '<b>📍 Name</b>'")
+        laenge = tabellen.zeichen(nachricht)
+        if laenge > tabellen.MAX_ZEICHEN:
+            fehler.append(f"{wo}: Nachricht hat {laenge} Zeichen (hoechstens {tabellen.MAX_ZEICHEN})")
+        if teile["danach"] or (bloecke and teile["sichtbar"]):
+            fehler.append(f"{wo}: Text hinter dem aufklappbaren Block (der Block steht am Ende)")
+        fehler += _textregeln(wo, nachricht, lang)
+        bloecke += teile["bloecke"]
+        sichtbar += teile["sichtbar"]
+        aufklappbar += teile["aufklappbar"] or []
+    if bloecke > 1:
+        fehler.append(f"{wo}: {bloecke} aufklappbare Bloecke statt hoechstens einem")
+    return fehler, sichtbar, aufklappbar
+
+
+def _pruefe_ort(name: str, nachrichten: list[str], soll: dict, lang: str,
+                ausblick_an: bool) -> tuple[list[str], list[str], list[str]]:
+    """(Verstoesse, Hinweise, Kuerzel des Stundenverlaufs) eines Ortes."""
+    wo = f"Ort '{name}'"
+    fehler, sichtbar, aufklappbar = _ort_zusammensetzen(wo, nachrichten, lang)
     praefix = tuple(t("vergleich.ort.fehler", sp, fehler="") for sp in LANGS)
-    if sicht and sicht[0].startswith(praefix):
-        return teile["name"], fehler, []  # Abruf fehlgeschlagen: kein Werteblock
+    if sichtbar and _kanal_parser.telegram_klartext(sichtbar[0]).strip().startswith(praefix):
+        return fehler, [], []  # Abruf fehlgeschlagen: kein Werteblock
     alle = [lbl for sp in LANGS for lbl in _labels(list(PAAR_ZU_KEY.values()))[sp]]
-    werte: list[tuple[str, str, int]] = []
-    keine = _sichtbar(wo, teile["sichtbar"], alle, lang, werte, fehler)
-    auf = _aufklappbar(wo, teile["aufklappbar"] or [], alle, lang, werte, fehler)
+    werte: list[tuple[str, str, int, bool]] = []
+    teile = tabellen.gliedern(sichtbar)
+    fehler += [f"{wo}: {f}" for f in teile["fehler"]]
+    keine = _sichtbar(wo, teile["werte"], alle, lang, werte, fehler)
+    auf = _aufklappbar(wo, aufklappbar, alle, lang, werte, fehler)
+    f, kuerzel = tabellen.pruefe_stunden(wo, teile["stunden"], lang)
+    fehler += f
+    f, ausblick = tabellen.pruefe_ausblick(wo, teile["ausblick"], lang, ausblick_an)
+    fehler += f
     fehlt = [z["key"] for z in soll["zeilen"]]
     if werte:
         f, fehlt = _pruefe_werte(wo, werte, soll, lang)
@@ -608,13 +594,16 @@ def _pruefe_ortsnachricht(nachricht: str, soll: dict, lang: str,
             fehler.append(f"{wo}: 'keine Werte' steht neben Werten")
     elif not keine:
         fehler.append(f"{wo}: weder Werte noch der Hinweis 'keine Werte'")
-    fehler += _hinweise(wo, auf, fehlt, soll, lang)
-    fehler += _ausblick(wo, auf, lang, ausblick_an)
-    hinweise = []
+    fehler += tabellen.pruefe_ohne_wert(wo, auf["ohne_wert"], soll, lang, fehlt=fehlt, kuerzel=kuerzel,
+                                        ausblick=ausblick if ausblick_an else None)
+    f, hinweise = tabellen.pruefe_vollstaendig(wo, auf["ohne_wert"], soll, lang, kuerzel,
+                                               ausblick if ausblick_an and teile["ausblick"] else None)
+    fehler += f
+    fehler += _plus_hinweise(wo, auf, soll, lang)
     if fehlt and not soll["zaehlt_fehlende"]:
         namen = ", ".join(next(z["label"] for z in soll["zeilen"] if z["key"] == k) for k in fehlt)
         hinweise.append(f"{wo}: ohne Wert (Auswahl nie eingestellt, ohne Hinweis): {namen}")
-    return teile["name"], fehler, hinweise
+    return fehler, hinweise, kuerzel
 
 
 # --------------------------------------------------------------------------- #
@@ -679,7 +668,7 @@ def pruefe_telegram_orte(nachrichten: "list[str] | str", soll: dict, lang: str,
     if kopf is None:
         fehler.append("Kopf-Nachricht fehlt: die erste Nachricht ist schon eine Ortsnachricht")
     ausblick_an = bool(soll["ausblick_briefings"]) if briefing is None else briefing in soll["ausblick_briefings"]
-    namen: list[str] = []
+    ortsnachrichten: list[str] = []
     for i, n in enumerate(nachrichten[1:] if kopf is not None else nachrichten,
                           start=2 if kopf is not None else 1):
         if not _kanal_parser.ist_ortsnachricht(n):
@@ -687,12 +676,21 @@ def pruefe_telegram_orte(nachrichten: "list[str] | str", soll: dict, lang: str,
             fehler.append(f"Nachricht {i} ist keine Ortsnachricht (beginnt nicht mit '📍 Name'): "
                           f"'{erste[:80]}'")
             continue
-        name, f, h = _pruefe_ortsnachricht(n, soll, lang, ausblick_an)
-        namen.append(name)
+        ortsnachrichten.append(n)
+    gruppen, f = tabellen.ort_und_teile(ortsnachrichten, lang)
+    fehler += f
+    namen = [name for name, _teile in gruppen]
+    spalten: list[list[str]] = []
+    for name, teile in gruppen:
+        f, h, kuerzel = _pruefe_ort(name, teile, soll, lang, ausblick_an)
         fehler += f
         hinweise += h
+        spalten.append(kuerzel)
     if kopf is not None:
-        fehler += _kopf(kopf, soll, lang, briefing, namen)
+        fehler += [f"Kopf: HTML ungueltig: {f}" for f in html_fehler(kopf)]
+        rumpf, bloecke, danach = tabellen.kopf_und_legende(kopf)
+        fehler += _kopf(rumpf, soll, lang, briefing, namen)
+        fehler += tabellen.pruefe_legende(bloecke, danach, spalten, lang)
     fehler += _ortsmenge(namen, soll)
     fehler += _vergleich_wort(nachrichten, [soll["abo_name"]] + namen + list(soll.get("orte") or []))
     return fehler, hinweise

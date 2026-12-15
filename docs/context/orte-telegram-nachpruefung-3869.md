@@ -65,3 +65,52 @@ A: „Einfach“ als Ampelpunkt wie in der Mail. B: „Einfach“ als Wort, unte
 ### PO-Entscheidung 2026-12-15
 - [x] Entwurf A (Ampelpunkt in beiden Tabellen), B verworfen.
 - [x] B9: Werte ab Gelb immer sichtbar, in Nutzer-Reihenfolge, zusätzlich zu den ersten sieben.
+
+## Stand nach TDD RED (2026-12-15), verbindlich für die Umsetzung
+
+Tests: `tests/tdd/test_3869_telegram_orte_nachpruefung.py` (82: 65 rot, 17 Wächter grün), Helfer `tests/tdd/_3869_orte_telegram_helfer.py`, Commit 726a9449f.
+
+### Entscheidungen zu Spec-Lücken (Tech Lead)
+1. B1: zuerst kleinste Tabellenzahl, dann so gleichmäßig wie möglich.
+2. B3: heißen Regen % und Regen mm im Ausblick beide „Regen“, behalten sie auch als Ampelpunkt „Regen %“ / „Regen mm“. Test ergänzen.
+3. B3: sind alle Ampelgrenzen einer Größe geleert (keine Stufe), steht das Stufenwort statt „–“; der Wert geht nicht verloren. Test ergänzen.
+4. B5: die Legende nennt nur Spalten, die mindestens ein Ort zeigt. Test ergänzen.
+5. B5: die Ampelzeile der Legende steht immer und im Wortlaut (47 Zeichen); die Grenze 44 gilt für die Kürzelzeilen.
+6. B6: Reihenfolge im Block: weitere Werte, „ohne Wert“, Hinweise, Quellen.
+7. B6: nur im Ausblick gewählt und dort ohne Wert: „(Ausblick)“. Test ergänzen.
+8. B6: ohne jeden Ausblick am Ort zählen dessen Größen nicht einzeln als fehlend.
+9. B7: Windrichtung roh behält „°“ in der Zelle („109°“, wie Vorschau).
+10. AC-11: 4096 gilt roh und in Telegram-Zählung (UTF-16).
+
+### Alt-Tests umstellen (durch Lesen ermittelt)
+- `test_3840_telegram_orte_lesbar.py`: ac1, ac2, ac3, ac4 (beide), ac6, ac7 Trip/Orte, ac10, ac11 EN, ac12, entscheid_a/_b/_symbolwerte/_kappungshinweis, r2_1 Orte, r2_3, f003, f005, f007, r3_2; f006 und r2_2 prüfen
+- `test_3756_orte_telegram_ohne_wert.py::test_ac2`, `test_3710_telegram_orte_steckbrief.py::test_ac5`, `test_3047_runde7_orte_kanaele.py::test_k7_*`, `test_3589_tg_ausblick_gewitter_en.py` (ac1, ac3, f003), `test_3574_telegram_orte_validator.py`
+- Goldens `compare_briefing_aufbau/versand_langform.telegram.txt`, `trip_briefing_aufbau/*.telegram.txt`
+- Helfer `tests/helpers/orte_telegram_text.py` (kennt nur eine Stundentabelle), `tests/helpers/metrik_listen_scan.py`, `tests/test_output_timezone_guard.py`
+
+### Prüfer der zugestellten Nachricht
+`.claude/hooks/_telegram_pruefung_orte.py` schreibt das alte Format fest (Ausblick im Block, `HH ↳`, 7 sichtbare Werte, „ohne Wert“ nach Zeilennamen) und lehnt sonst auch AC-14 ab. Die Hauptsitzung stellt ihn auf die Spec um (wie schon in #3840), nicht der Developer-Agent (dessen Rolle schließt Hooks aus); er muss gleich streng bleiben.
+
+### Schluss (Vorgabe der Sitzung wEG)
+PO-Auswahl nur privat in `~/.cache/gz3869`, nie ins Repo; Prod-Vergleich nur lesen. Sechs Konfigurationen über Staging zustellen, rendern, B1 bis B9 je mit Bild abhaken (`werkzeug/lauf.py`: Pfade auf eigenes Scratchpad). Danach die Leitung wAQ (Agent gzleitung) per `herdr agent prompt` benachrichtigen und den eigenen Bereich schließen.
+
+### Umfang (PO-Entscheidung 2026-12-15)
+Henning hat für #3869 einmalig bis 450 Zeilen App-Code und rund zehn Dateien freigegeben (ein Durchgang statt zwei Teile). Mehr braucht eine neue Freigabe.
+
+### Ergänzende Entscheidungen (Tech Lead)
+11. B6: fehlt nur eine Auswertung einer Größe (z. B. Tiefstwert), während eine andere einen Wert hat, gilt die Größe nicht als „ohne Wert“.
+12. B4: Vermerke unter dem Ausblick werden nicht hart umbrochen.
+
+### Stand Nachrichten-Prüfer (Hauptsitzung)
+Noch nicht geändert: Änderungen an den Prüfwerkzeugen brauchen Hennings getipptes `override` (1 h gültig), angefragt am 2026-12-15. Plan: neue Datei `_telegram_pruefung_orte_tabellen.py` neben dem Prüfer (Stundentabellen ≤ 32 breit, Zeitspalte, jedes Kürzel einmal, keine Einheit in Zellen, Vermerke gebündelt; Ausblick sichtbar, fett, nie im Block; Legende im Kopf mit genau den gezeigten Kürzeln; eine Zeile „ohne Wert“ mit vollen Namen aus `TELEGRAM_WERT_LABELS`, Zusätze nur wenn sie stimmen; Fortsetzung zum Ort davor; 4096 in UTF-16). Im Prüfer selbst: Platzregel „erste sieben plus jeder Wert mit Ampelpunkt“, Folge je Bereich, 🟢-Verbot nur außerhalb der Tabellen, Vortag-Zeile erlaubt. Danach Tests `test_3574_telegram_orte_validator.py` und `test_3710_telegram_orte_validator.py` samt neuer Fälschungsfälle.
+
+## Stand nach Umsetzung (2026-12-15)
+
+- App-Code +434/450, neue Tests 82/82 grün; Endlauf 1595 grün, 61 rot (`green-targeted.txt`).
+- Alle 61 Roten hängen laut Developer-Agent am Prüfcode in `.claude/hooks/` (nicht einzeln belegt, nach der Umstellung nachlaufen lassen).
+- Der Umfang im Prüfcode wächst um eine dritte Datei: `_kanal_parser.py::parse_compare_telegram` bricht an der Ausblick-Überschrift ab und verliert die jetzt danach stehenden „Weiteren Werte“.
+- Für den Adversary: fester Ausblick ohne eigene Auswahl (bis 56 Zeichen breit, jetzt sichtbar), ein einzelner Abschnitt über 4096 Zeichen, gelockerte Sprachwächter (`tests/helpers/deutsche_fragmente.py`).
+- Adversary VERIFIED (5 LOW); F001 bis F004 werden als Tests ergänzt.
+- Zusatz der Leitung (wAQ): Leerzeichen im Gewittervermerk („4 Uhr(mittel · 7 Uhr)“) in diesem Durchgang beheben, im Handybild-Beleg zeigen, andere Kanäle prüfen und im Issue vermerken. Danach Nachprüfung der Änderung durch denselben Adversary.
+- PO-Entscheidung 2026-12-15: Gate-Grenze einmalig auf 650, weil das Gate den Prüfer mitzählt; App-Code (`src`) bleibt unter 450.
+- Leerzeichen-Befund: Orte-Ausblickvermerk und Trip-Ausblick mit Auswahl betroffen (behoben); fester Trip-Ausblick betroffen, bleibt wegen AC-12; Mail nicht betroffen; SMS, Premium-SMS und Kurzform bewusst ohne Leerzeichen (`sms_format.md`).

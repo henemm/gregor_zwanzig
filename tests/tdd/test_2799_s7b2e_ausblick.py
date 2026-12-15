@@ -227,23 +227,23 @@ def _telegram_bubble(rep) -> str:
     koepfe = ("3-Tages-Ausblick", "3-day outlook")
     treffer = [b for b in rep.telegram_bubbles if b.split("\n", 1)[0] in koepfe]
     assert len(treffer) == 1, f"Vorbedingung: genau eine Ausblick-Bubble: {rep.telegram_bubbles!r}"
-    assert treffer[0].count("<pre>") == 1, treffer[0]
+    # #3869: ohne Tabellenzeile (nur breite Relativtexte) entfaellt die leere Tageszeile.
+    assert treffer[0].count("<pre>") == (0 if "Stelle" in treffer[0] or "point" in treffer[0] else 1)
     return treffer[0]
 
 
 def _telegram_zeilen(bubble: str, tage: list[date]) -> list[list[str]]:
     """Je Etappe [Nullgrad-Text, Schneefall-Text] aus dem gedrehten Ausblick
     (#3840): Tabellenzelle oder -- bei breitem Relativtext -- die Zeile darunter."""
-    from app.metric_catalog import get_metric
     from tests.helpers.ausblick_gedreht import ausblick_lesen
 
     lang = "de" if bubble.startswith("3-Tages") else "en"
-    a = ausblick_lesen(bubble, bubble.split("\n", 1)[0])
+    wt = {"de": "Mo Di Mi Do Fr Sa So", "en": "Mon Tue Wed Thu Fri Sat Sun"}[lang].split()
+    a = ausblick_lesen(bubble, bubble.split("\n", 1)[0], [wt[d.weekday()] for d in tage])
     assert len(a.tage) == len(tage), f"Vorbedingung: {len(tage)} Tage: {a.tabelle}"
     spalten = []
-    for mid in ("freezing_level", "snowfall_limit"):
-        name = get_metric(mid).label(lang)
-        werte = a.werte(name) or a.klartext.get(name)
+    for name in {"de": ("0°-Grenze", "SF-Grenze"), "en": ("0° level", "Snow line")}[lang]:
+        werte = a.werte(f"{name} m") or a.klartext.get(name)
         assert werte and len(werte) == len(tage), f"{name}: {a.tabelle} / {a.darunter}"
         spalten.append(werte)
     return [list(z) for z in zip(*spalten)]

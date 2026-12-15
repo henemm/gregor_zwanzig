@@ -765,22 +765,44 @@ python3 .claude/hooks/kanal_validator.py --kanal telegram --kontext vergleich --
   `parse_compare_telegram`/`compare_telegram_erwartung` lebt ebenfalls in `_kanal_parser.py`.
 - **Geprüft** (`telegram_format.md` §2 „Orte-Briefing“, Modul `_telegram_pruefung_orte.py`): Kopf-Nachricht =
   erste Nachricht mit Titel `{Abo} · {Briefing-Art} · {Datum}` und Zeile „N Orte: …“ in Kontosprache (Abo-Folge), sonst
-  nur der Hinweis „Warnungen nicht abrufbar“ und der Nachhol-Absatz; je Ort genau eine Nachricht, die mit `📍 Name`
-  beginnt (fehlend, doppelt, zusätzlich oder in falscher Folge = Verstoß; eine alte Einzelnachricht ohne `📍` fällt
-  durch); Auswahl und Folge der Wertzeilen wie in der Tabelle; **jede Wertzeile mit dem Symbol ihrer Metrik**
-  (`Symbol Label Wert`, #3710); Plätze 1–7 sichtbar, ab Platz 8 unter „Weitere Werte“ im aufklappbaren Block
-  (höchstens ein Block, am Ende); eine Zeile ohne Wert nur im Hinweis „ohne Wert: …“ (nur bei gespeicherter Auswahl);
+  nur der Hinweis „Warnungen nicht abrufbar“, der Nachhol-Absatz und die Kürzel-Legende (#3869, unten); je Ort genau
+  eine Nachricht, die mit `📍 Name` beginnt (fehlend, doppelt, zusätzlich oder in falscher Folge = Verstoß; eine alte
+  Einzelnachricht ohne `📍` fällt durch), nur bei Überlänge gefolgt von `📍 Name (Fortsetzung)` / `(continued)`;
+  höchstens 4096 Zeichen je Nachricht; Auswahl und Folge der Wertzeilen wie in der Tabelle; **jede Wertzeile mit dem Symbol ihrer Metrik**
+  (`Symbol Label Wert`, #3710); sichtbar die Plätze 1–7 und jeder spätere Wert mit Ampelpunkt, der
+  Rest unter „Weitere Werte“ im aufklappbaren Block (höchstens ein Block, am Ende, ohne Tabelle; #3869); eine Zeile ohne Wert nur im Hinweis „ohne Wert: …“ (nur bei gespeicherter Auswahl);
   Roh/Einfach je Zeile (nur Größen mit zwei Telegram-Formen: Wind, Böen, Regen, Regenwahrscheinlichkeit, Wolken,
   Sonne, Windrichtung); kein grünes 🟢, keine Stundenmarke `@14`, Stunde „· 14 Uhr“ / „· 14:00“; das Wort
   „Vergleich“ kommt nie vor; der 3-Tages-Ausblick je Ort nur wenn der Ausblick des Briefings an ist; Ortsfolge gegen
   `location_ids`; ein Ort mit Abruffehler trägt keinen Werteblock.
-  Seit #3840 zusätzlich: der sichtbare Stundenverlauf (Überschrift „Stundenverlauf (Ortszeit)“ bzw. EN „Hourly view (local time)“ in Kontosprache, jede `<pre>`-Zeile höchstens 32 Zeichen, Vermerke `HH ↳ …` vor dem aufklappbaren Block, Hinweis gekappter Spalten im Block); die Zeile „Warnquelle: …“ wird nicht inhaltlich geprüft.
+  Seit #3840, Stand #3869 zusätzlich (Modul `_telegram_pruefung_orte_tabellen.py`, Fälschungen je Regel in
+  `tests/tdd/test_3869_telegram_orte_validator.py`):
+  - **Stundenverlauf** sichtbar, Überschrift „Stundenverlauf (Ortszeit)“ bzw. EN „Hourly view (local time)“ in
+    Kontosprache; eine oder mehrere Tabellen, jede mit eigener Zeitspalte und denselben Stunden, jede Spalte nur
+    einmal, jede Zeile höchstens 32 Zeichen, keine Einheit (`°`, `%`) in den Zellen. Kein Hinweis auf gekappte Spalten.
+  - **3-Tages-Ausblick** sichtbar vor dem aufklappbaren Block: fette Überschrift, höchstens eine Tabelle, jede Zeile
+    höchstens 32 Zeichen, nie ohne Inhalt.
+  - **Vermerke** (`09–11, 14 Uhr ↳ …`, `Mi–Fr ↳ …`): gleicher Text nur einmal, in Kontosprache.
+  - **Legende** im Kopf: genau ein aufklappbarer Block, wenn ein Ort einen Stundenverlauf zeigt, sonst keiner; erklärt
+    genau die gezeigten Kürzel in deren Folge und Kontosprache, zuletzt die Ampelpunkte; höchstens 44 Zeichen je Zeile.
+  - **„ohne Wert: …“**: höchstens eine Zeile je Ort, volle Namen, jeder einmal, nur gewählte Größen; Zusatz „(heute)“
+    bzw. „(Ausblick)“ passend zum Inhalt der Nachricht, „(Ausblick)“ nur für Größen, die für den Ausblick gewählt sind.
+  - **Vollständigkeit** gegen `places.hourly`/`places.outlook` (Soll wie bei der Orte-Mail). Verstoß: eine gewählte
+    Ausblickzeile fehlt, ohne in „ohne Wert“ zu stehen; der Stundenverlauf fehlt ganz; eine nicht gewählte
+    Stundenspalte; Stundenspalten in falscher Folge. Nur `HINWEIS` (Exit 0): „gewaehlt, aber nicht im
+    Stundenverlauf: …“ für einzelne Stundenspalten.
 - **Kurzstil** (`display_config.telegram_style = kurzform`): der Text ist die Orte-SMS (`O1 … O2 … +k Orte X?`),
   höchstens 160 Zeichen, Ortsteile aufsteigend, jedes Token ein Register-Kürzel (ein übersetztes oder
   ausgeschriebenes Kürzel ist ein Verstoß, ADR-0104). Der Inhalt der Orte-SMS gegen die SMS-Liste gehört der
   Orte-SMS-Prüfung (#3572).
-- **Einschränkung:** die Vortag-Zeile „Ggü. Vortag: …“ (#3342), der Warntext und die Zeilen des Ausblicks werden
-  nicht inhaltlich geprüft (beim Ausblick nur Kopf und Überschrift in Kontosprache).
+- **Einschränkung:** die Vortag-Zeile „Ggü. Vortag: …“ (#3342, nur Sprache), der Warntext, die Zeile „Warnquelle: …“
+  und die Werte in Stundenverlauf und Ausblick werden nicht inhaltlich geprüft: eine falsche Zahl in einer Zelle oder
+  ein fehlender Vermerk fällt nicht auf. Eine **einzeln** fehlende Stundenspalte (in Tabelle und Legende) ist kein
+  Verstoß, nur ein `HINWEIS`: der Renderer nennt eine reine Datenlücke bei den Stunden nicht, sie ist von einem Wegfall
+  nicht zu unterscheiden. Steht ein `HINWEIS` da, Spalten gegen die Stundentabelle der Mail desselben Versands halten
+  (automatisch: `tests/tdd/test_3869_telegram_orte_nachpruefung.py`). Umgekehrt meldet der Validator zwei seltene
+  Datenlücken als Verstoß, obwohl die Nachricht richtig ist: ein Tageswert fehlt, obwohl die Größe anderswo einen Wert
+  hat, und alle gewählten Stundenspalten fehlen bei vorhandenen Tageswerten.
 - **Staging-Lauf:** `python3 .claude/tools/staging_kanal_pruefen.py --kanal telegram --kontext orte --lang de|en`
   (oder `--kanal alle`; nur Stil `rich`): derselbe Orte-Lauf wie #3572 (ein Wegwerf-Nutzer, Orts-Vergleiche mit
   3 und 8 Orten) verbindet Telegram mit einer erfundenen Chat-ID, löst je Orts-Vergleich

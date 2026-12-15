@@ -457,6 +457,8 @@ _ZELLTRENNER = " · "
 ORT_PIN = "📍 "
 AMPELPUNKTE = ("🟡", "🟠", "🔴")
 AUSBLICK_KOPF = ("3-Tages-Ausblick", "3-day outlook")
+WEITERE_WERTE_KOPF = ("Weitere Werte", "More values")
+_FORTSETZUNG = re.compile(r" \((?:Fortsetzung|continued)\)$")
 _TAG = re.compile(r"<[^>]+>")
 _PUNKT_VORN = re.compile(r"^(?:🟡|🟠|🔴|🟢) ")
 AUFKLAPP_AUF = "<blockquote expandable>"
@@ -600,18 +602,27 @@ def parse_compare_telegram(text: "list[str] | str", orte: list[str],
                            labels: list[tuple[str, str]]) -> tuple[dict[str, list[str]], Optional[int]]:
     """Orte-Telegram (Nachrichtenliste oder ein Text) -> ({Ort: [Schluessel in
     Wertfolge, sichtbar und aufklappbar]}, Zahl eines ALTEN Ueberlauf-Hinweises
-    ``… +N weitere Wettergroessen`` oder ``None``). Werte stehen vor dem
-    3-Tages-Ausblick. ``labels`` = [(Beschriftung, Schluessel)]."""
+    ``… +N weitere Wettergroessen`` oder ``None``). Werte stehen vor dem sichtbaren
+    3-Tages-Ausblick und, seit #3869, dahinter unter "Weitere Werte"; die Zeilen des
+    Ausblicks selbst zaehlen nicht. Eine ``(Fortsetzung)`` gehoert zum Ort davor.
+    ``labels`` = [(Beschriftung, Schluessel)]."""
     nach_label = dict(labels)
     ergebnis: dict[str, list[str]] = {}
     hinweis: Optional[int] = None
+    ausblick = False
     for name, zeilen in telegram_ortsbloecke(text)[1]:
-        if name not in orte:
+        ort = name if name in orte else _FORTSETZUNG.sub("", name)
+        if ort not in orte:
             continue
-        keys = ergebnis.setdefault(name, [])
+        ausblick = ausblick and ort != name  # in der Fortsetzung laeuft der Abschnitt weiter
+        keys = ergebnis.setdefault(ort, [])
         for zeile in zeilen:
             if zeile in AUSBLICK_KOPF:
-                break
+                ausblick = True
+            elif zeile in WEITERE_WERTE_KOPF:
+                ausblick = False
+            if ausblick:
+                continue
             m = re.match(r"^… \+(\d+) weitere Wettergrößen", zeile)
             if m:
                 hinweis = int(m.group(1))

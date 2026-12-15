@@ -269,11 +269,8 @@ def test_ac6_acht_orte_kommen_alle_an_mitschrift_je_nachricht(umgebung):
     for ort, p in zip(ACHT, sent[1:]):
         assert p["text"].split("\n")[0] == f"<b>📍 {html.escape(ort, quote=False)}</b>", p["text"][:80]
         assert len(p["text"]) < 4096
-    # #3840: erlaubt ist allein der Kappungshinweis des Stundenverlaufs (Katalogtext).
-    from tests.tdd.test_3574_telegram_orte_validator import _ohne_stundenverlauf_kappung
-
-    assert all("Telegram-Limit" not in _ohne_stundenverlauf_kappung(p["text"]) for p in sent), (
-        "keine Kuerzung mehr")
+    # #3869: kein Kuerzungshinweis mehr, auch nicht beim Stundenverlauf.
+    assert all("Telegram-Limit" not in p["text"] for p in sent), "keine Kuerzung mehr"
 
     pfad = tmp / "mitschrift" / "kanal_mitschrift.jsonl"
     eintraege = [json.loads(z) for z in pfad.read_text(encoding="utf-8").splitlines() if z.strip()]

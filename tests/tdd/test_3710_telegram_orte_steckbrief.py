@@ -40,7 +40,7 @@ import pytest
 
 from tests.tdd._3710_steckbrief_helfer import (
     ALLE_PUNKTE, AMPELPUNKTE, aufklappbar, erwartete_zellen, html_fehler, klartext,
-    nachrichten, ohne_stunde, result_mit_orten, sichtbar, wort, zeile_mit,
+    nachrichten, ohne_stunde, result_mit_orten, sichtbar, werte_sichtbar, wort, zeile_mit,
 )
 from tests.tdd._telegram_orte_fixtures import (
     PRESET_NAME, ZEHN, preset, rendere, voll_result,
@@ -49,7 +49,9 @@ from tests.tdd._telegram_orte_fixtures import (
 ORTE_3 = ["Innsbruck", "Lienz", "Kufstein"]
 #: Sichtbare Werte der Golden-Orte mit ZEHN (erste 7 Plaetze der Telegram-Liste).
 LABELS_DE = ["Regenwahrscheinlichkeit", "Böen", "Regen", "Temp max", "Wind", "Gewitter", "Wolken"]
-REST_DE = ["UV max", "Luftfeuchte", "Sonne"]
+REST_DE = ["Luftfeuchte", "Sonne"]
+#: Platz 8, aber auffaellig (gelb): seit #3869 sichtbar statt aufklappbar.
+AUFFAELLIG_DE = "UV max"
 
 
 def _datum(lang: str) -> str:
@@ -205,8 +207,8 @@ def test_ac4_stunde_als_uhr_statt_at(lang, boeen, form):
 
 def test_ac5_rest_im_aufklappbaren_block():
     """AC-5: Given mehr Werte als Zeilen, fehlende Werte, Ausblick, Ersatzquelle /
-    Then stehen Restwerte, "ohne Wert: ...", Ausblick als <pre> und
-    Ersatzquellen-Hinweis im aufklappbaren Block; Nachricht < 4096 Zeichen."""
+    Then stehen Restwerte, "ohne Wert: ..." und Ersatzquellen-Hinweis im aufklappbaren
+    Block, der Ausblick als <pre> seit #3869 sichtbar davor; Nachricht < 4096 Zeichen."""
     from output.renderers.fallback_notice import build_fallback_lines
 
     result = _vertretung(voll_result(ohne_werte=("wind_direction_avg", "snow_depth_cm")))
@@ -218,16 +220,20 @@ def test_ac5_rest_im_aufklappbaren_block():
     block = bloecke[0]
     for label in REST_DE:
         assert wort(label).search(klartext(block)), f"Restwert {label!r} fehlt im Block"
-        assert not wort(label).search(klartext(sichtbar(innsbruck))), (
+        assert not wort(label).search(klartext(werte_sichtbar(innsbruck))), (
             f"Restwert {label!r} steht sichtbar statt aufklappbar")
     assert any(z.strip().startswith("ohne Wert:") for z in klartext(block).split("\n")), (
         f"Zeile 'ohne Wert: ...' fehlt im Block:\n{block}")
-    assert "<pre>" in block and "</pre>" in block, f"Ausblick als <pre>-Tabelle fehlt:\n{block}"
+    assert "<pre>" not in block, f"#3869: keine Tabelle im aufklappbaren Block:\n{block}"
+    assert re.search(r"^<b>3-Tages-Ausblick</b>\n<pre>.+?</pre>", sichtbar(innsbruck),
+                     re.S | re.M), f"sichtbarer Ausblick als <pre>-Tabelle fehlt:\n{innsbruck}"
     meta = result.locations[0].forecast_meta
     for hinweis in build_fallback_lines(meta, lang="de"):
         assert hinweis in klartext(block), f"Ersatzquellen-Hinweis {hinweis!r} fehlt im Block"
     for label in LABELS_DE:
         zeile_mit(innsbruck, label)  # erste 7 Werte sichtbar
+    assert zeile_mit(innsbruck, AUFFAELLIG_DE).startswith(AMPELPUNKTE)
+    assert not wort(AUFFAELLIG_DE).search(klartext(block)), f"{AUFFAELLIG_DE} doppelt:\n{block}"
     assert len(innsbruck) < 4096, f"Ortsnachricht zu lang: {len(innsbruck)}"
     assert html_fehler(innsbruck) == [], html_fehler(innsbruck)
 
@@ -266,15 +272,15 @@ def _wertzeilen(msg: str, lang: str = "de") -> list[str]:
     from i18n import t
 
     weitere = t("vergleich.telegram.weitere_werte", lang)
-    ausblick = t("telegram.kopf.ausblick", lang)
     zeilen = []
-    from tests.helpers.orte_telegram_text import ohne_stundenverlauf
+    from tests.helpers.orte_telegram_text import ohne_ausblick, ohne_stundenverlauf
 
-    # #3840: der sichtbare Stundenverlauf (Ueberschrift + Tabelle) ist keine Wertzeile.
-    for z in ohne_stundenverlauf(klartext(msg).split("\n")[1:]):
-        if z == ausblick:
-            break
-        if z == weitere or z.startswith("…"):  # #3840: Kappungshinweis Stundenverlauf
+    # #3840/#3869: sichtbarer Stundenverlauf und Ausblick sind keine Wertzeilen.
+    for z in ohne_ausblick(ohne_stundenverlauf(klartext(msg).split("\n")[1:])):
+        if z == weitere:
+            continue
+        if z.startswith("ohne Wert: "):  # #3869: nur Ausblick-Groessen, nie ein Tageswert
+            assert all(n.endswith(" (Ausblick)") for n in z[len("ohne Wert: "):].split(", ")), z
             continue
         for punkt in ALLE_PUNKTE:
             if z.startswith(punkt + " "):
@@ -344,16 +350,13 @@ def _symbol_wertzeilen(msg: str, lang: str = "de") -> list[str]:
     from i18n import t
 
     weitere = t("vergleich.telegram.weitere_werte", lang)
-    ausblick = t("telegram.kopf.ausblick", lang)
     ohne_wert = t("vergleich.telegram.ohne_wert", lang, liste="").strip()
     zeilen = []
-    from tests.helpers.orte_telegram_text import ohne_stundenverlauf
+    from tests.helpers.orte_telegram_text import ohne_ausblick, ohne_stundenverlauf
 
-    # #3840: der sichtbare Stundenverlauf (Ueberschrift + Tabelle) ist keine Wertzeile.
-    for z in ohne_stundenverlauf(klartext(msg).split("\n")[1:]):
-        if z == ausblick:
-            break
-        if z == weitere or z.startswith(ohne_wert) or z.startswith("…"):  # #3840: Kappung
+    # #3840/#3869: sichtbarer Stundenverlauf und Ausblick sind keine Wertzeilen.
+    for z in ohne_ausblick(ohne_stundenverlauf(klartext(msg).split("\n")[1:])):
+        if z == weitere or z.startswith(ohne_wert):
             continue
         for punkt in ALLE_PUNKTE:
             if z.startswith(punkt + " "):

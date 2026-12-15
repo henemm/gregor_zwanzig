@@ -847,9 +847,11 @@ def _outlook_row(
         # Rohwert -- eine zweite Rohwert-Aufloesung koennte fuer die
         # Gewitterspalte am oben (#1841) aufgeloesten Tagesfenster vorbeigehen.
         # #3260 S1b: je Ausgabeart eine Fassung derselben Zelle -- ``cells``
-        # (Nur-Text, Telegram), ``cells_html`` (escaped bzw. Ampelpunkt) und
-        # ``cells_ascii`` (Kompakt-Mail); die Form waehlt ``darstellung``.
+        # (Nur-Text), ``cells_html`` (escaped bzw. Ampelpunkt), ``cells_telegram``
+        # (Ampelpunkt als Emoji, #3869) und ``cells_ascii`` (Kompakt-Mail); die
+        # Form waehlt ``darstellung``.
         cells: list[str] = []
+        cells_telegram: list[str] = []
         cells_html: list[str] = []
         cells_ascii: list[str] = []
         cell_bg: list[str] = []
@@ -864,6 +866,7 @@ def _outlook_row(
                 raw_max = _hiking_or_summary(summary, col.get("field_max"), hiking_extrema)
                 spanne = format_outlook_range_cell(raw_min, raw_max, col)
                 cells.append(spanne)
+                cells_telegram.append(spanne)
                 cells_html.append(_html.escape(spanne))
                 cells_ascii.append(spanne)
                 cell_bg.append(_metric_column_bg(col, raw_max, ampel=ampel))
@@ -891,13 +894,16 @@ def _outlook_row(
                     raw, round(ampel["bezug_m"]),
                     "etappe" if context == "route" else "ort", lang,
                 )
-                zellen = {"text": _rel, "html": _html.escape(_rel), "ascii": _rel}
+                zellen = {"text": _rel, "html": _html.escape(_rel), "ascii": _rel,
+                          "telegram": _rel}
             cells.append(zellen["text"])
+            cells_telegram.append(zellen["telegram"])
             cells_html.append(zellen["html"])
             cells_ascii.append(zellen["ascii"])
             cell_bg.append(_metric_column_bg(col, raw, ampel=ampel))
         row["cells"] = cells
         row["cells_html"] = cells_html
+        row["cells_telegram"] = cells_telegram
         row["cells_ascii"] = cells_ascii
         row["cell_bg"] = cell_bg
 

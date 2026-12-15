@@ -86,6 +86,10 @@ def _gewitter_kern(text: str) -> str:
     return kern
 
 
+#: Ampelpunkt in Telegram-Tabellen (#3869).
+_PUNKT_EMOJI = ("🟢", "🟡", "🟠", "🔴")
+
+
 def form_von(text: str, fragment: Optional[str] = None) -> Optional[str]:
     """``zahl | wort | symbol | ampelpunkt | kompass`` oder ``None`` (kein Wert)."""
     if fragment and _PUNKT.search(fragment):
@@ -93,6 +97,8 @@ def form_von(text: str, fragment: Optional[str] = None) -> Optional[str]:
         assert rest in PLATZHALTER or rest in KOMPASS, f"Ampelpunkt mit Text {rest!r}"
         return "ampelpunkt"
     t = re.sub(r"@\d+$", "", text.strip())
+    if t in _PUNKT_EMOJI:
+        return "ampelpunkt"  # #3869: Telegram-Tabelle
     kern = _gewitter_kern(t)
     if t in PLATZHALTER or kern in PLATZHALTER:
         return None
@@ -147,7 +153,8 @@ SOLL: dict[tuple[str, str, str], dict] = {
     ("trip", "telegram", "text"): _zeile(W4, WOLKE, W4, RICHTUNG, GEW_WORT),
     ("trip", "outlook", "html"): _zeile(A4, WOLKE, W4, RICHTUNG, GEW_WORT),
     ("trip", "outlook", "text"): _zeile(W4, WOLKE, W4, RICHTUNG, GEW_WORT),
-    ("trip", "outlook", "telegram"): _zeile(W4, WOLKE, W4, RICHTUNG, GEW_WORT),
+    # #3869 (PO 2026-12-15, Entwurf A): Telegram-Ausblick zeigt den Ampelpunkt der HTML-Mail.
+    ("trip", "outlook", "telegram"): _zeile(A4, WOLKE, W4, RICHTUNG, GEW_WORT),
     ("trip", "outlook", "ascii"): _zeile(W4, ("zahl", "wort"), W4, RICHTUNG, GEW_WORT),
     ("orte", "email", "html"): _zeile(A4, WOLKE, W4, OHNE_WERT, GEW_AMPEL),
     ("orte", "email", "text"): _zeile(W4, WOLKE, W4, OHNE_WERT, GEW_WORT),
@@ -156,7 +163,7 @@ SOLL: dict[tuple[str, str, str], dict] = {
     ("orte", "hourly", "text"): _zeile(W4, WOLKE, GESPERRT, ("kompass", "kompass"), GEW_WORT),
     ("orte", "outlook", "html"): _zeile(A4, WOLKE, W4, RICHTUNG, GEW_WORT),
     ("orte", "outlook", "text"): _zeile(W4, WOLKE, W4, RICHTUNG, GEW_WORT),
-    ("orte", "outlook", "telegram"): _zeile(W4, WOLKE, W4, RICHTUNG, GEW_WORT),
+    ("orte", "outlook", "telegram"): _zeile(A4, WOLKE, W4, RICHTUNG, GEW_WORT),
     # #3550: Kompakt-Mail (ascii) gleich der Trip-ASCII-Zeile (Spec S1b Nr. 1)
     ("orte", "outlook", "ascii"): _zeile(W4, ("zahl", "wort"), W4, RICHTUNG, GEW_WORT),
 }
@@ -488,27 +495,29 @@ AMPEL_VIER = ("wind", "gust", "precipitation", "rain_probability")
 
 def test_ac2_trip_ausblick_html_ampelpunkt_sonst_wortstufe(monkeypatch):
     """AC-2 (Trip): Wind, Boeen, Niederschlag, Regen-W. im Ausblick auf
-    Einfach -> HTML Ampelpunkt ohne Wort; Nur-Text, Kompakt, Telegram Wort."""
+    Einfach -> HTML und Telegram (#3869) Ampelpunkt ohne Wort; Nur-Text, Kompakt Wort."""
     gelesen = _trip_lauf(monkeypatch, GRUPPEN[0], "simplified")
     for mid in AMPEL_VIER:
         for text, frag in gelesen[("outlook", "html")][mid]:
             assert _PUNKT.search(frag or "") and text.strip() == "", f"HTML {mid}: {text!r}"
-        for ausgabe in ("text", "ascii", "telegram"):
+        for ausgabe in ("text", "ascii"):
             werte = [t for t, _ in gelesen[("outlook", ausgabe)][mid]]
             assert werte and all(w in WORTE for w in werte), f"{ausgabe} {mid}: {werte}"
+        werte = [t for t, _ in gelesen[("outlook", "telegram")][mid]]
+        assert werte and all(w in _PUNKT_EMOJI for w in werte), f"telegram {mid}: {werte}"
 
 
 def test_ac2_orte_ausblick_html_ampelpunkt_sonst_wortstufe(mit):  # noqa: F811
-    """AC-2 (Orte): HTML-Ausblick Ampelpunkt, Nur-Text und Telegram Wort."""
+    """AC-2 (Orte): HTML- und Telegram-Ausblick (#3869) Ampelpunkt, Nur-Text Wort."""
     gelesen = _orte_lauf(mit, GRUPPEN[0], "simplified")
     for mid in AMPEL_VIER:
         zellen = gelesen[("outlook", "html")][mid]
         assert len(zellen) >= len(ORTSNAMEN), f"Vorbedingung: {mid} je Ort"
         for text, frag in zellen:
             assert _PUNKT.search(frag or "") and text.strip() == "", f"HTML {mid}: {text!r}"
-        for ausgabe in ("text", "telegram"):
+        for ausgabe, erlaubt in (("text", WORTE), ("telegram", _PUNKT_EMOJI)):
             werte = [t for t, _ in gelesen[("outlook", ausgabe)][mid]]
-            assert werte and all(w in WORTE for w in werte), f"{ausgabe} {mid}: {werte}"
+            assert werte and all(w in erlaubt for w in werte), f"{ausgabe} {mid}: {werte}"
 
 
 # ---------------------------------------------------------------------------

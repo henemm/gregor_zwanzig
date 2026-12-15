@@ -1054,6 +1054,9 @@ _METRICS = [replace(m, symbol=_SYMBOLE.get(m.id, "")) for m in _METRICS]
 #: Issue #3840 (PO-Entscheidung Entwurf A, Kommentar 7659562071): Einheit hinter
 #: dem Zeilennamen des gedrehten Telegram-Ausblicks; "" = Zeile ohne Einheit.
 _AUSBLICK_EINHEIT: dict[str, str] = {
+    # #3869 (B7): auch diese sechs tragen die Einheit am Namen.
+    "temperature": "°", "snow_depth": "cm", "fresh_snow": "cm", "freezing_level": "m",
+    "snowfall_limit": "m", "pressure": "hPa",
     "wind_chill": "°", "wind": "km/h", "wind_direction": "", "gust": "km/h",
     "rain_probability": "%", "precipitation": "mm", "sunshine": "h", "thunder": "",
     "cloud_total": "%", "uv_index": "", "cloud_low": "%", "cloud_mid": "%",

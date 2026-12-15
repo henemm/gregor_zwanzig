@@ -24,6 +24,7 @@ import pytest
 
 from app.models import OutlookState
 from output.renderers.narrow import _tg_day_footer, render_telegram_incomplete_hint
+from tests.helpers.deutsche_fragmente import deutsch_im_text, englische_texte
 from tests.helpers.telegram_briefing_fixture import TZ, _segment, build_texts
 from tests.helpers.ampel_allgemein import AMPEL_ALLGEMEIN
 
@@ -46,8 +47,9 @@ def _fragmente() -> set[str]:
 
 def treffer(texte: list[str]) -> list[str]:
     frags = _fragmente()
+    en = englische_texte(KATALOG, "telegram")
     return [s for s in texte
-            if re.search(r"[äöüÄÖÜß]", s) or any(f in s for f in frags)]
+            if re.search(r"[äöüÄÖÜß]", s) or any(deutsch_im_text(f, s, en) for f in frags)]
 
 
 def _ohne_fremde_bausteine(texts: list[str]) -> list[str]:

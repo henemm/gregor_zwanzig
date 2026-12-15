@@ -265,8 +265,9 @@ def _beschriftung(zelle: str, namen: dict) -> str:
 
 @pytest.mark.parametrize("lang", ["de", "en"])
 def test_ac24_telegram_zeilen_ab_8_in_zweiter_zeile(mit, lang):
-    """Zehn Zeilen in eigener Folge: Zeile 1 traegt die ersten sieben, Zeile 2
-    die Plaetze 8 bis 10; kein Kappungshinweis, nichts faellt weg."""
+    """Zehn Zeilen in eigener Folge: sichtbar die ersten sieben und (#3869) die
+    auffaelligen der Plaetze 8 bis 10 (Regenwahrscheinlichkeit, Regen), der Rest
+    (Wind) aufklappbar; kein Kappungshinweis, nichts faellt weg."""
     liste = ["thunder", "sunshine", "gust", "wind_direction", "uv_index", "cloud_total",
              "temperature", "rain_probability", "wind", "precipitation"]
     p = preset({"telegram": [{"metric_id": m, "enabled": True} for m in liste]})
@@ -278,9 +279,9 @@ def test_ac24_telegram_zeilen_ab_8_in_zweiter_zeile(mit, lang):
         assert set(bloecke) == {"Innsbruck", "Bozen"}, tg
         for name, block in bloecke.items():
             zeilen = wertezeilen(block)
-            assert [len(z) for z in zeilen] == [7, 3], f"{name}:\n{tg}"
-            ist = [_beschriftung(c, namen) for z in zeilen for c in z]
-            assert ist == liste, f"{name}: Folge {ist} != {liste}"
+            ist = [[_beschriftung(c, namen) for c in z] for z in zeilen]
+            soll = [liste[:8] + ["precipitation"], ["wind"]]
+            assert ist == soll, f"{name}: Folge {ist} != {soll}\n{tg}"
 
 
 # ---------------------------------------------------------------------------
@@ -370,10 +371,9 @@ def _ausblick_zeilen(block: list[str], lang: str) -> list[str]:
 
 
 def _pruefe_ausblick(nachrichten: list[str] | str, lang: str) -> None:
-    """#3840 (gedrehter Ausblick): je Ort drei Tage; Boeen (Einfach, Wortwerte)
-    stehen als Zeile ``Name: Tag Wert · ...`` unter der Tabelle, Temperatur und
-    Wind (Roh, Zahlen) in der Tabelle in gespeicherter Folge."""
-    from app.metric_catalog import get_metric
+    """#3840/#3869 (gedrehter Ausblick): je Ort drei Tage; Boeen (Einfach) als
+    Ampelpunkt ohne Einheit, Temperatur und Wind (Roh, Zahlen) mit Einheit am Namen,
+    alle drei als Tabellenzeilen in gespeicherter Folge."""
     from i18n import t
     from tests.helpers.ausblick_gedreht import ausblick_lesen
 
@@ -384,16 +384,18 @@ def _pruefe_ausblick(nachrichten: list[str] | str, lang: str) -> None:
     for n in orte:
         a = ausblick_lesen(n, t("telegram.kopf.ausblick", lang))
         assert len(a.tage) == 3, f"drei Ausblick-Tage erwartet:\n{n}"
-        temp = get_metric("temperature").label(lang)
-        wind = t("telegram.ausblick_zeile.wind", lang) + " km/h"
-        boeen = a.klartext.get(t("telegram.ausblick_zeile.gust", lang))
-        assert boeen and len(boeen) == 3 and not any(re.search(r"\d", w) for w in boeen), (
-            f"Boeen Einfach (Wortwerte unter der Tabelle): {a.darunter}\n{n}")
+        boe, temp, wind = {"de": ("Böen", "Temperatur °", "Wind km/h"),
+                           "en": ("Gust", "Temp °", "Wind km/h")}[lang]
+        boeen = a.werte(boe)
+        assert boeen and len(boeen) == 3 and all(w in ("🟢", "🟡", "🟠", "🔴") for w in boeen), (
+            f"Boeen Einfach als Ampelpunkt: {a.tabelle}\n{n}")
+        assert boe not in a.klartext, f"Boeen doppelt unter der Tabelle: {a.darunter}"
         for name in (temp, wind):
             werte = a.werte(name)
             assert werte and all(re.search(r"\d", w) for w in werte), f"{name} Roh: {a.tabelle}"
-        namen = [z for z in a.tabelle[1:] if z.startswith((temp + " ", wind + " "))]
-        assert namen[0].startswith(temp) and namen[1].startswith(wind), f"Folge: {a.tabelle}"
+        folge = [next(m for m in (boe, temp, wind) if z.startswith(m + " ")) for z in a.tabelle[1:]]
+        assert folge == [{"gust": boe, "temperature": temp, "wind": wind}[m] for m in AUSBLICK], (
+            f"Folge: {a.tabelle}")
 
 
 @pytest.mark.parametrize("lang", ["de", "en"])

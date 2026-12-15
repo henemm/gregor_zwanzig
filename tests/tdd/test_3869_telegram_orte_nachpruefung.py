@@ -611,13 +611,16 @@ def test_ac7_ort_ganz_ohne_ausblick_zaehlt_nicht_als_fehlende_groessen():
 
 def test_ac7_nie_eingestellt_nennt_fehlende_tageswerte_nicht():
     """AC-7 (Wächter): ohne gespeicherte Auswahl bleiben fehlende Tageswerte ungenannt
-    (Schneehöhe und Neuschnee fehlen heute, haben aber einen Ausblick-Wert)."""
+    (Windrichtung und tiefe Wolken stehen in der Standardliste, fehlen heute und haben
+    einen Ausblick-Wert)."""
     from tests.tdd._telegram_orte_fixtures import preset
 
-    result = H.ergebnis(H.ort(snow_depth_cm=None, snow_new_cm=None))
+    voll = H.klartext(H.telegram(preset([]), result=H.ergebnis(H.ort()))[1])
+    result = H.ergebnis(H.ort(wind_direction_avg=None, cloud_low_avg=None))
     msg = H.telegram(preset([]), result=result)[1]
     text = H.klartext(msg)
-    assert "Schneehöhe 1" not in text, "Vorbedingung: Schneehöhe fehlt als Tageswert"
+    for name in ("Windrichtung", "Wolken tief"):
+        assert name in voll and name not in text, f"Vorbedingung: {name} fehlt nur hier:\n{msg}"
     assert OHNE_WERT["de"] not in text, f"AC-7: fehlende Tageswerte genannt:\n{msg}"
 
 
@@ -873,6 +876,9 @@ def test_ac11_ueberlange_nachricht_wird_fortgesetzt_und_verliert_nichts(lang, ei
     assert len(eigene) >= 2, f"AC-11: Fortsetzung erwartet, Nachrichten: {koepfe}"
     assert koepfe == [f"📍 {ortsname}"] + [f"📍 {ortsname} {FORTSETZUNG[lang]}"] * (
         len(eigene) - 1) + ["📍 Waldhof"], f"AC-11: Köpfe falsch: {koepfe}"
+    fortsetzung = {"de": "<b>📍 Oberes Kälbertal &lt;Süd&gt; &amp; Umgebung (Fortsetzung)</b>",
+                   "en": "<b>📍 Oberes Kälbertal &lt;Süd&gt; &amp; Umgebung (continued)</b>"}[lang]
+    assert {n.split("\n")[0] for n in eigene[1:]} == {fortsetzung}, f"AC-11: Kopfzeile: {eigene[1:]}"
     for n in tg:
         assert len(n) <= 4096 and _utf16(H.klartext(n)) <= 4096, f"AC-11: {len(n)} Zeichen"
         assert html_fehler(n) == [], f"AC-11: ungültiges HTML {html_fehler(n)}:\n{n}"

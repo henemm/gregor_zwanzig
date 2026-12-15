@@ -132,7 +132,7 @@ def test_ac1_lagebericht_fetter_kopf_eingerueckter_rest_kein_pin():
     z = text.split("\n")
     assert z[0] == _alt_tg("lawinen_lagebericht", "de").split("\n")[0], "Kopfzeile unverändert"
     assert z[1] == "🟠 <b>Lawinenstufe 3+ (erheblich) oberhalb Waldgrenze (vormittags)</b>", text
-    assert z[2] == EINZUG + "Triebschnee, Altschnee · Do 29.10. · 16:00 – Fr 30.10. 16:00", text
+    assert z[2] == EINZUG + "Triebschnee, Altschnee · Do 29.10. 16:00 – Fr 30.10. 16:00", text
     assert z[3] == "WSL-Institut für Schnee- und Lawinenforschung SLF", "Quellenzeile sichtbar"
     assert "📍" not in text, "einheitlicher Umfang steht schon im Kopf"
 
@@ -230,7 +230,7 @@ def test_ac6_englisch_lagebericht_bloecke():
     text = _tg("lawinen_lagebericht", "en")
     assert bloecke(text) == [[
         "🟠 <b>Avalanche level 3+ (considerable) above treeline (in the morning)</b>",
-        EINZUG + "wind slab, persistent weak layers · Thu 29 Oct · 16:00 – Fri 30 Oct 16:00",
+        EINZUG + "wind slab, persistent weak layers · Thu 29 Oct 16:00 – Fri 30 Oct 16:00",
     ]], text
     assert "<blockquote expandable>Sources\n" in text
     assert "Quellen" not in text and "Maßgeblich" not in text
