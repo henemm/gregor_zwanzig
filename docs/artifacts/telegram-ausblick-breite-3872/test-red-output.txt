@@ -1,0 +1,764 @@
+FF..F.FFFFFFFFF...FFFFFFFFFF..................FF........................ [  9%]
+........................................................................ [ 19%]
+....................F................................................... [ 28%]
+........................................................................ [ 38%]
+........................................................................ [ 47%]
+........................................................................ [ 57%]
+........................................................................ [ 66%]
+........................................................................ [ 76%]
+........................................F............................... [ 86%]
+..........................................F............................. [ 95%]
+.................................                                        [100%]
+=================================== FAILURES ===================================
+________ test_ac1_dreimal_minus_zwoelf_bleibt_je_groesse_eine_zeile[de] ________
+tests/tdd/test_3872_telegram_ausblick_breite.py:97: in test_ac1_dreimal_minus_zwoelf_bleibt_je_groesse_eine_zeile
+    assert _tabelle(msg, lang) == TABELLE_BREIT[lang], msg
+E   AssertionError: <b>📍 Nordheim</b>
+E     🌡️ Temp max 8°C
+E     🌡️ Temp min 2°C
+E     🟡 🌡️ <b>Gefühlte Temp. min -1°C</b>
+E     🌡️ Gefühlte Temp. max 6°C
+E     💨 Wind 22 km/h
+E     🌬️ Böen 28 km/h
+E     <b>3-Tages-Ausblick</b>
+E     <pre>      Mi      Do      Fr
+E     Temperatur °
+E      -12/-10 -12/-10 -12/-10
+E     Gefühlt °
+E      -12/-10 -12/-10 -12/-10
+E     Wind km/h
+E           33      41      38
+E     Böen km/h
+E           52      60      57</pre>
+E   assert ['      Mi   ...nd km/h', ...] == ['           ...  60      57']
+E     
+E     At index 0 diff: '      Mi      Do      Fr' != '              Mi      Do      Fr'
+E     Left contains 4 more items, first extra item: 'Wind km/h'
+E     Use -v to get more diff
+________ test_ac1_dreimal_minus_zwoelf_bleibt_je_groesse_eine_zeile[en] ________
+tests/tdd/test_3872_telegram_ausblick_breite.py:97: in test_ac1_dreimal_minus_zwoelf_bleibt_je_groesse_eine_zeile
+    assert _tabelle(msg, lang) == TABELLE_BREIT[lang], msg
+E   AssertionError: <b>📍 Nordheim</b>
+E     🌡️ Temp max 8°C
+E     🌡️ Temp min 2°C
+E     🟡 🌡️ <b>Feels-like min -1°C</b>
+E     🌡️ Feels-like max 6°C
+E     💨 Wind 22 km/h
+E     🌬️ Gusts 28 km/h
+E     <b>3-day outlook</b>
+E     <pre>            Wed     Thu     Fri
+E     Temp °  -12/-10 -12/-10 -12/-10
+E     Feels ° -12/-10 -12/-10 -12/-10
+E     Wind km/h
+E                  33      41      38
+E     Gust km/h
+E                  52      60      57</pre>
+E   assert ['           ...st km/h', ...] == ['           ...  60      57']
+E     
+E     At index 0 diff: '            Wed     Thu     Fri' != '             Wed     Thu     Fri'
+E     Left contains 2 more items, first extra item: 'Gust km/h'
+E     Use -v to get more diff
+____________ test_ac2_kurzname_nur_bei_der_groesse_der_platz_fehlt _____________
+tests/tdd/test_3872_telegram_ausblick_breite.py:131: in test_ac2_kurzname_nur_bei_der_groesse_der_platz_fehlt
+    assert _tabelle(_nachricht(["temperature", "wind_chill", "wind"], punkte)) == [
+E   AssertionError: assert ['      Mi   ...nd km/h', ...] == ['           ...  33      33']
+E     
+E     At index 0 diff: '      Mi      Do      Fr' != '              Mi      Do      Fr'
+E     Left contains 3 more items, first extra item: '     3/8     3/8     3/8'
+E     Use -v to get more diff
+__________ test_ac3_alle_waehlbaren_groessen_mit_extremwerten[roh-de] __________
+tests/tdd/test_3872_telegram_ausblick_breite.py:185: in test_ac3_alle_waehlbaren_groessen_mit_extremwerten
+    assert ist == _soll_tabelle(schmal, H.TAGE[lang], lang), msg
+E   AssertionError: <b>📍 Nordheim</b>
+E     🌡️ Temp max 8°C
+E     🌡️ Temp min 2°C
+E     🟡 🌡️ <b>Gefühlte Temp. min -1°C</b>
+E     🌡️ Gefühlte Temp. max 6°C
+E     💨 Wind 22 km/h
+E     🧭 Windrichtung 210°
+E     🌬️ Böen 28 km/h
+E     🟠 ☔ <b>Regenwahrscheinlichkeit 74%</b>
+E     🟡 🌧️ <b>Regen 4.5 mm</b>
+E     🟡 🕶️ <b>UV max 3</b>
+E     <b>3-Tages-Ausblick</b>
+E     <pre>              Mi      Do      Fr
+E     Temperatur °
+E              -12/-10 -12/-10 -12/-10
+E     Gefühlt °
+E              -12/-10 -12/-10 -12/-10
+E     Wind km/h
+E                  120     121     122
+E     Richtung    315°    315°    315°
+E     Böen km/h
+E                  180     181     182
+E     Regen %      100     100     100
+E     Regen mm   124.0   124.0   124.0
+E     Sonne h      0.0     0.0     0.0
+E     Gewitter    hoch    hoch    hoch
+E     Wolken %     100     100     100
+E     UV            11      11      11
+E     W. tief %
+E                  100     100     100
+E     W. mitt %
+E                  100     100     100
+E     W. hoch %
+E                  100     100     100
+E     Feuchte %
+E                  100     100     100
+E     Art        Regen   Regen   Regen
+E     Taupkt °     -25     -25     -25
+E     Sicht km    60.0    60.0    60.0
+E     Schnee cm
+E                  450     451     452
+E     Neuschnee cm
+E                  960     968     976
+E     0°-Grenze m
+E                 4500    4501    4502
+E     SF-Grenze m
+E                 4200    4201    4202
+E     Druck hPa
+E                 1050    1051    1052</pre>
+E     Mi–Fr ↳ ⚡ hoch · 4 Uhr
+E     <blockquote expandable>Weitere Werte
+E     ☀️ Sonne 5.0 h
+E     ⚡ Gewitter –
+E     ☁️ Wolken 40%
+E     ☁️ Wolken tief 20%
+E     ☁️ Wolken mittel 35%
+E     ☁️ Wolken hoch 10%
+E     💧 Luftfeuchte Ø 74%
+E     🌦️ Niederschlagsart Regen
+E     💧 Taupunkt Ø 0°C
+E     👁️ Sicht min 9.6 km
+E     ❄️ Schneehöhe 12 cm
+E     🌨️ Neuschnee 4 cm
+E     🏔️ Nullgradgrenze 2145 m
+E     🌨️ Schneefallgrenze 1760 m
+E     📈 Luftdruck Ø 1016 hPa</blockquote>
+E   assert ['           ...nd km/h', ...] == ['           ...    182', ...]
+E     
+E     At index 1 diff: 'Temperatur °' != 'Temp °   -12/-10 -12/-10 -12/-10'
+E     Left contains 13 more items, first extra item: 'Art        Regen   Regen   Regen'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  utils.timezone:timezone.py:139 Keine aufloesbare Zeitzone fuer gz-orte-1 — es gilt Weltzeit (UTC). Ruhezeit, Tageszaehler und Faelligkeit rechnen damit NICHT in der Ortszeit.
+__________ test_ac3_alle_waehlbaren_groessen_mit_extremwerten[roh-en] __________
+tests/tdd/test_3872_telegram_ausblick_breite.py:185: in test_ac3_alle_waehlbaren_groessen_mit_extremwerten
+    assert ist == _soll_tabelle(schmal, H.TAGE[lang], lang), msg
+E   AssertionError: <b>📍 Nordheim</b>
+E     🌡️ Temp max 8°C
+E     🌡️ Temp min 2°C
+E     🟡 🌡️ <b>Feels-like min -1°C</b>
+E     🌡️ Feels-like max 6°C
+E     💨 Wind 22 km/h
+E     🧭 Wind direction 210°
+E     🌬️ Gusts 28 km/h
+E     🟠 ☔ <b>Rain probability 74%</b>
+E     🟡 🌧️ <b>Rain 4.5 mm</b>
+E     🟡 🕶️ <b>UV max 3</b>
+E     <b>3-day outlook</b>
+E     <pre>             Wed     Thu     Fri
+E     Temp °   -12/-10 -12/-10 -12/-10
+E     Feels °  -12/-10 -12/-10 -12/-10
+E     Wind km/h
+E                  120     121     122
+E     Direction
+E                 315°    315°    315°
+E     Gust km/h
+E                  180     181     182
+E     Rain %       100     100     100
+E     Rain mm    124.0   124.0   124.0
+E     Sun h        0.0     0.0     0.0
+E     Thunder     high    high    high
+E     Cloud %      100     100     100
+E     UV            11      11      11
+E     Cl. low %
+E                  100     100     100
+E     Cl. mid %
+E                  100     100     100
+E     Cl. high %
+E                  100     100     100
+E     Humidity %
+E                  100     100     100
+E     Type        Rain    Rain    Rain
+E     Dew °        -25     -25     -25
+E     Visib km    60.0    60.0    60.0
+E     Snow cm      450     451     452
+E     New snow cm
+E                  960     968     976
+E     0° level m
+E                 4500    4501    4502
+E     Snow line m
+E                 4200    4201    4202
+E     Press hPa
+E                 1050    1051    1052</pre>
+E     Wed–Fri ↳ ⚡ high · 4:00
+E     <blockquote expandable>More values
+E     ☀️ Sun 5.0 h
+E     ⚡ Thunderstorm –
+E     ☁️ Clouds 40%
+E     ☁️ Low clouds 20%
+E     ☁️ Mid clouds 35%
+E     ☁️ High clouds 10%
+E     💧 Humidity Ø 74%
+E     🌦️ Precipitation type Rain
+E     💧 Dew point Ø 0°C
+E     👁️ Visibility min 9.6 km
+E     ❄️ Snow depth 12 cm
+E     🌨️ Fresh snow 4 cm
+E     🏔️ Freezing level 2145 m
+E     🌨️ Snow line 1760 m
+E     📈 Pressure Ø 1016 hPa</blockquote>
+E   assert ['           ...rection', ...] == ['           ...    182', ...]
+E     
+E     At index 3 diff: 'Wind km/h' != 'Wind km/h    120     121     122'
+E     Left contains 11 more items, first extra item: 'Dew °        -25     -25     -25'
+E     Use -v to get more diff
+________ test_ac3_alle_waehlbaren_groessen_mit_extremwerten[einfach-de] ________
+tests/tdd/test_3872_telegram_ausblick_breite.py:185: in test_ac3_alle_waehlbaren_groessen_mit_extremwerten
+    assert ist == _soll_tabelle(schmal, H.TAGE[lang], lang), msg
+E   AssertionError: <b>📍 Nordheim</b>
+E     🌡️ Temp max 8°C
+E     🌡️ Temp min 2°C
+E     🟡 🌡️ <b>Gefühlte Temp. min -1°C</b>
+E     🌡️ Gefühlte Temp. max 6°C
+E     💨 Wind mäßig
+E     🧭 Windrichtung SW
+E     🌬️ Böen stark
+E     🟠 ☔ <b>Regenwahrscheinlichkeit wahrscheinlich</b> · 23 Uhr
+E     🟡 🌧️ <b>Regen leicht</b> · 11 Uhr
+E     🟡 🕶️ <b>UV max 3</b>
+E     <b>3-Tages-Ausblick</b>
+E     <pre>              Mi      Do      Fr
+E     Temperatur °
+E              -12/-10 -12/-10 -12/-10
+E     Gefühlt °
+E              -12/-10 -12/-10 -12/-10
+E     Wind          🔴      🔴      🔴
+E     Richtung      NW      NW      NW
+E     Böen          🔴      🔴      🔴
+E     Regen %       🔴      🔴      🔴
+E     Regen mm      🔴      🔴      🔴
+E     Sonne      trübe   trübe   trübe
+E     Gewitter    hoch    hoch    hoch
+E     Wolken        ☁️      ☁️      ☁️
+E     UV            11      11      11
+E     W. tief       ☁️      ☁️      ☁️
+E     W. mitt       ☁️      ☁️      ☁️
+E     W. hoch       ☁️      ☁️      ☁️
+E     Feuchte %
+E                  100     100     100
+E     Art        Regen   Regen   Regen
+E     Taupkt °     -25     -25     -25
+E     Sicht km    60.0    60.0    60.0
+E     Schnee cm
+E                  450     451     452
+E     Neuschnee cm
+E                  960     968     976
+E     0°-Grenze m
+E                 4500    4501    4502
+E     SF-Grenze m
+E                 4200    4201    4202
+E     Druck hPa
+E                 1050    1051    1052</pre>
+E     Mi–Fr ↳ ⚡ hoch · 4 Uhr
+E     <blockquote expandable>Weitere Werte
+E     ☀️ Sonne freundlich
+E     ⚡ Gewitter –
+E     ☁️ Wolken ⛅
+E     ☁️ Wolken tief 🌤️
+E     ☁️ Wolken mittel ⛅
+E     ☁️ Wolken hoch ☀️
+E     💧 Luftfeuchte Ø 74%
+E     🌦️ Niederschlagsart Regen
+E     💧 Taupunkt Ø 0°C
+E     👁️ Sicht min 9.6 km
+E     ❄️ Schneehöhe 12 cm
+E     🌨️ Neuschnee 4 cm
+E     🏔️ Nullgradgrenze 2145 m
+E     🌨️ Schneefallgrenze 1760 m
+E     📈 Luftdruck Ø 1016 hPa</blockquote>
+E   assert ['           ...      🔴', ...] == ['           ...      🔴', ...]
+E     
+E     At index 1 diff: 'Temperatur °' != 'Temp °   -12/-10 -12/-10 -12/-10'
+E     Left contains 8 more items, first extra item: 'Neuschnee cm'
+E     Use -v to get more diff
+________ test_ac3_alle_waehlbaren_groessen_mit_extremwerten[einfach-en] ________
+tests/tdd/test_3872_telegram_ausblick_breite.py:185: in test_ac3_alle_waehlbaren_groessen_mit_extremwerten
+    assert ist == _soll_tabelle(schmal, H.TAGE[lang], lang), msg
+E   AssertionError: <b>📍 Nordheim</b>
+E     🌡️ Temp max 8°C
+E     🌡️ Temp min 2°C
+E     🟡 🌡️ <b>Feels-like min -1°C</b>
+E     🌡️ Feels-like max 6°C
+E     💨 Wind moderate
+E     🧭 Wind direction SW
+E     🌬️ Gusts strong
+E     🟠 ☔ <b>Rain probability likely</b> · 23:00
+E     🟡 🌧️ <b>Rain light</b> · 11:00
+E     🟡 🕶️ <b>UV max 3</b>
+E     <b>3-day outlook</b>
+E     <pre>             Wed     Thu     Fri
+E     Temp °   -12/-10 -12/-10 -12/-10
+E     Feels °  -12/-10 -12/-10 -12/-10
+E     Wind          🔴      🔴      🔴
+E     Direction
+E                   NW      NW      NW
+E     Gust          🔴      🔴      🔴
+E     Rain %        🔴      🔴      🔴
+E     Rain mm       🔴      🔴      🔴
+E     Thunder     high    high    high
+E     Cloud         ☁️      ☁️      ☁️
+E     UV            11      11      11
+E     Cl. low       ☁️      ☁️      ☁️
+E     Cl. mid       ☁️      ☁️      ☁️
+E     Cl. high      ☁️      ☁️      ☁️
+E     Humidity %
+E                  100     100     100
+E     Type        Rain    Rain    Rain
+E     Dew °        -25     -25     -25
+E     Visib km    60.0    60.0    60.0
+E     Snow cm      450     451     452
+E     New snow cm
+E                  960     968     976
+E     0° level m
+E                 4500    4501    4502
+E     Snow line m
+E                 4200    4201    4202
+E     Press hPa
+E                 1050    1051    1052</pre>
+E     Sun: Wed overcast · Thu overcast · Fri overcast
+E     Wed–Fri ↳ ⚡ high · 4:00
+E     <blockquote expandable>More values
+E     ☀️ Sun fair
+E     ⚡ Thunderstorm –
+E     ☁️ Clouds ⛅
+E     ☁️ Low clouds 🌤️
+E     ☁️ Mid clouds ⛅
+E     ☁️ High clouds ☀️
+E     💧 Humidity Ø 74%
+E     🌦️ Precipitation type Rain
+E     💧 Dew point Ø 0°C
+E     👁️ Visibility min 9.6 km
+E     ❄️ Snow depth 12 cm
+E     🌨️ Fresh snow 4 cm
+E     🏔️ Freezing level 2145 m
+E     🌨️ Snow line 1760 m
+E     📈 Pressure Ø 1016 hPa</blockquote>
+E   assert ['           ...     NW', ...] == ['           ...      🔴', ...]
+E     
+E     At index 4 diff: 'Direction' != 'Direction     NW      NW      NW'
+E     Left contains 6 more items, first extra item: '0° level m'
+E     Use -v to get more diff
+________ test_ac4_groesse_ohne_platz_steht_ungekuerzt_unter_der_tabelle ________
+tests/tdd/test_3872_telegram_ausblick_breite.py:202: in test_ac4_groesse_ohne_platz_steht_ungekuerzt_unter_der_tabelle
+    assert _tabelle(msg) == [
+E   AssertionError: <b>📍 Nordheim</b>
+E     🌡️ Temp max 8°C
+E     🌡️ Temp min 2°C
+E     🏔️ Nullgradgrenze 2145 m
+E     💨 Wind 22 km/h
+E     ⚡ Gewitter –
+E     <b>3-Tages-Ausblick</b>
+E     <pre>              Mi      Do      Fr
+E     Temperatur °
+E              -12/-10 -12/-10 -12/-10
+E     0°-Grenze m
+E                10000   10000   10000
+E     Wind km/h
+E                   33      41      38
+E     Gewitter  leicht  leicht  leicht</pre>
+E     Mi–Fr ↳ ⚡ leicht · 4 Uhr · CAPE
+E   assert ['           ...nd km/h', ...] == ['           ...icht  leicht']
+E     
+E     At index 1 diff: 'Temperatur °' != 'Temp °   -12/-10 -12/-10 -12/-10'
+E     Left contains 4 more items, first extra item: '           10000   10000   10000'
+E     Use -v to get more diff
+_________ test_ac4_tabelle_wird_ohne_die_breite_groesse_neu_gerechnet __________
+tests/tdd/test_3872_telegram_ausblick_breite.py:235: in test_ac4_tabelle_wird_ohne_die_breite_groesse_neu_gerechnet
+    assert tabelle.art == "pre" and tabelle.zeilen == [
+E   AssertionError: <pre>      Mi      Do      Fr      Sa
+E     Wind km/h
+E           33      33      33      33
+E     Temperatur °
+E      -12/-10 -12/-10 -12/-10 -12/-10
+E     Gefühlt °
+E          3/8     3/8     3/8     3/8
+E     Gewitter
+E            –       –       –       –</pre>
+E   assert ('pre' == 'pre'
+E     
+E       pre and ['      Mi   ...fühlt °', ...] == ['           ...   –   –   –']
+E     
+E     At index 0 diff: '      Mi      Do      Fr      Sa' != '           Mi  Do  Fr  Sa'
+E     Left contains 5 more items, first extra item: ' -12/-10 -12/-10 -12/-10 -12/-10'
+E     Use -v to get more diff)
+___________________ test_ac5_trip_zeigt_dieselbe_tabelle[de] ___________________
+tests/tdd/test_3872_telegram_ausblick_breite.py:252: in test_ac5_trip_zeigt_dieselbe_tabelle
+    assert _tabelle(trip, lang) == TABELLE_BREIT[lang], trip
+E   AssertionError: 3-Tages-Ausblick
+E     <pre>      Mi      Do      Fr
+E     Temperatur °
+E      -12/-10 -12/-10 -12/-10
+E     Gefühlt °
+E      -12/-10 -12/-10 -12/-10
+E     Wind km/h
+E           33      41      38
+E     Böen km/h
+E           52      60      57</pre>
+E   assert ['      Mi   ...nd km/h', ...] == ['           ...  60      57']
+E     
+E     At index 0 diff: '      Mi      Do      Fr' != '              Mi      Do      Fr'
+E     Left contains 4 more items, first extra item: 'Wind km/h'
+E     Use -v to get more diff
+___________________ test_ac5_trip_zeigt_dieselbe_tabelle[en] ___________________
+tests/tdd/test_3872_telegram_ausblick_breite.py:252: in test_ac5_trip_zeigt_dieselbe_tabelle
+    assert _tabelle(trip, lang) == TABELLE_BREIT[lang], trip
+E   AssertionError: 3-day outlook
+E     <pre>            Wed     Thu     Fri
+E     Temp °  -12/-10 -12/-10 -12/-10
+E     Feels ° -12/-10 -12/-10 -12/-10
+E     Wind km/h
+E                  33      41      38
+E     Gust km/h
+E                  52      60      57</pre>
+E   assert ['           ...st km/h', ...] == ['           ...  60      57']
+E     
+E     At index 0 diff: '            Wed     Thu     Fri' != '             Wed     Thu     Fri'
+E     Left contains 2 more items, first extra item: 'Gust km/h'
+E     Use -v to get more diff
+_________________ test_ac6_neue_form_mit_kurznamen_besteht[de] _________________
+tests/tdd/test_3872_telegram_ausblick_breite.py:273: in test_ac6_neue_form_mit_kurznamen_besteht
+    _bestanden(_pruefe(tmp_path, roh, msgs, lang), _datei(msgs))
+tests/tdd/test_3571_kanal_validator.py:158: in _bestanden
+    assert lauf.code == 0, f"Exit {lauf.code} fuer {text!r}:\n{lauf.ausgabe}"
+E   AssertionError: Exit 1 fuer '<b>Testregion</b> · Morgen-Briefing · 15.12.2026\n1 Ort: Nordheim\n<blockquote expandable>Kürzel im Stundenverlauf\nT Temperatur °C · TF gefühlte Temperatur °C\nW Wind km/h · G Böen km/h\n🟢 unkritisch · 🟡 Achtung · 🟠 Warnung · 🔴 Gefahr</blockquote>\n---\n<b>📍 Nordheim</b>\n🌡️ Temp max 8°C\n🌡️ Temp min 2°C\n🟡 🌡️ <b>Gefühlte Temp. min -1°C</b>\n🌡️ Gefühlte Temp. max 6°C\n💨 Wind 22 km/h\n🌬️ Böen 28 km/h\n<b>Stundenverlauf</b> (Ortszeit)\n<pre>Zt T TF  W  G\n08 3 -1 19 39\n09 4  0 20 41\n10 5 -4 21 43</pre>\n<b>3-Tages-Ausblick</b>\n<pre>              Mi      Do      Fr\nTemp °   -12/-10 -12/-10 -12/-10\nGef. °   -12/-10 -12/-10 -12/-10\nWind km/h     33      41      38\nBöen km/h     52      60      57</pre>':
+E     VERSTOSS (telegram, Exit 1): '<b>Testregion</b> · Morgen-Briefing · 15.12.2026\n1 Ort: Nordheim\n<blockquote expandable>Kürzel im Stundenverlauf\nT Temperatur °C · TF gefühlte Temperatur °C\nW Wind km/h · G Böen km/h\n🟢 unkritisch · 🟡 Achtung · 🟠 Warnung · 🔴 Gefahr</blockquote>\n---\n<b>📍 Nordheim</b>\n🌡️ Temp max 8°C\n🌡️ Temp min 2°C\n🟡 🌡️ <b>Gefühlte Temp. min -1°C</b>\n🌡️ Gefühlte Temp. max 6°C\n💨 Wind 22 km/h\n🌬️ Böen 28 km/h\n<b>Stundenverlauf</b> (Ortszeit)\n<pre>Zt T TF  W  G\n08 3 -1 19 39\n09 4  0 20 41\n10 5 -4 21 43</pre>\n<b>3-Tages-Ausblick</b>\n<pre>              Mi      Do      Fr\nTemp °   -12/-10 -12/-10 -12/-10\nGef. °   -12/-10 -12/-10 -12/-10\nWind km/h     33      41      38\nBöen km/h     52      60      57</pre>'
+E       - Ort 'Nordheim': im 3-Tages-Ausblick fehlen ohne Hinweis: Temperatur, Gefühlte Temperatur
+E     
+E   assert 1 == 0
+E    +  where 1 = Lauf(code=1, ausgabe="VERSTOSS (telegram, Exit 1): '<b>Testregion</b> · Morgen-Briefing · 15.12.2026\\n1 Ort: Nordheim...ratur, Gefühlte Temperatur\n", log_dir=PosixPath('/tmp/pytest-of-hem/pytest-7021/test_ac6_neue_form_mit_kurznam0/log')).code
+_____ test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf[name_fehlt-de] _____
+tests/tdd/test_3872_telegram_ausblick_breite.py:321: in test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf
+    _verstoss(_pruefe(tmp_path, roh, [msgs[0], _ersetze(msgs[1], (alt, neu))], lang),
+tests/tdd/test_3571_kanal_validator.py:163: in _verstoss
+    assert any(n in lauf.ausgabe for n in nennt), (
+E   AssertionError: Meldung muss die Zeile nennen (('ohne Namen',)):
+E     VERSTOSS (telegram, Exit 1): '<b>Testregion</b> · Morgen-Briefing · 15.12.2026\n1 Ort: Nordheim\n<blockquote expandable>Kürzel im Stundenverlauf\nT Temperatur °C · TF gefühlte Temperatur °C\nW Wind km/h · G Böen km/h\n🟢 unkritisch · 🟡 Achtung · 🟠 Warnung · 🔴 Gefahr</blockquote>\n---\n<b>📍 Nordheim</b>\n🌡️ Temp max 8°C\n🌡️ Temp min 2°C\n🟡 🌡️ <b>Gefühlte Temp. min -1°C</b>\n🌡️ Gefühlte Temp. max 6°C\n💨 Wind 22 km/h\n🌬️ Böen 28 km/h\n<b>Stundenverlauf</b> (Ortszeit)\n<pre>Zt T TF  W  G\n08 3 -1 19 39\n09 4  0 20 41\n10 5 -4 21 43</pre>\n<b>3-Tages-Ausblick</b>\n<pre>              Mi      Do      Fr\n         -12/-10 -12/-10 -12/-10\nGef. °   -12/-10 -12/-10 -12/-10\nWind km/h     33      41      38\nBöen km/h     52      60      57</pre>'
+E       - Ort 'Nordheim': im 3-Tages-Ausblick fehlen ohne Hinweis: Temperatur, Gefühlte Temperatur
+E     
+E   assert False
+E    +  where False = any(<generator object _verstoss.<locals>.<genexpr> at 0x769b3f1a9490>)
+_____ test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf[name_fehlt-en] _____
+tests/tdd/test_3872_telegram_ausblick_breite.py:321: in test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf
+    _verstoss(_pruefe(tmp_path, roh, [msgs[0], _ersetze(msgs[1], (alt, neu))], lang),
+tests/tdd/test_3571_kanal_validator.py:163: in _verstoss
+    assert any(n in lauf.ausgabe for n in nennt), (
+E   AssertionError: Meldung muss die Zeile nennen (('ohne Namen',)):
+E     VERSTOSS (telegram, Exit 1): '<b>Testregion</b> · Morning briefing · 15 Dec 2026\n1 location: Nordheim\n<blockquote expandable>Abbreviations in the hourly view\nT temperature °C\nTF feels-like temperature °C · W wind km/h\nG gusts km/h\n🟢 no concern · 🟡 caution · 🟠 warning · 🔴 danger</blockquote>\n---\n<b>📍 Nordheim</b>\n🌡️ Temp max 8°C\n🌡️ Temp min 2°C\n🟡 🌡️ <b>Feels-like min -1°C</b>\n🌡️ Feels-like max 6°C\n💨 Wind 22 km/h\n🌬️ Gusts 28 km/h\n<b>Hourly view</b> (local time)\n<pre>Hr T TF  W  G\n08 3 -1 19 39\n09 4  0 20 41\n10 5 -4 21 43</pre>\n<b>3-day outlook</b>\n<pre>             Wed     Thu     Fri\n         -12/-10 -12/-10 -12/-10\nFeels °  -12/-10 -12/-10 -12/-10\nWind km/h     33      41      38\nGust km/h     52      60      57</pre>'
+E       - Ort 'Nordheim': im 3-Tages-Ausblick fehlen ohne Hinweis: Temperature
+E     
+E   assert False
+E    +  where False = any(<generator object _verstoss.<locals>.<genexpr> at 0x769b3efb64d0>)
+_ test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf[name_in_eigener_zeile-de] _
+tests/tdd/test_3872_telegram_ausblick_breite.py:321: in test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf
+    _verstoss(_pruefe(tmp_path, roh, [msgs[0], _ersetze(msgs[1], (alt, neu))], lang),
+tests/tdd/test_3571_kanal_validator.py:163: in _verstoss
+    assert any(n in lauf.ausgabe for n in nennt), (
+E   AssertionError: Meldung muss die Zeile nennen (('ohne Wert unter Mi, Do, Fr',)):
+E     VERSTOSS (telegram, Exit 1): '<b>Testregion</b> · Morgen-Briefing · 15.12.2026\n1 Ort: Nordheim\n<blockquote expandable>Kürzel im Stundenverlauf\nT Temperatur °C · TF gefühlte Temperatur °C\nW Wind km/h · G Böen km/h\n🟢 unkritisch · 🟡 Achtung · 🟠 Warnung · 🔴 Gefahr</blockquote>\n---\n<b>📍 Nordheim</b>\n🌡️ Temp max 8°C\n🌡️ Temp min 2°C\n🟡 🌡️ <b>Gefühlte Temp. min -1°C</b>\n🌡️ Gefühlte Temp. max 6°C\n💨 Wind 22 km/h\n🌬️ Böen 28 km/h\n<b>Stundenverlauf</b> (Ortszeit)\n<pre>Zt T TF  W  G\n08 3 -1 19 39\n09 4  0 20 41\n10 5 -4 21 43</pre>\n<b>3-Tages-Ausblick</b>\n<pre>              Mi      Do      Fr\nTemperatur °\n         -12/-10 -12/-10 -12/-10\nGef. °   -12/-10 -12/-10 -12/-10\nWind km/h     33      41      38\nBöen km/h     52      60      57</pre>'
+E       - Ort 'Nordheim': im 3-Tages-Ausblick fehlen ohne Hinweis: Gefühlte Temperatur
+E     
+E   assert False
+E    +  where False = any(<generator object _verstoss.<locals>.<genexpr> at 0x769b402eae90>)
+_ test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf[name_in_eigener_zeile-en] _
+tests/tdd/test_3872_telegram_ausblick_breite.py:321: in test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf
+    _verstoss(_pruefe(tmp_path, roh, [msgs[0], _ersetze(msgs[1], (alt, neu))], lang),
+tests/tdd/test_3571_kanal_validator.py:162: in _verstoss
+    assert lauf.code == 1, f"Exit {lauf.code} statt 1:\n{lauf.ausgabe}"
+E   AssertionError: Exit 0 statt 1:
+E     BESTANDEN (telegram): '<b>Testregion</b> · Morning briefing · 15 Dec 2026\n1 location: Nordheim\n<blockquote expandable>Abbreviations in the hourly view\nT temperature °C\nTF feels-like temperature °C · W wind km/h\nG gusts km/h\n🟢 no concern · 🟡 caution · 🟠 warning · 🔴 danger</blockquote>\n---\n<b>📍 Nordheim</b>\n🌡️ Temp max 8°C\n🌡️ Temp min 2°C\n🟡 🌡️ <b>Feels-like min -1°C</b>\n🌡️ Feels-like max 6°C\n💨 Wind 22 km/h\n🌬️ Gusts 28 km/h\n<b>Hourly view</b> (local time)\n<pre>Hr T TF  W  G\n08 3 -1 19 39\n09 4  0 20 41\n10 5 -4 21 43</pre>\n<b>3-day outlook</b>\n<pre>             Wed     Thu     Fri\nTemp °\n         -12/-10 -12/-10 -12/-10\nFeels °  -12/-10 -12/-10 -12/-10\nWind km/h     33      41      38\nGust km/h     52      60      57</pre>'
+E     
+E   assert 0 == 1
+E    +  where 0 = Lauf(code=0, ausgabe="BESTANDEN (telegram): '<b>Testregion</b> · Morning briefing · 15 Dec 2026\\n1 location: Nordheim... 52      60      57</pre>'\n", log_dir=PosixPath('/tmp/pytest-of-hem/pytest-7021/test_ac6_zeile_ohne_namen_wert3/log')).code
+_____ test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf[wert_fehlt-de] _____
+tests/tdd/test_3872_telegram_ausblick_breite.py:321: in test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf
+    _verstoss(_pruefe(tmp_path, roh, [msgs[0], _ersetze(msgs[1], (alt, neu))], lang),
+tests/tdd/test_3571_kanal_validator.py:163: in _verstoss
+    assert any(n in lauf.ausgabe for n in nennt), (
+E   AssertionError: Meldung muss die Zeile nennen (('ohne Wert unter Do',)):
+E     VERSTOSS (telegram, Exit 1): '<b>Testregion</b> · Morgen-Briefing · 15.12.2026\n1 Ort: Nordheim\n<blockquote expandable>Kürzel im Stundenverlauf\nT Temperatur °C · TF gefühlte Temperatur °C\nW Wind km/h · G Böen km/h\n🟢 unkritisch · 🟡 Achtung · 🟠 Warnung · 🔴 Gefahr</blockquote>\n---\n<b>📍 Nordheim</b>\n🌡️ Temp max 8°C\n🌡️ Temp min 2°C\n🟡 🌡️ <b>Gefühlte Temp. min -1°C</b>\n🌡️ Gefühlte Temp. max 6°C\n💨 Wind 22 km/h\n🌬️ Böen 28 km/h\n<b>Stundenverlauf</b> (Ortszeit)\n<pre>Zt T TF  W  G\n08 3 -1 19 39\n09 4  0 20 41\n10 5 -4 21 43</pre>\n<b>3-Tages-Ausblick</b>\n<pre>              Mi      Do      Fr\nTemp °   -12/-10 -12/-10 -12/-10\nGef. °   -12/-10 -12/-10 -12/-10\nWind km/h     33              38\nBöen km/h     52      60      57</pre>'
+E       - Ort 'Nordheim': im 3-Tages-Ausblick fehlen ohne Hinweis: Temperatur, Gefühlte Temperatur
+E     
+E   assert False
+E    +  where False = any(<generator object _verstoss.<locals>.<genexpr> at 0x769b405ce740>)
+_____ test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf[wert_fehlt-en] _____
+tests/tdd/test_3872_telegram_ausblick_breite.py:321: in test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf
+    _verstoss(_pruefe(tmp_path, roh, [msgs[0], _ersetze(msgs[1], (alt, neu))], lang),
+tests/tdd/test_3571_kanal_validator.py:162: in _verstoss
+    assert lauf.code == 1, f"Exit {lauf.code} statt 1:\n{lauf.ausgabe}"
+E   AssertionError: Exit 0 statt 1:
+E     BESTANDEN (telegram): '<b>Testregion</b> · Morning briefing · 15 Dec 2026\n1 location: Nordheim\n<blockquote expandable>Abbreviations in the hourly view\nT temperature °C\nTF feels-like temperature °C · W wind km/h\nG gusts km/h\n🟢 no concern · 🟡 caution · 🟠 warning · 🔴 danger</blockquote>\n---\n<b>📍 Nordheim</b>\n🌡️ Temp max 8°C\n🌡️ Temp min 2°C\n🟡 🌡️ <b>Feels-like min -1°C</b>\n🌡️ Feels-like max 6°C\n💨 Wind 22 km/h\n🌬️ Gusts 28 km/h\n<b>Hourly view</b> (local time)\n<pre>Hr T TF  W  G\n08 3 -1 19 39\n09 4  0 20 41\n10 5 -4 21 43</pre>\n<b>3-day outlook</b>\n<pre>             Wed     Thu     Fri\nTemp °   -12/-10 -12/-10 -12/-10\nFeels °  -12/-10 -12/-10 -12/-10\nWind km/h     33              38\nGust km/h     52      60      57</pre>'
+E     
+E   assert 0 == 1
+E    +  where 0 = Lauf(code=0, ausgabe="BESTANDEN (telegram): '<b>Testregion</b> · Morning briefing · 15 Dec 2026\\n1 location: Nordheim... 52      60      57</pre>'\n", log_dir=PosixPath('/tmp/pytest-of-hem/pytest-7021/test_ac6_zeile_ohne_namen_wert5/log')).code
+_ test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf[letzter_wert_fehlt-de] _
+tests/tdd/test_3872_telegram_ausblick_breite.py:321: in test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf
+    _verstoss(_pruefe(tmp_path, roh, [msgs[0], _ersetze(msgs[1], (alt, neu))], lang),
+tests/tdd/test_3571_kanal_validator.py:163: in _verstoss
+    assert any(n in lauf.ausgabe for n in nennt), (
+E   AssertionError: Meldung muss die Zeile nennen (('ohne Wert unter Fr',)):
+E     VERSTOSS (telegram, Exit 1): '<b>Testregion</b> · Morgen-Briefing · 15.12.2026\n1 Ort: Nordheim\n<blockquote expandable>Kürzel im Stundenverlauf\nT Temperatur °C · TF gefühlte Temperatur °C\nW Wind km/h · G Böen km/h\n🟢 unkritisch · 🟡 Achtung · 🟠 Warnung · 🔴 Gefahr</blockquote>\n---\n<b>📍 Nordheim</b>\n🌡️ Temp max 8°C\n🌡️ Temp min 2°C\n🟡 🌡️ <b>Gefühlte Temp. min -1°C</b>\n🌡️ Gefühlte Temp. max 6°C\n💨 Wind 22 km/h\n🌬️ Böen 28 km/h\n<b>Stundenverlauf</b> (Ortszeit)\n<pre>Zt T TF  W  G\n08 3 -1 19 39\n09 4  0 20 41\n10 5 -4 21 43</pre>\n<b>3-Tages-Ausblick</b>\n<pre>              Mi      Do      Fr\nTemp °   -12/-10 -12/-10 -12/-10\nGef. °   -12/-10 -12/-10 -12/-10\nWind km/h     33      41\nBöen km/h     52      60      57</pre>'
+E       - Ort 'Nordheim': im 3-Tages-Ausblick fehlen ohne Hinweis: Temperatur, Gefühlte Temperatur
+E     
+E   assert False
+E    +  where False = any(<generator object _verstoss.<locals>.<genexpr> at 0x769b3ef8b1d0>)
+_ test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf[letzter_wert_fehlt-en] _
+tests/tdd/test_3872_telegram_ausblick_breite.py:321: in test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf
+    _verstoss(_pruefe(tmp_path, roh, [msgs[0], _ersetze(msgs[1], (alt, neu))], lang),
+tests/tdd/test_3571_kanal_validator.py:162: in _verstoss
+    assert lauf.code == 1, f"Exit {lauf.code} statt 1:\n{lauf.ausgabe}"
+E   AssertionError: Exit 0 statt 1:
+E     BESTANDEN (telegram): '<b>Testregion</b> · Morning briefing · 15 Dec 2026\n1 location: Nordheim\n<blockquote expandable>Abbreviations in the hourly view\nT temperature °C\nTF feels-like temperature °C · W wind km/h\nG gusts km/h\n🟢 no concern · 🟡 caution · 🟠 warning · 🔴 danger</blockquote>\n---\n<b>📍 Nordheim</b>\n🌡️ Temp max 8°C\n🌡️ Temp min 2°C\n🟡 🌡️ <b>Feels-like min -1°C</b>\n🌡️ Feels-like max 6°C\n💨 Wind 22 km/h\n🌬️ Gusts 28 km/h\n<b>Hourly view</b> (local time)\n<pre>Hr T TF  W  G\n08 3 -1 19 39\n09 4  0 20 41\n10 5 -4 21 43</pre>\n<b>3-day outlook</b>\n<pre>             Wed     Thu     Fri\nTemp °   -12/-10 -12/-10 -12/-10\nFeels °  -12/-10 -12/-10 -12/-10\nWind km/h     33      41\nGust km/h     52      60      57</pre>'
+E     
+E   assert 0 == 1
+E    +  where 0 = Lauf(code=0, ausgabe="BESTANDEN (telegram): '<b>Testregion</b> · Morning briefing · 15 Dec 2026\\n1 location: Nordheim... 52      60      57</pre>'\n", log_dir=PosixPath('/tmp/pytest-of-hem/pytest-7021/test_ac6_zeile_ohne_namen_wert7/log')).code
+_ test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf[spalte_verschoben-de] __
+tests/tdd/test_3872_telegram_ausblick_breite.py:321: in test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf
+    _verstoss(_pruefe(tmp_path, roh, [msgs[0], _ersetze(msgs[1], (alt, neu))], lang),
+tests/tdd/test_3571_kanal_validator.py:163: in _verstoss
+    assert any(n in lauf.ausgabe for n in nennt), (
+E   AssertionError: Meldung muss die Zeile nennen (("Wert '41' steht nicht unter Do",)):
+E     VERSTOSS (telegram, Exit 1): '<b>Testregion</b> · Morgen-Briefing · 15.12.2026\n1 Ort: Nordheim\n<blockquote expandable>Kürzel im Stundenverlauf\nT Temperatur °C · TF gefühlte Temperatur °C\nW Wind km/h · G Böen km/h\n🟢 unkritisch · 🟡 Achtung · 🟠 Warnung · 🔴 Gefahr</blockquote>\n---\n<b>📍 Nordheim</b>\n🌡️ Temp max 8°C\n🌡️ Temp min 2°C\n🟡 🌡️ <b>Gefühlte Temp. min -1°C</b>\n🌡️ Gefühlte Temp. max 6°C\n💨 Wind 22 km/h\n🌬️ Böen 28 km/h\n<b>Stundenverlauf</b> (Ortszeit)\n<pre>Zt T TF  W  G\n08 3 -1 19 39\n09 4  0 20 41\n10 5 -4 21 43</pre>\n<b>3-Tages-Ausblick</b>\n<pre>              Mi      Do      Fr\nTemp °   -12/-10 -12/-10 -12/-10\nGef. °   -12/-10 -12/-10 -12/-10\nWind km/h     33     41       38\nBöen km/h     52      60      57</pre>'
+E       - Ort 'Nordheim': im 3-Tages-Ausblick fehlen ohne Hinweis: Temperatur, Gefühlte Temperatur
+E     
+E   assert False
+E    +  where False = any(<generator object _verstoss.<locals>.<genexpr> at 0x769b404ed560>)
+_ test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf[spalte_verschoben-en] __
+tests/tdd/test_3872_telegram_ausblick_breite.py:321: in test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf
+    _verstoss(_pruefe(tmp_path, roh, [msgs[0], _ersetze(msgs[1], (alt, neu))], lang),
+tests/tdd/test_3571_kanal_validator.py:162: in _verstoss
+    assert lauf.code == 1, f"Exit {lauf.code} statt 1:\n{lauf.ausgabe}"
+E   AssertionError: Exit 0 statt 1:
+E     BESTANDEN (telegram): '<b>Testregion</b> · Morning briefing · 15 Dec 2026\n1 location: Nordheim\n<blockquote expandable>Abbreviations in the hourly view\nT temperature °C\nTF feels-like temperature °C · W wind km/h\nG gusts km/h\n🟢 no concern · 🟡 caution · 🟠 warning · 🔴 danger</blockquote>\n---\n<b>📍 Nordheim</b>\n🌡️ Temp max 8°C\n🌡️ Temp min 2°C\n🟡 🌡️ <b>Feels-like min -1°C</b>\n🌡️ Feels-like max 6°C\n💨 Wind 22 km/h\n🌬️ Gusts 28 km/h\n<b>Hourly view</b> (local time)\n<pre>Hr T TF  W  G\n08 3 -1 19 39\n09 4  0 20 41\n10 5 -4 21 43</pre>\n<b>3-day outlook</b>\n<pre>             Wed     Thu     Fri\nTemp °   -12/-10 -12/-10 -12/-10\nFeels °  -12/-10 -12/-10 -12/-10\nWind km/h     33     41       38\nGust km/h     52      60      57</pre>'
+E     
+E   assert 0 == 1
+E    +  where 0 = Lauf(code=0, ausgabe="BESTANDEN (telegram): '<b>Testregion</b> · Morning briefing · 15 Dec 2026\\n1 location: Nordheim... 52      60      57</pre>'\n", log_dir=PosixPath('/tmp/pytest-of-hem/pytest-7021/test_ac6_zeile_ohne_namen_wert9/log')).code
+_________ test_ac4_zweistellige_minusgrade_bleiben_an_ihrem_platz[de] __________
+tests/tdd/test_3869_telegram_orte_nachpruefung.py:304: in test_ac4_zweistellige_minusgrade_bleiben_an_ihrem_platz
+    assert H.ist_ausblick(msg, soll, lang) == soll, (
+E   AssertionError: AC-4 (de): Werte oder Reihenfolge falsch, soll [('Wind km/h', ['33', '33', '33']), ('Temp °', ['-12/-10', '-13/-11', '-14/-12']), ('UV', ['3', '3', '3']), ('Gef. °', ['-19/-17', '-20/-18', '-21/-19']), ('Druck hPa', ['1012', '1012', '1012']), ('Neuschnee cm', ['37', '37', '37'])]:
+E     <b>📍 Nordheim</b>
+E     💨 Wind 22 km/h
+E     🌡️ Temp max 8°C
+E     🌡️ Temp min 2°C
+E     🟡 🕶️ <b>UV max 3</b>
+E     🟡 🌡️ <b>Gefühlte Temp. min -1°C</b>
+E     🌡️ Gefühlte Temp. max 6°C
+E     📈 Luftdruck Ø 1016 hPa
+E     <b>Stundenverlauf</b> (Ortszeit)
+E     <pre>Zt  W T UV TF   HP NS24+
+E     06 17 8  2 -3 1007     7
+E     07 18 2  3 -2 1008     8
+E     08 19 3  0 -1 1009     9
+E     09 20 4  1  0 1010     1
+E     10 21 5  2 -4 1011     2
+E     11 22 6  3 -3 1012     3
+E     12 23 7  0 -2 1013     4
+E     13 24 8  1 -1 1014     5
+E     14 25 2  2  0 1015     6
+E     15 26 3  3 -4 1016     7
+E     16 27 4  0 -3 1017     8
+E     17 28 5  1 -2 1018     9
+E     18 29 6  2 -1 1019     1
+E     19 30 7  3  0 1020     2
+E     20 31 8  0 -4 1021     3
+E     21 32 2  1 -3 1022     4
+E     22 33 3  2 -2 1023     5
+E     23 34 4  3 -1 1024     6</pre>
+E     <b>3-Tages-Ausblick</b>
+E     <pre>        Mi      Do      Fr
+E     Wind km/h
+E             33      33      33
+E     Temperatur °
+E        -12/-10 -13/-11 -14/-12
+E     UV       3       3       3
+E     Gefühlt °
+E        -19/-17 -20/-18 -21/-19
+E     Druck hPa
+E           1012    1012    1012
+E     Neuschnee cm
+E             37      37      37</pre>
+E     <blockquote expandable>Weitere Werte
+E     🌨️ Neuschnee 4 cm</blockquote>
+E   assert [('Wind km/h'... °', []), ...] == [('Wind km/h'... '37', '37'])]
+E     
+E     At index 0 diff: ('Wind km/h', []) != ('Wind km/h', ['33', '33', '33'])
+E     Left contains 5 more items, first extra item: ('-19/-17 -20/-18 -21/-19', [])
+E     Use -v to get more diff
+_________ test_ac4_zweistellige_minusgrade_bleiben_an_ihrem_platz[en] __________
+tests/tdd/test_3869_telegram_orte_nachpruefung.py:304: in test_ac4_zweistellige_minusgrade_bleiben_an_ihrem_platz
+    assert H.ist_ausblick(msg, soll, lang) == soll, (
+E   AssertionError: AC-4 (en): Werte oder Reihenfolge falsch, soll [('Wind km/h', ['33', '33', '33']), ('Temp °', ['-12/-10', '-13/-11', '-14/-12']), ('UV', ['3', '3', '3']), ('Feels °', ['-19/-17', '-20/-18', '-21/-19']), ('Press hPa', ['1012', '1012', '1012']), ('New snow cm', ['37', '37', '37'])]:
+E     <b>📍 Nordheim</b>
+E     💨 Wind 22 km/h
+E     🌡️ Temp max 8°C
+E     🌡️ Temp min 2°C
+E     🟡 🕶️ <b>UV max 3</b>
+E     🟡 🌡️ <b>Feels-like min -1°C</b>
+E     🌡️ Feels-like max 6°C
+E     📈 Pressure Ø 1016 hPa
+E     <b>Hourly view</b> (local time)
+E     <pre>Hr  W T UV TF   HP NS24+
+E     06 17 8  2 -3 1007     7
+E     07 18 2  3 -2 1008     8
+E     08 19 3  0 -1 1009     9
+E     09 20 4  1  0 1010     1
+E     10 21 5  2 -4 1011     2
+E     11 22 6  3 -3 1012     3
+E     12 23 7  0 -2 1013     4
+E     13 24 8  1 -1 1014     5
+E     14 25 2  2  0 1015     6
+E     15 26 3  3 -4 1016     7
+E     16 27 4  0 -3 1017     8
+E     17 28 5  1 -2 1018     9
+E     18 29 6  2 -1 1019     1
+E     19 30 7  3  0 1020     2
+E     20 31 8  0 -4 1021     3
+E     21 32 2  1 -3 1022     4
+E     22 33 3  2 -2 1023     5
+E     23 34 4  3 -1 1024     6</pre>
+E     <b>3-day outlook</b>
+E     <pre>            Wed     Thu     Fri
+E     Wind km/h
+E                  33      33      33
+E     Temp °  -12/-10 -13/-11 -14/-12
+E     UV            3       3       3
+E     Feels ° -19/-17 -20/-18 -21/-19
+E     Press hPa
+E                1012    1012    1012
+E     New snow cm
+E                  37      37      37</pre>
+E     <blockquote expandable>More values
+E     🌨️ Fresh snow 4 cm</blockquote>
+E   assert [('Wind km/h'...Pa', []), ...] == [('Wind km/h'... '37', '37'])]
+E     
+E     At index 0 diff: ('Wind km/h', []) != ('Wind km/h', ['33', '33', '33'])
+E     Left contains 3 more items, first extra item: ('1012    1012    1012', [])
+E     Use -v to get more diff
+_____ test_f005_breite_ausblickwerte_bleiben_an_ihrem_platz_in_der_tabelle _____
+tests/tdd/test_3840_telegram_orte_lesbar.py:1159: in test_f005_breite_ausblickwerte_bleiben_an_ihrem_platz_in_der_tabelle
+    assert [n for n, _w in gelesen] == ["Temperatur °", "Wind km/h", "Böen km/h", "Feuchte %"], (
+E   AssertionError: F005: Zeilen oder Reihenfolge falsch:
+E           Fr      Sa      So
+E     Temperatur °
+E      -15/-12 -15/-12 -15/-12
+E     Wind km/h
+E           28      28      28
+E     Böen km/h
+E           40      40      40
+E     Feuchte %
+E           73      73      73
+E   assert ['Temperatur ...     40', ...] == ['Temperatur ..., 'Feuchte %']
+E     
+E     At index 1 diff: '-15/-12 -15/-12 -15/-12' != 'Wind km/h'
+E     Left contains 4 more items, first extra item: 'Böen km/h'
+E     Use -v to get more diff
+_________ test_zellbreite_sieben_zeichen_in_der_tabelle_acht_darunter __________
+tests/tdd/test_3869_entscheidungen.py:165: in test_zellbreite_sieben_zeichen_in_der_tabelle_acht_darunter
+    assert ist == {"Wind km/h": ["33"] * 3, "Temp °": ["-12/-10"] * 3}, msg
+E   AssertionError: <b>📍 Nordheim</b>
+E     💨 Wind 22 km/h
+E     🌡️ Temp max 8°C
+E     🌡️ Temp min 2°C
+E     🌦️ Niederschlagsart Regen
+E     <b>Stundenverlauf</b> (Ortszeit)
+E     <pre>Zt  W T    PT
+E     06 17 8 Regen
+E     07 18 2 Regen
+E     08 19 3 Regen
+E     09 20 4 Regen
+E     10 21 5 Regen
+E     11 22 6 Regen
+E     12 23 7 Regen
+E     13 24 8 Regen
+E     14 25 2 Regen
+E     15 26 3 Regen
+E     16 27 4 Regen
+E     17 28 5 Regen
+E     18 29 6 Regen
+E     19 30 7 Regen
+E     20 31 8 Regen
+E     21 32 2 Regen
+E     22 33 3 Regen
+E     23 34 4 Regen</pre>
+E     <b>3-Tages-Ausblick</b>
+E     <pre>      Mi      Do      Fr
+E     Wind km/h
+E           33      33      33
+E     Temperatur °
+E      -12/-10 -12/-10 -12/-10</pre>
+E     Art: Mi Eisregen · Do Eisregen · Fr Eisregen
+E   assert {'Wind km/h':... -12/-10': []} == {'Wind km/h':...', '-12/-10']}
+E     
+E     Differing items:
+E     {'Wind km/h': []} != {'Wind km/h': ['33', '33', '33']}
+E     Left contains 3 more items:
+E     {'-12/-10 -12/-10 -12/-10': [], '33      33      33': [], 'Temperatur °': []}
+E     Right contains 1 more item:
+E     {'Temp °': ['-12/-10', '-12/-10', '-12/-10']}
+E     Use -v to get more diff
+_______ test_p9_orte_telegram_ausblick_bricht_nur_zwischen_werten_um[de] _______
+tests/tdd/test_3047_p9_ausblick_umbruch.py:129: in test_p9_orte_telegram_ausblick_bricht_nur_zwischen_werten_um
+    assert werte and len(werte) == 3 and all(re.search(r"\d", w) for w in werte), (
+E   AssertionError: einstellung-28199ac786: Zeile 'Temperatur °' nicht ganz: ['              Fr     Sa     So', 'Böen km/h     45     45     45', 'Temperatur °', '            7/12   7/12   7/12', 'Richtung    210°   210°   210°', 'Wind km/h     28     28     28', 'Regen mm     3.6    3.6    3.6', 'Regen %       70     70     70', 'Wolken %      69     69     69', 'Sonne h      2.5    2.5    2.5', 'Gewitter  mittel mittel mittel', 'UV             4      4      4']
+E   assert (None)
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /home/hem/gregor_zwanzig/.claude/worktrees/3872-telegram-ausblick-breite/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /home/hem/gregor_zwanzig/.claude/worktrees/3872-telegram-ausblick-breite/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+tests/tdd/test_3869_telegram_orte_nachpruefung.py: 2 warnings
+tests/tdd/test_3047_runde7_orte_kanaele.py: 36 warnings
+tests/tdd/test_3840_telegram_orte_lesbar.py: 4 warnings
+tests/tdd/test_einstellung_gleich_mail_orte_tabelle.py: 30 warnings
+tests/tdd/test_3047_p9_ausblick_umbruch.py: 4 warnings
+  /home/hem/gregor_zwanzig/.claude/worktrees/3872-telegram-ausblick-breite/src/services/scheduler_dispatch_service.py:653: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    entry["letzter_versand"] = _datetime.utcnow().isoformat() + "Z"
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_3872_telegram_ausblick_breite.py::test_ac1_dreimal_minus_zwoelf_bleibt_je_groesse_eine_zeile[de]
+FAILED tests/tdd/test_3872_telegram_ausblick_breite.py::test_ac1_dreimal_minus_zwoelf_bleibt_je_groesse_eine_zeile[en]
+FAILED tests/tdd/test_3872_telegram_ausblick_breite.py::test_ac2_kurzname_nur_bei_der_groesse_der_platz_fehlt
+FAILED tests/tdd/test_3872_telegram_ausblick_breite.py::test_ac3_alle_waehlbaren_groessen_mit_extremwerten[roh-de]
+FAILED tests/tdd/test_3872_telegram_ausblick_breite.py::test_ac3_alle_waehlbaren_groessen_mit_extremwerten[roh-en]
+FAILED tests/tdd/test_3872_telegram_ausblick_breite.py::test_ac3_alle_waehlbaren_groessen_mit_extremwerten[einfach-de]
+FAILED tests/tdd/test_3872_telegram_ausblick_breite.py::test_ac3_alle_waehlbaren_groessen_mit_extremwerten[einfach-en]
+FAILED tests/tdd/test_3872_telegram_ausblick_breite.py::test_ac4_groesse_ohne_platz_steht_ungekuerzt_unter_der_tabelle
+FAILED tests/tdd/test_3872_telegram_ausblick_breite.py::test_ac4_tabelle_wird_ohne_die_breite_groesse_neu_gerechnet
+FAILED tests/tdd/test_3872_telegram_ausblick_breite.py::test_ac5_trip_zeigt_dieselbe_tabelle[de]
+FAILED tests/tdd/test_3872_telegram_ausblick_breite.py::test_ac5_trip_zeigt_dieselbe_tabelle[en]
+FAILED tests/tdd/test_3872_telegram_ausblick_breite.py::test_ac6_neue_form_mit_kurznamen_besteht[de]
+FAILED tests/tdd/test_3872_telegram_ausblick_breite.py::test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf[name_fehlt-de]
+FAILED tests/tdd/test_3872_telegram_ausblick_breite.py::test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf[name_fehlt-en]
+FAILED tests/tdd/test_3872_telegram_ausblick_breite.py::test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf[name_in_eigener_zeile-de]
+FAILED tests/tdd/test_3872_telegram_ausblick_breite.py::test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf[name_in_eigener_zeile-en]
+FAILED tests/tdd/test_3872_telegram_ausblick_breite.py::test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf[wert_fehlt-de]
+FAILED tests/tdd/test_3872_telegram_ausblick_breite.py::test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf[wert_fehlt-en]
+FAILED tests/tdd/test_3872_telegram_ausblick_breite.py::test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf[letzter_wert_fehlt-de]
+FAILED tests/tdd/test_3872_telegram_ausblick_breite.py::test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf[letzter_wert_fehlt-en]
+FAILED tests/tdd/test_3872_telegram_ausblick_breite.py::test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf[spalte_verschoben-de]
+FAILED tests/tdd/test_3872_telegram_ausblick_breite.py::test_ac6_zeile_ohne_namen_wert_oder_spalte_faellt_auf[spalte_verschoben-en]
+FAILED tests/tdd/test_3869_telegram_orte_nachpruefung.py::test_ac4_zweistellige_minusgrade_bleiben_an_ihrem_platz[de]
+FAILED tests/tdd/test_3869_telegram_orte_nachpruefung.py::test_ac4_zweistellige_minusgrade_bleiben_an_ihrem_platz[en]
+FAILED tests/tdd/test_3840_telegram_orte_lesbar.py::test_f005_breite_ausblickwerte_bleiben_an_ihrem_platz_in_der_tabelle
+FAILED tests/tdd/test_3869_entscheidungen.py::test_zellbreite_sieben_zeichen_in_der_tabelle_acht_darunter
+FAILED tests/tdd/test_3047_p9_ausblick_umbruch.py::test_p9_orte_telegram_ausblick_bricht_nur_zwischen_werten_um[de]

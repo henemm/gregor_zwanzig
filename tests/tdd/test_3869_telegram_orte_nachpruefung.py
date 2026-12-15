@@ -298,7 +298,8 @@ def test_ac4_zweistellige_minusgrade_bleiben_an_ihrem_platz(lang):
     roh = H.abo(_zeilen(auswahl))
     mail = H.mail_ausblick(H.mail_html(roh, result=result, lang=lang), auswahl, lang)[0]
     assert mail["temperature"] == ["-12/-10", "-13/-11", "-14/-12"], f"Vorbedingung: {mail}"
-    soll = H.soll_ausblick(mail, lang)
+    # Seit #3872 einzeilig, dafür bei Platzmangel mit Kurznamen.
+    soll = [(H.AUSBLICK_KURZ[lang].get(n, n), w) for n, w in H.soll_ausblick(mail, lang)]
     msg = H.telegram(roh, result=result, lang=lang)[1]
     assert H.ist_ausblick(msg, soll, lang) == soll, (
         f"AC-4 ({lang}): Werte oder Reihenfolge falsch, soll {soll}:\n{msg}")
