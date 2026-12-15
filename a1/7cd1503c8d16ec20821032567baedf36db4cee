@@ -1,0 +1,45 @@
+{
+  "verified_commit": "a17cd1503c8d16ec20821032567baedf36db4cee",
+  "findings": [
+    {
+      "ac": "AC-1..AC-4",
+      "status": "PASS",
+      "url": "staging Telegram Orte",
+      "evidence": "Echt zugestellte Orte-Nachricht auf Staging (a17cd15), staging_kanal_pruefen --kanal telegram --kontext orte, DE und EN (60 s Pause), Orte-Pruefer Exit 0; jede Ausblickgroesse eine Zeile mit Namen, Tabelle 32 Zeichen",
+      "workflow": "telegram-ausblick-breite-3872"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "staging Telegram Orte",
+      "evidence": "Erfundene Orte Frostheim Nord/Eiskar Ost/Kaltwacht mit -54..-36 Grad an drei Tagen, DE+EN echt zugestellt: Ausblick je Groesse eine Zeile, genau 32 Zeichen, Werte unter Tageskopf; iPhone-Bilder 393 und 375 pt hell und dunkel ohne Umbruch (docs/artifacts/telegram-ausblick-breite-3872/ac7)",
+      "workflow": "telegram-ausblick-breite-3872"
+    },
+    {
+      "ac": "Telegram-Live",
+      "status": "PASS",
+      "url": "staging_telegram_live.py",
+      "evidence": "10 passed, 0 skipped, Nachweis .claude/e2e_telegram_live/a17cd15",
+      "workflow": "telegram-ausblick-breite-3872"
+    }
+  ],
+  "verified_at": "2026-12-15T20:39:01.487687+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging a17cd15, Telegram-Ausblick einzeilig DE/EN echt zugestellt, Bilder 393/375 hell/dunkel",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "telegram-ausblick-breite-3872": {
+      "verdict": "VERIFIED: Staging a17cd15, Telegram-Ausblick einzeilig DE/EN echt zugestellt, Bilder 393/375 hell/dunkel",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-15T20:39:01.487687+00:00"
+    }
+  }
+}
