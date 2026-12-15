@@ -90,8 +90,7 @@ class ChannelLayout:
 
 def telegram_metric_notice(demoted_count: int, *, context: str, lang: Lang = "de") -> str:
     """context='vergleich' -> Ortsvergleich-Wortlaut (#1362, unveraendert).
-    context='route' -> Trip-Wortlaut (#1741, neu). context='stundenverlauf' ->
-    gekappte Spalten des Orte-Stundenverlaufs (#3840). Leer, wenn nichts verdraengt wurde.
+    context='route' -> Trip-Wortlaut (#1741, neu). Leer, wenn nichts verdraengt wurde.
 
     Die beiden Wortlaute sind BEWUSST nicht ueber einen gemeinsamen Satzbau
     gebildet: im Ortsvergleich fehlen die verdraengten Groessen in der
@@ -101,8 +100,6 @@ def telegram_metric_notice(demoted_count: int, *, context: str, lang: Lang = "de
     ``allgemein.telegram_limit.*`` (Singular/Plural ueber ``tn``)."""
     if demoted_count <= 0:
         return ""
-    if context == "stundenverlauf":  # #3840: gekappte Spalten des Orte-Stundenverlaufs
-        return tn("allgemein.telegram_limit.stundenverlauf", demoted_count, lang)
     form = "vergleich" if context == "vergleich" else "route"
     return tn(f"allgemein.telegram_limit.{form}", demoted_count, lang)
 

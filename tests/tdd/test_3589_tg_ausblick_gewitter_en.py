@@ -153,5 +153,5 @@ def test_f003_konfigurierbarer_zweig_en_tag_token_englisch():
                         cells=["5/15", "x"], hourly_thunder=(HourlyValue(hour=13, value=2),))
     # #3840: Stufe in der Zelle, der volle Tages-Token als Vermerk unter der Tabelle.
     assert werte and werte[0] == "medium", a.tabelle
-    assert f"{a.tage[0]} ↳ ⚡medium · 13:00" in a.darunter, a.darunter
+    assert f"{a.tage[0]} ↳ ⚡ medium · 13:00" in a.darunter, a.darunter
     assert "mittel" not in "\n".join(a.tabelle + a.darunter)

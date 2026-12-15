@@ -91,15 +91,14 @@ def _ausblick_block(lang: str, tief: float) -> str:
 
 
 def _temperatur_zellen(lang: str, tief: float) -> list[str]:
-    """#3840: Tageswerte der Temperatur-Zeile im gedrehten Ausblick (Zeilenname =
-    Katalog-Label der Groesse, keine Einheit im Namen)."""
-    from app.metric_catalog import get_metric
+    """#3840: Tageswerte der Temperatur-Zeile im gedrehten Ausblick (#3869: kurzer
+    Zeilenname mit Einheit)."""
     from tests.helpers.ausblick_gedreht import Ausblick
 
     block = _ausblick_block(lang, tief)
     tabelle = html.unescape(block.removeprefix("<pre>")).split("\n")
     ausblick = Ausblick(tabelle[0].split(), tabelle, [], {})
-    werte = ausblick.werte(get_metric("temperature").label(lang))
+    werte = ausblick.werte({"de": "Temperatur °", "en": "Temp °"}[lang])
     assert werte and len(werte) == 3, f"Temperatur-Zeile fehlt:\n{block}"
     return werte
 

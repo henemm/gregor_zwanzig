@@ -27,3 +27,14 @@ Das Telegram-Briefing eines Orte-Abos ging als **eine** lange Klartext-Nachricht
 - Lehnt Telegram eine HTML-Nachricht ab (HTTP 400), sendet der Sender sie ohne `parse_mode` mit entfernten Tags; der aufklappbare Block wird dann zu Klartext, der Inhalt bleibt.
 - Staging-Mitschrift und Kanal-Validator (`kanal_validator.py --kontext vergleich`) werten alle Telegram-Einträge einer Zustellung zusammen (Kopf + Orte).
 - `telegram_format.md` §2 beschreibt den Ist-Stand.
+
+## Nachtrag #3869 (2026-12-15, PO-Entscheidung Entwurf A)
+
+Ändert Entscheidung 1 bis 3, der Rest gilt weiter. Spec `docs/specs/modules/telegram_orte_nachpruefung_3869.md`.
+
+- **Ausblick sichtbar.** Der 3-Tages-Ausblick steht mit fetter Überschrift vor dem aufklappbaren Block. In diesem Block steht keine Tabelle mehr, weil Telegram ein `<pre>` im aufklappbaren Zitat in mehrere Blöcke zerlegt.
+- **Werte ab gelb immer sichtbar.** Zusätzlich zu den ersten sieben Werten ist jeder spätere Wert mit Stufe gelb, orange oder rot sofort sichtbar, in der Reihenfolge der Auswahl.
+- **Legende im Kopf.** Die Kopf-Nachricht erklärt aufklappbar die Kürzel des Stundenverlaufs, einmal je Briefing.
+- **Fortsetzen statt kürzen.** Überschreitet eine Ort-Nachricht 4096 Zeichen, folgt der Rest als weitere Nachricht `📍 {Name} (Fortsetzung)`. Auch der Stundenverlauf verliert keine Spalte mehr: Er wird auf mehrere Tabellen geteilt (ADR-0095).
+
+Verworfen: Alternative B (Stufenwort statt Ampelpunkt in den Tabellen, Wind und Böen unter dem Ausblick).

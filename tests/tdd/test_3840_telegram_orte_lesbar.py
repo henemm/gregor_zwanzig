@@ -40,6 +40,7 @@ from freezegun import freeze_time
 from app.metric_catalog import get_metric
 from i18n import t, tn
 from tests.helpers.vergleichs_mail_fixture import JETZT_UTC
+from tests.tdd import _3869_orte_telegram_helfer as H
 from tests.tdd._3710_steckbrief_helfer import aufklappbar, klartext, sichtbar
 from tests.tdd._telegram_orte_fixtures import ALLE_PAARE, preset, voll_result
 
@@ -161,29 +162,49 @@ def _pre_nach(zeilen: list[str], i: int) -> tuple[list[str], int]:
     return tabelle, i + inhalt.count("\n") + 1
 
 
-def _stundenverlauf(nachricht: str, kopf: str = KOPF_STUNDEN_DE) -> tuple[int, list[str], int]:
-    """(Zeile der Ueberschrift, Tabellenzeilen, Endzeile der Tabelle)."""
+def _stundenverlauf(nachricht: str, kopf: str = KOPF_STUNDEN_DE
+                    ) -> tuple[int, list[list[str]], int]:
+    """(Zeile der Ueberschrift, Tabellen, Endzeile der letzten Tabelle); seit #3869
+    stehen unter der Ueberschrift eine oder mehrere Tabellen direkt nacheinander."""
     zeilen = nachricht.split("\n")
     assert kopf in zeilen, (
         f"Ueberschrift {kopf!r} des Stundenverlaufs fehlt in der Ort-Nachricht:\n{nachricht}")
-    i = zeilen.index(kopf)
-    tabelle, ende = _pre_nach(zeilen, i)
-    return i, tabelle, ende
+    i = ende = zeilen.index(kopf)
+    tabellen = []
+    while not tabellen or zeilen[ende + 1:] and zeilen[ende + 1].startswith("<pre>"):
+        tabelle, ende = _pre_nach(zeilen, ende)
+        tabellen.append(tabelle)
+    return i, tabellen, ende
+
+
+def _kuerzel(tabellen: list[list[str]]) -> list[str]:
+    """Zeitspalte + Spaltenkuerzel aller Stundentabellen in Lesefolge; jede Tabelle
+    beginnt mit derselben Zeitspalte (#3869)."""
+    koepfe = [tab[0].split() for tab in tabellen]
+    assert len({k[0] for k in koepfe}) == 1, f"Zeitspalte je Tabelle erwartet: {koepfe}"
+    return koepfe[0][:1] + [k for kopf in koepfe for k in kopf[1:]]
 
 
 def _ausblick(nachricht: str, lang: str = "de") -> tuple[list[str], list[str]]:
-    """(Tabellenzeilen des Ausblicks, Klartext-Zeilen nach der Tabelle im Block)."""
+    """(Tabellenzeilen des Ausblicks, sichtbare Klartext-Zeilen nach der Tabelle): seit
+    #3869 steht er sichtbar unter fetter Ueberschrift, nicht im aufklappbaren Block."""
     from output.renderers.telegram_blocks import esc
 
-    bloecke = aufklappbar(nachricht)
-    assert bloecke, f"Vorbedingung: aufklappbarer Block fehlt:\n{nachricht}"
-    zeilen = bloecke[0].split("\n")
-    kopf = esc(t("telegram.kopf.ausblick", lang))
-    assert kopf in zeilen, f"Vorbedingung: Ausblick-Ueberschrift fehlt:\n{nachricht}"
+    zeilen = sichtbar(nachricht).split("\n")
+    kopf = f"<b>{esc(t('telegram.kopf.ausblick', lang))}</b>"
+    assert kopf in zeilen, f"Vorbedingung: sichtbare Ausblick-Ueberschrift fehlt:\n{nachricht}"
     tabelle, ende = _pre_nach(zeilen, zeilen.index(kopf))
-    danach_html = "\n".join(zeilen)[len("\n".join(zeilen[:ende + 1])):]
-    danach = klartext(danach_html.split("</pre>", 1)[-1]).split("\n")
-    return tabelle, [z for z in danach if z.strip()]
+    return tabelle, [klartext(z) for z in zeilen[ende + 1:] if z.strip()]
+
+
+def _ohne_wert(nachricht: str, lang: str = "de") -> list[str]:
+    """Namen der EINEN Zeile "ohne Wert" im aufklappbaren Block (#3869 B6)."""
+    ohne = t("vergleich.telegram.ohne_wert", lang, liste="").strip()
+    zeilen = [z for b in aufklappbar(nachricht) for z in klartext(b).split("\n")
+              if z.startswith(ohne)]
+    assert klartext(nachricht).count(ohne) == len(zeilen) <= 1, (
+        f"hoechstens eine Zeile {ohne!r}, nur im Block:\n{nachricht}")
+    return [n.strip() for z in zeilen for n in z[len(ohne):].split(",")]
 
 
 def _ist_hinweis(zeile: str, lang: str) -> bool:
@@ -220,7 +241,7 @@ def _namensspalte(zeilen: list[str]) -> list[str]:
 
 def _limit_hinweise(lang: str) -> list[str]:
     return [tn(f"allgemein.telegram_limit.{form}", n, lang)
-            for form in ("vergleich", "route", "stundenverlauf") for n in range(1, 30)]
+            for form in ("vergleich", "route") for n in range(1, 30)]
 
 
 def _mail_zellen(loc, opts, roh: dict, lang: str = "de"):
@@ -267,24 +288,27 @@ def test_ac1_stundenverlauf_sichtbar_unter_werten_vor_vortag_und_block():
 
     result = voll_result()
     vortag = {lr.location.id: _day_comparison() for lr in result.locations}
-    msgs = _telegram(preset(AC2_AUSWAHL), result=result, vortag=vortag)
+    # #3869 B9: Sonne und Feuchte (gruen, Platz 9/10) halten den aufklappbaren Block.
+    msgs = _telegram(preset(AC2_AUSWAHL + ["sunshine", "humidity"]), result=result, vortag=vortag)
 
     for msg in msgs[1:]:
         assert KOPF_STUNDEN_DE in sichtbar(msg), (
             f"AC-1: Ueberschrift {KOPF_STUNDEN_DE!r} muss SICHTBAR (ausserhalb des "
             f"aufklappbaren Blocks) stehen:\n{msg}")
-        i, tabelle, ende = _stundenverlauf(msg)
+        i, tabellen, ende = _stundenverlauf(msg)
         zeilen = msg.split("\n")
         assert i > 1, f"AC-1: Stundenverlauf muss unter den Hauptwerten stehen:\n{msg}"
-        assert len(tabelle) >= 2, f"AC-1: Tabelle ohne Wertzeilen: {tabelle}"
-        # F003: Gewitter-Vermerke ``HH ↳ ...`` stehen direkt unter der Tabelle.
-        while re.match(r"^\d{2} ↳ ", zeilen[ende + 1]):
+        assert all(len(tab) >= 2 for tab in tabellen), f"AC-1: Tabelle ohne Wertzeilen: {tabellen}"
+        # F003/#3869: gebuendelte Gewitter-Vermerke stehen direkt unter der Tabelle.
+        while re.match(r"^[\d–, ]+ Uhr ↳ ", zeilen[ende + 1]):
             ende += 1
         assert zeilen[ende + 1].startswith("Ggü. Vortag:"), (
             f"AC-1: direkt nach der Stundentabelle muss die Vortag-Zeile folgen, war "
             f"{zeilen[ende + 1]!r}:\n{msg}")
+        assert zeilen[ende + 2] == "<b>3-Tages-Ausblick</b>", (
+            f"AC-1/#3869: nach der Vortag-Zeile folgt der sichtbare Ausblick:\n{msg}")
         bq = next(n for n, z in enumerate(zeilen) if z.startswith("<blockquote"))
-        assert ende + 1 < bq, f"AC-1: Vortag-Zeile und Tabelle vor dem Block:\n{msg}"
+        assert ende + 2 < bq, f"AC-1: Vortag-Zeile und Tabellen vor dem Block:\n{msg}"
 
 
 # ═══════════════════════════ AC-2 ════════════════════════════════════════════
@@ -294,9 +318,10 @@ def test_ac1_stundenverlauf_sichtbar_unter_werten_vor_vortag_und_block():
 def test_ac2_zellen_gleich_der_mail_zellkette_reihenfolge_kuerzel_rechtsbuendig(ort_index):
     """AC-2: Given ein Ort mit Stundendaten und die Auswahl T, TF, W, G, R, UV, TH, R% /
     When der Stundenverlauf gebaut wird / Then entspricht jede Zelle exakt der Zellkette
-    der Orte-Mail (``hour_cell_texts``, ``html=False``) fuer dieselbe Stunde, die Spalten
-    stehen in Mail-Reihenfolge, der Kopf traegt die Tabellen-Kuerzel und die Zahlen
-    stehen rechtsbuendig; Zeitspalte = Ortszeit-Stunde."""
+    der Orte-Mail (``hour_cell_texts``, ``html=False``) fuer dieselbe Stunde ohne °/%
+    (#3869 B5: Einheit in der Legende), die Spalten stehen in Mail-Reihenfolge (#3869 B1:
+    ueber alle Tabellen), der Kopf traegt die Tabellen-Kuerzel und die Zahlen stehen
+    rechtsbuendig; Zeitspalte je Tabelle = Ortszeit-Stunde."""
     from services.report_config_resolver import resolve_compare_render_options
 
     roh = preset(AC2_AUSWAHL)
@@ -304,47 +329,46 @@ def test_ac2_zellen_gleich_der_mail_zellkette_reihenfolge_kuerzel_rechtsbuendig(
     result = voll_result()
     loc = result.locations[ort_index]
     msg = _telegram(roh, result=result)[1 + ort_index]
-    _i, tabelle, _e = _stundenverlauf(msg)
+    _i, tabellen, _e = _stundenverlauf(msg)
 
     sichtbar_, zellen = _mail_zellen(loc, opts, roh)
     assert [m["metric_id"] for m in sichtbar_] == AC2_AUSWAHL, (
         f"Vorbedingung Orakel: Mail-Spalten {[m['metric_id'] for m in sichtbar_]}")
-    kopf = tabelle[0].split()
-    erlaubt = [{get_metric(m["metric_id"]).compact_label}
-               | ({"R%"} if m["metric_id"] == "rain_probability" else set()) for m in sichtbar_]
-    assert kopf[0] == t("telegram.tabelle.zeit", "de"), f"AC-2: Zeitspalte 'Zt' fehlt: {tabelle[0]!r}"
-    assert len(kopf) == 1 + len(sichtbar_) and all(k in e for k, e in zip(kopf[1:], erlaubt)), (
-        f"AC-2: Kopf muss die Tabellen-Kuerzel in Mail-Reihenfolge tragen, war {tabelle[0]!r}")
+    kopf = _kuerzel(tabellen)
+    assert kopf == [t("telegram.tabelle.zeit", "de")] + [
+        get_metric(m["metric_id"]).compact_label for m in sichtbar_], (
+        f"AC-2: Kopf muss die Tabellen-Kuerzel in Mail-Reihenfolge tragen, war {kopf}")
 
-    daten = tabelle[1:]
-    assert len(daten) == len(loc.hourly_data), (
-        f"AC-2: je Stunde genau eine Zeile erwartet ({len(loc.hourly_data)}), war {daten}")
-    enden: list[list[int]] = []
-    for zeile, dp, kette in zip(daten, loc.hourly_data, zellen):
-        texte = [text for _label, text in kette]
-        soll = [_ortsstunde(loc, dp)] + [tok for text in texte for tok in text.split()]
-        assert zeile.split() == soll, (
-            f"AC-2: Zellen weichen von der Mail-Zellkette ab:\nist:  {zeile!r}\nsoll: {soll}")
-        enden.append(_spalten_enden(zeile, [_ortsstunde(loc, dp)] + texte))
-    for spalte, m in enumerate(sichtbar_, start=1):
-        if m["metric_id"] == "thunder":
-            continue
-        ends = {e[spalte] for e in enden}
-        assert len(ends) == 1, (
-            f"AC-2: Spalte {m['metric_id']} nicht rechtsbuendig (Zellenden {sorted(ends)}):\n"
-            + "\n".join(tabelle))
+    ab = 0
+    for tabelle in tabellen:
+        daten, anzahl = tabelle[1:], len(tabelle[0].split()) - 1
+        assert len(daten) == len(loc.hourly_data), (
+            f"AC-2: je Stunde genau eine Zeile erwartet ({len(loc.hourly_data)}), war {daten}")
+        enden: list[list[int]] = []
+        for zeile, dp, kette in zip(daten, loc.hourly_data, zellen):
+            texte = [text.rstrip("°%") for _label, text in kette[ab:ab + anzahl]]
+            soll = [_ortsstunde(loc, dp)] + [tok for text in texte for tok in text.split()]
+            assert zeile.split() == soll, (
+                f"AC-2: Zellen weichen von der Mail-Zellkette ab:\nist:  {zeile!r}\nsoll: {soll}")
+            enden.append(_spalten_enden(zeile, [_ortsstunde(loc, dp)] + texte))
+        for spalte, m in enumerate(sichtbar_[ab:ab + anzahl], start=1):
+            ends = {e[spalte] for e in enden}
+            assert len(ends) == 1, (
+                f"AC-2: Spalte {m['metric_id']} nicht rechtsbuendig (Zellenden {sorted(ends)}):\n"
+                + "\n".join(tabelle))
+        ab += anzahl
 
 
 # ═══════════════════════════ AC-3 ════════════════════════════════════════════
 
 
 @pytest.mark.parametrize("lang", ["de", "en"])
-def test_ac3_jede_pre_zeile_hoechstens_32_zeichen_mit_kappungshinweis(lang):
+def test_ac3_jede_pre_zeile_hoechstens_32_zeichen_ohne_kappung(lang):
     """AC-3: Given 17 Ausblick-Werte und viele Stundenspalten, auch EN / When die
     Telegram-Nachricht eines Ortes gebaut wird / Then ist keine Zeile einer Stunden- oder
-    Ausblick-Tabelle laenger als 32 Zeichen; passen die Stundenspalten nicht, kappt der
-    Trip-Baustein (je Stunde genau eine Zeile, kein Umbruch) mit dem Hinweis
-    ``allgemein.telegram_limit``."""
+    Ausblick-Tabelle laenger als 32 Zeichen; passen die Stundenspalten nicht, entstehen
+    mehrere Tabellen (je Stunde genau eine Zeile, kein Umbruch) mit JEDER Spalte, die
+    einen Wert hat, ohne Kappungshinweis (#3869 B1)."""
     roh = preset(SIEBZEHN + ["temperature"])
     msgs = _telegram(roh, lang=lang)
 
@@ -355,15 +379,22 @@ def test_ac3_jede_pre_zeile_hoechstens_32_zeichen_mit_kappungshinweis(lang):
                     f"AC-3 ({lang}): <pre>-Zeile mit {len(z)} > 32 Zeichen: {z!r}\n{msg}")
 
     msg = msgs[1]
-    zeilen = msg.split("\n")
+    from services.report_config_resolver import resolve_compare_render_options
+
     kopf = next((z for z in sichtbar(msg).split("\n") if _KOPF_GENERISCH.match(z)), None)
     assert kopf is not None, f"AC-3 ({lang}): Stundenverlauf-Ueberschrift fehlt:\n{msg}"
-    tabelle, _ende = _pre_nach(zeilen, zeilen.index(kopf))
-    assert len(tabelle) == 1 + len(voll_result().locations[0].hourly_data), (
-        f"AC-3 ({lang}): Kappung statt Umbruch -- je Stunde genau eine Zeile:\n" + "\n".join(tabelle))
-    text = klartext(msg)
-    assert any(h in text for h in _limit_hinweise(lang)), (
-        f"AC-3 ({lang}): gekappte Stundenspalten ohne Hinweis 'allgemein.telegram_limit':\n{msg}")
+    _i, tabellen, _ende = _stundenverlauf(msg, kopf)
+    loc = voll_result().locations[0]
+    assert len(tabellen) > 1, f"Vorbedingung: Spalten passen nicht in eine Tabelle: {tabellen}"
+    assert all(len(tab) == 1 + len(loc.hourly_data) for tab in tabellen), (
+        f"AC-3 ({lang}): kein Umbruch -- je Stunde genau eine Zeile: {tabellen}")
+    opts = resolve_compare_render_options(copy.deepcopy(roh))
+    soll = [get_metric(m["metric_id"]).compact_label for m in _mail_zellen(loc, opts, roh)[0]
+            if any(getattr(dp, m["key"], None) is not None for dp in loc.hourly_data)]
+    assert _kuerzel(tabellen)[1:] == soll, f"AC-3 ({lang}): Spalten fehlen, soll {soll}: {tabellen}"
+    text = klartext("\n".join(msgs))
+    assert not any(h in text for h in _limit_hinweise(lang)), f"AC-3 ({lang}): Hinweis da:\n{text}"
+    assert "Telegram-Limit" not in text and "Telegram limit" not in text, text
 
 
 # ═══════════════════════════ AC-4 ════════════════════════════════════════════
@@ -381,28 +412,27 @@ def test_ac4_stundenspalte_ohne_wert_entfaellt_mit_hinweis():
     result = _ort_ersetzen(result, 0, hourly_data=_punkte_ohne(loc.hourly_data, visibility_m=None))
     msg = _telegram(roh, result=result)[1]
 
-    _i, tabelle, _e = _stundenverlauf(msg)
-    kopf = tabelle[0].split()
+    _i, tabellen, _e = _stundenverlauf(msg)
+    kopf = _kuerzel(tabellen)
     assert get_metric("visibility").compact_label not in kopf, (
-        f"AC-4: Spalte Sicht ohne Wert muss entfallen: {tabelle[0]!r}")
-    assert get_metric("wind").compact_label in kopf, f"Vorbedingung: Wind-Spalte fehlt: {tabelle[0]!r}"
-    ohne = t("vergleich.telegram.ohne_wert", "de", liste="").strip()
-    hinweise = [z for b in aufklappbar(msg) for z in klartext(b).split("\n") if z.startswith(ohne)]
-    assert any("Sicht" in z for z in hinweise), (
-        f"AC-4: Hinweis 'ohne Wert: ...' mit Sicht fehlt im Block: {hinweise}\n{msg}")
+        f"AC-4: Spalte Sicht ohne Wert muss entfallen: {kopf}")
+    assert get_metric("wind").compact_label in kopf, f"Vorbedingung: Wind-Spalte fehlt: {kopf}"
+    assert "Sichtweite" in _ohne_wert(msg), (
+        f"AC-4: Hinweis 'ohne Wert: ...' mit Sichtweite fehlt im Block:\n{msg}")
 
 
 def test_ac4_ausblick_zeile_ohne_wert_entfaellt_gewitter_bleibt():
     """AC-4: Given eine Ausblick-Zeile (Sicht) ohne Wert an allen Tagen und kein
-    Gewitter / When der Ausblick gebaut wird / Then entfaellt die Sicht-Zeile, unter der
-    Tabelle steht "ohne Wert: Sicht" (Name ohne Einheit), die Gewitter-Zeile bleibt mit
-    lauter "–" stehen."""
+    Gewitter / When der Ausblick gebaut wird / Then entfaellt die Sicht-Zeile, im Block
+    steht "ohne Wert: Sichtweite (Ausblick)" (#3869 B6: heute hat sie einen Wert), die
+    Gewitter-Zeile bleibt mit lauter "–" stehen."""
     roh = preset(["wind", "thunder", "visibility"])
     result = voll_result()
     loc = result.locations[0]
     result = _ort_ersetzen(
         result, 0, outlook_hourly_data=_punkte_ohne(loc.outlook_hourly_data, visibility_m=None))
-    tabelle, danach = _ausblick(_telegram(roh, result=result)[1])
+    msg = _telegram(roh, result=result)[1]
+    tabelle, _danach = _ausblick(msg)
     zeilen = _tabellenzeilen(tabelle, "de")
 
     assert _zeile_mit_namen(zeilen, NAMEN_DE["wind"]) is not None, (
@@ -412,9 +442,8 @@ def test_ac4_ausblick_zeile_ohne_wert_entfaellt_gewitter_bleibt():
     gewitter = _zeile_mit_namen(zeilen, NAMEN_DE["thunder"])
     assert gewitter is not None, "AC-4: Gewitter-Zeile muss bleiben:\n" + "\n".join(tabelle)
     assert "–" in gewitter, f"AC-4: Gewitter-Zeile ohne '–': {gewitter!r}"
-    alles = [z.strip() for z in tabelle + danach]
-    assert "ohne Wert: Sicht" in alles, (
-        f"AC-4: Hinweis 'ohne Wert: Sicht' (ohne Einheit) fehlt unter der Tabelle: {alles}")
+    assert _ohne_wert(msg) == ["Sichtweite (Ausblick)"], (
+        f"AC-4: Hinweis 'ohne Wert: Sichtweite (Ausblick)' fehlt im Block:\n{msg}")
 
 
 # ═══════════════════════════ AC-5 ════════════════════════════════════════════
@@ -745,9 +774,9 @@ def test_ac10_zwei_nutzer_stundenverlauf_ausblick_warnquelle_getrennt(zwei_nutze
         f_ort, f_auswahl, f_wert = eigen[fremd]
         for quelle_name, msgs in _vorschau_und_versand(uid, zwei_nutzer["presets"][uid]).items():
             ortmsg = msgs[1]
-            _i, stunden, _e = _stundenverlauf(ortmsg)
+            _i, tabellen, _e = _stundenverlauf(ortmsg)
             ausblick, _d = _ausblick(ortmsg)
-            kuerzel = stunden[0].split()
+            kuerzel, stunden = _kuerzel(tabellen), [z for tab in tabellen for z in tab]
             for mid in auswahl:
                 assert get_metric(mid).compact_label in kuerzel, (
                     f"AC-10 {uid}/{quelle_name}: eigene Spalte {mid} fehlt: {stunden[0]!r}")
@@ -788,27 +817,24 @@ def test_ac11_englisch_ueberschrift_namen_hinweis_warnquelle():
 
     for wort in ("Stundenverlauf", "Ortszeit", "Warnquelle", "ohne Wert"):
         assert wort not in msg, f"AC-11: deutscher Text {wort!r} in EN-Nachricht:\n{msg}"
-    zeilen = msg.split("\n")
     kopf = next((z for z in sichtbar(msg).split("\n") if _KOPF_GENERISCH.match(z)), None)
     assert kopf is not None, f"AC-11: EN-Ueberschrift des Stundenverlaufs fehlt:\n{msg}"
-    stunden, _e = _pre_nach(zeilen, zeilen.index(kopf))
-    kuerzel = stunden[0].split()
-    assert kuerzel[0] == t("telegram.tabelle.zeit", "en"), f"AC-11: Zeitspalte EN: {stunden[0]!r}"
-    assert set(kuerzel[1:]) <= {get_metric(m).compact_label for m in SIEBZEHN} | {"R%"}, (
-        f"AC-11: Tabellen-Kuerzel duerfen nicht uebersetzt werden: {stunden[0]!r}")
+    kuerzel = _kuerzel(_stundenverlauf(msg, kopf)[1])
+    assert kuerzel[0] == t("telegram.tabelle.zeit", "en"), f"AC-11: Zeitspalte EN: {kuerzel}"
+    assert set(kuerzel[1:]) <= {get_metric(m).compact_label for m in SIEBZEHN}, (
+        f"AC-11: Tabellen-Kuerzel duerfen nicht uebersetzt werden: {kuerzel}")
     assert "Warning source: " in klartext(msg), f"AC-11: 'Warning source: ' fehlt:\n{msg}"
 
-    tabelle, danach = _ausblick(msg, "en")
-    werte = _tabellenzeilen(tabelle, "en")
+    tabelle, _danach = _ausblick(msg, "en")
+    werte =_tabellenzeilen(tabelle, "en")
     assert werte[0].split() == _tage("en"), f"AC-11: EN-Tage im Kopf: {werte[0]!r}"
     namen = _namensspalte(werte[1:])
     assert len(namen) >= 10, f"AC-11: zu wenige Ausblick-Zeilen: {werte}"
     for name in namen:
         assert len(name) <= 10, f"AC-11: EN-Zeilenname {name!r} hat {len(name)} > 10 Zeichen"
         assert not any(w in name for w in DEUTSCHE_WOERTER), f"AC-11: deutscher Name {name!r}"
-    ohne = t("vergleich.telegram.ohne_wert", "en", liste="").strip()
-    assert any(z.strip().startswith(ohne) for z in tabelle + danach), (
-        f"AC-11: EN-Hinweis {ohne!r} fehlt unter dem Ausblick: {tabelle + danach}")
+    assert "Visibility (outlook)" in _ohne_wert(msg, "en"), (
+        f"AC-11: EN-Hinweis 'no value: ... Visibility (outlook)' fehlt im Block:\n{msg}")
 
 
 def test_ac11_katalog_neue_texte_de_en_und_paritaet():
@@ -850,14 +876,27 @@ def test_ac12_voller_inhalt_je_ort_hoechstens_4096_zeichen():
 
     for msg in msgs[1:]:
         assert len(msg) <= 4096, f"AC-12: Ort-Nachricht mit {len(msg)} > 4096 Zeichen"
-        assert msg.endswith("</blockquote>"), f"AC-12: Nachricht abgeschnitten:\n{msg[-200:]}"
-    voll = msgs[1]
-    _i, tabelle, _e = _stundenverlauf(voll)
-    assert len(tabelle) == 1 + 13, "AC-12: 13 Stunden erwartet:\n" + "\n".join(tabelle)
-    ausblick, danach = _ausblick(voll)
-    rest = " ".join(tabelle + ausblick + danach)
+    # #3869 AC-11: ein Ort darf mit "(Fortsetzung)" auf mehrere Nachrichten gehen.
+    je_ort: list[list[str]] = []
+    for msg in msgs[1:]:
+        if klartext(msg).split("\n")[0].endswith("(Fortsetzung)"):
+            je_ort[-1].append(msg)
+        else:
+            je_ort.append([msg])
+    assert len(je_ort) == len(result.locations), [klartext(m).split("\n")[0] for m in msgs]
+    for teile in je_ort:
+        assert teile[-1].endswith("</blockquote>"), f"AC-12: abgeschnitten:\n{teile[-1][-200:]}"
+    voll = "\n".join(je_ort[0])
+    stunden_tab = H.stundentabellen(je_ort[0])
+    assert stunden_tab and all(len(tab) == 1 + 13 for tab in stunden_tab), (
+        f"AC-12: 13 Stunden erwartet: {stunden_tab}")
+    ausblick, danach = _ausblick(next(m for m in je_ort[0] if "3-Tages-Ausblick" in m))
+    ohne = " ".join(_ohne_wert(voll))
     for mid, name in NAMEN_DE.items():
-        assert _zeile_mit_namen(ausblick, name) is not None or name.split(" ")[0] in rest, (
+        kurz = name.split(" ")[0] + ":"
+        assert (_zeile_mit_namen(ausblick, name) is not None
+                or _zeile_mit_namen(ausblick, name.rsplit(" ", 1)[0]) is not None
+                or any(z.startswith(kurz) for z in danach) or get_metric(mid).label("de") in ohne), (
             f"AC-12: Ausblick-Groesse {name!r} weder Zeile noch 'ohne Wert'")
     assert "Warnquelle: " in klartext(voll), "AC-12: Warnquelle fehlt"
     for z in build_fallback_lines(meta, lang="de"):
@@ -971,10 +1010,9 @@ def test_entscheid_a_wortwerte_unter_der_tabelle_statt_gekuerzt(lang, name, wort
     tage = _tage(lang)
     soll = f"{name}: {tage[0]} {wort} · {tage[1]} {wort} · {tage[2]} {wort}"
     assert soll in [z.strip() for z in danach], f"Entscheid A ({lang}): {soll!r} fehlt: {danach}"
-    ohne = t("vergleich.telegram.ohne_wert", lang, liste="").strip()
-    i_wort = [z.strip() for z in danach].index(soll)
-    i_ohne = next(n for n, z in enumerate(danach) if z.strip().startswith(ohne))
-    assert i_wort < i_ohne, f"Entscheid A ({lang}): Wortzeile muss vor 'ohne Wert' stehen: {danach}"
+    zusatz = {"de": "Ausblick", "en": "outlook"}[lang]
+    assert _ohne_wert(msg, lang) == [f"{get_metric('visibility').label(lang)} ({zusatz})"], (
+        f"Entscheid A ({lang}): 'ohne Wert' folgt im Block nach der Wortzeile:\n{msg}")
 
 
 @pytest.mark.parametrize("lang", ["de", "en"])
@@ -993,22 +1031,23 @@ def test_entscheid_b_ausrichtung_nach_anzeigebreite_mit_emoji(lang):
             + "\n".join(f"{_breite(z):>3} {z}" for z in zeilen))
 
 
-@pytest.mark.parametrize("lang,soll", [
-    ("de", "… +1 Spalte im Stundenverlauf (Telegram-Limit) — vollständig per E-Mail"),
-    ("en", "… +1 column of the hourly view (Telegram limit) — full view by email"),
-])
-def test_entscheid_kappungshinweis_stundenverlauf_wortlaut(lang, soll):
-    """Nachtrag Tech Lead: Given Lienz, dessen Stundentabelle (Gewitterstufe "mittel")
-    mit der AC-2-Auswahl nicht in 32 Zeichen passt / When die Nachricht gebaut wird /
-    Then wird genau eine Spalte gekappt und der Hinweis lautet woertlich auf den
-    Stundenverlauf (nicht "weitere Wettergroessen je Ort"), Innsbruck ohne Hinweis."""
-    msgs = _telegram(preset(AC2_AUSWAHL), lang=lang)
-    lienz = klartext(msgs[2])
-    assert soll in lienz.split("\n"), f"Kappungshinweis ({lang}) fehlt/falsch:\n{lienz}"
-    alt = tn("allgemein.telegram_limit.vergleich", 1, lang)
-    assert alt not in lienz, f"Alter Werte-Kappungstext im Stundenverlauf-Fall:\n{lienz}"
-    assert not any(h in klartext(msgs[1]) for h in _limit_hinweise(lang)), (
-        f"Innsbruck passt, darf keinen Kappungshinweis tragen:\n{msgs[1]}")
+@pytest.mark.parametrize("lang", ["de", "en"])
+def test_entscheid_zu_breiter_stundenverlauf_wird_geteilt_ohne_kappungshinweis(lang):
+    """#3869 B1 (loest den Kappungshinweis ab): Given Lienz / When die Nachricht mit den
+    acht AC-2-Groessen bzw. zwei weiteren gebaut wird / Then passen acht Spalten (ohne °/%)
+    in eine Tabelle, zehn stehen vollstaendig in genau zwei. Kein Ort traegt einen Hinweis,
+    der Katalogtext ist entfernt."""
+    zehn = AC2_AUSWAHL + ["cloud_total", "humidity"]
+    for auswahl, anzahl in ((AC2_AUSWAHL, 1), (zehn, 2)):
+        msg = _telegram(preset(auswahl), lang=lang)[2]
+        soll = [get_metric(m).compact_label for m in auswahl]
+        tabellen = H.stundentabellen(msg, lang)
+        assert len(tabellen) == anzahl, f"{anzahl} Tabellen erwartet ({lang}):\n{msg}"
+        assert _kuerzel(tabellen)[1:] == soll, f"Spalten fehlen ({lang}): {tabellen}"
+        assert not any(h in klartext(msg) for h in _limit_hinweise(lang)), msg
+        assert "Telegram-Limit" not in msg and "Telegram limit" not in msg, msg
+    katalog = json.loads((MESSAGES / lang / "allgemein.json").read_text(encoding="utf-8"))
+    assert not [k for k in katalog if k.startswith("allgemein.telegram_limit.stundenverlauf")]
 
 
 @pytest.mark.parametrize("lang,name", [("de", "Wolken"), ("en", "Cloud")])
@@ -1055,8 +1094,8 @@ def test_f003_hagel_in_nicht_spitzenstunde_steht_als_stundenvermerk(lang, hagel)
     """F003 (Sicherheit): Given HOCH ohne Hagel um 13 Uhr und MITTEL mit Hagel um 15 Uhr /
     When der Stundenverlauf gebaut wird / Then zeigt die Tabelle je Stunde die Stufe
     und direkt unter der Tabelle (sichtbar, ausserhalb ``<pre>``) steht genau eine
-    Zeile ``15 ↳ ⚡...Hagel...`` mit der vollen Zelle der Mail-Zellkette; Stunden ohne
-    Zusatz haben keinen Vermerk."""
+    Zeile ``15 Uhr ↳ ⚡ ...Hagel...`` mit der vollen Zelle der Mail-Zellkette; Stunden
+    ohne Zusatz haben keinen Vermerk."""
     from services.report_config_resolver import resolve_compare_render_options
 
     result = voll_result()
@@ -1066,9 +1105,10 @@ def test_f003_hagel_in_nicht_spitzenstunde_steht_als_stundenvermerk(lang, hagel)
     msg = _telegram(roh, lang=lang, result=result)[1]
     kopf = next(z for z in sichtbar(msg).split("\n") if _KOPF_GENERISCH.match(z))
     zeilen = msg.split("\n")
-    _tabelle, ende = _pre_nach(zeilen, zeilen.index(kopf))
+    _i, _tabellen, ende = _stundenverlauf(msg, kopf)
+    uhr = {"de": " Uhr", "en": ":00"}[lang]
     vermerke = []
-    while re.match(r"^\d{2} ↳ ", zeilen[ende + 1]):
+    while re.match(rf"^\d{{2}}{uhr} ↳ ", zeilen[ende + 1]):
         vermerke.append(html.unescape(zeilen[ende + 1]))
         ende += 1
     opts = resolve_compare_render_options(copy.deepcopy(roh))
@@ -1077,10 +1117,10 @@ def test_f003_hagel_in_nicht_spitzenstunde_steht_als_stundenvermerk(lang, hagel)
     voll = {_ortsstunde(loc, dp): kette[th][1]
             for dp, kette in zip(result.locations[0].hourly_data, ketten)}
     assert hagel in voll["15"], f"Vorbedingung: Mail-Zelle 15 Uhr mit Hagel: {voll['15']!r}"
-    soll = f"15 ↳ ⚡{voll['15'].lstrip('⚡')}"
+    soll = f"15{uhr} ↳ ⚡ {voll['15'].lstrip('⚡')}"
     assert soll in vermerke, f"F003 ({lang}): Vermerk {soll!r} fehlt unter der Tabelle: {vermerke}"
-    assert all(v.startswith("15 ") or hagel not in v for v in vermerke), vermerke
-    assert not any(v.startswith(("08 ", "09 ", "10 ")) for v in vermerke), (
+    assert all(v.startswith("15") or hagel not in v for v in vermerke), vermerke
+    assert not any(v.startswith(("08", "09", "10")) for v in vermerke), (
         f"F003: Stunden ohne Gewitter-Zusatz duerfen keinen Vermerk haben: {vermerke}")
     assert KOPF_STUNDEN_DE not in vermerke and soll in sichtbar(msg).replace("&amp;", "&")
 
@@ -1103,11 +1143,11 @@ def test_f004_ort_ohne_stundendaten_kein_block_kein_ohne_wert_aus_stunden():
         f"F004: 'ohne Wert' nennt Stundenspalten eines Ortes ohne Stundendaten: {hinweis}")
 
 
-def test_f005_zu_breite_ausblickwerte_wandern_unter_die_tabelle():
-    """F005: Given Temperaturspannen, die breiter als die Tagesspalte sind (``-15/-12``) /
-    When der gedrehte Ausblick gebaut wird / Then steht die Temperatur als Zeile
-    ``Temperatur: Fr -15/-12 · ...`` unter der Tabelle und jede ``<pre>``-Zeile hat
-    hoechstens 32 Zeichen."""
+def test_f005_breite_ausblickwerte_bleiben_an_ihrem_platz_in_der_tabelle():
+    """F005, mit #3869 AC-4 umgekehrt: Given Temperaturspannen ``-15/-12`` / When der
+    gedrehte Ausblick gebaut wird / Then bleibt die Temperatur ungekuerzt als erste Zeile
+    ``Temperatur °`` in der Tabelle, nichts davon steht darunter, und jede ``<pre>``-Zeile
+    hat hoechstens 32 Zeichen. (Breitere Werte: Entscheid A.)"""
     result = voll_result()
     loc = result.locations[0]
     punkte = [dataclasses.replace(dp, t2m_c=-15.0 if k % 2 else -12.0)
@@ -1115,12 +1155,11 @@ def test_f005_zu_breite_ausblickwerte_wandern_unter_die_tabelle():
     result = _ort_ersetzen(result, 0, outlook_hourly_data=punkte)
     msg = _telegram(preset(["temperature", "wind", "gust", "humidity"]), result=result)[1]
     tabelle, danach = _ausblick(msg)
-    name = get_metric("temperature").label("de")
-    assert _zeile_mit_namen(_tabellenzeilen(tabelle, "de"), name) is None, (
-        "F005: zu breite Temperaturzeile steht noch in der Tabelle:\n" + "\n".join(tabelle))
-    tage = _tage("de")
-    soll = f"{name}: {tage[0]} -15/-12 · {tage[1]} -15/-12 · {tage[2]} -15/-12"
-    assert soll in [z.strip() for z in danach], f"F005: {soll!r} fehlt: {danach}"
+    gelesen = H.lies_ausblick(tabelle, ["Temperatur °", "Wind km/h", "Böen km/h", "Feuchte %"])
+    assert [n for n, _w in gelesen] == ["Temperatur °", "Wind km/h", "Böen km/h", "Feuchte %"], (
+        "F005: Zeilen oder Reihenfolge falsch:\n" + "\n".join(tabelle))
+    assert gelesen[0][1] == ["-15/-12"] * 3, f"F005: Temperaturwerte falsch: {tabelle}"
+    assert not [z for z in danach if "-15/-12" in z or "Temperatur" in z], danach
     assert all(len(z) <= 32 for z in tabelle), f"F005: <pre>-Zeile > 32: {tabelle}"
 
 
@@ -1152,15 +1191,20 @@ def test_f006_gemischter_gewitter_token_zeigt_spitze_und_vermerk():
         f"F006: Vermerk mit vollem Token fehlt: {a.darunter}")
 
 
-def test_f007_kurzer_wortwert_mit_einheit_steht_unter_der_tabelle():
-    """F007: Given ein kurzer Wortwert (``stark``) bei einer Groesse mit Einheit (Boeen,
-    passt in die Spalte) / When der gedrehte Ausblick gebaut wird / Then steht die
-    Groesse trotzdem als ``Böen: ...`` unter der Tabelle, nicht als ``Böen km/h``."""
-    a = _trip_gedreht(["temperature", "gust"], cells=["5/15", "stark"])
+def test_f007_wortwert_nie_unter_einheit_kurz_in_der_tabelle_lang_darunter():
+    """F007, mit #3869 (Spec "Breite Werte im Ausblick"): Given ein Wortwert bei einer
+    Groesse mit Einheit (Boeen) / When der gedrehte Ausblick gebaut wird / Then heisst die
+    Zeile nie ``Böen km/h``; bis 7 Zeichen (``stark``) steht sie als ``Böen`` in der
+    Tabelle, breiter (``sehr stark``) als ``Böen: Fr sehr stark`` darunter."""
     name = t("telegram.ausblick_zeile.gust", "de")
-    assert a.werte(f"{name} km/h") is None and a.werte(name) is None, (
-        f"F007: Wortwert-Zeile steht in der Tabelle: {a.tabelle}")
-    assert a.klartext.get(name, [None])[0] == "stark", f"F007: 'Böen: Fr stark' fehlt: {a.darunter}"
+    kurz = _trip_gedreht(["temperature", "gust"], cells=["5/15", "stark"])
+    lang_ = _trip_gedreht(["temperature", "gust"], cells=["5/15", "sehr stark"])
+    for a in (kurz, lang_):
+        assert a.werte(f"{name} km/h") is None, f"F007: Wort unter Einheit: {a.tabelle}"
+    assert kurz.werte(name)[0] == "stark" and name not in kurz.klartext, kurz
+    assert lang_.werte(name) is None, f"F007: zu breites Wort in der Tabelle: {lang_.tabelle}"
+    assert lang_.klartext.get(name, [None])[0] == "sehr stark", (
+        f"F007: 'Böen: Fr sehr stark' fehlt: {lang_.darunter}")
 
 
 def test_f007_orte_validator_findet_ueberbreite_stundenzeile(tmp_path):
@@ -1231,45 +1275,52 @@ def test_r2_2_einfach_stundenverlauf_ueber_versandeinstieg():
     assert opts.hourly_metric_formats, f"Vorbedingung: Einfach-Format gespeichert: {opts}"
     result = voll_result()
     loc = result.locations[0]
-    _i, tabelle, _e = _stundenverlauf(_telegram(roh, result=result)[1])
+    _i, tabellen, _e = _stundenverlauf(_telegram(roh, result=result)[1])
+    assert len(tabellen) == 1, f"Vorbedingung: drei Spalten passen in eine Tabelle: {tabellen}"
+    tabelle = tabellen[0]
+    assert len(tabelle) == 1 + len(loc.hourly_data), f"R2-2: Stunden fehlen: {tabelle}"
     _sicht, ketten = _mail_zellen(loc, opts, roh)
     ct = [text for kette in ketten for label, text in kette if label == ketten[0][-1][0]]
     assert ct and not any(re.search(r"\d", c) for c in ct), f"Vorbedingung: Symbolzellen: {ct}"
     for zeile, dp, kette in zip(tabelle[1:], loc.hourly_data, ketten):
-        soll = [_ortsstunde(loc, dp)] + [tok for _l, text in kette for tok in text.split()]
+        soll = [_ortsstunde(loc, dp)] + [
+            tok for _l, text in kette for tok in text.rstrip("°%").split()]
         assert zeile.split() == soll, f"R2-2: ist {zeile!r}, soll {soll}"
 
 
 @pytest.mark.parametrize("lang", ["de", "en"])
 def test_r2_3_gleicher_kurzname_ausserhalb_der_tabelle_volles_label(lang):
     """R2-3: Given Regen % und Regen mm, beide ohne Wert / When der Ausblick gebaut wird /
-    Then nennt "ohne Wert" beide mit vollem Katalog-Label (nicht zweimal "Regen")."""
+    Then nennt "ohne Wert" beide mit vollem Katalog-Label (nicht zweimal "Regen"), bei
+    Orten im Block mit Zusatz (#3869 B6), im Trip weiter unter der Tabelle."""
     result = voll_result()
     loc = result.locations[0]
     result = _ort_ersetzen(result, 0, outlook_hourly_data=_punkte_ohne(
         loc.outlook_hourly_data, pop_pct=None, precip_1h_mm=None))
-    tabelle, danach = _ausblick(
-        _telegram(preset(["rain_probability", "precipitation", "wind"]), lang=lang, result=result)[1],
-        lang)
+    auswahl = ["rain_probability", "precipitation", "wind"]
+    msg = _telegram(preset(auswahl), lang=lang, result=result)[1]
+    soll = [get_metric("rain_probability").label(lang), get_metric("precipitation").label(lang)]
+    zusatz = {"de": "Ausblick", "en": "outlook"}[lang]
+    assert _ohne_wert(msg, lang) == [f"{n} ({zusatz})" for n in soll], (
+        f"R2-3 ({lang}): volle Labels erwartet:\n{msg}")
     ohne = t("vergleich.telegram.ohne_wert", lang, liste="").strip()
-    zeile = next((z for z in danach if z.startswith(ohne)), "")
-    namen = [n.strip() for n in zeile[len(ohne):].split(",")]
-    soll = {get_metric("rain_probability").label(lang), get_metric("precipitation").label(lang)}
-    assert soll <= set(namen), f"R2-3 ({lang}): volle Labels erwartet, war {zeile!r}"
-    kurz = t("telegram.ausblick_zeile.precipitation", lang)
-    assert kurz not in namen, f"R2-3 ({lang}): doppelter Kurzname {kurz!r}: {zeile!r}"
+    rows = _ausblick_zeilen(lang, auswahl=auswahl, result=result)
+    trip = " ".join(klartext(z) for z in _trip_ausblick(rows, auswahl, lang))
+    namen = [n.strip() for n in trip.split(ohne)[1].split(",")]
+    assert namen == soll, f"R2-3 ({lang}): Trip mit vollen Labels erwartet: {trip!r}"
 
 
 @pytest.mark.parametrize("lang", ["de", "en"])
 def test_r3_2_wortzeile_unter_tabelle_traegt_volles_label_bei_gleichem_kurznamen(lang):
-    """F-R3-2: Given Regen % mit Wortwert (wandert unter die Tabelle) und Regen mm als
+    """F-R3-2: Given Regen % mit langem Wortwert (wandert unter die Tabelle) und Regen mm als
     Zahl (bleibt in der Tabelle) / When der gedrehte Ausblick gebaut wird / Then heisst
     die Zeile unter der Tabelle mit vollem Katalog-Label ``Regenwahrscheinlichkeit: ...``
     (EN volles Label), in der Tabelle steht ``Regen mm``."""
-    a = _trip_gedreht(["rain_probability", "precipitation"], lang=lang, cells=["hoch", "2.4 mm"])
+    a = _trip_gedreht(["rain_probability", "precipitation"], lang=lang,
+                      cells=["sehr hoch", "2.4 mm"])
     voll = get_metric("rain_probability").label(lang)
     kurz = t("telegram.ausblick_zeile.rain_probability", lang)
-    assert a.klartext.get(voll, [None])[0] == "hoch", (
+    assert a.klartext.get(voll, [None])[0] == "sehr hoch", (
         f"F-R3-2 ({lang}): Zeile {voll!r} unter der Tabelle fehlt: {a.darunter}")
     assert kurz not in a.klartext, f"F-R3-2 ({lang}): Kurzname {kurz!r} doppeldeutig: {a.darunter}"
     werte = a.werte(f"{t('telegram.ausblick_zeile.precipitation', lang)} mm")

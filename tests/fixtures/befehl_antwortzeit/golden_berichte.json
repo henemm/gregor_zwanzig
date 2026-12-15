@@ -40,7 +40,7 @@
   },
   {
    "subject": "[TEST] [Golden Trip] Etappe 3 — Abend",
-   "body": "3-Tages-Ausblick\n<pre>              <WT>\nTemperatur -5/-5\nGefühlt      -/-\nWind km/h     20\nBöen km/h     30\nRegen mm     3.6\nWolken %      60\nSicht km     7.0\nSonne h     12.0\nSchneehöhe 45 cm</pre>\nohne Wert: Neuschnee",
+   "body": "3-Tages-Ausblick\n<pre>                <WT>\nTemperatur ° -5/-5\nGefühlt        -/-\nWind km/h       20\nBöen km/h       30\nRegen mm       3.6\nWolken %        60\nSicht km       7.0\nSonne h       12.0\nSchnee cm       45</pre>\nohne Wert: Neuschnee",
    "plain_text_body": ""
   },
   {

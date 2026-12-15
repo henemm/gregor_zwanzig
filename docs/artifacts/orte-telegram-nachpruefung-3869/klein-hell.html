@@ -1,0 +1,54 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><style>
+body{margin:0;font-family:-apple-system,"SF Pro Text",sans-serif;background:var(--bg);color:var(--fg)}
+.hell{--bg:#d5dfe8;--bub:#fff;--fg:#000;--mut:#8a8f94;--q:#3b82d6;--qb:rgba(59,130,214,.10);--c:#6b7683;--cb:rgba(107,118,131,.12)}
+.dunkel{--bg:#0e1621;--bub:#212d3b;--fg:#fff;--mut:#8ea0b2;--q:#6ab2f2;--qb:rgba(106,178,242,.13);--c:#93a7bb;--cb:rgba(0,0,0,.28)}
+.reihe{display:flex;gap:26px;padding:18px;align-items:flex-start;width:max-content}
+.sp h2{font-size:19px;margin:0 0 4px}.sp p{font-size:14px;color:var(--mut);margin:0 0 10px;min-height:54px;max-width:380px}
+.bub{background:var(--bub);border-radius:17px;padding:7px 11px 9px 17px;box-sizing:border-box;margin:0 0 8px 3px;font-size:17px;line-height:21px;width:fit-content}
+.b{position:relative;padding:3px 7px 3px 9px;border-radius:4px;margin:3px 0;font-size:14px;line-height:17.5px;white-space:pre-wrap}
+.q{background:var(--qb);border-left:3px solid var(--q);padding-left:6px}
+.c{background:var(--cb);border-left:3px solid var(--c);padding-left:6px;font:13px/16px Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.zu{max-height:52.5px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 62%,rgba(0,0,0,.25))}
+.pf{position:absolute;right:6px;bottom:2px;color:var(--q);font-size:13px;font-weight:700}
+.t{white-space:pre-wrap}
+</style><body class="hell"><div class="reihe"><div class="sp" style="width:393px"><h2>Heute</h2><p>Ausblick der Standardvorlage und Warnzeile.</p><div class="bub" style="max-width:351px"><div class="t"><b>📍 Talstation</b>
+🟠 <b>Schneefall</b> · So 13.12. · 10:00 – Di 15.12. 12:00</div></div><div class="bub" style="max-width:351px"><div class="b q z" data-auf="1"><div class="i">3-Tages-Ausblick</div></div><div class="b c">             Mi   Do   Fr
+Temperatur  0/7 3/10 5/12
+Regen mm    0.0  0.0  0.3
+Böen km/h    10   13   33
+Wind km/h     5    5   10
+Regen %       0    0    3
+Gewitter      –    –    –
+Wolken       🌤️   🌥️   🌥️
+UV            1    1    1
+Schneehöhe 3 cm 3 cm 3 cm
+Richtung     SE   NW    N
+Gefühlt °  -2/6  0/8  3/9
+W. tief      🌤️   ☀️   🌤️
+W. mitt      ☀️   ⛅   ⛅
+W. hoch      🌤️   🌥️   ⛅
+Feuchte %    93   80   70
+Taupkt °      2    3    3</div><div class="b q z" data-auf="1"><div class="i">Sonne: Mi freundlich · Do wechselhaft · Fr sonnig
+Nullgradgrenze: Mi 3281 m · Do 2687 m · Fr 2086 m
+Luftdruck: Mi 1028 hPa · Do 1018 hPa · Fr 1006 hPa
+ohne Wert: Sicht, Neuschnee, Art, Schneefallgrenze</div></div></div></div><div class="sp" style="width:393px"><h2>Entwurf A</h2><p>Einheiten immer am Namen, auch Nullgradgrenze und Luftdruck in der Tabelle, Datum und Uhrzeit zusammen.</p><div class="bub" style="max-width:351px"><div class="t"><b>📍 Talstation</b>
+🟠 <b>Schneefall</b> · So 13.12. 10:00 – Di 15.12. 12:00</div></div><div class="bub" style="max-width:351px"><div class="t"><b>3-Tages-Ausblick</b></div><div class="b c">                Mi    Do    Fr
+Temperatur °   0/7  3/10  5/12
+Regen mm       0.0   0.0   0.3
+Böen km/h       10    13    33
+Wind km/h        5     5    10
+Regen %          0     0     3
+Gewitter         –     –     –
+Wolken          🌤️    🌥️    🌥️
+UV               1     1     1
+Schnee cm        3     3     3
+Richtung        SE    NW     N
+Gefühlt °     -2/6   0/8   3/9
+W. tief         🌤️    ☀️    🌤️
+W. mitt         ☀️    ⛅    ⛅
+W. hoch         🌤️    🌥️    ⛅
+Feuchte %       93    80    70
+Taupkt °         2     3     3
+0°-Grenze m   3281  2687  2086
+Druck hPa     1028  1018  1006</div><div class="t">Sonne: Mi freundlich · Do wechselhaft · Fr sonnig</div></div></div></div><script>document.querySelectorAll('.z').forEach(z=>{const i=z.firstChild;const zeilen=i.getBoundingClientRect().height/17.5;
+if(zeilen>3.2){z.insertAdjacentHTML('beforeend','<span class=pf>'+(z.dataset.auf=='1'?'⌃':'⌄')+'</span>');if(z.dataset.auf!='1')i.classList.add('zu')}})</script>

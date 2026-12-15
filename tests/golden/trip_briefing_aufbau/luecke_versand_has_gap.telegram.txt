@@ -74,16 +74,16 @@ Zt T   TF W  G  R   CT VS
 <<<BUBBLE>>>
 
 3-Tages-Ausblick
-<pre>             Sa
-Temperatur  2/2
-Gefühlt     -/-
-Wind km/h    15
-Böen km/h    22
-Regen mm    0.6
-Wolken %     40
-Sicht km    9.0
-Sonne h     6.0
-Schneehöhe 5 cm</pre>
+<pre>              Sa
+Temperatur ° 2/2
+Gefühlt      -/-
+Wind km/h     15
+Böen km/h     22
+Regen mm     0.6
+Wolken %      40
+Sicht km     9.0
+Sonne h      6.0
+Schnee cm      5</pre>
 ohne Wert: Neuschnee
 
 <<<BUBBLE>>>

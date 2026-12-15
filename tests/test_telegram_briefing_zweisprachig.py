@@ -20,6 +20,7 @@ from app.thunder_scale import THUNDER_LABEL_DE, THUNDER_LABEL_EN, thunder_label
 from i18n import resolve_user_lang, t, tn
 from output.renderers.narrow import _outlook_lines, render_telegram_incomplete_hint
 from services.trip_command_processor import ACTIONS_BUBBLE_BUTTONS
+from tests.helpers.deutsche_fragmente import deutsch_im_text, englische_texte
 from tests.helpers.telegram_briefing_fixture import (
     BUBBLE_SEP, build_bubbles, build_texts, golden_path,
 )
@@ -107,7 +108,11 @@ def test_ac1_kein_deutsches_katalogwort_in_den_englischen_bubbles():
     frags = _deutsche_fragmente()
     assert frags, "Katalog telegram.* ist leer"
     joined = "\n".join(texts)
-    assert [f for f in sorted(frags) if f in joined] == []
+    en = englische_texte(MESSAGES, "telegram")
+    assert [f for f in sorted(frags) if deutsch_im_text(f, joined, en)] == []
+    # Gegenprobe (#3869): dieselbe Regel findet in der deutschen Ausgabe Treffer.
+    deutsch = "\n".join(build_texts(lang="de"))
+    assert {"Temperatur", "Böen"} <= {f for f in frags if deutsch_im_text(f, deutsch, en)}
 
 
 # --- AC-3 / AC-12 -----------------------------------------------------------

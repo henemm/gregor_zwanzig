@@ -18,6 +18,9 @@ from i18n import Lang, t
 #: Ampelpunkt je Stufe; gruen traegt keinen Punkt (Hervorhebung nur ab gelb).
 AMPEL_PUNKT = {"yellow": "🟡", "orange": "🟠", "red": "🔴"}
 
+#: In Tabellen (#3869, Entwurf A) steht der Punkt fuer den Wert selbst: auch gruen.
+_TABELLEN_PUNKT = {"green": "🟢", **AMPEL_PUNKT}
+
 #: Einzug der zweiten Zeile eines Alarm-Ereignisses (#3713): vier geschuetzte
 #: Leerzeichen (U+00A0), damit Telegram den Einzug nicht abschneidet.
 EINZUG = "\u00a0" * 4
@@ -69,6 +72,20 @@ def wert_zeile(zelle: str, stufe: Optional[str] = None, *, lang: Lang = "de",
     return f"{punkt} {vor}<b>{esc(kern)}</b>{rest}"
 
 
+def tabellen_zelle(zelle) -> str:
+    """Telegram-Fassung einer ``metric_format.Zelle`` der HTML-Ausgabeart (#3869
+    B3): Ampelpunkt als Emoji in IHRER Stufe, sonst der Text. Ohne Stufe (alle
+    Grenzen geleert) bleibt das Stufenwort, der Wert geht nicht verloren."""
+    if zelle.form != "ampelpunkt":
+        return zelle.text
+    return _TABELLEN_PUNKT.get(zelle.stufe or "", zelle.text)
+
+
+def mit_richtung(text: str, kompass: str) -> str:
+    """Windrichtung hinter der Wind-Zelle: ``🟡SW``, sonst ``28 SW`` (#3869 B3)."""
+    return f"{text}{'' if text in _TABELLEN_PUNKT.values() else ' '}{kompass}"
+
+
 def warn_zeile(punkt: str, ereignis: str, *zusaetze: str) -> str:
     """Amtliche Warnung als Zeile ``{Ampelpunkt} <b>{Ereignis}</b> · {Zeitraum}``
     (Klartext rein, HTML raus; leere Zusaetze entfallen). Geteilt von Orte-
@@ -89,5 +106,5 @@ def aufklappbar(zeilen: Iterable[str]) -> str:
     return f"<blockquote expandable>{inhalt}</blockquote>" if inhalt else ""
 
 
-__all__ = ["AMPEL_PUNKT", "EINZUG", "aufklappbar", "esc", "pre_tabelle", "stunde", "symbol",
-           "warn_zeile", "wert_zeile"]
+__all__ = ["AMPEL_PUNKT", "EINZUG", "aufklappbar", "esc", "mit_richtung", "pre_tabelle", "stunde",
+           "symbol", "tabellen_zelle", "warn_zeile", "wert_zeile"]

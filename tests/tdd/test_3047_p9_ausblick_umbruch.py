@@ -99,7 +99,8 @@ def _zeilenname(mid: str, lang: str) -> str:
     from i18n import t
 
     einheit = {"wind": "km/h", "gust": "km/h", "precipitation": "mm", "rain_probability": "%",
-               "cloud_total": "%", "visibility": "km", "sunshine": "h"}.get(mid)
+               "cloud_total": "%", "visibility": "km", "sunshine": "h", "temperature": "°",
+               "snow_depth": "cm"}.get(mid)  # #3869: ° und cm ebenfalls am Namen
     if einheit is None:
         return get_metric(mid).label(lang)
     return f"{t(f'telegram.ausblick_zeile.{mid}', lang)} {einheit}"
@@ -168,12 +169,10 @@ def test_p9_trip_telegram_ausblick_bricht_nur_zwischen_werten_um(monkeypatch):
         # Inhalt vollstaendig: die Werte des Golden-Altstands stehen alle da (erster
         # Tag; Einheit jetzt im Zeilennamen, Sicht in km, Schneehoehe ohne eigenen Namen).
         lang = "de" if ausblick[0].startswith("3-Tages") else "en"
-        from app.metric_catalog import get_metric
-
-        soll = {_zeilenname("temperature", lang): "-5/-5", _zeilenname("wind", lang): "20",
+        soll ={_zeilenname("temperature", lang): "-5/-5", _zeilenname("wind", lang): "20",
                 _zeilenname("gust", lang): "30", _zeilenname("precipitation", lang): "3.6",
                 _zeilenname("cloud_total", lang): "60", _zeilenname("visibility", lang): "7.0",
-                _zeilenname("sunshine", lang): "12.0", get_metric("snow_depth").label(lang): "45 cm"}
+                _zeilenname("sunshine", lang): "12.0", _zeilenname("snow_depth", lang): "45"}
         for name, wert in soll.items():
             werte = a.werte(name)
             assert werte and werte[0] == wert, f"Trip: {name!r} = {werte}, Soll {wert!r}: {a.tabelle}"

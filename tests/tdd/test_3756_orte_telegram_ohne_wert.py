@@ -62,8 +62,9 @@ def test_ac2_gespeichert_hinweis_nennt_genau_die_fehlenden(mit, lang):  # noqa: 
 
     p = preset()
     p["display_config"]["active_metrics"].append({"metric_id": "precip_type", "aggregation": "max"})
-    erwartet = t("vergleich.telegram.ohne_wert", lang,
-                 liste=t("vergleich.zeile.precip_type", lang))
+    # #3869: voller Katalogname; der Ausblick zeigt die Art, also fehlt sie nur heute.
+    erwartet = t("vergleich.telegram.ohne_wert", lang, liste={
+        "de": "Niederschlagsart (heute)", "en": "Precipitation type (today)"}[lang])
     for uid, snap in zwei_nutzer(mit, p, lang=lang):
         tg = text(snap, "telegram")
         for name, zeilen in _hinweise(tg, lang).items():

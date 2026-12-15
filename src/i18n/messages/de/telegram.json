@@ -41,5 +41,11 @@
   "telegram.ausblick_zeile.humidity": "Feuchte",
   "telegram.ausblick_zeile.precip_type": "Art",
   "telegram.ausblick_zeile.dewpoint": "Taupkt",
-  "telegram.ausblick_zeile.visibility": "Sicht"
+  "telegram.ausblick_zeile.visibility": "Sicht",
+  "telegram.ausblick_zeile.temperature": "Temperatur",
+  "telegram.ausblick_zeile.snow_depth": "Schnee",
+  "telegram.ausblick_zeile.fresh_snow": "Neuschnee",
+  "telegram.ausblick_zeile.freezing_level": "0°-Grenze",
+  "telegram.ausblick_zeile.snowfall_limit": "SF-Grenze",
+  "telegram.ausblick_zeile.pressure": "Druck"
 }

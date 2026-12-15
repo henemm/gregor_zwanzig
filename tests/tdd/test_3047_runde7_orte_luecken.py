@@ -189,11 +189,12 @@ def test_bl4_nie_eingestellt_telegram_folgt_mail(mit, lang):
         assert len(zeilen) == 2, f"B-L4: erwartet sichtbare + aufklappbare Werte (AC-24): {zeilen}"
         erste = [_beschriftung(z, lang) for z in zeilen[0]]
         alle = erste + [_beschriftung(z, lang) for z in zeilen[1]]
-        # Sichtbar = die ersten 7 Zeilen der Mail-Tabelle (alle haben Werte).
-        assert erste == MAIL_FOLGE[lang][:7], f"B-L4 Telegram statt Mail-Folge: {erste}"
+        # Sichtbar = die ersten 7 Zeilen der Mail-Tabelle (alle haben Werte) und
+        # seit #3869 jede auffaellige dahinter (UV 6, Ampel ab gelb).
+        assert erste == MAIL_FOLGE[lang][:7] + ["UV max"], f"B-L4 statt Mail-Folge: {erste}"
         # Sicherheitsrelevante Zeilen fehlen nicht mehr, Folge wie die Mail.
-        bekannt = [b for b in alle if b in MAIL_FOLGE[lang]]
-        assert bekannt == [b for b in MAIL_FOLGE[lang] if b in bekannt], alle
+        rest = [b for b in alle[len(erste):] if b in MAIL_FOLGE[lang]]
+        assert rest == [b for b in MAIL_FOLGE[lang] if b in rest] and "UV max" not in rest, alle
         # Regen, Gewitter, Boeen (sicherheitsrelevant).
         for pflicht in (MAIL_FOLGE[lang][3], MAIL_FOLGE[lang][5], MAIL_FOLGE[lang][12]):
             assert pflicht in alle, f"B-L4: {pflicht} fehlt: {alle}"

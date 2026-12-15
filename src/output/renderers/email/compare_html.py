@@ -54,6 +54,7 @@ from output.metric_format import (
     severity_for,
 )
 from output.renderers.email.helpers import mit_windrichtung
+from output.renderers.telegram_blocks import mit_richtung, tabellen_zelle
 from services.windrichtung import zeilen_wert_kmh
 from utils.geo import degrees_to_compass
 from utils.timezone import (
@@ -1245,35 +1246,40 @@ def _should_merge_wind_dir(hourly_metrics: list[str]) -> bool:
 
 def _hour_einfach_text(
     m: dict, value, formats: dict | None, lang: Lang = "de",
-    *, html: bool, ampel: dict,
+    *, html: bool, ampel: dict, telegram: bool = False,
 ) -> str | None:
     """Einfach-Zelle einer Stundenverlauf-Spalte (Issue #3097) oder ``None``
     (= Roh). ``formats`` ist ``{kennung: bool}`` (wahr = Einfach). Die Form
     (HTML Ampelpunkt in der Farbe der Abo-Ampel bzw. Symbol, Klartext Wort/
     Symbol, Niederschlag Stunden-Skala) waehlt seit #3260 S1b allein
-    ``metric_format.darstellung`` aus dem Katalog -- keine Kennungsliste hier."""
+    ``metric_format.darstellung`` aus dem Katalog -- keine Kennungsliste hier.
+    ``telegram`` (#3869 B3): dieselbe Zelle wie HTML, Ampelpunkt als Emoji."""
     metric_id = m.get("metric_id")
     if value is None or not (formats or {}).get(metric_id):
         return None
-    zelle = darstellung(metric_id, value, stelle="hourly", ausgabeart="html" if html else "text",
+    zelle = darstellung(metric_id, value, stelle="hourly",
+                        ausgabeart="html" if html or telegram else "text",
                         fmt="simplified", ampel=ampel, lang=lang)
+    if telegram:
+        return tabellen_zelle(zelle)
     return zelle.html if html else zelle.text
 
 
 def hour_cell_texts(
     dp, visible: list[dict], merge_wind_dir: bool = False,
     *, lang: Lang = "de", hourly_metric_formats: dict | None = None,
-    ampel: dict, html: bool,
+    ampel: dict, html: bool, telegram: bool = False,
 ) -> list[tuple[str, str]]:
     """Issue #3425: EINE Zellkette einer Stunde fuer HTML- und Klartext-
     Stundenverlauf -- (Label, Text) je sichtbarer Spalte in deren Folge, ohne
     Zeitlabel (je Medium: Klartext ``HH:MM``, HTML ``HH``). ``html`` waehlt nur
-    die Einfach-Form (Ampelpunkt gegen Wort/Symbol, #3097)."""
+    die Einfach-Form (Ampelpunkt gegen Wort/Symbol, #3097); ``telegram`` den
+    Ampelpunkt als Emoji (#3869)."""
     pairs = []
     for m in visible:
         value = getattr(dp, m["key"], None)
         einfach = _hour_einfach_text(
-            m, value, hourly_metric_formats, lang, html=html, ampel=ampel)
+            m, value, hourly_metric_formats, lang, html=html, ampel=ampel, telegram=telegram)
         # Issue #1475 Nachbesserung (AC-8): die Compare-Stundentabelle zeigt
         # Gewitter als TEXT -- der Hagel-Zusatz haengt als Text an, NICHT als
         # Doppelring (das ist ausschliesslich die Trip-Stundentabelle).
@@ -1296,7 +1302,7 @@ def hour_cell_texts(
         if merge_wind_dir and m["key"] == "wind10m_kmh":
             compass = degrees_to_compass(getattr(dp, "wind_direction_deg", None))
             if compass:
-                text = f"{text} {compass}"
+                text = mit_richtung(text, compass)
         pairs.append((m["label"], text))
     return pairs
 

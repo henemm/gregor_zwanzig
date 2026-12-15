@@ -209,8 +209,9 @@ def test_ac7_kurze_zeilen_ohne_regen_unter_schwelle_byte_gleich():
 # ---------------------------------------------------------------------------
 
 _AUSBLICK_KOPF = {"de": "3-Tages-Ausblick", "en": "3-day outlook"}
-_GEWITTER = {"de": "⚡mittel · 13 Uhr · CAPE, Blitzdichte",
-             "en": "⚡medium · 13:00 · CAPE, Lightning density"}
+#: #3869 B3: gleiche Vermerke aller drei Tage gebuendelt in EINER Zeile.
+_GEWITTER = {"de": "Fr–So ↳ ⚡ mittel · 13 Uhr · CAPE, Blitzdichte",
+             "en": "Fri–Sun ↳ ⚡ medium · 13:00 · CAPE, Lightning density"}
 
 
 @pytest.mark.parametrize("lang", ["de", "en"])

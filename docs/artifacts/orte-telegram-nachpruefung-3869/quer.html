@@ -1,0 +1,70 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><style>
+body{margin:0;font-family:-apple-system,"SF Pro Text",sans-serif;background:var(--bg);color:var(--fg)}
+.hell{--bg:#d5dfe8;--bub:#fff;--fg:#000;--mut:#8a8f94;--q:#3b82d6;--qb:rgba(59,130,214,.10);--c:#6b7683;--cb:rgba(107,118,131,.12)}
+.dunkel{--bg:#0e1621;--bub:#212d3b;--fg:#fff;--mut:#8ea0b2;--q:#6ab2f2;--qb:rgba(106,178,242,.13);--c:#93a7bb;--cb:rgba(0,0,0,.28)}
+.reihe{display:flex;gap:26px;padding:18px;align-items:flex-start;width:max-content}
+.sp h2{font-size:19px;margin:0 0 4px}.sp p{font-size:14px;color:var(--mut);margin:0 0 10px;min-height:54px;max-width:380px}
+.bub{background:var(--bub);border-radius:17px;padding:7px 11px 9px 17px;box-sizing:border-box;margin:0 0 8px 3px;font-size:17px;line-height:21px;width:fit-content}
+.b{position:relative;padding:3px 7px 3px 9px;border-radius:4px;margin:3px 0;font-size:14px;line-height:17.5px;white-space:pre-wrap}
+.q{background:var(--qb);border-left:3px solid var(--q);padding-left:6px}
+.c{background:var(--cb);border-left:3px solid var(--c);padding-left:6px;font:13px/16px Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.zu{max-height:52.5px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 62%,rgba(0,0,0,.25))}
+.pf{position:absolute;right:6px;bottom:2px;color:var(--q);font-size:13px;font-weight:700}
+.t{white-space:pre-wrap}
+</style><body class="hell"><div class="reihe"><div class="sp" style="width:700px"><h2>Querformat (852 pt)</h2><p></p><div class="bub" style="max-width:658px"><div class="t"><b>📍 Nordheim</b>
+🌡️ Gefühlte Temp. min 6°C
+🌡️ Gefühlte Temp. max 7°C
+🟡 💨 <b>Wind mäßig</b> · 9 Uhr
+🧭 Windrichtung SW
+🟡 🌬️ <b>Böen sehr stark</b> · 9 Uhr
+☔ Regenwahrscheinlichkeit 13%
+🌧️ Regen 0.0 mm
+<b>Stundenverlauf</b> (Ortszeit)</div><div class="b c">Zt TF        W          G  PR R
+06 7° mäßig SW sehr stark  8% ·
+07 7° mäßig SW      stark 13% ·
+08 7° mäßig SW      stark  8% ·
+09 7° mäßig SW sehr stark  5% ·
+10 7° mäßig SW sehr stark  0% ·
+11 7° mäßig SW      stark  0% ·
+12 7° mäßig SW      stark  0% ·
+13 7° mäßig SW      stark  0% ·
+14 7° mäßig SW      stark  0% ·
+15 7° mäßig SW      stark  0% ·
+16 7° mäßig SW sehr stark  0% ·
+17 7° mäßig SW sehr stark  0% ·
+18 7° mäßig SW      stark  0% ·
+19 7° mäßig SW sehr stark  0% ·
+20 7° mäßig SW      stark  0% ·
+21 7° mäßig SW      stark  0% ·
+22 6° mäßig SW      stark  0% ·
+23 6° mäßig SW      stark  0% ·</div><div class="b q z" data-auf="1"><div class="i">Weitere Werte
+🟠 ☀️ <b>Sonne 0.0 h</b>
+⚡ Gewitter –
+🟠 ☁️ <b>Wolken 100%</b>
+🕶️ UV max 0
+🟠 ☁️ <b>Wolken tief 100%</b>
+☁️ Wolken mittel 38%
+☁️ Wolken hoch 75%
+💧 Luftfeuchte Ø 90%
+💧 Taupunkt Ø 8°C
+ohne Wert: Sicht min, Niederschlagsart, Sichtweite
+… +5 Spalten im Stundenverlauf (Telegram-Limit) — vollständig per E-Mail
+3-Tages-Ausblick</div></div><div class="b c">             Mi    Do    Fr
+Gefühlt °   3/6   2/4   1/5
+Richtung     SW     S    SE
+Regen %       0    10    28
+Regen mm    0.1   2.1   0.6
+Sonne h     6.2   0.0   2.4
+Gewitter      –     –     –
+Wolken %     74    86    74
+UV            0     0     0
+W. tief %    47    70    23
+W. mitt %     0    39    51
+W. hoch %    94    98    78
+Feuchte %    82    90    90
+Art       Regen Regen Regen
+Taupkt °      5     5     5</div><div class="b q z" data-auf="1"><div class="i">Wind: Mi mäßig · Do mäßig · Fr mäßig
+Böen: Mi stark · Do stark · Fr stark
+ohne Wert: Sicht
+Einzelne Wetterwerte von Ersatzmodell: DWD Deutschland (0°C-Grenze, Niederschlagswahrscheinlichkeit)</div></div></div></div></div><script>document.querySelectorAll('.z').forEach(z=>{const i=z.firstChild;const zeilen=i.getBoundingClientRect().height/17.5;
+if(zeilen>3.2){z.insertAdjacentHTML('beforeend','<span class=pf>'+(z.dataset.auf=='1'?'⌃':'⌄')+'</span>');if(z.dataset.auf!='1')i.classList.add('zu')}})</script>

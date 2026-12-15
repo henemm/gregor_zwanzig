@@ -41,5 +41,11 @@
   "telegram.ausblick_zeile.humidity": "Humidity",
   "telegram.ausblick_zeile.precip_type": "Type",
   "telegram.ausblick_zeile.dewpoint": "Dew",
-  "telegram.ausblick_zeile.visibility": "Visib"
+  "telegram.ausblick_zeile.visibility": "Visib",
+  "telegram.ausblick_zeile.temperature": "Temp",
+  "telegram.ausblick_zeile.snow_depth": "Snow",
+  "telegram.ausblick_zeile.fresh_snow": "New snow",
+  "telegram.ausblick_zeile.freezing_level": "0° level",
+  "telegram.ausblick_zeile.snowfall_limit": "Snow line",
+  "telegram.ausblick_zeile.pressure": "Press"
 }

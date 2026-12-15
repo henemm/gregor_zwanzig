@@ -102,19 +102,19 @@ Zt T   TF W  G  R   TH   CT
 <<<BUBBLE>>>
 
 3-Tages-Ausblick
-<pre>               Sa
-Temperatur   -5/2
-Gefühlt       -/-
-Wind km/h      50
-Böen km/h      75
-Regen mm     17.5
-Gewitter   mittel
-Wolken %       47
-Sicht km      7.0
-Sonne h      12.0
-Schneehöhe  45 cm</pre>
+<pre>                 Sa
+Temperatur °   -5/2
+Gefühlt         -/-
+Wind km/h        50
+Böen km/h        75
+Regen mm       17.5
+Gewitter     mittel
+Wolken %         47
+Sicht km        7.0
+Sonne h        12.0
+Schnee cm        45</pre>
 ohne Wert: Neuschnee
-Sa ↳ ⚡mittel · 11 Uhr
+Sa ↳ ⚡ mittel · 11 Uhr
 Sa ↳ Gewitter möglich · Regen 18 mm · Böen bis 50 km/h
 
 <<<BUBBLE>>>

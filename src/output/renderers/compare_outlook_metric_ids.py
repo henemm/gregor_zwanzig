@@ -372,17 +372,22 @@ def outlook_zellen(
     value: object, column: dict, *, lang: Lang = "de", ampel: dict,
 ) -> dict[str, str]:
     """Eine Ausblick-Zelle je Ausgabeart (#3260 S1b, Spec Nr. 4): ``text``
-    (Nur-Text, Telegram), ``html`` (fertiger, escapter Zellinhalt, bei Einfach
-    ggf. der Ampelpunkt) und ``ascii`` (Kompakt-Mail). Die Form waehlt allein
+    (Nur-Text), ``html`` (fertiger, escapter Zellinhalt, bei Einfach ggf. der
+    Ampelpunkt), ``telegram`` (dieselbe Zelle wie HTML, Ampelpunkt als Emoji,
+    #3869 B3) und ``ascii`` (Kompakt-Mail). Die Form waehlt allein
     ``metric_format.darstellung`` aus dem Katalog."""
     import html as _html
 
+    from output.renderers.telegram_blocks import tabellen_zelle
+
     text = format_outlook_value(value, column, lang=lang)
-    aus = {"text": text, "html": _html.escape(text), "ascii": text}
+    aus = {"text": text, "html": _html.escape(text), "ascii": text, "telegram": text}
     for art in ("html", "ascii"):
         zelle = _einfach_zelle(value, column, lang=lang, ausgabeart=art, ampel=ampel)
         if zelle is not None:
             aus[art] = zelle.html if art == "html" else zelle.text
+            if art == "html":
+                aus["telegram"] = tabellen_zelle(zelle)
     return aus
 
 

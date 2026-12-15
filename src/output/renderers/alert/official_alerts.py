@@ -1074,10 +1074,12 @@ def _de_weekday_short(dt: datetime) -> str:
 
 def _format_validity(
     alert: "OfficialAlert", tz: "ZoneInfo | None" = None, *, lang: Lang = "de",
+    telegram: bool = False,
 ) -> str:
     """'Fr 10.07. · ganztägig' bzw. 'Sa 11.07. · 15:00–21:00'; fehlende Zeiten
     -> 'unbekannt'. Tagesübergang (F006): 'Fr 10.07. · 22:00 – Sa 11.07. 03:00'
     -- beide Daten erscheinen, damit das Ende nicht vor dem Beginn scheint.
+    ``telegram`` (#3869 B8): Tagesübergang ohne Punkt ('Fr 10.07. 22:00 – …').
     Issue #2668: Datum ueber `fmt_date` (de 'Fr 10.07.', en 'Fri 10 Jul')."""
     if not alert.valid_from or not alert.valid_to:
         return t("warnung.zeit.unbekannt", lang)
@@ -1085,7 +1087,9 @@ def _format_validity(
     vt = alert.valid_to.astimezone(tz) if tz else alert.valid_to
     tag_datum = fmt_date(vf, lang)
     if vf.date() != vt.date():
-        return f"{tag_datum} · {vf.strftime('%H:%M')} – {fmt_date(vt, lang)} {vt.strftime('%H:%M')}"
+        trenner = " " if telegram else " · "
+        return (f"{tag_datum}{trenner}{vf.strftime('%H:%M')} – "
+                f"{fmt_date(vt, lang)} {vt.strftime('%H:%M')}")
     allday = (vf.hour, vf.minute, vt.hour, vt.minute) == (0, 0, 23, 59)
     if allday:
         return f"{tag_datum} · {t('warnung.zeit.ganztaegig', lang)}"
@@ -2229,7 +2233,7 @@ def render_official_alert_telegram(
     for n in ordered:
         kopf, rest = _label_teilen(_display_label(n.alert, lang=lang))
         lines.append(warn_zeile(_level_emoji(n.alert.level), kopf))
-        zeit = (_format_validity(n.alert, tz, lang=lang)
+        zeit = (_format_validity(n.alert, tz, lang=lang, telegram=True)
                 if n.alert.valid_from and n.alert.valid_to else "")
         zeile2 = " · ".join(teil for teil in (rest, zeit) if teil)
         if zeile2:

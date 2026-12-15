@@ -1,4 +1,6 @@
-"""#3574 (S4 von Epic #3090): Kanal-Validator Telegram, Orte -- Format seit #3710 (ADR-0134).
+"""#3574 (S4 von Epic #3090): Kanal-Validator Telegram, Orte -- Format seit #3710 (ADR-0134),
+Stand #3869 (Legende im Kopf, Ausblick sichtbar, Auffaelliges sichtbar; Tabellen, Legende
+und "ohne Wert" im Einzelnen: ``test_3869_telegram_orte_validator.py``).
 
 SPEC: docs/specs/modules/feat_3574_kanal_pruefung_s4_telegram_orte.md (AC-1 bis AC-10),
       docs/specs/modules/telegram_orte_steckbrief.md (AC-14: Kopf + je Ort eine Nachricht)
@@ -105,16 +107,16 @@ def _ort(msgs: list[str], name: str) -> int:
 
 
 def _werte(zeilen: list[str]) -> tuple[list[int], list[int]]:
-    """(sichtbare, aufklappbare) Zeilen-Indizes der Werte einer Ortsnachricht (vor dem Ausblick)."""
+    """(sichtbare, aufklappbare) Zeilen-Indizes der Werte einer Ortsnachricht; die Zeilen
+    des Ausblicks (seit #3869 sichtbar VOR dem aufklappbaren Block) zaehlen nicht."""
     sicht: list[int] = []
     auf: list[int] = []
-    im_block = False
+    im_block = im_ausblick = False
     for i, z in enumerate(zeilen[1:], start=1):
         im_block = im_block or z.startswith(BLOCK_AUF)
         k = _klar(z)
-        if k in AUSBLICK:
-            break
-        if _PARSER.telegram_zellen(k, LABELS):
+        im_ausblick = not im_block and (im_ausblick or k in AUSBLICK)
+        if not im_ausblick and _PARSER.telegram_zellen(k, LABELS):
             (auf if im_block else sicht).append(i)
     return sicht, auf
 
@@ -142,7 +144,7 @@ def _einfuegen(nach: int, *neu: str):
     return lambda z: z[:nach + 1] + list(neu) + z[nach + 1:]
 
 
-# ═══════════ AC-1: Richtige Zustellung besteht (Auswahl, Folge, Plaetze 1-7 / ab 8) ═══════════
+# ═══════════ AC-1: Richtige Zustellung besteht (Auswahl, Folge, sichtbar / aufklappbar) ═══════════
 
 
 @pytest.mark.parametrize("zeilen", [FUENF, SIEBEN, ACHT, ZEHN, list(reversed(ZEHN)), []],
@@ -155,9 +157,10 @@ def test_ac1_richtiger_text_besteht(tmp_path, zeilen, lang):
     _bestanden(_pruefe_orte(tmp_path, roh, msgs, lang=lang), _datei(msgs))
 
 
-def test_ac1_zehn_zeilen_stehen_sieben_sichtbar_drei_aufklappbar():
+def test_ac1_zehn_zeilen_stehen_acht_sichtbar_zwei_aufklappbar():
     """Vorbedingung des Nachweises: der echte Renderer zeigt bei zehn Zeilen je Ort sieben
-    Werte sichtbar (je Zeile einer) und drei im aufklappbaren Block, ohne Kappungshinweis.
+    Werte und dazu "UV max" (Platz 8, gelb, #3869) sichtbar (je Zeile einer) und zwei im
+    aufklappbaren Block, ohne Kappungshinweis.
     Die Gewitter-Zeile traegt ihre Herkunft mit demselben Trenner (``Gewitter mittel ·
     CAPE, Blitzdichte · Hagel: ja``) und bleibt EIN Wert."""
     _roh, msgs = _gueltig(ZEHN)
@@ -165,23 +168,12 @@ def test_ac1_zehn_zeilen_stehen_sieben_sichtbar_drei_aufklappbar():
     for ort in ORTE.values():
         zeilen = msgs[_ort(msgs, ort)].split("\n")
         sicht, auf = _werte(zeilen)
-        assert (len(sicht), len(auf)) == (7, 3), msgs
+        assert (len(sicht), len(auf)) == (8, 2), msgs
+        assert "UV max" in zeilen[sicht[7]] and zeilen[sicht[7]].startswith("🟡"), zeilen[sicht[7]]
         assert all(len(_PARSER.telegram_zellen(_klar(zeilen[i]), LABELS)) == 1 for i in sicht + auf)
-    # #3840: einzig erlaubter Kappungshinweis ist der des Stundenverlaufs (gekappte
-    # Spalten, Katalogtext); jeder andere Kuerzungshinweis bleibt verboten.
-    text = _ohne_stundenverlauf_kappung(_datei(msgs))
+    # #3869: kein Kuerzungshinweis mehr, auch nicht beim Stundenverlauf.
+    text = _datei(msgs)
     assert "weitere Wettergrößen" not in text and "vollständig" not in text
-
-
-def _ohne_stundenverlauf_kappung(text: str) -> str:
-    """Entfernt genau den Katalogtext ``allgemein.telegram_limit.stundenverlauf``
-    (#3840) aus ``text``; alles andere bleibt."""
-    from i18n import tn
-
-    for lang in ("de", "en"):
-        for n in range(1, 40):
-            text = text.replace(tn("allgemein.telegram_limit.stundenverlauf", n, lang), "")
-    return text
 
 
 def test_ac1_telegram_aus_und_rest_hinten():
@@ -211,13 +203,17 @@ def test_ac1_aktive_auswahl_begrenzt_die_zeilen(tmp_path):
 
 def test_ac1_slot_ohne_grundauswahl_kein_telegram_eintrag_ist_trotzdem_pruefbar(tmp_path):
     """AC-1: ein Preset OHNE ``placements`` (nie eingestellt) gilt wie die Grundauswahl-
-    Tabelle: alle 25 Zeilen, Plaetze 1-7 sichtbar, ab Platz 8 aufklappbar."""
+    Tabelle: alle 25 Zeilen; sichtbar die Plaetze 1-7 und die drei auffaelligen dahinter
+    (#3869), der Rest aufklappbar."""
     roh = preset([])
     del roh["display_config"]["placements"]
     msgs = telegram(roh)
     _bestanden(_pruefe_orte(tmp_path, roh, msgs), _datei(msgs))
-    sicht, auf = _werte(msgs[_ort(msgs, "Innsbruck")].split("\n"))
-    assert (len(sicht), len(auf)) == (7, 18)
+    zeilen = msgs[_ort(msgs, "Innsbruck")].split("\n")
+    sicht, auf = _werte(zeilen)
+    assert (len(sicht), len(auf)) == (10, 15)
+    assert all(zeilen[i].startswith(("🟡", "🟠", "🔴")) for i in sicht[7:]), zeilen
+    assert not any(zeilen[i].startswith(("🟡", "🟠", "🔴")) for i in auf), zeilen
 
 
 def _mit_warnung(result):
@@ -268,13 +264,14 @@ def test_ac1_warnzeile_nach_den_werten_ist_verstoss(tmp_path):
 
 
 def test_ac2_platz_8_sichtbar_ist_verstoss(tmp_path):
-    """AC-2: Platz 8 steht sichtbar statt im aufklappbaren Block -> Exit 1, Meldung nennt
-    Platz 8 und den Ort."""
-    roh, msgs = _gueltig(ZEHN)
+    """AC-2: der unauffaellige Platz 8 (Luftfeuchte, ohne Ampelpunkt) steht sichtbar statt im
+    aufklappbaren Block -> Exit 1, Meldung nennt Platz 8 und den Ort."""
+    roh, msgs = _gueltig(SIEBEN + ["humidity", "uv_index", "sunshine"])
 
     def hoch(z):
         zeile8 = z.pop(_werte(z)[1][0])
-        return _einfuegen(_block(z) - 1, zeile8)(z)
+        assert "Luftfeuchte" in zeile8, f"Vorbedingung: {zeile8}"
+        return _einfuegen(_werte(z)[0][6], zeile8)(z)
 
     lauf = _pruefe_orte(tmp_path, roh, _bearbeite(msgs, "Lienz", hoch))
     _verstoss(lauf, nennt=("Platz 8",))
@@ -286,14 +283,15 @@ def test_ac2_platz_7_aufklappbar_ist_verstoss(tmp_path):
     roh, msgs = _gueltig(ZEHN)
 
     def runter(z):
-        zeile7 = z.pop(_werte(z)[0][-1])
+        zeile7 = z.pop(_werte(z)[0][6])
+        assert not zeile7.startswith(("🟡", "🟠", "🔴")), f"Vorbedingung: Platz 7 ohne Punkt: {zeile7}"
         return _einfuegen(_block(z), zeile7)(z)
 
     _verstoss(_pruefe_orte(tmp_path, roh, _bearbeite(msgs, "Innsbruck", runter)), nennt=("Platz 7",))
 
 
 def test_ac2_aufklappbare_werte_fallen_weg_ohne_hinweis(tmp_path):
-    """AC-2: ab Platz 8 fehlt alles (Wegfall) und kein Hinweis -> Verstoss, nennt den Ort."""
+    """AC-2: alle aufklappbaren Werte fehlen (Wegfall) und kein Hinweis -> Verstoss, nennt den Ort."""
     roh, msgs = _gueltig(ZEHN)
     lauf = _pruefe_orte(tmp_path, roh, _bearbeite(msgs, "Kufstein", lambda z: _ohne(_werte(z)[1])(z)))
     _verstoss(lauf, nennt=("fehlen ohne Hinweis",))
@@ -321,7 +319,7 @@ def test_ac2_hinweis_obwohl_alle_zeilen_stehen(tmp_path, hinweis):
 
 
 def test_ac2_kappungshinweis_statt_weiterer_werte(tmp_path):
-    """AC-2: der fruehere Zustand (Kappung mit Hinweis "… +N" statt der Werte ab Platz 8)
+    """AC-2: der fruehere Zustand (Kappung mit Hinweis "… +N" statt der weiteren Werte)
     ist ein Verstoss -- die "+N"-Zeile und der Wegfall."""
     roh, msgs = _gueltig(ZEHN)
 
@@ -513,19 +511,16 @@ def test_ac3_einzelner_wert_verfaelscht(tmp_path):
 
 
 def _ohne_ausblick_z(z: list[str]) -> list[str]:
-    """Ortsnachricht (Zeilen ohne schliessendes ``</blockquote>``) ohne Ausblick."""
-    i = next((i for i, x in enumerate(z) if _klar(x) in AUSBLICK), None)
-    if i is None:
-        return z
-    if z[i].startswith(BLOCK_AUF):  # nur der Ausblick im Block: ganzer Block weg
-        return z[:i] + ["\x00"]
-    return z[:i]
+    """Ortsnachricht ohne den sichtbaren Ausblick (Ueberschrift bis zum Block bzw. Ende)."""
+    i = next(i for i, x in enumerate(z) if _klar(x) in AUSBLICK)
+    ende = next((n for n, x in enumerate(z) if x.startswith(BLOCK_AUF)), len(z))
+    return z[:i] + z[ende:]
 
 
 def _ohne_ausblick(msgs: list[str], orte=None) -> list[str]:
     for ort in orte or ORTE.values():
         msgs = _bearbeite(msgs, ort, _ohne_ausblick_z)
-    return [m.replace("\n\x00</blockquote>", "") for m in msgs]
+    return msgs
 
 
 @pytest.mark.parametrize("lang,kopf", [("de", "3-Tages-Ausblick"), ("en", "3-day outlook")])
@@ -585,15 +580,22 @@ def test_ac4_ausblick_je_briefing(tmp_path):
 # ═══════════ AC-5: Kopf-Nachricht und Sprache ═══════════
 
 
-@pytest.mark.parametrize("lang,art,datum,ortszeile", [
-    ("de", "Morgen-Briefing", "29.10.2026", "3 Orte: Innsbruck, Lienz, Kufstein"),
-    ("en", "Morning briefing", "29 Oct 2026", "3 locations: Innsbruck, Lienz, Kufstein")])
-def test_ac5_kopf_je_sprache(lang, art, datum, ortszeile):
+@pytest.mark.parametrize("lang,art,datum,ortszeile,legende", [
+    ("de", "Morgen-Briefing", "29.10.2026", "3 Orte: Innsbruck, Lienz, Kufstein",
+     ["Kürzel im Stundenverlauf", "🟢 unkritisch · 🟡 Achtung · 🟠 Warnung · 🔴 Gefahr"]),
+    ("en", "Morning briefing", "29 Oct 2026", "3 locations: Innsbruck, Lienz, Kufstein",
+     ["Abbreviations in the hourly view", "🟢 no concern · 🟡 caution · 🟠 warning · 🔴 danger"])],
+    ids=["de", "en"])
+def test_ac5_kopf_je_sprache(lang, art, datum, ortszeile, legende):
     """Vorbedingung (ersetzt ``ORTE — Name``): der echte Renderer setzt den Titel
-    ``{Abo} · {Briefing-Art} · {Datum}`` und die Ortszeile in Kontosprache."""
-    kopf = _klar(telegram(preset(FUENF), lang=lang, report_type="morning")[0]).split("\n")
+    ``{Abo} · {Briefing-Art} · {Datum}`` und als letzte sichtbare Zeile die Ortszeile in
+    Kontosprache, danach aufklappbar die Legende (#3869)."""
+    nachricht = telegram(preset(FUENF), lang=lang, report_type="morning")[0]
+    kopf = _klar(nachricht.split(BLOCK_AUF)[0]).split("\n")
     assert kopf[0] == f"{PRESET_NAME} · {art} · {datum}", kopf
     assert kopf[-1] == ortszeile, kopf
+    auf = _klar(nachricht.split(BLOCK_AUF)[1]).split("\n")
+    assert [auf[0], auf[-1]] == legende, auf
 
 
 @pytest.mark.parametrize("lang", ["de", "en"])
@@ -641,21 +643,25 @@ def test_ac5_en_text_en_konto_besteht_mit_vollen_zeilen(tmp_path):
     _bestanden(_pruefe_orte(tmp_path, roh, msgs, lang="en"), _datei(msgs))
 
 
-@pytest.mark.parametrize("art", ["ortszeile_fehlt", "ortszeile_folge", "fremde_zeile"])
+@pytest.mark.parametrize("art", ["ortszeile_fehlt", "ortszeile_folge", "fremde_zeile",
+                                 "fremde_zeile_hinter_der_legende"])
 def test_ac5_kopf_zeilen(tmp_path, art):
-    """AC-5 (Spec AC-1): der Kopf traegt genau Titel, ggf. 'Warnungen nicht abrufbar' und
-    die Zeile ``N Orte: a, b, c`` in Abo-Folge -- nichts anderes."""
+    """AC-5 (Spec AC-1): der Kopf traegt genau Titel, ggf. 'Warnungen nicht abrufbar', die
+    Zeile ``N Orte: a, b, c`` in Abo-Folge und die Legende (#3869) -- nichts anderes."""
     roh, msgs = _gueltig(FUENF)
     kopf = msgs[0]
     if art == "ortszeile_fehlt":
-        kopf = kopf.rsplit("\n", 1)[0]
+        kopf = kopf.replace("\n3 Orte: Innsbruck, Lienz, Kufstein", "", 1)
     elif art == "ortszeile_folge":
         kopf = kopf.replace("Innsbruck, Lienz, Kufstein", "Lienz, Innsbruck, Kufstein")
+    elif art == "fremde_zeile":
+        kopf = kopf.replace("\n" + BLOCK_AUF, "\nIrgendein Zusatz\n" + BLOCK_AUF, 1)
     else:
         kopf += "\nIrgendein Zusatz"
     assert kopf != msgs[0]
     _verstoss(_pruefe_orte(tmp_path, roh, [kopf] + msgs[1:]),
-              nennt=("Ortszeile",) if art != "fremde_zeile" else ("unerwartete Zeile",))
+              nennt=("Kopf: Ortszeile",) if art.startswith("ortszeile") else
+              ("unerwartete Zeile 'Irgendein Zusatz'",))
 
 
 def test_ac5_nachhol_absatz_im_kopf_ist_erlaubt(tmp_path):
@@ -677,10 +683,11 @@ def test_ac5_warnungen_nicht_abrufbar_in_der_ortsnachricht_ist_verstoss(tmp_path
 def test_ac5_wort_vergleich_in_einer_ortsnachricht(tmp_path):
     """AC-5 (Spec AC-2): kein 'Vergleich' in den Orte-Nachrichten; in Abo- oder Ortsnamen
     ist das Wort erlaubt."""
-    roh, msgs = _gueltig(FUENF)
+    roh, msgs = _gueltig(ZEHN)
     kaputt = list(msgs)
     kaputt[-1] = kaputt[-1].replace(BLOCK_ZU, "\nOrtsvergleich" + BLOCK_ZU)
-    _verstoss(_pruefe_orte(tmp_path / "a", roh, kaputt), nennt=("Vergleich",))
+    assert kaputt != msgs
+    _verstoss(_pruefe_orte(tmp_path / "a", roh, kaputt), nennt=("Wort 'vergleich'",))
     roh_v, msgs_v = _gueltig(FUENF, name="Vergleich Tirol")
     _bestanden(_pruefe_orte(tmp_path / "b", roh_v, msgs_v), _datei(msgs_v))
 
@@ -756,7 +763,8 @@ def test_ac6_nicht_abbildbarer_eintrag_der_grundauswahl_zaehlt_im_hinweis(tmp_pa
     msgs = telegram(roh)
     assert "+1 gewählte Wettergrößen ohne Wert" in msgs[1], msgs[1]
     _bestanden(_pruefe_orte(tmp_path / "a", roh, msgs), _datei(msgs))
-    ohne = [m.replace("… +1 gewählte Wettergrößen ohne Wert an diesem Ort\n", "") for m in msgs]
+    ohne = [m.replace(f"\n{BLOCK_AUF}… +1 gewählte Wettergrößen ohne Wert an diesem Ort{BLOCK_ZU}", "")
+            for m in msgs]
     assert ohne != msgs
     _verstoss(_pruefe_orte(tmp_path / "b", roh, ohne), nennt=("fehlt",))
 
@@ -1056,8 +1064,8 @@ def test_ac10_orakel_parser_im_hook_liest_die_echten_nachrichten():
     from tests.helpers.orte_telegram_text import orte_telegram_text
 
     assert parser.parse_compare_telegram(orte_telegram_text(msgs), list(ORTE.values()), labels)[0] == ergebnis
-    alt = [msgs[0], msgs[1].replace("\n3-Tages-Ausblick", "\n… +3 weitere Wettergrößen (vollständig "
-                                    "per E-Mail)\n3-Tages-Ausblick", 1)] + msgs[2:]
+    alt = [msgs[0], msgs[1].replace("\n<b>3-Tages-Ausblick", "\n… +3 weitere Wettergrößen (vollständig "
+                                    "per E-Mail)\n<b>3-Tages-Ausblick", 1)] + msgs[2:]
     assert alt != msgs
     assert parser.parse_compare_telegram(alt, list(ORTE.values()), labels)[1] == 3
     assert parser.compare_telegram_erwartung(None) == ([], 0)

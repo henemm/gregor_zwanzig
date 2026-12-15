@@ -508,7 +508,8 @@ def test_ac5_telegram_und_sms_bleiben_zeichengleich():
         f"bleiben: {bericht.sms_text!r}")
     block = _telegram_ausblick(bericht)
     # #3712 (ADR-0136): Inhalt wie vor #1493, Stunde jetzt " · 14 Uhr" statt "@14".
-    assert "⚡mittel · 14 Uhr(hoch · 18 Uhr) · CAPE" in block, (
+    # #3869: Leerzeichen nach dem Blitz und vor der Klammer.
+    assert "⚡ mittel · 14 Uhr (hoch · 18 Uhr) · CAPE" in block, (
         f"Der Telegram-Trendblock muss inhaltlich gleich zum Stand vor #1493 "
         f"bleiben — er fuehrte die Onset-Stunde bereits: {block!r}")
 
