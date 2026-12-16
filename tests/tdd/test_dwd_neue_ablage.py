@@ -495,16 +495,17 @@ def test_ac6_de_direct_meldet_ausfall_ohne_laufrueckfall_und_erholt_sich(
 
 
 @pytest.mark.parametrize("art,betroffen", _STOERUNGEN)
-def test_ac6_eu_direct_bleibt_leer_ohne_laufrueckfall_und_erholt_sich(
+def test_ac6_eu_direct_meldet_ausfall_ohne_laufrueckfall_und_erholt_sich(
     monkeypatch, caplog, art, betroffen,
 ):
-    """AC-6 fuer ICON-EU: kein Wurf, kein Wert, eine Warnung, kein aelterer Lauf."""
+    """AC-6 fuer ICON-EU: kein aelterer Lauf, eine Warnung, und seit #3879 (ADR-0140)
+    wie bei ICON-D2 die Totalausfall-Ausnahme statt "kein Gewitter"."""
     gitter = EU.gitter()
     inhalt = konstante_datei(gitter, 7.0)
     with ablage_server(monkeypatch, dwd_eu, daten=lambda a: inhalt,
                        koordinaten=_gestoerte_koordinaten(gitter, art, betroffen)) as srv:
-        ergebnis = EU.abruf()
-        assert _werte(ergebnis) and set(_werte(ergebnis)) == {None}
+        with pytest.raises(ThunderSourceUnavailableError):
+            EU.abruf()
         assert srv.koordinatenabrufe, "Koordinaten wurden nie angefragt"
         laeufe = {a.lauf for a in srv.datenabrufe + srv.koordinatenabrufe}
         assert laeufe == {lauf_text(EU.lauf())}
@@ -635,11 +636,8 @@ def test_ac6_andere_zellzahl_bei_bekanntem_gitter_ist_ein_koordinatenfehler(monk
         stand["inhalt"] = konstante_datei(kuerzer, 7.0)
         dwd._RASTER_CACHE.clear()
         srv.leeren()
-        if modell is D2:
-            with pytest.raises(ThunderSourceUnavailableError):
-                modell.abruf()
-        else:
-            assert set(_werte(modell.abruf())) == {None}
+        with pytest.raises(ThunderSourceUnavailableError):  # beide Quellen seit #3879
+            modell.abruf()
         assert srv.datenabrufe and srv.koordinatenabrufe == []
 
 
@@ -662,10 +660,8 @@ def test_haengende_koordinaten_dehnen_den_abruf_nicht_ueber_die_frist(monkeypatc
             with pytest.raises(ProviderRequestError):
                 dwd.DwdDirectProvider().fetch_forecast(modell.ort)
         else:
-            try:
-                assert not [w for w in _werte(modell.abruf()) if w is not None]
-            except ThunderSourceUnavailableError:
-                assert modell is D2, "eu_direct wirft nie"
+            with pytest.raises(ThunderSourceUnavailableError):  # beide seit #3879
+                modell.abruf()
         dauer = time.monotonic() - t0
         assert srv.koordinatenabrufe, "Koordinaten wurden nie angefragt"
     assert 1.7 < dauer < 3.0, f"{dauer:.1f} s bei 2 s Budget"
@@ -873,13 +869,12 @@ def test_ac8_fehlender_lauf_faellt_auf_den_naechstaelteren_zurueck(monkeypatch, 
 
 @pytest.mark.parametrize("modell", BEIDE)
 def test_ac8_nach_zwei_stufen_ist_schluss(monkeypatch, modell):
-    """Fehlen alle drei Laeufe, wird kein vierter angefragt und nichts erfunden."""
+    """Fehlen alle drei Laeufe, wird kein vierter angefragt und nichts erfunden: die
+    Quelle meldet ihren Ausfall (#3879)."""
     with ablage_server(monkeypatch, modell.modul, daten=lambda a: None,
                        gitter=modell.gitter()) as srv:
-        try:
-            assert not [w for w in _werte(modell.abruf()) if w is not None]
-        except ThunderSourceUnavailableError:
-            assert modell is D2
+        with pytest.raises(ThunderSourceUnavailableError):
+            modell.abruf()
     laeufe = [lauf_text(k) for k in modell.kandidaten()]
     assert len(laeufe) == 3 and {a.lauf for a in srv.datenabrufe} == set(laeufe)
     assert srv.koordinatenabrufe == []
@@ -965,10 +960,11 @@ def test_ac9_merker_fuer_zellen_und_fensterlisten_sind_begrenzt():
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("art", ["muell", "abgeschnitten", "fremdes_gittertemplate"])
-def test_unlesbare_datendatei_ergibt_keine_angabe_und_wird_nicht_gemerkt(monkeypatch, art):
-    """Unbrauchbare 200er-Antworten sind ein Lesefehler: kein Wert, kein Wurf, nichts
-    gemerkt. Sobald die Datei stimmt, kommt der Wert. `fremdes_gittertemplate` ist eine
-    Datei mit Laengen-Breiten-Gitter (3.0), wie sie die alte Ablage trug."""
+def test_unlesbare_datendateien_gelten_als_ausfall_und_werden_nicht_gemerkt(monkeypatch, art):
+    """Unbrauchbare 200er-Antworten sind ein Lesefehler: nichts gemerkt, und wenn JEDE
+    Datei unlesbar ist, ein Ausfall (#3879) statt "kein Gewitter". Sobald die Datei
+    stimmt, kommt der Wert. `fremdes_gittertemplate` ist eine Datei mit
+    Laengen-Breiten-Gitter (3.0), wie sie die alte Ablage trug."""
     from _dwd_neue_ablage import _alte_nachricht
 
     gitter = D2.gitter()
@@ -977,8 +973,8 @@ def test_unlesbare_datendatei_ergibt_keine_angabe_und_wird_nicht_gemerkt(monkeyp
               "fremdes_gittertemplate": _alte_nachricht(D2_AUFZEICHNUNGEN["lpi"])}[art]
     stand = {"inhalt": kaputt}
     with ablage_server(monkeypatch, dwd, gitter=gitter, daten=lambda a: stand["inhalt"]) as srv:
-        ergebnis = D2.abruf()
+        with pytest.raises(ThunderSourceUnavailableError):
+            D2.abruf()
         assert len(srv.datenabrufe) == 18
-        assert set(_werte(ergebnis)) == {None}
         stand["inhalt"] = gut
         assert D2.abruf()["lpi"] == {1: 7.0, 2: 7.0}

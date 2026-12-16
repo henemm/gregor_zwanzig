@@ -527,6 +527,11 @@ def test_l2_kein_zweiter_abruf_wenn_eu_direct_keine_vertretung_hat(monkeypatch):
     liefert (durch die Registrierung) den Fake zurueck, dessen
     `fetch_thunder_signals_named` aufgerufen wird und `call_count` auf 1
     hochzaehlt.
+
+    #3879 (ADR-0140): seit `eu_direct` seinen Totalausfall wirklich meldet, ist
+    das kein gedachter Fall mehr. Ohne Vertretung fehlen die Gewitterdaten ganz,
+    die Reihe traegt dann `thunder_unavailable` (Grundlage des Hinweises im
+    Bericht); eine Ersatzquelle wird nicht behauptet.
     """
     reihe = _reihe()
     primaer = _FakeBenannteQuelle("eu_direct", wirft=True)
@@ -548,6 +553,10 @@ def test_l2_kein_zweiter_abruf_wenn_eu_direct_keine_vertretung_hat(monkeypatch):
     werte = [dp.lightning_potential_lpi_jkg for dp in reihe.data]
     assert all(w is None for w in werte), (
         f"Sentinel 77.0 einer nicht-existenten Ersatzquelle ist durchgesickert: {werte}"
+    )
+    assert reihe.meta.fallback_model is None and reihe.meta.fallback_metrics == []
+    assert getattr(reihe.meta, "thunder_unavailable", False) is True, (
+        "Die Quelle ist ausgefallen und niemand vertritt sie -- die Reihe sagt es nicht"
     )
 
 
@@ -615,3 +624,5 @@ def test_f002_ersatzquelle_liefert_nur_none_werte_setzt_keine_fallback_meta(
     assert reihe.meta.fallback_metrics == [], (
         f"fallback_metrics faelschlich befuellt: {reihe.meta.fallback_metrics}"
     )
+    # #3879 AC-5: keine Vertretung zu behaupten genuegt nicht -- es fehlen Daten.
+    assert getattr(reihe.meta, "thunder_unavailable", False) is True

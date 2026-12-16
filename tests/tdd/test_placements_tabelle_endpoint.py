@@ -919,7 +919,8 @@ def test_t7_antwort_haengt_nicht_am_tag_des_abrufs(client, kind, kennung):
 #: Fingerabdruck der Beispieldaten je ``VERSION``. Wer die Daten aendert,
 #: erhoeht ``placements_beispiel.VERSION`` und traegt den neuen Wert ein.
 #: #3373: VERSION 2 = Nacht am Ziel dazu (Fingerabdruck schliesst sie ein).
-BEISPIEL_FINGERABDRUCK = {2: "b2ac5cb70c220142ec4130ccb3a6467ef909f6c8a47f2c4947032318d6a72b07"}
+#: #3879: VERSION 3 = neues Feld am ForecastMeta (thunder_unavailable), Inhalte unveraendert.
+BEISPIEL_FINGERABDRUCK = {3: "aabeff19c351f8b26ea669fa60eb9bcbe5b458b3804db7e0f4ed534592221106"}
 
 
 def _beispiel_fingerabdruck() -> str:

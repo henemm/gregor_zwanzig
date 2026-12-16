@@ -195,10 +195,13 @@ def test_cache_treffer_bestaetigt_den_lauf_kein_falscher_rueckfall():
 
 def test_parsing_fehler_wird_nicht_gecacht():
     """Kaputte Bytes (kein GRIB) duerfen weder Werte liefern noch einen
-    Cache-Eintrag hinterlassen — sonst bliebe der Fehler bis zum Neustart."""
+    Cache-Eintrag hinterlassen — sonst bliebe der Fehler bis zum Neustart. Ist
+    JEDE Datei unlesbar, meldet die Quelle seit #3879 ihren Ausfall."""
+    from providers.base import ThunderSourceUnavailableError
+
     kaputt, _ = _provider(raster=b"das ist kein GRIB")
-    erg = _abruf(kaputt, 48.14, 11.57)
-    assert all(v is None for d in erg.values() for v in d.values())
+    with pytest.raises(ThunderSourceUnavailableError):
+        _abruf(kaputt, 48.14, 11.57)
     assert len(dwd._RASTER_CACHE) == 0, "Parsing-Fehler wurde gecacht"
 
     gut, aufrufe = _provider()

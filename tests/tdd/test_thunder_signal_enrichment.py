@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from app.config import Location  # noqa: E402
 from providers import meteofrance as mf  # noqa: E402
+from providers.base import ThunderSourceUnavailableError  # noqa: E402
 
 _FIXTURE_DIR = Path(__file__).resolve().parents[1] / "fixtures" / "meteofrance"
 # Aufzeichnung ueber GANZ Korsika (41,30-43,11 N / 8,39-9,60 O) — der Ort unten
@@ -47,6 +48,7 @@ class _Aufzeichnung:
     def __init__(self):
         self.pfade: list[str] = []
         self.blitz_status = 200
+        self.blitz_gut = 0  # so viele Blitz-Abrufe antworten vorher mit 200
         self.verzoegerung = 0.0
 
 
@@ -64,7 +66,8 @@ def server(monkeypatch):
             ist_blitz = mf.LIGHTNING_COVERAGE in coverage
             if ist_blitz and aufz.verzoegerung:
                 time.sleep(aufz.verzoegerung)
-            if ist_blitz and aufz.blitz_status != 200:
+            blitz_nr = sum(mf.LIGHTNING_COVERAGE in p for p in aufz.pfade)
+            if ist_blitz and aufz.blitz_status != 200 and blitz_nr > aufz.blitz_gut:
                 self.send_response(aufz.blitz_status)
                 self.end_headers()
                 return
@@ -102,16 +105,27 @@ def test_ac1_blitzdichte_kommt_am_korsika_punkt_an(server):
 
 def test_ac2_fehlender_wert_bleibt_leer_und_wird_nie_null(server):
     """AC-2: Given Météo-France liefert keinen Wert, When die Signale gebaut werden,
-    Then bleibt das Feld leer — NIE 0. „Keine Aussage" ist nicht „keine Gefahr"."""
-    server.blitz_status = 404
+    Then bleibt das Feld leer — NIE 0. „Keine Aussage" ist nicht „keine Gefahr".
+
+    Die erste Stunde kommt an, danach scheitert jeder Abruf. Liefert der Dienst gar
+    nichts, meldet die Quelle seit #3879 (ADR-0140) ihren Ausfall (Test darunter)."""
+    server.blitz_status, server.blitz_gut = 404, 1
     provider = mf.MeteoFranceDirectProvider()
 
     werte = provider.fetch_thunder_signals(_KORSIKA)
 
+    assert len(werte) == 24 and werte.pop(1) is not None, "Stunde 1 kam nicht an"
     assert all(v is None for v in werte.values()), (
         "Fehlender Wert wurde zu einer Zahl gemacht — 0 wuerde 'kein Gewitter' "
         "bedeuten und ist eine falsche Entwarnung"
     )
+
+
+def test_ac2_durchgehend_404_meldet_den_ausfall_statt_leerer_werte(server):
+    """#3879: kein einziger Abruf liefert ⇒ Ausfall, nicht „kein Gewitter"."""
+    server.blitz_status = 404
+    with pytest.raises(ThunderSourceUnavailableError):
+        mf.MeteoFranceDirectProvider().fetch_thunder_signals(_KORSIKA)
 
 
 def test_ac3_ausfall_der_anreicherung_kippt_die_vorhersage_nicht(server):

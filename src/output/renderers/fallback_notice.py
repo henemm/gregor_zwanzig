@@ -19,6 +19,7 @@ ohnehin kein Trip/Compare-Pendant-Fall.
 """
 from __future__ import annotations
 
+import copy
 from typing import TYPE_CHECKING, Optional, Tuple
 
 from i18n import Lang, t
@@ -138,7 +139,12 @@ def select_fallback_meta(segments) -> Optional["ForecastMeta"]:
     Vertretungen, gewinnt die erste gefundene. Die Aussage lautet „hier wurde
     ausgewichen", nicht „auf Etappe N wurde ausgewichen" — eine
     etappengenaue Zuordnung waere eine eigene Produktentscheidung.
+
+    ``thunder_unavailable`` (#3879) zaehlt als eigene Markierung und geht neben
+    einer Vertretung auf einer anderen Etappe nicht verloren (AC-7): dann kommt
+    eine Kopie mit beiden Angaben zurueck, die Segmente bleiben unveraendert.
     """
+    vertretung = ausfall = None
     for sd in segments or []:
         ts = getattr(sd, "timeseries", None)
         if ts is None:
@@ -146,13 +152,21 @@ def select_fallback_meta(segments) -> Optional["ForecastMeta"]:
         meta = getattr(ts, "meta", None)
         if meta is None:
             continue
-        if getattr(meta, "fallback_model", None) or getattr(meta, "fallback_metrics", None):
-            return meta
-    return None
+        if vertretung is None and (
+            getattr(meta, "fallback_model", None) or getattr(meta, "fallback_metrics", None)
+        ):
+            vertretung = meta
+        if ausfall is None and getattr(meta, "thunder_unavailable", False):
+            ausfall = meta
+    if vertretung is None or ausfall is None:
+        return vertretung or ausfall
+    beides = copy.copy(vertretung)
+    beides.thunder_unavailable = True
+    return beides
 
 
 def build_fallback_lines(meta: Optional["ForecastMeta"], *, lang: Lang = "de") -> list:
-    """Liefert 0, 1 oder 2 fertige Klartext-Zeilen zur Herkunfts-Vertretung.
+    """Liefert 0 bis 3 fertige Klartext-Zeilen zur Herkunfts-Vertretung.
 
     Reine Funktion, kein Rendering-Format -- die drei Renderer entscheiden
     selbst ueber Verpackung (HTML/Plain/Telegram).
@@ -168,6 +182,9 @@ def build_fallback_lines(meta: Optional["ForecastMeta"], *, lang: Lang = "de") -
        betroffen (immer ``extend``).
     2. Wetterzeile, wenn ``fallback_model`` gesetzt ist UND
        ``fallback_reason != "thunder_source_unavailable"``.
+
+    Dazu unabhaengig von jedem ``fallback_*`` die Ausfallzeile, wenn
+    ``thunder_unavailable`` gesetzt ist (#3879).
     """
     if meta is None:
         return []
@@ -201,6 +218,9 @@ def build_fallback_lines(meta: Optional["ForecastMeta"], *, lang: Lang = "de") -
             name, grob = _quelle_klartext(modell)
             klammer = " (%s)" % t("mail.fallback.groeber", lang) if grob else ""
             lines.append(t("mail.fallback.gewitter_quelle", lang, name=name) + klammer)
+
+    if getattr(meta, "thunder_unavailable", False):
+        lines.append(t("mail.fallback.gewitter_fehlt", lang))
 
     if hat_wetter:
         # R4 — Metrikliste ABZUEGLICH der Gewitter-Feldnamen: die stehen dort

@@ -27,6 +27,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import numpy as np
+import pytest
 from rasterio.io import MemoryFile
 from rasterio.transform import from_bounds
 
@@ -36,6 +37,7 @@ if str(_SRC) not in sys.path:
 
 from app.config import Location  # noqa: E402
 from providers import meteofrance as mf  # noqa: E402
+from providers.base import ThunderSourceUnavailableError  # noqa: E402
 
 _KORSIKA = Location(latitude=42.22, longitude=9.07, name="GR20 Petra Piana")
 _GITTER = (6.0, 38.0, 12.0, 46.0)
@@ -70,6 +72,10 @@ def test_ac5_hagel_abruf_teilt_sich_die_zeitgrenze_mit_der_blitzdichte(monkeypat
     `HAIL_FETCH_DEADLINE_SECONDS`-Konstante mit eigenem Default ein, bleibt
     dieses Monkeypatch wirkungslos und der Aufruf laeuft bis zur vollen
     Serverantwort (~1,0s) statt bei ~0,3s abzubrechen -- der Test wird rot.
+
+    Seit #3879 (ADR-0140) meldet der Abruf hier den Ausfall: ein Abruf hat das
+    ganze Budget verbraucht und nichts geliefert. Kaeme doch ein Wert an, bliebe
+    die Ausnahme aus und der Test waere rot.
     """
     grib = _raster(7.0)
 
@@ -93,7 +99,8 @@ def test_ac5_hagel_abruf_teilt_sich_die_zeitgrenze_mit_der_blitzdichte(monkeypat
     try:
         provider = mf.MeteoFranceDirectProvider()
         beginn = time.monotonic()
-        ergebnis = provider.fetch_hail_signals_multi([_KORSIKA])
+        with pytest.raises(ThunderSourceUnavailableError):
+            provider.fetch_hail_signals_multi([_KORSIKA])
         dauer = time.monotonic() - beginn
     finally:
         srv.shutdown()
@@ -104,12 +111,6 @@ def test_ac5_hagel_abruf_teilt_sich_die_zeitgrenze_mit_der_blitzdichte(monkeypat
         f"Zeitgrenze von {_ZEITGRENZE_S}s -- er hat die volle Antwort "
         f"({_ANTWORTZEIT_S}s) abgewartet, statt dasselbe Budget wie die "
         "Blitzdichte zu teilen"
-    )
-    werte = [v for v in (ergebnis.get(_KORSIKA.name) or {}).values() if v is not None]
-    assert not werte, (
-        "Es kamen Werte an, obwohl kein Abruf innerhalb der geteilten "
-        "Zeitgrenze fertig werden konnte -- der Test misst dann nicht, was "
-        "er soll"
     )
 
 

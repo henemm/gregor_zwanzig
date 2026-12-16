@@ -31,6 +31,7 @@ from app.models import (  # noqa: E402
 )
 from providers import openmeteo as om  # noqa: E402
 from providers import thunder_routing  # noqa: E402
+from providers.base import ThunderSourceUnavailableError  # noqa: E402
 from providers.thunder_enrichment import enrich_thunder  # noqa: E402
 from tests.tdd._dwd_eu_fixtures import (  # noqa: E402
     ABRUZZEN, FIXTURE, AlleLaeufe, dwd_eu, eu_server, hauptquelle_laeuft,
@@ -216,13 +217,17 @@ def test_ac2_als_fehlwert_markierter_bildpunkt_wird_nie_durchgereicht(monkeypatc
 
 
 # ---------------------------------------------------------------------------
-# AC-3 — fail-soft: ein Ausfall kippt die Vorhersage nie.
+# AC-3 — fail-soft: ein Ausfall kippt die Vorhersage nie. Seit #3879 (ADR-0140)
+# meldet der Anbieter einen TOTALAUSFALL als `ThunderSourceUnavailableError`; den
+# faengt der gemeinsame Anschluss. Bei Teilausfall oder gueltiger Antwort wirft er nie.
 # ---------------------------------------------------------------------------
 
 def test_ac3_dauerhafter_serverfehler_kippt_die_vorhersage_nicht(monkeypatch):
     """AC-3: Given ICON-EU antwortet auf JEDEN Abruf mit 503, When eine
     Vorhersage ueber den regulaeren Weg geholt wird, Then kommt sie vollstaendig
-    (Temperatur, Wind) und nur das Blitzpotenzial-Feld bleibt leer.
+    (Temperatur, Wind) und nur das Blitzpotenzial-Feld bleibt leer. Seit #3879
+    meldet der Anbieter selbst den Ausfall, und die Reihe traegt ihn als
+    `thunder_unavailable` (heute bliebe er stumm: "kein Gewitter").
     """
     monkeypatch.setattr(
         dwd_eu().DwdEuDirectProvider._request.retry, "wait", tenacity.wait_none()
@@ -231,6 +236,13 @@ def test_ac3_dauerhafter_serverfehler_kippt_die_vorhersage_nicht(monkeypatch):
             eu_server(monkeypatch, status_je_lauf=AlleLaeufe(503)) as srv:
         reihe = om.OpenMeteoProvider().fetch_forecast(ABRUZZEN, enrich_ensemble=False)
         assert srv.abrufe, "Der Dienst wurde nie kontaktiert — nichts geprueft"
+        start = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
+        try:
+            dwd_eu().DwdEuDirectProvider().fetch_thunder_signals_named(
+                ABRUZZEN, start, start + timedelta(hours=1))
+            gemeldet = False
+        except ThunderSourceUnavailableError:
+            gemeldet = True
 
     assert reihe.data, "Die Vorhersage ist leer — der Fehler hat sie mitgerissen"
     assert any(dp.t2m_c is not None for dp in reihe.data), (
@@ -239,6 +251,8 @@ def test_ac3_dauerhafter_serverfehler_kippt_die_vorhersage_nicht(monkeypatch):
     assert all(dp.lightning_potential_lpi_jkg is None for dp in reihe.data), (
         "Es steht ein Blitzpotenzial da, obwohl jeder Abruf 503 meldete"
     )
+    assert gemeldet, "eu_direct meldet trotz lauter 503 keinen Ausfall"
+    assert getattr(reihe.meta, "thunder_unavailable", False) is True
 
 
 def test_ac3_fehler_vor_der_abrufschleife_wirft_nicht_nach_aussen(monkeypatch):
@@ -250,7 +264,8 @@ def test_ac3_fehler_vor_der_abrufschleife_wirft_nicht_nach_aussen(monkeypatch):
     Der Nachweis geht bewusst NICHT ueber den geteilten Anreicherungsweg:
     `thunder_enrichment` faengt Ausnahmen bereits selbst ab, deshalb bliebe
     jeder Ende-zu-Ende-Test auch dann gruen, wenn die Fail-soft-Zusage DIESES
-    Moduls ("wirft NIE") ersatzlos verschwaende. Genau so waere sie bei einer
+    Moduls (ohne einen einzigen Abruf ist nichts als Ausfall belegt, #3879:
+    also kein Wurf) ersatzlos verschwaende. Genau so waere sie bei einer
     kuenftigen isolierten Nutzung (Direktaufruf, anderer Anschluss) lautlos
     weg — und ein Ausfall der Gewitterquelle risse dort die Grundvorhersage
     mit.

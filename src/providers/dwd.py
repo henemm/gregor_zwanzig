@@ -642,7 +642,7 @@ class DwdDirectProvider:
             gecacht = _RASTER_CACHE.find(url, lat, lon)
             if gecacht is not None:
                 _thunder_zaehle(zustand, "cache_treffer")
-                zustand["bestaetigt"] = True
+                zustand["bestaetigt"] = zustand["geliefert"] = True
                 return gecacht.value_at(lat, lon, param)
             try:
                 fenster = self._thunder_lade(url, lauf, lat, lon, deadline_at, zustand)
@@ -674,7 +674,10 @@ class DwdDirectProvider:
                 return None
             zustand["bestaetigt"] = True
             if fenster is None:
-                return None  # Parsing-Fehler: nicht cachen
+                # Parsing-Fehler: nicht cachen, und nichts geliefert (#3879)
+                _thunder_zaehle(zustand, "fehlgeschlagen")
+                return None
+            zustand["geliefert"] = True
             return fenster.value_at(lat, lon, param)
 
     def _thunder_lade(
@@ -709,7 +712,9 @@ class DwdDirectProvider:
         """#1457 S2b: Blitzpotenzial und Hagel je Stunden-Offset, getrennt
         unter ihrem eigenen Signalnamen. Best effort, fail-soft — wirft NIE
         (Spec AC-3): ein Ausfall der Gewitterquelle darf die Grundvorhersage
-        nicht kippen.
+        nicht kippen. Einzige Ausnahme: `ThunderSourceUnavailableError`, wenn
+        mindestens ein Abruf endgueltig scheiterte und keiner etwas lieferte
+        (#3879, ADR-0140); die faengt der gemeinsame Anschluss.
 
         Returns:
             `{Signalname: {Stunden-Offset ab `start`: Wert oder None}}`. Ohne
@@ -730,6 +735,7 @@ class DwdDirectProvider:
         # UnboundLocalError den "wirft NIE"-Vertrag dieser Methode brechen.
         zustand: Dict[str, object] = {
             "index": 0, "bestaetigt": False, "lauf_da": False, "versucht": 0, "fehlgeschlagen": 0,
+            "geliefert": False,  # #3879: lesbares Fenster oder Cache-Treffer
             "lock": threading.Lock(),  # #2554: schuetzt die Zaehler
             "downloads": 0, "cache_treffer": 0,  # #2439: Journalzeile je Fenster
         }
@@ -846,8 +852,6 @@ class DwdDirectProvider:
             OUTCOME_FALLBACK if abgebrochen else OUTCOME_OK,
             "icon_d2_budget_erschoepft" if abgebrochen else None,
         )
-        versucht = int(zustand["versucht"])
-        fehlgeschlagen = int(zustand["fehlgeschlagen"])
         # #2439 (AC-2): Abschlusszeile je Fenster, auch beim Totalausfall.
         _bilanz.letzte = (
             int(zustand["downloads"]), int(zustand["cache_treffer"]),
@@ -857,8 +861,10 @@ class DwdDirectProvider:
             "dwd_fenster fenster_s=%.2f downloads=%d cache_treffer=%d",
             time.monotonic() - t_fenster, _bilanz.letzte[0], _bilanz.letzte[1],
         )
-        if versucht > 0 and fehlgeschlagen == versucht:
-            raise ThunderSourceUnavailableError(self.name, versucht)
+        # #3879 (ADR-0140): der Rueckfall auf einen aelteren Lauf zaehlt nicht als
+        # Fehlschlag -- ein Fenster am Horizont waere sonst faelschlich ein Ausfall.
+        if int(zustand["fehlgeschlagen"]) > 0 and not zustand["geliefert"]:
+            raise ThunderSourceUnavailableError(self.name, int(zustand["versucht"]))
         return ergebnis
 
     def _prewarm_one(self, location: "Location", fenster: tuple, frist: float) -> bool:

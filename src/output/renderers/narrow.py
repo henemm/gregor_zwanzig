@@ -1535,7 +1535,7 @@ def _datenhinweise(fusszeile: list[str], segments: list[SegmentWeatherData],
     quellen (#1492, Auswahl geteilt mit der Mail), Vortag (#752), Kappungs-
     hinweis (#1741) und Quellen der amtlichen Warnung; leer -> ""."""
     zeilen = list(fusszeile)
-    zeilen += build_fallback_lines(select_fallback_meta(segments))
+    zeilen += build_fallback_lines(select_fallback_meta(segments), lang=lang)
     vortag = _tg_vortag_line(day_comparison, report_type, lang=lang)
     notice = telegram_metric_notice(demoted_count, context="route", lang=lang)
     zeilen += [z for z in (vortag, notice) if z]
