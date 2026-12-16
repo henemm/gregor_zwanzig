@@ -41,7 +41,6 @@ import threading
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
 
 import pytest
 
@@ -52,15 +51,17 @@ from app.models import ThunderLevel  # noqa: E402
 from providers import dwd  # noqa: E402
 from providers import meteofrance as mf  # noqa: E402
 from providers import openmeteo as om  # noqa: E402
+from _dwd_neue_ablage import ablage_server, alte_aufzeichnung, altes_gitter  # noqa: E402
 
 _FIXTURE_GRIB = (
     Path(__file__).resolve().parents[1] / "fixtures" / "meteofrance"
     / "arome_korsika_litota3_20260802.grib2"
 )
 
-_FIXTURE_DIR_DWD = Path(__file__).resolve().parents[1] / "fixtures" / "dwd"
-_FIXTURE_LPI = _FIXTURE_DIR_DWD / "icon_d2_alpen_lpi_2026080315_024.grib2.bz2"
-_FIXTURE_GRAU = _FIXTURE_DIR_DWD / "icon_d2_alpen_grau_gsp_2026080315_024.grib2.bz2"
+_DWD_AUFZEICHNUNGEN = {
+    "lpi": "icon_d2_alpen_lpi_2026080315_024.grib2.bz2",
+    "grau_gsp": "icon_d2_alpen_grau_gsp_2026080315_024.grib2.bz2",
+}
 
 _KORSIKA = Location(latitude=42.22, longitude=9.07, name="GR20 Petra Piana")
 
@@ -210,39 +211,17 @@ def test_ac9_identisches_ergebnis_ueber_zwei_unabhaengige_aufrufe(
 @pytest.fixture
 def dwd_icon_d2_laeuft(monkeypatch):
     """Lokaler Server unter `providers.dwd.BASE_URL`, liefert die ECHTE
-    ICON-D2-Aufzeichnung fuer `lpi` bzw. `grau_gsp` aus -- unabhaengig vom
+    ICON-D2-Aufzeichnung fuer `lpi` bzw. `grau_gsp` (im Rahmen der neuen Ablage,
+    #3878) aus -- unabhaengig vom
     angefragten Lauf/Zeitschritt (derselbe Wert an jeder Stunde reicht fuer
     den Wirkungsnachweis; die Feinheiten von Lauf-Rueckfall/Kumulation
     deckt bereits `test_dwd_thunder_signal_fetch.py` ab)."""
-    lpi_bytes = _FIXTURE_LPI.read_bytes()
-    grau_bytes = _FIXTURE_GRAU.read_bytes()
+    def daten(abruf):
+        name = _DWD_AUFZEICHNUNGEN.get(abruf.param)
+        return alte_aufzeichnung(name) if name else None
 
-    class _Handler(BaseHTTPRequestHandler):
-        def do_GET(self):  # noqa: N802
-            path = urlparse(self.path).path
-            if "/lpi/" in path:
-                body = lpi_bytes
-            elif "/grau_gsp/" in path:
-                body = grau_bytes
-            else:
-                self.send_response(404)
-                self.end_headers()
-                return
-            self.send_response(200)
-            self.send_header("Content-Type", "application/octet-stream")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-
-        def log_message(self, *args):
-            pass
-
-    srv = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
-    host, port = srv.server_address
-    monkeypatch.setattr(dwd, "BASE_URL", f"http://{host}:{port}/", raising=True)
-    yield srv
-    srv.shutdown()
+    with ablage_server(monkeypatch, dwd, daten=daten, gitter=altes_gitter("d2")) as srv:
+        yield srv
 
 
 def test_ac4_dwd_blitzpotenzial_hebt_die_stufe_ueber_den_produktionspfad(
