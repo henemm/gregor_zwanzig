@@ -210,6 +210,19 @@ def test_ac2_zweiter_ort_fragt_waehrend_der_pause_nicht_an(dienst, schnell):
 
 
 @pytest.mark.timeout(30)
+def test_ac2_pause_liefert_leere_werte_statt_einer_ausnahme(dienst, schnell):
+    """Direkt am Abruf, weil `_enrich_snow` jede Ausnahme verschluckt und ein
+    werfender Pausenpfad dort nicht auffiele."""
+    dienst.verhalten = 503
+    _hole(_ORT_A)
+    vorher = dienst.schnee_anfragen
+    assert vorher >= 1, "Der erste Abruf muss den Dienst erreicht haben"
+
+    assert GeoSphereProvider().fetch_snowgrid_zusatz(*_ORT_B) == (None, None)
+    assert dienst.schnee_anfragen == vorher, "Dienst wurde trotz Pause angefragt"
+
+
+@pytest.mark.timeout(30)
 def test_ac3_nach_ablauf_der_pause_kommt_die_schneehoehe_zurueck(dienst, schnell, monkeypatch):
     monkeypatch.setattr(geo, "SNOWGRID_PAUSE_SECONDS", 1.0, raising=False)
     dienst.verhalten = 503

@@ -542,7 +542,7 @@ class OpenMeteoProvider:
         try:
             from providers.geosphere import GeoSphereProvider
 
-            sd, swe = GeoSphereProvider().fetch_snowgrid(lat, lon)
+            sd, swe = GeoSphereProvider().fetch_snowgrid_zusatz(lat, lon)
             if sd is not None or swe is not None:
                 filled = _stamp_snow(timeseries, sd, swe)
                 if filled:
