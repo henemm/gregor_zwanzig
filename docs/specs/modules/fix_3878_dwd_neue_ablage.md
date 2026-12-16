@@ -3,7 +3,7 @@ entity_id: fix_3878_dwd_neue_ablage
 type: bugfix
 created: 2026-12-16
 updated: 2026-12-16
-status: approved
+status: implemented
 workflow: dwd-neue-ablage-3878
 supersedes: []
 version: "1.0"
