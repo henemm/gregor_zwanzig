@@ -1,0 +1,59 @@
+{
+  "verified_commit": "3a5eaa6b174d71356d7bb1705fbe535bd6f247f9",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Staging 3a5eaa6b1, echter Versand an Wegwerf-Nutzer, Kilimandscharo 5895 m bei -9 bis -3 Grad: Trip-Mail zeigt je Stunde Schnee (EN Snow), der Satz oben nennt 'leichter Schneefall 10:00-16:00' (EN 'light snow'). Vor der Aenderung auf Staging gemessen: Regen.",
+      "workflow": "niederschlagsart-temperatur-3877"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Orte zwischen -2 und 5 Grad (Cotopaxi, Mount Kenya) behalten in Orte-Telegram EN die Angabe der Quelle (Rain). Die genauen Grenzwerte -2,0/-2,1/4,9/5,0 sind nur durch Kern-Tests belegt.",
+      "workflow": "niederschlagsart-temperatur-3877"
+    },
+    {
+      "ac": "AC-8",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Frostorte, Validatoren Exit 0: Trip- und Orte-Mail DE und EN, Trip-Telegram Niederschlagsart Schnee/Snow DE und EN, Trip-SMS und Premium-SMS PT:S DE und EN, Orte-Telegram, Orte-SMS, Orte-Premium-SMS EN auf 3a5eaa6b1; Orte-Kurzkanaele DE auf dem Vorstand 1974b6da8 (Renderer dort unveraendert). Kompakte Trip-Mail nennt keine Art. Waermeort nur durch Kern-Tests belegt.",
+      "workflow": "niederschlagsart-temperatur-3877"
+    },
+    {
+      "ac": "AC-9",
+      "status": "PASS",
+      "url": "/api/_internal/mcp/wetter",
+      "evidence": "MCP-Wetterausgabe fuer 8 Frostorte: 174 Stunden unter -2 Grad, 0 mit Regen-Code (vorher 64 von 172). Vergleichs-API nur durch Kern-Tests belegt.",
+      "workflow": "niederschlagsart-temperatur-3877"
+    },
+    {
+      "ac": "AC-2, AC-4 bis AC-7, AC-10",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Nicht auf Staging herstellbar bzw. nicht angetroffen; belegt durch Kern-Tests in tests/tdd/test_fix_3877_niederschlagsart_temperatur.py (lokaler Volllauf 31121 bestanden, CI gruen) und Mutations-Gegenprobe.",
+      "workflow": "niederschlagsart-temperatur-3877"
+    }
+  ],
+  "verified_at": "2026-12-16T18:23:54.489070+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Frostorte zeigen in allen vier Kanaelen Schnee statt Regen, auch im Satz oben in der Trip-Mail; Waerme- und Grenzfaelle nur per Kern-Test belegt",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "niederschlagsart-temperatur-3877": {
+      "verdict": "VERIFIED: Frostorte zeigen in allen vier Kanaelen Schnee statt Regen, auch im Satz oben in der Trip-Mail; Waerme- und Grenzfaelle nur per Kern-Test belegt",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-16T18:23:54.489070+00:00"
+    }
+  }
+}
