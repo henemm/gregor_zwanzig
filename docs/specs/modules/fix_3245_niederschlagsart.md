@@ -7,6 +7,7 @@ status: draft
 version: "1.0"
 workflow: fix-3245-niederschlagsart
 tags: [openmeteo, precip_type, kanal-paritaet]
+superseded_by: [fix_3877_niederschlagsart_temperatur (AC-3 für Frost)]
 ---
 
 # Niederschlagsart aus dem Wettercode der Vorhersage ableiten (#3245)
@@ -115,6 +116,7 @@ Kern-Schicht, deterministisch, lokaler HTTP-Server liefert eine OpenMeteo-förmi
 
 - **AC-3:** Given eine Gewitterstunde mit Niederschlag (Code 95, 96 oder 99) / When das Briefing erstellt wird / Then wird als Art Regen angezeigt.
   - Test: Antwort mit Code 95/96/99 und Menge > 0 ergibt RAIN.
+  - Hinweis (2026-12-15): für Frost (unter -2,0 °C) durch #3877 / ADR-0139 abgelöst; dort ist die Art Schnee, Code und Gewittersymbol bleiben (`fix_3877_niederschlagsart_temperatur.md`, AC-5).
 
 - **AC-4:** Given für eine Stunde liefert die Quelle keinen Wettercode / When das Briefing erstellt wird / Then bleibt die Niederschlagsart leer, ohne Fehler.
   - Test: Antwort ohne `weather_code`-Wert für die Stunde ergibt None und keinen Abbruch.
