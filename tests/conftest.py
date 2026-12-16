@@ -165,6 +165,20 @@ def _dwd_raster_cache_leeren():
 
 
 @pytest.fixture(autouse=True)
+def _snowgrid_pause_zuruecksetzen():
+    """#3874: die Pause nach einem Ausfall des Schneedienstes ist prozessweit;
+    ohne Reset überspränge ein Test die Abrufe des nächsten. Nur wenn das Modul
+    ohnehin schon geladen ist."""
+    def _zuruecksetzen():
+        reset = getattr(sys.modules.get("providers.geosphere"), "reset_snowgrid_pause", None)
+        if reset is not None:
+            reset()
+    _zuruecksetzen()
+    yield
+    _zuruecksetzen()
+
+
+@pytest.fixture(autouse=True)
 def _telegram_herkunftsbeleg_leeren():
     """#1412 S4a: der Herkunftsbeleg ``_current_inbound_sender`` (Absender des
     laufenden Webhook-Updates) ist eine ContextVar im Haupt-Thread -- ein Test,
