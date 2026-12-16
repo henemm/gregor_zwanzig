@@ -3,7 +3,7 @@ entity_id: fix_3878_dwd_neue_ablage
 type: bugfix
 created: 2026-12-16
 updated: 2026-12-16
-status: draft
+status: approved
 workflow: dwd-neue-ablage-3878
 supersedes: []
 version: "1.0"
@@ -14,7 +14,7 @@ tags: [dwd, icon-d2, icon-eu, thunder, bugfix]
 
 ## Approval
 
-- [ ] Approved
+- [x] Approved (Auto-Freigabe, Briefing-Ampel grün, 2026-12-16)
 
 ## Purpose
 
@@ -111,7 +111,7 @@ Messwerte und verworfene Alternativen: `docs/context/dwd-neue-ablage-3878.md`.
 - **AC-10:** Given der echte DWD-Dienst / When die Temperatur in 2 m Höhe für denselben Zeitpunkt an Orten in Deutschland und den Alpen (Berlin, Brocken, Zugspitze; ICON-D2) sowie auf Korsika (Calvi, Ajaccio; ICON-EU) über den neuen Leseweg gelesen wird / Then weicht sie an jedem dieser fünf Orte höchstens 3 °C vom Wert desselben Modells bei Open-Meteo ab, und jede der 9 bzw. 4 Gewittergrößen ist beim Dienst abrufbar und lesbar.
   - Test: Live, getrennt von den Kern-Tests; T_2M von ICON-EU wird nur für diesen Vergleich über den gemeinsamen Gitter-Baustein gelesen (`eu_direct` liefert sie nicht aus). Referenz je Modell: `icon_d2` bzw. `icon_eu`, gleicher Gültigkeitszeitpunkt.
 
-- **AC-11:** Given die Auslieferung auf Staging und Prod / When ein Bericht echt zugestellt wird und danach ein Lauf im Prod-Log betrachtet wird / Then enthält der Gewitterdaten-Abruf keinen 404 und das Prod-Log für einen Lauf keine 404 auf Modelldaten von `opendata.dwd.de`.
+- **AC-11 (nachgelagert):** Given die Auslieferung auf Staging und Prod / When ein Bericht echt zugestellt wird und danach ein Lauf im Prod-Log betrachtet wird / Then enthält der Gewitterdaten-Abruf keinen 404 und das Prod-Log für einen Lauf keine 404 auf Modelldaten von `opendata.dwd.de`.
   - Test: Staging-Bericht über Stalwart-Testpostfach mit Gewitterdaten; Log-Auswertung Prod (404 eines noch unveröffentlichten Laufs mit erfolgreichem Rückfall ausgenommen).
 
 ## Definition of Done

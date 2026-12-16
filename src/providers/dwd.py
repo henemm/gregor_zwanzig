@@ -3,18 +3,15 @@ DWD ICON-D2 Direct Provider (#1144, Slice 3/4 von Epic #1127).
 
 Echter `de_direct`-Provider für den Cross-Provider-Fallback (#1141): ruft die
 öffentliche ICON-D2-Open-Data-API (`opendata.dwd.de`, 2,2-km-Gitter,
-Deutschland) direkt ab und liest die entpackten GRIB2-Antworten mit dem
-bereits im Projekt vorhandenen `rasterio`/GDAL-GRIB-Treiber (keine neue
-Dependency, #1143).
+Deutschland) direkt ab. Adresse, Lesen und Gitter: `dwd_icon_gitter.py` (#3878).
 
 SPEC: docs/specs/modules/provider_dwd.md v1.0
-Vorlage: src/providers/meteofrance.py (Retry-Muster, Vektor->Speed-Formel,
-GRIB2-Pixel-Lookup).
+Vorlage: src/providers/meteofrance.py (Retry-Muster, Vektor->Speed-Formel).
 
 ICON-D2-Open-Data-Eigenheiten (empirisch verifiziert 2026-07-23):
 - Anders als bei AROME-WCS (#1143) gibt es KEINEN serverseitigen Punkt-Query
   — pro Parameter/Zeitschritt wird eine eigene, volle Rasterdatei
-  (`.grib2.bz2`) geladen, 1 GET-Request je Datei. Bounded: 24h-Horizont
+  (`.grib2`) geladen, 1 GET-Request je Datei. Bounded: 24h-Horizont
   (PO-Entscheidung 2026-07-23), 4 Parameter x 24 Zeitschritte = ~96 Calls
   pro Fetch — ausschließlich im Total-Ausfall-Fallback-Pfad.
 - `t_2m`-Rohwert ist bereits °C, KEINE Kelvin-Umrechnung (GDAL-Tag
@@ -30,7 +27,6 @@ ICON-D2-Open-Data-Eigenheiten (empirisch verifiziert 2026-07-23):
 """
 from __future__ import annotations
 
-import bz2
 import logging
 import math
 import threading
@@ -41,13 +37,11 @@ from concurrent.futures import ThreadPoolExecutor, wait
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
 
 import httpx
 import numpy as np
-from rasterio.io import MemoryFile
-from rasterio.transform import rowcol
-from rasterio.windows import Window
 from tenacity import (
     before_sleep_log,
     retry,
@@ -58,6 +52,7 @@ from tenacity import (
 
 from app.models import ForecastDataPoint, ForecastMeta, NormalizedTimeseries, Provider
 from utils.timezone import to_utc
+from providers import dwd_icon_gitter as gitterweg
 from providers.base import ProviderRequestError, ThunderSourceUnavailableError
 from providers.enrichment_health import (
     OUTCOME_FALLBACK,
@@ -76,7 +71,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger("dwd")
 
-BASE_URL = "https://opendata.dwd.de/weather/nwp/icon-d2/grib/"
+BASE_URL = "https://opendata.dwd.de/weather/nwp/v1/m/icon-d2/p/"
 # #2439: Produktionswert, festgehalten fuer die Test-Naht des Vorwaermens
 # (Kernsuite mit Fixture-Verzeichnis und unveraendertem BASE_URL: kein Netz).
 PRODUKTIV_BASE_URL = BASE_URL
@@ -99,9 +94,7 @@ FORECAST_HOURS: List[int] = list(range(1, 25))
 PARAMS = ("t_2m", "u_10m", "v_10m", "tot_prec")
 
 # --- Gewittersignale (#1457 S2b) ------------------------------------------
-# Abrufnamen beim echten Dienst verifiziert (2026-08-03): unter
-# `.../icon-d2/grib/<HH>/` existieren die Ordner `lpi` und `grau_gsp`, das
-# Dateinamensmuster ist identisch zu den vier Basis-Parametern oben. Sie
+# Abrufnamen beim echten Dienst verifiziert (neue Ablage: 2026-12-16). Sie
 # stehen bewusst als KONSTANTE hier, damit der Live-Test (Spec AC-6) sie von
 # hier liest, statt sie zu wiederholen — genau diese Naht fehlte bei S2a
 # (`LITOTA3` existierte beim Dienst nicht, jeder Abruf lief lautlos in 404).
@@ -124,10 +117,9 @@ THUNDER_PARAMS = (
 # Momentanwert und bleibt unveraendert.
 THUNDER_CUMULATIVE_PARAMS = ("grau_gsp",)
 
-# Fuellwert ausserhalb des Modellgebiets, gemessen (rasterio `dataset.nodata`)
+# Fuellwert der Randzellen (16.968 von 542.040), gemessen (`dataset.nodata`)
 # — 9999.0, NICHT -999.0 (der `echotop`-Analogieschluss traegt hier nicht).
-# Das ausgelieferte `regular-lat-lon`-Rechteck ist rund 17 % groesser als das
-# Modellgebiet; ohne diese Abbildung stuende 9999 als Blitzpotenzial in der
+# Ohne diese Abbildung stuende 9999 als Blitzpotenzial in der
 # Vorhersage — eine erfundene Extremlage (Spec AC-2).
 THUNDER_FILL_VALUE = 9999.0
 
@@ -237,58 +229,33 @@ def _thunder_offsets(base: datetime, end: Optional[datetime]) -> List[int]:
 
 
 def _build_url(run: datetime, offset: int, param: str) -> str:
-    """URL-Template (SPEC): <BASE_URL><HH>/<param>/icon-d2_germany_regular-
-    lat-lon_single-level_<YYYYMMDDHH>_<TTT>_2d_<param>.grib2.bz2"""
-    hh = f"{run.hour:02d}"
-    run_str = run.strftime("%Y%m%d%H")
-    ttt = f"{offset:03d}"
-    return (
-        f"{BASE_URL}{hh}/{param}/icon-d2_germany_regular-lat-lon_"
-        f"single-level_{run_str}_{ttt}_2d_{param}.grib2.bz2"
-    )
+    return gitterweg.baue_url(BASE_URL, run, offset, param)
 
 
+MAX_ZELLABSTAND_KM = 3.0  # Ort -> Zellmitte; im Gebiet gemessen hoechstens 1,7 (#3878)
 CIN_ML_LOWER_SENTINEL = -999.9
 
+
 def _read_point_value(
-    compressed: bytes, lat: float, lon: float, param: Optional[str] = None,
+    roh: bytes, lat: float, lon: float, param: Optional[str],
+    gitter_laden: gitterweg.GitterLaden,
 ) -> Optional[float]:
-    """Entpackt eine `.grib2.bz2`-Antwort und liest den Pixelwert von Band 1
-    an (lat, lon) — Muster meteofrance._read_point_value, ergänzt um den
-    `bz2.decompress`-Schritt (ICON-D2 liefert komprimiert, AROME-WCS nicht).
-
-    #1354: Der Fuellwert ausserhalb des Modellgebiets wird hier ZENTRAL zu
-    `None` — sonst stuende er als echter Messwert in der Vorhersage. Quelle
-    der Wahrheit ist `dataset.nodata`; ist es nicht gesetzt, traegt der
-    bekannte Sentinel. Vergleich `>=`: echte Messwerte erreichen diese
-    Groessenordnung nie.
-
-    #1531 Spec Implementation Details Punkt 3: `cin_ml` traegt einen ZWEITEN
-    Fehlwert-Marker nach UNTEN (-999,9, gemessen bei 46 % der Gitterpunkte).
-    Die Pruefung ist JE PARAMETER gefuehrt, nicht global -- ein anderer
-    Parameter mit einem echten Wert um -999,9 waere sonst faelschlich
-    verworfen (Analogieschluss-Warnung dwd_eu.py)."""
-    try:
-        raw = bz2.decompress(compressed)
-        with MemoryFile(raw) as memfile, memfile.open() as dataset:
-            row, col = dataset.index(lon, lat)
-            row = min(max(row, 0), dataset.height - 1)
-            col = min(max(col, 0), dataset.width - 1)
-            wert = float(dataset.read(1)[row, col])
-            return _filtere_fuellwert(wert, _sentinel_of(dataset), param)
-    except Exception:
-        logger.warning("GRIB2-Parsing fehlgeschlagen", exc_info=True)
-        return None
+    """Wert der naechsten Zelle, ueber denselben Leseweg wie der Punkt-Fenster-Cache."""
+    fenster = _decode_window(roh, lat, lon, gitter_laden)
+    return None if fenster is None else fenster.value_at(lat, lon, param)
 
 
-def _sentinel_of(dataset) -> float:
-    """Fuellwert-Grenze: `dataset.nodata`, sonst der bekannte Sentinel (#1354)."""
-    return float(dataset.nodata) if dataset.nodata is not None else THUNDER_FILL_VALUE
+def _sentinel_of(datei: gitterweg.Datei) -> float:
+    """Fuellwert-Grenze: Markierung der Datei, sonst der bekannte Sentinel (#1354)."""
+    return float(datei.fehlwert) if datei.fehlwert is not None else THUNDER_FILL_VALUE
 
 
 def _filtere_fuellwert(wert: float, sentinel: float, param: Optional[str]) -> Optional[float]:
     """Gemeinsame Fuellwert-Regeln fuer Direkt- und Fenster-Lesen (#1354, #1531):
-    ein Fuellwert wird ZENTRAL zu `None`, nie als Messwert durchgereicht."""
+    ein Fuellwert wird ZENTRAL zu `None`, nie als Messwert durchgereicht.
+    Vergleich `>=`: echte Messwerte erreichen diese Groessenordnung nie.
+    `cin_ml` traegt einen ZWEITEN Marker nach UNTEN (-999,9), geprueft JE PARAMETER:
+    ein echter Wert um -999,9 einer anderen Groesse wuerde sonst verworfen."""
     if wert >= sentinel:
         return None
     if param == "cin_ml" and wert <= CIN_ML_LOWER_SENTINEL:
@@ -298,31 +265,28 @@ def _filtere_fuellwert(wert: float, sentinel: float, param: Optional[str]) -> Op
 
 # --- Punkt-Fenster-Cache (#2465) ---------------------------------------------
 # Jede ICON-D2-Rasterdatei deckt das GANZE Modellgebiet ab; die Segmente eines
-# Trips unterscheiden sich nur im Pixel. Ohne Cache lud und entpackte jedes
+# Trips unterscheiden sich nur in der Zelle. Ohne Cache lud und entpackte jedes
 # Segment dieselben ~217 Dateien erneut (gemessen 2026-09-30: 1302 GETs / 866 MB
 # je Trip-Lauf bei 217 eindeutigen URLs) — der Alarmlauf riss sein 90-s-Budget
 # und pruefte stundenlang nur 2 von 4 Trips.
 #
-# Gecacht wird NICHT die Datei (komprimiert bis 665 kB, entpackt 7 MB: 217 Stueck
-# waeren 144 MB bzw. 1,6 GB), sondern je URL nur ein kleiner Pixel-Ausschnitt
-# um den angefragten Punkt (41x41 Pixel float64 = 13,4 kB, gemessen; Obergrenze
-# 512 URLs x 8 Ausschnitte = ca. 55 MB). Die URL haengt NICHT vom Standort ab
-# (Lauf/Parameter/Zeitschritt), 512 reichen also fuer ~2 Modelllaeufe; die
+# Gecacht wird NICHT die Datei (entpackt 4 MB), sondern je URL nur die Zellen um den
+# Punkt (D2: ~1300, 10 kB). Die URL haengt NICHT vom Standort ab (Lauf/Groesse/Zeit); die
 # Ausschnitte je URL fangen raeumlich getrennte Trips ab (ein Ausschnitt deckt
 # ~0,8 Grad, ~90 km). Bei mehr als 8 weit entfernten Gruppen je URL arbeitet der
 # Cache gegen die LRU (zyklischer Zugriff) — dann laeuft es wie vor dem Fix.
 # float64 bleibt bewusst: nur so sind
 # die Werte bit-identisch zum Direktlesen. Das spart Download UND
-# Entpacken (gemessen ~59 ms je Datei). Alle Segmente eines Trips liegen im
+# Entpacken (~20 ms je Datei). Alle Segmente eines Trips liegen im
 # selben Gebiet und bedienen sich aus demselben Ausschnitt; ein weit entfernter
-# Punkt legt einen zweiten Ausschnitt an. Werte sind bit-identisch zum
-# Direktlesen (`_read_point_value`) — dieselben Pixel, dieselben Fuellwert-Regeln.
+# Punkt legt einen zweiten Ausschnitt an.
 #
 # Nur ERFOLGE werden gecacht (Fehlschlaege/404 nie: ein noch nicht veroeffent-
 # lichter Lauf kann spaeter erscheinen). Die URL kodiert Lauf, Parameter und
 # Zeitschritt; eine veroeffentlichte Datei aendert sich nicht -> kein TTL noetig,
 # alte Laeufe altern ueber die LRU-Begrenzung aus.
-_RASTER_WINDOW_HALF = 20
+_FENSTER_HALB_GRAD = 0.41  # +/-0,4 Grad, Rand trotz float32 eingeschlossen
+_MAX_ZELLENLISTEN = 256    # gemerkte Fenster-Zellnummern (LRU)
 # #2439: 512 -> 2048 URLs (ein Trip braucht ~415 Dateien; parallele Alarm- und
 # Ortsvergleichslaeufe duerften den Vorwaerm-Bestand sonst mitten im Lauf
 # verdraengen). Ein Ausschnitt je URL ~13,5 kB: 2048 URLs ~ 28 MB. Damit auch
@@ -335,31 +299,25 @@ _RASTER_CACHE_MAX_WINDOWS_TOTAL = 2800
 
 @dataclass(frozen=True, eq=False)
 class _RasterWindow:
-    """Pixel-Ausschnitt einer Rasterdatei samt Georeferenz. `eq=False`: Identitaet
+    """Werte der Zellen `zellen` (aufsteigend) einer Datei. `eq=False`: Identitaet
     statt Feldvergleich — ein `==` ueber die numpy-Arrays wirft bei unter-
     schiedlichen Formen einen ValueError."""
 
     array: "np.ndarray"
-    row0: int
-    col0: int
-    transform: object
-    height: int
-    width: int
+    zellen: "np.ndarray"
+    gitter: gitterweg.Gitter
     sentinel: float
+    ort: Optional[Tuple[float, float]]  # nur ausserhalb des Gebiets: merkt dessen None
 
-    def _cell(self, lat: float, lon: float) -> Optional[Tuple[int, int]]:
-        """Index im Ausschnitt oder None, wenn der Punkt ausserhalb liegt.
-        Gleiche Zuordnung und Randklemmung wie `_read_point_value`."""
-        row, col = rowcol(self.transform, lon, lat)
-        row = min(max(int(row), 0), self.height - 1)
-        col = min(max(int(col), 0), self.width - 1)
-        i, j = row - self.row0, col - self.col0
-        if 0 <= i < self.array.shape[0] and 0 <= j < self.array.shape[1]:
-            return i, j
-        return None
+    def _cell(self, lat: float, lon: float) -> Optional[int]:
+        zelle = gitterweg.naechste_zelle(self.gitter, lat, lon, MAX_ZELLABSTAND_KM)
+        if zelle is None:
+            return None
+        i = int(np.searchsorted(self.zellen, zelle))
+        return i if i < len(self.zellen) and self.zellen[i] == zelle else None
 
     def contains(self, lat: float, lon: float) -> bool:
-        return self._cell(lat, lon) is not None
+        return self.ort == (lat, lon) or self._cell(lat, lon) is not None
 
     def value_at(self, lat: float, lon: float, param: Optional[str]) -> Optional[float]:
         cell = self._cell(lat, lon)
@@ -368,36 +326,39 @@ class _RasterWindow:
         return _filtere_fuellwert(float(self.array[cell]), self.sentinel, param)
 
 
+_ZELLENLISTEN_SPERRE = threading.Lock()
+_KEINE_ZELLEN = np.empty(0, dtype="int32")
+
+
+@lru_cache(maxsize=_MAX_ZELLENLISTEN)
+def _zellen_um(gitter: gitterweg.Gitter, zelle: int) -> "np.ndarray":
+    """Zellnummern im Fenster um `zelle`, fuer alle Dateien dasselbe Objekt: daran
+    erkennt `_PointWindowCache.put` Duplikate. Nur unter `_ZELLENLISTEN_SPERRE`."""
+    dlat = np.abs(gitter.lat - gitter.lat[zelle])
+    dlon = np.abs((gitter.lon - gitter.lon[zelle] + 180.0) % 360.0 - 180.0)
+    return np.flatnonzero(np.maximum(dlat, dlon) <= _FENSTER_HALB_GRAD).astype("int32")
+
+
 def _decode_window(
-    compressed: bytes, lat: float, lon: float,
+    roh: bytes, lat: float, lon: float, gitter_laden: gitterweg.GitterLaden,
 ) -> Optional[_RasterWindow]:
-    """Entpackt die Datei EINMAL und behaelt nur den Ausschnitt um (lat, lon).
-    Parsing-Fehler -> None (nicht cachebar), wie `_read_point_value`."""
+    """Liest die Datei EINMAL und behaelt nur den Ausschnitt um (lat, lon).
+    Parsing-Fehler -> None (nicht cachebar); `KoordinatenFehler` geht durch."""
     try:
-        raw = bz2.decompress(compressed)
-        with MemoryFile(raw) as memfile, memfile.open() as dataset:
-            row, col = dataset.index(lon, lat)
-            row = min(max(row, 0), dataset.height - 1)
-            col = min(max(col, 0), dataset.width - 1)
-            row0 = max(row - _RASTER_WINDOW_HALF, 0)
-            col0 = max(col - _RASTER_WINDOW_HALF, 0)
-            row1 = min(row + _RASTER_WINDOW_HALF + 1, dataset.height)
-            col1 = min(col + _RASTER_WINDOW_HALF + 1, dataset.width)
-            array = dataset.read(
-                1, window=Window(col0, row0, col1 - col0, row1 - row0)
-            )
-            return _RasterWindow(
-                array=array, row0=row0, col0=col0, transform=dataset.transform,
-                height=dataset.height, width=dataset.width,
-                sentinel=_sentinel_of(dataset),
-            )
+        datei = gitterweg.lies_datei(roh)
     except Exception:
         logger.warning("GRIB2-Parsing fehlgeschlagen", exc_info=True)
         return None
+    gitter = gitter_laden(datei.kennung, len(datei.werte))
+    zelle = gitterweg.naechste_zelle(gitter, lat, lon, MAX_ZELLABSTAND_KM)
+    ort = (lat, lon) if zelle is None else None
+    with _ZELLENLISTEN_SPERRE:
+        zellen = _KEINE_ZELLEN if zelle is None else _zellen_um(gitter, zelle)
+    return _RasterWindow(datei.werte[zellen], zellen, gitter, _sentinel_of(datei), ort)
 
 
 class _PointWindowCache:
-    """Prozessweiter, begrenzter LRU-Cache: URL -> Pixel-Ausschnitte (#2465).
+    """Prozessweiter, begrenzter LRU-Cache: URL -> Ausschnitte (#2465).
     Thread-sicher (Briefing- und Alarm-Lauf teilen sich den Prozess)."""
 
     def __init__(
@@ -432,7 +393,7 @@ class _PointWindowCache:
             # Zwei Laeufe, die gleichzeitig danebengreifen (Briefing + Alarm um
             # :00), legen sonst denselben Ausschnitt doppelt ab und verbrauchen
             # zwei der wenigen Plaetze je URL.
-            if any(w.row0 == window.row0 and w.col0 == window.col0 for w in liste):
+            if any(w.zellen is window.zellen and w.ort == window.ort for w in liste):
                 self._data.move_to_end(url)
                 return
             liste.append(window)
@@ -642,6 +603,7 @@ class DwdDirectProvider:
         Modul-Docstring). `deadline_at` begrenzt das Gesamt-Zeitbudget des
         uebergeordneten `fetch_forecast`-Aufrufs (Muster meteofrance.py)."""
         values: Dict[int, Optional[float]] = {}
+        gitter_laden = gitterweg.gitter_lader(BASE_URL, run, self._request, deadline_at)
         for offset in FORECAST_HOURS:
             if time.monotonic() > deadline_at:
                 raise ProviderRequestError(
@@ -651,7 +613,7 @@ class DwdDirectProvider:
                 )
             url = _build_url(run, offset, param)
             raw = self._request(url, deadline_at=deadline_at)
-            values[offset] = _read_point_value(raw, lat, lon, param)
+            values[offset] = _read_point_value(raw, lat, lon, param, gitter_laden)
         return values
 
     def _thunder_point(
@@ -683,11 +645,11 @@ class DwdDirectProvider:
                 zustand["bestaetigt"] = True
                 return gecacht.value_at(lat, lon, param)
             try:
-                fenster = self._thunder_lade(url, lat, lon, deadline_at, zustand)
+                fenster = self._thunder_lade(url, lauf, lat, lon, deadline_at, zustand)
             except httpx.HTTPStatusError as e:
                 weiterer_kandidat = (
                     e.response.status_code == 404
-                    and not zustand["bestaetigt"]
+                    and not (zustand["bestaetigt"] or zustand["lauf_da"])
                     and int(zustand["index"]) < len(kandidaten) - 1
                 )
                 if not weiterer_kandidat:
@@ -716,11 +678,11 @@ class DwdDirectProvider:
             return fenster.value_at(lat, lon, param)
 
     def _thunder_lade(
-        self, url: str, lat: float, lon: float,
+        self, url: str, lauf: datetime, lat: float, lon: float,
         deadline_at: Optional[float], zustand: Dict[str, object],
     ) -> Optional[_RasterWindow]:
         """Ein Fenster laden und cachen (hoechstens ein Download je URL, AC-8).
-        Wirft wie `_thunder_request`; `None` = Parsing-Fehler."""
+        Wirft wie `_thunder_request` und `KoordinatenFehler`; `None` = Parsing-Fehler."""
         with _einzelflug(url):
             gecacht = _RASTER_CACHE.find(url, lat, lon)
             if gecacht is not None:
@@ -728,10 +690,12 @@ class DwdDirectProvider:
                 return gecacht
             _thunder_zaehle(zustand, "downloads")
             raw = self._thunder_request(url, deadline_at=deadline_at)
+            zustand["lauf_da"] = True  # kein Rueckfall mehr, auch ohne Koordinaten
             # AC-2: "keine Aussage" ist nicht "keine Gefahr" — der Fuellwert
             # ausserhalb des Modellgebiets wird NIE durchgereicht und NIE 0.
             # Seit #1354 filtert ihn `_filtere_fuellwert` zentral zu None.
-            fenster = _decode_window(raw, lat, lon)
+            fenster = _decode_window(raw, lat, lon, gitterweg.gitter_lader(
+                BASE_URL, lauf, self._thunder_request, deadline_at))
             if fenster is not None:
                 _RASTER_CACHE.put(url, fenster)
             return fenster
@@ -765,7 +729,7 @@ class DwdDirectProvider:
         # ihrer Zuweisung schon etwas scheitert -- sonst koennte ein
         # UnboundLocalError den "wirft NIE"-Vertrag dieser Methode brechen.
         zustand: Dict[str, object] = {
-            "index": 0, "bestaetigt": False, "versucht": 0, "fehlgeschlagen": 0,
+            "index": 0, "bestaetigt": False, "lauf_da": False, "versucht": 0, "fehlgeschlagen": 0,
             "lock": threading.Lock(),  # #2554: schuetzt die Zaehler
             "downloads": 0, "cache_treffer": 0,  # #2439: Journalzeile je Fenster
         }
@@ -986,7 +950,7 @@ class DwdDirectProvider:
                 self.name, f"HTTP {e.response.status_code}: {e.response.text}",
                 status_code=e.response.status_code,
             )
-        except httpx.RequestError as e:
+        except (httpx.RequestError, gitterweg.KoordinatenFehler) as e:
             raise ProviderRequestError(self.name, f"Request failed: {e}")
 
         precs = _precip_series_from_cumulative(precs_raw)

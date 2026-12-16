@@ -123,3 +123,13 @@ Unabhängig bestimmte nächste Zellen (alle Nachbarn tragen andere Werte):
 Alte Aufzeichnungen: Gitter-Template 3.0, Abtastung 0x40 (Süd nach Nord), D2 Daten-Template 5.0 mit Bitmap, EU 5.42 ohne Bitmap.
 
 Innere Namen, auf die sich Tests und Umsetzung stützen: `dwd_icon_gitter.baue_url(basis, lauf, offset, param)`, `KoordinatenFehler`, `lies_datei(roh)` → `.werte` (float64, 1-D), `.fehlwert`, `.kennung`; `naechste_zelle(gitter, lat, lon, max_km)`; in `dwd.py` bleiben `_build_url`, `_PointWindowCache`, `_RASTER_CACHE`, `_decode_window(roh, lat, lon, gitter_laden)`, `_read_point_value(roh, lat, lon, param, gitter_laden)` mit `gitter_laden(kennung, zellzahl) → Gitter`.
+
+## Übergabe an Phase 6 (16.12.2026)
+
+- RED steht: 185 rot, 233 grün (21 Testdateien, `-m "live or not live"`, weil vier lokale Dateien modulweit `live` markiert sind). Die roten Gründe sind gesichtet: alte Adresse, altes Format, fehlender Baustein.
+- Wegwerf-Umsetzung des Teilagenten, mit der alle 418 Tests (in Teilläufen) und die Live-Tests grün waren: `/tmp/claude-1000/s/038694616440/scratchpad/wt/src/providers/` (`dwd_icon_gitter.py`, `dwd.py`, `dwd_eu.py`). Nur Ausgangspunkt: gegen Spec, Zeilengrenze (≤ 250 App-Code) und Docstrings prüfen, nicht blind übernehmen. `mut*`/`base` daneben sind verfälschte bzw. alte Stände.
+- Schnittstellen aus den Tests: `lade_gitter(kennung, zellzahl, hole, <Frist optional>)` mit `hole("clat"|"clon")` → Bytes (wer auf die Gittersperre wartet, hält seine eigene Frist ein); Fenster ist eine dataclass mit `.array` (float64, 1-D) und `.zellen` (je Mittelzelle geteilt, dasselbe Objekt), `contains`, `value_at`; `_read_point_value(roh, lat, lon, param, gitter_laden)` in beiden Providern; Warnung bei Koordinatenfehler in `eu_direct` auf Logger `dwd_eu`.
+- Nicht durch Tests bewacht: die Begrenzung des Merkers „nächste Zelle je Ort“ (Auftrag an die Gegenprüfung).
+- Geprüft: Die neuen Dateien aller 13 D2-Größen enthalten genau eine GRIB-Nachricht (Schritte 0 und 12); die alten teils vier.
+- Geänderte Testaussage: Dauerhafter Serverfehler in `de_direct` erwartet `ThunderSourceUnavailableError` (seit #1492 vereinbart; der alte Test war schon vorher rot).
+- Hinweis der Leitung wAQ: bis 08:15 Uhr MEZ kein Volllauf und keine großen parallelen Testläufe auf dem Server (#3877 misst unter Last); einzelne Testdateien nacheinander sind in Ordnung.

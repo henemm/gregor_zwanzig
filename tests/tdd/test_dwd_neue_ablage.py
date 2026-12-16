@@ -414,6 +414,38 @@ def test_ac5_cin_marker_bleibt_leer_nur_fuer_cin(monkeypatch, modell):
     assert ergebnis["cape_ml"] == pytest.approx({1: -999.9, 2: -999.9}, abs=1e-3)
 
 
+def test_ac5_nan_ohne_markierung_ist_in_eu_keine_angabe(monkeypatch):
+    """Die Zelle am Ort traegt NaN, die Datei markiert keinen Fehlwert: keine Angabe.
+    Eine Zelle weiter noerdlich steht ein echter Wert."""
+    gitter = EU.gitter()
+    zelle, _km = naechste_zelle_unabhaengig(gitter, EU.ort.latitude, EU.ort.longitude)
+    werte = np.full(len(gitter), 7.0)
+    werte[zelle] = np.nan
+    inhalt = werte_datei(gitter, werte)
+    gelesen, fehlwert, _kennung = lies_unabhaengig(inhalt)
+    assert np.isnan(gelesen[zelle]) and fehlwert is None
+    nachbar = Location(latitude=EU.ort.latitude + 0.0625, longitude=EU.ort.longitude)
+    with ablage_server(monkeypatch, dwd_eu, gitter=gitter, daten=lambda a: inhalt):
+        assert set(_werte(EU.abruf())) == {None}
+        assert set(_werte(EU.abruf(nachbar))) == {7.0}
+
+
+def test_ac5_zwei_orte_ausserhalb_werden_beide_gemerkt(monkeypatch):
+    """Zwei verschiedene Orte ausserhalb des Gebiets nutzen dieselben Dateien. Beide
+    bleiben ohne Angabe, und keiner von beiden laedt beim zweiten Mal erneut."""
+    gitter = D2.gitter()
+    inhalt = konstante_datei(gitter, 7.0)
+    orte = [Location(latitude=39.0, longitude=3.0), Location(latitude=60.0, longitude=25.0)]
+    with ablage_server(monkeypatch, dwd, gitter=gitter, daten=lambda a: inhalt) as srv:
+        for ort in orte:
+            assert set(_werte(D2.abruf(ort))) == {None}
+        assert srv.datenabrufe
+        srv.leeren()
+        for ort in orte:
+            assert set(_werte(D2.abruf(ort))) == {None}
+        assert srv.datenabrufe == []
+
+
 # ---------------------------------------------------------------------------
 # AC-6: Koordinaten fehlen, sind gestoert oder passen nicht
 # ---------------------------------------------------------------------------
@@ -540,6 +572,75 @@ def test_ac6_kurze_stoerung_kostet_nur_die_betroffenen_werte(monkeypatch):
     assert laeufe == {lauf_text(D2.lauf())}
     assert ergebnis["lpi"] == {1: None, 2: 7.0}
     assert ergebnis["cape_ml"] == {1: 7.0, 2: 7.0}
+
+
+@pytest.mark.parametrize("modell,fehlt", [
+    pytest.param(D2, "grau_gsp", id="de_direct"), pytest.param(EU, "cape_ml", id="eu_direct")])
+def test_ac6_lauf_gilt_nach_der_ersten_geladenen_datei_als_vorhanden(
+    monkeypatch, modell, fehlt,
+):
+    """Die erste Groesse des neuesten Laufs laedt, nur ihre Koordinaten scheitern (404).
+    Danach fehlt die zweite Groesse desselben Laufs (404): das ist eine einzelne Luecke,
+    kein fehlender Lauf. Kein aelterer Lauf wird angefragt, der Rest kommt vom neuesten."""
+    laeufe = [lauf_text(k) for k in modell.kandidaten()]
+    gitter = modell.gitter()
+
+    def daten(abruf):
+        if abruf == (fehlt, laeufe[0], 1):
+            return None
+        return konstante_datei(gitter, 1000.0 * laeufe.index(abruf.lauf) + 1)
+
+    with ablage_server(monkeypatch, modell.modul, daten=daten) as srv:
+        srv.koordinaten = lambda a: (
+            404 if len(srv.koordinatenabrufe) == 1 else koordinaten_antwort(a, gitter))
+        ergebnis = modell.abruf(stunden=1)
+        angefragt = {a.lauf for a in srv.datenabrufe + srv.koordinatenabrufe}
+    assert angefragt == {laeufe[0]}
+    ohne_wert = {modell.signal, fehlt}
+    assert ergebnis == {s: {1: None if s in ohne_wert else 1.0} for s in ergebnis}
+
+
+@pytest.mark.parametrize("stufen", [0, 1], ids=["neuester_lauf", "nach_laufrueckfall"])
+def test_ac6_vorwaermen_ohne_koordinaten_gilt_als_fehlgeschlagen(monkeypatch, caplog, stufen):
+    """Geladene Dateien ohne Koordinaten sind kein vorgewaermtes Fenster, auch wenn vorher
+    auf den aelteren Lauf zurueckgefallen wurde. Gegenprobe: mit Koordinaten keine Warnung."""
+    laeufe = [lauf_text(k) for k in D2.kandidaten()]
+    gitter = D2.gitter()
+    inhalt = konstante_datei(gitter, 7.0)
+    fenster = [(D2.lauf(), D2.lauf() + timedelta(hours=1))]
+
+    def warnungen():
+        caplog.clear()
+        dwd.DwdDirectProvider().prewarm_windows(D2.ort, fenster)
+        return [r for r in caplog.records if "Vorwärmen fehlgeschlagen" in r.getMessage()]
+
+    with ablage_server(monkeypatch, dwd, koordinaten=lambda a: 404,
+                       daten=lambda a: inhalt if a.lauf in laeufe[stufen:] else None) as srv:
+        assert len(warnungen()) == 1
+        assert srv.koordinatenabrufe, "Koordinaten wurden nie angefragt"
+        srv.koordinaten = lambda a: koordinaten_antwort(a, gitter)
+        assert warnungen() == []
+
+
+@pytest.mark.parametrize("modell", BEIDE)
+def test_ac6_andere_zellzahl_bei_bekanntem_gitter_ist_ein_koordinatenfehler(monkeypatch, modell):
+    """Das Gitter liegt schon im Speicher, eine Datendatei traegt dieselbe Kennung, aber
+    eine Zelle weniger: die Zuordnung waere geraten, also kein Wert."""
+    gitter = modell.gitter()
+    kuerzer = Gitter(gitter.kennung, gitter.lat[:-1], gitter.lon[:-1])
+    stand = {"inhalt": konstante_datei(gitter, 7.0)}
+    with ablage_server(monkeypatch, modell.modul, gitter=gitter,
+                       daten=lambda a: stand["inhalt"]) as srv:
+        assert modell.abruf()[modell.signal] == {1: 7.0, 2: 7.0}
+        stand["inhalt"] = konstante_datei(kuerzer, 7.0)
+        dwd._RASTER_CACHE.clear()
+        srv.leeren()
+        if modell is D2:
+            with pytest.raises(ThunderSourceUnavailableError):
+                modell.abruf()
+        else:
+            assert set(_werte(modell.abruf())) == {None}
+        assert srv.datenabrufe and srv.koordinatenabrufe == []
 
 
 # --- Gesamtfrist ------------------------------------------------------------
@@ -677,6 +778,49 @@ def test_ac7_neuer_lauf_nutzt_das_gitter_weiter_neue_kennung_laedt_neu(monkeypat
         assert sorted(srv.koordinatenabrufe) == [("clat", neuester, 0), ("clon", neuester, 0)]
 
 
+def test_ac7_nach_einem_fehlschlag_laedt_weiter_nur_einer():
+    """A laedt und scheitert, B hat darauf gewartet und laedt jetzt, C kommt neu dazu:
+    C wartet auf B, statt gleichzeitig ein zweites Mal zu laden."""
+    from providers import dwd_icon_gitter
+
+    gitter = D2.gitter(halbe_weite=0.1)
+    drin = {name: threading.Event() for name in "ABC"}
+    weiter = {name: threading.Event() for name in "ABC"}
+    ergebnis: dict = {}
+
+    def lade(name):
+        def hole(param):
+            drin[name].set()
+            assert weiter[name].wait(timeout=20)
+            if name == "A":
+                raise RuntimeError("503")
+            return gitter.datei(param)
+        try:
+            ergebnis[name] = dwd_icon_gitter.lade_gitter(gitter.kennung, len(gitter), hole)
+        except dwd_icon_gitter.KoordinatenFehler as e:
+            ergebnis[name] = e
+
+    faeden = {name: threading.Thread(target=lade, args=(name,), daemon=True) for name in "ABC"}
+    try:
+        faeden["A"].start()
+        assert drin["A"].wait(timeout=10)
+        faeden["B"].start()
+        assert not drin["B"].wait(timeout=0.3), "B laedt gleichzeitig mit A"
+        weiter["A"].set()
+        assert drin["B"].wait(timeout=10)
+        faeden["A"].join(timeout=10)
+        faeden["C"].start()
+        assert not drin["C"].wait(timeout=0.5), "C laedt gleichzeitig mit B"
+    finally:
+        for ereignis in weiter.values():
+            ereignis.set()
+    for faden in faeden.values():
+        faden.join(timeout=10)
+    assert isinstance(ergebnis["A"], dwd_icon_gitter.KoordinatenFehler)
+    assert ergebnis["B"] is ergebnis["C"]
+    assert not drin["C"].is_set(), "C hat das von B geladene Gitter nicht genutzt"
+
+
 def test_ac7_hoechstens_vier_gitter_bleiben_im_speicher(monkeypatch):
     """Vier Gitter passen, das fuenfte verdraengt das am laengsten unbenutzte (B, weil A
     zwischendurch benutzt wurde) -- und nur dieses."""
@@ -788,6 +932,32 @@ def test_ac9_zwischenspeicher_bleibt_auf_dem_echten_gitter_unter_40_mb():
     listen = {id(w.zellen): w.zellen.nbytes for w in fenster}
     belegt = sum(w.array.nbytes for w in fenster) + sum(listen.values())
     assert belegt < 40 * 1024 * 1024, f"{belegt / 1e6:.1f} MB"
+
+
+def test_ac9_koordinaten_beider_echten_gitter_belegen_hoechstens_11_mb():
+    from providers import dwd_icon_gitter
+
+    belegt = 0
+    for modell in ("d2", "eu"):
+        echt = neues_gitter(modell)
+        geladen = dwd_icon_gitter.lade_gitter(echt.kennung, len(echt), echt.datei)
+        belegt += geladen.lat.nbytes + geladen.lon.nbytes
+    assert 0 < belegt <= 11_000_000, f"{belegt / 1e6:.1f} MB"
+
+
+def test_ac9_merker_fuer_zellen_und_fensterlisten_sind_begrenzt():
+    """Mehr Orte bzw. Mittelzellen als Plaetze: die Merker wachsen nicht weiter."""
+    from providers import dwd_icon_gitter
+
+    klein = D2.gitter(halbe_weite=0.2)
+    gitter = dwd_icon_gitter.lade_gitter(klein.kennung, len(klein), klein.datei)
+    for nr in range(4096 + 50):
+        dwd_icon_gitter.naechste_zelle(gitter, 46.4 + nr * 1e-5, 12.52, 3.0)
+    assert dwd_icon_gitter.naechste_zelle.cache_info().currsize == 4096
+    assert len(klein) > 256 + 50
+    for zelle in range(256 + 50):
+        dwd._zellen_um(gitter, zelle)
+    assert dwd._zellen_um.cache_info().currsize == 256
 
 
 # ---------------------------------------------------------------------------
