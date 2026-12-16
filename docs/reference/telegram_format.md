@@ -1,10 +1,10 @@
 ---
 entity_id: telegram_format
 type: reference
-version: "1.34"
+version: "1.35"
 status: active
 created: 2026-10-21
-updated: 2026-12-15
+updated: 2026-12-16
 tags: [telegram, channel, renderer, inbound, reference]
 ---
 
@@ -52,7 +52,7 @@ Der Stil wird beim Trip über `report_config.telegram_style`, bei Orten über
 
 **Name „Orte“ (seit #3122 B5, ADR-0124 Nr. 10; Kopf seit #3710):** Das Wort „Vergleich“ und „ORTS-VERGLEICH“ kommen im Telegram nicht vor. Die Kopf-Nachricht des Orte-Briefings trägt seit #3710 `<b>{Abo-Name}</b> · {Briefing-Art} · {Datum}` plus die Zeile „N Orte: …“ (der frühere Titel `ORTE — {Abo-Name}` entfällt im Telegram; Katalog `vergleich.kopf.titel` bleibt für die Mail). Die Kurzform (SMS-Text) hat seit #3172 keinen Kopf und keine Ortsnamen (`sms_format.md` §5b).
 
-**Regen im festen 3-Tages-Ausblick (#3594, 2026-12-04):** Gilt für Trip und Orte im Telegram, nur wo der Ausblick ohne Spaltenauswahl gebaut wird (fester Zweig). Die Regenzelle trägt immer das Präfix `R`: über der Ampel-Schwelle `R1.8 · 13 Uhr` (EN `· 13:00`), darunter `R1.6` (ohne `mm`, ohne Stunde), ohne Regen `R–`. Die Tageszeile bricht nur zwischen ganzen Zellen um (Breite 56); der Gewitter-Zusatz (z. B. `⚡mittel · 13 Uhr · CAPE, Blitzdichte`) bleibt auf einer Zeile. Mail-Ausblick bleibt unverändert; der konfigurierte Ausblick (Spaltenauswahl) ist im Telegram seit #3840 gedreht (Absatz „Orte-Telegram lesbar“ unten). Spec: `docs/specs/modules/fix_3594_ausblick_regen_umbruch.md`.
+**Regen im festen 3-Tages-Ausblick (#3594, 2026-12-04):** Gilt für Trip und Orte im Telegram, nur wo der Ausblick ohne Spaltenauswahl gebaut wird (fester Zweig). Die Regenzelle trägt immer das Präfix `R`: über der Ampel-Schwelle `R1.8 · 13 Uhr` (EN `· 13:00`), darunter `R1.6` (ohne `mm`, ohne Stunde), ohne Regen `R–`. Die Tageszeile bricht nur zwischen ganzen Zellen um (Breite 56); der Gewitter-Zusatz (z. B. `⚡mittel · 13 Uhr · CAPE, Blitzdichte`) bleibt auf einer Zeile. Seit #3873 steht vor der Klammer mit dem Spitzenwert ein Leerzeichen, bei Gewitter, Regen und Wind: `leicht · 4 Uhr (mittel · 7 Uhr)`, EN `light · 4:00 (medium · 7:00)`; Kurzform, SMS, Premium-SMS und Mail schreiben die Klammer unverändert. Mail-Ausblick bleibt unverändert; der konfigurierte Ausblick (Spaltenauswahl) ist im Telegram seit #3840 gedreht (Absatz „Orte-Telegram lesbar“ unten). Spec: `docs/specs/modules/fix_3594_ausblick_regen_umbruch.md`.
 
 **Orte-Telegram lesbar (Langform je Ort, seit #3840, 2026-12-13, ADR-0042 Nachtrag #3840; nachgebessert mit #3869, 2026-12-15, ADR-0134 Nachtrag):** Kurzform, SMS, Mail und Premium-SMS bleiben unverändert. Spec: `docs/specs/modules/telegram_orte_lesbar_3840.md`, `docs/specs/modules/telegram_orte_nachpruefung_3869.md`.
 
@@ -202,6 +202,7 @@ das Menü ist botweit und bleibt deutsch (P7 #2669, Known Limitations); die Zeil
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.35 | 2026-12-16 | Fester 3-Tages-Ausblick (ohne Ausblick-Auswahl): Leerzeichen vor der Klammer mit dem Spitzenwert bei Gewitter, Regen und Wind, `leicht · 4 Uhr (mittel · 7 Uhr)` (#3873). Kurzform, SMS, Premium-SMS und Mail unverändert. Spec: `docs/specs/modules/fix_3873_telegram_ausblick_leerzeichen.md`. |
 | 1.34 | 2026-12-15 | Gedrehter 3-Tages-Ausblick (Orte und Trip mit Auswahl): jede Größe bleibt eine Zeile, auch bei breiten Werten (#3872); Kurznamen `Temp °`/`Gef. °` nur bei Platzmangel, sonst Zeile unter der Tabelle. Löst „Name in eigener Zeile“ aus #3869 ab. Übrige Kanäle unverändert. Spec: `docs/specs/modules/telegram_ausblick_breite_3872.md`. |
 | 1.33 | 2026-12-15 | Orte-Telegram, neun Befunde der Nachprüfung (#3869, Entwurf A): Stundentabellen geteilt statt gekappt, Ausblick sichtbar, Ampelpunkte auf „Einfach“, gebündelte Vermerke, Kürzel-Legende im Kopf, eine Zeile „ohne Wert“, Einheiten am Namen, Warnzeit ohne Punkt, Werte ab gelb immer sichtbar, Fortsetzung bei Überlänge. Trip-Ausblick mit Auswahl und Warnzeit im Trip ändern sich mit. Kurzform, SMS, Mail, Premium-SMS und fester Trip-Ausblick unverändert. Spec: `docs/specs/modules/telegram_orte_nachpruefung_3869.md`. |
 | 1.32 | 2026-12-13 | Orte-Telegram lesbar (#3840, Entwurf A): sichtbarer Stundenverlauf je Ort, gedrehter 3-Tages-Ausblick (Orte und Trip mit Ausblick-Auswahl), Quellenzeile „Warnquelle: …“. Kurzform, SMS, Mail, Premium-SMS und fester Trip-Ausblick unverändert. ADR-0042 Nachtrag #3840. Spec: `docs/specs/modules/telegram_orte_lesbar_3840.md`. |

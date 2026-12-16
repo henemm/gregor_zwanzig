@@ -1186,8 +1186,13 @@ def ausblick_teile(rows: list[dict], metrics, lang: Lang, *,
             {m: n > leer[m] for m, n in spalten.items()})
 
 
+def _leerzeichen_vor_klammer(text: str) -> str:
+    """``@4(`` wird ``@4 (``: "4 Uhr (mittel · 7 Uhr)" statt "4 Uhr(mittel ..." (#3873)."""
+    return re.sub(r"(@\d+)\(", r"\1 (", text)
+
+
 def _ausblick_html(tabelle: list[str], darunter: list[str], lang: Lang) -> str:
-    darunter = [re.sub(r"(@\d+)\(", r"\1 (", z) for z in darunter]  # "14 Uhr (mittel · 15 Uhr)"
+    darunter = [_leerzeichen_vor_klammer(z) for z in darunter]
     return "\n".join(z for z in [pre_tabelle(tabelle, lang=lang),
                                  *(_esc(stunde(z, lang)) for z in darunter)] if z)
 
@@ -1208,6 +1213,7 @@ def _ausblick_tageszeilen(rows: list[dict], metrics, lang: Lang, *, ampel) -> li
     und Orte, #3712 hierher verlegt), die Stunde ERST umgestellt (`` · 14 Uhr``
     statt ``@14``) und DANN auf die Telegram-Breite umbrochen -- sonst ragte die
     laengere Stundenform ueber die Zeilenbreite hinaus (#3047 p9, #3710).
+    Ebenso vorab das Leerzeichen vor der Spitzenwert-Klammer (#3873).
     Umbrochen wird nur zwischen ganzen Zellen, im festen Zweig wie mit Auswahl
     (#3594: der Gewitter-Zusatz bleibt ganz); ein ``↳``-Vermerk bleibt
     unveraendert dahinter. Nur der feste Zweig (``metrics is None``); mit
@@ -1216,7 +1222,8 @@ def _ausblick_tageszeilen(rows: list[dict], metrics, lang: Lang, *, ampel) -> li
     for stage in rows:
         tag = _outlook_lines([stage], metrics, lang=lang, ampel=ampel)[1:]
         vermerk = next((i for i, z in enumerate(tag) if z.lstrip().startswith("↳")), len(tag))
-        zellen = [stunde(c, lang) for c in "  ".join(tag[:vermerk]).split("  ") if c]
+        zellen = [stunde(_leerzeichen_vor_klammer(c), lang)
+                  for c in "  ".join(tag[:vermerk]).split("  ") if c]
         zeilen += _wrap_cells(zellen, _TG_PROSE_WIDTH)
         zeilen += [stunde(z, lang) for z in tag[vermerk:]]
     return zeilen
