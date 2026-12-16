@@ -1,0 +1,45 @@
+{
+  "verified_commit": "a094a2fac048e2be53d84d931f46bbbe6b864554",
+  "findings": [
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "/api/briefings/{id}/test",
+      "evidence": "Orte-Telegram (3 und 8 Alpen-Orte) auf Staging a094a2fac zugestellt, DE 21:13:07-21:13:44 UTC, EN 21:14:49-21:15:03 UTC, staging_kanal_pruefen.py je Exit 0; enrichment_calls.jsonl zeigt im selben Zeitraum 8 snowgrid-Abrufe mit outcome ok, Nachricht enthaelt 'Snow depth 42 cm'.",
+      "workflow": "fix-3874-schnee-zusatzabruf-frist"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Trip- und Orte-Mail DE und EN zugestellt, staging_mail_pruefen.py --typ beide je Exit 0 (21:15 UTC); Journal: 9 snowgrid-Abrufe ok.",
+      "workflow": "fix-3874-schnee-zusatzabruf-frist"
+    },
+    {
+      "ac": "AC-1 bis AC-6, AC-8",
+      "status": "PASS",
+      "url": "lokal",
+      "evidence": "NICHT auf Staging gemessen: Ausfall des fremden Schneedienstes ist dort ohne Eingriff nicht herstellbar. Beleg: tests/tdd/test_3874_schnee_zusatzabruf_frist.py gegen echte lokale Testserver, CI gruen, Mutations-Gegenprobe.",
+      "workflow": "fix-3874-schnee-zusatzabruf-frist"
+    }
+  ],
+  "verified_at": "2026-12-16T21:15:37.214892+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: gesunder Schnee-Abruf und Zustellung DE/EN auf Staging gemessen; Ausfallverhalten nur lokal gegen Testserver belegt",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "fix-3874-schnee-zusatzabruf-frist": {
+      "verdict": "VERIFIED: gesunder Schnee-Abruf und Zustellung DE/EN auf Staging gemessen; Ausfallverhalten nur lokal gegen Testserver belegt",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-16T21:15:37.214892+00:00"
+    }
+  }
+}
