@@ -1,0 +1,50 @@
+# Kontext: Umstieg auf die neue DWD-Ablage (#3878)
+
+## Request Summary
+Der DWD hat `weather/nwp/icon-*/grib/` zum 30.11.2026 abgeschaltet. `de_direct` (ICON-D2: Gewittersignale + Grundvorhersage im Open-Meteo-Totalausfall) und `eu_direct` (ICON-EU: Gewittersignale) erhalten nur noch 404. Beide müssen aus `weather/nwp/v1/m/…` lesen.
+
+Quelle: [DWD-Neuigkeiten 02.09.2026](https://www.dwd.de/DE/leistungen/opendata/neuigkeiten/opendata_september2026_1.html) (Abschaltung, nur noch Dreiecksgitter, GRIB-interne CCSDS-Kompression statt bzip2).
+
+## Gemessen am 16.12.2026 (05:30–05:50 UTC, echter Dienst)
+
+| Frage | Befund |
+|---|---|
+| Adresse | `<base>v1/m/icon-d2\|icon-eu/p/<PARAM>/r/<JJJJ-MM-TT>T<HH>%3A00/s/PT<HHH>H00M.grib2`, Stunden dreistellig, PARAM groß. Alle 13 D2- und 4 EU-Größen vorhanden (200) |
+| Läufe | 8 (24 h), alle 3 h. D2 nach 43–66 min vollständig bis +48, EU nach 2:39–3:11 h. Bisherige Sicherheitsabstände (3 h / 6 h) passen |
+| Zeitschritte | D2 0..48 stündlich (manche zusätzlich viertelstündlich), EU stündlich bis über +48 |
+| Format | GRIB2, Gitter-Template 3.101 (unstrukturiert), Daten-Template 5.42 (CCSDS) |
+| GDAL/rasterio | Datei so **nicht lesbar** („no raster dataset was successfully identified“). Ursache ist allein die Gitterbeschreibung: ersetzt man Abschnitt 3 im Speicher durch ein formales 1×N-Gitter (Template 3.0), liest das vorhandene GDAL 3.12 alle 28 Proben korrekt, CCSDS inklusive. **Keine neue Abhängigkeit** |
+| Zellen | D2 542.040 (Gitter 47), EU 768.608 (Gitter 62) |
+| Koordinaten | `CLAT`/`CLON` je Lauf am selben Ort, Schritt `PT000H00M`, 0,6–0,8 MB je Datei |
+| Gitterkennung | Abschnitt 3 trägt Gitternummer + UUID; Daten und CLAT/CLON haben dieselbe |
+| Punkt→Zelle | nächste Zellmitte über alle Zellen: 1 ms (D2), 3,5 ms (EU); größter Abstand im Gebiet 1,7 km bzw. 5,7 km |
+| Auflösung EU | Zellabstand entspricht weiter ~6,5 km, LPI-Schwellen bleiben gültig |
+| Fehlwert | D2: Bitmap, GDAL meldet nodata 9999 (16.968 Randzellen). EU: kein Fehlwert. `CIN_ML` in beiden weiter −999,9 |
+| Kumulation | `GRAU_GSP`, `TOT_PREC` weiter seit Laufbeginn kumuliert; `LPI_CON_MAX` weiter 60-min-Maximum (GRIB-Kopf) |
+| Zeit | D2 9×24 Dateien 1,8 s / 92 MB, EU 4×24 1,0 s / 58 MB; Lesen ~20 ms je Datei (früher ~59 ms) |
+| Speicher | Koordinaten beider Gitter 10,5 MB (float32); Messprozess insgesamt 167 MB Spitze. Server: 3,7 GB verfügbar |
+
+Plausibilität T_2M +12 h gegen Open-Meteo (gleiches Modell): Zugspitze D2 5,5/5,5 · Brocken 2,8/2,8 · Berlin 9,4/9,6 · Innsbruck 7,9/7,3 · München 6,5/8,1 (andere Zelle); EU Calvi 16,3/16,3 · Ajaccio 15,8/16,0 · Mallorca 16,2/16,2 · Moskau −7,8/−7,8.
+
+## Betroffene Dateien
+- `src/providers/dwd.py`: `BASE_URL`, `PRODUKTIV_BASE_URL`, `_build_url`, `_read_point_value`, `_RasterWindow`, `_decode_window`, `_fetch_series`, `_thunder_lade`
+- `src/providers/dwd_eu.py`: `BASE_URL`, `_build_url`, `_read_point_value`, `_thunder_point`
+- `src/services/trip_report_scheduler.py:2742` liest `BASE_URL`/`PRODUKTIV_BASE_URL` (Test-Naht, unverändert gültig, wenn die Namen bleiben)
+- Tests: rund 15 Dateien mit lokalem Server oder MockTransport, die das alte Dateinamenschema auswerten; 22 echte Aufzeichnungen unter `tests/fixtures/dwd/` im alten Format; zwei Live-Tests
+- Doku: `docs/reference/decision_matrix.md:85`, `docs/specs/modules/provider_dwd.md`, neues ADR
+
+## Analyse
+Reine Adressänderung reicht nicht: Gitterbeschreibung und Punktzuordnung ändern sich.
+
+**Weg A (gewählt):** gemeinsamer Baustein `src/providers/dwd_icon_gitter.py` für beide Provider: Adresse bauen, Abschnitt 3 umschreiben, mit vorhandenem GDAL lesen, Koordinaten je Gitterkennung im Prozess halten, nächste Zelle mit Höchstabstand. Punkt-Fenster-Cache bleibt, hält aber Zellnummern statt Pixelrechtecken.
+
+**Alternativen, verworfen:**
+- B: `eccodes` als neue Abhängigkeit. Liest das Format nativ, bringt aber rund 40 MB Binärpaket und eine zweite GRIB-Bibliothek; würde die Linie „rasterio reicht“ (#1143/#1144) kippen.
+- C: Blitzpotenzial über Open-Meteo. Nimmt dem Direktweg seinen Zweck (Unabhängigkeit von Open-Meteo, ADR-0047) und liefert SDI/UH/Graupel nicht vollständig.
+- D: Koordinaten ins Repo legen. Veraltet still bei einer Gitteränderung des DWD (zuletzt für ICON-EU am 06.10.2026 angekündigt); über die Gitterkennung laden fängt das ab.
+
+**Randbehandlung:** bisher klemmte `dwd.py` auf den Rand des Rechtecks, wo fast überall der Fehlwert stand. Künftig gilt bei beiden: nächste Zelle weiter als der Höchstabstand (D2 3 km, EU 9 km) → `None`.
+
+**Risiken:** (1) Fällt CLAT/CLON aus, fehlen alle Werte dieses Anbieters; liegt am selben Ort wie die Daten, Fehler werden nicht gemerkt, sondern neu versucht. (2) Gleichzeitiges Erstladen aus mehreren Threads → eine Sperre je Gitter. (3) Totalausfall-Erkennung bleibt unverändert, gehört #3879.
+
+**Teststrategie:** Die alten echten Aufzeichnungen (Gewitterlagen August 2026) bleiben wertvoll. Ein Test-Helfer gibt ihnen den neuen Rahmen (Abschnitt 3 → Template 3.101, Datenteil unverändert, CLAT/CLON aus den Pixelmitten) und beantwortet das neue Adressschema. Dazu kommen echte Aufzeichnungen der neuen Ablage (CLAT, CLON, je eine Größe pro Modell).
