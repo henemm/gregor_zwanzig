@@ -17,6 +17,7 @@ import json
 import re
 import threading
 from datetime import date, datetime, timedelta, timezone
+from html import unescape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -332,6 +333,111 @@ def test_ac8_orte_mail_sms_telegram(abruf, code, temperatur, art, symbole, falsc
     assert not re.search(rf"\b{WORDS[lang][_falsch(art)]}\b", text), text
     wert = _metric_value(ort, "precip_type", _daily_summary(ort))
     assert _fmt_precip_type(wert, lang=lang) == WORDS[lang][art], wert
+
+
+# --- AC-8: der Satz oben in der Trip-Mail nennt dieselbe Art --------------------
+
+#: Trockene Stunde im Uebergangsbereich; der Testtag reicht von 06 bis 17 Uhr UTC.
+TROCKEN = (1, 0.0, 3.0)
+FROST, FROST_MITTEL, FROST_STARK = (61, 0.6, -9.0), (63, 3.0, -9.0), (65, 12.0, -9.0)
+WARM = (73, 0.6, 8.0)
+MILD_REGEN, MILD_SCHNEE, MILD_EISREGEN = (61, 0.6, 3.0), (73, 0.6, 3.0), (66, 0.6, 3.0)
+#: Nasse Stunden unter der Nachweisgrenze des Satzes (0,1 mm) tragen eine Art,
+#: gehoeren aber nicht zum genannten Zeitraum.
+SPUR_REGEN, SPUR_SCHNEE = (61, 0.05, 3.0), (61, 0.05, -9.0)
+
+SATZ_FAELLE = [
+    pytest.param({h: FROST for h in range(10, 14)},
+                 "leichter Schneefall 10:00–14:00", "light snow 10:00–14:00", id="frost"),
+    pytest.param({h: FROST_MITTEL for h in range(10, 14)},
+                 "mäßiger Schneefall 10:00–14:00", "moderate snow 10:00–14:00",
+                 id="frost-maessig"),
+    pytest.param({h: FROST_STARK for h in range(10, 14)},
+                 "starker Schneefall 10:00–14:00", "heavy snow 10:00–14:00",
+                 id="frost-stark"),
+    pytest.param({h: FROST for h in range(12, 18)},
+                 "trocken, leichter Schneefall ab 12:00", "dry, light snow from 12:00",
+                 id="frost-ab"),
+    pytest.param({h: FROST for h in range(6, 10)},
+                 "leichter Schneefall bis 9:00, trocken ab 10:00",
+                 "light snow until 9:00, dry from 10:00", id="frost-bis"),
+    pytest.param({h: WARM for h in range(10, 14)},
+                 "leichter Regen 10:00–14:00", "light rain 10:00–14:00", id="waerme"),
+    pytest.param({10: MILD_REGEN, 11: MILD_REGEN, 12: MILD_SCHNEE, 13: MILD_SCHNEE},
+                 "leichter Niederschlag 10:00–14:00", "light precipitation 10:00–14:00",
+                 id="gemischt"),
+    pytest.param({10: FROST_MITTEL, 11: (63, 3.0, 3.0)},
+                 "mäßiger Niederschlag 10:00–12:00", "moderate precipitation 10:00–12:00",
+                 id="gemischt-maessig"),
+    pytest.param({10: FROST_STARK, 11: (65, 12.0, 3.0)},
+                 "starker Niederschlag 10:00–12:00", "heavy precipitation 10:00–12:00",
+                 id="gemischt-stark"),
+    pytest.param({10: MILD_EISREGEN, 11: MILD_SCHNEE},
+                 "leichter Niederschlag 10:00–12:00", "light precipitation 10:00–12:00",
+                 id="eisregen-und-schnee"),
+    pytest.param({10: MILD_EISREGEN, 11: MILD_REGEN},
+                 "leichter Regen 10:00–12:00", "light rain 10:00–12:00",
+                 id="eisregen-und-regen"),
+    pytest.param({10: FROST, 11: (None, 0.6, -9.0)},
+                 "leichter Schneefall 10:00–12:00", "light snow 10:00–12:00",
+                 id="schnee-und-unbekannt"),
+    pytest.param({h: (None, 0.6, -9.0) for h in (10, 11)},
+                 "leichter Regen 10:00–12:00", "light rain 10:00–12:00", id="unbekannt"),
+    pytest.param({7: SPUR_REGEN, 10: FROST, 11: FROST},
+                 "leichter Schneefall 10:00–12:00", "light snow 10:00–12:00",
+                 id="regenspur-ausserhalb"),
+    pytest.param({h: SPUR_SCHNEE for h in range(10, 14)},
+                 "leichter Schneefall", "light snow", id="nur-schneespuren"),
+]
+
+
+def _trip_mail_satz(abruf, nass: dict[int, tuple], lang: str, art=None) -> tuple[str, str]:
+    """Echter Abruf -> echte Trip-Mail; liefert (Satz im Klartext, HTML-Text)."""
+    from app.metric_catalog import build_default_display_config
+    from output.renderers.trip_report import TripReportFormatter
+
+    reihe = abruf([nass.get(h, TROCKEN) for h in range(24)])
+    punkte = [dp for dp in reihe.data if 6 <= _stunde(dp) < 18]
+    for dp in punkte:
+        if dp.ts.tzinfo is None:
+            dp.ts = dp.ts.replace(tzinfo=timezone.utc)
+        if art is not None and _stunde(dp) in nass:
+            dp.precip_type = art
+    dc = build_default_display_config()
+    for mc in dc.metrics:
+        mc.enabled = mc.metric_id in {"temperature", "precipitation"}
+    bericht = TripReportFormatter().format_email(
+        [_seg_mit(punkte)], "Fix 3877", "morning", display_config=dc,
+        stage_name="Testetappe", tz=UTC, lang=lang)
+    saetze = [z for z in bericht.email_plain.splitlines()
+              if z.startswith("Testetappe: ") and "°C, " in z]
+    assert len(saetze) == 1, bericht.email_plain
+    text = unescape(re.sub(r"<[^>]+>", " ", bericht.email_html))
+    return saetze[0].split("°C, ", 1)[1], re.sub(r"\s+", " ", text)
+
+
+@pytest.mark.parametrize("nass,satz_de,satz_en", SATZ_FAELLE)
+@pytest.mark.parametrize("lang", ["de", "en"])
+def test_ac8_trip_mail_satz_nennt_die_art(abruf, nass, satz_de, satz_en, lang):
+    erwartet = satz_de if lang == "de" else satz_en
+    satz, html = _trip_mail_satz(abruf, nass, lang)
+    assert satz == erwartet
+    assert f"°C, {erwartet}" in html, html[:1500]
+    if "Regen" not in satz_de:
+        # Als Name der Menge ("Regen ges. 2.4 mm") bleibt das Wort erlaubt,
+        # als Art des Niederschlags steht es nirgends in der Mail.
+        assert not re.search(r"(leichter|mäßiger|starker) Regen|(light|moderate|heavy) rain",
+                             html), html[:1500]
+
+
+@pytest.mark.parametrize("lang,erwartet", [
+    ("de", "leichter Niederschlag 10:00–12:00"), ("en", "light precipitation 10:00–12:00")])
+def test_ac8_trip_mail_satz_bei_schneeregen(abruf, lang, erwartet):
+    """``MIXED`` liefert nur das GeoSphere-Modell, daher hier gesetzt."""
+    satz, html = _trip_mail_satz(
+        abruf, {10: MILD_REGEN, 11: MILD_REGEN}, lang, art=PrecipType.MIXED)
+    assert satz == erwartet
+    assert f"°C, {erwartet}" in html
 
 
 # --- AC-9: MCP-Wetterausgabe und Vergleichs-API -------------------------------
