@@ -1,0 +1,52 @@
+{
+  "verified_commit": "e5a4bf261bc2378d16358aa2add4ef2ce21be3b1",
+  "findings": [
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Staging e5a4bf261: echte Trip- und Orte-Mail DE und EN zugestellt, Validatoren Exit 0; Journal thunder und thunder_de_direct ok, kein falscher Ausfall bei erreichbarer Quelle",
+      "workflow": "dwd-ausfall-erkennen-3879"
+    },
+    {
+      "ac": "AC-10",
+      "status": "PASS",
+      "url": "/api/scheduler/status",
+      "evidence": "Staging-Status liefert failing_since je Pfad (null nach Erfolg), neuer Pfad thunder_de_direct vorhanden",
+      "workflow": "dwd-ausfall-erkennen-3879"
+    },
+    {
+      "ac": "AC-1..AC-5, AC-7..AC-9",
+      "status": "PASS",
+      "url": "lokal",
+      "evidence": "Ausfall ist auf Staging nicht herstellbar (echte Dienste liefern). Am selben Commit lokal gegen HTTP-Server mit 404/Haenger nachgestellt: 79 Tests gruen. Kein Staging-Nachweis des Ausfallhinweises.",
+      "workflow": "dwd-ausfall-erkennen-3879"
+    },
+    {
+      "ac": "Telegram",
+      "status": "PASS",
+      "url": "telegram",
+      "evidence": "staging_telegram_live.py: 10 bestanden, 0 uebersprungen",
+      "workflow": "dwd-ausfall-erkennen-3879"
+    }
+  ],
+  "verified_at": "2026-12-16T16:55:02.683879+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Mails DE/EN, Telegram-Live, Status failing_since auf Staging; Ausfallfaelle lokal nachgestellt",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "dwd-ausfall-erkennen-3879": {
+      "verdict": "VERIFIED: Mails DE/EN, Telegram-Live, Status failing_since auf Staging; Ausfallfaelle lokal nachgestellt",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-16T16:55:02.683879+00:00"
+    }
+  }
+}
