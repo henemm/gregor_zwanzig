@@ -62,6 +62,7 @@ Ursachen: (1) der 404-Rückfall auf einen älteren Lauf erhöht nur `versucht`, 
    - `dwd.py`: neues Zustandsmerkmal `geliefert` (lesbares Fenster oder Cache-Treffer). Unlesbare Datei (`_decode_window` = None) ist Fehlschlag. Ort außerhalb des Gitters (Füllwert) ist gültige Antwort. `bestaetigt` bleibt unverändert (steuert den parallelen Abruf).
    - `dwd_eu.py`: dieselbe Zählung neu eingeführt (`geliefert`, endgültige Fehlschläge). Unlesbare Datei und Koordinatenfehler sind Fehlschlag, Ort außerhalb des Gitters gültige Antwort. Der Anbieter wirft nach der Schleife (außerhalb des generischen `except Exception`), `fetch_thunder_signals` reicht die Ausnahme durch.
    - `meteofrance.py`: Bedingung `fehlgeschlagen > 0 and downloads == 0`, auch an den zwei Budget-Ausstiegen. Ein Budget-Ausstieg innerhalb des Lauf-Rückfalls (nur 404, noch kein endgültiger Fehlschlag) wertet den abgebrochenen Versuch als Fehlschlag. Budget schon vor dem ersten Abruf erschöpft: kein Ausfall. Ein Cache-Treffer zählt weiterhin weder als Versuch noch als Lieferung (bestehender Test `test_meteofrance_zwischenspeicher_treffer_zaehlt_nicht_als_versuch`).
+   - `meteofrance.py`, Horizontgrenze (für AC-6 nötig): neue Konstante `THUNDER_MAX_TIMESTEP = 51`. Stunden mehr als 51 h nach dem gerade genutzten Lauf werden wie beim DWD ohne Abruf zu `None` und zählen nicht als Versuch. Am echten Dienst gemessen am 2026-12-16 (Läufe 21, 00 und 03 UTC, Blitzdichte und Hagel): +51 h liefert, ab +52 h antwortet er mit 404, also genauso wie bei einem fehlenden Lauf. Ohne die Grenze gälte jede Etappe ab übermorgen in Frankreich als Ausfall.
 2. **`thunder_enrichment.py`:** Fällt die Primärquelle aus und fehlt die Vertretung, fällt sie selbst aus oder liefert sie keinen einzigen Wert, gilt: Journal `unavailable` und `ForecastMeta.thunder_unavailable = True` (neues bool-Feld, Standard `False`). Primärquelle gültig, aber leer: weiterhin `ok`, kein Hinweis. Der äußere Fang in `enrich_thunder` setzt die Markierung ebenfalls.
 3. **Journal je Quelle** (`thunder_de_direct`, `thunder_eu_direct`, `thunder_fr_direct`), geschrieben im gemeinsamen Anschluss, nicht im Anbieter: mindestens ein Wert ungleich `None` ⇒ `ok`, Ausfall ⇒ `unavailable`, sonst keine Zeile (Fenster jenseits des Horizonts und Orte außerhalb des Gitters belegen nichts). Der Anschluss bleibt quellenblind (Pfadname aus dem Quellennamen gebildet), das Vorwärmen erzeugt keine Zeilen. Der Pfad `thunder` bleibt bestehen (Horizont-Fenster und Orte außerhalb des Gitters buchen dort wie bisher `ok`).
 4. **Hinweis im Bericht** nur über `fallback_notice.py`, Katalogschlüssel in `src/i18n/messages/{de,en}/mail.json`:
@@ -80,7 +81,7 @@ Alternative (verworfen): nur den Zähler beim Rückfall erhöhen. Kleiner, aber 
 - **Output:** Ausfall ⇒ Vertretung; fällt auch sie aus oder bleibt leer ⇒ Hinweis im Bericht (Mail, Telegram-Langform, Orte-Bericht) und Journal `unavailable`. Gültige Antwort ohne Gewitter ⇒ `ok`, kein Hinweis.
 - **Side effects:** zusätzliche Journalzeilen `thunder_<quelle>`; ein Totalausfall kostet zusätzlich den Vertretungsabruf (bis 25 s, ADR-0047 Entscheidung 6); neues Feld `failing_since` im Go-Status.
 
-Bewusst anzupassende Bestandstests: `test_l2_kein_zweiter_abruf_wenn_eu_direct_keine_vertretung_hat` (eu_direct wirft jetzt bei Totalausfall) und die AC-3-Tests in `test_dwd_eu_*` („wirft nie“ gilt nicht mehr bei Totalausfall; weiterhin gilt: nie bei Teilausfall oder gültiger Antwort). Renderer-Commit-Gate: Der Mail-Hinweis braucht Modus-Matrix-Test und Validator frisch grün. Snapshot-Läufe tragen schon heute keine `fallback_*`-Angaben, unverändert.
+Bewusst anzupassende Bestandstests: `test_l2_kein_zweiter_abruf_wenn_eu_direct_keine_vertretung_hat` (eu_direct wirft jetzt bei Totalausfall) die Tests mit altem Soll in `test_dwd_neue_ablage.py` und `test_dwd_thunder_raster_cache.py`, und die AC-3-Tests in `test_dwd_eu_*` („wirft nie“ gilt nicht mehr bei Totalausfall; weiterhin gilt: nie bei Teilausfall oder gültiger Antwort). Renderer-Commit-Gate: Der Mail-Hinweis braucht Modus-Matrix-Test und Validator frisch grün. Snapshot-Läufe tragen schon heute keine `fallback_*`-Angaben, unverändert.
 
 ## Acceptance Criteria
 
@@ -137,6 +138,8 @@ Bewusst anzupassende Bestandstests: `test_l2_kein_zweiter_abruf_wenn_eu_direct_k
 
 - **Open-Meteo komplett tot, `de_direct`/`fr_direct` liefert die Grundvorhersage** (`bereits_befragt`): `de_direct` reichert dabei gar nicht an, `fr_direct` schluckt den Ausfall; Gewitterdaten fehlen still. Anderer Auslöser, Änderung läge in `openmeteo.py` (#3877). Nicht in diesem Umfang, als Nebenbefund in #1199 erfasst.
 - **Cache-Treffer bei `fr_direct`** zählt weder als Versuch noch als Lieferung (bestehender Test); wirft der Anbieter, liefert `eu_direct` das ganze Fenster. Unterschied zu `de_direct`, in ADR-0140 festgehalten.
+- **Fenster, die nur der jüngste Lauf erreicht** (Beginn mehr als rund 33 bis 36 h voraus, ältere Läufe reichen nicht so weit): fehlt der jüngste Lauf, ist nicht entscheidbar, ob er nur noch aussteht oder der Dienst tot ist. Es gilt nicht als Ausfall; die früheren Etappen desselben Berichts tragen den Hinweis.
+- **Kompakt-Mail ist reines ASCII:** dort steht der Hinweis mit „Einschaetzung“ statt „Einschätzung“.
 - **Unlesbare Datei bei `fr_direct`** bleibt vom Ausfall ausgenommen.
 - Tragen mehrere Segmente unterschiedliche Vertretungen, gewinnt weiterhin die erste Fallback-Markierung; der Hinweis „Gewitterdaten fehlen“ kommt aber zusätzlich hinzu (AC-7). Etappengenaue Zuordnung bleibt eigene Produktentscheidung.
 - Ein Totalausfall kostet zusätzlich den Vertretungsabruf (bis 25 s, ADR-0047 Entscheidung 6).
@@ -149,4 +152,5 @@ Bewusst anzupassende Bestandstests: `test_l2_kein_zweiter_abruf_wenn_eu_direct_k
 
 ## Changelog
 
+- 2026-12-16: Horizontgrenze `fr_direct` (gemessen), zwei Known Limitations ergänzt; ACs unverändert
 - 2026-12-16: Initial spec created (Entwurf, zur Freigabe)
