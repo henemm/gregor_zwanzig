@@ -104,3 +104,22 @@ if __name__=='__main__':
 - `_PointWindowCache`: Obergrenzen (URLs, Ausschnitte, Gesamtspeicher < 40 MB) bleiben; Duplikaterkennung hängt heute an `row0/col0` und braucht Ersatz.
 - Alte Aufzeichnungen: GDAL dreht Zeilen bei Süd-Nord-Abtastung; Koordinaten im Test-Helfer in Rohreihenfolge der Datei bauen.
 - Egress-Freigabe für `opendata.dwd.de` gilt weiter. Modul-Docstrings, `provider_dwd.md` und `decision_matrix.md` nennen das alte Schema.
+
+## Stand Phase 5 (TDD RED, 16.12.2026)
+
+Echte Aufzeichnungen der neuen Ablage, Lauf 2026-12-16T00Z: `tests/fixtures/dwd/neu_icon_{d2,eu}_{clat,clon}_2026121600.grib2`, `neu_icon_d2_t_2m_2026121600_012.grib2`, `neu_icon_eu_cape_ml_2026121600_012.grib2`.
+
+Unabhängig bestimmte nächste Zellen (alle Nachbarn tragen andere Werte):
+
+| Modell | Ort | Zelle | Abstand | Wert |
+|---|---|---|---|---|
+| D2 T_2M | Innsbruck 47,27/11,39 | 477378 | 1,02 km | 7,8988 |
+| D2 T_2M | Zugspitze 47,421/10,985 | 405121 | 0,38 km | 5,4847 |
+| D2 T_2M | Brocken 51,8/10,617 | 180327 | 0,77 km | 2,7611 |
+| EU CAPE_ML | Mallorca 39,7/2,9 | 502983 | 2,81 km | 0,34375 |
+| EU CAPE_ML | Neapel 40,6/13,9 | 542744 | 3,56 km | 0,1328 |
+| EU CAPE_ML | Kreta 35,2/24,9 | 637069 | 1,02 km | 2,1484 |
+
+Alte Aufzeichnungen: Gitter-Template 3.0, Abtastung 0x40 (Süd nach Nord), D2 Daten-Template 5.0 mit Bitmap, EU 5.42 ohne Bitmap.
+
+Innere Namen, auf die sich Tests und Umsetzung stützen: `dwd_icon_gitter.baue_url(basis, lauf, offset, param)`, `KoordinatenFehler`, `lies_datei(roh)` → `.werte` (float64, 1-D), `.fehlwert`, `.kennung`; `naechste_zelle(gitter, lat, lon, max_km)`; in `dwd.py` bleiben `_build_url`, `_PointWindowCache`, `_RASTER_CACHE`, `_decode_window(roh, lat, lon, gitter_laden)`, `_read_point_value(roh, lat, lon, param, gitter_laden)` mit `gitter_laden(kennung, zellzahl) → Gitter`.
