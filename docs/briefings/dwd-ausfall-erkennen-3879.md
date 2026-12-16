@@ -1,7 +1,7 @@
 ---
 spec_file: docs/specs/modules/fix_3879_dwd_totalausfall.md
-spec_sha256: 407db1d2df6ec232463746c2564ba6d6fc8f16e25ea55c348a7c968de9118937
-spec_frozen_sha256: b0eeb156a5badb6f707e63f399a3e2b79d5f1f4e2e28c0da1c92797641659fde
+spec_sha256: 9ade65c6318f3145f155ebc9a6e268b37bdc2be74ce5e29a46162ee6e4a3994d
+spec_frozen_sha256: 885475fef7292d3bb4fd3e7420500855b6039725feccad573b0e6c8f0f2c7978
 ---
 
 # PO-Briefing: dwd-ausfall-erkennen-3879
@@ -12,21 +12,21 @@ spec_frozen_sha256: b0eeb156a5badb6f707e63f399a3e2b79d5f1f4e2e28c0da1c9279764165
 
 ## Was gebaut wird
 
-Fällt eine Gewitterquelle komplett aus, springt die Ersatzquelle ein oder der Bericht nennt den Ausfall, und der Betrieb sieht ihn.
+Ein Totalausfall der Gewitterquelle wird erkannt, löst die Ersatzquelle aus, erscheint im Bericht und im Betriebsstatus.
 
 ## Definition of Done
 
-Bei totem DWD zeigen Mail, Telegram-Langform und Orte-Bericht den Ausfall-Hinweis, und der Betriebsstatus nennt seit wann die Quelle ausfällt.
+Bei totem DWD springt die Ersatzquelle ein oder der Bericht nennt fehlende Gewitterdaten, und der Betriebsstatus zeigt, seit wann.
 
 ## Wie geprüft wird
 
-Tests spielen Ausfälle nach (alles 404, hängender Dienst) und Gegenproben ohne Fehlalarm; der Alarm nach 48 Stunden wird separat in einem anderen Repository geprüft.
+Tests spielen Totalausfälle und Gegenfälle ohne Fehlalarm nach; der 48-Stunden-Alarm wird nur in einem anderen Repository getestet.
 
 ## Kritische Anmerkungen
 
-- Neuer sichtbarer Hinweistext (de/en) steht nicht im Ticket; englische Berichte zeigen den bestehenden Ersatzquellen-Hinweis heute fälschlich deutsch, wird mitkorrigiert.
-- Alarm nach 48 Stunden hängt an separatem Ticket in der Infrastruktur und muss vor dem Deploy ausgeliefert sein.
-- Umfang rund zehn Dateien, über der üblichen Grenze von vier bis fünf.
+- Der 48-Stunden-Alarm hängt an einem separaten Infrastruktur-Ticket und muss vor dem Gregor-Deploy ausgeliefert sein.
+- Fenster, die nur der jüngste Modelllauf erreicht, gelten bei dessen Fehlen nicht als Ausfall; Hinweis kommt dann nur früher.
+- Ein Totalausfall verlängert den Abruf um bis zu 25 Sekunden; Umfang rund zehn Dateien.
 
 ## Freigabe-Frage
 
