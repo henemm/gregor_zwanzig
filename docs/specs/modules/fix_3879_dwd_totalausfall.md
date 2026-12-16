@@ -3,7 +3,7 @@ entity_id: fix_3879_dwd_totalausfall
 type: bugfix
 created: 2026-12-16
 updated: 2026-12-16
-status: draft
+status: implemented
 workflow: dwd-ausfall-erkennen-3879
 supersedes: []
 version: "1.0"
