@@ -9,7 +9,7 @@ SPEC: docs/specs/modules/feat_1457_s2c_icon_eu_luekenfueller.md
 
 WARUM EINE EIGENE DATEI statt Parametrisierung von `dwd.py` (Spec
 "Implementation Details" 1): `dwd.py` ist komplett auf ICON-D2 verdrahtet
-(BASE_URL, PARAMS, `_build_url` mit fest interpoliertem `icon-d2_germany_`)
+(BASE_URL, PARAMS, Cache; gemeinsam ist nur `dwd_icon_gitter.py`, #3878)
 und wurde in S2b durch mehrere Adversary-Fix-Loops gehaertet. Derselbe
 Schnitt wie zwischen `meteofrance.py` (`fr_direct`) und `dwd.py`
 (`de_direct`) wird hier fuer den dritten Provider fortgesetzt.
@@ -25,20 +25,14 @@ nichts davon ist aus ICON-D2 uebernommen, weil die Analogie bei S2a
 (`echotop` -> -999.0) und S2b (vermutete -999.0, tatsaechlich 9999.0)
 zweimal in Folge falsch war:
 
-- ABRUFNAME: unter `.../icon-eu/grib/<HH>/` existiert der Ordner
-  `lpi_con_max`. Ein Hagel-Pendant zu ICON-D2s `grau_gsp` gibt es NICHT
+- ABRUFNAME: `LPI_CON_MAX`. Ein Hagel-Pendant zu ICON-D2s `grau_gsp` gibt es NICHT
   (Spec Known Limitation 3) — `hail_potential_grau_gsp` bleibt fuer
   Rest-Europa dauerhaft leer, das ist beabsichtigt.
-- DATEINAMEN-SCHEMA: `icon-eu_europe_regular-lat-lon_single-level_
-  <YYYYMMDDHH>_<TTT>_LPI_CON_MAX.grib2.bz2` — also `icon-eu_europe_` statt
-  `icon-d2_germany_` und ein GROSSGESCHRIEBENES Parameter-Suffix statt
-  `_2d_<param>` in Kleinbuchstaben. `dwd._build_url` traegt hier NICHT.
-- GITTER: left=-23,53 bottom=29,47 right=62,53 top=70,53 bei 0,0625 Grad,
-  657 x 1377 Bildpunkte, float64. Zeitschritte 000..048 stuendlich.
+- GITTER (neue Ablage, 2026-12-16): 768.608 Dreieckszellen, 000..048 stuendlich.
 - FEHLWERT: es gibt KEINEN — `dataset.nodata` ist `None`, die Maske leer,
   kein Wert ausserhalb 0..269. ICON-D2s Sentinel 9999.0 wird deshalb
   ausdruecklich NICHT uebernommen; stattdessen wird generisch geprueft, ob
-  die Antwort selbst einen Bildpunkt als Fehlwert MARKIERT (Spec AC-2).
+  die Antwort selbst eine Zelle als Fehlwert MARKIERT (Spec AC-2).
 - `lpi_con_max` ist laut GRIB-Kopf ein MAXIMUM ueber die letzten 60 Minuten
   (statistischer Prozess 2, Dauer 60 min) — KEIN kumulierter Wert. Die
   Differenzbildung, die `grau_gsp` in S2b braucht, darf hier nicht
@@ -46,7 +40,6 @@ zweimal in Folge falsch war:
 """
 from __future__ import annotations
 
-import bz2
 import logging
 import math
 import time
@@ -54,7 +47,6 @@ from datetime import datetime, timedelta, timezone
 from typing import TYPE_CHECKING, Dict, List, Optional
 
 import httpx
-from rasterio.io import MemoryFile
 from tenacity import (
     before_sleep_log,
     retry,
@@ -63,6 +55,7 @@ from tenacity import (
     wait_exponential,
 )
 
+from providers import dwd_icon_gitter as gitterweg
 # #1531 Adversary F001: `CIN_ML_LOWER_SENTINEL` ist in `dwd.py` definiert und
 # wird hier NUR importiert (keine eigene Kopie) -- derselbe Fehlwert-Marker,
 # dieselbe Groesse (`cin_ml`), gemeinsame Quelle der Wahrheit statt zweier
@@ -80,8 +73,9 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger("dwd_eu")
 
-BASE_URL = "https://opendata.dwd.de/weather/nwp/icon-eu/grib/"
+BASE_URL = "https://opendata.dwd.de/weather/nwp/v1/m/icon-eu/p/"
 TIMEOUT = 30.0
+MAX_ZELLABSTAND_KM = 9.0  # Ort -> Zellmitte; im Gebiet gemessen hoechstens 5,7 (#3878)
 
 RETRY_ATTEMPTS = 5
 RETRY_WAIT_MIN = 2   # seconds
@@ -212,37 +206,23 @@ def _thunder_offsets(base: datetime, end: Optional[datetime]) -> List[int]:
 
 
 def _build_url(run: datetime, offset: int, param: str) -> str:
-    """URL-Template ICON-EU (gemessen, s. Modul-Docstring):
-    <BASE_URL><HH>/<param>/icon-eu_europe_regular-lat-lon_single-level_
-    <YYYYMMDDHH>_<TTT>_<PARAM>.grib2.bz2
-
-    Das Parameter-Suffix steht GROSS — anders als bei ICON-D2, wo es
-    `_2d_<param>` klein heisst. Wird es hier klein geschrieben, antwortet
-    der Dienst mit 404 und jeder Abruf laeuft lautlos ins Leere."""
-    hh = f"{run.hour:02d}"
-    run_str = run.strftime("%Y%m%d%H")
-    ttt = f"{offset:03d}"
-    return (
-        f"{BASE_URL}{hh}/{param}/icon-eu_europe_regular-lat-lon_"
-        f"single-level_{run_str}_{ttt}_{param.upper()}.grib2.bz2"
-    )
+    return gitterweg.baue_url(BASE_URL, run, offset, param)
 
 
 def _read_point_value(
-    compressed: bytes, lat: float, lon: float, param: Optional[str] = None,
+    roh: bytes, lat: float, lon: float, param: Optional[str],
+    gitter_laden: gitterweg.GitterLaden,
 ) -> Optional[float]:
-    """Entpackt eine `.grib2.bz2`-Antwort und liest den Bildpunkt von Band 1
-    an (lat, lon).
+    """Wert der naechsten Zelle. `KoordinatenFehler` geht an den Aufrufer.
 
     Vier Faelle ergeben ausdruecklich `None` statt einer Zahl (Spec AC-2 —
     "keine Aussage" ist nicht "keine Gefahr"):
 
-    1. Der Ort liegt AUSSERHALB des gelieferten Gitters. Anders als
-       `dwd._read_point_value` wird hier NICHT auf den Randbildpunkt geklemmt:
+    1. Der Ort liegt AUSSERHALB des Gebiets. NICHT auf den Rand klemmen:
        die Gewitter-Zustaendigkeit von ICON-EU ist ein Catch-all fuer den
        ganzen Rest der Welt, und ein geklemmter Randwert waere fuer einen Ort
        ausserhalb Europas eine frei erfundene Messung.
-    2. Der Bildpunkt ist von der Antwort selbst als FEHLWERT markiert
+    2. Die Zelle ist von der Antwort selbst als FEHLWERT markiert
        (`dataset.nodata`). Geprueft wird die Markierung, NICHT eine feste
        Zahl: ICON-EU traegt gemessen gar keinen Sentinel, und ICON-D2s
        9999.0 hierher zu uebernehmen waere der dritte Analogieschluss in
@@ -257,23 +237,20 @@ def _read_point_value(
        einem echten Wert um -999,9 waere sonst faelschlich verworfen.
     """
     try:
-        raw = bz2.decompress(compressed)
-        with MemoryFile(raw) as memfile, memfile.open() as dataset:
-            row, col = dataset.index(lon, lat)
-            if not (0 <= row < dataset.height and 0 <= col < dataset.width):
-                return None
-            wert = float(dataset.read(1)[row, col])
-            nodata = dataset.nodata
-            if math.isnan(wert):
-                return None
-            if nodata is not None and not math.isnan(nodata) and wert == nodata:
-                return None
-            if param == "cin_ml" and wert <= CIN_ML_LOWER_SENTINEL:
-                return None
-            return wert
+        datei = gitterweg.lies_datei(roh)
     except Exception:
         logger.warning("GRIB2-Parsing fehlgeschlagen", exc_info=True)
         return None
+    gitter = gitter_laden(datei.kennung, len(datei.werte))
+    zelle = gitterweg.naechste_zelle(gitter, lat, lon, MAX_ZELLABSTAND_KM)
+    if zelle is None:
+        return None
+    wert = float(datei.werte[zelle])
+    if math.isnan(wert) or wert == datei.fehlwert:
+        return None
+    if param == "cin_ml" and wert <= CIN_ML_LOWER_SENTINEL:
+        return None
+    return wert
 
 
 def _thunder_budget_erschoepft(deadline_at: float) -> bool:
@@ -375,6 +352,9 @@ class DwdEuDirectProvider:
                 raw = self._request(
                     _build_url(lauf, ttt, param), deadline_at=deadline_at
                 )
+                zustand["bestaetigt"] = True
+                return _read_point_value(raw, lat, lon, param, gitterweg.gitter_lader(
+                    BASE_URL, lauf, self._request, deadline_at))
             except httpx.HTTPStatusError as e:
                 weiterer_kandidat = (
                     e.response.status_code == 404
@@ -394,13 +374,11 @@ class DwdEuDirectProvider:
                     kandidaten[int(zustand["index"])].strftime("%Y%m%d%H"),
                 )
                 continue
-            except Exception as e:
+            except Exception as e:  # auch KoordinatenFehler: kein Lauf-Rueckfall
                 logger.warning(
                     "ICON-EU-Signal '%s' +%dh nicht abrufbar: %s", param, ttt, e
                 )
                 return None
-            zustand["bestaetigt"] = True
-            return _read_point_value(raw, lat, lon, param)
 
     def fetch_thunder_signals_named(
         self,
