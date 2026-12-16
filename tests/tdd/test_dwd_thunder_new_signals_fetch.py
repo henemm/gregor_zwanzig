@@ -69,6 +69,10 @@ keines der sieben neuen Felder (`supercell_index_sdi2_1s`,
 `updraft_helicity_max_m2s2`, `updraft_helicity_max_med_m2s2`,
 `updraft_helicity_max_low_m2s2`).
 
+Seit #3878 kommen die Aufzeichnungen im Rahmen der neuen Ablage ueber den Server
+(`tests/_dwd_neue_ablage.py`); die Erwartungswerte werden weiter aus den
+unveraenderten alten Dateien gelesen.
+
 Testart: Provider-Ebene, lokaler `ThreadingHTTPServer` liefert die
 Aufzeichnungen aus (Muster test_dwd_thunder_signal_fetch.py). Kein echtes
 Netz -- trotzdem `pytestmark = pytest.mark.live` (identisches Vorbild: diese
@@ -77,7 +81,6 @@ Provider-Tests laufen NICHT im Commit-Gate, sondern nur explizit via
 """
 from __future__ import annotations
 
-import re
 import sys
 import threading
 import time
@@ -85,8 +88,7 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Dict, Optional
-from urllib.parse import urlparse
+from typing import Dict
 
 import pytest
 
@@ -97,6 +99,9 @@ if str(_SRC) not in sys.path:
 from app.config import Location  # noqa: E402
 from providers import dwd  # noqa: E402
 from tests.tdd._dwd_eu_fixtures import rohwert_an  # noqa: E402
+from _dwd_neue_ablage import (  # noqa: E402
+    alte_aufzeichnung, altes_gitter, koordinaten_antwort, sende, zerlege_pfad,
+)
 
 pytestmark = pytest.mark.live
 
@@ -138,23 +143,6 @@ _KARNISCH = Location(latitude=46.40, longitude=12.52, name="Karnischer Hoehenweg
 _MASUREN = Location(latitude=54.0, longitude=20.0, name="Masuren (ausserhalb Modellgebiet)")
 
 
-_ALLE_PARAMS = (
-    "lpi", "grau_gsp", "cin_ml", "sdi_2", "cape_ml", "lpi_max",
-    "uh_max_med", "uh_max", "uh_max_low",
-)
-
-
-def _param_aus_pfad(path: str) -> Optional[str]:
-    for param in _ALLE_PARAMS:
-        if f"/{param}/" in path:
-            return param
-    return None
-
-
-# URL-Muster (dwd._build_url): .../<YYYYMMDDHH>_<TTT>_2d_<param>.grib2.bz2
-_DATEINAME_TTT = re.compile(r"_(\d{10})_(\d{3})_2d_")
-
-
 class _Server(ThreadingHTTPServer):
     def __init__(self, adresse, handler, *, einzel_fixturen, lpi_max_je_ttt,
                  verzoegerung_s):
@@ -169,20 +157,16 @@ class _Server(ThreadingHTTPServer):
 class _Handler(BaseHTTPRequestHandler):
     def do_GET(self):  # noqa: N802
         srv = self.server
+        abruf = zerlege_pfad(self.path)
+        if abruf is None:
+            sende(self, 404)
+            return
+        if abruf.ist_koordinate:  # zaehlt nicht zu `abrufe` (= Datendateien)
+            sende(self, koordinaten_antwort(abruf, altes_gitter("d2")))
+            return
+        param, _lauf, ttt = abruf
         if srv.verzoegerung_s:
             time.sleep(srv.verzoegerung_s)
-        path = urlparse(self.path).path
-        param = _param_aus_pfad(path)
-        if param is None:
-            self.send_response(404)
-            self.end_headers()
-            return
-        treffer = _DATEINAME_TTT.search(path)
-        if treffer is None:
-            self.send_response(404)
-            self.end_headers()
-            return
-        ttt = int(treffer.group(2))
         with srv._lock:
             srv.abrufe.append((param, ttt))
         body = None
@@ -190,15 +174,7 @@ class _Handler(BaseHTTPRequestHandler):
             body = srv.lpi_max_je_ttt.get(ttt)
         if body is None:
             body = srv.einzel_fixturen.get(param)
-        if body is None:
-            self.send_response(404)
-            self.end_headers()
-            return
-        self.send_response(200)
-        self.send_header("Content-Type", "application/octet-stream")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+        sende(self, body)
 
     def log_message(self, *a):
         pass
@@ -207,13 +183,13 @@ class _Handler(BaseHTTPRequestHandler):
 @contextmanager
 def _server(monkeypatch, *, verzoegerung_s: float = 0.0):
     """Lokaler Server unter `dwd.BASE_URL`, dispatcht ueber den
-    Parameter-Ordner im Pfad. `lpi_max` bekommt zusaetzlich eine je-Zeitschritt
+    Parameter im Pfad. `lpi_max` bekommt zusaetzlich eine je-Zeitschritt
     unterschiedliche Antwort (AC-5), alle uebrigen Parameter liefern
     konstant ihre einzige Aufzeichnung."""
-    einzel = {name: pfad.read_bytes() for name, pfad in _NEUE_EINZEL_FIXTUREN.items()}
-    einzel["lpi"] = _FIXTURE_LPI.read_bytes()
-    einzel["grau_gsp"] = _FIXTURE_GRAU.read_bytes()
-    lpi_max_bytes = {ttt: pfad.read_bytes() for ttt, pfad in _LPI_MAX_JE_TTT.items()}
+    einzel = {name: alte_aufzeichnung(pfad.name) for name, pfad in _NEUE_EINZEL_FIXTUREN.items()}
+    einzel["lpi"] = alte_aufzeichnung(_FIXTURE_LPI.name)
+    einzel["grau_gsp"] = alte_aufzeichnung(_FIXTURE_GRAU.name)
+    lpi_max_bytes = {ttt: alte_aufzeichnung(pfad.name) for ttt, pfad in _LPI_MAX_JE_TTT.items()}
     srv = _Server(
         ("127.0.0.1", 0), _Handler,
         einzel_fixturen=einzel, lpi_max_je_ttt=lpi_max_bytes,
@@ -357,10 +333,12 @@ def test_ac3_fuellwert_9999_bleibt_fuer_alle_sieben_neuen_groessen_none(monkeypa
     assert roh_lpi_max >= 9999.0, f"lpi_max: kein Fuellwert an Masuren ({roh_lpi_max})"
 
     _run, ende = _fenster_ab_lauf()
-    with _server(monkeypatch):
+    with _server(monkeypatch) as srv:
         ergebnis = dwd.DwdDirectProvider().fetch_thunder_signals_named(
             _MASUREN, None, ende,
         )
+        geliefert = {p for p, _ttt in srv.abrufe}
+    assert geliefert == set(dwd.THUNDER_PARAMS), f"Nur {geliefert} ausgeliefert -- leer aus falschem Grund"
 
     neue_signale = list(_NEUE_EINZEL_FIXTUREN) + ["lpi_max"]
     for signal in neue_signale:

@@ -53,8 +53,6 @@ Ausfall") sind dagegen ECHT rot: sie referenzieren
 """
 from __future__ import annotations
 
-import bz2
-import re
 import sys
 import threading
 from contextlib import contextmanager
@@ -75,6 +73,9 @@ if str(_SRC) not in sys.path:
 
 from app.config import Location  # noqa: E402
 from providers import base, dwd, meteofrance, thunder_routing  # noqa: E402
+from _dwd_neue_ablage import (  # noqa: E402
+    konstante_datei, koordinaten_antwort, kunst_gitter, sende, zerlege_pfad,
+)
 from providers.thunder_window_cache import (  # noqa: E402
     reset_thunder_window_cache_for_tests,
 )
@@ -83,24 +84,14 @@ _KARNISCH = Location(latitude=46.40, longitude=12.52, name="Karnischer Hoehenweg
 
 
 # ---------------------------------------------------------------------------
-# DWD-Fake-Server -- ICON-D2-Rechteck (thunder_routing.py), bz2+GTiff wie der
-# echte Dienst (Muster test_dwd_read_point_value.py/_kunst_raster).
+# DWD-Fake-Server -- neue Ablage (#3878) mit einem kleinen Gitter um den Testort.
 # ---------------------------------------------------------------------------
 
-_ICON_D2_GITTER = (-3.95, 43.17, 20.35, 58.09)
-_DATEINAME = re.compile(r"_(\d{10})_(\d{3})_2d_")
+_DWD_GITTER = kunst_gitter("d2", [(_KARNISCH.latitude, _KARNISCH.longitude)])
 
 
 def _dwd_raster(wert: float) -> bytes:
-    hoehe, breite = 20, 30
-    with MemoryFile() as memfile:
-        with memfile.open(
-            driver="GTiff", height=hoehe, width=breite, count=1,
-            dtype="float64", crs="EPSG:4326",
-            transform=from_bounds(*_ICON_D2_GITTER, breite, hoehe),
-        ) as dataset:
-            dataset.write(np.full((hoehe, breite), wert, dtype="float64"), 1)
-        return bz2.compress(memfile.read())
+    return konstante_datei(_DWD_GITTER, wert)
 
 
 class _DwdServer(ThreadingHTTPServer):
@@ -115,21 +106,18 @@ class _DwdServer(ThreadingHTTPServer):
 class _DwdHandler(BaseHTTPRequestHandler):
     def do_GET(self):  # noqa: N802
         srv = self.server
-        treffer = _DATEINAME.search(urlparse(self.path).path)
-        ttt = int(treffer.group(2)) if treffer else -1
+        abruf = zerlege_pfad(self.path)
+        if abruf is None:
+            sende(self, 404)
+            return
+        if abruf.ist_koordinate:  # zaehlt nicht zu `abrufe` (= Datendateien)
+            sende(self, koordinaten_antwort(abruf, _DWD_GITTER))
+            return
+        ttt = abruf.stunde
         with srv.lock:
             srv.abrufe.append(ttt)
         status = srv.status_je_zeitschritt.get(ttt, 200)
-        if status != 200:
-            self.send_response(status)
-            self.end_headers()
-            return
-        body = srv.inhalt(ttt)
-        self.send_response(200)
-        self.send_header("Content-Type", "application/octet-stream")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+        sende(self, srv.inhalt(ttt) if status == 200 else status)
 
     def log_message(self, *args):
         pass

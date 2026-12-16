@@ -12,6 +12,12 @@ Dieser Test liest Abrufname, Lauf und URL-Bau AUS DEM PRODUKTIVCODE
 (`providers.dwd_eu`), nie als zweite, hart hineingeschriebene Zeichenkette —
 sonst prueft er sich selbst und verpasst die naechste Umbenennung.
 
+Seit #3878 (Spec docs/specs/modules/fix_3878_dwd_neue_ablage.md, AC-10) gegen die
+neue Ablage `weather/nwp/v1/m/icon-eu/p/<PARAM>/r/<Lauf>/s/<Schritt>.grib2`: jede
+Groesse muss abrufbar UND lesbar sein, samt CLAT/CLON desselben Gitters. Der
+Vergleich mit Open-Meteo laeuft ueber T_2M, das `eu_direct` selbst nicht ausliefert,
+deshalb direkt ueber den gemeinsamen Gitter-Baustein.
+
 Marker `live`: laeuft NICHT im Commit-Gate (`addopts` schliesst `live` aus),
 nur explizit via `pytest -m live`.
 
@@ -21,7 +27,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import httpx
@@ -32,7 +38,8 @@ _REPO_ROOT = _SRC.parent
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
-from tests.tdd._dwd_eu_fixtures import dwd_eu  # noqa: E402
+from tests.tdd._dwd_eu_fixtures import ABRUZZEN, dwd_eu  # noqa: E402
+from _dwd_neue_ablage import dienst_gitter_lader, openmeteo_t2m  # noqa: E402
 
 
 @pytest.mark.live
@@ -42,6 +49,10 @@ def test_ac6_hinterlegter_parameter_existiert_beim_echten_dienst(param_index):
     (#1531: vier statt einem), When gegen `opendata.dwd.de` geprueft wird,
     Then existiert die erwartete Datei tatsaechlich (HTTP 200) — kein
     lautloser 404, fuer JEDEN Eintrag, nicht nur den ersten.
+
+    #3878 AC-10: die Datei ist auch LESBAR, gehoert zum Gitter der CLAT/CLON-Dateien
+    desselben Laufs und traegt fuer die Abruzzen einen Wert (`cin_ml` darf dort den
+    Marker -999,9 "keine Aussage" tragen).
     """
     modul = dwd_eu()
     param = tuple(modul.THUNDER_PARAMS)[param_index]
@@ -52,17 +63,50 @@ def test_ac6_hinterlegter_parameter_existiert_beim_echten_dienst(param_index):
     )
 
     with httpx.Client(timeout=60.0, follow_redirects=True) as client:
-        with client.stream("GET", url) as antwort:
-            status = antwort.status_code
+        antwort = client.get(url)
+        status = antwort.status_code
+        wert = modul._read_point_value(
+            antwort.content, ABRUZZEN.latitude, ABRUZZEN.longitude, param,
+            dienst_gitter_lader(client, modul, lauf),
+        ) if status == 200 else None
 
     assert status == 200, (
         f"HTTP {status} fuer '{param}' unter {url}. Entweder heisst der "
         "Parameter beim DWD anders (Namensfalle wie `LITOTA3` bei S2a — dann "
-        "laeuft im Betrieb JEDER Abruf lautlos in 404), oder der Dateiname "
-        "folgt nicht dem ICON-EU-Schema (`icon-eu_europe_...`, Suffix in "
-        "GROSSBUCHSTABEN — anders als bei ICON-D2), oder der gewaehlte Lauf "
+        "laeuft im Betrieb JEDER Abruf lautlos in 404), oder die Adresse "
+        "folgt nicht dem Schema der Ablage, oder der gewaehlte Lauf "
         "ist noch nicht veroeffentlicht"
     )
+    if param == "cin_ml":
+        from providers.dwd_icon_gitter import lies_datei
+
+        assert len(lies_datei(antwort.content).werte) > 100_000
+    else:
+        assert wert is not None, f"'{param}' ist nicht lesbar oder ohne Wert: {url}"
+
+
+@pytest.mark.live
+@pytest.mark.parametrize("ort,lat,lon", [
+    ("Calvi", 42.567, 8.757), ("Ajaccio", 41.927, 8.737),
+])
+def test_3878_ac10_temperatur_passt_zu_open_meteo(ort, lat, lon):
+    """#3878 AC-10: Given der echte DWD-Dienst, When T_2M von ICON-EU fuer einen Ort
+    auf Korsika ueber den Gitter-Baustein gelesen wird, Then liegt sie hoechstens
+    3 Grad neben `icon_eu` bei Open-Meteo zum selben Gueltigkeitszeitpunkt."""
+    from providers import dwd_icon_gitter
+
+    modul = dwd_eu()
+    lauf, schritt = modul._thunder_run_candidates(datetime.now(timezone.utc))[0], 9
+    with httpx.Client(timeout=60.0, follow_redirects=True) as client:
+        antwort = client.get(modul._build_url(lauf, schritt, "t_2m"))
+        antwort.raise_for_status()
+        datei = dwd_icon_gitter.lies_datei(antwort.content)
+        gitter = dienst_gitter_lader(client, modul, lauf)(datei.kennung, len(datei.werte))
+        zelle = dwd_icon_gitter.naechste_zelle(gitter, lat, lon, 9.0)
+        soll = openmeteo_t2m(client, "icon_eu", lat, lon, lauf + timedelta(hours=schritt))
+    assert zelle is not None
+    ist = float(datei.werte[zelle])
+    assert abs(ist - soll) <= 3.0, f"{ort}: DWD {ist}, Open-Meteo {soll}"
 
 
 @pytest.mark.live
@@ -78,16 +122,16 @@ def test_ac6_der_gewaehlte_lauf_ist_beim_dienst_veroeffentlicht():
     modul = dwd_eu()
     param = tuple(modul.THUNDER_PARAMS)[0]
     lauf = modul._thunder_run_candidates(datetime.now(timezone.utc))[0]
-    url = f"{modul.BASE_URL}{lauf.hour:02d}/{param}/"
+    url = f"{modul.BASE_URL}{param.upper()}/r/"
 
     with httpx.Client(timeout=60.0, follow_redirects=True) as client:
         antwort = client.get(url)
 
     assert antwort.status_code == 200, (
-        f"Das Lauf-Verzeichnis {url} antwortet mit HTTP {antwort.status_code} "
+        f"Das Verzeichnis {url} antwortet mit HTTP {antwort.status_code} "
         "— der Parameter-Ordner existiert dort nicht"
     )
-    kennung = lauf.strftime("%Y%m%d%H")
+    kennung = lauf.strftime("%Y-%m-%dT%H:00")
     assert kennung in antwort.text, (
         f"Der vom Code gewaehlte Lauf {kennung} liegt nicht im Verzeichnis "
         f"{url} — der Sicherheitsabstand reicht nicht (S2a-Lehre: dort waren "

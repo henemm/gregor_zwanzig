@@ -11,6 +11,11 @@ serverseitigen Punkt-Query — pro Parameter/Zeitschritt wird die volle
 Rasterdatei (`.grib2.bz2`) geladen, weshalb die hier aufgezeichneten
 Fixtures deutlich groesser sind als die FR-Punkt-Subsets.
 
+SEIT #3878 (Dezember 2026) liefert der Fixture-Server die NEUE Ablage: neues
+Adressschema, unstrukturiertes Gitter, CLAT/CLON (`tests/_dwd_neue_ablage.py`). Die
+Messwerte sind dieselben Aufzeichnungen; Erwartungen kommen weiter aus den
+unveraenderten alten Dateien.
+
 MOCK-FREI (KRITISCHE PROJEKT-REGEL):
 Kein `Mock()`, kein `patch()`, kein `MagicMock`.
 - AC-2: rein deterministische Aufrufe von `direct_provider_for`, kein HTTP.
@@ -87,6 +92,9 @@ if str(_SRC) not in sys.path:
 from app.config import Location
 from app.models import NormalizedTimeseries
 from providers.base import ProviderRequestError
+from _dwd_neue_ablage import (
+    alte_aufzeichnung, altes_gitter, koordinaten_antwort, sende, zerlege_pfad,
+)
 from providers.openmeteo import OpenMeteoProvider
 from providers.region_routing import direct_provider_for
 
@@ -292,26 +300,13 @@ def _dwd_fault_server(status: int, body: bytes):
 
 
 # ---------------------------------------------------------------------------
-# Lokaler Fixture-Server: dispatcht anhand des Parameter-Ordnernamens im
-# URL-Pfad (`/t_2m/`, `/u_10m/`, `/v_10m/`, `/tot_prec/` — 1:1 aus dem
-# Spec-URL-Template `<BASE_URL><HH>/<param>/icon-d2_..._<param>.grib2.bz2`),
-# UNABHAENGIG von Lauf-Zeitstempel/HH/TTT, die der (noch nicht existierende)
-# Provider selbst bestimmt. Fuer `tot_prec` kann die Antwort zusaetzlich
-# PRO-PARAMETER sequenziert werden (1. Request -> prev, 2.+ -> curr) — das
-# beweist die Differenzbildung (AC-5), ohne die exakte TTT-Zeichenkette
-# erraten zu muessen (die Zeitschritte werden nachweislich sequentiell
+# Lokaler Fixture-Server: dispatcht anhand des Parameters im URL-Pfad der neuen
+# Ablage, UNABHAENGIG von Lauf und Zeitschritt, die der Provider selbst bestimmt.
+# Fuer `tot_prec` kann die Antwort zusaetzlich PRO-PARAMETER sequenziert werden
+# (1. Request -> prev, 2.+ -> curr) — das beweist die Differenzbildung (AC-5) ohne
+# Kenntnis des Zeitschritts (die Zeitschritte werden nachweislich sequentiell
 # 1..24 abgerufen, s. `meteofrance.py:_fetch_series`-Vorbild).
 # ---------------------------------------------------------------------------
-
-_PARAMS = ("t_2m", "u_10m", "v_10m", "tot_prec")
-
-
-def _param_from_path(path: str) -> Optional[str]:
-    for param in _PARAMS:
-        if f"/{param}/" in path:
-            return param
-    return None
-
 
 class _DwdFixtureServer(ThreadingHTTPServer):
     def __init__(self, server_address, handler, fixtures_by_param: dict):
@@ -329,20 +324,20 @@ class _DwdFixtureServer(ThreadingHTTPServer):
 
 class _DwdFixtureHandler(BaseHTTPRequestHandler):
     def do_GET(self):  # noqa: N802
-        path = urlparse(self.path).path
-        param = _param_from_path(path)
-        if param is None or param not in self.server.fixtures_by_param:
-            self.send_response(404)
-            self.end_headers()
+        abruf = zerlege_pfad(self.path)
+        if abruf is None:
+            sende(self, 404)
+            return
+        if abruf.ist_koordinate:
+            sende(self, koordinaten_antwort(abruf, altes_gitter("d2")))
+            return
+        param = abruf.param
+        if param not in self.server.fixtures_by_param:
+            sende(self, 404)
             return
         n = self.server.record(param)
         entry = self.server.fixtures_by_param[param]
-        body = entry(n) if callable(entry) else entry
-        self.send_response(200)
-        self.send_header("Content-Type", "application/octet-stream")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+        sende(self, entry(n) if callable(entry) else entry)
 
     def log_message(self, *args):
         pass
@@ -369,10 +364,10 @@ def _basic_fixtures_by_param() -> dict:
     aber das ist fuer diese ACs (Struktur-/Bounds-/Rendering-Nachweis)
     unerheblich)."""
     return {
-        "t_2m": _FIXTURE_T2M.read_bytes(),
-        "u_10m": _FIXTURE_U10.read_bytes(),
-        "v_10m": _FIXTURE_V10.read_bytes(),
-        "tot_prec": _FIXTURE_PRECIP_BASE.read_bytes(),
+        "t_2m": alte_aufzeichnung(_FIXTURE_T2M.name),
+        "u_10m": alte_aufzeichnung(_FIXTURE_U10.name),
+        "v_10m": alte_aufzeichnung(_FIXTURE_V10.name),
+        "tot_prec": alte_aufzeichnung(_FIXTURE_PRECIP_BASE.name),
     }
 
 
@@ -532,7 +527,7 @@ def test_vector_to_speed_kmh_matches_meteofrance_formula():
 def test_fetch_forecast_parses_recorded_icon_d2_grib2_fixture(monkeypatch):
     """AC-1: Given eine Koordinate innerhalb der tatsaechlichen ICON-D2-
     Domaene (Muenchen), When `DwdDirectProvider.fetch_forecast` gegen vier
-    echte, lokal ausgelieferte ICON-D2-`.grib2.bz2`-Fixtures (t_2m/u_10m/
+    echte, lokal ausgelieferte ICON-D2-Fixtures (t_2m/u_10m/
     v_10m/tot_prec, Lauf 2026-07-22T21:00Z +1h) aufgerufen wird, Then
     liefert die Antwort ein valides `NormalizedTimeseries` mit befuellten
     und PHYSIKALISCH PLAUSIBLEN `t2m_c`/`wind10m_kmh`/`precip_1h_mm` fuer
@@ -620,12 +615,13 @@ def test_fetch_forecast_precip_uses_recorded_nonzero_fixture_pair(monkeypatch):
     )
 
     def _tot_prec_sequence(n: int) -> bytes:
-        return prev_bytes if n == 1 else curr_bytes
+        return alte_aufzeichnung(
+            (_FIXTURE_PRECIP_PREV if n == 1 else _FIXTURE_PRECIP_CURR).name)
 
     fixtures = {
-        "t_2m": _FIXTURE_T2M.read_bytes(),
-        "u_10m": _FIXTURE_U10.read_bytes(),
-        "v_10m": _FIXTURE_V10.read_bytes(),
+        "t_2m": alte_aufzeichnung(_FIXTURE_T2M.name),
+        "u_10m": alte_aufzeichnung(_FIXTURE_U10.name),
+        "v_10m": alte_aufzeichnung(_FIXTURE_V10.name),
         "tot_prec": _tot_prec_sequence,
     }
 

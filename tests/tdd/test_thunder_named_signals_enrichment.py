@@ -38,7 +38,6 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
 
 import pytest
 
@@ -50,10 +49,12 @@ from app.config import Location  # noqa: E402
 from providers import dwd  # noqa: E402
 from providers import openmeteo as om  # noqa: E402
 from providers import region_routing, thunder_enrichment, thunder_routing  # noqa: E402
+from _dwd_neue_ablage import ablage_server, alte_aufzeichnung, altes_gitter  # noqa: E402
 
-_FIXTURE_DIR = Path(__file__).resolve().parents[1] / "fixtures" / "dwd"
-_FIXTURE_LPI = _FIXTURE_DIR / "icon_d2_alpen_lpi_2026080315_024.grib2.bz2"
-_FIXTURE_GRAU = _FIXTURE_DIR / "icon_d2_alpen_grau_gsp_2026080315_024.grib2.bz2"
+_DWD_AUFZEICHNUNGEN = {
+    "lpi": "icon_d2_alpen_lpi_2026080315_024.grib2.bz2",
+    "grau_gsp": "icon_d2_alpen_grau_gsp_2026080315_024.grib2.bz2",
+}
 
 # Karnische Alpen, Grenze AT/IT — PO-Reiseziel. Grundvorhersage kommt hier von
 # GeoSphere (`at_direct`), Gewitter soll kuenftig vom DWD kommen (AC-10).
@@ -109,42 +110,22 @@ def hauptquelle_laeuft(monkeypatch):
 
 @pytest.fixture
 def dwd_laeuft(monkeypatch):
-    """Der DWD liefert die echten ICON-D2-Aufzeichnungen aus. Dispatch ueber
-    den Parameter-Ordner im Pfad — Lauf und Zeitschritt bestimmt der Provider
-    selbst."""
-    lpi = _FIXTURE_LPI.read_bytes()
-    grau = _FIXTURE_GRAU.read_bytes()
+    """Der DWD liefert die echten ICON-D2-Aufzeichnungen aus, im Rahmen der neuen
+    Ablage (#3878). Lauf und Zeitschritt bestimmt der Provider selbst. Liefert die
+    Liste der Groessen, deren Datei ausgeliefert wurde."""
     abrufe: list[str] = []
     sperre = threading.Lock()
 
-    class _Handler(BaseHTTPRequestHandler):
-        def do_GET(self):  # noqa: N802
-            path = urlparse(self.path).path
-            body = None
-            for teil in ("/lpi/", "/grau_gsp/"):
-                if teil in path:
-                    body = lpi if teil == "/lpi/" else grau
-                    with sperre:
-                        abrufe.append(teil.strip("/"))
-                    break
-            if body is None:
-                self.send_response(404)
-                self.end_headers()
-                return
-            self.send_response(200)
-            self.send_header("Content-Type", "application/octet-stream")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
+    def daten(abruf):
+        name = _DWD_AUFZEICHNUNGEN.get(abruf.param)
+        if name is None:
+            return None
+        with sperre:
+            abrufe.append(abruf.param)
+        return alte_aufzeichnung(name)
 
-        def log_message(self, *a):
-            pass
-
-    srv = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
-    monkeypatch.setattr(dwd, "BASE_URL", "http://%s:%d/" % srv.server_address)
-    yield abrufe
-    srv.shutdown()
+    with ablage_server(monkeypatch, dwd, daten=daten, gitter=altes_gitter("d2")):
+        yield abrufe
 
 
 @contextmanager
