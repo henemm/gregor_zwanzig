@@ -6,6 +6,7 @@ updated: 2026-12-16
 status: draft
 version: "1.0"
 workflow: volllauf-sperre-3884
+supersedes: []
 tags: [tests, qa-gate, volllauf, sperre, infrastruktur]
 ---
 

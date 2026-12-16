@@ -1043,6 +1043,10 @@ def pytest_configure(config):
     _XDIST_WORKER_ID = workerinput.get("workerid") if workerinput else None
     if not config.pluginmanager.has_plugin("gz-xdist-gruppen-suffix"):
         config.pluginmanager.register(_XdistGruppenSuffix(), "gz-xdist-gruppen-suffix")
+    # Issue #3884: ein zweiter Volllauf auf dem Rechner wartet hier.
+    from tests.helpers.volllauf_anmeldung import melde_volllauf_an
+
+    melde_volllauf_an(config)
 
 
 @pytest.hookimpl(hookwrapper=True)
