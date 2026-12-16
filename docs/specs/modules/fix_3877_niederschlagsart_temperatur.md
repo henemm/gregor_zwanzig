@@ -3,7 +3,7 @@ entity_id: fix_3877_niederschlagsart_temperatur
 type: bugfix
 created: 2026-12-15
 updated: 2026-12-15
-status: draft
+status: implemented
 version: "1.0"
 workflow: niederschlagsart-temperatur-3877
 tags: [openmeteo, precip_type, wmo_code, kanal-paritaet]
