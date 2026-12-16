@@ -48,3 +48,39 @@ Reine Adressänderung reicht nicht: Gitterbeschreibung und Punktzuordnung änder
 **Risiken:** (1) Fällt CLAT/CLON aus, fehlen alle Werte dieses Anbieters; liegt am selben Ort wie die Daten, Fehler werden nicht gemerkt, sondern neu versucht. (2) Gleichzeitiges Erstladen aus mehreren Threads → eine Sperre je Gitter. (3) Totalausfall-Erkennung bleibt unverändert, gehört #3879.
 
 **Teststrategie:** Die alten echten Aufzeichnungen (Gewitterlagen August 2026) bleiben wertvoll. Ein Test-Helfer gibt ihnen den neuen Rahmen (Abschnitt 3 → Template 3.101, Datenteil unverändert, CLAT/CLON aus den Pixelmitten) und beantwortet das neue Adressschema. Dazu kommen echte Aufzeichnungen der neuen Ablage (CLAT, CLON, je eine Größe pro Modell).
+
+## Erprobter Lesecode (Machbarkeitsprobe, 28 echte Dateien gelesen)
+
+```python
+import struct,sys,time,numpy as np
+from rasterio.io import MemoryFile
+def sections(d):
+    p=16
+    while d[p:p+4]!=b'7777':
+        l=struct.unpack('>I',d[p:p+4])[0]; yield d[p+4],d[p:p+l]; p+=l
+def rewrite(d):
+    out=b''
+    for n,s in sections(d):
+        if n==3:
+            N=struct.unpack('>I',s[6:10])[0]
+            body=struct.pack('>BBIBBH',3,0,N,0,0,0)
+            body+=struct.pack('>BBIBIBI',6,0,0,0,0,0,0)
+            body+=struct.pack('>IIII',N,1,0,0)
+            # la1 lo1 resflag la2 lo2 di dj scan
+            body+=struct.pack('>IIBIIIIB',0,0,0x30,0,(N-1)*100,100,100,0x40)
+            s=struct.pack('>I',len(body)+4)+body
+            assert len(s)==72,len(s)
+        out+=s
+    out+=b'7777'
+    return d[:8]+struct.pack('>Q',len(out)+16)+out
+def read(f):
+    d=open(f,'rb').read(); t=time.time()
+    with MemoryFile(rewrite(d),ext='grib2') as m, m.open() as ds:
+        a=ds.read(1); return a,ds.nodata,ds.tags(1),time.time()-t
+if __name__=='__main__':
+    for f in sys.argv[2:]:
+        try:
+            a,nd,tags,t=read(sys.argv[1]+f+'.grib2'); v=a[a!=nd] if nd is not None else a
+            print(f,a.shape,a.dtype,'nodata',nd,(a==nd).sum() if nd is not None else '', 'min/max',v.min() if v.size else None,v.max() if v.size else None,tags.get('GRIB_UNIT'),tags.get('GRIB_ELEMENT'),tags.get('GRIB_PDS_PDTN'),f'{t*1000:.0f}ms')
+        except Exception as e: print(f,type(e).__name__,e)
+```
