@@ -93,3 +93,14 @@ if __name__=='__main__':
 - **Empfehlung:** Weg A. Alternativen B–D siehe oben.
 - **Koordinatenfehler** zählen als fehlgeschlagener Abruf, nicht als „kein Gewitter“; Ergebnis wird nicht gemerkt.
 - **Offene Produktfragen:** keine.
+
+### Auftrag der Leitung (gilt bis zum Ende)
+- Fertig erst, wenn auf Prod nachgewiesen. #3877 (läuft parallel) und #3879 (folgt, Totalausfall-Erkennung) nicht anfassen. Nur dieser Worktree, Server-Checkout nicht anfassen. Keine neue Abhängigkeit.
+- Nach Abschluss Ergebnis per `herdr agent prompt` an die Leitung wAQ (Agent `gzleitung`) melden, dann eigenen Bereich zeitversetzt schließen.
+
+### Aus dem Code gelesene Hinweise für die Spec
+- Koordinaten in `_thunder_lade` erst nach dem Datenabruf laden (Gitterkennung steht in Abschnitt 3 der Daten), mit derselben Frist `deadline_at` und eigenem Ausnahmetyp: ein 404 auf CLAT/CLON darf nicht als „Lauf fehlt“ gelten.
+- Nächste Zelle je (Gitter, Ort) merken, sonst kostet jede der ~415 URLs je Segment 1–3,5 ms.
+- `_PointWindowCache`: Obergrenzen (URLs, Ausschnitte, Gesamtspeicher < 40 MB) bleiben; Duplikaterkennung hängt heute an `row0/col0` und braucht Ersatz.
+- Alte Aufzeichnungen: GDAL dreht Zeilen bei Süd-Nord-Abtastung; Koordinaten im Test-Helfer in Rohreihenfolge der Datei bauen.
+- Egress-Freigabe für `opendata.dwd.de` gilt weiter. Modul-Docstrings, `provider_dwd.md` und `decision_matrix.md` nennen das alte Schema.
