@@ -17,6 +17,7 @@ from utils.timezone import local_hour, location_tz
 from app.models import (
     ForecastDataPoint,
     NormalizedTimeseries,
+    PrecipType,
     SegmentWeatherData,
     SegmentWeatherSummary,
     ThunderLevel,
@@ -428,7 +429,8 @@ class CompactSummaryFormatter:
         # der Tabelle (``precip_intensity``), nicht aus der Summe.
         from output.metric_format import wortstufe
         spitze = max(dp.precip_1h_mm or 0.0 for dp in hourly)
-        adj = t(f"mail.zusammenfassung.regen.{wortstufe('precip_intensity', spitze)}",
+        stufe = wortstufe('precip_intensity', spitze)
+        adj = t(f"mail.zusammenfassung.{self._precip_wort(hourly)}.{stufe}",
                 self._sprache())
         pattern = self._find_rain_pattern(hourly)
 
@@ -452,6 +454,21 @@ class CompactSummaryFormatter:
             return f"{adj} {pattern['start_hour']}:00–{pattern['end_hour']}:00"
 
         return adj
+
+    def _precip_wort(self, hourly: list[ForecastDataPoint]) -> str:
+        """Katalog-Gruppe des Wortes (Issue #3877, AC-8): ``schnee``,
+        ``niederschlag`` (gemischt) oder ``regen`` (auch bei unbekannter Art).
+
+        Es zaehlen nur die nassen Stunden des Satzes, dieselbe Grenze wie in
+        ``_find_rain_pattern``; erreicht keine sie, alle Stunden mit Menge."""
+        nass = ([dp for dp in hourly if (dp.precip_1h_mm or 0.0) >= self._RAIN_DETECT]
+                or [dp for dp in hourly if dp.precip_1h_mm])
+        arten = {dp.precip_type for dp in nass} - {None}
+        if arten == {PrecipType.SNOW}:
+            return "schnee"
+        if arten & {PrecipType.SNOW, PrecipType.MIXED}:
+            return "niederschlag"
+        return "regen"
 
     def _find_rain_pattern(self, hourly: list[ForecastDataPoint]) -> Optional[dict]:
         if not hourly:

@@ -34,7 +34,10 @@ Code reference: src/app/precip_consistency.py:33
   - Beleg: test_ac7_*
 Code reference: src/providers/openmeteo.py:1340
 - [x] **AC-8:** Given ein Frostort und ein Wärmeort im Trip- und im Orte-Briefing / When Mail (Deutsch, Englisch), Telegram, SMS und Premium-SMS erzeugt werden / Then nennen alle vier Kanäle dieselbe passende Art (Wort bzw. Kürzel `PT:S`/`PT:R`); wo ein Kanal ein Wettersymbol zeigt, passt es dazu.
-  - Beleg: belegt allein durch test_ac8_*, kein eigener Kanal-Lauf des Prüfers; Staging-Nachweis folgt
+  - Beleg: Kanäle durch test_ac8_* und Staging-Vergleich vorher/nachher; Satz oben in der Trip-Mail vom Prüfer im Nachtrag selbst gerendert (Runde 3)
+Code reference: src/output/renderers/compact_summary.py:458
+Code reference: src/i18n/messages/de/mail.json:173
+Code reference: src/i18n/messages/en/mail.json:173
 Code reference: src/providers/openmeteo.py:1375
 - [x] **AC-9:** Given Wetterdaten für eine Frost-Stunde werden über die MCP-Wetterausgabe oder die Vergleichs-API abgefragt / When die Antwort erzeugt wird / Then nennt sie einen zur Temperatur passenden Wettercode.
   - Beleg: belegt allein durch test_ac9_*
@@ -56,6 +59,16 @@ Protokoll vom Orchestrator aus dem Bericht des implementation-validator übertra
 - F-ADV1 (LOW, edge_case), src/services/weather_snapshot.py:575: vor der Auslieferung gespeicherte Schnappschüsse behalten den Rohcode.
 - F-ADV2 (LOW, anti_pattern), src/providers/openmeteo.py:1371: Reihenfolge gegenüber `_enrich_thunder` ohne Test, heute verhaltensgleich.
 **Implementierer:** F-ADV1 als bekannte Folge in ADR-0139 ergänzt. F-ADV2 nachgeprüft: `_enrich_thunder` liest weder `wmo_code` noch `t2m_c` noch `precip_type`, die Mutation ist äquivalent und nicht testbar; der Kommentar an der Aufrufstelle nennt die Reihenfolge.
+
+### Runde 3 (Nachtrag nach Staging-Befund, eigener Prüflauf 2026-12-16)
+**Adversary:** Anlass: Auf Staging nannte der Satz oben in der Trip-Mail bei Frost weiter „leichter Regen“ (AC-8). Nachtrag `_precip_wort` über echten Abruf mit lokalem Server gerendert, DE und EN: Gewitter und Hagel bei Frost, Mengen unter 0,1 mm, Schnee-Code bei 8 °C, Übergangsbereich, gemischte Zeiträume, Nacht am Ziel. Satz und Stunden widersprachen sich nie. Regen-Fälle nutzen denselben Katalogschlüssel wie vorher.
+**Implementierer:** Keine Nacharbeit nötig.
+
+### Runde 4
+**Adversary:** Kompakte Trip-Mail gerendert: enthält den Satz nicht und nennt keine Art. Rückfall auf den Mail-Klartext in `notification_service.py` nur gelesen, kein neuer Widerspruch. 15 Mutationen, alle gefangen; 678 Tests benannter Dateien grün. Befunde:
+- F-A (LOW, edge_case), src/output/renderers/day_window.py:61: doppelte Stunde aus Segment und Nacht behält nur eine Art; nicht reproduzierbar.
+- F-B (LOW), src/output/renderers/sms_trip.py:128: Alarm-Altweg nennt „Regen“ ohne Temperatur; kein Aufrufer in src und api gefunden.
+**Implementierer:** Beide ohne Änderung hingenommen: F-A nicht erreichbar, F-B außerhalb der Spec.
 
 ## Herkunft der Vorbedingungen
 
@@ -161,3 +174,28 @@ Protokoll vom Orchestrator aus dem Bericht des implementation-validator übertra
 - fp:61fb343ff79815c482d2279ceb8c48e0a167fe4b189ebf291826f42933312a6a  src/app/precip_consistency.py
 - fp:b6522cd50ba3fc4080f02b9a0b7d7b8664e787a0d711b46e785d840a3082519b  src/providers/fixture.py
 - fp:2a04dd2d97f3aa63fbb164cf4d41cfa8c17056bfaf2ce06cf03a2c0faf3cffc2  src/providers/openmeteo.py
+
+## Geprüfte Dateien
+
+- sha256:c46faf967d2f525240f4de9075697fd5268fa7a8c8b67ffe057dbe53052e2975  src/app/precip_consistency.py
+- sha256:207c6242d8c12721a642166aa4af09efbec9ce989987f48c9416c08d1700bee2  src/i18n/messages/de/mail.json
+- sha256:a01d5441bce758776dfdab9ff6e091f2e5cc2ee8119617efadcbd4ecb380e988  src/i18n/messages/en/mail.json
+- sha256:d2ab15f018d3574bca6eae1be759e0faa4c0c763716cd709ebc582f570602ee2  src/output/renderers/compact_summary.py
+- sha256:200db66516349c35c9fac39e3bbc9f5c9c311862751995dae90e710549c46689  src/providers/fixture.py
+- sha256:202890c09c1e6e48114e16a4e0d28362f17f03ce9c0fb7184a5c304c76a20f8e  src/providers/openmeteo.py
+
+## Prüfbasis
+
+- base: 1974b6da8fbe37fe7acd7c618a5b1807af7397ed
+- blob:420c31b6765259959e0e20450b5e476a139eb9ee  src/app/precip_consistency.py
+- blob:dd1a5e9f6eca1ede1b24995a921089b14c24a247  src/i18n/messages/de/mail.json
+- blob:394089c669d323a524c5c1509796778f523f5709  src/i18n/messages/en/mail.json
+- blob:a2e0407ef09e7408582e0b4d0fe685ab92f9a52b  src/output/renderers/compact_summary.py
+- blob:62a699b1f95fe0adbce2da2628f7053aa99af034  src/providers/fixture.py
+- blob:694cc573d8629a90243c56cc031f59427c12d8f6  src/providers/openmeteo.py
+- fp:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  src/app/precip_consistency.py
+- fp:14902870c0c5c52e2bb37f2f9297f895551e0ad8eeab3e8191ac0dc2bfe8ded6  src/i18n/messages/de/mail.json
+- fp:b21f04c783208fbbff78cd1cc430de63598bbfaae7965ebd2bf891af6da0905b  src/i18n/messages/en/mail.json
+- fp:018728384d0878185de012b3d0c45eceb51c0247edc70df1ae2718558dfd9d29  src/output/renderers/compact_summary.py
+- fp:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  src/providers/fixture.py
+- fp:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  src/providers/openmeteo.py
