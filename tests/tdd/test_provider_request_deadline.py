@@ -92,7 +92,7 @@ AC-Test-Mapping Scheibe B (parametrisierte IDs einzeln gelistet):
 | AC-3 | test_dwd_normalfall_liefert_unveraendert_daten[dwd]                 | KONTR.|
 | AC-3 | test_dwd_normalfall_liefert_unveraendert_daten[dwd_eu]              | KONTR.|
 | AC-4 | test_dwd_gewitterpfad_haelt_die_gewitterfrist_nicht_die_grundfrist  | RED   |
-| AC-5 | test_dwd_eu_gewitterpfad_haelt_seine_frist_und_bleibt_fail_soft     | RED   |
+| AC-5 | test_dwd_eu_gewitterpfad_haelt_seine_frist_und_meldet_den_ausfall     | RED   |
 | AC-6 | test_hook_vorgabewert_ist_die_weitere_frist[dwd]                    | RED   |
 | AC-6 | test_hook_vorgabewert_ist_die_weitere_frist[dwd_eu]                 | RED   |
 | AC-7 | test_laufzeit_patch_der_fristdauer_wirkt_dwd[dwd]                   | RED   |
@@ -111,8 +111,7 @@ JEDER Versuch fehlgeschlagen ist (`dwd.py:508-511`, #1492 S2a), und genau das
 ist gegen eine haengende Gegenstelle immer der Fall. Der AC-4-Waechter faengt
 deshalb ausschliesslich `ThunderSourceUnavailableError`; ein
 `ProviderRequestError` aus dem Fristabbruch, der bis zum Test durchschluege,
-laesst ihn scheitern. Fuer `dwd_eu.py` (AC-5) stimmt die AC-Formulierung — dort
-gibt es diesen Zaehlweg nicht.
+laesst ihn scheitern. Fuer `dwd_eu.py` (AC-5) gilt seit #3879 (ADR-0140) dasselbe.
 
 ---
 
@@ -1326,20 +1325,18 @@ def test_dwd_gewitterpfad_haelt_die_gewitterfrist_nicht_die_grundfrist(monkeypat
 
 
 @pytest.mark.timeout(25)
-def test_dwd_eu_gewitterpfad_haelt_seine_frist_und_bleibt_fail_soft(monkeypatch):
+def test_dwd_eu_gewitterpfad_haelt_seine_frist_und_meldet_den_ausfall(monkeypatch):
     """RED (muss heute scheitern).
 
     AC-5: Given `THUNDER_FETCH_DEADLINE_SECONDS` (ICON-EUs einziges Budget)
     ist auf 0,45s gepatcht, When `fetch_thunder_signals_named` gegen die
     haengende Gegenstelle laeuft, Then haelt die verstrichene Zeit diese Frist
-    ein (< 0,9s) und der Aufruf liefert fail-soft eine unvollstaendige Reihe
-    statt einer propagierten Ausnahme.
+    ein (< 0,9s).
 
-    Hier stimmt die AC-Formulierung woertlich: `dwd_eu.py` hat den
-    Zaehlweg-Vertrag aus `dwd.py:508-511` nicht, der Rueckgabewert ist also
-    tatsaechlich pruefbar. Zusicherung bleibt die Wanduhr plus dieser
-    Rueckgabewert — nie ein Ausnahmetyp (`dwd_eu.py:359-363` faengt jede
-    Ausnahme im `_thunder_point` ab).
+    Seit #3879 (ADR-0140) meldet `eu_direct` wie `de_direct` den Ausfall als
+    `ThunderSourceUnavailableError`, wenn gefragt und nichts geliefert wurde;
+    vorher kam hier eine unvollstaendige Reihe aus lauter `None` zurueck. Die
+    Zahl der Versuche uebernimmt deren Positivkontrolle.
 
     RED-Grund heute: `_request` kennt keine Frist; der erste `_thunder_point`
     laeuft seine fuenf Versuche x `TIMEOUT` (2,0s) ~ 10s durch, erst danach
@@ -1351,26 +1348,15 @@ def test_dwd_eu_gewitterpfad_haelt_seine_frist_und_bleibt_fail_soft(monkeypatch)
             timeout=2.0, fristen={"THUNDER_FETCH_DEADLINE_SECONDS": 0.45},
         )
         start = time.monotonic()
-        ergebnis = provider.fetch_thunder_signals_named(_ORT)
+        with pytest.raises(ThunderSourceUnavailableError) as ausfall:
+            provider.fetch_thunder_signals_named(_ORT)
         elapsed = time.monotonic() - start
 
-    assert all(
-        wert is None for reihe in ergebnis.values() for wert in reihe.values()
-    ), (
-        "Gegen eine nie antwortende Gegenstelle darf kein Wert entstehen, "
-        f"fail-soft bleibt None (Spec AC-2): {ergebnis!r}"
-    )
-    # Positivkontrolle gegen das leere Ergebnis: `all(...)` oben ist auch fuer
-    # eine LEERE Reihe wahr. Der erste Zeitschritt MUSS versucht worden sein
-    # und steht dann als None in der Reihe -- das trennt "Budget griff nach
-    # dem ersten Abruf" von "es lief gar kein Abruf".
-    assert 1 in ergebnis["lpi"], (
-        f"Der erste Zeitschritt fehlt ganz ({ergebnis['lpi']!r}) -- der "
-        "Gewitterpfad darf nicht VOR dem ersten Abruf abbrechen."
-    )
-    assert len(ergebnis["lpi"]) < len(dwd_eu_module.FORECAST_HOURS), (
-        f"Die Reihe ist vollstaendig ({len(ergebnis['lpi'])} Zeitschritte) -- "
-        "bei erschoepftem Budget muss sie ABBRECHEN, also unvollstaendig sein."
+    # Der erste Zeitschritt MUSS versucht worden sein, danach ist das Budget
+    # erschoepft und die Reihe bricht ab, statt alle Zeitschritte zu fragen.
+    assert ausfall.value.attempted == 1, (
+        f"{ausfall.value.attempted} Zeitschritte versucht -- bei erschoepftem "
+        "Budget muss die Reihe nach dem ersten haengenden Abruf ABBRECHEN."
     )
     assert 0.2 <= elapsed < 0.9, (
         f"fetch_thunder_signals_named() brauchte {elapsed:.2f}s -- die Frist "

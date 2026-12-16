@@ -56,6 +56,7 @@ from tenacity import (
 )
 
 from providers import dwd_icon_gitter as gitterweg
+from providers.base import ThunderSourceUnavailableError
 # #1531 Adversary F001: `CIN_ML_LOWER_SENTINEL` ist in `dwd.py` definiert und
 # wird hier NUR importiert (keine eigene Kopie) -- derselbe Fehlwert-Marker,
 # dieselbe Groesse (`cin_ml`), gemeinsame Quelle der Wahrheit statt zweier
@@ -213,7 +214,8 @@ def _read_point_value(
     roh: bytes, lat: float, lon: float, param: Optional[str],
     gitter_laden: gitterweg.GitterLaden,
 ) -> Optional[float]:
-    """Wert der naechsten Zelle. `KoordinatenFehler` geht an den Aufrufer.
+    """Wert der naechsten Zelle. `KoordinatenFehler` und eine unlesbare Datei
+    gehen als Ausnahme an den Aufrufer, der sie als Fehlschlag zaehlt (#3879).
 
     Vier Faelle ergeben ausdruecklich `None` statt einer Zahl (Spec AC-2 —
     "keine Aussage" ist nicht "keine Gefahr"):
@@ -236,11 +238,7 @@ def _read_point_value(
        (Spec Implementation Details Punkt 3) -- ein anderer Parameter mit
        einem echten Wert um -999,9 waere sonst faelschlich verworfen.
     """
-    try:
-        datei = gitterweg.lies_datei(roh)
-    except Exception:
-        logger.warning("GRIB2-Parsing fehlgeschlagen", exc_info=True)
-        return None
+    datei = gitterweg.lies_datei(roh)
     gitter = gitter_laden(datei.kennung, len(datei.werte))
     zelle = gitterweg.naechste_zelle(gitter, lat, lon, MAX_ZELLABSTAND_KM)
     if zelle is None:
@@ -348,13 +346,16 @@ class DwdEuDirectProvider:
             ttt = int((ziel - lauf).total_seconds() // 3600)
             if ttt < 0 or ttt > THUNDER_MAX_TIMESTEP:
                 return None
+            zustand["versucht"] = int(zustand["versucht"]) + 1
             try:
                 raw = self._request(
                     _build_url(lauf, ttt, param), deadline_at=deadline_at
                 )
                 zustand["bestaetigt"] = True
-                return _read_point_value(raw, lat, lon, param, gitterweg.gitter_lader(
+                wert = _read_point_value(raw, lat, lon, param, gitterweg.gitter_lader(
                     BASE_URL, lauf, self._request, deadline_at))
+                zustand["geliefert"] = True
+                return wert
             except httpx.HTTPStatusError as e:
                 weiterer_kandidat = (
                     e.response.status_code == 404
@@ -362,6 +363,7 @@ class DwdEuDirectProvider:
                     and int(zustand["index"]) < len(kandidaten) - 1
                 )
                 if not weiterer_kandidat:
+                    zustand["fehlgeschlagen"] = int(zustand["fehlgeschlagen"]) + 1
                     logger.warning(
                         "ICON-EU-Signal '%s' +%dh nicht abrufbar: %s",
                         param, ttt, e,
@@ -375,6 +377,7 @@ class DwdEuDirectProvider:
                 )
                 continue
             except Exception as e:  # auch KoordinatenFehler: kein Lauf-Rueckfall
+                zustand["fehlgeschlagen"] = int(zustand["fehlgeschlagen"]) + 1
                 logger.warning(
                     "ICON-EU-Signal '%s' +%dh nicht abrufbar: %s", param, ttt, e
                 )
@@ -389,7 +392,10 @@ class DwdEuDirectProvider:
         """Blitzpotenzial je Stunden-Offset unter dem Signalnamen `lpi`.
 
         Best effort, fail-soft — wirft NIE (Spec AC-3): ein Ausfall der
-        Gewitterquelle darf die Grundvorhersage nicht kippen.
+        Gewitterquelle darf die Grundvorhersage nicht kippen. Einzige Ausnahme:
+        `ThunderSourceUnavailableError`, wenn mindestens ein Abruf endgueltig
+        scheiterte und keiner etwas lieferte (#3879, ADR-0140); die faengt der
+        gemeinsame Anschluss.
 
         Returns:
             `{"lpi": {Stunden-Offset ab `start`: Wert oder None}}`. Ohne
@@ -406,6 +412,11 @@ class DwdEuDirectProvider:
         ergebnis: Dict[str, Dict[int, Optional[float]]] = {
             _SIGNAL_KEYS[param]: {} for param in THUNDER_PARAMS
         }
+        # Ausserhalb des try: auch nach einem fruehen Fehler auswertbar (#3879).
+        zustand: Dict[str, object] = {
+            "index": 0, "bestaetigt": False,
+            "versucht": 0, "fehlgeschlagen": 0, "geliefert": False,
+        }
         try:
             now = datetime.now(timezone.utc)
             # Nullpunkt der Offsets: das gewuenschte Zeitfenster, nie vor dem
@@ -416,7 +427,6 @@ class DwdEuDirectProvider:
             offsets = _thunder_offsets(base, end)
             kandidaten = _thunder_run_candidates(now)
             lat, lon = location.latitude, location.longitude
-            zustand: Dict[str, object] = {"index": 0, "bestaetigt": False}
             deadline_at = time.monotonic() + THUNDER_FETCH_DEADLINE_SECONDS
             for param in THUNDER_PARAMS:
                 reihe: Dict[int, Optional[float]] = {}
@@ -431,6 +441,9 @@ class DwdEuDirectProvider:
                 ergebnis[_SIGNAL_KEYS[param]] = reihe
         except Exception:
             logger.warning("ICON-EU-Gewitterabruf fehlgeschlagen", exc_info=True)
+        # Nach dem try/except, sonst verschluckte der generische Fang die Meldung.
+        if int(zustand["fehlgeschlagen"]) > 0 and not zustand["geliefert"]:
+            raise ThunderSourceUnavailableError(self.name, int(zustand["versucht"]))
         return ergebnis
 
     def fetch_thunder_signals(

@@ -80,6 +80,18 @@ func TestFailingSince3879(t *testing.T) {
 			[]string{nach(1, pfad, "unavailable"), nach(6, pfad, "fallback")}, 6},
 		{"alles_nur_in_der_vorgaengerdatei",
 			[]string{nach(0, pfad, "ok"), nach(2, pfad, "unavailable")}, nil, 2},
+
+		// Gleicher Zeitstempel: der Erfolg gewinnt, egal welche Zeile zuerst gelesen wird.
+		{"gleichzeitig_erfolg_zuerst", nil,
+			[]string{nach(2, pfad, "ok"), nach(2, pfad, "unavailable")}, -1},
+		{"gleichzeitig_fehlversuch_zuerst", nil,
+			[]string{nach(2, pfad, "unavailable"), nach(2, pfad, "ok")}, -1},
+		{"gleichzeitig_erfolg_in_der_vorgaengerdatei",
+			[]string{nach(2, pfad, "ok")},
+			[]string{nach(2, pfad, "unavailable")}, -1},
+		{"gleichzeitig_erfolg_in_der_aktuellen",
+			[]string{nach(2, pfad, "unavailable")},
+			[]string{nach(2, pfad, "ok")}, -1},
 	}
 	for _, fall := range faelle {
 		t.Run(fall.name, func(t *testing.T) {

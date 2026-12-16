@@ -1,0 +1,350 @@
+## M2 dwd cache-hit zaehlt nicht als Lieferung
+RC 1 ROT 60s
+E   providers.base.ThunderSourceUnavailableError: [de_direct] Gewitterquelle nicht erreichbar (18 Punkt(e) versucht, alle gescheitert)
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/src/providers/dwd.py:867: providers.base.ThunderSourceUnavailableError: [de_direct] Gewitterquelle nicht erreichbar (18 Punkt(e) versucht, alle gescheitert)
+FAILED tests/unit/test_gewitterquelle_totalausfall_anbieter.py::test_de_zwischenspeicher_treffer_zaehlt_als_lieferung
+restored identical: True
+
+## M3 dwd Parsing-Fehler nicht als Fehlschlag
+RC 1 ROT 52s
+E   AssertionError: unlesbare Dateien gelten heute als gueltige Antwort
+    raise ValueError("keine GRIB2-Datei")
+ValueError: keine GRIB2-Datei
+    raise ValueError("keine GRIB2-Datei")
+restored identical: True
+
+## M4 dwd lesbares Fenster nicht als geliefert
+RC 1 ROT 58s
+E   providers.base.ThunderSourceUnavailableError: [de_direct] Gewitterquelle nicht erreichbar (18 Punkt(e) versucht, alle gescheitert)
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/src/providers/dwd.py:866: providers.base.ThunderSourceUnavailableError: [de_direct] Gewitterquelle nicht erreichbar (18 Punkt(e) versucht, alle gescheitert)
+FAILED tests/unit/test_gewitterquelle_totalausfall_anbieter.py::test_teilausfall_ist_kein_ausfall[404-de]
+restored identical: True
+
+## M5 dwd alte Regel versucht==fehlgeschlagen
+RC 1 ROT 3s
+E   AssertionError: assert ['mail_html',...te_text', ...] == []
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterausfall_hinweis_im_bericht.py:37: AssertionError: assert ['mail_html',...te_text', ...] == []
+FAILED tests/unit/test_gewitterausfall_hinweis_im_bericht.py::test_ac1_vertretung_steht_im_bericht[de]
+restored identical: True
+
+## M6 dwd Ausfall bei jedem Fehlschlag (geliefert ignoriert)
+RC 1 ROT 56s
+E   providers.base.ThunderSourceUnavailableError: [de_direct] Gewitterquelle nicht erreichbar (18 Punkt(e) versucht, alle gescheitert)
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/src/providers/dwd.py:867: providers.base.ThunderSourceUnavailableError: [de_direct] Gewitterquelle nicht erreichbar (18 Punkt(e) versucht, alle gescheitert)
+FAILED tests/unit/test_gewitterquelle_totalausfall_anbieter.py::test_teilausfall_ist_kein_ausfall[404-de]
+restored identical: True
+
+## M7 eu raise entfernt
+RC 1 ROT 26s
+E   AssertionError: assert {'thunder_de_...unavailable']} == {'thunder_de_...unavailable']}
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterausfall_journal_je_quelle.py:61: AssertionError: assert {'thunder_de_...unavailable']} == {'thunder_de_...unavailable']}
+FAILED tests/unit/test_gewitterausfall_journal_je_quelle.py::test_ac2_beide_dwd_quellen_tot
+restored identical: True
+
+## M8 eu Ausfall bei jedem Fehlschlag
+RC 1 ROT 57s
+E   providers.base.ThunderSourceUnavailableError: [eu_direct] Gewitterquelle nicht erreichbar (8 Punkt(e) versucht, alle gescheitert)
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/src/providers/dwd_eu.py:446: providers.base.ThunderSourceUnavailableError: [eu_direct] Gewitterquelle nicht erreichbar (8 Punkt(e) versucht, alle gescheitert)
+FAILED tests/unit/test_gewitterquelle_totalausfall_anbieter.py::test_teilausfall_ist_kein_ausfall[404-eu]
+restored identical: True
+
+## M9 eu geliefert nie gesetzt
+RC 1 ROT 57s
+E   providers.base.ThunderSourceUnavailableError: [eu_direct] Gewitterquelle nicht erreichbar (8 Punkt(e) versucht, alle gescheitert)
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/src/providers/dwd_eu.py:445: providers.base.ThunderSourceUnavailableError: [eu_direct] Gewitterquelle nicht erreichbar (8 Punkt(e) versucht, alle gescheitert)
+FAILED tests/unit/test_gewitterquelle_totalausfall_anbieter.py::test_teilausfall_ist_kein_ausfall[404-eu]
+restored identical: True
+
+## M10 eu Koordinatenfehler/Exception nicht gezaehlt
+RC 1 ROT 53s
+E   AssertionError: unlesbare Dateien gelten heute als gueltige Antwort
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterquelle_totalausfall_anbieter.py:97: AssertionError: unlesbare Dateien gelten heute als gueltige Antwort
+FAILED tests/unit/test_gewitterquelle_totalausfall_anbieter.py::test_unlesbare_dateien_gelten_als_ausfall[eu]
+restored identical: True
+
+## M11 eu HTTP-Endfehlschlag nicht gezaehlt
+RC 1 ROT 29s
+E   AssertionError: assert {'thunder_de_...unavailable']} == {'thunder_de_...unavailable']}
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterausfall_journal_je_quelle.py:61: AssertionError: assert {'thunder_de_...unavailable']} == {'thunder_de_...unavailable']}
+FAILED tests/unit/test_gewitterausfall_journal_je_quelle.py::test_ac2_beide_dwd_quellen_tot
+restored identical: True
+
+## M12 eu Parsing wieder verschluckt (-> None)
+RC 1 ROT 53s
+E   AssertionError: unlesbare Dateien gelten heute als gueltige Antwort
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterquelle_totalausfall_anbieter.py:97: AssertionError: unlesbare Dateien gelten heute als gueltige Antwort
+FAILED tests/unit/test_gewitterquelle_totalausfall_anbieter.py::test_unlesbare_dateien_gelten_als_ausfall[eu]
+restored identical: True
+
+## M13 mf nur fehlgeschlagen>0 (downloads ignoriert)
+RC 1 ROT 75s
+E   providers.base.ThunderSourceUnavailableError: [fr_direct] Gewitterquelle nicht erreichbar (2 Punkt(e) versucht, alle gescheitert)
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/src/providers/meteofrance.py:719: providers.base.ThunderSourceUnavailableError: [fr_direct] Gewitterquelle nicht erreichbar (2 Punkt(e) versucht, alle gescheitert)
+FAILED tests/unit/test_gewitterquelle_totalausfall_anbieter.py::test_fr_budget_endet_nach_einer_lieferung_ist_kein_ausfall
+restored identical: True
+
+## M14 mf alte Regel versucht==fehlgeschlagen
+RC 1 ROT 22s
+E   AssertionError: assert ['mail_html',...te_text', ...] == []
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterausfall_hinweis_im_bericht.py:68: AssertionError: assert ['mail_html',...te_text', ...] == []
+FAILED tests/unit/test_gewitterausfall_hinweis_im_bericht.py::test_ac3_frankreich_vertretung_steht_im_bericht
+restored identical: True
+
+## M15 mf abgebrochener Versuch nicht als Fehlschlag
+RC 1 ROT 75s
+E   AssertionError: Budget-Ende im Lauf-Rueckfall wird als leere Antwort gebucht
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterquelle_totalausfall_anbieter.py:231: AssertionError: Budget-Ende im Lauf-Rueckfall wird als leere Antwort gebucht
+FAILED tests/unit/test_gewitterquelle_totalausfall_anbieter.py::test_fr_budget_endet_im_lauf_rueckfall_gilt_als_ausfall
+restored identical: True
+
+## M16 mf Horizontgrenze 51->99
+RC 0 GRUEN(!) 180s
+
+restored identical: True
+
+## M17 mf Horizontgrenze 51->40
+RC 0 GRUEN(!) 174s
+
+restored identical: True
+
+## M18 mf Horizont im Rueckfall entfernt
+RC 0 GRUEN(!) 186s
+
+restored identical: True
+
+## M19 mf Horizont am Schleifenkopf entfernt
+RC 1 ROT 43s
+E   AssertionError: assert ['Gewitterdat...ndvorhersage'] == []
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterausfall_journal_je_quelle.py:153: AssertionError: assert ['Gewitterdat...ndvorhersage'] == []
+FAILED tests/unit/test_gewitterausfall_journal_je_quelle.py::test_ac6_fenster_jenseits_des_horizonts[fr_direct]
+restored identical: True
+
+## M20 mf ThunderSourceUnavailableError wird verschluckt
+RC 1 ROT 31s
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterausfall_journal_je_quelle.py:118: assert {None} == {42.0}
+FAILED tests/unit/test_gewitterausfall_journal_je_quelle.py::test_ac4_haengender_dienst_loest_die_vertretung_aus
+restored identical: True
+
+## M21 mf Budget-Ausstieg 1 ohne Ausfallpruefung
+RC 1 ROT 31s
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterausfall_journal_je_quelle.py:118: assert {None} == {42.0}
+FAILED tests/unit/test_gewitterausfall_journal_je_quelle.py::test_ac4_haengender_dienst_loest_die_vertretung_aus
+restored identical: True
+
+## M22 mf Budget-Ausstieg 2 ohne Ausfallpruefung
+RC 1 ROT 75s
+E   AssertionError: Budget-Ende im Lauf-Rueckfall wird als leere Antwort gebucht
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterquelle_totalausfall_anbieter.py:231: AssertionError: Budget-Ende im Lauf-Rueckfall wird als leere Antwort gebucht
+FAILED tests/unit/test_gewitterquelle_totalausfall_anbieter.py::test_fr_budget_endet_im_lauf_rueckfall_gilt_als_ausfall
+restored identical: True
+
+## M16r mf Horizont 51->99 (Restsuite)
+RC 0 GRUEN(!) 37s
+
+restored identical: True
+
+## M17r mf Horizont 51->40 (Restsuite)
+RC 0 GRUEN(!) 38s
+
+restored identical: True
+
+## M18r mf Horizont im Rueckfall entfernt (Restsuite)
+RC 0 GRUEN(!) 37s
+
+restored identical: True
+
+## M23 te Markierung nie gesetzt
+RC 1 ROT 6s
+E   AssertionError: assert ['mail_html'] == []
+    raise ThunderSourceUnavailableError(self.name, int(zustand["versucht"]))
+providers.base.ThunderSourceUnavailableError: [de_direct] Gewitterquelle nicht erreichbar (30 Punkt(e) versucht, alle gescheitert)
+    raise ThunderSourceUnavailableError(self.name, int(zustand["versucht"]))
+restored identical: True
+
+## M24 te leere Vertretung = ok (AC-5)
+RC 1 ROT 23s
+E   AssertionError: assert ['mail_html',...te_text', ...] == []
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterausfall_hinweis_im_bericht.py:76: AssertionError: assert ['mail_html',...te_text', ...] == []
+FAILED tests/unit/test_gewitterausfall_hinweis_im_bericht.py::test_ac5_leere_vertretung_steht_als_fehlend_im_bericht
+restored identical: True
+
+## M25 te Journal bei Ausfall Quelle: unavailable->ok
+RC 1 ROT 25s
+E   AssertionError: assert {'thunder_de_...rect': ['ok']} == {'thunder_de_...rect': ['ok']}
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterausfall_journal_je_quelle.py:50: AssertionError: assert {'thunder_de_...rect': ['ok']} == {'thunder_de_...rect': ['ok']}
+FAILED tests/unit/test_gewitterausfall_journal_je_quelle.py::test_ac1_de_direct_tot_eu_direct_vertritt
+restored identical: True
+
+## M26 te Journal je Quelle schreibt auch ohne Wert
+RC 1 ROT 32s
+E   AssertionError: assert {'thunder_fr_direct': ['ok']} == {}
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterausfall_journal_je_quelle.py:131: AssertionError: assert {'thunder_fr_direct': ['ok']} == {}
+FAILED tests/unit/test_gewitterausfall_journal_je_quelle.py::test_ac4_budget_schon_bei_start_null_ist_kein_ausfall
+restored identical: True
+
+## M27 te Journal je Quelle nie ok
+RC 1 ROT 69s
+E   AssertionError: assert {'thunder_de_...unavailable']} == {'thunder_de_...rect': ['ok']}
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterausfall_journal_je_quelle.py:50: AssertionError: assert {'thunder_de_...unavailable']} == {'thunder_de_...rect': ['ok']}
+FAILED tests/unit/test_gewitterausfall_journal_je_quelle.py::test_ac1_de_direct_tot_eu_direct_vertritt
+restored identical: True
+
+## M28 te kein Hinweis wenn Quelle ohne Vertretung
+RC 1 ROT 28s
+E   AssertionError: assert [] == ['unavailable']
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterausfall_journal_je_quelle.py:70: AssertionError: assert [] == ['unavailable']
+FAILED tests/unit/test_gewitterausfall_journal_je_quelle.py::test_ac2_quelle_ohne_vertretung_tot
+restored identical: True
+
+## M29 te aeusserer Fang ohne Markierung
+RC 0 GRUEN(!) 178s
+
+restored identical: True
+
+## M30 te Vertretung gueltig, Primaer ok-Zeile statt fallback
+RC 1 ROT 25s
+E   AssertionError: assert ['ok'] == ['fallback']
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterausfall_journal_je_quelle.py:46: AssertionError: assert ['ok'] == ['fallback']
+FAILED tests/unit/test_gewitterausfall_journal_je_quelle.py::test_ac1_de_direct_tot_eu_direct_vertritt
+restored identical: True
+
+## M31 te Primaerquelle leer = Ausfall (Fehlalarm)
+RC 1 ROT 33s
+E   AssertionError: assert ['Gewitterdat...ndvorhersage'] == []
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterausfall_journal_je_quelle.py:129: AssertionError: assert ['Gewitterdat...ndvorhersage'] == []
+FAILED tests/unit/test_gewitterausfall_journal_je_quelle.py::test_ac4_budget_schon_bei_start_null_ist_kein_ausfall
+restored identical: True
+
+## M32 fn Kombination Vertretung+Ausfall verloren
+RC 1 ROT 24s
+E   AssertionError: assert ['mail_html',...', 'telegram'] == []
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterausfall_hinweis_im_bericht.py:112: AssertionError: assert ['mail_html',...', 'telegram'] == []
+FAILED tests/unit/test_gewitterausfall_hinweis_im_bericht.py::test_ac7_zwei_etappen_beide_aussagen[vertretung_zuerst]
+restored identical: True
+
+## M33 fn Ausfall nur aus erstem Segment
+RC 1 ROT 24s
+E   AssertionError: assert ['mail_html',...', 'telegram'] == []
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterausfall_hinweis_im_bericht.py:112: AssertionError: assert ['mail_html',...', 'telegram'] == []
+FAILED tests/unit/test_gewitterausfall_hinweis_im_bericht.py::test_ac7_zwei_etappen_beide_aussagen[vertretung_zuerst]
+restored identical: True
+
+## M34 fn Hinweiszeile entfernt
+RC 1 ROT 5s
+E   AssertionError: assert ['mail_html'] == []
+    raise ThunderSourceUnavailableError(self.name, int(zustand["versucht"]))
+providers.base.ThunderSourceUnavailableError: [de_direct] Gewitterquelle nicht erreichbar (30 Punkt(e) versucht, alle gescheitert)
+    raise ThunderSourceUnavailableError(self.name, int(zustand["versucht"]))
+restored identical: True
+
+## M35 fn Hinweis immer deutsch
+RC 1 ROT 13s
+E   AssertionError: assert ['mail_html'] == []
+    raise ThunderSourceUnavailableError(self.name, int(zustand["versucht"]))
+providers.base.ThunderSourceUnavailableError: [de_direct] Gewitterquelle nicht erreichbar (30 Punkt(e) versucht, alle gescheitert)
+    raise ThunderSourceUnavailableError(self.name, int(zustand["versucht"]))
+restored identical: True
+
+## M36 html lang nicht durchgereicht
+RC 1 ROT 4s
+E   AssertionError: assert ['mail_html'] == []
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterausfall_hinweis_im_bericht.py:37: AssertionError: assert ['mail_html'] == []
+FAILED tests/unit/test_gewitterausfall_hinweis_im_bericht.py::test_ac1_vertretung_steht_im_bericht[en]
+restored identical: True
+
+## M37 narrow lang nicht durchgereicht
+RC 1 ROT 4s
+E   AssertionError: assert ['telegram'] == []
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterausfall_hinweis_im_bericht.py:37: AssertionError: assert ['telegram'] == []
+FAILED tests/unit/test_gewitterausfall_hinweis_im_bericht.py::test_ac1_vertretung_steht_im_bericht[en]
+restored identical: True
+
+## M38 models Default True
+RC 1 ROT 3s
+E   AssertionError: assert ['mail_html',...te_text', ...] == []
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterausfall_hinweis_im_bericht.py:38: AssertionError: assert ['mail_html',...te_text', ...] == []
+FAILED tests/unit/test_gewitterausfall_hinweis_im_bericht.py::test_ac1_vertretung_steht_im_bericht[de]
+restored identical: True
+
+## M39 en Text geaendert
+RC 1 ROT 13s
+E   AssertionError: assert ['mail_html'] == []
+    raise ThunderSourceUnavailableError(self.name, int(zustand["versucht"]))
+providers.base.ThunderSourceUnavailableError: [de_direct] Gewitterquelle nicht erreichbar (30 Punkt(e) versucht, alle gescheitert)
+    raise ThunderSourceUnavailableError(self.name, int(zustand["versucht"]))
+restored identical: True
+
+## M40 de Text geaendert
+RC 1 ROT 5s
+E   AssertionError: assert ['mail_html'] == []
+    raise ThunderSourceUnavailableError(self.name, int(zustand["versucht"]))
+providers.base.ThunderSourceUnavailableError: [de_direct] Gewitterquelle nicht erreichbar (30 Punkt(e) versucht, alle gescheitert)
+    raise ThunderSourceUnavailableError(self.name, int(zustand["versucht"]))
+restored identical: True
+
+## M29b te aeusserer Fang: nur Journal, keine Markierung
+RC 1 ROT 6s
+E   IndexError: list index out of range
+    raise ThunderSourceUnavailableError(self.name, int(zustand["versucht"]))
+providers.base.ThunderSourceUnavailableError: [de_direct] Gewitterquelle nicht erreichbar (30 Punkt(e) versucht, alle gescheitert)
+    raise ThunderSourceUnavailableError(self.name, int(zustand["versucht"]))
+restored identical: True
+
+## M41 te Pfad je Quelle = gemeinsamer Pfad
+RC 1 ROT 26s
+E   AssertionError: assert ['unavailable...', 'fallback'] == ['fallback']
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterausfall_journal_je_quelle.py:46: AssertionError: assert ['unavailable...', 'fallback'] == ['fallback']
+FAILED tests/unit/test_gewitterausfall_journal_je_quelle.py::test_ac1_de_direct_tot_eu_direct_vertritt
+restored identical: True
+
+## M42 te Vertretung ohne Journal je Quelle
+RC 1 ROT 25s
+E   AssertionError: assert {'thunder_de_...unavailable']} == {'thunder_de_...rect': ['ok']}
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterausfall_journal_je_quelle.py:50: AssertionError: assert {'thunder_de_...unavailable']} == {'thunder_de_...rect': ['ok']}
+FAILED tests/unit/test_gewitterausfall_journal_je_quelle.py::test_ac1_de_direct_tot_eu_direct_vertritt
+restored identical: True
+
+## M43 te Vertretungs-Check ersatz==bereits_befragt entfernt
+RC 1 ROT 29s
+E   AssertionError: assert [Abruf(param=...unde=11), ...] == []
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterausfall_journal_je_quelle.py:80: AssertionError: assert [Abruf(param=...unde=11), ...] == []
+FAILED tests/unit/test_gewitterausfall_journal_je_quelle.py::test_ausfall_mit_schon_befragter_vertretung_wird_markiert
+restored identical: True
+
+## M44 te Merge-Schutz: Markierung bei Vertretung gesetzt
+RC 1 ROT 3s
+E   AssertionError: assert ['mail_html',...te_text', ...] == []
+/home/hem/gregor_zwanzig/.claude/worktrees/dwd-ausfall-3879/tests/unit/test_gewitterausfall_hinweis_im_bericht.py:38: AssertionError: assert ['mail_html',...te_text', ...] == []
+FAILED tests/unit/test_gewitterausfall_hinweis_im_bericht.py::test_ac1_vertretung_steht_im_bericht[de]
+restored identical: True
+
+## G1 go >= statt >
+RC 0 GRUEN(!) 22s
+
+restored identical: True
+
+## G2 go fallback zaehlt nicht
+RC 1 ROT 21s
+2026/12/16 12:46:14 [scheduler] data_write_selftest failed: data/ nicht schreibbar: 1 Problem(e): /tmp/TestDataWriteSelftest_StatusShowsErrorWithPath2777250588/001/users/default/briefings/trip1.json (open /tmp/TestDataWriteSelftest_StatusShowsErrorWithPath2777250588/001/users/default/briefings/trip1.json: permission denied)
+2026/12/16 12:46:14 [scheduler] data_write_selftest failed: data/ nicht schreibbar: 1 Problem(e): /tmp/TestDataWriteSelftest_OkToErrorSendsOneHighAlert4084810745
+
+## G3 go juengster statt aeltester
+RC 1 ROT 21s
+2026/12/16 12:46:35 [scheduler] data_write_selftest failed: data/ nicht schreibbar: 1 Problem(e): /tmp/TestDataWriteSelftest_StatusShowsErrorWithPath181584957/001/users/default/briefings/trip1.json (open /tmp/TestDataWriteSelftest_StatusShowsErrorWithPath181584957/001/users/default/briefings/trip1.json: permission denied)
+2026/12/16 12:46:35 [scheduler] data_write_selftest failed: data/ nicht schreibbar: 1 Problem(e): /tmp/TestDataWriteSelftest_OkToErrorSendsOneHighAlert1793453005/0
+
+## G4 go Feld immer null
+RC 1 ROT 21s
+2026/12/16 12:46:56 [scheduler] data_write_selftest failed: data/ nicht schreibbar: 1 Problem(e): /tmp/TestDataWriteSelftest_StatusShowsErrorWithPath2700655866/001/users/default/briefings/trip1.json (open /tmp/TestDataWriteSelftest_StatusShowsErrorWithPath2700655866/001/users/default/briefings/trip1.json: permission denied)
+2026/12/16 12:46:56 [scheduler] data_write_selftest failed: data/ nicht schreibbar: 1 Problem(e): /tmp/TestDataWriteSelftest_OkToErrorSendsOneHighAlert2705246512
+
+## G5 go Erfolg setzt Zaehler nicht zurueck (ignoriere lastSuccessAt)
+RC 1 ROT 21s
+2026/12/16 12:47:17 [scheduler] data_write_selftest failed: data/ nicht schreibbar: 1 Problem(e): /tmp/TestDataWriteSelftest_StatusShowsErrorWithPath112021258/001/users/default/briefings/trip1.json (open /tmp/TestDataWriteSelftest_StatusShowsErrorWithPath112021258/001/users/default/briefings/trip1.json: permission denied)
+2026/12/16 12:47:17 [scheduler] data_write_selftest failed: data/ nicht schreibbar: 1 Problem(e): /tmp/TestDataWriteSelftest_OkToErrorSendsOneHighAlert2302804975/0
+
+## G6 go self_throttled zaehlt nicht
+RC 1 ROT 21s
+2026/12/16 12:47:38 [scheduler] data_write_selftest failed: data/ nicht schreibbar: 1 Problem(e): /tmp/TestDataWriteSelftest_StatusShowsErrorWithPath434634511/001/users/default/briefings/trip1.json (open /tmp/TestDataWriteSelftest_StatusShowsErrorWithPath434634511/001/users/default/briefings/trip1.json: permission denied)
+2026/12/16 12:47:38 [scheduler] data_write_selftest failed: data/ nicht schreibbar: 1 Problem(e): /tmp/TestDataWriteSelftest_OkToErrorSendsOneHighAlert233837017/00
+

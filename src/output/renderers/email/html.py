@@ -299,7 +299,7 @@ def _render_footer(
     fallback_row = "".join(
         f'<div style="font-family:{FONT_DATA};font-size:10px;color:#9a978d;'
         f'margin-top:6px;">{_fb_line}</div>'
-        for _fb_line in build_fallback_lines(_meta)
+        for _fb_line in build_fallback_lines(_meta, lang=lang)
     )
 
     extras = ""

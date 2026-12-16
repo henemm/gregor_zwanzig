@@ -376,10 +376,7 @@ def enrich_thunder(
         # Hierher propagiert u.a. der Fall "auch die Vertretung wirft"; in
         # ALLEN Faellen dieses Fangs hat die Anreicherung nicht geliefert,
         # deshalb `unavailable`.
-        from providers.enrichment_health import (
-            OUTCOME_UNAVAILABLE, PATH_THUNDER, log_enrichment_call,
-        )
-        log_enrichment_call(PATH_THUNDER, OUTCOME_UNAVAILABLE)
+        _melde_ausfall(reihe)
         logger.warning("Gewitter-Anreicherung fehlgeschlagen", exc_info=True)
 
     cape_leiter, potenzial_leiter = _schwellen_fuer_reihe(reihe, location)
@@ -437,6 +434,39 @@ def _hole_eintraege(
     else:
         signale = provider.fetch_thunder_signals(location, von, bis)
     return [(_EINZELWERT_FELD, signale or {})]
+
+
+def _hole_mit_journal(
+    quelle_name: str, location: "Location", von: datetime, bis: datetime,
+) -> list:
+    """`_hole_eintraege` mit einer Journalzeile JE QUELLE (#3879): im gemeinsamen
+    Pfad verdeckte ein Erfolg in einem Gebiet den Ausfall im anderen. Ohne einen
+    einzigen Wert (Fenster jenseits des Horizonts, Ort ausserhalb des Gitters) ist
+    ueber die Quelle nichts belegt: keine Zeile."""
+    from providers.enrichment_health import (
+        OUTCOME_OK, OUTCOME_UNAVAILABLE, PATH_THUNDER, log_enrichment_call,
+    )
+
+    pfad = f"{PATH_THUNDER}_{quelle_name}"
+    try:
+        eintraege = _hole_eintraege(quelle_name, location, von, bis)
+    except Exception:
+        log_enrichment_call(pfad, OUTCOME_UNAVAILABLE)
+        raise
+    if any(wert is not None for _feld, werte in eintraege for wert in werte.values()):
+        log_enrichment_call(pfad, OUTCOME_OK)
+    return eintraege
+
+
+def _melde_ausfall(reihe: "NormalizedTimeseries") -> None:
+    """Es fehlen Gewitterdaten und niemand vertritt die Quelle (#3879): Journal fuer
+    den Betrieb, Markierung an der Reihe fuer den Hinweis im Bericht."""
+    from providers.enrichment_health import (
+        OUTCOME_UNAVAILABLE, PATH_THUNDER, log_enrichment_call,
+    )
+
+    log_enrichment_call(PATH_THUNDER, OUTCOME_UNAVAILABLE)
+    reihe.meta.thunder_unavailable = True
 
 
 def _wende_eintraege_an(
@@ -503,8 +533,7 @@ def _fetch_primaerquelle(
     aeusseren Fang in `enrich_thunder()` (Spec AC-5)."""
     from providers.base import ThunderSourceUnavailableError
     from providers.enrichment_health import (
-        OUTCOME_FALLBACK, OUTCOME_OK, OUTCOME_UNAVAILABLE, PATH_THUNDER,
-        log_enrichment_call,
+        OUTCOME_FALLBACK, OUTCOME_OK, PATH_THUNDER, log_enrichment_call,
     )
     from providers.thunder_routing import thunder_vertretung_for
 
@@ -515,35 +544,32 @@ def _fetch_primaerquelle(
     # hier also keine eigene Absicherung (Spec AC-4).
     aktive_quelle = quelle
     try:
-        eintraege = _hole_eintraege(quelle, location, von, bis)
+        eintraege = _hole_mit_journal(quelle, location, von, bis)
     except ThunderSourceUnavailableError:
         ersatz = thunder_vertretung_for(quelle)
         if ersatz is None or ersatz == bereits_befragt:
-            log_enrichment_call(PATH_THUNDER, OUTCOME_UNAVAILABLE)
+            _melde_ausfall(reihe)
             return
         aktive_quelle = ersatz
         # Wirft die Vertretung selbst, propagiert die Ausnahme zum aeusseren
         # Fang in `enrich_thunder()` -- DORT wird die Zeile geschrieben (AC-12),
         # sonst entstuenden zwei fuer denselben Vorgang.
-        eintraege = _hole_eintraege(ersatz, location, von, bis)
-
-    if not any(werte for _feld, werte in eintraege):
-        # Gueltige, aber leere Antwort ("kein Gewitter in Sicht") -- ein
-        # Erfolg. Als Ausfall gebucht meldete jede ruhige Wetterlage einen
-        # Dauerausfall.
-        log_enrichment_call(PATH_THUNDER, OUTCOME_OK)
-        return
+        eintraege = _hole_mit_journal(ersatz, location, von, bis)
 
     gefuellt = _wende_eintraege_an(reihe, eintraege, basis)
-    if not gefuellt:
-        log_enrichment_call(PATH_THUNDER, OUTCOME_OK)
-        return
-
     if aktive_quelle == quelle:
+        # Auch eine gueltige, aber leere Antwort ("kein Gewitter in Sicht") ist
+        # ein Erfolg. Als Ausfall gebucht meldete jede ruhige Wetterlage einen
+        # Dauerausfall.
         log_enrichment_call(PATH_THUNDER, OUTCOME_OK)
-        logger.info(
-            "Gewittersignale von '%s': %d Zeitpunkte gefuellt", quelle, gefuellt
-        )
+        if gefuellt:
+            logger.info(
+                "Gewittersignale von '%s': %d Zeitpunkte gefuellt", quelle, gefuellt
+            )
+        return
+    if not gefuellt:
+        # #3879 AC-5: Hauptquelle ausgefallen, Vertretung ohne einen Wert.
+        _melde_ausfall(reihe)
         return
 
     # #1492 S2a AC-4: Herkunft vermerken. Merge-Schutz (Known Limitations 3):

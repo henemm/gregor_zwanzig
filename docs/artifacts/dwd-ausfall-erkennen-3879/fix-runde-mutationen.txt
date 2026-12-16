@@ -1,0 +1,49 @@
+Mutationen Fix-Runde #3879 (F001, F002). Rueckspielen aus externer Kopie, per cmp geprueft.
+
+## fr Horizont 51->99
+RC 1 ROT
+E           AssertionError: assert [('2026-12-16...8T10:00:00Z')] == [('2026-12-16...8T09:00:00Z')]
+E           providers.base.ThunderSourceUnavailableError: [fr_direct] Gewitterquelle nicht erreichbar (3 Punkt(e) versucht, alle gescheitert)
+E           providers.base.ThunderSourceUnavailableError: [fr_direct] Gewitterquelle nicht erreichbar (3 Punkt(e) versucht, alle gescheitert)
+FAILED tests/unit/test_gewitterquelle_totalausfall_anbieter.py::test_fr_horizont_endet_nach_stunde_51
+FAILED tests/unit/test_gewitterquelle_totalausfall_anbieter.py::test_fr_nur_jenseits_des_horizonts_wird_nicht_gefragt
+FAILED tests/unit/test_gewitterquelle_totalausfall_anbieter.py::test_fr_lauf_rueckfall_endet_am_horizont_des_aelteren_laufs
+cmp identisch: True
+
+## fr Horizont 51->40
+RC 1 ROT
+E           AssertionError: assert [] == [('2026-12-16...8T09:00:00Z')]
+E           AssertionError: assert [] == [('2026-12-16...8T07:00:00Z')]
+FAILED tests/unit/test_gewitterquelle_totalausfall_anbieter.py::test_fr_horizont_endet_nach_stunde_51
+FAILED tests/unit/test_gewitterquelle_totalausfall_anbieter.py::test_fr_lauf_rueckfall_endet_am_horizont_des_aelteren_laufs
+cmp identisch: True
+
+## fr Horizont 51->50
+RC 1 ROT
+E           AssertionError: assert [] == [('2026-12-16...8T09:00:00Z')]
+FAILED tests/unit/test_gewitterquelle_totalausfall_anbieter.py::test_fr_horizont_endet_nach_stunde_51
+cmp identisch: True
+
+## fr Horizont 51->52
+RC 1 ROT
+E           AssertionError: assert [('2026-12-16...8T10:00:00Z')] == [('2026-12-16...8T09:00:00Z')]
+E           AssertionError: assert [('2026-12-16...8T10:00:00Z')] == []
+E           AssertionError: assert [('2026-12-16...8T07:00:00Z')] == [('2026-12-16...8T07:00:00Z')]
+FAILED tests/unit/test_gewitterquelle_totalausfall_anbieter.py::test_fr_horizont_endet_nach_stunde_51
+FAILED tests/unit/test_gewitterquelle_totalausfall_anbieter.py::test_fr_nur_jenseits_des_horizonts_wird_nicht_gefragt
+FAILED tests/unit/test_gewitterquelle_totalausfall_anbieter.py::test_fr_lauf_rueckfall_endet_am_horizont_des_aelteren_laufs
+cmp identisch: True
+
+## fr Horizontpruefung im Lauf-Rueckfall entfernt
+RC 1 ROT
+E           providers.base.ThunderSourceUnavailableError: [fr_direct] Gewitterquelle nicht erreichbar (3 Punkt(e) versucht, alle gescheitert)
+FAILED tests/unit/test_gewitterquelle_totalausfall_anbieter.py::test_fr_lauf_rueckfall_endet_am_horizont_des_aelteren_laufs
+cmp identisch: True
+
+## go failingSince > -> >=
+RC 1 ROT
+    --- FAIL: TestFailingSince3879/gleichzeitig_fehlversuch_zuerst (0.00s)
+        enrichment_failing_since_test.go:110: failing_since: erwartet <nil>, bekommen 2026-12-10T10:00:00Z
+    --- FAIL: TestFailingSince3879/gleichzeitig_erfolg_in_der_vorgaengerdatei (0.00s)
+        enrichment_failing_since_test.go:110: failing_since: erwartet <nil>, bekommen 2026-12-10T10:00:00Z
+cmp identisch: True

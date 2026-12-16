@@ -154,10 +154,13 @@ class ProviderNotImplementedError(ProviderError):
 
 class ThunderSourceUnavailableError(Exception):
     """Optionales Signal fuer ThunderSignalProvider-Implementierungen (#1492
-    S2a): wird geworfen, wenn ALLE tatsaechlich versuchten Abrufe eines
-    Aufrufs an einer Verbindungs-/Zeitueberschreitung scheiterten -- NICHT
-    bei einer erfolgreichen, aber leeren/ausserhalb-des-Gitters-Antwort und
-    NICHT bei nur TEILWEISE gescheiterten Punkten. Kein Provider MUSS ihn
+    S2a): wird geworfen, wenn ein Aufruf mindestens einen endgueltigen Fehlschlag
+    hatte (Netz-/Zeitfehler, HTTP-Fehler, 404 auch beim aeltesten Lauf,
+    unlesbare DWD-Datei) und NICHTS geliefert wurde (#3879, ADR-0140). Der
+    Rueckfall auf einen aelteren Lauf ist kein endgueltiger Fehlschlag. NICHT
+    bei einer erfolgreichen, aber leeren/ausserhalb-des-Gitters-Antwort,
+    NICHT bei nur TEILWEISE gescheiterten Abrufen und NICHT fuer Stunden
+    jenseits des Modellhorizonts (kein Abruf). Kein Provider MUSS ihn
     werfen; ohne ihn gilt weiterhin das alte Fail-soft-Verhalten (leeres
     Ergebnis). Der Vertrag von ThunderSignalProvider ("wirft NIE") bleibt
     fuer den AEUSSEREN Aufrufer (enrich_thunder) unveraendert -- dieser Typ

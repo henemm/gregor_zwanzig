@@ -97,6 +97,9 @@ class ForecastMeta:
     # ("model_5xx") from the WEATHER-05b per-metric gap fill ("metric_gap"), so
     # the two mechanisms don't silently overwrite each other's fallback_model.
     fallback_reason: Optional[str] = None
+    # Issue #3879: Gewitterquelle ausgefallen und keine Vertretung hat geliefert
+    # (Anzeige: output/renderers/fallback_notice.py).
+    thunder_unavailable: bool = False
     # Issue #1991 AC-5: die vom Provider tatsaechlich verwendete Hoehe (Open-Meteo
     # meldet sie im Response-Feld "elevation" zurueck) -- None wenn unbekannt/
     # nicht gemeldet.

@@ -12,6 +12,7 @@ import time
 from datetime import datetime, timedelta, timezone
 
 import pytest
+from freezegun import freeze_time
 
 from _dwd_neue_ablage import Haenger, lauf_text
 from providers import dwd, dwd_eu, meteofrance
@@ -203,6 +204,45 @@ def test_fr_fenster_jenseits_des_horizonts_ist_kein_ausfall(monkeypatch):
     with fr_server(monkeypatch, lambda _l, _z: 404):
         ergebnis = _fr_abruf(ab_h=96)
     assert set(ergebnis.values()) <= {None}
+
+
+# Feste Uhr, damit Lauf-Raster (3 h) und Stundenwechsel nicht mitreden. Um 13:20 UTC
+# ist 06 UTC der juengste gefragte Lauf, 03 UTC der davor.
+_FR_UHR = "2026-12-16T13:20:00+00:00"
+_FR_LAUF = "2026-12-16T06.00.00Z"
+
+
+def _fr_fenster(start: datetime, stunden: int) -> dict:
+    with freeze_time(_FR_UHR, tick=True):
+        return meteofrance.MeteoFranceDirectProvider().fetch_thunder_signals_multi(
+            [KORSIKA], start, start + timedelta(hours=stunden))[KORSIKA.name]
+
+
+def test_fr_horizont_endet_nach_stunde_51(monkeypatch):
+    """Gemessene Grenze: 18.12. 09 UTC ist +51 h nach dem Lauf und wird geholt, 10 UTC
+    ist +52 h und wird nie gefragt (der Dienst haette auch dort geliefert)."""
+    inhalt = fr_datei(0.25)
+    with fr_server(monkeypatch, lambda _l, _z: inhalt) as srv:
+        ergebnis = _fr_fenster(datetime(2026, 12, 18, 8, tzinfo=timezone.utc), 2)
+        assert srv.abrufe == [(_FR_LAUF, "2026-12-18T09:00:00Z")]
+    assert ergebnis == {1: 0.25, 2: None}
+
+
+def test_fr_nur_jenseits_des_horizonts_wird_nicht_gefragt(monkeypatch):
+    """+52 h allein: kein Abruf, kein Ausfall, obwohl der Dienst 404 antworten wuerde."""
+    with fr_server(monkeypatch, lambda _l, _z: 404) as srv:
+        ergebnis = _fr_fenster(datetime(2026, 12, 18, 9, tzinfo=timezone.utc), 1)
+        assert srv.abrufe == []
+    assert ergebnis == {1: None}
+
+
+def test_fr_lauf_rueckfall_endet_am_horizont_des_aelteren_laufs(monkeypatch):
+    """18.12. 07 UTC ist +49 h fuer den juengsten Lauf (fehlt noch, 404), aber +52 h
+    fuer den davor: der wird nicht mehr gefragt, und das ist kein Ausfall."""
+    with fr_server(monkeypatch, lambda _l, _z: 404) as srv:
+        ergebnis = _fr_fenster(datetime(2026, 12, 18, 6, tzinfo=timezone.utc), 1)
+        assert srv.abrufe == [(_FR_LAUF, "2026-12-18T07:00:00Z")]
+    assert ergebnis == {1: None}
 
 
 # ---------------------------------------------------------------------------

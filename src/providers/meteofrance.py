@@ -235,6 +235,10 @@ THUNDER_RUN_SAFETY_HOURS = 6
 # Rueckfall auf hoechstens zwei aeltere Laeufe bei 404 (je 3h aelter), macht
 # bis zu 12h zurueck ab dem geflooreten `now`.
 THUNDER_RUN_FALLBACK_STAGES = 2
+# #3879: groesster Zeitschritt je Lauf. Gemessen 2026-12-16 (Laeufe 21, 00 und 03
+# UTC, Blitzdichte und Hagel): +51h liefert, ab +52h antwortet der Dienst mit 404
+# wie bei einem fehlenden Lauf. Darueber hinaus wird gar nicht erst abgerufen.
+THUNDER_MAX_TIMESTEP = 51
 
 
 def _is_retryable_error(exception: BaseException) -> bool:
@@ -704,6 +708,17 @@ class MeteoFranceDirectProvider:
                 time.monotonic() - t_fenster, downloads, cache_treffer,
             )
 
+        def _jenseits_des_horizonts(ziel: datetime, lauf: datetime) -> bool:
+            return (ziel - lauf) > timedelta(hours=THUNDER_MAX_TIMESTEP)
+
+        def _ergebnis_oder_ausfall() -> Dict[str, Dict[int, Optional[float]]]:
+            """#3879 (ADR-0140): mindestens ein endgueltiger Fehlschlag und keine
+            Lieferung ist ein Ausfall -- auch wenn das Budget zu Ende ging."""
+            _fenster_zeile()
+            if fehlgeschlagen > 0 and downloads == 0:
+                raise ThunderSourceUnavailableError(self.name, versucht)
+            return ergebnis
+
         try:
             now = datetime.now(timezone.utc)
             # `run` bleibt der 3h-Lauf (unveraendert) und damit der Nullpunkt
@@ -730,9 +745,12 @@ class MeteoFranceDirectProvider:
             for gruppe in _thunder_gruppen(zustaendig):
                 bbox = _thunder_rechteck(gruppe)
                 for offset in offsets:
-                    time_str = (base + timedelta(hours=offset)).strftime(
-                        "%Y-%m-%dT%H:%M:%SZ"
-                    )
+                    ziel = base + timedelta(hours=offset)
+                    time_str = ziel.strftime("%Y-%m-%dT%H:%M:%SZ")
+                    if _jenseits_des_horizonts(ziel, lauf_kandidaten[lauf_index]):
+                        for loc in gruppe:
+                            ergebnis[_ort_schluessel(loc)][offset] = None
+                        continue
                     # AC-9: Fenster, das ein frueherer Abruf (anderer Ort,
                     # anderer Aufrufer) schon geladen hat, wird wiederverwendet.
                     # Deshalb liegt die Zeitgrenzen-Pruefung UNTER dem
@@ -756,8 +774,7 @@ class MeteoFranceDirectProvider:
                                 signal_label,
                                 THUNDER_FETCH_DEADLINE_SECONDS,
                             )
-                            _fenster_zeile()
-                            return ergebnis
+                            return _ergebnis_oder_ausfall()
                         while True:
                             versucht += 1
                             try:
@@ -812,6 +829,10 @@ class MeteoFranceDirectProvider:
                                     f"{_run_str(lauf_kandidaten[lauf_index])}"
                                     f"{coverage_suffix}"
                                 )
+                                if _jenseits_des_horizonts(
+                                    ziel, lauf_kandidaten[lauf_index]
+                                ):
+                                    break  # raw bleibt None, kein Fehlschlag
                                 restzeit = deadline_at - time.monotonic()
                                 if restzeit <= 0:
                                     logger.warning(
@@ -821,8 +842,8 @@ class MeteoFranceDirectProvider:
                                         signal_label,
                                         THUNDER_FETCH_DEADLINE_SECONDS,
                                     )
-                                    _fenster_zeile()
-                                    return ergebnis
+                                    fehlgeschlagen += 1  # abgebrochener Versuch
+                                    return _ergebnis_oder_ausfall()
                                 continue
                             except Exception as e:
                                 fehlgeschlagen += 1
@@ -841,19 +862,13 @@ class MeteoFranceDirectProvider:
                     for loc in gruppe:
                         schluessel = _ort_schluessel(loc)
                         ergebnis[schluessel][offset] = werte[schluessel]
+        except ThunderSourceUnavailableError:
+            raise
         except Exception:
             logger.warning("%s-Abruf fehlgeschlagen", signal_label, exc_info=True)
             _fenster_zeile()
             return {schluessel: {} for schluessel in ergebnis}
-        # #1492 S2a Implementation Details Punkt 3: NACH dem try/except, damit
-        # der neue Ausnahmetyp nicht vom generischen `except Exception:`
-        # darueber verschluckt wird -- er soll zum Aufrufer (thunder_enrichment)
-        # durchschlagen. Die budgetbedingten Fruehausstiege oben (`return
-        # ergebnis`) pruefen bewusst NICHT auf Ausfall (Known Limitations 1).
-        _fenster_zeile()
-        if versucht > 0 and fehlgeschlagen == versucht:
-            raise ThunderSourceUnavailableError(self.name, versucht)
-        return ergebnis
+        return _ergebnis_oder_ausfall()
 
     def fetch_thunder_signals_multi(
         self,
