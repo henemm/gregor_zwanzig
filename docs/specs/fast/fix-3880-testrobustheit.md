@@ -3,7 +3,7 @@ entity_id: fix_3880_testrobustheit
 type: test
 created: 2026-12-16
 updated: 2026-12-16
-status: draft
+status: implemented
 version: "1.0"
 tags: [tests, robustheit]
 supersedes: []
