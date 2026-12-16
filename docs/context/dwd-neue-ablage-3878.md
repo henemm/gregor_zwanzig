@@ -133,3 +133,10 @@ Innere Namen, auf die sich Tests und Umsetzung stützen: `dwd_icon_gitter.baue_u
 - Geprüft: Die neuen Dateien aller 13 D2-Größen enthalten genau eine GRIB-Nachricht (Schritte 0 und 12); die alten teils vier.
 - Geänderte Testaussage: Dauerhafter Serverfehler in `de_direct` erwartet `ThunderSourceUnavailableError` (seit #1492 vereinbart; der alte Test war schon vorher rot).
 - Hinweis der Leitung wAQ: bis 08:15 Uhr MEZ kein Volllauf und keine großen parallelen Testläufe auf dem Server (#3877 misst unter Last); einzelne Testdateien nacheinander sind in Ordnung.
+
+## Übergabe an Phase 7 (16.12.2026, 11:10 MEZ)
+
+- Umsetzung, zwei Adversary-Runden (VERIFIED) und Volllauf (30.955 grün, `qa_gate.py --run` rc=0) sind fertig, Commit e4c96c16b; origin/main samt #3880 ist enthalten. Nicht neu implementieren, keinen weiteren lokalen Volllauf starten: #3877 ist auf dem Server dran (Absprache der Leitung wAQ).
+- Einziges Hindernis für Phase 7: Das PO-Briefing gilt als veraltet. Nach dem Briefing wurden in der Spec nur drei Markierungen geändert (status approved, Haken bei Approved, Label „AC-11 (nachgelagert)“), kein Kriterium. Weg: po-briefer-Agent, `workflow.py set-briefing docs/briefings/dwd-neue-ablage-3878.md`, dann `phase phase7_validate` und /60-validate.
+- Offen: Pull Request, Deploy, AC-11 auf Staging und Prod, Nachweis im Issue.
+- Bewusst offen: F-A2 (verdrängtes Gitter bleibt im Speicher, LOW). Hinweis für #3879 steht dort als Kommentar.

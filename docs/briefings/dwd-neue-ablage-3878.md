@@ -1,7 +1,7 @@
 ---
 spec_file: docs/specs/modules/fix_3878_dwd_neue_ablage.md
-spec_sha256: 464dd75bfb4b4668c7217b0ca8b572b3dc09043393bd6eeea3920be954e6d820
-spec_frozen_sha256: 07906d4deff0d131825daceef85ed4284d7b0363c0975d0c9c1e2454546e737a
+spec_sha256: 4bd11d7bf040410474377fc2a487b6ae668efdb507a8c4589e302c88a75f7c27
+spec_frozen_sha256: 8515b160361e97c57682909337043cf9920e3b74f50a2577c7fe328519f1a992
 ---
 
 # PO-Briefing: dwd-neue-ablage-3878
@@ -12,20 +12,21 @@ spec_frozen_sha256: 07906d4deff0d131825daceef85ed4284d7b0363c0975d0c9c1e2454546e
 
 ## Was gebaut wird
 
-Gregor holt Gewittersignale und die Notfall-Wettervorhersage wieder vom DWD, nun aus dessen neuer Datenablage, für Deutschland, Alpen und Europa.
+Gregor holt Gewittersignale und die Notfall-Vorhersage wieder direkt vom DWD, nun aus dessen neuer Datenablage.
 
 ## Definition of Done
 
-Staging-Bericht kommt echt mit Gewitterdaten an, fünf Orte weichen höchstens 3 °C von Open-Meteo ab, und im Produktions-Log stehen keine 404.
+Fünf Orte weichen live höchstens 3 °C von Open-Meteo ab, ein Staging-Bericht enthält Gewitterdaten, und das Produktions-Log zeigt keine 404.
 
 ## Wie geprüft wird
 
-Tests mit echten DWD-Aufzeichnungen belegen Werte, Randfälle und Fehler; ein Livetest vergleicht fünf Orte, der Produktions-Log-Check folgt erst nach Livegang.
+Tests mit echten DWD-Aufzeichnungen belegen Werte, Randfälle und Fehler; Livetest und Produktions-Log-Prüfung laufen erst nach Auslieferung.
 
 ## Kritische Anmerkungen
 
-- Fällt die Koordinatendatei des DWD aus, fehlen alle DWD-Werte; Erkennung als Ausfall bleibt bewusst bei Ticket 3879.
-- Neue Abfrage-Technik und neue Architektur-Entscheidung (ADR) kommen dazu, im Ticket nicht verlangt, aber ohne neue Software-Abhängigkeit.
+- Fällt die Koordinatendatei des DWD aus, fehlen alle DWD-Werte; die Ausfall-Erkennung bleibt bewusst bei Ticket 3879.
+- Neue Lesetechnik samt neuem Architektur-Beschluss ist im Ticket nicht verlangt, kommt aber ohne neue Software-Abhängigkeit.
+- Einzelne Zellen weichen von Open-Meteo ab (München 6,5 gegen 8,1 °C); der Vergleich gilt nur bei gleicher Höhe.
 
 ## Freigabe-Frage
 
