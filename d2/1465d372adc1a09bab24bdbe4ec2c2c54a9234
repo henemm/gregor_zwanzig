@@ -1,0 +1,52 @@
+{
+  "verified_commit": "d21465d372adc1a09bab24bdbe4ec2c2c54a9234",
+  "findings": [
+    {
+      "ac": "AC-11",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Staging-Anteil: Trip-Bericht (Stubai 47.1/11.0) de und en echt zugestellt, briefing_mail_validator Exit 0. Staging-Protokoll ab 10:41 UTC: 178 DWD-Downloads, Gewittersignale von de_direct 56 bis 203 Zeitpunkte gefuellt, keine 404-, Rueckfall- oder 'nicht abrufbar'-Meldung des DWD-Wegs. Prod-Anteil folgt nach dem Deploy.",
+      "workflow": "dwd-neue-ablage-3878"
+    },
+    {
+      "ac": "AC-9",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Weitere Segmente, der zweite Trip-Bericht und die Orte-Berichte: downloads=0, nur Cache-Treffer (64 bis 217) im Staging-Protokoll.",
+      "workflow": "dwd-neue-ablage-3878"
+    },
+    {
+      "ac": "AC-10",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Live-Tests auf demselben Commit gegen opendata.dwd.de und Open-Meteo: 22 passed, ICON-D2 und ICON-EU, fuenf Orte hoechstens 3 Grad Abweichung. ICON-EU (Korsika) nur hier gemessen, nicht per Staging-Bericht.",
+      "workflow": "dwd-neue-ablage-3878"
+    },
+    {
+      "ac": "Regression Orte-Bericht",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Orte-Bericht de und en auf Staging zugestellt, email_spec_validator Exit 0.",
+      "workflow": "dwd-neue-ablage-3878"
+    }
+  ],
+  "verified_at": "2026-12-16T10:42:26.221725+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Berichte de/en auf Staging zugestellt, DWD-Gewittersignale aus neuer Ablage gefuellt, keine 404",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "dwd-neue-ablage-3878": {
+      "verdict": "VERIFIED: Berichte de/en auf Staging zugestellt, DWD-Gewittersignale aus neuer Ablage gefuellt, keine 404",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-16T10:42:26.221725+00:00"
+    }
+  }
+}
