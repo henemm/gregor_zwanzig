@@ -1,0 +1,52 @@
+{
+  "verified_commit": "10f05f7b13fa3fe7918176334537f9e5a2ca31e4",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "telegram",
+      "evidence": "Fester Ausblick mit dem Code des Staging-Checkouts 10f05f7b gebaut (build_texts, Testdaten): 'leicht \u00b7 4 Uhr (mittel \u00b7 7 Uhr)', EN 'light \u00b7 4:00 (medium \u00b7 7:00)'. EINSCHRAENKUNG: per echtem Versand nicht ausloesbar, weil resolve_trip_view jedem Trip eine Ausblick-Auswahl gibt; die echten Nachrichten zeigen deshalb die gedrehte Tabelle.",
+      "workflow": "fix-3873-telegram-leerzeichen"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "telegram",
+      "evidence": "Gleicher Lauf: 'R2.0 \u00b7 9 Uhr (9.0 \u00b7 14 Uhr)', 'W45 \u00b7 9 Uhr (75 \u00b7 15 Uhr)', EN entsprechend. Echte Staging-Trip-Nachrichten DE und EN mit 3-Tages-Ausblick zugestellt (Validator Exit 0), keine Klammer klebt an einer Uhrzeit (dort kam kein Spitzenwert-Paar vor).",
+      "workflow": "fix-3873-telegram-leerzeichen"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "telegram",
+      "evidence": "Umbruch bei 56 Zeichen nur durch Kern-Tests und CI belegt, auf Staging nicht gesondert ausgeloest; im Staging-Code-Lauf DE bricht die Zeile vor einem ganzen Wert um.",
+      "workflow": "fix-3873-telegram-leerzeichen"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "mail/sms",
+      "evidence": "Trip-Mail DE und EN, SMS und Premium-SMS DE auf Staging: Validatoren Exit 0. Zeichengleichheit durch Kanal-Goldens in der CI belegt. Telegram-Live-Test 10 passed, 0 skipped.",
+      "workflow": "fix-3873-telegram-leerzeichen"
+    }
+  ],
+  "verified_at": "2026-12-16T19:03:41.069184+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Fester Ausblick mit Leerzeichen (Staging-Code, DE/EN); echte Telegram-, Mail- und SMS-Nachrichten fehlerfrei; fester Zweig per Versand nicht ausloesbar",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "fix-3873-telegram-leerzeichen": {
+      "verdict": "VERIFIED: Fester Ausblick mit Leerzeichen (Staging-Code, DE/EN); echte Telegram-, Mail- und SMS-Nachrichten fehlerfrei; fester Zweig per Versand nicht ausloesbar",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-16T19:03:41.069184+00:00"
+    }
+  }
+}
