@@ -1,32 +1,32 @@
 ---
 spec_file: docs/specs/modules/fix_3877_niederschlagsart_temperatur.md
-spec_sha256: a2a9ca2ad00006674c96c7b7f5f7d866d1e2c7db78af7b20d8add8fde12b57d7
-spec_frozen_sha256: 1ed1103a4630621f3377e4a74291ed4dbe49dbba951ce57df3aeb32b8bd7c3d7
+spec_sha256: 17abdfe65ac6d28e3dacb528cc7528cecd93707e05f9b84a58365783fef2504b
+spec_frozen_sha256: dc1b153bc7f583285cbab5062c66d035b822709d7bc92dd4bd3101af841688dc
 ---
 
 # PO-Briefing: niederschlagsart-temperatur-3877
 
 - **Spec:** docs/specs/modules/fix_3877_niederschlagsart_temperatur.md
 - **Issue:** #3877
-- **Erstellt:** 2026-12-15
+- **Erstellt:** 2026-12-16
 
 ## Was gebaut wird
 
-Briefings in allen Kanälen zeigen bei Frost nie mehr Regen und bei Wärme nie mehr Schnee.
+Briefings zeigen bei Frost nie mehr Regen und bei Wärme nie mehr Schnee; Wort, Kürzel und Symbol passen zur Temperatur.
 
 ## Definition of Done
 
-Ein echt zugestelltes Frostort-Briefing zeigt in Mail und Telegram nie „Regen“, und alle Tests laufen grün.
+Ein echt zugestelltes Staging-Briefing eines Frostorts nennt in Mail und Telegram nie Regen als Art, alle zehn Kriterien sind durch Tests belegt.
 
 ## Wie geprüft wird
 
-Tests über den echten Wetterabruf und alle Kanäle belegen Regel und Grenzwerte; echte Bergorte wurden bereits vorab gemessen.
+Automatische Tests mit echtem Abruf prüfen Schwellen, Gewitter, gefrierenden Regen und alle vier Kanäle; die Quelldaten selbst werden nicht neu gemessen.
 
 ## Kritische Anmerkungen
 
-- Auch das Wettersymbol, die Wetter-Schnittstelle und Wärme-Schnee ändern sich, über die Anfrage hinaus, aber gleiche Ursache.
-- Schwellen -2 und +5 °C gewählt; im Zwischenbereich gilt bewusst die Quelle.
-- Gefrierender Regen bleibt immer erhalten, auch bei absurder Temperatur.
+- Gewitter bei Frost behält das Gewittersymbol, nur die Art wird Schnee (kein Schneegewitter-Symbol vorhanden).
+- Der Wettercode in Wetterausgabe und Vergleich ist künftig angeglichen, nicht mehr der Rohwert der Quelle.
+- Gefrierender Regen bleibt bei jeder Temperatur unverändert, auch bei absurden Werten wie -50 °C.
 
 ## Freigabe-Frage
 
