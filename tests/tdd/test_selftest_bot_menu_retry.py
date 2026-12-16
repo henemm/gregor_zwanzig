@@ -25,6 +25,7 @@ import json
 import socketserver
 import threading
 import time
+import types
 from contextlib import contextmanager
 
 import pytest
@@ -63,19 +64,19 @@ class _Script:
       ("raw", status, bytes)    -> HTTP-Status + roher Body
       ("short",)                -> 200, Content-Length größer als der Body,
                                    dann Verbindung zu (IncompleteRead, F001)
-    `times` hält je Anfrage time.monotonic() beim Eingang fest (F003).
+    `events` hält je Anfrage "Anfrage" beim Eingang fest (F003).
     """
 
     def __init__(self, steps):
         self.steps = list(steps)
         self.count = 0
-        self.times: list[float] = []
+        self.events: list[str | float] = []
         self.lock = threading.Lock()
         self.release = threading.Event()
 
     def next_step(self):
         with self.lock:
-            self.times.append(time.monotonic())
+            self.events.append("Anfrage")
             idx = self.count
             self.count += 1
         return self.steps[min(idx, len(self.steps) - 1)]
@@ -456,23 +457,25 @@ def test_f002_unreachable_menu_plus_other_fail_scopes_fazit_line(ps, monkeypatch
 
 
 def test_f003_pause_schedule_measured_at_server(ps, monkeypatch):
-    """F003: ohne Spy, Zeitstempel am Server. Sofort-429, Pause 0,2 s:
-    erste Anfrage ohne Pause, Abstand 1->2 ≈ 0,2 s, 2->3 ≈ 0,4 s
-    (Verdopplung), nach der 3. Anfrage keine weitere Pause."""
+    """F003: Anfragen am echten Server und angeforderte Pausen stehen in EINER
+    Ereignisfolge, ohne Wandzeit (#3880: riss unter Serverlast). Sofort-429,
+    Pause 0,2 s: keine Pause vor der ersten Anfrage, dann 0,2 s, dann 0,4 s
+    (Verdopplung), nach der 3. Anfrage keine weitere.
+    Bekannte Grenze: eine zusätzliche Pause, die nicht über `time.sleep` des
+    Moduls läuft, sieht der Test nicht; wandert eine erwartete dorthin ab,
+    fehlt sie in der Folge und der Test wird rot."""
     monkeypatch.setattr(ps, "MENU_RETRY_PAUSE", 0.2)
     monkeypatch.setattr(ps, "MENU_ATTEMPTS", 3)
+    # Hier hängt nichts: das Zeitlimit darf unter Last nur nicht zuschlagen.
+    monkeypatch.setattr(ps, "MENU_TIMEOUT", 60)
     with _menu_server([("json", 429, {"ok": False, "error_code": 429})]) as (base, script):
-        t0 = time.monotonic()
+        # Nur der Name `time` in `ps`; das globale time.sleep bleibt echt.
+        uhr = types.SimpleNamespace(**{**vars(time), "sleep": script.events.append})
+        monkeypatch.setattr(ps, "time", uhr)
         finding = ps.check_bot_menu("tok", EXPECTED, api_base=base)
-        t_end = time.monotonic()
 
     assert finding["status"] == "UNREACHABLE", finding
-    assert script.count == 3
-    t1, t2, t3 = script.times
-    assert t1 - t0 < 0.15, f"Pause vor dem ersten Versuch: {t1 - t0:.3f}s"
-    assert abs((t2 - t1) - 0.2) <= 0.1, f"Abstand 1->2: {t2 - t1:.3f}s, erwartet 0,2"
-    assert abs((t3 - t2) - 0.4) <= 0.1, f"Abstand 2->3: {t3 - t2:.3f}s, erwartet 0,4"
-    assert t_end - t3 < 0.15, f"Pause nach dem letzten Versuch: {t_end - t3:.3f}s"
+    assert script.events == ["Anfrage", 0.2, "Anfrage", 0.4, "Anfrage"], script.events
 
 
 def test_f004_detail_names_cause(ps):
