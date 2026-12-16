@@ -84,3 +84,12 @@ if __name__=='__main__':
             print(f,a.shape,a.dtype,'nodata',nd,(a==nd).sum() if nd is not None else '', 'min/max',v.min() if v.size else None,v.max() if v.size else None,tags.get('GRIB_UNIT'),tags.get('GRIB_ELEMENT'),tags.get('GRIB_PDS_PDTN'),f'{t*1000:.0f}ms')
         except Exception as e: print(f,type(e).__name__,e)
 ```
+
+## Analysis
+
+- **Typ:** Fehler (fremder Dienst hat die Ablage abgeschaltet), Ursache belegt: beide `BASE_URL` zeigen auf gelöschte Verzeichnisse, dazu neues Gitter und Format.
+- **Umfang:** neu `src/providers/dwd_icon_gitter.py` (~130 Zeilen), `dwd.py` (~±80), `dwd_eu.py` (~±40); Tests und Aufzeichnungen zusätzlich. Innerhalb der Grenze von 250 Zeilen App-Code.
+- **Risiko:** mittel. Alle Werte hängen jetzt an der richtigen Zellzuordnung; abgesichert durch echte Aufzeichnungen und Vergleich gegen eine zweite Quelle.
+- **Empfehlung:** Weg A. Alternativen B–D siehe oben.
+- **Koordinatenfehler** zählen als fehlgeschlagener Abruf, nicht als „kein Gewitter“; Ergebnis wird nicht gemerkt.
+- **Offene Produktfragen:** keine.
