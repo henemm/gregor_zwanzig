@@ -870,4 +870,4 @@ class TestEscalationWithinWindowShowsPeak:
         tg = _render_telegram(
             [_stage(hourly_thunder=_ESCALATION_DAY_HOURLY, thunder="HIGH")]
         )
-        assert "leicht · 5 Uhr(hoch · 15 Uhr)" in tg, tg  # #3712: Orte-Stundenform
+        assert "leicht · 5 Uhr (hoch · 15 Uhr)" in tg, tg  # #3712: Orte-Stundenform

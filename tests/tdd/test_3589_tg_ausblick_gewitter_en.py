@@ -113,7 +113,7 @@ def test_f002_fester_zweig_en_tag_gemischter_token_mit_blitz():
     Regressionsanker gegen eine Ueberkorrektur der LOW-Regel in EN."""
     zeile = _ausblick_zeile("en", thunder="HIGH", hourly_thunder=(
         HourlyValue(hour=11, value=1), HourlyValue(hour=15, value=3)))
-    assert zeile.endswith("⚡light · 11:00(high · 15:00)"), zeile  # #3712
+    assert zeile.endswith("⚡light · 11:00 (high · 15:00)"), zeile  # #3712
 
 
 def _gedreht(lang: str, outlook_metrics, **stufe):
