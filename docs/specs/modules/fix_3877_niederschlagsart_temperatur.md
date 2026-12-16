@@ -7,6 +7,7 @@ status: draft
 version: "1.0"
 workflow: niederschlagsart-temperatur-3877
 tags: [openmeteo, precip_type, wmo_code, kanal-paritaet]
+supersedes: [fix_3245_niederschlagsart (AC-3 für Frost)]
 ---
 
 # Niederschlagsart und Wettersymbol folgen der Temperatur (#3877)
@@ -46,7 +47,7 @@ Schicht: Python-Core (`src/app/`, `src/providers/`). Kein Go- und kein Frontend-
 | `src/providers/openmeteo.py` | MODIFY | ein Aufruf in `_abschliessen`; `_parse_precip_type` bleibt unverändert |
 | `src/providers/fixture.py` | MODIFY | derselbe Aufruf im Offline-Spiegel (wie ADR-0122) |
 | `tests/tdd/test_fix_3877_niederschlagsart_temperatur.py` | CREATE | Kern-Tests über den echten `fetch_forecast` |
-| `docs/adr/0138-niederschlagsart-folgt-der-temperatur.md`, `docs/adr/README.md` | CREATE / MODIFY | Entscheidung und Index-Zeile |
+| `docs/adr/0139-niederschlagsart-folgt-der-temperatur.md`, `docs/adr/README.md` | CREATE / MODIFY | Entscheidung und Index-Zeile |
 | `docs/reference/decision_matrix.md` | MODIFY | Quelle und Regel; `wmo_code` ist nicht mehr der Rohcode |
 | `docs/specs/modules/fix_3245_niederschlagsart.md` | MODIFY | Hinweis bei AC-3 (siehe Known Limitations), erst mit der Umsetzung |
 
@@ -79,7 +80,7 @@ Schicht: Python-Core (`src/app/`, `src/providers/`). Kein Go- und kein Frontend-
 - Es wird nie eine Art angelegt: trockene Stunden (0,0 mm) bleiben ohne Art, ihr Code folgt derselben Regel, damit das Symbol nicht Regen bei Frost zeigt. Menge, Neuschnee, `thunder_level` und `hail_flag` bleiben unverändert.
 - Die Temperatur ist die endgültige nach dem Lückenfüllen, auch wenn sie erst aus dem Ersatzmodell kommt; deshalb läuft die Funktion nach `_enrich_thunder`, nicht in `_parse_response`.
 - Idempotent: die Ausgabe bleibt bei erneutem Lauf unverändert (die Regel bildet nur auf Codes ab, die selbst wieder Fixpunkte sind).
-- Danach ist `wmo_code` nicht mehr der Rohcode der Quelle (ADR-0138, `decision_matrix.md`).
+- Danach ist `wmo_code` nicht mehr der Rohcode der Quelle (ADR-0139, `decision_matrix.md`).
 
 **Schwellen:** Jennings et al. 2018 (Nature Communications): die Grenze Regen/Schnee liegt an 95 % der Stationen zwischen -0,4 und 2,4 °C; -2 und 5 °C liegen mit Abstand außerhalb, die Regel greift nur bei eindeutigem Widerspruch.
 
@@ -116,7 +117,7 @@ Kern-Schicht, lokaler HTTP-Server liefert eine OpenMeteo-förmige Antwort an den
 
 - AC-1 bis AC-10 durch Kern-Tests belegt, Tests vorher rot, danach grün.
 - Staging-Nachweis: echt zugestelltes Briefing eines Frostorts in Mail und Telegram, in dem nie „Regen“ als Art steht (Validator laut `mail_validators.md`).
-- ADR-0138, Index und `decision_matrix.md` aktualisiert; Hinweis in `fix_3245_niederschlagsart.md` AC-3 eingetragen.
+- ADR-0139, Index und `decision_matrix.md` aktualisiert; Hinweis in `fix_3245_niederschlagsart.md` AC-3 eingetragen.
 
 ## Acceptance Criteria
 
@@ -161,7 +162,7 @@ Kern-Schicht, lokaler HTTP-Server liefert eine OpenMeteo-förmige Antwort an den
 
 ## Architektur-Entscheidung (ADR)
 
-- **ADR-Nr.:** ADR-0138 (neu, `docs/adr/0138-niederschlagsart-folgt-der-temperatur.md`)
+- **ADR-Nr.:** ADR-0139 (neu, `docs/adr/0139-niederschlagsart-folgt-der-temperatur.md`)
 - **Rationale:** `wmo_code` ist nach dem Abruf nicht mehr der Rohcode der Quelle, sondern der an die Ortstemperatur angeglichene; das ist eine Entscheidung über die gemeinsame Datenquelle aller Kanäle und braucht Nachvollziehbarkeit. Ergänzt ADR-0122 (gleiches Muster), ändert ADR-0095 und ADR-0106 nicht.
 
 ## Changelog

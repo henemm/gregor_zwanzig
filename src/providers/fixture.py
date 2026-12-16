@@ -25,6 +25,7 @@ from app.models import (
     PrecipType,
     ThunderLevel,
 )
+from app.precip_consistency import gleiche_niederschlagsart_an
 from providers.base import ProviderError
 
 if TYPE_CHECKING:
@@ -163,7 +164,9 @@ class FixtureProvider:
             model="fixture",
             grid_res_km=0.0,
         )
-        # Issue #3106 / ADR-0122: Offline-Spiegel derselben Normalisierung.
-        return normalisiere_bewoelkung(
-            NormalizedTimeseries(meta=meta, data=data_points), location.elevation_m,
+        # Issue #3877 / ADR-0139 und Issue #3106 / ADR-0122: Offline-Spiegel
+        # derselben Normalisierungen.
+        timeseries = gleiche_niederschlagsart_an(
+            NormalizedTimeseries(meta=meta, data=data_points)
         )
+        return normalisiere_bewoelkung(timeseries, location.elevation_m)

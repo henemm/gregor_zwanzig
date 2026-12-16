@@ -20,6 +20,22 @@ leer. Grenze: OpenMeteo liefert **keinen Schneeregen** (`MIXED`), der bleibt
 der Radar-/GeoSphere-Quelle vorbehalten. Die Totalausfall-Ersatzprovider
 (DWD, Météo-France) liefern keine Art.
 
+**Angleichung an die Temperatur (#3877, ADR-0139):** Am Ausgang des Abrufs
+(`OpenMeteoProvider._abschliessen`, Offline-Spiegel `FixtureProvider`) gleicht
+`src/app/precip_consistency.py` Wettercode und vorhandene Art an die endgültige
+Temperatur `t2m_c` an, auch wenn sie erst aus dem Ersatzmodell kommt:
+
+| Temperatur | Wettercode | vorhandene Art |
+|---|---|---|
+| unter -2,0 °C | 51/61→71, 53/63→73, 55/65→75, 80/81→85, 82→86; 95/96/99 bleiben | Regen wird Schnee |
+| ab 5,0 °C | 71→61, 73→63, 75→65, 77→51, 85→80, 86→82 | Schnee wird Regen |
+| dazwischen | Quelle gilt | Quelle gilt |
+
+Gefrierender Regen (56/57, 66/67) und `MIXED` bleiben bei jeder Temperatur;
+ohne Temperatur oder ohne Wettercode ändert sich nichts, eine Art wird nie neu
+angelegt. **`wmo_code` ist nach dem Abruf deshalb nicht mehr der Rohcode der
+Quelle**, auch nicht in MCP- und Vergleichsausgabe.
+
 ## Fallback-Kette (in dieser Reihenfolge)
 
 | Stufe | Was | Wo im Code | Referenz |

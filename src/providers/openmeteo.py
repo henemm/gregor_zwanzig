@@ -45,6 +45,7 @@ from app.models import (
     Provider,
     ThunderLevel,
 )
+from app.precip_consistency import gleiche_niederschlagsart_an
 from providers import call_log
 from providers.base import ProviderError, ProviderRequestError
 from providers.http import (
@@ -1368,6 +1369,10 @@ class OpenMeteoProvider:
         # `enrich_ensemble` gekoppelt — Alarm-Laeufe schalten das Ensemble ab
         # (Bug #288) und brauchen das Gewittersignal trotzdem.
         self._enrich_thunder(timeseries, location, bereits_befragt=bereits_befragt)
+
+        # Issue #3877 / ADR-0139: Art und Wettercode folgen der ENDGUELTIGEN
+        # Temperatur (nach dem Lueckenfuellen, nach der Gewitter-Ableitung).
+        gleiche_niederschlagsart_an(timeseries)
 
         # Issue #3106 / ADR-0122: wirksame Bewoelkung, genau einmal je Abruf.
         return normalisiere_bewoelkung(timeseries, location.elevation_m)
