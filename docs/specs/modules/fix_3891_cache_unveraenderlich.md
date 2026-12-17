@@ -3,7 +3,7 @@ entity_id: fix_3891_cache_unveraenderlich
 type: bugfix
 created: 2026-12-16
 updated: 2026-12-16
-status: draft
+status: implemented
 workflow: fix-3891-cache-unveraenderlich
 supersedes: []
 version: "1.0"
