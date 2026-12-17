@@ -1,0 +1,5 @@
+Nachtrag zu F004: Statusabfrage (volllauf_sperre.py status), 20 s nach dem Start des zweiten
+Gregor-Volllaufs (qa_gate.py --run, gestartet nach der Serverprüfung um 23:44:29 MEZ, 16.12.2026).
+Aus der Sitzungsausgabe übernommen, nicht nachträglich erzeugt:
+
+Halter: Projekt gregor_zwanzig (PID 92212, seit 19 s)
