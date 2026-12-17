@@ -514,9 +514,10 @@ def _ausblick_zeilen(lang: str = "de", *, auswahl=None, result=None, note: str |
     from output.renderers.email.compare_html import _build_location_outlook_rows
 
     roh = preset(auswahl or AUSBLICK_ZAHLEN)
-    loc = (result or voll_result()).locations[0]
-    rows = _build_location_outlook_rows(loc, auswahl or AUSBLICK_ZAHLEN, None, lang,
-                                        ampel=resolve_ampel(roh))
+    ergebnis = result or voll_result()
+    rows = _build_location_outlook_rows(ergebnis.locations[0], auswahl or AUSBLICK_ZAHLEN, None,
+                                        lang, ampel=resolve_ampel(roh),
+                                        time_window=ergebnis.time_window)
     assert len(rows) == 3, f"Vorbedingung: drei Ausblick-Tage erwartet: {rows}"
     if note:
         rows[1] = {**rows[1], "note": note}

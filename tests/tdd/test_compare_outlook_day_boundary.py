@@ -152,3 +152,18 @@ def test_midnight_window_outlook_skips_both_detail_days():
         f"Ausblick-Beschriftungen {labels} enthalten die Wochentage der im "
         f"Detail gezeigten Tage {sorted(forbidden)} (AC-7)."
     )
+
+
+def test_midnight_window_22_4_shows_three_days_after_both_detail_days(monkeypatch):
+    """AC-7 mit Fenster 22-04 Uhr und einer Vorhersage, die ueber den Morgen nach
+    dem dritten Ausblickstag hinausreicht: genau drei Tage ab `target_date + 2`."""
+    from tests.tdd._ausblick_tagesfenster_helfer import Wetter, anbieter_einhaengen
+
+    anbieter_einhaengen(monkeypatch, Wetter())
+    target = utc_tag()
+    result, loc_result = _run_engine((22, 4), target)
+
+    assert _days_of(loc_result, loc_result.hourly_data) == [
+        target, target + timedelta(days=1)]
+    assert _outlook_weekday_labels(result) == [
+        _WEEKDAYS_DE[(target + timedelta(days=n)).weekday()] for n in (2, 3, 4)]

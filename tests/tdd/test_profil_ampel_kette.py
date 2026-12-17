@@ -548,7 +548,7 @@ def test_vergleich_uebersicht_ohne_auswahl_folgt_der_ampel():
 def test_vergleich_ausblick_folgt_der_ampel(ampel, erwartet):
     """``_render_location_outlook`` -> ``render_outlook_table``: Wind 47 km/h."""
     from output.renderers.email.compare_html import _render_location_outlook
-    html = _render_location_outlook(_ort(ausblick=True), 0, ampel=ampel)
+    html = _render_location_outlook(_ort(ausblick=True), 0, ampel=ampel, time_window=(9, 16))
     assert f"background:{_tone_bg(erwartet)};" in html
     andere = "yellow" if erwartet == "orange" else "orange"
     assert f"background:{_tone_bg(andere)};" not in html
@@ -562,7 +562,8 @@ def test_vergleich_ausblick_mit_metrikauswahl_folgt_der_ampel(ampel, erwartet):
     im festen Zweig von ``render_outlook_table``. Wind 47 km/h: Skitouren
     orange, Allgemein gelb (Adversary-Nachbefund, AC-20 Kette)."""
     from output.renderers.email.compare_html import _render_location_outlook
-    html = _render_location_outlook(_ort(ausblick=True), 0, ["wind"], ampel=ampel)
+    html = _render_location_outlook(_ort(ausblick=True), 0, ["wind"], ampel=ampel,
+                                    time_window=(9, 16))
     assert f"background:{_tone_bg(erwartet)};" in html
     andere = "yellow" if erwartet == "orange" else "orange"
     assert f"background:{_tone_bg(andere)};" not in html
@@ -570,8 +571,10 @@ def test_vergleich_ausblick_mit_metrikauswahl_folgt_der_ampel(ampel, erwartet):
 
 def test_vergleich_ausblick_mit_metrikauswahl_unterscheidet_die_ampeln():
     from output.renderers.email.compare_html import _render_location_outlook
-    ski = _render_location_outlook(_ort(ausblick=True), 0, ["wind"], ampel=SKI)
-    allg = _render_location_outlook(_ort(ausblick=True), 0, ["wind"], ampel=ALLG)
+    ski = _render_location_outlook(_ort(ausblick=True), 0, ["wind"], ampel=SKI,
+                                   time_window=(9, 16))
+    allg = _render_location_outlook(_ort(ausblick=True), 0, ["wind"], ampel=ALLG,
+                                    time_window=(9, 16))
     assert ski != allg
 
 

@@ -369,7 +369,7 @@ def render_comparison_text(
             # (#1366-Erfahrung), die Zellen muessen trotzdem uebereinstimmen.
             _build_location_outlook_rows(
                 loc_result, outlook_metrics, outlook_metric_formats, lang,
-                ampel=ampel_ort)
+                ampel=ampel_ort, time_window=result.time_window)
             if outlook_enabled and loc_result.outlook_hourly_data else []
         )
         # Fix #1505 (AC-4): bei eingeschaltetem Ausblick ohne Zeilen (weder
@@ -843,7 +843,8 @@ def render_compare_telegram(
             loc_result, dedup_ids, lang, metric_formats, unresolved_count,
             (outlook_enabled, outlook_metrics, outlook_metric_formats,
              None if ampel is None
-             else ampel_mit_bezug(ampel, bezug_fuer(loc_result.location))),
+             else ampel_mit_bezug(ampel, bezug_fuer(loc_result.location)),
+             result.time_window),
             zaehle_fehlende=zaehle_fehlende, fallback=show_fallback_notice,
             vortag=(vortag or {}).get(loc_result.location.id),
             report_type=report_type or "evening", stunden=stunden,
@@ -1131,11 +1132,12 @@ def _telegram_ausblick(loc_result, outlook: tuple, lang: Lang) -> tuple[str, dic
     (``_build_location_outlook_rows``), Form aus dem Trip-Telegram
     (``narrow._outlook_lines``). Schalter aus oder bewusst leere Liste ->
     nichts; eingeschaltet ohne Daten -> benannter Zustand wie in der Mail."""
-    enabled, metrics, formats, ampel = outlook
+    enabled, metrics, formats, ampel, time_window = outlook
     if not enabled or metrics == []:
         return "", {}
     rows = (
-        _build_location_outlook_rows(loc_result, metrics, formats, lang, ampel=ampel)
+        _build_location_outlook_rows(
+            loc_result, metrics, formats, lang, ampel=ampel, time_window=time_window)
         if loc_result.outlook_hourly_data else []
     )
     rumpf, da = ausblick_teile(rows, metrics, lang, ampel=ampel) if rows else (

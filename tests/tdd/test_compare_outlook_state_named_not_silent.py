@@ -263,7 +263,8 @@ def test_ac3_html_empty_rows_after_filtering_shows_state_text_no_engine_log(capl
     )
 
     with caplog.at_level(logging.DEBUG, logger=_ENGINE_LOGGER):
-        html = _render_location_outlook(loc, 0, outlook_metrics=[], ampel=resolve_ampel(None))
+        html = _render_location_outlook(loc, 0, outlook_metrics=[], ampel=resolve_ampel(None),
+                                        time_window=(9, 16))
 
     assert _STATE_TEXT in html, (
         "Eine durch Metrik-Filterung leere Zeilenliste muss trotz "

@@ -125,6 +125,45 @@ def test_ac4_folgemorgen_ergibt_keine_vierte_oder_leere_zeile(monkeypatch):
     assert [r["weekday"] for r in rows] == ["Do", "Fr", "Sa"]
 
 
+def test_ac4_letzte_fensterstunde_des_folgemorgens_zaehlt_mit(monkeypatch):
+    """GIVEN Fenster 20-6 WHEN am Sonntag um 6 Uhr -17 Grad und um 7 Uhr -29 Grad sind
+    THEN steht -17 in der Samstagszeile und -29 nirgends."""
+    sonntag = date(2026, 12, 20)
+    kalt = {(sonntag, 6): {"t2m_c": -17.0}, (sonntag, 7): {"t2m_c": -29.0}}
+    anbieter_einhaengen(monkeypatch, Wetter(lambda t: kalt.get((t.date(), t.hour))))
+    tage, werte = ausblick_telegram(wetterlauf(vergleich(20, 6)))
+    assert tage == ["Do", "Fr", "Sa"]
+    assert "17" in werte["Temperatur"][2], werte
+    assert "29" not in " ".join(werte["Temperatur"]), werte
+
+
+def test_start_gleich_ende_ist_ein_fenster_von_einer_stunde(monkeypatch):
+    """Fenster 12-12 meint die Stunde 12 desselben Tags, kein Fenster über Mitternacht:
+    Überblick nur Di 12 Uhr, Ausblick ab Mi, Abruf nicht länger als sonst. Nur der
+    Sofortvergleich reicht so ein Fenster durch (ein Abo fällt auf 4-19 zurück),
+    darum hier der Motor direkt."""
+    from freezegun import freeze_time
+
+    from services.comparison_engine import ComparisonEngine
+
+    anbieter = anbieter_einhaengen(monkeypatch, Wetter())
+
+    def lauf(fenster):
+        with freeze_time("2026-12-15T05:00:00+00:00"):
+            return ComparisonEngine.run([ort()], fenster, ZIELTAG,
+                                        official_alerts_enabled=False).locations[0]
+
+    punkte = lauf((12, 12))
+    assert [dp.ts.isoformat() for dp in punkte.hourly_data] == ["2026-12-15T11:00:00"]
+    lokal = {dp.ts.replace(tzinfo=timezone.utc).astimezone(ZoneInfo("Europe/Vienna")).date()
+             for dp in punkte.outlook_hourly_data}
+    assert lokal == {ZIELTAG + timedelta(days=n) for n in (1, 2, 3)}
+    abrufende = anbieter.fenster[-1][1]
+    anbieter = anbieter_einhaengen(monkeypatch, Wetter())
+    lauf((9, 16))
+    assert abrufende == anbieter.fenster[-1][1]
+
+
 def test_fenster_ist_pflichtangabe_im_zeilenbau():
     """Kein stiller Rückfall auf 4-19 Uhr: ohne Fenster bricht der Zeilenbau ab."""
     from output.renderers.email.compare_html import _build_location_outlook_rows
@@ -185,3 +224,23 @@ def test_ac11_fenster_ist_maximum_aus_bisherigem_ende_und_ortsende():
     assert spaeter == west, "innerhalb einer Stunde muss der Abrufbereich gleich bleiben"
     # Östlich von UTC endet der Ortstag früher: das bisherige Ende bleibt.
     assert compare_fetch_window(jetzt, COMPARE_FORECAST_HOURS, tz=ZoneInfo("Europe/Vienna")) == ohne
+
+
+@pytest.mark.parametrize("zone, jetzt, letzter_ortstag", [
+    # Halbstundenzone: 03:40 UTC ist schon 00:10 Uhr am 15., der volle Stundenbeginn
+    # 03:00 UTC aber noch 23:30 Uhr am 14.
+    ("America/St_Johns", datetime(2026, 12, 15, 3, 40, tzinfo=timezone.utc), date(2026, 12, 19)),
+    # Ortsdatum schon einen Tag weiter als UTC: 01 Uhr am 16.
+    ("Pacific/Auckland", datetime(2026, 12, 15, 12, 5, tzinfo=timezone.utc), date(2026, 12, 20)),
+    # Ortsdatum noch einen Tag zurück: 21 Uhr am 14.; kein Abruf über den 18. hinaus,
+    # massgeblich ist das bisherige UTC-Ende am 19.
+    ("America/Los_Angeles", datetime(2026, 12, 15, 5, 5, tzinfo=timezone.utc), date(2026, 12, 18)),
+])
+def test_ac11_abrufende_folgt_dem_ortsdatum(zone, jetzt, letzter_ortstag):
+    from services.comparison_engine import compare_fetch_window
+
+    ortsende = datetime(letzter_ortstag.year, letzter_ortstag.month, letzter_ortstag.day,
+                        23, 59, 59, tzinfo=ZoneInfo(zone)).astimezone(timezone.utc)
+    utc_ende = datetime(2026, 12, 19, 23, 59, 59, tzinfo=timezone.utc)
+    ende = compare_fetch_window(jetzt, 96, tz=ZoneInfo(zone))[1]
+    assert ende == max(utc_ende, ortsende)

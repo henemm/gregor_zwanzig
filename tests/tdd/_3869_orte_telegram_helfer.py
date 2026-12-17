@@ -134,7 +134,8 @@ def ort(name: str = "Nordheim", index: int = 0, *, hourly=None, outlook=None, **
 def ergebnis(*orte):
     from app.user import ComparisonResult
 
-    return ComparisonResult(locations=list(orte) or [ort()], time_window=(6, 23),
+    # #3900: Fenster ganzer Tag -- die Ausblickpunkte liegen auf 1, 4, ... 22 Uhr.
+    return ComparisonResult(locations=list(orte) or [ort()], time_window=(0, 23),
                             target_date=ZIELTAG, created_at=datetime(2026, 12, 15, 5, 0))
 
 

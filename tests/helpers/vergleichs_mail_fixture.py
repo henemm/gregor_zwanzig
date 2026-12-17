@@ -76,8 +76,10 @@ def build_result(*, mit_fehlerort: bool = True):
                             lon=11.39 + 0.4 * i, elevation_m=574 + 100 * i,
                             timezone="Europe/Vienna")
         stunden = [_dp(datetime(2026, 10, 29, h - 1, 0), i, h) for h in range(8, 17)]
+        # #3900: der Ausblick rechnet nur im Tagesfenster (9-16 Uhr) -- die acht Punkte
+        # je Tag liegen deshalb auf 9..16 Uhr Ortszeit (Werte wie zuvor).
         ausblick = [] if i == 2 else [
-            _dp(datetime(2026, 10, 30, 0, 0) + timedelta(days=d, hours=s), i, 8 + s // 2)
+            _dp(datetime(2026, 10, 30, 8, 0) + timedelta(days=d, hours=s // 3), i, 8 + s // 2)
             for d in range(3) for s in range(0, 24, 3)
         ]
         orte.append(LocationResult(

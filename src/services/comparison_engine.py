@@ -47,7 +47,7 @@ KONTINGENT_CODE = "abruf_kontingent_erschoepft"
 
 
 def compare_fetch_window(
-    now: datetime, hours: int = COMPARE_FORECAST_HOURS,
+    now: datetime, hours: int = COMPARE_FORECAST_HOURS, tz: Optional["ZoneInfo"] = None,
 ) -> tuple[datetime, datetime]:
     """Abruf-Fenster des Ortsvergleichs (Issue #2234), beide Werte in UTC.
 
@@ -56,11 +56,19 @@ def compare_fetch_window(
     Fenster liefert also dieselben Daten wie ``now .. now+hours`` (kein
     Extra-Tag), ist aber innerhalb einer Stunde identisch und deckt spaetere
     Aufrufe desselben Zieltags -- erst damit greift die Covers-Regel des
-    geteilten Caches und der Single-Flight im Vergleich."""
+    geteilten Caches und der Single-Flight im Vergleich.
+
+    Issue #3900: mit Ortszone ``tz`` reicht das Fenster mindestens bis zum Ende
+    des letzten ORTStags -- in UTC-8 endete der dritte Ausblickstag sonst um
+    15 Uhr. Massgeblich ist das Stundenende, sonst spraenge das Ende in
+    Halbstunden-Zonen mitten in der Stunde."""
     now_utc = to_utc(now)
     start = now_utc.replace(minute=0, second=0, microsecond=0)
     target_day = (now_utc + timedelta(hours=hours)).date()
     end = datetime.combine(target_day, time(23, 59, 59), tzinfo=timezone.utc)
+    if tz is not None:
+        ortstag = local_dt(start + timedelta(hours=hours, minutes=59), tz).date()
+        end = max(end, to_utc(datetime.combine(ortstag, time(23, 59, 59), tzinfo=tz)))
     return start, end
 
 
@@ -79,7 +87,8 @@ def _fetch_compare_series(
     from providers.base import get_provider
     from services.segment_weather import SegmentWeatherService
 
-    start, end = compare_fetch_window(datetime.now(timezone.utc), hours)
+    start, end = compare_fetch_window(
+        datetime.now(timezone.utc), hours, tz=location_tz(loc))
     point = GPXPoint(lat=loc.lat, lon=loc.lon, elevation_m=loc.elevation_m,
                      distance_from_start_km=0.0)
     segment = TripSegment(
@@ -222,6 +231,12 @@ class ComparisonEngine:
         # Issue #347: configurable sunny-hours DNI band (GZ_SUNNY_* env overrides)
         settings = Settings()
         results: List[LocationResult] = []
+        start_hour, end_hour = time_window
+        ueber_mitternacht = start_hour > end_hour
+        if ueber_mitternacht:
+            # Issue #3900: der Ausblick beginnt einen Tag spaeter und braucht
+            # den Morgen nach seinem dritten Tag.
+            forecast_hours += 48
 
         for loc in locations:
             try:
@@ -269,15 +284,20 @@ class ComparisonEngine:
                 # Fail-soft: reicht der Vorhersagehorizont nicht mehr fuer
                 # drei Folgetage, entstehen weniger Zeilen (kein Crash).
                 _last_detail_day = target_date
-                if time_window[0] > time_window[1]:
-                    from datetime import timedelta as _td
-
-                    _last_detail_day = target_date + _td(days=1)
+                if ueber_mitternacht:
+                    _last_detail_day = target_date + timedelta(days=1)
                 _outlook_days = sorted(
                     {d for _dp, d in _by_local_day if d > _last_detail_day}
                 )[:3]
+                # Issue #3900: bei einem Fenster ueber Mitternacht gehoert der
+                # Morgen nach dem letzten Ausblickstag noch zu dessen Zeile.
+                _folgemorgen = (
+                    _outlook_days[-1] + timedelta(days=1)
+                    if ueber_mitternacht and _outlook_days else None
+                )
                 outlook_hourly_data = [
                     dp for dp, d in _by_local_day if d in _outlook_days
+                    or (d == _folgemorgen and local_dt(dp.ts, tz).hour <= end_hour)
                 ]
                 if not outlook_hourly_data:
                     # Fix #1505 (AC-2): erfolgreicher Fetch, aber kein
@@ -292,7 +312,6 @@ class ComparisonEngine:
 
                 # Filter by target date and time window (Issue #1361/#1372
                 # S1b: inkl. Mitternachts-Uebergang, AC-3).
-                start_hour, end_hour = time_window
                 # Window length (inclusive) drives the sunshine SHARE bonus (#366)
                 window_hours = (
                     end_hour - start_hour + 1 if start_hour <= end_hour

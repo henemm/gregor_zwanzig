@@ -85,8 +85,8 @@ _PLAIN_OUTLOOK_HEADINGS = ("3-Tages-Ausblick",)
 # ---------------------------------------------------------------------------
 
 def _day_points(day: date, temp_lo: float, temp_hi: float, precip_total: float):
-    """Vier Stundenpunkte eines Kalendertages (UTC 02/08/14/20 = Ortszeit
-    04/10/16/22 in Europe/Vienna — derselbe Kalendertag, kein Tagesuebergang)."""
+    """Vier Stundenpunkte eines Kalendertages (UTC 07/09/11/14 = Ortszeit
+    09/11/13/16 in Europe/Vienna — im Tagesfenster 9-16 Uhr, #3900)."""
     from app.models import ForecastDataPoint, ThunderLevel
 
     temps = [temp_lo, (temp_lo + temp_hi) / 2, temp_hi, (temp_lo + temp_hi) / 2]
@@ -97,7 +97,7 @@ def _day_points(day: date, temp_lo: float, temp_hi: float, precip_total: float):
             precip_1h_mm=precip_total / 4, pop_pct=55, cloud_total_pct=50,
             thunder_level=ThunderLevel.NONE, visibility_m=20000,
         )
-        for h, t in zip((2, 8, 14, 20), temps)
+        for h, t in zip((7, 9, 11, 14), temps)
     ]
 
 

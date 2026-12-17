@@ -1472,6 +1472,7 @@ def _build_location_outlook_rows(
     lang: Lang = "de",
     *,
     ampel: dict,
+    time_window: tuple[int, int],
 ) -> list[dict]:
     """AC-5/AC-8: bis zu 3 Tages-Zeilen aus `outlook_hourly_data`, ueber
     denselben Aggregator (`summarize_points`) und denselben Zeilenbau
@@ -1481,7 +1482,14 @@ def _build_location_outlook_rows(
     Issue #1378: die Zeitzone kommt aus dem EINEN Aufloeser (`location_tz`,
     Vorrang `SavedLocation.timezone`, sonst Koordinaten) statt aus der frueheren
     Ad-hoc-Kette `location.timezone or "UTC"` -- die fiel fuer jeden Ort ohne
-    gepflegtes Feld still auf Serverzeit zurueck (AC-5)."""
+    gepflegtes Feld still auf Serverzeit zurueck (AC-5).
+
+    Issue #3900: ``time_window`` (Tagesfenster des Abos, Pflicht ohne
+    Vorgabe) gilt fuer jede Groesse. Die Punkte gehen ueber denselben Filter
+    wie der Ueberblick, bei einem Fenster ueber Mitternacht also Abend d bis
+    Morgen d+1. Ein Tag ohne Fensterstunde (der Folgemorgen nach dem letzten
+    Ausblickstag) ergibt keine Zeile."""
+    from services.comparison_engine import _filter_by_target_date_and_window
     from services.weather_metrics import summarize_points
 
     # Issue #1361/#1368 (AC-8): eine bewusst geleerte Auswahl ergibt KEINE
@@ -1493,12 +1501,20 @@ def _build_location_outlook_rows(
 
     tz = location_tz(loc.location)
 
+    start_hour, end_hour = time_window
+
     rows = []
-    for day, day_points in _group_by_calendar_day(loc.outlook_hourly_data, tz):
+    for day, _ in _group_by_calendar_day(loc.outlook_hourly_data, tz):
+        day_points = _filter_by_target_date_and_window(
+            loc.outlook_hourly_data, day, start_hour, end_hour, tz)
+        if not day_points:
+            continue
         summary = summarize_points(day_points)
         weekday = fmt_weekday(day, lang)
         rows.append(_outlook_row(
             summary, day_points, weekday, tz, metrics=outlook_metrics,
+            # Issue #3900: ohne Fenster gaelte fuer Gewitter 4-19 Uhr.
+            day_window_start_hour=start_hour, day_window_end_hour=end_hour,
             # Issue #2049: der Ortsvergleich hat kein `trip_display_config`,
             # aus dem `build_outlook_row` die Zuordnung selbst holen koennte --
             # sie muss hier ausdruecklich ankommen, sonst bleibt der
@@ -1557,7 +1573,7 @@ def _render_location_outlook(
     with_location: bool = False,
     outlook_metric_formats: dict[str, bool] | None = None,
     lang: Lang = "de",
-    *, ampel: dict,
+    *, ampel: dict, time_window: tuple[int, int],
 ) -> str:
     """AC-5/AC-9: Ausblick-Tabelle je Ort; entfaellt fail-soft bei Fehler
     bzw. leerem `outlook_hourly_data` (kein Crash, restliche Mail
@@ -1576,7 +1592,8 @@ def _render_location_outlook(
     if loc.error is not None or not loc.outlook_hourly_data:
         return _render_outlook_unavailable(loc, index, with_location, lang)
     rows = _build_location_outlook_rows(
-        loc, outlook_metrics, outlook_metric_formats, lang, ampel=ampel)
+        loc, outlook_metrics, outlook_metric_formats, lang, ampel=ampel,
+        time_window=time_window)
     if not rows:
         return _render_outlook_unavailable(loc, index, with_location, lang)
     # Issue #1378: dieselbe angeschriebene Zeitbasis wie beim Stundenblock
@@ -2127,6 +2144,7 @@ def render_compare_html(
         return section + _render_location_outlook(
             loc, i, outlook_metrics, with_location=not section,
             outlook_metric_formats=outlook_metric_formats, lang=lang, ampel=ampel_ort,
+            time_window=result.time_window,
         )
 
     per_location_html = "".join(

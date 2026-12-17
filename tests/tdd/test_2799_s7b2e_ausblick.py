@@ -412,7 +412,8 @@ def test_ausblick_orte_gleiche_zellform_kontext_ortshoehe(monkeypatch, lang):
     assert _klartext_zeilen(plain) == [soll], plain
 
     ampel = app.ampel.ampel_mit_bezug(app.ampel.resolve_ampel(_preset()), 1800.0)
-    orte = _build_location_outlook_rows(ort, list(AUSBLICK), None, lang, ampel=ampel)
+    orte = _build_location_outlook_rows(ort, list(AUSBLICK), None, lang, ampel=ampel,
+                                        time_window=(9, 16))
     assert [r["cells"] for r in orte] == [soll]
     punkte = ort.outlook_hourly_data
     route = build_outlook_row(summarize_points(punkte), punkte, "Fr", ZoneInfo("Europe/Vienna"),

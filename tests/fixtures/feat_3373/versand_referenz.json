@@ -215,7 +215,7 @@
      },
      "outlook": {
       "ampel": null,
-      "example": "10/24",
+      "example": "16/20",
       "format": null,
       "mark": null,
       "reason": null,
@@ -263,7 +263,7 @@
      },
      "outlook": {
       "ampel": null,
-      "example": "60 km/h",
+      "example": "44 km/h",
       "format": "raw",
       "mark": null,
       "reason": null,
@@ -311,7 +311,7 @@
      },
      "outlook": {
       "ampel": null,
-      "example": "84 km/h",
+      "example": "63 km/h",
       "format": "raw",
       "mark": null,
       "reason": null,
@@ -455,7 +455,7 @@
      },
      "outlook": {
       "ampel": null,
-      "example": "sonnig",
+      "example": "wechselhaft",
       "format": "simplified",
       "mark": null,
       "reason": null,
@@ -551,7 +551,7 @@
      },
      "outlook": {
       "ampel": null,
-      "example": "66%",
+      "example": "68%",
       "format": null,
       "mark": null,
       "reason": null,
@@ -599,7 +599,7 @@
      },
      "outlook": {
       "ampel": null,
-      "example": "10200 m",
+      "example": "14400 m",
       "format": null,
       "mark": null,
       "reason": null,
