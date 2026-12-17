@@ -325,6 +325,11 @@ einen bereits vorhandenen Grundvorhersage-Fallback (#1115) **nicht**
 (Merge-Schutz) — wer eine Gewitter-Vertretung zuverlässig erkennen will, prüft
 `fallback_metrics` auf die Gewitter-Feldnamen, nicht den Modellnamen.
 
+**Auch bei Totalausfall von Open-Meteo (#3892).** Liefert ein Direktanbieter die
+Grundvorhersage, läuft derselbe Gewitter-Anschluss samt Vertretung, Journalzeile und
+Hinweis „Gewitterdaten fehlen". Hat der Direktanbieter die Gewittersignale schon selbst
+geliefert (`fr_direct`), verhindert der Füll-Wächter einen zweiten Abruf.
+
 ## Kontingent-Regeln (Open-Meteo)
 
 Der Radar-Pfad dominiert den API-Verbrauch (#1329): geteilter Forecast-Cache +

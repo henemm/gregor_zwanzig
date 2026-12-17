@@ -332,7 +332,6 @@ def test_ac7_ortsvergleich_pfad_zeigt_dieselbe_anhebung_wie_der_trip_pfad(monkey
     OpenMeteoProvider()._enrich_thunder(
         reihe_vergleich,
         Location(latitude=_EU_REST_LAT, longitude=25.80, name="Vergleichsort"),
-        bereits_befragt=_PRIMAERQUELLE_EU_REST,
     )
 
     stufe_vergleich = reihe_vergleich.data[0].thunder_level
