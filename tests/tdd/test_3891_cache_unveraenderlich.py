@@ -212,15 +212,14 @@ def test_ac3_zwei_segmente_mit_derselben_reihe_je_einmal_abgeschwaecht(rand):
     assert stufen == [{ThunderLevel.LOW}, {ThunderLevel.LOW}]
 
 
-def test_ac4_mitwartender_abruf_bleibt_von_der_anpassung_unberuehrt(rand, monkeypatch):
-    """GIVEN zwei gleichzeitige Abrufe, einer wartet im Single-Flight mit
-    WHEN der eine seine Punkte anpasst THEN behaelt der andere die Rohwerte."""
+def _leader_und_wartender(prov, monkeypatch, lat: float, a: str, b: str) -> tuple:
+    """Zwei gleichzeitige Abrufe desselben Punkts; liefert (Leader, Wartender).
+
+    ``erster`` steckt nachweislich schon im Provider-Abruf, bevor ``zweiter``
+    startet -- also ist er der Leader und der andere der Wartende."""
     from services import segment_weather as sw
 
-    prov = rand(DAEMPFUNG_PCT)
     prov.weiter.clear()
-    lat = neue_breite()
-    a, b = neue_kennung("3891a"), neue_kennung("3891b")
     ergebnisse: list = []
     echt = sw._FLIGHTS.run
 
@@ -248,9 +247,78 @@ def test_ac4_mitwartender_abruf_bleibt_von_der_anpassung_unberuehrt(rand, monkey
 
     assert len(prov.abrufe) == 1
     assert sorted(ergebnisse) == [False, True], "Setup: der Zweite hat nicht mitgewartet"
+    return eins, zwei
+
+
+def test_ac4_mitwartender_abruf_bleibt_von_der_anpassung_unberuehrt(rand, monkeypatch):
+    """GIVEN zwei gleichzeitige Abrufe, einer wartet im Single-Flight mit
+    WHEN der eine seine Punkte anpasst THEN behaelt der andere die Rohwerte."""
+    prov = rand(DAEMPFUNG_PCT)
+    a, b = neue_kennung("3891a"), neue_kennung("3891b")
+    eins, zwei = _leader_und_wartender(prov, monkeypatch, neue_breite(), a, b)
+
     _dienst(a)._enrich_ensemble_for_trip(None, [eins])
     assert {dp.thunder_level for dp in eins.timeseries.data} == {ThunderLevel.LOW}
     assert {_werte(dp) for dp in zwei.timeseries.data} == {ROHWERTE}
+
+
+def test_ac4_anpassung_des_mitwartenden_erreicht_weder_leader_noch_cache(rand, monkeypatch):
+    """GIVEN zwei gleichzeitige Abrufe WHEN der MITWARTENDE seine Punkte anpasst
+    THEN behalten der Leader und ein spaeterer Cache-Treffer die Rohwerte."""
+    from services.segment_weather import SegmentWeatherService
+
+    prov = rand(DAEMPFUNG_PCT)
+    lat = neue_breite()
+    a, b = neue_kennung("3891a"), neue_kennung("3891b")
+    eins, zwei = _leader_und_wartender(prov, monkeypatch, lat, a, b)
+
+    _dienst(b)._enrich_ensemble_for_trip(None, [zwei])
+    assert {dp.thunder_level for dp in zwei.timeseries.data} == {ThunderLevel.LOW}
+    assert {_werte(dp) for dp in eins.timeseries.data} == {ROHWERTE}
+
+    drei = SegmentWeatherService(prov).fetch_segment_weather(
+        _segment(lat), enrich_ensemble=False, user_id=a)
+    assert len(prov.abrufe) == 1, "Setup: der dritte Abruf muss ein Cache-Treffer sein"
+    assert {_werte(dp) for dp in drei.timeseries.data} == {ROHWERTE}
+
+
+def test_treffer_aus_vorgaenger_flug_gehoert_nicht_dem_cache(rand, monkeypatch):
+    """GIVEN zwischen Cache-Miss und eigenem Flug hat ein fremder Abruf den Punkt
+    in den Cache geschrieben WHEN der Aufrufer diesen Treffer anpasst THEN sieht
+    ein weiterer Abruf die Rohwerte."""
+    from services import segment_weather as sw
+
+    prov = rand(DAEMPFUNG_PCT)
+    lat = neue_breite()
+    a, b = neue_kennung("3891a"), neue_kennung("3891b")
+    echt = sw._FLIGHTS.run
+    fremder_lief = False
+    aeussere: list = []
+
+    def abruf(uid):
+        return sw.SegmentWeatherService(prov).fetch_segment_weather(
+            _segment(lat), enrich_ensemble=False, user_id=uid)
+
+    def fremder_zuerst(*args, **kw):
+        nonlocal fremder_lief
+        if fremder_lief:  # der fremde Abruf selbst: direkt an das echte run
+            return echt(*args, **kw)
+        fremder_lief = True
+        abruf(b)
+        aeussere.append(echt(*args, **kw))
+        return aeussere[-1]
+
+    monkeypatch.setattr(sw._FLIGHTS, "run", fremder_zuerst)
+    eigener = abruf(a)
+    assert len(prov.abrufe) == 1
+    assert [(r.is_leader, r.value.kind) for r in aeussere] == [(True, "hit")], (
+        "Setup: der eigene Flug muss den Treffer des Vorgaengers finden")
+
+    _dienst(a)._enrich_ensemble_for_trip(None, [eigener])
+    assert {dp.thunder_level for dp in eigener.timeseries.data} == {ThunderLevel.LOW}
+    spaeter = abruf(b)
+    assert len(prov.abrufe) == 1, "Setup: der spaetere Abruf muss ein Cache-Treffer sein"
+    assert {_werte(dp) for dp in spaeter.timeseries.data} == {ROHWERTE}
 
 
 def test_ac5_anderer_nutzer_liest_nach_trip_versand_die_rohwerte(rand, post):
@@ -288,19 +356,26 @@ def test_ac6_kennzeichnung_fehlender_gewittersignale_ueberlebt_den_cache(rand):
     assert zweiter.timeseries.meta.thunder_unavailable is True
 
 
-def test_meta_eines_abrufers_gehoert_nicht_dem_cache(rand):
-    """Spec "Implementation Details": auch ``meta`` ist je Abruf eine Kopie."""
+def test_meta_und_signallisten_eines_abrufers_gehoeren_nicht_dem_cache(rand):
+    """Spec "Implementation Details": auch ``meta`` und die Signallisten sind je
+    Abruf eine Kopie -- beim frischen Abruf UND beim Cache-Treffer."""
     from services.segment_weather import SegmentWeatherService
 
     prov = rand(DAEMPFUNG_PCT, ausfall=True)
     dienst, seg = SegmentWeatherService(prov), _segment(neue_breite())
-    erster = dienst.fetch_segment_weather(seg, enrich_ensemble=False)
-    erster.timeseries.meta.thunder_unavailable = False
-    erster.timeseries.data[0].thunder_level_signals.append("fremd")
-    zweiter = dienst.fetch_segment_weather(seg, enrich_ensemble=False)
 
-    assert zweiter.timeseries.meta.thunder_unavailable is True
-    assert zweiter.timeseries.data[0].thunder_level_signals == ["cape"]
+    def abruf():
+        reihe = dienst.fetch_segment_weather(seg, enrich_ensemble=False).timeseries
+        assert len(prov.abrufe) == 1, "Setup: nur der erste Abruf darf frisch sein"
+        return reihe
+
+    reihe = abruf()
+    for veraendert in ("frischer Abruf", "Cache-Treffer"):
+        reihe.meta.thunder_unavailable = False
+        reihe.data[0].thunder_level_signals.append("fremd")
+        reihe = abruf()
+        gesehen = (reihe.meta.thunder_unavailable, reihe.data[0].thunder_level_signals)
+        assert gesehen == (True, ["cape"]), f"{veraendert} teilt sich Daten mit dem Cache"
 
 
 def test_ac7_nur_der_erste_versand_ruft_wetter_ab(rand, post):

@@ -39,7 +39,8 @@ import dataclasses
 import json
 import logging
 import re
-from datetime import datetime, timedelta, timezone
+import threading
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -322,18 +323,38 @@ def _has_gap_beobachten(monkeypatch) -> list[bool]:
 # ---------------------------------------------------------------------------
 
 
-def _konfidenz_nach_abruf(monkeypatch, wert: int = 35) -> None:
-    """Offline fehlt die Ensemble-Konfidenz; nach dem echten Abruf traegt
-    jeder Datenpunkt sie wie nach ``_enrich_ensemble_for_trip``."""
+def _konfidenz_nach_abruf(monkeypatch, berichtstag: date, wert: int = 35) -> None:
+    """Stellt einen Produktfall nach: ``_enrich_ensemble_for_trip`` laeuft je
+    Etappe getrennt und best-effort. Fuer die Berichtsetappe gelingt der
+    Ensemble-Abruf, fuer Folge-Etappen (Segmentbeginn nach ``berichtstag``)
+    scheitert der erste und gelingt ab dem zweiten. Gelingt er, tragen Punkte
+    UND ``aggregated.confidence_pct_min`` den Wert (Schritt 6a). So steht im
+    Ausblick ``ACC –``, die Wetterlage kommt ueber ``_folge_etappen_konfidenz``.
+
+    #3891: frueher kam der Wert beim Folgeabruf nur deshalb an, weil der Helfer
+    die Punkte im gemeinsamen Cache veraendert hatte."""
     import services.segment_weather as sw_mod
 
     original = sw_mod.SegmentWeatherService.fetch_segment_weather
+    lock = threading.Lock()
+    schon_abgerufen: set[tuple] = set()
 
     def _mit_konfidenz(self, segment, *a, **k):
         daten = original(self, segment, *a, **k)
+        schluessel = (segment.start_point.lat, segment.start_point.lon,
+                      segment.end_point.lat, segment.end_point.lon,
+                      segment.start_time, segment.end_time)
+        with lock:
+            erster = schluessel not in schon_abgerufen
+            schon_abgerufen.add(schluessel)
+        if erster and segment.start_time.date() > berichtstag:
+            return daten
         ts = getattr(daten, "timeseries", None)
-        for dp in (ts.data if ts is not None else []):
+        punkte = ts.data if ts is not None else []
+        for dp in punkte:
             dp.confidence_pct = wert
+        if punkte:
+            daten.aggregated.confidence_pct_min = wert
         return daten
 
     monkeypatch.setattr(sw_mod.SegmentWeatherService, "fetch_segment_weather", _mit_konfidenz)
@@ -346,9 +367,11 @@ def test_f004_wetterlage_label_in_versand_und_vorschau(env, monkeypatch):
     byte-gleich zum Stand vor dem Umbau.
 
     Faengt: ``stability_result`` wird nicht berechnet oder nicht gerendert."""
+    from services.trip_report_scheduler import TripReportSchedulerService
     from services.weather_pattern import WeatherPatternService
 
-    _konfidenz_nach_abruf(monkeypatch)
+    # Der Abendbericht gilt fuer den Folgetag.
+    _konfidenz_nach_abruf(monkeypatch, berichtstag=TAG + timedelta(days=1))
     gesehen: list = []
     original = WeatherPatternService.compute_for_trip
 
@@ -359,7 +382,20 @@ def test_f004_wetterlage_label_in_versand_und_vorschau(env, monkeypatch):
 
     monkeypatch.setattr(WeatherPatternService, "compute_for_trip", _beobachtet)
 
+    ersatzweg: list = []
+    original_ersatz = TripReportSchedulerService._folge_etappen_konfidenz
+
+    def _ersatz_beobachtet(self, *a, **k):
+        werte = original_ersatz(self, *a, **k)
+        ersatzweg.append(werte)
+        return werte
+
+    monkeypatch.setattr(
+        TripReportSchedulerService, "_folge_etappen_konfidenz", _ersatz_beobachtet)
+
     versand = _versand(env, NUTZER_A, TRIP_A, "evening")
+    assert len(ersatzweg) == 1 and 35 in ersatzweg[0], (
+        f"Vorbedingung: Wetterlage kommt im Versand ueber den Ersatzweg: {ersatzweg}")
     assert gesehen and gesehen[-1] is not None, f"Vorbedingung: Wetterlage berechnet: {gesehen}"
     ohne = _golden_pfad("versand_evening_langform", "email_html").read_text(encoding="utf-8")
     assert versand["email_html"] != ohne, "AC-1: Wetterlage-Label erscheint nicht in der Mail"

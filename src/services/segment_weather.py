@@ -8,6 +8,7 @@ SPEC: docs/specs/modules/segment_weather.md v1.0
 """
 from __future__ import annotations
 
+import copy
 from datetime import datetime, time, timedelta, timezone
 from typing import TYPE_CHECKING, Optional
 
@@ -331,6 +332,11 @@ class SegmentWeatherService:
         entstehen bei JEDEM Aufruf hier, beim aufrufenden Segment -- nie aus
         einem fremden Cache-Kontext (weder Trip- noch Compare-Identitaet
         sickert je in einen anderen Aufrufer)."""
+        # Issue #3891: der Cache haelt Rohwerte (ADR-0018). Jeder Abruf, auch
+        # Mitwartende des Single-Flight, bekommt eine eigene Kopie, weil
+        # `_apply_ensemble_spreads` die Punkte in-place aendert.
+        timeseries = copy.deepcopy(timeseries)
+
         # OpenMeteo returns full-day (24h) data; aggregation must use only
         # segment hours. Unfiltered timeseries is kept for table display.
         # Issue #1334: Vergleich ueber volle Zeitstempel (geflooret auf die
