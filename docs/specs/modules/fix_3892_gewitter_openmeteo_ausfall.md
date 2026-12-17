@@ -3,7 +3,7 @@ entity_id: fix_3892_gewitter_openmeteo_ausfall
 type: bugfix
 created: 2026-12-16
 updated: 2026-12-16
-status: draft
+status: implemented
 workflow: gewitter-bei-openmeteo-ausfall-3892
 supersedes: []
 version: "1.0"
