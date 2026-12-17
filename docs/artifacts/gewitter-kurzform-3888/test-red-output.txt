@@ -1,0 +1,583 @@
+FFFFFFFFFFFFFFFFFFF..FFFFFFFFFFFFF.F.FF.FFF...........................FF [ 97%]
+..                                                                       [100%]
+=================================== FAILURES ===================================
+_____________ test_ac1_ausfall_steht_am_gewitterwert[sms_text-de] ______________
+tests/unit/test_gewitterausfall_kurzform.py:93: in test_ac1_ausfall_steht_am_gewitterwert
+    assert _token(text, "TH:") == "TH:?"
+E   AssertionError: assert 'TH:-' == 'TH:?'
+E     
+E     - TH:?
+E     ?    ^
+E     + TH:-
+E     ?    ^
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_____________ test_ac1_ausfall_steht_am_gewitterwert[sms_text-en] ______________
+tests/unit/test_gewitterausfall_kurzform.py:93: in test_ac1_ausfall_steht_am_gewitterwert
+    assert _token(text, "TH:") == "TH:?"
+E   AssertionError: assert 'TH:-' == 'TH:?'
+E     
+E     - TH:?
+E     ?    ^
+E     + TH:-
+E     ?    ^
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_________ test_ac1_ausfall_steht_am_gewitterwert[premium_sms_text-de] __________
+tests/unit/test_gewitterausfall_kurzform.py:93: in test_ac1_ausfall_steht_am_gewitterwert
+    assert _token(text, "TH:") == "TH:?"
+E   AssertionError: assert 'TH:-' == 'TH:?'
+E     
+E     - TH:?
+E     ?    ^
+E     + TH:-
+E     ?    ^
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_________ test_ac1_ausfall_steht_am_gewitterwert[premium_sms_text-en] __________
+tests/unit/test_gewitterausfall_kurzform.py:93: in test_ac1_ausfall_steht_am_gewitterwert
+    assert _token(text, "TH:") == "TH:?"
+E   AssertionError: assert 'TH:-' == 'TH:?'
+E     
+E     - TH:?
+E     ?    ^
+E     + TH:-
+E     ?    ^
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+______ test_ac1_ausfall_steht_am_gewitterwert[telegram_kurzform_text-de] _______
+tests/unit/test_gewitterausfall_kurzform.py:93: in test_ac1_ausfall_steht_am_gewitterwert
+    assert _token(text, "TH:") == "TH:?"
+E   AssertionError: assert 'TH:-' == 'TH:?'
+E     
+E     - TH:?
+E     ?    ^
+E     + TH:-
+E     ?    ^
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+______ test_ac1_ausfall_steht_am_gewitterwert[telegram_kurzform_text-en] _______
+tests/unit/test_gewitterausfall_kurzform.py:93: in test_ac1_ausfall_steht_am_gewitterwert
+    assert _token(text, "TH:") == "TH:?"
+E   AssertionError: assert 'TH:-' == 'TH:?'
+E     
+E     - TH:?
+E     ?    ^
+E     + TH:-
+E     ?    ^
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+____________ test_ac2_gefundener_wert_bleibt_und_traegt_das_zeichen ____________
+tests/unit/test_gewitterausfall_kurzform.py:103: in test_ac2_gefundener_wert_bleibt_und_traegt_das_zeichen
+    assert _token(_bericht(_etappe([_meta(fehlt=True)], stufen)).sms_text, "TH:") == ohne + "?"
+E   AssertionError: assert 'TH:M@11(H@13)' == 'TH:M@11(H@13)?'
+E     
+E     - TH:M@11(H@13)?
+E     ?              -
+E     + TH:M@11(H@13)
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+__________ test_ac2_wert_hagel_und_datenluecke[stunden0-None-False-?] __________
+tests/unit/test_gewitterausfall_kurzform.py:121: in test_ac2_wert_hagel_und_datenluecke
+    tag = DailyForecast(thunder_hourly=stunden, hail_flag=hagel, has_data_gap=luecke,
+E   TypeError: DailyForecast.__init__() got an unexpected keyword argument 'thunder_unavailable'
+________ test_ac2_wert_hagel_und_datenluecke[stunden1-True-False-?+HL] _________
+tests/unit/test_gewitterausfall_kurzform.py:121: in test_ac2_wert_hagel_und_datenluecke
+    tag = DailyForecast(thunder_hourly=stunden, hail_flag=hagel, has_data_gap=luecke,
+E   TypeError: DailyForecast.__init__() got an unexpected keyword argument 'thunder_unavailable'
+__________ test_ac2_wert_hagel_und_datenluecke[stunden2-None-True-?] ___________
+tests/unit/test_gewitterausfall_kurzform.py:121: in test_ac2_wert_hagel_und_datenluecke
+    tag = DailyForecast(thunder_hourly=stunden, hail_flag=hagel, has_data_gap=luecke,
+E   TypeError: DailyForecast.__init__() got an unexpected keyword argument 'thunder_unavailable'
+_________ test_ac2_wert_hagel_und_datenluecke[stunden3-True-True-?+HL] _________
+tests/unit/test_gewitterausfall_kurzform.py:121: in test_ac2_wert_hagel_und_datenluecke
+    tag = DailyForecast(thunder_hourly=stunden, hail_flag=hagel, has_data_gap=luecke,
+E   TypeError: DailyForecast.__init__() got an unexpected keyword argument 'thunder_unavailable'
+_____ test_ac2_wert_hagel_und_datenluecke[stunden4-None-False-M@14(H@16)?] _____
+tests/unit/test_gewitterausfall_kurzform.py:121: in test_ac2_wert_hagel_und_datenluecke
+    tag = DailyForecast(thunder_hourly=stunden, hail_flag=hagel, has_data_gap=luecke,
+E   TypeError: DailyForecast.__init__() got an unexpected keyword argument 'thunder_unavailable'
+_____ test_ac2_wert_hagel_und_datenluecke[stunden5-None-True-M@14(H@16)?] ______
+tests/unit/test_gewitterausfall_kurzform.py:121: in test_ac2_wert_hagel_und_datenluecke
+    tag = DailyForecast(thunder_hourly=stunden, hail_flag=hagel, has_data_gap=luecke,
+E   TypeError: DailyForecast.__init__() got an unexpected keyword argument 'thunder_unavailable'
+______ test_ac2_wert_hagel_und_datenluecke[stunden6-True-False-H@14+HL?] _______
+tests/unit/test_gewitterausfall_kurzform.py:121: in test_ac2_wert_hagel_und_datenluecke
+    tag = DailyForecast(thunder_hourly=stunden, hail_flag=hagel, has_data_gap=luecke,
+E   TypeError: DailyForecast.__init__() got an unexpected keyword argument 'thunder_unavailable'
+____ test_ac2_wert_hagel_und_datenluecke[stunden7-True-True-M@14(H@16)+HL?] ____
+tests/unit/test_gewitterausfall_kurzform.py:121: in test_ac2_wert_hagel_und_datenluecke
+    tag = DailyForecast(thunder_hourly=stunden, hail_flag=hagel, has_data_gap=luecke,
+E   TypeError: DailyForecast.__init__() got an unexpected keyword argument 'thunder_unavailable'
+____________ test_ac3_kurzform_und_mail_sagen_dasselbe[metas0-True] ____________
+tests/unit/test_gewitterausfall_kurzform.py:143: in test_ac3_kurzform_und_mail_sagen_dasselbe
+    assert _token(getattr(bericht, form), "TH:") == ("TH:?" if gekennzeichnet else "TH:-")
+E   AssertionError: assert 'TH:-' == 'TH:?'
+E     
+E     - TH:?
+E     ?    ^
+E     + TH:-
+E     ?    ^
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+____________ test_ac3_kurzform_und_mail_sagen_dasselbe[metas1-True] ____________
+tests/unit/test_gewitterausfall_kurzform.py:143: in test_ac3_kurzform_und_mail_sagen_dasselbe
+    assert _token(getattr(bericht, form), "TH:") == ("TH:?" if gekennzeichnet else "TH:-")
+E   AssertionError: assert 'TH:-' == 'TH:?'
+E     
+E     - TH:?
+E     ?    ^
+E     + TH:-
+E     ?    ^
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+____________ test_ac3_kurzform_und_mail_sagen_dasselbe[metas2-True] ____________
+tests/unit/test_gewitterausfall_kurzform.py:143: in test_ac3_kurzform_und_mail_sagen_dasselbe
+    assert _token(getattr(bericht, form), "TH:") == ("TH:?" if gekennzeichnet else "TH:-")
+E   AssertionError: assert 'TH:-' == 'TH:?'
+E     
+E     - TH:?
+E     ?    ^
+E     + TH:-
+E     ?    ^
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+____________ test_ac3_kurzform_und_mail_sagen_dasselbe[metas3-True] ____________
+tests/unit/test_gewitterausfall_kurzform.py:143: in test_ac3_kurzform_und_mail_sagen_dasselbe
+    assert _token(getattr(bericht, form), "TH:") == ("TH:?" if gekennzeichnet else "TH:-")
+E   AssertionError: assert 'TH:-' == 'TH:?'
+E     
+E     - TH:?
+E     ?    ^
+E     + TH:-
+E     ?    ^
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_______ test_ac4_nur_der_betroffene_tag_ist_gekennzeichnet[trendzeile-0] _______
+tests/unit/test_gewitterausfall_kurzform.py:213: in test_ac4_nur_der_betroffene_tag_ist_gekennzeichnet
+    assert _token(text, "TH:") == ("TH:?" if ausfall_tag == 0 else "TH:-"), form
+E   AssertionError: sms_text
+E   assert 'TH:-' == 'TH:?'
+E     
+E     - TH:?
+E     ?    ^
+E     + TH:-
+E     ?    ^
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_______ test_ac4_nur_der_betroffene_tag_ist_gekennzeichnet[trendzeile-1] _______
+tests/unit/test_gewitterausfall_kurzform.py:208: in test_ac4_nur_der_betroffene_tag_ist_gekennzeichnet
+    assert [bool(vorschau[k].get("thunder_unavailable")) for k in ("+1", "+2")] == [
+E   assert [False, False] == [True, False]
+E     
+E     At index 0 diff: False != True
+E     Use -v to get more diff
+_______ test_ac4_nur_der_betroffene_tag_ist_gekennzeichnet[trendzeile-2] _______
+tests/unit/test_gewitterausfall_kurzform.py:208: in test_ac4_nur_der_betroffene_tag_ist_gekennzeichnet
+    assert [bool(vorschau[k].get("thunder_unavailable")) for k in ("+1", "+2")] == [
+E   assert [False, False] == [False, True]
+E     
+E     At index 1 diff: False != True
+E     Use -v to get more diff
+______ test_ac4_nur_der_betroffene_tag_ist_gekennzeichnet[ersatzabruf-0] _______
+tests/unit/test_gewitterausfall_kurzform.py:213: in test_ac4_nur_der_betroffene_tag_ist_gekennzeichnet
+    assert _token(text, "TH:") == ("TH:?" if ausfall_tag == 0 else "TH:-"), form
+E   AssertionError: sms_text
+E   assert 'TH:-' == 'TH:?'
+E     
+E     - TH:?
+E     ?    ^
+E     + TH:-
+E     ?    ^
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+______ test_ac4_nur_der_betroffene_tag_ist_gekennzeichnet[ersatzabruf-1] _______
+tests/unit/test_gewitterausfall_kurzform.py:208: in test_ac4_nur_der_betroffene_tag_ist_gekennzeichnet
+    assert [bool(vorschau[k].get("thunder_unavailable")) for k in ("+1", "+2")] == [
+E   assert [False, False] == [True, False]
+E     
+E     At index 0 diff: False != True
+E     Use -v to get more diff
+______ test_ac4_nur_der_betroffene_tag_ist_gekennzeichnet[ersatzabruf-2] _______
+tests/unit/test_gewitterausfall_kurzform.py:208: in test_ac4_nur_der_betroffene_tag_ist_gekennzeichnet
+    assert [bool(vorschau[k].get("thunder_unavailable")) for k in ("+1", "+2")] == [
+E   assert [False, False] == [False, True]
+E     
+E     At index 1 diff: False != True
+E     Use -v to get more diff
+_________ test_ac4_gefundener_wert_der_folge_etappe_bleibt[trendzeile] _________
+tests/unit/test_gewitterausfall_kurzform.py:224: in test_ac4_gefundener_wert_der_folge_etappe_bleibt
+    assert mit == wert + "?"
+E   AssertionError: assert 'TH+:H@14' == 'TH+:H@14?'
+E     
+E     - TH+:H@14?
+E     ?         -
+E     + TH+:H@14
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+________ test_ac4_gefundener_wert_der_folge_etappe_bleibt[ersatzabruf] _________
+tests/unit/test_gewitterausfall_kurzform.py:224: in test_ac4_gefundener_wert_der_folge_etappe_bleibt
+    assert mit == wert + "?"
+E   AssertionError: assert 'TH+:H@14' == 'TH+:H@14?'
+E     
+E     - TH+:H@14?
+E     ?         -
+E     + TH+:H@14
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+__________ test_ac4_ein_segment_der_folge_etappe_genuegt[trendzeile] ___________
+tests/unit/test_gewitterausfall_kurzform.py:231: in test_ac4_ein_segment_der_folge_etappe_genuegt
+    assert _token(text, "TH+:") == "TH+:?"
+E   AssertionError: assert 'TH+:-' == 'TH+:?'
+E     
+E     - TH+:?
+E     ?     ^
+E     + TH+:-
+E     ?     ^
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+__________ test_ac4_ein_segment_der_folge_etappe_genuegt[ersatzabruf] __________
+tests/unit/test_gewitterausfall_kurzform.py:231: in test_ac4_ein_segment_der_folge_etappe_genuegt
+    assert _token(text, "TH+:") == "TH+:?"
+E   AssertionError: assert 'TH+:-' == 'TH+:?'
+E     
+E     - TH+:?
+E     ?     ^
+E     + TH+:-
+E     ?     ^
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+___________ test_ac5_nur_der_betroffene_ort_ist_gekennzeichnet[sms] ____________
+tests/unit/test_gewitterausfall_kurzform.py:250: in test_ac5_nur_der_betroffene_ort_ist_gekennzeichnet
+    assert mit == [ohne[0], ohne[1].replace("TH:-", "TH:?"), ohne[2]]
+E   AssertionError: assert ['O1 D4/11 W-... G- FZ? WD:?'] == ['O1 D4/11 W-... G- FZ? WD:?']
+E     
+E     At index 1 diff: 'O2 D4/11 W- R- PR? TH:- SU? CT- UV? VS? G- FZ? WD:? ' != 'O2 D4/11 W- R- PR? TH:? SU? CT- UV? VS? G- FZ? WD:? '
+E     Use -v to get more diff
+____ test_ac5_nur_der_betroffene_ort_ist_gekennzeichnet[telegram_kurzform] _____
+tests/unit/test_gewitterausfall_kurzform.py:250: in test_ac5_nur_der_betroffene_ort_ist_gekennzeichnet
+    assert mit == [ohne[0], ohne[1].replace("TH:-", "TH:?"), ohne[2]]
+E   AssertionError: assert ['O1\nD4/11\n...-\nFZ?\nWD:?'] == ['O1\nD4/11\n...-\nFZ?\nWD:?']
+E     
+E     At index 1 diff: 'O2\nD4/11\nW-\nR-\nPR?\nTH:-\nSU?\nCT-\nUV?\nVS?\nG-\nFZ?\nWD:?\n\n' != 'O2\nD4/11\nW-\nR-\nPR?\nTH:?\nSU?\nCT-\nUV?\nVS?\nG-\nFZ?\nWD:?\n\n'
+E     Use -v to get more diff
+__________ test_ac6_ohne_ausfall_bytegleich_mit_ausfall_nur_gewitter ___________
+tests/unit/test_gewitterausfall_kurzform.py:269: in test_ac6_ohne_ausfall_bytegleich_mit_ausfall_nur_gewitter
+    assert getattr(mit, form) == soll, form
+E   AssertionError: sms_text
+E   assert 'E1 N9 D9/14 ...:- CT70@7 SU2' == 'E1 N9 D9/14 ...:? CT70@7 SU2'
+E     
+E     Skipping 43 identical leading characters in diff, use -v to show
+E     - 1.5@12 TH:? TH+:? CT70@7 SU2
+E     ?           ^     ^
+E     + 1.5@12 TH:- TH+:- CT70@7 SU2
+E     ?           ^     ^
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+__________________ test_ac7_volle_liste_bleibt_in_der_grenze ___________________
+tests/unit/test_gewitterausfall_kurzform.py:306: in test_ac7_volle_liste_bleibt_in_der_grenze
+    assert _token(text, "TH:") == _token(bestand, "TH:") + "?"
+E   AssertionError: assert 'TH:M@11(H@13)+HL' == 'TH:M@11(H@13)+HL?'
+E     
+E     - TH:M@11(H@13)+HL?
+E     ?                 -
+E     + TH:M@11(H@13)+HL
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_low'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_mid'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_high'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_low'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_mid'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_high'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_low'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_mid'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_high'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_low'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_mid'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_high'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+___________________ test_ac8_kanal_validator_besteht[ruhig] ____________________
+tests/unit/test_gewitterausfall_kurzform.py:333: in test_ac8_kanal_validator_besteht
+    assert _token(text, "TH:") == ("TH:M@11(H@13)+HL?" if gewitter else "TH:?")
+E   AssertionError: assert 'TH:-' == 'TH:?'
+E     
+E     - TH:?
+E     ?    ^
+E     + TH:-
+E     ?    ^
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+_______________ test_ac8_kanal_validator_besteht[laengster_wert] _______________
+tests/unit/test_gewitterausfall_kurzform.py:333: in test_ac8_kanal_validator_besteht
+    assert _token(text, "TH:") == ("TH:M@11(H@13)+HL?" if gewitter else "TH:?")
+E   AssertionError: assert 'TH:M@11(H@13)+HL' == 'TH:M@11(H@13)+HL?'
+E     
+E     - TH:M@11(H@13)+HL?
+E     ?                 -
+E     + TH:M@11(H@13)+HL
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'wind_direction'; falling back to default 'scale'
+_________________ test_ac8_wertform_im_kanal_parser[?+HL-True] _________________
+tests/unit/test_gewitterausfall_kurzform.py:356: in test_ac8_wertform_im_kanal_parser
+    assert arten == ["metrik" if erlaubt else "unbekannt"] * 2
+E   AssertionError: assert ['unbekannt', 'unbekannt'] == ['metrik', 'metrik']
+E     
+E     At index 0 diff: 'unbekannt' != 'metrik'
+E     Use -v to get more diff
+________________ test_ac8_wertform_im_kanal_parser[M@14?-True] _________________
+tests/unit/test_gewitterausfall_kurzform.py:356: in test_ac8_wertform_im_kanal_parser
+    assert arten == ["metrik" if erlaubt else "unbekannt"] * 2
+E   AssertionError: assert ['unbekannt', 'unbekannt'] == ['metrik', 'metrik']
+E     
+E     At index 0 diff: 'unbekannt' != 'metrik'
+E     Use -v to get more diff
+____________ test_ac8_wertform_im_kanal_parser[M@14(H@16)+HL?-True] ____________
+tests/unit/test_gewitterausfall_kurzform.py:356: in test_ac8_wertform_im_kanal_parser
+    assert arten == ["metrik" if erlaubt else "unbekannt"] * 2
+E   AssertionError: assert ['unbekannt', 'unbekannt'] == ['metrik', 'metrik']
+E     
+E     At index 0 diff: 'unbekannt' != 'metrik'
+E     Use -v to get more diff
+________ test_ac8_trip_kurzformen_kennzeichnen_nur_den_gewitterwert[de] ________
+tests/unit/test_gewitterausfall_hinweis_im_bericht.py:163: in test_ac8_trip_kurzformen_kennzeichnen_nur_den_gewitterwert
+    assert "TH:" in bestand and text == _mit_kennzeichen(bestand) != bestand, form
+E   AssertionError: sms_text
+E   assert ('TH:' in 'E1 N9 D9/14 TF- FN6 FD6/6 W- G54@7(60@13) R1.5@12 TH:M@11+HL TH+:- CT70@7 SU2' and 'E1 N9 D9/14 ...:- CT70@7 SU2' == 'E1 N9 D9/14 ...:- CT70@7 SU2'
+E     
+E     Skipping 50 identical leading characters in diff, use -v to show
+E     - TH:M@11+HL? TH+:- CT70@7 SU2
+E     ?           -
+E     + TH:M@11+HL TH+:- CT70@7 SU2)
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+________ test_ac8_trip_kurzformen_kennzeichnen_nur_den_gewitterwert[en] ________
+tests/unit/test_gewitterausfall_hinweis_im_bericht.py:163: in test_ac8_trip_kurzformen_kennzeichnen_nur_den_gewitterwert
+    assert "TH:" in bestand and text == _mit_kennzeichen(bestand) != bestand, form
+E   AssertionError: sms_text
+E   assert ('TH:' in 'E1 N9 D9/14 TF- FN6 FD6/6 W- G54@7(60@13) R1.5@12 TH:M@11+HL TH+:- CT70@7 SU2' and 'E1 N9 D9/14 ...:- CT70@7 SU2' == 'E1 N9 D9/14 ...:- CT70@7 SU2'
+E     
+E     Skipping 50 identical leading characters in diff, use -v to show
+E     - TH:M@11+HL? TH+:- CT70@7 SU2
+E     ?           -
+E     + TH:M@11+HL TH+:- CT70@7 SU2)
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /home/hem/gregor_zwanzig/.claude/worktrees/feat-3888-gewitter-kurzform/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /home/hem/gregor_zwanzig/.claude/worktrees/feat-3888-gewitter-kurzform/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac1_ausfall_steht_am_gewitterwert[sms_text-de]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac1_ausfall_steht_am_gewitterwert[sms_text-en]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac1_ausfall_steht_am_gewitterwert[premium_sms_text-de]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac1_ausfall_steht_am_gewitterwert[premium_sms_text-en]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac1_ausfall_steht_am_gewitterwert[telegram_kurzform_text-de]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac1_ausfall_steht_am_gewitterwert[telegram_kurzform_text-en]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac2_gefundener_wert_bleibt_und_traegt_das_zeichen
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac2_wert_hagel_und_datenluecke[stunden0-None-False-?]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac2_wert_hagel_und_datenluecke[stunden1-True-False-?+HL]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac2_wert_hagel_und_datenluecke[stunden2-None-True-?]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac2_wert_hagel_und_datenluecke[stunden3-True-True-?+HL]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac2_wert_hagel_und_datenluecke[stunden4-None-False-M@14(H@16)?]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac2_wert_hagel_und_datenluecke[stunden5-None-True-M@14(H@16)?]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac2_wert_hagel_und_datenluecke[stunden6-True-False-H@14+HL?]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac2_wert_hagel_und_datenluecke[stunden7-True-True-M@14(H@16)+HL?]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac3_kurzform_und_mail_sagen_dasselbe[metas0-True]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac3_kurzform_und_mail_sagen_dasselbe[metas1-True]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac3_kurzform_und_mail_sagen_dasselbe[metas2-True]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac3_kurzform_und_mail_sagen_dasselbe[metas3-True]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac4_nur_der_betroffene_tag_ist_gekennzeichnet[trendzeile-0]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac4_nur_der_betroffene_tag_ist_gekennzeichnet[trendzeile-1]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac4_nur_der_betroffene_tag_ist_gekennzeichnet[trendzeile-2]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac4_nur_der_betroffene_tag_ist_gekennzeichnet[ersatzabruf-0]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac4_nur_der_betroffene_tag_ist_gekennzeichnet[ersatzabruf-1]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac4_nur_der_betroffene_tag_ist_gekennzeichnet[ersatzabruf-2]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac4_gefundener_wert_der_folge_etappe_bleibt[trendzeile]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac4_gefundener_wert_der_folge_etappe_bleibt[ersatzabruf]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac4_ein_segment_der_folge_etappe_genuegt[trendzeile]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac4_ein_segment_der_folge_etappe_genuegt[ersatzabruf]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac5_nur_der_betroffene_ort_ist_gekennzeichnet[sms]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac5_nur_der_betroffene_ort_ist_gekennzeichnet[telegram_kurzform]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac6_ohne_ausfall_bytegleich_mit_ausfall_nur_gewitter
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac7_volle_liste_bleibt_in_der_grenze
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac8_kanal_validator_besteht[ruhig]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac8_kanal_validator_besteht[laengster_wert]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac8_wertform_im_kanal_parser[?+HL-True]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac8_wertform_im_kanal_parser[M@14?-True]
+FAILED tests/unit/test_gewitterausfall_kurzform.py::test_ac8_wertform_im_kanal_parser[M@14(H@16)+HL?-True]
+FAILED tests/unit/test_gewitterausfall_hinweis_im_bericht.py::test_ac8_trip_kurzformen_kennzeichnen_nur_den_gewitterwert[de]
+FAILED tests/unit/test_gewitterausfall_hinweis_im_bericht.py::test_ac8_trip_kurzformen_kennzeichnen_nur_den_gewitterwert[en]

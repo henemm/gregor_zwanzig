@@ -38,6 +38,7 @@ from output.renderers.day_window import (
     hiking_field_min_max_ts,
     night_temp_min_c, night_wind_chill_min_c,
 )
+from output.renderers.fallback_notice import select_fallback_meta
 from output.tokens.builder import KM_RANGE_RE, build_token_line
 from output.tokens.render import render_line
 from output.tokens.dto import (
@@ -548,6 +549,9 @@ def _segments_to_normalized_forecast(
         precip_type_dominant=precip_type_dominant,
         sunshine_hours=sunshine_hours,
         pressure_avg_hpa=pressure_avg_hpa,
+        # Issue #3888: dieselbe Auswahl wie der Hinweis in Mail und Telegram-Langform.
+        thunder_unavailable=getattr(
+            select_fallback_meta(segments), "thunder_unavailable", False),
     )
     # Issue #1349: Flag ueber die Segmente aggregieren (Muster identisch zum
     # E-Mail-Renderer, output/renderers/email/unavailable_hint.py) — die
@@ -670,6 +674,10 @@ class SMSTripFormatter:
             hail_flag=(
                 thunder_forecast.get("+1", {}).get("hail")
                 if thunder_forecast else None
+            ),
+            thunder_unavailable=bool(  # Issue #3888
+                thunder_forecast
+                and thunder_forecast.get("+1", {}).get("thunder_unavailable")
             ),
         )
         # `replace` statt Neubau: der Warn-Block (#1318) darf beim Anhaengen

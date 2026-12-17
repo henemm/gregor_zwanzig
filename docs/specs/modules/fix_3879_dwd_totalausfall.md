@@ -6,6 +6,7 @@ updated: 2026-12-16
 status: implemented
 workflow: dwd-ausfall-erkennen-3879
 supersedes: []
+superseded_by: [feat_3888_gewitter_kurzform (AC-8)]
 version: "1.0"
 tags: [gewitter, dwd, ausfall, fallback, betrieb, adr-0047, adr-0140]
 ---
@@ -107,6 +108,7 @@ Bewusst anzupassende Bestandstests: `test_l2_kein_zweiter_abruf_wenn_eu_direct_k
   - Test: zwei Segmente mit unterschiedlichen Markierungen; `select_fallback_meta` und die Ausgabe zeigen den Hinweis des späteren Segments trotz Markierung des früheren (auch ohne gesetztes `fallback_model`).
 
 - **AC-8:** Given der Hinweis auf fehlende Gewitterdaten gilt für den Bericht / When SMS, Premium-SMS und Telegram-Kurzform erzeugt werden / Then bleiben sie unverändert ohne Hinweis und die SMS innerhalb von 160 Zeichen (S2b AC-7).
+  - **Abgelöst durch #3888** (`feat_3888_gewitter_kurzform.md`): die Kurzformen kennzeichnen den Ausfall am Gewitterwert (`TH:?`, `TH:M@14(H@16)?`).
   - Test: Bericht mit gesetzter Markierung; die drei Kurzformen enthalten keinen Hinweistext, SMS-Länge ≤ 160.
 
 - **AC-9:** Given der Dienst arbeitet in Frankreich normal, die DWD-Quellen sind tot / When Berichte für Orte in beiden Gebieten laufen / Then führt das Journal je Quelle eigene Pfade (`thunder_de_direct`, `thunder_eu_direct`, `thunder_fr_direct`), und der Erfolg in Frankreich verdeckt den DWD-Ausfall nicht.

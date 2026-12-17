@@ -180,7 +180,9 @@ def orte_forecast(loc: LocationResult, werte: dict, summary) -> NormalizedForeca
     tz = location_tz(loc.location)
     punkte = [(local_hour(p.ts, tz), p) for p in loc.hourly_data]
     heute = DailyForecast(**_tageswerte(werte, punkte), **_stundenreihen(punkte),
-                          hail_flag=loc_hail_flag(loc, summary))
+                          hail_flag=loc_hail_flag(loc, summary),
+                          thunder_unavailable=getattr(  # Issue #3888
+                              loc.forecast_meta, "thunder_unavailable", False))
     return NormalizedForecast(days=(heute,), official_alerts=orte_warn_eintraege(loc))
 
 
