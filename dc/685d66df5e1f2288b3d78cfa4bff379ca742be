@@ -1,0 +1,52 @@
+{
+  "verified_commit": "dc685d66df5e1f2288b3d78cfa4bff379ca742be",
+  "findings": [
+    {
+      "ac": "AC-1/AC-2",
+      "status": "PASS",
+      "url": "staging, Trip-Einzelversand",
+      "evidence": "Drei Trips (-25.3/-57.6, -12/-55, -18.9/47.5), je 3 echte Abend-Mails binnen 15 s: alle Gewitterzeilen identisch (5/5/5, 34/34/34, 16/16/16). Kontrollmessung am selben Tag auf dem alten Staging-Stand a094a2f: alle drei Orte ungleich (5/4/4, 34/31/31, 16/13/13; 'Gewitter m\u00f6glich' wurde 'Schwaches Signal (leicht)').",
+      "workflow": "fix-3891-cache-unveraenderlich"
+    },
+    {
+      "ac": "Mailweg DE",
+      "status": "PASS",
+      "url": "staging_mail_pruefen.py --typ beide",
+      "evidence": "Trip- und Orte-Mail zugestellt, Validatoren Exit 0",
+      "workflow": "fix-3891-cache-unveraenderlich"
+    },
+    {
+      "ac": "Mailweg EN",
+      "status": "PASS",
+      "url": "staging_mail_pruefen.py --typ beide --lang en",
+      "evidence": "Trip- und Orte-Mail zugestellt, Validatoren Exit 0",
+      "workflow": "fix-3891-cache-unveraenderlich"
+    },
+    {
+      "ac": "AC-3..AC-7",
+      "status": "PASS",
+      "url": "tests/tdd/test_3891_cache_unveraenderlich.py",
+      "evidence": "Nicht einzeln auf Staging gemessen; deterministische Tests im Volllauf (31167 bestanden) und CI gr\u00fcn",
+      "workflow": "fix-3891-cache-unveraenderlich"
+    }
+  ],
+  "verified_at": "2026-12-17T02:27:32.936712+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Dreifachversand an drei Gewitterorten liefert identische Gewittervermerke, vorher nachweislich abweichend",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "fix-3891-cache-unveraenderlich": {
+      "verdict": "VERIFIED: Dreifachversand an drei Gewitterorten liefert identische Gewittervermerke, vorher nachweislich abweichend",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-17T02:27:32.936712+00:00"
+    }
+  }
+}
