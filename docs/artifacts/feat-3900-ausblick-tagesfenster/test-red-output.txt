@@ -1,0 +1,966 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..F                               [100%]
+=================================== FAILURES ===================================
+_______ test_ac1_gewitter_um_21_uhr_steht_mit_uhrzeit_im_ausblick[html] ________
+tests/tdd/test_3900_ausblick_tagesfenster.py:59: in test_ac1_gewitter_um_21_uhr_steht_mit_uhrzeit_im_ausblick
+    assert angeglichen == erwartet, f"{art}: Abendgewitter hat eine andere Form"
+E   AssertionError: html: Abendgewitter hat eine andere Form
+E   assert ['<div style=...table></div>'] == ['<div style=...table></div>']
+E     
+E     At index 0 diff: '<div style="padding:14px 24px 0;"><div style="padding-bottom:8px;border-bottom:2px solid #1a1a18;"><span style="font-family:\'JetBrains Mono\', ui-monospace, \'SF Mono\', Menlo, Consolas, monospace;font-size:11px;font-weight:600;color:#c45a2a;letter-spacing:0.1em;">ORT</span> <span style="font-size:15px;font-weight:600;color:#1a1a18;">Nordheim</span><span style="font-family:\'JetBrains Mono\', ui-monospace, \'SF Mono\', Menlo, Consolas, monospace;font-size:11px;color:#5c5a52;"> (CET)</span></div><div style="overflow-x:auto;-webkit-overflow-scrolling:to...
+E     
+E     ...Full output truncated, use '-vv' to show
+------------------------------ Captured log call -------------------------------
+WARNING  dwd_cap:warn_egress.py:499 dwd_cap:DE: Eingangs-Mitschnitt fehlgeschlagen ('utf-8' codec can't decode byte 0x90 in position 10: invalid start byte)
+WARNING  utils.timezone:timezone.py:139 Keine aufloesbare Zeitzone fuer gz-orte-1 — es gilt Weltzeit (UTC). Ruhezeit, Tageszaehler und Faelligkeit rechnen damit NICHT in der Ortszeit.
+_____ test_ac1_gewitter_um_21_uhr_steht_mit_uhrzeit_im_ausblick[klartext] ______
+tests/tdd/test_3900_ausblick_tagesfenster.py:55: in test_ac1_gewitter_um_21_uhr_steht_mit_uhrzeit_im_ausblick
+    assert re.search(r"(?<!\d)21(?!\d)", "\n".join(_neu(abend, ruhig))), (
+E   AssertionError: klartext: kein 21-Uhr-Gewitter im Ausblick
+E   assert None
+E    +  where None = <function search at 0x70ac4a3c0c20>('(?<!\\d)21(?!\\d)', '')
+E    +    where <function search at 0x70ac4a3c0c20> = re.search
+E    +    and   '' = <built-in method join of str object at 0xb46778>([])
+E    +      where <built-in method join of str object at 0xb46778> = '\n'.join
+E    +      and   [] = _neu('ORTE\n========================\nDatum: Dienstag, 15.12.2026\nErstellt: 15.12.2026 06:00 (CET)\n\n--------------------...edeutungen anzeigen (auch CODES)\n  REPORT               – Briefing jetzt an alle Kanäle senden\n\n---\nGregor Zwanzig', 'ORTE\n========================\nDatum: Dienstag, 15.12.2026\nErstellt: 15.12.2026 06:00 (CET)\n\n--------------------...edeutungen anzeigen (auch CODES)\n  REPORT               – Briefing jetzt an alle Kanäle senden\n\n---\nGregor Zwanzig')
+______ test_ac1_gewitter_um_21_uhr_steht_mit_uhrzeit_im_ausblick[kompakt] ______
+tests/tdd/test_3900_ausblick_tagesfenster.py:55: in test_ac1_gewitter_um_21_uhr_steht_mit_uhrzeit_im_ausblick
+    assert re.search(r"(?<!\d)21(?!\d)", "\n".join(_neu(abend, ruhig))), (
+E   AssertionError: kompakt: kein 21-Uhr-Gewitter im Ausblick
+E   assert None
+E    +  where None = <function search at 0x70ac4a3c0c20>('(?<!\\d)21(?!\\d)', '')
+E    +    where <function search at 0x70ac4a3c0c20> = re.search
+E    +    and   '' = <built-in method join of str object at 0xb46778>([])
+E    +      where <built-in method join of str object at 0xb46778> = '\n'.join
+E    +      and   [] = _neu('Orte - 15.12.2026\n\nNordheim: D 12C L 8C R 9.0 mm G 20 km/h SU 7.0 h TH -\n  3-Tages-Ausblick: Mi Temp 8/12 Rain 12....hdr T- | Fr Temp 8/12 Rain 12.0 mm Gust 20 km/h Sun 7.0 h Thdr T-\n\n--------------------\nOrte - Kompakt - Open-Meteo', 'Orte - 15.12.2026\n\nNordheim: D 12C L 8C R 9.0 mm G 20 km/h SU 7.0 h TH -\n  3-Tages-Ausblick: Mi Temp 8/12 Rain 12....hdr T- | Fr Temp 8/12 Rain 12.0 mm Gust 20 km/h Sun 7.0 h Thdr T-\n\n--------------------\nOrte - Kompakt - Open-Meteo')
+_____ test_ac1_gewitter_um_21_uhr_steht_mit_uhrzeit_im_ausblick[telegram] ______
+tests/tdd/test_3900_ausblick_tagesfenster.py:55: in test_ac1_gewitter_um_21_uhr_steht_mit_uhrzeit_im_ausblick
+    assert re.search(r"(?<!\d)21(?!\d)", "\n".join(_neu(abend, ruhig))), (
+E   AssertionError: telegram: kein 21-Uhr-Gewitter im Ausblick
+E   assert None
+E    +  where None = <function search at 0x70ac4a3c0c20>('(?<!\\d)21(?!\\d)', '')
+E    +    where <function search at 0x70ac4a3c0c20> = re.search
+E    +    and   '' = <built-in method join of str object at 0xb46778>([])
+E    +      where <built-in method join of str object at 0xb46778> = '\n'.join
+E    +      and   [] = _neu('<b>Testregion</b> · Morgen-Briefing · 15.12.2026\n1 Ort: Nordheim\n<blockquote expandable>Kürzel im Stundenverlauf\nT...gen mm     12.0 12.0 12.0\nBöen km/h      20   20   20\nSonne h       7.0  7.0  7.0\nGewitter        –    –    –</pre>', '<b>Testregion</b> · Morgen-Briefing · 15.12.2026\n1 Ort: Nordheim\n<blockquote expandable>Kürzel im Stundenverlauf\nT...gen mm     12.0 12.0 12.0\nBöen km/h      20   20   20\nSonne h       7.0  7.0  7.0\nGewitter        –    –    –</pre>')
+______ test_ac2_gewitter_um_4_uhr_nachts_fehlt_auch_als_nachtzusatz[html] ______
+tests/tdd/test_3900_ausblick_tagesfenster.py:67: in test_ac2_gewitter_um_4_uhr_nachts_fehlt_auch_als_nachtzusatz
+    assert _neu(nacht, ruhig) == [], f"{art}: das 4-Uhr-Gewitter verändert die Ausgabe"
+E   AssertionError: html: das 4-Uhr-Gewitter verändert die Ausgabe
+E   assert ['<div style=...table></div>'] == []
+E     
+E     Left contains one more item: '<div style="padding:14px 24px 0;"><div style="padding-bottom:8px;border-bottom:2px solid #1a1a18;"><span style="font-...pace;font-size:11px;border-right:1px solid #f0ece1;border-bottom:1px solid #f0ece1;">–</td></tr></tbody></table></div>'
+E     Use -v to get more diff
+____ test_ac2_gewitter_um_4_uhr_nachts_fehlt_auch_als_nachtzusatz[klartext] ____
+tests/tdd/test_3900_ausblick_tagesfenster.py:67: in test_ac2_gewitter_um_4_uhr_nachts_fehlt_auch_als_nachtzusatz
+    assert _neu(nacht, ruhig) == [], f"{art}: das 4-Uhr-Gewitter verändert die Ausgabe"
+E   AssertionError: klartext: das 4-Uhr-Gewitter verändert die Ausgabe
+E   assert ['Do  Temp 8/...Thdr ⚡hoch@4'] == []
+E     
+E     Left contains one more item: 'Do  Temp 8/12  Rain 12.0 mm  Gust 20 km/h  Sun 7.0 h  Thdr ⚡hoch@4'
+E     Use -v to get more diff
+____ test_ac2_gewitter_um_4_uhr_nachts_fehlt_auch_als_nachtzusatz[kompakt] _____
+tests/tdd/test_3900_ausblick_tagesfenster.py:67: in test_ac2_gewitter_um_4_uhr_nachts_fehlt_auch_als_nachtzusatz
+    assert _neu(nacht, ruhig) == [], f"{art}: das 4-Uhr-Gewitter verändert die Ausgabe"
+E   AssertionError: kompakt: das 4-Uhr-Gewitter verändert die Ausgabe
+E   assert ['  3-Tages-A....0 h Thdr T-'] == []
+E     
+E     Left contains one more item: '  3-Tages-Ausblick: Mi Temp 8/12 Rain 12.0 mm Gust 20 km/h Sun 7.0 h Thdr T- | Do Temp 8/12 Rain 12.0 mm Gust 20 km/h Sun 7.0 h Thdr Thoch@4 | Fr Temp 8/12 Rain 12.0 mm Gust 20 km/h Sun 7.0 h Thdr T-'
+E     Use -v to get more diff
+____ test_ac2_gewitter_um_4_uhr_nachts_fehlt_auch_als_nachtzusatz[telegram] ____
+tests/tdd/test_3900_ausblick_tagesfenster.py:67: in test_ac2_gewitter_um_4_uhr_nachts_fehlt_auch_als_nachtzusatz
+    assert _neu(nacht, ruhig) == [], f"{art}: das 4-Uhr-Gewitter verändert die Ausgabe"
+E   AssertionError: telegram: das 4-Uhr-Gewitter verändert die Ausgabe
+E   assert ['Gewitter   ...hoch · 4 Uhr'] == []
+E     
+E     Left contains 2 more items, first extra item: 'Gewitter        – hoch    –</pre>'
+E     Use -v to get more diff
+________ test_ac3_nachtwerte_beeinflussen_weder_werte_noch_ampel[html] _________
+tests/tdd/test_3900_ausblick_tagesfenster.py:82: in test_ac3_nachtwerte_beeinflussen_weder_werte_noch_ampel
+    assert _neu(hart, mild) == [], f"{art}: Nachtwerte verändern die Ausgabe"
+E   AssertionError: html: Nachtwerte verändern die Ausgabe
+E   assert ['<div style=...table></div>'] == []
+E     
+E     Left contains one more item: '<div style="padding:14px 24px 0;"><div style="padding-bottom:8px;border-bottom:2px solid #1a1a18;"><span style="font-...pace;font-size:11px;border-right:1px solid #f0ece1;border-bottom:1px solid #f0ece1;">–</td></tr></tbody></table></div>'
+E     Use -v to get more diff
+______ test_ac3_nachtwerte_beeinflussen_weder_werte_noch_ampel[klartext] _______
+tests/tdd/test_3900_ausblick_tagesfenster.py:82: in test_ac3_nachtwerte_beeinflussen_weder_werte_noch_ampel
+    assert _neu(hart, mild) == [], f"{art}: Nachtwerte verändern die Ausgabe"
+E   AssertionError: klartext: Nachtwerte verändern die Ausgabe
+E   assert ['Mi  Temp -1...0 h  Thdr ⚡–'] == []
+E     
+E     Left contains 3 more items, first extra item: 'Mi  Temp -19/12  Rain 63.0 mm  Gust 95 km/h  Sun 13.0 h  Thdr ⚡–'
+E     Use -v to get more diff
+_______ test_ac3_nachtwerte_beeinflussen_weder_werte_noch_ampel[kompakt] _______
+tests/tdd/test_3900_ausblick_tagesfenster.py:82: in test_ac3_nachtwerte_beeinflussen_weder_werte_noch_ampel
+    assert _neu(hart, mild) == [], f"{art}: Nachtwerte verändern die Ausgabe"
+E   AssertionError: kompakt: Nachtwerte verändern die Ausgabe
+E   assert ['  3-Tages-A....0 h Thdr T-'] == []
+E     
+E     Left contains one more item: '  3-Tages-Ausblick: Mi Temp -19/12 Rain 63.0 mm Gust 95 km/h Sun 13.0 h Thdr T- | Do Temp -19/12 Rain 63.0 mm Gust 95 km/h Sun 13.0 h Thdr T- | Fr Temp -19/12 Rain 63.0 mm Gust 95 km/h Sun 13.0 h Thdr T-'
+E     Use -v to get more diff
+______ test_ac3_nachtwerte_beeinflussen_weder_werte_noch_ampel[telegram] _______
+tests/tdd/test_3900_ausblick_tagesfenster.py:82: in test_ac3_nachtwerte_beeinflussen_weder_werte_noch_ampel
+    assert _neu(hart, mild) == [], f"{art}: Nachtwerte verändern die Ausgabe"
+E   AssertionError: telegram: Nachtwerte verändern die Ausgabe
+E   assert ['<pre>      ...     –</pre>'] == []
+E     
+E     Left contains 6 more items, first extra item: '<pre>              Mi     Do     Fr'
+E     Use -v to get more diff
+____________________ test_ac3_summen_nur_aus_fensterstunden ____________________
+tests/tdd/test_3900_ausblick_tagesfenster.py:91: in test_ac3_summen_nur_aus_fensterstunden
+    assert regen == [9.0, 9.0, 9.0], werte["Regen"]
+E   AssertionError: ['63.0', '63.0', '63.0']
+E   assert [63.0, 63.0, 63.0] == [9.0, 9.0, 9.0]
+E     
+E     At index 0 diff: 63.0 != 9.0
+E     Use -v to get more diff
+___________ test_ac4_fenster_ueber_mitternacht_abend_bis_folgemorgen ___________
+tests/tdd/test_3900_ausblick_tagesfenster.py:112: in test_ac4_fenster_ueber_mitternacht_abend_bis_folgemorgen
+    assert fremd not in temperatur, f"{fremd} liegt außerhalb jedes Fensters: {werte}"
+E   AssertionError: 33 liegt außerhalb jedes Fensters: {'Temperatur': ['-25/33', '8/12', '8/27'], 'Regen': ['12.0', '12.0', '12.0'], 'Böen': ['20', '20', '20'], 'Sonne': ['7.0', '7.0', '7.0'], 'Gewitter': ['–', '–', '–']}
+E   assert '33' not in '-25/33 8/12 8/27'
+E     
+E     '33' is contained here:
+E       -25/33 8/12 8/27
+E     ?     ++
+__________ test_ac4_folgemorgen_ergibt_keine_vierte_oder_leere_zeile ___________
+tests/tdd/test_3900_ausblick_tagesfenster.py:123: in test_ac4_folgemorgen_ergibt_keine_vierte_oder_leere_zeile
+    rows = _build_location_outlook_rows(
+E   TypeError: _build_location_outlook_rows() got an unexpected keyword argument 'time_window'
+_________________ test_fenster_ist_pflichtangabe_im_zeilenbau __________________
+tests/tdd/test_3900_ausblick_tagesfenster.py:133: in test_fenster_ist_pflichtangabe_im_zeilenbau
+    with pytest.raises(TypeError, match="time_window"):
+E   Failed: DID NOT RAISE TypeError
+_______________ test_ac12_zwei_nutzer_mit_verschiedenen_fenstern _______________
+tests/tdd/test_3900_ausblick_tagesfenster.py:146: in test_ac12_zwei_nutzer_mit_verschiedenen_fenstern
+    assert "31" in wa["Temperatur"][1] and "31" not in wb["Temperatur"][1], (wa, wb)
+E   AssertionError: ({'Temperatur': ['8/12', '8/31', '8/12'], 'Regen': ['12.0', '12.0', '12.0'], 'Böen': ['20', '20', '20'], 'Sonne': ['7...., '8/31', '8/12'], 'Regen': ['12.0', '12.0', '12.0'], 'Böen': ['20', '20', '20'], 'Sonne': ['7.0', '7.0', '7.0'], ...})
+E   assert ('31' in '8/31' and '31' not in '8/31'
+E     
+E     '31' is contained here:
+E       8/31)
+_____________ test_ac11_abruf_deckt_dritten_ortstag_in_utc_minus_8 _____________
+tests/tdd/test_3900_ausblick_tagesfenster.py:168: in test_ac11_abruf_deckt_dritten_ortstag_in_utc_minus_8
+    assert anbieter.fenster and anbieter.fenster[0][1] >= ortsende - timedelta(seconds=1)
+E   assert ([(FakeDatetime(2026, 12, 15, 18, 0, tzinfo=datetime.timezone.utc), FakeDatetime(2026, 12, 19, 23, 59, 59, tzinfo=datet...6, 12, 15, 18, 0, tzinfo=datetime.timezone.utc), FakeDatetime(2026, 12, 19, 23, 59, 59, tzinfo=datetime.timezone.utc))] and FakeDatetime(2026, 12, 19, 23, 59, 59, tzinfo=datetime.timezone.utc) >= (datetime.datetime(2026, 12, 20, 8, 0, tzinfo=datetime.timezone.utc) - datetime.timedelta(seconds=1)))
+E    +  where [(FakeDatetime(2026, 12, 15, 18, 0, tzinfo=datetime.timezone.utc), FakeDatetime(2026, 12, 19, 23, 59, 59, tzinfo=datet...6, 12, 15, 18, 0, tzinfo=datetime.timezone.utc), FakeDatetime(2026, 12, 19, 23, 59, 59, tzinfo=datetime.timezone.utc))] = <tests.tdd._ausblick_tagesfenster_helfer.Wetter object at 0x70ac2bdb7b60>.fenster
+E    +  and   datetime.timedelta(seconds=1) = timedelta(seconds=1)
+________ test_ac11_fenster_ist_maximum_aus_bisherigem_ende_und_ortsende ________
+tests/tdd/test_3900_ausblick_tagesfenster.py:181: in test_ac11_fenster_ist_maximum_aus_bisherigem_ende_und_ortsende
+    west = compare_fetch_window(jetzt, COMPARE_FORECAST_HOURS, tz=LA)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: compare_fetch_window() got an unexpected keyword argument 'tz'
+_ test_ac5_jede_leere_groesse_hinter_dem_modellende_kommt_aus_dem_naechsten_modell _
+tests/tdd/test_3901_modellende_ergaenzung.py:152: in test_ac5_jede_leere_groesse_hinter_dem_modellende_kommt_aus_dem_naechsten_modell
+    assert getattr(dp, feld) is not None, f"{feld} fehlt um {dp.ts}"
+E   AssertionError: t2m_c fehlt um 2026-12-18 07:00:00
+E   assert None is not None
+E    +  where None = getattr(ForecastDataPoint(ts=FakeDatetime(2026, 12, 18, 7, 0), t2m_c=None, wind10m_kmh=None, wind_direction_deg=None, gust_kmh...bition_geosphere_jkg=None, thunder_probability_pct=None, hail_flag=None, thunder_level_signals=None, wind_dir_deg=None), 't2m_c')
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+WARNING  openmeteo:before_sleep.py:65 Retrying providers.openmeteo.OpenMeteoProvider._request in 0.0 seconds as it raised ProviderRequestError: [openmeteo] API error: 503 - {"reason":"gestört"}.
+WARNING  openmeteo:before_sleep.py:65 Retrying providers.openmeteo.OpenMeteoProvider._request in 0.0 seconds as it raised ProviderRequestError: [openmeteo] API error: 503 - {"reason":"gestört"}.
+WARNING  openmeteo:before_sleep.py:65 Retrying providers.openmeteo.OpenMeteoProvider._request in 0.0 seconds as it raised ProviderRequestError: [openmeteo] API error: 503 - {"reason":"gestört"}.
+WARNING  openmeteo:before_sleep.py:65 Retrying providers.openmeteo.OpenMeteoProvider._request in 0.0 seconds as it raised ProviderRequestError: [openmeteo] API error: 503 - {"reason":"gestört"}.
+WARNING  openmeteo:openmeteo.py:1210 Model fallback: 'meteofrance_arome' (503) unavailable → next endpoint
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+_____ test_ac5_werte_vor_dem_modellende_bleiben_unveraendert_auch_luecken ______
+tests/tdd/test_3901_modellende_ergaenzung.py:176: in test_ac5_werte_vor_dem_modellende_bleiben_unveraendert_auch_luecken
+    assert all(d.visibility_m is not None for d in nach), "Vorbedingung: ergänzt wurde"
+E   AssertionError: Vorbedingung: ergänzt wurde
+E   assert False
+E    +  where False = all(<generator object test_ac5_werte_vor_dem_modellende_bleiben_unveraendert_auch_luecken.<locals>.<genexpr> at 0x70ac2bddb510>)
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+_ test_ac5_vorhandene_werte_hinter_dem_modellende_werden_nicht_ueberschrieben __
+tests/tdd/test_3901_modellende_ergaenzung.py:182: in test_ac5_vorhandene_werte_hinter_dem_modellende_werden_nicht_ueberschrieben
+    assert nach[0].t2m_c is not None, "Vorbedingung: ergänzt wurde"
+E   AssertionError: Vorbedingung: ergänzt wurde
+E   assert None is not None
+E    +  where None = ForecastDataPoint(ts=FakeDatetime(2026, 12, 18, 7, 0), t2m_c=None, wind10m_kmh=None, wind_direction_deg=None, gust_kmh...bition_geosphere_jkg=None, thunder_probability_pct=None, hail_flag=None, thunder_level_signals=None, wind_dir_deg=None).t2m_c
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+_____ test_ac5_erstmodell_ganz_ohne_temperatur_wird_vollstaendig_ergaenzt ______
+tests/tdd/test_3901_modellende_ergaenzung.py:189: in test_ac5_erstmodell_ganz_ohne_temperatur_wird_vollstaendig_ergaenzt
+    assert {d.t2m_c for d in reihe.data} == {BASIS["temperature_2m"] + VERSATZ[ICON]}
+E   assert {None} == {8.0}
+E     
+E     Extra items in the left set:
+E     None
+E     Extra items in the right set:
+E     8.0
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+__________ test_ac6_dwd_endpunkt_liefert_als_icon_eu_nie_als_icon_d2 ___________
+tests/tdd/test_3901_modellende_ergaenzung.py:197: in test_ac6_dwd_endpunkt_liefert_als_icon_eu_nie_als_icon_d2
+    assert reihe.meta.extension_model == "icon_eu"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'ForecastMeta' object has no attribute 'extension_model'
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+_________ test_ac6_erstmodell_am_dwd_endpunkt_fragt_ihn_nicht_doppelt __________
+tests/tdd/test_3901_modellende_ergaenzung.py:204: in test_ac6_erstmodell_am_dwd_endpunkt_fragt_ihn_nicht_doppelt
+    assert netz.endpunkte() == [ICON, ECMWF]
+E   AssertionError: assert ['/v1/dwd-icon'] == ['/v1/dwd-icon', '/v1/ecmwf']
+E     
+E     Right contains one more item: '/v1/ecmwf'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+____ test_ac6_gescheiterter_kandidat_laesst_das_naechste_modell_folgen[400] ____
+tests/tdd/test_3901_modellende_ergaenzung.py:212: in test_ac6_gescheiterter_kandidat_laesst_das_naechste_modell_folgen
+    assert netz.endpunkte() == [AROME, ICON, ECMWF], "je Modell genau ein Versuch"
+E   AssertionError: je Modell genau ein Versuch
+E   assert ['/v1/meteofrance'] == ['/v1/meteofr..., '/v1/ecmwf']
+E     
+E     Right contains 2 more items, first extra item: '/v1/dwd-icon'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+____ test_ac6_gescheiterter_kandidat_laesst_das_naechste_modell_folgen[429] ____
+tests/tdd/test_3901_modellende_ergaenzung.py:212: in test_ac6_gescheiterter_kandidat_laesst_das_naechste_modell_folgen
+    assert netz.endpunkte() == [AROME, ICON, ECMWF], "je Modell genau ein Versuch"
+E   AssertionError: je Modell genau ein Versuch
+E   assert ['/v1/meteofrance'] == ['/v1/meteofr..., '/v1/ecmwf']
+E     
+E     Right contains 2 more items, first extra item: '/v1/dwd-icon'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+____ test_ac6_gescheiterter_kandidat_laesst_das_naechste_modell_folgen[503] ____
+tests/tdd/test_3901_modellende_ergaenzung.py:212: in test_ac6_gescheiterter_kandidat_laesst_das_naechste_modell_folgen
+    assert netz.endpunkte() == [AROME, ICON, ECMWF], "je Modell genau ein Versuch"
+E   AssertionError: je Modell genau ein Versuch
+E   assert ['/v1/meteofrance'] == ['/v1/meteofr..., '/v1/ecmwf']
+E     
+E     Right contains 2 more items, first extra item: '/v1/dwd-icon'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+____________ test_ac6_scheitern_alle_bleibt_die_vorhersage_erhalten ____________
+tests/tdd/test_3901_modellende_ergaenzung.py:220: in test_ac6_scheitern_alle_bleibt_die_vorhersage_erhalten
+    assert netz.endpunkte() == [AROME, ICON, ECMWF]
+E   AssertionError: assert ['/v1/meteofrance'] == ['/v1/meteofr..., '/v1/ecmwf']
+E     
+E     Right contains 2 more items, first extra item: '/v1/dwd-icon'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+_ test_ac6_ausgefallener_endpunkt_wird_bei_der_ergaenzung_nicht_erneut_gefragt _
+tests/tdd/test_3901_modellende_ergaenzung.py:232: in test_ac6_ausgefallener_endpunkt_wird_bei_der_ergaenzung_nicht_erneut_gefragt
+    assert netz.endpunkte()[-2:] == [ICON, ECMWF]
+E   AssertionError: assert ['/v1/meteofr.../v1/dwd-icon'] == ['/v1/dwd-icon', '/v1/ecmwf']
+E     
+E     At index 0 diff: '/v1/meteofrance' != '/v1/dwd-icon'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:before_sleep.py:65 Retrying providers.openmeteo.OpenMeteoProvider._request in 0.0 seconds as it raised ProviderRequestError: [openmeteo] API error: 503 - {"reason":"gestört"}.
+WARNING  openmeteo:before_sleep.py:65 Retrying providers.openmeteo.OpenMeteoProvider._request in 0.0 seconds as it raised ProviderRequestError: [openmeteo] API error: 503 - {"reason":"gestört"}.
+WARNING  openmeteo:before_sleep.py:65 Retrying providers.openmeteo.OpenMeteoProvider._request in 0.0 seconds as it raised ProviderRequestError: [openmeteo] API error: 503 - {"reason":"gestört"}.
+WARNING  openmeteo:before_sleep.py:65 Retrying providers.openmeteo.OpenMeteoProvider._request in 0.0 seconds as it raised ProviderRequestError: [openmeteo] API error: 503 - {"reason":"gestört"}.
+WARNING  openmeteo:openmeteo.py:1210 Model fallback: 'meteofrance_arome' (503) unavailable → next endpoint
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+____________ test_ac6_ergaenzung_laeuft_unter_der_gemeinsamen_frist ____________
+tests/tdd/test_3901_modellende_ergaenzung.py:248: in test_ac6_ergaenzung_laeuft_unter_der_gemeinsamen_frist
+    assert lauf(0)[0] == [AROME, ICON], "Vorbedingung: innerhalb der Frist wird ergänzt"
+E   AssertionError: Vorbedingung: innerhalb der Frist wird ergänzt
+E   assert ['/v1/meteofrance'] == ['/v1/meteofr.../v1/dwd-icon']
+E     
+E     Right contains one more item: '/v1/dwd-icon'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+_________ test_ac7_kein_zusaetzlicher_abruf_wenn_das_erstmodell_reicht _________
+tests/tdd/test_3901_modellende_ergaenzung.py:262: in test_ac7_kein_zusaetzlicher_abruf_wenn_das_erstmodell_reicht
+    assert (reihe.meta.extension_from, reihe.meta.extension_model) == (None, None)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'ForecastMeta' object has no attribute 'extension_from'
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+___________ test_ac8_ergaenzung_setzt_keine_ersatzquellen_markierung ___________
+tests/tdd/test_3901_modellende_ergaenzung.py:275: in test_ac8_ergaenzung_setzt_keine_ersatzquellen_markierung
+    assert ergaenzt.meta.extension_model == "icon_eu", "Vorbedingung: ergänzt wurde"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'ForecastMeta' object has no attribute 'extension_model'
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+___________ test_ac8_echter_ausfall_des_erstmodells_bleibt_markiert ____________
+tests/tdd/test_3901_modellende_ergaenzung.py:282: in test_ac8_echter_ausfall_des_erstmodells_bleibt_markiert
+    assert meta.extension_model == "ecmwf_ifs04"
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'ForecastMeta' object has no attribute 'extension_model'
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:before_sleep.py:65 Retrying providers.openmeteo.OpenMeteoProvider._request in 0.0 seconds as it raised ProviderRequestError: [openmeteo] API error: 503 - {"reason":"gestört"}.
+WARNING  openmeteo:before_sleep.py:65 Retrying providers.openmeteo.OpenMeteoProvider._request in 0.0 seconds as it raised ProviderRequestError: [openmeteo] API error: 503 - {"reason":"gestört"}.
+WARNING  openmeteo:before_sleep.py:65 Retrying providers.openmeteo.OpenMeteoProvider._request in 0.0 seconds as it raised ProviderRequestError: [openmeteo] API error: 503 - {"reason":"gestört"}.
+WARNING  openmeteo:before_sleep.py:65 Retrying providers.openmeteo.OpenMeteoProvider._request in 0.0 seconds as it raised ProviderRequestError: [openmeteo] API error: 503 - {"reason":"gestört"}.
+WARNING  openmeteo:openmeteo.py:1210 Model fallback: 'meteofrance_arome' (503) unavailable → next endpoint
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+_________ test_ac9_cape_schwelle_folgt_je_stunde_dem_liefernden_modell _________
+tests/tdd/test_3901_modellende_ergaenzung.py:296: in test_ac9_cape_schwelle_folgt_je_stunde_dem_liefernden_modell
+    assert {d.cape_jkg for d in nach} == {500.0}, "Vorbedingung: CAPE ergänzt"
+E   AssertionError: Vorbedingung: CAPE ergänzt
+E   assert {None} == {500.0}
+E     
+E     Extra items in the left set:
+E     None
+E     Extra items in the right set:
+E     500.0
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+___ test_ac9_eigenes_cape_hinter_dem_ende_behaelt_die_leiter_des_erstmodells ___
+tests/tdd/test_3901_modellende_ergaenzung.py:312: in test_ac9_eigenes_cape_hinter_dem_ende_behaelt_die_leiter_des_erstmodells
+    assert nach[0].t2m_c is not None, "Vorbedingung: Temperatur ergänzt"
+E   AssertionError: Vorbedingung: Temperatur ergänzt
+E   assert None is not None
+E    +  where None = ForecastDataPoint(ts=FakeDatetime(2026, 12, 18, 7, 0), t2m_c=None, wind10m_kmh=None, wind_direction_deg=None, gust_kmh...on_geosphere_jkg=None, thunder_probability_pct=None, hail_flag=None, thunder_level_signals=['cape'], wind_dir_deg=None).t2m_c
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+________ test_ac5_dritter_tag_zeigt_sonnenstunden_und_volle_regensumme _________
+tests/tdd/test_3901_modellende_ergaenzung.py:333: in test_ac5_dritter_tag_zeigt_sonnenstunden_und_volle_regensumme
+    assert (tage, werte) == ausblick_telegram(reicht)
+E   AssertionError: assert (['Mi', 'Do',... '8.0'], ...}) == (['Mi', 'Do',...'24.0'], ...})
+E     
+E     At index 1 diff: {'Temperatur': ['5/5', '5/5', '5/5'], 'Regen': ['9.6', '9.6', '3.2'], 'Böen': ['25', '25', '25'], 'Sonne': ['24.0', '24.0', '8.0'], 'Gewitter': ['–', '–', '–']} != {'Temperatur': ['5/5', '5/5', '5/5'], 'Regen': ['9.6', '9.6', '9.6'], 'Böen': ['25', '25', '25'], 'Sonne': ['24.0', '24.0', '24.0'], 'Gewitter': ['–', '–', '–']}
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  openmeteo:openmeteo.py:859 Ensemble fetch failed: Client error '404 Not Found' for url 'https://ensemble-api.open-meteo.com/v1/ensemble?latitude=51.99&longitude=7.7&wind_speed_unit=kmh&temperature_unit=celsius&precipitation_unit=mm&elevation=60&hourly=temperature_2m%2Cprecipitation%2Cweather_code&models=ecmwf_ifs04%2Cicon_seamless%2Cgfs_seamless&timezone=UTC&start_date=2026-12-15&end_date=2026-12-19'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+________________ test_ac8_nachricht_ohne_ersatzquellen_hinweis _________________
+tests/tdd/test_3901_modellende_ergaenzung.py:341: in test_ac8_nachricht_ohne_ersatzquellen_hinweis
+    assert meta.extension_model == "icon_eu", "Vorbedingung: ergänzt wurde"
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'ForecastMeta' object has no attribute 'extension_model'
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  openmeteo:openmeteo.py:859 Ensemble fetch failed: Client error '404 Not Found' for url 'https://ensemble-api.open-meteo.com/v1/ensemble?latitude=51.99&longitude=7.7&wind_speed_unit=kmh&temperature_unit=celsius&precipitation_unit=mm&elevation=60&hourly=temperature_2m%2Cprecipitation%2Cweather_code&models=ecmwf_ifs04%2Cicon_seamless%2Cgfs_seamless&timezone=UTC&start_date=2026-12-15&end_date=2026-12-19'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+______ test_ac10_angebrochener_tag_entfaellt_voller_bleibt[21-erwartet0] _______
+tests/tdd/test_3901_modellende_ergaenzung.py:355: in test_ac10_angebrochener_tag_entfaellt_voller_bleibt
+    assert ausblick_telegram(kontext)[0] == erwartet
+E   AssertionError: assert ['Mi', 'Do', 'Fr'] == ['Mi', 'Do']
+E     
+E     Left contains one more item: 'Fr'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  openmeteo:openmeteo.py:859 Ensemble fetch failed: Client error '404 Not Found' for url 'https://ensemble-api.open-meteo.com/v1/ensemble?latitude=51.99&longitude=7.7&wind_speed_unit=kmh&temperature_unit=celsius&precipitation_unit=mm&elevation=60&hourly=temperature_2m%2Cprecipitation%2Cweather_code&models=ecmwf_ifs04%2Cicon_seamless%2Cgfs_seamless&timezone=UTC&start_date=2026-12-15&end_date=2026-12-19'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+_________ test_ac10_fenster_ueber_mitternacht_braucht_den_folgemorgen __________
+tests/tdd/test_3901_modellende_ergaenzung.py:371: in test_ac10_fenster_ueber_mitternacht_braucht_den_folgemorgen
+    assert ausblick_telegram(_bericht(anbieter, monkeypatch, netz, 20, 6))[0] == ["Do", "Fr"]
+E   AssertionError: assert ['Do', 'Fr', 'Sa'] == ['Do', 'Fr']
+E     
+E     Left contains one more item: 'Sa'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:967 UV fetch from AQ API failed: [openmeteo] API error: 404 - {"reason":"im Test nicht bedient"}
+WARNING  openmeteo:openmeteo.py:859 Ensemble fetch failed: Client error '404 Not Found' for url 'https://ensemble-api.open-meteo.com/v1/ensemble?latitude=51.99&longitude=7.7&wind_speed_unit=kmh&temperature_unit=celsius&precipitation_unit=mm&elevation=60&hourly=temperature_2m%2Cprecipitation%2Cweather_code&models=ecmwf_ifs04%2Cicon_seamless%2Cgfs_seamless&timezone=UTC&start_date=2026-12-15&end_date=2026-12-19'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  thunder_enrichment:thunder_enrichment.py:380 Gewitter-Anreicherung fehlgeschlagen
+Traceback (most recent call last):
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 373, in enrich_thunder
+    _fetch_lightning_density(reihe, location, bereits_befragt)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 629, in _fetch_lightning_density
+    _fetch_primaerquelle(reihe, location, primaer, bereits_befragt, basis, von, bis)
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 547, in _fetch_primaerquelle
+    eintraege = _hole_mit_journal(quelle, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 452, in _hole_mit_journal
+    eintraege = _hole_eintraege(quelle_name, location, von, bis)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/thunder_enrichment.py", line 406, in _hole_eintraege
+    provider = get_provider(quelle_name)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/src/providers/base.py", line 270, in get_provider
+    return _PROVIDER_FACTORIES[name]()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/tdd/test_3901_modellende_ergaenzung.py", line 113, in ausgefallen
+    raise registry.ProviderRequestError("test", "Quelle im Test ausgefallen")
+providers.base.ProviderRequestError: [test] Quelle im Test ausgefallen
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /home/hem/gregor_zwanzig/.claude/worktrees/feat-3900-ausblick-tagesfenster/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_3900_ausblick_tagesfenster.py::test_ac1_gewitter_um_21_uhr_steht_mit_uhrzeit_im_ausblick[html]
+FAILED tests/tdd/test_3900_ausblick_tagesfenster.py::test_ac1_gewitter_um_21_uhr_steht_mit_uhrzeit_im_ausblick[klartext]
+FAILED tests/tdd/test_3900_ausblick_tagesfenster.py::test_ac1_gewitter_um_21_uhr_steht_mit_uhrzeit_im_ausblick[kompakt]
+FAILED tests/tdd/test_3900_ausblick_tagesfenster.py::test_ac1_gewitter_um_21_uhr_steht_mit_uhrzeit_im_ausblick[telegram]
+FAILED tests/tdd/test_3900_ausblick_tagesfenster.py::test_ac2_gewitter_um_4_uhr_nachts_fehlt_auch_als_nachtzusatz[html]
+FAILED tests/tdd/test_3900_ausblick_tagesfenster.py::test_ac2_gewitter_um_4_uhr_nachts_fehlt_auch_als_nachtzusatz[klartext]
+FAILED tests/tdd/test_3900_ausblick_tagesfenster.py::test_ac2_gewitter_um_4_uhr_nachts_fehlt_auch_als_nachtzusatz[kompakt]
+FAILED tests/tdd/test_3900_ausblick_tagesfenster.py::test_ac2_gewitter_um_4_uhr_nachts_fehlt_auch_als_nachtzusatz[telegram]
+FAILED tests/tdd/test_3900_ausblick_tagesfenster.py::test_ac3_nachtwerte_beeinflussen_weder_werte_noch_ampel[html]
+FAILED tests/tdd/test_3900_ausblick_tagesfenster.py::test_ac3_nachtwerte_beeinflussen_weder_werte_noch_ampel[klartext]
+FAILED tests/tdd/test_3900_ausblick_tagesfenster.py::test_ac3_nachtwerte_beeinflussen_weder_werte_noch_ampel[kompakt]
+FAILED tests/tdd/test_3900_ausblick_tagesfenster.py::test_ac3_nachtwerte_beeinflussen_weder_werte_noch_ampel[telegram]
+FAILED tests/tdd/test_3900_ausblick_tagesfenster.py::test_ac3_summen_nur_aus_fensterstunden
+FAILED tests/tdd/test_3900_ausblick_tagesfenster.py::test_ac4_fenster_ueber_mitternacht_abend_bis_folgemorgen
+FAILED tests/tdd/test_3900_ausblick_tagesfenster.py::test_ac4_folgemorgen_ergibt_keine_vierte_oder_leere_zeile
+FAILED tests/tdd/test_3900_ausblick_tagesfenster.py::test_fenster_ist_pflichtangabe_im_zeilenbau
+FAILED tests/tdd/test_3900_ausblick_tagesfenster.py::test_ac12_zwei_nutzer_mit_verschiedenen_fenstern
+FAILED tests/tdd/test_3900_ausblick_tagesfenster.py::test_ac11_abruf_deckt_dritten_ortstag_in_utc_minus_8
+FAILED tests/tdd/test_3900_ausblick_tagesfenster.py::test_ac11_fenster_ist_maximum_aus_bisherigem_ende_und_ortsende
+FAILED tests/tdd/test_3901_modellende_ergaenzung.py::test_ac5_jede_leere_groesse_hinter_dem_modellende_kommt_aus_dem_naechsten_modell
+FAILED tests/tdd/test_3901_modellende_ergaenzung.py::test_ac5_werte_vor_dem_modellende_bleiben_unveraendert_auch_luecken
+FAILED tests/tdd/test_3901_modellende_ergaenzung.py::test_ac5_vorhandene_werte_hinter_dem_modellende_werden_nicht_ueberschrieben
+FAILED tests/tdd/test_3901_modellende_ergaenzung.py::test_ac5_erstmodell_ganz_ohne_temperatur_wird_vollstaendig_ergaenzt
+FAILED tests/tdd/test_3901_modellende_ergaenzung.py::test_ac6_dwd_endpunkt_liefert_als_icon_eu_nie_als_icon_d2
+FAILED tests/tdd/test_3901_modellende_ergaenzung.py::test_ac6_erstmodell_am_dwd_endpunkt_fragt_ihn_nicht_doppelt
+FAILED tests/tdd/test_3901_modellende_ergaenzung.py::test_ac6_gescheiterter_kandidat_laesst_das_naechste_modell_folgen[400]
+FAILED tests/tdd/test_3901_modellende_ergaenzung.py::test_ac6_gescheiterter_kandidat_laesst_das_naechste_modell_folgen[429]
+FAILED tests/tdd/test_3901_modellende_ergaenzung.py::test_ac6_gescheiterter_kandidat_laesst_das_naechste_modell_folgen[503]
+FAILED tests/tdd/test_3901_modellende_ergaenzung.py::test_ac6_scheitern_alle_bleibt_die_vorhersage_erhalten
+FAILED tests/tdd/test_3901_modellende_ergaenzung.py::test_ac6_ausgefallener_endpunkt_wird_bei_der_ergaenzung_nicht_erneut_gefragt
+FAILED tests/tdd/test_3901_modellende_ergaenzung.py::test_ac6_ergaenzung_laeuft_unter_der_gemeinsamen_frist
+FAILED tests/tdd/test_3901_modellende_ergaenzung.py::test_ac7_kein_zusaetzlicher_abruf_wenn_das_erstmodell_reicht
+FAILED tests/tdd/test_3901_modellende_ergaenzung.py::test_ac8_ergaenzung_setzt_keine_ersatzquellen_markierung
+FAILED tests/tdd/test_3901_modellende_ergaenzung.py::test_ac8_echter_ausfall_des_erstmodells_bleibt_markiert
+FAILED tests/tdd/test_3901_modellende_ergaenzung.py::test_ac9_cape_schwelle_folgt_je_stunde_dem_liefernden_modell
+FAILED tests/tdd/test_3901_modellende_ergaenzung.py::test_ac9_eigenes_cape_hinter_dem_ende_behaelt_die_leiter_des_erstmodells
+FAILED tests/tdd/test_3901_modellende_ergaenzung.py::test_ac5_dritter_tag_zeigt_sonnenstunden_und_volle_regensumme
+FAILED tests/tdd/test_3901_modellende_ergaenzung.py::test_ac8_nachricht_ohne_ersatzquellen_hinweis
+FAILED tests/tdd/test_3901_modellende_ergaenzung.py::test_ac10_angebrochener_tag_entfaellt_voller_bleibt[21-erwartet0]
+FAILED tests/tdd/test_3901_modellende_ergaenzung.py::test_ac10_fenster_ueber_mitternacht_braucht_den_folgemorgen
