@@ -3,7 +3,7 @@ entity_id: volllauf_sperre_3884
 type: feature
 created: 2026-12-16
 updated: 2026-12-16
-status: draft
+status: implemented
 version: "1.0"
 workflow: volllauf-sperre-3884
 supersedes: []
@@ -14,7 +14,7 @@ tags: [tests, qa-gate, volllauf, sperre, infrastruktur]
 
 ## Approval
 
-- [ ] Approved
+- [x] Approved
 
 ## Purpose
 

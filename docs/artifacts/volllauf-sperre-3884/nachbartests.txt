@@ -1,0 +1,80 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.6.0
+rootdir: /home/hem/gregor_zwanzig/.claude/worktrees/issue-3884-volllauf-sperre
+configfile: pyproject.toml
+plugins: xdist-3.8.0, timeout-2.4.0, anyio-4.14.2, socket-0.8.0
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+collected 666 items / 5 deselected / 661 selected
+
+tests/test_qa_gate_run_timeout_config.py ..                              [  0%]
+tests/test_regel_tote_tests_mitentfernen_pruefdatum.py ..                [  0%]
+tests/test_i18n_doku_vollstaendig.py ...........                         [  2%]
+tests/test_router_user_id_required.py ......                             [  3%]
+tests/test_spec_supersedes_drift.py .........F......                     [  5%]
+tests/test_regel_budget_pruefdatum_einstellung_auslieferung.py .         [  5%]
+tests/test_2390_e2e_setup_doku.py .                                      [  5%]
+tests/test_trip_schema_drift.py ............                             [  7%]
+tests/test_adr_0112_bausteine_regel_doku.py ...........                  [  9%]
+tests/test_adr0049_kanalliste_ratsche.py ......                          [ 10%]
+tests/test_netzsperre_doku_hoehen_fixture.py ..                          [ 10%]
+tests/test_golden_freigabe.py ......                                     [ 11%]
+tests/test_claude_md_budget.py ............................              [ 15%]
+tests/test_servermessung_doku.py ..                                      [ 16%]
+tests/tdd/test_pendant_gate.py ......................................... [ 22%]
+........................................................................ [ 33%]
+.......................                                                  [ 36%]
+tests/tdd/test_3137_e2e_seriell.py ........                              [ 37%]
+tests/tdd/test_xdist_doku_3209.py ..                                     [ 38%]
+tests/tdd/test_qa_gate_command_summary_line.py ..                        [ 38%]
+tests/tdd/test_code_gate_allowed_dirs.py ....                            [ 39%]
+tests/tdd/test_workflow_deploy_status_sidebar.py ..........s.....        [ 41%]
+tests/tdd/test_scope_tests_neutral.py ...........                        [ 43%]
+tests/tdd/test_3818_doku_abgeloeste_regeln.py .......................... [ 47%]
+....                                                                     [ 47%]
+tests/tdd/test_broad_test_run_gate_offline_form.py ..................... [ 50%]
+........................................................................ [ 61%]
+........................................................................ [ 72%]
+.................................................................        [ 82%]
+tests/unit/test_hub_uebersicht_doku_2682.py .....                        [ 83%]
+tests/tdd/test_xdist_worker_sicherheit.py .............................. [ 87%]
+.......                                                                  [ 88%]
+tests/tdd/test_xdist_materialisierung_parallel.py .                      [ 88%]
+tests/tdd/test_issue_346_fixture_provider.py .........                   [ 90%]
+tests/tdd/test_issue_1133_testdata_cleanup.py .............              [ 92%]
+tests/tdd/test_pytest_collection_and_timeout_safety.py ................. [ 94%]
+....                                                                     [ 95%]
+tests/tdd/test_3862_macos_zeitgrenzen.py ...................             [ 98%]
+tests/test_freezegun_stapel_reparatur.py ...                             [ 98%]
+tests/test_stillgelegte_testdateien.py .....                             [ 99%]
+tests/tdd/test_issue_930_golden_gate.py ...                              [100%]
+
+=================================== FAILURES ===================================
+____________________ test_ac6_echter_bestand_ist_konsistent ____________________
+tests/test_spec_supersedes_drift.py:375: in test_ac6_echter_bestand_ist_konsistent
+    assert not befunde, (
+E   AssertionError: 1 Befunde in den Spec-Köpfen (Spec-Köpfe nachziehen, nie den Wächter aufweichen):
+E       docs/specs/modules/volllauf_sperre_3884.md: created 2026-12-16 ≥ 2026-12-05, aber kein Key `supersedes:` (leere Liste erlaubt)
+E   assert not ['docs/specs/modules/volllauf_sperre_3884.md: created 2026-12-16 ≥ 2026-12-05, aber kein Key `supersedes:` (leere Liste erlaubt)']
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /home/hem/gregor_zwanzig/.claude/worktrees/issue-3884-volllauf-sperre/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /home/hem/gregor_zwanzig/.claude/worktrees/issue-3884-volllauf-sperre/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+tests/test_freezegun_stapel_reparatur.py::test_a_test_hinterlaesst_den_unterbrochenen_start_absichtlich
+  /home/hem/gregor_zwanzig/.claude/worktrees/issue-3884-volllauf-sperre/tests/conftest.py:1667: RuntimeWarning: freezegun-Stapel nach tests/test_freezegun_stapel_reparatur.py::test_a_test_hinterlaesst_den_unterbrochenen_start_absichtlich bei Tiefe 1 statt 0 (unterbrochener freeze_time-Start, z. B. durch pytest-timeout) -- auf 0 repariert, damit die Folgetests eine gestellte Uhr behalten.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_spec_supersedes_drift.py::test_ac6_echter_bestand_ist_konsistent
+SKIPPED [1] tests/tdd/test_workflow_deploy_status_sidebar.py:185: zsh nicht vorhanden
+= 1 failed, 659 passed, 1 skipped, 5 deselected, 3 warnings in 227.90s (0:03:47) =
