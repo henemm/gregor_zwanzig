@@ -37,10 +37,10 @@
       "workflow": "feat-3900-ausblick-tagesfenster"
     }
   ],
-  "verified_at": "2026-12-17T15:03:57.755916+00:00",
+  "verified_at": "2026-12-17T15:04:10.219677+00:00",
   "environment": "staging",
   "staging_verdict": "VERIFIED: Abendgewitter 21 Uhr in Mail und Telegram sichtbar, 4 Uhr nicht; Mail und Telegram de/en mit echtem Wetter gr\u00fcn",
-  "scope": "docs-only",
+  "scope": "backend",
   "langs": [
     "de",
     "en"
@@ -48,12 +48,12 @@
   "verdicts": {
     "feat-3900-ausblick-tagesfenster": {
       "verdict": "VERIFIED: Abendgewitter 21 Uhr in Mail und Telegram sichtbar, 4 Uhr nicht; Mail und Telegram de/en mit echtem Wetter gr\u00fcn",
-      "scope": "docs-only",
+      "scope": "backend",
       "langs": [
         "de",
         "en"
       ],
-      "at": "2026-12-17T15:03:57.755916+00:00"
+      "at": "2026-12-17T15:04:10.219677+00:00"
     }
   }
 }
