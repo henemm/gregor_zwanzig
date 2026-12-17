@@ -958,6 +958,10 @@ KNOWN_VIOLATIONS: dict[str, str] = {
         "davor den Ortstag. Nur Protokolltext."
     ),
     "src/services/comparison_engine.py::compare_fetch_window::0": (
+        "DAUERHAFT (#3900) — tz=None heisst ausdruecklich 'nur UTC-Tag, kein Ortstag' "
+        "(bisheriges Abrufende); der Abrufweg je Ort uebergibt immer location_tz()."
+    ),
+    "src/services/comparison_engine.py::compare_fetch_window::1": (
         "BEWUSST-UTC(#1345) — Abruffenster beim Anbieter, der in UTC "
         "angefragt wird; kein Nutzer-Kalendertag."
     ),

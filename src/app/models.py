@@ -104,6 +104,12 @@ class ForecastMeta:
     # meldet sie im Response-Feld "elevation" zurueck) -- None wenn unbekannt/
     # nicht gemeldet.
     model_elevation_m: Optional[float] = None
+    # Issue #3901 (ADR-0141): Stunden hinter dem Modellende aus dem naechsten
+    # Modell. Kein Ausfall, deshalb nie in den fallback_*-Feldern.
+    extension_from: Optional[datetime] = None  # erste ergaenzte Stunde
+    extension_model: Optional[str] = None  # Kennung des liefernden Modells
+    # Stunden mit ergaenztem CAPE: dort gilt dessen Schwellenleiter (ADR-0048).
+    extension_cape_hours: List[datetime] = field(default_factory=list)
 
 
 @dataclass

@@ -100,6 +100,8 @@ Detaillierte Sektionsspezifikationen: siehe `docs/specs/_archive/modules/issue_8
 
 > **Gebaut (#3122, [ADR-0124](../adr/0124-was-steht-wo-eine-tabelle.md); Altfelder entfernt mit #3277):** Der Block hat keine eigene, unabhängige Liste mehr: er folgt der E-Mail-Auswahl (Spalte „3-Tages-Ausblick“ der Tabelle „Was steht wo“, `placements.rows[].places.outlook`, je Metrik abwählbar, Roh/Einfach je Stelle in `placements.rows[].formats.outlook`; ADR-0124 Nr. 4 und 5) und hat **eine** steuernde Stelle „Morgen-Briefing“/„Abend-Briefing“ für Trip und Orte (Nr. 6). Die früheren Felder `outlook_metrics`, `outlook_metric_formats`, `show_outlook`, `multi_day_trend_reports` und Orte `outlook_enabled` sind entfallen (`ALTFELDER` in `src/app/loader.py`).
 
+> **Tagesfenster im Orte-Ausblick (#3900, #3901, ADR-0141):** Im Orts-Vergleich rechnet jede Größe des Ausblicks (Temperatur, Regensumme, Sonnenstunden, Böen, Ampel, Gewitter-Zeit) nur in den Stunden des eingestellten Zeitfensters (`ComparisonResult.time_window`), in HTML-, Nur-Text- und Kompakt-Mail. Nachtwerte außerhalb des Fensters gehen nicht ein, auch nicht als Nachtzusatz. Ein Fenster über Mitternacht (z. B. 20–6) ordnet Abend d und Morgen d+1 demselben Ausblickstag zu. Fehlen nach einem Modellende Stunden und sind sie nicht ergänzbar, entfällt der angebrochene Ausblickstag (weniger Zeilen, kein Hinweis). Eine Ergänzung aus dem nächsten Modell löst keinen Ersatzquellen-Hinweis aus. Spec: `docs/specs/modules/orte_ausblick_tagesfenster_vollstaendig.md`.
+
 - **Struktur:** `<table>` mit einer `<tr>` pro Folge-Etappe
 - **Zwei Render-Zweige**, unterschieden am Parameter `metrics` von `render_outlook_table()` /
   `render_outlook_plain()` — **nicht** an der Mail-Art:

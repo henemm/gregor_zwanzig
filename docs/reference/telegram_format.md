@@ -1,10 +1,10 @@
 ---
 entity_id: telegram_format
 type: reference
-version: "1.35"
+version: "1.36"
 status: active
 created: 2026-10-21
-updated: 2026-12-16
+updated: 2026-12-17
 tags: [telegram, channel, renderer, inbound, reference]
 ---
 
@@ -202,6 +202,7 @@ das Menü ist botweit und bleibt deutsch (P7 #2669, Known Limitations); die Zeil
 
 | Version | Datum | Änderung |
 |---|---|---|
+| 1.36 | 2026-12-17 | Orte-Telegram-Ausblick rechnet nur im eingestellten Tagesfenster des Orts-Vergleichs (#3900): Temperatur, Regen, Sonne, Böen, Ampel und Gewitter-Zeit aus Fensterstunden; Gewitter außerhalb des Fensters erscheint nicht, auch nicht als Nachtzusatz. Ein angebrochener dritter Tag entfällt, wenn fehlende Stunden nicht ergänzbar sind (#3901, ADR-0141). Format und Zeilenaufbau unverändert. Spec: `docs/specs/modules/orte_ausblick_tagesfenster_vollstaendig.md`. |
 | 1.35 | 2026-12-16 | Fester 3-Tages-Ausblick (ohne Ausblick-Auswahl): Leerzeichen vor der Klammer mit dem Spitzenwert bei Gewitter, Regen und Wind, `leicht · 4 Uhr (mittel · 7 Uhr)` (#3873). Kurzform, SMS, Premium-SMS und Mail unverändert. Spec: `docs/specs/modules/fix_3873_telegram_ausblick_leerzeichen.md`. |
 | 1.34 | 2026-12-15 | Gedrehter 3-Tages-Ausblick (Orte und Trip mit Auswahl): jede Größe bleibt eine Zeile, auch bei breiten Werten (#3872); Kurznamen `Temp °`/`Gef. °` nur bei Platzmangel, sonst Zeile unter der Tabelle. Löst „Name in eigener Zeile“ aus #3869 ab. Übrige Kanäle unverändert. Spec: `docs/specs/modules/telegram_ausblick_breite_3872.md`. |
 | 1.33 | 2026-12-15 | Orte-Telegram, neun Befunde der Nachprüfung (#3869, Entwurf A): Stundentabellen geteilt statt gekappt, Ausblick sichtbar, Ampelpunkte auf „Einfach“, gebündelte Vermerke, Kürzel-Legende im Kopf, eine Zeile „ohne Wert“, Einheiten am Namen, Warnzeit ohne Punkt, Werte ab gelb immer sichtbar, Fortsetzung bei Überlänge. Trip-Ausblick mit Auswahl und Warnzeit im Trip ändern sich mit. Kurzform, SMS, Mail, Premium-SMS und fester Trip-Ausblick unverändert. Spec: `docs/specs/modules/telegram_orte_nachpruefung_3869.md`. |

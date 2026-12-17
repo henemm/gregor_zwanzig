@@ -457,7 +457,9 @@ Zusatzfelder (alle `omitempty`), **nicht** `symbol` und **nicht** die Gewitter-R
 die existieren nur im Python-DTO. `ForecastMeta` (Go): `provider`, `model`, `run`, `grid_res_km`,
 `interp`, `stations_used`, `fallback_model`, `fallback_metrics`; Hülle `Timeseries` = `{timezone, meta, data}`.
 Nur im Python-DTO: `thunder_unavailable` (bool, Standard `false`, #3879) — Gewitterquelle ausgefallen und
-keine Vertretung hat geliefert; Grundlage des Hinweises „Gewitterdaten fehlen“ im Bericht.
+keine Vertretung hat geliefert; Grundlage des Hinweises „Gewitterdaten fehlen“ im Bericht. Ebenso
+`extension_from` (erste ergänzte Stunde), `extension_model` und `extension_cape_hours` (#3901, ADR-0141) —
+Stunden hinter dem Modellende aus dem nächsten Modell; kein Ausfall, deshalb nie in `fallback_*`.
 
 #### Gewitter-Zusatzfeld Météo-France (optional, Issue #1457 S2a)
 | Feld                          | Typ           | Beschreibung                                   |

@@ -91,10 +91,10 @@ MIT_AUSWAHL = ["temperature", "thunder"]
 
 def _ort_ausblick(lang: str, outlook_metrics: list[str] | None) -> list[str]:
     """Nachricht-Zeilen ab dem Ausblick-Kopf aus dem echten Orte-Telegram:
-    je Ausblicktag leicht um 4 und mittel um 7 Uhr Ortszeit (UTC + 1)."""
+    je Ausblicktag leicht um 9 und mittel um 12 Uhr Ortszeit (UTC + 1)."""
     result = build_result(mit_fehlerort=False)
     ort = result.locations[0]
-    stufe = {3: ThunderLevel.LOW, 6: ThunderLevel.MED}
+    stufe = {8: ThunderLevel.LOW, 11: ThunderLevel.MED}
     punkte = [replace(dp, thunder_level=stufe.get(dp.ts.hour, ThunderLevel.NONE))
               for dp in ort.outlook_hourly_data]
     result = replace(result, locations=[replace(ort, outlook_hourly_data=punkte)])
@@ -123,8 +123,8 @@ def test_f001_trip_mit_auswahl_vermerk_unter_der_tabelle(lang, soll):
 
 
 @pytest.mark.parametrize("lang, soll", [
-    ("de", "Fr–So ↳ ⚡ leicht · 4 Uhr (mittel · 7 Uhr)"),
-    ("en", "Fri–Sun ↳ ⚡ light · 4:00 (medium · 7:00)"),
+    ("de", "Fr–So ↳ ⚡ leicht · 9 Uhr (mittel · 12 Uhr)"),
+    ("en", "Fri–Sun ↳ ⚡ light · 9:00 (medium · 12:00)"),
 ])
 def test_f001_orte_mit_auswahl_vermerk_unter_der_tabelle(lang, soll):
     """GIVEN Ausblick-Auswahl mit Gewitter WHEN Orte-Nachricht THEN steht im
@@ -134,8 +134,8 @@ def test_f001_orte_mit_auswahl_vermerk_unter_der_tabelle(lang, soll):
 
 
 @pytest.mark.parametrize("lang, soll", [
-    ("de", "⚡leicht · 4 Uhr (mittel · 7 Uhr)"),
-    ("en", "⚡light · 4:00 (medium · 7:00)"),
+    ("de", "⚡leicht · 9 Uhr (mittel · 12 Uhr)"),
+    ("en", "⚡light · 9:00 (medium · 12:00)"),
 ])
 def test_f001_orte_ohne_auswahl_leerzeichen_in_jeder_tageszeile(lang, soll):
     """GIVEN keine Ausblick-Auswahl WHEN Orte-Nachricht THEN steht in allen drei

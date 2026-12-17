@@ -71,7 +71,7 @@ def test_basis_der_faelschungen_besteht(tmp_path, lang):
 # ═══════════════════════════ Faelschungen der Ortsnachricht ══════════════════
 
 VERMERK_H = "08–10 Uhr ↳ ⚡ leicht · CAPE"
-VERMERK_T = "Mi–Fr ↳ ⚡ leicht · 4 Uhr · CAPE"
+VERMERK_T = "Mi–Fr ↳ ⚡ leicht · 1 Uhr · CAPE"
 TAB2 = ("<pre>Zt CT HU   HP     TH    PT\n08 44 68 1009 leicht Regen\n09 47 69 1010 leicht Regen\n"
         "10 50 70 1011 leicht Regen</pre>")
 OHNE_WERT = "ohne Wert: Taupunkt (heute), Sichtweite, Luftdruck (Ausblick)"
@@ -102,8 +102,8 @@ ORT_FAELSCHUNGEN = {
     # B5 Vermerke
     "stundenvermerk_nicht_gebuendelt": ([(VERMERK_H, "08 Uhr ↳ ⚡ leicht · CAPE\n09–10 Uhr ↳ ⚡ leicht · CAPE")],
                                         "Vermerk '↳ ⚡ leicht · CAPE' steht 2-mal statt gebuendelt"),
-    "tagesvermerk_nicht_gebuendelt": ([(VERMERK_T, "Mi ↳ ⚡ leicht · 4 Uhr · CAPE\nDo–Fr ↳ ⚡ leicht · 4 Uhr · CAPE")],
-                                      "Vermerk '↳ ⚡ leicht · 4 Uhr · CAPE' steht 2-mal statt gebuendelt"),
+    "tagesvermerk_nicht_gebuendelt": ([(VERMERK_T, "Mi ↳ ⚡ leicht · 1 Uhr · CAPE\nDo–Fr ↳ ⚡ leicht · 1 Uhr · CAPE")],
+                                      "Vermerk '↳ ⚡ leicht · 1 Uhr · CAPE' steht 2-mal statt gebuendelt"),
     "stundenvermerk_fremdsprache": ([(VERMERK_H, "08:00–10:00 ↳ ⚡ leicht · CAPE")], "Sprache: Ort 'Nordheim', Vermerk"),
     # B6 "ohne Wert"
     "ohne_wert_zusatz_fehlt": ([("Taupunkt (heute)", "Taupunkt")], "'Taupunkt': der Ausblick zeigt einen Wert"),

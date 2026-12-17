@@ -137,7 +137,7 @@ def _ortszeile(loc_result: LocationResult, renderer_ids: list[str],
 
 def _ausblickzeile(loc_result: LocationResult, outlook_metrics: Optional[list],
                    outlook_metric_formats: Optional[dict], lang: Lang, *,
-                   ampel: dict) -> str:
+                   ampel: dict, time_window: tuple[int, int]) -> str:
     """Eingerueckte 3-Tages-Ausblick-Zeile eines Ortes (eine Zeile, Tage
     durch " | " getrennt). Zellen aus demselben Zeilenbau wie die
     ausfuehrliche Mail (``_build_location_outlook_rows``, ``cells_ascii``)."""
@@ -153,7 +153,8 @@ def _ausblickzeile(loc_result: LocationResult, outlook_metrics: Optional[list],
     name = t("mail.ausblick.name", lang)
     rows = (
         _build_location_outlook_rows(
-            loc_result, outlook_metrics, outlook_metric_formats, lang, ampel=ampel)
+            loc_result, outlook_metrics, outlook_metric_formats, lang, ampel=ampel,
+            time_window=time_window)
         if loc_result.outlook_hourly_data else []
     )
     if not rows:
@@ -243,7 +244,8 @@ def render_compare_compact(
                             ampel_ort=ampel_ort)]
         if outlook_enabled and outlook_metrics != [] and loc_result.error is None:
             block.append(_ausblickzeile(
-                loc_result, outlook_metrics, outlook_metric_formats, lang, ampel=ampel_ort))
+                loc_result, outlook_metrics, outlook_metric_formats, lang, ampel=ampel_ort,
+                time_window=result.time_window))
         bloecke.append(block)
 
     fuss = ["-" * 20, _ascii(render_origin_footer_text(build_origin_footer(

@@ -16,7 +16,7 @@ from typing import List, Optional
 import math
 
 from app.debug import DebugBuffer
-from app.model_registry import effective_cape_model_id
+from app.model_registry import effective_cape_model_id, normalize_model_id
 from app.models import NormalizedTimeseries, PrecipType, SegmentWeatherSummary, ThunderLevel
 from i18n import Lang, t
 
@@ -890,8 +890,9 @@ class WeatherMetricsService:
             basis_summary,
             # Issue #1592 C0: normalisierte Modell-Herkunft des CAPE-Werts,
             # fuer die C1-Fusion (thunder_enrichment) EINMAL ueber
-            # `model_registry.effective_cape_model_id` aufgeloest.
-            cape_model_id=effective_cape_model_id(timeseries.meta),
+            # `model_registry.effective_cape_model_id` aufgeloest. Hinter dem
+            # Modellende folgt sie der Stunde des Hoechstwerts (ADR-0141).
+            cape_model_id=self._cape_herkunft(timeseries, cape_max),
             dewpoint_avg_c=dewpoint_avg,
             pressure_avg_hpa=pressure_avg,
             wind_chill_min_c=wind_chill_min,
@@ -1050,6 +1051,18 @@ class WeatherMetricsService:
         """Compute CAPE MAX. Returns cape_max_jkg."""
         cape_vals = [dp.cape_jkg for dp in timeseries.data if dp.cape_jkg is not None]
         return max(cape_vals) if cape_vals else None
+
+    @staticmethod
+    def _cape_herkunft(
+        timeseries: NormalizedTimeseries, cape_max: Optional[float],
+    ) -> Optional[str]:
+        """Modell, aus dem ``cape_max`` stammt (#3901). Das ergaenzende Modell nur,
+        wenn der Hoechstwert ausschliesslich in ergaenzten Stunden vorkommt."""
+        meta = timeseries.meta
+        stunden = {dp.ts for dp in timeseries.data if dp.cape_jkg == cape_max}
+        if cape_max is not None and stunden <= set(meta.extension_cape_hours):
+            return normalize_model_id(meta.extension_model)
+        return effective_cape_model_id(meta)
 
     def _compute_uv_index(self, timeseries: NormalizedTimeseries) -> Optional[float]:
         """Compute UV-Index MAX. Returns uv_index_max (0-15 plausible)."""

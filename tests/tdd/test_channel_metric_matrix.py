@@ -1895,12 +1895,12 @@ def _s2_punkt(tag: date, stunde: int, temp: float, thunder) -> ForecastDataPoint
 
 
 def _s2_punkte(thunder) -> list[ForecastDataPoint]:
-    """Drei Kalendertage a vier Stundenpunkte (UTC 02/08/14/20 = Ortszeit
-    04/10/16/22 in Europe/Vienna -- derselbe Kalendertag, kein Tagesuebergang)."""
+    """Drei Kalendertage a vier Stundenpunkte (UTC 07/09/11/14 = Ortszeit
+    09/11/13/16 in Europe/Vienna -- im Tagesfenster 9-16 Uhr, #3900)."""
     punkte: list[ForecastDataPoint] = []
     for versatz, (tief, hoch) in enumerate(_S2_TAGE):
         tag = _S2_STARTTAG + timedelta(days=versatz)
-        for stunde, temp in zip((2, 8, 14, 20), (tief, (tief + hoch) / 2, hoch, (tief + hoch) / 2)):
+        for stunde, temp in zip((7, 9, 11, 14), (tief, (tief + hoch) / 2, hoch, (tief + hoch) / 2)):
             punkte.append(_s2_punkt(tag, stunde, temp, thunder))
     return punkte
 
@@ -2351,7 +2351,7 @@ _S2_UNVERAENDERTE_ZELLEN = {
     # aus DEMSELBEN Zellenbau wie sein fester Zweig (thunder_branch) und
     # traegt deshalb die Onset-Uhrzeit (#1493). Vorher zeigten die beiden
     # Compare-Renderpfade fuer dieselbe Stundenreihe Verschiedenes.
-    ("temp_min_c", "temp_max_c"): "6/18", "thunder_level_max": "mittel @4",
+    ("temp_min_c", "temp_max_c"): "6/18", "thunder_level_max": "mittel @9",
     "gust_max_kmh": "25 km/h", "freezing_level_m": "3000 m", "pop_max_pct": "55%",
     "humidity_avg_pct": "70%", "dewpoint_avg_c": "5°C",
     "snowfall_limit_m": "2200 m", "precip_type_dominant": "Regen",

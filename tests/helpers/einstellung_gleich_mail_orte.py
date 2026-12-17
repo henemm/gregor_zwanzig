@@ -109,7 +109,7 @@ def _ausblick_fuer(i: int) -> list:
     from tests.helpers.vergleichs_mail_fixture import _dp
 
     return [
-        _dp(datetime(2026, 10, 30, 0, 0) + timedelta(days=d, hours=s), i, 8 + s // 2)
+        _dp(datetime(2026, 10, 30, 8, 0) + timedelta(days=d, hours=s // 3), i, 8 + s // 2)
         for d in range(3) for s in range(0, 24, 3)
     ]
 
