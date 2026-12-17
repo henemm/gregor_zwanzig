@@ -8,6 +8,8 @@ nur AC-7 setzt sie je Segment selbst (zwei Etappen mit verschiedenem Ausgang).
 """
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from app.models import ForecastMeta, Provider
@@ -143,24 +145,34 @@ def test_ac7_auswahl_veraendert_die_etappen_nicht():
 # AC-8: Kurzformen
 # ---------------------------------------------------------------------------
 
+def _mit_kennzeichen(text: str) -> str:
+    """Soll seit #3888: nur der Wert von `TH:` aendert sich (`-` wird `?`, ein
+    gefundener Wert bekommt `?` angehaengt)."""
+    return re.sub(r"(?<!\S)TH:(\S+)",
+                  lambda m: "TH:?" if m[1] == "-" else f"TH:{m[1]}?", text)
+
+
 @beide_sprachen
-def test_ac8_trip_kurzformen_bleiben_ohne_hinweis(lang):
-    """AC-8: SMS, Premium-SMS und Telegram-Kurzform sind byte-gleich zum Bericht ohne
-    Markierung; die Mail desselben Berichts traegt den Hinweis (Gegenprobe)."""
+def test_ac8_trip_kurzformen_kennzeichnen_nur_den_gewitterwert(lang):
+    """AC-8, abgeloest durch #3888: SMS, Premium-SMS und Telegram-Kurzform tragen das
+    Kennzeichen am Gewitterwert, sonst byte-gleich und ohne Hinweistext; die Mail
+    desselben Berichts traegt den Hinweis (Gegenprobe)."""
     mit, ohne = trip_bericht([_meta(fehlt=True)], lang), trip_bericht([_meta()], lang)
     for form in ("sms_text", "premium_sms_text", "telegram_kurzform_text"):
-        text = getattr(mit, form)
-        assert text and text == getattr(ohne, form), form
+        text, bestand = getattr(mit, form), getattr(ohne, form)
+        assert "TH:" in bestand and text == _mit_kennzeichen(bestand) != bestand, form
         assert "Gewitterdaten" not in text and "Thunderstorm data" not in text, form
     assert len(mit.sms_text) <= 160 and len(mit.premium_sms_text) <= 153
     assert FEHLT[lang] in mit.email_plain
 
 
 @pytest.mark.parametrize("telegram", [False, True], ids=["sms", "telegram_kurzform"])
-def test_ac8_orte_kurzformen_bleiben_ohne_hinweis(telegram):
-    """AC-8 fuer den Orte-Bericht."""
+def test_ac8_orte_kurzformen_kennzeichnen_nur_den_gewitterwert(telegram):
+    """AC-8 fuer den Orte-Bericht (abgeloest durch #3888). Die Orte der Fixture haben
+    keine Gewitterwerte: `TH:?` steht dort schon wegen der Datenluecke, es bleibt ein `?`."""
     from output.renderers.comparison import render_compare_sms
 
     mit = render_compare_sms(orte_ergebnis(_meta(fehlt=True)), telegram=telegram)
     assert mit and mit == render_compare_sms(orte_ergebnis(_meta()), telegram=telegram)
+    assert "TH:?" in mit and "TH:??" not in mit
     assert "Gewitterdaten" not in mit and len(mit) <= 160
