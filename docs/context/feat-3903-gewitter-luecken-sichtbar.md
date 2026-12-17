@@ -60,5 +60,5 @@ Die Orte-Mail zeigt in der Übersicht bei ausgefallener Quelle einen **grünen P
 `docs/artifacts/feat-3903-gewitter-luecken-sichtbar/` (Ist aus den echten Renderern, Werte erfunden, Entwurf A/B aus `vorschau.py` und `vorschau_mail.py`).
 
 ### Open Questions
-- [ ] Darstellung A oder B (PO)
-- [ ] Umgang mit Punkt 4 (PO)
+- [x] Darstellung: A (PO 2026-12-17, Wortlaut im Issue-Kommentar)
+- [x] Punkt 4: Europa-Modell still ergänzen, eigenes Issue #3908
