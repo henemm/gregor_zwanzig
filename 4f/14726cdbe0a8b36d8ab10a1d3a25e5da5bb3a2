@@ -1,0 +1,80 @@
+{
+  "verified_commit": "4f14726cdbe0a8b36d8ab10a1d3a25e5da5bb3a2",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/api/briefings/{id}/send",
+      "evidence": "Trip mit erzwungenem Ausfall (eigener befristeter Kern aus dem Staging-Checkout, opendata.dwd.de gesperrt): SMS, Premium-SMS, Telegram-Kurzform DE und EN je 'E2 N1 W- G32@10(47@14) R- PR- CT67@4(100@13) SU- TH:? TH+:? X?'",
+      "workflow": "gewitter-kurzform-3888"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "tests/unit/test_gewitterausfall_kurzform.py",
+      "evidence": "Wert mit angehaengtem ? nur durch Kern-Tests belegt; auf Staging gab es kein Gewitter in der Grundvorhersage",
+      "workflow": "gewitter-kurzform-3888"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "tests/unit/test_gewitterausfall_kurzform.py",
+      "evidence": "Teilausfall einer Etappe nur durch Kern-Tests belegt",
+      "workflow": "gewitter-kurzform-3888"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "/api/briefings/{id}/send",
+      "evidence": "TH+:? auf Staging bei Ausfall; Trennung heute/+1/+2 nur durch Kern-Tests",
+      "workflow": "gewitter-kurzform-3888"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "/api/briefings/{id}/send?kind=vergleich",
+      "evidence": "Orte-SMS, Premium-SMS, Telegram-Kurzform DE/EN mit TH:? je betroffenem Ort (alle drei betroffen); einzelner Ort nur durch Kern-Tests",
+      "workflow": "gewitter-kurzform-3888"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "/api/briefings/{id}/send",
+      "evidence": "Derselbe Trip ohne Ausfall am echten Staging-Kern: TH:- TH+:-; Trip- und Orte-Mail DE/EN zugestellt, Validatoren Exit 0",
+      "workflow": "gewitter-kurzform-3888"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "/api/briefings/{id}/send",
+      "evidence": "Orte-SMS mit Ausfall 149 Zeichen; Trip ohne Gewitterauswahl: kein TH im Text",
+      "workflow": "gewitter-kurzform-3888"
+    },
+    {
+      "ac": "AC-8",
+      "status": "PASS",
+      "url": ".claude/hooks/kanal_validator.py",
+      "evidence": "Kanal-Validator Exit 0 fuer alle sechs Trip- und alle Orte-Kurzformen mit Ausfall (DE und EN)",
+      "workflow": "gewitter-kurzform-3888"
+    }
+  ],
+  "verified_at": "2026-12-17T09:50:45.076177+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Gewitterausfall auf Staging erzwungen, TH:?/TH+:? in SMS, Premium-SMS und Telegram-Kurzform fuer Trip und Orte, DE und EN, Kanal-Validator Exit 0",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "gewitter-kurzform-3888": {
+      "verdict": "VERIFIED: Gewitterausfall auf Staging erzwungen, TH:?/TH+:? in SMS, Premium-SMS und Telegram-Kurzform fuer Trip und Orte, DE und EN, Kanal-Validator Exit 0",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-17T09:50:45.076177+00:00"
+    }
+  }
+}
