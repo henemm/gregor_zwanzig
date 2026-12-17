@@ -41,3 +41,24 @@ Fehlen Gewitterdaten ganz, teilweise oder nur für Folgetage, muss das in Trip- 
 ## Werkzeug für die Vorschau
 - „Heute" aus den echten Renderern: `tests/helpers/gewitterquellen.py` (`alle_ausgaben`, `trip_ausgaben`, `orte_ergebnis`), Telegram-Optik: `docs/artifacts/orte-telegram-nachpruefung-3869/render_ios.py` (`seite`).
 - Bild rendern mit dem Playwright-Chromium auf dem Server (`~/.cache/ms-playwright`). Ablage `docs/artifacts/feat-3903-gewitter-luecken-sichtbar/`.
+
+## Analysis
+
+### Type
+Bug (falsche Entwarnung bei fehlenden oder lückenhaften Gewitterdaten).
+
+### Zusätzlicher Befund
+Die Orte-Mail zeigt in der Übersicht bei ausgefallener Quelle einen **grünen Punkt** am Gewitter (Ist-Bild `mail-vergleich.png`), der Satz darunter widerspricht ihm.
+
+### Technischer Ansatz
+1. Herkunft: Anbieter melden je Reihe die Stunden innerhalb ihrer Reichweite, deren Abruf scheiterte oder wegen des Zeitbudgets entfiel. Leere Werte außerhalb des Gitters oder hinter der Reichweite zählen nicht. `thunder_enrichment.py` legt sie am `meta` der Reihe ab, `thunder_unavailable` bleibt für den Totalausfall.
+2. Darstellung: eine geteilte Regel für Werte mit Lücke (`?` statt `–`, sonst Wert mit `?`) für Tabelle, Stundenverlauf, Ausblick, Trip und Orte. Satz aus `fallback_notice.py`, eine Formulierung für alle Kanäle.
+3. Trip-Folge-Etappe: Mail und Telegram-Langform lesen das seit #3888 vorhandene Merkmal.
+4. Reichweite (Punkt 4): eigenes Issue, da neue Datenbeschaffung mit eigener Laufzeit- und Leiterfrage.
+
+### Vorschau
+`docs/artifacts/feat-3903-gewitter-luecken-sichtbar/` (Ist aus den echten Renderern, Werte erfunden, Entwurf A/B aus `vorschau.py` und `vorschau_mail.py`).
+
+### Open Questions
+- [ ] Darstellung A oder B (PO)
+- [ ] Umgang mit Punkt 4 (PO)
