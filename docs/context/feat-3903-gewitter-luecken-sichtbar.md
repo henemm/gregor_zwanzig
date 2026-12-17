@@ -62,3 +62,14 @@ Die Orte-Mail zeigt in der Übersicht bei ausgefallener Quelle einen **grünen P
 ### Open Questions
 - [x] Darstellung: A (PO 2026-12-17, Wortlaut im Issue-Kommentar)
 - [x] Punkt 4: Europa-Modell still ergänzen, eigenes Issue #3908
+
+### Bewertung und Schnitt (Plan-Agent, 2026-12-17)
+- Gesamtumfang rund 280 Zeilen in rund 20 Dateien. Schnitt: **#3903 = Totalausfall samt Folge-Etappe** (ca. 150 Zeilen, 10 bis 12 Dateien), #3909 = Teilausfall, #3908 = Reichweite.
+- Merkmal `thunder_gap` je Datenpunkt plus Tagesmerkmal in `SegmentWeatherSummary` (`weather_metrics.py`, gleiche Punkte wie `thunder_level_max`). Nicht persistieren: `NICHT_PERSISTIERTE_FELDER` in `weather_snapshot.py:65`. Verworfen: Stundenliste an `ForecastMeta` (geht beim Laden verloren, `select_fallback_meta` nimmt nur die erste Reihe).
+- `_melde_ausfall` (`thunder_enrichment.py:479`) markiert alle Punkte. `meta.thunder_unavailable` bleibt für Kurzformen und Journal.
+- Geteilte Regel `mit_luecke(text, luecke)` in `app/thunder_scale.py`, übernimmt `_mit_gewitterausfall` (`builder.py:245`).
+- Renderstellen: `email/helpers.py:135,188,800-833`; `html.py:585,1111`; `plain.py:366`; `compare_html.py:220,263,931,1288`; `compare_outlook_metric_ids.py:451`; `thunder_branch.py:150-203,258`; `narrow.py:380-393,799-830,895,926,1069`; Scheduler `trip_report_scheduler.py:3218,3559,3909`.
+- Satz sichtbar unter die Werte: `html.py:298`, `plain.py:447`, `compact.py:339`, `compare_html.py:1027`, `comparison.py:902`, `narrow.py:1545/1555`.
+- Vorsicht: `has_gap` (`narrow.py:383,805,823`, `notification_service.py:453`) setzt schon `?` für Zeitlücken aller Größen; der Satz nennt nur die Gewitterlücke. `meteofrance.py:982-1008` fängt den Ausfall als Hauptanbieter ohne Markierung, gehört in den Umfang.
+- Alarme lesen `thunder_level`, das unverändert bleibt; Ende-zu-Ende noch zu belegen.
+- Zeilenangaben vom Plan-Agenten, vor der Umsetzung nachprüfen.
