@@ -369,3 +369,225 @@ def test_ac10_fenster_ueber_mitternacht_braucht_den_folgemorgen(anbieter, monkey
     """Fenster 20-6, Ausblick Do, Fr, Sa: endet die Reihe So 3 Uhr MEZ, entfällt der Samstag."""
     netz = OpenMeteo(ende={AROME: datetime(2026, 12, 20, 2)}, status={ICON: 503, ECMWF: 503})
     assert ausblick_telegram(_bericht(anbieter, monkeypatch, netz, 20, 6))[0] == ["Do", "Fr"]
+
+
+# --- AC-9: Herkunft des CAPE-Höchstwerts einer Etappe (ADR-0048, #1601) ----
+
+
+def _etappe(anbieter, netz, von, bis, cache=None):
+    """Etappe am 18.12. (UTC-Stunden) über den echten Etappen-Wetterdienst."""
+    from app.models import GPXPoint, TripSegment
+    from services.segment_weather import SegmentWeatherService
+    from services.weather_cache import WeatherCacheService
+
+    punkt = GPXPoint(lat=45.0, lon=6.5, elevation_m=1000, distance_from_start_km=0.0)
+    beginn, schluss = (datetime(2026, 12, 18, h, tzinfo=timezone.utc) for h in (von, bis))
+    with freeze_time(JETZT):
+        return SegmentWeatherService(
+            anbieter(netz), cache=cache or WeatherCacheService(),
+        ).fetch_segment_weather(
+            TripSegment(segment_id=1, start_point=punkt, end_point=punkt, start_time=beginn,
+                        end_time=schluss, duration_hours=float(bis - von), distance_km=5.0,
+                        ascent_m=400, descent_m=0),
+            enrich_ensemble=False, enrich_snow=False)
+
+
+def _cape_netz(ende, arome, icon):
+    """Beide Modelle mit festem CAPE; ``ende`` ist die letzte AROME-Stunde am 18.12."""
+    return OpenMeteo(ende={AROME: datetime(2026, 12, 18, ende)},
+                     werte={AROME: {"cape": arome}, ICON: {"cape": icon}})
+
+
+def _cape_alarme(alt, neu):
+    from services.weather_change_detection import WeatherChangeDetectionService
+
+    dienst = WeatherChangeDetectionService(thresholds={"cape_max_jkg": 600.0})
+    return [c for c in dienst.detect_changes(alt, neu) if c.metric == "cape_max_jkg"]
+
+
+def test_ac9_etappe_hinter_dem_modellende_nennt_das_liefernde_modell(anbieter):
+    summe = _etappe(anbieter, _cape_netz(6, 100.0, 900.0), 10, 14).aggregated
+    assert (summe.cape_max_jkg, summe.cape_model_id) == (900.0, "icon_eu")
+
+
+@pytest.mark.parametrize("arome, icon, erwartet", [
+    (100.0, 900.0, (900.0, "icon_eu")),            # Höchstwert hinter dem Modellende
+    (900.0, 100.0, (900.0, "meteofrance_arome")),  # Höchstwert davor
+    (500.0, 500.0, (500.0, "meteofrance_arome")),  # Gleichstand: Erstmodell
+])
+def test_ac9_etappe_ueber_der_naht_folgt_der_stunde_des_hoechstwerts(
+        anbieter, arome, icon, erwartet):
+    summe = _etappe(anbieter, _cape_netz(6, arome, icon), 4, 10).aggregated
+    assert (summe.cape_max_jkg, summe.cape_model_id) == erwartet
+
+
+@pytest.mark.parametrize("arome, icon", [(100.0, 900.0), (900.0, 100.0)])
+def test_ac9_weitergeruecktes_modellende_meldet_keinen_cape_sprung(anbieter, arome, icon):
+    """Beim zweiten Abruf reicht AROME bis hinter die Etappe. Das Wetter ist gleich, nur
+    das liefernde Modell wechselt: kein Änderungsalarm."""
+    alt = _etappe(anbieter, _cape_netz(6, arome, icon), 10, 14)
+    neu = _etappe(anbieter, _cape_netz(18, arome, icon), 10, 14)
+    assert (alt.aggregated.cape_max_jkg, neu.aggregated.cape_max_jkg) == (icon, arome), (
+        "Vorbedingung: der Wert springt")
+    assert _cape_alarme(alt, neu) == []
+
+
+def test_ac9_echter_cape_sprung_desselben_modells_hinter_dem_ende_bleibt_ein_alarm(anbieter):
+    """Gegenprobe. ICON-EU in Frankreich: wirksame Schwelle 600 * 850 / 1000 = 510 J/kg."""
+    def lauf(icon):
+        return _etappe(anbieter, _cape_netz(6, 100.0, icon), 10, 14)
+
+    assert len(_cape_alarme(lauf(200.0), lauf(800.0))) == 1
+    assert _cape_alarme(lauf(200.0), lauf(600.0)) == [], "400 J/kg liegen unter 510"
+
+
+def test_ac9_ohne_ergaenzung_bleibt_die_herkunft_des_erstmodells(anbieter):
+    netz = _cape_netz(23, 700.0, 900.0)
+    summe = _etappe(anbieter, netz, 10, 14).aggregated
+    assert netz.endpunkte() == [AROME], "Vorbedingung: nicht ergänzt"
+    assert (summe.cape_max_jkg, summe.cape_model_id) == (700.0, "meteofrance_arome")
+
+
+# --- Die neuen Meta-Felder überstehen Zwischenspeicher und Ausgabe ---------
+
+
+def test_herkunft_bleibt_bei_treffer_im_zwischenspeicher_erhalten(anbieter):
+    from services.weather_cache import WeatherCacheService
+
+    cache, netz = WeatherCacheService(), _cape_netz(6, 100.0, 900.0)
+    _etappe(anbieter, netz, 4, 14, cache)
+    abrufe = len(netz.abrufe)
+    zweite = _etappe(anbieter, netz, 10, 14, cache)
+    assert len(netz.abrufe) == abrufe, "Vorbedingung: aus dem Zwischenspeicher"
+    assert zweite.aggregated.cape_model_id == "icon_eu"
+    assert zweite.timeseries.meta.extension_model == "icon_eu"
+
+
+def test_vorhersage_endpunkt_gibt_ergaenzte_reihe_als_json_aus(anbieter):
+    from api.routers.forecast import _clean_dict
+
+    meta = json.loads(json.dumps(_clean_dict(dataclasses.asdict(
+        _abruf(anbieter, _cape_netz(6, 100.0, 900.0))))))["meta"]
+    assert meta["extension_from"] == "2026-12-18T07:00:00+00:00"
+    assert meta["extension_cape_hours"][0] == "2026-12-18T07:00:00+00:00"
+
+
+# --- AC-7: maßgeblich ist das angefragte Ende, nicht der Rest des UTC-Tags -
+
+
+def _abruf_zeitraum(anbieter, netz, start, ende):
+    with freeze_time(JETZT):
+        return anbieter(netz).fetch_forecast(
+            ALPEN_FR, start, ende, enrich_ensemble=False, enrich_snow=False)
+
+
+@pytest.mark.parametrize("ende", [
+    datetime(2026, 12, 18, 5, tzinfo=timezone.utc),
+    datetime(2026, 12, 18, 6, 59, tzinfo=timezone.utc),
+    datetime(2026, 12, 18, 7, 30, tzinfo=timezone(timedelta(hours=1))),  # 06:30 UTC
+    datetime(2026, 12, 18, 6),  # ohne Zone = UTC
+])
+def test_ac7_kein_zusatzabruf_wenn_das_angefragte_ende_vor_dem_modellende_liegt(anbieter, ende):
+    netz = OpenMeteo(ende={AROME: ENDE_FRUEH})
+    reihe = _abruf_zeitraum(anbieter, netz, START.replace(tzinfo=ende.tzinfo), ende)
+    assert netz.endpunkte() == [AROME]
+    assert (reihe.meta.extension_from, reihe.meta.extension_model) == (None, None)
+
+
+@pytest.mark.parametrize("ende", [
+    datetime(2026, 12, 18, 7, tzinfo=timezone.utc),  # nur die Endstunde selbst fehlt
+    datetime(2026, 12, 18, 9, tzinfo=timezone.utc),
+    datetime(2026, 12, 18, 10, 30, tzinfo=timezone(timedelta(hours=1))),  # 09:30 UTC
+])
+def test_ac7_ende_hinter_dem_modellende_ergaenzt_den_rest_der_antwort(anbieter, ende):
+    netz = OpenMeteo(ende={AROME: ENDE_FRUEH})
+    reihe = _abruf_zeitraum(anbieter, netz, START, ende)
+    assert netz.endpunkte() == [AROME, ICON]
+    ergaenzt = [d.ts.hour for d in _teile(reihe)[1] if d.t2m_c is not None]
+    assert ergaenzt == list(range(7, 24))
+
+
+def test_ac7_gewitter_nach_dem_angefragten_ende_kommt_aus_demselben_zusatzabruf(anbieter):
+    """Etappe bis 19 UTC, Gewitter um 22 UTC: der Nachtzusatz des Trip-Ausblicks liest
+    diese Stunde. 500 J/kg tragen ICON-EU in Frankreich keine Gewitterstufe."""
+    from app.models import ThunderLevel
+
+    def je(pfad, groesse, t):
+        if groesse == "cape":
+            return 500.0
+        if groesse == "weather_code":
+            return 95 if pfad == ICON and t.hour == 22 else 1
+        return ...
+
+    netz = OpenMeteo(ende={AROME: ENDE_FRUEH}, je=je)
+    reihe = _abruf_zeitraum(anbieter, netz, *(
+        datetime(2026, 12, 18, h, tzinfo=timezone.utc) for h in (8, 19)))
+    assert netz.abrufe == [(e, "2026-12-18", "2026-12-18") for e in (AROME, ICON)]
+    stufen = {d.ts.hour: d.thunder_level for d in reihe.data}
+    assert stufen[22] == ThunderLevel.HIGH
+    assert stufen[21] == stufen[23] == ThunderLevel.NONE
+    assert [t.hour for t in reihe.meta.extension_cape_hours] == list(range(7, 24))
+
+
+def test_ac7_zusatzabruf_fragt_keinen_weiteren_tag(anbieter):
+    """00:30 Uhr MEZ am 19. ist 23:30 UTC am 18.: gebraucht wird nur der 18."""
+    netz = OpenMeteo(ende={AROME: ENDE_FRUEH})
+    _abruf_zeitraum(anbieter, netz, START,
+                    datetime(2026, 12, 19, 0, 30, tzinfo=timezone(timedelta(hours=1))))
+    assert netz.abrufe == [(AROME, "2026-12-15", "2026-12-19"), (ICON, "2026-12-18", "2026-12-18")]
+
+
+def test_ac7_kandidat_muss_nur_bis_zum_angefragten_ende_reichen(anbieter):
+    """ICON endet 9 UTC, angefragt ist bis 9 UTC: kein dritter Abruf."""
+    netz = OpenMeteo(ende={AROME: ENDE_FRUEH, ICON: datetime(2026, 12, 18, 9)})
+    _abruf_zeitraum(anbieter, netz, START, datetime(2026, 12, 18, 9, tzinfo=timezone.utc))
+    assert netz.endpunkte() == [AROME, ICON]
+
+
+def test_ac7_stunden_vor_dem_start_kommen_aus_demselben_zusatzabruf(anbieter):
+    """Etappe 10-14 UTC: das Tagesfenster des ersten Etappenteils beginnt vor dem Start,
+    der Trip-Bericht liest diese Stunden aus derselben Reihe."""
+    netz = OpenMeteo(ende={AROME: ENDE_FRUEH})
+    reihe = _abruf_zeitraum(anbieter, netz, *(
+        datetime(2026, 12, 18, h, tzinfo=timezone.utc) for h in (10, 14)))
+    assert netz.abrufe == [(e, "2026-12-18", "2026-12-18") for e in (AROME, ICON)]
+    assert [d.ts.hour for d in reihe.data if d.t2m_c is not None] == list(range(24))
+
+
+# --- AC-6: welche Reihe gewinnt --------------------------------------------
+
+
+def test_ac6_modell_ohne_reichweite_hinter_dem_ende_gilt_nicht_als_quelle(anbieter):
+    netz = OpenMeteo(ende={AROME: ENDE_FRUEH, ICON: datetime(2026, 12, 18, 4)},
+                     status={ECMWF: 503})
+    meta = _abruf(anbieter, netz).meta
+    assert netz.endpunkte() == [AROME, ICON, ECMWF]
+    assert (meta.extension_from, meta.extension_model) == (None, None)
+
+
+@pytest.mark.parametrize("icon, ecmwf, quelle", [(8, 12, "ecmwf_ifs04"), (12, 8, "icon_eu")])
+def test_ac6_deckt_keines_alles_ab_gewinnt_das_weitest_reichende(anbieter, icon, ecmwf, quelle):
+    netz = OpenMeteo(ende={AROME: ENDE_FRUEH, ICON: datetime(2026, 12, 18, icon),
+                           ECMWF: datetime(2026, 12, 18, ecmwf)})
+    reihe = _abruf(anbieter, netz)
+    assert reihe.meta.extension_model == quelle
+    assert max(d.ts.hour for d in _teile(reihe)[1] if d.t2m_c is not None) == 12
+
+
+# --- AC-10: Start = Ende ist kein Fenster über Mitternacht -----------------
+
+
+def test_ac10_start_gleich_ende_braucht_keinen_folgemorgen(anbieter, monkeypatch):
+    """Fenster 15-15 (nur über den Sofortvergleich möglich), letzter Wert Fr 15 Uhr MEZ:
+    alle drei Tage bleiben."""
+    from datetime import date
+
+    from services.comparison_engine import ComparisonEngine
+    from tests.tdd._ausblick_tagesfenster_helfer import ZIELTAG, ort
+
+    netz = OpenMeteo(ende={AROME: datetime(2026, 12, 18, 14)}, status={ICON: 503, ECMWF: 503})
+    anbieter_einhaengen(monkeypatch, anbieter(netz))
+    with freeze_time(JETZT):
+        ergebnis = ComparisonEngine.run([ort()], (15, 15), ZIELTAG, official_alerts_enabled=False)
+    tage = {dp.ts.date() for dp in ergebnis.locations[0].outlook_hourly_data if dp.ts.hour == 14}
+    assert tage == {date(2026, 12, n) for n in (16, 17, 18)}

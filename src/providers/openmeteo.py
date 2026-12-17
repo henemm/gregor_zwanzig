@@ -54,6 +54,11 @@ from providers.http import (
     stop_at_deadline,
 )
 from providers.merge import merge_missing_fields
+from providers.modellende import (
+    abdeckende_reihe,
+    ergaenzungs_kandidaten,
+    punkte_hinter_modellende,
+)
 from services.file_lock import LockTimeout, atomic_write_json, exclusive_lock
 
 if TYPE_CHECKING:
@@ -478,6 +483,8 @@ class OpenMeteoProvider:
         "freezing_level_height": "freezing_level_m",
         "uv_index": "uv_index",
         "weather_code": "wmo_code",
+        # #3901: sonst bliebe die Sonnenstundenzahl hinter dem Modellende 0.
+        "direct_normal_irradiance": "dni_wm2",
     }
 
     def _find_fallback_model(
@@ -530,6 +537,50 @@ class OpenMeteoProvider:
         if "weather_code" in filled:
             self._derive_thunder_fields(primary)
         return filled
+
+    def _ergaenze_hinter_modellende(
+        self, timeseries: "NormalizedTimeseries", location: "Location",
+        params: Dict[str, Any], befragte_endpunkte: set, deadline_at: float,
+        end: Optional[datetime],
+    ) -> None:
+        """Fuellt die Stunden hinter dem Modellende aus dem naechsten Modell
+        (#3901, ADR-0141), in-place und fail-soft: scheitert jede Ergaenzung,
+        bleibt die Vorhersage, wie sie ist. Nur wenn bis zum angefragten ``end``
+        etwas fehlt; je Modell ein Versuch, alle unter der gemeinsamen Frist."""
+        fehlend = punkte_hinter_modellende(timeseries, end)
+        if not fehlend:
+            return
+        params = {**params, "start_date": fehlend[0].ts.strftime("%Y-%m-%d"),
+                  "end_date": fehlend[-1].ts.strftime("%Y-%m-%d")}
+
+        def abrufen(kandidat: Tuple[str, float, str]) -> Optional[NormalizedTimeseries]:
+            modell, aufloesung, endpunkt = kandidat
+            try:
+                daten = self._request.retry_with(
+                    stop=stop_after_attempt(FALLBACK_RETRY_ATTEMPTS), wait=wait_none(),
+                )(self, endpunkt, params, deadline_at=deadline_at)
+                return self._parse_response(daten, modell, aufloesung)
+            except Exception as e:
+                logger.warning("Modellende: Ergaenzung aus '%s' gescheitert: %s", modell, e)
+                return None
+
+        kandidaten = ergaenzungs_kandidaten(
+            self._candidate_models(location.latitude, location.longitude), befragte_endpunkte)
+        quelle = abdeckende_reihe(kandidaten, fehlend, abrufen)
+        if quelle is None:
+            return
+        # Derselbe Abruf traegt auch die Reststunden des letzten Tags: der Trip
+        # liest sie fuer den Nachtzusatz.
+        fehlend = punkte_hinter_modellende(timeseries)
+        ohne_cape = [dp for dp in fehlend if dp.cape_jkg is None]
+        self._merge_fallback(
+            NormalizedTimeseries(meta=timeseries.meta, data=fehlend), quelle,
+            list(self._PARAM_TO_FIELD))
+        meta = timeseries.meta
+        meta.extension_from, meta.extension_model = fehlend[0].ts, quelle.meta.model
+        meta.extension_cape_hours = [dp.ts for dp in ohne_cape if dp.cape_jkg is not None]
+        logger.info("Modellende: %d Stunden ab %s aus '%s' ergaenzt",
+                    len(fehlend), meta.extension_from, meta.extension_model)
 
     def _enrich_snow(
         self, timeseries: "NormalizedTimeseries", lat: float, lon: float, enrich_snow: bool
@@ -1351,6 +1402,8 @@ class OpenMeteoProvider:
                         except Exception as e:
                             logger.warning("Fallback %s failed: %s", fb_id, e)
 
+        self._ergaenze_hinter_modellende(
+            timeseries, location, params, seen_endpoints, deadline_at, end)
         return self._abschliessen(timeseries, location, enrich_snow)
 
     def _abschliessen(

@@ -5,6 +5,7 @@
 - **Bezug:** GitHub-Issue #1592, Spec `docs/specs/modules/fix_1592_s1_cape_modellschwelle.md`,
   Kontext `docs/context/fix-1592-cape-modellschwelle.md`, Epic #1419,
   Konzept `docs/features/gewitter-gesamtkonzept.md` Abschnitt 3.4b
+- **Ergänzt durch:** [ADR-0141](0141-modellende-ist-kein-ausfall.md) (ergänzt: Leiter je Stunde bei ergänzten Stunden hinter dem Modellende)
 
 ## Kontext
 

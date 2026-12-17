@@ -139,7 +139,7 @@ Keine Darstellung wird umgebaut, es entsteht kein neuer sichtbarer Text, daher k
 - **AC-13:** Given ein Trip-Bericht mit Ausblick / When der Zeilenbau läuft / Then bleiben Trip-Ausblickszeilen für unveränderte Daten identisch zum Stand vor der Änderung (Regression)
   - Test: Bestehende Trip-Ausblick-Tests laufen unverändert grün; eine Trip-Zeile aus fester Reihe ist byteweise gleich der Vorher-Ausgabe.
 
-- **AC-14:** Given Staging mit einem Orts-Vergleich, einem Abendgewitter um 21 Uhr und einem Gewitter um 4 Uhr im Prüfdatensatz / When Orte-Telegram und E-Mail echt zugestellt werden / Then zeigen beide als Bild in Handybreite das 21-Uhr-Gewitter und nicht das 4-Uhr-Gewitter (Vorlage Issue #3869)
+- **AC-14 (nachgelagert):** Given Staging mit einem Orts-Vergleich, einem Abendgewitter um 21 Uhr und einem Gewitter um 4 Uhr im Prüfdatensatz / When Orte-Telegram und E-Mail echt zugestellt werden / Then zeigen beide als Bild in Handybreite das 21-Uhr-Gewitter und nicht das 4-Uhr-Gewitter (Vorlage Issue #3869)
   - Test: Echt zugestellte Telegram-Nachricht und Staging-Mail aus dem Testpostfach (`email_spec_validator.py`) rendern, als Bild in Handybreite ablegen und beide Gewitterfälle am Bild prüfen.
 
 ## Test Plan
@@ -172,3 +172,4 @@ Keine Darstellung wird umgebaut, es entsteht kein neuer sichtbarer Text, daher k
 ## Changelog
 
 - 2026-12-17: Initial spec created
+- 2026-12-17: AC-14 als nachgelagert gekennzeichnet (Inhalt unverändert, Nachweis auf Staging vor dem Abschluss)

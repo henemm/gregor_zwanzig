@@ -191,6 +191,29 @@ def _filter_by_target_date_and_window(
     ]
 
 
+def _vollstaendige_ausblickstage(
+    raw_data: List["ForecastDataPoint"], tage: List["date"],
+    time_window: tuple[int, int], tz: "ZoneInfo", ortsname: str,
+) -> List["date"]:
+    """Issue #3901: Ausblickstage, deren letzte Fensterstunde die Vorhersage noch
+    erreicht (letzter Temperaturwert der Reihe; bei einem Fenster ueber
+    Mitternacht am Folgemorgen). Ein angebrochener Tag entfaellt ganz, sonst
+    stuenden Summen und Hoechstwerte eines Resttags in der Zeile."""
+    start_hour, end_hour = time_window
+    versatz = timedelta(days=1 if start_hour > end_hour else 0)
+    letzter = max((local_dt(dp.ts, tz) for dp in raw_data if dp.t2m_c is not None),
+                  default=None)
+    voll = [d for d in tage if letzter is not None
+            and (letzter.date(), letzter.hour) >= (d + versatz, end_hour)]
+    for tag in tage:
+        if tag not in voll:
+            logger.warning(
+                "Ort %s: Ausblickstag %s entfaellt — Vorhersage endet %s vor dem "  # i18n-log
+                "Ende des Tagesfensters", ortsname, tag, letzter,
+            )
+    return voll
+
+
 class ComparisonEngine:
     """
     Single processor for ski resort comparisons.
@@ -289,6 +312,8 @@ class ComparisonEngine:
                 _outlook_days = sorted(
                     {d for _dp, d in _by_local_day if d > _last_detail_day}
                 )[:3]
+                _outlook_days = _vollstaendige_ausblickstage(
+                    raw_data, _outlook_days, time_window, tz, loc.name)
                 # Issue #3900: bei einem Fenster ueber Mitternacht gehoert der
                 # Morgen nach dem letzten Ausblickstag noch zu dessen Zeile.
                 _folgemorgen = (

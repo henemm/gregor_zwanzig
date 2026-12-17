@@ -324,6 +324,26 @@ def _schwellen_fuer_reihe(
     return (cape_leiter, lpi_leiter)
 
 
+def _fusioniere_reihe(reihe: "NormalizedTimeseries", location: "Location") -> None:
+    """Fusion der ganzen Reihe. Stunden mit ergaenztem CAPE (#3901, hinter dem
+    Modellende) nutzen die CAPE-Leiter des liefernden Modells, alle uebrigen
+    die des Erstmodells (ADR-0048)."""
+    from app.model_registry import cape_ladder_thresholds_jkg, normalize_model_id
+    from providers.thunder_routing import thunder_region_for
+
+    cape_leiter, potenzial_leiter = _schwellen_fuer_reihe(reihe, location)
+    stunden = set(reihe.meta.extension_cape_hours)
+    _fuse_thunder_levels(
+        [dp for dp in reihe.data if dp.ts not in stunden], cape_leiter, potenzial_leiter)
+    if stunden:
+        _fuse_thunder_levels(
+            [dp for dp in reihe.data if dp.ts in stunden],
+            cape_ladder_thresholds_jkg(
+                normalize_model_id(reihe.meta.extension_model),
+                thunder_region_for(location.latitude, location.longitude)),
+            potenzial_leiter)
+
+
 def enrich_thunder(
     reihe: "NormalizedTimeseries",
     location: "Location",
@@ -379,12 +399,10 @@ def enrich_thunder(
         _melde_ausfall(reihe)
         logger.warning("Gewitter-Anreicherung fehlgeschlagen", exc_info=True)
 
-    cape_leiter, potenzial_leiter = _schwellen_fuer_reihe(reihe, location)
-
     # Laeuft IMMER (auch ausserhalb eines Zustaendigkeitsgebiets oder bei
     # Abruf-Fehlschlag) -- CAPE steht unabhaengig von der Blitzdichte-Quelle
     # an jedem Datenpunkt und kann allein schon "leicht" ausloesen.
-    _fuse_thunder_levels(reihe.data, cape_leiter, potenzial_leiter)
+    _fusioniere_reihe(reihe, location)
 
     # #1759: Beobachtung schlaegt Vorhersage -- laeuft NACH der Fusion und
     # kann deren Ergebnis nur anheben, nie senken.
