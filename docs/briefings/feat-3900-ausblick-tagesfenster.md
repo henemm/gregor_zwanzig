@@ -1,13 +1,13 @@
 ---
 spec_file: docs/specs/modules/orte_ausblick_tagesfenster_vollstaendig.md
-spec_sha256: ca94cb05ed396072544edd95be6df679b5ee6628318c9e1895044cbf1462ba86
-spec_frozen_sha256: d14f33bfa3ecd38a15d589a8506b3eba9d153babda6ddb9c5bee402006113ddc
+spec_sha256: 24b3d28d11b1a8d2b2520fe7c338d1ce904a2277d9beb1bf7dce66140fe1ae94
+spec_frozen_sha256: ec882d08734cc2278c1d47baa4f0b528027c55b83c2258f1753e577fd7d3547e
 ---
 
 # PO-Briefing: feat-3900-ausblick-tagesfenster
 
 - **Spec:** docs/specs/modules/orte_ausblick_tagesfenster_vollstaendig.md
-- **Issue:** #3900 und #3901
+- **Issue:** #3900 (zusammen mit #3901)
 - **Erstellt:** 2026-12-17
 
 ## Was gebaut wird
@@ -16,21 +16,21 @@ Der 3-Tages-Ausblick im Orte-Bericht rechnet nur im eingestellten Tagesfenster u
 
 ## Definition of Done
 
-Abendgewitter erscheint, Nachtwerte verfälschen nichts, fehlende Stunden kommen aus einem anderen Modell, belegt per echt zugestelltem Telegram- und Mail-Bild.
+Abendgewitter im Fenster erscheint, Nachtwerte stören nicht, fehlende Stunden kommen aus dem nächsten Modell, und Telegram sowie Mail zeigen es auf Staging als Handybild.
 
 ## Wie geprüft wird
 
-Automatische Tests über alle vier Darstellungen und den Wetterabruf sowie ein Staging-Bild; der 18-Uhr-Versand wird nicht gesondert untersucht.
+Automatische Tests belegen Fensterrechnung, Ergänzung und Wegfall unvollständiger Tage in allen vier Darstellungen; das Handybild auf Staging folgt erst nach der Umsetzung.
 
 ## Kritische Anmerkungen
 
-- Ticket verlangt PO-Vorlage, falls keine Ergänzung möglich ist; die Spec lässt den Tag stattdessen einfach entfallen, ohne PO-Entscheidung.
-- Die offene Frage im Ticket, ob der 18-Uhr-Versand betroffen ist, bleibt ungeklärt.
+- Zusätzlich enthalten: Abrufende für Orte weit westlich von Mitteleuropa wird verlängert (Zusatzbefund, nicht verlangt, aber nötig für vollständigen dritten Tag).
+- Beim Wechsel zwischen zwei Modellen sind kleine Wertsprünge möglich; bewusst hingenommen.
 
 ## Freigabe-Frage
 
-Soll ein nicht ergänzbarer, angebrochener Tag ganz entfallen, oder lieber mit Kennzeichnung (zum Beispiel "bis 7 Uhr") angezeigt werden?
+Keine – Ampel gruen.
 
 ## Ampel
 
-Ampel: rot
+Ampel: gruen

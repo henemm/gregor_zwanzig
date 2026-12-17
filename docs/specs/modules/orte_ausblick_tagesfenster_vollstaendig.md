@@ -161,7 +161,8 @@ Keine Darstellung wird umgebaut, es entsteht kein neuer sichtbarer Text, daher k
 
 - Sprung zwischen zwei Modellen an der Nahtstelle ist möglich (kleine Unstetigkeit); bewusst hingenommen, weil die Alternative eine unvollständige Tageszeile wäre.
 - Ein zusätzlicher Abruf je Ort, wenn das Erstmodell endet (nur zwischen Modellende und Abrufende).
-- Ist keine Ergänzung möglich, hat der Ausblick weniger als drei Zeilen (bestehende Regel #1361).
+- Ist keine Ergänzung möglich, hat der Ausblick weniger als drei Zeilen (bestehende Regel #1361). PO-Entscheidung vom 2026-12-17: entfallen lassen, nicht kennzeichnen (Wortlaut als Kommentar in Issue #3901).
+- 18-Uhr-Versand (offene Frage aus #3901): Ergänzung und Vollständigkeitsprüfung laufen bei jedem Abruf, unabhängig von der Versandzeit.
 - Verworfene Alternativen: Tag als „bis 7 Uhr“ kennzeichnen (Daten sind verfügbar, die Tagesaussage fehlte trotzdem); Ergänzung im Engine-Schritt (Trip-Ausblick hätte denselben Fehler, Gewitterbewertung und Bewölkung laufen danach im Anbieter).
 
 ## Architektur-Entscheidung (ADR)
@@ -173,3 +174,4 @@ Keine Darstellung wird umgebaut, es entsteht kein neuer sichtbarer Text, daher k
 
 - 2026-12-17: Initial spec created
 - 2026-12-17: AC-14 als nachgelagert gekennzeichnet (Inhalt unverändert, Nachweis auf Staging vor dem Abschluss)
+- 2026-12-17: PO-Entscheidung zu nicht ergänzbaren Tagen und Antwort zum 18-Uhr-Versand unter „Known Limitations“ festgehalten (Kriterien unverändert)
