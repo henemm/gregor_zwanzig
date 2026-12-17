@@ -3,9 +3,9 @@ entity_id: feat_3888_gewitter_kurzform
 type: module
 created: 2026-12-17
 updated: 2026-12-17
-status: draft
+status: implemented
 workflow: gewitter-kurzform-3888
-supersedes: []
+supersedes: [fix_3879_dwd_totalausfall (AC-8), feat_1492_s2b_fallback_sichtbarkeit (AC-7 für Gewitter)]
 version: "1.0"
 tags: [gewitter, kurzform, sms, premium-sms, telegram, ausfall, adr-0095]
 ---

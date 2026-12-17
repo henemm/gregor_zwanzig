@@ -4,6 +4,7 @@ type: module
 created: 2026-08-06
 updated: 2026-08-06
 status: implemented
+superseded_by: [feat_3888_gewitter_kurzform (AC-7 für Gewitter)]
 version: "1.0"
 tags: [gewitter, fallback, sichtbarkeit, email, telegram, s2b]
 workflow: feat-1492-s2b-fallback-sichtbarkeit
