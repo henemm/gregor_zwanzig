@@ -285,6 +285,31 @@ def test_collision_shows_both_lines_thunder_without_source() -> None:
 
 
 # ===========================================================================
+# #3903 — Der Gewitterausfall steht unter den Werten, nicht bei den Vertretungen.
+# ===========================================================================
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+@pytest.mark.parametrize("vertretung", [
+    {},
+    {"fallback_model": "eu_direct", "fallback_reason": "thunder_source_unavailable",
+     "fallback_metrics": ["lightning_potential_lpi_jkg"]},
+    {"fallback_model": "icon_eu", "fallback_reason": "model_5xx",
+     "fallback_metrics": ["cape", "lightning_potential_lpi_jkg"]},
+], ids=["nur_ausfall", "neben_ersatzquelle", "neben_ersatzmodell"])
+def test_gewitterausfall_ist_keine_vertretungszeile(vertretung: dict, lang: str) -> None:
+    """#3903: Given ``thunder_unavailable``, When build_fallback_lines laeuft, Then
+    kommen genau die Vertretungszeilen desselben ``meta`` ohne Ausfall: der Satz
+    steht jetzt an den Werten und darf nicht zusaetzlich im Fuss erscheinen."""
+    from output.renderers.fallback_notice import build_fallback_lines
+
+    ohne, mit = _make_meta(**vertretung), _make_meta(**vertretung)
+    mit.thunder_unavailable = True
+    zeilen = build_fallback_lines(ohne, lang=lang)
+    assert len(zeilen) == (0 if not vertretung else 2 if "cape" in ohne.fallback_metrics else 1)
+    assert build_fallback_lines(mit, lang=lang) == zeilen
+
+
+# ===========================================================================
 # R4/#1145 — Leere Restliste: Klammer entfaellt ersatzlos.
 # ===========================================================================
 

@@ -84,6 +84,8 @@ def fr_datei(wert: float, nord: float = 46.0) -> bytes:
 _FR_GEWITTER = {c.split("___")[0] for c in
                 (meteofrance.LIGHTNING_COVERAGE, meteofrance.HAIL_COVERAGE)}
 
+_FR_HAGEL = meteofrance.HAIL_COVERAGE.split("___")[0]
+
 
 class _FrServer(ThreadingHTTPServer):
     daemon_threads = True
@@ -93,6 +95,7 @@ class _FrServer(ThreadingHTTPServer):
         super().__init__(("127.0.0.1", 0), _FrHandler)
         self.antwort = antwort
         self.grund: bytes | None = None  # Antwort fuer die Grundvorhersage (#3892)
+        self.hagel: bytes | int | None = None  # eigene Antwort nur fuer Hagel (#3903)
         self.freigabe = threading.Event()
         self.abrufe: list[tuple[str, str]] = []  # (Lauf, Zeitpunkt)
 
@@ -114,6 +117,8 @@ class _FrHandler(BaseHTTPRequestHandler):
         zeit = next(s[5:-1] for s in query["subset"] if s.startswith("time("))
         self.server.abrufe.append((lauf, zeit))
         antwort = self.server.antwort(lauf, zeit)
+        if self.server.hagel is not None and groesse == _FR_HAGEL:
+            antwort = self.server.hagel
         self.close_connection = True
         try:
             if isinstance(antwort, Haenger):
@@ -294,6 +299,175 @@ def orte_ausgaben(meta, lang: str = "de") -> dict[str, str]:
 
 def alle_ausgaben(meta, lang: str = "de") -> dict[str, str]:
     return {**trip_ausgaben([meta], lang), **orte_ausgaben(meta, lang)}
+
+
+# ---------------------------------------------------------------------------
+# Berichte mit Ausfallmerkmal an Reihe, Punkten und Ausblick (#3903)
+# ---------------------------------------------------------------------------
+
+@dataclasses.dataclass(frozen=True)
+class Merkmal:
+    """Ausfallmerkmal einer Reihe: an `meta` und an ALLEN Punkten."""
+
+    meta: bool = False
+    punkte: bool = False
+
+
+KEIN_AUSFALL = Merkmal()
+AUSFALL = Merkmal(meta=True, punkte=True)
+#: Tage des Trip-Ausblicks nach dem 29.10.2026 (Donnerstag).
+FOLGETAGE = {"Fr": date(2026, 10, 30), "Sa": date(2026, 10, 31), "So": date(2026, 11, 1)}
+
+
+def merkmal_von(reihe: NormalizedTimeseries) -> Merkmal:
+    """Was die echte Anreicherung an der Reihe hinterlassen hat. Nur ganz oder gar
+    nicht: ein Teilausfall (#3909) kommt hier nicht vor."""
+    punkte = {bool(getattr(dp, "thunder_gap", False)) for dp in reihe.data}
+    assert len(punkte) == 1, f"uneinheitliches Merkmal an den Punkten: {punkte}"
+    return Merkmal(meta=reihe.meta.thunder_unavailable, punkte=punkte.pop())
+
+
+def _markiert(reihe: NormalizedTimeseries, merkmal: Merkmal) -> NormalizedTimeseries:
+    """Setzt das Merkmal per Zuweisung; ohne Ausfall bleibt die Reihe unberuehrt."""
+    if merkmal.meta:
+        reihe.meta.thunder_unavailable = True
+    if merkmal.punkte:
+        for dp in reihe.data:
+            dp.thunder_gap = True
+    return reihe
+
+
+def _trip_reihe(gewitter: dict, merkmal: Merkmal, *, nacht: bool = False) -> NormalizedTimeseries:
+    """29.10.2026, 6 bis 16 Uhr UTC (Ortszeit +1) bzw. die Nacht am Ziel."""
+    from app.models import ThunderLevel
+    from tests.helpers.briefing_html_sprache_fixture import _dp
+
+    stunden = ([(29, h) for h in range(17, 24)] + [(30, h) for h in range(0, 6)] if nacht
+               else [(29, h) for h in range(6, 17)])
+    return _markiert(NormalizedTimeseries(
+        meta=ForecastMeta(provider=Provider.OPENMETEO, model="icon_seamless", grid_res_km=2.2),
+        data=[_dp(t, h, gewitter=ThunderLevel.NONE if nacht else gewitter.get(h, ThunderLevel.NONE))
+              for t, h in stunden]), merkmal)
+
+
+def trip_etappe(merkmal: Merkmal = KEIN_AUSFALL, gewitter: dict | None = None):
+    """Berichtete Etappe; `gewitter`: Stufe je UTC-Stunde (leer = ruhig, Werte `NONE`).
+    Das Tagesaggregat rechnet der echte Verdichter."""
+    from services.weather_metrics import WeatherMetricsService
+    from tests.helpers.briefing_html_sprache_fixture import TZ, _segment
+
+    seg = _segment()
+    seg.timeseries = _trip_reihe(gewitter or {}, merkmal)
+    seg.aggregated = WeatherMetricsService().compute_basis_metrics(seg.timeseries, tz=TZ)
+    return seg
+
+
+def ausblick_zeilen(lang: str = "de", ausfall: tuple = (), gewitter: dict | None = None) -> list:
+    """Trendzeilen wie aus dem Zeitplaner (#3888). `ausfall`: Tage mit
+    `thunder_unavailable`; `gewitter`: `{Tag: ((Stunde, Skalenwert), ...)}`."""
+    from i18n.format import fmt_weekday
+    from output.tokens.dto import HourlyValue
+
+    stufen = {0.0: "NONE", 1.0: "LOW", 2.0: "MED", 3.0: "HIGH"}
+    zeilen = []
+    for tag, datum in FOLGETAGE.items():
+        funde = dict((gewitter or {}).get(tag, ()))
+        zeilen.append({
+            "weekday": fmt_weekday(datum, lang), "date": datum, "temp_lo": 7, "temp_hi": 14,
+            "precip_mm": 2.0, "wind_kmh": 22, "confidence_pct": 80,
+            "thunder": stufen[max(funde.values(), default=0.0)],
+            "hourly_thunder": tuple(
+                HourlyValue(h, funde.get(h, 0.0)) for h in range(8, 18)),
+            "thunder_unavailable": tag in ausfall,
+        })
+    return zeilen
+
+
+def trip_formate(merkmal: Merkmal = KEIN_AUSFALL, *, folge: tuple = (),
+                 gewitter: dict | None = None, folge_gewitter: dict | None = None,
+                 abgewaehlt: bool = False, lang: str = "de") -> dict:
+    """Trip-Abendbericht mit Nacht am Ziel und 3-Tages-Ausblick, roh wie versendet:
+    `html`, `text`, `kompakt`, `telegram` (Nachrichtenliste), dazu die Kurzformen."""
+    from freezegun import freeze_time
+
+    from app.metric_catalog import build_default_display_config
+    from output.renderers.trip_report import TripReportFormatter
+    from services.report_config_resolver import resolve_report_render_options
+    from tests.helpers.briefing_html_sprache_fixture import FESTE_RENDER_UHR, TZ
+
+    dc = build_default_display_config()
+    if abgewaehlt:
+        for mc in dc.metrics:
+            mc.enabled = mc.enabled and mc.metric_id != "thunder"
+
+    def bericht(email_format: str):
+        optionen = dataclasses.replace(
+            resolve_report_render_options(None, dc, "evening"), email_format=email_format)
+        return TripReportFormatter().format_email(
+            [trip_etappe(merkmal, gewitter)], "Testtrip", "evening", display_config=dc,
+            stage_name="Etappe 1", tz=TZ, render_options=optionen, lang=lang,
+            night_weather=_trip_reihe({}, merkmal, nacht=True),
+            multi_day_trend=ausblick_zeilen(lang, folge, folge_gewitter))
+
+    with freeze_time(FESTE_RENDER_UHR):
+        voll, kompakt = bericht("full"), bericht("compact")
+    return {"html": voll.email_html, "text": voll.email_plain, "kompakt": kompakt.email_plain,
+            "telegram": [str(b) for b in voll.telegram_bubbles], "sms": voll.sms_text,
+            "premium_sms": voll.premium_sms_text, "telegram_kurz": voll.telegram_kurzform_text}
+
+
+ORTE_WERTE = ("temp_max", "precip_sum", "gust_max", "thunder_max")
+ORTE_STUNDEN = ("t2m_c", "precip_1h_mm", "gust_kmh", "thunder_level")
+ORTE_AUSBLICK = ("temperature", "precipitation", "thunder")
+
+
+def orte_formate(merkmale: dict, *, gewitter: dict | None = None, ohne_gewitter_in: tuple = (),
+                 lang: str = "de") -> dict:
+    """Orte-Bericht mit Uebersicht, Stundenverlauf und Ausblick, roh wie versendet.
+
+    `merkmale`: `{Ortsname: Merkmal}` in Abo-Reihenfolge, alle Orte mit denselben
+    Wetterwerten und echtem `ThunderLevel.NONE` (kein `?` schon wegen einer Datenluecke).
+    `gewitter`: `{Ortsname: {UTC-Stunde: Stufe}}`, gilt am Berichtstag und im Ausblick.
+    `ohne_gewitter_in`: Bereiche (`werte`, `stunden`, `ausblick`) mit abgewaehltem Gewitter."""
+    import copy
+
+    from freezegun import freeze_time
+
+    from app.models import ThunderLevel
+    from output.renderers.comparison import render_compare_telegram, render_comparison_text
+    from output.renderers.email.compact_compare import render_compare_compact
+    from output.renderers.email.compare_html import render_compare_html
+    from tests.helpers.vergleichs_mail_fixture import JETZT_UTC, _preset, build_result
+
+    basis = build_result(mit_fehlerort=False)
+    orte = []
+    for nr, (name, merkmal) in enumerate(merkmale.items()):
+        ort = copy.deepcopy(basis.locations[0])
+        ort.location = dataclasses.replace(ort.location, id=f"ort-{nr}", name=name)
+        ort.official_alerts_unavailable = False
+        stufen = (gewitter or {}).get(name, {})
+        punkte = [*ort.hourly_data, *ort.outlook_hourly_data]
+        for dp in punkte:
+            dp.thunder_level = stufen.get(dp.ts.hour, ThunderLevel.NONE)
+        ort.forecast_meta = _markiert(NormalizedTimeseries(
+            meta=ForecastMeta(provider=Provider.OPENMETEO, model="icon_seamless",
+                              grid_res_km=2.2), data=punkte), merkmal).meta
+        orte.append(ort)
+    ergebnis = dataclasses.replace(basis, locations=orte)
+
+    def auswahl(bereich, alle, gewitter_id):
+        return [m for m in alle if bereich not in ohne_gewitter_in or m != gewitter_id]
+
+    kw = {"preset": _preset(), "lang": lang, "outlook_enabled": True,
+          "enabled_metrics": auswahl("werte", ORTE_WERTE, "thunder_max"),
+          "outlook_metrics": auswahl("ausblick", ORTE_AUSBLICK, "thunder")}
+    lang_kw = {**kw, "show_fallback_notice": True, "hourly_enabled": True,
+               "hourly_metrics": auswahl("stunden", ORTE_STUNDEN, "thunder_level")}
+    with freeze_time(JETZT_UTC):
+        return {"html": render_compare_html(ergebnis, **lang_kw),
+                "text": render_comparison_text(ergebnis, **lang_kw),
+                "kompakt": render_compare_compact(ergebnis, **kw),
+                "telegram": render_compare_telegram(ergebnis, **lang_kw)}
 
 
 def ohne_text(ausgaben: dict[str, str], text: str) -> list[str]:

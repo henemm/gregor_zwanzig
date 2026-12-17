@@ -60,7 +60,7 @@ def test_ac2_orte_bericht_ordnet_den_hinweis_dem_ort_zu(monkeypatch):
     """AC-2: im Orte-Bericht steht der betroffene Ort vor dem Hinweis, nur er."""
     ausgaben = alle_ausgaben(_meta_nach_abruf(monkeypatch, BERLIN))
     for name in ("orte_html", "orte_text"):
-        assert f"Seefeld: {FEHLT['de']}" in ausgaben[name], name
+        assert f"⚠️ Seefeld: {FEHLT['de']}" in ausgaben[name], name
         assert f"Innsbruck: {FEHLT['de']}" not in ausgaben[name], name
 
 
@@ -105,13 +105,18 @@ def _vertreten() -> ForecastMeta:
 @pytest.mark.parametrize("folge", ["vertretung_zuerst", "ausfall_zuerst"])
 def test_ac7_zwei_etappen_beide_aussagen(folge):
     """AC-7: eine Etappe mit Ersatzquelle, eine ganz ohne Gewitterdaten (ohne
-    `fallback_model`) ⇒ der Bericht nennt beides, egal in welcher Folge."""
+    `fallback_model`) ⇒ der Bericht nennt beides, egal in welcher Folge. Seit #3903
+    steht der Ausfall unter den Werten, die Ersatzquelle weiter im Fuss bzw. im
+    aufklappbaren Block, also dahinter."""
     metas = [_vertreten(), _meta(fehlt=True)]
     if folge == "ausfall_zuerst":
         metas.reverse()
     ausgaben = trip_ausgaben(metas)
     assert ohne_text(ausgaben, ERSATZ["de"]) == []
     assert ohne_text(ausgaben, FEHLT["de"]) == []
+    for name, inhalt in ausgaben.items():
+        kopf = inhalt.split("Gewitterdaten von Ersatzquelle")[0]
+        assert "Gewitterdaten fehlen" in kopf, name
 
 
 def test_ac7_ausfall_neben_ersatzmodell_der_grundvorhersage():
@@ -132,13 +137,16 @@ def test_ac7_nur_die_spaetere_etappe_ist_markiert():
 
 def test_ac7_auswahl_veraendert_die_etappen_nicht():
     """Die Auswahl fasst zwei Etappen zusammen, schreibt aber in keine zurueck: sonst
-    truege die erste Etappe danach einen Ausfall, den sie nie hatte."""
+    truege die erste Etappe danach einen Ausfall, den sie nie hatte. Die Auswahl traegt
+    beide Angaben; der Ausfall wird seit #3903 nicht mehr zur Fusszeile."""
     segmente = trip_bericht([_vertreten(), _meta(fehlt=True)]).segments
-    zeilen = build_fallback_lines(select_fallback_meta(segmente))
-    assert sorted(zeilen) == sorted([ERSATZ["de"], FEHLT["de"]])
+    auswahl = select_fallback_meta(segmente)
+    assert auswahl.thunder_unavailable is True
+    assert build_fallback_lines(auswahl) == [ERSATZ["de"]]
     erste, zweite = (s.timeseries.meta for s in segmente)
+    assert (erste.thunder_unavailable, zweite.thunder_unavailable) == (False, True)
     assert build_fallback_lines(erste) == [ERSATZ["de"]]
-    assert build_fallback_lines(zweite) == [FEHLT["de"]]
+    assert build_fallback_lines(zweite) == []
 
 
 # ---------------------------------------------------------------------------
