@@ -1,0 +1,52 @@
+{
+  "verified_commit": "f3bee395d38077de15b63945bd45f3db02a166de",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Staging-Checkout f3bee395d, Open-Meteo lokal auf 503 umgelenkt, DWD echt: Berlin 24 Grundstunden, 22 Stunden mit Blitzpotenzial, Journal thunder ok, kein Ausfallhinweis. Gegenprobe mit dem alten Stand dc685d66d: 0 Stunden, keine Journalzeile.",
+      "workflow": "gewitter-bei-openmeteo-ausfall-3892"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Gleiche Probe mit echtem Meteo-France: Korsika 24 Grundstunden, 17 Stunden mit Blitzdichte, kein Ausfallhinweis. Abrufzahl (kein Doppelabruf) nur per Test belegt.",
+      "workflow": "gewitter-bei-openmeteo-ausfall-3892"
+    },
+    {
+      "ac": "AC-2, AC-3, AC-5, AC-6",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Ausfall der Gewitterdienste selbst ist auf Staging nicht herstellbar; nur durch Tests gegen lokale HTTP-Server belegt, in der CI am PR-Stand gruen.",
+      "workflow": "gewitter-bei-openmeteo-ausfall-3892"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Normalbetrieb: Trip- und Orte-Mail DE und EN echt ueber Staging zugestellt, alle vier Validatorlaeufe Exit 0. at_direct/Strassburg per Test belegt.",
+      "workflow": "gewitter-bei-openmeteo-ausfall-3892"
+    }
+  ],
+  "verified_at": "2026-12-17T03:26:11.241473+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Open-Meteo-Ausfall mit echten Gewitterdiensten auf f3bee395d nachgestellt, Trip- und Orte-Mail DE/EN zugestellt",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "gewitter-bei-openmeteo-ausfall-3892": {
+      "verdict": "VERIFIED: Open-Meteo-Ausfall mit echten Gewitterdiensten auf f3bee395d nachgestellt, Trip- und Orte-Mail DE/EN zugestellt",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-17T03:26:11.241473+00:00"
+    }
+  }
+}
