@@ -22,6 +22,7 @@ from _dwd_neue_ablage import Haenger, konstante_datei
 from app.config import Location
 from i18n import t
 from providers import dwd, dwd_eu, geosphere, meteofrance
+from providers.thunder_window_cache import ThunderWindowCache
 from tests.helpers.gewitterquellen import (
     BERLIN, FEHLT, KORSIKA, alle_ausgaben, ausgaenge, fr_datei, gewitterdienste, journal,
     mit_text, ohne_text, vorhersage,
@@ -158,10 +159,13 @@ def test_ac3_beide_quellen_tot_steht_im_bericht(monkeypatch, tmp_path, ort, grun
 
 def test_ac4_frankreich_wird_nicht_doppelt_abgefragt(monkeypatch, tmp_path):
     """AC-4 (Bestand): `fr_direct` hat seine Reihe selbst angereichert: 24 Dateien
-    Blitzdichte und 24 Dateien Hagel, keine weitere."""
+    Blitzdichte und 24 Dateien Hagel, keine weitere. Der gemeinsame Anschluss fragt
+    nicht nochmals, also auch keine Journalzeile `thunder`."""
+    # Je Abruf ein leerer Zwischenspeicher: der geteilte verschluckte einen Doppelabruf.
+    monkeypatch.setattr(meteofrance, "get_shared_thunder_window_cache", ThunderWindowCache)
     with _dienste(monkeypatch, fr=0.25) as dienste:
         reihe = _abruf_im_totalausfall(monkeypatch, tmp_path, KORSIKA)
-        assert len(dienste.fr.abrufe) == 48
+        assert (len(dienste.fr.abrufe), ausgaenge("thunder")) == (48, [])
         assert dienste.eu.datenabrufe == []
     _assert_grundvorhersage(reihe, "fr_direct")
     for feld in ("lightning_density_per_km2_3h", "hail_potential_mf"):
@@ -179,14 +183,19 @@ def test_ac5_frankreich_weicht_auf_die_ersatzquelle_aus(monkeypatch, tmp_path):
 
 def test_ac6_haengende_gewitterquelle_haelt_die_vorhersage_nicht_auf(monkeypatch, tmp_path):
     """AC-6: Météo-France nimmt Gewitterabrufe an und schweigt. Zwei Versuche je
-    Zeitbudget, dann die Vertretung; ohne Budget haenge EIN Abruf schon 60 s."""
+    Zeitbudget, dann die Vertretung; ohne Budget haenge EIN Abruf schon 60 s.
+
+    Die ausgelieferten Fristen stehen hier als feste Zahlen (Spec, Known Limitations),
+    denn der Abruf selbst laeuft mit verkuerzter Frist."""
+    assert (meteofrance.THUNDER_FETCH_DEADLINE_SECONDS,
+            dwd_eu.THUNDER_FETCH_DEADLINE_SECONDS) == (45.0, 25.0)
     monkeypatch.setattr(meteofrance, "THUNDER_FETCH_DEADLINE_SECONDS", 0.5)
     with _dienste(monkeypatch, eu=42.0, fr=lambda _l, _z: Haenger(60.0)) as dienste:
         beginn = time.monotonic()
         reihe = _abruf_im_totalausfall(monkeypatch, tmp_path, KORSIKA)
         dauer = time.monotonic() - beginn
         assert len(dienste.fr.abrufe) == 2
-    assert dauer < 2 * 0.5 + dwd_eu.THUNDER_FETCH_DEADLINE_SECONDS
+    assert dauer < 26.0  # zwei Versuche je 0,5 s plus 25 s Vertretung
     _assert_grundvorhersage(reihe, "fr_direct")
     _assert_ersatzquelle(reihe, "fr_direct")
 

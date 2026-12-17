@@ -53,7 +53,7 @@ ERSATZ = {
 
 def ascii_form(text: str) -> str:
     """Die Kompakt-Mail ist reines ASCII (Umlaute ausgeschrieben)."""
-    for zeichen, ersatz in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
+    for zeichen, ersatz in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss"), ("é", "e")):
         text = text.replace(zeichen, ersatz)
     return text
 
