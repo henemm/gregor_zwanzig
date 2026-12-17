@@ -307,6 +307,14 @@ echte Antwortzeit gegen den Produktiv-Endpunkt gemessen 2026-08-18:
 Timeout-Probleme (#1839, #1539), ein zusätzlicher, fail-soft gedachter
 Abruf darf die Gesamtlaufzeit nicht in deren Nähe schieben.
 
+**Schneehöhen-Zusatzabruf: Frist 5 s, Pause 60 s (#3874).** Holt Open-Meteo die
+Grundvorhersage, kommt die Schneehöhe im SNOWGRID-Gebiet über
+`GeoSphereProvider.fetch_snowgrid_zusatz` mit eigenem Budget von 5 s. Nach einem
+Dienstausfall (5xx, Zeitüberschreitung, Verbindungsfehler; nicht bei 4xx/429) wird der
+Dienst 60 s lang je Prozess nicht mehr gefragt, das Journal zeigt dann `snowgrid` /
+`unavailable` mit Detail `pause_nach_ausfall`. Die GeoSphere-Grundvorhersage
+(`fetch_combined`) behält ihre Serienfrist von 180 s und kennt die Pause nicht.
+
 Jede Vertretung wird markiert (`ForecastMeta.fallback_model` /
 `fallback_reason="thunder_source_unavailable"` / `fallback_metrics`) und **seit
 #1492 S2b im Briefing angezeigt** — E-Mail (Vollversion + Kompakt) und
@@ -316,6 +324,11 @@ Telegram-Langform, in Klartext („Gewitterdaten von Ersatzquelle: DWD Europa
 einen bereits vorhandenen Grundvorhersage-Fallback (#1115) **nicht**
 (Merge-Schutz) — wer eine Gewitter-Vertretung zuverlässig erkennen will, prüft
 `fallback_metrics` auf die Gewitter-Feldnamen, nicht den Modellnamen.
+
+**Auch bei Totalausfall von Open-Meteo (#3892).** Liefert ein Direktanbieter die
+Grundvorhersage, läuft derselbe Gewitter-Anschluss samt Vertretung, Journalzeile und
+Hinweis „Gewitterdaten fehlen". Hat der Direktanbieter die Gewittersignale schon selbst
+geliefert (`fr_direct`), verhindert der Füll-Wächter einen zweiten Abruf.
 
 ## Kontingent-Regeln (Open-Meteo)
 

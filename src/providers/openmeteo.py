@@ -542,7 +542,7 @@ class OpenMeteoProvider:
         try:
             from providers.geosphere import GeoSphereProvider
 
-            sd, swe = GeoSphereProvider().fetch_snowgrid(lat, lon)
+            sd, swe = GeoSphereProvider().fetch_snowgrid_zusatz(lat, lon)
             if sd is not None or swe is not None:
                 filled = _stamp_snow(timeseries, sd, swe)
                 if filled:
@@ -1237,12 +1237,12 @@ class OpenMeteoProvider:
                     # #1457 S2a: auch im Totalausfall gilt der GEMEINSAME Weg —
                     # die Gewitter-Zustaendigkeit kann eine andere sein als die
                     # fuer die Grundvorhersage (Beispiel Alpen: Schnee von der
-                    # einen, Gewitter von der anderen Quelle). `direct_name`
-                    # sagt der Anreicherung, wen sie NICHT nochmals fragen
-                    # muss — dieser Provider hat seine Reihe selbst angereichert.
-                    return self._abschliessen(
-                        ts, location, enrich_snow, bereits_befragt=direct_name,
-                    )
+                    # einen, Gewitter von der anderen Quelle). #3892: auch bei
+                    # gleicher Quelle wird gefragt, denn der Direktanbieter
+                    # liefert Gewittersignale nicht zwingend mit. Hat er sie
+                    # geliefert, verhindert `_primaerquelle_bereits_gefuellt`
+                    # im Anschluss den doppelten Abruf.
+                    return self._abschliessen(ts, location, enrich_snow)
                 except (ProviderNotImplementedError, ProviderRequestError, ProviderNotFoundError):
                     pass  # Stub noch nicht angebunden ODER Direktprovider
                           # selbst fehlgeschlagen -> Original-Fehler (#1142 AC-4/F001)
@@ -1355,7 +1355,7 @@ class OpenMeteoProvider:
 
     def _abschliessen(
         self, timeseries: NormalizedTimeseries, location: "Location",
-        enrich_snow: bool, bereits_befragt: Optional[str] = None,
+        enrich_snow: bool,
     ) -> NormalizedTimeseries:
         """EIN Ausgang von ``fetch_forecast`` fuer jeden Rueckgabeweg (regulaer,
         Modell-Rueckfall, Anbieter-Totalausfall)."""
@@ -1368,7 +1368,7 @@ class OpenMeteoProvider:
         # Durchreichen eines Parameters haengt, ist keiner) und BEWUSST nicht an
         # `enrich_ensemble` gekoppelt — Alarm-Laeufe schalten das Ensemble ab
         # (Bug #288) und brauchen das Gewittersignal trotzdem.
-        self._enrich_thunder(timeseries, location, bereits_befragt=bereits_befragt)
+        self._enrich_thunder(timeseries, location)
 
         # Issue #3877 / ADR-0139: Art und Wettercode folgen der ENDGUELTIGEN
         # Temperatur (nach dem Lueckenfuellen, nach der Gewitter-Ableitung).
@@ -1379,7 +1379,6 @@ class OpenMeteoProvider:
 
     def _enrich_thunder(
         self, timeseries: "NormalizedTimeseries", location: "Location",
-        bereits_befragt: Optional[str] = None,
     ) -> None:
         """Duenner Aufruf des gemeinsamen Anschlusses (#1457 S2a).
 
@@ -1387,4 +1386,4 @@ class OpenMeteoProvider:
         kennt weder eine Gewitterquelle noch deren Groessen-Kennungen."""
         from providers.thunder_enrichment import enrich_thunder
 
-        enrich_thunder(timeseries, location, bereits_befragt=bereits_befragt)
+        enrich_thunder(timeseries, location)

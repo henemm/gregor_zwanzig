@@ -53,7 +53,7 @@ ERSATZ = {
 
 def ascii_form(text: str) -> str:
     """Die Kompakt-Mail ist reines ASCII (Umlaute ausgeschrieben)."""
-    for zeichen, ersatz in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
+    for zeichen, ersatz in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss"), ("é", "e")):
         text = text.replace(zeichen, ersatz)
     return text
 
@@ -70,14 +70,19 @@ class Langsam404:
     teil_s: float
 
 
-def fr_datei(wert: float) -> bytes:
-    """Rasterantwort, die Korsika abdeckt (rasterio erkennt das Format am Inhalt)."""
+def fr_datei(wert: float, nord: float = 46.0) -> bytes:
+    """Rasterantwort, die Korsika abdeckt (rasterio erkennt das Format am Inhalt);
+    `nord=50` nimmt Straßburg dazu."""
     with MemoryFile() as mem:
         with mem.open(driver="GTiff", height=20, width=20, count=1, dtype="float64",
                       crs="EPSG:4326",
-                      transform=from_bounds(6.0, 38.0, 12.0, 46.0, 20, 20)) as ds:
+                      transform=from_bounds(6.0, 38.0, 12.0, nord, 20, 20)) as ds:
             ds.write(np.full((20, 20), wert), 1)
         return mem.read()
+
+
+_FR_GEWITTER = {c.split("___")[0] for c in
+                (meteofrance.LIGHTNING_COVERAGE, meteofrance.HAIL_COVERAGE)}
 
 
 class _FrServer(ThreadingHTTPServer):
@@ -87,6 +92,7 @@ class _FrServer(ThreadingHTTPServer):
     def __init__(self, antwort):
         super().__init__(("127.0.0.1", 0), _FrHandler)
         self.antwort = antwort
+        self.grund: bytes | None = None  # Antwort fuer die Grundvorhersage (#3892)
         self.freigabe = threading.Event()
         self.abrufe: list[tuple[str, str]] = []  # (Lauf, Zeitpunkt)
 
@@ -98,7 +104,13 @@ class _FrServer(ThreadingHTTPServer):
 class _FrHandler(BaseHTTPRequestHandler):
     def do_GET(self):  # noqa: N802
         query = parse_qs(urlparse(self.path).query)
-        lauf = query["coverageId"][0].split("___")[1]
+        groesse, lauf = query["coverageId"][0].split("___")[:2]
+        if self.server.grund is not None and groesse not in _FR_GEWITTER:
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(self.server.grund)))
+            self.end_headers()
+            self.wfile.write(self.server.grund)
+            return
         zeit = next(s[5:-1] for s in query["subset"] if s.startswith("time("))
         self.server.abrufe.append((lauf, zeit))
         antwort = self.server.antwort(lauf, zeit)
@@ -141,7 +153,8 @@ def fr_server(monkeypatch, antwort):
 
 
 @contextmanager
-def gewitterdienste(monkeypatch, *, de=None, eu=None, fr=None, eu_gebiet=(BERLIN, KORSIKA, ABRUZZEN)):
+def gewitterdienste(monkeypatch, *, de=None, eu=None, fr=None, eu_gebiet=(BERLIN, KORSIKA, ABRUZZEN),
+                    de_gebiet=(BERLIN,)):
     """Alle drei Dienste zugleich. Je Quelle: Zahl = ueberall dieser Wert, `None` =
     jede Datei 404, sonst `antwort(abruf)` (DWD) bzw. `antwort(lauf, zeit)` (fr).
     Liefert `.de`, `.eu` (je `datenabrufe`) und `.fr` (`abrufe`)."""
@@ -154,7 +167,7 @@ def gewitterdienste(monkeypatch, *, de=None, eu=None, fr=None, eu_gebiet=(BERLIN
     def orte(*liste):
         return [(o.latitude, o.longitude) for o in liste]
 
-    d2 = kunst_gitter("d2", orte(BERLIN), halbe_weite=0.1)
+    d2 = kunst_gitter("d2", orte(*de_gebiet), halbe_weite=0.1)
     eu_gitter = kunst_gitter("eu", orte(*eu_gebiet), halbe_weite=0.2)
     if not callable(fr):
         inhalt = None if fr is None else fr_datei(fr)

@@ -136,7 +136,7 @@ Bewusst anzupassende Bestandstests: `test_l2_kein_zweiter_abruf_wenn_eu_direct_k
 
 ## Known Limitations
 
-- **Open-Meteo komplett tot, `de_direct`/`fr_direct` liefert die Grundvorhersage** (`bereits_befragt`): `de_direct` reichert dabei gar nicht an, `fr_direct` schluckt den Ausfall; Gewitterdaten fehlen still. Anderer Auslöser, Änderung läge in `openmeteo.py` (#3877). Nicht in diesem Umfang, als Nebenbefund in #1199 erfasst.
+- **Behoben (#3892): Open-Meteo komplett tot, `de_direct`/`fr_direct` liefert die Grundvorhersage.** Damals überging die Ausfallstelle in `openmeteo.py` die Gewitterquelle (`bereits_befragt`), Gewitterdaten fehlten still. Seit #3892 läuft der gemeinsame Anschluss samt Vertretung und Hinweis auch dann, siehe `fix_3892_gewitter_openmeteo_ausfall.md`.
 - **Cache-Treffer bei `fr_direct`** zählt weder als Versuch noch als Lieferung (bestehender Test); wirft der Anbieter, liefert `eu_direct` das ganze Fenster. Unterschied zu `de_direct`, in ADR-0140 festgehalten.
 - **Fenster, die nur der jüngste Lauf erreicht** (Beginn mehr als rund 33 bis 36 h voraus, ältere Läufe reichen nicht so weit): fehlt der jüngste Lauf, ist nicht entscheidbar, ob er nur noch aussteht oder der Dienst tot ist. Es gilt nicht als Ausfall; die früheren Etappen desselben Berichts tragen den Hinweis.
 - **Kompakt-Mail ist reines ASCII:** dort steht der Hinweis mit „Einschaetzung“ statt „Einschätzung“.

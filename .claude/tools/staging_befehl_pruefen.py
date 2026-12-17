@@ -40,6 +40,7 @@ BASIS_POSTFACH = "gregor-test"
 MAIL_HOST = "mail.henemm.com"
 STAGING_ENV = Path("/home/hem/gregor_zwanzig_staging/.env")
 INTERVALL_S = 10
+HTTP_TIMEOUT_S = 330  # ueber der Server-Grenze sendProxyTimeout (300 s), #3874
 
 OBST = "02: Obstansersee-Hütte nach Porzehütte"
 B_NAMEN = ["02: X", "02 – X", "2 Seen Runde", "1.5 km Runde", "1. Pass", "2. X", "03:"]
@@ -408,7 +409,7 @@ def http_transport():
         req = urllib.request.Request(url, data=daten, method=methode,
                                      headers={"Content-Type": "application/json", **headers})
         try:
-            with opener.open(req, timeout=60) as r:
+            with opener.open(req, timeout=HTTP_TIMEOUT_S) as r:
                 status, roh = r.status, r.read()
         except urllib.error.HTTPError as exc:
             status, roh = exc.code, exc.read()

@@ -1,0 +1,41 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.6.0
+rootdir: /home/hem/gregor_zwanzig/.claude/worktrees/fix-3891-cache-mutation
+configfile: pyproject.toml
+plugins: xdist-3.8.0, timeout-2.4.0, anyio-4.14.2, socket-0.8.0
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+collected 209 items / 13 deselected / 196 selected
+
+tests/tdd/test_3891_cache_unveraenderlich.py ..........                  [  5%]
+tests/unit/test_weather_cache.py ...........                             [ 10%]
+tests/integration/test_segment_weather_single_flight.py ..............   [ 17%]
+tests/integration/test_trip_segment_weather.py .........                 [ 22%]
+tests/tdd/test_stage_weather_parity.py ......                            [ 25%]
+tests/tdd/test_trip_briefing_aufbau.py .................                 [ 34%]
+tests/tdd/test_trip_alert_parallel_fetch.py ...................          [ 43%]
+tests/tdd/test_briefing_parallel_mandanten.py ..                         [ 44%]
+tests/tdd/test_bug_288_ensemble_api_limit.py ........                    [ 48%]
+tests/tdd/test_thunder_modelllauf_mehrheit.py ................           [ 57%]
+tests/tdd/test_fix_3396_grosswetterlage_tagesetappe.py ................. [ 65%]
+................                                                         [ 73%]
+tests/tdd/test_ensemble_kontingent_3834.py ............................. [ 88%]
+........                                                                 [ 92%]
+tests/tdd/test_thunder_fusion_prefers_hourly_max.py .........            [ 97%]
+tests/tdd/test_bug_557_apply_ensemble_spreads.py .....                   [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /home/hem/gregor_zwanzig/.claude/worktrees/fix-3891-cache-mutation/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /home/hem/gregor_zwanzig/.claude/worktrees/fix-3891-cache-mutation/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+========== 196 passed, 13 deselected, 2 warnings in 60.18s (0:01:00) ===========

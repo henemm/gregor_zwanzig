@@ -172,7 +172,7 @@ def test_ac1_regulaerer_weg_traegt_die_sieben_neuen_werte_an_den_datenpunkt(
     # dabei einen echten SNOWGRID-Netzabruf, den der Registry-Stub oben
     # NICHT erreicht. Gebucht in #1199 (Nebenbefund-Sammel-Issue).
     monkeypatch.setattr(
-        geosphere.GeoSphereProvider, "fetch_snowgrid",
+        geosphere.GeoSphereProvider, "fetch_snowgrid_zusatz",
         lambda self, lat, lon: (None, None), raising=True,
     )
 
