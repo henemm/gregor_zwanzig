@@ -3,7 +3,7 @@ entity_id: orte_ausblick_tagesfenster_vollstaendig
 type: bugfix
 created: 2026-12-17
 updated: 2026-12-17
-status: draft
+status: implemented
 workflow: feat-3900-ausblick-tagesfenster
 supersedes: []
 version: "1.0"
@@ -14,7 +14,7 @@ tags: [orte, ausblick, tagesfenster, modellende, open-meteo, "#3900", "#3901"]
 
 ## Approval
 
-- [ ] Approved
+- [x] Approved
 
 ## Purpose
 
