@@ -43,6 +43,8 @@ Quelle**, auch nicht in MCP- und Vergleichsausgabe.
 | 1 | **Intra-Modell-Fallback** innerhalb Open-Meteo: regionale Modelle → gröbere Modelle, ohne den Ausfall zu kaschieren | `src/providers/openmeteo.py` (`REGIONAL_MODELS`) | ADR-0018, #1115 |
 | 2 | **Cross-Provider-Fallback** bei Open-Meteo-Totalausfall: Koordinate → regionale Direktanbindung (AT → `at_direct`/GeoSphere, DE → `de_direct`/ICON-D2-Open-Data-Direktprovider (DWD), FR → `fr_direct`/AROME-WCS-Direktprovider (Météo-France); Prüfreihenfolge AT→DE→FR, Alpenraum fällt bewusst an AT) | `src/providers/region_routing.py` | Epic #1127, #1141, #1143, #1144 |
 
+**Modellende ist kein Ausfall (ADR-0141, #3901):** Endet das Erstmodell mitten im Abrufzeitraum (letzter Punkt mit `t2m_c` vor dem Abrufende), ergänzt `src/providers/modellende.py` die fehlenden Stunden still aus dem nächsten abdeckenden Modell der Rangfolge `REGIONAL_MODELS`. Regeln: anderer Endpunkt als das Erstmodell, kein Endpunkt doppelt, für `/v1/dwd-icon` nur `icon_eu` (nie `icon_d2`, nur 48 h). Ergänzt werden nur leere Felder hinter dem Modellende; Werte davor bleiben unverändert. Die Markierung läuft über eigene `ForecastMeta`-Felder, **nicht** über `fallback_model`, `fallback_reason` oder `fallback_metrics` (sonst erschiene jeden Abend der Ersatzquellen-Hinweis). Gewitterstufen ergänzter Stunden nutzen die CAPE-Schwellen des liefernden Modells (ADR-0048). Scheitern alle Kandidaten, bleibt die Erstvorhersage erhalten. Ergänzt ADR-0018, kippt nichts.
+
 ## Weitere registrierte Provider
 
 | Name | Zweck |
@@ -368,6 +370,8 @@ und erzeugt genau einen `enrichment_health`-Eintrag (Pfad `ensemble`, Ausgang
 `self_throttled`, Detail `429_daily` bzw. `429_short`) beim Eintritt. Während der Pause
 liefert der Abruf `{}`, der Spread fehlt still. Die Freigabe des Hosts für Staging (#3348)
 bleibt bestehen. Kontingent-Hintergrund: Abschnitt „Kontingent-Regeln (Open-Meteo)“.
+
+**Modellende-Ergänzung (ADR-0141, #3901):** Ein zusätzlicher Forecast-Abruf je Ort und Abruf entsteht nur, wenn das Erstmodell vor dem Ende des Abrufzeitraums endet; ein Abruf je Kandidatenmodell, unter der gemeinsamen Frist `deadline_at`. Reicht das Erstmodell bis zum Ende, kein Zusatzabruf.
 
 ## Kontingent-Regeln (Météo-France)
 
