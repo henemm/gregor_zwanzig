@@ -1,0 +1,59 @@
+{
+  "verified_commit": "b4b4096c27c940844d0aeac9e11d8eab1fc3fbb9",
+  "findings": [
+    {
+      "ac": "AC-14",
+      "status": "PASS",
+      "url": "Staging-Versand Mail + Telegram",
+      "evidence": "Staging-Code b4b4096c2 mit festem Pr\u00fcfdatensatz (Gewitter hoch um 4 und 21 Uhr, Fenster 6-23), echt zugestellt: Mail im Testpostfach zeigt Fr/Sa/So 'hoch @21', Telegram im Testchat 'Fr-So hoch 21 Uhr', 4 Uhr erscheint in beiden nirgends; Bilder 393 pt gepr\u00fcft; email_spec_validator Exit 0",
+      "workflow": "feat-3900-ausblick-tagesfenster"
+    },
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "Staging-Versand Mail + Telegram",
+      "evidence": "HTML-Mail, Klartext-Mail und Telegram auf Staging mit 21-Uhr-Gewitter; Kompakt-Mail nur per Kerntest belegt",
+      "workflow": "feat-3900-ausblick-tagesfenster"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "Staging-Versand Mail + Telegram",
+      "evidence": "4-Uhr-Gewitter in HTML, Klartext und Telegram nicht enthalten; Kompakt-Mail nur per Kerntest belegt",
+      "workflow": "feat-3900-ausblick-tagesfenster"
+    },
+    {
+      "ac": "AC-13",
+      "status": "PASS",
+      "url": "staging_mail_pruefen --typ beide",
+      "evidence": "Trip- und Orte-Mail mit echtem Wetter de und en zugestellt, Validatoren Exit 0",
+      "workflow": "feat-3900-ausblick-tagesfenster"
+    },
+    {
+      "ac": "Telegram",
+      "status": "PASS",
+      "url": "staging_kanal_pruefen --kontext orte, staging_telegram_live",
+      "evidence": "Orte-Telegram de und en mit echtem Wetter Exit 0, drei vollst\u00e4ndige Ausblickstage; Telegram-Live 10 passed, 0 skipped",
+      "workflow": "feat-3900-ausblick-tagesfenster"
+    }
+  ],
+  "verified_at": "2026-12-17T15:03:57.755916+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Abendgewitter 21 Uhr in Mail und Telegram sichtbar, 4 Uhr nicht; Mail und Telegram de/en mit echtem Wetter gr\u00fcn",
+  "scope": "docs-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "feat-3900-ausblick-tagesfenster": {
+      "verdict": "VERIFIED: Abendgewitter 21 Uhr in Mail und Telegram sichtbar, 4 Uhr nicht; Mail und Telegram de/en mit echtem Wetter gr\u00fcn",
+      "scope": "docs-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-17T15:03:57.755916+00:00"
+    }
+  }
+}
