@@ -85,6 +85,9 @@ class DailyForecast:
     # durchgaengig kein `pop_pct` — ein metrik-lokaler Fehlbestand, den
     # `has_data_gap` (nur Datenpunkt-Existenz) nicht erkennt. Nur fuer PR.
     pop_all_missing: bool = False
+    # Issue #3888: Gewitterquelle fuer diesen Tag ausgefallen -> `?` am Wert von
+    # `TH:`/`TH+:` (nur dort, anders als `has_data_gap`).
+    thunder_unavailable: bool = False
 
 
 @dataclass(frozen=True)

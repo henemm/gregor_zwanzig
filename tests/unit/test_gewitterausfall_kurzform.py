@@ -283,6 +283,30 @@ def test_ac6_langformen_kennen_den_zusatzschluessel_nicht():
     assert langformen(thunder_unavailable=True) == langformen()
 
 
+def _gewitter_werte(*tage: DailyForecast) -> dict[str, str]:
+    zeile = build_token_line(NormalizedForecast(days=tage), [], report_type="evening",
+                             stage_name="E1", ampel=AMPEL_ALLGEMEIN)
+    return {t.symbol: t.value for t in zeile.tokens if t.symbol.startswith("TH")}
+
+
+@pytest.mark.parametrize("heute, heute_soll", [((), "-"), (_M14_H16, "M@14(H@16)")])
+@pytest.mark.parametrize("morgen, morgen_soll", [((), "-"), (_M14_H16, "M@14(H@16)")])
+def test_ac6_ohne_angabe_des_merkmals_kein_fragezeichen(heute, heute_soll, morgen, morgen_soll):
+    """Wer das Merkmal nicht setzt (Bestandsaufrufer), bekommt keine Kennzeichnung."""
+    werte = _gewitter_werte(DailyForecast(thunder_hourly=heute),
+                            DailyForecast(thunder_hourly=morgen))
+    assert werte == {"TH:": heute_soll, "TH+:": morgen_soll}
+
+
+def test_ac6_cli_adapter_kennt_kein_merkmal():
+    """Der CLI-Weg (`trip_result`) baut den Tag ohne Merkmal: `TH:-`, nie `TH:?`."""
+    from output.adapters.trip_result import _trip_result_to_normalized
+    from tests.unit.test_trip_result_adapter import _make_simple_result
+
+    tag = _trip_result_to_normalized(_make_simple_result()).days[0]
+    assert _gewitter_werte(tag) == {"TH:": "-"}
+
+
 # --------------------------------------------------------------------------- AC-7
 
 def _konfig(daten: dict):

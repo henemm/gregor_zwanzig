@@ -498,6 +498,7 @@ gemockten Renderer-Methoden.
   Budgets — strukturell erfüllt, weil die Kurzform `report.sms_text`
   sendet und `narrow.py`/`_tg_day_footer` dabei nicht durchlaufen wird
   (`notification_service.py:353-372`).
+  - **Für die Gewitter-Token abgelöst durch #3888** (`feat_3888_gewitter_kurzform.md`): fehlen die Gewitterdaten ganz, steht `?` am Wert von `TH:`/`TH+:`. Für Vertretungen (Fallback) gilt AC-7 weiter.
   - Test: SMS wird für **dasselbe** Segment gerendert, das in AC-1/AC-5
     den Hinweis erzeugt; geprüft wird am erzeugten SMS-Text, dass weder
     „Ersatzquelle" noch „Ersatzmodell" noch ein Quellen-Klartextname

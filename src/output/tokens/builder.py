@@ -242,10 +242,18 @@ def _gap_or(value: str, has_gap: bool) -> str:
     return "?" if value == "-" and has_gap else value
 
 
+def _mit_gewitterausfall(value: str, value_suffix: str) -> str:
+    """Issue #3888: Gewitterquelle ausgefallen. Ohne gefundenen Wert ``?`` (vor
+    dem Hagel-Suffix), sonst bleibt der Wert und ``?`` steht ganz am Ende."""
+    if value in ("-", "?"):
+        return f"?{value_suffix}"
+    return f"{value}{value_suffix}?"
+
+
 def _mk_metric(symbol: str, samples: tuple, spec: Optional[MetricSpec],
                rt: ReportType, is_level: bool = False,
                has_gap: bool = False, value_suffix: str = "",
-               *, ampel: dict) -> Optional[Token]:
+               *, ampel: dict, thunder_unavailable: bool = False) -> Optional[Token]:
     if not _visible(spec, rt):
         return None
     # Issue #3816 (#3260 S5): Bewoelkung (CT/CL/CM/CH) steht in der SMS immer
@@ -278,8 +286,10 @@ def _mk_metric(symbol: str, samples: tuple, spec: Optional[MetricSpec],
         # Issue #1483: die Regel steht jetzt in _gap_or() (geteilt mit den
         # Temperatur-Token) — reines Refactoring, kein Verhaltenswechsel.
         value = _gap_or(value, has_gap)
+    value = (_mit_gewitterausfall(value, value_suffix) if thunder_unavailable
+             else f"{value}{value_suffix}")
     return Token(
-        symbol=symbol, value=f"{value}{value_suffix}", category="forecast",
+        symbol=symbol, value=value, category="forecast",
         priority=PRIORITY.get(symbol, 5),
         morning_visible=spec.morning_enabled if spec else True,
         evening_visible=spec.evening_enabled if spec else True,
@@ -578,7 +588,9 @@ def build_token_line(
         # segmentweiten `has_data_gap`.
         gap = today.has_data_gap or (sym == "PR" and today.pop_all_missing)
         tok = _mk_metric(sym, samples, spec, report_type, is_lvl,
-                          has_gap=gap, value_suffix=suffix, ampel=ampel)
+                          has_gap=gap, value_suffix=suffix, ampel=ampel,
+                          thunder_unavailable=(sym == FORECAST_TH
+                                               and today.thunder_unavailable))
         if tok:
             tokens.append(tok)
 
@@ -672,7 +684,8 @@ def build_token_line(
         tok = _mk_metric(FORECAST_THP, tomorrow.thunder_hourly, spec,
                          report_type, is_level=True,
                          has_gap=tomorrow.has_data_gap,
-                         value_suffix=tomorrow_suffix, ampel=ampel)
+                         value_suffix=tomorrow_suffix, ampel=ampel,
+                         thunder_unavailable=tomorrow.thunder_unavailable)
         if tok:
             tokens.append(tok)
 

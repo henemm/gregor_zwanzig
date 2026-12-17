@@ -1,10 +1,10 @@
 ---
 entity_id: sms_format
 type: reference
-version: "2.60"
+version: "2.61"
 status: active
 created: 2025-12-27
-updated: 2026-12-05
+updated: 2026-12-17
 tags: [sms, compact, tokens, single-source-of-truth]
 ---
 
@@ -177,6 +177,7 @@ Konto-Seite zeigt den Stand als „SMS-Antworten auf Befehle X von Y" (Felder `s
 | `TH:{level}@{h}({max}@{h})` / `TH:-` | Gewitter der **berichteten** Etappe (L/M/H — seit Issue #1474 vierstufig, `L`="leicht" besetzt den vorher unerreichbaren Token-Platz, s. `docs/reference/decision_matrix.md`) | Hourly `dp.thunder_level` aus `seg.timeseries`, auf die Wanderzeit gefenstert | `TH:M@16(H@18)` (bzw. `TH:L@16` bei reinem „leicht") |
 | `TH:…+HL` (Suffix am `TH:`- bzw. `TH+:`-Token) | **Hagel-Kennzeichen** der berichteten Etappe (Issue #1475 S5a, 2026-08-04; Kürzel seit der Nachbesserung 2026-08-05 `+HL` statt vormals `+H`+`G`). Rein deskriptiv, kein eigenes Kürzel und keine eigene Truncation-Priorität — der Suffix hängt am Gewitter-Token, das er beschreibt, und fällt mit ihm. Gilt gleichermaßen für den Folgetag (`TH+:`). Erscheint **ausschließlich** bei bestätigtem Hagel (`hail_flag is True`, WMO-Code 96/99); „unbekannt“ (jeder andere Code, auch 95) und „nein“ lassen die Zeile **zeichengleich** — es gibt bewusst KEINE Null-Form `TH:…-HL`, weil der WMO-Code Hagel nur bejahen, nie verneinen kann | `dp.hail_flag` aus derselben Tagesfensterung wie `TH:`, aggregiert über `metric_format.hail_priority()` (ja > unbekannt > nein) | `TH:M@16(H@18)+HL` |
 | `TH+:{level}@{h}({max}@{h})` / `TH+:-` / `TH+:?` | Gewitter der Etappe **danach**. `?` seit Fix #1482 (2026-08-04) bei einer echten Datenlücke (Folge-Etappe existiert, ihre Daten sind nicht beschaffbar) — `-` bleibt unverändert reserviert für „kein Folgetag“ (letzte Etappe des Trips), diese beiden Fälle dürfen nicht verwechselt werden | Folge-Etappe via `thunder_forecast["+1"]` (Level **und** Stunde) | `TH+:M@14(H@17)` bzw. `TH+:?` |
+| `TH:?` / `TH:…?` bzw. `TH+:?` / `TH+:…?` | **Gewitterdaten ausgefallen** (Issue #3888): für mindestens ein Segment der Etappe hat keine Gewitterquelle geliefert. Ohne gefundenen Wert steht `?` statt `-` (mit Hagel `?+HL`), ein gefundener Wert bleibt und `?` steht ganz am Ende, hinter dem Hagel-Suffix. Nie `-?` oder `??`. Gilt nur für `TH:`/`TH+:`, in jeder Sprache gleich | `ForecastMeta.thunder_unavailable` (#3879): `TH:` über `select_fallback_meta()` wie der Hinweis in der Mail, `TH+:` über `thunder_forecast["+1"]["thunder_unavailable"]` | `TH:?`, `TH:M@14(H@16)?`, `TH:H@14+HL?` |
 
 **Temperatur mit Stunde (#2792 S1c-4b, Profil-Ampel):** Bei `L`, `D`, `FL`, `FD` steht die Stunde des Werts hinter dem Wert (`@{h}`), **nur wenn der Wert laut Ampel gelb oder schlechter ist**; sonst bleibt es bei der bisherigen Form.
 - Einzelform: `D9@14`, `L-17@6`. Unter Gelb: `D9`.
@@ -601,7 +602,7 @@ Nur in Dry-Run / Debug-Modus angehängt, ansonsten weggelassen.
 | `FL` / `FD` (bis 2026-08-17 `FK`, Fix #1926) | `FL-` / `FD-` | **Nur** bei aktivierter Metrik „Gefühlte Tages-Tiefsttemperatur“ bzw. „Gefühlte Tages-Höchsttemperatur“ (`wind_chill_day_low`/`wind_chill_day_high`, Issue #1728, 2026-08-15; bis dahin gemeinsam an „Gefühlte Temperatur“ + Auswertungswahl gekoppelt, Issue #1660), wenn lediglich die Daten fehlen. Ist die jeweilige Metrik nicht gewählt, erscheint gar nichts — auch keine Null-Form (Issue #1410) — zur zusätzlichen `?`-Form bei Datenlücke s. Hinweis unten |
 | `R` / `PR` | `R-` / `PR-` | Bei fehlendem Niederschlag oder keiner Stunde gelb oder schlechter (Ampel) |
 | `W` / `G` | `W-` / `G-` | Bei fehlendem Wind oder keiner Stunde gelb oder schlechter (Ampel) |
-| `TH` / `TH+` | `TH:-` / `TH+:-` | Bei fehlendem Gewitter oder keiner Stunde ab „leicht“ — zur zusätzlichen `?`-Form bei Datenlücke s. Hinweis unten |
+| `TH` / `TH+` | `TH:-` / `TH+:-` | Bei fehlendem Gewitter oder keiner Stunde ab „leicht“ — zur zusätzlichen `?`-Form bei Datenlücke und bei ausgefallenen Gewitterdaten (#3888) s. Hinweise unten |
 | `UV` | `UV-` | Bei fehlendem Wert oder keiner Stunde gelb oder schlechter (Ampel) |
 | `HU` | `HU-` | Bei fehlendem Wert oder keiner Stunde ab 90 % (fest) — zusätzliche `?`-Form bei Datenlücke s. Hinweis unten |
 | `DP`/`CP`/`CT`/`CL`/`CM`/`CH` | `DP-` usw. | Bei fehlendem Wert bzw. nicht positivem Spitzenwert; `DP`/`CT`/`CL` zusätzlich unter Gelb (Profil-Ampel seit #2799 S7a2, s. §3.2a). `CP`/`CM`/`CH` ohne Ampel-Gate — zusätzliche `?`-Form bei Datenlücke s. Hinweis unten |
@@ -615,6 +616,8 @@ Nur in Dry-Run / Debug-Modus angehängt, ansonsten weggelassen.
 **Zur `?`-Form (Issue #1328, erweitert um `TH+:` durch Fix #1482, um die Temperatur-Kürzel durch Fix #1483 (2026-08-04/05) und um die 14 erweiterten Metrik-Kürzel durch Issue #1660 Scheibe B, 2026-08-10; Kürzel `K`→`L`/`FK`→`FL`/`NL`→`FZ` seit Fix #1926, 2026-08-17):** Bei einer Datenlücke im ausgewerteten Fenster wird die Null-Form `-` zu `?` („unbekannt”) — das gilt für die Schwellwert-Kürzel `R`/`PR`/`W`/`G`/`TH:` des berichteten Tages sowie für `TH+:` der Folge-Etappe, wenn diese existiert, ihre Daten aber weder über den Trend-Pfad noch den Fallback-Fetch beschaffbar waren. Dieselbe Regel gilt für alle 14 Kürzel aus §3.2a (`HU`/`DP`/`WD`/`CP`/`PT`/`CT`/`CL`/`CM`/`CH`/`VS`/`SU`/`UV`/`HP`/`FZ`) — auch die vier Tageswert-Kürzel ohne Stunde (`WD`/`PT`/`SU`/`HP`) zeigen bei Datenlücke `?` statt `-`. Existiert schlicht kein Folgetag (letzte Etappe des Trips), bleibt es unverändert bei `TH+:-`, nie `TH+:?`. Seit Fix #1483 gilt dieselbe Regel auch für die Temperatur-Kürzel `N`/`L`/`D`/`FN`/`FL`/`FD` — eine Datenlücke im Fenster zeigt jetzt `N?`/`L?`/… statt `N-`/`L-`/…; fehlt lediglich der Wert ohne Datenlücke, bleibt es bei `-`. Beide Kürzel-Gruppen laufen über denselben gemeinsamen Helfer `_gap_or()` (`builder.py:120-130`), aufgerufen aus `_mk_metric()` (Zeile 150) bzw. der Temperatur-Schleife in `build_token_line()` (Zeile 299).
 
 **Fix #1794 (2026-09-19) — `PR` zusätzlich metrik-lokal:** Bis hierhin löste ausschließlich das segmentweite `has_data_gap` (Datenpunkt fehlt komplett) die `?`-Form aus. Für `PR` allein gibt es jetzt einen zweiten, unabhängigen Auslöser: Die Fensterpunkte liegen vollständig vor (`has_data_gap=False` bleibt korrekt), tragen aber durchgängig `pop_pct=None` (Fallback-Kette WEATHER-05a/05b für dieses Feld erschöpft). Ohne diese Ergänzung zeigte `PR` in diesem Fall fälschlich die Null-Form `PR-` — identisch zu „geprüft, kein Regen" statt „keine Daten". Ein echtes `pop_pct=0` bleibt davon unberührt und zeigt weiterhin `PR-`. Umsetzung: neues DTO-Feld `pop_all_missing` (`DailyForecast`, `dto.py`), berechnet in `_segments_to_normalized_forecast()` (`sms_trip.py`), eingespeist in `build_token_line()` (`builder.py`) als `gap = today.has_data_gap or (sym == "PR" and today.pop_all_missing)` — nur für `PR`, alle anderen Kürzel bleiben allein am segmentweiten Flag. Betrifft SMS, Telegram-Kurzform (`telegram_style="kurzform"`) und Premium-SMS, da alle drei denselben `sms_text`-Pfad teilen; Telegram-Rich war bereits None-sicher. Spec: `docs/specs/modules/fix_1794_arome_precip_prob_null.md`.
+
+**#3888 (2026-12-17) — `TH:`/`TH+:` bei ausgefallenen Gewitterdaten:** Fehlt die Gewitterquelle ohne Vertretung (`thunder_unavailable`, #3879), wird `-` zu `?`. Anders als bei der Datenlücke trägt auch ein **gefundener** Wert das Zeichen, angehängt am Ende (`TH:M@14(H@16)?`): die Grundvorhersage zeigt Gewitter, die Gewitterquelle konnte es nicht bestätigen. Jede Etappe trägt ihr eigenes Merkmal; andere Kürzel ändern sich nicht. Ist Gewitter abgewählt, steht kein Hinweis. Längster Wert hinter dem Kürzel: `M@14(H@16)+HL?` (14 Zeichen). Spec: `docs/specs/modules/feat_3888_gewitter_kurzform.md`.
 
 ---
 
@@ -633,6 +636,9 @@ Nur in Dry-Run / Debug-Modus angehängt, ansonsten weggelassen.
 
 ### Wahrscheinlichkeit (%)
 - Ganzzahlig (kein Dezimalzeichen).
+
+### Gewitter bei Datenausfall (#3888)
+- `?` (kein Wert), `?+HL` (nur Hagel), `M@14?`, `M@14(H@16)?`, `M@14(H@16)+HL?`: das `?` schließt den Wert immer ab, außer vor einem Hagel-Suffix ohne Gewitterwert.
 
 ### Stunden
 - 0–23, ohne führende Null.
@@ -754,6 +760,8 @@ Regeln je Ort:
 - **Leer- und Fehlwerte wie im Trip (§4):** `-` = geprüft und unauffällig (unter Gelb, kein Regen,
   kein Gewitter), `?` = an diesem Ort kein Wert vorhanden (`W?`, `D?`). Wintersport (`SD`, `NS24+`,
   `SL`) ohne Wert entfällt wie im Trip (`builder._wintersport`, nie `SD?`), auch bei „nie eingestellt“.
+- **Ausgefallene Gewitterdaten (#3888):** nur der betroffene Ort trägt `TH:?` bzw. den Wert mit `?` am Ende
+  (§3.2, §4); die anderen Orte bleiben unverändert.
 - **Nacht `N`/`FN` und Folgetag `TH+:` entfallen bei Orten** (ADR-0125 Nr. 5); die Gewitter-Zeile
   ist `TH:` allein.
 - **Amtliche Warnungen** als `!`-Block am Ende des Ortsteils (§3.4c, Startschwelle „gering“).
@@ -997,6 +1005,7 @@ Implementationen, die SMS-Text und E-Mail-Subject getrennt erzeugen, sind als **
 | 2.58 | 2026-12-05 | **Neuer §3.4k: Telegram-Kurzform der Änderungs- und Radar-Alarme mehrzeilig (Issue #3759, Scheibe B aus #3706).** Kopf, Token und Hinweise je eigene Zeile, Orte je Block; normalisiert gleich der Alarm-SMS. SMS, Premium-SMS, E-Mail und Telegram-Langform unverändert. Spec: `docs/specs/modules/feat_3759_alarm_kurzform_zeilen.md`. Header-Version (stand auf 2.55, obwohl Changelog bis 2.57 reichte) ebenfalls auf 2.58 gezogen. |
 | 2.59 | 2026-12-05 | **§3.4k: Hinweis Telegram-Kurzform der amtlichen Warnung und Entwarnung mehrzeilig (Issue #3760, Scheibe C aus #3706).** Kopf, je Warnung und je Entwarnung eine Zeile, `+k` eigene Zeile; normalisiert gleich der amtlichen SMS. Amtliche SMS und Premium-SMS byte-gleich. Spec: `docs/specs/modules/feat_3760_amtlich_kurzform_zeilen.md`. |
 | 2.60 | 2026-12-05 | **§3.2a/§5b: Bewölkung in jeder SMS immer als Zahl (Issue #3816, Epic #3260 Schritt 5, PO-Entscheidung E2).** `CT`/`CL`/`CM`/`CH` stehen in Trip-SMS, Orte-SMS, Premium-SMS und Telegram-Kurzform immer als Zahl in Prozent (`CT70@13`, `CT70@13(95@16)`); die Stufenform und die Wahl Roh/Einfach für Wolken in der SMS entfallen. Ein gespeichertes Format bleibt als Datum stehen, wirkt aber nicht. Ampel-Logik unverändert (Wert erst ab Gelb, schlimmster Wert in Klammern). Spec: `docs/specs/modules/feat_3260_s5_wolken_als_zahl.md`. |
+| 2.61 | 2026-12-17 | **§3.2/§4/§5/§5b: Ausgefallene Gewitterdaten stehen am Gewitterwert (Issue #3888, PO-Entscheidung 2026-12-17).** `TH:?` statt `TH:-`, ein gefundener Wert behält sich und bekommt `?` ans Ende (`TH:M@14(H@16)?`, `TH:H@14+HL?`); ebenso `TH+:` der Folge-Etappe und je Ort in der Orte-SMS. Gilt für SMS, Premium-SMS und Telegram-Kurzform; ohne Ausfall byte-gleich. Spec: `docs/specs/modules/feat_3888_gewitter_kurzform.md`. |
 
 **Quellen für v2.0:**
 - Vorgänger-Repo `henemm/weather_email_autobot`:

@@ -418,6 +418,12 @@ def _ausblick_zeilen(report_config, display_config, report_type: str):
     return resolve_trip_view(report_config, display_config, report_type).outlook
 
 
+def _gewitter_ausgefallen(sw) -> bool:
+    """Issue #3888: traegt die Reihe die Ausfall-Markierung aus #3879?"""
+    meta = getattr(getattr(sw, "timeseries", None), "meta", None)
+    return bool(getattr(meta, "thunder_unavailable", False))
+
+
 def trend_zeile(
     stage_trip, agg, seg_weather: list, weekday: str, tz, *,
     report_type: str, lang: Lang = "de", bezug_m: Optional[float] = None,
@@ -3208,6 +3214,9 @@ class TripReportSchedulerService:
                 # #3396: Etappen-Konfidenz fuer die Wetterlage (F12, #479),
                 # additiv wie ``date`` — Renderer lesen nur bekannte Schluessel.
                 row["confidence_pct_min"] = agg.confidence_pct_min
+                # #3888: Gewitterausfall der Folge-Etappe fuer `TH+:`, additiv.
+                row["thunder_unavailable"] = any(
+                    _gewitter_ausgefallen(sw) for sw in seg_weather)
 
                 trend.append(row)
             except Exception as e:
@@ -3546,6 +3555,8 @@ class TripReportSchedulerService:
             # im Fallback-Fetch sichtbar. Issue #2205: fensterbezogen wie
             # `level` (SMS `+HL` passt damit zu `TH+`).
             "hail": day_hail,
+            # Issue #3888: nur die Kurzform liest den Schluessel (`TH+:…?`).
+            "thunder_unavailable": bool(row.get("thunder_unavailable")),
         }
 
     def _collect_future_stage_weather(
@@ -3893,6 +3904,13 @@ class TripReportSchedulerService:
                 # level/hour liefert (kein zweiter Datenzugriff). Beeinflusst
                 # `level` an keiner Stelle (AC-10).
                 "hail": getattr(summary, "hail_flag", None),
+                # Issue #3888: `segments` mischt +1 und +2 -- es zaehlen nur
+                # Segmente mit Punkten an diesem Kalendertag.
+                "thunder_unavailable": any(
+                    _gewitter_ausgefallen(sw)
+                    and any(_local(dp.ts).date() == fc_date for dp in sw.timeseries.data)
+                    for sw in segments
+                ),
             }
 
         return forecast if forecast else None
