@@ -1,0 +1,38 @@
+{
+  "verified_commit": "8a6b32f613035f07f6b5254363ec07f5720541f1",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "staging trip-briefing",
+      "evidence": "Staging auf 8a6b32f; echte Trip-Briefing-Mails (Wegwerf-Nutzer) morning+evening je DE und EN zugestellt, briefing_mail_validator Exit 0 (4 Laeufe). Nachtzusatz-Logik hinter Modellende ist live nicht erzwingbar (Modellende nicht steuerbar), deterministisch belegt in tests/tdd/test_3904_nachtgewitter_modellende.py (Adversary VERIFIED, 2 Runden).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Regression",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "HEALTH 200 auf Staging, Ausblick-Rendering in beiden Sprachen und beiden Berichtsarten unveraendert valide.",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-18T18:42:06.301311+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Trip-Briefing morning/evening DE+EN auf Staging 8a6b32f zugestellt, Validator Exit 0; Modellende-Fall per Kerntest belegt",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Trip-Briefing morning/evening DE+EN auf Staging 8a6b32f zugestellt, Validator Exit 0; Modellende-Fall per Kerntest belegt",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-18T18:42:06.301311+00:00"
+    }
+  }
+}
