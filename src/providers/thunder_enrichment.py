@@ -476,6 +476,14 @@ def _hole_mit_journal(
     return eintraege
 
 
+def markiere_ausfall(reihe: "NormalizedTimeseries", ausgefallen: bool = True) -> None:
+    """Ausfallmerkmal der ganzen Reihe setzen bzw. zuruecknehmen (#3903): an der
+    Reihe fuer Satz und Kurzformen, an jedem Punkt fuer das ``?`` am Wert."""
+    reihe.meta.thunder_unavailable = ausgefallen
+    for dp in reihe.data:
+        dp.thunder_gap = ausgefallen
+
+
 def _melde_ausfall(reihe: "NormalizedTimeseries") -> None:
     """Es fehlen Gewitterdaten und niemand vertritt die Quelle (#3879): Journal fuer
     den Betrieb, Markierung an der Reihe fuer den Hinweis im Bericht."""
@@ -484,7 +492,7 @@ def _melde_ausfall(reihe: "NormalizedTimeseries") -> None:
     )
 
     log_enrichment_call(PATH_THUNDER, OUTCOME_UNAVAILABLE)
-    reihe.meta.thunder_unavailable = True
+    markiere_ausfall(reihe)
 
 
 def _wende_eintraege_an(
@@ -561,6 +569,9 @@ def _fetch_primaerquelle(
     # Eintrag. `log_enrichment_call` ist selbst fail-soft, der Aufruf braucht
     # hier also keine eigene Absicherung (Spec AC-4).
     aktive_quelle = quelle
+    # #3903: der Anbieter der Grundvorhersage kann seine Reihe schon markiert haben;
+    # hier faellt das Urteil neu, jeder Fehlausgang unten markiert wieder.
+    markiere_ausfall(reihe, False)
     try:
         eintraege = _hole_mit_journal(quelle, location, von, bis)
     except ThunderSourceUnavailableError:

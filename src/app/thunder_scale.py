@@ -36,11 +36,21 @@ __all__ = [
     "THUNDER_LABEL_EN",
     "thunder_label",
     "format_hail_note",
+    "mit_luecke",
     "MODELLLAUF_ANHEBUNG_MIN_PCT",
     "MODELLLAUF_DAEMPFUNG_MAX_PCT",
     "dampen_thunder_level_by_one_step",
     "elevate_thunder_level_by_modelllauf",
 ]
+
+
+def mit_luecke(wert: str, luecke: bool, suffix: str = "") -> str:
+    """Die EINE Anzeigeregel fuer einen Gewitterwert mit Datenluecke (#3888,
+    #3903), Kurz- und Langformen. Ohne gefundenen Wert ``?`` (vor dem Suffix,
+    z. B. Hagel), sonst bleibt der Wert und ``?`` steht ganz am Ende."""
+    if not luecke:
+        return f"{wert}{suffix}"
+    return f"?{suffix}" if wert in ("-", "–", "?") else f"{wert}{suffix}?"
 
 
 def format_hail_note(hail_flag: Optional[bool], *, lang: str = "de") -> Optional[str]:

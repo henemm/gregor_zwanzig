@@ -73,4 +73,6 @@ def get_forecast(
         })
 
     raw = asdict(ts)
+    for punkt in raw["data"]:
+        del punkt["thunder_gap"]  # #3903: internes Anzeigemerkmal, kein API-Feld
     return _clean_dict(raw)

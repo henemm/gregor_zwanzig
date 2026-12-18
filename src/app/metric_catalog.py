@@ -118,6 +118,8 @@ class MetricDefinition:
     # (``""`` = Name ohne Einheit); Name im i18n-Katalog ``telegram.ausblick_zeile.<id>``.
     # Gesetzt ueber _AUSBLICK_EINHEIT unten (PO-Wortlaut Issue #3840).
     ausblick_einheit: Optional[str] = None
+    # Issue #3903: Feld (Stundenpunkt und Tagesaggregat) mit dem Merkmal "Daten fehlen".
+    luecken_feld: Optional[str] = None
 
     @property
     def has_friendly_format(self) -> bool:
@@ -528,6 +530,7 @@ _METRICS: list[MetricDefinition] = [
         default_format_mode="symbol",
         sms_code="TH", decimals=0, cmp="über", alert_label="Gewitter",
         is_level=True,  # Issue #1948 S3
+        luecken_feld="thunder_gap",
         trip_default_rank=5,  # Issue #1552: Trip-Anlege-Standard, Rang 5
     ),
     MetricDefinition(
@@ -1070,6 +1073,10 @@ _METRICS_BY_ID: dict[str, MetricDefinition] = {m.id: m for m in _METRICS}
 
 # Lookup by col_key (for formatter backward compat)
 _METRICS_BY_COL_KEY: dict[str, MetricDefinition] = {m.col_key: m for m in _METRICS}
+
+# Issue #3903: Groesse (id, Spalte oder Stundenfeld) -> Feld mit dem Lueckenmerkmal
+LUECKEN_FELD: dict[str, str] = {
+    k: m.luecken_feld for m in _METRICS if m.luecken_feld for k in (m.id, m.col_key, m.dp_field)}
 
 
 # Issue #1357: feste Reihenfolge der Tagesauswertungen und ihre deutschen

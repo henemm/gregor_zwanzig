@@ -33,7 +33,7 @@ from app.metric_catalog import AMPEL_METRIC_IDS, aggregation_label, get_metric
 from app.metric_catalog import form as katalog_form
 from app.models import Corridor, ThunderLevel
 from app.profile import ActivityProfile
-from app.thunder_scale import thunder_label
+from app.thunder_scale import mit_luecke, thunder_label
 from app.user import ComparisonResult, LocationResult
 from i18n import Lang, t, tn
 from i18n.format import fmt_date_numeric, fmt_weekday
@@ -50,7 +50,7 @@ from output.renderers.email.outlook import (
     _outlook_row, _thunder_band, render_outlook_table,
 )
 from output.metric_format import (
-    NO_VALUE, darstellung, format_value, mit_einheit, precip_type_label, round_text,
+    NO_VALUE, darstellung, format_value, hat_luecke, mit_einheit, precip_type_label, round_text,
     severity_for,
 )
 from output.renderers.email.helpers import mit_windrichtung
@@ -219,7 +219,7 @@ def _fmt_visibility(v) -> str:
 
 def _fmt_thunder(
     v, hail: Optional[bool] = None, signals: Optional[list[str]] = None,
-    *, lang: Lang = "de",
+    *, lang: Lang = "de", luecke: bool = False,
 ) -> str:
     """Gewitterstufen-Label des Ortsvergleichs.
 
@@ -244,10 +244,12 @@ def _fmt_thunder(
     Stundentabelle bleibt unveraendert" (dortiges AC-11) ist mit PO-Entscheid
     vom 2026-08-13 abgeloest -- der Satz oben stand bis dahin hier und
     behauptete das Gegenteil des heutigen Codes.
+
+    Issue #3903: ``luecke`` = Gewitterdaten fehlen, ``?`` nach ``mit_luecke``.
     """
-    if v is None:
+    if v is None and not luecke:
         return NO_VALUE
-    key = v.value if hasattr(v, "value") else str(v)
+    key = "NONE" if v is None else v.value if hasattr(v, "value") else str(v)
     label = (
         NO_VALUE if key == "NONE"
         else thunder_label(key, lang=lang, default=NO_VALUE)
@@ -257,9 +259,7 @@ def _fmt_thunder(
     if signals:
         teile.append(", ".join(thunder_signal_label(s, lang=lang) for s in signals))
     note = format_hail_note(hail, lang=lang)
-    if note:
-        teile.append(note)
-    return " · ".join(teile)
+    return mit_luecke(" · ".join(teile), luecke, f" · {note}" if note else "")
 
 
 def _sev_thunder(v, *, ampel: dict):
@@ -284,11 +284,11 @@ def _fmt_precip_type(v, *, lang: Lang = "de") -> str:
     return precip_type_label(v, lang=lang)
 
 
-def fmt_word_cell(fmt, value, lang: Lang, hail=None, signals=None) -> str:
+def fmt_word_cell(fmt, value, lang: Lang, hail=None, signals=None, luecke: bool = False) -> str:
     """Zelltext ueber ``fmt``; die zwei Wort-Formatierer bekommen ``lang``
-    (Gewitter zusaetzlich Hagel/Zutaten), alle anderen bleiben Zahlen."""
+    (Gewitter zusaetzlich Hagel/Zutaten/Luecke), alle anderen bleiben Zahlen."""
     if fmt is _fmt_thunder:
-        return fmt(value, hail, signals, lang=lang)
+        return fmt(value, hail, signals, lang=lang, luecke=luecke)
     if fmt is _fmt_precip_type:
         return fmt(value, lang=lang)
     return fmt(value)
@@ -729,7 +729,29 @@ def _metric_value(loc: LocationResult, key: str, summary=None):
         return value
     if summary is None:
         summary = _daily_summary(loc)
-    return getattr(summary, field, None) if summary is not None else None
+    value = getattr(summary, field, None) if summary is not None else None
+    if value is None and key == "thunder_max" and loc_thunder_gap(loc, summary):
+        return ThunderLevel.NONE  # #3903: die Zeile bleibt stehen und zeigt `?`
+    return value
+
+
+def loc_thunder_gap(loc: LocationResult, summary=None) -> bool:
+    """Issue #3903: fehlen die Gewitterdaten dieses Ortes am Berichtstag? Aus
+    denselben Stunden wie die Stufe, fuer alle Orte-Ausgaben."""
+    if summary is None:
+        summary = _daily_summary(loc)
+    return bool(getattr(summary, "thunder_gap", False))
+
+
+def gewitter_gezeigt(enabled_metrics, hourly_metrics, outlook_enabled: bool,
+                     outlook_metrics) -> bool:
+    """Issue #3903: traegt Uebersicht, Stundenverlauf (leer = aus) oder Ausblick
+    der Orte Gewitter? Nur dann gehoert der Ausfallsatz in den Bericht."""
+    from output.renderers.compare_outlook_metric_ids import ausblick_zeigt_gewitter
+
+    return (enabled_metrics is None or "thunder_max" in enabled_metrics
+            or "thunder_level" in (hourly_metrics or ())
+            or (outlook_enabled and ausblick_zeigt_gewitter(outlook_metrics)))
 
 
 def _cv2_katalog_id(metric_id: str) -> Optional[str]:
@@ -870,7 +892,8 @@ def _friendly_overview_html(
     if catalog_id == "thunder":
         return fmt_val(
             "thunder", value, html=True, format_modes={"thunder": "symbol"},
-            row={"_hail_flag": loc_hail_flag(loc, summary)}, lang=lang, ampel=ampel,
+            row={"_hail_flag": loc_hail_flag(loc, summary),
+                 "_thunder_gap": loc_thunder_gap(loc, summary)}, lang=lang, ampel=ampel,
         )
     try:
         number = float(value)
@@ -935,7 +958,8 @@ def _render_overview_row(
             # Issue #1680 S1: dazu die tragenden Zutaten DIESES Ortes.
             summary = summaries.get(id(loc))
             text = fmt_word_cell(fmt_fn, value, lang, loc_hail_flag(loc, summary),
-                                 loc_thunder_signals(loc, summary))
+                                 loc_thunder_signals(loc, summary),
+                                 loc_thunder_gap(loc, summary))
         elif fmt_fn:
             text = fmt_word_cell(fmt_fn, value, lang)
         else:
@@ -1016,15 +1040,18 @@ def _render_selection_gap_html(count: int, lang: Lang = "de") -> str:
     )
 
 
-def _render_fallback_notice_html(locations: list[LocationResult], lang: Lang = "de") -> str:
+def _render_fallback_notice_html(locations: list[LocationResult], lang: Lang = "de",
+                                 *, gewitter: bool = False) -> str:
     """Vertretungshinweis je Ort unter der Uebersicht (Issue #1563, Spec R5).
 
     Zeilen aus dem geteilten Baustein ``build_compare_fallback_lines``
     (Formulierung einzig in ``fallback_notice``); ohne Zeilen ``""`` (AC-4).
+    ``gewitter`` (#3903): der Bericht zeigt Gewitter, davor je Ort der Ausfallsatz.
     """
-    from output.renderers.fallback_notice import build_compare_fallback_lines
+    from output.renderers.fallback_notice import build_compare_fallback_lines, ort_gewitter_satz
 
-    zeilen = build_compare_fallback_lines(locations, lang=lang)
+    zeilen = [z for loc in locations if gewitter and (z := ort_gewitter_satz(loc, lang=lang))]
+    zeilen += build_compare_fallback_lines(locations, lang=lang)
     if not zeilen:
         return ""
     divs = "".join(
@@ -1278,13 +1305,16 @@ def hour_cell_texts(
     pairs = []
     for m in visible:
         value = getattr(dp, m["key"], None)
+        luecke = hat_luecke(m["key"], dp)
+        if luecke and value == ThunderLevel.NONE:
+            value = None  # #3903: kein gruener Punkt, sondern `?`
         einfach = _hour_einfach_text(
             m, value, hourly_metric_formats, lang, html=html, ampel=ampel, telegram=telegram)
         # Issue #1475 Nachbesserung (AC-8): die Compare-Stundentabelle zeigt
         # Gewitter als TEXT -- der Hagel-Zusatz haengt als Text an, NICHT als
         # Doppelring (das ist ausschliesslich die Trip-Stundentabelle).
         if einfach is not None:
-            text = einfach
+            text = mit_luecke(einfach, luecke)
         elif m["fmt"] is _fmt_thunder:
             # Issue #1680 S3 (Spec D4): die Herkunft der Stufe DIESER Stunde --
             # `value` (`dp.thunder_level`) und `dp.thunder_level_signals`
@@ -1294,7 +1324,7 @@ def hour_cell_texts(
             # Stelle nie (`_fmt_overview_cell(..., include_origin=False)`,
             # seit #3172 Token-Zeile in `orte_sms.py`).
             text = fmt_word_cell(m["fmt"], value, lang, getattr(dp, "hail_flag", None),
-                                 getattr(dp, "thunder_level_signals", None))
+                                 getattr(dp, "thunder_level_signals", None), luecke)
         else:
             text = fmt_word_cell(m["fmt"], value, lang)
         # Issue #1335 Scheibe 1 (AC-3): Windrichtung als Kompass-Text an die
@@ -2105,7 +2135,9 @@ def render_compare_html(
     )
     # Issue #1563: leer ohne Vertretung -> faellt durch den `if part`-Filter.
     fallback_html = (
-        _render_fallback_notice_html(locations, lang) if show_fallback_notice else ""
+        _render_fallback_notice_html(locations, lang, gewitter=gewitter_gezeigt(
+            enabled_metrics, hourly_metrics if hourly_enabled else (), outlook_enabled,
+            outlook_metrics)) if show_fallback_notice else ""
     )
     vortag_html = _render_vortag_html(vortag_zeilen, lang)  # Issue #3342
     # Issue #1278 (Nebenbefund, AC-12): die dritte Angabe war fest "09–16 Uhr" --

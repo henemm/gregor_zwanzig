@@ -1,0 +1,64 @@
+# Mutationen Durchgang 5 (dritter freigegebener Durchgang), 2026-12-17
+# Sicherung vor/nach: src- und api-Baum, Test- und Helferdatei per Pruefsumme identisch (src-Summe 2758443aa6d4742f4519b4828001005f vorher=nachher), kein RESTORE-MISMATCH.
+# Ziel-Suite je Mutation: test_gewitter_ausfall_sichtbar_3903, test_forecast_antwort_ohne_gewitterluecke, test_gewitterausfall_journal_je_quelle, test_gewitterausfall_hinweis_im_bericht, test_fallback_notice, test_gewitterausfall_kurzform, test_placements_tabelle_endpoint, test_gewitter_bei_openmeteo_ausfall, test_gewitterquelle_totalausfall_anbieter
+## Teil 1: F005-Neuverfaelschung, neuer Zweig narrow.py, Merge, Altbefunde R6/S4/S6/P2/R2
+R16 GEFANGEN rc=1 failed=3 err=0 :: Orte Telegram Stundenspalte bei Ausfall ausgeblendet :: ['test_orte_ausfall_in_jeder_anzeigeform', 'test_orte_ausfall_ohne_gewitterwert']
+S4 NICHT GEFANGEN rc=0 failed=0 err=0 :: Ort mit Fehler bekommt Satz :: []
+P2 NICHT GEFANGEN rc=0 failed=0 err=0 :: HTML: Satz bei leeren Pillen entfaellt :: []
+R2 GEFANGEN rc=1 failed=3 err=0 :: Orte Stunde: gruener Punkt bleibt bei NONE :: ['test_orte_ausfall_in_jeder_anzeigeform']
+R3 GEFANGEN rc=1 failed=9 err=0 :: Orte Uebersicht: Zeile entfaellt bei Ausfall ohne Wert :: ['test_orte_ausfall_in_jeder_anzeigeform', 'test_orte_ausfall_ohne_gewitterwert']
+R6 NICHT GEFANGEN rc=0 failed=0 err=0 :: Orte Uebersicht Word-Zelle ohne ? :: []
+S6 NICHT GEFANGEN rc=0 failed=0 err=0 :: Satz ignoriert Punkt-Merkmal :: []
+N1 GEFANGEN rc=1 failed=7 err=0 :: fruehe Rueckkehr ohne ? :: ['test_trip_ausfall_ohne_gewitterwert', 'test_trip_ausfall_ohne_gewitterwert_in_jeder_anzeigeform', 'test_trip_telegram_andere_groesse_ohne_wert_bleibt_strich']
+N2 GEFANGEN rc=1 failed=2 err=0 :: fruehe Rueckkehr: ? fuer alle Groessen :: ['test_ac10_abgewaehltes_gewitter_ohne_satz', 'test_trip_telegram_andere_groesse_ohne_wert_bleibt_strich']
+N3 GEFANGEN rc=1 failed=1 err=0 :: fruehe Rueckkehr: ? auch ohne Luecke :: ['test_trip_ohne_gewitterwert_und_ohne_ausfall']
+N4 GEFANGEN rc=1 failed=7 err=0 :: fruehe Rueckkehr: letztes Element ohne ? :: ['test_trip_ausfall_ohne_gewitterwert', 'test_trip_ausfall_ohne_gewitterwert_in_jeder_anzeigeform', 'test_trip_telegram_andere_groesse_ohne_wert_bleibt_strich']
+N5 NICHT GEFANGEN rc=0 failed=0 err=0 :: fruehe Rueckkehr: Wert ohne ? :: []
+N6 GEFANGEN rc=1 failed=12 err=0 :: Blickzeilen ohne day_thunder_gap :: ['test_ac11_blitzdaten_ausgefallen', 'test_ac13_trip_englisch', 'test_ac3_bis_ac6_ausfall_nur_in_der_nacht', 'test_ac3_bis_ac6_trip_wert']
+N7 GEFANGEN rc=1 failed=12 err=0 :: Blickkontext Luecke False :: ['test_ac11_blitzdaten_ausgefallen', 'test_ac13_trip_englisch', 'test_ac3_bis_ac6_ausfall_nur_in_der_nacht', 'test_ac3_bis_ac6_trip_wert']
+N8 GEFANGEN rc=1 failed=4 err=0 :: Wertzeile sev0 ohne Luecke :: ['test_ac11_blitzdaten_ausgefallen', 'test_ac13_trip_englisch', 'test_ac3_bis_ac6_ausfall_nur_in_der_nacht', 'test_ac3_bis_ac6_trip_wert']
+N9 GEFANGEN rc=1 failed=2 err=0 :: Fuss sev0 ohne Luecke :: ['test_ac6_ausfall_nur_in_der_nacht_steht_in_der_telegram_fusszeile', 'test_ac6_trip_telegram_fusszeile_behauptet_kein_gewitterfrei']
+N10 GEFANGEN rc=1 failed=1 err=0 :: Fuss: Luecke ohne Nacht :: ['test_ac6_ausfall_nur_in_der_nacht_steht_in_der_telegram_fusszeile']
+N11 GEFANGEN rc=1 failed=2 err=0 :: day_window_thunder_gap ohne Nacht :: ['test_ac3_bis_ac6_ausfall_nur_in_der_nacht', 'test_ac6_ausfall_nur_in_der_nacht_steht_in_der_telegram_fusszeile']
+N12 GEFANGEN rc=1 failed=2 err=0 :: day_window_thunder_gap all statt any :: ['test_ac3_bis_ac6_ausfall_nur_in_der_nacht', 'test_ac6_ausfall_nur_in_der_nacht_steht_in_der_telegram_fusszeile']
+M1 NICHT GEFANGEN rc=0 failed=0 err=0 :: merge_hour: Luecke verworfen :: []
+M2 NICHT GEFANGEN rc=0 failed=0 err=0 :: merge_hour: Luecke any :: []
+## Teil 2: breite Stichprobe frueher gefangener Mutationen (38, je Schicht und Ausgabe)
+A1 GEFANGEN rc=1 failed=11 err=0 :: markiere_ausfall setzt Punkte nicht :: ['test_ac11_blitzdaten_ausgefallen', 'test_ac2_beide_dwd_quellen_tot', 'test_ac2_quelle_ohne_vertretung_tot', 'test_ac5_vertretung_antwortet_nur_leer']
+A4 GEFANGEN rc=1 failed=1 err=0 :: meteofrance markiert nicht :: ['test_ac11_blitzdaten_ausgefallen']
+A6 GEFANGEN rc=1 failed=1 err=0 :: meteofrance Blitz-Ausfall nicht erkannt :: ['test_ac11_blitzdaten_ausgefallen']
+B1 GEFANGEN rc=1 failed=45 err=0 :: Tagesmerkmal immer False :: ['test_ac13_orte_englisch', 'test_ac1_orte_telegram_fragezeichen', 'test_ac2_orte_mail_fragezeichen', 'test_ac8_orte_gefundener_wert_bleibt']
+B3 GEFANGEN rc=1 failed=1 err=0 :: Tagesmerkmal all statt any :: ['test_tagesmerkmal_ein_punkt_genuegt']
+C1 GEFANGEN rc=1 failed=67 err=0 :: mit_luecke: Lueckenfreier Fall verfaelscht :: ['test_ac10_abgewaehltes_gewitter_ohne_satz', 'test_ac10_kein_wert_ist_kein_ausfall', 'test_ac10_ohne_ausfall_zeichengleich', 'test_ac2_gefundener_wert_bleibt_und_traegt_das_zeic
+C5 GEFANGEN rc=1 failed=137 err=0 :: mit_luecke: kein Sonderfall leer (-?) :: ['test_ac12_kurzformen_bleiben', 'test_ac13_orte_englisch', 'test_ac13_trip_englisch', 'test_ac1_ausfall_steht_am_gewitterwert']
+D1 GEFANGEN rc=1 failed=3 err=0 :: Snapshot: thunder_gap persistiert :: ['test_ac14_aelterer_stand_laedt_weiter', 'test_ac14_merkmal_wird_nicht_gespeichert']
+E1 GEFANGEN rc=1 failed=1 err=0 :: Router: thunder_gap geht nach aussen :: ['test_antwort_nennt_das_ausfallmerkmal_der_stunden_nicht']
+F1 GEFANGEN rc=1 failed=35 err=0 :: Baukasten ohne Luecke (Kurzformen) :: ['test_ac12_kurzformen_bleiben', 'test_ac1_ausfall_steht_am_gewitterwert', 'test_ac2_gefundener_wert_bleibt_und_traegt_das_zeichen', 'test_ac2_wert_hagel_und_datenluecke']
+F2 GEFANGEN rc=1 failed=35 err=0 :: Baukasten Luecke aus :: ['test_ac12_kurzformen_bleiben', 'test_ac1_ausfall_steht_am_gewitterwert', 'test_ac2_gefundener_wert_bleibt_und_traegt_das_zeichen', 'test_ac2_wert_hagel_und_datenluecke']
+G1 GEFANGEN rc=1 failed=86 err=0 :: Default thunder_gap=True am Punkt :: ['test_ac10_kein_wert_ist_kein_ausfall', 'test_ac10_ohne_ausfall_zeichengleich', 'test_ac10_orte_gewitter_nur_im_ausblick_behaelt_den_satz', 'test_ac10_orte_gewitter_nur_im_stundenverlauf
+S1 GEFANGEN rc=1 failed=4 err=0 :: Folgetage nur erster Tag :: ['test_ac7_nur_betroffene_folgetage']
+S2 GEFANGEN rc=1 failed=12 err=0 :: Ortsname nie vorangestellt :: ['test_ac10_orte_gewitter_nur_im_ausblick_behaelt_den_satz', 'test_ac10_orte_gewitter_nur_im_stundenverlauf_behaelt_den_satz', 'test_ac13_orte_englisch', 'test_ac2_orte_bericht_ordnet_den_hinwei
+S5 GEFANGEN rc=1 failed=28 err=0 :: Satz ignoriert meta-Merkmal :: ['test_ac2_bericht_nennt_fehlende_gewitterdaten', 'test_ac2_orte_bericht_ordnet_den_hinweis_dem_ort_zu', 'test_ac3_beide_quellen_tot_steht_im_bericht', 'test_ac3_kurzform_und_mail_sagen_dasselb
+S10 GEFANGEN rc=1 failed=74 err=0 :: Folgetage-Satz geht der berichteten Etappe vor :: ['test_ac10_orte_gewitter_nur_im_ausblick_behaelt_den_satz', 'test_ac10_orte_gewitter_nur_im_stundenverlauf_behaelt_den_satz', 'test_ac11_blitzdaten_ausgefallen', 'test_ac13
+T1 GEFANGEN rc=1 failed=18 err=0 :: Trip Aggregat-Zeile (Nacht-Block) ohne ? :: ['test_ac13_trip_englisch', 'test_ac3_ac4_ac6_trip_stundenverlauf', 'test_ac3_bis_ac6_ausfall_nur_in_der_nacht', 'test_trip_ausfall_ohne_gewitterwert']
+T2 GEFANGEN rc=1 failed=27 err=0 :: Trip Stundenzeile ohne ? :: ['test_ac13_trip_englisch', 'test_ac3_ac4_ac6_trip_stundenverlauf', 'test_ac8_trip_gefundener_wert_bleibt', 'test_trip_ausfall_ohne_gewitterwert']
+T4 GEFANGEN rc=1 failed=32 err=0 :: Pille: Luecke ignoriert :: ['test_ac11_blitzdaten_ausgefallen', 'test_ac13_trip_englisch', 'test_ac3_bis_ac6_ausfall_nur_in_der_nacht', 'test_ac3_bis_ac6_trip_wert']
+T5 GEFANGEN rc=1 failed=29 err=0 :: Pille: Entwarnung kein Gewitter bei Ausfall :: ['test_ac11_blitzdaten_ausgefallen', 'test_ac13_trip_englisch', 'test_ac3_bis_ac6_ausfall_nur_in_der_nacht', 'test_ac3_bis_ac6_trip_wert']
+O1 GEFANGEN rc=1 failed=88 err=0 :: Ausblickzellen alle ohne ? :: ['test_ac13_orte_englisch', 'test_ac13_trip_englisch', 'test_ac1_orte_telegram_fragezeichen', 'test_ac2_orte_mail_fragezeichen']
+O3 GEFANGEN rc=1 failed=22 err=0 :: Plain-Ausblickzelle ohne ? :: ['test_ac13_orte_englisch', 'test_ac13_trip_englisch', 'test_ac2_orte_mail_fragezeichen', 'test_ac3_bis_ac6_trip_ausblick']
+O5 GEFANGEN rc=1 failed=21 err=0 :: Telegram-Ausblickzelle (Zweig 1) ohne ? :: ['test_ac13_orte_englisch', 'test_ac13_trip_englisch', 'test_ac1_orte_telegram_fragezeichen', 'test_ac3_bis_ac6_trip_ausblick']
+O8 GEFANGEN rc=1 failed=36 err=0 :: Orte-Ausblick: Merkmal nicht durchgereicht :: ['test_ac13_orte_englisch', 'test_ac1_orte_telegram_fragezeichen', 'test_ac2_orte_mail_fragezeichen', 'test_ac8_orte_gefundener_wert_bleibt']
+P1 GEFANGEN rc=1 failed=18 err=0 :: HTML: Satz unter Pillen entfaellt :: ['test_ac11_blitzdaten_ausgefallen', 'test_ac13_trip_englisch', 'test_ac2_bericht_nennt_fehlende_gewitterdaten', 'test_ac3_beide_quellen_tot_steht_im_bericht']
+P3 GEFANGEN rc=1 failed=24 err=0 :: Plain: Satz entfaellt :: ['test_ac11_blitzdaten_ausgefallen', 'test_ac13_trip_englisch', 'test_ac2_bericht_nennt_fehlende_gewitterdaten', 'test_ac3_beide_quellen_tot_steht_im_bericht']
+P4 GEFANGEN rc=1 failed=22 err=0 :: Kompakt: Satz entfaellt :: ['test_ac11_blitzdaten_ausgefallen', 'test_ac13_trip_englisch', 'test_ac2_bericht_nennt_fehlende_gewitterdaten', 'test_ac3_beide_quellen_tot_steht_im_bericht']
+P6 GEFANGEN rc=1 failed=18 err=0 :: Trip-Telegram: Satz entfaellt :: ['test_ac11_blitzdaten_ausgefallen', 'test_ac13_trip_englisch', 'test_ac2_bericht_nennt_fehlende_gewitterdaten', 'test_ac3_beide_quellen_tot_steht_im_bericht']
+P8 GEFANGEN rc=1 failed=3 err=0 :: Trip-Telegram Fusszeile: ohne ? :: ['test_ac6_ausfall_nur_in_der_nacht_steht_in_der_telegram_fusszeile', 'test_ac6_trip_telegram_fusszeile_behauptet_kein_gewitterfrei', 'test_ac8_trip_telegram_fusszeile_mit_fund_traegt_das_ze
+P11 GEFANGEN rc=1 failed=12 err=0 :: Trip-Telegram Blickkontext ohne Luecke :: ['test_ac11_blitzdaten_ausgefallen', 'test_ac13_trip_englisch', 'test_ac3_bis_ac6_ausfall_nur_in_der_nacht', 'test_ac3_bis_ac6_trip_wert']
+R1 GEFANGEN rc=1 failed=24 err=0 :: Orte Stundenzelle ohne ? :: ['test_ac13_orte_englisch', 'test_ac1_orte_telegram_fragezeichen', 'test_ac2_orte_mail_fragezeichen', 'test_ac8_orte_gefundener_wert_bleibt']
+R7 GEFANGEN rc=1 failed=12 err=0 :: Orte HTML: Satz entfaellt :: ['test_ac10_orte_gewitter_nur_im_ausblick_behaelt_den_satz', 'test_ac10_orte_gewitter_nur_im_stundenverlauf_behaelt_den_satz', 'test_ac13_orte_englisch', 'test_ac2_bericht_nennt_fehlende_gewitter
+R9 GEFANGEN rc=1 failed=4 err=0 :: gewitter_gezeigt: nur Uebersicht :: ['test_ac10_orte_gewitter_nur_im_ausblick_behaelt_den_satz', 'test_ac10_orte_gewitter_nur_im_stundenverlauf_behaelt_den_satz']
+R13 GEFANGEN rc=1 failed=11 err=0 :: Orte Telegram: Satz entfaellt :: ['test_ac10_orte_gewitter_nur_im_ausblick_behaelt_den_satz', 'test_ac10_orte_gewitter_nur_im_stundenverlauf_behaelt_den_satz', 'test_ac13_orte_englisch', 'test_ac1_orte_telegram_satz_direkt_
+R15 GEFANGEN rc=1 failed=27 err=0 :: Orte Plain/Telegram Uebersichtszelle ohne ? :: ['test_ac13_orte_englisch', 'test_ac1_orte_telegram_fragezeichen', 'test_ac2_orte_mail_fragezeichen', 'test_ac8_orte_gefundener_wert_bleibt']
+R17 GEFANGEN rc=1 failed=6 err=0 :: Orte Kompakt: Satz entfaellt :: ['test_ac10_orte_gewitter_nur_im_ausblick_behaelt_den_satz', 'test_ac13_orte_englisch', 'test_ac2_orte_kompakt_kuerzung_laesst_keinen_satz_ohne_ort', 'test_ac2_orte_kompakt_satz_unter_der_wert
+R18 GEFANGEN rc=1 failed=5 err=0 :: Orte Kompakt: Satz nicht !!  :: ['test_ac10_orte_gewitter_nur_im_ausblick_behaelt_den_satz', 'test_ac13_orte_englisch', 'test_ac2_orte_kompakt_satz_unter_der_wertezeile', 'test_ac9_nur_der_betroffene_ort_ist_gekennzeichnet']
+O9 GEFANGEN rc=1 failed=3 err=0 :: ausblick_zeigt_gewitter immer True :: ['test_ac10_abgewaehltes_gewitter_ohne_satz', 'test_ac10_orte_gewitter_nur_im_stundenverlauf_behaelt_den_satz']

@@ -2,7 +2,7 @@
 
 This document defines how E-Mail reports are generated in Gregor Zwanzig.
 
-**Last Updated:** 2026-12-04 (Issue #3762 — 3-Tages-Ausblick schreibt `°`, `°C`, `%` ohne Leerzeichen, eine Regel `metric_format.mit_einheit`, Abschnitt „3-Tages-Ausblick (Sektion 6)“); 2026-12-01 (Issue #3260 S2d — Orts-Alarm-Stundenzeilen folgen Roh/Einfach der Stelle `email`, Abschnitt „Abweichungs-Alarm: Stundenzeilen“); 2026-11-30 (Issue #2799 S7a3b — Pille „Nacht“ im Abendbriefing, nach der Ampel getönt); 2026-11-30 (Issue #2868 — Ampel-Satz nennt die Niederschlagsgröße ausgeschrieben, Sprung-Richtung für Stufen-Größen); 2026-11-21 (Issue #3139 — Niederschlagsart `precip_type` zeigt das Wort der Nutzersprache statt Programmname, Zeile „Wort" in der Anzeige-Tabelle)
+**Last Updated:** 2026-12-18 (Issue #3903 — Gewitterausfall sichtbar: `?` am Gewitterwert und Satz unter den Werten statt Mailfuß, Abschnitt „Gewitterausfall sichtbar (#3903)“); 2026-12-04 (Issue #3762 — 3-Tages-Ausblick schreibt `°`, `°C`, `%` ohne Leerzeichen, eine Regel `metric_format.mit_einheit`, Abschnitt „3-Tages-Ausblick (Sektion 6)“); 2026-12-01 (Issue #3260 S2d — Orts-Alarm-Stundenzeilen folgen Roh/Einfach der Stelle `email`, Abschnitt „Abweichungs-Alarm: Stundenzeilen“); 2026-11-30 (Issue #2799 S7a3b — Pille „Nacht“ im Abendbriefing, nach der Ampel getönt); 2026-11-30 (Issue #2868 — Ampel-Satz nennt die Niederschlagsgröße ausgeschrieben, Sprung-Richtung für Stufen-Größen); 2026-11-21 (Issue #3139 — Niederschlagsart `precip_type` zeigt das Wort der Nutzersprache statt Programmname, Zeile „Wort" in der Anzeige-Tabelle)
 
 **Vorher:** 2026-09-15 (Issue #2136/ADR-0068 — Pfad 1 des Ausblicks („Altform-Zweig")
 verliert seine hartkodierte Kürzel-Namensliste `N · D · R · PR · Wind · Böen · Gew`; Spaltenköpfe
@@ -207,6 +207,19 @@ Im E-Mail-Body wird ein Klartext-Hinweis ausgegeben, wenn an mindestens einer St
   ```
 
 ---
+
+## Gewitterausfall sichtbar (#3903, seit 2026-12-18)
+
+Fällt die Gewitterquelle ganz aus (`ForecastMeta.thunder_unavailable`, #3879) oder fehlt sie für die Folge-Etappe, zeigt die Mail es am Wert selbst (Spec `docs/specs/modules/feat_3903_gewitter_ausfall_sichtbar.md`, Entscheidung Darstellung A, PO 2026-12-17):
+
+- **Wert:** Gewitter in Werten, Stundenverlauf und Ausblick trägt `?` (Regel `mit_luecke` in `src/app/thunder_scale.py`). Ein gefundener Wert bleibt, `?` steht ganz am Ende (`mittel @14?`). Ohne Wert steht `?` allein. Der grüne Ampelpunkt entfällt am betroffenen Gewitterwert.
+- **Satz:** Direkt unter den Werten, nicht mehr im Mailfuß und nicht aufklappbar. Je Ausgabe genau einmal. Text: `mail.fallback.gewitter_fehlt` (berichtete Etappe bzw. Ort) oder `mail.fallback.gewitter_luecke_folgetage` (nur Folge-Etappen, mit Wochentagskürzeln), verpackt über `mail.fallback.gewitter_warnzeile`. Baustein: `gewitter_luecken_satz()` in `src/output/renderers/fallback_notice.py`.
+- **HTML und Plain:** Satz mit `⚠️`. Im Orte-Bericht steht der Ortsname davor (`mail.fallback.compare_zeile`), als Übersicht unter der Ortstabelle.
+- **Kompakt:** Satz mit `!! ` und ASCII-gefaltetem Text (`Einschaetzung`). Er steht unter der Wertezeile und nicht im Fuß. Vorgabe (Spec AC-5): die Gesamtmail bleibt unter 2048 Byte, geprüft vom Kompakt-Validator.
+- **Gewitter abgewählt:** kein `?`, kein Satz. Bei Ausfall außerhalb des Gitters oder hinter der Modellreichweite (ADR-0140/0141): unverändert, ohne Kennzeichnung.
+- **Kurzformen** (SMS, Premium-SMS, Telegram-Kurzform) und Alarme: unverändert, siehe `sms_format.md` (#3888).
+
+Die Mail und die Telegram-Langform (`telegram_format.md`, Abschnitt Gewitterzelle) nutzen dieselbe Regel und denselben Satz.
 
 ## Rules
 - **Token line** is the single source of truth → all other representations must derive from it.

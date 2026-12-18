@@ -1,0 +1,109 @@
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+...............s..sss..s................................................ [  9%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 88%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+........................................................................ [ 98%]
+.......................................................                  [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /home/hem/gregor_zwanzig/.claude/worktrees/feat-3903-gewitter-luecken-sichtbar/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /home/hem/gregor_zwanzig/.claude/worktrees/feat-3903-gewitter-luecken-sichtbar/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+tests/tdd/test_3900_ausblick_tagesfenster.py::test_ac1_gewitter_um_21_uhr_steht_mit_uhrzeit_im_ausblick[html]
+  /home/hem/gregor_zwanzig/.claude/worktrees/feat-3903-gewitter-luecken-sichtbar/.venv/lib/python3.12/site-packages/pytest_socket/__init__.py:356: UserWarning: A test tried to use socket.socket.connect() with host "141.38.2.164" (allowed: "127.0.0.1,::1,localhost (127.0.0.1,::1)").
+    raise SocketConnectBlockedError(allowed_list, host)
+
+tests/unit/test_compare_vertretungshinweis_aufrufer.py: 1 warning
+tests/tdd/test_3869_telegram_orte_nachpruefung.py: 2 warnings
+tests/tdd/test_3840_telegram_orte_lesbar.py: 4 warnings
+tests/unit/test_compare_vertretungshinweis_nachtrag.py: 1 warning
+tests/tdd/test_3047_runde7_orte_kanaele.py: 36 warnings
+tests/tdd/test_3047_runde7_orte_luecken.py: 24 warnings
+tests/tdd/test_3756_orte_telegram_ohne_wert.py: 8 warnings
+tests/test_selection_conservation_rendered.py: 4 warnings
+tests/tdd/test_compare_briefing_aufbau.py: 15 warnings
+  /home/hem/gregor_zwanzig/.claude/worktrees/feat-3903-gewitter-luecken-sichtbar/src/services/scheduler_dispatch_service.py:653: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    entry["letzter_versand"] = _datetime.utcnow().isoformat() + "Z"
+
+tests/tdd/test_thunder_enrichment_shared_path.py::test_ac8_zweite_quelle_wirkt_ohne_aenderung_am_anschluss
+  /home/hem/gregor_zwanzig/.claude/worktrees/feat-3903-gewitter-luecken-sichtbar/.venv/lib/python3.12/site-packages/pytest_socket/__init__.py:356: UserWarning: A test tried to use socket.socket.connect() with host "138.22.189.233" (allowed: "127.0.0.1,::1,localhost (127.0.0.1,::1)").
+    raise SocketConnectBlockedError(allowed_list, host)
+
+tests/tdd/test_issue_1110_compare_mail_v2.py::TestCompareMailV2Validator::test_ac9_validate_structure_akzeptiert_v2_html_fehlerfrei
+  /home/hem/gregor_zwanzig/.claude/worktrees/feat-3903-gewitter-luecken-sichtbar/.venv/lib/python3.12/site-packages/_pytest/fixtures.py:1392: PytestRemovedIn10Warning: Class-scoped fixtures defined as instance methods are deprecated.
+  Instance attributes set in the 'validator_module' fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use a @classmethod decorator below @pytest.fixture and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/tdd/test_issue_1001_telegram_bubbles.py:386: GZ_TELEGRAM_LIVE=1 nicht gesetzt — Live-Sends nur opt-in (#1014)
+SKIPPED [1] tests/tdd/test_issue_1001_telegram_bubbles.py:561: GZ_TELEGRAM_LIVE=1 nicht gesetzt — Live-Sends nur opt-in (#1014)
+SKIPPED [1] tests/tdd/test_issue_1001_telegram_bubbles.py:607: GZ_TELEGRAM_LIVE=1 nicht gesetzt — Live-Sends nur opt-in (#1014)
+SKIPPED [1] tests/tdd/test_issue_1001_telegram_bubbles.py:647: GZ_TELEGRAM_LIVE=1 nicht gesetzt — Live-Sends nur opt-in (#1014)
+SKIPPED [1] tests/tdd/test_issue_1001_telegram_bubbles.py:890: GZ_TELEGRAM_LIVE=1 nicht gesetzt — Live-Sends nur opt-in (#1014)
+4370 passed, 5 skipped, 100 warnings in 376.38s (0:06:16)

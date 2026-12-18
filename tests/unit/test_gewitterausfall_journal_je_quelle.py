@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from _dwd_neue_ablage import Haenger, lauf_text
-from output.renderers.fallback_notice import build_fallback_lines
+from output.renderers.fallback_notice import build_fallback_lines, gewitter_luecken_satz
 from providers import base, dwd, dwd_eu, meteofrance
 from providers.thunder_enrichment import enrich_thunder
 from tests.helpers.gewitterquellen import (
@@ -38,6 +38,15 @@ def _markiert(reihe) -> bool:
     return getattr(reihe.meta, "thunder_unavailable", False)
 
 
+def _als_fehlend_gemeldet(reihe) -> None:
+    """Issue #3903: der Satz entsteht seither im Bericht (unter den Werten) aus der
+    Markierung der Reihe und jeder ihrer Stunden, nicht mehr in den Fusszeilen."""
+    assert _markiert(reihe) is True
+    assert reihe.data and all(dp.thunder_gap for dp in reihe.data)
+    assert gewitter_luecken_satz(True, lang="de") == f"⚠️ {FEHLT['de']}"
+    assert build_fallback_lines(reihe.meta) == [], "keine Vertretung behaupten"
+
+
 def test_ac1_de_direct_tot_eu_direct_vertritt(monkeypatch):
     """AC-1: de_direct nur 404, eu_direct liefert ⇒ Werte aus der Vertretung, `thunder`
     bucht „fallback“ (nie „ok“), je Quelle eine eigene Zeile."""
@@ -57,7 +66,7 @@ def test_ac2_beide_dwd_quellen_tot(monkeypatch):
         assert dienste.de.datenabrufe
     assert ausgaenge("thunder") == ["unavailable"]
     assert _markiert(reihe) is True
-    assert build_fallback_lines(reihe.meta) == [FEHLT["de"]]
+    _als_fehlend_gemeldet(reihe)
     assert quellenpfade() == {
         "thunder_de_direct": ["unavailable"], "thunder_eu_direct": ["unavailable"]}
 
@@ -68,7 +77,7 @@ def test_ac2_quelle_ohne_vertretung_tot(monkeypatch):
     with gewitterdienste(monkeypatch):
         reihe = _angereichert(ABRUZZEN)
     assert ausgaenge("thunder") == ["unavailable"]
-    assert build_fallback_lines(reihe.meta) == [FEHLT["de"]]
+    _als_fehlend_gemeldet(reihe)
     assert quellenpfade() == {"thunder_eu_direct": ["unavailable"]}
 
 
@@ -79,7 +88,7 @@ def test_ausfall_mit_schon_befragter_vertretung_wird_markiert(monkeypatch):
         reihe = _angereichert(BERLIN, bereits_befragt="eu_direct")
         assert dienste.eu.datenabrufe == []
     assert ausgaenge("thunder") == ["unavailable"]
-    assert build_fallback_lines(reihe.meta) == [FEHLT["de"]]
+    _als_fehlend_gemeldet(reihe)
 
 
 def test_unerwarteter_fehler_der_quelle_wird_markiert(monkeypatch):
@@ -96,7 +105,7 @@ def test_unerwarteter_fehler_der_quelle_wird_markiert(monkeypatch):
     monkeypatch.setitem(base._PROVIDER_FACTORIES, "de_direct", Kaputt)
     reihe = _angereichert(BERLIN)
     assert ausgaenge("thunder") == ["unavailable"]
-    assert build_fallback_lines(reihe.meta) == [FEHLT["de"]]
+    _als_fehlend_gemeldet(reihe)
 
 
 def test_ac3_fr_direct_tot_eu_direct_vertritt(monkeypatch):
@@ -141,7 +150,7 @@ def test_ac5_vertretung_antwortet_nur_leer(monkeypatch):
     assert _lpi(reihe) == {None}
     assert ausgaenge("thunder") == ["unavailable"]
     assert _markiert(reihe) is True
-    assert build_fallback_lines(reihe.meta) == [FEHLT["de"]]
+    _als_fehlend_gemeldet(reihe)
     assert quellenpfade() == {"thunder_de_direct": ["unavailable"]}
 
 

@@ -203,6 +203,17 @@ def _tagesteil(tok: dict, stage: dict, *, praefix: str, mit_uhrzeit: bool,
     return _fmt_thunder(getattr(ThunderLevel, level, ThunderLevel.NONE))
 
 
+def _mit_ausfall(zelle: str, stage: dict, note: Optional[str] = None) -> str:
+    """Hagel-Zusatz anhaengen und fehlende Gewitterdaten des Tages mit ``?``
+    kennzeichnen (#3903), fuer alle vier Ausgabeorte."""
+    from app.thunder_scale import mit_luecke
+
+    luecke = bool(stage.get("thunder_unavailable"))
+    if luecke and zelle == "⚡–":  # Text-Form von "kein Gewitter"
+        zelle = "–"
+    return mit_luecke(zelle, luecke, f" · {note}" if note else "")
+
+
 def thunder_cell_html(tok: dict, stage: dict, *, lang: str = "de") -> str:
     """Gewitter-Zelle der HTML-Ausblick-Tabelle (extrahiert aus
     ``render_outlook_table``) -- ``mittel @14 (hoch @18) · CAPE`` plus
@@ -212,7 +223,7 @@ def thunder_cell_html(tok: dict, stage: dict, *, lang: str = "de") -> str:
     zelle = _tagesteil(tok, stage, praefix="", mit_uhrzeit=True, mit_herkunft=True,
                        lang=lang)
     note = format_hail_note(stage.get("hail"), lang=lang)
-    return f"{zelle} · {note}" if note else zelle
+    return _mit_ausfall(zelle, stage, note)
 
 
 def thunder_cell_plain(tok: dict, stage: dict, *, lang: str = "de") -> str:
@@ -224,7 +235,7 @@ def thunder_cell_plain(tok: dict, stage: dict, *, lang: str = "de") -> str:
     feld = _tagesteil(tok, stage, praefix="⚡", mit_uhrzeit=False, mit_herkunft=True,
                       lang=lang)
     note = format_hail_note(stage.get("hail"), lang=lang)
-    return f"{feld} · {note}" if note else feld
+    return _mit_ausfall(feld, stage, note)
 
 
 def thunder_cell_compact(tok: dict, stage: dict, *, lang: str = "de") -> str:
@@ -236,8 +247,8 @@ def thunder_cell_compact(tok: dict, stage: dict, *, lang: str = "de") -> str:
     eines Flags -- die Auslassung ist eine Produktentscheidung, keine
     Formatvariante.
     """
-    return _tagesteil(tok, stage, praefix="⚡", mit_uhrzeit=False, mit_herkunft=False,
-                      lang=lang)
+    return _mit_ausfall(_tagesteil(tok, stage, praefix="⚡", mit_uhrzeit=False,
+                                   mit_herkunft=False, lang=lang), stage)
 
 
 def thunder_cell_telegram(tok: dict, stage: dict, *, lang: str = "de") -> str:
@@ -251,8 +262,8 @@ def thunder_cell_telegram(tok: dict, stage: dict, *, lang: str = "de") -> str:
         # Issue #3589: der Ausblick ist Langform-Text und folgt seit #3589 der
         # Kontosprache (ADR-0104 Nr. 5); die fruehere Ausnahme #2665 ist
         # aufgehoben. Die Kurzform (Token-Zeile) laeuft nie durch diesen Pfad.
-        return _tagesteil(tok, stage, praefix="⚡", mit_uhrzeit=False,
-                          mit_herkunft=False, lang=lang)
+        return _mit_ausfall(_tagesteil(tok, stage, praefix="⚡", mit_uhrzeit=False,
+                                       mit_herkunft=False, lang=lang), stage)
     # Issue #2176: eigener Bauweg (roher Token) -- dieselbe ⚡-Regel wie in
     # `_tagesteil`, sonst bliebe das Ereignis-Symbol genau hier stehen.
     _token = tok.get("thunder_day_token", "-")
@@ -260,7 +271,7 @@ def thunder_cell_telegram(tok: dict, stage: dict, *, lang: str = "de") -> str:
     origin = tok.get("thunder_day_origin")
     if origin:
         teil += f" · {origin}"
-    return teil
+    return _mit_ausfall(teil, stage)
 
 
 def thunder_column_index(columns: list[dict]) -> Optional[int]:

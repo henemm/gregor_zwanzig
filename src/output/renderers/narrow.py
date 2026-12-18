@@ -32,7 +32,7 @@ from app.ampel import (
     AMPEL_RELATIV, ampel_schaerfe, ampel_stufe, faerbt_an, gelb_oder_schlechter, hat_ampel,
     resolve_ampel, schlimmster_index, thunder_color,
 )
-from app.metric_catalog import get_metric
+from app.metric_catalog import LUECKEN_FELD, get_metric
 from i18n import Lang, fmt_date, t, tn
 from i18n.catalog import get_catalog
 from i18n.format import fmt_date_numeric
@@ -40,7 +40,9 @@ from app.models import SegmentWeatherData, StabilityResult, ThunderLevel, Unifie
 from utils.timezone import local_dt, local_hour
 
 from output.renderers.alert.render import _esc
-from output.renderers.fallback_notice import build_fallback_lines, select_fallback_meta
+from output.renderers.fallback_notice import (
+    build_fallback_lines, select_fallback_meta, trip_gewitter_satz,
+)
 from output.renderers.telegram_blocks import (
     AMPEL_PUNKT, aufklappbar, pre_tabelle, stunde, warn_zeile, wert_zeile,
 )
@@ -52,7 +54,7 @@ from output.renderers.day_window import (
     DAY_WINDOW_END_HOUR, DAY_WINDOW_START_HOUR, build_day_window_points,
     hiking_field_min_max_ts, night_temp_min_c, night_wind_chill_min_c,
 )
-from app.thunder_scale import thunder_label
+from app.thunder_scale import mit_luecke, thunder_label
 from output.metric_format import (
     NO_VALUE, ausblick_wert, gewitter_stufenwort, messwerte, mit_einheit,
 )
@@ -277,6 +279,20 @@ def _day_window_hail_note(
     ]))
 
 
+def _day_window_thunder_gap(
+    segments: list[SegmentWeatherData],
+    night_weather: Optional["NormalizedTimeseries"],
+    tz: ZoneInfo,
+    *,
+    start_hour: int = DAY_WINDOW_START_HOUR,
+    end_hour: int = DAY_WINDOW_END_HOUR,
+) -> bool:
+    """Issue #3903: fehlen Gewitterdaten in DERSELBEN Tagesfenster-Punktmenge
+    wie ``_day_window_thunder_severity``? Fuer Fusszeile und Kurzuebersicht."""
+    return any(getattr(dp, "thunder_gap", False) for dp in build_day_window_points(
+        segments, night_weather, tz, start_hour=start_hour, end_hour=end_hour))
+
+
 def _day_window_rows(
     segments: list[SegmentWeatherData],
     night_weather: Optional["NormalizedTimeseries"],
@@ -377,12 +393,17 @@ def _tg_day_footer(
     # NONE bewusst mit eigenem Zweig (Datenluecke "?" statt Fehl-Entwarnung,
     # Issue #1331).
     if "thunder" in enabled:
+        luecke = _day_window_thunder_gap(  # Issue #3903
+            segments, night_weather, tz,
+            start_hour=day_window_start_hour, end_hour=day_window_end_hour)
         if max_thunder_sev == 0:
             # Issue #1331: Ziel-Datenluecke darf keine positive Entwarnung
             # "kein" vortaeuschen -- Unsicherheitsmarker statt Fehl-Entwarnung.
-            thunder_word = "?" if has_gap else thunder_label(ThunderLevel.NONE, lang=lang)
+            thunder_word = ("?" if has_gap or luecke
+                            else thunder_label(ThunderLevel.NONE, lang=lang))
         else:
-            thunder_word = thunder_label(_SEV_TO_THUNDER_LEVEL[max_thunder_sev], lang=lang)
+            thunder_word = mit_luecke(
+                thunder_label(_SEV_TO_THUNDER_LEVEL[max_thunder_sev], lang=lang), luecke)
         # Issue #2176: ⚡ ist hier das Ereignis-Symbol unmittelbar vor dem
         # Stufenwort. Bei "leicht" traegt die Fusszeile stattdessen die
         # Luftmassen-Beschriftung -- kanaltypisch kurz, ohne CAPE-Wert und
@@ -662,6 +683,7 @@ def _overview_teile(
     has_gap: bool = False,
     day_thunder_sev: Optional[int] = None,
     day_thunder_hail_note: Optional[str] = None,
+    day_thunder_gap: bool = False,
     ampel: dict, lang: Lang = "de",
     format_modes: Optional[dict[str, str]] = None,
 ) -> str:
@@ -740,7 +762,9 @@ def _overview_teile(
 
     hits = [r for rows in seg_tables for r in rows if r.get(key) is not None]
     if not hits and hiking is None:
-        return label, NO_VALUE, None, _KEINE_SCHAERFE, NO_VALUE
+        # Issue #3903: ohne einen Stundenwert, aber Gewitterdaten fehlen => `?`.
+        leer = mit_luecke(NO_VALUE, day_thunder_gap and metric_id in LUECKEN_FELD)
+        return label, leer, None, _KEINE_SCHAERFE, leer
 
     stufe: tuple[Optional[str], tuple] = (None, _KEINE_SCHAERFE)
     try:
@@ -802,7 +826,7 @@ def _overview_teile(
                 # Fusszeile (thunder_label ueber die kanonische Ordnung,
                 # #1474) — die Bubble traegt genau EINE Gewitter-Aussage.
                 if day_thunder_sev == 0:
-                    value = ("?" if has_gap
+                    value = ("?" if has_gap or day_thunder_gap
                              else thunder_label(ThunderLevel.NONE, lang=lang))
                 else:
                     value = thunder_label(
@@ -810,8 +834,9 @@ def _overview_teile(
                     stufe = _gewitter_stufe(_SEV_TO_THUNDER_LEVEL[day_thunder_sev], ampel=ampel)
                     # Issue #2205 (AC-15/16): Hagel aus derselben
                     # Tagesfenster-Quelle wie die Fusszeile.
-                    if day_thunder_hail_note:
-                        value = f"{value} · {day_thunder_hail_note}"
+                    value = mit_luecke(
+                        value, day_thunder_gap,
+                        f" · {day_thunder_hail_note}" if day_thunder_hail_note else "")
             else:
                 worst_row = max(
                     hits, key=lambda h: _thunder_severity(h.get(key))
@@ -1313,11 +1338,15 @@ def render_telegram_bubbles_mit_ampel(
         day_window_start_hour=day_window_start_hour,
         day_window_end_hour=day_window_end_hour, lang=lang, ampel=ampel,
     )
+    # Issue #3903: fehlende Gewitterdaten direkt unter den Werten.
+    gewitter_satz = trip_gewitter_satz(
+        segments, night_weather, multi_day_trend, outlook_metrics,
+        werte_gezeigt="thunder" in dc.get_enabled_metric_ids(), lang=lang)
     erste = _erste_nachricht(
         _kopf_zeilen(trip_name, segments, report_type, tz, stability_result, lang),
         _hinweis_zeilen(segments, starkregen_hint_text, lang),
         _achtung_zeilen(blick, segments, seg_tables, warn, ampel=ampel, lang=lang),
-        [w.text for w in blick],
+        [w.text for w in blick] + ([_esc(gewitter_satz)] if gewitter_satz else []),
         _datenhinweise([footer] if footer else [], segments, day_comparison, report_type,
                        layout.demoted_count, quellen, lang),
         lang,
@@ -1403,6 +1432,7 @@ def _blick_kontext(segments: list[SegmentWeatherData], *, tz: ZoneInfo,
         "hiking_felt_extrema": _extrema("wind_chill_c"),
         "day_thunder_sev": _day_window_thunder_severity(ok, night_weather, tz, **fenster),
         "day_thunder_hail_note": _day_window_hail_note(ok, night_weather, tz, **fenster),
+        "day_thunder_gap": _day_window_thunder_gap(ok, night_weather, tz, **fenster),
     }
 
 
@@ -1488,7 +1518,7 @@ def _blick_zeilen(segments: list[SegmentWeatherData], dc: UnifiedWeatherDisplayC
             hiking_temp_extrema=k["hiking_temp_extrema"],
             hiking_felt_extrema=k["hiking_felt_extrema"], has_gap=has_gap,
             day_thunder_sev=k["day_thunder_sev"], day_thunder_hail_note=k["day_thunder_hail_note"],
-            ampel=ampel, lang=lang, format_modes=format_modes)
+            day_thunder_gap=k["day_thunder_gap"], ampel=ampel, lang=lang, format_modes=format_modes)
         zeilen.append(_wertzeile(mid, wert, stufe, schaerfe, lang))
     return zeilen
 

@@ -33,7 +33,9 @@ from utils.timezone import local_fmt
 from output.renderers.day_window import (
     DAY_WINDOW_END_HOUR, DAY_WINDOW_START_HOUR, display_end_time,
 )
-from output.renderers.fallback_notice import build_fallback_lines, select_fallback_meta
+from output.renderers.fallback_notice import (
+    build_fallback_lines, select_fallback_meta, trip_gewitter_satz,
+)
 from output.renderers.trip_metric_ids import resolve_trip_active_metrics
 from output.renderers.email.helpers import (
     build_confidence_hint, build_metrics_summary_pills, build_origin_footer,
@@ -278,6 +280,13 @@ def render_plain_mit_ampel(
             # #2799 S7a3b: typografisches Minus der Nacht-Pille nur im HTML.
             _lbl = _lbl.replace("\u2212", "-")
             lines.append(f"  {_sym + ' ' if _sym else ''}{_lbl}")
+    # Issue #3903: fehlende Gewitterdaten direkt unter den Werten.
+    _gewitter_satz = trip_gewitter_satz(
+        segments, night_weather, multi_day_trend, outlook_metrics,
+        werte_gezeigt="thunder" in _pill_metric_ids, lang=lang)
+    if _gewitter_satz:
+        lines.append(f"  {_gewitter_satz}")
+    if _plain_pills or _gewitter_satz:
         lines.append("")
 
     # Issue #122 / F12: Stabilitäts-Label (vor dem Konfidenz-Hinweis).

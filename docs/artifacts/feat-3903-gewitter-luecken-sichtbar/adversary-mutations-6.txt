@@ -1,0 +1,19 @@
+# Mutationen Durchgang 6 (Abschluss-Durchgang F006), 2026-12-17
+# Sicherung: Scratchpad r6/bak (day_window.py, Helfer, Testdatei) und r6/mut6.py (je Mutation eigene Sicherung bak_<ID>); src-, api-, Helfer- und Testbaum (284 Dateien) per Pruefsumme vor/nach identisch, kein RESTORE-MISMATCH.
+# Ziel-Suite je Mutation: 9 Dateien wie Runde 4 (test_gewitter_ausfall_sichtbar_3903, test_forecast_antwort_ohne_gewitterluecke, test_gewitterausfall_journal_je_quelle, test_gewitterausfall_hinweis_im_bericht, test_fallback_notice, test_gewitterausfall_kurzform, test_placements_tabelle_endpoint, test_gewitter_bei_openmeteo_ausfall, test_gewitterquelle_totalausfall_anbieter)
+# M1/M2: F006-Neuverfaelschung an day_window.py _merge_hour; Rest: 13 frueher gefangene Mutationen quer durch Anbieter, Aggregat, Trip (HTML/Telegram/Fuss), Orte (HTML/Telegram)
+M1 GEFANGEN rc=1 failed=1 err=0 :: merge_hour: Luecke verworfen :: ['test_verschmolzene_ankunftsstunde_traegt_das_merkmal_der_etappe']
+M2 GEFANGEN rc=1 failed=9 err=0 :: merge_hour: Luecke any :: ['test_ankunft_am_fensterende_nur_nacht_ausgefallen', 'test_verschmolzene_ankunftsstunde_traegt_das_merkmal_der_etappe']
+S9 GEFANGEN rc=1 failed=12 err=0 :: Nacht am Ziel nicht beachtet :: ['test_ac3_bis_ac6_ausfall_nur_in_der_nacht', 'test_ankunft_am_fensterende_nur_nacht_ausgefallen']
+P14 GEFANGEN rc=1 failed=2 err=0 :: Trip-Telegram: Nacht am Ziel ausgeklammert :: ['test_ac3_bis_ac6_ausfall_nur_in_der_nacht', 'test_ac6_ausfall_nur_in_der_nacht_steht_in_der_telegram_fusszeile']
+T6 GEFANGEN rc=1 failed=1 err=0 :: Pille: Ton bei Luecke gruen :: ['test_ac3_pille_ohne_wert_ist_nicht_gruen']
+R10 GEFANGEN rc=1 failed=3 err=0 :: gewitter_gezeigt: Stunden ignoriert :: ['test_ac10_orte_gewitter_nur_im_stundenverlauf_behaelt_den_satz']
+P13 GEFANGEN rc=1 failed=1 err=0 :: Trip-Telegram Fuss: Fund ohne ? :: ['test_ac8_trip_telegram_fusszeile_mit_fund_traegt_das_zeichen']
+B2 GEFANGEN rc=1 failed=3 err=0 :: Aggregationsregel thunder_gap entfernt :: ['test_t7_beispieldaten_sind_an_die_version_gebunden', 'test_tagesmerkmal_uebersteht_die_etappen_verdichtung']
+P1 GEFANGEN rc=1 failed=21 err=0 :: HTML: Satz unter Pillen entfaellt :: ['test_ac11_blitzdaten_ausgefallen', 'test_ac13_trip_englisch', 'test_ac2_bericht_nennt_fehlende_gewitterdaten', 'test_ac3_beide_quellen_tot_steht_im_bericht']
+R7 GEFANGEN rc=1 failed=12 err=0 :: Orte HTML: Satz entfaellt :: ['test_ac10_orte_gewitter_nur_im_ausblick_behaelt_den_satz', 'test_ac10_orte_gewitter_nur_im_stundenverlauf_behaelt_den_satz', 'test_ac13_orte_englisch', 'test_ac2_bericht_nennt_fehlende_gewitterdaten']
+A1 GEFANGEN rc=1 failed=11 err=0 :: markiere_ausfall setzt Punkte nicht :: ['test_ac11_blitzdaten_ausgefallen', 'test_ac2_beide_dwd_quellen_tot', 'test_ac2_quelle_ohne_vertretung_tot', 'test_ac5_vertretung_antwortet_nur_leer']
+R13 GEFANGEN rc=1 failed=11 err=0 :: Orte Telegram: Satz entfaellt :: ['test_ac10_orte_gewitter_nur_im_ausblick_behaelt_den_satz', 'test_ac10_orte_gewitter_nur_im_stundenverlauf_behaelt_den_satz', 'test_ac13_orte_englisch', 'test_ac1_orte_telegram_satz_direkt_unter_den_werten']
+R16 GEFANGEN rc=1 failed=3 err=0 :: Orte Telegram Stundenspalte bei Ausfall ausgeblendet :: ['test_orte_ausfall_in_jeder_anzeigeform', 'test_orte_ausfall_ohne_gewitterwert']
+N10 GEFANGEN rc=1 failed=1 err=0 :: Fuss: Luecke ohne Nacht :: ['test_ac6_ausfall_nur_in_der_nacht_steht_in_der_telegram_fusszeile']
+S10 GEFANGEN rc=1 failed=86 err=0 :: Folgetage-Satz geht der berichteten Etappe vor :: ['test_ac10_orte_gewitter_nur_im_ausblick_behaelt_den_satz', 'test_ac10_orte_gewitter_nur_im_stundenverlauf_behaelt_den_satz', 'test_ac11_blitzdaten_ausgefallen', 'test_ac13_orte_englisch']

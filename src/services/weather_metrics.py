@@ -438,6 +438,7 @@ class WeatherMetricsService:
             humidity_avg_pct=humidity_avg,
             thunder_level_max=thunder_max,
             thunder_level_max_signals=thunder_max_signals,
+            thunder_gap=any(getattr(dp, "thunder_gap", False) for dp in timeseries.data) or None,
             thunder_onset_utc=thunder_onset,
             precip_heavy_onset_utc=precip_heavy_onset,
             hail_flag=hail_flag,
@@ -1390,6 +1391,8 @@ def aggregate_stage(
 
     return SegmentWeatherSummary(
         **{k: v for k, v in result_fields.items() if k != "aggregation_config"},
+        # #3903: ohne Regel in `aggregation_config`, denn die geht in den Schnappschuss.
+        thunder_gap=any(s.thunder_gap for s in summaries) or None,
         aggregation_config=agg_config,
     )
 

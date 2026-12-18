@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import logging
 
+from app.metric_catalog import LUECKEN_FELD
 from i18n import Lang
 from output.metric_format import NO_VALUE
 
@@ -508,7 +509,14 @@ def format_outlook_range_cell(raw_min: object, raw_max: object, column: dict) ->
     return "-/-"
 
 
+def ausblick_zeigt_gewitter(metrics: object) -> bool:
+    """Hat der Ausblick eine Gewitterspalte (#3903)? ``None`` = feste Spalten."""
+    return metrics is None or any(
+        c.get("metric_id") in LUECKEN_FELD for c in outlook_columns(metrics))
+
+
 __all__ = [
+    "ausblick_zeigt_gewitter",
     "derived_aggregations",
     "outlook_grundauswahl_ids",
     "resolve_outlook_metrics",
