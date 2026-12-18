@@ -115,6 +115,14 @@ Die Trip-Exklusivitäts-Wache (`tests/unit/test_gehzeit_metriken_bleiben_trip_ex
 dieses Feld statt eines Label-Zusatzes; der Ortsvergleich bietet geflaggte Metriken nie an.
 Spec: `docs/specs/modules/fix_3642_gehzeit_label.md`.
 
+**Registerfeld `luecken_feld` (seit #3903, 2026-12-18):** `MetricDefinition.luecken_feld`
+(Standard `None`) nennt den Stundenpunkt-Merker, der anzeigt, dass die Daten dieser Größe an
+dieser Stunde fehlen. Heute gesetzt auf die Gewitter-Größe (`thunder`, Feld `thunder_gap`). Aus den Registerfeldern
+entsteht die Tabelle `LUECKEN_FELD` (Schlüssel: Katalog-`metric_id`, `col_key` und `dp_field`).
+Die Verarbeitung liegt allein in `output/metric_format.py::hat_luecke(groesse, punkt)` (ADR-0127,
+ein Katalog, eine Verarbeitung). Das Merkmal ist nicht persistiert und nicht Teil der Forecast-API
+(`NICHT_PERSISTIERTE_FELDER`, `weather_snapshot.py`). Spec: `docs/specs/modules/feat_3903_gewitter_ausfall_sichtbar.md`.
+
 Gemessen am oben genannten Commit:
 
 - **28 Einträge in `_METRICS`** (`metric_catalog.py:92`), davon **26 selectable**
