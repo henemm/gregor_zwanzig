@@ -1,0 +1,76 @@
+◯ WEATHER BRIEFING
+Testtrip - Evening Report
+Etappe 1
+29.10.2026
+
+Etappe 1: 9–14°C, feels 6°C, ⛅, dry, moderate wind 24 km/h, gusts up to 66 km/h from 19:00
+
+━━ Metrics overview ━━
+  9–14°C · Max 12:00
+  Night 9°
+  feels 6.0°C · Max 07:00
+  Wind max 24 km/h (07:00)
+  Wind gusts >30 km/h from 07:00 · max 66 (19:00)
+  no rain
+  Thunderstorm ?
+  70% cloud cover · Max 07:00
+  ⚠️ Thunderstorm data incomplete: today 12–16h without data, assessment there based on the general forecast only
+
+━━ Segment 1: km 0.0–0.0 | 08:00–17:00 | ↑900m → 1600m ━━
+  Time   Temp   Feels   Wind       Gust          Rain   Thdr   SnowL   Cloud   Sun 
+  -----  -----  ------  ---------  ------------  -----  -----  ------  ------  ----
+  07     9.0    6.0     moderate   very strong   dry    none   –       ⛅       ⛅   
+  08     10.0   6.0     moderate   very strong   dry    none   –       ⛅       ⛅   
+  09     11.0   6.0     moderate   very strong   dry    none   –       ⛅       ⛅   
+  10     12.0   6.0     moderate   very strong   dry    none   –       ⛅       ⛅   
+  11     13.0   6.0     moderate   very strong   dry    none   –       ⛅       ⛅   
+  12     14.0   6.0     moderate   very strong   dry    ?      –       ⛅       ⛅   
+  13     9.0    6.0     moderate   very strong   dry    ?      –       ⛅       ⛅   
+  14     10.0   6.0     moderate   very strong   dry    ?      –       ⛅       ⛅   
+  15     11.0   6.0     moderate   very strong   dry    ?      –       ⛅       ⛅   
+  16     12.0   6.0     moderate   very strong   dry    ?      –       ⛅       ⛅   
+  17     13.0   6.0     moderate   very strong   dry    none   –       ⛅       ⛅   
+
+━━ Night at destination (1600m) ━━
+Arrival 17:00 → next morning 06:00
+  Time   Temp   Feels   Wind       Gust          Rain   Thdr   SnowL   Cloud   Sun 
+  -----  -----  ------  ---------  ------------  -----  -----  ------  ------  ----
+  18     9.0    6.0     moderate   very strong   dry    none   –       ⛅       –   
+  20     10.0   6.0     moderate   very strong   dry    none   –       ⛅       –   
+  22     12.0   6.0     moderate   very strong   dry    none   –       ⛅       –   
+  00     9.0    6.0     moderate   very strong   dry    none   –       ⛅       –   
+  02     10.0   6.0     moderate   very strong   dry    none   –       ⛅       –   
+  04     12.0   6.0     moderate   very strong   dry    none   –       ⛅       –   
+  06     14.0   6.0     moderate   very strong   dry    none   –       ⛅       –   
+  * Temperature/freezing level: minimum per 2h block
+
+
+3-day outlook
+Fri                            Temp –  Feels –  Wind –  Gust –  Rain –  Thdr ⚡–  SnowL –  Cloud –  Sun –  ACC high
+Sat                            Temp –  Feels –  Wind –  Gust –  Rain –  Thdr ⚡–  SnowL –  Cloud –  Sun –  ACC high
+Sun                            Temp –  Feels –  Wind –  Gust –  Rain –  Thdr ⚡–  SnowL –  Cloud –  Sun –  ACC high
+
+
+── Reply commands ──
+  TODAY                – Weather for today's stage
+  TOMORROW             – Weather for tomorrow's stage
+  NOW                  – Rain and thunderstorm nowcast for the next ~2h
+  STORMS               – Thunderstorm risk for today's stage
+  ROUTE [km]           – Rain areas along the rest of the route
+  RESTDAY [N]          – Shift stages by N days (default: 1)
+  STATUS               – Today and upcoming stages
+  PAUSE [2d / 12h]     – Pause briefings for a while
+  SKIP                 – Skip the next briefing
+  STOP                 – Turn briefings off for good (also CANCEL)
+  RESUME               – Turn briefings back on
+  HELP                 – Show this help
+  CODES                – Show what the codes mean
+  STARTDATE YYYY-MM-DD – Set the trip start date and shift all stages
+  REPORT [morning / evening] – Send the briefing now (default: morning)
+
+Units: Temp, Feels °C · Wind, Gust km/h · Rain mm · SnowL m · Cloud % · Sun h
+Columns: Temp = Temperature · Feels = Feels-like temperature · Gust = Wind gusts · Rain = Precipitation · Thdr = Thunderstorm · SnowL = Snow line · Cloud = Cloud cover · Sun = Sunshine hours
+------------------------------------------------------------
+Generated: 2026-10-29 04:00 UTC
+Data: openmeteo (icon_seamless)
+Stage briefing · full version · openmeteo
