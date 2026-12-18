@@ -1737,4 +1737,4 @@ created by github.com/henemm/gregor-api/internal/scheduler.(*Scheduler).callUser
 === RUN   TestWarnServiceHealth_DriftUeberBeideDateien
 --- PASS: TestWarnServiceHealth_DriftUeberBeideDateien (0.00s)
 PASS
-ok  	github.com/henemm/gregor-api/internal/scheduler	20.395s
+ok  	github.com/henemm/gregor-api/internal/scheduler	(cached)

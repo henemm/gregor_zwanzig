@@ -289,24 +289,6 @@ def gewitter_luecken_satz(ausfall: bool, folgetage=(), *, lang: Lang, ort: str =
     return f"!! {text}" if ascii_safe else t("mail.fallback.gewitter_warnzeile", lang, text=text)
 
 
-def _luecken_stunden(punkte, tz) -> dict:
-    """``{Ortsdatum: [Ortsstunden]}``, an denen ALLE Punkte dieser Stunde
-    ``thunder_gap`` tragen (#3909, Regel der Ankunftsstunde AC-11)."""
-    from utils.timezone import local_dt
-
-    stunden: dict = {}
-    for dp in punkte:
-        ort = local_dt(dp.ts, tz)
-        schluessel = (ort.date(), ort.hour)
-        stunden[schluessel] = stunden.get(schluessel, True) and bool(
-            getattr(dp, "thunder_gap", False))
-    tage: dict = {}
-    for (tag, stunde), luecke in sorted(stunden.items()):
-        if luecke:
-            tage.setdefault(tag, []).append(stunde)
-    return tage
-
-
 def _stundenfenster(stunden: list, lang: Lang) -> str:
     """Aufeinanderfolgende Stunden zu ``von–bis`` zusammengefasst (#3909)."""
     gruppen: list = []
@@ -324,11 +306,12 @@ def _stundenfenster(stunden: list, lang: Lang) -> str:
 def _luecken_fenster(punkte, tz, heute, lang: Lang) -> str:
     """„heute 12–16 Uhr und Fr 2 Uhr“: je Tag der Reihe ein Abschnitt (#3909)."""
     from i18n.format import fmt_weekday
+    from output.renderers.day_window import luecken_stunden
 
     abschnitte = [
         "%s %s" % (t("mail.fallback.gewitter_luecke_heute", lang) if tag == heute
                    else fmt_weekday(tag, lang), _stundenfenster(stunden, lang))
-        for tag, stunden in _luecken_stunden(punkte, tz).items()]
+        for tag, stunden in luecken_stunden(punkte, tz).items()]
     return t("mail.fallback.gewitter_luecke_und", lang).join(abschnitte)
 
 
@@ -355,25 +338,28 @@ def trip_gewitter_satz(segments, night_weather, trend, outlook_metrics, *, werte
                                  fenster=fenster)
 
 
-def ort_gewitter_satz(loc_result, *, lang: Lang, mit_name: bool = True,
-                      ascii_safe: bool = False) -> str:
+def ort_gewitter_satz(loc_result, *, lang: Lang, bereiche: Tuple[bool, bool],
+                      mit_name: bool = True, ascii_safe: bool = False) -> str:
     """Satz EINES Orts (``mit_name=False``: im eigenen Abschnitt des Orts).
     Teilausfall (#3909): Stunden des ersten Orts-Tages als „heute“-Fenster,
-    Ausblickstage als Wochentagskuerzel."""
+    Ausblickstage als Wochentagskuerzel -- je nur, wo ``bereiche`` (Werte bzw.
+    Stundenverlauf, Ausblick) Gewitter zeigen, wie im Trip."""
     from i18n.format import fmt_weekday
+    from output.renderers.day_window import luecken_stunden
     from utils.timezone import local_dt, location_tz
 
     if loc_result.error is not None:
         return ""
     ausfall = bool(getattr(loc_result.forecast_meta, "thunder_unavailable", False))
     fenster, folgetage = "", []
+    werte_gezeigt, ausblick_gezeigt = bereiche
     if not ausfall:
         tz = location_tz(loc_result.location)
         stunden = loc_result.hourly_data or []
         heute = local_dt(stunden[0].ts, tz).date() if stunden else None
-        fenster = _luecken_fenster(stunden, tz, heute, lang)
-        folgetage = [fmt_weekday(tag, lang) for tag in
-                     _luecken_stunden(loc_result.outlook_hourly_data or [], tz)]
+        fenster = _luecken_fenster(stunden, tz, heute, lang) if werte_gezeigt else ""
+        folgetage = [fmt_weekday(tag, lang) for tag in luecken_stunden(
+            loc_result.outlook_hourly_data or [], tz)] if ausblick_gezeigt else []
     return gewitter_luecken_satz(
         ausfall, folgetage, lang=lang, fenster=fenster,
         ort=loc_result.location.name if mit_name else "", ascii_safe=ascii_safe)

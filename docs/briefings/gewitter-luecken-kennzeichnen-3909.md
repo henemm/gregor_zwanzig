@@ -1,3 +1,9 @@
+---
+spec_file: docs/specs/modules/feat_3909_gewitter_teilausfall_kennzeichnen.md
+spec_sha256: 79f0a7baa0d8bee120943e07a294065d9d1467c2d85bbfd2c72f6580f6989dc9
+spec_frozen_sha256: 8ce5c9a00eed120770348c4542bc952d7a3c6be2ecd15b6d0cc52802c721c1bf
+---
+
 # PO-Briefing: gewitter-luecken-kennzeichnen-3909
 
 - **Spec:** docs/specs/modules/feat_3909_gewitter_teilausfall_kennzeichnen.md

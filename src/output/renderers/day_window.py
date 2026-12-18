@@ -85,9 +85,7 @@ def _merge_hour(dps: list[ForecastDataPoint]) -> ForecastDataPoint:
         pop_pct=_max_optional([dp.pop_pct for dp in dps]),
         wind10m_kmh=_max_optional([dp.wind10m_kmh for dp in dps]),
         gust_kmh=_max_optional([dp.gust_kmh for dp in dps]),
-        # Issue #3909 (AC-11): Luecke nur, wenn ALLE Punkte der Stunde Luecke
-        # tragen; hat einer einen echten Wert, ist die Stunde belegt.
-        thunder_gap=all(getattr(dp, "thunder_gap", False) for dp in dps),
+        thunder_gap=stunde_ist_luecke(dps),  # Issue #3909 (AC-11)
     )
 
 
@@ -106,12 +104,31 @@ def ankunft_ohne_luecke(
         return ort.date(), ort.hour
 
     ankunft = stunde(display_end_time(segments[-1].segment))
-    if not any(stunde(dp.ts) == ankunft and not getattr(dp, "thunder_gap", False)
-               for dp in night_weather.data):
+    nacht = [dp for dp in night_weather.data if stunde(dp.ts) == ankunft]
+    if not nacht:
         return points
-    return [dataclasses.replace(dp, thunder_gap=False)
-            if getattr(dp, "thunder_gap", False) and stunde(dp.ts) == ankunft else dp
-            for dp in points]
+    return [dataclasses.replace(dp, thunder_gap=stunde_ist_luecke([dp, *nacht]))
+            if stunde(dp.ts) == ankunft else dp for dp in points]
+
+
+def stunde_ist_luecke(punkte) -> bool:
+    """Issue #3909 (AC-11): EINE Regel fuer Tabelle, Tagesfenster und Satz -- eine
+    Ortsstunde ist Gewitterluecke genau dann, wenn ALLE ihre Punkte ``thunder_gap``
+    tragen; hat einer einen echten Wert, ist die Stunde belegt."""
+    return all(getattr(dp, "thunder_gap", False) for dp in punkte)
+
+
+def luecken_stunden(punkte, tz: ZoneInfo) -> dict:
+    """``{Ortsdatum: [Ortsstunden]}`` der Luecken nach ``stunde_ist_luecke`` (#3909)."""
+    gruppen: dict = {}
+    for dp in punkte:
+        ort = local_dt(dp.ts, tz)
+        gruppen.setdefault((ort.date(), ort.hour), []).append(dp)
+    tage: dict = {}
+    for (tag, stunde), dps in sorted(gruppen.items()):
+        if stunde_ist_luecke(dps):
+            tage.setdefault(tag, []).append(stunde)
+    return tage
 
 
 def _in_hour_window(h: int, start_h: int, end_h: int) -> bool:

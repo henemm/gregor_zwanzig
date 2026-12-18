@@ -196,6 +196,13 @@ def halter(tmp_path):
     prozess.stdout.close()
 
 
+#: Das Plugin belegt die Sperre bewusst nur unter Linux (``volllauf_sperre.belegen``);
+#: Faelle, die eine wirksame Sperre voraussetzen, laufen nur dort (#3913).
+NUR_LINUX = pytest.mark.skipif(
+    not sys.platform.startswith("linux"),
+    reason="Volllauf-Sperre gibt es nur unter Linux (Plugin-Design), #3913")
+
+
 # --- AC-1 -------------------------------------------------------------------
 
 @pytest.mark.parametrize("args, cwd", [
@@ -203,6 +210,7 @@ def halter(tmp_path):
     (["tests/tdd"], "."),
     (["tdd"], "tests"),
 ], ids=["ohne-ziel-parallel", "tests-tdd", "relativ-aus-tests"])
+@NUR_LINUX
 def test_ac1_volllauf_wartet_sichtbar_und_startet_von_selbst(
         starte, plugin_home, halter, args, cwd):
     lauf = starte(args, home=plugin_home, cwd=cwd)
@@ -285,6 +293,7 @@ def test_ac2_mail_gate_blockiert_golden_abweichung_trotz_belegter_sperre(
 
 # --- AC-3 -------------------------------------------------------------------
 
+@NUR_LINUX
 def test_ac3_innerer_volllauf_wartet_nicht_auf_den_eigenen(starte, plugin_home):
     lauf = starte(["tests/tdd"], home=plugin_home, GZ3884_INNEN="tests/tdd")
     assert lauf.ende() == 0, lauf.ausgabe
@@ -342,6 +351,7 @@ def test_ac5_openspec_yaml_schaltet_serial_run_ein():
     assert abschnitt.get("serial_run") is True
 
 
+@NUR_LINUX
 def test_ac5_qa_gate_belegt_die_sperre_mit_unserer_konfiguration(tmp_path):
     hooks = _echtes_plugin() / "core" / "hooks"
     # Kopie außerhalb von Git: im Worktree läse der Loader sonst den Haupt-Checkout.

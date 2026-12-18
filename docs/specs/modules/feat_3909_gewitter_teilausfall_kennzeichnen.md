@@ -6,6 +6,7 @@ updated: 2026-12-18
 status: draft
 workflow: gewitter-luecken-kennzeichnen-3909
 extends: feat_3903_gewitter_ausfall_sichtbar
+supersedes: []
 version: "1.0"
 tags: [gewitter, teilausfall, luecke, mail, telegram, orte, trip, adr-0095, adr-0140, adr-0141]
 ---
@@ -148,7 +149,7 @@ Der Satzrahmen nutzt den bestehenden Schlüssel `mail.fallback.gewitter_luecke_f
 - **AC-13:** Given ein Trip, bei dem nur der Folgetag Sa Lücken hat / When Mail und Telegram erzeugt werden / Then trägt nur die Ausblickszelle von Sa `?`, die berichtete Etappe bleibt unverändert, und der Satz nennt `Sa ohne Daten` ohne Uhrzeit.
   - Test: `trip_ausgaben` mit Punkt-Lücke nur an der Folge-Etappe; Zelle und Satz je Ausgabe.
 
-- **AC-14:** Given Staging nach der Auslieferung und ein erzwungener Teilausfall einzelner Stunden / When Trip-Briefing und Orte-Mail wirklich zugestellt werden / Then bestätigen die Staging-Mail-Validatoren (`briefing_mail_validator.py`, `email_spec_validator.py`) Exit 0 und die echte Mail zeigt `?` an den betroffenen Stunden samt Satz.
+- **AC-14 (nachgelagert):** Given Staging nach der Auslieferung und ein erzwungener Teilausfall einzelner Stunden / When Trip-Briefing und Orte-Mail wirklich zugestellt werden / Then bestätigen die Staging-Mail-Validatoren (`briefing_mail_validator.py`, `email_spec_validator.py`) Exit 0 und die echte Mail zeigt `?` an den betroffenen Stunden samt Satz.
   - Test: Live-E2E in `/e2e-verify` gegen die echte Staging-Mail im Stalwart-Testpostfach (Prüfdaten ohne echte Namen), mit Bild für Trip und Orte.
 
 ## Test Plan

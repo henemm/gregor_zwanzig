@@ -50,7 +50,7 @@ from output.renderers.email.compare_html import (
     _column_legend_text, _fmt_precip_type, _fmt_thunder,
     _fmt_visibility_overview, _metric_value, _should_merge_wind_dir,
     _units_legend_text, _visible_hour_metrics, derive_row_labels, fmt_word_cell,
-    gewitter_gezeigt, hour_cell_texts, hourly_block_visible, legend_visible,
+    gewitter_bereiche, hour_cell_texts, hourly_block_visible, legend_visible,
     loc_hail_flag, loc_thunder_gap, loc_thunder_signals, location_render_order, rowless_count,
     select_cv2_rows,
 )
@@ -330,10 +330,12 @@ def render_comparison_text(
         build_compare_fallback_lines(locations, lang=lang) if show_fallback_notice else []
     )
     # Issue #3903: davor je betroffenem Ort der Satz zu fehlenden Gewitterdaten.
-    if show_fallback_notice and gewitter_gezeigt(
-            enabled_metrics, hourly_metrics if hourly_enabled else (), outlook_enabled,
-            outlook_metrics):
-        fallback_zeilen = [z for loc in locations if (z := ort_gewitter_satz(loc, lang=lang))
+    bereiche = gewitter_bereiche(
+        enabled_metrics, hourly_metrics if hourly_enabled else (), outlook_enabled,
+        outlook_metrics)
+    if show_fallback_notice and any(bereiche):
+        fallback_zeilen = [z for loc in locations
+                           if (z := ort_gewitter_satz(loc, lang=lang, bereiche=bereiche))
                            ] + fallback_zeilen
     if fallback_zeilen:
         lines.extend(fallback_zeilen)
@@ -845,8 +847,9 @@ def render_compare_telegram(
         aufklappbar(_telegram_legende(locations, stunden, lang))] if z)
     if zaehle_fehlende is None:
         zaehle_fehlende = enabled_metrics is not None
-    gewitter = show_fallback_notice and gewitter_gezeigt(
-        enabled_metrics, stunden[0] if hourly_enabled else (), outlook_enabled, outlook_metrics)
+    gewitter = gewitter_bereiche(
+        enabled_metrics, stunden[0] if hourly_enabled else (), outlook_enabled, outlook_metrics
+    ) if show_fallback_notice else (False, False)
     # Issue #2799 S7b1c: je Ort mit Ortshoehe als Bezug; ohne Preset bleibt None.
     # Wirkt auf Wertzeilen UND Ausblick (beide lesen outlook[3]).
     return [kopf] + [
@@ -887,7 +890,7 @@ def _telegram_ort_nachrichten(
     loc_result, dedup_ids: list[str], lang: Lang, metric_formats: dict[str, bool] | None,
     unresolved_count: int, outlook: tuple, *, zaehle_fehlende: bool, fallback: bool,
     vortag=None, report_type: str = "evening", stunden: tuple = (None, False, None),
-    gewitter: bool = False,
+    gewitter: tuple = (False, False),
 ) -> list[str]:
     """Steckbrief eines Ortes, von oben (#3869): ``<b>📍 Name</b>``, amtliche
     Warnungen, sichtbare Werte, Stundenverlauf, "Ggue. Vortag: ..." (#3342),
@@ -913,7 +916,8 @@ def _telegram_ort_nachrichten(
     if fallback:
         rest += [esc(z) for z in build_fallback_lines(loc_result.forecast_meta, lang=lang)]
     # Issue #3903: fehlende Gewitterdaten direkt unter den Werten.
-    satz = ort_gewitter_satz(loc_result, lang=lang, mit_name=False) if gewitter else ""
+    satz = (ort_gewitter_satz(loc_result, lang=lang, bereiche=gewitter, mit_name=False)
+            if any(gewitter) else "")
     return _in_nachrichten(name, [
         *warn, "\n".join(sichtbar), esc(satz), *verlauf, *_telegram_vortag_zeile(vortag, report_type, lang),
         ausblick, aufklappbar(rest + quellen)], lang)

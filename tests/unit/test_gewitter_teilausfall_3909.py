@@ -770,3 +770,115 @@ def test_ac13_trendzeile_ohne_luecke_und_bei_totalausfall():
     assert _gewitter_ausgefallen(trip_etappe()) is False
     assert _gewitter_ausgefallen(trip_etappe(AUSFALL)) is True
     assert all("thunder_unavailable" in z for z in ausblick_zeilen())
+
+
+# ---------------------------------------------------------------------------
+# Fix-Runde 1 (Adversary F001-F003)
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("name", TRIP)
+@pytest.mark.parametrize("nacht_luecke", [False, True], ids=["nacht_belegt", "beide"])
+def test_f001_ankunftsstunde_im_satz_nur_wenn_alle_punkte_luecke(name, nacht_luecke):
+    """AC-11 im Satz: GIVEN die Etappe traegt an der Ankunftsstunde (19 Uhr) eine Luecke
+    / WHEN die Nacht dieselbe Stunde mit Wert belegt / THEN steht kein Satz (sonst keine
+    Luecke); tragen beide Punkte die Luecke, nennt der Satz „heute 19 Uhr“."""
+    nacht = teilausfall(ANKUNFT_19_UHR) if nacht_luecke else KEIN_AUSFALL
+    ausgaben = trip_formate(teilausfall(ANKUNFT_19_UHR), nacht=nacht,
+                            ankunft_utc=ANKUNFT_19_UHR)
+    soll = [_satz(name, LUECKENHAFT["de"].format("heute 19 Uhr"))] if nacht_luecke else []
+    assert _saetze(ausgaben[name]) == soll
+
+
+#: Samstag im Orte-Ausblick (Ausblick ab 30.10.2026); 11 und 12 Uhr Ortszeit ohne Daten.
+SAMSTAG = date(2026, 10, 31)
+ORTE_FOLGETAG = {"Innsbruck": KEIN_AUSFALL, "Seefeld": teilausfall(10, 11, tag=SAMSTAG)}
+
+
+@pytest.mark.parametrize("name", ORTE)
+def test_f002_orte_folgetag_zelle_und_satz(name):
+    """Wie AC-13 im Trip: GIVEN Seefeld hat nur am Ausblickstag Sa Luecken / WHEN der
+    Orte-Bericht entsteht / THEN traegt die Ausblickszelle Sa `?`, Werte und Stunden
+    bleiben, und der Satz nennt „Sa“ ohne Uhrzeit, mit Ortsnamen."""
+    mit, ohne = orte_formate(ORTE_FOLGETAG), orte_formate(ORTE_GESUND)
+    stellen = orte_stellen(name, mit, "Seefeld")
+    bestand = orte_stellen(name, ohne, "Seefeld")
+    assert stellen["ausblick"] == {**bestand["ausblick"], "Sa": "?"}
+    assert (stellen["wert"], stellen["stunden"]) == (bestand["wert"], bestand["stunden"])
+    assert _saetze(mit[name]) == [_satz(name, LUECKENHAFT["de"].format("Sa"), "Seefeld")]
+
+
+@pytest.mark.parametrize("name", ORTE)
+def test_f002_orte_folgetag_ohne_gewitter_im_ausblick_kein_kuerzel(name):
+    """GIVEN Luecke nur am Ausblickstag Sa, der Ausblick zeigt aber kein Gewitter / WHEN
+    der Orte-Bericht entsteht / THEN steht kein Satz: nie ein Satz ohne sichtbares `?`."""
+    ausgaben = orte_formate(ORTE_FOLGETAG, ohne_gewitter_in=("ausblick",))
+    assert _saetze(ausgaben[name]) == []
+
+
+@pytest.mark.parametrize("max_chars", [160, None], ids=["sms", "premium_sms"])
+@pytest.mark.parametrize("telegram", [False, True], ids=["text", "telegram_kurzform"])
+def test_f003_orte_sms_fragezeichen_bei_punkt_luecke(telegram, max_chars):
+    """GIVEN nur einzelne Stunden von Seefeld tragen `thunder_gap` (kein Totalausfall) /
+    WHEN Orte-SMS, Premium-SMS bzw. Telegram-Kurzform entstehen / THEN traegt nur
+    Seefelds Gewitterwert `TH:?`, Innsbruck bleibt unveraendert."""
+    import dataclasses as dc
+
+    from output.renderers.channel_layout import CHANNEL_LIMITS
+    from output.renderers.comparison import render_compare_sms
+    from tests.helpers.gewitterquellen import orte_ergebnis
+
+    grenze = max_chars or CHANNEL_LIMITS["premium_sms"]["max_chars"]
+
+    def orte(luecke: bool) -> list[str]:
+        ergebnis = orte_ergebnis(None)
+        for ort in ergebnis.locations:
+            ort.hourly_data = [dc.replace(p, thunder_level=ThunderLevel.NONE,
+                                          thunder_gap=luecke and ort.location.name == "Seefeld"
+                                          and p.ts.hour == 11)
+                               for p in ort.hourly_data]
+        text = render_compare_sms(ergebnis, telegram=telegram, max_chars=grenze)
+        return re.split(r"(?=\bO\d\b)", text)[1:]
+
+    ohne, mit = orte(False), orte(True)
+    th = [[w for w in teil.split() if w.startswith("TH:")] for teil in ohne]
+    assert th == [["TH:-"], ["TH:-"]], ohne
+    assert mit == [ohne[0], ohne[1].replace("TH:-", "TH:?")]
+
+
+# ---------------------------------------------------------------------------
+# Fix-Runde 2 (Adversary F007, F008)
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("name", ORTE)
+def test_f007_orte_heute_fenster_nur_wenn_werte_oder_stunden_gewitter_zeigen(name):
+    """GIVEN Seefeld fehlen heute 12 bis 16 Uhr, Werte und Stundenverlauf zeigen kein
+    Gewitter, der Ausblick schon / WHEN der Orte-Bericht entsteht / THEN steht kein Satz:
+    das heute-Fenster waere nirgends als `?` sichtbar."""
+    ausgaben = orte_formate(ORTE_TEIL, ohne_gewitter_in=("werte", "stunden"))
+    assert _saetze(ausgaben[name]) == []
+
+
+@pytest.mark.parametrize("name", ORTE)
+def test_f007_orte_nur_folgetage_wenn_nur_der_ausblick_gewitter_zeigt(name):
+    """GIVEN Seefeld fehlen 12 und 13 Uhr an JEDEM Tag (heute und Ausblick), nur der
+    Ausblick zeigt Gewitter / WHEN der Orte-Bericht entsteht / THEN nennt der Satz nur
+    die Folgetage „Fr, Sa, So“, kein heute-Fenster."""
+    ausgaben = orte_formate({"Innsbruck": KEIN_AUSFALL, "Seefeld": teilausfall(11, 12)},
+                            ohne_gewitter_in=("werte", "stunden"))
+    assert _saetze(ausgaben[name]) == [
+        _satz(name, LUECKENHAFT["de"].format("Fr, Sa, So"), "Seefeld")]
+
+
+@pytest.mark.parametrize("hinweis", [True, False], ids=["hinweis_an", "hinweis_aus"])
+def test_f008_orte_telegram_ohne_vertretungshinweis_kein_satz(hinweis):
+    """GIVEN Seefelds Gewitterquelle ist ausgefallen / WHEN die Orte-Telegram-Nachrichten
+    mit bzw. ohne Vertretungshinweis (`show_fallback_notice`) entstehen / THEN steht der
+    Satz nur mit eingeschaltetem Hinweis (wie Mail, #3903 AC-10)."""
+    from app.models import ForecastMeta, Provider
+    from output.renderers.comparison import render_compare_telegram
+    from tests.helpers.gewitterquellen import orte_ergebnis
+
+    meta = ForecastMeta(provider=Provider.OPENMETEO, model="icon_seamless", grid_res_km=2.2)
+    meta.thunder_unavailable = True
+    nachrichten = render_compare_telegram(orte_ergebnis(meta), show_fallback_notice=hinweis)
+    assert _saetze(nachrichten) == ([_satz("telegram", FEHLT["de"])] if hinweis else [])
