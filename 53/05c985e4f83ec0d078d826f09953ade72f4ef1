@@ -44,10 +44,10 @@
       "workflow": "ausblick-blitzpotenzial-icon-eu"
     }
   ],
-  "verified_at": "2026-12-18T21:11:00.512733+00:00",
+  "verified_at": "2026-12-18T21:11:54.608337+00:00",
   "environment": "staging",
   "staging_verdict": "VERIFIED: Orte- und Trip-Mail DE/EN auf Staging zugestellt, Blitzpotenzial der Ausblickstage stimmt mit ICON-EU-Rohwerten \u00fcberein",
-  "scope": "docs-only",
+  "scope": "backend",
   "langs": [
     "de",
     "en"
@@ -55,12 +55,12 @@
   "verdicts": {
     "ausblick-blitzpotenzial-icon-eu": {
       "verdict": "VERIFIED: Orte- und Trip-Mail DE/EN auf Staging zugestellt, Blitzpotenzial der Ausblickstage stimmt mit ICON-EU-Rohwerten \u00fcberein",
-      "scope": "docs-only",
+      "scope": "backend",
       "langs": [
         "de",
         "en"
       ],
-      "at": "2026-12-18T21:11:00.512733+00:00"
+      "at": "2026-12-18T21:11:54.608337+00:00"
     }
   }
 }
