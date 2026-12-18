@@ -2,7 +2,7 @@
 entity_id: fix_3904_nachtgewitter_modellende
 type: fast
 created: 2026-12-18
-status: draft
+status: implemented
 issue: 3904
 supersedes: []
 ---
