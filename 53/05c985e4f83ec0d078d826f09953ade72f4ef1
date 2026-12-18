@@ -1,0 +1,66 @@
+{
+  "verified_commit": "5305c985e4f83ec0d078d826f09953ade72f4ef1",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Orte-Mail DE auf Staging zugestellt, email_spec_validator Exit 0; Ausblick Sa/So/Mo je Ort mit Gewitterangabe, So 'hoch @8 \u00b7 Wettercode, Blitzpotenzial' bei 43.342/10.002 (Rohwert 108,7 J/kg aus ICON-EU)",
+      "workflow": "ausblick-blitzpotenzial-icon-eu"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Trip-Abend-Mail auf Staging, briefing_mail_validator Exit 0; Ausblick So Gewitter m\u00f6glich, Mo kein Signal, Di leicht, passend zu 38,8/4,9/13,4 J/kg aus ICON-EU, 12 von 12 Etappenstunden belegt",
+      "workflow": "ausblick-blitzpotenzial-icon-eu"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "In den Mails kein Hinweis wegen der Verl\u00e4ngerung; Ersatzquellen-Zeile nur beim Korsika-Ort, weil Staging M\u00e9t\u00e9o-France per Egress-Sperre blockiert (echte Vertretung nach ADR-0047, im Staging-Protokoll belegt)",
+      "workflow": "ausblick-blitzpotenzial-icon-eu"
+    },
+    {
+      "ac": "AC-14",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "tests/tdd/test_3908_live.py -m live gegen opendata.dwd.de: Berlin, Paris, Garmisch, Tokio bestanden",
+      "workflow": "ausblick-blitzpotenzial-icon-eu"
+    },
+    {
+      "ac": "AC-15",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Live-Test Segment ab +60 h: alle Stunden belegt",
+      "workflow": "ausblick-blitzpotenzial-icon-eu"
+    },
+    {
+      "ac": "AC-16",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Orte- und Trip-Mail DE und EN \u00fcber Staging zugestellt (staging_mail_pruefen.py --typ beide, Exit 0 je Sprache), drei Ausblickstage mit Gewitterangabe, keine L\u00fccke '?'",
+      "workflow": "ausblick-blitzpotenzial-icon-eu"
+    }
+  ],
+  "verified_at": "2026-12-18T21:11:00.512733+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Orte- und Trip-Mail DE/EN auf Staging zugestellt, Blitzpotenzial der Ausblickstage stimmt mit ICON-EU-Rohwerten \u00fcberein",
+  "scope": "docs-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "ausblick-blitzpotenzial-icon-eu": {
+      "verdict": "VERIFIED: Orte- und Trip-Mail DE/EN auf Staging zugestellt, Blitzpotenzial der Ausblickstage stimmt mit ICON-EU-Rohwerten \u00fcberein",
+      "scope": "docs-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-18T21:11:00.512733+00:00"
+    }
+  }
+}
