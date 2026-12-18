@@ -251,12 +251,13 @@ def _kappe_mitgezogenes_ende(
     reihe: NormalizedTimeseries, ende_tag: Optional[str], ergaenzen_bis: Optional[datetime],
 ) -> None:
     """#3904: verwirft, was nur der mitgezogene Abruf brachte und hinter
-    ``ergaenzen_bis`` liegt; der Ausblick kennt nur Stunden, kein Datum."""
+    ``ergaenzen_bis`` liegt; der Ausblick kennt nur Stunden, kein Datum. Die Grenze
+    selbst (Ortsmitternacht = 00:00 des Folgetags) gehoert nicht mehr dazu."""
     if ende_tag is None or ergaenzen_bis is None:
         return
     grenze = to_utc(ergaenzen_bis).replace(tzinfo=None)
     reihe.data = [dp for dp in reihe.data if dp.ts.strftime("%Y-%m-%d") <= ende_tag
-                  or dp.ts.replace(tzinfo=None) <= grenze]
+                  or dp.ts.replace(tzinfo=None) < grenze]
 
 
 def _should_enrich_snow(enrich_snow: bool, lat: float, lon: float) -> bool:
