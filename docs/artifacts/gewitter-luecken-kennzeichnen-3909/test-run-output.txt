@@ -37,7 +37,7 @@ bringing up nodes...
 ........................................................................ [  7%]
 ........................................................................ [  7%]
 ........................................................................ [  7%]
-..................sssss..ss............................................. [  8%]
+.................s.sssss..s............................................. [  8%]
 ........................................................................ [  8%]
 ........................................................................ [  8%]
 ........................................................................ [  8%]
@@ -177,7 +177,7 @@ bringing up nodes...
 ........................................................................ [ 39%]
 ........................................................................ [ 39%]
 ........................................................................ [ 39%]
-.................................................s......s............... [ 39%]
+...................................................ss................... [ 39%]
 ........................................................................ [ 40%]
 ........................................................................ [ 40%]
 ........................................................................ [ 40%]
@@ -217,7 +217,7 @@ bringing up nodes...
 .s...................................................................... [ 48%]
 ........................................................................ [ 48%]
 ........................................................................ [ 48%]
-...........................................................x..xx........ [ 48%]
+............................................................x.xx........ [ 48%]
 ........................................................................ [ 49%]
 ........................................................................ [ 49%]
 ........................................................................ [ 49%]
@@ -234,9 +234,9 @@ bringing up nodes...
 ........................................................................ [ 52%]
 ........................................................................ [ 52%]
 ........................................................................ [ 52%]
-..........s...ssss.....................s................................ [ 52%]
-......s....s...........s................................................ [ 53%]
-....ss.................................................................. [ 53%]
+..........s...sss...s..................s................................ [ 52%]
+......ss............s................................................... [ 53%]
+.......ss............................................................... [ 53%]
 ........................................................................ [ 53%]
 ........................................................................ [ 53%]
 ........................................................................ [ 53%]
@@ -244,10 +244,10 @@ bringing up nodes...
 ........................................................................ [ 54%]
 ........................................................................ [ 54%]
 .......................................ss............................... [ 54%]
-......................................................................ss [ 55%]
-..ss.................................................................... [ 55%]
+......................................................................s. [ 55%]
+.ss..................................................................... [ 55%]
 ........................................................................ [ 55%]
-.....................................s............s..................... [ 55%]
+.s......................................s...........s................... [ 55%]
 ........................................................................ [ 56%]
 ........................................................................ [ 56%]
 ...................................................xx................... [ 56%]
@@ -282,7 +282,7 @@ bringing up nodes...
 ........................................................................ [ 63%]
 ........................................................................ [ 63%]
 ........................................................................ [ 63%]
-.............................s.......................................... [ 63%]
+............................s........................................... [ 63%]
 ........................................................................ [ 63%]
 ........................................................................ [ 64%]
 ........................................................................ [ 64%]
@@ -299,7 +299,7 @@ bringing up nodes...
 ........................................................................ [ 66%]
 ........................................................................ [ 67%]
 ........................................................................ [ 67%]
-.......................................................ss....s.......... [ 67%]
+......................................................sss............... [ 67%]
 .............................................................s.......... [ 67%]
 ........................................................................ [ 68%]
 ........................................................................ [ 68%]
@@ -326,17 +326,14 @@ bringing up nodes...
 ........................................................................ [ 73%]
 ........................................................................ [ 73%]
 ........................................................................ [ 73%]
-......................................x................................. [ 73%]
+.....................................x.................................. [ 73%]
 ........................................................................ [ 73%]
 ............s........................................................... [ 74%]
 ........................................................................ [ 74%]
 ........................................................................ [ 74%]
 ........................................................................ [ 74%]
 ........................................................................ [ 75%]
-......................................................Traceback (most recent call last):
-.  File "/Users/hem/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/socketserver.py", line 697, in process_request_thread
-    self.finish_request(request, client_address)
-................. [ 75%]
+........................................................................ [ 75%]
 ........................................................................ [ 75%]
 ........................................................................ [ 75%]
 ........................................................................ [ 75%]
@@ -383,8 +380,8 @@ bringing up nodes...
 ........................................................................ [ 85%]
 ........................................................................ [ 85%]
 ........................................................................ [ 85%]
-........................................................................ [ 85%]
-.....x.................................................................. [ 86%]
+...................................................................x.... [ 85%]
+........................................................................ [ 86%]
 ........................................................................ [ 86%]
 ........................................................................ [ 86%]
 ........................................................................ [ 86%]
@@ -401,10 +398,10 @@ bringing up nodes...
 ........................................................................ [ 89%]
 ........................................................................ [ 89%]
 ..................................................................sss... [ 89%]
-............s.........s..............................................s.. [ 90%]
-....s............................................s...................... [ 90%]
-....................................................................sss. [ 90%]
-s....................................................................... [ 90%]
+............s.........s.............................................s... [ 90%]
+....s.................................s................................. [ 90%]
+...................................................................ss... [ 90%]
+...ss................................................................... [ 90%]
 ........................................................................ [ 90%]
 ........................................................................ [ 91%]
 ........................................................................ [ 91%]
@@ -417,7 +414,7 @@ s....................................................................... [ 90%]
 ........................................................................ [ 92%]
 ........................................................................ [ 93%]
 ........................................................................ [ 93%]
-.................................................................s...... [ 93%]
+...................................................................s.... [ 93%]
 ........................................................................ [ 93%]
 ........................................................................ [ 94%]
 ........................................................................ [ 94%]
@@ -489,8 +486,8 @@ tests/tdd/test_3840_telegram_orte_lesbar.py: 4 warnings
 tests/tdd/test_3869_telegram_orte_nachpruefung.py: 2 warnings
 tests/tdd/test_abruf_kontingent_manuell.py: 1 warning
 tests/tdd/test_briefing_log_kaputte_datei.py: 3 warnings
-tests/tdd/test_briefing_log_vergleich_eintrag.py: 5 warnings
 tests/tdd/test_briefing_log_nutzer_isolation.py: 2 warnings
+tests/tdd/test_briefing_log_vergleich_eintrag.py: 5 warnings
 tests/tdd/test_briefings_send_endpoint.py: 17 warnings
 tests/tdd/test_compare_alarm_einstellung_auslieferung_kette.py: 2 warnings
 tests/tdd/test_compare_briefing_anchor_and_memory_reset.py: 2 warnings
@@ -606,7 +603,8 @@ tests/unit/test_user_dir_guard_zwei_nutzer.py: 2 warnings
     now_iso = _datetime.utcnow().isoformat() + "Z"
 
 tests/tdd/test_briefing_validator_noop_not_pass.py::test_noop_validation_log_marks_not_passed_and_skipped
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw0/test_noop_validation_log_marks0/hooks_briefing_validator_noop_log/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC  /private/var/folders/9n/w5wl_q1x7j17v    "validated_at": datetime.utcnow().isoformat(),
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw0/test_noop_validation_log_marks0/hooks_briefing_validator_noop_log/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
 
 tests/tdd/test_bug305_mobile_email.py::TestMobileCompactLayoutPlaywright::test_desktop_only_hidden_at_375px
 tests/tdd/test_bug305_mobile_email.py::TestMobileLayoutPlaywright::test_table_has_no_internal_overflow_at_375px
@@ -622,9 +620,9 @@ tests/tdd/test_bug_338_openmeteo_call_counter.py::test_ac2_preview_path_sets_sou
   /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/.venv/lib/python3.12/site-packages/pytest_socket/__init__.py:110: UserWarning: A test tried to use socket.getaddrinfo.
     raise SocketBlockedError("A test tried to use socket.getaddrinfo.")
 
+tests/tdd/test_compare_validator_mail_selection.py::test_age_limit_cannot_be_stretched_into_a_silent_shutdown
+tests/tdd/test_compare_validator_mail_selection.py::test_age_limit_cannot_be_stretched_into_a_silent_shutdown
 tests/tdd/test_compare_validator_mail_selection.py::test_validation_log_records_age_guard_reason_in_plain_text
-tests/tdd/test_compare_validator_mail_selection.py::test_age_limit_cannot_be_stretched_into_a_silent_shutdown
-tests/tdd/test_compare_validator_mail_selection.py::test_age_limit_cannot_be_stretched_into_a_silent_shutdown
 tests/tdd/test_issue_465_workflow_optimierung.py::test_ac10_email_validator_creates_yaml_log
   /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
     "validated_at": datetime.utcnow().isoformat(),
@@ -658,7 +656,8 @@ tests/tdd/test_issue_1110_compare_mail_v2.py::TestCompareMailV2Validator::test_a
     fixturefunc = resolve_fixture_function(fixturedef, request)
 
 tests/tdd/test_issue_816_alert_deviation.py::test_ac9_deviation_alert_log_separates_failed_from_skipped
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw0/test_ac9_deviation_alert_log_s0/hooks_briefing_validator_ac9_log/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC:  /private/var/folders/9n/w5wl_q1x7j17    "validated_at": datetime.utcnow().isoformat(),
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw0/test_ac9_deviation_alert_log_s0/hooks_briefing_validator_ac9_log/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
 
 tests/tdd/test_staging_gate_warnquellen_probe.py::test_ac7_nicht_erreichbarer_feed_warnt_laut_ohne_block
 tests/tdd/test_warnquellen_zonenabdeckung.py::test_ac10_unerreichbarer_feed_ist_abruffehler
@@ -667,134 +666,160 @@ tests/tdd/test_warnquellen_zonenabdeckung.py::test_ac10_main_exitcodes_und_ausga
     return SocketConnectBlockedError(_allowed_list, host if isinstance(host, str) else None)
 
 tests/tdd/test_validator_log_shared_repo_path.py::test_validator_writes_log_into_shared_main_repo_not_worktree[briefing_mail_validator.py-*_briefing_validation.yaml-extra_kwargs0]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw0/test_validator_writes_log_into0/worktree/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.  /private/var/folders/9n/w5    "validated_at": datetime.utcnow().isoformat(),
-
-tests/tdd/test_validator_log_shared_repo_path.py::test_validator_writes_log_into_shared_main_repo_not_worktree[official_alert_mail_validator.py-*_official_alert_validation.yaml-extra_kwargs3]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw1/test_validator_writes_log_into0/worktree/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: date  /private/var/folders/9n/w5wl_q1    f"validated_at: '{datetime.utcnow().isoformat()}'",
-
-tests/tdd/test_validator_log_shared_repo_path.py::test_validator_writes_log_into_shared_main_repo_not_worktree[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw0/test_validator_writes_log_into1/worktree/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.date  /private/var/folders/9    "validated_at": datetime.utcnow().isoformat(),
-
-tests/tdd/test_validator_log_shared_repo_path.py::test_validator_writes_log_into_shared_main_repo_not_worktree[deviation_alert_mail_validator.py-*_deviation_alert_validation.yaml-extra_kwargs4]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw1/test_validator_writes_log_into1/worktree/.claude/hooks/deviation_alert_mail_validator.py:539: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: dat  /private/var/folders/9n/w5wl_q1x    f"validated_at: '{datetime.utcnow().isoformat()}'", f"workflow_id: {q(workflow_id)}",
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw0/test_validator_writes_log_into0/worktree/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
 
 tests/tdd/test_validator_log_shared_repo_path.py::test_validator_writes_log_into_shared_main_repo_not_worktree[radar_alert_mail_validator.py-*_radar_alert_validation.yaml-extra_kwargs2]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw0/test_validator_writes_log_into2/worktree/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetim  /private/var/folders/9n/w5wl    f"validated_at: '{datetime.utcnow().isoformat()}'",
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw1/test_validator_writes_log_into0/worktree/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
+tests/tdd/test_validator_log_shared_repo_path.py::test_validator_writes_log_into_shared_main_repo_not_worktree[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw0/test_validator_writes_log_into1/worktree/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_validator_log_shared_repo_path.py::test_validator_writes_log_into_shared_main_repo_not_worktree[deviation_alert_mail_validator.py-*_deviation_alert_validation.yaml-extra_kwargs4]
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw1/test_validator_writes_log_into1/worktree/.claude/hooks/deviation_alert_mail_validator.py:539: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'", f"workflow_id: {q(workflow_id)}",
 
 tests/tdd/test_validator_log_shared_repo_path.py::test_validator_log_write_succeeds_without_git_repo_fail_soft[briefing_mail_validator.py-*_briefing_validation.yaml-extra_kwargs0]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw1/test_validator_log_write_succe0/standalone_no_git/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC:   /private/var/folders/9n/w5wl_q1x7j1    "validated_at": datetime.utcnow().isoformat(),
-
-tests/tdd/test_validator_log_shared_repo_path.py::test_validator_log_write_succeeds_without_git_repo_fail_soft[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw0/test_validator_log_write_succe0/standalone_no_git/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: date  /private/var/folders/9n/w5wl_q1    "validated_at": datetime.utcnow().isoformat(),
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw1/test_validator_log_write_succe0/standalone_no_git/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
 
 tests/tdd/test_validator_log_shared_repo_path.py::test_validator_log_write_succeeds_without_git_repo_fail_soft[radar_alert_mail_validator.py-*_radar_alert_validation.yaml-extra_kwargs2]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw1/test_validator_log_write_succe1/standalone_no_git/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC  /private/var/folders/9n/w5wl_q1x7j17v    f"validated_at: '{datetime.utcnow().isoformat()}'",
-
-tests/tdd/test_validator_log_shared_repo_path.py::test_validator_log_write_succeeds_without_git_repo_fail_soft[official_alert_mail_validator.py-*_official_alert_validation.yaml-extra_kwargs3]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw0/test_validator_log_write_succe1/standalone_no_git/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in   /private/var/folders/9n/w5wl_q1x7j17v9y0    f"validated_at: '{datetime.utcnow().isoformat()}'",
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw1/test_validator_log_write_succe1/standalone_no_git/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
 
 tests/tdd/test_validator_log_shared_repo_path.py::test_validator_log_write_succeeds_without_git_repo_fail_soft[deviation_alert_mail_validator.py-*_deviation_alert_validation.yaml-extra_kwargs4]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw1/test_validator_log_write_succe2/standalone_no_git/.claude/hooks/deviation_alert_mail_validator.py:539: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in  /private/var/folders/9n/w5wl_q1x7j17v9y0b    f"validated_at: '{datetime.utcnow().isoformat()}'", f"workflow_id: {q(workflow_id)}",
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw1/test_validator_log_write_succe2/standalone_no_git/.claude/hooks/deviation_alert_mail_validator.py:539: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'", f"workflow_id: {q(workflow_id)}",
+
+tests/tdd/test_validator_log_shared_repo_path.py::test_validator_writes_log_into_shared_main_repo_not_worktree[official_alert_mail_validator.py-*_official_alert_validation.yaml-extra_kwargs3]
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw0/test_validator_writes_log_into2/worktree/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
+tests/tdd/test_validator_log_shared_repo_path.py::test_validator_log_write_succeeds_without_git_repo_fail_soft[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw0/test_validator_log_write_succe0/standalone_no_git/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_validator_log_shared_repo_path.py::test_validator_log_write_succeeds_without_git_repo_fail_soft[official_alert_mail_validator.py-*_official_alert_validation.yaml-extra_kwargs3]
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw0/test_validator_log_write_succe1/standalone_no_git/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
 
 tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[briefing_mail_validator.py-*_briefing_validation.yaml-extra_kwargs0]
 tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[briefing_mail_validator.py-*_briefing_validation.yaml-extra_kwargs0]
 tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[briefing_mail_validator.py-*_briefing_validation.yaml-extra_kwargs0]
 tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[briefing_mail_validator.py-*_briefing_validation.yaml-extra_kwargs0]
 tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[briefing_mail_validator.py-*_briefing_validation.yaml-extra_kwargs0]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw0/test_runs_in_the_same_second_k0/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.  /private/var/fold    "validated_at": datetime.utcnow().isoformat(),
-
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw1/test_runs_in_the_same_second_k0/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(  /private/var/    "validated_at": datetime.utcnow().isoformat(),
-
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[radar_alert_mail_validator.py-*_radar_alert_validation.yaml-extra_kwargs2]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[radar_alert_mail_validator.py-*_radar_alert_validation.yaml-extra_kwargs2]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[radar_alert_mail_validator.py-*_radar_alert_validation.yaml-extra_kwargs2]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[radar_alert_mail_validator.py-*_radar_alert_validation.yaml-extra_kwargs2]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[radar_alert_mail_validator.py-*_radar_alert_validation.yaml-extra_kwargs2]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw0/test_runs_in_the_same_second_k1/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetim  /private/var/folder    f"validated_at: '{datetime.utcnow().isoformat()}'",
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw1/test_runs_in_the_same_second_k0/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
 
 tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[official_alert_mail_validator.py-*_official_alert_validation.yaml-extra_kwargs3]
 tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[official_alert_mail_validator.py-*_official_alert_validation.yaml-extra_kwargs3]
 tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[official_alert_mail_validator.py-*_official_alert_validation.yaml-extra_kwargs3]
 tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[official_alert_mail_validator.py-*_official_alert_validation.yaml-extra_kwargs3]
 tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[official_alert_mail_validator.py-*_official_alert_validation.yaml-extra_kwargs3]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw1/test_runs_in_the_same_second_k1/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.date  /private/var/folders/9    f"validated_at: '{datetime.utcnow().isoformat()}'",
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw0/test_runs_in_the_same_second_k0/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
+tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
+tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
+tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
+tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
+tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[email_spec_validator.py-*_email_validation.yaml-extra_kwargs1]
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw1/test_runs_in_the_same_second_k1/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[deviation_alert_mail_validator.py-*_deviation_alert_validation.yaml-extra_kwargs4]
+tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[deviation_alert_mail_validator.py-*_deviation_alert_validation.yaml-extra_kwargs4]
+tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[deviation_alert_mail_validator.py-*_deviation_alert_validation.yaml-extra_kwargs4]
+tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[deviation_alert_mail_validator.py-*_deviation_alert_validation.yaml-extra_kwargs4]
+tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[deviation_alert_mail_validator.py-*_deviation_alert_validation.yaml-extra_kwargs4]
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw0/test_runs_in_the_same_second_k1/.claude/hooks/deviation_alert_mail_validator.py:539: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'", f"workflow_id: {q(workflow_id)}",
 
 tests/tdd/test_validator_log_unique_filenames.py::test_gate_accepts_a_collided_log[briefing_mail_validator.py-briefing_validation-_validator_log_ok-src/output/renderers/trip_report.py-extra_kwargs0]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw1/test_gate_accepts_a_collided_l0/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.  /private/var/fold    "validated_at": datetime.utcnow().isoformat(),
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw0/test_gate_accepts_a_collided_l0/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
 
 tests/tdd/test_validator_log_unique_filenames.py::test_gate_accepts_a_collided_log[radar_alert_mail_validator.py-radar_alert_validation-_radar_validator_log_ok-src/output/renderers/alert/render.py-extra_kwargs2]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw1/test_gate_accepts_a_collided_l1/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetim  /private/var/folder    f"validated_at: '{datetime.utcnow().isoformat()}'",
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw0/test_gate_accepts_a_collided_l1/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
+tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[radar_alert_mail_validator.py-*_radar_alert_validation.yaml-extra_kwargs2]
+tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[radar_alert_mail_validator.py-*_radar_alert_validation.yaml-extra_kwargs2]
+tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[radar_alert_mail_validator.py-*_radar_alert_validation.yaml-extra_kwargs2]
+tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[radar_alert_mail_validator.py-*_radar_alert_validation.yaml-extra_kwargs2]
+tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[radar_alert_mail_validator.py-*_radar_alert_validation.yaml-extra_kwargs2]
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw1/test_runs_in_the_same_second_k2/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
 
 tests/tdd/test_validator_log_unique_filenames.py::test_gate_accepts_a_collided_log[deviation_alert_mail_validator.py-deviation_alert_validation-_deviation_validator_log_ok-src/output/renderers/alert/render.py-extra_kwargs4]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw1/test_gate_accepts_a_collided_l2/.claude/hooks/deviation_alert_mail_validator.py:539: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.dat  /private/var/folders/9n    f"validated_at: '{datetime.utcnow().isoformat()}'", f"workflow_id: {q(workflow_id)}",
-
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[deviation_alert_mail_validator.py-*_deviation_alert_validation.yaml-extra_kwargs4]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[deviation_alert_mail_validator.py-*_deviation_alert_validation.yaml-extra_kwargs4]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[deviation_alert_mail_validator.py-*_deviation_alert_validation.yaml-extra_kwargs4]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[deviation_alert_mail_validator.py-*_deviation_alert_validation.yaml-extra_kwargs4]
-tests/tdd/test_validator_log_unique_filenames.py::test_runs_in_the_same_second_keep_every_protocol[deviation_alert_mail_validator.py-*_deviation_alert_validation.yaml-extra_kwargs4]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw0/test_runs_in_the_same_second_k2/.claude/hooks/deviation_alert_mail_validator.py:539: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.dat  /private/var/folders/9n    f"validated_at: '{datetime.utcnow().isoformat()}'", f"workflow_id: {q(workflow_id)}",
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw0/test_gate_accepts_a_collided_l2/.claude/hooks/deviation_alert_mail_validator.py:539: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'", f"workflow_id: {q(workflow_id)}",
 
 tests/tdd/test_validator_log_unique_filenames.py::test_gate_accepts_a_collided_log[email_spec_validator.py-email_validation-_compare_validator_log_ok-src/output/renderers/email/compare_html.py-extra_kwargs1]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw0/test_gate_accepts_a_collided_l0/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(  /private/var/    "validated_at": datetime.utcnow().isoformat(),
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw1/test_gate_accepts_a_collided_l0/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
 
 tests/tdd/test_validator_log_unique_filenames.py::test_gate_accepts_a_collided_log[official_alert_mail_validator.py-official_alert_validation-_official_validator_log_ok-src/output/renderers/alert/official_alerts.py-extra_kwargs3]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw0/test_gate_accepts_a_collided_l1/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.date  /private/var/folders/9    f"validated_at: '{datetime.utcnow().isoformat()}'",
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw1/test_gate_accepts_a_collided_l1/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
 
 tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[email_spec_validator]
 tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[email_spec_validator]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw1/test_f001_main_mit_lang_en_pru0/repo/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime  /private/var/folde    "validated_at": datetime.utcnow().isoformat(),
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw0/test_f001_main_mit_lang_en_pru0/repo/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
 
 tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[briefing_mail_validator]
 tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[briefing_mail_validator]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw0/test_f001_main_mit_lang_en_pru0/repo/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.date  /private/var/folders/9    "validated_at": datetime.utcnow().isoformat(),
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw1/test_f001_main_mit_lang_en_pru0/repo/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
 
 tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[official_alert_mail_validator]
 tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[official_alert_mail_validator]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw0/test_f001_main_mit_lang_en_pru1/repo/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime  /private/var/folders/9n/w5w    f"validated_at: '{datetime.utcnow().isoformat()}'",
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw1/test_f001_main_mit_lang_en_pru1/repo/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
 
 tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[radar_alert_mail_validator]
 tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[radar_alert_mail_validator]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw0/test_f001_main_mit_lang_en_pru2/repo/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.da  /private/var/folders/9n/    f"validated_at: '{datetime.utcnow().isoformat()}'",
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw1/test_f001_main_mit_lang_en_pru2/repo/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
 
 tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_de_prueft_die_deutsche_mail[radar_alert_mail_validator]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw0/test_f001_main_mit_lang_de_pru0/repo/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.da  /private/var/folders/9n/    f"validated_at: '{datetime.utcnow().isoformat()}'",
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw1/test_f001_main_mit_lang_de_pru0/repo/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
 
 tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_de_prueft_die_deutsche_mail[briefing_mail_validator]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw1/test_f001_main_mit_lang_de_pru0/repo/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.date  /private/var/folders/9    "validated_at": datetime.utcnow().isoformat(),
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw0/test_f001_main_mit_lang_de_pru0/repo/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
 
 tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_de_prueft_die_deutsche_mail[email_spec_validator]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw1/test_f001_main_mit_lang_de_pru1/repo/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime  /private/var/folde    "validated_at": datetime.utcnow().isoformat(),
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw0/test_f001_main_mit_lang_de_pru1/repo/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
 
 tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_de_prueft_die_deutsche_mail[official_alert_mail_validator]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw1/test_f001_main_mit_lang_de_pru2/repo/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime  /private/var/folders/9n/w5w    f"validated_at: '{datetime.utcnow().isoformat()}'",
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw0/test_f001_main_mit_lang_de_pru2/repo/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
 
 tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_reicht_to_contains_an_die_auswahl[radar_alert_mail_validator]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw1/test_f001_main_reicht_to_conta0/repo/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.da  /private/var/folders/9n/    f"validated_at: '{datetime.utcnow().isoformat()}'",
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw0/test_f001_main_reicht_to_conta0/repo/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
 
 tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_reicht_to_contains_an_die_auswahl[briefing_mail_validator]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw0/test_f001_main_reicht_to_conta0/repo/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.date  /private/var/folders/9    "validated_at": datetime.utcnow().isoformat(),
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw1/test_f001_main_reicht_to_conta0/repo/.claude/hooks/briefing_mail_validator.py:1708: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
 
 tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_reicht_to_contains_an_die_auswahl[email_spec_validator]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw0/test_f001_main_reicht_to_conta1/repo/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime  /private/var/folde    "validated_at": datetime.utcnow().isoformat(),
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw1/test_f001_main_reicht_to_conta1/repo/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
 
 tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_reicht_to_contains_an_die_auswahl[official_alert_mail_validator]
-  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13619/popen-gw0/test_f001_main_reicht_to_conta2/repo/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime  /private/var/folders/9n/w5w    f"validated_at: '{datetime.utcnow().isoformat()}'",
+  /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-13698/popen-gw1/test_f001_main_reicht_to_conta2/repo/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
 
 tests/test_freezegun_stapel_reparatur.py::test_a_test_hinterlaesst_den_unterbrochenen_start_absichtlich
-  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/tests/conftest.py:1681: RuntimeWarning: freezegun-Stapel nach tests/test_freezegun_stapel_reparatur.py::test_a_test_hinterlaesst_den_unterbrochenen_start_absichtlich bei Tiefe 1 statt 0 (unterbrochener freeze_time-Start, z. B. durch pytest-timeout) -- auf 0 repariert, damit die Folgetests ei  /Users/hem/Developer/greg    warnings.warn(
-
--- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-31686 passed, 60 skipped, 7 xfailed, 1 xpassed, 1666 warnings in 1304.67s (0:21:44)
-erbrochenen_start_absichtlich bei Tiefe 1 statt 0 (unterbrochener freeze_time-Start, z. B. durch pytest-timeout) -- auf 0 repariert, damit die Folgetests eine gestellte Uhr behalten.
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/tests/conftest.py:1681: RuntimeWarning: freezegun-Stapel nach tests/test_freezegun_stapel_reparatur.py::test_a_test_hinterlaesst_den_unterbrochenen_start_absichtlich bei Tiefe 1 statt 0 (unterbrochener freeze_time-Start, z. B. durch pytest-timeout) -- auf 0 repariert, damit die Folgetests eine gestellte Uhr behalten.
     warnings.warn(
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-31686 passed, 60 skipped, 7 xfailed, 1 xpassed, 1666 warnings in 1304.67s (0:21:44)
-
-CHECKLIST FAILED — 1 Checklisten-Punkt(e) noch offen. Alle muessen bewiesen sein.
+31686 passed, 60 skipped, 7 xfailed, 1 xpassed, 1666 warnings in 1442.25s (0:24:02)

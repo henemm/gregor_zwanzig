@@ -221,6 +221,16 @@ Fällt die Gewitterquelle ganz aus (`ForecastMeta.thunder_unavailable`, #3879) o
 
 Die Mail und die Telegram-Langform (`telegram_format.md`, Abschnitt Gewitterzelle) nutzen dieselbe Regel und denselben Satz.
 
+## Gewitter-Teilausfall: einzelne Stunden (#3909, seit 2026-12-18)
+
+Fehlt der Gewitterwert nur für einzelne Stunden (Abruf einer Stunde gescheitert oder Zeitbudget vorzeitig leer), wird nur diese Stunde gekennzeichnet, nicht die ganze Etappe (Spec `docs/specs/modules/feat_3909_gewitter_teilausfall_kennzeichnen.md`, Merkmal `thunder_gap` je Stunde):
+
+- **Wert:** Die betroffenen Stunden im Stundenverlauf und in der Ausblickzelle tragen `?` am Gewitterwert, alle übrigen Stunden bleiben unverändert.
+- **Satz:** Einmal je Ausgabe direkt unter den Werten, mit Zeitfenstern, z. B. `⚠️ Gewitterdaten lückenhaft: heute 12–16 Uhr und Sa, So ohne Daten, Einschätzung dort nur aus der Grundvorhersage`. Aufeinanderfolgende Stunden werden zu einem Fenster, Folgetage nur als Wochentagskürzel. Im Orte-Bericht steht der Ortsname davor (wie #3903). Wortlaut im Katalog: `mail.fallback.gewitter_luecke_*`.
+- **Kanäle:** HTML, Plain, Kompakt (`!! `, ASCII-gefaltet) und Telegram-Langform tragen `?` und Satz. SMS und Premium-SMS tragen nur das `?`, nie einen Satz (`sms_format.md`, Abschnitt „Gewitter bei Datenausfall“).
+- **Keine Lücke:** Stunden, die die Vertretung gefüllt hat, Ort außerhalb des Gitters und Stunden hinter der Modellreichweite (ADR-0140/0141) bekommen weder `?` noch Satz.
+- **Zusammengeführte Ankunftsstunde:** Sie gilt nur dann als Lücke, wenn alle beteiligten Punkte die Lücke tragen; hat einer einen echten Wert, steht kein `?`.
+
 ## Rules
 - **Token line** is the single source of truth → all other representations must derive from it.
 - **Debug block** must be identical between console and email.

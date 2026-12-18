@@ -121,7 +121,7 @@ dieser Stunde fehlen. Heute gesetzt auf die Gewitter-Größe (`thunder`, Feld `t
 entsteht die Tabelle `LUECKEN_FELD` (Schlüssel: Katalog-`metric_id`, `col_key` und `dp_field`).
 Die Verarbeitung liegt allein in `output/metric_format.py::hat_luecke(groesse, punkt)` (ADR-0127,
 ein Katalog, eine Verarbeitung). Das Merkmal ist nicht persistiert und nicht Teil der Forecast-API
-(`NICHT_PERSISTIERTE_FELDER`, `weather_snapshot.py`). Spec: `docs/specs/modules/feat_3903_gewitter_ausfall_sichtbar.md`.
+(`NICHT_PERSISTIERTE_FELDER`, `weather_snapshot.py`). Spec: `docs/specs/modules/feat_3903_gewitter_ausfall_sichtbar.md`. Seit #3909 setzt ein Teilausfall einzelner Stunden dasselbe Merkmal je Stunde; die Regel bleibt `hat_luecke` (Spec `docs/specs/modules/feat_3909_gewitter_teilausfall_kennzeichnen.md`).
 
 Gemessen am oben genannten Commit:
 

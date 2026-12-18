@@ -1,7 +1,7 @@
 ---
 entity_id: sms_format
 type: reference
-version: "2.61"
+version: "2.62"
 status: active
 created: 2025-12-27
 updated: 2026-12-17
@@ -639,6 +639,7 @@ Nur in Dry-Run / Debug-Modus angehängt, ansonsten weggelassen.
 
 ### Gewitter bei Datenausfall (#3888)
 - `?` (kein Wert), `?+HL` (nur Hagel), `M@14?`, `M@14(H@16)?`, `M@14(H@16)+HL?`: das `?` schließt den Wert immer ab, außer vor einem Hagel-Suffix ohne Gewitterwert.
+- **Teilausfall einzelner Stunden (#3909):** Das `?` steht am Gewitterwert der Etappe bzw. Folge-Etappe, sobald Stunden ohne Gewitterwert darin liegen (Merkmal `thunder_gap`, nicht nur bei Totalausfall). Ein Satz entsteht in SMS, Premium-SMS und Kurzform nie; die Zeitfenster stehen nur in Mail und Telegram-Langform (`renderer_email_spec.md`).
 
 ### Stunden
 - 0–23, ohne führende Null.
@@ -1006,6 +1007,7 @@ Implementationen, die SMS-Text und E-Mail-Subject getrennt erzeugen, sind als **
 | 2.59 | 2026-12-05 | **§3.4k: Hinweis Telegram-Kurzform der amtlichen Warnung und Entwarnung mehrzeilig (Issue #3760, Scheibe C aus #3706).** Kopf, je Warnung und je Entwarnung eine Zeile, `+k` eigene Zeile; normalisiert gleich der amtlichen SMS. Amtliche SMS und Premium-SMS byte-gleich. Spec: `docs/specs/modules/feat_3760_amtlich_kurzform_zeilen.md`. |
 | 2.60 | 2026-12-05 | **§3.2a/§5b: Bewölkung in jeder SMS immer als Zahl (Issue #3816, Epic #3260 Schritt 5, PO-Entscheidung E2).** `CT`/`CL`/`CM`/`CH` stehen in Trip-SMS, Orte-SMS, Premium-SMS und Telegram-Kurzform immer als Zahl in Prozent (`CT70@13`, `CT70@13(95@16)`); die Stufenform und die Wahl Roh/Einfach für Wolken in der SMS entfallen. Ein gespeichertes Format bleibt als Datum stehen, wirkt aber nicht. Ampel-Logik unverändert (Wert erst ab Gelb, schlimmster Wert in Klammern). Spec: `docs/specs/modules/feat_3260_s5_wolken_als_zahl.md`. |
 | 2.61 | 2026-12-17 | **§3.2/§4/§5/§5b: Ausgefallene Gewitterdaten stehen am Gewitterwert (Issue #3888, PO-Entscheidung 2026-12-17).** `TH:?` statt `TH:-`, ein gefundener Wert behält sich und bekommt `?` ans Ende (`TH:M@14(H@16)?`, `TH:H@14+HL?`); ebenso `TH+:` der Folge-Etappe und je Ort in der Orte-SMS. Gilt für SMS, Premium-SMS und Telegram-Kurzform; ohne Ausfall byte-gleich. Spec: `docs/specs/modules/feat_3888_gewitter_kurzform.md`. |
+| 2.62 | 2026-12-18 | **§3.2/§4/§5b: Teilausfall einzelner Stunden bei Gewitter (Issue #3909).** Das `?` am Gewitterwert steht auch dann, wenn nur einzelne Stunden der Etappe, Folge-Etappe bzw. des Orts ohne Wert sind (`thunder_gap`). Kein Satz in SMS, Premium-SMS und Kurzform; ohne Lücke byte-gleich. Spec: `docs/specs/modules/feat_3909_gewitter_teilausfall_kennzeichnen.md`. |
 
 **Quellen für v2.0:**
 - Vorgänger-Repo `henemm/weather_email_autobot`:
