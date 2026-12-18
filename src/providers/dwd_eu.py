@@ -33,10 +33,13 @@ zweimal in Folge falsch war:
   kein Wert ausserhalb 0..269. ICON-D2s Sentinel 9999.0 wird deshalb
   ausdruecklich NICHT uebernommen; stattdessen wird generisch geprueft, ob
   die Antwort selbst eine Zelle als Fehlwert MARKIERT (Spec AC-2).
-- `lpi_con_max` ist laut GRIB-Kopf ein MAXIMUM ueber die letzten 60 Minuten
-  (statistischer Prozess 2, Dauer 60 min) — KEIN kumulierter Wert. Die
+- `lpi_con_max` ist laut GRIB-Kopf ein MAXIMUM (statistischer Prozess 2) —
+  KEIN kumulierter Wert. Bis +48 ueber die letzten 60 Minuten, danach ueber
+  das Fenster seit dem vorigen Zeitschritt (3 h bis +78, 6 h bis +120). Die
   Differenzbildung, die `grau_gsp` in S2b braucht, darf hier nicht
   angewandt werden, sonst verschwaende jedes stehende Gewitter.
+- #3908 (ADR-0142): hinter der Reichweite der Primaerquelle verlaengert
+  `fetch_lpi_verlaengerung` das Blitzpotenzial aus den Hauptlaeufen bis +120.
 """
 from __future__ import annotations
 
@@ -44,7 +47,7 @@ import logging
 import math
 import time
 from datetime import datetime, timedelta, timezone
-from typing import TYPE_CHECKING, Dict, List, Optional
+from typing import TYPE_CHECKING, Dict, List, Optional, Sequence
 
 import httpx
 from tenacity import (
@@ -147,9 +150,19 @@ THUNDER_RUN_SAFETY_HOURS = 6
 THUNDER_RUN_FALLBACK_STAGES = 2
 
 # Groesster Zeitschritt, den ICON-EU stuendlich veroeffentlicht (gemessen:
-# 000..048; darueber nur noch dreistuendig, was fuer Stundenwerte nichts
-# taugt). Darueber hinaus wird gar nicht erst abgerufen.
+# 000..048). Darueber liegen die Dateien der Hauptlaeufe (00/06/12/18) im
+# 3-h-Raster bis +78 und im 6-h-Raster bis +120, die der Zwischenlaeufe enden
+# bei +51. Der Primaerabruf bleibt stuendlich; die Raster jenseits davon nutzt
+# nur die Verlaengerung (#3908, `_verlaengerungs_datei`).
 THUNDER_MAX_TIMESTEP = 48
+
+# #3908: Reichweite der Hauptlaeufe und eigenes Budget der Verlaengerung.
+# Hergeleitet wie oben: hoechstens ~41 Dateien (stuendlich bis +48, je 3 h bis
+# +78, je 6 h bis +120) x 0,85 s ~ 35 s, plus 5 s Puffer fuer eine Retry-Runde.
+# Getrennt vom Primaerbudget, das davon unberuehrt bleibt.
+VERLAENGERUNG_MAX_TIMESTEP = 120
+VERLAENGERUNG_DEADLINE_SECONDS = 40.0
+_VERLAENGERUNG_PARAM = "lpi_con_max"
 
 
 def _is_retryable_error(exception: BaseException) -> bool:
@@ -184,6 +197,26 @@ def _thunder_run_candidates(now: datetime) -> List[datetime]:
         primaer - timedelta(hours=3 * stufe)
         for stufe in range(THUNDER_RUN_FALLBACK_STAGES + 1)
     ]
+
+
+def _verlaengerungs_datei(ttt: int) -> Optional[int]:
+    """Zeitschritt der Datei, deren Fensterwert (Maximum bis zur Datei) fuer den
+    Ziel-Zeitschritt `ttt` gilt (#3908): stuendlich bis +48, dann das naechste
+    Vielfache von 3 bis +78, von 6 bis +120; darueber Reichweite (`None`)."""
+    if ttt < 1 or ttt > VERLAENGERUNG_MAX_TIMESTEP:
+        return None
+    if ttt <= THUNDER_MAX_TIMESTEP:
+        return ttt
+    raster = 3 if ttt <= 78 else 6
+    return -(-ttt // raster) * raster
+
+
+def _hauptlauf_kandidaten(now: datetime) -> List[datetime]:
+    """Juengster Hauptlauf (00/06/12/18 UTC) <= `now` - Sicherheitsabstand und
+    der Hauptlauf davor (#3908). Zwischenlaeufe reichen nur bis +51."""
+    grenze = _as_utc(now) - timedelta(hours=THUNDER_RUN_SAFETY_HOURS)
+    lauf = grenze.replace(hour=(grenze.hour // 6) * 6, minute=0, second=0, microsecond=0)
+    return [lauf, lauf - timedelta(hours=6)]
 
 
 def _as_utc(ts: datetime) -> datetime:
@@ -467,3 +500,90 @@ class DwdEuDirectProvider:
         return self.fetch_thunder_signals_named(location, start, end).get(
             _SIGNAL_KEYS[THUNDER_PARAMS[0]], {}
         )
+
+    def fetch_lpi_verlaengerung(
+        self,
+        location: "Location",
+        basis: datetime,
+        offsets: Sequence[int],
+        jetzt: Optional[datetime] = None,
+    ) -> ThunderSignale:
+        """Blitzpotenzial hinter der Reichweite der Primaerquelle (#3908, ADR-0142).
+
+        Nur `lpi_con_max`, Zielzeit je Offset `basis + offset h`, Lauf aus
+        `_hauptlauf_kandidaten`. Je Datei hoechstens ein Abruf; ihr Fensterwert
+        gilt fuer jeden Offset, der auf sie faellt. `luecken` = Offsets ohne
+        Wert wegen Abruffehler oder Budget-Ende; Reichweite und Maske nie.
+        Wirft nie."""
+        reihenfolge = sorted(set(offsets))
+        werte: Dict[int, Optional[float]] = {}
+        luecken: set = set()
+        try:
+            self._verlaengerung_fuellen(
+                location, _as_utc(basis), reihenfolge,
+                _as_utc(jetzt or datetime.now(timezone.utc)), werte, luecken)
+        except Exception:
+            logger.warning("ICON-EU-Verlaengerung fehlgeschlagen", exc_info=True)
+            luecken.update(o for o in reihenfolge if o not in werte)
+        return ThunderSignale({o: werte.get(o) for o in reihenfolge}, luecken)
+
+    def _verlaengerung_fuellen(
+        self, location: "Location", basis: datetime, offsets: List[int],
+        jetzt: datetime, werte: Dict[int, Optional[float]], luecken: set,
+    ) -> None:
+        """Aufsteigend fuellen; Maske beim ersten gelesenen Wert beendet den Abruf."""
+        zustand: Dict[str, object] = {
+            "kandidaten": _hauptlauf_kandidaten(jetzt), "index": 0,
+            "bestaetigt": False, "gelesen": False, "maske": False, "dateien": {},
+            "deadline_at": time.monotonic() + VERLAENGERUNG_DEADLINE_SECONDS,
+        }
+        for offset in offsets:
+            wert, luecke = self._fensterwert(location, basis + timedelta(hours=offset), zustand)
+            if zustand["maske"]:
+                werte.update(dict.fromkeys(offsets))
+                luecken.clear()
+                return
+            werte[offset] = wert
+            if luecke:
+                luecken.add(offset)
+
+    def _fensterwert(
+        self, location: "Location", ziel: datetime, zustand: Dict[str, object],
+    ) -> tuple:
+        """`(Wert, Luecke)` der Datei, deren Fenster `ziel` enthaelt. 404 vor dem
+        ersten Erfolg: Rueckfall auf den vorigen Hauptlauf."""
+        kandidaten: List[datetime] = zustand["kandidaten"]  # type: ignore[assignment]
+        dateien: Dict[tuple, tuple] = zustand["dateien"]  # type: ignore[assignment]
+        deadline_at = float(zustand["deadline_at"])  # type: ignore[arg-type]
+        while True:
+            lauf = kandidaten[int(zustand["index"])]  # type: ignore[call-overload]
+            datei = _verlaengerungs_datei(int((ziel - lauf).total_seconds() // 3600))
+            if datei is None:
+                return None, False  # Reichweite, keine Luecke (ADR-0141)
+            if (lauf, datei) in dateien:
+                return dateien[(lauf, datei)]
+            if time.monotonic() > deadline_at:
+                return None, True  # Budget-Ende: Luecke (ADR-0140)
+            try:
+                raw = self._request(_build_url(lauf, datei, _VERLAENGERUNG_PARAM),
+                                    deadline_at=deadline_at)
+                zustand["bestaetigt"] = True
+                wert = _read_point_value(raw, location.latitude, location.longitude,
+                                         _VERLAENGERUNG_PARAM, gitterweg.gitter_lader(
+                                             BASE_URL, lauf, self._request, deadline_at))
+            except httpx.HTTPStatusError as e:
+                if (e.response.status_code == 404 and not zustand["bestaetigt"]
+                        and int(zustand["index"]) < len(kandidaten) - 1):  # type: ignore[call-overload]
+                    zustand["index"] = int(zustand["index"]) + 1  # type: ignore[call-overload]
+                    continue
+                logger.warning("ICON-EU-Verlaengerung +%dh nicht abrufbar: %s", datei, e)
+                dateien[(lauf, datei)] = (None, True)
+                return None, True
+            except Exception as e:
+                logger.warning("ICON-EU-Verlaengerung +%dh nicht abrufbar: %s", datei, e)
+                dateien[(lauf, datei)] = (None, True)
+                return None, True
+            zustand["maske"] = wert is None and not zustand["gelesen"]
+            zustand["gelesen"] = True
+            dateien[(lauf, datei)] = (wert, False)
+            return wert, False

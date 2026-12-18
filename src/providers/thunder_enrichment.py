@@ -330,24 +330,43 @@ def _schwellen_fuer_reihe(
     return (cape_leiter, lpi_leiter)
 
 
+def _verlaengerungs_leiter(location: "Location") -> Optional[Tuple[float, float, float]]:
+    """LPI-Leiter der Quelle, die hinter der Primaerquelle verlaengert (#3908,
+    ADR-0065: die Leiter folgt der liefernden Quelle)."""
+    from app.model_registry import lpi_schluessel_fuer_quelle, lpi_thresholds_jkg
+    from providers.thunder_routing import thunder_provider_for, thunder_verlaengerung_for
+
+    quelle = thunder_verlaengerung_for(
+        thunder_provider_for(location.latitude, location.longitude))
+    return lpi_thresholds_jkg(lpi_schluessel_fuer_quelle(quelle))
+
+
 def _fusioniere_reihe(reihe: "NormalizedTimeseries", location: "Location") -> None:
     """Fusion der ganzen Reihe. Stunden mit ergaenztem CAPE (#3901, hinter dem
     Modellende) nutzen die CAPE-Leiter des liefernden Modells, alle uebrigen
-    die des Erstmodells (ADR-0048)."""
+    die des Erstmodells (ADR-0048). Stunden mit verlaengertem Blitzpotenzial
+    (#3908) nutzen die LPI-Leiter der Verlaengerungsquelle, alle uebrigen die
+    der Reihe (ADR-0065)."""
     from app.model_registry import cape_ladder_thresholds_jkg, normalize_model_id
     from providers.thunder_routing import thunder_region_for
 
     cape_leiter, potenzial_leiter = _schwellen_fuer_reihe(reihe, location)
-    stunden = set(reihe.meta.extension_cape_hours)
-    _fuse_thunder_levels(
-        [dp for dp in reihe.data if dp.ts not in stunden], cape_leiter, potenzial_leiter)
-    if stunden:
+    cape_stunden = set(reihe.meta.extension_cape_hours)
+    potenzial_stunden = set(reihe.meta.extension_lpi_hours)
+    cape_ergaenzt = None
+    if cape_stunden:
+        cape_ergaenzt = cape_ladder_thresholds_jkg(
+            normalize_model_id(reihe.meta.extension_model),
+            thunder_region_for(location.latitude, location.longitude))
+    potenzial_verlaengert = (
+        _verlaengerungs_leiter(location) if potenzial_stunden else None)
+    gruppen: Dict[Tuple[bool, bool], list] = {}
+    for dp in reihe.data:
+        gruppen.setdefault((dp.ts in cape_stunden, dp.ts in potenzial_stunden), []).append(dp)
+    for (ist_cape, ist_verlaengert), punkte in gruppen.items():
         _fuse_thunder_levels(
-            [dp for dp in reihe.data if dp.ts in stunden],
-            cape_ladder_thresholds_jkg(
-                normalize_model_id(reihe.meta.extension_model),
-                thunder_region_for(location.latitude, location.longitude)),
-            potenzial_leiter)
+            punkte, cape_ergaenzt if ist_cape else cape_leiter,
+            potenzial_verlaengert if ist_verlaengert else potenzial_leiter)
 
 
 def enrich_thunder(
@@ -695,6 +714,8 @@ def _fetch_lightning_density(
         OUTCOME_OK, OUTCOME_UNAVAILABLE, PATH_THUNDER_ADDITIVE, log_enrichment_call,
     )
 
+    _verlaengere_schwanz(reihe, location, primaer, basis, von)
+
     for quelle in zusatz:
         if quelle == bereits_befragt:
             continue
@@ -714,3 +735,59 @@ def _fetch_lightning_density(
                 "Gewittersignale von Zusatzquelle '%s': %d Zeitpunkte gefuellt",
                 quelle, gefuellt,
             )
+
+
+def _schwanz_offsets(reihe: "NormalizedTimeseries", basis: datetime) -> list:
+    """Offsets (ab `basis`, ab 1) der Stunden HINTER der letzten Stunde mit
+    Leitfeld (0,0 zaehlt) oder `thunder_gap` (#3908); ohne beides die ganze
+    Reihe. Luecken mitten in der Reihe bleiben unberuehrt (ADR-0140/0141)."""
+    belegt = [_naiv_utc(dp.ts) for dp in reihe.data if dp.thunder_gap
+              or any(getattr(dp, f, None) is not None for f in _LEITFELDER)]
+    grenze = max(belegt) if belegt else None
+    offsets = []
+    for dp in reihe.data:
+        ts = _naiv_utc(dp.ts)
+        stunden = (ts - basis).total_seconds() / 3600.0
+        if (grenze is None or ts > grenze) and stunden >= 1 and stunden.is_integer():
+            offsets.append(int(stunden))
+    return offsets
+
+
+def _verlaengere_schwanz(
+    reihe: "NormalizedTimeseries", location: "Location", primaer: str,
+    basis: datetime, von: datetime,
+) -> None:
+    """#3908 (ADR-0142): Blitzpotenzial hinter der Reichweite der Primaerquelle
+    still aus der Verlaengerungsquelle (`thunder_verlaengerung_for`). Kein
+    `fallback_*`, kein Hinweis; nicht bei Totalausfall (die Vertretung laeuft
+    schon). Herkunft je Stunde in `extension_lpi_hours`, Luecken als
+    `thunder_gap`. Fail-soft: ein Fehler laesst die Reihe, wie sie ist."""
+    from providers.base import get_provider
+    from providers.enrichment_health import (
+        OUTCOME_OK, OUTCOME_PARTIAL, PATH_THUNDER_ADDITIVE, log_enrichment_call,
+    )
+    from providers.thunder_routing import thunder_verlaengerung_for
+
+    quelle = thunder_verlaengerung_for(primaer)
+    offsets = _schwanz_offsets(reihe, basis)
+    if quelle is None or not offsets or reihe.meta.thunder_unavailable:
+        return
+    try:
+        abruf = getattr(get_provider(quelle), "fetch_lpi_verlaengerung", None)
+        werte = abruf(location, von, offsets) if callable(abruf) else {}
+    except Exception:
+        logger.warning("Verlaengerung '%s' fehlgeschlagen", quelle, exc_info=True)
+        return
+    luecken = len(getattr(werte, "luecken", ()))
+    if not luecken and all(w is None for w in werte.values()):
+        return  # Maske/Reichweite: nichts belegt, keine Journalzeile
+    _wende_eintraege_an(reihe, [(_SIGNAL_ZU_FELD["lpi"], werte)], basis)
+    gesetzt = {basis + timedelta(hours=o) for o, w in werte.items() if w is not None}
+    vorhanden = set(reihe.meta.extension_lpi_hours)
+    reihe.meta.extension_lpi_hours.extend(
+        dp.ts for dp in reihe.data if _naiv_utc(dp.ts) in gesetzt and dp.ts not in vorhanden)
+    if luecken:
+        log_enrichment_call(PATH_THUNDER_ADDITIVE, OUTCOME_PARTIAL,
+                            f"{quelle}: {luecken} Stunden ohne Gewitterwert")
+    else:
+        log_enrichment_call(PATH_THUNDER_ADDITIVE, OUTCOME_OK, quelle)

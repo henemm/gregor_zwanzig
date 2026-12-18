@@ -429,7 +429,8 @@ def _ohne_jedes_merkmal(reihe) -> None:
         assert _abdruck(_fall(fall, "de", merkmal_von(reihe))) == _referenz(fall, "de")
 
 
-@pytest.mark.parametrize("ort, ab_h", [(NEW_YORK, 3), (BERLIN, 96)],
+# #3908: Verlaengerung bis +120 h -- "hinter der Reichweite" liegt erst jenseits davon.
+@pytest.mark.parametrize("ort, ab_h", [(NEW_YORK, 3), (BERLIN, 130)],
                          ids=["ausserhalb_des_gitters", "hinter_der_reichweite"])
 def test_ac7_gitter_und_reichweite_sind_keine_luecke(monkeypatch, ort, ab_h):
     """AC-7 (Schutz, darf schon gruen sein): GIVEN ein Ort ausserhalb des Gitters bzw.
@@ -448,12 +449,17 @@ def test_ac7_kuerzere_reichweite_nach_rueckfall_ist_keine_luecke(monkeypatch):
 
     juengster = lauf_text(dwd._latest_run(datetime.now(timezone.utc)))
     reihe = vorhersage(ab_h=40, stunden=8)
-    with gewitterdienste(monkeypatch, de=7.0) as d:
+    # #3908: Verlaengerung bis +120 h -- ICON-EU wird bedient, sonst waeren die Stunden
+    # hinter der ICON-D2-Reichweite ein Abruffehler der Verlaengerung (= Luecke).
+    with gewitterdienste(monkeypatch, de=7.0, eu=7.0) as d:
         liefert = d.de.daten
         d.de.daten = lambda a: None if a.lauf == juengster else liefert(a)
         enrich_thunder(reihe, BERLIN)
     werte = [dp.lightning_potential_max_lpi_jkg for dp in reihe.data]
     assert 7.0 in werte and None in werte, f"Aufbau: Rueckfall mit kuerzerer Reichweite {werte}"
+    # #3908: die Stunden hinter der ICON-D2-Reichweite tragen den ICON-EU-Wert.
+    hinten = [dp for dp, w in zip(reihe.data, werte) if w is None]
+    assert [dp.lightning_potential_lpi_jkg for dp in hinten] == [7.0] * len(hinten)
     _ohne_jedes_merkmal(reihe)
 
 
