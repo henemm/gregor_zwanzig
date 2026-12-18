@@ -185,3 +185,18 @@ _VERTRETUNG: Dict[str, Optional[str]] = {
 def thunder_vertretung_for(quelle: str) -> Optional[str]:
     """Benannte Ersatzquelle bei echtem Ausfall von `quelle`, oder None."""
     return _VERTRETUNG.get(quelle)
+
+
+# #3908 (ADR-0142): Quelle, die das Blitzpotenzial hinter der Reichweite der
+# Primaerquelle still verlaengert. Kein Ausfall, deshalb NEBEN `_VERTRETUNG`;
+# fuer ICON-EU als Primaerquelle oeffnet sie die eigene Reichweite.
+_VERLAENGERUNG: Dict[str, str] = {
+    "de_direct": "eu_direct",
+    "fr_direct": "eu_direct",
+    "eu_direct": "eu_direct",
+}
+
+
+def thunder_verlaengerung_for(quelle: Optional[str]) -> Optional[str]:
+    """Quelle der Verlaengerung hinter der Reichweite von `quelle`, oder None."""
+    return _VERLAENGERUNG.get(quelle) if quelle is not None else None

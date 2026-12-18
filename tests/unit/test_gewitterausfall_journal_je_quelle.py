@@ -209,7 +209,8 @@ def test_ac6_fenster_jenseits_des_horizonts(monkeypatch, ort):
     """AC-6, Fall 4: Etappe in vier Tagen, kein Modell reicht so weit ⇒ kein Hinweis,
     keine Vertretung, keine Zeile je Quelle."""
     with gewitterdienste(monkeypatch) as dienste:
-        reihe = _angereichert(ort, ab_h=96)
+        # #3908: Verlaengerung bis +120 h -- der Horizont liegt erst jenseits davon.
+        reihe = _angereichert(ort, ab_h=130)
         assert dienste.eu.datenabrufe == []
     _kein_ausfall(reihe)
     assert quellenpfade() == {}

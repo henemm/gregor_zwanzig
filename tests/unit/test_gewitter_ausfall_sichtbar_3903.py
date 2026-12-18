@@ -902,7 +902,8 @@ def test_ac10_orte_gewitter_nur_im_stundenverlauf_behaelt_den_satz(name):
     assert _saetze(ausgabe) == soll
 
 
-@pytest.mark.parametrize("ort, ab_h", [(NEW_YORK, 3), (BERLIN, 96), (KORSIKA, 96)],
+# #3908: Verlaengerung bis +120 h -- "hinter der Reichweite" liegt erst jenseits davon.
+@pytest.mark.parametrize("ort, ab_h", [(NEW_YORK, 3), (BERLIN, 130), (KORSIKA, 130)],
                          ids=["ausserhalb_des_gitters", "jenseits_dwd", "jenseits_fr"])
 def test_ac10_kein_wert_ist_kein_ausfall(monkeypatch, ort, ab_h):
     """AC-10 (Regressionsschutz, heute gruen): ausserhalb des Gitters oder hinter der

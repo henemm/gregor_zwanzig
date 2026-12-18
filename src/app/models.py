@@ -110,6 +110,9 @@ class ForecastMeta:
     extension_model: Optional[str] = None  # Kennung des liefernden Modells
     # Stunden mit ergaenztem CAPE: dort gilt dessen Schwellenleiter (ADR-0048).
     extension_cape_hours: List[datetime] = field(default_factory=list)
+    # Issue #3908 (ADR-0142): Stunden, deren Blitzpotenzial aus der Verlaengerung
+    # hinter der Primaerquelle stammt; dort gilt deren Leiter (ADR-0065).
+    extension_lpi_hours: List[datetime] = field(default_factory=list)
 
 
 @dataclass
