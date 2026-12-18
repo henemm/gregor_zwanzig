@@ -1,0 +1,10 @@
+Locations - 29 Oct 2026
+
+Innsbruck: T 11C R 2.4 mm G 38 km/h TH -
+  3-day outlook: Fri Temp 6/11 Rain 1.6 mm Thdr T- | Sat Temp 6/11 Rain 1.6 mm Thdr T- | Sun Temp 6/11 Rain 1.6 mm Thdr T-
+Seefeld: T 11C R 2.4 mm G 38 km/h TH ?
+  !! Thunderstorm data incomplete: today 12-16h without data, assessment there based on the general forecast only
+  3-day outlook: Fri Temp 6/11 Rain 1.6 mm Thdr T- | Sat Temp 6/11 Rain 1.6 mm Thdr T- | Sun Temp 6/11 Rain 1.6 mm Thdr T-
+
+--------------------
+Locations - compact - Open-Meteo

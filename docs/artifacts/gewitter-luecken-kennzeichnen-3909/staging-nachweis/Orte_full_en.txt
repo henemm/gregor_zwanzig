@@ -1,0 +1,66 @@
+LOCATIONS
+========================
+Date: Thursday, 29 Oct 2026
+Created: 29 Oct 2026 05:00 (CET)
+
+--------------------------------------------------
+Innsbruck
+   Temperature: 11°C
+   Precipitation: 2.4 mm
+   Wind gusts: 38 km/h
+   Thunderstorm: –
+
+Seefeld
+   Temperature: 11°C
+   Precipitation: 2.4 mm
+   Wind gusts: 38 km/h
+   Thunderstorm: ?
+
+⚠️ Seefeld: Thunderstorm data incomplete: today 12–16h without data, assessment there based on the general forecast only
+
+HOURLY VIEW
+---------------
+Innsbruck (CET)
+   08:00  Temp 6°  Rain ·  Gust 30  Thdr –
+   09:00  Temp 6°  Rain ·  Gust 31  Thdr –
+   10:00  Temp 7°  Rain ·  Gust 32  Thdr –
+   11:00  Temp 8°  Rain ·  Gust 33  Thdr –
+   12:00  Temp 8°  Rain ·  Gust 34  Thdr –
+   13:00  Temp 8°  Rain 0.8  Gust 35  Thdr –
+   14:00  Temp 9°  Rain 0.8  Gust 36  Thdr –
+   15:00  Temp 10°  Rain 0.8  Gust 37  Thdr –
+   16:00  Temp 10°  Rain ·  Gust 38  Thdr –
+3-day outlook
+Fri Temp 6/11  Rain 1.6 mm  Thdr ⚡–
+Sat Temp 6/11  Rain 1.6 mm  Thdr ⚡–
+Sun Temp 6/11  Rain 1.6 mm  Thdr ⚡–
+
+Seefeld (CET)
+   08:00  Temp 6°  Rain ·  Gust 30  Thdr –
+   09:00  Temp 6°  Rain ·  Gust 31  Thdr –
+   10:00  Temp 7°  Rain ·  Gust 32  Thdr –
+   11:00  Temp 8°  Rain ·  Gust 33  Thdr –
+   12:00  Temp 8°  Rain ·  Gust 34  Thdr ?
+   13:00  Temp 8°  Rain 0.8  Gust 35  Thdr ?
+   14:00  Temp 9°  Rain 0.8  Gust 36  Thdr ?
+   15:00  Temp 10°  Rain 0.8  Gust 37  Thdr ?
+   16:00  Temp 10°  Rain ·  Gust 38  Thdr ?
+3-day outlook
+Fri Temp 6/11  Rain 1.6 mm  Thdr ⚡–
+Sat Temp 6/11  Rain 1.6 mm  Thdr ⚡–
+Sun Temp 6/11  Rain 1.6 mm  Thdr ⚡–
+
+Units: Temp °C · Rain mm · Gust km/h
+Columns: Temp = Temperature · Rain = Precipitation · Gust = Wind gusts · Thdr = Thunderstorm
+
+── Reply commands ──
+  TODAY                – Send today's briefing now
+  TOMORROW             – Send tomorrow's briefing now
+  PAUSE                – Pause briefings for a while
+  RESUME               – Turn briefings back on
+  HELP                 – Show this help
+  CODES                – Show what the codes mean
+  REPORT               – Send the briefing to all channels now
+
+---
+Gregor Zwanzig

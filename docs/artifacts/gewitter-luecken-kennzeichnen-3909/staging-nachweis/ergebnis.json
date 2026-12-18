@@ -1,0 +1,342 @@
+{
+ "tag": "GZ3909 1d4034",
+ "stand": "a1f345eb3537ab0f97fa614e78c33cac48b0752a",
+ "luecke": "thunder_gap an UTC 11-15 (Ortszeit 12-16 Uhr) am Berichtstag; Orte: nur Seefeld, Innsbruck gesund",
+ "mails": [
+  {
+   "betreff": "[GZ3909 1d4034] Trip full de",
+   "lang": "de",
+   "form": "full",
+   "name": "Trip",
+   "mail_type": "trip-briefing",
+   "zugestellt": true,
+   "kopf": {
+    "X-GZ-Mail-Type": "trip-briefing",
+    "X-GZ-Lang": "de",
+    "X-GZ-Format": "full",
+    "To": "gregor-test@henemm.com"
+   },
+   "satz": {
+    "text/plain": true,
+    "text/html": true
+   },
+   "fragezeichen": {
+    "text/plain": {
+     "genau_12_16": true,
+     "stunden": {
+      "12": "?",
+      "13": "?",
+      "14": "?",
+      "15": "?",
+      "16": "?"
+     }
+    },
+    "text/html": {
+     "genau_12_16": true,
+     "stunden": {
+      "12": "?",
+      "13": "?",
+      "14": "?",
+      "15": "?",
+      "16": "?"
+     }
+    }
+   },
+   "fehlt_satz_abwesend": {
+    "text/plain": true,
+    "text/html": true
+   }
+  },
+  {
+   "betreff": "[GZ3909 1d4034] Trip compact de",
+   "lang": "de",
+   "form": "compact",
+   "name": "Trip",
+   "mail_type": "trip-briefing",
+   "zugestellt": true,
+   "kopf": {
+    "X-GZ-Mail-Type": "trip-briefing",
+    "X-GZ-Lang": "de",
+    "X-GZ-Format": "compact",
+    "To": "gregor-test@henemm.com"
+   },
+   "satz": {
+    "text/plain": true
+   },
+   "fragezeichen": {
+    "text/plain": "kompakt ohne Stundenverlauf (nur Satz)"
+   },
+   "fehlt_satz_abwesend": {
+    "text/plain": true
+   }
+  },
+  {
+   "betreff": "[GZ3909 1d4034] Orte full de",
+   "lang": "de",
+   "form": "full",
+   "name": "Orte",
+   "mail_type": "compare",
+   "zugestellt": true,
+   "kopf": {
+    "X-GZ-Mail-Type": "compare",
+    "X-GZ-Lang": "de",
+    "X-GZ-Format": "full",
+    "To": "gregor-test@henemm.com"
+   },
+   "satz": {
+    "text/plain": true,
+    "text/html": true
+   },
+   "fragezeichen": {
+    "text/plain": {
+     "genau_12_16": true,
+     "stunden": {
+      "12:00": "?",
+      "13:00": "?",
+      "14:00": "?",
+      "15:00": "?",
+      "16:00": "?"
+     }
+    },
+    "text/html": {
+     "genau_12_16": true,
+     "stunden": {
+      "12": "?",
+      "13": "?",
+      "14": "?",
+      "15": "?",
+      "16": "?"
+     }
+    }
+   },
+   "fehlt_satz_abwesend": {
+    "text/plain": true,
+    "text/html": true
+   }
+  },
+  {
+   "betreff": "[GZ3909 1d4034] Orte compact de",
+   "lang": "de",
+   "form": "compact",
+   "name": "Orte",
+   "mail_type": "compare",
+   "zugestellt": true,
+   "kopf": {
+    "X-GZ-Mail-Type": "compare",
+    "X-GZ-Lang": "de",
+    "X-GZ-Format": "compact",
+    "To": "gregor-test@henemm.com"
+   },
+   "satz": {
+    "text/plain": true
+   },
+   "fragezeichen": {
+    "text/plain": "kompakt ohne Stundenverlauf (nur Satz)"
+   },
+   "fehlt_satz_abwesend": {
+    "text/plain": true
+   }
+  },
+  {
+   "betreff": "[GZ3909 1d4034] Trip full en",
+   "lang": "en",
+   "form": "full",
+   "name": "Trip",
+   "mail_type": "trip-briefing",
+   "zugestellt": true,
+   "kopf": {
+    "X-GZ-Mail-Type": "trip-briefing",
+    "X-GZ-Lang": "en",
+    "X-GZ-Format": "full",
+    "To": "gregor-test+en@henemm.com"
+   },
+   "satz": {
+    "text/plain": true,
+    "text/html": true
+   },
+   "fragezeichen": {
+    "text/plain": {
+     "genau_12_16": true,
+     "stunden": {
+      "12": "?",
+      "13": "?",
+      "14": "?",
+      "15": "?",
+      "16": "?"
+     }
+    },
+    "text/html": {
+     "genau_12_16": true,
+     "stunden": {
+      "12": "?",
+      "13": "?",
+      "14": "?",
+      "15": "?",
+      "16": "?"
+     }
+    }
+   },
+   "fehlt_satz_abwesend": {
+    "text/plain": true,
+    "text/html": true
+   }
+  },
+  {
+   "betreff": "[GZ3909 1d4034] Trip compact en",
+   "lang": "en",
+   "form": "compact",
+   "name": "Trip",
+   "mail_type": "trip-briefing",
+   "zugestellt": true,
+   "kopf": {
+    "X-GZ-Mail-Type": "trip-briefing",
+    "X-GZ-Lang": "en",
+    "X-GZ-Format": "compact",
+    "To": "gregor-test+en@henemm.com"
+   },
+   "satz": {
+    "text/plain": true
+   },
+   "fragezeichen": {
+    "text/plain": "kompakt ohne Stundenverlauf (nur Satz)"
+   },
+   "fehlt_satz_abwesend": {
+    "text/plain": true
+   }
+  },
+  {
+   "betreff": "[GZ3909 1d4034] Orte full en",
+   "lang": "en",
+   "form": "full",
+   "name": "Orte",
+   "mail_type": "compare",
+   "zugestellt": true,
+   "kopf": {
+    "X-GZ-Mail-Type": "compare",
+    "X-GZ-Lang": "en",
+    "X-GZ-Format": "full",
+    "To": "gregor-test+en@henemm.com"
+   },
+   "satz": {
+    "text/plain": true,
+    "text/html": true
+   },
+   "fragezeichen": {
+    "text/plain": {
+     "genau_12_16": true,
+     "stunden": {
+      "12:00": "?",
+      "13:00": "?",
+      "14:00": "?",
+      "15:00": "?",
+      "16:00": "?"
+     }
+    },
+    "text/html": {
+     "genau_12_16": true,
+     "stunden": {
+      "12": "?",
+      "13": "?",
+      "14": "?",
+      "15": "?",
+      "16": "?"
+     }
+    }
+   },
+   "fehlt_satz_abwesend": {
+    "text/plain": true,
+    "text/html": true
+   }
+  },
+  {
+   "betreff": "[GZ3909 1d4034] Orte compact en",
+   "lang": "en",
+   "form": "compact",
+   "name": "Orte",
+   "mail_type": "compare",
+   "zugestellt": true,
+   "kopf": {
+    "X-GZ-Mail-Type": "compare",
+    "X-GZ-Lang": "en",
+    "X-GZ-Format": "compact",
+    "To": "gregor-test+en@henemm.com"
+   },
+   "satz": {
+    "text/plain": true
+   },
+   "fragezeichen": {
+    "text/plain": "kompakt ohne Stundenverlauf (nur Satz)"
+   },
+   "fehlt_satz_abwesend": {
+    "text/plain": true
+   }
+  }
+ ],
+ "pruefdaten": "Trip-Etappe mit dni_wm2=0 (bedeckt), damit Sonne-Pille und Sonne-Spalte zusammenpassen; die Fixture-Reihe ohne DNI loest im Validator den Sonne-Widerspruch auch ohne Luecke aus (unabhaengig von #3909)",
+ "validatoren": [
+  {
+   "betreff": "[GZ3909 1d4034] Trip full de",
+   "validator": "briefing_mail_validator.py",
+   "exit": 0,
+   "befunde": []
+  },
+  {
+   "betreff": "[GZ3909 1d4034] Trip compact de",
+   "validator": "briefing_mail_validator.py",
+   "exit": 0,
+   "befunde": []
+  },
+  {
+   "betreff": "[GZ3909 1d4034] Orte full de",
+   "validator": "email_spec_validator.py",
+   "exit": 0,
+   "befunde": []
+  },
+  {
+   "betreff": "[GZ3909 1d4034] Orte compact de",
+   "validator": "email_spec_validator.py",
+   "exit": 0,
+   "befunde": []
+  },
+  {
+   "betreff": "[GZ3909 1d4034] Trip full en",
+   "validator": "briefing_mail_validator.py",
+   "exit": 0,
+   "befunde": []
+  },
+  {
+   "betreff": "[GZ3909 1d4034] Trip compact en",
+   "validator": "briefing_mail_validator.py",
+   "exit": 0,
+   "befunde": []
+  },
+  {
+   "betreff": "[GZ3909 1d4034] Orte full en",
+   "validator": "email_spec_validator.py",
+   "exit": 0,
+   "befunde": []
+  },
+  {
+   "betreff": "[GZ3909 1d4034] Orte compact en",
+   "validator": "email_spec_validator.py",
+   "exit": 0,
+   "befunde": []
+  }
+ ],
+ "regression_staging_mail_pruefen": {
+  "de": {
+   "typ": "beide",
+   "exit": 0,
+   "marker": "GZM 181548-28f05f25"
+  },
+  "en": {
+   "typ": "beide",
+   "exit": 0,
+   "marker": "GZM 181548-c2a8e8a6"
+  }
+ },
+ "erster_lauf_verworfen": {
+  "tag": "GZ3909 2d8424",
+  "grund": "Pruefaufbau: Kompakt-Mails als multipart statt text/plain versendet (html=False fehlte), und die Fixture-Etappe ohne DNI loeste den Sonne-Widerspruch aus (auch ohne Luecke). Beides im zweiten Lauf behoben; Satz und ? waren schon im ersten Lauf in allen 8 Mails korrekt."
+ }
+}
