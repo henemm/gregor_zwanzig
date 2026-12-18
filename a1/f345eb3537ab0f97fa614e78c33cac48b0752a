@@ -1,0 +1,52 @@
+{
+  "verified_commit": "a1f345eb3537ab0f97fa614e78c33cac48b0752a",
+  "findings": [
+    {
+      "ac": "AC-14 Teilausfall Mail (Trip/Orte, voll/kompakt, DE/EN)",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "Erzwungener Gewitter-Teilausfall (thunder_gap nur an 12-16 Uhr Ortszeit; Orte: nur Seefeld, Innsbruck gesund), Render mit ausgeliefertem Staging-Stand a1f345eb3, Versand ueber EmailOutput ins Stalwart-Testpostfach, IMAP zurueckgelesen [GZ3909 1d4034]: 8/8 Mails zugestellt; Satz 'Gewitterdaten l\u00fcckenhaft: heute 12\u201316 Uhr ohne Daten, Einsch\u00e4tzung dort nur aus der Grundvorhersage' bzw. EN 'Thunderstorm data incomplete: today 12\u201316h without data, ...' genau einmal je Teil (Kompakt ASCII), '?' genau an 12-16 Uhr in HTML und Text, uebrige Stunden wie ohne Luecke; kein Totalausfall-Satz.",
+      "workflow": "issue-3909"
+    },
+    {
+      "ac": "AC-14 Validatoren je Mail",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "briefing_mail_validator.py (Trip) bzw. email_spec_validator.py --min-locations 2 (Orte) mit --subject-contains '[GZ3909 1d4034] <Name> <Form> <Sprache>' und --lang de/en: alle 8 Exit 0.",
+      "workflow": "issue-3909"
+    },
+    {
+      "ac": "Regression Mail",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "staging_mail_pruefen --typ beide DE (GZM 181548-28f05f25) und EN (GZM 181548-c2a8e8a6): Trip + Compare zugestellt, Validator Exit 0",
+      "workflow": "issue-3909"
+    },
+    {
+      "ac": "Telegram-Live (Regression)",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "staging_telegram_live.py auf a1f345eb3: passed=10 skipped=0 failures=0 errors=0",
+      "workflow": "issue-3909"
+    }
+  ],
+  "verified_at": "2026-12-18T15:55:35.633260+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: AC-14 Teilausfall auf Staging, Trip+Orte voll/kompakt DE/EN zugestellt und validiert; Regression staging_mail_pruefen beide DE+EN Exit 0",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "issue-3909": {
+      "verdict": "VERIFIED: AC-14 Teilausfall auf Staging, Trip+Orte voll/kompakt DE/EN zugestellt und validiert; Regression staging_mail_pruefen beide DE+EN Exit 0",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-18T15:55:35.633260+00:00"
+    }
+  }
+}
