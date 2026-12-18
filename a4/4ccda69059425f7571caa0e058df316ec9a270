@@ -1,0 +1,52 @@
+{
+  "verified_commit": "a44ccda69059425f7571caa0e058df316ec9a270",
+  "findings": [
+    {
+      "ac": "Regression Mail",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "staging_mail_pruefen --typ beide DE (GZM 180730-2c87fefc) und EN (GZM 180730-506b0021): Trip + Compare zugestellt, Validator Exit 0",
+      "workflow": "feat-3903-gewitter-luecken-sichtbar"
+    },
+    {
+      "ac": "AC Totalausfall Mail (Trip/Orte, voll/kompakt, DE/EN)",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "Erzwungener Gewitter-Totalausfall, Render mit ausgeliefertem Staging-Stand a44ccda, Versand \u00fcber EmailOutput an Test-Postfach, IMAP zur\u00fcckgelesen [GZ3903 37efec]: 8/8 Mails zugestellt, Satz 'Gewitterdaten fehlen\u2026' bzw. 'Thunderstorm data missing\u2026' und '?' in HTML und Text; Bild staging-zugestellt-de.png",
+      "workflow": "feat-3903-gewitter-luecken-sichtbar"
+    },
+    {
+      "ac": "AC Totalausfall Telegram Langform Trip/Orte DE/EN",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "14 Nachrichten \u00fcber TelegramOutput an Test-Chat zugestellt (message_id je Nachricht), Werte-Blase tr\u00e4gt '\u26a1 Gewitter ?' und den Satz; Stunden mit '?'; nicht betroffener Ort Innsbruck zeigt '\u2013'",
+      "workflow": "feat-3903-gewitter-luecken-sichtbar"
+    },
+    {
+      "ac": "Regression Telegram",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "staging_telegram_live.py passed=10 skipped=0; staging_kanal_pruefen telegram Trip+Orte DE/EN Validator Exit 0",
+      "workflow": "feat-3903-gewitter-luecken-sichtbar"
+    }
+  ],
+  "verified_at": "2026-12-18T07:45:10.915392+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Totalausfall sichtbar in 8 echt zugestellten Mails und Telegram DE/EN, Regression Mail+Telegram gr\u00fcn",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "feat-3903-gewitter-luecken-sichtbar": {
+      "verdict": "VERIFIED: Totalausfall sichtbar in 8 echt zugestellten Mails und Telegram DE/EN, Regression Mail+Telegram gr\u00fcn",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-18T07:45:10.915392+00:00"
+    }
+  }
+}
