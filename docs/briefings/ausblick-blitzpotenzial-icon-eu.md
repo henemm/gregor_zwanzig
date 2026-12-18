@@ -1,9 +1,3 @@
----
-spec_file: docs/specs/modules/ausblick_blitzpotenzial_icon_eu.md
-spec_sha256: 4a1872bc9d7caee42a54f385daaf6eb9621d06d611e7bf5c74d9da80bd98b0dc
-spec_frozen_sha256: 3047be3a256fd599fb3bafe5412517bb96e93935bcabc04047d5182c107a5b2b
----
-
 # PO-Briefing: ausblick-blitzpotenzial-icon-eu
 
 - **Spec:** docs/specs/modules/ausblick_blitzpotenzial_icon_eu.md
