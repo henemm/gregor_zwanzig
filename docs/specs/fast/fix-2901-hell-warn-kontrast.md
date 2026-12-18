@@ -4,6 +4,7 @@ type: fast
 created: 2026-12-18
 status: draft
 workflow: fix-2901-hell-warn-kontrast
+supersedes: []
 ---
 
 # Mini-Spec: Hellmodus-Kontrast für Warn-Kapsel, Warn-Toast und AvatarStack (#2901)
