@@ -6,7 +6,7 @@ updated: 2026-12-16
 status: implemented
 workflow: dwd-ausfall-erkennen-3879
 supersedes: []
-superseded_by: [feat_3888_gewitter_kurzform (AC-8)]
+superseded_by: [feat_3888_gewitter_kurzform (AC-8), feat_3903_gewitter_ausfall_sichtbar (Ort der Hinweiszeile)]
 version: "1.0"
 tags: [gewitter, dwd, ausfall, fallback, betrieb, adr-0047, adr-0140]
 ---

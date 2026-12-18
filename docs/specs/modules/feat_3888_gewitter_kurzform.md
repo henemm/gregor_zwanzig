@@ -6,6 +6,7 @@ updated: 2026-12-17
 status: implemented
 workflow: gewitter-kurzform-3888
 supersedes: [fix_3879_dwd_totalausfall (AC-8), feat_1492_s2b_fallback_sichtbarkeit (AC-7 für Gewitter)]
+superseded_by: [feat_3903_gewitter_ausfall_sichtbar (nur Bezug auf Mail und Langform in Purpose/AC-6)]
 version: "1.0"
 tags: [gewitter, kurzform, sms, premium-sms, telegram, ausfall, adr-0095]
 ---

@@ -1,0 +1,10 @@
+S1 GEFANGEN rc=1 failed=4 err=0 :: Folgetage nur erster Tag :: ['test_ac7_nur_betroffene_folgetage']
+S2 GEFANGEN rc=1 failed=8 err=0 :: Ortsname nie vorangestellt :: ['test_ac10_orte_gewitter_nur_im_ausblick_behaelt_den_satz', 'test_ac13_orte_englisch', 'test_ac2_orte_bericht_ordnet_den_hinweis_dem_ort_zu', 'test_ac2_orte_mail_satz_unter_der_uebersicht']
+S3 GEFANGEN rc=1 failed=15 err=0 :: ascii_safe ignoriert (kein !! ) :: ['test_ac10_orte_gewitter_nur_im_ausblick_behaelt_den_satz', 'test_ac11_blitzdaten_ausgefallen', 'test_ac13_orte_englisch', 'test_ac13_trip_englisch']
+S4 NICHT GEFANGEN rc=0 failed=0 err=0 :: Ort mit Fehler bekommt Satz :: []
+S5 GEFANGEN rc=1 failed=26 err=0 :: Satz ignoriert meta-Merkmal :: ['test_ac2_bericht_nennt_fehlende_gewitterdaten', 'test_ac2_orte_bericht_ordnet_den_hinweis_dem_ort_zu', 'test_ac3_kurzform_und_mail_sagen_dasselbe', 'test_ac5_leere_vertretung_steht_als_fehlend_im_bericht']
+S6 NICHT GEFANGEN rc=0 failed=0 err=0 :: Satz ignoriert Punkt-Merkmal :: []
+S7 GEFANGEN rc=1 failed=1 err=0 :: Trip-Satz auch bei abgewaehltem Gewitter :: ['test_ac10_abgewaehltes_gewitter_ohne_satz']
+S8 SKIP occurrences=0 src/output/renderers/fallback_notice.py
+S9 NICHT GEFANGEN rc=0 failed=0 err=0 :: Nacht am Ziel nicht beachtet :: []
+S10 GEFANGEN rc=1 failed=57 err=0 :: Folgetage-Satz geht der berichteten Etappe vor :: ['test_ac10_orte_gewitter_nur_im_ausblick_behaelt_den_satz', 'test_ac11_blitzdaten_ausgefallen', 'test_ac13_orte_englisch', 'test_ac13_trip_englisch']

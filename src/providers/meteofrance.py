@@ -974,6 +974,7 @@ class MeteoFranceDirectProvider:
         # ausschliesst. Reicht die gemeinsame Restzeit nicht mehr, bricht nur
         # die Anreicherung ab; die Grundvorhersage oben ist da bereits fertig.
         anreicherung_deadline = time.monotonic() + THUNDER_FETCH_DEADLINE_SECONDS
+        blitz_ausgefallen = False
         try:
             thunder = (
                 self.fetch_thunder_signals(
@@ -984,6 +985,7 @@ class MeteoFranceDirectProvider:
             )
         except ThunderSourceUnavailableError:
             thunder = {}
+            blitz_ausgefallen = True
 
         # #1507 S5c AC-2/AC-3/AC-4: zweiter Coverage-Abruf fuer den
         # Hagel-ROHWERT, derselbe Weg und dasselbe Budget. Derselbe Schalter
@@ -1039,4 +1041,15 @@ class MeteoFranceDirectProvider:
             grid_res_km=1.3,
             interp="grid_point",
         )
-        return NormalizedTimeseries(meta=meta, data=data_points)
+        reihe = NormalizedTimeseries(meta=meta, data=data_points)
+        if blitz_ausgefallen:
+            # #3903: sichtbar im Bericht. Im Journal nur der Pfad DIESER Quelle; der
+            # gemeinsame Pfad `thunder` gehoert dem Anschluss, der evtl. vertritt.
+            from providers.enrichment_health import (
+                OUTCOME_UNAVAILABLE, PATH_THUNDER, log_enrichment_call,
+            )
+            from providers.thunder_enrichment import markiere_ausfall
+
+            markiere_ausfall(reihe)
+            log_enrichment_call(f"{PATH_THUNDER}_{self.name}", OUTCOME_UNAVAILABLE)
+        return reihe

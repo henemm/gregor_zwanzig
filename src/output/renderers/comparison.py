@@ -29,7 +29,9 @@ from i18n.format import fmt_date_numeric, fmt_weekday
 from output.renderers.channel_layout import (
     CHANNEL_LIMITS, render_for_channel, selection_gap_notice,
 )
-from output.renderers.fallback_notice import build_compare_fallback_lines, build_fallback_lines
+from output.renderers.fallback_notice import (
+    build_compare_fallback_lines, build_fallback_lines, ort_gewitter_satz,
+)
 from output.renderers.telegram_blocks import (
     AMPEL_PUNKT, aufklappbar, esc, pre_tabelle, symbol as _katalog_symbol, warn_zeile, wert_zeile,
 )
@@ -48,8 +50,8 @@ from output.renderers.email.compare_html import (
     _column_legend_text, _fmt_precip_type, _fmt_thunder,
     _fmt_visibility_overview, _metric_value, _should_merge_wind_dir,
     _units_legend_text, _visible_hour_metrics, derive_row_labels, fmt_word_cell,
-    hour_cell_texts, hourly_block_visible, legend_visible,
-    loc_hail_flag, loc_thunder_signals, location_render_order, rowless_count,
+    gewitter_gezeigt, hour_cell_texts, hourly_block_visible, legend_visible,
+    loc_hail_flag, loc_thunder_gap, loc_thunder_signals, location_render_order, rowless_count,
     select_cv2_rows,
 )
 from output.renderers.email.outlook_state_hint import (
@@ -65,7 +67,7 @@ from utils.timezone import (
     first_resolvable_tz, local_dt, local_fmt, local_hour, local_stamp, location_tz, tz_abbrev,
 )
 from output.renderers.email.outlook import render_outlook_plain
-from output.metric_format import NO_VALUE, format_value, stunden_marke_erlaubt
+from output.metric_format import NO_VALUE, format_value, hat_luecke, stunden_marke_erlaubt
 # Nicht-abrufbar-Marker der SMS (sms_format.md §3.4d, Issue #3047 B-L2).
 from output.tokens.builder import UNAVAILABLE_SYMBOL as _UNAVAILABLE_SYMBOL
 from output.renderers.alert.official_alerts import (
@@ -327,6 +329,12 @@ def render_comparison_text(
     fallback_zeilen = (
         build_compare_fallback_lines(locations, lang=lang) if show_fallback_notice else []
     )
+    # Issue #3903: davor je betroffenem Ort der Satz zu fehlenden Gewitterdaten.
+    if show_fallback_notice and gewitter_gezeigt(
+            enabled_metrics, hourly_metrics if hourly_enabled else (), outlook_enabled,
+            outlook_metrics):
+        fallback_zeilen = [z for loc in locations if (z := ort_gewitter_satz(loc, lang=lang))
+                           ] + fallback_zeilen
     if fallback_zeilen:
         lines.extend(fallback_zeilen)
         lines.append("")
@@ -660,7 +668,8 @@ def _fmt_overview_cell(
     if fmt is _fmt_thunder:
         # ``summary`` (Issue #3047 B-L4): das je Ort einmal berechnete Aggregat.
         signale = loc_thunder_signals(loc_result, summary) if include_origin else None
-        return fmt_word_cell(fmt, value, lang, loc_hail_flag(loc_result, summary), signale)
+        return fmt_word_cell(fmt, value, lang, loc_hail_flag(loc_result, summary), signale,
+                             loc_thunder_gap(loc_result, summary))
     return fmt_word_cell(fmt, value, lang)
 
 # Issue #1362 (Scheibe S5b): Compare-Renderer-ID -> zentrale Katalog-Metrik-ID
@@ -836,6 +845,8 @@ def render_compare_telegram(
         aufklappbar(_telegram_legende(locations, stunden, lang))] if z)
     if zaehle_fehlende is None:
         zaehle_fehlende = enabled_metrics is not None
+    gewitter = show_fallback_notice and gewitter_gezeigt(
+        enabled_metrics, stunden[0] if hourly_enabled else (), outlook_enabled, outlook_metrics)
     # Issue #2799 S7b1c: je Ort mit Ortshoehe als Bezug; ohne Preset bleibt None.
     # Wirkt auf Wertzeilen UND Ausblick (beide lesen outlook[3]).
     return [kopf] + [
@@ -847,7 +858,7 @@ def render_compare_telegram(
              result.time_window),
             zaehle_fehlende=zaehle_fehlende, fallback=show_fallback_notice,
             vortag=(vortag or {}).get(loc_result.location.id),
-            report_type=report_type or "evening", stunden=stunden,
+            report_type=report_type or "evening", stunden=stunden, gewitter=gewitter,
         )
     ]
 
@@ -876,6 +887,7 @@ def _telegram_ort_nachrichten(
     loc_result, dedup_ids: list[str], lang: Lang, metric_formats: dict[str, bool] | None,
     unresolved_count: int, outlook: tuple, *, zaehle_fehlende: bool, fallback: bool,
     vortag=None, report_type: str = "evening", stunden: tuple = (None, False, None),
+    gewitter: bool = False,
 ) -> list[str]:
     """Steckbrief eines Ortes, von oben (#3869): ``<b>📍 Name</b>``, amtliche
     Warnungen, sichtbare Werte, Stundenverlauf, "Ggue. Vortag: ..." (#3342),
@@ -900,8 +912,10 @@ def _telegram_ort_nachrichten(
         rest.append(esc(_telegram_no_data_notice(unresolved_count, lang)))
     if fallback:
         rest += [esc(z) for z in build_fallback_lines(loc_result.forecast_meta, lang=lang)]
+    # Issue #3903: fehlende Gewitterdaten direkt unter den Werten.
+    satz = ort_gewitter_satz(loc_result, lang=lang, mit_name=False) if gewitter else ""
     return _in_nachrichten(name, [
-        *warn, "\n".join(sichtbar), *verlauf, *_telegram_vortag_zeile(vortag, report_type, lang),
+        *warn, "\n".join(sichtbar), esc(satz), *verlauf, *_telegram_vortag_zeile(vortag, report_type, lang),
         ausblick, aufklappbar(rest + quellen)], lang)
 
 
@@ -943,7 +957,9 @@ def _stunden_spalten(loc_result, stunden: tuple) -> list[tuple[dict, bool]]:
     metrics, enabled, _formats = stunden
     if metrics is None or not hourly_block_visible([loc_result], enabled):
         return []
-    return [(m, any(getattr(dp, m["key"], None) is not None for dp in loc_result.hourly_data))
+    return [(m, any(getattr(dp, m["key"], None) is not None
+                    or hat_luecke(m["key"], dp)  # #3903: zeigt `?`
+                    for dp in loc_result.hourly_data))
             for m in _visible_hour_metrics(list(metrics), _hour_zeilen())]
 
 

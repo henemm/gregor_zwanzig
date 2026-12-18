@@ -27,8 +27,9 @@ from freezegun import freeze_time
 from app.models import ThunderLevel
 from tests.helpers.briefing_html_sprache_fixture import sichtbarer_text
 from tests.helpers.gewitterquellen import (
-    AUSFALL, BERLIN, FEHLT, KEIN_AUSFALL, KORSIKA, NEW_YORK, ascii_form, ausgaenge, fr_datei,
-    gewitterdienste, journal, merkmal_von, orte_formate, trip_etappe, trip_formate, vorhersage,
+    AUSFALL, BERLIN, FEHLT, KEIN_AUSFALL, KORSIKA, NEW_YORK, OHNE_WERT, ascii_form, ausgaenge,
+    fr_datei, gewitterdienste, journal, merkmal_von, orte_formate, trip_etappe, trip_formate,
+    trip_reihe, vorhersage,
 )
 
 pytestmark = pytest.mark.timeout(60)
@@ -314,6 +315,18 @@ def test_tagesmerkmal_ein_punkt_genuegt():
     assert not _tagesmerkmal(trip_etappe().timeseries.data)
 
 
+@pytest.mark.parametrize("segmente, soll", [
+    ((KEIN_AUSFALL, AUSFALL), True), ((AUSFALL, KEIN_AUSFALL), True),
+    ((KEIN_AUSFALL, KEIN_AUSFALL), False)], ids=["letztes", "erstes", "keines"])
+def test_tagesmerkmal_uebersteht_die_etappen_verdichtung(segmente, soll):
+    """Ein Segment mit Luecke genuegt, damit die Zusammenfassung der ganzen Etappe (Quelle
+    der Ausblickzeile) das Merkmal traegt, unabhaengig von der Reihenfolge."""
+    from services.weather_metrics import aggregate_stage
+
+    etappe = aggregate_stage([trip_etappe(m) for m in segmente])
+    assert bool(etappe.thunder_gap) is soll
+
+
 @pytest.mark.parametrize("dienste", [dict(de=0.0), dict(de=42.0), dict(eu=42.0)],
                          ids=["ruhig", "gewitter", "vertretung"])
 def test_merkmal_fehlt_wenn_eine_quelle_liefert(monkeypatch, dienste):
@@ -446,11 +459,143 @@ def test_ac3_bis_ac6_trip_satz_direkt_unter_den_werten(trip_ausfall, name):
     assert _zeile_nach_den_werten(name, trip_ausfall[name]) == satz
 
 
+def _fussblock(telegram: list[str]) -> str:
+    """Aufklappbarer Block der ersten Trip-Nachricht; darin die Tages-Fusszeile."""
+    return re.search(r"<blockquote expandable>.*?</blockquote>", telegram[0], re.S).group()
+
+
+def _fuss_gewitter(telegram: list[str]) -> str:
+    """Gewitterteil der Tages-Fusszeile, ohne Symbol."""
+    return re.search(r"⚡ ([^·<\n]+?)(?= ·|<|\n|$)", _fussblock(telegram))[1]
+
+
 def test_ac6_trip_telegram_fusszeile_behauptet_kein_gewitterfrei(trip_ausfall):
     """AC-6: auch die Tages-Fusszeile im aufklappbaren Block zeigt `⚡ ?` statt `⚡ kein`."""
-    block = re.search(r"<blockquote expandable>.*?</blockquote>", trip_ausfall["telegram"][0],
-                      re.S).group()
+    block = _fussblock(trip_ausfall["telegram"])
     assert "⚡ ?" in block and "⚡ kein" not in block
+
+
+def test_ac8_trip_telegram_fusszeile_mit_fund_traegt_das_zeichen():
+    """AC-8 an der Fusszeile: der gefundene Wert steht dort wie ohne Ausfall, plus `?`."""
+    mit = _fuss_gewitter(trip_formate(AUSFALL, gewitter={11: MED})["telegram"])
+    ohne = _fuss_gewitter(trip_formate(gewitter={11: MED})["telegram"])
+    assert (mit, ohne) == ("mittel?", "mittel")
+
+
+@pytest.fixture(scope="module")
+def trip_nur_nacht() -> dict:
+    """Nur die Reihe der Nacht am Ziel ist ausgefallen, die Etappe selbst gesund."""
+    return trip_formate(KEIN_AUSFALL, nacht=AUSFALL)
+
+
+@pytest.mark.parametrize("name", TRIP)
+def test_ac3_bis_ac6_ausfall_nur_in_der_nacht(trip_nur_nacht, name):
+    """Das Tagesfenster reicht nach der Ankunft in die Nachtreihe: fehlen nur deren Daten,
+    zeigt der Tageswert `?` und der Satz steht genau einmal unter den Werten. In den
+    Mailtabellen tragen die Nachtstunden `?`, die Stunden der Etappe und der Ausblick
+    bleiben wie ohne Ausfall."""
+    stellen = trip_stellen(name, trip_nur_nacht)
+    bestand = trip_stellen(name, trip_formate())
+    assert stellen["wert"] == "Gewitter ?"
+    satz = _satz(name, FEHLT["de"])
+    assert _saetze(trip_nur_nacht[name]) == [satz]
+    assert _zeile_nach_den_werten(name, trip_nur_nacht[name]) == satz
+    assert stellen["ausblick"] == bestand["ausblick"]
+    nacht = [t for t in stellen["stunden"] if "22" in t]
+    assert len(nacht) == {"html": 2, "text": 1, "kompakt": 0, "telegram": 0}[name]
+    assert all(set(t.values()) == {"?"} for t in nacht)
+    assert ([t for t in stellen["stunden"] if "22" not in t]
+            == [t for t in bestand["stunden"] if "22" not in t])
+
+
+def test_ac6_ausfall_nur_in_der_nacht_steht_in_der_telegram_fusszeile(trip_nur_nacht):
+    """AC-6: die Fusszeile liest dasselbe Tagesfenster wie der Wert darueber."""
+    assert _fuss_gewitter(trip_nur_nacht["telegram"]) == "?"
+
+
+# Ankunft 19 Uhr Ortszeit, die letzte Stunde des Tagesfensters: dort treffen Etappe und
+# Nacht am Ziel zusammen und werden zu EINEM Punkt. Er traegt das Merkmal der Reihe, deren
+# Wert er zeigt. #3909 (Teilausfaelle) darf diese Regel neu festlegen.
+ANKUNFT_19_UHR = 18  # UTC
+
+
+def _tag_und_nacht(name: str, stellen: dict) -> tuple[list, list]:
+    """Stundentabellen der Etappe und der Nacht (an der 2-Uhr-Zeile erkannt), mit
+    geprueften Anzahlen: HTML je Desktop und Handy, Telegram ohne Nacht, Kompakt ohne beide."""
+    nacht = [t for t in stellen["stunden"] if "02" in t]
+    tag = [t for t in stellen["stunden"] if "02" not in t]
+    assert (len(tag), len(nacht)) == {"html": (2, 2), "text": (1, 1), "kompakt": (0, 0),
+                                      "telegram": (1, 0)}[name]
+    return tag, nacht
+
+
+@pytest.mark.parametrize("name", TRIP)
+@pytest.mark.parametrize("gewitter", [{}, {18: MED}], ids=["ruhig", "fund_bei_ankunft"])
+def test_ankunft_am_fensterende_nur_nacht_ausgefallen(name, gewitter):
+    """Das Tagesfenster ist ganz aus der gesunden Etappe belegt: der Tageswert bleibt wie
+    ohne Ausfall, ohne `?`. Der Satz steht genau einmal, die Nachtstunden zeigen `?`."""
+    kw = dict(gewitter=gewitter, ankunft_utc=ANKUNFT_19_UHR)
+    ausgaben = trip_formate(KEIN_AUSFALL, nacht=AUSFALL, **kw)
+    stellen, bestand = (trip_stellen(name, a) for a in (ausgaben, trip_formate(**kw)))
+    assert stellen["wert"] == bestand["wert"] and "?" not in stellen["wert"]
+    assert ("mittel" if gewitter else "kein") in stellen["wert"]
+    if name == "telegram":
+        assert _fuss_gewitter(ausgaben[name]) == ("mittel" if gewitter else "kein")
+    assert _saetze(ausgaben[name]) == [_satz(name, FEHLT["de"])]
+    tag, nacht = _tag_und_nacht(name, stellen)
+    assert all(set(t.values()) == {"?"} for t in nacht)
+    assert all("?" not in t.values() for t in tag)
+
+
+@pytest.mark.parametrize("name", TRIP)
+def test_ankunft_am_fensterende_nur_etappe_ausgefallen(name):
+    """Gegenfall: die Etappe ist ausgefallen, die Nacht gesund ⇒ Tageswert `?`, ein Satz,
+    Nachtstunden ohne `?`."""
+    ausgaben = trip_formate(AUSFALL, nacht=KEIN_AUSFALL, ankunft_utc=ANKUNFT_19_UHR)
+    stellen = trip_stellen(name, ausgaben)
+    assert stellen["wert"] == "Gewitter ?"
+    assert _saetze(ausgaben[name]) == [_satz(name, FEHLT["de"])]
+    tag, nacht = _tag_und_nacht(name, stellen)
+    assert all(set(t.values()) == {"?"} for t in tag)
+    assert all("?" not in t.values() for t in nacht)
+
+
+@pytest.mark.parametrize("etappe, nacht", [(KEIN_AUSFALL, AUSFALL), (AUSFALL, KEIN_AUSFALL)],
+                         ids=["nur_nacht", "nur_etappe"])
+def test_verschmolzene_ankunftsstunde_traegt_das_merkmal_der_etappe(etappe, nacht):
+    """Dieselbe Lage am Punkt selbst: im Bericht verdecken die uebrigen Etappenstunden, was
+    die verschmolzene Stunde traegt, weil bei Totalausfall die ganze Reihe markiert ist."""
+    from output.renderers.day_window import build_day_window_points
+    from tests.helpers.briefing_html_sprache_fixture import TZ
+
+    punkte = build_day_window_points(
+        [trip_etappe(etappe, ankunft_utc=ANKUNFT_19_UHR)], trip_reihe({}, nacht, nacht=True), TZ)
+    ankunft = [dp for dp in punkte if dp.ts.hour == ANKUNFT_19_UHR]
+    assert len(ankunft) == 1 and ankunft[0] is punkte[-1]
+    assert ankunft[0].thunder_gap is etappe.punkte
+
+
+def _pille(html: str, text: str) -> tuple[str, str, str]:
+    """(Rahmen, Hintergrund, Schrift) der Pille mit genau diesem Text."""
+    treffer = re.findall(r'<span style="([^"]*)">' + re.escape(text) + "</span>", html)
+    assert len(treffer) == 1, f"Pille {text!r}: {len(treffer)} Treffer"
+    return tuple(re.search(rf"(?:^|;){feld}([^;]*)", treffer[0])[1].strip()
+                 for feld in ("border:1px solid", "background:", "color:"))
+
+
+def test_ac3_pille_ohne_wert_ist_nicht_gruen(trip_ausfall):
+    """Entscheidung 5 (Toenung): die Pille `Gewitter ?` traegt den neutralen Ton einer
+    Groesse ohne Ampel, keine Ampelfarbe; ohne Ausfall bleibt „kein Gewitter“ gruen."""
+    from output.renderers.email.helpers import pill_html
+
+    def ton(name: str) -> tuple[str, str, str]:
+        return _pille(pill_html("x", name), "x")
+
+    gesund = trip_formate()["html"]
+    ausfall = _pille(trip_ausfall["html"], "Gewitter ?")
+    assert _pille(gesund, "kein Gewitter") == ton("ampel_green")
+    assert ausfall == ton("neutral")
+    assert ausfall not in [ton(f"ampel_{f}") for f in ("green", "yellow", "orange", "red")]
 
 
 def _validator():
@@ -554,6 +699,115 @@ def test_ac8_orte_gefundener_wert_bleibt(name):
 
 
 # ---------------------------------------------------------------------------
+# Kein Gewitterwert (`None`) statt „kein Gewitter“ (`NONE`)
+# ---------------------------------------------------------------------------
+
+def test_totalausfall_hinterlaesst_stunden_ohne_gewitterwert(monkeypatch, tmp_path):
+    """Herkunft des Zustands: Open-Meteo tot, Grundvorhersage von Météo-France, alle
+    Gewitterquellen tot ⇒ jede Stunde ohne Gewitterwert UND markiert."""
+    from tests.tdd.test_dwd_direct_fallback import _total_outage_seam
+
+    with freeze_time("2026-12-16T13:20:00+00:00", tick=True), \
+            gewitterdienste(monkeypatch) as dienste, \
+            _total_outage_seam(monkeypatch, tmp_path) as (anbieter, _om, _diag):
+        dienste.fr.grund = fr_datei(5.0)
+        reihe = anbieter.fetch_forecast(KORSIKA, enrich_ensemble=False, enrich_snow=False)
+    assert {dp.thunder_level for dp in reihe.data} == {None}
+    assert merkmal_von(reihe) == AUSFALL
+
+
+@pytest.mark.parametrize("name", ORTE)
+def test_orte_ausfall_ohne_gewitterwert(name):
+    """AC-1/AC-2 bei `None`: `?` am Wert, in jeder Stunde und im Ausblick; in Telegram
+    bleibt die Spalte `TH` stehen. Satz genau einmal."""
+    ausgaben = orte_formate(BEIDE, gewitter={"Seefeld": OHNE_WERT})
+    stellen = orte_stellen(name, ausgaben, "Seefeld")
+    assert stellen["wert"] == "?"
+    assert len(stellen["stunden"]) == (0 if name == "kompakt" else 1)
+    assert _stunden_alle(stellen, "?")
+    assert stellen["ausblick"] == dict.fromkeys(ALLE_TAGE, "?")
+    assert _saetze(ausgaben[name]) == [_satz(name, FEHLT["de"], "Seefeld")]
+
+
+@pytest.mark.parametrize("name", ORTE)
+def test_orte_ohne_gewitterwert_und_ohne_ausfall(name):
+    """AC-10 bei `None`: ausserhalb des Gitters fehlt der Wert ohne Ausfall ⇒ kein `?`,
+    kein Satz; in Telegram entfallen Wertzeile und Spalte `TH` wie bisher."""
+    ausgaben = orte_formate(GESUND, gewitter={"Seefeld": OHNE_WERT})
+    assert _saetze(ausgaben[name]) == []
+    if name == "telegram":
+        teil = _ort_teil(name, ausgaben[name], "Seefeld")
+        assert "?" not in _ganz([teil]) and "⚡" not in teil
+        assert _telegram_stunden(teil) == []
+        assert _telegram_ausblick(teil) == dict.fromkeys(ALLE_TAGE, "–")
+    else:
+        assert "?" not in json.dumps(orte_stellen(name, ausgaben, "Seefeld"))
+
+
+@pytest.mark.parametrize("name", TRIP)
+@pytest.mark.parametrize("stelle", ["wert", "stunden", "ausblick", "satz"])
+def test_trip_ausfall_ohne_gewitterwert(name, stelle):
+    """AC-3 bis AC-6 bei `None`: `?` am Wert, in jeder Stunde samt Nacht und im Ausblick,
+    Satz genau einmal."""
+    ausgaben = trip_formate(AUSFALL, folge=ALLE_TAGE, ohne_wert=True)
+    stellen = trip_stellen(name, ausgaben)
+    if stelle == "wert":
+        assert stellen["wert"] == "Gewitter ?"
+    elif stelle == "stunden":
+        assert len(stellen["stunden"]) == {"html": 4, "text": 2, "kompakt": 0,
+                                           "telegram": 1}[name]
+        assert _stunden_alle(stellen, "?")
+    elif stelle == "ausblick":
+        assert stellen["ausblick"] == dict.fromkeys(ALLE_TAGE, "?")
+    else:
+        assert _saetze(ausgaben[name]) == [_satz(name, FEHLT["de"])]
+
+
+@pytest.mark.parametrize("name", TRIP)
+@pytest.mark.parametrize("form", [
+    {"format_mode": "raw"}, {"format_mode": "symbol"}, {"format_mode": "simplified"},
+    {"format_mode": None, "use_friendly_format": True},
+    {"format_mode": None, "use_friendly_format": False},
+], ids=["roh", "symbol", "vereinfacht", "altbestand_einfach", "altbestand_roh"])
+def test_trip_ausfall_ohne_gewitterwert_in_jeder_anzeigeform(name, form):
+    """AC-3 bis AC-6 bei `None`: keine Anzeigeform von Gewitter verschluckt das `?`."""
+    ausgaben = trip_formate(AUSFALL, folge=ALLE_TAGE, ohne_wert=True, form=form)
+    stellen = trip_stellen(name, ausgaben)
+    assert stellen["wert"] == "Gewitter ?"
+    assert bool(stellen["stunden"]) == (name != "kompakt") and _stunden_alle(stellen, "?")
+    assert stellen["ausblick"] == dict.fromkeys(ALLE_TAGE, "?")
+
+
+def test_trip_telegram_andere_groesse_ohne_wert_bleibt_strich():
+    """Nur Gewitter bekommt das `?`: die Schneefallgrenze ohne Wert zeigt weiter `–`."""
+    zeilen = _blick(trip_formate(AUSFALL, ohne_wert=True)["telegram"])
+    assert [z for z in zeilen if z.endswith(("–", "?"))] == [
+        "⚡ Gewitter ?", "🌨️ Schneefallgrenze –"]
+
+
+@pytest.mark.parametrize("name", ORTE)
+@pytest.mark.parametrize("einfach", [True, False], ids=["einfach", "roh"])
+@pytest.mark.parametrize("stufen", [{}, OHNE_WERT], ids=["kein_gewitter", "kein_wert"])
+def test_orte_ausfall_in_jeder_anzeigeform(name, einfach, stufen):
+    """AC-1/AC-2: dasselbe bei den Orten, auch im Einfach-Zweig des Stundenverlaufs;
+    Telegram nennt Gewitter dann nicht unter „ohne Wert“."""
+    ausgaben = orte_formate(BEIDE, gewitter={"Seefeld": stufen}, einfach=einfach)
+    stellen = orte_stellen(name, ausgaben, "Seefeld")
+    assert stellen["wert"] == "?"
+    assert bool(stellen["stunden"]) == (name != "kompakt") and _stunden_alle(stellen, "?")
+    assert stellen["ausblick"] == dict.fromkeys(ALLE_TAGE, "?")
+    assert "ohne Wert" not in _ganz(ausgaben[name])
+
+
+@pytest.mark.parametrize("name", TRIP)
+def test_trip_ohne_gewitterwert_und_ohne_ausfall(name):
+    """AC-10 bei `None`: ohne Ausfall weder `?` noch Satz."""
+    ausgaben = trip_formate(ohne_wert=True)
+    assert "?" not in json.dumps(trip_stellen(name, ausgaben))
+    assert _saetze(ausgaben[name]) == []
+
+
+# ---------------------------------------------------------------------------
 # AC-9: ein Ort betroffen, der andere gesund
 # ---------------------------------------------------------------------------
 
@@ -635,6 +889,15 @@ def test_ac10_orte_gewitter_nur_im_ausblick_behaelt_den_satz():
     ausgaben = orte_formate(BEIDE, ohne_gewitter_in=("werte", "stunden"))
     for name in ORTE:
         assert _saetze(ausgaben[name]) == [_satz(name, FEHLT["de"], "Seefeld")], name
+
+
+@pytest.mark.parametrize("name", ORTE)
+def test_ac10_orte_gewitter_nur_im_stundenverlauf_behaelt_den_satz(name):
+    """AC-10, zweite Gegenprobe: nur der Stundenverlauf zeigt Gewitter. Die Kompakt-Mail
+    hat keinen Stundenverlauf, zeigt also kein Gewitter und bekommt keinen Satz."""
+    ausgabe = orte_formate(BEIDE, ohne_gewitter_in=("werte", "ausblick"))[name]
+    soll = [] if name == "kompakt" else [_satz(name, FEHLT["de"], "Seefeld")]
+    assert _saetze(ausgabe) == soll
 
 
 @pytest.mark.parametrize("ort, ab_h", [(NEW_YORK, 3), (BERLIN, 96), (KORSIKA, 96)],
@@ -810,6 +1073,11 @@ def test_ac14_merkmal_wird_nicht_gespeichert(merkmal):
     assert "thunder_level" in inhalt and "thunder_gap" not in inhalt
     geladen = dienst.load("trip-3903")
     assert geladen[0].aggregated.thunder_level_max == MED
+    # Auch die mitgespeicherten Aggregationsregeln kennen das Merkmal nicht, und sie
+    # kommen unveraendert zurueck (der Vortag-Vergleich der Orte prueft auf Gleichheit).
+    vorher = trip_etappe(merkmal, {12: MED}).aggregated.aggregation_config
+    assert "thunder_gap" not in vorher
+    assert geladen[0].aggregated.aggregation_config == vorher
 
 
 def test_ac14_aelterer_stand_laedt_weiter():

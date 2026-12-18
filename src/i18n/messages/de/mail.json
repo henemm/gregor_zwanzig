@@ -139,6 +139,8 @@
   "mail.fallback.gewitter_ohne_quelle": "Gewitterdaten von einer Ersatzquelle (gröbere Auflösung)",
   "mail.fallback.gewitter_quelle": "Gewitterdaten von Ersatzquelle: {name}",
   "mail.fallback.gewitter_fehlt": "Gewitterdaten fehlen: Quelle nicht erreichbar, Einschätzung nur aus der Grundvorhersage",
+  "mail.fallback.gewitter_luecke_folgetage": "Gewitterdaten lückenhaft: {tage} ohne Daten, Einschätzung dort nur aus der Grundvorhersage",
+  "mail.fallback.gewitter_warnzeile": "⚠️ {text}",
   "mail.fallback.wetter_modell": "Einzelne Wetterwerte von Ersatzmodell: {name}",
   "mail.fallback.groeber": "gröbere Auflösung",
   "mail.fallback.compare_zeile": "{ort}: {text}",

@@ -73,3 +73,38 @@ Die Orte-Mail zeigt in der Übersicht bei ausgefallener Quelle einen **grünen P
 - Vorsicht: `has_gap` (`narrow.py:383,805,823`, `notification_service.py:453`) setzt schon `?` für Zeitlücken aller Größen; der Satz nennt nur die Gewitterlücke. `meteofrance.py:982-1008` fängt den Ausfall als Hauptanbieter ohne Markierung, gehört in den Umfang.
 - Alarme lesen `thunder_level`, das unverändert bleibt; Ende-zu-Ende noch zu belegen.
 - Zeilenangaben vom Plan-Agenten, vor der Umsetzung nachprüfen.
+
+## RED-Stand und Tech-Lead-Entscheidungen für GREEN (2026-12-17)
+Rot 103, grün 157 (`docs/artifacts/feat-3903-gewitter-luecken-sichtbar/test-red-output.txt`). Tests: `tests/unit/test_gewitter_ausfall_sichtbar_3903.py`; Referenz AC-10: `tests/fixtures/gewitter_ausfall_3903/vorher.json` (nie neu aufnehmen). Der Test-Agent hat keine Probe-Umsetzung gebaut: ob alle roten Tests gemeinsam grün werden, ist unbelegt.
+
+**Entschieden**
+1. AC-11 / #3892: `meteofrance.py` setzt die Markierung und bucht `thunder_fr_direct`, nicht `thunder: unavailable` (sonst doppelt, `test_gewitter_bei_openmeteo_ausfall.py` test_ac3/test_ac5). `enrich_thunder` (Aufruf `openmeteo.py:1424`) nimmt Meta-Merkmal und `thunder_gap` bei erfolgreicher Vertretung zurück.
+2. `mit_luecke` bleibt wie in der Spec (leer = `-`, `–`, `?`). Wo Renderer „kein“/„none“ zeigen (Trip-Telegram, Trip-Klartext), übergeben sie bei Lücke den leeren Wert.
+3. Zusätzlich anzufassen: `email/outlook.py` (`_outlook_row`, ca. 690; Orte-Ausblick setzt das Merkmal aus `summary.thunder_gap`). `tests/unit/test_gewitterausfall_journal_je_quelle.py` (5 Stellen) auf `meta.thunder_unavailable` umstellen, ohne aufzuweichen.
+4. `weather_snapshot.py:426` `_serialize_summary` braucht dieselbe Ausnahme für `thunder_gap`. `api/routers/forecast.py:75` (`asdict`) darf das Feld nicht nach außen geben: ausnehmen, mit Test.
+5. Tönung neutral nur ohne gefundenen Wert; ein gefundener Wert behält Farbe und bekommt `?`.
+6. Außerhalb der Spec, unverändert lassen: Tageslage-Satz, Block „Gewitter-Vorschau“. Der grüne Punkt in der Spalte „Risiko“ bei Ausfall ist ein Nebenbefund: in der Prüfung ansehen und einordnen (möglicherweise falsche Entwarnung).
+7. AC-12: im Gesamtbericht `TH:M@12(H@13)?` (Etappe endet 13 Uhr); Spec-Wert ist am Baukasten abgedeckt.
+
+**Fundstellen für GREEN**
+- `fallback_notice.py`: Satz muss auch kommen, wenn nur `meta` markiert ist; „gezeigt“ an der Auswahl festmachen, nicht am Wert.
+- Vorhandene `?`-Muster: `mail.pille.gewitter_unbekannt` (`helpers.py:2112`), `narrow.py:383`, `:806`.
+- `weather_metrics.py:395` ff.: Tagesmerkmal samt Regel in `aggregation_config` (sonst in `aggregate_stage` verloren), `compute_extended_metrics` nimmt es mit.
+- `helpers.py`: `dp_to_row` (:135), `aggregate_night_block` (:188). Orte-Stunden: `hour_cell_texts` in `compare_html.py` speist HTML, Klartext, Telegram.
+- Orte-Telegram: `_telegram_ort_nachrichten`, Satz zwischen `sichtbar` und `verlauf`. Trip-Telegram: `narrow.py:1540` ff.
+
+## Umfang (PO 2026-12-17)
+Henning hat die Erweiterung auf höchstens 340 Zeilen App-Code freigegeben (Trip und Orte, Mail und Telegram zusammen). Darüber hinaus nicht ohne neue Frage.
+
+## Prüfstand (2026-12-17, abends)
+- Gegenprüfung dreimal BROKEN: F001 bis F004 (Testlücken), F005 (Testlücke; beim Schließen echter Fehler in `narrow.py` `_overview_teile` gefunden und behoben), F006 (Testlücke `_merge_hour`, LOW). Alle geschlossen, gezielter Lauf 2797 grün, 0 rot.
+- Offen: Abschluss-Durchgang nur über F006 und unveränderten App-Code; braucht `override` des PO (gilt 1 h). Danach qa_gate, Commit, `/60-validate`.
+- Nebenbefund Risiko-Punkt: #3910. Regel der verschmolzenen Ankunftsstunde: Kommentar in #3909.
+- Nicht gelaufen: Volllauf; Kompakt-Validator gegen echte Staging-Mail.
+
+## Nach der Gegenprüfung (2026-12-17, 22 Uhr UTC)
+- Vierter Durchgang (vom PO freigegeben): VERIFIED, Protokoll Runde 5. Volllauf danach: 11 rot, 31569 grün, alle durch #3903: Ratsche ADR-0127 (6), `thunder_gap` doppelt in Basis/Extended samt aggregation_config (3), Beispielversion in test_3101 (1), fehlende `superseded_by`-Rückverweise (1). Auftrag zur Behebung läuft.
+- Danach: Da sich App-Code ändert, stimmen die gestempelten Prüfsummen im Protokoll nicht mehr. Erst prüfen, was `qa_gate.py` verlangt; eine weitere Gegenprüfung braucht `override` des PO.
+- Sichtnachweis: `nachher.py` erzeugt `adversary-screenshot.png` (nach dem Umbau neu erzeugen und vergleichen).
+- 22:25 UTC: elf Rote behoben (Katalogfeld `luecken_feld`, `hat_luecke` in metric_format, `thunder_gap` nur noch in der Basisstufe, nicht mehr in `aggregation_config`). App-Code +339, Grenze 340. Gezielt 4370 grün. Zweiter Volllauf läuft. Danach Gegenprüfung des Umbaus (`override` des PO nötig, der letzte ist abgelaufen), erst nach Ende des Volllaufs starten (Verfälschungen ändern den Arbeitsbaum), dann stempeln und `qa_gate.py` mit `--checklist`.
+- 22:54 UTC: zweiter Volllauf grün (31580 bestanden, 0 rot). Es fehlt nur noch die Gegenprüfung des Umbaus; wartet auf `override` des PO.

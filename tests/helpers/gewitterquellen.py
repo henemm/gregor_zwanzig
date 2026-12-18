@@ -315,6 +315,8 @@ class Merkmal:
 
 KEIN_AUSFALL = Merkmal()
 AUSFALL = Merkmal(meta=True, punkte=True)
+#: Als `gewitter` eines Orts bzw. der Etappe: kein Wert (`None`) in jeder Stunde.
+OHNE_WERT = dict.fromkeys(range(24))
 #: Tage des Trip-Ausblicks nach dem 29.10.2026 (Donnerstag).
 FOLGETAGE = {"Fr": date(2026, 10, 30), "Sa": date(2026, 10, 31), "So": date(2026, 11, 1)}
 
@@ -337,27 +339,33 @@ def _markiert(reihe: NormalizedTimeseries, merkmal: Merkmal) -> NormalizedTimese
     return reihe
 
 
-def _trip_reihe(gewitter: dict, merkmal: Merkmal, *, nacht: bool = False) -> NormalizedTimeseries:
-    """29.10.2026, 6 bis 16 Uhr UTC (Ortszeit +1) bzw. die Nacht am Ziel."""
+def trip_reihe(gewitter: dict, merkmal: Merkmal, *, nacht: bool = False,
+               bis: int = 16) -> NormalizedTimeseries:
+    """29.10.2026, 6 bis `bis` Uhr UTC (Ortszeit +1) bzw. die Nacht am Ziel."""
     from app.models import ThunderLevel
     from tests.helpers.briefing_html_sprache_fixture import _dp
 
     stunden = ([(29, h) for h in range(17, 24)] + [(30, h) for h in range(0, 6)] if nacht
-               else [(29, h) for h in range(6, 17)])
+               else [(29, h) for h in range(6, bis + 1)])
     return _markiert(NormalizedTimeseries(
         meta=ForecastMeta(provider=Provider.OPENMETEO, model="icon_seamless", grid_res_km=2.2),
-        data=[_dp(t, h, gewitter=ThunderLevel.NONE if nacht else gewitter.get(h, ThunderLevel.NONE))
+        data=[_dp(t, h, gewitter=gewitter.get(h, ThunderLevel.NONE))
               for t, h in stunden]), merkmal)
 
 
-def trip_etappe(merkmal: Merkmal = KEIN_AUSFALL, gewitter: dict | None = None):
+def trip_etappe(merkmal: Merkmal = KEIN_AUSFALL, gewitter: dict | None = None,
+                ankunft_utc: int | None = None):
     """Berichtete Etappe; `gewitter`: Stufe je UTC-Stunde (leer = ruhig, Werte `NONE`).
+    `ankunft_utc`: spaetere Ankunft als 12 Uhr UTC, die Reihe reicht dann bis dorthin.
     Das Tagesaggregat rechnet der echte Verdichter."""
     from services.weather_metrics import WeatherMetricsService
     from tests.helpers.briefing_html_sprache_fixture import TZ, _segment
 
     seg = _segment()
-    seg.timeseries = _trip_reihe(gewitter or {}, merkmal)
+    if ankunft_utc is not None:
+        seg.segment = dataclasses.replace(
+            seg.segment, end_time=seg.segment.end_time.replace(hour=ankunft_utc))
+    seg.timeseries = trip_reihe(gewitter or {}, merkmal, bis=ankunft_utc or 16)
     seg.aggregated = WeatherMetricsService().compute_basis_metrics(seg.timeseries, tz=TZ)
     return seg
 
@@ -385,9 +393,16 @@ def ausblick_zeilen(lang: str = "de", ausfall: tuple = (), gewitter: dict | None
 
 def trip_formate(merkmal: Merkmal = KEIN_AUSFALL, *, folge: tuple = (),
                  gewitter: dict | None = None, folge_gewitter: dict | None = None,
-                 abgewaehlt: bool = False, lang: str = "de") -> dict:
+                 abgewaehlt: bool = False, lang: str = "de",
+                 nacht: Merkmal | None = None, ohne_wert: bool = False,
+                 form: dict | None = None, ankunft_utc: int | None = None) -> dict:
     """Trip-Abendbericht mit Nacht am Ziel und 3-Tages-Ausblick, roh wie versendet:
-    `html`, `text`, `kompakt`, `telegram` (Nachrichtenliste), dazu die Kurzformen."""
+    `html`, `text`, `kompakt`, `telegram` (Nachrichtenliste), dazu die Kurzformen.
+    `nacht`: eigenes Merkmal der Nachtreihe, ohne Angabe dasselbe wie die Etappe.
+    `ohne_wert`: `thunder_level=None` an Etappe und Nacht, keine Gewitterstunden im
+    Ausblick (sonst `NONE`, also „kein Gewitter“).
+    `form`: Anzeigeform von Gewitter als Felder der `MetricConfig` (Roh/Einfach).
+    `ankunft_utc`: siehe `trip_etappe`."""
     from freezegun import freeze_time
 
     from app.metric_catalog import build_default_display_config
@@ -399,15 +414,24 @@ def trip_formate(merkmal: Merkmal = KEIN_AUSFALL, *, folge: tuple = (),
     if abgewaehlt:
         for mc in dc.metrics:
             mc.enabled = mc.enabled and mc.metric_id != "thunder"
+    dc.metrics = [dataclasses.replace(mc, **(form or {})) if mc.metric_id == "thunder" else mc
+                  for mc in dc.metrics]
+    if ohne_wert:
+        gewitter = OHNE_WERT
+
+    def trend() -> list:
+        zeilen = ausblick_zeilen(lang, folge, folge_gewitter)
+        return [{**z, "hourly_thunder": ()} for z in zeilen] if ohne_wert else zeilen
 
     def bericht(email_format: str):
         optionen = dataclasses.replace(
             resolve_report_render_options(None, dc, "evening"), email_format=email_format)
         return TripReportFormatter().format_email(
-            [trip_etappe(merkmal, gewitter)], "Testtrip", "evening", display_config=dc,
+            [trip_etappe(merkmal, gewitter, ankunft_utc)], "Testtrip", "evening", display_config=dc,
             stage_name="Etappe 1", tz=TZ, render_options=optionen, lang=lang,
-            night_weather=_trip_reihe({}, merkmal, nacht=True),
-            multi_day_trend=ausblick_zeilen(lang, folge, folge_gewitter))
+            night_weather=trip_reihe(OHNE_WERT if ohne_wert else {}, nacht or merkmal,
+                                     nacht=True),
+            multi_day_trend=trend())
 
     with freeze_time(FESTE_RENDER_UHR):
         voll, kompakt = bericht("full"), bericht("compact")
@@ -422,13 +446,14 @@ ORTE_AUSBLICK = ("temperature", "precipitation", "thunder")
 
 
 def orte_formate(merkmale: dict, *, gewitter: dict | None = None, ohne_gewitter_in: tuple = (),
-                 lang: str = "de") -> dict:
+                 lang: str = "de", einfach: bool | None = None) -> dict:
     """Orte-Bericht mit Uebersicht, Stundenverlauf und Ausblick, roh wie versendet.
 
     `merkmale`: `{Ortsname: Merkmal}` in Abo-Reihenfolge, alle Orte mit denselben
     Wetterwerten und echtem `ThunderLevel.NONE` (kein `?` schon wegen einer Datenluecke).
     `gewitter`: `{Ortsname: {UTC-Stunde: Stufe}}`, gilt am Berichtstag und im Ausblick.
-    `ohne_gewitter_in`: Bereiche (`werte`, `stunden`, `ausblick`) mit abgewaehltem Gewitter."""
+    `ohne_gewitter_in`: Bereiche (`werte`, `stunden`, `ausblick`) mit abgewaehltem Gewitter.
+    `einfach`: Gewitter ueberall in Einfach (True) oder Roh (False); ohne Angabe ungesetzt."""
     import copy
 
     from freezegun import freeze_time
@@ -463,6 +488,11 @@ def orte_formate(merkmale: dict, *, gewitter: dict | None = None, ohne_gewitter_
           "outlook_metrics": auswahl("ausblick", ORTE_AUSBLICK, "thunder")}
     lang_kw = {**kw, "show_fallback_notice": True, "hourly_enabled": True,
                "hourly_metrics": auswahl("stunden", ORTE_STUNDEN, "thunder_level")}
+    if einfach is not None:
+        formen = {"metric_formats": {"thunder_max": einfach},
+                  "outlook_metric_formats": {"thunder": einfach}}
+        kw.update(formen)
+        lang_kw.update(formen, hourly_metric_formats={"thunder": einfach})
     with freeze_time(JETZT_UTC):
         return {"html": render_compare_html(ergebnis, **lang_kw),
                 "text": render_comparison_text(ergebnis, **lang_kw),

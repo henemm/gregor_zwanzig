@@ -244,6 +244,11 @@ class ForecastDataPoint:
     # "keine Aussage", eine leere Liste "keine tragende Zutat".
     thunder_level_signals: Optional[list[str]] = None
 
+    # Issue #3903: fuer diese Stunde fehlt der Gewitterwert, obwohl die Quelle ihn
+    # liefern sollte. Kein Wert ausserhalb des Gitters oder hinter der Reichweite
+    # ist KEINE Luecke (ADR-0140/0141). Nur zur Anzeige, nie im Schnappschuss.
+    thunder_gap: bool = False
+
     # Issue #435: Test-helper alias — some test helpers init with
     # `wind_dir_deg=` instead of `wind_direction_deg=`. We accept both;
     # __post_init__ canonicalises to wind_direction_deg.
@@ -485,6 +490,8 @@ class SegmentWeatherSummary:
     # "union_of_max_carriers"). Feldtyp `list[str]` aus demselben Grund wie
     # `ForecastDataPoint.thunder_level_signals` -- s. dort.
     thunder_level_max_signals: Optional[list[str]] = None
+    # Issue #3903: mindestens ein Punkt traegt `ForecastDataPoint.thunder_gap` (sonst None).
+    thunder_gap: Optional[bool] = None
     visibility_min_m: Optional[int] = None
 
     # Extended metrics (Feature 2.2b) - ALL None for Feature 2.1

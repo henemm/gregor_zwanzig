@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from html import escape as _html_escape
 from typing import Iterable, Optional
 
-from app.metric_catalog import get_metric
+from app.metric_catalog import LUECKEN_FELD, get_metric
 from app.models import PrecipType, ThunderLevel
 
 # Beide ThunderLevel-Skalen wohnen seit der #1196-Nacharbeit in der
@@ -45,6 +45,7 @@ from app.thunder_scale import (  # noqa: F401  (Re-Export, s.o.)
     _THUNDER_ORDER,
     THUNDER_LABEL_DE,
     THUNDER_SIGNAL_LABEL_DE,
+    mit_luecke,
     thunder_label_value,
     thunder_low_statement,
     thunder_low_statement_sentence,
@@ -456,6 +457,11 @@ def messwerte(metric_id: str, punkte: Iterable) -> list:
     paare = [(getattr(dp, feld, None), dp.ts) for dp in punkte]
     return [(w, ts) for w, ts in paare
             if w is not None and not (metric_id in NULL_KEIN_WERT and w <= 0)]
+
+
+def hat_luecke(groesse: object, punkt: object) -> bool:
+    """Fehlen an diesem Stundenpunkt die Daten der Groesse (#3903, ``LUECKEN_FELD``)?"""
+    return bool(getattr(punkt, LUECKEN_FELD.get(groesse, ""), False))
 
 
 def _stufe(metric_id: str, wert, *, ampel: Optional[dict]) -> Optional[str]:
@@ -963,12 +969,14 @@ from app.thunder_scale import format_hail_note  # noqa: E402,F401
 def gewitter_stufenwort(zelle: str) -> str:
     """Issue #3840: Stufenwort einer Gewitterzelle fuer schmale Tabellen --
     ``⚡mittel · CAPE · Hagel: ja`` -> ``mittel``; ``leicht@11(hoch@15)`` -> die
-    Spitze ``hoch``; Uhrzeit, Herkunft und Hagel stehen als Vermerk daneben."""
+    Spitze ``hoch``; Uhrzeit, Herkunft und Hagel stehen als Vermerk daneben.
+    Das Lueckenzeichen ``?`` der Zelle bleibt am Wort (#3903)."""
     import re as _re
 
-    kern = zelle.split(" · ")[0].lstrip("⚡")
+    kern = zelle.replace("?", "").split(" · ")[0].lstrip("⚡")
     spitze = _re.search(r"\(([^@)]+)", kern)
-    return (spitze.group(1) if spitze else kern.split("@")[0]).strip() or NO_VALUE
+    wort = (spitze.group(1) if spitze else kern.split("@")[0]).strip() or NO_VALUE
+    return mit_luecke(wort, "?" in zelle)
 
 
 def ausblick_wert(metric_id: str, zelle: str, spalten_einheit: str) -> str:

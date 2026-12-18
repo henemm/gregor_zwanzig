@@ -1,0 +1,61 @@
+M1 src/output/metric_format.py rc=1 rot=24 restored=True
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac8_orte_gefundener_wert_bleibt[html]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac8_orte_gefundener_wert_bleibt[text]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac8_orte_gefundener_wert_bleibt[telegram]
+M2 src/output/metric_format.py rc=1 rot=16 restored=True
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac8_orte_gefundener_wert_bleibt[html]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac8_orte_gefundener_wert_bleibt[text]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac8_orte_gefundener_wert_bleibt[telegram]
+M3 src/app/metric_catalog.py rc=1 rot=79 restored=True
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac3_ac4_ac6_trip_stundenverlauf[html]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac3_ac4_ac6_trip_stundenverlauf[text]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac3_ac4_ac6_trip_stundenverlauf[telegram]
+M4 src/services/weather_metrics.py rc=1 rot=45 restored=True
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac8_orte_gefundener_wert_bleibt[html]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac8_orte_gefundener_wert_bleibt[text]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac8_orte_gefundener_wert_bleibt[kompakt]
+M5 src/services/weather_metrics.py rc=1 rot=2 restored=True
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_tagesmerkmal_uebersteht_die_etappen_verdichtung[letztes]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_tagesmerkmal_uebersteht_die_etappen_verdichtung[erstes]
+M6 src/services/weather_metrics.py rc=1 rot=1 restored=True
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_tagesmerkmal_uebersteht_die_etappen_verdichtung[keines]
+M7 src/services/weather_metrics.py rc=1 rot=1 restored=True
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_tagesmerkmal_ein_punkt_genuegt
+M8 src/services/weather_snapshot.py rc=1 rot=3 restored=True
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac14_merkmal_wird_nicht_gespeichert[ausfall]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac14_merkmal_wird_nicht_gespeichert[gesund]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac14_aelterer_stand_laedt_weiter
+M9 api/routers/forecast.py rc=1 rot=1 restored=True
+    FAILED tests/unit/test_forecast_antwort_ohne_gewitterluecke.py::test_antwort_nennt_das_ausfallmerkmal_der_stunden_nicht
+M10 src/output/renderers/narrow.py rc=1 rot=7 restored=True
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_trip_ausfall_ohne_gewitterwert[wert-telegram]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_trip_ausfall_ohne_gewitterwert_in_jeder_anzeigeform[vereinfacht-telegram]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_trip_ausfall_ohne_gewitterwert_in_jeder_anzeigeform[altbestand_einfach-telegr
+M11 src/output/renderers/narrow.py rc=1 rot=7 restored=True
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_trip_ausfall_ohne_gewitterwert[wert-telegram]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_trip_ausfall_ohne_gewitterwert_in_jeder_anzeigeform[vereinfacht-telegram]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_trip_ausfall_ohne_gewitterwert_in_jeder_anzeigeform[altbestand_einfach-telegr
+M12 src/output/renderers/email/helpers.py rc=1 rot=45 restored=True
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac3_ac4_ac6_trip_stundenverlauf[html]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac3_ac4_ac6_trip_stundenverlauf[text]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac3_ac4_ac6_trip_stundenverlauf[telegram]
+M13 src/output/renderers/email/compare_html.py rc=1 rot=24 restored=True
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac8_orte_gefundener_wert_bleibt[html]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac8_orte_gefundener_wert_bleibt[text]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac8_orte_gefundener_wert_bleibt[telegram]
+M14 src/output/renderers/compare_outlook_metric_ids.py rc=1 rot=15 restored=True
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac5_trip_kompakt_bleibt_gueltig[folge_etappen-de]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac5_trip_kompakt_bleibt_gueltig[folge_etappen-en]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac7_nur_betroffene_folgetage[sa-html]
+M15 src/output/renderers/comparison.py rc=1 rot=3 restored=True
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_orte_ausfall_in_jeder_anzeigeform[kein_wert-einfach-telegram]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_orte_ausfall_in_jeder_anzeigeform[kein_wert-roh-telegram]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_orte_ausfall_ohne_gewitterwert[telegram]
+M16 src/output/renderers/narrow.py rc=1 rot=5 restored=True
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac3_bis_ac6_trip_wert[telegram]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac3_bis_ac6_ausfall_nur_in_der_nacht[telegram]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ankunft_am_fensterende_nur_etappe_ausgefallen[telegram]
+M17 src/app/metric_catalog.py rc=1 rot=24 restored=True
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac8_orte_gefundener_wert_bleibt[html]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac8_orte_gefundener_wert_bleibt[text]
+    FAILED tests/unit/test_gewitter_ausfall_sichtbar_3903.py::test_ac8_orte_gefundener_wert_bleibt[telegram]

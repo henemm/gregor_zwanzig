@@ -62,7 +62,8 @@ _HOURLY_ENUM_FIELDS: dict[str, type] = {
 # Issue #3106 (ADR-0122): Stundenfelder, die NIE in einen Schnappschuss
 # gehen. `cloud_total_model_pct` ist reine Transparenz im Speicher; ein
 # zurueckgerollter Stand kennt das Feld nicht und scheiterte sonst beim Laden.
-NICHT_PERSISTIERTE_FELDER: frozenset[str] = frozenset({"cloud_total_model_pct"})
+# `thunder_gap` (#3903): reine Anzeige, auch als Tagesmerkmal ausgenommen.
+NICHT_PERSISTIERTE_FELDER: frozenset[str] = frozenset({"cloud_total_model_pct", "thunder_gap"})
 
 # Issue #1987: erkennt den DATIERTEN Snapshot `{trip_id}_{YYYY-MM-DD}.json` —
 # und nur ihn. Trennt die Aufraeumung von den Nachbardateien desselben Trips
@@ -424,10 +425,10 @@ class WeatherSnapshotService:
 
 
 def _serialize_summary(summary: SegmentWeatherSummary) -> dict:
-    """Serialize SegmentWeatherSummary to dict, omitting None values."""
+    """Serialize SegmentWeatherSummary to dict, omitting None values and NICHT_PERSISTIERTE_FELDER."""
     result = {}
     for field_name, value in vars(summary).items():
-        if value is None:
+        if value is None or field_name in NICHT_PERSISTIERTE_FELDER:
             continue
         if field_name == "aggregation_config":
             if value:

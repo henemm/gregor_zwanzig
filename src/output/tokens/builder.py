@@ -10,6 +10,7 @@ from app.ampel import (
     ampel_schaerfe, ampel_stufe, bezug_rel_sms, faerbt_an, gelb_oder_schlechter,
     schlimmster_index, schwellen_aus_ampel,
 )
+from app.thunder_scale import mit_luecke
 from utils.ascii_fold import fold_ascii
 
 from output.metric_format import messwerte
@@ -242,14 +243,6 @@ def _gap_or(value: str, has_gap: bool) -> str:
     return "?" if value == "-" and has_gap else value
 
 
-def _mit_gewitterausfall(value: str, value_suffix: str) -> str:
-    """Issue #3888: Gewitterquelle ausgefallen. Ohne gefundenen Wert ``?`` (vor
-    dem Hagel-Suffix), sonst bleibt der Wert und ``?`` steht ganz am Ende."""
-    if value in ("-", "?"):
-        return f"?{value_suffix}"
-    return f"{value}{value_suffix}?"
-
-
 def _mk_metric(symbol: str, samples: tuple, spec: Optional[MetricSpec],
                rt: ReportType, is_level: bool = False,
                has_gap: bool = False, value_suffix: str = "",
@@ -286,8 +279,7 @@ def _mk_metric(symbol: str, samples: tuple, spec: Optional[MetricSpec],
         # Issue #1483: die Regel steht jetzt in _gap_or() (geteilt mit den
         # Temperatur-Token) — reines Refactoring, kein Verhaltenswechsel.
         value = _gap_or(value, has_gap)
-    value = (_mit_gewitterausfall(value, value_suffix) if thunder_unavailable
-             else f"{value}{value_suffix}")
+    value = mit_luecke(value, thunder_unavailable, value_suffix)
     return Token(
         symbol=symbol, value=value, category="forecast",
         priority=PRIORITY.get(symbol, 5),

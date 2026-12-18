@@ -771,6 +771,9 @@ def _outlook_row(
         # tests/tdd/test_trip_outlook_parity.py). `thunder` bleibt unberuehrt
         # (AC-10).
         "hail": getattr(summary, "hail_flag", None),
+        # Issue #3903: Gewitterdaten dieses Tages fehlen (Orte; beim Trip setzt der
+        # Zeitplaner denselben Schluessel je Etappe). Ohne Luecke zeichengleich.
+        "thunder_unavailable": getattr(summary, "thunder_gap", False) or None,
         "confidence_pct": _conf_pct,
         "rain_probability_pct": getattr(summary, "pop_max_pct", None),
         # Issue #1653: konfiguriertes Tagesfenster fuer die Tag/Nacht-Trennung

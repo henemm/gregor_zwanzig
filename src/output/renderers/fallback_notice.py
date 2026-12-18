@@ -166,7 +166,7 @@ def select_fallback_meta(segments) -> Optional["ForecastMeta"]:
 
 
 def build_fallback_lines(meta: Optional["ForecastMeta"], *, lang: Lang = "de") -> list:
-    """Liefert 0 bis 3 fertige Klartext-Zeilen zur Herkunfts-Vertretung.
+    """Liefert 0 bis 2 fertige Klartext-Zeilen zur Herkunfts-Vertretung.
 
     Reine Funktion, kein Rendering-Format -- die drei Renderer entscheiden
     selbst ueber Verpackung (HTML/Plain/Telegram).
@@ -183,8 +183,8 @@ def build_fallback_lines(meta: Optional["ForecastMeta"], *, lang: Lang = "de") -
     2. Wetterzeile, wenn ``fallback_model`` gesetzt ist UND
        ``fallback_reason != "thunder_source_unavailable"``.
 
-    Dazu unabhaengig von jedem ``fallback_*`` die Ausfallzeile, wenn
-    ``thunder_unavailable`` gesetzt ist (#3879).
+    Der Ausfall ohne Vertretung (``thunder_unavailable``) steht seit #3903
+    nicht hier, sondern unter den Werten (``gewitter_luecken_satz``).
     """
     if meta is None:
         return []
@@ -218,9 +218,6 @@ def build_fallback_lines(meta: Optional["ForecastMeta"], *, lang: Lang = "de") -
             name, grob = _quelle_klartext(modell)
             klammer = " (%s)" % t("mail.fallback.groeber", lang) if grob else ""
             lines.append(t("mail.fallback.gewitter_quelle", lang, name=name) + klammer)
-
-    if getattr(meta, "thunder_unavailable", False):
-        lines.append(t("mail.fallback.gewitter_fehlt", lang))
 
     if hat_wetter:
         # R4 — Metrikliste ABZUEGLICH der Gewitter-Feldnamen: die stehen dort
@@ -266,3 +263,53 @@ def build_compare_fallback_lines(location_results, *, lang: Lang = "de") -> list
         for text in build_fallback_lines(getattr(lr, "forecast_meta", None), lang=lang):
             zeilen.append(t("mail.fallback.compare_zeile", lang, ort=ort, text=text))
     return zeilen
+
+
+# --- Gewitterausfall unter den Werten (#3903), EIN Satz fuer Trip und Orte ---
+
+def gewitter_luecken_satz(ausfall: bool, folgetage=(), *, lang: Lang, ort: str = "",
+                          ascii_safe: bool = False) -> str:
+    """Fertige Zeile direkt unter den Werten, ``""`` ohne Luecke. ``ausfall``
+    (berichtete Etappe bzw. Ort) geht den ``folgetage``n (Wochentagskuerzel)
+    vor; ``ascii_safe`` = Kompakt-Mail mit ``!! `` statt ``⚠️``."""
+    if ausfall:
+        text = t("mail.fallback.gewitter_fehlt", lang)
+    elif folgetage:
+        text = t("mail.fallback.gewitter_luecke_folgetage", lang, tage=", ".join(folgetage))
+    else:
+        return ""
+    if ort:
+        text = t("mail.fallback.compare_zeile", lang, ort=ort, text=text)
+    return f"!! {text}" if ascii_safe else t("mail.fallback.gewitter_warnzeile", lang, text=text)
+
+
+def _gewitter_luecke(meta, punkte) -> bool:
+    """Ausfallmerkmal an der Reihe oder an einem ihrer Punkte."""
+    return bool(getattr(meta, "thunder_unavailable", False)) or any(
+        getattr(dp, "thunder_gap", False) for dp in punkte or ())
+
+
+def trip_gewitter_satz(segments, night_weather, trend, outlook_metrics, *, werte_gezeigt: bool,
+                       lang: Lang, ascii_safe: bool = False) -> str:
+    """Satz des Trip-Berichts. Nur wo Gewitter auch gezeigt wird: die berichtete
+    Etappe samt Nacht am Ziel bei ``werte_gezeigt``, die Folge-Etappen
+    (``trend``-Zeilen) bei einer Gewitterspalte im Ausblick."""
+    from output.renderers.compare_outlook_metric_ids import ausblick_zeigt_gewitter
+
+    reihen = [getattr(s, "timeseries", None) for s in segments or ()] + [night_weather]
+    ausfall = werte_gezeigt and any(
+        _gewitter_luecke(r.meta, r.data) for r in reihen if r is not None)
+    folgetage = [z.get("weekday", "") for z in trend or ()
+                 if z.get("thunder_unavailable") and ausblick_zeigt_gewitter(outlook_metrics)]
+    return gewitter_luecken_satz(ausfall, folgetage, lang=lang, ascii_safe=ascii_safe)
+
+
+def ort_gewitter_satz(loc_result, *, lang: Lang, mit_name: bool = True,
+                      ascii_safe: bool = False) -> str:
+    """Satz EINES Orts (``mit_name=False``: im eigenen Abschnitt des Orts)."""
+    if loc_result.error is not None:
+        return ""
+    return gewitter_luecken_satz(
+        _gewitter_luecke(loc_result.forecast_meta,
+                         [*loc_result.hourly_data, *loc_result.outlook_hourly_data]),
+        lang=lang, ort=loc_result.location.name if mit_name else "", ascii_safe=ascii_safe)

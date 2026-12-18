@@ -730,6 +730,7 @@ class TripReportFormatter:
         row["_thunder_signals"] = union_of_max_carriers(
             (dp.thunder_level, getattr(dp, "thunder_level_signals", None)) for dp in dps
         )
+        row["_thunder_gap"] = any(getattr(dp, "thunder_gap", False) for dp in dps)  # #3903
 
         return row
 
@@ -773,6 +774,7 @@ class TripReportFormatter:
         # Kennzeichen der Stunde — Quelle des Doppelrings in der Gewitter-Spalte.
         row["_hail_flag"] = getattr(dp, "hail_flag", None)
         row["_thunder_signals"] = getattr(dp, "thunder_level_signals", None)
+        row["_thunder_gap"] = getattr(dp, "thunder_gap", False)  # #3903: `?` am Wert
         return row
 
     # ------------------------------------------------------------------

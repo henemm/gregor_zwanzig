@@ -25,12 +25,13 @@ from zoneinfo import ZoneInfo
 
 from app.day_window import hour_in_window
 from app.metric_catalog import (
-    AMPEL_METRIC_IDS, FENSTER_METRIC_IDS, get_col_defs, get_metric, get_metric_by_col_key,
+    AMPEL_METRIC_IDS, FENSTER_METRIC_IDS, LUECKEN_FELD, get_col_defs, get_metric, get_metric_by_col_key,
 )
 from app.models import (
     ForecastDataPoint, NormalizedTimeseries, ThunderLevel,
     UnifiedWeatherDisplayConfig,
 )
+from app.thunder_scale import mit_luecke
 from utils.geo import degrees_to_compass
 from utils.timezone import local_dt, local_fmt, local_hour
 
@@ -764,6 +765,14 @@ def fmt_val(key: str, val, *, friendly_keys: set[str] | None = None,
     When provided, HTML-Ampel fires iff key in indicator_keys (for wind/gust/
     precip/pop/cape). Roh-Modus gets bare number, no highlight spans.
     """
+    luecke = bool(row and row.get(f"_{LUECKEN_FELD.get(key)}"))
+    if luecke and val in (None, ThunderLevel.NONE):
+        # Issue #3903: Daten dieser Stunde fehlen. Ohne Fund nur `?` (auch kein
+        # gruener Punkt), sonst unten die uebliche Zelle mit `?` dahinter.
+        from output.metric_format import format_hail_note
+        note = format_hail_note(row.get("_hail_flag"), lang=lang)
+        return mit_luecke("–", True, f" · {note}" if note else "")
+
     if val is None:
         return "–"
 
@@ -825,12 +834,12 @@ def fmt_val(key: str, val, *, friendly_keys: set[str] | None = None,
             note = format_hail_note(row.get("_hail_flag") if row else None, lang=lang)
             if note:
                 teile.append(note)
-            return " · ".join(teile)
+            return mit_luecke(" · ".join(teile), luecke)
         # Issue #2792 S1c-4b (AC-5): Kreis aus der zentralen Abbildung.
         band = _thunder_band(val, ampel=ampel)
         if band is None:
-            return "–"
-        return _ampel_dot_css(band, hail=hail)
+            return mit_luecke("–", luecke)
+        return mit_luecke(_ampel_dot_css(band, hail=hail), luecke)
     if key in ("temp", "felt", "dewpoint"):
         return f"{val:.1f}"
     if key in ("wind", "gust"):
@@ -2077,6 +2086,7 @@ def _pill_for_metric(
         )
         _herkunft = ", ".join(thunder_signal_label(n) for n in _traeger or [])
         _origin_suffix = f" · {_herkunft}" if _herkunft else ""
+        _luecke = any(getattr(dp, "thunder_gap", False) for dp in all_dps)  # #3903
         if first_thunder_ts is not None:
             first_hh = local_hour(first_thunder_ts, tz)
             peak_hh = local_hour(peak_ts or first_thunder_ts, tz)
@@ -2106,11 +2116,13 @@ def _pill_for_metric(
                 _kopf = t("mail.pille.gewitter_stufe", lang, stufe=_stufe)
             _satz = t("mail.pille.gewitter_ab", lang, kopf=_kopf,
                       ab=f"{first_hh:02d}:00", um=f"{peak_hh:02d}:00")
-            return (f"{_satz}{_origin_suffix}{_hail_suffix}", _tone)
+            return (mit_luecke(f"{_satz}{_origin_suffix}", _luecke, _hail_suffix), _tone)
         # Issue #1331: Ziel-Datenluecke (Ankunft->19 Uhr unbeobachtet) darf
-        # keine positive Entwarnung "kein Gewitter" vortaeuschen.
-        if has_gap:
-            return (t("mail.pille.gewitter_unbekannt", lang) + _hail_suffix, "ampel_yellow")
+        # keine positive Entwarnung "kein Gewitter" vortaeuschen. #3903: ebenso bei
+        # ausgefallener Gewitterquelle, dann ohne Ampelton.
+        if has_gap or _luecke:
+            return (t("mail.pille.gewitter_unbekannt", lang) + _hail_suffix,
+                    "ampel_yellow" if has_gap else "neutral")
         return (t("mail.pille.kein_gewitter", lang) + _hail_suffix, "ampel_green")
 
     if metric_id == "visibility":
