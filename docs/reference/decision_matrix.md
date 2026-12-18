@@ -374,6 +374,7 @@ liefert der Abruf `{}`, der Spread fehlt still. Die Freigabe des Hosts für Stag
 bleibt bestehen. Kontingent-Hintergrund: Abschnitt „Kontingent-Regeln (Open-Meteo)“.
 
 **Modellende-Ergänzung (ADR-0141, #3901):** Ein zusätzlicher Forecast-Abruf je Ort und Abruf entsteht nur, wenn das Erstmodell vor dem Ende des Abrufzeitraums endet; ein Abruf je Kandidatenmodell, unter der gemeinsamen Frist `deadline_at`. Reicht das Erstmodell bis zum Ende, kein Zusatzabruf.
+Für den Trip-Ausblick (Etappen-Trend, Gewitter-Fallback, Issue #3904) endet der Abrufzeitraum erst an der Ortsmitternacht des Ankunftstags (`ergaenzen_bis`); bis dahin fehlende Stunden kommen aus dem nächsten Modell, auch wenn die Ankunft früher liegt. Der Nachtzusatz zeigt so ein Gewitter nach dem Modellende. Etappenwerte, Aufrufer ohne `ergaenzen_bis` und die Abrufzahl ohne Modellende-Lücke bleiben unverändert.
 
 ## Kontingent-Regeln (Météo-France)
 
