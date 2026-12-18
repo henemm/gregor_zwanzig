@@ -550,8 +550,9 @@ def _segments_to_normalized_forecast(
         sunshine_hours=sunshine_hours,
         pressure_avg_hpa=pressure_avg_hpa,
         # Issue #3888: dieselbe Auswahl wie der Hinweis in Mail und Telegram-Langform.
-        thunder_unavailable=getattr(
-            select_fallback_meta(segments), "thunder_unavailable", False),
+        thunder_unavailable=bool(getattr(
+            select_fallback_meta(segments), "thunder_unavailable", False)) or any(
+            getattr(dp, "thunder_gap", False) for dp in window_points),  # #3909
     )
     # Issue #1349: Flag ueber die Segmente aggregieren (Muster identisch zum
     # E-Mail-Renderer, output/renderers/email/unavailable_hint.py) — die

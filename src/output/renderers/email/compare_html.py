@@ -743,15 +743,23 @@ def loc_thunder_gap(loc: LocationResult, summary=None) -> bool:
     return bool(getattr(summary, "thunder_gap", False))
 
 
+def gewitter_bereiche(enabled_metrics, hourly_metrics, outlook_enabled: bool,
+                      outlook_metrics) -> tuple[bool, bool]:
+    """Issue #3909: (Uebersicht oder Stundenverlauf, Ausblick) tragen Gewitter? Der
+    Satz nennt nur Luecken, die dort auch als `?` sichtbar sind (Trip-Regel)."""
+    from output.renderers.compare_outlook_metric_ids import ausblick_zeigt_gewitter
+
+    return (enabled_metrics is None or "thunder_max" in enabled_metrics
+            or "thunder_level" in (hourly_metrics or ()),
+            bool(outlook_enabled and ausblick_zeigt_gewitter(outlook_metrics)))
+
+
 def gewitter_gezeigt(enabled_metrics, hourly_metrics, outlook_enabled: bool,
                      outlook_metrics) -> bool:
     """Issue #3903: traegt Uebersicht, Stundenverlauf (leer = aus) oder Ausblick
     der Orte Gewitter? Nur dann gehoert der Ausfallsatz in den Bericht."""
-    from output.renderers.compare_outlook_metric_ids import ausblick_zeigt_gewitter
-
-    return (enabled_metrics is None or "thunder_max" in enabled_metrics
-            or "thunder_level" in (hourly_metrics or ())
-            or (outlook_enabled and ausblick_zeigt_gewitter(outlook_metrics)))
+    return any(gewitter_bereiche(enabled_metrics, hourly_metrics, outlook_enabled,
+                                 outlook_metrics))
 
 
 def _cv2_katalog_id(metric_id: str) -> Optional[str]:
@@ -1041,16 +1049,17 @@ def _render_selection_gap_html(count: int, lang: Lang = "de") -> str:
 
 
 def _render_fallback_notice_html(locations: list[LocationResult], lang: Lang = "de",
-                                 *, gewitter: bool = False) -> str:
+                                 *, gewitter: tuple = (False, False)) -> str:
     """Vertretungshinweis je Ort unter der Uebersicht (Issue #1563, Spec R5).
 
     Zeilen aus dem geteilten Baustein ``build_compare_fallback_lines``
     (Formulierung einzig in ``fallback_notice``); ohne Zeilen ``""`` (AC-4).
-    ``gewitter`` (#3903): der Bericht zeigt Gewitter, davor je Ort der Ausfallsatz.
+    ``gewitter`` (#3903/#3909): (Werte, Ausblick) zeigen Gewitter, davor je Ort der Satz.
     """
     from output.renderers.fallback_notice import build_compare_fallback_lines, ort_gewitter_satz
 
-    zeilen = [z for loc in locations if gewitter and (z := ort_gewitter_satz(loc, lang=lang))]
+    zeilen = [z for loc in locations
+              if any(gewitter) and (z := ort_gewitter_satz(loc, lang=lang, bereiche=gewitter))]
     zeilen += build_compare_fallback_lines(locations, lang=lang)
     if not zeilen:
         return ""
@@ -2135,7 +2144,7 @@ def render_compare_html(
     )
     # Issue #1563: leer ohne Vertretung -> faellt durch den `if part`-Filter.
     fallback_html = (
-        _render_fallback_notice_html(locations, lang, gewitter=gewitter_gezeigt(
+        _render_fallback_notice_html(locations, lang, gewitter=gewitter_bereiche(
             enabled_metrics, hourly_metrics if hourly_enabled else (), outlook_enabled,
             outlook_metrics)) if show_fallback_notice else ""
     )

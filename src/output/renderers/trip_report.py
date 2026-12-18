@@ -44,7 +44,7 @@ from app.profile import ActivityProfile
 from i18n import Lang
 from output.renderers.channel_layout import CHANNEL_LIMITS
 from output.renderers.day_window import (
-    display_end_time, resolve_configured_window, segment_window_points,
+    ankunft_ohne_luecke, display_end_time, resolve_configured_window, segment_window_points,
 )
 import services.alert_urgency as alert_urgency
 from services.alert_channel_threshold import resolve_threshold
@@ -179,7 +179,8 @@ class TripReportFormatter:
         # #2799 S7b1a: mit Bezugshoehe (hoechster Wegpunkt der Etappe).
         _ampel = ampel_mit_bezug(resolve_ampel(_dc_uncollapsed), bezug_fuer(stage_stats))
         seg_tables = self._window_rows(
-            segments, dc, ampel=_ampel, start_hour=_dw_start, end_hour=_dw_end)
+            segments, dc, ampel=_ampel, start_hour=_dw_start, end_hour=_dw_end,
+            night_weather=night_weather)
 
         # Night rows (both report types — Issue #1313, gated via dc.show_night_block)
         night_rows = []
@@ -319,7 +320,8 @@ class TripReportFormatter:
             "metrics": telegram_metric_configs(_telegram_rows, _dc_uncollapsed),
         })
         seg_tables_telegram = self._window_rows(
-            segments, _dc_telegram, ampel=_ampel, start_hour=_dw_start, end_hour=_dw_end)
+            segments, _dc_telegram, ampel=_ampel, start_hour=_dw_start, end_hour=_dw_end,
+            night_weather=night_weather)
         # Adversary F004 (S2-Fix-Runde): dc=_dc_telegram statt dc=_dc_uncollapsed
         # -- render_telegram_bubbles() liest dc NICHT nur fuer die
         # Spalten-/Zeilenermittlung (render_for_channel(), idempotent gegen
@@ -563,13 +565,17 @@ class TripReportFormatter:
     def _window_rows(
         self, segments: list[SegmentWeatherData], dc: UnifiedWeatherDisplayConfig,
         *, ampel: dict, start_hour: int, end_hour: int,
+        night_weather: Optional[NormalizedTimeseries] = None,
     ) -> list[list[dict]]:
         """Stundenzeilen je Etappenteil im Tagesfenster (#3091, EINE Regel:
-        ``day_window.segment_window_points``)."""
+        ``day_window.segment_window_points``); #3909: Ankunftsstunde wie
+        ``_merge_hour`` (``ankunft_ohne_luecke``)."""
         return [
             self._extract_hourly_rows(
                 s, dc, ampel=ampel,
-                points=segment_window_points(segments, i, self._tz, start_hour, end_hour),
+                points=ankunft_ohne_luecke(
+                    segment_window_points(segments, i, self._tz, start_hour, end_hour),
+                    segments, night_weather, self._tz),
             )
             for i, s in enumerate(segments)
         ]

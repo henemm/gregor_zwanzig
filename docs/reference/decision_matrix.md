@@ -332,6 +332,8 @@ Grundvorhersage, läuft derselbe Gewitter-Anschluss samt Vertretung, Journalzeil
 Hinweis „Gewitterdaten fehlen". Hat der Direktanbieter die Gewittersignale schon selbst
 geliefert (`fr_direct`), verhindert der Füll-Wächter einen zweiten Abruf.
 
+**Teilausfall einzelner Stunden (#3909, seit 2026-12-18).** Fehlt der Gewitterwert nur für einzelne Stunden (Abruffehler oder leeres Zeitbudget), bucht das Journal für diesen Pfad `partial` statt `ok`, genau eine Zeile je Störung und Quelle. `partial` zählt im Wächter als Erfolg (`last_success_at`, `failing_since`) und löst keinen Alarm aus; ein Totalausfall bleibt `unavailable`. Die betroffenen Stunden tragen `thunder_gap` (Darstellung siehe `renderer_email_spec.md`). Maske/Gitter und Modellreichweite zählen nie als Lücke (ADR-0140/0141). Spec: `docs/specs/modules/feat_3909_gewitter_teilausfall_kennzeichnen.md`.
+
 ## Kontingent-Regeln (Open-Meteo)
 
 Der Radar-Pfad dominiert den API-Verbrauch (#1329): geteilter Forecast-Cache +

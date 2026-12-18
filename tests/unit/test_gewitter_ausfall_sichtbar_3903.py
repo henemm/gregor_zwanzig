@@ -514,8 +514,8 @@ def test_ac6_ausfall_nur_in_der_nacht_steht_in_der_telegram_fusszeile(trip_nur_n
 
 
 # Ankunft 19 Uhr Ortszeit, die letzte Stunde des Tagesfensters: dort treffen Etappe und
-# Nacht am Ziel zusammen und werden zu EINEM Punkt. Er traegt das Merkmal der Reihe, deren
-# Wert er zeigt. #3909 (Teilausfaelle) darf diese Regel neu festlegen.
+# Nacht am Ziel zusammen und werden zu EINEM Punkt. Seit #3909 (AC-11) ist er Luecke nur,
+# wenn ALLE beteiligten Punkte Luecke tragen; belegt die gesunde Nacht ihn, kein `?`.
 ANKUNFT_19_UHR = 18  # UTC
 
 
@@ -550,21 +550,23 @@ def test_ankunft_am_fensterende_nur_nacht_ausgefallen(name, gewitter):
 @pytest.mark.parametrize("name", TRIP)
 def test_ankunft_am_fensterende_nur_etappe_ausgefallen(name):
     """Gegenfall: die Etappe ist ausgefallen, die Nacht gesund ⇒ Tageswert `?`, ein Satz,
-    Nachtstunden ohne `?`."""
+    Nachtstunden ohne `?`. Die Ankunftsstunde belegt die gesunde Nacht (#3909 AC-11):
+    dort kein `?`, alle anderen Etappenstunden `?`."""
     ausgaben = trip_formate(AUSFALL, nacht=KEIN_AUSFALL, ankunft_utc=ANKUNFT_19_UHR)
     stellen = trip_stellen(name, ausgaben)
     assert stellen["wert"] == "Gewitter ?"
     assert _saetze(ausgaben[name]) == [_satz(name, FEHLT["de"])]
     tag, nacht = _tag_und_nacht(name, stellen)
-    assert all(set(t.values()) == {"?"} for t in tag)
+    assert all({w for s, w in t.items() if s[:2] != "19"} == {"?"} for t in tag)
+    assert all("?" not in w for t in tag for s, w in t.items() if s[:2] == "19")
     assert all("?" not in t.values() for t in nacht)
 
 
 @pytest.mark.parametrize("etappe, nacht", [(KEIN_AUSFALL, AUSFALL), (AUSFALL, KEIN_AUSFALL)],
                          ids=["nur_nacht", "nur_etappe"])
 def test_verschmolzene_ankunftsstunde_traegt_das_merkmal_der_etappe(etappe, nacht):
-    """Dieselbe Lage am Punkt selbst: im Bericht verdecken die uebrigen Etappenstunden, was
-    die verschmolzene Stunde traegt, weil bei Totalausfall die ganze Reihe markiert ist."""
+    """Dieselbe Lage am Punkt selbst: seit #3909 (AC-11) ist die verschmolzene Stunde nur
+    Luecke, wenn Etappe UND Nacht ausgefallen sind; hier ist immer eine Seite gesund."""
     from output.renderers.day_window import build_day_window_points
     from tests.helpers.briefing_html_sprache_fixture import TZ
 
@@ -572,7 +574,7 @@ def test_verschmolzene_ankunftsstunde_traegt_das_merkmal_der_etappe(etappe, nach
         [trip_etappe(etappe, ankunft_utc=ANKUNFT_19_UHR)], trip_reihe({}, nacht, nacht=True), TZ)
     ankunft = [dp for dp in punkte if dp.ts.hour == ANKUNFT_19_UHR]
     assert len(ankunft) == 1 and ankunft[0] is punkte[-1]
-    assert ankunft[0].thunder_gap is etappe.punkte
+    assert ankunft[0].thunder_gap is (etappe.punkte and nacht.punkte)
 
 
 def _pille(html: str, text: str) -> tuple[str, str, str]:

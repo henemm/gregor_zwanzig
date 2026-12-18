@@ -56,7 +56,7 @@ from tenacity import (
 )
 
 from providers import dwd_icon_gitter as gitterweg
-from providers.base import ThunderSourceUnavailableError
+from providers.base import ThunderSignale, ThunderSourceUnavailableError
 # #1531 Adversary F001: `CIN_ML_LOWER_SENTINEL` ist in `dwd.py` definiert und
 # wird hier NUR importiert (keine eigene Kopie) -- derselbe Fehlwert-Marker,
 # dieselbe Groesse (`cin_ml`), gemeinsame Quelle der Wahrheit statt zweier
@@ -364,6 +364,7 @@ class DwdEuDirectProvider:
                 )
                 if not weiterer_kandidat:
                     zustand["fehlgeschlagen"] = int(zustand["fehlgeschlagen"]) + 1
+                    zustand["fehl"].add(ziel)  # type: ignore[attr-defined]  # #3909
                     logger.warning(
                         "ICON-EU-Signal '%s' +%dh nicht abrufbar: %s",
                         param, ttt, e,
@@ -378,6 +379,7 @@ class DwdEuDirectProvider:
                 continue
             except Exception as e:  # auch KoordinatenFehler: kein Lauf-Rueckfall
                 zustand["fehlgeschlagen"] = int(zustand["fehlgeschlagen"]) + 1
+                zustand["fehl"].add(ziel)  # type: ignore[attr-defined]  # #3909
                 logger.warning(
                     "ICON-EU-Signal '%s' +%dh nicht abrufbar: %s", param, ttt, e
                 )
@@ -416,6 +418,7 @@ class DwdEuDirectProvider:
         zustand: Dict[str, object] = {
             "index": 0, "bestaetigt": False,
             "versucht": 0, "fehlgeschlagen": 0, "geliefert": False,
+            "fehl": set(),  # #3909: Zeitpunkte mit Abruffehler
         }
         try:
             now = datetime.now(timezone.utc)
@@ -430,15 +433,20 @@ class DwdEuDirectProvider:
             deadline_at = time.monotonic() + THUNDER_FETCH_DEADLINE_SECONDS
             for param in THUNDER_PARAMS:
                 reihe: Dict[int, Optional[float]] = {}
+                zustand["fehl"], abbruch_ab = set(), None
                 for offset in offsets:
                     if _thunder_budget_erschoepft(deadline_at):
+                        abbruch_ab = offset
                         break
                     reihe[offset] = self._thunder_point(
                         param, lat, lon, base + timedelta(hours=offset),
                         kandidaten, zustand,
                         deadline_at=deadline_at,
                     )
-                ergebnis[_SIGNAL_KEYS[param]] = reihe
+                # #3909: Abruffehler und Budget-Ende als Luecke, nie Reichweite/Maske.
+                fehl = {o for o in offsets if base + timedelta(hours=o) in zustand["fehl"]}
+                ergebnis[_SIGNAL_KEYS[param]] = ThunderSignale.aus_abruf(
+                    reihe, offsets, fehl, abbruch_ab)
         except Exception:
             logger.warning("ICON-EU-Gewitterabruf fehlgeschlagen", exc_info=True)
         # Nach dem try/except, sonst verschluckte der generische Fang die Meldung.

@@ -30,7 +30,15 @@ const (
 	enrichmentOutcomeFallback      = "fallback"
 	enrichmentOutcomeUnavailable   = "unavailable"
 	enrichmentOutcomeSelfThrottled = "self_throttled"
+	// Issue #3909: single hours without a thunder value. Counts as a success
+	// like "ok" (never an outage, never in failed_units, no alarm).
+	enrichmentOutcomePartial = "partial"
 )
+
+// isEnrichmentSuccess reports whether an outcome counts as success.
+func isEnrichmentSuccess(outcome string) bool {
+	return outcome == enrichmentOutcomeOK || outcome == enrichmentOutcomePartial
+}
 
 // enrichmentAgg accumulates the per-path aggregate while scanning the journal
 // once.
@@ -176,11 +184,11 @@ func applyEnrichmentEntry(aggs map[string]*enrichmentAgg, entry enrichmentCallEn
 			agg.unitLatest[entry.Unit] = unitState{entry.Ts, entry.Outcome}
 		}
 	}
-	if entry.Outcome != enrichmentOutcomeOK && entry.Ts > agg.lastSuccessAt {
+	if !isEnrichmentSuccess(entry.Outcome) && entry.Ts > agg.lastSuccessAt {
 		agg.notOK = append(agg.notOK, entry.Ts)
 	}
 	switch entry.Outcome {
-	case enrichmentOutcomeOK:
+	case enrichmentOutcomeOK, enrichmentOutcomePartial:
 		if entry.Ts > agg.lastSuccessAt {
 			agg.lastSuccessAt = entry.Ts
 		}

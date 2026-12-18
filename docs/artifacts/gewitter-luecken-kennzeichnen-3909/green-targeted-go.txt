@@ -1,0 +1,1740 @@
+=== RUN   TestScheduler_CronJobsReachPython_RegardlessOfAdminList
+2026/12/18 12:18:25 [scheduler] /api/scheduler/trip-reports?user_id=default → 200
+2026/12/18 12:18:25 [scheduler] /api/scheduler/alert-checks?user_id=default → 200
+2026/12/18 12:18:25 [scheduler] /api/scheduler/inbound-commands → 200
+2026/12/18 12:18:25 [scheduler] /api/scheduler/trip-reports?user_id=default → 200
+2026/12/18 12:18:25 [scheduler] /api/scheduler/alert-checks?user_id=default → 200
+2026/12/18 12:18:25 [scheduler] /api/scheduler/inbound-commands → 200
+--- PASS: TestScheduler_CronJobsReachPython_RegardlessOfAdminList (0.01s)
+=== RUN   TestAnalyzeAlertAnchorRejectionsSeesASingleRejection
+--- PASS: TestAnalyzeAlertAnchorRejectionsSeesASingleRejection (0.00s)
+=== RUN   TestAnalyzeAlertAnchorRejectionsStreakStartsAtFirstRejection
+--- PASS: TestAnalyzeAlertAnchorRejectionsStreakStartsAtFirstRejection (0.00s)
+=== RUN   TestAnalyzeAlertAnchorRejectionsIgnoresRejectionBeforeLargeGap
+--- PASS: TestAnalyzeAlertAnchorRejectionsIgnoresRejectionBeforeLargeGap (0.00s)
+=== RUN   TestAlertAnchorRejectedGapThresholdIsSixtyMinutesBackward
+--- PASS: TestAlertAnchorRejectedGapThresholdIsSixtyMinutesBackward (0.00s)
+=== RUN   TestAlertAnchorRejectedGapThresholdIsSixtyMinutesForward
+--- PASS: TestAlertAnchorRejectedGapThresholdIsSixtyMinutesForward (0.00s)
+=== RUN   TestAlertAnchorRejectedThresholdDiffersFromNeighbours
+--- PASS: TestAlertAnchorRejectedThresholdDiffersFromNeighbours (0.00s)
+=== RUN   TestAnalyzeAlertAnchorRejectionsAggregatesUsersFailSoft
+--- PASS: TestAnalyzeAlertAnchorRejectionsAggregatesUsersFailSoft (0.00s)
+=== RUN   TestBriefingHealthExposesAlertAnchorFieldsWithoutIdentifiers
+--- PASS: TestBriefingHealthExposesAlertAnchorFieldsWithoutIdentifiers (0.00s)
+=== RUN   TestBriefingHealthAlertAnchorFieldsNilWithoutRejections
+--- PASS: TestBriefingHealthAlertAnchorFieldsNilWithoutRejections (0.00s)
+=== RUN   TestBriefingDispatch_2795_FeuertJedeViertelstunde
+2026/12/18 12:18:25 [scheduler] Started: 8 cron entries (9 jobs), timezone Europe/Vienna
+2026/12/18 12:18:25 [scheduler] Stopped
+--- PASS: TestBriefingDispatch_2795_FeuertJedeViertelstunde (0.00s)
+=== RUN   TestAnalyzeBriefingDispatchErrorsStreakStartsAtFirstFailure
+--- PASS: TestAnalyzeBriefingDispatchErrorsStreakStartsAtFirstFailure (0.00s)
+=== RUN   TestAnalyzeBriefingDispatchErrorsIgnoresFailureBeforeLargeGap
+--- PASS: TestAnalyzeBriefingDispatchErrorsIgnoresFailureBeforeLargeGap (0.00s)
+=== RUN   TestAnalyzeBriefingDispatchErrorsStreakEndsAfterSuccessfulDispatch
+--- PASS: TestAnalyzeBriefingDispatchErrorsStreakEndsAfterSuccessfulDispatch (0.00s)
+=== RUN   TestAnalyzeBriefingDispatchErrorsAggregatesUsersFailSoft
+--- PASS: TestAnalyzeBriefingDispatchErrorsAggregatesUsersFailSoft (0.00s)
+=== RUN   TestBriefingHealthExposesDispatchErrorFields
+--- PASS: TestBriefingHealthExposesDispatchErrorFields (0.00s)
+=== RUN   TestDispatchErrorStreakGapThresholdIsTwentySixHoursBackward
+--- PASS: TestDispatchErrorStreakGapThresholdIsTwentySixHoursBackward (0.00s)
+=== RUN   TestDispatchErrorStreakGapThresholdIsTwentySixHoursForward
+--- PASS: TestDispatchErrorStreakGapThresholdIsTwentySixHoursForward (0.00s)
+=== RUN   TestBriefingHealthDispatchFieldsNilWithoutFailures
+--- PASS: TestBriefingHealthDispatchFieldsNilWithoutFailures (0.00s)
+=== RUN   TestBriefingHealthCorruptBriefingsByKindAggregatesAcrossUsers
+--- PASS: TestBriefingHealthCorruptBriefingsByKindAggregatesAcrossUsers (0.00s)
+=== RUN   TestBriefingHealthCorruptBriefingsByKindZeroWhenNoFiles
+--- PASS: TestBriefingHealthCorruptBriefingsByKindZeroWhenNoFiles (0.00s)
+=== RUN   TestCoreBriefingSourcesEnthaeltGenauDieBeidenBriefingQuellen
+--- PASS: TestCoreBriefingSourcesEnthaeltGenauDieBeidenBriefingQuellen (0.00s)
+=== RUN   TestBriefingHealthNullStateWhenNoMarkers
+--- PASS: TestBriefingHealthNullStateWhenNoMarkers (0.00s)
+=== RUN   TestBriefingHealthAggregatesAcrossTwoUsers
+--- PASS: TestBriefingHealthAggregatesAcrossTwoUsers (0.00s)
+=== RUN   TestBriefingHealthOldestMarkerWins
+--- PASS: TestBriefingHealthOldestMarkerWins (0.00s)
+=== RUN   TestBriefingHealthResponseContainsNoUserIdentifiers
+--- PASS: TestBriefingHealthResponseContainsNoUserIdentifiers (0.00s)
+=== RUN   TestBriefingHealthNullProviderErrorWhenLogMissing
+--- PASS: TestBriefingHealthNullProviderErrorWhenLogMissing (0.00s)
+=== RUN   TestBriefingHealthCountsMarkersWithoutUserJson
+--- PASS: TestBriefingHealthCountsMarkersWithoutUserJson (0.00s)
+=== RUN   TestBriefingHealthProviderErrorStreakGrowsWithDuration
+--- PASS: TestBriefingHealthProviderErrorStreakGrowsWithDuration (0.00s)
+=== RUN   TestBriefingHealthProviderErrorStreakSilentWhenOnlyOld
+--- PASS: TestBriefingHealthProviderErrorStreakSilentWhenOnlyOld (0.00s)
+=== RUN   TestBriefingHealthFourxxIsNotProviderOutage
+--- PASS: TestBriefingHealthFourxxIsNotProviderOutage (0.00s)
+=== RUN   TestBriefingHealthNetworkErrorCountsAsOutage
+--- PASS: TestBriefingHealthNetworkErrorCountsAsOutage (0.00s)
+=== RUN   TestBriefingHealthNightBriefingCountsAsOutage
+--- PASS: TestBriefingHealthNightBriefingCountsAsOutage (0.00s)
+=== RUN   TestBriefingHealthEnrichmentSourceIsNotBriefingOutage
+--- PASS: TestBriefingHealthEnrichmentSourceIsNotBriefingOutage (0.00s)
+=== RUN   TestBriefingHealthExistingFieldsUnchanged
+--- PASS: TestBriefingHealthExistingFieldsUnchanged (0.00s)
+=== RUN   TestBriefingHealthCorruptTripsTotalAggregatesAcrossUsers
+--- PASS: TestBriefingHealthCorruptTripsTotalAggregatesAcrossUsers (0.00s)
+=== RUN   TestBriefingHealthCorruptTripsTotalZeroWhenNoFiles
+--- PASS: TestBriefingHealthCorruptTripsTotalZeroWhenNoFiles (0.00s)
+=== RUN   TestProviderErrorStreakEndsWhenQueriedLongAfterLastError
+--- PASS: TestProviderErrorStreakEndsWhenQueriedLongAfterLastError (0.00s)
+=== RUN   TestProviderErrorStreakStaysOpenWhileGapsUnderThreshold
+--- PASS: TestProviderErrorStreakStaysOpenWhileGapsUnderThreshold (0.00s)
+=== RUN   TestProviderErrorStreakEndsJustOverGapThreshold
+--- PASS: TestProviderErrorStreakEndsJustOverGapThreshold (0.00s)
+=== RUN   TestProviderErrorStreakStillOngoingJustUnderGapThreshold
+--- PASS: TestProviderErrorStreakStillOngoingJustUnderGapThreshold (0.00s)
+=== RUN   TestBriefingHealthEndedOutageKeepsCountButClearsStreakField
+--- PASS: TestBriefingHealthEndedOutageKeepsCountButClearsStreakField (0.00s)
+=== RUN   TestTrackResolutionFailuresAggregateAcrossTwoUsers
+--- PASS: TestTrackResolutionFailuresAggregateAcrossTwoUsers (0.00s)
+=== RUN   TestTrackResolutionFailureStatusKeysCarryNoIdentifiers
+--- PASS: TestTrackResolutionFailureStatusKeysCarryNoIdentifiers (0.00s)
+=== RUN   TestTrackResolutionFailureEntryDecodesOnlyTheTimestamp
+--- PASS: TestTrackResolutionFailureEntryDecodesOnlyTheTimestamp (0.00s)
+=== RUN   TestTrackResolutionFailuresRecentCountExcludesEntriesOlderThan24h
+--- PASS: TestTrackResolutionFailuresRecentCountExcludesEntriesOlderThan24h (0.00s)
+=== RUN   TestTrackResolutionFailureStreakDoesNotBridgeGapOverThreshold
+--- PASS: TestTrackResolutionFailureStreakDoesNotBridgeGapOverThreshold (0.00s)
+=== RUN   TestTrackResolutionFailuresZeroWhenNoJournalExists
+--- PASS: TestTrackResolutionFailuresZeroWhenNoJournalExists (0.00s)
+=== RUN   TestTrackResolutionFailuresSkipCorruptLineBetweenValidOnes
+--- PASS: TestTrackResolutionFailuresSkipCorruptLineBetweenValidOnes (0.00s)
+=== RUN   TestBriefingHealthCountsMixedTripAndCompareEntries
+--- PASS: TestBriefingHealthCountsMixedTripAndCompareEntries (0.00s)
+=== RUN   TestComparePresetsDaily_OkToError_HTTP500_SendsOneTotalausfall
+2026/12/18 12:18:26 [scheduler] Running compare presets daily...
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-userb → 200
+2026/12/18 12:18:26 [scheduler] Running compare presets daily...
+2026/12/18 12:18:26 [scheduler] compare_presets_daily: user tdd-2286-userb failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:26 [scheduler] compare_presets_daily failed: HTTP 500 (body 16 bytes)
+--- PASS: TestComparePresetsDaily_OkToError_HTTP500_SendsOneTotalausfall (0.00s)
+=== RUN   TestComparePresetsDaily_OkToError_FailedBody_SendsOneTotalausfall
+2026/12/18 12:18:26 [scheduler] Running compare presets daily...
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-userb → 200
+2026/12/18 12:18:26 [scheduler] Running compare presets daily...
+2026/12/18 12:18:26 [scheduler] compare_presets_daily: user tdd-2286-userb failed: /api/scheduler/compare-presets-daily reported 2 failed (status=partial, count=2, skipped=0)
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:26 [scheduler] compare_presets_daily failed: /api/scheduler/compare-presets-daily reported 2 failed (status=partial, count=2, skipped=0)
+--- PASS: TestComparePresetsDaily_OkToError_FailedBody_SendsOneTotalausfall (0.00s)
+=== RUN   TestComparePresetsDaily_BothUsersFail_StillExactlyOneTotalausfall
+2026/12/18 12:18:26 [scheduler] Running compare presets daily...
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-userb → 200
+2026/12/18 12:18:26 [scheduler] Running compare presets daily...
+2026/12/18 12:18:26 [scheduler] compare_presets_daily: user tdd-2286-userb failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] compare_presets_daily: user tdd-2286-usera failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] compare_presets_daily failed: HTTP 500 (body 16 bytes)
+--- PASS: TestComparePresetsDaily_BothUsersFail_StillExactlyOneTotalausfall (0.00s)
+=== RUN   TestComparePresetsDaily_ErrorToOk_SendsOneRecovery
+2026/12/18 12:18:26 [scheduler] Running compare presets daily...
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:26 [scheduler] compare_presets_daily: user tdd-2286-userb failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] compare_presets_daily failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] Running compare presets daily...
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-userb → 200
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-usera → 200
+--- PASS: TestComparePresetsDaily_ErrorToOk_SendsOneRecovery (0.00s)
+=== RUN   TestComparePresetsDaily_ErrorError_NoSecondTotalausfall
+2026/12/18 12:18:26 [scheduler] Running compare presets daily...
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:26 [scheduler] compare_presets_daily: user tdd-2286-userb failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] compare_presets_daily failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] Running compare presets daily...
+2026/12/18 12:18:26 [scheduler] compare_presets_daily: user tdd-2286-userb failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:26 [scheduler] compare_presets_daily failed: HTTP 500 (body 16 bytes)
+--- PASS: TestComparePresetsDaily_ErrorError_NoSecondTotalausfall (0.00s)
+=== RUN   TestComparePresetsDaily_ErrorPartialOk_RecoveryOnlyAfterOk
+2026/12/18 12:18:26 [scheduler] Running compare presets daily...
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:26 [scheduler] compare_presets_daily: user tdd-2286-userb failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] compare_presets_daily failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] Running compare presets daily...
+2026/12/18 12:18:26 [scheduler] compare_presets_daily: user tdd-2286-userb partial: /api/scheduler/compare-presets-daily reported partial status (count=1, skipped=0)
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:26 [scheduler] Running compare presets daily...
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-userb → 200
+--- PASS: TestComparePresetsDaily_ErrorPartialOk_RecoveryOnlyAfterOk (0.00s)
+=== RUN   TestComparePresetsDaily_ErrorPartialError_ExactlyOneTotalausfall
+2026/12/18 12:18:26 [scheduler] Running compare presets daily...
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:26 [scheduler] compare_presets_daily: user tdd-2286-userb failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] compare_presets_daily failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] Running compare presets daily...
+2026/12/18 12:18:26 [scheduler] compare_presets_daily: user tdd-2286-userb partial: /api/scheduler/compare-presets-daily reported partial status (count=1, skipped=0)
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:26 [scheduler] Running compare presets daily...
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:26 [scheduler] compare_presets_daily: user tdd-2286-userb failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] compare_presets_daily failed: HTTP 500 (body 16 bytes)
+--- PASS: TestComparePresetsDaily_ErrorPartialError_ExactlyOneTotalausfall (0.00s)
+=== RUN   TestComparePresetsDaily_JobFlankAndUserAlarm_BothFire_OnlyFailingUser
+2026/12/18 12:18:26 [scheduler] Running compare presets daily...
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:26 [scheduler] compare_presets_daily: user tdd-2286-userb failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] compare_presets_daily failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] Running compare presets daily...
+2026/12/18 12:18:26 [scheduler] compare_presets_daily: user tdd-2286-userb failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:26 [scheduler] compare_presets_daily failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] Running compare presets daily...
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:26 [scheduler] compare_presets_daily: user tdd-2286-userb failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] compare_presets_daily failed: HTTP 500 (body 16 bytes)
+--- PASS: TestComparePresetsDaily_JobFlankAndUserAlarm_BothFire_OnlyFailingUser (0.00s)
+=== RUN   TestBriefingDispatch_TripAndCompareFlanksAreIndependent
+2026/12/18 12:18:26 [scheduler] /api/scheduler/trip-reports?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:26 [scheduler] trip_reports_hourly: user tdd-2286-userb failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] trip_reports_hourly failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] Running compare presets daily...
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-userb → 200
+2026/12/18 12:18:26 [scheduler] trip_reports_hourly: user tdd-2286-userb failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] /api/scheduler/trip-reports?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:26 [scheduler] trip_reports_hourly failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] Running compare presets daily...
+2026/12/18 12:18:26 [scheduler] compare_presets_daily: user tdd-2286-userb failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:26 [scheduler] compare_presets_daily failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] /api/scheduler/trip-reports?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:26 [scheduler] /api/scheduler/trip-reports?user_id=tdd-2286-userb → 200
+2026/12/18 12:18:26 [scheduler] Running compare presets daily...
+2026/12/18 12:18:26 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:26 [scheduler] compare_presets_daily: user tdd-2286-userb failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:26 [scheduler] compare_presets_daily failed: HTTP 500 (body 16 bytes)
+--- PASS: TestBriefingDispatch_TripAndCompareFlanksAreIndependent (0.00s)
+=== RUN   TestCoreVerbindung_ZweiterPollLaufScheitertNichtAnGeschlossenerIdleVerbindung
+=== RUN   TestCoreVerbindung_ZweiterPollLaufScheitertNichtAnGeschlossenerIdleVerbindung/premium_sms_poll
+2026/12/18 12:18:26 [coreauth] Auth-Header aktiv für 127.0.0.1:61314
+2026/12/18 12:18:26 [egress] Wächter aktiv — 28 Hosts deklariert
+2026/12/18 12:18:26 [scheduler] /api/scheduler/inbound-sms → 200
+2026/12/18 12:18:26 [scheduler] /api/scheduler/inbound-sms → 200
+=== RUN   TestCoreVerbindung_ZweiterPollLaufScheitertNichtAnGeschlossenerIdleVerbindung/inbound_command_poll
+2026/12/18 12:18:26 [coreauth] Auth-Header aktiv für 127.0.0.1:61317
+2026/12/18 12:18:26 [egress] Wächter aktiv — 28 Hosts deklariert
+2026/12/18 12:18:26 [scheduler] /api/scheduler/inbound-commands → 200
+2026/12/18 12:18:26 [scheduler] /api/scheduler/inbound-commands → 200
+--- PASS: TestCoreVerbindung_ZweiterPollLaufScheitertNichtAnGeschlossenerIdleVerbindung (0.01s)
+    --- PASS: TestCoreVerbindung_ZweiterPollLaufScheitertNichtAnGeschlossenerIdleVerbindung/premium_sms_poll (0.00s)
+    --- PASS: TestCoreVerbindung_ZweiterPollLaufScheitertNichtAnGeschlossenerIdleVerbindung/inbound_command_poll (0.00s)
+=== RUN   TestDataWriteSelftest_StatusShowsErrorWithPath
+2026/12/18 12:18:26 [scheduler] Started: 8 cron entries (9 jobs), timezone Europe/Vienna
+2026/12/18 12:18:26 [scheduler] data_write_selftest failed: data/ nicht schreibbar: 1 Problem(e): /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/TestDataWriteSelftest_StatusShowsErrorWithPath1757339602/001/users/default/briefings/trip1.json (open /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/TestDataWriteSelftest_StatusShowsErrorWithPath1757339602/001/users/default/briefings/trip1.json: permission denied)
+2026/12/18 12:18:26 [scheduler] Stopped
+--- PASS: TestDataWriteSelftest_StatusShowsErrorWithPath (0.00s)
+=== RUN   TestDataWriteSelftest_OkToErrorSendsOneHighAlert
+2026/12/18 12:18:26 [scheduler] data_write_selftest failed: data/ nicht schreibbar: 1 Problem(e): /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/TestDataWriteSelftest_OkToErrorSendsOneHighAlert1714724739/001/users/default/briefings/trip1.json (open /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/TestDataWriteSelftest_OkToErrorSendsOneHighAlert1714724739/001/users/default/briefings/trip1.json: permission denied)
+--- PASS: TestDataWriteSelftest_OkToErrorSendsOneHighAlert (0.00s)
+=== RUN   TestDataWriteSelftest_RepeatedErrorSendsOnlyOnce
+2026/12/18 12:18:26 [scheduler] data_write_selftest failed: data/ nicht schreibbar: 1 Problem(e): /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/TestDataWriteSelftest_RepeatedErrorSendsOnlyOnce1258031577/001/users/default/briefings/trip1.json (open /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/TestDataWriteSelftest_RepeatedErrorSendsOnlyOnce1258031577/001/users/default/briefings/trip1.json: permission denied)
+2026/12/18 12:18:26 [scheduler] data_write_selftest failed: data/ nicht schreibbar: 1 Problem(e): /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/TestDataWriteSelftest_RepeatedErrorSendsOnlyOnce1258031577/001/users/default/briefings/trip1.json (open /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/TestDataWriteSelftest_RepeatedErrorSendsOnlyOnce1258031577/001/users/default/briefings/trip1.json: permission denied)
+2026/12/18 12:18:26 [scheduler] data_write_selftest failed: data/ nicht schreibbar: 1 Problem(e): /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/TestDataWriteSelftest_RepeatedErrorSendsOnlyOnce1258031577/001/users/default/briefings/trip1.json (open /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/TestDataWriteSelftest_RepeatedErrorSendsOnlyOnce1258031577/001/users/default/briefings/trip1.json: permission denied)
+--- PASS: TestDataWriteSelftest_RepeatedErrorSendsOnlyOnce (0.00s)
+=== RUN   TestDataWriteSelftest_ErrorToOkSendsRecoveryNotice
+2026/12/18 12:18:26 [scheduler] data_write_selftest failed: data/ nicht schreibbar: 1 Problem(e): /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/TestDataWriteSelftest_ErrorToOkSendsRecoveryNotice1684311658/001/users/default/briefings/trip1.json (open /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/TestDataWriteSelftest_ErrorToOkSendsRecoveryNotice1684311658/001/users/default/briefings/trip1.json: permission denied)
+--- PASS: TestDataWriteSelftest_ErrorToOkSendsRecoveryNotice (0.00s)
+=== RUN   TestDateimodi_UserRunState_0660_UnterUmask077
+--- PASS: TestDateimodi_UserRunState_0660_UnterUmask077 (0.00s)
+=== RUN   TestDeadlineAbort_StaysVisibleAfterNextOkRun
+2026/12/18 12:18:26 [scheduler] alert_checks: user hikeralpha partial: /api/scheduler/alert-checks reported partial status (count=0, reason=deadline, skipped=2)
+2026/12/18 12:18:26 [scheduler] /api/scheduler/alert-checks?user_id=hikeralpha → 200
+--- PASS: TestDeadlineAbort_StaysVisibleAfterNextOkRun (0.00s)
+=== RUN   TestDeadlineAbort_OnlyOneOfTwoUsersCountsAndBodyLeaksNoIDs
+2026/12/18 12:18:26 [scheduler] alert_checks: user hikeralpha partial: /api/scheduler/alert-checks reported partial status (count=0, reason=deadline, skipped=2)
+2026/12/18 12:18:26 [scheduler] /api/scheduler/alert-checks?user_id=hikerbeta → 200
+--- PASS: TestDeadlineAbort_OnlyOneOfTwoUsersCountsAndBodyLeaksNoIDs (0.00s)
+=== RUN   TestDeadlineAbort_LateResultCountedOnceAndNotInDuration
+2026/12/18 12:18:26 [scheduler] alert_checks: user hikeralpha exceeded wait budget 50ms, call continues in background
+2026/12/18 12:18:26 [scheduler] alert_checks: user hikeralpha late result harvested (partial), informational only
+--- PASS: TestDeadlineAbort_LateResultCountedOnceAndNotInDuration (0.84s)
+=== RUN   TestStatusContract_EveryJobHasDurationAndKeepsOldFields
+2026/12/18 12:18:26 [scheduler] /api/scheduler/alert-checks?user_id=hikeralpha → 200
+2026/12/18 12:18:26 [scheduler] /api/scheduler/alert-checks?user_id=hikerbeta → 200
+2026/12/18 12:18:26 [scheduler] /api/scheduler/alert-checks?user_id=hikeralpha → 200
+2026/12/18 12:18:26 [scheduler] /api/scheduler/alert-checks?user_id=hikerbeta → 200
+2026/12/18 12:18:26 [scheduler] /api/scheduler/alert-checks?user_id=hikeralpha → 200
+2026/12/18 12:18:26 [scheduler] /api/scheduler/alert-checks?user_id=hikerbeta → 200
+2026/12/18 12:18:26 [scheduler] /api/scheduler/alert-checks?user_id=hikeralpha → 200
+2026/12/18 12:18:26 [scheduler] /api/scheduler/alert-checks?user_id=hikerbeta → 200
+2026/12/18 12:18:26 [scheduler] /api/scheduler/alert-checks?user_id=hikeralpha → 200
+2026/12/18 12:18:26 [scheduler] /api/scheduler/alert-checks?user_id=hikerbeta → 200
+2026/12/18 12:18:26 [scheduler] /api/scheduler/alert-checks?user_id=hikeralpha → 200
+2026/12/18 12:18:26 [scheduler] /api/scheduler/alert-checks?user_id=hikerbeta → 200
+--- PASS: TestStatusContract_EveryJobHasDurationAndKeepsOldFields (0.02s)
+=== RUN   TestStatusContract_OverlapKeepsNameAndRunHasDuration
+2026/12/18 12:18:26 [scheduler] alert_checks: previous run still in progress, skipping this tick (1 skipped since last executed run)
+--- PASS: TestStatusContract_OverlapKeepsNameAndRunHasDuration (0.00s)
+=== RUN   TestDeadlineAbort_FreshSchedulerShowsZeroForFanOutOnly
+--- PASS: TestDeadlineAbort_FreshSchedulerShowsZeroForFanOutOnly (0.00s)
+=== RUN   TestDeadlineAbort_WithFailedIsCountedAndLeaksNoIDs
+2026/12/18 12:18:26 [scheduler] alert_checks: user hikeralpha failed: /api/scheduler/alert-checks reported 1 failed (status=partial, count=0, reason=deadline, skipped=2)
+2026/12/18 12:18:26 [scheduler] /api/scheduler/alert-checks?user_id=hikerbeta → 200
+2026/12/18 12:18:26 [scheduler] alert_checks failed: /api/scheduler/alert-checks reported 1 failed (status=partial, count=0, reason=deadline, skipped=2)
+--- PASS: TestDeadlineAbort_WithFailedIsCountedAndLeaksNoIDs (0.00s)
+=== RUN   TestDeadlineAbort_PartialWithoutDeadlineReasonNotCounted
+2026/12/18 12:18:26 [scheduler] alert_checks: user hikeralpha partial: /api/scheduler/alert-checks reported partial status (count=0, skipped=2)
+--- PASS: TestDeadlineAbort_PartialWithoutDeadlineReasonNotCounted (0.00s)
+=== RUN   TestStatusContract_DurationReflectsRealRuntime
+2026/12/18 12:18:27 [scheduler] /api/scheduler/alert-checks?user_id=hikeralpha → 200
+2026/12/18 12:18:27 [scheduler] alert_checks failed: boom
+--- PASS: TestStatusContract_DurationReflectsRealRuntime (0.17s)
+=== RUN   TestStatusError_NeverEchoesRawBodySkippedIDs
+2026/12/18 12:18:27 [scheduler] alert_checks: user hikeralpha failed: /api/scheduler/alert-checks reported 1 failed (status=error, count=0, skipped=0)
+2026/12/18 12:18:27 [scheduler] alert_checks failed: /api/scheduler/alert-checks reported 1 failed (status=error, count=0, skipped=0)
+2026/12/18 12:18:27 [scheduler] alert_checks: user hikeralpha failed: HTTP 500 (body 52 bytes)
+2026/12/18 12:18:27 [scheduler] alert_checks failed: HTTP 500 (body 52 bytes)
+--- PASS: TestStatusError_NeverEchoesRawBodySkippedIDs (0.01s)
+=== RUN   TestDeadlineAbort_TwoConsecutiveAbortsAccumulate
+2026/12/18 12:18:27 [scheduler] alert_checks: user hikeralpha partial: /api/scheduler/alert-checks reported partial status (count=0, reason=deadline, skipped=2)
+2026/12/18 12:18:27 [scheduler] alert_checks: user hikeralpha partial: /api/scheduler/alert-checks reported partial status (count=0, reason=deadline, skipped=5)
+--- PASS: TestDeadlineAbort_TwoConsecutiveAbortsAccumulate (0.01s)
+=== RUN   TestBriefingHealth2883_FehlerserieUeberRotationsgrenze
+--- PASS: TestBriefingHealth2883_FehlerserieUeberRotationsgrenze (0.00s)
+=== RUN   TestBriefingHealth2883_FehlerNurInEins
+--- PASS: TestBriefingHealth2883_FehlerNurInEins (0.00s)
+=== RUN   TestBriefingHealth2883_NurEinsOhneAktuelle
+--- PASS: TestBriefingHealth2883_NurEinsOhneAktuelle (0.00s)
+=== RUN   TestBriefingHealth2883_HardlinkKeinDoppelzaehlen
+--- PASS: TestBriefingHealth2883_HardlinkKeinDoppelzaehlen (0.00s)
+=== RUN   TestBriefingHealth2883_OhneDateienLeer
+--- PASS: TestBriefingHealth2883_OhneDateienLeer (0.00s)
+=== RUN   TestBriefingHealth2883_EinsAlsVerzeichnisBleibtFailSoft
+--- PASS: TestBriefingHealth2883_EinsAlsVerzeichnisBleibtFailSoft (0.00s)
+=== RUN   TestBriefingHealth2883_FeldmengeUnveraendertMitBeidenGenerationen
+--- PASS: TestBriefingHealth2883_FeldmengeUnveraendertMitBeidenGenerationen (0.00s)
+=== RUN   TestEnrichmentHealth2883_ErfolgNurInEins
+--- PASS: TestEnrichmentHealth2883_ErfolgNurInEins (0.00s)
+=== RUN   TestEnrichmentHealth2883_JuengsterWertUeberBeideDateien
+--- PASS: TestEnrichmentHealth2883_JuengsterWertUeberBeideDateien (0.00s)
+=== RUN   TestEnrichmentHealth2883_HardlinkKeinDoppelzaehlen
+--- PASS: TestEnrichmentHealth2883_HardlinkKeinDoppelzaehlen (0.00s)
+=== RUN   TestEnrichmentHealth2883_OhneEinsUndOhneDateiKeinFehler
+--- PASS: TestEnrichmentHealth2883_OhneEinsUndOhneDateiKeinFehler (0.00s)
+=== RUN   TestEnrichmentHealth2883_EinsAlsVerzeichnisSetztFlag
+--- PASS: TestEnrichmentHealth2883_EinsAlsVerzeichnisSetztFlag (0.00s)
+=== RUN   TestEnrichmentHealth2883_EinsNichtOeffenbarSetztFlag
+--- PASS: TestEnrichmentHealth2883_EinsNichtOeffenbarSetztFlag (0.00s)
+=== RUN   TestFanOut_SkipsDisabledAccount_InAllFanOutJobs_LogsReason
+=== RUN   TestFanOut_SkipsDisabledAccount_InAllFanOutJobs_LogsReason/trip_reports_hourly
+=== RUN   TestFanOut_SkipsDisabledAccount_InAllFanOutJobs_LogsReason/alert_checks
+=== RUN   TestFanOut_SkipsDisabledAccount_InAllFanOutJobs_LogsReason/radar_alert_checks
+=== RUN   TestFanOut_SkipsDisabledAccount_InAllFanOutJobs_LogsReason/compare_alert_checks
+=== RUN   TestFanOut_SkipsDisabledAccount_InAllFanOutJobs_LogsReason/compare_radar_alert_checks
+=== RUN   TestFanOut_SkipsDisabledAccount_InAllFanOutJobs_LogsReason/compare_presets_daily
+--- PASS: TestFanOut_SkipsDisabledAccount_InAllFanOutJobs_LogsReason (0.02s)
+    --- PASS: TestFanOut_SkipsDisabledAccount_InAllFanOutJobs_LogsReason/trip_reports_hourly (0.00s)
+    --- PASS: TestFanOut_SkipsDisabledAccount_InAllFanOutJobs_LogsReason/alert_checks (0.00s)
+    --- PASS: TestFanOut_SkipsDisabledAccount_InAllFanOutJobs_LogsReason/radar_alert_checks (0.00s)
+    --- PASS: TestFanOut_SkipsDisabledAccount_InAllFanOutJobs_LogsReason/compare_alert_checks (0.00s)
+    --- PASS: TestFanOut_SkipsDisabledAccount_InAllFanOutJobs_LogsReason/compare_radar_alert_checks (0.00s)
+    --- PASS: TestFanOut_SkipsDisabledAccount_InAllFanOutJobs_LogsReason/compare_presets_daily (0.00s)
+=== RUN   TestEnrichmentHealthFailedUnitsOkLoestAusfallAb
+--- PASS: TestEnrichmentHealthFailedUnitsOkLoestAusfallAb (0.00s)
+=== RUN   TestEnrichmentHealthFailedUnitsAltzeilenOhneUnitBleibenUnveraendert
+--- PASS: TestEnrichmentHealthFailedUnitsAltzeilenOhneUnitBleibenUnveraendert (0.00s)
+=== RUN   TestEnrichmentHealthFailedUnitsOkEinesNutzersLoeschtDenAnderenNicht
+--- PASS: TestEnrichmentHealthFailedUnitsOkEinesNutzersLoeschtDenAnderenNicht (0.00s)
+=== RUN   TestEnrichmentHealthFailedUnitsDeckelUndLeereListe
+--- PASS: TestEnrichmentHealthFailedUnitsDeckelUndLeereListe (0.00s)
+=== RUN   TestEnrichmentHealthFailedUnitsSerialisiertAlsLeereListeNichtNull
+--- PASS: TestEnrichmentHealthFailedUnitsSerialisiertAlsLeereListeNichtNull (0.00s)
+=== RUN   TestFailingSince3879
+=== RUN   TestFailingSince3879/erfolg_dann_zwei_fehlversuche
+=== RUN   TestFailingSince3879/fehlversuch_dann_erfolg
+=== RUN   TestFailingSince3879/reine_erfolge
+=== RUN   TestFailingSince3879/dauerbetrieb_nur_ueber_vertretung
+=== RUN   TestFailingSince3879/eigene_drosselung_zaehlt_mit
+=== RUN   TestFailingSince3879/nie_ein_erfolg
+=== RUN   TestFailingSince3879/frueherer_ausfall_zaehlt_nach_erholung_nicht
+=== RUN   TestFailingSince3879/zeilen_nicht_in_zeitfolge
+=== RUN   TestFailingSince3879/ausfall_beginnt_in_der_vorgaengerdatei
+=== RUN   TestFailingSince3879/erfolg_in_der_aktuellen_verwirft_ausfall_der_vorgaengerdatei
+=== RUN   TestFailingSince3879/erfolg_am_ende_der_aktuellen
+=== RUN   TestFailingSince3879/lesereihenfolge_egal_erfolg_steht_in_der_vorgaengerdatei_zuletzt
+=== RUN   TestFailingSince3879/alles_nur_in_der_vorgaengerdatei
+=== RUN   TestFailingSince3879/gleichzeitig_erfolg_zuerst
+=== RUN   TestFailingSince3879/gleichzeitig_fehlversuch_zuerst
+=== RUN   TestFailingSince3879/gleichzeitig_erfolg_in_der_vorgaengerdatei
+=== RUN   TestFailingSince3879/gleichzeitig_erfolg_in_der_aktuellen
+--- PASS: TestFailingSince3879 (0.02s)
+    --- PASS: TestFailingSince3879/erfolg_dann_zwei_fehlversuche (0.00s)
+    --- PASS: TestFailingSince3879/fehlversuch_dann_erfolg (0.00s)
+    --- PASS: TestFailingSince3879/reine_erfolge (0.00s)
+    --- PASS: TestFailingSince3879/dauerbetrieb_nur_ueber_vertretung (0.00s)
+    --- PASS: TestFailingSince3879/eigene_drosselung_zaehlt_mit (0.00s)
+    --- PASS: TestFailingSince3879/nie_ein_erfolg (0.00s)
+    --- PASS: TestFailingSince3879/frueherer_ausfall_zaehlt_nach_erholung_nicht (0.00s)
+    --- PASS: TestFailingSince3879/zeilen_nicht_in_zeitfolge (0.00s)
+    --- PASS: TestFailingSince3879/ausfall_beginnt_in_der_vorgaengerdatei (0.00s)
+    --- PASS: TestFailingSince3879/erfolg_in_der_aktuellen_verwirft_ausfall_der_vorgaengerdatei (0.00s)
+    --- PASS: TestFailingSince3879/erfolg_am_ende_der_aktuellen (0.00s)
+    --- PASS: TestFailingSince3879/lesereihenfolge_egal_erfolg_steht_in_der_vorgaengerdatei_zuletzt (0.00s)
+    --- PASS: TestFailingSince3879/alles_nur_in_der_vorgaengerdatei (0.00s)
+    --- PASS: TestFailingSince3879/gleichzeitig_erfolg_zuerst (0.00s)
+    --- PASS: TestFailingSince3879/gleichzeitig_fehlversuch_zuerst (0.00s)
+    --- PASS: TestFailingSince3879/gleichzeitig_erfolg_in_der_vorgaengerdatei (0.00s)
+    --- PASS: TestFailingSince3879/gleichzeitig_erfolg_in_der_aktuellen (0.00s)
+=== RUN   TestFailingSince3879TrenntDiePfade
+--- PASS: TestFailingSince3879TrenntDiePfade (0.00s)
+=== RUN   TestFailingSince3909PartialIstErfolg
+=== RUN   TestFailingSince3909PartialIstErfolg/ausfall_dann_teilausfall
+=== RUN   TestFailingSince3909PartialIstErfolg/nur_teilausfaelle
+=== RUN   TestFailingSince3909PartialIstErfolg/teilausfall_dann_ausfall
+--- PASS: TestFailingSince3909PartialIstErfolg (0.00s)
+    --- PASS: TestFailingSince3909PartialIstErfolg/ausfall_dann_teilausfall (0.00s)
+    --- PASS: TestFailingSince3909PartialIstErfolg/nur_teilausfaelle (0.00s)
+    --- PASS: TestFailingSince3909PartialIstErfolg/teilausfall_dann_ausfall (0.00s)
+=== RUN   TestEnrichmentHealth3909PartialSetztLastSuccess
+--- PASS: TestEnrichmentHealth3909PartialSetztLastSuccess (0.00s)
+=== RUN   TestEnrichmentHealth3909PartialNieInFailedUnits
+--- PASS: TestEnrichmentHealth3909PartialNieInFailedUnits (0.00s)
+=== RUN   TestEnrichmentHealthDauerausfallOhneErfolgLiefertNullSuccess
+--- PASS: TestEnrichmentHealthDauerausfallOhneErfolgLiefertNullSuccess (0.00s)
+=== RUN   TestEnrichmentHealthAbstandZumLetztenErfolgWaechstMitDerAusfalldauer
+--- PASS: TestEnrichmentHealthAbstandZumLetztenErfolgWaechstMitDerAusfalldauer (0.00s)
+=== RUN   TestEnrichmentHealthFallbackZaehltNichtAlsErfolg
+--- PASS: TestEnrichmentHealthFallbackZaehltNichtAlsErfolg (0.00s)
+=== RUN   TestEnrichmentHealthTrenntThunderUndRadarNowcast
+--- PASS: TestEnrichmentHealthTrenntThunderUndRadarNowcast (0.00s)
+=== RUN   TestEnrichmentHealthSelfThrottledNurBeiEigenerDrosselung
+--- PASS: TestEnrichmentHealthSelfThrottledNurBeiEigenerDrosselung (0.00s)
+=== RUN   TestEnrichmentHealthDrosselungIstKeinErfolg
+--- PASS: TestEnrichmentHealthDrosselungIstKeinErfolg (0.00s)
+=== RUN   TestEnrichmentHealthFehlendeDateiIstKeinFehler
+--- PASS: TestEnrichmentHealthFehlendeDateiIstKeinFehler (0.00s)
+=== RUN   TestEnrichmentHealthLesefehlerSetztFlag
+--- PASS: TestEnrichmentHealthLesefehlerSetztFlag (0.00s)
+=== RUN   TestEnrichmentHealthUeberspringtKaputteZeilen
+--- PASS: TestEnrichmentHealthUeberspringtKaputteZeilen (0.00s)
+=== RUN   TestStatusEnthaeltEnrichmentHealthAlsGeschwisterVonBriefingHealth
+--- PASS: TestStatusEnthaeltEnrichmentHealthAlsGeschwisterVonBriefingHealth (0.00s)
+=== RUN   TestEnrichmentHealthNeuePathWerteErscheinenAutomatisch
+--- PASS: TestEnrichmentHealthNeuePathWerteErscheinenAutomatisch (0.00s)
+=== RUN   TestEnrichmentHealthFallbackDetailNenntJuengsteErsatzquelle
+=== RUN   TestEnrichmentHealthFallbackDetailNenntJuengsteErsatzquelle/juengere_Zeile_gewinnt_trotz_vertauschter_Schreibreihenfolge
+=== RUN   TestEnrichmentHealthFallbackDetailNenntJuengsteErsatzquelle/noch_juengere_Zeile_mit_leerem_detail_gewinnt_inklusive_ihres_eigenen_null
+--- PASS: TestEnrichmentHealthFallbackDetailNenntJuengsteErsatzquelle (0.00s)
+    --- PASS: TestEnrichmentHealthFallbackDetailNenntJuengsteErsatzquelle/juengere_Zeile_gewinnt_trotz_vertauschter_Schreibreihenfolge (0.00s)
+    --- PASS: TestEnrichmentHealthFallbackDetailNenntJuengsteErsatzquelle/noch_juengere_Zeile_mit_leerem_detail_gewinnt_inklusive_ihres_eigenen_null (0.00s)
+=== RUN   TestForecastBudgetSnapshotValidFileReportsFieldsAndRatio
+--- PASS: TestForecastBudgetSnapshotValidFileReportsFieldsAndRatio (0.00s)
+=== RUN   TestForecastBudgetSnapshotMissingFileIsUnavailableNotPanic
+--- PASS: TestForecastBudgetSnapshotMissingFileIsUnavailableNotPanic (0.00s)
+=== RUN   TestForecastBudgetSnapshotCorruptJSONIsUnavailable
+--- PASS: TestForecastBudgetSnapshotCorruptJSONIsUnavailable (0.00s)
+=== RUN   TestSchedulerStatusIncludesForecastBudgetKey
+--- PASS: TestSchedulerStatusIncludesForecastBudgetKey (0.00s)
+=== RUN   TestForecastBudgetSnapshotCacheHitRatio
+--- PASS: TestForecastBudgetSnapshotCacheHitRatio (0.00s)
+=== RUN   TestForecastBudgetSnapshotZeroCacheCountsGiveZeroRatioAndMarshalableStatus
+--- PASS: TestForecastBudgetSnapshotZeroCacheCountsGiveZeroRatioAndMarshalableStatus (0.00s)
+=== RUN   TestForecastBudgetSnapshotThrottleLevelBoundaries
+=== RUN   TestForecastBudgetSnapshotThrottleLevelBoundaries/none_7199
+=== RUN   TestForecastBudgetSnapshotThrottleLevelBoundaries/polling_throttled_7200
+=== RUN   TestForecastBudgetSnapshotThrottleLevelBoundaries/polling_throttled_8549
+=== RUN   TestForecastBudgetSnapshotThrottleLevelBoundaries/briefing_only_8550
+--- PASS: TestForecastBudgetSnapshotThrottleLevelBoundaries (0.00s)
+    --- PASS: TestForecastBudgetSnapshotThrottleLevelBoundaries/none_7199 (0.00s)
+    --- PASS: TestForecastBudgetSnapshotThrottleLevelBoundaries/polling_throttled_7200 (0.00s)
+    --- PASS: TestForecastBudgetSnapshotThrottleLevelBoundaries/polling_throttled_8549 (0.00s)
+    --- PASS: TestForecastBudgetSnapshotThrottleLevelBoundaries/briefing_only_8550 (0.00s)
+=== RUN   TestForecastBudgetSnapshotStaleDateReportsZeroCounts
+--- PASS: TestForecastBudgetSnapshotStaleDateReportsZeroCounts (0.00s)
+=== RUN   TestForecastBudgetConstantsMatchPython
+--- PASS: TestForecastBudgetConstantsMatchPython (0.00s)
+=== RUN   TestForecastBudgetStatus_InteraktivGetrenntAusgewiesen
+--- PASS: TestForecastBudgetStatus_InteraktivGetrenntAusgewiesen (0.00s)
+=== RUN   TestForecastBudgetStatus_InteraktivUnterGrenzeUndOhneDatei
+--- PASS: TestForecastBudgetStatus_InteraktivUnterGrenzeUndOhneDatei (0.00s)
+=== RUN   TestUserForecastUsage_InteraktiverAnteilJeNutzer
+--- PASS: TestUserForecastUsage_InteraktiverAnteilJeNutzer (0.00s)
+=== RUN   TestForecastBudgetStatus_ManuellGetrenntAusgewiesen
+--- PASS: TestForecastBudgetStatus_ManuellGetrenntAusgewiesen (0.00s)
+=== RUN   TestForecastBudgetSnapshotLeaksNoUserID
+--- PASS: TestForecastBudgetSnapshotLeaksNoUserID (0.00s)
+=== RUN   TestForecastBudgetStatus_AC5_AnonymeKennzahlen
+--- PASS: TestForecastBudgetStatus_AC5_AnonymeKennzahlen (0.00s)
+=== RUN   TestForecastBudgetStatus_AC7_FelderInAllenZustaenden
+=== RUN   TestForecastBudgetStatus_AC7_FelderInAllenZustaenden/keine_Datei
+=== RUN   TestForecastBudgetStatus_AC7_FelderInAllenZustaenden/kaputte_Datei
+=== RUN   TestForecastBudgetStatus_AC7_FelderInAllenZustaenden/gestern
+--- PASS: TestForecastBudgetStatus_AC7_FelderInAllenZustaenden (0.00s)
+    --- PASS: TestForecastBudgetStatus_AC7_FelderInAllenZustaenden/keine_Datei (0.00s)
+    --- PASS: TestForecastBudgetStatus_AC7_FelderInAllenZustaenden/kaputte_Datei (0.00s)
+    --- PASS: TestForecastBudgetStatus_AC7_FelderInAllenZustaenden/gestern (0.00s)
+=== RUN   TestUserForecastCalls_AC8_PfadTraversalLiefertNull
+--- PASS: TestUserForecastCalls_AC8_PfadTraversalLiefertNull (0.00s)
+=== RUN   TestBriefingDispatch_EmptyHeartbeatURL_DoesNotWarnInfra
+2026/12/18 12:18:27 [scheduler] /api/scheduler/trip-reports?user_id=default → 200
+2026/12/18 12:18:27 [scheduler] Running compare presets daily...
+2026/12/18 12:18:27 [scheduler] /api/scheduler/compare-presets-daily?user_id=default → 200
+2026/12/18 12:18:27 [scheduler] briefing_dispatch: Heartbeat-URL absichtlich leer (#1898), kein MQ-Versand
+2026/12/18 12:18:27 [scheduler] /api/scheduler/trip-reports?user_id=default → 200
+2026/12/18 12:18:27 [scheduler] Running compare presets daily...
+2026/12/18 12:18:27 [scheduler] /api/scheduler/compare-presets-daily?user_id=default → 200
+2026/12/18 12:18:27 [scheduler] briefing_dispatch: Heartbeat-URL absichtlich leer (#1898), kein MQ-Versand
+--- PASS: TestBriefingDispatch_EmptyHeartbeatURL_DoesNotWarnInfra (0.00s)
+=== RUN   TestRecordRun_SecondCallDuringOverlap_NotExecuted
+2026/12/18 12:18:27 [scheduler] overlap_job: previous run still in progress, skipping this tick (1 skipped since last executed run)
+--- PASS: TestRecordRun_SecondCallDuringOverlap_NotExecuted (0.00s)
+=== RUN   TestRecordRun_ConsecutiveOverlapSkips_CountDistinguishesFromSingleSkip
+2026/12/18 12:18:27 [scheduler] overlap_job2: previous run still in progress, skipping this tick (1 skipped since last executed run)
+2026/12/18 12:18:27 [scheduler] overlap_job2: previous run still in progress, skipping this tick (2 skipped since last executed run)
+2026/12/18 12:18:27 [scheduler] overlap_job2: previous run still in progress, skipping this tick (3 skipped since last executed run)
+--- PASS: TestRecordRun_ConsecutiveOverlapSkips_CountDistinguishesFromSingleSkip (0.00s)
+=== RUN   TestRecordRun_OverlapSkip_DoesNotOverwriteLastExecutedRun
+2026/12/18 12:18:27 [scheduler] Started: 8 cron entries (9 jobs), timezone Europe/Vienna
+2026/12/18 12:18:27 [scheduler] alert_checks: previous run still in progress, skipping this tick (1 skipped since last executed run)
+2026/12/18 12:18:27 [scheduler] alert_checks: previous run still in progress, skipping this tick (2 skipped since last executed run)
+2026/12/18 12:18:27 [scheduler] Stopped
+--- PASS: TestRecordRun_OverlapSkip_DoesNotOverwriteLastExecutedRun (0.00s)
+=== RUN   TestRecordRun_DifferentJobsDoNotBlockEachOther
+--- PASS: TestRecordRun_DifferentJobsDoNotBlockEachOther (0.00s)
+=== RUN   TestRecordRun_PanicInJob_RecordedAsErrorAndLockReleased
+2026/12/18 12:18:27 [scheduler] panic_job panicked: kaputte Daten
+goroutine 1070 [running]:
+runtime/debug.Stack()
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/debug/stack.go:26 +0x64
+github.com/henemm/gregor-api/internal/scheduler.runRecovered.func1()
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler.go:1132 +0x44
+panic({0x10297f0a0?, 0x1028f4ef0?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:859 +0x120
+github.com/henemm/gregor-api/internal/scheduler.TestRecordRun_PanicInJob_RecordedAsErrorAndLockReleased.func1()
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/job_panic_isolation_test.go:23 +0x2c
+github.com/henemm/gregor-api/internal/scheduler.runRecovered({0x1024e4f8f?, 0x1024e4f8f?}, 0x9?)
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler.go:1136 +0x60
+github.com/henemm/gregor-api/internal/scheduler.(*Scheduler).runJob(0x6d70f2b08c60, {0x1024e4f8f, 0x9}, 0x1029ee0c8, 0x0)
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler.go:1089 +0x148
+github.com/henemm/gregor-api/internal/scheduler.(*Scheduler).recordRun(...)
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler.go:1061
+github.com/henemm/gregor-api/internal/scheduler.TestRecordRun_PanicInJob_RecordedAsErrorAndLockReleased(0x6d70f295f688)
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/job_panic_isolation_test.go:22 +0x48
+testing.tRunner(0x6d70f295f688, 0x1029edad0)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2195 +0xc4
+created by testing.(*T).Run in goroutine 1
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2260 +0x3b8
+2026/12/18 12:18:27 [scheduler] panic_job failed: panic in panic_job
+--- PASS: TestRecordRun_PanicInJob_RecordedAsErrorAndLockReleased (0.00s)
+=== RUN   TestCallUser_PanicForOneUser_OtherUserStillServed
+2026/12/18 12:18:27 [scheduler] alert_checks: user alice call panicked: alice-Aufruf kaputt
+goroutine 1105 [running]:
+runtime/debug.Stack()
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/debug/stack.go:26 +0x64
+github.com/henemm/gregor-api/internal/scheduler.(*Scheduler).callUserWithBudget.func2.1()
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler.go:636 +0x54
+panic({0x10297f0a0?, 0x1028f48d0?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:859 +0x120
+github.com/henemm/gregor-api/internal/scheduler.panicTransport.RoundTrip({{0x1029e8f40?, 0x102a4ab88?}}, 0x6d70f2a1ec80)
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/job_panic_isolation_test.go:58 +0xa0
+net/http.send(0x6d70f2a1eb40, {0x1029e8360, 0x6d70f26fcc90}, {0x1029bb5c0?, 0x7af6d6aca4be2?, 0x102a551a0?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/net/http/client.go:266 +0x4b0
+net/http.(*Client).send(0x6d70f2921800, 0x6d70f2a1eb40, {0x6d70f2b0f9b8?, 0x1020fde68?, 0x102a551a0?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/net/http/client.go:187 +0x1d0
+net/http.(*Client).do(0x6d70f2921800, 0x6d70f2a1eb40)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/net/http/client.go:745 +0x71c
+net/http.(*Client).Do(...)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/net/http/client.go:604
+net/http.(*Client).Post(0x6d70f2921800, {0x6d70f24c2580?, 0x102a7d120?}, {0x1024e8aa5, 0x10}, {0x0?, 0x0?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/net/http/client.go:892 +0x128
+github.com/henemm/gregor-api/internal/scheduler.(*Scheduler).triggerEndpointForUser(0x6d70f2b08dc0, {0x1024f0ac4, 0x1b}, {0x6d70f2a90b23, 0x5})
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler.go:1170 +0x9c
+github.com/henemm/gregor-api/internal/scheduler.(*Scheduler).callUserWithBudget.func2()
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler.go:641 +0x7c
+created by github.com/henemm/gregor-api/internal/scheduler.(*Scheduler).callUserWithBudget in goroutine 1071
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler.go:631 +0x198
+2026/12/18 12:18:27 [scheduler] alert_checks: user alice failed: panic in alert_checks
+2026/12/18 12:18:27 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:27 [scheduler] alert_checks failed: panic in alert_checks
+--- PASS: TestCallUser_PanicForOneUser_OtherUserStillServed (0.00s)
+=== RUN   TestNew_CronChainRecoversPanicOutsideRecordRun
+[cron] 2026/12/18 12:18:28 panic, error=ausserhalb recordRun, stack=...
+goroutine 1090 [running]:
+github.com/robfig/cron/v3.Recover.func1.1.1()
+	/Users/hem/go/pkg/mod/github.com/robfig/cron/v3@v3.0.1/chain.go:45 +0x60
+panic({0x10297f0a0?, 0x1028f48e0?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:859 +0x120
+github.com/henemm/gregor-api/internal/scheduler.TestNew_CronChainRecoversPanicOutsideRecordRun.func1()
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/job_panic_isolation_test.go:98 +0x50
+github.com/robfig/cron/v3.FuncJob.Run(0x6d70f284fb20?)
+	/Users/hem/go/pkg/mod/github.com/robfig/cron/v3@v3.0.1/cron.go:136 +0x24
+github.com/robfig/cron/v3.Recover.func1.1()
+	/Users/hem/go/pkg/mod/github.com/robfig/cron/v3@v3.0.1/chain.go:53 +0x54
+github.com/robfig/cron/v3.FuncJob.Run(0x0?)
+	/Users/hem/go/pkg/mod/github.com/robfig/cron/v3@v3.0.1/cron.go:136 +0x24
+github.com/robfig/cron/v3.(*Cron).startJob.func1()
+	/Users/hem/go/pkg/mod/github.com/robfig/cron/v3@v3.0.1/cron.go:312 +0x54
+created by github.com/robfig/cron/v3.(*Cron).startJob in goroutine 1114
+	/Users/hem/go/pkg/mod/github.com/robfig/cron/v3@v3.0.1/cron.go:310 +0x8c
+[cron] 2026/12/18 12:18:29 panic, error=ausserhalb recordRun, stack=...
+goroutine 1123 [running]:
+github.com/robfig/cron/v3.Recover.func1.1.1()
+	/Users/hem/go/pkg/mod/github.com/robfig/cron/v3@v3.0.1/chain.go:45 +0x60
+panic({0x10297f0a0?, 0x1028f48e0?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:859 +0x120
+github.com/henemm/gregor-api/internal/scheduler.TestNew_CronChainRecoversPanicOutsideRecordRun.func1()
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/job_panic_isolation_test.go:98 +0x50
+github.com/robfig/cron/v3.FuncJob.Run(0x6d70f2a8e540?)
+	/Users/hem/go/pkg/mod/github.com/robfig/cron/v3@v3.0.1/cron.go:136 +0x24
+github.com/robfig/cron/v3.Recover.func1.1()
+	/Users/hem/go/pkg/mod/github.com/robfig/cron/v3@v3.0.1/chain.go:53 +0x54
+github.com/robfig/cron/v3.FuncJob.Run(0x0?)
+	/Users/hem/go/pkg/mod/github.com/robfig/cron/v3@v3.0.1/cron.go:136 +0x24
+github.com/robfig/cron/v3.(*Cron).startJob.func1()
+	/Users/hem/go/pkg/mod/github.com/robfig/cron/v3@v3.0.1/cron.go:312 +0x54
+created by github.com/robfig/cron/v3.(*Cron).startJob in goroutine 1114
+	/Users/hem/go/pkg/mod/github.com/robfig/cron/v3@v3.0.1/cron.go:310 +0x8c
+--- PASS: TestNew_CronChainRecoversPanicOutsideRecordRun (1.76s)
+=== RUN   TestTriggerEndpointForUser_PartialWithoutFailed_ReturnsPartialNotHardError
+--- PASS: TestTriggerEndpointForUser_PartialWithoutFailed_ReturnsPartialNotHardError (0.01s)
+=== RUN   TestAlertChecks_PartialResponse_RecordedAsPartialStatus
+2026/12/18 12:18:29 [scheduler] Started: 8 cron entries (9 jobs), timezone Europe/Vienna
+2026/12/18 12:18:29 [scheduler] alert_checks: user default partial: /api/scheduler/alert-checks reported partial status (count=1, reason=deadline, skipped=2)
+2026/12/18 12:18:29 [scheduler] Stopped
+--- PASS: TestAlertChecks_PartialResponse_RecordedAsPartialStatus (0.01s)
+=== RUN   TestRunForAllUsers_MixedUserResults_ErrorRanksAbovePartial
+=== RUN   TestRunForAllUsers_MixedUserResults_ErrorRanksAbovePartial/partial+error=error
+2026/12/18 12:18:29 [scheduler] mixed_job: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, reason=deadline, skipped=2)
+2026/12/18 12:18:29 [scheduler] mixed_job: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:29 [scheduler] /api/scheduler/alert-checks?user_id=default → 200
+2026/12/18 12:18:29 [scheduler] mixed_job failed: HTTP 500 (body 16 bytes)
+=== RUN   TestRunForAllUsers_MixedUserResults_ErrorRanksAbovePartial/ok+partial=partial
+2026/12/18 12:18:29 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:29 [scheduler] mixed_job: user bob partial: /api/scheduler/alert-checks reported partial status (count=1, reason=deadline, skipped=2)
+2026/12/18 12:18:29 [scheduler] /api/scheduler/alert-checks?user_id=default → 200
+--- PASS: TestRunForAllUsers_MixedUserResults_ErrorRanksAbovePartial (0.01s)
+    --- PASS: TestRunForAllUsers_MixedUserResults_ErrorRanksAbovePartial/partial+error=error (0.01s)
+    --- PASS: TestRunForAllUsers_MixedUserResults_ErrorRanksAbovePartial/ok+partial=partial (0.01s)
+=== RUN   TestEnrichmentHealth2883_RotationZwischenDenOeffnungen
+--- PASS: TestEnrichmentHealth2883_RotationZwischenDenOeffnungen (0.00s)
+=== RUN   TestBriefingHealth2883_RotationZwischenDenOeffnungenKeinDoppelzaehlen
+--- PASS: TestBriefingHealth2883_RotationZwischenDenOeffnungenKeinDoppelzaehlen (0.00s)
+=== RUN   TestNewWithStore
+--- PASS: TestNewWithStore (0.00s)
+=== RUN   TestTriggerEndpointForUser_SendsUserID
+2026/12/18 12:18:29 [scheduler] /api/scheduler/trip-reports?user_id=alice → 200
+--- PASS: TestTriggerEndpointForUser_SendsUserID (0.00s)
+=== RUN   TestTripReports_IteratesOverAllUsers
+2026/12/18 12:18:29 [scheduler] /api/scheduler/trip-reports?user_id=alice → 200
+2026/12/18 12:18:29 [scheduler] /api/scheduler/trip-reports?user_id=bob → 200
+--- PASS: TestTripReports_IteratesOverAllUsers (0.00s)
+=== RUN   TestTripReports_ContinuesOnUserError
+2026/12/18 12:18:29 [scheduler] trip_reports_hourly: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:29 [scheduler] /api/scheduler/trip-reports?user_id=bob → 200
+2026/12/18 12:18:29 [scheduler] trip_reports_hourly failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:29 [notify] CLAUDE_MQ_SECRET unset, skipping MQ send (subject="Trip-Briefing-Totalausfall (#1346)")
+--- PASS: TestTripReports_ContinuesOnUserError (0.00s)
+=== RUN   TestRunForAllUsersSkipsTestUsers
+2026/12/18 12:18:29 [scheduler] trip_reports_hourly: skipping 1 test-user account(s): [tdd-1265-leak]
+2026/12/18 12:18:29 [scheduler] /api/scheduler/trip-reports?user_id=real-user → 200
+--- PASS: TestRunForAllUsersSkipsTestUsers (0.00s)
+=== RUN   TestTripReports_NoUsers_Noop
+2026/12/18 12:18:29 [scheduler] trip_reports_hourly: no users registered, skipping
+--- PASS: TestTripReports_NoUsers_Noop (0.00s)
+=== RUN   TestPremiumSmsPollRecordsOkStatus
+2026/12/18 12:18:29 [scheduler] /api/scheduler/inbound-sms → 200
+--- PASS: TestPremiumSmsPollRecordsOkStatus (0.00s)
+=== RUN   TestPremiumSmsPollExposedInStatus
+2026/12/18 12:18:29 [scheduler] /api/scheduler/inbound-sms → 200
+--- PASS: TestPremiumSmsPollExposedInStatus (0.00s)
+=== RUN   TestPremiumSmsPollRecordsFailureWhenLearnFailuresReported
+2026/12/18 12:18:29 [scheduler] premium_sms_poll failed: /api/scheduler/inbound-sms reported 1 failed learn call(s) (status=partial, count=0): {"status":"partial","count":0,"failed":1}
+--- PASS: TestPremiumSmsPollRecordsFailureWhenLearnFailuresReported (0.00s)
+=== RUN   TestPremiumSmsPollRecordsPartialStatusWhenStatusPartialWithoutFailed
+--- PASS: TestPremiumSmsPollRecordsPartialStatusWhenStatusPartialWithoutFailed (0.00s)
+=== RUN   TestPushMissed_Fenster_WebhookVorVierMinutenZaehltNicht
+2026/12/18 12:18:29 [scheduler] /api/scheduler/inbound-sms → 200
+--- PASS: TestPushMissed_Fenster_WebhookVorVierMinutenZaehltNicht (0.00s)
+=== RUN   TestPushMissed_Fenster_WebhookVorSechsMinutenZaehltAlsVerpasst
+2026/12/18 12:18:29 [scheduler] /api/scheduler/inbound-sms → 200
+--- PASS: TestPushMissed_Fenster_WebhookVorSechsMinutenZaehltAlsVerpasst (0.00s)
+=== RUN   TestPushMissed_Fenster_KickVorVierMinutenZaehltNicht_VorSechsMinutenSchon
+2026/12/18 12:18:29 [scheduler] /api/scheduler/inbound-commands → 200
+2026/12/18 12:18:29 [scheduler] /api/scheduler/inbound-commands → 200
+--- PASS: TestPushMissed_Fenster_KickVorVierMinutenZaehltNicht_VorSechsMinutenSchon (0.00s)
+=== RUN   TestBudgetsFor_RadarJobsHabenEigenesBudget
+--- PASS: TestBudgetsFor_RadarJobsHabenEigenesBudget (0.00s)
+=== RUN   TestBudgetsFor_AndereAlarmJobsUndBriefingUnveraendert
+--- PASS: TestBudgetsFor_AndereAlarmJobsUndBriefingUnveraendert (0.00s)
+=== RUN   TestRadarBudget_UngleichungsketteAusEchtenKonstanten
+--- PASS: TestRadarBudget_UngleichungsketteAusEchtenKonstanten (0.00s)
+=== RUN   TestRadarJobsCronOffsetMinutes
+2026/12/18 12:18:29 [scheduler] Started: 8 cron entries (9 jobs), timezone Europe/Vienna
+2026/12/18 12:18:29 [scheduler] Stopped
+--- PASS: TestRadarJobsCronOffsetMinutes (0.00s)
+=== RUN   TestRadarSchwellen_EchtzeitAusTaktUndSchwelle
+--- PASS: TestRadarSchwellen_EchtzeitAusTaktUndSchwelle (0.00s)
+=== RUN   TestRunBudget_ExhaustedMarksRemainingUserNotReached
+2026/12/18 12:18:29 [scheduler] alert_checks: user alice exceeded wait budget 80ms, call continues in background
+2026/12/18 12:18:29 [scheduler] alert_checks: user bob exceeded wait budget 37.948125ms, call continues in background
+2026/12/18 12:18:29 [scheduler] alert_checks: user carol not reached, run budget exhausted
+--- PASS: TestRunBudget_ExhaustedMarksRemainingUserNotReached (0.13s)
+=== RUN   TestRunBudget_RotationChangesNotReachedUser
+2026/12/18 12:18:29 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:29 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:29 [scheduler] alert_checks: user alice exceeded wait budget 80ms, call continues in background
+2026/12/18 12:18:29 [scheduler] alert_checks: user bob exceeded wait budget 37.83925ms, call continues in background
+2026/12/18 12:18:29 [scheduler] alert_checks: user carol not reached, run budget exhausted
+2026/12/18 12:18:29 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:29 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:29 [scheduler] alert_checks: user bob late result harvested (ok), informational only
+2026/12/18 12:18:29 [scheduler] alert_checks: user alice late result harvested (ok), informational only
+2026/12/18 12:18:29 [scheduler] alert_checks: user bob exceeded wait budget 80ms, call continues in background
+2026/12/18 12:18:29 [scheduler] alert_checks: user carol exceeded wait budget 37.883875ms, call continues in background
+2026/12/18 12:18:29 [scheduler] alert_checks: user alice not reached, run budget exhausted
+2026/12/18 12:18:29 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:30 [scheduler] /api/scheduler/alert-checks?user_id=carol → 200
+2026/12/18 12:18:30 [scheduler] alert_checks: user carol late result harvested (ok), informational only
+2026/12/18 12:18:30 [scheduler] alert_checks: user bob late result harvested (ok), informational only
+2026/12/18 12:18:30 [scheduler] alert_checks: user carol exceeded wait budget 80ms, call continues in background
+2026/12/18 12:18:30 [scheduler] alert_checks: user alice exceeded wait budget 39.104875ms, call continues in background
+2026/12/18 12:18:30 [scheduler] alert_checks: user bob not reached, run budget exhausted
+2026/12/18 12:18:30 [scheduler] /api/scheduler/alert-checks?user_id=carol → 200
+2026/12/18 12:18:30 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+--- PASS: TestRunBudget_RotationChangesNotReachedUser (1.61s)
+=== RUN   TestRunBudget_TripReportsBudgetUserNoTotalOutageAlarm
+2026/12/18 12:18:30 [scheduler] /api/scheduler/trip-reports?user_id=alice → 200
+2026/12/18 12:18:30 [scheduler] trip_reports_hourly: user bob exceeded wait budget 50ms, call continues in background
+2026/12/18 12:18:30 [scheduler] /api/scheduler/trip-reports?user_id=carol → 200
+--- PASS: TestRunBudget_TripReportsBudgetUserNoTotalOutageAlarm (0.06s)
+=== RUN   TestRunBudget_StatusCountsWithoutUserIDs
+2026/12/18 12:18:30 [scheduler] /api/scheduler/trip-reports?user_id=bob → 200
+2026/12/18 12:18:30 [scheduler] alert_checks: user hikerjbq exceeded wait budget 50ms, call continues in background
+2026/12/18 12:18:30 [scheduler] /api/scheduler/alert-checks?user_id=hikerkwz → 200
+2026/12/18 12:18:30 [scheduler] /api/scheduler/alert-checks?user_id=hikerpxv → 200
+2026/12/18 12:18:30 [scheduler] /api/scheduler/alert-checks?user_id=hikeryfm → 200
+2026/12/18 12:18:31 [scheduler] alert_checks: user hikerkwz exceeded wait budget 60ms, call continues in background
+2026/12/18 12:18:31 [scheduler] alert_checks: user hikerpxv exceeded wait budget 27.869958ms, call continues in background
+2026/12/18 12:18:31 [scheduler] alert_checks: user hikeryfm not reached, run budget exhausted
+2026/12/18 12:18:31 [scheduler] alert_checks: user hikerjbq skipped, previous call still in flight
+--- PASS: TestRunBudget_StatusCountsWithoutUserIDs (0.17s)
+=== RUN   TestRunBudget_BriefingDispatchBudgetUserSkipsHeartbeat
+2026/12/18 12:18:31 [scheduler] /api/scheduler/alert-checks?user_id=hikerpxv → 200
+2026/12/18 12:18:31 [scheduler] /api/scheduler/alert-checks?user_id=hikerkwz → 200
+2026/12/18 12:18:31 [scheduler] /api/scheduler/alert-checks?user_id=hikerjbq → 200
+2026/12/18 12:18:31 [scheduler] /api/scheduler/trip-reports?user_id=alice → 200
+2026/12/18 12:18:31 [scheduler] /api/scheduler/trip-reports?user_id=bob → 200
+2026/12/18 12:18:31 [scheduler] Running compare presets daily...
+2026/12/18 12:18:31 [scheduler] /api/scheduler/compare-presets-daily?user_id=alice → 200
+2026/12/18 12:18:31 [scheduler] /api/scheduler/compare-presets-daily?user_id=bob → 200
+2026/12/18 12:18:31 [scheduler] Heartbeat ping OK (briefing_dispatch): ...at-token
+2026/12/18 12:18:31 [scheduler] trip_reports_hourly: user bob exceeded wait budget 50ms, call continues in background
+2026/12/18 12:18:31 [scheduler] /api/scheduler/trip-reports?user_id=alice → 200
+2026/12/18 12:18:31 [scheduler] Running compare presets daily...
+2026/12/18 12:18:31 [scheduler] compare_presets_daily: user bob exceeded wait budget 50ms, call continues in background
+2026/12/18 12:18:31 [scheduler] /api/scheduler/compare-presets-daily?user_id=alice → 200
+2026/12/18 12:18:31 [scheduler] /api/scheduler/compare-presets-daily?user_id=bob → 200
+--- PASS: TestRunBudget_BriefingDispatchBudgetUserSkipsHeartbeat (0.12s)
+2026/12/18 12:18:31 [scheduler] /api/scheduler/trip-reports?user_id=bob → 200
+=== RUN   TestRunBudget_OnlyNotReachedUserRanksPartialAndSkipsHeartbeat
+2026/12/18 12:18:31 [scheduler] /api/scheduler/trip-reports?user_id=alice → 200
+2026/12/18 12:18:31 [scheduler] trip_reports_hourly: user bob not reached, run budget exhausted
+2026/12/18 12:18:31 [scheduler] Running compare presets daily...
+2026/12/18 12:18:31 [scheduler] /api/scheduler/compare-presets-daily?user_id=alice → 200
+2026/12/18 12:18:31 [scheduler] /api/scheduler/compare-presets-daily?user_id=bob → 200
+--- PASS: TestRunBudget_OnlyNotReachedUserRanksPartialAndSkipsHeartbeat (0.61s)
+=== RUN   TestSchedulerEnabled
+=== RUN   TestSchedulerEnabled/staging_deaktiviert
+=== RUN   TestSchedulerEnabled/ungesetzt_(prod)_aktiv
+=== RUN   TestSchedulerEnabled/prod_aktiv
+=== RUN   TestSchedulerEnabled/dev_aktiv
+=== RUN   TestSchedulerEnabled/Staging_Grossbuchstabe_faellt_auf_aktiv_zurueck
+=== RUN   TestSchedulerEnabled/stagin_Tippfehler_faellt_auf_aktiv_zurueck
+--- PASS: TestSchedulerEnabled (0.00s)
+    --- PASS: TestSchedulerEnabled/staging_deaktiviert (0.00s)
+    --- PASS: TestSchedulerEnabled/ungesetzt_(prod)_aktiv (0.00s)
+    --- PASS: TestSchedulerEnabled/prod_aktiv (0.00s)
+    --- PASS: TestSchedulerEnabled/dev_aktiv (0.00s)
+    --- PASS: TestSchedulerEnabled/Staging_Grossbuchstabe_faellt_auf_aktiv_zurueck (0.00s)
+    --- PASS: TestSchedulerEnabled/stagin_Tippfehler_faellt_auf_aktiv_zurueck (0.00s)
+=== RUN   TestInboundStatus_LaufstatusFolgtAntwort
+=== RUN   TestInboundStatus_LaufstatusFolgtAntwort/failed>0_=>_error
+2026/12/18 12:18:31 [scheduler] inbound_command_poll failed: /api/scheduler/inbound-commands reported 1 failed command mail(s) (status=partial, count=0): {"status":"partial","count":0,"processed":0,"failed":1}
+=== RUN   TestInboundStatus_LaufstatusFolgtAntwort/partial_ohne_failed_=>_partial
+=== RUN   TestInboundStatus_LaufstatusFolgtAntwort/ok_=>_ok
+2026/12/18 12:18:31 [scheduler] /api/scheduler/inbound-commands → 200
+=== RUN   TestInboundStatus_LaufstatusFolgtAntwort/skipped_=>_ok
+2026/12/18 12:18:31 [scheduler] /api/scheduler/inbound-commands → 200
+--- PASS: TestInboundStatus_LaufstatusFolgtAntwort (0.03s)
+    --- PASS: TestInboundStatus_LaufstatusFolgtAntwort/failed>0_=>_error (0.01s)
+    --- PASS: TestInboundStatus_LaufstatusFolgtAntwort/partial_ohne_failed_=>_partial (0.01s)
+    --- PASS: TestInboundStatus_LaufstatusFolgtAntwort/ok_=>_ok (0.01s)
+    --- PASS: TestInboundStatus_LaufstatusFolgtAntwort/skipped_=>_ok (0.00s)
+=== RUN   TestInboundStatus_KickLaufMitFailedMeldetError
+2026/12/18 12:18:31 [scheduler] inbound_command_poll failed: /api/scheduler/inbound-commands reported 1 failed command mail(s) (status=partial, count=0): {"status":"partial","count":0,"processed":0,"failed":1}
+2026/12/18 12:18:31 [scheduler] inbound_command_poll failed: /api/scheduler/inbound-commands reported 1 failed command mail(s) (status=partial, count=0): {"status":"partial","count":0,"processed":0,"failed":1}
+--- PASS: TestInboundStatus_KickLaufMitFailedMeldetError (0.00s)
+=== RUN   TestInboundStatus_TriggerGlobalEndpointBleibtUnveraendert
+2026/12/18 12:18:31 [scheduler] /api/scheduler/some-global-job → 200
+--- PASS: TestInboundStatus_TriggerGlobalEndpointBleibtUnveraendert (0.00s)
+=== RUN   TestInboundStatus_PremiumSmsPollUnveraendert
+2026/12/18 12:18:31 [scheduler] premium_sms_poll failed: /api/scheduler/inbound-sms reported 1 failed learn call(s) (status=partial, count=0): {"status":"partial","count":0,"processed":0,"failed":1}
+--- PASS: TestInboundStatus_PremiumSmsPollUnveraendert (0.00s)
+=== RUN   TestInboundKick_CronLaufMitFailedGenauEinAufruf
+2026/12/18 12:18:31 [scheduler] inbound_command_poll failed: /api/scheduler/inbound-commands reported 1 failed command mail(s) (status=partial, count=0): {"status":"partial","count":0,"processed":0,"failed":1}
+--- PASS: TestInboundKick_CronLaufMitFailedGenauEinAufruf (0.31s)
+=== RUN   TestInboundKick_NachversuchHaengtNichtAnFailed
+2026/12/18 12:18:32 [scheduler] inbound_command_poll failed: /api/scheduler/inbound-commands reported 1 failed command mail(s) (status=partial, count=1): {"status":"partial","count":1,"processed":1,"failed":1}
+2026/12/18 12:18:32 [scheduler] /api/scheduler/inbound-commands → 200
+2026/12/18 12:18:32 [scheduler] inbound_command_poll failed: /api/scheduler/inbound-commands reported 1 failed command mail(s) (status=partial, count=0): {"status":"partial","count":0,"processed":0,"failed":1}
+2026/12/18 12:18:32 [scheduler] inbound_command_poll failed: /api/scheduler/inbound-commands reported 1 failed command mail(s) (status=partial, count=0): {"status":"partial","count":0,"processed":0,"failed":1}
+2026/12/18 12:18:33 [scheduler] /api/scheduler/inbound-commands → 200
+2026/12/18 12:18:33 [scheduler] /api/scheduler/inbound-commands → 200
+--- PASS: TestInboundKick_NachversuchHaengtNichtAnFailed (1.24s)
+=== RUN   TestNoticeFailedStatus_TriggerEndpointForUserKlassifikation
+=== RUN   TestNoticeFailedStatus_TriggerEndpointForUserKlassifikation/notice_failed_ohne_failed_=>_partial
+=== RUN   TestNoticeFailedStatus_TriggerEndpointForUserKlassifikation/failed_=>_error
+=== RUN   TestNoticeFailedStatus_TriggerEndpointForUserKlassifikation/ok_=>_ok
+2026/12/18 12:18:33 [scheduler] /api/scheduler/trip-reports?user_id=alice → 200
+--- PASS: TestNoticeFailedStatus_TriggerEndpointForUserKlassifikation (0.01s)
+    --- PASS: TestNoticeFailedStatus_TriggerEndpointForUserKlassifikation/notice_failed_ohne_failed_=>_partial (0.00s)
+    --- PASS: TestNoticeFailedStatus_TriggerEndpointForUserKlassifikation/failed_=>_error (0.00s)
+    --- PASS: TestNoticeFailedStatus_TriggerEndpointForUserKlassifikation/ok_=>_ok (0.00s)
+=== RUN   TestNoticeFailedStatus_FanOutRangfolgeEchteJobs
+=== RUN   TestNoticeFailedStatus_FanOutRangfolgeEchteJobs/trip_reports_hourly/alle_ok_=>_ok
+2026/12/18 12:18:33 [scheduler] /api/scheduler/trip-reports?user_id=alice → 200
+2026/12/18 12:18:33 [scheduler] /api/scheduler/trip-reports?user_id=bob → 200
+2026/12/18 12:18:33 [scheduler] /api/scheduler/trip-reports?user_id=default → 200
+=== RUN   TestNoticeFailedStatus_FanOutRangfolgeEchteJobs/trip_reports_hourly/partial+ok_=>_partial
+2026/12/18 12:18:33 [scheduler] trip_reports_hourly: user alice partial: /api/scheduler/trip-reports reported partial status (count=1, skipped=0)
+2026/12/18 12:18:33 [scheduler] /api/scheduler/trip-reports?user_id=bob → 200
+2026/12/18 12:18:33 [scheduler] /api/scheduler/trip-reports?user_id=default → 200
+=== RUN   TestNoticeFailedStatus_FanOutRangfolgeEchteJobs/trip_reports_hourly/partial+error_=>_error
+2026/12/18 12:18:33 [scheduler] trip_reports_hourly: user alice partial: /api/scheduler/trip-reports reported partial status (count=1, skipped=0)
+2026/12/18 12:18:33 [scheduler] trip_reports_hourly: user bob failed: /api/scheduler/trip-reports reported 1 failed (status=partial, count=0, skipped=0)
+2026/12/18 12:18:33 [scheduler] /api/scheduler/trip-reports?user_id=default → 200
+2026/12/18 12:18:33 [scheduler] trip_reports_hourly failed: /api/scheduler/trip-reports reported 1 failed (status=partial, count=0, skipped=0)
+=== RUN   TestNoticeFailedStatus_FanOutRangfolgeEchteJobs/alert_checks/alle_ok_=>_ok
+2026/12/18 12:18:33 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:33 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:33 [scheduler] /api/scheduler/alert-checks?user_id=default → 200
+=== RUN   TestNoticeFailedStatus_FanOutRangfolgeEchteJobs/alert_checks/partial+ok_=>_partial
+2026/12/18 12:18:33 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:33 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:33 [scheduler] /api/scheduler/alert-checks?user_id=default → 200
+=== RUN   TestNoticeFailedStatus_FanOutRangfolgeEchteJobs/alert_checks/partial+error_=>_error
+2026/12/18 12:18:33 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:33 [scheduler] alert_checks: user bob failed: /api/scheduler/alert-checks reported 1 failed (status=partial, count=0, skipped=0)
+2026/12/18 12:18:33 [scheduler] /api/scheduler/alert-checks?user_id=default → 200
+2026/12/18 12:18:33 [scheduler] alert_checks failed: /api/scheduler/alert-checks reported 1 failed (status=partial, count=0, skipped=0)
+--- PASS: TestNoticeFailedStatus_FanOutRangfolgeEchteJobs (0.03s)
+    --- PASS: TestNoticeFailedStatus_FanOutRangfolgeEchteJobs/trip_reports_hourly/alle_ok_=>_ok (0.01s)
+    --- PASS: TestNoticeFailedStatus_FanOutRangfolgeEchteJobs/trip_reports_hourly/partial+ok_=>_partial (0.01s)
+    --- PASS: TestNoticeFailedStatus_FanOutRangfolgeEchteJobs/trip_reports_hourly/partial+error_=>_error (0.01s)
+    --- PASS: TestNoticeFailedStatus_FanOutRangfolgeEchteJobs/alert_checks/alle_ok_=>_ok (0.01s)
+    --- PASS: TestNoticeFailedStatus_FanOutRangfolgeEchteJobs/alert_checks/partial+ok_=>_partial (0.00s)
+    --- PASS: TestNoticeFailedStatus_FanOutRangfolgeEchteJobs/alert_checks/partial+error_=>_error (0.00s)
+=== RUN   TestKick_SMSStoesstPremiumSmsPollAn
+2026/12/18 12:18:33 [scheduler] /api/scheduler/inbound-sms → 200
+--- PASS: TestKick_SMSStoesstPremiumSmsPollAn (0.32s)
+=== RUN   TestKick_MailStoesstInboundCommandPollAn
+2026/12/18 12:18:33 [scheduler] /api/scheduler/inbound-commands → 200
+--- PASS: TestKick_MailStoesstInboundCommandPollAn (0.31s)
+=== RUN   TestKick_ZwanzigParalleleKicksWaehrendLauf_Coalescing
+2026/12/18 12:18:34 [scheduler] /api/scheduler/inbound-sms → 200
+2026/12/18 12:18:34 [scheduler] /api/scheduler/inbound-sms → 200
+--- PASS: TestKick_ZwanzigParalleleKicksWaehrendLauf_Coalescing (0.32s)
+=== RUN   TestKick_EinzelnerKickOhneLaufZaehltNichtAlsCoalesced
+2026/12/18 12:18:34 [scheduler] /api/scheduler/inbound-sms → 200
+--- PASS: TestKick_EinzelnerKickOhneLaufZaehltNichtAlsCoalesced (0.32s)
+=== RUN   TestKick_WeckrufWaehrendCronLaufGehtNichtVerloren
+2026/12/18 12:18:34 [scheduler] /api/scheduler/inbound-sms → 200
+2026/12/18 12:18:34 [scheduler] /api/scheduler/inbound-sms → 200
+--- PASS: TestKick_WeckrufWaehrendCronLaufGehtNichtVerloren (0.52s)
+=== RUN   TestKick_MindestabstandZwischenZweiLaeufen
+2026/12/18 12:18:35 [scheduler] /api/scheduler/inbound-sms → 200
+2026/12/18 12:18:35 [scheduler] /api/scheduler/inbound-sms → 200
+--- PASS: TestKick_MindestabstandZwischenZweiLaeufen (0.32s)
+=== RUN   TestKick_BusyAntwortSetztWeckrufErneutAufPending
+2026/12/18 12:18:35 [scheduler] /api/scheduler/inbound-sms → 200
+2026/12/18 12:18:35 [scheduler] /api/scheduler/inbound-sms → 200
+2026/12/18 12:18:35 [scheduler] /api/scheduler/inbound-sms → 200
+2026/12/18 12:18:35 [scheduler] /api/scheduler/inbound-sms → 200
+2026/12/18 12:18:35 [scheduler] /api/scheduler/inbound-sms → 200
+--- PASS: TestKick_BusyAntwortSetztWeckrufErneutAufPending (0.32s)
+=== RUN   TestKick_BusyAntwortMail_ErneuterLauf
+2026/12/18 12:18:35 [scheduler] /api/scheduler/inbound-commands → 200
+2026/12/18 12:18:35 [scheduler] /api/scheduler/inbound-commands → 200
+2026/12/18 12:18:35 [scheduler] /api/scheduler/inbound-commands → 200
+2026/12/18 12:18:35 [scheduler] /api/scheduler/inbound-commands → 200
+2026/12/18 12:18:35 [scheduler] /api/scheduler/inbound-commands → 200
+--- PASS: TestKick_BusyAntwortMail_ErneuterLauf (0.31s)
+=== RUN   TestKick_SMSNachversuch
+=== RUN   TestKick_SMSNachversuch/0,0,1_->_3_Laeufe,_Abbruch_nach_Treffer
+2026/12/18 12:18:36 [scheduler] /api/scheduler/inbound-sms → 200
+2026/12/18 12:18:36 [scheduler] /api/scheduler/inbound-sms → 200
+2026/12/18 12:18:36 [scheduler] /api/scheduler/inbound-sms → 200
+=== RUN   TestKick_SMSNachversuch/1_->_1_Lauf,_keine_Nachversuche
+2026/12/18 12:18:36 [scheduler] /api/scheduler/inbound-sms → 200
+=== RUN   TestKick_SMSNachversuch/0,0,0_->_3_Laeufe_und_Ende
+2026/12/18 12:18:36 [scheduler] /api/scheduler/inbound-sms → 200
+2026/12/18 12:18:36 [scheduler] /api/scheduler/inbound-sms → 200
+2026/12/18 12:18:36 [scheduler] /api/scheduler/inbound-sms → 200
+=== RUN   TestKick_SMSNachversuch/0,1_->_2_Laeufe,_Abbruch_nach_3_s
+2026/12/18 12:18:37 [scheduler] /api/scheduler/inbound-sms → 200
+2026/12/18 12:18:37 [scheduler] /api/scheduler/inbound-sms → 200
+--- PASS: TestKick_SMSNachversuch (1.26s)
+    --- PASS: TestKick_SMSNachversuch/0,0,1_->_3_Laeufe,_Abbruch_nach_Treffer (0.31s)
+    --- PASS: TestKick_SMSNachversuch/1_->_1_Lauf,_keine_Nachversuche (0.32s)
+    --- PASS: TestKick_SMSNachversuch/0,0,0_->_3_Laeufe_und_Ende (0.32s)
+    --- PASS: TestKick_SMSNachversuch/0,1_->_2_Laeufe,_Abbruch_nach_3_s (0.31s)
+=== RUN   TestKick_MailNachversuch
+=== RUN   TestKick_MailNachversuch/0_->_ein_Nachversuch_nach_~2_s
+2026/12/18 12:18:37 [scheduler] /api/scheduler/inbound-commands → 200
+2026/12/18 12:18:37 [scheduler] /api/scheduler/inbound-commands → 200
+=== RUN   TestKick_MailNachversuch/1_->_kein_Nachversuch
+2026/12/18 12:18:37 [scheduler] /api/scheduler/inbound-commands → 200
+--- PASS: TestKick_MailNachversuch (0.63s)
+    --- PASS: TestKick_MailNachversuch/0_->_ein_Nachversuch_nach_~2_s (0.31s)
+    --- PASS: TestKick_MailNachversuch/1_->_kein_Nachversuch (0.32s)
+=== RUN   TestPushEingang_CronFallbackBleibtUndPushLastReceivedFehltOhneWebhook
+2026/12/18 12:18:38 [scheduler] /api/scheduler/inbound-sms → 200
+2026/12/18 12:18:38 [scheduler] /api/scheduler/inbound-commands → 200
+--- PASS: TestPushEingang_CronFallbackBleibtUndPushLastReceivedFehltOhneWebhook (0.01s)
+=== RUN   TestPushStatus_ZaehlerJeKanalGetrennt
+--- PASS: TestPushStatus_ZaehlerJeKanalGetrennt (0.01s)
+=== RUN   TestPushStatus_ZaehlerSindProSchedulerInstanz
+--- PASS: TestPushStatus_ZaehlerSindProSchedulerInstanz (0.01s)
+=== RUN   TestPushMissed_CronLaufMitBefehlenOhneKickZaehltAlsVerpasst
+2026/12/18 12:18:38 [scheduler] /api/scheduler/inbound-sms → 200
+--- PASS: TestPushMissed_CronLaufMitBefehlenOhneKickZaehltAlsVerpasst (0.00s)
+=== RUN   TestPushMissed_CronLaufOhneBefehleZaehltNicht
+2026/12/18 12:18:38 [scheduler] /api/scheduler/inbound-sms → 200
+--- PASS: TestPushMissed_CronLaufOhneBefehleZaehltNicht (0.00s)
+=== RUN   TestPushMissed_LaufNachKickZaehltNicht
+2026/12/18 12:18:38 [scheduler] /api/scheduler/inbound-sms → 200
+2026/12/18 12:18:38 [scheduler] /api/scheduler/inbound-sms → 200
+--- PASS: TestPushMissed_LaufNachKickZaehltNicht (0.32s)
+=== RUN   TestPushMissed_LaufNachGueltigemWebhookZaehltNicht
+2026/12/18 12:18:38 [scheduler] /api/scheduler/inbound-sms → 200
+--- PASS: TestPushMissed_LaufNachGueltigemWebhookZaehltNicht (0.01s)
+=== RUN   TestPushMissed_AbgewiesenerWebhookVerhindertVerpasstNicht
+2026/12/18 12:18:38 [scheduler] /api/scheduler/inbound-sms → 200
+--- PASS: TestPushMissed_AbgewiesenerWebhookVerhindertVerpasstNicht (0.01s)
+=== RUN   TestPushMissed_MailCronLaufMitBefehlenOhneKick
+2026/12/18 12:18:38 [scheduler] /api/scheduler/inbound-commands → 200
+--- PASS: TestPushMissed_MailCronLaufMitBefehlenOhneKick (0.01s)
+=== RUN   TestPanicInRecordRun_RecordedAsErrorAndLockReleased
+2026/12/18 12:18:38 [scheduler] panic_job panicked: boom
+goroutine 2273 [running]:
+runtime/debug.Stack()
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/debug/stack.go:26 +0x64
+github.com/henemm/gregor-api/internal/scheduler.runRecovered.func1()
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler.go:1132 +0x44
+panic({0x10297f0a0?, 0x1028f4eb0?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:859 +0x120
+github.com/henemm/gregor-api/internal/scheduler.TestPanicInRecordRun_RecordedAsErrorAndLockReleased.func1.2()
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler_panic_test.go:54 +0x2c
+github.com/henemm/gregor-api/internal/scheduler.runRecovered({0x1024e4f8f?, 0x1024e4f8f?}, 0x9?)
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler.go:1136 +0x60
+github.com/henemm/gregor-api/internal/scheduler.(*Scheduler).runJob(0x6d70f276a840, {0x1024e4f8f, 0x9}, 0x1029ee068, 0x0)
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler.go:1089 +0x148
+github.com/henemm/gregor-api/internal/scheduler.(*Scheduler).recordRun(...)
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler.go:1061
+github.com/henemm/gregor-api/internal/scheduler.TestPanicInRecordRun_RecordedAsErrorAndLockReleased.func1(0x6d70f26d8fc8?, 0x6d70f250d808?)
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler_panic_test.go:54 +0x60
+github.com/henemm/gregor-api/internal/scheduler.TestPanicInRecordRun_RecordedAsErrorAndLockReleased(0x6d70f26d8fc8)
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler_panic_test.go:55 +0x34
+testing.tRunner(0x6d70f26d8fc8, 0x1029ed978)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2195 +0xc4
+created by testing.(*T).Run in goroutine 1
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2260 +0x3b8
+2026/12/18 12:18:38 [scheduler] panic_job failed: panic in panic_job
+--- PASS: TestPanicInRecordRun_RecordedAsErrorAndLockReleased (0.00s)
+=== RUN   TestPanicInUserCall_ReturnsErrorImmediatelyAndReleasesMarker
+2026/12/18 12:18:38 [scheduler] trip_reports_hourly: user bob call panicked: boom in user call
+goroutine 2056 [running]:
+runtime/debug.Stack()
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/debug/stack.go:26 +0x64
+github.com/henemm/gregor-api/internal/scheduler.(*Scheduler).callUserWithBudget.func2.1()
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler.go:636 +0x54
+panic({0x10297f0a0?, 0x1028f4a20?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:859 +0x120
+github.com/henemm/gregor-api/internal/scheduler.(*panickingRoundTripper).RoundTrip(0x6d70f26ae1a0, 0x6d70f27f0280)
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler_panic_test.go:37 +0x8c
+net/http.send(0x6d70f27f0000, {0x1029e8340, 0x6d70f26ae1a0}, {0x1029bb5c0?, 0x7af70039ced3d?, 0x102a551a0?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/net/http/client.go:266 +0x4b0
+net/http.(*Client).send(0x6d70f2528720, 0x6d70f27f0000, {0x6d70f2a5e9b8?, 0x1020fde68?, 0x102a551a0?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/net/http/client.go:187 +0x1d0
+net/http.(*Client).do(0x6d70f2528720, 0x6d70f27f0000)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/net/http/client.go:745 +0x71c
+net/http.(*Client).Do(...)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/net/http/client.go:604
+net/http.(*Client).Post(0x6d70f2528720, {0x6d70f24c2200?, 0x6d70f2800100?}, {0x1024e8aa5, 0x10}, {0x0?, 0x0?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/net/http/client.go:892 +0x128
+github.com/henemm/gregor-api/internal/scheduler.(*Scheduler).triggerEndpointForUser(0x6d70f27fc160, {0x1024f0aa9, 0x1b}, {0x1024e3239, 0x3})
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler.go:1170 +0x9c
+github.com/henemm/gregor-api/internal/scheduler.(*Scheduler).callUserWithBudget.func2()
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler.go:641 +0x7c
+created by github.com/henemm/gregor-api/internal/scheduler.(*Scheduler).callUserWithBudget in goroutine 2274
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler.go:631 +0x198
+--- PASS: TestPanicInUserCall_ReturnsErrorImmediatelyAndReleasesMarker (0.00s)
+=== RUN   TestPanicInUserCall_OtherUsersStillServed
+2026/12/18 12:18:38 [scheduler] /api/scheduler/trip-reports?user_id=alice → 200
+2026/12/18 12:18:38 [scheduler] trip_reports_hourly: user bob call panicked: boom in user call
+goroutine 2263 [running]:
+runtime/debug.Stack()
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/debug/stack.go:26 +0x64
+github.com/henemm/gregor-api/internal/scheduler.(*Scheduler).callUserWithBudget.func2.1()
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler.go:636 +0x54
+panic({0x10297f0a0?, 0x1028f4a20?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:859 +0x120
+github.com/henemm/gregor-api/internal/scheduler.(*panickingRoundTripper).RoundTrip(0x6d70f26ae440, 0x6d70f2a1e280)
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler_panic_test.go:37 +0x8c
+net/http.send(0x6d70f2a1e140, {0x1029e8340, 0x6d70f26ae440}, {0x1029bb5c0?, 0x7af7003b3bc98?, 0x102a551a0?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/net/http/client.go:266 +0x4b0
+net/http.(*Client).send(0x6d70f2529110, 0x6d70f2a1e140, {0x6d70f254b9b8?, 0x1020fde68?, 0x102a551a0?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/net/http/client.go:187 +0x1d0
+net/http.(*Client).do(0x6d70f2529110, 0x6d70f2a1e140)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/net/http/client.go:745 +0x71c
+net/http.(*Client).Do(...)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/net/http/client.go:604
+net/http.(*Client).Post(0x6d70f2529110, {0x6d70f28a80c0?, 0x102a75660?}, {0x1024e8aa5, 0x10}, {0x0?, 0x0?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/net/http/client.go:892 +0x128
+github.com/henemm/gregor-api/internal/scheduler.(*Scheduler).triggerEndpointForUser(0x6d70f27fc6e0, {0x1024f0aa9, 0x1b}, {0x6d70f2a901fd, 0x3})
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler.go:1170 +0x9c
+github.com/henemm/gregor-api/internal/scheduler.(*Scheduler).callUserWithBudget.func2()
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler.go:641 +0x7c
+created by github.com/henemm/gregor-api/internal/scheduler.(*Scheduler).callUserWithBudget in goroutine 2058
+	/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/internal/scheduler/scheduler.go:631 +0x198
+2026/12/18 12:18:38 [scheduler] trip_reports_hourly: user bob failed: panic in trip_reports_hourly
+2026/12/18 12:18:38 [scheduler] /api/scheduler/trip-reports?user_id=carol → 200
+--- PASS: TestPanicInUserCall_OtherUsersStillServed (0.00s)
+=== RUN   TestTriggerResponseBody_FailedIsHardErrorNotPartial
+=== RUN   TestTriggerResponseBody_FailedIsHardErrorNotPartial/partial_failed
+=== RUN   TestTriggerResponseBody_FailedIsHardErrorNotPartial/ok_failed
+--- PASS: TestTriggerResponseBody_FailedIsHardErrorNotPartial (0.00s)
+    --- PASS: TestTriggerResponseBody_FailedIsHardErrorNotPartial/partial_failed (0.00s)
+    --- PASS: TestTriggerResponseBody_FailedIsHardErrorNotPartial/ok_failed (0.00s)
+=== RUN   TestRadarAlertJobRegistered
+--- PASS: TestRadarAlertJobRegistered (0.00s)
+=== RUN   TestStatusRunning_FollowsRealLifecycle
+2026/12/18 12:18:38 [scheduler] Started: 8 cron entries (9 jobs), timezone Europe/Vienna
+2026/12/18 12:18:38 [scheduler] Stopped
+--- PASS: TestStatusRunning_FollowsRealLifecycle (0.00s)
+=== RUN   TestSchedulerStatus_HTTP500Error_NoUserIDLeak
+2026/12/18 12:18:38 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:38 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:38 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:38 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:38 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:38 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:38 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:38 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:38 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+--- PASS: TestSchedulerStatus_HTTP500Error_NoUserIDLeak (0.00s)
+=== RUN   TestSchedulerStatus_TransportError_NoUserIDLeak
+2026/12/18 12:18:38 [scheduler] alert_checks: user alice failed: /api/scheduler/alert-checks: transport error: dial tcp 127.0.0.1:61598: connect: connection refused
+2026/12/18 12:18:38 [scheduler] alert_checks failed: /api/scheduler/alert-checks: transport error: dial tcp 127.0.0.1:61598: connect: connection refused
+--- PASS: TestSchedulerStatus_TransportError_NoUserIDLeak (0.00s)
+=== RUN   TestSchedulerStatus_TimeoutError_NoUserIDLeak
+2026/12/18 12:18:38 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks timed out: context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+--- PASS: TestSchedulerStatus_TimeoutError_NoUserIDLeak (0.31s)
+=== RUN   TestSchedulerStatus_FailedBodyError_NoUserIDLeak
+2026/12/18 12:18:38 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:38 [scheduler] alert_checks: user bob failed: /api/scheduler/alert-checks reported 1 failed (status=error, count=1, skipped=0)
+2026/12/18 12:18:38 [scheduler] alert_checks failed: /api/scheduler/alert-checks reported 1 failed (status=error, count=1, skipped=0)
+--- PASS: TestSchedulerStatus_FailedBodyError_NoUserIDLeak (0.01s)
+=== RUN   TestSchedulerStatus_PartialBodyError_NoUserIDLeak
+2026/12/18 12:18:38 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:38 [scheduler] alert_checks: user bob partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+--- PASS: TestSchedulerStatus_PartialBodyError_NoUserIDLeak (0.01s)
+=== RUN   TestSchedulerStatus_UsersAggregate_PresentInBothMainAndSubsBranch
+2026/12/18 12:18:38 [scheduler] Started: 8 cron entries (9 jobs), timezone Europe/Vienna
+2026/12/18 12:18:38 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:38 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:38 [scheduler] /api/scheduler/trip-reports?user_id=alice → 200
+2026/12/18 12:18:38 [scheduler] /api/scheduler/trip-reports?user_id=bob → 200
+2026/12/18 12:18:38 [scheduler] Stopped
+--- PASS: TestSchedulerStatus_UsersAggregate_PresentInBothMainAndSubsBranch (0.01s)
+=== RUN   TestNew_ValidTimezone
+--- PASS: TestNew_ValidTimezone (0.00s)
+=== RUN   TestNew_InvalidTimezone
+--- PASS: TestNew_InvalidTimezone (0.00s)
+=== RUN   TestTriggerEndpoint_Success
+2026/12/18 12:18:38 [scheduler] /api/scheduler/trip-reports?user_id=default → 200
+--- PASS: TestTriggerEndpoint_Success (0.00s)
+=== RUN   TestTriggerEndpoint_PythonDown
+--- PASS: TestTriggerEndpoint_PythonDown (0.01s)
+=== RUN   TestTriggerEndpoint_PythonError
+--- PASS: TestTriggerEndpoint_PythonError (0.00s)
+=== RUN   TestTriggerEndpoint_FailedBodyTreatedAsError
+--- PASS: TestTriggerEndpoint_FailedBodyTreatedAsError (0.00s)
+=== RUN   TestStatus
+2026/12/18 12:18:38 [scheduler] Started: 8 cron entries (9 jobs), timezone Europe/Vienna
+2026/12/18 12:18:38 [scheduler] Stopped
+--- PASS: TestStatus (0.00s)
+=== RUN   TestRecordRun_Success
+--- PASS: TestRecordRun_Success (0.00s)
+=== RUN   TestRecordRun_Failure
+2026/12/18 12:18:38 [scheduler] test_job failed: boom
+--- PASS: TestRecordRun_Failure (0.00s)
+=== RUN   TestPingHeartbeat_Success
+2026/12/18 12:18:38 [scheduler] Heartbeat ping OK (compare_presets_daily): ...-presets
+--- PASS: TestPingHeartbeat_Success (0.00s)
+=== RUN   TestPingHeartbeat_Failure
+2026/12/18 12:18:38 [scheduler] Heartbeat ping failed (compare_presets_daily): Get "http://localhost:19999/heartbeat/nope": dial tcp [::1]:19999: connect: connection refused
+--- PASS: TestPingHeartbeat_Failure (0.00s)
+=== RUN   TestPingHeartbeat_EmptyURL
+2026/12/18 12:18:38 [scheduler] WARN: Heartbeat URL empty for compare_presets_daily — MQ sent
+--- PASS: TestPingHeartbeat_EmptyURL (0.00s)
+=== RUN   TestPingHeartbeat_EmptyURL_TriggersNotifier
+2026/12/18 12:18:38 [scheduler] WARN: Heartbeat URL empty for compare_presets_daily — MQ sent
+--- PASS: TestPingHeartbeat_EmptyURL_TriggersNotifier (0.00s)
+=== RUN   TestPingHeartbeat_EmptyURL_OnlyOncePerJob
+2026/12/18 12:18:38 [scheduler] WARN: Heartbeat URL empty for compare_presets_daily — MQ sent
+--- PASS: TestPingHeartbeat_EmptyURL_OnlyOncePerJob (0.00s)
+=== RUN   TestPingHeartbeat_EmptyURL_DifferentJobsSeparate
+2026/12/18 12:18:38 [scheduler] WARN: Heartbeat URL empty for compare_presets_daily — MQ sent
+2026/12/18 12:18:38 [scheduler] WARN: Heartbeat URL empty for another_job — MQ sent
+--- PASS: TestPingHeartbeat_EmptyURL_DifferentJobsSeparate (0.00s)
+=== RUN   TestStatus_JSONSerializable
+2026/12/18 12:18:38 [scheduler] Started: 8 cron entries (9 jobs), timezone Europe/Vienna
+2026/12/18 12:18:38 [scheduler] Stopped
+--- PASS: TestStatus_JSONSerializable (0.00s)
+=== RUN   TestInboundCommandsCallsEndpointOnce
+2026/12/18 12:18:38 [scheduler] /api/scheduler/inbound-commands → 200
+--- PASS: TestInboundCommandsCallsEndpointOnce (0.00s)
+=== RUN   TestInboundCommandsRecordsOkStatus
+2026/12/18 12:18:38 [scheduler] /api/scheduler/inbound-commands → 200
+--- PASS: TestInboundCommandsRecordsOkStatus (0.00s)
+=== RUN   TestInboundCommandsRecordsErrorStatus
+2026/12/18 12:18:38 [scheduler] inbound_command_poll failed: HTTP 500: {"error":"boom"}
+--- PASS: TestInboundCommandsRecordsErrorStatus (0.00s)
+=== RUN   TestStatus_IncludesLastRun
+2026/12/18 12:18:38 [scheduler] Started: 8 cron entries (9 jobs), timezone Europe/Vienna
+2026/12/18 12:18:38 [scheduler] Running compare presets daily...
+2026/12/18 12:18:38 [scheduler] /api/scheduler/compare-presets-daily?user_id=default → 200
+2026/12/18 12:18:38 [scheduler] Stopped
+--- PASS: TestStatus_IncludesLastRun (0.00s)
+=== RUN   TestComparePresetsDaily_AloneDoesNotTriggerHeartbeat
+2026/12/18 12:18:38 [scheduler] Running compare presets daily...
+2026/12/18 12:18:38 [scheduler] /api/scheduler/compare-presets-daily?user_id=default → 200
+--- PASS: TestComparePresetsDaily_AloneDoesNotTriggerHeartbeat (0.00s)
+=== RUN   TestComparePresetsDaily_FailedTrigger_SkipsHeartbeat
+2026/12/18 12:18:38 [scheduler] Running compare presets daily...
+2026/12/18 12:18:38 [scheduler] compare_presets_daily: user default failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:38 [scheduler] compare_presets_daily failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:38 [notify] CLAUDE_MQ_SECRET unset, skipping MQ send (subject="Vergleichs-Briefing-Totalausfall (#2286)")
+--- PASS: TestComparePresetsDaily_FailedTrigger_SkipsHeartbeat (0.00s)
+=== RUN   TestAlertChecksCronEvery15Min
+2026/12/18 12:18:38 [scheduler] Started: 8 cron entries (9 jobs), timezone Europe/Vienna
+2026/12/18 12:18:38 [scheduler] Stopped
+--- PASS: TestAlertChecksCronEvery15Min (0.00s)
+=== RUN   TestBriefingDispatch_UnifiedSingleCronEntry
+--- PASS: TestBriefingDispatch_UnifiedSingleCronEntry (0.00s)
+=== RUN   TestBriefingDispatch_TriggersBothEndpointsAndRecordsBothLastRuns
+2026/12/18 12:18:38 [scheduler] /api/scheduler/trip-reports?user_id=alice → 200
+2026/12/18 12:18:38 [scheduler] /api/scheduler/trip-reports?user_id=bob → 200
+2026/12/18 12:18:38 [scheduler] Running compare presets daily...
+2026/12/18 12:18:38 [scheduler] /api/scheduler/compare-presets-daily?user_id=alice → 200
+2026/12/18 12:18:38 [scheduler] /api/scheduler/compare-presets-daily?user_id=bob → 200
+2026/12/18 12:18:38 [scheduler] briefing_dispatch: Heartbeat-URL absichtlich leer (#1898), kein MQ-Versand
+--- PASS: TestBriefingDispatch_TriggersBothEndpointsAndRecordsBothLastRuns (0.00s)
+=== RUN   TestBriefingDispatch_ContinueOnError
+2026/12/18 12:18:38 [scheduler] trip_reports_hourly: user default failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:38 [scheduler] trip_reports_hourly failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:38 [notify] CLAUDE_MQ_SECRET unset, skipping MQ send (subject="Trip-Briefing-Totalausfall (#1346)")
+2026/12/18 12:18:38 [scheduler] Running compare presets daily...
+2026/12/18 12:18:38 [scheduler] /api/scheduler/compare-presets-daily?user_id=default → 200
+--- PASS: TestBriefingDispatch_ContinueOnError (0.00s)
+=== RUN   TestBriefingDispatch_HeartbeatOnlyOnCompareOk
+=== RUN   TestBriefingDispatch_HeartbeatOnlyOnCompareOk/trip_failure_despite_compare_ok_->_heartbeat_NOT_pinged
+2026/12/18 12:18:38 [scheduler] trip_reports_hourly: user default failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:38 [scheduler] trip_reports_hourly failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:38 [scheduler] Running compare presets daily...
+2026/12/18 12:18:38 [scheduler] /api/scheduler/compare-presets-daily?user_id=default → 200
+=== RUN   TestBriefingDispatch_HeartbeatOnlyOnCompareOk/compare_fails_->_heartbeat_not_pinged
+2026/12/18 12:18:38 [scheduler] /api/scheduler/trip-reports?user_id=default → 200
+2026/12/18 12:18:38 [scheduler] Running compare presets daily...
+2026/12/18 12:18:38 [scheduler] compare_presets_daily: user default failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:38 [scheduler] compare_presets_daily failed: HTTP 500 (body 16 bytes)
+=== RUN   TestBriefingDispatch_HeartbeatOnlyOnCompareOk/both_ok_->_heartbeat_pinged_exactly_once
+2026/12/18 12:18:38 [scheduler] /api/scheduler/trip-reports?user_id=default → 200
+2026/12/18 12:18:38 [scheduler] Running compare presets daily...
+2026/12/18 12:18:38 [scheduler] /api/scheduler/compare-presets-daily?user_id=default → 200
+2026/12/18 12:18:38 [scheduler] Heartbeat ping OK (briefing_dispatch): ...-presets
+--- PASS: TestBriefingDispatch_HeartbeatOnlyOnCompareOk (0.01s)
+    --- PASS: TestBriefingDispatch_HeartbeatOnlyOnCompareOk/trip_failure_despite_compare_ok_->_heartbeat_NOT_pinged (0.00s)
+    --- PASS: TestBriefingDispatch_HeartbeatOnlyOnCompareOk/compare_fails_->_heartbeat_not_pinged (0.00s)
+    --- PASS: TestBriefingDispatch_HeartbeatOnlyOnCompareOk/both_ok_->_heartbeat_pinged_exactly_once (0.00s)
+=== RUN   TestBriefingDispatch_TripFailureTriggersMQAlarm
+2026/12/18 12:18:38 [scheduler] /api/scheduler/trip-reports?user_id=default → 200
+2026/12/18 12:18:38 [scheduler] Running compare presets daily...
+2026/12/18 12:18:38 [scheduler] /api/scheduler/compare-presets-daily?user_id=default → 200
+2026/12/18 12:18:38 [scheduler] Heartbeat ping OK (briefing_dispatch): ...-presets
+2026/12/18 12:18:38 [scheduler] trip_reports_hourly: user default failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:38 [scheduler] trip_reports_hourly failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:38 [scheduler] Running compare presets daily...
+2026/12/18 12:18:38 [scheduler] /api/scheduler/compare-presets-daily?user_id=default → 200
+2026/12/18 12:18:38 [scheduler] trip_reports_hourly: user default failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:38 [scheduler] trip_reports_hourly failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:38 [scheduler] Running compare presets daily...
+2026/12/18 12:18:38 [scheduler] /api/scheduler/compare-presets-daily?user_id=default → 200
+2026/12/18 12:18:38 [scheduler] /api/scheduler/trip-reports?user_id=default → 200
+2026/12/18 12:18:38 [scheduler] Running compare presets daily...
+2026/12/18 12:18:38 [scheduler] /api/scheduler/compare-presets-daily?user_id=default → 200
+2026/12/18 12:18:38 [scheduler] Heartbeat ping OK (briefing_dispatch): ...-presets
+--- PASS: TestBriefingDispatch_TripFailureTriggersMQAlarm (0.00s)
+=== RUN   TestProbeDataWritable_NotWritable
+--- PASS: TestProbeDataWritable_NotWritable (0.00s)
+=== RUN   TestProbeDataWritable_Writable
+--- PASS: TestProbeDataWritable_Writable (0.00s)
+=== RUN   TestProbeDataWritable_NoFiles
+--- PASS: TestProbeDataWritable_NoFiles (0.00s)
+=== RUN   TestProbeDataWritable_NonExistentDir
+--- PASS: TestProbeDataWritable_NonExistentDir (0.00s)
+=== RUN   TestProbeDataWritable_UnreadableBriefingsDir
+--- PASS: TestProbeDataWritable_UnreadableBriefingsDir (0.00s)
+=== RUN   TestProbeDataWritable_UserWithoutTripsDir
+--- PASS: TestProbeDataWritable_UserWithoutTripsDir (0.00s)
+=== RUN   TestSchedulerStartlog_NenntRegistrierteEintraegeUndStatuszeilen_AC14
+2026/12/18 12:18:38 [scheduler] Stopped
+--- PASS: TestSchedulerStartlog_NenntRegistrierteEintraegeUndStatuszeilen_AC14 (0.00s)
+=== RUN   TestSchedulerStartlog_ZusaetzlicheEintraegeAendernZahl_AC14
+2026/12/18 12:18:38 [scheduler] Stopped
+--- PASS: TestSchedulerStartlog_ZusaetzlicheEintraegeAendernZahl_AC14 (0.00s)
+=== RUN   TestStatus_TripAndCompareSubJobsHaveSameFieldSet
+2026/12/18 12:18:38 [scheduler] /api/scheduler/trip-reports?user_id=default → 200
+2026/12/18 12:18:38 [scheduler] /api/scheduler/trip-reports?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:38 [scheduler] Running compare presets daily...
+2026/12/18 12:18:38 [scheduler] /api/scheduler/compare-presets-daily?user_id=default → 200
+2026/12/18 12:18:38 [scheduler] /api/scheduler/compare-presets-daily?user_id=tdd-2286-usera → 200
+2026/12/18 12:18:38 [scheduler] briefing_dispatch: Heartbeat-URL absichtlich leer (#1898), kein MQ-Versand
+--- PASS: TestStatus_TripAndCompareSubJobsHaveSameFieldSet (0.00s)
+=== RUN   TestStatus_CompareOfficialAlertChecksJobIsGone
+2026/12/18 12:18:38 [scheduler] /api/scheduler/compare-alert-checks?user_id=default → 200
+--- PASS: TestStatus_CompareOfficialAlertChecksJobIsGone (0.00s)
+=== RUN   TestUserRecord_ReturnsOwnRecordByValue
+2026/12/18 12:18:38 [scheduler] Stopped
+--- PASS: TestUserRecord_ReturnsOwnRecordByValue (0.00s)
+=== RUN   TestStatusForUser_NeverShowsGlobalFanoutText
+2026/12/18 12:18:38 [scheduler] Stopped
+--- PASS: TestStatusForUser_NeverShowsGlobalFanoutText (0.00s)
+=== RUN   TestScheduler_NoInboundTelegramPollJob
+--- PASS: TestScheduler_NoInboundTelegramPollJob (0.00s)
+=== RUN   TestUserFlag_FanOut_ServesProtesterWithoutFlag_AC1
+2026/12/18 12:18:38 [scheduler] trip_reports: skipping 1 test-user account(s): [mitarbeiter42]
+2026/12/18 12:18:38 [scheduler] /api/scheduler/trip-reports?user_id=henning → 200
+2026/12/18 12:18:38 [scheduler] /api/scheduler/trip-reports?user_id=protester → 200
+--- PASS: TestUserFlag_FanOut_ServesProtesterWithoutFlag_AC1 (0.00s)
+=== RUN   TestUserFlag_FanOut_SkipsFlaggedNeutralName_AC3
+2026/12/18 12:18:38 [scheduler] trip_reports: skipping 1 test-user account(s): [mitarbeiter42]
+2026/12/18 12:18:38 [scheduler] /api/scheduler/trip-reports?user_id=henning → 200
+--- PASS: TestUserFlag_FanOut_SkipsFlaggedNeutralName_AC3 (0.00s)
+=== RUN   TestUserFlag_FanOut_TgLiveE2eStaysSkippedWithoutFlag_AC5
+2026/12/18 12:18:38 [scheduler] trip_reports: skipping 1 test-user account(s): [tg-live-e2e]
+2026/12/18 12:18:38 [scheduler] /api/scheduler/trip-reports?user_id=henning → 200
+--- PASS: TestUserFlag_FanOut_TgLiveE2eStaysSkippedWithoutFlag_AC5 (0.00s)
+=== RUN   TestUserFlag_FanOut_UnreadableProfileIsServedFailOpen
+2026/12/18 12:18:38 [scheduler] trip_reports: user kaputt profile unreadable (unexpected end of JSON input), serving as real user
+2026/12/18 12:18:38 [scheduler] /api/scheduler/trip-reports?user_id=henning → 200
+2026/12/18 12:18:38 [scheduler] /api/scheduler/trip-reports?user_id=kaputt → 200
+--- PASS: TestUserFlag_FanOut_UnreadableProfileIsServedFailOpen (0.00s)
+=== RUN   TestTierRequestHealthNullStateWhenNoOpenRequests
+--- PASS: TestTierRequestHealthNullStateWhenNoOpenRequests (0.00s)
+=== RUN   TestTierRequestHealthReportsAgeOfOldestOpenRequest
+--- PASS: TestTierRequestHealthReportsAgeOfOldestOpenRequest (0.00s)
+=== RUN   TestTierRequestHealthUserWithoutRequestDoesNotCount
+--- PASS: TestTierRequestHealthUserWithoutRequestDoesNotCount (0.00s)
+=== RUN   TestTierRequestHealthClearedRequestedTierIsNotOpen
+--- PASS: TestTierRequestHealthClearedRequestedTierIsNotOpen (0.00s)
+=== RUN   TestTierRequestHealthUnhandledRequestIsOpen
+--- PASS: TestTierRequestHealthUnhandledRequestIsOpen (0.00s)
+=== RUN   TestTierRequestHealthGrantedRequestWithLeftoverFieldIsNotOpen
+--- PASS: TestTierRequestHealthGrantedRequestWithLeftoverFieldIsNotOpen (0.00s)
+=== RUN   TestTierRequestHealthEffectiveTierNormalizationApplied
+--- PASS: TestTierRequestHealthEffectiveTierNormalizationApplied (0.00s)
+=== RUN   TestTierRequestHealthCorruptUserJsonIsSkippedFailSoft
+--- PASS: TestTierRequestHealthCorruptUserJsonIsSkippedFailSoft (0.00s)
+=== RUN   TestTierRequestHealthResponseContainsNoUserIdentifiers
+--- PASS: TestTierRequestHealthResponseContainsNoUserIdentifiers (0.00s)
+=== RUN   TestTierRequestHealthPoMailConfigured
+=== RUN   TestTierRequestHealthPoMailConfigured/beides
+=== RUN   TestTierRequestHealthPoMailConfigured/po_fehlt
+=== RUN   TestTierRequestHealthPoMailConfigured/smtp_fehlt
+=== RUN   TestTierRequestHealthPoMailConfigured/beides_fehlt
+--- PASS: TestTierRequestHealthPoMailConfigured (0.00s)
+    --- PASS: TestTierRequestHealthPoMailConfigured/beides (0.00s)
+    --- PASS: TestTierRequestHealthPoMailConfigured/po_fehlt (0.00s)
+    --- PASS: TestTierRequestHealthPoMailConfigured/smtp_fehlt (0.00s)
+    --- PASS: TestTierRequestHealthPoMailConfigured/beides_fehlt (0.00s)
+=== RUN   TestTierRequestHealthUnnotifiedCountTwoUsers
+--- PASS: TestTierRequestHealthUnnotifiedCountTwoUsers (0.00s)
+=== RUN   TestTierRequestHealthUnnotifiedCountDistinguishesNotifiedFromNot
+--- PASS: TestTierRequestHealthUnnotifiedCountDistinguishesNotifiedFromNot (0.00s)
+=== RUN   TestTriggerEndpoint_TimeoutIsPartialNotHardError
+--- PASS: TestTriggerEndpoint_TimeoutIsPartialNotHardError (0.30s)
+=== RUN   TestTripReports_TimeoutRecordsPartialAndNoAlert
+2026/12/18 12:18:39 [scheduler] trip_reports_hourly: user default partial: /api/scheduler/trip-reports timed out: context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+--- PASS: TestTripReports_TimeoutRecordsPartialAndNoAlert (0.31s)
+=== RUN   TestBriefingDispatch_TimeoutSkipsHeartbeat
+2026/12/18 12:18:39 [scheduler] trip_reports_hourly: user default partial: /api/scheduler/trip-reports timed out: context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+2026/12/18 12:18:39 [scheduler] Running compare presets daily...
+2026/12/18 12:18:39 [scheduler] compare_presets_daily: user default partial: /api/scheduler/compare-presets-daily timed out: context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+--- PASS: TestBriefingDispatch_TimeoutSkipsHeartbeat (0.36s)
+=== RUN   TestTripReports_HTTP500StillAlertsHigh
+2026/12/18 12:18:39 [scheduler] trip_reports_hourly: user default failed: HTTP 500 (body 33 bytes)
+2026/12/18 12:18:39 [scheduler] trip_reports_hourly failed: HTTP 500 (body 33 bytes)
+--- PASS: TestTripReports_HTTP500StillAlertsHigh (0.01s)
+=== RUN   TestTripReports_ConnectionRefusedStaysHardError
+2026/12/18 12:18:39 [scheduler] trip_reports_hourly: user default failed: /api/scheduler/trip-reports: transport error: dial tcp 127.0.0.1:19999: connect: connection refused
+2026/12/18 12:18:39 [scheduler] trip_reports_hourly failed: /api/scheduler/trip-reports: transport error: dial tcp 127.0.0.1:19999: connect: connection refused
+--- PASS: TestTripReports_ConnectionRefusedStaysHardError (0.00s)
+=== RUN   TestTripReports_FailedBodyStillAlerts
+2026/12/18 12:18:39 [scheduler] trip_reports_hourly: user default failed: /api/scheduler/trip-reports reported 2 failed (status=partial, count=2, skipped=0)
+2026/12/18 12:18:39 [scheduler] trip_reports_hourly failed: /api/scheduler/trip-reports reported 2 failed (status=partial, count=2, skipped=0)
+--- PASS: TestTripReports_FailedBodyStillAlerts (0.01s)
+=== RUN   TestClientTimeout_Is3000Seconds
+--- PASS: TestClientTimeout_Is3000Seconds (0.00s)
+=== RUN   TestTripReports_MixedFastAndTimeoutUsersYieldsPartial
+2026/12/18 12:18:39 [scheduler] trip_reports_hourly: user bob partial: /api/scheduler/trip-reports timed out: context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+2026/12/18 12:18:39 [scheduler] /api/scheduler/trip-reports?user_id=default → 200
+--- PASS: TestTripReports_MixedFastAndTimeoutUsersYieldsPartial (0.31s)
+=== RUN   TestTripReports_TimeoutThenError_AlertsOnlyOnSecondRun
+2026/12/18 12:18:40 [scheduler] trip_reports_hourly: user default partial: /api/scheduler/trip-reports timed out: context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+2026/12/18 12:18:40 [scheduler] trip_reports_hourly: user default failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:40 [scheduler] trip_reports_hourly failed: HTTP 500 (body 16 bytes)
+--- PASS: TestTripReports_TimeoutThenError_AlertsOnlyOnSecondRun (0.31s)
+=== RUN   TestTripReports_ErrorPartialError_AlertsExactlyOnce
+2026/12/18 12:18:40 [scheduler] trip_reports_hourly: user default failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:40 [scheduler] trip_reports_hourly failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:40 [scheduler] trip_reports_hourly: user default partial: /api/scheduler/trip-reports timed out: context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+2026/12/18 12:18:40 [scheduler] trip_reports_hourly: user default failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:40 [scheduler] trip_reports_hourly failed: HTTP 500 (body 16 bytes)
+--- PASS: TestTripReports_ErrorPartialError_AlertsExactlyOnce (0.31s)
+=== RUN   TestTripReports_ErrorPartialOk_SendsRecoveryNotice
+2026/12/18 12:18:40 [scheduler] trip_reports_hourly: user default failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:40 [scheduler] trip_reports_hourly failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:40 [scheduler] trip_reports_hourly: user default partial: /api/scheduler/trip-reports timed out: context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+2026/12/18 12:18:40 [scheduler] /api/scheduler/trip-reports?user_id=default → 200
+--- PASS: TestTripReports_ErrorPartialOk_SendsRecoveryNotice (0.31s)
+=== RUN   TestTripReports_OkPartialError_NewFailureStillAlertsOnce
+2026/12/18 12:18:41 [scheduler] /api/scheduler/trip-reports?user_id=default → 200
+2026/12/18 12:18:41 [scheduler] trip_reports_hourly: user default partial: /api/scheduler/trip-reports timed out: context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+2026/12/18 12:18:41 [scheduler] trip_reports_hourly: user default partial: /api/scheduler/trip-reports timed out: context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+2026/12/18 12:18:41 [scheduler] trip_reports_hourly: user default failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:41 [scheduler] trip_reports_hourly failed: HTTP 500 (body 16 bytes)
+--- PASS: TestTripReports_OkPartialError_NewFailureStillAlertsOnce (0.36s)
+=== RUN   TestTriggerGlobalEndpoint_TimeoutIsPartialNotHardError
+--- PASS: TestTriggerGlobalEndpoint_TimeoutIsPartialNotHardError (0.30s)
+=== RUN   TestTriggerGlobalEndpoint_ConnectionRefusedStaysHardError
+--- PASS: TestTriggerGlobalEndpoint_ConnectionRefusedStaysHardError (0.00s)
+=== RUN   TestTriggerPremiumSmsPollEndpoint_TimeoutIsPartialNotHardError
+--- PASS: TestTriggerPremiumSmsPollEndpoint_TimeoutIsPartialNotHardError (0.30s)
+=== RUN   TestTriggerPremiumSmsPollEndpoint_ConnectionRefusedStaysHardError
+--- PASS: TestTriggerPremiumSmsPollEndpoint_ConnectionRefusedStaysHardError (0.01s)
+=== RUN   TestTrackResolutionStreak_SurvivesTwelveHourWriterCadenceOver72h
+--- PASS: TestTrackResolutionStreak_SurvivesTwelveHourWriterCadenceOver72h (0.00s)
+=== RUN   TestUserCallWaitBudget_SlowUserDoesNotDelayOthers
+2026/12/18 12:18:42 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:42 [scheduler] alert_checks: user bob exceeded wait budget 100ms, call continues in background
+2026/12/18 12:18:42 [scheduler] /api/scheduler/alert-checks?user_id=carol → 200
+--- PASS: TestUserCallWaitBudget_SlowUserDoesNotDelayOthers (0.11s)
+=== RUN   TestBudgetExceededError_RanksJobPartial
+2026/12/18 12:18:42 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+--- PASS: TestBudgetExceededError_RanksJobPartial (0.00s)
+=== RUN   TestUserCallWaitBudget_BudgetCheckedBeforeTimeoutPartial
+2026/12/18 12:18:42 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:42 [scheduler] alert_checks: user bob exceeded wait budget 30ms, call continues in background
+--- PASS: TestUserCallWaitBudget_BudgetCheckedBeforeTimeoutPartial (0.04s)
+=== RUN   TestUserCallWaitBudget_RealClientTimeoutStaysPartial
+2026/12/18 12:18:42 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:42 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:42 [scheduler] alert_checks: user bob partial: /api/scheduler/alert-checks timed out: context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+--- PASS: TestUserCallWaitBudget_RealClientTimeoutStaysPartial (0.06s)
+=== RUN   TestUserCallWaitBudget_LastRunTimeFreshWithBudgetAndSkip
+2026/12/18 12:18:42 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:42 [scheduler] alert_checks: user bob exceeded wait budget 50ms, call continues in background
+2026/12/18 12:18:42 [scheduler] alert_checks: user bob skipped, previous call still in flight
+2026/12/18 12:18:42 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+--- PASS: TestUserCallWaitBudget_LastRunTimeFreshWithBudgetAndSkip (0.06s)
+=== RUN   TestBudgetDefaults_MatchSpec
+2026/12/18 12:18:42 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+--- PASS: TestBudgetDefaults_MatchSpec (0.01s)
+=== RUN   TestUserCallWaitBudget_WaitCappedByRemainingRunBudget
+2026/12/18 12:18:42 [scheduler] alert_checks: user bob exceeded wait budget 149.999291ms, call continues in background
+--- PASS: TestUserCallWaitBudget_WaitCappedByRemainingRunBudget (0.16s)
+=== RUN   TestUserCallWaitBudget_BriefingJobsUseBriefingBudgets
+2026/12/18 12:18:42 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:42 [scheduler] /api/scheduler/trip-reports?user_id=alice → 200
+2026/12/18 12:18:42 [scheduler] /api/scheduler/trip-reports?user_id=bob → 200
+2026/12/18 12:18:42 [scheduler] Running compare presets daily...
+2026/12/18 12:18:42 [scheduler] /api/scheduler/compare-presets-daily?user_id=alice → 200
+2026/12/18 12:18:42 [scheduler] /api/scheduler/compare-presets-daily?user_id=bob → 200
+--- PASS: TestUserCallWaitBudget_BriefingJobsUseBriefingBudgets (0.41s)
+=== RUN   TestUserCallWaitBudget_BriefingJobHasNoCallCap
+2026/12/18 12:18:42 [scheduler] /api/scheduler/trip-reports?user_id=alice → 200
+2026/12/18 12:18:42 [scheduler] trip_reports_hourly: user bob exceeded wait budget 30ms, call continues in background
+--- PASS: TestUserCallWaitBudget_BriefingJobHasNoCallCap (0.44s)
+=== RUN   TestUserCallWaitBudget_AlertJobUsesAlertBudgets
+2026/12/18 12:18:43 [scheduler] /api/scheduler/trip-reports?user_id=bob → 200
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+--- PASS: TestUserCallWaitBudget_AlertJobUsesAlertBudgets (0.21s)
+=== RUN   TestUserFailureAlarm_TwoUsers_OnlyFailingUserAlarmsAfterThreeInARow
+2026/12/18 12:18:43 [scheduler] Started: 8 cron entries (9 jobs), timezone Europe/Vienna
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] Stopped
+--- PASS: TestUserFailureAlarm_TwoUsers_OnlyFailingUserAlarmsAfterThreeInARow (0.01s)
+=== RUN   TestUserFailureAlarm_NoDoubleFireThenRecoveryThenNewAlarm
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+--- PASS: TestUserFailureAlarm_NoDoubleFireThenRecoveryThenNewAlarm (0.01s)
+=== RUN   TestUserFailureAlarm_InterruptedStreakNeverAlarms
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+--- PASS: TestUserFailureAlarm_InterruptedStreakNeverAlarms (0.01s)
+=== RUN   TestUserFailureAlarm_BundlesMultipleUsersInSameRun
+2026/12/18 12:18:43 [scheduler] alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+--- PASS: TestUserFailureAlarm_BundlesMultipleUsersInSameRun (0.00s)
+=== RUN   TestUserFailureAlarm_PartialInBetweenDoesNotResetFailureStreak
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+--- PASS: TestUserFailureAlarm_PartialInBetweenDoesNotResetFailureStreak (0.00s)
+=== RUN   TestUserFailureAlarm_PartialAfterAlertIsNotRecoveryThenOkIs
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+--- PASS: TestUserFailureAlarm_PartialAfterAlertIsNotRecoveryThenOkIs (0.00s)
+=== RUN   TestUserInFlight_SecondRunSkipsWithoutSecondPost
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob exceeded wait budget 50ms, call continues in background
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=carol → 200
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob skipped, previous call still in flight
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=carol → 200
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+--- PASS: TestUserInFlight_SecondRunSkipsWithoutSecondPost (0.06s)
+=== RUN   TestUserInFlight_ThreeBudgetOrSkipRunsAlertHighOnce
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob exceeded wait budget 50ms, call continues in background
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob skipped, previous call still in flight
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob skipped, previous call still in flight
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob skipped, previous call still in flight
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+--- PASS: TestUserInFlight_ThreeBudgetOrSkipRunsAlertHighOnce (0.06s)
+=== RUN   TestUserInFlight_LateSuccessDoesNotResetFailureStreak
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:43 [scheduler] alert_checks: user bob exceeded wait budget 40ms, call continues in background
+2026/12/18 12:18:43 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:44 [scheduler] alert_checks: user bob late result harvested (ok), informational only
+2026/12/18 12:18:44 [scheduler] alert_checks: user bob exceeded wait budget 40ms, call continues in background
+2026/12/18 12:18:44 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:44 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:44 [scheduler] alert_checks: user bob late result harvested (ok), informational only
+2026/12/18 12:18:44 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:44 [scheduler] alert_checks: user bob exceeded wait budget 40ms, call continues in background
+--- PASS: TestUserInFlight_LateSuccessDoesNotResetFailureStreak (0.76s)
+=== RUN   TestUserInFlight_StaleResultAfterCapIsDiscarded
+2026/12/18 12:18:44 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:44 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:44 [scheduler] alert_checks: user bob exceeded wait budget 30ms, call continues in background
+2026/12/18 12:18:44 [scheduler] alert_checks: user bob call cap 150ms expired, in-flight marker released without booking
+2026/12/18 12:18:44 [scheduler] alert_checks: user bob exceeded wait budget 30ms, call continues in background
+2026/12/18 12:18:44 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:44 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:44 [scheduler] alert_checks: user bob stale result after call cap discarded: <nil>
+2026/12/18 12:18:44 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:44 [scheduler] alert_checks: user bob skipped, previous call still in flight
+--- PASS: TestUserInFlight_StaleResultAfterCapIsDiscarded (0.40s)
+=== RUN   TestUserInFlight_CapReleasesMarkerWithoutBooking
+2026/12/18 12:18:44 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:44 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:44 [scheduler] alert_checks: user bob exceeded wait budget 20ms, call continues in background
+2026/12/18 12:18:44 [scheduler] alert_checks: user bob call cap 80ms expired, in-flight marker released without booking
+2026/12/18 12:18:44 [scheduler] alert_checks: user bob exceeded wait budget 20ms, call continues in background
+2026/12/18 12:18:44 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+--- PASS: TestUserInFlight_CapReleasesMarkerWithoutBooking (0.11s)
+=== RUN   TestUserInFlight_RegisterNotPersistedAcrossRestart
+2026/12/18 12:18:44 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:44 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:44 [scheduler] alert_checks: user bob stale result after call cap discarded: <nil>
+2026/12/18 12:18:44 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:45 [scheduler] alert_checks: user bob exceeded wait budget 30ms, call continues in background
+2026/12/18 12:18:45 [scheduler] alert_checks: user bob skipped, previous call still in flight
+2026/12/18 12:18:45 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:45 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:45 [scheduler] alert_checks: user bob exceeded wait budget 30ms, call continues in background
+--- PASS: TestUserInFlight_RegisterNotPersistedAcrossRestart (0.08s)
+=== RUN   TestInFlightRegister_StaleTokenFinishKeepsFreshMarker
+2026/12/18 12:18:45 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:45 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+--- PASS: TestInFlightRegister_StaleTokenFinishKeepsFreshMarker (0.00s)
+=== RUN   TestUserInFlight_LateCapCallbackKeepsFreshMarkerNoSecondPost
+2026/12/18 12:18:45 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:45 [scheduler] alert_checks: user bob exceeded wait budget 30ms, call continues in background
+2026/12/18 12:18:46 [scheduler] alert_checks: user bob skipped, previous call still in flight
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+--- PASS: TestUserInFlight_LateCapCallbackKeepsFreshMarkerNoSecondPost (0.95s)
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+=== RUN   TestUserPartialAlarm_EightInARow_AlertsOnceWithNormalPriority
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+--- PASS: TestUserPartialAlarm_EightInARow_AlertsOnceWithNormalPriority (0.02s)
+=== RUN   TestUserPartialAlarm_SevenInARowThenOk_NeverAlerts
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=bob → 200
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice partial: /api/scheduler/alert-checks reported partial status (count=1, skipped=0)
+--- PASS: TestUserPartialAlarm_SevenInARowThenOk_NeverAlerts (0.02s)
+=== RUN   TestUserFailureState_PersistsAcrossRestart
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+--- PASS: TestUserFailureState_PersistsAcrossRestart (0.00s)
+=== RUN   TestUserFailureState_CorruptStateFile_LoadsEmptyWithoutCrash
+2026/12/18 12:18:46 [scheduler] user-run-state: corrupt state file /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/TestUserFailureState_CorruptStateFile_LoadsEmptyWithoutCrash257925760/001/scheduler_user_state.json: invalid character 'n' looking for beginning of object key string (starting empty)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+--- PASS: TestUserFailureState_CorruptStateFile_LoadsEmptyWithoutCrash (0.00s)
+=== RUN   TestUserFailureState_MalformedButValidJSON_LoadsEmptyWithoutCrash
+=== RUN   TestUserFailureState_MalformedButValidJSON_LoadsEmptyWithoutCrash/top-level_null
+2026/12/18 12:18:46 [scheduler] user-run-state: state file /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/TestUserFailureState_MalformedButValidJSON_LoadsEmptyWithoutCras967180581/001/scheduler_user_state.json parsed to null (starting empty)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+=== RUN   TestUserFailureState_MalformedButValidJSON_LoadsEmptyWithoutCrash/job_entry_null
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+=== RUN   TestUserFailureState_MalformedButValidJSON_LoadsEmptyWithoutCrash/user_record_null_(nil_pointer,_same_key_as_failing_user)
+2026/12/18 12:18:46 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+=== RUN   TestUserFailureState_MalformedButValidJSON_LoadsEmptyWithoutCrash/top-level_array_instead_of_object
+2026/12/18 12:18:46 [scheduler] user-run-state: corrupt state file /var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/TestUserFailureState_MalformedButValidJSON_LoadsEmptyWithoutCras996820860/001/scheduler_user_state.json: json: cannot unmarshal array into Go value of type map[string]map[string]*scheduler.userJobRecord (starting empty)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+--- PASS: TestUserFailureState_MalformedButValidJSON_LoadsEmptyWithoutCrash (0.01s)
+    --- PASS: TestUserFailureState_MalformedButValidJSON_LoadsEmptyWithoutCrash/top-level_null (0.00s)
+    --- PASS: TestUserFailureState_MalformedButValidJSON_LoadsEmptyWithoutCrash/job_entry_null (0.00s)
+    --- PASS: TestUserFailureState_MalformedButValidJSON_LoadsEmptyWithoutCrash/user_record_null_(nil_pointer,_same_key_as_failing_user) (0.00s)
+    --- PASS: TestUserFailureState_MalformedButValidJSON_LoadsEmptyWithoutCrash/top-level_array_instead_of_object (0.00s)
+=== RUN   TestUserFailureState_NegativeCountersInFile_ClampedToZero
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+--- PASS: TestUserFailureState_NegativeCountersInFile_ClampedToZero (0.00s)
+=== RUN   TestUserRunState_PruneRemovedUser_AndExcludeTestAccounts
+2026/12/18 12:18:46 [scheduler] alert_checks: skipping 1 test-user account(s): [tdd-2149-leak]
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:46 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks: skipping 1 test-user account(s): [tdd-2149-leak]
+2026/12/18 12:18:46 [scheduler] alert_checks: user bob failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks: skipping 1 test-user account(s): [tdd-2149-leak]
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+--- PASS: TestUserRunState_PruneRemovedUser_AndExcludeTestAccounts (0.00s)
+=== RUN   TestUserRunState_PruneBasisRemovesLeakedTestAccount_IsolatedFromLoopFilter
+2026/12/18 12:18:46 [scheduler] alert_checks: skipping 1 test-user account(s): [tdd-2149-adv3-leak]
+2026/12/18 12:18:46 [scheduler] /api/scheduler/alert-checks?user_id=alice → 200
+--- PASS: TestUserRunState_PruneBasisRemovesLeakedTestAccount_IsolatedFromLoopFilter (0.00s)
+=== RUN   TestUserRunState_ConcurrentDifferentJobsPreserveBothCounters
+2026/12/18 12:18:46 [scheduler] compare_alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] compare_alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] compare_alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] compare_alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] compare_alert_checks: user alice failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] alert_checks failed: HTTP 500 (body 16 bytes)
+2026/12/18 12:18:46 [scheduler] compare_alert_checks failed: HTTP 500 (body 16 bytes)
+--- PASS: TestUserRunState_ConcurrentDifferentJobsPreserveBothCounters (0.02s)
+=== RUN   TestWarnServiceHealthHasNoMeteoAlarmBudgetBlockAndKeepsServiceFields
+--- PASS: TestWarnServiceHealthHasNoMeteoAlarmBudgetBlockAndKeepsServiceFields (0.00s)
+=== RUN   TestWarnServiceHealthReportsStaleSuccessAfterRepeatedFailures
+--- PASS: TestWarnServiceHealthReportsStaleSuccessAfterRepeatedFailures (0.00s)
+=== RUN   TestWarnServiceHealthOmitsServiceWithoutAnyCalls
+--- PASS: TestWarnServiceHealthOmitsServiceWithoutAnyCalls (0.00s)
+=== RUN   TestWarnServiceHealthReportsZoneDriftSplitByWarning
+--- PASS: TestWarnServiceHealthReportsZoneDriftSplitByWarning (0.00s)
+=== RUN   TestWarnServiceHealthZoneDriftTimestampsArePerCategory
+--- PASS: TestWarnServiceHealthZoneDriftTimestampsArePerCategory (0.00s)
+=== RUN   TestWarnServiceHealthDropsDriftLineWithoutTimestamp
+--- PASS: TestWarnServiceHealthDropsDriftLineWithoutTimestamp (0.00s)
+=== RUN   TestWarnServiceHealthOmitsZoneDriftWhenOnlyDriftLineLacksTimestamp
+--- PASS: TestWarnServiceHealthOmitsZoneDriftWhenOnlyDriftLineLacksTimestamp (0.00s)
+=== RUN   TestWarnServiceHealthOmitsZoneDriftWithoutAnyDriftLines
+--- PASS: TestWarnServiceHealthOmitsZoneDriftWithoutAnyDriftLines (0.00s)
+=== RUN   TestWarnServiceHealthCallAggregateUnaffectedByDriftLines
+--- PASS: TestWarnServiceHealthCallAggregateUnaffectedByDriftLines (0.00s)
+=== RUN   TestWarnServiceHealthDriftOnlyServiceHasNilTimestamps
+--- PASS: TestWarnServiceHealthDriftOnlyServiceHasNilTimestamps (0.00s)
+=== RUN   TestWarnServiceHealthFlagsUnreadableJournalDistinctFromMissing
+--- PASS: TestWarnServiceHealthFlagsUnreadableJournalDistinctFromMissing (0.00s)
+=== RUN   TestWarnServiceHealth_LetzterErfolgNurInEins
+--- PASS: TestWarnServiceHealth_LetzterErfolgNurInEins (0.00s)
+=== RUN   TestWarnServiceHealth_NurEinsOhneAktuelle
+--- PASS: TestWarnServiceHealth_NurEinsOhneAktuelle (0.00s)
+=== RUN   TestWarnServiceHealth_KeineEins
+--- PASS: TestWarnServiceHealth_KeineEins (0.00s)
+=== RUN   TestWarnServiceHealth_LesefehlerInEins
+--- PASS: TestWarnServiceHealth_LesefehlerInEins (0.00s)
+=== RUN   TestWarnServiceHealth_HardlinkEinsGleichAktuell
+--- PASS: TestWarnServiceHealth_HardlinkEinsGleichAktuell (0.00s)
+=== RUN   TestWarnServiceHealth_EinsNichtOeffenbar
+--- PASS: TestWarnServiceHealth_EinsNichtOeffenbar (0.00s)
+=== RUN   TestWarnServiceHealth_RotationZwischenDenOeffnungen
+--- PASS: TestWarnServiceHealth_RotationZwischenDenOeffnungen (0.00s)
+=== RUN   TestWarnServiceHealth_DriftUeberBeideDateien
+--- PASS: TestWarnServiceHealth_DriftUeberBeideDateien (0.00s)
+PASS
+ok  	github.com/henemm/gregor-api/internal/scheduler	(cached)

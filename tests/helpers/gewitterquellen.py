@@ -53,7 +53,8 @@ ERSATZ = {
 
 def ascii_form(text: str) -> str:
     """Die Kompakt-Mail ist reines ASCII (Umlaute ausgeschrieben)."""
-    for zeichen, ersatz in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss"), ("é", "e")):
+    for zeichen, ersatz in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss"), ("é", "e"),
+                            ("–", "-")):
         text = text.replace(zeichen, ersatz)
     return text
 
@@ -307,10 +308,19 @@ def alle_ausgaben(meta, lang: str = "de") -> dict[str, str]:
 
 @dataclasses.dataclass(frozen=True)
 class Merkmal:
-    """Ausfallmerkmal einer Reihe: an `meta` und an ALLEN Punkten."""
+    """Ausfallmerkmal einer Reihe: an `meta` und an ALLEN Punkten. Teilausfall (#3909):
+    `stunden` = UTC-Stunden, deren Punkte `thunder_gap` tragen, auf den Tag `tag`
+    beschraenkt (ohne Angabe jeder Tag der Reihe)."""
 
     meta: bool = False
     punkte: bool = False
+    stunden: frozenset = frozenset()
+    tag: date | None = None
+
+
+def teilausfall(*stunden: int, tag: date | None = None) -> Merkmal:
+    """Teilausfall (#3909): nur die Punkte dieser UTC-Stunden tragen `thunder_gap`."""
+    return Merkmal(stunden=frozenset(stunden), tag=tag)
 
 
 KEIN_AUSFALL = Merkmal()
@@ -336,6 +346,9 @@ def _markiert(reihe: NormalizedTimeseries, merkmal: Merkmal) -> NormalizedTimese
     if merkmal.punkte:
         for dp in reihe.data:
             dp.thunder_gap = True
+    for dp in reihe.data:
+        if dp.ts.hour in merkmal.stunden and merkmal.tag in (None, dp.ts.date()):
+            dp.thunder_gap = True
     return reihe
 
 
@@ -354,10 +367,11 @@ def trip_reihe(gewitter: dict, merkmal: Merkmal, *, nacht: bool = False,
 
 
 def trip_etappe(merkmal: Merkmal = KEIN_AUSFALL, gewitter: dict | None = None,
-                ankunft_utc: int | None = None):
+                ankunft_utc: int | None = None, reihe: NormalizedTimeseries | None = None):
     """Berichtete Etappe; `gewitter`: Stufe je UTC-Stunde (leer = ruhig, Werte `NONE`).
     `ankunft_utc`: spaetere Ankunft als 12 Uhr UTC, die Reihe reicht dann bis dorthin.
-    Das Tagesaggregat rechnet der echte Verdichter."""
+    `reihe`: fertige Reihe der Etappe (z. B. aus der echten Anreicherung, #3909) statt
+    der gebauten. Das Tagesaggregat rechnet der echte Verdichter."""
     from services.weather_metrics import WeatherMetricsService
     from tests.helpers.briefing_html_sprache_fixture import TZ, _segment
 
@@ -365,7 +379,7 @@ def trip_etappe(merkmal: Merkmal = KEIN_AUSFALL, gewitter: dict | None = None,
     if ankunft_utc is not None:
         seg.segment = dataclasses.replace(
             seg.segment, end_time=seg.segment.end_time.replace(hour=ankunft_utc))
-    seg.timeseries = trip_reihe(gewitter or {}, merkmal, bis=ankunft_utc or 16)
+    seg.timeseries = reihe or trip_reihe(gewitter or {}, merkmal, bis=ankunft_utc or 16)
     seg.aggregated = WeatherMetricsService().compute_basis_metrics(seg.timeseries, tz=TZ)
     return seg
 
@@ -395,14 +409,15 @@ def trip_formate(merkmal: Merkmal = KEIN_AUSFALL, *, folge: tuple = (),
                  gewitter: dict | None = None, folge_gewitter: dict | None = None,
                  abgewaehlt: bool = False, lang: str = "de",
                  nacht: Merkmal | None = None, ohne_wert: bool = False,
-                 form: dict | None = None, ankunft_utc: int | None = None) -> dict:
+                 form: dict | None = None, ankunft_utc: int | None = None,
+                 reihe: NormalizedTimeseries | None = None) -> dict:
     """Trip-Abendbericht mit Nacht am Ziel und 3-Tages-Ausblick, roh wie versendet:
     `html`, `text`, `kompakt`, `telegram` (Nachrichtenliste), dazu die Kurzformen.
     `nacht`: eigenes Merkmal der Nachtreihe, ohne Angabe dasselbe wie die Etappe.
     `ohne_wert`: `thunder_level=None` an Etappe und Nacht, keine Gewitterstunden im
     Ausblick (sonst `NONE`, also „kein Gewitter“).
     `form`: Anzeigeform von Gewitter als Felder der `MetricConfig` (Roh/Einfach).
-    `ankunft_utc`: siehe `trip_etappe`."""
+    `ankunft_utc`, `reihe`: siehe `trip_etappe`."""
     from freezegun import freeze_time
 
     from app.metric_catalog import build_default_display_config
@@ -427,7 +442,7 @@ def trip_formate(merkmal: Merkmal = KEIN_AUSFALL, *, folge: tuple = (),
         optionen = dataclasses.replace(
             resolve_report_render_options(None, dc, "evening"), email_format=email_format)
         return TripReportFormatter().format_email(
-            [trip_etappe(merkmal, gewitter, ankunft_utc)], "Testtrip", "evening", display_config=dc,
+            [trip_etappe(merkmal, gewitter, ankunft_utc, reihe)], "Testtrip", "evening", display_config=dc,
             stage_name="Etappe 1", tz=TZ, render_options=optionen, lang=lang,
             night_weather=trip_reihe(OHNE_WERT if ohne_wert else {}, nacht or merkmal,
                                      nacht=True),

@@ -1,0 +1,1058 @@
+FFFFFFFFFFFFFF...........FFFFFFFFFFFFFFFFFFFFFFFFFFFF......FFFFFFFFFFFFF [ 69%]
+F...F..F.FFF..............FFFF.                                          [100%]
+=================================== FAILURES ===================================
+____________ test_ac1_trip_html_teilausfall_aus_echter_anreicherung ____________
+tests/unit/test_gewitter_teilausfall_3909.py:207: in test_ac1_trip_html_teilausfall_aus_echter_anreicherung
+    _pruefe_stunden(stunden, bestand, MITTAG_ORTSZEIT)
+tests/unit/test_gewitter_teilausfall_3909.py:79: in _pruefe_stunden
+    assert tabelle == soll, (
+E   AssertionError: `?` nicht genau an ('12', '13', '14', '15', '16'): ist {'07': '●#15803d', '08': '●#15803d', '09': '●#15803d', '10': '●#15803d', '11': '●#15803d', '12': '●#15803d', '13': '●#15803d', '14': '●#15803d', '15': '●#15803d', '16': '●#15803d', '17': '●#15803d'}, soll {'07': '●#15803d', '08': '●#15803d', '09': '●#15803d', '10': '●#15803d', '11': '●#15803d', '12': '?', '13': '?', '14': '?', '15': '?', '16': '?', '17': '●#15803d'}
+E   assert {'07': '●#158...#15803d', ...} == {'07': '●#158...#15803d', ...}
+E     
+E     Omitting 6 identical items, use -vv to show
+E     Differing items:
+E     {'16': '●#15803d'} != {'16': '?'}
+E     {'15': '●#15803d'} != {'15': '?'}
+E     {'12': '●#15803d'} != {'12': '?'}
+E     {'13': '●#15803d'} != {'13': '?'}
+E     {'14': '●#15803d'} != {'14': '?'}
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  dwd:dwd.py:657 Gewittersignal 'lpi' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/LPI/r/2026-10-29T00%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'grau_gsp' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/GRAU_GSP/r/2026-10-29T00%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'cin_ml' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/CIN_ML/r/2026-10-29T00%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'sdi_2' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/SDI_2/r/2026-10-29T00%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'cape_ml' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/CAPE_ML/r/2026-10-29T00%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'lpi_max' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/LPI_MAX/r/2026-10-29T00%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max_med' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/UH_MAX_MED/r/2026-10-29T00%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/UH_MAX/r/2026-10-29T00%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max_low' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/UH_MAX_LOW/r/2026-10-29T00%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'grau_gsp' +12h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/GRAU_GSP/r/2026-10-29T00%3A00/s/PT012H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'lpi' +12h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/LPI/r/2026-10-29T00%3A00/s/PT012H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'sdi_2' +12h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/SDI_2/r/2026-10-29T00%3A00/s/PT012H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'cin_ml' +12h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/CIN_ML/r/2026-10-29T00%3A00/s/PT012H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'cape_ml' +12h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/CAPE_ML/r/2026-10-29T00%3A00/s/PT012H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'lpi_max' +12h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/LPI_MAX/r/2026-10-29T00%3A00/s/PT012H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max_med' +12h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/UH_MAX_MED/r/2026-10-29T00%3A00/s/PT012H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max' +12h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/UH_MAX/r/2026-10-29T00%3A00/s/PT012H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max_low' +12h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/UH_MAX_LOW/r/2026-10-29T00%3A00/s/PT012H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'lpi' +13h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/LPI/r/2026-10-29T00%3A00/s/PT013H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'grau_gsp' +13h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/GRAU_GSP/r/2026-10-29T00%3A00/s/PT013H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'cape_ml' +13h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/CAPE_ML/r/2026-10-29T00%3A00/s/PT013H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'cin_ml' +13h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/CIN_ML/r/2026-10-29T00%3A00/s/PT013H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'lpi_max' +13h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/LPI_MAX/r/2026-10-29T00%3A00/s/PT013H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'sdi_2' +13h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/SDI_2/r/2026-10-29T00%3A00/s/PT013H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max_med' +13h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/UH_MAX_MED/r/2026-10-29T00%3A00/s/PT013H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max_low' +13h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/UH_MAX_LOW/r/2026-10-29T00%3A00/s/PT013H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max' +13h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/UH_MAX/r/2026-10-29T00%3A00/s/PT013H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'lpi' +14h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/LPI/r/2026-10-29T00%3A00/s/PT014H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'cin_ml' +14h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/CIN_ML/r/2026-10-29T00%3A00/s/PT014H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'grau_gsp' +14h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/GRAU_GSP/r/2026-10-29T00%3A00/s/PT014H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'sdi_2' +14h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/SDI_2/r/2026-10-29T00%3A00/s/PT014H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'cape_ml' +14h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/CAPE_ML/r/2026-10-29T00%3A00/s/PT014H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max_med' +14h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/UH_MAX_MED/r/2026-10-29T00%3A00/s/PT014H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'lpi_max' +14h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/LPI_MAX/r/2026-10-29T00%3A00/s/PT014H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max' +14h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/UH_MAX/r/2026-10-29T00%3A00/s/PT014H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max_low' +14h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/UH_MAX_LOW/r/2026-10-29T00%3A00/s/PT014H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'lpi' +15h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/LPI/r/2026-10-29T00%3A00/s/PT015H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'grau_gsp' +15h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/GRAU_GSP/r/2026-10-29T00%3A00/s/PT015H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'cin_ml' +15h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/CIN_ML/r/2026-10-29T00%3A00/s/PT015H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'sdi_2' +15h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/SDI_2/r/2026-10-29T00%3A00/s/PT015H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'cape_ml' +15h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/CAPE_ML/r/2026-10-29T00%3A00/s/PT015H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'lpi_max' +15h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/LPI_MAX/r/2026-10-29T00%3A00/s/PT015H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max' +15h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/UH_MAX/r/2026-10-29T00%3A00/s/PT015H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max_low' +15h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/UH_MAX_LOW/r/2026-10-29T00%3A00/s/PT015H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max_med' +15h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:61967/UH_MAX_MED/r/2026-10-29T00%3A00/s/PT015H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_________ test_ac2_trip_satz_mit_fenster_direkt_unter_den_werten[text] _________
+tests/unit/test_gewitter_teilausfall_3909.py:234: in test_ac2_trip_satz_mit_fenster_direkt_unter_den_werten
+    assert _saetze(trip_mittag[name]) == [satz]
+E   AssertionError: assert ['⚠️ Gewitter...ndvorhersage'] == ['⚠️ Gewitter...ndvorhersage']
+E     
+E     At index 0 diff: '⚠️ Gewitterdaten fehlen: Quelle nicht erreichbar, Einschätzung nur aus der Grundvorhersage' != '⚠️ Gewitterdaten lückenhaft: heute 12–16 Uhr ohne Daten, Einschätzung dort nur aus der Grundvorhersage'
+E     Use -v to get more diff
+------------------------------ Captured log setup ------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_______ test_ac2_trip_satz_mit_fenster_direkt_unter_den_werten[kompakt] ________
+tests/unit/test_gewitter_teilausfall_3909.py:234: in test_ac2_trip_satz_mit_fenster_direkt_unter_den_werten
+    assert _saetze(trip_mittag[name]) == [satz]
+E   AssertionError: assert ['!! Gewitter...ndvorhersage'] == ['!! Gewitter...ndvorhersage']
+E     
+E     At index 0 diff: '!! Gewitterdaten fehlen: Quelle nicht erreichbar, Einschaetzung nur aus der Grundvorhersage' != '!! Gewitterdaten lueckenhaft: heute 12-16 Uhr ohne Daten, Einschaetzung dort nur aus der Grundvorhersage'
+E     Use -v to get more diff
+_______ test_ac2_trip_satz_mit_fenster_direkt_unter_den_werten[telegram] _______
+tests/unit/test_gewitter_teilausfall_3909.py:234: in test_ac2_trip_satz_mit_fenster_direkt_unter_den_werten
+    assert _saetze(trip_mittag[name]) == [satz]
+E   AssertionError: assert ['⚠️ Gewitter...ndvorhersage'] == ['⚠️ Gewitter...ndvorhersage']
+E     
+E     At index 0 diff: '⚠️ Gewitterdaten fehlen: Quelle nicht erreichbar, Einschätzung nur aus der Grundvorhersage' != '⚠️ Gewitterdaten lückenhaft: heute 12–16 Uhr ohne Daten, Einschätzung dort nur aus der Grundvorhersage'
+E     Use -v to get more diff
+______ test_ac2_trip_fragezeichen_genau_an_den_betroffenen_stunden[text] _______
+tests/unit/test_gewitter_teilausfall_3909.py:247: in test_ac2_trip_fragezeichen_genau_an_den_betroffenen_stunden
+    assert FEHLT["de"] not in _ganz(trip_mittag[name])
+E   AssertionError: assert 'Gewitterdat...ndvorhersage' not in '◯ WETTER-BR... · openmeteo'
+E     
+E     'Gewitterdaten fehl...der Grundvorhersage' is contained here:
+E       3.9h
+E         ⚠️ Gewitterdaten fehlen: Quelle nicht erreichbar, Einschätzung nur aus der Grundvorhersage
+E       
+E       ━━ Segment 1: km 0.0–0.0 | 08:00–17:00 | ↑900m → 1600m ━━
+E         Zeit   Temp   Feels   Wind    Gust         Rain      Thdr   SnowL   Cloud   Sun ...
+E     
+E     ...Full output truncated, use '-vv' to show
+------------------------------ Captured log setup ------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+____ test_ac2_trip_fragezeichen_genau_an_den_betroffenen_stunden[telegram] _____
+tests/unit/test_gewitter_teilausfall_3909.py:247: in test_ac2_trip_fragezeichen_genau_an_den_betroffenen_stunden
+    assert FEHLT["de"] not in _ganz(trip_mittag[name])
+E   AssertionError: assert 'Gewitterdat...ndvorhersage' not in '🥾 Testtrip\...ne\nAktionen'
+E     
+E     'Gewitterdaten fehl...der Grundvorhersage' is contained here:
+E       elhaft
+E       ⚠️ Gewitterdaten fehlen: Quelle nicht erreichbar, Einschätzung nur aus der Grundvorhersage
+E       Hinweise zu den Daten
+E       ⚡ ?
+E       … +2 weitere Wettergrößen nur als Tageswert (Telegram-Limit)...
+E     
+E     ...Full output truncated, use '-vv' to show
+____________ test_ac2_trip_kompakt_bleibt_ascii_und_unter_2048_byte ____________
+tests/unit/test_gewitter_teilausfall_3909.py:257: in test_ac2_trip_kompakt_bleibt_ascii_und_unter_2048_byte
+    assert ascii_form(LUECKENHAFT["de"].format("heute 12–16 Uhr")) in text
+E   AssertionError: assert 'Gewitterdaten lueckenhaft: heute 12-16 Uhr ohne Daten, Einschaetzung dort nur aus der Grundvorhersage' in 'WETTER-BRIEFING\nTesttrip - Abend-Briefing\nEtappe 1\n29.10.2026\n\n== Metriken-Ueberblick ==\n  9-14C - Max 12:00\n ...------------\nErstellt: 2026-10-29 04:00 UTC\nDaten: openmeteo (icon_seamless)\nEtappen-Briefing - Kompakt - openmeteo'
+E    +  where 'Gewitterdaten lueckenhaft: heute 12-16 Uhr ohne Daten, Einschaetzung dort nur aus der Grundvorhersage' = ascii_form('Gewitterdaten lückenhaft: heute 12–16 Uhr ohne Daten, Einschätzung dort nur aus der Grundvorhersage')
+E    +    where 'Gewitterdaten lückenhaft: heute 12–16 Uhr ohne Daten, Einschätzung dort nur aus der Grundvorhersage' = <built-in method format of str object at 0x10b6551b0>('heute 12–16 Uhr')
+E    +      where <built-in method format of str object at 0x10b6551b0> = 'Gewitterdaten lückenhaft: {} ohne Daten, Einschätzung dort nur aus der Grundvorhersage'.format
+_____________ test_ac3_kurzformen_tragen_nur_das_fragezeichen[sms] _____________
+tests/unit/test_gewitter_teilausfall_3909.py:266: in test_ac3_kurzformen_tragen_nur_das_fragezeichen
+    assert [w for w in text.split() if w.startswith("TH:")] == ["TH:?"], text
+E   AssertionError: E1 N9 D9/14 TF- FN6 FD6/6 W- G54@7(66@19) R- TH:- TH+:- CT70@7 SU-
+E   assert ['TH:-'] == ['TH:?']
+E     
+E     At index 0 diff: 'TH:-' != 'TH:?'
+E     Use -v to get more diff
+_________ test_ac3_kurzformen_tragen_nur_das_fragezeichen[premium_sms] _________
+tests/unit/test_gewitter_teilausfall_3909.py:266: in test_ac3_kurzformen_tragen_nur_das_fragezeichen
+    assert [w for w in text.split() if w.startswith("TH:")] == ["TH:?"], text
+E   AssertionError: E1 N9 D9/14 TF- FN6 FD6/6 W- G54@7(66@19) R- TH:- TH+:- CT70@7 SU-
+E   assert ['TH:-'] == ['TH:?']
+E     
+E     At index 0 diff: 'TH:-' != 'TH:?'
+E     Use -v to get more diff
+________ test_ac3_kurzformen_tragen_nur_das_fragezeichen[telegram_kurz] ________
+tests/unit/test_gewitter_teilausfall_3909.py:266: in test_ac3_kurzformen_tragen_nur_das_fragezeichen
+    assert [w for w in text.split() if w.startswith("TH:")] == ["TH:?"], text
+E   AssertionError: E1
+E     N9
+E     D9/14
+E     TF-
+E     FN6
+E     FD6/6
+E     W-
+E     G54@7(66@19)
+E     R-
+E     TH:-
+E     TH+:-
+E     CT70@7
+E     SU-
+E   assert ['TH:-'] == ['TH:?']
+E     
+E     At index 0 diff: 'TH:-' != 'TH:?'
+E     Use -v to get more diff
+________ test_ac4_orte_satz_mit_fenster_nur_beim_betroffenen_ort[html] _________
+tests/unit/test_gewitter_teilausfall_3909.py:295: in test_ac4_orte_satz_mit_fenster_nur_beim_betroffenen_ort
+    assert _saetze(orte_teil[name]) == [satz]
+E   AssertionError: assert ['⚠️ Seefeld:...ndvorhersage'] == ['⚠️ Seefeld:...ndvorhersage']
+E     
+E     At index 0 diff: '⚠️ Seefeld: Gewitterdaten fehlen: Quelle nicht erreichbar, Einschätzung nur aus der Grundvorhersage' != '⚠️ Seefeld: Gewitterdaten lückenhaft: heute 12–16 Uhr ohne Daten, Einschätzung dort nur aus der Grundvorhersage'
+E     Use -v to get more diff
+------------------------------ Captured log setup ------------------------------
+WARNING  utils.timezone:timezone.py:139 Keine aufloesbare Zeitzone fuer golden-preset — es gilt Weltzeit (UTC). Ruhezeit, Tageszaehler und Faelligkeit rechnen damit NICHT in der Ortszeit.
+________ test_ac4_orte_satz_mit_fenster_nur_beim_betroffenen_ort[text] _________
+tests/unit/test_gewitter_teilausfall_3909.py:295: in test_ac4_orte_satz_mit_fenster_nur_beim_betroffenen_ort
+    assert _saetze(orte_teil[name]) == [satz]
+E   AssertionError: assert ['⚠️ Seefeld:...ndvorhersage'] == ['⚠️ Seefeld:...ndvorhersage']
+E     
+E     At index 0 diff: '⚠️ Seefeld: Gewitterdaten fehlen: Quelle nicht erreichbar, Einschätzung nur aus der Grundvorhersage' != '⚠️ Seefeld: Gewitterdaten lückenhaft: heute 12–16 Uhr ohne Daten, Einschätzung dort nur aus der Grundvorhersage'
+E     Use -v to get more diff
+_______ test_ac4_orte_satz_mit_fenster_nur_beim_betroffenen_ort[kompakt] _______
+tests/unit/test_gewitter_teilausfall_3909.py:295: in test_ac4_orte_satz_mit_fenster_nur_beim_betroffenen_ort
+    assert _saetze(orte_teil[name]) == [satz]
+E   AssertionError: assert ['!! Gewitter...ndvorhersage'] == ['!! Gewitter...ndvorhersage']
+E     
+E     At index 0 diff: '!! Gewitterdaten fehlen: Quelle nicht erreichbar, Einschaetzung nur aus der Grundvorhersage' != '!! Gewitterdaten lueckenhaft: heute 12-16 Uhr ohne Daten, Einschaetzung dort nur aus der Grundvorhersage'
+E     Use -v to get more diff
+______ test_ac4_orte_satz_mit_fenster_nur_beim_betroffenen_ort[telegram] _______
+tests/unit/test_gewitter_teilausfall_3909.py:295: in test_ac4_orte_satz_mit_fenster_nur_beim_betroffenen_ort
+    assert _saetze(orte_teil[name]) == [satz]
+E   AssertionError: assert ['⚠️ Gewitter...ndvorhersage'] == ['⚠️ Gewitter...ndvorhersage']
+E     
+E     At index 0 diff: '⚠️ Gewitterdaten fehlen: Quelle nicht erreichbar, Einschätzung nur aus der Grundvorhersage' != '⚠️ Gewitterdaten lückenhaft: heute 12–16 Uhr ohne Daten, Einschätzung dort nur aus der Grundvorhersage'
+E     Use -v to get more diff
+_______________ test_ac5_fenster_und_folgetage_im_wortlaut[html] _______________
+tests/unit/test_gewitter_teilausfall_3909.py:333: in test_ac5_fenster_und_folgetage_im_wortlaut
+    assert _saetze(ausgaben[name]) == [satz]
+E   AssertionError: assert ['⚠️ Gewitter...ndvorhersage'] == ['⚠️ Gewitter...ndvorhersage']
+E     
+E     At index 0 diff: '⚠️ Gewitterdaten fehlen: Quelle nicht erreichbar, Einschätzung nur aus der Grundvorhersage' != '⚠️ Gewitterdaten lückenhaft: heute 12–16 Uhr und Sa, So ohne Daten, Einschätzung dort nur aus der Grundvorhersage'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_______________ test_ac5_fenster_und_folgetage_im_wortlaut[text] _______________
+tests/unit/test_gewitter_teilausfall_3909.py:333: in test_ac5_fenster_und_folgetage_im_wortlaut
+    assert _saetze(ausgaben[name]) == [satz]
+E   AssertionError: assert ['⚠️ Gewitter...ndvorhersage'] == ['⚠️ Gewitter...ndvorhersage']
+E     
+E     At index 0 diff: '⚠️ Gewitterdaten fehlen: Quelle nicht erreichbar, Einschätzung nur aus der Grundvorhersage' != '⚠️ Gewitterdaten lückenhaft: heute 12–16 Uhr und Sa, So ohne Daten, Einschätzung dort nur aus der Grundvorhersage'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_____________ test_ac5_fenster_und_folgetage_im_wortlaut[kompakt] ______________
+tests/unit/test_gewitter_teilausfall_3909.py:333: in test_ac5_fenster_und_folgetage_im_wortlaut
+    assert _saetze(ausgaben[name]) == [satz]
+E   AssertionError: assert ['!! Gewitter...ndvorhersage'] == ['!! Gewitter...ndvorhersage']
+E     
+E     At index 0 diff: '!! Gewitterdaten fehlen: Quelle nicht erreichbar, Einschaetzung nur aus der Grundvorhersage' != '!! Gewitterdaten lueckenhaft: heute 12-16 Uhr und Sa, So ohne Daten, Einschaetzung dort nur aus der Grundvorhersage'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_____________ test_ac5_fenster_und_folgetage_im_wortlaut[telegram] _____________
+tests/unit/test_gewitter_teilausfall_3909.py:333: in test_ac5_fenster_und_folgetage_im_wortlaut
+    assert _saetze(ausgaben[name]) == [satz]
+E   AssertionError: assert ['⚠️ Gewitter...ndvorhersage'] == ['⚠️ Gewitter...ndvorhersage']
+E     
+E     At index 0 diff: '⚠️ Gewitterdaten fehlen: Quelle nicht erreichbar, Einschätzung nur aus der Grundvorhersage' != '⚠️ Gewitterdaten lückenhaft: heute 12–16 Uhr und Sa, So ohne Daten, Einschätzung dort nur aus der Grundvorhersage'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_________________________ test_ac5_einzelstunde[html] __________________________
+tests/unit/test_gewitter_teilausfall_3909.py:340: in test_ac5_einzelstunde
+    assert _saetze(ausgaben[name]) == [_satz(name, LUECKENHAFT["de"].format("heute 14 Uhr"))]
+E   AssertionError: assert ['⚠️ Gewitter...ndvorhersage'] == ['⚠️ Gewitter...ndvorhersage']
+E     
+E     At index 0 diff: '⚠️ Gewitterdaten fehlen: Quelle nicht erreichbar, Einschätzung nur aus der Grundvorhersage' != '⚠️ Gewitterdaten lückenhaft: heute 14 Uhr ohne Daten, Einschätzung dort nur aus der Grundvorhersage'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_________________________ test_ac5_einzelstunde[text] __________________________
+tests/unit/test_gewitter_teilausfall_3909.py:340: in test_ac5_einzelstunde
+    assert _saetze(ausgaben[name]) == [_satz(name, LUECKENHAFT["de"].format("heute 14 Uhr"))]
+E   AssertionError: assert ['⚠️ Gewitter...ndvorhersage'] == ['⚠️ Gewitter...ndvorhersage']
+E     
+E     At index 0 diff: '⚠️ Gewitterdaten fehlen: Quelle nicht erreichbar, Einschätzung nur aus der Grundvorhersage' != '⚠️ Gewitterdaten lückenhaft: heute 14 Uhr ohne Daten, Einschätzung dort nur aus der Grundvorhersage'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+________________________ test_ac5_einzelstunde[kompakt] ________________________
+tests/unit/test_gewitter_teilausfall_3909.py:340: in test_ac5_einzelstunde
+    assert _saetze(ausgaben[name]) == [_satz(name, LUECKENHAFT["de"].format("heute 14 Uhr"))]
+E   AssertionError: assert ['!! Gewitter...ndvorhersage'] == ['!! Gewitter...ndvorhersage']
+E     
+E     At index 0 diff: '!! Gewitterdaten fehlen: Quelle nicht erreichbar, Einschaetzung nur aus der Grundvorhersage' != '!! Gewitterdaten lueckenhaft: heute 14 Uhr ohne Daten, Einschaetzung dort nur aus der Grundvorhersage'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_______________________ test_ac5_einzelstunde[telegram] ________________________
+tests/unit/test_gewitter_teilausfall_3909.py:340: in test_ac5_einzelstunde
+    assert _saetze(ausgaben[name]) == [_satz(name, LUECKENHAFT["de"].format("heute 14 Uhr"))]
+E   AssertionError: assert ['⚠️ Gewitter...ndvorhersage'] == ['⚠️ Gewitter...ndvorhersage']
+E     
+E     At index 0 diff: '⚠️ Gewitterdaten fehlen: Quelle nicht erreichbar, Einschätzung nur aus der Grundvorhersage' != '⚠️ Gewitterdaten lückenhaft: heute 14 Uhr ohne Daten, Einschätzung dort nur aus der Grundvorhersage'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_______________________ test_ac5_getrennte_fenster[html] _______________________
+tests/unit/test_gewitter_teilausfall_3909.py:356: in test_ac5_getrennte_fenster
+    assert satz.startswith(kopf) and satz.endswith(fuss), satz
+E   AssertionError: ⚠️ Gewitterdaten fehlen: Quelle nicht erreichbar, Einschätzung nur aus der Grundvorhersage
+E   assert (False)
+E    +  where False = <built-in method startswith of str object at 0x111c56f10>('⚠️ Gewitterdaten lückenhaft: heute 12–14 Uhr')
+E    +    where <built-in method startswith of str object at 0x111c56f10> = '⚠️ Gewitterdaten fehlen: Quelle nicht erreichbar, Einschätzung nur aus der Grundvorhersage'.startswith
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_______________________ test_ac5_getrennte_fenster[text] _______________________
+tests/unit/test_gewitter_teilausfall_3909.py:356: in test_ac5_getrennte_fenster
+    assert satz.startswith(kopf) and satz.endswith(fuss), satz
+E   AssertionError: ⚠️ Gewitterdaten fehlen: Quelle nicht erreichbar, Einschätzung nur aus der Grundvorhersage
+E   assert (False)
+E    +  where False = <built-in method startswith of str object at 0x111e51a70>('⚠️ Gewitterdaten lückenhaft: heute 12–14 Uhr')
+E    +    where <built-in method startswith of str object at 0x111e51a70> = '⚠️ Gewitterdaten fehlen: Quelle nicht erreichbar, Einschätzung nur aus der Grundvorhersage'.startswith
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_____________________ test_ac5_getrennte_fenster[kompakt] ______________________
+tests/unit/test_gewitter_teilausfall_3909.py:356: in test_ac5_getrennte_fenster
+    assert satz.startswith(kopf) and satz.endswith(fuss), satz
+E   AssertionError: !! Gewitterdaten fehlen: Quelle nicht erreichbar, Einschaetzung nur aus der Grundvorhersage
+E   assert (False)
+E    +  where False = <built-in method startswith of str object at 0x111c16af0>('!! Gewitterdaten lueckenhaft: heute 12-14 Uhr')
+E    +    where <built-in method startswith of str object at 0x111c16af0> = '!! Gewitterdaten fehlen: Quelle nicht erreichbar, Einschaetzung nur aus der Grundvorhersage'.startswith
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_____________________ test_ac5_getrennte_fenster[telegram] _____________________
+tests/unit/test_gewitter_teilausfall_3909.py:356: in test_ac5_getrennte_fenster
+    assert satz.startswith(kopf) and satz.endswith(fuss), satz
+E   AssertionError: ⚠️ Gewitterdaten fehlen: Quelle nicht erreichbar, Einschätzung nur aus der Grundvorhersage
+E   assert (False)
+E    +  where False = <built-in method startswith of str object at 0x111b984e0>('⚠️ Gewitterdaten lückenhaft: heute 12–14 Uhr')
+E    +    where <built-in method startswith of str object at 0x111b984e0> = '⚠️ Gewitterdaten fehlen: Quelle nicht erreichbar, Einschätzung nur aus der Grundvorhersage'.startswith
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_ test_ac6_neue_katalogschluessel_in_beiden_sprachen[mail.fallback.gewitter_luecke_fenster-de-werte0-12\u201316 Uhr] _
+tests/unit/test_gewitter_teilausfall_3909.py:381: in test_ac6_neue_katalogschluessel_in_beiden_sprachen
+    assert t(schluessel, lang, **werte) == soll
+E   AssertionError: assert 'mail.fallbac...uecke_fenster' == '12–16 Uhr'
+E     
+E     - 12–16 Uhr
+E     + mail.fallback.gewitter_luecke_fenster
+------------------------------ Captured log call -------------------------------
+WARNING  i18n:catalog.py:39 i18n missing: mail.fallback.gewitter_luecke_fenster
+_ test_ac6_neue_katalogschluessel_in_beiden_sprachen[mail.fallback.gewitter_luecke_fenster-en-werte1-12\u201316h] _
+tests/unit/test_gewitter_teilausfall_3909.py:381: in test_ac6_neue_katalogschluessel_in_beiden_sprachen
+    assert t(schluessel, lang, **werte) == soll
+E   AssertionError: assert 'mail.fallbac...uecke_fenster' == '12–16h'
+E     
+E     - 12–16h
+E     + mail.fallback.gewitter_luecke_fenster
+_ test_ac6_neue_katalogschluessel_in_beiden_sprachen[mail.fallback.gewitter_luecke_stunde-de-werte2-14 Uhr] _
+tests/unit/test_gewitter_teilausfall_3909.py:381: in test_ac6_neue_katalogschluessel_in_beiden_sprachen
+    assert t(schluessel, lang, **werte) == soll
+E   AssertionError: assert 'mail.fallbac...luecke_stunde' == '14 Uhr'
+E     
+E     - 14 Uhr
+E     + mail.fallback.gewitter_luecke_stunde
+------------------------------ Captured log call -------------------------------
+WARNING  i18n:catalog.py:39 i18n missing: mail.fallback.gewitter_luecke_stunde
+_ test_ac6_neue_katalogschluessel_in_beiden_sprachen[mail.fallback.gewitter_luecke_stunde-en-werte3-14h] _
+tests/unit/test_gewitter_teilausfall_3909.py:381: in test_ac6_neue_katalogschluessel_in_beiden_sprachen
+    assert t(schluessel, lang, **werte) == soll
+E   AssertionError: assert 'mail.fallbac...luecke_stunde' == '14h'
+E     
+E     - 14h
+E     + mail.fallback.gewitter_luecke_stunde
+_ test_ac6_neue_katalogschluessel_in_beiden_sprachen[mail.fallback.gewitter_luecke_heute-de-werte4-heute] _
+tests/unit/test_gewitter_teilausfall_3909.py:381: in test_ac6_neue_katalogschluessel_in_beiden_sprachen
+    assert t(schluessel, lang, **werte) == soll
+E   AssertionError: assert 'mail.fallbac..._luecke_heute' == 'heute'
+E     
+E     - heute
+E     + mail.fallback.gewitter_luecke_heute
+------------------------------ Captured log call -------------------------------
+WARNING  i18n:catalog.py:39 i18n missing: mail.fallback.gewitter_luecke_heute
+_ test_ac6_neue_katalogschluessel_in_beiden_sprachen[mail.fallback.gewitter_luecke_heute-en-werte5-today] _
+tests/unit/test_gewitter_teilausfall_3909.py:381: in test_ac6_neue_katalogschluessel_in_beiden_sprachen
+    assert t(schluessel, lang, **werte) == soll
+E   AssertionError: assert 'mail.fallbac..._luecke_heute' == 'today'
+E     
+E     - today
+E     + mail.fallback.gewitter_luecke_heute
+_ test_ac6_neue_katalogschluessel_in_beiden_sprachen[mail.fallback.gewitter_luecke_und-de-werte6- und ] _
+tests/unit/test_gewitter_teilausfall_3909.py:381: in test_ac6_neue_katalogschluessel_in_beiden_sprachen
+    assert t(schluessel, lang, **werte) == soll
+E   AssertionError: assert 'mail.fallbac...er_luecke_und' == ' und '
+E     
+E     -  und 
+E     + mail.fallback.gewitter_luecke_und
+------------------------------ Captured log call -------------------------------
+WARNING  i18n:catalog.py:39 i18n missing: mail.fallback.gewitter_luecke_und
+_ test_ac6_neue_katalogschluessel_in_beiden_sprachen[mail.fallback.gewitter_luecke_und-en-werte7- and ] _
+tests/unit/test_gewitter_teilausfall_3909.py:381: in test_ac6_neue_katalogschluessel_in_beiden_sprachen
+    assert t(schluessel, lang, **werte) == soll
+E   AssertionError: assert 'mail.fallbac...er_luecke_und' == ' and '
+E     
+E     -  and 
+E     + mail.fallback.gewitter_luecke_und
+_________________________ test_ac6_trip_englisch[html] _________________________
+tests/unit/test_gewitter_teilausfall_3909.py:392: in test_ac6_trip_englisch
+    assert _saetze(ausgaben[name]) == [satz]
+E   AssertionError: assert ['⚠️ Thunders...orecast only'] == ['⚠️ Thunders...orecast only']
+E     
+E     At index 0 diff: '⚠️ Thunderstorm data missing: source unreachable, assessment based on the general forecast only' != '⚠️ Thunderstorm data incomplete: today 12–16h and Sat, Sun without data, assessment there based on the general forecast only'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_________________________ test_ac6_trip_englisch[text] _________________________
+tests/unit/test_gewitter_teilausfall_3909.py:392: in test_ac6_trip_englisch
+    assert _saetze(ausgaben[name]) == [satz]
+E   AssertionError: assert ['⚠️ Thunders...orecast only'] == ['⚠️ Thunders...orecast only']
+E     
+E     At index 0 diff: '⚠️ Thunderstorm data missing: source unreachable, assessment based on the general forecast only' != '⚠️ Thunderstorm data incomplete: today 12–16h and Sat, Sun without data, assessment there based on the general forecast only'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_______________________ test_ac6_trip_englisch[kompakt] ________________________
+tests/unit/test_gewitter_teilausfall_3909.py:392: in test_ac6_trip_englisch
+    assert _saetze(ausgaben[name]) == [satz]
+E   AssertionError: assert ['!! Thunders...orecast only'] == ['!! Thunders...orecast only']
+E     
+E     At index 0 diff: '!! Thunderstorm data missing: source unreachable, assessment based on the general forecast only' != '!! Thunderstorm data incomplete: today 12-16h and Sat, Sun without data, assessment there based on the general forecast only'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_______________________ test_ac6_trip_englisch[telegram] _______________________
+tests/unit/test_gewitter_teilausfall_3909.py:392: in test_ac6_trip_englisch
+    assert _saetze(ausgaben[name]) == [satz]
+E   AssertionError: assert ['⚠️ Thunders...orecast only'] == ['⚠️ Thunders...orecast only']
+E     
+E     At index 0 diff: '⚠️ Thunderstorm data missing: source unreachable, assessment based on the general forecast only' != '⚠️ Thunderstorm data incomplete: today 12–16h and Sat, Sun without data, assessment there based on the general forecast only'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_________________________ test_ac6_orte_englisch[html] _________________________
+tests/unit/test_gewitter_teilausfall_3909.py:406: in test_ac6_orte_englisch
+    assert _saetze(ausgaben[name]) == [satz]
+E   AssertionError: assert ['⚠️ Seefeld:...orecast only'] == ['⚠️ Seefeld:...orecast only']
+E     
+E     At index 0 diff: '⚠️ Seefeld: Thunderstorm data missing: source unreachable, assessment based on the general forecast only' != '⚠️ Seefeld: Thunderstorm data incomplete: today 12–16h without data, assessment there based on the general forecast only'
+E     Use -v to get more diff
+_________________________ test_ac6_orte_englisch[text] _________________________
+tests/unit/test_gewitter_teilausfall_3909.py:406: in test_ac6_orte_englisch
+    assert _saetze(ausgaben[name]) == [satz]
+E   AssertionError: assert ['⚠️ Seefeld:...orecast only'] == ['⚠️ Seefeld:...orecast only']
+E     
+E     At index 0 diff: '⚠️ Seefeld: Thunderstorm data missing: source unreachable, assessment based on the general forecast only' != '⚠️ Seefeld: Thunderstorm data incomplete: today 12–16h without data, assessment there based on the general forecast only'
+E     Use -v to get more diff
+_______________________ test_ac6_orte_englisch[kompakt] ________________________
+tests/unit/test_gewitter_teilausfall_3909.py:406: in test_ac6_orte_englisch
+    assert _saetze(ausgaben[name]) == [satz]
+E   AssertionError: assert ['!! Thunders...orecast only'] == ['!! Thunders...orecast only']
+E     
+E     At index 0 diff: '!! Thunderstorm data missing: source unreachable, assessment based on the general forecast only' != '!! Thunderstorm data incomplete: today 12-16h without data, assessment there based on the general forecast only'
+E     Use -v to get more diff
+_______________________ test_ac6_orte_englisch[telegram] _______________________
+tests/unit/test_gewitter_teilausfall_3909.py:406: in test_ac6_orte_englisch
+    assert _saetze(ausgaben[name]) == [satz]
+E   AssertionError: assert ['⚠️ Thunders...orecast only'] == ['⚠️ Thunders...orecast only']
+E     
+E     At index 0 diff: '⚠️ Thunderstorm data missing: source unreachable, assessment based on the general forecast only' != '⚠️ Thunderstorm data incomplete: today 12–16h without data, assessment there based on the general forecast only'
+E     Use -v to get more diff
+_______ test_ac9_anbieter_meldet_genau_die_fehl_offsets[de_abruffehler] ________
+tests/unit/test_gewitter_teilausfall_3909.py:554: in test_ac9_anbieter_meldet_genau_die_fehl_offsets
+    assert luecken == soll_luecken, (
+E   AssertionError: de_direct meldet als Luecken None, erwartet [3, 4] (Rueckgabe dict)
+E   assert None == {3, 4}
+------------------------------ Captured log call -------------------------------
+WARNING  dwd:dwd.py:657 Gewittersignal 'grau_gsp' +10h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62355/GRAU_GSP/r/2026-12-18T06%3A00/s/PT010H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'lpi' +10h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62355/LPI/r/2026-12-18T06%3A00/s/PT010H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'sdi_2' +10h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62355/SDI_2/r/2026-12-18T06%3A00/s/PT010H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'cape_ml' +10h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62355/CAPE_ML/r/2026-12-18T06%3A00/s/PT010H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'cin_ml' +10h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62355/CIN_ML/r/2026-12-18T06%3A00/s/PT010H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'lpi_max' +10h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62355/LPI_MAX/r/2026-12-18T06%3A00/s/PT010H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max_med' +10h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62355/UH_MAX_MED/r/2026-12-18T06%3A00/s/PT010H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max' +10h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62355/UH_MAX/r/2026-12-18T06%3A00/s/PT010H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max_low' +10h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62355/UH_MAX_LOW/r/2026-12-18T06%3A00/s/PT010H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'lpi' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62355/LPI/r/2026-12-18T06%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'grau_gsp' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62355/GRAU_GSP/r/2026-12-18T06%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'cin_ml' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62355/CIN_ML/r/2026-12-18T06%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'sdi_2' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62355/SDI_2/r/2026-12-18T06%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'cape_ml' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62355/CAPE_ML/r/2026-12-18T06%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'lpi_max' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62355/LPI_MAX/r/2026-12-18T06%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max_med' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62355/UH_MAX_MED/r/2026-12-18T06%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62355/UH_MAX/r/2026-12-18T06%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max_low' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62355/UH_MAX_LOW/r/2026-12-18T06%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+__________ test_ac9_anbieter_meldet_genau_die_fehl_offsets[de_budget] __________
+tests/unit/test_gewitter_teilausfall_3909.py:554: in test_ac9_anbieter_meldet_genau_die_fehl_offsets
+    assert luecken == soll_luecken, (
+E   AssertionError: de_direct meldet als Luecken None, erwartet [4, 5, 6] (Rueckgabe dict)
+E   assert None == {4, 5, 6}
+------------------------------ Captured log call -------------------------------
+WARNING  dwd:dwd.py:671 Gewittersignal 'lpi' +11h nicht abrufbar: timed out
+WARNING  dwd:dwd.py:671 Gewittersignal 'cin_ml' +11h nicht abrufbar: timed out
+WARNING  dwd:dwd.py:671 Gewittersignal 'grau_gsp' +11h nicht abrufbar: timed out
+WARNING  dwd:dwd.py:671 Gewittersignal 'sdi_2' +11h nicht abrufbar: timed out
+WARNING  dwd:dwd.py:671 Gewittersignal 'cape_ml' +11h nicht abrufbar: timed out
+WARNING  dwd:dwd.py:472 Gewitter-Budget (2s) erschoepft — Anreicherung bricht ab, Grundvorhersage unberuehrt
+WARNING  dwd:dwd.py:472 Gewitter-Budget (2s) erschoepft — Anreicherung bricht ab, Grundvorhersage unberuehrt
+WARNING  dwd:dwd.py:472 Gewitter-Budget (2s) erschoepft — Anreicherung bricht ab, Grundvorhersage unberuehrt
+WARNING  dwd:dwd.py:472 Gewitter-Budget (2s) erschoepft — Anreicherung bricht ab, Grundvorhersage unberuehrt
+_______ test_ac9_anbieter_meldet_genau_die_fehl_offsets[eu_abruffehler] ________
+tests/unit/test_gewitter_teilausfall_3909.py:554: in test_ac9_anbieter_meldet_genau_die_fehl_offsets
+    assert luecken == soll_luecken, (
+E   AssertionError: eu_direct meldet als Luecken None, erwartet [3, 4] (Rueckgabe dict)
+E   assert None == {3, 4}
+------------------------------ Captured log call -------------------------------
+WARNING  dwd_eu:dwd_eu.py:367 ICON-EU-Signal 'lpi_con_max' +13h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62458/LPI_CON_MAX/r/2026-12-18T03%3A00/s/PT013H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd_eu:dwd_eu.py:367 ICON-EU-Signal 'lpi_con_max' +14h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62458/LPI_CON_MAX/r/2026-12-18T03%3A00/s/PT014H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd_eu:dwd_eu.py:367 ICON-EU-Signal 'cape_ml' +13h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62458/CAPE_ML/r/2026-12-18T03%3A00/s/PT013H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd_eu:dwd_eu.py:367 ICON-EU-Signal 'cape_ml' +14h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62458/CAPE_ML/r/2026-12-18T03%3A00/s/PT014H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd_eu:dwd_eu.py:367 ICON-EU-Signal 'cape_con' +13h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62458/CAPE_CON/r/2026-12-18T03%3A00/s/PT013H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd_eu:dwd_eu.py:367 ICON-EU-Signal 'cape_con' +14h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62458/CAPE_CON/r/2026-12-18T03%3A00/s/PT014H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd_eu:dwd_eu.py:367 ICON-EU-Signal 'cin_ml' +13h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62458/CIN_ML/r/2026-12-18T03%3A00/s/PT013H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd_eu:dwd_eu.py:367 ICON-EU-Signal 'cin_ml' +14h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62458/CIN_ML/r/2026-12-18T03%3A00/s/PT014H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+__________ test_ac9_anbieter_meldet_genau_die_fehl_offsets[eu_budget] __________
+tests/unit/test_gewitter_teilausfall_3909.py:554: in test_ac9_anbieter_meldet_genau_die_fehl_offsets
+    assert luecken == soll_luecken, (
+E   AssertionError: eu_direct meldet als Luecken None, erwartet [4, 5, 6] (Rueckgabe dict)
+E   assert None == {4, 5, 6}
+------------------------------ Captured log call -------------------------------
+WARNING  dwd_eu:dwd_eu.py:381 ICON-EU-Signal 'lpi_con_max' +14h nicht abrufbar: timed out
+WARNING  dwd_eu:dwd_eu.py:259 ICON-EU-Gewitterbudget (2s) erschoepft — Anreicherung bricht ab, Grundvorhersage unberuehrt
+WARNING  dwd_eu:dwd_eu.py:259 ICON-EU-Gewitterbudget (2s) erschoepft — Anreicherung bricht ab, Grundvorhersage unberuehrt
+WARNING  dwd_eu:dwd_eu.py:259 ICON-EU-Gewitterbudget (2s) erschoepft — Anreicherung bricht ab, Grundvorhersage unberuehrt
+WARNING  dwd_eu:dwd_eu.py:259 ICON-EU-Gewitterbudget (2s) erschoepft — Anreicherung bricht ab, Grundvorhersage unberuehrt
+_______ test_ac9_anbieter_meldet_genau_die_fehl_offsets[fr_abruffehler] ________
+tests/unit/test_gewitter_teilausfall_3909.py:554: in test_ac9_anbieter_meldet_genau_die_fehl_offsets
+    assert luecken == soll_luecken, (
+E   AssertionError: fr_direct meldet als Luecken None, erwartet [3, 4] (Rueckgabe dict)
+E   assert None == {3, 4}
+------------------------------ Captured log call -------------------------------
+WARNING  meteofrance:meteofrance.py:812 Blitzdichte +3h nicht abrufbar: Server error '500 Internal Server Error' for url 'http://127.0.0.1:62497/GetCoverage?service=WCS&version=2.0.1&coverageId=AVERAGE_LIGHTNING_STRIKE_DENSITY_OVER_3HOURS__GROUND_OR_WATER_SURFACE___2026-12-16T06.00.00Z&format=application%2Fwmo-grib&subset=long%288.0000%2C10.0000%29&subset=lat%2840.0000%2C44.0000%29&subset=time%282026-12-16T18%3A00%3A00Z%29'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500
+WARNING  meteofrance:meteofrance.py:812 Blitzdichte +4h nicht abrufbar: Server error '500 Internal Server Error' for url 'http://127.0.0.1:62497/GetCoverage?service=WCS&version=2.0.1&coverageId=AVERAGE_LIGHTNING_STRIKE_DENSITY_OVER_3HOURS__GROUND_OR_WATER_SURFACE___2026-12-16T06.00.00Z&format=application%2Fwmo-grib&subset=long%288.0000%2C10.0000%29&subset=lat%2840.0000%2C44.0000%29&subset=time%282026-12-16T19%3A00%3A00Z%29'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500
+__________ test_ac9_anbieter_meldet_genau_die_fehl_offsets[fr_budget] __________
+tests/unit/test_gewitter_teilausfall_3909.py:554: in test_ac9_anbieter_meldet_genau_die_fehl_offsets
+    assert luecken == soll_luecken, (
+E   AssertionError: fr_direct meldet als Luecken None, erwartet [4, 5, 6] (Rueckgabe dict)
+E   assert None == {4, 5, 6}
+------------------------------ Captured log call -------------------------------
+WARNING  meteofrance:meteofrance.py:850 Blitzdichte +4h nicht abrufbar: timed out
+WARNING  meteofrance:meteofrance.py:770 Blitzdichte-Budget (2s) erschoepft — Anreicherung bricht ab, Grundvorhersage unberuehrt
+_______ test_ac9_thundersignale_ohne_luecken_ist_ein_gewoehnliches_dict ________
+tests/unit/test_gewitter_teilausfall_3909.py:566: in test_ac9_thundersignale_ohne_luecken_ist_ein_gewoehnliches_dict
+    from providers.base import ThunderSignale
+E   ImportError: cannot import name 'ThunderSignale' from 'providers.base' (src/providers/base.py)
+_ test_ac9_anreicherung_markiert_genau_die_betroffenen_stunden[de-abruffehler-fehl_index0] _
+tests/unit/test_gewitter_teilausfall_3909.py:590: in test_ac9_anreicherung_markiert_genau_die_betroffenen_stunden
+    assert _luecken_an(reihe) == [i in fehl_index for i in range(6)], (
+E   AssertionError: `thunder_gap` je Stunde: [False, False, False, False, False, False], erwartet an Index [2, 3]
+E   assert [False, False... False, False] == [False, False... False, False]
+E     
+E     At index 2 diff: False != True
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  dwd:dwd.py:657 Gewittersignal 'lpi' +10h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62524/LPI/r/2026-12-18T06%3A00/s/PT010H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'cape_ml' +10h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62524/CAPE_ML/r/2026-12-18T06%3A00/s/PT010H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'cin_ml' +10h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62524/CIN_ML/r/2026-12-18T06%3A00/s/PT010H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'sdi_2' +10h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62524/SDI_2/r/2026-12-18T06%3A00/s/PT010H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'grau_gsp' +10h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62524/GRAU_GSP/r/2026-12-18T06%3A00/s/PT010H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'lpi_max' +10h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62524/LPI_MAX/r/2026-12-18T06%3A00/s/PT010H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max_med' +10h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62524/UH_MAX_MED/r/2026-12-18T06%3A00/s/PT010H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max' +10h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62524/UH_MAX/r/2026-12-18T06%3A00/s/PT010H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max_low' +10h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62524/UH_MAX_LOW/r/2026-12-18T06%3A00/s/PT010H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'lpi' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62524/LPI/r/2026-12-18T06%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'grau_gsp' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62524/GRAU_GSP/r/2026-12-18T06%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'sdi_2' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62524/SDI_2/r/2026-12-18T06%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'cape_ml' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62524/CAPE_ML/r/2026-12-18T06%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'cin_ml' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62524/CIN_ML/r/2026-12-18T06%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max_med' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62524/UH_MAX_MED/r/2026-12-18T06%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'lpi_max' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62524/LPI_MAX/r/2026-12-18T06%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62524/UH_MAX/r/2026-12-18T06%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd:dwd.py:657 Gewittersignal 'uh_max_low' +11h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62524/UH_MAX_LOW/r/2026-12-18T06%3A00/s/PT011H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+_ test_ac9_anreicherung_markiert_genau_die_betroffenen_stunden[de-budget-fehl_index1] _
+tests/unit/test_gewitter_teilausfall_3909.py:590: in test_ac9_anreicherung_markiert_genau_die_betroffenen_stunden
+    assert _luecken_an(reihe) == [i in fehl_index for i in range(6)], (
+E   AssertionError: `thunder_gap` je Stunde: [False, False, False, False, False, False], erwartet an Index [3, 4, 5]
+E   assert [False, False... False, False] == [False, False...e, True, True]
+E     
+E     At index 3 diff: False != True
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  dwd:dwd.py:671 Gewittersignal 'cape_ml' +11h nicht abrufbar: timed out
+WARNING  dwd:dwd.py:472 Gewitter-Budget (2s) erschoepft — Anreicherung bricht ab, Grundvorhersage unberuehrt
+WARNING  dwd:dwd.py:472 Gewitter-Budget (2s) erschoepft — Anreicherung bricht ab, Grundvorhersage unberuehrt
+WARNING  dwd:dwd.py:472 Gewitter-Budget (2s) erschoepft — Anreicherung bricht ab, Grundvorhersage unberuehrt
+WARNING  dwd:dwd.py:472 Gewitter-Budget (2s) erschoepft — Anreicherung bricht ab, Grundvorhersage unberuehrt
+WARNING  dwd:dwd.py:671 Gewittersignal 'lpi' +11h nicht abrufbar: timed out
+WARNING  dwd:dwd.py:671 Gewittersignal 'sdi_2' +11h nicht abrufbar: timed out
+WARNING  dwd:dwd.py:671 Gewittersignal 'grau_gsp' +11h nicht abrufbar: timed out
+WARNING  dwd:dwd.py:671 Gewittersignal 'cin_ml' +11h nicht abrufbar: timed out
+_ test_ac9_anreicherung_markiert_genau_die_betroffenen_stunden[eu-abruffehler-fehl_index2] _
+tests/unit/test_gewitter_teilausfall_3909.py:590: in test_ac9_anreicherung_markiert_genau_die_betroffenen_stunden
+    assert _luecken_an(reihe) == [i in fehl_index for i in range(6)], (
+E   AssertionError: `thunder_gap` je Stunde: [False, False, False, False, False, False], erwartet an Index [2, 3]
+E   assert [False, False... False, False] == [False, False... False, False]
+E     
+E     At index 2 diff: False != True
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  dwd_eu:dwd_eu.py:367 ICON-EU-Signal 'lpi_con_max' +13h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62623/LPI_CON_MAX/r/2026-12-18T03%3A00/s/PT013H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd_eu:dwd_eu.py:367 ICON-EU-Signal 'lpi_con_max' +14h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62623/LPI_CON_MAX/r/2026-12-18T03%3A00/s/PT014H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd_eu:dwd_eu.py:367 ICON-EU-Signal 'cape_ml' +13h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62623/CAPE_ML/r/2026-12-18T03%3A00/s/PT013H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd_eu:dwd_eu.py:367 ICON-EU-Signal 'cape_ml' +14h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62623/CAPE_ML/r/2026-12-18T03%3A00/s/PT014H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd_eu:dwd_eu.py:367 ICON-EU-Signal 'cape_con' +13h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62623/CAPE_CON/r/2026-12-18T03%3A00/s/PT013H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd_eu:dwd_eu.py:367 ICON-EU-Signal 'cape_con' +14h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62623/CAPE_CON/r/2026-12-18T03%3A00/s/PT014H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd_eu:dwd_eu.py:367 ICON-EU-Signal 'cin_ml' +13h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62623/CIN_ML/r/2026-12-18T03%3A00/s/PT013H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+WARNING  dwd_eu:dwd_eu.py:367 ICON-EU-Signal 'cin_ml' +14h nicht abrufbar: Client error '404 Not Found' for url 'http://127.0.0.1:62623/CIN_ML/r/2026-12-18T03%3A00/s/PT014H00M.grib2'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+_ test_ac9_anreicherung_markiert_genau_die_betroffenen_stunden[eu-budget-fehl_index3] _
+tests/unit/test_gewitter_teilausfall_3909.py:590: in test_ac9_anreicherung_markiert_genau_die_betroffenen_stunden
+    assert _luecken_an(reihe) == [i in fehl_index for i in range(6)], (
+E   AssertionError: `thunder_gap` je Stunde: [False, False, False, False, False, False], erwartet an Index [3, 4, 5]
+E   assert [False, False... False, False] == [False, False...e, True, True]
+E     
+E     At index 3 diff: False != True
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  dwd_eu:dwd_eu.py:381 ICON-EU-Signal 'lpi_con_max' +14h nicht abrufbar: timed out
+WARNING  dwd_eu:dwd_eu.py:259 ICON-EU-Gewitterbudget (2s) erschoepft — Anreicherung bricht ab, Grundvorhersage unberuehrt
+WARNING  dwd_eu:dwd_eu.py:259 ICON-EU-Gewitterbudget (2s) erschoepft — Anreicherung bricht ab, Grundvorhersage unberuehrt
+WARNING  dwd_eu:dwd_eu.py:259 ICON-EU-Gewitterbudget (2s) erschoepft — Anreicherung bricht ab, Grundvorhersage unberuehrt
+WARNING  dwd_eu:dwd_eu.py:259 ICON-EU-Gewitterbudget (2s) erschoepft — Anreicherung bricht ab, Grundvorhersage unberuehrt
+_ test_ac9_anreicherung_markiert_genau_die_betroffenen_stunden[fr-abruffehler-fehl_index4] _
+tests/unit/test_gewitter_teilausfall_3909.py:590: in test_ac9_anreicherung_markiert_genau_die_betroffenen_stunden
+    assert _luecken_an(reihe) == [i in fehl_index for i in range(6)], (
+E   AssertionError: `thunder_gap` je Stunde: [False, False, False, False, False, False], erwartet an Index [2, 3]
+E   assert [False, False... False, False] == [False, False... False, False]
+E     
+E     At index 2 diff: False != True
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  meteofrance:meteofrance.py:812 Blitzdichte +3h nicht abrufbar: Server error '500 Internal Server Error' for url 'http://127.0.0.1:62672/GetCoverage?service=WCS&version=2.0.1&coverageId=AVERAGE_LIGHTNING_STRIKE_DENSITY_OVER_3HOURS__GROUND_OR_WATER_SURFACE___2026-12-16T06.00.00Z&format=application%2Fwmo-grib&subset=long%288.0000%2C10.0000%29&subset=lat%2840.0000%2C44.0000%29&subset=time%282026-12-16T18%3A00%3A00Z%29'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500
+WARNING  meteofrance:meteofrance.py:812 Blitzdichte +4h nicht abrufbar: Server error '500 Internal Server Error' for url 'http://127.0.0.1:62672/GetCoverage?service=WCS&version=2.0.1&coverageId=AVERAGE_LIGHTNING_STRIKE_DENSITY_OVER_3HOURS__GROUND_OR_WATER_SURFACE___2026-12-16T06.00.00Z&format=application%2Fwmo-grib&subset=long%288.0000%2C10.0000%29&subset=lat%2840.0000%2C44.0000%29&subset=time%282026-12-16T19%3A00%3A00Z%29'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500
+_ test_ac9_anreicherung_markiert_genau_die_betroffenen_stunden[fr-budget-fehl_index5] _
+tests/unit/test_gewitter_teilausfall_3909.py:590: in test_ac9_anreicherung_markiert_genau_die_betroffenen_stunden
+    assert _luecken_an(reihe) == [i in fehl_index for i in range(6)], (
+E   AssertionError: `thunder_gap` je Stunde: [False, False, False, False, False, False], erwartet an Index [3, 4, 5]
+E   assert [False, False... False, False] == [False, False...e, True, True]
+E     
+E     At index 3 diff: False != True
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  meteofrance:meteofrance.py:850 Blitzdichte +4h nicht abrufbar: timed out
+WARNING  meteofrance:meteofrance.py:770 Blitzdichte-Budget (2s) erschoepft — Anreicherung bricht ab, Grundvorhersage unberuehrt
+_____________________ test_ac10_teilausfall_bucht_partial ______________________
+tests/unit/test_gewitter_teilausfall_3909.py:607: in test_ac10_teilausfall_bucht_partial
+    from providers.enrichment_health import OUTCOME_PARTIAL
+E   ImportError: cannot import name 'OUTCOME_PARTIAL' from 'providers.enrichment_health' (src/providers/enrichment_health.py)
+_ test_ac11_merge_hour_luecke_nur_wenn_alle_punkte_luecke[nur_tragender_punkt] _
+tests/unit/test_gewitter_teilausfall_3909.py:667: in test_ac11_merge_hour_luecke_nur_wenn_alle_punkte_luecke
+    assert bool(getattr(zusammen, "thunder_gap", False)) is soll
+E   AssertionError: assert True is False
+E    +  where True = bool(True)
+E    +    where True = getattr(ForecastDataPoint(ts=datetime.datetime(2026, 10, 29, 18, 0), t2m_c=9.0, wind10m_kmh=24.0, wind_direction_deg=None, gus...kg=None, thunder_probability_pct=None, hail_flag=None, thunder_level_signals=None, thunder_gap=True, wind_dir_deg=None), 'thunder_gap', False)
+_ test_ac11_merge_hour_luecke_nur_wenn_alle_punkte_luecke[nur_tragender_punkt_2] _
+tests/unit/test_gewitter_teilausfall_3909.py:667: in test_ac11_merge_hour_luecke_nur_wenn_alle_punkte_luecke
+    assert bool(getattr(zusammen, "thunder_gap", False)) is soll
+E   AssertionError: assert True is False
+E    +  where True = bool(True)
+E    +    where True = getattr(ForecastDataPoint(ts=datetime.datetime(2026, 10, 29, 18, 0), t2m_c=9.0, wind10m_kmh=24.0, wind_direction_deg=None, gus...kg=None, thunder_probability_pct=None, hail_flag=None, thunder_level_signals=None, thunder_gap=True, wind_dir_deg=None), 'thunder_gap', False)
+_____________ test_ac11_ankunftsstunde_im_bericht[nur_etappe-html] _____________
+tests/unit/test_gewitter_teilausfall_3909.py:690: in test_ac11_ankunftsstunde_im_bericht
+    assert mit == soll
+E   AssertionError: assert ['●#d4530a?', '●#d4530a?'] == ['●#d4530a', '●#d4530a']
+E     
+E     At index 0 diff: '●#d4530a?' != '●#d4530a'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_____________ test_ac11_ankunftsstunde_im_bericht[nur_etappe-text] _____________
+tests/unit/test_gewitter_teilausfall_3909.py:690: in test_ac11_ankunftsstunde_im_bericht
+    assert mit == soll
+E   AssertionError: assert ['mittel?'] == ['mittel']
+E     
+E     At index 0 diff: 'mittel?' != 'mittel'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+___________ test_ac11_ankunftsstunde_im_bericht[nur_etappe-telegram] ___________
+tests/unit/test_gewitter_teilausfall_3909.py:690: in test_ac11_ankunftsstunde_im_bericht
+    assert mit == soll
+E   AssertionError: assert ['mittel?'] == ['mittel']
+E     
+E     At index 0 diff: 'mittel?' != 'mittel'
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_____________ test_ac13_punkt_luecke_nur_an_der_folge_etappe[html] _____________
+tests/unit/test_gewitter_teilausfall_3909.py:752: in test_ac13_punkt_luecke_nur_an_der_folge_etappe
+    assert zeilen == {"Fr": False, "Sa": True, "So": False}, (
+E   AssertionError: Ausblickzeilen-Merkmal je Tag {'Fr': False, 'Sa': False, 'So': False}: die Punkt-Luecke der Folge-Etappe zaehlt nicht
+E   assert {'Fr': False,..., 'So': False} == {'Fr': False,..., 'So': False}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     {'Sa': False} != {'Sa': True}
+E     Use -v to get more diff
+_____________ test_ac13_punkt_luecke_nur_an_der_folge_etappe[text] _____________
+tests/unit/test_gewitter_teilausfall_3909.py:752: in test_ac13_punkt_luecke_nur_an_der_folge_etappe
+    assert zeilen == {"Fr": False, "Sa": True, "So": False}, (
+E   AssertionError: Ausblickzeilen-Merkmal je Tag {'Fr': False, 'Sa': False, 'So': False}: die Punkt-Luecke der Folge-Etappe zaehlt nicht
+E   assert {'Fr': False,..., 'So': False} == {'Fr': False,..., 'So': False}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     {'Sa': False} != {'Sa': True}
+E     Use -v to get more diff
+___________ test_ac13_punkt_luecke_nur_an_der_folge_etappe[kompakt] ____________
+tests/unit/test_gewitter_teilausfall_3909.py:752: in test_ac13_punkt_luecke_nur_an_der_folge_etappe
+    assert zeilen == {"Fr": False, "Sa": True, "So": False}, (
+E   AssertionError: Ausblickzeilen-Merkmal je Tag {'Fr': False, 'Sa': False, 'So': False}: die Punkt-Luecke der Folge-Etappe zaehlt nicht
+E   assert {'Fr': False,..., 'So': False} == {'Fr': False,..., 'So': False}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     {'Sa': False} != {'Sa': True}
+E     Use -v to get more diff
+___________ test_ac13_punkt_luecke_nur_an_der_folge_etappe[telegram] ___________
+tests/unit/test_gewitter_teilausfall_3909.py:752: in test_ac13_punkt_luecke_nur_an_der_folge_etappe
+    assert zeilen == {"Fr": False, "Sa": True, "So": False}, (
+E   AssertionError: Ausblickzeilen-Merkmal je Tag {'Fr': False, 'Sa': False, 'So': False}: die Punkt-Luecke der Folge-Etappe zaehlt nicht
+E   assert {'Fr': False,..., 'So': False} == {'Fr': False,..., 'So': False}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     {'Sa': False} != {'Sa': True}
+E     Use -v to get more diff
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  .venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac1_trip_html_teilausfall_aus_echter_anreicherung
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac2_trip_satz_mit_fenster_direkt_unter_den_werten[text]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac2_trip_satz_mit_fenster_direkt_unter_den_werten[kompakt]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac2_trip_satz_mit_fenster_direkt_unter_den_werten[telegram]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac2_trip_fragezeichen_genau_an_den_betroffenen_stunden[text]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac2_trip_fragezeichen_genau_an_den_betroffenen_stunden[telegram]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac2_trip_kompakt_bleibt_ascii_und_unter_2048_byte
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac3_kurzformen_tragen_nur_das_fragezeichen[sms]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac3_kurzformen_tragen_nur_das_fragezeichen[premium_sms]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac3_kurzformen_tragen_nur_das_fragezeichen[telegram_kurz]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac4_orte_satz_mit_fenster_nur_beim_betroffenen_ort[html]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac4_orte_satz_mit_fenster_nur_beim_betroffenen_ort[text]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac4_orte_satz_mit_fenster_nur_beim_betroffenen_ort[kompakt]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac4_orte_satz_mit_fenster_nur_beim_betroffenen_ort[telegram]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac5_fenster_und_folgetage_im_wortlaut[html]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac5_fenster_und_folgetage_im_wortlaut[text]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac5_fenster_und_folgetage_im_wortlaut[kompakt]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac5_fenster_und_folgetage_im_wortlaut[telegram]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac5_einzelstunde[html]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac5_einzelstunde[text]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac5_einzelstunde[kompakt]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac5_einzelstunde[telegram]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac5_getrennte_fenster[html]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac5_getrennte_fenster[text]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac5_getrennte_fenster[kompakt]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac5_getrennte_fenster[telegram]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac6_neue_katalogschluessel_in_beiden_sprachen[mail.fallback.gewitter_luecke_fenster-de-werte0-12\u201316 Uhr]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac6_neue_katalogschluessel_in_beiden_sprachen[mail.fallback.gewitter_luecke_fenster-en-werte1-12\u201316h]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac6_neue_katalogschluessel_in_beiden_sprachen[mail.fallback.gewitter_luecke_stunde-de-werte2-14 Uhr]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac6_neue_katalogschluessel_in_beiden_sprachen[mail.fallback.gewitter_luecke_stunde-en-werte3-14h]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac6_neue_katalogschluessel_in_beiden_sprachen[mail.fallback.gewitter_luecke_heute-de-werte4-heute]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac6_neue_katalogschluessel_in_beiden_sprachen[mail.fallback.gewitter_luecke_heute-en-werte5-today]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac6_neue_katalogschluessel_in_beiden_sprachen[mail.fallback.gewitter_luecke_und-de-werte6- und ]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac6_neue_katalogschluessel_in_beiden_sprachen[mail.fallback.gewitter_luecke_und-en-werte7- and ]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac6_trip_englisch[html]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac6_trip_englisch[text]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac6_trip_englisch[kompakt]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac6_trip_englisch[telegram]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac6_orte_englisch[html]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac6_orte_englisch[text]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac6_orte_englisch[kompakt]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac6_orte_englisch[telegram]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac9_anbieter_meldet_genau_die_fehl_offsets[de_abruffehler]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac9_anbieter_meldet_genau_die_fehl_offsets[de_budget]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac9_anbieter_meldet_genau_die_fehl_offsets[eu_abruffehler]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac9_anbieter_meldet_genau_die_fehl_offsets[eu_budget]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac9_anbieter_meldet_genau_die_fehl_offsets[fr_abruffehler]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac9_anbieter_meldet_genau_die_fehl_offsets[fr_budget]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac9_thundersignale_ohne_luecken_ist_ein_gewoehnliches_dict
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac9_anreicherung_markiert_genau_die_betroffenen_stunden[de-abruffehler-fehl_index0]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac9_anreicherung_markiert_genau_die_betroffenen_stunden[de-budget-fehl_index1]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac9_anreicherung_markiert_genau_die_betroffenen_stunden[eu-abruffehler-fehl_index2]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac9_anreicherung_markiert_genau_die_betroffenen_stunden[eu-budget-fehl_index3]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac9_anreicherung_markiert_genau_die_betroffenen_stunden[fr-abruffehler-fehl_index4]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac9_anreicherung_markiert_genau_die_betroffenen_stunden[fr-budget-fehl_index5]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac10_teilausfall_bucht_partial
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac11_merge_hour_luecke_nur_wenn_alle_punkte_luecke[nur_tragender_punkt]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac11_merge_hour_luecke_nur_wenn_alle_punkte_luecke[nur_tragender_punkt_2]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac11_ankunftsstunde_im_bericht[nur_etappe-html]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac11_ankunftsstunde_im_bericht[nur_etappe-text]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac11_ankunftsstunde_im_bericht[nur_etappe-telegram]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac13_punkt_luecke_nur_an_der_folge_etappe[html]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac13_punkt_luecke_nur_an_der_folge_etappe[text]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac13_punkt_luecke_nur_an_der_folge_etappe[kompakt]
+FAILED tests/unit/test_gewitter_teilausfall_3909.py::test_ac13_punkt_luecke_nur_an_der_folge_etappe[telegram]
+65 failed, 38 passed, 2 warnings in 36.37s
