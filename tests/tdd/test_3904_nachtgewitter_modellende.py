@@ -499,3 +499,58 @@ def test_f004_zweiter_ausblick_abruf_kommt_aus_dem_zwischenspeicher(om):
     assert _stufe_um(erst.timeseries, ALPEN, 22).name == "HIGH", "Vorbedingung: ergänzt"
     assert len(netz.abrufe) == abrufe, netz.abrufe[abrufe:]
     assert _stufe_um(zweit.timeseries, ALPEN, 22).name == "HIGH"
+
+
+# --- Adversary-Runde 2 (F-R2-1 bis F-R2-3) -----------------------------------
+
+LISSABON_LAND = (38.75, -9.10)   # Europe/Lisbon (UTC+0 im Winter), erfundener Punkt
+MADRID_LAND = (40.40, -3.70)     # Europe/Madrid (UTC+1 im Winter), erfundener Punkt
+
+
+def _segment(start, ziel, beginn, ende):
+    from app.models import GPXPoint, TripSegment
+
+    a, b = (GPXPoint(lat=p[0], lon=p[1], elevation_m=500.0, distance_from_start_km=0.0)
+            for p in (start, ziel))
+    return TripSegment(segment_id=1, start_point=a, end_point=b, start_time=beginn,
+                       end_time=ende, duration_hours=(ende - beginn).total_seconds() / 3600,
+                       distance_km=5.0, ascent_m=0, descent_m=0)
+
+
+def test_fr2_1_grenze_folgt_der_zone_am_ziel_nicht_am_start():
+    from zoneinfo import ZoneInfo
+
+    from services.trip_report_scheduler import _ortsmitternacht
+
+    madrid = ZoneInfo("Europe/Madrid")
+    beginn = datetime(2026, 12, 20, 9, tzinfo=madrid)
+    segment = _segment(LISSABON_LAND, MADRID_LAND, beginn, beginn + timedelta(hours=7))
+    grenze = _ortsmitternacht([segment])
+    assert grenze == datetime(2026, 12, 21, 0, tzinfo=madrid)
+    assert grenze.utcoffset() == timedelta(hours=1), "Vorbedingung: Zonen unterscheiden sich"
+
+
+def test_fr2_3_etappe_ueber_mitternacht_ergaenzt_bis_zum_ende_des_ankunftstags():
+    """Start 20:00, Ankunft 02:00 am Folgetag: die Grenze ist das Ende des
+    Ankunftstags und liegt hinter der Ankunft."""
+    from zoneinfo import ZoneInfo
+
+    from services.trip_report_scheduler import _ortsmitternacht
+
+    madrid = ZoneInfo("Europe/Madrid")
+    beginn = datetime(2026, 12, 20, 20, tzinfo=madrid)
+    segment = _segment(MADRID_LAND, MADRID_LAND, beginn, beginn + timedelta(hours=6))
+    grenze = _ortsmitternacht([segment])
+    assert grenze == datetime(2026, 12, 22, 0, tzinfo=madrid)
+    assert grenze > segment.end_time
+
+
+def test_fr2_2_kappung_westlich_von_utc_endet_vor_00_uhr_des_folgetags(om, monkeypatch):
+    """Ostgrönland (UTC-2): die Ortsmitternacht liegt im nächsten UTC-Tag, der Abruf
+    zieht ``end_date`` mit. Die Grenze ist das ENDE des Ortstags: 00:00 gehört schon
+    zum Folgetag. Die Ausblickzeile kennt nur Stunden; ein Gewitter um 00:00 oder
+    01:00 am Folgetag stünde dort als Stunde 0/1 des Etappentags. Stunde 23 bleibt."""
+    zeile, _ = _ausblick(om, monkeypatch, _netz(
+        OSTGROENLAND, erst=ICON, zweit=ICON, modellende=None, gewitter=(23, 24, 25)),
+        OSTGROENLAND)
+    assert _gewitterstunden(zeile) == [23]
