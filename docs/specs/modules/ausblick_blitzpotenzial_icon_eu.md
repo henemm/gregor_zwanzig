@@ -3,7 +3,7 @@ entity_id: ausblick_blitzpotenzial_icon_eu
 type: bugfix
 created: 2026-12-18
 updated: 2026-12-18
-status: draft
+status: implemented
 workflow: ausblick-blitzpotenzial-icon-eu
 supersedes: []
 version: "1.0"

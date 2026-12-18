@@ -376,6 +376,8 @@ bleibt bestehen. Kontingent-Hintergrund: Abschnitt „Kontingent-Regeln (Open-Me
 **Modellende-Ergänzung (ADR-0141, #3901):** Ein zusätzlicher Forecast-Abruf je Ort und Abruf entsteht nur, wenn das Erstmodell vor dem Ende des Abrufzeitraums endet; ein Abruf je Kandidatenmodell, unter der gemeinsamen Frist `deadline_at`. Reicht das Erstmodell bis zum Ende, kein Zusatzabruf.
 Für den Trip-Ausblick (Etappen-Trend, Gewitter-Fallback, Issue #3904) endet der Abrufzeitraum erst an der Ortsmitternacht des Ankunftstags (`ergaenzen_bis`); bis dahin fehlende Stunden kommen aus dem nächsten Modell, auch wenn die Ankunft früher liegt. Der Nachtzusatz zeigt so ein Gewitter nach dem Modellende. Etappenwerte, Aufrufer ohne `ergaenzen_bis` und die Abrufzahl ohne Modellende-Lücke bleiben unverändert.
 
+**Blitzpotenzial-Verlängerung hinter der Primärquelle (ADR-0142, #3908):** Eigene Zuständigkeitstabelle `thunder_routing.thunder_verlaengerung_for` (`_VERLAENGERUNG`): `de_direct → eu_direct`, `fr_direct → eu_direct`, `eu_direct → eu_direct`. Sie greift nur für `lpi_con_max` hinter der letzten Stunde mit Leitfeld-Wert (0,0 zählt) bzw. hinter `thunder_gap`, nie mitten in der Reihe und nicht bei Totalausfall (`thunder_unavailable`, dort gilt ADR-0047). Abruf: jüngster Hauptlauf ≤ jetzt − 6 h, Raster stündlich bis +48, 3 h bis +78, 6 h bis +120; eigenes Budget 40 s. Herkunft je Stunde in `ForecastMeta.extension_lpi_hours`; die verlängerten Stunden nutzen die LPI-Leiter von EU_REST.
+
 ## Kontingent-Regeln (Météo-France)
 
 Rate-Limit **100 Anfragen/Minute pro API und pro Benutzerkonto** (seit Januar
