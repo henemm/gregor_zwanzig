@@ -4,6 +4,7 @@ type: fast
 created: 2026-12-18
 status: draft
 issue: 3904
+supersedes: []
 ---
 
 # Mini-Spec: Nachtgewitter im Trip-Ausblick, wenn das Modell zwischen Ankunft und Mitternacht endet
