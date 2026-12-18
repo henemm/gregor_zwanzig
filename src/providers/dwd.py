@@ -53,7 +53,9 @@ from tenacity import (
 from app.models import ForecastDataPoint, ForecastMeta, NormalizedTimeseries, Provider
 from utils.timezone import to_utc
 from providers import dwd_icon_gitter as gitterweg
-from providers.base import ProviderRequestError, ThunderSourceUnavailableError
+from providers.base import (
+    ProviderRequestError, ThunderSignale, ThunderSourceUnavailableError,
+)
 from providers.enrichment_health import (
     OUTCOME_FALLBACK,
     OUTCOME_OK,
@@ -510,6 +512,24 @@ def _thunder_zaehle(zustand: Dict[str, object], schluessel: str) -> None:
         zustand[schluessel] = int(zustand[schluessel]) + 1
 
 
+def _thunder_fehlschlag(zustand: Dict[str, object], param: str, ziel: datetime) -> None:
+    """Abruffehler zaehlen und den Zeitpunkt je Groesse merken (#3909)."""
+    _thunder_zaehle(zustand, "fehlgeschlagen")
+    with zustand["lock"]:  # type: ignore[attr-defined]
+        zustand["fehl"].add((param, ziel))  # type: ignore[attr-defined]
+
+
+def _thunder_signale(
+    werte: Dict[int, Optional[float]], param: str, offsets, base: datetime,
+    zustand: Dict[str, object], abbruch_ab: Optional[int],
+) -> ThunderSignale:
+    """#3909: Werte plus `luecken` = Offsets ohne Wert wegen Abruffehler oder
+    Budget-Ende; Reichweite und Maske (ADR-0140/0141) bleiben aussen vor."""
+    fehl = {int((ziel - base).total_seconds() // 3600)
+            for p, ziel in zustand["fehl"] if p == param}  # type: ignore[attr-defined]
+    return ThunderSignale.aus_abruf(werte, offsets, fehl, abbruch_ab)
+
+
 class DwdDirectProvider:
     """Issue #1144: `de_direct`-Direktprovider (ICON-D2-Open-Data), direkt
     in der Registry (`providers.base._load_providers`) registriert —
@@ -653,7 +673,7 @@ class DwdDirectProvider:
                     and int(zustand["index"]) < len(kandidaten) - 1
                 )
                 if not weiterer_kandidat:
-                    _thunder_zaehle(zustand, "fehlgeschlagen")
+                    _thunder_fehlschlag(zustand, param, ziel)
                     logger.warning(
                         "Gewittersignal '%s' +%dh nicht abrufbar: %s",
                         param, ttt, e,
@@ -667,7 +687,7 @@ class DwdDirectProvider:
                 )
                 continue
             except Exception as e:
-                _thunder_zaehle(zustand, "fehlgeschlagen")
+                _thunder_fehlschlag(zustand, param, ziel)
                 logger.warning(
                     "Gewittersignal '%s' +%dh nicht abrufbar: %s", param, ttt, e
                 )
@@ -675,7 +695,7 @@ class DwdDirectProvider:
             zustand["bestaetigt"] = True
             if fenster is None:
                 # Parsing-Fehler: nicht cachen, und nichts geliefert (#3879)
-                _thunder_zaehle(zustand, "fehlgeschlagen")
+                _thunder_fehlschlag(zustand, param, ziel)
                 return None
             zustand["geliefert"] = True
             return fenster.value_at(lat, lon, param)
@@ -738,7 +758,9 @@ class DwdDirectProvider:
             "geliefert": False,  # #3879: lesbares Fenster oder Cache-Treffer
             "lock": threading.Lock(),  # #2554: schuetzt die Zaehler
             "downloads": 0, "cache_treffer": 0,  # #2439: Journalzeile je Fenster
+            "fehl": set(),  # #3909: (Groesse, Zeitpunkt) mit Abruffehler
         }
+        abbruch_ab: Optional[int] = None  # #3909: erster Offset nach Budget-Ende
         t_fenster = time.monotonic()
         abgebrochen = False  # Budget-Ende (#2554: auch fuer die Journalzeile)
         try:
@@ -776,7 +798,7 @@ class DwdDirectProvider:
                 if param not in THUNDER_CUMULATIVE_PARAMS or not offsets or not (base > run):
                     continue
                 if _thunder_budget_erschoepft(deadline_at):
-                    abgebrochen = True
+                    abgebrochen, abbruch_ab = True, offsets[0]
                     break
                 anker_je_param[param] = self._thunder_point(
                     param, lat, lon, base, kandidaten, zustand,
@@ -816,7 +838,7 @@ class DwdDirectProvider:
                             param = offen.pop(0)
                             wert = hole(param, offset)
                             if wert is _BUDGET_ENDE:
-                                abgebrochen = True
+                                abgebrochen, abbruch_ab = True, offset
                                 break
                             roh_je_param[param][offset] = wert
                         if abgebrochen:
@@ -827,19 +849,20 @@ class DwdDirectProvider:
                             if wert is _BUDGET_ENDE:
                                 # Hintere Groessen dieses Zeitpunkts verwerfen:
                                 # nie fehlt eine vordere bei vorhandener hinterer.
-                                abgebrochen = True
+                                abgebrochen, abbruch_ab = True, offset
                                 break
                             roh_je_param[param][offset] = wert
                         if abgebrochen:
                             break
             for param in THUNDER_PARAMS:
                 kumuliert = param in THUNDER_CUMULATIVE_PARAMS
-                ergebnis[param] = (
+                ergebnis[param] = _thunder_signale(
                     _precip_series_from_cumulative(
                         roh_je_param[param], ndigits=4,
                         vorwert=anker_je_param[param],
                     )
-                    if kumuliert else roh_je_param[param]
+                    if kumuliert else roh_je_param[param],
+                    param, offsets, base, zustand, abbruch_ab,
                 )
         except Exception:
             logger.warning("Gewitter-Abruf fehlgeschlagen", exc_info=True)

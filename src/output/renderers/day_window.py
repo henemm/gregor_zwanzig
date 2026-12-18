@@ -85,7 +85,33 @@ def _merge_hour(dps: list[ForecastDataPoint]) -> ForecastDataPoint:
         pop_pct=_max_optional([dp.pop_pct for dp in dps]),
         wind10m_kmh=_max_optional([dp.wind10m_kmh for dp in dps]),
         gust_kmh=_max_optional([dp.gust_kmh for dp in dps]),
+        # Issue #3909 (AC-11): Luecke nur, wenn ALLE Punkte der Stunde Luecke
+        # tragen; hat einer einen echten Wert, ist die Stunde belegt.
+        thunder_gap=all(getattr(dp, "thunder_gap", False) for dp in dps),
     )
+
+
+def ankunft_ohne_luecke(
+    points: list[ForecastDataPoint], segments: Sequence[SegmentWeatherData],
+    night_weather: Optional[NormalizedTimeseries], tz: ZoneInfo,
+) -> list[ForecastDataPoint]:
+    """Issue #3909 (AC-11): die Ankunftsstunde der Etappentabelle ist nur Luecke,
+    wenn auch der Nachtpunkt derselben Stunde Luecke traegt (Regel von
+    ``_merge_hour``); belegt ihn die Nacht, faellt ``thunder_gap`` weg."""
+    if night_weather is None or not segments:
+        return points
+
+    def stunde(dp_ts: datetime) -> tuple:
+        ort = local_dt(dp_ts, tz)
+        return ort.date(), ort.hour
+
+    ankunft = stunde(display_end_time(segments[-1].segment))
+    if not any(stunde(dp.ts) == ankunft and not getattr(dp, "thunder_gap", False)
+               for dp in night_weather.data):
+        return points
+    return [dataclasses.replace(dp, thunder_gap=False)
+            if getattr(dp, "thunder_gap", False) and stunde(dp.ts) == ankunft else dp
+            for dp in points]
 
 
 def _in_hour_window(h: int, start_h: int, end_h: int) -> bool:

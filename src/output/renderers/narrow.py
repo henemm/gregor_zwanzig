@@ -1341,7 +1341,7 @@ def render_telegram_bubbles_mit_ampel(
     # Issue #3903: fehlende Gewitterdaten direkt unter den Werten.
     gewitter_satz = trip_gewitter_satz(
         segments, night_weather, multi_day_trend, outlook_metrics,
-        werte_gezeigt="thunder" in dc.get_enabled_metric_ids(), lang=lang)
+        werte_gezeigt="thunder" in dc.get_enabled_metric_ids(), lang=lang, tz=tz)
     erste = _erste_nachricht(
         _kopf_zeilen(trip_name, segments, report_type, tz, stability_result, lang),
         _hinweis_zeilen(segments, starkregen_hint_text, lang),

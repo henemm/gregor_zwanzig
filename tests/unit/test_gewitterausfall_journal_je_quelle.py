@@ -130,13 +130,15 @@ def test_ac4_haengender_dienst_loest_die_vertretung_aus(monkeypatch):
 
 
 def test_ac4_budget_schon_bei_start_null_ist_kein_ausfall(monkeypatch):
-    """AC-4, Gegenprobe: nie gefragt ⇒ keine Vertretung, keine „unavailable“-Zeile."""
+    """AC-4, Gegenprobe: nie gefragt ⇒ keine Vertretung, keine „unavailable“-Zeile.
+    Seit #3909 sind die wegen leeren Budgets nicht abgerufenen Stunden Luecken: der
+    Ausgang ist `partial` (Erfolg mit Luecken, kein Ausfall), nicht mehr `ok`."""
     monkeypatch.setattr(meteofrance, "THUNDER_FETCH_DEADLINE_SECONDS", 0.0)
     with gewitterdienste(monkeypatch, fr=0.25, eu=42.0) as dienste:
         reihe = _angereichert(KORSIKA)
         assert dienste.fr.abrufe == [] and dienste.eu.datenabrufe == []
     assert build_fallback_lines(reihe.meta) == []
-    assert ausgaenge("thunder") == ["ok"]
+    assert ausgaenge("thunder") == ["partial"]
     assert quellenpfade() == {}
 
 

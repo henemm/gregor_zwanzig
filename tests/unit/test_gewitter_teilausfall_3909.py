@@ -352,7 +352,8 @@ def test_ac5_getrennte_fenster(name):
     assert len(saetze) == 1, saetze
     satz = saetze[0]
     kopf = _satz(name, "Gewitterdaten lückenhaft: heute 12–14 Uhr")
-    fuss = ascii_form(" und Sa, So ohne Daten, Einschätzung dort nur aus der Grundvorhersage")
+    fuss = " und Sa, So ohne Daten, Einschätzung dort nur aus der Grundvorhersage"
+    fuss = ascii_form(fuss) if name == "kompakt" else fuss  # nur Kompakt ist ASCII
     assert satz.startswith(kopf) and satz.endswith(fuss), satz
     mitte = satz[len(kopf):-len(fuss)]
     assert re.fullmatch(r"(?:,| und| and)? 16 Uhr", mitte), satz

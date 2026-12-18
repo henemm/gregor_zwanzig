@@ -283,7 +283,7 @@ def render_plain_mit_ampel(
     # Issue #3903: fehlende Gewitterdaten direkt unter den Werten.
     _gewitter_satz = trip_gewitter_satz(
         segments, night_weather, multi_day_trend, outlook_metrics,
-        werte_gezeigt="thunder" in _pill_metric_ids, lang=lang)
+        werte_gezeigt="thunder" in _pill_metric_ids, lang=lang, tz=tz)
     if _gewitter_satz:
         lines.append(f"  {_gewitter_satz}")
     if _plain_pills or _gewitter_satz:

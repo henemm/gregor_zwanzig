@@ -419,9 +419,12 @@ def _ausblick_zeilen(report_config, display_config, report_type: str):
 
 
 def _gewitter_ausgefallen(sw) -> bool:
-    """Issue #3888: traegt die Reihe die Ausfall-Markierung aus #3879?"""
-    meta = getattr(getattr(sw, "timeseries", None), "meta", None)
-    return bool(getattr(meta, "thunder_unavailable", False))
+    """Issue #3888: traegt die Reihe die Ausfall-Markierung aus #3879? Seit
+    #3909 auch, wenn nur einzelne Punkte ``thunder_gap`` tragen (Teilausfall)."""
+    reihe = getattr(sw, "timeseries", None)
+    meta = getattr(reihe, "meta", None)
+    return bool(getattr(meta, "thunder_unavailable", False)) or any(
+        getattr(dp, "thunder_gap", False) for dp in getattr(reihe, "data", None) or ())
 
 
 def trend_zeile(

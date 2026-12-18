@@ -58,7 +58,9 @@ from tenacity import (
 from app.models import ForecastDataPoint, ForecastMeta, NormalizedTimeseries, Provider
 from utils.timezone import to_utc
 from providers import thunder_routing
-from providers.base import ProviderRequestError, ThunderSourceUnavailableError
+from providers.base import (
+    ProviderRequestError, ThunderSignale, ThunderSourceUnavailableError,
+)
 from providers.http import (
     capped_timeout_or_raise,
     make_deadline_before_hook,
@@ -701,6 +703,22 @@ class MeteoFranceDirectProvider:
         t_fenster = time.monotonic()
         downloads = 0
         cache_treffer = 0
+        # #3909: Offsets mit Abruffehler je Ort; nach Budget-Ende zaehlen auch
+        # die nicht mehr erreichten Offsets als Luecke (nie Reichweite/Maske).
+        fehl_je_ort: Dict[str, set] = {}
+        budget_ende = False
+
+        def _fehlschlag(gruppe, offset: int) -> None:
+            for loc in gruppe:
+                fehl_je_ort.setdefault(_ort_schluessel(loc), set()).add(offset)
+
+        def _mit_luecken() -> None:
+            for loc in zustaendig:
+                key = _ort_schluessel(loc)
+                werte = ergebnis[key]
+                fehl = set(fehl_je_ort.get(key, ())) | (
+                    {o for o in offsets if o not in werte} if budget_ende else set())
+                ergebnis[key] = ThunderSignale.aus_abruf(werte, offsets, fehl)
 
         def _fenster_zeile() -> None:
             logger.info(
@@ -717,6 +735,7 @@ class MeteoFranceDirectProvider:
             _fenster_zeile()
             if fehlgeschlagen > 0 and downloads == 0:
                 raise ThunderSourceUnavailableError(self.name, versucht)
+            _mit_luecken()
             return ergebnis
 
         try:
@@ -774,6 +793,7 @@ class MeteoFranceDirectProvider:
                                 signal_label,
                                 THUNDER_FETCH_DEADLINE_SECONDS,
                             )
+                            budget_ende = True
                             return _ergebnis_oder_ausfall()
                         while True:
                             versucht += 1
@@ -796,6 +816,7 @@ class MeteoFranceDirectProvider:
                                 )
                                 if not weiterer_kandidat:
                                     fehlgeschlagen += 1
+                                    _fehlschlag(gruppe, offset)
                                     # #1993: 429 (Meteo-France-Rate-Limit)
                                     # erkennbar von echtem Datenausfall
                                     # unterscheiden -- gleiche Behandlung
@@ -843,10 +864,12 @@ class MeteoFranceDirectProvider:
                                         THUNDER_FETCH_DEADLINE_SECONDS,
                                     )
                                     fehlgeschlagen += 1  # abgebrochener Versuch
+                                    budget_ende = True
                                     return _ergebnis_oder_ausfall()
                                 continue
                             except Exception as e:
                                 fehlgeschlagen += 1
+                                _fehlschlag(gruppe, offset)
                                 logger.warning(
                                     "%s +%dh nicht abrufbar: %s",
                                     signal_label, offset, e,

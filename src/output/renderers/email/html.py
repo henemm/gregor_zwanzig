@@ -1236,7 +1236,7 @@ def render_html_mit_ampel(
     # Issue #3903: fehlende Gewitterdaten direkt unter den Werten.
     _gewitter_satz = trip_gewitter_satz(
         segments, night_weather, multi_day_trend, outlook_metrics,
-        werte_gezeigt="thunder" in _pill_metric_ids, lang=lang)
+        werte_gezeigt="thunder" in _pill_metric_ids, lang=lang, tz=tz)
     _satz_html = (f'<div style="margin-top:8px;font-size:11px;font-family:{FONT_UI};'
                   f'color:{G_INK};">{_html.escape(_gewitter_satz)}</div>' if _gewitter_satz else "")
     if _pills:

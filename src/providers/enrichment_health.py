@@ -50,10 +50,13 @@ PATH_FORECAST_CAPTURE = "forecast_capture"  # #2030: Vorhersage-Mitschnitt --
 #   unavailable    -- ECHTER Anbieterausfall, es kam nichts
 #   self_throttled -- SELBST auferlegter Rueckzug (eigenes Kontingent
 #                     erschoepft) -- kein Fremdausfall, andere Gegenmassnahme
+#   partial        -- geliefert, aber einzelne Stunden ohne Gewitterwert
+#                     (Abruffehler/Budget-Ende, #3909); Erfolg, kein Alarm
 OUTCOME_OK = "ok"
 OUTCOME_FALLBACK = "fallback"
 OUTCOME_UNAVAILABLE = "unavailable"
 OUTCOME_SELF_THROTTLED = "self_throttled"
+OUTCOME_PARTIAL = "partial"
 
 _JOURNAL_UNTERPFAD = ("diagnostics", "enrichment_calls.jsonl")
 

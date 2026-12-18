@@ -60,6 +60,12 @@ _SIGNAL_ZU_FELD: Dict[str, str] = {
 # oben, weil jene Quelle ihr Signal nicht benennt.
 _EINZELWERT_FELD = "lightning_density_per_km2_3h"
 
+# #3909: Leitsignal je Quelle (ICON-D2 `lpi_max`, ICON-EU `lpi`, Météo-France
+# Blitzdichte). Nur deren Luecken zaehlen; Hagel und Kumulations-Anker nie.
+_LEITFELDER = (
+    "lightning_potential_max_lpi_jkg", "lightning_potential_lpi_jkg", _EINZELWERT_FELD,
+)
+
 
 def _bekannte_felder() -> tuple:
     """Alle Felder, die dieser Anschluss ueberhaupt befuellen kann.
@@ -438,8 +444,8 @@ def _hole_eintraege(
     sammeln = getattr(provider, "fetch_thunder_signals_multi", None)
     if callable(benannt):
         benannte = benannt(location, von, bis) or {}
-        return [
-            (feld, benannte.get(signalname) or {})
+        return [  # #3909: `ThunderSignale` samt `luecken` durchreichen, auch leer
+            (feld, benannte[signalname] if benannte.get(signalname) is not None else {})
             for signalname, feld in _SIGNAL_ZU_FELD.items()
         ]
     if callable(sammeln):
@@ -451,7 +457,7 @@ def _hole_eintraege(
         )
     else:
         signale = provider.fetch_thunder_signals(location, von, bis)
-    return [(_EINZELWERT_FELD, signale or {})]
+    return [(_EINZELWERT_FELD, signale if signale is not None else {})]
 
 
 def _hole_mit_journal(
@@ -461,9 +467,7 @@ def _hole_mit_journal(
     Pfad verdeckte ein Erfolg in einem Gebiet den Ausfall im anderen. Ohne einen
     einzigen Wert (Fenster jenseits des Horizonts, Ort ausserhalb des Gitters) ist
     ueber die Quelle nichts belegt: keine Zeile."""
-    from providers.enrichment_health import (
-        OUTCOME_OK, OUTCOME_UNAVAILABLE, PATH_THUNDER, log_enrichment_call,
-    )
+    from providers.enrichment_health import OUTCOME_UNAVAILABLE, PATH_THUNDER, log_enrichment_call
 
     pfad = f"{PATH_THUNDER}_{quelle_name}"
     try:
@@ -472,8 +476,19 @@ def _hole_mit_journal(
         log_enrichment_call(pfad, OUTCOME_UNAVAILABLE)
         raise
     if any(wert is not None for _feld, werte in eintraege for wert in werte.values()):
-        log_enrichment_call(pfad, OUTCOME_OK)
+        _bucht_erfolg(pfad, len({o for feld, werte in eintraege if feld in _LEITFELDER
+                                 for o in getattr(werte, "luecken", ())}))
     return eintraege
+
+
+def _bucht_erfolg(pfad: str, luecken: int) -> None:
+    """``ok`` bzw. ``partial`` mit der Anzahl fehlender Stunden (#3909)."""
+    from providers.enrichment_health import OUTCOME_OK, OUTCOME_PARTIAL, log_enrichment_call
+
+    if luecken:
+        log_enrichment_call(pfad, OUTCOME_PARTIAL, f"{luecken} Stunden ohne Gewitterwert")
+    else:
+        log_enrichment_call(pfad, OUTCOME_OK)
 
 
 def markiere_ausfall(reihe: "NormalizedTimeseries", ausgefallen: bool = True) -> None:
@@ -514,7 +529,21 @@ def _wende_eintraege_an(
                 continue
             setattr(dp, feld, wert)
             gefuellt += 1
+    _markiere_luecken(nach_ts, eintraege, basis)
     return gefuellt
+
+
+def _markiere_luecken(nach_ts: dict, eintraege: list, basis: datetime) -> None:
+    """#3909: `thunder_gap` an jeder Stunde, deren Leitsignal der Anbieter als
+    Luecke meldet (Abruffehler, Budget-Ende) und die kein anderes Leitsignal
+    traegt. Maske und Reichweite meldet der Anbieter nie (ADR-0140/0141)."""
+    for feld, werte in eintraege:
+        if feld not in _LEITFELDER:
+            continue
+        for offset in getattr(werte, "luecken", ()):
+            dp = nach_ts.get(basis + timedelta(hours=offset))
+            if dp is not None and all(getattr(dp, f, None) is None for f in _LEITFELDER):
+                dp.thunder_gap = True
 
 
 def _primaerquelle_bereits_gefuellt(reihe: "NormalizedTimeseries") -> bool:
@@ -559,7 +588,7 @@ def _fetch_primaerquelle(
     aeusseren Fang in `enrich_thunder()` (Spec AC-5)."""
     from providers.base import ThunderSourceUnavailableError
     from providers.enrichment_health import (
-        OUTCOME_FALLBACK, OUTCOME_OK, PATH_THUNDER, log_enrichment_call,
+        OUTCOME_FALLBACK, PATH_THUNDER, log_enrichment_call,
     )
     from providers.thunder_routing import thunder_vertretung_for
 
@@ -589,8 +618,8 @@ def _fetch_primaerquelle(
     if aktive_quelle == quelle:
         # Auch eine gueltige, aber leere Antwort ("kein Gewitter in Sicht") ist
         # ein Erfolg. Als Ausfall gebucht meldete jede ruhige Wetterlage einen
-        # Dauerausfall.
-        log_enrichment_call(PATH_THUNDER, OUTCOME_OK)
+        # Dauerausfall. #3909: mit Luecken als `partial`.
+        _bucht_erfolg(PATH_THUNDER, sum(1 for dp in reihe.data if dp.thunder_gap))
         if gefuellt:
             logger.info(
                 "Gewittersignale von '%s': %d Zeitpunkte gefuellt", quelle, gefuellt
