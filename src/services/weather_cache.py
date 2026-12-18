@@ -99,6 +99,7 @@ class WeatherCacheService:
         enrich_ensemble: bool = True,
         enrich_snow: bool = True,
         model_id: str = "",
+        bis: Optional[datetime] = None,
     ) -> Optional[CachedForecast]:
         """
         Get the cached RAW forecast timeseries that fully covers the
@@ -122,10 +123,13 @@ class WeatherCacheService:
 
         Side Effects:
             - Moves the matched entry to end (LRU)
+
+        ``bis`` (#3904, Trip-Ausblick): das Fenster reicht bis dorthin, wenn
+        später als das Segmentende -- ein Eintrag ohne Ergänzung bis ``bis``
+        deckt es nicht ab; ein solcher Eintrag deckt dagegen jeden kürzeren.
         """
         bucket = self._bucket_key(segment, enrich_ensemble, enrich_snow, model_id)
-        req_start = to_utc(segment.start_time)
-        req_end = to_utc(segment.end_time)
+        req_start, req_end = _fenster(segment, bis)
         prefix = bucket + "|"
 
         with self._lock:
@@ -153,6 +157,7 @@ class WeatherCacheService:
         enrich_ensemble: bool = True,
         enrich_snow: bool = True,
         model_id: str = "",
+        bis: Optional[datetime] = None,
     ) -> None:
         """
         Store a RAW provider forecast response, keyed by place/model/enrich
@@ -175,8 +180,7 @@ class WeatherCacheService:
               already present (e.g. TTL-refresh of the same request)
         """
         bucket = self._bucket_key(segment, enrich_ensemble, enrich_snow, model_id)
-        window_start = to_utc(segment.start_time)
-        window_end = to_utc(segment.end_time)
+        window_start, window_end = _fenster(segment, bis)  # bis: s. get()
         key = self._storage_key(bucket, window_start, window_end)
 
         with self._lock:
@@ -277,15 +281,14 @@ class WeatherCacheService:
         enrich_ensemble: bool,
         enrich_snow: bool,
         model_id: str,
+        bis: Optional[datetime] = None,
     ) -> str:
         """Single-flight-Schluessel (Issue #1539 S2): Bucket + Fenster aus der
         bestehenden ``_bucket_key``-/``_storage_key``-Logik (keine zweite
         Rundung). Identisch zum Speicherschluessel, den ``put()`` fuer dieses
         Segment bildet -- enthaelt nie Nutzer- oder Segmentidentitaet."""
         bucket = self._bucket_key(segment, enrich_ensemble, enrich_snow, model_id)
-        return self._storage_key(
-            bucket, to_utc(segment.start_time), to_utc(segment.end_time)
-        )
+        return self._storage_key(bucket, *_fenster(segment, bis))
 
     @staticmethod
     def _storage_key(bucket: str, window_start: datetime, window_end: datetime) -> str:
@@ -309,6 +312,12 @@ class WeatherCacheService:
         """
         if self._cache:
             self._cache.popitem(last=False)
+
+
+def _fenster(segment: TripSegment, bis: Optional[datetime]) -> tuple[datetime, datetime]:
+    """Abgedecktes Fenster (UTC): Segment, bei ``bis`` (#3904) bis dorthin verlängert."""
+    ende = to_utc(segment.end_time)
+    return to_utc(segment.start_time), max(ende, to_utc(bis)) if bis is not None else ende
 
 
 # --- Process-wide shared cache (Issue #1329 Teil 1.1) -----------------------

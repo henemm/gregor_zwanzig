@@ -60,6 +60,7 @@ from providers.modellende import (
     punkte_hinter_modellende,
 )
 from services.file_lock import LockTimeout, atomic_write_json, exclusive_lock
+from utils.timezone import to_utc
 
 if TYPE_CHECKING:
     from app.config import Location
@@ -230,6 +231,33 @@ def _punkt_params(location: "Location", **rest: Any) -> Dict[str, Any]:
     )
     params.update(rest)
     return params
+
+
+def _ende_mitziehen(params: Dict[str, Any], ergaenzen_bis: Optional[datetime]) -> Optional[str]:
+    """#3904: liegt ``ergaenzen_bis`` in einem späteren UTC-Tag als ``end_date``
+    (Ortszeit westlich von UTC), reicht der Abruf bis dorthin, sonst sähe die
+    Modellende-Prüfung die Lücke nicht. Rückgabe: bisheriger Endtag oder ``None``."""
+    ende_tag = params.get("end_date")
+    if ergaenzen_bis is None or ende_tag is None:
+        return None
+    bis_tag = to_utc(ergaenzen_bis).strftime("%Y-%m-%d")
+    if bis_tag <= ende_tag:
+        return None
+    params["end_date"] = bis_tag
+    return ende_tag
+
+
+def _kappe_mitgezogenes_ende(
+    reihe: NormalizedTimeseries, ende_tag: Optional[str], ergaenzen_bis: Optional[datetime],
+) -> None:
+    """#3904: verwirft, was nur der mitgezogene Abruf brachte und hinter
+    ``ergaenzen_bis`` liegt; der Ausblick kennt nur Stunden, kein Datum. Die Grenze
+    selbst (Ortsmitternacht = 00:00 des Folgetags) gehoert nicht mehr dazu."""
+    if ende_tag is None or ergaenzen_bis is None:
+        return
+    grenze = to_utc(ergaenzen_bis).replace(tzinfo=None)
+    reihe.data = [dp for dp in reihe.data if dp.ts.strftime("%Y-%m-%d") <= ende_tag
+                  or dp.ts.replace(tzinfo=None) < grenze]
 
 
 def _should_enrich_snow(enrich_snow: bool, lat: float, lon: float) -> bool:
@@ -1135,6 +1163,7 @@ class OpenMeteoProvider:
         end: Optional[datetime] = None,
         enrich_ensemble: bool = True,
         enrich_snow: bool = True,
+        ergaenzen_bis: Optional[datetime] = None,
     ) -> NormalizedTimeseries:
         """
         Fetch weather forecast for a location.
@@ -1152,6 +1181,10 @@ class OpenMeteoProvider:
                 (SNOWGRID-Bounds) with snow_depth_cm/swe_kgm2 via GeoSphere
                 SNOWGRID (Epic #1301 A3); if False, skip the SNOWGRID call
                 (used by the 15-min alert path, Bug #288-Klasse).
+            ergaenzen_bis: Issue #3904 (nur Trip-Ausblick): Auslöser der
+                Modellende-Ergänzung statt ``end`` (Ortsmitternacht der
+                Ankunft). Liegt er in einem späteren UTC-Tag, reicht der Abruf
+                bis dorthin, Stunden danach werden verworfen. ``None`` = wie bisher.
 
         Returns:
             NormalizedTimeseries with hourly forecast
@@ -1216,6 +1249,7 @@ class OpenMeteoProvider:
         elif start:
             # If only start specified, fetch from start onwards (API default range)
             params["start_date"] = start.strftime("%Y-%m-%d")
+        ende_tag = _ende_mitziehen(params, ergaenzen_bis)
 
         # Issue #1115: try each covering model in priority order. params are
         # model-independent and identical across all attempts. On a 5xx/timeout
@@ -1403,7 +1437,8 @@ class OpenMeteoProvider:
                             logger.warning("Fallback %s failed: %s", fb_id, e)
 
         self._ergaenze_hinter_modellende(
-            timeseries, location, params, seen_endpoints, deadline_at, end)
+            timeseries, location, params, seen_endpoints, deadline_at, ergaenzen_bis or end)
+        _kappe_mitgezogenes_ende(timeseries, ende_tag, ergaenzen_bis)
         return self._abschliessen(timeseries, location, enrich_snow)
 
     def _abschliessen(
