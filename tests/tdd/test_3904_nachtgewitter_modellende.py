@@ -99,7 +99,9 @@ def _netz(ort=ALPEN, *, erst=AROME, zweit=ICON, modellende=20, gewitter=(22,), *
     return OpenMeteo(ende=ende, je=je, **extra)
 
 
-def _trip(ort=ALPEN):
+def _trip(ort=ALPEN, zeiten=("08:00", "16:00")):
+    """Zwei Etappen (Zieltag, Folgetag); ``zeiten`` = Ankunft je Wegpunkt, jeder
+    Wegpunkt an eigener Stelle (eigene Abrufe)."""
     from app.models import TripReportConfig
     from app.trip import Stage, Trip, Waypoint
 
@@ -107,10 +109,10 @@ def _trip(ort=ALPEN):
     trip_id = f"trip-3904-{uuid.uuid4().hex[:8]}"
     stages = [
         Stage(id=f"S{i}", name=f"Etappe {i}", date=tag, waypoints=[
-            Waypoint(id=f"W{i}a", name="Start", lat=lat, lon=lon, elevation_m=1000.0,
-                     arrival_calculated="08:00"),
-            Waypoint(id=f"W{i}b", name="Ziel", lat=lat + 0.02, lon=lon + 0.02,
-                     elevation_m=1200.0, arrival_calculated="16:00"),
+            Waypoint(id=f"W{i}{n}", name=f"Punkt {n}", lat=lat + 0.02 * n,
+                     lon=lon + 0.02 * n, elevation_m=1000.0 + 100 * n,
+                     arrival_calculated=zeit)
+            for n, zeit in enumerate(zeiten)
         ])
         for i, tag in enumerate(_tage(ort), start=1)
     ]
@@ -147,13 +149,14 @@ def _bericht(om, monkeypatch, netz, ort=ALPEN, *, vorher=None):
     return report
 
 
-def _ausblick(om, monkeypatch, netz, ort=ALPEN):
+def _ausblick(om, monkeypatch, netz, ort=ALPEN, *, zeiten=("08:00", "16:00"), anbieter=None):
     """(Ausblickzeile der Folge-Etappe, daraus abgeleitete Gewitter-Vorschau) über den
-    echten Ausblick des Abendberichts (``_build_stage_trend``)."""
+    echten Ausblick des Abendberichts (``_build_stage_trend``). ``anbieter`` ersetzt
+    den Open-Meteo-Anbieter am Transport (``netz`` bleibt dann unbenutzt)."""
     from utils.timezone import tz_for_coords
 
-    anbieter_einhaengen(monkeypatch, om(netz))
-    dienst, trip, tz = _scheduler(), _trip(ort), tz_for_coords(*ort)
+    anbieter_einhaengen(monkeypatch, anbieter or om(netz))
+    dienst, trip, tz = _scheduler(), _trip(ort, zeiten), tz_for_coords(*ort)
     ergebnis = dienst._build_stage_trend(
         trip, _tage(ort)[0], now_utc=datetime.now(timezone.utc), tz=tz,
         report_type="evening")
@@ -357,3 +360,142 @@ def test_ac7_etappenwerte_gleich_wie_ohne_modellende(om, monkeypatch, lage):
     zeile = _ausblick(om, monkeypatch, _netz(status=status))[0]
     soll = _ausblick(om, monkeypatch, _netz(modellende=None, gewitter=()))[0]
     assert {k: zeile[k] for k in ETAPPENWERTE} == {k: soll[k] for k in ETAPPENWERTE}
+
+
+# --- Adversary-Runde 1 (F001-F004) ------------------------------------------
+
+
+def _segment_ausblickstag(ort=ALPEN, von=8, bis=16):
+    """Segment am Folgetag (Ortszeit ``von``..``bis``) und seine Ortsmitternacht."""
+    from app.models import GPXPoint, TripSegment
+
+    tag = _tage(ort)[1]
+    punkt = GPXPoint(lat=ort[0], lon=ort[1], elevation_m=1000.0, distance_from_start_km=0.0)
+    beginn, ende = (_utc(ort, tag, h).replace(tzinfo=timezone.utc) for h in (von, bis))
+    segment = TripSegment(
+        segment_id=1, start_point=punkt, end_point=punkt, start_time=beginn,
+        end_time=ende, duration_hours=float(bis - von), distance_km=5.0,
+        ascent_m=200, descent_m=0)
+    return segment, _utc(ort, tag, 24).replace(tzinfo=timezone.utc)
+
+
+def _stufe_um(reihe, ort, stunde_lokal):
+    um = _utc(ort, _tage(ort)[1], stunde_lokal)
+    return next(dp.thunder_level for dp in reihe.data if dp.ts.replace(tzinfo=None) == um)
+
+
+def test_f001_mehrteilige_etappe_ergaenzt_nur_einmal(om, monkeypatch):
+    """Etappe aus mehreren Segmenten an verschiedenen Stellen: nur das letzte Segment
+    (Ankunft) trägt die Grenze, also genau ein Zusatzabruf je Etappe."""
+    netz = _netz()
+    zeile, vorschau = _ausblick(om, monkeypatch, netz, zeiten=("08:00", "11:00", "16:00"))
+    assert netz.endpunkte().count(AROME) >= 3, (
+        "Vorbedingung: mehrere Segmente, je ein eigener Abruf", netz.abrufe)
+    assert _ergaenzungen(netz) == [ICON], netz.abrufe
+    assert _nachtzusatz(vorschau), vorschau
+
+
+class _AlteSignatur:
+    """Anbieter mit der Signatur vor #3904 (wie FixtureProvider, GeoSphere, DWD)."""
+
+    name = "openmeteo"
+
+    def __init__(self, netz, om):
+        self._echt = om(netz)
+        self.aufrufe = 0
+
+    def fetch_forecast(self, location, start=None, end=None,
+                       enrich_ensemble=True, enrich_snow=True):
+        self.aufrufe += 1
+        return self._echt.fetch_forecast(location, start, end, enrich_ensemble, enrich_snow)
+
+
+def test_f002_anbieter_ohne_parameter_laeuft_ohne_grenze_durch(om):
+    from services.segment_weather import SegmentWeatherService
+    from services.weather_cache import WeatherCacheService
+
+    segment, mitternacht = _segment_ausblickstag()
+    anbieter = _AlteSignatur(_netz(), om)
+    daten = SegmentWeatherService(anbieter, cache=WeatherCacheService()).fetch_segment_weather(
+        segment, enrich_ensemble=False, enrich_snow=False, ergaenzen_bis=mitternacht)
+    assert not daten.has_error and anbieter.aufrufe == 1
+    assert _stufe_um(daten.timeseries, ALPEN, 22) is None, "ohne Grenze keine Ergänzung"
+
+
+def test_f002_ausblick_mit_anbieter_ohne_parameter_liefert_seine_zeile(om, monkeypatch):
+    netz = _netz()
+    anbieter = _AlteSignatur(netz, om)
+    zeile, _ = _ausblick(om, monkeypatch, None, anbieter=anbieter)
+    assert anbieter.aufrufe >= 1 and zeile["temp_hi"] is not None, zeile
+    assert _ergaenzungen(netz) == []
+
+
+class _Treffpunkt(OpenMeteo):
+    """Hält den ersten AROME-Abruf an, bis ein zweiter AROME-Abruf eintrifft (eigener
+    Flug) -- höchstens ``frist`` Sekunden, dann wartet der zweite Abruf auf den Flug
+    des ersten (geteilter Flug)."""
+
+    def __init__(self, *a, frist=5.0, **k):
+        import threading
+
+        super().__init__(*a, **k)
+        self.frist, self.drin, self.zweiter = frist, threading.Event(), threading.Event()
+        self._arome = 0
+        self._lock = threading.Lock()
+
+    def __call__(self, request):
+        if request.url.path == AROME:
+            with self._lock:
+                self._arome += 1
+                nummer = self._arome
+            if nummer == 1:
+                self.drin.set()
+                self.zweiter.wait(self.frist)
+            else:
+                self.zweiter.set()
+        return super().__call__(request)
+
+
+def test_f003_gleichzeitiger_hauptpfad_teilt_keinen_flug_mit_dem_ausblick(om):
+    import threading
+
+    from services.segment_weather import SegmentWeatherService
+    from services.weather_cache import WeatherCacheService
+
+    segment, mitternacht = _segment_ausblickstag()
+    netz = _Treffpunkt(ende={AROME: _utc(ALPEN, _tage(ALPEN)[1], 20)}, je=_netz().je)
+    dienst = SegmentWeatherService(om(netz), cache=WeatherCacheService())
+    ergebnis = {}
+
+    def abruf(name, **extra):
+        ergebnis[name] = dienst.fetch_segment_weather(
+            segment, enrich_ensemble=False, enrich_snow=False, **extra)
+
+    haupt = threading.Thread(target=abruf, args=("haupt",))
+    haupt.start()
+    assert netz.drin.wait(10), "Vorbedingung: Hauptpfad hält den Anbieter"
+    ausblick = threading.Thread(target=abruf, args=("ausblick",),
+                                kwargs={"ergaenzen_bis": mitternacht})
+    ausblick.start()
+    for faden in (haupt, ausblick):
+        faden.join(30)
+    assert netz.zweiter.is_set(), "Ausblick hat keinen eigenen Abruf"
+    assert _stufe_um(ergebnis["ausblick"].timeseries, ALPEN, 22).name == "HIGH"
+    assert _stufe_um(ergebnis["haupt"].timeseries, ALPEN, 22) is None
+
+
+def test_f004_zweiter_ausblick_abruf_kommt_aus_dem_zwischenspeicher(om):
+    from services.segment_weather import SegmentWeatherService
+    from services.weather_cache import WeatherCacheService
+
+    segment, mitternacht = _segment_ausblickstag()
+    netz = _netz()
+    dienst = SegmentWeatherService(om(netz), cache=WeatherCacheService())
+    erst = dienst.fetch_segment_weather(
+        segment, enrich_ensemble=False, enrich_snow=False, ergaenzen_bis=mitternacht)
+    abrufe = len(netz.abrufe)
+    zweit = dienst.fetch_segment_weather(
+        segment, enrich_ensemble=False, enrich_snow=False, ergaenzen_bis=mitternacht)
+    assert _stufe_um(erst.timeseries, ALPEN, 22).name == "HIGH", "Vorbedingung: ergänzt"
+    assert len(netz.abrufe) == abrufe, netz.abrufe[abrufe:]
+    assert _stufe_um(zweit.timeseries, ALPEN, 22).name == "HIGH"
