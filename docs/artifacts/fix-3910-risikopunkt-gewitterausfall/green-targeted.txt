@@ -1,0 +1,256 @@
+.....................                                                    [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  ~/Developer/gregor_zwanzig/.claude/worktrees/issue-3910/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  ~/Developer/gregor_zwanzig/.claude/worktrees/issue-3910/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+______________ test_kontrolle_ruhige_reihe_ohne_ausfall_ist_gruen ______________
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+________ test_ac1_ganzer_ausfall_alle_ruhigen_stunden_grau_keine_gruen _________
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_______________ test_ac2_sturmstunde_bleibt_rot_nur_ruhige_grau ________________
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_____________ test_ac2_gelb_und_orange_bleiben_bei_ausfall[yellow] _____________
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_____________ test_ac2_gelb_und_orange_bleiben_bei_ausfall[orange] _____________
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_________________ test_ac3_teilausfall_nur_diese_stunden_grau __________________
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+____________ test_ac3_teilausfall_echter_gewitterwert_behaelt_punkt ____________
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+________________ test_ac4_ohne_ausfall_bleibt_gruen[abgewaehlt] ________________
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+________________ test_ac4_ohne_ausfall_bleibt_gruen[ohne_wert] _________________
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_____________ test_ac5_uebrige_kanaele_unveraendert[text-ausfall] ______________
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+__________ test_ac5_uebrige_kanaele_unveraendert[text-ausfall_sturm] ___________
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+____________ test_ac5_uebrige_kanaele_unveraendert[kompakt-ausfall] ____________
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_________ test_ac5_uebrige_kanaele_unveraendert[kompakt-ausfall_sturm] _________
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+___________ test_ac5_uebrige_kanaele_unveraendert[telegram-ausfall] ____________
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+________ test_ac5_uebrige_kanaele_unveraendert[telegram-ausfall_sturm] _________
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+______________ test_ac5_uebrige_kanaele_unveraendert[sms-ausfall] ______________
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+___________ test_ac5_uebrige_kanaele_unveraendert[sms-ausfall_sturm] ___________
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+__________ test_ac5_uebrige_kanaele_unveraendert[premium_sms-ausfall] __________
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_______ test_ac5_uebrige_kanaele_unveraendert[premium_sms-ausfall_sturm] _______
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_________ test_ac5_uebrige_kanaele_unveraendert[telegram_kurz-ausfall] _________
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+______ test_ac5_uebrige_kanaele_unveraendert[telegram_kurz-ausfall_sturm] ______
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+=========================== short test summary info ============================
+PASSED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_kontrolle_ruhige_reihe_ohne_ausfall_ist_gruen
+PASSED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_ac1_ganzer_ausfall_alle_ruhigen_stunden_grau_keine_gruen
+PASSED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_ac2_sturmstunde_bleibt_rot_nur_ruhige_grau
+PASSED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_ac2_gelb_und_orange_bleiben_bei_ausfall[yellow]
+PASSED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_ac2_gelb_und_orange_bleiben_bei_ausfall[orange]
+PASSED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_ac3_teilausfall_nur_diese_stunden_grau
+PASSED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_ac3_teilausfall_echter_gewitterwert_behaelt_punkt
+PASSED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_ac4_ohne_ausfall_bleibt_gruen[abgewaehlt]
+PASSED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_ac4_ohne_ausfall_bleibt_gruen[ohne_wert]
+PASSED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_ac5_uebrige_kanaele_unveraendert[text-ausfall]
+PASSED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_ac5_uebrige_kanaele_unveraendert[text-ausfall_sturm]
+PASSED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_ac5_uebrige_kanaele_unveraendert[kompakt-ausfall]
+PASSED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_ac5_uebrige_kanaele_unveraendert[kompakt-ausfall_sturm]
+PASSED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_ac5_uebrige_kanaele_unveraendert[telegram-ausfall]
+PASSED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_ac5_uebrige_kanaele_unveraendert[telegram-ausfall_sturm]
+PASSED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_ac5_uebrige_kanaele_unveraendert[sms-ausfall]
+PASSED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_ac5_uebrige_kanaele_unveraendert[sms-ausfall_sturm]
+PASSED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_ac5_uebrige_kanaele_unveraendert[premium_sms-ausfall]
+PASSED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_ac5_uebrige_kanaele_unveraendert[premium_sms-ausfall_sturm]
+PASSED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_ac5_uebrige_kanaele_unveraendert[telegram_kurz-ausfall]
+PASSED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_ac5_uebrige_kanaele_unveraendert[telegram_kurz-ausfall_sturm]
+21 passed, 2 warnings in 0.72s
