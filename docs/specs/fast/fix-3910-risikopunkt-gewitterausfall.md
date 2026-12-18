@@ -5,6 +5,7 @@ created: 2026-12-18
 status: draft
 workflow: fix-3910-risikopunkt-gewitterausfall
 issue: 3910
+supersedes: []
 ---
 
 # Mini-Spec: Risiko-Punkt neutral statt grün bei ausgefallenen Gewitterdaten (#3910)
