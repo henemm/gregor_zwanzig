@@ -133,3 +133,60 @@ func TestFailingSince3879TrenntDiePfade(t *testing.T) {
 		}
 	}
 }
+
+// Issue #3909 (Tech-Lead-Entscheidung zu AC-10): "partial" (Teilausfall, einzelne
+// Stunden ohne Gewitterwert) ist ein Erfolg wie "ok". Er beendet einen laufenden
+// Ausfall (failing_since leer), zaehlt als last_success_at und erscheint nie in
+// failed_units -- sonst loeste der Teilausfall die bestehende Ausfall-Alarmierung aus.
+func TestFailingSince3909PartialIstErfolg(t *testing.T) {
+	const pfad = "thunder_de_direct"
+	faelle := []struct {
+		name         string
+		aktuell      []string
+		erwarteteStd int // Stunden nach der Basis, -1 = null
+	}{
+		{"ausfall_dann_teilausfall", []string{
+			nach(0, pfad, "ok"), nach(1, pfad, "unavailable"), nach(3, pfad, "partial")}, -1},
+		{"nur_teilausfaelle", []string{nach(1, pfad, "partial"), nach(4, pfad, "partial")}, -1},
+		{"teilausfall_dann_ausfall", []string{
+			nach(1, pfad, "partial"), nach(4, pfad, "unavailable")}, 4},
+	}
+	for _, fall := range faelle {
+		t.Run(fall.name, func(t *testing.T) {
+			dir := t.TempDir()
+			writeEnrichmentJournal(t, dir, fall.aktuell...)
+			var erwartet any
+			if fall.erwarteteStd >= 0 {
+				erwartet = failingSinceBasis.Add(time.Duration(fall.erwarteteStd) * time.Hour).Format(time.RFC3339)
+			}
+			if got := failingSince(t, dir, pfad); got != erwartet {
+				t.Errorf("failing_since: erwartet %v, bekommen %v", erwartet, got)
+			}
+		})
+	}
+}
+
+// Issue #3909: last_success_at folgt dem juengsten "partial" wie einem "ok".
+func TestEnrichmentHealth3909PartialSetztLastSuccess(t *testing.T) {
+	dir := t.TempDir()
+	writeEnrichmentJournal(t, dir,
+		nach(0, "thunder", "ok"), nach(1, "thunder", "unavailable"), nach(2, "thunder", "partial"))
+	eintrag := enrichmentEntry(t, newEnrichmentHealthTestScheduler(t, dir).EnrichmentHealth(), "thunder")
+	if got, want := eintrag["last_success_at"], failingSinceBasis.Add(2*time.Hour).Format(time.RFC3339); got != want {
+		t.Errorf("last_success_at: erwartet %v, bekommen %v", want, got)
+	}
+}
+
+// Issue #3909: ein "partial" taucht nie in failed_units auf, auch nicht nach einem
+// "unavailable" derselben Einheit (Schutz, darf schon gruen sein).
+func TestEnrichmentHealth3909PartialNieInFailedUnits(t *testing.T) {
+	dir := t.TempDir()
+	writeEnrichmentJournal(t, dir,
+		unitLine(failingSinceBasis, "thunder", "unavailable", "u1/trip-a"),
+		unitLine(failingSinceBasis.Add(time.Hour), "thunder", "partial", "u1/trip-a"),
+		unitLine(failingSinceBasis, "thunder", "partial", "u1/trip-b"),
+	)
+	if got := failedUnits(t, newEnrichmentHealthTestScheduler(t, dir).EnrichmentHealth(), "thunder"); len(got) != 0 {
+		t.Errorf("failed_units: erwartet [], bekommen %v", got)
+	}
+}
