@@ -1,0 +1,287 @@
+{
+ "tag": "GZ3903 37efec",
+ "mails": [
+  {
+   "betreff": "[GZ3903 37efec] Trip full de",
+   "lang": "de",
+   "form": "full",
+   "name": "Trip",
+   "zugestellt": true,
+   "kopf": {
+    "X-GZ-Mail-Type": "trip-briefing",
+    "X-GZ-Lang": "de",
+    "X-GZ-Format": "full",
+    "To": "gregor-test@henemm.com"
+   },
+   "satz": {
+    "text/plain": true,
+    "text/html": true
+   },
+   "fragezeichen": {
+    "text/plain": true,
+    "text/html": true
+   }
+  },
+  {
+   "betreff": "[GZ3903 37efec] Trip compact de",
+   "lang": "de",
+   "form": "compact",
+   "name": "Trip",
+   "zugestellt": true,
+   "kopf": {
+    "X-GZ-Mail-Type": "trip-briefing",
+    "X-GZ-Lang": "de",
+    "X-GZ-Format": "compact",
+    "To": "gregor-test@henemm.com"
+   },
+   "satz": {
+    "text/plain": true,
+    "text/html": true
+   },
+   "fragezeichen": {
+    "text/plain": true,
+    "text/html": true
+   }
+  },
+  {
+   "betreff": "[GZ3903 37efec] Orte full de",
+   "lang": "de",
+   "form": "full",
+   "name": "Orte",
+   "zugestellt": true,
+   "kopf": {
+    "X-GZ-Mail-Type": "compare",
+    "X-GZ-Lang": "de",
+    "X-GZ-Format": "full",
+    "To": "gregor-test@henemm.com"
+   },
+   "satz": {
+    "text/plain": true,
+    "text/html": true
+   },
+   "fragezeichen": {
+    "text/plain": true,
+    "text/html": true
+   }
+  },
+  {
+   "betreff": "[GZ3903 37efec] Orte compact de",
+   "lang": "de",
+   "form": "compact",
+   "name": "Orte",
+   "zugestellt": true,
+   "kopf": {
+    "X-GZ-Mail-Type": "compare",
+    "X-GZ-Lang": "de",
+    "X-GZ-Format": "compact",
+    "To": "gregor-test@henemm.com"
+   },
+   "satz": {
+    "text/plain": true,
+    "text/html": true
+   },
+   "fragezeichen": {
+    "text/plain": true,
+    "text/html": true
+   }
+  },
+  {
+   "betreff": "[GZ3903 37efec] Trip full en",
+   "lang": "en",
+   "form": "full",
+   "name": "Trip",
+   "zugestellt": true,
+   "kopf": {
+    "X-GZ-Mail-Type": "trip-briefing",
+    "X-GZ-Lang": "en",
+    "X-GZ-Format": "full",
+    "To": "gregor-test+en@henemm.com"
+   },
+   "satz": {
+    "text/plain": true,
+    "text/html": true
+   },
+   "fragezeichen": {
+    "text/plain": true,
+    "text/html": true
+   }
+  },
+  {
+   "betreff": "[GZ3903 37efec] Trip compact en",
+   "lang": "en",
+   "form": "compact",
+   "name": "Trip",
+   "zugestellt": true,
+   "kopf": {
+    "X-GZ-Mail-Type": "trip-briefing",
+    "X-GZ-Lang": "en",
+    "X-GZ-Format": "compact",
+    "To": "gregor-test+en@henemm.com"
+   },
+   "satz": {
+    "text/plain": true,
+    "text/html": true
+   },
+   "fragezeichen": {
+    "text/plain": true,
+    "text/html": true
+   }
+  },
+  {
+   "betreff": "[GZ3903 37efec] Orte full en",
+   "lang": "en",
+   "form": "full",
+   "name": "Orte",
+   "zugestellt": true,
+   "kopf": {
+    "X-GZ-Mail-Type": "compare",
+    "X-GZ-Lang": "en",
+    "X-GZ-Format": "full",
+    "To": "gregor-test+en@henemm.com"
+   },
+   "satz": {
+    "text/plain": true,
+    "text/html": true
+   },
+   "fragezeichen": {
+    "text/plain": true,
+    "text/html": true
+   }
+  },
+  {
+   "betreff": "[GZ3903 37efec] Orte compact en",
+   "lang": "en",
+   "form": "compact",
+   "name": "Orte",
+   "zugestellt": true,
+   "kopf": {
+    "X-GZ-Mail-Type": "compare",
+    "X-GZ-Lang": "en",
+    "X-GZ-Format": "compact",
+    "To": "gregor-test+en@henemm.com"
+   },
+   "satz": {
+    "text/plain": true,
+    "text/html": true
+   },
+   "fragezeichen": {
+    "text/plain": true,
+    "text/html": true
+   }
+  }
+ ],
+ "telegram": [
+  {
+   "name": "Trip",
+   "lang": "de",
+   "teil": 1,
+   "message_id": 11441,
+   "satz": true,
+   "fragezeichen": true
+  },
+  {
+   "name": "Trip",
+   "lang": "de",
+   "teil": 2,
+   "message_id": 11442,
+   "satz": false,
+   "fragezeichen": true
+  },
+  {
+   "name": "Trip",
+   "lang": "de",
+   "teil": 3,
+   "message_id": 11443,
+   "satz": false,
+   "fragezeichen": false
+  },
+  {
+   "name": "Trip",
+   "lang": "de",
+   "teil": 4,
+   "message_id": 11444,
+   "satz": false,
+   "fragezeichen": false
+  },
+  {
+   "name": "Orte",
+   "lang": "de",
+   "teil": 1,
+   "message_id": 11445,
+   "satz": false,
+   "fragezeichen": false
+  },
+  {
+   "name": "Orte",
+   "lang": "de",
+   "teil": 2,
+   "message_id": 11446,
+   "satz": true,
+   "fragezeichen": true
+  },
+  {
+   "name": "Orte",
+   "lang": "de",
+   "teil": 3,
+   "message_id": 11447,
+   "satz": false,
+   "fragezeichen": false
+  },
+  {
+   "name": "Trip",
+   "lang": "en",
+   "teil": 1,
+   "message_id": 11448,
+   "satz": true,
+   "fragezeichen": true
+  },
+  {
+   "name": "Trip",
+   "lang": "en",
+   "teil": 2,
+   "message_id": 11449,
+   "satz": false,
+   "fragezeichen": true
+  },
+  {
+   "name": "Trip",
+   "lang": "en",
+   "teil": 3,
+   "message_id": 11450,
+   "satz": false,
+   "fragezeichen": false
+  },
+  {
+   "name": "Trip",
+   "lang": "en",
+   "teil": 4,
+   "message_id": 11451,
+   "satz": false,
+   "fragezeichen": false
+  },
+  {
+   "name": "Orte",
+   "lang": "en",
+   "teil": 1,
+   "message_id": 11452,
+   "satz": false,
+   "fragezeichen": false
+  },
+  {
+   "name": "Orte",
+   "lang": "en",
+   "teil": 2,
+   "message_id": 11453,
+   "satz": true,
+   "fragezeichen": true
+  },
+  {
+   "name": "Orte",
+   "lang": "en",
+   "teil": 3,
+   "message_id": 11454,
+   "satz": false,
+   "fragezeichen": false
+  }
+ ]
+}

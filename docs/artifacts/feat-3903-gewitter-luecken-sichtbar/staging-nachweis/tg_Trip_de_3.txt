@@ -1,0 +1,5 @@
+3-Tages-Ausblick
+<pre>         Fr Sa So
+Gewitter  –  –  –</pre>
+ohne Wert: Temperatur, Gefühlt, Wind, Böen, Regen,
+SF-Grenze, Wolken, Sonne

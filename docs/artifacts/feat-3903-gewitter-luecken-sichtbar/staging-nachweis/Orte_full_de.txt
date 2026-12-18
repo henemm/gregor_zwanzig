@@ -1,0 +1,66 @@
+ORTE
+========================
+Datum: Donnerstag, 29.10.2026
+Erstellt: 29.10.2026 05:00 (CET)
+
+--------------------------------------------------
+Seefeld
+   Temperatur: 11°C
+   Niederschlag: 2.4 mm
+   Böen: 38 km/h
+   Gewitter: ?
+
+Innsbruck
+   Temperatur: 11°C
+   Niederschlag: 2.4 mm
+   Böen: 38 km/h
+   Gewitter: –
+
+⚠️ Seefeld: Gewitterdaten fehlen: Quelle nicht erreichbar, Einschätzung nur aus der Grundvorhersage
+
+STUNDENVERLAUF
+---------------
+Seefeld (CET)
+   08:00  Temp 6°  Rain ·  Gust 30  Thdr ?
+   09:00  Temp 6°  Rain ·  Gust 31  Thdr ?
+   10:00  Temp 7°  Rain ·  Gust 32  Thdr ?
+   11:00  Temp 8°  Rain ·  Gust 33  Thdr ?
+   12:00  Temp 8°  Rain ·  Gust 34  Thdr ?
+   13:00  Temp 8°  Rain 0.8  Gust 35  Thdr ?
+   14:00  Temp 9°  Rain 0.8  Gust 36  Thdr ?
+   15:00  Temp 10°  Rain 0.8  Gust 37  Thdr ?
+   16:00  Temp 10°  Rain ·  Gust 38  Thdr ?
+3-Tages-Ausblick
+Fr  Temp 6/11  Rain 1.6 mm  Thdr ?
+Sa  Temp 6/11  Rain 1.6 mm  Thdr ?
+So  Temp 6/11  Rain 1.6 mm  Thdr ?
+
+Innsbruck (CET)
+   08:00  Temp 6°  Rain ·  Gust 30  Thdr –
+   09:00  Temp 6°  Rain ·  Gust 31  Thdr –
+   10:00  Temp 7°  Rain ·  Gust 32  Thdr –
+   11:00  Temp 8°  Rain ·  Gust 33  Thdr –
+   12:00  Temp 8°  Rain ·  Gust 34  Thdr –
+   13:00  Temp 8°  Rain 0.8  Gust 35  Thdr –
+   14:00  Temp 9°  Rain 0.8  Gust 36  Thdr –
+   15:00  Temp 10°  Rain 0.8  Gust 37  Thdr –
+   16:00  Temp 10°  Rain ·  Gust 38  Thdr –
+3-Tages-Ausblick
+Fr  Temp 6/11  Rain 1.6 mm  Thdr ⚡–
+Sa  Temp 6/11  Rain 1.6 mm  Thdr ⚡–
+So  Temp 6/11  Rain 1.6 mm  Thdr ⚡–
+
+Einheiten: Temp °C · Rain mm · Gust km/h
+Spalten: Temp = Temperatur · Rain = Niederschlag · Gust = Böen · Thdr = Gewitter
+
+── Antwort-Kommandos ──
+  HEUTE                – Briefing für heute jetzt senden
+  MORGEN               – Briefing für morgen jetzt senden
+  PAUSE                – Briefings für Dauer unterbrechen
+  WEITER               – Briefings reaktivieren
+  HILFE                – Diese Hilfe anzeigen (auch HELP)
+  KUERZEL              – Kürzel-Bedeutungen anzeigen (auch CODES)
+  REPORT               – Briefing jetzt an alle Kanäle senden
+
+---
+Gregor Zwanzig

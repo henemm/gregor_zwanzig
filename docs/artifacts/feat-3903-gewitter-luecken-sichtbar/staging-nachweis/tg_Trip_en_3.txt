@@ -1,0 +1,5 @@
+3-day outlook
+<pre>        Fri Sat Sun
+Thunder   –   –   –</pre>
+no value: Temp, Feels, Wind, Gust, Rain, Snow line,
+Cloud, Sun

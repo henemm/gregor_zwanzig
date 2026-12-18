@@ -3,7 +3,7 @@ entity_id: feat_3903_gewitter_ausfall_sichtbar
 type: module
 created: 2026-12-17
 updated: 2026-12-17
-status: draft
+status: implemented
 workflow: feat-3903-gewitter-luecken-sichtbar
 supersedes: [feat_3888_gewitter_kurzform (nur Bezug auf Mail und Langform in Purpose/AC-6), fix_3879_dwd_totalausfall (Ort der Hinweiszeile), feat_1492_s2b_fallback_sichtbarkeit (Ort der Gewitter-Ausfallzeile)]
 version: "1.0"

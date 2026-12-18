@@ -1,0 +1,22 @@
+<b>🥾 Testtrip</b>
+Evening briefing · 29 Oct 2026
+
+<b>Heads-up</b>
+🔴 🌬️ <b>Wind gusts 54 – 66 km/h</b> · 19:00 · Segment 1
+🟡 ☁️ <b>Cloud cover ⛅</b> · 7:00 · Segment 1
+🟡 ☀️ <b>Sunshine hours changeable</b> · 7:00
+
+<b>At a glance</b>
+🌡️ Temperature 9.0 – 14.0°C
+🌡️ Feels-like temperature 6.0°C
+💨 Wind 24 km/h
+🔴 🌬️ <b>Wind gusts 54 – 66 km/h</b> · 19:00
+🌧️ Precipitation 0.0 mm
+⚡ Thunderstorm ?
+🌨️ Snow line –
+🟡 ☁️ <b>Cloud cover ⛅</b> · 7:00
+🟡 ☀️ <b>Sunshine hours changeable</b> · 7:00
+⚠️ Thunderstorm data missing: source unreachable, assessment based on the general forecast only
+<blockquote expandable><b>Notes on the data</b>
+⚡ ?
+… +2 more weather values as daily value only (Telegram limit)</blockquote>
