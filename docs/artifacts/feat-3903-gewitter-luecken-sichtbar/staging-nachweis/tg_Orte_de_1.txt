@@ -1,0 +1,6 @@
+Briefing · 29.10.2026
+2 Orte: Seefeld, Innsbruck
+<blockquote expandable>Kürzel im Stundenverlauf
+T Temperatur °C · R Regen mm · G Böen km/h
+TH Gewitter
+🟢 unkritisch · 🟡 Achtung · 🟠 Warnung · 🔴 Gefahr</blockquote>

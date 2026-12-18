@@ -1,0 +1,6 @@
+Briefing · 29 Oct 2026
+2 locations: Seefeld, Innsbruck
+<blockquote expandable>Abbreviations in the hourly view
+T temperature °C · R rain mm · G gusts km/h
+TH thunderstorm
+🟢 no concern · 🟡 caution · 🟠 warning · 🔴 danger</blockquote>
