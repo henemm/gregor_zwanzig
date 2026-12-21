@@ -67,31 +67,45 @@ Format-Entscheid Telegram-Ausblick treffen (Code `narrow.py` Ausblick-Tabelle au
 
 ## Analysis
 
-**Type:** Feature (Aktivierung). Strategische Bewertung Plan-Agent (Sonnet) 2026-12-21, Vorschau `docs/artifacts/feat-2799-s7b2f2-schalter/vorschau.{html,png}`.
+**Type:** Feature (Aktivierung, Anzeigeform geändert). Stand 21.12.2026 nach PO-Entscheid (issuecomment-7905083106, „Die Relation ist IMMER über Meereshöhe.“). Strategische Bewertung Plan-Agent (Sonnet). Die frühere Fassung dieses Abschnitts (Telegram-Varianten A/B0, V1–V3) und die Vorschau `docs/artifacts/feat-2799-s7b2f2-schalter/` sind **überholt**.
+
+### Entscheide
+- **Anzeige absolut in allen Kanälen** (`2400 m`, SMS `FZ2400@4`, `SL1800`), Färbung relativ zur Bezugshöhe (ADR-0106 Punkt 6, unverändert). Relative Anzeige stand in keinem ADR, nur als PO-Entscheid E2 (28.11.) in der Gesamt-Spec Z. 28–32 → **Spec-Nachtrag „E2 abgelöst 21.12.“, kein neues ADR**.
+- **Ohne Bezugshöhe:** absoluter Wert ungefärbt, **kein Hinweistext, kein Stern** (Tech Lead: der Wert ist zeigbar; neutral ergibt sich von selbst, `ampel_mit_bezug` entfernt beide Metriken, `ampel.py:248-253`).
+- **Wertwahl:** Mail-Pille bleibt Spanne min–max (Farbe aus schärfstem Wert, `_pille_ampelton`); SMS FZ Tiefstwert@Stunde, SL Tageswert (heutiger absoluter Pfad, byte-gleich); Orte-Kopf schärfste Stunde, Stufe aus demselben Treffer (wie in S7b2d1 freigegeben, nicht still zurückgedreht).
+- **Neue Ausgaben** erst mit Schalter: Schneefallgrenze-Pille (Mail) und SL-Fußzeile (Telegram), absolut → Golden-Vorschau an PO im Schalter-Schritt.
 
 ### Befunde
-1. **Telegram-Ausblick:** Mit Schalter wird die Zelle zur Langform („+1800 m über Ortshöhe (2400 m)“), überschreitet `_AUSBLICK_ZELLE_MAX` und fällt aus der schmalen Tabelle (#3872) als eine Zeile je Tag darunter (6 Zeilen für zwei Grenzen). Varianten: **A** Tabellenzeile „0°-Gr. m rel.“ mit Zellen „+1800“ + eine Zeile „Bezug: Ortshöhe 600 m“ (Trip: Bezug je Tag), ~40–60 LoC in `narrow.py` (+ Katalog DE/EN), weicht von S7b2e AC-2 (Langform je Zelle) ab → Spec-Nachtrag; **B0** Langform unter der Tabelle, kein Produktivcode, nur Testerwartungen (3869 AC-8/AC-10/AC-11, 3872 AC-3/AC-4) umziehen. Tech-Lead-Empfehlung A (Lesbarkeit unterwegs, Prinzip „Zellen reine Zahlen“ aus #3869, Issue nennt „m rel.“); sichtbarer Formentscheid → PO.
-2. **Kanal-Validator** `.claude/hooks/_kanal_parser.py`: `_ZAHL` (Z. ~164) `[+-]?…\*?`, dazu `_ist_numerisch` (Z. 91) und `_VALUE_GRAMMAR` (Z. 95/100); Telegram-Prüfer `_telegram_pruefung.py:48`, `_telegram_pruefung_orte.py:87` im Lauf prüfen.
-3. **Absolutwert Orte-Kopf 2145 → 2060 m:** gewollt — schärfste Stunde statt Tagesmittel (`compare_html.py:780` `_bezug_zelle`, Spec `feat_2799_s7b2d1_orte.md:30/183`).
-4. **Orte-Mail-Übersicht:** relative Zelle bricht zweizeilig; im Render wird die dritte Ortsspalte angeschnitten („+1726 m über (“) → in Phase 6 prüfen (Mailbreite/Umbruch), ggf. Fund.
-5. Alarmseite kippt nicht mit (S7c1/#2867).
+1. Telegram-Ausblick-Platzproblem (#3869/#3872) **entfällt**: absolute Zelle ≈ 4 Zeichen < `_AUSBLICK_ZELLE_MAX` 7; der relative Override in `outlook.py:890-902` fällt ersatzlos weg, Farbe kommt schon aus `_metric_column_bg`.
+2. Golden-Wirkung schrumpft stark: Telegram-, SMS-, Klartext-Texte bleiben byte-gleich, es kippen nur HTML-Farben und die neuen SL-Ausgaben (geschätzt 5–8 Goldens statt ~20–25).
+3. Kanal-Parser `_ZAHL` braucht keine Änderung mehr (`+`/`*` entfallen).
+4. Validatoren lasen den Bezug bisher aus dem Mailtext (`briefing_mail_validator._bezug_aus_pille/_soll_bezug`, `email_spec_validator.pruefe_bezug_orte`, `ORTE_RELATIV`) → Soll-Bezug muss aus der Konfiguration kommen (`bezug_etappen`, Ortshöhen); erst im Schalter-Schritt relevant.
+5. Mail-Breite (angeschnittene dritte Ortsspalte) und Kompakt-Byte-Budget entspannen sich.
+6. Alarmseite kippt nicht mit (S7c1/#2867).
 
 ### Varianten Zuschnitt
-| Var | Inhalt | Prod-Dateien | Prod-LoC |
+| Var | Inhalt | src-Dateien | App-LoC |
 |---|---|---|---|
-| V1 | 4 Schalterstellen + Kanal-Parser + B0 + Tests + Goldens + FREIGABE | 5 (davon 3 Hooks) | ~20 |
-| **V2 (empfohlen bei PO-Ja zu A)** | V1 + Telegram-Form A | 6–7 (+`narrow.py`, Katalog de/en) | ~70–110 |
-| V3 | Schalter/Goldens in zwei PRs | – | main rot, verworfen |
+| E | alles in einem PR | 14 (8 py + 6 i18n) | ~320 |
+| T | f2a Anzeige absolut (alle Kanäle) + f2b Schalter | f2a 14 / f2b 2 | ~280 / ~15 |
+| **T3 (gewählt)** | je Kanalgruppe ein Schritt hinter dem Schalter, dann Schalter | je 3–4 | je 60–110 |
 
-App-Code (`src/`) bleibt in V2 bei 3–4 Dateien, Hooks sind Werkzeuge. Schalter, Tests und Goldens in einem PR. Golden-Freigabe (`tests/golden/FREIGABE.json`) nur nach PO-Ja auf die Vorschau.
+Nur T3 hält die Grenze (4–5 Dateien, ±250 LoC). Jeder Schritt ist live byte-gleich (Zweige hinter `faerbt_an`). Alternative T würde nur bei Aufhebung der Dateigrenze kippen.
 
-### Produktivdateien (V2)
+### Schritte (eigene Issues, Sub-Issues von #2799)
+1. **#3923 S7b2f2a (dieser Workflow):** Trip-Mail-Pille FZ (`helpers.py` `_pille_bezug`) + Ausblick-Override (`outlook.py`) absolut, Mail-i18n de/en. ~4 Dateien, ~110 LoC.
+2. **#3924 S7b2f2b:** Telegram-Fuß (`narrow.py` `_tg_bezug_teil`), SMS-Token (`builder.py` `_bezug_wert`, `OHNE_BEZUG_MARKER`), Telegram-i18n.
+3. **#3925 S7b2f2c:** Orte (`compare_html.py`, `comparison.py`, `compact_compare.py`).
+4. **#3926 S7b2f2d:** Schalter (`AMPEL_LESER`, `_PILL_CATALOG_ORDER`), Reste entfernen (`fmt_bezug_*`, `bezug_rel_sms`, `geteilt.bezug.*`), Validatoren, Goldens + PO-Vorschau, Live-E2E (AC-23).
+Danach S7b2f3 (Referenzdokumente, schrumpft auf `renderer_email_spec.md:518-521`, `mail_validators.md:963`).
+
+### Spec-Nachtrag (in Schritt 1 mitliefern)
+Gesamt-Spec `feat_2799_s7_ampel_weitere.md`: Z. 30–31 (E2), Z. 98, Z. 123/179, AC-1 (`FZ-100`→`FZ2300`), AC-9 (nur „ungefärbt“), AC-10 (absolut), AC-11 (`FZ2650`, `SL2280`); AC-12/AC-23 bleiben. Teil-Specs s7b2a–f1 erhalten je den Vermerk „Anzeige abgelöst 21.12.“ beim jeweiligen Schritt.
+
+### Schritt 1 im Detail (#3923)
 | Datei | Change | LoC |
 |---|---|---|
-| `src/app/ampel.py` `AMPEL_LESER` | +2 Metriken | +2 |
-| `src/output/renderers/email/helpers.py` `_PILL_CATALOG_ORDER` | +`snowfall_limit` | +1 |
-| `src/output/renderers/narrow.py` (+ ggf. `metric_format.ausblick_wert`) | Form A: Kurzzelle `±N`, Bezug-Zeile | ~+50 |
-| `src/i18n/messages/{de,en}/*.json` | „m rel.“-Zeilennamen, „Bezug: …“ | ~+6 |
-| `.claude/hooks/_soll_aus_konfiguration.py`, `briefing_mail_validator.py`, `_kanal_parser.py` | Kachel-Schlüssel, `_AMPEL_SPALTEN`, `±`/`*` | ~+10 |
-
-Tests ~25 Dateien laut Messlauf, Goldens ~20–25. Open Question: PO-Formentscheid Telegram-Ausblick (A/B) + Golden-Vorschau insgesamt.
+| `src/output/renderers/email/helpers.py` | `_pille_bezug` → absolute Spanne wie heutige FZ-Pille, Ton aus `_pille_ampelton`; ohne Bezug neutral ohne Hinweis | ~−20/+10 |
+| `src/output/renderers/email/outlook.py` | relativen Override-Block (Z. 890–902) entfernen | ~−15 |
+| `src/i18n/messages/{de,en}/mail.json` | `mail.pille.freezing_level_bezug/_hinweis` entfernen (sofern ungenutzt) | ~−4 |
+Tests: s7b2b, s7b2e (+ betroffene relative Erwartungen) auf absolut umschreiben; RED: mit simuliertem Schalter AN zeigt Pille/Ausblick absoluten Text und Farbe.
