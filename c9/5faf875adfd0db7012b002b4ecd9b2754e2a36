@@ -1,0 +1,38 @@
+{
+  "verified_commit": "c95faf875adfd0db7012b002b4ecd9b2754e2a36",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Schalter AUS: auf Staging c95faf875 echt zugestellte Trip- und Orte-Mail je DE und EN, Validator Exit 0; Trip- und Orte-SMS, Premium-SMS und Telegram je DE und EN gegen die gespeicherte Konfiguration, kanal_validator Exit 0. Byte-Gleichheit belegen die unveraenderten Goldens im Volllauf.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2 bis AC-8",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Auf Staging NICHT beobachtbar, weil AMPEL_LESER AUS bleibt (Umlegen #3926). Beleg nur in der Kern-Schicht: tests/tdd/test_3934_eine_zahl_je_grenze.py, Volllauf 31872 gruen, CI gruen, Adversary VERIFIED.",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-22T20:56:48.800666+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: alle Kanaele DE/EN auf Staging unveraendert gueltig; Regel hinter Schalter per Kerntests belegt",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: alle Kanaele DE/EN auf Staging unveraendert gueltig; Regel hinter Schalter per Kerntests belegt",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-22T20:56:48.800666+00:00"
+    }
+  }
+}
