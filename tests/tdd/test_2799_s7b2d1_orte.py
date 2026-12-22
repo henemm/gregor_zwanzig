@@ -7,7 +7,7 @@ Validator: ``test_2799_s7b2d2_orte_html.py``), SMS:
 docs/specs/fast/feat-3924-telegram-sms-absolut.md (AC-1, AC-7, Nebenwirkung).
 
 Gezeigte Zahl: der schaerfste Stundenwert, wenn er gelb oder schlechter ist,
-sonst dieselbe Tagesgrenze (Tiefstwert) wie in der SMS. Die Stufe gehoert immer
+sonst der Tiefstwert; seit #3934 gilt das in der SMS genauso. Die Stufe gehoert immer
 zur gezeigten Zahl. Ort ohne Hoehe: Tagesgrenze ohne Stufe und ohne Hinweis.
 
 Bis zur Aktivierung (#3926) stehen beide Metriken nicht in ``AMPEL_LESER``;
@@ -389,16 +389,17 @@ def test_sms_sl_aus_snowfall_limit_hourly_tiefstwert_nur_positiv(monkeypatch, pr
     assert _token(_sms_ortsteil(sms, 1), "SL") == "SL2280", sms
 
 
-def test_sms_sl_tiefstwert_bei_mehreren_messpunkten_je_stunde(monkeypatch):
+def test_sms_sl_mehrere_messpunkte_je_stunde_skitouren_schaerfster(monkeypatch):
     """Vorlage Skitouren (obere Grenze, schaerfster = hoechster Stundenwert):
-    Tageswert 0 = "kein Wert"; Stunde 10 hat 2900 m und 2300 m -> die SMS zeigt
-    den kleinsten positiven Wert 2300 m, nicht den schaerfsten."""
+    Stunde 10 hat 2900 m und 2300 m, die SMS behaelt je Stunde den kleinsten
+    (#3934, Known Limitations). Schaerfster der Stundenreihe ist dann 2600 m um
+    11 Uhr (gelb ab 2400 m), nicht der Tiefstwert 2300 m."""
     _aktiviert(monkeypatch)
     sl = {h: 2450 for h in range(8, 17)} | {10: 2900, 11: 2600, 12: 0}
     ort = _ort("Grat", 2400, sl=sl, zusatz=((10, 30, {"snowfall_limit_m": 2300}),))
     preset = {**_preset(), "ampel": {"template": "skitouren"}}
     sms = _sms(_ergebnis(ort), preset=preset)
-    assert _token(_sms_ortsteil(sms, 1), "SL") == "SL2300", sms
+    assert _token(_sms_ortsteil(sms, 1), "SL") == "SL2600", sms
 
 
 def test_sms_sl_ohne_positiven_wert_ohne_token(monkeypatch):

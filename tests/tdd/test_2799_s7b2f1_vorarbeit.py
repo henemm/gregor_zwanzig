@@ -36,16 +36,17 @@ def _aktiviert(monkeypatch) -> None:
 # Orte: Vorschau gegen Versand
 # ---------------------------------------------------------------------------
 
-def _orte_kontext(hoehe: float | None) -> dict:
+def _orte_kontext(hoehe: float | None, *, fz=FZ_2100, vorlage: str | None = None) -> dict:
     """Kontext wie ``placements_view_service._orte_muster``: ein Ort mit
-    Nullgradgrenze 2100 m, SMS-Spalte Hoechsttemperatur und Nullgradgrenze."""
+    Nullgradgrenze ``fz``, SMS-Spalte Hoechsttemperatur und Nullgradgrenze;
+    ``vorlage`` = Ampel-Vorlage des Presets (ohne: allgemein)."""
     from app.ampel import profile_for_template, template_id_for
     from services.report_config_resolver import resolve_compare_render_options
     from tests.helpers.vergleichs_mail_fixture import _preset
     from tests.tdd.test_2799_s7b2d1_orte import _ergebnis, _ort
 
-    result = _ergebnis(_ort("Pass", hoehe, fz=FZ_2100))
-    preset = _preset()
+    result = _ergebnis(_ort("Pass", hoehe, fz=fz))
+    preset = {**_preset(), **({} if vorlage is None else {"ampel": {"template": vorlage}})}
     opts = resolve_compare_render_options(preset)
     kanaele = dict(opts.enabled_metrics_by_channel)
     kanaele["sms"] = ["temp_max", "freezing_level"]
@@ -55,13 +56,13 @@ def _orte_kontext(hoehe: float | None) -> dict:
             "name": "Test", "target_date": result.target_date}
 
 
-def _vorschau_und_versand(hoehe: float | None) -> tuple[str | None, str]:
+def _vorschau_und_versand(hoehe: float | None, **kontext_kw) -> tuple[str | None, str]:
     """(Vorschau-Token der Nullgradgrenze, gesendete Orte-SMS)."""
     from app.ampel import resolve_ampel
     from services import compare_briefing_aufbau as aufbau
     from services.placements_view_service import _orte_sms_werte
 
-    kontext = _orte_kontext(hoehe)
+    kontext = _orte_kontext(hoehe, **kontext_kw)
     sms, _telegram = aufbau.compare_kanaltexte_rendern(kontext, lang="de")
     werte = _orte_sms_werte(sms, kontext, ["freezing_level"], resolve_ampel(kontext["preset"]))
     assert "freezing_level" in werte, f"Vorbedingung: Nullgradgrenze hat SMS-Token: {werte!r}"
@@ -83,6 +84,18 @@ def test_orte_sms_vorschau_gleich_versand_absolut(monkeypatch, hoehe):
     assert _fz_token(sms) == "FZ2100@8", f"Versand: {sms!r}"
     assert vorschau == "FZ2100@8", f"Vorschau {vorschau!r} != Versand ({sms!r})"
     assert "*" not in sms, sms
+
+
+@pytest.mark.parametrize("hoehe, soll", [(2400, "FZ3300@9"), (None, "FZ2500@12")],
+                         ids=["mit-hoehe", "ohne-hoehe"])
+def test_orte_sms_vorschau_gleich_versand_vorlage_skitouren(monkeypatch, hoehe, soll):
+    """#3934: hohe Grenze ist schlecht -> Versand und Vorschau nennen ab gelb den
+    schaerfsten Wert (3300 m um 9 Uhr), ohne Hoehe den Tiefstwert."""
+    _aktiviert(monkeypatch)
+    fz = {h: 2800 for h in range(8, 17)} | {9: 3300, 12: 2500}
+    vorschau, sms = _vorschau_und_versand(hoehe, fz=fz, vorlage="skitouren")
+    assert _fz_token(sms) == soll, f"Versand: {sms!r}"
+    assert vorschau == soll, f"Vorschau {vorschau!r} != Versand ({sms!r})"
 
 
 # ---------------------------------------------------------------------------
