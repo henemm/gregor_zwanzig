@@ -28,7 +28,7 @@ Entscheidungsgrundlage: ADR-0106 (P5, P6, D4), ADR-0010 (Vorboten), ADR-0019 (Nu
 
 **PO-Entscheidungen 2026-11-28 (AskUserQuestion):**
 - **E1 Mittlere Wolken:** bleiben reine Anzeige (kein ADR-Nachtrag). Begründung: Die Open-Meteo-Bänder (tief bis 3 km, mittel 3 bis 8 km, hoch ab 8 km; ECMWF 700/500 hPa) beginnen für die meisten Routen oberhalb der Etappe; „Gipfel in Wolken“ trägt `cloud_low`. Wiedervorlage, falls ein Provider eine Wolkenuntergrenze liefert.
-- **E2 Anzeigewert Nullgrad-/Schneefallgrenze:** relativ als Hauptwert, absolut in Klammern in E-Mail und Telegram; SMS und Premium-SMS kurz mit Vorzeichen.
+- ~~**E2 Anzeigewert Nullgrad-/Schneefallgrenze:** relativ als Hauptwert, absolut in Klammern in E-Mail und Telegram; SMS und Premium-SMS kurz mit Vorzeichen.~~ **Abgelöst 21.12.2026** (PO, #2799 issuecomment-7905083106, „Die Relation ist IMMER über Meereshöhe.“): Anzeige in allen vier Kanälen absolut in m über Meer, Färbung intern relativ zur Bezugshöhe (ADR-0106 Punkt 6 unverändert, kein neues ADR). Ohne Bezugshöhe: absoluter Wert ungefärbt, kein Hinweistext, kein Stern. Umsetzung `feat_2799_s7b2f2a_absolut_mail.md` und Folgeschritte #3924–#3926.
 
 ## Source
 
@@ -95,7 +95,7 @@ Entscheidungsgrundlage: ADR-0106 (P5, P6, D4), ADR-0010 (Vorboten), ADR-0019 (Nu
 ### Technischer Ansatz (Variante A)
 
 1. **Ableitung statt Drift.** Alle heute getrennten Listen (`AMPEL_METRIC_IDS`, `_AMPEL_CAPABLE_METRIC_IDS`, `_PILL_NEUTRAL_TONE`, `AMPEL_METRIK_JE_KUERZEL`, `_AMPEL_SPALTEN` des Validators, Orte-Übersicht-`sev`) werden aus `AMPEL_LESER` abgeleitet (S7a1, ohne sichtbare Änderung). Danach schaltet das Aufnehmen einer Metrik in `AMPEL_LESER` (S7a2, S7a3, S7b2) alle Kanäle zugleich um.
-2. **Bezugshöhe als reine Funktion.** `ampel_mit_bezug(ampel, bezug_m)` rechnet die relativ gespeicherten Grenzen von `freezing_level` und `snowfall_limit` in absolute um (`bezug_m + Offset`). Ohne `bezug_m` entfernt sie die beiden Metriken, `hat_ampel` ist dann falsch und alle Kanäle bleiben neutral (Parität durch Konstruktion). Der Hinweis „keine Höhe“ wird an einer Stelle erzeugt. `bezug_fuer(...)` liefert die Bezugshöhe für Trip (Etappe) und Orte. Der Aufruf geschieht einmal je Render-Einstieg und je Alarm-Segment.
+2. **Bezugshöhe als reine Funktion.** `ampel_mit_bezug(ampel, bezug_m)` rechnet die relativ gespeicherten Grenzen von `freezing_level` und `snowfall_limit` in absolute um (`bezug_m + Offset`). Ohne `bezug_m` entfernt sie die beiden Metriken, `hat_ampel` ist dann falsch und alle Kanäle bleiben neutral (Parität durch Konstruktion). Ohne Bezug steht der absolute Wert ungefärbt (Hinweis „keine Höhe“ entfällt seit 21.12.2026, E2 abgelöst). `bezug_fuer(...)` liefert die Bezugshöhe für Trip (Etappe) und Orte. Der Aufruf geschieht einmal je Render-Einstieg und je Alarm-Segment.
 3. **Sonnenstunden** sind eine Tagessumme: gefärbt wird nur der Tageswert (Pille, Tagesübersicht, SMS-`SU`), nie eine Stundenzelle.
 4. **Alarm:** `AmpelFeld` bekommt die Seite „beidseitig“ und die Felder `freezing_level_m`, `snowfall_limit_m`, `snow_depth_cm`, Nacht-Tiefsttemperatur (eigenes Feld, nicht `temp_min_c`). Die Bezugshöhe je Segment kommt aus einer Segment-zu-Etappe-Karte im Trip-Alarmdienst. Der Stufenvergleich nutzt die absolut umgerechneten Grenzen der Etappe. Segment ohne Höhe: kein Alarm für die relative Metrik.
 5. **D4 stilllegen:** `freezing_level` verlässt `D4_ALERT_METRICS` und `_select_d4_detector`; es gibt nie zwei Alarme für dasselbe Ereignis.
@@ -104,7 +104,9 @@ Entscheidungsgrundlage: ADR-0106 (P5, P6, D4), ADR-0010 (Vorboten), ADR-0019 (Nu
 
 Unten: `Wert < Grenze` (rot < orange < gelb), oben: `Wert >= Grenze` (gelb, orange, rot). Eine offene Seite (`–`) hat keine Grenze; keine Grenze auf beiden Seiten heißt „immer grün“. Beispiele: Alpen-Trekking `freezing_level` unten (−300, 0, 300): relativer Wert −100 ist `< 0` und nicht `< −300`, also **orange**; +100 ist `< 300` und nicht `< 0`, also **gelb**; +300 oder mehr ist grün. Skitouren `snow_depth` unten (15, 30, 50): 25 cm ist `< 30`, nicht `< 15`, also **orange**.
 
-### Anzeigeformat (E2)
+### Anzeigeformat (E2, abgelöst 21.12.2026)
+
+> **Abgelöst 21.12.2026:** Die folgende relative Form gilt nicht mehr. Neu: absolute Anzeige in m über Meer in allen Kanälen (Mail-Pille „0°-Linie 2.310–2.550 m · Max 15:00“, SMS `FZ2300`, `SL2280`), Färbung relativ; ohne Bezug ungefärbt ohne Hinweis/Stern. Der alte Wortlaut bleibt zur Nachvollziehbarkeit stehen.
 
 - **E-Mail und Telegram:** relativ als Hauptwert, absolut in Klammern. DE: „+250 m über höchster Stelle (2650 m)“ bzw. bei Orten „+250 m über Ortshöhe (2650 m)“; negativ „−120 m unter höchster Stelle (2280 m)“ (DE) bzw. „−120 m unter Ortshöhe (…)“. EN analog: „+250 m above highest point (2650 m)“, „+250 m above location elevation (2650 m)“, „−120 m below highest point (2280 m)“. Texte nur über den Katalog (ADR-0104).
 - **SMS und Premium-SMS:** Token `FZ` (Nullgradgrenze) und `SL` (Schneefallgrenze) mit Pflicht-Vorzeichen und ganzen Metern relativ zur Bezugshöhe: `FZ+250`, `SL-120`; Wert 0 als `FZ+0`. Kürzel bleiben unübersetzt (ADR-0042). Das ist eine **Formatänderung** gegenüber dem bisherigen absoluten Wert. Ein vorhandener Zeit-Anhang des Tokens bleibt unverändert. Ohne Bezugshöhe entfällt das Token nicht stumm, sondern der absolute Wert steht wie bisher (neutral, ungefärbt) und die Mail trägt den Hinweis. Die Formatänderung wird im jeweiligen Teil in `docs/reference/sms_format.md` und `premium_sms_format.md`, `telegram_format.md` und `renderer_email_spec.md` nachgezogen (S7b2).
@@ -177,6 +179,10 @@ Befund der Kartierung: Die Aktivierung berührt rund 15 bis 17 Produktivdateien,
 | S7b2d2 Orte HTML | `compare_html.py`, `email_spec_validator.py` | AC-9, AC-10, AC-23 |
 | S7b2e Ausblick je Etappe | `trip_report_scheduler.py`, `helpers.format_trend_tokens`, `outlook.py` | AC-12 |
 | S7b2f Aktivierung | `ampel.py` (zwei Einträge `AMPEL_LESER`), Goldens, vier Referenzdokumente, Ratschen | AC-1, AC-9 bis AC-12, AC-23 |
+| S7b2f2a (#3923) | Trip-Mail-Pille und Ausblick absolut (hinter Schalter) | AC-10, AC-12 |
+| S7b2f2b (#3924) | Telegram-Fuß und SMS-Token absolut | AC-1, AC-11 |
+| S7b2f2c (#3925) | Orte absolut (HTML, Klartext, Kompakt) | AC-9, AC-10 |
+| S7b2f2d (#3926) | Schalter, Reste, Validatoren, Goldens, Live-E2E | AC-1, AC-9 bis AC-12, AC-23 |
 
 **Variante C (Schutz der unbereinigten Pfade):** `ampel_mit_bezug` schreibt bei bekanntem Bezug den Marker `bezug_m` in die Kopie, `schwellen_aus_ampel` liefert für `freezing_level` und `snowfall_limit` nur mit Marker Grenzen. Rund 25 `resolve_ampel`-Aufrufe in 17 Dateien (Renderer-Rückfälle, Scheduler, Befehle, CLI, Alarm) würden die relativen Offsets sonst als absolute Grenzen lesen und falsch färben; mit dem Wächter bleiben sie neutral, bis S7c1 sie umstellt. Das ist ausfallsicher (Standard ist neutral) und kostet eine Datei, statt 17 Aufrufstellen zu umhüllen.
 
@@ -201,7 +207,7 @@ Das Gate (`trip_alert.py:713-718`) und sein Spiegel (`hubUebersichtModell.ts:166
 
 ## Acceptance Criteria
 
-- **AC-1:** Given eine Etappe, deren höchster Wegpunkt auf 2400 m liegt, die Vorlage Alpen-Trekking (Nullgradgrenze unten rot unter −300, orange unter 0, gelb unter 300 m relativ) und eine Nullgradgrenze von 2300 m / When das Briefing erzeugt wird / Then ist die Nullgradgrenze (−100 m relativ) orange, und zwar in E-Mail, Telegram, SMS (`FZ-100`) und Premium-SMS
+- **AC-1:** Given eine Etappe, deren höchster Wegpunkt auf 2400 m liegt, die Vorlage Alpen-Trekking (Nullgradgrenze unten rot unter −300, orange unter 0, gelb unter 300 m relativ) und eine Nullgradgrenze von 2300 m / When das Briefing erzeugt wird / Then ist die Nullgradgrenze (−100 m relativ) orange, und zwar in E-Mail, Telegram, SMS (`FZ2300`, absolut seit 21.12.2026) und Premium-SMS
   - Test: Trip-Briefing über alle vier Renderer mit echten Etappen-Wegpunkten; Staging-Mail durch `briefing_mail_validator.py`.
 
 - **AC-2:** Given Vorlage Skitouren (Schneehöhe unten rot unter 15, orange unter 30, gelb unter 50 cm) und eine Schneehöhe von 25 cm / When das Briefing erzeugt wird / Then ist die Schneehöhe orange in allen vier Kanälen
@@ -225,13 +231,13 @@ Das Gate (`trip_alert.py:713-718`) und sein Spiegel (`hubUebersichtModell.ts:166
 - **AC-8:** Given Mittlere Wolken, hohe Wolken, Luftfeuchte, Luftdruck, Windrichtung (außer in den Modi gegenwind/sektoren nach ADR-0126, deren Färbung unverändert bleibt) und Niederschlagsart im Briefing / When das Briefing in einem beliebigen Kanal erzeugt wird / Then bleiben diese Werte ungefärbt und lösen nie einen Alarm aus
   - Test: Renderer-Test je Kanal mit extremen Werten (Wolken mittel 100 %, Feuchte 100 %); Ratsche gegen die Reine-Anzeige-Liste.
 
-- **AC-9:** Given ein Orts-Briefing mit einem Ort ohne Höhe (`elevation_m` fehlt) / When die Nullgradgrenze berichtet wird / Then bleibt sie ungefärbt, der Hinweis „keine Höhe bekannt, nicht bewertet“ (EN „no elevation known, not rated“) steht in E-Mail, Telegram, SMS und Premium-SMS, und keine falsche Farbe erscheint
+- **AC-9:** Given ein Orts-Briefing mit einem Ort ohne Höhe (`elevation_m` fehlt) / When die Nullgradgrenze berichtet wird / Then steht der absolute Wert ungefärbt in E-Mail, Telegram, SMS und Premium-SMS, ohne Hinweistext und ohne Stern (seit 21.12.2026, E2 abgelöst), und keine falsche Farbe erscheint
   - Test: Orte-Briefing mit zwei Orten (einer ohne Höhe) über alle Kanäle; Staging-Mail durch `email_spec_validator.py`.
 
-- **AC-10:** Given eine Etappe mit höchstem Wegpunkt 2400 m und Nullgradgrenze 2650 m / When das Briefing erzeugt wird / Then zeigt die E-Mail und Telegram „+250 m über höchster Stelle (2650 m)“ (EN „+250 m above highest point (2650 m)“), bei einem Ort mit 1800 m Höhe „über Ortshöhe“ bzw. „above location elevation“
+- **AC-10:** Given eine Etappe mit höchstem Wegpunkt 2400 m und Nullgradgrenze 2650 m / When das Briefing erzeugt wird / Then zeigen E-Mail und Telegram den absoluten Wert „2650 m“ (DE und EN), ohne Abstand im Text, gefärbt relativ zur höchsten Stelle bzw. bei einem Ort mit 1800 m Höhe relativ zur Ortshöhe (seit 21.12.2026, E2 abgelöst)
   - Test: Renderer-Tests je Sprache und Kontext; Staging-Mail durch den jeweiligen Validator.
 
-- **AC-11:** Given dieselbe Etappe (2400 m) und Nullgradgrenze 2650 m bzw. Schneefallgrenze 2280 m / When SMS und Premium-SMS erzeugt werden / Then lauten die Token `FZ+250` und `SL-120`, mit Vorzeichen und ganzen Metern, in beiden Sprachen identisch, und `docs/reference/sms_format.md` und `premium_sms_format.md` beschreiben die Formatänderung
+- **AC-11:** Given dieselbe Etappe (2400 m) und Nullgradgrenze 2650 m bzw. Schneefallgrenze 2280 m / When SMS und Premium-SMS erzeugt werden / Then lauten die Token `FZ2650` und `SL2280`, absolut in ganzen Metern ohne Vorzeichen, in beiden Sprachen identisch, gefärbt relativ zur Bezugshöhe (seit 21.12.2026, E2 abgelöst)
   - Test: Token-Builder-Test (DE und EN) auf exakte Zeichenfolge; Zeichenbudget-Test der SMS bleibt grün; Doku-Ratsche `# doc-compliance-test` für die neuen Beispiele.
 
 - **AC-12:** Given ein Trip mit mehreren Etappen unterschiedlicher Höchststelle (z. B. 1800 m und 2400 m) bei derselben Vorlage / When das Briefing erzeugt wird / Then wird jede Etappe gegen ihre eigene höchste Stelle bewertet, und derselbe Absolutwert kann in beiden Etappen verschiedene Farben ergeben
@@ -318,3 +324,4 @@ Das Gate (`trip_alert.py:713-718`) und sein Spiegel (`hubUebersichtModell.ts:166
 - 2026-12-01: Nachtrag Teil S7b1 (technisch): Lieferplan-Zeile S7b1 in S7b1a (Funktionen und Trip-Durchreichung) und S7b1b (Trip-Mail Klartext/Kompakt, Orte) geteilt; keine sichtbare Änderung
 - 2026-12-01: Nachtrag S7b1 präzisiert: S7b1b (Trip-Mail Klartext/Kompakt, inkl. `email/__init__.py`) und S7b1c (Orte) getrennt, weil zusammen sechs Produktivdateien; keine sichtbare Änderung
 - 2026-12-02: Nachtrag Teil S7b2: Lieferplan-Zeile S7b2 in S7b2a bis S7b2f geteilt, Variante C (Marker `bezug_m` plus Wächter), Darstellungs-Entscheide 1 bis 4, Reihenfolgeregel; ACs und Freigabe unverändert
+- 2026-12-21: Nachtrag S7b2f2: PO-Entscheid E2 abgelöst (absolute Anzeige in m über Meer, Färbung relativ, ohne Bezug ungefärbt ohne Hinweis/Stern); AC-1, AC-9, AC-10, AC-11 angepasst; Lieferplan S7b2f2 in f2a–f2d (#3923–#3926) geteilt

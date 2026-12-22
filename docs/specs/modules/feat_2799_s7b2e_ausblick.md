@@ -15,6 +15,8 @@ tags: [ampel, ausblick, mehrtages-ausblick, nullgradgrenze, schneefallgrenze, be
 
 # Einstellungen neu S7, Teil-PR S7b2e: Ausblick je Etappe, Nullgrad-/Schneefallgrenze relativ zur höchsten Stelle der Etappe (#2799)
 
+> **Anzeige abgelöst 21.12.2026** durch `feat_2799_s7b2f2a_absolut_mail.md` (PO-Entscheid: Nullgrad-/Schneefallgrenze immer absolut in m über Meer, Färbung relativ; ohne Bezug ungefärbt ohne Hinweis). Die relative Textform unten gilt nicht mehr.
+
 ## Approval
 
 - [ ] Approved
