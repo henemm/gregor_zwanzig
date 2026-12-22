@@ -22,6 +22,8 @@ Zahlen stehen von Hand im Test. Kein ``Mock()``/``patch()``/``MagicMock``.
 """
 from __future__ import annotations
 
+import copy
+import dataclasses
 import re
 
 import pytest
@@ -146,6 +148,90 @@ def test_ac4_schneefallgrenze_vor_der_gehzeit_ueberall_dieselbe_zahl(monkeypatch
 
 
 # ---------------------------------------------------------------------------
+# Ausgefallene Etappenabschnitte: Fuss, SMS und Uebersicht aus denselben Stunden
+# ---------------------------------------------------------------------------
+
+def _zwei_abschnitte(*ausgefallen: int):
+    """Umbau fuer ``_lauf``: Abschnitt 1 von 8 bis 10 Uhr, Abschnitt 2 von 10 bis
+    12 Uhr; ``ausgefallen`` (1/2) wie im Abruf: ``has_error``, keine Daten."""
+    from app.models import SegmentWeatherSummary
+    from tests.tdd.test_2799_s7a1_ampel_ableitung import DAY, _utc
+
+    def umbau(abschnitte: list) -> list:
+        out = []
+        for nr, (von, bis) in enumerate(((8, 10), (10, 12)), start=1):
+            sd = copy.deepcopy(abschnitte[0])
+            sd.segment = dataclasses.replace(
+                sd.segment, segment_id=nr, start_time=_utc(DAY, von), end_time=_utc(DAY, bis))
+            if nr in ausgefallen:
+                sd.has_error, sd.error_message = True, "Zeitüberschreitung"
+                sd.timeseries, sd.aggregated = None, SegmentWeatherSummary()
+            out.append(sd)
+        return out
+    return umbau
+
+
+@pytest.mark.parametrize("ausgefallen, fz, sl", [
+    ((1,), "2300@11", 1800),    # Abschnitt 2 ab 10 Uhr: 5 Uhr hat keine Daten
+    ((2,), "2000@5", 1200),     # Abschnitt 1 ab Fensterstart: 11 Uhr fehlt
+    ((1, 2), "2800@12", 2280),  # nur die Nacht am Ziel ab Ankunft 12 Uhr
+], ids=["erster", "letzter", "alle"])
+def test_ausgefallener_abschnitt_alle_kanaele_dieselbe_zahl(monkeypatch, ausgefallen, fz, sl):
+    """Beide Grenzen: 5 Uhr 2000/1200 m, 11 Uhr 2300/1800 m, sonst 2800/2280 m."""
+    _aktiviert(monkeypatch)
+    aus = _lauf(monkeypatch, hoehe=2400, umbau=_zwei_abschnitte(*ausgefallen),
+                stunden={5: {"freezing_level_m": 2000, "snowfall_limit_m": 1200},
+                         11: {"freezing_level_m": 2300, "snowfall_limit_m": 1800}},
+                freezing_level_m=2800, snowfall_limit_m=2280)
+    # Uebersicht "FZ 2300-2800@11": die Zahl ist ihr unteres Ende.
+    for kuerzel, zahl in (("FZ", fz.partition("@")[0]), ("SL", str(sl))):
+        blick = re.findall(rf"(?<!\S){kuerzel} (\d+)", aus["telegram"])
+        assert blick[:1] == [zahl], (kuerzel, blick, aus["telegram"])
+    trip_fuss = aus["fuss"].split(" · ")
+    assert f"0°C-Grenze {fz.partition('@')[0]} m" in trip_fuss, aus["fuss"]
+    assert f"Schneefallgrenze {sl} m" in trip_fuss, aus["fuss"]
+    for kanal in ("sms", "premium_sms"):
+        assert trip._token(aus[kanal], "FZ") == f"FZ{fz}", aus[kanal]
+        assert trip._token(aus[kanal], "SL") == f"SL{sl}", aus[kanal]
+
+
+# ---------------------------------------------------------------------------
+# AC-1: Schalter AUS, Stellen, an denen neue und alte Regel auseinandergehen
+# ---------------------------------------------------------------------------
+
+def test_ac1_ohne_schalter_sms_behaelt_sl0_und_stunde_des_rohen_tiefstwerts(monkeypatch):
+    """Tageswert 0 bleibt ``SL0``; 2500,4 m um 10 und 2499,6 m um 13 Uhr: heute
+    zaehlt der ungerundete Tiefstwert, also 13 Uhr."""
+    aus = _lauf(monkeypatch, hoehe=2400, sl_aggr=0, stunden=_fz({10: 2500.4, 13: 2499.6}),
+                freezing_level_m=2800, snowfall_limit_m=2280)
+    for kanal in ("sms", "premium_sms"):
+        assert trip._token(aus[kanal], "SL") == "SL0", aus[kanal]
+        assert trip._token(aus[kanal], "FZ") == "FZ2500@13", aus[kanal]
+
+
+def test_fz_ohne_stundenwerte_nullform_bei_schalter_an(monkeypatch):
+    """Der Fuss nennt den Tageswert, ``FZ`` bleibt ``FZ-`` (Known Limitations)."""
+    _aktiviert(monkeypatch)
+    aus = _lauf(monkeypatch, hoehe=2400, fz_aggr=2650, freezing_level_m=None,
+                snowfall_limit_m=2280)
+    assert aus["fuss"] == "0°C-Grenze 2650 m · Schneefallgrenze 2280 m", aus["fuss"]
+    for kanal in ("sms", "premium_sms"):
+        assert trip._token(aus[kanal], "FZ") == "FZ-", aus[kanal]
+
+
+def test_fz_ohne_stundenwerte_mit_datenluecke_fragezeichen_bei_schalter_an(monkeypatch):
+    from output.tokens.builder import build_token_line
+    from output.tokens.dto import DailyForecast, MetricSpec, NormalizedForecast
+
+    _aktiviert(monkeypatch)
+    zeile = build_token_line(
+        NormalizedForecast(days=(DailyForecast(has_data_gap=True),)),
+        [MetricSpec(symbol="FZ")], report_type="evening", stage_name="E1",
+        ampel=orte._ampel_ort(2400))
+    assert [t.value for t in zeile.tokens if t.symbol == "FZ"] == ["?"], zeile
+
+
+# ---------------------------------------------------------------------------
 # AC-5: gruener Tag -> kleinster Stundenwert, frueheste Stunde
 # ---------------------------------------------------------------------------
 
@@ -185,12 +271,19 @@ def test_ac5_gruener_tag_ort_kleinster_stundenwert_ohne_farbe(monkeypatch, vorla
 KNAPP_GELB = {9: 2700.45, 12: 2500}
 #: Bei 2400 m orange ab 3200: 3199,6 m wird als 3200 m gezeigt und ist orange.
 KNAPP_ORANGE = {9: 3199.6, 12: 2500}
+#: Erst runden, dann waehlen: 2699,6 m ist roh gruen, zaehlt aber als 2700 m
+#: (gelb) und geht dem tieferen gruenen Wert vor; nicht in der ersten Stunde.
+ROH_GRUEN_GERUNDET_GELB = {10: 2699.6, 12: 2500}
+#: 2500,4 und 2499,6 m sind beide 2500 m: Gleichstand, frueheste Stunde.
+GLEICHSTAND_NACH_RUNDUNG = {10: 2500.4, 13: 2499.6}
 
 
 @pytest.mark.parametrize("hoehe, verlauf, fz, stufe", [
     (2400.4, KNAPP_GELB, "2500@12", None),
     (2400, KNAPP_ORANGE, "3200@9", "orange"),
-], ids=["gerundet-gruen", "gerundet-orange"])
+    (2400, ROH_GRUEN_GERUNDET_GELB, "2700@10", "yellow"),
+    (2400, GLEICHSTAND_NACH_RUNDUNG, "2500@10", None),
+], ids=["gerundet-gruen", "gerundet-orange", "roh-gruen-gerundet-gelb", "gleichstand-gerundet"])
 def test_rundung_trip_und_ort_zahl_und_stufe_gehoeren_zusammen(
         monkeypatch, hoehe, verlauf, fz, stufe):
     _aktiviert(monkeypatch)

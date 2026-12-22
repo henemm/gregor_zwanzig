@@ -522,6 +522,14 @@ Wenn keine relevanten Zonen/Massifs aktiv sind: **Block komplett weglassen** (ke
 > bisher (nie `SD?`). Ein gesetzter Mindestwert der Metrik (`threshold`) blendet weiterhin aus.
 > Gilt identisch für Premium-SMS und Orte-SMS.
 
+> **Hinter dem Schalter `AMPEL_LESER` (seit #3934, Umlegen: #3926): `FZ` und `SL` nennen dieselbe Zahl wie
+> Mail und Telegram.** Stundenwerte des Tagesfensters auf ganze Meter gerundet: der schärfste, wenn er nach
+> der Ampel gelb oder schlechter ist, sonst der kleinste (Gleichstand: früheste Stunde); ohne Bezugshöhe der
+> kleinste. `FZ` trägt die Stunde dieses Werts, ohne Stundenwerte bleibt `FZ-` bzw. `FZ?`. `SL` steht ohne
+> Stunde, ohne Stundenwerte mit dem kleinsten Tageswert; Werte `<= 0` sind kein Wert, dann entfällt das Token.
+> Beispiel Skitouren, höchste Stelle 2400 m, 3300 m um 9 Uhr und 2500 m um 12 Uhr: `FZ3300@9`. Ohne Schalter
+> unverändert: `FZ` Tiefstwert, `SL` Tageswert. Regel: `tagesgrenze_m` (`src/output/metric_format.py`).
+
 > **Seit Issue #1441:** `AV{1-5}` (Lawinenstufe) ist kein Wintersport-Token mehr. Die Stufe kommt
 > aus dem amtlichen Lagebericht und steht im `!`-Warnblock (§3.4c, `avalanche_bulletin`), genau
 > einmal und unabhängig von der Metrik-Einstellung.

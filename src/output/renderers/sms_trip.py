@@ -19,6 +19,7 @@ from dataclasses import replace
 from typing import TYPE_CHECKING, Optional
 from zoneinfo import ZoneInfo
 
+from app.ampel import faerbt_an
 from app.metric_catalog import (
     SMS_MULTI_SYMBOLS_BY_METRIC,  # noqa: F401  Re-Export, s. #1719 S4 unten
     SMS_NULLFORM_METRIC_IDS, SMS_SYMBOL_BY_METRIC,
@@ -500,6 +501,8 @@ def _segments_to_normalized_forecast(
     # Issue #1391: Schneefallgrenze ist die kanonische Trip-Regel MIN.
     _snowfall_limits = [s.aggregated.snowfall_limit_m for s in segments
                          if s.aggregated.snowfall_limit_m is not None]
+    if faerbt_an("sms", "snowfall_limit"):  # #3934: Werte <= 0 = "kein Wert" (ADR-0127)
+        _snowfall_limits = [w for w in _snowfall_limits if w > 0]
     _snow_new = [s.aggregated.snow_new_sum_cm for s in segments
                  if s.aggregated.snow_new_sum_cm is not None]
     day_snow_depth = max(_snow_depths) if _snow_depths else None

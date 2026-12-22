@@ -3,7 +3,8 @@ entity_id: feat_3934_eine_zahl_je_grenze
 type: fast
 created: 2026-12-22
 updated: 2026-12-22
-status: draft
+supersedes: [feat-3924-telegram-sms-absolut (Wertwahl), feat-3925-orte-absolut (Wertwahl)]
+status: implemented
 issue: 3934
 epic: 2791
 parent_issue: 2799

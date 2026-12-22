@@ -50,12 +50,13 @@ def _lauf(monkeypatch, *, hoehe: float | None, lang: str = "de", folge=FOLGE_MIT
           fz_aggr: int = 2650, sl_aggr: int | None = 2280, stunden: dict | None = None,
           vorlage: str = "alpen-trekking", zweites_sl: int | None = None,
           zweites_fz: int | None = None,
-          fenster: tuple[int, int] | None = None, **wetter) -> dict[str, str]:
+          fenster: tuple[int, int] | None = None, umbau=None, **wetter) -> dict[str, str]:
     """Abend-Briefing Alpen-Trekking ueber ``NotificationService`` (SMS,
     Premium-SMS, Telegram). ``hoehe`` None -> ``stage_stats`` ohne Bezugshoehe.
     ``zweites_sl``/``zweites_fz``: zweiter Etappenabschnitt mit diesem Tageswert
     der Schneefall- bzw. Nullgradgrenze. ``fenster``: am Trip eingestelltes
-    Tagesfenster (Start, Ende). Rueckgabe ``{"sms", "premium_sms", "telegram", "fuss"}``
+    Tagesfenster (Start, Ende). ``umbau``: Funktion Abschnittsliste -> Abschnitts-
+    liste (#3934, z. B. ausgefallene Abschnitte). Rueckgabe ``{"sms", "premium_sms", "telegram", "fuss"}``
     (Telegram: alle Bubbles, Leerraum normalisiert wegen Zeilenumbruch;
     ``fuss``: Tagesfuss-Zeile woertlich, "" wenn keine)."""
     from app.loader import load_trip
@@ -92,6 +93,8 @@ def _lauf(monkeypatch, *, hoehe: float | None, lang: str = "de", folge=FOLGE_MIT
             if zweites_fz is not None:
                 zwei.aggregated.freezing_level_m = zweites_fz
             abschnitte.append(zwei)
+        if umbau is not None:
+            abschnitte = umbau(abschnitte)
         anfrage = TripReportRequest(
             trip=trip, report_type="evening", segment_weather=abschnitte, trip_tz=TZ,
             night_weather=_nacht(stunden, **wetter), stage_name="E1", stage_stats=stats,

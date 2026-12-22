@@ -144,7 +144,7 @@ def _stundenreihen(punkte: list) -> dict:
                                     nur_positiv=False, tiefst=True)
                    for _sym, feld, ziel in _PROBEN_TIEFST})
     # Issue #2799 S7b2d1: eigene Zeile, nicht ``_PROBEN_TIEFST`` (Werte <= 0
-    # heissen "kein Wert", ``?``-Logik bleibt); liest nur ``builder._sl_bezug``.
+    # heissen "kein Wert", ``?``-Logik bleibt); liest nur ``builder._sl_tagesgrenze``.
     reihen["snowfall_limit_hourly"] = _je_stunde(
         [(h, p.snowfall_limit_m) for h, p in punkte], nur_positiv=True, tiefst=True)
     reihen["thunder_hourly"] = _je_stunde(

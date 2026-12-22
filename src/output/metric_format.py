@@ -459,20 +459,34 @@ def messwerte(metric_id: str, punkte: Iterable) -> list:
             if w is not None and not (metric_id in NULL_KEIN_WERT and w <= 0)]
 
 
-def tagesgrenze_m(metric_id: str, tageswerte: Iterable, stundenwerte: Iterable) -> Optional[float]:
-    """Issue #3924: Hoehengrenze des Tages (Nullgrad-, Schneefallgrenze) in m
-    ueber Meer, EINE Regel fuer SMS-Token und Telegram-Tagesfuss.
+def tagesgrenze_m(metric_id: str, tageswerte: Iterable, stundenwerte: Iterable,
+                  *, ampel: dict) -> Optional[tuple[int, Optional[int]]]:
+    """Issue #3934: Hoehengrenze des Tages (Nullgrad-, Schneefallgrenze) in
+    ganzen m ueber Meer, EINE Regel fuer alle Kanaele (ADR-0095).
 
-    Regelfall: kleinster Stundenwert, ohne Stundenwerte der kleinste Tageswert.
-    ``NULL_KEIN_WERT``: kleinster Tageswert; ist er <= 0 oder fehlt er, der
-    kleinste positive Stundenwert. ``None`` = keine Anzeige."""
+    ``stundenwerte`` zeitlich sortiert; erst runden, dann waehlen: schaerfster
+    Stundenwert, wenn er gelb oder schlechter ist, sonst (oder ohne Marker
+    ``bezug_m``) der kleinste, je die frueheste Stunde; ohne Stundenwerte der
+    kleinste Tageswert. ``NULL_KEIN_WERT``: nur Werte > 0 zaehlen.
+    Rueckgabe ``(Zahl, Position in stundenwerte)``, Position ``None`` beim
+    Tageswert; ``None`` = keine Anzeige."""
+    from app.ampel import ampel_schaerfe, gelb_oder_schlechter, schlimmster_index
     from app.metric_catalog import NULL_KEIN_WERT
-    tag = min((w for w in tageswerte if w is not None), default=None)
-    if metric_id not in NULL_KEIN_WERT:
-        return min(stundenwerte, default=tag)
-    if tag is not None and tag > 0:
-        return tag
-    return min((w for w in stundenwerte if w > 0), default=None)
+
+    def ganze_meter(werte: Iterable) -> list[tuple[int, int]]:
+        paare = [(round(w), i) for i, w in enumerate(werte) if w is not None]
+        return [(w, i) for w, i in paare if w > 0 or metric_id not in NULL_KEIN_WERT]
+
+    stunden = ganze_meter(stundenwerte)
+    if not stunden:
+        tag = min(ganze_meter(tageswerte), default=None)
+        return None if tag is None else (tag[0], None)
+    if "bezug_m" in ampel:
+        scharf = stunden[schlimmster_index(
+            [w for w, _i in stunden], lambda w: ampel_schaerfe(ampel, metric_id, w))]
+        if gelb_oder_schlechter(ampel, metric_id, scharf[0]):
+            return scharf
+    return min(stunden)
 
 
 def hat_luecke(groesse: object, punkt: object) -> bool:
