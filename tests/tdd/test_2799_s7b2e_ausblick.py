@@ -1,5 +1,6 @@
-"""#2799 S7b2e: Mehrtages-Ausblick je Etappe -- Nullgrad- und Schneefallgrenze
-relativ zur hoechsten Stelle der jeweiligen Etappe (Orte: zur Ortshoehe).
+"""#2799 S7b2e / #3923 (S7b2f2a): Mehrtages-Ausblick je Etappe -- Nullgrad- und
+Schneefallgrenze ABSOLUT in m (PO 21.12.2026), die Zellfarbe bleibt relativ zur
+hoechsten Stelle der jeweiligen Etappe (Orte: zur Ortshoehe).
 
 SPEC: docs/specs/modules/feat_2799_s7b2e_ausblick.md (AC-1 bis AC-7).
 Kontext: docs/context/feat-2799-s7b2e-ausblick.md.
@@ -55,19 +56,9 @@ JETZT = datetime(2026, 7, 10, 4, 0, tzinfo=timezone.utc)
 FZ, SL = 2100, 1500
 STUFE_AUS_BG = {bg: stufe for stufe, bg in ZELLE_BG.items()}
 
-#: (lang, kontext) -> (ueber-Form, unter-Form) des Katalogs (``geteilt.bezug.*``).
-FORM = {
-    ("de", "etappe"): ("{r} m über höchster Stelle ({a} m)", "{r} m unter höchster Stelle ({a} m)"),
-    ("en", "etappe"): ("{r} m above highest point ({a} m)", "{r} m below highest point ({a} m)"),
-    ("de", "ort"): ("{r} m über Ortshöhe ({a} m)", "{r} m unter Ortshöhe ({a} m)"),
-    ("en", "ort"): ("{r} m above location elevation ({a} m)", "{r} m below location elevation ({a} m)"),
-}
-
-
-def _rel(lang: str, rel: int, wert: int, kontext: str = "etappe") -> str:
-    ueber, unter = FORM[(lang, kontext)]
-    return (ueber if rel >= 0 else unter).format(
-        r=f"+{rel}" if rel >= 0 else f"{MINUS}{abs(rel)}", a=wert)
+def _abs(wert: int) -> str:
+    """Absolute Zellform von ``outlook_zellen`` (nie ueber/unter Bezug)."""
+    return f"{wert} m"
 
 
 def _ascii_form(text: str) -> str:
@@ -80,7 +71,7 @@ def _ascii_form(text: str) -> str:
 def _soll(lang: str, hoehe: int) -> list[tuple[str, str | None]]:
     stufe_fz = {1800: None, 2400: "orange"}[hoehe]
     stufe_sl = {1800: "orange", 2400: "red"}[hoehe]
-    return [(_rel(lang, FZ - hoehe, FZ), stufe_fz), (_rel(lang, SL - hoehe, SL), stufe_sl)]
+    return [(_abs(FZ), stufe_fz), (_abs(SL), stufe_sl)]
 
 
 # ---------------------------------------------------------------------------
@@ -254,20 +245,20 @@ def _telegram_zeilen(bubble: str, tage: list[date]) -> list[list[str]]:
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("lang", ["de", "en"])
-def test_ausblick_html_zwei_etappen_verschiedene_farbe_und_relativer_text(monkeypatch, lang):
-    """AC-1: Etappe 1 hoechste Stelle 1800 m, Etappe 2 2400 m, beide
-    Nullgradgrenze 2100 m. HTML: "+300 m über höchster Stelle (2100 m)"
-    ungetoent bzw. "−300 m unter höchster Stelle (2100 m)" orange (Katalogform,
-    U+2212); Schneefall 1500 m -300 orange bzw. -900 rot. Der Bezug kommt je
-    Etappe aus dem echten ``_build_stage_trend``.
-    RED heute: beide Zeilen "2100 m", ungetoent."""
+def test_ausblick_html_zwei_etappen_verschiedene_farbe_absoluter_text(monkeypatch, lang):
+    """AC-5: Etappe 1 hoechste Stelle 1800 m, Etappe 2 2400 m, beide
+    Nullgradgrenze 2100 m. HTML: immer "2100 m" bzw. "1500 m" (absolut), die
+    Farbe bleibt relativ: Nullgrad ungetoent bzw. orange; Schneefall orange
+    bzw. rot. Der Bezug kommt je Etappe aus dem echten ``_build_stage_trend``.
+    RED heute: der Override schreibt "+300 m über höchster Stelle (2100 m)"."""
     _aktiviert(monkeypatch)
     trip = _trip((1200, 1800), (1500, 2400))
     rep = _bericht(trip, _ausblick(trip, lang), lang)
     zeilen = _html_zeilen(rep.email_html)
     assert zeilen == [_soll(lang, 1800), _soll(lang, 2400)], zeilen
     assert zeilen[0][0][1] != zeilen[1][0][1], "Nullgrad-Zellen beider Etappen gleich getoent"
-    assert MINUS in _html_tabelle(rep.email_html), "Minus nicht als U+2212 im HTML"
+    tabelle = _html_tabelle(rep.email_html)
+    assert "Stelle" not in tabelle and "point" not in tabelle, "relativer Text im HTML"
 
 
 # ---------------------------------------------------------------------------
@@ -276,10 +267,10 @@ def test_ausblick_html_zwei_etappen_verschiedene_farbe_und_relativer_text(monkey
 
 @pytest.mark.parametrize("lang", ["de", "en"])
 def test_ausblick_klartext_kompakt_telegram_de_en_gleiche_aussage(monkeypatch, lang):
-    """AC-2: Klartext und Telegram zeigen je Etappe denselben relativen Text
-    wie das HTML; die Kompakt-Zelle (``cells_ascii``) traegt dieselbe Form mit
-    U+2212, die Kompakt-Mail ihre 7bit-Faltung; Telegram ohne Toenung.
-    RED heute: absolute Werte in allen Kanaelen."""
+    """AC-5: Klartext und Telegram zeigen je Etappe denselben absoluten Text
+    wie das HTML; die Kompakt-Zelle (``cells_ascii``) traegt dieselbe Form,
+    die Kompakt-Mail ihre 7bit-Faltung; Telegram ohne Toenung.
+    RED heute: relativer Text in allen Kanaelen (der Override gilt fuer alle)."""
     _aktiviert(monkeypatch)
     trip = _trip((1200, 1800), (1500, 2400))
     rows = _ausblick(trip, lang)
@@ -297,7 +288,7 @@ def test_ausblick_klartext_kompakt_telegram_de_en_gleiche_aussage(monkeypatch, l
     assert "background" not in bubble and "<td" not in bubble, "Telegram-Zelle getoent"
 
     assert [r["cells_ascii"] for r in rows] == soll, [r.get("cells_ascii") for r in rows]
-    assert MINUS in rows[1]["cells_ascii"][0], "Kompakt-Zelle ohne U+2212"
+    assert all("Stelle" not in z and "point" not in z for r in rows for z in r["cells_ascii"])
 
     kompakt_trip = _trip((1200, 1800), (1500, 2400), email_format="compact")
     kompakt = _bericht(kompakt_trip, _ausblick(kompakt_trip, lang), lang).email_plain
@@ -313,8 +304,8 @@ def test_ausblick_klartext_kompakt_telegram_de_en_gleiche_aussage(monkeypatch, l
 def test_ausblick_etappe_ohne_hoehe_absolut_neutral_kein_fehler(monkeypatch):
     """AC-3: Etappe 1 hat nur EINEN Wegpunkt (``_compute_stage_stats`` -> {},
     keine hoechste Stelle; ``bezug_fuer(stage)`` saehe dagegen 1800 m) -> Zelle
-    absolut und ungetoent wie heute. Etappe 2 (2400 m) im selben Ausblick
-    bleibt relativ. RED heute: Etappe 2 absolut."""
+    absolut und ungetoent wie heute. Etappe 2 (2400 m) im selben Ausblick ist
+    absolut, aber relativ gefaerbt. RED heute: Etappe 2 relativ im Text."""
     _aktiviert(monkeypatch)
     trip = _trip((1800,), (1500, 2400))
     rep = _bericht(trip, _ausblick(trip, "de"), "de")
@@ -325,10 +316,10 @@ def test_ausblick_etappe_ohne_hoehe_absolut_neutral_kein_fehler(monkeypatch):
 
 
 def test_ausblick_schneefallgrenze_null_bleibt_strich(monkeypatch):
-    """AC-3 (Sonderfall Schneefallgrenze): ohne Wert bleibt "–", der Wert 0
-    bleibt wie ohne Aktivierung (absolut, nie "… unter höchster Stelle (0 m)");
-    die Nullgradgrenze derselben Zeilen ist relativ.
-    RED heute: Nullgrad-Zellen absolut."""
+    """AC-5 (Sonderfall Schneefallgrenze): ohne Wert bleibt "–", der Wert 0
+    bleibt wie ohne Aktivierung; die Nullgradgrenze derselben Zeilen ist
+    absolut, die Farbe relativ.
+    RED heute: Nullgrad-Zellen relativ."""
     trip = _trip((1200, 1800), (1500, 2400))
     werte = {trip.stages[0].date: (FZ, None), trip.stages[1].date: (FZ, 0)}
     vorher = _ausblick(trip, "de", werte)
@@ -340,7 +331,9 @@ def test_ausblick_schneefallgrenze_null_bleibt_strich(monkeypatch):
     assert nachher[1]["cells_ascii"][1] == vorher[1]["cells_ascii"][1]
     assert nachher[1]["cells_html"][1] == vorher[1]["cells_html"][1]
     assert "Stelle" not in nachher[1]["cells"][1]
-    assert [r["cells"][0] for r in nachher] == [_rel("de", 300, FZ), _rel("de", -300, FZ)]
+    assert [r["cells"][0] for r in nachher] == [_abs(FZ), _abs(FZ)]
+    assert [_stufe(_bg(r["cell_bg"][0])) for r in nachher] == [None, "orange"], (
+        [r["cell_bg"] for r in nachher])
 
 
 def test_ausblick_schneefallgrenze_null_ungetoent_bei_aktivem_gate(monkeypatch):
@@ -394,11 +387,11 @@ def _orte_mail(ort, lang: str) -> tuple[str, str]:
 
 @pytest.mark.parametrize("lang", ["de", "en"])
 def test_ausblick_orte_gleiche_zellform_kontext_ortshoehe(monkeypatch, lang):
-    """AC-4: Ort 1800 m, Nullgradgrenze 2100 m -> "+300 m über Ortshöhe
-    (2100 m)" in HTML und Klartext des echten Orts-Vergleichs. Gegenprobe:
-    derselbe Baustein ``build_outlook_row`` mit demselben Rohwert und Bezug im
-    Kontext "route" ergibt die Etappenform -- nur der Kontext wechselt den Text.
-    RED heute: "2100 m"."""
+    """Ort 1800 m, Nullgradgrenze 2100 m -> "2100 m" (absolut) in HTML und
+    Klartext des echten Orts-Vergleichs (``outlook.py`` ist geteilt, der
+    Override entfaellt fuer beide Kontexte). Gegenprobe: derselbe Baustein
+    ``build_outlook_row`` im Kontext "route" ergibt dieselbe Zelle und Farbe.
+    RED heute: "+300 m über Ortshöhe (2100 m)"."""
     from output.renderers.email.compare_html import _build_location_outlook_rows
     from output.renderers.email.outlook import build_outlook_row
     from services.weather_metrics import summarize_points
@@ -406,7 +399,7 @@ def test_ausblick_orte_gleiche_zellform_kontext_ortshoehe(monkeypatch, lang):
 
     _aktiviert(monkeypatch)
     ort = _ort(1800.0)
-    soll = [_rel(lang, 300, FZ, "ort"), _rel(lang, -300, SL, "ort")]
+    soll = [_abs(FZ), _abs(SL)]
     html, plain = _orte_mail(ort, lang)
     assert [[t for t, _s in z] for z in _html_zeilen(html)] == [soll], _html_zeilen(html)
     assert _klartext_zeilen(plain) == [soll], plain
@@ -418,20 +411,16 @@ def test_ausblick_orte_gleiche_zellform_kontext_ortshoehe(monkeypatch, lang):
     punkte = ort.outlook_hourly_data
     route = build_outlook_row(summarize_points(punkte), punkte, "Fr", ZoneInfo("Europe/Vienna"),
                               metrics=list(AUSBLICK), lang=lang, context="route", ampel=ampel)
-    assert route["cells"] == [_rel(lang, 300, FZ), _rel(lang, -300, SL)], route["cells"]
+    assert route["cells"] == soll, route["cells"]
     assert route["cell_bg"] == orte[0]["cell_bg"], "Farbe haengt am Kontext statt am Bezug"
 
 
-def test_ausblick_orte_bezug_gerundet_nicht_ganzzahlige_ortshoehe(monkeypatch):
-    """AC-4 (Adversary F003): nicht ganzzahlige Ortshoehe wird als Bezug
-    gerundet, BEVOR die Differenz gebildet wird. Die Aggregation liefert den
-    Rohwert schon ganzzahlig (2101 m); bei ganzzahligem Rohwert unterscheiden
-    sich beide Wege nur bei einem .5-Bezug und ungeradem Rohwert (Python
-    rundet .5 zur geraden Zahl): Ortshoehe 1800.5 -> Bezug 1800,
-    2101 - 1800 = +301; ohne Rundung des Bezugs round(300.5) = +300."""
+def test_ausblick_orte_nicht_ganzzahlige_ortshoehe_zeigt_absolut(monkeypatch):
+    """Nicht ganzzahlige Ortshoehe: die Zelle zeigt den absoluten Rohwert
+    (2101 m), nie eine Differenz zum Bezug."""
     _aktiviert(monkeypatch)
     html, plain = _orte_mail(_ort(1800.5, fz=2101), "de")
-    soll_fz = "+301 m über Ortshöhe (2101 m)"
+    soll_fz = "2101 m"
     assert _html_zeilen(html)[0][0][0] == soll_fz, _html_zeilen(html)
     assert _klartext_zeilen(plain)[0][0] == soll_fz, plain
 
@@ -441,10 +430,10 @@ def test_ausblick_orte_bezug_gerundet_nicht_ganzzahlige_ortshoehe(monkeypatch):
 # ---------------------------------------------------------------------------
 
 def test_trend_zeile_ohne_bezug_m_bleibt_neutral_absolut(monkeypatch):
-    """AC-5: ``trend_zeile`` ohne ``bezug_m`` (Pruefkatalog, #3091-Tests) bleibt
+    """``trend_zeile`` ohne ``bezug_m`` (Pruefkatalog, #3091-Tests) bleibt
     auch bei aktivem ``AMPEL_LESER`` absolut und ungetoent, ohne Fehler.
-    Gegenprobe: mit ``bezug_m`` die relative Form und Toenung.
-    RED heute: ``trend_zeile`` kennt ``bezug_m`` nicht (TypeError)."""
+    Gegenprobe: mit ``bezug_m`` bleibt der Text absolut, die Toenung relativ.
+    RED heute: mit ``bezug_m`` steht die relative Form in der Zelle."""
     from services.trip_report_scheduler import trend_zeile
     from services.weather_metrics import aggregate_stage
 
