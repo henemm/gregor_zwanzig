@@ -58,7 +58,7 @@ Grundlage: Analyse `docs/context/fix-2913-metrikliste-mockup.md` (maßgeblich, m
 
 ### Nicht-Ziele
 
-- **Sichtweite km statt m:** eigenes Issue #2946, hier nicht angefasst.
+- **Sichtweite km statt m:** eigenes Issue #2946, hier nicht angefasst. (Nachtrag #3727: mit #2946 zeigt der Reiter Wetter Meter, die Abnahme erwartet seither „m · Minimum“.)
 - **Zwei-Nutzer-Test:** nicht anwendbar (keine datenbewegenden Endpoints).
 - **Dark Mode:** nur „nicht kaputt“ (keine neuen Hardcode-Farben, Tokens tragen beide Themes); keine eigene Dark-Abnahme gegen das Mockup.
 - **Globale Änderung des Segmented-Atoms:** ausgeschlossen. CompareTabs, MTabBar, HorizonChip, VersandTab u. a. (17 Nutzer) bleiben optisch und im Verhalten unverändert.
@@ -166,7 +166,7 @@ Fertig ist die Scheibe, wenn die Metrik-Liste im Reiter Wetter von Trip und Orts
 - **AC-12:** Given Mockup und Staging / When die Abnahme läuft / Then entstehen Ganzseitenaufnahmen (trotz `main.overflow-auto` und `h-screen` die ganze Liste) bei 1280, 1024 und 390 px für Trip und Orte in DE und EN, die gemessenen Werte aus AC-1 bis AC-10 sind als automatische Zusicherung grün, und der Agent `mockup-bildpruefer` hat Mockup gegen Staging Zeile für Zeile verglichen; das Soll/Ist-Bild geht an den PO.
   - Test: Aufnahme-Spec liefert pro Kombination eine Bilddatei mit Höhe größer als Viewport-Höhe; Messzusicherungen laufen in `/e2e-verify`.
 
-- **AC-13:** Given die Sichtweite wird in km statt m angezeigt und Dark Mode ist aktiv / When die Metrik-Liste geöffnet wird / Then bleibt die km-Anzeige unverändert (Nicht-Ziel, #2946) und die Liste ist im Dark Mode lesbar und nicht kaputt (keine unlesbaren Texte, keine abgeschnittenen Elemente).
+- **AC-13:** (Einheit überholt durch #2946: Meter statt km, Nachtrag #3727) Given die Sichtweite wird in km statt m angezeigt und Dark Mode ist aktiv / When die Metrik-Liste geöffnet wird / Then bleibt die km-Anzeige unverändert (Nicht-Ziel, #2946) und die Liste ist im Dark Mode lesbar und nicht kaputt (keine unlesbaren Texte, keine abgeschnittenen Elemente).
   - Test: Playwright öffnet die Liste im Dark Mode und prüft, dass Text- und Hintergrundfarbe der Zeilen nicht identisch sind und kein Element über den Kartenrand hinausragt.
 
 ## Known Limitations / Risiken

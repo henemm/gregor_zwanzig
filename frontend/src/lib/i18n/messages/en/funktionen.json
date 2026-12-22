@@ -101,7 +101,7 @@
 	"funktionen.briefings.text2": "Telegram, SMS and Premium-SMS bring the same content in a shorter form: Telegram detailed or in compact style, SMS and Premium-SMS as a compact line with abbreviations.",
 	"funktionen.wetter.titel": "Weather tab: what the briefing contains",
 	"funktionen.wetter.text": "In the Weather tab you pick a template, for example alpine trekking, or put the values together yourself: which weather values, in which order and in which short form. For each value you set from when it counts as yellow, orange or red (“alert from”).",
-	"funktionen.wetter.text2": "The table “What goes where” shows per channel which value appears where; a preview shows the result. You save your own templates in your account.",
+	"funktionen.wetter.text2": "The table “What goes where” shows per channel which value appears where; “Send test” delivers the result straight to the channel you choose. You save your own templates in your account.",
 	"funktionen.alarme.titel": "Alerts and official warnings",
 	"funktionen.alarme.text": "Between briefings Gregor sends an alert when the weather for your route changes in a relevant way, and an all-clear when it calms down again. Early signs announce the onset of thunderstorms or heavy rain.",
 	"funktionen.alarme.text2": "Official warnings arrive as alerts too, with all-clear: Météo-France Vigilance, Meteoalarm, GeoSphere Austria, DWD, the Italian civil protection (DPC), avalanche bulletins from SLF, closures of mountain massifs and forest fire danger.",
