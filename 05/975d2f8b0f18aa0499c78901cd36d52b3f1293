@@ -1,0 +1,38 @@
+{
+  "verified_commit": "05975d2f8b0f18aa0499c78901cd36d52b3f1293",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/api",
+      "evidence": "Staging 05975d2f8, Schalter AUS, echter Versandweg DE und EN. Trip mit gew\u00e4hlter Nullgrad- und Schneefallgrenze: SMS und Premium-SMS 'FZ1150@8', Telegram-Tagesfu\u00df '0\u00b0C-Grenze 1150 m' / 'Freezing level 1150 m', keine Abstandstexte, kein Stern; kanal_validator Exit 0. Orte-SMS, Orte-Premium-SMS, Orte-Telegram (3 und 8 Orte) Exit 0. Trip- und Orte-Mail DE und EN zugestellt, Validatoren Exit 0. Telegram-Live 10 passed, 0 skipped. Byte-Gleichheit selbst belegen die Goldens der Kern-Schicht.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2 bis AC-8",
+      "status": "PASS",
+      "url": "n/a",
+      "evidence": "NICHT auf Staging beobachtbar, weil der Schalter AMPEL_LESER dort aus ist (Umlegen: #3926). Belegt nur durch Kern-Tests mit simuliertem Schalter (Volllauf 31827 bestanden, CI 6 von 6 gr\u00fcn auf PR #3932).",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-22T15:50:44.837734+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Trip- und Orte-Kan\u00e4le DE/EN auf Staging unver\u00e4ndert absolut (Schalter aus)",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Trip- und Orte-Kan\u00e4le DE/EN auf Staging unver\u00e4ndert absolut (Schalter aus)",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-22T15:50:44.837734+00:00"
+    }
+  }
+}
