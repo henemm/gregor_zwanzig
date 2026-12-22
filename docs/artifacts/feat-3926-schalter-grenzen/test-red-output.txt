@@ -1,0 +1,698 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.F.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 88%]
+FFFFFFFFF                                                                [100%]
+=================================== FAILURES ===================================
+_ test_ac1_kachel_html_und_klartext_exakt_mit_kritischer_stunde[de-freezing_level-ampel_orange] _
+tests/tdd/test_3926_schalter_grenzen.py:213: in test_ac1_kachel_html_und_klartext_exakt_mit_kritischer_stunde
+    assert _kachel(aus, metrik) == (soll, ton)
+E   AssertionError: assert ('0°-Linie 2....0', 'neutral') == ('0°-Linie 2....ampel_orange')
+E     
+E     At index 0 diff: '0°-Linie 2.350–2.800 m · Max 14:00' != '0°-Linie 2.350–2.800 m · 09:00'
+E     Use -v to get more diff
+_ test_ac1_kachel_html_und_klartext_exakt_mit_kritischer_stunde[de-snowfall_limit-ampel_red] _
+tests/tdd/test_3926_schalter_grenzen.py:213: in test_ac1_kachel_html_und_klartext_exakt_mit_kritischer_stunde
+    assert _kachel(aus, metrik) == (soll, ton)
+           ^^^^^^^^^^^^^^^^^^^^
+tests/tdd/test_3926_schalter_grenzen.py:176: in _kachel
+    return tripmail._pille(aus["html"], KACHEL[(aus["lang"], metrik)] + " ")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/test_2799_s7b2b_tripmail.py:111: in _pille
+    assert len(treffer) == 1, f"genau eine Pille {anfaenge} erwartet: {_pillen(html)}"
+E   AssertionError: genau eine Pille ('Schneefallgrenze ',) erwartet: {'15°C · Max 04:00': '#dcf2e1', 'Nacht 15°': '#dcf2e1', 'gef. -3.0 – 13.0°C · Max 04:00': '#fdf2c4', 'Wind >30 km/h ab 04:00 · max 35 (04:00)': '#fdf2c4', 'Böen >35 km/h ab 04:00 · max 55 (04:00)': '#fbe0c4', 'Regen ab 04:00 · 32 mm': '#fdf2c4', 'Regen-W. >30% ab 04:00 · max 60% (04:00)': '#fbe0c4', '50–70% bewölkt · Max 10:00': '#fdf2c4', 'Tiefe Wolken 40–60 %': '#fdf2c4', 'Taupunkt min 19.0°C (04:00)': '#fbe0c4', 'Sonne 0.5h': '#fbe0c4', 'UV max 7.0 (04:00)': '#fdf2c4', 'Sicht min 8.0 km (04:00)': '#dcf2e1', '0°-Linie 2.350–2.800 m · Max 14:00': '#dde8f3'}
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_ac1_kachel_html_und_klartext_exakt_mit_kritischer_stunde[en-freezing_level-ampel_orange] _
+tests/tdd/test_3926_schalter_grenzen.py:213: in test_ac1_kachel_html_und_klartext_exakt_mit_kritischer_stunde
+    assert _kachel(aus, metrik) == (soll, ton)
+E   AssertionError: assert ('Freezing le...0', 'neutral') == ('Freezing le...ampel_orange')
+E     
+E     At index 0 diff: 'Freezing level 2.350–2.800 m · Max 14:00' != 'Freezing level 2.350–2.800 m · 09:00'
+E     Use -v to get more diff
+_ test_ac1_kachel_html_und_klartext_exakt_mit_kritischer_stunde[en-snowfall_limit-ampel_red] _
+tests/tdd/test_3926_schalter_grenzen.py:213: in test_ac1_kachel_html_und_klartext_exakt_mit_kritischer_stunde
+    assert _kachel(aus, metrik) == (soll, ton)
+           ^^^^^^^^^^^^^^^^^^^^
+tests/tdd/test_3926_schalter_grenzen.py:176: in _kachel
+    return tripmail._pille(aus["html"], KACHEL[(aus["lang"], metrik)] + " ")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/test_2799_s7b2b_tripmail.py:111: in _pille
+    assert len(treffer) == 1, f"genau eine Pille {anfaenge} erwartet: {_pillen(html)}"
+E   AssertionError: genau eine Pille ('Snow line ',) erwartet: {'15°C · Max 04:00': '#dcf2e1', 'Night 15°': '#dcf2e1', 'feels -3.0 – 13.0°C · Max 04:00': '#fdf2c4', 'Wind >30 km/h from 04:00 · max 35 (04:00)': '#fdf2c4', 'Wind gusts >35 km/h from 04:00 · max 55 (04:00)': '#fbe0c4', 'Rain from 04:00 · 32 mm': '#fdf2c4', 'Rain prob. >30% from 04:00 · max 60% (04:00)': '#fbe0c4', '50–70% cloud cover · Max 10:00': '#fdf2c4', 'Low clouds 40–60 %': '#fdf2c4', 'Dew point min 19.0°C (04:00)': '#fbe0c4', 'Sun 0.5h': '#fbe0c4', 'UV max 7.0 (04:00)': '#fdf2c4', 'Visibility min 8.0 km (04:00)': '#dcf2e1', 'Freezing level 2.350–2.800 m · Max 14:00': '#dde8f3'}
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_ac1_kachel_kompakt_exakt_mit_stufe[de-freezing_level-!! 0-Linie 2.350-2.800 m - 09:00-!! Freezing level 2.350-2.800 m - 09:00] _
+tests/tdd/test_3926_schalter_grenzen.py:226: in test_ac1_kachel_kompakt_exakt_mit_stufe
+    assert _klartextzeile(aus, metrik, "compact") == {"de": soll_de, "en": soll_en}[lang]
+E   AssertionError: assert '0-Linie 2.35...m - Max 14:00' == '!! 0-Linie 2...800 m - 09:00'
+E     
+E     - !! 0-Linie 2.350-2.800 m - 09:00
+E     ? ---                        ^^
+E     + 0-Linie 2.350-2.800 m - Max 14:00
+E     ?                         ^^^^^^
+_ test_ac1_kachel_kompakt_exakt_mit_stufe[de-snowfall_limit-!!! Schneefallgrenze 1.850-2.300 m - 09:00-!!! Snow line 1.850-2.300 m - 09:00] _
+tests/tdd/test_3926_schalter_grenzen.py:226: in test_ac1_kachel_kompakt_exakt_mit_stufe
+    assert _klartextzeile(aus, metrik, "compact") == {"de": soll_de, "en": soll_en}[lang]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/test_3926_schalter_grenzen.py:186: in _klartextzeile
+    assert len(treffer) == 1, f"genau eine {teil}-Kachelzeile {name!r}: {treffer}"
+E   AssertionError: genau eine compact-Kachelzeile 'Schneefallgrenze': []
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_ac1_kachel_kompakt_exakt_mit_stufe[en-freezing_level-!! 0-Linie 2.350-2.800 m - 09:00-!! Freezing level 2.350-2.800 m - 09:00] _
+tests/tdd/test_3926_schalter_grenzen.py:226: in test_ac1_kachel_kompakt_exakt_mit_stufe
+    assert _klartextzeile(aus, metrik, "compact") == {"de": soll_de, "en": soll_en}[lang]
+E   AssertionError: assert 'Freezing lev...m - Max 14:00' == '!! Freezing ...800 m - 09:00'
+E     
+E     - !! Freezing level 2.350-2.800 m - 09:00
+E     ? ---                               ^^
+E     + Freezing level 2.350-2.800 m - Max 14:00
+E     ?                                ^^^^^^
+_ test_ac1_kachel_kompakt_exakt_mit_stufe[en-snowfall_limit-!!! Schneefallgrenze 1.850-2.300 m - 09:00-!!! Snow line 1.850-2.300 m - 09:00] _
+tests/tdd/test_3926_schalter_grenzen.py:226: in test_ac1_kachel_kompakt_exakt_mit_stufe
+    assert _klartextzeile(aus, metrik, "compact") == {"de": soll_de, "en": soll_en}[lang]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/test_3926_schalter_grenzen.py:186: in _klartextzeile
+    assert len(treffer) == 1, f"genau eine {teil}-Kachelzeile {name!r}: {treffer}"
+E   AssertionError: genau eine compact-Kachelzeile 'Snow line': []
+E   assert 0 == 1
+E    +  where 0 = len([])
+_____________ test_ac1_neue_kachel_steht_an_der_stelle_der_auswahl _____________
+tests/tdd/test_3926_schalter_grenzen.py:235: in test_ac1_neue_kachel_steht_an_der_stelle_der_auswahl
+    assert namen[-2:] == [SOLL_KACHEL[("de", FZ)], SOLL_KACHEL[("de", SL)]], namen
+E   AssertionError: ['15°C · Max 04:00', 'Nacht 15°', 'gef. -3.0 – 13.0°C · Max 04:00', 'Wind >30 km/h ab 04:00 · max 35 (04:00)', 'Böen >35 km/h ab 04:00 · max 55 (04:00)', 'Regen ab 04:00 · 32 mm', ...]
+E   assert ['Sicht min 8... · Max 14:00'] == ['0°-Linie 2....00 m · 09:00']
+E     
+E     At index 0 diff: 'Sicht min 8.0 km (04:00)' != '0°-Linie 2.350–2.800 m · 09:00'
+E     Use -v to get more diff
+_______________ test_ac1_stundenspalten_beider_grenzen_gefaerbt ________________
+tests/tdd/test_3926_schalter_grenzen.py:241: in test_ac1_stundenspalten_beider_grenzen_gefaerbt
+    assert fz["09"] == ("2350", "orange"), fz
+E   AssertionError: {'04': ('2600', 'ungetoent'), '05': ('2600', 'ungetoent'), '06': ('2600', 'ungetoent'), '07': ('2600', 'ungetoent'), ...}
+E   assert ('2350', 'ungetoent') == ('2350', 'orange')
+E     
+E     At index 1 diff: 'ungetoent' != 'orange'
+E     Use -v to get more diff
+_______ test_ac2_telegram_ampelpunkt_achtung_und_datenhinweis_exakt[de] ________
+tests/tdd/test_3926_schalter_grenzen.py:261: in test_ac2_telegram_ampelpunkt_achtung_und_datenhinweis_exakt
+    assert _blick(aus) == zeilen
+E   AssertionError: assert ['🏔️ Nullgrad...0 m · 15 Uhr'] == ['🟠 🏔️ <b>Nul...</b> · 9 Uhr']
+E     
+E     At index 0 diff: '🏔️ Nullgradgrenze 2350 – 2800 m · 14 Uhr' != '🟠 🏔️ <b>Nullgradgrenze 2350 – 2800 m</b> · 9 Uhr'
+E     Use -v to get more diff
+_______ test_ac2_telegram_ampelpunkt_achtung_und_datenhinweis_exakt[en] ________
+tests/tdd/test_3926_schalter_grenzen.py:261: in test_ac2_telegram_ampelpunkt_achtung_und_datenhinweis_exakt
+    assert _blick(aus) == zeilen
+E   AssertionError: assert ['🏔️ Freezing...00 m · 15:00'] == ['🟠 🏔️ <b>Fre...m</b> · 9:00']
+E     
+E     At index 0 diff: '🏔️ Freezing level 2350 – 2800 m · 14:00' != '🟠 🏔️ <b>Freezing level 2350 – 2800 m</b> · 9:00'
+E     Use -v to get more diff
+____ test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde[alpen] _____
+tests/tdd/test_3926_schalter_grenzen.py:294: in test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde
+    assert "Max" not in text, text
+E   AssertionError: 0°-Linie 2.350–2.800 m · Max 14:00
+E   assert 'Max' not in '0°-Linie 2.... · Max 14:00'
+E     
+E     'Max' is contained here:
+E       0°-Linie 2.350–2.800 m · Max 14:00
+E     ?                          +++
+__ test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde[skitouren] ___
+tests/tdd/test_3926_schalter_grenzen.py:294: in test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde
+    assert "Max" not in text, text
+E   AssertionError: 0°-Linie 2.500–3.300 m · Max 09:00
+E   assert 'Max' not in '0°-Linie 2.... · Max 09:00'
+E     
+E     'Max' is contained here:
+E       0°-Linie 2.500–3.300 m · Max 09:00
+E     ?                          +++
+__ test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde[unkritisch] __
+tests/tdd/test_3926_schalter_grenzen.py:294: in test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde
+    assert "Max" not in text, text
+E   AssertionError: 0°-Linie 2.750–3.000 m · Max 14:00
+E   assert 'Max' not in '0°-Linie 2.... · Max 14:00'
+E     
+E     'Max' is contained here:
+E       0°-Linie 2.750–3.000 m · Max 14:00
+E     ?                          +++
+_ test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde[ohne-hoehe-alpen] _
+tests/tdd/test_3926_schalter_grenzen.py:294: in test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde
+    assert "Max" not in text, text
+E   AssertionError: 0°-Linie 2.350–2.800 m · Max 14:00
+E   assert 'Max' not in '0°-Linie 2.... · Max 14:00'
+E     
+E     'Max' is contained here:
+E       0°-Linie 2.350–2.800 m · Max 14:00
+E     ?                          +++
+_ test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde[ohne-hoehe-skitouren] _
+tests/tdd/test_3926_schalter_grenzen.py:294: in test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde
+    assert "Max" not in text, text
+E   AssertionError: 0°-Linie 2.500–3.300 m · Max 09:00
+E   assert 'Max' not in '0°-Linie 2.... · Max 09:00'
+E     
+E     'Max' is contained here:
+E       0°-Linie 2.500–3.300 m · Max 09:00
+E     ?                          +++
+_ test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde[gleichstand-alpen] _
+tests/tdd/test_3926_schalter_grenzen.py:294: in test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde
+    assert "Max" not in text, text
+E   AssertionError: 0°-Linie 2.350–2.800 m · Max 14:00
+E   assert 'Max' not in '0°-Linie 2.... · Max 14:00'
+E     
+E     'Max' is contained here:
+E       0°-Linie 2.350–2.800 m · Max 14:00
+E     ?                          +++
+_ test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde[gleichstand-skitouren] _
+tests/tdd/test_3926_schalter_grenzen.py:294: in test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde
+    assert "Max" not in text, text
+E   AssertionError: 0°-Linie 2.500–3.300 m · Max 09:00
+E   assert 'Max' not in '0°-Linie 2.... · Max 09:00'
+E     
+E     'Max' is contained here:
+E       0°-Linie 2.500–3.300 m · Max 09:00
+E     ?                          +++
+_ test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde[verschiedene-stunden] _
+tests/tdd/test_3926_schalter_grenzen.py:294: in test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde
+    assert "Max" not in text, text
+E   AssertionError: 0°-Linie 2.690–3.000 m · Max 14:00
+E   assert 'Max' not in '0°-Linie 2.... · Max 14:00'
+E     
+E     'Max' is contained here:
+E       0°-Linie 2.690–3.000 m · Max 14:00
+E     ?                          +++
+_ test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde[nur-schneefall] _
+tests/tdd/test_3926_schalter_grenzen.py:294: in test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde
+    assert "Max" not in text, text
+E   AssertionError: 0°-Linie 2.750–3.000 m · Max 14:00
+E   assert 'Max' not in '0°-Linie 2.... · Max 14:00'
+E     
+E     'Max' is contained here:
+E       0°-Linie 2.750–3.000 m · Max 14:00
+E     ?                          +++
+__ test_ac11_unkritischer_tag_kachel_exakt_ohne_uhrzeit_und_warnfarbe[spanne] __
+tests/tdd/test_3926_schalter_grenzen.py:310: in test_ac11_unkritischer_tag_kachel_exakt_ohne_uhrzeit_und_warnfarbe
+    assert text == soll
+E   AssertionError: assert '0°-Linie 2.7...m · Max 14:00' == '0°-Linie 2.750–3.000 m'
+E     
+E     - 0°-Linie 2.750–3.000 m
+E     + 0°-Linie 2.750–3.000 m · Max 14:00
+E     ?                       ++++++++++++
+_ test_ac11_unkritischer_tag_kachel_exakt_ohne_uhrzeit_und_warnfarbe[einzelwert] _
+tests/tdd/test_3926_schalter_grenzen.py:310: in test_ac11_unkritischer_tag_kachel_exakt_ohne_uhrzeit_und_warnfarbe
+    assert text == soll
+E   AssertionError: assert '0°-Linie 2.900 m · Max 04:00' == '0°-Linie 2.900 m'
+E     
+E     - 0°-Linie 2.900 m
+E     + 0°-Linie 2.900 m · Max 04:00
+_________ test_ac3_drei_orte_gleiche_zahl_stufe_nach_eigener_hoehe[de] _________
+tests/tdd/test_3926_schalter_grenzen.py:357: in test_ac3_drei_orte_gleiche_zahl_stufe_nach_eigener_hoehe
+    _pruefe_ort(aus, i, name, FZ, 2350, stufe_fz)
+tests/tdd/test_3926_schalter_grenzen.py:345: in _pruefe_ort
+    assert orte_html._zeile(aus["html"], lang, metrik)[spalte] == (text, stufe), (name, metrik)
+E   AssertionError: ('Talort', 'freezing_level')
+E   assert ('2594 m', None) == ('2350 m', None)
+E     
+E     At index 0 diff: '2594 m' != '2350 m'
+E     Use -v to get more diff
+_________ test_ac3_drei_orte_gleiche_zahl_stufe_nach_eigener_hoehe[en] _________
+tests/tdd/test_3926_schalter_grenzen.py:357: in test_ac3_drei_orte_gleiche_zahl_stufe_nach_eigener_hoehe
+    _pruefe_ort(aus, i, name, FZ, 2350, stufe_fz)
+tests/tdd/test_3926_schalter_grenzen.py:345: in _pruefe_ort
+    assert orte_html._zeile(aus["html"], lang, metrik)[spalte] == (text, stufe), (name, metrik)
+E   AssertionError: ('Talort', 'freezing_level')
+E   assert ('2594 m', None) == ('2350 m', None)
+E     
+E     At index 0 diff: '2594 m' != '2350 m'
+E     Use -v to get more diff
+_____ test_ac3_zwei_nutzer_gleiche_ortskennung_vermischen_sich_nicht[ABA] ______
+tests/tdd/test_3926_schalter_grenzen.py:369: in test_ac3_zwei_nutzer_gleiche_ortskennung_vermischen_sich_nicht
+    _pruefe_ort(aus, 0, "Hof", FZ, 2350, stufe_fz)
+tests/tdd/test_3926_schalter_grenzen.py:345: in _pruefe_ort
+    assert orte_html._zeile(aus["html"], lang, metrik)[spalte] == (text, stufe), (name, metrik)
+E   AssertionError: ('Hof', 'freezing_level')
+E   assert ('2594 m', None) == ('2350 m', 'yellow')
+E     
+E     At index 0 diff: '2594 m' != '2350 m'
+E     Use -v to get more diff
+_____ test_ac3_zwei_nutzer_gleiche_ortskennung_vermischen_sich_nicht[BAB] ______
+tests/tdd/test_3926_schalter_grenzen.py:369: in test_ac3_zwei_nutzer_gleiche_ortskennung_vermischen_sich_nicht
+    _pruefe_ort(aus, 0, "Hof", FZ, 2350, stufe_fz)
+tests/tdd/test_3926_schalter_grenzen.py:345: in _pruefe_ort
+    assert orte_html._zeile(aus["html"], lang, metrik)[spalte] == (text, stufe), (name, metrik)
+E   AssertionError: ('Hof', 'freezing_level')
+E   assert ('2594 m', None) == ('2350 m', 'orange')
+E     
+E     At index 0 diff: '2594 m' != '2350 m'
+E     Use -v to get more diff
+______ test_ac4_trip_ohne_hoehe_alle_kanaele_ungefaerbt_ohne_hinweis[de] _______
+tests/tdd/test_3926_schalter_grenzen.py:386: in test_ac4_trip_ohne_hoehe_alle_kanaele_ungefaerbt_ohne_hinweis
+    assert _kachel(aus, metrik) == (soll, "neutral")
+E   AssertionError: assert ('0°-Linie 2....0', 'neutral') == ('0°-Linie 2....m', 'neutral')
+E     
+E     At index 0 diff: '0°-Linie 2.350–2.800 m · Max 14:00' != '0°-Linie 2.350–2.800 m'
+E     Use -v to get more diff
+______ test_ac4_trip_ohne_hoehe_alle_kanaele_ungefaerbt_ohne_hinweis[en] _______
+tests/tdd/test_3926_schalter_grenzen.py:386: in test_ac4_trip_ohne_hoehe_alle_kanaele_ungefaerbt_ohne_hinweis
+    assert _kachel(aus, metrik) == (soll, "neutral")
+E   AssertionError: assert ('Freezing le...0', 'neutral') == ('Freezing le...m', 'neutral')
+E     
+E     At index 0 diff: 'Freezing level 2.350–2.800 m · Max 14:00' != 'Freezing level 2.350–2.800 m'
+E     Use -v to get more diff
+_______ test_ac4_ort_ohne_hoehe_alle_kanaele_ungefaerbt_ohne_hinweis[de] _______
+tests/tdd/test_3926_schalter_grenzen.py:401: in test_ac4_ort_ohne_hoehe_alle_kanaele_ungefaerbt_ohne_hinweis
+    _pruefe_ort(aus, 0, "Ohne", FZ, 2350, None)
+tests/tdd/test_3926_schalter_grenzen.py:345: in _pruefe_ort
+    assert orte_html._zeile(aus["html"], lang, metrik)[spalte] == (text, stufe), (name, metrik)
+E   AssertionError: ('Ohne', 'freezing_level')
+E   assert ('2594 m', None) == ('2350 m', None)
+E     
+E     At index 0 diff: '2594 m' != '2350 m'
+E     Use -v to get more diff
+_______ test_ac4_ort_ohne_hoehe_alle_kanaele_ungefaerbt_ohne_hinweis[en] _______
+tests/tdd/test_3926_schalter_grenzen.py:401: in test_ac4_ort_ohne_hoehe_alle_kanaele_ungefaerbt_ohne_hinweis
+    _pruefe_ort(aus, 0, "Ohne", FZ, 2350, None)
+tests/tdd/test_3926_schalter_grenzen.py:345: in _pruefe_ort
+    assert orte_html._zeile(aus["html"], lang, metrik)[spalte] == (text, stufe), (name, metrik)
+E   AssertionError: ('Ohne', 'freezing_level')
+E   assert ('2594 m', None) == ('2350 m', None)
+E     
+E     At index 0 diff: '2594 m' != '2350 m'
+E     Use -v to get more diff
+______ test_ac5_trip_und_ort_alle_kanaele_dieselbe_zahl_und_stufe[alpen] _______
+tests/tdd/test_3926_schalter_grenzen.py:430: in test_ac5_trip_und_ort_alle_kanaele_dieselbe_zahl_und_stufe
+    assert orte._token(quelle, "SL") == f"SL{sl}", (kanal, quelle)
+E   AssertionError: ('sms', 'E1 N15 D15/15 TF-3@6 FN-3 FD-3@6/13 W35@4 G55@4 R2.0@4 PR60%@4 CT70@10 CL55@9(60@10) DP19@4 SU0 UV7@4 VS- FZ2350@9 SL2000')
+E   assert 'SL2000' == 'SL1850'
+E     
+E     - SL1850
+E     + SL2000
+____ test_ac5_trip_und_ort_alle_kanaele_dieselbe_zahl_und_stufe[skitouren] _____
+tests/tdd/test_3926_schalter_grenzen.py:429: in test_ac5_trip_und_ort_alle_kanaele_dieselbe_zahl_und_stufe
+    assert orte._token(quelle, "FZ") == f"FZ{fz}@9", (kanal, quelle)
+E   AssertionError: ('sms', 'E1 N15 D15@4/15@4 TF- FN-3 FD-3/13 W35@4 G55@4 R2.0@4 PR60%@4 CT70@10 CL40@4(60@10) DP19@4 SU0 UV7@4 VS- FZ2500@14 SL2000')
+E   assert 'FZ2500@14' == 'FZ3300@9'
+E     
+E     - FZ3300@9
+E     + FZ2500@14
+_________ test_ac6_ausblick_gleiche_zahl_zwei_stufen_in_einer_mail[de] _________
+tests/tdd/test_3926_schalter_grenzen.py:451: in test_ac6_ausblick_gleiche_zahl_zwei_stufen_in_einer_mail
+    assert ausblick._html_zeilen(bericht.email_html) == [
+E   AssertionError: assert [[('2100 m', ...00 m', None)]] == [[('2100 m', ...0 m', 'red')]]
+E     
+E     At index 0 diff: [('2100 m', None), ('1500 m', None)] != [('2100 m', None), ('1500 m', 'orange')]
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_________ test_ac6_ausblick_gleiche_zahl_zwei_stufen_in_einer_mail[en] _________
+tests/tdd/test_3926_schalter_grenzen.py:451: in test_ac6_ausblick_gleiche_zahl_zwei_stufen_in_einer_mail
+    assert ausblick._html_zeilen(bericht.email_html) == [
+E   AssertionError: assert [[('2100 m', ...00 m', None)]] == [[('2100 m', ...0 m', 'red')]]
+E     
+E     At index 0 diff: [('2100 m', None), ('1500 m', None)] != [('2100 m', None), ('1500 m', 'orange')]
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+____________ test_ac7_trip_korrekte_mail_ohne_befund[de-mit-hoehe] _____________
+tests/tdd/test_3926_schalter_grenzen.py:513: in test_ac7_trip_korrekte_mail_ohne_befund
+    assert {m: _spalte(aus["html"], SPALTE[m])["09"][1] for m in (FZ, SL)} == soll
+E   AssertionError: assert {'freezing_le...: 'ungetoent'} == {'freezing_le...limit': 'red'}
+E     
+E     Differing items:
+E     {'snowfall_limit': 'ungetoent'} != {'snowfall_limit': 'red'}
+E     {'freezing_level': 'ungetoent'} != {'freezing_level': 'orange'}
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.regen_ab {ab}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.regen_ab {summe}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.regen_gesamt {summe}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.regenw_ereignis {schwelle}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.regenw_ereignis {ab}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.regenw_ereignis {spitze}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.regenw_ereignis {um}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.regenw_max {spitze}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.regenw_max {um}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.gewitter_stufe {stufe}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.sicht_ereignis {schwelle}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.sicht_ereignis {ab}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.sicht_ereignis {wert}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.sicht_ereignis {um}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.sicht_min {wert}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.sicht_min {um}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.feuchte_ereignis {schwelle}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.feuchte_ereignis {ab}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.feuchte_ereignis {spitze}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.feuchte_ereignis {um}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.feuchte_bereich {min}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.feuchte_bereich {max}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.feuchte_bereich {um}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.nullgradlinie {wert}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.nullgradlinie {zeit}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.taupunkt {wert}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.taupunkt {zeit}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.sonne {wert}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.bewoelkt {wert}
+WARNING  i18n:catalog.py:39 i18n placeholder: mail.pille.bewoelkt {zeit}
+____________ test_ac7_trip_korrekte_mail_ohne_befund[en-mit-hoehe] _____________
+tests/tdd/test_3926_schalter_grenzen.py:513: in test_ac7_trip_korrekte_mail_ohne_befund
+    assert {m: _spalte(aus["html"], SPALTE[m])["09"][1] for m in (FZ, SL)} == soll
+E   AssertionError: assert {'freezing_le...: 'ungetoent'} == {'freezing_le...limit': 'red'}
+E     
+E     Differing items:
+E     {'snowfall_limit': 'ungetoent'} != {'snowfall_limit': 'red'}
+E     {'freezing_level': 'ungetoent'} != {'freezing_level': 'orange'}
+E     Use -v to get more diff
+__________ test_ac7_trip_falsche_farbe_ist_befund[freezing_level-red] __________
+tests/tdd/test_3926_schalter_grenzen.py:523: in test_ac7_trip_falsche_farbe_ist_befund
+    assert not ok and any(SPALTE[metrik] in f for f in fehler), (
+E   AssertionError: freezing_level red um 9 Uhr nicht gemeldet: []
+E   assert (not True)
+________ test_ac7_trip_falsche_farbe_ist_befund[freezing_level-yellow] _________
+tests/tdd/test_3926_schalter_grenzen.py:523: in test_ac7_trip_falsche_farbe_ist_befund
+    assert not ok and any(SPALTE[metrik] in f for f in fehler), (
+E   AssertionError: freezing_level yellow um 9 Uhr nicht gemeldet: []
+E   assert (not True)
+_________ test_ac7_trip_falsche_farbe_ist_befund[freezing_level-None] __________
+tests/tdd/test_3926_schalter_grenzen.py:523: in test_ac7_trip_falsche_farbe_ist_befund
+    assert not ok and any(SPALTE[metrik] in f for f in fehler), (
+E   AssertionError: freezing_level ungetoent um 9 Uhr nicht gemeldet: []
+E   assert (not True)
+________ test_ac7_trip_falsche_farbe_ist_befund[snowfall_limit-orange] _________
+tests/tdd/test_3926_schalter_grenzen.py:523: in test_ac7_trip_falsche_farbe_ist_befund
+    assert not ok and any(SPALTE[metrik] in f for f in fehler), (
+E   AssertionError: snowfall_limit orange um 9 Uhr nicht gemeldet: []
+E   assert (not True)
+_________ test_ac7_trip_falsche_farbe_ist_befund[snowfall_limit-None] __________
+tests/tdd/test_3926_schalter_grenzen.py:523: in test_ac7_trip_falsche_farbe_ist_befund
+    assert not ok and any(SPALTE[metrik] in f for f in fehler), (
+E   AssertionError: snowfall_limit ungetoent um 9 Uhr nicht gemeldet: []
+E   assert (not True)
+__ test_ac7_trip_farbe_trotz_unbekannter_hoehe_ist_befund[de-freezing_level] ___
+tests/tdd/test_3926_schalter_grenzen.py:533: in test_ac7_trip_farbe_trotz_unbekannter_hoehe_ist_befund
+    assert not ok and any(SPALTE[metrik] in f for f in fehler), fehler
+E   AssertionError: []
+E   assert (not True)
+__ test_ac7_trip_farbe_trotz_unbekannter_hoehe_ist_befund[de-snowfall_limit] ___
+tests/tdd/test_3926_schalter_grenzen.py:533: in test_ac7_trip_farbe_trotz_unbekannter_hoehe_ist_befund
+    assert not ok and any(SPALTE[metrik] in f for f in fehler), fehler
+E   AssertionError: []
+E   assert (not True)
+__ test_ac7_trip_farbe_trotz_unbekannter_hoehe_ist_befund[en-freezing_level] ___
+tests/tdd/test_3926_schalter_grenzen.py:533: in test_ac7_trip_farbe_trotz_unbekannter_hoehe_ist_befund
+    assert not ok and any(SPALTE[metrik] in f for f in fehler), fehler
+E   AssertionError: []
+E   assert (not True)
+__ test_ac7_trip_farbe_trotz_unbekannter_hoehe_ist_befund[en-snowfall_limit] ___
+tests/tdd/test_3926_schalter_grenzen.py:533: in test_ac7_trip_farbe_trotz_unbekannter_hoehe_ist_befund
+    assert not ok and any(SPALTE[metrik] in f for f in fehler), fehler
+E   AssertionError: []
+E   assert (not True)
+______________ test_ac7_trip_alte_relative_form_ist_befund[de-fz] ______________
+tests/tdd/test_3926_schalter_grenzen.py:549: in test_ac7_trip_alte_relative_form_ist_befund
+    assert not ok and fehler, f"relative Altform {alt!r} nicht gemeldet"
+E   AssertionError: relative Altform '0°-Linie −50 m unter höchster Stelle (2350 m) · 09:00' nicht gemeldet
+E   assert (not True)
+______________ test_ac7_trip_alte_relative_form_ist_befund[de-sl] ______________
+tests/tdd/test_3926_schalter_grenzen.py:546: in test_ac7_trip_alte_relative_form_ist_befund
+    html, plain = (_kachel_umschreiben(aus[teil], KACHEL[(lang, metrik)], alt)
+    ^^^^^^^^^^^
+tests/tdd/test_3926_schalter_grenzen.py:546: in <genexpr>
+    html, plain = (_kachel_umschreiben(aus[teil], KACHEL[(lang, metrik)], alt)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/test_3926_schalter_grenzen.py:502: in _kachel_umschreiben
+    assert anzahl == 1, f"Testaufbau: genau eine Kachel {name!r}: {anzahl}"
+E   AssertionError: Testaufbau: genau eine Kachel 'Schneefallgrenze': 0
+E   assert 0 == 1
+______________ test_ac7_trip_alte_relative_form_ist_befund[en-fz] ______________
+tests/tdd/test_3926_schalter_grenzen.py:549: in test_ac7_trip_alte_relative_form_ist_befund
+    assert not ok and fehler, f"relative Altform {alt!r} nicht gemeldet"
+E   AssertionError: relative Altform 'Freezing level −50 m below highest point (2350 m) · 09:00' nicht gemeldet
+E   assert (not True)
+______________ test_ac7_trip_alte_relative_form_ist_befund[en-sl] ______________
+tests/tdd/test_3926_schalter_grenzen.py:546: in test_ac7_trip_alte_relative_form_ist_befund
+    html, plain = (_kachel_umschreiben(aus[teil], KACHEL[(lang, metrik)], alt)
+    ^^^^^^^^^^^
+tests/tdd/test_3926_schalter_grenzen.py:546: in <genexpr>
+    html, plain = (_kachel_umschreiben(aus[teil], KACHEL[(lang, metrik)], alt)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/test_3926_schalter_grenzen.py:502: in _kachel_umschreiben
+    assert anzahl == 1, f"Testaufbau: genau eine Kachel {name!r}: {anzahl}"
+E   AssertionError: Testaufbau: genau eine Kachel 'Snow line': 0
+E   assert 0 == 1
+________ test_ac7_trip_hoehe_der_mail_passt_zu_keiner_etappe_ist_befund ________
+tests/tdd/test_3926_schalter_grenzen.py:561: in test_ac7_trip_hoehe_der_mail_passt_zu_keiner_etappe_ist_befund
+    assert not ok and any("2400" in f for f in fehler), fehler
+E   AssertionError: []
+E   assert (not True)
+_________________ test_ac7_orte_korrekte_mail_ohne_befund[de] __________________
+tests/tdd/test_3926_schalter_grenzen.py:582: in test_ac7_orte_korrekte_mail_ohne_befund
+    assert orte_html._zeile(html, lang, FZ) == [("2350 m", "orange"), ("2350 m", None)]
+E   AssertionError: assert [('2594 m', N...594 m', None)] == [('2350 m', '...350 m', None)]
+E     
+E     At index 0 diff: ('2594 m', None) != ('2350 m', 'orange')
+E     Use -v to get more diff
+_________________ test_ac7_orte_korrekte_mail_ohne_befund[en] __________________
+tests/tdd/test_3926_schalter_grenzen.py:582: in test_ac7_orte_korrekte_mail_ohne_befund
+    assert orte_html._zeile(html, lang, FZ) == [("2350 m", "orange"), ("2350 m", None)]
+E   AssertionError: assert [('2594 m', N...594 m', None)] == [('2350 m', '...350 m', None)]
+E     
+E     At index 0 diff: ('2594 m', None) != ('2350 m', 'orange')
+E     Use -v to get more diff
+___ test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund[fz-gelb-de] ____
+tests/tdd/test_3926_schalter_grenzen.py:600: in test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund
+    assert not ok and any(label in f for f in fehler), fehler
+E   AssertionError: []
+E   assert (not True)
+___ test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund[fz-gelb-en] ____
+tests/tdd/test_3926_schalter_grenzen.py:600: in test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund
+    assert not ok and any(label in f for f in fehler), fehler
+E   AssertionError: []
+E   assert (not True)
+_ test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund[fz-ungetoent-de] _
+tests/tdd/test_3926_schalter_grenzen.py:600: in test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund
+    assert not ok and any(label in f for f in fehler), fehler
+E   AssertionError: []
+E   assert (not True)
+_ test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund[fz-ungetoent-en] _
+tests/tdd/test_3926_schalter_grenzen.py:600: in test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund
+    assert not ok and any(label in f for f in fehler), fehler
+E   AssertionError: []
+E   assert (not True)
+__ test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund[sl-orange-de] ___
+tests/tdd/test_3926_schalter_grenzen.py:600: in test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund
+    assert not ok and any(label in f for f in fehler), fehler
+E   AssertionError: []
+E   assert (not True)
+__ test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund[sl-orange-en] ___
+tests/tdd/test_3926_schalter_grenzen.py:600: in test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund
+    assert not ok and any(label in f for f in fehler), fehler
+E   AssertionError: []
+E   assert (not True)
+_ test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund[sl-ungetoent-de] _
+tests/tdd/test_3926_schalter_grenzen.py:600: in test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund
+    assert not ok and any(label in f for f in fehler), fehler
+E   AssertionError: []
+E   assert (not True)
+_ test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund[sl-ungetoent-en] _
+tests/tdd/test_3926_schalter_grenzen.py:600: in test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund
+    assert not ok and any(label in f for f in fehler), fehler
+E   AssertionError: []
+E   assert (not True)
+_ test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund[fz-ohne-hoehe-de] _
+tests/tdd/test_3926_schalter_grenzen.py:600: in test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund
+    assert not ok and any(label in f for f in fehler), fehler
+E   AssertionError: []
+E   assert (not True)
+_ test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund[fz-ohne-hoehe-en] _
+tests/tdd/test_3926_schalter_grenzen.py:600: in test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund
+    assert not ok and any(label in f for f in fehler), fehler
+E   AssertionError: []
+E   assert (not True)
+_ test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund[sl-ohne-hoehe-de] _
+tests/tdd/test_3926_schalter_grenzen.py:600: in test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund
+    assert not ok and any(label in f for f in fehler), fehler
+E   AssertionError: []
+E   assert (not True)
+_ test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund[sl-ohne-hoehe-en] _
+tests/tdd/test_3926_schalter_grenzen.py:600: in test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund
+    assert not ok and any(label in f for f in fehler), fehler
+E   AssertionError: []
+E   assert (not True)
+___________ test_ac7_orte_alte_relative_form_ist_befund[de-relativ] ____________
+tests/tdd/test_3926_schalter_grenzen.py:618: in test_ac7_orte_alte_relative_form_ist_befund
+    assert not ok and any(label in f for f in fehler), (konfig is not None, fehler)
+E   AssertionError: (True, [])
+E   assert (not True)
+___________ test_ac7_orte_alte_relative_form_ist_befund[en-relativ] ____________
+tests/tdd/test_3926_schalter_grenzen.py:618: in test_ac7_orte_alte_relative_form_ist_befund
+    assert not ok and any(label in f for f in fehler), (konfig is not None, fehler)
+E   AssertionError: (True, [])
+E   assert (not True)
+___________ test_ac7_orte_alte_relative_form_ist_befund[de-hinweis] ____________
+tests/tdd/test_3926_schalter_grenzen.py:618: in test_ac7_orte_alte_relative_form_ist_befund
+    assert not ok and any(label in f for f in fehler), (konfig is not None, fehler)
+E   AssertionError: (True, [])
+E   assert (not True)
+___________ test_ac7_orte_alte_relative_form_ist_befund[en-hinweis] ____________
+tests/tdd/test_3926_schalter_grenzen.py:618: in test_ac7_orte_alte_relative_form_ist_befund
+    assert not ok and any(label in f for f in fehler), (konfig is not None, fehler)
+E   AssertionError: (True, [])
+E   assert (not True)
+__________ test_ac7_orte_farbe_gilt_gegen_die_hoehe_der_konfiguration __________
+tests/tdd/test_3926_schalter_grenzen.py:627: in test_ac7_orte_farbe_gilt_gegen_die_hoehe_der_konfiguration
+    assert not ok and any("Nullgradgrenze" in f for f in fehler), fehler
+E   AssertionError: []
+E   assert (not True)
+______ test_ac7_orte_ohne_ortsangabe_hinweis_nicht_pruefbar_statt_befund _______
+tests/tdd/test_3926_schalter_grenzen.py:636: in test_ac7_orte_ohne_ortsangabe_hinweis_nicht_pruefbar_statt_befund
+    assert any(label in w and re.search(r"nicht pr(?:ü|ue)fbar", w) for w in warnungen), warnungen
+E   AssertionError: []
+E   assert False
+E    +  where False = any(<generator object test_ac7_orte_ohne_ortsangabe_hinweis_nicht_pruefbar_statt_befund.<locals>.<genexpr> at 0x7d82fc2b4c80>)
+_ test_ac8_helfer_der_relativen_anzeige_sind_entfernt[app.ampel-bezug_rel_sms] _
+tests/tdd/test_3926_schalter_grenzen.py:651: in test_ac8_helfer_der_relativen_anzeige_sind_entfernt
+    assert not hasattr(importlib.import_module(modul), name), f"{modul}.{name} gibt es noch"
+E   AssertionError: app.ampel.bezug_rel_sms gibt es noch
+E   assert not True
+E    +  where True = hasattr(<module 'app.ampel' from '/home/hem/gregor_zwanzig/.claude/worktrees/issue-3926/src/app/ampel.py'>, 'bezug_rel_sms')
+E    +    where <module 'app.ampel' from '/home/hem/gregor_zwanzig/.claude/worktrees/issue-3926/src/app/ampel.py'> = <function import_module at 0x7d83128db880>('app.ampel')
+E    +      where <function import_module at 0x7d83128db880> = <module 'importlib' from '/usr/lib/python3.12/importlib/__init__.py'>.import_module
+_ test_ac8_helfer_der_relativen_anzeige_sind_entfernt[output.renderers.email.helpers-fmt_bezug_wert] _
+tests/tdd/test_3926_schalter_grenzen.py:651: in test_ac8_helfer_der_relativen_anzeige_sind_entfernt
+    assert not hasattr(importlib.import_module(modul), name), f"{modul}.{name} gibt es noch"
+E   AssertionError: output.renderers.email.helpers.fmt_bezug_wert gibt es noch
+E   assert not True
+E    +  where True = hasattr(<module 'output.renderers.email.helpers' from '/home/hem/gregor_zwanzig/.claude/worktrees/issue-3926/src/output/renderers/email/helpers.py'>, 'fmt_bezug_wert')
+E    +    where <module 'output.renderers.email.helpers' from '/home/hem/gregor_zwanzig/.claude/worktrees/issue-3926/src/output/renderers/email/helpers.py'> = <function import_module at 0x7d83128db880>('output.renderers.email.helpers')
+E    +      where <function import_module at 0x7d83128db880> = <module 'importlib' from '/usr/lib/python3.12/importlib/__init__.py'>.import_module
+_ test_ac8_helfer_der_relativen_anzeige_sind_entfernt[output.renderers.email.helpers-fmt_bezug_hinweis] _
+tests/tdd/test_3926_schalter_grenzen.py:651: in test_ac8_helfer_der_relativen_anzeige_sind_entfernt
+    assert not hasattr(importlib.import_module(modul), name), f"{modul}.{name} gibt es noch"
+E   AssertionError: output.renderers.email.helpers.fmt_bezug_hinweis gibt es noch
+E   assert not True
+E    +  where True = hasattr(<module 'output.renderers.email.helpers' from '/home/hem/gregor_zwanzig/.claude/worktrees/issue-3926/src/output/renderers/email/helpers.py'>, 'fmt_bezug_hinweis')
+E    +    where <module 'output.renderers.email.helpers' from '/home/hem/gregor_zwanzig/.claude/worktrees/issue-3926/src/output/renderers/email/helpers.py'> = <function import_module at 0x7d83128db880>('output.renderers.email.helpers')
+E    +      where <function import_module at 0x7d83128db880> = <module 'importlib' from '/usr/lib/python3.12/importlib/__init__.py'>.import_module
+_ test_ac8_validator_helfer_der_relativen_anzeige_sind_entfernt[_bezug_aus_pille] _
+tests/tdd/test_3926_schalter_grenzen.py:658: in test_ac8_validator_helfer_der_relativen_anzeige_sind_entfernt
+    assert not hasattr(mod, name), f"{mod.__name__}.{name} gibt es noch"
+E   AssertionError: bmv_s7a2_82ce58._bezug_aus_pille gibt es noch
+E   assert not True
+E    +  where True = hasattr(<module 'bmv_s7a2_82ce58' from '/home/hem/gregor_zwanzig/.claude/worktrees/issue-3926/.claude/hooks/briefing_mail_validator.py'>, '_bezug_aus_pille')
+_ test_ac8_validator_helfer_der_relativen_anzeige_sind_entfernt[pruefe_bezug_pille] _
+tests/tdd/test_3926_schalter_grenzen.py:658: in test_ac8_validator_helfer_der_relativen_anzeige_sind_entfernt
+    assert not hasattr(mod, name), f"{mod.__name__}.{name} gibt es noch"
+E   AssertionError: bmv_s7a2_61c999.pruefe_bezug_pille gibt es noch
+E   assert not True
+E    +  where True = hasattr(<module 'bmv_s7a2_61c999' from '/home/hem/gregor_zwanzig/.claude/worktrees/issue-3926/.claude/hooks/briefing_mail_validator.py'>, 'pruefe_bezug_pille')
+_ test_ac8_validator_helfer_der_relativen_anzeige_sind_entfernt[bezug_aus_zelle] _
+tests/tdd/test_3926_schalter_grenzen.py:658: in test_ac8_validator_helfer_der_relativen_anzeige_sind_entfernt
+    assert not hasattr(mod, name), f"{mod.__name__}.{name} gibt es noch"
+E   AssertionError: _soll_aus_konfiguration.bezug_aus_zelle gibt es noch
+E   assert not True
+E    +  where True = hasattr(<module '_soll_aus_konfiguration' from '/home/hem/gregor_zwanzig/.claude/worktrees/issue-3926/.claude/hooks/_soll_aus_konfiguration.py'>, 'bezug_aus_zelle')
+____________________ test_ac8_katalog_ohne_bezugstexte[de] _____________________
+tests/tdd/test_3926_schalter_grenzen.py:666: in test_ac8_katalog_ohne_bezugstexte
+    assert not reste, f"{lang}: Schluessel noch im Katalog: {reste}"
+E   AssertionError: de: Schluessel noch im Katalog: ['geteilt.bezug.ueber_hoechste', 'geteilt.bezug.unter_hoechste', 'geteilt.bezug.ueber_ortshoehe', 'geteilt.bezug.unter_ortshoehe', 'geteilt.bezug.keine_hoehe']
+E   assert not ['geteilt.bezug.ueber_hoechste', 'geteilt.bezug.unter_hoechste', 'geteilt.bezug.ueber_ortshoehe', 'geteilt.bezug.unter_ortshoehe', 'geteilt.bezug.keine_hoehe']
+____________________ test_ac8_katalog_ohne_bezugstexte[en] _____________________
+tests/tdd/test_3926_schalter_grenzen.py:666: in test_ac8_katalog_ohne_bezugstexte
+    assert not reste, f"{lang}: Schluessel noch im Katalog: {reste}"
+E   AssertionError: en: Schluessel noch im Katalog: ['geteilt.bezug.ueber_hoechste', 'geteilt.bezug.unter_hoechste', 'geteilt.bezug.ueber_ortshoehe', 'geteilt.bezug.unter_ortshoehe', 'geteilt.bezug.keine_hoehe']
+E   assert not ['geteilt.bezug.ueber_hoechste', 'geteilt.bezug.unter_hoechste', 'geteilt.bezug.ueber_ortshoehe', 'geteilt.bezug.unter_ortshoehe', 'geteilt.bezug.keine_hoehe']
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /home/hem/gregor_zwanzig/.claude/worktrees/issue-3926/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /home/hem/gregor_zwanzig/.claude/worktrees/issue-3926/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac1_kachel_html_und_klartext_exakt_mit_kritischer_stunde[de-freezing_level-ampel_orange]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac1_kachel_html_und_klartext_exakt_mit_kritischer_stunde[de-snowfall_limit-ampel_red]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac1_kachel_html_und_klartext_exakt_mit_kritischer_stunde[en-freezing_level-ampel_orange]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac1_kachel_html_und_klartext_exakt_mit_kritischer_stunde[en-snowfall_limit-ampel_red]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac1_kachel_kompakt_exakt_mit_stufe[de-freezing_level-!! 0-Linie 2.350-2.800 m - 09:00-!! Freezing level 2.350-2.800 m - 09:00]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac1_kachel_kompakt_exakt_mit_stufe[de-snowfall_limit-!!! Schneefallgrenze 1.850-2.300 m - 09:00-!!! Snow line 1.850-2.300 m - 09:00]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac1_kachel_kompakt_exakt_mit_stufe[en-freezing_level-!! 0-Linie 2.350-2.800 m - 09:00-!! Freezing level 2.350-2.800 m - 09:00]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac1_kachel_kompakt_exakt_mit_stufe[en-snowfall_limit-!!! Schneefallgrenze 1.850-2.300 m - 09:00-!!! Snow line 1.850-2.300 m - 09:00]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac1_neue_kachel_steht_an_der_stelle_der_auswahl
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac1_stundenspalten_beider_grenzen_gefaerbt
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac2_telegram_ampelpunkt_achtung_und_datenhinweis_exakt[de]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac2_telegram_ampelpunkt_achtung_und_datenhinweis_exakt[en]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde[alpen]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde[skitouren]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde[unkritisch]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde[ohne-hoehe-alpen]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde[ohne-hoehe-skitouren]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde[gleichstand-alpen]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde[gleichstand-skitouren]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde[verschiedene-stunden]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac11_kachel_und_telegram_nennen_dieselbe_kritische_stunde[nur-schneefall]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac11_unkritischer_tag_kachel_exakt_ohne_uhrzeit_und_warnfarbe[spanne]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac11_unkritischer_tag_kachel_exakt_ohne_uhrzeit_und_warnfarbe[einzelwert]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac3_drei_orte_gleiche_zahl_stufe_nach_eigener_hoehe[de]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac3_drei_orte_gleiche_zahl_stufe_nach_eigener_hoehe[en]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac3_zwei_nutzer_gleiche_ortskennung_vermischen_sich_nicht[ABA]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac3_zwei_nutzer_gleiche_ortskennung_vermischen_sich_nicht[BAB]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac4_trip_ohne_hoehe_alle_kanaele_ungefaerbt_ohne_hinweis[de]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac4_trip_ohne_hoehe_alle_kanaele_ungefaerbt_ohne_hinweis[en]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac4_ort_ohne_hoehe_alle_kanaele_ungefaerbt_ohne_hinweis[de]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac4_ort_ohne_hoehe_alle_kanaele_ungefaerbt_ohne_hinweis[en]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac5_trip_und_ort_alle_kanaele_dieselbe_zahl_und_stufe[alpen]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac5_trip_und_ort_alle_kanaele_dieselbe_zahl_und_stufe[skitouren]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac6_ausblick_gleiche_zahl_zwei_stufen_in_einer_mail[de]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac6_ausblick_gleiche_zahl_zwei_stufen_in_einer_mail[en]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_trip_korrekte_mail_ohne_befund[de-mit-hoehe]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_trip_korrekte_mail_ohne_befund[en-mit-hoehe]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_trip_falsche_farbe_ist_befund[freezing_level-red]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_trip_falsche_farbe_ist_befund[freezing_level-yellow]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_trip_falsche_farbe_ist_befund[freezing_level-None]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_trip_falsche_farbe_ist_befund[snowfall_limit-orange]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_trip_falsche_farbe_ist_befund[snowfall_limit-None]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_trip_farbe_trotz_unbekannter_hoehe_ist_befund[de-freezing_level]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_trip_farbe_trotz_unbekannter_hoehe_ist_befund[de-snowfall_limit]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_trip_farbe_trotz_unbekannter_hoehe_ist_befund[en-freezing_level]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_trip_farbe_trotz_unbekannter_hoehe_ist_befund[en-snowfall_limit]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_trip_alte_relative_form_ist_befund[de-fz]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_trip_alte_relative_form_ist_befund[de-sl]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_trip_alte_relative_form_ist_befund[en-fz]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_trip_alte_relative_form_ist_befund[en-sl]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_trip_hoehe_der_mail_passt_zu_keiner_etappe_ist_befund
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_orte_korrekte_mail_ohne_befund[de]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_orte_korrekte_mail_ohne_befund[en]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund[fz-gelb-de]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund[fz-gelb-en]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund[fz-ungetoent-de]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund[fz-ungetoent-en]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund[sl-orange-de]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund[sl-orange-en]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund[sl-ungetoent-de]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund[sl-ungetoent-en]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund[fz-ohne-hoehe-de]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund[fz-ohne-hoehe-en]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund[sl-ohne-hoehe-de]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_orte_falsche_farbe_und_farbe_ohne_hoehe_ist_befund[sl-ohne-hoehe-en]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_orte_alte_relative_form_ist_befund[de-relativ]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_orte_alte_relative_form_ist_befund[en-relativ]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_orte_alte_relative_form_ist_befund[de-hinweis]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_orte_alte_relative_form_ist_befund[en-hinweis]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_orte_farbe_gilt_gegen_die_hoehe_der_konfiguration
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac7_orte_ohne_ortsangabe_hinweis_nicht_pruefbar_statt_befund
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac8_helfer_der_relativen_anzeige_sind_entfernt[app.ampel-bezug_rel_sms]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac8_helfer_der_relativen_anzeige_sind_entfernt[output.renderers.email.helpers-fmt_bezug_wert]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac8_helfer_der_relativen_anzeige_sind_entfernt[output.renderers.email.helpers-fmt_bezug_hinweis]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac8_validator_helfer_der_relativen_anzeige_sind_entfernt[_bezug_aus_pille]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac8_validator_helfer_der_relativen_anzeige_sind_entfernt[pruefe_bezug_pille]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac8_validator_helfer_der_relativen_anzeige_sind_entfernt[bezug_aus_zelle]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac8_katalog_ohne_bezugstexte[de]
+FAILED tests/tdd/test_3926_schalter_grenzen.py::test_ac8_katalog_ohne_bezugstexte[en]
