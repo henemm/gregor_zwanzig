@@ -101,7 +101,7 @@
 	"funktionen.briefings.text2": "Telegram, SMS und Premium-SMS bringen denselben Inhalt in kürzerer Form: Telegram ausführlich oder im Kurzstil, SMS und Premium-SMS als kompakte Zeile mit Kürzeln.",
 	"funktionen.wetter.titel": "Reiter Wetter: was im Briefing steht",
 	"funktionen.wetter.text": "Im Reiter Wetter wählst du eine Vorlage, zum Beispiel Alpen-Trekking, oder stellst die Werte selbst zusammen: welche Wetterwerte, in welcher Reihenfolge und in welcher Kurzform. Für jeden Wert legst du fest, ab wann er als Gelb, Orange oder Rot gilt („Alarm ab“).",
-	"funktionen.wetter.text2": "Die Tabelle „Was steht wo“ zeigt je Kanal, welcher Wert wo erscheint; eine Vorschau zeigt das Ergebnis. Eigene Vorlagen speicherst du im Konto.",
+	"funktionen.wetter.text2": "Die Tabelle „Was steht wo“ zeigt je Kanal, welcher Wert wo erscheint; mit „Test schicken“ kommt das Ergebnis sofort in den gewählten Kanal. Eigene Vorlagen speicherst du im Konto.",
 	"funktionen.alarme.titel": "Alarme und amtliche Warnungen",
 	"funktionen.alarme.text": "Zwischen den Briefings meldet sich Gregor mit einem Alarm, wenn sich das Wetter für deine Strecke relevant ändert, und gibt Entwarnung, wenn es sich wieder beruhigt. Vorboten kündigen den Beginn von Gewitter oder Starkregen an.",
 	"funktionen.alarme.text2": "Amtliche Warnungen kommen ebenfalls als Alarm, mit Entwarnung: Météo-France Vigilance, Meteoalarm, GeoSphere Austria, DWD, der italienische Zivilschutz (DPC), Lawinenberichte des SLF, Sperrungen von Bergmassiven und Waldbrandgefahr.",
