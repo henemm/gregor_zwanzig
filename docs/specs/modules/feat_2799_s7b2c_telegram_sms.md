@@ -4,6 +4,7 @@ type: feature
 created: 2026-12-03
 updated: 2026-12-03
 status: draft
+superseded_by: [feat-3924-telegram-sms-absolut (relative Anzeige in Fuß und Token)]
 version: "1.0"
 issue: 2799
 epic: 2791
@@ -17,6 +18,8 @@ tags: [ampel, telegram, sms, premium-sms, nullgradgrenze, schneefallgrenze, bezu
 ## Approval
 
 - [ ] Approved
+
+> **Anzeige abgelöst 21.12.2026** durch `docs/specs/fast/feat-3924-telegram-sms-absolut.md` (PO-Entscheid: Nullgrad-/Schneefallgrenze immer absolut in m über Meer; mit und ohne bekannte Höhe wortgleich, ohne Hinweis und ohne Stern). Die relativen Texte und Token unten gelten nicht mehr.
 
 > Dieser Teil ist technisch, bis zur Aktivierung (S7b2f) byte-gleich, und von der freigegebenen Gesamt-Spec `feat_2799_s7_ampel_weitere.md` gedeckt (E2, Nachtrag Teil S7b2 Entscheide 1 bis 4, AC-1, AC-9 (SMS-Teil), AC-11, AC-22). Es ist keine neue PO-Freigabe nötig (PO-Auftrag 2026-12-01, wie bei S7b2a und S7b2b). Das PO-Briefing erzeugt der Workflow trotzdem.
 >

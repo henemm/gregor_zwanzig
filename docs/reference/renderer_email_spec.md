@@ -532,7 +532,8 @@ in `src/output/renderers/email/helpers.py`):
 
 Seit 2026-12-21 (#3923, S7b2f2a, PO-Entscheidung, widerruft die relative Anzeige vom 28.11.): absolute
 Anzeige, Färbung relativ. Bis zur Umlegung des Schalters (S7b2f2d) bleibt die Ausgabe bei ausgeschaltetem
-Schalter byte-gleich. Telegram und SMS folgen in S7b2c. Specs: `docs/specs/modules/feat_2799_s7b2b_tripmail.md`
+Schalter byte-gleich. SMS, Premium-SMS und Telegram-Tagesfuß zeigen die Grenzen hinter dem Schalter seit
+#3924 (2026-12-22) ebenfalls absolut (`docs/specs/fast/feat-3924-telegram-sms-absolut.md`). Specs: `docs/specs/modules/feat_2799_s7b2b_tripmail.md`
 (Ausgangsfassung), `docs/specs/modules/feat_2799_s7b2f2a_absolut_mail.md` (aktuelle Anzeige).
 
 ### Windrichtung: Färbung nach Gegenwind bzw. Sektor (seit Issue #3228, 2026-11-20)

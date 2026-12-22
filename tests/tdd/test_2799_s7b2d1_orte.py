@@ -1,7 +1,9 @@
-"""#2799 S7b2d1: Orte Klartext, Telegram, Kompakt, SMS und Premium-SMS zeigen
-Nullgrad- und Schneefallgrenze relativ zur Ortshoehe.
+"""#2799 S7b2d1: Orte Klartext, Telegram und Kompakt zeigen Nullgrad- und
+Schneefallgrenze relativ zur Ortshoehe (Umstellung: #3925); Orte-SMS und
+-Premium-SMS zeigen sie seit #3924 absolut in Metern ueber Meer.
 
-SPEC: docs/specs/modules/feat_2799_s7b2d1_orte.md (AC-1 bis AC-10).
+SPEC: docs/specs/modules/feat_2799_s7b2d1_orte.md (AC-1 bis AC-10), SMS:
+docs/specs/fast/feat-3924-telegram-sms-absolut.md (AC-1, AC-7, Nebenwirkung).
 Kontext: docs/context/feat-2799-s7b2d1-orte.md.
 
 Bis zur Aktivierung (S7b2f) stehen beide Metriken nicht in ``AMPEL_LESER``;
@@ -263,13 +265,14 @@ def test_klartext_uebersicht_relativ_de_en_minus_u2212(monkeypatch, lang, negati
 
 
 def test_gebrochene_ortshoehe_wird_gerundet_klartext_und_sms(monkeypatch):
-    """Bezug 1799.6 -> 1800: 2050.4 - 1800 = +250 (ungerundet waere +251)."""
+    """Bezug 1799.6 -> 1800: 2050.4 - 1800 = +250 (ungerundet waere +251);
+    die SMS zeigt den absoluten Wert auf ganze Meter."""
     _aktiviert(monkeypatch)
     fz = {h: 2400 for h in range(8, 17)} | {11: 2050.4}
     result = _ergebnis(_ort("Alm", 1799.6, fz=fz))
     assert _klartext_zelle(_klartext(result), "Alm", "de", "freezing_level") == (
         "+250 m über Ortshöhe (2050 m)")
-    assert _token(_sms_ortsteil(_sms(result), 1), "FZ") == "FZ+250@11"
+    assert _token(_sms_ortsteil(_sms(result), 1), "FZ") == "FZ2050@11"
 
 
 # ---------------------------------------------------------------------------
@@ -360,22 +363,28 @@ def test_kompakt_byte_budget_maximalbelegung(monkeypatch):
 @pytest.mark.parametrize("premium", [False, True], ids=["sms", "premium_sms"])
 def test_sms_sl_aus_snowfall_limit_hourly_tiefstwert_nur_positiv(monkeypatch, premium):
     """Tagesaggregat (MIN) ist -50 und faellt als "kein Wert" weg; die
-    Stundenreihe (nur positive Werte) liefert den schaerfsten 2280 m."""
+    Stundenreihe (nur positive Werte) liefert den kleinsten 2280 m."""
     _aktiviert(monkeypatch)
     sms = _sms(_ergebnis(_ort("Grat", 2400, sl=SL_MIT_NULL)), premium=premium)
-    assert _token(_sms_ortsteil(sms, 1), "SL") == "SL-120", sms
+    assert _token(_sms_ortsteil(sms, 1), "SL") == "SL2280", sms
 
 
-def test_sms_sl_tiefstwert_je_stunde_bei_mehreren_messpunkten(monkeypatch):
+def test_sms_sl_tiefstwert_bei_mehreren_messpunkten_je_stunde(monkeypatch):
     """Vorlage Skitouren (obere Grenze, schaerfster = hoechster Stundenwert):
-    Stunde 10 hat 2900 m und 2300 m -> Tiefstwert 2300 m; schaerfste Stunde ist
-    dann 11 Uhr mit 2600 m (+200), nicht der Einzelpunkt 2900 m (+500)."""
+    Tageswert 0 = "kein Wert"; Stunde 10 hat 2900 m und 2300 m -> die SMS zeigt
+    den kleinsten positiven Wert 2300 m, nicht den schaerfsten."""
     _aktiviert(monkeypatch)
     sl = {h: 2450 for h in range(8, 17)} | {10: 2900, 11: 2600, 12: 0}
     ort = _ort("Grat", 2400, sl=sl, zusatz=((10, 30, {"snowfall_limit_m": 2300}),))
     preset = {**_preset(), "ampel": {"template": "skitouren"}}
     sms = _sms(_ergebnis(ort), preset=preset)
-    assert _token(_sms_ortsteil(sms, 1), "SL") == "SL+200", sms
+    assert _token(_sms_ortsteil(sms, 1), "SL") == "SL2300", sms
+
+
+def test_sms_sl_ohne_positiven_wert_ohne_token(monkeypatch):
+    _aktiviert(monkeypatch)
+    sms = _sms(_ergebnis(_ort("Grat", 2400, sl={h: 0 for h in range(8, 17)} | {13: -50})))
+    assert not re.search(r"(?<!\S)SL", _sms_ortsteil(sms, 1)), sms
 
 
 def test_premium_sms_sl_gleich_sms(monkeypatch):
@@ -383,7 +392,7 @@ def test_premium_sms_sl_gleich_sms(monkeypatch):
     result = _ergebnis(_ort("Grat", 2400, sl=SL_MIT_NULL))
     sms, premium = _sms(result), _sms(result, premium=True)
     assert _token(_sms_ortsteil(premium, 1), "SL") == _token(_sms_ortsteil(sms, 1), "SL") == (
-        "SL-120"), (sms, premium)
+        "SL2280"), (sms, premium)
 
 
 # ---------------------------------------------------------------------------
@@ -419,13 +428,15 @@ def test_ort_ohne_hoehe_hinweis_in_klartext_telegram_kompakt_de_en(
 
 
 @pytest.mark.parametrize("premium", [False, True], ids=["sms", "premium_sms"])
-def test_ort_ohne_hoehe_stern_in_sms_und_premium_sms(monkeypatch, premium):
+def test_ort_ohne_hoehe_sms_wortgleich_wie_mit_hoehe(monkeypatch, premium):
+    """#3924: mit und ohne Ortshoehe dieselben absoluten Token, ohne Hinweisstern."""
     _aktiviert(monkeypatch)
-    sms = _sms(_ergebnis(_ort("Ohne", None, fz=FZ_TIEF_2650_UM_14)), premium=premium)
-    teil = _sms_ortsteil(sms, 1)
-    assert _token(teil, "FZ") == "FZ2650*@14", sms
-    assert _token(teil, "SL") == "SL2280*", sms
-    assert teil.count("*") == 2, f"* hoechstens einmal je Token: {sms!r}"
+    ohne, mit = (_sms(_ergebnis(_ort("Ort", hoehe, fz=FZ_TIEF_2650_UM_14)), premium=premium)
+                 for hoehe in (None, 1800))
+    teil = _sms_ortsteil(ohne, 1)
+    assert _token(teil, "FZ") == "FZ2650@14", ohne
+    assert _token(teil, "SL") == "SL2280", ohne
+    assert ohne == mit and "*" not in ohne, (ohne, mit)
 
 
 # ---------------------------------------------------------------------------
@@ -445,8 +456,8 @@ def test_zwei_orte_zwei_nutzer_keine_vermischung(monkeypatch):
     assert "Nullgradgrenze keine Höhe bekannt, nicht bewertet" in _telegram_zellen(tg, "Ohne")
     assert "FZ -50 m unter Ortshoehe (1750 m)" in _kompakt_zeile(kompakt, "Alm")
     assert "FZ keine Hoehe bekannt, nicht bewertet" in _kompakt_zeile(kompakt, "Ohne")
-    assert _token(_sms_ortsteil(sms, 1), "FZ") == "FZ-50@11", sms
-    assert _token(_sms_ortsteil(sms, 2), "FZ") == "FZ1750*@11", sms
+    assert _token(_sms_ortsteil(sms, 1), "FZ") == "FZ1750@11", sms
+    assert _token(_sms_ortsteil(sms, 2), "FZ") == "FZ1750@11", sms
 
     # Zwei Nutzer mit demselben Ort (gleiche Kennung), verschiedene Ortshoehe:
     # abwechselnd gerendert, keine Hoehe wandert in den Render des anderen.
@@ -553,11 +564,11 @@ def test_kanal_paritaet_gleiche_stufe_trotz_mildem_tagesmittel(monkeypatch):
     assert _telegram_punkt(tg, "Alm", tg_zelle) == "🟠", "Telegram-Stufe orange wie die SMS"
     assert "FZ -50 m unter Ortshoehe (1750 m)" in _kompakt_zeile(_kompakt(result), "Alm")
     for premium in (False, True):
-        assert _token(_sms_ortsteil(_sms(result, premium=premium), 1), "FZ") == "FZ-50@11"
+        assert _token(_sms_ortsteil(_sms(result, premium=premium), 1), "FZ") == "FZ1750@11"
 
     from output.renderers.comparison import _bezug_zelle
 
     _text, stufe = _bezug_zelle(ort, "freezing_level", "de", ampel=ampel)
-    sms_stufe = ampel_stufe(ampel, "freezing_level", 1800 - 50)
+    sms_stufe = ampel_stufe(ampel, "freezing_level", 1750)
     assert stufe == sms_stufe == "orange", (stufe, sms_stufe)
     assert _ampel_stunde(ort, "freezing_level", 1750, ampel=ampel) == "@11"

@@ -3,20 +3,18 @@ from __future__ import annotations
 
 import re
 from dataclasses import replace
-from types import SimpleNamespace
 from typing import Iterable, Optional
 
 from app.ampel import (
-    ampel_schaerfe, ampel_stufe, bezug_rel_sms, faerbt_an, gelb_oder_schlechter,
-    schlimmster_index, schwellen_aus_ampel,
+    ampel_schaerfe, ampel_stufe, faerbt_an, gelb_oder_schlechter, schwellen_aus_ampel,
 )
 from app.thunder_scale import mit_luecke
 from utils.ascii_fold import fold_ascii
 
-from output.metric_format import messwerte
+from output.metric_format import tagesgrenze_m
 
 from output.tokens.dto import (
-    DailyForecast, HourlyValue, MetricSpec, NormalizedForecast, ReportType,
+    DailyForecast, MetricSpec, NormalizedForecast, ReportType,
     Token, TokenLine,
 )
 from output.tokens.hazard_symbols import alert_entry_token_parts, katalog_bedeutung
@@ -292,24 +290,6 @@ def _mk_metric(symbol: str, samples: tuple, spec: Optional[MetricSpec],
 #: Ampel-Leser. ``FZ`` (Nullgradgrenze) hat keinen und bleibt unveraendert.
 INVERS_MIN_AMPEL_METRIK: dict[str, str] = {"VS": "visibility", "TF": "wind_chill"}
 
-#: Issue #2799 S7b2c: Marker hinter dem absoluten Wert, wenn die relative
-#: Bewertung aktiv ist, aber keine Bezugshoehe bekannt ist (AC-9-Hinweis).
-OHNE_BEZUG_MARKER = "*"
-
-
-def _bezug_wert(samples: tuple, metrik: str, *, ampel: dict) -> tuple[str, int]:
-    """Issue #2799 S7b2c: (Anzeigewert, Stunde) relativ zur hoechsten Stelle.
-
-    Mit Marker ``bezug_m``: schaerfster Wert nach Ampel (wie die Mail-Pille)
-    gegen den auf ganze Meter gerundeten Bezug. Ohne Marker: Tiefstwert
-    absolut wie bisher plus ``OHNE_BEZUG_MARKER``, ungefaerbt."""
-    if "bezug_m" not in ampel:
-        tiefst = min(samples, key=lambda s: (s.value, s.hour))
-        return f"{int(round(tiefst.value))}{OHNE_BEZUG_MARKER}", tiefst.hour
-    s = samples[schlimmster_index([x.value for x in samples],
-                                  lambda v: ampel_schaerfe(ampel, metrik, v))]
-    return bezug_rel_sms(s.value, round(ampel["bezug_m"])), s.hour
-
 
 def _mk_inverse_min_metric(symbol: str, samples: tuple, spec: Optional[MetricSpec],
                            rt: ReportType, has_gap: bool = False,
@@ -327,14 +307,7 @@ def _mk_inverse_min_metric(symbol: str, samples: tuple, spec: Optional[MetricSpe
         value = f"\x00{spec.friendly_label}"
     else:
         metrik = INVERS_MIN_AMPEL_METRIK.get(symbol)
-        if symbol == "FZ" and faerbt_an("sms", "freezing_level"):
-            # Issue #2799 S7b2c: relativ (E2), die Ampel ersetzt die Schwelle.
-            if samples:
-                wert, stunde = _bezug_wert(samples, "freezing_level", ampel=ampel)
-                value = f"{wert}@{stunde}"
-            else:
-                value = "-"
-        elif metrik is not None:
+        if metrik is not None:
             value = render_inverse_min_value(symbol, samples, None,
                                               unit_factor=unit_factor, decimals=decimals)
             if samples:
@@ -416,19 +389,11 @@ def _sd_null_form(val: float, *, ampel: dict) -> bool:
     return not gelb_oder_schlechter(ampel, metrik, val)
 
 
-def _sl_bezug(day: DailyForecast, *, ampel: dict) -> Optional[str]:
-    """Issue #2799 S7b2c: ``SL`` aus dem schaerfsten Stundenwert des
-    Tagesfensters, ohne Stundenreihe aus dem Tageswert; ohne Bezug der
-    Tageswert absolut wie bisher plus Marker."""
-    # "Kein Wert" (fehlt bzw. <= 0) entscheidet allein ``messwerte`` (ADR-0127),
-    # dieselbe Verarbeitung wie Stundenreihe, Mail-Pille und Telegram-Fuss.
-    tag = tuple(HourlyValue(0, w) for w, _ in messwerte(
-        "snowfall_limit", [SimpleNamespace(snowfall_limit_m=day.snowfall_limit_m, ts=None)]))
-    if "bezug_m" not in ampel:
-        samples = tag or day.snowfall_limit_hourly
-    else:
-        samples = day.snowfall_limit_hourly or tag
-    return _bezug_wert(samples, "snowfall_limit", ampel=ampel)[0] if samples else None
+def _sl_bezug(day: DailyForecast) -> Optional[str]:
+    """Wert des Tokens ``SL`` bei aktiver Ampel: absolut, ohne Stunde."""
+    wert = tagesgrenze_m("snowfall_limit", (day.snowfall_limit_m,),
+                         (h.value for h in day.snowfall_limit_hourly))
+    return None if wert is None else render_int(wert)
 
 
 def _wintersport(day: DailyForecast, by_sym: dict[str, MetricSpec],
@@ -449,8 +414,7 @@ def _wintersport(day: DailyForecast, by_sym: dict[str, MetricSpec],
         if not _visible(by_sym.get(sym), rt):
             continue
         if sym == "SL" and faerbt_an("sms", "snowfall_limit"):
-            # Issue #2799 S7b2c: relativ, ohne Stunde; Invers-Filter #873 entfaellt.
-            wert = _sl_bezug(day, ampel=ampel)
+            wert = _sl_bezug(day)
             if wert is not None:
                 out.append(Token(sym, wert, "wintersport", PRIORITY[sym]))
             continue
