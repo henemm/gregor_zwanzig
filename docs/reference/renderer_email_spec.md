@@ -511,19 +511,29 @@ Spec: `docs/specs/modules/feat_2799_s7a3b_nacht.md`.
 
 ### Pillen Nullgrad- und Schneefallgrenze relativ (seit #2799 S7b2b, 2026-12-03)
 
-Die Trip-Mail (HTML, Klartext, Kompakt) zeigt die Nullgradgrenze und die Schneefallgrenze relativ zur
-höchsten Stelle der Etappe (`bezug_m` aus der bereinigten Ampel). Die Pille ist DE/EN über den Katalog
-gebildet (`mail.pille.freezing_level_bezug`/`_hinweis`, `mail.pille.snowfall_limit_bezug`/`_hinweis`):
+Die Trip-Mail (HTML, Klartext, Kompakt) zeigt die Nullgradgrenze und die Schneefallgrenze **absolut**
+in m über Meer (Spanne plus Stunde des Höchstwerts). Die Pille ist DE/EN über den Katalog gebildet
+(`mail.pille.nullgradlinie`, `mail.pille.schneefallgrenze`, Helfer `_spanne_text` und `_pille_bezug`
+in `src/output/renderers/email/helpers.py`):
 
-- **Mit Bezug:** `0°-Linie +250 m über höchster Stelle (2650 m) · 14:00` (Minus mit U+2212). Wert ist der
-  schärfste Wert der Ampel, die Zeit seine Stunde, der Bezug wird auf ganze Meter gerundet. Ton über
-  `_pille_ampelton`, also nach der relativen Stufe; Kompakt trägt dieselbe Stufe als Präfix.
-- **Ohne Bezug:** `0°-Linie keine Höhe bekannt, nicht bewertet`, neutral, ohne Stufenfarbe.
-- **Schneefallgrenze:** neue Pille, Werte `<= 0` gelten als kein Wert; ohne Wert entfällt sie.
+- **Mit Bezug:** `0°-Linie 2.310–2.550 m · Max 15:00` (Tausenderpunkt, Einzelwert, wenn Min = Max).
+  Der Ton kommt aus der relativen Stufe (`_pille_ampelton` gegen den Bezug `bezug_m`, die höchste
+  Stelle der Etappe); die Farbe ist also intern relativ, die Anzeige absolut. Kompakt trägt dieselbe
+  Stufe als Präfix.
+- **Ohne Bezug:** dieselbe absolute Spanne, neutral (kein Stufenton), ohne Hinweistext und ohne Stern.
+  Die frühere Langform „+250 m über höchster Stelle“ und „keine Höhe bekannt“ entfallen; die Katalog-
+  schlüssel `mail.pille.freezing_level_bezug`/`_hinweis` und `mail.pille.snowfall_limit_bezug`/`_hinweis`
+  sind entfernt (DE und EN).
+- **Schneefallgrenze:** Pille; Werte `<= 0` gelten als kein Wert, ohne Wert entfällt sie.
 - **Ton:** aus den ungerundeten Grenzen, die Anzeige rundet (Randfall).
+- **Ausblick (HTML, Klartext):** die Zelle zeigt den absoluten Wert aus `outlook_zellen`; die Zellenfarbe
+  folgt `_metric_column_bg` aus dem Rohwert relativ zum Bezug. Der frühere Override mit „über/unter“
+  entfällt (`src/output/renderers/email/outlook.py`).
 
-Bis S7b2f steht `freezing_level` nur bei gepatchter `AMPEL_LESER` auf „aktiv"; die Ausgabe ist bis dahin
-byte-gleich. Telegram und SMS folgen in S7b2c. Spec: `docs/specs/modules/feat_2799_s7b2b_tripmail.md`.
+Seit 2026-12-21 (#3923, S7b2f2a, PO-Entscheidung, widerruft die relative Anzeige vom 28.11.): absolute
+Anzeige, Färbung relativ. Bis zur Umlegung des Schalters (S7b2f2d) bleibt die Ausgabe bei ausgeschaltetem
+Schalter byte-gleich. Telegram und SMS folgen in S7b2c. Specs: `docs/specs/modules/feat_2799_s7b2b_tripmail.md`
+(Ausgangsfassung), `docs/specs/modules/feat_2799_s7b2f2a_absolut_mail.md` (aktuelle Anzeige).
 
 ### Windrichtung: Färbung nach Gegenwind bzw. Sektor (seit Issue #3228, 2026-11-20)
 

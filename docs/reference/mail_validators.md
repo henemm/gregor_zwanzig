@@ -957,9 +957,12 @@ Gate. Der `email_spec_validator.py` ist für Trip-Briefing-Mails **nicht** zust�
 
 **Relative Ampel-Spalten und Pillen (seit #2799 S7b2b, 2026-12-03):** Für Nullgrad- und Schneefallgrenze
 (`freeze_lvl`, `snow_limit`) liest der Validator den Bezug aus der Mail (Kachel „Max Höhe" im HTML,
-„max. N m" im Klartext, sonst aus der Pille: absolut minus relativ, ±1 m). Der Bezug muss in
+„max. N m" im Klartext). Der frühere Rückweg aus der Pille (absolut minus relativ, ±1 m) ist seit
+2026-12-21 (#3923) hinfällig: die Pille zeigt nur noch die absolute Spanne ohne Abstandstext. Ohne
+Kachel oder „max. N m“ gibt es keinen Bezug, die Spalten bleiben ungefärbt. Der Bezug muss in
 `bezug_etappen` aus `trip_soll` (`_soll_aus_konfiguration.py`) liegen, also den Etappen-Maximalhöhen
-entsprechen (nicht zirkulär). Pillen-Regex akzeptiert `+`, ASCII `-` und U+2212. Ohne Bezugsquelle
+entsprechen (nicht zirkulär). Die Pillen-Regex für den Bezug (`+`, ASCII `-`, U+2212) greift seit #3923 nicht
+mehr auf die Pille, weil diese absolut ist; Nachzug im Validator offen (Code, nicht Doku). Ohne Bezugsquelle
 darf eine relative Spalte nicht gefärbt sein; steht „keine Höhe bekannt" in der Mail, bleiben die
 Spalten ungefärbt und das ist ok. Prüffunktion: `pruefe_bezug_pille` in `briefing_mail_validator.py`. Die Pillen-Vorlagen (`geteilt.bezug.*`) holt der Validator mit unveränderten `{rel}`/`{abs}`-Platzhaltern (seit 2026-12-04, #3786), sonst protokolliert der Katalog bei jedem Lauf eine Fehlplatzhalter-Warnung.
 
