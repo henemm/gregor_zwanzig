@@ -45,6 +45,7 @@ from app.models import (
     Provider,
     ThunderLevel,
 )
+from app.precip_consistency import gleiche_niederschlagsart_an
 from providers import call_log
 from providers.base import ProviderError, ProviderRequestError
 from providers.http import (
@@ -53,7 +54,13 @@ from providers.http import (
     stop_at_deadline,
 )
 from providers.merge import merge_missing_fields
+from providers.modellende import (
+    abdeckende_reihe,
+    ergaenzungs_kandidaten,
+    punkte_hinter_modellende,
+)
 from services.file_lock import LockTimeout, atomic_write_json, exclusive_lock
+from utils.timezone import to_utc
 
 if TYPE_CHECKING:
     from app.config import Location
@@ -224,6 +231,33 @@ def _punkt_params(location: "Location", **rest: Any) -> Dict[str, Any]:
     )
     params.update(rest)
     return params
+
+
+def _ende_mitziehen(params: Dict[str, Any], ergaenzen_bis: Optional[datetime]) -> Optional[str]:
+    """#3904: liegt ``ergaenzen_bis`` in einem späteren UTC-Tag als ``end_date``
+    (Ortszeit westlich von UTC), reicht der Abruf bis dorthin, sonst sähe die
+    Modellende-Prüfung die Lücke nicht. Rückgabe: bisheriger Endtag oder ``None``."""
+    ende_tag = params.get("end_date")
+    if ergaenzen_bis is None or ende_tag is None:
+        return None
+    bis_tag = to_utc(ergaenzen_bis).strftime("%Y-%m-%d")
+    if bis_tag <= ende_tag:
+        return None
+    params["end_date"] = bis_tag
+    return ende_tag
+
+
+def _kappe_mitgezogenes_ende(
+    reihe: NormalizedTimeseries, ende_tag: Optional[str], ergaenzen_bis: Optional[datetime],
+) -> None:
+    """#3904: verwirft, was nur der mitgezogene Abruf brachte und hinter
+    ``ergaenzen_bis`` liegt; der Ausblick kennt nur Stunden, kein Datum. Die Grenze
+    selbst (Ortsmitternacht = 00:00 des Folgetags) gehoert nicht mehr dazu."""
+    if ende_tag is None or ergaenzen_bis is None:
+        return
+    grenze = to_utc(ergaenzen_bis).replace(tzinfo=None)
+    reihe.data = [dp for dp in reihe.data if dp.ts.strftime("%Y-%m-%d") <= ende_tag
+                  or dp.ts.replace(tzinfo=None) < grenze]
 
 
 def _should_enrich_snow(enrich_snow: bool, lat: float, lon: float) -> bool:
@@ -477,6 +511,8 @@ class OpenMeteoProvider:
         "freezing_level_height": "freezing_level_m",
         "uv_index": "uv_index",
         "weather_code": "wmo_code",
+        # #3901: sonst bliebe die Sonnenstundenzahl hinter dem Modellende 0.
+        "direct_normal_irradiance": "dni_wm2",
     }
 
     def _find_fallback_model(
@@ -530,6 +566,50 @@ class OpenMeteoProvider:
             self._derive_thunder_fields(primary)
         return filled
 
+    def _ergaenze_hinter_modellende(
+        self, timeseries: "NormalizedTimeseries", location: "Location",
+        params: Dict[str, Any], befragte_endpunkte: set, deadline_at: float,
+        end: Optional[datetime],
+    ) -> None:
+        """Fuellt die Stunden hinter dem Modellende aus dem naechsten Modell
+        (#3901, ADR-0141), in-place und fail-soft: scheitert jede Ergaenzung,
+        bleibt die Vorhersage, wie sie ist. Nur wenn bis zum angefragten ``end``
+        etwas fehlt; je Modell ein Versuch, alle unter der gemeinsamen Frist."""
+        fehlend = punkte_hinter_modellende(timeseries, end)
+        if not fehlend:
+            return
+        params = {**params, "start_date": fehlend[0].ts.strftime("%Y-%m-%d"),
+                  "end_date": fehlend[-1].ts.strftime("%Y-%m-%d")}
+
+        def abrufen(kandidat: Tuple[str, float, str]) -> Optional[NormalizedTimeseries]:
+            modell, aufloesung, endpunkt = kandidat
+            try:
+                daten = self._request.retry_with(
+                    stop=stop_after_attempt(FALLBACK_RETRY_ATTEMPTS), wait=wait_none(),
+                )(self, endpunkt, params, deadline_at=deadline_at)
+                return self._parse_response(daten, modell, aufloesung)
+            except Exception as e:
+                logger.warning("Modellende: Ergaenzung aus '%s' gescheitert: %s", modell, e)
+                return None
+
+        kandidaten = ergaenzungs_kandidaten(
+            self._candidate_models(location.latitude, location.longitude), befragte_endpunkte)
+        quelle = abdeckende_reihe(kandidaten, fehlend, abrufen)
+        if quelle is None:
+            return
+        # Derselbe Abruf traegt auch die Reststunden des letzten Tags: der Trip
+        # liest sie fuer den Nachtzusatz.
+        fehlend = punkte_hinter_modellende(timeseries)
+        ohne_cape = [dp for dp in fehlend if dp.cape_jkg is None]
+        self._merge_fallback(
+            NormalizedTimeseries(meta=timeseries.meta, data=fehlend), quelle,
+            list(self._PARAM_TO_FIELD))
+        meta = timeseries.meta
+        meta.extension_from, meta.extension_model = fehlend[0].ts, quelle.meta.model
+        meta.extension_cape_hours = [dp.ts for dp in ohne_cape if dp.cape_jkg is not None]
+        logger.info("Modellende: %d Stunden ab %s aus '%s' ergaenzt",
+                    len(fehlend), meta.extension_from, meta.extension_model)
+
     def _enrich_snow(
         self, timeseries: "NormalizedTimeseries", lat: float, lon: float, enrich_snow: bool
     ) -> None:
@@ -541,7 +621,7 @@ class OpenMeteoProvider:
         try:
             from providers.geosphere import GeoSphereProvider
 
-            sd, swe = GeoSphereProvider().fetch_snowgrid(lat, lon)
+            sd, swe = GeoSphereProvider().fetch_snowgrid_zusatz(lat, lon)
             if sd is not None or swe is not None:
                 filled = _stamp_snow(timeseries, sd, swe)
                 if filled:
@@ -634,25 +714,20 @@ class OpenMeteoProvider:
         Issue #338: Thin-Wrapper auf call_log.log_api_call() (fail-soft).
 
         Die bestehenden Tests konfigurieren providers.openmeteo.DIAGNOSTICS_PATH
-        um; damit diese Umkonfiguration weiter greift, wird ein hier gesetzter
-        DIAGNOSTICS_PATH vor dem Delegieren an call_log gespiegelt.
+        um; ein hier gesetzter Override wird als ``path`` an call_log
+        durchgereicht.
 
-        Issue #1633: gespiegelt wird nur ein TATSAECHLICH gesetzter Override.
-        Ohne Override (Normalfall, beide ``None``) löst `call_log` selbst über
-        die Datenwurzel auf; ein call_log-eigener Test-Override bleibt dann
-        stehen, statt still überschrieben zu werden.
+        Issue #1633: ohne Override (Normalfall, ``None``) löst `call_log`
+        selbst über die Datenwurzel auf; ein call_log-eigener Test-Override
+        bleibt dann wirksam.
+
+        Issue #3834: kein Umschalten des Modul-Globals
+        ``call_log.DIAGNOSTICS_PATH`` mehr — paralleles Loggen aus mehreren
+        Threads liess ihn sonst auf einem fremden Pfad haengen.
         """
         import providers.openmeteo as _om
 
-        if _om.DIAGNOSTICS_PATH is None:
-            call_log.log_api_call(endpoint, status, error)
-            return
-        prev = call_log.DIAGNOSTICS_PATH
-        call_log.DIAGNOSTICS_PATH = _om.DIAGNOSTICS_PATH
-        try:
-            call_log.log_api_call(endpoint, status, error)
-        finally:
-            call_log.DIAGNOSTICS_PATH = prev
+        call_log.log_api_call(endpoint, status, error, path=_om.DIAGNOSTICS_PATH)
 
     def _fetch_deadline_seconds(self) -> float:
         """Fristdauer je ``_request``-Aufruf, gelesen zur AUFRUFZEIT.
@@ -805,6 +880,21 @@ class OpenMeteoProvider:
         start: Optional[datetime] = None,
         end: Optional[datetime] = None,
     ) -> Dict[datetime, "EnsembleHourStats"]:
+        """Issue #3834: Kontingentschutz (Cache, Single-Flight, 429-Pause)
+        vor dem Netzabruf; Ergebnisformat unveraendert, bei Pause ``{}``."""
+        from providers import ensemble_cache
+
+        key = ensemble_cache.schluessel(self._ensemble_host, location, start, end)
+        return ensemble_cache.abrufen(
+            key, lambda: self._ensemble_netzabruf(location, start, end)
+        )
+
+    def _ensemble_netzabruf(
+        self,
+        location: "Location",
+        start: Optional[datetime] = None,
+        end: Optional[datetime] = None,
+    ) -> Dict[datetime, "EnsembleHourStats"]:
         """
         Fetch ensemble spread from OpenMeteo Ensemble API. Best-effort.
 
@@ -836,6 +926,11 @@ class OpenMeteoProvider:
         try:
             response = self._client.get(url, params=params, timeout=ENSEMBLE_TIMEOUT)
             self._log_api_call(url, response.status_code)  # Issue #338
+            if response.status_code == 429:
+                # Issue #3834: Kontingent erschoepft -> Pause statt Neuanfrage.
+                from providers import ensemble_cache
+
+                ensemble_cache.melde_429(response.text)
             response.raise_for_status()
             data = response.json()
         except httpx.HTTPStatusError as e:
@@ -1068,6 +1163,7 @@ class OpenMeteoProvider:
         end: Optional[datetime] = None,
         enrich_ensemble: bool = True,
         enrich_snow: bool = True,
+        ergaenzen_bis: Optional[datetime] = None,
     ) -> NormalizedTimeseries:
         """
         Fetch weather forecast for a location.
@@ -1085,6 +1181,10 @@ class OpenMeteoProvider:
                 (SNOWGRID-Bounds) with snow_depth_cm/swe_kgm2 via GeoSphere
                 SNOWGRID (Epic #1301 A3); if False, skip the SNOWGRID call
                 (used by the 15-min alert path, Bug #288-Klasse).
+            ergaenzen_bis: Issue #3904 (nur Trip-Ausblick): Auslöser der
+                Modellende-Ergänzung statt ``end`` (Ortsmitternacht der
+                Ankunft). Liegt er in einem späteren UTC-Tag, reicht der Abruf
+                bis dorthin, Stunden danach werden verworfen. ``None`` = wie bisher.
 
         Returns:
             NormalizedTimeseries with hourly forecast
@@ -1149,6 +1249,7 @@ class OpenMeteoProvider:
         elif start:
             # If only start specified, fetch from start onwards (API default range)
             params["start_date"] = start.strftime("%Y-%m-%d")
+        ende_tag = _ende_mitziehen(params, ergaenzen_bis)
 
         # Issue #1115: try each covering model in priority order. params are
         # model-independent and identical across all attempts. On a 5xx/timeout
@@ -1221,12 +1322,12 @@ class OpenMeteoProvider:
                     # #1457 S2a: auch im Totalausfall gilt der GEMEINSAME Weg —
                     # die Gewitter-Zustaendigkeit kann eine andere sein als die
                     # fuer die Grundvorhersage (Beispiel Alpen: Schnee von der
-                    # einen, Gewitter von der anderen Quelle). `direct_name`
-                    # sagt der Anreicherung, wen sie NICHT nochmals fragen
-                    # muss — dieser Provider hat seine Reihe selbst angereichert.
-                    return self._abschliessen(
-                        ts, location, enrich_snow, bereits_befragt=direct_name,
-                    )
+                    # einen, Gewitter von der anderen Quelle). #3892: auch bei
+                    # gleicher Quelle wird gefragt, denn der Direktanbieter
+                    # liefert Gewittersignale nicht zwingend mit. Hat er sie
+                    # geliefert, verhindert `_primaerquelle_bereits_gefuellt`
+                    # im Anschluss den doppelten Abruf.
+                    return self._abschliessen(ts, location, enrich_snow)
                 except (ProviderNotImplementedError, ProviderRequestError, ProviderNotFoundError):
                     pass  # Stub noch nicht angebunden ODER Direktprovider
                           # selbst fehlgeschlagen -> Original-Fehler (#1142 AC-4/F001)
@@ -1335,11 +1436,14 @@ class OpenMeteoProvider:
                         except Exception as e:
                             logger.warning("Fallback %s failed: %s", fb_id, e)
 
+        self._ergaenze_hinter_modellende(
+            timeseries, location, params, seen_endpoints, deadline_at, ergaenzen_bis or end)
+        _kappe_mitgezogenes_ende(timeseries, ende_tag, ergaenzen_bis)
         return self._abschliessen(timeseries, location, enrich_snow)
 
     def _abschliessen(
         self, timeseries: NormalizedTimeseries, location: "Location",
-        enrich_snow: bool, bereits_befragt: Optional[str] = None,
+        enrich_snow: bool,
     ) -> NormalizedTimeseries:
         """EIN Ausgang von ``fetch_forecast`` fuer jeden Rueckgabeweg (regulaer,
         Modell-Rueckfall, Anbieter-Totalausfall)."""
@@ -1352,14 +1456,17 @@ class OpenMeteoProvider:
         # Durchreichen eines Parameters haengt, ist keiner) und BEWUSST nicht an
         # `enrich_ensemble` gekoppelt — Alarm-Laeufe schalten das Ensemble ab
         # (Bug #288) und brauchen das Gewittersignal trotzdem.
-        self._enrich_thunder(timeseries, location, bereits_befragt=bereits_befragt)
+        self._enrich_thunder(timeseries, location)
+
+        # Issue #3877 / ADR-0139: Art und Wettercode folgen der ENDGUELTIGEN
+        # Temperatur (nach dem Lueckenfuellen, nach der Gewitter-Ableitung).
+        gleiche_niederschlagsart_an(timeseries)
 
         # Issue #3106 / ADR-0122: wirksame Bewoelkung, genau einmal je Abruf.
         return normalisiere_bewoelkung(timeseries, location.elevation_m)
 
     def _enrich_thunder(
         self, timeseries: "NormalizedTimeseries", location: "Location",
-        bereits_befragt: Optional[str] = None,
     ) -> None:
         """Duenner Aufruf des gemeinsamen Anschlusses (#1457 S2a).
 
@@ -1367,4 +1474,4 @@ class OpenMeteoProvider:
         kennt weder eine Gewitterquelle noch deren Groessen-Kennungen."""
         from providers.thunder_enrichment import enrich_thunder
 
-        enrich_thunder(timeseries, location, bereits_befragt=bereits_befragt)
+        enrich_thunder(timeseries, location)

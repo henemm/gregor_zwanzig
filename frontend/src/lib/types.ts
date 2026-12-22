@@ -208,12 +208,6 @@ export interface MetricEntry {
 	 *  Mail (`DEFAULT_TRIP_METRIC_IDS`). Optional wie `trip_default_enabled`. */
 	trip_default_rank?: number | null;
 	has_friendly_format: boolean;
-	/** Issue #2422 S6 (B2): hat die Größe in SMS/Premium-SMS/Telegram-Kurzform
-	 *  zwei Formen (Roh/Einfach)? Quelle: Backend-Konstante
-	 *  SMS_FORMAT_MODE_METRIC_IDS — der SMS-Reiter bietet den Umschalter nur dafür.
-	 *  Optional, weil bestehende Test-/Mock-Kataloge MetricEntry-Literale ohne
-	 *  das Feld bauen (Muster trip_default_enabled). */
-	sms_format_capable?: boolean;
 	/** Issue #435: erlaubte Format-Modi pro Metrik (raw/scale/simplified/symbol). */
 	format_modes?: string[];
 	/** Issue #435: Default-Format-Modus dieser Metrik. */
@@ -612,13 +606,12 @@ export interface CompareMetricCatalogEntry {
 	// Issue #1406 Scheibe B: alles, was die Stundenverlauf-Grundauswahl über
 	// eine Größe wissen muss — aus `compare_hourly_metric_ids.py` abgeleitet,
 	// damit im Browser keine zweite Zuordnungstabelle entsteht (AC-10).
-	// `hourlySelectable=false` + Begründung = sichtbar, aber nicht anwählbar
-	// (AC-11, „Sonnenstunden"). `hourlyDefault` = Teil der Vorgabemenge eines
-	// nie eingestellten Vergleichs. `hourlyMergeOnly` = erzeugt nie eine
-	// eigene Spalte (Windrichtung). `hourly_legacy_keys` = die historischen
-	// Kurzschlüssel, unter denen Altbestand gespeichert sein kann (AC-4).
-	hourlySelectable?: boolean;
-	hourlyNotSelectableReason?: string;
+	// `hourlyDefault` = Teil der Vorgabemenge eines nie eingestellten
+	// Vergleichs. `hourlyMergeOnly` = erzeugt nie eine eigene Spalte
+	// (Windrichtung). `hourly_legacy_keys` = die historischen Kurzschlüssel,
+	// unter denen Altbestand gespeichert sein kann (AC-4). #3819: die Felder
+	// `hourlySelectable`/`hourlyNotSelectableReason` hatten keinen Leser und
+	// sind entfallen.
 	hourlyDefault?: boolean;
 	hourlyMergeOnly?: boolean;
 	hourly_legacy_keys?: string[];

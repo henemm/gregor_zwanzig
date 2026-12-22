@@ -30,7 +30,15 @@ const (
 	enrichmentOutcomeFallback      = "fallback"
 	enrichmentOutcomeUnavailable   = "unavailable"
 	enrichmentOutcomeSelfThrottled = "self_throttled"
+	// Issue #3909: single hours without a thunder value. Counts as a success
+	// like "ok" (never an outage, never in failed_units, no alarm).
+	enrichmentOutcomePartial = "partial"
 )
+
+// isEnrichmentSuccess reports whether an outcome counts as success.
+func isEnrichmentSuccess(outcome string) bool {
+	return outcome == enrichmentOutcomeOK || outcome == enrichmentOutcomePartial
+}
 
 // enrichmentAgg accumulates the per-path aggregate while scanning the journal
 // once.
@@ -40,6 +48,9 @@ type enrichmentAgg struct {
 	lastFallbackAt     string
 	lastFallbackDetail string
 	selfThrottled      bool
+	// notOK holds the timestamps of all entries without success that are newer
+	// than the last success known so far (#3879); failingSince picks from them.
+	notOK []string
 	// unitLatest holds the newest entry per unit (#2218); only lines carrying
 	// a unit contribute.
 	unitLatest map[string]unitState
@@ -51,6 +62,20 @@ type unitState struct {
 }
 
 const maxFailedUnits = 20
+
+// failingSince returns the oldest entry after the last "ok" that is not "ok"
+// itself (Issue #3879), "" when the newest state is a success. Evaluated after
+// the whole scan, so the read order of the journal generations is irrelevant.
+// "fallback" counts: permanent operation on the substitute is an outage, too.
+func (a *enrichmentAgg) failingSince() string {
+	oldest := ""
+	for _, ts := range a.notOK {
+		if ts > a.lastSuccessAt && (oldest == "" || ts < oldest) {
+			oldest = ts
+		}
+	}
+	return oldest
+}
 
 // failedUnits lists units whose newest entry is "unavailable", newest outage
 // first, ties broken by name, capped at maxFailedUnits. Never nil.
@@ -159,8 +184,11 @@ func applyEnrichmentEntry(aggs map[string]*enrichmentAgg, entry enrichmentCallEn
 			agg.unitLatest[entry.Unit] = unitState{entry.Ts, entry.Outcome}
 		}
 	}
+	if !isEnrichmentSuccess(entry.Outcome) && entry.Ts > agg.lastSuccessAt {
+		agg.notOK = append(agg.notOK, entry.Ts)
+	}
 	switch entry.Outcome {
-	case enrichmentOutcomeOK:
+	case enrichmentOutcomeOK, enrichmentOutcomePartial:
 		if entry.Ts > agg.lastSuccessAt {
 			agg.lastSuccessAt = entry.Ts
 		}
@@ -216,6 +244,7 @@ func (s *Scheduler) EnrichmentHealth() map[string]any {
 			"last_fallback_detail": nilIfEmpty(agg.lastFallbackDetail),
 			"self_throttled":       agg.selfThrottled,
 			"failed_units":         agg.failedUnits(),
+			"failing_since":        nilIfEmpty(agg.failingSince()),
 		}
 	}
 	return result

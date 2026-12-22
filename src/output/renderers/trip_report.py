@@ -8,7 +8,7 @@ Generates HTML + plain-text via the channel renderer (β3 Adapter).
 
 DEPRECATION (β3, render-pipeline-consolidation): This class is now a thin
 Adapter that delegates RENDER to src.output.renderers.email.render_email().
-Domain logic (compact_summary, RiskEngine, subject building)
+Domain logic (compact_summary, subject building)
 stays here. β6 will remove this Adapter when all callers move to the
 renderer directly. SPEC: docs/specs/modules/output_channel_renderers.md §A8.
 """
@@ -33,8 +33,6 @@ from app.models import (
     ExposedSection,
     ForecastDataPoint,
     NormalizedTimeseries,
-    RiskLevel,
-    RiskType,
     SegmentWeatherData,
     StabilityResult,
     TripReport,
@@ -46,14 +44,13 @@ from app.profile import ActivityProfile
 from i18n import Lang
 from output.renderers.channel_layout import CHANNEL_LIMITS
 from output.renderers.day_window import (
-    display_end_time, resolve_configured_window, segment_window_points,
+    ankunft_ohne_luecke, display_end_time, resolve_configured_window, segment_window_points,
 )
 import services.alert_urgency as alert_urgency
 from services.alert_channel_threshold import resolve_threshold
 from services.report_config_resolver import (
     ReportRenderOptions, resolve_report_render_options, resolve_trip_view,
 )
-from services.risk_engine import RiskEngine
 from output.renderers.email import render_email_mit_ampel
 from output.renderers.email.helpers import (
     NO_HOURLY_COLUMN_METRIC_IDS,
@@ -168,23 +165,11 @@ class TripReportFormatter:
         # leben friendly/format/indicator keys, Kacheln, Nacht und Kompakt.
         active_metrics = channel_metric_configs(_email_rows, dc)
         # Force enabled=True on all active metrics so downstream guards don't skip them
-        # Issue #2422 S3 (AC-16): Layout-Eintraege tragen keine
-        # Erwaehnungsschwelle -- die globale (KL-4, wie in der SMS) wird
-        # uebernommen; ein am Layout-Eintrag gesetzter Wert gewinnt.
-        _globale_schwelle = {
-            mc.metric_id: mc.sms_threshold for mc in _dc_uncollapsed.metrics
-        }
-        active_metrics = [
-            dataclasses.replace(
-                mc, enabled=True,
-                sms_threshold=(mc.sms_threshold if mc.sms_threshold is not None
-                               else _globale_schwelle.get(mc.metric_id)),
-            )
-            for mc in active_metrics
-        ]
+        # #3819: die Erwaehnungsschwelle (``sms_threshold``) wird nicht mehr
+        # durchkopiert -- sie wirkt seit #2792 S1c-4b nirgends (Abo-Ampel).
+        active_metrics = [dataclasses.replace(mc, enabled=True) for mc in active_metrics]
         dc = dataclasses.replace(dc, metrics=active_metrics)
         self._tz = tz or ZoneInfo("UTC")
-        self._exposed_sections = exposed_sections
         self._friendly_keys = build_friendly_keys(dc)
         trip_id = trip_name.lower().replace(" ", "-")
         trip_id = "".join(c for c in trip_id if c.isalnum() or c == "-")
@@ -194,7 +179,8 @@ class TripReportFormatter:
         # #2799 S7b1a: mit Bezugshoehe (hoechster Wegpunkt der Etappe).
         _ampel = ampel_mit_bezug(resolve_ampel(_dc_uncollapsed), bezug_fuer(stage_stats))
         seg_tables = self._window_rows(
-            segments, dc, ampel=_ampel, start_hour=_dw_start, end_hour=_dw_end)
+            segments, dc, ampel=_ampel, start_hour=_dw_start, end_hour=_dw_end,
+            night_weather=night_weather)
 
         # Night rows (both report types — Issue #1313, gated via dc.show_night_block)
         night_rows = []
@@ -334,7 +320,8 @@ class TripReportFormatter:
             "metrics": telegram_metric_configs(_telegram_rows, _dc_uncollapsed),
         })
         seg_tables_telegram = self._window_rows(
-            segments, _dc_telegram, ampel=_ampel, start_hour=_dw_start, end_hour=_dw_end)
+            segments, _dc_telegram, ampel=_ampel, start_hour=_dw_start, end_hour=_dw_end,
+            night_weather=night_weather)
         # Adversary F004 (S2-Fix-Runde): dc=_dc_telegram statt dc=_dc_uncollapsed
         # -- render_telegram_bubbles() liest dc NICHT nur fuer die
         # Spalten-/Zeilenermittlung (render_for_channel(), idempotent gegen
@@ -389,13 +376,12 @@ class TripReportFormatter:
             SMS_MULTI_SYMBOLS_BY_METRIC, SMS_NULLFORM_METRIC_IDS,
             SMS_SYMBOL_BY_METRIC, build_extended_metric_specs, sms_rows_to_maps,
         )
-        # Issue #3099 (ADR-0121): Menge, Nutzer-Position und Roh/Einfach der
-        # SMS kommen aus der SMS-Liste des Resolvers (unkollabierte dc, Muster
-        # #3096/#3098); der Altpfad get_metrics_for_channel("sms") entfaellt.
-        # Die Editor-Reihenfolge wirkt immer (#2422 S2a); Warnblock bleibt hinten.
-        sms_metric_ids, _sms_position_by_metric, _sms_format_by_metric = (
-            sms_rows_to_maps(_channel_view.sms)
-        )
+        # Issue #3099 (ADR-0121): Menge und Nutzer-Position der SMS kommen aus
+        # der SMS-Liste des Resolvers (unkollabierte dc, Muster #3096/#3098);
+        # der Altpfad get_metrics_for_channel("sms") entfaellt. Die Editor-
+        # Reihenfolge wirkt immer (#2422 S2a); Warnblock bleibt hinten.
+        # Issue #3816: keine Roh/Einfach-Wahl mehr in der SMS.
+        sms_metric_ids, _sms_position_by_metric = sms_rows_to_maps(_channel_view.sms)
         # Issue #2792 S1c-4b (E1, Spec v1.5 Punkt 4): die frueheren SMS-
         # Schwellwerte aus `MetricConfig.sms_threshold` (#624/#1482) entfallen;
         # die SMS bekommt die Ampel derselben dc wie die Mail (unten).
@@ -434,7 +420,7 @@ class TripReportFormatter:
         # `if spec is None and not samples: continue` liess sie bei fehlenden
         # Daten komplett entfallen statt die Null-Form (§9) zu rendern.
         _disabled_sms_specs += build_extended_metric_specs(
-            active_metric_ids, _sms_position_by_metric, _sms_format_by_metric,
+            active_metric_ids, _sms_position_by_metric,
         )
         # Issue #1410 §6: die Temperatur-Token erscheinen NUR bei aktivierter
         # Metrik -- dasselbe Pruefmuster wie oben fuer SD/SL. Anders als dort
@@ -579,13 +565,17 @@ class TripReportFormatter:
     def _window_rows(
         self, segments: list[SegmentWeatherData], dc: UnifiedWeatherDisplayConfig,
         *, ampel: dict, start_hour: int, end_hour: int,
+        night_weather: Optional[NormalizedTimeseries] = None,
     ) -> list[list[dict]]:
         """Stundenzeilen je Etappenteil im Tagesfenster (#3091, EINE Regel:
-        ``day_window.segment_window_points``)."""
+        ``day_window.segment_window_points``); #3909: Ankunftsstunde wie
+        ``_merge_hour`` (``ankunft_ohne_luecke``)."""
         return [
             self._extract_hourly_rows(
                 s, dc, ampel=ampel,
-                points=segment_window_points(segments, i, self._tz, start_hour, end_hour),
+                points=ankunft_ohne_luecke(
+                    segment_window_points(segments, i, self._tz, start_hour, end_hour),
+                    segments, night_weather, self._tz),
             )
             for i, s in enumerate(segments)
         ]
@@ -746,6 +736,7 @@ class TripReportFormatter:
         row["_thunder_signals"] = union_of_max_carriers(
             (dp.thunder_level, getattr(dp, "thunder_level_signals", None)) for dp in dps
         )
+        row["_thunder_gap"] = any(getattr(dp, "thunder_gap", False) for dp in dps)  # #3903
 
         return row
 
@@ -789,6 +780,7 @@ class TripReportFormatter:
         # Kennzeichen der Stunde — Quelle des Doppelrings in der Gewitter-Spalte.
         row["_hail_flag"] = getattr(dp, "hail_flag", None)
         row["_thunder_signals"] = getattr(dp, "thunder_level_signals", None)
+        row["_thunder_gap"] = getattr(dp, "thunder_gap", False)  # #3903: `?` am Wert
         return row
 
     # ------------------------------------------------------------------
@@ -883,45 +875,6 @@ class TripReportFormatter:
             shortcode=shortcode or None,
         )
         return build_email_subject(line, lang=lang)
-
-    # ------------------------------------------------------------------
-    # Risk (per segment, used for overview)
-    # ------------------------------------------------------------------
-
-    # Risk labels for RiskEngine → formatter display
-    _RISK_LABELS: dict[tuple[RiskType, RiskLevel], str] = {
-        (RiskType.THUNDERSTORM, RiskLevel.HIGH): "⚠️ Thunder",
-        (RiskType.THUNDERSTORM, RiskLevel.MODERATE): "⚠️ Thunder Risk",
-        # Issue #1474 (AC-12): deutsches Wort statt generischem englischen
-        # Fallback ("Thunderstorm") -- die einzige LOW-Instanz im ganzen
-        # System (s. Spec Known Limitations).
-        # Issue #2176: LOW traegt keine Gewitter-Ereignisbehauptung mehr --
-        # dieselbe Umstellung wie `sms_trip._SMS_RISK_LABELS`.
-        (RiskType.THUNDERSTORM, RiskLevel.LOW): "⚠️ Luftmasse leicht",
-        (RiskType.WIND, RiskLevel.HIGH): "⚠️ Storm",
-        (RiskType.WIND, RiskLevel.MODERATE): "⚠️ High Wind",
-        (RiskType.RAIN, RiskLevel.HIGH): "⚠️ Heavy Rain",
-        (RiskType.RAIN, RiskLevel.MODERATE): "⚠️ Heavy Rain",
-        (RiskType.WIND_CHILL, RiskLevel.HIGH): "⚠️ Extreme Cold",
-        (RiskType.POOR_VISIBILITY, RiskLevel.HIGH): "⚠️ Low Visibility",
-        (RiskType.WIND_EXPOSITION, RiskLevel.HIGH): "⚠️ Exposed Ridge/Storm",
-        (RiskType.WIND_EXPOSITION, RiskLevel.MODERATE): "⚠️ Exposed Ridge/Wind",
-    }
-
-    def _determine_risk(self, segment: SegmentWeatherData) -> tuple[str, str]:
-        """Determine segment risk level via RiskEngine (F8 v2.0)."""
-        engine = RiskEngine()
-        assessment = engine.assess_segment(
-            segment,
-            exposed_sections=getattr(self, '_exposed_sections', None),
-        )
-        if not assessment.risks:
-            return ("none", "✓ OK")
-        top = assessment.risks[0]  # Sorted: HIGH first
-        label = self._RISK_LABELS.get(
-            (top.type, top.level), f"⚠️ {top.type.value.title()}"
-        )
-        return (top.level.value, label)
 
     # ------------------------------------------------------------------
     # Value formatting helpers

@@ -1,0 +1,22 @@
+<b>🥾 Testtrip</b>
+Abend-Briefing · 29.10.2026
+
+<b>Achtung</b>
+🔴 🌬️ <b>Böen 54 – 66 km/h</b> · 19 Uhr · Segment 1
+🟡 ☁️ <b>Bewölkung ⛅</b> · 7 Uhr · Segment 1
+🟡 ☀️ <b>Sonnenstunden wechselhaft</b> · 7 Uhr
+
+<b>Auf einen Blick</b>
+🌡️ Temperatur 9.0 – 14.0°C
+🌡️ Gefühlte Temperatur 6.0°C
+💨 Wind 24 km/h
+🔴 🌬️ <b>Böen 54 – 66 km/h</b> · 19 Uhr
+🌧️ Niederschlag 0.0 mm
+⚡ Gewitter ?
+🌨️ Schneefallgrenze –
+🟡 ☁️ <b>Bewölkung ⛅</b> · 7 Uhr
+🟡 ☀️ <b>Sonnenstunden wechselhaft</b> · 7 Uhr
+⚠️ Gewitterdaten fehlen: Quelle nicht erreichbar, Einschätzung nur aus der Grundvorhersage
+<blockquote expandable><b>Hinweise zu den Daten</b>
+⚡ ?
+… +2 weitere Wettergrößen nur als Tageswert (Telegram-Limit)</blockquote>

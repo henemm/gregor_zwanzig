@@ -4,7 +4,7 @@
   „3-Tages-Ausblick" abgelöst durch ADR-0068** (2026-09-15)
 - **Datum:** 2026-08-02
 - **Bezug:** Issue #1453, Issue #1401 A2b (verursachend), Issue #862/#849 (bestätigt), Issue #1420/#1404 (Prüfer-Übergang, hier beendet), Spec `docs/specs/modules/fix_1453_namensformen.md`, Epic #1372
-- **Ergänzt durch:** ADR-0104 (Zweisprachigkeit: Klasse-2-Formen „voll" und „Alarm-Kurzform" werden sprachabhängig, Klasse 1 und `col_label` bleiben; Epic #2644)
+- **Ergänzt durch:** ADR-0104 (Zweisprachigkeit: Klasse-2-Formen „voll“ und „Alarm-Kurzform“ werden sprachabhängig, Klasse 1 und `col_label` bleiben; Epic #2644); Nachtrag #3840 (2026-12-13, Zeilenform vs. Spaltenform im Telegram, unten)
 
 > **Teil-Ablösung (2026-09-15, ADR-0068, Issue #2136):** Die Zeile „3-Tages-Ausblick" in der
 > Klasse-2-Tabelle unten ordnete den Ausblick der Namensklasse „voll" (deutsch) zu. PO-Ansage
@@ -110,6 +110,25 @@ Stundentabelle galt: die Aussage war eine **Platzregel** und trifft keine Entsch
 **Die Tour-Mail bleibt unverändert** — sie führt durchgehend Kurzformen, was nach der
 Regel richtig ist. Ihre Beschriftungskette ist von der des Ortsvergleichs vollständig
 getrennt (eigene Funktionen, eigener Pflicht-Prüfer, eigene Golden-Dateien).
+
+**Nachtrag #3840 (2026-12-13): Zeilenform trägt Namen, Spaltenform trägt Kürzel.** PO-Entscheidung
+2026-12-12 (Entwurf A, Issue #3840): Der Platz einer Tabelle hängt von ihrer Bauform ab, die
+Regel selbst (Namensform folgt der Platzgrenze) bleibt unverändert.
+
+- **Zeile je Wert** (gedrehter 3-Tages-Ausblick im Telegram: Kopf mit Tag-Kürzeln, je Wert eine
+  Zeile, je Tag eine Spalte): darf **deutsche Namen** tragen, in der EN-Fassung höchstens 10 Zeichen
+  (`telegram.ausblick_zeile.*`, z. B. `Gefühlt °`, `Wind km/h`, `Böen km/h`, `Regen mm`). Grund: 16 bis
+  17 Werte lassen sich mit Kürzeln nicht lesbar in 32 Zeichen schreiben. Das ist eine bewusste, auf
+  diese eine Tabelle begrenzte Ausnahme von der PO-Regel #3705 („in Tabellen bleiben Kürzel“).
+- **Spalte je Wert** (Stundenverlauf im Orte-Telegram, Trip-Segmenttabellen): tragen weiter
+  **Kürzel** (`Zt T TF W G R UV TH PR`, Quelle `col_label`).
+- **Einheit nur im Zeilennamen, wenn die Werte Zahlen sind** (`Wind km/h`, Werte ohne Einheit).
+  Wort- und Symbolwerte (z. B. Gewitterstufe, Niederschlagsart, Windrichtung als Wort) stehen ohne
+  Einheit.
+- **Zeilen mit Wortwerten oder zu breiten Werten** stehen nicht in der Tabelle, sondern darunter als
+  `Name: Tag Wert · …`; nie mit „…“ gekürzt.
+- Fachbegriffe und Protokoll-Token (Klasse 1) bleiben unübersetzt; ADR-0104 braucht keinen Nachtrag,
+  solange die EN-Namen im Katalog stehen. Spec: `docs/specs/modules/telegram_orte_lesbar_3840.md`.
 
 **Eine spätere Internationalisierung übersetzt nur Klasse 2.** Nicht als Feldreihe
 `label_de`/`label_en`/`label_it` — das wächst quadratisch und man vergisst Stellen —,

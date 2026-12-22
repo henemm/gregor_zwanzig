@@ -18,6 +18,10 @@ Rain/thunderstorm alert (radar) · Radar (DWD)
 ----- telegram -----
 <b>GR20 Golden · 🏁 Destination · Rain in 25 min</b>
 Addendum to the official warning
-06:25 · Heavy rain · Radar (DWD)
+
+🌧️ <b>Rain</b> in 25 min
+    🏁 Destination · 06:25
+<blockquote expandable>Intensity: Heavy rain
+Source: Radar (DWD)</blockquote>
 ----- sms -----
 Erg Ziel: R2.5@6:25

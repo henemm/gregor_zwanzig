@@ -55,6 +55,13 @@ def _telegram(alert) -> str:
     return render_official_alert_telegram([notice(alert)], prefix="Etappe 5", source_label=source_label(alert))
 
 
+def _telegram_block(wortlaut: str) -> str:
+    """#3714: Wortlaut ``Name · Rest`` in der Telegram-Blockform (am ersten
+    `` · `` geteilt, Rest in der eingerueckten zweiten Zeile)."""
+    kopf, _, rest = wortlaut.partition(" · ")
+    return f"<b>{kopf}</b>\n{chr(0xA0) * 4}{rest}"
+
+
 # ---------------------------------------------------------------- AC-14: Stufe 1 ist sichtbar
 def test_ac14_trip_mail_zeigt_stufe_1_als_info():
     html = render_trip_mail([_stufe1()], lat=46.8947, lon=14.1901)
@@ -156,7 +163,8 @@ def test_ac16_trip_mail_und_telegram_tragen_den_wortlaut_des_warndienstes():
     telegram = _telegram(a)
 
     assert erwartet in html
-    assert erwartet in telegram
+    # #3714: im Telegram fett der Name, eingerueckt darunter die Lawinenprobleme.
+    assert _telegram_block(erwartet) in telegram
 
 
 def test_ac16_quellenname_und_bulletin_url_stehen_in_mail_und_telegram():
@@ -265,7 +273,7 @@ def test_ac16_echtes_bulletin_nennt_alle_probleme_des_warndienstes_unveraendert(
     erwartet = "Lawinenstufe 4 (groß) oberhalb Waldgrenze · Altschnee, Triebschnee, Neuschnee"
 
     assert erwartet in render_trip_mail([a])
-    assert erwartet in _telegram(a)
+    assert _telegram_block(erwartet) in _telegram(a)
 
 
 def test_ac16_ortsvergleich_nennt_den_wortlaut_ebenfalls():

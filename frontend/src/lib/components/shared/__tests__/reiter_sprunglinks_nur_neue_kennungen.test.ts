@@ -34,6 +34,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { umgebungFuer, type Knoten } from './svelteInstanzPruefstand.ts';
 import { resolveTab } from '../subscriptionTabs.ts';
+import { tripCtaHref } from '../../../utils/cockpitHelpers568.ts';
+import type { Trip } from '../../../types.ts';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 const FRONTEND = resolve(HIER, '../../../../..');
@@ -68,37 +70,29 @@ function gotoRekorder(): { ziele: string[]; goto: (u: string) => Promise<void> }
 // ── Funktionsaufrufe: erzeugte Ziel-URLs ────────────────────────────────────────
 
 describe('AC-10 (Verhalten): Home-Schnellaktion „Trip einrichten" fuehrt in neue Kennungen', () => {
-	const schritte = (offen: number) => [0, 1, 2, 3, 4].map((i) => ({ label: `s${i}`, done: i !== offen }));
+	// #3813: die Auswahl steckt in der reinen Funktion tripCtaHref (cockpitHelpers568.ts);
+	// drei Schritte Etappen (0) · Wetter (1) · Zustellung (2), Trip mit Etappe.
+	const schritte = (offen: number) => [0, 1, 2].map((i) => ({ label: `s${i}`, done: i !== offen }));
+	const KHW = { id: 'khw', name: 'KHW', stages: [{ id: 's1', name: 'E1', waypoints: [] }] } as unknown as Trip;
 
-	// #1743 AC-23: der Versand-Schritt (Reports) springt per Anker zum Versand-Abschnitt.
-	// #2794 S3a: Wetter (2) → Reiter wetter; Layout je Kanal (3) und Reports (4) liegen im
-	// Reiter Zustellung.
+	// #1743 AC-23: der Versand-Schritt springt per Anker zum Versand-Abschnitt im Reiter Zustellung.
 	for (const [offen, erwartet, anker] of [
-		[1, 'etappen', ''],
-		[2, 'wetter', ''],
-		[3, 'zustellung', null],
-		[4, 'zustellung', '#versand']
-	] as Array<[number, string, string | null]>) {
-		test(`erster offener Schritt ${offen} → ?tab=${erwartet}${anker ?? ''} (loest ohne Legacy auf)`, async () => {
-			const { u } = await umgebungFuer(datei('routes/+page.svelte'), {
-				nextPlanned: { id: 'khw' },
-				setupStepsTrip: schritte(offen)
-			}, { jsAlsTs: true });
-			const href = (u.buildTripCtaHref as () => string)();
+		[0, 'etappen', ''],
+		[1, 'wetter', ''],
+		[2, 'zustellung', '#versand']
+	] as Array<[number, string, string]>) {
+		test(`erster offener Schritt ${offen} → ?tab=${erwartet}${anker} (loest ohne Legacy auf)`, () => {
+			const href = tripCtaHref(KHW, schritte(offen));
 			assert.equal(href.startsWith('/trips/khw?tab='), true, href);
 			assert.equal(tabAus(href), erwartet);
 			assert.equal(resolveTab('trip', tabAus(href)).legacy, false, `${href}: Kennung laeuft ueber den Legacy-Umweg`);
-			// null = Anker fuer diesen Schritt nicht festgelegt
-			if (anker !== null) assert.equal(new URL(href, 'http://localhost').hash, anker, href);
+			assert.equal(new URL(href, 'http://localhost').hash, anker, href);
 		});
 	}
 
-	test('alles erledigt → Uebersicht (neue Kennung)', async () => {
-		const { u } = await umgebungFuer(datei('routes/+page.svelte'), {
-			nextPlanned: { id: 'khw' },
-			setupStepsTrip: [0, 1, 2, 3, 4].map((i) => ({ label: `s${i}`, done: true }))
-		}, { jsAlsTs: true });
-		assert.equal(tabAus((u.buildTripCtaHref as () => string)()), 'uebersicht');
+	test('alles erledigt → Uebersicht (neue Kennung)', () => {
+		const href = tripCtaHref(KHW, [0, 1, 2].map((i) => ({ label: `s${i}`, done: true })));
+		assert.equal(tabAus(href), 'uebersicht');
 	});
 });
 

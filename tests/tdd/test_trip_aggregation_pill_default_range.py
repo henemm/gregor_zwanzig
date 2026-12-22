@@ -47,7 +47,7 @@ def _wind_chill_pill_texts() -> list[str]:
         dp(7, wind_chill_c=8.0),
         dp(8, wind_chill_c=6.6),
     ])]
-    pills = build_metrics_summary_pills(segs, ["wind_chill"], {}, tz=TZ, ampel=resolve_ampel(None))
+    pills = build_metrics_summary_pills(segs, ["wind_chill"], tz=TZ, ampel=resolve_ampel(None))
     return [text for text, _tone in pills]
 
 

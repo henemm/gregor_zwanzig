@@ -68,7 +68,7 @@ Verifikation läuft **nach** dem Push gegen staging (`https://staging.gregor20.h
 
 ## Mail-Validatoren & Renderer-Gate
 
-Je Mail-Pfad ein eigener Validator (`.claude/hooks/`) gegen **echt zugestellte Staging-Mail** im Stalwart-Test-Postfach (kein Mock, kein Gmail), u. a. Orts-Vergleich (Vergleichstabelle) `email_spec_validator.py` (Exit 0 = „E2E bestanden"), Trip-Briefing `briefing_mail_validator.py`. Renderer-Commit-Gate blockt Mail-Inhalts-Commits bis Modus-Matrix-Test und Validator frisch grün. Alle Validatoren: `docs/reference/mail_validators.md`, Gate: `docs/reference/gates_und_ratschen.md`.
+Je Mail-Pfad ein Validator (`.claude/hooks/`) gegen **echt zugestellte Staging-Mail** im Stalwart-Testpostfach (nie Mock/Gmail), u. a. Orte-Mail (Übersicht) `email_spec_validator.py` (früher Orts-Vergleich, `--min-locations`; Exit 0 = „E2E bestanden"), Trip-Briefing `briefing_mail_validator.py`. Renderer-Commit-Gate blockt Mail-Inhalts-Commits bis Modus-Matrix-Test und Validator frisch grün. Mehr: `mail_validators.md`, Gate `gates_und_ratschen.md`.
 
 ## Design-Leitprinzip
 
@@ -76,7 +76,7 @@ Je Mail-Pfad ein eigener Validator (`.claude/hooks/`) gegen **echt zugestellte S
 
 ## Trip/Ortsvergleich-Code-Teilung (PO-Vorgabe, mehrfach bekräftigt)
 
-Compare-Editor funktioniert wie der Trip-Editor; EIN Code mit `context="route"|"vergleich"` für Editor-Rahmen, Tabs Wertebereiche/Layout/Versand (`frontend/src/lib/components/shared/`), Liste → Detail-Hub → Anlegen, Datenmodell (Epic #2345). Anlegen nach Trip-Muster (#622), **nicht erneut vorlegen.** Compare-eigen NUR: Orte-Tab, transponierte Übersicht, Compare-Mail-Template; jede neue Komponente mit Pendant ist Verstoß (#1170). Volltext: `docs/reference/gates_und_ratschen.md`.
+Compare-Editor funktioniert wie der Trip-Editor; EIN Code mit `context="route"|"vergleich"` für Editor-Rahmen, Reiter Wetter/Zustellung (`frontend/src/lib/components/shared/`), Liste → Detail-Hub → Anlegen, Datenmodell (Epic #2345). Anlegen nach Trip-Muster (#622), **nicht erneut vorlegen.** Compare-eigen NUR: Orte-Tab, transponierte Übersicht, Compare-Mail-Template; jede neue Komponente mit Pendant ist Verstoß (#1170). Volltext: `docs/reference/gates_und_ratschen.md`.
 
 ## Confidence — NICHT wählbar als Metrik (Issue #710, Final)
 

@@ -24,8 +24,8 @@ CLI-Vertrag, den diese Tests festschreiben
   und prueft den juengsten passenden Eintrag des Kanals.
 * Jeder Lauf schreibt ``*_kanal_validation.yaml`` (``_validator_log``) nach
   ``--log-dir`` (Standard: der gemeinsame Validator-Log-Ordner).
-* SMS hat keine Roh/Einfach-Wahl (#3237): das Soll je Zeile ist die
-  Standardform des Registers (Bewoelkung als Stufe ``CT:SCT``).
+* SMS hat keine Roh/Einfach-Wahl (#3237); seit #3816 (#3260 S5) steht die
+  Bewoelkung immer als Zahl (``CT70@4``), eine Stufe ``CT:SCT`` ist ein Verstoss.
 """
 from __future__ import annotations
 
@@ -370,7 +370,7 @@ def _gueltig(tmp_path) -> tuple[dict, str]:
     data = _trip_dict(_liste(SMS_FOLGE))
     sms, _ = _texte(data)
     # Vorbedingung: diese Form ist es, die die Mutationen verfaelschen.
-    assert sms == "E1 CT:SCT@4 R2.0@4 G45@4 W- N15 D15/15", sms
+    assert sms == "E1 CT70@4 R2.0@4 G45@4 W- N15 D15/15", sms
     return data, sms
 
 
@@ -402,10 +402,11 @@ def test_ac8_zusaetzliche_nicht_gewaehlte_zeile(tmp_path):
     _verstoss(_pruefe(tmp_path, "sms", data, falsch), nennt=("humidity", "HU"))
 
 
-def test_ac8_roh_statt_standardform(tmp_path):
-    """Bewoelkung als Rohwert statt Stufe (SMS ohne Wahl, #3237) -> Verstoss."""
+def test_ac8_stufe_statt_zahl(tmp_path):
+    """Bewoelkung als Stufe statt Zahl (#3816, #3260 S5: SMS immer Zahl, keine
+    Stufe CLR..OVC) -> Verstoss."""
     data, sms = _gueltig(tmp_path)
-    falsch = sms.replace("CT:SCT@4", "CT70@4")
+    falsch = sms.replace("CT70@4", "CT:SCT@4")
     _verstoss(_pruefe(tmp_path, "sms", data, falsch), nennt=("cloud_total", "CT"))
 
 
@@ -585,9 +586,9 @@ def test_ac11_parser_liegt_im_hook_und_orakel_importiert_von_dort():
     assert orakel.parse_sms_artig.__code__.co_filename == str(PARSER.resolve()) or \
         Path(orakel.parse_sms_artig.__code__.co_filename).resolve() == PARSER.resolve(), (
             orakel.parse_sms_artig.__code__.co_filename)
-    ids, modi = mod.parse_sms_artig("E1 CT:SCT@4 R2.0@4 G45@4")
+    ids, modi = mod.parse_sms_artig("E1 CT70@4 R2.0@4 G45@4")
     assert ids == ["cloud_total", "precipitation", "gust"], ids
-    assert modi["cloud_total"] == "friendly" and modi["precipitation"] == "raw", modi
+    assert modi["cloud_total"] == "raw" and modi["precipitation"] == "raw", modi
 
 
 def test_ac11_kein_hook_importiert_tests():
@@ -676,7 +677,7 @@ def test_f005_platznot_grenze_haengt_an_der_wertobergrenze(tmp_path):
     kv = _hook_modul(VALIDATOR, "_kv_3571")
     data, _sms = _gueltig(tmp_path)
     soll = _soll_von(data)
-    text = "E1 CT:SCT@4 R2.0@4 G45@4 W-"
+    text = "E1 CT70@4 R2.0@4 G45@4 W-"
     obergrenze = len("D") + 14 + 1
     assert kv.pruefe_struktur(text, soll, len(text) + obergrenze - 1) == []
     meldungen = kv.pruefe_struktur(text, soll, len(text) + obergrenze)

@@ -47,7 +47,7 @@ Arten: Liste-IDs · Schwelle · Wortskala · Kürzel · Fähigkeit · Formatieru
 | Datei:Zeile | Art | Inhalt kurz | Gehört in |
 |---|---|---|---|
 | helpers.py:66 | Formwahl | `should_merge_wind_dir`: wind + wind_direction(scale) → Kompass in Windzelle | Verarbeitung |
-| helpers.py:98 | Liste-IDs / Fähigkeit | `NO_HOURLY_COLUMN_METRIC_IDS` 6 Fenster-IDs [Scan] | Katalog |
+| helpers.py:98 | Liste-IDs / Fähigkeit | `NO_HOURLY_COLUMN_METRIC_IDS` 6 Fenster-IDs [Scan] | Katalog (erledigt #3819: Alias auf `FENSTER_METRIC_IDS`) |
 | helpers.py:191 | Formatierung | `aggregate_night_block`: Sonderfaelle `dp_field == "thunder_level"`/`"precip_type"`, min/max/sum/avg-Wahl | Verarbeitung |
 | helpers.py:585 | Liste-IDs | `OUTLOOK_FIXED_METRIC_IDS` (temperature, precipitation, rain_probability, wind, gust, thunder) [Scan] | Katalog |
 | helpers.py:668 | Farbwahl | `_AMPEL_DOT_COLORS` green/yellow/orange/red Hex + Ring | Verarbeitung |
@@ -219,7 +219,7 @@ Arten: Liste-IDs · Schwelle · Wortskala · Kürzel · Fähigkeit · Formatieru
 | Datei:Zeile | Art | Inhalt kurz | Gehört in |
 |---|---|---|---|
 | compare_hourly_metric_ids.py:32 | Liste-IDs | `FRONTEND_TO_HOURLY_METRIC_ID` Stundenfeld (temp_c, wind_kmh, gust_kmh, precip_mm, pop_pct, visibility_m, thunder_level, wind_dir_deg …) → ID [Scan] | Katalog |
-| compare_hourly_metric_ids.py:60 | Fähigkeit | `HOURLY_EXCLUDED_METRIC_IDS` (sunshine + 6 Fenster-IDs) – „keine Stundenspalte“ [Scan] | Katalog |
+| compare_hourly_metric_ids.py:60 | Fähigkeit | `HOURLY_EXCLUDED_METRIC_IDS` (sunshine + 6 Fenster-IDs) – „keine Stundenspalte“ [Scan] | Katalog (erledigt #3819: aus `stellen_sperre` abgeleitet) |
 | compare_hourly_metric_ids.py:74 | Fähigkeit | `HOURLY_EXCLUSION_REASON` Begründung je ausgeschlossener ID [Scan] | Katalog |
 | compare_hourly_metric_ids.py:84 | Fähigkeit | Tagesrichtungs-Begründungen (temperature_day_*, wind_chill_day_*) | Katalog |
 | compare_hourly_metric_ids.py:104 | Fähigkeit | `HOURLY_MERGE_ONLY_METRIC_IDS` {"wind_direction"} | Katalog |
@@ -518,7 +518,7 @@ Arten: Liste-IDs · Schwelle · Wortskala · Kürzel · Fähigkeit · Formatieru
 | Datei:Zeile | Art | Inhalt kurz | Gehört in |
 |---|---|---|---|
 | channel_layout.py:63 | Liste-IDs | `METRIC_PRIORITY` 29 IDs → Priorität (temperature 95, wind 90 … confidence 8) [Scan] | Katalog |
-| channel_layout.py:78 | Fähigkeit | `VISIBILITY_GATE_IDS` 6 Fenster-IDs [Scan] | Katalog |
+| channel_layout.py:78 | Fähigkeit | `VISIBILITY_GATE_IDS` 6 Fenster-IDs [Scan] | Katalog (erledigt #3819: Alias auf `FENSTER_METRIC_IDS`) |
 | channel_layout.py:147 | Formwahl | wind_direction entfällt bei Merge | Verarbeitung |
 
 ## src/output/renderers/trip_report.py

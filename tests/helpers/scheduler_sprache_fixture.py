@@ -487,15 +487,19 @@ def vergleich_vorschau(user_id: str) -> dict:
 # -------------------------------------------------------------- Sammlung
 
 
-def _mail_paare(name: str, k: dict, *, absatz: bool) -> list[tuple[str, str]]:
+def _mail_paare(name: str, k: dict, *, absatz: bool,
+                telegram_absatz: bool | None = None) -> list[tuple[str, str]]:
+    """``telegram_absatz`` (#3758): Default wie ``absatz``; die Orte-Kurzform
+    hat seit #3758 je Ort einen Absatz und wird ganz festgehalten."""
     m = k["mail"]
     if m is None:
         return [(f"{name}.mail", "-")]
     plain = _erster_absatz(m["plain"]) if absatz else m["plain"]
     paare = [(f"{name}.betreff", m["betreff"]), (f"{name}.header", str(m["lang"])),
              (f"{name}.mail", plain)]
+    tg_absatz = absatz if telegram_absatz is None else telegram_absatz
     for i, tg in enumerate(k["telegram"][:1]):
-        paare.append((f"{name}.telegram", _erster_absatz(tg) if absatz else tg))
+        paare.append((f"{name}.telegram", _erster_absatz(tg) if tg_absatz else tg))
     for sms in k["sms"][:1]:
         paare.append((f"{name}.sms", sms))
     return paare
@@ -540,7 +544,8 @@ def alle_texte(rig, monkeypatch, tmp_path, lang: str) -> str:
         paare += _mail_paare("vergleich_nachgeholt", vergleich_senden(rig, uid, catchup=True),
                              absatz=True)
         paare += _mail_paare("vergleich_kurzform",
-                             vergleich_senden(rig, uid, telegram_stil="kurzform"), absatz=True)
+                             vergleich_senden(rig, uid, telegram_stil="kurzform"), absatz=True,
+                             telegram_absatz=False)
         vorschau = vergleich_vorschau(uid)
         paare += [(f"vorschau.{k}", vorschau[k]) for k in ("subject", "telegram", "sms")]
     with freeze_time(ALARM_JETZT):

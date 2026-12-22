@@ -22,12 +22,34 @@ nicht -> AttributeError.
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from urllib.parse import urlparse
+
+import pytest
 
 from tests.tdd.conftest import (
     _init_evidence_free_repo,
     _load_prod_selftest_module,
     _make_e2e_verified,
+)
+
+
+def _sudo_ohne_passwort() -> bool:
+    try:
+        return subprocess.run(
+            ["sudo", "-n", "true"], capture_output=True, timeout=10
+        ).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+# #3856: Der Waechter ruft echtes `sudo -n find` auf (Prod-Pfad). Auf einem
+# Entwickler-Mac ohne NOPASSWD-sudo ist das nicht ausfuehrbar; auf Linux greift
+# dieser Skip nie (Bedingung verlangt sys.platform == "darwin").
+_SKIP_OHNE_SUDO_AUF_MAC = pytest.mark.skipif(
+    sys.platform == "darwin" and not _sudo_ohne_passwort(),
+    reason="macOS ohne NOPASSWD-sudo: Waechter nutzt echtes `sudo -n find` (#3856)",
 )
 
 
@@ -45,6 +67,7 @@ def _health_ok_body(mod) -> bytes:
     ).encode("utf-8")
 
 
+@_SKIP_OHNE_SUDO_AUF_MAC
 def test_fail_when_legacy_trips_dir_still_exists(tmp_path):
     """Given `users/henning/trips.TOT-legacy-1250-nicht-lesen/` existiert
     noch / When der Wächter gegen diesen Root läuft / Then meldet er FAIL
@@ -66,6 +89,7 @@ def test_fail_when_legacy_trips_dir_still_exists(tmp_path):
     )
 
 
+@_SKIP_OHNE_SUDO_AUF_MAC
 def test_fail_when_plain_trips_dir_still_exists(tmp_path):
     """Given `users/default/trips/` (Originalname, wie auf Staging/lokal)
     existiert noch / When der Wächter läuft / Then FAIL -- beide
@@ -80,6 +104,7 @@ def test_fail_when_plain_trips_dir_still_exists(tmp_path):
     assert finding.get("status") == "FAIL", f"erwartet FAIL, war: {finding!r}"
 
 
+@_SKIP_OHNE_SUDO_AUF_MAC
 def test_pass_when_neither_name_pattern_exists(tmp_path):
     """Given `users/default/` enthält nur `briefings/` (lebender Pfad) /
     When der Wächter läuft / Then PASS."""
@@ -118,8 +143,10 @@ def test_verdict_becomes_fail_when_guard_fails(tmp_path, monkeypatch):
     root = tmp_path / "repo"
     head = _init_evidence_free_repo(root)
     monkeypatch.setattr(mod, "REPO_DIR", root)
+    # #3854: Health-Check braucht GZ_STATUS_TOKEN und gibt den Header mit.
+    monkeypatch.setenv("GZ_STATUS_TOKEN", "dead-trips-test-token-3854")
     monkeypatch.setattr(
-        mod, "_http_get", lambda url, follow_redirects=False: (200, _health_ok_body(mod), "")
+        mod, "_http_get", lambda url, follow_redirects=False, **_kw: (200, _health_ok_body(mod), "")
     )
     monkeypatch.setattr(
         mod,
@@ -152,8 +179,10 @@ def test_verdict_unchanged_when_guard_passes(tmp_path, monkeypatch):
     root = tmp_path / "repo"
     head = _init_evidence_free_repo(root)
     monkeypatch.setattr(mod, "REPO_DIR", root)
+    # #3854: Health-Check braucht GZ_STATUS_TOKEN und gibt den Header mit.
+    monkeypatch.setenv("GZ_STATUS_TOKEN", "dead-trips-test-token-3854")
     monkeypatch.setattr(
-        mod, "_http_get", lambda url, follow_redirects=False: (200, _health_ok_body(mod), "")
+        mod, "_http_get", lambda url, follow_redirects=False, **_kw: (200, _health_ok_body(mod), "")
     )
     monkeypatch.setattr(
         mod,

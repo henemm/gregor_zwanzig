@@ -15,7 +15,7 @@
 	"vergleich.relativ.noch_kein_versand": "Noch kein Versand",
 	"vergleich.aktivierung.aktiv_text": "Läuft automatisch — unbegrenzt, bis du pausierst. Das Briefing geht zu den konfigurierten Zeiten in die Kanäle.",
 	"vergleich.aktivierung.pausiert_text": "Pausiert. Es geht aktuell kein Briefing raus.",
-	"vergleich.aktivierung.entwurf_text": "Noch nicht aktiv. Sobald Orte, Idealwerte und mindestens ein Kanal stehen, kannst du den Vergleich aktivieren.",
+	"vergleich.aktivierung.entwurf_text": "Noch nicht aktiv. Aktivieren kannst du, sobald unter Orte mindestens ein Ort, unter Wetter die Metriken und unter Zustellung ein Kanal eingerichtet sind.",
 	"vergleich.hub.laeuft_autom": "Läuft autom.",
 	"vergleich.hub.laeuft_automatisch": "Läuft automatisch",
 	"vergleich.hub.entwurf": "Entwurf · nicht aktiv",

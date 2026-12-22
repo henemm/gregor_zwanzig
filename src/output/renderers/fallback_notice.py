@@ -19,11 +19,14 @@ ohnehin kein Trip/Compare-Pendant-Fall.
 """
 from __future__ import annotations
 
+import copy
 from typing import TYPE_CHECKING, Optional, Tuple
 
 from i18n import Lang, t
 
 if TYPE_CHECKING:  # pragma: no cover - nur fuer Typpruefer
+    from zoneinfo import ZoneInfo
+
     from app.models import ForecastMeta
 
 
@@ -138,7 +141,12 @@ def select_fallback_meta(segments) -> Optional["ForecastMeta"]:
     Vertretungen, gewinnt die erste gefundene. Die Aussage lautet „hier wurde
     ausgewichen", nicht „auf Etappe N wurde ausgewichen" — eine
     etappengenaue Zuordnung waere eine eigene Produktentscheidung.
+
+    ``thunder_unavailable`` (#3879) zaehlt als eigene Markierung und geht neben
+    einer Vertretung auf einer anderen Etappe nicht verloren (AC-7): dann kommt
+    eine Kopie mit beiden Angaben zurueck, die Segmente bleiben unveraendert.
     """
+    vertretung = ausfall = None
     for sd in segments or []:
         ts = getattr(sd, "timeseries", None)
         if ts is None:
@@ -146,13 +154,21 @@ def select_fallback_meta(segments) -> Optional["ForecastMeta"]:
         meta = getattr(ts, "meta", None)
         if meta is None:
             continue
-        if getattr(meta, "fallback_model", None) or getattr(meta, "fallback_metrics", None):
-            return meta
-    return None
+        if vertretung is None and (
+            getattr(meta, "fallback_model", None) or getattr(meta, "fallback_metrics", None)
+        ):
+            vertretung = meta
+        if ausfall is None and getattr(meta, "thunder_unavailable", False):
+            ausfall = meta
+    if vertretung is None or ausfall is None:
+        return vertretung or ausfall
+    beides = copy.copy(vertretung)
+    beides.thunder_unavailable = True
+    return beides
 
 
 def build_fallback_lines(meta: Optional["ForecastMeta"], *, lang: Lang = "de") -> list:
-    """Liefert 0, 1 oder 2 fertige Klartext-Zeilen zur Herkunfts-Vertretung.
+    """Liefert 0 bis 2 fertige Klartext-Zeilen zur Herkunfts-Vertretung.
 
     Reine Funktion, kein Rendering-Format -- die drei Renderer entscheiden
     selbst ueber Verpackung (HTML/Plain/Telegram).
@@ -168,6 +184,9 @@ def build_fallback_lines(meta: Optional["ForecastMeta"], *, lang: Lang = "de") -
        betroffen (immer ``extend``).
     2. Wetterzeile, wenn ``fallback_model`` gesetzt ist UND
        ``fallback_reason != "thunder_source_unavailable"``.
+
+    Der Ausfall ohne Vertretung (``thunder_unavailable``) steht seit #3903
+    nicht hier, sondern unter den Werten (``gewitter_luecken_satz``).
     """
     if meta is None:
         return []
@@ -246,3 +265,101 @@ def build_compare_fallback_lines(location_results, *, lang: Lang = "de") -> list
         for text in build_fallback_lines(getattr(lr, "forecast_meta", None), lang=lang):
             zeilen.append(t("mail.fallback.compare_zeile", lang, ort=ort, text=text))
     return zeilen
+
+
+# --- Gewitterausfall unter den Werten (#3903), EIN Satz fuer Trip und Orte ---
+
+def gewitter_luecken_satz(ausfall: bool, folgetage=(), *, lang: Lang, ort: str = "",
+                          ascii_safe: bool = False, fenster: str = "") -> str:
+    """Fertige Zeile direkt unter den Werten, ``""`` ohne Luecke. ``ausfall``
+    (berichtete Etappe bzw. Ort) geht den Luecken vor; ``fenster`` (#3909:
+    Stundenfenster wie „heute 12–16 Uhr“) steht vor den ``folgetage``n
+    (Wochentagskuerzel); ``ascii_safe`` = Kompakt-Mail mit ``!! `` statt ``⚠️``."""
+    tage = ", ".join(folgetage)
+    if ausfall:
+        text = t("mail.fallback.gewitter_fehlt", lang)
+    elif fenster or tage:
+        und = t("mail.fallback.gewitter_luecke_und", lang)
+        text = t("mail.fallback.gewitter_luecke_folgetage", lang,
+                 tage=und.join(x for x in (fenster, tage) if x))
+    else:
+        return ""
+    if ort:
+        text = t("mail.fallback.compare_zeile", lang, ort=ort, text=text)
+    return f"!! {text}" if ascii_safe else t("mail.fallback.gewitter_warnzeile", lang, text=text)
+
+
+def _stundenfenster(stunden: list, lang: Lang) -> str:
+    """Aufeinanderfolgende Stunden zu ``von–bis`` zusammengefasst (#3909)."""
+    gruppen: list = []
+    for stunde in stunden:
+        if gruppen and stunde == gruppen[-1][1] + 1:
+            gruppen[-1][1] = stunde
+        else:
+            gruppen.append([stunde, stunde])
+    return ", ".join(
+        t("mail.fallback.gewitter_luecke_stunde", lang, stunde=von) if von == bis
+        else t("mail.fallback.gewitter_luecke_fenster", lang, von=von, bis=bis)
+        for von, bis in gruppen)
+
+
+def _luecken_fenster(punkte, tz, heute, lang: Lang) -> str:
+    """„heute 12–16 Uhr und Fr 2 Uhr“: je Tag der Reihe ein Abschnitt (#3909)."""
+    from i18n.format import fmt_weekday
+    from output.renderers.day_window import luecken_stunden
+
+    abschnitte = [
+        "%s %s" % (t("mail.fallback.gewitter_luecke_heute", lang) if tag == heute
+                   else fmt_weekday(tag, lang), _stundenfenster(stunden, lang))
+        for tag, stunden in luecken_stunden(punkte, tz).items()]
+    return t("mail.fallback.gewitter_luecke_und", lang).join(abschnitte)
+
+
+def trip_gewitter_satz(segments, night_weather, trend, outlook_metrics, *, werte_gezeigt: bool,
+                       lang: Lang, tz: "ZoneInfo", ascii_safe: bool = False) -> str:
+    """Satz des Trip-Berichts. Nur wo Gewitter auch gezeigt wird: die berichtete
+    Etappe samt Nacht am Ziel bei ``werte_gezeigt``, die Folge-Etappen
+    (``trend``-Zeilen) bei einer Gewitterspalte im Ausblick. Totalausfall
+    (``meta.thunder_unavailable``) nennt die Quelle, ein Teilausfall (#3909)
+    die Stundenfenster; ``tz`` = Ortszeit der Stunden."""
+    from output.renderers.compare_outlook_metric_ids import ausblick_zeigt_gewitter
+    from utils.timezone import local_dt
+
+    reihen = [r for r in [getattr(s, "timeseries", None) for s in segments or ()]
+              + [night_weather] if r is not None] if werte_gezeigt else []
+    ausfall = any(getattr(r.meta, "thunder_unavailable", False) for r in reihen)
+    fenster = ""
+    if not ausfall and reihen:
+        heute = local_dt(segments[0].segment.start_time, tz).date() if segments else None
+        fenster = _luecken_fenster([dp for r in reihen for dp in r.data], tz, heute, lang)
+    folgetage = [z.get("weekday", "") for z in trend or ()
+                 if z.get("thunder_unavailable") and ausblick_zeigt_gewitter(outlook_metrics)]
+    return gewitter_luecken_satz(ausfall, folgetage, lang=lang, ascii_safe=ascii_safe,
+                                 fenster=fenster)
+
+
+def ort_gewitter_satz(loc_result, *, lang: Lang, bereiche: Tuple[bool, bool],
+                      mit_name: bool = True, ascii_safe: bool = False) -> str:
+    """Satz EINES Orts (``mit_name=False``: im eigenen Abschnitt des Orts).
+    Teilausfall (#3909): Stunden des ersten Orts-Tages als „heute“-Fenster,
+    Ausblickstage als Wochentagskuerzel -- je nur, wo ``bereiche`` (Werte bzw.
+    Stundenverlauf, Ausblick) Gewitter zeigen, wie im Trip."""
+    from i18n.format import fmt_weekday
+    from output.renderers.day_window import luecken_stunden
+    from utils.timezone import local_dt, location_tz
+
+    if loc_result.error is not None:
+        return ""
+    ausfall = bool(getattr(loc_result.forecast_meta, "thunder_unavailable", False))
+    fenster, folgetage = "", []
+    werte_gezeigt, ausblick_gezeigt = bereiche
+    if not ausfall:
+        tz = location_tz(loc_result.location)
+        stunden = loc_result.hourly_data or []
+        heute = local_dt(stunden[0].ts, tz).date() if stunden else None
+        fenster = _luecken_fenster(stunden, tz, heute, lang) if werte_gezeigt else ""
+        folgetage = [fmt_weekday(tag, lang) for tag in luecken_stunden(
+            loc_result.outlook_hourly_data or [], tz)] if ausblick_gezeigt else []
+    return gewitter_luecken_satz(
+        ausfall, folgetage, lang=lang, fenster=fenster,
+        ort=loc_result.location.name if mit_name else "", ascii_safe=ascii_safe)

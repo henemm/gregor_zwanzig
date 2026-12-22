@@ -23,13 +23,24 @@ As of today 06:00 · compared with the last briefing · Segment 3–4, 🏁 Dest
 Deviation alert · Open-Meteo
 ----- telegram -----
 <b>GR20 Golden · Segment 3–4, 🏁 Destination · 4 over threshold</b>
-Gusts Segment 3 · peak hour tomorrow 15:00 45→72 km/h · Thunder Segment 3 · peak hour 17:00 light→high · Hail: yes · Precip Segment 3 · more rain than forecast 4→12.5 mm · Freezing lvl Segment 4 · peak hour in 2 days 09:00 2,400→1,850 m · Temp 🏁 Destination · peak hour was 3 days ago 12:00 12→10 °C
-Gusts
+
+🌬️ <b>Gusts</b> 45 → <b>72 km/h</b> ↑
+    Segment 3 · peak hour tomorrow 15:00
+⚡ <b>Thunder</b> light → <b>high</b> ↑ · Hail: yes
+    Segment 3 · peak hour 17:00
+🌧️ <b>Precip</b> 4 → <b>12.5 mm</b> ↑
+    Segment 3 · more rain than forecast
+🏔️ <b>Freezing lvl</b> 2,400 → <b>1,850 m</b> ↓
+    Segment 4 · peak hour in 2 days 09:00
+🌡️ <b>Temp</b> 12 → <b>10 °C</b> ↓
+    🏁 Destination · peak hour was 3 days ago 12:00
+⏱ <b>Precip onset</b> 14:00 → <b>11:30</b>
+    2.5 h earlier · Segment 3
+<blockquote expandable>Gusts
 Hours (before → now)
-14:00 | 40 → 66
+<pre>14:00 | 40 → 66
 15:00 | 45 → 72
-affected 13:00–18:00
-Precip onset: 14:00 → 11:30 (2.5 h earlier · Segment 3)
-As of today 06:00 · compared with the last briefing
+affected 13:00–18:00</pre></blockquote>
+<i>As of today 06:00 · compared with the last briefing</i>
 ----- sms -----
 S3-4 Seg 3-4, Ziel: G45->72@Do15 13-18 TH:L->H+HL@17 R4->12.5@Mi16 Rest6@Fr20 FZ2400->1850@Sa09 T12->10@Mo12 R11:30 2,5 h früher

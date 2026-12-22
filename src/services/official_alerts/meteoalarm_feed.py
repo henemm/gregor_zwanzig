@@ -94,7 +94,11 @@ _BE_NUTS2_TO_EMMA: dict[str, str] = {
 }
 # Kuesten-/Seezellen (Praefix 501) liegen bewusst nicht in der Kreisgeometrie.
 _DE_COAST_PREFIX = "501"
-TIMEOUT = 15.0  # ~1,4-2,4 MB, kein gzip (Spec Antrag) -- grosszuegiger als schlanke JSON-Quellen
+# Feeds 0,4-2,4 MB ungezippt (DE ca. 12 MB, eigene Frist DE_TIMEOUT) -- grosszuegiger als schlanke JSON-Quellen
+TIMEOUT = 15.0
+# #3833: DE-Feed braucht bis ca. 35 s bis zum ersten Byte (Messung 12.12.2026);
+# Lesefrist je Leseoperation, also auch fuer das Warten auf die Antwortkoepfe.
+DE_TIMEOUT = httpx.Timeout(connect=5.0, read=50.0, write=10.0, pool=5.0)
 # Modul-Cache, Konvention analog dpc._cache -- SCHLUESSEL ist der Laender-Code
 # (S3 Implementation Details Punkt 1): ein AT-Abruf und ein IT-Abruf bleiben
 # zwei unabhaengige Cache-Eintraege, keine gegenseitige Invalidierung.
@@ -312,7 +316,8 @@ def _get_cached_feed(country: str) -> Optional[dict]:
     und IT zwei unabhaengige Eintraege bleiben (S3 Implementation Details
     Punkt 1)."""
     def _do_request() -> httpx.Response:
-        return httpx.get(f"{FEED_BASE_URL}{_FEED_PATHS[country]}", timeout=TIMEOUT)
+        timeout = DE_TIMEOUT if country == "DE" else TIMEOUT  # zur Aufrufzeit lesen
+        return httpx.get(f"{FEED_BASE_URL}{_FEED_PATHS[country]}", timeout=timeout)
 
     return warn_egress.cached_fetch(
         cache=_cache, cache_key=country, service=f"meteoalarm_feed:{country}",

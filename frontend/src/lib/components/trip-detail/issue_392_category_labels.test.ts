@@ -3,7 +3,7 @@
 // Spec: docs/specs/modules/issue_392_category_labels_centralize.md
 //
 // Die ursprünglichen AC-2/AC-3/AC-5-Tests (readFileSync-Source-Inspection gegen
-// WeatherMetricsTab.svelte/WeatherConfigDialog.svelte) wurden entfernt —
+// WeatherMetricsTab.svelte und den Wetter-Dialog der Orte-Liste, #3815 entfernt) wurden entfernt —
 // Dateiinhalt-Checks sind laut CLAUDE.md verboten (Präzedenz #893). Die
 // Verhaltens-Tests unten (AC-1: echter Import aus metricsEditor.ts) bleiben.
 //

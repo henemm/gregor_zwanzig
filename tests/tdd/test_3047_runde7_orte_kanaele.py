@@ -265,8 +265,9 @@ def _beschriftung(zelle: str, namen: dict) -> str:
 
 @pytest.mark.parametrize("lang", ["de", "en"])
 def test_ac24_telegram_zeilen_ab_8_in_zweiter_zeile(mit, lang):
-    """Zehn Zeilen in eigener Folge: Zeile 1 traegt die ersten sieben, Zeile 2
-    die Plaetze 8 bis 10; kein Kappungshinweis, nichts faellt weg."""
+    """Zehn Zeilen in eigener Folge: sichtbar die ersten sieben und (#3869) die
+    auffaelligen der Plaetze 8 bis 10 (Regenwahrscheinlichkeit, Regen), der Rest
+    (Wind) aufklappbar; kein Kappungshinweis, nichts faellt weg."""
     liste = ["thunder", "sunshine", "gust", "wind_direction", "uv_index", "cloud_total",
              "temperature", "rain_probability", "wind", "precipitation"]
     p = preset({"telegram": [{"metric_id": m, "enabled": True} for m in liste]})
@@ -278,9 +279,9 @@ def test_ac24_telegram_zeilen_ab_8_in_zweiter_zeile(mit, lang):
         assert set(bloecke) == {"Innsbruck", "Bozen"}, tg
         for name, block in bloecke.items():
             zeilen = wertezeilen(block)
-            assert [len(z) for z in zeilen] == [7, 3], f"{name}:\n{tg}"
-            ist = [_beschriftung(c, namen) for z in zeilen for c in z]
-            assert ist == liste, f"{name}: Folge {ist} != {liste}"
+            ist = [[_beschriftung(c, namen) for c in z] for z in zeilen]
+            soll = [liste[:8] + ["precipitation"], ["wind"]]
+            assert ist == soll, f"{name}: Folge {ist} != {soll}\n{tg}"
 
 
 # ---------------------------------------------------------------------------
@@ -303,7 +304,10 @@ def test_k6_leere_kanal_liste_bleibt_leer(mit):
         tg = text(snap, "telegram")
         for block in ortsbloecke(tg).values():
             assert not wertezeilen(block), f"Telegram: leer bleibt leer:\n{tg}"
-            assert not any(re.match(r"(Böen|Temp|Wind|Regen|Wolken|Sonne) ", z) for z in block), tg
+            # #3840: die Zeilen des gedrehten Ausblicks ("Wind km/h ...") sind keine
+            # Wertzeilen der Telegram-Liste -- geprueft wird der Teil davor.
+            vor = block[:block.index("3-Tages-Ausblick")] if "3-Tages-Ausblick" in block else block
+            assert not any(re.match(r"(Böen|Temp|Wind|Regen|Wolken|Sonne) ", z) for z in vor), tg
 
 
 def test_k6_gegenprobe_ohne_liste_volle_grundauswahl(mit):
@@ -366,17 +370,32 @@ def _ausblick_zeilen(block: list[str], lang: str) -> list[str]:
     return block[block.index(kopf) + 1:]
 
 
-def _pruefe_ausblick(tg: str, lang: str) -> None:
-    namen = ("Gust", "Temp", "Wind")  # von Hand: Spaltenkoepfe des Registers (wie Trip)
-    for name, block in ortsbloecke(tg).items():
-        tage = [z for z in _ausblick_zeilen(block, lang) if ":" in z]
-        assert len(tage) == 3, f"{name}: drei Ausblick-Tage erwartet:\n{tg}"
-        for tag in tage:
-            felder = re.findall(r"(\S+(?: \S+)?): (\S+(?: \S+)?)(?:  |$)", tag.split("  ", 1)[1])
-            assert [f[0] for f in felder] == list(namen), f"{name}: Folge {felder}"
-            werte = dict(zip(AUSBLICK, (f[1] for f in felder)))
-            assert not re.search(r"\d", werte["gust"]), f"Boeen Einfach: {tag}"
-            assert re.search(r"\d", werte["wind"]), f"Wind Roh: {tag}"
+def _pruefe_ausblick(nachrichten: list[str] | str, lang: str) -> None:
+    """#3840/#3869 (gedrehter Ausblick): je Ort drei Tage; Boeen (Einfach) als
+    Ampelpunkt ohne Einheit, Temperatur und Wind (Roh, Zahlen) mit Einheit am Namen,
+    alle drei als Tabellenzeilen in gespeicherter Folge."""
+    from i18n import t
+    from tests.helpers.ausblick_gedreht import ausblick_lesen
+
+    if isinstance(nachrichten, str):  # Vorschau: Nachrichten durch Leerzeile getrennt
+        nachrichten = nachrichten.split("\n\n")
+    orte = [n for n in nachrichten if n.startswith("<b>📍 ")]
+    assert orte, f"Vorbedingung: Ort-Nachrichten fehlen: {nachrichten}"
+    for n in orte:
+        a = ausblick_lesen(n, t("telegram.kopf.ausblick", lang))
+        assert len(a.tage) == 3, f"drei Ausblick-Tage erwartet:\n{n}"
+        boe, temp, wind = {"de": ("Böen", "Temperatur °", "Wind km/h"),
+                           "en": ("Gust", "Temp °", "Wind km/h")}[lang]
+        boeen = a.werte(boe)
+        assert boeen and len(boeen) == 3 and all(w in ("🟢", "🟡", "🟠", "🔴") for w in boeen), (
+            f"Boeen Einfach als Ampelpunkt: {a.tabelle}\n{n}")
+        assert boe not in a.klartext, f"Boeen doppelt unter der Tabelle: {a.darunter}"
+        for name in (temp, wind):
+            werte = a.werte(name)
+            assert werte and all(re.search(r"\d", w) for w in werte), f"{name} Roh: {a.tabelle}"
+        folge = [next(m for m in (boe, temp, wind) if z.startswith(m + " ")) for z in a.tabelle[1:]]
+        assert folge == [{"gust": boe, "temperature": temp, "wind": wind}[m] for m in AUSBLICK], (
+            f"Folge: {a.tabelle}")
 
 
 @pytest.mark.parametrize("lang", ["de", "en"])
@@ -408,10 +427,10 @@ def test_k7_ausblick_im_orte_telegram_renderer(mit, lang):
                 outlook_enabled=opts.outlook_enabled, outlook_metrics=opts.outlook_metrics,
                 outlook_metric_formats=opts.outlook_metric_formats, preset=gespeichert,
             )
-            tg = orte_telegram_text(tg)  # ADR-0134: Nachrichtenliste als Klartext
             if soll:
                 _pruefe_ausblick(tg, lang)
-            else:
+            tg = orte_telegram_text(tg)  # ADR-0134: Nachrichtenliste als Klartext
+            if not soll:
                 assert not any("3-Tages-Ausblick" in z or "3-day outlook" in z for z in tg.splitlines()), tg
 
 
@@ -430,7 +449,9 @@ def test_k7_ausblick_im_orte_telegram_kette(mit, lang):
         for uid, snap in zwei_nutzer(mit, p, lang=lang):
             tg = text(snap, "telegram")
             if soll:
-                _pruefe_ausblick(tg, lang)
+                _pruefe_ausblick([n for s in snap.sendungen("telegram")
+                                  if s["parse_mode"] == "HTML" for n in s["body"].split("\n\n")],
+                                 lang)
             else:
                 assert not any(z.strip() in ("3-Tages-Ausblick", "3-day outlook") for z in tg.splitlines()), tg
 

@@ -4,6 +4,7 @@ type: module
 created: 2026-11-30
 updated: 2026-11-30
 status: draft
+superseded_by: [feat_3260_s2b2_orte_mail_nachholen (AC-8)]
 version: "1.0"
 workflow: feat-3260-s2a-orte-zustellbilanz
 tags: [orts-vergleich, zustellbilanz, kanal-paritaet, issue-3260]

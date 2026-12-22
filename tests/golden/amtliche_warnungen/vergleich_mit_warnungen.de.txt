@@ -180,7 +180,7 @@ Gregor Zwanzig
 💧 Luftfeuchte Ø 72%
 ☀️ Sonne 4.0 h
 … +1 gewählte Wettergrößen ohne Wert an diesem Ort
-MeteoAlarm · Météo-France</blockquote>
+Warnquelle: MeteoAlarm · Météo-France</blockquote>
 
 <b>📍 Lienz</b>
 🌡️ Temp max 12°C
@@ -210,7 +210,7 @@ MeteoAlarm · Météo-France</blockquote>
 💧 Luftfeuchte Ø 72%
 ☀️ Sonne 6.0 h
 … +1 gewählte Wettergrößen ohne Wert an diesem Ort
-Météo-France (Waldbrand)</blockquote>
+Warnquelle: Météo-France (Waldbrand)</blockquote>
 
 <b>📍 Brenner</b>
 Fehler: Zeitueberschreitung beim Abruf
@@ -225,7 +225,7 @@ Briefing · 29.10.2026
 🟠 <b>Mäßige Gewitterwarnung</b> · Do 29.10. · 11:00–20:00
 🟡 <b>Extreme Hitze</b> · Do 29.10. · 01:00–23:59
 keine Werte
-<blockquote expandable>MeteoAlarm · Météo-France</blockquote>
+<blockquote expandable>Warnquelle: MeteoAlarm · Météo-France</blockquote>
 
 <b>📍 Lienz</b>
 keine Werte
@@ -233,7 +233,7 @@ keine Werte
 <b>📍 Kufstein</b>
 🟠 <b>Waldbrand-Gefahr</b>
 keine Werte
-<blockquote expandable>Météo-France (Waldbrand)</blockquote>
+<blockquote expandable>Warnquelle: Météo-France (Waldbrand)</blockquote>
 
 <b>📍 Brenner</b>
 Fehler: Zeitueberschreitung beim Abruf

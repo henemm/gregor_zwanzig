@@ -97,10 +97,22 @@ class ForecastMeta:
     # ("model_5xx") from the WEATHER-05b per-metric gap fill ("metric_gap"), so
     # the two mechanisms don't silently overwrite each other's fallback_model.
     fallback_reason: Optional[str] = None
+    # Issue #3879: Gewitterquelle ausgefallen und keine Vertretung hat geliefert
+    # (Anzeige: output/renderers/fallback_notice.py).
+    thunder_unavailable: bool = False
     # Issue #1991 AC-5: die vom Provider tatsaechlich verwendete Hoehe (Open-Meteo
     # meldet sie im Response-Feld "elevation" zurueck) -- None wenn unbekannt/
     # nicht gemeldet.
     model_elevation_m: Optional[float] = None
+    # Issue #3901 (ADR-0141): Stunden hinter dem Modellende aus dem naechsten
+    # Modell. Kein Ausfall, deshalb nie in den fallback_*-Feldern.
+    extension_from: Optional[datetime] = None  # erste ergaenzte Stunde
+    extension_model: Optional[str] = None  # Kennung des liefernden Modells
+    # Stunden mit ergaenztem CAPE: dort gilt dessen Schwellenleiter (ADR-0048).
+    extension_cape_hours: List[datetime] = field(default_factory=list)
+    # Issue #3908 (ADR-0142): Stunden, deren Blitzpotenzial aus der Verlaengerung
+    # hinter der Primaerquelle stammt; dort gilt deren Leiter (ADR-0065).
+    extension_lpi_hours: List[datetime] = field(default_factory=list)
 
 
 @dataclass
@@ -234,6 +246,11 @@ class ForecastDataPoint:
     # (`weather_snapshot.py`), der Schnappschuss waere weg. `None` heisst
     # "keine Aussage", eine leere Liste "keine tragende Zutat".
     thunder_level_signals: Optional[list[str]] = None
+
+    # Issue #3903: fuer diese Stunde fehlt der Gewitterwert, obwohl die Quelle ihn
+    # liefern sollte. Kein Wert ausserhalb des Gitters oder hinter der Reichweite
+    # ist KEINE Luecke (ADR-0140/0141). Nur zur Anzeige, nie im Schnappschuss.
+    thunder_gap: bool = False
 
     # Issue #435: Test-helper alias — some test helpers init with
     # `wind_dir_deg=` instead of `wind_direction_deg=`. We accept both;
@@ -476,6 +493,8 @@ class SegmentWeatherSummary:
     # "union_of_max_carriers"). Feldtyp `list[str]` aus demselben Grund wie
     # `ForecastDataPoint.thunder_level_signals` -- s. dort.
     thunder_level_max_signals: Optional[list[str]] = None
+    # Issue #3903: mindestens ein Punkt traegt `ForecastDataPoint.thunder_gap` (sonst None).
+    thunder_gap: Optional[bool] = None
     visibility_min_m: Optional[int] = None
 
     # Extended metrics (Feature 2.2b) - ALL None for Feature 2.1

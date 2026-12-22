@@ -1,0 +1,122 @@
+.....................................                                    [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /home/hem/gregor_zwanzig/.claude/worktrees/3834-ensemble-kontingent/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+____ test_ac4_429_daily_keine_weiteren_aufrufe_auch_fuer_andere_schluessel _____
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:858 Ensemble fetch failed: Client error '429 Too Many Requests' for url 'http://127.0.0.1:36021/v1/ensemble?latitude=46.61&longitude=12.87&wind_speed_unit=kmh&temperature_unit=celsius&precipitation_unit=mm&elevation=1950&hourly=temperature_2m%2Cprecipitation%2Cweather_code&models=ecmwf_ifs04%2Cicon_seamless%2Cgfs_seamless&timezone=UTC&start_date=2026-09-19&end_date=2026-09-19'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429
+________ test_ac5_pause_uebersteht_neustart_und_endet_nach_mitternacht _________
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:858 Ensemble fetch failed: Client error '429 Too Many Requests' for url 'http://127.0.0.1:37183/v1/ensemble?latitude=46.61&longitude=12.87&wind_speed_unit=kmh&temperature_unit=celsius&precipitation_unit=mm&elevation=1950&hourly=temperature_2m%2Cprecipitation%2Cweather_code&models=ecmwf_ifs04%2Cicon_seamless%2Cgfs_seamless&timezone=UTC&start_date=2026-09-19&end_date=2026-09-19'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429
+___________ test_ac5_beschaedigte_pausedatei_fail_open[json_kaputt] ____________
+------------------------------ Captured log call -------------------------------
+WARNING  providers.ensemble_cache:ensemble_cache.py:95 Ensemble-Pausedatei unlesbar, ignoriert: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+_______________ test_ac5_beschaedigte_pausedatei_fail_open[leer] _______________
+------------------------------ Captured log call -------------------------------
+WARNING  providers.ensemble_cache:ensemble_cache.py:95 Ensemble-Pausedatei unlesbar, ignoriert: Expecting value: line 1 column 1 (char 0)
+___________ test_ac5_beschaedigte_pausedatei_fail_open[falscher_typ] ___________
+------------------------------ Captured log call -------------------------------
+WARNING  providers.ensemble_cache:ensemble_cache.py:95 Ensemble-Pausedatei unlesbar, ignoriert: string indices must be integers, not 'str'
+__________ test_ac5_beschaedigte_pausedatei_fail_open[falsches_datum] __________
+------------------------------ Captured log call -------------------------------
+WARNING  providers.ensemble_cache:ensemble_cache.py:95 Ensemble-Pausedatei unlesbar, ignoriert: Invalid isoformat string: 'kein datum'
+______________ test_ac5_beschaedigte_pausedatei_fail_open[liste] _______________
+------------------------------ Captured log call -------------------------------
+WARNING  providers.ensemble_cache:ensemble_cache.py:95 Ensemble-Pausedatei unlesbar, ignoriert: list indices must be integers or slices, not str
+___________ test_ac5_pausedatei_waehrend_pause_beschaedigt_fail_open ___________
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:858 Ensemble fetch failed: Client error '429 Too Many Requests' for url 'http://127.0.0.1:45305/v1/ensemble?latitude=46.61&longitude=12.87&wind_speed_unit=kmh&temperature_unit=celsius&precipitation_unit=mm&elevation=1950&hourly=temperature_2m%2Cprecipitation%2Cweather_code&models=ecmwf_ifs04%2Cicon_seamless%2Cgfs_seamless&timezone=UTC&start_date=2026-09-19&end_date=2026-09-19'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429
+WARNING  providers.ensemble_cache:ensemble_cache.py:95 Ensemble-Pausedatei unlesbar, ignoriert: Expecting value: line 1 column 1 (char 0)
+______________________ test_ac6_429_kurz_15_minuten_pause ______________________
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:858 Ensemble fetch failed: Client error '429 Too Many Requests' for url 'http://127.0.0.1:37209/v1/ensemble?latitude=46.61&longitude=12.87&wind_speed_unit=kmh&temperature_unit=celsius&precipitation_unit=mm&elevation=1950&hourly=temperature_2m%2Cprecipitation%2Cweather_code&models=ecmwf_ifs04%2Cicon_seamless%2Cgfs_seamless&timezone=UTC&start_date=2026-09-19&end_date=2026-09-19'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429
+_______ test_ac7_journal_genau_ein_eintrag_je_pause[429_daily-429_daily] _______
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:858 Ensemble fetch failed: Client error '429 Too Many Requests' for url 'http://127.0.0.1:37831/v1/ensemble?latitude=46.61&longitude=12.87&wind_speed_unit=kmh&temperature_unit=celsius&precipitation_unit=mm&elevation=1950&hourly=temperature_2m%2Cprecipitation%2Cweather_code&models=ecmwf_ifs04%2Cicon_seamless%2Cgfs_seamless&timezone=UTC&start_date=2026-09-19&end_date=2026-09-19'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429
+_______ test_ac7_journal_genau_ein_eintrag_je_pause[429_short-429_short] _______
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:858 Ensemble fetch failed: Client error '429 Too Many Requests' for url 'http://127.0.0.1:37771/v1/ensemble?latitude=46.61&longitude=12.87&wind_speed_unit=kmh&temperature_unit=celsius&precipitation_unit=mm&elevation=1950&hourly=temperature_2m%2Cprecipitation%2Cweather_code&models=ecmwf_ifs04%2Cicon_seamless%2Cgfs_seamless&timezone=UTC&start_date=2026-09-19&end_date=2026-09-19'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429
+______________ test_ac8_riegel_stoppt_provider_mit_standard_host _______________
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:862 Ensemble fetch failed: Kern-Testlauf: Zugriff auf ensemble-api.open-meteo.com gesperrt (#3834, Tageskontingent je IP). Lokalen Ersatzserver per ensemble_base_host nutzen oder Marker live/staging.
+______________ test_negativ_cache_leer_und_fehler_10_minuten[500] ______________
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:858 Ensemble fetch failed: Server error '500 Internal Server Error' for url 'http://127.0.0.1:35099/v1/ensemble?latitude=46.61&longitude=12.87&wind_speed_unit=kmh&temperature_unit=celsius&precipitation_unit=mm&elevation=1950&hourly=temperature_2m%2Cprecipitation%2Cweather_code&models=ecmwf_ifs04%2Cicon_seamless%2Cgfs_seamless&timezone=UTC&start_date=2026-09-19&end_date=2026-09-19'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500
+_________________ test_f002_echte_uhr_pause_utc_hoechstens_24h _________________
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:858 Ensemble fetch failed: Client error '429 Too Many Requests' for url 'http://127.0.0.1:37631/v1/ensemble?latitude=46.61&longitude=12.87&wind_speed_unit=kmh&temperature_unit=celsius&precipitation_unit=mm&elevation=1950&hourly=temperature_2m%2Cprecipitation%2Cweather_code&models=ecmwf_ifs04%2Cicon_seamless%2Cgfs_seamless&timezone=UTC&start_date=2026-09-19&end_date=2026-09-19'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429
+__________ test_f003_zwei_threads_429_gleichzeitig_ein_journaleintrag __________
+------------------------------ Captured log call -------------------------------
+WARNING  openmeteo:openmeteo.py:858 Ensemble fetch failed: Client error '429 Too Many Requests' for url 'http://127.0.0.1:35547/v1/ensemble?latitude=46.61&longitude=12.87&wind_speed_unit=kmh&temperature_unit=celsius&precipitation_unit=mm&elevation=1950&hourly=temperature_2m%2Cprecipitation%2Cweather_code&models=ecmwf_ifs04%2Cicon_seamless%2Cgfs_seamless&timezone=UTC&start_date=2026-09-19&end_date=2026-09-19'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429
+WARNING  openmeteo:openmeteo.py:858 Ensemble fetch failed: Client error '429 Too Many Requests' for url 'http://127.0.0.1:35547/v1/ensemble?latitude=47.01&longitude=11.5&wind_speed_unit=kmh&temperature_unit=celsius&precipitation_unit=mm&elevation=800&hourly=temperature_2m%2Cprecipitation%2Cweather_code&models=ecmwf_ifs04%2Cicon_seamless%2Cgfs_seamless&timezone=UTC&start_date=2026-09-19&end_date=2026-09-19'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429
+_________ test_f005_pausedatei_nicht_schreibbar_pause_greift_trotzdem __________
+------------------------------ Captured log call -------------------------------
+WARNING  providers.ensemble_cache:ensemble_cache.py:109 Ensemble-Pausedatei nicht schreibbar: [Errno 17] File exists: '/tmp/pytest-of-hem/pytest-5956/data_root33/diagnostics'
+WARNING  openmeteo:openmeteo.py:858 Ensemble fetch failed: Client error '429 Too Many Requests' for url 'http://127.0.0.1:42783/v1/ensemble?latitude=46.61&longitude=12.87&wind_speed_unit=kmh&temperature_unit=celsius&precipitation_unit=mm&elevation=1950&hourly=temperature_2m%2Cprecipitation%2Cweather_code&models=ecmwf_ifs04%2Cicon_seamless%2Cgfs_seamless&timezone=UTC&start_date=2026-09-19&end_date=2026-09-19'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429
+______ test_f005_pausedatei_ersetzen_scheitert_pause_und_journal_greifen _______
+------------------------------ Captured log call -------------------------------
+WARNING  providers.ensemble_cache:ensemble_cache.py:95 Ensemble-Pausedatei unlesbar, ignoriert: [Errno 21] Is a directory: '/tmp/pytest-of-hem/pytest-5956/data_root36/diagnostics/ensemble_pause.json'
+WARNING  providers.ensemble_cache:ensemble_cache.py:109 Ensemble-Pausedatei nicht schreibbar: [Errno 21] Is a directory: '/tmp/pytest-of-hem/pytest-5956/data_root36/diagnostics/.ensemble_pause.3_zr0ntk' -> '/tmp/pytest-of-hem/pytest-5956/data_root36/diagnostics/ensemble_pause.json'
+WARNING  openmeteo:openmeteo.py:858 Ensemble fetch failed: Client error '429 Too Many Requests' for url 'http://127.0.0.1:33329/v1/ensemble?latitude=46.61&longitude=12.87&wind_speed_unit=kmh&temperature_unit=celsius&precipitation_unit=mm&elevation=1950&hourly=temperature_2m%2Cprecipitation%2Cweather_code&models=ecmwf_ifs04%2Cicon_seamless%2Cgfs_seamless&timezone=UTC&start_date=2026-09-19&end_date=2026-09-19'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429
+=========================== short test summary info ============================
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_ac1_gleicher_schluessel_mehrfach_ein_netzaufruf
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_ac1_trip_lauf_mehrere_anreicherungen_selber_punkt_ein_aufruf
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_ac2_parallele_threads_gleicher_schluessel_ein_aufruf
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_ac2_parallele_etappen_abrufe_ein_aufruf
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_ac3_anderes_datum_eigener_aufruf_gewitteranteil_aus_richtigem_fenster
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_ac3_anderer_punkt_oder_hoehe_eigener_aufruf[lat_3_dezimale]
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_ac3_anderer_punkt_oder_hoehe_eigener_aufruf[lon_3_dezimale]
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_ac3_anderer_punkt_oder_hoehe_eigener_aufruf[hoehe_gerundet_anders]
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_ac3_anderer_punkt_oder_hoehe_eigener_aufruf[hoehe_fehlt]
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_ac4_429_daily_keine_weiteren_aufrufe_auch_fuer_andere_schluessel
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_ac5_pause_uebersteht_neustart_und_endet_nach_mitternacht
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_ac5_beschaedigte_pausedatei_fail_open[json_kaputt]
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_ac5_beschaedigte_pausedatei_fail_open[leer]
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_ac5_beschaedigte_pausedatei_fail_open[falscher_typ]
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_ac5_beschaedigte_pausedatei_fail_open[falsches_datum]
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_ac5_beschaedigte_pausedatei_fail_open[liste]
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_ac5_pausedatei_waehrend_pause_beschaedigt_fail_open
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_ac5_fehlende_pausedatei_normaler_abruf
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_ac6_429_kurz_15_minuten_pause
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_ac7_journal_genau_ein_eintrag_je_pause[429_daily-429_daily]
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_ac7_journal_genau_ein_eintrag_je_pause[429_short-429_short]
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_ac8_riegel_sperrt_echten_ensemble_host
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_ac8_riegel_stoppt_provider_mit_standard_host
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_ac8_riegel_laesst_lokalen_ersatzserver_durch
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_negativ_cache_leer_und_fehler_10_minuten[leer]
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_negativ_cache_leer_und_fehler_10_minuten[500]
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_erfolg_cache_3_stunden
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_lru_grenze_256_aeltester_fliegt_kuerzlich_genutzter_bleibt
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_f001_nur_start_oder_nur_end_anders_eigener_aufruf[nur_start_anders]
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_f001_nur_start_oder_nur_end_anders_eigener_aufruf[nur_end_anders]
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_f002_echte_uhr_pause_utc_hoechstens_24h
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_f003_zwei_threads_429_gleichzeitig_ein_journaleintrag
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_f004_veraendertes_ergebnis_veraendert_den_cache_nicht
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_f005_pausedatei_nicht_schreibbar_pause_greift_trotzdem
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_f005_pausedatei_mit_naivem_zeitstempel_fail_open
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_f007_schluessel_locks_wachsen_nicht
+PASSED tests/tdd/test_ensemble_kontingent_3834.py::test_f005_pausedatei_ersetzen_scheitert_pause_und_journal_greifen
+37 passed, 2 warnings in 25.71s

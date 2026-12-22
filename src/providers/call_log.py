@@ -111,7 +111,10 @@ def resolve_call_source() -> str:
 
 
 def log_api_call(
-    endpoint: str, status: Optional[int], error: Optional[str] = None
+    endpoint: str,
+    status: Optional[int],
+    error: Optional[str] = None,
+    path: Optional[Path] = None,
 ) -> None:
     """
     Issue #338: Einen ausgehenden Open-Meteo-Abruf protokollieren (fail-soft).
@@ -119,9 +122,13 @@ def log_api_call(
     Hängt eine JSONL-Zeile (ts, endpoint, status, source, error) an
     `diagnostics_path()` an. Jeder Fehler wird geschluckt — Diagnose darf den
     Abruf NIE beeinträchtigen.
+
+    Issue #3834: ein uebergebenes ``path`` hat Vorrang vor
+    `diagnostics_path()` — so reichen Aufrufer einen Override durch, ohne den
+    Modul-Global umzuschalten (Thread-Race bei parallelem Loggen).
     """
     try:
-        path = diagnostics_path()
+        path = Path(path) if path is not None else diagnostics_path()
         path.parent.mkdir(parents=True, exist_ok=True)
         rotate_if_needed(path, OPENMETEO_JOURNAL_MAX_BYTES)
         line = json.dumps({

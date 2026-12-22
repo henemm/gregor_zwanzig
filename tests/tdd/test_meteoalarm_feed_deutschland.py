@@ -133,11 +133,15 @@ def _caches_leeren():
     DIESELBEN Schluessel ("DE", Garmisch) mit unterschiedlichen Zustaenden."""
     from services.official_alerts import geosphere_warn, meteoalarm_feed
 
+    from services.official_alerts import dwd_cap  # #3842: DE kommt vom DWD (AC-6)
+
     geosphere_warn._cache.clear()
     meteoalarm_feed._cache.clear()
+    dwd_cap._cache.clear()
     yield
     geosphere_warn._cache.clear()
     meteoalarm_feed._cache.clear()
+    dwd_cap._cache.clear()
 
 
 def _feed_de() -> dict:
@@ -214,11 +218,34 @@ def _nur_quellen(*quellen):
 
 
 def _de_quellen_in_registry() -> list:
+    """#3842: DE kommt vom DWD (AC-6) -- die deutsche Quelle der echten
+    Registry ist ``DwdCapSource``; ``MeteoAlarmFeedSource("DE")`` darf es
+    daneben nicht mehr geben."""
     import services.official_alerts.base as oa_base
+    from services.official_alerts.dwd_cap import DwdCapSource
     from services.official_alerts.meteoalarm_feed import MeteoAlarmFeedSource
 
-    return [s for s in oa_base._REGISTERED_SOURCES
-            if isinstance(s, MeteoAlarmFeedSource) and getattr(s, "country", None) == "DE"]
+    assert not [s for s in oa_base._REGISTERED_SOURCES
+                if isinstance(s, MeteoAlarmFeedSource) and getattr(s, "country", None) == "DE"], (
+        "#3842: MeteoAlarmFeedSource('DE') ist noch registriert")
+    return [s for s in oa_base._REGISTERED_SOURCES if isinstance(s, DwdCapSource)]
+
+
+def _dwd_vorbelegen(zip_bytes: "bytes | None") -> None:
+    """#3842: DE kommt vom DWD (AC-6). Echter Cache-Eintrag von
+    ``dwd_cap._cache["DE"]`` in der Form, die ``warn_egress._store_entry()``
+    bzw. der Fehlschlag-Zweig von ``cached_fetch()`` ablegt; ``None`` =
+    gescheiterter Abruf. Das ZIP laeuft durch den echten Parser."""
+    import httpx
+
+    from services.official_alerts import dwd_cap, warn_egress
+
+    daten = None if zip_bytes is None else dwd_cap._parse_zip(httpx.Response(200, content=zip_bytes))
+    dwd_cap._cache["DE"] = {
+        "data": daten,
+        "fetched_at": time.monotonic(),
+        "ttl": warn_egress.WARN_SUCCESS_TTL if daten is not None else warn_egress.WARN_FAILURE_TTL,
+    }
 
 
 def _warncellids_in(obj) -> "list[str]":
@@ -356,12 +383,13 @@ def test_ac3_de_feed_ausfall_bayerische_alpen_echte_registry_meldet_nicht_abrufb
     _assert_pruefling_aus_diesem_baum()
     from services.official_alerts import get_official_alerts_with_status
 
+    # #3842: DE kommt vom DWD (AC-6) -- genau eine DE-Quelle: DwdCapSource.
     de_quellen = _de_quellen_in_registry()
     assert len(de_quellen) == 1, (
-        f"MeteoAlarmFeedSource('DE') muss genau einmal registriert sein, gefunden {len(de_quellen)}"
+        f"DwdCapSource muss genau einmal registriert sein, gefunden {len(de_quellen)}"
     )
     _zamg_nicht_zustaendig(*punkt)
-    _feed_vorbelegen("DE", None)
+    _dwd_vorbelegen(None)  # #3842: DE kommt vom DWD (AC-6) -- DWD-Abruf gescheitert
 
     alerts, unavailable = get_official_alerts_with_status(*punkt, now=TEST_NOW_BAYERN)
 
@@ -767,21 +795,28 @@ def test_ac11_grenzraum_garmisch_warnung_genau_einmal_unabhaengig_von_reihenfolg
     import services.official_alerts.base as oa_base
     from services.official_alerts import get_official_alerts_with_status
 
-    assert len(_de_quellen_in_registry()) == 1, "MeteoAlarmFeedSource('DE') muss registriert sein"
+    # #3842: DE kommt vom DWD (AC-6) -- DwdCapSource mit der eingefrorenen
+    # DWD-Aufnahme (tests/fixtures/dwd_cap/), Warnung: Garmisch STURMBOEEN
+    # (II 52, orange, 13.12. 03:00 - 14.12. 02:00 MEZ) statt #211.
+    from tests.tdd._dwd_cap_fixtures import (
+        STURM_GAP_BIS, STURM_GAP_VON, T_SNAPSHOT, dwd_zip_bytes,
+    )
+
+    assert len(_de_quellen_in_registry()) == 1, "DwdCapSource muss genau einmal registriert sein"
     _zamg_nicht_zustaendig(*GARMISCH)
-    _feed_vorbelegen("DE", _feed_de())
+    _dwd_vorbelegen(dwd_zip_bytes())
 
     quellen = list(oa_base._REGISTERED_SOURCES)
     if reihenfolge == "umgekehrt":
         quellen = list(reversed(quellen))
     with _nur_quellen(*quellen):
-        alerts, unavailable = get_official_alerts_with_status(*GARMISCH, now=TEST_NOW_BAYERN)
+        alerts, unavailable = get_official_alerts_with_status(*GARMISCH, now=T_SNAPSHOT)
 
     treffer = [a for a in alerts
-               if a.hazard == "thunderstorm" and a.level == 2
-               and a.valid_from == GEWITTER_211_VON and a.valid_to == GEWITTER_211_BIS]
-    assert len(treffer) == 1, f"#211 muss genau einmal erscheinen, erhalten {alerts}"
-    assert treffer[0].source == "meteoalarm"
+               if a.hazard == "wind_gust" and a.level == 3
+               and a.valid_from == STURM_GAP_VON and a.valid_to == STURM_GAP_BIS]
+    assert len(treffer) == 1, f"Sturmboeen-Warnung muss genau einmal erscheinen, erhalten {alerts}"
+    assert treffer[0].source == "dwd"  # #3842: DE kommt vom DWD (AC-6)
     assert treffer[0].region_label == "Kreis Garmisch-Partenkirchen", treffer[0]
     assert unavailable is False
 

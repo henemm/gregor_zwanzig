@@ -4,5 +4,5 @@
  "premium_sms": "S3 Seg 1: G30->72@12",
  "sms": "S3 Seg 1: G30->72@12",
  "subject": "[Golden Korridor Trip] Segment 1 · ↑ Böen: 30 km/h→72 km/h",
- "telegram": "<b>Golden Korridor Trip · Segment 1 · ↑ Böen</b>\nBöen · Schwelle 20 km/h · 30 km/h ↑ 72 km/h · Änderung über\nSegment 1 · stärkste Stunde 12:00\nStand: heute 09:30 · verglichen mit So 06:00"
+ "telegram": "<b>Golden Korridor Trip · Segment 1 · ↑ Böen</b>\n\n🌬️ <b>Böen</b> 30 km/h → <b>72 km/h</b> ↑\n    Segment 1 · stärkste Stunde 12:00\n<blockquote expandable>Schwelle 20 km/h · Änderung über</blockquote>\n<i>Stand: heute 09:30 · verglichen mit So 06:00</i>"
 }

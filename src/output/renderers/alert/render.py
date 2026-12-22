@@ -19,6 +19,7 @@ from output.metric_format import _THUNDER_JE_ORDINAL
 from output.renderers.email.design_tokens import (
     FONT_DATA, FONT_UI, G_ACCENT, G_DANGER, G_INK, G_INK_MUTED, G_SUCCESS,
 )
+from output.renderers import telegram_blocks as tb
 from output.tokens.metrics import LEVELS, _fmt_num
 from utils.ascii_fold import fold_ascii
 
@@ -590,10 +591,11 @@ def _render_email_onset_shift_only(msg: AlertMessage, lang: Lang = "de") -> tupl
     return _with_origin(html, plain, "deviation-alert", "Open-Meteo", lang=lang)
 
 
-def _render_sms_onset_shift_only(msg: AlertMessage, limit: int) -> str:
+def _render_sms_onset_shift_only(msg: AlertMessage, limit: int, *, tg: bool = False) -> str:
+    sep = _trenner(tg)[0]  # Issue #3759: Telegram-Kurzform ein Token je Zeile
     prefix = _stage_prefix(msg.onset_shift_events)  # Issue #2122
-    head = f"{prefix}{_ascii_alert_location(_onset_shift_location(msg))[:24]}: "
-    body = head + " ".join(
+    head = f"{prefix}{_ascii_alert_location(_onset_shift_location(msg))[:24]}:{sep}"
+    body = head + sep.join(
         _sms_onset_shift_token(oe) for oe in msg.onset_shift_events
     )
     return body if len(body) <= limit else body[:limit]
@@ -616,10 +618,17 @@ def _intensity(e: OnsetEvent, lang: Lang = "de") -> str:
 def _onset_suffixes(e: OnsetEvent, lang: Lang = "de") -> str:
     """Die additiven Langform-Angaben hinter Beginn bzw. Zeitpunkt -- in
     Betreff, E-Mail und Telegram dieselbe Kette (#2051, #2050 S4b-2)."""
+    return f"{_onset_end_suffix(e, lang)}{_onset_detail_suffixes(e, lang)}"
+
+
+def _onset_detail_suffixes(e: OnsetEvent, lang: Lang = "de") -> str:
+    """Die Kette OHNE das Ende: Reichweite, Unschaerfe, Nass-Zonen, Ausdehnung,
+    ungepruefte Gewitter -- die Telegram-Langform legt sie in den
+    aufklappbaren Block (Issue #3713), das Ende bleibt sichtbar."""
     return (
-        f"{_onset_end_suffix(e, lang)}{_onset_reach_suffix(e, lang)}"
-        f"{_onset_sharpness_suffix(e, lang)}{_onset_extent_suffix(e, lang)}"
-        f"{_onset_gap_suffix(e, lang)}{_onset_convective_suffix(e, lang)}"
+        f"{_onset_reach_suffix(e, lang)}{_onset_sharpness_suffix(e, lang)}"
+        f"{_onset_extent_suffix(e, lang)}{_onset_gap_suffix(e, lang)}"
+        f"{_onset_convective_suffix(e, lang)}"
     )
 
 
@@ -883,13 +892,13 @@ def _verschaerfung_text(msg: AlertMessage, lang: Lang = "de") -> str:
     return t("alarm.verschaerfung", lang, menge=_zahl(menge), basis=_zahl(basis))
 
 
-def _sms_verschaerfung_token(msg: AlertMessage) -> str:
+def _sms_verschaerfung_token(msg: AlertMessage, sep: str = " ") -> str:
     """Issue #2848: Kurzform `UP <Y>><X> ` (ASCII/GSM-7, nie uebersetzt) oder
-    leer ohne Kennzeichen."""
+    leer ohne Kennzeichen. `sep` (#3759): Telegram-Kurzform `"\\n"`."""
     if msg.verschaerfung is None:
         return ""
     basis, menge = msg.verschaerfung
-    return f"UP {basis:.1f}>{menge:.1f} "
+    return f"UP {basis:.1f}>{menge:.1f}{sep}"
 
 
 def _box_html(text: str) -> str:
@@ -1008,46 +1017,102 @@ def _render_email_onset(msg: AlertMessage, lang: Lang = "de") -> tuple[str, str]
     return _onset_mail(msg, h1, data_rows, footer, lang)
 
 
+def _tg_bezug(msg: AlertMessage, lang: Lang) -> list[str]:
+    """Issue #2018 (AC-B3) / #2848: Bezugs- bzw. Verschaerfungszeile, sichtbar
+    direkt unter dem Kopf (ordnet die Nachricht ein, Issue #3713 Nr. 8)."""
+    if msg.addendum_reference:
+        return [tb.esc(msg.addendum_reference)]
+    if msg.verschaerfung is not None:
+        return [tb.esc(_verschaerfung_text(msg, lang))]
+    return []
+
+
+def _tg_onset_zeilen(e: OnsetEvent, ort: str, wort: str, lang: Lang, *, ab: bool) -> list[str]:
+    """Radar-Ereignis als Zweizeiler (Issue #3713): Zeile 1 Symbol, fettes
+    Wetterwort, Wann; Zeile 2 eingerueckt Ort · Beginn · Ende. Im Laufend-Fall
+    steht „laeuft bereits" nur in Zeile 1 (keine Wiederholung)."""
+    sym = tb.symbol("thunder" if e.is_convective else "precipitation")
+    z1 = f"{f'{sym} ' if sym else ''}<b>{tb.esc(wort)}</b> {tb.esc(_onset_wann_kopf(e, lang))}"
+    beginn = "" if getattr(e, "already_running", False) else (
+        " · " + _onset_wann_zeile(e, ab=ab, lang=lang))
+    return [z1, tb.EINZUG + tb.esc(f"{ort}{beginn}{_onset_end_suffix(e, lang)}")]
+
+
+def _tg_onset_details(e: OnsetEvent, lang: Lang) -> str:
+    """Block-Teil eines Radar-Ereignisses: Reichweite · Unschaerfe · Nass ·
+    Ausdehnung · Gewitter ungeprueft (Klartext, ohne fuehrende Fuge)."""
+    return _onset_detail_suffixes(e, lang).removeprefix(" · ")
+
+
 def _render_telegram_onset_multi(msg: AlertMessage, lang: Lang = "de") -> str:
-    """Issue #1767: EINE Nachricht, Kopf `alarm.regen.buendel`, je Ort eine
-    Zeile (dieselben Zeilen wie die Buendel-Mail), Quelle einmal am Ende --
-    kein Namens-Join im Kopf, kein `km 0–0`."""
-    lines = [f"<b>{_esc(t('alarm.regen.buendel', lang, n=len(msg.events)))}</b>"]
-    if msg.addendum_reference:  # Issue #2018 (AC-B3), wie im Einzelzweig
-        lines.append(msg.addendum_reference)
-    elif msg.verschaerfung is not None:  # Issue #2848
-        lines.append(_esc(_verschaerfung_text(msg, lang)))
-    lines += [_esc(f"{k}: {v}") for k, v in _onset_multi_rows(msg, lang)]
-    lines.append(_esc(t("alarm.mail.quelle", lang, quelle=_distinct_source_labels(msg))))
-    return "\n".join(lines)
+    """Issue #1767: EINE Nachricht, Kopf `alarm.regen.buendel`, je Ort ein
+    Zweizeiler (Issue #3713), Ortsname vorn in Zeile 2; Details und
+    Intensitaet je Ort sowie die Quelle genau einmal im aufklappbaren Block."""
+    kopf = t("alarm.regen.buendel", lang, n=len(msg.events))
+    return _tg_buendel_text(msg, lang, kopf, _tg_buendel_orte(msg, lang))
+
+
+def _tg_buendel_orte(msg: AlertMessage, lang: Lang) -> list[tuple[list[str], str]]:
+    """Je Ort (Issue #3794): Zweizeiler und Detailzeile, als Einheit untrennbar."""
+    orte = []
+    for e in msg.events:
+        wort = t("alarm.regen.gewitter_hagel", lang) if e.is_convective else _onset_kind(e, lang)
+        zeilen = _tg_onset_zeilen(e, _location_of((e,), e.location_label, lang=lang), wort,
+                                  lang, ab=True)
+        teile = [x for x in (_tg_onset_details(e, lang), _intensity(e, lang)) if x]
+        orte.append((zeilen, tb.esc(f"{e.location_label}: {' · '.join(teile)}")))
+    return orte
+
+
+def _tg_buendel_text(msg: AlertMessage, lang: Lang, kopf: str,
+                     orte: list[tuple[list[str], str]]) -> str:
+    """Kopf, Bezugszeile, Zweizeiler der `orte`, Block mit Details und Quelle."""
+    lines = [f"<b>{_esc(kopf)}</b>", *_tg_bezug(msg, lang), ""]
+    block = []
+    for zeilen, detail in orte:
+        lines += zeilen
+        block.append(detail)
+    block.append(tb.esc(t("alarm.mail.quelle", lang, quelle=_distinct_source_labels(msg))))
+    return "\n".join([*lines, tb.aufklappbar(block)])
+
+
+def _tg_buendel_teile(msg: AlertMessage, lang: Lang, budget: int) -> list[str]:
+    """Issue #3794: ganze Orte gierig in Teile <= `budget`, Reihenfolge erhalten.
+    Gepackt wird mit dem laengsten moeglichen Kopf (i = m = Ortszahl), der
+    endgueltige Kopf ist nie laenger. Ein allein zu langer Ort steht allein."""
+    n = len(msg.events)
+    kopf_max = t("alarm.regen.buendel_teil", lang, n=n, i=n, m=n)
+    gruppen: list[list] = [[]]
+    for ort in _tg_buendel_orte(msg, lang):
+        probe = gruppen[-1] + [ort]
+        if gruppen[-1] and len(_tg_buendel_text(msg, lang, kopf_max, probe)) > budget:
+            gruppen.append([ort])
+        else:
+            gruppen[-1] = probe
+    m = len(gruppen)
+    return [
+        _tg_buendel_text(msg, lang, t("alarm.regen.buendel_teil", lang, n=n, i=i, m=m), g)
+        for i, g in enumerate(gruppen, 1)
+    ]
 
 
 def _render_telegram_onset(msg: AlertMessage, lang: Lang = "de") -> str:
+    """Radar einzeln (Issue #3713): Kopf unveraendert, Bezugszeile sichtbar,
+    Ereignis-Zweizeiler, Details/Intensitaet/Quelle im aufklappbaren Block."""
     if msg.source == COMPARE_RADAR_SOURCE and len(msg.events) > 1:
         return _render_telegram_onset_multi(msg, lang)
     e = msg.events[0]
     label = _onset_kind(e, lang)
-    kopf = _kopf_ort(msg, _km_str_onset(e, msg.location_label, lang))  # Issue #2598
+    km = _km_str_onset(e, msg.location_label, lang)
+    kopf = _kopf_ort(msg, km)  # Issue #2598
     first = f"<b>{_esc(f'{msg.trip_short} · {kopf}{label} {_onset_wann_kopf(e, lang)}')}</b>"
-    # Issue #2051 S1: das Ende additiv HINTER der Beginn-Zeit, vor Intensitaet
-    # und Quelle -- ohne behauptbares Ende byte-identisch wie bisher (AC-19).
-    # Issue #2051 S2b: die Ausdehnung als LETZTES Suffix der Detailzeile, vor
-    # Intensitaet und Quelle -- ohne Zonen byte-identisch wie bisher (AC-2).
-    # Issue #2050 S4b-2: dieselben zwei Kennzeichnungen wie in E-Mail und
-    # Betreff -- Telegram ist kein nachrangiger Kanal (auf dem Pass ist es
-    # der gelesene).
-    second = (
-        f"{_onset_wann_zeile(e, lang=lang)}{_onset_suffixes(e, lang)} · "
-        f"{_intensity(e, lang)} · {e.source_label}"
-    )
-    # Issue #2018 (AC-B3): die Bezugszeile steht als EIGENE Zeile zwischen Kopf
-    # und Detailtext -- bei `None` bleibt der Text unveraendert.
-    if msg.addendum_reference:
-        return "\n".join([first, msg.addendum_reference, second])
-    # Issue #2848: Verschaerfungs-Hinweis an derselben Stelle (eigene Zeile).
-    if msg.verschaerfung is not None:
-        return "\n".join([first, _esc(_verschaerfung_text(msg, lang)), second])
-    return "\n".join([first, second])
+    block = tb.aufklappbar([
+        tb.esc(_tg_onset_details(e, lang)),
+        tb.esc(f"{t('alarm.mail.intensitaet', lang)}: {_intensity(e, lang)}"),
+        tb.esc(t("alarm.mail.quelle", lang, quelle=e.source_label)),
+    ])
+    return "\n".join([first, *_tg_bezug(msg, lang), "",
+                      *_tg_onset_zeilen(e, km, label, lang, ab=False), block])
 
 
 def _sms_onset_time(
@@ -1218,7 +1283,7 @@ def _sms_onset_extent_suffix(zonen: tuple[RainZone, ...], budget: int) -> str:
 
 def _render_sms_onset(
     msg: AlertMessage, limit: int = 140,
-    location_positions: dict[str, int] | None = None,
+    location_positions: dict[str, int] | None = None, *, tg: bool = False,
 ) -> str:
     """Issue #1948 S4: die Nowcast-/Onset-Kurznachricht nennt einen ZEITPUNKT
     (`TH@15:40`) statt eines Countdowns (`TH!8`) und spricht im Kopf dieselbe
@@ -1242,7 +1307,8 @@ def _render_sms_onset(
     Ortsvergleich-Buendel mit MEHR ALS EINEM Ort nennt jeden Ort mit eigenem
     Token (`_render_sms_onset_multi`); Trip- und Ein-Ort-Fall unveraendert."""
     if msg.source == COMPARE_RADAR_SOURCE and len(msg.events) > 1:
-        return _render_sms_onset_multi(msg, limit, location_positions)
+        return _render_sms_onset_multi(msg, limit, location_positions, tg=tg)
+    sep = _trenner(tg)[0]  # Issue #3759: Telegram-Kurzform ein Token je Zeile
     e = msg.events[0]
     token = _sms_onset_token(e)
     prefix = _stage_prefix(msg.events)  # Issue #2122
@@ -1257,7 +1323,7 @@ def _render_sms_onset(
     # Radar-Token. Es steht VOR der Zonenauswahl im `body`, deren Budget
     # (`limit - len(body)`) ist damit um seine Laenge reserviert: Zonen und
     # Marker weichen zuerst, nie Kopf, Hinweis oder Radar-Token.
-    body = f"{head}: {_sms_verschaerfung_token(msg)}{token}"
+    body = f"{head}:{sep}{_sms_verschaerfung_token(msg, sep)}{token}"
     # Issue #2051 S2b: das Zonen-Kuerzel ist das ZULETZT angefuegte Element --
     # dieselbe Sichtbarkeitsregel wie `_onset_extent_suffix` in der Langform
     # (nur vermessene Etappe, nur nicht-leere Zonen), und nur so viel, wie
@@ -1284,6 +1350,7 @@ def _render_sms_onset(
 
 def _render_sms_onset_multi(
     msg: AlertMessage, limit: int, location_positions: dict[str, int] | None,
+    *, tg: bool = False,
 ) -> str:
     """Issue #1767: Mehrort-Kurzform `1:R@14:05 3:R@14:40` -- je Ort das
     Token aus `_sms_onset_token`, davor die Ortsnummer im Preset (Muster
@@ -1298,8 +1365,11 @@ def _render_sms_onset_multi(
         pos = (location_positions or {}).get(name)
         tag = str(pos) if pos else _ascii_alert_location(name)[:12]
         tokens.append(f"{tag}:{_sms_onset_token(e)}")
+    # Issue #3759: je Ort ein Block (Telegram-Kurzform), Ueberlauf als Schlussblock.
+    sep, block = _trenner(tg)
     return _fit_tokens_with_overflow(
-        _sms_verschaerfung_token(msg), tokens, limit, keep_first=True,
+        _sms_verschaerfung_token(msg, sep), tokens, limit, keep_first=True,
+        seps=[block] * len(tokens), over_sep=block,
     )
 
 
@@ -1416,18 +1486,6 @@ def _h1(msg: AlertMessage, lang: Lang = "de") -> str:
     if any(e.art is not None for e in evs):  # Issue #2793 S2b
         return t("alarm.abweichung.aenderungen", lang, n=len(evs))
     return t("alarm.abweichung.h1_mehrere", lang, n=len(evs))
-
-
-def _email_line(e: AlertEvent, lang: Lang = "de") -> str:
-    if e.art is not None:  # Issue #2793 S2b: Farbsatz statt Schwellen-Urteil
-        return f"{_ampel_satz(e, lang)}{_hail_note_suffix(e, lang)}"
-    schwelle = t("alarm.abweichung.schwelle", lang, wert=_val_delta(e, e.threshold, lang))
-    return (
-        f"{_deviation_label(e, lang)} · {schwelle} · "
-        f"{_val(e, e.value_from, lang)} {arrow(e)} {_val(e, e.value_to, lang)}"
-        f"{_hail_note_suffix(e, lang)} · "
-        f"{t('alarm.abweichung.aenderung', lang, wert=side_label(e, lang))}"
-    )
 
 
 def _verdict_single(e: AlertEvent, lang: Lang = "de") -> str:
@@ -1740,63 +1798,168 @@ def render_email(msg: AlertMessage, *, lang: Lang = "de") -> tuple[str, str]:
     return _with_origin(html, plain, "deviation-alert", "Open-Meteo", lang=lang)
 
 
+# --- Telegram-Langform: ein Ereignis je Zeile (Issue #3713, Scheibe D) -------
+# Sichtbar: fette Kopfzeile, je Ereignis ein Zweizeiler (Wertzeile + eingerueckte
+# Ort-/Zeitzeile), EIN aufklappbarer Block fuer Schwellen, Farbsatz, Restmenge
+# und Stunden, kursive Stand-Zeile. Die geteilten Mail-Bausteine (`_hours_kopf`,
+# `_hours_note`, `_where_when`, `_precip_rows`, `_ampel_satz`, `row_parts`) werden
+# nur gelesen, nie geaendert (Byte-Gleichheit der anderen Kanaele, AC-9).
+
+#: Telegram-Grenze 4096 minus Reserve fuer amtlichen Block (200) und Test-Praefix.
+_TELEGRAM_BUDGET = 4096 - 200 - len("[TEST] ")
+
+
+def _tg_werte(e: AlertEvent, lang: Lang, *, voll: bool) -> str:
+    """Wertteil der Zeile 1: ``alt → <b>neu</b> Pfeil`` (Einzel-Alarm mit
+    Einheit an beiden Werten wie die Mail-Zeile, Mehrfach-Alarm Einheit einmal
+    am neuen Wert wie die bisherige Kette); Nacht-Gewitter nur ``<b>neu</b>``;
+    Ampel-Ereignis zusaetzlich ``· Farbe → <b>Farbe</b>``."""
+    if e.nacht:  # Issue #16: Vorhersage ohne Vorher-Wert
+        return f"<b>{tb.esc(_val(e, e.value_to, lang))}</b>"
+    if voll:
+        von, bis = _val(e, e.value_from, lang), _val(e, e.value_to, lang)
+    else:
+        von, bis = _num(e, e.value_from, lang), f"{_num(e, e.value_to, lang)}{_unit_suffix(e)}"
+    werte = f"{tb.esc(von)} → <b>{tb.esc(bis)}</b> {arrow(e)}"
+    if e.art is not None:  # Issue #2793 S2b: Farbwechsel sichtbar, Zahlen daneben
+        werte += (f" · {tb.esc(_farbwort(e.stufe_von, lang))} → "
+                  f"<b>{tb.esc(_farbwort(e.stufe_bis, lang))}</b>")
+    return werte
+
+
+def _telegram_event_zeilen(
+    e: AlertEvent, ort: str | None, lang: Lang, *, voll: bool,
+) -> list[str]:
+    """EIN Ereignis-Baustein fuer Trip und Orte (#1170): Zeile 1 Symbol, fetter
+    Name, Werte, Hagel-Zusatz; Zeile 2 eingerueckt Ort/Segment · Zeitbezug."""
+    sym = tb.symbol(e.metric_id)
+    z1 = (f"{f'{sym} ' if sym else ''}<b>{tb.esc(_deviation_label(e, lang))}</b> "
+          f"{_tg_werte(e, lang, voll=voll)}{tb.esc(_hail_note_suffix(e, lang))}")
+    return [z1, tb.EINZUG + tb.esc(_where_when(e, ort, lang=lang))]
+
+
+def _telegram_shift_zeilen(
+    oe: OnsetShiftEvent, lang: Lang, location_label: str | None,
+) -> list[str]:
+    """Beginn-Verschiebung als eigene Ereigniszeile (Issue #1468): dieselben
+    Angaben wie `_onset_shift_line`, nur auf zwei Zeilen verteilt."""
+    z1 = (f"⏱ <b>{tb.esc(_onset_shift_label(oe, lang))}</b> {tb.esc(oe.from_time)} → "
+          f"<b>{tb.esc(_onset_shift_to(oe, lang))}</b>")
+    wo = f"{_shift_text(oe, lang)} · {_onset_shift_where(oe, lang, location_label)}"
+    return [z1, tb.EINZUG + tb.esc(wo)]
+
+
+def _staerkste_stunden(hours, keep: int) -> list:
+    """Die ``keep`` staerksten Stunden (groesster Abstand alt -> neu) in ihrer
+    urspruenglichen Reihenfolge -- Kappungsregel der 4096-Grenze (AC-12)."""
+    if keep >= len(hours):
+        return list(hours)
+    staerke = sorted(range(len(hours)),
+                     key=lambda i: abs((hours[i].value_to or 0.0) - (hours[i].value_from or 0.0)))
+    behalten = set(staerke[len(hours) - keep:]) if keep else set()
+    return [r for i, r in enumerate(hours) if i in behalten]
+
+
+def _tg_stunden(e: AlertEvent, msg: AlertMessage, lang: Lang, keep: int) -> list[str]:
+    """Stundenblock eines Ereignisses fuer den aufklappbaren Block: Ueberschrift,
+    ``<pre>``-Tabelle (Stundenzeilen + „betroffen …"), ggf. Kappungshinweis."""
+    if not e.hours:
+        return []
+    modes = msg.format_modes.get("telegram")
+    rows = [
+        f"{r.time} | " + " → ".join(row_parts(e, r, modes, html=False, ampel=msg.ampel, lang=lang))
+        for r in _staerkste_stunden(e.hours, keep)
+    ]
+    if e.hours_capped and e.hours_range:
+        rows.append(_hours_note(e, lang))
+    zeilen = [tb.esc(k) for k in _hours_kopf(e, lang)] + [tb.pre_tabelle(rows, lang=lang)]
+    weg = len(e.hours) - min(keep, len(e.hours))
+    if weg:
+        zeilen.append(tb.esc(t("alarm.telegram.stunden_gekuerzt", lang, n=weg)))
+    return zeilen
+
+
+def _tg_block_zeilen(msg: AlertMessage, evs, keep, lang: Lang) -> list[str]:
+    """Inhalt des EINEN aufklappbaren Blocks (HTML-Zeilen)."""
+    single = len(evs) == 1
+    zeilen: list[str] = []
+    for e, k in zip(evs, keep):
+        if e.art is not None:  # Farbsatz Zeichen fuer Zeichen wie in der E-Mail
+            zeilen.append(tb.esc(_ampel_satz(e, lang)))
+        elif single:
+            schwelle = t("alarm.abweichung.schwelle", lang, wert=_val_delta(e, e.threshold, lang))
+            aenderung = t("alarm.abweichung.aenderung", lang, wert=side_label(e, lang))
+            # Nacht-Gewitter: Zeile 1 traegt keinen Vorher-Wert, der Satz im
+            # Block behaelt ihn (ADR-0095, nichts faellt weg).
+            werte = (f" · {_val(e, e.value_from, lang)} {arrow(e)} {_val(e, e.value_to, lang)}"
+                     if e.nacht else "")
+            zeilen.append(tb.esc(f"{schwelle}{werte} · {aenderung}"))
+        if single and e.remaining_mm is not None:
+            zeilen += [tb.esc(f"{a}: {b}") for a, b in _precip_rows(e, lang)]
+        stunden = _tg_stunden(e, msg, lang, k)
+        if stunden and not single:
+            zeilen.append(tb.esc(_deviation_label(e, lang)))
+        zeilen += stunden
+    return zeilen
+
+
+def _tg_kopf_aenderung(msg: AlertMessage, evs, lang: Lang) -> str:
+    """Fette Kopfzeile (unveraendert, Vorschau der Push-Benachrichtigung)."""
+    km = _kopf_ort(msg, _km_str(msg, lang))  # Issue #2598: Ortsteil samt Trenner
+    if len(evs) == 1:
+        e = evs[0]
+        return f"<b>{_esc(f'{msg.trip_short} · {km}{arrow(e)} {_deviation_label(e, lang)}')}</b>"
+    # Issue #981: Kopfzeilen-Zähler nur über-Schwelle; null → Änderungs-Text.
+    over_count = len([e for e in evs if _ueber_schwelle_d4(e)])
+    return f"<b>{_esc(f'{msg.trip_short} · {km}{_verdict_multi(msg, evs, over_count, lang)}')}</b>"
+
+
+def _render_telegram_aenderung(msg: AlertMessage, lang: Lang) -> str:
+    """Aenderungs-Alarm (inkl. Ampel, Nacht-Gewitter, Beginn-Verschiebung).
+    Laenge: ueber dem Budget werden zuerst die Stundenzeilen des LETZTEN
+    Ereignisses gekappt (staerkste bleiben, sichtbarer Hinweis), nie Kopf,
+    Ereigniszeilen, Schwellen-/Farbsatz oder Stand-Zeile (AC-12)."""
+    evs = _sorted(msg)
+    sichtbar = [_tg_kopf_aenderung(msg, evs, lang), ""]
+    for e in evs:
+        sichtbar += _telegram_event_zeilen(
+            e, e.location_label or msg.location_label, lang, voll=len(evs) == 1)
+    for oe in msg.onset_shift_events:  # Issue #1468: eine Nachricht, nicht zwei
+        sichtbar += _telegram_shift_zeilen(oe, lang, msg.location_label)
+    # Issue #1948 S6: Stand-/Vergleichszeile wie die E-Mail, nie in render_sms.
+    stand = f"<i>{tb.esc(_stand_footer(msg, lang))}</i>"
+    keep = [len(e.hours) for e in evs]
+    while True:
+        block = tb.aufklappbar(_tg_block_zeilen(msg, evs, keep, lang))
+        text = "\n".join([*sichtbar, *([block] if block else []), stand])
+        if len(text) <= _TELEGRAM_BUDGET or not any(keep):
+            return text
+        keep[max(i for i, k in enumerate(keep) if k)] -= 1
+
+
 def render_telegram(msg: AlertMessage, *, lang: Lang = "de") -> str:
     if msg.source is not None:
         return _render_telegram_onset(msg, lang)
     if not msg.events and msg.onset_shift_events:
         # Issue #1468: reine Beginn-Verschiebung.
-        lines = [f"<b>{_esc(f'{msg.trip_short} · {_onset_shift_h1(msg, lang)}')}</b>"]
-        lines += [_onset_shift_line(oe, lang, msg.location_label) for oe in msg.onset_shift_events]
+        lines = [f"<b>{_esc(f'{msg.trip_short} · {_onset_shift_h1(msg, lang)}')}</b>", ""]
+        for oe in msg.onset_shift_events:
+            lines += _telegram_shift_zeilen(oe, lang, msg.location_label)
         return "\n".join(lines)
-    evs = _sorted(msg)
-    km = _kopf_ort(msg, _km_str(msg, lang))  # Issue #2598: Ortsteil samt Trenner
-    if len(evs) == 1:
-        e = evs[0]
-        verdict = f"{msg.trip_short} · {km}{arrow(e)} {_deviation_label(e, lang)}"
-        # Issue #2020 Scheibe 2: Telegram traegt DIESELBEN Saetze wie die
-        # E-Mail (Kanal-Paritaet) -- vorher fehlte hier jede Zeitangabe, der
-        # Kanal konnte den Tagesbezug also gar nicht nennen.
-        # Issue #2598: Ort wie in der Mail (`e.location_label or msg.location_label`).
-        where = _where_when(e, e.location_label or msg.location_label, lang=lang)
-        lines = [f"<b>{_esc(verdict)}</b>", _email_line(e, lang), where]
-        if e.remaining_mm is not None:
-            lines += [f"{k}: {v}" for k, v in _precip_rows(e, lang)]
-        lines += [_esc(ln) for ln in _hour_lines(e, msg.format_modes.get("telegram"), lang, ampel=msg.ampel)]  # Issue #1737
-    else:
-        # Issue #981: Kopfzeilen-Zähler nur über-Schwelle; null → Änderungs-Text.
-        over_count = len([e for e in evs if _ueber_schwelle_d4(e)])
-        verdict = f"{msg.trip_short} · {km}{_verdict_multi(msg, evs, over_count, lang)}"
-        # Issue #978 (PO-Nachtrag): kein "Schwelle"-Text pro Zeile (steht
-        # bereits in der fetten Kopfzeile), keine Einheiten ausser "%";
-        # severity-absteigende Reihenfolge, kanal-konsistent mit Betreff/
-        # E-Mail-Datenblock.
-        # Issue #1861: derselbe Ort-/Zeit-Zusatz wie im E-Mail-Datenblock
-        # (Kanalkonsistenz, Issue #978-Praezedenz).
-        with_where_when = _per_event_where_when(evs)
-        # Issue #1935/#1779 (E5): Einheit immer anhaengen (AC-11).
-        metric_line = " · ".join(
-            f"{_ampel_satz(e, lang)}{f' {_where_when(e, lang=lang)}' if with_where_when else ''}"
-            f"{_hail_note_suffix(e, lang)}"
-            if e.art is not None else  # Issue #2793 S2b
-            f"{_deviation_label(e, lang)}{f' {_where_when(e, lang=lang)}' if with_where_when else ''} "
-            f"{_num(e, e.value_from, lang)}→{_num(e, e.value_to, lang)}"
-            f"{_unit_suffix(e)}{_hail_note_suffix(e, lang)}"
-            for e in evs
-        )
-        lines = [f"<b>{_esc(verdict)}</b>", metric_line]
-        # Issue #1737: je Ereignis ein eigener Stundenblock unter seiner Kopfzeile.
-        for e in evs:
-            block = _hour_lines(e, msg.format_modes.get("telegram"), lang, ampel=msg.ampel)
-            if block:
-                lines += [_esc(_deviation_label(e, lang)), *[_esc(ln) for ln in block]]
-    # Issue #1468: Beginn-Verschiebungen desselben Laufs anhaengen -- eine
-    # Nachricht, nicht zwei.
-    lines += [_onset_shift_line(oe, lang, msg.location_label) for oe in msg.onset_shift_events]
-    # Issue #1948 S6 (AC-11): dieselbe Stand-/Vergleichszeile wie die E-Mail
-    # -- AUSSCHLIESSLICH hier, niemals in render_sms (AC-12, der Telegram-
-    # Kurzstil sendet render_sms()s Text unveraendert weiter).
-    lines.append(_stand_footer(msg, lang))
-    return "\n".join(lines)
+    return _render_telegram_aenderung(msg, lang)
+
+
+def render_telegram_parts(
+    msg: AlertMessage, *, lang: Lang = "de", budget: int = _TELEGRAM_BUDGET,
+) -> list[str]:
+    """Issue #3794: Telegram-Langform als Teile. Passt der Text ins `budget`
+    oder ist er kein Radar-Buendel, genau ein Teil = `render_telegram`; sonst
+    das Buendel mit ganzen Orten auf mehrere Teile „Teil i/m“ verteilt."""
+    text = render_telegram(msg, lang=lang)
+    buendel = msg.source == COMPARE_RADAR_SOURCE and len(msg.events) > 1
+    if len(text) <= budget or not buendel:
+        return [text]
+    return _tg_buendel_teile(msg, lang, budget)
 
 
 def _sms_token(
@@ -1910,12 +2073,25 @@ def _sms_rest_token(e: AlertEvent) -> str | None:
 # Fliesstext nicht mehr auseinanderzuhalten.
 _ADDENDUM_SMS_PREFIX = "Erg "
 
+#: Issue #3759: Blockgrenze (Ortswechsel) der Telegram-Kurzform, EIN Zeichen
+#: wie das SMS-Leerzeichen -- Auswahl, ``+k`` und harter Endschnitt treffen
+#: so in SMS und Telegram dieselbe Entscheidung. Erst ganz am Ende von
+#: `render_sms` zur Leerzeile aufgeloest.
+_TG_BLOCK = "\x1e"
+
+
+def _trenner(tg: bool) -> tuple[str, str]:
+    """(Token-Trenner, Block-Trenner): SMS `(" ", " ")`, Telegram-Kurzform
+    `("\\n", _TG_BLOCK)` -- je ein Zeichen (#3759)."""
+    return ("\n", _TG_BLOCK) if tg else (" ", " ")
+
 
 def render_sms(
     msg: AlertMessage,
     limit: int = 140,
     location_positions: dict[str, int] | None = None,
     addendum: bool = False,
+    telegram: bool = False,
 ) -> str:
     """Kurznachricht ueber alle SMS-artigen Kanaele.
 
@@ -1924,19 +2100,27 @@ def render_sms(
     ausdruecklich --, wird der Kern-Text mit einem um die Praefixlaenge
     VERKLEINERTEN Limit gerendert und das Praefix danach vorangestellt. Die
     Laengen-Zusicherung entsteht damit aus der bestehenden Kuerzungslogik,
-    nicht aus einer zweiten Laengenpruefung."""
+    nicht aus einer zweiten Laengenpruefung.
+
+    Issue #3759: `telegram=True` liefert die Telegram-Kurzform -- derselbe
+    Text, aber Kopf, Token und `Erg` je eine Zeile, je Ort ein Block.
+    Normalisiert (Umbrueche -> ein Leerzeichen) ist sie die SMS; der
+    Default bleibt byte-gleich."""
     if addendum or msg.addendum_reference is not None:
         kern = _render_sms_body(
-            msg, limit - len(_ADDENDUM_SMS_PREFIX), location_positions,
+            msg, limit - len(_ADDENDUM_SMS_PREFIX), location_positions, tg=telegram,
         )
-        return _ADDENDUM_SMS_PREFIX + kern
-    return _render_sms_body(msg, limit, location_positions)
+        text = _ADDENDUM_SMS_PREFIX.rstrip() + _trenner(telegram)[0] + kern
+    else:
+        text = _render_sms_body(msg, limit, location_positions, tg=telegram)
+    return text.replace(_TG_BLOCK, "\n\n") if telegram else text
 
 
 def _render_sms_body(
     msg: AlertMessage,
     limit: int = 140,
     location_positions: dict[str, int] | None = None,
+    *, tg: bool = False,
 ) -> str:
     """Längenbasierte Kürzung: Kopf immer; Tokens nach severity, solange das
     Ergebnis inkl. evtl. ' +k'-Suffix ≤limit bleibt; Rest → ' +k'.
@@ -1966,9 +2150,10 @@ def _render_sms_body(
     `fix_1744_alarm_format_angleichen.md` fuer diesen Pfad auf.
     """
     if msg.source is not None:
-        return _render_sms_onset(msg, limit, location_positions)
+        return _render_sms_onset(msg, limit, location_positions, tg=tg)
     if not msg.events and msg.onset_shift_events:
-        return _render_sms_onset_shift_only(msg, limit)
+        return _render_sms_onset_shift_only(msg, limit, tg=tg)
+    sep, block = _trenner(tg)
     evs = _sorted(msg)
     # Nur der gebuendelte Mehr-Orte-Fall traegt per-Event-`location_label`
     # (`project.py:215`) — er und der Ein-Ort-Fall sind zwei VERSCHIEDENE
@@ -1981,11 +2166,11 @@ def _render_sms_body(
         # zurueckbringen.
         head = ""
     elif multi_location:
-        head = f"{_ascii(msg.location_label or msg.trip_short)[:24]}: "
+        head = f"{_ascii(msg.location_label or msg.trip_short)[:24]}:{sep}"
     elif msg.location_label:
         # Issue #2598: Ortsname einmal (vorher `'Graz Graz: '`, trip_short
         # und location_label tragen denselben Namen).
-        head = f"{_ascii(msg.location_label)[:24]}: "
+        head = f"{_ascii(msg.location_label)[:24]}:{sep}"
     else:
         # Issue #1935/#1779 (E3/E4): Trip-Δ-Pfad -- dieselbe Ortsaufloesung
         # wie Betreff/E-Mail/Telegram (`_km_str`), Emoji ENTFERNT statt
@@ -1995,41 +2180,69 @@ def _render_sms_body(
         # -- fehlt es bei irgendeinem, entfaellt es GANZ (AC-8). Der Compare-
         # Pfad setzt `stage_number` nie -> Praefix bleibt leer (AC-9).
         prefix = _stage_prefix(list(evs) + list(msg.onset_shift_events))
-        head = f"{prefix}{_ascii_alert_location(_km_str(msg))}: "
-    # Issue #2020 Scheibe 2: das Restmengen-Token steht DIREKT neben dem
-    # Delta-Token desselben Ereignisses -- sonst stuenden bei mehreren
-    # Ereignissen Menge und Rest an unzusammenhaengenden Stellen.
+        head = f"{prefix}{_ascii_alert_location(_km_str(msg))}:{sep}"
+    tokens, seps = _sms_body_tokens(msg, evs, location_positions, sep, block)
+    return _fit_tokens_with_overflow(
+        head, tokens, limit, seps=seps, over_sep=block if multi_location else sep,
+    )
+
+
+def _sms_body_tokens(
+    msg: AlertMessage, evs, location_positions: dict[str, int] | None,
+    sep: str, block: str,
+) -> tuple[list[str], list[str]]:
+    """Token der Aenderungs-Kurzform samt Trenner VOR jedem Token (#3759):
+    Ortswechsel zwischen Ereignissen = `block`, sonst `sep`.
+
+    Issue #2020 Scheibe 2: das Restmengen-Token steht DIREKT neben dem
+    Delta-Token desselben Ereignisses -- sonst stuenden bei mehreren
+    Ereignissen Menge und Rest an unzusammenhaengenden Stellen."""
     tokens: list[str] = []
+    seps: list[str] = []
+    vorher = None
     for e in evs:
+        seps.append(block if tokens and e.location_label != vorher else sep)
         tokens.append(_sms_token(e, location_positions))
+        vorher = e.location_label
         rest = _sms_rest_token(e)
         if rest:
             tokens.append(rest)
-    tokens += [_sms_onset_shift_token(oe) for oe in msg.onset_shift_events]
-    return _fit_tokens_with_overflow(head, tokens, limit)
+            seps.append(sep)
+    for oe in msg.onset_shift_events:
+        tokens.append(_sms_onset_shift_token(oe))
+        seps.append(sep)
+    return tokens, seps
 
 
 def _fit_tokens_with_overflow(
     head: str, tokens: list[str], limit: int, *, keep_first: bool = False,
+    seps: list[str] | None = None, over_sep: str = " ",
 ) -> str:
     """Greedy-Budget der Kurzform (aus `_render_sms_body` ausgelagert, #1767):
     Tokens ganz oder gar nicht, solange `head + Tokens + ' +k'` <= `limit`;
     der Rest wird als ` +k` gezaehlt. `keep_first=True` behaelt das erste
     Token auch dann, wenn es allein nicht passt (Mehrort-Onset: der
-    dringendste Ort faellt nie weg); der harte Endschnitt bleibt Netz."""
-    kept: list[str] = []
-    for tok in tokens:
-        omitted = len(tokens) - len(kept) - 1  # weggelassen, wenn wir hier stoppen
-        marker = f" +{omitted}" if omitted > 0 else ""
-        candidate = head + " ".join(kept + [tok]) + marker
-        if len(candidate) <= limit or (keep_first and not kept):
-            kept.append(tok)
+    dringendste Ort faellt nie weg); der harte Endschnitt bleibt Netz.
+
+    Issue #3759: `seps[i]` ist der Trenner VOR `tokens[i]`, `over_sep` der vor
+    ` +k` -- je genau ein Zeichen (Default `" "`), damit die Telegram-Kurzform
+    dieselbe Auswahl trifft wie die SMS."""
+    seps = seps or [" "] * len(tokens)
+
+    def joined(n: int) -> str:
+        return "".join((seps[i] if i else "") + tokens[i] for i in range(n))
+
+    n = 0
+    for i in range(len(tokens)):
+        omitted = len(tokens) - i - 1  # weggelassen, wenn wir hier stoppen
+        marker = f"{over_sep}+{omitted}" if omitted > 0 else ""
+        if len(head + joined(i + 1) + marker) <= limit or (keep_first and i == 0):
+            n = i + 1
         else:
             break
-    omitted = len(tokens) - len(kept)
-    body = head + " ".join(kept)
-    if omitted > 0:
-        body += f" +{omitted}"
+    body = head + joined(n)
+    if len(tokens) > n:
+        body += f"{over_sep}+{len(tokens) - n}"
     # Garantie len<=limit auch im Degenerationsfall (Kopf+Suffix allein zu lang).
     return body if len(body) <= limit else body[:limit]
 

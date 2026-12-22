@@ -539,6 +539,7 @@ def _embed_official_notices(
         build_official_alert_notices, render_official_alert_notice_plain,
         render_warn_block,
     )
+    from output.renderers.telegram_blocks import esc
 
     embed_segment_km = _measured_event_km(alert_msg)
     embed_notices = build_official_alert_notices(
@@ -556,7 +557,8 @@ def _embed_official_notices(
         texts,
         html=texts.html.replace("</body></html>", embedded_html + "</body></html>"),
         plain=texts.plain + "\n\n" + extra_text,
-        telegram_body=texts.telegram_body + "\n\n" + extra_text,
+        # Issue #3714: Telegram ist HTML -- nur dort maskieren, Mail-Klartext bleibt.
+        telegram_body=texts.telegram_body + "\n\n" + esc(extra_text),
     )
 
 
@@ -1556,10 +1558,14 @@ class NotificationService:
         if "telegram" in effective_channels and self._settings.can_send_telegram():
             try:
                 # Issue #1260 S3: Kurzstil sendet den SMS-Text (Plaintext,
-                # parse_mode=None) statt der reichen Telegram-Warnvorlage.
+                # parse_mode=None) statt der reichen Telegram-Warnvorlage;
+                # #3760: ein Wertepaar je Zeile (normalisiert == sms_body).
                 if telegram_style == "kurzform":
+                    kurz_body = render_official_alert_sms_with_allclears(
+                        dto_notices, ac_notices, tz=alert_tz, sep="\n",
+                    )[0]
                     self._telegram_output().send(
-                        subject=subject, body=sms_body,
+                        subject=subject, body=kurz_body,
                         parse_mode=None, suppress_subject_line=True,
                     )
                 else:

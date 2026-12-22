@@ -16,7 +16,6 @@
 {"de": "Windrichtung", "en": "wind dir"},
 {"de": "Regen mm", "en": "rain mm"},
 {"de": "Regenwahrscheinlichkeit %", "en": "rain %"},
-{"de": "Vorhersage-Verlässlichkeit", "en": "confidence"},
 {"de": "Gewitter", "en": "thunder"},
 {"de": "Gewitter Folge-Etappe", "en": "next stage"},
 {"de": "Gewitterenergie", "en": "storm energy"},

@@ -8,6 +8,8 @@ SPEC: docs/specs/modules/segment_weather.md v1.0
 """
 from __future__ import annotations
 
+import copy
+import inspect
 from datetime import datetime, time, timedelta, timezone
 from typing import TYPE_CHECKING, Optional
 
@@ -43,6 +45,17 @@ if TYPE_CHECKING:
     from app.models import NormalizedTimeseries
     from providers.base import WeatherProvider
     from services.weather_cache import WeatherCacheService
+
+
+def nimmt_ergaenzen_bis(abruf) -> bool:
+    """Issue #3904: kennt ``abruf`` (``fetch_forecast`` eines Anbieters bzw.
+    ``_fetch_weather`` eines Zeitplaners) den Parameter ``ergaenzen_bis``? Nur
+    Open-Meteo ergaenzt hinter dem Modellende (ADR-0141); andere Anbieter und
+    Stellvertreter mit fester Signatur bekommen ihn nicht."""
+    try:
+        return "ergaenzen_bis" in inspect.signature(abruf).parameters
+    except (TypeError, ValueError):
+        return False
 
 
 class SegmentWeatherService:
@@ -100,6 +113,7 @@ class SegmentWeatherService:
         enrich_snow: bool = True,
         priority: str = "user_briefing",
         user_id: Optional[str] = None,
+        ergaenzen_bis: Optional[datetime] = None,
     ) -> SegmentWeatherData:
         """
         Fetch weather forecast for a trip segment.
@@ -137,6 +151,11 @@ class SegmentWeatherService:
                 (gedrosselt ab 95% Tagesbudget) oder "polling" (ab 80%).
                 Rueckwaertskompatibler Default schuetzt alle bestehenden
                 Aufrufer, die priority nicht kennen.
+            ergaenzen_bis: Issue #3904 (nur Trip-Ausblick): die Modellende-
+                Ergaenzung greift bis hierhin statt bis ``segment.end_time``
+                (an den Anbieter, sofern er den Parameter kennt). Gecacht wird
+                das Fenster bis dorthin; aggregiert wird weiter nur ueber das
+                Segment. ``None`` = wie bisher.
 
         Returns:
             SegmentWeatherData with populated metrics, ALWAYS carrying
@@ -160,6 +179,11 @@ class SegmentWeatherService:
         # trifft. `None` heisst ausdruecklich "unattributiert" -- dann gilt
         # das Bestandsverhalten (drosseln ab Schwelle), nie eine Befreiung.
         budget_gate = ForecastBudgetGate(user_id)
+        # Issue #3904: nur ein Anbieter, der die Grenze kennt, bekommt sie; der
+        # Cache-Eintrag behauptet sie nur dann (sonst bediente er den Ausblick).
+        if ergaenzen_bis is not None and not nimmt_ergaenzen_bis(self._provider.fetch_forecast):
+            ergaenzen_bis = None
+        bis = {"bis": ergaenzen_bis} if ergaenzen_bis is not None else {}
 
         # Step -1: Modellkennung VOR dem Cache-Zugriff bestimmen (Issue
         # #1329): der Cache-Schluessel muss das Modell einschliessen, sonst
@@ -173,7 +197,7 @@ class SegmentWeatherService:
         # 2.4 + Issue #1329 Teil 1). NEVER returns a cached SegmentWeatherData
         # (Adversary-Fund F001) -- aggregation always happens below, for
         # THIS segment.
-        cached = self._cache.get(segment, enrich_ensemble, enrich_snow, model_id)
+        cached = self._cache.get(segment, enrich_ensemble, enrich_snow, model_id, **bis)
         if cached is not None:
             self._debug.add("weather.cache: HIT (raw timeseries)")
             budget_gate.record_cache_hit()
@@ -185,16 +209,17 @@ class SegmentWeatherService:
         # Issue #1539 S2: Single-flight um Miss -> Fetch -> Put. Nur der Leader
         # ruft den Provider; Wartende bekommen die ROHE Zeitreihe aus dem Flug
         # (nie Aggregat/Identitaet des Leaders) und aggregieren selbst.
-        args = (segment, enrich_ensemble, enrich_snow, priority, budget_gate, model_id)
+        args = (segment, enrich_ensemble, enrich_snow, priority, budget_gate, model_id,
+                ergaenzen_bis)
 
         def leader_fn() -> "_Raw":
-            current = self._cache.get(segment, enrich_ensemble, enrich_snow, model_id)
+            current = self._cache.get(segment, enrich_ensemble, enrich_snow, model_id, **bis)
             if current is not None:  # ein Vorgaenger-Flug hat gerade geschrieben
                 return _Raw("hit", current.timeseries, current.cached_at)
             return self._load_raw(*args)
 
         key = (id(self._cache), self._cache.flight_key(
-            segment, enrich_ensemble, enrich_snow, model_id))
+            segment, enrich_ensemble, enrich_snow, model_id, **bis))
         res = _FLIGHTS.run(key, leader_fn, wait_timeout_s=SEGMENT_FLIGHT_WAIT_TIMEOUT_S)
 
         if res.error is not None:
@@ -218,6 +243,7 @@ class SegmentWeatherService:
     def _load_raw(
         self, segment: TripSegment, enrich_ensemble: bool, enrich_snow: bool,
         priority: str, budget_gate, model_id: str,
+        ergaenzen_bis: Optional[datetime] = None,
     ) -> "_Raw":
         """Miss -> validate -> reserve -> fetch -> put (RAW). Raises
         ValueError (Validierung) / ProviderRequestError."""
@@ -263,6 +289,7 @@ class SegmentWeatherService:
             end=segment.end_time,
             enrich_ensemble=enrich_ensemble,
             enrich_snow=enrich_snow,
+            **({"ergaenzen_bis": ergaenzen_bis} if ergaenzen_bis is not None else {}),
         )
 
         # Step 5: Log provider response, store RAW timeseries in cache
@@ -279,7 +306,8 @@ class SegmentWeatherService:
         # Issue #2234: eine erfolgreiche, aber LEERE Reihe wird nicht gecacht --
         # sonst bediente sie 10 Minuten lang jeden Folgeaufruf ohne Daten.
         if timeseries.data:
-            self._cache.put(segment, timeseries, enrich_ensemble, enrich_snow, model_id)
+            self._cache.put(segment, timeseries, enrich_ensemble, enrich_snow, model_id,
+                            **({"bis": ergaenzen_bis} if ergaenzen_bis is not None else {}))
         return _Raw("ok", timeseries, fetched_at)
 
     def _result_from_raw(
@@ -331,6 +359,11 @@ class SegmentWeatherService:
         entstehen bei JEDEM Aufruf hier, beim aufrufenden Segment -- nie aus
         einem fremden Cache-Kontext (weder Trip- noch Compare-Identitaet
         sickert je in einen anderen Aufrufer)."""
+        # Issue #3891: der Cache haelt Rohwerte (ADR-0018). Jeder Abruf, auch
+        # Mitwartende des Single-Flight, bekommt eine eigene Kopie, weil
+        # `_apply_ensemble_spreads` die Punkte in-place aendert.
+        timeseries = copy.deepcopy(timeseries)
+
         # OpenMeteo returns full-day (24h) data; aggregation must use only
         # segment hours. Unfiltered timeseries is kept for table display.
         # Issue #1334: Vergleich ueber volle Zeitstempel (geflooret auf die

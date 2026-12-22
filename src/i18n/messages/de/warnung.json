@@ -14,6 +14,7 @@
   "warnung.eaws.4": "groß",
   "warnung.eaws.5": "sehr groß",
   "warnung.entwarnung.wort": "Entwarnung",
+  "warnung.telegram.quellen": "Quellen",
   "warnung.entwarnung.uebergang": "Stufe {alt} → {neu}",
   "warnung.entwarnung.beendet": "beendet",
   "warnung.gefahr.extreme_heat": "Hitze",

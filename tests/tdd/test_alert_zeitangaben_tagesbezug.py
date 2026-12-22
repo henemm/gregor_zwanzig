@@ -45,6 +45,7 @@ from __future__ import annotations
 from app.ampel import resolve_ampel
 
 import dataclasses
+import re
 from datetime import date, datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -163,7 +164,16 @@ def _texte(msg) -> dict[str, str]:
 
 
 def _langform(texte) -> list[tuple[str, str]]:
-    return [("email_plain", texte["email_plain"]), ("telegram", texte["telegram"])]
+    # Issue #3713: Telegram als gelesener Text (Fettdruck/Block-Tags weg); die
+    # Beginn-Zeile heisst dort ``⏱ Name-Beginn alt → neu`` (ohne Doppelpunkt).
+    telegram = re.sub(r"<[^>]+>", "", texte["telegram"])
+    return [("email_plain", texte["email_plain"]), ("telegram", telegram)]
+
+
+#: Beginn-Zeile in beiden Langformen: Mail ``Name-Beginn: alt → neu``,
+#: Telegram ``Name-Beginn alt → neu`` (Issue #3713).
+def _beginn(von: str, nach: str) -> "re.Pattern[str]":
+    return re.compile(rf"-Beginn:? {re.escape(von)} → {re.escape(nach)}")
 
 
 def _boeen_nachricht(*, spitze: int, now_utc: datetime):
@@ -391,7 +401,7 @@ def test_reine_beginn_zeile_traegt_kein_staerkste_stunde():
             f"{kanal}: Eine Beginn-Zeile darf das Spitzen-Wort nicht tragen; "
             f"bekam:\n{text}"
         )
-        assert "-Beginn:" in text, (
+        assert _beginn("19:00", "seit 15:00").search(text), (
             f"{kanal}: Die Beginn-Zeile muss ihre Groesse weiterhin als "
             f"Beginn benennen; bekam:\n{text}"
         )
@@ -419,7 +429,7 @@ def test_wertaenderung_und_beginn_verschiebung_bleiben_unterscheidbar():
         assert "stärkste Stunde 17:00" in text, (
             f"{kanal}: Die Wertaenderung muss ihre Groesse benennen; bekam:\n{text}"
         )
-        assert "-Beginn: 19:00 → 15:00" in text, (
+        assert _beginn("19:00", "15:00").search(text), (
             f"{kanal}: Die Beginn-Verschiebung muss daneben stehen und ihre "
             f"eigene Groesse benennen; bekam:\n{text}"
         )

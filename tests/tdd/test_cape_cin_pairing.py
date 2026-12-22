@@ -35,7 +35,6 @@ Keine Mocks: reine Funktionsaufrufe, kein Netz.
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from pathlib import Path
 
 import pytest
 
@@ -474,9 +473,6 @@ def test_1760_ac3_gefilterter_sentinel_faellt_ueber_fuse_auf_hoechstens_low():
 # Netzbedarf. Deshalb hier ein eigener, kleiner Kern-Test statt Entmarkierung
 # (Bericht: Wahl (b) statt (a)).
 
-_DWD_FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "dwd"
-
-
 @pytest.mark.parametrize(
     "modul_pfad, fixture_name, marker_ort, echt_ort",
     [
@@ -503,7 +499,8 @@ def test_1760_f001_dwd_sentinel_filter_faengt_minus_999_9_am_realen_gitterpunkt(
     (Konstante `CIN_ML_LOWER_SENTINEL`, `dwd.py:206`; Filterzeilen
     `dwd.py:240` und `dwd_eu.py:261`) direkt am Produktionsfilter
     `_read_point_value()` geprueft -- kein Netz, kein lokaler Server, nur
-    die bereits eingecheckte, echte Aufzeichnung.
+    die bereits eingecheckte, echte Aufzeichnung, seit #3878 im Rahmen der
+    neuen Ablage samt ihren Koordinaten.
 
     Mutations-Gegenprobe (Pflicht laut Auftrag, s. Bericht):
     1. `CIN_ML_LOWER_SENTINEL` in `dwd.py:206` auf -9999.9 aendern -> rot.
@@ -512,16 +509,19 @@ def test_1760_f001_dwd_sentinel_filter_faengt_minus_999_9_am_realen_gitterpunkt(
     """
     import importlib
 
+    from _dwd_neue_ablage import alte_aufzeichnung, altes_gitter, gitter_lader
+
     modul = importlib.import_module(modul_pfad)
-    compressed = (_DWD_FIXTURES / fixture_name).read_bytes()
+    datei = alte_aufzeichnung(fixture_name)
+    laden = gitter_lader(altes_gitter("eu" if modul_pfad.endswith("_eu") else "d2"))
 
     marker_lat, marker_lon = marker_ort
     echt_lat, echt_lon = echt_ort
     marker_ergebnis = modul._read_point_value(
-        compressed, marker_lat, marker_lon, param="cin_ml",
+        datei, marker_lat, marker_lon, "cin_ml", laden,
     )
     echt_ergebnis = modul._read_point_value(
-        compressed, echt_lat, echt_lon, param="cin_ml",
+        datei, echt_lat, echt_lon, "cin_ml", laden,
     )
 
     assert marker_ergebnis is None, (

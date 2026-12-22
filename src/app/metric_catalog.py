@@ -55,7 +55,6 @@ class MetricDefinition:
     display_unit: str = ""  # Unit for legend if different from `unit` (e.g. "km" for visibility)
     # RISK-04: Configurable display/risk thresholds (catalog defaults)
     display_thresholds: dict[str, float] = field(default_factory=dict)
-    highlight_threshold: Optional[float] = None
     risk_thresholds: dict[str, float] = field(default_factory=dict)
     exposition_risk_thresholds: dict[str, float] = field(default_factory=dict)
     # Issue #435: Format-Modi pro Metrik. SPEC docs/specs/modules/issue_435_metric_format_modes.md
@@ -86,6 +85,8 @@ class MetricDefinition:
     # Issue #952: Kurzform-Label für Nicht-SMS-Alert-Renderer (E-Mail/Telegram/Betreff).
     # Fällt in get_alert_label() auf label_de zurück, wenn leer.
     alert_label: str = ""
+    # #3923: Katalogschluessel der absoluten Bezugs-Pille (Trip-Mail); leer = keine.
+    pille_key: str = ""
     # Issue #914 / ADR-0010: Vorboten-Metriken haben sms_code + default_change_threshold
     # für Katalog-Vollständigkeit, lösen aber KEINEN Abweichungs-Alert aus.
     # from_display_config() und from_alert_rules() ignorieren is_precursor=True.
@@ -114,6 +115,13 @@ class MetricDefinition:
     # ("Symbol Label Wert"). Sprachneutral, kein Protokoll-Token; gesetzt
     # ueber _SYMBOLE unten (eine Quelle, kein Literal im Renderer).
     symbol: str = ""
+    # Issue #3840: Zeile des gedrehten Telegram-Ausblicks. ``None`` = keine eigene
+    # Zeilenbezeichnung (Katalog-Label), sonst Einheit hinter dem Zeilennamen
+    # (``""`` = Name ohne Einheit); Name im i18n-Katalog ``telegram.ausblick_zeile.<id>``.
+    # Gesetzt ueber _AUSBLICK_EINHEIT unten (PO-Wortlaut Issue #3840).
+    ausblick_einheit: Optional[str] = None
+    # Issue #3903: Feld (Stundenpunkt und Tagesaggregat) mit dem Merkmal "Daten fehlen".
+    luecken_feld: Optional[str] = None
 
     @property
     def has_friendly_format(self) -> bool:
@@ -398,7 +406,6 @@ _METRICS: list[MetricDefinition] = [
         # ausschliesslich zu "gust" (Entkreuzung, AC-1).
         change_alert_metric="wind_change",
         display_thresholds={"yellow": 30.0, "orange": 50.0, "red": 70.0},
-        highlight_threshold=50.0,
         risk_thresholds={"medium": 50.0, "high": 70.0},
         exposition_risk_thresholds={"medium": 30, "high": 50},
         format_modes=("raw", "simplified"),
@@ -420,7 +427,6 @@ _METRICS: list[MetricDefinition] = [
         # 50/65/80 -- vormals wich der Punkt-/Klartext-Wert von der
         # Zellfarbe derselben Mail ab, die schon 30 km/h nutzte.
         display_thresholds={"yellow": 30.0, "orange": 45.0, "red": 60.0},
-        highlight_threshold=60.0,
         risk_thresholds={"medium": 50.0, "high": 70.0},
         exposition_risk_thresholds={"medium": 40, "high": 60},
         format_modes=("raw", "simplified"),
@@ -480,7 +486,6 @@ _METRICS: list[MetricDefinition] = [
         # für Katalog-Vollständigkeit (sms_code PR).
         default_change_threshold=20.0,
         display_thresholds={"yellow": 30.0, "orange": 60.0, "red": 80.0},
-        highlight_threshold=80.0,
         risk_thresholds={"medium": 80},
         # Issue #3156: Einfach (Wortstufe im Text, Ampelpunkt im HTML) laut
         # STELLEN_ZWEI_FORMEN; Standard bleibt die Zahl.
@@ -492,11 +497,11 @@ _METRICS: list[MetricDefinition] = [
     # Issue #710/#715 PO-Regel (dauerhaft): confidence ist KEINE waehlbare
     # Wetter-Metrik. selectable=False schliesst sie aus dem user-sichtbaren
     # Katalog aus. Die MetricDefinition bleibt fuer interne Berechnung/
-    # Aggregation/Vorhersage-Hinweis (build_confidence_hint, SMS-Symbol) erhalten.
+    # Aggregation/Vorhersage-Hinweis (build_confidence_hint) erhalten.
+    # #3814 (ADR-0093, #2233): kein SMS-Kuerzel, daher keine kuerzel_bedeutung —
+    # sonst erklaert die Kuerzel-Hilfe (codes_text) ein „C", das in keiner SMS steht.
     MetricDefinition(
         id="confidence", label_de="Sicherheit", unit="%",
-        kuerzel_bedeutung_en={"C": "confidence"},
-        kuerzel_bedeutung_de={"C": "Vorhersage-Verlässlichkeit"},
         dp_field="confidence_pct", category="atmosphere",
         default_aggregations=("min",),
         compact_label="Conf", col_key="confidence", col_label="Conf",
@@ -527,6 +532,7 @@ _METRICS: list[MetricDefinition] = [
         default_format_mode="symbol",
         sms_code="TH", decimals=0, cmp="über", alert_label="Gewitter",
         is_level=True,  # Issue #1948 S3
+        luecken_feld="thunder_gap",
         trip_default_rank=5,  # Issue #1552: Trip-Anlege-Standard, Rang 5
     ),
     MetricDefinition(
@@ -542,15 +548,11 @@ _METRICS: list[MetricDefinition] = [
         summary_fields={"max": "cape_max_jkg"},
         default_change_threshold=500.0,
         alert_metrics={"max": "cape"},  # #1435 E1a
-        # Workflow fix-briefing-grid-and-summary (PO-go 2026-07-22, CAPE-
-        # Bergkalibrierung): Berg-Gewitter triggern orographisch bei deutlich
-        # niedrigerem CAPE als die Flachland-Konvektionsskala (vormals
-        # yellow:1000/orange:2500/red:3500) — dauergrün trotz realer
-        # Gewitterwarnung. Neu kalibriert fuer Gebirgs-Kontext.
-        # default_change_threshold (Alarm-Schwelle) bewusst unveraendert
-        # (separate Metrik-Bedeutung).
-        display_thresholds={"yellow": 300.0, "orange": 800.0, "red": 1500.0},
-        highlight_threshold=1000.0,
+        # #3819: keine ``display_thresholds`` mehr -- die CAPE-Ampel
+        # (300/800/1500, Bergkalibrierung 2026-07-22) hatte keinen Leser
+        # (``AMPEL_METRIC_IDS`` fuehrt CAPE nicht; Bewertung allein ueber die
+        # Profil-Ampel, ADR-0106). default_change_threshold (Alarm-Schwelle)
+        # bleibt (separate Metrik-Bedeutung).
         # risk_thresholds bewusst NICHT gesetzt (Issue #1592 Scheibe C2,
         # AC-7): die Leiter 1000/2000 J/kg war unbelegt und wurde nur von
         # der gestrichenen CAPE-Regel der RiskEngine gelesen.
@@ -577,6 +579,7 @@ _METRICS: list[MetricDefinition] = [
         summary_fields={"min": "snowfall_limit_m"},
         default_change_threshold=200.0,
         sms_code="SL", decimals=0, cmp="unter", alert_label="0°-Grenze",
+        pille_key="mail.pille.schneefallgrenze",
     ),
     MetricDefinition(
         id="precip_type", label_de="Niederschlagsart", unit="",
@@ -755,6 +758,7 @@ _METRICS: list[MetricDefinition] = [
         default_change_threshold=200,
         alert_metrics={"min": "freezing_level"},  # #1435 E1a
         sms_code="FZ", decimals=0, cmp="unter", alert_label="Nullgradgrenze",
+        pille_key="mail.pille.nullgradlinie",
         trip_default_rank=6,  # Issue #1552: Trip-Anlege-Standard, Rang 6
     ),
     MetricDefinition(
@@ -825,17 +829,9 @@ _METRICS: list[MetricDefinition] = [
 # _SMS_SYMBOL_METRIC_IDS UND in trip_report.py's disabled-only-Schleife -- das
 # Auseinanderdriften war genau die Ursache des Fix-Loop-Bugs (Root-Cause:
 # aktive Metriken bekamen NIE eine MetricSpec, nur abgewaehlte).
-# Issue #2422 S6 (B2): EINE Quelle fuer "diese Groesse hat in SMS/Premium-SMS/
-# Telegram-Kurzform zwei Formen (Roh = Zahl, Einfach = GSM-7-Stufe)". Sie speist
-# den SMS-Builder (Einfachform nur hier), den SMS-Reiter im Editor
-# (`/api/metrics` Feld `sms_format_capable`) und das Test-Orakel. Alle anderen
-# Groessen haben in der SMS genau EINE Form (Gewitter 'TH:' ist bereits die
-# Stufe, 'WD:' der Sektor, 'SU' eine Tagessumme, Ampel-Groessen bleiben Zahl).
-# Issue #2422 S6b: NUR waehlbare Groessen -- `cape` ist seit #1585
-# selectable=False und im Editor/Layout nicht erreichbar, daher hier nicht gefuehrt.
-SMS_FORMAT_MODE_METRIC_IDS: frozenset = frozenset({
-    "cloud_total", "cloud_low", "cloud_mid", "cloud_high",
-})
+# Issue #3816 (#3260 S5, PO-Entscheidung E2): keine Groesse hat in SMS/Premium-
+# SMS/Telegram-Kurzform zwei Formen; Bewoelkung steht dort immer als Zahl. Die
+# fruehere Konstante ``SMS_FORMAT_MODE_METRIC_IDS`` (#2422 S6) ist entfallen.
 
 # Issue #2799 S7b2b (Entscheid 4): Groessen, bei denen ein Wert <= 0 "kein
 # Wert" ist (Schneefallgrenze 0 = kein Schneefall); Leser ``metric_format.messwerte``.
@@ -1062,11 +1058,29 @@ _SYMBOLE: dict[str, str] = {
 
 _METRICS = [replace(m, symbol=_SYMBOLE.get(m.id, "")) for m in _METRICS]
 
+#: Issue #3840 (PO-Entscheidung Entwurf A, Kommentar 7659562071): Einheit hinter
+#: dem Zeilennamen des gedrehten Telegram-Ausblicks; "" = Zeile ohne Einheit.
+_AUSBLICK_EINHEIT: dict[str, str] = {
+    # #3869 (B7): auch diese sechs tragen die Einheit am Namen.
+    "temperature": "°", "snow_depth": "cm", "fresh_snow": "cm", "freezing_level": "m",
+    "snowfall_limit": "m", "pressure": "hPa",
+    "wind_chill": "°", "wind": "km/h", "wind_direction": "", "gust": "km/h",
+    "rain_probability": "%", "precipitation": "mm", "sunshine": "h", "thunder": "",
+    "cloud_total": "%", "uv_index": "", "cloud_low": "%", "cloud_mid": "%",
+    "cloud_high": "%", "humidity": "%", "precip_type": "", "dewpoint": "°",
+    "visibility": "km",
+}
+_METRICS = [replace(m, ausblick_einheit=_AUSBLICK_EINHEIT.get(m.id)) for m in _METRICS]
+
 # Lookup by id
 _METRICS_BY_ID: dict[str, MetricDefinition] = {m.id: m for m in _METRICS}
 
 # Lookup by col_key (for formatter backward compat)
 _METRICS_BY_COL_KEY: dict[str, MetricDefinition] = {m.col_key: m for m in _METRICS}
+
+# Issue #3903: Groesse (id, Spalte oder Stundenfeld) -> Feld mit dem Lueckenmerkmal
+LUECKEN_FELD: dict[str, str] = {
+    k: m.luecken_feld for m in _METRICS if m.luecken_feld for k in (m.id, m.col_key, m.dp_field)}
 
 
 # Issue #1357: feste Reihenfolge der Tagesauswertungen und ihre deutschen
@@ -1364,8 +1378,11 @@ STUNDEN_MARKE: frozenset = frozenset({"wind", "gust", "precipitation", "rain_pro
 # Spec Teil A Nr. 5: Groessen, die ein Zeitfenster zusammenfassen (Nacht,
 # Tagestief/-hoch) -- ohne Stundenwert, daher keine eigene Spalte
 # in der Stundentabelle der Trip-Mail und gesperrt im Stundenverlauf.
-# Deckungsgleich mit ``email.helpers.NO_HOURLY_COLUMN_METRIC_IDS`` und (plus
-# Sonnenstunden) ``compare_hourly_metric_ids.HOURLY_EXCLUDED_METRIC_IDS``.
+# #3819: einzige Quelle der gesperrten Stellen; die Renderer-Mengen
+# (``email.helpers.NO_HOURLY_COLUMN_METRIC_IDS``,
+# ``channel_layout.VISIBILITY_GATE_IDS``) sind Alias hierauf,
+# ``compare_hourly_metric_ids.HOURLY_EXCLUDED_METRIC_IDS`` ist ueber
+# ``stellen_sperre(., "hourly", .)`` abgeleitet (plus Sonnenstunden).
 FENSTER_METRIC_IDS: frozenset = frozenset({
     "temperature_night", "wind_chill_night",
     "temperature_day_low", "temperature_day_high",
@@ -1411,6 +1428,11 @@ def _hat_sms_kuerzel(metric_id: str) -> bool:
     )
 
 
+#: Sperrgrund "keine eigene Spalte" (Fenstergroessen in der Stundentabelle der
+#: Trip-Mail); gelesen auch von ``services.placements`` (#3819, eine Quelle).
+GRUND_KEINE_EIGENE_SPALTE = "keine_eigene_spalte"
+
+
 def stellen_sperre(metric_id: object, stelle: object, surface: object) -> Optional[str]:
     """Grund-Schluessel, wenn ``metric_id`` an ``stelle`` keine eigene Ausgabe
     hat (Spec #3122 Nr. 5), sonst ``None``. Eine Bedingung (z. B. Nachttief
@@ -1420,7 +1442,7 @@ def stellen_sperre(metric_id: object, stelle: object, surface: object) -> Option
     if stelle == "hourly" and (metric_id in FENSTER_METRIC_IDS or metric_id == "sunshine"):
         return "kein_stundenwert"
     if stelle == "email" and surface == "trip" and metric_id in FENSTER_METRIC_IDS:
-        return "keine_eigene_spalte"
+        return GRUND_KEINE_EIGENE_SPALTE
     if stelle == "outlook" and not available_aggregations(metric_id):
         return "kein_tageswert"
     if stelle == "sms" and not _hat_sms_kuerzel(metric_id):
@@ -1720,7 +1742,9 @@ def build_default_display_config_for_profile(
     """Build a UnifiedWeatherDisplayConfig with metrics enabled for the given profile."""
     from app.models import MetricConfig, UnifiedWeatherDisplayConfig
 
-    template = WEATHER_TEMPLATES.get(profile.value, WEATHER_TEMPLATES["allgemein"])
+    from app.profile import vorlage_fuer_profil
+
+    template = WEATHER_TEMPLATES.get(vorlage_fuer_profil(profile.value), WEATHER_TEMPLATES["allgemein"])
     enabled_ids = set(template["metrics"])
     metrics = []
     for metric_def in get_all_metrics():

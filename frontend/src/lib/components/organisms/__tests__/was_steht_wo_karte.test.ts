@@ -478,7 +478,7 @@ function trip3283(): J {
 		{ metric_id: 'temperature', name: 'Temp-T', position: 0, parent: null, cells: {
 			email: z('on', { example: 'Temp 14.4' }), telegram: z('on', { example: 'T 14.3-18.5' }), sms: z('on', { example: 'N14 D14/18' }), outlook: z('on', { example: '12/25' }) } },
 		{ metric_id: 'cloud_total', name: 'Wolke-T', position: 1, parent: null, cells: {
-			email: z('on', { format: 'simplified', example: '⛅' }), telegram: z('on', { format: 'simplified', example: 'CT ⛅-🌥️@15' }), sms: z('on', { example: 'CT:BKN@15' }), outlook: z('on', { format: 'simplified', example: '⛅' }) } },
+			email: z('on', { format: 'simplified', example: '⛅' }), telegram: z('on', { format: 'simplified', example: 'CT ⛅-🌥️@15' }), sms: z('on', { example: 'CT85@15' }), outlook: z('on', { format: 'simplified', example: '⛅' }) } },
 		{ metric_id: 'gust', name: 'Boe-T', position: 2, parent: null, cells: {
 			email: z('on', { format: 'raw', example: 'Gust 38' }), telegram: z('on', { format: 'raw', example: 'G 26-59@15' }), sms: z('on', { example: 'G32@6(59@15)' }), outlook: z('on', { format: 'raw', example: '85 km/h' }) } }
 	];

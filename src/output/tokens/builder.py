@@ -10,6 +10,7 @@ from app.ampel import (
     ampel_schaerfe, ampel_stufe, bezug_rel_sms, faerbt_an, gelb_oder_schlechter,
     schlimmster_index, schwellen_aus_ampel,
 )
+from app.thunder_scale import mit_luecke
 from utils.ascii_fold import fold_ascii
 
 from output.metric_format import messwerte
@@ -21,7 +22,7 @@ from output.tokens.dto import (
 from output.tokens.hazard_symbols import alert_entry_token_parts, katalog_bedeutung
 from output.tokens.metrics import (
     render_temperature, render_threshold_peak_value, render_int,
-    render_inverse_min_value, STUFEN_FN,
+    render_inverse_min_value,
 )
 
 FORECAST_TH = "TH:"
@@ -183,9 +184,10 @@ FORMAT_BEDEUTUNG_DE: dict[str, str] = katalog_bedeutung(
 _POSITION_SORTABLE_CATEGORIES = {"forecast", "wintersport"}
 
 # Issue #2792 S1c-4b (E1, Spec §5 Punkt 9): die frueheren festen
-# Hervorhebungsschwellen (``DEFAULTS``) und ``MetricSpec.threshold`` wirken
-# nicht mehr. Hervorgehoben wird die erste Stunde, in der die Metrik nach der
-# Abo-Ampel gelb oder schlechter ist (beidseitig); Gewitter ab „leicht".
+# Hervorhebungsschwellen (``DEFAULTS``) wirken nicht mehr;
+# ``MetricSpec.threshold`` ist seit #3819 entfernt. Hervorgehoben wird die
+# erste Stunde, in der die Metrik nach der Abo-Ampel gelb oder schlechter ist
+# (beidseitig); Gewitter ab „leicht".
 def ampel_metrik_je_kuerzel(symbol: str) -> Optional[str]:
     """Kuerzel -> Metrik der Profil-Ampel (Issue #2799 S7a1): Umkehrung der
     Katalog-Zuordnung ``SMS_SYMBOL_BY_METRIC``, nur wenn
@@ -200,6 +202,9 @@ _GEWITTER_AB_LEICHT = 1.0
 #: Issue #2792 S1c-4b (Spec §5 Punkt 5): Luftfeuchte hat keinen Ampel-Leser;
 #: Erwaehnung/Hervorhebung fest ab diesem Wert (Prozent), Kurzkanal und Mail.
 LUFTFEUCHTE_ERWAEHNUNG_AB_PCT = 90.0
+#: Issue #3816 (#3260 S5, PO-Entscheidung E2): Bewoelkungs-Kuerzel stehen in
+#: der Kurzform immer als Zahl, ein gespeichertes Format wirkt dort nie.
+_WOLKEN_KUERZEL = frozenset({"CT", "CL", "CM", "CH"})
 
 
 def _visible(spec: Optional[MetricSpec], rt: ReportType) -> bool:
@@ -241,16 +246,18 @@ def _gap_or(value: str, has_gap: bool) -> str:
 def _mk_metric(symbol: str, samples: tuple, spec: Optional[MetricSpec],
                rt: ReportType, is_level: bool = False,
                has_gap: bool = False, value_suffix: str = "",
-               *, ampel: dict) -> Optional[Token]:
+               *, ampel: dict, thunder_unavailable: bool = False) -> Optional[Token]:
     if not _visible(spec, rt):
         return None
-    stufe_fn = (STUFEN_FN.get(symbol)
-                if spec and _spec_uses_friendly_token(spec) else None)
-    if stufe_fn is None and spec and _spec_uses_friendly_token(spec) and spec.friendly_label:
+    # Issue #3816 (#3260 S5): Bewoelkung (CT/CL/CM/CH) steht in der SMS immer
+    # als Zahl -- nie Stufe, nie Friendly-Label/Emoji, egal welches Format die
+    # Spec traegt (SMS ist keine Format-Stelle, ADR-0127).
+    if (spec and symbol not in _WOLKEN_KUERZEL and _spec_uses_friendly_token(spec)
+            and spec.friendly_label):
         value = f"\x00{spec.friendly_label}"
     else:
         # Issue #2792 S1c-4b: Hervorhebung nach der Abo-Ampel (gelb oder
-        # schlechter, beidseitig) statt `DEFAULTS`/`spec.threshold` (E1);
+        # schlechter, beidseitig) statt `DEFAULTS` (E1, Spec-Schwelle seit #3819 weg);
         # Gewitter ab „leicht"; Groessen ohne Ampel-Leser zeigen ihre Spitze.
         metrik = ampel_metrik_je_kuerzel(symbol)
         ampel_stufe_fn = (
@@ -262,10 +269,8 @@ def _mk_metric(symbol: str, samples: tuple, spec: Optional[MetricSpec],
         )
         thr = (_GEWITTER_AB_LEICHT if is_level
                else LUFTFEUCHTE_ERWAEHNUNG_AB_PCT if symbol == "HU" else None)
-        # Issue #2422 S6 (B2): Einfach = GSM-7-Stufe (``CT:SCT@4``) statt des
-        # Emoji-Labels -- nur fuer Groessen mit SMS-Einfachform (STUFEN_FN).
         value = render_threshold_peak_value(
-            symbol, samples, thr, is_level=is_level, stufe_fn=stufe_fn,
+            symbol, samples, thr, is_level=is_level,
             ampel_stufe=ampel_stufe_fn, ampel_schaerfe=ampel_schaerfe_fn)
         # Issue #1328 (verschaerft 2026-07-20, PO-Entscheidung): jede
         # Entwarnung "-" wird bei einer Datenluecke im Fenster zu "?"
@@ -274,8 +279,9 @@ def _mk_metric(symbol: str, samples: tuple, spec: Optional[MetricSpec],
         # Issue #1483: die Regel steht jetzt in _gap_or() (geteilt mit den
         # Temperatur-Token) — reines Refactoring, kein Verhaltenswechsel.
         value = _gap_or(value, has_gap)
+    value = mit_luecke(value, thunder_unavailable, value_suffix)
     return Token(
-        symbol=symbol, value=f"{value}{value_suffix}", category="forecast",
+        symbol=symbol, value=value, category="forecast",
         priority=PRIORITY.get(symbol, 5),
         morning_visible=spec.morning_enabled if spec else True,
         evening_visible=spec.evening_enabled if spec else True,
@@ -314,7 +320,7 @@ def _mk_inverse_min_metric(symbol: str, samples: tuple, spec: Optional[MetricSpe
     Issue #2792 S1c-4b: fuer Kuerzel mit Ampel-Leser (VS, TF) zeigt der Token
     den Tiefstwert nur, wenn er nach der Abo-Ampel gelb oder schlechter ist
     (dasselbe Praedikat wie die Mail-Erwaehnung); sonst Nullform ``-``.
-    ``spec.threshold`` wirkt dort nicht mehr (E1)."""
+    Eine Schwelle je Spec gibt es seit #3819 nicht mehr."""
     if not _visible(spec, rt):
         return None
     if spec and _spec_uses_friendly_token(spec) and spec.friendly_label:
@@ -337,8 +343,8 @@ def _mk_inverse_min_metric(symbol: str, samples: tuple, spec: Optional[MetricSpe
                 if not gelb_oder_schlechter(ampel, metrik, tiefst):
                     value = "-"
         else:
-            thr = spec.threshold if (spec and spec.threshold is not None) else None
-            value = render_inverse_min_value(symbol, samples, thr,
+            # #3819: ``MetricSpec.threshold`` entfallen (kein Aufrufer setzte sie).
+            value = render_inverse_min_value(symbol, samples, None,
                                               unit_factor=unit_factor, decimals=decimals)
         value = _gap_or(value, has_gap)
     return Token(
@@ -450,16 +456,8 @@ def _wintersport(day: DailyForecast, by_sym: dict[str, MetricSpec],
             continue
         if val is None:
             continue
-        spec = by_sym.get(sym)
-        if spec and spec.threshold is not None:
-            # Issue #873: Schneefallgrenze ist INVERS -- hoch = irrelevant.
-            # Issue #1435 E3b: Kuerzel 'SFL' -> 'SL', Logik unveraendert.
-            if sym == "SL":
-                if val > spec.threshold:
-                    continue
-            else:
-                if val < spec.threshold:
-                    continue
+        # #3819: der Schwellen-Filter aus #873 (``MetricSpec.threshold``) ist
+        # entfallen -- kein Aufrufer setzte die Schwelle fuer SD/NS24+/SL.
         wert = "-" if sym == "SD" and _sd_null_form(val, ampel=ampel) else render_int(val)
         out.append(Token(sym, wert, "wintersport", PRIORITY[sym]))
     return out
@@ -582,7 +580,9 @@ def build_token_line(
         # segmentweiten `has_data_gap`.
         gap = today.has_data_gap or (sym == "PR" and today.pop_all_missing)
         tok = _mk_metric(sym, samples, spec, report_type, is_lvl,
-                          has_gap=gap, value_suffix=suffix, ampel=ampel)
+                          has_gap=gap, value_suffix=suffix, ampel=ampel,
+                          thunder_unavailable=(sym == FORECAST_TH
+                                               and today.thunder_unavailable))
         if tok:
             tokens.append(tok)
 
@@ -676,7 +676,8 @@ def build_token_line(
         tok = _mk_metric(FORECAST_THP, tomorrow.thunder_hourly, spec,
                          report_type, is_level=True,
                          has_gap=tomorrow.has_data_gap,
-                         value_suffix=tomorrow_suffix, ampel=ampel)
+                         value_suffix=tomorrow_suffix, ampel=ampel,
+                         thunder_unavailable=tomorrow.thunder_unavailable)
         if tok:
             tokens.append(tok)
 

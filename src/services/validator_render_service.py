@@ -37,10 +37,7 @@ from output.renderers.alert.render import (
     render_telegram,
 )
 from output.renderers.email.compare_html import render_compare_html
-from app.metric_catalog import SMS_FORMAT_MODE_METRIC_IDS
-from output.renderers.sms_trip import (
-    SMS_MULTI_SYMBOLS_BY_METRIC, SMS_SYMBOL_BY_METRIC, sms_format_fields,
-)
+from output.renderers.sms_trip import SMS_MULTI_SYMBOLS_BY_METRIC, SMS_SYMBOL_BY_METRIC
 from output.tokens.builder import build_token_line
 from output.tokens.dto import DailyForecast, HourlyValue, MetricSpec, NormalizedForecast
 from output.tokens.render import render_line_with_survivors
@@ -621,29 +618,17 @@ def _symbols_for_metric(metric_id: str) -> tuple[str, ...]:
     return (sym,) if sym else ()
 
 
-def build_sms_fidelity_specs(
-    metric_ids: list[str], format_by_metric: Optional[dict[str, str]] = None,
-) -> list[MetricSpec]:
+def build_sms_fidelity_specs(metric_ids: list[str]) -> list[MetricSpec]:
     """Disabled-Specs fuer alle nicht angefragten SMS-Symbole -- Spiegel von
     trip_report.py:283-307 (Bug #944/#1415), hier mit `metric_ids` (Editor-
-    Auswahl) statt `dc.metrics` (Trip-Konfiguration) als Aktivmenge."""
+    Auswahl) statt `dc.metrics` (Trip-Konfiguration) als Aktivmenge.
+    Issue #3816 (#3260 S5): keine Format-Specs -- die SMS hat je Groesse eine
+    Form (Bewoelkung immer als Zahl), wie im Versandpfad."""
     active_metric_ids = set(metric_ids)
-    # Issue #2422 S6 (B2): Roh/Einfach je Metrik wie im Versandpfad -- sonst
-    # weicht die Vorschau vom echten SMS-Text ab (dieselbe Helferfunktion).
-    format_specs: list[MetricSpec] = [
-        MetricSpec(
-            symbol=SMS_SYMBOL_BY_METRIC[metric_id],
-            enabled=metric_id in active_metric_ids,
-            **sms_format_fields(metric_id, format_by_metric),
-        )
-        for metric_id in (format_by_metric or {})
-        if metric_id in SMS_FORMAT_MODE_METRIC_IDS and metric_id in SMS_SYMBOL_BY_METRIC
-    ]
-    format_symbols = {s.symbol for s in format_specs}
-    specs: list[MetricSpec] = list(format_specs) + [
+    specs: list[MetricSpec] = [
         MetricSpec(symbol=sym, enabled=False)
         for metric_id, sym in SMS_SYMBOL_BY_METRIC.items()
-        if metric_id not in active_metric_ids and sym not in format_symbols
+        if metric_id not in active_metric_ids
     ]
     # 'TF' entsteht nie ohne MetricSpec (needs_spec): bei aktivem wind_chill
     # braucht die Vorschau eine ausdrueckliche aktive Spec (#2422 S6).

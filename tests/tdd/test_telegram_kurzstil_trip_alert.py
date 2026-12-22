@@ -55,6 +55,7 @@ from tests.helpers.nutzer_tier import nutzer_mit_tier
 from services.official_alerts.models import OfficialAlert
 from services.trip_alert import TripAlertService
 from tests.helpers.sms_empfaenger import mit_profil_kanaele  # #1412 S4a+S4b
+from tests.helpers.kurzform_zeilen import pruefe_paritaet_mehrzeilig
 
 
 # ---------------------------------------------------------------------------
@@ -323,10 +324,8 @@ class TestAC3DeviationAlertKurzstil:
             assert sms_text, "Setup: SMS-Text darf nicht leer sein."
             assert "parse_mode" not in payload
             assert "reply_markup" not in payload
-            assert payload.get("text") == sms_text, (
-                "RED: Telegram-Body im Kurzstil ist nicht byte-identisch zum "
-                f"SMS-Text.\n  Telegram={payload.get('text')!r}\n  SMS={sms_text!r}"
-            )
+            # #3759: Kurzstil mehrzeilig, normalisiert Zeichen fuer Zeichen die SMS.
+            pruefe_paritaet_mehrzeilig(payload.get("text"), sms_text)
         finally:
             tg_stub.stop()
             sms_stub.stop()
@@ -364,11 +363,8 @@ class TestAC4OfficialAlertKurzstil:
                 f"nutzen; gefunden parse_mode={payload.get('parse_mode')!r}."
             )
             assert "reply_markup" not in payload
-            assert payload.get("text") == sms_text, (
-                "RED: Telegram-Body der amtlichen Warnung im Kurzstil ist nicht "
-                "identisch zum render_official_alert_sms-Text.\n"
-                f"  Telegram={payload.get('text')!r}\n  SMS={sms_text!r}"
-            )
+            # #3760: Kurzform mehrzeilig, normalisiert Zeichen fuer Zeichen die SMS.
+            pruefe_paritaet_mehrzeilig(payload.get("text") or "", sms_text)
             # FORTGESCHRIEBEN (#1948 S5, AC-12): die Parität bleibt bestehen,
             # aber BEIDE Texte tragen jetzt die neue Grammatik — Ortskopf statt
             # Trip-Name, Kürzel:Stufe statt `AMT {WORT}{Pos}/3`.
@@ -542,11 +538,9 @@ class TestIssue2018AddendumReachesKurzstilTelegram:
             )
             assert "parse_mode" not in payload
             assert "reply_markup" not in payload
-            assert payload.get("text") == sms_text, (
-                "RED: der Kurzstil-Telegram-Text ist nicht byte-identisch zum "
-                f"SMS-Text.\n  Telegram={payload.get('text')!r}\n"
-                f"  SMS={sms_text!r}"
-            )
+            # #3759: Kurzstil mehrzeilig (`Erg` eigene Zeile), normalisiert == SMS.
+            pruefe_paritaet_mehrzeilig(payload.get("text"), sms_text)
+            assert payload.get("text").split("\n")[0] == "Erg", payload.get("text")
         finally:
             tg_stub.stop()
             sms_stub.stop()
@@ -591,10 +585,8 @@ class TestIssue2018AddendumReachesKurzstilTelegram:
                 "S6 AC-12 gebrochen — 'Stand:' im Kurzstil-Telegram-Text: "
                 f"{kurzstil_text!r}"
             )
-            assert kurzstil_text == sms_text, (
-                "S6 AC-12 gebrochen — Kurzstil und SMS laufen auseinander.\n"
-                f"  Telegram={kurzstil_text!r}\n  SMS={sms_text!r}"
-            )
+            # #3759: Kurzstil mehrzeilig, normalisiert Zeichen fuer Zeichen die SMS.
+            pruefe_paritaet_mehrzeilig(kurzstil_text, sms_text)
             assert "Ergänzung zur amtlichen Warnung" not in sms_text, (
                 "Der ausformulierte Satz gehoert NICHT ins SMS-Budget: "
                 f"{sms_text!r}"

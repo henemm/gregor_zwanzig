@@ -110,9 +110,9 @@ def _gust_wortstufe(text, quelle: str) -> str:
 def test_ac5_wind_boeen_zeigt_dieselbe_wortstufe_in_allen_vier_ausgaben():
     """AC-5: Given ``outlook_metric_formats={"gust": True}`` / When das
     Briefing fuer E-Mail (HTML), E-Mail (Klartext), E-Mail (kompakt) und
-    Telegram gerendert wird / Then zeigen Klartext, Kompakt und Telegram
-    dieselbe Wortstufe statt der km/h-Zahl und die HTML-Mail den Ampelpunkt
-    (seit #3260 S1b, Tabelle feat_3122 Nr. 4)."""
+    Telegram gerendert wird / Then zeigen Klartext und Kompakt dieselbe
+    Wortstufe statt der km/h-Zahl, die HTML-Mail den Ampelpunkt (seit #3260 S1b,
+    Tabelle feat_3122 Nr. 4) und Telegram denselben Punkt als Emoji (#3869)."""
     from tests.helpers.trip_outlook_channels import (
         compact_outlook_block, telegram_outlook_bubble, trip, versendete_teile,
     )
@@ -149,8 +149,8 @@ def test_ac5_wind_boeen_zeigt_dieselbe_wortstufe_in_allen_vier_ausgaben():
     )
 
     # #3260 S1b (loest #2049 AC-5/AC-6 fuer HTML ab): die HTML-Zelle traegt auf
-    # Einfach den Ampelpunkt, kein Wort; Klartext, Kompakt und Telegram
-    # zeigen weiter dieselbe Wortstufe.
+    # Einfach den Ampelpunkt, kein Wort; Klartext und Kompakt
+    # zeigen weiter dieselbe Wortstufe, Telegram seit #3869 den Punkt.
     from tests.helpers.einstellung_gleich_mail_trip import html_ausblick
 
     html_zelle = zeilen[0][1] if len(zeilen[0]) > 1 else ""
@@ -162,12 +162,19 @@ def test_ac5_wind_boeen_zeigt_dieselbe_wortstufe_in_allen_vier_ausgaben():
         "Klartext": _gust_wortstufe(plain_outlook_block(plain), "Klartext"),
         "Kompaktmail": _gust_wortstufe(
             compact_outlook_block(kompakt_body), "Kompaktmail"),
-        "Telegram": _gust_wortstufe(
-            telegram_outlook_bubble(bubbles), "Telegram"),
     }
+    from output.metric_format import _AMPEL_DOT_COLORS
+    from tests.helpers.ausblick_gedreht import ausblick_lesen
+
+    stufe = next(s for s, farben in _AMPEL_DOT_COLORS.items() if f"background:{farben[0]}" in fragment)
+    punkt = {"green": "🟢", "yellow": "🟡", "orange": "🟠", "red": "🔴"}[stufe]
+    bubble = telegram_outlook_bubble(bubbles)
+    tg_werte = ausblick_lesen(bubble, "3-Tages-Ausblick").werte("Böen")
+    assert tg_werte and tg_werte[0] == punkt, (
+        f"Telegram: Boeen auf Einfach muss der Ampelpunkt {punkt} der HTML-Mail sein: {bubble!r}")
 
     assert len(set(zellen.values())) == 1, (
-        "Die drei Textausgaben zeigen unterschiedliche Boeen-Zellen fuer denselben "
+        "Die zwei Textausgaben zeigen unterschiedliche Boeen-Zellen fuer denselben "
         f"Tag: {zellen!r}. Sie stammen aus derselben Auswahl und muessen "
         "uebereinstimmen (AC-5, #1366-Fehlerklasse)."
     )

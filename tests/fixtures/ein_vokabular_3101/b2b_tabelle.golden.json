@@ -41,7 +41,7 @@
    "subtitle": "email_und_telegram"
   }
  ],
- "example_version": 2,
+ "example_version": 6,
  "fixed_rows": [
   {
    "id": "amtliche_warnungen",
@@ -202,7 +202,7 @@
     },
     "outlook": {
      "ampel": null,
-     "example": "84 km/h",
+     "example": "63 km/h",
      "format": "raw",
      "mark": null,
      "reason": null,
@@ -250,7 +250,7 @@
     },
     "outlook": {
      "ampel": null,
-     "example": "10/24",
+     "example": "16/20",
      "format": null,
      "mark": null,
      "reason": null,
@@ -298,7 +298,7 @@
     },
     "outlook": {
      "ampel": null,
-     "example": "8/22",
+     "example": "13/18",
      "format": null,
      "mark": null,
      "reason": null,
@@ -538,7 +538,7 @@
     },
     "outlook": {
      "ampel": null,
-     "example": "sonnig",
+     "example": "wechselhaft",
      "format": "simplified",
      "mark": null,
      "reason": null,

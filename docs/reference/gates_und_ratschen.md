@@ -57,6 +57,41 @@ wenn sie **Vorfahre von HEAD** ist (`git merge-base --is-ancestor`), sonst `HEAD
 einem Nachfahren (Parallel-Merge mitten im Lauf) rückwärts und lieferte einen falschen Scope. Test:
 `tests/tdd/test_staging_gate_scope_basis.py`. *Regel-Budget: Prüfdatum 2027-02-25.*
 
+## Warnquellen-Probe-Gate (#3852, seit 2026-12-13)
+
+Berührt der Änderungssatz `src/services/official_alerts/` (Datei-Diff `_e2e_paths._git_diff_names` gegen
+dieselbe Basis wie die Scope-Erkennung, `_scope_diff_base()`; fehlgeschlagener Diff gilt konservativ als
+berührt), ruft `staging_gate.py --write-verdict` das Untergate `_warnquellen_probe_gate` auf. Es lädt
+`.claude/tools/warnquellen_probe.py` (`WARNQUELLEN_PROBE_PATH`) und holt den Gesamtfeed jeder Warnquelle,
+deren Host in `src/app/egress_guard.INVENTORY` als `TEST_ACCESS` steht (heute nur `dwd_cap` /
+`opendata.dwd.de`); gesperrte Warn-Hosts werden nie angesprochen. Ausgewertet wird mit
+`dwd_cap.unknown_cells` — derselben Funktion, die der Drift-Wächter im Betrieb nutzt.
+
+- **Unbekannte Zelle:** Verdict verweigert (Exit 1, kein Artefakt), die Zellen stehen in der Meldung.
+- **Netz-/Abruffehler:** laute Warnung „Zonenprüfung NICHT ERBRACHT", kein Block.
+- **Aufrufendes Python ohne Projekt-Pakete** (System-`python3` ohne `httpx`, so ruft `/e2e-verify`
+  `--write-verdict` auf): Ein `ImportError` beim Laden führt nicht ins fail-soft, sondern startet die Probe
+  als Unterprozess mit dem Projekt-Interpreter (`uv run --no-sync --project <repo> python …`, Rückfall
+  `<repo>/.venv/bin/python`, Ausgabe `--json`). Befund blockt also auch dort. Test:
+  `tests/tdd/test_staging_gate_warnquellen_interpreter.py` (Interpreter mit `-S`, ohne site-packages).
+- **Probe-Modul nicht ladbar** (Datei fehlt, Syntaxfehler, oder auch der Unterprozess liefert keinen
+  Befund): fail-soft mit Warnung (Grundsatz #1558 AC-8).
+- **Kern-Testlauf:** `tests/conftest.py` setzt `GZ_SKIP_WARNQUELLEN_PROBE=1` für jeden Test und dessen
+  Unterprozesse (wie `GZ_E2E_PUBLISH=0`); Helfer mit eigener Umgebung (`_clean_env`, `_run_gate*`) setzen
+  ihn selbst. Die Probe-Tests nehmen ihn gezielt wieder heraus und laufen ohne Netz.
+
+**Notausgang: `GZ_SKIP_WARNQUELLEN_PROBE=1`** (exakt `1`, laut auf stderr als „ungeprüft"); jeder andere
+Wert ist wirkungslos.
+
+**Abgrenzung zu `check-gregor20.sh` Abschnitt 2d (henemm-infra):** 2d ist der Prod-Wächter und liest das
+Prod-Warn-Journal (Zonen-Drift, Frische). Die Probe prüft vor dem Live-Gang den aktuellen Feed gegen die
+eingecheckte Zonenkarte; sie kopiert die 2d-Logik nicht und ersetzt sie nicht — eine später neu auftretende
+Zelle fängt weiter 2d. Das Staging-Warn-Journal wird bewusst nicht ausgewertet: der Egress-Guard sperrt dort
+alle echten Warn-Hosts außer `opendata.dwd.de`, Zonen-Drift wäre strukturell 0. Offline-Gegenstück:
+`tests/tdd/test_warnquellen_zonenabdeckung.py` (Aufzeichnung + Meta-Test „jede Drift-Quelle abgedeckt").
+Tests des Untergates: `tests/tdd/test_staging_gate_warnquellen_probe.py`. *Regel-Budget: Prüfdatum
+2027-03-13. Fang-Beleg: #3848 (DWD-Binnensee-Zellen als Zonen-Drift, Kern-Heartbeat aus).*
+
 ## Zugangsdaten: DREI Quellen, nicht zwei (2026-08-08)
 
 Bei einer Blockade **zuerst hier** nachsehen, nicht in der `.env` des Arbeitsordners.
@@ -188,7 +223,7 @@ vier weitere — per Teilstring `"git commit"`, ob es überhaupt prüft; `git -C
 **Grundsatz (Volltext, aus `CLAUDE.md` „Trip/Ortsvergleich-Code-Teilung" ausgelagert, #2640; PO-Vorgabe, mehrfach bekräftigt):**
 Möglichst viel Code zwischen Trip und Ortsvergleich teilen; der Compare-Editor funktioniert wie der Trip-Editor. Als prüfbare Invariante:
 
-- **Geteilt (EIN Code, Parameter `context="route"|"vergleich"`):** Editor-Rahmen (Progressive Tabs, Lock-Engine, Speichern/Verwerfen), Tab-Organismen Wertebereiche/Layout/Versand (`frontend/src/lib/components/shared/`), Muster Liste → Detail-Hub → Anlegen, Datenmodell-Konvergenz (Epic #2345, Etappe P7 — vormals #1230).
+- **Geteilt (EIN Code, Parameter `context="route"|"vergleich"`):** Editor-Rahmen (Progressive Tabs, Lock-Engine, Speichern/Verwerfen), Reiter Wetter (Tabelle „Was steht wo“, ADR-0124) und Zustellung (Rahmen und Logik unter `frontend/src/lib/components/shared/`: Reiterliste `subscriptionTabs.ts`, `WetterTab.svelte` mit `wetter-tab/`, `zustellung-tab/ZustellungTab.svelte`; Oberfläche des Reiters Wetter unter `frontend/src/lib/components/organisms/wetter-tab/`, u. a. `WetterTabInhalt.svelte` und `WasStehtWoKarte.svelte`; die früheren Tabs Wertebereiche, Layout und Versand sind entfallen, #2794), Muster Liste → Detail-Hub → Anlegen, Datenmodell-Konvergenz (Epic #2345, Etappe P7 — vormals #1230).
 - **Anlegen folgt dem Trip-Muster:** `/trips/new` = Progressive-Tab-Anlege-Seite aus geteilten Bausteinen (`TripNewEditor`, #622); der alte 5-Schritt-Wizard ist dort abgeschafft. `/compare/new` bekommt dieselbe Bauart; `CompareEditor.svelte` + Compare-Wizard sind Alt-Bestand und fallen ersatzlos. **Es gibt keine offene Designfrage dazu — nicht erneut vorlegen.**
 - **Compare-eigen dürfen NUR sein:** Orte-Tab (statt Etappen), transponierte Übersicht (Orte = Spalten), Compare-Mail-Template.
 - **Default-Fehler:** Eine neue Compare-Komponente, zu der ein Trip-Pendant existiert (oder umgekehrt), ist ein Verstoß — Ausnahme nur mit dokumentierter Begründung in der Spec. Anti-Pattern: #1170.
@@ -341,6 +376,20 @@ Rohstring exakt, vor jeder Shell-Zerlegung (Fix-Loop 6: fünf Runden Zerlegung f
 Umgehung). Jede Abweichung blockt: Zusatz-Flags, andere Worker-Zahl oder Verteilung, anderes Präfix (`nohup`, `timeout`, `PYTEST_ADDOPTS=…`),
 `| tee`, `; echo`, Mehrzeilenform mit `\`, anderer Leerraum. Grenze: Ausgang aus Kindprozessen (curl, Go, Playwright) ist nicht
 erfasst. Am Server gemessen (2026-11-27, Commit cf1a2db0d, neben Prod/Staging, #3323): seriell 35:04 min, parallel 20:48 min; Spitzen-RSS parallel ca. 2,1 GB; Protokoll `docs/artifacts/feat-3323-servermessung/messprotokoll.md`.
+
+**Ein Volllauf zur Zeit (#3884, seit 2026-12-16):** Läuft auf dem Server schon ein Volllauf (auch aus einem anderen Projekt mit derselben Sperre), nennt ein zweiter sofort den Halter (Projekt, Prozessnummer), wartet und startet nach dessen Ende von selbst; nicht abbrechen und nicht in eine eigene kurze Zeitgrenze packen. Das gilt für Ziele, die `tests/tdd` enthalten (Projektwurzel, `tests`, `tests/tdd`). Einzelne Testdateien, `-k`, `--collect-only` und kleinere Ordner warten nie, sonst liefe der Golden-Lauf des Mail-Gates in seine 60-s-Grenze und ließe ungeprüft durch. Stand ansehen: `python3 <plugin>/core/hooks/volllauf_sperre.py status` (`<plugin>` = `installPath` von `agent-os-openspec@…` in `~/.claude/plugins/installed_plugins.json`). Ohne Plugin (CI) und auf macOS läuft alles ohne Sperre. Anmeldung: `tests/helpers/volllauf_anmeldung.py`, Spec: `docs/specs/modules/volllauf_sperre_3884.md`.
+
+**Volllauf auf macOS (iMac, #3856, Stand 2026-12-14):** Der Offline-Volllauf läuft dort in einer Sitzung **auf dem iMac selbst**, nicht per `ssh` (das Gate blockt `ssh`-Präfixe). Die beiden Befehle oben gelten unverändert; das Skript `scripts/ci_prod_gate.sh` ist für Bash 3.2 abgesichert. Erwartet grün, bis auf Timeouts unter Last (Folge-Issue #3862).
+
+**Zeitgrenzen plattformabhängig (#3862, Stand 2026-12-14):** Auf macOS gilt für Tests mit Timeout-Marker der Faktor 3 (`tests/helpers/plattform_timeout.py`, eingehängt über `tests/conftest.py`); Linux/CI bleiben unverändert. Neue Zeitgrenzen in Tests nie als feste Zahl gegen die Plattform bauen, sondern über den Marker `@pytest.mark.timeout(N)` setzen, den der Helfer je Plattform skaliert. Die globale Grenze (`timeout = 30` in `pyproject.toml`) wird auf macOS ebenfalls verdreifacht. Spec: `docs/specs/modules/macos_test_zeitgrenzen.md`.
+
+## Test-Riegel Ensemble-Host (#3834, seit 2026-12-12)
+
+`tests/conftest.py::_install_ensemble_riegel` (nach dem Muster des Mail-Riegels) sperrt im Kern-Testlauf `ensemble-api.open-meteo.com` mit einem
+Hinweis auf #3834. Ausgenommen sind Tests mit Marker `live` oder `staging`, lokale Ersatzserver und
+Tests, die den Host über `ENSEMBLE_BASE_HOST` bzw. `ensemble_base_host` umlenken. Ein autouse-Reset
+setzt Ensemble-Cache, Locks und Pause je Test zurück. Der Egress-Wächter (`src/app/egress_guard.py`)
+lässt den Host für Staging weiterhin frei (#3348); der Riegel wirkt nur im Test.
 
 ## Parallele Kern-Suite in CI (#3209, seit 2026-11-22)
 
@@ -953,7 +1002,7 @@ Liste; am Ende von Schritt 6 ist sie leer. Grenzfälle werden durch Umbau oder U
 nie durch Nachsicht in der Erkennung.
 
 Stand 2026-11-28 (Scheibe D1, #3260): die Validatoren importieren `AMPEL_METRIC_IDS` und
-`OUTLOOK_FRIENDLY_CAPABLE` nicht mehr; `hoechststand` in `ein_katalog_ausnahmen.json` ist 406.
+`OUTLOOK_FRIENDLY_CAPABLE` nicht mehr; `hoechststand` in `ein_katalog_ausnahmen.json` ist 406. Stand 2026-12-06 (#3819, Schritt 6c): `hoechststand` und die Konstante `HOECHSTSTAND` stehen auf 374 (vorher 380; gesenkt, nie erhöht).
 Zweiter Zähler, derselbe Grundsatz: die benannten Renderer-Ausnahmen der Form-Prüfung
 (`RENDERER_AUSNAHMEN` in `.claude/hooks/_soll_aus_konfiguration.py`) zählt
 `tests/tdd/test_validator_genau_eine_form.py` über `HOECHSTSTAND_AUSNAHMEN` (seit #3515: 0, nur sinkend).
@@ -1110,6 +1159,7 @@ isoliert, Kollisionen zeigen sich als Merge-Konflikt im PR.
 | Parsebarkeits-Prüfung `tests/tdd/test_bezeichner_vorfilter.py` und Bezeichner-Vorfilter der Scanner-Ratschen (#3279) | 2027-02-22 | offen — Startstand 2026-11-24: 0 unparsbare Dateien; Kriterium: eine kaputte `.py` unter `tests/` oder ein zu strenger Filter, der ohne die Prüfung unbemerkt geblieben wäre |
 | Ratsche „Vorlagen ⇒ Ampel-Leser“ `tests/tdd/test_3645_legende_vorlagen_ratsche.py` (#3645) — jede Metrik mit Grenzwert in `AMPEL_TEMPLATES` liegt in `AMPEL_LESER ∪ AMPEL_ABGELEITET` oder in der benannten Ausnahmeliste im Test (Einführung: `freezing_level`, `snowfall_limit` → #2799) | 2027-03-01 | offen — Einführung 2026-12-01; Kriterium: eine Vorlage-Metrik mit Grenzwert, die die Ampel nicht liest und nicht als Ausnahme benannt ist, oder eine veraltete Ausnahme (Gegenrichtung) |
 | Prozessregel „tote Tests mitentfernen“: abgelöste Funktion ⇒ zugehörige Tests im selben Umbau entfernen, Beleg im PR (#3207, `workflow_und_agenten.md` Regel-Budget; kein Gate, nur Doku-Compliance-Test `tests/test_regel_tote_tests_mitentfernen_pruefdatum.py`) | 2027-02-19 | Einführung: Inventur #3207 fand tote Tests aus Signal, der alten Python-Oberfläche, Telegram-Altzeilen, Befehlsblock und alten Reitern. Fang-Maß am Prüfdatum: Zahl der seither neu entstandenen toten Tests bzw. im selben Umbau mitentfernten Tests |
+| Ablöse-Wächter `tests/test_spec_supersedes_drift.py` — `supersedes`/`superseded_by` in Spec-Köpfen beidseitig, Ziele existieren, `supersedes:` Pflicht ab `created` 2026-12-05, fünf Live-Specs nicht `draft` (#3817, Epic #3260 Schritt 6) | 2027-03-05 | Einführung 2026-12-05: 28 Befunde im Bestand (4 fehlende Rückverweise der Schritte 1 bis 4, 15 Altlücken ohne Gegenseite, 4 neue Specs ohne Key, 5 Live-Specs auf `draft`) sowie die fehlenden Seiten der rückwirkenden Paare, alle nachgezogen; Kriterium: eine abgelöste Spec ohne Rückverweis oder ein totes Ziel, das ohne den Wächter ausgeliefert worden wäre |
 
 **Weitere Prüfdaten, die nur im Code stehen** (Abgleich 2026-10-21 per
 `grep -rn "Prüfdatum\|Pruefdatum" tests .claude/hooks`; Fang-Beleg hier nicht erhoben):

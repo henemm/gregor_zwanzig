@@ -25,3 +25,18 @@ class ActivityProfile(str, Enum):
     WANDERN         = "wandern"          # Tieflagen-Wanderung
     SUMMER_TREKKING = "summer_trekking"  # Alpine Mehrtagestour
     ALLGEMEIN       = "allgemein"        # Generischer Default
+
+
+#: #3776: einzige Zuordnung Profilwert -> Vorlagen-ID, wo beide abweichen.
+#: Alle anderen Profile haben eine gleichnamige Vorlage. Geteilt von
+#: Briefing-Grundauswahl (metric_catalog) und Profil-Ampel (ampel).
+PROFIL_ZU_VORLAGE = {"summer_trekking": "alpen-trekking"}
+
+_PROFILWERTE = frozenset(p.value for p in ActivityProfile)
+
+
+def vorlage_fuer_profil(value: str | None) -> str:
+    """Profilwert -> Vorlagen-ID; fehlend/leer/unbekannt -> ``allgemein``."""
+    if not value or value not in _PROFILWERTE:
+        return "allgemein"
+    return PROFIL_ZU_VORLAGE.get(value, value)

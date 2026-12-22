@@ -252,8 +252,13 @@ def test_ac9_kurzform_telegram_traegt_den_sms_text_mit_zaehler(tmp_path, monkeyp
     #3172 (ADR-0125): die unmappbare Auswahl erzeugt in der SMS kein Zeichen."""
     text, kanaele = _versand_mit_unmappbarem(tmp_path, monkeypatch, stil="kurzform")
     # ADR-0134 (#3710): Kurzform = EINE Nachricht mit dem SMS-Text.
-    assert kanaele["telegram"] == [kanaele["sms"]], "Kurzform muss den SMS-Text senden"
-    erster = _sms_orte(kanaele["telegram"][0])[0]
+    # #3758: mehrzeilig (ein Token je Zeile), normalisiert Zeichen fuer Zeichen die SMS.
+    from tests.helpers.kurzform_zeilen import kurzform_als_sms
+
+    assert len(kanaele["telegram"]) == 1, kanaele["telegram"]
+    tg = kurzform_als_sms(kanaele["telegram"][0])
+    assert tg == kanaele["sms"], "Kurzform muss den SMS-Text senden"
+    erster = _sms_orte(tg)[0]
     assert _fragezaehler(erster) is None and _token(erster), erster
 
 

@@ -47,6 +47,8 @@ def _clean_env() -> dict:
     """Umgebung ohne Notausgaenge — das Gate muss echt entscheiden."""
     env = {k: v for k, v in os.environ.items() if not k.startswith("GZ_")}
     env["GZ_ACTIVE_WORKFLOW"] = "ci-prod-gate-test"
+    # #3852: kein Notausgang des Prod-Gates -- nur die Live-Probe (echtes Netz) aus.
+    env["GZ_SKIP_WARNQUELLEN_PROBE"] = "1"
     return env
 
 

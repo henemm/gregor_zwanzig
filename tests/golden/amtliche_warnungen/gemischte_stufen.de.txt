@@ -26,9 +26,13 @@ GR20 Golden · Amtliche Warnung · Météo-France (Waldbrand) · Präfektur (Zug
 ===== ✂ =====
 
 <b>GR20 Golden · höchste Stufe ROT (3/3)</b>
-🔴 Zugang gesperrt — Monts Toulonnais · nur Toulon
-🟠 Waldbrand-Gefahr · nur Bastia
-🟡 Extreme Hitze · Do 29.10. · 01:00–23:59 · alle Orte
+🔴 <b>Zugang gesperrt — Monts Toulonnais</b>
+    📍 nur Toulon
+🟠 <b>Waldbrand-Gefahr</b>
+    📍 nur Bastia
+🟡 <b>Extreme Hitze</b>
+    Do 29.10. · 01:00–23:59
+    📍 alle Orte
 Météo-France (Waldbrand) · Präfektur (Zugangssperre) · Météo-France
 
 ===== ✂ =====

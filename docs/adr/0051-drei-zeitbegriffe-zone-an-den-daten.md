@@ -1,6 +1,6 @@
 # ADR-0051: Drei Zeitbegriffe statt einem — die Zone gehört an die Daten, nicht an den Server
 
-- **Status:** Vorgeschlagen
+- **Status:** Akzeptiert
 - **Datum:** 2026-08-11
 - **Bezug:** Analyse `docs/analysis/zeitzonen-architektur-2026-08.md`; ADR-0044 (wird Spezialfall dieser Regeln), ADR-0035 (Tagesfenster als Zeitraum — unberührt); Issues #21, #400/#401, #856, #1280, #1345, #1378, #1383, #1399, #1402, #1470, #1667, #1697
 
@@ -94,15 +94,16 @@ Idempotenz-Schlüssel**: fällig, wenn die Ortsstunde die konfigurierte erreicht
 hat und für `(trip_id, ortstag, slot)` noch nichts vermerkt ist. Ein Mechanismus deckt damit
 fehlende Stunde, doppelte Stunde, ausgefallenen Tick und Scheduler-Neustart ab.
 
-**Umsetzungsvermerk (#1724 live 2026-08-11, #1725 live 2026-08-12):** Der Briefing-Versandpfad
-(`src/services/trip_report_scheduler.py`, `services/briefing_slots.py`) setzt „Die
-Fälligkeitsfrage wird umgekehrt" und „Fälligkeit plus Idempotenz-Schlüssel" für den
-Trip-Versand bereits um — der Cron liefert einen Zeitpunkt, jeder Trip prüft seine eigene
-Ortsstunde gegen ein Fenster von drei Stunden ab der konfigurierten, abgesichert über den
-Schlüssel `(trip_id, ortstag, slot)`. Der Compare-Versandpfad (`CompareDispatchStrategy`)
-ist davon unberührt und prüft weiterhin auf Stundengleichheit. Die übrigen Regeln dieses ADR
-(drei Zeitbegriffe, Regel 1–3, Wächter-Ausdehnung) sind von diesem Vermerk unberührt und
-bleiben Gegenstand der noch offenen PO-Entscheidung über den ADR-Status.
+**Umsetzungsvermerk (#1724 live 2026-08-11, #1725 live 2026-08-12, #1726, #1777; Status „Akzeptiert“ seit 2026-12-05, #3818):**
+Der Briefing-Versandpfad der Trips (`src/services/trip_report_scheduler.py`,
+`services/briefing_slots.py`) setzt „Die Fälligkeitsfrage wird umgekehrt" und „Fälligkeit plus
+Idempotenz-Schlüssel" um (#1724/#1725): Der Cron liefert einen Zeitpunkt, jeder Trip prüft seine
+eigene Ortsstunde gegen ein Fenster ab der konfigurierten Stunde, abgesichert über den Schlüssel
+`(trip_id, ortstag, slot)`. Der Versandpfad der Orte (`src/services/compare_slot_scheduler.py`)
+folgt seit #1726 der eigenen Ortszone jedes Presets (Zone seines ersten auflösbaren Orts) und
+seit #1777 demselben Fenster mit Idempotenz-Vermerk statt Stundengleichheit. Regel 3 (keine
+Umgebungsuhr) ist bewacht durch `tests/test_output_timezone_guard.py` (Scanfläche seit #2015 ganz
+`src/**` und `api/**`).
 
 ## Verworfene Alternativen
 

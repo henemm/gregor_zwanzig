@@ -48,6 +48,7 @@ from tests.helpers.nowcast_gate_fixtures import (
     quiet_window_elsewhere, radar_service, reset_radar_cache,
 )
 from tests.helpers.sms_empfaenger import mit_profil_kanaele  # #1412 S4a+S4b
+from tests.helpers.kurzform_zeilen import pruefe_paritaet_mehrzeilig
 
 SMS_TO = "+49000000000"
 PREMIUM_REPLY_TO = "+4915799912345"
@@ -281,10 +282,8 @@ def test_ac7_sms_premium_sms_und_telegram_kurzstil_zeigen_dieselbe_menge(
             "RED: Premium-SMS und SMS muessen denselben Renderer-Ausgang "
             f"tragen.\n  premium = {premium_text!r}\n  sms     = {sms_text!r}"
         )
-        assert telegram_text == sms_text, (
-            "RED: der Telegram-Kurzstil muss denselben Text tragen wie die "
-            f"SMS.\n  telegram = {telegram_text!r}\n  sms      = {sms_text!r}"
-        )
+        # #3759: Kurzstil mehrzeilig, normalisiert Zeichen fuer Zeichen die SMS.
+        pruefe_paritaet_mehrzeilig(telegram_text, sms_text)
     finally:
         clean_uid(uid)
 

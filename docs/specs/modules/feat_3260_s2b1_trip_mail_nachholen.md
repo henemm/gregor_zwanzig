@@ -4,6 +4,7 @@ type: module
 created: 2026-11-30
 updated: 2026-11-30
 status: draft
+supersedes: [fix_1662_versandfehler_nachliefern (AC-8)]
 version: "1.0"
 workflow: feat-3260-s2b-mail-nachholen
 tags: [trip, zustellbilanz, nachholen, kanal-paritaet, issue-3260]

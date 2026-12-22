@@ -89,6 +89,7 @@ BAUSTEIN_FELD_DE = "BAUSTEIN_BEDEUTUNG_DE"
 #: Ortsvergleich-Kontexts (AC-7, unveraendert).
 #: #1441: "AV Lawinenstufe" ist seither Warn-Kuerzel des amtlichen Lageberichts
 #: (`avalanche_bulletin`) und steht unter "Warnungen nach !" direkt hinter "AW Lawine".
+#: #3814 (ADR-0093, #2233): "C Vorhersage-Verlässlichkeit" entfällt, steht in keiner SMS.
 KUERZEL_WORTLAUT_DE = "\n".join([
     "Kürzel",
     "Wetter: T Temperatur, D Tageshöchstwert, N Nacht, L Tagestiefstwert, "
@@ -98,7 +99,7 @@ KUERZEL_WORTLAUT_DE = "\n".join([
     "Gewitterenergie, PT Niederschlagsart, SL Schneefallgrenze m, NS24+ "
     "Neuschnee 24h, CT/CL/CM/CH Bewölkung gesamt/tief/mittel/hoch, VS Sicht, "
     "SU Sonnenstunden, UV UV-Index, HP Luftdruck, FZ Nullgradgrenze m.",
-    "Weitere: SD Schneehöhe, C Vorhersage-Verlässlichkeit, "
+    "Weitere: SD Schneehöhe, "
     "Z:/MAX/M: Brandzonen/Höchststufe/Massive.",
     "Format: E4 Etappe 4, 23@5 über der Schwelle ab 5 Uhr, (24@7) Spitze, "
     "D13/27 Tiefst/Höchst, +HL Hagel, - nichts, ? keine Daten.",
@@ -280,7 +281,7 @@ def test_codes_tokenizer_selbsttest_am_spec_wortlaut():
         "storm energy, PT precip type, SL snow line m, NS24+ new snow 24h, "
         "CT/CL/CM/CH clouds total/low/mid/high, VS visibility, SU sun h, UV "
         "index, HP pressure, FZ 0C level m.\n"
-        "More: SD snow depth, C confidence, Z:/MAX/M: "
+        "More: SD snow depth, Z:/MAX/M: "
         "fire zones/top level/massifs.\n"
         "Format: E4 stage 4, 23@5 over limit from 5h, (24@7) peak, D13/27 "
         "min/max, +HL hail, - none, ? no data.\n"
@@ -289,7 +290,7 @@ def test_codes_tokenizer_selbsttest_am_spec_wortlaut():
         "MF rain/storm risk. X? no data."
     )
     tokens = _codes_tokens(spec_codes)
-    codes = _soll_codes_ac9() | {"T", "TF", "C"}
+    codes = _soll_codes_ac9() | {"T", "TF"}
     for code in ("T", "D", "N", "TH+", "NS24+", "VR", "VT", "X?", "Z", "MAX", "M", "AB"):
         assert code in tokens, f"Tokenizer verliert {code!r}: {sorted(tokens)}"
         assert _hat_bedeutung_im_text(spec_codes, code, codes), code
@@ -399,7 +400,7 @@ def test_ac6_trip_kuerzel_enthaelt_tf(monkeypatch, user_ids):
             f"'TF' nicht, obwohl der Trip diesen Code jetzt versendet.\n"
             f"Antwort: {text}"
         )
-        assert _hat_bedeutung_im_text(text, "TF", _soll_codes_ac9() | {"T", "TF", "C"}), (
+        assert _hat_bedeutung_im_text(text, "TF", _soll_codes_ac9() | {"T", "TF"}), (
             f"AC-6 (S6) FAIL ({sprache}): 'TF' steht ohne Bedeutungstext:\n{text}"
         )
 

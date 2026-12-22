@@ -18,8 +18,6 @@
 			"aggregation_label": "Maximum",
 			"alertMetric": null,
 			"alarmCapable": false,
-			"hourlySelectable": true,
-			"hourlyNotSelectableReason": "",
 			"hourlyDefault": false,
 			"hourlyMergeOnly": false,
 			"hourly_legacy_keys": []
@@ -42,8 +40,6 @@
 			"aggregation_label": "Summe",
 			"alertMetric": "fresh_snow",
 			"alarmCapable": true,
-			"hourlySelectable": true,
-			"hourlyNotSelectableReason": "",
 			"hourlyDefault": false,
 			"hourlyMergeOnly": false,
 			"hourly_legacy_keys": []
@@ -66,8 +62,6 @@
 			"aggregation_label": "Summe",
 			"alertMetric": null,
 			"alarmCapable": false,
-			"hourlySelectable": false,
-			"hourlyNotSelectableReason": "Stuendlich nur als Einstrahlung (W/m²) verfuegbar, nicht als Sonnenstunden — die Bewölkung und der UV-Index beantworten dieselbe Frage stundengenau.",
 			"hourlyDefault": false,
 			"hourlyMergeOnly": false,
 			"hourly_legacy_keys": []
@@ -90,8 +84,6 @@
 			"aggregation_label": "Maximum",
 			"alertMetric": "wind_change",
 			"alarmCapable": true,
-			"hourlySelectable": true,
-			"hourlyNotSelectableReason": "",
 			"hourlyDefault": true,
 			"hourlyMergeOnly": false,
 			"hourly_legacy_keys": [
@@ -116,8 +108,6 @@
 			"aggregation_label": "Mittel",
 			"alertMetric": null,
 			"alarmCapable": false,
-			"hourlySelectable": true,
-			"hourlyNotSelectableReason": "",
 			"hourlyDefault": false,
 			"hourlyMergeOnly": false,
 			"hourly_legacy_keys": []
@@ -140,8 +130,6 @@
 			"aggregation_label": "Minimum",
 			"alertMetric": "visibility",
 			"alarmCapable": true,
-			"hourlySelectable": true,
-			"hourlyNotSelectableReason": "",
 			"hourlyDefault": true,
 			"hourlyMergeOnly": false,
 			"hourly_legacy_keys": [
@@ -166,8 +154,6 @@
 			"aggregation_label": "Summe",
 			"alertMetric": "precipitation_sum",
 			"alarmCapable": true,
-			"hourlySelectable": true,
-			"hourlyNotSelectableReason": "",
 			"hourlyDefault": true,
 			"hourlyMergeOnly": false,
 			"hourly_legacy_keys": [
@@ -192,8 +178,6 @@
 			"aggregation_label": "Maximum",
 			"alertMetric": null,
 			"alarmCapable": false,
-			"hourlySelectable": true,
-			"hourlyNotSelectableReason": "",
 			"hourlyDefault": true,
 			"hourlyMergeOnly": false,
 			"hourly_legacy_keys": [
@@ -218,8 +202,6 @@
 			"aggregation_label": "Maximum",
 			"alertMetric": "temperature_max",
 			"alarmCapable": true,
-			"hourlySelectable": true,
-			"hourlyNotSelectableReason": "",
 			"hourlyDefault": true,
 			"hourlyMergeOnly": false,
 			"hourly_legacy_keys": [
@@ -247,8 +229,6 @@
 			"aggregation_label": "Maximum",
 			"alertMetric": "thunder_level",
 			"alarmCapable": true,
-			"hourlySelectable": true,
-			"hourlyNotSelectableReason": "",
 			"hourlyDefault": true,
 			"hourlyMergeOnly": false,
 			"hourly_legacy_keys": [
@@ -273,8 +253,6 @@
 			"aggregation_label": "Minimum",
 			"alertMetric": "temperature_min",
 			"alarmCapable": true,
-			"hourlySelectable": true,
-			"hourlyNotSelectableReason": "",
 			"hourlyDefault": true,
 			"hourlyMergeOnly": false,
 			"hourly_legacy_keys": [
@@ -299,8 +277,6 @@
 			"aggregation_label": "Maximum",
 			"alertMetric": "wind_gust",
 			"alarmCapable": true,
-			"hourlySelectable": true,
-			"hourlyNotSelectableReason": "",
 			"hourlyDefault": true,
 			"hourlyMergeOnly": false,
 			"hourly_legacy_keys": [
@@ -325,8 +301,6 @@
 			"aggregation_label": "Minimum",
 			"alertMetric": "freezing_level",
 			"alarmCapable": true,
-			"hourlySelectable": true,
-			"hourlyNotSelectableReason": "",
 			"hourlyDefault": false,
 			"hourlyMergeOnly": false,
 			"hourly_legacy_keys": []
@@ -349,8 +323,6 @@
 			"aggregation_label": "Maximum",
 			"alertMetric": null,
 			"alarmCapable": false,
-			"hourlySelectable": true,
-			"hourlyNotSelectableReason": "",
 			"hourlyDefault": true,
 			"hourlyMergeOnly": false,
 			"hourly_legacy_keys": [
@@ -375,8 +347,6 @@
 			"aggregation_label": "Mittel",
 			"alertMetric": null,
 			"alarmCapable": false,
-			"hourlySelectable": true,
-			"hourlyNotSelectableReason": "",
 			"hourlyDefault": false,
 			"hourlyMergeOnly": true,
 			"hourly_legacy_keys": [
@@ -401,8 +371,6 @@
 			"aggregation_label": "Minimum",
 			"alertMetric": null,
 			"alarmCapable": false,
-			"hourlySelectable": true,
-			"hourlyNotSelectableReason": "",
 			"hourlyDefault": true,
 			"hourlyMergeOnly": false,
 			"hourly_legacy_keys": [
@@ -427,8 +395,6 @@
 			"aggregation_label": "Maximum",
 			"alertMetric": null,
 			"alarmCapable": false,
-			"hourlySelectable": true,
-			"hourlyNotSelectableReason": "",
 			"hourlyDefault": true,
 			"hourlyMergeOnly": false,
 			"hourly_legacy_keys": [
@@ -453,8 +419,6 @@
 			"aggregation_label": "Mittel",
 			"alertMetric": null,
 			"alarmCapable": false,
-			"hourlySelectable": true,
-			"hourlyNotSelectableReason": "",
 			"hourlyDefault": false,
 			"hourlyMergeOnly": false,
 			"hourly_legacy_keys": []
@@ -477,8 +441,6 @@
 			"aggregation_label": "Mittel",
 			"alertMetric": null,
 			"alarmCapable": false,
-			"hourlySelectable": true,
-			"hourlyNotSelectableReason": "",
 			"hourlyDefault": false,
 			"hourlyMergeOnly": false,
 			"hourly_legacy_keys": []
@@ -501,8 +463,6 @@
 			"aggregation_label": "Minimum",
 			"alertMetric": null,
 			"alarmCapable": false,
-			"hourlySelectable": true,
-			"hourlyNotSelectableReason": "",
 			"hourlyDefault": false,
 			"hourlyMergeOnly": false,
 			"hourly_legacy_keys": []
@@ -528,8 +488,6 @@
 			"aggregation_label": "Maximum",
 			"alertMetric": null,
 			"alarmCapable": false,
-			"hourlySelectable": true,
-			"hourlyNotSelectableReason": "",
 			"hourlyDefault": false,
 			"hourlyMergeOnly": false,
 			"hourly_legacy_keys": []
@@ -552,8 +510,6 @@
 			"aggregation_label": "Mittel",
 			"alertMetric": null,
 			"alarmCapable": false,
-			"hourlySelectable": true,
-			"hourlyNotSelectableReason": "",
 			"hourlyDefault": false,
 			"hourlyMergeOnly": false,
 			"hourly_legacy_keys": []
@@ -576,8 +532,6 @@
 			"aggregation_label": "Mittel",
 			"alertMetric": null,
 			"alarmCapable": false,
-			"hourlySelectable": true,
-			"hourlyNotSelectableReason": "",
 			"hourlyDefault": false,
 			"hourlyMergeOnly": false,
 			"hourly_legacy_keys": []
@@ -600,8 +554,6 @@
 			"aggregation_label": "Mittel",
 			"alertMetric": null,
 			"alarmCapable": false,
-			"hourlySelectable": true,
-			"hourlyNotSelectableReason": "",
 			"hourlyDefault": false,
 			"hourlyMergeOnly": false,
 			"hourly_legacy_keys": []
@@ -624,8 +576,6 @@
 			"aggregation_label": "Mittel",
 			"alertMetric": null,
 			"alarmCapable": false,
-			"hourlySelectable": true,
-			"hourlyNotSelectableReason": "",
 			"hourlyDefault": false,
 			"hourlyMergeOnly": false,
 			"hourly_legacy_keys": []

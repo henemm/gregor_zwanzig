@@ -16,6 +16,11 @@ Cooldown: you receive this alert at most once in 1 hour. Alerts from other sourc
 Rain/thunderstorm alert (radar) · Radar (DWD)
 ----- telegram -----
 <b>GR20 Golden · Segment 2 · Thunderstorm from Fri15:40</b>
-tomorrow 15:40 · last rain around tomorrow 17:10 · radar covers until 09:00 · Heavy hail/thunderstorm · Radar (DWD)
+
+⚡ <b>Thunderstorm</b> from Fri15:40
+    Segment 2 · tomorrow 15:40 · last rain around tomorrow 17:10
+<blockquote expandable>radar covers until 09:00
+Intensity: Heavy hail/thunderstorm
+Source: Radar (DWD)</blockquote>
 ----- sms -----
 Seg 2: TH@Fr15:40@Fr17:10 R2.5

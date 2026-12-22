@@ -113,13 +113,13 @@ def _build_default_line(
     config = [
         MetricSpec(symbol="N", enabled=True),
         MetricSpec(symbol="D", enabled=True),
-        MetricSpec(symbol="R", enabled=True, threshold=0.2),
-        MetricSpec(symbol="PR", enabled=True, threshold=20.0,
+        MetricSpec(symbol="R", enabled=True),
+        MetricSpec(symbol="PR", enabled=True,
                    morning_enabled=False, evening_enabled=True),
-        MetricSpec(symbol="W", enabled=True, threshold=10.0),
-        MetricSpec(symbol="G", enabled=True, threshold=20.0),
-        MetricSpec(symbol="TH:", enabled=True, threshold=1.0),
-        MetricSpec(symbol="TH+:", enabled=True, threshold=1.0),
+        MetricSpec(symbol="W", enabled=True),
+        MetricSpec(symbol="G", enabled=True),
+        MetricSpec(symbol="TH:", enabled=True),
+        MetricSpec(symbol="TH+:", enabled=True),
         # Custom companion metric DRZ (drizzle) is rendered as the friendly
         # label 'Niesel' regardless of the underlying symbol. This exercises
         # the use_friendly_format path without colliding with positional

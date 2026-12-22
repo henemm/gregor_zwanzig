@@ -1,0 +1,1 @@
+Volllauf wartet: Server belegt durch Projekt agent-os-openspec (PID 2918193, seit 2 min). Neuer Versuch alle 2 s, Start von selbst nach dessen Ende. Eine eigene kurze Zeitgrenze (z.B. timeout) bricht den Wartenden ab.

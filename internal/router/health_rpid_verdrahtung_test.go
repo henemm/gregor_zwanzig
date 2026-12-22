@@ -47,10 +47,17 @@ func withRouterEnv(t *testing.T, vars map[string]string) {
 	}
 }
 
+const healthRouterToken = "health-router-token-3854-0123456789abcdef"
+
 func TestHealthRouteMeldetEffektiveRPIDNichtDenRohwert(t *testing.T) {
 	// GIVEN: nur GZ_PUBLIC_HOST gesetzt — GZ_WEBAUTHN_RP_ID bleibt auf seinem
 	// Default "localhost", die effektive RP-ID wird daraus abgeleitet.
-	withRouterEnv(t, map[string]string{"GZ_PUBLIC_HOST": "https://staging.gregor20.henemm.com"})
+	// Issue #3854: die Detailfelder gibt es nur mit Status-Token; das Token
+	// kommt wie in Produktion ueber GZ_STATUS_TOKEN -> config.Load().
+	withRouterEnv(t, map[string]string{
+		"GZ_PUBLIC_HOST":  "https://staging.gregor20.henemm.com",
+		"GZ_STATUS_TOKEN": healthRouterToken,
+	})
 
 	cfg, err := config.Load()
 	if err != nil {
@@ -93,6 +100,7 @@ func TestHealthRouteMeldetEffektiveRPIDNichtDenRohwert(t *testing.T) {
 
 	// WHEN: /api/health ueber den echten Router abgerufen wird
 	req := httptest.NewRequest("GET", "/api/health", nil)
+	req.Header.Set("X-GZ-Status-Token", healthRouterToken)
 	w := httptest.NewRecorder()
 	r.ServeHTTP(w, req)
 
@@ -114,5 +122,76 @@ func TestHealthRouteMeldetEffektiveRPIDNichtDenRohwert(t *testing.T) {
 		t.Errorf("F002: /api/health meldet den Konfigurations-Rohwert %q statt der effektiven RP-ID %q — "+
 			"der Selbsttest wuerde einen gesunden Deploy faelschlich blocken",
 			cfg.WebAuthnRPID, wa.Config.RPID)
+	}
+}
+
+// Issue #3854 AC-1/AC-4, Wirkstelle Router: das ueber GZ_STATUS_TOKEN
+// konfigurierte Token muss in router.go an HealthHandler durchgereicht werden.
+// Ohne Header nur {status}; mit dem konfigurierten Token die volle Antwort.
+// Ein Router, der "" statt des Tokens durchreicht, faellt im zweiten Teil auf.
+func TestHealthRouteReichtStatusTokenDurch(t *testing.T) {
+	withRouterEnv(t, map[string]string{"GZ_STATUS_TOKEN": healthRouterToken})
+
+	cfg, err := config.Load()
+	if err != nil {
+		t.Fatalf("config.Load: %v", err)
+	}
+	cfg.DataDir = t.TempDir()
+	cfg.CacheDir = t.TempDir()
+	cfg.PythonCoreURL = "http://127.0.0.1:19999"
+
+	wa, err := config.NewWebAuthn(cfg)
+	if err != nil {
+		t.Fatalf("config.NewWebAuthn: %v", err)
+	}
+	s := store.New(cfg.DataDir, cfg.UserID)
+	sched, err := scheduler.New(cfg, s)
+	if err != nil {
+		t.Fatalf("scheduler.New: %v", err)
+	}
+	t.Cleanup(sched.Stop)
+
+	r := New(Deps{
+		Config:             cfg,
+		Store:              s,
+		WebAuthn:           wa,
+		ChallengeStore:     handler.NewChallengeStore(),
+		Scheduler:          sched,
+		TelegramTokenStore: handler.NewTelegramTokenStore(cfg.DataDir),
+		GitCommit:          "test-3854",
+	})
+
+	abruf := func(header *string) map[string]any {
+		req := httptest.NewRequest("GET", "/api/health", nil)
+		if header != nil {
+			req.Header.Set("X-GZ-Status-Token", *header)
+		}
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, req)
+		if w.Code != 200 {
+			t.Fatalf("erwartet 200, bekommen %d: %s", w.Code, w.Body.String())
+		}
+		var body map[string]any
+		if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil {
+			t.Fatalf("ungueltiges JSON: %v — %s", err, w.Body.String())
+		}
+		return body
+	}
+
+	ohne := abruf(nil)
+	if len(ohne) != 1 || ohne["status"] == nil {
+		t.Errorf("ohne Header: erwartet exakt {status}, bekommen %v", ohne)
+	}
+
+	tok := healthRouterToken
+	mit := abruf(&tok)
+	if mit["commit"] != "test-3854" {
+		t.Errorf("mit konfiguriertem Token: commit erwartet test-3854, bekommen %v (Antwort %v) — "+
+			"router.go reicht GZ_STATUS_TOKEN offenbar nicht an HealthHandler durch", mit["commit"], mit)
+	}
+	for _, feld := range []string{"version", "python_core", "webauthn_rpid"} {
+		if _, ok := mit[feld]; !ok {
+			t.Errorf("mit konfiguriertem Token: Feld %q fehlt (Antwort %v)", feld, mit)
+		}
 	}
 }

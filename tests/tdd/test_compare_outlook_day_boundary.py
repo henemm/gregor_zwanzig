@@ -113,11 +113,11 @@ def test_normal_window_outlook_skips_the_detail_day():
 
 
 # ---------------------------------------------------------------------------
-# AC-7: Mitternachts-Tagesfenster (22-04 Uhr)
+# AC-7: Mitternachts-Tagesfenster (22-00 Uhr)
 # ---------------------------------------------------------------------------
 
 def test_midnight_window_outlook_skips_both_detail_days():
-    """AC-7: Given ein Vergleichspreset mit Mitternachts-Tagesfenster (22-04
+    """AC-7: Given ein Vergleichspreset mit Mitternachts-Tagesfenster (22-00
     Uhr, start_hour > end_hour, ADR-0035) / When die Vergleichs-Mail erzeugt
     wird / Then ist WEDER `target_date` NOCH `target_date + 1 Tag` (der von der
     Stundentabelle ebenfalls beruehrte Folgetag) in einer Ausblick-Zeile
@@ -125,7 +125,9 @@ def test_midnight_window_outlook_skips_both_detail_days():
     """
     target = utc_tag()  # #2314 D2: FixtureProvider verankert Offline-Daten am UTC-Tag
     next_day = target + timedelta(days=1)
-    result, loc_result = _run_engine((22, 4), target)
+    # #3901: Ende 0 statt 4 Uhr -- die Fixture-Vorhersage (72 h) reicht nicht weiter,
+    # ein angebrochener Ausblickstag entfaellt.
+    result, loc_result = _run_engine((22, 0), target)
 
     detail_days = _days_of(loc_result, loc_result.hourly_data)
     assert detail_days == [target, next_day], (
@@ -152,3 +154,18 @@ def test_midnight_window_outlook_skips_both_detail_days():
         f"Ausblick-Beschriftungen {labels} enthalten die Wochentage der im "
         f"Detail gezeigten Tage {sorted(forbidden)} (AC-7)."
     )
+
+
+def test_midnight_window_22_4_shows_three_days_after_both_detail_days(monkeypatch):
+    """AC-7 mit Fenster 22-04 Uhr und einer Vorhersage, die ueber den Morgen nach
+    dem dritten Ausblickstag hinausreicht: genau drei Tage ab `target_date + 2`."""
+    from tests.tdd._ausblick_tagesfenster_helfer import Wetter, anbieter_einhaengen
+
+    anbieter_einhaengen(monkeypatch, Wetter())
+    target = utc_tag()
+    result, loc_result = _run_engine((22, 4), target)
+
+    assert _days_of(loc_result, loc_result.hourly_data) == [
+        target, target + timedelta(days=1)]
+    assert _outlook_weekday_labels(result) == [
+        _WEEKDAYS_DE[(target + timedelta(days=n)).weekday()] for n in (2, 3, 4)]

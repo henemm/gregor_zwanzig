@@ -7,7 +7,8 @@ Alarm ab. „kein Alarm", „kein Alarm (Vorbote)" und „Nie" = ``"never"``.
 
 Vergleich wie ``severity_from_thresholds``: oben ``Wert >= Grenze``, unten
 ``Wert < Grenze``. Die Vorlage „allgemein" ist mit dem bisherigen
-``display_thresholds`` des Katalogs deckungsgleich (ohne CAPE, P1); die
+``display_thresholds`` des Katalogs deckungsgleich (CAPE fuehrt dort seit
+#3819 keine mehr); die
 Paritaets-Ratsche steht in ``tests/tdd/test_ampel_modell_und_aufloesung.py``.
 
 Zeilen ohne heutigen Leser (z.B. Taupunkt, Nullgradgrenze) liegen nur als

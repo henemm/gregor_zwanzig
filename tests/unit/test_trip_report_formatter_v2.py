@@ -472,18 +472,21 @@ class TestRiskPopCape:
     # Fehlverhalten, das C2 behebt. Ersatznachweis:
     # tests/integration/test_cape_no_double_count.py
 
+    # #3819: ``TripReportFormatter._determine_risk`` hatte keinen Aufrufer und
+    # ist entfernt; dieselben Faelle laufen auf der RiskEngine, die der
+    # lebende SMS-Pfad liest.
+
     def test_high_pop_medium_risk(self):
-        """GIVEN pop=85, WHEN risk determined, THEN moderate risk."""
+        """GIVEN pop=85, WHEN risk determined, THEN moderate rain risk."""
+        from app.models import RiskType
+        from services.risk_engine import RiskEngine
         seg = self._make_seg_with_risk(pop=85)
-        formatter = TripReportFormatter()
-        level, label = formatter._determine_risk(seg)
-        assert level == "moderate"
-        assert "Rain" in label
+        top = RiskEngine().assess_segment(seg).risks[0]
+        assert top.level.value == "moderate"
+        assert top.type == RiskType.RAIN
 
     def test_none_values_no_risk(self):
         """GIVEN pop=None, cape=None, WHEN risk determined, THEN no risk."""
+        from services.risk_engine import RiskEngine
         seg = self._make_seg_with_risk(pop=None, cape=None)
-        formatter = TripReportFormatter()
-        level, label = formatter._determine_risk(seg)
-        assert level == "none"
-        assert "OK" in label
+        assert RiskEngine().assess_segment(seg).risks == []

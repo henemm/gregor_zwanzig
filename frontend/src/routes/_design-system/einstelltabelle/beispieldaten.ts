@@ -88,7 +88,7 @@ export function tripMetriken(): EinstellMetrik[] {
 		zeile('thunder', 'Gewitter', 'Thdr ● gelb', 'TH leicht', 'TH:L@13 TH+:-', 'simplified', false, true),
 		zeile('rain_probability', 'Regenwahrscheinlichkeit', 'Rain% 60', 'PR 10-60@14', 'PR60%@14', 'raw'),
 		zeile('visibility', 'Sichtweite', 'Visib 4.0', 'VS 4.0-15', 'VS-', undefined, true),
-		zeile('cloud_low', 'Tiefe Wolken', 'CldLow 🌥️', 'CL 🌤️-🌥️@15', 'CL:BKN@15', 'simplified', true),
+		zeile('cloud_low', 'Tiefe Wolken', 'CldLow 🌥️', 'CL 🌤️-🌥️@15', 'CL85@15', 'simplified', true),
 		zeile('uv_index', 'UV-Index', 'UV 3.5', 'UV 0.0-4.0', 'UV-', undefined, true),
 		zeile('freezing_level', 'Nullgradgrenze', '0°Line 2120', 'FZ 2100-2320@04', 'FZ2100@15', undefined, true),
 		zeile('snowfall_limit', 'Schneefallgrenze', 'SnowL 1820', 'SL 1800-2020@04', 'SL1780', undefined, true)

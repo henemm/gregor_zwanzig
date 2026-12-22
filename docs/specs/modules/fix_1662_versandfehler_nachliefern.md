@@ -4,6 +4,7 @@ type: bugfix
 created: 2026-08-10
 updated: 2026-08-10
 status: implemented
+superseded_by: [feat_3260_s2b1_trip_mail_nachholen (AC-8)]
 version: "1.0"
 tags: [briefing, dispatch, retry, issue-1662, observability]
 ---

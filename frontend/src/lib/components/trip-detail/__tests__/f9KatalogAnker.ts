@@ -122,19 +122,14 @@ export const F9_ANKER: [schluessel: string, de: string, en: string][] = [
 	['trip.profil.aria', 'Hoehenprofil aller Etappen', 'Elevation profile of all stages'],
 	['trip.profil.etappe_waehlen', 'Etappe <code> auswählen', 'Select stage <code>'],
 
-	// ── trip.etappe.* — Etappen-Kennzahlen (StageDetailRow, EmailPreviewHeader, StageCard) ──
+	// ── trip.etappe.* — Etappen-Kennzahlen (TripStageRow, EmailPreviewHeader, StageCard) ──
 	['trip.etappe.distanz', 'Distanz', 'Distance'],
 	['trip.etappe.aufstieg', 'Aufstieg', 'Ascent'],
 	['trip.etappe.abstieg', 'Abstieg', 'Descent'],
 	['trip.etappe.max_hoehe', 'Max-Höhe', 'Max elevation'],
 	['trip.etappe.segmente', 'Segmente', 'Segments'],
 	['trip.etappe.nacht_ueberwachen', 'Nacht nach dieser Etappe überwachen', 'Watch the night after this stage'],
-	['trip.etappe.hm', '<wert> Hm', '<wert> m'],
-	['trip.etappe.wind', 'Wind <wert> km/h', 'Wind <wert> km/h'],
 	['trip.etappe.pause_ort', '⌂ Pause · <ort>', '⌂ Rest day · <ort>'],
-	['trip.risiko.gering', 'Gering', 'Low'],
-	['trip.risiko.mittel', 'Mittel', 'Medium'],
-	['trip.risiko.hoch', 'Hoch', 'High'],
 	['trip.wegpunkte', 'Wegpunkte', 'Waypoints'],
 	['trip.keine_wegpunkte', 'Keine Wegpunkte.', 'No waypoints.'],
 	['trip.speichert', 'Speichert…', 'Saving…'],

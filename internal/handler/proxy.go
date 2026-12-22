@@ -30,7 +30,10 @@ var stagesWeatherProxyTimeout = 120 * time.Second
 // HealthHandler liefert den Gesundheitsstatus. rpID ist die effektive
 // Passkey-RP-ID der real gebauten WebAuthn-Instanz (Issue #2130) — der
 // Post-Deploy-Selbsttest haelt sie gegen den Produktions-Hostnamen.
-func HealthHandler(pythonURL string, gitCommit string, rpID string) http.HandlerFunc {
+//
+// Issue #3854: ohne gueltigen Header X-GZ-Status-Token nur {"status":...};
+// die Detailfelder gibt es nur mit dem Maschinen-Token (ADR-0079). Immer 200.
+func HealthHandler(pythonURL, gitCommit, rpID, statusToken string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		client := &http.Client{Timeout: 2 * time.Second}
 		pythonStatus := "ok"
@@ -49,6 +52,10 @@ func HealthHandler(pythonURL string, gitCommit string, rpID string) http.Handler
 		}
 
 		w.Header().Set("Content-Type", "application/json")
+		if !middleware.StatusTokenValid(statusToken, r) {
+			json.NewEncoder(w).Encode(map[string]string{"status": status})
+			return
+		}
 		json.NewEncoder(w).Encode(map[string]string{
 			"status":        status,
 			"version":       version,

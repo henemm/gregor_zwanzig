@@ -4,6 +4,7 @@ type: feature
 created: 2026-07-07
 updated: 2026-07-07
 status: implemented
+supersedes: [issue_1036_official_alerts_meteo_forets]
 version: "1.0"
 workflow: feature-1036-meteo-forets
 tags: [compare, alerts, official-alerts, meteofrance, wildfire]

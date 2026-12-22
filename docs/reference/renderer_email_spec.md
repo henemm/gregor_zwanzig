@@ -2,7 +2,7 @@
 
 This document defines how E-Mail reports are generated in Gregor Zwanzig.
 
-**Last Updated:** 2026-12-04 (Issue #3762 — 3-Tages-Ausblick schreibt `°`, `°C`, `%` ohne Leerzeichen, eine Regel `metric_format.mit_einheit`, Abschnitt „3-Tages-Ausblick (Sektion 6)“); 2026-12-01 (Issue #3260 S2d — Orts-Alarm-Stundenzeilen folgen Roh/Einfach der Stelle `email`, Abschnitt „Abweichungs-Alarm: Stundenzeilen“); 2026-11-30 (Issue #2799 S7a3b — Pille „Nacht“ im Abendbriefing, nach der Ampel getönt); 2026-11-30 (Issue #2868 — Ampel-Satz nennt die Niederschlagsgröße ausgeschrieben, Sprung-Richtung für Stufen-Größen); 2026-11-21 (Issue #3139 — Niederschlagsart `precip_type` zeigt das Wort der Nutzersprache statt Programmname, Zeile „Wort" in der Anzeige-Tabelle)
+**Last Updated:** 2026-12-18 (Issue #3903 — Gewitterausfall sichtbar: `?` am Gewitterwert und Satz unter den Werten statt Mailfuß, Abschnitt „Gewitterausfall sichtbar (#3903)“); 2026-12-04 (Issue #3762 — 3-Tages-Ausblick schreibt `°`, `°C`, `%` ohne Leerzeichen, eine Regel `metric_format.mit_einheit`, Abschnitt „3-Tages-Ausblick (Sektion 6)“); 2026-12-01 (Issue #3260 S2d — Orts-Alarm-Stundenzeilen folgen Roh/Einfach der Stelle `email`, Abschnitt „Abweichungs-Alarm: Stundenzeilen“); 2026-11-30 (Issue #2799 S7a3b — Pille „Nacht“ im Abendbriefing, nach der Ampel getönt); 2026-11-30 (Issue #2868 — Ampel-Satz nennt die Niederschlagsgröße ausgeschrieben, Sprung-Richtung für Stufen-Größen); 2026-11-21 (Issue #3139 — Niederschlagsart `precip_type` zeigt das Wort der Nutzersprache statt Programmname, Zeile „Wort" in der Anzeige-Tabelle)
 
 **Vorher:** 2026-09-15 (Issue #2136/ADR-0068 — Pfad 1 des Ausblicks („Altform-Zweig")
 verliert seine hartkodierte Kürzel-Namensliste `N · D · R · PR · Wind · Böen · Gew`; Spaltenköpfe
@@ -20,11 +20,11 @@ numerische Legacy-Fallback bleibt hartcodiert, s.u.)
 
 **Davor:** 2026-08-22 (Issue #2049 — Abgrenzung „Metric Display Contract" (Sektion 4/5)
 gegen die eigene, unabhängige Roh/Einfach-Entscheidung des 3-Tages-Ausblicks (Sektion 6,
-`display_config.outlook_metric_formats`) ergänzt)
+`display_config.outlook_metric_formats`, Feld seit #3277 entfallen) ergänzt)
 
 **Acceptance Validators (seit Issue #733):**
 - **Trip-Briefing-Mail** (beide Formate: `full` HTML / `compact` Nur-Text): `.claude/hooks/briefing_mail_validator.py` (dispatcht auf `X-GZ-Mail-Type` + `X-GZ-Format` Header)
-- **Orts-Vergleich-Mail**: `.claude/hooks/email_spec_validator.py` (fest auf Vergleichstabelle/Winner-Box verdrahtet)
+- **Orte-Mail (Übersicht)**: `.claude/hooks/email_spec_validator.py` (Übersicht je Ort, ab einem Ort, ADR-0107; Score-/Winner-Sprache gilt als Verstoß, kein Ranking)
 
 Siehe CLAUDE.md für Scope-Details und Pflicht-Gate-Dokumentation.
 
@@ -96,9 +96,11 @@ Detaillierte Sektionsspezifikationen: siehe `docs/specs/_archive/modules/issue_8
 
 #### 3-Tages-Ausblick (Sektion 6)
 
-> **Gebaut mit B4 (#3155):** Der Block heißt in HTML-, Nur-Text- und Kompakt-Mail sowie im Zustandshinweis „3-Tages-Ausblick“ / EN „3-day outlook“ (Kompakt ASCII „3-Tages-Ausblick“); „Nächste Etappen“, „Ausblick · nächste 3 Tage“ und „Mehrtages-Trend“ entfallen. Gesteuert wird er an **einer** Stelle: mit Tabelle `outlook_reports`, ohne Tabelle die Umrechnungsregel `_legacy_outlook_reports` (Trip: `show_outlook: false` außer im Kompakt-Format und leere `outlook_metrics` = aus, sonst `multi_day_trend_reports`; Orte: `outlook_enabled`, sonst die Anlage-Marke `placements.outlook_reports` ohne `rows`). `show_outlook` steuert ohne Tabelle nur noch die Großwetterlage.
+> **Gebaut mit B4 (#3155):** Der Block heißt in HTML-, Nur-Text- und Kompakt-Mail sowie im Zustandshinweis „3-Tages-Ausblick“ / EN „3-day outlook“ (Kompakt ASCII „3-Tages-Ausblick“); „Nächste Etappen“, „Ausblick · nächste 3 Tage“ und „Mehrtages-Trend“ entfallen. Gesteuert wird er an **einer** Stelle: `outlook_reports` in `display_config.placements` (je Briefing `morning`/`evening`, für Trip und Orte; ohne gespeicherten Wert Vorbelegung Abend, ist nur das Morgen-Briefing eingeschaltet, Morgen; `resolve_outlook_reports` in `src/services/placements.py`).
 
-> **Soll ab #3122 ([ADR-0124](../adr/0124-was-steht-wo-eine-tabelle.md), PO 2026-11-17):** Der Block heißt überall „3-Tages-Ausblick“. Er bekommt keine eigene, unabhängige Liste mehr: er folgt der E-Mail-Auswahl (Spalte „3-Tages-Ausblick“ der Tabelle „Was steht wo“, je Metrik abwählbar, Roh/Einfach je Stelle; ADR-0124 Nr. 4 und 5) und hat **eine** steuernde Stelle „Morgen-Briefing“/„Abend-Briefing“ für Trip und Orte (Nr. 6). Bis zum Bau gilt das hier Beschriebene (`outlook_metrics`, `outlook_metric_formats`, `show_outlook`, `multi_day_trend_reports`, Orte `outlook_enabled`); Renderer und Validatoren werden nur zusammen geändert.
+> **Gebaut (#3122, [ADR-0124](../adr/0124-was-steht-wo-eine-tabelle.md); Altfelder entfernt mit #3277):** Der Block hat keine eigene, unabhängige Liste mehr: er folgt der E-Mail-Auswahl (Spalte „3-Tages-Ausblick“ der Tabelle „Was steht wo“, `placements.rows[].places.outlook`, je Metrik abwählbar, Roh/Einfach je Stelle in `placements.rows[].formats.outlook`; ADR-0124 Nr. 4 und 5) und hat **eine** steuernde Stelle „Morgen-Briefing“/„Abend-Briefing“ für Trip und Orte (Nr. 6). Die früheren Felder `outlook_metrics`, `outlook_metric_formats`, `show_outlook`, `multi_day_trend_reports` und Orte `outlook_enabled` sind entfallen (`ALTFELDER` in `src/app/loader.py`).
+
+> **Tagesfenster im Orte-Ausblick (#3900, #3901, ADR-0141):** Im Orts-Vergleich rechnet jede Größe des Ausblicks (Temperatur, Regensumme, Sonnenstunden, Böen, Ampel, Gewitter-Zeit) nur in den Stunden des eingestellten Zeitfensters (`ComparisonResult.time_window`), in HTML-, Nur-Text- und Kompakt-Mail. Nachtwerte außerhalb des Fensters gehen nicht ein, auch nicht als Nachtzusatz. Ein Fenster über Mitternacht (z. B. 20–6) ordnet Abend d und Morgen d+1 demselben Ausblickstag zu. Fehlen nach einem Modellende Stunden und sind sie nicht ergänzbar, entfällt der angebrochene Ausblickstag (weniger Zeilen, kein Hinweis). Eine Ergänzung aus dem nächsten Modell löst keinen Ersatzquellen-Hinweis aus. Spec: `docs/specs/modules/orte_ausblick_tagesfenster_vollstaendig.md`.
 
 - **Struktur:** `<table>` mit einer `<tr>` pro Folge-Etappe
 - **Zwei Render-Zweige**, unterschieden am Parameter `metrics` von `render_outlook_table()` /
@@ -131,7 +133,7 @@ Detaillierte Sektionsspezifikationen: siehe `docs/specs/_archive/modules/issue_8
 - **Sonnenstunden im Ausblick (seit Issue #2098):** Werden beim Aggregieren mehrerer Segmente zu einer Etappe mit der Regel `sum` zusammengefasst (nicht `–`; `sunny_hours` trägt Katalog-Definition `summary_fields={"sum": "sunny_hours"}`)
 - **Zahl + Einheit im Ausblick (seit Issue #3762):** Einzelwert-Zellen schreiben `°`, `°C` und `%`
   ohne Leerzeichen (`250°`, `8°C`, `60%`), alle anderen Einheiten mit (`20 km/h`, `48.0 mm`) —
-  dieselbe Form wie Übersicht und Vergleichstabelle. Die Regel steht nur in
+  dieselbe Form wie die Orte-Übersicht (früher „Vergleichstabelle“). Die Regel steht nur in
   `metric_format.mit_einheit` (Ausblick-Zelle `_outlook_text`, `format_value`,
   `compare_html._fmt_metric`). Gilt in HTML, Nur-Text und Kompakt (Kompakt in ASCII: `8C`, `70%`).
 - **Gewitter-Badge:** `⚡ Gewitter {zeitangabe}` in `#a8104a` mit light-red Hintergrund und Border
@@ -205,6 +207,29 @@ Im E-Mail-Body wird ein Klartext-Hinweis ausgegeben, wenn an mindestens einer St
   ```
 
 ---
+
+## Gewitterausfall sichtbar (#3903, seit 2026-12-18)
+
+Fällt die Gewitterquelle ganz aus (`ForecastMeta.thunder_unavailable`, #3879) oder fehlt sie für die Folge-Etappe, zeigt die Mail es am Wert selbst (Spec `docs/specs/modules/feat_3903_gewitter_ausfall_sichtbar.md`, Entscheidung Darstellung A, PO 2026-12-17):
+
+- **Wert:** Gewitter in Werten, Stundenverlauf und Ausblick trägt `?` (Regel `mit_luecke` in `src/app/thunder_scale.py`). Ein gefundener Wert bleibt, `?` steht ganz am Ende (`mittel @14?`). Ohne Wert steht `?` allein. Der grüne Ampelpunkt entfällt am betroffenen Gewitterwert.
+- **Satz:** Direkt unter den Werten, nicht mehr im Mailfuß und nicht aufklappbar. Je Ausgabe genau einmal. Text: `mail.fallback.gewitter_fehlt` (berichtete Etappe bzw. Ort) oder `mail.fallback.gewitter_luecke_folgetage` (nur Folge-Etappen, mit Wochentagskürzeln), verpackt über `mail.fallback.gewitter_warnzeile`. Baustein: `gewitter_luecken_satz()` in `src/output/renderers/fallback_notice.py`.
+- **HTML und Plain:** Satz mit `⚠️`. Im Orte-Bericht steht der Ortsname davor (`mail.fallback.compare_zeile`), als Übersicht unter der Ortstabelle.
+- **Kompakt:** Satz mit `!! ` und ASCII-gefaltetem Text (`Einschaetzung`). Er steht unter der Wertezeile und nicht im Fuß. Vorgabe (Spec AC-5): die Gesamtmail bleibt unter 2048 Byte, geprüft vom Kompakt-Validator.
+- **Gewitter abgewählt:** kein `?`, kein Satz. Bei Ausfall außerhalb des Gitters oder hinter der Modellreichweite (ADR-0140/0141): unverändert, ohne Kennzeichnung.
+- **Kurzformen** (SMS, Premium-SMS, Telegram-Kurzform) und Alarme: unverändert, siehe `sms_format.md` (#3888).
+
+Die Mail und die Telegram-Langform (`telegram_format.md`, Abschnitt Gewitterzelle) nutzen dieselbe Regel und denselben Satz.
+
+## Gewitter-Teilausfall: einzelne Stunden (#3909, seit 2026-12-18)
+
+Fehlt der Gewitterwert nur für einzelne Stunden (Abruf einer Stunde gescheitert oder Zeitbudget vorzeitig leer), wird nur diese Stunde gekennzeichnet, nicht die ganze Etappe (Spec `docs/specs/modules/feat_3909_gewitter_teilausfall_kennzeichnen.md`, Merkmal `thunder_gap` je Stunde):
+
+- **Wert:** Die betroffenen Stunden im Stundenverlauf und in der Ausblickzelle tragen `?` am Gewitterwert, alle übrigen Stunden bleiben unverändert.
+- **Satz:** Einmal je Ausgabe direkt unter den Werten, mit Zeitfenstern, z. B. `⚠️ Gewitterdaten lückenhaft: heute 12–16 Uhr und Sa, So ohne Daten, Einschätzung dort nur aus der Grundvorhersage`. Aufeinanderfolgende Stunden werden zu einem Fenster, Folgetage nur als Wochentagskürzel. Im Orte-Bericht steht der Ortsname davor (wie #3903). Wortlaut im Katalog: `mail.fallback.gewitter_luecke_*`.
+- **Kanäle:** HTML, Plain, Kompakt (`!! `, ASCII-gefaltet) und Telegram-Langform tragen `?` und Satz. SMS und Premium-SMS tragen nur das `?`, nie einen Satz (`sms_format.md`, Abschnitt „Gewitter bei Datenausfall“).
+- **Keine Lücke:** Stunden, die die Vertretung gefüllt hat, Ort außerhalb des Gitters und Stunden hinter der Modellreichweite (ADR-0140/0141) bekommen weder `?` noch Satz.
+- **Zusammengeführte Ankunftsstunde:** Sie gilt nur dann als Lücke, wenn alle beteiligten Punkte die Lücke tragen; hat einer einen echten Wert, steht kein `?`.
 
 ## Rules
 - **Token line** is the single source of truth → all other representations must derive from it.
@@ -298,7 +323,7 @@ X-GZ-Lang:      de | en
   - `trip-briefing/compact`: single text/plain, 7bit, isascii, < 2 KB, Kopf + Metriken + Ausblick + Footer (keine Stundentabelle)
   - `compare`-getaggte Mails: sauberes No-Op (Exit 0, falscher Validator)
 
-- **`email_spec_validator.py`** prüft Orts-Vergleich-Mails (Vergleichstabelle, Winner-Box, min-locations). Für andere Mail-Typen nicht zuständig.
+- **`email_spec_validator.py`** prüft Orte-Mails (Übersicht, Ortszahl ab einem Ort nach ADR-0107 #3588, Stundenverlauf, Plausibilität; Score- oder Winner-Sprache im Body ist ein Verstoß, kein Ranking). Für andere Mail-Typen nicht zuständig.
   - `compare/compact` (#3059): single text/plain, 7bit/quoted-printable, isascii, < 2 KB, keine Stundentabelle; mit `--konfig` je Ort genau eine Ortszeile (beginnt mit dem ASCII-gefalteten Namen) in der Ortsfolge, Kürzungs-Hinweis `+N …` erlaubt das Fehlen der letzten N Orte; Format gegen `display_config.email_format` (`SOLL: Format '<ist>' statt '<soll>'`).
 
 **Orte-Kompakt-Mail (seit #3059):** Kopf „Orte – Datum“ (EN „Locations“), je Ort eine Zeile `Name: [!] K Wert …` (Kürzel = `compact_label` des Katalogs, Warnmarker `!`/`!!`/`!!!` nach amtlicher Warnstufe), darunter eingerückt eine Zeile „3-Tages-Ausblick: Tag … | Tag …“ nur bei eingeschaltetem Ausblick, kein Stundenverlauf; Fuß „Orte · Kompakt · Quelle“. Grenze 2 KB inklusive Hinweis „+N Orte nicht gezeigt“ (EN „+N locations not shown“), gekürzt vom Listenende. Vorschau und Testversand zeigen denselben Text (`compare_email_rendern` ist der gemeinsame Punkt). Unbekannte Metrik-Kennungen werden in der Kompakt-Mail ausgelassen und per Log-Warnung (`logger.warning`, #3059) gemeldet, nicht still verworfen.
@@ -338,11 +363,11 @@ Die **alleinige Quelle** der Anzeige-Entscheidung ist `use_friendly_format` in `
 **Abgrenzung (seit Issue #2049):** Dieser Vertrag gilt für die Stundentabellen/Segmente
 (Sektion 4/5). Der **3-Tages-Ausblick** (Sektion 6, Trip **und** Ortsvergleich) hat seit
 #2049 eine eigene, unabhängige Roh/Einfach-Entscheidung —
-`display_config.outlook_metric_formats` statt `use_friendly_format` —, eigene
+heute `placements.rows[].formats.outlook` (früher `display_config.outlook_metric_formats`, entfallen seit #3277) statt `use_friendly_format` —, eigene
 Fähigkeitsliste (`OUTLOOK_FRIENDLY_CAPABLE`, zehn statt fünfzehn Größen; seit #3156 aus `STELLEN_ZWEI_FORMEN`, Stelle `outlook`, abgeleitet) und teils eigene
 Wortskalen (Regenwahrscheinlichkeit/Sonnenstunden/Niederschlag-Tagessumme sind hier neu
 und weichen bei Niederschlag bewusst von den Stunden-Schwellen dieser Tabelle ab). Details:
-`docs/reference/api_contract.md` (`outlook_metric_formats`), Spec
+`docs/reference/api_contract.md` (Abschnitt „Tabelle … `display_config.placements`“), Spec
 `docs/specs/modules/fix_2049_ausblick_darstellungsform.md`. **Seit #3260 S1b** (Spec
 `feat_3260_s1b_form_je_stelle.md`, ADR-0127) gilt im Ausblick die Form je Ausgabeart aus
 `metric_catalog.STELLEN_FORMEN`, gebaut von `metric_format.darstellung`: Wind, Böen,
@@ -351,9 +376,9 @@ Niederschlag und Regenwahrscheinlichkeit auf Einfach zeigen in der HTML-Mail den
 der Kompakt-Mail die Wortstufe (klar/heiter/wolkig/stark bewölkt/bedeckt) statt eines
 Emoji-Kurznamens.
 
-**Orte-Stundenverlauf (seit Issue #3097, ADR-0121 Nachtrag 3b):** Der Stundenverlauf der Orts-Vergleich-Mail hat eine eigene Roh/Einfach-Entscheidung je Zeile: `display_config.hourly_metric_formats` (fehlt = Roh). Unabhängig von `use_friendly_format`, von `channel_layouts.email` (Vergleichstabelle) und von `outlook_metric_formats`. Einfach bei Wind, Böen, Niederschlag und Regenwahrscheinlichkeit (die beiden letzten seit #3260 S1b): Ampelpunkt in der Farbe der Abo-Ampel im HTML, Wortstufe im Klartext (dort kein Farbpunkt); Wolken Symbol; Niederschlag im Klartext nach der **Stunden**-Skala (trocken/leicht/mäßig/stark), nicht der Tagessummen-Skala. Temperatur und Gewitter haben keinen Umschalter. Seit #3156 wirkt ein gespeichertes Einfach nur, wo `STELLEN_ZWEI_FORMEN` die Stelle `hourly` nennt (Sonnenstunden und Windrichtung fallen heraus, Ausgabe dort wie Roh). Details: `docs/reference/api_contract.md` (`hourly_metric_formats`), Spec `docs/specs/modules/feat_3097_orte_stundenverlauf_darstellung.md`.
+**Orte-Stundenverlauf (seit Issue #3097, ADR-0121 Nachtrag 3b; Speicherort seit #3122 die Tabelle):** Der Stundenverlauf der Orte-Mail hat eine eigene Roh/Einfach-Entscheidung je Zeile: `placements.rows[].formats.hourly` (fehlt = Roh; das frühere Feld `display_config.hourly_metric_formats` ist seit #3277 entfallen). Unabhängig von `use_friendly_format`, von der E-Mail-Form (`formats.email`, Übersicht) und vom Ausblick (`formats.outlook`). Einfach bei Wind, Böen, Niederschlag und Regenwahrscheinlichkeit (die beiden letzten seit #3260 S1b): Ampelpunkt in der Farbe der Abo-Ampel im HTML, Wortstufe im Klartext (dort kein Farbpunkt); Wolken Symbol; Niederschlag im Klartext nach der **Stunden**-Skala (trocken/leicht/mäßig/stark), nicht der Tagessummen-Skala. Temperatur und Gewitter haben keinen Umschalter. Seit #3156 wirkt ein gespeichertes Einfach nur, wo `STELLEN_ZWEI_FORMEN` die Stelle `hourly` nennt (Sonnenstunden und Windrichtung fallen heraus, Ausgabe dort wie Roh). Details: `docs/reference/api_contract.md` (Abschnitt „Tabelle … `display_config.placements`“), Spec `docs/specs/modules/feat_3097_orte_stundenverlauf_darstellung.md`.
 
-> **Soll ab #3122 (ADR-0124, PO 2026-11-17):** Der Orte-Stundenverlauf wird eine Spalte der Tabelle „Was steht wo“ und folgt der E-Mail: ein Haken ist dort nur möglich, wenn die Metrik in der E-Mail (Übersicht) steht; vorbelegt wie die E-Mail, je Metrik abwählbar; Metriken ohne Stundenwert sind gesperrt; Roh/Einfach bleibt je Stelle getrennt, aber nur bei Metriken mit zwei Formen (ADR-0124 Nr. 4, 5). Der Block-Schalter „Stundenverlauf an/aus“ steht unter der Tabelle (Nr. 6). Die Unabhängigkeit von `channel_layouts.email`, die dieser Absatz beschreibt, gilt bis zum Bau. Der Bereich heißt dann „Orte“, die E-Mail-Tabelle „Übersicht“ (Nr. 10); die Namen „Orts-Vergleich“ und „Vergleichstabelle“ in diesem Dokument beschreiben den heutigen Stand.
+> **Gebaut (#3122, ADR-0124):** Der Orte-Stundenverlauf ist eine Spalte der Tabelle „Was steht wo“ und folgt der E-Mail: ein Haken ist dort nur möglich, wenn die Metrik in der E-Mail (Übersicht) steht; vorbelegt wie die E-Mail, je Metrik abwählbar; Metriken ohne Stundenwert sind gesperrt; Roh/Einfach bleibt je Stelle getrennt, aber nur bei Metriken mit zwei Formen (ADR-0124 Nr. 4, 5). Der Block-Schalter „Stundenverlauf an/aus“ steht unter der Tabelle (Nr. 6). Der Bereich heißt „Orte“, die E-Mail-Tabelle „Übersicht“ (Nr. 10); wo in diesem Dokument noch „Orts-Vergleich“ oder „Vergleichstabelle“ steht, ist der frühere Name gemeint.
 
 **Single Source of Truth: Metrik-spezifische Anzeige-Regeln**
 
@@ -486,19 +511,29 @@ Spec: `docs/specs/modules/feat_2799_s7a3b_nacht.md`.
 
 ### Pillen Nullgrad- und Schneefallgrenze relativ (seit #2799 S7b2b, 2026-12-03)
 
-Die Trip-Mail (HTML, Klartext, Kompakt) zeigt die Nullgradgrenze und die Schneefallgrenze relativ zur
-höchsten Stelle der Etappe (`bezug_m` aus der bereinigten Ampel). Die Pille ist DE/EN über den Katalog
-gebildet (`mail.pille.freezing_level_bezug`/`_hinweis`, `mail.pille.snowfall_limit_bezug`/`_hinweis`):
+Die Trip-Mail (HTML, Klartext, Kompakt) zeigt die Nullgradgrenze und die Schneefallgrenze **absolut**
+in m über Meer (Spanne plus Stunde des Höchstwerts). Die Pille ist DE/EN über den Katalog gebildet
+(`mail.pille.nullgradlinie`, `mail.pille.schneefallgrenze`, Helfer `_spanne_text` und `_pille_bezug`
+in `src/output/renderers/email/helpers.py`):
 
-- **Mit Bezug:** `0°-Linie +250 m über höchster Stelle (2650 m) · 14:00` (Minus mit U+2212). Wert ist der
-  schärfste Wert der Ampel, die Zeit seine Stunde, der Bezug wird auf ganze Meter gerundet. Ton über
-  `_pille_ampelton`, also nach der relativen Stufe; Kompakt trägt dieselbe Stufe als Präfix.
-- **Ohne Bezug:** `0°-Linie keine Höhe bekannt, nicht bewertet`, neutral, ohne Stufenfarbe.
-- **Schneefallgrenze:** neue Pille, Werte `<= 0` gelten als kein Wert; ohne Wert entfällt sie.
+- **Mit Bezug:** `0°-Linie 2.310–2.550 m · Max 15:00` (Tausenderpunkt, Einzelwert, wenn Min = Max).
+  Der Ton kommt aus der relativen Stufe (`_pille_ampelton` gegen den Bezug `bezug_m`, die höchste
+  Stelle der Etappe); die Farbe ist also intern relativ, die Anzeige absolut. Kompakt trägt dieselbe
+  Stufe als Präfix.
+- **Ohne Bezug:** dieselbe absolute Spanne, neutral (kein Stufenton), ohne Hinweistext und ohne Stern.
+  Die frühere Langform „+250 m über höchster Stelle“ und „keine Höhe bekannt“ entfallen; die Katalog-
+  schlüssel `mail.pille.freezing_level_bezug`/`_hinweis` und `mail.pille.snowfall_limit_bezug`/`_hinweis`
+  sind entfernt (DE und EN).
+- **Schneefallgrenze:** Pille; Werte `<= 0` gelten als kein Wert, ohne Wert entfällt sie.
 - **Ton:** aus den ungerundeten Grenzen, die Anzeige rundet (Randfall).
+- **Ausblick (HTML, Klartext):** die Zelle zeigt den absoluten Wert aus `outlook_zellen`; die Zellenfarbe
+  folgt `_metric_column_bg` aus dem Rohwert relativ zum Bezug. Der frühere Override mit „über/unter“
+  entfällt (`src/output/renderers/email/outlook.py`).
 
-Bis S7b2f steht `freezing_level` nur bei gepatchter `AMPEL_LESER` auf „aktiv"; die Ausgabe ist bis dahin
-byte-gleich. Telegram und SMS folgen in S7b2c. Spec: `docs/specs/modules/feat_2799_s7b2b_tripmail.md`.
+Seit 2026-12-21 (#3923, S7b2f2a, PO-Entscheidung, widerruft die relative Anzeige vom 28.11.): absolute
+Anzeige, Färbung relativ. Bis zur Umlegung des Schalters (S7b2f2d) bleibt die Ausgabe bei ausgeschaltetem
+Schalter byte-gleich. Telegram und SMS folgen in S7b2c. Specs: `docs/specs/modules/feat_2799_s7b2b_tripmail.md`
+(Ausgangsfassung), `docs/specs/modules/feat_2799_s7b2f2a_absolut_mail.md` (aktuelle Anzeige).
 
 ### Windrichtung: Färbung nach Gegenwind bzw. Sektor (seit Issue #3228, 2026-11-20)
 

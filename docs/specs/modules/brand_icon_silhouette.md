@@ -4,6 +4,7 @@ type: module
 created: 2026-09-16
 updated: 2026-09-16
 status: implemented
+supersedes: [favicon-einrichten]
 version: "1.0"
 tags: [brand, icon, pwa, favicon]
 ---

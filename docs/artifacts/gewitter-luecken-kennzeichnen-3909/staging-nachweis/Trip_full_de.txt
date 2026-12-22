@@ -1,0 +1,76 @@
+◯ WETTER-BRIEFING
+Testtrip - Abend-Briefing
+Etappe 1
+29.10.2026
+
+Etappe 1: 9–14°C, gef. 6°C, ⛅, trocken, mäßiger Wind 24 km/h, Böen bis 66 km/h ab 19:00
+
+━━ Metriken-Überblick ━━
+  9–14°C · Max 12:00
+  Nacht 9°
+  gef. 6.0°C · Max 07:00
+  Wind max 24 km/h (07:00)
+  Böen >30 km/h ab 07:00 · max 66 (19:00)
+  kein Regen
+  Gewitter ?
+  70% bewölkt · Max 07:00
+  ⚠️ Gewitterdaten lückenhaft: heute 12–16 Uhr ohne Daten, Einschätzung dort nur aus der Grundvorhersage
+
+━━ Segment 1: km 0.0–0.0 | 08:00–17:00 | ↑900m → 1600m ━━
+  Zeit   Temp   Feels   Wind    Gust         Rain      Thdr   SnowL   Cloud   Sun 
+  -----  -----  ------  ------  -----------  --------  -----  ------  ------  ----
+  07     9.0    6.0     mäßig   sehr stark   trocken   kein   –       ⛅       ⛅   
+  08     10.0   6.0     mäßig   sehr stark   trocken   kein   –       ⛅       ⛅   
+  09     11.0   6.0     mäßig   sehr stark   trocken   kein   –       ⛅       ⛅   
+  10     12.0   6.0     mäßig   sehr stark   trocken   kein   –       ⛅       ⛅   
+  11     13.0   6.0     mäßig   sehr stark   trocken   kein   –       ⛅       ⛅   
+  12     14.0   6.0     mäßig   sehr stark   trocken   ?      –       ⛅       ⛅   
+  13     9.0    6.0     mäßig   sehr stark   trocken   ?      –       ⛅       ⛅   
+  14     10.0   6.0     mäßig   sehr stark   trocken   ?      –       ⛅       ⛅   
+  15     11.0   6.0     mäßig   sehr stark   trocken   ?      –       ⛅       ⛅   
+  16     12.0   6.0     mäßig   sehr stark   trocken   ?      –       ⛅       ⛅   
+  17     13.0   6.0     mäßig   sehr stark   trocken   kein   –       ⛅       ⛅   
+
+━━ Nacht am Ziel (1600m) ━━
+Ankunft 17:00 → Morgen 06:00
+  Zeit   Temp   Feels   Wind    Gust         Rain      Thdr   SnowL   Cloud   Sun 
+  -----  -----  ------  ------  -----------  --------  -----  ------  ------  ----
+  18     9.0    6.0     mäßig   sehr stark   trocken   kein   –       ⛅       –   
+  20     10.0   6.0     mäßig   sehr stark   trocken   kein   –       ⛅       –   
+  22     12.0   6.0     mäßig   sehr stark   trocken   kein   –       ⛅       –   
+  00     9.0    6.0     mäßig   sehr stark   trocken   kein   –       ⛅       –   
+  02     10.0   6.0     mäßig   sehr stark   trocken   kein   –       ⛅       –   
+  04     12.0   6.0     mäßig   sehr stark   trocken   kein   –       ⛅       –   
+  06     14.0   6.0     mäßig   sehr stark   trocken   kein   –       ⛅       –   
+  * Temperatur/Nullgradgrenze: Minimum im 2h-Block
+
+
+3-Tages-Ausblick
+Fr                             Temp –  Feels –  Wind –  Gust –  Rain –  Thdr ⚡–  SnowL –  Cloud –  Sun –  ACC hoch
+Sa                             Temp –  Feels –  Wind –  Gust –  Rain –  Thdr ⚡–  SnowL –  Cloud –  Sun –  ACC hoch
+So                             Temp –  Feels –  Wind –  Gust –  Rain –  Thdr ⚡–  SnowL –  Cloud –  Sun –  ACC hoch
+
+
+── Antwort-Kommandos ──
+  HEUTE                – Wetter der heutigen Etappe
+  MORGEN               – Wetter der morgigen Etappe
+  JETZT                – Nowcast Regen/Gewitter nächste ~2h (auch NOW)
+  GEWITTER             – Gewittergefahr heutige Etappe
+  STRECKE [km]         – Regen-Ereignisflächen entlang der Reststrecke
+  RUHETAG [N]          – Etappen um N Tage verschieben (Standard: 1)
+  STATUS               – Heute und kommende Etappen
+  PAUSE [2d / 12h]     – Briefings für Dauer unterbrechen
+  SKIP                 – Nächstes Briefing überspringen
+  STOP                 – Briefings dauerhaft deaktivieren (auch ABBRUCH)
+  WEITER               – Briefings reaktivieren
+  HILFE                – Diese Hilfe anzeigen (auch HELP)
+  KUERZEL              – Kürzel-Bedeutungen anzeigen (auch CODES)
+  STARTDATUM JJJJ-MM-TT – Startdatum des Trips setzen, alle Etappen verschieben
+  REPORT [morning / evening] – Briefing jetzt senden (Standard: morning)
+
+Einheiten: Temp, Feels °C · Wind, Gust km/h · Rain mm · SnowL m · Cloud % · Sun h
+Spalten: Temp = Temperatur · Feels = Gefühlte Temperatur · Gust = Böen · Rain = Niederschlag · Thdr = Gewitter · SnowL = Schneefallgrenze · Cloud = Bewölkung · Sun = Sonnenstunden
+------------------------------------------------------------
+Erstellt: 2026-10-29 04:00 UTC
+Daten: openmeteo (icon_seamless)
+Etappen-Briefing · Vollversion · openmeteo

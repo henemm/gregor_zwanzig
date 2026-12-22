@@ -32,7 +32,8 @@ from dataclasses import dataclass
 from typing import Mapping, Optional, Sequence
 
 from app.metric_catalog import (
-    _METRICS_BY_ID, AMPEL_METRIC_IDS, standard_form, stellen_sperre, zwei_formen_stellen,
+    _METRICS_BY_ID, AMPEL_METRIC_IDS, GRUND_KEINE_EIGENE_SPALTE, standard_form, stellen_sperre,
+    zwei_formen_stellen,
 )
 
 VERSION = 1
@@ -207,7 +208,8 @@ def resolve_rows(
 #: (Nacht-/Tagesgroessen in der Stundentabelle der Trip-Mail), gehoert aber
 #: weiter zur Ausgabe (Kurz-Zusammenfassung u. a.) und folgt dort der
 #: Grundauswahl. Gesperrt ist nur der Haken (#3122 Fix-Loop B1b).
-OHNE_EIGENE_SPALTE = "keine_eigene_spalte"
+#: #3819: der Grund-Schluessel kommt aus dem Katalog (``stellen_sperre``).
+OHNE_EIGENE_SPALTE = GRUND_KEINE_EIGENE_SPALTE
 
 
 def bleibt_in_ausgabe(grund: Optional[str]) -> bool:

@@ -8,7 +8,7 @@ Tab-State wird ausschließlich als Query-Parameter `?tab=<value>` kodiert, **nie
 
 Begründung: SvelteKit-SSR liest `#fragment` nicht aus — Query-Parameter sind server-seitig auswertbar, verlinkbar und werden korrekt in der Browser-History gespeichert.
 
-## Valide Tab-Werte — Trip-Detail und Ortsvergleich-Detail (#2287)
+## Valide Tab-Werte — Trip-Detail und Orte-Detail (#2287)
 
 Beide Hubs nutzen EINE gemeinsame Reiter-Definition: `frontend/src/lib/components/shared/subscriptionTabs.ts`
 (`REITER_DEFINITION`, `subscriptionTabs(kind)` für die Hub-Leiste, `anlegeKette(kind)` für die Anlege-Seiten,
@@ -18,22 +18,23 @@ Beide Hubs nutzen EINE gemeinsame Reiter-Definition: `frontend/src/lib/component
 |------|-------|---------|
 | `uebersicht` | Übersicht | |
 | `etappen` | Etappen (EN: Stages) | nur Trip |
-| `orte` | Orte | nur Ortsvergleich |
-| `wetter` | Wetter | bündelt Wetter-Metriken und Wertebereiche |
+| `orte` | Orte | nur Orte |
+| `wetter` | Wetter | Vorlage, Metrik-Zeilen mit Ampel und „Alarm ab“ (ADR-0106), Tabelle „Was steht wo“ (ADR-0124) mit Schaltern darunter; die früheren Reiter Wetter-Metriken und Wertebereiche sind darin aufgegangen |
 | `zustellung` | Zustellung | bündelt Versand (Briefing-Zeiten, Laufzeit, Kanäle; Anker `#versand`) und Alarme (Kanal-Tabelle, Stille Stunden); Inhalt je Kanal seit #3154 im Reiter Wetter |
 
-Seit Epic #2791 S3a Teil-PR 2 (2026-11-09) hat die Leiste **vier Reiter** (Trip und Ortsvergleich, gleiche Reihenfolge):
-Übersicht · Etappen (Trip) bzw. Orte (Vergleich) · Wetter · Zustellung. „Zustellung" ist bis S3b ein Übergangsreiter
-(ADR-0109). Die Speicherwege sind unverändert. Die früheren Reiter Wetter-Metriken, Wertebereiche, Alarme sind in
+Seit Epic #2791 S3a Teil-PR 2 (2026-11-09) hat die Leiste **vier Reiter** (Trip und Orte, gleiche Reihenfolge):
+Übersicht · Etappen (Trip) bzw. Orte · Wetter · Zustellung (ADR-0109). Der frühere Übergangsreiter „Zustellung“ ist
+seit S3b (#2795) und #3036 abgelöst: Zustellung ist fertig gebaut, ohne Übergangsblock. Die früheren Reiter Wetter-Metriken, Wertebereiche, Alarme sind in
 „Wetter" bzw. „Zustellung" aufgegangen; „Versand" und „Vorschau" waren bereits mit #1743 entfallen:
 
 - **Versand** ist ein Abschnitt im Reiter Zustellung (Anker `#versand`, Baustein
   `shared/zustellung-tab/ZustellungTab.svelte`, `context="route"|"vergleich"`; seit #2795 S3b Teilschritt 1b
   (2026-11-13) neu gebaut).
-  Seit #3154 (#3122 B3b, ADR-0124, Spec `feat_3122_was_steht_wo.md` Teil B Nr. 14) stehen Listen je Kanal,
-  Stundenverlauf, Ausblick, Telegram-Kurzstil, 3-Tages-Ausblick (je Briefing, seit #3155), E-Mail-Format,
-  Etappen-Kennzahlen, Vortag-Vergleich und Nacht-Stundentabelle allein im Reiter Wetter (Tabelle „Was steht wo“
-  mit Schaltern darunter). Seit #3036 (2026-11-24) gibt es im Reiter Zustellung keinen Übergangsblock mehr: am
+  Seit #3154 (#3122 B3b, ADR-0124, Spec `feat_3122_was_steht_wo.md` Teil B Nr. 14) steht der Inhalt je Kanal
+  allein im Reiter Wetter: eine Tabelle „Was steht wo“ (Zeile = Metrik, Spalte = Stelle E-Mail, Telegram, SMS,
+  Stundenverlauf nur Orte, Ausblick; gespeichert in `display_config.placements`), darunter die Schalter
+  Telegram-Kurzstil, 3-Tages-Ausblick (je Briefing, seit #3155), E-Mail-Format, Etappen-Kennzahlen,
+  Vortag-Vergleich und Nacht-Stundentabelle. Die früheren getrennten Listen je Kanal sind damit entfallen. Seit #3036 (2026-11-24) gibt es im Reiter Zustellung keinen Übergangsblock mehr: am
   Ende steht die Stille-Stunden-Karte, beim Ortsvergleich steht die Aktivierungs-Karte (Pausieren/Aktivieren) vor den Briefing-Zeiten.
   Seit #3458 (2026-11-27) gibt es dort keinen Beispiel-Alarm mehr; der Beispiel-Alarm läuft über „Test schicken ▾“ → Test-Alarm (#3441).
 - **Vorschau** entfällt ersatzlos (samt Endpoint `GET /api/briefings/{id}/preview` und den verwaisten Resten

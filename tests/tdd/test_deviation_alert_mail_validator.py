@@ -1573,7 +1573,8 @@ def test_f017_leere_grundauswahl_und_unbekannter_modus(tmp_path, aendern, exit_s
     ({"aggregation": {"profile": "wintersport"}}, "visibility", "unten", True, False),
     ({"aggregation": {"profile": "wintersport"}}, "fresh_snow", "oben", True, False),
     ({"aggregation": {"profile": "wandern"}}, "uv_index", "oben", True, False),
-    ({"aggregation": {"profile": "summer_trekking"}}, "uv_index", "oben", False, False),
+    # #3776: summer_trekking -> alpen-trekking (uv_index aktiv)
+    ({"aggregation": {"profile": "summer_trekking"}}, "uv_index", "oben", True, False),
     # nur die Tabelle gespeichert: Standard wie ohne display_config, Form aus der Tabelle
     ({"aggregation": {"profile": "wintersport"}, "display_config": {"placements": {"rows": []}}},
      "visibility", "unten", True, False),
@@ -1583,7 +1584,7 @@ def test_f017_leere_grundauswahl_und_unbekannter_modus(tmp_path, aendern, exit_s
     ({"display_config": {"metrics": []}}, "uv_index", "oben", False, False),
 ], ids=["ohne_dc_boeen", "ohne_dc_gewitter", "ohne_dc_sicht", "ohne_dc_tagestief", "dc_null_gewitter",
         "ohne_dc_wintersport_sicht", "ohne_dc_wintersport_neuschnee", "ohne_dc_wandern_uv",
-        "ohne_dc_trekking_ohne_uv", "nur_tabelle_wintersport", "nur_tabelle_roh",
+        "ohne_dc_trekking_mit_uv", "nur_tabelle_wintersport", "nur_tabelle_roh",
         "dc_null_sicht", "dc_null_wind", "metrics_leer_uv"])
 def test_f017_standard_des_ladepfads(konfig, mid, seite, aktiv, einfach):
     pruefer = _modul()
@@ -1681,3 +1682,87 @@ def test_f021_log_schreiben_ist_fail_soft(monkeypatch, tmp_path, eml, exit_soll)
     code = _hauptlauf(monkeypatch, _modul(), sperre, "--eml", str(pfad), "--konfig", str(KONFIG_A))
     assert code == exit_soll
     assert not (sperre.parent / ".claude").exists()
+
+
+# --------------------------------------------------------------------------- #3776 F001
+# Gleichlauf der Handkopie ``_TRIP_OHNE_DC`` (ADR-0127 Nr. 5) mit dem echten Lader: Trip ohne
+# ``display_config`` (bzw. nur mit ``placements``) und ohne ``weather_config`` -> je Profil und
+# alarmrelevantem (Metrik, Seite)-Paar muss ``_trip_aktiv`` dasselbe sagen wie die Grundauswahl,
+# die ``app.loader`` einsetzt (Aktivierung laut ``alarmfaehige_felder`` mit jeder Metrik
+# alarmfaehig, damit nur die Auswahl zählt). Kein Mock, ohne Netz.
+_GLEICHLAUF_PROFILE = ("summer_trekking", "wandern", "wintersport", "allgemein", None, "gibt-es-nicht")
+_GLEICHLAUF_FORMEN = ("ohne_display_config", "nur_placements")
+_GLEICHLAUF_PAARE = sorted(set(_FELD_ZU_LABEL.values()))
+
+
+def _gleichlauf_trip(profil, form: str) -> dict:
+    trip = {"id": "t3776", "name": "Gleichlauf 3776",
+            "stages": [{"id": "T1", "name": "Tag 1", "date": "2026-07-15",
+                        "waypoints": [{"id": "G1", "name": "Start", "lat": 47.0, "lon": 11.0,
+                                       "elevation_m": 2000}]}]}
+    if profil is not None:
+        trip["aggregation"] = {"profile": profil}
+    if form == "nur_placements":
+        trip["display_config"] = {"placements": {"rows": [{"metric_id": "wind",
+                                                           "places": {"email": True}}]}}
+    return trip
+
+
+def _lader_aktiv(trip: dict) -> set:
+    """(Metrik, Seite)-Paare, die der echte Lader ohne eigene Liste aktiv setzt."""
+    import copy
+    import logging
+
+    if str(ROOT / "src") not in sys.path:
+        sys.path.insert(0, str(ROOT / "src"))
+    from app.loader import load_trip_from_dict
+    from services.ampel_alarm import AMPEL_FELDER, alarmfaehige_felder
+
+    logging.disable(logging.WARNING)
+    try:
+        dc = load_trip_from_dict(copy.deepcopy(trip)).display_config
+    finally:
+        logging.disable(logging.NOTSET)
+    alle_an = {"metrics": {f.catalog_id: {"alarm_ab": "orange"} for f in AMPEL_FELDER}}
+    return {_FELD_ZU_LABEL[f.field] for f, _ in alarmfaehige_felder(alle_an, dc, False)}
+
+
+def _gleichlauf_abweichung(pruefer, profil, form: str, mid: str, seite: str):
+    """None bei Gleichlauf, sonst Beschreibung der Abweichung (auch fuer Mutations-Nachweis)."""
+    trip = _gleichlauf_trip(profil, form)
+    lader = (mid, seite) in _lader_aktiv(trip)
+    pruef = pruefer._trip_aktiv(trip, mid, seite)
+    if lader == pruef:
+        return None
+    return f"{profil}/{form}/{mid}:{seite}: Lader={lader} Prüfer={pruef}"
+
+
+def _gleichlauf_abweichungen(pruefer) -> list:
+    return [a for p in _GLEICHLAUF_PROFILE for f in _GLEICHLAUF_FORMEN
+            for mid, seite in _GLEICHLAUF_PAARE
+            if (a := _gleichlauf_abweichung(pruefer, p, f, mid, seite))]
+
+
+def test_3776_gleichlauf_paare_decken_trip_aktiv_ab():
+    """Jedes Paar, das der Prüfer auswertet, steht im Gleichlauf (neues Paar -> rot)."""
+    assert set(_GLEICHLAUF_PAARE) == set(_modul()._TRIP_AKTIV)
+
+
+def test_3776_gleichlauf_profile_decken_handkopie_und_produkt_ab():
+    """Jedes Profil der Handkopie und jedes ``ActivityProfile`` wird geprüft."""
+    if str(ROOT / "src") not in sys.path:
+        sys.path.insert(0, str(ROOT / "src"))
+    from app.profile import ActivityProfile
+
+    profile = set(_GLEICHLAUF_PROFILE)
+    assert set(_modul()._TRIP_OHNE_DC) <= profile
+    assert {p.value for p in ActivityProfile} <= profile
+
+
+@pytest.mark.parametrize("mid,seite", _GLEICHLAUF_PAARE, ids=[f"{m}-{s}" for m, s in _GLEICHLAUF_PAARE])
+@pytest.mark.parametrize("form", _GLEICHLAUF_FORMEN)
+@pytest.mark.parametrize("profil", _GLEICHLAUF_PROFILE, ids=lambda p: str(p))
+def test_3776_grundauswahl_ohne_display_config_wie_lader(profil, form, mid, seite):
+    """GIVEN Trip ohne display_config/weather_config (Profil X) WHEN der Prüfer die
+    Aktivierung von (Metrik, Seite) bestimmt THEN dasselbe wie der echte Lader."""
+    assert _gleichlauf_abweichung(_modul(), profil, form, mid, seite) is None

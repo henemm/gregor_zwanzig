@@ -35,6 +35,7 @@ from output.renderers.email.helpers import (
     _AMPEL_STAGE_TONES, build_origin_footer, format_trend_tokens,
     render_origin_footer_text,
 )
+from output.renderers.fallback_notice import ort_gewitter_satz
 
 logger = logging.getLogger(__name__)
 
@@ -137,7 +138,7 @@ def _ortszeile(loc_result: LocationResult, renderer_ids: list[str],
 
 def _ausblickzeile(loc_result: LocationResult, outlook_metrics: Optional[list],
                    outlook_metric_formats: Optional[dict], lang: Lang, *,
-                   ampel: dict) -> str:
+                   ampel: dict, time_window: tuple[int, int]) -> str:
     """Eingerueckte 3-Tages-Ausblick-Zeile eines Ortes (eine Zeile, Tage
     durch " | " getrennt). Zellen aus demselben Zeilenbau wie die
     ausfuehrliche Mail (``_build_location_outlook_rows``, ``cells_ascii``)."""
@@ -153,7 +154,8 @@ def _ausblickzeile(loc_result: LocationResult, outlook_metrics: Optional[list],
     name = t("mail.ausblick.name", lang)
     rows = (
         _build_location_outlook_rows(
-            loc_result, outlook_metrics, outlook_metric_formats, lang, ampel=ampel)
+            loc_result, outlook_metrics, outlook_metric_formats, lang, ampel=ampel,
+            time_window=time_window)
         if loc_result.outlook_hourly_data else []
     )
     if not rows:
@@ -216,7 +218,7 @@ def render_compare_compact(
     = nie eingestellt, dieselben Zeilen wie die Vergleichstabelle.
     """
     from output.renderers.comparison import _NIE_EINGESTELLT_IDS
-    from output.renderers.email.compare_html import location_render_order
+    from output.renderers.email.compare_html import gewitter_bereiche, location_render_order
     from output.renderers.email.unavailable_hint import (
         any_official_alerts_unavailable, render_official_alerts_unavailable_plain,
     )
@@ -241,9 +243,17 @@ def render_compare_compact(
         ampel_ort = ampel_mit_bezug(ampel, bezug_fuer(loc_result.location))
         block = [_ortszeile(loc_result, renderer_ids, kuerzel, metric_formats, lang,
                             ampel_ort=ampel_ort)]
+        # Issue #3903: der feste Ausblick (``None``) zeigt hier kein Gewitter.
+        bereiche = gewitter_bereiche(
+            renderer_ids, (), outlook_enabled and outlook_metrics is not None, outlook_metrics)
+        satz = ort_gewitter_satz(loc_result, lang=lang, bereiche=bereiche, mit_name=False,
+                                 ascii_safe=True) if any(bereiche) else ""
+        if satz:
+            block.append(_ascii(f"  {satz}"))
         if outlook_enabled and outlook_metrics != [] and loc_result.error is None:
             block.append(_ausblickzeile(
-                loc_result, outlook_metrics, outlook_metric_formats, lang, ampel=ampel_ort))
+                loc_result, outlook_metrics, outlook_metric_formats, lang, ampel=ampel_ort,
+                time_window=result.time_window))
         bloecke.append(block)
 
     fuss = ["-" * 20, _ascii(render_origin_footer_text(build_origin_footer(

@@ -60,6 +60,12 @@ _SIGNAL_ZU_FELD: Dict[str, str] = {
 # oben, weil jene Quelle ihr Signal nicht benennt.
 _EINZELWERT_FELD = "lightning_density_per_km2_3h"
 
+# #3909: Leitsignal je Quelle (ICON-D2 `lpi_max`, ICON-EU `lpi`, Météo-France
+# Blitzdichte). Nur deren Luecken zaehlen; Hagel und Kumulations-Anker nie.
+_LEITFELDER = (
+    "lightning_potential_max_lpi_jkg", "lightning_potential_lpi_jkg", _EINZELWERT_FELD,
+)
+
 
 def _bekannte_felder() -> tuple:
     """Alle Felder, die dieser Anschluss ueberhaupt befuellen kann.
@@ -324,6 +330,45 @@ def _schwellen_fuer_reihe(
     return (cape_leiter, lpi_leiter)
 
 
+def _verlaengerungs_leiter(location: "Location") -> Optional[Tuple[float, float, float]]:
+    """LPI-Leiter der Quelle, die hinter der Primaerquelle verlaengert (#3908,
+    ADR-0065: die Leiter folgt der liefernden Quelle)."""
+    from app.model_registry import lpi_schluessel_fuer_quelle, lpi_thresholds_jkg
+    from providers.thunder_routing import thunder_provider_for, thunder_verlaengerung_for
+
+    quelle = thunder_verlaengerung_for(
+        thunder_provider_for(location.latitude, location.longitude))
+    return lpi_thresholds_jkg(lpi_schluessel_fuer_quelle(quelle))
+
+
+def _fusioniere_reihe(reihe: "NormalizedTimeseries", location: "Location") -> None:
+    """Fusion der ganzen Reihe. Stunden mit ergaenztem CAPE (#3901, hinter dem
+    Modellende) nutzen die CAPE-Leiter des liefernden Modells, alle uebrigen
+    die des Erstmodells (ADR-0048). Stunden mit verlaengertem Blitzpotenzial
+    (#3908) nutzen die LPI-Leiter der Verlaengerungsquelle, alle uebrigen die
+    der Reihe (ADR-0065)."""
+    from app.model_registry import cape_ladder_thresholds_jkg, normalize_model_id
+    from providers.thunder_routing import thunder_region_for
+
+    cape_leiter, potenzial_leiter = _schwellen_fuer_reihe(reihe, location)
+    cape_stunden = set(reihe.meta.extension_cape_hours)
+    potenzial_stunden = set(reihe.meta.extension_lpi_hours)
+    cape_ergaenzt = None
+    if cape_stunden:
+        cape_ergaenzt = cape_ladder_thresholds_jkg(
+            normalize_model_id(reihe.meta.extension_model),
+            thunder_region_for(location.latitude, location.longitude))
+    potenzial_verlaengert = (
+        _verlaengerungs_leiter(location) if potenzial_stunden else None)
+    gruppen: Dict[Tuple[bool, bool], list] = {}
+    for dp in reihe.data:
+        gruppen.setdefault((dp.ts in cape_stunden, dp.ts in potenzial_stunden), []).append(dp)
+    for (ist_cape, ist_verlaengert), punkte in gruppen.items():
+        _fuse_thunder_levels(
+            punkte, cape_ergaenzt if ist_cape else cape_leiter,
+            potenzial_verlaengert if ist_verlaengert else potenzial_leiter)
+
+
 def enrich_thunder(
     reihe: "NormalizedTimeseries",
     location: "Location",
@@ -376,18 +421,13 @@ def enrich_thunder(
         # Hierher propagiert u.a. der Fall "auch die Vertretung wirft"; in
         # ALLEN Faellen dieses Fangs hat die Anreicherung nicht geliefert,
         # deshalb `unavailable`.
-        from providers.enrichment_health import (
-            OUTCOME_UNAVAILABLE, PATH_THUNDER, log_enrichment_call,
-        )
-        log_enrichment_call(PATH_THUNDER, OUTCOME_UNAVAILABLE)
+        _melde_ausfall(reihe)
         logger.warning("Gewitter-Anreicherung fehlgeschlagen", exc_info=True)
-
-    cape_leiter, potenzial_leiter = _schwellen_fuer_reihe(reihe, location)
 
     # Laeuft IMMER (auch ausserhalb eines Zustaendigkeitsgebiets oder bei
     # Abruf-Fehlschlag) -- CAPE steht unabhaengig von der Blitzdichte-Quelle
     # an jedem Datenpunkt und kann allein schon "leicht" ausloesen.
-    _fuse_thunder_levels(reihe.data, cape_leiter, potenzial_leiter)
+    _fusioniere_reihe(reihe, location)
 
     # #1759: Beobachtung schlaegt Vorhersage -- laeuft NACH der Fusion und
     # kann deren Ergebnis nur anheben, nie senken.
@@ -423,8 +463,8 @@ def _hole_eintraege(
     sammeln = getattr(provider, "fetch_thunder_signals_multi", None)
     if callable(benannt):
         benannte = benannt(location, von, bis) or {}
-        return [
-            (feld, benannte.get(signalname) or {})
+        return [  # #3909: `ThunderSignale` samt `luecken` durchreichen, auch leer
+            (feld, benannte[signalname] if benannte.get(signalname) is not None else {})
             for signalname, feld in _SIGNAL_ZU_FELD.items()
         ]
     if callable(sammeln):
@@ -436,7 +476,57 @@ def _hole_eintraege(
         )
     else:
         signale = provider.fetch_thunder_signals(location, von, bis)
-    return [(_EINZELWERT_FELD, signale or {})]
+    return [(_EINZELWERT_FELD, signale if signale is not None else {})]
+
+
+def _hole_mit_journal(
+    quelle_name: str, location: "Location", von: datetime, bis: datetime,
+) -> list:
+    """`_hole_eintraege` mit einer Journalzeile JE QUELLE (#3879): im gemeinsamen
+    Pfad verdeckte ein Erfolg in einem Gebiet den Ausfall im anderen. Ohne einen
+    einzigen Wert (Fenster jenseits des Horizonts, Ort ausserhalb des Gitters) ist
+    ueber die Quelle nichts belegt: keine Zeile."""
+    from providers.enrichment_health import OUTCOME_UNAVAILABLE, PATH_THUNDER, log_enrichment_call
+
+    pfad = f"{PATH_THUNDER}_{quelle_name}"
+    try:
+        eintraege = _hole_eintraege(quelle_name, location, von, bis)
+    except Exception:
+        log_enrichment_call(pfad, OUTCOME_UNAVAILABLE)
+        raise
+    if any(wert is not None for _feld, werte in eintraege for wert in werte.values()):
+        _bucht_erfolg(pfad, len({o for feld, werte in eintraege if feld in _LEITFELDER
+                                 for o in getattr(werte, "luecken", ())}))
+    return eintraege
+
+
+def _bucht_erfolg(pfad: str, luecken: int) -> None:
+    """``ok`` bzw. ``partial`` mit der Anzahl fehlender Stunden (#3909)."""
+    from providers.enrichment_health import OUTCOME_OK, OUTCOME_PARTIAL, log_enrichment_call
+
+    if luecken:
+        log_enrichment_call(pfad, OUTCOME_PARTIAL, f"{luecken} Stunden ohne Gewitterwert")
+    else:
+        log_enrichment_call(pfad, OUTCOME_OK)
+
+
+def markiere_ausfall(reihe: "NormalizedTimeseries", ausgefallen: bool = True) -> None:
+    """Ausfallmerkmal der ganzen Reihe setzen bzw. zuruecknehmen (#3903): an der
+    Reihe fuer Satz und Kurzformen, an jedem Punkt fuer das ``?`` am Wert."""
+    reihe.meta.thunder_unavailable = ausgefallen
+    for dp in reihe.data:
+        dp.thunder_gap = ausgefallen
+
+
+def _melde_ausfall(reihe: "NormalizedTimeseries") -> None:
+    """Es fehlen Gewitterdaten und niemand vertritt die Quelle (#3879): Journal fuer
+    den Betrieb, Markierung an der Reihe fuer den Hinweis im Bericht."""
+    from providers.enrichment_health import (
+        OUTCOME_UNAVAILABLE, PATH_THUNDER, log_enrichment_call,
+    )
+
+    log_enrichment_call(PATH_THUNDER, OUTCOME_UNAVAILABLE)
+    markiere_ausfall(reihe)
 
 
 def _wende_eintraege_an(
@@ -458,7 +548,21 @@ def _wende_eintraege_an(
                 continue
             setattr(dp, feld, wert)
             gefuellt += 1
+    _markiere_luecken(nach_ts, eintraege, basis)
     return gefuellt
+
+
+def _markiere_luecken(nach_ts: dict, eintraege: list, basis: datetime) -> None:
+    """#3909: `thunder_gap` an jeder Stunde, deren Leitsignal der Anbieter als
+    Luecke meldet (Abruffehler, Budget-Ende) und die kein anderes Leitsignal
+    traegt. Maske und Reichweite meldet der Anbieter nie (ADR-0140/0141)."""
+    for feld, werte in eintraege:
+        if feld not in _LEITFELDER:
+            continue
+        for offset in getattr(werte, "luecken", ()):
+            dp = nach_ts.get(basis + timedelta(hours=offset))
+            if dp is not None and all(getattr(dp, f, None) is None for f in _LEITFELDER):
+                dp.thunder_gap = True
 
 
 def _primaerquelle_bereits_gefuellt(reihe: "NormalizedTimeseries") -> bool:
@@ -503,8 +607,7 @@ def _fetch_primaerquelle(
     aeusseren Fang in `enrich_thunder()` (Spec AC-5)."""
     from providers.base import ThunderSourceUnavailableError
     from providers.enrichment_health import (
-        OUTCOME_FALLBACK, OUTCOME_OK, OUTCOME_UNAVAILABLE, PATH_THUNDER,
-        log_enrichment_call,
+        OUTCOME_FALLBACK, PATH_THUNDER, log_enrichment_call,
     )
     from providers.thunder_routing import thunder_vertretung_for
 
@@ -514,36 +617,36 @@ def _fetch_primaerquelle(
     # Eintrag. `log_enrichment_call` ist selbst fail-soft, der Aufruf braucht
     # hier also keine eigene Absicherung (Spec AC-4).
     aktive_quelle = quelle
+    # #3903: der Anbieter der Grundvorhersage kann seine Reihe schon markiert haben;
+    # hier faellt das Urteil neu, jeder Fehlausgang unten markiert wieder.
+    markiere_ausfall(reihe, False)
     try:
-        eintraege = _hole_eintraege(quelle, location, von, bis)
+        eintraege = _hole_mit_journal(quelle, location, von, bis)
     except ThunderSourceUnavailableError:
         ersatz = thunder_vertretung_for(quelle)
         if ersatz is None or ersatz == bereits_befragt:
-            log_enrichment_call(PATH_THUNDER, OUTCOME_UNAVAILABLE)
+            _melde_ausfall(reihe)
             return
         aktive_quelle = ersatz
         # Wirft die Vertretung selbst, propagiert die Ausnahme zum aeusseren
         # Fang in `enrich_thunder()` -- DORT wird die Zeile geschrieben (AC-12),
         # sonst entstuenden zwei fuer denselben Vorgang.
-        eintraege = _hole_eintraege(ersatz, location, von, bis)
-
-    if not any(werte for _feld, werte in eintraege):
-        # Gueltige, aber leere Antwort ("kein Gewitter in Sicht") -- ein
-        # Erfolg. Als Ausfall gebucht meldete jede ruhige Wetterlage einen
-        # Dauerausfall.
-        log_enrichment_call(PATH_THUNDER, OUTCOME_OK)
-        return
+        eintraege = _hole_mit_journal(ersatz, location, von, bis)
 
     gefuellt = _wende_eintraege_an(reihe, eintraege, basis)
-    if not gefuellt:
-        log_enrichment_call(PATH_THUNDER, OUTCOME_OK)
-        return
-
     if aktive_quelle == quelle:
-        log_enrichment_call(PATH_THUNDER, OUTCOME_OK)
-        logger.info(
-            "Gewittersignale von '%s': %d Zeitpunkte gefuellt", quelle, gefuellt
-        )
+        # Auch eine gueltige, aber leere Antwort ("kein Gewitter in Sicht") ist
+        # ein Erfolg. Als Ausfall gebucht meldete jede ruhige Wetterlage einen
+        # Dauerausfall. #3909: mit Luecken als `partial`.
+        _bucht_erfolg(PATH_THUNDER, sum(1 for dp in reihe.data if dp.thunder_gap))
+        if gefuellt:
+            logger.info(
+                "Gewittersignale von '%s': %d Zeitpunkte gefuellt", quelle, gefuellt
+            )
+        return
+    if not gefuellt:
+        # #3879 AC-5: Hauptquelle ausgefallen, Vertretung ohne einen Wert.
+        _melde_ausfall(reihe)
         return
 
     # #1492 S2a AC-4: Herkunft vermerken. Merge-Schutz (Known Limitations 3):
@@ -611,6 +714,8 @@ def _fetch_lightning_density(
         OUTCOME_OK, OUTCOME_UNAVAILABLE, PATH_THUNDER_ADDITIVE, log_enrichment_call,
     )
 
+    _verlaengere_schwanz(reihe, location, primaer, basis, von)
+
     for quelle in zusatz:
         if quelle == bereits_befragt:
             continue
@@ -630,3 +735,59 @@ def _fetch_lightning_density(
                 "Gewittersignale von Zusatzquelle '%s': %d Zeitpunkte gefuellt",
                 quelle, gefuellt,
             )
+
+
+def _schwanz_offsets(reihe: "NormalizedTimeseries", basis: datetime) -> list:
+    """Offsets (ab `basis`, ab 1) der Stunden HINTER der letzten Stunde mit
+    Leitfeld (0,0 zaehlt) oder `thunder_gap` (#3908); ohne beides die ganze
+    Reihe. Luecken mitten in der Reihe bleiben unberuehrt (ADR-0140/0141)."""
+    belegt = [_naiv_utc(dp.ts) for dp in reihe.data if dp.thunder_gap
+              or any(getattr(dp, f, None) is not None for f in _LEITFELDER)]
+    grenze = max(belegt) if belegt else None
+    offsets = []
+    for dp in reihe.data:
+        ts = _naiv_utc(dp.ts)
+        stunden = (ts - basis).total_seconds() / 3600.0
+        if (grenze is None or ts > grenze) and stunden >= 1 and stunden.is_integer():
+            offsets.append(int(stunden))
+    return offsets
+
+
+def _verlaengere_schwanz(
+    reihe: "NormalizedTimeseries", location: "Location", primaer: str,
+    basis: datetime, von: datetime,
+) -> None:
+    """#3908 (ADR-0142): Blitzpotenzial hinter der Reichweite der Primaerquelle
+    still aus der Verlaengerungsquelle (`thunder_verlaengerung_for`). Kein
+    `fallback_*`, kein Hinweis; nicht bei Totalausfall (die Vertretung laeuft
+    schon). Herkunft je Stunde in `extension_lpi_hours`, Luecken als
+    `thunder_gap`. Fail-soft: ein Fehler laesst die Reihe, wie sie ist."""
+    from providers.base import get_provider
+    from providers.enrichment_health import (
+        OUTCOME_OK, OUTCOME_PARTIAL, PATH_THUNDER_ADDITIVE, log_enrichment_call,
+    )
+    from providers.thunder_routing import thunder_verlaengerung_for
+
+    quelle = thunder_verlaengerung_for(primaer)
+    offsets = _schwanz_offsets(reihe, basis)
+    if quelle is None or not offsets or reihe.meta.thunder_unavailable:
+        return
+    try:
+        abruf = getattr(get_provider(quelle), "fetch_lpi_verlaengerung", None)
+        werte = abruf(location, von, offsets) if callable(abruf) else {}
+    except Exception:
+        logger.warning("Verlaengerung '%s' fehlgeschlagen", quelle, exc_info=True)
+        return
+    luecken = len(getattr(werte, "luecken", ()))
+    if not luecken and all(w is None for w in werte.values()):
+        return  # Maske/Reichweite: nichts belegt, keine Journalzeile
+    _wende_eintraege_an(reihe, [(_SIGNAL_ZU_FELD["lpi"], werte)], basis)
+    gesetzt = {basis + timedelta(hours=o) for o, w in werte.items() if w is not None}
+    vorhanden = set(reihe.meta.extension_lpi_hours)
+    reihe.meta.extension_lpi_hours.extend(
+        dp.ts for dp in reihe.data if _naiv_utc(dp.ts) in gesetzt and dp.ts not in vorhanden)
+    if luecken:
+        log_enrichment_call(PATH_THUNDER_ADDITIVE, OUTCOME_PARTIAL,
+                            f"{quelle}: {luecken} Stunden ohne Gewitterwert")
+    else:
+        log_enrichment_call(PATH_THUNDER_ADDITIVE, OUTCOME_OK, quelle)

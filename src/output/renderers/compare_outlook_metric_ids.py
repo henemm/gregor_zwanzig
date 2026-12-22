@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import logging
 
+from app.metric_catalog import LUECKEN_FELD
 from i18n import Lang
 from output.metric_format import NO_VALUE
 
@@ -372,17 +373,22 @@ def outlook_zellen(
     value: object, column: dict, *, lang: Lang = "de", ampel: dict,
 ) -> dict[str, str]:
     """Eine Ausblick-Zelle je Ausgabeart (#3260 S1b, Spec Nr. 4): ``text``
-    (Nur-Text, Telegram), ``html`` (fertiger, escapter Zellinhalt, bei Einfach
-    ggf. der Ampelpunkt) und ``ascii`` (Kompakt-Mail). Die Form waehlt allein
+    (Nur-Text), ``html`` (fertiger, escapter Zellinhalt, bei Einfach ggf. der
+    Ampelpunkt), ``telegram`` (dieselbe Zelle wie HTML, Ampelpunkt als Emoji,
+    #3869 B3) und ``ascii`` (Kompakt-Mail). Die Form waehlt allein
     ``metric_format.darstellung`` aus dem Katalog."""
     import html as _html
 
+    from output.renderers.telegram_blocks import tabellen_zelle
+
     text = format_outlook_value(value, column, lang=lang)
-    aus = {"text": text, "html": _html.escape(text), "ascii": text}
+    aus = {"text": text, "html": _html.escape(text), "ascii": text, "telegram": text}
     for art in ("html", "ascii"):
         zelle = _einfach_zelle(value, column, lang=lang, ausgabeart=art, ampel=ampel)
         if zelle is not None:
             aus[art] = zelle.html if art == "html" else zelle.text
+            if art == "html":
+                aus["telegram"] = tabellen_zelle(zelle)
     return aus
 
 
@@ -503,7 +509,14 @@ def format_outlook_range_cell(raw_min: object, raw_max: object, column: dict) ->
     return "-/-"
 
 
+def ausblick_zeigt_gewitter(metrics: object) -> bool:
+    """Hat der Ausblick eine Gewitterspalte (#3903)? ``None`` = feste Spalten."""
+    return metrics is None or any(
+        c.get("metric_id") in LUECKEN_FELD for c in outlook_columns(metrics))
+
+
 __all__ = [
+    "ausblick_zeigt_gewitter",
     "derived_aggregations",
     "outlook_grundauswahl_ids",
     "resolve_outlook_metrics",

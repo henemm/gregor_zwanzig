@@ -430,8 +430,13 @@ def test_ac7_kurzstil_und_sms_identisch_in_beiden_sprachen():
     sms_de, tg_de = aufbau.compare_kanaltexte_rendern(kontext, lang="de")
     sms_en, tg_en = aufbau.compare_kanaltexte_rendern(kontext, lang="en")
 
-    # Kurzform = EINE Telegram-Nachricht mit dem SMS-Text (ADR-0134: Liste).
-    assert tg_de == [sms_de] and tg_en == [sms_en], (tg_de, tg_en)
+    # Kurzform = EINE Telegram-Nachricht mit dem SMS-Text (ADR-0134: Liste);
+    # seit #3758 mehrzeilig (ein Token je Zeile), normalisiert == SMS.
+    from tests.helpers.kurzform_zeilen import kurzform_als_sms
+
+    assert len(tg_de) == 1 and len(tg_en) == 1, (tg_de, tg_en)
+    assert kurzform_als_sms(tg_de[0]) == sms_de, (tg_de, sms_de)
+    assert kurzform_als_sms(tg_en[0]) == sms_en, (tg_en, sms_en)
     assert sms_de == sms_en, (sms_de, sms_en)
     assert re.match(r"O1 D\d+/\d+", sms_de), sms_de
 

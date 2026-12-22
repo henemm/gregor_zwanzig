@@ -108,12 +108,13 @@ _ORTE_AKTIV = {("gust", "oben"): ("gust_max_kmh", "max"),
 # Grundauswahl, die der Trip-Ladepfad ohne eigene Liste einsetzt (gemessen #3625 F017):
 # ``metrics`` leer/fehlt bzw. ``display_config: null`` -> Registerstandard; Schluessel
 # ``display_config`` fehlt (oder traegt nur ``placements``) -> Standard je
-# ``aggregation.profile`` (unbekannt/fehlt = allgemein). Nur alarm-/formrelevante IDs.
+# ``aggregation.profile`` (unbekannt/fehlt = allgemein; summer_trekking -> alpen-trekking,
+# #3776). Nur alarm-/formrelevante IDs.
 _TRIP_STANDARD = ("temperature", "wind", "gust", "precipitation", "thunder", "freezing_level",
                   "visibility", "temperature_day_low", "temperature_day_high")
 _BASIS = ("temperature", "wind", "gust", "precipitation")
 _TRIP_OHNE_DC = {"allgemein": (*_BASIS, "rain_probability"),
-                 "summer_trekking": (*_BASIS, "rain_probability"),
+                 "summer_trekking": (*_BASIS, "thunder", "rain_probability", "visibility", "uv_index"),
                  "wandern": (*_BASIS, "rain_probability", "uv_index"),
                  "wintersport": (*_BASIS, "visibility", "fresh_snow")}
 # Groessen mit zwei Formen an der E-Mail-Stelle (Roh/Einfach-Ampelpunkt, Katalog #3156);

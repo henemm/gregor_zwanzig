@@ -174,6 +174,9 @@ def _msg(mode: str) -> AlertMessage:
 
 
 def _stundenzeilen(text: str) -> list[str]:
+    # Issue #3713: Telegram fasst die Stundenzeilen in eine <pre>-Tabelle im
+    # aufklappbaren Block -- die Zeilen selbst bleiben gleich.
+    text = re.sub(r"</?(?:pre|blockquote)[^>]*>", "", text)
     return [z for z in text.splitlines() if re.match(r"^\d\d:\d\d \| ", z)]
 
 

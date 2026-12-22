@@ -70,7 +70,7 @@ def test_gegenprobe_gekuerzt_angezeigte_kontaktdaten_werden_erkannt(gekuerzt):
 
 
 def test_sms_kuerzel_mit_at_ist_keine_mail_adresse():
-    assert personendaten_befunde("D9/13 W- CT:BKN@9 SU1", FIKTIV_ERLAUBT) == []
+    assert personendaten_befunde("D9/13 W- CT85@9 SU1", FIKTIV_ERLAUBT) == []
 
 
 def test_uhrzeiten_datum_und_hoehen_sind_keine_telefonnummern():

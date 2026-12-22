@@ -5,8 +5,8 @@ SPEC: docs/specs/modules/feat_1474_gewitter_befund_stufen.md v2.3 Abschnitt 4
 `RiskEngine._check_thunder()` kennt heute nur HIGH->RiskLevel.HIGH und
 MED->RiskLevel.MODERATE; LOW kommt in keinem Zweig vor. Ohne Erweiterung ist
 "leicht" in der fertigen Risiko-Uebersicht nicht bloss abwesend, sondern
-FALSCH beschriftet: `trip_report.py::_determine_risk` und
-`sms_trip.py::_detect_risk` lesen `assessment.risks` DIREKT und fallen bei
+FALSCH beschriftet: `sms_trip.py::_detect_risk` (und bis #3819 das tote
+`trip_report.py::_determine_risk`) lesen `assessment.risks` DIREKT und fallen bei
 einem unbekannten (type, level)-Paar auf einen generischen Fallback zurueck
 (`top.type.value.title()` = "Thunderstorm", englisch, kein "leicht").
 
@@ -100,48 +100,11 @@ def test_ac12_kein_risiko_ohne_gewitter_und_ohne_low():
     )
 
 
-# ────────────── AC-12: fertige Uebersicht, Trip-Pfad ──────────────────────
-
-def test_ac12_trip_report_determine_risk_zeigt_leicht():
-    """(a) LOW liefert einen von '✓ OK' verschiedenen Eintrag mit dem
-    deutschen Wort fuer 'leicht'."""
-    from output.renderers.trip_report import TripReportFormatter
-
-    formatter = TripReportFormatter()
-    level, label = formatter._determine_risk(_segment_data(ThunderLevel.LOW))
-    assert (level, label) != ("none", "✓ OK"), (
-        "Ein leichtes Gewitter darf nicht als 'kein Risiko' erscheinen"
-    )
-    assert "leicht" in label.lower(), (
-        f"Die Risiko-Uebersicht muss bei LOW das deutsche Wort 'leicht' "
-        f"zeigen (nicht den generischen englischen Fallback), erhalten "
-        f"level={level!r} label={label!r}"
-    )
-
-
-def test_ac12_trip_report_determine_risk_kein_risiko_bleibt_ok():
-    """(b) Kein Risiko (auch kein leichtes Gewitter) liefert weiterhin
-    ('none', '✓ OK')."""
-    from output.renderers.trip_report import TripReportFormatter
-
-    formatter = TripReportFormatter()
-    level, label = formatter._determine_risk(_segment_data(None))
-    assert (level, label) == ("none", "✓ OK")
-
-
-def test_ac12_trip_report_low_und_kein_risiko_unterscheiden_sich():
-    """Beide Faelle muessen sich unterscheiden -- sonst ist die Kette blind
-    fuer 'leicht' (dieselbe Kette wird als 'kein Risiko' behandelt)."""
-    from output.renderers.trip_report import TripReportFormatter
-
-    formatter = TripReportFormatter()
-    ergebnis_low = formatter._determine_risk(_segment_data(ThunderLevel.LOW))
-    ergebnis_kein = formatter._determine_risk(_segment_data(None))
-    assert ergebnis_low != ergebnis_kein, (
-        f"LOW und 'kein Risiko' liefern dasselbe Ergebnis {ergebnis_low!r} -- "
-        "die Risiko-Kette ist blind fuer 'leicht'"
-    )
-
+# ────────────── AC-12: Trip-Pfad entfallen (#3819) ─────────────────────────
+# ``trip_report.py::_determine_risk`` hatte keinen Aufrufer (toter Rest, Epic
+# #3260 S6c) und ist entfernt; die fertige Risiko-Uebersicht ist allein der
+# SMS-Pfad unten. Die Stufen derselben Faelle prueft die RiskEngine oben und
+# der Regressionsschutz unten.
 
 # ────────────── AC-12: fertige Uebersicht, SMS-Pfad ────────────────────────
 
@@ -192,20 +155,22 @@ def test_ac12_sms_low_und_kein_risiko_unterscheiden_sich():
 # ─────────────── Regressionsschutz: MED/HIGH unveraendert ─────────────────
 
 def test_ac12_regressionsschutz_med_und_high_labels_unveraendert():
-    """Derselbe Testaufbau mit MED/HIGH muss weiterhin die BISHERIGEN Labels
-    liefern -- die LOW-Erweiterung darf MED/HIGH nicht veraendern."""
-    from output.renderers.trip_report import TripReportFormatter
+    """Derselbe Testaufbau mit MED/HIGH muss weiterhin die BISHERIGEN Stufen
+    und Labels liefern -- die LOW-Erweiterung darf MED/HIGH nicht veraendern.
+    #3819: die Stufen frueher ueber ``_determine_risk`` (Trip), jetzt direkt
+    an der RiskEngine, die der SMS-Pfad liest."""
+    from app.models import RiskType
+    from services.risk_engine import RiskEngine
 
-    trip_formatter = TripReportFormatter()
     sms_formatter = _sms_formatter_with_tz()
 
-    level_med, label_med = trip_formatter._determine_risk(_segment_data(ThunderLevel.MED))
-    assert level_med == "moderate"
-    assert label_med == "⚠️ Thunder Risk"
+    def _stufe(level):
+        risiken = [r for r in RiskEngine().assess_segment(_segment_data(level)).risks
+                   if r.type == RiskType.THUNDERSTORM]
+        return risiken[0].level.value
 
-    level_high, label_high = trip_formatter._determine_risk(_segment_data(ThunderLevel.HIGH))
-    assert level_high == "high"
-    assert label_high == "⚠️ Thunder"
+    assert _stufe(ThunderLevel.MED) == "moderate"
+    assert _stufe(ThunderLevel.HIGH) == "high"
 
     sms_label_med, _ = sms_formatter._detect_risk(_segment_data(ThunderLevel.MED))
     assert sms_label_med == "Gewitter"

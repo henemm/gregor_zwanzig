@@ -4,6 +4,7 @@ type: feature
 created: 2026-12-03
 updated: 2026-12-03
 status: approved
+supersedes: [stage_weather_python_endpoint (Schritte 6 und 9, Vertrag g/y/r, AC-2 bis AC-4), fix_1474b_gewitterschwelle_cockpit (has_any_risk), configurable_thresholds (risk_thresholds als Bewertungsquelle der Pille), wind_exposition (exposition_risk_thresholds als Bewertungsquelle der Pille)]
 version: "1.0"
 workflow: feat-3260-s3b2-pille-abo-ampel
 tags: [etappen-pille, ampel, metric-format, stage-weather, issue-3260]

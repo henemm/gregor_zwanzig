@@ -21,6 +21,7 @@ from pathlib import Path
 import pytest
 
 from i18n import t
+from tests.helpers.deutsche_fragmente import deutsch_im_text, englische_texte
 from tests.helpers.orte_telegram_text import klartext
 from tests.helpers.vergleichs_mail_fixture import (
     ORTSNAMEN, PRESET_NAME, TRENNER, build_result, golden_pfad, render_kanaele, render_mail,
@@ -68,9 +69,9 @@ def _ohne_ausnahmen(zeilen: list[str]) -> list[str]:
 
 
 def treffer(zeilen: list[str]) -> list[str]:
-    frags = _de_fragmente()
+    frags, en = _de_fragmente(), englische_texte(KATALOG, "vergleich", "allgemein", "mail")
     return [z for z in _ohne_ausnahmen(zeilen)
-            if re.search(r"[äöüÄÖÜß]", z) or any(f in z for f in frags)]
+            if re.search(r"[äöüÄÖÜß]", z) or any(deutsch_im_text(f, z, en) for f in frags)]
 
 
 def _englisch_alles() -> list[str]:
@@ -464,9 +465,11 @@ def test_telegram_ueberlauf_degeneriert_englisch():
         result.locations[0].location, name="Riesenname " * 500))
     nachrichten = render_compare_telegram(
         replace(result, locations=[riese, result.locations[1]]), lang="en")
-    assert len(nachrichten) == 3
-    assert klartext(nachrichten[2]).split("\n", 1)[0] == f"📍 {result.locations[1].location.name}"
-    assert len(nachrichten[2]) <= 4096
+    # #3869 AC-11: was neben dem Riesennamen nicht passt, folgt als Fortsetzung.
+    assert [klartext(n).split("\n", 1)[0] for n in nachrichten[1:]] == [
+        f"📍 {riese.location.name}", f"📍 {riese.location.name} (continued)",
+        f"📍 {result.locations[1].location.name}"]
+    assert len(nachrichten[3]) <= 4096
     assert "\n2 locations: " in klartext(nachrichten[0])
     assert not any(t("vergleich.telegram.uebersprungen", "en", n=1) in klartext(n) for n in nachrichten)
 

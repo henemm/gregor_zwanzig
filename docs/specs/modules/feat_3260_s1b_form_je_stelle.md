@@ -4,6 +4,7 @@ type: feature
 created: 2026-11-21
 updated: 2026-11-21
 status: approved
+superseded_by: [feat_3260_s1c_zusammenfassung_telegram (Known Limitation: STUNDEN_MARKE ohne Leser)]
 version: "1.0"
 tags: [issue-3260, issue-3255, adr-0127, adr-0124, metrik-katalog, metric-format, ausblick, stundenverlauf, schritt-1]
 supersedes: [feat_3097_orte_stundenverlauf_darstellung (Einfachformen Regen), fix_2049_ausblick_darstellungsform (AC-6)]

@@ -77,6 +77,11 @@ FRONTEND_GATE_PATH = Path(__file__).resolve().parent / "e2e_frontend_browser_gat
 # Nachweis behauptet. Damit das Artefakt nicht luegt, vermerkt write_verdict()
 # den uebersprungenen Lauf im Payload.
 SKIP_FRONTEND_GATE_VAR = "GZ_SKIP_FRONTEND_BROWSER_GATE"
+# Issue #3852: Live-Probe der Warnquellen-Zonenabdeckung. Pfad als MODUL-Attribut
+# (Muster FRONTEND_GATE_PATH), damit Tests auf echte Dateien zeigen koennen.
+WARNQUELLEN_PROBE_PATH = Path(__file__).resolve().parents[1] / "tools" / "warnquellen_probe.py"
+SKIP_WARNQUELLEN_PROBE_VAR = "GZ_SKIP_WARNQUELLEN_PROBE"
+_WARNQUELLEN_PREFIX = "src/services/official_alerts/"
 
 
 def _log(msg: str, stream=sys.stdout) -> None:
@@ -350,6 +355,119 @@ def _frontend_browser_gate(scope: str, checked: list | None = None) -> int:
     return 0
 
 
+def _beruehrt_warnquellen(changed: list | None) -> bool:
+    """None (Diff fehlgeschlagen) gilt konservativ als beruehrt (wie #1121)."""
+    return changed is None or any(str(p).startswith(_WARNQUELLEN_PREFIX) for p in changed)
+
+
+def _warnquellen_probe_laden():
+    """(Modul, None) oder (None, Ladefehler) -- im aufrufenden Interpreter."""
+    import importlib.util
+
+    try:
+        spec = importlib.util.spec_from_file_location(
+            "_warnquellen_probe_gate", str(WARNQUELLEN_PROBE_PATH))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+    except Exception as exc:  # noqa: BLE001 -- Ladefehler, Auswertung beim Aufrufer
+        return None, exc
+    return mod, None
+
+
+def _projekt_interpreter(repo: Path) -> list:
+    """Befehlspraefixe fuer den Projekt-Interpreter (uv-venv), in Vorrang-Reihenfolge."""
+    import shutil
+
+    kandidaten = []
+    if shutil.which("uv"):
+        kandidaten.append(["uv", "run", "--no-sync", "--project", str(repo), "python"])
+    venv_python = repo / ".venv" / "bin" / "python"
+    if venv_python.exists():
+        kandidaten.append([str(venv_python)])
+    return kandidaten
+
+
+def _warnquellen_probe_subprozess(kwargs: dict) -> dict | None:
+    """#3852: fehlen dem aufrufenden Python die Projektabhaengigkeiten (System-
+    ``python3`` ohne httpx), laeuft die Probe mit dem Projekt-Interpreter als
+    Unterprozess (``--json``). None = kein Interpreter lieferte einen Befund."""
+    import tempfile
+
+    probe = Path(WARNQUELLEN_PROBE_PATH).resolve()
+    repo = probe.parents[2]
+    with tempfile.TemporaryDirectory() as tmp:
+        args = ["--json"]
+        if kwargs.get("url"):
+            args += ["--url", str(kwargs["url"])]
+        if kwargs.get("timeout"):
+            args += ["--timeout", str(kwargs["timeout"])]
+        if kwargs.get("feed_bytes") is not None:
+            feed = Path(tmp) / "feed.zip"
+            feed.write_bytes(kwargs["feed_bytes"])
+            args += ["--feed-file", str(feed)]
+        for praefix in _projekt_interpreter(repo):
+            try:
+                proc = subprocess.run([*praefix, str(probe), *args], capture_output=True,
+                                      text=True, cwd=str(repo),
+                                      timeout=float(kwargs.get("timeout") or 30) + 120)
+                befund = json.loads(proc.stdout.strip().splitlines()[-1])
+            except (OSError, subprocess.SubprocessError, ValueError, IndexError):
+                continue
+            if isinstance(befund, dict):
+                return befund
+    return None
+
+
+def _warnquellen_probe_ausfuehren(kwargs: dict) -> dict | None:
+    """Befund der Probe; None = fail-soft (Modul fehlt/kaputt, #1558 AC-8)."""
+    mod, exc = _warnquellen_probe_laden()
+    if mod is not None:
+        return mod.probe(**kwargs)
+    if isinstance(exc, ImportError):
+        befund = _warnquellen_probe_subprozess(kwargs)
+        if befund is not None:
+            return befund
+    _log(f"WARN: Warnquellen-Probe {WARNQUELLEN_PROBE_PATH} nicht ladbar ({exc}) -- "
+         "Zonenpruefung der Warnquellen uebersprungen.", stream=sys.stderr)
+    return None
+
+
+def _warnquellen_probe_gate(changed: list | None, probe_result: dict | None = None,
+                            probe_kwargs: dict | None = None) -> int:
+    """Issue #3852: beruehrt der Aenderungssatz ``src/services/official_alerts/``,
+    muss die Live-Probe jede Warnzelle des Gesamtfeeds in der Zonenkarte finden.
+
+    ``probe_result`` (injiziert) ersetzt den Probe-Lauf; ``probe_kwargs`` gehen
+    an ``probe()``. Returns: 0 = durchlassen (auch Abruffehler, mit Warnung),
+    1 = unbekannte Zelle(n), Verdict verweigert.
+    """
+    if not _beruehrt_warnquellen(changed):
+        return 0
+    if os.environ.get(SKIP_WARNQUELLEN_PROBE_VAR) == "1":
+        _log(f"WARN: {SKIP_WARNQUELLEN_PROBE_VAR}=1 -- Warnquellen-Probe UEBERSPRUNGEN "
+             "(Notfall-Override, #3852). Zonenabdeckung der Warnquellen ist fuer diesen "
+             "Stand UNGEPRUEFT.", stream=sys.stderr)
+        return 0
+    if probe_result is None:
+        probe_result = _warnquellen_probe_ausfuehren(probe_kwargs or {})
+        if probe_result is None:
+            return 0
+    unbekannt = {n: b["cells"] for n, b in probe_result.items() if b.get("status") == "unknown"}
+    if unbekannt:
+        zellen = "; ".join(f"{n}: {', '.join(c)}" for n, c in unbekannt.items())
+        _log(f"FEHLER: unbekannte Warnzellen im Live-Feed ({zellen}) -- Zonenkarte "
+             "deckt den Feed nicht ab (Zonen-Drift wie #3848). Verdict verweigert. "
+             f"Echter Notfall: {SKIP_WARNQUELLEN_PROBE_VAR}=1 setzen (laut, ungeprueft).",
+             stream=sys.stderr)
+        return 1
+    fehler = {n: b.get("error") for n, b in probe_result.items() if b.get("status") != "ok"}
+    if fehler or not probe_result:
+        _log(f"WARN: Warnquellen-Zonenpruefung NICHT ERBRACHT (Abruffehler: "
+             f"{fehler or 'keine pruefbare Quelle'}) -- Verdict wird nicht blockiert, "
+             "Prod-Waechter check-gregor20 2d bleibt einziger Schutz.", stream=sys.stderr)
+    return 0
+
+
 _LANGS_HINWEIS = ("Nachweis ohne zweisprachigen Lauf — /e2e-verify mit beiden Nutzern "
                   "(de, en) ausführen und mit --langs de,en schreiben (Issue #2681).")
 
@@ -507,6 +625,10 @@ def write_verdict(verdict: str, findings_path: Path | None, e2e_path: Path | Non
     # wo `scope` noch gar nicht existiert.
     frontend_pages: list[str] = []
     if _frontend_browser_gate(scope, frontend_pages) != 0:
+        return 1
+    # Issue #3852: Aenderungssatz gegen dieselbe Basis wie die Scope-Erkennung.
+    warn_changed = _e2e_paths._git_diff_names(_scope_diff_base(sha), "HEAD", _verified_repo_dir())
+    if _warnquellen_probe_gate(warn_changed) != 0:
         return 1
     now = datetime.now(timezone.utc).isoformat()
     payload = {

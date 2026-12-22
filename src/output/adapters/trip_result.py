@@ -201,13 +201,13 @@ def _summary_to_rows(summary: AggregatedSummary) -> list[tuple[str, str]]:
 def _wintersport_default_config() -> list[MetricSpec]:
     """Default MetricSpec list for the wintersport profile (Spec §4.1).
 
-    Enables N/D + W/G thresholds + all wintersport tokens. No friendly form.
+    Enables N/D + W/G + all wintersport tokens. No friendly form.
     """
     return [
         MetricSpec(symbol="N", enabled=True),
         MetricSpec(symbol="D", enabled=True),
-        MetricSpec(symbol="W", enabled=True, threshold=10.0),
-        MetricSpec(symbol="G", enabled=True, threshold=20.0),
+        MetricSpec(symbol="W", enabled=True),
+        MetricSpec(symbol="G", enabled=True),
         # Issue #1435 E3b: Register-Kuerzel SD/NS24+/SL.
         MetricSpec(symbol="SD", enabled=True),
         MetricSpec(symbol="NS24+", enabled=True),

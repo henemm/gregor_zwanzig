@@ -1,0 +1,17 @@
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+tests/unit/test_compare_vertretungshinweis_aufrufer.py: 1 warning
+tests/tdd/test_3047_runde7_orte_kanaele.py: 36 warnings
+tests/tdd/test_3047_runde7_orte_luecken.py: 24 warnings
+tests/tdd/test_3047_runde7_orte_sms_kuerzung.py: 10 warnings
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-3909/src/services/scheduler_dispatch_service.py:653: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    entry["letzter_versand"] = _datetime.utcnow().isoformat() + "Z"
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+599 passed, 4 deselected, 73 warnings in 105.15s (0:01:45)
+--- go
+ok  	github.com/henemm/gregor-api/internal/scheduler	(cached)

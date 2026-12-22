@@ -235,7 +235,8 @@ def _alert_rule_from_dict(d: Dict[str, Any]) -> AlertRule:
 def _corridor_range_side(v: Any) -> Optional[float]:
     """Eine range-Seite defensiv zu float|None normalisieren (Adversary F001):
     nicht-castbare Werte (z.B. nicht-numerische Strings) degradieren zu None
-    statt einen spaeteren TypeError in corridor_inside() zu erzeugen.
+    statt einen spaeteren TypeError in einem Zahlenvergleich zu erzeugen
+    (der fruehere Abgleich ``corridor_inside()`` ist ohne Aufrufer, #3819).
     NaN/Infinity (json.load laesst beide durch) wuerden die Grenze sonst
     stillschweigend unwirksam machen -> nur endliche Werte werden akzeptiert."""
     if v is None:

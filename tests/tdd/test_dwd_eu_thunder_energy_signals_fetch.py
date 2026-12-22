@@ -29,6 +29,9 @@ RED-GRUND (heute, unveraenderter Code): `providers.dwd_eu.THUNDER_PARAMS`
 traegt nur `("lpi_con_max",)`; `ForecastDataPoint` hat weder
 `cape_ml_jkg` noch `convective_inhibition_jkg`.
 
+Seit #3878 kommen die Aufzeichnungen im Rahmen der neuen Ablage ueber den Server;
+die Erwartungswerte werden weiter aus den unveraenderten alten Dateien gelesen.
+
 Testart: Provider-Ebene, lokaler `ThreadingHTTPServer` (Muster
 test_dwd_eu_thunder_signal_fetch.py, `_dwd_eu_fixtures.eu_server` mit dem
 neuen `fixtures=`-Dispatch). Kein echtes Netz, trotzdem `pytestmark =
@@ -47,6 +50,7 @@ if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
 from app.config import Location  # noqa: E402
+from _dwd_neue_ablage import alte_aufzeichnung  # noqa: E402
 from tests.tdd._dwd_eu_fixtures import (  # noqa: E402
     ABRUZZEN, FIXTURE, FIXTURE_CAPE_CON, FIXTURE_CAPE_ML, FIXTURE_CIN_ML,
     dwd_eu, eu_server, kunst_raster, rohwert_an,
@@ -64,10 +68,10 @@ def _fixtures_dict() -> dict:
     drei neue), damit ein Test alle gleichzeitig unterschiedlich beantwortet
     bekommt (Muster: `_dwd_eu_fixtures.eu_server(..., fixtures=...)`)."""
     return {
-        "lpi_con_max": FIXTURE.read_bytes(),
-        "cape_ml": FIXTURE_CAPE_ML.read_bytes(),
-        "cape_con": FIXTURE_CAPE_CON.read_bytes(),
-        "cin_ml": FIXTURE_CIN_ML.read_bytes(),
+        "lpi_con_max": alte_aufzeichnung(FIXTURE.name),
+        "cape_ml": alte_aufzeichnung(FIXTURE_CAPE_ML.name),
+        "cape_con": alte_aufzeichnung(FIXTURE_CAPE_CON.name),
+        "cin_ml": alte_aufzeichnung(FIXTURE_CIN_ML.name),
     }
 
 

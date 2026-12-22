@@ -230,9 +230,9 @@ def test_ac2_orte_eingang_premium_gleich_sms(monkeypatch, mit, cloud_fmt):
     assert mit.kanaele == ["premium_sms"] and len(texte) == 1, mit
     sms_text = _orte_sms_text(mit, uid, p["id"])
 
-    # #3172 (ADR-0125): Bewoelkung als Token der Token-Zeile (``CT35@11``/``CT:SCT@11``).
-    # #2799 S7a2: 35 % liegt unter Gelb (allgemein 60) -> Null-Form ``CT-``.
-    assert re.search(r" CT(?::[A-Z]+|\d|-)", sms_text), sms_text
+    # #3172 (ADR-0125): Bewoelkung als Token der Token-Zeile (``CT35@11``), seit
+    # #3816 nie als Stufe. #2799 S7a2: 35 % liegt unter Gelb (allgemein 60) -> ``CT-``.
+    assert re.search(r" CT(?:\d|-)", sms_text), sms_text
     assert texte[0] == sms_text, (texte[0], sms_text)
     assert len(texte[0]) <= PREMIUM_GRENZE, texte[0]
 
@@ -303,6 +303,13 @@ def _teile(text: str) -> tuple[list[str], str]:
     return [kopf, *tokens[:start]], " ".join(tokens[start:])
 
 
+#: #3816: Wolken als Zahl (``CT40@4``) sind kuerzer als die fruehere Stufe
+#: (``CT:SCT@4``) -- Wind und Boeen ebenfalls immer gelb, damit der SMS-Text
+#: weiter ueber der Premium-Grenze liegt (Vorbedingung der Kuerzung).
+_AMPEL_UEBERLAENGE = {**_AMPEL_S7A2_IMMER_GELB, "wind": {"upper": {"yellow": 0}},
+                      "gust": {"upper": {"yellow": 0}}}
+
+
 def test_ac4_ueberlaenge_premium_kuerzt_vom_listenende_warnung_bleibt(monkeypatch, mit):
     """AC-4: SMS-Text > 153 Zeichen mit amtlicher Warnung -> Premium-Antwort
     hoechstens 153 Zeichen, Metrik-Tokens sind ein Anfangsstueck der SMS-Tokens
@@ -315,7 +322,7 @@ def test_ac4_ueberlaenge_premium_kuerzt_vom_listenende_warnung_bleibt(monkeypatc
     uid = frisches_profil()
     trip = _trip_anlegen(uid, sms=_liste(LANGE_LISTE), premium=_liste(["gust"]),
                          grund=GRUNDAUSWAHL + [m for m in LANGE_LISTE if m not in GRUNDAUSWAHL],
-                         warnungen=True, ampel_metriken=_AMPEL_S7A2_IMMER_GELB)
+                         warnungen=True, ampel_metriken=_AMPEL_UEBERLAENGE)
 
     premium_text = _trip_premium_ueber_eingang(monkeypatch, mit, uid, "heute")
     sms_text = _trip_sms(mit, uid, trip, "morning")

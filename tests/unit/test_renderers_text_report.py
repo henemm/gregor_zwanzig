@@ -60,8 +60,8 @@ def _wintersport_token_line(stage_name: str = "Stubaier") -> TokenLine:
     config = [
         MetricSpec(symbol="N", enabled=True),
         MetricSpec(symbol="D", enabled=True),
-        MetricSpec(symbol="W", enabled=True, threshold=10.0),
-        MetricSpec(symbol="G", enabled=True, threshold=20.0),
+        MetricSpec(symbol="W", enabled=True),
+        MetricSpec(symbol="G", enabled=True),
         MetricSpec(symbol="SD", enabled=True),
         MetricSpec(symbol="NS24+", enabled=True),
         MetricSpec(symbol="SL", enabled=True),

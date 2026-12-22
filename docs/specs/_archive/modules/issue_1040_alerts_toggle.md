@@ -4,6 +4,7 @@ type: module
 created: 2026-07-07
 updated: 2026-07-07
 status: implemented
+supersedes: [issue_1040_official_alerts_config_toggle]
 version: "1.0"
 tags: [compare, alerts, official-alerts, preset]
 ---

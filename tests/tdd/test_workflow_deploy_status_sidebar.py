@@ -159,6 +159,25 @@ def _setup_block() -> str:
     return setup.split("```bash\n", 1)[1].split("```", 1)[0]
 
 
+def _home_mit_plugin(home: Path) -> Path:
+    """Eigenes HOME (#3880: die echte Plugin-Liste wechselt mitten im Lauf).
+    Zwei falsche Einträge stehen vor dem des Nutzers; ihre Ordner existieren,
+    sonst fiele der Block auf .claude/hooks zurück statt sie zu wählen.
+    Liefert den richtigen Hook-Ordner (Kopie des echten Plugins)."""
+    for falsch in ("fremd", "projekt"):
+        (home / falsch / "core" / "hooks").mkdir(parents=True)
+    hooks = home / "nutzer" / "core" / "hooks"
+    shutil.copytree(WORKFLOW_PY.parent, hooks, ignore=shutil.ignore_patterns("__pycache__"))
+    liste = home / ".claude" / "plugins" / "installed_plugins.json"
+    liste.parent.mkdir(parents=True)
+    liste.write_text(json.dumps({"plugins": {
+        "fremdes-plugin@anderswo": [{"scope": "user", "installPath": str(home / "fremd")}],
+        "agent-os-openspec@henemm-private": [
+            {"scope": "project", "installPath": str(home / "projekt")},
+            {"scope": "user", "installPath": str(home / "nutzer")}]}}))
+    return hooks
+
+
 @needs_plugin
 @pytest.mark.parametrize("shell", ["bash", "zsh"])
 def test_f001_setup_block_laeuft_in_bash_und_zsh(tmp_path, shell):
@@ -166,12 +185,15 @@ def test_f001_setup_block_laeuft_in_bash_und_zsh(tmp_path, shell):
         pytest.skip(f"{shell} nicht vorhanden")
     skript = _setup_block() + '\nprintf "%s\\n" "$_H"\nwf deploy-config\n'
     env = {k: v for k, v in os.environ.items() if k != "CLAUDE_PLUGIN_ROOT"}
-    projekt = _projekt(tmp_path)
-    env.update(CLAUDE_PROJECT_DIR=str(projekt), OPENSPEC_ACTIVE_WORKFLOW="fix-4242-probe")
+    home = tmp_path / "home"
+    hooks = _home_mit_plugin(home)
+    projekt = _projekt(tmp_path / "projekt")
+    env.update(HOME=str(home), CLAUDE_PROJECT_DIR=str(projekt),
+               OPENSPEC_ACTIVE_WORKFLOW="fix-4242-probe")
     r = subprocess.run([shell, "-c", skript], cwd=projekt, env=env,
                        capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, f"{shell} Exit {r.returncode}: {r.stderr[-800:]}"
-    assert r.stdout.splitlines()[0] == str(WORKFLOW_PY.parent), r.stdout
+    assert r.stdout.splitlines()[0] == str(hooks), r.stdout
     assert "DEPLOY_CONFIGURED=yes" in r.stdout, r.stdout
 
 

@@ -746,7 +746,7 @@ class TestIssue940LabelInEmail:
         assert " NL" not in subj and not subj.startswith("NL"), \
             f"SMS-Kürzel 'NL' als eigenständiges Token in Betreff: {subj!r}"
 
-    # ── Blind spot 1: render_email body (_email_line + _h1) ───────────────────
+    # ── Blind spot 1: render_email body (_datablock_single + _h1) ─────────────
 
     def test_visibility_email_body_shows_sichtweite(self):
         """render_email: HTML-Body und Plaintext enthalten 'Sicht' (Alert-Kürzel, #952), nicht 'VS'."""

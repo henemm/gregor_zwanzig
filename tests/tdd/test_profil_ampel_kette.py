@@ -424,8 +424,8 @@ def test_kachel_toenung_folgt_der_ampel(metric_id, felder, ampel, erwartet, allg
     Wind/Böen, Regen, Regenwahrscheinlichkeit, Sicht."""
     from output.renderers.email.helpers import _pill_for_metric
     dps = [_dp(10, **felder), _dp(11, **felder)]
-    assert _pill_for_metric(metric_id, {}, dps, tz=TZ, ampel=ampel)[1] == erwartet
-    assert _pill_for_metric(metric_id, {}, dps, tz=TZ, ampel=ALLG)[1] == allgemein
+    assert _pill_for_metric(metric_id, dps, tz=TZ, ampel=ampel)[1] == erwartet
+    assert _pill_for_metric(metric_id, dps, tz=TZ, ampel=ALLG)[1] == allgemein
 
 
 def _briefing_segment():
@@ -457,7 +457,7 @@ def test_kachelreihe_reicht_die_ampel_an_jede_kachel(ampel, erwartet):
     und Böen 52 aus echten Segmentdaten."""
     from output.renderers.email.helpers import build_metrics_summary_pills
     pills = build_metrics_summary_pills(
-        [_briefing_segment()], ["temperature", "gust"], {}, tz=TZ, ampel=ampel)
+        [_briefing_segment()], ["temperature", "gust"], tz=TZ, ampel=ampel)
     assert [tone for _t, tone in pills] == erwartet
 
 
@@ -548,7 +548,7 @@ def test_vergleich_uebersicht_ohne_auswahl_folgt_der_ampel():
 def test_vergleich_ausblick_folgt_der_ampel(ampel, erwartet):
     """``_render_location_outlook`` -> ``render_outlook_table``: Wind 47 km/h."""
     from output.renderers.email.compare_html import _render_location_outlook
-    html = _render_location_outlook(_ort(ausblick=True), 0, ampel=ampel)
+    html = _render_location_outlook(_ort(ausblick=True), 0, ampel=ampel, time_window=(9, 16))
     assert f"background:{_tone_bg(erwartet)};" in html
     andere = "yellow" if erwartet == "orange" else "orange"
     assert f"background:{_tone_bg(andere)};" not in html
@@ -562,7 +562,8 @@ def test_vergleich_ausblick_mit_metrikauswahl_folgt_der_ampel(ampel, erwartet):
     im festen Zweig von ``render_outlook_table``. Wind 47 km/h: Skitouren
     orange, Allgemein gelb (Adversary-Nachbefund, AC-20 Kette)."""
     from output.renderers.email.compare_html import _render_location_outlook
-    html = _render_location_outlook(_ort(ausblick=True), 0, ["wind"], ampel=ampel)
+    html = _render_location_outlook(_ort(ausblick=True), 0, ["wind"], ampel=ampel,
+                                    time_window=(9, 16))
     assert f"background:{_tone_bg(erwartet)};" in html
     andere = "yellow" if erwartet == "orange" else "orange"
     assert f"background:{_tone_bg(andere)};" not in html
@@ -570,8 +571,10 @@ def test_vergleich_ausblick_mit_metrikauswahl_folgt_der_ampel(ampel, erwartet):
 
 def test_vergleich_ausblick_mit_metrikauswahl_unterscheidet_die_ampeln():
     from output.renderers.email.compare_html import _render_location_outlook
-    ski = _render_location_outlook(_ort(ausblick=True), 0, ["wind"], ampel=SKI)
-    allg = _render_location_outlook(_ort(ausblick=True), 0, ["wind"], ampel=ALLG)
+    ski = _render_location_outlook(_ort(ausblick=True), 0, ["wind"], ampel=SKI,
+                                   time_window=(9, 16))
+    allg = _render_location_outlook(_ort(ausblick=True), 0, ["wind"], ampel=ALLG,
+                                    time_window=(9, 16))
     assert ski != allg
 
 

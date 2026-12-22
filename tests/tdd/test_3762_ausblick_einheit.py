@@ -87,6 +87,32 @@ def _ausblick_werte(text: str, *, mit_doppelpunkt: bool) -> dict[str, str]:
     return aus
 
 
+#: #3840 (gedrehter Telegram-Ausblick): Einheit im Zeilennamen, Wert ohne Einheit;
+#: Windrichtung traegt keine Einheit im Namen und behaelt ``°`` am Wert.
+TELEGRAM_EINHEIT = {"wind_direction": "", "dewpoint": "°", "cloud_total": "%",
+                    "rain_probability": "%", "wind": "km/h", "precipitation": "mm"}
+#: Einheit der Uebersichtsform (``format_value``), die im Telegram am Namen steht.
+UEBERSICHT_EINHEIT = {"wind_direction": "", "dewpoint": "°C", "cloud_total": "%",
+                      "rain_probability": "%"}
+
+
+def _telegram_gedreht(text: str, lang: str) -> dict[str, str]:
+    """#3840: {metric_id: Wert des ERSTEN Ausblick-Tages} aus der gedrehten
+    Telegram-Tabelle; die Zeile muss ``Name Einheit`` heissen (Name aus dem
+    Katalog, Einheit von Hand oben)."""
+    from i18n import t
+    from tests.helpers.ausblick_gedreht import ausblick_lesen
+
+    ausblick = ausblick_lesen(text, t("telegram.kopf.ausblick", lang))
+    aus: dict[str, str] = {}
+    for mid, einheit in TELEGRAM_EINHEIT.items():
+        name = t(f"telegram.ausblick_zeile.{mid}", lang)
+        werte = ausblick.werte(f"{name} {einheit}" if einheit else name)
+        if werte:
+            aus[mid] = werte[0]
+    return aus
+
+
 def _soll_aus_zelle(metric_id: str, zelle: str) -> str:
     """Soll-Form (Orte-Uebersicht, ``format_value``) fuer die Zahl der Zelle."""
     zahl = re.match(r"-?\d+(?:\.\d+)?", zelle)
@@ -171,13 +197,14 @@ def test_ac1_trip_html_ausblick_grad_und_prozent_ohne_leerzeichen(monkeypatch, l
 @pytest.mark.parametrize("lang", LANGS)
 def test_ac2_trip_telegram_ausblick_ohne_leerzeichen(monkeypatch, lang):
     """GIVEN derselbe Trip WHEN das Trip-Telegram mit Ausblick gerendert wird
-    THEN ``WDir: 250°``, ``Cloud: 70%``, ``Rain%: 60%``, ``Dew: 8°C``."""
+    THEN (#3840, gedreht) ``Richtung 250°``, ``Wolken % 70``, ``Regen % 60``,
+    ``Taupkt ° 8``: Einheit im Zeilennamen, Wert ohne Leerzeichen-Einheit."""
     tg = _trip(monkeypatch, lang=lang)["telegram"]
-    werte = _ausblick_werte(tg, mit_doppelpunkt=True)
+    werte = _telegram_gedreht(tg, lang)
     for mid in ("wind_direction", "cloud_total", "rain_probability", "dewpoint"):
-        assert werte.get(mid) == TRIP_SOLL[mid], (
-            f"{lang}: Telegram-Ausblick {_label(mid)} = {werte.get(mid)!r}, "
-            f"Soll {TRIP_SOLL[mid]!r}\n" + "\n".join(_ausblick_zeilen(tg)))
+        soll = TRIP_SOLL[mid].removesuffix(UEBERSICHT_EINHEIT[mid])
+        assert werte.get(mid) == soll, (
+            f"{lang}: Telegram-Ausblick {mid} = {werte.get(mid)!r}, Soll {soll!r}\n{tg}")
 
 
 # ---------------------------------------------------------------------------
@@ -242,12 +269,14 @@ def test_ac3_orte_telegram_ausblick_wie_uebersicht(lang):
     nachrichten = _orte_telegram(lang)
     assert len(nachrichten) == 2, "Vorbedingung: zwei Orte mit Ausblick"
     for n in nachrichten:
-        werte = _ausblick_werte(n, mit_doppelpunkt=True)
+        # #3840: gedreht -- Wert + Einheit des Zeilennamens == Uebersichtsform.
+        werte = _telegram_gedreht(n, lang)
         assert set(werte) == set(EINHEIT_JE_METRIK), (werte, n)
         for mid in ("wind_direction", "dewpoint", "cloud_total", "rain_probability"):
-            assert werte[mid] == _soll_aus_zelle(mid, werte[mid]), (
-                f"{lang}: Telegram-Ausblick {_label(mid)} = {werte[mid]!r}, "
-                f"Uebersichtsform {_soll_aus_zelle(mid, werte[mid])!r}\n{n}")
+            ist = werte[mid] + UEBERSICHT_EINHEIT[mid]
+            assert ist == _soll_aus_zelle(mid, ist), (
+                f"{lang}: Telegram-Ausblick {mid} = {werte[mid]!r}, "
+                f"Uebersichtsform {_soll_aus_zelle(mid, ist)!r}\n{n}")
 
 
 @pytest.mark.parametrize("lang", LANGS)
@@ -295,10 +324,11 @@ def test_ac4_orte_mail_nur_text_ausblick_ohne_leerzeichen(lang):
 @pytest.mark.parametrize("lang", LANGS)
 def test_ac5_orte_telegram_kmh_und_mm_mit_leerzeichen(lang):
     """GIVEN Ausblick mit Wind und Niederschlag WHEN Orte-Telegram THEN
-    ``28 km/h`` und ``1.6 mm`` mit Leerzeichen."""
-    werte = _ausblick_werte(_orte_telegram(lang)[0], mit_doppelpunkt=True)
-    assert werte["wind"] == "28 km/h", werte
-    assert werte["precipitation"] == "1.6 mm", werte
+    ``28 km/h`` und ``1.6 mm`` mit Leerzeichen -- #3840 gedreht: Zeilen
+    ``Wind km/h``/``Regen mm`` (Einheit mit Leerzeichen im Namen), Werte 28/1.6."""
+    werte = _telegram_gedreht(_orte_telegram(lang)[0], lang)
+    assert werte["wind"] == "28", werte
+    assert werte["precipitation"] == "1.6", werte
 
 
 @pytest.mark.parametrize("lang", LANGS)
@@ -306,10 +336,13 @@ def test_ac5_trip_nur_text_und_telegram_kmh_und_mm_mit_leerzeichen(monkeypatch, 
     """GIVEN Trip-Ausblick WHEN Nur-Text-Mail und Telegram THEN ``20 km/h``
     und ``48.0 mm`` mit Leerzeichen."""
     aus = _trip(monkeypatch, lang=lang)
-    for kanal, dp in (("plain", False), ("telegram", True)):
-        werte = _ausblick_werte(aus[kanal], mit_doppelpunkt=dp)
-        assert werte.get("wind") == "20 km/h", (kanal, werte)
-        assert werte.get("precipitation") == "48.0 mm", (kanal, werte)
+    werte = _ausblick_werte(aus["plain"], mit_doppelpunkt=False)
+    assert werte.get("wind") == "20 km/h", ("plain", werte)
+    assert werte.get("precipitation") == "48.0 mm", ("plain", werte)
+    # #3840: Telegram gedreht -- Einheit (mit Leerzeichen) im Zeilennamen.
+    werte = _telegram_gedreht(aus["telegram"], lang)
+    assert werte.get("wind") == "20", ("telegram", werte)
+    assert werte.get("precipitation") == "48.0", ("telegram", werte)
 
 
 @pytest.mark.parametrize("lang", LANGS)
@@ -340,11 +373,11 @@ def test_ac5_ausblick_zelle_km_mit_leerzeichen(lang):
 @pytest.mark.parametrize("lang", LANGS)
 def test_ac6_orte_telegram_taupunkt_knapp_unter_null(lang):
     """GIVEN Taupunkt -0.3 an allen Ausblick-Punkten WHEN Orte-Telegram THEN
-    ``Dew: 0°C`` und nirgends ``-0``."""
+    ``Dew: 0°C`` und nirgends ``-0`` (#3840 gedreht: ``Taupkt ° 0``)."""
     for n in _orte_telegram(lang, _orte_result(taupunkt=-0.3)):
         block = "\n".join(_ausblick_zeilen(n))
         assert "-0" not in block, block
-        assert _ausblick_werte(n, mit_doppelpunkt=True)["dewpoint"] == "0°C", block
+        assert _telegram_gedreht(n, lang)["dewpoint"] == "0", block
 
 
 @pytest.mark.parametrize("lang", LANGS)

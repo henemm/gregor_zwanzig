@@ -1,6 +1,6 @@
 # ADR-0014: Telegram-Ausgabe — Multi-Bubble-Tabellenformat ersetzt Prosa
 
-- **Status:** Akzeptiert — teilweise abgelöst durch ADR-0136 (Kopf, amtliche Warnung und Kurzübersicht des Trip-Telegrams stehen seit #3712 in einer ersten Nachricht mit Achtung-Block; Segment-Tabellen, Ausblick und Aktionen bleiben)
+- **Status:** Akzeptiert — teilweise abgelöst durch ADR-0136 (Kopf, amtliche Warnung und Kurzübersicht des Trip-Telegrams stehen seit #3712 in einer ersten Nachricht mit Achtung-Block; Segment-Tabellen, Ausblick und Aktionen bleiben); Nr. 4 präzisiert durch ADR-0124 Nr. 7 (Kurzstil `telegram_style` ist wieder eine Einstellung, getrennt von der immer aktiven Kurzübersicht; Nachtrag 2026-12-05, #3818)
 - **Datum:** 2026-07-03
 - **Bezug:** GitHub-Issue #1001, `docs/specs/modules/feat_1001_telegram_redesign.md`,
   ADR-0004 (Signal entfernt), ADR-0012 (Telegram `parse_mode="HTML"`)
@@ -39,6 +39,13 @@ zitierbare Nachrichten ("Bubbles") mit Inline-Keyboard statt Text-Befehls-Hinwei
    mehr (`telegram_kurzform`-Schalter entfällt funktional), sondern fester Bestandteil
    jedes Briefings, und nutzt `metric_catalog.compact_label`/`col_label` als
    Kürzel-Quelle (dieselbe wie der E-Mail-Tabellenkopf) statt der SMS-Symbole.
+   > **Nachtrag 2026-12-05 (Issue #3818):** Nr. 4 gilt für die **Kurzübersicht** des
+   > Trip-Telegrams im Stil `rich`; sie ist weiterhin immer aktiv und steht seit ADR-0136
+   > (#3712) in der ersten Nachricht. Davon getrennt ist der **Kurzstil** (ganzer
+   > Telegram-Text in SMS-Form mit SMS-Kürzeln): Er ist wieder eine Einstellung
+   > (ADR-0124 Nr. 7, gilt für Briefing und Alarme), gespeichert als
+   > `report_config.telegram_style` (Trip) bzw. `display_config.telegram_style` (Orte).
+   > Der alte Schalter `telegram_kurzform` bleibt entfallen.
 5. **Aktionen per Inline-Keyboard statt Text-Footer:** Der bisherige
    "Befehle: report morning, ..."-Hinweis wird durch eine Aktionen-Bubble mit Buttons
    ersetzt. Text-Befehle bleiben über den bestehenden Parser weiter funktionsfähig.

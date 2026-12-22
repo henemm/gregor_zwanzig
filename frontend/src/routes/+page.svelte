@@ -27,6 +27,7 @@
 		nextPlannedTrip,
 		firstIncompleteCompare,
 		liveTrip,
+		tripCtaHref,
 		// Issue #1268 (AC-10): geteilte Slot-Aufloesung — NICHT nachbauen.
 		primarySendSlot
 	} from '$lib/utils/cockpitHelpers568.js';
@@ -139,19 +140,8 @@
 	const setupStepsTrip = $derived.by(() => (void $locale, nextPlanned ? setupStepTrip(nextPlanned) : []));
 	const setupStepsCompare = $derived.by(() => (void $locale, firstIncomplete ? setupStepCompare(firstIncomplete) : []));
 
-	// Issue #1743: der Versand steht unten im Reiter Wetter-Metriken (Anker #versand).
-	// Issue #2794 S3a: Metriken im Reiter Wetter, Versand im Reiter Zustellung.
-	const TRIP_TAB_MAP = ['etappen', 'etappen', 'wetter', 'zustellung#versand', 'zustellung#versand'];
-
-	function buildTripCtaHref(): string {
-		if (!nextPlanned) return '/trips/new';
-		const firstOpen = setupStepsTrip.findIndex((s) => !s.done);
-		if (firstOpen < 0) return `/trips/${nextPlanned.id}?tab=uebersicht`;
-		if (firstOpen === 0) return '/trips/new';
-		return `/trips/${nextPlanned.id}?tab=${TRIP_TAB_MAP[firstOpen]}`;
-	}
-
-	const tripCtaHref = $derived(buildTripCtaHref());
+	// Issue #3813 (AC-5): Ziel der Trip-Kachel = Reiter des ersten offenen Schritts (reine Funktion).
+	const tripCta = $derived(tripCtaHref(nextPlanned, setupStepsTrip));
 	// Issue #2521 S2 (AC-16): reiner Export, Ziel ohne angefangenen Vergleich = /compare/new.
 	const compareCtaHref = $derived(buildCompareCtaHref(firstIncomplete));
 
@@ -588,7 +578,7 @@
 								title={nextPlanned.name}
 								steps={setupStepsTrip}
 								ctaLabel={$t('home.planung.setup_fortsetzen')}
-								ctaHref={tripCtaHref}
+								ctaHref={tripCta}
 								secondary={{ label: $t('home.planung.oeffnen'), href: `/trips/${nextPlanned.id}?tab=uebersicht` }}
 							/>
 						{/if}

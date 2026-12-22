@@ -365,8 +365,12 @@ def test_ac2_vorschau_telegram_kurzform_ist_der_sms_text(env):
     vorschau = _vorschau(NUTZER_A, "cp-aufbau-kurz")
     versand = _versand(NUTZER_A, preset)
 
-    assert versand["telegram"] == versand["sms"], "Vorbedingung: Versand-Kurzform = SMS"
-    assert vorschau["telegram"] == vorschau["sms"], (
+    # #3758: Orte-Kurzform mehrzeilig, normalisiert Zeichen fuer Zeichen die SMS.
+    from tests.helpers.kurzform_zeilen import kurzform_als_sms
+
+    assert kurzform_als_sms(versand["telegram"]) == versand["sms"], (
+        "Vorbedingung: Versand-Kurzform = SMS")
+    assert kurzform_als_sms(vorschau["telegram"]) == vorschau["sms"], (
         "AC-2: Telegram-Vorschau im Kurzform-Stil muss der SMS-Text sein, war: "
         f"{vorschau['telegram'][:200]!r}"
     )
@@ -731,8 +735,14 @@ def test_f001_sms_zeigt_unmappbare_auswahl_in_vorschau_und_versand(env):
     for quelle, payload in (("Vorschau", vorschau), ("Versand", versand)):
         for kanal in ("sms", "telegram"):
             text = payload[kanal]
-            # Wire-Form "O1 <Token> O2 <Token>" (sms_format.md §5b, #3172)
+            # Wire-Form "O1 <Token> O2 <Token>" (sms_format.md §5b, #3172);
+            # #3758: die Telegram-Kurzform ist mehrzeilig, normalisiert die SMS.
+            from tests.helpers.kurzform_zeilen import kurzform_als_sms
             from tests.helpers.orte_sms import orte_teile
+
+            if kanal == "telegram":
+                text = kurzform_als_sms(text)
+                assert text == payload["sms"], (quelle, text)
 
             teile = orte_teile(text)
             assert [t.split(" ", 1)[0] for t in teile] == ["O1", "O2"], text

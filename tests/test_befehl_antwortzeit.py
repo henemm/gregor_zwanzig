@@ -140,7 +140,10 @@ from services import trip_report_scheduler as scheduler_mod  # noqa: E402
 from services.trip_command_processor import InboundMessage, TripCommandProcessor  # noqa: E402
 from services.trip_report_scheduler import TripReportSchedulerService  # noqa: E402
 from tests.helpers.transport_mitschrift import aufzeichner_installieren  # noqa: E402
-from tests.tdd.test_dwd_thunder_parallel_fetch import _dwd_server, _raster  # noqa: E402
+from _dwd_neue_ablage import gitter_lader, konstante_datei, kunst_gitter  # noqa: E402
+from tests.tdd.test_dwd_thunder_parallel_fetch import (  # noqa: E402
+    GITTER, _dwd_server, _raster,
+)
 from tests.tdd.test_kanaltreue_adhoc_antwort import (  # noqa: E402
     _TRANSPORT_ENV, _kennung, _nutzer_anlegen, _trip_anlegen,
 )
@@ -919,7 +922,7 @@ def test_ac10_aufruf_aus_dem_parallel_pool_bleibt_korrekt_ohne_deadlock(segment_
 # ---------------------------------------------------------------------------
 
 def _echtes_fenster(lat: float, lon: float):
-    fenster = dwd._decode_window(_raster(7.0), lat, lon)
+    fenster = dwd._decode_window(_raster(7.0), lat, lon, gitter_lader(GITTER))
     assert fenster is not None, "Vorbedingung: Rasterfenster dekodierbar"
     return fenster
 
@@ -1158,11 +1161,15 @@ def test_f003_laufendes_segment_bricht_nach_endgueltigem_ausfall_eines_anderen_a
 def test_f004_cache_mit_acht_ausschnitten_je_url_bleibt_unter_40_mb():
     """F004: Worst Case 8 Ausschnitte je URL ueber alle URLs gefuellt -> Gesamtspeicher
     hart < 40 MB (Gesamtbudget), URL-Grenze 2048 bleibt."""
-    vorlage = _echtes_fenster(KARNISCH.latitude, KARNISCH.longitude)
+    orte = [(44.0 + i, 8.0 + i) for i in range(8)]  # acht getrennte Gebiete
+    gitter = kunst_gitter("d2", orte)
+    inhalt = konstante_datei(gitter, 7.0)
+    vorlagen = [dwd._decode_window(inhalt, lat, lon, gitter_lader(gitter)) for lat, lon in orte]
     for url_nr in range(2 * dwd._RASTER_CACHE._max_urls):
-        for k in range(8):
-            dwd._RASTER_CACHE.put(f"http://acht.invalid/{url_nr}",
-                                  dataclasses.replace(vorlage, row0=k))
+        for vorlage in vorlagen:
+            dwd._RASTER_CACHE.put(f"http://acht.invalid/{url_nr}", vorlage)
+    assert {len(f) for f in dwd._RASTER_CACHE._data.values()} == {8}, (
+        "Vorbedingung: acht verschiedene Ausschnitte je URL")
     gesamt = sum(w.array.nbytes for f in dwd._RASTER_CACHE._data.values() for w in f)
     anzahl = sum(len(f) for f in dwd._RASTER_CACHE._data.values())
     assert gesamt < 40 * 1024 * 1024, f"F004: {gesamt / 1e6:.1f} MB (>= 40 MB)"

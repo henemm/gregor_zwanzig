@@ -165,6 +165,20 @@ def _dwd_raster_cache_leeren():
 
 
 @pytest.fixture(autouse=True)
+def _snowgrid_pause_zuruecksetzen():
+    """#3874: die Pause nach einem Ausfall des Schneedienstes ist prozessweit;
+    ohne Reset überspränge ein Test die Abrufe des nächsten. Nur wenn das Modul
+    ohnehin schon geladen ist."""
+    def _zuruecksetzen():
+        reset = getattr(sys.modules.get("providers.geosphere"), "reset_snowgrid_pause", None)
+        if reset is not None:
+            reset()
+    _zuruecksetzen()
+    yield
+    _zuruecksetzen()
+
+
+@pytest.fixture(autouse=True)
 def _telegram_herkunftsbeleg_leeren():
     """#1412 S4a: der Herkunftsbeleg ``_current_inbound_sender`` (Absender des
     laufenden Webhook-Updates) ist eine ContextVar im Haupt-Thread -- ein Test,
@@ -218,6 +232,9 @@ def _e2e_nachweis_nicht_veroeffentlichen():
     Bewusst ohne ``monkeypatch`` (Begruendung wie ``_core_auth_secret_configured``).
     """
     os.environ["GZ_E2E_PUBLISH"] = "0"
+    # #3852: die Warnquellen-Probe in write_verdict holt den echten DWD-Feed;
+    # die Kern-Schicht fasst nie echtes Netz an (auch nicht in Subprozessen).
+    os.environ["GZ_SKIP_WARNQUELLEN_PROBE"] = "1"
     yield
 
 
@@ -985,6 +1002,10 @@ def pytest_collection_modifyitems(config, items):
             for m in item.iter_markers("xdist_group")
         ):
             item.add_marker(pytest.mark.xdist_group(_ECHTDATEN_GRUPPE))
+    # Issue #3862: macOS-Volllauf verdreifacht die Zeitgrenzen (sonst wirkungslos).
+    from tests.helpers.plattform_timeout import wende_auf_config_an
+
+    wende_auf_config_an(config, items, sys.platform)
 
 
 class _XdistGruppenSuffix:
@@ -1036,6 +1057,10 @@ def pytest_configure(config):
     _XDIST_WORKER_ID = workerinput.get("workerid") if workerinput else None
     if not config.pluginmanager.has_plugin("gz-xdist-gruppen-suffix"):
         config.pluginmanager.register(_XdistGruppenSuffix(), "gz-xdist-gruppen-suffix")
+    # Issue #3884: ein zweiter Volllauf auf dem Rechner wartet hier.
+    from tests.helpers.volllauf_anmeldung import melde_volllauf_an
+
+    melde_volllauf_an(config)
 
 
 @pytest.hookimpl(hookwrapper=True)
@@ -1356,6 +1381,51 @@ def _install_mail_riegel(settings):
     return _restore
 
 
+def _install_ensemble_riegel():
+    """Issue #3834: Ensemble-Riegel ueber dem Kern-Waechter (Muster
+    ``_install_mail_riegel``). Der Guard laesst ``ensemble-api.open-meteo.com``
+    fuer Staging (#3348) als TEST_ACCESS durch -- der Host hat aber ein
+    Tageskontingent je IP, das Kern-Tests nicht verbrauchen duerfen. Sperrt
+    httpx-Anfragen an genau diesen Host; 127.0.0.1/localhost (Ersatzserver,
+    ``ensemble_base_host``-Umlenkung) gehen an die Guard-Funktion weiter.
+    Gibt eine Funktion zurueck, die den Vorgaenger wiederherstellt."""
+    import httpx
+
+    from app.egress_guard import EgressBlockedError
+
+    prev = httpx.HTTPTransport.handle_request
+
+    def _handle_request(self, request):
+        if (request.url.host or "").lower() == "ensemble-api.open-meteo.com":
+            raise EgressBlockedError(
+                "Kern-Testlauf: Zugriff auf ensemble-api.open-meteo.com "
+                "gesperrt (#3834, Tageskontingent je IP). Lokalen Ersatzserver "
+                "per ensemble_base_host nutzen oder Marker live/staging."
+            )
+        return prev(self, request)
+
+    httpx.HTTPTransport.handle_request = _handle_request
+
+    def _restore():
+        if httpx.HTTPTransport.handle_request is _handle_request:
+            httpx.HTTPTransport.handle_request = prev
+
+    return _restore
+
+
+@pytest.fixture(autouse=True)
+def _ensemble_cache_reset():
+    """Issue #3834: Cache, Locks und Pause des Ensemble-Kontingentschutzes je
+    Test leeren (Datenwurzel ist je Funktion bereits umgeleitet)."""
+    from providers import ensemble_cache
+
+    ensemble_cache.reset()
+    ensemble_cache.set_clock(None)
+    yield
+    ensemble_cache.reset()
+    ensemble_cache.set_clock(None)
+
+
 @pytest.fixture(autouse=True)
 def _egress_guard(request):
     """Issue #1337 Scheibe A: zentraler Egress-Waechter als Tripwire im
@@ -1395,9 +1465,11 @@ def _egress_guard(request):
     settings = _egress_guard_settings()
     install_egress_guard(settings)
     restore = _install_mail_riegel(settings)
+    restore_ensemble = _install_ensemble_riegel()
     try:
         yield
     finally:
+        restore_ensemble()
         restore()
         uninstall_egress_guard()
 

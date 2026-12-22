@@ -19,12 +19,14 @@ Stand: heute 06:00 · verglichen mit gestern 17:03 Uhr
 Abweichungs-Alarm · Open-Meteo
 ----- telegram -----
 <b>GR20 Golden · Segment 3 · ↑ Böen</b>
-Böen · Schwelle 20 km/h · 45 km/h ↑ 72 km/h · Änderung über
-Segment 3 · stärkste Stunde morgen 15:00
+
+🌬️ <b>Böen</b> 45 km/h → <b>72 km/h</b> ↑
+    Segment 3 · stärkste Stunde morgen 15:00
+<blockquote expandable>Schwelle 20 km/h · Änderung über
 Stunden (vorher → jetzt)
-14:00 | 40 → 66
+<pre>14:00 | 40 → 66
 15:00 | 45 → 72
-betroffen 13:00–18:00
-Stand: heute 06:00 · verglichen mit gestern 17:03 Uhr
+betroffen 13:00–18:00</pre></blockquote>
+<i>Stand: heute 06:00 · verglichen mit gestern 17:03 Uhr</i>
 ----- sms -----
 S3 Seg 3: G45->72@Do15 13-18

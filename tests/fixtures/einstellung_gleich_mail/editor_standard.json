@@ -169,8 +169,6 @@
      "col_label": "SnowH",
      "sms_code": "SD",
      "kuerzel_metric_id": "snow_depth",
-     "hourlySelectable": true,
-     "hourlyNotSelectableReason": "",
      "hourlyDefault": false,
      "hourlyMergeOnly": false,
      "hourly_legacy_keys": []
@@ -184,8 +182,6 @@
      "col_label": "NewSn",
      "sms_code": "NS",
      "kuerzel_metric_id": "fresh_snow",
-     "hourlySelectable": true,
-     "hourlyNotSelectableReason": "",
      "hourlyDefault": false,
      "hourlyMergeOnly": false,
      "hourly_legacy_keys": []
@@ -199,8 +195,6 @@
      "col_label": "Sun",
      "sms_code": "SU",
      "kuerzel_metric_id": "sunshine",
-     "hourlySelectable": false,
-     "hourlyNotSelectableReason": "Stuendlich nur als Einstrahlung (W/m²) verfuegbar, nicht als Sonnenstunden — die Bewölkung und der UV-Index beantworten dieselbe Frage stundengenau.",
      "hourlyDefault": false,
      "hourlyMergeOnly": false,
      "hourly_legacy_keys": []
@@ -214,8 +208,6 @@
      "col_label": "Wind",
      "sms_code": "W",
      "kuerzel_metric_id": "wind",
-     "hourlySelectable": true,
-     "hourlyNotSelectableReason": "",
      "hourlyDefault": true,
      "hourlyMergeOnly": false,
      "hourly_legacy_keys": [
@@ -231,8 +223,6 @@
      "col_label": "Cloud",
      "sms_code": "CT",
      "kuerzel_metric_id": "cloud_total",
-     "hourlySelectable": true,
-     "hourlyNotSelectableReason": "",
      "hourlyDefault": false,
      "hourlyMergeOnly": false,
      "hourly_legacy_keys": []
@@ -246,8 +236,6 @@
      "col_label": "Visib",
      "sms_code": "VS",
      "kuerzel_metric_id": "visibility",
-     "hourlySelectable": true,
-     "hourlyNotSelectableReason": "",
      "hourlyDefault": true,
      "hourlyMergeOnly": false,
      "hourly_legacy_keys": [
@@ -263,8 +251,6 @@
      "col_label": "Rain",
      "sms_code": "R",
      "kuerzel_metric_id": "precipitation",
-     "hourlySelectable": true,
-     "hourlyNotSelectableReason": "",
      "hourlyDefault": true,
      "hourlyMergeOnly": false,
      "hourly_legacy_keys": [
@@ -280,8 +266,6 @@
      "col_label": "UV",
      "sms_code": "UV",
      "kuerzel_metric_id": "uv_index",
-     "hourlySelectable": true,
-     "hourlyNotSelectableReason": "",
      "hourlyDefault": true,
      "hourlyMergeOnly": false,
      "hourly_legacy_keys": [
@@ -297,8 +281,6 @@
      "col_label": "Temp",
      "sms_code": "D",
      "kuerzel_metric_id": "temperature_day_high",
-     "hourlySelectable": true,
-     "hourlyNotSelectableReason": "",
      "hourlyDefault": true,
      "hourlyMergeOnly": false,
      "hourly_legacy_keys": [
@@ -314,8 +296,6 @@
      "col_label": "Thdr",
      "sms_code": "TH",
      "kuerzel_metric_id": "thunder",
-     "hourlySelectable": true,
-     "hourlyNotSelectableReason": "",
      "hourlyDefault": true,
      "hourlyMergeOnly": false,
      "hourly_legacy_keys": [
@@ -331,8 +311,6 @@
      "col_label": "Temp",
      "sms_code": "L",
      "kuerzel_metric_id": "temperature_day_low",
-     "hourlySelectable": true,
-     "hourlyNotSelectableReason": "",
      "hourlyDefault": true,
      "hourlyMergeOnly": false,
      "hourly_legacy_keys": [
@@ -348,8 +326,6 @@
      "col_label": "Gust",
      "sms_code": "G",
      "kuerzel_metric_id": "gust",
-     "hourlySelectable": true,
-     "hourlyNotSelectableReason": "",
      "hourlyDefault": true,
      "hourlyMergeOnly": false,
      "hourly_legacy_keys": [
@@ -365,8 +341,6 @@
      "col_label": "0°Line",
      "sms_code": "FZ",
      "kuerzel_metric_id": "freezing_level",
-     "hourlySelectable": true,
-     "hourlyNotSelectableReason": "",
      "hourlyDefault": false,
      "hourlyMergeOnly": false,
      "hourly_legacy_keys": []
@@ -380,8 +354,6 @@
      "col_label": "Rain%",
      "sms_code": "PR",
      "kuerzel_metric_id": "rain_probability",
-     "hourlySelectable": true,
-     "hourlyNotSelectableReason": "",
      "hourlyDefault": true,
      "hourlyMergeOnly": false,
      "hourly_legacy_keys": [
@@ -397,8 +369,6 @@
      "col_label": "WDir",
      "sms_code": "WD",
      "kuerzel_metric_id": "wind_direction",
-     "hourlySelectable": true,
-     "hourlyNotSelectableReason": "",
      "hourlyDefault": false,
      "hourlyMergeOnly": true,
      "hourly_legacy_keys": [
@@ -414,8 +384,6 @@
      "col_label": "Feels",
      "sms_code": "FL",
      "kuerzel_metric_id": "wind_chill_day_low",
-     "hourlySelectable": true,
-     "hourlyNotSelectableReason": "",
      "hourlyDefault": true,
      "hourlyMergeOnly": false,
      "hourly_legacy_keys": [
@@ -431,8 +399,6 @@
      "col_label": "Feels",
      "sms_code": "FD",
      "kuerzel_metric_id": "wind_chill_day_high",
-     "hourlySelectable": true,
-     "hourlyNotSelectableReason": "",
      "hourlyDefault": true,
      "hourlyMergeOnly": false,
      "hourly_legacy_keys": [
@@ -448,8 +414,6 @@
      "col_label": "Humid",
      "sms_code": "HU",
      "kuerzel_metric_id": "humidity",
-     "hourlySelectable": true,
-     "hourlyNotSelectableReason": "",
      "hourlyDefault": false,
      "hourlyMergeOnly": false,
      "hourly_legacy_keys": []
@@ -463,8 +427,6 @@
      "col_label": "Dew",
      "sms_code": "DP",
      "kuerzel_metric_id": "dewpoint",
-     "hourlySelectable": true,
-     "hourlyNotSelectableReason": "",
      "hourlyDefault": false,
      "hourlyMergeOnly": false,
      "hourly_legacy_keys": []
@@ -478,8 +440,6 @@
      "col_label": "SnowL",
      "sms_code": "SL",
      "kuerzel_metric_id": "snowfall_limit",
-     "hourlySelectable": true,
-     "hourlyNotSelectableReason": "",
      "hourlyDefault": false,
      "hourlyMergeOnly": false,
      "hourly_legacy_keys": []
@@ -493,8 +453,6 @@
      "col_label": "PType",
      "sms_code": "PT",
      "kuerzel_metric_id": "precip_type",
-     "hourlySelectable": true,
-     "hourlyNotSelectableReason": "",
      "hourlyDefault": false,
      "hourlyMergeOnly": false,
      "hourly_legacy_keys": []
@@ -508,8 +466,6 @@
      "col_label": "CldLow",
      "sms_code": "CL",
      "kuerzel_metric_id": "cloud_low",
-     "hourlySelectable": true,
-     "hourlyNotSelectableReason": "",
      "hourlyDefault": false,
      "hourlyMergeOnly": false,
      "hourly_legacy_keys": []
@@ -523,8 +479,6 @@
      "col_label": "CldMid",
      "sms_code": "CM",
      "kuerzel_metric_id": "cloud_mid",
-     "hourlySelectable": true,
-     "hourlyNotSelectableReason": "",
      "hourlyDefault": false,
      "hourlyMergeOnly": false,
      "hourly_legacy_keys": []
@@ -538,8 +492,6 @@
      "col_label": "CldHi",
      "sms_code": "CH",
      "kuerzel_metric_id": "cloud_high",
-     "hourlySelectable": true,
-     "hourlyNotSelectableReason": "",
      "hourlyDefault": false,
      "hourlyMergeOnly": false,
      "hourly_legacy_keys": []
@@ -553,8 +505,6 @@
      "col_label": "Press",
      "sms_code": "HP",
      "kuerzel_metric_id": "pressure",
-     "hourlySelectable": true,
-     "hourlyNotSelectableReason": "",
      "hourlyDefault": false,
      "hourlyMergeOnly": false,
      "hourly_legacy_keys": []

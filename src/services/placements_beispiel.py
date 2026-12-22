@@ -20,7 +20,7 @@ from app.models import (
 )
 from utils.timezone import local_hour, to_utc, tz_for_coords
 
-VERSION = 2
+VERSION = 6
 #: Ort des Beispiels (Innsbruck); die Zone kommt aus den Koordinaten wie bei
 #: jedem Ort (kein festes Zonen-Literal, #1402).
 LAT, LON = 47.27, 11.39

@@ -1,0 +1,51 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 19%]
+........................................................................ [ 38%]
+........................................................................ [ 57%]
+........................................................................ [ 77%]
+..........................F............................................. [ 96%]
+..............                                                           [100%]
+=================================== FAILURES ===================================
+_ test_ac6_vorwaermen_laedt_hoechstens_zwei_fenster_gleichzeitig_und_ueberlappt_wartezeit _
+[gw1] darwin -- Python 3.12.16 /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3856-macos-basis/.venv/bin/python
+tests/test_befehl_antwortzeit.py:461: in test_ac6_vorwaermen_laedt_hoechstens_zwei_fenster_gleichzeitig_und_ueberlappt_wartezeit
+    assert gesamt_s < 0.75 * seriell_s, (
+E   AssertionError: AC-6: Gesamtzeit 4.11 s ist nicht < 0,75 x serielle Summe (5.03 s) -- Wartezeiten ueberlappen nicht
+E   assert 4.109789916779846 < (0.75 * 5.025256667053327)
+------------------------------ Captured log call -------------------------------
+WARNING  dwd:before_sleep.py:65 Retrying providers.dwd.DwdDirectProvider._thunder_request in 2.0 seconds as it raised ConnectError: [Errno 54] Connection reset by peer.
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3856-macos-basis/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+tests/conftest.py:130
+tests/conftest.py:130
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3856-macos-basis/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+tests/tdd/test_einstellung_gleich_mail_validatoren.py: 75 warnings
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3856-macos-basis/src/services/scheduler_dispatch_service.py:653: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    entry["letzter_versand"] = _datetime.utcnow().isoformat() + "Z"
+
+tests/tdd/test_bug305_mobile_email.py::TestMobileCompactLayoutPlaywright::test_desktop_only_hidden_at_375px
+tests/tdd/test_bug305_mobile_email.py::TestMobileLayoutPlaywright::test_table_has_no_internal_overflow_at_375px
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3856-macos-basis/.venv/lib/python3.12/site-packages/_pytest/fixtures.py:1392: PytestRemovedIn10Warning: Class-scoped fixtures defined as instance methods are deprecated.
+  Instance attributes set in the 'html_path' fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use a @classmethod decorator below @pytest.fixture and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_befehl_antwortzeit.py::test_ac6_vorwaermen_laedt_hoechstens_zwei_fenster_gleichzeitig_und_ueberlappt_wartezeit
+1 failed, 373 passed, 83 warnings in 190.90s (0:03:10)

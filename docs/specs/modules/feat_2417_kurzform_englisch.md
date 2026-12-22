@@ -4,6 +4,7 @@ type: module
 created: 2026-09-27
 updated: 2026-09-27
 status: implemented
+superseded_by: [feat_3260_s4a_oberflaeche_checkliste_kuerzel (AC-9, AC-10)]
 version: "1.1"
 tags: [befehle, kurzform, premium-sms, telegram, metrik-katalog, englisch]
 ---
@@ -168,6 +169,8 @@ Wie beim Trip fehlt eine HELP-Zeile, weil der Nutzer die Liste gerade liest. Die
   - Test: `test_kurzform_befehle_englisch.py::test_help_kurzform_ist_der_freigegebene_wortlaut` vergleicht die über Premium-SMS tatsächlich versendete Antwort mit dem Wortlaut aus dieser Spec. Zusätzlich prüft er, dass jede Befehlszeile aus `_COMMAND_SPECS` (`wort_en` + `wirkung_en`) abgeleitet ist, damit ein neuer Befehl nicht ohne Wirkungstext erscheint. Außerdem prüft er Segmentzahl ≤ 3 und GSM-7-Sauberkeit (kein `–`/`→`/`°`, keine Emojis).
 
 ### D. CODES
+
+> **Teilweise überholt (#3814, Spec `feat_3260_s4a_oberflaeche_checkliste_kuerzel.md`):** In AC-9 und AC-10 entfällt das Kürzel `C` (Vorhersage-Verlässlichkeit) aus CODES/KUERZEL, weil es in keiner SMS vorkommt (ADR-0093, #2233). Der Abschnitt „Weitere“/*More* lautet jetzt `SD …, Z:/MAX/M: …`.
 
 - **AC-9:** Given die Antwort auf `CODES`/`KUERZEL` ist nach AC-4/AC-5 englisch (Premium-SMS immer, Telegram bei gesendetem englischem Wort `CODES`) / When die Antwort aufgebaut wird / Then enthält sie jedes Kürzel aus `SMS_SYMBOL_BY_METRIC` und `SMS_MULTI_SYMBOLS_BY_METRIC` (die tatsächlich gesendeten Ausgabe-Kürzel) mit einer kurzen englischen Bedeutung, dazu die übrigen Bausteine aus `builder.py` außer `DBG` (`SD`, `C`, `Z:`, `MAX`, `M:`, `VR:`, `VT:`, `X?`), die Formatzeichen der Kurzform-Grammatik (Etappen-Präfix `E<N>`, Stunden-Marker `@`, Spitze `(…)`, Bereich `D13/27`, Hagel-Suffix `+HL`, Null-Form `-`, Lücken-Marker `?`) und einen eigenen Abschnitt „Alerts" mit den zehn Warn-Kürzeln aus `HAZARD_SMS_SYMBOLS` samt Stufen `L/M/H` — und braucht höchstens 5 Segmente.
   - Der Text entspricht **zeichengenau** dem „Verbindlichen Wortlaut" oben (`test_codes_ist_der_freigegebene_wortlaut`).

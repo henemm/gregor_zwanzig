@@ -3,8 +3,9 @@ entity_id: feat_1737_alarm_stundenzeilen
 type: feature
 issue: 1737
 created: 2026-10-20
-updated: 2026-10-21
-status: draft
+updated: 2026-12-05
+status: implemented
+superseded_by: [feat_3260_s2d_orte_alarm_roh_einfach (AC-5: Orts-Alarm-Stundenwerte immer roh)]
 version: "1.1"
 workflow: feat-1737-alarm-stundenzeilen
 tags: [alarm, renderer, stundenzeilen, trip, ortsvergleich]

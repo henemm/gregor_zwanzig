@@ -109,7 +109,7 @@ def _ausblick_fuer(i: int) -> list:
     from tests.helpers.vergleichs_mail_fixture import _dp
 
     return [
-        _dp(datetime(2026, 10, 30, 0, 0) + timedelta(days=d, hours=s), i, 8 + s // 2)
+        _dp(datetime(2026, 10, 30, 8, 0) + timedelta(days=d, hours=s // 3), i, 8 + s // 2)
         for d in range(3) for s in range(0, 24, 3)
     ]
 
@@ -450,10 +450,11 @@ def soll_stundenverlauf(roh: dict, standard: tuple[str, ...]) -> Optional[list[s
 
 def _stuendlich_waehlbar() -> set[str]:
     """Register-Kennungen ohne die vom Stundenverlauf ausgenommenen (AC-11,
-    benannte Register-Menge, keine Aufloesung)."""
-    from output.renderers.compare_hourly_metric_ids import HOURLY_EXCLUDED_METRIC_IDS
+    Sperre aus dem Katalog, keine Aufloesung; #3819: ``stellen_sperre`` statt
+    der frueheren Handliste)."""
+    from app.metric_catalog import stellen_sperre
 
-    return {m.id for m in _katalog()} - HOURLY_EXCLUDED_METRIC_IDS
+    return {m.id for m in _katalog() if not stellen_sperre(m.id, "hourly", "compare")}
 
 
 def soll_ausblick(roh: dict) -> Optional[list[str]]:

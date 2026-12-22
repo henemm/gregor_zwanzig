@@ -123,9 +123,10 @@ test.describe('Issue #302 — Trip-Detail-Seite Redesign', () => {
 
 	// -------------------------------------------------------------------------
 	// Übersicht-Tab: die vier DetailCards (AC-4a–d, detail-card-*) sind mit #409
-	// abgelöst (Übersicht = FullProfile + StageList, HubOverview.svelte) und waren
-	// seither test.skip; mit #3207 entfernt (0 Treffer für detail-card- in
-	// frontend/src). Nachfolger: trip-detail-overview-left.spec.ts AC-2 bis AC-10.
+	// abgelöst (Übersicht = FullProfile + Etappenzeilen TripStageRow, HubOverview.svelte)
+	// und waren seither test.skip; mit #3207 entfernt (0 Treffer für detail-card- in
+	// frontend/src). Nachfolger: trip-detail-overview-left.spec.ts (#3774 auf die
+	// Etappenzeilen umgestellt) und trip-hub-etappenliste-titel.spec.ts.
 
 	// -------------------------------------------------------------------------
 	// Danger-Zone — entfernt 2026-07-13: danger-zone-Konzept abgebaut, s.

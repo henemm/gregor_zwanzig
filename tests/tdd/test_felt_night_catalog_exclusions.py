@@ -86,8 +86,9 @@ class TestCatalogAndApi:
 class TestFeltNightIsNeverAnHourlyColumn:
 
     def test_trip_channel_layout_excludes_felt_night_from_columns(self):
-        """Trip-Mail-Seite: ``NO_HOURLY_COLUMN_METRIC_IDS`` (email/helpers.py)
-        muss den neuen Eintrag fuehren -- sonst erscheint eine
+        """Trip-Mail-Seite: ``NO_HOURLY_COLUMN_METRIC_IDS`` (email/helpers.py,
+        seit #3819 Alias auf ``FENSTER_METRIC_IDS``) muss den Eintrag
+        fuehren -- sonst erscheint eine
         Tabellenspalte „Gefuehlte Nacht“ mit Stundenwerten, die es gar
         nicht gibt."""
         from output.renderers.email.helpers import NO_HOURLY_COLUMN_METRIC_IDS
@@ -121,24 +122,20 @@ class TestFeltNightIsNeverAnHourlyColumn:
         )
 
     def test_compare_hourly_excludes_felt_night_with_reason(self):
-        """Ortsvergleich-Seite: ``HOURLY_EXCLUDED_METRIC_IDS`` +
-        ``HOURLY_EXCLUSION_REASON`` (compare_hourly_metric_ids.py:59/70-73)
-        muessen den neuen Eintrag ebenfalls fuehren -- sonst zeigt der
-        Vergleichs-Stundenverlauf eine Geisterspalte, die kein Test
-        bemerkt."""
+        """Ortsvergleich-Seite: der Stundenverlauf bietet die Groesse nicht
+        an (``hourly_selectable_metric_ids``) und verwirft sie aus einer
+        gespeicherten Auswahl -- sonst zeigt der Vergleichs-Stundenverlauf eine
+        Geisterspalte. #3819: der Grund kommt aus dem Katalog
+        (``stellen_sperre(., "hourly", .)`` = ``kein_stundenwert``); die frueheren
+        Begruendungstexte (``HOURLY_EXCLUSION_REASON``) hatten keinen Leser."""
+        from app.metric_catalog import stellen_sperre
         from output.renderers.compare_hourly_metric_ids import (
-            HOURLY_EXCLUDED_METRIC_IDS, HOURLY_EXCLUSION_REASON,
+            hourly_selectable_metric_ids, resolve_hourly_metric_ids,
         )
 
-        assert NIGHT_METRIC in HOURLY_EXCLUDED_METRIC_IDS, (
-            f"{NIGHT_METRIC!r} fehlt in HOURLY_EXCLUDED_METRIC_IDS "
-            f"({sorted(HOURLY_EXCLUDED_METRIC_IDS)})."
-        )
-        reason = HOURLY_EXCLUSION_REASON.get(NIGHT_METRIC)
-        assert reason and len(reason) >= 15, (
-            f"HOURLY_EXCLUSION_REASON fuehrt keine (oder eine zu kurze) "
-            f"Begruendung fuer {NIGHT_METRIC!r}: {reason!r}"
-        )
+        assert NIGHT_METRIC not in hourly_selectable_metric_ids()
+        assert NIGHT_METRIC not in resolve_hourly_metric_ids([NIGHT_METRIC, "temperature"])
+        assert stellen_sperre(NIGHT_METRIC, "hourly", "compare") == "kein_stundenwert"
 
 
 if __name__ == "__main__":  # pragma: no cover

@@ -13,9 +13,12 @@ die Katalog-``compact_label`` gemappt.
 from __future__ import annotations
 
 import inspect
+from collections import Counter
 import re
+import unicodedata
 from dataclasses import dataclass
 from datetime import date
+from functools import lru_cache
 from typing import TYPE_CHECKING, Optional
 from zoneinfo import ZoneInfo
 
@@ -29,14 +32,17 @@ from app.ampel import (
     AMPEL_RELATIV, ampel_schaerfe, ampel_stufe, faerbt_an, gelb_oder_schlechter, hat_ampel,
     resolve_ampel, schlimmster_index, thunder_color,
 )
-from app.metric_catalog import get_metric
+from app.metric_catalog import LUECKEN_FELD, get_metric
 from i18n import Lang, fmt_date, t, tn
+from i18n.catalog import get_catalog
 from i18n.format import fmt_date_numeric
 from app.models import SegmentWeatherData, StabilityResult, ThunderLevel, UnifiedWeatherDisplayConfig
 from utils.timezone import local_dt, local_hour
 
 from output.renderers.alert.render import _esc
-from output.renderers.fallback_notice import build_fallback_lines, select_fallback_meta
+from output.renderers.fallback_notice import (
+    build_fallback_lines, select_fallback_meta, trip_gewitter_satz,
+)
 from output.renderers.telegram_blocks import (
     AMPEL_PUNKT, aufklappbar, pre_tabelle, stunde, warn_zeile, wert_zeile,
 )
@@ -48,8 +54,10 @@ from output.renderers.day_window import (
     DAY_WINDOW_END_HOUR, DAY_WINDOW_START_HOUR, build_day_window_points,
     hiking_field_min_max_ts, night_temp_min_c, night_wind_chill_min_c,
 )
-from app.thunder_scale import thunder_label
-from output.metric_format import NO_VALUE, messwerte, mit_einheit
+from app.thunder_scale import mit_luecke, thunder_label
+from output.metric_format import (
+    NO_VALUE, ausblick_wert, gewitter_stufenwort, messwerte, mit_einheit,
+)
 from output.renderers.compare_outlook_metric_ids import outlook_columns
 from output.renderers.email.helpers import (
     fmt_bezug_hinweis, fmt_bezug_wert, fmt_val, format_trend_tokens,
@@ -80,6 +88,10 @@ _TG_PROSE_WIDTH = 56
 # den breitest moeglichen Zellwerten — siehe
 # tests/tdd/test_issue_1001_telegram_bubbles.py::TestAC9TableWidthLimitStructural.
 _TG_TABLE_WIDTH = 32
+
+# #3869 (AC-4): breiteste Zelle des gedrehten Ausblicks ("-12/-10"); breitere
+# Werte (lange Woerter, Bezugshoehen) stehen unter der Tabelle.
+_AUSBLICK_ZELLE_MAX = 7
 
 
 def _col_key(metric_id: str) -> Optional[str]:
@@ -267,6 +279,20 @@ def _day_window_hail_note(
     ]))
 
 
+def _day_window_thunder_gap(
+    segments: list[SegmentWeatherData],
+    night_weather: Optional["NormalizedTimeseries"],
+    tz: ZoneInfo,
+    *,
+    start_hour: int = DAY_WINDOW_START_HOUR,
+    end_hour: int = DAY_WINDOW_END_HOUR,
+) -> bool:
+    """Issue #3903: fehlen Gewitterdaten in DERSELBEN Tagesfenster-Punktmenge
+    wie ``_day_window_thunder_severity``? Fuer Fusszeile und Kurzuebersicht."""
+    return any(getattr(dp, "thunder_gap", False) for dp in build_day_window_points(
+        segments, night_weather, tz, start_hour=start_hour, end_hour=end_hour))
+
+
 def _day_window_rows(
     segments: list[SegmentWeatherData],
     night_weather: Optional["NormalizedTimeseries"],
@@ -367,12 +393,17 @@ def _tg_day_footer(
     # NONE bewusst mit eigenem Zweig (Datenluecke "?" statt Fehl-Entwarnung,
     # Issue #1331).
     if "thunder" in enabled:
+        luecke = _day_window_thunder_gap(  # Issue #3903
+            segments, night_weather, tz,
+            start_hour=day_window_start_hour, end_hour=day_window_end_hour)
         if max_thunder_sev == 0:
             # Issue #1331: Ziel-Datenluecke darf keine positive Entwarnung
             # "kein" vortaeuschen -- Unsicherheitsmarker statt Fehl-Entwarnung.
-            thunder_word = "?" if has_gap else thunder_label(ThunderLevel.NONE, lang=lang)
+            thunder_word = ("?" if has_gap or luecke
+                            else thunder_label(ThunderLevel.NONE, lang=lang))
         else:
-            thunder_word = thunder_label(_SEV_TO_THUNDER_LEVEL[max_thunder_sev], lang=lang)
+            thunder_word = mit_luecke(
+                thunder_label(_SEV_TO_THUNDER_LEVEL[max_thunder_sev], lang=lang), luecke)
         # Issue #2176: ⚡ ist hier das Ereignis-Symbol unmittelbar vor dem
         # Stufenwort. Bei "leicht" traegt die Fusszeile stattdessen die
         # Luftmassen-Beschriftung -- kanaltypisch kurz, ohne CAPE-Wert und
@@ -533,8 +564,8 @@ def _amtliche_warnungen(
     ordered = _sort_notices(notices)
     zeilen = [warn_zeile(
         _level_emoji(n.alert.level), _display_label(n.alert, lang=lang),
-        _format_validity(n.alert, tz=tz, lang=lang) if n.alert.valid_from and n.alert.valid_to
-        else "", n.scope_label,
+        _format_validity(n.alert, tz=tz, lang=lang, telegram=True)
+        if n.alert.valid_from and n.alert.valid_to else "", n.scope_label,
     ) for n in ordered]
     quellen = [" · ".join(dict.fromkeys(
         official_alert_source_label(a.source, lang=lang) for a in alerts))]
@@ -652,6 +683,7 @@ def _overview_teile(
     has_gap: bool = False,
     day_thunder_sev: Optional[int] = None,
     day_thunder_hail_note: Optional[str] = None,
+    day_thunder_gap: bool = False,
     ampel: dict, lang: Lang = "de",
     format_modes: Optional[dict[str, str]] = None,
 ) -> str:
@@ -730,7 +762,9 @@ def _overview_teile(
 
     hits = [r for rows in seg_tables for r in rows if r.get(key) is not None]
     if not hits and hiking is None:
-        return label, NO_VALUE, None, _KEINE_SCHAERFE, NO_VALUE
+        # Issue #3903: ohne einen Stundenwert, aber Gewitterdaten fehlen => `?`.
+        leer = mit_luecke(NO_VALUE, day_thunder_gap and metric_id in LUECKEN_FELD)
+        return label, leer, None, _KEINE_SCHAERFE, leer
 
     stufe: tuple[Optional[str], tuple] = (None, _KEINE_SCHAERFE)
     try:
@@ -792,7 +826,7 @@ def _overview_teile(
                 # Fusszeile (thunder_label ueber die kanonische Ordnung,
                 # #1474) — die Bubble traegt genau EINE Gewitter-Aussage.
                 if day_thunder_sev == 0:
-                    value = ("?" if has_gap
+                    value = ("?" if has_gap or day_thunder_gap
                              else thunder_label(ThunderLevel.NONE, lang=lang))
                 else:
                     value = thunder_label(
@@ -800,8 +834,9 @@ def _overview_teile(
                     stufe = _gewitter_stufe(_SEV_TO_THUNDER_LEVEL[day_thunder_sev], ampel=ampel)
                     # Issue #2205 (AC-15/16): Hagel aus derselben
                     # Tagesfenster-Quelle wie die Fusszeile.
-                    if day_thunder_hail_note:
-                        value = f"{value} · {day_thunder_hail_note}"
+                    value = mit_luecke(
+                        value, day_thunder_gap,
+                        f" · {day_thunder_hail_note}" if day_thunder_hail_note else "")
             else:
                 worst_row = max(
                     hits, key=lambda h: _thunder_severity(h.get(key))
@@ -897,7 +932,8 @@ def _outlook_lines(
         tok = format_trend_tokens(stage, lang=lang, ampel=ampel)
         weekday = _stage_day(stage, lang)
         pt, wt = tok["precip_token"], tok["wind_token"]
-        precip_part = f"R{pt}" if pt != "-" else (tok["precip_str"] if tok["precip_str"] != NO_VALUE else f"R{NO_VALUE}")
+        # #3594: Regenzelle immer mit ``R`` (R1.8@13 / R1.6 / R–), kein ``mm``.
+        precip_part = f"R{pt}" if pt != "-" else f"R{tok['precip_plain']}"
         wind_part = f"W{wt}" if wt != "-" else tok["wind_str"]
         # Issue #1653: Tag/Nacht getrennt statt 24h-Peak -- Fall B zeigte
         # bisher nur das staerkere Nachtgewitter, das Tagesgewitter kam nie
@@ -910,15 +946,291 @@ def _outlook_lines(
         # Issue #1671: Zweigwahl aus dem geteilten Helfer (identisch zu
         # compact.py/outlook.py). #1848 A3: auch die Formatierung steht jetzt
         # dort (`thunder_cell_telegram`) -- DIESELBE Quelle, die der
-        # konfigurierbare Zweig oben ruft. Ein Zeilenumbruch auf
-        # _TG_PROSE_WIDTH bleibt hinnehmbar (Wort-Umbruch).
+        # konfigurierbare Zweig oben ruft. #3594: umbrochen wird nur
+        # zwischen ganzen Zellen (Gewitter-Zusatz bleibt ganz).
         thunder_part = thunder_cell_telegram(tok, stage, lang=lang)
-        trend_line = f"{weekday}  {tok['temp_str']}  {precip_part}  {wind_part}  {thunder_part}"
-        lines.extend(_wrap(trend_line, _TG_PROSE_WIDTH))
+        lines.extend(_wrap_cells(
+            [weekday, tok["temp_str"], precip_part, wind_part, thunder_part],
+            _TG_PROSE_WIDTH))
         note = stage.get("note")
         if note:
             lines.extend(_wrap(f"    ↳ {note}", _TG_PROSE_WIDTH))
     return lines
+
+
+def _anzeige_breite(text: str) -> int:
+    """Anzeigebreite in Monospace-Zellen (#3840): breite Zeichen (Emoji,
+    East-Asian-Wide) 2, Variation Selector U+FE0F macht das Zeichen davor
+    breit, kombinierende Zeichen und ZWJ 0."""
+    breite, vorher = 0, 0
+    for ch in text:
+        if ch == "\ufe0f":
+            breite += 2 - vorher if vorher == 1 else 0
+            vorher = 2
+            continue
+        if ch == "\u200d" or unicodedata.combining(ch):
+            continue
+        vorher = 2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1
+        breite += vorher
+    return breite
+
+
+def _auffuellen(text: str, breite: int, *, links: bool) -> str:
+    luecke = " " * max(0, breite - _anzeige_breite(text))
+    return text + luecke if links else luecke + text
+
+
+def _rechts_tabelle(matrix: list[list[str]], *, links: int = 0) -> list[str]:
+    """Monospace-Tabelle (#3840): die ersten ``links`` Spalten linksbuendig,
+    alle weiteren rechtsbuendig, Spaltenbreite = breitester Zellinhalt nach
+    Anzeigebreite (Emoji zaehlen doppelt)."""
+    breiten = [max(_anzeige_breite(z[i]) for z in matrix) for i in range(len(matrix[0]))]
+    return [" ".join(_auffuellen(c, b, links=i < links)
+                     for i, (c, b) in enumerate(zip(z, breiten))).rstrip() for z in matrix]
+
+
+def _spalten_aufteilen(breiten: list[int], platz: int) -> tuple[int, ...]:
+    """Spaltenzahl je Tabelle (#3869 B1): kleinste Tabellenzahl, bei der jede in
+    ``platz`` passt (je Spalte ein Trennzeichen), dabei so gleichmaessig wie
+    moeglich; die Reihenfolge bleibt. Eine einzelne Spalte passt immer."""
+    n = len(breiten)
+
+    @lru_cache(maxsize=None)
+    def rest(ab: int, tabellen: int, kleinste: int, groesste: int) -> Optional[tuple[int, ...]]:
+        if tabellen == 0:
+            return () if ab == n else None
+        for k in range(min(groesste, n - ab), kleinste - 1, -1):
+            if k == 1 or sum(b + 1 for b in breiten[ab:ab + k]) <= platz:
+                danach = rest(ab + k, tabellen - 1, kleinste, groesste)
+                if danach is not None:
+                    return (k, *danach)
+        return None
+
+    for tabellen in range(1, n + 1):
+        for unterschied in range(n):
+            for kleinste in range(1, n - unterschied + 1):
+                teilung = rest(0, tabellen, kleinste, kleinste + unterschied)
+                if teilung is not None:
+                    return teilung
+    return ()
+
+
+def tabellen_geteilt(matrix: list[list[str]], width: int) -> list[list[str]]:
+    """Matrix (erste Spalte = Zeit) als eine oder mehrere Tabellen bis ``width``,
+    jede mit eigener Zeitspalte (#3869 B1): Teilen statt Kappen."""
+    breiten = [max(_anzeige_breite(z[i]) for z in matrix) for i in range(len(matrix[0]))]
+    tabellen, ab = [], 1
+    for anzahl in _spalten_aufteilen(breiten[1:], width - breiten[0]):
+        tabellen.append(_rechts_tabelle([[z[0], *z[ab:ab + anzahl]] for z in matrix]))
+        ab += anzahl
+    return tabellen
+
+
+def vermerke_gebuendelt(vermerke: list[tuple[int, str]],
+                        marken: list[str]) -> list[tuple[str, str]]:
+    """(Bereiche, Vermerk) je verschiedenem Text in der Folge des ersten
+    Auftretens (#3869 B4). ``vermerke``: (Stelle in ``marken``, Text); in den
+    Daten benachbarte Stellen werden ``09–23``, Luecken ``09–11, 14–16``."""
+    stellen: dict[str, list[int]] = {}
+    for i, text in vermerke:
+        stellen.setdefault(text, []).append(i)
+    out = []
+    for text, idx in stellen.items():
+        laeufe: list[list[int]] = []
+        for i in idx:
+            if laeufe and i <= laeufe[-1][1] + 1:
+                laeufe[-1][1] = i
+            else:
+                laeufe.append([i, i])
+        out.append((", ".join(marken[a] if a == b else f"{marken[a]}–{marken[b]}"
+                              for a, b in laeufe), text))
+    return out
+
+
+def _ausblick_einheit(mid: Optional[str]) -> Optional[str]:
+    """Katalog (#3840): Einheit hinter dem Zeilennamen des gedrehten Ausblicks,
+    ``None`` = keine eigene Zeilenbezeichnung."""
+    try:
+        return get_metric(mid).ausblick_einheit if mid else None
+    except KeyError:
+        return None
+
+
+def _voller_name(mid: Optional[str], lang: Lang) -> str:
+    """Volles Katalog-Label einer Groesse (Rueckfall: Kennung)."""
+    try:
+        return get_metric(mid).label(lang)
+    except KeyError:
+        return mid or ""
+
+
+def _gedreht_name(mid: Optional[str], lang: Lang) -> str:
+    """Zeilenname ohne Einheit: Katalog ``telegram.ausblick_zeile.*``, sonst
+    das Katalog-Label der Groesse."""
+    if _ausblick_einheit(mid) is not None:
+        return t(f"telegram.ausblick_zeile.{mid}", lang)
+    return _voller_name(mid, lang)
+
+
+def _stage_wochentag(stage: dict, lang: Lang) -> str:
+    """Tag-Kuerzel (``Mo``/``Mon``) der Kopfzeile des gedrehten Ausblicks."""
+    from i18n.format import fmt_weekday
+
+    d = stage.get("date")
+    return fmt_weekday(d, lang) if isinstance(d, date) else stage.get("weekday", "")
+
+
+def _gedreht_eintraege(rows: list[dict], columns: list[dict], lang: Lang, *, ampel):
+    """(Eintraege ``(metric_id, Name, Werte)``, Namen ohne Wert, Gewitter-
+    Details je Tag) des gedrehten Ausblicks aus ``stage["cells_telegram"]``
+    (#3869: Ampelpunkt wie die HTML-Mail); Gewitter ueber
+    ``thunder_cell_telegram`` (Stufe in der Zelle, Rest als Vermerk)."""
+    gew = thunder_column_index(columns)
+    eintraege, ohne, gewitter = [], [], [""] * len(rows)
+    for i, spalte in enumerate(columns):
+        werte = []
+        for n, stage in enumerate(rows):
+            cells = stage.get("cells_telegram") or stage.get("cells") or []
+            zelle = (thunder_cell_telegram(format_trend_tokens(stage, lang=lang, ampel=ampel),
+                                           stage, lang=lang) if i == gew
+                     else cells[i] if i < len(cells) else NO_VALUE)
+            werte.append(gewitter_stufenwort(zelle) if i == gew else ausblick_wert(
+                spalte.get("metric_id"), zelle, spalte.get("unit") or ""))
+            if i == gew and zelle.lstrip("⚡") != werte[-1]:
+                # Uhrzeit/Herkunft passen nicht in die Zelle
+                gewitter[n] = f"⚡ {zelle.lstrip('⚡')}"
+        name = _gedreht_name(spalte.get("metric_id"), lang)
+        if i != gew and all(w in ("", NO_VALUE) for w in werte):
+            ohne.append((spalte.get("metric_id"), name))
+        else:
+            eintraege.append((spalte.get("metric_id"), name, werte))
+    return eintraege, ohne, gewitter
+
+
+def _zellen_packen(zellen: list[str], width: int, sep: str = " · ") -> list[str]:
+    """Ganze Zellen mit ``sep`` auf Zeilen bis ``width`` packen; eine Zelle wird
+    nie zerteilt (Text unter der Tabelle, Telegram bricht ihn selbst um, #3840)."""
+    zeilen: list[str] = []
+    for zelle in zellen:
+        if zeilen and len(zeilen[-1]) + len(sep) + len(zelle) <= width:
+            zeilen[-1] += sep + zelle
+        else:
+            zeilen.append(zelle)
+    return zeilen
+
+
+def _ausblick_namen(eintraege: list[tuple]) -> list[str]:
+    """Zeilennamen der Tabelle: Einheit nur bei Zahlenwerten (#3840). Hiessen
+    danach zwei Zeilen gleich (Regen % und Regen mm beide als Ampelpunkt),
+    behalten sie ihre Einheit (#3869)."""
+    mit = [f"{n} {_ausblick_einheit(m)}" if _ausblick_einheit(m) else n for m, n, _w in eintraege]
+    namen = [voll if any(re.search(r"\d", x) for x in w) else n
+             for voll, (_m, n, w) in zip(mit, eintraege)]
+    anzahl = Counter(namen)
+    return [voll if anzahl[n] > 1 else n for voll, n in zip(mit, namen)]
+
+
+def _ausblick_kurzname(mid: Optional[str], name: str, lang: Lang) -> str:
+    """Kurzname (``telegram.ausblick_zeile_kurz.*``) samt Einheit von ``name``;
+    Groessen ohne Katalogeintrag behalten ``name`` (#3872)."""
+    key = f"telegram.ausblick_zeile_kurz.{mid}"
+    if key not in get_catalog().texte[lang]:
+        return name
+    return t(key, lang) + name.removeprefix(_gedreht_name(mid, lang))
+
+
+def _ausblick_tabelle(eintraege: list[tuple], tage: list[str],
+                      lang: Lang) -> tuple[list[str], list[tuple]]:
+    """(Tabellenzeilen, Eintraege ohne Platz) des gedrehten Ausblicks (#3872): je
+    Groesse genau eine Zeile ``Name Einheit`` + Tageswerte rechtsbuendig. Der Name
+    darf in den freien Platz vor dem ersten Wert ragen; der Kurzname steht nur bei
+    der Groesse, der der Platz fehlt. Passt eine Zeile auch damit nicht, faellt die
+    breiteste dieser Zeilen heraus (nie Gewitter), der Rest wird neu gerechnet."""
+    drin, raus = list(eintraege), []
+    while drin:
+        breiten = [max(_anzeige_breite(x) for x in spalte)
+                   for spalte in zip(tage, *(w for _m, _n, w in drin))]
+        platz = _TG_TABLE_WIDTH - sum(1 + b for b in breiten[1:])
+        namen = [n if _anzeige_breite(f"{n} {w[0]}") <= platz else _ausblick_kurzname(m, n, lang)
+                 for n, (m, _n, w) in zip(_ausblick_namen(drin), drin)]
+        gew = thunder_column_index([{"metric_id": m} for m, _n, _w in drin])
+        ohne_platz = [(_anzeige_breite(" ".join([n, *w])), i)
+                      for i, (n, (_m, _n, w)) in enumerate(zip(namen, drin))
+                      if i != gew and _anzeige_breite(f"{n} {w[0]}") > platz]
+        if not ohne_platz:
+            ende = min(max(_anzeige_breite(n) for n in namen) + 1 + breiten[0], platz)
+            return _rechts_tabelle([
+                [name + _auffuellen(werte[0], ende - _anzeige_breite(name), links=False), *werte[1:]]
+                for name, werte in zip(["", *namen], [tage, *(w for _m, _n, w in drin)])]), raus
+        raus.append(drin.pop(max(ohne_platz)[1]))
+    return [], raus
+
+
+def _ausblick_gedreht(rows: list[dict], metrics, lang: Lang, *,
+                      ampel) -> tuple[list[str], list[str], list[tuple], list[str]]:
+    """Ausblick mit Auswahl als gedrehte Tabelle (#3840, #3869 Entwurf A):
+    (Tabellenzeilen, Groessen mit zu breiten Werten oder ohne Platz in der
+    Tabelle (#3872) als ``Name: Mo w · Di w``, Groessen ohne Wert als
+    ``(metric_id, Name)``, gebuendelte ``↳``-Vermerke). Gewitter bleibt immer
+    in der Tabelle."""
+    eintraege, ohne, gewitter = _gedreht_eintraege(rows, outlook_columns(metrics), lang,
+                                                   ampel=ampel)
+    tage = [_stage_wochentag(s, lang) for s in rows]
+    grenze = min(_AUSBLICK_ZELLE_MAX, _TG_TABLE_WIDTH // max(1, len(tage)) - 1)
+    schmal = [e for e in eintraege if all(_anzeige_breite(x) <= grenze for x in e[2])]
+    tabelle, raus = _ausblick_tabelle(schmal, tage, lang)
+    # Ausserhalb der Tabelle fehlt die Einheit: teilen sich Groessen einen
+    # Kurznamen ("Regen"), steht dort ihr volles Katalog-Label (#3840).
+    doppelt = Counter(n for _m, n, _w in eintraege) + Counter(n for _m, n in ohne)
+
+    def name(m: str, n: str) -> str:
+        return _voller_name(m, lang) if doppelt[n] > 1 else n
+
+    breit: list[str] = []
+    for eintrag in eintraege:
+        if eintrag not in schmal or eintrag in raus:
+            m, n, werte = eintrag
+            breit += _zellen_packen([f"{name(m, n)}: {tage[0]} {werte[0]}"] + [
+                f"{tag} {w}" for tag, w in zip(tage[1:], werte[1:])], _TG_PROSE_WIDTH)
+    vermerke = [(i, v) for i, (stage, detail) in enumerate(zip(rows, gewitter))
+                for v in (detail, stage.get("note")) if v]
+    return (tabelle, breit, [(m, name(m, n)) for m, n in ohne],
+            [f"{bereiche} ↳ {v}" for bereiche, v in vermerke_gebuendelt(vermerke, tage)])
+
+
+def ausblick_teile(rows: list[dict], metrics, lang: Lang, *,
+                   ampel) -> tuple[str, dict[str, bool]]:
+    """(Ausblick-Rumpf als Telegram-HTML, Katalog-Kennung -> hat einen Wert)
+    fuer Orte: "ohne Wert" buendelt dort der Aufrufer (#3869 B6)."""
+    if metrics is None:
+        return ausblick_telegram(rows, None, lang, ampel=ampel), {}
+    tabelle, breit, ohne, vermerke = _ausblick_gedreht(rows, metrics, lang, ampel=ampel)
+    leer = Counter(m for m, _n in ohne)
+    spalten = Counter(c["metric_id"] for c in outlook_columns(metrics))
+    return (_ausblick_html(tabelle, breit + vermerke, lang),
+            {m: n > leer[m] for m, n in spalten.items()})
+
+
+def _leerzeichen_vor_klammer(text: str) -> str:
+    """``@4(`` wird ``@4 (``: "4 Uhr (mittel · 7 Uhr)" statt "4 Uhr(mittel ..." (#3873)."""
+    return re.sub(r"(@\d+)\(", r"\1 (", text)
+
+
+def _ausblick_html(tabelle: list[str], darunter: list[str], lang: Lang) -> str:
+    darunter = [_leerzeichen_vor_klammer(z) for z in darunter]
+    return "\n".join(z for z in [pre_tabelle(tabelle, lang=lang),
+                                 *(_esc(stunde(z, lang)) for z in darunter)] if z)
+
+
+def ausblick_telegram(rows: list[dict], metrics, lang: Lang, *, ampel) -> str:
+    """Ausblick-Rumpf als Telegram-HTML (Trip, #3840): ``<pre>``-Tabelle, mit
+    Auswahl gedreht und die Zeilen darunter als Text, samt "ohne Wert"."""
+    if metrics is None:
+        return pre_tabelle(_ausblick_tageszeilen(rows, None, lang, ampel=ampel), lang=lang)
+    tabelle, breit, ohne, vermerke = _ausblick_gedreht(rows, metrics, lang, ampel=ampel)
+    fehlend = _wrap(t("vergleich.telegram.ohne_wert", lang, liste=", ".join(n for _m, n in ohne)),
+                    _TG_PROSE_WIDTH) if ohne else []
+    return _ausblick_html(tabelle, breit + fehlend + vermerke, lang)
 
 
 def _ausblick_tageszeilen(rows: list[dict], metrics, lang: Lang, *, ampel) -> list[str]:
@@ -926,16 +1238,18 @@ def _ausblick_tageszeilen(rows: list[dict], metrics, lang: Lang, *, ampel) -> li
     und Orte, #3712 hierher verlegt), die Stunde ERST umgestellt (`` · 14 Uhr``
     statt ``@14``) und DANN auf die Telegram-Breite umbrochen -- sonst ragte die
     laengere Stundenform ueber die Zeilenbreite hinaus (#3047 p9, #3710).
-    Umbrochen wird nur zwischen ganzen Zellen (feste Zeile ohne Auswahl: an
-    Wortgrenzen); ein ``↳``-Vermerk bleibt unveraendert dahinter."""
-    sep = " " if metrics is None else "  "
+    Ebenso vorab das Leerzeichen vor der Spitzenwert-Klammer (#3873).
+    Umbrochen wird nur zwischen ganzen Zellen, im festen Zweig wie mit Auswahl
+    (#3594: der Gewitter-Zusatz bleibt ganz); ein ``↳``-Vermerk bleibt
+    unveraendert dahinter. Nur der feste Zweig (``metrics is None``); mit
+    Auswahl baut ``ausblick_telegram`` die gedrehte Tabelle (#3840)."""
     zeilen: list[str] = []
     for stage in rows:
         tag = _outlook_lines([stage], metrics, lang=lang, ampel=ampel)[1:]
         vermerk = next((i for i, z in enumerate(tag) if z.lstrip().startswith("↳")), len(tag))
-        ganz = stunde(sep.join(tag[:vermerk]), lang)
-        zeilen += (_wrap(ganz, _TG_PROSE_WIDTH) if metrics is None
-                   else _wrap_cells([c for c in ganz.split(sep) if c], _TG_PROSE_WIDTH))
+        zellen = [stunde(_leerzeichen_vor_klammer(c), lang)
+                  for c in "  ".join(tag[:vermerk]).split("  ") if c]
+        zeilen += _wrap_cells(zellen, _TG_PROSE_WIDTH)
         zeilen += [stunde(z, lang) for z in tag[vermerk:]]
     return zeilen
 
@@ -1024,11 +1338,15 @@ def render_telegram_bubbles_mit_ampel(
         day_window_start_hour=day_window_start_hour,
         day_window_end_hour=day_window_end_hour, lang=lang, ampel=ampel,
     )
+    # Issue #3903: fehlende Gewitterdaten direkt unter den Werten.
+    gewitter_satz = trip_gewitter_satz(
+        segments, night_weather, multi_day_trend, outlook_metrics,
+        werte_gezeigt="thunder" in dc.get_enabled_metric_ids(), lang=lang, tz=tz)
     erste = _erste_nachricht(
         _kopf_zeilen(trip_name, segments, report_type, tz, stability_result, lang),
         _hinweis_zeilen(segments, starkregen_hint_text, lang),
         _achtung_zeilen(blick, segments, seg_tables, warn, ampel=ampel, lang=lang),
-        [w.text for w in blick],
+        [w.text for w in blick] + ([_esc(gewitter_satz)] if gewitter_satz else []),
         _datenhinweise([footer] if footer else [], segments, day_comparison, report_type,
                        layout.demoted_count, quellen, lang),
         lang,
@@ -1114,6 +1432,7 @@ def _blick_kontext(segments: list[SegmentWeatherData], *, tz: ZoneInfo,
         "hiking_felt_extrema": _extrema("wind_chill_c"),
         "day_thunder_sev": _day_window_thunder_severity(ok, night_weather, tz, **fenster),
         "day_thunder_hail_note": _day_window_hail_note(ok, night_weather, tz, **fenster),
+        "day_thunder_gap": _day_window_thunder_gap(ok, night_weather, tz, **fenster),
     }
 
 
@@ -1199,7 +1518,7 @@ def _blick_zeilen(segments: list[SegmentWeatherData], dc: UnifiedWeatherDisplayC
             hiking_temp_extrema=k["hiking_temp_extrema"],
             hiking_felt_extrema=k["hiking_felt_extrema"], has_gap=has_gap,
             day_thunder_sev=k["day_thunder_sev"], day_thunder_hail_note=k["day_thunder_hail_note"],
-            ampel=ampel, lang=lang, format_modes=format_modes)
+            day_thunder_gap=k["day_thunder_gap"], ampel=ampel, lang=lang, format_modes=format_modes)
         zeilen.append(_wertzeile(mid, wert, stufe, schaerfe, lang))
     return zeilen
 
@@ -1253,7 +1572,7 @@ def _datenhinweise(fusszeile: list[str], segments: list[SegmentWeatherData],
     quellen (#1492, Auswahl geteilt mit der Mail), Vortag (#752), Kappungs-
     hinweis (#1741) und Quellen der amtlichen Warnung; leer -> ""."""
     zeilen = list(fusszeile)
-    zeilen += build_fallback_lines(select_fallback_meta(segments))
+    zeilen += build_fallback_lines(select_fallback_meta(segments), lang=lang)
     vortag = _tg_vortag_line(day_comparison, report_type, lang=lang)
     notice = telegram_metric_notice(demoted_count, context="route", lang=lang)
     zeilen += [z for z in (vortag, notice) if z]
@@ -1305,8 +1624,7 @@ def _ausblick_bubble(multi_day_trend: Optional[list[dict]], outlook_metrics: Opt
         return None
     kopf = t("telegram.kopf.ausblick", lang)
     if multi_day_trend:
-        tabelle = pre_tabelle(
-            _ausblick_tageszeilen(multi_day_trend, outlook_metrics, lang, ampel=ampel), lang=lang)
+        tabelle = ausblick_telegram(multi_day_trend, outlook_metrics, lang, ampel=ampel)
         return TelegramBubble(text=f"{_esc(kopf)}\n{tabelle}")
     if outlook_state is not None and outlook_state != _OutlookState.FOUND:
         state_line = _esc(render_outlook_state_plain(

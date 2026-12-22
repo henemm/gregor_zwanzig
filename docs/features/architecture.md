@@ -117,7 +117,7 @@ Override (`api/bind_guard.py`, Spec `docs/specs/modules/core_bind_guard.md`).
 Die folgenden Komponenten leben im Python-Core:
 
 1. **Business-Logik**
-   - **Provider-Adapter**: holen Rohdaten von Wetter-APIs — Standard Open-Meteo, Fallback-Kette siehe `docs/reference/decision_matrix.md`
+   - **Provider-Adapter**: holen Rohdaten von Wetter-APIs — Standard Open-Meteo, Fallback-Kette siehe `docs/reference/decision_matrix.md`; endet das Erstmodell vor dem Abrufende, ergänzt `src/providers/modellende.py` die Stunden still aus dem nächsten Modell (ADR-0141, kein Ausfall); Ensemble-Abrufe laufen über einen Cache mit 429-Pause (`src/providers/ensemble_cache.py`, #3834)
    - **Normalizer**: wandelt Daten in ein gemeinsames DTO ([api_contract.md](../reference/api_contract.md))
    - **Risk Engine**: bewertet Forecasts anhand Schwellen (Regen, Gewitter, Wind, Hitze)
    - **Report Formatter**: erzeugt kurze Texte + Debug-Anhang
@@ -756,10 +756,10 @@ Scheibe 3 (#1170). Scheduler: `POST /api/scheduler/compare-alert-checks`, Go-Cro
      nur wirkungslos. `Corridor.range`/`.mark` (Anzeige-Markierung) sind davon unberührt —
      sie waren nie ein Alarm-Auslöser.
      Spec: `docs/specs/modules/rework_1460_t1_relevanzfilter.md`.
-   - Match-Logik `corridorInside(value, min, max)` wortgleich an zwei Stellen: TS
-     `frontend/src/lib/components/shared/corridor-editor/corridorMatch.ts` und Python
-     `src/services/corridor_match.py::corridor_inside()` (Consumer:
-     `src/output/renderers/email/compare_html.py`, Slice 7) — darf nur einmal implementiert sein.
+   - Match-Logik `corridorInside(value, min, max)` an genau einer Stelle: TS
+     `frontend/src/lib/components/shared/corridor-editor/corridorMatch.ts`. Die frühere Python-Fassung
+     `src/services/corridor_match.py::corridor_inside()` ist seit #3819 (2026-12-06) ohne Aufrufer
+     entfernt; die Match-Logik steht damit nur noch in TypeScript.
      Diese Anzeige-Markierung ist von der oben beschriebenen Alarm-Abschaltung unberührt.
 
 8. **Alarm-Eingangsprotokoll (Issue #1948 Scheibe S1)**
@@ -869,6 +869,7 @@ send_one_compare_preset() [scheduler_dispatch_service.py, nach Report-Versand]
 - *Radar-Abrufe (#1539 S4, 2026-10-30, Spec `docs/specs/modules/feat_1539_s4_radar_parallel.md`):* Trip-Zonenpunkte (ab dem zweiten Punkt) und Ortsvergleich-Orte laufen über `fetch_ordered(provider="open_meteo")`. Je Abruf eine eigene `RadarNowcastService`-Instanz (eigene Flags, geteilter Radar-Cache); Single-flight um den Cache-Miss je Kachel; Open-Meteo-Budget atomar über `reserve()`. `RadarDeadlineExceeded` wird im Hauptfaden neu geworfen (Trip: Radar-Einheit abbrechen; Ortsvergleich: Preset gilt als nicht erreicht, ohne Ausfall-Eintrag). `skipped` (Frist/Zeitüberschreitung) zählt als gescheitert und wird geloggt.
 - *Briefing-Abrufe (#1539 S5, 2026-10-30, Spec `docs/specs/modules/feat_1539_s5_briefing_parallel.md`):* Im Trip-Briefing (`src/services/trip_report_scheduler.py`) laufen Warn-Abrufe, Trend-Etappen-Abrufe und der Gewitter-Fallback über `parallel_fetch` statt nacheinander (Provider-Semaphoren, Mandantentrennung je Nutzer, gemeinsame Frist, fail-soft je Etappe).
 - *Ortsvergleich-Alarme (#1539 S6, 2026-10-30, Spec `docs/specs/modules/feat_1539_s6_compare_parallel.md`):* Änderungs-Alarm (`compare_alert.py`, Frisch-Abruf je Ort, `provider="open_meteo"`) und Warn-Alarm (`compare_official_alert.py`, Warn-Abruf je Ort mit eigener Quellen-Senke, `provider="official_alerts"`) laufen dreiphasig: vorbereiten seriell, nur der Abruf parallel, auswerten seriell in Eingabereihenfolge. Frist 60 s je Preset, höchstens 180 s Lauf-Frist (Konstanten aus `trip_alert`). Änderungs-Alarm: Fehler/`skipped` je Ort geloggt und als `unavailable` gebucht, andere Orte laufen weiter; Warn-Alarm: Fehler/`skipped` lässt das Preset scheitern (nie Entwarnung aus Quellenausfall, ADR-0021).
+- *Segment-Wetter-Cache unveränderlich (#3891, 2026-12-17, Spec `docs/specs/modules/fix_3891_cache_unveraenderlich.md`):* Jeder Wetterabruf von `SegmentWeatherService.fetch_segment_weather` (frisch, Cache-Treffer, Mitwartender im Single-flight) bekommt eine eigene tiefe Kopie der Zeitreihe. Der gemeinsame Wetter-Cache behält die Rohwerte; Ensemble-Anpassungen (z. B. der Gewitterstufe) verändern nie Cache-Punkte, sonst würden sie bei jedem weiteren Versand erneut angewendet.
 
 Siehe: `docs/features/issue-816-alert-deviation-core.md`, `docs/specs/_archive/modules/issue_816_alert_deviation_core.md`, `docs/specs/_archive/modules/issue_822_radar_nowcast_segment.md`, `docs/specs/modules/issue_883_acute_danger_override.md`, `docs/specs/modules/alarm_eingangsprotokoll.md`
 

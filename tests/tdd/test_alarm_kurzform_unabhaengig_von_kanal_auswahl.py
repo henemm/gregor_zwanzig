@@ -11,6 +11,8 @@ import dataclasses
 
 import pytest
 
+from tests.helpers.kurzform_zeilen import pruefe_paritaet_mehrzeilig
+
 import output.channels.telegram as tg_module
 from app.models import MetricConfig, UnifiedWeatherDisplayConfig
 from services.notification_service import NotificationService
@@ -63,7 +65,9 @@ def test_trip_alarm_kurzform_ist_sms_text_bei_abweichender_telegram_auswahl(monk
     tg_a, sms_a = _trip_alarm(monkeypatch, "tdd-2455-na-a", ["temperature"])
     tg_b, sms_b = _trip_alarm(monkeypatch, "tdd-2455-na-b", ["wind", "precipitation", "gust"])
     assert sms_a, "Setup: SMS-Text darf nicht leer sein"
-    assert tg_a == sms_a and tg_b == sms_b, "Kurzform: Telegram-Text muss der SMS-Text sein"
+    # #3759: Kurzform mehrzeilig, normalisiert Zeichen fuer Zeichen der SMS-Text.
+    pruefe_paritaet_mehrzeilig(tg_a, sms_a)
+    pruefe_paritaet_mehrzeilig(tg_b, sms_b)
     assert tg_b == tg_a, "Telegram-Auswahl darf den Kurzform-Alarm nicht veraendern"
 
 
@@ -99,5 +103,7 @@ def test_vergleich_alarm_kurzform_ist_sms_text_bei_abweichender_telegram_auswahl
     tg_a, sms_a = _vergleich_alarm(mit, ["temperature"])
     tg_b, sms_b = _vergleich_alarm(mit, ["wind", "precipitation", "gust"])
     assert sms_a, "Setup: SMS-Text darf nicht leer sein"
-    assert tg_a == sms_a and tg_b == sms_b, "Kurzform: Telegram-Text muss der SMS-Text sein"
+    # #3759: Kurzform mehrzeilig, normalisiert Zeichen fuer Zeichen der SMS-Text.
+    pruefe_paritaet_mehrzeilig(tg_a, sms_a)
+    pruefe_paritaet_mehrzeilig(tg_b, sms_b)
     assert tg_b == tg_a, "Telegram-Auswahl darf den Kurzform-Alarm nicht veraendern"

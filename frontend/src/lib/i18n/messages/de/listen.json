@@ -15,7 +15,6 @@
 	"listen.orte.leer_titel": "Keine Locations vorhanden",
 	"listen.orte.leer_text": "Füge Orte hinzu, um Wetterdaten abzurufen und zu vergleichen.",
 	"listen.orte.hinzufuegen": "Ort hinzufügen",
-	"listen.orte.wetter": "Wetter",
 	"listen.orte.bearbeiten_titel": "Location bearbeiten",
 	"listen.orte.loeschen_titel": "Location löschen",
 	"listen.orte.loeschen_text": "Möchtest du \"{name}\" wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
@@ -82,7 +81,6 @@
 	"listen.meldung.fehler_loeschen": "Fehler beim Löschen",
 	"listen.meldung.fehler_reaktivieren": "Fehler beim Reaktivieren",
 	"listen.meldung.fehler_speichern": "Fehler beim Speichern",
-	"listen.meldung.fehler_wetter_konfiguration": "Fehler beim Speichern der Wetter-Konfiguration",
 	"listen.meldung.status_fehlgeschlagen": "Status-Änderung fehlgeschlagen. Bitte versuche es erneut.",
 	"listen.meldung.loeschen_fehlgeschlagen": "Löschen fehlgeschlagen. Bitte versuche es erneut.",
 	"listen.orte.form.name_platzhalter": "Name der Location",
@@ -97,10 +95,5 @@
 	"listen.orte.form.bergfex_platzhalter": "z.B. hochfuegen",
 	"listen.orte.form.keine_gruppe": "Keine Gruppe",
 	"listen.orte.form.name_fehlt": "Name ist erforderlich",
-	"listen.orte.form.koordinaten_null": "Koordinaten dürfen nicht beide 0 sein",
-	"listen.orte.metriken.frage": "Welche Metriken sollen im Report angezeigt werden?",
-	"listen.orte.metriken.template": "Template laden",
-	"listen.orte.metriken.kein_template": "-- Kein Template --",
-	"listen.orte.metriken.fehler_laden": "Fehler beim Laden der Metriken",
-	"listen.orte.metriken.speichert": "Speichern…"
+	"listen.orte.form.koordinaten_null": "Koordinaten dürfen nicht beide 0 sein"
 }

@@ -69,8 +69,8 @@ def _stubaier_token_line() -> TokenLine:
     config = [
         MetricSpec(symbol="N", enabled=True),
         MetricSpec(symbol="D", enabled=True),
-        MetricSpec(symbol="W", enabled=True, threshold=10.0),
-        MetricSpec(symbol="G", enabled=True, threshold=20.0),
+        MetricSpec(symbol="W", enabled=True),
+        MetricSpec(symbol="G", enabled=True),
         # #1435 E3b: Register-Kuerzel (SD/NS24+/SL) statt SN/SN24+/SFL.
         MetricSpec(symbol="SD", enabled=True),
         MetricSpec(symbol="NS24+", enabled=True),

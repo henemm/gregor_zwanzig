@@ -117,8 +117,6 @@ const K = {
 	// #2837 S1b: TripStatusBadge ist im geteilten StatusSchild aufgegangen (Prop status statt trip).
 	StatusSchild: await komp(path.join(KOMP, 'shared', 'status-schild', 'StatusSchild.svelte')),
 	HubOverview: await komp(td('HubOverview.svelte')),
-	StageList: await komp(td('StageList.svelte')),
-	StageDetailRow: await komp(td('StageDetailRow.svelte')),
 	TripStageRow: await komp(td('TripStageRow.svelte')),
 	FullProfile: await komp(td('FullProfile.svelte')),
 	TripTabs: await komp(td('TripTabs.svelte')),
@@ -192,12 +190,8 @@ export function uebersichtRendern(): string {
 }
 
 export function etappenRendern(): string {
-	const wetter = { risk: 'yellow', weather_summary: { wmo_code: 3, is_day: true, temp_min_c: 8.4, temp_max_c: 17.6, wind_max_kmh: 34.2, precip_mm: 1.6 } };
+	// #3774: die toten Etappen-Listen-Komponenten (Parallel-Abbildung Risiko → Pille) sind gelöscht.
 	return [
-		html(K.StageList, { trip: tripLaufend(), selectedStageId: 'e2', onSelectStage: nix, now: JETZT }),
-		html(K.StageList, { trip: tripLaufend({ stages: [] }), selectedStageId: null, onSelectStage: nix, now: JETZT }),
-		...['green', 'red'].map((risk) => html(K.StageDetailRow, { stage: ETAPPEN[0], index: 0, code: 'T01', selected: false, active: true, onSelect: nix, now: JETZT, weatherData: { ...wetter, risk } })),
-		html(K.StageDetailRow, { stage: ETAPPEN[1], index: 1, code: 'T02', selected: true, active: false, onSelect: nix, now: JETZT, weatherData: wetter }),
 		html(K.TripStageRow, { stage: { ...ETAPPEN[0], distance_km: 12.4, ascent_m: 1350, descent_m: 60, elevation_m: 1570, summary: 'Steil' }, index: 0, active: true, risk: 'green' }),
 		html(K.FullProfile, { trip: tripLaufend(), selectedStageId: 'e2', onSelectStage: nix, now: JETZT }),
 		html(K.FullProfile, { trip: tripLaufend({ stages: [] }), selectedStageId: null, onSelectStage: nix, now: JETZT })

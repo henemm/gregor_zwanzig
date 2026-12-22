@@ -18,16 +18,17 @@ from src.output.metric_format import severity_for
 
 
 class TestCapeAmpelThresholds:
-    """AC-1: display_thresholds fuer cape == {yellow:300, orange:800, red:1500}."""
+    """AC-1 (Stand #3819): CAPE ohne display_thresholds und ohne Farbe."""
 
     def test_cape_display_thresholds_match_new_calibration(self):
-        thresholds = get_metric("cape").display_thresholds
-        assert thresholds == {"yellow": 300.0, "orange": 800.0, "red": 1500.0}
+        # #3819: die Kalibrierung 300/800/1500 hatte keinen Leser mehr (CAPE
+        # faerbt seit #2792 S1c-4b nicht) und ist aus dem Katalog entfernt.
+        assert get_metric("cape").display_thresholds == {}
 
     # Issue #2792 S1c-4b (AC-6, AC-19 a) -- umgekehrt: CAPE traegt keine eigene
     # Farbe mehr (die Gewitterstufe faerbt ueber ``thunder_level_from_signals``).
     # Die frueheren Bandgrenzen 300/800/1500 und der AC-6-Wert 1600 liefern in
-    # jeder Vorlage keine Stufe; der Katalog-Wert oben bleibt unveraendert.
+    # jeder Vorlage keine Stufe; der Katalog-Wert oben ist seit #3819 entfernt.
     def test_cape_ohne_farbe_an_allen_frueheren_bandgrenzen(self):
         from app.ampel import AMPEL_TEMPLATES
         for vorlage in AMPEL_TEMPLATES:

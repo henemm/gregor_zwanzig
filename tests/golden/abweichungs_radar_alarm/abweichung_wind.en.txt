@@ -19,12 +19,14 @@ As of today 06:00 · compared with yesterday 17:03
 Deviation alert · Open-Meteo
 ----- telegram -----
 <b>GR20 Golden · Segment 3 · ↑ Gusts</b>
-Gusts · Threshold 20 km/h · 45 km/h ↑ 72 km/h · Change above
-Segment 3 · peak hour tomorrow 15:00
+
+🌬️ <b>Gusts</b> 45 km/h → <b>72 km/h</b> ↑
+    Segment 3 · peak hour tomorrow 15:00
+<blockquote expandable>Threshold 20 km/h · Change above
 Hours (before → now)
-14:00 | 40 → 66
+<pre>14:00 | 40 → 66
 15:00 | 45 → 72
-affected 13:00–18:00
-As of today 06:00 · compared with yesterday 17:03
+affected 13:00–18:00</pre></blockquote>
+<i>As of today 06:00 · compared with yesterday 17:03</i>
 ----- sms -----
 S3 Seg 3: G45->72@Do15 13-18

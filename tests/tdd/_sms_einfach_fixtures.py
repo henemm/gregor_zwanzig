@@ -15,10 +15,6 @@ import re
 
 from tests.tdd._einstellung_auslieferung_fixtures import golden_dict, render_trip_dict
 
-#: Spec AC-8 WORTGLEICH (nicht aus der Produktkonstante gelesen, damit die
-#: Mutation "Id aus der Konstante streichen" den Testfall nicht mitloescht).
-#: #2422 S6b (PO-Entscheid 2026-10-01): ``cape`` gestrichen -- nur waehlbare Groessen.
-SPEC_SMS_FORMAT_IDS = ("cloud_total", "cloud_low", "cloud_mid", "cloud_high")
 SPEC_OHNE_SMS_FORM = (
     "thunder", "wind_direction", "sunshine", "wind", "gust",
     "rain_probability", "precipitation",
@@ -27,8 +23,8 @@ SPEC_OHNE_SMS_FORM = (
 #: KEINEN Kanaltext ueber Layout/Kaskade -- seit S6b auch keine Roh/Einfach-Groesse.
 WOLKEN = ("cloud_total", "cloud_low", "cloud_mid", "cloud_high")
 WOLKEN_SYMBOL = {"cloud_total": "CT", "cloud_low": "CL", "cloud_mid": "CM", "cloud_high": "CH"}
-#: Stufenwoerter der Wolken-Einfachform, niedrig -> hoch (Spec AC-5).
-STUFEN = ("CLR", "FEW", "SCT", "BKN", "OVC")
+#: #3816 (#3260 S5): die Wolken-Stufen der SMS (frueher ``STUFEN``,
+#: ``stufe_aus_email_band``) sind entfallen -- Bewoelkung steht immer als Zahl.
 
 #: Eintrag im Kanal-Layout je Modus: ``default`` = weder ``format_mode`` noch
 #: ``use_friendly_format`` (Katalog-Default, AC-10); ``raw_explizit`` = ausdruecklich
@@ -68,8 +64,8 @@ def variante(golden: str, modi: dict | None = None, *, standard: str = "raw") ->
     -- die Kanal-Listen werden als ``placements`` ausgedrueckt
     (``trip_wunsch_als_tabelle``); ``channel_layouts`` bleibt als wirkungslose
     Beschreibung stehen. Ein SMS-Format (``modi``) bleibt ohne Wirkung: die SMS
-    hat keine Wahl (Spec #3122 Teil A Nr. 4), die Bewoelkung steht dort fest als
-    Stufe."""
+    hat keine Wahl (Spec #3122 Teil A Nr. 4), die Bewoelkung steht dort immer
+    als Zahl (#3816)."""
     from tests.helpers.tabelle_aus_wunsch import trip_wunsch_als_tabelle
 
     return trip_wunsch_als_tabelle(_variante_altfelder(golden, modi, standard=standard))
@@ -117,25 +113,6 @@ def token(text: str, symbol: str) -> str | None:
         if re.match(rf"^{re.escape(symbol)}(?=[:\d\-?])", tok):
             return tok
     return None
-
-
-def stufe_aus_email_band(pct: float) -> str:
-    """Erwartete SMS-Stufe fuer einen Wolkenwert, ABGELEITET aus der
-    E-Mail-Klassifikation ``metric_format.cloud_emoji`` (nicht hart kopiert):
-    die geordnete Folge der Emoji-Baender wird positionsgleich auf ``STUFEN``
-    abgebildet."""
-    from output.metric_format import cloud_emoji
-
-    baender: list[str] = []
-    for v in range(1, 101):
-        e = cloud_emoji(float(v))
-        if not baender or baender[-1] != e:
-            baender.append(e)
-    assert len(baender) == len(STUFEN), (
-        f"Die E-Mail-Klassifikation hat {len(baender)} Baender, die SMS-Skala "
-        f"{len(STUFEN)} Stufen: {baender}"
-    )
-    return STUFEN[baender.index(cloud_emoji(float(pct)))]
 
 
 #: Band-Vokabular der E-Mail-Ampel in aufsteigender Schwere und die SMS-Stufe je

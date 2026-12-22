@@ -483,7 +483,8 @@ def test_ortsname_schlaegt_die_segment_kennung():
         "Segment-Kennung verdraengt den Ortsnamen im Betreff — Stufe 1 der "
         "Aufloesungsreihenfolge greift nicht"
     )
-    assert "Toulon · stärkste Stunde 16:00" in render_telegram(msg).splitlines(), (
+    # Issue #3713: eingerueckte Zeile 2 des Ereignis-Zweizeilers.
+    assert "\u00a0" * 4 + "Toulon · stärkste Stunde 16:00" in render_telegram(msg).splitlines(), (
         "Segment-Kennung verdraengt den Ortsnamen in der Telegram-Ereigniszeile"
     )
     assert _wo_ort(render_email(msg)[1]) == "Toulon", (

@@ -124,24 +124,29 @@ def test_windrichtung_im_stundenverlauf_nicht_gesperrt():
 
 
 def test_sperren_deckungsgleich_mit_den_alten_listen():
-    """Gesperrt im Stundenverlauf == HOURLY_EXCLUDED_METRIC_IDS; gesperrte
-    E-Mail-Stelle der Trip-Mail == NO_HOURLY_COLUMN_METRIC_IDS; gesperrter
-    Ausblick == Metriken ohne darstellbare Tagesauswertung; SMS: jede waehlbare
-    Metrik hat ein Kuerzel, also keine Sperre."""
+    """#3819: die frueheren Handlisten sind aus dem Katalog abgeleitet bzw.
+    Alias. Gesperrt im Stundenverlauf == Fenstergroessen + Sonnenstunden (so
+    auch ``HOURLY_EXCLUDED_METRIC_IDS``); gesperrte E-Mail-Stelle der
+    Trip-Mail == ``FENSTER_METRIC_IDS`` (== ``NO_HOURLY_COLUMN_METRIC_IDS``);
+    gesperrter Ausblick == Metriken ohne darstellbare Tagesauswertung; SMS:
+    jede waehlbare Metrik hat ein Kuerzel, also keine Sperre. Die Wirkung an
+    den drei Stellen prueft ``test_3819_tote_reste_sperrliste.py`` (Test 1)."""
+    from app.metric_catalog import FENSTER_METRIC_IDS
     from output.renderers.compare_hourly_metric_ids import HOURLY_EXCLUDED_METRIC_IDS
     from output.renderers.compare_outlook_metric_ids import derived_aggregations
     from output.renderers.email.helpers import NO_HOURLY_COLUMN_METRIC_IDS
 
+    assert len(FENSTER_METRIC_IDS) == 6
     k = _katalog()
     for surface in ("trip", "compare"):
         stunde = {m for m in ALLE_IDS if k.stellen_sperre(m, "hourly", surface)}
-        assert stunde == set(HOURLY_EXCLUDED_METRIC_IDS)
+        assert stunde == set(FENSTER_METRIC_IDS) | {"sunshine"} == set(HOURLY_EXCLUDED_METRIC_IDS)
         ausblick = {m for m in ALLE_IDS if k.stellen_sperre(m, "outlook", surface)}
         assert ausblick == {m for m in ALLE_IDS if not derived_aggregations(m)}
         assert {m for m in ALLE_IDS if k.stellen_sperre(m, "sms", surface)} == set()
         assert {m for m in ALLE_IDS if k.stellen_sperre(m, "telegram", surface)} == set()
     assert {m for m in ALLE_IDS if k.stellen_sperre(m, "email", "trip")} == set(
-        NO_HOURLY_COLUMN_METRIC_IDS)
+        FENSTER_METRIC_IDS) == set(NO_HOURLY_COLUMN_METRIC_IDS)
 
 
 def test_sperrgruende_sind_schluessel_aus_der_spec():

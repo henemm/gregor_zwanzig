@@ -2,12 +2,12 @@
 entity_id: feat_3097_orte_stundenverlauf_darstellung
 type: feature
 created: 2026-11-17
-updated: 2026-11-17
-status: draft
+updated: 2026-12-05
+status: implemented
 version: "1.0"
 workflow: feat-3097-orte-stundenverlauf-darstellung
 tags: [orte, stundenverlauf, darstellung, roh-einfach, w11, epic-3058, issue-3097]
-superseded_by: feat_3260_s1b_form_je_stelle
+superseded_by: [feat_3260_s1b_form_je_stelle (Einfachformen Regen), feat_3122_was_steht_wo (Form je Stelle, Teil A Nr. 4)]
 ---
 
 > **Hinweis (2026-11-17, [ADR-0124](../../adr/0124-was-steht-wo-eine-tabelle.md), Issue #3122):** Diese Spec ist gebaut (`hourly_metric_formats`) und gilt bis zum Bau zu #3122. Die hier vorgesehene Verlagerung nach `channel_layouts.hourly` mit #3060 entfällt in dieser Form: ADR-0124 schneidet das gespeicherte Format mit dem Bau neu. Roh/Einfach bleibt je Stelle getrennt (ADR-0124 Nr. 5, nur bei Metriken mit zwei Formen); der Stundenverlauf selbst folgt dann der E-Mail-Auswahl (Nr. 4). ACs unverändert.

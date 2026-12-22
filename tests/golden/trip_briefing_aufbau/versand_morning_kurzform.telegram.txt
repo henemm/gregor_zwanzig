@@ -3,7 +3,7 @@ TF-
 W-
 G30@13
 R-
-CT:SCT@13
+CT60@13
 VS-
 SU-
 SD45

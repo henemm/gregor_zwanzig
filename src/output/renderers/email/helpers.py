@@ -25,12 +25,13 @@ from zoneinfo import ZoneInfo
 
 from app.day_window import hour_in_window
 from app.metric_catalog import (
-    AMPEL_METRIC_IDS, get_col_defs, get_metric, get_metric_by_col_key,
+    AMPEL_METRIC_IDS, FENSTER_METRIC_IDS, LUECKEN_FELD, get_col_defs, get_metric, get_metric_by_col_key,
 )
 from app.models import (
     ForecastDataPoint, NormalizedTimeseries, ThunderLevel,
     UnifiedWeatherDisplayConfig,
 )
+from app.thunder_scale import mit_luecke
 from utils.geo import degrees_to_compass
 from utils.timezone import local_dt, local_fmt, local_hour
 
@@ -95,11 +96,8 @@ def should_merge_wind_dir(dc: UnifiedWeatherDisplayConfig) -> bool:
 # Issue #1728 Scheibe 1: die vier Tagesrichtungen sind ebenfalls reine
 # Sichtbarkeits-Gates ohne eigenen Stundenwert -- ohne diese Ausnahme
 # entstuende eine Spalte, die mit der Elterngroesse kollidiert.
-NO_HOURLY_COLUMN_METRIC_IDS: frozenset[str] = frozenset({
-    "temperature_night", "wind_chill_night",
-    "temperature_day_low", "temperature_day_high",
-    "wind_chill_day_low", "wind_chill_day_high",
-})
+# #3819 (ADR-0127): Alias auf die Katalog-Quelle, keine Handliste mehr.
+NO_HOURLY_COLUMN_METRIC_IDS: frozenset[str] = FENSTER_METRIC_IDS
 
 
 def dp_to_row(dp: ForecastDataPoint, dc: UnifiedWeatherDisplayConfig,
@@ -767,6 +765,14 @@ def fmt_val(key: str, val, *, friendly_keys: set[str] | None = None,
     When provided, HTML-Ampel fires iff key in indicator_keys (for wind/gust/
     precip/pop/cape). Roh-Modus gets bare number, no highlight spans.
     """
+    luecke = bool(row and row.get(f"_{LUECKEN_FELD.get(key)}"))
+    if luecke and val in (None, ThunderLevel.NONE):
+        # Issue #3903: Daten dieser Stunde fehlen. Ohne Fund nur `?` (auch kein
+        # gruener Punkt), sonst unten die uebliche Zelle mit `?` dahinter.
+        from output.metric_format import format_hail_note
+        note = format_hail_note(row.get("_hail_flag"), lang=lang)
+        return mit_luecke("–", True, f" · {note}" if note else "")
+
     if val is None:
         return "–"
 
@@ -828,12 +834,12 @@ def fmt_val(key: str, val, *, friendly_keys: set[str] | None = None,
             note = format_hail_note(row.get("_hail_flag") if row else None, lang=lang)
             if note:
                 teile.append(note)
-            return " · ".join(teile)
+            return mit_luecke(" · ".join(teile), luecke)
         # Issue #2792 S1c-4b (AC-5): Kreis aus der zentralen Abbildung.
         band = _thunder_band(val, ampel=ampel)
         if band is None:
-            return "–"
-        return _ampel_dot_css(band, hail=hail)
+            return mit_luecke("–", luecke)
+        return mit_luecke(_ampel_dot_css(band, hail=hail), luecke)
     if key in ("temp", "felt", "dewpoint"):
         return f"{val:.1f}"
     if key in ("wind", "gust"):
@@ -1005,10 +1011,7 @@ def format_trend_tokens(stage: dict, *, lang: Lang = "de", ampel: dict) -> dict:
         dict with keys:
             temp_str        — '8–16°C' / '16°C' / '–'
             precip_str      — '3mm' / '–'
-            precip_highlight — bool (precip_mm > 1)
             wind_str        — 'W20' / '20'
-            wind_highlight  — bool (wind_kmh > 30)
-            wind_risk       — bool (wind_kmh >= 50)
             thunder_word    — 'kein' / 'leicht' / 'mittel' / 'hoch'
             thunder_plain   — '⚡–' / '⚡leicht' / '⚡mittel' / '⚡hoch'
                               (#2176: die LOW-Form wird von den Ausblick-
@@ -1022,6 +1025,7 @@ def format_trend_tokens(stage: dict, *, lang: Lang = "de", ampel: dict) -> dict:
     """
     from app.ampel import ampel_schaerfe, ampel_stufe
     from output.tokens.metrics import render_threshold_peak_value
+    from output.metric_format import NO_VALUE
 
     # Temperature
     tl = stage.get("temp_lo")
@@ -1043,14 +1047,13 @@ def format_trend_tokens(stage: dict, *, lang: Lang = "de", ampel: dict) -> dict:
         precip_str = f"{pm:g}mm"
     else:
         precip_str = "–"
-    precip_highlight = bool(pm > 1)
+    # #3594: Rohwert ohne Einheit (Telegram-Ausblick schreibt ``R{wert}``).
+    precip_plain = f"{pm:g}" if pm > 0 else NO_VALUE
 
     # Wind
     wk = stage.get("wind_kmh", 0) or 0
     wd = stage.get("wind_dir", "") or ""
     wind_str = f"{wd}{wk}" if wd else f"{wk}"
-    wind_highlight = bool(wk > 30)
-    wind_risk = bool(wk >= 50)
 
     # Thunder
     thunder = (stage.get("thunder", "NONE") or "NONE").upper()
@@ -1157,10 +1160,8 @@ def format_trend_tokens(stage: dict, *, lang: Lang = "de", ampel: dict) -> dict:
     return {
         "temp_str": temp_str,
         "precip_str": precip_str,
-        "precip_highlight": precip_highlight,
+        "precip_plain": precip_plain,
         "wind_str": wind_str,
-        "wind_highlight": wind_highlight,
-        "wind_risk": wind_risk,
         "thunder_word": t_data["word"],
         "thunder_plain": t_data["plain"],
         # Issue #640: @-time tokens (single source of truth)
@@ -1785,27 +1786,29 @@ def _pille_nacht(
             _pille_ampelton("temperature_night", [wert], ampel=ampel))
 
 
+def _spanne_text(key: str, vals_ts: list, *, tz: "ZoneInfo", lang: Lang) -> str:
+    """„<Praefix> min–max m · Max HH:00" (Tausenderpunkt, Stunde des Hoechstwerts)."""
+    min_v = int(min(v for v, _ in vals_ts))
+    max_v = int(max(v for v, _ in vals_ts))
+    max_ts = max(vals_ts, key=lambda x: x[0])[1]
+    wert = (_fmt_thousands(min_v) if min_v == max_v
+            else f"{_fmt_thousands(min_v)}–{_fmt_thousands(max_v)}")
+    return t(key, lang, wert=wert, zeit=f"{local_hour(max_ts, tz):02d}:00")
+
+
 def _pille_bezug(
     metric_id: str, vals_ts: list, *, tz: "ZoneInfo", lang: Lang, ampel: dict,
 ) -> Optional[tuple[str, str]]:
-    """Issue #2799 S7b2b: „0°-Linie +250 m über höchster Stelle (2650 m) · 10:00".
+    """#3923 (S7b2f2a): absolute Spanne „0°-Linie 2.310–2.550 m · Max 15:00".
 
-    Wert und Stunde = schaerfster Wert (``ampel_schaerfe``); Anzeige gegen den
-    auf ganze Meter gerundeten Bezug (F001), Ton aus den ungerundeten Grenzen.
-    Ohne Marker ``bezug_m``: Hinweis „keine Höhe bekannt", neutral."""
-    from app.ampel import ampel_schaerfe, schlimmster_index
+    Ton aus dem schaerfsten Wert relativ zur hoechsten Stelle, nur mit Marker
+    ``bezug_m``; sonst neutral, ohne Hinweistext."""
     if not vals_ts:
         return None
-    key = f"mail.pille.{metric_id}"
+    text = _spanne_text(get_metric(metric_id).pille_key, vals_ts, tz=tz, lang=lang)
     if "bezug_m" not in ampel:
-        return (t(f"{key}_hinweis", lang, hinweis=fmt_bezug_hinweis(lang)),
-                _PILL_NEUTRAL_TONE)
-    werte = [v for v, _ in vals_ts]
-    wert, ts = vals_ts[schlimmster_index(
-        werte, lambda v: ampel_schaerfe(ampel, metric_id, v))]
-    bezug = fmt_bezug_wert(wert, round(ampel["bezug_m"]), "etappe", lang)
-    text = t(f"{key}_bezug", lang, bezug=bezug, zeit=f"{local_hour(ts, tz):02d}:00")
-    return (text, _pille_ampelton(metric_id, werte, ampel=ampel))
+        return (text, _PILL_NEUTRAL_TONE)
+    return (text, _pille_ampelton(metric_id, [v for v, _ in vals_ts], ampel=ampel))
 
 
 # Issue #2799 S7a3b: Pillen, deren Wert aus dem Nachtfenster stammt (brauchen
@@ -1815,7 +1818,6 @@ _NACHTFENSTER_PILLEN = {"temperature_night": _pille_nacht}
 
 def _pill_for_metric(
     metric_id: str,
-    sms_mention_thresholds: dict,
     all_dps: list,
     *,
     tz: "ZoneInfo",
@@ -1830,10 +1832,9 @@ def _pill_for_metric(
     Ereignis vs. ruhige Klartext-Form; die FARBE kommt aus derselben Ampel.
     Klasse 2 (Bereich): „min–max Einheit", neutral.
 
-    ``sms_mention_thresholds`` ist seit S1c-4b ohne Wirkung (E1); der
-    Positionsparameter bleibt fuer bestehende Aufrufer.
+    Die fruehere Erwaehnungsschwelle (``sms_threshold``) wirkt seit S1c-4b
+    nicht mehr (E1); der Parameter ist seit #3819 entfernt.
     """
-    del sms_mention_thresholds  # E1: gespeicherte sms_threshold wirkt nicht mehr
     # Issue #1214 Scheibe 6: kanonische Ordnungsquelle statt lokalem Dict.
     from app.ampel import AMPEL_RELATIV, faerbt_an, schwellen_aus_ampel
     from output.metric_format import messwerte, thunder_ordinal
@@ -1893,8 +1894,8 @@ def _pill_for_metric(
                 _pille_ampelton("cloud_low", vals, ampel=ampel))
 
     if metric_id in AMPEL_RELATIV and faerbt_an("pille", metric_id):
-        # Issue #2799 S7b2b: bewertet relativ zur hoechsten Stelle (E2); ohne
-        # Bewertung bleibt die 0°-Linie Bereichs-Pille, die Schneefallgrenze fehlt.
+        # #3923: absolute Anzeige, Ton relativ zur hoechsten Stelle; ohne
+        # Schalter bleibt die 0°-Linie Bereichs-Pille, die Schneefallgrenze fehlt.
         return _pille_bezug(metric_id, messwerte(metric_id, all_dps),
                             tz=tz, lang=lang, ampel=ampel)
 
@@ -1904,14 +1905,8 @@ def _pill_for_metric(
                    if dp.freezing_level_m is not None]
         if not vals_ts:
             return None
-        min_v = int(min(v for v, _ in vals_ts))
-        max_v = int(max(v for v, _ in vals_ts))
-        max_ts = max(vals_ts, key=lambda x: x[0])[1]
-        max_hh = local_hour(max_ts, tz)
-        wert = (_fmt_thousands(min_v) if min_v == max_v
-                else f"{_fmt_thousands(min_v)}–{_fmt_thousands(max_v)}")
-        text = t("mail.pille.nullgradlinie", lang, wert=wert, zeit=f"{max_hh:02d}:00")
-        return (text, _PILL_NEUTRAL_TONE)
+        return (_spanne_text("mail.pille.nullgradlinie", vals_ts, tz=tz, lang=lang),
+                _PILL_NEUTRAL_TONE)
 
     if metric_id == "dewpoint":
         # AC-12: "Taupunkt min 5.8°C (08:00)"
@@ -2087,6 +2082,7 @@ def _pill_for_metric(
         )
         _herkunft = ", ".join(thunder_signal_label(n) for n in _traeger or [])
         _origin_suffix = f" · {_herkunft}" if _herkunft else ""
+        _luecke = any(getattr(dp, "thunder_gap", False) for dp in all_dps)  # #3903
         if first_thunder_ts is not None:
             first_hh = local_hour(first_thunder_ts, tz)
             peak_hh = local_hour(peak_ts or first_thunder_ts, tz)
@@ -2116,11 +2112,13 @@ def _pill_for_metric(
                 _kopf = t("mail.pille.gewitter_stufe", lang, stufe=_stufe)
             _satz = t("mail.pille.gewitter_ab", lang, kopf=_kopf,
                       ab=f"{first_hh:02d}:00", um=f"{peak_hh:02d}:00")
-            return (f"{_satz}{_origin_suffix}{_hail_suffix}", _tone)
+            return (mit_luecke(f"{_satz}{_origin_suffix}", _luecke, _hail_suffix), _tone)
         # Issue #1331: Ziel-Datenluecke (Ankunft->19 Uhr unbeobachtet) darf
-        # keine positive Entwarnung "kein Gewitter" vortaeuschen.
-        if has_gap:
-            return (t("mail.pille.gewitter_unbekannt", lang) + _hail_suffix, "ampel_yellow")
+        # keine positive Entwarnung "kein Gewitter" vortaeuschen. #3903: ebenso bei
+        # ausgefallener Gewitterquelle, dann ohne Ampelton.
+        if has_gap or _luecke:
+            return (t("mail.pille.gewitter_unbekannt", lang) + _hail_suffix,
+                    "ampel_yellow" if has_gap else "neutral")
         return (t("mail.pille.kein_gewitter", lang) + _hail_suffix, "ampel_green")
 
     if metric_id == "visibility":
@@ -2181,7 +2179,6 @@ def _pill_for_metric(
 def build_metrics_summary_pills(
     segments: list,
     metric_ids: list[str],
-    sms_mention_thresholds: dict,
     *,
     tz: "ZoneInfo",
     night_weather: Optional[NormalizedTimeseries] = None,
@@ -2211,8 +2208,8 @@ def build_metrics_summary_pills(
         Config-Eintraege und trug keine Absicht; Katalogordnung war die
         stabilere Wahl. Seit die Eingabe eine Nutzerabsicht traegt, verwirft
         die Katalogordnung sie.
-    sms_mention_thresholds: ohne Wirkung seit Issue #2792 S1c-4b (E1) --
-        erwaehnt wird nach dem Praedikat „gelb oder schlechter" der Ampel.
+    Erwaehnt wird nach dem Praedikat „gelb oder schlechter" der Ampel (Issue
+        #2792 S1c-4b, E1); die Erwaehnungsschwelle ist seit #3819 entfernt.
     tz: local timezone for hour formatting.
     night_weather: Issue #1317 / Epic #1319 — Rohdaten Ankunft→06:00 am Ziel;
         None = fail-soft, reine Segment-Fensterung (AC-9). Seit #3091 decken
@@ -2264,7 +2261,7 @@ def build_metrics_summary_pills(
             pill = nachtfenster(segments, night_weather, tz=tz, lang=lang,
                                 ampel=ampel, report_type=report_type)
         else:
-            pill = _pill_for_metric(mid, sms_mention_thresholds, window_dps, tz=tz,
+            pill = _pill_for_metric(mid, window_dps, tz=tz,
                                     has_gap=has_gap, lang=lang, ampel=ampel)
         if pill is not None:
             pills.append(pill)

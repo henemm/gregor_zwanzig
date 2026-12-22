@@ -58,6 +58,37 @@ TELEGRAM_ERWARTET = [
 ]
 
 
+#: #3840 (gedrehter Ausblick): je gewaehlter Groesse eine Zeile ``Name Einheit``
+#: in Auswahlreihenfolge, je Tag ein Wert ohne Einheit (Werte wie bisher).
+TELEGRAM_ERWARTET_GEDREHT = [
+    ("telegram.ausblick_zeile.precipitation", "mm", ["2.5", "0.0", "7.1"]),
+    ("telegram.ausblick_zeile.gust", "km/h", ["44", "52", "33"]),
+]
+
+
+def _gedrehte_zeilen(bubble: str) -> list[tuple[str, list[str]]]:
+    """(Zeilenname, Werte) der Tabellenzeilen des gedrehten Ausblicks in Folge."""
+    from tests.helpers.ausblick_gedreht import ausblick_lesen
+
+    a = ausblick_lesen(bubble, bubble.splitlines()[0])
+    namen = [n for n in (_erwarteter_name(k, e) for k, e, _w in TELEGRAM_ERWARTET_GEDREHT)]
+    zeilen = []
+    for z in a.tabelle[1:]:
+        name = next((n for n in namen if z.startswith(n + " ")), z.split("  ")[0])
+        zeilen.append((name, a.werte(name) or []))
+    return zeilen
+
+
+def _erwarteter_name(schluessel: str, einheit: str) -> str:
+    from i18n import t
+
+    return f"{t(schluessel, 'de')} {einheit}"
+
+
+def _gedreht_soll() -> list[tuple[str, list[str]]]:
+    return [(_erwarteter_name(k, e), w) for k, e, w in TELEGRAM_ERWARTET_GEDREHT]
+
+
 def _datenzeilen(block: str) -> list[str]:
     """Zeilen des Ausblick-Blocks ohne Ueberschrift und ohne Notizzeilen."""
     # #3712 (ADR-0136): der Telegram-Ausblick steht als <pre>-Tabelle.
@@ -119,11 +150,10 @@ def test_ac3_telegram_bubble_zeigt_die_gewaehlten_spalten_mit_katalog_label():
     bubble = telegram_outlook_bubble(bubbles)
 
     assert bubble is not None, f"Keine Ausblick-Bubble: {bubbles!r} (AC-3)"
-    assert _datenzeilen(bubble) == TELEGRAM_ERWARTET, (
+    # #3840: gedreht -- dieselben Groessen in derselben Folge, je Zeile Name + Einheit.
+    assert _gedrehte_zeilen(bubble) == _gedreht_soll(), (
         "Die Ausblick-Bubble folgt nicht der gespeicherten Auswahl bzw. traegt "
-        "keine Katalog-Labels."
-        + _diff(TELEGRAM_ERWARTET, _datenzeilen(bubble)) + "\n(AC-3)"
-    )
+        f"keine Zeilennamen: {_gedrehte_zeilen(bubble)} != {_gedreht_soll()} (AC-3)")
 
 
 # ═════════ AC-4 — die bewusst geleerte Auswahl laesst alles entfallen ════════
@@ -212,8 +242,6 @@ def test_ac5_enges_telegram_kanal_layout_schneidet_den_ausblick_nicht():
     bubble = telegram_outlook_bubble(bubbles)
 
     assert bubble is not None, f"Keine Ausblick-Bubble: {bubbles!r} (AC-5)"
-    assert _datenzeilen(bubble) == TELEGRAM_ERWARTET, (
+    assert _gedrehte_zeilen(bubble) == _gedreht_soll(), (
         "Das enge Telegram-Kanal-Layout hat den kanal-neutralen Ausblick "
-        "beschnitten oder die Zellen verschoben."
-        + _diff(TELEGRAM_ERWARTET, _datenzeilen(bubble)) + "\n(AC-5)"
-    )
+        f"beschnitten oder die Zellen verschoben: {_gedrehte_zeilen(bubble)} (AC-5)")

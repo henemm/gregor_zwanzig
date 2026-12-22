@@ -162,7 +162,7 @@ def test_pill_for_metric_thunder_no_gewitter_word_for_low():
         ts=datetime(2026, 7, 11, 10, 0, tzinfo=timezone.utc),
         thunder_level=ThunderLevel.LOW, thunder_level_signals=["cape"],
     )
-    pill = _pill_for_metric("thunder", {}, [dp], tz=TZ, ampel=resolve_ampel(None))
+    pill = _pill_for_metric("thunder", [dp], tz=TZ, ampel=resolve_ampel(None))
 
     assert pill is not None, "Testaufbau fehlerhaft -- keine Gewitter-Pille fuer LOW-Stunde"
     text, _tone = pill
@@ -188,7 +188,7 @@ def test_pill_for_metric_thunder_carries_cape_value_for_low():
         thunder_level=ThunderLevel.LOW, thunder_level_signals=["cape"],
         cape_jkg=587,
     )
-    pill = _pill_for_metric("thunder", {}, [dp], tz=TZ, ampel=resolve_ampel(None))
+    pill = _pill_for_metric("thunder", [dp], tz=TZ, ampel=resolve_ampel(None))
 
     assert pill is not None, "Testaufbau fehlerhaft -- keine Gewitter-Pille fuer LOW-Stunde"
     text, _tone = pill
@@ -460,7 +460,7 @@ def test_ac6_pill_for_metric_keeps_gewitter_for_med_and_high():
     from output.renderers.email.helpers import _pill_for_metric
 
     for level, stufenwort in ((ThunderLevel.MED, "mittel"), (ThunderLevel.HIGH, "hoch")):
-        pill = _pill_for_metric("thunder", {}, [_thunder_dp(level)], tz=TZ, ampel=resolve_ampel(None))
+        pill = _pill_for_metric("thunder", [_thunder_dp(level)], tz=TZ, ampel=resolve_ampel(None))
 
         assert pill is not None, f"Keine Gewitter-Pille fuer {level!r}"
         text, _tone = pill

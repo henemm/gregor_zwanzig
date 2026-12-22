@@ -123,7 +123,7 @@ TRIP = {"id": "t3572", "name": "Trip 3572", "stages": [],
         "display_config": {"placements": {"version": 1, "rows": [
             {"metric_id": "temperature_day_high", "places": {s: True for s in _STELLEN}},
             {"metric_id": "cloud_total", "places": {s: True for s in _STELLEN}}]}}}
-TRIP_TEXT = "E3 D17 CT:SCT@13"
+TRIP_TEXT = "E3 D17 CT70@13"
 
 
 # ---------------------------------------------------------------------------
@@ -268,7 +268,9 @@ def test_ac1_soll_aus_rows_auswahl_und_folge_der_tabelle():
     soll = _soll_modul().orte_sms_soll(preset)
     assert _symbole(soll) == ["W", "D", "CT"], soll
     assert _einheit(soll, "D")["bereich"] is True, "temp_min_c + temp_max_c -> Bereich unter D"
-    assert _einheit(soll, "CT")["einfach"] is False, "Wolke in der Orte-SMS immer als Zahl (E2 #3260)"
+    # Seit #3816 keine Einfach-Erwartung mehr (``einfach`` None); die Zahlform wird
+    # ueber die Ablehnung der Stufe (``CT:SCT@13`` = Verstoss) erzwungen.
+    assert _einheit(soll, "CT")["einfach"] is None, "Wolke in der Orte-SMS immer als Zahl (E2 #3260)"
 
 
 def test_ac2_ohne_rows_gilt_die_grundauswahl_tabelle():
@@ -304,7 +306,9 @@ def test_ac3_soll_enthaelt_nie_n_fn_th_plus_tf_und_wolken_immer_als_zahl():
     assert symbole == ["D", "TH:", "FD", "CT", "CL", "CM", "CH"], symbole
     assert not {"N", "FN", "TH+:", "TF", "L", "FL"} & set(symbole)
     assert _einheit(soll, "FD")["bereich"] is True
-    assert [_einheit(soll, w)["einfach"] for w in ("CT", "CL", "CM", "CH")] == [False] * 4
+    # Seit #3816 keine Einfach-Erwartung mehr (``einfach`` None); die Zahlform wird
+    # ueber die Ablehnung der Stufe (``CT:SCT@13`` = Verstoss) erzwungen.
+    assert [_einheit(soll, w)["einfach"] for w in ("CT", "CL", "CM", "CH")] == [None] * 4
 
 
 def test_ac1_orte_soll_pfad_nutzt_keinen_produkt_resolver_oder_sms_renderer():
@@ -372,7 +376,7 @@ def test_ac6_ortsteile_ohne_unbekannte_token(text):
 
 @pytest.mark.parametrize("text,koepfe,metriken", [
     ("E3 N12 D17 R0.2@6 W10@11 TH:M@16", ["E3"], ["N", "D", "R", "W", "TH:"]),
-    ("GR221 km0-11 D17 W10@11 CT:SCT@13", ["GR221", "km0-11"], ["D", "W", "CT"]),
+    ("GR221 km0-11 D17 W10@11 CT70@13", ["GR221", "km0-11"], ["D", "W", "CT"]),
 ], ids=["kopf_e3", "kopf_gr221_km"])
 def test_ac6_trip_texte_zerlegen_wie_vor_s2(text, koepfe, metriken):
     """AC-6 (Regression, heute schon gruen): der Trip-Pfad bleibt bit-identisch."""
@@ -489,8 +493,8 @@ def test_ac4_orte_wolken_stufe_ist_verstoss_zahl_besteht(tmp_path, stufe):
 
 
 def test_ac4_trip_pfad_bleibt_unveraendert(tmp_path):
-    """AC-4: der Trip-Pfad des Validators bleibt unveraendert (Trip-SMS zeigt
-    Wolken noch als Stufe, Umstellung erst #3260 Schritt 5)."""
+    """AC-4: der Trip-Pfad des Validators prueft weiter die Trip-Konfiguration;
+    seit #3260 Schritt 5 (#3816) zeigt auch die Trip-SMS Wolken als Zahl."""
     _bestanden(_pruefe(tmp_path, "sms", TRIP, TRIP_TEXT, kontext="trip"))
     _bestanden(_pruefe(tmp_path, "sms", TRIP, TRIP_TEXT, kontext="auto"))
 

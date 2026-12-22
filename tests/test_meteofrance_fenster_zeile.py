@@ -165,7 +165,8 @@ def _server_mit(antwort):
 
 def test_ac14_budgetabbruch_nach_404_rueckfall_schreibt_die_zeile_trotzdem(monkeypatch, caplog):
     """Zweiter Budget-Ausstieg: der erste Abruf antwortet 404 (Lauf-Rueckfall), und bis dahin
-    ist das Zeitbudget aufgebraucht. Die Uhr springt, sobald der Server die 404 ausliefert."""
+    ist das Zeitbudget aufgebraucht. Die Uhr springt, sobald der Server die 404 ausliefert.
+    Seit #3879 (ADR-0140) ist das ein Ausfall: gefragt, nichts geliefert."""
     echt = time.monotonic
     versatz = [0.0]
 
@@ -178,12 +179,12 @@ def test_ac14_budgetabbruch_nach_404_rueckfall_schreibt_die_zeile_trotzdem(monke
     monkeypatch.setattr(mf, "time", types.SimpleNamespace(monotonic=lambda: echt() + versatz[0]))
     caplog.set_level(logging.INFO)
     try:
-        ergebnis = _abruf(mf.MeteoFranceDirectProvider(), deadline_at=echt() + 30)
+        with pytest.raises(ThunderSourceUnavailableError):
+            _abruf(mf.MeteoFranceDirectProvider(), deadline_at=echt() + 30)
     finally:
         srv.shutdown()
     assert len(abrufe) == 1, f"Rueckfall wurde trotz abgelaufenem Budget weiterverfolgt: {abrufe}"
     assert _fenster_zeilen(caplog) == [(0, 0)]
-    assert not [v for v in ergebnis["Petra Piana"].values() if v is not None]
 
 
 def test_ac14_unerwarteter_fehler_im_abruf_schreibt_die_zeile_und_bleibt_fail_soft(caplog, monkeypatch):

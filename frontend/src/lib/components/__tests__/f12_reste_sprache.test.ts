@@ -1,6 +1,6 @@
 // Issue #2661 (i18n F12, Epic #2644) — AC-1: die letzten Allowlist-Dateien sprechen
 // die Nutzersprache. Echter SSR-Render (svelte/server) von BrandIcon, BrandWordmark,
-// AppFooter, LocationForm und WeatherConfigDialog:
+// AppFooter und LocationForm (der Wetter-Dialog der Orte-Liste entfiel mit #3815):
 //   * de: normalisiertes HTML (Kommentare raus, Leerraum = ein Leerzeichen) ist
 //     byte-gleich zum Stand VOR der Umstellung (SHA-256 unten, gemessen auf e574fd9ed),
 //   * en: die englischen Anker-Texte stehen im Render, kein deutsches Signalwort.
@@ -44,12 +44,11 @@ const sha = (s: string) => createHash('sha256').update(s).digest('hex').slice(0,
 const DEUTSCH = /[äöüÄÖÜß]|\b(Abbrechen|Speichern|Rechtliches|Impressum|Datenschutz|Breitengrad|Gruppe|Keine|Kein|Welche|Metriken|Name der|z\.B\.|gesendet|geplant)\b/;
 
 async function renders(): Promise<Record<string, string>> {
-	const [BrandIcon, BrandWordmark, AppFooter, LocationForm, WeatherConfigDialog, Zeile] = await Promise.all([
+	const [BrandIcon, BrandWordmark, AppFooter, LocationForm, Zeile] = await Promise.all([
 		lade('brand/BrandIcon.svelte'),
 		lade('brand/BrandWordmark.svelte'),
 		lade('components/shared/AppFooter.svelte'),
 		lade('components/LocationForm.svelte'),
-		lade('components/WeatherConfigDialog.svelte'),
 		lade('components/molecules/BriefingTimelineRow.svelte')
 	]);
 	const r = (k: unknown, props: Record<string, unknown>) => norm(render(k as never, { props: props as never }).body);
@@ -59,7 +58,6 @@ async function renders(): Promise<Record<string, string>> {
 		wordmarkNone: r(BrandWordmark, { icon: 'none', caption: null }),
 		footer: r(AppFooter, {}),
 		locationForm: r(LocationForm, { groups: [], onsave: leer, oncancel: leer }),
-		weatherDialog: r(WeatherConfigDialog, { open: true, entityName: 'E2E-Ort', currentConfig: undefined, onsave: leer, onclose: leer }),
 		// Fresh-Eyes-Befund #2661: Status-Suffix der Versandkarte im Cockpit.
 		zeileGesendet: r(Zeile, { report: { when: '07:00', kind: 'X', channels: ['email'], status: 'sent' } }),
 		zeileGeplant: r(Zeile, { report: { when: '18:00', kind: 'X', channels: ['email'], status: 'planned' } })
@@ -73,7 +71,6 @@ const GOLDEN_DE: Record<string, string> = {
 	wordmarkNone: 'a4629a8d8e332251', // #2896: Logo-Punkt --g-ink-4 → --g-ink-3
 	footer: '9c85c44385fe29e2',
 	locationForm: 'c04aa5edcee1d89c', // #2881 Lieferung B: Auswahl-Baustein (bits-ui Select) statt nativem <select>
-	weatherDialog: '0f1e44b73e849edb', // #2794 S3a 4b: Titel „Wetter — …" statt „Wetter-Metriken — …" (einzige Abweichung, gegengeprüft)
 	zeileGesendet: '9e87c359f10cb71f',
 	zeileGeplant: '73f413bec9e8047c'
 };
@@ -93,7 +90,6 @@ describe('F12: Reste der Allowlist (AC-1)', () => {
 			brandIcon: [en('bausteine.marke.name')],
 			footer: [en('bausteine.footer.rechtliches'), en('bausteine.footer.impressum'), en('bausteine.footer.datenschutz')],
 			locationForm: ['Location name', 'Google Maps coordinates (DMS)', 'Latitude (lat)', 'Longitude (lon)', 'Elevation (m)', 'Activity profile', 'Group (optional)', 'No group', '— No profile —', 'Cancel', 'Save', 'e.g. hochfuegen'],
-			weatherDialog: ['Weather — E2E-Ort', 'Which metrics should the report show?', 'Cancel', 'Save'],
 			zeileGesendet: [`X${en('bausteine.timeline.briefing')}`, en('bausteine.timeline.gesendet')],
 			zeileGeplant: [en('listen.status.geplant')]
 		};

@@ -71,8 +71,8 @@ RUECK_A = "4917000000789"
 KUNDE_A = "kunde-mitschrift-a"
 KUNDE_B = "kunde-mitschrift-b"
 
-TEXT_SMS = "E1 CT:SCT@4 R2.0@4 G45@4 W- D15/15 !TS:M@10"
-TEXT_PREMIUM = "E1 CT:SCT@4 R2.0@4 G45@4"
+TEXT_SMS = "E1 CT70@4 R2.0@4 G45@4 W- D15/15 !TS:M@10"
+TEXT_PREMIUM = "E1 CT70@4 R2.0@4 G45@4"
 
 
 # ---------------------------------------------------------------------------

@@ -73,6 +73,9 @@ AMBIGUOUS gehst — sie machen interne Logik prüfbar:
   → `{"config_source":"<from_alert_rules|from_display_config|from_trip_config|defaults>", "effective_detector":"<…>", "thresholds":{…}}`
   — zeigt, welchen Detector-Pfad der `WeatherChangeDetectionService` für diesen
   Trip nimmt (User-Intent aus rawem JSON + effektive Detector-Quelle nach Loader-Migration).
+  Seit ADR-0106 betrifft das nur noch die vier Δ-Metriken (`freezing_level`, `snow_line`,
+  `thunder_onset`, `precipitation_heavy_onset`); alle übrigen Alarme laufen über die
+  Ampel „Alarm ab“ (`ampel_alarm.py`).
 
 Alle drei brauchen den `gz_session`-Cookie. Spec: `docs/specs/modules/issue_221_validator_observability_endpoints.md`.
 

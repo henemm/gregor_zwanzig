@@ -4,6 +4,7 @@ type: module
 created: 2026-02-02
 updated: 2026-02-02
 status: draft
+superseded_by: [trip_report_formatter_v2]
 version: "1.0"
 tags: [formatter, email, story3, trip-reports]
 ---

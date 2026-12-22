@@ -443,11 +443,17 @@ def test_ac7_vorschau_payload_zeigt_dieselbe_kennzeichnung():
         aus = render_alert_preview(trip, body)
         alt = render_alert_preview(trip, AlertPreviewBody(onset=dict(basis)))
 
-    for feld in ("subject", "email_plain", "telegram"):
+    for feld in ("subject", "email_plain"):
         assert LANGFORM in (aus[feld] or ""), (
             f"RED/AC-7: das Vorschau-Feld {feld!r} traegt {LANGFORM!r} nicht: "
             f"{aus[feld]!r}"
         )
+    # Issue #3713: Telegram fuehrt den Hinweis im aufklappbaren Block.
+    tg_block = (aus["telegram"] or "").partition("<blockquote expandable>")[2]
+    assert LANGFORM.removeprefix(" · ") in tg_block, (
+        f"RED/AC-7: das Vorschau-Feld 'telegram' traegt {LANGFORM!r} nicht: "
+        f"{aus['telegram']!r}"
+    )
     assert _MARKER_AM_KUERZEL_RE.search(aus["sms"] or ""), (
         f"RED/AC-7: die Vorschau-Kurzform traegt den `#`-Marker nicht: "
         f"{aus['sms']!r}"

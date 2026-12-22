@@ -37,7 +37,9 @@ from utils.timezone import local_dt, local_fmt, tz_abbrev
 from output.renderers.day_window import (
     DAY_WINDOW_END_HOUR, DAY_WINDOW_START_HOUR, display_end_time,
 )
-from output.renderers.fallback_notice import build_fallback_lines, select_fallback_meta
+from output.renderers.fallback_notice import (
+    build_fallback_lines, select_fallback_meta, trip_gewitter_satz,
+)
 from output.renderers.trip_metric_ids import resolve_trip_active_metrics
 from output.renderers.briefing_typ import briefing_typ
 from output.renderers.email.helpers import (
@@ -299,7 +301,7 @@ def _render_footer(
     fallback_row = "".join(
         f'<div style="font-family:{FONT_DATA};font-size:10px;color:#9a978d;'
         f'margin-top:6px;">{_fb_line}</div>'
-        for _fb_line in build_fallback_lines(_meta)
+        for _fb_line in build_fallback_lines(_meta, lang=lang)
     )
 
     extras = ""
@@ -377,7 +379,8 @@ def build_trip_corridor_id_map() -> dict[str, str]:
       3,5 mm Stundenwert zu pruefen waere fachlich falsch (analog
       compare_metric_ids.CORRIDOR_METRIC_TO_HOUR_KEY, PO-Entscheidung).
     - `kind == "enum"` -- der Wert der Stundenspalte ist eine Enum-Instanz
-      (precip_type_dominant -> PrecipType), die `corridor_inside()` gegen die
+      (precip_type_dominant -> PrecipType), die ein Zahlenvergleich (frueher
+      `corridor_inside()`, seit #3819 ohne Aufrufer entfernt) gegen die
       Zahlengrenzen des Korridors nicht vergleichen kann
       (`TypeError: '<' not supported between instances of 'PrecipType' and
       'int'`, im RED-Lauf belegt -- die Trip-Mail wuerde abstuerzen). Fuer
@@ -1220,7 +1223,7 @@ def render_html_mit_ampel(
         # wirkt nicht mehr. Issue #1728 Scheibe 1 (DEC-5): die Kachel zeigt
         # unbedingt die Spanne -- ``mc.aggregations`` wird nicht gelesen.
         _pills = build_metrics_summary_pills(
-            segments, _pill_metric_ids, {}, tz=tz,
+            segments, _pill_metric_ids, tz=tz,
             night_weather=night_weather, has_gap=has_gap,
             day_window_start_hour=day_window_start_hour,
             day_window_end_hour=day_window_end_hour,
@@ -1230,6 +1233,12 @@ def render_html_mit_ampel(
         )
     else:
         _pills = []
+    # Issue #3903: fehlende Gewitterdaten direkt unter den Werten.
+    _gewitter_satz = trip_gewitter_satz(
+        segments, night_weather, multi_day_trend, outlook_metrics,
+        werte_gezeigt="thunder" in _pill_metric_ids, lang=lang, tz=tz)
+    _satz_html = (f'<div style="margin-top:8px;font-size:11px;font-family:{FONT_UI};'
+                  f'color:{G_INK};">{_html.escape(_gewitter_satz)}</div>' if _gewitter_satz else "")
     if _pills:
         # AC-7 (#911): Abstände laut Vorlage EmailMetricsSummary
         _chips_html = "".join(pill_html(lbl, tone) for lbl, tone in _pills)
@@ -1238,13 +1247,14 @@ def render_html_mit_ampel(
             f'<p style="font-size:9px;text-transform:uppercase;letter-spacing:0.08em;'
             f'color:{G_INK_MUTED};margin:0">{t("mail.pille.ueberschrift", lang)}</p>'
             f'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">{_chips_html}</div>'
-            f'</div>'
+            f'{_satz_html}</div>'
         )
     else:
         # AC-1: bewusste Leerauswahl (Fall B) -> weder Standard-Satz noch
         # leere Ueberschrift. #3047 F008b: ebenso, wenn die gewaehlten
         # Groessen keine Kachel tragen (z.B. nur Nacht-Tiefsttemperatur).
-        metrics_summary_html = ""
+        metrics_summary_html = (
+            f'<div style="padding:6px 28px 14px;">{_satz_html}</div>' if _satz_html else "")
 
     # Issue #790/#795/RC4/AC-6: Vortag-Einordnung. Issue #1394 (T1): die
     # ROHE aktive Liste (ohne Default-Auffuellung) wird uebergeben und nur

@@ -59,7 +59,7 @@ Der PO hat anhand von Bildern entschieden (Varianten nebeneinander, echte Render
   - Offen für die Spec: SMS-Anfang bei Orten (Vorschlag `Orte 18.11.: …`, bei einem Ort `Tecklenburg 18.11.: …`; berührt `sms_format.md`), Wirkung von „Einfach“ im Orte-Telegram, Kompakt-Mail und Ausblick-Schalter (Regel #722), Vorbelegung des Ausblicks, wenn nur das Morgen-Briefing aktiv ist. Dazu:
     - Regel bei leerer Grundauswahl. Heute ist sie je Fläche und Stelle verschieden (ADR-0050, Nachtrag 2026-11-17).
     - Kürzel-Legende (Konzept W21, W10). Fassung 4 zeigt keine.
-    - Stellen ohne eigene Ausgabe: Haken dort sperren oder die Zeile kennzeichnen. Beispiel Trip, Tiefsttemperatur Nacht: nie eine Spalte der Stundentabelle (`NO_HOURLY_COLUMN_METRIC_IDS` in `src/output/renderers/email/helpers.py`), in Telegram nur abends eine eigene Zeile und nur, wenn „Temperatur“ nicht gewählt ist (`src/output/renderers/narrow.py`).
+    - Stellen ohne eigene Ausgabe: Haken dort sperren oder die Zeile kennzeichnen. Beispiel Trip, Tiefsttemperatur Nacht: nie eine Spalte der Stundentabelle (`stellen_sperre` mit `FENSTER_METRIC_IDS` in `src/app/metric_catalog.py`; `NO_HOURLY_COLUMN_METRIC_IDS` in `src/output/renderers/email/helpers.py` ist seit #3819 nur noch ein Alias darauf), in Telegram nur abends eine eigene Zeile und nur, wenn „Temperatur“ nicht gewählt ist (`src/output/renderers/narrow.py`).
     - Zeilen-Kennung der Orte: Katalog-ID mit Aufweitung auf Höchst- und Tiefstwert oder `metric_id` plus Aggregation (#3101).
     - Ergänzung der Design-Charter: `docs/design-system/CHARTER.md` erlaubt ein Tabellen-Layout bisher nur für stündliche Wetterdaten, die Hourly-Matrix der Orte und System-Status-Tabellen im Konto.
   - Alle Texte in DE und EN (ADR-0104). Kürzel der Kurzform bleiben unübersetzt.
@@ -117,3 +117,11 @@ Ergänzt Nr. 6 (dort „Beim Trip stehen hier außerdem … Vortag-Vergleich“)
 Präzisiert Nr. 11 der Entscheidung („wie bisher“ war mehrdeutig); nichts wird still zurückgenommen. Spec: `docs/specs/modules/feat_3260_s2d_orte_alarm_roh_einfach.md`.
 
 - **Nr. 11:** Roh/Einfach der Alarm-Stundenzeilen folgt der Stelle E-Mail (Alarm-Mail) bzw. Telegram (Telegram-Blasen) der Tabelle, für Trip **und** Orte, beide Kanäle unabhängig voneinander. Gemeinsamer Baustein `services/alert_format_modes.py` (ADR-0127). Ohne gespeicherte Tabelle bleiben Orts-Alarme roh. SMS und Premium-SMS tragen keine Stundenzeilen und sind nicht betroffen. Überholt `feat_1737` AC-5 („Orts-Alarm immer roh“).
+
+## Nachtrag 2026-12-05: Wolken in der SMS immer als Zahl (#3816)
+
+Überholt den Wolken-Teil von Nr. 5 der Entscheidung („SMS und Premium-SMS … bleiben bei den Kürzeln“) und von Nr. 7 der Spec-Festlegungen („Die SMS behält je Fläche die Form, die heute ohne Einstellung erscheint“, für Wolken bis hierhin die Stufe); nichts wird still zurückgenommen. PO-Entscheidung E2 vom 2026-11-21 (Epic #3260, Schritt 5). Spec: `docs/specs/modules/feat_3260_s5_wolken_als_zahl.md`.
+
+- **Nr. 5 / Nr. 7:** Bewölkung (`CT`, `CL`, `CM`, `CH`) steht in Trip-SMS, Orte-SMS, Premium-SMS und Telegram-Kurzstil immer als Zahl in Prozent (`CT70@13`, `CT70@13(95@16)`). Die Stufenform und jede Wahl Roh/Einfach für Wolken in der SMS entfallen; `sms` bleibt keine Format-Stelle (ADR-0127).
+- **Daten:** Ein gespeichertes SMS-Format bleibt als Datum stehen (keine Migration), wirkt aber nicht.
+- **Unverändert:** Telegram-Langform und E-Mail behalten ihre Wolkenform; die Ampel (Wert erst ab Gelb, schlimmster Wert in Klammern) bleibt.

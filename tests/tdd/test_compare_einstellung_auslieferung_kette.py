@@ -51,6 +51,7 @@ from tests.helpers.einstellung_auslieferung_orakel import (
     compare_telegram_erwartung,
     compare_vorbedingung_pruefen,
 )
+from tests.helpers.kurzform_zeilen import kurzform_als_sms
 from tests.helpers.transport_mitschrift import Kanalmitschrift, aufzeichner_installieren
 from tests.tdd._einstellung_auslieferung_fixtures import premium_rueckadresse
 from tests.tdd._compare_kette_fixtures import (
@@ -649,7 +650,8 @@ def test_telegram_kurzstil_erreicht_das_vergleichs_briefing_je_nutzer(mit):
     b = _lauf(mit, _stil_vorlage("rich"), "premium")
     compare_vorbedingung_pruefen(a.snap, ALLE_MIT_TEXT)
     compare_vorbedingung_pruefen(b.snap, ALLE_MIT_TEXT)
-    assert _text(a.snap, "telegram") == _text(a.snap, "sms"), (
+    # #3758: Kurzstil mehrzeilig, normalisiert Zeichen fuer Zeichen die SMS (wie Trip, A1).
+    assert kurzform_als_sms(_text(a.snap, "telegram")) == _text(a.snap, "sms"), (
         "Kurzstil: der Telegram-Text muss der SMS-Text sein (wie im Trip-Briefing)")
     assert a.snap.sendungen("telegram")[-1]["parse_mode"] is None
     _telegram_an(a)

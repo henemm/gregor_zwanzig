@@ -128,7 +128,7 @@ def test_ac1_humidity_threshold_peak_renders_onset_and_peak():
     = Spitze 92@17 (frueher HU88@14(92@17)); Form „Einsatz(Spitze)" bei
     fruehem Erreichen bleibt (zweite Reihe)."""
     today = DailyForecast(humidity_hourly=(HourlyValue(14, 88), HourlyValue(17, 92)))
-    config = [MetricSpec(symbol="HU", enabled=True, threshold=85.0)]
+    config = [MetricSpec(symbol="HU", enabled=True)]
     line = _render(today, config)
     assert "HU92@17" in line, f"HU-Token fehlt/falsch: {line!r}"
     frueh = DailyForecast(humidity_hourly=(HourlyValue(14, 91), HourlyValue(17, 96)))
@@ -155,7 +155,7 @@ def test_ac3_visibility_invers_gate_triggers_below_threshold():
     today = DailyForecast(visibility_hourly=(
         HourlyValue(9, 3000), HourlyValue(11, 600), HourlyValue(15, 5000),
     ))
-    config = [MetricSpec(symbol="VS", enabled=True, threshold=1.0)]
+    config = [MetricSpec(symbol="VS", enabled=True)]
     line = _render(today, config)
     assert "VS0.6@11" in line, f"VS-Invers-Gate-Token fehlt/falsch: {line!r}"
 
@@ -165,7 +165,7 @@ def test_ac4_visibility_invers_gate_not_triggered_above_threshold():
     today = DailyForecast(visibility_hourly=(
         HourlyValue(9, 3500), HourlyValue(14, 3200), HourlyValue(18, 4000),
     ))
-    config = [MetricSpec(symbol="VS", enabled=True, threshold=1.0)]
+    config = [MetricSpec(symbol="VS", enabled=True)]
     line = _render(today, config)
     assert "VS-" in line, f"VS-Null-Form erwartet (Schwelle nicht unterschritten): {line!r}"
     assert "VS3.2" not in line and "VS3200" not in line, (
@@ -299,7 +299,7 @@ def test_ac9_deselecting_two_metrics_removes_them_completely():
         uv_hourly=(HourlyValue(13, 8),),
     )
     base_config = [
-        MetricSpec(symbol="HU", enabled=True, threshold=85.0),
+        MetricSpec(symbol="HU", enabled=True),
         MetricSpec(symbol="CP", enabled=True),
         MetricSpec(symbol="UV", enabled=True),
     ]
@@ -362,11 +362,11 @@ def test_ac11_golden_byte_identity_without_the_14_new_metrics():
     config = [
         MetricSpec(symbol="K", enabled=True),
         MetricSpec(symbol="D", enabled=True),
-        MetricSpec(symbol="R", enabled=True, threshold=0.2),
-        MetricSpec(symbol="PR", enabled=True, threshold=20.0),
-        MetricSpec(symbol="W", enabled=True, threshold=10.0),
-        MetricSpec(symbol="G", enabled=True, threshold=20.0),
-        MetricSpec(symbol="TH:", enabled=True, threshold=1.0),
+        MetricSpec(symbol="R", enabled=True),
+        MetricSpec(symbol="PR", enabled=True),
+        MetricSpec(symbol="W", enabled=True),
+        MetricSpec(symbol="G", enabled=True),
+        MetricSpec(symbol="TH:", enabled=True),
         MetricSpec(symbol="FK", enabled=True),
         MetricSpec(symbol="FD", enabled=True),
     ]

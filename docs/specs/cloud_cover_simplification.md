@@ -4,6 +4,7 @@ type: feature
 created: 2026-01-12
 updated: 2026-11-17
 status: implemented
+supersedes: [cloud_layer_refactor]
 version: "1.0"
 tags: [cloud, weather, simplification, ui]
 ---

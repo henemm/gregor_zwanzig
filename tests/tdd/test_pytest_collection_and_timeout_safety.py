@@ -212,8 +212,10 @@ _C2_SPLIT_FILES = (
     # Quotenschutz) OHNE diesen Fallback -- der primaere Call scheitert dort
     # ungeloggt (httpx erkennt die pytest-socket-Exception nicht als
     # `httpx.RequestError`) und bleibt live. Details je Test:
-    # test_bug_338_openmeteo_call_counter.py.
-    ("tests/tdd/test_bug_338_openmeteo_call_counter.py", 3, "live"),
+    # test_bug_338_openmeteo_call_counter.py. #3834: dazu der reine
+    # Thread-Test test_parallel_log_api_call_leaves_call_log_global_untouched
+    # (nur Dateiarbeit, kein Netz) -> 4 im Standardlauf.
+    ("tests/tdd/test_bug_338_openmeteo_call_counter.py", 4, "live"),
 )
 
 # Scheibe 2c: 5 Voll-Dialer-Dateien (per Probe/Code 100% Netzcall) behalten

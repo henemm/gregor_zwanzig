@@ -518,9 +518,9 @@ class TestDayDirectionsAreNoHourlyColumn:
         Auswahl, die sie doch enthaelt, verwirft sie beim Laden
         (``normalize_hourly_metrics()``). Beides sind echte Aufrufer von
         ``HOURLY_EXCLUDED_METRIC_IDS``."""
+        from app.metric_catalog import stellen_sperre
         from output.renderers.compare_hourly_metric_ids import (
-            HOURLY_EXCLUSION_REASON, hourly_selectable_metric_ids,
-            normalize_hourly_metrics,
+            hourly_selectable_metric_ids, normalize_hourly_metrics,
         )
 
         angeboten = hourly_selectable_metric_ids()
@@ -540,10 +540,13 @@ class TestDayDirectionsAreNoHourlyColumn:
             f"wird nicht bereinigt: "
             f"{normalize_hourly_metrics(gespeichert)!r}"
         )
-        ohne_grund = [m for m in NEW_IDS if not HOURLY_EXCLUSION_REASON.get(m)]
+        # #3819: der Grund kommt aus dem Katalog (``kein_stundenwert``), die
+        # frueheren Begruendungstexte hatten keinen Leser.
+        ohne_grund = [m for m in NEW_IDS
+                      if stellen_sperre(m, "hourly", "compare") != "kein_stundenwert"]
         assert not ohne_grund, (
-            f"{ohne_grund} sind ausgeschlossen, ohne dass die Bedienflaeche "
-            f"einen Grund nennen kann."
+            f"{ohne_grund} sind ausgeschlossen, ohne dass der Katalog einen "
+            f"Grund nennt."
         )
 
 

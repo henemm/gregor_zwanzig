@@ -964,8 +964,9 @@ def _orte_telegram_werte(telegram: list[str], ids: list[str], lang: str) -> dict
     teile = [html.unescape(re.sub(r"<[^>]+>", "", z)).lstrip("".join(AMPEL_PUNKT.values()) + " ")
              for z in ort.split("\n")[1:]]
     # #3710: Katalog-Symbol vor der Wertzeile ("Symbol Label Wert") gehoert nicht zur Zelle.
-    symbole = sorted({m.symbol for m in _METRICS if m.symbol}, key=len, reverse=True)
-    teile = [next((p[len(s) + 1:] for s in symbole if p.startswith(s + " ")), p) for p in teile]
+    # #3869: Zeilen ohne Symbol (sichtbarer Ausblick, Stundenverlauf) sind keine Wertzellen.
+    symbole = {m.symbol for m in _METRICS if m.symbol}
+    teile = [p[len(s) + 1:] for p in teile for s in symbole if p.startswith(s + " ")]
     out = {}
     for mid in ids:
         gefunden = []

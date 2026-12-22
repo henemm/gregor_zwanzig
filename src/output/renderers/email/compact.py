@@ -22,7 +22,9 @@ from utils.ascii_fold import fold_ascii
 from utils.timezone import local_fmt
 
 from output.renderers.day_window import DAY_WINDOW_END_HOUR, DAY_WINDOW_START_HOUR
-from output.renderers.fallback_notice import build_fallback_lines, select_fallback_meta
+from output.renderers.fallback_notice import (
+    build_fallback_lines, select_fallback_meta, trip_gewitter_satz,
+)
 from output.renderers.trip_metric_ids import resolve_trip_active_metrics
 from output.renderers.compare_outlook_metric_ids import outlook_columns
 from output.renderers.email.helpers import (
@@ -233,7 +235,7 @@ def render_compact_mit_ampel(
     # Issue #1728 Scheibe 1 (DEC-5): unbedingt die Spanne, kein Lesen von
     # ``mc.aggregations``.
     pills = build_metrics_summary_pills(
-        segments, metric_ids, {}, tz=tz,
+        segments, metric_ids, tz=tz,
         night_weather=night_weather, has_gap=has_gap,
         day_window_start_hour=day_window_start_hour,
         day_window_end_hour=day_window_end_hour, lang=lang,
@@ -248,6 +250,13 @@ def render_compact_mit_ampel(
             prefix = _severity_prefix(tone)
             lead = f"{prefix} " if prefix else ""
             lines.append(f"  {lead}{label}")
+    # Issue #3903: fehlende Gewitterdaten direkt unter den Werten.
+    gewitter_satz = trip_gewitter_satz(
+        segments, night_weather, multi_day_trend, outlook_metrics,
+        werte_gezeigt="thunder" in metric_ids, lang=lang, ascii_safe=True, tz=tz)
+    if gewitter_satz:
+        lines.append(f"  {gewitter_satz}")
+    if pills or gewitter_satz:
         lines.append("")
 
     # --- Ausblick: Grosswetterlage + Naechste Etappen ---

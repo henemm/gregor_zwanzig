@@ -3,8 +3,8 @@
 Spec: docs/specs/modules/fix_2554_dwd_gewitterabruf_budget.md (AC-1 .. AC-8)
 
 Testart: Kern-Schicht, deterministisch, KEIN Netz ausser localhost. Ein echter
-lokaler `ThreadingHTTPServer` liefert Rasterdateien (bz2-gepackte GeoTIFF wie
-beim echten Dienst) mit einstellbarer Verzoegerung, 404, Haenger, Muellbytes
+lokaler `ThreadingHTTPServer` liefert Dateien der neuen Ablage (#3878, Bausteine in
+`tests/_dwd_neue_ablage.py`) mit einstellbarer Verzoegerung, 404, Haenger, Muellbytes
 und Verbindungsabbruch aus und zaehlt JEDEN Abruf mit (Ankunftszeit, Parameter,
 Lauf, Zeitschritt, Status). Kein Mock des Providers; nur `monkeypatch` der
 Modulkonstanten (`THUNDER_FETCH_DEADLINE_SECONDS`, `THUNDER_REQUEST_TIMEOUT`,
@@ -16,6 +16,9 @@ Wert aus dem falschen Lauf als falscher Zahlenwert sichtbar wird:
   - normale Groessen:  lauf_stunde*100 + (param_index+1)*10 + zeitschritt*0.01
   - `grau_gsp` (kumuliert, nichtlinear): 0.1 * t*(t+1)/2  ->  Stundenwert 0.1*t
 Die Erwartung wird in `_erwartet` UNABHAENGIG vom Produktivcode berechnet.
+CLAT/CLON liefert der Server sofort, immer und ausserhalb von `abrufe`: die Tests
+hier messen die DATENdateien, das Verhalten der Koordinaten prueft
+test_dwd_neue_ablage.py.
 
 Neue Namen des Produktivcodes (THUNDER_REQUEST_TIMEOUT, PATH_THUNDER_BUDGET, ...)
 werden per `getattr` gelesen bzw. mit `raising=False` gepatcht, damit der RED-
@@ -43,17 +46,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from socketserver import TCPServer
 from typing import Callable, Optional
-from urllib.parse import urlparse
 
-import bz2
-import re
 import socket
 
 import httpx
 import numpy as np
 import pytest
-from rasterio.io import MemoryFile
-from rasterio.transform import from_bounds
 
 _SRC = Path(__file__).resolve().parents[2] / "src"
 if str(_SRC) not in sys.path:
@@ -63,10 +61,14 @@ from app.config import Location  # noqa: E402
 from app.loader import get_data_root  # noqa: E402
 from providers import dwd, enrichment_health  # noqa: E402
 from providers.base import ThunderSourceUnavailableError  # noqa: E402
+from _dwd_neue_ablage import (  # noqa: E402
+    konstante_datei, koordinaten_antwort, kunst_gitter, sende, zerlege_pfad,
+)
 
 _KARNISCH = Location(latitude=46.40, longitude=12.52, name="Karnischer Hoehenweg")
-_GITTER = (-3.95, 43.17, 20.35, 58.09)  # gemessene Grenzen einer echten Antwort
-_DATEINAME = re.compile(r"_(\d{10})_(\d{3})_2d_")
+# Kleines Gitter um die Orte dieser Datei und ihrer Nutzer (test_befehl_antwortzeit:
+# Innsbruck samt naher Folgeetappe, Norddeutschland).
+GITTER = kunst_gitter("d2", [(46.40, 12.52), (47.26, 11.40), (47.56, 11.40), (53.50, 10.00)])
 _ANZAHL_ZEITPUNKTE = 12
 
 # Aktion einer Regel: None = normal liefern; sonst eines von
@@ -80,11 +82,12 @@ Regel = Callable[[str, str, int], Optional[tuple]]
 # ---------------------------------------------------------------------------
 
 def _wert(param: str, lauf: str, ttt: int) -> float:
-    """Rohwert, den der Server fuer (param, lauf, ttt) in die Datei schreibt."""
+    """Rohwert, den der Server fuer (param, lauf, ttt) in die Datei schreibt; auf
+    float32 gerundet, weil GRIB2-Dateien ueber GDAL nicht mehr Stellen tragen."""
     if param in dwd.THUNDER_CUMULATIVE_PARAMS:
-        return 0.1 * ttt * (ttt + 1) / 2
+        return float(np.float32(0.1 * ttt * (ttt + 1) / 2))
     idx = dwd.THUNDER_PARAMS.index(param)
-    return int(lauf[-2:]) * 100 + (idx + 1) * 10 + ttt * 0.01
+    return float(np.float32(int(lauf[-2:]) * 100 + (idx + 1) * 10 + ttt * 0.01))
 
 
 def _erwartet(param: str, lauf: str, ttt: int) -> float:
@@ -107,15 +110,7 @@ def _raster(wert: float) -> bytes:
     with _RASTER_LOCK:
         if wert in _RASTER_CACHE_BYTES:
             return _RASTER_CACHE_BYTES[wert]
-    hoehe, breite = 60, 100
-    with MemoryFile() as memfile:
-        with memfile.open(
-            driver="GTiff", height=hoehe, width=breite, count=1,
-            dtype="float64", crs="EPSG:4326",
-            transform=from_bounds(*_GITTER, breite, hoehe),
-        ) as dataset:
-            dataset.write(np.full((hoehe, breite), wert, dtype="float64"), 1)
-        daten = bz2.compress(memfile.read())
+    daten = konstante_datei(GITTER, wert)
     with _RASTER_LOCK:
         _RASTER_CACHE_BYTES[wert] = daten
         _RASTER_NEU_ERZEUGT[0] += 1
@@ -128,6 +123,8 @@ def _raster(wert: float) -> bytes:
 
 class _Server(ThreadingHTTPServer):
     daemon_threads = True
+    # #3862: macOS setzt Verbindungen bei vollem Backlog (Default 5) per RST zurueck.
+    request_queue_size = 128
 
     def __init__(self, addr, handler, *, verzoegerung_s: float, regel: Optional[Regel]):
         super().__init__(addr, handler)
@@ -155,14 +152,14 @@ class _Handler(BaseHTTPRequestHandler):
     def do_GET(self):  # noqa: N802
         srv = self.server
         ankunft = time.monotonic()
-        path = urlparse(self.path).path
-        treffer = _DATEINAME.search(path)
-        param = next((p for p in dwd.THUNDER_PARAMS if f"/{p}/" in path), None)
-        if param is None or treffer is None:
-            self.send_response(404)
-            self.end_headers()
+        abruf = zerlege_pfad(self.path)
+        if abruf is not None and abruf.ist_koordinate:
+            sende(self, koordinaten_antwort(abruf, GITTER))
             return
-        lauf, ttt = treffer.group(1), int(treffer.group(2))
+        if abruf is None or abruf.param not in dwd.THUNDER_PARAMS:
+            sende(self, 404)
+            return
+        param, lauf, ttt = abruf
         aktion = srv.regel(param, lauf, ttt) if srv.regel else None
         if aktion and aktion[0] == "hang":
             srv.protokolliere((ankunft, param, lauf, ttt, "hang"))
@@ -178,17 +175,12 @@ class _Handler(BaseHTTPRequestHandler):
             return
         if aktion and aktion[0] == "status":
             srv.protokolliere((ankunft, param, lauf, ttt, aktion[1]))
-            self.send_response(aktion[1])
-            self.end_headers()
+            sende(self, aktion[1])
             return
-        body = b"das ist kein bz2" if aktion and aktion[0] == "garbage" \
+        body = b"das ist kein GRIB" if aktion and aktion[0] == "garbage" \
             else _raster(_wert(param, lauf, ttt))
         srv.protokolliere((ankunft, param, lauf, ttt, 200))
-        self.send_response(200)
-        self.send_header("Content-Type", "application/octet-stream")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+        sende(self, body)
 
     def log_message(self, *args):
         pass
@@ -531,7 +523,7 @@ def test_ac6_vollstaendiger_lauf_schreibt_genau_eine_zeile_ok(monkeypatch):
     path=thunder_budget mit outcome=ok. ROT heute: keine Zeile."""
     zeit = _Zeit()
     with _dwd_server(monkeypatch):
-        _abruf(zeit)
+        assert _abruf(zeit)["lpi"][_ANZAHL_ZEITPUNKTE] is not None, "Abruf lieferte nichts"
     zeilen = _journal_zeilen("thunder_budget")
     assert len(zeilen) == 1, f"{len(zeilen)} Zeilen path=thunder_budget, erwartet genau 1"
     assert zeilen[0]["outcome"] == "ok"
@@ -654,16 +646,20 @@ def test_ac3_default_timeout_10s_wirkt_am_gewitter_request(monkeypatch):
     """#3317 AC-5: Given der UNVERAENDERTE Default THUNDER_REQUEST_TIMEOUT und ein
     sofort antwortender Server (Budget weit weg, keine Deckelung), When der Abruf
     laeuft, Then geht jeder Gewitter-Request mit Lese-Timeout 10,0 s hinaus. Der
-    Spion reicht durch (echter Request). Abbruch am Timeout, kein Retry und
+    Spion reicht durch (echter Request). CLAT/CLON gehen denselben Weg hinaus, zaehlen
+    aber nicht zu den Datenabrufen des Servers. Abbruch am Timeout, kein Retry und
     Zelle None prueft der 2-s-Test."""
     assert dwd.THUNDER_REQUEST_TIMEOUT == 10.0
     monkeypatch.setattr(dwd, "THUNDER_FETCH_DEADLINE_SECONDS", 600.0)
     gesehen: list = []
+    koordinaten: list = []
     echt = httpx.Client.send
 
     def spion(self, request, **kwargs):
-        if any(f"/{p}/" in request.url.path for p in dwd.THUNDER_PARAMS):
-            gesehen.append(request.extensions["timeout"]["read"])
+        abruf = zerlege_pfad(request.url.raw_path.decode())
+        if abruf is not None:
+            (koordinaten if abruf.ist_koordinate else gesehen).append(
+                request.extensions["timeout"]["read"])
         return echt(self, request, **kwargs)
 
     monkeypatch.setattr(httpx.Client, "send", spion)
@@ -673,7 +669,7 @@ def test_ac3_default_timeout_10s_wirkt_am_gewitter_request(monkeypatch):
         abrufe = server.kopie()
     assert gesehen, "Spion hat keinen Gewitter-Request gesehen"
     assert len(gesehen) == len(abrufe), "Spion und Testserver sahen verschieden viele Requests"
-    assert set(gesehen) == {10.0}, f"wirksame Lese-Timeouts: {sorted(set(gesehen))}"
+    assert set(gesehen + koordinaten) == {10.0}, f"wirksame Lese-Timeouts: {sorted(set(gesehen))}"
 
 
 @pytest.mark.parametrize("budget", [1.2, 1.8])

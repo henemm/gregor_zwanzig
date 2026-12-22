@@ -1,0 +1,22 @@
+<b>📍 Seefeld</b>
+🌡️ Temp max 11°C
+🟡 🌧️ <b>Rain 2.4 mm</b>
+🟡 🌬️ <b>Gusts 38 km/h</b>
+⚡ Thunderstorm ?
+⚠️ Thunderstorm data missing: source unreachable, assessment based on the general forecast only
+<b>Hourly view</b> (local time)
+<pre>Hr  T   R  G TH
+08  6   · 30  ?
+09  6   · 31  ?
+10  7   · 32  ?
+11  8   · 33  ?
+12  8   · 34  ?
+13  8 0.8 35  ?
+14  9 0.8 36  ?
+15 10 0.8 37  ?
+16 10   · 38  ?</pre>
+<b>3-day outlook</b>
+<pre>         Fri  Sat  Sun
+Temp °  6/11 6/11 6/11
+Rain mm  1.6  1.6  1.6
+Thunder    ?    ?    ?</pre>

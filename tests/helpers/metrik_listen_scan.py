@@ -35,8 +35,8 @@ Grenzen (Spec „Known Limitations"):
 * ``_literal`` sieht nur Literale, keine zur Laufzeit berechnete Sammlung.
   Zwei Registrierungen lesen deshalb das ECHTE Objekt statt des Literals:
   ``METRIC_PRIORITY`` (dort zaehlt der Laufzeitstand fuer die
-  Vollstaendigkeit) und ``HOURLY_EXCLUSION_REASON`` (#1728 S1 traegt vier von
-  sieben Schluesseln per Schleife nach). Die uebrigen 40 bleiben literal —
+  Vollstaendigkeit); ``HOURLY_EXCLUSION_REASON`` (#1728 S1) ist mit #3819
+  entfallen. Die uebrigen bleiben literal —
   Laufzeit-Lesen fuer alle hiesse, den Wirksamkeitsnachweis gegen ERFUNDENE
   Eingaben aufzugeben: eine Wegwerf-Datei laesst sich scannen, aber nicht
   importieren.
@@ -64,7 +64,6 @@ from app.metric_catalog import (
     get_all_metrics,
 )
 from output.renderers.channel_layout import METRIC_PRIORITY
-from output.renderers.compare_hourly_metric_ids import HOURLY_EXCLUSION_REASON
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -327,11 +326,8 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     ("src/app/metric_catalog.py", "COMPACT_LABEL_EXCEPTIONS", "schluessel"),
     # Issue #3156: OUTLOOK_FRIENDLY_CAPABLE ist kein Literal mehr, sondern aus
     # STELLEN_ZWEI_FORMEN abgeleitet -- Laufzeit-Eintrag unten.
-    # Issue #2422 S6 (B2): SMS_FORMAT_MODE_METRIC_IDS ist die EINE Quelle fuer
-    # "diese Groesse hat in der SMS zwei Formen (Roh/Einfach)" -- speist
-    # SMS-Builder, SMS-Reiter im Editor (/api/metrics sms_format_capable) und das
-    # Orakel (Drift-Test test_sms_einfach_roh_je_metrik.py).
-    ("src/app/metric_catalog.py", "SMS_FORMAT_MODE_METRIC_IDS", "element"),
+    # Issue #3816 (#3260 S5): SMS_FORMAT_MODE_METRIC_IDS (#2422 S6) entfallen --
+    # die SMS hat keine Formwahl mehr, Bewoelkung steht dort immer als Zahl.
     # Issue #3122 (Spec feat_3122_was_steht_wo Nr. 4/5): EINE Quelle fuer
     # Roh/Einfach je Stelle der Tabelle "Was steht wo" und die Fenstergroessen
     # ohne Stundenwert (gesperrte Stellen). Deckung mit den alten Listen:
@@ -351,13 +347,13 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     ("src/app/metric_catalog.py", "WEATHER_TEMPLATES['wassersport']['metrics']", "element"),
     ("src/app/metric_catalog.py", "WEATHER_TEMPLATES['allgemein']['metrics']", "element"),
     ("src/app/models.py", "daily_summary_metrics.default_factory", "element"),
-    # #1728 S1 hat ``_NIGHT_SCALAR_IDS`` in ``VISIBILITY_GATE_IDS`` umbenannt
-    # und von 2 auf 6 Kennungen erweitert (die vier Tagesrichtungen kamen
-    # hinzu) — dieselbe Liste, legitim gewachsen. Der alte Name meldete sich
-    # als "zeigt ins Leere"; genau dafuer loest Stufe 2 ueber den Namen auf.
-    (_R + "channel_layout.py", "VISIBILITY_GATE_IDS", "element"),
+    # Issue #3819 (#3260 S6c, ADR-0127): ``channel_layout.VISIBILITY_GATE_IDS``
+    # und ``email.helpers.NO_HOURLY_COLUMN_METRIC_IDS`` sind Aliase auf
+    # ``metric_catalog.FENSTER_METRIC_IDS`` (oben registriert),
+    # ``compare_hourly_metric_ids.HOURLY_EXCLUDED_METRIC_IDS`` ist ueber
+    # ``stellen_sperre`` abgeleitet, ``HOURLY_EXCLUSION_REASON`` entfiel --
+    # alle vier ausgetragen.
     (_R + "compare_hourly_metric_ids.py", "FRONTEND_TO_HOURLY_METRIC_ID", "wert"),
-    (_R + "compare_hourly_metric_ids.py", "HOURLY_EXCLUDED_METRIC_IDS", "element"),
     # Issue #3096: einzige Quelle der Stundenverlauf-Vorgabe; der Renderer
     # (compare_html) fuehrt keine eigene mehr und importiert sie nicht.
     (_R + "compare_hourly_metric_ids.py", "HOURLY_DEFAULT_METRIC_IDS", "element"),
@@ -373,7 +369,6 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     # ``helpers._AMPEL_CAPABLE_METRIC_IDS`` sind keine eigenen Listen mehr,
     # sondern Aliase auf ``metric_catalog.AMPEL_METRIC_IDS`` (Laufzeit-Eintrag
     # unten) -- ausgetragen.
-    (_R + "email/helpers.py", "NO_HOURLY_COLUMN_METRIC_IDS", "element"),
     # #2136: die sechs festen Ausblick-Groessen (Pfad 1, keine Auswahl).
     (_R + "email/helpers.py", "OUTLOOK_FIXED_METRIC_IDS", "element"),
     (_R + "email/helpers.py", "_AMPEL_KEY_TO_METRIC_ID", "wert"),
@@ -467,18 +462,8 @@ REGISTERED_LISTS["channel_layout.METRIC_PRIORITY"] = RegisteredList(
     ),
 )
 
-# Zweiter Laufzeit-Eintrag: #1728 S1 traegt vier der sieben Schluessel per
-# Schleife nach (compare_hourly_metric_ids.py:84-96). ``_literal`` saehe nur
-# die drei literalen — ein Tippfehler in genau den vier neuen Kennungen
-# entkaeme damit BEIDEN Stufen (Stufe 1 sieht die Schleife ohnehin nicht).
-# Deshalb hier das echte Objekt. Bewacht wird die Fundstelle in ihrem
-# Endzustand, nicht ihre Schreibweise.
-REGISTERED_LISTS["compare_hourly_metric_ids.HOURLY_EXCLUSION_REASON"] = (
-    RegisteredList(
-        ist=lambda: set(HOURLY_EXCLUSION_REASON),
-        ort="src/output/renderers/compare_hourly_metric_ids.py:69",
-    )
-)
+# Der fruehere zweite Laufzeit-Eintrag (``HOURLY_EXCLUSION_REASON``) ist mit
+# #3819 entfallen: die Begruendungstexte hatten keinen Leser.
 
 # Fix #1887 E6 Scheibe A: dritter Laufzeit-Eintrag. SMS_MULTI_SYMBOLS_BY_METRIC
 # wird ab dieser Scheibe aus MetricDefinition.sms_multi_symbols abgeleitet
@@ -532,6 +517,16 @@ REGISTERED_LISTS["metric_catalog._SYMBOLE"] = RegisteredList(
     ist=_registriere("src/app/metric_catalog.py", "_SYMBOLE", "schluessel").ist,
     ort=_registriere("src/app/metric_catalog.py", "_SYMBOLE", "schluessel").ort,
     soll_vollstaendig=lambda: {m.id for m in _METRICS},
+)
+
+# Issue #3840: Zeilen des gedrehten Telegram-Ausblicks (Einheit hinter dem
+# Zeilennamen, PO-Wortlaut). Teil des Registers (per ``dataclasses.replace`` als
+# ``MetricDefinition.ausblick_einheit``); bewusst nur die 17 Ausblick-Groessen
+# mit eigenem Zeilennamen -- alle anderen nutzen ihr Katalog-Label (``None``).
+REGISTERED_LISTS["metric_catalog._AUSBLICK_EINHEIT"] = RegisteredList(
+    ist=_registriere("src/app/metric_catalog.py", "_AUSBLICK_EINHEIT", "schluessel").ist,
+    ort=_registriere("src/app/metric_catalog.py", "_AUSBLICK_EINHEIT", "schluessel").ort,
+    begruendung="#3840: nur Ausblick-Groessen mit eigenem Zeilennamen (PO-Wortlaut)",
 )
 
 def _ort_passt(fund: Fundstelle, ort: str) -> bool:

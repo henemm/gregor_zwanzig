@@ -12,6 +12,7 @@ gewaehlten Zone in den Prozesstag um.
 from __future__ import annotations
 
 import subprocess
+import sys
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -21,8 +22,11 @@ from tests.helpers.gestern_zone import echte_utc_jetzt, gestern_zone_fuer
 
 def _prozesstag_unter_zone(zone: str, jetzt_utc: datetime) -> str:
     """Kalendertag, den ein Prozess mit ``TZ=zone`` zu ``jetzt_utc`` sieht."""
+    ts = int(jetzt_utc.timestamp())
+    # #3856: GNU date (Linux) kennt ``--date=@ts``, BSD date (macOS) ``-r ts``.
+    zeitpunkt = ["-r", str(ts)] if sys.platform == "darwin" else [f"--date=@{ts}"]
     proc = subprocess.run(
-        ["date", f"--date=@{int(jetzt_utc.timestamp())}", "+%F"],
+        ["date", *zeitpunkt, "+%F"],
         capture_output=True, text=True, timeout=10, check=True,
         env={"TZ": zone, "PATH": "/usr/bin:/bin"},
     )

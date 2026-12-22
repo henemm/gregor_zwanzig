@@ -74,6 +74,18 @@ def hostile(monkeypatch):
     monkeypatch.setenv("GZ_VALIDATION_URL", DEAD_BASE)
     for k in ("GZ_AUTH_USER", "GZ_AUTH_PASS", "GZ_VALIDATOR_USER", "GZ_VALIDATOR_PASS"):
         monkeypatch.delenv(k, raising=False)
+    # #3856/#1199: write_verdict laeuft hier IM Prozess bis
+    # _frontend_browser_gate -> load_validator_env(); design_fidelity_diff
+    # laedt dabei `.claude/validator.env` und `.env` des Arbeitsordners per
+    # os.environ.setdefault -- ohne Teardown blieben alle .env-Werte (u. a.
+    # GZ_TELEGRAM_CHAT_ID) fuer spaetere Tests desselben Prozesses stehen.
+    vorher = dict(os.environ)
+    yield
+    for key in [k for k in os.environ if k not in vorher]:
+        del os.environ[key]
+    for key, wert in vorher.items():
+        if os.environ.get(key) != wert:
+            os.environ[key] = wert
 
 
 def _leere_findings(tmp_path):

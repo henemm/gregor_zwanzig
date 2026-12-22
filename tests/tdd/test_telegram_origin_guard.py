@@ -215,7 +215,7 @@ def test_checkout_root_derives_from_channel_module_depth():
     """`<wurzel>/src/output/channels/<datei>.py` -> `<wurzel>`."""
     assert checkout_root(
         Path("/home/hem/gregor_zwanzig/src/output/channels/telegram.py")  # gz-main-path: Beispiel-EINGABE fuer die Wurzel-Ableitung, kein Ladepfad — der echte Hauptrepo-Pfad ist hier bedeutungstragend, weil die naechste Zusicherung ihn gegen gregor_zwanzig_staging abgrenzt
-    ) == Path("/home/hem/gregor_zwanzig")
+    ) == Path("/home/hem/gregor_zwanzig").resolve()  # resolve: /home ist auf macOS ein Symlink (#3856)
     assert checkout_root(
         Path("/home/hem/gregor_zwanzig_staging/src/output/channels/email.py")
-    ) == Path("/home/hem/gregor_zwanzig_staging")
+    ) == Path("/home/hem/gregor_zwanzig_staging").resolve()

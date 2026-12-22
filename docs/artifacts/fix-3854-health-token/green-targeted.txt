@@ -1,0 +1,80 @@
+# GREEN gezielt — fix-3854-health-token (2026-12-13T12:15:22Z, Basis e73294334 + Arbeitsstand)
+
+## go vet
+go vet: ok
+
+## go test
+ok  	github.com/henemm/gregor-api/internal/handler	135.776s
+?   	github.com/henemm/gregor-api/internal/handler/passkeytest	[no test files]
+ok  	github.com/henemm/gregor-api/internal/middleware	1.188s
+ok  	github.com/henemm/gregor-api/internal/router	5.783s
+ok  	github.com/henemm/gregor-api/cmd/server	3.981s
+
+## go test -v (#3854-Tests)
+--- PASS: TestHealthHandlerPythonUp (0.00s)
+--- PASS: TestHealthHandlerPythonDown (0.00s)
+--- PASS: TestHealthHandlerReturnsCommitField (0.00s)
+--- PASS: TestHealthHandlerCommitPresentWhenPythonDown (0.00s)
+--- PASS: TestHealthHandlerReturnsWebauthnRPIDField (0.00s)
+--- PASS: TestHealthHandlerWebauthnRPIDIsInjectedNotHardcoded (0.00s)
+--- PASS: TestHealthHandlerWebauthnRPIDPresentWhenPythonDown (0.00s)
+--- PASS: TestHealthOhneTokenHeaderNurStatus (0.00s)
+--- PASS: TestHealthFalschesTokenNurStatusOhneFehlerhinweis (0.00s)
+--- PASS: TestHealthLeerKonfiguriertesTokenFailClosed (0.00s)
+--- PASS: TestHealthGueltigesTokenVolleAntwort (0.00s)
+--- PASS: TestHealthPythonCoreDownBleibt200Degraded (0.00s)
+ok  	github.com/henemm/gregor-api/internal/handler	0.430s
+--- PASS: TestHealthEndpoint_NoAuthRequired (0.00s)
+--- PASS: TestStatusTokenValid (0.00s)
+--- PASS: TestRequireStatusTokenUnveraendert (0.00s)
+ok  	github.com/henemm/gregor-api/internal/middleware	0.253s
+--- PASS: TestHealthRouteMeldetEffektiveRPIDNichtDenRohwert (0.01s)
+--- PASS: TestHealthRouteReichtStatusTokenDurch (0.00s)
+ok  	github.com/henemm/gregor-api/internal/router	0.307s
+--- PASS: TestLaufenderServerFuehrtAbgeleiteteRPID (1.46s)
+ok  	github.com/henemm/gregor-api/cmd/server	1.752s
+
+## Frontend node:test health_status_token_load.test.ts
+  ✔ Health-Aufruf traegt X-GZ-Status-Token aus GZ_STATUS_TOKEN, Version bleibt sichtbar (0.999542ms)
+  ✔ kein anderer Aufruf traegt das Token (weder Header noch URL) (0.15625ms)
+  ✔ die an den Browser gehenden Daten enthalten das Token nicht (0.805542ms)
+  ✔ Session-Cookie bleibt an allen Aufrufen erhalten (0.094708ms)
+  ✔ ohne konfiguriertes Token wird kein leerer Token-Header gesendet (0.081709ms)
+✔ #3854 AC-6 — Kontoseite holt /api/health mit Status-Token (2.692708ms)
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+
+## pytest tests/tdd/test_prod_selftest_rpid_gate.py (Worktree, prod_selftest.py UNGEPATCHT — Hook-Sperre)
+FAILED tests/tdd/test_prod_selftest_rpid_gate.py::TestCheckHealthStatusToken::test_token_aus_umgebung_ergibt_pass
+FAILED tests/tdd/test_prod_selftest_rpid_gate.py::TestCheckHealthStatusToken::test_token_aus_env_datei_ergibt_pass
+FAILED tests/tdd/test_prod_selftest_rpid_gate.py::TestCheckHealthStatusToken::test_ohne_token_lauter_fail_mit_hinweis
+FAILED tests/tdd/test_prod_selftest_1708c_dead_trips_guard.py::test_fail_when_legacy_trips_dir_still_exists
+FAILED tests/tdd/test_prod_selftest_1708c_dead_trips_guard.py::test_fail_when_plain_trips_dir_still_exists
+FAILED tests/tdd/test_prod_selftest_1708c_dead_trips_guard.py::test_pass_when_neither_name_pattern_exists
+
+## pytest gegen Spiegel mit gepatchtem prod_selftest.py (/private/tmp/claude-501/-Users-hem-Developer-gregor-zwanzig--claude-worktrees-fix-3854-health-token/cfeebe45-1b00-4e5a-820e-3884ae3898ac/scratchpad/mirror)
+test_prod_selftest_1708c_dead_trips_guard.py::test_fail_when_legacy_trips_dir_still_exists
+test_prod_selftest_1708c_dead_trips_guard.py::test_fail_when_plain_trips_dir_still_exists
+test_prod_selftest_1708c_dead_trips_guard.py::test_pass_when_neither_name_pattern_exists
+(Die drei dead_trips_guard-FAILs sind vorbestehend: 'sudo: a password is required' auf macOS, identisch mit ungepatchtem Stand.)
+
+## svelte-check
+Nicht lokal lauffaehig (.svelte-kit/tsconfig.json fehlt, svelte-kit sync im Worktree ohne Wirkung); wird vom CI-Check svelte-check abgedeckt.
+
+## pytest nach Einspielen des Selbsttest-Patches (override durch PO, 2026-12-13T12:23:43Z)
+uv run pytest -q tests/tdd/test_prod_selftest_rpid_gate.py tests/tdd/test_attestation_findings_typsicher.py tests/tdd/test_prod_selftest_1708c_dead_trips_guard.py
+FAILED tests/tdd/test_prod_selftest_1708c_dead_trips_guard.py::test_fail_when_legacy_trips_dir_still_exists
+FAILED tests/tdd/test_prod_selftest_1708c_dead_trips_guard.py::test_fail_when_plain_trips_dir_still_exists
+FAILED tests/tdd/test_prod_selftest_1708c_dead_trips_guard.py::test_pass_when_neither_name_pattern_exists
+FAILED tests/tdd/test_prod_selftest_1708c_dead_trips_guard.py::test_pass_when_neither_name_pattern_exists
+Die drei dead_trips_guard-FAILs sind vorbestehend (sudo: a password is required auf macOS), auch ohne Patch; alle uebrigen Tests gruen, inkl. AC-7 (TestCheckHealthStatusToken).
+
+## F001: run_selftest ohne GZ_STATUS_TOKEN (2026-12-13T12:58:57Z)
+Neuer Test: tests/tdd/test_prod_selftest_rpid_gate.py::TestRunSelftestOhneStatusToken::test_run_selftest_ohne_token_exit_1_mit_hinweis
+Ohne Mutation: uv run pytest -q tests/tdd/test_prod_selftest_rpid_gate.py -> 12/12 PASSED
+Mutation prod_selftest.py:858 'if not health_ok:' -> 'if False:' (Sicherungskopie im Scratchpad):
+E       AssertionError: AC-7: ohne GZ_STATUS_TOKEN muss der Selbsttest mit Exit 1 abbrechen, bekam 0
+/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3854-health-token/tests/tdd/test_prod_selftest_rpid_gate.py:286: AssertionError
+FAILED tests/tdd/test_prod_selftest_rpid_gate.py::TestRunSelftestOhneStatusToken::test_run_selftest_ohne_token_exit_1_mit_hinweis
+Rueckbau: cmp byte-gleich mit Sicherungskopie, git diff leer. Test haengt nicht von sudo ab (findings=[] endet vor Phase 5).

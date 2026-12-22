@@ -281,7 +281,8 @@ def test_ac11_telegram_fuehrt_einheit_bei_nicht_prozent_metrik():
     """AC-11: `render_telegram()`s Multi-Zeile haengt die Einheit einer
     Nicht-Prozent-Metrik an."""
     tg = render_telegram(_multi_msg())
-    metric_line = tg.splitlines()[1]
+    # Issue #3713: Wertzeile des Böen-Ereignisses (ein Ereignis je Zeile).
+    metric_line = next(z for z in tg.splitlines() if "<b>Böen</b>" in z)
     assert "80 km/h" in metric_line, (
         f"Telegram-Metrikzeile fuehrt die Einheit nicht am Böen-Wert: {metric_line!r}"
     )

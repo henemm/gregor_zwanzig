@@ -269,6 +269,7 @@ def test_ac6_acht_orte_kommen_alle_an_mitschrift_je_nachricht(umgebung):
     for ort, p in zip(ACHT, sent[1:]):
         assert p["text"].split("\n")[0] == f"<b>📍 {html.escape(ort, quote=False)}</b>", p["text"][:80]
         assert len(p["text"]) < 4096
+    # #3869: kein Kuerzungshinweis mehr, auch nicht beim Stundenverlauf.
     assert all("Telegram-Limit" not in p["text"] for p in sent), "keine Kuerzung mehr"
 
     pfad = tmp / "mitschrift" / "kanal_mitschrift.jsonl"
@@ -400,8 +401,12 @@ def test_ac10_kurzform_versand_eine_nachricht_ohne_parse_mode_waechter(umgebung)
     sent = fake.an(numerische_chat_id(NUTZER_A))
     assert len(sent) == 1, f"Kurzform = genau eine Nachricht, waren {len(sent)}"
     assert "parse_mode" not in sent[0]
-    assert sms.calls and sent[0]["text"] == sms.calls[0][0][0], (sent[0]["text"], sms.calls)
-    assert re.match(r"^O1 ", sent[0]["text"]), sent[0]["text"]
+    # #3758: Kurzform mehrzeilig (ein Token je Zeile), normalisiert == SMS.
+    from tests.helpers.kurzform_zeilen import kurzform_als_sms
+
+    text = kurzform_als_sms(sent[0]["text"])
+    assert sms.calls and text == sms.calls[0][0][0], (sent[0]["text"], sms.calls)
+    assert re.match(r"^O1\n", sent[0]["text"]), sent[0]["text"]
 
 
 # ═══════════════════════════ AC-13 ═══════════════════════════════════════════

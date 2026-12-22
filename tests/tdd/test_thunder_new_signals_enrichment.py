@@ -41,6 +41,7 @@ from providers import base as provider_base  # noqa: E402
 from providers import geosphere  # noqa: E402
 from providers import openmeteo as om  # noqa: E402
 from providers import thunder_enrichment  # noqa: E402
+from _dwd_neue_ablage import alte_aufzeichnung  # noqa: E402
 from tests.tdd._dwd_eu_fixtures import (  # noqa: E402
     ABRUZZEN, FIXTURE_CAPE_CON, FIXTURE_CAPE_ML, FIXTURE_CIN_ML,
     eu_server, hauptquelle_laeuft, rohwert_an,
@@ -171,7 +172,7 @@ def test_ac1_regulaerer_weg_traegt_die_sieben_neuen_werte_an_den_datenpunkt(
     # dabei einen echten SNOWGRID-Netzabruf, den der Registry-Stub oben
     # NICHT erreicht. Gebucht in #1199 (Nebenbefund-Sammel-Issue).
     monkeypatch.setattr(
-        geosphere.GeoSphereProvider, "fetch_snowgrid",
+        geosphere.GeoSphereProvider, "fetch_snowgrid_zusatz",
         lambda self, lat, lon: (None, None), raising=True,
     )
 
@@ -213,10 +214,10 @@ def test_ac1_und_ac6_icon_eu_traegt_energiegroessen_und_laesst_d2_exklusive_feld
     `updraft_helicity_max_low_m2s2` durchgaengig `None` -- ICON-EU bietet
     diese vier Groessen laut Spec-Vorbedingung nicht an."""
     fixtures = {
-        "lpi_con_max": FIXTURE_CAPE_ML.read_bytes(),  # irrelevant fuer diesen Test
-        "cape_ml": FIXTURE_CAPE_ML.read_bytes(),
-        "cape_con": FIXTURE_CAPE_CON.read_bytes(),
-        "cin_ml": FIXTURE_CIN_ML.read_bytes(),
+        "lpi_con_max": alte_aufzeichnung(FIXTURE_CAPE_ML.name),  # irrelevant fuer diesen Test
+        "cape_ml": alte_aufzeichnung(FIXTURE_CAPE_ML.name),
+        "cape_con": alte_aufzeichnung(FIXTURE_CAPE_CON.name),
+        "cin_ml": alte_aufzeichnung(FIXTURE_CIN_ML.name),
     }
     with hauptquelle_laeuft(monkeypatch, ABRUZZEN), \
             eu_server(monkeypatch, fixtures=fixtures):

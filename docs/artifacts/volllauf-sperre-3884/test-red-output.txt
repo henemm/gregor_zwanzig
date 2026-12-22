@@ -1,0 +1,266 @@
+Using CPython 3.12.3 interpreter at: /usr/bin/python3
+Creating virtual environment at: .venv
+   Building gregor-zwanzig @ file:///home/hem/gregor_zwanzig/.claude/worktrees/issue-3884-volllauf-sperre
+      Built gregor-zwanzig @ file:///home/hem/gregor_zwanzig/.claude/worktrees/issue-3884-volllauf-sperre
+Installed 59 packages in 96ms
+FFF......FFFFFF....F.......FFFFF                                         [100%]
+=================================== FAILURES ===================================
+_ test_ac1_volllauf_wartet_sichtbar_und_startet_von_selbst[ohne-ziel-parallel] _
+tests/test_volllauf_sperre_3884.py:209: in test_ac1_volllauf_wartet_sichtbar_und_startet_von_selbst
+    lauf.warte_auf("Volllauf wartet")
+tests/test_volllauf_sperre_3884.py:143: in warte_auf
+    assert self.prozess.poll() is None and time.monotonic() < ende, (
+E   AssertionError: 'Volllauf wartet' nicht gemeldet (Exit 0):
+E     bringing up nodes...
+E     bringing up nodes...
+E     
+E     ...                                                                      [100%]
+E     =============================== warnings summary ===============================
+E     ../../../../../home/hem/gregor_zwanzig/.claude/worktrees/issue-3884-volllauf-sperre/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+E     ../../../../../home/hem/gregor_zwanzig/.claude/worktrees/issue-3884-volllauf-sperre/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+E     ../../../../../home/hem/gregor_zwanzig/.claude/worktrees/issue-3884-volllauf-sperre/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+E       /home/hem/gregor_zwanzig/.claude/worktrees/issue-3884-volllauf-sperre/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+E       The CallSpec2 alias will be removed in pytest 10.
+E       Update imports to use CallSpec instead.
+E       See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+E         from _pytest.python import CallSpec2
+E     
+E     tests/conftest.py:130
+E     tests/conftest.py:130
+E     tests/conftest.py:130
+E       /tmp/pytest-of-hem/pytest-8547/volllauf0/projekt/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+E         from starlette.testclient import TestClient
+E     
+E     -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+E     3 passed, 6 warnings in 1.02s
+E     
+E   assert (0 is None)
+E    +  where 0 = poll()
+E    +    where poll = <Popen: returncode: 0 args: ['/home/hem/gregor_zwanzig/.claude/worktrees/iss...>.poll
+E    +      where <Popen: returncode: 0 args: ['/home/hem/gregor_zwanzig/.claude/worktrees/iss...> = <test_volllauf_sperre_3884.Lauf object at 0x7b61772be5d0>.prozess
+_____ test_ac1_volllauf_wartet_sichtbar_und_startet_von_selbst[tests-tdd] ______
+tests/test_volllauf_sperre_3884.py:209: in test_ac1_volllauf_wartet_sichtbar_und_startet_von_selbst
+    lauf.warte_auf("Volllauf wartet")
+tests/test_volllauf_sperre_3884.py:143: in warte_auf
+    assert self.prozess.poll() is None and time.monotonic() < ende, (
+E   AssertionError: 'Volllauf wartet' nicht gemeldet (Exit 0):
+E     .                                                                        [100%]
+E     =============================== warnings summary ===============================
+E     ../../../../../home/hem/gregor_zwanzig/.claude/worktrees/issue-3884-volllauf-sperre/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+E       /home/hem/gregor_zwanzig/.claude/worktrees/issue-3884-volllauf-sperre/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+E       The CallSpec2 alias will be removed in pytest 10.
+E       Update imports to use CallSpec instead.
+E       See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+E         from _pytest.python import CallSpec2
+E     
+E     tests/conftest.py:130
+E       /tmp/pytest-of-hem/pytest-8547/volllauf0/projekt/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+E         from starlette.testclient import TestClient
+E     
+E     -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+E     1 passed, 2 warnings in 0.37s
+E     
+E   assert (0 is None)
+E    +  where 0 = poll()
+E    +    where poll = <Popen: returncode: 0 args: ['/home/hem/gregor_zwanzig/.claude/worktrees/iss...>.poll
+E    +      where <Popen: returncode: 0 args: ['/home/hem/gregor_zwanzig/.claude/worktrees/iss...> = <test_volllauf_sperre_3884.Lauf object at 0x7b617773c530>.prozess
+_ test_ac1_volllauf_wartet_sichtbar_und_startet_von_selbst[relativ-aus-tests] __
+tests/test_volllauf_sperre_3884.py:209: in test_ac1_volllauf_wartet_sichtbar_und_startet_von_selbst
+    lauf.warte_auf("Volllauf wartet")
+tests/test_volllauf_sperre_3884.py:143: in warte_auf
+    assert self.prozess.poll() is None and time.monotonic() < ende, (
+E   AssertionError: 'Volllauf wartet' nicht gemeldet (Exit 0):
+E     .                                                                        [100%]
+E     =============================== warnings summary ===============================
+E     ../../../../../../home/hem/gregor_zwanzig/.claude/worktrees/issue-3884-volllauf-sperre/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+E       /home/hem/gregor_zwanzig/.claude/worktrees/issue-3884-volllauf-sperre/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+E       The CallSpec2 alias will be removed in pytest 10.
+E       Update imports to use CallSpec instead.
+E       See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+E         from _pytest.python import CallSpec2
+E     
+E     conftest.py:130
+E       /tmp/pytest-of-hem/pytest-8547/volllauf0/projekt/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+E         from starlette.testclient import TestClient
+E     
+E     -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+E     1 passed, 2 warnings in 0.34s
+E     
+E   assert (0 is None)
+E    +  where 0 = poll()
+E    +    where poll = <Popen: returncode: 0 args: ['/home/hem/gregor_zwanzig/.claude/worktrees/iss...>.poll
+E    +      where <Popen: returncode: 0 args: ['/home/hem/gregor_zwanzig/.claude/worktrees/iss...> = <test_volllauf_sperre_3884.Lauf object at 0x7b61773f0740>.prozess
+________ test_ac2_nur_ziele_mit_tests_tdd_werden_angemeldet[ohne-ziel] _________
+tests/test_volllauf_sperre_3884.py:260: in test_ac2_nur_ziele_mit_tests_tdd_werden_angemeldet
+    assert lauf.zeilen(lauf.anmeldung) == ([f"user:{PROJEKT}"] if meldet_an else [])
+E   AssertionError: assert [] == ['user:gregor_zwanzig']
+E     
+E     Right contains one more item: 'user:gregor_zwanzig'
+E     Use -v to get more diff
+__________ test_ac2_nur_ziele_mit_tests_tdd_werden_angemeldet[wurzel] __________
+tests/test_volllauf_sperre_3884.py:260: in test_ac2_nur_ziele_mit_tests_tdd_werden_angemeldet
+    assert lauf.zeilen(lauf.anmeldung) == ([f"user:{PROJEKT}"] if meldet_an else [])
+E   AssertionError: assert [] == ['user:gregor_zwanzig']
+E     
+E     Right contains one more item: 'user:gregor_zwanzig'
+E     Use -v to get more diff
+__________ test_ac2_nur_ziele_mit_tests_tdd_werden_angemeldet[tests] ___________
+tests/test_volllauf_sperre_3884.py:260: in test_ac2_nur_ziele_mit_tests_tdd_werden_angemeldet
+    assert lauf.zeilen(lauf.anmeldung) == ([f"user:{PROJEKT}"] if meldet_an else [])
+E   AssertionError: assert [] == ['user:gregor_zwanzig']
+E     
+E     Right contains one more item: 'user:gregor_zwanzig'
+E     Use -v to get more diff
+________ test_ac2_nur_ziele_mit_tests_tdd_werden_angemeldet[tests-tdd] _________
+tests/test_volllauf_sperre_3884.py:260: in test_ac2_nur_ziele_mit_tests_tdd_werden_angemeldet
+    assert lauf.zeilen(lauf.anmeldung) == ([f"user:{PROJEKT}"] if meldet_an else [])
+E   AssertionError: assert [] == ['user:gregor_zwanzig']
+E     
+E     Right contains one more item: 'user:gregor_zwanzig'
+E     Use -v to get more diff
+______ test_ac2_nur_ziele_mit_tests_tdd_werden_angemeldet[aus-tests-tdd] _______
+tests/test_volllauf_sperre_3884.py:260: in test_ac2_nur_ziele_mit_tests_tdd_werden_angemeldet
+    assert lauf.zeilen(lauf.anmeldung) == ([f"user:{PROJEKT}"] if meldet_an else [])
+E   AssertionError: assert [] == ['user:gregor_zwanzig']
+E     
+E     Right contains one more item: 'user:gregor_zwanzig'
+E     Use -v to get more diff
+_______ test_ac2_nur_ziele_mit_tests_tdd_werden_angemeldet[unit-und-tdd] _______
+tests/test_volllauf_sperre_3884.py:260: in test_ac2_nur_ziele_mit_tests_tdd_werden_angemeldet
+    assert lauf.zeilen(lauf.anmeldung) == ([f"user:{PROJEKT}"] if meldet_an else [])
+E   AssertionError: assert [] == ['user:gregor_zwanzig']
+E     
+E     Right contains one more item: 'user:gregor_zwanzig'
+E     Use -v to get more diff
+____________ test_ac3_innerer_volllauf_wartet_nicht_auf_den_eigenen ____________
+tests/test_volllauf_sperre_3884.py:290: in test_ac3_innerer_volllauf_wartet_nicht_auf_den_eigenen
+    assert lauf.ende() == 0, lauf.ausgabe
+E   AssertionError: F                                                                        [100%]
+E     =================================== FAILURES ===================================
+E     __________________________________ test_klein __________________________________
+E     
+E         def test_klein():
+E             with open(os.environ["GZ3884_MARKE"], "a") as datei:
+E                 datei.write("tdd " + os.environ.get("OPENSPEC_VOLLLAUF_PID", "-") + "\n")
+E             innen = os.environ.pop("GZ3884_INNEN", "")
+E             if innen:
+E     >           halter = Path(os.environ["OPENSPEC_VOLLLAUF_DIR"], "halter.json").read_text()
+E                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     
+E     tests/tdd/test_klein_tdd.py:13: 
+E     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E     /usr/lib/python3.12/pathlib.py:1029: in read_text
+E         with self.open(mode='r', encoding=encoding, errors=errors) as f:
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E     
+E     self = PosixPath('/tmp/pytest-of-hem/pytest-8547/test_ac3_innerer_volllauf_wart0/sperre/halter.json')
+E     mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+E     
+E         def open(self, mode='r', buffering=-1, encoding=None,
+E                  errors=None, newline=None):
+E             """
+E             Open the file pointed by this path and return a file object, as
+E             the built-in open() function does.
+E             """
+E             if "b" not in mode:
+E                 encoding = io.text_encoding(encoding)
+E     >       return io.open(self, mode, buffering, encoding, errors, newline)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-hem/pytest-8547/test_ac3_innerer_volllauf_wart0/sperre/halter.json'
+E     
+E     /usr/lib/python3.12/pathlib.py:1015: FileNotFoundError
+E     =============================== warnings summary ===============================
+E     ../../../../../home/hem/gregor_zwanzig/.claude/worktrees/issue-3884-volllauf-sperre/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+E       /home/hem/gregor_zwanzig/.claude/worktrees/issue-3884-volllauf-sperre/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+E       The CallSpec2 alias will be removed in pytest 10.
+E       Update imports to use CallSpec instead.
+E       See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+E         from _pytest.python import CallSpec2
+E     
+E     tests/conftest.py:130
+E       /tmp/pytest-of-hem/pytest-8547/volllauf0/projekt/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+E         from starlette.testclient import TestClient
+E     
+E     -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+E     =========================== short test summary info ============================
+E     FAILED tests/tdd/test_klein_tdd.py::test_klein - FileNotFoundError: [Errno 2]...
+E     1 failed, 2 warnings in 0.42s
+E     
+E   assert 1 == 0
+E    +  where 1 = ende()
+E    +    where ende = <test_volllauf_sperre_3884.Lauf object at 0x7b617649f380>.ende
+________ test_ac5_registereintrag_mit_scope_user_gewinnt[user-zuletzt] _________
+tests/test_volllauf_sperre_3884.py:337: in test_ac5_registereintrag_mit_scope_user_gewinnt
+    assert lauf.zeilen(lauf.anmeldung) == [f"{gewinner}:{PROJEKT}"]
+E   AssertionError: assert [] == ['user:gregor_zwanzig']
+E     
+E     Right contains one more item: 'user:gregor_zwanzig'
+E     Use -v to get more diff
+_________ test_ac5_registereintrag_mit_scope_user_gewinnt[user-zuerst] _________
+tests/test_volllauf_sperre_3884.py:337: in test_ac5_registereintrag_mit_scope_user_gewinnt
+    assert lauf.zeilen(lauf.anmeldung) == [f"{gewinner}:{PROJEKT}"]
+E   AssertionError: assert [] == ['user:gregor_zwanzig']
+E     
+E     Right contains one more item: 'user:gregor_zwanzig'
+E     Use -v to get more diff
+____ test_ac5_registereintrag_mit_scope_user_gewinnt[kein-user-dann-erster] ____
+tests/test_volllauf_sperre_3884.py:337: in test_ac5_registereintrag_mit_scope_user_gewinnt
+    assert lauf.zeilen(lauf.anmeldung) == [f"{gewinner}:{PROJEKT}"]
+E   AssertionError: assert [] == ['project:gregor_zwanzig']
+E     
+E     Right contains one more item: 'project:gregor_zwanzig'
+E     Use -v to get more diff
+________________ test_ac5_openspec_yaml_schaltet_serial_run_ein ________________
+tests/test_volllauf_sperre_3884.py:342: in test_ac5_openspec_yaml_schaltet_serial_run_ein
+    assert abschnitt.get("serial_run") is True
+E   AssertionError: assert None is True
+E    +  where None = <built-in method get of dict object at 0x7b617521d2c0>('serial_run')
+E    +    where <built-in method get of dict object at 0x7b617521d2c0> = {'test_command': 'nice -n 10 uv run pytest -n 2 --dist loadgroup --disable-socket --allow-unix-socket --allow-hosts=127.0.0.1,::1,localhost --loopback-own-ports --ignore=tests/red/ --no-header -rfE --tb=short', 'run_timeout': 3000}.get
+_________ test_ac5_qa_gate_belegt_die_sperre_mit_unserer_konfiguration _________
+tests/test_volllauf_sperre_3884.py:359: in test_ac5_qa_gate_belegt_die_sperre_mit_unserer_konfiguration
+    assert out.stdout.strip().splitlines()[-1:] == ["True"], out.stdout + out.stderr
+E   AssertionError: False
+E     
+E   assert ['False'] == ['True']
+E     
+E     At index 0 diff: 'False' != 'True'
+E     Use -v to get more diff
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /home/hem/gregor_zwanzig/.claude/worktrees/issue-3884-volllauf-sperre/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /home/hem/gregor_zwanzig/.claude/worktrees/issue-3884-volllauf-sperre/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 8 durations ==============================
+8.60s call     tests/test_volllauf_sperre_3884.py::test_ac2_mail_gate_blockiert_golden_abweichung_trotz_belegter_sperre
+1.51s call     tests/test_volllauf_sperre_3884.py::test_ac1_volllauf_wartet_sichtbar_und_startet_von_selbst[ohne-ziel-parallel]
+1.03s setup    tests/test_volllauf_sperre_3884.py::test_ac1_volllauf_wartet_sichtbar_und_startet_von_selbst[ohne-ziel-parallel]
+0.97s call     tests/test_volllauf_sperre_3884.py::test_ac5_registereintrag_mit_scope_user_gewinnt[user-zuletzt]
+0.92s call     tests/test_volllauf_sperre_3884.py::test_ac2_kleine_laeufe_starten_trotz_belegter_sperre[unit]
+0.92s call     tests/test_volllauf_sperre_3884.py::test_ac5_registereintrag_mit_scope_user_gewinnt[user-zuerst]
+0.91s call     tests/test_volllauf_sperre_3884.py::test_ac1_volllauf_wartet_sichtbar_und_startet_von_selbst[relativ-aus-tests]
+0.90s call     tests/test_volllauf_sperre_3884.py::test_ac1_volllauf_wartet_sichtbar_und_startet_von_selbst[tests-tdd]
+=========================== short test summary info ============================
+FAILED tests/test_volllauf_sperre_3884.py::test_ac1_volllauf_wartet_sichtbar_und_startet_von_selbst[ohne-ziel-parallel]
+FAILED tests/test_volllauf_sperre_3884.py::test_ac1_volllauf_wartet_sichtbar_und_startet_von_selbst[tests-tdd]
+FAILED tests/test_volllauf_sperre_3884.py::test_ac1_volllauf_wartet_sichtbar_und_startet_von_selbst[relativ-aus-tests]
+FAILED tests/test_volllauf_sperre_3884.py::test_ac2_nur_ziele_mit_tests_tdd_werden_angemeldet[ohne-ziel]
+FAILED tests/test_volllauf_sperre_3884.py::test_ac2_nur_ziele_mit_tests_tdd_werden_angemeldet[wurzel]
+FAILED tests/test_volllauf_sperre_3884.py::test_ac2_nur_ziele_mit_tests_tdd_werden_angemeldet[tests]
+FAILED tests/test_volllauf_sperre_3884.py::test_ac2_nur_ziele_mit_tests_tdd_werden_angemeldet[tests-tdd]
+FAILED tests/test_volllauf_sperre_3884.py::test_ac2_nur_ziele_mit_tests_tdd_werden_angemeldet[aus-tests-tdd]
+FAILED tests/test_volllauf_sperre_3884.py::test_ac2_nur_ziele_mit_tests_tdd_werden_angemeldet[unit-und-tdd]
+FAILED tests/test_volllauf_sperre_3884.py::test_ac3_innerer_volllauf_wartet_nicht_auf_den_eigenen
+FAILED tests/test_volllauf_sperre_3884.py::test_ac5_registereintrag_mit_scope_user_gewinnt[user-zuletzt]
+FAILED tests/test_volllauf_sperre_3884.py::test_ac5_registereintrag_mit_scope_user_gewinnt[user-zuerst]
+FAILED tests/test_volllauf_sperre_3884.py::test_ac5_registereintrag_mit_scope_user_gewinnt[kein-user-dann-erster]
+FAILED tests/test_volllauf_sperre_3884.py::test_ac5_openspec_yaml_schaltet_serial_run_ein
+FAILED tests/test_volllauf_sperre_3884.py::test_ac5_qa_gate_belegt_die_sperre_mit_unserer_konfiguration

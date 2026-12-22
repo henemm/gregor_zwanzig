@@ -12,7 +12,7 @@
 > Bereich einheitlich „Orte“ / *Locations*, auch bei einem einzelnen Ort. „Vergleich“, „Ortsvergleich“,
 > „Orts-Vergleich“ und „Orts-Briefing“ sind kein Name mehr für neue Texte. Seit #3122 B5 nennen
 > Mail, Telegram und SMS der Orte den Bereich „Orte“ (Kopf „ORTE“/*LOCATIONS*, Betreff „Orte: …“/
-> *Locations: …*, SMS-Kopf sprachfest „Orte TT.MM.:“), ebenso Befehlsantworten und Fehlermeldungen
+> *Locations: …*; die Orte-SMS hat keinen Kopf und zählt die Orte als `O1`, `O2` …, ADR-0125), ebenso Befehlsantworten und Fehlermeldungen
 > der Python-API. Ein einzelnes Abo des Bereichs heißt in Sätzen „Orte-Abo“ / *locations subscription*
 > (Wortlaut der Spec zu #3122, z. B. AC-1, AC-15, AC-35). Seit #3639 nennen auch Anlege-Assistent,
 > Hauptmenü, Handy-Leiste, Orte-Liste und der Anlege-Knopf der Startseite den Bereich „Orte“ / *Locations*
@@ -232,11 +232,11 @@ Kompakt-Mail (ASCII) bei Bewölkung auf Einfach, dieselben Grenzen wie das Wolke
 | Grenzen ändern | change limits | Knopf je Metrik-Zeile; „Fertig" = *Done* |
 | Nicht im Briefing | not in the briefing | Liste der abgewählten Metriken mit „+ {Metrik}" |
 | Abweichung (von der Vorlage) | change (from the template) | „{n} Abweichungen" = *{n} changes*; „unverändert" = *unchanged* |
-| Orts-Briefing | location briefing | Kontext `vergleich` im Reiter Wetter. **Bis zum Bau im Bestand** (#3122): als Name für neue Texte abgelöst durch „Orte“ (ADR-0124 Nr. 10) |
+| Orts-Briefing | location briefing | Früherer Name für den Kontext `vergleich` im Reiter Wetter; abgelöst durch „Orte“ (ADR-0124 Nr. 10, umgestellt mit #3122 B5). Nicht für neue Texte |
 
 ## Reiter Wetter: Tabelle „Was steht wo“ (ADR-0124, #3122)
 
-Vorgabe für **neue** Texte; die Tabelle ist noch nicht gebaut. Bestandstexte bleiben bis zum Bau unverändert.
+Gebaut (#3122); die Begriffe gelten für alle Texte der Tabelle.
 
 | Deutsch | Englisch | Hinweis |
 |---|---|---|

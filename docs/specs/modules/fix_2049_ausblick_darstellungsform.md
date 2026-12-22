@@ -7,7 +7,7 @@ status: implemented
 version: "1.0"
 tags: [ausblick, darstellungsform, roh-einfach, issue-2049]
 workflow: fix-2049-vorschau-einfach
-superseded_by: feat_3260_s1b_form_je_stelle
+superseded_by: [feat_3260_s1b_form_je_stelle (AC-6), feat_3122_was_steht_wo (Form je Stelle, Teil A Nr. 4)]
 ---
 
 # #2049 — Roh/Einfach-Umschalter im 3-Tages-Ausblick wird wirksam

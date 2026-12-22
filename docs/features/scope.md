@@ -19,8 +19,9 @@ Signal wurde entfernt (#610).
 
 - Mehrtägige Treks (z. B. GR20): eingeschränkte Konnektivität, kurze Kanäle,
   Entscheidung unter Zeitdruck.
-- Orts-Vergleich: Vor-Ort-Urlauber, die täglich den besten Ort für den
-  Tagesausflug wählen.
+- Orte: Vor-Ort-Urlauber, die täglich das Wetter an einem oder mehreren Orten
+  sehen wollen und selbst entscheiden, wohin der Tagesausflug geht (keine
+  Rangfolge, ADR-0107).
 - Es gibt derzeit keine aktiven Produktiv-User außer dem PO — Datenmigrationen
   bleiben trotzdem Pflicht (Bestandsdaten erhalten).
 
@@ -35,18 +36,19 @@ tauglich, unterwegs steuerbar (Inbound-Kommandos), kontextbezogen (Profil).
 
 - **Trip-Briefings:** Abend-/Morgen-Briefings pro Etappe (E-Mail full/compact,
   Telegram-Bubbles, SMS ≤160 Zeichen, seit #1676 S2a zusätzlich Premium-SMS
-  für Garmin-inReach-Nutzer mit Premium-Tier; Oberflächen-Schalter im Versand-Abschnitt (unter
-  Wetter-Metriken, seit #1743) bzw. Alarme-Reiter seit #1745/#2293), Zeitpläne pro
-  Nutzer.
-- **Orts-Vergleich:** Vergleichsmatrix über ≥2 Orte mit Idealbereichen,
-  Winner-Logik, eigenem Mail-Template, Zeitplan-Versand.
+  für Garmin-inReach-Nutzer mit Premium-Tier; Kanal-Schalter für Briefing und Alarme im
+  Reiter Zustellung, ADR-0109), Zeitpläne pro Nutzer.
+- **Orte:** Briefing ab einem Ort (1..n Orte, ADR-0107), Tabelle „Übersicht“
+  mit Orten als Spalten, ohne Rangfolge, Profil-Ampel wie beim Trip, eigenes
+  Mail-Template, Zeitplan-Versand.
 - **Alerts als Abweichungs-Wächter:** Nowcast/aktueller Forecast vs. letztes
   Briefing (Deviation-Engine), Radar-Nowcast, amtliche Warnungen (FR/AT/IT/DE,
   DE seit #1681 über den MeteoAlarm-Feed) — für Trips und Orts-Vergleiche.
 - **Steuerung unterwegs:** Inbound-Kommandos per E-Mail/Telegram (Umplanung,
   Zoom), Webhook-basierter Telegram-Bot.
-- **Planungs-Frontend:** Trip-/Compare-Verwaltung, progressive Anlege-Editoren,
-  Vorschau aller Kanäle. Das Frontend ist Planungswerkzeug — KEIN
+- **Planungs-Frontend:** Trip- und Orte-Verwaltung, progressive Anlege-Editoren,
+  Testversand je Kanal („Test schicken“, #3440; die frühere Vorschau ist
+  entfallen). Das Frontend ist Planungswerkzeug — KEIN
   Live-Wetter-Portal.
 
 ## Nicht-Ziele (weiterhin gültig)

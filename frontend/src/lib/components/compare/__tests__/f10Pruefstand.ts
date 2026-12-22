@@ -111,7 +111,7 @@ export const VERGLEICHS_KATALOG = [
 	{ metric: 'temp_max_c', label: 'Temperatur', metric_id: 'temperature', aggregation: 'max', aggregation_label: 'Maximum', col_label: 'Temp', sms_code: 'T', hourlyDefault: true },
 	{ metric: 'wind_max_kmh', label: 'Wind', metric_id: 'wind', aggregation: 'max', aggregation_label: 'Maximum', col_label: 'Wind', sms_code: 'W', hourlyDefault: true },
 	{ metric: 'cloud_avg_pct', label: 'Bewölkung', metric_id: 'cloud_total', aggregation: 'avg', aggregation_label: 'Mittel', col_label: 'Cloud', sms_code: 'C', hourlyDefault: false },
-	{ metric: 'sunny_hours_h', label: 'Sonnenstunden', metric_id: 'sunshine', aggregation: 'sum', aggregation_label: 'Summe', col_label: 'Sun', hourlySelectable: false, hourlyNotSelectableReason: 'nur als Tageswert' }
+	{ metric: 'sunny_hours_h', label: 'Sonnenstunden', metric_id: 'sunshine', aggregation: 'sum', aggregation_label: 'Summe', col_label: 'Sun' }
 ];
 /** Register wie GET /api/metrics (F5): mit und ohne label_en. */
 export const REGISTER = {

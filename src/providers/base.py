@@ -68,6 +68,26 @@ class WeatherProvider(Protocol):
         ...
 
 
+class ThunderSignale(dict):
+    """Rueckgabe von ``fetch_thunder_signals*`` (#3909): das gewohnte dict
+    ``{Offset: Wert|None}`` plus ``luecken`` = Offsets, deren Wert wegen eines
+    Abruffehlers oder eines leeren Zeitbudgets fehlt. Maske/NaN (ausserhalb
+    des Gitters, ADR-0140) und Reichweitenende (ADR-0141) gehoeren NIE dazu.
+    Altaufrufer, die nur das dict lesen, merken keinen Unterschied."""
+
+    def __init__(self, werte=(), luecken=()):
+        super().__init__(werte)
+        self.luecken = frozenset(luecken)
+
+    @classmethod
+    def aus_abruf(cls, werte, offsets, fehl, abbruch_ab=None) -> "ThunderSignale":
+        """Luecke = Offset ohne Wert, dessen Abruf scheiterte (``fehl``) oder der
+        an/nach dem Budget-Ende (``abbruch_ab``) liegt."""
+        return cls(werte, luecken={
+            o for o in offsets if werte.get(o) is None
+            and (o in fehl or (abbruch_ab is not None and o >= abbruch_ab))})
+
+
 @runtime_checkable
 class ThunderSignalProvider(Protocol):
     """Optionales Zusatz-Protokoll: Gewittersignale je Stunde (#1457 S2a).
@@ -98,7 +118,9 @@ class ThunderSignalProvider(Protocol):
         Returns:
             `{Stunden-Offset ab `start`: Blitzdichte oder None}`. Ein fehlender
             Wert ist `None` und NIEMALS 0 — "keine Aussage" ist nicht "keine
-            Gefahr" (#1419 Abschnitt 5).
+            Gefahr" (#1419 Abschnitt 5). Quellen duerfen ein ``ThunderSignale``
+            liefern (#3909): ``luecken`` nennt die Offsets, deren Wert wegen
+            Abruffehler oder Budget-Ende fehlt (nie Maske oder Reichweite).
 
         Vertrag: best effort, fail-soft — wirft NIE. Ein Ausfall der
         Gewitterquelle darf die Grundvorhersage nicht kippen.
@@ -154,10 +176,13 @@ class ProviderNotImplementedError(ProviderError):
 
 class ThunderSourceUnavailableError(Exception):
     """Optionales Signal fuer ThunderSignalProvider-Implementierungen (#1492
-    S2a): wird geworfen, wenn ALLE tatsaechlich versuchten Abrufe eines
-    Aufrufs an einer Verbindungs-/Zeitueberschreitung scheiterten -- NICHT
-    bei einer erfolgreichen, aber leeren/ausserhalb-des-Gitters-Antwort und
-    NICHT bei nur TEILWEISE gescheiterten Punkten. Kein Provider MUSS ihn
+    S2a): wird geworfen, wenn ein Aufruf mindestens einen endgueltigen Fehlschlag
+    hatte (Netz-/Zeitfehler, HTTP-Fehler, 404 auch beim aeltesten Lauf,
+    unlesbare DWD-Datei) und NICHTS geliefert wurde (#3879, ADR-0140). Der
+    Rueckfall auf einen aelteren Lauf ist kein endgueltiger Fehlschlag. NICHT
+    bei einer erfolgreichen, aber leeren/ausserhalb-des-Gitters-Antwort,
+    NICHT bei nur TEILWEISE gescheiterten Abrufen und NICHT fuer Stunden
+    jenseits des Modellhorizonts (kein Abruf). Kein Provider MUSS ihn
     werfen; ohne ihn gilt weiterhin das alte Fail-soft-Verhalten (leeres
     Ergebnis). Der Vertrag von ThunderSignalProvider ("wirft NIE") bleibt
     fuer den AEUSSEREN Aufrufer (enrich_thunder) unveraendert -- dieser Typ

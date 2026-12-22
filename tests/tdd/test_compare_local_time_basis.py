@@ -28,6 +28,7 @@ from tests.helpers.ampel_allgemein import PRESET_ALLGEMEIN
 import os
 import re
 import time
+from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 
 import pytest
@@ -508,7 +509,8 @@ def test_outlook_day_grouping_uses_local_midnight_not_utc_midnight():
         location=_vienna_location(), hourly_data=[], outlook_hourly_data=points,
     )
     html, _text = render_compare_email(
-        _result([loc_result]), hourly_metrics=["t2m_c"],
+        # #3900: ganzer Tag als Fenster, geprueft wird allein die Tagesgrenze.
+        replace(_result([loc_result]), time_window=(0, 23)), hourly_metrics=["t2m_c"],
         hourly_enabled=False, outlook_enabled=True, preset=PRESET_ALLGEMEIN,
     )
 

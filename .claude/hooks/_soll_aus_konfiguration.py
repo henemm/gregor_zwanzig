@@ -87,20 +87,30 @@ from app.metric_catalog import (  # noqa: E402
 # SMS-Kuerzel-Register von Hand im Pruefer (ADR-0127, kein Produktimport;
 # Drift-Waechter tests/test_kanal_parser_register_drift.py).
 from _kanal_parser import (  # noqa: E402
-    SMS_EINFACHFORM_IDS, SMS_KUERZEL_EINZELN, SMS_KUERZEL_MEHRFACH,
+    SMS_KUERZEL_EINZELN, SMS_KUERZEL_MEHRFACH,
     TELEGRAM_KUERZEL, TELEGRAM_STANDARD_EINFACH, TELEGRAM_TABELLEN_SPALTEN,
     TELEGRAM_ZWEI_FORMEN,
 )
 from i18n import t  # noqa: E402
 from output.renderers.compare_hourly_metric_ids import (  # noqa: E402
-    HOURLY_EXCLUDED_METRIC_IDS, HOURLY_MERGE_ONLY_METRIC_IDS,
+    HOURLY_MERGE_ONLY_METRIC_IDS,
 )
 from output.renderers.channel_layout import _PRIMARY_SLOTS, METRIC_PRIORITY  # noqa: E402
 from output.renderers.compare_metric_catalog import COMPARE_METRIC_CATALOG  # noqa: E402
-from output.renderers.email.helpers import (  # noqa: E402
-    _PILL_CATALOG_ORDER, NO_HOURLY_COLUMN_METRIC_IDS,
-)
+from output.renderers.email.helpers import _PILL_CATALOG_ORDER  # noqa: E402
 from app.ampel_templates import AMPEL_TEMPLATES, DEFAULT_TEMPLATE  # noqa: E402
+
+#: Gesperrte Stellen von Hand im Pruefer (#3819, T6, ADR-0127 Nr. 5): kein
+#: Produktimport, damit eine Katalogaenderung den Soll nicht mitzieht.
+#: Fenstergroessen (Nacht, Tagestief/-hoch): keine Spalte in der Stundentabelle
+#: der Trip-Mail.
+FENSTER_GROESSEN = frozenset({
+    "temperature_night", "wind_chill_night",
+    "temperature_day_low", "temperature_day_high",
+    "wind_chill_day_low", "wind_chill_day_high",
+})
+#: Ohne Stundenwert im Orte-Stundenverlauf: Fenstergroessen und Sonnenstunden.
+OHNE_STUNDENWERT = FENSTER_GROESSEN | {"sunshine"}
 
 _REG = {m.id: m for m in _METRICS}
 _BUCKET_RANG = {"primary": 0, "secondary": 1}
@@ -121,7 +131,7 @@ KOMPASS_RICHTUNGEN = ("N", "NE", "NO", "E", "O", "SE", "SO", "S", "SW", "W", "NW
 _ASCII_KUERZEL = {m.col_label.replace("°", ""): m.col_label for m in _METRICS
                   if m.selectable and "°" in m.col_label}
 ALLE_KUERZEL = tuple(dict.fromkeys(
-    [m.col_label for m in _METRICS if m.selectable and m.id not in NO_HOURLY_COLUMN_METRIC_IDS]
+    [m.col_label for m in _METRICS if m.selectable and m.id not in FENSTER_GROESSEN]
     + list(_ASCII_KUERZEL)))
 
 
@@ -394,7 +404,7 @@ def _trip_stundenspalten(liste: list[dict]) -> list[str]:
     merge = _wind_verschmolzen(liste)
     spalten: list[str] = []
     for mid in ids:
-        if mid in NO_HOURLY_COLUMN_METRIC_IDS or (mid == "wind_direction" and merge):
+        if mid in FENSTER_GROESSEN or (mid == "wind_direction" and merge):
             continue
         if _REG[mid].col_label not in spalten:
             spalten.append(_REG[mid].col_label)
@@ -408,7 +418,7 @@ def _formen_stunden(liste: list[dict]) -> dict[str, dict]:
     formen = FormTabelle()
     for e in liste:
         mid = e["metric_id"]
-        if mid in NO_HOURLY_COLUMN_METRIC_IDS:
+        if mid in FENSTER_GROESSEN:
             continue
         _form_eintragen(formen, _REG[mid].col_label, mid, "trip_stunden", _modus(e) != "raw")
     return formen
@@ -459,11 +469,14 @@ def _altformat_folge(metrics: list) -> list[dict]:
              "order": platz.get(e.get("metric_id"), ("secondary", 0))[1]} for e in eintraege]
 
 
-#: Von Hand aus WEATHER_TEMPLATES / loader._OLD_METRIC_MAP, Stand #3273;
+#: Von Hand aus WEATHER_TEMPLATES / loader._OLD_METRIC_MAP, Stand #3776;
 #: Gleichlauf bewacht test_ac8 (ADR-0127 Nr. 5: Soll von Hand, kein Produktimport).
-#: Profil -> Grundauswahl in Register-Folge; jedes andere Profil (auch
-#: summer_trekking, fehlend, unbekannt) -> ``allgemein``.
+#: Profil -> Grundauswahl in Register-Folge (summer_trekking -> Vorlage
+#: alpen-trekking, #3776); fehlend/unbekannt -> ``allgemein``.
 _PROFIL_GRUNDAUSWAHL = {
+    "summer_trekking": ("temperature", "temperature_night", "wind_chill", "wind", "gust",
+                        "precipitation", "rain_probability", "thunder", "snowfall_limit",
+                        "cloud_total", "cloud_low", "visibility", "uv_index", "freezing_level"),
     "allgemein": ("temperature", "temperature_night", "wind", "gust", "precipitation",
                   "rain_probability", "cloud_total", "sunshine"),
     "wandern": ("temperature", "temperature_night", "humidity", "wind", "gust", "precipitation",
@@ -842,7 +855,7 @@ def _orte_einfach(dc: dict, paare: list[tuple[str, str]] | None, lang: str) -> l
 
 
 def _stuendlich(mid: object) -> bool:
-    return _waehlbar(mid) and mid not in HOURLY_EXCLUDED_METRIC_IDS
+    return _waehlbar(mid) and mid not in OHNE_STUNDENWERT
 
 
 def _orte_formen(dc: dict, paare: list[tuple[str, str]] | None, lang: str) -> dict[str, dict]:
@@ -1329,8 +1342,9 @@ def _sms_einheiten(gewaehlt: list[str], orte: bool = False) -> list[dict]:
     """Soll-Einheiten der SMS aus gewaehlten Register-IDs in Folge (Trip und Orte).
 
     Tiefst- und Hoechstwert-Zeile bilden EIN Bereichs-Token an der Stelle der
-    Hoechstwert-Zeile. Trip: Wolken in der Standardform des Registers (#3237).
-    Orte: ``N``/``FN``/``TH+:``/``TF`` entfallen, Wolken immer als Zahl (E2 #3260)."""
+    Hoechstwert-Zeile. Orte: ``N``/``FN``/``TH+:``/``TF`` entfallen. Wolken
+    stehen in Trip und Orte immer als Zahl (E2 #3260, #3816): die SMS kennt
+    keine zweite Form, ``einfach`` ist daher immer ``None``."""
     bereich_tief = {tief: hoch for tief, hoch in _SMS_BEREICH
                     if tief in gewaehlt and hoch in gewaehlt}
     bereich_hoch = {hoch: tief for tief, hoch in bereich_tief.items()}
@@ -1343,13 +1357,9 @@ def _sms_einheiten(gewaehlt: list[str], orte: bool = False) -> list[dict]:
             continue
         symbole = [(s, s in _SMS_NUR_MIT_WERT or (not orte and (
                     s in _SMS_NUR_ABENDS or s in _SMS_NUR_MIT_FOLGETAG))) for s in kuerzel]
-        if mid not in SMS_EINFACHFORM_IDS:
-            einfach = None
-        else:
-            einfach = False if orte else standard_form(mid) == "simplified"
         zeilen = [bereich_hoch[mid], mid] if mid in bereich_hoch else [mid]
         soll.append({"zeilen": zeilen, "symbole": symbole,
-                     "bereich": mid in bereich_hoch, "einfach": einfach})
+                     "bereich": mid in bereich_hoch, "einfach": None})
     return soll
 
 

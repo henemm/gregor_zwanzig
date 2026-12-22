@@ -19,8 +19,10 @@ func TestHealthHandlerReturnsCommitField(t *testing.T) {
 	defer py.Close()
 
 	const testCommit = "abc1234def5678"
-	h := HealthHandler(py.URL, testCommit, "localhost")
+	h := HealthHandler(py.URL, testCommit, "localhost", healthTestToken)
 	req := httptest.NewRequest("GET", "/api/health", nil)
+	// Issue #3854: Detailfelder nur mit gueltigem Status-Token.
+	req.Header.Set("X-GZ-Status-Token", healthTestToken)
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, req)
 
@@ -44,8 +46,10 @@ func TestHealthHandlerReturnsCommitField(t *testing.T) {
 // AC-1: commit-Feld ist auch dann vorhanden, wenn Python-Core nicht erreichbar ist.
 func TestHealthHandlerCommitPresentWhenPythonDown(t *testing.T) {
 	const testCommit = "deadbeef12345678"
-	h := HealthHandler("http://127.0.0.1:19999", testCommit, "localhost")
+	h := HealthHandler("http://127.0.0.1:19999", testCommit, "localhost", healthTestToken)
 	req := httptest.NewRequest("GET", "/api/health", nil)
+	// Issue #3854: Detailfelder nur mit gueltigem Status-Token.
+	req.Header.Set("X-GZ-Status-Token", healthTestToken)
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, req)
 

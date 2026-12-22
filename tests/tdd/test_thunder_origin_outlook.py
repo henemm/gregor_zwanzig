@@ -300,7 +300,7 @@ def _compare_mail(punkte: list[ForecastDataPoint], *,
         score=50, hourly_data=punkte, outlook_hourly_data=punkte,
     )
     ergebnis = ComparisonResult(
-        locations=[ort], time_window=(0, 23), target_date=_MORGEN,
+        locations=[ort], time_window=(4, 19), target_date=_MORGEN,
         created_at=datetime(2026, 8, 20, 4, 1),
     )
     return (

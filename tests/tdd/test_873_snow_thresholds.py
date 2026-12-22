@@ -1,18 +1,19 @@
-"""TDD RED — Issue #873: Schneehoehe/Schneefallgrenze als SMS-Display-Filter.
+"""Issue #873: Schneehoehe/Schneefallgrenze als SMS-Display-Filter -- entfallen.
 
-Echte Tests gegen _wintersport() (KEINE Mocks). Die Threshold-Filter-Logik
-fehlt noch im Builder -> AC-1..4 sind ROT. AC-5 (Regress, kein Schwellwert)
-bleibt gruen.
+Echte Tests gegen _wintersport() (KEINE Mocks).
 
-Kuerzel seit #1435 E3b: SD (Schneehoehe) / SL (Schneefallgrenze) -- die
-Register-Werte aus metric_catalog. Die Filter-LOGIK ist unveraendert.
+#3819 (Epic #3260 S6c): die Spec-Schwelle ``MetricSpec.threshold`` ist
+entfernt. Kein Aufrufer setzte sie mehr (die gespeicherte ``sms_threshold``
+wirkt seit #2792 S1c-4b nicht, E1). Die frueheren Filterfaelle AC-1..4
+(SD erst ab Schwelle, SL invers nur bis Schwelle) pruefen daher jetzt, dass
+die Werte unabhaengig von der frueheren Schwelle erscheinen; AC-5 (kein
+Schwellwert -> Token unveraendert) bleibt wortgleich.
 
-Schwellwert-Semantik (freigegebene Spec):
-- SD  (snow_depth_cm):   Token NUR wenn snow_depth >= threshold (normale Logik).
-- SL (snowfall_limit_m): Token NUR wenn snowfall_limit <= threshold
-                          (INVERSE Logik: hohe Schneefallgrenze = irrelevant).
+Kuerzel seit #1435 E3b: SD (Schneehoehe) / SL (Schneefallgrenze).
 """
 from __future__ import annotations
+
+import pytest
 
 from src.output.tokens.builder import _wintersport
 from src.output.tokens.dto import DailyForecast, MetricSpec
@@ -31,82 +32,24 @@ def _symbols(tokens) -> set[str]:
     return {t.symbol for t in tokens}
 
 
-# --- AC-1: SD-Token fehlt wenn snow_depth < threshold ---------------------
+# --- AC-1..4 (#3819): kein Schwellen-Filter mehr ----------------------------
 
-def test_ac1_snow_depth_token_absent_below_threshold():
-    day = _day(snow_depth_cm=5.0)
-    by_sym = {"SD": MetricSpec(symbol="SD", threshold=20.0)}
-
-    tokens = _wintersport(day, by_sym, "morning", ampel=AMPEL_ALLGEMEIN)
-
-    assert "SD" not in _symbols(tokens), (
-        "AC-1: SD darf NICHT erscheinen wenn snow_depth (5) < threshold (20)"
-    )
+@pytest.mark.parametrize("snow_depth_cm", [5.0, 20.0, 25.0])
+def test_ac1_ac2_snow_depth_token_wertunabhaengig(snow_depth_cm):
+    """Frueher: SD erst ab Schwelle 20. Jetzt: SD bei jedem Wert."""
+    day = _day(snow_depth_cm=snow_depth_cm)
+    tokens = _wintersport(day, {"SD": MetricSpec(symbol="SD")}, "morning",
+                          ampel=AMPEL_ALLGEMEIN)
+    assert "SD" in _symbols(tokens), (snow_depth_cm, tokens)
 
 
-# --- AC-2: SD-Token erscheint wenn snow_depth >= threshold ----------------
-
-def test_ac2_snow_depth_token_present_at_or_above_threshold():
-    day = _day(snow_depth_cm=25.0)
-    by_sym = {"SD": MetricSpec(symbol="SD", threshold=20.0)}
-
-    tokens = _wintersport(day, by_sym, "morning", ampel=AMPEL_ALLGEMEIN)
-
-    assert "SD" in _symbols(tokens), (
-        "AC-2: SD MUSS erscheinen wenn snow_depth (25) >= threshold (20)"
-    )
-
-
-def test_ac2_snow_depth_token_present_exactly_at_threshold():
-    day = _day(snow_depth_cm=20.0)
-    by_sym = {"SD": MetricSpec(symbol="SD", threshold=20.0)}
-
-    tokens = _wintersport(day, by_sym, "morning", ampel=AMPEL_ALLGEMEIN)
-
-    assert "SD" in _symbols(tokens), (
-        "AC-2: SD MUSS erscheinen wenn snow_depth (20) == threshold (20)"
-    )
-
-
-# --- AC-3: SL-Token fehlt wenn snowfall_limit > threshold (INVERSE) ------
-
-def test_ac3_snowfall_limit_token_absent_above_threshold_inverse():
-    # Hohe Schneefallgrenze (3000m) ueber Schwelle (2000m) = irrelevant.
-    day = _day(snowfall_limit_m=3000.0)
-    by_sym = {"SL": MetricSpec(symbol="SL", threshold=2000.0)}
-
-    tokens = _wintersport(day, by_sym, "morning", ampel=AMPEL_ALLGEMEIN)
-
-    assert "SL" not in _symbols(tokens), (
-        "AC-3: SL darf NICHT erscheinen wenn snowfall_limit (3000) "
-        "> threshold (2000) [INVERSE Logik]"
-    )
-
-
-# --- AC-4: SL-Token erscheint wenn snowfall_limit <= threshold -----------
-
-def test_ac4_snowfall_limit_token_present_at_or_below_threshold_inverse():
-    # Tiefe Schneefallgrenze (1500m) unter Schwelle (2000m) = relevant.
-    day = _day(snowfall_limit_m=1500.0)
-    by_sym = {"SL": MetricSpec(symbol="SL", threshold=2000.0)}
-
-    tokens = _wintersport(day, by_sym, "morning", ampel=AMPEL_ALLGEMEIN)
-
-    assert "SL" in _symbols(tokens), (
-        "AC-4: SL MUSS erscheinen wenn snowfall_limit (1500) "
-        "<= threshold (2000) [INVERSE Logik]"
-    )
-
-
-def test_ac4_snowfall_limit_token_present_exactly_at_threshold_inverse():
-    day = _day(snowfall_limit_m=2000.0)
-    by_sym = {"SL": MetricSpec(symbol="SL", threshold=2000.0)}
-
-    tokens = _wintersport(day, by_sym, "morning", ampel=AMPEL_ALLGEMEIN)
-
-    assert "SL" in _symbols(tokens), (
-        "AC-4: SL MUSS erscheinen wenn snowfall_limit (2000) == threshold (2000)"
-    )
+@pytest.mark.parametrize("snowfall_limit_m", [1500.0, 2000.0, 3000.0])
+def test_ac3_ac4_snowfall_limit_token_wertunabhaengig(snowfall_limit_m):
+    """Frueher: SL invers nur bis Schwelle 2000. Jetzt: SL bei jedem Wert."""
+    day = _day(snowfall_limit_m=snowfall_limit_m)
+    tokens = _wintersport(day, {"SL": MetricSpec(symbol="SL")}, "morning",
+                          ampel=AMPEL_ALLGEMEIN)
+    assert "SL" in _symbols(tokens), (snowfall_limit_m, tokens)
 
 
 # --- AC-5: Kein Schwellwert -> Token erscheint unveraendert (Regress) -----

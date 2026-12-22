@@ -8,6 +8,7 @@ version: "1.0"
 tags: [testing, invariante, konfiguration, kanaele, sms, telegram, roh-einfach, wind-chill, register, fix]
 workflow: fix-2422-s6-register
 issues: ["#2422", "#2429"]
+superseded_by: [feat_3260_s5_wolken_als_zahl (Wolken-Stufen in der SMS)]
 ---
 
 > **Nachtrag #3091 (2026-11-30):** `collect_hiking_window_points()` ist entfernt; die Gehzeit-Fensterung ist durch das Tagesfenster abgelöst (`day_window.build_day_window_points` für Überblickswerte, `segment_window_points` für Stundenzeilen; PO-Entscheidung 2026-11-30, ADR-0035-Nachtrag, Spec `feat_3091_tagesfenster_fuer_alles.md`). Aussagen zur Gehzeit unten beschreiben den abgelösten Stand.
@@ -362,6 +363,8 @@ Metrik verdrängt (Kommentar `test_einstellung_gleich_auslieferung.py:~743-748` 
   Telegram-Spalte ohne `WD`).
 
 ## Acceptance Criteria
+
+> **Überholt durch #3260 S5 (feat_3260_s5_wolken_als_zahl), 2026-12-05 (#3816):** Der Wolken-Teil (B2: AC-5, der Wolken-Teil von AC-7, AC-8, AC-9 und AC-10 sowie AC-11, soweit er die Wolken-Stufe der SMS betrifft) gilt nicht mehr: Bewölkung steht in SMS, Premium-SMS und Telegram-Kurzform immer als Zahl, `SMS_FORMAT_MODE_METRIC_IDS`, `cloud_stufe`/`STUFEN_FN` und `sms_format_capable` sind entfernt. B1 (`TF`) und die übrigen Teile bleiben gültig.
 
 **AC-1:** (B1, `TF` erscheint) Given ein Trip mit aktiver „Gefühlte Temperatur" (`wind_chill`) im
 SMS-Kanal-Layout (Fall KHW 403, Position aus dem Layout) und Stundenwerten der gefühlten Temperatur im

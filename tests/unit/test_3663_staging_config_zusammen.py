@@ -32,6 +32,7 @@ SPEC_JE_PROJEKT = {
     "1895": "gewitter-absolutregel-gesperrt.spec.ts",
     "2213": "etappen-bauliche-aenderung-speichert.spec.ts",
     "1393": "fix-1393-stage-cascade.staging.spec.ts",
+    "2935": "amtliche-warnungen-neuanlage-2935.staging.spec.ts",
 }
 
 GELOESCHT = [
@@ -165,12 +166,12 @@ def test_ac1_ac2_projektoptionen_setup_storage_action_timeout():
         use = _wirksame_use(cfg, p)
         assert p.get("dependencies") == ["setup"], f"{name}: dependencies {p.get('dependencies')}"
         assert use.get("storageState") == STORAGE_1895, f"{name}: storageState {use.get('storageState')}"
-        if name == "1393":
-            assert use.get("actionTimeout") == 15_000, f"1393: actionTimeout {use.get('actionTimeout')}"
-            assert use.get("screenshot") == "only-on-failure", f"1393: screenshot {use.get('screenshot')}"
+        if name in ("1393", "2935"):  # 2935 (#3730) traegt dieselbe Schranke wie 1393
+            assert use.get("actionTimeout") == 15_000, f"{name}: actionTimeout {use.get('actionTimeout')}"
+            assert use.get("screenshot") == "only-on-failure", f"{name}: screenshot {use.get('screenshot')}"
         else:
             assert use.get("actionTimeout") in (None, 0), (
-                f"{name}: actionTimeout darf nur für 1393 gelten, ist {use.get('actionTimeout')}"
+                f"{name}: actionTimeout darf nur für 1393/2935 gelten, ist {use.get('actionTimeout')}"
             )
 
 

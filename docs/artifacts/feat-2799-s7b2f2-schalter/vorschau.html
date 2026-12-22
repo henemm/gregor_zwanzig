@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>#2799 Nullgrad- und Schneefallgrenze relativ – Vorschau</title>
+<style>
+body{font-family:Inter,system-ui,sans-serif;background:#faf8f3;color:#1c1b19;margin:24px;max-width:1180px}
+h1{font-size:22px} h2{font-size:17px;margin-top:32px;border-bottom:2px solid #1c1b19;padding-bottom:4px}
+.row{display:flex;gap:18px;flex-wrap:wrap} .col{flex:1;min-width:300px}
+.lbl{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;margin:8px 0}
+.tg{background:#fff;border:1px solid #d8d4cc;border-radius:12px;padding:12px;font:13px/1.45 'JetBrains Mono',monospace;white-space:pre}
+.mono{background:#fff;border:1px solid #d8d4cc;padding:10px;font:12px/1.5 'JetBrains Mono',monospace;white-space:pre-wrap;word-break:break-word}
+.neu{border-left:5px solid #1f6f3a} .alt{border-left:5px solid #b4690e} .heute{border-left:5px solid #8a857c}
+p.note{font-size:14px;max-width:900px} img{max-width:100%;border:1px solid #d8d4cc}
+</style></head><body>
+<h1>Nullgrad- und Schneefallgrenze relativ zur Höhe – was sich in den Nachrichten ändert</h1>
+<p class="note">Beispiel: Ort Innsbruck/Nordheim, Ortshöhe 574 bzw. 600 m. Heute steht die Grenze als feste Höhe da. Neu steht sie als Abstand zur Ortshöhe (bei Trips: zur höchsten Stelle der Etappe), die feste Höhe in Klammern, und die Farbe richtet sich nach diesem Abstand. Ist keine Höhe bekannt, steht ein Stern bzw. „keine Höhe bekannt“ statt einer Farbe.</p>
+
+<h2>1 · Telegram, 3-Tages-Ausblick (hier gibt es eine Formwahl)</h2>
+<div class="row">
+<div class="col"><div class="lbl">Heute</div><div class="tg heute">📍 Nordheim
+🌡️ Temp max 8°C
+🌡️ Temp min 2°C
+💨 Wind 22 km/h
+🏔️ Nullgradgrenze 2145 m
+🌨️ Schneefallgrenze 1760 m
+3-Tages-Ausblick
+               Mi   Do   Fr
+Temperatur °  5/5  5/5  5/5
+Wind km/h      20   20   20
+0°-Grenze m  2400 2700 3000
+SF-Grenze m  2100 2400 2700</div></div>
+<div class="col"><div class="lbl">Entwurf A (Empfehlung): Abstand in der Tabelle</div><div class="tg neu">📍 Nordheim
+🌡️ Temp max 8°C
+🌡️ Temp min 2°C
+💨 Wind 22 km/h
+🏔️ Nullgradgrenze +1460 m über Ortshöhe (2060 m)
+🌨️ Schneefallgrenze +1160 m über Ortshöhe (1760 m)
+3-Tages-Ausblick
+                Mi    Do    Fr
+Temperatur °   5/5   5/5   5/5
+Wind km/h       20    20    20
+0°-Gr. m rel. +1800 +2100 +2400
+SF-Gr. m rel. +1500 +1800 +2100
+Bezug: Ortshöhe 600 m</div></div>
+<div class="col"><div class="lbl">Alternative B: ausgeschrieben unter der Tabelle</div><div class="tg alt">📍 Nordheim
+🌡️ Temp max 8°C
+🌡️ Temp min 2°C
+💨 Wind 22 km/h
+🏔️ Nullgradgrenze +1460 m über Ortshöhe (2060 m)
+🌨️ Schneefallgrenze +1160 m über Ortshöhe (1760 m)
+3-Tages-Ausblick
+              Mi  Do  Fr
+Temperatur ° 5/5 5/5 5/5
+Wind km/h     20  20  20
+0°-Grenze: Mi +1800 m über Ortshöhe (2400 m)
+Do +2100 m über Ortshöhe (2700 m)
+Fr +2400 m über Ortshöhe (3000 m)
+SF-Grenze: Mi +1500 m über Ortshöhe (2100 m)
+Do +1800 m über Ortshöhe (2400 m)
+Fr +2100 m über Ortshöhe (2700 m)</div></div>
+</div>
+
+<h2>2 · E-Mail Orte-Übersicht</h2>
+<div><div><div class="lbl">Heute</div><img src="mail_heute.png"></div>
+<div><div class="lbl">Neu</div><img src="mail_neu.png"></div></div>
+
+<h2>3 · E-Mail Kompaktform (eine Zeile je Ort)</h2>
+<div class="lbl">Heute</div><div class="mono heute">Innsbruck: D 11C W 26 km/h R 2.4 mm PR 70% TH - SU 4.0 h CT 45% UV 4 VS 10.0 km SD - NS24+ - L 2C G 38 km/h FZ 2400 m WD - FL - FD - CL - CM - CH - HU 72% DP 1C HP 1012 hPa PT Regen SL 2100 m
+  3-Tages-Ausblick: Fr Temp 6/11 Rain 1.6 mm Thdr T- Wind 28 km/h Gust 40 km/h 0Line 2400 m | Sa Temp 6/11 Rain 1.6 mm Thdr T- Wind 28 km/h Gust 40 km/h 0Line 2400 m | So Temp 6/11 Rain 1.6 mm Thdr T- Wind 28 km/h Gust 40 km/h 0Line 2400 m</div>
+<div class="lbl">Neu</div><div class="mono neu">Innsbruck: D 11C W 26 km/h R 2.4 mm PR 70% TH - SU 4.0 h CT 45% UV 4 VS 10.0 km SD - NS24+ - L 2C G 38 km/h FZ +1826 m ueber Ortshoehe (2400 m) WD - FL - FD - CL - CM - CH - HU 72% DP 1C HP 1012 hPa PT Regen SL +1526 m ueber Ortshoehe (2100 m)
+  3-Tages-Ausblick: Fr Temp 6/11 Rain 1.6 mm Thdr T- Wind 28 km/h Gust 40 km/h 0Line +1826 m ueber Ortshoehe (2400 m) | Sa Temp 6/11 Rain 1.6 mm Thdr T- Wind 28 km/h Gust 40 km/h 0Line +1826 m ueber Ortshoehe (2400 m) | So Temp 6/11 Rain 1.6 mm Thdr T- Wind 28 km/h Gust 40 km/h 0Line +1826 m ueber Ortshoehe (2400 m)</div>
+
+<h2>4 · SMS und Premium-SMS</h2>
+<div class="mono heute">Heute:  … NS24+25 SL1800        Trip mit Etappenhöhe:  FZ2300@4   SL2200</div>
+<div class="mono neu">Neu:    … NS24+25 SL1800*       Trip mit Etappenhöhe:  FZ+900@4   SL+800
+(Stern = keine Höhe bekannt, Wert unbewertet; Vorzeichen = über/unter der höchsten Stelle)</div>
+</body></html>

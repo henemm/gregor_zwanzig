@@ -1,0 +1,12 @@
+--- FAIL: TestFailingSince3909PartialIstErfolg (0.01s)
+    --- FAIL: TestFailingSince3909PartialIstErfolg/ausfall_dann_teilausfall (0.00s)
+        enrichment_failing_since_test.go:163: failing_since: erwartet <nil>, bekommen 2026-12-10T09:00:00Z
+    --- FAIL: TestFailingSince3909PartialIstErfolg/nur_teilausfaelle (0.00s)
+        enrichment_failing_since_test.go:163: failing_since: erwartet <nil>, bekommen 2026-12-10T09:00:00Z
+    --- FAIL: TestFailingSince3909PartialIstErfolg/teilausfall_dann_ausfall (0.00s)
+        enrichment_failing_since_test.go:163: failing_since: erwartet 2026-12-10T12:00:00Z, bekommen 2026-12-10T09:00:00Z
+--- FAIL: TestEnrichmentHealth3909PartialSetztLastSuccess (0.00s)
+    enrichment_failing_since_test.go:176: last_success_at: erwartet 2026-12-10T10:00:00Z, bekommen 2026-12-10T08:00:00Z
+FAIL
+FAIL	github.com/henemm/gregor-api/internal/scheduler	0.303s
+FAIL

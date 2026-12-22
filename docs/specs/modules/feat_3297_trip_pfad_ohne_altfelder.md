@@ -4,6 +4,7 @@ type: module
 created: 2026-11-25
 updated: 2026-11-25
 status: draft
+superseded_by: [feat_3260_s4a_oberflaeche_checkliste_kuerzel (AC-5)]
 version: "1.0"
 workflow: feat-3297-trip-pfad-ohne-altfelder
 tags: [was-steht-wo, placements, rueckbau, frontend, epic-3122]
@@ -135,6 +136,8 @@ Das Frontend schreibt und liest im Trip-Pfad noch Altfelder (`channel_layouts`, 
 
 - **AC-4:** Given der Kanal-Stil eines Trips wird gespeichert / When `kanalStilNutzlast` den Body baut / Then enthält er nur `telegram_style` und keinerlei Trend-Felder (`multi_day_trend_morning`, `multi_day_trend_evening`, `multi_day_trend_reports`).
   - Test: `kanalStilSpeicherung.test.ts` und `wasStehtWoSpeicherung`-Test (node --test) auf den gebauten Body; `kanalStilStart` ist nicht mehr exportiert.
+
+> **Überholt (#3813, Spec `feat_3260_s4a_oberflaeche_checkliste_kuerzel.md`):** AC-5 gilt nicht mehr. Der Checklisten-Schritt „Layout“ entfällt; die Startseite nennt nur die Reiter Etappen · Wetter · Zustellung (ADR-0109).
 
 - **AC-5:** Given Trips mit und ohne nicht leere `display_config.placements.rows` auf der Home-Seite / When die Checkliste „Layout konfiguriert“ berechnet wird / Then gilt der Schritt nur bei nicht leeren `rows` als erledigt; ein Trip mit nur `channel_layouts`, nur `preset_name` oder leeren `rows` bleibt offen, und für Bestandstrips mit `rows` ändert sich die Anzeige nicht.
   - Test: `issue_568_home_redesign.test.ts` (node --test) mit vier Konstellationen (erst rot gegen den alten Stand); E2E: Bestandstrip mit Tabelle zeigt auf Home den Haken „Layout“.

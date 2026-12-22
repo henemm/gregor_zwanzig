@@ -4,6 +4,7 @@ type: module
 created: 2026-11-03
 updated: 2026-11-03
 status: approved
+superseded_by: [feat_3260_s6c_tote_reste_sperrliste (HOURLY_EXCLUSION_REASON und hourlyNotSelectableReason ohne Leser entfernt)]
 version: "1.0"
 tags: [i18n, epic-2644, issue-2751, python]
 ---

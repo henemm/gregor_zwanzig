@@ -152,13 +152,17 @@ def test_ac2_telegram_rich_zweite_zeile_traegt_die_zone_des_events():
     text_b = render_telegram(
         _onset_msg(_onset_event(km_measured=True, rain_zones=(_ZONE_B,)))
     )
-    zeilen_a = text_a.split("\n")
-    zeilen_b = text_b.split("\n")
+    # Issue #3713: die Detailangaben (Ausdehnung, Intensitaet, Quelle) stehen
+    # seither im aufklappbaren Block statt in der zweiten Zeile; geprueft wird
+    # dieser Detailteil, die Kopfzeile traegt weiterhin keine Suffixe.
+    zeilen_a = [text_a.split("\n")[0], text_a.partition("<blockquote expandable>")[2]]
+    zeilen_b = [text_b.split("\n")[0], text_b.partition("<blockquote expandable>")[2]]
 
-    assert len(zeilen_a) >= 2 and len(zeilen_b) >= 2, (
-        f"Testvoraussetzung: Telegram rich hat mindestens zwei Zeilen — "
-        f"A={zeilen_a!r}, B={zeilen_b!r}"
+    assert zeilen_a[1] and zeilen_b[1], (
+        f"Testvoraussetzung: Telegram rich hat einen aufklappbaren Detailblock — "
+        f"A={text_a!r}, B={text_b!r}"
     )
+    assert "Nass" not in zeilen_a[0] and "Nass" not in zeilen_b[0], "Kopfzeile ohne Suffixe"
 
     assert soll_a in zeilen_a[1], (
         f"AC-2: Fall A muss {soll_a!r} in der zweiten Zeile tragen:\n{zeilen_a[1]}"

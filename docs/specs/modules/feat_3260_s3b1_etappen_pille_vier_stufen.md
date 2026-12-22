@@ -4,6 +4,7 @@ type: feature
 created: 2026-12-02
 updated: 2026-12-02
 status: approved
+supersedes: [fix_1223_cockpit_stage_risk_colors (PO-Mapping drei Wörter)]
 version: "1.0"
 workflow: feat-3260-s3b-etappen-pille
 tags: [etappen-pille, frontend, i18n, ampel, issue-3260]

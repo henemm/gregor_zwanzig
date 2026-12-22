@@ -59,4 +59,5 @@ Der EDR-Apparat bleibt vorerst als Code erhalten, weil der ausstehende Äquivale
   2. **Die Absicherung dagegen darf keinen Daueralarm erzeugen.** Ein Wächter, der an guten Tagen anschlägt, wird abgeschaltet und schützt dann gar nicht mehr — Prüfungen auf beschädigte Daten greifen erst **nach** der Zonenfilterung.
   3. **Der Äquivalenznachweis ist nachzuziehen** (zeitgleiche Aufzeichnung beider Wege je Land). Bis dahin tragen die Gate-Tests eine Markierung, die sich meldet, sobald sie bestehen.
   4. Ein Wechsel zurück oder auf einen weiteren Bezugsweg erfordert ein neues ADR.
+  - *Nachtrag 2026-12-13 (#3842, Punkt 4):* Der Bezugsweg für Deutschland wurde auf DWD Open Data gewechselt, siehe [ADR-0137](0137-de-warnungen-direkt-vom-dwd.md). Für alle anderen Länder gilt dieser Feed unverändert.
   - *Stand: erledigt (Punkt 3, #2266, Kern-Test `tests/tdd/test_meteoalarm_feed_aequivalenz_snapshots.py`); Punkte 1, 2, 4 Dauerregel.*

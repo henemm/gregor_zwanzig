@@ -1,0 +1,107 @@
+FFFFF.F.                                                                 [100%]
+=================================== FAILURES ===================================
+______ test_ac1_dreimal_verschickt_dreimal_dieselbe_abgeschwaechte_stufe _______
+tests/tdd/test_3891_cache_unveraenderlich.py:180: in test_ac1_dreimal_verschickt_dreimal_dieselbe_abgeschwaechte_stufe
+    assert stufen == [{ThunderLevel.LOW}] * 3, f"Stufen je Versand: {stufen}"
+E   AssertionError: Stufen je Versand: [{<ThunderLevel.LOW: 'LOW'>}, {<ThunderLevel.NONE: 'NONE'>}, {<ThunderLevel.NONE: 'NONE'>}]
+E   assert [{<ThunderLev...ONE: 'NONE'>}] == [{<ThunderLev....LOW: 'LOW'>}]
+E     
+E     At index 1 diff: {<ThunderLevel.NONE: 'NONE'>} != {<ThunderLevel.LOW: 'LOW'>}
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+__________ test_ac2_anhebung_alle_sechs_werte_in_jedem_versand_gleich __________
+tests/tdd/test_3891_cache_unveraenderlich.py:198: in test_ac2_anhebung_alle_sechs_werte_in_jedem_versand_gleich
+    assert roh == {ROHWERTE}, f"Der Cache haelt keine Rohwerte mehr: {roh}"
+E   AssertionError: Der Cache haelt keine Rohwerte mehr: {(<ThunderLevel.HIGH: 'HIGH'>, ('modelllauf',), 80, 1.5, 0.8, 60), (<ThunderLevel.MED: 'MED'>, ('cape',), None, None, None, None), (<ThunderLevel.HIGH: 'HIGH'>, ('modelllauf',), 80, 1.5, 0.8, 70)}
+E   assert {(<ThunderLev..., None, None)} == {(<ThunderLev..., None, None)}
+E     
+E     Extra items in the left set:
+E     (<ThunderLevel.HIGH: 'HIGH'>, ('modelllauf',), 80, 1.5, 0.8, 60)
+E     (<ThunderLevel.HIGH: 'HIGH'>, ('modelllauf',), 80, 1.5, 0.8, 70)
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+______ test_ac3_zwei_segmente_mit_derselben_reihe_je_einmal_abgeschwaecht ______
+tests/tdd/test_3891_cache_unveraenderlich.py:212: in test_ac3_zwei_segmente_mit_derselben_reihe_je_einmal_abgeschwaecht
+    assert stufen == [{ThunderLevel.LOW}, {ThunderLevel.LOW}]
+E   AssertionError: assert [{<ThunderLev...ONE: 'NONE'>}] == [{<ThunderLev....LOW: 'LOW'>}]
+E     
+E     At index 0 diff: {<ThunderLevel.NONE: 'NONE'>} != {<ThunderLevel.LOW: 'LOW'>}
+E     Use -v to get more diff
+_______ test_ac4_mitwartender_abruf_bleibt_von_der_anpassung_unberuehrt ________
+tests/tdd/test_3891_cache_unveraenderlich.py:253: in test_ac4_mitwartender_abruf_bleibt_von_der_anpassung_unberuehrt
+    assert {_werte(dp) for dp in zwei.timeseries.data} == {ROHWERTE}
+E   AssertionError: assert {(<ThunderLev...1.5, 0.8, 70)} == {(<ThunderLev..., None, None)}
+E     
+E     Extra items in the left set:
+E     (<ThunderLevel.LOW: 'LOW'>, ('cape',), 5, 1.5, 0.8, 70)
+E     (<ThunderLevel.LOW: 'LOW'>, ('cape',), 5, 1.5, 0.8, 60)
+E     Extra items in the right set:
+E     (<ThunderLevel.MED: 'MED'>, ('cape',), None, None, None, None)
+E     Use -v to get more diff
+_________ test_ac5_anderer_nutzer_liest_nach_trip_versand_die_rohwerte _________
+tests/tdd/test_3891_cache_unveraenderlich.py:272: in test_ac5_anderer_nutzer_liest_nach_trip_versand_die_rohwerte
+    assert {_werte(dp) for dp in gelesen.timeseries.data} == {ROHWERTE}
+E   AssertionError: assert {(<ThunderLev...1.5, 0.8, 70)} == {(<ThunderLev..., None, None)}
+E     
+E     Extra items in the left set:
+E     (<ThunderLevel.LOW: 'LOW'>, ('cape',), 5, 1.5, 0.8, 70)
+E     (<ThunderLevel.LOW: 'LOW'>, ('cape',), 5, 1.5, 0.8, 60)
+E     Extra items in the right set:
+E     (<ThunderLevel.MED: 'MED'>, ('cape',), None, None, None, None)
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_______________ test_meta_eines_abrufers_gehoert_nicht_dem_cache _______________
+tests/tdd/test_3891_cache_unveraenderlich.py:302: in test_meta_eines_abrufers_gehoert_nicht_dem_cache
+    assert zweiter.timeseries.meta.thunder_unavailable is True
+E   AssertionError: assert False is True
+E    +  where False = ForecastMeta(provider=<Provider.OPENMETEO: 'OPENMETEO'>, model='test', grid_res_km=1.0, run=datetime.datetime(2026, 12...=[], fallback_model=None, fallback_metrics=[], fallback_reason=None, thunder_unavailable=False, model_elevation_m=None).thunder_unavailable
+E    +    where ForecastMeta(provider=<Provider.OPENMETEO: 'OPENMETEO'>, model='test', grid_res_km=1.0, run=datetime.datetime(2026, 12...=[], fallback_model=None, fallback_metrics=[], fallback_reason=None, thunder_unavailable=False, model_elevation_m=None) = NormalizedTimeseries(meta=ForecastMeta(provider=<Provider.OPENMETEO: 'OPENMETEO'>, model='test', grid_res_km=1.0, run=..._geosphere_jkg=None, thunder_probability_pct=None, hail_flag=None, thunder_level_signals=['cape'], wind_dir_deg=None)]).meta
+E    +      where NormalizedTimeseries(meta=ForecastMeta(provider=<Provider.OPENMETEO: 'OPENMETEO'>, model='test', grid_res_km=1.0, run=..._geosphere_jkg=None, thunder_probability_pct=None, hail_flag=None, thunder_level_signals=['cape'], wind_dir_deg=None)]) = SegmentWeatherData(segment=TripSegment(segment_id=1, start_point=GPXPoint(lat=46.65, lon=11.4, elevation_m=1000.0, dis...utc), provider='openmeteo', has_error=False, error_message=None, official_alerts=[], official_alerts_unavailable=False).timeseries
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /home/hem/gregor_zwanzig/.claude/worktrees/fix-3891-cache-mutation/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /home/hem/gregor_zwanzig/.claude/worktrees/fix-3891-cache-mutation/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_3891_cache_unveraenderlich.py::test_ac1_dreimal_verschickt_dreimal_dieselbe_abgeschwaechte_stufe
+FAILED tests/tdd/test_3891_cache_unveraenderlich.py::test_ac2_anhebung_alle_sechs_werte_in_jedem_versand_gleich
+FAILED tests/tdd/test_3891_cache_unveraenderlich.py::test_ac3_zwei_segmente_mit_derselben_reihe_je_einmal_abgeschwaecht
+FAILED tests/tdd/test_3891_cache_unveraenderlich.py::test_ac4_mitwartender_abruf_bleibt_von_der_anpassung_unberuehrt
+FAILED tests/tdd/test_3891_cache_unveraenderlich.py::test_ac5_anderer_nutzer_liest_nach_trip_versand_die_rohwerte
+FAILED tests/tdd/test_3891_cache_unveraenderlich.py::test_meta_eines_abrufers_gehoert_nicht_dem_cache

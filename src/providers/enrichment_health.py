@@ -37,6 +37,7 @@ PATH_ALERT_FETCH = "alert_fetch"  # #2218: Wetterabruf der Alarm-Checks
 PATH_THUNDER_BUDGET = "thunder_budget"  # #2554: Budget-Ende des ICON-D2-
 # Gewitterabrufs -- eigener Pfad, damit es nicht von der `ok`-Zeile des
 # Aufrufers (`thunder`) ueberdeckt wird.
+PATH_ENSEMBLE = "ensemble"  # #3834: Ensemble-Kontingent (429-Pause)
 PATH_FORECAST_CAPTURE = "forecast_capture"  # #2030: Vorhersage-Mitschnitt --
 # kein Provider-Fallback, aber ein degradierbarer Diagnose-Pfad: bleibt sein
 # Ausfall stumm, steht man beim naechsten Vorfall wieder ohne Daten da.
@@ -49,10 +50,13 @@ PATH_FORECAST_CAPTURE = "forecast_capture"  # #2030: Vorhersage-Mitschnitt --
 #   unavailable    -- ECHTER Anbieterausfall, es kam nichts
 #   self_throttled -- SELBST auferlegter Rueckzug (eigenes Kontingent
 #                     erschoepft) -- kein Fremdausfall, andere Gegenmassnahme
+#   partial        -- geliefert, aber einzelne Stunden ohne Gewitterwert
+#                     (Abruffehler/Budget-Ende, #3909); Erfolg, kein Alarm
 OUTCOME_OK = "ok"
 OUTCOME_FALLBACK = "fallback"
 OUTCOME_UNAVAILABLE = "unavailable"
 OUTCOME_SELF_THROTTLED = "self_throttled"
+OUTCOME_PARTIAL = "partial"
 
 _JOURNAL_UNTERPFAD = ("diagnostics", "enrichment_calls.jsonl")
 

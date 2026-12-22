@@ -214,7 +214,7 @@ und parallele HTTP-Probes auf alle aus der Staging-Verifikation bekannten AC-Pfa
 **Ablauf (integriert in `/7-deploy`):**
 
 1. Commit-Attestation: für `git HEAD` muss ein bestandener Nachweis vorliegen — entweder exakt (`.claude/e2e_verified/<HEAD>.json`) oder über einen Vorgänger-Stand, der bestanden **und** frisch ist **und** dessen Zuwachs bis HEAD reine Dokumentation ist (seit #1382 dieselbe Bedingung wie im Deploy-Gate). Fehlt beides bei ausgeliefertem Programmcode, blockiert der Selbsttest (löst #564 AC-5 teilweise ab)
-2. Health-Check: `https://gregor20.henemm.com/api/health` muss HTTP 200 + `status=ok` antworten
+2. Health-Check: `https://gregor20.henemm.com/api/health` muss HTTP 200 + `status=ok` antworten. Seit #3854 (2026-12-13) liefert `/api/health` `commit` und `webauthn_rpid` nur mit Header `X-GZ-Status-Token`; der Selbsttest braucht daher `GZ_STATUS_TOKEN` (Umgebung oder `.env`) und bricht ohne ihn mit FAIL ab. Ohne Token gibt es nur den Kurzstatus, der für die Prüfung nicht reicht.
 3. AC-Attestation: pro Staging-Finding (max 5 parallel) HTTP GET auf entsprechende Prod-URL (erwartet 200 oder 302; ein 302 auf `/login` gilt seit Fix #1353 NICHT mehr als inhaltlicher Nachweis, s.u.)
 4. Bericht: Markdown-Tabelle in `docs/artifacts/<workflow>/prod-selftest.md` mit pro-AC-Status
 5. Exit-Code: 0 = alle ACs bestätigt (PASS), alle ACs übersprungen (docs-only), alle Probes auf den Login-Redirect gelaufen (`SKIPPED_AUTH_REDIRECT`) oder auf die Anmelde-Schranke gelaufen (`SKIPPED_AUTH`); 1 = Mismatch/Fehler
@@ -407,6 +407,10 @@ entfallen die vier Secrets `DEPLOY_SSH_KEY`, `DEPLOY_USER`, `DEPLOY_HOST`, `DEPL
 liegt (ein Workflow auf einem anderen Branch kommt nicht heran). `STAGING_BASIC_AUTH` =
 `GZ_STAGING_VALIDATOR_USER:…PASS` aus `/etc/henemm/secrets.env`; nach einer Rotation dort auch
 dieses Secret neu setzen (`gh secret set STAGING_BASIC_AUTH --env production < datei`).
+
+**Seit #3854** liest der CI-Warteschritt den Staging-Commit aus `/api/health` nur mit dem Secret
+`GZ_STATUS_TOKEN` (Header `X-GZ-Status-Token`). Fehlt es, bleibt `commit` leer und der Schritt
+scheitert sichtbar.
 
 **Geheimnis-Suche:** Der Job `lint` prüft den ausgecheckten Stand mit gitleaks in fester
 Version (`.gitleaks.toml`, eigene Regel für Hex-Passwörter). Ein Platzhalter-Geheimnis in

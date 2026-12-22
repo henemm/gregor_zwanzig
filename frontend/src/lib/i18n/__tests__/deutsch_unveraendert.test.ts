@@ -65,7 +65,8 @@ const NEU_IN_F3 = [
 	'listen.trips.eyebrow', 'listen.trips.titel', 'listen.trips.intro', 'listen.trips.intro_mobil',
 	'listen.vergleiche.eyebrow', 'listen.vergleiche.titel', 'listen.vergleiche.intro',
 	'listen.vergleiche.intro_mobil', 'listen.vergleiche.ohne_namen', 'listen.orte.titel', 'listen.orte.neu',
-	'listen.orte.leer_titel', 'listen.orte.leer_text', 'listen.orte.hinzufuegen', 'listen.orte.wetter',
+	'listen.orte.leer_titel', 'listen.orte.leer_text', 'listen.orte.hinzufuegen',
+	// #3815: listen.orte.wetter und listen.meldung.fehler_wetter_konfiguration mit dem Wetter-Dialog der Orte-Liste entfernt.
 	'listen.orte.bearbeiten_titel', 'listen.orte.loeschen_titel', 'listen.orte.loeschen_text',
 	'listen.archiv.eyebrow', 'listen.archiv.titel', 'listen.archiv.intro', 'listen.archiv.alle',
 	'listen.archiv.vergleiche', 'listen.archiv.wieder_aktivieren', 'listen.archiv.endgueltig_loeschen',
@@ -84,7 +85,7 @@ const NEU_IN_F3 = [
 	'listen.dialog.vergleich_loeschen', 'listen.dialog.nicht_rueckgaengig', 'listen.dialog.unwiderruflich',
 	'listen.meldung.versendet', 'listen.meldung.fehler_pausieren', 'listen.meldung.fehler_loeschen',
 	'listen.meldung.fehler_reaktivieren', 'listen.meldung.fehler_speichern',
-	'listen.meldung.fehler_wetter_konfiguration', 'listen.meldung.status_fehlgeschlagen',
+	'listen.meldung.status_fehlgeschlagen',
 	'listen.meldung.loeschen_fehlgeschlagen',
 ];
 /** Neue Schluessel spaeterer Pakete (je Paket ein Eintrag, nur ergaenzen). */
@@ -368,12 +369,10 @@ const NEU_IN_FOLGEPAKETEN = [
 	'bausteine.abo.zuletzt',
 	'bausteine.abo.setup_unvollstaendig',
 	'bausteine.abo.etappen',
-	'bausteine.checkliste.route',
+	// #3813 (ADR-0109): Checkliste nach Reitern; route/layout/reports/vergleich entfallen, zustellung neu.
 	'bausteine.checkliste.etappen',
 	'bausteine.checkliste.wetter',
-	'bausteine.checkliste.layout',
-	'bausteine.checkliste.reports',
-	'bausteine.checkliste.vergleich',
+	'bausteine.checkliste.zustellung',
 	'bausteine.checkliste.orte',
 	'bausteine.checkliste.versand',
 	'bausteine.risiko.rot',

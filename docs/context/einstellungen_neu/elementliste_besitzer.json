@@ -1154,7 +1154,7 @@
 		{
 			"ctx": "trip",
 			"reiter": "wetter",
-			"muster": "Port d'And D{zahl}/{zahl} W{zahl}@{zahl}({zahl}@{zahl}) G{zahl}@{zahl}({zahl}@{zahl}) PR{zahl}%@{zahl} R{zahl}@{zahl} TF- FN{zahl} FD{zahl}/{zahl} TH:L@{zahl}(M@{zahl}) TH+:- VS- FZ{zahl}@{zahl} UV{zahl}@{zahl}({zahl}@{zahl}) SL{zahl} CL:SCT@{zahl} N{zahl}",
+			"muster": "Port d'And D{zahl}/{zahl} W{zahl}@{zahl}({zahl}@{zahl}) G{zahl}@{zahl}({zahl}@{zahl}) PR{zahl}%@{zahl} R{zahl}@{zahl} TF- FN{zahl} FD{zahl}/{zahl} TH:L@{zahl}(M@{zahl}) TH+:- VS- FZ{zahl}@{zahl} UV{zahl}@{zahl}({zahl}@{zahl}) SL{zahl} CL{zahl}@{zahl} N{zahl}",
 			"grund": "ganze SMS-Beispielzeile in „Was steht wo“: Mockup-Beispieldaten, hängt vom Prüf-Datensatz ab (Etappe, Metrik-Reihenfolge und Werte des Prüf-Trips); {zahl} erklärt nur Zahlen — #3439: von Besitzer #3258 (geschlossen) in eine Ausnahme umgewandelt",
 			"spec": "docs/specs/modules/feat_3258_sms_kuerzel_legende.md AC-3"
 		},

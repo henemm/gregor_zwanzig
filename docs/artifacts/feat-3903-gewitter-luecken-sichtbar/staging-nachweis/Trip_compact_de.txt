@@ -1,0 +1,26 @@
+WETTER-BRIEFING
+Testtrip - Abend-Briefing
+Etappe 1
+29.10.2026
+
+== Metriken-Ueberblick ==
+  9-14C - Max 12:00
+  Nacht 9
+  gef. 6.0C - Max 07:00
+  Wind max 24 km/h (07:00)
+  !!! Boeen >30 km/h ab 07:00 - max 66 (19:00)
+  kein Regen
+  Gewitter ?
+  ! 70% bewoelkt - Max 07:00
+  ! Sonne 2.7h
+  !! Gewitterdaten fehlen: Quelle nicht erreichbar, Einschaetzung nur aus der Grundvorhersage
+
+3-Tages-Ausblick
+Fr  Temp -  Feels -  Wind -  Gust -  Rain -  Thdr T-  SnowL -  Cloud -  Sun -
+Sa  Temp -  Feels -  Wind -  Gust -  Rain -  Thdr T-  SnowL -  Cloud -  Sun -
+So  Temp -  Feels -  Wind -  Gust -  Rain -  Thdr T-  SnowL -  Cloud -  Sun -
+
+----------------------------------------
+Erstellt: 2026-10-29 04:00 UTC
+Daten: openmeteo (icon_seamless)
+Etappen-Briefing - Kompakt - openmeteo

@@ -1,5 +1,11 @@
 <b>Urlaubsorte</b> · Morgen-Briefing · 08.07.2026
 2 Orte: Innsbruck, Bozen
+<blockquote expandable>Kürzel im Stundenverlauf
+T Temperatur °C · W Wind km/h · R Regen mm
+PR Regenwahrscheinlichkeit % · TH Gewitter
+UV UV-Index · VS Sichtweite km · G Böen km/h
+TF gefühlte Temperatur °C
+🟢 unkritisch · 🟡 Achtung · 🟠 Warnung · 🔴 Gefahr</blockquote>
 
 <b>📍 Innsbruck</b>
 🌡️ Temp max 22°C
@@ -9,13 +15,18 @@
 ☔ Regenwahrscheinlichkeit 10%
 ⚡ Gewitter –
 ☀️ Sonne 6.0 h
+🟡 🕶️ <b>UV max 5</b>
+<b>Stundenverlauf</b> (Ortszeit)
+<pre>Zt  T  W R PR TH UV  VS  G TF
+11 12 11 · 10  –  5 9.0 19 11
+14 22 11 · 10  –  5 9.0 19 21
+17 21 11 · 10  –  5 9.0 19 20</pre>
+<b>3-Tages-Ausblick</b>
+⚠️ Vorhersage derzeit nicht abrufbar.
 <blockquote expandable>Weitere Werte
 ☁️ Wolken 35%
-🟡 🕶️ <b>UV max 5</b>
 👁️ Sicht min 9.0 km
-🌬️ Böen 19 km/h
-3-Tages-Ausblick
-⚠️ Vorhersage derzeit nicht abrufbar.</blockquote>
+🌬️ Böen 19 km/h</blockquote>
 
 <b>📍 Bozen</b>
 🌡️ Temp max 27°C
@@ -25,10 +36,15 @@
 ☔ Regenwahrscheinlichkeit 10%
 ⚡ Gewitter –
 ☀️ Sonne 6.0 h
+🟡 🕶️ <b>UV max 5</b>
+<b>Stundenverlauf</b> (Ortszeit)
+<pre>Zt  T  W R PR TH UV  VS  G TF
+11 15 11 · 10  –  5 9.0 19 14
+14 27 11 · 10  –  5 9.0 19 26
+17 26 11 · 10  –  5 9.0 19 25</pre>
+<b>3-Tages-Ausblick</b>
+⚠️ Vorhersage derzeit nicht abrufbar.
 <blockquote expandable>Weitere Werte
 ☁️ Wolken 35%
-🟡 🕶️ <b>UV max 5</b>
 👁️ Sicht min 9.0 km
-🌬️ Böen 19 km/h
-3-Tages-Ausblick
-⚠️ Vorhersage derzeit nicht abrufbar.</blockquote>
+🌬️ Böen 19 km/h</blockquote>

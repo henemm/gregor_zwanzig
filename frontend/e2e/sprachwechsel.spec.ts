@@ -30,10 +30,10 @@ const MSG = new URL('../src/lib/i18n/messages/', import.meta.url);
 
 const DEUTSCH_WOERTER = ['Speichern', 'Abbrechen', 'Löschen', 'Anmelden', 'Registrieren', 'Einstellungen', 'Wertebereiche', 'Versand', 'Alarme', 'Vorschau', 'Zurück', 'Weiter', 'bitte', 'nicht'];
 const ENGLISCH_WOERTER = ['Cancel', 'Delete', 'Sign in', 'Settings', 'Save', 'Target ranges', 'Delivery'];
-// Bekannter Backend-Rest (kein Frontend-Text): der Python-Core liefert die Begruendung
-// `hourlyNotSelectableReason` (src/output/renderers/compare_hourly_metric_ids.py) nur
-// deutsch. Gemeldet als Nebenbefund zu #2661; jede weitere deutsche Zeile bleibt rot.
-const BEKANNTE_BACKEND_ZEILEN = [/^Stuendlich nur als Einstrahlung \(W\/m²\) verfuegbar/];
+// Bekannte Backend-Reste (kein Frontend-Text): keine mehr. Die frühere Ausnahme
+// (`hourlyNotSelectableReason`, Sonnenstunden) ist mit dem Feld entfallen (#3819);
+// jede deutsche Zeile in der englischen Oberfläche bleibt rot.
+const BEKANNTE_BACKEND_ZEILEN: RegExp[] = [];
 
 function katalog(lang: Lang): Record<string, string> {
 	const dir = new URL(`${lang}/`, MSG);

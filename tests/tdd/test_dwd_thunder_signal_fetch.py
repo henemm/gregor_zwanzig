@@ -4,6 +4,11 @@ Spec: docs/specs/modules/feat_1457_s2b_gewitter_dwd_alpen.md
 Abgedeckte ACs hier (Provider-Ebene): AC-2, AC-3, AC-4, AC-7.
 (AC-1/AC-5/AC-8/AC-9/AC-10 siehe die Nachbardateien, AC-6 der Live-Test.)
 
+SEIT #3878 (Dezember 2026) kommt alles ueber die NEUE Ablage (Adressschema,
+unstrukturiertes Gitter, CLAT/CLON; Bausteine `tests/_dwd_neue_ablage.py`). Die
+Aufzeichnungen und Erwartungswerte sind dieselben. Dateinamens-Muster und Rechteck
+unten (Punkte 1 und 3) beschreiben die abgeschaltete alte Ablage.
+
 ===========================================================================
 EMPIRISCHE VERMESSUNG DES ECHTEN DIENSTES (2026-08-03, opendata.dwd.de)
 ===========================================================================
@@ -87,7 +92,6 @@ Keine Mocks.
 from __future__ import annotations
 
 import bz2
-import re
 import sys
 import threading
 import time
@@ -95,14 +99,10 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Optional
-from urllib.parse import urlparse
 
-import numpy as np
 import pytest
 import tenacity
 from rasterio.io import MemoryFile
-from rasterio.transform import from_bounds
 
 _SRC = Path(__file__).resolve().parents[2] / "src"
 if str(_SRC) not in sys.path:
@@ -110,6 +110,11 @@ if str(_SRC) not in sys.path:
 
 from app.config import Location  # noqa: E402
 from providers import dwd  # noqa: E402
+from providers.base import ThunderSourceUnavailableError  # noqa: E402
+from _dwd_neue_ablage import (  # noqa: E402
+    alte_aufzeichnung, altes_gitter, konstante_datei, koordinaten_antwort, sende,
+    zerlege_pfad,
+)
 
 # Live-Schicht (Test-Politik, CLAUDE.md): braucht echtes Netz/echte Dienste --
 # lief im Kern nie gruen (CI-Vermessung 2026-08-04, #1196) und gehoert per
@@ -129,14 +134,11 @@ _MONTBLANC = Location(latitude=45.84, longitude=6.84, name="Mont-Blanc-Gebiet")
 # ICON-D2-Modellgebiets — dort steht in der echten Datei der Fuellwert 9999.0.
 _MASUREN = Location(latitude=54.0, longitude=20.0, name="Masuren (ausserhalb Modellgebiet)")
 
-# Erwartete Signalnamen als Schluessel des benannten Ergebnisses: NICHT hier
-# festgeschrieben, sondern aus dem Produktivcode gelesen (s. AC-6-Lehre).
-_DATEINAME = re.compile(r"_(\d{10})_(\d{3})_2d_")
-
 
 def _rohwert_an(bz2_bytes: bytes, lat: float, lon: float) -> float:
     """Test-lokale Referenzimplementierung (bz2 + rasterio), unabhaengig von
-    `providers.dwd`-Internals — liest den ROHWERT von Band 1 an (lat, lon).
+    `providers.dwd`-Internals — liest den ROHWERT von Band 1 an (lat, lon) aus der
+    unveraenderten alten Aufzeichnung.
     Klemmt bewusst NICHT: die Aufzeichnung deckt jeden hier gepruefften Ort ab."""
     raw = bz2.decompress(bz2_bytes)
     with MemoryFile(raw) as memfile, memfile.open() as dataset:
@@ -144,10 +146,6 @@ def _rohwert_an(bz2_bytes: bytes, lat: float, lon: float) -> float:
         return float(dataset.read(1)[row, col])
 
 
-# Gemessene Gittergrenzen einer echten ICON-D2-Antwort (s. Punkt 3 oben) —
-# damit deckt die Kunst-Rasterdatei genau dieselbe Flaeche ab wie die
-# Aufzeichnung und kein Testort landet still auf einem Randpixel.
-_GITTER = (-3.95, 43.17, 20.35, 58.09)
 # Kumulations-Zuwachs je Stunde der Kunst-Reihe: klein genug, dass die
 # mehrstuendige Kumulation (5 x 0,5 = 2,5) und der Stundenwert (0,5) sich
 # NICHT verwechseln lassen.
@@ -155,31 +153,14 @@ _ZUWACHS_JE_STUNDE = 0.5
 
 
 def _kunst_raster(wert: float) -> bytes:
-    """Rasterdatei mit einem konstanten Wert ueber das ganze ICON-D2-Rechteck,
-    bz2-gepackt wie beim echten Dienst.
+    """Datei mit einem konstanten Wert auf dem Gitter der Aufzeichnungen.
 
     Warum kuenstlich und nicht aufgezeichnet: von jedem Parameter existiert
     genau EINE Aufzeichnung (ein Zeitschritt). Eine ueber die Zeit wachsende
     Kumulationskurve — der Regelfall bei `grau_gsp` — laesst sich damit nicht
     nachstellen. Der Weg durch den Produktivcode bleibt vollstaendig echt:
-    HTTP -> bz2 -> rasterio -> Pixel-Lookup -> Differenzbildung."""
-    hoehe, breite = 60, 100
-    daten = np.full((hoehe, breite), wert, dtype="float64")
-    with MemoryFile() as memfile:
-        with memfile.open(
-            driver="GTiff", height=hoehe, width=breite, count=1,
-            dtype="float64", crs="EPSG:4326",
-            transform=from_bounds(*_GITTER, breite, hoehe),
-        ) as dataset:
-            dataset.write(daten, 1)
-        return bz2.compress(memfile.read())
-
-
-def _param_aus_pfad(path: str) -> Optional[str]:
-    for param in getattr(dwd, "THUNDER_PARAMS", ()):
-        if f"/{param}/" in path:
-            return param
-    return None
+    HTTP -> GRIB2 -> naechste Zelle -> Differenzbildung."""
+    return konstante_datei(altes_gitter("d2"), wert)
 
 
 class _GewitterServer(ThreadingHTTPServer):
@@ -209,35 +190,31 @@ class _GewitterServer(ThreadingHTTPServer):
 class _GewitterHandler(BaseHTTPRequestHandler):
     def do_GET(self):  # noqa: N802
         srv = self.server
+        abruf = zerlege_pfad(self.path)
+        if abruf is None or not (abruf.ist_koordinate or abruf.param in srv.fixtures):
+            sende(self, 404)
+            return
+        param, lauf, ttt = abruf
+        if abruf.ist_koordinate:  # zaehlt nicht zu `abrufe` (= Datendateien)
+            status = srv.status_je_lauf.get(lauf, 200)
+            sende(self, status if status != 200
+                  else koordinaten_antwort(abruf, altes_gitter("d2")))
+            return
         if srv.verzoegerung_s:
             time.sleep(srv.verzoegerung_s)
-        path = urlparse(self.path).path
-        param = _param_aus_pfad(path)
-        treffer = _DATEINAME.search(path)
-        lauf = treffer.group(1) if treffer else ""
-        ttt = int(treffer.group(2)) if treffer else -1
-        if param is None:
-            self.send_response(404)
-            self.end_headers()
-            return
         srv.protokolliere((param, lauf, ttt))
         status = srv.status_je_lauf.get(lauf, 200)
         if ttt in srv.fehlende_zeitschritte:
             status = 404
         if status != 200:
-            self.send_response(status)
-            self.end_headers()
+            sende(self, status)
             return
         body = None
         if srv.inhalt_je_zeitschritt is not None:
             body = srv.inhalt_je_zeitschritt(param, ttt)
         if body is None:
             body = srv.fixtures[param]
-        self.send_response(200)
-        self.send_header("Content-Type", "application/octet-stream")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+        sende(self, body)
 
     def log_message(self, *args):
         pass
@@ -247,15 +224,15 @@ class _GewitterHandler(BaseHTTPRequestHandler):
 def _gewitter_server(monkeypatch, *, status_je_lauf=None, fehlende_zeitschritte=None,
                      verzoegerung_s=0.0, inhalt_je_zeitschritt=None):
     """Lokaler Server unter `providers.dwd.BASE_URL`. Dispatch ueber den
-    Parameter-Ordner im Pfad — der Provider bestimmt Lauf und Zeitschritt
+    Parameter im Pfad — der Provider bestimmt Lauf und Zeitschritt
     selbst, der Test raet sie nicht."""
     fixtures = {}
     namen = list(getattr(dwd, "THUNDER_PARAMS", ()))
     for name in namen:
         if "lpi" in name:
-            fixtures[name] = _FIXTURE_LPI.read_bytes()
+            fixtures[name] = alte_aufzeichnung(_FIXTURE_LPI.name)
         else:
-            fixtures[name] = _FIXTURE_GRAU.read_bytes()
+            fixtures[name] = alte_aufzeichnung(_FIXTURE_GRAU.name)
     server = _GewitterServer(
         ("127.0.0.1", 0), _GewitterHandler,
         fixtures=fixtures,
@@ -527,10 +504,12 @@ def test_ac2_fuellwert_des_modellgebiets_wird_nie_durchgereicht(monkeypatch):
     )
 
     start, ende = _fenster()
-    with _gewitter_server(monkeypatch):
+    with _gewitter_server(monkeypatch) as srv:
         ergebnis = dwd.DwdDirectProvider().fetch_thunder_signals_named(
             _MASUREN, start, ende
         )
+        assert {p for p, _l, _t in srv.abrufe} == set(dwd.THUNDER_PARAMS), (
+            "Nicht alle Dateien ausgeliefert — leer aus dem falschen Grund")
 
     alle = [w for signal in ergebnis.values() for w in signal.values()]
     assert alle, "Es kam gar kein Eintrag zurueck — der Test prueft dann nichts"
@@ -567,6 +546,8 @@ def test_ac2_fehlende_stunde_bleibt_leer_und_wird_nie_null(monkeypatch):
         )
         srv.fehlende_zeitschritte = {angefragte[1]}
         srv.abrufe.clear()
+        # #2465: ohne Leeren kaeme die "fehlende" Stunde aus dem Zwischenspeicher.
+        dwd._RASTER_CACHE.clear()
         ergebnis = dwd.DwdDirectProvider().fetch_thunder_signals_named(
             _KARNISCH, start, ende
         )
@@ -591,31 +572,28 @@ def test_ac2_fehlende_stunde_bleibt_leer_und_wird_nie_null(monkeypatch):
 # AC-3 — fail-soft: die Vorhersage kippt nie.
 # ---------------------------------------------------------------------------
 
-def test_ac3_dauerhafter_serverfehler_liefert_leeres_ergebnis_statt_ausnahme(
+def test_ac3_dauerhafter_serverfehler_meldet_nur_den_quellenausfall(
     monkeypatch,
 ):
     """AC-3: Given der DWD antwortet auf JEDEN Gewitter-Abruf mit 503,
-    When die benannten Signale geholt werden, Then kommt ein Ergebnis ohne
-    Werte zurueck und KEINE Ausnahme — der Aufrufer (Anreicherung, dann
-    Vorhersage) darf davon nichts mitbekommen.
+    When die benannten Signale geholt werden, Then kommt kein Wert zurueck,
+    sondern seit #1492 genau die eine vereinbarte Ausnahme
+    `ThunderSourceUnavailableError`, die der Aufrufer (Anreicherung) kennt —
+    nie ein roher HTTP-Fehler.
 
     Der Backoff wird auf 0 gesetzt (Muster test_dwd_direct_fallback.py) — hier
     interessiert das Fail-Soft-Verhalten, nicht die Wartezeit.
     """
     monkeypatch.setattr(
-        dwd.DwdDirectProvider._request.retry, "wait", tenacity.wait_none()
+        dwd.DwdDirectProvider._thunder_request.retry, "wait", tenacity.wait_none()
     )
     start, ende = _fenster()
     with _gewitter_server(monkeypatch) as srv:
         # Jeder Lauf antwortet 503 — auch jeder Rueckfall-Kandidat.
         srv.status_je_lauf = _AlleLaeufe(503)
-        ergebnis = dwd.DwdDirectProvider().fetch_thunder_signals_named(
-            _KARNISCH, start, ende
-        )
+        with pytest.raises(ThunderSourceUnavailableError):
+            dwd.DwdDirectProvider().fetch_thunder_signals_named(_KARNISCH, start, ende)
         assert srv.abrufe, "Der Server wurde nie kontaktiert — nichts geprueft"
-
-    werte = [w for signal in ergebnis.values() for w in signal.values() if w is not None]
-    assert not werte, f"Es kamen Werte an, obwohl alles 503 meldete: {werte}"
 
 
 # ---------------------------------------------------------------------------

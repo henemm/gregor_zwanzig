@@ -106,6 +106,7 @@ HELP_WORTLAUT_ORTSVERGLEICH = (
 
 #: #2422 S6 (B1) loest #2454 AC-6 ab -- TF steht wieder im Trip-CODES-Wortlaut.
 #: #1441: "AV avalanche level" steht als Warn-Kuerzel (Lagebericht) unter "Alerts after !".
+#: #3814 (ADR-0093, #2233): "C confidence" entfällt, steht in keiner SMS.
 CODES_WORTLAUT = (
     "Weather: T temp, D day max, N night, L day min, TF feels like, "
     "FD/FL/FN = D/L/N feels like, R rain mm, PR rain %, TH thunder, "
@@ -113,7 +114,7 @@ CODES_WORTLAUT = (
     "DP dew point, CP storm energy, PT precip type, SL snow line m, "
     "NS24+ new snow 24h, CT/CL/CM/CH clouds total/low/mid/high, VS visibility, "
     "SU sun h, UV index, HP pressure, FZ 0C level m.\n"
-    "More: SD snow depth, C confidence, "
+    "More: SD snow depth, "
     "Z:/MAX/M: fire zones/top level/massifs.\n"
     "Format: E4 stage 4, 23@5 over limit from 5h, (24@7) peak, D13/27 min/max, "
     "+HL hail, - none, ? no data.\n"

@@ -32,7 +32,9 @@ ALLGEMEIN = ["temperature", "temperature_night", "wind", "gust", "precipitation"
              "rain_probability", "cloud_total", "sunshine"]
 PROFILE = {
     "allgemein": ALLGEMEIN,
-    "summer_trekking": ALLGEMEIN,
+    "summer_trekking": ["temperature", "temperature_night", "wind_chill", "wind", "gust",
+                        "precipitation", "rain_probability", "thunder", "snowfall_limit",
+                        "cloud_total", "cloud_low", "visibility", "uv_index", "freezing_level"],  # #3776
     "wandern": ["temperature", "temperature_night", "humidity", "wind", "gust", "precipitation",
                 "rain_probability", "cloud_total", "sunshine", "uv_index"],
     "wintersport": ["temperature", "temperature_night", "wind_chill", "wind", "gust",

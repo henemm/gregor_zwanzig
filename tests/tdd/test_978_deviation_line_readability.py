@@ -237,9 +237,16 @@ class TestAC3SubjectTop3JustNumbers:
 class TestAC4TelegramMultiLineNoUnitsExceptPercent:
     def test_telegram_multiline_exact_literal(self):
         # Issue #1935/#1779 E5: Einheit immer anhaengen (analog Betreff).
+        # Issue #3713: ein Ereignis je Zeile statt `·`-Kette; Reihenfolge,
+        # Zahlen und Einheit (einmal am neuen Wert) unveraendert.
         tg = render_telegram(_multi_msg())
-        assert "Niedersch 2→30 mm · Gewitter 20→90 · Böen 20→80 km/h" in tg, (
-            f"Telegram-Multi-Zeile nicht im SOLL-Format (PO-Nachtrag "
+        wertzeilen = [l for l in tg.split("\n") if "</b> " in l and " → <b>" in l]
+        assert wertzeilen == [
+            "🌧️ <b>Niedersch</b> 2 → <b>30 mm</b> ↑",
+            "⚡ <b>Gewitter</b> 20 → <b>90</b> ↑",
+            "🌬️ <b>Böen</b> 20 → <b>80 km/h</b> ↑",
+        ], (
+            f"Telegram-Wertzeilen nicht im SOLL-Format (PO-Nachtrag "
             f"2026-07-02: kritischster zuerst, severity-absteigend; Issue "
             f"#1935/#1779 E5: Einheit immer): {tg!r}"
         )
@@ -248,13 +255,15 @@ class TestAC4TelegramMultiLineNoUnitsExceptPercent:
         """Der Schwellen-Bezug steht in der fetten Kopfzeile ('N über
         Schwelle'), nicht in der Metrik-Zeile darunter."""
         tg = render_telegram(_multi_msg())
+        # Issue #3713: alle Zeilen unter der Kopfzeile (Ereignis-Zweizeiler,
+        # Block, Stand) -- 'Schwelle' nur in der fetten Kopfzeile.
         lines = tg.split("\n")
-        metric_line = next((l for l in lines if l.startswith("Niedersch")), None)
-        assert metric_line is not None, f"Metrik-Zeile fehlt: {tg!r}"
-        assert "Schwelle" not in metric_line, (
-            f"'Schwelle'-Text darf nicht in der Metrik-Zeile stehen "
-            f"(nur in der fetten Kopfzeile): {metric_line!r}"
-        )
+        assert any("<b>Niedersch</b>" in l for l in lines), f"Metrik-Zeile fehlt: {tg!r}"
+        for metric_line in lines[1:]:
+            assert "Schwelle" not in metric_line, (
+                f"'Schwelle'-Text darf nicht in der Metrik-Zeile stehen "
+                f"(nur in der fetten Kopfzeile): {metric_line!r}"
+            )
 
 
 # ===========================================================================
@@ -290,7 +299,7 @@ class TestChannelOrderConsistency:
         assert html_order == expected_order
 
         tg = render_telegram(msg)
-        tg_order = re.findall(r"(Niedersch|Gewitter|Böen) \d", tg)
+        tg_order = re.findall(r"<b>(Niedersch|Gewitter|Böen)</b> \d", tg)  # Issue #3713
         assert tg_order == expected_order, (
             f"Telegram-Reihenfolge nicht severity-absteigend: {tg_order!r} "
             f"(erwartet {expected_order!r}) — {tg!r}"
@@ -359,7 +368,7 @@ class TestMixedOverUnderOrdering:
         import re
 
         tg = render_telegram(_mixed_over_under_msg())
-        order = re.findall(r"(Niedersch|Gewitter|Regen%|Böen) \d", tg)
+        order = re.findall(r"<b>(Niedersch|Gewitter|Regen%|Böen)</b> \d", tg)  # Issue #3713
         assert order == ["Böen", "Gewitter", "Regen%", "Niedersch"], (
             f"Telegram-Reihenfolge muss unter-Schwelle-Event zuletzt zeigen: "
             f"{order!r} — {tg!r}"

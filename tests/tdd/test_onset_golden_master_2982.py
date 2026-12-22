@@ -36,6 +36,11 @@ Zweite bewusste Nachfuehrung: #2924 (freigegebene Spec
 Stilattribute hinzu (Body ``text-size-adjust``, Hinweiskasten 14 px,
 Fusszeile 13 px); alle Texte und Klartext-Teile unveraendert.
 
+Dritte bewusste Nachfuehrung: #3713 (freigegebene Spec
+``feat_3713_alarm_telegram_zeilen.md``) -- NUR die ``telegram``-Eintraege
+(Telegram-Langform: ein Ereignis je Zeile, Details/Intensitaet/Quelle im
+aufklappbaren Block); Betreff, Mail, SMS und Events byte-gleich.
+
 Kein Mock: echte Renderer, echte Bauwege, gestellte Uhr (freezegun).
 """
 from __future__ import annotations

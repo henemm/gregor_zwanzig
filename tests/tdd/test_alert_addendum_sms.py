@@ -553,9 +553,15 @@ def test_ac_b7_nachtrag_haelt_auch_ein_kleines_uebergebenes_limit_ein():
 # byte-identisch und gruen (der Cooldown-Satz steht nur in der E-Mail).
 GOLDEN_SMS = "Ziel: TH@16:45"
 GOLDEN_SUBJECT = "[KHW 403] 🏁 Ziel · Gewitter in 25 Min"
+# Issue #3713: Telegram-Langform ein Ereignis je Zeile, Intensitaet und Quelle
+# im aufklappbaren Block -- dieselben Angaben wie zuvor.
 GOLDEN_TELEGRAM = (
     "<b>KHW 403 · 🏁 Ziel · Gewitter in 25 Min</b>\n"
-    "16:45 · kräftiger Regen · Radar (DWD)"
+    "\n"
+    "⚡ <b>Gewitter</b> in 25 Min\n"
+    "    🏁 Ziel · 16:45\n"
+    "<blockquote expandable>Intensität: kräftiger Regen\n"
+    "Quelle: Radar (DWD)</blockquote>"
 )
 GOLDEN_EMAIL_PLAIN = (
     "Gewitter in 25 Min\n"

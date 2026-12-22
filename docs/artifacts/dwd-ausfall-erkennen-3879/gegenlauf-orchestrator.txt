@@ -1,0 +1,27 @@
+Gegenlauf der Orchestrator-Sitzung, nur -k test_fr_
+## unveraendert
+..........                                                               [100%]
+zurueckgespielt
+## 51->40
+...F.F....                                                               [100%]
+E   AssertionError: assert [] == [('2026-12-16...8T09:00:00Z')]
+E   AssertionError: assert [] == [('2026-12-16...8T07:00:00Z')]
+FAILED tests/unit/test_gewitterquelle_totalausfall_anbieter.py::test_fr_horizont_endet_nach_stunde_51
+FAILED tests/unit/test_gewitterquelle_totalausfall_anbieter.py::test_fr_lauf_rueckfall_endet_am_horizont_des_aelteren_laufs
+zurueckgespielt
+ersetzt 1
+## Rueckfall-Pruefung entfernt
+.....F....                                                               [100%]
+E   providers.base.ThunderSourceUnavailableError: [fr_direct] Gewitterquelle nicht erreichbar (3 Punkt(e) versucht, alle gescheitert)
+FAILED tests/unit/test_gewitterquelle_totalausfall_anbieter.py::test_fr_lauf_rueckfall_endet_am_horizont_des_aelteren_laufs
+zurueckgespielt
+## G1 Go >= statt > in failingSince (Orchestrator)
+--- FAIL: TestFailingSince3879 (0.01s)
+    --- FAIL: TestFailingSince3879/gleichzeitig_fehlversuch_zuerst (0.00s)
+    --- FAIL: TestFailingSince3879/gleichzeitig_erfolg_in_der_vorgaengerdatei (0.00s)
+FAIL
+FAIL	github.com/henemm/gregor-api/internal/scheduler	0.016s
+FAIL
+zurueckgespielt
+## Go unveraendert
+ok  	github.com/henemm/gregor-api/internal/scheduler	19.351s

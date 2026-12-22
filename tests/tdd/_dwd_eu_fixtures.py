@@ -2,6 +2,12 @@
 
 Spec: docs/specs/modules/feat_1457_s2c_icon_eu_luekenfueller.md
 
+SEIT #3878 (Dezember 2026) liefert der lokale Server die NEUE Ablage: neues
+Adressschema, unkomprimiertes GRIB2 mit unstrukturiertem Gitter, dazu CLAT/CLON
+(Bausteine: `tests/_dwd_neue_ablage.py`). Die Werte sind dieselben alten
+Aufzeichnungen. Die Punkte 2, 4 und 6 der Vermessung beschreiben die am 30.11.2026
+abgeschaltete alte Ablage, aus der sie stammen.
+
 ===========================================================================
 EMPIRISCHE VERMESSUNG DES ECHTEN DIENSTES (2026-08-04, opendata.dwd.de)
 ===========================================================================
@@ -55,7 +61,6 @@ from __future__ import annotations
 
 import bz2
 import json
-import re
 import sys
 import threading
 import time
@@ -64,11 +69,8 @@ from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Optional
-from urllib.parse import urlparse
 
-import numpy as np
 from rasterio.io import MemoryFile
-from rasterio.transform import from_bounds
 
 _SRC = Path(__file__).resolve().parents[2] / "src"
 if str(_SRC) not in sys.path:
@@ -76,6 +78,10 @@ if str(_SRC) not in sys.path:
 
 from app.config import Location  # noqa: E402
 from providers import openmeteo as om  # noqa: E402
+from _dwd_neue_ablage import (  # noqa: E402
+    alte_aufzeichnung, altes_gitter, konstante_datei, koordinaten_antwort,
+    markierte_datei, sende, zerlege_pfad,
+)
 
 FIXTURE = (
     Path(__file__).resolve().parents[1] / "fixtures" / "dwd"
@@ -99,21 +105,10 @@ FIXTURE_CIN_ML = (
     / "icon_eu_abruzzen_cin_ml_2026081100_000.grib2.bz2"
 )
 
-# Parameter-Ordner aus dem URL-Pfad lesen (Muster
-# test_dwd_thunder_signal_fetch.py::_param_aus_pfad) -- fuer den NEUEN,
-# per-Parameter dispatchenden Servermodus unten.
-_PARAM_AUS_PFAD_RE = re.compile(r"/([a-z_]+)/icon-eu_")
-
 # Abruzzen (Apennin, IT) — liegt AUSSERHALB beider bestehenden Gewittergebiete
 # (FR: 41,3..51,1 N / -5,2..9,7 O; DE_ALPEN: 43,17..58,09 N / -3,95..20,35 O)
 # und traegt in der Aufzeichnung ein echtes Gewitter (lpi 217,8 J/kg).
 ABRUZZEN = Location(latitude=41.8125, longitude=13.3750, name="Abruzzen")
-# Gemessene ICON-EU-Gittergrenzen (s. Punkt 4) — Kunst-Raster decken damit
-# dieselbe Flaeche ab wie die Aufzeichnung.
-GITTER = (-23.53125, 29.46875, 62.53125, 70.53125)
-
-_DATEINAME = re.compile(r"_(\d{10})_(\d{3})_")
-
 
 def dwd_eu():
     """Der Pruefling. Bewusst SPAET importiert, damit jeder Test einzeln mit
@@ -125,25 +120,20 @@ def dwd_eu():
 
 
 def rohwert_an(bz2_bytes: bytes, lat: float, lon: float) -> float:
-    """Test-lokale Referenzimplementierung, unabhaengig vom Pruefling."""
+    """Test-lokale Referenzimplementierung, unabhaengig vom Pruefling: liest die
+    unveraenderte alte `.grib2.bz2`-Aufzeichnung auf ihrem Laengen-Breiten-Gitter."""
     with MemoryFile(bz2.decompress(bz2_bytes)) as memfile, memfile.open() as ds:
         row, col = ds.index(lon, lat)
         return float(ds.read(1)[row, col])
 
 
 def kunst_raster(wert: float, nodata: Optional[float] = None) -> bytes:
-    """Rasterdatei mit konstantem Wert ueber das ganze ICON-EU-Rechteck,
-    bz2-gepackt wie beim echten Dienst. Mit `nodata` wird der Wert als
-    Fehlwert MARKIERT — genau so, wie ein Dienst "keine Aussage" ausdrueckt."""
-    hoehe, breite = 40, 80
-    with MemoryFile() as memfile:
-        with memfile.open(
-            driver="GTiff", height=hoehe, width=breite, count=1, dtype="float64",
-            crs="EPSG:4326", nodata=nodata,
-            transform=from_bounds(*GITTER, breite, hoehe),
-        ) as ds:
-            ds.write(np.full((hoehe, breite), wert, dtype="float64"), 1)
-        return bz2.compress(memfile.read())
+    """Datei mit konstantem Wert auf dem Gitter der Aufzeichnungen. Mit `nodata`
+    ist jede Zelle als Fehlwert MARKIERT und `nodata` die Markierungszahl — genau
+    so, wie ein Dienst "keine Aussage" ausdrueckt."""
+    if nodata is not None:
+        return markierte_datei(altes_gitter("eu"), nodata)
+    return konstante_datei(altes_gitter("eu"), wert)
 
 
 class _Server(ThreadingHTTPServer):
@@ -169,40 +159,30 @@ class _Server(ThreadingHTTPServer):
 class _Handler(BaseHTTPRequestHandler):
     def do_GET(self):  # noqa: N802
         srv = self.server
-        if srv.verzoegerung_s:
-            time.sleep(srv.verzoegerung_s)
-        path = urlparse(self.path).path
-        treffer = _DATEINAME.search(path)
-        if treffer is None:
-            self.send_response(404)
-            self.end_headers()
+        abruf = zerlege_pfad(self.path)
+        if abruf is None:
+            sende(self, 404)
             return
-        lauf, ttt = treffer.group(1), int(treffer.group(2))
-        param_treffer = _PARAM_AUS_PFAD_RE.search(path)
-        param = param_treffer.group(1) if param_treffer else None
+        param, lauf, ttt = abruf
+        if abruf.ist_koordinate:  # zaehlt nicht zu `abrufe` (= Datendateien)
+            status = srv.status_je_lauf.get(lauf, 200)
+            sende(self, status if status != 200
+                  else koordinaten_antwort(abruf, altes_gitter("eu")))
+            return
         with srv._lock:
             srv.abrufe.append((lauf, ttt))
             srv.abrufe_mit_param.append((param, lauf, ttt))
+        if srv.verzoegerung_s:
+            time.sleep(srv.verzoegerung_s)
         status = srv.status_je_lauf.get(lauf, 200)
         if ttt in srv.fehlende_zeitschritte:
             status = 404
         if status != 200:
-            self.send_response(status)
-            self.end_headers()
-            return
-        if srv.fixtures is not None:
-            body = srv.fixtures.get(param)
-            if body is None:
-                self.send_response(404)
-                self.end_headers()
-                return
+            sende(self, status)
+        elif srv.fixtures is not None:
+            sende(self, srv.fixtures.get(param))
         else:
-            body = srv.inhalt(lauf, ttt)
-        self.send_response(200)
-        self.send_header("Content-Type", "application/octet-stream")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+            sende(self, srv.inhalt(lauf, ttt))
 
     def log_message(self, *a):
         pass
@@ -227,11 +207,11 @@ def eu_server(monkeypatch, *, inhalt=None, status_je_lauf=None,
     der Pruefling selbst — der Test raet sie nie.
 
     `fixtures` (#1531 S1, optional): `{Parametername: Bytes}` — dispatcht je
-    Request ueber den Parameter-Ordner im URL-Pfad, fuer Tests, die MEHRERE
+    Request ueber den Parameter im URL-Pfad, fuer Tests, die MEHRERE
     Signale gleichzeitig mit UNTERSCHIEDLICHEN Werten brauchen (z.B.
     cape_ml/cape_con/cin_ml gleichzeitig). Bleibt `None` (Default), gilt
     unveraendert das bestehende `inhalt`/Einzel-`FIXTURE`-Verhalten."""
-    aufzeichnung = FIXTURE.read_bytes()
+    aufzeichnung = alte_aufzeichnung(FIXTURE.name)
     srv = _Server(
         ("127.0.0.1", 0), _Handler,
         inhalt=inhalt or (lambda lauf, ttt: aufzeichnung),

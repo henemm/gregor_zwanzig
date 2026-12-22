@@ -30,14 +30,16 @@ Ablauf:
 ```bash
 BASE="${GZ_SVELTE_BASE:-https://staging.gregor20.henemm.com}"
 EXPECTED=$(git rev-parse HEAD)
-STAGING=$(curl -s "$BASE/api/health" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('commit','?'))" 2>/dev/null)
+# #3854: commit liefert /api/health nur mit X-GZ-Status-Token (Token aus .env).
+GZ_STATUS_TOKEN="${GZ_STATUS_TOKEN:-$(grep -E '^GZ_STATUS_TOKEN=' .env 2>/dev/null | head -1 | cut -d= -f2- | tr -d "\"'")}"
+STAGING=$(curl -s -H "X-GZ-Status-Token: $GZ_STATUS_TOKEN" "$BASE/api/health" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('commit','?'))" 2>/dev/null)
 echo "Staging: ${STAGING:0:7} | Erwartet: ${EXPECTED:0:7}"
 if [ "${STAGING:0:7}" != "${EXPECTED:0:7}" ]; then
   echo "→ Deploy triggern..."
   bash /home/hem/henemm-infra/scripts/auto-deploy-gregor-staging.sh
   for i in 1 2 3 4 5; do
     sleep 30
-    STAGING=$(curl -s "$BASE/api/health" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('commit','?'))" 2>/dev/null)
+    STAGING=$(curl -s -H "X-GZ-Status-Token: $GZ_STATUS_TOKEN" "$BASE/api/health" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('commit','?'))" 2>/dev/null)
     echo "Versuch $i: ${STAGING:0:7}"
     [ "${STAGING:0:7}" = "${EXPECTED:0:7}" ] && break
   done
@@ -371,6 +373,30 @@ Ein SKIPPED Telegram-Live-Test zählt **nicht** als grün. Das
 (HEAD~1..HEAD) Telegram und fehlt ein gültiger Nachweis für genau diesen Commit,
 verweigert es das Verdict (Exit ≠ 0). Eine Chat-ID im Environment ersetzt den
 Nachweis nicht (#686 AC-5, #2541).
+
+## Schritt 3d: Warnquellen-Scope — Live-Probe der Zonenabdeckung (#3852)
+
+Wenn der Change `src/services/official_alerts/` berührt, prüft die Live-Probe auf dem Server,
+ob jede Warnzelle des aktuellen Gesamtfeeds in der eingecheckten Zonenkarte steht. Abgerufen
+werden nur Warnquellen, deren Host auf Staging erreichbar ist (`egress_guard.INVENTORY` =
+`TEST_ACCESS`, heute nur DWD `opendata.dwd.de`); die Probe schreibt nichts ins Warn-Journal.
+
+```bash
+uv run python3 .claude/tools/warnquellen_probe.py
+```
+
+- **Exit 0:** keine unbekannte Zelle — Nutzernachweis, als Finding aufnehmen.
+- **Exit 1:** unbekannte Zelle(n), die Ausgabe nennt sie. Zonen-Drift wie #3848: Zonenkarte
+  bzw. Ausnahmen in der Quelle nachziehen, kein Nachweis.
+- **Exit 2:** Netz-/Abruffehler — Zonenprüfung nicht erbracht. Erneut versuchen; bleibt es
+  dabei, im Finding vermerken (der Prod-Wächter `check-gregor20.sh` 2d bleibt der Schutz).
+
+`--write-verdict` führt dieselbe Probe selbst aus (Untergate `_warnquellen_probe_gate`): ein
+Befund verweigert das Verdict, ein Abruffehler warnt nur laut. Das gilt auch beim Aufruf mit dem
+System-`python3`: fehlen dort die Projekt-Pakete, startet das Gate die Probe mit dem
+Projekt-Interpreter (`uv run` bzw. `.venv/bin/python`). Notausgang nur im echten
+Notfall: `GZ_SKIP_WARNQUELLEN_PROBE=1` (exakt `1`, laut als ungeprüft geloggt). Details:
+`docs/reference/gates_und_ratschen.md`, Abschnitt „Warnquellen-Probe-Gate".
 
 ## Schritt 4: Test-Trip aufraeumen
 

@@ -68,9 +68,8 @@ from app.models import ThunderLevel
 from i18n import Lang
 from output.metric_format import THUNDER_LABEL_DE, thunder_ordinal
 from output.renderers.compare_hourly_metric_ids import (
-    HOURLY_DEFAULT_METRIC_IDS, HOURLY_EXCLUDED_METRIC_IDS,
+    HOURLY_DEFAULT_METRIC_IDS,
     HOURLY_LEGACY_KEYS_BY_METRIC_ID, HOURLY_MERGE_ONLY_METRIC_IDS,
-    hourly_exclusion_reason,
 )
 from output.renderers.compare_metric_ids import FRONTEND_TO_RENDERER_METRIC_ID
 
@@ -369,8 +368,9 @@ def get_compare_metric_catalog(
     `duplicate_metric_aggregation_pairs(entries=...)`), damit dieser
     Scheiter-Pfad ohne Monkeypatch des echten Katalogs pruefbar ist.
 
-    `lang` (#2751) betrifft nur `hourlyNotSelectableReason`; ohne Angabe ist
-    die Antwort die deutsche."""
+    `lang` (#2751) betraf nur den Begruendungstext des Stundenausschlusses;
+    seit #3819 (Felder ohne Leser entfernt) aendert er die Antwort nicht mehr
+    und bleibt nur fuer die Schnittstelle der Route."""
     source = COMPARE_METRIC_CATALOG if entries is None else entries
     result: list[dict] = []
     for entry in source:
@@ -424,8 +424,6 @@ def get_compare_metric_catalog(
             "aggregation_label": aggregation_label_de(aggregation),
             "alertMetric": alert_metric,
             "alarmCapable": alert_metric is not None,
-            "hourlySelectable": metric_id not in HOURLY_EXCLUDED_METRIC_IDS,
-            "hourlyNotSelectableReason": hourly_exclusion_reason(metric_id, lang),
             "hourlyDefault": metric_id in HOURLY_DEFAULT_METRIC_IDS,
             "hourlyMergeOnly": metric_id in HOURLY_MERGE_ONLY_METRIC_IDS,
             "hourly_legacy_keys": list(

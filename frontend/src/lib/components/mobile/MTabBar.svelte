@@ -23,7 +23,7 @@
 	//   Optik für Trip und Vergleich, ohne Varianten-Prop (#2845).
 	// - Kein Kasten durch Struktur (#2794 S3a, §7 AC-3): die Wurzel trägt KEIN
 	//   data-slot="segmented", die Segmented-Box aus app.css (Rahmen, Rundung) greift
-	//   also nicht; der Block bleibt für das Segmented-Atom (WeatherConfigDialog).
+	//   also nicht; der Block bleibt für das Segmented-Atom (Roh/Einfach-Umschalter im Wetter-Reiter).
 	//   Nur die Trennstriche an segmented-item hält `border: none` fern. Der
 	//   data-slot-Vertrag segmented-item/segmented-badge (Test-IDs) bleibt bestehen.
 	import { tick } from 'svelte';
@@ -129,7 +129,7 @@
 		white-space: nowrap;
 		font-family: var(--g-font-sans);
 	}
-	/* Override des app.css-globalen data-active-Fills (WeatherConfigDialog-Stil) —
+	/* Override des app.css-globalen data-active-Fills (Segmented-Atom-Stil) —
 	   TripTabs braucht transparenten Hintergrund + nur Unterstrich. */
 	.mtabbar :global([data-slot='segmented-item'][data-active='true']) {
 		background: transparent;

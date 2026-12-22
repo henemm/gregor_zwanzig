@@ -92,16 +92,6 @@ export function stageStripState(todayIdx: number, i: number): StageStripState {
 	return 'future';
 }
 
-export type RiskPillTone = 'good' | 'warn' | 'bad';
-
-/** Risk-Stufe (green/yellow/red) → Pill-Tone; null wenn kein Wetter. */
-export function riskTone(weather: StageWeatherResult | null | undefined): RiskPillTone | null {
-	if (weather?.risk === 'green') return 'good';
-	if (weather?.risk === 'yellow') return 'warn';
-	if (weather?.risk === 'red') return 'bad';
-	return null;
-}
-
 /** Kompakter Wetter-Summary-Text aus weather_summary; leer wenn nichts da. */
 export function weatherSummary(weather: StageWeatherResult | null | undefined): string {
 	const ws = weather?.weather_summary;

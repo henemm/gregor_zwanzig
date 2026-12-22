@@ -12,23 +12,21 @@ Er liest Abrufnamen UND Lauf AUS DEM PRODUKTIVCODE (`providers.dwd`), nie als
 zweite, hart hineingeschriebene Zeichenkette — sonst prueft er sich selbst und
 verpasst die naechste Umbenennung.
 
-Vermessung 2026-08-03 (Ergebnis, das diesen Test moeglich macht):
-- `lpi`, `lpi_max` und `grau_gsp` existieren als Parameter-Ordner unter
-  `.../icon-d2/grib/<HH>/`; je Lauf liegen dort 49 `regular-lat-lon`-Dateien
-  (Zeitschritte 000..048, stuendlich) im identischen Namensmuster wie die vier
-  bestehenden Basis-Parameter.
-- Der Lauf 15:00Z war um 16:21:57 UTC vollstaendig veroeffentlicht (~1 h 22
-  nach Lauf-Zeitpunkt); der Abstand von `_latest_run` (3-6 h) reicht also.
+Seit #3878 (Spec docs/specs/modules/fix_3878_dwd_neue_ablage.md, AC-10) gegen die
+neue Ablage `weather/nwp/v1/m/icon-d2/p/<PARAM>/r/<Lauf>/s/<Schritt>.grib2`: jede
+Groesse muss abrufbar UND lesbar sein, samt CLAT/CLON desselben Gitters, und die
+Temperatur muss an drei Orten zu Open-Meteo (dasselbe Modell) passen. Vermessung
+2026-12-16: ein Lauf ist nach 43-66 min bis +48 h vollstaendig; der Abstand von
+`_latest_run` (3-6 h) reicht.
 
 Marker `live`: laeuft NICHT im Commit-Gate (`addopts` schliesst `live` aus),
-nur explizit via `pytest -m live`. Ein Abruf je Parameter, HEAD-artig klein
-gehalten (Stream, sofort geschlossen).
+nur explizit via `pytest -m live`.
 """
 from __future__ import annotations
 
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import httpx
@@ -40,6 +38,10 @@ if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
 from providers import dwd  # noqa: E402
+from _dwd_neue_ablage import dienst_gitter_lader, openmeteo_t2m  # noqa: E402
+
+# Ort im Modellgebiet, an dem jede Groesse gelesen wird.
+_INNSBRUCK = (47.27, 11.39)
 
 
 @pytest.mark.live
@@ -49,6 +51,10 @@ def test_ac6_hinterlegte_gewitter_parameter_existieren_beim_echten_dienst(param_
     Blitzpotenzial und Hagel, When gegen das echte Verzeichnis auf
     `opendata.dwd.de` geprueft wird, Then existiert die erwartete Datei
     tatsaechlich (HTTP 200) — kein lautloser 404.
+
+    #3878 AC-10: die Datei ist auch LESBAR, gehoert zum Gitter der CLAT/CLON-Dateien
+    desselben Laufs und traegt fuer Innsbruck einen Wert (`cin_ml` darf dort den
+    Marker -999,9 "keine Aussage" tragen).
     """
     params = tuple(dwd.THUNDER_PARAMS)
     assert len(params) >= 2, (
@@ -64,8 +70,10 @@ def test_ac6_hinterlegte_gewitter_parameter_existieren_beim_echten_dienst(param_
     )
 
     with httpx.Client(timeout=60.0, follow_redirects=True) as client:
-        with client.stream("GET", url) as response:
-            status = response.status_code
+        response = client.get(url)
+        status = response.status_code
+        laden = dienst_gitter_lader(client, dwd, lauf)
+        fenster = dwd._decode_window(response.content, *_INNSBRUCK, laden) if status == 200 else None
 
     assert status == 200, (
         f"HTTP {status} fuer '{param}' unter {url}. Entweder heisst der "
@@ -74,29 +82,52 @@ def test_ac6_hinterlegte_gewitter_parameter_existieren_beim_echten_dienst(param_
         "gewaehlte Lauf ist noch nicht veroeffentlicht (dann reicht der "
         "Sicherheitsabstand nicht)"
     )
+    assert fenster is not None, f"'{param}' ist nicht lesbar: {url}"
+    assert fenster.contains(*_INNSBRUCK)
+    if param != "cin_ml":
+        assert fenster.value_at(*_INNSBRUCK, param) is not None, f"'{param}' ohne Wert in Innsbruck"
+
+
+@pytest.mark.live
+@pytest.mark.parametrize("ort,lat,lon", [
+    ("Berlin", 52.52, 13.405), ("Brocken", 51.8, 10.617), ("Zugspitze", 47.421, 10.985),
+])
+def test_3878_ac10_temperatur_passt_zu_open_meteo(ort, lat, lon):
+    """#3878 AC-10: Given der echte DWD-Dienst, When T_2M fuer einen Ort ueber den
+    neuen Leseweg gelesen wird, Then liegt sie hoechstens 3 Grad neben dem Wert von
+    `icon_d2` bei Open-Meteo zum selben Gueltigkeitszeitpunkt. Falsche Zellen fallen
+    an Brocken und Zugspitze auf: die Umgebung liegt weit tiefer."""
+    lauf, schritt = dwd._latest_run(datetime.now(timezone.utc)), 6
+    with httpx.Client(timeout=60.0, follow_redirects=True) as client:
+        antwort = client.get(dwd._build_url(lauf, schritt, "t_2m"))
+        antwort.raise_for_status()
+        ist = dwd._read_point_value(
+            antwort.content, lat, lon, "t_2m", dienst_gitter_lader(client, dwd, lauf))
+        soll = openmeteo_t2m(client, "icon_d2", lat, lon, lauf + timedelta(hours=schritt))
+    assert ist is not None and abs(ist - soll) <= 3.0, f"{ort}: DWD {ist}, Open-Meteo {soll}"
 
 
 @pytest.mark.live
 def test_ac6_der_gewaehlte_lauf_ist_beim_dienst_veroeffentlicht():
     """AC-6, zweite Haelfte: Given den vom Code fuer 'jetzt' gewaehlten
-    ICON-D2-Lauf, When das Lauf-Verzeichnis beim echten Dienst abgefragt wird,
-    Then enthaelt es den Parameter-Ordner des Blitzpotenzials.
+    ICON-D2-Lauf, When das Verzeichnis des Blitzpotenzials beim echten Dienst
+    abgefragt wird, Then enthaelt es genau diesen Lauf.
 
     Trennt die beiden moeglichen Ursachen eines 404 oben voneinander:
     falscher Name oder zu knapper Sicherheitsabstand.
     """
     lauf = dwd._thunder_run_candidates(datetime.now(timezone.utc))[0]
     param = tuple(dwd.THUNDER_PARAMS)[0]
-    url = f"{dwd.BASE_URL}{lauf.hour:02d}/{param}/"
+    url = f"{dwd.BASE_URL}{param.upper()}/r/"
 
     with httpx.Client(timeout=60.0, follow_redirects=True) as client:
         response = client.get(url)
 
     assert response.status_code == 200, (
-        f"Das Lauf-Verzeichnis {url} antwortet mit HTTP "
+        f"Das Verzeichnis {url} antwortet mit HTTP "
         f"{response.status_code} — der Parameter-Ordner existiert dort nicht"
     )
-    kennung = lauf.strftime("%Y%m%d%H")
+    kennung = lauf.strftime("%Y-%m-%dT%H:00")
     assert kennung in response.text, (
         f"Der vom Code gewaehlte Lauf {kennung} liegt nicht im Verzeichnis "
         f"{url} — der Sicherheitsabstand von `_thunder_run_candidates` reicht "

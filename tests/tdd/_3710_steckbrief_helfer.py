@@ -19,6 +19,7 @@ from html.parser import HTMLParser
 
 from freezegun import freeze_time
 
+from tests.helpers.orte_telegram_text import AUSBLICK, STUNDENVERLAUF
 from tests.helpers.vergleichs_mail_fixture import JETZT_UTC
 from tests.tdd._telegram_orte_fixtures import rendere, voll_result
 
@@ -73,9 +74,20 @@ def wort(label: str) -> re.Pattern:
     return re.compile(rf"(?<![\wÄÖÜäöüß]){re.escape(label)}(?![\wÄÖÜäöüß])")
 
 
+def werte_sichtbar(nachricht: str) -> str:
+    """Sichtbarer Teil bis zur ersten Zwischenueberschrift: Ortskopf, Warnungen und
+    Wertzeilen. Stundenverlauf (#3840) und der seit #3869 sichtbare Ausblick tragen
+    dieselben Namen in ihren Tabellen und zaehlen nicht als Wertzeilen."""
+    zeilen = sichtbar(nachricht).split("\n")
+    ende = next((i for i, z in enumerate(zeilen) if klartext(z) in STUNDENVERLAUF + AUSBLICK),
+                len(zeilen))
+    return "\n".join(zeilen[:ende])
+
+
 def zeile_mit(nachricht: str, label: str) -> str:
-    """Die (einzige) sichtbare Zeile, deren Klartext ``label`` als Wort traegt."""
-    treffer = [z for z in sichtbar(nachricht).split("\n") if wort(label).search(klartext(z))]
+    """Die (einzige) sichtbare Wertzeile, deren Klartext ``label`` als Wort traegt."""
+    treffer = [z for z in werte_sichtbar(nachricht).split("\n")
+               if wort(label).search(klartext(z))]
     assert len(treffer) == 1, (
         f"genau eine sichtbare Zeile mit {label!r} erwartet (ein Wert je Zeile), "
         f"gefunden {len(treffer)}: {treffer!r}\nNachricht:\n{nachricht}"

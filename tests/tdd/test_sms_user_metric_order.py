@@ -111,9 +111,10 @@ def _render_sms(dc: UnifiedWeatherDisplayConfig, report_type: str = "evening") -
 # Issue #1824 (A): zusaetzlich die Bereichsform ('D3/20', 'FD-12/-4', 'D-/-',
 # 'D?/?') -- zwei Haelften, durch '/' getrennt.
 _RANGE_HALF = r"-?\d+|-|\?"
-# #2422 S6: Einfach-Stufen mit Doppelpunkt im Kuerzel (``CT:SCT@4``) und optionales
-# Minus vor Zahlen (``TF-3@6``) -- siehe test_channel_metric_matrix.py.
-_STUFE = r"(?:CLR|FEW|SCT|BKN|OVC|[LMH]|-)"
+# #2422 S6: Stufenwerte mit Doppelpunkt (``:M@4``) und optionales Minus vor Zahlen
+# (``TF-3@6``) -- siehe test_channel_metric_matrix.py. #3816: Wolken-Stufen
+# (CLR..OVC) gibt es in der SMS nicht mehr, Bewoelkung steht als Zahl.
+_STUFE = r"(?:[LMH]|-)"
 _VALUE_GRAMMAR = re.compile(
     rf"(?:(?:{_RANGE_HALF})/(?:{_RANGE_HALF})"
     rf"|:{_STUFE}(?:@\d+(?:\({_STUFE}@\d+\))?)?"

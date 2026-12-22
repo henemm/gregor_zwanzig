@@ -136,7 +136,7 @@ def test_mail_erwaehnung_folgt_gelb_oder_schlechter(vorlage, metrik, feld, wert)
     from app.ampel import gelb_oder_schlechter
     from output.renderers.email.helpers import _pill_for_metric
     a = _ampel(vorlage)
-    text, _ton = _pill_for_metric(metrik, {}, _dps(feld, wert), tz=ZoneInfo("UTC"), ampel=a)
+    text, _ton = _pill_for_metric(metrik, _dps(feld, wert), tz=ZoneInfo("UTC"), ampel=a)
     assert (" ab " in text) is gelb_oder_schlechter(a, metrik, wert), text
 
 
@@ -146,7 +146,7 @@ def test_luftfeuchte_bleibt_fest_bei_90(vorlage):
     fest ab 90 % (Wache, schon heute so)."""
     from output.renderers.email.helpers import _pill_for_metric
     for wert, erwaehnt in ((89.0, False), (92.0, True)):
-        text, _ = _pill_for_metric("humidity", {}, _dps("humidity_pct", wert),
+        text, _ = _pill_for_metric("humidity", _dps("humidity_pct", wert),
                                    tz=ZoneInfo("UTC"), ampel=_ampel(vorlage))
         assert (" ab " in text) is erwaehnt, text
 

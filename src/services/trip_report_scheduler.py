@@ -158,9 +158,12 @@ class _Phasenuhr:
 
 def _fetch_segment_mit_wiederholung(
     service, segment: TripSegment, user_id: Optional[str], fail_fast: "threading.Event",
+    ergaenzen_bis: Optional[datetime] = None,
 ) -> SegmentWeatherData:
     """Ein Segment mit Retry/Backoff (#1113); liefert bei Misserfolg ein
-    has_error-Objekt statt zu werfen."""
+    has_error-Objekt statt zu werfen. ``ergaenzen_bis``: #3904, nur gesetzt
+    durchgereicht (``fetch_segment_weather``)."""
+    bis = {"ergaenzen_bis": ergaenzen_bis} if ergaenzen_bis is not None else {}
     last_error: Exception | None = None
     returned_error_data: SegmentWeatherData | None = None
     attempts = 1 if fail_fast.is_set() else FETCH_RETRY_ATTEMPTS + 1
@@ -173,7 +176,7 @@ def _fetch_segment_mit_wiederholung(
             # Bug #288: Skip ensemble per-segment; will be added once via
             # _enrich_ensemble_for_trip() to keep API-Calls at 1/Report.
             data = service.fetch_segment_weather(
-                segment, enrich_ensemble=False, user_id=user_id,
+                segment, enrich_ensemble=False, user_id=user_id, **bis,
             )
         except Exception as e:
             last_error = e
@@ -418,6 +421,15 @@ def _ausblick_zeilen(report_config, display_config, report_type: str):
     return resolve_trip_view(report_config, display_config, report_type).outlook
 
 
+def _gewitter_ausgefallen(sw) -> bool:
+    """Issue #3888: traegt die Reihe die Ausfall-Markierung aus #3879? Seit
+    #3909 auch, wenn nur einzelne Punkte ``thunder_gap`` tragen (Teilausfall)."""
+    reihe = getattr(sw, "timeseries", None)
+    meta = getattr(reihe, "meta", None)
+    return bool(getattr(meta, "thunder_unavailable", False)) or any(
+        getattr(dp, "thunder_gap", False) for dp in getattr(reihe, "data", None) or ())
+
+
 def trend_zeile(
     stage_trip, agg, seg_weather: list, weekday: str, tz, *,
     report_type: str, lang: Lang = "de", bezug_m: Optional[float] = None,
@@ -472,6 +484,16 @@ def trend_zeile(
         # Issue #2750: Ausblick-Zellen (Wortskalen) in Nutzersprache.
         lang=lang,
     )
+
+
+def _ortsmitternacht(segments: list) -> Optional[datetime]:
+    """#3904: Ende des Ortstags der Ankunft (Zone am Ziel des letzten Segments)."""
+    if not segments:
+        return None
+    letztes = segments[-1]
+    tz = tz_for_coords(letztes.end_point.lat, letztes.end_point.lon)
+    tag = local_dt(letztes.end_time, tz).date() + timedelta(days=1)
+    return datetime.combine(tag, time(0), tzinfo=tz)
 
 
 def _night_thunder_hours(night_weather, fc_date: date, to_local):
@@ -2820,6 +2842,7 @@ class TripReportSchedulerService:
         self,
         segments: List[TripSegment],
         provider=None,
+        ergaenzen_bis: Optional[datetime] = None,
     ) -> List[SegmentWeatherData]:
         """
         Fetch weather data for all segments.
@@ -2832,6 +2855,9 @@ class TripReportSchedulerService:
                 the standard OpenMeteo provider is used. Injecting a
                 FixtureProvider here enables the Demo-Mode (Issue #483)
                 without any Live-API call.
+            ergaenzen_bis: Issue #3904 (nur Trip-Ausblick): Grenze der
+                Modellende-Ergaenzung fuer das LETZTE Segment (Ankunft); die
+                uebrigen bleiben bei ihrem Ende (hoechstens ein Zusatzabruf).
 
         Returns:
             List of SegmentWeatherData objects
@@ -2855,7 +2881,9 @@ class TripReportSchedulerService:
         fail_fast = threading.Event()
         ergebnisse = fetch_ordered(
             segments,
-            lambda seg: _fetch_segment_mit_wiederholung(service, seg, self._user_id, fail_fast),
+            lambda seg: _fetch_segment_mit_wiederholung(
+                service, seg, self._user_id, fail_fast,
+                ergaenzen_bis if seg is segments[-1] else None),
             provider="open_meteo",
             deadline_at=time_module.monotonic() + FETCH_WEATHER_DEADLINE_SECONDS,
         )
@@ -3208,6 +3236,9 @@ class TripReportSchedulerService:
                 # #3396: Etappen-Konfidenz fuer die Wetterlage (F12, #479),
                 # additiv wie ``date`` — Renderer lesen nur bekannte Schluessel.
                 row["confidence_pct_min"] = agg.confidence_pct_min
+                # #3888: Gewitterausfall der Folge-Etappe fuer `TH+:`, additiv.
+                row["thunder_unavailable"] = any(
+                    _gewitter_ausgefallen(sw) for sw in seg_weather)
 
                 trend.append(row)
             except Exception as e:
@@ -3546,6 +3577,8 @@ class TripReportSchedulerService:
             # im Fallback-Fetch sichtbar. Issue #2205: fensterbezogen wie
             # `level` (SMS `+HL` passt damit zu `TH+`).
             "hail": day_hail,
+            # Issue #3888: nur die Kurzform liest den Schluessel (`TH+:…?`).
+            "thunder_unavailable": bool(row.get("thunder_unavailable")),
         }
 
     def _collect_future_stage_weather(
@@ -3704,15 +3737,21 @@ class TripReportSchedulerService:
 
         from providers.call_log import override_call_source, resolve_call_source
         from services.parallel_fetch import fetch_ordered
+        from services.segment_weather import nimmt_ergaenzen_bis
 
         # Diagnose-Herkunft (#338) HIER aufloesen: der Worker kennt die Frames
         # `_build_stage_trend`/`render_sms_preview` nicht (Muster S3).
         quelle = resolve_call_source()
 
+        # #3904: nur der Ausblick ergaenzt bis zur Ortsmitternacht der Ankunft
+        # (Nachtzusatz); Zeitplaner-Ersatz mit fester Signatur bleibt unberuehrt.
+        bis_moeglich = nimmt_ergaenzen_bis(self._fetch_weather)
+
         def _abruf(item):
             _stage, segments, trip = item
+            bis = {"ergaenzen_bis": _ortsmitternacht(segments)} if bis_moeglich else {}
             with override_call_source(quelle) if quelle != "unbekannt" else nullcontext():
-                seg_weather = self._fetch_weather(segments)
+                seg_weather = self._fetch_weather(segments, **bis)
                 if seg_weather:
                     self._enrich_ensemble_for_trip(trip, seg_weather)
             return seg_weather
@@ -3893,6 +3932,13 @@ class TripReportSchedulerService:
                 # level/hour liefert (kein zweiter Datenzugriff). Beeinflusst
                 # `level` an keiner Stelle (AC-10).
                 "hail": getattr(summary, "hail_flag", None),
+                # Issue #3888: `segments` mischt +1 und +2 -- es zaehlen nur
+                # Segmente mit Punkten an diesem Kalendertag.
+                "thunder_unavailable": any(
+                    _gewitter_ausgefallen(sw)
+                    and any(_local(dp.ts).date() == fc_date for dp in sw.timeseries.data)
+                    for sw in segments
+                ),
             }
 
         return forecast if forecast else None

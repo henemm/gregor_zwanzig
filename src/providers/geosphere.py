@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import logging
 import math
+import threading
 import time
 from datetime import datetime, timedelta, timezone
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
@@ -65,6 +66,42 @@ RETRY_STATUS_CODES = {502, 503, 504}
 # GeoSphere hatte bisher KEIN Zeitbudget -- eine haengende Gegenstelle
 # konnte die Retry-Kette rechnerisch ueber alle 5 Versuche offenhalten.
 FETCH_DEADLINE_SECONDS = 180.0
+
+# #3874: Schneehoehen-Zusatzabruf (`fetch_snowgrid_zusatz`) -- eigenes kurzes
+# Budget je Ort und Pause nach einem Dienstausfall. Beide Werte werden erst
+# zur Aufrufzeit gelesen.
+SNOWGRID_ZUSATZ_FRIST_SECONDS = 5.0
+SNOWGRID_PAUSE_SECONDS = 60.0
+
+# Ablaufzeitpunkt der Pause (time.monotonic()), None = keine Pause. Je Prozess.
+_snowgrid_pause_bis: Optional[float] = None
+_snowgrid_pause_lock = threading.Lock()
+
+
+def reset_snowgrid_pause() -> None:
+    """Loescht die Pause (nach Erfolg und in Tests)."""
+    global _snowgrid_pause_bis
+    with _snowgrid_pause_lock:
+        _snowgrid_pause_bis = None
+
+
+def _starte_snowgrid_pause() -> None:
+    global _snowgrid_pause_bis
+    with _snowgrid_pause_lock:
+        _snowgrid_pause_bis = time.monotonic() + SNOWGRID_PAUSE_SECONDS
+
+
+def _snowgrid_pausiert() -> bool:
+    with _snowgrid_pause_lock:
+        return _snowgrid_pause_bis is not None and time.monotonic() < _snowgrid_pause_bis
+
+
+def _ist_dienstausfall(fehler: Exception) -> bool:
+    """5xx, Zeitueberschreitung, Verbindungsfehler oder erschoepftes Zeitbudget;
+    4xx (auch 429) ist eine Antwort des Dienstes, kein Ausfall."""
+    if isinstance(fehler, httpx.HTTPStatusError):
+        return fehler.response.status_code >= 500
+    return True
 
 
 def _is_retryable_error(exception: BaseException) -> bool:
@@ -402,13 +439,45 @@ class GeoSphereProvider:
             lat: Latitude
             lon: Longitude
             deadline_at: #2302 Scheibe C -- reicht eine von `fetch_combined`
-                gebildete Serienfrist durch. Bleibt es `None` (Direktaufruf,
-                z.B. `openmeteo._enrich_snow`), bildet der `before`-Hook in
-                `_request` selbst eine Default-Frist.
+                gebildete Serienfrist durch. Bleibt es `None` (Direktaufruf),
+                bildet der `before`-Hook in `_request` selbst eine
+                Default-Frist.
 
         Returns:
             Tuple of (snow_depth_cm, swe_kgm2) or (None, None) if unavailable
         """
+        werte, _ = self._snowgrid_abruf(lat, lon, deadline_at)
+        return werte
+
+    def fetch_snowgrid_zusatz(
+        self, lat: float, lon: float,
+    ) -> Tuple[Optional[float], Optional[float]]:
+        """#3874: Schneehoehe als Zusatz zu einer fremden Grundvorhersage
+        (`openmeteo._enrich_snow`): kurze Frist, Pause nach Dienstausfall.
+
+        Nur dieser Weg liest und setzt die Pause: in `fetch_combined` kann die
+        Grundvorhersage die Serienfrist verbrauchen, ohne dass der
+        Schneedienst ueberhaupt gefragt wurde."""
+        from providers.enrichment_health import (
+            OUTCOME_UNAVAILABLE, PATH_SNOWGRID, log_enrichment_call,
+        )
+        if _snowgrid_pausiert():
+            log_enrichment_call(
+                PATH_SNOWGRID, OUTCOME_UNAVAILABLE, detail="pause_nach_ausfall",
+            )
+            return None, None
+        deadline_at = time.monotonic() + SNOWGRID_ZUSATZ_FRIST_SECONDS
+        werte, fehler = self._snowgrid_abruf(lat, lon, deadline_at)
+        if fehler is None:
+            reset_snowgrid_pause()
+        elif _ist_dienstausfall(fehler):
+            _starte_snowgrid_pause()
+        return werte
+
+    def _snowgrid_abruf(
+        self, lat: float, lon: float, deadline_at: Optional[float],
+    ) -> Tuple[Tuple[Optional[float], Optional[float]], Optional[Exception]]:
+        """Gemeinsamer Abruf: ((snow_depth_cm, swe_kgm2), gefangener Fehler)."""
         from providers.enrichment_health import (
             OUTCOME_OK, OUTCOME_UNAVAILABLE, PATH_SNOWGRID, log_enrichment_call,
         )
@@ -422,7 +491,7 @@ class GeoSphereProvider:
             )
             result = self._parse_snowgrid_response(data)
             log_enrichment_call(PATH_SNOWGRID, OUTCOME_OK)
-            return result
+            return result, None
         except (
             httpx.HTTPStatusError, httpx.TimeoutException, httpx.RequestError,
             ProviderRequestError,
@@ -431,7 +500,7 @@ class GeoSphereProvider:
             # erschoepft, `capped_timeout_or_raise`) -- bleibt fail-soft
             # (#1992 AC-3), aber sichtbar im enrichment_health-Journal.
             log_enrichment_call(PATH_SNOWGRID, OUTCOME_UNAVAILABLE, detail=str(e)[:200])
-            return None, None
+            return (None, None), e
 
     def fetch_thunder_signals(
         self,
