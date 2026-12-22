@@ -1,0 +1,38 @@
+{
+  "verified_commit": "400e668b9e6a82e3f33a578749a0d7d530bd748d",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/api/scheduler/compare-presets/<id>/send",
+      "evidence": "Schalter AUS auf Staging 400e668b9: Orte-Mail ausfuehrlich (DE, EN) und kompakt (DE), Trip-Mail (DE, EN) echt zugestellt, Validator Exit 0; Orte-Telegram DE und EN mit 3 und 8 Orten, Kanal-Validator Exit 0. Byte-Gleichheit per Goldens in CI, keine Golden-Datei im Diff.",
+      "workflow": "feat-3925-orte-absolut"
+    },
+    {
+      "ac": "AC-2 bis AC-8",
+      "status": "PASS",
+      "url": "lokal/CI",
+      "evidence": "Neue Anzeige nur mit simuliertem Schalter erreichbar, auf Staging nicht sichtbar (Umlegen: #3926). Belegt durch Kern-Tests test_2799_s7b2d1_orte.py und test_2799_s7b2d2_orte_html.py ueber die echten Renderer und den echten Validator-Aufruf, CI gruen; kein Staging-Nachweis.",
+      "workflow": "feat-3925-orte-absolut"
+    }
+  ],
+  "verified_at": "2026-12-22T18:12:03.600740+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Orte-Mail, Trip-Mail und Orte-Telegram DE/EN auf Staging bei Schalter AUS geprueft; neue Anzeige nur per Kern-Test belegt",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "feat-3925-orte-absolut": {
+      "verdict": "VERIFIED: Orte-Mail, Trip-Mail und Orte-Telegram DE/EN auf Staging bei Schalter AUS geprueft; neue Anzeige nur per Kern-Test belegt",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-22T18:12:03.600740+00:00"
+    }
+  }
+}
