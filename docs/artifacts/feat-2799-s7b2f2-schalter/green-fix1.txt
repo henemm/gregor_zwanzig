@@ -1,0 +1,7 @@
+........................................................................ [ 45%]
+.s......s.........s..................................................... [ 91%]
+.............                                                            [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/tdd/test_2799_s7b2b_tripmail.py:377: S7b2f2d (#3926): Bezug aus relativer Pille entfaellt mit der Absolutanzeige
+SKIPPED [1] tests/tdd/test_2799_s7b2b_tripmail.py:459: S7b2f2d (#3926): Validator liest den Bezug noch aus der relativen Pille; folgt der Absolutanzeige
+SKIPPED [1] tests/tdd/test_2799_s7b2b_tripmail.py:514: S7b2f2d (#3926): Validator liest den Bezug noch aus der relativen Pille; folgt der Absolutanzeige

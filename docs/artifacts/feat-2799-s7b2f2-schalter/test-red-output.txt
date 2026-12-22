@@ -1,0 +1,275 @@
+FFFFFFFFFF..FF....s......s.........sFFFF..FFFFFF.FFFF................... [ 73%]
+....F.....................                                               [100%]
+=================================== FAILURES ===================================
+________ test_ac1_nullgrad_absolut_ton_relativ_stunde_des_hoechstwerts _________
+tests/tdd/test_2799_s7b2b_tripmail.py:156: in test_ac1_nullgrad_absolut_ton_relativ_stunde_des_hoechstwerts
+    assert text == FZ_DE, text
+E   AssertionError: 0°-Linie −90 m unter höchster Stelle (2310 m) · 04:00
+E   assert '0°-Linie −90...10 m) · 04:00' == '0°-Linie 2.3...m · Max 15:00'
+E     
+E     - 0°-Linie 2.310–2.550 m · Max 15:00
+E     + 0°-Linie −90 m unter höchster Stelle (2310 m) · 04:00
+___________ test_ac1_ton_aus_schaerfstem_wert_nicht_aus_hoechstwert ____________
+tests/tdd/test_2799_s7b2b_tripmail.py:177: in test_ac1_ton_aus_schaerfstem_wert_nicht_aus_hoechstwert
+    assert text == "0°-Linie 2.310–2.800 m · Max 09:00", text
+E   AssertionError: 0°-Linie −90 m unter höchster Stelle (2310 m) · 04:00
+E   assert '0°-Linie −90...10 m) · 04:00' == '0°-Linie 2.3...m · Max 09:00'
+E     
+E     - 0°-Linie 2.310–2.800 m · Max 09:00
+E     + 0°-Linie −90 m unter höchster Stelle (2310 m) · 04:00
+________ test_ac2_englisch_gleiche_spanne_gleicher_ton_kein_above_below ________
+tests/tdd/test_2799_s7b2b_tripmail.py:188: in test_ac2_englisch_gleiche_spanne_gleicher_ton_kein_above_below
+    assert m, text
+E   AssertionError: Freezing level −90 m below highest point (2310 m) · 04:00
+E   assert None
+__ test_ac3_ohne_bezug_absolut_neutral_ohne_hinweis_und_stern[de-0\xb0-Linie] __
+tests/tdd/test_2799_s7b2b_tripmail.py:202: in test_ac3_ohne_bezug_absolut_neutral_ohne_hinweis_und_stern
+    assert re.fullmatch(rf"{anfang} 2\.310–2\.550 m · Max 15:00", text), text
+E   AssertionError: 0°-Linie keine Höhe bekannt, nicht bewertet
+E   assert None
+E    +  where None = <function fullmatch at 0x759678bfcc20>('0°-Linie 2\\.310–2\\.550 m · Max 15:00', '0°-Linie keine Höhe bekannt, nicht bewertet')
+E    +    where <function fullmatch at 0x759678bfcc20> = re.fullmatch
+_ test_ac3_ohne_bezug_absolut_neutral_ohne_hinweis_und_stern[en-Freezing level] _
+tests/tdd/test_2799_s7b2b_tripmail.py:202: in test_ac3_ohne_bezug_absolut_neutral_ohne_hinweis_und_stern
+    assert re.fullmatch(rf"{anfang} 2\.310–2\.550 m · Max 15:00", text), text
+E   AssertionError: Freezing level no elevation known, not rated
+E   assert None
+E    +  where None = <function fullmatch at 0x759678bfcc20>('Freezing level 2\\.310–2\\.550 m · Max 15:00', 'Freezing level no elevation known, not rated')
+E    +    where <function fullmatch at 0x759678bfcc20> = re.fullmatch
+_ test_ac4_pille_schneefallgrenze_absolut[de-Schneefallgrenze 1.800\u20132.100 m \xb7 Max 10:00] _
+tests/tdd/test_2799_s7b2b_tripmail.py:228: in test_ac4_pille_schneefallgrenze_absolut
+    assert text == soll, text
+E   AssertionError: Schneefallgrenze −600 m unter höchster Stelle (1800 m) · 04:00
+E   assert 'Schneefallgr...00 m) · 04:00' == 'Schneefallgr...m · Max 10:00'
+E     
+E     - Schneefallgrenze 1.800–2.100 m · Max 10:00
+E     + Schneefallgrenze −600 m unter höchster Stelle (1800 m) · 04:00
+_ test_ac4_pille_schneefallgrenze_absolut[en-Snow line 1.800\u20132.100 m \xb7 Max 10:00] _
+tests/tdd/test_2799_s7b2b_tripmail.py:228: in test_ac4_pille_schneefallgrenze_absolut
+    assert text == soll, text
+E   AssertionError: Snow line −600 m below highest point (1800 m) · 04:00
+E   assert 'Snow line −6...00 m) · 04:00' == 'Snow line 1....m · Max 10:00'
+E     
+E     - Snow line 1.800–2.100 m · Max 10:00
+E     + Snow line −600 m below highest point (1800 m) · 04:00
+________ test_ac4_ohne_bezug_neutral_ohne_hinweis[de-Schneefallgrenze] _________
+tests/tdd/test_2799_s7b2b_tripmail.py:244: in test_ac4_ohne_bezug_neutral_ohne_hinweis
+    assert re.fullmatch(rf"{anfang} 1\.800–2\.100 m · Max 10:00", text), text
+E   AssertionError: Schneefallgrenze keine Höhe bekannt, nicht bewertet
+E   assert None
+E    +  where None = <function fullmatch at 0x759678bfcc20>('Schneefallgrenze 1\\.800–2\\.100 m · Max 10:00', 'Schneefallgrenze keine Höhe bekannt, nicht bewertet')
+E    +    where <function fullmatch at 0x759678bfcc20> = re.fullmatch
+____________ test_ac4_ohne_bezug_neutral_ohne_hinweis[en-Snow line] ____________
+tests/tdd/test_2799_s7b2b_tripmail.py:244: in test_ac4_ohne_bezug_neutral_ohne_hinweis
+    assert re.fullmatch(rf"{anfang} 1\.800–2\.100 m · Max 10:00", text), text
+E   AssertionError: Snow line no elevation known, not rated
+E   assert None
+E    +  where None = <function fullmatch at 0x759678bfcc20>('Snow line 1\\.800–2\\.100 m · Max 10:00', 'Snow line no elevation known, not rated')
+E    +    where <function fullmatch at 0x759678bfcc20> = re.fullmatch
+_____________ test_ac4_ton_gleich_pille_ampelton_und_text_absolut ______________
+tests/tdd/test_2799_s7b2b_tripmail.py:257: in test_ac4_ton_gleich_pille_ampelton_und_text_absolut
+    assert re.fullmatch(r"Schneefallgrenze 2\.280 m · Max \d\d:00", pille[0]), pille[0]
+E   AssertionError: Schneefallgrenze −120 m unter höchster Stelle (2280 m) · 00:00
+E   assert None
+E    +  where None = <function fullmatch at 0x759678bfcc20>('Schneefallgrenze 2\\.280 m · Max \\d\\d:00', 'Schneefallgrenze −120 m unter höchster Stelle (2280 m) · 00:00')
+E    +    where <function fullmatch at 0x759678bfcc20> = re.fullmatch
+_____________________ test_ac1_ton_aus_ungerundeter_hoehe ______________________
+tests/tdd/test_2799_s7b2b_tripmail.py:287: in test_ac1_ton_aus_ungerundeter_hoehe
+    assert re.fullmatch(r"0°-Linie 2\.400 m · Max \d\d:00", text), text
+E   AssertionError: 0°-Linie +0 m über höchster Stelle (2400 m) · 04:00
+E   assert None
+E    +  where None = <function fullmatch at 0x759678bfcc20>('0°-Linie 2\\.400 m · Max \\d\\d:00', '0°-Linie +0 m über höchster Stelle (2400 m) · 04:00')
+E    +    where <function fullmatch at 0x759678bfcc20> = re.fullmatch
+____ test_ac7_katalog_ohne_relative_pillen_schluessel_mit_neuem_schluessel _____
+tests/tdd/test_2799_s7b2b_tripmail.py:307: in test_ac7_katalog_ohne_relative_pillen_schluessel_mit_neuem_schluessel
+    assert not fehlen_nicht, f"{lang}: Schluessel noch im Katalog: {fehlen_nicht}"
+E   AssertionError: de: Schluessel noch im Katalog: ['mail.pille.freezing_level_bezug', 'mail.pille.freezing_level_hinweis', 'mail.pille.snowfall_limit_bezug', 'mail.pille.snowfall_limit_hinweis']
+E   assert not ['mail.pille.freezing_level_bezug', 'mail.pille.freezing_level_hinweis', 'mail.pille.snowfall_limit_bezug', 'mail.pille.snowfall_limit_hinweis']
+____________ test_nullgrad_null_und_negativ_bleibt_pille_in_mail[0] ____________
+tests/tdd/test_2799_s7b2b_tripmail.py:536: in test_nullgrad_null_und_negativ_bleibt_pille_in_mail
+    assert re.fullmatch(rf"0°-Linie [-{MINUS}]?{abs(wert)} m · Max \d\d:00", text), (
+E   AssertionError: Nullgradgrenze 0 m muss als Wert in der Pille stehen: '0°-Linie −2400 m unter höchster Stelle (0 m) · 04:00'
+E   assert None
+E    +  where None = <function fullmatch at 0x759678bfcc20>('0°-Linie [-−]?0 m · Max \\d\\d:00', '0°-Linie −2400 m unter höchster Stelle (0 m) · 04:00')
+E    +    where <function fullmatch at 0x759678bfcc20> = re.fullmatch
+___________ test_nullgrad_null_und_negativ_bleibt_pille_in_mail[-50] ___________
+tests/tdd/test_2799_s7b2b_tripmail.py:536: in test_nullgrad_null_und_negativ_bleibt_pille_in_mail
+    assert re.fullmatch(rf"0°-Linie [-{MINUS}]?{abs(wert)} m · Max \d\d:00", text), (
+E   AssertionError: Nullgradgrenze -50 m muss als Wert in der Pille stehen: '0°-Linie −2450 m unter höchster Stelle (-50 m) · 04:00'
+E   assert None
+E    +  where None = <function fullmatch at 0x759678bfcc20>('0°-Linie [-−]?50 m · Max \\d\\d:00', '0°-Linie −2450 m unter höchster Stelle (-50 m) · 04:00')
+E    +    where <function fullmatch at 0x759678bfcc20> = re.fullmatch
+___________ test_schneefall_fehlende_stunden_fallen_weg_ohne_absturz ___________
+tests/tdd/test_2799_s7b2b_tripmail.py:547: in test_schneefall_fehlende_stunden_fallen_weg_ohne_absturz
+    assert text == "Schneefallgrenze 2.280 m · Max 06:00", text
+E   AssertionError: Schneefallgrenze −120 m unter höchster Stelle (2280 m) · 06:00
+E   assert 'Schneefallgr...80 m) · 06:00' == 'Schneefallgr...m · Max 06:00'
+E     
+E     - Schneefallgrenze 2.280 m · Max 06:00
+E     + Schneefallgrenze −120 m unter höchster Stelle (2280 m) · 06:00
+______ test_schneefall_grenzwert_ein_meter_bleibt_null_faellt_weg[1-True] ______
+tests/tdd/test_2799_s7b2b_tripmail.py:558: in test_schneefall_grenzwert_ein_meter_bleibt_null_faellt_weg
+    assert text.startswith("Schneefallgrenze 1 m · Max "), text
+E   AssertionError: Schneefallgrenze −2399 m unter höchster Stelle (1 m) · 04:00
+E   assert False
+E    +  where False = <built-in method startswith of str object at 0x7596747134b0>('Schneefallgrenze 1 m · Max ')
+E    +    where <built-in method startswith of str object at 0x7596747134b0> = 'Schneefallgrenze −2399 m unter höchster Stelle (1 m) · 04:00'.startswith
+____ test_ausblick_html_zwei_etappen_verschiedene_farbe_absoluter_text[de] _____
+tests/tdd/test_2799_s7b2e_ausblick.py:258: in test_ausblick_html_zwei_etappen_verschiedene_farbe_absoluter_text
+    assert zeilen == [_soll(lang, 1800), _soll(lang, 2400)], zeilen
+E   AssertionError: [[('+300 m über höchster Stelle (2100 m)', None), ('−300 m unter höchster Stelle (1500 m)', 'orange')], [('−300 m unter höchster Stelle (2100 m)', 'orange'), ('−900 m unter höchster Stelle (1500 m)', 'red')]]
+E   assert [[('+300 m üb... m)', 'red')]] == [[('2100 m', ...0 m', 'red')]]
+E     
+E     At index 0 diff: [('+300 m über höchster Stelle (2100 m)', None), ('−300 m unter höchster Stelle (1500 m)', 'orange')] != [('2100 m', None), ('1500 m', 'orange')]
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+____ test_ausblick_html_zwei_etappen_verschiedene_farbe_absoluter_text[en] _____
+tests/tdd/test_2799_s7b2e_ausblick.py:258: in test_ausblick_html_zwei_etappen_verschiedene_farbe_absoluter_text
+    assert zeilen == [_soll(lang, 1800), _soll(lang, 2400)], zeilen
+E   AssertionError: [[('+300 m above highest point (2100 m)', None), ('−300 m below highest point (1500 m)', 'orange')], [('−300 m below highest point (2100 m)', 'orange'), ('−900 m below highest point (1500 m)', 'red')]]
+E   assert [[('+300 m ab... m)', 'red')]] == [[('2100 m', ...0 m', 'red')]]
+E     
+E     At index 0 diff: [('+300 m above highest point (2100 m)', None), ('−300 m below highest point (1500 m)', 'orange')] != [('2100 m', None), ('1500 m', 'orange')]
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+______ test_ausblick_klartext_kompakt_telegram_de_en_gleiche_aussage[de] _______
+tests/tdd/test_2799_s7b2e_ausblick.py:285: in test_ausblick_klartext_kompakt_telegram_de_en_gleiche_aussage
+    assert klartext == soll, klartext
+E   AssertionError: [['+300 m über höchster Stelle (2100 m)', '−300 m unter höchster Stelle (1500 m)'], ['−300 m unter höchster Stelle (2100 m)', '−900 m unter höchster Stelle (1500 m)']]
+E   assert [['+300 m übe...le (1500 m)']] == [['2100 m', '...m', '1500 m']]
+E     
+E     At index 0 diff: ['+300 m über höchster Stelle (2100 m)', '−300 m unter höchster Stelle (1500 m)'] != ['2100 m', '1500 m']
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+______ test_ausblick_klartext_kompakt_telegram_de_en_gleiche_aussage[en] _______
+tests/tdd/test_2799_s7b2e_ausblick.py:285: in test_ausblick_klartext_kompakt_telegram_de_en_gleiche_aussage
+    assert klartext == soll, klartext
+E   AssertionError: [['+300 m above highest point (2100 m)', '−300 m below highest point (1500 m)'], ['−300 m below highest point (2100 m)', '−900 m below highest point (1500 m)']]
+E   assert [['+300 m abo...nt (1500 m)']] == [['2100 m', '...m', '1500 m']]
+E     
+E     At index 0 diff: ['+300 m above highest point (2100 m)', '−300 m below highest point (1500 m)'] != ['2100 m', '1500 m']
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_________ test_ausblick_etappe_ohne_hoehe_absolut_neutral_kein_fehler __________
+tests/tdd/test_2799_s7b2e_ausblick.py:314: in test_ausblick_etappe_ohne_hoehe_absolut_neutral_kein_fehler
+    assert zeilen[1] == _soll("de", 2400), zeilen[1]
+E   AssertionError: [('−300 m unter höchster Stelle (2100 m)', 'orange'), ('−900 m unter höchster Stelle (1500 m)', 'red')]
+E   assert [('−300 m unt...0 m)', 'red')] == [('2100 m', '...00 m', 'red')]
+E     
+E     At index 0 diff: ('−300 m unter höchster Stelle (2100 m)', 'orange') != ('2100 m', 'orange')
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+______________ test_ausblick_schneefallgrenze_null_bleibt_strich _______________
+tests/tdd/test_2799_s7b2e_ausblick.py:334: in test_ausblick_schneefallgrenze_null_bleibt_strich
+    assert [r["cells"][0] for r in nachher] == [_abs(FZ), _abs(FZ)]
+E   AssertionError: assert ['+300 m über...lle (2100 m)'] == ['2100 m', '2100 m']
+E     
+E     At index 0 diff: '+300 m über höchster Stelle (2100 m)' != '2100 m'
+E     Use -v to get more diff
+__________ test_ausblick_orte_gleiche_zellform_kontext_ortshoehe[de] ___________
+tests/tdd/test_2799_s7b2e_ausblick.py:404: in test_ausblick_orte_gleiche_zellform_kontext_ortshoehe
+    assert [[t for t, _s in z] for z in _html_zeilen(html)] == [soll], _html_zeilen(html)
+E   AssertionError: [[('+300 m über Ortshöhe (2100 m)', None), ('−300 m unter Ortshöhe (1500 m)', 'orange')]]
+E   assert [['+300 m übe...he (1500 m)']] == [['2100 m', '1500 m']]
+E     
+E     At index 0 diff: ['+300 m über Ortshöhe (2100 m)', '−300 m unter Ortshöhe (1500 m)'] != ['2100 m', '1500 m']
+E     Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  utils.timezone:timezone.py:139 Keine aufloesbare Zeitzone fuer golden-preset — es gilt Weltzeit (UTC). Ruhezeit, Tageszaehler und Faelligkeit rechnen damit NICHT in der Ortszeit.
+__________ test_ausblick_orte_gleiche_zellform_kontext_ortshoehe[en] ___________
+tests/tdd/test_2799_s7b2e_ausblick.py:404: in test_ausblick_orte_gleiche_zellform_kontext_ortshoehe
+    assert [[t for t, _s in z] for z in _html_zeilen(html)] == [soll], _html_zeilen(html)
+E   AssertionError: [[('+300 m above location elevation (2100 m)', None), ('−300 m below location elevation (1500 m)', 'orange')]]
+E   assert [['+300 m abo...on (1500 m)']] == [['2100 m', '1500 m']]
+E     
+E     At index 0 diff: ['+300 m above location elevation (2100 m)', '−300 m below location elevation (1500 m)'] != ['2100 m', '1500 m']
+E     Use -v to get more diff
+_________ test_ausblick_orte_nicht_ganzzahlige_ortshoehe_zeigt_absolut _________
+tests/tdd/test_2799_s7b2e_ausblick.py:424: in test_ausblick_orte_nicht_ganzzahlige_ortshoehe_zeigt_absolut
+    assert _html_zeilen(html)[0][0][0] == soll_fz, _html_zeilen(html)
+E   AssertionError: [[('+301 m über Ortshöhe (2101 m)', None), ('−300 m unter Ortshöhe (1500 m)', 'red')]]
+E   assert '+301 m über ...höhe (2101 m)' == '2101 m'
+E     
+E     - 2101 m
+E     + +301 m über Ortshöhe (2101 m)
+_____________ test_trend_zeile_ohne_bezug_m_bleibt_neutral_absolut _____________
+tests/tdd/test_2799_s7b2e_ausblick.py:449: in test_trend_zeile_ohne_bezug_m_bleibt_neutral_absolut
+    assert mit["cells"] == [t for t, _s in _soll("de", 2400)], mit["cells"]
+E   AssertionError: ['−300 m unter höchster Stelle (2100 m)', '−900 m unter höchster Stelle (1500 m)']
+E   assert ['−300 m unte...lle (1500 m)'] == ['2100 m', '1500 m']
+E     
+E     At index 0 diff: '−300 m unter höchster Stelle (2100 m)' != '2100 m'
+E     Use -v to get more diff
+__________ test_ac10_rueckfall_ohne_bezug_faerbt_nullgradgrenze_nicht __________
+tests/tdd/test_2799_s7b2a_vorbau.py:213: in test_ac10_rueckfall_ohne_bezug_faerbt_nullgradgrenze_nicht
+    assert PILLE_STUFE.get(pillen.get(original[0])) == "neutral", f"Pille neutral: {pillen}"
+E   AssertionError: Pille neutral: {'15°C · Max 04:00': '#fad3e1', 'gef. -3.0 – 13.0°C · Max 04:00': '#dcf2e1', 'Taupunkt min 19.0°C (04:00)': '#fbe0c4', 'Wind >30 km/h ab 04:00 · max 35 (04:00)': '#fdf2c4', 'Böen >40 km/h ab 04:00 · max 55 (04:00)': '#fbe0c4', 'Regen ab 04:00 · 18 mm': '#fdf2c4', 'Regen-W. >30% ab 04:00 · max 60% (04:00)': '#fbe0c4', '50–70% bewölkt · Max 10:00': '#fdf2c4', 'Tiefe Wolken 40–60 %': '#fdf2c4', 'Sicht min 8.0 km (04:00)': '#dcf2e1', 'Sonne 0.5h': '#fbe0c4', 'UV max 7.0 (04:00)': '#fbe0c4', '0°-Linie keine Höhe bekannt, nicht bewertet': '#dde8f3'}
+E   assert None == 'neutral'
+E    +  where None = <built-in method get of dict object at 0x7596769acfc0>(None)
+E    +    where <built-in method get of dict object at 0x7596769acfc0> = {'#dde8f3': 'neutral', '#dcf2e1': 'ampel_green', '#fdf2c4': 'ampel_yellow', '#fbe0c4': 'ampel_orange', ...}.get
+E    +    and   None = <built-in method get of dict object at 0x7596717cebc0>('0°-Linie 2.300 m · Max 04:00')
+E    +      where <built-in method get of dict object at 0x7596717cebc0> = {'15°C · Max 04:00': '#fad3e1', 'gef. -3.0 – 13.0°C · Max 04:00': '#dcf2e1', 'Taupunkt min 19.0°C (04:00)': '#fbe0c4', 'Wind >30 km/h ab 04:00 · max 35 (04:00)': '#fdf2c4', ...}.get
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /home/hem/gregor_zwanzig/.claude/worktrees/epic-2791/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /home/hem/gregor_zwanzig/.claude/worktrees/epic-2791/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_2799_s7b2b_tripmail.py::test_ac1_nullgrad_absolut_ton_relativ_stunde_des_hoechstwerts
+FAILED tests/tdd/test_2799_s7b2b_tripmail.py::test_ac1_ton_aus_schaerfstem_wert_nicht_aus_hoechstwert
+FAILED tests/tdd/test_2799_s7b2b_tripmail.py::test_ac2_englisch_gleiche_spanne_gleicher_ton_kein_above_below
+FAILED tests/tdd/test_2799_s7b2b_tripmail.py::test_ac3_ohne_bezug_absolut_neutral_ohne_hinweis_und_stern[de-0\xb0-Linie]
+FAILED tests/tdd/test_2799_s7b2b_tripmail.py::test_ac3_ohne_bezug_absolut_neutral_ohne_hinweis_und_stern[en-Freezing level]
+FAILED tests/tdd/test_2799_s7b2b_tripmail.py::test_ac4_pille_schneefallgrenze_absolut[de-Schneefallgrenze 1.800\u20132.100 m \xb7 Max 10:00]
+FAILED tests/tdd/test_2799_s7b2b_tripmail.py::test_ac4_pille_schneefallgrenze_absolut[en-Snow line 1.800\u20132.100 m \xb7 Max 10:00]
+FAILED tests/tdd/test_2799_s7b2b_tripmail.py::test_ac4_ohne_bezug_neutral_ohne_hinweis[de-Schneefallgrenze]
+FAILED tests/tdd/test_2799_s7b2b_tripmail.py::test_ac4_ohne_bezug_neutral_ohne_hinweis[en-Snow line]
+FAILED tests/tdd/test_2799_s7b2b_tripmail.py::test_ac4_ton_gleich_pille_ampelton_und_text_absolut
+FAILED tests/tdd/test_2799_s7b2b_tripmail.py::test_ac1_ton_aus_ungerundeter_hoehe
+FAILED tests/tdd/test_2799_s7b2b_tripmail.py::test_ac7_katalog_ohne_relative_pillen_schluessel_mit_neuem_schluessel
+FAILED tests/tdd/test_2799_s7b2b_tripmail.py::test_nullgrad_null_und_negativ_bleibt_pille_in_mail[0]
+FAILED tests/tdd/test_2799_s7b2b_tripmail.py::test_nullgrad_null_und_negativ_bleibt_pille_in_mail[-50]
+FAILED tests/tdd/test_2799_s7b2b_tripmail.py::test_schneefall_fehlende_stunden_fallen_weg_ohne_absturz
+FAILED tests/tdd/test_2799_s7b2b_tripmail.py::test_schneefall_grenzwert_ein_meter_bleibt_null_faellt_weg[1-True]
+FAILED tests/tdd/test_2799_s7b2e_ausblick.py::test_ausblick_html_zwei_etappen_verschiedene_farbe_absoluter_text[de]
+FAILED tests/tdd/test_2799_s7b2e_ausblick.py::test_ausblick_html_zwei_etappen_verschiedene_farbe_absoluter_text[en]
+FAILED tests/tdd/test_2799_s7b2e_ausblick.py::test_ausblick_klartext_kompakt_telegram_de_en_gleiche_aussage[de]
+FAILED tests/tdd/test_2799_s7b2e_ausblick.py::test_ausblick_klartext_kompakt_telegram_de_en_gleiche_aussage[en]
+FAILED tests/tdd/test_2799_s7b2e_ausblick.py::test_ausblick_etappe_ohne_hoehe_absolut_neutral_kein_fehler
+FAILED tests/tdd/test_2799_s7b2e_ausblick.py::test_ausblick_schneefallgrenze_null_bleibt_strich
+FAILED tests/tdd/test_2799_s7b2e_ausblick.py::test_ausblick_orte_gleiche_zellform_kontext_ortshoehe[de]
+FAILED tests/tdd/test_2799_s7b2e_ausblick.py::test_ausblick_orte_gleiche_zellform_kontext_ortshoehe[en]
+FAILED tests/tdd/test_2799_s7b2e_ausblick.py::test_ausblick_orte_nicht_ganzzahlige_ortshoehe_zeigt_absolut
+FAILED tests/tdd/test_2799_s7b2e_ausblick.py::test_trend_zeile_ohne_bezug_m_bleibt_neutral_absolut
+FAILED tests/tdd/test_2799_s7b2a_vorbau.py::test_ac10_rueckfall_ohne_bezug_faerbt_nullgradgrenze_nicht
+SKIPPED [1] tests/tdd/test_2799_s7b2b_tripmail.py:377: S7b2f2d (#3926): Bezug aus relativer Pille entfaellt mit der Absolutanzeige
+SKIPPED [1] tests/tdd/test_2799_s7b2b_tripmail.py:459: S7b2f2d (#3926): Validator liest den Bezug noch aus der relativen Pille; folgt der Absolutanzeige
+SKIPPED [1] tests/tdd/test_2799_s7b2b_tripmail.py:514: S7b2f2d (#3926): Validator liest den Bezug noch aus der relativen Pille; folgt der Absolutanzeige

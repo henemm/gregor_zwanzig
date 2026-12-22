@@ -1786,27 +1786,29 @@ def _pille_nacht(
             _pille_ampelton("temperature_night", [wert], ampel=ampel))
 
 
+def _spanne_text(key: str, vals_ts: list, *, tz: "ZoneInfo", lang: Lang) -> str:
+    """„<Praefix> min–max m · Max HH:00" (Tausenderpunkt, Stunde des Hoechstwerts)."""
+    min_v = int(min(v for v, _ in vals_ts))
+    max_v = int(max(v for v, _ in vals_ts))
+    max_ts = max(vals_ts, key=lambda x: x[0])[1]
+    wert = (_fmt_thousands(min_v) if min_v == max_v
+            else f"{_fmt_thousands(min_v)}–{_fmt_thousands(max_v)}")
+    return t(key, lang, wert=wert, zeit=f"{local_hour(max_ts, tz):02d}:00")
+
+
 def _pille_bezug(
     metric_id: str, vals_ts: list, *, tz: "ZoneInfo", lang: Lang, ampel: dict,
 ) -> Optional[tuple[str, str]]:
-    """Issue #2799 S7b2b: „0°-Linie +250 m über höchster Stelle (2650 m) · 10:00".
+    """#3923 (S7b2f2a): absolute Spanne „0°-Linie 2.310–2.550 m · Max 15:00".
 
-    Wert und Stunde = schaerfster Wert (``ampel_schaerfe``); Anzeige gegen den
-    auf ganze Meter gerundeten Bezug (F001), Ton aus den ungerundeten Grenzen.
-    Ohne Marker ``bezug_m``: Hinweis „keine Höhe bekannt", neutral."""
-    from app.ampel import ampel_schaerfe, schlimmster_index
+    Ton aus dem schaerfsten Wert relativ zur hoechsten Stelle, nur mit Marker
+    ``bezug_m``; sonst neutral, ohne Hinweistext."""
     if not vals_ts:
         return None
-    key = f"mail.pille.{metric_id}"
+    text = _spanne_text(get_metric(metric_id).pille_key, vals_ts, tz=tz, lang=lang)
     if "bezug_m" not in ampel:
-        return (t(f"{key}_hinweis", lang, hinweis=fmt_bezug_hinweis(lang)),
-                _PILL_NEUTRAL_TONE)
-    werte = [v for v, _ in vals_ts]
-    wert, ts = vals_ts[schlimmster_index(
-        werte, lambda v: ampel_schaerfe(ampel, metric_id, v))]
-    bezug = fmt_bezug_wert(wert, round(ampel["bezug_m"]), "etappe", lang)
-    text = t(f"{key}_bezug", lang, bezug=bezug, zeit=f"{local_hour(ts, tz):02d}:00")
-    return (text, _pille_ampelton(metric_id, werte, ampel=ampel))
+        return (text, _PILL_NEUTRAL_TONE)
+    return (text, _pille_ampelton(metric_id, [v for v, _ in vals_ts], ampel=ampel))
 
 
 # Issue #2799 S7a3b: Pillen, deren Wert aus dem Nachtfenster stammt (brauchen
@@ -1892,8 +1894,8 @@ def _pill_for_metric(
                 _pille_ampelton("cloud_low", vals, ampel=ampel))
 
     if metric_id in AMPEL_RELATIV and faerbt_an("pille", metric_id):
-        # Issue #2799 S7b2b: bewertet relativ zur hoechsten Stelle (E2); ohne
-        # Bewertung bleibt die 0°-Linie Bereichs-Pille, die Schneefallgrenze fehlt.
+        # #3923: absolute Anzeige, Ton relativ zur hoechsten Stelle; ohne
+        # Schalter bleibt die 0°-Linie Bereichs-Pille, die Schneefallgrenze fehlt.
         return _pille_bezug(metric_id, messwerte(metric_id, all_dps),
                             tz=tz, lang=lang, ampel=ampel)
 
@@ -1903,14 +1905,8 @@ def _pill_for_metric(
                    if dp.freezing_level_m is not None]
         if not vals_ts:
             return None
-        min_v = int(min(v for v, _ in vals_ts))
-        max_v = int(max(v for v, _ in vals_ts))
-        max_ts = max(vals_ts, key=lambda x: x[0])[1]
-        max_hh = local_hour(max_ts, tz)
-        wert = (_fmt_thousands(min_v) if min_v == max_v
-                else f"{_fmt_thousands(min_v)}–{_fmt_thousands(max_v)}")
-        text = t("mail.pille.nullgradlinie", lang, wert=wert, zeit=f"{max_hh:02d}:00")
-        return (text, _PILL_NEUTRAL_TONE)
+        return (_spanne_text("mail.pille.nullgradlinie", vals_ts, tz=tz, lang=lang),
+                _PILL_NEUTRAL_TONE)
 
     if metric_id == "dewpoint":
         # AC-12: "Taupunkt min 5.8°C (08:00)"
