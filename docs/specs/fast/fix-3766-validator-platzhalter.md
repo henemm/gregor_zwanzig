@@ -2,7 +2,7 @@
 entity_id: fix-3766-validator-platzhalter
 type: bugfix
 created: 2026-12-04
-status: draft
+status: implemented
 workflow: fix-3766-validator-platzhalter
 ---
 
@@ -37,4 +37,4 @@ Issue #3766 (Nachlauf zu #2799 S7b2d2, zwei LOW-Nebenbefunde aus dem Adversary-D
 2. Gegenprobe: Ohne die Parameter (alte Form) wird der neue Test rot.
 
 ## Inline-Test (wird während Implementierung geschrieben)
-- [ ] `tests/tdd/test_3766_validator_platzhalter.py`
+- [x] `tests/tdd/test_3766_validator_platzhalter.py`
