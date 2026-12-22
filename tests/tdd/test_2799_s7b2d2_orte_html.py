@@ -476,12 +476,13 @@ def test_inaktiv_html_byte_gleich_und_validator_exit_0(lang):
     assert ok, fehler
 
 
-def test_kanal_paritaet_html_stufe_gleich_klartext_sms(monkeypatch):
+def test_kanal_paritaet_html_stufe_gleich_klartext(monkeypatch):
     """AC-9 (Gesamt-AC-23): ein Helfer fuer alle Orte-Kanaele (#1170) --
     ``_bezug_zelle`` liegt in ``compare_html`` und ``comparison`` nutzt
     dasselbe Objekt; HTML-Zelle = (Text, Stufe) des Helfers, und der
     Klartext derselben Mail traegt denselben Text. RED heute: Helfer nur in
-    ``comparison``, HTML absolut."""
+    ``comparison``, HTML absolut. SMS/Premium-SMS prueft
+    ``test_kanal_paritaet_sms_wert_und_stufe_gleich_bezug_zelle`` (#3766)."""
     from output.renderers import comparison
     from output.renderers.email import compare_html
 

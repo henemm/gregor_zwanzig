@@ -155,7 +155,7 @@ Neue Datei `tests/tdd/test_2799_s7b2d2_orte_html.py`. RED zuerst: heute zeigt di
 - [ ] `test_validator_faengt_falschen_bezug_toenung_ohne_hoehe_falschen_stundenwert` (AC-7)
 - [ ] `test_validator_ohne_orte_nicht_pruefbar_kein_fehlalarm` (AC-8)
 - [ ] `test_inaktiv_html_byte_gleich_und_validator_exit_0` (AC-9)
-- [ ] `test_kanal_paritaet_html_stufe_gleich_klartext_sms` (AC-9)
+- [ ] `test_kanal_paritaet_html_stufe_gleich_klartext` (AC-9)
 - [ ] Byte-Gleichheit (AC-9): `tests/golden/vergleichs_mail/*` unverändert grün; `test_2799_s7b2d1_orte.py` unverändert grün.
 - [ ] **Mutations-Gegenproben für den Adversary** (String-Ersetzung mit externer Sicherungskopie, nie `git checkout/stash/reset`): (1) `faerbt_an`-Bedingung in `_bezug_aktiv` entfernen, AC-9 rot; (2) Bezug aus Aggregat statt Ort (`bezug_fuer` falschem Ort zuordnen), AC-4 rot; (3) Tönung auch ohne Höhe, AC-3 und AC-7 rot; (4) Text aus anderem Stundenwert als die Stufe, AC-5 und AC-7 rot; (5) HTML-Escape weglassen, AC-5 rot; (6) Validator-Toleranz ±1 m auf ±100 m aufweiten, AC-7 rot; (7) Validator Bezug aus der Mail statt aus der Konfiguration lesen, AC-7 rot; (8) EN-Katalogschlüssel entfernen, AC-1 rot.
 
