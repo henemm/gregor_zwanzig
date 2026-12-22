@@ -197,6 +197,31 @@ def test_ac8_gleichlauf_mit_echtem_loader(soll, name, trip):
     assert _grund(soll, trip) == produkt, name
 
 
+def _profile_und_fremde() -> list:
+    from app.profile import ActivityProfile
+
+    return [*(p.value for p in ActivityProfile), None, "", "gibt_es_nicht"]
+
+
+@pytest.mark.parametrize("profil", _profile_und_fremde())
+def test_3804_profil_vorlage_gleichlauf_mit_produkt(soll, profil):
+    """#3804: Handkopie ``_PROFIL_VORLAGE`` (ADR-0127 Nr. 5) = Produktzuordnung,
+    geprueft an ihrer Wirkung: den Grenzen aus ``ampel_grenzen``."""
+    from app.profile import vorlage_fuer_profil
+
+    vorlage = vorlage_fuer_profil(profil)
+    erwartet = {m: {"upper": dict(e["upper"]), "lower": dict(e["lower"])}
+                for m, e in soll.AMPEL_TEMPLATES[vorlage]["metrics"].items()}
+    assert soll.ampel_grenzen({}, profil) == erwartet, f"{profil!r} -> {vorlage}"
+
+
+def test_3804_profil_vorlage_eintraege_wie_produkt(soll):
+    """Auch ohne Unterschied in den Grenzen darf kein Eintrag abweichen."""
+    from app.profile import PROFIL_ZU_VORLAGE
+
+    assert soll._PROFIL_VORLAGE == PROFIL_ZU_VORLAGE
+
+
 def _produkt_grund(trip: dict) -> list[str]:
     """Grundauswahl des echten Loaders (Referenz nur fuer Gleichlauf-Tests)."""
     from app.loader import load_trip_from_dict
