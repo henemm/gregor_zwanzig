@@ -104,7 +104,9 @@ def anbieter(monkeypatch, tmp_path):
     import providers.openmeteo as om
 
     liste = tmp_path / "model_availability.json"
-    liste.write_text(json.dumps({"probe_date": "2026-12-15", "models": {}}))
+    # #3927: sonst läuft die Liste nach 7 Tagen ab
+    heute = datetime.now(timezone.utc).date().isoformat()
+    liste.write_text(json.dumps({"probe_date": heute, "models": {}}))
     monkeypatch.setattr(om, "AVAILABILITY_CACHE_PATH", liste)
     monkeypatch.setattr(om.OpenMeteoProvider._request.retry, "wait", wait_none())
     registry._ensure_providers_loaded()
