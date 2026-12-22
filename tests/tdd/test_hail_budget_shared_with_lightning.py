@@ -82,11 +82,16 @@ def test_ac5_hagel_abruf_teilt_sich_die_zeitgrenze_mit_der_blitzdichte(monkeypat
     class _LangsamerHandler(BaseHTTPRequestHandler):
         def do_GET(self):  # noqa: N802
             time.sleep(_ANTWORTZEIT_S)
-            self.send_response(200)
-            self.send_header("Content-Type", "application/octet-stream")
-            self.send_header("Content-Length", str(len(grib)))
-            self.end_headers()
-            self.wfile.write(grib)
+            try:
+                self.send_response(200)
+                self.send_header("Content-Type", "application/octet-stream")
+                self.send_header("Content-Length", str(len(grib)))
+                self.end_headers()
+                self.wfile.write(grib)
+            except (BrokenPipeError, ConnectionResetError):
+                # Der Client hat wegen der Zeitgrenze schon aufgelegt -- das
+                # ist der Normalfall dieses Tests, keine Stoerung.
+                pass
 
         def log_message(self, *a):
             pass

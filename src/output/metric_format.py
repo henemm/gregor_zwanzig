@@ -459,6 +459,22 @@ def messwerte(metric_id: str, punkte: Iterable) -> list:
             if w is not None and not (metric_id in NULL_KEIN_WERT and w <= 0)]
 
 
+def tagesgrenze_m(metric_id: str, tageswerte: Iterable, stundenwerte: Iterable) -> Optional[float]:
+    """Issue #3924: Hoehengrenze des Tages (Nullgrad-, Schneefallgrenze) in m
+    ueber Meer, EINE Regel fuer SMS-Token und Telegram-Tagesfuss.
+
+    Regelfall: kleinster Stundenwert, ohne Stundenwerte der kleinste Tageswert.
+    ``NULL_KEIN_WERT``: kleinster Tageswert; ist er <= 0 oder fehlt er, der
+    kleinste positive Stundenwert. ``None`` = keine Anzeige."""
+    from app.metric_catalog import NULL_KEIN_WERT
+    tag = min((w for w in tageswerte if w is not None), default=None)
+    if metric_id not in NULL_KEIN_WERT:
+        return min(stundenwerte, default=tag)
+    if tag is not None and tag > 0:
+        return tag
+    return min((w for w in stundenwerte if w > 0), default=None)
+
+
 def hat_luecke(groesse: object, punkt: object) -> bool:
     """Fehlen an diesem Stundenpunkt die Daten der Groesse (#3903, ``LUECKEN_FELD``)?"""
     return bool(getattr(punkt, LUECKEN_FELD.get(groesse, ""), False))

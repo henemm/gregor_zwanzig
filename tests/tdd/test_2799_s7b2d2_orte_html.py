@@ -504,13 +504,13 @@ def test_kanal_paritaet_html_stufe_gleich_klartext(monkeypatch):
 @pytest.mark.parametrize("premium", [False, True], ids=["sms", "premium_sms"])
 def test_kanal_paritaet_sms_wert_und_stufe_gleich_bezug_zelle(monkeypatch, premium):
     """AC-9 (Gesamt-AC-23), SMS-Seite des Orts-Vergleichs: die SMS gibt
-    Nullgrad- (``FZ``) und Schneefallgrenze (``SL``) als ganze Meter relativ
-    zur Ortshoehe mit ASCII-Vorzeichen aus (``FZ-50@11``, ``SL+0``), nicht als
-    Text und nicht getoent. Pruefung gegen ``_bezug_zelle`` desselben Ortes:
-    (a) relativer Wert der SMS = relativer Wert im Text der Helfer-Zelle,
-    (b) die Stufe der Helfer-Zelle = Stufe, die die Ampel fuer den absoluten
-    Wert der SMS (Ortshoehe + relativ) ergibt, (c) Ort ohne Hoehe: ``*`` statt
-    Bezug, Helfer-Zelle = Hinweis ohne Stufe."""
+    Nullgrad- (``FZ``) und Schneefallgrenze (``SL``) seit #3924 absolut in
+    ganzen Metern aus (``FZ1750@11``), mit und ohne Ortshoehe, ohne Stern.
+    (a) Token = Tiefstwert des Ortes, von Hand; (b) die Stufe der Helfer-Zelle
+    ``_bezug_zelle`` = Stufe der Ampel fuer die Zahl der SMS; (c) Ort ohne
+    Hoehe: Helfer-Zelle = Hinweis ohne Stufe. Die Zahl der Helfer-Zelle ist bis
+    #3925 der schaerfste, bei gruen der frueheste Stundenwert (SL 2600 m) und
+    wird deshalb nicht verglichen."""
     from app.ampel import ampel_stufe
     from app.metric_catalog import get_metric
     from output.renderers.email.compare_html import _bezug_zelle
@@ -520,29 +520,20 @@ def test_kanal_paritaet_sms_wert_und_stufe_gleich_bezug_zelle(monkeypatch, premi
     orte = _zwei_orte()
     sms = _sms(_ergebnis(*orte), premium=premium)
     kuerzel = {"freezing_level": "FZ", "snowfall_limit": "SL"}
-    gesehen = 0
+    soll = [{"freezing_level": "FZ1750@11", "snowfall_limit": "SL2280"},
+            {"freezing_level": "FZ2650@14", "snowfall_limit": "SL2280"}]
     for nummer, ort in enumerate(orte, start=1):
         hoehe = ort.location.elevation_m
         ampel = _ampel_ort(hoehe)
         teil = _sms_ortsteil(sms, nummer)
         for metrik in RELATIV:
+            token = _token(teil, kuerzel[metrik])
+            assert token == soll[nummer - 1][metrik], (metrik, sms)
             text, stufe = _bezug_zelle(ort, metrik, "de", ampel=ampel)
             if hoehe is None:
                 assert text == HINWEIS["de"] and stufe is None, (metrik, text, stufe)
-                assert re.fullmatch(rf"{kuerzel[metrik]}\d+\*(@\d+)?", _token(teil, kuerzel[metrik])), teil
-                gesehen += 1
                 continue
-            if text is None:  # kein Wert: SMS gibt dann ebenfalls kein Token aus
-                assert not re.search(rf"(?<!\S){kuerzel[metrik]}\S", teil), teil
-                continue
-            rel_text = int(re.match(r"([+\u2212])(\d+) m", text).group(2)) * (
-                -1 if text.startswith(MINUS) else 1)
-            token = re.fullmatch(rf"{kuerzel[metrik]}([+-]\d+)(@\d+)?", _token(teil, kuerzel[metrik]))
-            assert token, (metrik, _token(teil, kuerzel[metrik]), teil)
-            assert int(token.group(1)) == rel_text, (metrik, token.group(0), text)
             cid = _RENDERER_TO_CATALOG_METRIC_ID[metrik]
             assert get_metric(cid) is not None
-            assert ampel_stufe(ampel, cid, hoehe + int(token.group(1))) == stufe, (
-                metrik, token.group(0), text, stufe)
-            gesehen += 1
-    assert gesehen >= 3, f"zu wenige Kanal-Vergleiche ({gesehen}): {sms!r}"
+            zahl = int(token[2:].partition("@")[0])
+            assert ampel_stufe(ampel, cid, zahl) == stufe, (metrik, token, text, stufe)
