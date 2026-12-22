@@ -1,0 +1,54 @@
+{
+  "verified_commit": "95f6c8fb79827cb4d7467c0eaac81e67b2767a98",
+  "findings": [
+    {
+      "ac": "#3826",
+      "status": "PASS",
+      "url": "/funktionen/briefings",
+      "evidence": "Browser gegen Staging 95f6c8fb7: DE zeigt \u201emit \u201eTest schicken\u201c kommt das Ergebnis sofort in den gew\u00e4hlten Kanal.\u201c, EN zeigt \u201cSend test\u201d delivers the result straight to the channel you choose.; alter Vorschau-Satz auf der \u00dcbersicht und allen 9 Unterseiten in DE und EN nicht vorhanden",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "#3727 AC-13",
+      "status": "PASS",
+      "url": "/trips und Orte, Reiter Wetter",
+      "evidence": "playwright.2913-metrikliste.staging.config.ts: 5/5 gr\u00fcn, AC-13 Sichtweite in m bei Desktop und Mobil, Trip und Orte; AC-5 Untertitel DE und EN",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-22T10:45:18.748239+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Funktionsseite DE/EN mit neuem Satz, Abnahme Metrik-Liste 5/5 gruen",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Funktionsseite DE/EN mit neuem Satz, Abnahme Metrik-Liste 5/5 gruen",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-22T10:45:18.748239+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
