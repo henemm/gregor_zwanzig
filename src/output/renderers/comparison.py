@@ -1081,7 +1081,7 @@ def _telegram_wertzeilen(
     zeilen_ampel = {m["key"]: m for m in build_cv2_metrics(ampel=ampel)} if ampel else {}
 
     def stufe(mid: str) -> Optional[str]:
-        # Issue #2799 S7b2d1: Stufe aus demselben Treffer wie der Zelltext.
+        # Issue #3925: Stufe (nach der Ortshoehe) der gezeigten absoluten Zahl.
         if _bezug_aktiv(mid, ampel=ampel):
             return _bezug_zelle(loc_result, mid, lang, ampel=ampel)[1]
         return _telegram_stufe(zeilen_ampel.get(mid), loc_result, mid, summary)

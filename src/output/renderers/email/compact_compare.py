@@ -92,7 +92,7 @@ def _ortszeile(loc_result: LocationResult, renderer_ids: list[str],
                kuerzel: dict[str, str], metric_formats: Optional[dict[str, bool]],
                lang: Lang, *, ampel_ort: dict) -> str:
     """Eine Zeile je Ort: ``Name: [!] K Wert K Wert ...``; Nullgrad- und
-    Schneefallgrenze aktiv relativ zur Ortshoehe (#2799 S7b2d1)."""
+    Schneefallgrenze absolut in m ueber Meer (#3925)."""
     from output.renderers.comparison import (
         _PLAIN_ROWS_BY_ID, _bezug_aktiv, _bezug_zelle, _daily_summary,
         _fmt_overview_cell, _metric_value,

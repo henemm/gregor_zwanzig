@@ -471,7 +471,7 @@ def build_cv2_metrics(*, ampel: dict) -> list[dict]:
     """Uebersichts-Zeilen (``CV2_ZEILEN``) mit an ``ampel`` gebundener Farbe.
     Issue #2799 S7a1: Zeilen ohne eigene "sev" erhalten die generische Stufe,
     wenn ``faerbt_an("orte_uebersicht", …)`` (zur Renderzeit gelesen).
-    Issue #2799 S7b2d2: aktive Grenzen relativ zur Ortshoehe erhalten statt
+    Issue #2799 S7b2d2: nach der Ortshoehe bewertete Grenzen erhalten statt
     "sev" den Zeilenschluessel ``bezug_loc`` (Text und Stufe je Ort)."""
     from app.ampel import faerbt_an
     zeilen = [
@@ -768,8 +768,9 @@ def _cv2_katalog_id(metric_id: str) -> Optional[str]:
 
 
 def _bezug_aktiv(metric_id: str, *, ampel: dict | None) -> bool:
-    """Issue #2799 S7b2d1: Grenze der Orte-Uebersicht relativ zur Ortshoehe?
-    S7b2d2: hierher verlegt (unterste Schicht, ein Helfer fuer alle Orte-Kanaele)."""
+    """Issue #2799 S7b2d1: Grenze der Orte-Uebersicht nach der Ortshoehe
+    bewertet? Die Anzeige bleibt absolut (#3925). S7b2d2: hierher verlegt
+    (unterste Schicht, ein Helfer fuer alle Orte-Kanaele)."""
     from app.ampel import AMPEL_RELATIV, faerbt_an
 
     catalog_id = _cv2_katalog_id(metric_id)
@@ -780,32 +781,35 @@ def _bezug_aktiv(metric_id: str, *, ampel: dict | None) -> bool:
 def _bezug_zelle(
     loc_result: LocationResult, metric_id: str, lang: Lang, *, ampel: dict,
 ) -> tuple[Optional[str], Optional[str]]:
-    """Issue #2799 S7b2d1: (Text, Stufe) einer Grenze relativ zur Ortshoehe.
+    """Issue #3925: (Text, Stufe) einer Grenze, absolut in m ueber Meer („2280 m",
+    in jeder ``lang`` gleich); die Stufe rechnet intern relativ zur Ortshoehe.
 
-    Schaerfster Stundenwert nach Ampel (wie Trip-Pille und Orte-SMS); Text
-    und Stufe aus demselben Treffer, Anzeige gegen den gerundeten Bezug.
+    Schaerfster Stundenwert nach Ampel, wenn er gelb oder schlechter ist,
+    sonst ``tagesgrenze_m`` (dieselbe Zahl wie in SMS und Trip-Telegram).
+    Die Stufe gehoert immer zur gezeigten, gerundeten Zahl.
     Ohne Stundenwerte das Aggregat (``_metric_value``), gefiltert nach
     derselben Regel wie ``messwerte``; "kein Wert" -> ``(None, None)``.
-    Ohne Marker ``bezug_m``: Hinweis „keine Höhe bekannt", Stufe ``None``."""
+    Ohne Marker ``bezug_m`` (Ort ohne Hoehe): Tagesgrenze, Stufe ``None``."""
     from types import SimpleNamespace
 
     from app.ampel import ampel_schaerfe, ampel_stufe, schlimmster_index
-    from output.metric_format import messwerte
-    from output.renderers.email.helpers import fmt_bezug_hinweis, fmt_bezug_wert
+    from output.metric_format import messwerte, tagesgrenze_m
 
-    if "bezug_m" not in ampel:
-        return fmt_bezug_hinweis(lang), None
     catalog_id = _cv2_katalog_id(metric_id)
+    tageswert = _metric_value(loc_result, metric_id)
     werte = [w for w, _ts in messwerte(catalog_id, loc_result.hourly_data)]
     if not werte:  # Rueckfall Aggregat, "kein Wert" nach derselben Regel
-        tag = SimpleNamespace(ts=None, **{get_metric(catalog_id).dp_field:
-                                          _metric_value(loc_result, metric_id)})
+        tag = SimpleNamespace(ts=None, **{get_metric(catalog_id).dp_field: tageswert})
         werte = [w for w, _ts in messwerte(catalog_id, [tag])]
         if not werte:
             return None, None
-    wert = werte[schlimmster_index(werte, lambda v: ampel_schaerfe(ampel, catalog_id, v))]
-    return (fmt_bezug_wert(wert, round(ampel["bezug_m"]), "ort", lang),
-            ampel_stufe(ampel, catalog_id, wert))
+    grenze = round(tagesgrenze_m(catalog_id, (tageswert,), werte))
+    if "bezug_m" not in ampel:
+        return f"{grenze} m", None
+    wert = round(werte[schlimmster_index(werte, lambda v: ampel_schaerfe(ampel, catalog_id, v))])
+    if ampel_stufe(ampel, catalog_id, wert) not in ("yellow", "orange", "red"):
+        wert = grenze
+    return f"{wert} m", ampel_stufe(ampel, catalog_id, wert)
 
 
 def _bezug_loc(
@@ -938,7 +942,7 @@ def _render_overview_row(
         sev_level = sev_fn(value) if (sev_fn and value is not None) else None
         if m.get("sev_loc") and value is not None:  # #3228: Wert je Ort
             sev_level = m["sev_loc"](loc)
-        # #2799 S7b2d2: relativ zur Ortshoehe, Text und Stufe aus demselben Treffer
+        # #3925: Text absolut, Stufe nach der Ortshoehe, beide aus derselben Zahl
         bezug = m["bezug_loc"](loc, lang) if m.get("bezug_loc") and value is not None else None
         if bezug is not None:
             sev_level = _to_compare(bezug[1])

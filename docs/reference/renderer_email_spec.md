@@ -536,6 +536,19 @@ Schalter byte-gleich. SMS, Premium-SMS und Telegram-Tagesfuß zeigen die Grenzen
 #3924 (2026-12-22) ebenfalls absolut (`docs/specs/fast/feat-3924-telegram-sms-absolut.md`). Specs: `docs/specs/modules/feat_2799_s7b2b_tripmail.md`
 (Ausgangsfassung), `docs/specs/modules/feat_2799_s7b2f2a_absolut_mail.md` (aktuelle Anzeige).
 
+**Orte-Übersicht (seit #3925, 2026-12-22):** Orte-Mail (HTML, Klartext, Kompakt) und Orte-Telegram zeigen
+beide Grenzen hinter demselben Schalter (`AMPEL_LESER`, Umlegen: #3926) absolut als `2280 m`, DE und EN
+gleich. Eine Quelle für alle: `_bezug_zelle` in `src/output/renderers/email/compare_html.py`.
+
+- **Wertwahl:** Ist der schärfste Stundenwert nach der Ampel gelb oder schlechter, wird er gezeigt; sonst
+  die Tagesgrenze (`tagesgrenze_m`), dieselbe Zahl wie in der Orte-SMS. Ohne Stundenwerte gilt der Tageswert.
+- **Farbe:** Tönung bzw. Ampelpunkt gehören immer zur gezeigten, gerundeten Zahl, bewertet relativ zur
+  Ortshöhe.
+- **Ort ohne Höhe:** Tagesgrenze ohne Farbe, ohne Hinweistext, ohne Stern.
+- **Kein Wert:** Schneefallgrenze nur mit Werten `<= 0` sieht aus wie ein fehlender Wert (ADR-0127).
+
+Spec: `docs/specs/fast/feat-3925-orte-absolut.md`.
+
 ### Windrichtung: Färbung nach Gegenwind bzw. Sektor (seit Issue #3228, 2026-11-20)
 
 Die Windrichtung ist eine abgeleitete Ampelgröße (ADR-0126). Gefärbt wird nicht nach der Gradzahl,
