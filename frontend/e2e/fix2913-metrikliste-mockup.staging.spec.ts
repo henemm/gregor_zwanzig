@@ -323,9 +323,9 @@ test('AC-5: Untertitel `Einheit · Hinweis` in DE und EN', async ({ page }) => {
 	await page.request.put('/api/auth/profile', { data: { language: 'de' } }).catch(() => {});
 });
 
-// ── AC-13: km bleibt, Dark Mode lesbar, nichts ragt über die Karte ───────────
+// ── AC-13: Sichtweite in m (#2946), Dark Mode lesbar, nichts ragt über die Karte ───────────
 
-test('AC-13: Sichtweite bleibt km, Dark Mode lesbar und nicht abgeschnitten', async ({ page }) => {
+test('AC-13: Sichtweite in m (#2946), Dark Mode lesbar und nicht abgeschnitten', async ({ page }) => {
 	await page.addInitScript(() => localStorage.setItem('gz-dark', '1'));
 	for (const vp of [DESKTOP, MOBIL]) {
 		await page.setViewportSize(vp);
@@ -335,7 +335,7 @@ test('AC-13: Sichtweite bleibt km, Dark Mode lesbar und nicht abgeschnitten', as
 				const reiter = await oeffneWetter(page, kind, hub.id);
 				expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe('dark');
 				const m = await messen(reiter);
-				expect(m.sichtweiteUntertitel ?? '', 'AC-13: Sichtweite-Einheit (#2946 Nicht-Ziel)').toMatch(/^km\b/);
+				expect(m.sichtweiteUntertitel ?? '', 'AC-13: Sichtweite-Einheit (Grenzwerte in Meter, #2946)').toMatch(/^m\b/);
 				const befund = await reiter.locator('[data-abschnitt="metriken"]').evaluate((karte) => {
 					const kr = karte.getBoundingClientRect();
 					const hg = getComputedStyle(karte).backgroundColor;
