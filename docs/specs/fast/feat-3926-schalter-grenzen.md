@@ -29,7 +29,9 @@ gemessen am Abstand zur höchsten Stelle der Etappe bzw. zur Ortshöhe. Angezeig
 Vorschau: `docs/artifacts/feat-3926-schalter-grenzen/vorschau.png` (Heute neben Entwurf).
 
 1. **Trip-Mail:** Kachel „0°-Linie“ und die Stundenspalten beider Grenzen sind gefärbt; neue Kachel
-   `Schneefallgrenze 1.850–2.300 m · Max 04:00` (EN aus demselben Katalogschlüssel).
+   `Schneefallgrenze 1.850–2.300 m · 09:00` (EN aus demselben Katalogschlüssel). Beide Kacheln nennen dieselbe
+   Uhrzeit wie Telegram, die kritische Stunde, statt `Max 04:00` (PO-Auflage 22.12.2026). Ist nichts kritisch
+   oder die Höhe unbekannt, steht wie in Telegram keine Uhrzeit: `0°-Linie 2.800–2.900 m`.
 2. **Trip-Telegram:** Ampelpunkt und Fettschrift in „Auf einen Blick“, ab gelb eine Zeile unter „Achtung“,
    genannte Stunde = kritische Stunde. Datenhinweis neu
    `0°C-Grenze 2350 m · Schneefallgrenze 1850 m`, mit dem Tiefstwert statt eines Mittelwerts.
@@ -44,13 +46,16 @@ Vorschau: `docs/artifacts/feat-3926-schalter-grenzen/vorschau.png` (Heute neben 
 
 ## Scope
 
-**App (4 Dateien, ca. ±60 Zeilen):**
+**App (2 Python-Dateien, 4 Textkataloge, ca. ±80 Zeilen):**
 
 1. `src/app/ampel.py`: `AMPEL_LESER` + `freezing_level`, `snowfall_limit`; `bezug_rel_sms` entfernen;
    Kommentare zum Schalter nachziehen.
 2. `src/output/renderers/email/helpers.py`: `_PILL_CATALOG_ORDER` + `snowfall_limit` nach `freezing_level`,
-   Klasse 2 ergänzen; `fmt_bezug_wert`, `fmt_bezug_hinweis`, `_BEZUG_KONTEXT` entfernen.
+   Klasse 2 ergänzen; `_pille_bezug` nennt die früheste Stunde des schärfsten Werts, wenn dieser gelb oder
+   schlechter ist, sonst keine (dieselbe Regel wie `_overview_line` in `narrow.py`); der dann unerreichbare
+   Altzweig der 0°-Linie und die Höchstwert-Stunde in `_spanne_text` entfallen; `fmt_bezug_wert`, `fmt_bezug_hinweis`, `_BEZUG_KONTEXT` entfernen.
 3. `src/i18n/messages/de/geteilt.json` und `en/geteilt.json`: `geteilt.bezug.*` entfernen, nach den Validatoren.
+4. `src/i18n/messages/de/mail.json` und `en/mail.json`: beide Kacheltexte ohne „Max“, Uhrzeit nur bei Bedarf.
 
 Der wirkungslose Parameter `lang` von `_bezug_zelle` und `ampel` von `_tg_day_footer` (seit #3934 wieder benutzt)
 bleiben unberührt: drei weitere Dateien ohne Wirkung.
@@ -77,10 +82,12 @@ Endpunkt, keine neue Abhängigkeit. Rückweg: beide Einträge aus `AMPEL_LESER` 
 
 ## Acceptance Criteria
 
-- **AC-1:** Given ein Trip mit Vorlage Alpen-Trekking, höchste Stelle 2400 m, Nullgradgrenze 2350–2800 m und Schneefallgrenze 1850–2300 m / When die Trip-Mail (HTML, Klartext, Kompakt; DE und EN) erzeugt wird / Then ist die 0°-Linie orange, die neue Kachel Schneefallgrenze rot, und beide nennen nur Höhen über dem Meer
+- **AC-1:** Given ein Trip mit Vorlage Alpen-Trekking, höchste Stelle 2400 m, Nullgradgrenze 2350–2800 m und Schneefallgrenze 1850–2300 m / When die Trip-Mail (HTML, Klartext, Kompakt; DE und EN) erzeugt wird / Then ist die 0°-Linie orange, die neue Kachel Schneefallgrenze rot, beide nennen nur Höhen über dem Meer und die kritische Stunde `09:00`, dieselbe wie Telegram
   - Test: exakter Kacheltext und Ton über den echten Versandweg, ohne simulierten Schalter.
 - **AC-2:** Given derselbe Trip / When Telegram erzeugt wird / Then tragen beide Grenzen in „Auf einen Blick“ ihren Ampelpunkt, stehen unter „Achtung“ und der Datenhinweis lautet `0°C-Grenze 2350 m · Schneefallgrenze 1850 m`
   - Test: exakte Zeilen, Stunde ist die kritische Stunde 9 Uhr.
+- **AC-11:** Given Trips mit Vorlage Alpen-Trekking (tiefer Wert kritisch) und Skitouren (hoher Wert kritisch), dazu ein unkritischer Tag und eine Etappe ohne Höhe / When Trip-Mail und Telegram desselben Briefings erzeugt werden / Then nennen Kachel und „Auf einen Blick“ für beide Grenzen dieselbe Uhrzeit, an unkritischen Tagen und ohne Höhe beide keine
+  - Test: Stunde aus Kachel und Telegram-Zeile desselben Laufs vergleichen, dazu von Hand 9 Uhr; Gleichstand nennt die früheste Stunde.
 - **AC-3:** Given Orte auf 1200 m, 2100 m und 2600 m mit demselben Wetterverlauf / When Orte-Mail und Orte-Telegram erzeugt werden / Then zeigen alle dieselbe Zahl, ungefärbt am Talort, gelb bzw. orange an der Hütte und orange bzw. rot am Gipfel
   - Test: Zahl und Stufe je Zelle; zwei Nutzer mit gleicher Ortskennung und verschiedener Höhe vermischen sich nicht.
 - **AC-4:** Given eine Etappe oder ein Ort ohne bekannte Höhe / When alle vier Kanäle erzeugt werden / Then steht die Höhe über dem Meer ungefärbt da, ohne Hinweistext, Stern oder Warnzeile
@@ -107,7 +114,7 @@ gestrichen, wenn ihr Gegenstand weg ist. Tests der entfernten Helfer: `test_2799
 
 ## Definition of Done
 
-- [ ] AC-1 bis AC-10 belegt, alle 6 CI-Checks grün, Gegenprüfung mit Verfälschungen bestanden.
+- [ ] AC-1 bis AC-11 belegt, alle 6 CI-Checks grün, Gegenprüfung mit Verfälschungen bestanden.
 - [ ] Goldens nach PO-Freigabe vermerkt, Renderer-Commit-Gate erfüllt.
 - [ ] Prod-Deploy mit Selftest Exit 0, danach #2799 geprüft.
 
@@ -120,4 +127,5 @@ gestrichen, wenn ihr Gegenstand weg ist. Tests der entfernten Helfer: `test_2799
 
 ## Changelog
 
+- 2026-12-22: PO-Auflage aufgenommen: Mail-Kachel nennt die kritische Stunde wie Telegram (AC-1, AC-11)
 - 2026-12-22: Mini-Spec erstellt (#3926)

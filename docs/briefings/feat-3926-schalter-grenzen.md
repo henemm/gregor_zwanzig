@@ -1,7 +1,7 @@
 ---
 spec_file: docs/specs/fast/feat-3926-schalter-grenzen.md
-spec_sha256: 406245ff3d842ebb8964a87e207961e4abc8924b90a33e074b54835515a0c914
-spec_frozen_sha256: 9e2ef4c08d88c06345f22450a02394aa5ca76f634004cdcc2072885a3e3dcd69
+spec_sha256: 867d18bee9c2762377e54c896525860f2928ef94b935a6680c9fc5aa7defba3f
+spec_frozen_sha256: 1e4fc542072ad79ccff594e63dd30327b55eebb40197540ed5087286984ea43b
 ---
 
 # PO-Briefing: feat-3926-schalter-grenzen
@@ -16,22 +16,22 @@ Nullgrad- und Schneefallgrenze erscheinen in deinen Wettermeldungen mit Ampelfar
 
 ## Definition of Done
 
-Echte Testnachrichten nennen in allen vier Kanälen dieselbe Zahl; Mail und Telegram färben sie, ohne bekannte Höhe jedoch nicht.
+Echte Testnachrichten nennen in allen vier Kanälen dieselbe Zahl; Mail und Telegram färben sie und nennen dieselbe kritische Uhrzeit.
 
 ## Wie geprüft wird
 
-Automatische Tests und echt verschickte Testnachrichten prüfen Farben und Zahlen; für unveränderte Alarme gibt es keinen eigenen Prüfpunkt.
+Tests vergleichen Farben, Zahlen und Uhrzeiten zwischen den Kanälen; für unveränderte Alarme gibt es keinen eigenen Prüfpunkt.
 
 ## Kritische Anmerkungen
 
-- Orte nennen künftig den tiefsten statt mittleren Nullgradwert; Skitouren-SMS warnt mit höchstem statt tiefstem.
-- Die Mail-Kachel nennt „Max 04:00“, Telegram für dieselbe Grenze dagegen 9 Uhr.
-- Die Vorschau zeigt den Mehrtages-Ausblick nicht, obwohl auch er gefärbt wird.
+- An unkritischen Tagen oder ohne bekannte Höhe zeigen beide Mail-Kacheln künftig gar keine Uhrzeit.
+- Orte nennen den tiefsten statt mittleren Nullgradwert, die Skitouren-SMS bei Warnung den höchsten.
+- Der ebenfalls gefärbte Mehrtages-Ausblick war in der Vorschau nicht zu sehen.
 
 ## Freigabe-Frage
 
-Gibst du die Vorschau frei, mit neuer Kachel Schneefallgrenze und den geänderten Zahlen bei Orten und Skitouren?
+Keine – Ampel gruen.
 
 ## Ampel
 
-Ampel: rot
+Ampel: gruen
