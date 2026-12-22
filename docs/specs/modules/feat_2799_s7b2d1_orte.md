@@ -1,6 +1,7 @@
 ---
 entity_id: feat_2799_s7b2d1_orte
 type: feature
+superseded_by: [feat-3925-orte-absolut (relative Anzeige)]
 created: 2026-12-03
 updated: 2026-12-03
 status: draft
@@ -14,6 +15,8 @@ tags: [ampel, orte, telegram, sms, premium-sms, kompakt, nullgradgrenze, schneef
 ---
 
 # Einstellungen neu S7, Teil-PR S7b2d1: Orte Klartext, Telegram, SMS/Premium-SMS und Kompakt, Nullgrad-/Schneefallgrenze relativ zur Ortshöhe (#2799)
+
+> **Anzeige abgelöst 21.12.2026 (#3925)** durch `docs/specs/fast/feat-3925-orte-absolut.md`, SMS/Premium-SMS durch `docs/specs/fast/feat-3924-telegram-sms-absolut.md` (PO-Entscheid: Nullgrad-/Schneefallgrenze immer absolut in m über Meer; Ort ohne Höhe ohne Hinweis und ohne Stern). Die relativen Texte und Token unten gelten nicht mehr, die Färbung bleibt relativ zur Ortshöhe.
 
 ## Approval
 

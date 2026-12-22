@@ -1,6 +1,7 @@
 ---
 entity_id: feat_2799_s7b2d2_orte_html
 type: feature
+superseded_by: [feat-3925-orte-absolut (relative Anzeige)]
 created: 2026-12-03
 updated: 2026-12-03
 status: draft
@@ -14,6 +15,8 @@ tags: [ampel, orte, html, validator, nullgradgrenze, schneefallgrenze, bezugshoe
 ---
 
 # Einstellungen neu S7, Teil-PR S7b2d2: Orts-Vergleich-Mail (HTML) und Validator, Nullgrad-/Schneefallgrenze relativ zur Ortshöhe (#2799)
+
+> **Anzeige abgelöst 21.12.2026 (#3925)** durch `docs/specs/fast/feat-3925-orte-absolut.md` (PO-Entscheid: Nullgrad-/Schneefallgrenze immer absolut in m über Meer; Ort ohne Höhe ohne Hinweis). Die relativen Texte unten gelten nicht mehr, die Tönung bleibt relativ zur Ortshöhe. Der Validator prüft die relative Altform bis #3926.
 
 ## Approval
 
