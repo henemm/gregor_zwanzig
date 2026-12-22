@@ -1,0 +1,52 @@
+{
+  "verified_commit": "86e2d0ee1c8a81a84010f1e71dfc29474ffe1c2e",
+  "findings": [
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "staging trip-briefing de",
+      "evidence": "Schalter AMPEL_LESER AUS: echte Staging-Trip-Mail DE (Betreff GZM 220911-3bfdd0df) zugestellt, briefing_mail_validator Exit 0 (full+compact), Ausgabe unver\u00e4ndert",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "staging trip-briefing en",
+      "evidence": "Nutzer en, Trip-Mail EN (GZM 220912-78346d82) zugestellt, briefing_mail_validator --lang en Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1..AC-5",
+      "status": "PASS",
+      "url": "lokal",
+      "evidence": "Hinter simuliertem Schalter, auf Staging nicht sichtbar (Schalter AUS bis #3926); belegt durch TDD-Tests und Adversary VERIFIED (10 Punkte), Volllauf 31778 passed",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "i18n-Telegram",
+      "status": "PASS",
+      "url": "staging telegram live",
+      "evidence": "staging_telegram_live.py: 10 passed, 0 skipped, Nachweis f\u00fcr 86e2d0ee",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-22T09:17:25.369481+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Trip-Mail DE/EN auf Staging zugestellt und validiert, Schalter AUS byte-gleich, Telegram-Live gr\u00fcn",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Trip-Mail DE/EN auf Staging zugestellt und validiert, Schalter AUS byte-gleich, Telegram-Live gr\u00fcn",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-22T09:17:25.369481+00:00"
+    }
+  }
+}
