@@ -3,6 +3,7 @@ entity_id: feat_2799_s7b2f2a_absolut_mail
 type: feature
 created: 2026-12-21
 updated: 2026-12-21
+supersedes: [feat_2799_s7b2b_tripmail (Pillentext relativ), feat_2799_s7b2e_ausblick (Ausblick-Zelle relativ), feat_2799_s7_ampel_weitere (E2 Anzeigewert)]
 status: draft
 version: "1.0"
 issue: 3923

@@ -798,10 +798,6 @@ def _outlook_row(
         from output.renderers.compare_outlook_metric_ids import (
             format_outlook_range_cell, outlook_columns, outlook_zellen,
         )
-        # #2799 S7b2e: lokal wie in ``_metric_column_bg`` (zyklische Importe).
-        from app.ampel import AMPEL_RELATIV, faerbt_an
-        from app.metric_catalog import NULL_KEIN_WERT
-        from output.renderers.email.helpers import fmt_bezug_wert
 
         # Issue #1475 Nachbesserung (Punkt 5b, Aufrufstelle 4): der Hagel-Wert
         # der Etappe/des Tages reist als Spalten-Eigenschaft mit, damit die
@@ -884,21 +880,8 @@ def _outlook_row(
                  "signals": _thunder_signals if ordinal else _signals},
                 lang=lang, ampel=ampel,
             )
-            # #2799 S7b2e: Nullgrad-/Schneefallgrenze relativ zum Bezug der
-            # Zeile (Etappe: hoechste Stelle, Ort: Ortshoehe); ohne Bezug
-            # oder Wert (``NULL_KEIN_WERT``: auch <= 0, Regel aus ``messwerte``)
-            # bleibt die Zelle absolut. Farbe unveraendert ueber
-            # ``_metric_column_bg`` aus demselben Rohwert.
-            if (col.get("metric_id") in AMPEL_RELATIV
-                    and faerbt_an("ausblick", col.get("metric_id"))
-                    and "bezug_m" in ampel and raw is not None
-                    and not (col.get("metric_id") in NULL_KEIN_WERT and raw <= 0)):
-                _rel = fmt_bezug_wert(
-                    raw, round(ampel["bezug_m"]),
-                    "etappe" if context == "route" else "ort", lang,
-                )
-                zellen = {"text": _rel, "html": _html.escape(_rel), "ascii": _rel,
-                          "telegram": _rel}
+            # #3923: Nullgrad-/Schneefallgrenze bleiben absolut (``outlook_zellen``);
+            # nur die Farbe ist relativ zum Bezug (``_metric_column_bg``).
             cells.append(zellen["text"])
             cells_telegram.append(zellen["telegram"])
             cells_html.append(zellen["html"])

@@ -85,6 +85,8 @@ class MetricDefinition:
     # Issue #952: Kurzform-Label für Nicht-SMS-Alert-Renderer (E-Mail/Telegram/Betreff).
     # Fällt in get_alert_label() auf label_de zurück, wenn leer.
     alert_label: str = ""
+    # #3923: Katalogschluessel der absoluten Bezugs-Pille (Trip-Mail); leer = keine.
+    pille_key: str = ""
     # Issue #914 / ADR-0010: Vorboten-Metriken haben sms_code + default_change_threshold
     # für Katalog-Vollständigkeit, lösen aber KEINEN Abweichungs-Alert aus.
     # from_display_config() und from_alert_rules() ignorieren is_precursor=True.
@@ -577,6 +579,7 @@ _METRICS: list[MetricDefinition] = [
         summary_fields={"min": "snowfall_limit_m"},
         default_change_threshold=200.0,
         sms_code="SL", decimals=0, cmp="unter", alert_label="0°-Grenze",
+        pille_key="mail.pille.schneefallgrenze",
     ),
     MetricDefinition(
         id="precip_type", label_de="Niederschlagsart", unit="",
@@ -755,6 +758,7 @@ _METRICS: list[MetricDefinition] = [
         default_change_threshold=200,
         alert_metrics={"min": "freezing_level"},  # #1435 E1a
         sms_code="FZ", decimals=0, cmp="unter", alert_label="Nullgradgrenze",
+        pille_key="mail.pille.nullgradlinie",
         trip_default_rank=6,  # Issue #1552: Trip-Anlege-Standard, Rang 6
     ),
     MetricDefinition(

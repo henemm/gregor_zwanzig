@@ -3,6 +3,7 @@ entity_id: feat_2799_s7b2e_ausblick
 type: feature
 created: 2026-12-04
 updated: 2026-12-04
+superseded_by: [feat_2799_s7b2f2a_absolut_mail (Ausblick-Zelle relativ)]
 status: draft
 version: "1.0"
 issue: 2799

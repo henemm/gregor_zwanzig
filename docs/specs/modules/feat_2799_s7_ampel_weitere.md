@@ -4,7 +4,7 @@ type: feature
 created: 2026-11-28
 updated: 2026-11-28
 status: draft
-superseded_by: [feat_3260_s3c_faerbung_eine_quelle (Bestandsausnahmen wind_chill, uv_index, fresh_snow)]
+superseded_by: [feat_3260_s3c_faerbung_eine_quelle (Bestandsausnahmen wind_chill, uv_index, fresh_snow), feat_2799_s7b2f2a_absolut_mail (E2 Anzeigewert)]
 version: "1.0"
 issue: 2799
 epic: 2791

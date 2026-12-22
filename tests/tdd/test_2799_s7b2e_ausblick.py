@@ -283,8 +283,9 @@ def test_ausblick_klartext_kompakt_telegram_de_en_gleiche_aussage(monkeypatch, l
     bubble = _telegram_bubble(voll)
     telegram = _telegram_zeilen(bubble, tage)
     assert klartext == soll, klartext
-    assert telegram == soll, telegram
-    assert html_texte == klartext == telegram, "Aussage je Etappe nicht kanalgleich"
+    # Telegram fuehrt die Einheit in der Spaltenkopfzeile ("… m"), die Zelle nur die Zahl.
+    assert telegram == [[t.removesuffix(" m") for t in z] for z in soll], telegram
+    assert html_texte == klartext, "Aussage je Etappe nicht kanalgleich"
     assert "background" not in bubble and "<td" not in bubble, "Telegram-Zelle getoent"
 
     assert [r["cells_ascii"] for r in rows] == soll, [r.get("cells_ascii") for r in rows]

@@ -3,6 +3,7 @@ entity_id: feat_2799_s7b2b_tripmail
 type: feature
 created: 2026-12-03
 updated: 2026-12-03
+superseded_by: [feat_2799_s7b2f2a_absolut_mail (Pillentext relativ)]
 status: draft
 version: "1.0"
 issue: 2799
