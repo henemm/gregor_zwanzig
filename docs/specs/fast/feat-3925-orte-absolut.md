@@ -4,6 +4,7 @@ type: fast
 created: 2026-12-22
 updated: 2026-12-22
 supersedes: [feat_2799_s7b2d1_orte (relative Anzeige), feat_2799_s7b2d2_orte_html (relative Anzeige)]
+superseded_by: [feat-3934-eine-zahl-je-grenze (Wertwahl)]
 status: implemented
 issue: 3925
 epic: 2791
@@ -27,6 +28,8 @@ relativ zur Ortshöhe. Der Schalter bleibt AUS (Umlegen: #3926), heutige Nachric
 Vorbild: `docs/specs/fast/feat-3924-telegram-sms-absolut.md`.
 
 ## Scope
+
+**Wertwahl abgelöst durch #3934 (2026-12-22):** `docs/specs/fast/feat-3934-eine-zahl-je-grenze.md` (Punkte 2 und 3).
 
 1. **`src/output/renderers/email/compare_html.py`, `_bezug_zelle`** (gemeinsame Quelle für Orte-Mail HTML,
    Klartext, Kompakt und Orte-Telegram): Der Text ist der absolute Wert in der heutigen Form `2280 m`.

@@ -784,32 +784,21 @@ def _bezug_zelle(
     """Issue #3925: (Text, Stufe) einer Grenze, absolut in m ueber Meer („2280 m",
     in jeder ``lang`` gleich); die Stufe rechnet intern relativ zur Ortshoehe.
 
-    Schaerfster Stundenwert nach Ampel, wenn er gelb oder schlechter ist,
-    sonst ``tagesgrenze_m`` (dieselbe Zahl wie in SMS und Trip-Telegram).
-    Die Stufe gehoert immer zur gezeigten, gerundeten Zahl.
-    Ohne Stundenwerte das Aggregat (``_metric_value``), gefiltert nach
-    derselben Regel wie ``messwerte``; "kein Wert" -> ``(None, None)``.
-    Ohne Marker ``bezug_m`` (Ort ohne Hoehe): Tagesgrenze, Stufe ``None``."""
-    from types import SimpleNamespace
-
-    from app.ampel import ampel_schaerfe, ampel_stufe, schlimmster_index
+    Zahl nach ``tagesgrenze_m`` (#3934, dieselbe wie in SMS und Trip-Telegram),
+    ohne Stundenwerte aus dem Aggregat (``_metric_value``); die Stufe gehoert
+    immer zu dieser gerundeten Zahl. "Kein Wert" -> ``(None, None)``.
+    Ohne Marker ``bezug_m`` (Ort ohne Hoehe): Stufe ``None``."""
+    from app.ampel import ampel_stufe
     from output.metric_format import messwerte, tagesgrenze_m
 
     catalog_id = _cv2_katalog_id(metric_id)
-    tageswert = _metric_value(loc_result, metric_id)
-    werte = [w for w, _ts in messwerte(catalog_id, loc_result.hourly_data)]
-    if not werte:  # Rueckfall Aggregat, "kein Wert" nach derselben Regel
-        tag = SimpleNamespace(ts=None, **{get_metric(catalog_id).dp_field: tageswert})
-        werte = [w for w, _ts in messwerte(catalog_id, [tag])]
-        if not werte:
-            return None, None
-    grenze = round(tagesgrenze_m(catalog_id, (tageswert,), werte))
-    if "bezug_m" not in ampel:
-        return f"{grenze} m", None
-    wert = round(werte[schlimmster_index(werte, lambda v: ampel_schaerfe(ampel, catalog_id, v))])
-    if ampel_stufe(ampel, catalog_id, wert) not in ("yellow", "orange", "red"):
-        wert = grenze
-    return f"{wert} m", ampel_stufe(ampel, catalog_id, wert)
+    grenze = tagesgrenze_m(
+        catalog_id, (_metric_value(loc_result, metric_id),),
+        [w for w, _ts in messwerte(catalog_id, loc_result.hourly_data)], ampel=ampel)
+    if grenze is None:
+        return None, None
+    wert = grenze[0]
+    return f"{wert} m", ampel_stufe(ampel, catalog_id, wert) if "bezug_m" in ampel else None
 
 
 def _bezug_loc(

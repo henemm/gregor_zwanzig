@@ -4,6 +4,7 @@ type: fast
 created: 2026-12-22
 updated: 2026-12-22
 supersedes: [feat_2799_s7b2c_telegram_sms (relative Anzeige in Fuß und Token), feat_2799_s7b2f1_vorarbeit (erwartete Texte)]
+superseded_by: [feat-3934-eine-zahl-je-grenze (Wertwahl)]
 status: implemented
 issue: 3924
 epic: 2791
@@ -27,6 +28,8 @@ die absolute ersetzt. Der Schalter bleibt AUS (Umlegen: #3926), heutige Nachrich
 Vorbild: `docs/specs/modules/feat_2799_s7b2f2a_absolut_mail.md` (#3923).
 
 ## Scope
+
+**Wertwahl abgelöst durch #3934 (2026-12-22):** `docs/specs/fast/feat-3934-eine-zahl-je-grenze.md` (Punkte 1 bis 3, AC-3, AC-6).
 
 1. **`src/output/tokens/builder.py`, FZ:** Der Schalter-Zweig in `_mk_inverse_min_metric` entfällt. Es gilt
    immer der heutige Pfad: Tiefstwert des Tages mit Stunde (`FZ2300@4`).

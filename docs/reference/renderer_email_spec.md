@@ -540,14 +540,15 @@ Schalter byte-gleich. SMS, Premium-SMS und Telegram-Tagesfuß zeigen die Grenzen
 beide Grenzen hinter demselben Schalter (`AMPEL_LESER`, Umlegen: #3926) absolut als `2280 m`, DE und EN
 gleich. Eine Quelle für alle: `_bezug_zelle` in `src/output/renderers/email/compare_html.py`.
 
-- **Wertwahl:** Ist der schärfste Stundenwert nach der Ampel gelb oder schlechter, wird er gezeigt; sonst
-  die Tagesgrenze (`tagesgrenze_m`), dieselbe Zahl wie in der Orte-SMS. Ohne Stundenwerte gilt der Tageswert.
+- **Wertwahl (seit #3934, eine Regel für alle Kanäle, auch Trip-Telegram-Fuß und SMS):** `tagesgrenze_m`
+  rundet die Stundenwerte auf ganze Meter. Ist der schärfste nach der Ampel gelb oder schlechter, wird er
+  gezeigt, sonst der kleinste (Gleichstand: früheste Stunde). Ohne Stundenwerte gilt der kleinste Tageswert.
 - **Farbe:** Tönung bzw. Ampelpunkt gehören immer zur gezeigten, gerundeten Zahl, bewertet relativ zur
   Ortshöhe.
-- **Ort ohne Höhe:** Tagesgrenze ohne Farbe, ohne Hinweistext, ohne Stern.
+- **Ort ohne Höhe:** kleinster Stundenwert ohne Farbe, ohne Hinweistext, ohne Stern.
 - **Kein Wert:** Schneefallgrenze nur mit Werten `<= 0` sieht aus wie ein fehlender Wert (ADR-0127).
 
-Spec: `docs/specs/fast/feat-3925-orte-absolut.md`.
+Specs: `docs/specs/fast/feat-3925-orte-absolut.md`, Wertwahl `docs/specs/fast/feat-3934-eine-zahl-je-grenze.md`.
 
 ### Windrichtung: Färbung nach Gegenwind bzw. Sektor (seit Issue #3228, 2026-11-20)
 

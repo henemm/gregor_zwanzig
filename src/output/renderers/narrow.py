@@ -319,14 +319,14 @@ def _day_window_rows(
 
 
 def _tg_grenze_m(metric_id: str, segments: list[SegmentWeatherData],
-                 punkte: list) -> Optional[int]:
+                 punkte: list, *, ampel: dict) -> Optional[int]:
     """Issue #3924: Nullgrad- bzw. Schneefallgrenze des Tages in ganzen Metern
     ueber Meer (Regel: ``tagesgrenze_m``, dieselbe Zahl wie das SMS-Token);
     ``None`` = kein Fuss-Teil."""
     feld = get_metric(metric_id).summary_fields["min"]
-    wert = tagesgrenze_m(metric_id, [getattr(sd.aggregated, feld) for sd in segments],
-                         [w for w, _ in messwerte(metric_id, punkte)])
-    return None if wert is None else int(round(wert))
+    grenze = tagesgrenze_m(metric_id, [getattr(sd.aggregated, feld) for sd in segments],
+                           [w for w, _ in messwerte(metric_id, punkte)], ampel=ampel)
+    return None if grenze is None else grenze[0]
 
 
 def _tg_day_footer(
@@ -340,6 +340,7 @@ def _tg_day_footer(
     day_window_end_hour: int = DAY_WINDOW_END_HOUR,
     lang: Lang = "de",
     ampel: dict,
+    grenz_segmente: Optional[list[SegmentWeatherData]] = None,
 ) -> Optional[str]:
     """Fußzeile mit Tageswerten (AC-6): ⚡ kein|leicht|mittel|hoch · Sicht gut|… · 0°C-Grenze N m.
 
@@ -354,6 +355,10 @@ def _tg_day_footer(
     ``has_gap`` (Issue #1331/#1334 F002): vom Aufrufer (``render_telegram_
     bubbles``, dem echten Bubble-Einstiegspunkt mit ``night_weather``) bereits
     ermittelte Ziel-Datenluecke — KEINE eigene Berechnung mehr hier.
+
+    ``grenz_segmente`` (#3934): alle Abschnitte samt ausgefallener, wie in SMS
+    und „Auf einen Blick"; nur fuer Nullgrad-/Schneefallgrenze bei aktiver
+    Ampel. ``None`` = ``segments``.
     """
     enabled = set(enabled_metric_ids)
     max_thunder_sev = 0
@@ -425,16 +430,17 @@ def _tg_day_footer(
 
     # 0°C-Grenze: ohne Ampel-Leser der Tageswert des ersten Abschnitts, mit
     # Leser (#3924) wie die Schneefallgrenze dieselbe Zahl wie in der SMS.
+    alle = segments if grenz_segmente is None else grenz_segmente
     punkte = build_day_window_points(
-        segments, night_weather, tz,
+        alle, night_weather, tz,
         start_hour=day_window_start_hour, end_hour=day_window_end_hour)
     if "freezing_level" in enabled:
-        hoehe = (_tg_grenze_m("freezing_level", segments, punkte)
+        hoehe = (_tg_grenze_m("freezing_level", alle, punkte, ampel=ampel)
                  if faerbt_an("telegram_stunde", "freezing_level") else rep_freeze)
         if hoehe is not None:
             parts.append(t("telegram.fuss.nullgradgrenze", lang, hoehe=hoehe))
     if "snowfall_limit" in enabled and faerbt_an("telegram_stunde", "snowfall_limit"):
-        hoehe = _tg_grenze_m("snowfall_limit", segments, punkte)
+        hoehe = _tg_grenze_m("snowfall_limit", alle, punkte, ampel=ampel)
         if hoehe is not None:
             parts.append(t("telegram.fuss.schneefallgrenze", lang, hoehe=hoehe))
 
@@ -1326,6 +1332,7 @@ def render_telegram_bubbles_mit_ampel(
         night_weather=night_weather, tz=tz, has_gap=has_gap,
         day_window_start_hour=day_window_start_hour,
         day_window_end_hour=day_window_end_hour, lang=lang, ampel=ampel,
+        grenz_segmente=segments,
     )
     # Issue #3903: fehlende Gewitterdaten direkt unter den Werten.
     gewitter_satz = trip_gewitter_satz(

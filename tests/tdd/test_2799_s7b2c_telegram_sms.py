@@ -3,6 +3,8 @@ Schneefallgrenze absolut in Metern ueber Meer.
 
 SPEC: docs/specs/fast/feat-3924-telegram-sms-absolut.md (AC-1 bis AC-6, AC-8).
 Loest die relative Anzeige aus #2799 S7b2c ab (PO-Entscheid 21.12.2026).
+Wertwahl seit #3934 (docs/specs/fast/feat-3934-eine-zahl-je-grenze.md): schaerfster
+Stundenwert ab gelb, sonst der kleinste; Tageswert nur ohne Stundenwerte.
 
 Bis zur Aktivierung (#3926) stehen beide Metriken nicht in ``AMPEL_LESER``;
 die Wirkungstests simulieren sie zur Laufzeit (``monkeypatch.setattr`` auf
@@ -11,8 +13,8 @@ echten Versandweg (``NotificationService`` -> ``TripReportFormatter`` ->
 ``SMSTripFormatter``/``render_telegram_bubbles_mit_ampel``); einzige Naht ist
 der Transport-Aufzeichner. Vorlage Alpen-Trekking: Nullgradgrenze unten gelb
 300 / orange 0 / rot -300 relativ zur hoechsten Stelle; bei 2400 m also gelb
-<2700, orange <2400, rot <2100. Die Hoehe bestimmt nur noch die Ampelstufe,
-nie die Zahl. Erwartete Texte stehen von Hand im Test.
+<2700, orange <2400, rot <2100. Schneefall-Stundenwerte ohne eigene Angabe: 2000 m
+(``_punkt``). Erwartete Texte stehen von Hand im Test.
 
 Kein ``Mock()``/``patch()``/``MagicMock``. Import je Testfunktion bzw. Helfer.
 """
@@ -48,12 +50,13 @@ def _lauf(monkeypatch, *, hoehe: float | None, lang: str = "de", folge=FOLGE_MIT
           fz_aggr: int = 2650, sl_aggr: int | None = 2280, stunden: dict | None = None,
           vorlage: str = "alpen-trekking", zweites_sl: int | None = None,
           zweites_fz: int | None = None,
-          fenster: tuple[int, int] | None = None, **wetter) -> dict[str, str]:
+          fenster: tuple[int, int] | None = None, umbau=None, **wetter) -> dict[str, str]:
     """Abend-Briefing Alpen-Trekking ueber ``NotificationService`` (SMS,
     Premium-SMS, Telegram). ``hoehe`` None -> ``stage_stats`` ohne Bezugshoehe.
     ``zweites_sl``/``zweites_fz``: zweiter Etappenabschnitt mit diesem Tageswert
     der Schneefall- bzw. Nullgradgrenze. ``fenster``: am Trip eingestelltes
-    Tagesfenster (Start, Ende). Rueckgabe ``{"sms", "premium_sms", "telegram", "fuss"}``
+    Tagesfenster (Start, Ende). ``umbau``: Funktion Abschnittsliste -> Abschnitts-
+    liste (#3934, z. B. ausgefallene Abschnitte). Rueckgabe ``{"sms", "premium_sms", "telegram", "fuss"}``
     (Telegram: alle Bubbles, Leerraum normalisiert wegen Zeilenumbruch;
     ``fuss``: Tagesfuss-Zeile woertlich, "" wenn keine)."""
     from app.loader import load_trip
@@ -90,6 +93,8 @@ def _lauf(monkeypatch, *, hoehe: float | None, lang: str = "de", folge=FOLGE_MIT
             if zweites_fz is not None:
                 zwei.aggregated.freezing_level_m = zweites_fz
             abschnitte.append(zwei)
+        if umbau is not None:
+            abschnitte = umbau(abschnitte)
         anfrage = TripReportRequest(
             trip=trip, report_type="evening", segment_weather=abschnitte, trip_tz=TZ,
             night_weather=_nacht(stunden, **wetter), stage_name="E1", stage_stats=stats,
@@ -185,8 +190,8 @@ def test_ac2_gruener_wert_bleibt_sichtbar_ohne_null_form(monkeypatch):
 
 
 def test_ac2_ganze_sms_gleich_dem_heutigen_stand(monkeypatch):
-    """Bei positivem Tageswert aendert der Schalter an der SMS nichts: gleicher
-    Text, gleiche Laenge, kein Zeichen ausserhalb von GSM-7."""
+    """Stimmen Tages- und Stundenwert ueberein und ist tief schlecht, aendert
+    der Schalter an der SMS nichts: gleicher Text, gleiche Laenge, kein Zeichen ausserhalb von GSM-7."""
     wetter = {"stunden": _stunde_fz(14), "snowfall_limit_m": 2280, **_GRUEN}
     heute = _lauf(monkeypatch, hoehe=2400, **wetter)
     _aktiviert(monkeypatch)
@@ -197,7 +202,7 @@ def test_ac2_ganze_sms_gleich_dem_heutigen_stand(monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# AC-3: SL = Tageswert, sonst kleinster positiver Stundenwert, sonst kein Token
+# AC-3: SL = kleinster positiver Stundenwert, sonst Tageswert, sonst kein Token (#3934)
 # ---------------------------------------------------------------------------
 
 #: Basis 2700 m, um 10 Uhr 2280 m, um 11 Uhr 2600 m, um 5 Uhr "kein Wert".
@@ -208,15 +213,16 @@ _SL_STUNDEN = {10: {"snowfall_limit_m": 2280}, 11: {"snowfall_limit_m": 2600},
 @pytest.mark.parametrize("hoehe", [2400, None], ids=["mit-hoehe", "ohne-hoehe"])
 @pytest.mark.parametrize("sl_aggr, basis, stunden, soll", [
     (2280, None, None, "SL2280"),
-    # Tageswert geht vor, auch wenn Stundenwerte tiefer oder hoeher liegen.
-    (2280, 2700, {10: {"snowfall_limit_m": 2200}}, "SL2280"),
+    # Stundenwerte gehen vor, ob sie tiefer oder hoeher liegen (#3934).
+    (2280, 2700, {10: {"snowfall_limit_m": 2200}}, "SL2200"),
+    (2280, 2700, {10: {"snowfall_limit_m": 2350}}, "SL2350"),
     # Tageswert 0/negativ/fehlt heisst "kein Wert": kleinster positiver Stundenwert.
     (0, 2700, _SL_STUNDEN, "SL2280"),
     (-50, 2700, _SL_STUNDEN, "SL2280"),
     (None, 2700, _SL_STUNDEN, "SL2280"),
-], ids=["nur-tageswert", "tageswert-vor-stunden", "tageswert-0", "tageswert-negativ",
+], ids=["nur-tageswert", "stunde-tiefer", "stunde-hoeher", "tageswert-0", "tageswert-negativ",
         "tageswert-fehlt"])
-def test_ac3_sl_absolut_tageswert_sonst_kleinster_positiver_stundenwert(
+def test_ac3_sl_absolut_kleinster_positiver_stundenwert_sonst_tageswert(
         monkeypatch, hoehe, sl_aggr, basis, stunden, soll):
     _aktiviert(monkeypatch)
     aus = _lauf(monkeypatch, hoehe=hoehe, sl_aggr=sl_aggr, snowfall_limit_m=basis,
@@ -281,7 +287,7 @@ def test_ac4_stufe_folgt_weiter_der_hoehe_zahl_bleibt_absolut(monkeypatch):
     aus = _lauf(monkeypatch, hoehe=2400, fz_aggr=2300, freezing_level_m=2300)
     for kanal in ("sms", "premium_sms"):
         assert re.fullmatch(r"FZ2300@\d+", _token(aus[kanal], "FZ")), aus[kanal]
-    assert aus["fuss"] == "0°C-Grenze 2300 m · Schneefallgrenze 2280 m", aus["fuss"]
+    assert aus["fuss"] == "0°C-Grenze 2300 m · Schneefallgrenze 2000 m", aus["fuss"]
     ampel = ampel_mit_bezug(resolve_ampel({"ampel": {"template": "alpen-trekking"}}), 2400)
     assert ampel_stufe(ampel, "freezing_level", 2300) == "orange"
 
@@ -292,12 +298,13 @@ def test_ac4_nullgradgrenze_auf_meereshoehe_ist_ein_echter_wert(monkeypatch):
     _aktiviert(monkeypatch)
     aus = _lauf(monkeypatch, hoehe=2400, fz_aggr=0, freezing_level_m=0)
     assert re.fullmatch(r"FZ0@\d+", _token(aus["sms"], "FZ")), aus["sms"]
-    assert aus["fuss"] == "0°C-Grenze 0 m · Schneefallgrenze 2280 m", aus["fuss"]
+    assert aus["fuss"] == "0°C-Grenze 0 m · Schneefallgrenze 2000 m", aus["fuss"]
 
 
 def test_ac4_gebrochene_werte_als_ganze_meter(monkeypatch):
     _aktiviert(monkeypatch)
-    aus = _lauf(monkeypatch, hoehe=2399.6, freezing_level_m=2650.4, sl_aggr=2279.6)
+    aus = _lauf(monkeypatch, hoehe=2399.6, freezing_level_m=2650.4, sl_aggr=2279.6,
+                snowfall_limit_m=2279.6)
     for kanal in ("sms", "premium_sms"):
         assert re.fullmatch(r"FZ2650@\d+", _token(aus[kanal], "FZ")), aus[kanal]
         assert _token(aus[kanal], "SL") == "SL2280", aus[kanal]
@@ -327,7 +334,7 @@ def test_ac5_ohne_hoehe_wortgleich_wie_mit_hoehe(monkeypatch, lang, fuss):
 
 
 # ---------------------------------------------------------------------------
-# AC-6: Telegram-Zahl = SMS-Zahl (Tiefstwert), beide Grenzen
+# AC-6: Telegram-Zahl = SMS-Zahl, beide Grenzen (Wertwahl #3934)
 # ---------------------------------------------------------------------------
 
 def _zahlen(aus: dict[str, str]) -> tuple[tuple[int, int], tuple[int, int]]:
@@ -341,22 +348,25 @@ def _zahlen(aus: dict[str, str]) -> tuple[tuple[int, int], tuple[int, int]]:
     return sms, tuple(int(z) for z in fuss.groups())
 
 
-@pytest.mark.parametrize("hoehe", [2400, None], ids=["mit-hoehe", "ohne-hoehe"])
-def test_ac6_tiefstwert_in_sms_und_telegram_vorlage_skitouren(monkeypatch, hoehe):
-    """Vorlage Skitouren (obere Grenzen): der nach Ampel schaerfste Wert waere
-    der hoechste (3300 m um 9 Uhr). Beide Kanaele nennen den Tiefstwert 2500 m
-    um 12 Uhr, nicht den schaerfsten, den ersten (2800 m) oder den Mittelwert
-    (2870 m). 1900 m um 2 Uhr liegt ausserhalb des Tagesfensters."""
+@pytest.mark.parametrize("hoehe, fz, sl", [(2400, "3300@9", 2900), (None, "2500@12", 2200)],
+                         ids=["mit-hoehe", "ohne-hoehe"])
+def test_ac6_eine_zahl_in_sms_und_telegram_vorlage_skitouren(monkeypatch, hoehe, fz, sl):
+    """Vorlage Skitouren (obere Grenzen, #3934): mit Hoehe nennen beide Kanaele
+    den schaerfsten Wert (3300 m um 9 Uhr, 2900 m um 10 Uhr, beide orange), ohne
+    Hoehe den Tiefstwert; nie den ersten (2800 m) oder den Mittelwert (2870 m).
+    1900 m um 2 Uhr und 4500 m um 3 Uhr liegen ausserhalb des Tagesfensters."""
     _aktiviert(monkeypatch)
-    stunden = {2: {"freezing_level_m": 1900}, 9: {"freezing_level_m": 3300},
+    stunden = {2: {"freezing_level_m": 1900}, 3: {"freezing_level_m": 4500},
+               9: {"freezing_level_m": 3300},
                12: {"freezing_level_m": 2500},
                10: {"snowfall_limit_m": 2900}, 11: {"snowfall_limit_m": 2200}}
     aus = _lauf(monkeypatch, hoehe=hoehe, vorlage="skitouren", stunden=stunden,
                 fz_aggr=2870, sl_aggr=2200, freezing_level_m=2800, snowfall_limit_m=2300)
     for kanal in ("sms", "premium_sms"):
-        assert _token(aus[kanal], "FZ") == "FZ2500@12", aus[kanal]
-        assert _token(aus[kanal], "SL") == "SL2200", aus[kanal]
-    assert _zahlen(aus) == ((2500, 2200), (2500, 2200)), aus["fuss"]
+        assert _token(aus[kanal], "FZ") == f"FZ{fz}", aus[kanal]
+        assert _token(aus[kanal], "SL") == f"SL{sl}", aus[kanal]
+    zahlen = (int(fz.partition("@")[0]), sl)
+    assert _zahlen(aus) == (zahlen, zahlen), aus["fuss"]
 
 
 def test_ac6_gruene_stunden_ebenfalls_tiefstwert(monkeypatch):
@@ -365,18 +375,23 @@ def test_ac6_gruene_stunden_ebenfalls_tiefstwert(monkeypatch):
     aus = _lauf(monkeypatch, hoehe=2400, fz_aggr=2990, stunden={6: {"freezing_level_m": 2750}},
                 freezing_level_m=3000)
     assert _token(aus["sms"], "FZ") == "FZ2750@6", aus["sms"]
-    assert _zahlen(aus) == ((2750, 2280), (2750, 2280)), aus["fuss"]
+    assert _zahlen(aus) == ((2750, 2000), (2750, 2000)), aus["fuss"]
 
 
-@pytest.mark.parametrize("erstes, zweites, soll", [
-    (2500, 2280, 2280),  # kleinster Tageswert, nicht der des ersten Abschnitts
-    (2280, 2500, 2280),
-    (0, 2280, 2350),     # kleinster Tageswert 0 = "kein Wert" -> Stundenwert
-], ids=["zweiter-tiefer", "erster-tiefer", "erster-0"])
-def test_ac6_schneefallgrenze_zwei_abschnitte_gleiche_zahl(monkeypatch, erstes, zweites, soll):
+@pytest.mark.parametrize("erstes, zweites, basis, soll", [
+    (2500, 2280, None, 2280),  # kleinster Tageswert, nicht der des ersten Abschnitts
+    (2280, 2500, None, 2280),
+    (2500, 2280, 2600, 2350),  # Stundenwerte gehen vor (#3934)
+    (2280, 2500, 2600, 2350),
+    (0, 2280, 2600, 2350),
+], ids=["zweiter-tiefer", "erster-tiefer", "stunden-vor-zweitem", "stunden-vor-erstem",
+        "erster-0"])
+def test_ac6_schneefallgrenze_zwei_abschnitte_gleiche_zahl(
+        monkeypatch, erstes, zweites, basis, soll):
     _aktiviert(monkeypatch)
     aus = _lauf(monkeypatch, hoehe=2400, sl_aggr=erstes, zweites_sl=zweites,
-                snowfall_limit_m=2600, stunden={10: {"snowfall_limit_m": 2350}}, **_GRUEN)
+                snowfall_limit_m=basis,
+                stunden=basis and {10: {"snowfall_limit_m": 2350}}, **_GRUEN)
     assert _zahlen(aus) == ((2800, soll), (2800, soll)), (aus["sms"], aus["fuss"])
 
 
@@ -390,7 +405,7 @@ def test_ac6_nullgrad_rueckfall_kleinster_tageswert_aller_abschnitte(
     _aktiviert(monkeypatch)
     aus = _lauf(monkeypatch, hoehe=2400, fz_aggr=erstes, zweites_fz=zweites,
                 freezing_level_m=None)
-    assert aus["fuss"] == f"0°C-Grenze {soll} m · Schneefallgrenze 2280 m", aus["fuss"]
+    assert aus["fuss"] == f"0°C-Grenze {soll} m · Schneefallgrenze 2000 m", aus["fuss"]
 
 
 @pytest.mark.parametrize("draussen", [5, 17], ids=["vor-dem-fenster", "nach-dem-fenster"])
@@ -407,12 +422,19 @@ def test_ac6_eingestelltes_tagesfenster_gilt_in_sms_und_telegram(monkeypatch, dr
 
 
 @pytest.mark.parametrize("tageswert, stundenwerte, soll", [
-    (None, [0, -5], None), (0, [0, 2100, 1900], 1900), (-50, [], None), (2280, [1900], 2280),
+    (None, [0, -5], None), (0, [0, 2100, 1900], (1900, 2)), (-50, [], None),
+    (2280, [1900], (1900, 0)), (2280, [0, -5], (2280, None)), (2280.6, [], (2281, None)),
 ])
 def test_ac3_regel_schneefallgrenze_werte_bis_0_sind_kein_wert(tageswert, stundenwerte, soll):
+    """Direkt an der Regel, weil die Kanaele Stundenwerte <= 0 schon vorher
+    aussortieren: (gerundete Zahl, Position in ``stundenwerte``); Position
+    ``None`` beim Tageswert (#3934). Ampel ohne Bezugshoehe."""
+    from app.ampel import ampel_mit_bezug, resolve_ampel
     from output.metric_format import tagesgrenze_m
 
-    assert tagesgrenze_m("snowfall_limit", [tageswert], stundenwerte) == soll
+    ampel = ampel_mit_bezug(resolve_ampel({"ampel": {"template": "alpen-trekking"}}), None)
+
+    assert tagesgrenze_m("snowfall_limit", [tageswert], stundenwerte, ampel=ampel) == soll
 
 
 # ---------------------------------------------------------------------------

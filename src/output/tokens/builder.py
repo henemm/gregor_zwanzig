@@ -291,6 +291,13 @@ def _mk_metric(symbol: str, samples: tuple, spec: Optional[MetricSpec],
 INVERS_MIN_AMPEL_METRIK: dict[str, str] = {"VS": "visibility", "TF": "wind_chill"}
 
 
+def _fz_tagesgrenze(samples: tuple, *, ampel: dict) -> str:
+    """Wert des Tokens ``FZ`` bei aktiver Ampel (#3934): ``{m}@{h}`` nach
+    ``tagesgrenze_m``, ohne Stundenwerte die Nullform ``-``."""
+    grenze = tagesgrenze_m("freezing_level", (), (s.value for s in samples), ampel=ampel)
+    return "-" if grenze is None else f"{grenze[0]}@{samples[grenze[1]].hour}"
+
+
 def _mk_inverse_min_metric(symbol: str, samples: tuple, spec: Optional[MetricSpec],
                            rt: ReportType, has_gap: bool = False,
                            unit_factor: float = 1.0, decimals: int = 0,
@@ -315,6 +322,8 @@ def _mk_inverse_min_metric(symbol: str, samples: tuple, spec: Optional[MetricSpe
                 # Ampel-Grenzen in DTO-Einheit (Sicht in Metern).
                 if not gelb_oder_schlechter(ampel, metrik, tiefst):
                     value = "-"
+        elif symbol == "FZ" and faerbt_an("sms", "freezing_level"):
+            value = _fz_tagesgrenze(samples, ampel=ampel)
         else:
             # #3819: ``MetricSpec.threshold`` entfallen (kein Aufrufer setzte sie).
             value = render_inverse_min_value(symbol, samples, None,
@@ -389,11 +398,11 @@ def _sd_null_form(val: float, *, ampel: dict) -> bool:
     return not gelb_oder_schlechter(ampel, metrik, val)
 
 
-def _sl_bezug(day: DailyForecast) -> Optional[str]:
+def _sl_tagesgrenze(day: DailyForecast, *, ampel: dict) -> Optional[str]:
     """Wert des Tokens ``SL`` bei aktiver Ampel: absolut, ohne Stunde."""
-    wert = tagesgrenze_m("snowfall_limit", (day.snowfall_limit_m,),
-                         (h.value for h in day.snowfall_limit_hourly))
-    return None if wert is None else render_int(wert)
+    grenze = tagesgrenze_m("snowfall_limit", (day.snowfall_limit_m,),
+                           (h.value for h in day.snowfall_limit_hourly), ampel=ampel)
+    return None if grenze is None else str(grenze[0])
 
 
 def _wintersport(day: DailyForecast, by_sym: dict[str, MetricSpec],
@@ -414,7 +423,7 @@ def _wintersport(day: DailyForecast, by_sym: dict[str, MetricSpec],
         if not _visible(by_sym.get(sym), rt):
             continue
         if sym == "SL" and faerbt_an("sms", "snowfall_limit"):
-            wert = _sl_bezug(day)
+            wert = _sl_tagesgrenze(day, ampel=ampel)
             if wert is not None:
                 out.append(Token(sym, wert, "wintersport", PRIORITY[sym]))
             continue

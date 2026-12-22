@@ -403,14 +403,18 @@ def test_vorlage_skitouren_gelb_zaehlt_als_warnstufe(monkeypatch):
     assert _kompakt_zellen(_kompakt_zeile(kompakt, "Grat"))[0] == "2800 m", kompakt
     tg = _telegram(result, preset=preset)
     assert _telegram_punkt(tg, "Grat", "Nullgradgrenze 2800 m") == "🟡", tg
+    for premium in (False, True):  # #3934: SMS nennt dieselbe Zahl
+        teil = _sms_ortsteil(_sms(result, premium=premium, preset=preset), 1)
+        assert _token(teil, "FZ") == "FZ2800@12", teil
 
 
-@pytest.mark.parametrize("stunden", [(3300, 2800, 2500), (2500, 2800, 3300)],
+@pytest.mark.parametrize("stunden, um", [((3300, 2800, 2500), 8), ((2500, 2800, 3300), 14)],
                          ids=["fallend", "steigend"])
-def test_vorlage_skitouren_zeigt_hoechstwert_mit_dessen_stufe(monkeypatch, stunden):
+def test_vorlage_skitouren_zeigt_hoechstwert_mit_dessen_stufe(monkeypatch, stunden, um):
     """AC-6: Skitouren bewertet die Nullgradgrenze oben (bei 2400 m gelb ab
     2700, orange ab 3200, rot ab 3900). Verlauf 3300/2800/2500 m -> 3300 m,
-    orange, in Mail und Telegram; nie der gruene Tiefstwert 2500 m."""
+    orange, in Mail und Telegram, dieselbe Zahl in SMS und Premium-SMS (#3934);
+    nie der gruene Tiefstwert 2500 m."""
     from output.renderers.email.compare_html import _bezug_zelle
 
     _aktiviert(monkeypatch)
@@ -428,6 +432,9 @@ def test_vorlage_skitouren_zeigt_hoechstwert_mit_dessen_stufe(monkeypatch, stund
     assert _kompakt_zellen(_kompakt_zeile(kompakt, "Grat"))[0] == "3300 m", kompakt
     tg = _telegram(result, preset=preset)
     assert _telegram_punkt(tg, "Grat", "Nullgradgrenze 3300 m") == "🟠", tg
+    for premium in (False, True):
+        teil = _sms_ortsteil(_sms(result, premium=premium, preset=preset), 1)
+        assert _token(teil, "FZ") == f"FZ3300@{um}", teil
 
 
 # ---------------------------------------------------------------------------
@@ -689,7 +696,8 @@ def test_kanal_paritaet_sms_wert_und_stufe_gleich_bezug_zelle(monkeypatch, premi
     """AC-4/AC-5 (Gesamt-AC-23), SMS-Seite des Orts-Vergleichs: die SMS gibt
     Nullgrad- (``FZ``) und Schneefallgrenze (``SL``) seit #3924 absolut in
     ganzen Metern aus (``FZ1750@11``), mit und ohne Ortshoehe, ohne Stern.
-    (a) Token = Tiefstwert des Ortes, von Hand; (b) Zahl der Helfer-Zelle
+    (a) Token von Hand (Vorlage allgemein, tief ist schlecht: Tiefstwert;
+    Skitouren: ``test_vorlage_skitouren_*``); (b) Zahl der Helfer-Zelle
     ``_bezug_zelle`` = Zahl der SMS, fuer beide Grenzen, auch an gruenen Tagen
     (Kamm; SL bei Innsbruck); (c) Stufe der Zelle = Stufe der Ampel fuer diese
     Zahl, beim Ort ohne Hoehe keine."""
