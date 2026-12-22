@@ -1,7 +1,7 @@
 ---
 spec_file: docs/specs/fast/feat-3934-eine-zahl-je-grenze.md
-spec_sha256: 77ba60c837db4d4b05e1d72df150cd9a221f0159b327eea255fa16e492f3bd3c
-spec_frozen_sha256: 57a8a6fe90798b1bc927bf142d66d312920ce3bcd14932f1608475e7b462aae8
+spec_sha256: c753c6eede35fdbd753328bd956f2315a5d1d9fce6e41b1077da687e8c513326
+spec_frozen_sha256: dcd6ac30da47996e4bae3c598973e6f4283dfccf021f40077a87192178d81314
 ---
 
 # PO-Briefing: feat-3934-eine-zahl-je-grenze
@@ -17,8 +17,8 @@ Vorbereitung: Alle Kanäle sollen für Nullgrad- und Schneefallgrenze dieselbe Z
 ## Sichtbare Änderung
 
 - **Heute:** Sichtbar ändert sich jetzt nichts. Hinter dem ausgeschalteten Schalter nennen Kanäle teils verschiedene Zahlen, etwa 1200 m und 2280 m in derselben Telegram-Nachricht.
-- **Danach:** Nach dem späteren Einschalten gilt überall eine Zahl. Ist ein Stundenwert kritisch (mindestens gelb), zählt der kritischste, sonst der niedrigste. Beispiel Skitour auf 2400 m: überall 3300 m Nullgradgrenze, auch in der SMS.
-- **Was wegfällt oder schlechter wird:** Die Skitouren-SMS nennt an Warntagen nicht mehr den Tiefstwert. Bei der Schneefallgrenze zeigen SMS und Telegram-Fußzeile nicht mehr den Wert der Gehzeit; die Zahl kann von einer Stunde davor stammen.
+- **Danach:** Nach dem späteren Einschalten gilt: Ist ein Stundenwert kritisch (mindestens gelb), zählt der kritischste, sonst der niedrigste. Beispiel Skitour auf 2400 m: 3300 m Nullgradgrenze, auch in der SMS.
+- **Was wegfällt oder schlechter wird:** Die Skitouren-SMS nennt an Warntagen nicht mehr den Tiefstwert. Die Schneefallgrenze in SMS und Telegram kann aus einer Stunde vor der Gehzeit stammen.
 
 ## Definition of Done
 
