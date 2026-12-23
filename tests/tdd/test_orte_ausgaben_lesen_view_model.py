@@ -182,7 +182,7 @@ def test_validator_render_stundenformate_kommen_durch_den_resolver():
 def _alarm_aktiv(preset: dict) -> dict:
     from services.compare_alert import CompareAlertService
 
-    dc = CompareAlertService._display_config_from_active_metrics(None, preset)
+    dc = CompareAlertService._display_config_from_active_metrics(preset)
     return None if dc is None else {m.metric_id: m.enabled for m in dc.metrics}
 
 

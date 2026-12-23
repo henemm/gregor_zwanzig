@@ -7,8 +7,8 @@ ob die Auswahl als Zeichenketten (Altformat) oder als Groesse+Auswertung
 
 Kern-Schicht, deterministisch: kein Netz, kein Mock, kein `patch()`, kein
 Datei-I/O. Geprueft wird die ECHTE Produktionsfunktion
-`CompareAlertService._display_config_from_active_metrics` -- unbound
-aufgerufen, weil sie `self` nicht benutzt und ein echter Dienst-Aufbau
+`CompareAlertService._display_config_from_active_metrics` -- als statische
+Methode ohne Dienst aufgerufen, weil ein echter Dienst-Aufbau
 (Settings/Store/Throttle) Datei-I/O und Nutzerverzeichnisse anlegen wuerde,
 ohne am Pruefgegenstand etwas zu aendern.
 
@@ -52,7 +52,6 @@ def _monitored(active_metrics: Any) -> list[tuple[str, bool]]:
     """Ueberwachte Groessen als (Katalog-ID, aktiv)-Liste -- der echte Bauplan,
     den die Alarm-Engine spaeter auswertet."""
     config = CompareAlertService._display_config_from_active_metrics(
-        None,  # type: ignore[arg-type]  # self wird von der Methode nicht benutzt
         _preset(active_metrics),
     )
     assert config is not None, "Vorbedingung: vorhandene Auswahl => kein None-Fallback"
