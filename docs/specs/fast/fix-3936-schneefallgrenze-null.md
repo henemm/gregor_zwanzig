@@ -42,9 +42,10 @@ Kein neues Aussehen, nur richtige Werte; daher keine Vorschau.
 1. `src/services/weather_metrics.py`: `_compute_snowfall_limit` bildet das Minimum nur aus Werten, die gerundet über 0
    liegen; ohne solchen Wert `None`.
 2. `src/services/aggregation.py`: dieselbe Regel für `summary.snowfall_limit`.
-3. `src/services/comparison_engine.py`: dieselbe Regel für `snowfall_limit_min/max/avg`.
+3. `src/output/renderers/compare_outlook_metric_ids.py`: `_outlook_text` (Ausblick-Zelle Trip und Orte, geht nicht über
+   `format_value`) liefert für Größen aus `NULL_KEIN_WERT` bei gerundet <= 0 „–“.
 4. `src/output/metric_format.py`: `format_value` liefert für Größen aus `NULL_KEIN_WERT` bei gerundet <= 0 „–“
-   (wirkt auf Orte-Stundenzelle, Ausblick-Zelle und Abruf-Antworten).
+   (wirkt auf Orte-Stundenzelle und Abruf-Antworten).
 5. `src/output/renderers/email/helpers.py`: `_pille_bezug` rundet statt abzuschneiden.
 
 **Prüfer:** `.claude/hooks/briefing_mail_validator.py` und `.claude/hooks/email_spec_validator.py` melden eine getönte
@@ -52,6 +53,10 @@ Zelle „–“ in den Spalten bzw. Zeilen Nullgrad- und Schneefallgrenze, auch 
 
 **Bestehende Tests umschreiben:** `test_2799_s7b2e_ausblick.py` (zwei Tests schreiben „0 m“ fest) und die Zeilen
 `snowfall_limit` mit Werten bis 0,4 in `format_value_severity_grid.tsv`.
+
+**Geprüft, ohne Änderung:** `comparison_engine.py` bildet `snowfall_limit_min/max/avg` ebenfalls samt 0, aber keine
+Ausgabe liest diese Felder. `forecast_capture.py` schreibt den Tageswert nur mit; er wird mit der Korrektur in
+`weather_metrics.py` richtig (bei fehlendem Wert leer statt 0), eine eigene Änderung braucht es nicht.
 
 **Nicht dabei:** eine Quelle, die Werte liefert (#3941); Testschwäche 23–24 Uhr UTC (#3937).
 
@@ -69,7 +74,7 @@ Vorhersagen falsch. ADR-0127 müsste dafür nicht fallen, die Regel stünde aber
 - **AC-4:** Given eine Nullgradgrenze von 0 m / When dieselben Ausgaben entstehen / Then bleibt sie ein echter Wert mit
   „0 m“ bzw. „0“ und trägt bei bekannter Höhe die rote Ampelfarbe.
 - **AC-5:** Given eine frühere Vorhersage mit Schneefallgrenze 2400 m und eine neue mit einer Stunde 0 und sonst 2400 m
-  / When der Änderungsalarm vergleicht / Then meldet er keine Änderung; eine echte Änderung auf 2100 m meldet er weiter.
+  / When der Änderungsalarm vergleicht / Then meldet er keine Änderung, ebenso wenig bei einer neuen Vorhersage mit lauter Stunden 0; eine echte Änderung auf 2100 m meldet er weiter.
 - **AC-6:** Given Nullgrad- und Schneefallgrenze mit Bruchwert 2399,6 m / When Trip-Mail, Telegram und SMS entstehen /
   Then nennen alle 2400 m (Kachel „2.400“), keine 2399.
 - **AC-7:** Given eine sonst korrekte Trip- bzw. Orte-Mail, in der eine Zelle „–“ der Schneefallgrenze bei bekannter
@@ -78,7 +83,8 @@ Vorhersagen falsch. ADR-0127 müsste dafür nicht fallen, die Regel stünde aber
 ## Test Plan
 
 Neue Datei `tests/tdd/test_3936_schneefallgrenze_null.py`, zuerst rot für AC-1, AC-2, AC-3, AC-5, AC-6, AC-7; AC-4 ist
-Regressionsschutz. `aggregation.py` und `comparison_engine.py` bekommen je einen Test mit 0 neben echten Werten.
+Regressionsschutz. `aggregation.py` bekommt einen Test mit 0 neben echten Werten, die mitgeschriebene Vorhersage
+(`forecast_capture.py`) einen mit 0 neben echten Werten und einen mit lauter 0.
 Staging: beide Mails mit Ausblick zustellen und prüfen. Eine Schneefallgrenze mit Wert ist dort nicht zu sehen (#3941);
 das belegen die Kern-Tests mit gestellten Wetterdaten.
 
