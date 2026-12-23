@@ -76,3 +76,8 @@ Farb-Alarm. **Doku:** Nachtrag ADR-0019, Glossar.
 
 - Bestehende Tests, die für die Nullgradgrenze den Δ-Alarm festschreiben, werden auf Farbwechsel umgestellt.
 - Empfindlichkeitsstufen (entspannt/standard/sensibel) wirken für die Nullgradgrenze nur noch als an/aus, wie bei den übrigen Farb-Alarmen.
+
+## Definition of Done
+
+- [ ] Alle ACs grün, Teil 1 ohne sichtbare Änderung, Mutations-Gegenprobe bestanden, alle 6 CI-Checks grün.
+- [ ] Alarm-Mail-Prüfer grün gegen Staging, Produktion ausgeliefert, Selbsttest Exit 0, Issue #3944 geschlossen.
