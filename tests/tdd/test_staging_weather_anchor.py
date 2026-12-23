@@ -960,3 +960,62 @@ def test_ac9_f005_vergleichsanker_ist_frisch_gestempelt_auch_bei_cache_treffer(c
         f"F005: Anker traegt {gestempelt}, gesetzt wurde ab {vor_dem_setzen} -- "
         "der Zeitstempel des Cache-Eintrags darf nicht durchschlagen"
     )
+
+
+# ═══════════ Issue #3944: Grenzen, die der Alarm aus der Stundenreihe liest ═══════════
+
+
+def _mit_nullgradgrenze(monkeypatch, wert: float) -> None:
+    """Die Fixture-Reihen tragen keine Nullgradgrenze: jede Stunde bekommt
+    ``wert`` am Provider-Ausgang; Aggregation, Anker und Lauf bleiben echt."""
+    from providers.fixture import FixtureProvider
+
+    original = FixtureProvider.fetch_forecast
+
+    def fetch(self, *args, **kwargs):
+        reihe = original(self, *args, **kwargs)
+        for punkt in reihe.data:
+            punkt.freezing_level_m = wert
+        return reihe
+
+    monkeypatch.setattr(FixtureProvider, "fetch_forecast", fetch)
+
+
+def _nullgrad_auswahl(uid: str, trip: Trip) -> None:
+    trip.display_config.metrics = [MetricConfig(metric_id="freezing_level", enabled=True)]
+    trip.display_config.metric_alert_levels = None
+    trip.display_config.ampel = {"template": "alpen-trekking"}
+    save_trip(trip, user_id=uid)
+
+
+@pytest.mark.parametrize("delta, alarme", [(-300, 1), (0, 0)])
+def test_3944_trip_delta_nullgradgrenze_loest_echten_alarm_aus(client, monkeypatch, delta, alarme):
+    """GIVEN hoechste Stelle 300 m und Nullgradgrenze 150 m (orange) / WHEN der
+    Anker 300 m hoeher liegt (450 m, gelb) / THEN genau ein Alarm; Delta 0 keiner."""
+    _mit_nullgradgrenze(monkeypatch, 150.0)
+    uid = _nutzer("3944t")
+    _nullgrad_auswahl(uid, _lege_trip_an(uid))
+    _ok(_setze(client, uid, surface="trip", entity_id="trip-2244",
+               deltas={"freezing_level_m": delta}), "#3944")
+
+    ergebnis, mails = _trip_lauf(uid)
+
+    assert (ergebnis.alerts_sent, len(mails)) == (alarme, alarme), [s for s, _ in mails]
+
+
+def test_3944_vergleich_delta_nullgradgrenze_alarmiert_nur_den_verschobenen_ort(client, monkeypatch):
+    """GIVEN zwei Orte auf 800 m, Nullgradgrenze 650 m (orange) / WHEN nur der
+    Anker von Stubai 300 m hoeher liegt / THEN genau ein Alarm fuer Stubai."""
+    _mit_nullgradgrenze(monkeypatch, 650.0)
+    uid = _nutzer("3944v")
+    _lege_vergleich_an(uid, orte=(ORT_I, ORT_S), display_config={
+        "active_metrics": [{"metric_id": "freezing_level", "aggregation": "min"}],
+        "ampel": {"template": "alpen-trekking"}})
+    for loc_id, delta in ((ORT_I[0], 0), (ORT_S[0], -300)):
+        _ok(_setze(client, uid, surface="compare", entity_id="cp-2244", location_id=loc_id,
+                   deltas={"freezing_level_m": delta}), "#3944")
+
+    sent, mails = _vergleich_lauf(uid)
+
+    assert (sent, len(mails)) == (1, 1), [s for s, _ in mails]
+    assert _merker_dateien(uid) == {f"cp-2244__{ORT_S[0]}__alarm_email.json"}
