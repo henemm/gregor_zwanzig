@@ -1,0 +1,75 @@
+{
+  "verified_commit": "9db897c0bfbcb079f9c735735ad8b1498d1781b9",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/api/scheduler/alert-checks",
+      "evidence": "Echter Trip-Alarmlauf EN auf 9db897c0b: h\u00f6chste Stelle 1600 m, Nullgradgrenze 1790 -> 1490 m, gelb -> orange, genau ein Alarm, Mail zugestellt, zweiter Lauf 0. Nur E-Mail; \u00fcbrige Kan\u00e4le per Kern-Tests.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-8",
+      "status": "PASS",
+      "url": "/api/scheduler/compare-alert-checks",
+      "evidence": "Echter Orte-Lauf EN auf 9db897c0b: zwei Orte, nur der auf 1600 m alarmiert (1950 -> 1480 m, gr\u00fcn -> orange), zweiter Lauf 0.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-9",
+      "status": "PASS",
+      "url": "mail",
+      "evidence": "deviation_alert_mail_validator Exit 0 f\u00fcr beide echten Alarme (EN). Test-Alarm-Mails Trip und Orte in DE und EN Exit 0, gemessen auf b03e317a3; seither nur der Staging-Anker ge\u00e4ndert. H\u00f6hen in m \u00fcber Meer. Echter Alarm-Lauf nur EN.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "UI",
+      "status": "PASS",
+      "url": "/trips/<id>?tab=wetter",
+      "evidence": "Nullgradgrenze mit Alarm ab Orange in Reiter Wetter, Trip und Orte, DE und EN, keine Seitenfehler (auf b03e317a3).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "NOT_TESTABLE",
+      "url": "-",
+      "evidence": "Schneefallgrenze hat auf Staging keinen Wert (#3941); abgedeckt nur durch Kern-Tests.",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-23T16:58:22.148458+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Echter Alarm Nullgradgrenze Trip und Orte zugestellt und gepr\u00fcft, Test-Alarm DE/EN gr\u00fcn; Schneefallgrenze auf Staging ohne Wert, nur Kern-Tests",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Echter Alarm Nullgradgrenze Trip und Orte zugestellt und gepr\u00fcft, Test-Alarm DE/EN gr\u00fcn; Schneefallgrenze auf Staging ohne Wert, nur Kern-Tests",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-23T16:58:22.148458+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
