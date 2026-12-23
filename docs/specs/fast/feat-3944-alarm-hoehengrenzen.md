@@ -21,8 +21,9 @@ supersedes: []
 ## Purpose
 
 Die Briefings färben Nullgrad- und Schneefallgrenze seit #3926 relativ zur höchsten Stelle der Etappe bzw. zur
-Ortshöhe. Der Änderungsalarm nutzt für die Nullgradgrenze noch eine feste Höhenänderung (Δ, D4) und kennt die
-Schneefallgrenze nicht. Künftig alarmieren beide nach Farbwechsel, mit denselben Grenzen wie die Briefings.
+Ortshöhe. Der Änderungsalarm nutzt für die Nullgradgrenze noch eine feste Höhenänderung (Δ, D4). Für die
+Schneefallgrenze gibt es heute gar keinen Alarm: Der Alt-Schlüssel `snow_line` in der Δ-Logik liest trotz seines
+Namens die Nullgradgrenze (ADR-0019), es fällt also kein Schneefallgrenzen-Alarm weg. Künftig alarmieren beide nach Farbwechsel, mit denselben Grenzen wie die Briefings.
 Teil-Spec der freigegebenen Gesamt-Spec `docs/specs/modules/feat_2799_s7_ampel_weitere.md` (AC-13, 14, 17, 19, 24, 25).
 
 ## Sichtbare Änderungen
@@ -30,7 +31,11 @@ Teil-Spec der freigegebenen Gesamt-Spec `docs/specs/modules/feat_2799_s7_ampel_w
 1. Alarm, wenn die Grenze „Alarm ab“ der Vorlage erreicht (Standard Orange), Entwarnung beim Rückgang darunter.
    Eine große Höhenänderung ohne Farbwechsel im grünen Bereich meldet nicht mehr.
 2. Schneefallgrenze ist eine eigene Alarmgröße; sie alarmiert nur, wenn die Metrik im Reiter Wetter an ist.
-3. Text wie bei den übrigen Farb-Alarmen, Höhen in m über Meer (PO 21.12.2026), in allen vier Kanälen.
+3. Es gelten die zwei Regeln, die der PO für alle Farb-Alarme schon entschieden hat (ADR-0106):
+   - Puffer an der Schwelle gegen Hin und Her (D5, PO 29.11.2026; Größe legt das System fest, hier 50 m).
+   - Erneuter Alarm bei großem Sprung zum Schlechteren im Alarmbereich (Punkt 2 und D1, PO 08.11.2026; Größe ist
+     die Spalte „standard“ der Tabelle, hier 400 m).
+4. Text wie bei den übrigen Farb-Alarmen, Höhen in m über Meer (PO 21.12.2026), in allen vier Kanälen.
 
 ## Scope
 
@@ -64,10 +69,12 @@ Farb-Alarm. **Doku:** Nachtrag ADR-0019, Glossar.
 - **AC-8:** Given ein Orts-Vergleich mit zwei Orten auf 2400 m und 1600 m / When die Nullgradgrenze an beiden von 2500 m auf 2300 m fällt / Then nennt der Alarm nur den ersten Ort, und die Stundenzeilen tragen je Ort die Farbe nach dessen Höhe
 - **AC-9:** Given ein ausgelöster Alarm für eine der beiden Grenzen / When die Nachricht in DE und EN erzeugt wird / Then stehen die Höhen in m über Meer ohne Abstand zur Bezugshöhe, und der Alarm-Mail-Prüfer besteht gegen die zugestellte Staging-Mail
 - **AC-10:** Given ADR-0019 und das Glossar / When sie geprüft werden / Then steht dort der Nachtrag zur eigenständigen Alarm-Metrik Schneefallgrenze, und das Glossar führt Nullgradgrenze, „über höchster Stelle“ und „m rel.“ in DE und EN
+- **AC-11:** Given höchste Stelle 2400 m, Vorlage Alpen-Trekking und eine Nullgradgrenze von 2420 m (gelb) / When sie auf 2380 m fällt (Schwelle 2400 m, Puffer 50 m) / Then kommt kein Alarm, bei 2340 m dagegen ein Alarm orange; danach kommt bei 2430 m noch keine Entwarnung, erst über 2450 m
+- **AC-12:** Given eine bereits gemeldete rote Nullgradgrenze von 2000 m bei höchster Stelle 2400 m / When sie auf 1800 m fällt / Then kommt kein weiterer Alarm, bei 1600 m (400 m tiefer) kommt „weiter rot“ als erneuter Alarm
 
 ## Test Plan
 
-- Kern (pytest, ohne Netz): AC-1 bis AC-9 über die echte Alarm-Auswertung und die Texte aller vier Kanäle.
+- Kern (pytest, ohne Netz): AC-1 bis AC-9, AC-11 und AC-12 über die echte Alarm-Auswertung und die Texte aller vier Kanäle.
 - AC-10: `# doc-compliance-test` und `tests/test_adr_index_drift.py`.
 - Mutationen: Bezug ignoriert, D4 wieder aktiv, Seite „beide“ nur einseitig, Ort 1 für alle Orte, 0 als Wert.
 - Staging: Alarm-Mail für die Nullgradgrenze (Trip und Orte). Die Schneefallgrenze hat dort keinen Wert (#3941); dafür zählen die Kern-Tests.
