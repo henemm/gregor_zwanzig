@@ -493,8 +493,9 @@ Alarm bleibt für alle vier stumm (ADR-0010, `alarm_ab` = nie). Spec:
 (Grenze „unten“, `Wert < Grenze`: Skitouren 15/30/50 cm, Wintersport 10/20/40 cm, übrige Vorlagen
 ohne Grenze, also ungefärbt). Eine Schneehöhen-Pille gibt es nicht. **0 cm:** die Zelle zeigt den
 Text „–“, wird aber nach der Stufe getönt (unter Skitouren rot, 0 < 15); die Tönung hängt am Wert,
-nicht am Text. Fehlt der Wert (`None`), bleibt die Zelle neutral. Alarm bleibt stumm (kein
-`AmpelFeld`, folgt in S7c2). Spec: `docs/specs/modules/feat_2799_s7a3a_schneehoehe.md`.
+nicht am Text. Fehlt der Wert (`None`), bleibt die Zelle neutral. Seit #3945 alarmiert die
+Schneehöhe nach Farbwechsel (Trip und Orte, Puffer 2 cm, Sprung 10 cm, ohne Stundenzeilen).
+Spec: `docs/specs/modules/feat_2799_s7a3a_schneehoehe.md`.
 
 ### Ampel-Metrik Nacht-Tiefsttemperatur seit #2799 S7a3b
 
@@ -506,7 +507,9 @@ beidseitig nach der Vorlage (Skitouren: −15 °C gelb unten, +3 °C orange oben
 typografische Minus (U+2212), plain und compact das ASCII-Minus (compact mit Schwerezeichen `!`/`!!`/`!!!`,
 ohne Gradzeichen). Das **Morgenbriefing** zeigt keine Nacht-Pille (Kwarg `report_type` an
 `build_metrics_summary_pills`, nur `"evening"`). Fehlt der Nachtwert, entfällt die Pille ohne
-Platzhalter. Orte-Vergleich unverändert (Metrik dort nicht wählbar). Alarm bleibt stumm (S7c2).
+Platzhalter. Orte-Vergleich unverändert (Metrik dort nicht wählbar). Seit #3945 alarmiert die
+Nacht-Tiefsttemperatur im Trip nach Farbwechsel (beidseitig, Puffer 1 °C, ohne Stundenzeilen,
+geprüft bis zum Ende des Ziel-Abschnitts).
 Spec: `docs/specs/modules/feat_2799_s7a3b_nacht.md`.
 
 ### Pillen Nullgrad- und Schneefallgrenze (Stand #3926, 2026-12-22)
