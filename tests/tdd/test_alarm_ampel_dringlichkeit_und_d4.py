@@ -6,8 +6,8 @@ AC-9 laeuft ueber den echten Trip-Einstieg gegen die echten Kanal-Ausgaenge
 seven.io, skriptbare SMTP-Gegenstelle) -- gezaehlt wird am Draht, der Grund
 steht im echten Alarm-Protokoll.
 
-AC-12 (D4): Nullgradgrenze und Gewitter-Beginn laufen bis S7 auf der heutigen
-Δ-Logik. Der Vorher-Stand (Betreff, Kopf, Dringlichkeit) ist hier aus dem
+AC-12 (D4): der Gewitter-Beginn laeuft auf der heutigen Δ-Logik; die
+Nullgradgrenze alarmiert seit #3944 nach Farbwechsel. Der Vorher-Stand (Betreff, Kopf, Dringlichkeit) ist hier aus dem
 Lauf VOR S2b (Commit 85c3024) festgehalten; ausgeblendet sind nur die
 Uhrzeiten (``HH:MM``), die vom Zeitpunkt des Laufs abhaengen.
 
@@ -148,18 +148,24 @@ def _mail_lauf(uid: str, trip: Trip, alt: dict, neu: dict,
     return _ohne_uhrzeit(subject), _ohne_uhrzeit(body)
 
 
-def test_ac12_nullgradgrenze_standard_faellt_450_m_wie_vor_s2():
-    """AC-12 GIVEN Nullgradgrenze „standard" (Δ 400 m) / WHEN sie um 450 m
-    faellt / THEN derselbe Alarm, dieselbe Dringlichkeit, derselbe Kopf."""
+def test_ac12_nullgradgrenze_alarmiert_nach_farbe_statt_nach_delta():
+    """Umgestellt mit #3944 (vorher: Δ-Alarm bei −450 m wie vor S2b). GIVEN
+    Nullgradgrenze „standard" (frueher Δ 400 m), hoechste Stelle 1000 m / WHEN
+    sie von 3000 auf 2550 m faellt (beides gruen) / THEN kein Alarm; faellt sie
+    um dieselben 450 m von 1250 (gelb) auf 800 m (orange) / THEN der Farb-Alarm."""
     uid = _uid("ac12a")
     trip = _trip("trip-ac12a", metrics=("freezing_level",),
                  levels={"freezing_level": "standard"})
+    mails: list = []
+    with pytest.raises(AssertionError, match="Voraussetzung"):
+        _mail_lauf(uid, trip, {"freezing_level_m": 3000}, {"freezing_level_m": 2550}, roh=mails)
+    assert mails == []
     subject, body = _mail_lauf(
-        uid, trip, {"freezing_level_m": 3000}, {"freezing_level_m": 2550},
+        uid, trip, {"freezing_level_m": 1250}, {"freezing_level_m": 800},
     )
-    assert subject == VORHER_NULLGRAD_BETREFF, subject
-    assert body.splitlines() == VORHER_NULLGRAD_TEXT, body
-    assert _letzter_alarm(uid)["severity"] == "LOW"
+    assert subject == NULLGRAD_BETREFF, subject
+    assert body.splitlines() == NULLGRAD_TEXT, body
+    assert _letzter_alarm(uid)["severity"] == "MODERATE"
 
 
 #: Feste Uhr fuer den Beginn-Fall (F301, Fix-Loop 4): 06:00 UTC = 08:00 Ortszeit
@@ -205,18 +211,18 @@ def test_ac12_gewitter_beginnt_zwei_stunden_frueher_wie_vor_s2():
     assert "Stand: heute 08:00" in roh_text, roh_text
 
 
-# Vorher-Stand, gemessen auf 85c3024 (vor S2b) mit genau diesen Laeufen
-# (Uhrzeiten durch HH:MM ersetzt).
-VORHER_NULLGRAD_BETREFF = "[Ampel-Trip] Segment 1 · ↓ Nullgradgrenze: 3.000 m→2.550 m"
-VORHER_NULLGRAD_TEXT = [
-    "Nullgradgrenze 3.000 m → 2.550 m seit dem Briefing", "",
-    "↓ Änderung über deiner Alarm-Schwelle (400 m)", "",
-    "Nullgradgrenze · m: 3.000 m ↓ 2.550 m",
-    "Änderung 450 m: über Alarm-Schwelle 400 m ✗",
+# Nullgradgrenze seit #3944 als Farb-Alarm (Uhrzeiten durch HH:MM ersetzt).
+NULLGRAD_BETREFF = "[Ampel-Trip] Segment 1 · ↓ Nullgradgrenze: 1.250 m→800 m"
+NULLGRAD_TEXT = [
+    "Nullgradgrenze 1.250 m → 800 m seit dem Briefing", "",
+    "Nullgradgrenze von gelb auf orange verschärft: 1.250 m → 800 m", "",
+    "Nullgradgrenze · m: 1.250 m ↓ 800 m",
+    "Änderung 450 m: gelb → orange",
     "Wo & wann: Segment 1", "",
     "Stand: heute HH:MM · verglichen mit HH:MM", "",
     "Abweichungs-Alarm · Open-Meteo",
 ]
+# Beginn: Vorher-Stand, gemessen auf 85c3024 (vor S2b) mit genau diesem Lauf.
 VORHER_BEGINN_BETREFF = "[Ampel-Trip] Segment 1 · Gewitter-Beginn HH:MM (2 h früher)"
 VORHER_BEGINN_TEXT = [
     "Gewitter-Beginn verschiebt sich", "",

@@ -49,6 +49,13 @@ class PointWeatherData:
     # verhält sich exakt wie vor dieser Scheibe (Altbestand, Trip-Pfad, der
     # sein eigenes Datums-Schema über Dateinamen hat).
     target_date: Optional[date] = None
+    # Issue #3944: Bezugshoehe der relativen Ampel-Grenzen (Trip: hoechster
+    # Wegpunkt der Etappe, Vergleich: Ortshoehe). `None` = ohne Hoehe, die
+    # Nullgrad-/Schneefallgrenze alarmiert dann nicht. Wird nicht gespeichert.
+    bezug_m: Optional[float] = None
+    # Issue #3944: (Start, Ende) des Abschnitts bzw. Tagesfensters; die Reihe
+    # traegt den ganzen Tag. `None` = alle Stunden. Wird nicht gespeichert.
+    fenster: Optional[tuple[datetime, datetime]] = None
 
 
 @dataclass
@@ -144,7 +151,9 @@ class TripSegmentWeatherAdapter:
     `List[PointWeatherData]` — reine Umformung, keine Wertänderung."""
 
     @staticmethod
-    def to_points(data: List["SegmentWeatherData"]) -> List[PointWeatherData]:
+    def to_points(
+        data: List["SegmentWeatherData"], bezug_m: Optional[float] = None,
+    ) -> List[PointWeatherData]:
         return [
             PointWeatherData(
                 id=str(d.segment.segment_id),
@@ -156,6 +165,8 @@ class TripSegmentWeatherAdapter:
                 fetched_at=d.fetched_at,
                 provider=d.provider,
                 official_alerts=list(d.official_alerts),
+                bezug_m=bezug_m,
+                fenster=(d.segment.start_time, d.segment.end_time),
             )
             for d in data
         ]

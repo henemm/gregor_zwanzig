@@ -39,7 +39,7 @@ const { alarmAbZeile, vorlageIdFuer } = await import(
 afterEach(() => locale.set('de'));
 
 const VORLAGEN = {
-	allgemein: { template: 'allgemein', metrics: { gust: { alarm_ab: 'orange' }, temperature: { alarm_ab: 'orange' } } },
+	allgemein: { template: 'allgemein', metrics: { gust: { alarm_ab: 'orange' }, temperature: { alarm_ab: 'orange' }, freezing_level: { alarm_ab: 'orange' } } },
 	skitouren: { template: 'skitouren', metrics: { gust: { alarm_ab: 'red' }, temperature: { alarm_ab: 'yellow' } } }
 };
 
@@ -62,13 +62,33 @@ test('Trip und Vergleich: je Zeile „Alarm ab" aus der Abo-Ampel, sonst aus der
 	assert.equal(zelle(html, 'wind_gust'), 'Alarm ab: Gelb', 'Abo-Wert geht vor (nicht die Altstufe „sensibel")');
 	assert.equal(zelle(html, 'temperature_min'), 'Alarm ab: Orange', 'Vorgabe der Vorlage');
 	assert.equal(zelle(html, 'humidity'), 'kein Alarm (Vorbote)');
-	assert.equal(zelle(html, 'freezing_level'), 'Entspannt', 'D4 zeigt die heutige Stufe');
+	assert.equal(zelle(html, 'freezing_level'), 'Alarm ab: Orange', '#3944: Farb-Alarm, nicht mehr die Altstufe');
 	assert.equal(zelle(html, 'cape'), 'Alarm ab: Nie', 'CAPE alarmiert nicht mehr eigenstaendig (P1)');
 	assert.ok(
 		html.includes('Alarme folgen jetzt der Ampel. ‚Alarm ab‘ stellst du im Reiter Wetter ein.'),
 		'Hinweis oben fehlt'
 	);
 });
+
+// #3944 F003: Nullgradgrenze (auch unter dem Altschluessel `snow_line`) alarmiert nach
+// Farbwechsel. Die gespeicherte Altstufe wirkt nur noch als an/aus: „off" heisst „Nie".
+for (const metric of ['freezing_level', 'snow_line']) {
+	test(`#3944 ${metric}: „Alarm ab" aus Abo bzw. Vorlage, Altstufe „off" ist „Nie"`, () => {
+		const zeige = (levels: Record<string, string>, aboAmpel: unknown = null, vorlage: unknown = VORLAGEN.allgemein) =>
+			zelle(tabelle({ activeMetrics: [metric], levels, aboAmpel, vorlage }), metric);
+		const abo = { template: 'allgemein', metrics: { freezing_level: { alarm_ab: 'red' } } };
+		assert.equal(zeige({}), 'Alarm ab: Orange');
+		assert.equal(zeige({ freezing_level: 'sensibel' }), 'Alarm ab: Orange');
+		assert.equal(zeige({}, abo), 'Alarm ab: Rot', 'Abo-Wert geht vor');
+		assert.equal(zeige({ freezing_level: 'off' }, abo), 'Alarm ab: Nie');
+		assert.equal(zeige({ snow_line: 'off' }, abo), 'Alarm ab: Nie', 'Altschluessel');
+		assert.equal(zeige({ freezing_level: 'standard', snow_line: 'off' }), 'Alarm ab: Orange', 'neuer Schluessel gewinnt');
+		assert.equal(zeige({ wind_gust: 'off' }), 'Alarm ab: Orange', 'fremde Stufe zaehlt nicht');
+		assert.equal(zeige({}, null, null), 'Alarm ab: —', 'Vorlage nicht geladen');
+		locale.set('en');
+		assert.equal(zeige({ freezing_level: 'off' }), 'Alert from: Never');
+	});
+}
 
 test('nur lesbar: keine Stufen-Knoepfe, keine Schnellwahl, keine Δ-Schwellwert-Zelle', () => {
 	const html = tabelle({ activeMetrics: ['wind_gust', 'cape'], levels: {}, vorlage: VORLAGEN.allgemein });

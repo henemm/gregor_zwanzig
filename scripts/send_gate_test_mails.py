@@ -709,8 +709,8 @@ def _dev_changes(ampel: dict, alt, neu, sid: str, felder) -> list:
     for name in felder:
         feld = next(f for f in ampel_alarm.AMPEL_FELDER if f.field == name)
         ab = ampel_alarm._ALARM_AB_RANG[ampel["metrics"][feld.catalog_id]["alarm_ab"]]
-        ch = ampel_alarm._ereignis(feld, ampel, ab, getattr(alt.aggregated, name),
-                                   getattr(neu.aggregated, name), sid)
+        ch = ampel_alarm._ereignis(feld, ampel, ab, ampel_alarm._werte(alt, feld, None),
+                                   ampel_alarm._werte(neu, feld, None), sid)
         if ch is not None:
             ch.occurred_at = datetime(*_DEV_TAG, _DEV_SPITZE[name], 0, tzinfo=UTC)
             changes.append(ch)

@@ -160,8 +160,8 @@ def _changes(ampel: dict, alt: SegmentWeatherData, neu: SegmentWeatherData, sid:
     for field in felder:
         feld = _feld(field)
         ab = ampel_alarm._ALARM_AB_RANG[ampel["metrics"][feld.catalog_id]["alarm_ab"]]
-        ch = ampel_alarm._ereignis(feld, ampel, ab, getattr(alt.aggregated, field),
-                                   getattr(neu.aggregated, field), sid)
+        ch = ampel_alarm._ereignis(feld, ampel, ab, ampel_alarm._werte(alt, feld, None),
+                                   ampel_alarm._werte(neu, feld, None), sid)
         assert ch is not None, f"kein Ampel-Ereignis fuer {field}"
         ch.occurred_at = datetime(*TAG, {"gust_max_kmh": 14, "precip_sum_mm": 10,
                                          "temp_min_c": 8}[field], 0, tzinfo=UTC)
@@ -292,8 +292,8 @@ def _changes_frei(ampel: dict, alt, neu, sid: str, felder: dict) -> list:
     for field, stunde in felder.items():
         feld = _feld(field)
         ab = ampel_alarm._ALARM_AB_RANG[ampel["metrics"][feld.catalog_id]["alarm_ab"]]
-        ch = ampel_alarm._ereignis(feld, ampel, ab, getattr(alt.aggregated, field),
-                                   getattr(neu.aggregated, field), sid)
+        ch = ampel_alarm._ereignis(feld, ampel, ab, ampel_alarm._werte(alt, feld, None),
+                                   ampel_alarm._werte(neu, feld, None), sid)
         assert ch is not None, f"kein Ampel-Ereignis fuer {field}"
         ch.occurred_at = datetime(*TAG, stunde, 0, tzinfo=UTC)
         out.append(ch)

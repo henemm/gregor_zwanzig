@@ -15,7 +15,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import TYPE_CHECKING, Iterable, List, Optional
 
 from app.config import Settings
-from app.ampel import resolve_ampel
+from app.ampel import bezug_fuer, resolve_ampel
 from i18n import Lang, resolve_user_lang, t
 from app.models import SegmentWeatherData, WeatherChange
 from services import alert_channel_threshold, alert_daily_limit, alert_input_capture, alert_log
@@ -228,7 +228,8 @@ def ampel_alarmquelle_aktiv(trip: "Trip") -> bool:
     dc = trip.display_config
     if dc is None or getattr(dc, "ampel", None) is None:
         return False
-    return bool(alarmfaehige_felder(resolve_ampel(trip), dc, False))
+    return bool(alarmfaehige_felder(
+        resolve_ampel(trip), dc, False, getattr(dc, "metric_alert_levels", None)))
 
 
 @dataclass(frozen=True)
@@ -814,7 +815,12 @@ class TripAlertService:
         alert_state = state_svc.load(trip.id)
 
         cached_points = TripSegmentWeatherAdapter.to_points(cached_weather)
-        fresh_points = TripSegmentWeatherAdapter.to_points(fresh_weather)
+        # Issue #3944: der Lauf prueft die heutige Etappe; ihre hoechste Stelle
+        # ist der Bezug der relativen Grenzen.
+        fresh_points = TripSegmentWeatherAdapter.to_points(
+            fresh_weather,
+            bezug_m=bezug_fuer(trip.get_stage_for_date(trip_local_today(trip, now_utc))),
+        )
         eval_config = AlertEvaluationConfig(
             cooldown_minutes=trip.alert_cooldown_minutes,
             quiet_from=trip.alert_quiet_from,

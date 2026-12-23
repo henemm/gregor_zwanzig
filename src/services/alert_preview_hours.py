@@ -19,8 +19,11 @@ import contextvars
 import logging
 import time
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from datetime import datetime
 from typing import Callable, Optional
+
+from app.ampel import bezug_fuer
 
 logger = logging.getLogger(__name__)
 
@@ -125,4 +128,5 @@ def compare_preview_point(
         return None, None
     if not getattr(fresh, "timeseries", None):
         return None, None
-    return fresh, cached[0]
+    # Issue #3944: Ortshoehe = Bezug der relativen Grenzen, wie im Versand.
+    return replace(fresh, bezug_m=bezug_fuer(loc)), cached[0]

@@ -578,7 +578,7 @@ _METRICS: list[MetricDefinition] = [
         # rechnet das Minimum ueber die Segment-Stunden (kanonische Trip-Regel).
         summary_fields={"min": "snowfall_limit_m"},
         default_change_threshold=200.0,
-        sms_code="SL", decimals=0, cmp="unter", alert_label="0°-Grenze",
+        sms_code="SL", decimals=0, cmp="unter", alert_label="Schneefallgrenze",
         pille_key="mail.pille.schneefallgrenze",
     ),
     MetricDefinition(
@@ -1016,7 +1016,7 @@ _ENGLISH_NAMES: dict[str, tuple[str, str, str]] = {
     "confidence": ("Confidence", "", ""),
     "thunder": ("Thunderstorm", "Thunder", ""),
     "cape": ("Thunderstorm energy (CAPE)", "CAPE", ""),
-    "snowfall_limit": ("Snow line", "0° line", ""),
+    "snowfall_limit": ("Snow line", "Snow line", ""),
     "precip_type": ("Precipitation type", "", ""),
     "cloud_total": ("Cloud cover", "", ""),
     "cloud_low": ("Low clouds", "", ""),

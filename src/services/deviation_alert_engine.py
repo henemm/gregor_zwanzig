@@ -23,16 +23,16 @@ from typing import List, Optional, Set
 from zoneinfo import ZoneInfo
 
 from app.models import ChangeSeverity, GPXPoint, WeatherChange
+from services.alert_preset import ONSET_METRICS
 from services.point_weather import AlertEvaluationConfig, PointWeatherData
 from services.weather_change_detection import WeatherChangeDetectionService
 from utils.timezone import UTC, local_dt
 
 logger = logging.getLogger(__name__)
 
-# Issue #2793 S2b (D4): Alarm-Metriken, die bis S7 auf der Δ-Logik bleiben.
-D4_ALERT_METRICS: frozenset[str] = frozenset({
-    "freezing_level", "snow_line", "thunder_onset", "precipitation_heavy_onset",
-})
+# Issue #2793 S2b (D4): Alarm-Metriken auf der Δ-Logik. Seit #3944 nur noch die
+# Beginn-Verschiebung; Nullgrad-/Schneefallgrenze alarmieren nach Farbwechsel.
+D4_ALERT_METRICS: frozenset[str] = ONSET_METRICS
 
 
 @dataclass
@@ -216,7 +216,7 @@ class DeviationAlertEngine:
     def _select_d4_detector(
         config: AlertEvaluationConfig,
     ) -> WeatherChangeDetectionService:
-        """Issue #2793 S2b (D4): Nullgradgrenze und Beginn-Verschiebung laufen
+        """Issue #2793 S2b (D4), seit #3944 nur die Beginn-Verschiebung: laeuft
         bis S7 auf der heutigen Δ-Logik. Dieselbe Regelmenge wie bisher, nur
         auf diese Metriken beschränkt; ihre Summary-Felder teilt keine andere
         Regel, die Schwellen sind daher byte-gleich (AC-12)."""

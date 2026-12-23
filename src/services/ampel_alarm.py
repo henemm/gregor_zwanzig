@@ -23,7 +23,7 @@ Von-/Bis-Werte (``get_decimals``) ergeben keine Verschaerfung/Entwarnung.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 from typing import Optional
 
@@ -56,7 +56,7 @@ class AmpelFeld:
 
     catalog_id: str
     field: str
-    seite: str                      # "oben" | "unten" | "stufe"
+    seite: str                      # "oben" | "unten" | "beide" | "stufe"
     aktivierung: Optional[AlertMetric]
     sprung: Optional[float]
     puffer: float = 0.0             # Issue #3556 D5: Hysterese an der Schwelle
@@ -77,6 +77,13 @@ AMPEL_FELDER: tuple[AmpelFeld, ...] = (
               _sprung(AlertMetric.FRESH_SNOW), 1.0),
     AmpelFeld("visibility", "visibility_min_m", "unten", AlertMetric.VISIBILITY, None, 100.0),
     AmpelFeld("uv_index", "uv_index_max", "oben", None, None, 1.0),
+    # Issue #3944: Grenzen relativ zur Bezugshoehe des Punkts (``bezug_m``),
+    # je nach Vorlage oben (Skitouren) oder unten. Die Schneefallgrenze hat
+    # keinen eigenen ``AlertMetric`` (ADR-0019) und teilt den Sprung.
+    AmpelFeld("freezing_level", "freezing_level_m", "beide", AlertMetric.FREEZING_LEVEL,
+              _sprung(AlertMetric.FREEZING_LEVEL), 50.0),
+    AmpelFeld("snowfall_limit", "snowfall_limit_m", "beide", None,
+              _sprung(AlertMetric.FREEZING_LEVEL), 50.0),
     AmpelFeld("thunder", "thunder_level_max", "stufe", AlertMetric.THUNDER_LEVEL, None),
 )
 
@@ -87,7 +94,7 @@ def _aktiv(feld: AmpelFeld, display_config, ergaenzen: bool, abgewaehlt: set) ->
     from services.weather_change_detection import is_alert_metric_active
 
     if display_config is None:
-        return ergaenzen
+        return ergaenzen and feld.field not in abgewaehlt
     if feld.field in abgewaehlt:
         return False
     if feld.aktivierung is None:
@@ -95,14 +102,20 @@ def _aktiv(feld: AmpelFeld, display_config, ergaenzen: bool, abgewaehlt: set) ->
     return is_alert_metric_active(feld.aktivierung, display_config)
 
 
-def alarmfaehige_felder(ampel: dict, display_config, ergaenzen: bool) -> list[tuple[AmpelFeld, int]]:
+def alarmfaehige_felder(
+    ampel: dict, display_config, ergaenzen: bool, stufen: Optional[dict] = None,
+) -> list[tuple[AmpelFeld, int]]:
     """Die Ampel-Felder, die die Engine prueft, mit ihrem „Alarm ab"-Rang:
     ``alarm_ab`` != never in der aufgeloesten Ampel UND aktiv laut
     ``display_config``. EINE Quelle fuer ``ampel_changes`` und das
-    Alarmquellen-Gate in ``trip_alert`` (Issue #2794 AC-29)."""
+    Alarmquellen-Gate in ``trip_alert`` (Issue #2794 AC-29). ``stufen`` =
+    ``metric_alert_levels``: „off" schaltet die Nullgradgrenze weiter ab
+    (Issue #3944; ``snow_line`` ist ihr Altschluessel, ADR-0019)."""
     from services.alert_preset import explicitly_disabled_fields
 
     abgewaehlt = explicitly_disabled_fields(display_config)
+    if (stufen or {}).get("freezing_level", (stufen or {}).get("snow_line")) == "off":
+        abgewaehlt.add("freezing_level_m")
     felder = []
     for feld in AMPEL_FELDER:
         ab = _ALARM_AB_RANG.get((ampel["metrics"].get(feld.catalog_id) or {}).get("alarm_ab"))
@@ -121,9 +134,11 @@ def _farbe(ampel: dict, feld: AmpelFeld, wert) -> Optional[str]:
     """Farbe eines Werts auf der Seite des Felds (beidseitige Metriken bekommen
     die Farbe ihrer Seite); ``None`` = keine Aussage."""
     from app.ampel import schwellen_aus_ampel, thunder_color
-    from output.metric_format import _THUNDER_JE_ORDINAL, severity_from_thresholds
+    from output.metric_format import (
+        _THUNDER_JE_ORDINAL, ist_kein_wert, severity_from_thresholds,
+    )
 
-    if wert is None:
+    if wert is None or ist_kein_wert(feld.catalog_id, wert):  # ADR-0127
         return None
     if feld.seite == "stufe":
         stufe = wert if isinstance(wert, Enum) else _THUNDER_JE_ORDINAL.get(int(round(wert)))
@@ -199,21 +214,41 @@ def _art(feld: AmpelFeld, ab: int, ref: tuple, neu: tuple) -> Optional[str]:
     return None
 
 
-def _bezug(feld: AmpelFeld, alter_wert, segment_id: str, alert_state: dict):
+def _bezug(feld: AmpelFeld, alter_wert: dict, segment_id: str, alert_state: dict):
     """Zuletzt gemeldeter Wert dieses Felds/Abschnitts, sonst der Anker."""
     zuletzt = (alert_state.get(f"{feld.field}:{segment_id}") or {}).get("last_reported_value")
-    return zuletzt if zuletzt is not None else alter_wert
+    return alter_wert if zuletzt is None else {s: (zuletzt, None) for s in alter_wert}
+
+
+def _bewertung(ampel: dict, feld: AmpelFeld, alt: dict, neu: dict) -> Optional[tuple]:
+    """``(Bezug, Neu, Seite, Stunde)``, Bezug/Neu je ``(Wert, Rang)``; ``None`` =
+    keine Aussage. Seite „beide" (Issue #3944): jede Seite mit eigenem Wert und
+    eigener Hysterese; es gilt die schlechtere (Farbe, dann Bezugsfarbe, dann
+    Verschlechterung). War der Bezug auf der anderen schaerfer, gilt er von dort."""
+    seiten = []
+    for s, (neuer_wert, stunde) in neu.items():
+        f, alter_wert = replace(feld, seite=s), alt[s][0]
+        farbe_ref, farbe_neu = _farbe(ampel, f, alter_wert), _farbe(ampel, f, neuer_wert)
+        if farbe_ref is None or farbe_neu is None:
+            continue
+        ref, wert, rang_ref = _ordinal(alter_wert), _ordinal(neuer_wert), RANG[farbe_ref]
+        rang = _rang_hyst(ampel, f, wert, rang_ref, RANG[farbe_neu])
+        schlechter = ref - wert if s == "unten" else wert - ref
+        seiten.append((rang, rang_ref, schlechter, (ref, rang_ref), (wert, rang), f, stunde))
+    if not seiten:
+        return None
+    bis = max(seiten, key=lambda e: e[:3])
+    von = max(seiten, key=lambda e: (e[1], e is bis))
+    return von[3], *bis[4:]
 
 
 def _ereignis(feld, ampel, ab, alter_wert, neuer_wert, segment_id) -> Optional[WeatherChange]:
-    farbe_ref, farbe_neu = _farbe(ampel, feld, alter_wert), _farbe(ampel, feld, neuer_wert)
-    if farbe_ref is None or farbe_neu is None:
+    bewertung = _bewertung(ampel, feld, alter_wert, neuer_wert)
+    if bewertung is None:
         return None
-    ref, neu = _ordinal(alter_wert), _ordinal(neuer_wert)
-    rang_ref = RANG[farbe_ref]
-    rang_neu = _rang_hyst(ampel, feld, neu, rang_ref, RANG[farbe_neu])
-    farbe_neu = _FARBE_JE_RANG[rang_neu]
-    art = _art(feld, ab, (ref, rang_ref), (neu, rang_neu))
+    (ref, rang_ref), (neu, rang_neu), seite, stunde = bewertung
+    farbe_ref, farbe_neu = _FARBE_JE_RANG[rang_ref], _FARBE_JE_RANG[rang_neu]
+    art = _art(seite, ab, (ref, rang_ref), (neu, rang_neu))
     if art is None:
         return None
     if art != "sprung" and feld.seite != "stufe" and _gleich_gerundet(feld, ref, neu):
@@ -223,15 +258,19 @@ def _ereignis(feld, ampel, ab, alter_wert, neuer_wert, segment_id) -> Optional[W
         metric=feld.field, old_value=ref, new_value=neu, delta=neu - ref,
         threshold=feld.sprung or 0.0, severity=_FARBE_ZU_SCHWERE[schwere_farbe],
         direction="increase" if neu >= ref else "decrease", segment_id=segment_id,
-        stufe_von=farbe_ref, stufe_bis=farbe_neu, art=art,
+        stufe_von=farbe_ref, stufe_bis=farbe_neu, art=art, occurred_at=stunde,
     )
 
 
 def ampel_changes(cached, fresh, config, alert_state: dict, ampel: dict) -> list[WeatherChange]:
-    """Ampel-Ereignisse aller Punkte (Trip-Segmente bzw. Vergleichs-Orte)."""
+    """Ampel-Ereignisse aller Punkte (Trip-Segmente bzw. Vergleichs-Orte).
+    ``ampel`` ist roh; relative Grenzen gelten je Punkt ab dessen ``bezug_m``
+    (Issue #3944), ohne Hoehe melden diese Metriken nichts."""
+    from app.ampel import ampel_mit_bezug
     from services.weather_change_detection import _peak_occurred_at
 
-    felder = alarmfaehige_felder(ampel, config.display_config, config.supplement_missing_levels)
+    felder = alarmfaehige_felder(ampel, config.display_config, config.supplement_missing_levels,
+                                 config.metric_alert_levels)
     fresh_by_id = {p.id: p for p in fresh}
     changes: list[WeatherChange] = []
     for alt in cached:
@@ -239,17 +278,42 @@ def ampel_changes(cached, fresh, config, alert_state: dict, ampel: dict) -> list
         if neu is None:
             continue
         sid = str(alt.id)
+        punkt_ampel = ampel_mit_bezug(ampel, getattr(neu, "bezug_m", None))
+        fenster = getattr(neu, "fenster", None)  # auch fuer den Bezug: der Orts-Anker traegt keins
         for feld, ab in felder:
-            neuer_wert = getattr(neu.aggregated, feld.field, None)
-            alter_wert = getattr(alt.aggregated, feld.field, None)
+            neuer_wert = _werte(neu, feld, fenster)
+            alter_wert = _werte(alt, feld, fenster)
             if neuer_wert is None or alter_wert is None:
                 continue
-            ch = _ereignis(feld, ampel, ab, _bezug(feld, alter_wert, sid, alert_state),
+            ch = _ereignis(feld, punkt_ampel, ab, _bezug(feld, alter_wert, sid, alert_state),
                            neuer_wert, sid)
             if ch is not None:
-                ch.occurred_at = _peak_occurred_at(feld.field, _occurred_shim(neu))
+                if feld.seite != "beide":
+                    ch.occurred_at = _peak_occurred_at(feld.field, _occurred_shim(neu))
                 changes.append(ch)
     return changes
+
+
+def _werte(punkt, feld: AmpelFeld, fenster) -> Optional[dict]:
+    """``{Seite: (Wert, Stunde)}`` eines Punkts. Seite „beide" (Issue #3944): oben
+    die hoechste, unten die niedrigste Stunde im ``fenster`` in ganzen m (bei
+    Gleichstand die frueheste), auch im Gruenen, sonst griffe der Puffer nicht.
+    Ohne Stundenreihe wie alle anderen Groessen das Aggregat, ohne Stunde."""
+    from app.day_window import segment_window_points
+    from output.metric_format import ist_kein_wert, messwerte
+    from utils.timezone import _as_utc
+
+    aggregat = getattr(punkt.aggregated, feld.field, None)
+    if feld.seite != "beide":
+        return None if aggregat is None else {feld.seite: (aggregat, None)}
+    reihe = getattr(punkt.timeseries, "data", None) or []
+    punkte = segment_window_points(*fenster, reihe) if fenster else reihe
+    stunden = [(round(w), _as_utc(ts)) for w, ts in messwerte(feld.catalog_id, punkte)
+               if not ist_kein_wert(feld.catalog_id, w)]
+    if not stunden and aggregat is not None:
+        stunden = [(round(aggregat), None)]
+    return {s: wahl(stunden, key=lambda e: e[0])
+            for s, wahl in (("oben", max), ("unten", min))} if stunden else None
 
 
 def _occurred_shim(point):

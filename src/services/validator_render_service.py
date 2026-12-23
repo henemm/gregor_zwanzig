@@ -21,7 +21,7 @@ from app.models import (
     TripSegment,
     WeatherChange,
 )
-from app.ampel import resolve_ampel
+from app.ampel import ampel_mit_bezug, bezug_fuer, resolve_ampel
 from app.profile import ActivityProfile
 from app.trip import Trip
 from app.user import ComparisonResult, LocationResult, SavedLocation
@@ -297,11 +297,13 @@ def _deviation_preview_message(
     anchor, fresh = series if series is not None else _preview_series(
         trip_obj, user_id, now_utc,
     )
-    # Issue #2792 S1c-4b: Einstieg Alarm-Pfad, Ampel des Trips.
-    ampel = resolve_ampel(trip_obj)
+    if bezugstag is None:
+        bezugstag = _preview_reference_date(trip_obj, now_utc)
+    # Issue #2792 S1c-4b: Einstieg Alarm-Pfad, Ampel des Trips; Issue #3944:
+    # relative Grenzen auf die hoechste Stelle der Etappe, wie im Versand.
+    ampel = ampel_mit_bezug(
+        resolve_ampel(trip_obj), bezug_fuer(trip_obj.get_stage_for_date(bezugstag)))
     if not fresh:
-        if bezugstag is None:
-            bezugstag = _preview_reference_date(trip_obj, now_utc)
         return to_alert_message(
             changes,
             _bezugstag_segments(trip_obj, bezugstag, changes, segment_times),

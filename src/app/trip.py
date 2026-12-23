@@ -125,8 +125,10 @@ class Stage:
 
     @property
     def highest_waypoint(self) -> Optional[Waypoint]:
-        """Waypoint with highest elevation. None for pause stages."""
-        return max(self.waypoints, key=lambda w: w.elevation_m) if self.waypoints else None
+        """Waypoint with highest elevation. None for pause stages and (#3944)
+        when no waypoint has a known elevation."""
+        bekannt = [w for w in self.waypoints if w.elevation_m is not None]
+        return max(bekannt, key=lambda w: w.elevation_m) if bekannt else None
 
     @property
     def lowest_waypoint(self) -> Optional[Waypoint]:

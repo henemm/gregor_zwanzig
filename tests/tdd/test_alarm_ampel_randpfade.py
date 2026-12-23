@@ -157,15 +157,16 @@ def _rig_lauf(rig: KanalRig, lang: str, trip: Trip, alt: dict, neu: dict) -> dic
     return texte
 
 
-# ═══════════ F001 — D4 (Nullgradgrenze) behaelt sein Melde-Gedaechtnis ═══════
+# ═══════════ F001 — Nullgradgrenze behaelt ihr Melde-Gedaechtnis ═════════════
 
 def test_d4_nullgradgrenze_meldet_denselben_fall_kein_zweites_mal():
-    """AC-12 / §1 D4: GIVEN Nullgradgrenze „standard" (Δ 400 m), Lauf 1 meldet
-    den Fall 3000 -> 2550 m / WHEN Lauf 2 dieselben Werte liefert (Melde-
-    Gedaechtnis fortgeschrieben) / THEN keine zweite Meldung -- wie vor S2."""
+    """GIVEN Lauf 1 meldet den Fall 1250 -> 800 m (hoechste Stelle 1000 m,
+    gelb -> orange; seit #3944 Farbwechsel statt Δ 400 m) / WHEN Lauf 2
+    dieselben Werte liefert (Melde-Gedaechtnis fortgeschrieben) / THEN keine
+    zweite Meldung."""
     uid = _uid("d4-dedup")
     trip = _trip("trip-d4dd", metrics=("freezing_level",), levels={"freezing_level": "standard"})
-    anker, neu = {"freezing_level_m": 3000}, {"freezing_level_m": 2550}
+    anker, neu = {"freezing_level_m": 1250}, {"freezing_level_m": 800}
     assert _trip_lauf(uid, trip, anker, neu), "Voraussetzung: Lauf 1 meldet die Nullgradgrenze."
     assert _trip_lauf(uid, trip, anker, neu) == [], "D4: derselbe Fall darf nicht erneut melden."
     assert len(_alarm_eintraege(uid)) == 1, _alarm_eintraege(uid)
