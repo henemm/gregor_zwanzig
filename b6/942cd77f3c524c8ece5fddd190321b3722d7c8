@@ -1,0 +1,59 @@
+{
+  "verified_commit": "b6942cd77f3c524c8ece5fddd190321b3722d7c8",
+  "findings": [
+    {
+      "ac": "AC-10",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Echt zugestellte Trip- und Orte-Mails auf Staging, Alpen-Trekking und Skitouren, je DE und EN: beide Mail-Validatoren mit Konfiguration Exit 0.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-10",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "SMS, Premium-SMS und Telegram f\u00fcr Trip und Orte (3 und 8 Orte), beide Vorlagen, DE und EN: Kanal-Pr\u00fcfer Exit 0. Nullgradgrenze in allen vier Kan\u00e4len gleich: Trip 1380-2310 m (FZ1380@5), Orte 1290/1770/1870 m; Skitouren DE im sp\u00e4teren Lauf 1400-2310 m und 1280/1780/1860 m, frische Mail dazu gleich.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1/AC-2/AC-11",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Alpen-Trekking: Mail-Kachel und Telegram nennen dieselbe kritische Stunde (5 Uhr), Telegram-Trip rot. Skitouren unkritisch: beide ohne Uhrzeit. Nur f\u00fcr die Nullgradgrenze beobachtet.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Telegram-Live",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "staging_telegram_live.py ab 03:31 UTC: 10 bestanden, 0 \u00fcbersprungen, 0 Fehler. Fr\u00fchere rote L\u00e4ufe vor 03:30 UTC durch die Test-Fixture (#3939); ein einmaliges 'heute nicht erreichbar' trat dabei nicht wieder auf, Ursache ungekl\u00e4rt.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Nicht beobachtet",
+      "status": "INFO",
+      "url": "/",
+      "evidence": "Schneefallgrenze mit Wert (die Hauptquelle liefert nie einen, #3941) und eine kritische Skitouren-Grenze mit H\u00f6chstwert (FZ3300@9) kamen auf Staging nicht vor; beides nur durch Kern-Tests belegt.",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-23T03:36:53.201115+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: AC-10 auf Staging mit echt zugestellten Nachrichten in vier Kan\u00e4len, DE und EN, beide Vorlagen",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: AC-10 auf Staging mit echt zugestellten Nachrichten in vier Kan\u00e4len, DE und EN, beide Vorlagen",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-23T03:36:53.201115+00:00"
+    }
+  }
+}
