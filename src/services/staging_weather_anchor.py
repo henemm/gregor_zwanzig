@@ -126,6 +126,25 @@ def verschiebe(summary, deltas: dict[str, float]):
     return dataclasses.replace(summary, **ersatz), fresh, anchor
 
 
+#: Felder, die der Alarm aus der Stundenreihe liest statt aus dem Aggregat
+#: (Issue #3944, ``ampel_alarm._werte``, Seite „beide").
+STUNDENFELDER: tuple[str, ...] = ("freezing_level_m",)
+
+
+def verschiebe_reihe(reihe, deltas: dict[str, float]):
+    """Neue Stundenreihe mit ``feld = frisch - delta`` je Stunde fuer die
+    ``STUNDENFELDER``; ohne solches Delta oder ohne Reihe unveraendert. Der
+    geteilte Wetter-Cache wird nie veraendert (Kopie)."""
+    felder = {f: deltas[f] for f in STUNDENFELDER if deltas.get(f)}
+    if reihe is None or not felder:
+        return reihe
+    return dataclasses.replace(reihe, data=[
+        dataclasses.replace(p, **{
+            f: getattr(p, f) - d for f, d in felder.items() if getattr(p, f) is not None})
+        for p in reihe.data
+    ])
+
+
 # ───────────────────────────── Reset ─────────────────────────────
 
 
@@ -234,7 +253,8 @@ def _trip_anker(user_id: str, trip_id: str, deltas: dict, reset: bool, now: date
     anker, fresh, anchor = [], {}, {}
     for seg in frisch:
         summary, f, a = verschiebe(seg.aggregated, deltas)
-        anker.append(dataclasses.replace(seg, aggregated=summary))
+        anker.append(dataclasses.replace(
+            seg, aggregated=summary, timeseries=verschiebe_reihe(seg.timeseries, deltas)))
         # Antwort: erster Segmentwert je Feld (Referenz fuer den Validator).
         for feld in deltas:
             if fresh.get(feld) is None:
@@ -313,7 +333,8 @@ def _vergleich_anker(
         elevation_m=loc.elevation_m, user_id=user_id, now=now,
     )
     summary, fresh, anchor = verschiebe(punkt.aggregated, deltas)
-    anker = dataclasses.replace(punkt, aggregated=summary, fetched_at=now)
+    anker = dataclasses.replace(punkt, aggregated=summary, fetched_at=now,
+                                timeseries=verschiebe_reihe(punkt.timeseries, deltas))
     CompareWeatherSnapshotService(user_id=user_id).save(preset_id, location_id, anker)
     _entferne_vergleich_merker(user_id, preset_id, location_id)
     zurueck = _zustand_zuruecksetzen(
