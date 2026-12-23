@@ -230,6 +230,9 @@ Kompakt-Mail (ASCII) bei Bewölkung auf Einfach, dieselben Grenzen wie das Wolke
 | Vorlage | template | Systemvorlage oder eigene Vorlage; „Eigene" = *Your own*, „Als eigene Vorlage speichern" = *Save as your own template* |
 | Ampel | traffic light | Bewertung einer Metrik grün/gelb/orange/rot (ADR-0106); „Ampel-Grenzen" = *traffic-light limits* |
 | Grenzen ändern | change limits | Knopf je Metrik-Zeile; „Fertig" = *Done* |
+| Nullgradgrenze | freezing level | Anzeige immer in m über Meer, Farbe relativ zur Bezugshöhe (ADR-0106 Punkt 6) |
+| über höchster Stelle | above highest point | Bezug der relativen Grenzen beim Trip; bei Orten „über Ortshöhe“ = *above location elevation* |
+| m rel. | m rel. | Einheit der relativen Grenzzahlen im Reiter Wetter, nie am Messwert |
 | Nicht im Briefing | not in the briefing | Liste der abgewählten Metriken mit „+ {Metrik}" |
 | Abweichung (von der Vorlage) | change (from the template) | „{n} Abweichungen" = *{n} changes*; „unverändert" = *unchanged* |
 | Orts-Briefing | location briefing | Früherer Name für den Kontext `vergleich` im Reiter Wetter; abgelöst durch „Orte“ (ADR-0124 Nr. 10, umgestellt mit #3122 B5). Nicht für neue Texte |
