@@ -242,12 +242,9 @@ def test_selected_freezing_level_metric_appears_in_overview_matrix():
     html = render_compare_html(result, enabled_metrics=enabled, preset=PRESET_ALLGEMEIN)
     row = _assert_row_with_values(html, _IS_FREEZING, "Nullgradgrenze")
 
-    svc = WeatherMetricsService()
-    expected = svc._compute_freezing_level(_timeseries(_hourly()))
-    assert _number(row["cells"][0]) == expected, (
-        f"Nullgradgrenze-Tageswert stimmt nicht mit dem Trip-Pfad-Aggregat "
-        f"ueberein: {row['cells'][0]!r} != {expected}"
-    )
+    # #3926: Tiefstwert des Tages (9 Uhr, 2800 m), nicht das Tagesmittel 2840 m.
+    assert WeatherMetricsService()._compute_freezing_level(_timeseries(_hourly())) == 2840
+    assert row["cells"][0] == "2800 m", row["cells"]
 
 
 # ===========================================================================
@@ -307,7 +304,6 @@ def test_plaintext_shows_the_three_remaining_new_rows():
     basis = svc.compute_basis_metrics(ts, tz=None)
     expected_temp_min = basis.temp_min_c
     expected_gust_max = basis.gust_max_kmh
-    expected_freezing = svc._compute_freezing_level(ts)
 
     temp_min_line = _plain_value(text, "Temperatur")
     assert temp_min_line is not None, (
@@ -333,7 +329,8 @@ def test_plaintext_shows_the_three_remaining_new_rows():
         f"Klartext hat keine 'Nullgradgrenze'-Zeile, obwohl freezing_level_m "
         f"gewaehlt ist:\n{text}"
     )
-    assert _number(freezing_line) == expected_freezing
+    # #3926: Tiefstwert des Tages, nicht das Tagesmittel (2840 m).
+    assert _number(freezing_line) == 2800
 
 
 # ===========================================================================

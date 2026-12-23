@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>#3926 Grenzen bekommen Farbe</title><style>
+body{font-family:Inter,system-ui,sans-serif;background:#faf8f3;color:#1c1b19;margin:24px;width:1240px}
+h1{font-size:23px}h2{font-size:18px;margin-top:30px;border-bottom:2px solid #1c1b19;padding-bottom:4px}
+.row{display:flex;gap:20px}.col{flex:1;min-width:0}.lbl{font-weight:700;font-size:13px;text-transform:uppercase;margin:8px 0}
+.tg{background:#fff;border:1px solid #d8d4cc;border-radius:12px;padding:12px;font-size:14px;line-height:1.55}
+img{width:100%;border:1px solid #d8d4cc;background:#fff}p{font-size:15px;max-width:1000px}.g{color:#77726a}
+.neu{border-left:5px solid #1f6f3a}.heute{border-left:5px solid #8a857c}</style></head><body>
+<h1>Nullgrad- und Schneefallgrenze bekommen ihre Ampelfarbe</h1>
+<p>Beispiel mit erfundenen Werten: Vorlage Alpen-Trekking, höchste Stelle der Etappe 2400 m. Angezeigt wird immer die Höhe über dem Meer. Die Farbe richtet sich danach, wie nah die Grenze an der höchsten Stelle bzw. am Ort liegt.</p>
+<h2>1 · Trip-Mail, Überblick</h2>
+<div class="row"><div class="col"><div class="lbl">Heute</div><img src="trip0.png"></div><div class="col"><div class="lbl">Entwurf A (Empfehlung): mit neuer Kachel „Schneefallgrenze“</div><img src="trip1.png"></div></div>
+<p>Die Uhrzeit ist neu die kritische Stunde, dieselbe wie in Telegram (9 Uhr), statt der Stunde des höchsten Werts. An unkritischen Tagen steht keine Uhrzeit, wie in Telegram.</p>
+<p>Alternative B: nur die 0°-Linie färben, keine neue Kachel. Dann stünde die Schneefallgrenze in Telegram und SMS, im Überblick der Mail aber nicht.</p>
+<h2>2 · Trip in Telegram (Ausschnitt)</h2>
+<div class="row"><div class="col"><div class="lbl">Heute</div><div class="tg heute"><b>Achtung</b><br>🟠 ☔ <b>Regenwahrscheinlichkeit 60%</b> · 4 Uhr<br><span class="g">…</span><br><br><b>Auf einen Blick</b><br>🏔️ Nullgradgrenze 2350 – 2800 m · 4 Uhr<br>🌨️ Schneefallgrenze 1850 – 2300 m · 4 Uhr<br><br><b>Hinweise zu den Daten</b><br>0°C-Grenze 2350 m</div></div>
+<div class="col"><div class="lbl">Neu</div><div class="tg neu"><b>Achtung</b><br>🔴 🌨️ <b>Schneefallgrenze 1850 – 2300 m</b> · 9 Uhr<br>🟠 🏔️ <b>Nullgradgrenze 2350 – 2800 m</b> · 9 Uhr<br>🟠 ☔ <b>Regenwahrscheinlichkeit 60%</b> · 4 Uhr<br><span class="g">…</span><br><br><b>Auf einen Blick</b><br>🟠 🏔️ <b>Nullgradgrenze 2350 – 2800 m</b> · 9 Uhr<br>🔴 🌨️ <b>Schneefallgrenze 1850 – 2300 m</b> · 9 Uhr<br><br><b>Hinweise zu den Daten</b><br>0°C-Grenze 2350 m · Schneefallgrenze 1850 m</div></div></div>
+<h2>3 · Orte-Mail (Telegram für Orte färbt genauso)</h2>
+<div class="row"><div class="col"><div class="lbl">Heute</div><img src="orte0.png"></div><div class="col"><div class="lbl">Neu</div><img src="orte1.png"></div></div>
+<p>Derselbe Verlauf, drei Höhen: Talort 1200 m, Hütte 2100 m, Gipfel 2600 m. Als Nullgradgrenze steht hier jetzt der tiefste Tageswert (2350 m) statt eines mittleren (2650 m), also dieselbe Zahl wie in der SMS. Ohne bekannte Höhe bleibt der Wert ungefärbt.</p>
+<h2>4 · SMS und Premium-SMS</h2>
+<p>An Alpen-Trekking-Tagen unverändert: <code>FZ2350@9 SL1850</code>. Nur bei Vorlage Skitouren, wo eine hohe Nullgradgrenze die Gefahr ist, nennt die SMS bei Warnstufe jetzt den höchsten statt des tiefsten Werts: heute <code>FZ2500@12</code>, neu <code>FZ3300@9</code>. So steht in jedem Kanal dieselbe Zahl.</p>
+</body></html>

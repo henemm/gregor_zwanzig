@@ -5,9 +5,7 @@ in allen Orte-Kanaelen; ``email_spec_validator.py`` nimmt die absolute Mail an.
 SPEC: docs/specs/fast/feat-3925-orte-absolut.md (AC-1 bis AC-8; Klartext,
 Telegram und Kompakt im Einzelnen: ``test_2799_s7b2d1_orte.py``).
 
-Bis zur Aktivierung (#3926) stehen beide Metriken nicht in ``AMPEL_LESER``;
-die Wirkungstests simulieren sie zur Laufzeit (``monkeypatch.setattr`` auf
-``app.ampel.AMPEL_LESER``, wie S7b2d1). Alle Mails entstehen ueber den echten
+Alle Mails entstehen ueber den echten
 ``render_compare_email`` mit echten ``LocationResult``-Daten und dem echten
 Katalog; geprueft wird mit dem echten Validator gegen die gerenderte Mail.
 
@@ -16,9 +14,8 @@ gelb +300 / orange 0 / rot -300 relativ zur Ortshoehe. Bei 1800 m also gelb
 <2100, orange <1800, rot <1500; bei 2400 m gelb <2700, orange <2400, rot <2100.
 Erwartete Texte stehen von Hand im Test.
 
-Der Validator prueft bis #3926 zusaetzlich die relative Altform („−50 m unter
-Ortshöhe (1750 m)" bzw. den Hinweis „keine Höhe bekannt"). Der Renderer erzeugt
-sie nicht mehr; ``_altform`` setzt sie von Hand in die echte Mail.
+Verfaelschte Mails (falsche Farbe, Farbe ohne Hoehe, relative Altform) prueft
+``test_3926_schalter_grenzen.py``.
 
 Schnittstelle des Validators fuer die Ortshoehen (S7b2d2):
 - ``_soll_aus_konfiguration.lade_ortshoehen(pfad) -> {Ortsname: Hoehe}`` liest
@@ -49,7 +46,6 @@ from pathlib import Path
 import pytest
 from freezegun import freeze_time
 
-import app.ampel
 from tests.helpers.vergleichs_mail_fixture import JETZT_UTC
 from tests.tdd.test_2799_s7a1_ampel_ableitung import ZELLE_BG
 from tests.tdd.test_2799_s7b2d1_orte import (
@@ -84,27 +80,13 @@ ZEILEN = ["temp_max", "freezing_level", "snowfall_limit"]
 AUSWAHL = ["temp_max_c", "freezing_level_m", "snowfall_limit_m"]
 STUFE_AUS_BG = {bg: stufe for stufe, bg in ZELLE_BG.items()}
 MINUS = "−"
-#: Relative Altform (nur noch von Hand gesetzt): Hinweis beim Ort ohne Hoehe,
-#: Zellen beim Ort auf 1800 m (Nullgradgrenze 1750 m, Schneefallgrenze 2280 m).
-HINWEIS = {"de": "keine Höhe bekannt, nicht bewertet", "en": "no elevation known, not rated"}
-ALTFORM = {
-    ("de", "freezing_level"): f"{MINUS}50 m unter Ortshöhe (1750 m)",
-    ("de", "snowfall_limit"): "+480 m über Ortshöhe (2280 m)",
-    ("en", "freezing_level"): f"{MINUS}50 m below location elevation (1750 m)",
-    ("en", "snowfall_limit"): "+480 m above location elevation (2280 m)",
-}
 #: Soll-Befunde, die nur am Testaufbau liegen (kein Stundenverlauf/Ausblick).
 _FREMD_ERLAUBT = re.compile(r"Ausblick|Ortsabschnitte")
-_NICHT_PRUEFBAR = re.compile(r"nicht pr(ü|ue)fbar", re.IGNORECASE)
 
 
 # ---------------------------------------------------------------------------
 # Helfer: Rendern und Lesen
 # ---------------------------------------------------------------------------
-
-def _aktiviert(monkeypatch) -> None:
-    monkeypatch.setattr(app.ampel, "AMPEL_LESER", app.ampel.AMPEL_LESER | frozenset(RELATIV))
-
 
 def _preset(orte, ampel: dict | None = None) -> dict:
     return {"id": "s7b2d2-preset", "name": "S7b2d2-Vergleich", "weekday": None,
@@ -174,19 +156,6 @@ def _zelle_umschreiben(html: str, label: str, spalte: int, *, text=None, bg=None
     return html.replace(tr, neu_tr)
 
 
-def _altform(html: str, lang: str) -> str:
-    """Mail von ``_zwei_orte`` mit der relativen Altform in beiden Zeilen:
-    Innsbruck (1800 m) relativ, Nirgendwo (ohne Hoehe) mit Hinweis."""
-    for metrik, stufe in (("freezing_level", "orange"), ("snowfall_limit", None)):
-        label = LABEL[(lang, metrik)]
-        html = _zelle_umschreiben(html, label, 0, text=ALTFORM[(lang, metrik)],
-                                  bg=ZELLE_BG[stufe] if stufe else "transparent")
-        html = _zelle_umschreiben(html, label, 1, text=HINWEIS[lang], bg="transparent")
-        assert _zeile(html, lang, metrik) == [
-            (ALTFORM[(lang, metrik)], stufe), (HINWEIS[lang], None)], "Testaufbau: Altform"
-    return html
-
-
 # ---------------------------------------------------------------------------
 # Helfer: Validator
 # ---------------------------------------------------------------------------
@@ -242,21 +211,15 @@ def _relativ(meldungen: list[str], lang: str) -> list[str]:
             if any(lab in f for lab in labels) or re.search(r"Bezug|Ortshöhe|elevation", f)]
 
 
-def _fremd(fehler: list[str], lang: str) -> list[str]:
-    rel = _relativ(fehler, lang)
-    return [f for f in fehler if f not in rel and not _FREMD_ERLAUBT.search(f)]
-
-
 # ---------------------------------------------------------------------------
 # AC-3 Nullgradgrenze absolut, schaerfster Stundenwert, Toenung
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("lang", ["de", "en"])
-def test_html_nullgrad_absolut_de_en_schaerfster_wert_und_toenung(monkeypatch, lang):
+def test_html_nullgrad_absolut_de_en_schaerfster_wert_und_toenung(lang):
     """Ort 1800 m. Tagesmittel 2361 m waere gruen, schaerfster Stundenwert
     2050 m ist gelb -> „2050 m", gelb getoent. Zweiter Ort: Tagesmittel 2017 m
     waere gelb, schaerfster 1750 m ist orange."""
-    _aktiviert(monkeypatch)
     a = _ort("Innsbruck", 1800, fz=FZ_MILD_GRUEN_SCHARF_GELB, ort_id="s7b2d2-a")
     b = _ort("Hall", 1800, fz=FZ_MILD_GELB_SCHARF_ORANGE, ort_id="s7b2d2-b")
     html, plain = _mail(a, b, lang=lang)
@@ -269,10 +232,9 @@ def test_html_nullgrad_absolut_de_en_schaerfster_wert_und_toenung(monkeypatch, l
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("lang", ["de", "en"])
-def test_html_schneefallgrenze_absolut_unter_ortshoehe_orange(monkeypatch, lang):
+def test_html_schneefallgrenze_absolut_unter_ortshoehe_orange(lang):
     """AC-2: Schneefallgrenze 2280 m bei 2400 m -> genau „2280 m", orange
     getoent (bei 2400 m orange <2400), ohne Abstandstext."""
-    _aktiviert(monkeypatch)
     ort = _ort("Obergurgl", 2400, sl=SL_POSITIV, ort_id="s7b2d2-og")
     html, plain = _mail(ort, lang=lang)
     assert _zeile(html, lang, "snowfall_limit") == [("2280 m", "orange")]
@@ -284,10 +246,9 @@ def test_html_schneefallgrenze_absolut_unter_ortshoehe_orange(monkeypatch, lang)
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("lang", ["de", "en"])
-def test_html_ort_ohne_hoehe_tagesgrenze_ohne_toenung_de_en(monkeypatch, lang):
+def test_html_ort_ohne_hoehe_tagesgrenze_ohne_toenung_de_en(lang):
     """AC-5: Ort ohne ``elevation_m`` -> Tiefstwert des Tages in beiden
     Zeilen, keine Toenung, kein Hinweistext."""
-    _aktiviert(monkeypatch)
     ort = _ort("Nirgendwo", None, fz=FZ_TIEF_2650_UM_14, ort_id="s7b2d2-x")
     html, plain = _mail(ort, lang=lang)
     assert _zeile(html, lang, "freezing_level") == [("2650 m", None)]
@@ -299,10 +260,9 @@ def test_html_ort_ohne_hoehe_tagesgrenze_ohne_toenung_de_en(monkeypatch, lang):
 # AC-3 Orte und Nutzer beeinflussen sich nicht
 # ---------------------------------------------------------------------------
 
-def test_html_zwei_nutzer_gleiche_ortskennung_vermischen_sich_nicht(monkeypatch):
+def test_html_zwei_nutzer_gleiche_ortskennung_vermischen_sich_nicht():
     """AC-3: zwei Nutzer mit derselben Ortskennung und verschiedener Hoehe,
     abwechselnd gerendert: gleiche Zahl, je Nutzer die eigene Stufe."""
-    _aktiviert(monkeypatch)
     nutzer_a = _ort("Hof", 1800, ort_id="gemeinsam")
     nutzer_b = _ort("Hof", 2400, ort_id="gemeinsam")
     a1, b, a2 = (_mail(o)[0] for o in (nutzer_a, nutzer_b, nutzer_a))
@@ -311,12 +271,11 @@ def test_html_zwei_nutzer_gleiche_ortskennung_vermischen_sich_nicht(monkeypatch)
     assert _zeile(b, "de", "freezing_level") == [("1750 m", "red")]
 
 
-def test_html_zwei_orte_beeinflussen_sich_nicht(monkeypatch):
+def test_html_zwei_orte_beeinflussen_sich_nicht():
     """AC-3: je Ort die eigene Ampel mit Bezug. Innsbruck 1800 m (orange),
     Obergurgl 2400 m mit denselben Stundenwerten (gleiche Zahl, rot),
     Nirgendwo ohne Hoehe (Tiefstwert, ungetoent). Gegenprobe: umgekehrte
     Reihenfolge, gleiche Aussage je Ort."""
-    _aktiviert(monkeypatch)
     a = _ort("Innsbruck", 1800, fz=FZ_MILD_GELB_SCHARF_ORANGE, ort_id="s7b2d2-a")
     c = _ort("Obergurgl", 2400, fz=FZ_MILD_GELB_SCHARF_ORANGE, ort_id="s7b2d2-c")
     x = _ort("Nirgendwo", None, fz=FZ_TIEF_2650_UM_14, ort_id="s7b2d2-x")
@@ -332,11 +291,10 @@ def test_html_zwei_orte_beeinflussen_sich_nicht(monkeypatch):
 # AC-3 Text und Stufe aus demselben Treffer
 # ---------------------------------------------------------------------------
 
-def test_html_text_und_stufe_gleicher_treffer(monkeypatch):
+def test_html_text_und_stufe_gleicher_treffer():
     """Zwei orange Stunden (1790 m um 9, 1750 m um 11 Uhr) und Tagesmittel
     gelb: Text und Toenung vom schaerfsten Stundenwert (1750 m), nie aus einem
     anderen Treffer."""
-    _aktiviert(monkeypatch)
     fz = FZ_MILD_GELB_SCHARF_ORANGE | {9: 1790}
     html, _plain = _mail(_ort("Innsbruck", 1800, fz=fz, ort_id="s7b2d2-a"))
     assert _zeile(html, "de", "freezing_level") == [("1750 m", "orange")]
@@ -346,11 +304,10 @@ def test_html_text_und_stufe_gleicher_treffer(monkeypatch):
 # AC-4 Gruener Tag: alle Kanaele nennen den Tiefstwert der SMS
 # ---------------------------------------------------------------------------
 
-def test_gruener_tag_alle_kanaele_nennen_dieselbe_zahl(monkeypatch):
+def test_gruener_tag_alle_kanaele_nennen_dieselbe_zahl():
     """AC-4: Ort 1800 m, beide Grenzen meist 2600 m, um 10 Uhr 2280 m (alles
     gruen, gelb erst <2100). HTML, Klartext, Kompakt und Telegram nennen
     2280 m wie SMS und Premium-SMS, ohne Toenung und ohne Ampelpunkt."""
-    _aktiviert(monkeypatch)
     ort = _ort("Alm", 1800, fz=SL_POSITIV, sl=SL_POSITIV, ort_id="s7b2d2-alm")
     result = _ergebnis(ort)
     html, plain = _mail(ort)
@@ -366,10 +323,9 @@ def test_gruener_tag_alle_kanaele_nennen_dieselbe_zahl(monkeypatch):
     assert _kompakt_zellen(_kompakt_zeile(kompakt, "Alm")) == ("2280 m", "2280 m"), kompakt
 
 
-def test_gruener_tag_tagesgrenze_gerundet_in_allen_kanaelen(monkeypatch):
+def test_gruener_tag_tagesgrenze_gerundet_in_allen_kanaelen():
     """AC-4: Schneefallgrenze meist 2600 m, um 10 Uhr 2280,6 m (gruen bei
     1800 m): alle Kanaele runden auf 2281 m, keiner schneidet auf 2280 m ab."""
-    _aktiviert(monkeypatch)
     ort = _ort("Alm", 1800, sl=SL_POSITIV | {10: 2280.6}, ort_id="s7b2d2-alm")
     result = _ergebnis(ort)
     html, plain = _mail(ort)
@@ -387,10 +343,9 @@ def test_gruener_tag_tagesgrenze_gerundet_in_allen_kanaelen(monkeypatch):
 # AC-6 Vorlage Skitouren: hohe Grenze ist schlecht
 # ---------------------------------------------------------------------------
 
-def test_vorlage_skitouren_gelb_zaehlt_als_warnstufe(monkeypatch):
+def test_vorlage_skitouren_gelb_zaehlt_als_warnstufe():
     """AC-6: schon gelb (bei 2400 m ab 2700 m) zeigt den schaerfsten Wert:
     2500 m, um 12 Uhr 2800 m -> 2800 m gelb, nicht der gruene Tiefstwert."""
-    _aktiviert(monkeypatch)
     skitouren = {"template": "skitouren"}
     fz = {h: 2500 for h in range(8, 17)} | {12: 2800}
     ort = _ort("Grat", 2400, fz=fz, ort_id="s7b2d2-ski")
@@ -410,14 +365,13 @@ def test_vorlage_skitouren_gelb_zaehlt_als_warnstufe(monkeypatch):
 
 @pytest.mark.parametrize("stunden, um", [((3300, 2800, 2500), 8), ((2500, 2800, 3300), 14)],
                          ids=["fallend", "steigend"])
-def test_vorlage_skitouren_zeigt_hoechstwert_mit_dessen_stufe(monkeypatch, stunden, um):
+def test_vorlage_skitouren_zeigt_hoechstwert_mit_dessen_stufe(stunden, um):
     """AC-6: Skitouren bewertet die Nullgradgrenze oben (bei 2400 m gelb ab
     2700, orange ab 3200, rot ab 3900). Verlauf 3300/2800/2500 m -> 3300 m,
     orange, in Mail und Telegram, dieselbe Zahl in SMS und Premium-SMS (#3934);
     nie der gruene Tiefstwert 2500 m."""
     from output.renderers.email.compare_html import _bezug_zelle
 
-    _aktiviert(monkeypatch)
     skitouren = {"template": "skitouren"}
     fz = {h: stunden[(h - 8) // 3] for h in range(8, 17)}
     ort = _ort("Grat", 2400, fz=fz, ort_id="s7b2d2-ski")
@@ -441,10 +395,9 @@ def test_vorlage_skitouren_zeigt_hoechstwert_mit_dessen_stufe(monkeypatch, stund
 # AC-7 Tageswert ohne Stundenwerte, kein Wert
 # ---------------------------------------------------------------------------
 
-def test_html_tageswert_ohne_stundenwerte_und_kein_wert(monkeypatch):
+def test_html_tageswert_ohne_stundenwerte_und_kein_wert():
     """AC-7: ohne Stundenwerte der Tageswert 2050 m (gelb bei 1800 m); eine
     Schneefallgrenze nur mit Werten <= 0 sieht aus wie ein fehlender Wert."""
-    _aktiviert(monkeypatch)
     null = {h: 0 for h in range(8, 17)} | {13: -50}
     ort = _ort("Alm", 1800, fz=None, sl=null, ort_id="s7b2d2-alm")
     fehlend = _ort("Alm", 1800, fz=None, sl=None, ort_id="s7b2d2-alm")
@@ -457,7 +410,7 @@ def test_html_tageswert_ohne_stundenwerte_und_kein_wert(monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# AC-8 Validator akzeptiert die absolute Mail; relative Altform bis #3926
+# AC-8 Validator akzeptiert die absolute Mail
 # ---------------------------------------------------------------------------
 
 def _zwei_orte():
@@ -474,38 +427,18 @@ def _absolute_mail(orte, lang: str) -> tuple[str, str]:
 
 
 @pytest.mark.parametrize("lang", ["de", "en"])
-def test_validator_akzeptiert_absolute_mail_de_en(monkeypatch, lang):
+def test_validator_akzeptiert_absolute_mail_de_en(lang):
     """AC-8: echt gerenderte aktive Mail, je ein Ort mit und ohne Hoehe, mit
     Konfiguration und Ortshoehen, ohne Hoehen und ganz ohne Konfiguration:
-    kein Befund und keine Warnung an beiden Zeilen, keine fremden Befunde."""
-    _aktiviert(monkeypatch)
+    kein Befund. Konfiguration ohne Ortshoehen: je Zeile ein Hinweis, dass die
+    Farbe nicht pruefbar ist (#3926); sonst keine Warnung an beiden Zeilen."""
     orte = _zwei_orte()
     html, plain = _absolute_mail(orte, lang)
-    for konfig in (_konfig(orte), _konfig(orte, hoehen=False), None):
+    for konfig, hinweise in ((_konfig(orte), 0), (_konfig(orte, hoehen=False), 2), (None, 0)):
         ok, fehler, warnungen = _pruefe(html, plain, lang, konfig)
         assert ok and fehler == [], fehler
-        assert _relativ(warnungen, lang) == [], warnungen
-
-
-@pytest.mark.parametrize("lang", ["de", "en"])
-def test_validator_akzeptiert_relative_altform_de_en(monkeypatch, lang):
-    """Altform bis #3926: Mail mit von Hand gesetzten relativen Zellen und
-    Hinweiszellen + Konfiguration mit Ortshoehen -> kein Befund an
-    Nullgrad-/Schneefallgrenze (Format, Bezug, Farbe), keine "nicht
-    prüfbar"-Warnung, keine fremden Befunde. Ohne Konfiguration (nur Format)
-    besteht die Mail ganz."""
-    _aktiviert(monkeypatch)
-    orte = _zwei_orte()
-    html, plain = _mail(*orte, lang=lang)
-    html = _altform(html, lang)
-
-    _ok, fehler, warnungen = _pruefe(html, plain, lang, _konfig(orte))
-    assert _relativ(fehler, lang) == [], fehler
-    assert _fremd(fehler, lang) == [], fehler
-    assert not [w for w in _relativ(warnungen, lang) if _NICHT_PRUEFBAR.search(w)], warnungen
-
-    ok, fehler, _w = _pruefe(html, plain, lang, None)
-    assert ok, fehler
+        zu_zeilen = _relativ(warnungen, lang)
+        assert len(zu_zeilen) == hinweise and all("nicht prüfbar" in w for w in zu_zeilen), warnungen
 
 
 def test_validator_liest_ortshoehen_aus_der_ortsquelle(tmp_path):
@@ -527,47 +460,11 @@ def test_validator_liest_ortshoehen_aus_der_ortsquelle(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Verfaelschte Altform (Pruefung bleibt bis #3926)
+# Kommandozeilenweg mit --konfig --orte
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("fall", ["falscher_bezug", "toenung_ohne_hoehe", "anderer_stundenwert"])
-def test_validator_faengt_falschen_bezug_toenung_ohne_hoehe_falschen_stundenwert(monkeypatch, fall):
-    """Je Verfaelschung der von Hand gesetzten Altform (im Testspeicher) genau
-    der genannte Befund an der Zeile Nullgradgrenze:
-    - falscher Bezug: "(1850 m)" statt "(1750 m)" -> Bezug 1900 m statt 1800 m;
-    - Toenung beim Ort ohne Hoehe (orange auf dem Hinweis);
-    - Text aus anderem Stundenwert (2050 m = gelb) bei oranger Toenung.
-    Vorbedingung: die unverfaelschte Altform hat gar keinen Befund."""
-    _aktiviert(monkeypatch)
-    orte = _zwei_orte()
-    html, plain = _mail(*orte)
-    html = _altform(html, "de")
-    label = LABEL[("de", "freezing_level")]
-    ok, sauber, _w = _pruefe(html, plain, "de", _konfig(orte))
-    assert ok, f"Vorbedingung: unverfaelschte Altform ohne Befund: {sauber}"
-
-    if fall == "falscher_bezug":
-        falsch = _zelle_umschreiben(html, label, 0,
-                                    text=f"{MINUS}50 m unter Ortshöhe (1850 m)")
-        muster = r"Bezug \d+ m .* statt Ortshöhe 1800 m"
-    elif fall == "toenung_ohne_hoehe":
-        falsch = _zelle_umschreiben(html, label, 1, bg=ZELLE_BG["orange"])
-        muster = r"Hinweis .* getoent \(orange\) -- ohne Ortshöhe keine Tönung"
-    else:
-        falsch = _zelle_umschreiben(html, label, 0, text="+250 m über Ortshöhe (2050 m)")
-        muster = r"Ampelfarbe orange statt yellow"
-    assert falsch != html, "Testaufbau: Zelle verfälscht"
-    ok, fehler, _w = _pruefe(falsch, plain, "de", _konfig(orte))
-    treffer = [f for f in fehler if label in f and re.search(muster, f)]
-    assert not ok and len(treffer) == 1, f"{fall}: keine passende Meldung {muster!r}: {fehler}"
-    # Die anderen beiden Meldungsarten duerfen nicht die Ursache verdecken.
-    andere = [f for f in fehler if label in f and f not in treffer]
-    assert andere == [], f"{fall}: zusaetzliche Zeilenbefunde {andere}"
-
-
 def _cli(monkeypatch, tmp_path, capsys, orte, plain: str, lang: str):
-    """Echter Kommandozeilenweg des Validators (``main()`` im selben Prozess,
-    damit der Aktivierungsschalter wirkt): ``lauf(html, konfig=True)`` ->
+    """Echter Kommandozeilenweg des Validators (``main()`` im selben Prozess): ``lauf(html, konfig=True)`` ->
     (Exit-Code, Ausgabe), mit ``--konfig --orte`` oder ohne beide."""
     konfig = tmp_path / "konfig.json"
     konfig.write_text(json.dumps(_soll_preset(orte)), encoding="utf-8")
@@ -597,7 +494,6 @@ def test_validator_cli_absolute_mail_exit_0(monkeypatch, tmp_path, capsys, lang,
     """AC-8 ueber den echten Kommandozeilenweg: die echte absolute Mail (je
     ein Ort mit und ohne Hoehe) liefert mit und ohne Konfiguration Exit 0,
     ohne Zeile zu Nullgrad- oder Schneefallgrenze."""
-    _aktiviert(monkeypatch)
     orte = _zwei_orte()
     html, plain = _absolute_mail(orte, lang)
     code, ausgabe = _cli(monkeypatch, tmp_path, capsys, orte, plain, lang)(
@@ -606,68 +502,30 @@ def test_validator_cli_absolute_mail_exit_0(monkeypatch, tmp_path, capsys, lang,
     assert code == 0, f"Exit {code} statt 0 fuer die absolute Mail: {ausgabe}"
 
 
-@pytest.mark.parametrize("lang", ["de", "en"])
-def test_validator_cli_orte_liefert_hoehen(monkeypatch, tmp_path, capsys, lang):
-    """Altform bis #3926, Kommandozeilenweg mit ``--orte``: die von Hand
-    gesetzte relative Form liefert Exit 0, der falsche Bezug Exit 1 mit
-    Bezugsbefund (die Hoehe kommt also aus der Ortsquelle)."""
-    _aktiviert(monkeypatch)
+def test_validator_cli_prueft_farbe_gegen_hoehe_aus_orte(monkeypatch, tmp_path, capsys):
+    """Die Hoehen kommen auf dem Kommandozeilenweg aus ``--orte``: 1750 m bei
+    1800 m ist orange; dieselbe Zelle gelb ist ein Befund (Exit 1). Ohne
+    Konfiguration ist die Farbe nicht pruefbar und kein Befund."""
+    from output.renderers.email.design_tokens import tone_css
+
     orte = _zwei_orte()
-    html, plain = _mail(*orte, lang=lang)
-    html = _altform(html, lang)
-    label = LABEL[(lang, "freezing_level")]
-    lauf = _cli(monkeypatch, tmp_path, capsys, orte, plain, lang)
-
-    code, sauber = lauf(html)
-    assert [z for z in sauber.splitlines() if label in z] == [], sauber
-    assert code == 0, f"Exit {code} statt 0 fuer die Altform: {sauber}"
-
-    code, falsch = lauf(_zelle_umschreiben(html, label, 0, text=(
-        f"{MINUS}50 m unter Ortshöhe (1850 m)" if lang == "de"
-        else f"{MINUS}50 m below location elevation (1850 m)")))
-    assert code == 1, (code, falsch)
-    assert [z for z in falsch.splitlines() if label in z and "Bezug" in z], falsch
+    html, plain = _absolute_mail(orte, "de")
+    zelle = re.search(r"<td[^>]*>(?:(?!</td>).)*1750 m(?:(?!</td>).)*</td>", html, re.S).group(0)
+    orange, gelb = tone_css("orange")[0], tone_css("yellow")[0]
+    assert orange in zelle, f"Testaufbau: orange Zelle: {zelle}"
+    falsch = html.replace(zelle, zelle.replace(orange, gelb))
+    lauf = _cli(monkeypatch, tmp_path, capsys, orte, plain, "de")
+    code, ausgabe = lauf(falsch)
+    assert code == 1 and any("Innsbruck" in z for z in _relativ(ausgabe.splitlines(), "de")), ausgabe
+    code, ausgabe = lauf(falsch, konfig_an=False)
+    assert code == 0, ausgabe
 
 
 # ---------------------------------------------------------------------------
-# Altform ohne Ortshoehen: nicht pruefbar, kein Fehlalarm
+# AC-4 Kanal-Paritaet
 # ---------------------------------------------------------------------------
 
-def test_validator_ohne_orte_nicht_pruefbar_kein_fehlalarm(monkeypatch):
-    """Altform (von Hand gesetzt), Konfiguration ohne Ortshoehen -> kein
-    Befund an den relativen Zeilen, aber Warnung "nicht prüfbar" mit
-    Zeilennamen."""
-    _aktiviert(monkeypatch)
-    orte = _zwei_orte()
-    html, plain = _mail(*orte)
-    html = _altform(html, "de")
-    _ok, fehler, warnungen = _pruefe(html, plain, "de", _konfig(orte, hoehen=False))
-    assert _relativ(fehler, "de") == [], fehler
-    hinweise = [w for w in _relativ(warnungen, "de") if _NICHT_PRUEFBAR.search(w)]
-    assert hinweise, f"keine Warnung 'nicht prüfbar' zu den relativen Zeilen: {warnungen}"
-
-
-# ---------------------------------------------------------------------------
-# AC-1 Inaktiv byte-gleich, Validator gruen; AC-4 Kanal-Paritaet aktiv
-# ---------------------------------------------------------------------------
-
-@pytest.mark.parametrize("lang", ["de", "en"])
-def test_inaktiv_html_byte_gleich_und_validator_exit_0(lang):
-    """AC-9: ohne Aktivierung absolute Form ohne Toenung (Goldens decken die
-    Byte-Gleichheit), Validator ohne Befund an den Zeilen, auch mit Hoehen;
-    ohne Konfiguration besteht die Mail ganz."""
-    orte = _zwei_orte()
-    html, plain = _mail(*orte, lang=lang)
-    for metrik in RELATIV:
-        for text, stufe in _zeile(html, lang, metrik):
-            assert re.fullmatch(r"\d+ m", text) and stufe is None, (metrik, text, stufe)
-    _ok, fehler, _w = _pruefe(html, plain, lang, _konfig(orte))
-    assert _relativ(fehler, lang) == [] and _fremd(fehler, lang) == [], fehler
-    ok, fehler, _w = _pruefe(html, plain, lang, None)
-    assert ok, fehler
-
-
-def test_kanal_paritaet_html_stufe_gleich_klartext(monkeypatch):
+def test_kanal_paritaet_html_stufe_gleich_klartext():
     """Gesamt-AC-23: ein Helfer fuer alle Orte-Kanaele (#1170) --
     ``_bezug_zelle`` liegt in ``compare_html`` und ``comparison`` nutzt
     dasselbe Objekt; HTML-Zelle = (Text, Stufe) des Helfers, und der
@@ -676,7 +534,6 @@ def test_kanal_paritaet_html_stufe_gleich_klartext(monkeypatch):
     from output.renderers import comparison
     from output.renderers.email import compare_html
 
-    _aktiviert(monkeypatch)
     assert comparison._bezug_zelle is compare_html._bezug_zelle
     assert comparison._bezug_aktiv is compare_html._bezug_aktiv
     orte = _zwei_orte()
@@ -692,7 +549,7 @@ def test_kanal_paritaet_html_stufe_gleich_klartext(monkeypatch):
 
 
 @pytest.mark.parametrize("premium", [False, True], ids=["sms", "premium_sms"])
-def test_kanal_paritaet_sms_wert_und_stufe_gleich_bezug_zelle(monkeypatch, premium):
+def test_kanal_paritaet_sms_wert_und_stufe_gleich_bezug_zelle(premium):
     """AC-4/AC-5 (Gesamt-AC-23), SMS-Seite des Orts-Vergleichs: die SMS gibt
     Nullgrad- (``FZ``) und Schneefallgrenze (``SL``) seit #3924 absolut in
     ganzen Metern aus (``FZ1750@11``), mit und ohne Ortshoehe, ohne Stern.
@@ -706,7 +563,6 @@ def test_kanal_paritaet_sms_wert_und_stufe_gleich_bezug_zelle(monkeypatch, premi
     from output.renderers.email.compare_html import _bezug_zelle
     from output.renderers.comparison import _RENDERER_TO_CATALOG_METRIC_ID
 
-    _aktiviert(monkeypatch)
     orte = (*_zwei_orte(), _ort("Kamm", 1800, fz=SL_POSITIV, ort_id="s7b2d2-k"))
     sms = _sms(_ergebnis(*orte), premium=premium)
     kuerzel = {"freezing_level": "FZ", "snowfall_limit": "SL"}

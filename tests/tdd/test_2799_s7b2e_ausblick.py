@@ -5,10 +5,6 @@ hoechsten Stelle der jeweiligen Etappe (Orte: zur Ortshoehe).
 SPEC: docs/specs/modules/feat_2799_s7b2e_ausblick.md (AC-1 bis AC-7).
 Kontext: docs/context/feat-2799-s7b2e-ausblick.md.
 
-Bis zur Aktivierung (S7b2f) stehen beide Metriken nicht in ``AMPEL_LESER``;
-die Wirkungstests simulieren sie zur Laufzeit (``monkeypatch.setattr`` auf
-``app.ampel.AMPEL_LESER``, wie S7b2a bis S7b2d2).
-
 Wirkort: Der Trip-Ausblick entsteht ueber den ECHTEN Zeitplaner-Pfad
 ``TripReportSchedulerService._build_stage_trend`` (dort berechnet der Aufrufer
 den Bezug je Etappe aus ``_compute_stage_stats(stage)``) auf einer echten
@@ -32,20 +28,14 @@ Kein ``Mock()``/``patch()``/``MagicMock``.
 from __future__ import annotations
 
 import html as _html
-import json
 import re
 from datetime import date, datetime, timedelta, timezone
-from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
 
 import app.ampel
 from tests.tdd.test_2799_s7a1_ampel_ableitung import ZELLE_BG
-
-ROOT = Path(__file__).resolve().parents[2]
-#: Vorher-Stand (vor S7b2e, ohne Patch) der Ausblick-Bloecke aller Kanaele.
-VORHER = ROOT / "tests" / "fixtures" / "s7b2e_ausblick_vorher.json"
 
 RELATIV = ("freezing_level", "snowfall_limit")
 AUSBLICK = ["freezing_level", "snowfall_limit"]
@@ -77,10 +67,6 @@ def _soll(lang: str, hoehe: int) -> list[tuple[str, str | None]]:
 # ---------------------------------------------------------------------------
 # Helfer: Trip, Zeitplaner, Kanaele
 # ---------------------------------------------------------------------------
-
-def _aktiviert(monkeypatch) -> None:
-    monkeypatch.setattr(app.ampel, "AMPEL_LESER", app.ampel.AMPEL_LESER | frozenset(RELATIV))
-
 
 def _dc():
     """Anzeige-Konfiguration: Ausblick-Spalten Nullgrad- und Schneefallgrenze."""
@@ -245,13 +231,12 @@ def _telegram_zeilen(bubble: str, tage: list[date]) -> list[list[str]]:
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("lang", ["de", "en"])
-def test_ausblick_html_zwei_etappen_verschiedene_farbe_absoluter_text(monkeypatch, lang):
+def test_ausblick_html_zwei_etappen_verschiedene_farbe_absoluter_text(lang):
     """AC-5: Etappe 1 hoechste Stelle 1800 m, Etappe 2 2400 m, beide
     Nullgradgrenze 2100 m. HTML: immer "2100 m" bzw. "1500 m" (absolut), die
     Farbe bleibt relativ: Nullgrad ungetoent bzw. orange; Schneefall orange
     bzw. rot. Der Bezug kommt je Etappe aus dem echten ``_build_stage_trend``.
     RED heute: der Override schreibt "+300 m über höchster Stelle (2100 m)"."""
-    _aktiviert(monkeypatch)
     trip = _trip((1200, 1800), (1500, 2400))
     rep = _bericht(trip, _ausblick(trip, lang), lang)
     zeilen = _html_zeilen(rep.email_html)
@@ -266,12 +251,11 @@ def test_ausblick_html_zwei_etappen_verschiedene_farbe_absoluter_text(monkeypatc
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("lang", ["de", "en"])
-def test_ausblick_klartext_kompakt_telegram_de_en_gleiche_aussage(monkeypatch, lang):
+def test_ausblick_klartext_kompakt_telegram_de_en_gleiche_aussage(lang):
     """AC-5: Klartext und Telegram zeigen je Etappe denselben absoluten Text
     wie das HTML; die Kompakt-Zelle (``cells_ascii``) traegt dieselbe Form,
     die Kompakt-Mail ihre 7bit-Faltung; Telegram ohne Toenung.
     RED heute: relativer Text in allen Kanaelen (der Override gilt fuer alle)."""
-    _aktiviert(monkeypatch)
     trip = _trip((1200, 1800), (1500, 2400))
     rows = _ausblick(trip, lang)
     soll = [[t for t, _s in _soll(lang, h)] for h in (1800, 2400)]
@@ -302,12 +286,11 @@ def test_ausblick_klartext_kompakt_telegram_de_en_gleiche_aussage(monkeypatch, l
 # AC-3 Etappe ohne hoechste Stelle; Schneefallgrenze ohne Wert
 # ---------------------------------------------------------------------------
 
-def test_ausblick_etappe_ohne_hoehe_absolut_neutral_kein_fehler(monkeypatch):
+def test_ausblick_etappe_ohne_hoehe_absolut_neutral_kein_fehler():
     """AC-3: Etappe 1 hat nur EINEN Wegpunkt (``_compute_stage_stats`` -> {},
     keine hoechste Stelle; ``bezug_fuer(stage)`` saehe dagegen 1800 m) -> Zelle
     absolut und ungetoent wie heute. Etappe 2 (2400 m) im selben Ausblick ist
     absolut, aber relativ gefaerbt. RED heute: Etappe 2 relativ im Text."""
-    _aktiviert(monkeypatch)
     trip = _trip((1800,), (1500, 2400))
     rep = _bericht(trip, _ausblick(trip, "de"), "de")
     zeilen = _html_zeilen(rep.email_html)
@@ -316,34 +299,29 @@ def test_ausblick_etappe_ohne_hoehe_absolut_neutral_kein_fehler(monkeypatch):
     assert _klartext_zeilen(rep.email_plain)[0] == ["2100 m", "1500 m"]
 
 
-def test_ausblick_schneefallgrenze_null_bleibt_strich(monkeypatch):
+def test_ausblick_schneefallgrenze_null_bleibt_strich():
     """AC-5 (Sonderfall Schneefallgrenze): ohne Wert bleibt "–", der Wert 0
-    bleibt wie ohne Aktivierung; die Nullgradgrenze derselben Zeilen ist
+    steht als "0 m" ungetoent; die Nullgradgrenze derselben Zeilen ist
     absolut, die Farbe relativ.
-    RED heute: Nullgrad-Zellen relativ."""
+    """
     trip = _trip((1200, 1800), (1500, 2400))
     werte = {trip.stages[0].date: (FZ, None), trip.stages[1].date: (FZ, 0)}
-    vorher = _ausblick(trip, "de", werte)
-    _aktiviert(monkeypatch)
-    nachher = _ausblick(trip, "de", werte)
-    assert nachher[0]["cells"][1] == "–", nachher[0]["cells"]
-    assert nachher[0]["cell_bg"][1] == "", nachher[0]["cell_bg"]
-    assert nachher[1]["cells"][1] == vorher[1]["cells"][1], nachher[1]["cells"]
-    assert nachher[1]["cells_ascii"][1] == vorher[1]["cells_ascii"][1]
-    assert nachher[1]["cells_html"][1] == vorher[1]["cells_html"][1]
-    assert "Stelle" not in nachher[1]["cells"][1]
-    assert [r["cells"][0] for r in nachher] == [_abs(FZ), _abs(FZ)]
-    assert [_stufe(_bg(r["cell_bg"][0])) for r in nachher] == [None, "orange"], (
-        [r["cell_bg"] for r in nachher])
+    zeilen = _ausblick(trip, "de", werte)
+    for zeile, soll in zip(zeilen, ("–", "0 m")):
+        assert zeile["cells"][1] == soll, zeile["cells"]
+        assert zeile["cell_bg"][1] == "", zeile["cell_bg"]
+    assert zeilen[1]["cells_ascii"][1] == "0 m", zeilen[1]["cells_ascii"]
+    assert [r["cells"][0] for r in zeilen] == [_abs(FZ), _abs(FZ)]
+    assert [_stufe(_bg(r["cell_bg"][0])) for r in zeilen] == [None, "orange"], (
+        [r["cell_bg"] for r in zeilen])
 
 
-def test_ausblick_schneefallgrenze_null_ungetoent_bei_aktivem_gate(monkeypatch):
+def test_ausblick_schneefallgrenze_null_ungetoent_bei_aktivem_gate():
     """AC-3 (Adversary F001): Schneefallgrenze 0 heisst "kein Wert"
     (``NULL_KEIN_WERT``, Regel aus ``messwerte``). Bei aktivem Gate und
     bekannter hoechster Stelle (2400 m) zeigt die Zelle "0 m" und bleibt
     ungetoent -- nie rot nach dem Rohwert 0.
     RED vor dem Fix: ``cell_bg`` "background:#f7d3e2;" (rot)."""
-    _aktiviert(monkeypatch)
     trip = _trip((1500, 2400))
     zeilen = _ausblick(trip, "de", {trip.stages[0].date: (FZ, 0)})
     assert zeilen[0]["cells"][1] == "0 m", zeilen[0]["cells"]
@@ -387,7 +365,7 @@ def _orte_mail(ort, lang: str) -> tuple[str, str]:
 
 
 @pytest.mark.parametrize("lang", ["de", "en"])
-def test_ausblick_orte_gleiche_zellform_kontext_ortshoehe(monkeypatch, lang):
+def test_ausblick_orte_gleiche_zellform_kontext_ortshoehe(lang):
     """Ort 1800 m, Nullgradgrenze 2100 m -> "2100 m" (absolut) in HTML und
     Klartext des echten Orts-Vergleichs (``outlook.py`` ist geteilt, der
     Override entfaellt fuer beide Kontexte). Gegenprobe: derselbe Baustein
@@ -398,7 +376,6 @@ def test_ausblick_orte_gleiche_zellform_kontext_ortshoehe(monkeypatch, lang):
     from services.weather_metrics import summarize_points
     from tests.helpers.vergleichs_mail_fixture import _preset
 
-    _aktiviert(monkeypatch)
     ort = _ort(1800.0)
     soll = [_abs(FZ), _abs(SL)]
     html, plain = _orte_mail(ort, lang)
@@ -416,10 +393,9 @@ def test_ausblick_orte_gleiche_zellform_kontext_ortshoehe(monkeypatch, lang):
     assert route["cell_bg"] == orte[0]["cell_bg"], "Farbe haengt am Kontext statt am Bezug"
 
 
-def test_ausblick_orte_nicht_ganzzahlige_ortshoehe_zeigt_absolut(monkeypatch):
+def test_ausblick_orte_nicht_ganzzahlige_ortshoehe_zeigt_absolut():
     """Nicht ganzzahlige Ortshoehe: die Zelle zeigt den absoluten Rohwert
     (2101 m), nie eine Differenz zum Bezug."""
-    _aktiviert(monkeypatch)
     html, plain = _orte_mail(_ort(1800.5, fz=2101), "de")
     soll_fz = "2101 m"
     assert _html_zeilen(html)[0][0][0] == soll_fz, _html_zeilen(html)
@@ -430,7 +406,7 @@ def test_ausblick_orte_nicht_ganzzahlige_ortshoehe_zeigt_absolut(monkeypatch):
 # AC-5 trend_zeile ohne bezug_m (Bestandsaufrufer)
 # ---------------------------------------------------------------------------
 
-def test_trend_zeile_ohne_bezug_m_bleibt_neutral_absolut(monkeypatch):
+def test_trend_zeile_ohne_bezug_m_bleibt_neutral_absolut():
     """``trend_zeile`` ohne ``bezug_m`` (Pruefkatalog, #3091-Tests) bleibt
     auch bei aktivem ``AMPEL_LESER`` absolut und ungetoent, ohne Fehler.
     Gegenprobe: mit ``bezug_m`` bleibt der Text absolut, die Toenung relativ.
@@ -438,7 +414,6 @@ def test_trend_zeile_ohne_bezug_m_bleibt_neutral_absolut(monkeypatch):
     from services.trip_report_scheduler import trend_zeile
     from services.weather_metrics import aggregate_stage
 
-    _aktiviert(monkeypatch)
     trip = _trip((1200, 1800))
     segs = [_swd(trip.stages[0].date, FZ, SL)]
     ohne = trend_zeile(trip, aggregate_stage(segs), segs, "Sa", UTC, report_type="evening")
@@ -452,54 +427,14 @@ def test_trend_zeile_ohne_bezug_m_bleibt_neutral_absolut(monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# AC-6 ohne Aktivierung byte-gleich zum Vorher-Stand
-# ---------------------------------------------------------------------------
-
-def _ausblick_bloecke(lang: str) -> dict:
-    """Ausblick-Bloecke aller Kanaele (Trip 1800/2400 m und Ort 1800 m) ohne Patch."""
-    trip = _trip((1200, 1800), (1500, 2400))
-    voll = _bericht(trip, _ausblick(trip, lang), lang)
-    kompakt_trip = _trip((1200, 1800), (1500, 2400), email_format="compact")
-    kompakt = _bericht(kompakt_trip, _ausblick(kompakt_trip, lang), lang).email_plain
-    orte_html, orte_plain = _orte_mail(_ort(1800.0), lang)
-    return {
-        "trip_html": _html_tabelle(voll.email_html),
-        "trip_klartext": [z for z in voll.email_plain.splitlines() if "0°Line " in z],
-        "trip_kompakt": [z for z in kompakt.splitlines() if "0Line " in z],
-        "trip_telegram": _telegram_bubble(voll),
-        "orte_html": _html_tabelle(orte_html),
-        "orte_klartext": [z for z in orte_plain.splitlines() if "0°Line " in z],
-    }
-
-
-@pytest.mark.parametrize("lang", ["de", "en"])
-def test_ausblick_ohne_patch_byte_gleich_vorher_nachher(lang):
-    """AC-6: ohne Nullgrad-/Schneefallgrenze in ``AMPEL_LESER`` (Stand bis
-    S7b2f) sind die Ausblick-Bloecke aller vier Kanaele (Trip zwei Etappen
-    1800/2400 m, Ort 1800 m) byte-gleich zum gespeicherten Vorher-Stand vor
-    S7b2e: absolut, ungetoent."""
-    assert not (set(RELATIV) & app.ampel.AMPEL_LESER), "Vorbedingung: noch nicht aktiviert"
-    vorher = json.loads(VORHER.read_text(encoding="utf-8"))[lang]
-    nachher = _ausblick_bloecke(lang)
-    assert set(nachher) == set(vorher)
-    for teil, inhalt in vorher.items():
-        assert nachher[teil] == inhalt, f"{teil} ({lang}) weicht vom Vorher-Stand ab"
-    assert all(s is None for z in _html_zeilen(nachher["trip_html"]) for _t, s in z)
-    assert all("Stelle" not in z and "point" not in z for z in nachher["trip_klartext"])
-
-
-# ---------------------------------------------------------------------------
 # AC-7 Stelle "ausblick"
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("metrik", RELATIV)
-def test_stelle_ausblick_gate_ohne_und_mit_patch(monkeypatch, metrik):
-    """AC-7: Stelle ``"ausblick"`` ohne Ausnahmemetrik; ``faerbt_an`` ist bis
-    zur Aktivierung falsch, nach dem Laufzeit-Patch wahr.
-    RED heute: unbekannte Stelle -> KeyError."""
+def test_stelle_ausblick_faerbt_beide_grenzen(metrik):
+    """AC-7: Stelle ``"ausblick"`` ohne Ausnahmemetrik; ``faerbt_an`` ist fuer
+    beide Grenzen wahr (#3926)."""
     from app.ampel import AMPEL_BESTANDSAUSNAHMEN, faerbt_an
 
     assert AMPEL_BESTANDSAUSNAHMEN["ausblick"] == frozenset()
-    assert faerbt_an("ausblick", metrik) is False
-    _aktiviert(monkeypatch)
     assert faerbt_an("ausblick", metrik) is True

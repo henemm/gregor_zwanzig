@@ -1527,7 +1527,7 @@ def pill_html(label: str, tone: str) -> str:
 _PILL_CATALOG_ORDER = [
     "temperature", "wind_chill", "wind", "gust", "precipitation",
     "rain_probability", "thunder", "cloud_total", "cloud_low",
-    "visibility", "uv_index", "freezing_level", "humidity",
+    "visibility", "uv_index", "freezing_level", "snowfall_limit", "humidity",
     "dewpoint", "sunshine",
     # Issue #2799 S7a3b: Nacht-Tiefsttemperatur (nur Abendbriefing).
     "temperature_night",
@@ -1541,7 +1541,8 @@ _PILL_CLASS1 = {
 }
 _PILL_CLASS2 = {
     "temperature", "wind_chill", "cloud_total", "cloud_low",
-    "freezing_level", "dewpoint", "uv_index", "sunshine", "temperature_night",
+    "freezing_level", "snowfall_limit", "dewpoint", "uv_index", "sunshine",
+    "temperature_night",
 }
 
 
@@ -1786,29 +1787,25 @@ def _pille_nacht(
             _pille_ampelton("temperature_night", [wert], ampel=ampel))
 
 
-def _spanne_text(key: str, vals_ts: list, *, tz: "ZoneInfo", lang: Lang) -> str:
-    """„<Praefix> min–max m · Max HH:00" (Tausenderpunkt, Stunde des Hoechstwerts)."""
-    min_v = int(min(v for v, _ in vals_ts))
-    max_v = int(max(v for v, _ in vals_ts))
-    max_ts = max(vals_ts, key=lambda x: x[0])[1]
-    wert = (_fmt_thousands(min_v) if min_v == max_v
-            else f"{_fmt_thousands(min_v)}–{_fmt_thousands(max_v)}")
-    return t(key, lang, wert=wert, zeit=f"{local_hour(max_ts, tz):02d}:00")
-
-
 def _pille_bezug(
     metric_id: str, vals_ts: list, *, tz: "ZoneInfo", lang: Lang, ampel: dict,
 ) -> Optional[tuple[str, str]]:
-    """#3923 (S7b2f2a): absolute Spanne „0°-Linie 2.310–2.550 m · Max 15:00".
+    """#3926: Höhen über dem Meer mit der kritischen Stunde: „0°-Linie 2.350–2.800 m · 09:00".
 
-    Ton aus dem schaerfsten Wert relativ zur hoechsten Stelle, nur mit Marker
-    ``bezug_m``; sonst neutral, ohne Hinweistext."""
+    Ton und Stunde aus dem schaerfsten Wert (frueheste Stunde), Grenzen relativ
+    zur hoechsten Stelle. Ist er nicht gelb oder schlechter oder die Hoehe
+    unbekannt, steht keine Uhrzeit (Regel wie ``narrow._overview_teile``)."""
+    from app.ampel import ampel_schaerfe, gelb_oder_schlechter, schlimmster_index
+
     if not vals_ts:
         return None
-    text = _spanne_text(get_metric(metric_id).pille_key, vals_ts, tz=tz, lang=lang)
-    if "bezug_m" not in ampel:
-        return (text, _PILL_NEUTRAL_TONE)
-    return (text, _pille_ampelton(metric_id, [v for v, _ in vals_ts], ampel=ampel))
+    werte = [v for v, _ in vals_ts]
+    lo, hi = _fmt_thousands(int(min(werte))), _fmt_thousands(int(max(werte)))
+    i = schlimmster_index(werte, lambda v: ampel_schaerfe(ampel, metric_id, v))
+    zeit = (f" · {local_hour(vals_ts[i][1], tz):02d}:00"
+            if gelb_oder_schlechter(ampel, metric_id, werte[i]) else "")
+    text = t(get_metric(metric_id).pille_key, lang, wert=lo if lo == hi else f"{lo}–{hi}", zeit=zeit)
+    return (text, _pille_ampelton(metric_id, werte, ampel=ampel))
 
 
 # Issue #2799 S7a3b: Pillen, deren Wert aus dem Nachtfenster stammt (brauchen
@@ -1893,20 +1890,9 @@ def _pill_for_metric(
                             int(min(vals)), int(max(vals))),
                 _pille_ampelton("cloud_low", vals, ampel=ampel))
 
-    if metric_id in AMPEL_RELATIV and faerbt_an("pille", metric_id):
-        # #3923: absolute Anzeige, Ton relativ zur hoechsten Stelle; ohne
-        # Schalter bleibt die 0°-Linie Bereichs-Pille, die Schneefallgrenze fehlt.
+    if metric_id in AMPEL_RELATIV:
         return _pille_bezug(metric_id, messwerte(metric_id, all_dps),
                             tz=tz, lang=lang, ampel=ampel)
-
-    if metric_id == "freezing_level":
-        # AC-9: "0°-Linie 2.310–2.550 m · Max 15:00" — Tausenderpunkt
-        vals_ts = [(dp.freezing_level_m, dp.ts) for dp in all_dps
-                   if dp.freezing_level_m is not None]
-        if not vals_ts:
-            return None
-        return (_spanne_text("mail.pille.nullgradlinie", vals_ts, tz=tz, lang=lang),
-                _PILL_NEUTRAL_TONE)
 
     if metric_id == "dewpoint":
         # AC-12: "Taupunkt min 5.8°C (08:00)"
@@ -2266,21 +2252,3 @@ def build_metrics_summary_pills(
         if pill is not None:
             pills.append(pill)
     return pills
-
-
-# Issue #2799 S7b2a: Anzeigewert relativ zur Bezugshoehe (E2), Etappe und Ort.
-_BEZUG_KONTEXT = {"etappe": "hoechste", "ort": "ortshoehe"}
-
-
-def fmt_bezug_wert(wert_m: float, bezug_m: float, kontext: str, lang: Lang) -> str:
-    """„+250 m über höchster Stelle (2650 m)"; Minus als U+2212, ``+0`` bei Gleichstand."""
-    rel = round(wert_m - bezug_m)
-    richtung = "ueber" if rel >= 0 else "unter"
-    vorzeichen = "+" if rel >= 0 else "\u2212"
-    key = f"geteilt.bezug.{richtung}_{_BEZUG_KONTEXT[kontext]}"
-    return t(key, lang, rel=f"{vorzeichen}{abs(rel)}", abs=round(wert_m))
-
-
-def fmt_bezug_hinweis(lang: Lang) -> str:
-    """Hinweis, wenn keine Bezugshoehe bekannt ist (E2)."""
-    return t("geteilt.bezug.keine_hoehe", lang)

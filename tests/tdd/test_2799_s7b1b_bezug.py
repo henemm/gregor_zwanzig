@@ -7,12 +7,9 @@ die unveraenderten Golden-Suiten ``test_2799_s7a1_ampel_ableitung.py``,
 ``test_profil_ampel_kette.py``).
 
 Beobachtung (Nachtrag Test-Beobachtung der Spec): Die Nullgradgrenze traegt in
-Klartext und Kompakt heute KEINE sichtbare Stufe -- ihre Pille ist fest
-neutral (``helpers.build_metrics_summary_pills``, Zweig ``freezing_level``)
-und die Klartext-Tabelle hat keine Stufenmarken. Ihre Stufung nach absoluten
-Grenzen wird dort erst mit S7b2 sichtbar. Ob Klartext und Kompakt die vom
+der Klartext-Tabelle keine Stufenmarken. Ob Klartext und Kompakt die vom
 Trip-Briefing UEBERGEBENE Ampel verwenden (statt selbst aufzuloesen), wird
-daher an einer Metrik mit sichtbarer Stufe beobachtet:
+daher an einer Metrik mit in jedem Format sichtbarer Stufe beobachtet:
 
 - AC-1/AC-2: echter Versandweg (``NotificationService`` ->
   ``TripReportFormatter.format_email``). Die EINE Stelle, an der das
@@ -30,8 +27,7 @@ daher an einer Metrik mit sichtbarer Stufe beobachtet:
 - AC-5: Signaturen per ``inspect.signature`` der echten Funktionen.
 
 Kein ``Mock()``/``patch()``/``MagicMock``; ``monkeypatch`` nur fuer die
-Aktivierung (``AMPEL_LESER``) und den Kennzeichen-Huelle um die echte
-``ampel_mit_bezug``. Feste Uhr wie S7a1.
+Kennzeichen-Huelle um die echte ``ampel_mit_bezug``. Feste Uhr wie S7a1.
 """
 from __future__ import annotations
 
@@ -50,7 +46,6 @@ from tests.tdd.test_2799_s7a1_ampel_ableitung import (
     _trip_daten,
 )
 
-RELATIV = ("freezing_level", "snowfall_limit")
 ABSOLUT_2400 = {"red": 2100, "orange": 2400, "yellow": 2700}
 #: Kennzeichen: scharfe Wind-Grenze (Fixture-Wind 35 km/h -> rot statt gelb).
 KENN_WIND = {"yellow": 5, "orange": 10, "red": 20}
@@ -74,11 +69,6 @@ RENDER_EMAIL_HEUTE = [
         "trip_metrics_altbestand", "undelivered", "starkregen_hint_text", "lang")],
     ("_ignored", "VAR_KEYWORD", False),
 ]
-
-
-def _aktiviert(monkeypatch) -> None:
-    """Simulation S7b2: beide relativen Metriken in ``AMPEL_LESER``."""
-    monkeypatch.setattr(app.ampel, "AMPEL_LESER", app.ampel.AMPEL_LESER | frozenset(RELATIV))
 
 
 def _kennzeichen_huelle(monkeypatch) -> list[dict]:
@@ -161,7 +151,6 @@ def _uebergeben_absolut(gebildet: list[dict]) -> None:
 # ---------------------------------------------------------------------------
 
 def test_ac1_klartext_verwendet_die_uebergebene_ampel(monkeypatch):
-    _aktiviert(monkeypatch)
     gebildet = _kennzeichen_huelle(monkeypatch)
 
     plain = _briefing(monkeypatch, _stats_2400(), "full")
@@ -181,7 +170,6 @@ def test_ac1_klartext_verwendet_die_uebergebene_ampel(monkeypatch):
 # ---------------------------------------------------------------------------
 
 def test_ac2_kompakt_verwendet_die_uebergebene_ampel(monkeypatch):
-    _aktiviert(monkeypatch)
     gebildet = _kennzeichen_huelle(monkeypatch)
 
     kompakt = _briefing(monkeypatch, _stats_2400(), "compact")
@@ -258,12 +246,11 @@ def test_ac3_neuer_einstieg_verlangt_ampel(art):
 
 
 @pytest.mark.parametrize("art", sorted(_EINSTIEGE))
-def test_ac3_bisheriger_einstieg_wie_neu_mit_eigener_ampel_und_ampel_wirkt(monkeypatch, art):
+def test_ac3_bisheriger_einstieg_wie_neu_mit_eigener_ampel_und_ampel_wirkt(art):
     from app.ampel import resolve_ampel
 
     alt, neu, kw, ohne_marke, mit_marke = _EINSTIEGE[art]
     modul = _modul(art)
-    _aktiviert(monkeypatch)
     dc, segs, tabellen = _direkt_eingaben()
     with freeze_time(JETZT_UTC):
         bisher = getattr(modul, alt)(**kw(dc, segs, tabellen))

@@ -259,11 +259,6 @@ def ampel_mit_bezug(ampel: Mapping, bezug_m: Optional[float]) -> dict:
     return res
 
 
-def bezug_rel_sms(wert_m: float, bezug_m: float) -> str:
-    """S7b2a: ganze Meter relativ zum Bezug mit ASCII-Vorzeichen (``+0``)."""
-    return f"{round(wert_m - bezug_m):+d}"
-
-
 def _hoehe(wert: Any) -> Optional[float]:
     return wert if isinstance(wert, Real) and not isinstance(wert, bool) else None
 
@@ -346,6 +341,9 @@ AMPEL_LESER = frozenset({
     # Issue #2799 S7a3b: Nacht-Tiefsttemperatur (nur Tageswert-Pille im
     # Abendbriefing), ohne Bestandsausnahme.
     "temperature_night",
+    # Issue #3926: Grenzen relativ zur Etappen- bzw. Ortshoehe (``AMPEL_RELATIV``);
+    # ohne bekannte Hoehe ungefaerbt (``schwellen_aus_ampel``).
+    "freezing_level", "snowfall_limit",
 })
 
 
@@ -356,7 +354,7 @@ AMPEL_ABGELEITET = frozenset({"wind_direction"})
 
 
 def hat_ampel(metric_id: Optional[str]) -> bool:
-    """Traegt diese Metrik ueberhaupt eine Farbe? (die 9 Leser; CAPE seit
+    """Traegt diese Metrik ueberhaupt eine Farbe? (``AMPEL_LESER``; CAPE seit
     S1c-4b nicht mehr, P1/AC-6)."""
     return metric_id in AMPEL_LESER
 
@@ -442,8 +440,12 @@ _GELB_ODER_SCHLECHTER = frozenset({"yellow", "orange", "red"})
 
 def ampel_stufe(ampel: Mapping, metric_id: Optional[str], wert: Optional[float]) -> Optional[str]:
     """Ampelstufe eines Werts aus dem AUFGELOESTEN Ampel-Objekt; derselbe
-    Vergleichs-Kern wie ``severity_for`` (``severity_from_thresholds``)."""
+    Vergleichs-Kern wie ``severity_for`` (``severity_from_thresholds``).
+    ``NULL_KEIN_WERT`` (Schneefallgrenze <= 0): kein Wert, keine Stufe (#3926)."""
+    from app.metric_catalog import NULL_KEIN_WERT
     from output.metric_format import severity_from_thresholds
+    if metric_id in NULL_KEIN_WERT and wert is not None and wert <= 0:
+        return None
     return severity_from_thresholds(schwellen_aus_ampel(ampel, metric_id), wert)
 
 

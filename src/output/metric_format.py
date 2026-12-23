@@ -185,10 +185,11 @@ def severity_for(metric_id: str, value: Optional[float], *, ampel: dict) -> Opti
     aufgeloesten Ampel-Objekt (``resolve_ampel(sub)``) statt aus dem Katalog.
     ``ampel`` ist Pflicht ohne Default: ein vergessenes Durchreichen soll laut
     scheitern statt still „allgemein" zu faerben. Die Band-Auswertung bleibt
-    ``severity_from_thresholds`` (SSoT, Issue #1377 Scheibe A).
+    ``severity_from_thresholds`` (SSoT, Issue #1377 Scheibe A), gelesen ueber
+    ``ampel_stufe`` (#3926: ``NULL_KEIN_WERT`` traegt keine Stufe).
     """
-    from app.ampel import schwellen_aus_ampel
-    return severity_from_thresholds(schwellen_aus_ampel(ampel, metric_id), value)
+    from app.ampel import ampel_stufe
+    return ampel_stufe(ampel, metric_id, value)
 
 
 def severity_from_thresholds(thresholds: dict, value: Optional[float]) -> Optional[str]:

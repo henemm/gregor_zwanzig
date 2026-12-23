@@ -268,7 +268,7 @@ Levels für `TH`/`TH+`:
   - Dieselbe Regel gilt für Premium-SMS, den 3-Tages-Ausblick und die Mail-Kachel (`app.ampel.schlimmster_index`).
 - Ist keine Stunde gelb oder schlechter, bleibt es bei der Null-Form (`R-`, `TH:-`, …).
 - Die Ampel-Hervorhebung gilt für `R`, `PR`, `W`, `G`, `UV`, `TH:`/`TH+:` sowie `L`/`D`/`FL`/`FD` (Temperatur, s. unten), seit #2799 S7a2 auch für `CT`, `CL`, `DP` und `SU` (§3.2a), seit #2799 S7a3a auch für `SD` (§3.6, Regel C). `N` (Nacht-Tiefsttemperatur) hat seit #2799 S7a3b eine Ampel (Mail-Pille), steht aber **immer mit Zahl** (`N4`, `N-3`), bei jeder Stufe: keine Null-Form `N-` bei Grün, keine Stundenmarke `@h` (der Nachtwert hat keine Stunde; PO-Entscheid 2026-11-29). Für `HU` gilt die feste Grenze 90 % (§3.2a). `CP`, `CM`, `CH` haben keinen Ampel-Leser (§3.2a).
-- `render_compare_sms` (Orte) schreibt seit v2.47 (#3172, ADR-0125) dieselbe Token-Zeile und liest dafür die Abo-Ampel des Orte-Abos; die Hervorhebung gilt dort genauso (§5b). Bis v2.46 hatte die Orte-SMS keinen Hervorhebungsleser. Seit #2799 S7b1c (2026-12-02) rechnet `render_compare_sms` die Ampel je Ort mit der Ortshöhe als Bezug (`ampel_mit_bezug`); solange die relativen Metriken nicht aktiv sind, bleibt die Ausgabe byte-gleich. Seit #2799 S7b2f1 (2026-12-04) nutzt die Orte-SMS-Vorschau in der Platzierungsansicht (`_orte_sms_reihen` in `src/services/placements_view_service.py`) denselben Bezug, sodass vorher und Versand dasselbe Token zeigen; auch dort bleibt die Ausgabe bis zur Aktivierung in S7b2f2 byte-gleich.
+- `render_compare_sms` (Orte) schreibt seit v2.47 (#3172, ADR-0125) dieselbe Token-Zeile und liest dafür die Abo-Ampel des Orte-Abos; die Hervorhebung gilt dort genauso (§5b). Bis v2.46 hatte die Orte-SMS keinen Hervorhebungsleser. Seit #2799 S7b1c (2026-12-02) rechnet `render_compare_sms` die Ampel je Ort mit der Ortshöhe als Bezug (`ampel_mit_bezug`). Seit #2799 S7b2f1 (2026-12-04) nutzt die Orte-SMS-Vorschau in der Platzierungsansicht (`_orte_sms_reihen` in `src/services/placements_view_service.py`) denselben Bezug, sodass Vorschau und Versand dasselbe Token zeigen.
 - `sms_threshold` und die früheren Standardwerte (`DEFAULTS`) wirken **nicht mehr**. Die Werte bleiben gespeichert, werden aber nicht ausgewertet (E1).
 - Die Mail-Erwähnungen nutzen dasselbe Prädikat „gelb oder schlechter“, damit Mail und Kurzkanal bei jedem Wert gleich entscheiden.
 
@@ -522,13 +522,12 @@ Wenn keine relevanten Zonen/Massifs aktiv sind: **Block komplett weglassen** (ke
 > bisher (nie `SD?`). Ein gesetzter Mindestwert der Metrik (`threshold`) blendet weiterhin aus.
 > Gilt identisch für Premium-SMS und Orte-SMS.
 
-> **Hinter dem Schalter `AMPEL_LESER` (seit #3934, Umlegen: #3926): `FZ` und `SL` nennen dieselbe Zahl wie
-> Mail und Telegram.** Stundenwerte des Tagesfensters auf ganze Meter gerundet: der schärfste, wenn er nach
+> **`FZ` und `SL` nennen dieselbe Zahl wie Mail und Telegram (Regel #3934, wirksam seit #3926).** Stundenwerte des Tagesfensters auf ganze Meter gerundet: der schärfste, wenn er nach
 > der Ampel gelb oder schlechter ist, sonst der kleinste (Gleichstand: früheste Stunde); ohne Bezugshöhe der
 > kleinste. `FZ` trägt die Stunde dieses Werts, ohne Stundenwerte bleibt `FZ-` bzw. `FZ?`. `SL` steht ohne
 > Stunde, ohne Stundenwerte mit dem kleinsten Tageswert; Werte `<= 0` sind kein Wert, dann entfällt das Token.
-> Beispiel Skitouren, höchste Stelle 2400 m, 3300 m um 9 Uhr und 2500 m um 12 Uhr: `FZ3300@9`. Ohne Schalter
-> unverändert: `FZ` Tiefstwert, `SL` Tageswert. Regel: `tagesgrenze_m` (`src/output/metric_format.py`).
+> Beispiel Skitouren, höchste Stelle 2400 m, 3300 m um 9 Uhr und 2500 m um 12 Uhr: `FZ3300@9`.
+> Bei Vorlagen, in denen tief schlecht ist, bleibt es beim Tiefstwert. Regel: `tagesgrenze_m` (`src/output/metric_format.py`).
 
 > **Seit Issue #1441:** `AV{1-5}` (Lawinenstufe) ist kein Wintersport-Token mehr. Die Stufe kommt
 > aus dem amtlichen Lagebericht und steht im `!`-Warnblock (§3.4c, `avalanche_bulletin`), genau

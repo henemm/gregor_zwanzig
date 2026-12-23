@@ -1,5 +1,5 @@
-"""#2799 S7b2a: Vorbau Aktivierung Nullgrad-/Schneefallgrenze (Marker, Waechter,
-Formatierer, SMS-Helfer).
+"""#2799 S7b2a: Vorbau Aktivierung Nullgrad-/Schneefallgrenze (Marker und
+Waechter).
 
 SPEC: docs/specs/modules/feat_2799_s7b2a_vorbau.md (AC-1 bis AC-10; AC-11 sind
 die unveraenderten Golden- und Bestandssuiten).
@@ -7,19 +7,13 @@ die unveraenderten Golden- und Bestandssuiten).
 - AC-1/AC-2: ``ampel_mit_bezug`` setzt den Marker ``bezug_m`` (auch bei 0),
   ohne Bezug nicht; Eingabe bleibt unveraendert.
 - AC-3/AC-4: ``schwellen_aus_ampel`` liefert fuer ``AMPEL_RELATIV`` nur mit
-  Marker Grenzen. ``AMPEL_LESER`` wird zur Laufzeit um beide Metriken
-  erweitert (Simulation der Aktivierung S7b2f, ``monkeypatch.setattr`` auf die
-  echte Konstante in ``app.ampel``, der einzigen Lesestelle).
-- AC-5..AC-8: Formatierer ``fmt_bezug_wert``/``fmt_bezug_hinweis`` aus
-  ``output.renderers.email.helpers`` gegen den echten i18n-Katalog (DE/EN),
-  exakte Texte nach E2 der Gesamt-Spec.
-- AC-9: SMS-Helfer ``bezug_rel_sms(wert_m, bezug_m)`` in ``app.ampel``:
-  vorzeichenbehaftete ganze Meter relativ zum Bezug, ASCII-Minus, ``+0``.
+  Marker Grenzen.
+- AC-5..AC-9 (relative Texte, SMS-Helfer) sind mit #3926 entfallen.
 - AC-10: Mail ueber den Renderer-Rueckfall ``render_html`` (ohne ``ampel``,
   loest intern ``resolve_ampel(dc)`` auf, also OHNE Bezug). Vorlage
   Skitouren: Nullgradgrenze relativ oben gelb 300 / orange 800 / rot 1500;
   roh als absolute Grenzen gelesen waere 2300 m rot. Mit Waechter bleibt die
-  Spalte ``0°Line`` ungetoent und die Mail byte-gleich zum Lauf ohne Patch.
+  Spalte ``0°Line`` ungetoent und die Pille neutral und ohne Uhrzeit.
 
 Import je Testfunktion, damit jede Funktion einzeln rot ist. Kein
 ``Mock()``/``patch()``/``MagicMock``.
@@ -31,13 +25,11 @@ import copy
 import pytest
 from freezegun import freeze_time
 
-import app.ampel
 from tests.tdd.test_2799_s7a1_ampel_ableitung import JETZT_UTC, TZ, _segment, _trip_daten
 from tests.tdd.test_2799_s7a2_ampel_aktivierung import _spalte
 
 RELATIV = ("freezing_level", "snowfall_limit")
 FZ_SPALTE = "0°Line"
-MINUS = "−"
 
 
 def _alpen() -> dict:
@@ -46,10 +38,6 @@ def _alpen() -> dict:
     ampel = resolve_ampel({"ampel": {"template": "alpen-trekking"}})
     assert ampel["metrics"]["freezing_level"]["lower"] == {"red": -300, "orange": 0, "yellow": 300}
     return ampel
-
-
-def _aktiviert(monkeypatch) -> None:
-    monkeypatch.setattr(app.ampel, "AMPEL_LESER", app.ampel.AMPEL_LESER | frozenset(RELATIV))
 
 
 # ---------------------------------------------------------------------------
@@ -83,10 +71,9 @@ def test_ac2_ohne_bezug_kein_marker_relative_metriken_entfernt():
 # AC-3 / AC-4: Waechter in schwellen_aus_ampel
 # ---------------------------------------------------------------------------
 
-def test_ac3_rohe_ampel_liefert_fuer_relative_metriken_keine_grenzen(monkeypatch):
+def test_ac3_rohe_ampel_liefert_fuer_relative_metriken_keine_grenzen():
     from app.ampel import schwellen_aus_ampel
 
-    _aktiviert(monkeypatch)
     ampel = _alpen()
     for mid in RELATIV:
         assert schwellen_aus_ampel(ampel, mid) == {}, (
@@ -95,76 +82,12 @@ def test_ac3_rohe_ampel_liefert_fuer_relative_metriken_keine_grenzen(monkeypatch
     assert schwellen_aus_ampel(ampel, "temperature"), "andere Metriken behalten ihre Grenzen"
 
 
-def test_ac4_bereinigte_ampel_liefert_absolute_grenzen(monkeypatch):
+def test_ac4_bereinigte_ampel_liefert_absolute_grenzen():
     from app.ampel import ampel_mit_bezug, schwellen_aus_ampel
 
-    _aktiviert(monkeypatch)
     ampel = ampel_mit_bezug(_alpen(), 2400)
     assert schwellen_aus_ampel(ampel, "freezing_level") == {
         "yellow_lt": 2700, "orange_lt": 2400, "red_lt": 2100}
-
-
-# ---------------------------------------------------------------------------
-# AC-5 .. AC-8: Formatierer und Hinweis
-# ---------------------------------------------------------------------------
-
-@pytest.mark.parametrize("wert, kontext, soll", [
-    (2650, "etappe", "+250 m über höchster Stelle (2650 m)"),
-    (2650, "ort", "+250 m über Ortshöhe (2650 m)"),
-    (2280, "etappe", f"{MINUS}120 m unter höchster Stelle (2280 m)"),
-    (2280, "ort", f"{MINUS}120 m unter Ortshöhe (2280 m)"),
-])
-def test_ac5_formatierer_deutsch(wert, kontext, soll):
-    from output.renderers.email.helpers import fmt_bezug_wert
-
-    ist = fmt_bezug_wert(wert, 2400, kontext=kontext, lang="de")
-    assert ist == soll, f"{ist!r} statt {soll!r}"
-    if wert < 2400:
-        assert ist[0] == MINUS and "-" not in ist, f"Minus muss U+2212 sein: {ist!r}"
-
-
-@pytest.mark.parametrize("wert, kontext, soll", [
-    (2650, "etappe", "+250 m above highest point (2650 m)"),
-    (2650, "ort", "+250 m above location elevation (2650 m)"),
-    (2280, "etappe", f"{MINUS}120 m below highest point (2280 m)"),
-    (2280, "ort", f"{MINUS}120 m below location elevation (2280 m)"),
-])
-def test_ac6_formatierer_englisch(wert, kontext, soll):
-    from output.renderers.email.helpers import fmt_bezug_wert
-
-    assert fmt_bezug_wert(wert, 2400, kontext=kontext, lang="en") == soll
-
-
-def test_ac7_gleichstand_plus_null_und_rundung():
-    from output.renderers.email.helpers import fmt_bezug_wert
-
-    assert fmt_bezug_wert(2400, 2400, kontext="etappe", lang="de") == (
-        "+0 m über höchster Stelle (2400 m)")
-    assert fmt_bezug_wert(2649.6, 2400, kontext="etappe", lang="de") == (
-        "+250 m über höchster Stelle (2650 m)")
-
-
-@pytest.mark.parametrize("lang, soll", [
-    ("de", "keine Höhe bekannt, nicht bewertet"),
-    ("en", "no elevation known, not rated"),
-])
-def test_ac8_hinweis_ohne_hoehe(lang, soll):
-    from output.renderers.email.helpers import fmt_bezug_hinweis
-
-    assert fmt_bezug_hinweis(lang) == soll
-
-
-# ---------------------------------------------------------------------------
-# AC-9: SMS-Helfer
-# ---------------------------------------------------------------------------
-
-@pytest.mark.parametrize("wert, soll", [(2650, "+250"), (2280, "-120"), (2400, "+0")])
-def test_ac9_sms_helfer_ascii_vorzeichen(wert, soll):
-    from app.ampel import bezug_rel_sms
-
-    ist = bezug_rel_sms(wert, 2400)
-    assert ist == soll, f"{ist!r} statt {soll!r}"
-    assert MINUS not in ist
 
 
 # ---------------------------------------------------------------------------
@@ -194,22 +117,14 @@ def _rueckfall_html() -> str:
         )
 
 
-def test_ac10_rueckfall_ohne_bezug_faerbt_nullgradgrenze_nicht(monkeypatch):
-    ohne_patch = _rueckfall_html()
-    _aktiviert(monkeypatch)
-    mit_patch = _rueckfall_html()
-
-    stufen = {stufe for _t, stufe in _spalte(mit_patch, FZ_SPALTE).values()}
-    assert stufen == {"ungetoent"}, (
-        "0°Line 2300 m ueber den Rueckfall ohne Bezug muss ungefaerbt bleiben "
-        f"(roh gelesen waere Skitouren rot): {_spalte(mit_patch, FZ_SPALTE)}")
-    # #3923 (S7b2f2a): ohne Bezug zeigt die Pille dieselbe absolute Spanne wie
-    # ohne Aktivierung, neutral, ohne Hinweistext -- die Mail bleibt byte-gleich.
+def test_ac10_rueckfall_ohne_bezug_faerbt_nullgradgrenze_nicht():
     from tests.tdd.test_2799_s7a2_ampel_aktivierung import PILLE_STUFE, _pillen
 
-    original = [t for t in _pillen(ohne_patch) if t.startswith("0°-Linie")]
-    assert len(original) == 1, f"Vorbedingung: {_pillen(ohne_patch)}"
-    pillen = _pillen(mit_patch)
-    assert PILLE_STUFE.get(pillen.get(original[0])) == "neutral", f"Pille neutral: {pillen}"
-    assert "keine Höhe bekannt" not in mit_patch, "kein Hinweistext ohne Bezug"
-    assert mit_patch == ohne_patch, "Rueckfall-Mail ohne Bezug muss byte-gleich sein"
+    html = _rueckfall_html()
+    stufen = {stufe for _t, stufe in _spalte(html, FZ_SPALTE).values()}
+    assert stufen == {"ungetoent"}, (
+        "0°Line 2300 m ueber den Rueckfall ohne Bezug muss ungefaerbt bleiben "
+        f"(roh gelesen waere Skitouren rot): {_spalte(html, FZ_SPALTE)}")
+    pillen = {t: PILLE_STUFE.get(bg) for t, bg in _pillen(html).items() if t.startswith("0°-Linie")}
+    assert pillen == {"0°-Linie 2.300 m": "neutral"}, pillen
+    assert "keine Höhe bekannt" not in html, "kein Hinweistext ohne Bezug"

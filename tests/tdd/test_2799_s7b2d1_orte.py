@@ -10,9 +10,7 @@ Gezeigte Zahl: der schaerfste Stundenwert, wenn er gelb oder schlechter ist,
 sonst der Tiefstwert; seit #3934 gilt das in der SMS genauso. Die Stufe gehoert immer
 zur gezeigten Zahl. Ort ohne Hoehe: Tagesgrenze ohne Stufe und ohne Hinweis.
 
-Bis zur Aktivierung (#3926) stehen beide Metriken nicht in ``AMPEL_LESER``;
-die Wirkungstests simulieren sie zur Laufzeit (``monkeypatch.setattr`` auf
-``app.ampel.AMPEL_LESER``, wie S7b2a bis S7b2c). Alle Ausgaben entstehen ueber
+Alle Ausgaben entstehen ueber
 die echten Orte-Renderer (``render_compare_email`` Klartext-Teil,
 ``render_compare_telegram``, ``render_compare_compact``, ``render_compare_sms``
 mit 160 bzw. 153 Zeichen fuer die Premium-SMS) mit echten ``LocationResult``-
@@ -66,10 +64,6 @@ LABEL = {
 # ---------------------------------------------------------------------------
 # Helfer
 # ---------------------------------------------------------------------------
-
-def _aktiviert(monkeypatch) -> None:
-    monkeypatch.setattr(app.ampel, "AMPEL_LESER", app.ampel.AMPEL_LESER | frozenset(RELATIV))
-
 
 def _ort(name: str, hoehe: float | None, *, fz=FZ_MILD_GELB_SCHARF_ORANGE, sl=SL_POSITIV,
          ort_id: str | None = None, zusatz: tuple = ()):
@@ -227,13 +221,12 @@ def _ohne_abstandstext(*ausgaben: str) -> None:
 # Helfer _bezug_zelle (AC-3, AC-7)
 # ---------------------------------------------------------------------------
 
-def test_helfer_schaerfster_stundenwert_text_und_stufe_gleicher_treffer(monkeypatch):
+def test_helfer_schaerfster_stundenwert_text_und_stufe_gleicher_treffer():
     """Text UND Stufe aus demselben (schaerfsten) Stundenwert, nicht aus dem
     Tagesmittel: Mittel 2017 m waere gelb, schaerfster 1750 m ist orange."""
     from app.ampel import ampel_stufe
     from output.renderers.comparison import _bezug_zelle
 
-    _aktiviert(monkeypatch)
     ort = _ort("Alm", 1800)
     ampel = _ampel_ort(1800)
     assert ampel_stufe(ampel, "freezing_level", 2017) == "yellow", "Vorbedingung: Mittel gelb"
@@ -242,24 +235,22 @@ def test_helfer_schaerfster_stundenwert_text_und_stufe_gleicher_treffer(monkeypa
         assert _bezug_zelle(ort, "freezing_level", lang, ampel=ampel) == ("1750 m", "orange"), lang
 
 
-def test_helfer_stufe_gehoert_zur_gerundeten_zahl(monkeypatch):
+def test_helfer_stufe_gehoert_zur_gerundeten_zahl():
     """1799,6 m bei Ortshoehe 1800 m: gezeigt wird „1800 m", und 1800 m ist
     gelb (orange erst <1800); der ungerundete Wert waere orange."""
     from output.renderers.comparison import _bezug_zelle
 
-    _aktiviert(monkeypatch)
     ort = _ort("Alm", 1800, fz={h: 2400 for h in range(8, 17)} | {11: 1799.6})
     assert _bezug_zelle(ort, "freezing_level", "de", ampel=_ampel_ort(1800)) == (
         "1800 m", "yellow")
 
 
-def test_helfer_rueckfall_aggregat_ohne_stundenwerte(monkeypatch):
+def test_helfer_rueckfall_aggregat_ohne_stundenwerte():
     """Ohne Stundenwerte der Grenze: der Tageswert (Aggregat), Stufe passt zu
     genau diesem Wert."""
     from app.ampel import ampel_stufe
     from output.renderers.comparison import _bezug_zelle
 
-    _aktiviert(monkeypatch)
     ort = _ort("Alm", 1800, fz=None)
     ort.freezing_level_m = 2050  # Engine-Tageswert (Vorrang in ``_metric_value``)
     ampel = _ampel_ort(1800)
@@ -274,8 +265,7 @@ def test_helfer_rueckfall_aggregat_ohne_stundenwerte(monkeypatch):
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("lang", ["de", "en"])
-def test_klartext_uebersicht_absolut_de_en_schaerfster_wert(monkeypatch, lang):
-    _aktiviert(monkeypatch)
+def test_klartext_uebersicht_absolut_de_en_schaerfster_wert(lang):
     result = _ergebnis(_ort("Alm", 1800),
                        _ort("Kamm", 1800, fz=FZ_MILD_GRUEN_SCHARF_GELB),
                        _ort("Grat", 2400, sl=SL_POSITIV))
@@ -289,10 +279,9 @@ def test_klartext_uebersicht_absolut_de_en_schaerfster_wert(monkeypatch, lang):
     _ohne_abstandstext(text)
 
 
-def test_gebrochene_werte_auf_ganze_meter_klartext_und_sms(monkeypatch):
+def test_gebrochene_werte_auf_ganze_meter_klartext_und_sms():
     """Ortshoehe 1799.6 m, Stundenwert 2050.4 m: Klartext und SMS zeigen
     denselben absoluten Wert auf ganze Meter."""
-    _aktiviert(monkeypatch)
     fz = {h: 2400 for h in range(8, 17)} | {11: 2050.4}
     result = _ergebnis(_ort("Alm", 1799.6, fz=fz))
     assert _klartext_zelle(_klartext(result), "Alm", "de", "freezing_level") == "2050 m"
@@ -307,10 +296,9 @@ def test_gebrochene_werte_auf_ganze_meter_klartext_und_sms(monkeypatch):
     ("de", "Schneefallgrenze 2280 m"), ("en", "Snow line 2280 m"),
 ])
 @pytest.mark.parametrize("einfach", [False, True], ids=["roh", "einfach"])
-def test_telegram_zelle_absolut_und_at_h_unveraendert(monkeypatch, lang, soll, einfach):
+def test_telegram_zelle_absolut_und_at_h_unveraendert(lang, soll, einfach):
     from output.renderers.comparison import _ampel_stunde
 
-    _aktiviert(monkeypatch)
     result = _ergebnis(_ort("Grat", 2400, sl=SL_MIT_NULL))
     formate = {m: True for m in METRIKEN} if einfach else None
     tg = _telegram(result, lang, metric_formats=formate)
@@ -328,14 +316,13 @@ def test_telegram_zelle_absolut_und_at_h_unveraendert(monkeypatch, lang, soll, e
     assert _ampel_stunde(gruen, "freezing_level", 2400, ampel=ampel) == ""
 
 
-def test_telegram_ohne_preset_unveraendert(monkeypatch):
-    """Ohne Preset keine Ampel -> nicht aktiv, Ausgabe byte-gleich zum Bestand."""
+def test_telegram_ohne_preset_ohne_stufe():
+    """Ohne Preset keine Ampel -> keine Stufe, auch nicht am Ort mit Hoehe."""
     result = _ergebnis(_ort("Grat", 2400, sl=SL_MIT_NULL), _ort("Ohne", None))
-    vorher = _telegram(result, preset=None)
-    _aktiviert(monkeypatch)
-    nachher = _telegram(result, preset=None)
-    assert nachher.encode("utf-8") == vorher.encode("utf-8")
-    assert "Ortshöhe" not in nachher and "keine Höhe" not in nachher, nachher
+    text = _telegram(result, preset=None)
+    assert not any(punkt in text for punkt in "🟡🟠🔴"), text
+    assert text.count("Nullgradgrenze 2017 m") == 2, f"Tageswert an beiden Orten: {text}"
+    assert "Ortshöhe" not in text and "keine Höhe" not in text, text
 
 
 # ---------------------------------------------------------------------------
@@ -343,8 +330,7 @@ def test_telegram_ohne_preset_unveraendert(monkeypatch):
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("lang", ["de", "en"])
-def test_kompakt_absolut_nur_ascii(monkeypatch, lang):
-    _aktiviert(monkeypatch)
+def test_kompakt_absolut_nur_ascii(lang):
     text = _kompakt(_ergebnis(_ort("Grat", 2400, sl=SL_MIT_NULL)), lang)
     zeile = _kompakt_zeile(text, "Grat")
     assert _kompakt_zellen(zeile) == ("1750 m", "2280 m"), zeile
@@ -356,12 +342,11 @@ def test_kompakt_absolut_nur_ascii(monkeypatch, lang):
 # AC-2: Byte-Budget der Kompakt-Mail bei Maximalbelegung
 # ---------------------------------------------------------------------------
 
-def test_kompakt_byte_budget_maximalbelegung(monkeypatch):
+def test_kompakt_byte_budget_maximalbelegung():
     from output.renderers.email.compact_compare import COMPACT_MAX_BYTES, _hinweis
 
     namen = [f"Sehr langer Ortsname Nummer {i:02d} im Hochgebirge" for i in range(15)]
     result = _ergebnis(*(_ort(n, 2400, sl=SL_MIT_NULL) for n in namen))
-    _aktiviert(monkeypatch)
     text = _kompakt(result, enabled_metrics=None)
 
     assert len(text.encode("ascii")) < COMPACT_MAX_BYTES, len(text.encode("ascii"))
@@ -381,20 +366,18 @@ def test_kompakt_byte_budget_maximalbelegung(monkeypatch):
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("premium", [False, True], ids=["sms", "premium_sms"])
-def test_sms_sl_aus_snowfall_limit_hourly_tiefstwert_nur_positiv(monkeypatch, premium):
+def test_sms_sl_aus_snowfall_limit_hourly_tiefstwert_nur_positiv(premium):
     """Tagesaggregat (MIN) ist -50 und faellt als "kein Wert" weg; die
     Stundenreihe (nur positive Werte) liefert den kleinsten 2280 m."""
-    _aktiviert(monkeypatch)
     sms = _sms(_ergebnis(_ort("Grat", 2400, sl=SL_MIT_NULL)), premium=premium)
     assert _token(_sms_ortsteil(sms, 1), "SL") == "SL2280", sms
 
 
-def test_sms_sl_mehrere_messpunkte_je_stunde_skitouren_schaerfster(monkeypatch):
+def test_sms_sl_mehrere_messpunkte_je_stunde_skitouren_schaerfster():
     """Vorlage Skitouren (obere Grenze, schaerfster = hoechster Stundenwert):
     Stunde 10 hat 2900 m und 2300 m, die SMS behaelt je Stunde den kleinsten
     (#3934, Known Limitations). Schaerfster der Stundenreihe ist dann 2600 m um
     11 Uhr (gelb ab 2400 m), nicht der Tiefstwert 2300 m."""
-    _aktiviert(monkeypatch)
     sl = {h: 2450 for h in range(8, 17)} | {10: 2900, 11: 2600, 12: 0}
     ort = _ort("Grat", 2400, sl=sl, zusatz=((10, 30, {"snowfall_limit_m": 2300}),))
     preset = {**_preset(), "ampel": {"template": "skitouren"}}
@@ -402,14 +385,12 @@ def test_sms_sl_mehrere_messpunkte_je_stunde_skitouren_schaerfster(monkeypatch):
     assert _token(_sms_ortsteil(sms, 1), "SL") == "SL2600", sms
 
 
-def test_sms_sl_ohne_positiven_wert_ohne_token(monkeypatch):
-    _aktiviert(monkeypatch)
+def test_sms_sl_ohne_positiven_wert_ohne_token():
     sms = _sms(_ergebnis(_ort("Grat", 2400, sl={h: 0 for h in range(8, 17)} | {13: -50})))
     assert not re.search(r"(?<!\S)SL", _sms_ortsteil(sms, 1)), sms
 
 
-def test_premium_sms_sl_gleich_sms(monkeypatch):
-    _aktiviert(monkeypatch)
+def test_premium_sms_sl_gleich_sms():
     result = _ergebnis(_ort("Grat", 2400, sl=SL_MIT_NULL))
     sms, premium = _sms(result), _sms(result, premium=True)
     assert _token(_sms_ortsteil(premium, 1), "SL") == _token(_sms_ortsteil(sms, 1), "SL") == (
@@ -421,12 +402,11 @@ def test_premium_sms_sl_gleich_sms(monkeypatch):
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("lang", ["de", "en"])
-def test_ort_ohne_hoehe_tagesgrenze_ohne_stufe_klartext_telegram_kompakt_de_en(monkeypatch, lang):
+def test_ort_ohne_hoehe_tagesgrenze_ohne_stufe_klartext_telegram_kompakt_de_en(lang):
     """Tiefstwert des Tages (2650 m / 2280 m), dieselbe Zahl wie in der SMS,
     ohne Ampelpunkt, ohne Stufe und ohne Hinweistext."""
     from output.renderers.comparison import _bezug_zelle
 
-    _aktiviert(monkeypatch)
     ort = _ort("Ohne", None, fz=FZ_TIEF_2650_UM_14)
     result = _ergebnis(ort)
     text, tg, kompakt = _klartext(result, lang), _telegram(result, lang), _kompakt(result, lang)
@@ -443,9 +423,8 @@ def test_ort_ohne_hoehe_tagesgrenze_ohne_stufe_klartext_telegram_kompakt_de_en(m
 
 
 @pytest.mark.parametrize("premium", [False, True], ids=["sms", "premium_sms"])
-def test_ort_ohne_hoehe_sms_wortgleich_wie_mit_hoehe(monkeypatch, premium):
+def test_ort_ohne_hoehe_sms_wortgleich_wie_mit_hoehe(premium):
     """#3924: mit und ohne Ortshoehe dieselben absoluten Token, ohne Hinweisstern."""
-    _aktiviert(monkeypatch)
     ohne, mit = (_sms(_ergebnis(_ort("Ort", hoehe, fz=FZ_TIEF_2650_UM_14)), premium=premium)
                  for hoehe in (None, 1800))
     teil = _sms_ortsteil(ohne, 1)
@@ -458,8 +437,7 @@ def test_ort_ohne_hoehe_sms_wortgleich_wie_mit_hoehe(monkeypatch, premium):
 # AC-3: zwei Orte, zwei Nutzer -- keine Vermischung
 # ---------------------------------------------------------------------------
 
-def test_zwei_orte_zwei_nutzer_keine_vermischung(monkeypatch):
-    _aktiviert(monkeypatch)
+def test_zwei_orte_zwei_nutzer_keine_vermischung():
     # Derselbe Verlauf an drei Orten in beiden Reihenfolgen: ueberall 1750 m,
     # die Stufe je Ort aus seiner Hoehe (1800 m orange, 2400 m rot, ohne: keine).
     orte = [_ort("Alm", 1800), _ort("Grat", 2400), _ort("Ohne", None)]
@@ -487,43 +465,10 @@ def test_zwei_orte_zwei_nutzer_keine_vermischung(monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# AC-1: inaktiv byte-gleich
-# ---------------------------------------------------------------------------
-
-def test_inaktiv_alle_orte_ausgaben_byte_gleich():
-    """Ohne Patch: Ortshoehe (Marker ``bezug_m``) und Schneefall-Stundenreihe
-    aendern keinen Kanal; Bestandsformat absolut; Goldens unveraendert."""
-    from output.renderers.channel_layout import CHANNEL_LIMITS
-    from tests.golden.test_orte_kompakt_golden import _datei, render_kompakt
-    from tests.helpers.vergleichs_mail_fixture import TRENNER, golden_pfad, render_kanaele
-
-    mit = _ergebnis(_ort("Alm", 1800, sl=SL_MIT_NULL))
-    ohne = _ergebnis(_ort("Alm", None, sl=SL_MIT_NULL))
-    for kanal in (_klartext, _telegram, _kompakt, _sms,
-                  lambda r: _sms(r, premium=True)):
-        a, b = kanal(mit), kanal(ohne)
-        assert a.encode("utf-8") == b.encode("utf-8"), f"Hoehe aendert inaktiv: {a!r} != {b!r}"
-    assert _klartext_zelle(_klartext(mit), "Alm", "de", "freezing_level") == "2017 m"
-    sms = _sms(mit)
-    assert _token(sms, "FZ") == "FZ1750@11" and _token(sms, "SL") == "SL-50", sms
-    assert "*" not in sms and "Ortshoehe" not in _kompakt(mit), sms
-    assert CHANNEL_LIMITS["premium_sms"]["max_chars"] == 153
-
-    for lang in ("de", "en"):
-        soll = golden_pfad(_datei(lang)).read_text(encoding="utf-8")
-        assert render_kompakt(lang).encode("utf-8") == soll.encode("utf-8")
-        _html, text = render_mail(lang)
-        assert text == golden_pfad(f"ortsvergleich_3orte.{lang}.txt").read_text(encoding="utf-8")
-        assert TRENNER.join(render_kanaele(lang)) == golden_pfad(
-            f"telegram_sms.{lang}.txt").read_text(encoding="utf-8")
-
-
-# ---------------------------------------------------------------------------
 # AC-7: Rueckfall Aggregat ohne Stundenwerte
 # ---------------------------------------------------------------------------
 
-def test_rueckfall_aggregat_uebersicht_tageswert_mit_stufe_sms_ohne_fz_wert(monkeypatch):
-    _aktiviert(monkeypatch)
+def test_rueckfall_aggregat_uebersicht_tageswert_mit_stufe_sms_ohne_fz_wert():
     ort = _ort("Alm", 1800, fz=None)
     ort.freezing_level_m = 2050  # nur Tageswert (Engine), keine Stundenreihe
     result = _ergebnis(ort)
@@ -536,14 +481,13 @@ def test_rueckfall_aggregat_uebersicht_tageswert_mit_stufe_sms_ohne_fz_wert(monk
 
 
 @pytest.mark.parametrize("hoehe", [2400, None], ids=["mit_hoehe", "ohne_hoehe"])
-def test_rueckfall_aggregat_kein_wert_bleibt_ohne_wert(monkeypatch, hoehe):
+def test_rueckfall_aggregat_kein_wert_bleibt_ohne_wert(hoehe):
     """Alle SL-Stundenwerte <= 0 (ADR-0127: "kein Wert"), Aggregat -50:
     dieselbe Ausgabe wie bei fehlendem Wert, ohne Stufe und ohne Ampelpunkt,
     auch beim Ort ohne Hoehe."""
     from output.metric_format import NO_VALUE
     from output.renderers.comparison import _bezug_zelle
 
-    _aktiviert(monkeypatch)
     ort = _ort("Grat", hoehe, sl={h: 0 for h in range(8, 17)} | {13: -50})
     result, fehlend = _ergebnis(ort), _ergebnis(_ort("Grat", hoehe, sl=None))
 
@@ -563,13 +507,12 @@ def test_rueckfall_aggregat_kein_wert_bleibt_ohne_wert(monkeypatch, hoehe):
 # AC-3: Kanal-Paritaet -- gleiche Zahl und Stufe trotz mildem Tagesmittel
 # ---------------------------------------------------------------------------
 
-def test_kanal_paritaet_gleiche_stufe_trotz_mildem_tagesmittel(monkeypatch):
+def test_kanal_paritaet_gleiche_stufe_trotz_mildem_tagesmittel():
     """Tagesmittel 2017 m (gelb), schaerfster Stundenwert 1750 m (orange) bei
     1800 m: alle Kanaele zeigen denselben Wert, also dieselbe Stufe orange."""
     from app.ampel import ampel_stufe
     from output.renderers.comparison import _ampel_stunde
 
-    _aktiviert(monkeypatch)
     ort = _ort("Alm", 1800)
     result = _ergebnis(ort)
     ampel = _ampel_ort(1800)

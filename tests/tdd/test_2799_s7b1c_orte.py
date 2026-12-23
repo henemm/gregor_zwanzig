@@ -10,8 +10,7 @@ Nullgradgrenze (relativ ``red -300 / orange 0 / yellow 300``) traegt dann je
 Ort absolute Grenzen (Tal 300/600/900, Gipfel 2300/2600/2900).
 
 Beobachtung (wie Nachtrag Test-Beobachtung S7b1b): Eine sichtbare Stufe der
-Nullgradgrenze gibt es mit Aktivierung heute nur in der HTML-Mail; Klartext,
-Kompakt, Telegram und SMS zeigen sie erst mit S7b2. Beobachtet wird daher an
+Nullgradgrenze hat nicht jeder Kanal. Beobachtet wird daher an
 der Stelle, an der die Ampel je Ort in den Zellen-/Ausblickbau EINGEHT: die
 echten Bausteine (``_render_location_section``, ``_render_location_outlook``,
 ``hour_cell_texts``, ``_build_location_outlook_rows``, ``render_outlook_plain``,
@@ -19,8 +18,8 @@ echten Bausteine (``_render_location_section``, ``_render_location_outlook``,
 laufen unveraendert und werden nur mitgeschrieben (Ampel-Argument + Ergebnis).
 In der HTML-Mail wird zusaetzlich die sichtbare Wirkung geprueft.
 
-Kein ``Mock()``/``patch()``/``MagicMock``; ``monkeypatch`` nur fuer die
-Aktivierung (``AMPEL_LESER``) und die Mitschrift um die echten Bausteine.
+Kein ``Mock()``/``patch()``/``MagicMock``; ``monkeypatch`` nur fuer
+die Mitschrift um die echten Bausteine.
 """
 from __future__ import annotations
 
@@ -37,14 +36,8 @@ from tests.helpers.vergleichs_mail_fixture import (
     JETZT_UTC, KANAL_METRIKEN, _dp, _preset, render_mail,
 )
 
-RELATIV = ("freezing_level", "snowfall_limit")
 HOEHEN = {"Tal": 600, "Gipfel": 2600}
 AUSBLICK = ["temperature", "precipitation", "thunder", "wind", "gust", "freezing_level"]
-
-
-def _aktiviert(monkeypatch) -> None:
-    """Simulation S7b2: beide relativen Metriken in ``AMPEL_LESER``."""
-    monkeypatch.setattr(app.ampel, "AMPEL_LESER", app.ampel.AMPEL_LESER | frozenset(RELATIV))
 
 
 def _ergebnis(*, mit_fehlerort: bool = False):
@@ -145,7 +138,6 @@ def test_vorbedingung_relative_vorlage_und_verschiedene_stufen():
 # ---------------------------------------------------------------------------
 
 def test_ac1_html_stundentabelle_und_ausblick_je_ort(monkeypatch):
-    _aktiviert(monkeypatch)
     sektion = _mitschrift(monkeypatch, compare_html, "_render_location_section", _kw_ampel, _erstes)
     ausblick = _mitschrift(monkeypatch, compare_html, "_render_location_outlook", _kw_ampel, _erstes)
 
@@ -174,7 +166,6 @@ _ECHT_SECTION = compare_html._render_location_section
 
 
 def test_ac1_klartext_stundenzellen_und_ausblick_je_ort(monkeypatch):
-    _aktiviert(monkeypatch)
     zeilen = _mitschrift(monkeypatch, comparison, "_build_location_outlook_rows",
                          _kw_ampel, _erstes)
     zellen = _mitschrift(monkeypatch, comparison, "hour_cell_texts", _kw_ampel)
@@ -194,7 +185,6 @@ def test_ac1_klartext_stundenzellen_und_ausblick_je_ort(monkeypatch):
 def test_ac1_kompakt_ausblick_je_ort(monkeypatch):
     from output.renderers.email.compact_compare import render_compare_compact
 
-    _aktiviert(monkeypatch)
     zeile = _mitschrift(monkeypatch, compact_compare, "_ausblickzeile", _kw_ampel, _erstes)
     with freeze_time(JETZT_UTC):
         render_compare_compact(_ergebnis(), preset=_preset(), outlook_enabled=True,
@@ -217,7 +207,6 @@ def _telegram(result, **kw) -> str:
 
 
 def test_ac2_telegram_einfach_und_ausblick_je_ort(monkeypatch):
-    _aktiviert(monkeypatch)
     block = _mitschrift(monkeypatch, comparison, "_telegram_ort_nachrichten", _tg_ampel, _erstes)
     _telegram(_ergebnis(), enabled_metrics=KANAL_METRIKEN,
               metric_formats={m: True for m in KANAL_METRIKEN}, preset=_preset(),
@@ -227,7 +216,6 @@ def test_ac2_telegram_einfach_und_ausblick_je_ort(monkeypatch):
 
 @pytest.mark.parametrize("max_chars", [160, 153], ids=["sms", "premium_sms"])
 def test_ac2_sms_und_premium_sms_je_ort(monkeypatch, max_chars):
-    _aktiviert(monkeypatch)
     varianten = _mitschrift(monkeypatch, comparison, "_sms_location_variants", _kw_ampel, _erstes)
     with freeze_time(JETZT_UTC):
         comparison.render_compare_sms(_ergebnis(), enabled_metrics=KANAL_METRIKEN,
@@ -240,7 +228,6 @@ def test_ac2_sms_und_premium_sms_je_ort(monkeypatch, max_chars):
 # ---------------------------------------------------------------------------
 
 def test_ac3_uebersicht_und_kopf_bleiben_bei_der_preset_ampel(monkeypatch):
-    _aktiviert(monkeypatch)
     uebersicht = _mitschrift(monkeypatch, compare_html, "_render_overview_table", _kw_ampel)
     html, _text = render_mail(result=_ergebnis())
 
@@ -258,7 +245,6 @@ def test_ac3_uebersicht_und_kopf_bleiben_bei_der_preset_ampel(monkeypatch):
 # ---------------------------------------------------------------------------
 
 def test_ac4_telegram_ohne_preset_fehlerfrei_ohne_ampel(monkeypatch):
-    _aktiviert(monkeypatch)
     block = _mitschrift(monkeypatch, comparison, "_telegram_ort_nachrichten", _tg_ampel, _erstes)
     text = _telegram(_ergebnis(), enabled_metrics=KANAL_METRIKEN,
                      metric_formats={m: True for m in KANAL_METRIKEN})
@@ -272,7 +258,6 @@ def test_ac4_telegram_ohne_preset_fehlerfrei_ohne_ampel(monkeypatch):
 # ---------------------------------------------------------------------------
 
 def test_ac6_fehlerort_bleibt_na_gueltige_orte_je_ort(monkeypatch):
-    _aktiviert(monkeypatch)
     result = _ergebnis(mit_fehlerort=True)
     sms_teile = _mitschrift(monkeypatch, comparison, "_sms_location_variants", _kw_ampel, _erstes)
     tg_bloecke = _mitschrift(monkeypatch, comparison, "_telegram_ort_nachrichten",

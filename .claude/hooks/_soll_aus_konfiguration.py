@@ -972,6 +972,9 @@ def ampel_erlaubt(grenzen: dict, mid: str, text: str) -> set[str] | None:
     return None if None in stufen else stufen
 
 
+#: Metriken mit Grenzen relativ zur Etappen- bzw. Ortshoehe (#2799 S7b2d2, #3926).
+RELATIVE_METRIKEN = ("freezing_level", "snowfall_limit")
+
 _FALT = str.maketrans({"·": "-", "—": "-", "–": "-", "°": ""})
 #: Katalogtexte der Kacheln je Groesse (``helpers._pill_for_metric``).
 _KACHEL_SCHLUESSEL = {
@@ -980,6 +983,7 @@ _KACHEL_SCHLUESSEL = {
     "thunder": ("gewitter_stufe", "gewitter_unbekannt", "kein_gewitter"),
     "visibility": ("sicht_ereignis", "sicht_min"), "humidity": ("feuchte_ereignis", "feuchte_bereich"),
     "cloud_low": ("tiefe_wolken",), "freezing_level": ("nullgradlinie",),
+    "snowfall_limit": ("schneefallgrenze",),
     "dewpoint": ("taupunkt",), "sunshine": ("sonne",),
 }
 
@@ -1004,6 +1008,21 @@ def kachel_metrik(text: str, lang: str) -> str | None:
     if _falten(t("mail.pille.bewoelkt", lang).split("}")[1].split("{")[0]) in text:
         return "cloud_total"
     return "temperature" if re.search(r"C - Max \d\d:00$", text) else None
+
+
+def kachel_formfehler(text: str, lang: str) -> str | None:
+    """#3926: Form der Kacheln Nullgrad-/Schneefallgrenze: Höhe(n) über dem Meer
+    in m, optional die kritische Stunde (``… 2.350–2.800 m · 09:00``). Jede andere
+    Form (Abstand zur Etappe, „Max") ist ein Befund; andere Kachel -> ``None``."""
+    mid = kachel_metrik(text, lang)
+    if mid not in RELATIVE_METRIKEN:
+        return None
+    anfang = _falten(t(f"mail.pille.{_KACHEL_SCHLUESSEL[mid][0]}", lang).split("{")[0])
+    hoehe = r"-?\d+(?:\.\d{3})*"
+    if re.fullmatch(rf"{re.escape(anfang)} {hoehe}(?:-{hoehe})? m(?: - \d\d:00)?",
+                    _falten(text).lstrip("! ")):
+        return None
+    return f"Kachel '{text.strip()}' nicht in der Form Höhe über dem Meer in m, optional Uhrzeit"
 
 
 def ueberblick_folge(liste: list[dict]) -> list[str]:
@@ -1217,26 +1236,8 @@ def lade_ortshoehen(pfad: str | Path) -> dict[str, float]:
             and isinstance(e.get("elevation_m"), (int, float)) and not isinstance(e["elevation_m"], bool)}
 
 
-#: #2799 S7b2d2: Zeilen der Vergleichstabelle mit Grenzen relativ zur Ortshoehe.
-ORTE_RELATIV = ("freezing_level", "snowfall_limit")
-
-
-def bezug_aus_zelle(text: str, lang: str) -> tuple[int, int] | None:
-    """(relativ, absolut) einer ganzen Zelle „+250 m über Ortshöhe (2050 m)";
-    Vorzeichen ``+``, ASCII ``-`` oder U+2212. Andere Zelle -> ``None``."""
-    norm = unescape(text).strip().replace("−", "-")
-    for key in ("ueber_ortshoehe", "unter_ortshoehe"):
-        vor, rest = t(f"geteilt.bezug.{key}", lang, rel="{rel}", abs="{abs}").split("{rel}")
-        mitte, nach = rest.split("{abs}")
-        treffer = re.fullmatch(re.escape(vor) + r"([+-]\d+)" + re.escape(mitte) + r"(\d+)"
-                               + re.escape(nach), norm)
-        if treffer:
-            return int(treffer.group(1)), int(treffer.group(2))
-    return None
-
-
 def grenzen_mit_hoehe(grenzen: dict, mid: str, hoehe: float) -> dict:
-    """Grenzen der relativen Metrik ``mid`` je Ort: Offset + Ortshoehe (offen bleibt offen)."""
+    """Grenzen der relativen Metrik ``mid``: Offset + Etappen- bzw. Ortshoehe (offen bleibt offen)."""
     return {mid: {seite: {k: (None if v is None else v + hoehe) for k, v in (e or {}).items()}
                   for seite, e in (grenzen.get(mid) or {}).items()}}
 

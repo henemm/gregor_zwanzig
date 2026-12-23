@@ -4,6 +4,7 @@ type: feature
 created: 2026-12-21
 updated: 2026-12-22
 supersedes: [feat_2799_s7b2b_tripmail (Pillentext relativ), feat_2799_s7b2e_ausblick (Ausblick-Zelle relativ), feat_2799_s7_ampel_weitere (E2 Anzeigewert)]
+superseded_by: [feat-3926-schalter-grenzen (Uhrzeit der Mail-Kachel)]
 status: implemented
 version: "1.0"
 issue: 3923
@@ -21,6 +22,8 @@ tags: [ampel, trip-mail, ausblick, nullgradgrenze, schneefallgrenze, absolut, be
 - [ ] Approved
 
 > Dieser Teil ist technisch: Der Schalter `AMPEL_LESER` bleibt AUS, die Live-Ausgabe ist byte-gleich. Er setzt den PO-Entscheid vom 21.12.2026 (#2799 issuecomment-7905083106) um, der die relative Anzeige aus E2 der Gesamt-Spec `feat_2799_s7_ampel_weitere.md` ablöst. Die Gesamt-Spec ist freigegeben; die Nachträge stehen unten und dort.
+
+> **Nachtrag 2026-12-22 (#3926):** Der hier „S7b2f2d“ genannte Schritt ist umgesetzt (`docs/specs/fast/feat-3926-schalter-grenzen.md`): Beide Grenzen stehen in `AMPEL_LESER`, die Validatoren prüfen die absolute Form, `fmt_bezug_*` ist entfernt. Alle Aussagen unten mit „bis S7b2f2d“ oder „Schalter AUS“ beschreiben den Stand davor.
 
 ## Purpose
 

@@ -779,7 +779,8 @@ def test_kein_befehlswort_kollidiert_mit_verknuepfungscode():
 BRIEFING_ZEILE_VORHER = (
     "Heute N5 D5/28@23 FN1 FD1/24 R- PR40%@0 W- G30@0 TH:M@0 TH+:- "
     "HU- DP- WD:SW PT:R CT60@0 CL- CM20@0 CH10@0 VS- SU- HP1013 "
-    "FZ2200@0"
+    # #3926: SL aus den Stundenwerten des Tagesfensters (Tageswert fehlt im Fixture).
+    "FZ2200@0 SL1800"
 )
 
 #: Ortsvergleich-Kurzform vom 27.09.2026 (vor der Umstellung), echter
