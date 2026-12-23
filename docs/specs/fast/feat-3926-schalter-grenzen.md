@@ -4,7 +4,7 @@ type: fast
 created: 2026-12-22
 updated: 2026-12-22
 supersedes: [feat_2799_s7b2f2a_absolut_mail (Uhrzeit der Mail-Kachel)]
-status: draft
+status: implemented
 issue: 3926
 epic: 2791
 parent_issue: 2799
