@@ -3,10 +3,6 @@ auf den Tageswert, beide mit absoluter Hoehe (Vorarbeit aus #2799 S7b2f1).
 
 SPEC: docs/specs/fast/feat-3924-telegram-sms-absolut.md (AC-1, AC-4, AC-6, AC-7).
 
-Bis #3926 stehen Nullgrad- und Schneefallgrenze nicht in ``AMPEL_LESER``;
-die Wirkungstests simulieren die Aktivierung zur Laufzeit
-(``monkeypatch.setattr`` auf ``app.ampel.AMPEL_LESER``, wie S7b2a bis S7b2e).
-
 Orte: echter Versandweg ``compare_kanaltexte_rendern`` und die echte
 Vorschau-Funktion ``_orte_sms_werte`` mit demselben Kontext (wie
 ``placements_view_service._orte_muster``). Trip-Telegram: echter Versandweg
@@ -21,15 +17,9 @@ import re
 
 import pytest
 
-import app.ampel
 
-RELATIV = ("freezing_level", "snowfall_limit")
 #: Nullgradgrenze je Ortszeit-Stunde 08..16 Uhr: ueberall 2100 m.
 FZ_2100 = {h: 2100 for h in range(8, 17)}
-
-
-def _aktiviert(monkeypatch) -> None:
-    monkeypatch.setattr(app.ampel, "AMPEL_LESER", app.ampel.AMPEL_LESER | frozenset(RELATIV))
 
 
 # ---------------------------------------------------------------------------
@@ -76,10 +66,9 @@ def _fz_token(sms: str) -> str:
 
 
 @pytest.mark.parametrize("hoehe", [1800, None], ids=["mit-hoehe", "ohne-hoehe"])
-def test_orte_sms_vorschau_gleich_versand_absolut(monkeypatch, hoehe):
-    """AC-7: Nullgrad 2100 m, Schalter aktiv -> gesendete Orte-SMS und Vorschau
+def test_orte_sms_vorschau_gleich_versand_absolut(hoehe):
+    """AC-7: Nullgrad 2100 m, gesendete Orte-SMS und Vorschau
     zeigen ``FZ2100@8``, mit und ohne Ortshoehe gleich, ohne Hinweisstern."""
-    _aktiviert(monkeypatch)
     vorschau, sms = _vorschau_und_versand(hoehe)
     assert _fz_token(sms) == "FZ2100@8", f"Versand: {sms!r}"
     assert vorschau == "FZ2100@8", f"Vorschau {vorschau!r} != Versand ({sms!r})"
@@ -88,10 +77,9 @@ def test_orte_sms_vorschau_gleich_versand_absolut(monkeypatch, hoehe):
 
 @pytest.mark.parametrize("hoehe, soll", [(2400, "FZ3300@9"), (None, "FZ2500@12")],
                          ids=["mit-hoehe", "ohne-hoehe"])
-def test_orte_sms_vorschau_gleich_versand_vorlage_skitouren(monkeypatch, hoehe, soll):
+def test_orte_sms_vorschau_gleich_versand_vorlage_skitouren(hoehe, soll):
     """#3934: hohe Grenze ist schlecht -> Versand und Vorschau nennen ab gelb den
     schaerfsten Wert (3300 m um 9 Uhr), ohne Hoehe den Tiefstwert."""
-    _aktiviert(monkeypatch)
     fz = {h: 2800 for h in range(8, 17)} | {9: 3300, 12: 2500}
     vorschau, sms = _vorschau_und_versand(hoehe, fz=fz, vorlage="skitouren")
     assert _fz_token(sms) == soll, f"Versand: {sms!r}"
@@ -118,16 +106,14 @@ def _tg(monkeypatch, *, lang: str = "de", fz_aggr: int | None = 2100,
     ("en", "Freezing level 2100 m"),
 ])
 def test_telegram_fuss_nullgrad_absolut_aus_tageswert_ohne_stundenwerte(monkeypatch, lang, soll):
-    """AC-6: nur Tagesaggregat 2100 m, keine Stundenwerte, Schalter aktiv ->
+    """AC-6: nur Tagesaggregat 2100 m, keine Stundenwerte ->
     Fuss zeigt den Tageswert absolut."""
-    _aktiviert(monkeypatch)
     assert _tg(monkeypatch, lang=lang, teil="fuss") == soll
 
 
 def test_telegram_fuss_stundenwerte_gehen_vor_tageswert(monkeypatch):
     """AC-6 Gegenprobe: liegen Stundenwerte vor (2400 m), zeigt der Fuss
     diese, nicht den tieferen Tageswert (2100 m)."""
-    _aktiviert(monkeypatch)
     assert _tg(monkeypatch, fz_stunde=2400, teil="fuss") == "0°C-Grenze 2400 m"
 
 
@@ -135,7 +121,6 @@ def test_telegram_fuss_schneefallgrenze_und_ohne_datenbasis_ohne_teil(monkeypatc
     """AC-4: Schneefallgrenze ohne Stundenwerte und ohne Aggregat -> kein Teil,
     auch wenn die Nullgradgrenze einen Tageswert hat; Nullgradgrenze ohne
     Aggregat und ohne Stundenwerte -> ebenfalls kein Teil, kein Fehler."""
-    _aktiviert(monkeypatch)
     assert _tg(monkeypatch, teil="fuss") == "0°C-Grenze 2100 m"
     assert _tg(monkeypatch, fz_aggr=None, teil="fuss") == ""
 
@@ -143,17 +128,3 @@ def test_telegram_fuss_schneefallgrenze_und_ohne_datenbasis_ohne_teil(monkeypatc
 # ---------------------------------------------------------------------------
 # AC-1: ohne Schalter byte-gleich zum bisherigen Stand
 # ---------------------------------------------------------------------------
-
-def test_ohne_patch_vorschau_und_fuss_byte_gleich(monkeypatch):
-    """AC-1: ``AMPEL_LESER`` unveraendert -> Vorschau, Orte-SMS und Telegram-Fuss
-    wie vor S7b2f1 (von Hand: absolut, kein Bezug, kein Stern)."""
-    assert not set(RELATIV) & app.ampel.AMPEL_LESER, "Vorbedingung: Schalter nicht umgelegt"
-    for hoehe in (1800, None):
-        vorschau, sms = _vorschau_und_versand(hoehe)
-        assert sms == "O1 D11 FZ2100@8", sms
-        assert vorschau == "FZ2100@8", vorschau
-
-    for fz_stunde in (None, 2400):
-        tg = _tg(monkeypatch, fz_stunde=fz_stunde)
-        assert tg.count("0°C-Grenze 2100 m") == 1, tg
-        assert "höchster Stelle" not in tg, tg

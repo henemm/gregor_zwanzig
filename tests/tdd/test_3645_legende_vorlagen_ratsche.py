@@ -87,11 +87,9 @@ def test_klartext_der_vergleichs_mail_ohne_legende_und_unveraendert(lang):
 # ---------------------------------------------------------------------------
 
 #: Metrik -> Begründung (befristet, je mit offenem Issue). ``temperature_night``
-#: (#3650) ist seit #2799 S7a3b in AMPEL_LESER und daher keine Ausnahme mehr.
-AUSNAHMEN: dict[str, str] = {
-    "freezing_level": "#2799: Ampel relativ zur Etappen-/Ortshöhe, noch nicht gelesen",
-    "snowfall_limit": "#2799: Ampel relativ zur Etappen-/Ortshöhe, noch nicht gelesen",
-}
+#: (#3650) ist seit #2799 S7a3b, Nullgrad-/Schneefallgrenze sind seit #3926 in
+#: AMPEL_LESER und daher keine Ausnahmen mehr. Heute gibt es keine.
+AUSNAHMEN: dict[str, str] = {}
 
 
 def _hat_grenzwert(eintrag: dict) -> bool:
@@ -124,11 +122,11 @@ def test_ratsche_jede_vorlagen_grenze_wird_gelesen_oder_ist_ausnahme():
         "In AMPEL_LESER aufnehmen oder hier als begründete Ausnahme mit Issue führen.")
 
 
-@pytest.mark.parametrize("metrik", sorted(AUSNAHMEN))
-def test_ratsche_ausnahme_ist_aktuell(metrik):
+def test_ratsche_ausnahmen_sind_aktuell():
     """AC-5 Gegenrichtung: jede Ausnahme hat echte Grenzwerte und wird (noch) nicht gelesen."""
     from app.ampel import AMPEL_ABGELEITET, AMPEL_LESER
 
-    assert metrik in _metriken_mit_grenzwert(), f"{metrik}: keine Grenzwerte mehr, Ausnahme streichen"
-    assert metrik not in AMPEL_LESER | AMPEL_ABGELEITET, (
-        f"{metrik}: wird inzwischen gelesen, Ausnahme ({AUSNAHMEN[metrik]}) streichen")
+    ohne_grenze = set(AUSNAHMEN) - _metriken_mit_grenzwert()
+    assert not ohne_grenze, f"keine Grenzwerte mehr, Ausnahme streichen: {sorted(ohne_grenze)}"
+    gelesen = set(AUSNAHMEN) & (AMPEL_LESER | AMPEL_ABGELEITET)
+    assert not gelesen, f"wird inzwischen gelesen, Ausnahme streichen: {sorted(gelesen)}"

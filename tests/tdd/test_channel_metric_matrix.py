@@ -2725,7 +2725,7 @@ def test_ac_s2_8_ausblick_zelle_zeigt_den_gerechneten_wert():
 #
 # KORREKTUR ggue. Spec (waehrend TDD-RED empirisch gemessen, 2026-08-12):
 # - Ort 1 (render_compact) ist SELBST threshold-/fixture-gated: von den 15
-#   _PILL_CATALOG_ORDER-Metriken feuern mit _matrix_segment() nur 10
+#   _PILL_CATALOG_ORDER-Metriken (seit #3926: 17, s. AC-S4-3b) feuern mit _matrix_segment() nur 10
 #   zuverlaessig (cloud_low/visibility/uv_index/freezing_level/dewpoint
 #   liefern mit dieser Fixture keinen Wert -- Fixture-Grenze, kein Befund
 #   dieser Scheibe). AC-S4-1 ist auf die 10 zuverlaessig feuernden skaliert.
@@ -2869,6 +2869,32 @@ def test_ac_s4_3_email_compact_confidence_absent():
     assert lines == [], (
         f"AC-S4-3: 'confidence' erscheint im Kurz-E-Mail-Ueberblick: {lines!r}"
     )
+
+
+@pytest.mark.parametrize("metric_id, feld, zeile", [
+    ("freezing_level", "freezing_level_m", "0-Linie 2.200 m"),
+    ("snowfall_limit", "snowfall_limit_m", "Schneefallgrenze 2.200 m"),
+])
+def test_ac_s4_3b_email_compact_nullgrad_und_schneefallgrenze(metric_id, feld, zeile):
+    """#3926: beide Grenzen haben eine Kachel, sobald Stundenwerte da sind (die
+    gemeinsame Fixture liefert keine), ohne Etappenhoehe neutral und ohne
+    Uhrzeit; ohne Werte und abgewaehlt keine Kachel."""
+    seg = _matrix_segment()
+    reihe = seg.timeseries
+    mit_werten = dataclasses.replace(seg, timeseries=dataclasses.replace(
+        reihe, data=[dataclasses.replace(dp, **{feld: 2200}) for dp in reihe.data]))
+
+    def zeilen(segment, enabled=True):
+        dc = _single_metric_dc(metric_id, enabled=enabled)
+        text = TripReportFormatter().format_email(
+            [segment], trip_name="Issue3926", report_type="evening",
+            night_weather=F.night_weather(), display_config=dc, stage_name=F.STAGE_NAME,
+            tz=F.TZ, render_options=_s4_compact_render_options(dc)).email_plain
+        return [z.strip() for z in _s4_pill_lines(text)]
+
+    assert zeilen(mit_werten) == [zeile]
+    assert zeilen(mit_werten, enabled=False) == []
+    assert zeilen(seg) == []
 
 
 # --- Ort 2 -- _render_mobile_compact_rows() (mobile Kompaktzeilen) --------

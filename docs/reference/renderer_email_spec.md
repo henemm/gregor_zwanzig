@@ -418,10 +418,10 @@ Schneefallgrenze, `AMPEL_RELATIV`) speichert die Ampel als Abstand zu einer Bezu
 Wegpunkt der Etappe). `ampel_mit_bezug` (`src/app/ampel.py`) rechnet sie vor der Farbentscheidung in
 absolute Grenzen um; ohne Bezug entfallen sie. Das Trip-Briefing reicht die so bereinigte Ampel über
 die `_mit_ampel`-Einstiege (`render_email_mit_ampel`, `render_html_mit_ampel`,
-`render_telegram_bubbles_mit_ampel`) an Mail-HTML und Telegram. Ausgabe bleibt in S7b1a unverändert,
-da beide Metriken noch nicht in `AMPEL_LESER` stehen.
+`render_telegram_bubbles_mit_ampel`) an Mail-HTML und Telegram. Beide Metriken stehen seit #3926
+(2026-12-22) in `AMPEL_LESER` und werden in allen Kanälen gefärbt.
 
-**Vorbau Aktivierung (seit #2799 S7b2a, 2026-12-02):** Eine bezugsbereinigte Ampel trägt den Marker `bezug_m` (auch bei 0 m). `schwellen_aus_ampel` liefert für `freezing_level` und `snowfall_limit` ohne diesen Marker `{}` (Wächter: relative Offsets werden nie als absolute Grenzen gelesen). Dazu kommen der SMS-Helfer `bezug_rel_sms` (`src/app/ampel.py`, ganze Meter mit Vorzeichen, z. B. `+0`) und die Formatierer `fmt_bezug_wert` und `fmt_bezug_hinweis` (`src/output/renderers/email/helpers.py`) mit fünf neuen Schlüsseln im Bereich `geteilt` (`src/i18n/messages/{de,en}/geteilt.json`). Noch ohne sichtbare Wirkung in Mail, SMS und Telegram (byte-gleich); die Aktivierung folgt in S7b2b bis S7b2f.
+**Wächter ohne Bezug (seit #2799 S7b2a, 2026-12-02):** Eine bezugsbereinigte Ampel trägt den Marker `bezug_m` (auch bei 0 m). `schwellen_aus_ampel` liefert für `freezing_level` und `snowfall_limit` ohne diesen Marker `{}`: relative Abstände werden nie als absolute Grenzen gelesen, ohne bekannte Höhe bleibt die Anzeige ungefärbt.
 
 **Ampel-Durchreichung Klartext und Kompakt (seit #2799 S7b1b, 2026-12-02):** Die Trip-Mail-Renderer
 Klartext (`render_plain_mit_ampel`, `src/output/renderers/email/plain.py`) und Kompakt
@@ -431,7 +431,7 @@ durch, so dass Mail-HTML, Klartext und Kompakt dieselbe bereinigte Ampel nutzen.
 `render_plain`, `render_compact` und `render_email` lösen die Ampel weiter selbst auf (`resolve_ampel`)
 und sind byte-gleich zum bisherigen Stand (Goldens unverändert).
 
-**Ortsvergleich je Ort (seit #2799 S7b1c, 2026-12-02):** Die Orte-Renderer (Mail-HTML, Klartext, Kompakt, Telegram, SMS und Premium-SMS) rechnen die Ampel je Ort als `ampel_mit_bezug(ampel, bezug_fuer(ort))`, Bezug ist die Ortshöhe (`elevation_m`). Stundentabelle und Ausblick jedes Orts nutzen diese Ampel. Übersichtstabelle (Spalten = Orte) und Kopf (Vorlagen-Label) bleiben bei der Preset-Ampel; ohne Preset entsteht kein Bezug. Solange Nullgrad- und Schneefallgrenze nicht in `AMPEL_LESER` stehen, ist die Ausgabe byte-gleich; die Aktivierung folgt in S7b2. Golden: `tests/golden/test_orte_kompakt_golden.py` (Orte-Kompakt DE/EN).
+**Ortsvergleich je Ort (seit #2799 S7b1c, 2026-12-02):** Die Orte-Renderer (Mail-HTML, Klartext, Kompakt, Telegram, SMS und Premium-SMS) rechnen die Ampel je Ort als `ampel_mit_bezug(ampel, bezug_fuer(ort))`, Bezug ist die Ortshöhe (`elevation_m`). Stundentabelle und Ausblick jedes Orts nutzen diese Ampel. Übersichtstabelle (Spalten = Orte) und Kopf (Vorlagen-Label) bleiben bei der Preset-Ampel; ohne Preset entsteht kein Bezug. Golden: `tests/golden/test_orte_kompakt_golden.py` (Orte-Kompakt DE/EN).
 
 **Nicht verwechseln:** `risk_thresholds` (Risk Engine, `api_contract.md` §7) ist eine getrennte
 Größe mit eigener LOW/MODERATE/HIGH-Skala und wird von der Ampel nicht berührt.
@@ -509,36 +509,36 @@ ohne Gradzeichen). Das **Morgenbriefing** zeigt keine Nacht-Pille (Kwarg `report
 Platzhalter. Orte-Vergleich unverändert (Metrik dort nicht wählbar). Alarm bleibt stumm (S7c2).
 Spec: `docs/specs/modules/feat_2799_s7a3b_nacht.md`.
 
-### Pillen Nullgrad- und Schneefallgrenze relativ (seit #2799 S7b2b, 2026-12-03)
+### Pillen Nullgrad- und Schneefallgrenze (Stand #3926, 2026-12-22)
 
 Die Trip-Mail (HTML, Klartext, Kompakt) zeigt die Nullgradgrenze und die Schneefallgrenze **absolut**
-in m über Meer (Spanne plus Stunde des Höchstwerts). Die Pille ist DE/EN über den Katalog gebildet
-(`mail.pille.nullgradlinie`, `mail.pille.schneefallgrenze`, Helfer `_spanne_text` und `_pille_bezug`
-in `src/output/renderers/email/helpers.py`):
+in m über Meer. Beide Pillen baut derselbe Helfer `_pille_bezug` (`src/output/renderers/email/helpers.py`)
+aus dem Katalog (`mail.pille.nullgradlinie`, `mail.pille.schneefallgrenze`, DE/EN):
 
-- **Mit Bezug:** `0°-Linie 2.310–2.550 m · Max 15:00` (Tausenderpunkt, Einzelwert, wenn Min = Max).
-  Der Ton kommt aus der relativen Stufe (`_pille_ampelton` gegen den Bezug `bezug_m`, die höchste
-  Stelle der Etappe); die Farbe ist also intern relativ, die Anzeige absolut. Kompakt trägt dieselbe
-  Stufe als Präfix.
-- **Ohne Bezug:** dieselbe absolute Spanne, neutral (kein Stufenton), ohne Hinweistext und ohne Stern.
-  Die frühere Langform „+250 m über höchster Stelle“ und „keine Höhe bekannt“ entfallen; die Katalog-
-  schlüssel `mail.pille.freezing_level_bezug`/`_hinweis` und `mail.pille.snowfall_limit_bezug`/`_hinweis`
-  sind entfernt (DE und EN).
+- **Mit kritischer Stunde:** `0°-Linie 2.350–2.800 m · 09:00`, `Schneefallgrenze 1.850–2.300 m · 09:00`
+  (Tausenderpunkt, Einzelwert, wenn Min = Max). Die Uhrzeit ist die früheste Stunde des schärfsten Werts
+  (`schlimmster_index`), dieselbe wie in „Auf einen Blick“ und „Achtung“ im Trip-Telegram.
+- **Ohne Uhrzeit:** ist der schärfste Wert nicht gelb oder schlechter oder die Höhe unbekannt, steht nur die
+  Spanne: `0°-Linie 2.800–2.900 m`. Der Platzhalter `{zeit}` des Katalogtexts trägt den Zusatz samt Trenner
+  (` · 09:00`) oder ist leer.
+- **Ton:** Stufe des schärfsten Werts (`_pille_ampelton`) gegen die höchste Stelle der Etappe (`bezug_m`),
+  Kompakt trägt sie als Präfix (`!`, `!!`, `!!!`). Ohne Höhe neutral, ohne Hinweistext und ohne Stern.
+- **Stundentabelle:** die Spalten `0°Line` und `SnowL` sind nach derselben Stufe getönt.
 - **Schneefallgrenze:** Pille; Werte `<= 0` gelten als kein Wert, ohne Wert entfällt sie.
 - **Ton:** aus den ungerundeten Grenzen, die Anzeige rundet (Randfall).
 - **Ausblick (HTML, Klartext):** die Zelle zeigt den absoluten Wert aus `outlook_zellen`; die Zellenfarbe
   folgt `_metric_column_bg` aus dem Rohwert relativ zum Bezug. Der frühere Override mit „über/unter“
   entfällt (`src/output/renderers/email/outlook.py`).
 
-Seit 2026-12-21 (#3923, S7b2f2a, PO-Entscheidung, widerruft die relative Anzeige vom 28.11.): absolute
-Anzeige, Färbung relativ. Bis zur Umlegung des Schalters (S7b2f2d) bleibt die Ausgabe bei ausgeschaltetem
-Schalter byte-gleich. SMS, Premium-SMS und Telegram-Tagesfuß zeigen die Grenzen hinter dem Schalter seit
-#3924 (2026-12-22) ebenfalls absolut (`docs/specs/fast/feat-3924-telegram-sms-absolut.md`). Specs: `docs/specs/modules/feat_2799_s7b2b_tripmail.md`
-(Ausgangsfassung), `docs/specs/modules/feat_2799_s7b2f2a_absolut_mail.md` (aktuelle Anzeige).
+Die Anzeige über dem Meer mit intern relativer Färbung ist PO-Entscheidung vom 21.12.2026 (#3923), die
+kritische Stunde in der Pille PO-Auflage vom 22.12.2026 (#3926). SMS, Premium-SMS und Telegram zeigen
+dieselben absoluten Höhen (#3924). Specs: `docs/specs/fast/feat-3926-schalter-grenzen.md` (aktueller Stand),
+`docs/specs/modules/feat_2799_s7b2b_tripmail.md` und `docs/specs/modules/feat_2799_s7b2f2a_absolut_mail.md`
+(Vorfassungen).
 
-**Orte-Übersicht (seit #3925, 2026-12-22):** Orte-Mail (HTML, Klartext, Kompakt) und Orte-Telegram zeigen
-beide Grenzen hinter demselben Schalter (`AMPEL_LESER`, Umlegen: #3926) absolut als `2280 m`, DE und EN
-gleich. Eine Quelle für alle: `_bezug_zelle` in `src/output/renderers/email/compare_html.py`.
+**Orte-Übersicht (seit #3925, gefärbt seit #3926, 2026-12-22):** Orte-Mail (HTML, Klartext, Kompakt) und
+Orte-Telegram zeigen beide Grenzen absolut als `2280 m`, DE und EN gleich, gefärbt nach der Höhe des Ortes.
+Eine Quelle für alle: `_bezug_zelle` in `src/output/renderers/email/compare_html.py`.
 
 - **Wertwahl (seit #3934, eine Regel für alle Kanäle, auch Trip-Telegram-Fuß und SMS):** `tagesgrenze_m`
   rundet die Stundenwerte auf ganze Meter. Ist der schärfste nach der Ampel gelb oder schlechter, wird er

@@ -80,6 +80,7 @@ HEUTE_GETOENT_STUNDENTABELLE = frozenset({
     "temperature", "wind", "gust", "precipitation", "rain_probability", "visibility",
     "cloud_total", "cloud_low", "dewpoint",
     "wind_chill", "uv_index", "fresh_snow",  # #3260 S3c
+    "freezing_level", "snowfall_limit",  # #3926: relativ zur hoechsten Stelle
 })
 
 #: Trip-Grundauswahl der Fixture: S7-Metriken plus die Bestands-Ampelmetriken.
@@ -88,6 +89,8 @@ FOLGE = [
     "cloud_total", "cloud_low", "dewpoint", "sunshine", "uv_index", "visibility",
     "freezing_level", "snow_depth", "fresh_snow",
 ]
+#: Ratsche der Stundentabelle: dazu die Schneefallgrenze (nicht in den Goldens).
+FOLGE_RATSCHE = [*FOLGE, "snowfall_limit"]
 
 #: Orte-Uebersicht: Renderer-Kennungen der Zeilen (``CV2_ZEILEN``).
 ORTE_ZEILEN = [
@@ -195,14 +198,14 @@ def _nacht(stunden=None, **extra):
 # Trip: echter Versandweg
 # ---------------------------------------------------------------------------
 
-def _trip_daten(vorlage: str = "allgemein") -> dict:
+def _trip_daten(vorlage: str = "allgemein", folge=FOLGE) -> dict:
     """Trip-JSON (Persistenzformat) mit Tabelle "Was steht wo": alle Metriken
     an allen Stellen, Roh-Form in Mail und Telegram; Ampel-Vorlage ``vorlage``."""
     from tests.tdd._einstellung_gleich_mail_trip_fixtures import trip_json
 
-    rows = [{"metric_id": m, "formats": {"email": "raw", "telegram": "raw"}} for m in FOLGE]
+    rows = [{"metric_id": m, "formats": {"email": "raw", "telegram": "raw"}} for m in folge]
     return trip_json(
-        FOLGE,
+        folge,
         display={"placements": {"version": 1, "rows": rows, "outlook_reports": []},
                  "ampel": {"template": vorlage}},
         report_config={"send_email": True, "send_sms": True, "send_telegram": True,
@@ -633,8 +636,10 @@ def _getoente_stundenspalten(monkeypatch) -> set[str]:
     extrem = dict(t2m_c=38.0, wind_chill_c=-25.0, wind10m_kmh=90.0, gust_kmh=110.0,
                   precip_1h_mm=20.0, pop_pct=95, visibility_m=50, uv_index=11.0,
                   snow_new_24h_cm=40, cloud_total_pct=100, cloud_low_pct=100,
-                  dewpoint_c=25.0, dni_wm2=0)
-    aus = _trip_senden(monkeypatch, _trip_daten("allgemein"), **extrem)
+                  dewpoint_c=25.0, dni_wm2=0,
+                  # Bezug 1400 m: Nullgrad rot < 1100, Schneefall rot < 900 (#3926).
+                  freezing_level_m=800, snowfall_limit_m=600)
+    aus = _trip_senden(monkeypatch, _trip_daten("allgemein", FOLGE_RATSCHE), **extrem)
     label_zu_id = {m.col_label: m.id for m in get_all_metrics() if m.col_label}
     getoent = set()
     for zeile in _etappen_zellen(aus["html"]):
@@ -646,8 +651,8 @@ def _getoente_stundenspalten(monkeypatch) -> set[str]:
 
 def test_ratsche_stundentabelle_heute_getoente_menge(monkeypatch):
     """Waechter: getoent sind genau die sechs Bestandsmetriken plus die drei
-    Stunden-Metriken von S7a2 und die drei von #3260 S3c (Sonnenstunden nie
-    als Stundenzelle)."""
+    Stunden-Metriken von S7a2, die drei von #3260 S3c und die beiden Grenzen
+    von #3926 (Sonnenstunden nie als Stundenzelle)."""
     assert _getoente_stundenspalten(monkeypatch) == HEUTE_GETOENT_STUNDENTABELLE
 
 
@@ -659,7 +664,7 @@ def test_ratsche_stundentabelle_toenung_folgt_faerbt_an(monkeypatch):
     getoent = _getoente_stundenspalten(monkeypatch)
     # Ausnahme benannt, keine Filterung nach Schwellen -- eine neue Metrik
     # faellt nicht still aus der Ratsche.
-    soll = {m for m in FOLGE if faerbt_an("stundentabelle", m)} - OHNE_GRENZE_IN_ALLGEMEIN
+    soll = {m for m in FOLGE_RATSCHE if faerbt_an("stundentabelle", m)} - OHNE_GRENZE_IN_ALLGEMEIN
     assert faerbt_an("stundentabelle", "snow_depth")
     assert getoent == soll == HEUTE_GETOENT_STUNDENTABELLE, (getoent, soll)
 

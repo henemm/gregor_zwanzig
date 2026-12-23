@@ -39,7 +39,9 @@ from tests.tdd import test_2799_s7b2d1_orte as orte
 from tests.tdd import test_2799_s7b2d2_orte_html as orte_html
 from tests.tdd import test_2799_s7b2e_ausblick as ausblick
 from tests.tdd.test_2799_s7a1_ampel_ableitung import JETZT_UTC, TZ, ZELLE_BG, _nacht, _segment
-from tests.tdd.test_2799_s7a2_ampel_aktivierung import _daten, _spalte, _validator_frisch
+from tests.tdd.test_2799_s7a2_ampel_aktivierung import (
+    _daten, _orte_stunden, _spalte, _validator_frisch,
+)
 
 ALPEN, SKI = "alpen-trekking", "skitouren"
 FZ, SL = "freezing_level", "snowfall_limit"
@@ -76,7 +78,7 @@ V_GRUEN = _verlauf(2900, 2800, {9: 2750, 14: 3000}, {9: 2720, 15: 2950})
 # ---------------------------------------------------------------------------
 
 def _briefing(monkeypatch, *, hoehe: float | None, vorlage: str = ALPEN, lang: str = "de",
-              email_format: str = "full", stunden: dict, **wetter) -> dict:
+              email_format: str = "full", stunden: dict, tageswert_sl: int = 2000, **wetter) -> dict:
     """EIN Abend-Briefing in alle vier Kanaele. ``hoehe``: hoechste Stelle aller
     Etappen (Wegpunkte der Konfiguration UND Kennzahlen der Etappe), ``None`` =
     ohne Hoehe. Die Tageswerte (Nullgrad 2650 m, Schneefall 2000 m) stimmen nie
@@ -105,7 +107,7 @@ def _briefing(monkeypatch, *, hoehe: float | None, vorlage: str = ALPEN, lang: s
         trip = load_trip(copy.deepcopy(daten), user_id=uid)
         assert trip is not None, "Vorbedingung: Trip-JSON laedt"
         seg = _segment(stunden, **wetter)
-        seg.aggregated.freezing_level_m, seg.aggregated.snowfall_limit_m = 2650, 2000
+        seg.aggregated.freezing_level_m, seg.aggregated.snowfall_limit_m = 2650, tageswert_sl
         stats = {"distance_km": 12.0, "ascent_m": 900.0, "descent_m": 100.0}
         if hoehe is not None:
             stats["max_elevation_m"] = hoehe
@@ -312,6 +314,117 @@ def test_ac11_unkritischer_tag_kachel_exakt_ohne_uhrzeit_und_warnfarbe(
         assert _klartextzeile(aus, metrik) == soll
 
 
+def test_schneefall_null_ist_kein_wert_und_kein_telegram_alarm(monkeypatch):
+    """Schneefallgrenze 0 heisst "kein Wert" (``NULL_KEIN_WERT``): eine solche
+    Stunde an einem unkritischen Tag loest in Telegram weder einen Ampelpunkt
+    noch eine Zeile unter "Achtung" aus, die Kachel bleibt gruen."""
+    aus = _briefing(monkeypatch, hoehe=1800, stunden={10: {"snowfall_limit_m": 0}},
+                    freezing_level_m=2800, snowfall_limit_m=2900)
+    assert _kachel(aus, SL) == ("Schneefallgrenze 2.900 m", "ampel_green")
+    assert _achtung(aus) == [], _achtung(aus)
+    assert not any(punkt in z for z in _blick(aus) for punkt in "🟡🟠🔴"), _blick(aus)
+
+
+def test_schneefall_null_zelle_der_trip_mail_ungefaerbt_nullgrad_null_rot(monkeypatch):
+    """Die Zelle "–" (Schneefallgrenze 0) ist ungefaerbt; Gegenprobe: eine
+    Nullgradgrenze von 0 m ist ein echter Wert und bleibt rot."""
+    aus = _briefing(monkeypatch, hoehe=1800,
+                    stunden={10: {"snowfall_limit_m": 0}, 11: {"freezing_level_m": 0}},
+                    freezing_level_m=2800, snowfall_limit_m=2900)
+    assert _spalte(aus["html"], SPALTE[SL])["10"] == ("–", "ungetoent")
+    assert _spalte(aus["html"], SPALTE[FZ])["11"] == ("0", "red")
+
+
+def test_nullgrad_null_ist_in_telegram_ein_echter_wert(monkeypatch):
+    """Anders als die Schneefallgrenze: 0 m um 11 Uhr wird genannt und ist rot."""
+    aus = _briefing(monkeypatch, hoehe=1800, stunden={11: {"freezing_level_m": 0}},
+                    freezing_level_m=2800, snowfall_limit_m=2900)
+    zeile = "🔴 🏔️ <b>Nullgradgrenze 0 – 2800 m</b> · 11 Uhr"
+    assert _blick(aus)[0] == zeile, _blick(aus)
+    assert _achtung(aus) == [f"{zeile} · Segment 1"], _achtung(aus)
+
+
+def test_schneefall_null_verdeckt_die_kritische_stunde_nicht(monkeypatch):
+    """0 um 10 Uhr, 2300 m um 12 Uhr, sonst 2900 m bei 2400 m: Telegram und
+    Kachel nennen 2300 m um 12 Uhr als kritisch, nie die Stunde ohne Wert."""
+    aus = _briefing(monkeypatch, hoehe=2400, freezing_level_m=2800, snowfall_limit_m=2900,
+                    stunden={10: {"snowfall_limit_m": 0}, 12: {"snowfall_limit_m": 2300}})
+    zeile = "🟠 🌨️ <b>Schneefallgrenze 2300 – 2900 m</b> · 12 Uhr"
+    assert zeile in _blick(aus), _blick(aus)
+    assert _achtung(aus) == [f"{zeile} · Segment 1"], _achtung(aus)
+    text, ton = _kachel(aus, SL)
+    assert (text, ton) == ("Schneefallgrenze 2.300–2.900 m · 12:00", "ampel_orange")
+    assert _stunde_kachel(text) == _stunde_telegram(zeile) == 12
+    assert _spalte(aus["html"], SPALTE[SL])["12"] == ("2300", "orange")
+
+
+#: Sicherung ueber alle Stellen: (Verlauf Schneefall, Grundwert, erwartete Zahl).
+NULL_LAGEN = pytest.mark.parametrize("je_stunde, basis, zahl", [
+    ({10: 0, 12: 2300}, 2900, 2300), ({}, 0, None)], ids=["eine-stunde-0", "alle-stunden-0"])
+
+
+@NULL_LAGEN
+def test_schneefall_null_trip_alle_stellen(monkeypatch, je_stunde, basis, zahl):
+    """2400 m, Tageswert 0 (Minimum samt 0): jede Stelle nennt die echte
+    kritische Stunde bzw. gar keine Grenze; 0 faerbt nie."""
+    wetter = dict(hoehe=2400, tageswert_sl=0, freezing_level_m=2800, snowfall_limit_m=basis,
+                  stunden={h: {"snowfall_limit_m": w} for h, w in je_stunde.items()})
+    aus = _briefing(monkeypatch, **wetter)
+    kompakt = _briefing(monkeypatch, email_format="compact", **wetter)["compact"]
+    text = "Schneefallgrenze 2.300–2.900 m · 12:00"
+    kacheln = [t for t in tripmail._pillen(aus["html"]) if t.startswith("Schneefallgrenze")]
+    assert kacheln == ([text] if zahl else [])
+    assert (f"  {text}" in aus["plain"].splitlines()) is bool(zahl)
+    assert [z.strip() for z in kompakt.splitlines() if "Schneefallgrenze" in z] == (
+        ["!! Schneefallgrenze 2.300-2.900 m - 12:00"] if zahl else [])
+    getoent = {h: z for h, z in _spalte(aus["html"], SPALTE[SL]).items() if z[1] != "ungetoent"}
+    assert getoent == ({"12": ("2300", "orange")} if zahl else {})
+    assert _blick(aus)[1:] == (["🟠 🌨️ <b>Schneefallgrenze 2300 – 2900 m</b> · 12 Uhr"] if zahl
+                               else ["🌨️ Schneefallgrenze –"])
+    assert _fuss(aus) == "0°C-Grenze 2800 m" + (" · Schneefallgrenze 2300 m" if zahl else "")
+    for kanal in ("sms", "premium_sms"):
+        assert re.findall(r"(?<!\S)SL\d\S*", aus[kanal]) == (["SL2300"] if zahl else []), aus[kanal]
+
+
+def _orte_stundentabelle(ort) -> dict[str, dict]:
+    from app.profile import ActivityProfile
+    from output.renderers.comparison import render_compare_email
+
+    with freeze_time(orte_html.JETZT_UTC):
+        html, _plain = render_compare_email(
+            orte._ergebnis(ort), profile=ActivityProfile.WANDERN, enabled_metrics=["temp_max"],
+            hourly_metrics=["t2m_c", "freezing_level_m", "snowfall_limit_m"], hourly_enabled=True,
+            outlook_enabled=False, preset_name="S3926", lang="de",
+            preset=orte_html._preset([ort], {"template": ALPEN}))
+    return {z["Zeit"][0]: z for z in _orte_stunden(html)}
+
+
+@NULL_LAGEN
+def test_schneefall_null_orte_alle_stellen_nullgrad_null_rot(je_stunde, basis, zahl):
+    """Wie im Trip; Gegenprobe: Nullgradgrenze 0 m um 11 Uhr bleibt ein echter
+    Wert, wird in jedem Kanal genannt und ist rot."""
+    sl = {h: basis for h in STUNDEN} | je_stunde
+    ort = _ort("Grat", 2400, sl=sl, fz=FZ_ORT | {11: 0})
+    aus = _orte_ausgaben([ort])
+    _pruefe_ort(aus, 0, "Grat", FZ, 0, "red")
+    if zahl:
+        _pruefe_ort(aus, 0, "Grat", SL, zahl, "orange")
+    else:
+        assert orte_html._zeile(aus["html"], "de", SL)[0] == ("–", None)
+        assert orte._klartext_zelle(aus["plain"], "Grat", "de", SL) == "–"
+        assert (None, "ohne Wert: Schneefallgrenze") in orte._telegram_wertzeilen(
+            aus["telegram"], "Grat")
+        assert orte._kompakt_zellen(orte._kompakt_zeile(aus["kompakt"], "Grat"))[1] == "-"
+    for kanal in ("sms", "premium_sms"):
+        teil = orte._sms_ortsteil(aus[kanal], 1)
+        assert orte._token(teil, "FZ") == "FZ0@11", teil
+        assert re.findall(r"(?<!\S)SL\S*", teil) == ([f"SL{zahl}"] if zahl else []), teil
+    stunden = _orte_stundentabelle(ort)
+    getoent = {h: z["SnowL"] for h, z in stunden.items() if z["SnowL"][1] != "ungetoent"}
+    assert getoent == ({"12": ("2300", "orange")} if zahl else {})
+    assert stunden["11"]["0°Line"] == ("0", "red")
+
+
 # ---------------------------------------------------------------------------
 # AC-3: drei Orte, dieselbe Zahl, eigene Stufe
 # ---------------------------------------------------------------------------
@@ -482,6 +595,16 @@ def _saubere_mail(monkeypatch, *, hoehe: float | None = 2400, lang: str = "de") 
     return aus
 
 
+def _mit_etappenhoehen(daten: dict, *hoehen: float) -> dict:
+    """Kopie der Trip-Konfiguration mit eigener Hoehe je Etappe."""
+    daten = copy.deepcopy(daten)
+    assert len(daten["stages"]) == len(hoehen), "Testaufbau: eine Hoehe je Etappe"
+    for hoehe, etappe in zip(hoehen, daten["stages"]):
+        for punkt in etappe["waypoints"]:
+            punkt["elevation_m"] = hoehe
+    return daten
+
+
 def _zelle_toenen(html: str, spalte: str, stunde: str, stufe: str | None) -> str:
     """Toenung EINER Stundenzelle setzen (``None`` = entfernen), sonst nichts."""
     for tr in re.finditer(r"<tr\b[^>]*>.*?</tr>", html, re.DOTALL):
@@ -553,12 +676,31 @@ def test_ac7_trip_hoehe_der_mail_passt_zu_keiner_etappe_ist_befund(monkeypatch):
     """Die Mail nennt "Max Höhe" 2400 m, die Konfiguration kennt nur 1800 und
     2500 m: der Soll-Bezug kommt aus der Konfiguration, nie aus der Mail."""
     aus = _saubere_mail(monkeypatch)
-    daten = copy.deepcopy(aus["daten"])
-    for hoehe, etappe in zip((1800, 2500, 1800), daten["stages"]):
-        for punkt in etappe["waypoints"]:
-            punkt["elevation_m"] = hoehe
-    ok, fehler = _trip_pruefen(aus, daten=daten)
+    ok, fehler = _trip_pruefen(aus, daten=_mit_etappenhoehen(aus["daten"], 1800, 2500, 1800))
     assert not ok and any("2400" in f for f in fehler), fehler
+
+
+@pytest.mark.parametrize("hoehen", [(2400, 3000, 1800), (1800, 3000, 2400)],
+                         ids=["erste-etappe", "letzte-etappe"])
+def test_ac7_trip_bezug_ist_die_zugeordnete_etappe(monkeypatch, hoehen):
+    """Die Mail gehoert zur Etappe mit 2400 m: weder die hoechste (3000 m, 2350 m
+    waeren rot) noch die niedrigste (1800 m, gruen) noch fest die erste oder
+    letzte Etappe ist der Bezug. Korrekte Mail ohne Befund."""
+    aus = _saubere_mail(monkeypatch)
+    assert _spalte(aus["html"], SPALTE[FZ])["09"] == ("2350", "orange")
+    ok, fehler = _trip_pruefen(aus, daten=_mit_etappenhoehen(aus["daten"], *hoehen))
+    assert ok and fehler == [], fehler
+
+
+@pytest.mark.parametrize("hoehe, passt", [(2398, False), (2399, True), (2401, True), (2402, False)])
+def test_ac7_trip_etappenzuordnung_toleranz_ein_meter(monkeypatch, hoehe, passt):
+    """Mail 2400 m: 1 m Abweichung (Rundung) gehoert noch zur Etappe, 2 m nicht."""
+    aus = _saubere_mail(monkeypatch)
+    ok, fehler = _trip_pruefen(aus, daten=_mit_etappenhoehen(aus["daten"], hoehe, hoehe, hoehe))
+    if passt:
+        assert ok and fehler == [], fehler
+    else:
+        assert not ok and any("2400" in f and str(hoehe) in f for f in fehler), fehler
 
 
 # ---------------------------------------------------------------------------

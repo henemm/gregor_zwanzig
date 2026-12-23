@@ -955,16 +955,21 @@ Der ergänzende `IMAP-MIME-Verhaltenstest` (seit #722, #721, #636) bleibt als
 Unit-/Integrationsbeweis gültig; der Validator kodifiziert genau dieses Muster als
 Gate. Der `email_spec_validator.py` ist für Trip-Briefing-Mails **nicht** zuständig.
 
-**Relative Ampel-Spalten und Pillen (seit #2799 S7b2b, 2026-12-03):** Für Nullgrad- und Schneefallgrenze
-(`freeze_lvl`, `snow_limit`) liest der Validator den Bezug aus der Mail (Kachel „Max Höhe" im HTML,
-„max. N m" im Klartext). Der frühere Rückweg aus der Pille (absolut minus relativ, ±1 m) ist seit
-2026-12-21 (#3923) hinfällig: die Pille zeigt nur noch die absolute Spanne ohne Abstandstext. Ohne
-Kachel oder „max. N m“ gibt es keinen Bezug, die Spalten bleiben ungefärbt. Der Bezug muss in
-`bezug_etappen` aus `trip_soll` (`_soll_aus_konfiguration.py`) liegen, also den Etappen-Maximalhöhen
-entsprechen (nicht zirkulär). Die Pillen-Regex für den Bezug (`+`, ASCII `-`, U+2212) greift seit #3923 nicht
-mehr auf die Pille, weil diese absolut ist; Nachzug im Validator offen (Code, nicht Doku). Ohne Bezugsquelle
-darf eine relative Spalte nicht gefärbt sein; steht „keine Höhe bekannt" in der Mail, bleiben die
-Spalten ungefärbt und das ist ok. Prüffunktion: `pruefe_bezug_pille` in `briefing_mail_validator.py`. Die Pillen-Vorlagen (`geteilt.bezug.*`) holt der Validator mit unveränderten `{rel}`/`{abs}`-Platzhaltern (seit 2026-12-04, #3786), sonst protokolliert der Katalog bei jedem Lauf eine Fehlplatzhalter-Warnung.
+**Nullgrad- und Schneefallgrenze (Stand #3926, 2026-12-22):** Beide Validatoren prüfen die Farbe gegen
+Abstand + Höhe aus der **Konfiguration**, nie gegen eine Höhe aus der Mail (nicht zirkulär).
+
+- **Trip (`briefing_mail_validator.py`):** Soll-Höhen sind die Etappen-Maximalhöhen `bezug_etappen`
+  (`trip_soll`). Die Höhe der Mail (Kachel „Max Höhe" bzw. „max. N m") ordnet nur die Etappe zu (±1 m);
+  passt sie zu keiner, ist das ein Befund. Diese Zuordnung wird nur geprüft, wenn eine der Spalten
+  `0°Line`/`SnowL` in der Mail steht. Kennt die Konfiguration keine Höhe, darf keine der Spalten
+  `0°Line`/`SnowL` getönt sein. Kennt die Konfiguration Höhen, nennt die Mail aber keine, bleibt eine
+  getönte Spalte ein Befund, eine ungetönte nicht. Beide Kacheln müssen die Form „Höhe(n) über dem Meer
+  in m, optional Uhrzeit" haben (`kachel_formfehler`), in HTML, Klartext und Kompakt.
+- **Orte (`email_spec_validator.py`):** `pruefe_bezug_orte` vergleicht jede Zelle mit der Ortshöhe aus
+  `--orte` (`elevation_m`). Ein Ort ohne Höhe darf nicht getönt sein. Gibt es eine Konfiguration, aber keine
+  Ortshöhen, steht je Zeile der Hinweis „nicht prüfbar", kein Befund; ganz ohne Konfiguration nichts.
+- Die frühere relative Form („−50 m unter Ortshöhe (1750 m)", „+250 m über höchster Stelle (2650 m)") und
+  der Hinweis „keine Höhe bekannt" sind in beiden Validatoren ein Befund.
 
 ## 3. `renderer_mail_gate.py` — Commit-Gate für Mail-Renderer (seit #811)
 

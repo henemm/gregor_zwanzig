@@ -31,6 +31,7 @@ Abend-Briefing · 20.07.2026
 ❄️ Schneehöhe 25 cm
 🟡 🌨️ <b>Neuschnee 6 cm</b> · 4 Uhr
 <blockquote expandable><b>Hinweise zu den Daten</b>
+0°C-Grenze 2300 m
 … +8 weitere Wettergrößen nur als Tageswert (Telegram-Limit)</blockquote>
 =====
 Segment 1 · 0.0–12.0 km · ↑900 m ↓100 m

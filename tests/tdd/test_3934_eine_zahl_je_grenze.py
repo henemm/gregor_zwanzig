@@ -2,7 +2,7 @@
 dieselbe Zahl, bei Trips und bei Orten (ADR-0095).
 
 SPEC: docs/specs/fast/feat-3934-eine-zahl-je-grenze.md (AC-2 bis AC-8; AC-1:
-Bestandstests "ohne Patch" und Goldens).
+Goldens).
 
 Regel: der schaerfste Stundenwert des Tagesfensters, wenn er auf ganze Meter
 gerundet gelb oder schlechter ist, sonst der kleinste (Gleichstand: frueheste
@@ -15,8 +15,7 @@ Grenzen bei 2400 m (relativ gespeichert, von Hand umgerechnet):
 - Alpen-Trekking (tief ist schlecht): beide gelb < 2700, orange < 2400;
   rot Nullgrad < 2100, Schneefall < 1900.
 
-Bis #3926 stehen beide Metriken nicht in ``AMPEL_LESER``; ``_aktiviert`` setzt
-sie zur Laufzeit. Trips laufen ueber ``NotificationService`` (Helfer aus S7b2c),
+Trips laufen ueber ``NotificationService`` (Helfer aus S7b2c),
 Orte ueber die echten Orte-Renderer (Helfer aus S7b2d1/S7b2d2). Erwartete
 Zahlen stehen von Hand im Test. Kein ``Mock()``/``patch()``/``MagicMock``.
 """
@@ -31,7 +30,7 @@ import pytest
 from tests.tdd import test_2799_s7b2c_telegram_sms as trip
 from tests.tdd import test_2799_s7b2d1_orte as orte
 from tests.tdd import test_2799_s7b2d2_orte_html as orte_html
-from tests.tdd.test_2799_s7b2c_telegram_sms import _aktiviert, _lauf
+from tests.tdd.test_2799_s7b2c_telegram_sms import _lauf
 
 SKI, ALPEN = "skitouren", "alpen-trekking"
 PUNKT = {"yellow": "🟡", "orange": "🟠", "red": "🔴", None: None}
@@ -90,7 +89,6 @@ def _pruefe_ort(ort, vorlage: str, *, fz: str, fz_stufe: str | None,
 def test_ac2_trip_skitouren_sms_premium_telegram_nennen_den_schaerfsten_wert(monkeypatch):
     """Nullgrad 3300 m um 9 Uhr (orange), 2500 m um 12 Uhr, sonst 2800 m.
     Schneefall 2750 m um 10 Uhr (orange), 2200 m um 11 Uhr, sonst 2300 m."""
-    _aktiviert(monkeypatch)
     aus = _lauf(monkeypatch, hoehe=2400, vorlage=SKI, fz_aggr=2500, sl_aggr=2200,
                 stunden={**_fz({9: 3300, 12: 2500}), **_sl({10: 2750, 11: 2200})},
                 freezing_level_m=2800, snowfall_limit_m=2300)
@@ -98,7 +96,6 @@ def test_ac2_trip_skitouren_sms_premium_telegram_nennen_den_schaerfsten_wert(mon
 
 
 def test_ac2_gleichstand_der_schaerfsten_stunden_nennt_die_frueheste(monkeypatch):
-    _aktiviert(monkeypatch)
     aus = _lauf(monkeypatch, hoehe=2400, vorlage=SKI, fz_aggr=2500, sl_aggr=2300,
                 stunden=_fz({9: 3300, 12: 2500, 14: 3300}),
                 freezing_level_m=2800, snowfall_limit_m=2300)
@@ -108,7 +105,6 @@ def test_ac2_gleichstand_der_schaerfsten_stunden_nennt_die_frueheste(monkeypatch
 @pytest.mark.parametrize("draussen", [5, 17], ids=["vor-dem-fenster", "nach-dem-fenster"])
 def test_ac2_schaerferer_wert_ausserhalb_des_tagesfensters_zaehlt_nicht(monkeypatch, draussen):
     """Tagesfenster 6 bis 15 Uhr: 4000 m (rot) davor bzw. danach zaehlt nicht."""
-    _aktiviert(monkeypatch)
     aus = _lauf(monkeypatch, hoehe=2400, vorlage=SKI, fenster=(6, 15), fz_aggr=2500,
                 sl_aggr=2300, freezing_level_m=2800, snowfall_limit_m=2300,
                 stunden={**_fz({9: 3300, 12: 2500}),
@@ -125,8 +121,7 @@ FZ_AC2 = {h: 2800 for h in range(8, 17)} | {9: 3300, 12: 2500}
 SL_AC2 = {h: 2300 for h in range(8, 17)} | {10: 2750, 11: 2200}
 
 
-def test_ac3_ort_skitouren_alle_kanaele_nennen_den_schaerfsten_wert(monkeypatch):
-    _aktiviert(monkeypatch)
+def test_ac3_ort_skitouren_alle_kanaele_nennen_den_schaerfsten_wert():
     _pruefe_ort(orte._ort("Grat", 2400, fz=FZ_AC2, sl=SL_AC2), SKI,
                 fz="3300@9", fz_stufe="orange", sl=2750, sl_stufe="orange")
 
@@ -138,7 +133,6 @@ def test_ac3_ort_skitouren_alle_kanaele_nennen_den_schaerfsten_wert(monkeypatch)
 def test_ac4_schneefallgrenze_vor_der_gehzeit_ueberall_dieselbe_zahl(monkeypatch):
     """1200 m um 5 Uhr (Tagesfenster ab 4 Uhr, Gehzeit spaeter), Tageswert der
     Gehzeit 2280 m; 900 m um 2 Uhr liegt ausserhalb des Tagesfensters."""
-    _aktiviert(monkeypatch)
     aus = _lauf(monkeypatch, hoehe=2400, vorlage=ALPEN, sl_aggr=2280,
                 stunden=_sl({2: 900, 5: 1200}), freezing_level_m=2800, snowfall_limit_m=2280)
     blick = re.search(r"(?<!\S)SL (\d+)-(\d+)@05(?!\S)", aus["telegram"])
@@ -178,7 +172,6 @@ def _zwei_abschnitte(*ausgefallen: int):
 ], ids=["erster", "letzter", "alle"])
 def test_ausgefallener_abschnitt_alle_kanaele_dieselbe_zahl(monkeypatch, ausgefallen, fz, sl):
     """Beide Grenzen: 5 Uhr 2000/1200 m, 11 Uhr 2300/1800 m, sonst 2800/2280 m."""
-    _aktiviert(monkeypatch)
     aus = _lauf(monkeypatch, hoehe=2400, umbau=_zwei_abschnitte(*ausgefallen),
                 stunden={5: {"freezing_level_m": 2000, "snowfall_limit_m": 1200},
                          11: {"freezing_level_m": 2300, "snowfall_limit_m": 1800}},
@@ -199,19 +192,8 @@ def test_ausgefallener_abschnitt_alle_kanaele_dieselbe_zahl(monkeypatch, ausgefa
 # AC-1: Schalter AUS, Stellen, an denen neue und alte Regel auseinandergehen
 # ---------------------------------------------------------------------------
 
-def test_ac1_ohne_schalter_sms_behaelt_sl0_und_stunde_des_rohen_tiefstwerts(monkeypatch):
-    """Tageswert 0 bleibt ``SL0``; 2500,4 m um 10 und 2499,6 m um 13 Uhr: heute
-    zaehlt der ungerundete Tiefstwert, also 13 Uhr."""
-    aus = _lauf(monkeypatch, hoehe=2400, sl_aggr=0, stunden=_fz({10: 2500.4, 13: 2499.6}),
-                freezing_level_m=2800, snowfall_limit_m=2280)
-    for kanal in ("sms", "premium_sms"):
-        assert trip._token(aus[kanal], "SL") == "SL0", aus[kanal]
-        assert trip._token(aus[kanal], "FZ") == "FZ2500@13", aus[kanal]
-
-
-def test_fz_ohne_stundenwerte_nullform_bei_schalter_an(monkeypatch):
+def test_fz_ohne_stundenwerte_nullform(monkeypatch):
     """Der Fuss nennt den Tageswert, ``FZ`` bleibt ``FZ-`` (Known Limitations)."""
-    _aktiviert(monkeypatch)
     aus = _lauf(monkeypatch, hoehe=2400, fz_aggr=2650, freezing_level_m=None,
                 snowfall_limit_m=2280)
     assert aus["fuss"] == "0°C-Grenze 2650 m · Schneefallgrenze 2280 m", aus["fuss"]
@@ -219,11 +201,10 @@ def test_fz_ohne_stundenwerte_nullform_bei_schalter_an(monkeypatch):
         assert trip._token(aus[kanal], "FZ") == "FZ-", aus[kanal]
 
 
-def test_fz_ohne_stundenwerte_mit_datenluecke_fragezeichen_bei_schalter_an(monkeypatch):
+def test_fz_ohne_stundenwerte_mit_datenluecke_fragezeichen():
     from output.tokens.builder import build_token_line
     from output.tokens.dto import DailyForecast, MetricSpec, NormalizedForecast
 
-    _aktiviert(monkeypatch)
     zeile = build_token_line(
         NormalizedForecast(days=(DailyForecast(has_data_gap=True),)),
         [MetricSpec(symbol="FZ")], report_type="evening", stage_name="E1",
@@ -243,7 +224,6 @@ GRUEN = {ALPEN: (3000, 2750, 2950, 2720), SKI: (2650, 2500, 2380, 2200)}
 def test_ac5_gruener_tag_trip_kleinster_stundenwert_frueheste_stunde(monkeypatch, vorlage):
     """Tiefstwert um 10 und 13 Uhr gleich -> 10 Uhr. Der Tageswert der
     Schneefallgrenze liegt hoeher und zaehlt neben Stundenwerten nicht."""
-    _aktiviert(monkeypatch)
     fz_basis, fz_tief, sl_basis, sl_tief = GRUEN[vorlage]
     tief = {"freezing_level_m": fz_tief, "snowfall_limit_m": sl_tief}
     aus = _lauf(monkeypatch, hoehe=2400, vorlage=vorlage, fz_aggr=fz_basis, sl_aggr=sl_basis,
@@ -253,8 +233,7 @@ def test_ac5_gruener_tag_trip_kleinster_stundenwert_frueheste_stunde(monkeypatch
 
 
 @pytest.mark.parametrize("vorlage", [ALPEN, SKI])
-def test_ac5_gruener_tag_ort_kleinster_stundenwert_ohne_farbe(monkeypatch, vorlage):
-    _aktiviert(monkeypatch)
+def test_ac5_gruener_tag_ort_kleinster_stundenwert_ohne_farbe(vorlage):
     fz_basis, fz_tief, sl_basis, sl_tief = GRUEN[vorlage]
     stunden = range(8, 17)
     ort = orte._ort("Grat", 2400, fz={h: fz_basis for h in stunden} | {10: fz_tief, 13: fz_tief},
@@ -286,7 +265,6 @@ GLEICHSTAND_NACH_RUNDUNG = {10: 2500.4, 13: 2499.6}
 ], ids=["gerundet-gruen", "gerundet-orange", "roh-gruen-gerundet-gelb", "gleichstand-gerundet"])
 def test_rundung_trip_und_ort_zahl_und_stufe_gehoeren_zusammen(
         monkeypatch, hoehe, verlauf, fz, stufe):
-    _aktiviert(monkeypatch)
     aus = _lauf(monkeypatch, hoehe=hoehe, vorlage=SKI, fz_aggr=2500, sl_aggr=2300,
                 stunden=_fz(verlauf), freezing_level_m=2600, snowfall_limit_m=2300)
     _pruefe_trip(aus, fz=fz, sl=2300)
@@ -302,7 +280,6 @@ def test_rundung_trip_und_ort_zahl_und_stufe_gehoeren_zusammen(
 def test_ac6_trip_ohne_hoehe_kleinster_stundenwert_ohne_hinweis(monkeypatch):
     """Verlauf wie AC-2, keine Hoehe: Tiefstwerte. Der Tageswert der
     Schneefallgrenze (2280 m) zaehlt neben Stundenwerten nicht."""
-    _aktiviert(monkeypatch)
     aus = _lauf(monkeypatch, hoehe=None, vorlage=SKI, fz_aggr=2500, sl_aggr=2280,
                 stunden={**_fz({9: 3300, 12: 2500}), **_sl({10: 2750, 11: 2200})},
                 freezing_level_m=2800, snowfall_limit_m=2300)
@@ -310,10 +287,9 @@ def test_ac6_trip_ohne_hoehe_kleinster_stundenwert_ohne_hinweis(monkeypatch):
     _pruefe_trip(aus, fz="2500@12", sl=2200)
 
 
-def test_ac6_ort_ohne_hoehe_kleinster_stundenwert_ohne_stufe(monkeypatch):
+def test_ac6_ort_ohne_hoehe_kleinster_stundenwert_ohne_stufe():
     from output.renderers.comparison import _bezug_zelle
 
-    _aktiviert(monkeypatch)
     ort = orte._ort("Ohne", None, fz=FZ_AC2, sl=SL_AC2)
     ampel = orte._ampel_ort(None, {"ampel": {"template": SKI}})
     assert _bezug_zelle(ort, "freezing_level", "de", ampel=ampel) == ("2500 m", None)
@@ -330,7 +306,6 @@ def test_ac6_ort_ohne_hoehe_kleinster_stundenwert_ohne_stufe(monkeypatch):
                          ids=["0-und-2280", "2280-und-0", "2280-und-2500"])
 def test_ac7_trip_ohne_stundenwerte_kleinster_positiver_tageswert(
         monkeypatch, erstes, zweites, kanal):
-    _aktiviert(monkeypatch)
     aus = _lauf(monkeypatch, hoehe=2400, sl_aggr=erstes, zweites_sl=zweites,
                 freezing_level_m=2800, snowfall_limit_m=None)
     if kanal == "fuss":
@@ -339,9 +314,8 @@ def test_ac7_trip_ohne_stundenwerte_kleinster_positiver_tageswert(
         assert re.findall(r"(?<!\S)SL\S*", aus[kanal]) == ["SL2280"], aus[kanal]
 
 
-def test_ac7_ort_ohne_stundenwerte_tageswert_mit_stufe(monkeypatch):
+def test_ac7_ort_ohne_stundenwerte_tageswert_mit_stufe():
     """Tageswert 2280 m bei 2400 m: orange (Vorlage Alpen-Trekking)."""
-    _aktiviert(monkeypatch)
     ort = orte._ort("Grat", 2400, sl=None, fz={h: 2800 for h in range(8, 17)})
     ort.snowfall_limit_m = 2280
     _pruefe_ort(ort, ALPEN, fz="2800@8", fz_stufe=None, sl=2280, sl_stufe="orange")
@@ -350,7 +324,6 @@ def test_ac7_ort_ohne_stundenwerte_tageswert_mit_stufe(monkeypatch):
 def test_ac7_schneefallgrenze_nur_bis_0_entfaellt_in_allen_kanaelen(monkeypatch):
     from output.metric_format import NO_VALUE
 
-    _aktiviert(monkeypatch)
     aus = _lauf(monkeypatch, hoehe=2400, sl_aggr=-50, stunden=_sl({10: -50}),
                 freezing_level_m=2800, snowfall_limit_m=0)
     assert aus["fuss"] == "0°C-Grenze 2800 m", aus["fuss"]
@@ -374,10 +347,9 @@ def test_ac7_schneefallgrenze_nur_bis_0_entfaellt_in_allen_kanaelen(monkeypatch)
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("folge", ["ABA", "BAB"])
-def test_ac8_zwei_nutzer_zahl_und_stufe_folgen_nur_der_eigenen_hoehe(monkeypatch, folge):
+def test_ac8_zwei_nutzer_zahl_und_stufe_folgen_nur_der_eigenen_hoehe(folge):
     """Nutzer A: 2400 m -> 3300 m orange. Nutzer B: 3200 m (gelb erst ab
     3500 m) -> Tiefstwert 2500 m, gruen. Schneefall bei beiden gruen 2300 m."""
-    _aktiviert(monkeypatch)
     sl = {h: 2300 for h in range(8, 17)}
     hoehen = {"A": 2400, "B": 3200}
     soll = {"A": ("3300@9", "orange"), "B": ("2500@12", None)}

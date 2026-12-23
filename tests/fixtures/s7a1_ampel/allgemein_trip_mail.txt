@@ -20,7 +20,7 @@ E1: 15°C, gef. -3 – 13°C, Wolken 53%, leichter Regen, starker Wind 35 km/h, 
   Sonne 0.5h
   UV max 7.0 (04:00)
   Sicht min 8.0 km (04:00)
-  0°-Linie 2.300 m · Max 04:00
+  0°-Linie 2.300 m
 
 ━━ Segment 1: km 0.0–12.0 | 08:00–12:00 | ↑500m → 1400m ━━
   Zeit   Temp   Feels   Wind   Gust   Rain   Rain%   Cloud   CldLow   Dew    Sun     UV    Visib   0°Line   SnowH   NewSn 

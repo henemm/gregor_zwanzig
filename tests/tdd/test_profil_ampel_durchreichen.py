@@ -203,6 +203,8 @@ def test_vergleich_stundenzeilen_mit_ampel_sind_dieselben_wie_heute(ampel):
         "snow_depth",
         # #3260 S3c: gefuehlte Temperatur ohne Bestandsausnahme
         "wind_chill",
+        # #3926: Grenzen relativ zur Ortshoehe
+        "freezing_level", "snowfall_limit",
     }
 
 

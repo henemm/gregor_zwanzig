@@ -179,10 +179,10 @@ Befund der Kartierung: Die Aktivierung berührt rund 15 bis 17 Produktivdateien,
 | S7b2d2 Orte HTML | `compare_html.py`, `email_spec_validator.py` | AC-9, AC-10, AC-23 |
 | S7b2e Ausblick je Etappe | `trip_report_scheduler.py`, `helpers.format_trend_tokens`, `outlook.py` | AC-12 |
 | S7b2f Aktivierung | `ampel.py` (zwei Einträge `AMPEL_LESER`), Goldens, vier Referenzdokumente, Ratschen | AC-1, AC-9 bis AC-12, AC-23 |
-| S7b2f2a (#3923) | Trip-Mail-Pille und Ausblick absolut (hinter Schalter) | AC-10, AC-12 |
+| S7b2f2a (#3923) | Trip-Mail-Pille und Ausblick absolut | AC-10, AC-12 |
 | S7b2f2b (#3924) | Telegram-Fuß und SMS-Token absolut | AC-1, AC-11 |
 | S7b2f2c (#3925) | Orte absolut (HTML, Klartext, Kompakt) | AC-9, AC-10 |
-| S7b2f2d (#3926) | Schalter, Reste, Validatoren, Goldens, Live-E2E | AC-1, AC-9 bis AC-12, AC-23 |
+| S7b2f2d (#3926) | Aktivierung beider Grenzen, kritische Stunde in der Mail-Kachel, neue Kachel Schneefallgrenze, Reste der relativen Anzeige entfernt, Validatoren, Goldens (`docs/specs/fast/feat-3926-schalter-grenzen.md`) | AC-1, AC-9 bis AC-12, AC-23 |
 
 **Variante C (Schutz der unbereinigten Pfade):** `ampel_mit_bezug` schreibt bei bekanntem Bezug den Marker `bezug_m` in die Kopie, `schwellen_aus_ampel` liefert für `freezing_level` und `snowfall_limit` nur mit Marker Grenzen. Rund 25 `resolve_ampel`-Aufrufe in 17 Dateien (Renderer-Rückfälle, Scheduler, Befehle, CLI, Alarm) würden die relativen Offsets sonst als absolute Grenzen lesen und falsch färben; mit dem Wächter bleiben sie neutral, bis S7c1 sie umstellt. Das ist ausfallsicher (Standard ist neutral) und kostet eine Datei, statt 17 Aufrufstellen zu umhüllen.
 
@@ -325,3 +325,4 @@ Das Gate (`trip_alert.py:713-718`) und sein Spiegel (`hubUebersichtModell.ts:166
 - 2026-12-01: Nachtrag S7b1 präzisiert: S7b1b (Trip-Mail Klartext/Kompakt, inkl. `email/__init__.py`) und S7b1c (Orte) getrennt, weil zusammen sechs Produktivdateien; keine sichtbare Änderung
 - 2026-12-02: Nachtrag Teil S7b2: Lieferplan-Zeile S7b2 in S7b2a bis S7b2f geteilt, Variante C (Marker `bezug_m` plus Wächter), Darstellungs-Entscheide 1 bis 4, Reihenfolgeregel; ACs und Freigabe unverändert
 - 2026-12-21: Nachtrag S7b2f2: PO-Entscheid E2 abgelöst (absolute Anzeige in m über Meer, Färbung relativ, ohne Bezug ungefärbt ohne Hinweis/Stern); AC-1, AC-9, AC-10, AC-11 angepasst; Lieferplan S7b2f2 in f2a–f2d (#3923–#3926) geteilt
+- 2026-12-22: Teil S7b2f2d (#3926): Nullgrad- und Schneefallgrenze in `AMPEL_LESER`, in allen Kanälen gefärbt; Mail-Kachel nennt die kritische Stunde statt der Stunde des Höchstwerts (PO-Auflage 22.12.2026)

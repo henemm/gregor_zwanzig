@@ -32,7 +32,7 @@ from app.ampel import (
     ampel_schaerfe, ampel_stufe, faerbt_an, gelb_oder_schlechter, hat_ampel,
     resolve_ampel, thunder_color,
 )
-from app.metric_catalog import LUECKEN_FELD, get_metric
+from app.metric_catalog import LUECKEN_FELD, NULL_KEIN_WERT, get_metric
 from i18n import Lang, fmt_date, t, tn
 from i18n.catalog import get_catalog
 from i18n.format import fmt_date_numeric
@@ -755,7 +755,9 @@ def _overview_teile(
     elif metric_id == "wind_chill":
         hiking = hiking_felt_extrema
 
-    hits = [r for rows in seg_tables for r in rows if r.get(key) is not None]
+    # #3926: Schneefallgrenze <= 0 heisst "kein Wert" und verdeckt keine echte Stunde.
+    hits = [r for rows in seg_tables for r in rows if r.get(key) is not None
+            and not (metric_id in NULL_KEIN_WERT and r[key] <= 0)]
     if not hits and hiking is None:
         # Issue #3903: ohne einen Stundenwert, aber Gewitterdaten fehlen => `?`.
         leer = mit_luecke(NO_VALUE, day_thunder_gap and metric_id in LUECKEN_FELD)

@@ -3,6 +3,7 @@ entity_id: feat_3926_schalter_grenzen
 type: fast
 created: 2026-12-22
 updated: 2026-12-22
+supersedes: [feat_2799_s7b2f2a_absolut_mail (Uhrzeit der Mail-Kachel)]
 status: draft
 issue: 3926
 epic: 2791
@@ -102,7 +103,7 @@ Endpunkt, keine neue Abhängigkeit. Rückweg: beide Einträge aus `AMPEL_LESER` 
   - Test: Import- und Katalogprüfung, Katalog-Ratschen grün.
 - **AC-9:** Given Trips und Orte, die keine der beiden Grenzen gewählt haben / When alle vier Kanäle erzeugt werden / Then bleiben ihre Nachrichten byte-gleich zum Stand davor
   - Test: Goldens ohne diese Metriken unverändert im Diff.
-- **AC-10:** Given der auf Staging ausgelieferte Stand / When echte Trip- und Orte-Mails (DE und EN), Telegram, SMS und Premium-SMS verschickt werden / Then bestehen beide Mail-Validatoren mit Konfiguration, und die vier Kanäle nennen dieselbe Zahl
+- **AC-10 (nachgelagert):** Given der auf Staging ausgelieferte Stand / When echte Trip- und Orte-Mails (DE und EN), Telegram, SMS und Premium-SMS verschickt werden / Then bestehen beide Mail-Validatoren mit Konfiguration, und die vier Kanäle nennen dieselbe Zahl
   - Test: `/e2e-verify` mit echt zugestellten Nachrichten, einmal Alpen-Trekking und einmal Skitouren.
 
 ## Test Plan
