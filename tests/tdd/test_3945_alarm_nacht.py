@@ -39,8 +39,9 @@ from tests.helpers.kanal_fake_transporte import (
 )
 from tests.tdd._gsm7_charset import assert_gsm7_clean
 from tests.tdd.test_3944_alarm_hoehengrenzen import (
-    _eintraege, _sprache, _trip, _uid, rig,  # noqa: F401 -- Fixture
+    _eintraege, _mail, _pruefer, _sprache, _trip, _trip_konfig, _uid, rig,  # noqa: F401 -- Fixture
 )
+from tests.tdd.test_3945_alarm_schneehoehe import mit_stundenzeile
 
 NACHT = "temp_night_min_c"
 ZONE = ZoneInfo("Europe/Vienna")
@@ -48,7 +49,7 @@ TAG = date(2026, 7, 20)
 MITTAG = "2026-07-20T10:00:00+00:00"        # 12:00 Uhr: Abschnitt 1 ist vorbei
 NACH_ANKUNFT = "2026-07-20T16:30:00+00:00"  # 18:30 Uhr: nur das Ziel laeuft noch
 NACH_ENDE = "2026-07-20T18:05:00+00:00"     # 20:05 Uhr: Ziel-Abschnitt beendet
-VORABEND ="2026-07-19T16:00:00+00:00"      # Abend-Briefing fuer den Folgetag
+VORABEND = "2026-07-19T16:00:00+00:00"      # Abend-Briefing fuer den Folgetag
 
 
 # ───────────────────────────── Netzrand ──────────────────────────────────────
@@ -439,6 +440,70 @@ def test_ac16_weiter_rot_erst_ab_dem_sprung_der_tiefsttemperatur(rig, netz):  # 
 
 #: Spalte „standard" der Vorgabentabelle fuer die Tiefsttemperatur.
 SPRUNG = 5.0
+
+
+# ═══════════ AC-12 — Alarm-Mail-Pruefer ══════════════════════════════════════
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+@pytest.mark.parametrize("wert", [3.0, -20.0])
+def test_ac12_pruefer_besteht_gegen_die_nacht_mail(rig, netz, lang, wert):  # noqa: F811
+    uid, _ = _aufbau(rig, "n12p", netz, -3.0, lang, template="skitouren")
+    assert len(_alarm(rig, uid, netz, lang=lang, nacht=wert)["email"]) == 1
+    pruefer, wahl = _pruefer(), ("temperature_night",)
+
+    def pruefe(metrics, template):
+        ok, fehler, _ = pruefer.validate_message(
+            _mail(rig), _trip_konfig(metrics, template=template), "trip")
+        return ok, " ".join(fehler)
+
+    ok, fehler = pruefe(wahl, "skitouren")
+    assert ok, fehler
+    # Gegenprobe: andere Grenzen, Alarm nie, abgewaehlt -> Befund. Wandern -8/-3/0 ohne
+    # obere Seite: -3 = gelb (nicht unter -3), 3 = gruen, -20 = rot.
+    farben = {3.0: {"de": "gelb → grün", "en": "yellow → green"},
+              -20.0: {"de": "gelb → rot", "en": "yellow → red"}}[wert][lang]
+    assert f"Soll-Farbe {farben}" in pruefe(wahl, "wandern")[1]
+    assert "steht auf nie" in pruefe(wahl, "wintersport")[1]
+    assert "ohne aktive Alarmquelle" in pruefe(("gust",), "skitouren")[1]
+    # Ausdruecklich abgewaehlt gilt auch, wenn die Temperatur an ist.
+    konfig = _trip_konfig(("temperature",), template="skitouren")
+    konfig["display_config"]["metrics"].append({"metric_id": "temperature_night", "enabled": False})
+    fehler = pruefer.validate_message(_mail(rig), konfig, "trip")[1]
+    assert any("ohne aktive Alarmquelle" in f for f in fehler), fehler
+
+
+@pytest.mark.parametrize("lang,label", [("de", "Nacht"), ("en", "Night")])
+def test_ac12_pruefer_meldet_stundenzeilen_der_nacht(rig, netz, lang, label):  # noqa: F811
+    """Buendel mit Boeen (die haben Stundenzeilen); eine unter der Nacht -> Befund."""
+    uid, _ = _aufbau(rig, "n12s", netz, -1.0, lang)
+    assert len(_alarm(rig, uid, netz, lang=lang, nacht=-4.0, boe=90.0)["email"]) == 1
+    pruefer = _pruefer()
+    konfig = _trip_konfig(("temperature_night", "gust"), template="wandern")
+    ok, fehler, _ = pruefer.validate_message(_mail(rig), konfig, "trip")
+    assert ok, fehler
+    ok, fehler, _ = pruefer.validate_message(mit_stundenzeile(_mail(rig), label), konfig, "trip")
+    befund = f"{label}: Stundenzeile 10:00 bei einer Größe ohne Tagesverlauf"
+    assert not ok and fehler == [f"HTML: {befund}", f"Text: {befund}"], fehler
+
+
+@pytest.mark.parametrize("auswahl", [
+    None, ["gust_max_kmh"], [NACHT], [{"metric_id": "temperature_night", "aggregation": "min"}],
+], ids=["nie_eingestellt", "nur_boeen", "nacht_als_schluessel", "nacht_als_objekt"])
+@pytest.mark.parametrize("template", ["skitouren", "wintersport"])
+def test_ac12_pruefer_lehnt_die_nacht_im_orts_vergleich_ab(rig, netz, template, auswahl):  # noqa: F811
+    """Grund ist die Groesse selbst, egal was der Orts-Vergleich auswaehlt oder welche
+    Vorlage gilt (Wintersport: im Trip „Alarm ab" nie)."""
+    uid, _ = _aufbau(rig, "n12v", netz, -3.0, template="skitouren")
+    assert len(_alarm(rig, uid, netz, nacht=-20.0)["email"]) == 1
+    dc = {"ampel": {"template": template}}
+    if auswahl is not None:
+        dc["active_metrics"] = auswahl
+    ok, fehler, _ = _pruefer().validate_message(
+        _mail(rig), {"id": "cp", "display_config": dc}, "vergleich")
+    assert not ok
+    for art in ("HTML", "Text"):
+        assert (f"{art}: Nacht: Ereignis zu temperature_night, aber die Größe gibt es im "
+                "Orts-Vergleich nicht") in fehler, fehler
 
 
 # ═══════════ Staging-Anker, Orts-Vergleich, Katalog ══════════════════════════

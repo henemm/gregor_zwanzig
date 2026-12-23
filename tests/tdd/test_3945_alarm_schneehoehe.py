@@ -22,6 +22,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
+from freezegun import freeze_time
 
 from app.loader import save_location, save_trip
 from app.models import (
@@ -40,7 +41,7 @@ from tests.helpers.kanal_fake_transporte import (
 from tests.helpers.ortstag import ortstag
 from tests.tdd._gsm7_charset import assert_gsm7_clean
 from tests.tdd.test_3944_alarm_hoehengrenzen import (
-    PRESET, _eintraege, _preset, _sprache, _texte, _trip, _uid,
+    PRESET, _eintraege, _mail, _preset, _pruefer, _sprache, _texte, _trip, _trip_konfig, _uid,
     rig,  # noqa: F401 -- Fixture
 )
 
@@ -445,7 +446,84 @@ def test_ac11_nur_der_nutzer_mit_weniger_schnee_bekommt_den_alarm(rig, reihenfol
     assert _eintraege(kennung["b"]) == []
 
 
-# ═══════════ AC-12 — Staging-Anker ═══════════════════════════════════════
+# ═══════════ AC-12 — Alarm-Mail-Pruefer und Staging-Anker ════════════════════
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+def test_ac12_pruefer_besteht_gegen_die_trip_mail(rig, lang):  # noqa: F811
+    uid, trip = _uid("sd12"), _skitour("t-sd12")
+    _briefing(uid, trip, _wetter(35.0))
+    _lauf(rig, uid, trip, _wetter(25.0), lang)
+    pruefer = _pruefer()
+
+    def pruefe(metrics, template):
+        ok, fehler, _ = pruefer.validate_message(
+            _mail(rig), _trip_konfig(metrics, template=template), "trip")
+        return ok, " ".join(fehler)
+
+    ok, fehler = pruefe(("snow_depth",), "skitouren")
+    assert ok, fehler
+    # Gegenprobe: andere Grenzen, ohne Grenze, abgewaehlt -> Befund.
+    # Skitouren 15/30/50: 35 -> 25 cm = gelb -> orange; Wintersport 10/20/40: gelb -> gelb.
+    soll = "Soll-Farbe gelb → gelb" if lang == "de" else "Soll-Farbe yellow → yellow"
+    assert soll in pruefe(("snow_depth",), "wintersport")[1]
+    assert "steht auf nie" in pruefe(("snow_depth",), "allgemein")[1]
+    assert "ohne aktive Alarmquelle" in pruefe(("gust",), "skitouren")[1]
+
+
+def mit_stundenzeile(msg, label: str):
+    """Die Mail mit EINER stimmigen Stundenzeile „10:00 | 5" unter dem Ereignis
+    ``label``, in HTML und Text: ausser der Zeile selbst ist nichts zu beanstanden."""
+    for teil in msg.walk():
+        if teil.is_multipart():
+            continue
+        text = teil.get_payload(decode=True).decode()
+        if teil.get_content_type() == "text/plain":
+            satz = next(z for z in text.splitlines() if z.strip().startswith(f"{label} "))
+            neu = text.replace(satz, satz + "\n10:00 | 5", 1)
+        else:
+            ende = text.index("</table>", text.index(f">{label} ")) + len("</table>")
+            neu = (text[:ende] + '<table style="margin:4px 0 8px"><tr><td>10:00</td><td>5</td></tr>'
+                   "</table>" + text[ende:])
+        del teil["Content-Transfer-Encoding"]
+        teil.set_payload(neu, "utf-8")
+    return msg
+
+
+@pytest.mark.parametrize("lang,label", [("de", "Schneehöhe"), ("en", "Snow depth")])
+def test_ac12_pruefer_meldet_stundenzeilen_der_schneehoehe(rig, lang, label):  # noqa: F811
+    """Buendel mit Boeen (die haben Stundenzeilen); eine unter der Schneehoehe -> Befund.
+    Feste Uhr: die drei Boeen-Stunden ab jetzt liefen abends sonst ueber Mitternacht."""
+    with freeze_time("2026-12-23T09:00:00+00:00", tick=True):
+        uid, trip = _uid("sd12s"), _skitour("t-sd12s")
+        _briefing(uid, trip, _wetter(35.0, 20.0))
+        _lauf(rig, uid, trip, _wetter(25.0, 60.0), lang)
+    pruefer, konfig = _pruefer(), _trip_konfig(SCHNEE, template="skitouren")
+    ok, fehler, _ = pruefer.validate_message(_mail(rig), konfig, "trip")
+    assert ok, fehler
+    ok, fehler, _ = pruefer.validate_message(mit_stundenzeile(_mail(rig), label), konfig, "trip")
+    befund = f"{label}: Stundenzeile 10:00 bei einer Größe ohne Tagesverlauf"
+    assert not ok and fehler == [f"HTML: {befund}", f"Text: {befund}"], fehler
+
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+def test_ac12_pruefer_besteht_gegen_die_orte_mail(rig, netz, lang):  # noqa: F811
+    uid = _uid("sd12o")
+    try:
+        preset = _vergleich_briefing(uid, netz, [SD], lang=lang)
+        _vergleich_lauf(rig, uid, netz, a=(25.0, 20.0), b=(10.0, 20.0))
+        ok, fehler, _ = _pruefer().validate_message(_mail(rig), preset, "vergleich")
+        assert ok, fehler
+        ohne = {**preset, "display_config": {
+            **preset["display_config"], "active_metrics": [BOE]}}
+        ok, fehler, _ = _pruefer().validate_message(_mail(rig), ohne, "vergleich")
+        assert not ok and any("ohne aktive Alarmquelle" in f for f in fehler), fehler
+        nie = {**preset, "display_config": {
+            **preset["display_config"], "ampel": {"template": "allgemein"}}}
+        ok, fehler, _ = _pruefer().validate_message(_mail(rig), nie, "vergleich")
+        assert not ok and any("steht auf nie" in f for f in fehler), fehler
+    finally:
+        clean_compare_user(uid)
+
 
 def test_ac12_staging_anker_loest_den_schnee_alarm_im_trip_aus(rig, netz):  # noqa: F811
     from services.staging_weather_anchor import set_weather_anchor
