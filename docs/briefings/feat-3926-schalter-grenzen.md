@@ -1,7 +1,7 @@
 ---
 spec_file: docs/specs/fast/feat-3926-schalter-grenzen.md
-spec_sha256: 867d18bee9c2762377e54c896525860f2928ef94b935a6680c9fc5aa7defba3f
-spec_frozen_sha256: 1e4fc542072ad79ccff594e63dd30327b55eebb40197540ed5087286984ea43b
+spec_sha256: b23ba00dbf22579f8b22585a1e8437d2e8d8fe7c763f1c0ce020db6d5cf7b9f6
+spec_frozen_sha256: 6382b890538166ce5adf652f303affe85e17f7d839fbc05205c4c8a143000083
 ---
 
 # PO-Briefing: feat-3926-schalter-grenzen
