@@ -1,0 +1,52 @@
+{
+  "verified_commit": "e979242059e7583ca45701fee5dc4865ffc8e8c5",
+  "findings": [
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/api/scheduler/trips/<id>/send, /api/scheduler/compare-presets/<id>/send",
+      "evidence": "Trip-Briefing und Orte-Mail auf Staging e97924205 echt zugestellt (DE und EN, staging_mail_pruefen.py --typ trip/compare), Mail-Pr\u00fcfer je Exit 0. Fall 'alle Stunden 0' selbst: Kern-Test test_3936 (gestellte Wetterdaten).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "/api/briefings/{id}/test-alert",
+      "evidence": "Abweichungs-Alarm Trip und Vergleich auf Staging zugestellt (DE und EN, --typ deviation-trip/deviation-compare), Pr\u00fcfer je Exit 0. Vergleich 0 gegen 2400 m: Kern-Test test_3936.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Erweiterte Mail-Pr\u00fcfer laufen gegen zugestellte Staging-Mails ohne Fehlalarm (Exit 0, DE und EN), auch mit --windrichtung f\u00fcr Briefing und Vergleich. Der Befund-Fall ist per Kern-Test belegt.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1, AC-2, AC-4, AC-6",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Nur per Kern-Test belegt, nicht auf Staging gesehen: dort liefert keine Quelle eine Schneefallgrenze mit Wert (#3941), so in der Spec vorgesehen. test_3936_schneefallgrenze_null.py: 59 bestanden, 0 Fehler, 0 \u00fcbersprungen.",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-23T09:57:41.867812+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Trip-, Orte- und Abweichungs-Alarm-Mails DE/EN auf Staging zugestellt und gepr\u00fcft; Schneefallgrenzen-Werte per Kern-Test (#3941)",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Trip-, Orte- und Abweichungs-Alarm-Mails DE/EN auf Staging zugestellt und gepr\u00fcft; Schneefallgrenzen-Werte per Kern-Test (#3941)",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-23T09:57:41.867812+00:00"
+    }
+  }
+}
