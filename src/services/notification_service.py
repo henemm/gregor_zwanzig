@@ -16,7 +16,7 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING, Optional
 from zoneinfo import ZoneInfo
 
-from app.ampel import resolve_ampel
+from app.ampel import ampel_mit_bezug, bezug_fuer, resolve_ampel
 from app.config import Settings
 from i18n import Lang, resolve_user_lang, t
 from i18n.format import fmt_date_numeric
@@ -1192,9 +1192,8 @@ class NotificationService:
         # `date.today()` waere um Mitternacht ein `ambient_clock`-Rueckfall
         # (Issue #1402) und koennte bei einer Tour ausserhalb der Serverzone
         # die falsche Etappe treffen.
-        stage_number = _stage_number_for_date(
-            trip, stage_date if stage_date is not None else trip_local_today(trip, now_utc),
-        )
+        tag = stage_date if stage_date is not None else trip_local_today(trip, now_utc)
+        stage_number = _stage_number_for_date(trip, tag)
         alert_msg = to_alert_message(
             changes, weather, trip.name, tz=alert_tz, stand_at=stand_at,
             reference_at=reference_at,
@@ -1202,8 +1201,10 @@ class NotificationService:
             anchor_segments=anchor_weather,
             format_modes=_alert_format_modes(trip.display_config),
             indicator_keys=_alert_indicator_keys(trip.display_config),
-            # Issue #2792 S1c-4b: Einstieg Alarm-Pfad, Ampel des Trips.
-            ampel=resolve_ampel(trip),
+            # Issue #2792 S1c-4b: Einstieg Alarm-Pfad, Ampel des Trips; Issue
+            # #3944: relative Grenzen auf die hoechste Stelle der Etappe.
+            ampel=ampel_mit_bezug(
+                resolve_ampel(trip), bezug_fuer(trip.get_stage_for_date(tag))),
         )
         if not alert_msg.events and not alert_msg.onset_shift_events:
             # Issue #2408: alle Δ-Ereignisse unauflösbar -- keine leere

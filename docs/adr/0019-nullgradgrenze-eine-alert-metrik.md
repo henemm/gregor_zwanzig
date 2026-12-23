@@ -51,3 +51,14 @@ Briefing-Metrik unberührt.
 - **Folgepflichten:** Keine zweite Nullgradgrenze-/Schneefallgrenze-Alert-Metrik
   einführen; neue Winter-Alert-Metriken müssen gegen diesen ADR geprüft werden.
   *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*
+
+## Nachtrag 2026-12-23 (#3944): Schneefallgrenze ist eigenständige Alarm-Metrik
+
+Die unter „Verworfene Alternativen“ verlangte neue Spezifikation liegt vor (Spec
+`feat_2799_s7_ampel_weitere`, freigegeben 2026-11-28; Teil-Spec `feat-3944-alarm-hoehengrenzen`):
+
+- **Schneefallgrenze ist eigenständige Alarm-Metrik** über `snowfall_limit_m`. Sie alarmiert nach Farbwechsel
+  der Profil-Ampel (ADR-0106) und wird über die Metrik selbst aktiviert.
+- `AlertMetric.SNOW_LINE` bleibt der tote Alt-Wert für die Nullgradgrenze und wird nicht wiederbelebt.
+- Die Schwellen 600/400/200 m lösen keinen Alarm für die Nullgradgrenze mehr aus; auch sie folgt dem Farbwechsel.
+- Die Folgepflicht „keine zweite Nullgradgrenze-/Schneefallgrenze-Alert-Metrik“ ist für diese eine Metrik aufgehoben.

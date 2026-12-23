@@ -3,7 +3,7 @@
 // lesbaren Reiters, gemessen an der GERENDERTEN Zeile des echten geteilten
 // Reiters (shared/AlarmeTab.svelte, SSR ueber den F7-Pruefstand), nicht an der
 // Hilfsfunktion:
-//   F202 — D4-Zeile (Nullgradgrenze) ohne gespeicherten Eintrag zeigt
+//   F202 — D4-Zeile (Beginn-Verschiebung) ohne gespeicherten Eintrag zeigt
 //          „Standard" (wie heute, Spec §1: „ohne Eintrag ‚standard‘").
 //   F203 — Orts-Vergleich ohne `ampel.template` mit Profil `summer_trekking`
 //          zeigt die Vorgabe der Vorlage „alpen-trekking" (wie Python
@@ -28,19 +28,19 @@ const zelle = (html: string, metric: string): string => {
 	return m![1].trim();
 };
 
-test('F202 Trip: Nullgradgrenze ohne gespeicherte Stufe zeigt „Standard", nicht „Aus"', () => {
+test('F202 Trip: Beginn-Verschiebung ohne gespeicherte Stufe zeigt „Standard", nicht „Aus"', () => {
 	const html = alarmeRoute({
-		activeMetrics: ['freezing_level', 'thunder_onset'],
+		activeMetrics: ['precipitation_heavy_onset', 'thunder_onset'],
 		metricLevels: { thunder_onset: 'off' }
 	});
-	assert.equal(zelle(html, 'freezing_level'), 'Standard', 'ohne Eintrag gilt „standard" (D4, wie heute)');
+	assert.equal(zelle(html, 'precipitation_heavy_onset'), 'Standard', 'ohne Eintrag gilt „standard" (D4, wie heute)');
 	assert.equal(zelle(html, 'thunder_onset'), 'Aus', 'Kontrolle: ein gespeichertes „off" bleibt „Aus"');
 });
 
 test('F202 EN: derselbe Rueckfall in der Nutzersprache', () => {
 	locale.set('en');
-	const html = alarmeRoute({ activeMetrics: ['freezing_level'], metricLevels: {} });
-	assert.equal(zelle(html, 'freezing_level'), 'Standard');
+	const html = alarmeRoute({ activeMetrics: ['precipitation_heavy_onset'], metricLevels: {} });
+	assert.equal(zelle(html, 'precipitation_heavy_onset'), 'Standard');
 });
 
 // Vorlagen-Antwort mit unterscheidbarer Vorgabe fuer Boeen: allgemein orange,

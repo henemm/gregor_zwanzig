@@ -39,7 +39,7 @@ from tests.helpers.alert_log_fixtures import (
 from tests.helpers.compare_briefings import write_compare_briefings
 from tests.helpers.kanal_fake_transporte import KanalRig, kanal_auswahl, premium_profil_schreiben
 from tests.tdd.test_alarm_ampel_randpfade import (
-    _FARBPAAR, _Quelle, _alarm_eintraege, _ampel, _eingangs_datensaetze, _profil, _trip,
+    _Quelle, _alarm_eintraege, _ampel, _eingangs_datensaetze, _profil, _trip,
     _trip_lauf,
 )
 
@@ -315,17 +315,16 @@ def test_f104_gebuendelte_mailtabelle_traegt_farbpaare_alt_nach_neu(rig):
         assert falsch not in texte["html"], texte["html"]
 
 
-def test_f104_nullgradgrenze_sms_traegt_kein_farbpaar(rig):
-    """AC-12 / §4: GIVEN Nullgradgrenze „standard" (Δ 400 m) / WHEN sie von
-    3000 auf 2550 m faellt / THEN geht eine SMS hinaus, und sie traegt KEIN
-    Farbpaar ``:X>Y`` (D4 bleibt wie vor S2)."""
+def test_f104_nullgradgrenze_sms_traegt_das_farbpaar(rig):
+    """Umgestellt mit #3944 (vorher Δ-Alarm ohne Farbpaar): GIVEN hoechste
+    Stelle 1000 m / WHEN die Nullgradgrenze von 1250 (gelb) auf 800 m (orange)
+    faellt / THEN geht eine SMS hinaus, und sie traegt das Farbpaar ``:Y>O``."""
     uid = _uid("d4-sms")
     trip = _trip("trip-d4s", metrics=("freezing_level",), levels={"freezing_level": "standard"})
     trip.alert_channels = kanal_auswahl("sms")
-    texte = _rig_lauf(rig, uid, trip, {"freezing_level_m": 3000}, {"freezing_level_m": 2550})
+    texte = _rig_lauf(rig, uid, trip, {"freezing_level_m": 1250}, {"freezing_level_m": 800})
     assert "sms" in texte, f"Nullgradgrenzen-SMS nicht zugestellt: {rig!r}"
-    assert "FZ3000->2550" in texte["sms"], texte["sms"]
-    assert not _FARBPAAR.search(texte["sms"]), f"D4-SMS mit Farbpaar: {texte['sms']!r}"
+    assert "FZ1250->800:Y>O" in texte["sms"], texte["sms"]
 
 
 # ═══════ F105 — gemischte Meldung: hoechste Dringlichkeit, Kanal-Schwelle ════

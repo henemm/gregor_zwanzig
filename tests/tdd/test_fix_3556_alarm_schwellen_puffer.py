@@ -218,6 +218,7 @@ _PUFFER = {
     "precip_sum_mm": 0.5, "wind_max_kmh": 3.0, "gust_max_kmh": 3.0,
     "temp_max_c": 1.0, "temp_min_c": 1.0, "snow_new_sum_cm": 1.0,
     "visibility_min_m": 100.0, "uv_index_max": 1.0, "thunder_level_max": 0.0,
+    "freezing_level_m": 50.0, "snowfall_limit_m": 50.0,  # #3944
 }
 
 

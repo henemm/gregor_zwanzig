@@ -10,6 +10,7 @@ import dataclasses
 import logging
 from datetime import datetime, timedelta, timezone
 
+from app.ampel import AMPEL_RELATIV, ampel_mit_bezug
 from app.metric_catalog import (
     ONSET_AGGREGATION, get_cmp, metric_and_aggregation_for_field,
     metric_id_for_field_direction,
@@ -616,6 +617,9 @@ def to_multi_point_alert_message(
     multi = len(groups) > 1
     for location_name, changes, point in groups:
         point_tz = (location_tzs or {}).get(location_name) or _tz_for_location(point, tz)
+        # Issue #3944: relative Grenzen je Ort auf dessen Hoehe und Tagesfenster.
+        ort_ampel = ampel_mit_bezug(ampel, getattr(point, "bezug_m", None))
+        fenster = tuple(map(_as_utc, getattr(point, "fenster", None) or ())) or None
         for ch in changes:
             # Issue #1468: derselbe eigene Formatierpfad wie im Trip-Zweig --
             # der Ortsvergleich erbt den Beginn-Alarm ohne Zweitlogik.
@@ -641,7 +645,7 @@ def to_multi_point_alert_message(
                 **_hour_fields(
                     metric_id, ch, getattr(point, "timeseries", None),
                     getattr((anchor_points or {}).get(location_name), "timeseries", None),
-                    point_tz, ampel=ampel,
+                    point_tz, fenster if metric_id in AMPEL_RELATIV else None, ampel=ort_ampel,
                 ),
             ))
     collective_label = ", ".join(name for name, _changes, _point in groups)

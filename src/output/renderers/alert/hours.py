@@ -10,9 +10,12 @@ from __future__ import annotations
 import logging
 import re
 
+from app.ampel import AMPEL_RELATIV
 from app.metric_catalog import get_metric
 from i18n import Lang
-from output.renderers.email.helpers import _AMPEL_CAPABLE_METRIC_IDS
+from output.metric_format import ist_kein_wert
+from output.renderers.email.design_tokens import tone_css
+from output.renderers.email.helpers import _AMPEL_CAPABLE_METRIC_IDS, ampel_level
 from utils.timezone import _as_utc, local_fmt
 
 from .model import AlertHourRow
@@ -36,7 +39,7 @@ def _numeric(metric_id: str, raw) -> float | None:
     if metric_id == "thunder":
         from output.metric_format import thunder_ordinal
         return float(thunder_ordinal(raw))
-    return raw
+    return None if ist_kein_wert(metric_id, raw) else raw  # ADR-0127: 0 = kein Wert
 
 
 def _stage(metric_id: str, value, *, ampel: dict) -> int | None:
@@ -44,7 +47,7 @@ def _stage(metric_id: str, value, *, ampel: dict) -> int | None:
     durchgereichten Ampel, Issue #2792 S1c-1)."""
     if metric_id == "thunder":
         return int(round(value))
-    from output.renderers.email.helpers import _AMPEL_STAGE_ORDER, ampel_level
+    from output.renderers.email.helpers import _AMPEL_STAGE_ORDER
     level = ampel_level(metric_id, value, ampel=ampel)
     return _AMPEL_STAGE_ORDER.index(level) if level in _AMPEL_STAGE_ORDER else None
 
@@ -131,7 +134,8 @@ def affected_hours(
     dp_field = get_metric(metric_id).dp_field
     series = _series(fresh_ts, dp_field, metric_id, window)
     old = _series(anchor_ts, dp_field, metric_id, None) if anchor_ts is not None else {}
-    level_metric = metric_id in _LEVEL_METRICS
+    relativ = metric_id in AMPEL_RELATIV and "bezug_m" in ampel  # Issue #3944
+    level_metric = metric_id in _LEVEL_METRICS or relativ
     rng = _affected_range(
         metric_id, series, old, threshold, value_from, level_metric, ampel=ampel)
     if not rng:
@@ -143,7 +147,11 @@ def affected_hours(
             reverse=True,
         )[:MAX_ROWS]
         shown = sorted(ranked, key=lambda h: h[0])
-    rows = tuple(AlertHourRow(local_fmt(t, tz), o, n) for t, o, n in shown)
+    farben = [
+        tuple(ampel_level(metric_id, v, ampel=ampel) for v in (o, n)) if relativ else (None, None)
+        for _t, o, n in shown]
+    rows = tuple(
+        AlertHourRow(local_fmt(t, tz), o, n, *f) for (t, o, n), f in zip(shown, farben))
     return {
         "hours": rows,
         "hours_range": (local_fmt(rng[0][0], tz), local_fmt(rng[-1][0], tz)),
@@ -185,19 +193,24 @@ def mode_for(metric_id: str, modes: dict | None) -> str:
     return (modes or {}).get(get_metric(metric_id).col_key, "raw")
 
 
+def _getoent(zelle: str, farbe: str | None, *, html: bool) -> str:
+    """Issue #3944: Zahl mit der Farbe ihrer Stunde hinterlegt, wie die Zelle
+    im Briefing (gruen und Klartext bleiben ohne)."""
+    if not html or farbe not in ("yellow", "orange", "red"):
+        return zelle
+    return f'<span style="background:{tone_css(farbe)[0]};padding:0 4px;">{zelle}</span>'
+
+
 def row_parts(
     e, row: AlertHourRow, modes: dict | None, *, html: bool,
     indicators: frozenset = frozenset(), ampel: dict, lang: Lang = "de",
 ) -> list[str]:
     """`[alt, neu]` bzw. `[neu]` (ohne Anker) als Zellen (HTML: Markup)."""
     mode = mode_for(e.metric_id, modes)
-    parts = [format_cell(
-        e.metric_id, row.value_to, mode, html=html, indicators=indicators, ampel=ampel,
-        lang=lang,
-    )]
-    if row.value_from is not None:
-        parts.insert(0, format_cell(
-            e.metric_id, row.value_from, mode, html=html, indicators=indicators,
-            ampel=ampel, lang=lang,
-        ))
-    return parts
+    return [
+        _getoent(format_cell(
+            e.metric_id, wert, mode, html=html, indicators=indicators, ampel=ampel, lang=lang,
+        ), farbe, html=html)
+        for wert, farbe in ((row.value_from, row.farbe_from), (row.value_to, row.farbe_to))
+        if wert is not None
+    ]

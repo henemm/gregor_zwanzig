@@ -20,7 +20,7 @@
 {"id": "confidence", "label_de": "Sicherheit", "alert_label": "", "compact_label": "Conf", "col_label": "Conf", "sms_code": "", "sms_multi_symbols": [], "kuerzel": []},
 {"id": "thunder", "label_de": "Gewitter", "alert_label": "Gewitter", "compact_label": "TH", "col_label": "Thdr", "sms_code": "TH", "sms_multi_symbols": [], "kuerzel": ["TH", "TH+"]},
 {"id": "cape", "label_de": "Gewitterenergie (CAPE)", "alert_label": "CAPE", "compact_label": "CP", "col_label": "CAPE", "sms_code": "CP", "sms_multi_symbols": [], "kuerzel": ["CP"]},
-{"id": "snowfall_limit", "label_de": "Schneefallgrenze", "alert_label": "0°-Grenze", "compact_label": "SL", "col_label": "SnowL", "sms_code": "SL", "sms_multi_symbols": [], "kuerzel": ["SL"]},
+{"id": "snowfall_limit", "label_de": "Schneefallgrenze", "alert_label": "Schneefallgrenze", "compact_label": "SL", "col_label": "SnowL", "sms_code": "SL", "sms_multi_symbols": [], "kuerzel": ["SL"]},
 {"id": "precip_type", "label_de": "Niederschlagsart", "alert_label": "", "compact_label": "PT", "col_label": "PType", "sms_code": "PT", "sms_multi_symbols": [], "kuerzel": ["PT"]},
 {"id": "cloud_total", "label_de": "Bewölkung", "alert_label": "", "compact_label": "CT", "col_label": "Cloud", "sms_code": "CT", "sms_multi_symbols": [], "kuerzel": ["CT"]},
 {"id": "cloud_low", "label_de": "Tiefe Wolken", "alert_label": "", "compact_label": "CL", "col_label": "CldLow", "sms_code": "CL", "sms_multi_symbols": [], "kuerzel": ["CL"]},

@@ -18,10 +18,14 @@ class AlertHourRow:
 
     `time`: "HH:MM" in ORTSZEIT. `value_from`: Wert der ALTEN Reihe (`None` =
     kein Anker). Stufenmetriken (Gewitter) tragen die Ordinale 0..3; die
-    Darstellung (Wort/Zahl/Punkt) bildet der Renderer."""
+    Darstellung (Wort/Zahl/Punkt) bildet der Renderer. `farbe_from`/`farbe_to`
+    (Issue #3944): nur Nullgrad-/Schneefallgrenze, Farbe nach der Hoehe DIESES
+    Orts bzw. dieser Etappe -- die Nachricht traegt nur eine Ampel fuer alle."""
     time: str
     value_from: float | None
     value_to: float
+    farbe_from: str | None = None
+    farbe_to: str | None = None
 
 
 @dataclass(frozen=True)

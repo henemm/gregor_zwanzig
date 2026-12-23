@@ -30,7 +30,7 @@ ENGLISCH = {
     "confidence": ("Confidence", ""),
     "thunder": ("Thunderstorm", "Thunder"),
     "cape": ("Thunderstorm energy (CAPE)", "CAPE"),
-    "snowfall_limit": ("Snow line", "0° line"),
+    "snowfall_limit": ("Snow line", "Snow line"),  # #3944: eigene Alarmgroesse
     "precip_type": ("Precipitation type", ""),
     "cloud_total": ("Cloud cover", ""),
     "cloud_low": ("Low clouds", ""),
@@ -68,7 +68,7 @@ DEUTSCH = {
     "confidence": ("Sicherheit", "Sicherheit"),
     "thunder": ("Gewitter", "Gewitter"),
     "cape": ("Gewitterenergie (CAPE)", "CAPE"),
-    "snowfall_limit": ("Schneefallgrenze", "0°-Grenze"),
+    "snowfall_limit": ("Schneefallgrenze", "Schneefallgrenze"),  # #3944: "0°-Grenze" war falsch
     "precip_type": ("Niederschlagsart", "Niederschlagsart"),
     "cloud_total": ("Bewölkung", "Bewölkung"),
     "cloud_low": ("Tiefe Wolken", "Tiefe Wolken"),

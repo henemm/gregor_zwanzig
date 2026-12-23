@@ -582,7 +582,7 @@ Scheibe 3 (#1170). Scheduler: `POST /api/scheduler/compare-alert-checks`, Go-Cro
 
 3. **Symmetrische Δ-Erkennung**
    - `WeatherChangeDetectionService.detect_changes(cached, fresh, include_absolute=False)` — nur Δ, keine absoluten Regeln im Alert-Pfad
-   - Schwellen Slice 1 (MetricCatalog-Defaults): Temp ±5°C, Wind/Böen ±20 km/h, Regen ±10 mm, Nullgradgrenze ±200 m (Issue #959/ADR-0019: einzige Winter-Alert-Metrik ist `freezing_level`)
+   - Schwellen Slice 1 (MetricCatalog-Defaults): Temp ±5°C, Wind/Böen ±20 km/h, Regen ±10 mm, Nullgradgrenze ±200 m (Issue #959/ADR-0019: einzige Winter-Alert-Metrik war `freezing_level`; seit #3944 alarmieren Nullgrad- und Schneefallgrenze nach Farbwechsel, siehe ADR-0019 Nachtrag)
    - **Gewitter (`thunder_level_max`) ist seit #1460 T1 (ADR-0043) kein Δ-Schwellenwert mehr,
      sondern eine Niveau-Prüfung:** einzige Gefahrenstufen-Größe (`ThunderLevel` NONE/MED/HIGH),
      die Empfindlichkeitsstufe (`entspannt`/`standard`/`sensibel`) entscheidet, welches Niveau

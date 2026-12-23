@@ -71,6 +71,13 @@ _GRENZEN = {
                   "visibility": ((500, 1000, 2000), X), "uv_index": (X, (3, 6, 8)),
                   "fresh_snow": (X, (10, 20, 30))},
 }
+# Issue #3944: Grenzen relativ zur hoechsten Stelle der Etappe bzw. zur Ortshoehe; die Mail
+# zeigt m ueber Meer (Bezug: ``_bezuege``). Alle Vorlagen gleich ausser den zwei genannten.
+_RELATIV = ("freezing_level", "snowfall_limit")
+_GRENZEN_RELATIV = {"alpen-trekking": (((-300, 0, 300), X), ((-500, 0, 300), X)),
+                    "skitouren": ((X, (300, 800, 1500)), (X, (0, 300, 800)))}
+for _tid, _metriken in _GRENZEN.items():
+    _metriken.update(zip(_RELATIV, _GRENZEN_RELATIV.get(_tid, (((-300, 0, 300), X),) * 2)))
 # "Alarm ab" der Vorlagen: ueberall orange, ausser (Vorlage, Metrik) hier = nie ("*" = jede).
 _ALARM_AB_NIE = {("*", "uv_index"), ("wintersport", "fresh_snow")}
 _PROFIL = {"summer_trekking": "alpen-trekking"}  # Orts-Vergleich ``profil`` -> Vorlage
@@ -86,6 +93,8 @@ _LABELS = {
     "Sicht": ("visibility", "unten"), "Visib": ("visibility", "unten"),
     "UV-Index": ("uv_index", "oben"), "UV index": ("uv_index", "oben"),
     "Gewitter": ("thunder", "stufe"), "Thunder": ("thunder", "stufe"),
+    "Nullgradgrenze": ("freezing_level", "beide"), "Freezing lvl": ("freezing_level", "beide"),
+    "Schneefallgrenze": ("snowfall_limit", "beide"), "Snow line": ("snowfall_limit", "beide"),
 }
 # Aktivierung je Ereignis (gemessen #3625 F011): Trip = Eintrag mit ``enabled`` in
 # ``display_config.metrics`` (eine der IDs genuegt; ``temperature_cold`` mit
@@ -95,7 +104,9 @@ _TRIP_AKTIV = {("gust", "oben"): ("gust",), ("precipitation", "oben"): ("precipi
                ("temperature", "unten"): ("temperature_cold", "temperature"),
                ("temperature", "oben"): ("temperature",), ("wind", "oben"): ("wind",),
                ("fresh_snow", "oben"): ("fresh_snow",), ("visibility", "unten"): ("visibility",),
-               ("uv_index", "oben"): ("uv_index",), ("thunder", "stufe"): ("thunder",)}
+               ("uv_index", "oben"): ("uv_index",), ("thunder", "stufe"): ("thunder",),
+               ("freezing_level", "beide"): ("freezing_level",),
+               ("snowfall_limit", "beide"): ("snowfall_limit",)}
 _ORTE_AKTIV = {("gust", "oben"): ("gust_max_kmh", "max"),
                ("precipitation", "oben"): ("precip_sum_mm", "sum"),
                ("temperature", "unten"): ("temp_min_c", "min"),
@@ -104,7 +115,9 @@ _ORTE_AKTIV = {("gust", "oben"): ("gust_max_kmh", "max"),
                ("fresh_snow", "oben"): ("snow_new_sum_cm", "sum"),
                ("visibility", "unten"): ("visibility_min_m", "min"),
                ("uv_index", "oben"): ("uv_index_max", "max"),
-               ("thunder", "stufe"): ("thunder_level_max", "max")}
+               ("thunder", "stufe"): ("thunder_level_max", "max"),
+               ("freezing_level", "beide"): ("freezing_level_m", "min"),
+               ("snowfall_limit", "beide"): ("snowfall_limit_m", "min")}
 # Grundauswahl, die der Trip-Ladepfad ohne eigene Liste einsetzt (gemessen #3625 F017):
 # ``metrics`` leer/fehlt bzw. ``display_config: null`` -> Registerstandard; Schluessel
 # ``display_config`` fehlt (oder traegt nur ``placements``) -> Standard je
@@ -114,7 +127,8 @@ _TRIP_STANDARD = ("temperature", "wind", "gust", "precipitation", "thunder", "fr
                   "visibility", "temperature_day_low", "temperature_day_high")
 _BASIS = ("temperature", "wind", "gust", "precipitation")
 _TRIP_OHNE_DC = {"allgemein": (*_BASIS, "rain_probability"),
-                 "summer_trekking": (*_BASIS, "thunder", "rain_probability", "visibility", "uv_index"),
+                 "summer_trekking": (*_BASIS, "thunder", "rain_probability", "visibility", "uv_index",
+                                     *_RELATIV),
                  "wandern": (*_BASIS, "rain_probability", "uv_index"),
                  "wintersport": (*_BASIS, "visibility", "fresh_snow")}
 # Groessen mit zwei Formen an der E-Mail-Stelle (Roh/Einfach-Ampelpunkt, Katalog #3156);
@@ -130,6 +144,9 @@ _FORMNAME = {"punkt": "Einfach (Ampelpunkt)", "wort": "Einfach (Wort)", "zahl": 
              "zahl+punkt": "Roh (Zahl mit Ampelpunkt)"}
 _ZAHL = re.compile(r"[−-]?\d+(?:[.,]\d+)?")
 _WERTE = re.compile(r"([−-]?\d+(?:[.,]\d+)?)[^\d→]*→\s*([−-]?\d+(?:[.,]\d+)?)")
+_PFEILWERTE = re.compile(r"(.+?) [↑↓→] (.+)")
+# #3944: Zahl der Nullgrad-/Schneefallgrenze, mit der Farbe ihrer Stunde hinterlegt.
+_GETOENT = re.compile(r'<span style="background:#[0-9a-fA-F]{6};padding:0 4px;">([^<]*)</span>')
 _SATZFARBEN = re.compile(r"(?:von|from) (\w+) (?:auf|to) (\w+)|(?:weiter|still) (\w+),")
 _ZEILE = re.compile(r"^(\d\d:\d\d) \| (.+)$")
 _NOTIZ = re.compile(r"^(?:betroffen|affected) \d\d:\d\d–\d\d:\d\d$")
@@ -167,7 +184,7 @@ def _html_ereignisse(text: str, lang: str) -> list[dict]:
                          tab[2], re.S)
         if kopf:
             links, rechts = _html.unescape(kopf[1]), _html.unescape(kopf[2])
-            if not _weiche(evs, links, rechts, lang):
+            if not (_einzel_ampel(evs, links, rechts, lang) or _weiche(evs, links, rechts, lang)):
                 evs.append(_ereignis(links, rechts.split(" → ")))
             continue
         if "margin:4px 0 8px" not in tab[1] or not evs:
@@ -191,6 +208,27 @@ def _weiche(evs: list[dict], links: str, rechts: str, lang: str) -> bool:
     return bool(treffer) and _ds.anhaengen(evs[-1] if evs else None, treffer[1], links, rechts)
 
 
+def _einzel_ampel(evs: list[dict], links: str, rechts: str, lang: str) -> bool:
+    """#3944: Einzel-Karte eines Farb-Alarms (EIN Ereignis): ``Label · Einheit`` /
+    ``alt ↑|↓ neu``, dann ``Änderung Δ`` / ``farbe → farbe``, dann ``Wo & wann``. Die
+    Farbzeile macht die vorige Karte zum Ampel-Ereignis; True = Zeile verbraucht."""
+    ev, wort = evs[-1] if evs else None, _ds.WORTE[lang]
+    if ev is None:
+        return False
+    if ev.get("einzel"):
+        return links == wort["wo"]
+    farben = rechts.split(" → ")
+    if not (links.startswith(wort["aenderung"] + " ") and len(farben) == 2
+            and set(farben) <= set(_FARBEN[lang])):
+        return False
+    label, _, einheit = ev["satz"].partition(" · ")
+    werte = _PFEILWERTE.fullmatch(ev.get("rechts") or " → ".join(ev["paar"]))
+    if label not in _LABELS or " · " in einheit or not werte:
+        return False
+    evs[-1] = {**_ereignis(f"{label} {werte[1]} → {werte[2]}", farben), "einzel": True}
+    return True
+
+
 def _sonderzeile(ev: dict, text: str) -> None:
     if text in _KOPF_STUNDEN:
         ev["kopf"] = True
@@ -206,6 +244,8 @@ def _text_ereignisse(text: str, lang: str) -> list[dict]:
             evs[-1]["zeilen"].append((zeile_m[1], zeile_m[2].split(" → ")))
         elif evs and (zeile in _KOPF_STUNDEN or _NOTIZ.match(zeile)):
             _sonderzeile(evs[-1], zeile)
+        elif ": " in zeile and not zeile_m and _einzel_ampel(evs, *zeile.split(": ", 1), lang):
+            continue
         elif paar and not zeile_m and {paar[1], paar[2]} <= set(_FARBEN[lang]):
             evs.append(_ereignis(zeile[:paar.start()], (paar[1], paar[2])))
         elif ": " in zeile and not zeile_m:  # #3691: Schwellen-Aufbau "Kopf: Wert"
@@ -258,7 +298,33 @@ def _grenzen(konfig: dict, mid: str, kontext: str):
     return tid, unten, oben
 
 
+def _bezuege(konfig: dict, kontext: str, werte: tuple, unten, oben) -> list[float]:
+    """#3944: moegliche Bezugshoehen einer relativen Grenze. Trip: hoechster Wegpunkt je
+    Etappe (die Mail nennt die Etappe nicht sicher, eine muss passen). Vergleich: die
+    Einstellung traegt nur ``location_ids``, darum jeder Bezug, an dem eine der beiden
+    Farben kippt -- gemeldet wird nur ein Farbpaar, das es bei KEINER Hoehe gibt."""
+    if kontext != "vergleich":
+        hoehen = [[w["elevation_m"] for w in s.get("waypoints") or []
+                   if w.get("elevation_m") is not None] for s in konfig.get("stages") or []]
+        return [max(h) for h in hoehen if h]
+    kipp = [w - g for w in werte for g in (*unten, *oben) if g is not None]
+    return [b + d for b in kipp for d in (-0.5, 0, 0.5)]
+
+
+def _soll_farben(konfig: dict, mid: str, seite: str, kontext: str, werte: tuple, ist: tuple):
+    """(Vorlage, Soll-Farbpaar); bei relativen Grenzen das zum Ist passende, sofern moeglich."""
+    tid, unten, oben = _grenzen(konfig, mid, kontext)
+    if mid not in _RELATIV:
+        return tid, tuple(_stufe(w, unten, oben, seite) for w in werte)
+    paare = [tuple(_stufe(w - b, unten, oben, seite) for w in werte)
+             for b in _bezuege(konfig, kontext, werte, unten, oben)]
+    return tid, ist if ist in paare else (paare[0] if paare else None)
+
+
 def _stufe(wert: float, unten, oben, seite: str) -> str:
+    if seite == "beide":
+        folge = ("green", "yellow", "orange", "red")
+        return max((_stufe(wert, unten, oben, s) for s in ("oben", "unten")), key=folge.index)
     if seite == "oben":
         treffer = [f for f, g in zip(("red", "orange", "yellow"), oben[::-1]) if g is not None and wert >= g]
     else:
@@ -273,10 +339,12 @@ def _ampel_fehler(ev: dict, label: str, teil: str, mid: str, seite: str, konfig:
     werte = _WERTE.search(teil)
     if not werte:
         return [f"{label}: Kopfzeile ohne Werte 'alt → neu': {teil!r}"]
-    tid, unten, oben = _grenzen(konfig, mid, kontext)
-    soll = tuple(_stufe(_zahl(w, lang), unten, oben, seite) for w in werte.groups())
     worte = {v: k for k, v in _FARBEN[lang].items()}
     ist = tuple(_FARBEN[lang].get(w) for w in ev["paar"])
+    tid, soll = _soll_farben(
+        konfig, mid, seite, kontext, tuple(_zahl(w, lang) for w in werte.groups()), ist)
+    if soll is None:
+        return [f"{label}: Ereignis zu {mid}, aber keine Etappe der Einstellung hat eine Höhe"]
     fehler = []
     if ist != soll:
         fehler.append(f"{label}: Kopfzeilen-Ampel bei Wert {werte[1]} → {werte[2]}: Ist-Farbe "
@@ -435,6 +503,8 @@ def _ist_form(teil: str, html: bool) -> str:
 def _form_fehler(ev: dict, label: str, mid: str, konfig: dict, kontext: str, html: bool):
     soll = _soll_form(konfig, mid, kontext, html)
     for zeit, teile in ev["zeilen"]:
+        if mid in _RELATIV:  # #3944: Toenung ist kein Ampelpunkt
+            teile = [_GETOENT.sub(r"\1", t) for t in teile]
         ist = next((f for f in (_ist_form(t, html) for t in teile) if f != soll), None)
         if ist:
             return [f"{label}: Stundenzeile {zeit} zeigt {_FORMNAME[ist]}, Soll-Form {_FORMNAME[soll]}"]

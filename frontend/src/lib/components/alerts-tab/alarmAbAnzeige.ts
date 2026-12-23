@@ -2,7 +2,7 @@
 // Tabelle „Alarm-Empfindlichkeit" ist bis S3a NUR LESBAR. Je Zeile steht die
 // wirksame Stufe „Alarm ab" aus `ampel.metrics.<id>.alarm_ab` (Abo-Wert, sonst
 // Vorgabe der Vorlage), Vorboten „kein Alarm (Vorbote)", die D4-Metriken
-// (Nullgradgrenze, Beginn-Verschiebung) ihre heutige Empfindlichkeitsstufe.
+// (Beginn-Verschiebung; Nullgradgrenze bis #3944) ihre heutige Empfindlichkeitsstufe.
 //
 // Reine Funktionen, EIN Code fuer Trip und Vergleich (context="route"|"vergleich").
 // Kein Browser-/SvelteKit-Import — lauffaehig unter node --experimental-strip-types.
@@ -37,17 +37,20 @@ const AMPEL_KATALOG_ID: Partial<Record<AlertMetric, string>> = {
 	temperature_change: 'temperature',
 	wind_change: 'wind',
 	visibility: 'visibility',
-	fresh_snow: 'fresh_snow'
+	fresh_snow: 'fresh_snow',
+	// #3944: `snow_line` ist der Altschluessel der Nullgradgrenze (ADR-0019).
+	freezing_level: 'freezing_level',
+	snow_line: 'freezing_level'
 };
 
-/** D4 (bis S7 auf der Δ-Logik): zeigen ihre heutige Stufe, nur lesbar. */
+/** D4 (auf der Δ-Logik): zeigen ihre heutige Stufe, nur lesbar. */
 const D4_METRIKEN: ReadonlySet<AlertMetric> = new Set<AlertMetric>([
-	'freezing_level',
-	'snow_line',
 	'thunder_onset',
 	'precipitation_heavy_onset'
 ]);
 
+/** #3944: Altstufe „off" schaltet weiter ab, neuer Schluessel zuerst (wie `alarmfaehige_felder`). */
+const STUFE_AN_AUS: readonly AlertMetric[] = ['freezing_level', 'snow_line'];
 /** Vorboten (ADR-0010) alarmieren nie. */
 const VORBOTEN: ReadonlySet<AlertMetric> = new Set<AlertMetric>(['humidity']);
 /** Kein eigener Ausloeser mehr (CAPE geht ueber die Gewitterstufe ein, ADR-0106 P1). */
@@ -107,7 +110,8 @@ export function alarmAbZeile(
 	if (VORBOTEN.has(metric)) return { art: 'vorbote' };
 	if (D4_METRIKEN.has(metric)) return { art: 'd4', level: levels[metric] ?? 'standard' };
 	const katalogId = AMPEL_KATALOG_ID[metric];
-	if (KEIN_AUSLOESER.has(metric) || !katalogId) return { art: 'ampel', stufe: 'never' };
+	const aus = STUFE_AN_AUS.includes(metric) && STUFE_AN_AUS.map((m) => levels[m]).find(Boolean) === 'off';
+	if (KEIN_AUSLOESER.has(metric) || !katalogId || aus) return { art: 'ampel', stufe: 'never' };
 	const abo = alarmAbAus(aboAmpel, katalogId);
 	if (abo) return { art: 'ampel', stufe: abo };
 	if (!vorlage) return { art: 'ampel', stufe: null };

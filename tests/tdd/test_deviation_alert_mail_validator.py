@@ -1109,9 +1109,12 @@ _FELD_ZU_LABEL = {"temp_max_c": ("temperature", "oben"), "temp_min_c": ("tempera
                   "wind_max_kmh": ("wind", "oben"), "gust_max_kmh": ("gust", "oben"),
                   "precip_sum_mm": ("precipitation", "oben"), "snow_new_sum_cm": ("fresh_snow", "oben"),
                   "visibility_min_m": ("visibility", "unten"), "uv_index_max": ("uv_index", "oben"),
-                  "thunder_level_max": ("thunder", "stufe")}
+                  "thunder_level_max": ("thunder", "stufe"),
+                  # #3944: beide Grenzen alarmieren nach Farbwechsel.
+                  "freezing_level_m": ("freezing_level", "beide"),
+                  "snowfall_limit_m": ("snowfall_limit", "beide")}
 _AMPEL_IDS = ["temperature", "wind", "gust", "precipitation", "thunder", "visibility", "uv_index",
-              "fresh_snow"]
+              "fresh_snow", "freezing_level", "snowfall_limit"]
 
 
 def _zufall_ampel(rnd, dc: dict) -> None:
@@ -1191,7 +1194,8 @@ def _zufall_orte(rnd) -> dict:
     dc = d["display_config"]
     if rnd.random() < 0.6:
         schluessel = ["gust_max_kmh", "precip_sum_mm", "temp_min_c", "temp_max_c", "wind_max_kmh",
-                      "uv_index_max", "visibility_min_m", "snow_new_sum_cm", "thunder_level_max", "gust"]
+                      "uv_index_max", "visibility_min_m", "snow_new_sum_cm", "thunder_level_max", "gust",
+                      "freezing_level_m", "snowfall_limit_m"]
         dc["active_metrics"] = rnd.sample(schluessel, rnd.randint(0, 4))
         if rnd.random() < 0.3:
             dc["active_metrics"].append(rnd.choice([{"metric_id": "gust", "aggregation": "max"},
@@ -1274,8 +1278,9 @@ def test_f012_handtabelle_gleich_den_produktvorlagen():
             e = AMPEL_TEMPLATES[tid]["metrics"][mid]
             assert unten == tuple(e["lower"].get(k) for k in ("red", "orange", "yellow")), (tid, mid)
             assert oben == tuple(e["upper"].get(k) for k in ("yellow", "orange", "red")), (tid, mid)
+        assert {"freezing_level", "snowfall_limit"} <= set(metriken), tid  # #3944
         for mid in ("temperature", "wind", "gust", "precipitation", "thunder", "visibility",
-                    "uv_index", "fresh_snow"):
+                    "uv_index", "fresh_snow", "freezing_level", "snowfall_limit"):
             ab = pruefer._alarm_ab({"display_config": {"ampel": {"template": tid}}}, mid, "trip")[1]
             assert ab == AMPEL_TEMPLATES[tid]["metrics"][mid]["alarm_ab"], (tid, mid)
 

@@ -39,7 +39,7 @@ from services.alert_channels import effective_alert_channels
 from services.compare_alert_channels import effective_compare_telegram_style
 from services.compare_alert_guard import is_silenced
 from services.compare_location_weather_source import CompareLocationWeatherSource
-from app.ampel import resolve_ampel
+from app.ampel import bezug_fuer, resolve_ampel
 from services.compare_preset_access import (
     load_compare_alert_presets,
     notification_service_for_preset,
@@ -802,6 +802,8 @@ class CompareAlertService:
         übernimmt `_finalize_triggered_state()` NUR für tatsächlich versendete
         Treffer, Issue #1170)."""
         loc, cached = auftrag["loc"], auftrag["cached"]
+        # Issue #3944: Ortshoehe = Bezug der relativen Grenzen (auch Stundenzeilen).
+        fresh_point = dataclasses.replace(fresh_point, bezug_m=bezug_fuer(loc))
         entity_id = f"{preset_id}:{auftrag['location_id']}"
         state_svc = AlertStateService(user_id=self._user_id)
         alert_state = state_svc.load(entity_id)
