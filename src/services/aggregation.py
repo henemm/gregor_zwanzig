@@ -68,6 +68,14 @@ class AggregatedSummary:
     cloud_cover: AggregatedValue = field(default_factory=lambda: AggregatedValue(None))
 
 
+def _schneefallgrenze(dp: ForecastDataPoint) -> Optional[float]:
+    """Schneefallgrenze; gerundet <= 0 heisst "kein Wert" (#3936, ADR-0127)."""
+    from output.metric_format import ist_kein_wert
+
+    wert = dp.snowfall_limit_m
+    return None if wert is None or ist_kein_wert("snowfall_limit", wert) else wert
+
+
 class AggregationService:
     """
     Service for aggregating forecast data across multiple waypoints.
@@ -198,7 +206,7 @@ class AggregationService:
         # Aggregate snowfall limit
         summary.snowfall_limit = self._aggregate_metric(
             all_points,
-            lambda dp: dp.snowfall_limit_m,
+            _schneefallgrenze,
             AggregationFunc.MIN,  # Lowest limit is most relevant
         )
 

@@ -300,17 +300,17 @@ def test_ausblick_etappe_ohne_hoehe_absolut_neutral_kein_fehler():
 
 
 def test_ausblick_schneefallgrenze_null_bleibt_strich():
-    """AC-5 (Sonderfall Schneefallgrenze): ohne Wert bleibt "–", der Wert 0
-    steht als "0 m" ungetoent; die Nullgradgrenze derselben Zeilen ist
+    """AC-5 (Sonderfall Schneefallgrenze): ohne Wert und bei 0 ("kein Wert",
+    #3936) steht "–", ungetoent; die Nullgradgrenze derselben Zeilen ist
     absolut, die Farbe relativ.
     """
     trip = _trip((1200, 1800), (1500, 2400))
     werte = {trip.stages[0].date: (FZ, None), trip.stages[1].date: (FZ, 0)}
     zeilen = _ausblick(trip, "de", werte)
-    for zeile, soll in zip(zeilen, ("–", "0 m")):
-        assert zeile["cells"][1] == soll, zeile["cells"]
+    for zeile in zeilen:
+        assert zeile["cells"][1] == "–", zeile["cells"]
         assert zeile["cell_bg"][1] == "", zeile["cell_bg"]
-    assert zeilen[1]["cells_ascii"][1] == "0 m", zeilen[1]["cells_ascii"]
+    assert zeilen[1]["cells_ascii"][1] == "–", zeilen[1]["cells_ascii"]
     assert [r["cells"][0] for r in zeilen] == [_abs(FZ), _abs(FZ)]
     assert [_stufe(_bg(r["cell_bg"][0])) for r in zeilen] == [None, "orange"], (
         [r["cell_bg"] for r in zeilen])
@@ -319,12 +319,12 @@ def test_ausblick_schneefallgrenze_null_bleibt_strich():
 def test_ausblick_schneefallgrenze_null_ungetoent_bei_aktivem_gate():
     """AC-3 (Adversary F001): Schneefallgrenze 0 heisst "kein Wert"
     (``NULL_KEIN_WERT``, Regel aus ``messwerte``). Bei aktivem Gate und
-    bekannter hoechster Stelle (2400 m) zeigt die Zelle "0 m" und bleibt
+    bekannter hoechster Stelle (2400 m) zeigt die Zelle "–" (#3936) und bleibt
     ungetoent -- nie rot nach dem Rohwert 0.
     RED vor dem Fix: ``cell_bg`` "background:#f7d3e2;" (rot)."""
     trip = _trip((1500, 2400))
     zeilen = _ausblick(trip, "de", {trip.stages[0].date: (FZ, 0)})
-    assert zeilen[0]["cells"][1] == "0 m", zeilen[0]["cells"]
+    assert zeilen[0]["cells"][1] == "–", zeilen[0]["cells"]
     assert zeilen[0]["cell_bg"][1] == "", zeilen[0]["cell_bg"]
 
 

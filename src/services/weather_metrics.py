@@ -1000,10 +1000,15 @@ class WeatherMetricsService:
 
         Kanonische Trip-Regel (aggregation.py: ``MIN`` — "lowest limit is most
         relevant"), damit Compare- und Trip-Pfad bei gleichen Stundendaten
-        denselben Tageswert liefern.
+        denselben Tageswert liefern. Stunden mit gerundet <= 0 tragen keinen
+        Wert (#3936, ``NULL_KEIN_WERT``).
         """
+        from output.metric_format import ist_kein_wert
+
         limits = [
-            dp.snowfall_limit_m for dp in timeseries.data if dp.snowfall_limit_m is not None
+            dp.snowfall_limit_m for dp in timeseries.data
+            if dp.snowfall_limit_m is not None
+            and not ist_kein_wert("snowfall_limit", dp.snowfall_limit_m)
         ]
         return min(limits) if limits else None
 

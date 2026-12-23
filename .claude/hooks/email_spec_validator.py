@@ -1060,6 +1060,8 @@ def _grenz_zellbefund(grenzen: dict, mid: str, hoehe, attrs: str, inhalt: str) -
     text, ist = m.zelltext(inhalt, True), m.ampel_farbe(attrs, inhalt)
     if hoehe is None:
         return f"'{text}' getoent ({ist}) -- ohne Ortshöhe keine Tönung" if ist != "green" else None
+    if m.zellform(inhalt, True) is None and ist != "green":  # #3936
+        return f"'{text}' getoent ({ist}) -- ohne Wert keine Tönung"
     if not re.fullmatch(r"-?\d+ m", text):
         return None
     ort = m.grenzen_mit_hoehe(grenzen, mid, hoehe)
@@ -1531,6 +1533,7 @@ def pruefe_soll(msg, soll: dict, lang: str = "de", briefing: "str | None" = None
     fehler += _soll_hinweis_warnungen(body, plain, lang, soll)
     fehler += _soll_zieltag(plain, lang, soll) + _soll_ampel_orte(body, lang, soll, ampel_werte)
     fehler += _soll_ampel_stunden(body, lang, soll, ampel_werte) if soll["stunden_an"] else []
+    fehler += _strich_getoent_stunden(body, lang)  # #3936
     fehler += _soll_ortsabschnitte(plain, lang, soll, html[1], fehlerorte)
     nutzernamen = {*html[1], *(soll.get("orte") or []), soll.get("abo_name") or ""}
     fehler += _soll_vortag(body, plain, lang, soll)
@@ -1865,6 +1868,25 @@ def _soll_ampel_stunden(body: str, lang: str, soll: dict, roh: "dict | None" = N
                     gemeldet.add(spalte)
                     fehler.append(f"SOLL: Ampelfarbe Stundenverlauf (HTML) Ort {nr} '{name}' "
                                   f"{stunde}:00 '{spalte}': {diff}")
+    return fehler
+
+
+def _strich_getoent_stunden(body: str, lang: str) -> List[str]:
+    """#3936: getoente Zelle "–" (kein Wert) der Spalten Nullgrad-/Schneefallgrenze
+    im Orte-Stundenverlauf (HTML), mit und ohne Ortshoehe ein Befund."""
+    m = _soll_modul()
+    spalten = {m._REG[mid].col_label for mid in m.RELATIVE_METRIKEN}
+    fehler = []
+    for nr, name, kopf, zeilen in _html_stunden_attrs(body, lang):
+        for zellen in zeilen:
+            stunde = re.sub(r"<[^>]+>", "", zellen[0][1]).strip()
+            for spalte, (attrs, inhalt) in zip(kopf, zellen[1:]):
+                if spalte not in spalten or m.zellform(inhalt, True) is not None:
+                    continue
+                ist = m.ampel_farbe(attrs, inhalt)
+                if ist != "green":
+                    fehler.append(f"SOLL: Ampelfarbe Stundenverlauf (HTML) Ort {nr} '{name}' "
+                                  f"{stunde}:00 '{spalte}': '–' getoent ({ist}) -- ohne Wert keine Tönung")
     return fehler
 
 

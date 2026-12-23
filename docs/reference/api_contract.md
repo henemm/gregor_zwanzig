@@ -760,7 +760,7 @@ Lawinenlagebericht als eigenstaendiges Datenobjekt (nicht Teil von NormalizedTim
 | wind_chill_min_c      | float \| None        | Minimale gefühlte Temperatur [°C]                |
 | snow_depth_cm         | float \| None        | Schneehöhe [cm] (optional, Winter)               |
 | freezing_level_m      | int \| None          | Nullgradgrenze [m] (optional, Winter)            |
-| snowfall_limit_m      | int \| None          | Schneefallgrenze [m] — MIN über das Segment (#1391) |
+| snowfall_limit_m      | int \| None          | Schneefallgrenze [m] — MIN über das Segment (#1391); nur gerundete Werte > 0 zählen, sonst `None` (kein Wert, #3936) |
 | thunder_onset_utc     | datetime \| None     | **Beginn** des Gewitters (#1468): erste Stunde **im Tagesfenster** mit Gewitterstufe ≥ `LOW`, als naiver UTC-Zeitstempel (Hausnorm `src/utils/timezone.py`), **keine** Stundenzahl. `None`, wenn im Fenster kein Gewitter auftritt — ebenso bei Wetter-Ankern aus der Zeit vor #1468 (additives Feld, alte Anker laden unverändert). Maßgeblich ist das **für die Tour konfigurierte** Tagesfenster (`day_window_start_hour`/`day_window_end_hour`), damit Alarm und Briefing dieselbe Uhrzeit nennen |
 | precip_heavy_onset_utc | datetime \| None    | **Beginn** des Starkregens (#1468), gleiche Semantik: erste Stunde im Tagesfenster mit einer Regenintensität ≥ 4,0 mm/h (dieselbe Schwelle wie `radar_service.INTENSITY_HEAVY`). Datenquelle ist `precip_rate_mmph`, wo der Provider sie liefert (Geosphere), sonst der Stundenwert `precip_1h_mm` (Open-Meteo führt keine Rate) — bei 1-Stunden-Auflösung dieselbe Zahl |
 | wind_direction_avg_deg | int \| None        | Mittlere Windrichtung [Grad] (Python-Alias `wind_dir_deg_avg=`) |

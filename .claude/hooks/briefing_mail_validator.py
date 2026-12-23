@@ -1269,6 +1269,23 @@ def _relativ_gefaerbt(tabellen: list) -> list[str]:
                    if sp in labels and m.ampel_farbe(attrs, inhalt) != "green"})
 
 
+def _strich_getoent(tabellen: list) -> list[str]:
+    """#3936: getoente Zelle "–" (kein Wert) in einer relativen Spalte, mit und
+    ohne Etappenhoehe ein Befund."""
+    m, labels, fehler = _soll_modul(), _relative_labels(), []
+    for th, zeilen in tabellen:
+        for z in zeilen:
+            for sp, (attrs, inhalt) in zip(th[1:], z[1:]):
+                if sp not in labels or m.zellform(inhalt, True) is not None:
+                    continue
+                ist = m.ampel_farbe(attrs, inhalt)
+                if ist != "green":
+                    fehler.append(f"SOLL: Ampelfarbe Etappen-Stundentabelle (HTML) "
+                                  f"{_strip_tags(z[0][1]).strip()}:00 '{sp}': "
+                                  f"'–' getoent ({ist}) -- ohne Wert keine Tönung")
+    return fehler
+
+
 def _soll_bezug(html: str, plain: str, s: dict, lang: str, tabellen: list) -> tuple[dict, list[str]]:
     """#3926: Grenzen der relativen Spalten = Offset + Etappenhoehe der
     KONFIGURATION (``bezug_etappen``); die Hoehe der Mail ordnet nur die Etappe zu
@@ -1307,6 +1324,7 @@ def _soll_ampel(html: str, plain: str, s: dict, lang: str, roh: dict | None = No
     klar = _klartext_zellen(plain, lang, s.get("etappen", ()))["Etappen-Stundentabelle"]
     tabellen, roh = _etappen_tabellen_attrs(html, lang), roh or {}
     grenzen, fehler = _soll_bezug(html, plain, s, lang, tabellen)  # #3926
+    fehler += _strich_getoent(tabellen)  # #3936
     for mid, segmente in roh.items():
         for sid, liste in segmente.items():
             if not 1 <= int(sid) <= len(tabellen):  # nie still ueberspringen (wie #3232 AC-7)

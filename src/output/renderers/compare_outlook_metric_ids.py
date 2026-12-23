@@ -463,8 +463,10 @@ def _outlook_text(value: object, column: dict, *, lang: Lang) -> str:
         number = float(value)
     except (TypeError, ValueError):
         return str(value)
-    from output.metric_format import mit_einheit, round_text
+    from output.metric_format import ist_kein_wert, mit_einheit, round_text
 
+    if ist_kein_wert(column.get("metric_id"), number):  # #3936
+        return NO_VALUE
     decimals = column.get("decimals") or 0
     # #3707: ohne negative Null ("-0.3" -> "0"), wie alle uebrigen Kanaele.
     text = round_text(number, int(decimals))
