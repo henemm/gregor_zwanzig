@@ -48,7 +48,7 @@ TAG = date(2026, 7, 20)
 MITTAG = "2026-07-20T10:00:00+00:00"        # 12:00 Uhr: Abschnitt 1 ist vorbei
 NACH_ANKUNFT = "2026-07-20T16:30:00+00:00"  # 18:30 Uhr: nur das Ziel laeuft noch
 NACH_ENDE = "2026-07-20T18:05:00+00:00"     # 20:05 Uhr: Ziel-Abschnitt beendet
-VORABEND = "2026-07-19T16:00:00+00:00"      # Abend-Briefing fuer den Folgetag
+VORABEND ="2026-07-19T16:00:00+00:00"      # Abend-Briefing fuer den Folgetag
 
 
 # ───────────────────────────── Netzrand ──────────────────────────────────────
@@ -62,6 +62,7 @@ class NachtOpenMeteo:
 
     def __init__(self) -> None:
         self.nacht, self.tag, self.boe, self.nacht_ab = -1.0, 10.0, 20.0, 21
+        self.zone = ZONE
         self.stunden: dict[int, float] = {}
         self.kaputt: set[str] = set()
         self.laeufe = 0
@@ -71,7 +72,7 @@ class NachtOpenMeteo:
                        enrich_ensemble: bool = True, enrich_snow: bool = True):
         from providers.call_log import resolve_call_source
 
-        von, bis = start.astimezone(ZONE), end.astimezone(ZONE)
+        von, bis = start.astimezone(self.zone), end.astimezone(self.zone)
         art = "nacht" if bis.date() > von.date() else "ziel" if von.hour == 15 else "tag"
         self.abrufe.append((art, enrich_snow, resolve_call_source()))
         if art in self.kaputt:
@@ -80,7 +81,7 @@ class NachtOpenMeteo:
         punkte = []
         for i in range(int((end - beginn).total_seconds() // 3600) + 1):
             ts = beginn + timedelta(hours=i)
-            h = ts.astimezone(ZONE).hour
+            h = ts.astimezone(self.zone).hour
             t2m = self.nacht if h >= self.nacht_ab or h <= 6 else self.tag
             punkte.append(ForecastDataPoint(ts=ts, t2m_c=self.stunden.get(h, t2m), wind10m_kmh=5.0,
                                             gust_kmh=self.boe, precip_1h_mm=0.0))
@@ -109,11 +110,11 @@ def netz(monkeypatch):
 # ───────────────────────────── Trip und Laeufe ───────────────────────────────
 
 def _nacht_trip(tag: str, template: str = "wandern", metrics=("temperature_night", "gust"),
-                aus=()):
+                aus=(), ort=(LAT, LON)):
     trip = _trip(tag, template=template, metrics=metrics)
     trip.display_config.metrics += [MetricConfig(metric_id=m, enabled=False) for m in aus]
     trip.stages = [Stage(id="T1", name="Tag 1", date=TAG, waypoints=[
-        Waypoint(id=f"G{i}", name=f"P{i}", lat=LAT + i / 50, lon=LON, elevation_m=1000 + 200 * i,
+        Waypoint(id=f"G{i}", name=f"P{i}", lat=ort[0] + i / 50, lon=ort[1], elevation_m=1000 + 200 * i,
                  arrival_calculated=um) for i, um in enumerate(("08:00", "11:00", "15:00"))])]
     trip.report_config = TripReportConfig(
         trip_id=tag, alert_on_changes=True, send_email=True, send_sms=True, send_telegram=True,
@@ -354,6 +355,54 @@ def test_nachtabruf_haelt_die_frist_des_laufs_ein(rig, netz):  # noqa: F811
     assert [w.aggregated.temp_night_min_c for w in aus] == [None, None]
     assert [w.aggregated.temp_night_min_c for w in ein] == [None, -1.0]
     assert frisch[-1].aggregated.temp_night_min_c is None  # Original unberuehrt
+
+
+def test_ac10_null_grad_ersetzt_den_alten_vergleichswert(rig, netz):  # noqa: F811
+    """0,0 °C ist ein frischer Wert, kein Ausfall: der Merker traegt danach 0, nicht -1."""
+    from services.weather_snapshot import WeatherSnapshotService
+
+    uid, trip = _aufbau(rig, "n10n", netz, -1.0)
+    text = _alarm(rig, uid, netz, nacht=0.0, boe=70.0)["email"]
+    assert len(text) == 1 and "Böen" in text[0], text
+    anker = WeatherSnapshotService(user_id=uid).load_alarm_anchor(trip.id, "email")
+    assert anker[-1].aggregated.temp_night_min_c == 0.0
+
+
+def test_null_grad_zaehlt_als_vergleichswert_und_als_neuer_wert(rig, netz):  # noqa: F811
+    uid, _ = _aufbau(rig, "n0", netz, 0.0)
+    text = _alarm(rig, uid, netz, nacht=-4.0)["email"]
+    assert len(text) == 1 and "0,0 °C → -4,0 °C" in text[0].replace("−", "-"), text
+    text = _alarm(rig, uid, netz, nacht=0.0)["email"]
+    assert len(text) == 1 and "Entwarnung Nacht" in text[0], text
+
+
+def test_ohne_datierten_schnappschuss_gilt_der_nachtwert_des_undatierten(rig, netz):  # noqa: F811
+    """Fehlt der datierte Stand (Schreibfehler, Verlust), vergleicht der Alarm
+    gegen den undatierten desselben Briefings."""
+    uid, trip = _aufbau(rig, "n10u", netz, -1.0)
+    (get_snapshots_dir(uid) / f"{trip.id}_{TAG}.json").unlink()
+    text = _alarm(rig, uid, netz, nacht=-4.0)["email"]
+    assert len(text) == 1 and "-1,0 °C → -4,0 °C" in text[0].replace("−", "-"), text
+
+
+# ═══════════ Ortszeit in Suedamerika ═════════════════════════════════════════
+
+@pytest.mark.parametrize("ort,zone,uhr", [
+    # Chile, UTC-4, 13:15 Uhr: die Nacht beginnt 19:00 Uhr = 23:00 UTC und laeuft
+    # ueber den UTC-Tageswechsel; in UTC endete sie schon um 02:00 Uhr Ortszeit.
+    ((-33.64, -70.35), "America/Santiago", "2026-07-20T17:15:00+00:00"),
+    # Peru, UTC-5, 19:30 Uhr am Etappentag, in UTC schon der Folgetag; der
+    # Ziel-Abschnitt laeuft bis 20:00 Uhr = 01:00 UTC.
+    ((-9.12, -77.60), "America/Lima", "2026-07-21T00:30:00+00:00"),
+], ids=["nachtfenster_in_ortszeit", "etappentag_nach_utc_mitternacht"])
+def test_nacht_und_etappentag_folgen_der_ortszeit(rig, netz, ort, zone, uhr):  # noqa: F811
+    """Kaelteste Stunde ist 05:00 Uhr Ortszeit."""
+    uid, trip = _uid("nsa"), _nacht_trip("t-nsa", ort=ort)
+    netz.zone = ZoneInfo(zone)
+    _briefing(rig, uid, trip, uhr="2026-07-20T17:00:00+00:00")
+    assert _abschnitte(uid, trip) == {"1": None, "2": None, "Ziel": -1.0}
+    text = _alarm(rig, uid, netz, uhr=uhr, stunden={5: -4.0})["email"]
+    assert len(text) == 1 and "-1,0 °C → -4,0 °C" in text[0].replace("−", "-"), text
 
 
 # ═══════════ AC-11 — zwei Nutzer ═════════════════════════════════════════════

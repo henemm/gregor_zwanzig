@@ -416,6 +416,17 @@ def test_ac10_trip_anker_uebernimmt_den_frischen_wert_des_eigenen_abschnitts(rig
     assert frisch[0].aggregated.snow_depth_cm is None  # geteilter Cache bleibt unberuehrt
 
 
+def test_ac10_schneefrei_ersetzt_den_alten_vergleichswert(rig):  # noqa: F811
+    """0 cm ist ein frischer Wert, kein Ausfall: der Merker traegt danach 0, nicht 35."""
+    from services.weather_snapshot import WeatherSnapshotService
+
+    uid, trip = _uid("sd10n"), _skitour("t-sd10n")
+    _briefing(uid, trip, _wetter(35.0))
+    assert len(_lauf(rig, uid, trip, _wetter(0.0))) == 1
+    anker = WeatherSnapshotService(user_id=uid).load_alarm_anchor(trip.id, "email")
+    assert [s.aggregated.snow_depth_cm for s in anker] == [0.0]
+
+
 # ═══════════ AC-11 — zwei Nutzer ═════════════════════════════════════════════
 
 @pytest.mark.parametrize("reihenfolge", [("a", "b"), ("b", "a")])

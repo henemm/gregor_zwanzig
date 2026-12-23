@@ -100,6 +100,16 @@ Datei würde aber größer, und der Alarm braucht nur den einen Wert. Keine ADR 
 - **AC-13:** Given eine bereits gemeldete rote Schneehöhe von 14 cm / When sie auf 8 cm fällt / Then kommt kein weiterer Alarm, bei 4 cm (10 cm tiefer) kommt „weiter rot“ als erneuter Alarm
 - **AC-14:** Given ein Trip mit aktiver Nacht-Tiefsttemperatur und Schneehöhe / When das Briefing nach dieser Änderung erzeugt wird / Then ist es in allen vier Kanälen unverändert
 
+## Klarstellungen
+
+- **Nachtbeginn bei später Ankunft (Punkt 2):** Liegt die Ankunft nach dem Tagesfenster, beginnt die Nacht eine Stunde
+  nach der Ankunft, wie im Briefing (`display_end_time`, #1599). „Ab der Ankunft“ ist so zu lesen; maßgeblich ist
+  „derselbe Wert wie im Briefing“.
+- **AC-12, Alarm-Mail-Prüfer:** Der Prüfer wird in #3951 geändert, beide Änderungen gehen gemeinsam auf Staging. Die
+  zugestellte Mail wird dort danach geprüft.
+- **Merker ohne Datum:** Dass ein gemeldeter Wert ohne neues Morgen-Briefing am nächsten Etappentag weitergilt, besteht
+  für alle Farb-Alarme schon vor dieser Änderung und wird in #3952 behoben.
+
 ## Test Plan
 
 - Kern (pytest, ohne Netz): AC-1 bis AC-16 über die echte Alarm-Auswertung, den echten Schnappschuss (Speichern und
