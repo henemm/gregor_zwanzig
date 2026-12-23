@@ -3,12 +3,13 @@ entity_id: fix_3936_schneefallgrenze_null
 type: fast
 created: 2026-12-23
 updated: 2026-12-23
-status: draft
+status: implemented
 issue: 3936
 epic: 2791
 parent_issue: 2799
 workflow: fix-3936-schneefallgrenze-null
 adr: [ADR-0095, ADR-0127]
+supersedes: []
 ---
 
 # Mini-Spec: Schneefallgrenze 0 heißt überall „kein Wert“ (#3936)
@@ -93,3 +94,16 @@ das belegen die Kern-Tests mit gestellten Wetterdaten.
 - AC-1 bis AC-7 durch Kern-Tests belegt, zuerst rot, dann grün; bestehende Tests der berührten Stellen grün.
 - Gegenprüfung samt Mutationsprobe ohne offenen Befund.
 - Auf Staging Trip- und Orte-Mail zugestellt, beide Prüfer Exit 0; danach live mit bestandenem Selbsttest, Issue zu.
+
+## Klarstellungen
+
+- **2026-12-23, AC-6:** Die Stundenspalten der Trip-Mail und von Telegram geben Bruchwerte bisher ungerundet aus
+  (`fmt_val` in `email/helpers.py`, Datei bereits im Umfang). Sie runden für beide Grenzen ebenfalls auf ganze Meter.
+- **2026-12-23, AC-6 im Änderungsalarm:** Der Stundenblock des Alarms (Mail und Telegram) nutzt dieselbe Zellregel und
+  nennt die Schneefallgrenze damit ebenfalls in ganzen Metern („2600“ statt „2600,0“). Die Vergleichsstände aus #3713
+  und #3794 werden genau an diesen Zahlen von Hand nachgezogen, nicht neu erzeugt; alles andere bleibt byte-gleich.
+- **2026-12-23, Werte zwischen 0 und 0,5 m:** Tageswert und Text behandeln sie als „kein Wert“ (gerundet <= 0). Die
+  Färbung und die Kachel-/Kurzformen aus #3926 prüfen weiter `<= 0` ohne Rundung. Das Datenmodell führt die
+  Schneefallgrenze in ganzen Metern, die Quellen liefern keine Bruchwerte; ein Umbau von fünf weiteren Dateien lohnt nicht.
+- **2026-12-23, AC-7:** gilt für Stundentabellen und Orte-Übersicht. Die Tönung im Ausblick prüfen die Mail-Prüfer
+  bisher für keine Größe; dort belegen die Kern-Tests zu AC-3 die ungefärbte Zelle.

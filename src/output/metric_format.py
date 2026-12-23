@@ -114,11 +114,19 @@ def round_text(value: float, decimals: int = 0) -> str:
     return text
 
 
+def ist_kein_wert(metric_id: object, value: float) -> bool:
+    """#3936: ``NULL_KEIN_WERT`` (Schneefallgrenze) heisst bei gerundet <= 0
+    "kein Wert" -- Regel fuer Tageswert und Text (ADR-0127)."""
+    from app.metric_catalog import NULL_KEIN_WERT
+
+    return metric_id in NULL_KEIN_WERT and float(round_text(value)) <= 0
+
+
 def format_value(metric_id: str, value: Optional[float], style: str = "plain") -> str:
     """Formatiere ``value`` fuer die Metrik ``metric_id`` im gegebenen ``style``.
 
     Regeln (gegen den Katalog verifiziert, s. Spec AC-1):
-    - ``value is None`` -> ``"–"``.
+    - ``value is None`` oder ``ist_kein_wert`` (#3936) -> ``"–"``.
     - Sonst: auf ``metric.decimals`` (Default 0) gerundet; ``display_unit``-
       Konvertierung (aktuell nur ``visibility``: m -> km) wird VOR dem Runden
       angewandt.
@@ -142,7 +150,7 @@ def format_value(metric_id: str, value: Optional[float], style: str = "plain") -
     """
     if style not in ("plain", "bare"):
         raise ValueError(f"Unbekannter format-style: {style!r}")
-    if value is None:
+    if value is None or ist_kein_wert(metric_id, value):
         return _NO_VALUE
 
     metric = get_metric(metric_id)

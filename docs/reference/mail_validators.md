@@ -971,6 +971,10 @@ Abstand + Höhe aus der **Konfiguration**, nie gegen eine Höhe aus der Mail (ni
 - Die frühere relative Form („−50 m unter Ortshöhe (1750 m)", „+250 m über höchster Stelle (2650 m)") und
   der Hinweis „keine Höhe bekannt" sind in beiden Validatoren ein Befund.
 
+**Kein Wert „–“ (seit #3936, 2026-12-23):** Eine getönte Zelle „–“ in Nullgrad- oder Schneefallgrenze ist ein Befund, auch
+bei bekannter Höhe, in den Stundentabellen der Trip- und Orte-Mail sowie in der Orte-Übersicht. Ungetönt ist sie
+kein Befund. Der Ausblick wird dafür nicht geprüft; dort belegen die Kern-Tests `tests/tdd/test_3936_schneefallgrenze_null.py`.
+
 ## 3. `renderer_mail_gate.py` — Commit-Gate für Mail-Renderer (seit #811)
 
 > **„Un-überspringbar" ist eine überprüfbare Behauptung — und sie stimmte bis

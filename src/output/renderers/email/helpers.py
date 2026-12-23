@@ -25,7 +25,7 @@ from zoneinfo import ZoneInfo
 
 from app.day_window import hour_in_window
 from app.metric_catalog import (
-    AMPEL_METRIC_IDS, FENSTER_METRIC_IDS, LUECKEN_FELD, get_col_defs, get_metric, get_metric_by_col_key,
+    AMPEL_METRIC_IDS, FENSTER_METRIC_IDS, LUECKEN_FELD, NULL_KEIN_WERT, get_col_defs, get_metric, get_metric_by_col_key,
 )
 from app.models import (
     ForecastDataPoint, NormalizedTimeseries, ThunderLevel,
@@ -878,6 +878,9 @@ def fmt_val(key: str, val, *, friendly_keys: set[str] | None = None,
             return _ampel_dot_severity("precipitation", val, ampel=ampel)
         return format_value("precipitation", val, style="bare")
     if key in ("snow_limit", "snow_depth"):
+        metric_id = get_metric_by_col_key(key).id
+        if metric_id in NULL_KEIN_WERT:  # #3936: ganze Meter, gerundet <= 0 = "–"
+            return format_value(metric_id, val, style="bare")
         return f"{val}" if val else "–"
     if key in ("cloud", "cloud_low", "cloud_mid", "cloud_high"):
         if not use_friendly:
@@ -1800,7 +1803,7 @@ def _pille_bezug(
     if not vals_ts:
         return None
     werte = [v for v, _ in vals_ts]
-    lo, hi = _fmt_thousands(int(min(werte))), _fmt_thousands(int(max(werte)))
+    lo, hi = _fmt_thousands(round(min(werte))), _fmt_thousands(round(max(werte)))  # #3936
     i = schlimmster_index(werte, lambda v: ampel_schaerfe(ampel, metric_id, v))
     zeit = (f" · {local_hour(vals_ts[i][1], tz):02d}:00"
             if gelb_oder_schlechter(ampel, metric_id, werte[i]) else "")

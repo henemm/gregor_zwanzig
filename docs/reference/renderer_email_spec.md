@@ -529,6 +529,11 @@ aus dem Katalog (`mail.pille.nullgradlinie`, `mail.pille.schneefallgrenze`, DE/E
 - **Ausblick (HTML, Klartext):** die Zelle zeigt den absoluten Wert aus `outlook_zellen`; die Zellenfarbe
   folgt `_metric_column_bg` aus dem Rohwert relativ zum Bezug. Der frühere Override mit „über/unter“
   entfällt (`src/output/renderers/email/outlook.py`).
+- **Kein Wert im Ausblick und in Stundentabellen (seit #3936, 2026-12-23):** Schneefallgrenze gerundet `<= 0`
+  zeigt „–“, ungefärbt. Der Tageswert nimmt nur gerundete Werte > 0 (Minimum); sind alle Stunden 0, fehlt er.
+  Nullgradgrenze 0 m bleibt ein echter Wert („0 m“, gefärbt). Beide Grenzen runden auf ganze Meter
+  (2399,6 m → „2.400“), auch Stundenspalten und Änderungsalarm. Beispiel: 10 Uhr 0, 12 Uhr 1500 m, sonst 2900 m
+  → Ausblick „1500 m“ orange. Spec: `docs/specs/fast/fix-3936-schneefallgrenze-null.md`.
 
 Die Anzeige über dem Meer mit intern relativer Färbung ist PO-Entscheidung vom 21.12.2026 (#3923), die
 kritische Stunde in der Pille PO-Auflage vom 22.12.2026 (#3926). SMS, Premium-SMS und Telegram zeigen
@@ -546,7 +551,8 @@ Eine Quelle für alle: `_bezug_zelle` in `src/output/renderers/email/compare_htm
 - **Farbe:** Tönung bzw. Ampelpunkt gehören immer zur gezeigten, gerundeten Zahl, bewertet relativ zur
   Ortshöhe.
 - **Ort ohne Höhe:** kleinster Stundenwert ohne Farbe, ohne Hinweistext, ohne Stern.
-- **Kein Wert:** Schneefallgrenze nur mit Werten `<= 0` sieht aus wie ein fehlender Wert (ADR-0127).
+- **Kein Wert:** Schneefallgrenze nur mit Werten `<= 0` sieht aus wie ein fehlender Wert (ADR-0127). Seit #3936
+  auch im Mehrtages-Ausblick und in der Stundenzelle („–“ statt „0“) der Orte-Mail, gerundet geprüft.
 
 Specs: `docs/specs/fast/feat-3925-orte-absolut.md`, Wertwahl `docs/specs/fast/feat-3934-eine-zahl-je-grenze.md`.
 

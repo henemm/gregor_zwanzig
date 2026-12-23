@@ -125,9 +125,9 @@ snow_depth	137.0	137 cm	137	None
 snow_depth	1013.0	1013 cm	1013	None
 snow_depth	20000	20000 cm	20000	None
 snowfall_limit	None	–	–	None
-snowfall_limit	-12.5	-12 m	-12	None
-snowfall_limit	0	0 m	0	None
-snowfall_limit	0.4	0 m	0	None
+snowfall_limit	-12.5	–	–	None
+snowfall_limit	0	–	–	None
+snowfall_limit	0.4	–	–	None
 snowfall_limit	7.5	8 m	8	None
 snowfall_limit	42	42 m	42	None
 snowfall_limit	137.0	137 m	137	None
