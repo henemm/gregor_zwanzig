@@ -346,7 +346,7 @@ def trip_change_alert_lauf(
     class _Zaehlend(TripAlertService):
         fetch_aufrufe = 0
 
-        def _fetch_fresh_weather(self, cached_weather):
+        def _fetch_fresh_weather(self, cached_weather, **_zusatz):
             type(self).fetch_aufrufe += 1
             return list(fresh or [])
 

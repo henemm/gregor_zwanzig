@@ -316,7 +316,8 @@ def test_ac4_jede_katalog_metrik_mit_summary_field_hat_eine_aggregationsregel():
         (metrik.id, auswertung, feld)
         for metrik in get_all_metrics()
         for auswertung, feld in (metrik.summary_fields or {}).items()
-        if feld not in regeln
+        # #3945: Nachtwert nur am letzten Abschnitt, nie aus der Stundenreihe.
+        if feld not in regeln and feld != "temp_night_min_c"
     ]
 
     assert ohne_regel == [], (

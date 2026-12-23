@@ -232,9 +232,9 @@ def resolve_ampel(subscription: Any) -> dict:
 
 # Issue #2799 S7b1a: relativ gespeicherte Grenzen (Offset zur Bezugshoehe).
 AMPEL_RELATIV = ("freezing_level", "snowfall_limit")
-# Issue #3945: Messwert ohne Tagesverlauf -- der Alarm nennt weder Stundenzeilen
-# noch eine „staerkste Stunde".
-AMPEL_OHNE_STUNDE = ("snow_depth",)
+# Issue #3945: ein Wert ohne Tagesverlauf (Messwert bzw. Nacht) -- der Alarm nennt
+# weder Stundenzeilen noch eine „staerkste Stunde".
+AMPEL_OHNE_STUNDE = ("snow_depth", "temperature_night")
 
 
 def ampel_mit_bezug(ampel: Mapping, bezug_m: Optional[float]) -> dict:

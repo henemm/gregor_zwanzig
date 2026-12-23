@@ -2016,10 +2016,12 @@ class TripReportSchedulerService:
         # wieder gegen das frische Briefing vergleicht.
         def _write_briefing_anchor() -> None:
             try:
+                from services.segment_weather import mit_nachtwert
                 from services.weather_snapshot import WeatherSnapshotService
                 _snapshot_svc = WeatherSnapshotService(self._user_id)
-                _snapshot_svc.save(trip.id, segment_weather, target_date)
-                _snapshot_svc.save_dated(trip.id, target_date, segment_weather)
+                stand = mit_nachtwert(segment_weather, night_weather, trip_tz)  # #3945
+                _snapshot_svc.save(trip.id, stand, target_date)
+                _snapshot_svc.save_dated(trip.id, target_date, stand)
             except Exception as e:
                 logger.warning(f"Failed to save weather snapshot for {trip.id}: {e}")
 

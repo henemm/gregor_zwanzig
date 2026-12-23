@@ -86,6 +86,8 @@ AMPEL_FELDER: tuple[AmpelFeld, ...] = (
               _sprung(AlertMetric.FREEZING_LEVEL), 50.0),
     # Issue #3945: Grenzen nur bei Skitouren/Wintersport; Sprung = Vorgabe im Katalog.
     AmpelFeld("snow_depth", "snow_depth_cm", "unten", None, 10.0, 2.0),
+    AmpelFeld("temperature_night", "temp_night_min_c", "beide", None,
+              _sprung(AlertMetric.TEMPERATURE_MIN), 1.0),
     AmpelFeld("thunder", "thunder_level_max", "stufe", AlertMetric.THUNDER_LEVEL, None),
 )
 
@@ -96,7 +98,8 @@ def _aktiv(feld: AmpelFeld, display_config, ergaenzen: bool, abgewaehlt: set) ->
     from services.weather_change_detection import is_alert_metric_active
 
     if display_config is None:
-        return ergaenzen and feld.field not in abgewaehlt
+        # Issue #3945: die Nacht gibt es nur am Trip, nie im Orts-Vergleich.
+        return ergaenzen and feld.field not in (*abgewaehlt, "temp_night_min_c")
     if feld.field in abgewaehlt:
         return False
     if feld.aktivierung is None:
@@ -134,7 +137,7 @@ def schnee_abruf(felder: list[tuple[AmpelFeld, int]]) -> dict:
 
 
 #: Groessen aus einem eigenen Zusatzabruf, der einzeln ausfallen kann (Issue #3945).
-_ANKER_BEHAELT = ("snow_depth_cm",)
+_ANKER_BEHAELT = ("snow_depth_cm", "temp_night_min_c")
 
 
 def mit_bisherigem_wert(frisch, bisher):
@@ -324,7 +327,9 @@ def _werte(punkt, feld: AmpelFeld, fenster) -> Optional[dict]:
     """``{Seite: (Wert, Stunde)}`` eines Punkts. Seite „beide" (Issue #3944): oben
     die hoechste, unten die niedrigste Stunde im ``fenster`` in ganzen m (bei
     Gleichstand die frueheste), auch im Gruenen, sonst griffe der Puffer nicht.
-    Ohne Stundenreihe wie alle anderen Groessen das Aggregat, ohne Stunde."""
+    Ohne Stundenreihe wie alle anderen Groessen das Aggregat, ohne Stunde; die
+    Nacht (``AMPEL_OHNE_STUNDE``) nimmt fuer beide Seiten ihren einen Wert."""
+    from app.ampel import AMPEL_OHNE_STUNDE
     from app.day_window import segment_window_points
     from output.metric_format import ist_kein_wert, messwerte
     from utils.timezone import _as_utc
@@ -332,6 +337,8 @@ def _werte(punkt, feld: AmpelFeld, fenster) -> Optional[dict]:
     aggregat = getattr(punkt.aggregated, feld.field, None)
     if feld.seite != "beide":
         return None if aggregat is None else {feld.seite: (aggregat, None)}
+    if feld.catalog_id in AMPEL_OHNE_STUNDE:
+        return None if aggregat is None else dict.fromkeys(("oben", "unten"), (aggregat, None))
     reihe = getattr(punkt.timeseries, "data", None) or []
     punkte = segment_window_points(*fenster, reihe) if fenster else reihe
     stunden = [(round(w), _as_utc(ts)) for w, ts in messwerte(feld.catalog_id, punkte)

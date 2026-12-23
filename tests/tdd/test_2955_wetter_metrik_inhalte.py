@@ -158,9 +158,9 @@ NEUE_NAMEN = {
     "wind_chill_night": "Gefühlte Tiefsttemperatur Nacht",
     "humidity": "Luftfeuchte",
 }
-# Stand vor #2955: bleibt unverändert.
+# Stand vor #2955: bleibt unverändert (Alarmname der Nacht: #3945).
 UNVERAENDERT = {
-    "temperature_night": ("Night low", "", ""),
+    "temperature_night": ("Night low", "", "Nacht"),
     "wind_chill_night": ("Feels-like night low", "FN", ""),
     "humidity": ("Humidity", "HU", "Feuchte"),
 }
