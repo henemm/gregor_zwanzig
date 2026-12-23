@@ -839,8 +839,16 @@ def test_ac11_ortsvergleich_alarm_unveraendert_trotz_trip_kanal_schwellen(monkey
         _write_presets(uid, [_preset(
             "p-ac11", ["loc-ac11"], ["e@x.invalid"], send_telegram=True, send_sms=True,
         ) | {"alert_channel_thresholds": {"sms": "LOW"}}])
+        # Gueltigkeit zur Laufzeit setzen: die Vorgaben von ``_compare_alert``
+        # entstehen beim Modulimport. Importiert ein frueherer Test das Modul
+        # unter gestellter Uhr, waere die Warnung hier schon abgelaufen.
+        jetzt = datetime.now(timezone.utc)
         register_official_alert_source(
-            _FakeOfficialAlertSource(LAT_A, LON_A, [_compare_alert(level=2)])
+            _FakeOfficialAlertSource(LAT_A, LON_A, [_compare_alert(
+                level=2,
+                vf=jetzt - timedelta(hours=1),
+                vt=jetzt + timedelta(hours=23, minutes=59),
+            )])
         )
 
         # Derselbe Nutzer hat einen TRIP mit erhoehter Telegram-Schwelle --
