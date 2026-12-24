@@ -134,7 +134,7 @@ _OVERTAKE_MIN_ABSOLUTE_MM = 2.0
 # ist KEIN Alarm-Ausloeser mehr -- eine absolute Grenze widerspricht ADR-0009
 # (Alarme sind Abweichungs-Waechter). Der frueher hier gefuehrte
 # `corridor:`-Schluesselraum im Melde-Gedaechtnis entfaellt damit ersatzlos;
-# einziger Regler ist die Empfindlichkeitsstufe (s. ADR-0043).
+# einziger Regler ist „Alarm ab" je Groesse (ADR-0106).
 
 
 def _as_aware_utc(value: Optional[datetime]) -> Optional[datetime]:
