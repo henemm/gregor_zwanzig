@@ -44,6 +44,7 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import pytest
+from freezegun import freeze_time
 
 from app.models import ForecastDataPoint, ForecastMeta, NormalizedTimeseries, Provider
 
@@ -420,22 +421,26 @@ def test_ac4_fetch_window_is_stable_within_hour_and_end_stable_across_hours():
     assert a[1] == c[1], "Ueber die Stunde hinweg bleibt das Ende gleich (Covers-Treffer)"
 
 
-def test_ac4_provider_receives_aligned_window(install_provider):
+# Gestellte Uhr (#3937/#3956): nach Mitternacht in Wien ist der Ortstag dem UTC-Tag
+# voraus, das Fenster reicht dann bis zum Ende des Ortstags (#3900).
+@pytest.mark.parametrize("jetzt, soll_ende", [
+    ("2026-12-24T12:00:00+00:00", datetime(2026, 12, 28, 23, 59, 59, tzinfo=timezone.utc)),
+    ("2026-12-24T23:30:00+00:00", datetime(2026, 12, 29, 22, 59, 59, tzinfo=timezone.utc)),
+])
+def test_ac4_provider_receives_aligned_window(install_provider, jetzt, soll_ende):
     """Die Zusicherung dort, wo sie WIRKT: das Fenster, das beim Anbieter ankommt."""
     provider = install_provider(CountingFakeProvider())
-    vorher = datetime.now(timezone.utc)
-    _run_engine(_orte()[:1])
+    with freeze_time(jetzt, tick=True):
+        _run_engine(_orte()[:1])
 
     assert provider.windows, "Der Anbieter wurde gar nicht abgefragt"
     start, end = provider.windows[0]
     assert (start.minute, start.second, start.microsecond) == (0, 0, 0), (
         f"AC-4: Start muss auf einer vollen Stunde liegen, tatsaechlich {start.isoformat()}"
     )
-    assert (end.hour, end.minute, end.second) == (23, 59, 59), (
-        f"AC-4: Ende muss 23:59:59 UTC sein, tatsaechlich {end.isoformat()}"
-    )
-    assert end.date() == (vorher + timedelta(hours=96)).date(), (
-        "AC-4: Ende liegt auf dem Kalendertag von now+96h (kein Extra-Tag)"
+    assert end == soll_ende, (
+        "AC-4: Ende liegt auf dem Kalendertag von now+96h (kein Extra-Tag), mindestens "
+        f"am Ende des letzten Ortstags; tatsaechlich {end.isoformat()}"
     )
 
 
@@ -733,7 +738,11 @@ def test_f001_segment_id_is_user_neutral_and_same_for_two_users(install_provider
 # Fix-Loop F003: die uebergebenen hours bilden das Fenster (Sofortvergleich 48)
 # ---------------------------------------------------------------------------
 
-def test_f003_instant_compare_window_follows_requested_hours(install_provider):
+@pytest.mark.parametrize("jetzt, soll_ende", [
+    ("2026-12-24T12:00:00+00:00", datetime(2026, 12, 26, 23, 59, 59, tzinfo=timezone.utc)),
+    ("2026-12-24T23:30:00+00:00", datetime(2026, 12, 27, 22, 59, 59, tzinfo=timezone.utc)),
+])
+def test_f003_instant_compare_window_follows_requested_hours(install_provider, jetzt, soll_ende):
     from fastapi.testclient import TestClient
 
     from api.main import app
@@ -743,16 +752,16 @@ def test_f003_instant_compare_window_follows_requested_hours(install_provider):
     uid = _uid("tdd-2234-48h")
     save_location(_orte()[0], user_id=uid)
 
-    vorher = datetime.now(timezone.utc)
-    resp = TestClient(app).get(
-        f"/api/compare?location_ids=*&user_id={uid}&forecast_hours=48"
-        f"&time_window_start={TIME_WINDOW[0]}&time_window_end={TIME_WINDOW[1]}"
-        f"&target_date={_target_date().isoformat()}"
-    )
+    with freeze_time(jetzt, tick=True):
+        resp = TestClient(app).get(
+            f"/api/compare?location_ids=*&user_id={uid}&forecast_hours=48"
+            f"&time_window_start={TIME_WINDOW[0]}&time_window_end={TIME_WINDOW[1]}"
+            f"&target_date={_target_date().isoformat()}"
+        )
     assert resp.status_code == 200, resp.text
     assert provider.windows, "Der Anbieter wurde gar nicht abgefragt"
     _start, end = provider.windows[0]
-    assert end.date() == (vorher + timedelta(hours=48)).date(), (
+    assert end == soll_ende, (
         "F003: das Fenster beim Anbieter muss aus den angeforderten 48 h gebildet "
         f"werden, Ende tatsaechlich {end.isoformat()}"
     )
