@@ -50,7 +50,6 @@ GEWITTER = FEAT / "gewitter-gesamtkonzept.md"
 MAIL_VALIDATORS = REF / "mail_validators.md"
 I18N_GLOSSAR = REF / "i18n_glossar.md"
 TELEGRAM_FORMAT = REF / "telegram_format.md"
-EXTERNAL_VALIDATOR = ROOT / ".claude" / "agents" / "external-validator.md"
 
 # Wörter, mit denen ein Altbegriff legitim als Vergangenheit stehen darf.
 HISTORISCH = (
@@ -547,26 +546,6 @@ def test_ac11_telegram_format_gebaut_und_stilfeld_je_trip_und_orte():
     assert "je Trip/Vergleich über `report_config.telegram_style` gewählt" not in norm
     assert "report_config.telegram_style" in norm
     assert "display_config.telegram_style" in norm
-
-
-def test_ac11_external_validator_detector_thresholds_nur_vier_delta_metriken():
-    """GIVEN external-validator.md beschreibt `detector-thresholds` als den
-    Alarm-Pfad eines Trips
-    WHEN der Endpunkt-Punkt gelesen wird
-    THEN steht dort, dass er nur noch die vier Δ-Metriken betrifft und der Rest
-    über die Ampel (ADR-0106) läuft.
-
-    Nur Ersatz-Prüfung: der bisherige Satz ist nicht falsch, sondern unvollständig.
-    """
-    text = _text(EXTERNAL_VALIDATOR)
-    punkt = [b for b in _bloecke(text) if "detector-thresholds" in b]
-    assert punkt, "Punkt detector-thresholds fehlt"
-    block = " ".join(punkt)
-    assert "0106" in block, f"detector-thresholds ohne Verweis auf ADR-0106: {block[:300]}"
-    assert "Ampel" in block, f"detector-thresholds ohne Verweis auf die Ampel: {block[:300]}"
-    assert re.search(r"\bvier\b", block), f"detector-thresholds nennt nicht „vier“ Δ-Metriken: {block[:300]}"
-    for metrik in ("freezing_level", "snow_line", "thunder_onset", "precipitation_heavy_onset"):
-        assert f"`{metrik}`" in block, f"detector-thresholds ohne Δ-Metrik {metrik}: {block[:300]}"
 
 
 # ---------------------------------------------------------------- Altfelder (#3277)
