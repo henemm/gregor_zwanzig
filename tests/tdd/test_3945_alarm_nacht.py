@@ -50,6 +50,8 @@ MITTAG = "2026-07-20T10:00:00+00:00"        # 12:00 Uhr: Abschnitt 1 ist vorbei
 NACH_ANKUNFT = "2026-07-20T16:30:00+00:00"  # 18:30 Uhr: nur das Ziel laeuft noch
 NACH_ENDE = "2026-07-20T18:05:00+00:00"     # 20:05 Uhr: Ziel-Abschnitt beendet
 VORABEND = "2026-07-19T16:00:00+00:00"      # Abend-Briefing fuer den Folgetag
+SPAET_AM_ZIEL = "2026-07-20T19:30:00+00:00"  # 21:30 Uhr: Ankunft 21:00 war eben
+SPAET_VORBEI = "2026-07-20T20:15:00+00:00"   # 22:15 Uhr: Ankunft + 1 h vorbei
 
 
 # ───────────────────────────── Netzrand ──────────────────────────────────────
@@ -111,12 +113,12 @@ def netz(monkeypatch):
 # ───────────────────────────── Trip und Laeufe ───────────────────────────────
 
 def _nacht_trip(tag: str, template: str = "wandern", metrics=("temperature_night", "gust"),
-                aus=(), ort=(LAT, LON)):
+                aus=(), ort=(LAT, LON), ankuenfte=("08:00", "11:00", "15:00")):
     trip = _trip(tag, template=template, metrics=metrics)
     trip.display_config.metrics += [MetricConfig(metric_id=m, enabled=False) for m in aus]
     trip.stages = [Stage(id="T1", name="Tag 1", date=TAG, waypoints=[
         Waypoint(id=f"G{i}", name=f"P{i}", lat=ort[0] + i / 50, lon=ort[1], elevation_m=1000 + 200 * i,
-                 arrival_calculated=um) for i, um in enumerate(("08:00", "11:00", "15:00"))])]
+                 arrival_calculated=um) for i, um in enumerate(ankuenfte)])]
     trip.report_config = TripReportConfig(
         trip_id=tag, alert_on_changes=True, send_email=True, send_sms=True, send_telegram=True,
         send_premium_sms=True, morning_time=datetime(2026, 1, 1, 5).time(),
@@ -428,6 +430,29 @@ def test_ac15_nach_der_ankunft_ja_nach_dem_ziel_abschnitt_nein(rig, netz):  # no
     assert netz.nachtabrufe() == []
     text = _alarm(rig, uid, netz, uhr=NACH_ANKUNFT)["email"]
     assert len(text) == 1 and "-1,0 °C → -4,0 °C" in text[0].replace("−", "-"), text
+
+
+def test_ac15_spaete_ankunft_prueft_bis_eine_stunde_danach(rig, netz):  # noqa: F811
+    """Ankunft 21:00 Uhr, nach dem Tagesfenster: die Nacht beginnt 22:00 Uhr.
+    Die Ankunftsstunde (-12 °C) gehoert nicht zur Nacht, 22:00 Uhr schon."""
+    def spaet(tag):
+        uid, trip = _aufbau(rig, tag, netz, -1.0, ankuenfte=("08:00", "11:00", "21:00"))
+        # Ohne Abend-Briefing (23:00): sein Vorlauf wuerde um 22:15 den Lauf sperren.
+        trip.report_config.evening_enabled = False
+        save_trip(trip, user_id=uid)
+        return uid
+
+    uid = spaet("n15s")
+    netz.stunden = {21: -12.0, 22: -4.0}
+    texte = _alarm(rig, uid, netz, uhr=SPAET_AM_ZIEL)
+    assert len(netz.nachtabrufe()) == 1
+    assert all(len(v) == 1 for v in texte.values()), texte
+    assert "-1,0 °C → -4,0 °C" in texte["email"][0].replace("−", "-"), texte["email"]
+
+    netz.stunden = {}
+    uid = spaet("n15v")
+    assert _alarm(rig, uid, netz, uhr=SPAET_VORBEI, nacht=-4.0) == STUMM
+    assert netz.nachtabrufe() == []
 
 
 def test_ac16_weiter_rot_erst_ab_dem_sprung_der_tiefsttemperatur(rig, netz):  # noqa: F811
