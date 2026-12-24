@@ -44,23 +44,39 @@
       "workflow": "unknown"
     }
   ],
-  "verified_at": "2026-12-24T07:04:42.011851+00:00",
+  "verified_at": "2026-12-24T07:05:17.286545+00:00",
   "environment": "staging",
   "staging_verdict": "VERIFIED: AC-1 bis AC-5 auf Staging gemessen, Trip und Orte, DE und EN, 1280 und 390 px",
-  "scope": "docs-only",
+  "scope": "full-stack",
   "langs": [
     "de",
     "en"
   ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
   "verdicts": {
     "unknown": {
       "verdict": "VERIFIED: AC-1 bis AC-5 auf Staging gemessen, Trip und Orte, DE und EN, 1280 und 390 px",
-      "scope": "docs-only",
+      "scope": "full-stack",
       "langs": [
         "de",
         "en"
       ],
-      "at": "2026-12-24T07:04:42.011851+00:00"
+      "at": "2026-12-24T07:05:17.286545+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
     }
   }
 }
