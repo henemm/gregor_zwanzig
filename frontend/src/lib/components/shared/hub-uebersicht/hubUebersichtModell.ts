@@ -173,8 +173,8 @@ export function tripAlarmAbText(
 }
 
 /** Hat der Trip Wetter-Änderungs-Alarme? Spiegel der Backend-Regel
- *  (src/services/trip_alert.py has_preset/has_metric_levels/has_active_rules +
- *  report_config.alert_on_changes; fehlendes Feld lädt src/app/loader.py als True)
+ *  (src/services/trip_alert.py `trip_alarmquelle_aktiv` + report_config.alert_on_changes;
+ *  fehlendes Feld lädt src/app/loader.py als True): Preset, Stufen, Regeln
  *  ODER Ampel-Alarmquelle (`ampel_alarmquelle_aktiv`: nur mit `display_config.ampel`,
  *  mindestens eine gewählte, alarmfähige Metrik mit „Alarm ab" ≠ nie auf der aufgelösten Ampel).
  *  Ohne Auflösung/Katalog zählen nur die bisherigen Quellen. Amtliche Warnungen zählen nicht. */

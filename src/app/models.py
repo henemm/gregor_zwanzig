@@ -847,7 +847,7 @@ class UnifiedWeatherDisplayConfig:
     telegram_kurzform: bool = False
     # Issue #846: Preset-Name für Alert-Schwellen ("deaktiviert" | "entspannt" |
     # "standard" | "sensibel"). None = kein Preset → Fallback auf alert_rules-Array.
-    # Frontend (AlertsTab) und trip_alert._select_change_detector lesen dieses Feld.
+    # Gelesen nur noch als „Alarmquelle vorhanden" (trip_alert.trip_alarmquelle_aktiv).
     alert_preset: Optional[str] = None
     metric_alert_levels: Optional[dict[str, str]] = None  # metric → SensLevel (off|entspannt|standard|sensibel)
     # Issue #2792 S1a / ADR-0106: Profil-Ampel des Abos ({template, metrics,

@@ -58,7 +58,6 @@ from services.throttle_store import ThrottleStore
 from services.alert_channels import _briefing_channels as _shared_briefing_channels
 from services.alert_channels import effective_alert_channels
 from services.trip_day import anchor_tz, trip_local_today
-from services.weather_change_detection import WeatherChangeDetectionService
 from utils.timezone import (
     format_reference_at, local_fmt, to_utc, tz_for_coords,
 )
@@ -254,6 +253,26 @@ def ampel_alarmquelle_aktiv(trip: "Trip") -> bool:
     if dc is None or getattr(dc, "ampel", None) is None:
         return False
     return bool(trip_alarm_felder(trip))
+
+
+def trip_alarmquelle_aktiv(trip: "Trip") -> bool:
+    """Hat der Trip eine aktive Alarmquelle? Dann alarmiert er auch mit
+    ``report_config.alert_on_changes=False`` (Issue #3946: eine Regel fuer
+    Einzelaufruf und Prueflauf; Spiegel im Frontend: ``tripWetterAlarmAktiv``).
+
+    Es genuegt eine der vier: ``alert_preset`` ausser „deaktiviert" (#846),
+    ``metric_alert_levels`` (#946), eine eingeschaltete ``alert_rule`` (#222)
+    oder die Ampel (#2794). Wertebereiche zaehlen nicht (#1460).
+    """
+    dc = trip.display_config
+    has_preset = bool(dc and dc.alert_preset and dc.alert_preset != "deaktiviert")
+    has_metric_levels = bool(dc and dc.metric_alert_levels)
+    return (
+        has_preset
+        or has_metric_levels
+        or any(r.enabled for r in (trip.alert_rules or []))
+        or ampel_alarmquelle_aktiv(trip)
+    )
 
 
 @dataclass(frozen=True)
@@ -611,7 +630,6 @@ class TripAlertService:
         self._notification_service = NotificationService(
             self._settings, user_id, lang=self._lang,
         )
-        self._change_detector = WeatherChangeDetectionService()
         self._throttle_hours = throttle_hours
         self._user_id = user_id
         # Issue #1213: gemeinsamer ThrottleStore ersetzt das In-Memory-Dict
@@ -719,36 +737,9 @@ class TripAlertService:
             logger.error("No alert channel configured (neither SMTP nor Telegram)")
             return False
 
-        # 1a. Create change detector with per-trip priority (Issue #222 W1)
-        # Priority: alert_rules > display_config > report_config > catalog defaults
-        self._change_detector = self._select_change_detector(trip)
-
-        # 1b. Check if alerts are disabled for this trip (legacy report_config path only)
-        # If alert_rules has active rules, those are source-of-truth (disable via rule.enabled=False)
-        # Issue #846: ein gesetztes (nicht-deaktiviertes) alert_preset zählt ebenso
-        # als aktive Quelle und darf nicht vom report_config-Disable verschluckt werden.
-        # Issue #946: metric_alert_levels ist die einzige Alert-Quelle und darf ebenso
-        # nicht vom report_config-Disable verschluckt werden.
-        has_preset = bool(
-            trip.display_config
-            and trip.display_config.alert_preset
-            and trip.display_config.alert_preset != "deaktiviert"
-        )
-        has_metric_levels = bool(
-            trip.display_config
-            and getattr(trip.display_config, "metric_alert_levels", None)
-        )
-        # Issue #1460 (P1a): Wertebereiche zaehlen NICHT mehr als aktive
-        # Alarmquelle -- eine Tour, deren einzige Einstellung ein Wertebereich
-        # ist, gilt wieder als "keine aktive Alarmquelle" (Zustand vor #1444 S1).
-        has_active_rules = (
-            has_preset
-            or has_metric_levels
-            or any(r.enabled for r in (trip.alert_rules or []))
-            or ampel_alarmquelle_aktiv(trip)  # Issue #2794 AC-29
-        )
+        # 1a. Abbruch, wenn Wetter-Alarme aus sind und keine Quelle aktiv ist.
         if (
-            not has_active_rules
+            not trip_alarmquelle_aktiv(trip)
             and trip.report_config
             and not trip.report_config.alert_on_changes
         ):
@@ -828,13 +819,9 @@ class TripAlertService:
             logger.debug(f"No fresh weather data for trip {trip.id}")
             return False
 
-        # 3./4./4b. Issue #1168 (F001-Fix): Detektor-Wahl (inkl. #961-
-        # „Aktivieren-Lücke"-Backfill), Change-Detection, Filter significant und
-        # Filter-gegen-Melde-Gedächtnis laufen jetzt VOLLSTÄNDIG über die
-        # location-generische DeviationAlertEngine — kein `detector=`-Override
-        # mehr, die Engine wählt den Detektor selbst aus `eval_config.display_config`
-        # + `eval_config.metric_alert_levels` (identisch zu `_select_change_detector()`,
-        # jetzt eine gemeinsame Quelle).
+        # 3./4./4b. Issue #1168: Aenderungs-Erkennung und Filter gegen das
+        # Melde-Gedaechtnis laufen vollstaendig ueber die location-generische
+        # DeviationAlertEngine (Ampel und Beginn-Alarme) aus `eval_config`.
         from services.alert_state import AlertStateService
         state_svc = AlertStateService(user_id=self._user_id)
         alert_state = state_svc.load(trip.id)
@@ -1137,23 +1124,6 @@ class TripAlertService:
 
         return notif_result.sent
 
-    def _select_change_detector(self, trip: "Trip") -> WeatherChangeDetectionService:
-        """Dünner Wrapper — Detektor-Wahl inkl. #961-„Aktivieren-Lücke"-Backfill
-        lebt jetzt in `DeviationAlertEngine._select_detector()` (Issue #1168
-        F001-Fix, eine Quelle statt Duplikat). metric_alert_levels bleibt SINGLE
-        source of truth (Issue #946); `trip.display_config` liefert den
-        Backfill-Auszug. Weiterhin direkt testbar (Trip-Argument, siehe
-        `test_issue_946_alert_architecture.py`/`test_bug_alert_metric_lifecycle_matrix.py`).
-        """
-        config = AlertEvaluationConfig(
-            metric_alert_levels=(
-                getattr(trip.display_config, "metric_alert_levels", None)
-                if trip.display_config else None
-            ),
-            display_config=trip.display_config,
-        )
-        return DeviationAlertEngine._select_detector(config)
-
     @staticmethod
     def _official_trigger_possible(trip: "Trip") -> bool:
         """Issue #2422 S4 (Fix): geteilte Drei-Zustand-Vorrangregel fuer den
@@ -1249,32 +1219,6 @@ class TripAlertService:
                             alerts_sent += 1
                     except Exception as e:
                         logger.error(f"Night thunder check failed for trip {trip.id}: {e}")
-                    # Issue #222 W1: Trips with active alert_rules must be checked even if
-                    # report_config is missing or alert_on_changes=False — alert_rules is the
-                    # new source-of-truth (disable via rule.enabled=False).
-                    # Issue #846: ein gesetztes (nicht-deaktiviertes) alert_preset zählt
-                    # ebenso als aktive Quelle und muss geprüft werden.
-                    # Issue #946: metric_alert_levels ist die einzige Alert-Quelle — ein Trip
-                    # mit gesetzten Per-Metrik-Stufen MUSS geprüft werden, auch ohne preset,
-                    # alert_rules oder report_config (sonst still übersprungen → nie ein Alert).
-                    has_preset = bool(
-                        trip.display_config
-                        and trip.display_config.alert_preset
-                        and trip.display_config.alert_preset != "deaktiviert"
-                    )
-                    has_metric_levels = bool(
-                        trip.display_config
-                        and getattr(trip.display_config, "metric_alert_levels", None)
-                    )
-                    # Issue #1460 (P1a): Wertebereiche sind keine aktive Alarmquelle
-                    # mehr -- ein Trip, der nur Wertebereiche gesetzt hat, wird hier
-                    # wieder uebersprungen (Zustand vor #1444 S1).
-                    has_active_rules = (
-                        has_preset
-                        or has_metric_levels
-                        or any(r.enabled for r in (trip.alert_rules or []))
-                        or ampel_alarmquelle_aktiv(trip)  # Issue #2794 AC-29
-                    )
                     # Issue #1088 F001: der amtliche Alert-Trigger ist ein eigenständiger,
                     # vom Wetter-Delta-Alert unabhängiger Auslöser (Default aktiv). Ein Trip
                     # ohne aktive Wetter-Delta-Regel darf NICHT komplett übersprungen werden,
@@ -1286,7 +1230,7 @@ class TripAlertService:
                     # official_warnings.enabled=true (Bug, AC-5).
                     official_trigger_possible = self._official_trigger_possible(trip)
                     if (
-                        not has_active_rules
+                        not trip_alarmquelle_aktiv(trip)
                         and (not trip.report_config or not trip.report_config.alert_on_changes)
                         and not official_trigger_possible
                     ):
@@ -1879,59 +1823,6 @@ class TripAlertService:
         """
         self._throttle_store.clear("trip", trip_id)
         logger.debug(f"Throttle cleared for trip {trip_id}")
-
-    # --- Change Detection ---
-
-    def _detect_all_changes(
-        self,
-        cached_weather: List[SegmentWeatherData],
-        fresh_weather: List[SegmentWeatherData],
-    ) -> List[WeatherChange]:
-        """
-        Detect changes across all segments.
-
-        Args:
-            cached_weather: Old weather data
-            fresh_weather: New weather data
-
-        Returns:
-            List of all detected changes
-        """
-        all_changes = []
-
-        # Match segments by segment_id
-        cached_by_id = {w.segment.segment_id: w for w in cached_weather}
-        fresh_by_id = {w.segment.segment_id: w for w in fresh_weather}
-
-        for segment_id, cached in cached_by_id.items():
-            fresh = fresh_by_id.get(segment_id)
-            if fresh is None:
-                continue
-
-            # Issue #816 (C): Forecast-Alert ist Δ-only — absolute Regeln entfallen.
-            changes = self._change_detector.detect_changes(
-                cached, fresh, include_absolute=False
-            )
-            all_changes.extend(changes)
-
-        return all_changes
-
-    def _filter_significant_changes(
-        self,
-        changes: List[WeatherChange],
-    ) -> List[WeatherChange]:
-        """
-        Issue #638: Return all changes — any change from an active, configured rule
-        is significant regardless of severity. The MODERATE/MAJOR-only filter
-        was silently dropping INFO/MINOR alerts (Severity-Falle).
-
-        Args:
-            changes: All detected changes
-
-        Returns:
-            All detected changes (severity is label only, not filter criterion)
-        """
-        return list(changes)
 
     # --- Radar Nowcast ---
 
@@ -3509,9 +3400,8 @@ class TripAlertService:
         """Issue #1088: Standalone-Versand einer amtlichen Warnung ohne Wetter-Delta.
 
         Reproduziert nur die generischen Sicherheits-Gates (QuietHours,
-        Tageslimit) — NICHT die weather-delta-spezifischen Gates
-        (has_active_rules, _filter_significant_changes), da ein eigenständiger
-        amtlicher Trigger laut PO-Entscheidung unabhängig vom Wetter-Delta feuern soll.
+        Tageslimit) — NICHT das Wetter-Gate (`trip_alarmquelle_aktiv`), da ein
+        eigenständiger amtlicher Trigger laut PO-Entscheidung unabhängig vom Wetter-Delta feuern soll.
 
         Issue #1467 S4a: die beiden verbliebenen Stufen stehen im geteilten
         Baustein `check_official_alert_gate` — derselbe, den auch der amtliche
