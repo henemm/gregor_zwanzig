@@ -20,7 +20,7 @@ from app.day_window import display_end_time
 from app.debug import DebugBuffer
 from app.models import SegmentWeatherData, SegmentWeatherSummary, TripSegment
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from services.single_flight import SingleFlight
 
@@ -613,11 +613,29 @@ def night_weather_needed(dc) -> bool:
     )
 
 
+#: Nachtabruf des Alarms (Issue #3945): Vorrang des Alarmabrufs, kein Schneeabruf.
+NACHT_IM_ALARM = {"priority": "alert_check", "enrich_snow": False}
+
+
+def mit_nachtwert(wetter: list, nachtreihe, tz) -> list:
+    """Abschnitte eines Tages, der letzte mit ``temp_night_min_c`` (Issue #3945)
+    -- derselbe Wert wie im Briefing. Kopie, der Wetter-Cache ist geteilt; ohne
+    Nachtwert unveraendert."""
+    from output.renderers.day_window import night_temp_min_c
+
+    wert = night_temp_min_c(nachtreihe, wetter, tz)
+    if wert is None:
+        return wetter
+    aggregat = replace(wetter[-1].aggregated, temp_night_min_c=wert)
+    return [*wetter[:-1], replace(wetter[-1], aggregated=aggregat)]
+
+
 def fetch_night_weather(
     last_segment: SegmentWeatherData,
     provider: "Optional[WeatherProvider]" = None,
     *,
     user_id: Optional[str],
+    **abruf,
 ) -> "Optional[NormalizedTimeseries]":
     """
     Fetch night weather from arrival until 06:00 next morning.
@@ -641,6 +659,8 @@ def fetch_night_weather(
             genutzt statt live open-meteo -- die Vorschau bleibt so
             quota-/API-unabhaengig verfuegbar. Default ``None`` erhaelt das
             Scheduler-/Versandverhalten 1:1 (immer live openmeteo).
+        abruf: weitere Argumente fuer ``fetch_segment_weather``
+            (Alarm: ``NACHT_IM_ALARM``, Issue #3945).
 
     Returns:
         NormalizedTimeseries covering arrival hour through 06:00 next day
@@ -687,7 +707,7 @@ def fetch_night_weather(
         # Bug #288: night fetch is part of the per-stage data; ensemble
         # is added once per trip via _enrich_ensemble_for_trip().
         night_data = service.fetch_segment_weather(
-            night_segment, enrich_ensemble=False, user_id=user_id,
+            night_segment, enrich_ensemble=False, user_id=user_id, **abruf,
         )
         return night_data.timeseries
     except Exception as e:

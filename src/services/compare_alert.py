@@ -36,6 +36,7 @@ from services.alert_check_state import report_unit_failure
 from services.briefing_slots import compare_slot_store
 from services.alert_state import AlertStateService
 from services.alert_channels import effective_alert_channels
+from services.ampel_alarm import mit_bisherigem_wert
 from services.compare_alert_channels import effective_compare_telegram_style
 from services.compare_alert_guard import is_silenced
 from services.compare_location_weather_source import CompareLocationWeatherSource
@@ -113,6 +114,37 @@ def _aktive_alarm_katalog_ids(renderer_ids) -> set[str]:
         ):
             aktiv.add(feld.catalog_id)
     return aktiv
+
+
+def vergleich_alarm_groessen(preset: dict) -> dict:
+    """Die Felder von ``AlertEvaluationConfig``, die bestimmen, welche Groessen
+    der Alarm fuer dieses Preset prueft."""
+    return {
+        "metric_alert_levels": (
+            (preset.get("display_config") or {}).get("metric_alert_levels")
+            or _STANDARD_METRIC_LEVELS
+        ),
+        "display_config": CompareAlertService._display_config_from_active_metrics(preset),
+        # Issue #1971: das Preset-`metric_alert_levels` ist eine TEIL-Angabe —
+        # eine später eingeführte Metrik (Beginn-Alarme #1468) steht darin
+        # nicht und bliebe ohne `active_metrics` (display_config=None) still.
+        # Wirkt ausschliesslich in diesem Fall; sobald `active_metrics`
+        # vorliegt, schliesst der #961-Backfill die Lücke wie bisher.
+        "supplement_missing_levels": True,
+        # Issue #2793 S2b: Abo-Ampel des Presets (ampel.template -> profil).
+        "ampel": resolve_ampel(preset),
+    }
+
+
+def vergleich_schnee_abruf(preset: Optional[dict]) -> dict:
+    """Issue #3945: ``schnee_abruf`` fuer ein Preset -- dieselbe Entscheidung
+    beim Briefing-Anker und beim Alarm-Lauf."""
+    from services.ampel_alarm import alarmfaehige_felder, schnee_abruf
+
+    g = vergleich_alarm_groessen(preset or {})
+    return schnee_abruf(alarmfaehige_felder(
+        g["ampel"], g["display_config"], g["supplement_missing_levels"],
+        g["metric_alert_levels"]))
 
 
 def _gelistete_alarm_katalog_ids() -> list[str]:
@@ -789,7 +821,8 @@ class CompareAlertService:
         # ohnehin. Eine konditionale Weitergabe wuerde eine Implementierung
         # ohne den Parameter still ohne Hoehe weiterlaufen lassen -- genau
         # der Fehler, den dieses Ticket beseitigt.
-        zusatz = {"elevation_m": loc.elevation_m, "user_id": self._user_id}
+        zusatz = {"elevation_m": loc.elevation_m, "user_id": self._user_id,
+                  **vergleich_schnee_abruf(preset)}
         if anchor_target_date is not None:
             zusatz["target_date"] = anchor_target_date
         return {"location_id": location_id, "loc": loc, "cached": cached,
@@ -844,6 +877,7 @@ class CompareAlertService:
             basis = t.get("anchor_point")
             if punkt.target_date is None and basis is not None:
                 punkt = dataclasses.replace(punkt, target_date=basis.target_date)
+            punkt = mit_bisherigem_wert(punkt, basis)  # Issue #3945
             for channel in sorted(delivered):
                 try:
                     self._snapshot_service.save_alarm_anchor(
@@ -955,29 +989,18 @@ class CompareAlertService:
             cooldown_minutes=cooldown_minutes,
             quiet_from=preset.get("alert_quiet_from"),
             quiet_to=preset.get("alert_quiet_to"),
-            metric_alert_levels=(
-                (preset.get("display_config") or {}).get("metric_alert_levels")
-                or _STANDARD_METRIC_LEVELS
-            ),
             channels=effective_alert_channels(preset, self._settings, self._user_id),
-            display_config=self._display_config_from_active_metrics(preset),
-            # Issue #1971: das Preset-`metric_alert_levels` ist eine TEIL-Angabe —
-            # eine später eingeführte Metrik (Beginn-Alarme #1468) steht darin
-            # nicht und bliebe ohne `active_metrics` (display_config=None) still.
-            # Wirkt ausschliesslich in diesem Fall; sobald `active_metrics`
-            # vorliegt, schliesst der #961-Backfill die Lücke wie bisher.
-            supplement_missing_levels=True,
             # Issue #1726: Zone des ERSTEN aufloesbaren Orts (#1378 AC-4,
             # AC-15) — die EINE Stelle, an der der Vergleich sie bildet.
             zone=first_resolvable_tz(
                 (all_locations.get(lid) for lid in preset.get("location_ids") or []),
                 context_label=preset.get("id", ""),
             ),
-            # Issue #2793 S2b: Abo-Ampel des Presets (ampel.template -> profil).
-            ampel=resolve_ampel(preset),
+            **vergleich_alarm_groessen(preset),
         )
 
-    def _display_config_from_active_metrics(self, preset: dict):
+    @staticmethod
+    def _display_config_from_active_metrics(preset: dict):
         """Baut ein `UnifiedWeatherDisplayConfig`, das den im Compare-Editor
         gesetzten Aktivierungsstatus je alarmfähiger Metrik EXPLIZIT abbildet.
 

@@ -1182,6 +1182,9 @@ uv run python3 .claude/hooks/deviation_alert_mail_validator.py --konfig <trip-od
      „N Werte über der Alarm-Schwelle“ höchstens sie; eine Mail ohne Ereignis besteht nie.
      Eine Ampel, die das Produkt als ungültig verwirft (z. B. Gewitter „Alarm ab“ gelb), bildet
      der Prüfer nicht nach (bekannte Grenze).
+- **Schneehöhe und Nacht-Tiefsttemperatur (#3951):** Die Handtabelle führt beide („Schneehöhe“/„Snow
+  depth“ für Trip und Orte, „Nacht“/„Night“ nur Trip); eine Stundenzeile darunter ist ein Befund.
+  Fehlt die Nacht in einer eigenen Größenauswahl, folgt sie wie im Produkt der Temperatur.
 - **T6 (ADR-0127):** das Soll steht nur in der Handtabelle des Prüfers; kein Import aus
   `src/` (Katalog, `AMPEL_TEMPLATES`, `resolve_ampel`). Ändert sich eine Vorlage, wird die
   Tabelle von Hand nachgezogen; die Tests vergleichen Handtabelle, „Alarm ab“, Aktivierung

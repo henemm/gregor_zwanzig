@@ -931,10 +931,13 @@ DIENST_EINSTIEGE = {
     # und reichen sie per AlertEvaluationConfig.ampel durch (Engine selbst loest
     # nicht auf, fehlt sie, scheitert sie laut).
     ("trip_alert.py", "check_and_send_alerts"): 1,
-    ("compare_alert.py", "_build_eval_config"): 1,
+    # #3945: aus ``_build_eval_config`` herausgezogen, damit Anker und Pruefung
+    # dieselben Groessen sehen (keine zusaetzliche Aufloesung).
+    ("compare_alert.py", "vergleich_alarm_groessen"): 1,
     # #2794 Teil 3 (AC-29): das Alarmquellen-Gate loest die Abo-Ampel des Trips
     # auf (nur bei gesetztem display_config.ampel), um alarm_ab zu erkennen.
-    ("trip_alert.py", "ampel_alarmquelle_aktiv"): 1,
+    # #3945: herausgezogen, der Alarmabruf fragt dieselbe Liste.
+    ("trip_alert.py", "trip_alarm_felder"): 1,
     # #2796 S4a (ADR-0108 P3): Versand und Vorschau des Orts-Vergleichs bestimmen
     # das Bewertungsprofil aus der aufgeloesten Vorlage (template_id_for).
     # #2983: beide gehen durch den gemeinsamen Baustein -- genau EINE Stelle.

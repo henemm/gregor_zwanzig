@@ -1281,6 +1281,7 @@ def _write_compare_alert_snapshots(
     (Systemzeit = UTC auf dem Server) und zeigt zur Slot-Zeit fuer Orte ab
     UTC+6 oestlich bzw. UTC-7 westlich auf einen anderen Ortstag.
     """
+    from services.compare_alert import vergleich_schnee_abruf
     from services.compare_location_weather_source import CompareLocationWeatherSource
     from services.compare_weather_snapshot import CompareWeatherSnapshotService
     from services.report_config_resolver import resolve_compare_time_window
@@ -1309,6 +1310,7 @@ def _write_compare_alert_snapshots(
                 "elevation_m": loc.elevation_m,
                 "user_id": user_id,  # Issue #2387 -- Budget-Topf je Nutzer
                 "now": now,  # Issue #1695 -- ein Zeitpunkt fuer alle Orte
+                **vergleich_schnee_abruf(preset),  # Issue #3945
             }
             point = source.fetch(
                 loc.id, loc.lat, loc.lon, start_hour, end_hour, **zusatz

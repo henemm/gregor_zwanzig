@@ -19,6 +19,7 @@ from app.ampel import bezug_fuer, resolve_ampel
 from i18n import Lang, resolve_user_lang, t
 from app.models import SegmentWeatherData, WeatherChange
 from services import alert_channel_threshold, alert_daily_limit, alert_input_capture, alert_log
+from services import ampel_alarm
 from services.amtliche_warnungen_schalter import amtliche_warnungen_an_trip
 from services import alert_retry_backoff
 from services.alert_briefing_anchor import record_alert_anchor_rejected
@@ -63,6 +64,8 @@ from utils.timezone import (
 )
 
 if TYPE_CHECKING:
+    from zoneinfo import ZoneInfo
+
     from app.trip import Trip
 
 logger = logging.getLogger("trip_alert")
@@ -215,6 +218,30 @@ def _radar_fenster_ende(now: datetime, enden_min: list) -> Optional[datetime]:
     return now + timedelta(minutes=max(endlich)) if endlich else None
 
 
+def trip_alarm_felder(trip: "Trip") -> list:
+    """Die Ampel-Groessen, die der Alarm fuer diesen Trip prueft -- dieselbe
+    Funktion wie in der Engine (``ampel_alarm.alarmfaehige_felder``)."""
+    dc = trip.display_config
+    return ampel_alarm.alarmfaehige_felder(
+        resolve_ampel(trip), dc, False, getattr(dc, "metric_alert_levels", None))
+
+
+def trip_abruf_zusatz(trip: "Trip", tag: date) -> dict:
+    """Zusatz-Argumente des Alarmabrufs (Issue #3945): Schneehoehe und Nacht nur,
+    wenn der Trip sie prueft. ``nacht_tz`` ist wie im Briefing die Zone am
+    Etappenstart, auch wenn dieser Abschnitt schon vorbei ist."""
+    from services.trip_segments import convert_trip_to_segments
+
+    felder = trip_alarm_felder(trip)
+    zusatz = ampel_alarm.schnee_abruf(felder)
+    if any(f.field == "temp_night_min_c" for f, _ab in felder):
+        segmente = convert_trip_to_segments(trip, tag)
+        if segmente:
+            start = segmente[0].start_point
+            zusatz["nacht_tz"] = tz_for_coords(start.lat, start.lon)
+    return zusatz
+
+
 def ampel_alarmquelle_aktiv(trip: "Trip") -> bool:
     """Issue #2794 AC-29: „Ampel-Alarmquelle aktiv" fuer beide Gate-Bloecke.
 
@@ -223,13 +250,10 @@ def ampel_alarmquelle_aktiv(trip: "Trip") -> bool:
     „Aktiv" entscheidet dieselbe Funktion, mit der die Alarm-Engine ihre
     Ampel-Metriken waehlt (``ampel_alarm.alarmfaehige_felder``).
     """
-    from services.ampel_alarm import alarmfaehige_felder
-
     dc = trip.display_config
     if dc is None or getattr(dc, "ampel", None) is None:
         return False
-    return bool(alarmfaehige_felder(
-        resolve_ampel(trip), dc, False, getattr(dc, "metric_alert_levels", None)))
+    return bool(trip_alarm_felder(trip))
 
 
 @dataclass(frozen=True)
@@ -784,7 +808,8 @@ class TripAlertService:
 
         # 2. Fetch fresh weather if not provided
         if fresh_weather is None:
-            fresh_weather = self._fetch_fresh_weather(cached_weather)
+            fresh_weather = self._fetch_fresh_weather(
+                cached_weather, **trip_abruf_zusatz(trip, trip_local_today(trip, now_utc)))
             # Issue #2218 (B1-09): leer ohne Versuch = Normalfall, kein Ausfall.
             from providers import enrichment_health as _eh
             _versucht, _gescheitert = getattr(self, "_fetch_stats", (0, 0))
@@ -1102,8 +1127,11 @@ class TripAlertService:
         # einem vorherigen Briefing. Issue #1987 (S1): und zwar NUR fuer die
         # Kanaele, die ihn wirklich zugestellt bekommen haben — der einzige
         # verbleibende Schreibtrigger.
+        bisher = {str(w.segment.segment_id): w for w in cached_weather}
         self._write_rolling_alarm_anchor(
-            trip.id, trip_local_today(trip, now_utc), fresh_weather,
+            trip.id, trip_local_today(trip, now_utc),
+            [ampel_alarm.mit_bisherigem_wert(w, bisher.get(str(w.segment.segment_id)))
+             for w in fresh_weather],
             notif_result.delivered_channels,
         )
 
@@ -3075,15 +3103,13 @@ class TripAlertService:
     def _fetch_fresh_weather(
         self,
         cached_weather: List[SegmentWeatherData],
+        enrich_snow: bool = False,
+        nacht_tz: "Optional[ZoneInfo]" = None,
     ) -> List[SegmentWeatherData]:
-        """
-        Fetch fresh weather for the same segments.
+        """Fetch fresh weather for the same segments (``cached_weather``).
 
-        Args:
-            cached_weather: Cached weather with segment info
-
-        Returns:
-            Fresh weather data
+        ``enrich_snow``: Schneehoehe mitholen, ``nacht_tz``: Nachtwert mitholen
+        (Issue #3945, ``trip_abruf_zusatz``).
         """
         from providers.base import get_provider
         from providers.call_log import resolve_call_source
@@ -3107,7 +3133,8 @@ class TripAlertService:
         ]
         # Issue #1539 S3: Herkunft HIER aufloesen (der Worker kennt den Frame
         # `_fetch_fresh_weather` nicht) und im Worker per Override setzen.
-        abruf = self._segment_fetcher(service, resolve_call_source())
+        herkunft = resolve_call_source()
+        abruf = self._segment_fetcher(service, herkunft, enrich_snow)
         # Frist: Lauf-Grenze aus check_all_trips, sonst endlich (ADR-0038).
         deadline_at = self._run_deadline_at
         if deadline_at is None:
@@ -3119,9 +3146,37 @@ class TripAlertService:
         fresh_weather, gescheitert = self._collect_fresh_weather(
             outcomes, fetch_started_at)
         self._fetch_stats = (len(faellig), gescheitert)
-        return fresh_weather
+        if nacht_tz is None:
+            return fresh_weather
+        return self._mit_frischem_nachtwert(
+            fresh_weather, cached_weather, nacht_tz, herkunft, deadline_at)
 
-    def _segment_fetcher(self, service, source: str):
+    def _mit_frischem_nachtwert(self, frisch, basis, tz, herkunft: str, deadline_at: float):
+        """``frisch`` mit aktuellem Nachtwert am letzten Abschnitt (Issue #3945).
+        Der letzte ist der mit Nachtwert im Briefing; liegt er nicht frisch vor
+        (vorbei oder gestoert), entfaellt der Abruf. Fehler: Rest unveraendert."""
+        from providers.call_log import override_call_source
+        from services import parallel_fetch
+        from services.segment_weather import (
+            NACHT_IM_ALARM, fetch_night_weather, mit_nachtwert,
+        )
+
+        ziel = {str(w.segment.segment_id) for w in basis
+                if w.aggregated.temp_night_min_c is not None}
+        if not frisch or str(frisch[-1].segment.segment_id) not in ziel:
+            return frisch
+
+        def abruf(letzter):
+            with override_call_source(herkunft):
+                return fetch_night_weather(letzter, user_id=self._user_id, **NACHT_IM_ALARM)
+
+        aus = parallel_fetch.fetch_ordered(
+            frisch[-1:], abruf, provider="open_meteo", deadline_at=deadline_at)[0]
+        if aus.value is None:
+            logger.warning("Nachtabruf ohne Ergebnis (%s)", aus.skipped or aus.error or "Anbieter")
+        return mit_nachtwert(frisch, aus.value, tz)
+
+    def _segment_fetcher(self, service, source: str, enrich_snow: bool = False):
         """Worker-Funktion fuer EINE Etappe (#1539 S3): setzt die im Aufrufer
         aufgeloeste Herkunft, ruft ab, misst die Dauer. Schreibt keinen
         geteilten Zustand -- Ergebnis ``(fresh, fehler, dauer_s)``."""
@@ -3138,7 +3193,7 @@ class TripAlertService:
                     fresh = service.fetch_segment_weather(
                         cached.segment,
                         enrich_ensemble=False,
-                        enrich_snow=False,
+                        enrich_snow=enrich_snow,
                         priority="alert_check",
                         user_id=user_id,
                     )

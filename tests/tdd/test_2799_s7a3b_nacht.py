@@ -444,18 +444,15 @@ def test_ac9_orte_mail_unveraendert_ohne_nacht_pille():
 # AC-10 Kein Alarm durch die Faerbung
 # ---------------------------------------------------------------------------
 
-def test_ac10_nachtwert_gelb_auf_orange_loest_keinen_alarm_aus(monkeypatch):
-    """AC-10: Wandern (Alarm ab Orange), Nacht-Tiefsttemperatur -1 °C (gelb)
-    -> -4 °C (orange): kein Versand in E-Mail, Telegram, SMS, Premium-SMS;
-    ``AMPEL_FELDER`` fuehrt die Metrik nicht (Alarm folgt S7c2).
-    Schutztest, gruen erwartet."""
-    from services.ampel_alarm import AMPEL_FELDER
-
-    assert all(f.catalog_id != "temperature_night" for f in AMPEL_FELDER), AMPEL_FELDER
+def test_ac10_tagestief_loest_keinen_alarm_der_nacht_aus(monkeypatch):
+    """AC-10: Wandern (Alarm ab Orange), nur die Nacht gewaehlt, das TAGESTIEF
+    faellt von -1 °C (gelb) auf -4 °C (orange): kein Versand in E-Mail, Telegram,
+    SMS, Premium-SMS. Der Alarm der Nacht (S7c2, #3945) rechnet allein mit
+    ``temp_night_min_c``, siehe ``test_3945_alarm_nacht.py``."""
     alt = dict(gust_max_kmh=20.0, temp_min_c=-1.0)
     neu = dict(alt, temp_min_c=-4.0)
     mit = _alarm_lauf(monkeypatch, "wandern", ("temperature_night", "gust"), alt, neu)
-    assert mit.kanaele == [], f"AC-10: kein Alarm für die Nacht-Tiefsttemperatur: {mit!r}"
+    assert mit.kanaele == [], f"AC-10: kein Alarm der Nacht durch das Tagestief: {mit!r}"
 
 
 def test_ac10_gegenprobe_boeen_stufenwechsel_loest_alarm_aus(monkeypatch):

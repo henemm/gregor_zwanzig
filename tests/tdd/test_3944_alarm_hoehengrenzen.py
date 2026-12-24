@@ -26,6 +26,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
+from freezegun import freeze_time
 
 from app.loader import get_data_dir, save_location
 from app.models import (
@@ -49,6 +50,9 @@ from tests.tdd._gsm7_charset import assert_gsm7_clean
 
 WURZEL = Path(__file__).resolve().parents[2]
 PRESET = "cp-3944"
+#: Feste Uhr für die Prüfer-Tests mit drei Stundenzeilen: ab 22 Uhr UTC liefen
+#: sie sonst über Mitternacht, und das lehnt der Prüfer ab (#3954).
+VORMITTAG = "2026-12-23T09:00:00+00:00"
 FZ, SL = "freezing_level_m", "snowfall_limit_m"
 #: Feld -> (Katalog-ID, Name DE, Name EN, SMS-Kuerzel, Symbol)
 GRENZE = {
@@ -564,7 +568,10 @@ def _trip_konfig(metrics, hoehen=(1000, 2400), template="alpen-trekking") -> dic
 @pytest.mark.parametrize("feld", [FZ, SL])
 def test_ac9_pruefer_besteht_gegen_die_trip_mail(rig, feld, lang):
     mid = GRENZE[feld][0]
-    _rig_trip(rig, _uid("ac9"), _trip("t-ac9", metrics=(mid,)), {feld: 2500}, {feld: 2300}, lang)
+    with freeze_time(VORMITTAG, tick=True):
+        _rig_trip(rig, _uid("ac9"), _trip("t-ac9", metrics=(mid,)),
+                  {feld: 2500}, {feld: 2300}, lang)
+    assert len(_toenung(_texte(rig)["html"])) == 3  # die Mail trägt ihre Stundenzeilen
     pruefer = _pruefer()
     ok, fehler, _ = pruefer.validate_message(_mail(rig), _trip_konfig((mid,)), "trip")
     assert ok, fehler
@@ -580,8 +587,10 @@ def test_ac9_pruefer_besteht_gegen_die_trip_mail(rig, feld, lang):
 def test_ac9_pruefer_besteht_gegen_die_orte_mail(rig, feld, lang):
     uid = _uid("ac9o")
     try:
-        preset = _vergleich(rig, uid, {"a": 2400, "b": 1600}, {feld: 2500}, {feld: 1350},
-                            [feld], lang)
+        with freeze_time(VORMITTAG, tick=True):
+            preset = _vergleich(rig, uid, {"a": 2400, "b": 1600}, {feld: 2500}, {feld: 1350},
+                                [feld], lang)
+        assert len(_toenung(_texte(rig)["html"])) == 6  # drei Stundenzeilen je Ort
         pruefer = _pruefer()
         ok, fehler, _ = pruefer.validate_message(_mail(rig), preset, "vergleich")
         assert ok, fehler

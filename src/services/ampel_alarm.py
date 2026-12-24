@@ -84,6 +84,10 @@ AMPEL_FELDER: tuple[AmpelFeld, ...] = (
               _sprung(AlertMetric.FREEZING_LEVEL), 50.0),
     AmpelFeld("snowfall_limit", "snowfall_limit_m", "beide", None,
               _sprung(AlertMetric.FREEZING_LEVEL), 50.0),
+    # Issue #3945: Grenzen nur bei Skitouren/Wintersport; Sprung = Vorgabe im Katalog.
+    AmpelFeld("snow_depth", "snow_depth_cm", "unten", None, 10.0, 2.0),
+    AmpelFeld("temperature_night", "temp_night_min_c", "beide", None,
+              _sprung(AlertMetric.TEMPERATURE_MIN), 1.0),
     AmpelFeld("thunder", "thunder_level_max", "stufe", AlertMetric.THUNDER_LEVEL, None),
 )
 
@@ -94,7 +98,8 @@ def _aktiv(feld: AmpelFeld, display_config, ergaenzen: bool, abgewaehlt: set) ->
     from services.weather_change_detection import is_alert_metric_active
 
     if display_config is None:
-        return ergaenzen and feld.field not in abgewaehlt
+        # Issue #3945: die Nacht gibt es nur am Trip, nie im Orts-Vergleich.
+        return ergaenzen and feld.field not in (*abgewaehlt, "temp_night_min_c")
     if feld.field in abgewaehlt:
         return False
     if feld.aktivierung is None:
@@ -122,6 +127,30 @@ def alarmfaehige_felder(
         if ab is not None and _aktiv(feld, display_config, ergaenzen, abgewaehlt):
             felder.append((feld, ab))
     return felder
+
+
+def schnee_abruf(felder: list[tuple[AmpelFeld, int]]) -> dict:
+    """Zusatz-Argument des Alarmabrufs (Issue #3945): die Schneehoehe wird nur
+    geholt, wenn ``alarmfaehige_felder`` sie fuer dieses Abo prueft. EINE
+    Entscheidung fuer Anker und Pruefung, Trip und Orts-Vergleich."""
+    return {"enrich_snow": True} if any(f.field == "snow_depth_cm" for f, _ab in felder) else {}
+
+
+#: Groessen aus einem eigenen Zusatzabruf, der einzeln ausfallen kann (Issue #3945).
+_ANKER_BEHAELT = ("snow_depth_cm", "temp_night_min_c")
+
+
+def mit_bisherigem_wert(frisch, bisher):
+    """Stand fuer den rollierenden Alarm-Anker (Trip-Abschnitt oder Ort): fehlt
+    eine ``_ANKER_BEHAELT``-Groesse frisch, bleibt der Wert der bisherigen
+    Vergleichsbasis -- sonst waere sie bis zum naechsten Briefing stumm.
+    ``frisch`` bleibt unveraendert (geteilter Wetter-Cache)."""
+    alt = getattr(bisher, "aggregated", None)
+    fehlend = {f: getattr(alt, f, None) for f in _ANKER_BEHAELT
+               if getattr(frisch.aggregated, f, None) is None and getattr(alt, f, None) is not None}
+    if not fehlend:
+        return frisch
+    return replace(frisch, aggregated=replace(frisch.aggregated, **fehlend))
 
 
 def _ordinal(wert) -> float:
@@ -266,7 +295,7 @@ def ampel_changes(cached, fresh, config, alert_state: dict, ampel: dict) -> list
     """Ampel-Ereignisse aller Punkte (Trip-Segmente bzw. Vergleichs-Orte).
     ``ampel`` ist roh; relative Grenzen gelten je Punkt ab dessen ``bezug_m``
     (Issue #3944), ohne Hoehe melden diese Metriken nichts."""
-    from app.ampel import ampel_mit_bezug
+    from app.ampel import AMPEL_OHNE_STUNDE, ampel_mit_bezug
     from services.weather_change_detection import _peak_occurred_at
 
     felder = alarmfaehige_felder(ampel, config.display_config, config.supplement_missing_levels,
@@ -288,7 +317,7 @@ def ampel_changes(cached, fresh, config, alert_state: dict, ampel: dict) -> list
             ch = _ereignis(feld, punkt_ampel, ab, _bezug(feld, alter_wert, sid, alert_state),
                            neuer_wert, sid)
             if ch is not None:
-                if feld.seite != "beide":
+                if feld.seite != "beide" and feld.catalog_id not in AMPEL_OHNE_STUNDE:
                     ch.occurred_at = _peak_occurred_at(feld.field, _occurred_shim(neu))
                 changes.append(ch)
     return changes
@@ -298,7 +327,9 @@ def _werte(punkt, feld: AmpelFeld, fenster) -> Optional[dict]:
     """``{Seite: (Wert, Stunde)}`` eines Punkts. Seite „beide" (Issue #3944): oben
     die hoechste, unten die niedrigste Stunde im ``fenster`` in ganzen m (bei
     Gleichstand die frueheste), auch im Gruenen, sonst griffe der Puffer nicht.
-    Ohne Stundenreihe wie alle anderen Groessen das Aggregat, ohne Stunde."""
+    Ohne Stundenreihe wie alle anderen Groessen das Aggregat, ohne Stunde; die
+    Nacht (``AMPEL_OHNE_STUNDE``) nimmt fuer beide Seiten ihren einen Wert."""
+    from app.ampel import AMPEL_OHNE_STUNDE
     from app.day_window import segment_window_points
     from output.metric_format import ist_kein_wert, messwerte
     from utils.timezone import _as_utc
@@ -306,6 +337,8 @@ def _werte(punkt, feld: AmpelFeld, fenster) -> Optional[dict]:
     aggregat = getattr(punkt.aggregated, feld.field, None)
     if feld.seite != "beide":
         return None if aggregat is None else {feld.seite: (aggregat, None)}
+    if feld.catalog_id in AMPEL_OHNE_STUNDE:
+        return None if aggregat is None else dict.fromkeys(("oben", "unten"), (aggregat, None))
     reihe = getattr(punkt.timeseries, "data", None) or []
     punkte = segment_window_points(*fenster, reihe) if fenster else reihe
     stunden = [(round(w), _as_utc(ts)) for w, ts in messwerte(feld.catalog_id, punkte)

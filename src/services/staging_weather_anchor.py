@@ -37,7 +37,7 @@ from services.weather_change_detection import (
 ERLAUBTE_FELDER: frozenset[str] = frozenset(
     feld for feld in _ALERT_METRIC_TO_SUMMARY_FIELD.values()
     if feld not in _ONSET_SUMMARY_FIELDS
-)
+) | {"snow_depth_cm", "temp_night_min_c"}  # Issue #3945: ohne eigenen ``AlertMetric``
 
 SURFACES = ("trip", "compare")
 
@@ -224,22 +224,29 @@ def _trip_warnungen(user_id: str, trip, now: datetime) -> list[str]:
     return warnungen
 
 
-def _frisch_trip(user_id: str, segmente: list) -> list:
-    """Derselbe Abruf wie ``TripAlertService._segment_fetcher``."""
+def _frisch_trip(user_id: str, segmente: list, enrich_snow: bool = False, nacht_tz=None) -> list:
+    """Derselbe Abruf wie ``TripAlertService._fetch_fresh_weather``."""
     from providers.base import get_provider
-    from services.segment_weather import SegmentWeatherService
+    from services.segment_weather import (
+        NACHT_IM_ALARM, SegmentWeatherService, fetch_night_weather, mit_nachtwert,
+    )
 
     dienst = SegmentWeatherService(get_provider("openmeteo"))
-    return [
+    frisch = [
         dienst.fetch_segment_weather(
-            seg, enrich_ensemble=False, enrich_snow=False,
+            seg, enrich_ensemble=False, enrich_snow=enrich_snow,
             priority="alert_check", user_id=user_id,
         )
         for seg in segmente
     ]
+    if nacht_tz is None:
+        return frisch
+    return mit_nachtwert(frisch, fetch_night_weather(
+        frisch[-1], user_id=user_id, **NACHT_IM_ALARM), nacht_tz)
 
 
 def _trip_anker(user_id: str, trip_id: str, deltas: dict, reset: bool, now: datetime) -> dict:
+    from services.trip_alert import trip_abruf_zusatz
     from services.trip_day import trip_local_today
     from services.trip_segments import convert_trip_to_segments
     from services.weather_snapshot import WeatherSnapshotService
@@ -249,7 +256,7 @@ def _trip_anker(user_id: str, trip_id: str, deltas: dict, reset: bool, now: date
     segmente = convert_trip_to_segments(trip, heute)
     if not segmente:
         raise AnkerFehler(409, "trip_not_active_today", trip_id=trip_id, datum=heute.isoformat())
-    frisch = _frisch_trip(user_id, segmente)
+    frisch = _frisch_trip(user_id, segmente, **trip_abruf_zusatz(trip, heute))
     anker, fresh, anchor = [], {}, {}
     for seg in frisch:
         summary, f, a = verschiebe(seg.aggregated, deltas)
@@ -320,6 +327,7 @@ def _vergleich_warnungen(preset: dict, orte: dict, now: datetime) -> list[str]:
 def _vergleich_anker(
     user_id: str, preset_id: str, location_id: str, deltas: dict, reset: bool, now: datetime,
 ) -> dict:
+    from services.compare_alert import vergleich_schnee_abruf
     from services.compare_location_weather_source import CompareLocationWeatherSource
     from services.compare_weather_snapshot import CompareWeatherSnapshotService
     from services.report_config_resolver import resolve_compare_time_window
@@ -331,6 +339,7 @@ def _vergleich_anker(
     punkt = CompareLocationWeatherSource().fetch(
         loc.id, loc.lat, loc.lon, start_hour, end_hour, tage_ab_ortstag=0,
         elevation_m=loc.elevation_m, user_id=user_id, now=now,
+        **vergleich_schnee_abruf(preset),
     )
     summary, fresh, anchor = verschiebe(punkt.aggregated, deltas)
     anker = dataclasses.replace(punkt, aggregated=summary, fetched_at=now,

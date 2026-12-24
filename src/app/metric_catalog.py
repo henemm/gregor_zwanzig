@@ -203,9 +203,9 @@ _METRICS: list[MetricDefinition] = [
     # sms_trip.SMS_MULTI_SYMBOLS_BY_METRIC), erscheint nur im Abend-Briefing.
     # NICHT temperature_cold (Alarm-Pseudogroesse, #914, s.o.). Der Wert
     # entsteht im Nachtfenster (day_window.night_temp_min_c), nicht aus einem
-    # Etappen-Aggregat -- deshalb keine summary_fields (= keine Auswertungs-
-    # Pills, keine Tabellenspalte) und keine Alarm-Deklaration (Kaeltealarm
-    # bleibt temperature_cold).
+    # Etappen-Aggregat. Issue #3945: der Schluessel "night" ist wie "onset"
+    # keine waehlbare Auswertung (nicht in _AGGREGATION_ORDER, also weder Pille
+    # noch Spalte), nur der Rueckweg Feld -> Groesse fuer den Alarm "Nacht".
     MetricDefinition(
         id="temperature_night", label_de="Tiefsttemperatur Nacht", unit="°C",
         kuerzel_bedeutung_en={"N": "night"}, kuerzel_bedeutung_de={"N": "Nacht"},
@@ -221,7 +221,8 @@ _METRICS: list[MetricDefinition] = [
         # leer (deckt sich mit "nicht gesetzt", get_sms_code() liefert "").
         sms_code="",
         sms_multi_symbols=("N",),
-        decimals=0,
+        summary_fields={"night": "temp_night_min_c"},
+        decimals=0, cmp="unter", alert_label="Nacht",
     ),
     # Issue #1728 Scheibe 1: Tages-Tief und Tages-Hoch der GEMESSENEN
     # Temperatur als je eigene waehlbare Groesse (PO 2026-08-11), Muster
@@ -999,7 +1000,7 @@ _METRICS = [
 _ENGLISH_NAMES: dict[str, tuple[str, str, str]] = {
     "temperature": ("Temperature", "Temp", ""),
     "temperature_cold": ("Low temperature alert", "Temp", ""),
-    "temperature_night": ("Night low", "", ""),
+    "temperature_night": ("Night low", "Night", ""),
     "temperature_day_low": ("Daytime low", "", ""),
     "temperature_day_high": ("Daytime high", "", ""),
     "wind_chill": ("Feels-like temperature", "", ""),

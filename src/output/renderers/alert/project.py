@@ -10,7 +10,7 @@ import dataclasses
 import logging
 from datetime import datetime, timedelta, timezone
 
-from app.ampel import AMPEL_RELATIV, ampel_mit_bezug
+from app.ampel import AMPEL_OHNE_STUNDE, AMPEL_RELATIV, ampel_mit_bezug
 from app.metric_catalog import (
     ONSET_AGGREGATION, get_cmp, metric_and_aggregation_for_field,
     metric_id_for_field_direction,
@@ -452,7 +452,9 @@ def _hour_fields(metric_id, ch, fresh_ts, anchor_ts, tz, window=None, *, ampel) 
     """Stundenzeilen-Felder eines Ereignisses (Issue #1737) -- EINE Stelle fuer
     Trip UND Ortsvergleich. Best-effort: scheitert die Berechnung (Metrik ohne
     numerische Stundengroesse), bleibt das Ereignis ohne Zeilen -- der Alarm
-    selbst geht trotzdem raus."""
+    selbst geht trotzdem raus. ``AMPEL_OHNE_STUNDE`` hat nie Zeilen (#3945)."""
+    if metric_id in AMPEL_OHNE_STUNDE:
+        return {}
     try:
         return affected_hours(
             metric_id, fresh_ts, anchor_ts, threshold=ch.threshold,

@@ -78,8 +78,21 @@ _GRENZEN_RELATIV = {"alpen-trekking": (((-300, 0, 300), X), ((-500, 0, 300), X))
                     "skitouren": ((X, (300, 800, 1500)), (X, (0, 300, 800)))}
 for _tid, _metriken in _GRENZEN.items():
     _metriken.update(zip(_RELATIV, _GRENZEN_RELATIV.get(_tid, (((-300, 0, 300), X),) * 2)))
+# Issue #3945: Schneehoehe hat nur in zwei Vorlagen Grenzen (unten), sonst Alarm nie.
+_SCHNEEHOEHE = {"skitouren": (15, 30, 50), "wintersport": (10, 20, 40)}
+for _tid, _metriken in _GRENZEN.items():
+    _metriken["snow_depth"] = (_SCHNEEHOEHE.get(_tid, X), X)
+# Nacht-Tiefsttemperatur (nur Trips): ein Wert fuer beide Seiten.
+_NACHT = {"alpen-trekking": ((-8, -3, 0), X), "wandern": ((-8, -3, 0), X),
+          "skitouren": ((-25, -18, -12), (0, 2, 5)), "wintersport": ((-25, -18, -12), (0, 2, 5)),
+          "radtour": ((-5, 0, 5), X), "wassersport": ((0, 5, 8), X), "allgemein": ((-10, -5, 0), X)}
+for _tid, _metriken in _GRENZEN.items():
+    _metriken["temperature_night"] = _NACHT[_tid]
+_OHNE_STUNDE = {"snow_depth", "temperature_night"}  # ein Wert ohne Tagesverlauf: nie Stundenzeilen
 # "Alarm ab" der Vorlagen: ueberall orange, ausser (Vorlage, Metrik) hier = nie ("*" = jede).
-_ALARM_AB_NIE = {("*", "uv_index"), ("wintersport", "fresh_snow")}
+_ALARM_AB_NIE = {("*", "uv_index"), ("wintersport", "fresh_snow"),
+                 *((tid, "snow_depth") for tid in _GRENZEN if tid not in _SCHNEEHOEHE),
+                 *((tid, "temperature_night") for tid in ("wintersport", "radtour", "wassersport"))}
 _PROFIL = {"summer_trekking": "alpen-trekking"}  # Orts-Vergleich ``profil`` -> Vorlage
 # Kopfzeilen-Label (de/en) -> (Metrik, Seite); "Niedersch"/"Precip" = Kurzform vor #2868.
 _LABELS = {
@@ -90,6 +103,8 @@ _LABELS = {
     "Tageshöchst": ("temperature", "oben"), "Daily high": ("temperature", "oben"),
     "Wind": ("wind", "oben"),
     "Neuschnee": ("fresh_snow", "oben"), "Fresh snow": ("fresh_snow", "oben"),
+    "Schneehöhe": ("snow_depth", "unten"), "Snow depth": ("snow_depth", "unten"),
+    "Nacht": ("temperature_night", "beide"), "Night": ("temperature_night", "beide"),
     "Sicht": ("visibility", "unten"), "Visib": ("visibility", "unten"),
     "UV-Index": ("uv_index", "oben"), "UV index": ("uv_index", "oben"),
     "Gewitter": ("thunder", "stufe"), "Thunder": ("thunder", "stufe"),
@@ -103,16 +118,19 @@ _LABELS = {
 _TRIP_AKTIV = {("gust", "oben"): ("gust",), ("precipitation", "oben"): ("precipitation",),
                ("temperature", "unten"): ("temperature_cold", "temperature"),
                ("temperature", "oben"): ("temperature",), ("wind", "oben"): ("wind",),
-               ("fresh_snow", "oben"): ("fresh_snow",), ("visibility", "unten"): ("visibility",),
+               ("fresh_snow", "oben"): ("fresh_snow",),
+               ("snow_depth", "unten"): ("snow_depth",), ("visibility", "unten"): ("visibility",),
                ("uv_index", "oben"): ("uv_index",), ("thunder", "stufe"): ("thunder",),
                ("freezing_level", "beide"): ("freezing_level",),
-               ("snowfall_limit", "beide"): ("snowfall_limit",)}
+               ("snowfall_limit", "beide"): ("snowfall_limit",),
+               ("temperature_night", "beide"): ("temperature_night",)}
 _ORTE_AKTIV = {("gust", "oben"): ("gust_max_kmh", "max"),
                ("precipitation", "oben"): ("precip_sum_mm", "sum"),
                ("temperature", "unten"): ("temp_min_c", "min"),
                ("temperature", "oben"): ("temp_max_c", "max"),
                ("wind", "oben"): ("wind_max_kmh", "max"),
                ("fresh_snow", "oben"): ("snow_new_sum_cm", "sum"),
+               ("snow_depth", "unten"): ("snow_depth_cm", "max"),
                ("visibility", "unten"): ("visibility_min_m", "min"),
                ("uv_index", "oben"): ("uv_index_max", "max"),
                ("thunder", "stufe"): ("thunder_level_max", "max"),
@@ -130,7 +148,7 @@ _TRIP_OHNE_DC = {"allgemein": (*_BASIS, "rain_probability"),
                  "summer_trekking": (*_BASIS, "thunder", "rain_probability", "visibility", "uv_index",
                                      *_RELATIV),
                  "wandern": (*_BASIS, "rain_probability", "uv_index"),
-                 "wintersport": (*_BASIS, "visibility", "fresh_snow")}
+                 "wintersport": (*_BASIS, "visibility", "fresh_snow", "snow_depth")}
 # Groessen mit zwei Formen an der E-Mail-Stelle (Roh/Einfach-Ampelpunkt, Katalog #3156);
 # alle anderen zeigen dort immer Roh. Roh hat im Versandpfad nie einen Punkt (#3122).
 _ZWEI_FORMEN = {"gust", "precipitation", "wind", "rain_probability"}
@@ -374,7 +392,9 @@ def _trip_eintraege(konfig: dict) -> list[dict]:
         return [{"metric_id": m} for m in _TRIP_OHNE_DC.get(profil, _TRIP_OHNE_DC["allgemein"])]
     roh = (konfig["display_config"] or {}).get("metrics") or []
     if not roh:
-        return [{"metric_id": m} for m in _TRIP_STANDARD]
+        # Der Registerstandard bekommt keine abgeleitete Nacht (#3945, gemessen am Ladepfad).
+        return [{"metric_id": m} for m in _TRIP_STANDARD] + [
+            {"metric_id": "temperature_night", "enabled": False}]
     return [m if isinstance(m, dict) else {"metric_id": m} for m in roh]
 
 
@@ -387,6 +407,8 @@ def _trip_aktiv(konfig: dict, mid: str, seite: str) -> bool:
     if seite == "unten" and mid == "temperature" and any(
             m.get("metric_id") == "temperature_cold" and not m.get("enabled", True) for m in eintraege):
         return False  # verbindlich abgewaehlt (nicht waehlbare Richtungs-ID)
+    if mid == "temperature_night" and all(m.get("metric_id") != mid for m in eintraege):
+        return an("temperature")  # der Ladepfad leitet die Nacht aus der Temperatur ab
     return any(an(cid) for cid in _TRIP_AKTIV[(mid, seite)])
 
 
@@ -415,6 +437,8 @@ def _regel_fehler(label: str, mid: str, seite: str, konfig: dict, kontext: str):
     """Ereignis nur zu alarmfaehiger Metrik (gemessen am Versandpfad, #3625 F011):
     "Alarm ab" nicht nie UND Metrik in der Grundauswahl (Trip zusaetzlich offene
     Alarmquelle). ``alert_rules``/``metric_alert_levels`` waehlen keine Ampel-Metrik."""
+    if kontext == "vergleich" and (mid, seite) not in _ORTE_AKTIV:
+        return [f"{label}: Ereignis zu {mid}, aber die Größe gibt es im Orts-Vergleich nicht"]
     tid, ab = _alarm_ab(konfig, mid, kontext)
     if ab == "never":
         return [f"{label}: Ereignis zu {mid}, aber 'Alarm ab' steht auf nie (Vorlage {tid})"]
@@ -501,6 +525,8 @@ def _ist_form(teil: str, html: bool) -> str:
 
 
 def _form_fehler(ev: dict, label: str, mid: str, konfig: dict, kontext: str, html: bool):
+    if mid in _OHNE_STUNDE and ev["zeilen"]:
+        return [f"{label}: Stundenzeile {ev['zeilen'][0][0]} bei einer Größe ohne Tagesverlauf"]
     soll = _soll_form(konfig, mid, kontext, html)
     for zeit, teile in ev["zeilen"]:
         if mid in _RELATIV:  # #3944: Toenung ist kein Ampelpunkt

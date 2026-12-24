@@ -505,6 +505,9 @@ class SegmentWeatherSummary:
     # Grundlage fuer das Hitzewarnungs-Plausibilitaets-Gate im Briefing-Pfad.
     wind_chill_max_c: Optional[float] = None
     snow_depth_cm: Optional[float] = None
+    # Issue #3945: Tiefstwert der Nacht am Etappenziel, nur am letzten Abschnitt
+    # (``segment_weather.mit_nachtwert``); alte Schnappschuesse: None = kein Alarm.
+    temp_night_min_c: Optional[float] = None
     freezing_level_m: Optional[int] = None
     # Issue #1324: Tagesaggregat (MIN-Regel, s.
     # weather_metrics._compute_snowfall_limit). Seit #1391 auch im Trip-Pfad

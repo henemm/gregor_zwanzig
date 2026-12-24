@@ -1112,9 +1112,12 @@ _FELD_ZU_LABEL = {"temp_max_c": ("temperature", "oben"), "temp_min_c": ("tempera
                   "thunder_level_max": ("thunder", "stufe"),
                   # #3944: beide Grenzen alarmieren nach Farbwechsel.
                   "freezing_level_m": ("freezing_level", "beide"),
-                  "snowfall_limit_m": ("snowfall_limit", "beide")}
+                  "snowfall_limit_m": ("snowfall_limit", "beide"),
+                  "snow_depth_cm": ("snow_depth", "unten"),  # #3945
+                  "temp_night_min_c": ("temperature_night", "beide")}
 _AMPEL_IDS = ["temperature", "wind", "gust", "precipitation", "thunder", "visibility", "uv_index",
-              "fresh_snow", "freezing_level", "snowfall_limit"]
+              "fresh_snow", "freezing_level", "snowfall_limit", "snow_depth",
+              "temperature_night"]
 
 
 def _zufall_ampel(rnd, dc: dict) -> None:
@@ -1195,7 +1198,7 @@ def _zufall_orte(rnd) -> dict:
     if rnd.random() < 0.6:
         schluessel = ["gust_max_kmh", "precip_sum_mm", "temp_min_c", "temp_max_c", "wind_max_kmh",
                       "uv_index_max", "visibility_min_m", "snow_new_sum_cm", "thunder_level_max", "gust",
-                      "freezing_level_m", "snowfall_limit_m"]
+                      "freezing_level_m", "snowfall_limit_m", "snow_depth_cm"]
         dc["active_metrics"] = rnd.sample(schluessel, rnd.randint(0, 4))
         if rnd.random() < 0.3:
             dc["active_metrics"].append(rnd.choice([{"metric_id": "gust", "aggregation": "max"},
@@ -1279,8 +1282,10 @@ def test_f012_handtabelle_gleich_den_produktvorlagen():
             assert unten == tuple(e["lower"].get(k) for k in ("red", "orange", "yellow")), (tid, mid)
             assert oben == tuple(e["upper"].get(k) for k in ("yellow", "orange", "red")), (tid, mid)
         assert {"freezing_level", "snowfall_limit"} <= set(metriken), tid  # #3944
+        assert {"snow_depth", "temperature_night"} <= set(metriken), tid  # #3945
         for mid in ("temperature", "wind", "gust", "precipitation", "thunder", "visibility",
-                    "uv_index", "fresh_snow", "freezing_level", "snowfall_limit"):
+                    "uv_index", "fresh_snow", "freezing_level", "snowfall_limit", "snow_depth",
+                    "temperature_night"):
             ab = pruefer._alarm_ab({"display_config": {"ampel": {"template": tid}}}, mid, "trip")[1]
             assert ab == AMPEL_TEMPLATES[tid]["metrics"][mid]["alarm_ab"], (tid, mid)
 
@@ -1595,6 +1600,58 @@ def test_f017_standard_des_ladepfads(konfig, mid, seite, aktiv, einfach):
     pruefer = _modul()
     assert pruefer._trip_aktiv(konfig, mid, seite) is aktiv
     assert pruefer._einfach_trip(konfig, mid) is einfach
+
+
+# #3945: fehlt die Nacht in einer eigenen Auswahl, folgt sie der Temperatur; Soll von Hand UND
+# gegen den echten Lader. Ohne ``display_config`` (alle Profile): test_3776_grundauswahl_*.
+@pytest.mark.parametrize("dc,mid,aktiv", [
+    ({"metrics": [{"metric_id": "temperature", "enabled": True}]}, "temperature_night", True),
+    ({"metrics": ["temperature"]}, "temperature_night", True),
+    ({"metrics": [{"metric_id": "temperature", "enabled": False}]}, "temperature_night", False),
+    ({"metrics": [{"metric_id": "wind", "enabled": True}]}, "temperature_night", False),
+    ({"metrics": [{"metric_id": "temperature", "enabled": True},
+                  {"metric_id": "temperature_night", "enabled": False}]}, "temperature_night", False),
+    ({"metrics": [{"metric_id": "temperature", "enabled": False},
+                  {"metric_id": "temperature_night", "enabled": True}]}, "temperature_night", True),
+    ({"metrics": []}, "temperature_night", False),
+    ({"ampel": {"template": "skitouren"}}, "temperature_night", False),
+    (None, "temperature_night", False),
+    ("fehlt", "snow_depth", True),
+    ({"metrics": []}, "snow_depth", False),
+], ids=["folgt_temperatur_an", "folgt_temperatur_kurzform", "folgt_temperatur_aus",
+        "ohne_temperatur_aus", "nacht_aus_vor_temperatur", "nacht_an_vor_temperatur",
+        "liste_leer", "liste_fehlt", "dc_null", "wintersport_ohne_dc_schnee",
+        "liste_leer_schnee"])
+def test_3945_nacht_und_schneehoehe_an_wie_im_ladepfad(dc, mid, aktiv):
+    trip = _gleichlauf_trip("wintersport", "ohne_display_config")
+    if dc != "fehlt":
+        trip["display_config"] = dc
+    seite = {"temperature_night": "beide", "snow_depth": "unten"}[mid]
+    assert ((mid, seite) in _lader_aktiv(trip)) is aktiv
+    assert _modul()._trip_aktiv(trip, mid, seite) is aktiv
+
+
+@pytest.mark.parametrize("eintrag,aktiv", [
+    ("snow_depth_cm", True), ({"metric_id": "snow_depth", "aggregation": "max"}, True),
+    ({"metric_id": "snow_depth", "aggregation": "min"}, False),
+    ({"metric_id": "snow_depth", "aggregation": "sum"}, False),
+    ({"metric_id": "fresh_snow", "aggregation": "sum"}, False),
+], ids=["schluessel", "objekt_max", "objekt_min", "objekt_sum", "neuschnee"])
+def test_3945_schneehoehe_im_orts_vergleich_an_wie_im_produkt(eintrag, aktiv):
+    # Auswahl als Schluessel oder als Objekt mit Aggregation; Soll von Hand UND gegen das Produkt.
+    if str(ROOT / "src") not in sys.path:
+        sys.path.insert(0, str(ROOT / "src"))
+    from app.ampel import resolve_ampel
+    from services.ampel_alarm import alarmfaehige_felder
+    from services.compare_alert import CompareAlertService
+
+    preset = {"id": "cp", "display_config": {"active_metrics": [eintrag],
+                                             "ampel": {"template": "skitouren"}}}
+    dc = CompareAlertService._display_config_from_active_metrics(preset)
+    felder = {f.field for f, _ in alarmfaehige_felder(resolve_ampel(preset), dc, True)}
+    assert ("snow_depth_cm" in felder) is aktiv
+    fehler = _modul()._regel_fehler("Schneehöhe", "snow_depth", "unten", preset, "vergleich")
+    assert (fehler == []) is aktiv, fehler
 
 
 # --------------------------------------------------------------------------- Lesen der Mail

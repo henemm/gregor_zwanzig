@@ -142,7 +142,7 @@ def _vergleich_regeln(preset: dict) -> list[AlertRule]:
     from services.compare_alert import _STANDARD_METRIC_LEVELS, CompareAlertService
 
     levels = (preset.get("display_config") or {}).get("metric_alert_levels") or _STANDARD_METRIC_LEVELS
-    dc = CompareAlertService._display_config_from_active_metrics(None, preset)
+    dc = CompareAlertService._display_config_from_active_metrics(preset)
     return expand_per_metric_levels(levels, display_config=dc, supplement_missing_levels=True)
 
 

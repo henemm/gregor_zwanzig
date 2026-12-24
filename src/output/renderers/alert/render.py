@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 from app.metric_catalog import (
     format_metric_value, get_alert_label, get_decimals, get_label_for_field,
-    get_metric, get_sms_code,
+    get_metric, get_sms_code, kurzform_kuerzel,
 )
 from app.thunder_scale import thunder_label
 from i18n import Lang, fmt_weekday, t, tn
@@ -182,7 +182,7 @@ def _unit_display(e: AlertEvent) -> str:
 
 
 def _code(e: AlertEvent) -> str:
-    return get_sms_code(e.metric_id) or e.metric_id
+    return get_sms_code(e.metric_id) or kurzform_kuerzel(e.metric_id) or e.metric_id
 
 
 def _is_level_metric(metric_id: str) -> bool:

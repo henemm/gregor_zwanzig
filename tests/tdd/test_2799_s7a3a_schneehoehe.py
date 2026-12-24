@@ -392,16 +392,16 @@ def test_ac7_orte_allgemein_neutral_und_sd80():
     assert _orte_sd_sms(aus["sms"]) == ["80", "80"], aus["sms"]
 
 
-@pytest.mark.parametrize("vorlage", ["allgemein", "skitouren"])
-def test_ac7_schneehoehe_alarmiert_in_keinem_kanal(monkeypatch, vorlage):
-    """AC-7 / Implementation Details 6: Schneehoehe faellt von 80 auf 0 cm
-    (Skitouren: gruen -> rot) -> kein Versand in E-Mail, Telegram, SMS,
-    Premium-SMS (Schneehoehe ist kein Alarmfeld bis S7c2). Heute GRUEN
-    (Absicherung), muss nach der Aktivierung gruen bleiben."""
+@pytest.mark.parametrize("vorlage,alarm", [("allgemein", False), ("skitouren", True)])
+def test_ac7_schneehoehe_alarmiert_nur_mit_grenze(monkeypatch, vorlage, alarm):
+    """AC-7 / Implementation Details 6: Schneehoehe faellt von 80 auf 0 cm.
+    Allgemein (keine Grenze) -> kein Versand. Skitouren (gruen -> rot) meldet
+    seit #3945 (S7c2, Alarm nach Farbwechsel) auf allen vier Kanaelen."""
     alt = dict(gust_max_kmh=20.0, snow_depth_cm=80.0)
     neu = dict(alt, snow_depth_cm=0.0)
     mit = _alarm_lauf(monkeypatch, vorlage, ("snow_depth", "gust"), alt, neu)
-    assert mit.kanaele == [], f"AC-7 ({vorlage}): kein Alarm für die Schneehöhe erwartet: {mit!r}"
+    erwartet = {"email", "telegram", "sms", "premium_sms"} if alarm else set()
+    assert set(mit.kanaele) == erwartet, f"AC-7 ({vorlage}): {mit!r}"
 
 
 # ---------------------------------------------------------------------------

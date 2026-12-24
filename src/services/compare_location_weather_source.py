@@ -60,6 +60,7 @@ class CompareLocationWeatherSource:
         *,
         user_id: str,
         now: Optional[datetime] = None,
+        enrich_snow: bool = False,
     ) -> PointWeatherData:
         """Issue #1584 Scheibe C: das synthetische Segment deckt das
         TAGESFENSTER des laufenden lokalen Kalendertags am Ort ab, nicht mehr
@@ -110,6 +111,9 @@ class CompareLocationWeatherSource:
         entsteht weiterhin je Ort aus der ORTSZEIT. `None` = Systemuhr
         (Bestandsverhalten, Leseseite). Ein naives `now` scheitert laut
         (`ValueError`), statt still auf die Systemuhr zurueckzufallen.
+
+        Issue #3945: `enrich_snow` holt die Schneehoehe mit; beide Aufrufer
+        (Anker und 15-Minuten-Check) entscheiden ueber `schnee_abruf()`.
         """
         if now is None:
             now = datetime.now(timezone.utc)
@@ -200,7 +204,7 @@ class CompareLocationWeatherSource:
         segment_weather = service.fetch_segment_weather(
             segment,
             enrich_ensemble=False,
-            enrich_snow=False,
+            enrich_snow=enrich_snow,
             priority="alert_check",  # Issue #1329 Teil 2
             user_id=user_id,  # Issue #2387 -- Budget-Topf je Nutzer
         )

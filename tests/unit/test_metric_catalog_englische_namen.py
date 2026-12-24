@@ -13,7 +13,7 @@ from app.metric_catalog import (
 ENGLISCH = {
     "temperature": ("Temperature", "Temp"),
     "temperature_cold": ("Low temperature alert", "Temp"),
-    "temperature_night": ("Night low", ""),
+    "temperature_night": ("Night low", "Night"),
     "temperature_day_low": ("Daytime low", ""),
     "temperature_day_high": ("Daytime high", ""),
     "wind_chill": ("Feels-like temperature", ""),
@@ -49,7 +49,7 @@ ENGLISCH = {
 DEUTSCH = {
     "temperature": ("Temperatur", "Temp"),
     "temperature_cold": ("Tiefsttemperatur-Alarm", "Temp"),
-    "temperature_night": ("Tiefsttemperatur Nacht", "Tiefsttemperatur Nacht"),  # #2955
+    "temperature_night": ("Tiefsttemperatur Nacht", "Nacht"),  # #2955, Alarmname #3945
     "temperature_day_low": ("Tages-Tiefsttemperatur", "Tages-Tiefsttemperatur"),
     "temperature_day_high": ("Tages-Höchsttemperatur", "Tages-Höchsttemperatur"),
     "wind_chill": ("Gefühlte Temperatur", "Gefühlte Temperatur"),
