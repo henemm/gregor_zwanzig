@@ -8,7 +8,6 @@ supersedes: []
 version: "1.0"
 workflow: feat-3947-hoehenbezug-grenzen
 ---
-
 # Mini-Spec: feat-3947-hoehenbezug-grenzen
 
 Issue #3947 (Epic #2791, Rest von #2799). Setzt AC-21 der freigegebenen Gesamt-Spec
