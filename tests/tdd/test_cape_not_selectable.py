@@ -366,7 +366,7 @@ class TestThunderFusionUnaffectedByCapeSelectable:
 # Alarmwirkung — weder neu einrichtbar noch für Bestandsdaten wirksam. Der
 # CAPE-Delta-Alarm (#1592) UND der CAPE-Wertebereichs-Korridor laufen beide
 # durch is_alert_metric_active() (Trip- UND Compare-Pfad, s.
-# deviation_alert_engine.py::_select_detector -> expand_per_metric_levels).
+# deviation_alert_engine.py::beginn_regeln und ampel_alarm.py).
 # EIN Funktions-Fix genügt: is_alert_metric_active() lehnt eine AlertMetric
 # ab, deren Katalog-Größe nicht mehr selectable ist — unabhängig vom
 # enabled-Flag im Bestand.

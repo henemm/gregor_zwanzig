@@ -268,6 +268,31 @@ def test_ac8_schwelle_folgt_der_vorhandenen_empfindlichkeit(level, reach, stufe)
     assert len(senke) == (1 if erwartet else 0)
 
 
+@pytest.mark.parametrize("level,gewitter,reach", [
+    ("off", "an", 3),              # „aus" gilt nur dem Tages-Alarm: Standard
+    ("gibtsnicht", "an", 3),       # unbekannte Stufe: Standard
+    ("sensibel", "aus", 3),        # Gewitter abgewaehlt: Stufe zaehlt nicht
+    ("sensibel", "ungelistet", 3),
+    ("sensibel", "nie eingestellt", 2),  # leere Auswahl gilt als aktiv
+])
+@pytest.mark.parametrize("stufe", [ThunderLevel.LOW, ThunderLevel.MED, ThunderLevel.HIGH])
+def test_3946_ac5_schwelle_ohne_wirksame_stufe_ist_standard(level, gewitter, reach, stufe):
+    """#3946 AC-5: die Stufe kommt direkt aus den Einstellungen; wirkt sie nicht
+    (off, unbekannt, Gewitter nicht gewaehlt), gilt Standard."""
+    uid, senke = _uid("3946ac5"), []
+    trip = _trip("t3946-ac5", level=level)
+    trip.display_config.metrics = {
+        "an": [MetricConfig(metric_id="thunder", enabled=True)],
+        "aus": [MetricConfig(metric_id="thunder", enabled=False)],
+        "ungelistet": [MetricConfig(metric_id="gust", enabled=True)],
+        "nie eingestellt": [],
+    }[gewitter]
+    dienst = _dienst(uid, _NachtAnbieter(_gewitter(trip, stunde=2, stufe=stufe)), senke)
+    erwartet = ORD[stufe] >= reach
+    assert dienst.check_night_thunder(trip, _ortszeit(trip, "S2", 21)) is erwartet
+    assert len(senke) == (1 if erwartet else 0)
+
+
 # ═══ AC-9: Fensterkanten, Zone vom Etappenziel ═══════════════════════════════
 
 
@@ -1038,15 +1063,12 @@ def test_r5_f2_sperrzeit_endet_sekundengenau(abstand, erwartet):
 
 @pytest.mark.parametrize("stufe,erwartet", [(ThunderLevel.MED, False), (ThunderLevel.HIGH, True)])
 def test_r5_f3_ohne_gewitter_einstellung_gilt_standard(stufe, erwartet):
-    """Trip ohne jede Gewitter-Einstellung (keine Anzeige-Konfiguration, der
-    Detektor kennt keine Gewitter-Empfindlichkeit): es gilt standard, MED
-    (reichte nur bei sensibel) warnt nicht, HIGH warnt."""
+    """Trip ohne jede Gewitter-Einstellung (keine Anzeige-Konfiguration): es
+    gilt standard, MED (reichte nur bei sensibel) warnt nicht, HIGH warnt."""
     uid, senke = _uid("r5f3"), []
     trip = _trip("t16-r5f3")
     trip.display_config = None
     dienst = _dienst(uid, _NachtAnbieter(_gewitter(trip, stunde=2, stufe=stufe)), senke)
-    assert "thunder_level_max" not in dienst._select_change_detector(trip)._ordinal_levels, \
-        "Messaufbau: der Trip traegt doch eine Gewitter-Empfindlichkeit"
     assert dienst.check_night_thunder(trip, _ortszeit(trip, "S2", 21)) is erwartet
     assert len(senke) == (1 if erwartet else 0)
 

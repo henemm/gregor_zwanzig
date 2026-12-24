@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING, NamedTuple
 
 from app.day_window import display_end_time
 from app.models import (
+    AlertMetric,
     ChangeSeverity,
     SegmentWeatherData,
     SegmentWeatherSummary,
@@ -36,6 +37,7 @@ from services.alert_gate import (
 from services.alert_preset import ORDINAL_LEVEL_BOUNDS
 from services.trip_day import anchor_tz
 from services.trip_segments import convert_trip_to_segments
+from services.weather_change_detection import is_alert_metric_active
 from utils.timezone import local_dt, location_tz, to_utc
 
 if TYPE_CHECKING:
@@ -52,11 +54,14 @@ _SEVERITY_BY_ORDINAL = {
 }
 
 
-def _reach_min(service: "TripAlertService", trip: "Trip") -> int:
+def _reach_min(trip: "Trip") -> int:
     """Schwelle aus der VORHANDENEN Gewitter-Empfindlichkeit des Trips
-    (entspannt/standard ab HIGH, sensibel ab MED); ohne Einstellung: standard."""
-    detector = service._select_change_detector(trip)
-    level = getattr(detector, "_ordinal_levels", {}).get(_THUNDER_FIELD, "standard")
+    (entspannt/standard ab HIGH, sensibel ab MED); ohne wirksame Stufe (keine,
+    „off" oder Gewitter im Reiter Wetter nicht aktiv): standard."""
+    dc = trip.display_config
+    level = None
+    if is_alert_metric_active(AlertMetric.THUNDER_LEVEL, dc):  # False ohne dc
+        level = (dc.metric_alert_levels or {}).get(AlertMetric.THUNDER_LEVEL.value)
     bounds = ORDINAL_LEVEL_BOUNDS.get(level) or ORDINAL_LEVEL_BOUNDS["standard"]
     return thunder_ordinal(bounds[0])
 
@@ -185,7 +190,7 @@ def _werte_aus(
     """Gewitter-Stunden ab max(jetzt, Beginn) bis Fensterende; None ohne Treffer."""
     ab = max(now_utc, start_utc).replace(minute=0, second=0, microsecond=0)
     stunden = [p for p in reihe.data if ab <= _utc(p.ts) < ende_utc]
-    reach_min = _reach_min(service, trip)
+    reach_min = _reach_min(trip)
     treffer = [p for p in stunden if thunder_ordinal(p.thunder_level) >= reach_min]
     if not treffer:
         return None

@@ -72,15 +72,12 @@ class AlertEvaluationConfig:
     quiet_to: Optional[str] = None
     metric_alert_levels: Optional[dict] = None
     channels: Set[str] = field(default_factory=set)
-    # Issue #1168 F001: Auszug für Detektor-Wahl inkl. #961-„Aktivieren-Lücke"-
-    # Backfill (Weather-Tab-aktive Metrik ohne expliziten metric_alert_levels-
-    # Eintrag). None = kein Backfill (Abwärtskompatibilität für generische
-    # Aufrufer ohne Weather-Tab-Kontext, z. B. reine metric_alert_levels-Nutzung).
+    # Issue #1168 F001: Metrik-Auswahl des Abos (Reiter Wetter): welche Größen
+    # alarmieren dürfen (Ampel und Beginn-Alarme). None = Auswahl unbekannt.
     display_config: Optional["UnifiedWeatherDisplayConfig"] = None
     # Issue #1971: der Erbauer erklärt, dass `metric_alert_levels` nur eine
-    # TEIL-Angabe ist — fehlende Metriken sind auf 'standard' zu ergänzen.
-    # Wirkt nur bei `display_config is None` (sonst schließt der #961-Backfill
-    # die Lücke bereits). Der Trip-Pfad lässt den Default `False` stehen.
+    # TEIL-Angabe ist — ohne `display_config` gelten fehlende Beginn-Größen als
+    # 'standard' (`beginn_regeln`). Der Trip-Pfad lässt den Default `False`.
     supplement_missing_levels: bool = False
     # Issue #1726: Ortszone des Gegenstands fuer die Ruhezeit-Pruefung (Trip:
     # `anchor_tz`, Vergleich: `first_resolvable_tz`). `None` = der Erbauer

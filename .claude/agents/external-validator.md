@@ -40,7 +40,7 @@ Wenn der Launcher dir am Ende des Prompts einen `Auth-Cookie fuer /api/*-Routen`
 ## Validator-Sichtbarkeits-Endpoints (Issue #221)
 
 Für Specs, die interne Python-Funktionen ohne öffentliche API beschreiben, gibt es
-drei cookie-geschützte Sichtbarkeits-Endpoints. **Nutze sie zuerst**, bevor du auf
+zwei cookie-geschützte Sichtbarkeits-Endpoints. **Nutze sie zuerst**, bevor du auf
 AMBIGUOUS gehst — sie machen interne Logik prüfbar:
 
 - `GET /api/_validator/format-metric?unit=<u>&value=<v>[&signed=true]`
@@ -69,15 +69,8 @@ AMBIGUOUS gehst — sie machen interne Logik prüfbar:
   Etappe mit mindestens 2 Wegpunkten und der Payload nennt eine `segment_id`, kommt `422`
   `trip_ohne_segmente`. `segment_id` ist die schlichte Segmentnummer je Tag (`"1"`, `"2"`, …),
   keine technische Kennung.
-- `GET /api/_validator/detector-thresholds?trip=<id>`
-  → `{"config_source":"<from_alert_rules|from_display_config|from_trip_config|defaults>", "effective_detector":"<…>", "thresholds":{…}}`
-  — zeigt, welchen Detector-Pfad der `WeatherChangeDetectionService` für diesen
-  Trip nimmt (User-Intent aus rawem JSON + effektive Detector-Quelle nach Loader-Migration).
-  Seit ADR-0106 betrifft das nur noch die vier Δ-Metriken (`freezing_level`, `snow_line`,
-  `thunder_onset`, `precipitation_heavy_onset`); alle übrigen Alarme laufen über die
-  Ampel „Alarm ab“ (`ampel_alarm.py`).
 
-Alle drei brauchen den `gz_session`-Cookie. Spec: `docs/specs/modules/issue_221_validator_observability_endpoints.md`.
+Beide brauchen den `gz_session`-Cookie. Spec: `docs/specs/modules/issue_221_validator_observability_endpoints.md`.
 
 ---
 

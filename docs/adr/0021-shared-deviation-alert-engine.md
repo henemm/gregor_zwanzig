@@ -452,3 +452,8 @@ dieser Scheibe (Scheibe 2, #1169).
   kartiert (`docs/context/feat-2050-s4c-ein-ereignis-ein-alarm.md`) und geht
   als benannte Folgescheibe ins Issue. Details:
   `docs/specs/modules/feat_2050_s4c_ein_ereignis_ein_alarm.md`.
+- **Nachtrag (Issue #3946, 2026-12-24):** die Trip-eigene Detektor-Wahl
+  (`_select_change_detector`) ist entfallen. Änderungs-Alarme folgen dem
+  Farbwechsel der Ampel; aus der früheren Regel-Logik bleiben nur die beiden
+  Beginn-Alarme (Gewitter, Starkregen), deren Regeln die Engine selbst aus
+  Stufen und Metrik-Auswahl bildet.

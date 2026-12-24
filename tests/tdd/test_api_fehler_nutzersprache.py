@@ -221,10 +221,12 @@ def test_trip_alarm_vorschau_gueltig_und_pydantic_liste_unveraendert(client, nut
 
 
 def test_validator_trip_nicht_gefunden_in_kontosprache(client, nutzer):
-    en = client.get("/api/_validator/detector-thresholds",
-                    params={"trip": "fehlt", "user_id": nutzer["en"]})
-    de = client.get("/api/_validator/detector-thresholds",
-                    params={"trip": "fehlt", "user_id": nutzer["de"]})
+    en = client.get("/api/_validator/metrics-for-channel",
+                    params={"trip": "fehlt", "channel": "email", "report": "morning",
+                            "user_id": nutzer["en"]})
+    de = client.get("/api/_validator/metrics-for-channel",
+                    params={"trip": "fehlt", "channel": "email", "report": "morning",
+                            "user_id": nutzer["de"]})
     assert en.status_code == de.status_code == 404
     assert en.json() == {"detail": f"Trip fehlt not found for user {nutzer['en']}",
                          "code": "trip_nicht_gefunden"}

@@ -1,0 +1,10 @@
+Vergleich alt (origin/main 39bf2d41a) gegen neu (f168a50a7), Issue #3946, AC-4 und AC-6
+Erzeugt mit einem Skript, das beide Quellbaeume laedt und je Kombination die Regeln ausgibt.
+Schluesselmengen gleich: True
+BEGINN: 18658 Kombinationen, Abweichungen: 0 -- Beginn-Regeln inkl. Reihenfolge, Schwellen, Stufen: Metrik-Auswahl x Stufen (fehlt/off/entspannt/standard/sensibel/unbekannt/None) x Zusatz-Stufen x Ergaenzung x Reihenfolge
+ERG: 57610 Kombinationen, Abweichungen: 0 -- expand_per_metric_levels mit Ergaenzung: Metrik-Auswahl x Stufensaetze
+OHNE: 823 Kombinationen, Abweichungen: 0 -- expand_per_metric_levels ohne Ergaenzung und ohne Metrik-Auswahl
+TESTALARM: 5761 Kombinationen, Abweichungen: 0 -- Regeln und Beispiel-Aenderungen des Test-Alarms (Vergleich)
+Gesamt: 82852 Kombinationen, Abweichungen: 0
+d5363d1d87796346598a635c0ca8527ba0692c395972f85555623076513cbaaa  alt.json
+d5363d1d87796346598a635c0ca8527ba0692c395972f85555623076513cbaaa  neu.json

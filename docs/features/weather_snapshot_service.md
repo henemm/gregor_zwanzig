@@ -177,8 +177,8 @@ Severity-Klassifikation (`_classify_severity()`, Verhaeltnis Delta/Schwelle):
 - MAJOR: >=2.0x Threshold
 
 **Korrektur 2026-09-09 (#2236, C3-73):** Die Severity ist seit Issue #638 **nur ein Label,
-kein Filter.** `TripAlertService._filter_significant_changes()` reicht **jeden** Change einer
-aktiven, konfigurierten Regel durch. Die fruehere Aussage „Nur MODERATE und MAJOR loesen Alerts
+kein Filter.** `DeviationAlertEngine.evaluate()` reicht **jeden** Change durch, unabhaengig von
+der Severity. Die fruehere Aussage „Nur MODERATE und MAJOR loesen Alerts
 aus" beschrieb genau den MODERATE/MAJOR-Filter, der INFO/MINOR-Alarme still verschluckte
 („Severity-Falle", #638) — wer ihn wieder einbaut, baut den Bug wieder ein. Seit #1503
 bestimmt die Severity die **Dringlichkeit** der Alarmmeldung (Ausmass der Aenderung bzw. bei

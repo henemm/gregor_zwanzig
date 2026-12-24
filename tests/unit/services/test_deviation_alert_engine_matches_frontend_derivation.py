@@ -120,7 +120,8 @@ def test_backend_produces_exactly_the_fixtures_expected_identities():
     display_config = _display_config(fixture)
 
     rules = expand_per_metric_levels(
-        dict(fixture["metric_alert_levels"]), display_config
+        dict(fixture["metric_alert_levels"]), display_config,
+        supplement_missing_levels=True,
     )
     got = sorted({str(rule.metric) for rule in rules})
 
@@ -142,7 +143,8 @@ def test_backend_excludes_the_deactivated_metric_and_the_unalertable_one():
     display_config = _display_config(fixture)
 
     rules = expand_per_metric_levels(
-        dict(fixture["metric_alert_levels"]), display_config
+        dict(fixture["metric_alert_levels"]), display_config,
+        supplement_missing_levels=True,
     )
     got = {str(rule.metric) for rule in rules}
 
@@ -160,17 +162,13 @@ def test_backend_excludes_the_deactivated_metric_and_the_unalertable_one():
 def test_mutation_guard_missing_backfill_would_be_caught():
     """Mutations-Gegenprobe (CLAUDE.md, PFLICHT): simuliert den Ausfall des
     Backfills fuer aktive Groessen OHNE expliziten Level-Eintrag (Temperatur
-    im Fixture-Zustand) durch Aufruf OHNE `display_config` -- das alte
-    Verhalten (keine Filterung, kein Backfill). Belegt, dass der Test bei
-    einer echten Regression tatsaechlich rot werden KANN, nicht nur
-    zufaellig gruen ist."""
+    im Fixture-Zustand) durch Aufruf OHNE `supplement_missing_levels` und
+    ohne `display_config`. Belegt, dass der Test bei einer echten Regression
+    tatsaechlich rot werden KANN, nicht nur zufaellig gruen ist."""
     fixture = _load_fixture()
 
-    # Ohne display_config: kein Backfill, keine Aktivierungs-Pruefung
-    # (Doku von expand_per_metric_levels(), Zeile "Ohne display_config
-    # (Default None): altes Verhalten"). Temperatur (kein expliziter
-    # Eintrag) faellt dann komplett weg -- exakt die Regression, die AC-9
-    # verhindern soll.
+    # Temperatur (kein expliziter Eintrag) faellt ohne Ergaenzung komplett
+    # weg -- exakt die Regression, die AC-9 verhindern soll.
     rules_ohne_backfill = expand_per_metric_levels(
         dict(fixture["metric_alert_levels"]), None
     )

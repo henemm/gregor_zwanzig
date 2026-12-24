@@ -309,7 +309,7 @@ def test_ac7_geringer_alarm_wird_trotzdem_gesendet_und_protokolliert():
 
     Dies ist die Severity-Falle aus #638: der frueher vorhandene
     MODERATE/MAJOR-Filter hat Alarme still verschluckt.
-    ``_filter_significant_changes()`` gibt seither ALLE Aenderungen zurueck --
+    ``DeviationAlertEngine.evaluate()`` gibt seither ALLE Aenderungen zurueck --
     die Einstufung ist Etikett, nie Filterkriterium. Der Test gilt heute und
     MUSS nach dem Fix weiter gelten; er ist kein fehlgeschlagener RED-Test."""
     uid = _user("ac7")

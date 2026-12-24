@@ -2,14 +2,13 @@
 
 Spec: docs/specs/modules/issue_221_validator_observability_endpoints.md
 
-Drei cookie-geschützte Read-/Render-Endpoints für den External Validator
-(Issue #110), die interne Python-Funktionen rund um Alert-Mail-Format,
-Detector-Auswahl und Metric-Formatierung von außen prüfbar machen.
+Cookie-geschützte Read-/Render-Endpoints für den External Validator
+(Issue #110), die interne Python-Funktionen rund um Alert-Mail-Format
+und Metric-Formatierung von außen prüfbar machen.
 
 Endpoints (tooling-API — nicht versionsstabil, nicht für Frontend):
 - GET  /api/_validator/format-metric
 - POST /api/trips/{trip_id}/alert-preview
-- GET  /api/_validator/detector-thresholds
 """
 from __future__ import annotations
 
@@ -27,7 +26,6 @@ from app.loader import VALID_ENTITY_ID_RE, _parse_trip, get_briefings_dir
 from app.metric_catalog import format_metric_value
 from app.models import UnifiedWeatherDisplayConfig
 from app.trip import Trip
-from services.trip_alert import TripAlertService
 from services.validator_render_service import (
     render_alert_preview,
     render_compare_email_preview,
@@ -108,46 +106,6 @@ def _load_trip_for_validator(user_id: str, trip_id: str) -> Optional[Trip]:
         return None
 
 
-def _config_source_from_raw(raw: dict, trip_obj: Trip) -> str:
-    """Determine config_source by inspecting the raw JSON.
-
-    The hydrated Trip can't be used directly because the loader auto-migrates
-    legacy ``report_config`` into ``alert_rules`` and auto-injects a default
-    ``display_config`` — both would mask the user's true configuration intent.
-    Priority mirrors ``TripAlertService._select_change_detector``:
-    alert_rules > display_config > report_config > defaults.
-    """
-    if "alert_rules" in raw and any(
-        bool(r.get("enabled", False)) for r in (raw.get("alert_rules") or [])
-    ):
-        return "from_alert_rules"
-    if "display_config" in raw and trip_obj.display_config \
-            and trip_obj.display_config.get_enabled_metrics():
-        return "from_display_config"
-    if "report_config" in raw and trip_obj.report_config:
-        return "from_trip_config"
-    return "defaults"
-
-
-def _effective_detector_source(trip: Trip) -> str:
-    """Mirror von TripAlertService._select_change_detector — welcher Factory-Pfad?
-
-    Spiegelt die effektive Detector-Auswahl (post Loader-Migration), während
-    ``_config_source_from_raw`` den User-Intent aus der rohen JSON zeigt. Beide
-    können divergieren (Adversary-Finding AC-11): User legt nur ``report_config``
-    mit ``alert_on_changes=False`` an → ``config_source="from_trip_config"``,
-    aber Loader injiziert Default-Display-Config → ``effective="from_display_config"``.
-    """
-    active_rules = [r for r in (trip.alert_rules or []) if r.enabled]
-    if active_rules:
-        return "from_alert_rules"
-    if trip.display_config and trip.display_config.get_enabled_metrics():
-        return "from_display_config"
-    if trip.report_config:
-        return "from_trip_config"
-    return "defaults"
-
-
 # ---------------------------------------------------------------------------
 # Endpoint #1 — Pure format_metric_value wrapper (AC-1, AC-2).
 # ---------------------------------------------------------------------------
@@ -160,32 +118,6 @@ def format_metric(
 ):
     """Wrapper um app.metric_catalog.format_metric_value (Issue #131 AC-4..AC-6)."""
     return {"formatted": format_metric_value(unit, value, signed=signed)}
-
-
-# ---------------------------------------------------------------------------
-# Endpoint #3 — Detector thresholds + config-source (AC-7, AC-8, AC-9).
-# ---------------------------------------------------------------------------
-
-@router.get("/api/_validator/detector-thresholds")
-def detector_thresholds(
-    trip: str = Query(..., description="Trip-ID"),
-    user_id: str = Query(...),
-):
-    raw = _load_trip_raw(user_id, trip)
-    trip_obj = _load_trip_for_validator(user_id, trip)
-    if raw is None or trip_obj is None:
-        raise api_fehler(404, "trip_nicht_gefunden", user_id, trip_id=trip, user_id=user_id)
-
-    config_source = _config_source_from_raw(raw, trip_obj)
-    effective_source = _effective_detector_source(trip_obj)
-    # Detector reflects the resolved priority (already encoded in the hydrated Trip).
-    detector = TripAlertService(user_id=user_id)._select_change_detector(trip_obj)
-
-    return {
-        "config_source": config_source,
-        "effective_detector": effective_source,
-        "thresholds": {k: float(v) for k, v in detector._thresholds.items()},
-    }
 
 
 # ---------------------------------------------------------------------------

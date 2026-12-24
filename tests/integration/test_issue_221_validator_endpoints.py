@@ -2,15 +2,13 @@
 
 Spec: docs/specs/modules/issue_221_validator_observability_endpoints.md
 
-Drei Endpoints für den External Validator:
+Endpoints für den External Validator:
 - GET  /api/_validator/format-metric
 - POST /api/trips/{id}/alert-preview
-- GET  /api/_validator/detector-thresholds
 
 Keine Mocks — Tests laufen gegen echte Trip-Fixtures aus data/users/. Wo eine
-spezifische Trip-Konfiguration im Repo nicht existiert (alert_rules, nur
-report_config), legen wir den Test-Trip via fixture als echte JSON-Datei an
-und räumen anschließend auf.
+spezifische Trip-Konfiguration im Repo nicht existiert, legen wir den
+Test-Trip als echte JSON-Datei an und räumen anschließend auf.
 
 Issue #1250 Scheibe 7a (Adversary F001): Fixtures liegen unter
 data/users/<uid>/briefings/ (nicht trips/) -- api/routers/validator.py::
@@ -52,92 +50,6 @@ def client():
     app = FastAPI()
     app.include_router(validator.router)
     return TestClient(app)
-
-
-@pytest.fixture
-def trip_with_alert_rules():
-    """Test-Trip mit aktivierter Temperature-Delta-AlertRule.
-
-    Wird als echte JSON-Datei unter data/users/test_issue_221/ angelegt
-    und nach dem Test wieder entfernt. Kein Mock — der Loader liest sie
-    auf demselben Pfad wie Production-Trips.
-    """
-    user_id = f"test_issue_221_{uuid.uuid4().hex[:8]}"
-    trip_dir = Path("data/users") / user_id / "briefings"
-    trip_dir.mkdir(parents=True, exist_ok=True)
-    trip_id = "trip-alert-rules"
-    payload = {
-        "id": trip_id,
-        "name": "AlertRules Test Trip",
-        "stages": [],
-        "alert_rules": [
-            {
-                "id": "rule-1",
-                "enabled": True,
-                "kind": "delta",
-                "metric": "temperature_change",
-                "threshold": 5.0,
-                "severity": "warning",
-            }
-        ],
-    }
-    (trip_dir / f"{trip_id}.json").write_text(json.dumps(payload))
-    yield user_id, trip_id
-    shutil.rmtree(Path("data/users") / user_id, ignore_errors=True)
-
-
-@pytest.fixture
-def trip_with_only_report_config():
-    """Test-Trip mit ausschließlich report_config (Legacy-3-Slider-Pfad)."""
-    user_id = f"test_issue_221_{uuid.uuid4().hex[:8]}"
-    trip_dir = Path("data/users") / user_id / "briefings"
-    trip_dir.mkdir(parents=True, exist_ok=True)
-    trip_id = "trip-report-only"
-    payload = {
-        "id": trip_id,
-        "name": "Legacy Report-Config Trip",
-        "stages": [],
-        "report_config": {
-            "alert_on_changes": True,
-            "change_threshold_temp_c": 7.0,
-            "change_threshold_wind_kmh": 22.0,
-            "change_threshold_precip_mm": 12.0,
-            "send_email": True,
-        },
-    }
-    (trip_dir / f"{trip_id}.json").write_text(json.dumps(payload))
-    yield user_id, trip_id
-    shutil.rmtree(Path("data/users") / user_id, ignore_errors=True)
-
-
-@pytest.fixture
-def trip_with_report_config_alerts_off():
-    """Trip mit alert_on_changes=False — Adversary-Finding (AC-11).
-
-    Der Loader injiziert für solche Trips eine Default-Display-Config
-    (build_default_display_config_for_profile), wodurch der Detector-Pfad
-    auf ``from_display_config`` umspringt, obwohl der User-Intent in der
-    rohen JSON ``from_trip_config`` ist. Genau diese Divergenz prüft AC-11.
-    """
-    user_id = f"test_issue_221_{uuid.uuid4().hex[:8]}"
-    trip_dir = Path("data/users") / user_id / "briefings"
-    trip_dir.mkdir(parents=True, exist_ok=True)
-    trip_id = "trip-alerts-off"
-    payload = {
-        "id": trip_id,
-        "name": "Alerts Off Trip",
-        "stages": [],
-        "report_config": {
-            "alert_on_changes": False,
-            "change_threshold_temp_c": 7.0,
-            "change_threshold_wind_kmh": 22.0,
-            "change_threshold_precip_mm": 12.0,
-            "send_email": True,
-        },
-    }
-    (trip_dir / f"{trip_id}.json").write_text(json.dumps(payload))
-    yield user_id, trip_id
-    shutil.rmtree(Path("data/users") / user_id, ignore_errors=True)
 
 
 # ---------------------------------------------------------------------------
@@ -317,61 +229,17 @@ class TestAlertPreviewEndpoint:
 
 
 # ---------------------------------------------------------------------------
-# Endpoint #3: /api/_validator/detector-thresholds (AC-7, AC-8, AC-9)
+# Issue #3946 AC-7: /api/_validator/detector-thresholds ist abgebaut
 # ---------------------------------------------------------------------------
 
-class TestDetectorThresholdsEndpoint:
-    """AC-7, AC-8, AC-9: Detector-Auswahlpfad sichtbar machen."""
-
-    # Issue #946: test_ac7_trip_with_alert_rules_returns_from_alert_rules und
-    # test_ac9_trip_with_only_report_config_returns_from_trip_config entfernt —
-    # sie assertierten die alten Detector-Routing-Pfade (from_alert_rules über
-    # trip.alert_rules bzw. from_trip_config), die #946 zugunsten von
-    # metric_alert_levels als einziger Quelle abgeschafft hat.
-
-    def test_ac8_trip_with_display_config_returns_from_display_config(self, client):
-        """AC-8: Trip mit display_config (ohne alert_rules) → from_display_config."""
-        resp = client.get(
-            "/api/_validator/detector-thresholds",
-            params={"trip": "gr221-mallorca", "user_id": "default"},
-        )
-        assert resp.status_code == 200, f"Body: {resp.text[:200]}"
-        data = resp.json()
-        assert data["config_source"] == "from_display_config", \
-            f"Erwarte from_display_config, bekam {data['config_source']}"
-        assert data["effective_detector"] == "from_display_config"
-        assert isinstance(data["thresholds"], dict)
-
-    def test_ac11_alerts_off_shows_divergence(
-        self, client, trip_with_report_config_alerts_off,
-    ):
-        """AC-11: alert_on_changes=False → config_source vs effective_detector divergieren.
-
-        Adversary-Finding: Der User hat report_config angelegt, aber Alerts
-        bewusst deaktiviert. Der Loader injiziert dennoch eine Default-Display-Config,
-        wodurch der Detector-Auswahlpfad auf ``from_display_config`` umspringt.
-        ``config_source`` (User-Intent) und ``effective_detector`` (was wirklich
-        passiert) divergieren — genau diese Sichtbarkeit liefert AC-11.
-        """
-        user_id, trip_id = trip_with_report_config_alerts_off
-        resp = client.get(
-            "/api/_validator/detector-thresholds",
-            params={"trip": trip_id, "user_id": user_id},
-        )
-        assert resp.status_code == 200, f"Body: {resp.text[:200]}"
-        data = resp.json()
-        # User-Intent: hat report_config angelegt
-        assert data["config_source"] == "from_trip_config"
-        # Effektive Quelle: Loader injiziert Default-Display-Config; AlertRules disabled
-        assert data["effective_detector"] == "from_display_config"
-        # Thresholds zeigen Catalog-Defaults, nicht User-Werte (das ist genau die Divergenz)
-        assert data["thresholds"].get("temp_min_c") != 7.0, \
-            "thresholds zeigt Catalog-Default, nicht User-Wert (alert_on_changes=False)"
-
-    def test_unknown_trip_returns_404(self, client):
-        """Unbekannte Trip-ID → 404 (User-scoped Loader)."""
-        resp = client.get(
-            "/api/_validator/detector-thresholds",
-            params={"trip": "nope-not-real-12345", "user_id": "default"},
-        )
-        assert resp.status_code == 404
+def test_3946_ac7_detector_thresholds_antwortet_nicht_gefunden(client):
+    """GIVEN ein vorhandener Trip, für den der Prüf-Endpunkt bis #3946 200 lieferte
+    WHEN `detector-thresholds` aufgerufen wird
+    THEN 404; die übrigen Prüf-Endpunkte desselben Routers antworten weiter."""
+    resp = client.get(
+        "/api/_validator/detector-thresholds",
+        params={"trip": "gr221-mallorca", "user_id": "default"},
+    )
+    assert resp.status_code == 404, resp.text[:200]
+    bleibt = client.get("/api/_validator/format-metric", params={"unit": "m", "value": 1})
+    assert bleibt.status_code == 200, bleibt.text[:200]

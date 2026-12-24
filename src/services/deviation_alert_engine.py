@@ -2,16 +2,12 @@
 
 Issue #1168 — Scheibe 1/3, Epic #1095.
 
-`DeviationAlertEngine` enthält die bereits trip-unabhängigen Bausteine, die
-bisher inline in `TripAlertService.check_and_send_alerts()` liefen:
-Detektor-Wahl, Change-Detection, Filter significant, Filter-gegen-Alert-State,
-Severity-Bestimmung, Quiet-Hours (inkl. Mitternachts-Wrap) und Cooldown als
-reine, wiederverwendbare Bausteine. Die Engine kennt kein `Trip` — sie
-operiert ausschließlich auf `PointWeatherData` + `AlertEvaluationConfig` +
-einem Melde-Gedächtnis-Dict (`alert_state`).
-
-Reihenfolge und Bedingungen sind 1:1 aus `TripAlertService` übernommen
-(keine Logikänderung) — `TripAlertService` wird zum dünnen Adapter, siehe
+`DeviationAlertEngine` enthält die trip-unabhängigen Bausteine: Farbwechsel der
+Ampel und Beginn-Alarme, Filter-gegen-Alert-State, Severity-Bestimmung,
+Quiet-Hours (inkl. Mitternachts-Wrap) und Cooldown. Die Engine kennt kein
+`Trip` — sie operiert ausschließlich auf `PointWeatherData` +
+`AlertEvaluationConfig` + einem Melde-Gedächtnis-Dict (`alert_state`).
+`TripAlertService` ist der dünne Adapter, siehe
 `docs/specs/modules/issue_1168_alert_engine_extract.md`.
 """
 from __future__ import annotations
@@ -22,17 +18,45 @@ from datetime import datetime, time as time_type, timedelta, timezone
 from typing import List, Optional, Set
 from zoneinfo import ZoneInfo
 
-from app.models import ChangeSeverity, GPXPoint, WeatherChange
-from services.alert_preset import ONSET_METRICS
+from app.models import AlertMetric, AlertRule, ChangeSeverity, GPXPoint, WeatherChange
+from services.alert_preset import ONSET_METRICS, make_level_rule
 from services.point_weather import AlertEvaluationConfig, PointWeatherData
-from services.weather_change_detection import WeatherChangeDetectionService
+from services.weather_change_detection import (
+    WeatherChangeDetectionService,
+    is_alert_metric_active,
+)
 from utils.timezone import UTC, local_dt
 
 logger = logging.getLogger(__name__)
 
-# Issue #2793 S2b (D4): Alarm-Metriken auf der Δ-Logik. Seit #3944 nur noch die
-# Beginn-Verschiebung; Nullgrad-/Schneefallgrenze alarmieren nach Farbwechsel.
-D4_ALERT_METRICS: frozenset[str] = ONSET_METRICS
+# Beginn-Groessen in fester Reihenfolge (Reihenfolge der Meldung).
+_BEGINN_GROESSEN: tuple[AlertMetric, ...] = (
+    AlertMetric.THUNDER_ONSET, AlertMetric.PRECIPITATION_HEAVY_ONSET,
+)
+
+
+def beginn_regeln(config: AlertEvaluationConfig) -> list[AlertRule]:
+    """Regeln der Beginn-Alarme (Gewitter, Starkregen) -- die einzigen Alarme,
+    die noch einer Schwelle statt der Ampel folgen (Issue #2793 S2b, #3946).
+
+    Die Stufe kommt aus `metric_alert_levels`. Fehlt sie, gilt 'standard', wenn
+    die Groesse im Reiter Wetter aktiv ist bzw. (ohne `display_config`) der
+    Erbauer Teil-Angaben ergaenzen laesst. 'off' und abgewaehlt: keine Regel.
+    Ein Abo ohne Stufen UND ohne Metrik-Auswahl hat keine Beginn-Alarme.
+    """
+    levels = config.metric_alert_levels or {}
+    dc = config.display_config
+    if dc is not None and not levels and not dc.metrics:
+        return []
+    groessen = [AlertMetric(m) for m in levels if m in ONSET_METRICS]
+    if dc is not None or config.supplement_missing_levels:
+        groessen += [m for m in _BEGINN_GROESSEN if m.value not in levels]
+    regeln = [
+        make_level_rule(m.value, levels.get(m.value, "standard"))
+        for m in groessen
+        if dc is None or is_alert_metric_active(m, dc)
+    ]
+    return [r for r in regeln if r is not None]
 
 
 @dataclass
@@ -158,75 +182,6 @@ class DeviationAlertEngine:
         return now - last_alert_at < timedelta(minutes=cooldown_minutes)
 
     @staticmethod
-    def _has_active_alert_metric(display_config: object) -> bool:
-        """1:1 aus `TripAlertService._has_active_alert_metric()` (Issue #961
-        F002): True, wenn mindestens eine auf dem Weather-Tab GENUIN aktive
-        Metrik (echter `enabled=True`-Eintrag in `metrics[]`) auf einen
-        bekannten AlertMetric gemappt ist — dann lohnt der
-        Aktivieren-Lücke-Backfill in `expand_per_metric_levels()`."""
-        from services.weather_change_detection import _ALERT_METRIC_TO_CATALOG_ID
-
-        if not getattr(display_config, "metrics", None):
-            return False
-        alert_catalog_ids: set[str] = set()
-        for catalog_ids in _ALERT_METRIC_TO_CATALOG_ID.values():
-            alert_catalog_ids.update(catalog_ids)
-        return any(
-            mc.enabled and mc.metric_id in alert_catalog_ids
-            for mc in display_config.metrics
-        )
-
-    @staticmethod
-    def _expanded_rules(config: AlertEvaluationConfig) -> list:
-        """Regelmenge der Δ-Logik inkl. #961-„Aktivieren-Lücke"-Backfill —
-        location-generisch, gespeist aus `config.metric_alert_levels` +
-        `config.display_config`-Auszug (Issue #1168 F001-Fix). Ohne
-        `display_config` (None, z. B. reiner Compare-Aufruf ohne Weather-Tab)
-        bleibt das alte, levels-only Verhalten erhalten (Abwärtskompatibilität)."""
-        from services.alert_preset import expand_per_metric_levels
-
-        display_config = config.display_config
-        if display_config is not None:
-            if not (
-                config.metric_alert_levels
-                or DeviationAlertEngine._has_active_alert_metric(display_config)
-            ):
-                return []
-            return expand_per_metric_levels(
-                config.metric_alert_levels or {}, display_config=display_config
-            )
-        return expand_per_metric_levels(
-            config.metric_alert_levels or {},
-            display_config=None,
-            supplement_missing_levels=config.supplement_missing_levels,
-        )
-
-    @staticmethod
-    def _select_detector(
-        config: AlertEvaluationConfig,
-    ) -> WeatherChangeDetectionService:
-        """Δ-Detektor über ALLE Regeln (1:1 aus
-        `TripAlertService._select_change_detector()`). Seit #2793 S2b löst
-        `evaluate()` nur noch die D4-Teilmenge davon aus (`_select_d4_detector`)."""
-        return WeatherChangeDetectionService.from_alert_rules(
-            DeviationAlertEngine._expanded_rules(config)
-        )
-
-    @staticmethod
-    def _select_d4_detector(
-        config: AlertEvaluationConfig,
-    ) -> WeatherChangeDetectionService:
-        """Issue #2793 S2b (D4), seit #3944 nur die Beginn-Verschiebung: laeuft
-        bis S7 auf der heutigen Δ-Logik. Dieselbe Regelmenge wie bisher, nur
-        auf diese Metriken beschränkt; ihre Summary-Felder teilt keine andere
-        Regel, die Schwellen sind daher byte-gleich (AC-12)."""
-        rules = [
-            r for r in DeviationAlertEngine._expanded_rules(config)
-            if str(getattr(r.metric, "value", r.metric)) in D4_ALERT_METRICS
-        ]
-        return WeatherChangeDetectionService.from_alert_rules(rules)
-
-    @staticmethod
     def _ampel(config: AlertEvaluationConfig) -> dict:
         """Aufgelöste Abo-Ampel, gesetzt vom Adapter (Trip: `resolve_ampel(trip)`,
         Vergleich: `resolve_ampel(preset)`). Fehlt sie, ist das ein
@@ -242,8 +197,9 @@ class DeviationAlertEngine:
         cached: List[PointWeatherData],
         fresh: List[PointWeatherData],
     ) -> List[WeatherChange]:
-        """1:1 aus `TripAlertService._detect_all_changes()` — Matching per id
-        statt segment_id, sonst identisch (inkl. `include_absolute=False`)."""
+        """Aenderungen aller Punkte, zugeordnet per id. Δ-only (Issue #816):
+        absolute Regeln entfallen; jede Aenderung einer Regel zaehlt, die
+        Severity ist nur Label (#638)."""
         all_changes: List[WeatherChange] = []
         cached_by_id = {p.id: p for p in cached}
         fresh_by_id = {p.id: p for p in fresh}
@@ -256,12 +212,6 @@ class DeviationAlertEngine:
             )
             all_changes.extend(changes)
         return all_changes
-
-    @staticmethod
-    def _filter_significant_changes(changes: List[WeatherChange]) -> List[WeatherChange]:
-        """1:1 aus `TripAlertService._filter_significant_changes()` (Issue #638:
-        alle Changes einer aktiven Regel sind signifikant)."""
-        return list(changes)
 
     @staticmethod
     def _filter_against_alert_state(
@@ -305,14 +255,10 @@ class DeviationAlertEngine:
     ) -> EvaluationResult:
         """Wertet Abweichungen zwischen `cached` und `fresh` aus.
 
-        Reihenfolge (1:1 aus `TripAlertService.check_and_send_alerts()`):
-        Quiet-Hours → Detektor-Wahl → Change-Detection → Filter significant →
+        Reihenfolge: Quiet-Hours → Farbwechsel der Ampel und Beginn-Alarme →
         Filter-gegen-State → Severity → Kanalwahl. Cooldown bleibt Trip-seitig
-        im Adapter (zustandsbehaftete Datei, nicht Teil dieser Scheibe) —
-        `is_cooldown_active()` steht als extrahierter, reiner Baustein bereit.
-        Detektor-Wahl (inkl. #961-Backfill) läuft vollständig über
-        `config.metric_alert_levels`/`config.display_config` — kein
-        `detector=`-Override mehr (Issue #1168 F001-Fix).
+        im Adapter (zustandsbehaftete Datei) — `is_cooldown_active()` steht als
+        reiner Baustein bereit.
         """
         now = now or datetime.now(timezone.utc)
 
@@ -325,17 +271,19 @@ class DeviationAlertEngine:
             return EvaluationResult(triggered=False, suppressed_reason="quiet_hours")
 
         # Issue #2793 S2b: Ampel-Metriken nach Farbe (Bezug: zuletzt gemeldet,
-        # sonst Anker), D4-Metriken auf der heutigen Δ-Logik mit Dedup.
+        # sonst Anker), Beginn-Alarme nach Schwelle mit Dedup.
         from services.ampel_alarm import ampel_changes
 
         ampel = self._ampel(config)
         ampel_report = ampel_changes(cached, fresh, config, alert_state, ampel)
-        d4_changes = self._detect_all_changes(self._select_d4_detector(config), cached, fresh)
-        to_report = ampel_report + self._filter_against_alert_state(d4_changes, alert_state)
+        beginn = self._detect_all_changes(
+            WeatherChangeDetectionService.from_alert_rules(beginn_regeln(config)),
+            cached, fresh)
+        to_report = ampel_report + self._filter_against_alert_state(beginn, alert_state)
         if not to_report:
             # Grund wie bisher: gab es gegen den Anker etwas, hat das
             # Melde-Gedaechtnis es unterdrueckt.
-            gegen_anker = d4_changes or ampel_changes(cached, fresh, config, {}, ampel)
+            gegen_anker = beginn or ampel_changes(cached, fresh, config, {}, ampel)
             reason = "alert_state_dedup" if gegen_anker else "no_significant_changes"
             return EvaluationResult(triggered=False, suppressed_reason=reason)
 
