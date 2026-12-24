@@ -6,7 +6,7 @@ Was die 10 bestehenden Tests in `test_onset_shift_alert.py` NICHT pruefen:
 alle zehn setzen an `WeatherChangeDetectionService.detect_changes()` an. Ein
 Grep ueber alle 41 Testdateien, die `check_and_send_alerts` aufrufen,
 gefiltert auf `thunder_onset`, liefert NULL Treffer. Damit ist insbesondere
-die Konfigurations-Weiche `DeviationAlertEngine._select_detector()`
+die Konfigurations-Weiche `deviation_alert_engine.beginn_regeln()`
 unbewacht: ein Trip kann den Alarmtyp konfigurativ gar nicht erreichen, ohne
 dass ein Test das bemerkt. Diese Datei faehrt beides ueber die
 `AlarmPruefstrecke` (`zweig="deviation"` -> `check_and_send_alerts()`).
@@ -120,7 +120,7 @@ def test_ac5_gewitterbeginn_von_17_auf_15_uhr_loest_genau_einen_alarm_aus():
     """AC-5: Anker 17:00, frischer Stand 15:00, `thunder_onset` aktiv ->
     GENAU EIN Alarm ueber `check_and_send_alerts()`. Unterschied zu den zehn
     bestehenden Tests: hier laufen Konfigurations-Weiche
-    (`_select_detector`), Freigabe-Kette und echter Versand mit."""
+    (`beginn_regeln`), Freigabe-Kette und echter Versand mit."""
     uid = _uid("ac5")
     try:
         _clean_user(uid)
@@ -192,7 +192,7 @@ def test_ac7_abgeschalteter_alarmtyp_verhindert_den_alarm_bei_gleicher_wetterlag
         lauf = _lauf(uid, _gewitter_trip("trip-2050-s2a-ac7", onset_level="off"))
         assert lauf.triggered_count == 0, (
             f"AC-7: bei abgeschaltetem `thunder_onset`-Level darf die "
-            f"Konfigurations-Weiche (_select_detector) den Alarmtyp gar nicht "
+            f"Konfigurations-Weiche (beginn_regeln) den Alarmtyp gar nicht "
             f"erst auswerten. War triggered_count={lauf.triggered_count}."
         )
         assert not (lauf.mail or lauf.telegram or lauf.sms or lauf.premium_sms), (

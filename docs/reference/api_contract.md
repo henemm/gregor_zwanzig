@@ -5193,8 +5193,8 @@ Spec: `docs/specs/modules/rework_1460_t1_relevanzfilter.md`, ADR: `docs/adr/0043
 durch die Profil-Ampel (ADR-0106, #2793 S2b).** Früher (#1460 T1, ADR-0043) wirkte die
 Empfindlichkeitsstufe hier über das erreichte Niveau: „sensibel" jeder Stufenwechsel, „standard"
 Erreichen/Verlassen der höchsten Stufe, „entspannt" nur der volle Sprung — dieser Weg ist
-entfallen, `thunder_level_max` steht nicht in `D4_ALERT_METRICS`
-(`src/services/deviation_alert_engine.py`). Der Gewitter-Alarm hängt heute an der Ampel „Alarm ab“
+entfallen, `beginn_regeln` (`src/services/deviation_alert_engine.py`) kennt seit #3946 nur noch
+die beiden Beginn-Größen. Der Gewitter-Alarm hängt heute an der Ampel „Alarm ab“
 (Nie · Orange · Rot, `src/services/ampel_alarm.py`). Der gespeicherte Wert in
 `metric_alert_levels` wird für Gewitter nur noch gelesen als Schwelle der Nacht-Gewitter-Warnung
 (`trip_alert_night.py::_reach_min`, `ORDINAL_LEVEL_BOUNDS`, ADR-0133 Nr. 2), beim Test-Alarm eines
@@ -5229,20 +5229,19 @@ im Alarm-Protokoll dagegen als zwei getrennte Register-Paare (`("thunder","onset
 leitet seine Zeilen aus den Auswertungen des Registers ab (`aggregations[].alert_metric` aus
 `GET /api/metrics` bzw. `alertMetric` aus `GET /api/compare/metrics`), und die Auswertung `onset`
 ist bewusst nicht Teil von `_AGGREGATION_ORDER` — ein Zeitpunkt ist keine wählbare Tages-
-Auswertung. Damit erreicht keine Beginn-Zeile die Oberfläche, und der Backfill in
-`expand_per_metric_levels()` stellt die beiden Größen still auf **„standard"** (1 h früher /
-3 h später), sobald Gewitter bzw. Niederschlag im Wetter-Reiter aktiv ist. Ein explizit
+Auswertung. Damit erreicht keine Beginn-Zeile die Oberfläche, und
+`deviation_alert_engine.beginn_regeln()` stellt die beiden Größen still auf **„standard"**
+(1 h früher / 3 h später), sobald Gewitter bzw. Niederschlag im Wetter-Reiter aktiv ist. Ein explizit
 gespeicherter Wert unter `display_config.metric_alert_levels.thunder_onset` /
 `.precipitation_heavy_onset` wirkt weiterhin, wird von der Oberfläche aber weder gezeigt noch
 gesetzt. Die eigene Bedienbarkeit gehört zu #1462.
 
-**Fehlt `display_config.active_metrics` ganz** (Schlüssel absent oder `None`), greift dieser
-Backfill NICHT — er sitzt hinter `if display_config is not None`. Ein Ortsvergleichs-Preset in
-diesem Zustand ließ deshalb jede Metrik still, die sein `metric_alert_levels` nicht namentlich
-auflistet (#1971). Seit #1971 ergänzt `expand_per_metric_levels()` in genau diesem Fall die
-fehlenden `_PRESET_TABLE`-Metriken auf **„standard"** — aktiviert über den Parameter
-`supplement_missing_levels`, den **allein** der Vergleichs-Pfad
-(`CompareAlertService._build_eval_config`) setzt; der Trip-Pfad lässt den Default `False`.
+**Fehlt `display_config.active_metrics` ganz** (Schlüssel absent oder `None`), gibt es keine
+Metrik-Auswahl. Der Vergleichs-Pfad (`CompareAlertService._build_eval_config`) setzt deshalb
+`supplement_missing_levels`: fehlende Beginn-Größen gelten dann ebenfalls als **„standard"**
+(#1971); der Trip-Pfad lässt den Default `False`. Denselben Schalter setzt der Test-Alarm des
+Vergleichs: `expand_per_metric_levels()` ergänzt dort (seit #3946 nur noch dort) alle fehlenden
+`_PRESET_TABLE`-Metriken auf „standard", mit Metrik-Auswahl nur die aktiven.
 Ausdrücklich gesetzte Einträge gewinnen dabei immer, auch `"off"`: sie werden übersprungen UND
 sperren ihre Summary-Felder gegen Ergänzungen (`claimed_fields`), damit eine Abwahl nicht über
 eine zweite Regel mit demselben Feld wieder scharf wird (`wind_change` ⊃ `gust_max_kmh`).

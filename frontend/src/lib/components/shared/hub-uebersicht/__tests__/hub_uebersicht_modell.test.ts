@@ -224,9 +224,9 @@ describe('AC-9: Kanal-Kennzahl des Trips folgt report_config.send_*', () => {
 
 // ── Alarm-Zeile „bei Δ": aktiv nur mit Wetter-Alarm-Quelle (AC-15) ──────────
 //
-// Spiegel der Backend-Regel src/services/trip_alert.py (has_preset /
-// has_metric_levels / has_active_rules + report_config.alert_on_changes, Z. ~686-705
-// und ~1186-1218); fehlendes alert_on_changes liest src/app/loader.py als True.
+// Spiegel der Backend-Regel src/services/trip_alert.py (`trip_alarmquelle_aktiv`
+// + report_config.alert_on_changes);
+// fehlendes alert_on_changes liest src/app/loader.py als True.
 // Amtliche Warnungen (official_*) zaehlen NICHT — die Zeile heisst „bei Δ".
 
 describe('AC-15: tripWetterAlarmAktiv folgt der Backend-Regel (kein fest „aktiv")', () => {
