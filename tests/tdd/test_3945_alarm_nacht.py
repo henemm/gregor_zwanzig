@@ -68,6 +68,8 @@ class NachtOpenMeteo:
         self.zone = ZONE
         self.stunden: dict[int, float] = {}
         self.kaputt: set[str] = set()
+        # Fehler des gestoerten Abrufs; #3953 setzt hier die Anbieter-Ausnahme.
+        self.fehler = lambda art: RuntimeError(f"Anbieter gestoert: {art}")
         self.laeufe = 0
         self.abrufe: list[tuple[str, bool, str]] = []
 
@@ -79,7 +81,7 @@ class NachtOpenMeteo:
         art = "nacht" if bis.date() > von.date() else "ziel" if von.hour == 15 else "tag"
         self.abrufe.append((art, enrich_snow, resolve_call_source()))
         if art in self.kaputt:
-            raise RuntimeError(f"Anbieter gestoert: {art}")
+            raise self.fehler(art)
         beginn = start.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)
         punkte = []
         for i in range(int((end - beginn).total_seconds() // 3600) + 1):
@@ -333,8 +335,9 @@ def test_fehlt_der_ziel_abschnitt_gibt_es_keinen_nachtabruf(rig, netz):  # noqa:
     assert netz.nachtabrufe() == []
     assert len(text) == 1 and "Nacht" not in text[0], text
     anker = WeatherSnapshotService(user_id=uid).load_alarm_anchor(trip.id, "email")
+    # Issue #3953: das ausgefallene Ziel (und der beendete Abschnitt 1) bleiben erhalten.
     assert [(str(s.segment.segment_id), s.aggregated.temp_night_min_c) for s in anker] == [
-        ("2", None)]
+        ("1", None), ("2", None), ("Ziel", -1.0)]
 
 
 def test_nachtabruf_haelt_die_frist_des_laufs_ein(rig, netz):  # noqa: F811
