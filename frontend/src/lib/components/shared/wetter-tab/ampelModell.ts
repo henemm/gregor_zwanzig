@@ -30,6 +30,8 @@ export type MetrikEigenschaften = {
 	unit: string;
 	/** Einheit der Ampel-Grenzwerte (#2946), z. B. Sichtweite "m" bei Anzeige-Einheit "km". Fehlt sie, gilt `unit`. */
 	threshold_unit?: string;
+	/** Grenzen gelten relativ zur Hoehe (#3947, Python `AMPEL_RELATIV`). Fehlt das Feld, gilt false. */
+	threshold_relative?: boolean;
 	label_de?: string;
 	label_en?: string;
 	/** Rang im Trip-Register-Standard (#3047 N1/E1, Python `DEFAULT_TRIP_METRIC_IDS`); `null` = nicht im Standard. */
@@ -84,6 +86,7 @@ export function eigenschaftenAusKatalog(apiMetrics: Record<string, Record<string
 				display_only: k.display_only as boolean,
 				unit: k.unit as string,
 				threshold_unit: (k.threshold_unit ?? k.unit) as string,
+				threshold_relative: k.threshold_relative === true,
 				label_de: k.label_de as string | undefined,
 				label_en: k.label_en as string | undefined,
 				trip_default_rank: typeof k.trip_default_rank === 'number' ? k.trip_default_rank : null,
@@ -181,14 +184,11 @@ function grenzeAb(seite: AmpelSeite | null | undefined, ab: Farbe): number | nul
 	return null;
 }
 
-/** Groessen, deren Grenzen relativ zur Hoehe gelten (#3947), wie `AMPEL_RELATIV` in src/app/ampel.py. */
-const RELATIVE_GRENZEN: readonly string[] = ['freezing_level', 'snowfall_limit'];
-
 /** Einheit, in der die Ampel-Grenzwerte stehen (#2946); Rueckfall auf `unit` bei aelterer Antwort.
  *  Relative Groessen tragen den Zusatz „rel.“ (#3947). */
 function grenzEinheit(eig: MetrikEigenschaften | undefined): string {
 	const einheit = eig?.threshold_unit || eig?.unit || '';
-	return einheit && RELATIVE_GRENZEN.includes(eig!.id) ? `${einheit} rel.` : einheit;
+	return einheit && eig?.threshold_relative ? `${einheit} rel.` : einheit;
 }
 
 /** „grün: a bis b {Einheit}“ / „grün: ab …“ / „grün: bis …“ / „immer grün“ (AC-15). */
@@ -220,17 +220,18 @@ export const HINWEIS_IDS: readonly string[] = [
 	'sunshine'
 ];
 
-/** Vom Metrik-Hinweis abweichende Schluessel je Kontext (#3947): Orte haben keine „hoechste Stelle“. */
-const HINWEIS_JE_KONTEXT: Record<Kontext, Record<string, string>> = {
-	route: {},
-	vergleich: Object.fromEntries(RELATIVE_GRENZEN.map((id) => [id, 'wetter.hinweis.ueber_ortshoehe']))
+/** Hinweis relativer Groessen je Kontext (#3947): Orte haben keine „hoechste Stelle“; `null` = Metrik-Hinweis. */
+const HINWEIS_RELATIV: Record<Kontext, string | null> = {
+	route: null,
+	vergleich: 'wetter.hinweis.ueber_ortshoehe'
 };
 
-/** Katalogschluessel des Hinweises: Vorbote vor reiner Anzeige (#2955, Luftdruck) vor Metrik-Hinweis; sonst keiner. */
+/** Katalogschluessel des Hinweises: Vorbote vor reiner Anzeige (#2955, Luftdruck) vor Kontext-Hinweis (#3947)
+ *  vor Metrik-Hinweis; sonst keiner. */
 export function hinweisSchluessel(id: string, eig: MetrikEigenschaften | undefined, context: Kontext): string | null {
 	if (eig?.is_precursor) return 'wetter.untertitel.vorbote';
 	if (eig?.display_only) return 'wetter.untertitel.nur_anzeige';
-	return HINWEIS_JE_KONTEXT[context][id] ?? (HINWEIS_IDS.includes(id) ? `wetter.hinweis.${id}` : null);
+	return (eig?.threshold_relative ? HINWEIS_RELATIV[context] : null) ?? (HINWEIS_IDS.includes(id) ? `wetter.hinweis.${id}` : null);
 }
 
 /** Untertitel unter dem Metrik-Namen: `[Einheit, Hinweis]` mit „ · “ verbunden, ohne leere Teile. */

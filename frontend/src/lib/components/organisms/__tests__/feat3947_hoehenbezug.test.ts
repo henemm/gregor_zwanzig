@@ -243,7 +243,39 @@ describe('#3947 AC-4: alle übrigen Größen bleiben unverändert', () => {
 	}
 });
 
-describe('#3947 AC-5: Reihenfolge-Prüfung der Grenzen unverändert', () => {
+describe('#3947 Klarstellung: „rel.“ und Orte-Hinweis folgen threshold_relative aus /api/metrics', () => {
+	/** Eigenschaften der Nullgradgrenze aus einer geänderten Katalog-Antwort. */
+	const eigMit = (aendern: (k: any) => void) => {
+		const k = structuredClone(Object.values(ROH.metrics).flat().find((x: any) => x.id === 'freezing_level')) as any;
+		aendern(k);
+		return M.eigenschaftenAusKatalog({ x: [k] })[k.id];
+	};
+	const ORTE = { de: 'm über Ortshöhe', en: 'm above location elevation' };
+
+	for (const sprache of SPRACHEN) {
+		test(`${sprache}: erfundene Größe mit threshold_relative=true trägt „m rel.“ und bei Orten den Hinweis`, async () => {
+			const eig = eigMit((k) => Object.assign(k, { id: 'erfunden', threshold_relative: true }));
+			for (const context of KONTEXTE) {
+				const z = await zeile('erfunden', context, sprache, UNTEN, { eig });
+				assert.equal(z.unter, context === 'vergleich' ? `m rel. · ${ORTE[sprache]}` : 'm rel.');
+				assert.equal(z.gruen, sprache === 'de' ? 'grün: ab 300 m rel.' : 'green: from 300 m rel.');
+				assert.ok(z.alarm.includes(' 0 m rel. '), z.alarm);
+			}
+		});
+
+		test(`${sprache}: ältere Antwort ohne das Feld zeigt weder „rel.“ noch den Orte-Hinweis`, async () => {
+			const eig = eigMit((k) => delete k.threshold_relative);
+			for (const context of KONTEXTE) {
+				const z = await zeile('freezing_level', context, sprache, UNTEN, { eig, offen: true });
+				assert.equal(z.unter, UNTERTITEL.route[sprache].replace('m rel.', 'm'));
+				assert.ok(!z.alles.includes('rel.'), z.alles);
+				assert.ok(!z.alles.includes(ORTE[sprache]), z.alles);
+			}
+		});
+	}
+});
+
+describe('#3947 AC-5:Reihenfolge-Prüfung der Grenzen unverändert', () => {
 	const FALSCH = { lower: { red: 100, orange: 0, yellow: 300 }, upper: {} };
 	const MELDUNG = {
 		de: 'Unten muss rot kleiner als orange und orange kleiner als gelb sein.',
