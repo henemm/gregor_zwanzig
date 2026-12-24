@@ -96,3 +96,11 @@ Vier Briefings tragen alte Stufen, alle vier haben auch die Ampel; keines enthä
 Beim Setzen von „Nie“ zusätzlich die alte Stufe auf „off“ schreiben: kleiner Eingriff, aber zwei Einstellungen für eine
 Frage blieben bestehen. Das würde ADR-0106 Nr. 7 kippen. Für die Nacht verworfen: Sie folgt „Alarm ab“; ab Werk hätte dann schon
 „mittel“ geweckt.
+
+## Klarstellungen
+
+- 24.12.2026: Der Prüfer der Alarm-Mail (Scope-Punkt Prüfer samt `mail_validators.md`) wird in #3964 mit eigenem Workflow
+  geliefert, weil ein Prüfer nie im selben Workflow geändert wird, dessen Ergebnis er prüft. #3964 ist Voraussetzung für
+  die gemeinsame Staging-Abnahme. AC-1 bis AC-8 bleiben unverändert.
+- 24.12.2026, zu AC-5 (F001): „Alarm ab“ macht einen Trip nur dann zur Alarmquelle, wenn seine Ampel gespeichert ist
+  (Bestandsregel #2794 AC-29); Server und Übersicht entscheiden gleich.
