@@ -207,25 +207,16 @@ def expand_per_metric_levels(
 
     Level 'off' wird übersprungen. Nutzt die _PRESET_TABLE (Spalte je Stufe, _COL).
 
-    Issue #961 — Vertrag `should_fire = weather_tab_enabled AND level != 'off'`:
-    Wird `display_config` übergeben (nicht None), wird der Weather-Tab-
-    Aktivierungsstatus berücksichtigt:
-      - **Deaktivieren-Lücke:** Ein `metric_alert_levels`-Eintrag für eine Metrik,
-        deren Weather-Tab-Metrik(en) NICHT aktiv sind, wird übersprungen (keine
-        AlertRule), unabhängig vom Level.
-      - **Aktivieren-Lücke:** Metriken, die auf dem Weather-Tab aktiv sind, aber in
-        `levels` fehlen, bekommen implizit 'standard' (Backfill-Default) — analog
-        zur UI-Anzeige. Explizit gesetztes `level: 'off'` bleibt Opt-out (kein
-        Backfill-Overwrite).
-    Ohne `display_config` (Default None): altes Verhalten (Abwärtskompatibilität,
-    keine Filterung, kein Backfill).
+    Seit #3946 speist die Regelmenge nur noch den Test-Alarm des Vergleichs
+    (`alert_test_service._vergleich_regeln`). Der Alarm selbst folgt der Ampel,
+    die Beginn-Alarme bilden ihre Regeln in `deviation_alert_engine.beginn_regeln`.
 
-    Issue #1971 — `supplement_missing_levels` (nur wirksam ohne `display_config`):
-    Der Aufrufer erklärt damit, dass `levels` eine TEIL-Angabe ist und fehlende
-    `_PRESET_TABLE`-Metriken auf 'standard' zu ergänzen sind. Gesetzt wird der
-    Schalter allein vom Vergleichs-Pfad (`CompareAlertService._build_eval_config`)
-    für Presets ohne `display_config.active_metrics`; der Trip-Pfad lässt ihn beim
-    Default `False` und bleibt unverändert.
+    Wird `display_config` übergeben, wird ein Eintrag übersprungen, dessen
+    Weather-Tab-Metrik(en) nicht aktiv sind (Issue #961), unabhängig vom Level.
+
+    `supplement_missing_levels` (#1971): `levels` ist eine TEIL-Angabe. Fehlende
+    Metriken werden auf 'standard' ergänzt — mit `display_config` nur die dort
+    aktiven. Explizites 'off' bleibt wirksam. Ohne Schalter keine Ergänzung.
 
     `levels` (die Trip-JSON-Quelle) wird NIE verändert — reine Auswertungslogik.
     """
@@ -246,11 +237,6 @@ def expand_per_metric_levels(
         _normalized.setdefault("freezing_level", _normalized.pop("snow_line"))
         levels = _normalized
 
-    # Aufbau: metric.value (str) → (kind, entspannt, standard, sensibel)
-    metric_to_row: dict[str, tuple] = {
-        row[0].value: row for row in _PRESET_TABLE
-    }
-
     def _fields_for(metric_str: str) -> set[str]:
         """Summary-/Delta-Felder, die eine Metrik in `_thresholds` belegt.
         Issue #961: Wird gebraucht, um Feld-Kollisionen zwischen Metriken zu
@@ -265,32 +251,6 @@ def expand_per_metric_levels(
             return set(delta)
         summary = _ALERT_METRIC_TO_SUMMARY_FIELD.get(am)
         return {summary} if summary else set()
-
-    def _make_rule(metric_str: str, level: str) -> "AlertRule | None":
-        col = _COL.get(level)
-        if col is None:
-            return None
-        row = metric_to_row.get(metric_str)
-        if row is None:
-            return None
-        _metric, kind, *thresholds = row
-        threshold = float(thresholds[col - 2])
-        # metric_str direkt speichern: str(rule.metric) == "wind_gust" (Test-Erwartung)
-        rule = AlertRule(
-            id=str(uuid.uuid4()),
-            kind=kind,
-            metric=metric_str,  # type: ignore[arg-type]
-            threshold=threshold,
-            severity=AlertSeverity.WARNING,
-            enabled=True,
-        )
-        # Issue #1460 (P1b): Gefahrenstufen-Groessen tragen die gewaehlte Stufe
-        # mit — der Detektor wertet sie als Niveau, nicht als Sprunggroesse.
-        # Issue #1468: Beginn-Groessen ebenso -- dort loest die Stufe das
-        # Schwellenpaar (frueher/spaeter) aus ONSET_SHIFT_BOUNDS auf.
-        if metric_str in ORDINAL_LEVEL_METRICS or metric_str in ONSET_METRICS:
-            rule.sensitivity_level = level
-        return rule
 
     # Bug #1191 (Adversary F002): explizit ab-gewählte Direction-Felder.
     # Eine SYNTHETISCHE, richtungs-spezifische Katalog-Metrik (selectable=False —
@@ -338,100 +298,49 @@ def expand_per_metric_levels(
                 alert_metric = None
             if alert_metric is None or not is_alert_metric_active(alert_metric, display_config):
                 continue
-        rule = _make_rule(metric_str, level)
+        rule = make_level_rule(metric_str, level)
         if rule is not None:
             rule = _apply_field_optout(rule, metric_str)
         if rule is not None:
             rules.append(rule)
 
-    # Issue #961: Aktivieren-Lücke schließen — Backfill 'standard' für Weather-Tab-
-    # aktive Metriken, die (noch) nicht in `levels` stehen. Explizites 'off' bleibt.
-    #
-    # Feld-Kollisions-Schutz (AC-6): Metriken, die der Nutzer EXPLIZIT in `levels`
-    # konfiguriert hat, belegen bestimmte Summary-Felder. Ein Backfill einer ANDEREN
-    # Metrik, die sich ein solches Feld teilt, würde die explizite Nutzer-Entscheidung
-    # aushebeln — insbesondere ein explizites 'off' (z. B. temperature_min='off' darf
-    # nicht durch Backfill von temperature_change wieder scharf werden — beide belegen
-    # temp_min_c). Solche Backfills werden feld-granular unterdrückt: eine Backfill-
-    # Metrik armiert nur die Felder, die NICHT bereits von einer explizit gesetzten
-    # Metrik belegt sind.
-    #
-    # Finding F001 (AC-3): Ein Feld blockiert den Backfill NUR, wenn die
-    # beanspruchende explizite Metrik tatsächlich AKTIV ist (Weather-Tab aktiv). Eine
-    # explizit gesetzte, aber Weather-Tab-INAKTIVE Metrik (z. B. Level gesetzt, aber
-    # Weather-Tab-Metrik deaktiviert) belegt kein Feld — so kann eine dritte,
-    # Weather-Tab-aktive Metrik ihr Feld gebackfillt bekommen. Explizites 'off' bei
-    # AKTIVER Weather-Tab-Metrik bleibt dagegen ein wirksames Opt-out (AC-6).
-    if display_config is not None:
-        claimed_fields: set[str] = set()
-        for metric_str in levels:
-            try:
-                claiming_metric = AlertMetric(metric_str)
-            except ValueError:
-                continue
-            # F001: Nur Weather-Tab-aktive Metriken belegen ihr Feld (schützen es vor
-            # Backfill). Ein Level-Eintrag für eine deaktivierte Weather-Tab-Metrik
-            # ist ohnehin wirkungslos und darf keinen Backfill blockieren.
-            if not is_alert_metric_active(claiming_metric, display_config):
-                continue
-            claimed_fields |= _fields_for(metric_str)
-        for alert_metric in _ALERT_METRIC_TO_CATALOG_ID:
-            metric_str = alert_metric.value
-            if metric_str in levels:
-                continue  # bereits behandelt (inkl. explizitem 'off')
-            if not is_alert_metric_active(alert_metric, display_config):
-                continue
-            # Finding F004 (feld-granular): Nur die Felder aus der Backfill-Metrik
-            # entfernen, die bereits von einer explizit gesetzten AKTIVEN Metrik
-            # belegt sind. Bleibt danach KEIN Feld übrig → Regel komplett überspringen
-            # (z. B. temperature_change, wenn temperature_min UND temperature_max beide
-            # off/aktiv sind → beide temp-Felder belegt → AC-6-Konflikt, korrekt
-            # unterdrückt). Bleibt mindestens ein Feld übrig → Regel erzeugen, aber die
-            # kollidierenden Felder als suppressed_fields markieren, sodass sie NICHT
-            # scharf gestellt werden (from_alert_rules zieht sie beim Threshold-Aufbau ab).
-            metric_fields = _fields_for(metric_str)
-            # Bug #1191 F002: explizit ab-gewählte Direction-Felder wirken wie
-            # belegte Felder — sie werden ebenfalls unterdrückt.
-            blocked = claimed_fields | explicitly_disabled
-            colliding = metric_fields & blocked
-            remaining = metric_fields - blocked
-            if metric_fields and not remaining:
-                continue  # alle Felder belegt/ab-gewählt → Regel komplett unterdrücken (AC-6)
-            rule = _make_rule(metric_str, "standard")
-            if rule is not None:
-                if colliding:
-                    rule.suppressed_fields = set(colliding)
-                rules.append(rule)
+    if not supplement_missing_levels:
+        return rules
 
-    # Issue #1971: Ergänzung ohne `display_config`. Fehlt im Vergleichs-Preset
-    # `active_metrics`, bleibt `display_config` bewusst None (sonst schaltete der
-    # #961-Filter CAPE stumm, `selectable=False` seit #1585) — dann greift der
-    # Backfill oben nicht, und ein `metric_alert_levels`, das eine später
-    # eingeführte Metrik (Beginn-Alarme #1468) nicht auflistet, lässt sie still.
-    # Hier wird auf 'standard' ergänzt, mit DEMSELBEN Feld-Schutz wie oben:
-    # explizit gesetzte Metriken (jede Stufe, auch 'off') belegen ihre
-    # Summary-Felder, eine ergänzte Metrik armiert sie nicht nach. Sonst
-    # unterwanderte die Ergänzung die Nutzer-Entscheidung gleich doppelt — eine
-    # Abwahl (wind_change ⊃ gust_max_kmh bei wind_gust='off') ebenso wie eine
-    # bewusste Schwellenwahl (precipitation_change 'standard' überschriebe
-    # precipitation_sum 'entspannt' auf demselben Feld precip_sum_mm, Issue
-    # #1170 AC-5).
-    if display_config is None and supplement_missing_levels:
-        claimed_fields = set()
-        for metric_str in levels:
-            claimed_fields |= _fields_for(metric_str)
-        for row in _PRESET_TABLE:
-            metric_str = row[0].value
-            if metric_str in levels:
-                continue  # explizit gesetzt (inkl. 'off') → Nutzer entscheidet
-            metric_fields = _fields_for(metric_str)
-            colliding = metric_fields & claimed_fields
-            if metric_fields and not (metric_fields - claimed_fields):
-                continue  # jedes Feld belegt → Ergänzung komplett unterdrücken
-            rule = _make_rule(metric_str, "standard")
-            if rule is not None:
-                if colliding:
-                    rule.suppressed_fields = set(colliding)
-                rules.append(rule)
+    # Ergänzung auf 'standard' (#961/#1971) mit Feld-Schutz: Metriken, die der
+    # Nutzer EXPLIZIT gesetzt hat (jede Stufe, auch 'off'), belegen ihre
+    # Summary-Felder; eine ergänzte Metrik stellt sie nicht nach. Sonst
+    # unterwanderte die Ergänzung eine Abwahl (wind_change ⊃ gust_max_kmh bei
+    # wind_gust='off') oder eine Schwellenwahl (precipitation_change 'standard'
+    # über precipitation_sum 'entspannt'). Mit `display_config` belegen nur
+    # aktive Metriken ein Feld (#961 F001).
+    def _aktiv(metric: AlertMetric) -> bool:
+        return display_config is None or is_alert_metric_active(metric, display_config)
+
+    blocked = set(explicitly_disabled)
+    for metric_str in levels:
+        try:
+            if _aktiv(AlertMetric(metric_str)):
+                blocked |= _fields_for(metric_str)
+        except ValueError:
+            continue
+
+    # Ohne `display_config` fehlt die Metrik-Auswahl: die ganze Tabelle gilt.
+    # Bewusst nicht über `_ALERT_METRIC_TO_CATALOG_ID` (andere Reihenfolge).
+    kandidaten = (
+        [row[0] for row in _PRESET_TABLE] if display_config is None
+        else list(_ALERT_METRIC_TO_CATALOG_ID)
+    )
+    for metric in kandidaten:
+        if metric.value in levels or not _aktiv(metric):
+            continue
+        fields = _fields_for(metric.value)
+        if fields and fields <= blocked:
+            continue  # jedes Feld belegt oder abgewählt → keine Regel
+        rule = make_level_rule(metric.value, "standard")
+        if rule is not None:
+            # #961 F004: nur die belegten Felder bleiben unscharf.
+            rule.suppressed_fields = fields & blocked
+            rules.append(rule)
 
     return rules
