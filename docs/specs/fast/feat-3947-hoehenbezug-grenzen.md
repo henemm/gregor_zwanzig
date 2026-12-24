@@ -1,3 +1,14 @@
+---
+entity_id: feat_3947_hoehenbezug_grenzen
+type: feature
+created: 2026-12-24
+updated: 2026-12-24
+status: implemented
+supersedes: []
+version: "1.0"
+workflow: feat-3947-hoehenbezug-grenzen
+---
+
 # Mini-Spec: feat-3947-hoehenbezug-grenzen
 
 Issue #3947 (Epic #2791, Rest von #2799). Setzt AC-21 der freigegebenen Gesamt-Spec
