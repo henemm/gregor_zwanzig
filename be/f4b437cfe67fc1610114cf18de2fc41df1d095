@@ -1,0 +1,66 @@
+{
+  "verified_commit": "bef4b437cfe67fc1610114cf18de2fc41df1d095",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/api/scheduler/alert-checks",
+      "evidence": "DE und EN, echter Trip auf Staging: Lauf 1 mit echtem Anbieterfehler am Ziel (Koordinate im Vergleichsstand des Testtrips ung\u00fcltig gemacht), Abschnitt 2 alarmiert. Lauf 2 nach R\u00fccknahme: Alarm zur Nacht am Ziel (3 auf -9 \u00b0C) per E-Mail zugestellt; Lauf 3 still. Tagesz\u00e4hler und Sperrzeit des Testnutzers zwischen den L\u00e4ufen zur\u00fcckgesetzt. Nur E-Mail live gemessen; Telegram, SMS, Premium-SMS durch Kern-Tests.",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/api/scheduler/alert-checks",
+      "evidence": "Vergleichsstand auf Staging nach Lauf 1 gelesen: Reihenfolge 1, 2, Ziel; Abschnitt 2 frischer Wert ohne stand_at, Ziel alter Wert (Tief und Nacht) mit stand_at. DE und EN.",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "/api/scheduler/alert-checks",
+      "evidence": "Mail 2 nennt 'verglichen mit 16:09' bzw. 'compared with 16:09' (Stand des Ziels), der Alarm zu Abschnitt 2 war 16:10. Der umgekehrte Fall nur durch Kern-Tests.",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "Regression Mails",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "staging_mail_pruefen.py --typ deviation und --typ beide, je DE und EN: Trip, Vergleich und beide Abweichungs-Alarme zugestellt, Validator Exit 0.",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "AC-2, AC-5 bis AC-9",
+      "status": "INFO",
+      "url": "-",
+      "evidence": "Auf Staging nicht einzeln gemessen, belegt durch tests/tdd/test_3953_ausgefallener_abschnitt.py (CI gr\u00fcn).",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "Bekannte Pr\u00fcfer-L\u00fccke",
+      "status": "INFO",
+      "url": "-",
+      "evidence": "deviation_alert_mail_validator.py lehnt die Mails der Ausfall-L\u00e4ufe ab (Einzel-Karte 'Temp' unbekannt; Farbe bei -8,9 \u00b0C nahe der Grenze -8). In #3954 vermerkt; Mailtext von Hand gelesen.",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    }
+  ],
+  "verified_at": "2026-12-24T15:10:54.165472+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Ausfall des Ziel-Abrufs auf Staging nachgestellt, Alarm im n\u00e4chsten Lauf zugestellt (DE und EN)",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "feat-3964-alarm-mail-pruefer-alarm-ab": {
+      "verdict": "VERIFIED: Ausfall des Ziel-Abrufs auf Staging nachgestellt, Alarm im n\u00e4chsten Lauf zugestellt (DE und EN)",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-24T15:10:54.165472+00:00"
+    }
+  }
+}
