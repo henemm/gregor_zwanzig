@@ -3,7 +3,7 @@ entity_id: feat_3946_alt_alarmlogik_abbau
 type: refactor
 created: 2026-12-24
 updated: 2026-12-24
-status: draft
+status: implemented
 supersedes: []
 version: "1.0"
 workflow: feat-3946-alt-alarmlogik-abbau
