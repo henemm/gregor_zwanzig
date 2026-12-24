@@ -3,7 +3,7 @@ entity_id: feat_3945_alarm_schnee_nacht
 type: fast
 created: 2026-12-23
 updated: 2026-12-23
-status: draft
+status: implemented
 issue: 3945
 epic: 2791
 parent_issue: 2799

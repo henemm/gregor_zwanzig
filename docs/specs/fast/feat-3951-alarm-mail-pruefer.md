@@ -3,7 +3,7 @@ entity_id: feat_3951_alarm_mail_pruefer
 type: fast
 created: 2026-12-23
 updated: 2026-12-23
-status: draft
+status: implemented
 issue: 3951
 epic: 2791
 parent_issue: 2799
