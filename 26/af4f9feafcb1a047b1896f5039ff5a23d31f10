@@ -37,23 +37,39 @@
       "workflow": "unknown"
     }
   ],
-  "verified_at": "2026-12-24T04:22:12.547237+00:00",
+  "verified_at": "2026-12-24T04:22:27.906890+00:00",
   "environment": "staging",
   "staging_verdict": "VERIFIED: Test-Alarme, Trip- und Orte-Mail DE/EN auf Staging zugestellt, Alarmlauf fehlerfrei, Endpunkt 404; Beginn-Alarm per Test auf demselben Commit",
-  "scope": "docs-only",
+  "scope": "full-stack",
   "langs": [
     "de",
     "en"
   ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
   "verdicts": {
     "unknown": {
       "verdict": "VERIFIED: Test-Alarme, Trip- und Orte-Mail DE/EN auf Staging zugestellt, Alarmlauf fehlerfrei, Endpunkt 404; Beginn-Alarm per Test auf demselben Commit",
-      "scope": "docs-only",
+      "scope": "full-stack",
       "langs": [
         "de",
         "en"
       ],
-      "at": "2026-12-24T04:22:12.547237+00:00"
+      "at": "2026-12-24T04:22:27.906890+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
     }
   }
 }
