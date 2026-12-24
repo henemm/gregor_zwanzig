@@ -1,0 +1,103 @@
+{
+  "verified_commit": "7fe3ff91b578d821e9cf97c29bf44a9019ff5174",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "Mail",
+      "evidence": "Staging 7fe3ff91b, Wetter eingespielt (Beginn 16 auf 12 UTC), echter Mailversand, nur DE: mit \u201eAlarm ab: Nie\u201c keine Beginn-Meldung bei Trip und Orten, weder Gewitter noch Starkregen",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "Mail",
+      "evidence": "Gleicher Lauf mit Orange: Gewitter und Starkregen gemeldet, je genau eine Mail f\u00fcr Trip und Orte im Postfach (12:09 UTC). Alarm-Mail-Pr\u00fcfer kennt Beginn-Zeilen nicht (Exit 1, vorbestehend, #3948). Kleinere Verschiebungen nur Kern-Tests",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "AC-3",
+      "status": "NOT_ON_STAGING",
+      "url": "-",
+      "evidence": "Nur Kern-Tests (gemischte Einstellung Gewitter/Niederschlag), nicht auf Staging gemessen",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "AC-4",
+      "status": "NOT_ON_STAGING",
+      "url": "-",
+      "evidence": "Nur Kern-Tests (Alarme mit und ohne alte Stufen gleich), nicht auf Staging gemessen",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "/trips/<id>",
+      "evidence": "Playwright, DE und EN: Trip mit alert_on_changes=false, alten Stufen und ausgeschalteter Regel; \u201eNie\u201c zeigt 0 von 1 Metriken und inaktiven Alarm-Punkt, \u201eOrange\u201c 1 von 1 und aktiven Punkt. Alarm-Lauf-Seite nur Kern-Tests",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "AC-6",
+      "status": "NOT_ON_STAGING",
+      "url": "Mail",
+      "evidence": "Test-Alarm f\u00fcr Trip und Orte in DE und EN zugestellt und Pr\u00fcfer Exit 0; Gleichheit mit und ohne alte Stufen nur Kern-Tests",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "AC-7",
+      "status": "NOT_ON_STAGING",
+      "url": "-",
+      "evidence": "Nacht-Warnung nur Kern-Tests",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "AC-8",
+      "status": "NOT_ON_STAGING",
+      "url": "-",
+      "evidence": "Zwei Nutzer, alte Stufen bleiben beim Speichern: nur Go-Tests; auf Staging gesehen, dass die Stufen nach dem Anlegen gespeichert sind",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "Regression",
+      "status": "PASS",
+      "url": "/, /trips, /trips/<id> Reiter \u00dcbersicht, Wetter, Zustellung",
+      "evidence": "Nach vite 8.3.8 und SvelteKit 2.70.4: DE und EN, 1280 px, keine Konsolen-, Seiten- oder HTTP-Fehler; Trip-Briefing und Orte-Mail in DE und EN Pr\u00fcfer Exit 0",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    }
+  ],
+  "verified_at": "2026-12-24T12:13:45.525671+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging 7fe3ff91b, DE und EN: AC-1, AC-2 und AC-5 gemessen, Oberfl\u00e4che und Mails ohne Fehler; AC-3, AC-4, AC-6 bis AC-8 nur durch Kern-/Go-Tests belegt",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "feat-3964-alarm-mail-pruefer-alarm-ab": {
+      "verdict": "VERIFIED: Staging 7fe3ff91b, DE und EN: AC-1, AC-2 und AC-5 gemessen, Oberfl\u00e4che und Mails ohne Fehler; AC-3, AC-4, AC-6 bis AC-8 nur durch Kern-/Go-Tests belegt",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-24T12:13:45.525671+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
