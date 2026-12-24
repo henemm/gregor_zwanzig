@@ -105,7 +105,7 @@ def _alarm_lauf(art: str, uid: str, alt: dict, neu: dict) -> list[str]:
         TripAlertService(
             settings=settings_email_only(), user_id=uid, throttle_hours=0, mail_sink=senke,
         ).check_and_send_alerts(
-            load_trip(get_data_dir(uid) / "briefings" / f"{_ID}.json"),
+            load_trip(get_data_dir(uid) / "briefings" / f"{_ID}.json", user_id=uid),
             [weather(1, **alt)], fresh_weather=[weather(1, **neu)])
     else:
         from services.compare_alert import CompareAlertService
@@ -268,7 +268,7 @@ def test_ac5_alarmquelle_ohne_wetteraenderungen(stufen, alarm_ab, alarmiert):
     roh = json.loads(pfad.read_text())
     roh["report_config"]["alert_on_changes"] = False
     pfad.write_text(json.dumps(roh))
-    trip = load_trip(pfad)
+    trip = load_trip(pfad, user_id=uid)
     assert (trip.display_config.metric_alert_levels is None) is (stufen is None), "Messaufbau"
     assert trip_alarmquelle_aktiv(trip) is alarmiert
     mails = _alarm_lauf("trip", uid, {"gust_max_kmh": 20.0}, {"gust_max_kmh": 70.0})
@@ -317,7 +317,7 @@ def test_ac8_speichern_erhaelt_die_alten_stufen_je_nutzer(art):
     for uid, s in stufen.items():
         andere = {u: p.read_bytes() for u, p in pfade.items() if u != uid}
         if art == "trip":
-            trip = load_trip(pfade[uid])
+            trip = load_trip(pfade[uid], user_id=uid)
             trip.name = f"Neu {uid}"
             save_trip(trip, user_id=uid)
         else:

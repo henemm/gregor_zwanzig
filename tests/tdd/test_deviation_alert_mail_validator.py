@@ -1221,18 +1221,15 @@ def test_f011_aktivierung_und_form_gleich_dem_versandpfad():
     from app.loader import load_trip_from_dict
     from services.ampel_alarm import alarmfaehige_felder
     from services.compare_alert import CompareAlertService
-    from services.trip_alert import ampel_alarmquelle_aktiv
+    from services.trip_alert import trip_alarmquelle_aktiv
 
     def produkt_trip(d):
         trip = load_trip_from_dict(copy.deepcopy(d))
         dc = trip.display_config
-        # Vorfilter des Versandpfads wörtlich (src/services/trip_alert.py, check_all_trips):
-        # übersprungen, wenn keine aktive Quelle UND (kein report_config ODER Änderungen aus).
-        has_active_rules = (bool(dc and dc.alert_preset and dc.alert_preset != "deaktiviert")
-                            or any(r.enabled for r in (trip.alert_rules or []))
-                            or ampel_alarmquelle_aktiv(trip))
-        quelle = not (not has_active_rules
-                      and (not trip.report_config or not trip.report_config.alert_on_changes))
+        # Quelle aus der Produktfunktion; nur der Zusatz „Wetteränderungen an“ steht im
+        # Versandpfad inline (src/services/trip_alert.py, check_all_trips).
+        quelle = trip_alarmquelle_aktiv(trip) or bool(
+            trip.report_config and trip.report_config.alert_on_changes)
         return {f.field for f, _ in alarmfaehige_felder(resolve_ampel(trip), dc, False)} if quelle else set()
 
     vergleich = CompareAlertService.__new__(CompareAlertService)

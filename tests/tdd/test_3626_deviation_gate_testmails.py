@@ -324,7 +324,9 @@ def test_ac11_schwellen_fixture_existiert_als_soll_quelle(kontext):
         assert isinstance(daten.get("stages"), list) and daten["stages"]
         assert [r["metric"] for r in daten["alert_rules"] if r["enabled"]] == ["wind_gust"]
     else:
-        assert daten["location_ids"] and daten["display_config"]["metric_alert_levels"]
+        # Die Auswahl macht Böen und Gewitter alarmfähig, nicht die alten Stufen (#3964).
+        assert daten["location_ids"]
+        assert daten["display_config"]["active_metrics"] == ["gust_max_kmh", "thunder_level_max"]
 
 
 @pytest.mark.parametrize("lang", ["de", "en"])
@@ -346,7 +348,7 @@ def test_ac11_schwellen_mails_bestehen_den_erweiterten_pruefer(draht, capsys, tm
 def _schwellen_aus(quelle: Path, tmp_path: Path) -> Path:
     """Gegenprobe an der Fixture-KOPIE: keine Schwellen-Metrik der Mail ist alarmfähig
     (Trip: Böen-Regel aus und eine aktive Regel für eine andere Metrik, damit der Böen-Rückfall
-    nicht greift; Vergleich: Böen und Gewitter auf 'off')."""
+    nicht greift; Vergleich: Auswahl ``active_metrics`` ohne Böen und Gewitter)."""
     daten = json.loads(quelle.read_text(encoding="utf-8"))
     if "alert_rules" in daten:
         for r in daten["alert_rules"]:
@@ -355,9 +357,8 @@ def _schwellen_aus(quelle: Path, tmp_path: Path) -> Path:
                                      "metric": "precipitation_sum", "threshold": 5, "unit": "mm",
                                      "severity": "warning", "enabled": True, "channels": ["email"]})
     else:
-        levels = daten["display_config"]["metric_alert_levels"]
-        for k in ("wind_gust", "thunder_level"):
-            levels[k] = "off"
+        daten["display_config"]["active_metrics"] = ["temp_min_c", "temp_max_c", "precip_sum_mm",
+                                                     "wind_max_kmh"]
     ziel = tmp_path / f"aus_{quelle.name}"
     ziel.write_text(json.dumps(daten, ensure_ascii=False), encoding="utf-8")
     return ziel

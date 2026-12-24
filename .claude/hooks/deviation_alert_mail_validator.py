@@ -413,13 +413,12 @@ def _trip_aktiv(konfig: dict, mid: str, seite: str) -> bool:
 
 
 def _trip_quelle(konfig: dict) -> bool:
-    """Alarmquelle des Trips offen: Ampel-Abo, Stufen/Preset, aktive Regel oder
+    """Alarmquelle des Trips offen: Ampel-Abo, Preset, aktive Regel oder
     ``report_config`` vorhanden mit ``alert_on_changes`` nicht aus (ohne
     ``report_config`` ueberspringt der Versandpfad den Trip, #3625 F020)."""
     dc = konfig.get("display_config") or {}
     rc = konfig.get("report_config")
     return (dc.get("ampel") is not None or dc.get("alert_preset") not in (None, "", "deaktiviert")
-            or bool(dc.get("metric_alert_levels"))
             or any(r.get("enabled") for r in konfig.get("alert_rules") or [])
             or (isinstance(rc, dict) and bool(rc.get("alert_on_changes", True))))
 
@@ -436,7 +435,7 @@ def _orte_aktiv(konfig: dict, mid: str, seite: str) -> bool:
 def _regel_fehler(label: str, mid: str, seite: str, konfig: dict, kontext: str):
     """Ereignis nur zu alarmfaehiger Metrik (gemessen am Versandpfad, #3625 F011):
     "Alarm ab" nicht nie UND Metrik in der Grundauswahl (Trip zusaetzlich offene
-    Alarmquelle). ``alert_rules``/``metric_alert_levels`` waehlen keine Ampel-Metrik."""
+    Alarmquelle). ``alert_rules`` waehlen keine Ampel-Metrik."""
     if kontext == "vergleich" and (mid, seite) not in _ORTE_AKTIV:
         return [f"{label}: Ereignis zu {mid}, aber die Größe gibt es im Orts-Vergleich nicht"]
     tid, ab = _alarm_ab(konfig, mid, kontext)

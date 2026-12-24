@@ -37,14 +37,14 @@ WORTE = {"de": {"aenderung": "Änderung", "schwelle": "Schwelle", "unter": "unte
                 "ueber_wort": "above", "unter_wort": "below", "karte": "alert threshold",
                 "wo": "Where & when", "stufe": ("level", "levels")}}
 MARK = {True: "✗", False: "✓"}  # ueber Schwelle = ✗, unter = ✓
-# Alarm-Regel ``metric`` bzw. ``metric_alert_levels``-Schluessel -> Metrik der Kopfzeile.
+# Alarm-Regel ``metric`` -> Metrik der Kopfzeile.
 REGEL = {"wind_gust": "gust", "precipitation_sum": "precipitation",
          "precipitation_change": "precipitation", "thunder_level": "thunder",
          "freezing_level": "freezing_level", "snow_line": "freezing_level",
          "temperature_min": "temperature", "temperature_max": "temperature",
          "temperature_change": "temperature", "wind_change": "wind", "fresh_snow": "fresh_snow",
          "cape": "cape", "visibility": "visibility"}
-# Vergleich: fehlender Level-Eintrag gilt als "standard", "off" schaltet ab.
+# Vergleich: Groessen mit Standardschwelle.
 STANDARD_LEVELS = tuple(k for k in REGEL if k != "snow_line")
 RUECKFALL = ("gust", 50.0)  # Trip ohne aktive Regel: nur Boeen, Schwelle 50
 # Vergleich ``active_metrics``: Summary-Schluessel je Metrik (oder {metric_id: Metrik}).
@@ -262,24 +262,23 @@ def _ort(ev: dict, kontext: str, orte: set) -> list[str]:
 
 
 def _vergleich_aktiv(dc: dict, mid: str) -> bool:
-    levels = {k: "standard" for k in STANDARD_LEVELS} | (dc.get("metric_alert_levels") or {})
-    an = any(REGEL.get(k) == mid and v != "off" for k, v in levels.items())
+    if not any(REGEL[k] == mid for k in STANDARD_LEVELS):
+        return False
     auswahl = dc.get("active_metrics")
-    if an and isinstance(auswahl, list):
-        an = any(m in AKTIV[mid] or (isinstance(m, dict) and m.get("metric_id") == mid)
-                 for m in auswahl)
-    return an
+    if not isinstance(auswahl, list):
+        return True  # nie eingestellt: alle Groessen
+    return any(m in AKTIV[mid] or (isinstance(m, dict) and m.get("metric_id") == mid)
+               for m in auswahl)
 
 
 def _alarm(ev: dict, konfig: dict, kontext: str) -> list[str]:
     """Alarmfaehigkeit: Trip aktive ``alert_rules`` (ohne: nur Boeen, Schwelle 50);
-    Vergleich ``metric_alert_levels`` nicht off und in ``active_metrics`` gewaehlt."""
+    Vergleich Standardschwelle und in ``active_metrics`` gewaehlt (nie eingestellt: alle)."""
     mid, label = ev["mid"], ev["label"]
     if kontext == "vergleich":
         if _vergleich_aktiv(konfig.get("display_config") or {}, mid):
             return []
-        return [f"{label}: Ereignis zu {mid}, aber in metric_alert_levels aus bzw. in "
-                "active_metrics nicht gewählt"]
+        return [f"{label}: Ereignis zu {mid}, aber in active_metrics nicht gewählt"]
     regeln = [r for r in konfig.get("alert_rules") or [] if r.get("enabled")]
     if regeln:
         if any(REGEL.get(r.get("metric")) == mid for r in regeln):

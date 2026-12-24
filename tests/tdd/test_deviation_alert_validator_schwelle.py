@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import ast
 import email
+import importlib.util
 import json
 import os
 import re
@@ -342,16 +343,59 @@ def _abgewaehlt(schluessel: str):
     return aendern
 
 
+def _auswahl(wert):
+    def aendern(d):
+        d["display_config"]["active_metrics"] = wert
+    return aendern
+
+
+_TEMP_MIN = {"metric_id": "temperature", "aggregation": "min"}
+_ALLE = {"gust", "precipitation", "thunder", "temperature", "wind", "fresh_snow", "visibility",
+         "freezing_level", "cape"}
+
+
+# Soll von Hand (nicht aus AKTIV abgeleitet): Einstellung -> alarmfähige Größen.
+@pytest.mark.parametrize("dc,soll", [
+    ({}, _ALLE),
+    ({"active_metrics": None}, _ALLE),
+    ({"active_metrics": "gust_max_kmh"}, _ALLE),
+    ({"active_metrics": []}, set()),
+    ({"active_metrics": [_TEMP_MIN]}, {"temperature"}),
+    ({"active_metrics": ["gust_max_kmh"]}, {"gust"}),
+    ({"active_metrics": ["precip_sum_mm"]}, {"precipitation"}),
+    ({"active_metrics": ["thunder_level_max"]}, {"thunder"}),
+    ({"active_metrics": ["temp_min_c"]}, {"temperature"}),
+    ({"active_metrics": ["temp_max_c"]}, {"temperature"}),
+    ({"active_metrics": ["wind_max_kmh"]}, {"wind"}),
+    ({"active_metrics": ["snow_new_sum_cm"]}, {"fresh_snow"}),
+    ({"active_metrics": ["visibility_min_m"]}, {"visibility"}),
+    ({"active_metrics": ["freezing_level_m"]}, {"freezing_level"}),
+    ({"active_metrics": ["cape_max_jkg"]}, {"cape"}),
+], ids=["fehlt", "null", "text_statt_liste", "leer", "objekt_temperatur", "boeen", "niederschlag",
+        "gewitter", "temp_min", "temp_max", "wind", "neuschnee", "sicht", "nullgrad", "cape"])
+def test_3964_vergleich_auswahl_bestimmt_alarmfaehige_groessen(dc, soll):
+    spec = importlib.util.spec_from_file_location("deviation_schwelle_3964", MODUL)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    # uv_index hat keine Standardschwelle und ist deshalb nie alarmfähig.
+    assert {m for m in _ALLE | {"uv_index"} if mod._vergleich_aktiv(dc, m)} == soll
+
+
 @pytest.mark.parametrize("fixture,aendern,metrik", [
     (ORTE, _abgewaehlt("gust_max_kmh"), "Böen"),
     (ORTE, _abgewaehlt("thunder_level_max"), "Gewitter"),
     (ORTE_EN, _abgewaehlt("snow_new_sum_cm"), "Fresh snow"),
-], ids=["boeen_abgewaehlt", "gewitter_abgewaehlt", "neuschnee_abgewaehlt_en"])
+    (ORTE, _auswahl([]), "Böen"),
+    (ORTE, _auswahl([_TEMP_MIN]), "Böen"),
+], ids=["boeen_abgewaehlt", "gewitter_abgewaehlt", "neuschnee_abgewaehlt_en", "auswahl_leer",
+        "nur_fremdes_objekt"])
 def test_ac5_vergleich_metrik_abgeschaltet_nicht_alarmfaehig(tmp_path, fixture, aendern, metrik):
     konfig = _konfig_kopie(tmp_path, _konfig(f"{S}orte"), aendern)
     lauf, out, _ = _lauf(tmp_path, lade(fixture), fixture, konfig=konfig)
     _rot(lauf, out)
     assert _zeile_mit(out, metrik), f"Meldung nennt {metrik} nicht: {out}"
+    # #3964 AC-4: Grund ist die fehlende Auswahl, nicht die alten Stufen.
+    assert "active_metrics" in out and "metric_alert_levels" not in out, out
 
 
 @pytest.mark.parametrize("auswahl_gesetzt", [True, False], ids=["gewaehlt", "nie_eingestellt"])
