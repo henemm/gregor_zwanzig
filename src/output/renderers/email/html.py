@@ -140,19 +140,24 @@ def _eyebrow(text: str, *, accent: bool = False) -> str:
     )
 
 
-def _risk_dot(color: str) -> str:
+def _risk_dot(color: str, ring: Optional[str] = None) -> str:
     """JSX RiskDot — colored circle with border-radius:50%."""
     # Fix #1927: Ringfarbe wird aus derselben Quelle wie die Fuellfarbe
     # abgeleitet (_AMPEL_DOT_COLORS, helpers.py) — keine dritte Hex-Kopie mehr,
     # damit Fuell- und Ringfarbe nicht erneut auseinanderlaufen koennen.
-    ring_map = {fill: ring for fill, ring in _AMPEL_DOT_COLORS.values()}
-    ring = ring_map.get(color, "transparent")
+    # Issue #3910: ausserhalb der Ampel-Palette (neutraler Punkt) eigener Ring.
+    if ring is None:
+        ring_map = {fill: rg for fill, rg in _AMPEL_DOT_COLORS.values()}
+        ring = ring_map.get(color, "transparent")
     return (
         f'<span style="display:inline-block;width:10px;height:10px;'
         f'border-radius:50%;background:{color};'
         f'box-shadow:0 0 0 3px {ring};"></span>'
     )
 
+
+# Issue #3910: Ring des neutralen Risiko-Punkts (G_INK_MUTED mit 18 % Deckung).
+_NEUTRAL_DOT_RING = "rgba(92,90,82,0.18)"
 
 # Issue #3260 S3b2: Stufe -> Punkt-Vokabular des Zeilenpunkts.
 _STUFE_ZU_PUNKT = {"green": "ok", "yellow": "yellow", "orange": "watch", "red": "risk"}
@@ -605,11 +610,17 @@ def _render_html_table(
             else:
                 tds += f'<td style="{_td_grid}" data-label="{label}">{cell}</td>'
         # Issue #890 / AC-4: RiskDot-Spalte am Zeilenende (keine border-right — letzte Spalte).
-        _dot_color = _AMPEL_DOT_COLORS[_RISK_LEVEL_TO_AMPEL[_row_risk(r, ampel=ampel)]][0]
+        _risk = _row_risk(r, ampel=ampel)
+        _dot_color = _AMPEL_DOT_COLORS[_RISK_LEVEL_TO_AMPEL[_risk]][0]
+        _dot_ring = None
+        # Issue #3910: ohne Gewitterdaten (`?` in Thdr) keine gruene Entwarnung,
+        # sondern ein neutraler Punkt; Gelb/Orange/Rot bleiben unveraendert.
+        if _risk == "ok" and r.get("_thunder_gap"):
+            _dot_color, _dot_ring = G_INK_MUTED, _NEUTRAL_DOT_RING
         tds += (
             f'<td style="padding:8px 4px;text-align:center;'
             f'border-bottom:1px solid #f0ece1;">'
-            f'{_risk_dot(_dot_color)}</td>'
+            f'{_risk_dot(_dot_color, _dot_ring)}</td>'
         )
         trs.append(f"<tr>{tds}</tr>")
 

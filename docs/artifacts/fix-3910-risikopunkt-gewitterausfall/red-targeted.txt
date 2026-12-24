@@ -1,0 +1,126 @@
+.FFFF..............                                                      [100%]
+=================================== FAILURES ===================================
+________ test_ac1_ganzer_ausfall_alle_ruhigen_stunden_grau_keine_gruen _________
+
+    def test_ac1_ganzer_ausfall_alle_ruhigen_stunden_grau_keine_gruen():
+        html = trip_formate(AUSFALL, reihe=ruhige_reihe(AUSFALL))["html"]
+        farben = etappen_punkte(html)
+>       assert all(f == {GRAU} for f in farben.values()), farben
+E       AssertionError: {7: {'#15803d'}, 8: {'#15803d'}, 9: {'#15803d'}, 10: {'#15803d'}, ...}
+E       assert False
+E        +  where False = all(<generator object test_ac1_ganzer_ausfall_alle_ruhigen_stunden_grau_keine_gruen.<locals>.<genexpr> at 0x10da28c70>)
+
+tests/unit/test_risikopunkt_gewitterausfall_3910.py:98: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_______________ test_ac2_sturmstunde_bleibt_rot_nur_ruhige_grau ________________
+
+    def test_ac2_sturmstunde_bleibt_rot_nur_ruhige_grau():
+        farben = etappen_punkte(trip_formate(AUSFALL, reihe=ruhige_reihe(AUSFALL, sturm=True))["html"])
+        sturm_ort = STURM_UTC + 1
+        assert farben[sturm_ort] == {ROT}, farben
+>       assert all(f == {GRAU} for h, f in farben.items() if h != sturm_ort), farben
+E       AssertionError: {7: {'#15803d'}, 8: {'#15803d'}, 9: {'#15803d'}, 10: {'#a8104a'}, ...}
+E       assert False
+E        +  where False = all(<generator object test_ac2_sturmstunde_bleibt_rot_nur_ruhige_grau.<locals>.<genexpr> at 0x10daf59a0>)
+
+tests/unit/test_risikopunkt_gewitterausfall_3910.py:107: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+_________________ test_ac3_teilausfall_nur_diese_stunden_grau __________________
+
+    def test_ac3_teilausfall_nur_diese_stunden_grau():
+        luecken_utc = (8, 11)
+        merkmal = teilausfall(*luecken_utc)
+        farben = etappen_punkte(trip_formate(merkmal, reihe=ruhige_reihe(merkmal))["html"])
+        grau = {h + 1 for h in luecken_utc}
+>       assert {h for h, f in farben.items() if f == {GRAU}} == grau, farben
+E       AssertionError: {7: {'#15803d'}, 8: {'#15803d'}, 9: {'#15803d'}, 10: {'#15803d'}, ...}
+E       assert set() == {9, 12}
+E         
+E         Extra items in the right set:
+E         9
+E         12
+E         Use -v to get more diff
+
+tests/unit/test_risikopunkt_gewitterausfall_3910.py:115: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+____________ test_ac3_teilausfall_echter_gewitterwert_behaelt_punkt ____________
+
+    def test_ac3_teilausfall_echter_gewitterwert_behaelt_punkt():
+        """Echter Gewitterwert in einer Stunde ohne Luecke: Punkt wie ohne Ausfall."""
+        gewitter = {10: ThunderLevel.HIGH}
+        ohne = etappen_punkte(trip_formate(
+            KEIN_AUSFALL, reihe=ruhige_reihe(KEIN_AUSFALL, gewitter=gewitter))["html"])
+        merkmal = teilausfall(8)
+        mit = etappen_punkte(trip_formate(
+            merkmal, reihe=ruhige_reihe(merkmal, gewitter=gewitter))["html"])
+        assert ohne[11] != {GRUEN}
+        assert mit[11] == ohne[11]
+>       assert mit[9] == {GRAU}
+E       AssertionError: assert {'#15803d'} == {'#5c5a52'}
+E         
+E         Extra items in the left set:
+E         '#15803d'
+E         Extra items in the right set:
+E         '#5c5a52'
+E         Use -v to get more diff
+
+tests/unit/test_risikopunkt_gewitterausfall_3910.py:129: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'cloud_total'; falling back to default 'symbol'
+WARNING  app.loader:loader.py:78 Unknown format_mode 'simplified' for metric 'sunshine'; falling back to default 'symbol'
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  .venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_ac1_ganzer_ausfall_alle_ruhigen_stunden_grau_keine_gruen
+FAILED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_ac2_sturmstunde_bleibt_rot_nur_ruhige_grau
+FAILED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_ac3_teilausfall_nur_diese_stunden_grau
+FAILED tests/unit/test_risikopunkt_gewitterausfall_3910.py::test_ac3_teilausfall_echter_gewitterwert_behaelt_punkt

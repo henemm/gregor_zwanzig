@@ -121,6 +121,7 @@ Detaillierte Sektionsspezifikationen: siehe `docs/specs/_archive/modules/issue_8
   - yellow (watch-mild): `#d69500` + `rgba(214,149,0,0.20)`
   - orange (watch-mittel): `#d4530a` + `rgba(212,83,10,0.20)`
   - red (risk): `#a8104a` + `rgba(168,16,74,0.22)`
+  - **Sonderfall grau (seit 2026-12-18, #3910):** Ergibt die Zeilenbewertung „ok" und trägt die Zeile `_thunder_gap` (Gewitterwert fehlt, `?` in Thdr), zeichnet die Risiko-Spalte den Punkt neutral grau statt grün: `#5c5a52` (`G_INK_MUTED`) + `rgba(92,90,82,0.18)`. Gelb/Orange/Rot bleiben unverändert; `zeilen_stufe` und die Etappen-Pille ändern sich nicht. Nur HTML-Stundentabelle der Trip-Mail. Spec `docs/specs/fast/fix-3910-risikopunkt-gewitterausfall.md`.
 - **ACC-Spalte** (Prognose-Genauigkeit; im konfigurierbaren Zweig seit Issue #2098): vier Stufen
   aus der kanonischen Quelle `_ACC_STUFEN` — **eigene Farbwerte, nicht `_AMPEL_DOT_COLORS`**:
   - HTML: Farbpunkt — `#2f8a3e` (≥80) · `#e3b008` (≥60) · `#e07b1a` (≥40) · `#c52a22` (<40)
@@ -213,6 +214,7 @@ Im E-Mail-Body wird ein Klartext-Hinweis ausgegeben, wenn an mindestens einer St
 Fällt die Gewitterquelle ganz aus (`ForecastMeta.thunder_unavailable`, #3879) oder fehlt sie für die Folge-Etappe, zeigt die Mail es am Wert selbst (Spec `docs/specs/modules/feat_3903_gewitter_ausfall_sichtbar.md`, Entscheidung Darstellung A, PO 2026-12-17):
 
 - **Wert:** Gewitter in Werten, Stundenverlauf und Ausblick trägt `?` (Regel `mit_luecke` in `src/app/thunder_scale.py`). Ein gefundener Wert bleibt, `?` steht ganz am Ende (`mittel @14?`). Ohne Wert steht `?` allein. Der grüne Ampelpunkt entfällt am betroffenen Gewitterwert.
+- **Risiko-Punkt (#3910, seit 2026-12-18):** In der HTML-Stundentabelle wird der Risiko-Punkt einer Stunde ohne Gewitterwert nicht grün, sondern neutral grau gezeichnet (siehe Risk-Dot oben). Ruhige Stunden mit Gewitterwert bleiben grün.
 - **Satz:** Direkt unter den Werten, nicht mehr im Mailfuß und nicht aufklappbar. Je Ausgabe genau einmal. Text: `mail.fallback.gewitter_fehlt` (berichtete Etappe bzw. Ort) oder `mail.fallback.gewitter_luecke_folgetage` (nur Folge-Etappen, mit Wochentagskürzeln), verpackt über `mail.fallback.gewitter_warnzeile`. Baustein: `gewitter_luecken_satz()` in `src/output/renderers/fallback_notice.py`.
 - **HTML und Plain:** Satz mit `⚠️`. Im Orte-Bericht steht der Ortsname davor (`mail.fallback.compare_zeile`), als Übersicht unter der Ortstabelle.
 - **Kompakt:** Satz mit `!! ` und ASCII-gefaltetem Text (`Einschaetzung`). Er steht unter der Wertezeile und nicht im Fuß. Vorgabe (Spec AC-5): die Gesamtmail bleibt unter 2048 Byte, geprüft vom Kompakt-Validator.
