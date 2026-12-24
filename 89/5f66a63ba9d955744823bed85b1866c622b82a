@@ -1,0 +1,66 @@
+{
+  "verified_commit": "895f66a63ba9d955744823bed85b1866c622b82a",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/trips/<id> Reiter Wetter",
+      "evidence": "Playwright gegen Staging 895f66a: Untertitel beider Zeilen \u201em rel. \u00b7 m \u00fcber h\u00f6chster Stelle\u201c / \u201em rel. \u00b7 m above highest point\u201c, 1280 und 390 px, DE und EN",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/compare/<id> Reiter Wetter",
+      "evidence": "Untertitel beider Zeilen \u201em rel. \u00b7 m \u00fcber Ortsh\u00f6he\u201c / \u201em rel. \u00b7 m above location elevation\u201c, 1280 und 390 px, DE und EN",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "Reiter Wetter",
+      "evidence": "Alarm-Satz \u201eunter 0 m rel.\u201c und Gr\u00fcn-Angabe \u201eab 300 m rel.\u201c in Trip und Orte, DE und EN gelesen",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "Reiter Wetter",
+      "evidence": "fix2913-metrikliste-mockup.staging 5/5 gr\u00fcn, darin Untertitel DE/EN und Sichtweite weiter in m",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "Reiter Wetter, Grenzen \u00e4ndern",
+      "evidence": "rot unten 900 bei orange 0: Fehlermeldung DE und EN in Trip und Orte, kein Schreibzugriff; negative Grenze -300 steht im Feld",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Mail",
+      "status": "PASS",
+      "url": "Staging-Versand",
+      "evidence": "staging_mail_pruefen trip und compare, DE und EN, je Validator Exit 0",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-24T07:04:42.011851+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: AC-1 bis AC-5 auf Staging gemessen, Trip und Orte, DE und EN, 1280 und 390 px",
+  "scope": "docs-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: AC-1 bis AC-5 auf Staging gemessen, Trip und Orte, DE und EN, 1280 und 390 px",
+      "scope": "docs-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-24T07:04:42.011851+00:00"
+    }
+  }
+}
