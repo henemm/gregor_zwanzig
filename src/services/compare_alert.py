@@ -128,8 +128,6 @@ def vergleich_alarm_groessen(preset: dict) -> dict:
         # Issue #1971: das Preset-`metric_alert_levels` ist eine TEIL-Angabe —
         # eine später eingeführte Metrik (Beginn-Alarme #1468) steht darin
         # nicht und bliebe ohne `active_metrics` (display_config=None) still.
-        # Wirkt ausschliesslich in diesem Fall; sobald `active_metrics`
-        # vorliegt, schliesst der #961-Backfill die Lücke wie bisher.
         "supplement_missing_levels": True,
         # Issue #2793 S2b: Abo-Ampel des Presets (ampel.template -> profil).
         "ampel": resolve_ampel(preset),
@@ -983,8 +981,7 @@ class CompareAlertService:
         Bug #1191: `display_config` wird jetzt IMMER durchgereicht (analog
         Trip-Pfad `trip_alert.py:191`) — aus `active_metrics` (Summary-Keys)
         via Mapper in ein `UnifiedWeatherDisplayConfig` mit Katalog-IDs
-        übersetzt. Der #961-Filter (`expand_per_metric_levels`) unterdrückt so
-        im Compare-Editor DEAKTIVIERTE Metriken."""
+        übersetzt. So bleiben im Compare-Editor DEAKTIVIERTE Metriken still."""
         return AlertEvaluationConfig(
             cooldown_minutes=cooldown_minutes,
             quiet_from=preset.get("alert_quiet_from"),

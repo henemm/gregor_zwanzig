@@ -1178,7 +1178,7 @@ class AlertRule:
     # thunder_level). Der Detektor wertet sie als NIVEAU (erreichte bzw.
     # verlassene Stufe) statt als Sprunggroesse — `threshold` allein kann das
     # nicht ausdruecken. Rein transient wie `suppressed_fields` (nur von
-    # `alert_preset._make_rule()` gesetzt, wird NICHT persistiert).
+    # `alert_preset.make_level_rule()` gesetzt, wird NICHT persistiert).
     sensitivity_level: Optional[str] = None
 
 

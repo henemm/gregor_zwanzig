@@ -172,6 +172,32 @@ def explicitly_disabled_fields(display_config: "UnifiedWeatherDisplayConfig | No
     return fields
 
 
+def make_level_rule(metric_str: str, level: str) -> "AlertRule | None":
+    """AlertRule einer Metrik auf einer Stufe aus der ``_PRESET_TABLE``; ``None``
+    bei 'off', unbekannter Stufe oder unbekannter Metrik."""
+    col = _COL.get(level)
+    row = next((r for r in _PRESET_TABLE if r[0].value == metric_str), None)
+    if col is None or row is None:
+        return None
+    _metric, kind, *thresholds = row
+    # metric_str direkt speichern: str(rule.metric) == "wind_gust" (Test-Erwartung)
+    rule = AlertRule(
+        id=str(uuid.uuid4()),
+        kind=kind,
+        metric=metric_str,  # type: ignore[arg-type]
+        threshold=float(thresholds[col - 2]),
+        severity=AlertSeverity.WARNING,
+        enabled=True,
+    )
+    # Issue #1460 (P1b): Gefahrenstufen-Groessen tragen die gewaehlte Stufe
+    # mit — der Detektor wertet sie als Niveau, nicht als Sprunggroesse.
+    # Issue #1468: Beginn-Groessen ebenso -- dort loest die Stufe das
+    # Schwellenpaar (frueher/spaeter) aus ONSET_SHIFT_BOUNDS auf.
+    if metric_str in ORDINAL_LEVEL_METRICS or metric_str in ONSET_METRICS:
+        rule.sensitivity_level = level
+    return rule
+
+
 def expand_per_metric_levels(
     levels: dict[str, str],
     display_config: "UnifiedWeatherDisplayConfig | None" = None,
