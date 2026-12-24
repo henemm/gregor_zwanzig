@@ -333,8 +333,9 @@ def test_fehlt_der_ziel_abschnitt_gibt_es_keinen_nachtabruf(rig, netz):  # noqa:
     assert netz.nachtabrufe() == []
     assert len(text) == 1 and "Nacht" not in text[0], text
     anker = WeatherSnapshotService(user_id=uid).load_alarm_anchor(trip.id, "email")
+    # Issue #3953: das ausgefallene Ziel (und der beendete Abschnitt 1) bleiben erhalten.
     assert [(str(s.segment.segment_id), s.aggregated.temp_night_min_c) for s in anker] == [
-        ("2", None)]
+        ("1", None), ("2", None), ("Ziel", -1.0)]
 
 
 def test_nachtabruf_haelt_die_frist_des_laufs_ein(rig, netz):  # noqa: F811
