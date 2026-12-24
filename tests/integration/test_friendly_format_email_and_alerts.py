@@ -32,7 +32,6 @@ from app.models import (
     ThunderLevel,
     TripSegment,
     UnifiedWeatherDisplayConfig,
-    WeatherChange,
 )
 
 
@@ -787,85 +786,21 @@ class TestThunderEnumAlerts:
 
 class TestAlertFlowWithSimulatedData:
     """
-    Test TripAlertService._detect_all_changes() with crafted cached/fresh
-    segment data. Verifies the full flow from segment matching through
-    change detection to significance filtering.
+    Test the Δ detector with crafted cached/fresh segment data.
     """
-
-    def test_detect_all_changes_across_segments(self):
-        """Changes detected across multiple segments."""
-        from services.trip_alert import TripAlertService
-
-        service = TripAlertService(user_id="default")
-
-        cached = [
-            _make_segment_weather(segment_id=1,
-                                  summary=_make_summary(temp_max=15.0)),
-            _make_segment_weather(segment_id=2,
-                                  summary=_make_summary(temp_max=18.0)),
-        ]
-        fresh = [
-            _make_segment_weather(segment_id=1,
-                                  summary=_make_summary(temp_max=25.0)),  # +10
-            _make_segment_weather(segment_id=2,
-                                  summary=_make_summary(temp_max=20.0)),  # +2
-        ]
-
-        changes = service._detect_all_changes(cached, fresh)
-
-        # Segment 1 should have changes, segment 2 should not (below threshold)
-        seg1_changes = [c for c in changes if "temp_max" in c.metric]
-        assert len(seg1_changes) >= 1
-
-    def test_filter_significant_keeps_all_changes(self):
-        """Issue #638: All changes pass — severity is label only, not filter criterion.
-
-        The old MODERATE/MAJOR filter was the Severity-Falle silently dropping Info-alerts.
-        """
-        from services.trip_alert import TripAlertService
-
-        service = TripAlertService(user_id="default")
-
-        changes = [
-            WeatherChange(metric="temp_max_c", old_value=15.0, new_value=21.0,
-                          delta=6.0, threshold=5.0, severity=ChangeSeverity.MINOR,
-                          direction="increase"),
-            WeatherChange(metric="wind_max_kmh", old_value=10.0, new_value=40.0,
-                          delta=30.0, threshold=20.0, severity=ChangeSeverity.MODERATE,
-                          direction="increase"),
-            WeatherChange(metric="precip_sum_mm", old_value=0.0, new_value=25.0,
-                          delta=25.0, threshold=10.0, severity=ChangeSeverity.MAJOR,
-                          direction="increase"),
-        ]
-
-        significant = service._filter_significant_changes(changes)
-
-        assert len(significant) == 3, "Issue #638: All changes must pass including MINOR"
 
     def test_per_metric_alert_config_used_in_detection(self):
         """
-        TripAlertService uses from_display_config() when display_config has
-        alert-enabled metrics. This test verifies the detector is configured
-        with per-metric thresholds.
+        The detector built by from_display_config() uses the per-metric
+        thresholds of the display config.
 
         Issue #355: from_display_config() wählt anhand `enabled` (#131-Semantik).
         Eine Metrik wird über `enabled=False` (statt `alert_enabled=False`) aus
-        der Detection ausgeschlossen. Produktionscode unverändert.
+        der Detection ausgeschlossen.
         """
-        from app.trip import Stage, TimeWindow, Trip, Waypoint
-        from datetime import date as date_type, time as time_type
-        from services.trip_alert import TripAlertService
+        from services.weather_change_detection import WeatherChangeDetectionService
 
-        # Create trip with per-metric alert config
-        waypoint = Waypoint(
-            id="G1", name="Start", lat=47.0, lon=11.0, elevation_m=1000.0,
-            time_window=TimeWindow(start=time_type(8, 0), end=time_type(10, 0)),
-        )
-        stage = Stage(id="T1", name="Tag 1", date=date_type.today(),
-                      waypoints=[waypoint])
-
-        trip = Trip(id="test-trip", name="Test Trip", stages=[stage])
-        trip.display_config = UnifiedWeatherDisplayConfig(
+        display_config = UnifiedWeatherDisplayConfig(
             trip_id="test-trip",
             metrics=[
                 MetricConfig(metric_id="temperature", enabled=True,
@@ -876,19 +811,13 @@ class TestAlertFlowWithSimulatedData:
         )
 
         # Provide cached and fresh with temp +4 (above custom 3.0, below default 5.0)
-        cached = [_make_segment_weather(
-            summary=_make_summary(temp_max=15.0, wind_max=10.0))]
-        fresh = [_make_segment_weather(
-            summary=_make_summary(temp_max=19.0, wind_max=35.0))]  # temp +4, wind +25
+        cached = _make_segment_weather(
+            summary=_make_summary(temp_max=15.0, wind_max=10.0))
+        fresh = _make_segment_weather(
+            summary=_make_summary(temp_max=19.0, wind_max=35.0))  # temp +4, wind +25
 
-        service = TripAlertService(user_id="default")
-        # Trigger the detector setup
-        if trip.display_config and trip.display_config.get_alert_enabled_metrics():
-            from services.weather_change_detection import WeatherChangeDetectionService
-            service._change_detector = WeatherChangeDetectionService.from_display_config(
-                trip.display_config)
-
-        changes = service._detect_all_changes(cached, fresh)
+        detector = WeatherChangeDetectionService.from_display_config(display_config)
+        changes = detector.detect_changes(cached, fresh, include_absolute=False)
 
         # Temperature should be detected (delta 4 > threshold 3)
         temp_changes = [c for c in changes if "temp" in c.metric]

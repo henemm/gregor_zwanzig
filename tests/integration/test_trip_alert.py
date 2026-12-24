@@ -12,7 +12,6 @@ from datetime import datetime, time, timedelta, timezone
 
 
 from app.models import (
-    ChangeSeverity,
     ForecastDataPoint,
     ForecastMeta,
     GPXPoint,
@@ -22,56 +21,8 @@ from app.models import (
     SegmentWeatherSummary,
     TripReportConfig,
     TripSegment,
-    WeatherChange,
 )
 from app.trip import Stage, TimeWindow, Trip, Waypoint
-
-
-class TestFilterSignificantChanges:
-    """Test filtering of significant changes."""
-
-    def test_filter_keeps_all_changes(self) -> None:
-        """Issue #638: All changes pass — severity is label only, not filter criterion.
-
-        The old MODERATE/MAJOR-only filter was the Severity-Falle (silent Info-alert drop).
-        """
-        from services.trip_alert import TripAlertService
-
-        service = TripAlertService(user_id="default")
-
-        changes = [
-            _create_change("temp_max_c", ChangeSeverity.MINOR),
-            _create_change("wind_max_kmh", ChangeSeverity.MODERATE),
-            _create_change("precip_sum_mm", ChangeSeverity.MAJOR),
-        ]
-
-        filtered = service._filter_significant_changes(changes)
-
-        assert len(filtered) == 3, "Issue #638: All changes must pass, including MINOR"
-
-    def test_filter_keeps_minor_changes(self) -> None:
-        """Issue #638: MINOR changes are no longer silently dropped."""
-        from services.trip_alert import TripAlertService
-
-        service = TripAlertService(user_id="default")
-
-        changes = [
-            _create_change("temp_max_c", ChangeSeverity.MINOR),
-            _create_change("wind_max_kmh", ChangeSeverity.MINOR),
-        ]
-
-        filtered = service._filter_significant_changes(changes)
-
-        assert len(filtered) == 2, "Issue #638: MINOR changes must not be filtered out"
-
-    def test_filter_empty_list(self) -> None:
-        """Empty list should return empty."""
-        from services.trip_alert import TripAlertService
-
-        service = TripAlertService(user_id="default")
-        filtered = service._filter_significant_changes([])
-
-        assert filtered == []
 
 
 class TestThrottling:
@@ -163,42 +114,6 @@ class TestThrottling:
         assert remaining is None
 
 
-class TestDetectAllChanges:
-    """Test change detection across segments."""
-
-    def test_detect_changes_matching_segments(self) -> None:
-        """Should detect changes between matching segments."""
-        from services.trip_alert import TripAlertService
-
-        service = TripAlertService(user_id="default")
-
-        # Create cached and fresh with different temps
-        cached = [_create_segment_weather(segment_id=1, temp_max=15.0)]
-        fresh = [_create_segment_weather(segment_id=1, temp_max=25.0)]  # +10°C
-
-        changes = service._detect_all_changes(cached, fresh)
-
-        # Should detect temp change (threshold 5°C, delta 10°C)
-        temp_changes = [c for c in changes if "temp" in c.metric]
-        assert len(temp_changes) > 0
-
-    def test_no_changes_when_similar(self) -> None:
-        """Should return empty when no significant changes."""
-        from services.trip_alert import TripAlertService
-
-        service = TripAlertService(user_id="default")
-
-        # Create cached and fresh with similar temps
-        cached = [_create_segment_weather(segment_id=1, temp_max=15.0)]
-        fresh = [_create_segment_weather(segment_id=1, temp_max=16.0)]  # +1°C
-
-        changes = service._detect_all_changes(cached, fresh)
-
-        # Small change should not exceed threshold
-        temp_changes = [c for c in changes if "temp" in c.metric]
-        assert len(temp_changes) == 0
-
-
 class TestAlertOnChangesConfig:
     """Test that alert_on_changes config is respected."""
 
@@ -267,19 +182,6 @@ def _create_test_trip() -> Trip:
         waypoints=[waypoint],
     )
     return Trip(id="test-trip", name="Test Trip", stages=[stage])
-
-
-def _create_change(metric: str, severity: ChangeSeverity) -> WeatherChange:
-    """Create a test WeatherChange."""
-    return WeatherChange(
-        metric=metric,
-        old_value=10.0,
-        new_value=20.0,
-        delta=10.0,
-        threshold=5.0,
-        severity=severity,
-        direction="increase",
-    )
 
 
 def _create_segment_weather(

@@ -195,7 +195,10 @@ def test_gelbe_aenderung_wird_nicht_verschluckt():
 
     config = AlertEvaluationConfig(display_config=_dc(gust=True), ampel=ampel)
     engine = DeviationAlertEngine()
-    ergebnis = engine.evaluate([punkt(20.0)], [punkt(35.0)], config, {})
-    assert [(c.metric, c.severity.value) for c in ergebnis.changes] == [("gust_max_kmh", "minor")]
+    # Zwei Abschnitte: gemeldet wird nur der, dessen Farbe wechselt.
+    ergebnis = engine.evaluate(
+        [punkt(20.0), punkt(20.0, "2")], [punkt(25.0, "2"), punkt(35.0)], config, {})
+    assert [(c.metric, c.segment_id, c.severity.value) for c in ergebnis.changes] == [
+        ("gust_max_kmh", "1", "minor")]
     # Ohne passenden Abschnitt im frischen Stand gibt es keinen Vergleich.
     assert not engine.evaluate([punkt(20.0)], [punkt(35.0, "2")], config, {}).changes
