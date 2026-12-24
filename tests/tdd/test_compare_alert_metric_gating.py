@@ -4,14 +4,13 @@ DEAKTIVIERTE Metriken NICHT.
 Spec: docs/specs/modules/issue_1191_compare_alert_deactivated_metric.md
 
 Root-Cause (Kern der Sache):
-`CompareAlertService._build_eval_config()` (src/services/compare_alert.py:207)
-übergibt `display_config=None` an die Engine. Ohne `display_config` überspringt
-`DeviationAlertEngine._select_detector()` den #961-Deaktivierungs-Filter
-(`expand_per_metric_levels(..., display_config=None)`) → ALLE 12 Metriken der
-`_STANDARD_METRIC_LEVELS`-Tabelle bekommen eine Regel → jede Metrik feuert,
+`CompareAlertService._build_eval_config()` übergab `display_config=None` an die
+Engine. Ohne `display_config` fehlt ihr die Metrik-Auswahl → jede Metrik feuerte,
 unabhängig davon, was im Compare-Editor unter `display_config.active_metrics`
-(de)aktiviert wurde. Der Trip-Pfad reicht sein `display_config` korrekt durch
-(src/services/trip_alert.py:191) — genau das fehlt dem Compare-Pfad.
+(de)aktiviert wurde. Heute liefert `vergleich_alarm_groessen()` das
+`display_config`; `DeviationAlertEngine.evaluate()` filtert damit an zwei
+Stellen: `ampel_changes()` (über `alarmfaehige_felder()`) für die Ampel-Metriken
+und `beginn_regeln()` für die Beginn-Alarme.
 
 Vokabular-Mismatch: `active_metrics` nutzt Summary-Keys (`temp_max_c`,
 `wind_max_kmh`, `precip_sum_mm`, `gust_max_kmh`, `cape_max_jkg`,

@@ -43,6 +43,8 @@ def _nur(quelle: str):
     ist. Boeen springen gruen -> orange; ohne ampel-Schluessel gilt fuer die
     Farbe die Vorlage „allgemein" (Boeen „Alarm ab Orange")."""
     trip = _trip(f"trip-3946-{quelle}", MIT_ALARM_AB)
+    # Sonst haelt der amtliche Ausloeser den Trip im Prueflauf, auch ohne Quelle.
+    trip.official_alerts_enabled = False
     dc = trip.display_config
     if quelle == "ampel":
         return trip
@@ -165,6 +167,20 @@ def test_ac3_vergleich_ohne_metrik_auswahl(ergaenzen, soll):
     assert _gemeldet(None, {"wind_gust": "standard"}, -4, ergaenzen) == soll
 
 
+@pytest.mark.parametrize("zuletzt_gemeldet_h,meldet", [(None, True), (12, True), (9, False)])
+def test_ac3_bereits_gemeldeter_beginn_wird_nicht_wiederholt(zuletzt_gemeldet_h, meldet):
+    """GIVEN Gewitterbeginn verschiebt sich von 12 auf 9 Uhr / WHEN 9 Uhr laut
+    Melde-Gedaechtnis schon gemeldet ist / THEN keine Meldung; ohne Eintrag
+    oder mit dem alten Beginn als letzter Meldung schon."""
+    state = {} if zuletzt_gemeldet_h is None else {f"{TH}:1": {
+        "last_reported_value": datetime(
+            2026, 8, 20, zuletzt_gemeldet_h, tzinfo=timezone.utc).timestamp()}}
+    config = AlertEvaluationConfig(display_config=_dc(thunder=True), ampel=NIE)
+    ergebnis = DeviationAlertEngine().evaluate([_punkt(12)], [_punkt(9)], config, state)
+    assert [c.metric for c in ergebnis.changes] == ([TH] if meldet else [])
+    assert ergebnis.suppressed_reason == (None if meldet else "alert_state_dedup")
+
+
 @pytest.mark.parametrize("aktiv,alarm", [(True, True), (False, False)])
 def test_ac3_beginn_alarm_geht_ueber_den_alarmlauf_hinaus(aktiv, alarm):
     """Dieselbe Regel bis zum Versand (``check_and_send_alerts``)."""
@@ -255,6 +271,8 @@ VIEL = ["gust_max_kmh", "wind_max_kmh", "temp_max_c", "temp_min_c", "precip_sum_
         ("freezing_level_m", 400.0), ("snow_new_sum_cm", 8.0), ("wind_max_kmh", 25.0),
         ("visibility_min_m", 1000.0)]),
     (["temp_max_c"], {}, [("temp_max_c", 6.0)]),
+    # Teil-Angabe: die abgewaehlte Tiefsttemperatur kommt nicht ueber die Ergaenzung.
+    (["temp_max_c"], {"wind_gust": "standard"}, [("temp_max_c", 6.0)]),
     ([], {}, [("gust_max_kmh", 50.0)]),  # nichts gewaehlt: Rueckfall-Beispiel
 ])
 def test_ac6_test_alarm_feste_sollwerte(auswahl, levels, soll):
