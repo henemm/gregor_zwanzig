@@ -12,7 +12,7 @@ import logging
 import time
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta, timezone
-from typing import TYPE_CHECKING, Iterable, List, Optional
+from typing import TYPE_CHECKING, Collection, Iterable, List, Optional
 
 from app.config import Settings
 from app.ampel import bezug_fuer, resolve_ampel
@@ -187,6 +187,40 @@ def _delta_event_window(
     if not starts or not ends:
         return None, None
     return min(starts), max(ends)
+
+
+def _vergleichszeit(
+    changes: List[WeatherChange], basis: List[SegmentWeatherData],
+) -> Optional[datetime]:
+    """Aeltester Stand der gemeldeten Abschnitte in der Vergleichsbasis (Issue
+    #3953); ist keiner auffindbar, der des ersten Abschnitts."""
+    if not basis:
+        return None
+    gemeldet = {normalize_segment_id(c.segment_id) for c in changes} - {None}
+    staende = [
+        _as_aware_utc(w.fetched_at) for w in basis
+        if w.fetched_at is not None
+        and normalize_segment_id(w.segment.segment_id) in gemeldet
+    ]
+    return min(staende) if staende else _as_aware_utc(basis[0].fetched_at)
+
+
+def _anker_mit_mitgefuehrten(
+    frisch: List[SegmentWeatherData], basis: List[SegmentWeatherData],
+) -> tuple[List[SegmentWeatherData], set[str]]:
+    """Naechster rollierender Alarm-Anker und die Kennungen der mitgefuehrten
+    Abschnitte (Issue #3953): was frisch fehlt (Abruf gescheitert oder schon
+    beendet), behaelt den Stand der bisherigen Vergleichsbasis -- sonst waere
+    es bis zum naechsten Briefing stumm. Anbieterfehler und Budget-Drossel
+    liefern einen leeren Eintrag mit ``has_error``: er zaehlt als fehlend."""
+    frisch = [w for w in frisch if not w.has_error]
+    bisher = {str(w.segment.segment_id): w for w in basis}
+    mitgefuehrt = set(bisher) - {str(w.segment.segment_id) for w in frisch}
+    anker = [
+        ampel_alarm.mit_bisherigem_wert(w, bisher.get(str(w.segment.segment_id)))
+        for w in frisch
+    ] + [w for w in basis if str(w.segment.segment_id) in mitgefuehrt]
+    return sorted(anker, key=lambda w: _as_aware_utc(w.segment.start_time)), mitgefuehrt
 
 
 def _fmt_fenster_zeit(value: Optional[datetime]) -> str:
@@ -940,7 +974,7 @@ class TripAlertService:
         # verglichenen Vergleichsbasis (nicht der aktuelle Abrufzeitpunkt) —
         # sichtbar im Alarm-Footer statt des generischen Texts.
         reference_at = None
-        anchor_fetched = _as_aware_utc(cached_weather[0].fetched_at) if cached_weather else None
+        anchor_fetched = _vergleichszeit(to_report, cached_weather)
         if anchor_fetched is not None:
             reference_at = format_reference_at(
                 anchor_fetched,
@@ -1106,12 +1140,10 @@ class TripAlertService:
         # einem vorherigen Briefing. Issue #1987 (S1): und zwar NUR fuer die
         # Kanaele, die ihn wirklich zugestellt bekommen haben — der einzige
         # verbleibende Schreibtrigger.
-        bisher = {str(w.segment.segment_id): w for w in cached_weather}
+        anker, mitgefuehrt = _anker_mit_mitgefuehrten(fresh_weather, cached_weather)
         self._write_rolling_alarm_anchor(
-            trip.id, trip_local_today(trip, now_utc),
-            [ampel_alarm.mit_bisherigem_wert(w, bisher.get(str(w.segment.segment_id)))
-             for w in fresh_weather],
-            notif_result.delivered_channels,
+            trip.id, trip_local_today(trip, now_utc), anker,
+            notif_result.delivered_channels, mitgefuehrt,
         )
 
         return notif_result.sent
@@ -1541,7 +1573,8 @@ class TripAlertService:
         * kein eigener Merker und keine kanallose Altdatei (AC-7),
         * `target_date` ungleich heute — die #823/#1916-Tagesgrenze gilt je
           Kanal, nicht global (AC-8),
-        * aelter als `_ALARM_ANCHOR_CEILING` (AC-4).
+        * aelter als `_ALARM_ANCHOR_CEILING` (AC-4), gemessen am JUENGSTEN
+          Abschnitt: mitgefuehrte tragen einen aelteren Stand (Issue #3953).
 
         Ausgeschlossen heisst IMMER: dieser Kanal faellt auf den
         Tier-1-Briefing-Anker zurueck — nie auf den Merker eines ANDEREN
@@ -1557,7 +1590,10 @@ class TripAlertService:
                 "(falscher Tag).", trip_id, channel,
             )
             return None
-        fetched_at = _as_aware_utc(merker[0].fetched_at)
+        fetched_at = max(
+            (_as_aware_utc(w.fetched_at) for w in merker if w.fetched_at is not None),
+            default=None,
+        )
         if fetched_at is None:
             return None
         alter = datetime.now(timezone.utc) - fetched_at
@@ -1674,7 +1710,7 @@ class TripAlertService:
 
     def _write_rolling_alarm_anchor(
         self, trip_id: str, target_date: date, weather: List[SegmentWeatherData],
-        channels: Iterable[str],
+        channels: Iterable[str], mitgefuehrt: Collection[str] = (),
     ) -> None:
         """Schreibt NUR den rollierenden Alarm-Anker (Issue #1916, ADR-0056)
         — bewusst OHNE `write_anchor_and_reset_memory()`: dieser Schreibpfad
@@ -1693,7 +1729,7 @@ class TripAlertService:
 
         svc = WeatherSnapshotService(user_id=self._user_id)
         for channel in channels:
-            svc.save_alarm_anchor(trip_id, target_date, weather, channel)
+            svc.save_alarm_anchor(trip_id, target_date, weather, channel, mitgefuehrt)
 
     def _is_quiet_hours(self, trip: "Trip", now: datetime) -> bool:
         """Check if current time falls within the trip's configured quiet hours.

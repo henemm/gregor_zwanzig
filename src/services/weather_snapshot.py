@@ -14,7 +14,7 @@ import re
 from datetime import date, datetime, timezone
 from enum import Enum
 from pathlib import Path
-from typing import TYPE_CHECKING, List, Optional
+from typing import TYPE_CHECKING, Collection, List, Optional
 
 from app.loader import get_snapshots_dir
 from services.file_lock import atomic_write_json
@@ -250,6 +250,7 @@ class WeatherSnapshotService:
         target_date: date,
         segments: List[SegmentWeatherData],
         channel: str,
+        mitgefuehrt: Collection[str] = (),
     ) -> None:
         """Rollierender Alarm-Anker (Issue #1916, ADR-0056) — EIGENER,
         undatierter Speicherort (EIN File je Trip UND Kanal, ueberschrieben
@@ -264,6 +265,10 @@ class WeatherSnapshotService:
         EIN Kanal konfiguriert ist. Geschrieben wird ausschliesslich die
         kanalscharfe Datei; die kanallose Altdatei bleibt liegen und
         veraltet (sie dient nur noch als Lese-Rueckfall).
+
+        Issue #3953: `mitgefuehrt` nennt die Kennungen der Abschnitte, die
+        aus der bisherigen Vergleichsbasis uebernommen sind; nur sie tragen
+        zusaetzlich `stand_at`, den Zeitpunkt ihres bisherigen Stands.
         """
         try:
             self._snapshots_dir.mkdir(parents=True, exist_ok=True)
@@ -274,7 +279,14 @@ class WeatherSnapshotService:
                 "snapshot_at": datetime.now(timezone.utc).isoformat(),
                 "provider": segments[0].provider if segments else "unknown",
                 "segments": [
-                    _serialize_segment(seg)
+                    {
+                        **_serialize_segment(seg),
+                        **(
+                            {"stand_at": seg.fetched_at.isoformat()}
+                            if str(seg.segment.segment_id) in mitgefuehrt
+                            and seg.fetched_at is not None else {}
+                        ),
+                    }
                     for seg in segments
                 ],
             }
@@ -290,7 +302,8 @@ class WeatherSnapshotService:
     ) -> Optional[List[SegmentWeatherData]]:
         """Rollierenden Alarm-Anker DIESES Kanals laden (Issue #1916/#1987)
         — s. `save_alarm_anchor` und `_alarm_anchor_path` (Rueckfall auf die
-        kanallose Altdatei, AC-5)."""
+        kanallose Altdatei, AC-5). `fetched_at` ist bei mitgefuehrten
+        Abschnitten ihr eigener Stand (Issue #3953), sonst die Schreibzeit."""
         filepath = self._alarm_anchor_path(trip_id, channel)
 
         if not filepath.exists():
@@ -312,7 +325,7 @@ class WeatherSnapshotService:
                         segment=segment,
                         timeseries=timeseries,
                         aggregated=aggregated,
-                        fetched_at=snapshot_at,
+                        fetched_at=_zeit_oder(seg_data.get("stand_at"), snapshot_at),
                         provider=provider,
                     )
                 )
@@ -477,14 +490,19 @@ def _segment_fetched_at(seg_data: dict, snapshot_at: datetime) -> datetime:
     sich der Briefing-Vergleich beruft. Ueberall sonst -- rollierender
     Alarm-Anker, undatierter Rueckfall, Alarm-Footer (#1916) -- bemisst sich
     der Zeitpunkt weiter am SCHREIBzeitpunkt der Datei (Tagesgrenze #823,
-    Ceiling-Fallback #1987)."""
-    roh = seg_data.get("fetched_at")
+    Ceiling-Fallback #1987); Ausnahme: `stand_at` mitgefuehrter Abschnitte
+    im rollierenden Anker (#3953)."""
+    return _zeit_oder(seg_data.get("fetched_at"), snapshot_at)
+
+
+def _zeit_oder(roh, ersatz: datetime) -> datetime:
+    """ISO-Zeitpunkt `roh` (ohne Zone: UTC); fehlend oder unlesbar: `ersatz`."""
     if not roh:
-        return snapshot_at
+        return ersatz
     try:
         wert = datetime.fromisoformat(roh)
     except (TypeError, ValueError):
-        return snapshot_at
+        return ersatz
     return wert if wert.tzinfo else wert.replace(tzinfo=timezone.utc)
 
 

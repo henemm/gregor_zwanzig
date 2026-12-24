@@ -68,6 +68,8 @@ class NachtOpenMeteo:
         self.zone = ZONE
         self.stunden: dict[int, float] = {}
         self.kaputt: set[str] = set()
+        # Fehler des gestoerten Abrufs; #3953 setzt hier die Anbieter-Ausnahme.
+        self.fehler = lambda art: RuntimeError(f"Anbieter gestoert: {art}")
         self.laeufe = 0
         self.abrufe: list[tuple[str, bool, str]] = []
 
@@ -79,7 +81,7 @@ class NachtOpenMeteo:
         art = "nacht" if bis.date() > von.date() else "ziel" if von.hour == 15 else "tag"
         self.abrufe.append((art, enrich_snow, resolve_call_source()))
         if art in self.kaputt:
-            raise RuntimeError(f"Anbieter gestoert: {art}")
+            raise self.fehler(art)
         beginn = start.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)
         punkte = []
         for i in range(int((end - beginn).total_seconds() // 3600) + 1):

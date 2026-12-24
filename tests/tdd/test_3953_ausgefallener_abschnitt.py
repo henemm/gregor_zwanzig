@@ -6,19 +6,25 @@ Gemessen an der Wirkstelle: Briefing und Alarm laufen durch die echten Dienste
 (Abruf, Versand, Vergleichsstand auf Platte). Gestellt sind nur Uhr, Wetteranbieter
 am Netzrand und die lokalen Kanal-Gegenstellen. Etappe 08:00 -> 11:00 -> 15:00 Uhr,
 Ziel-Abschnitt bis 20:00 Uhr; Briefing 12:00 Uhr (Abschnitt 1 ist dann vorbei).
+
+Zwei Ausfallwege: eine sonstige Ausnahme laesst den Abschnitt im Abruf-Ergebnis
+fehlen; der echte Anbieterfehler (``ProviderRequestError``) und die Budget-Drossel
+liefern dagegen einen LEEREN Eintrag mit ``has_error``.
 """
 from __future__ import annotations
 
 import json
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 
 import pytest
 from freezegun import freeze_time
 
-from app.loader import get_snapshots_dir
+from app.loader import get_data_root, get_snapshots_dir
+from providers.base import ProviderRequestError
 from services.weather_cache import reset_shared_weather_cache_for_tests
 
-from tests.helpers.alert_log_fixtures import clean_compare_user
+from tests.helpers.alert_log_fixtures import clean_compare_user, weather
 from tests.helpers.kanal_fake_transporte import KANAELE
 from tests.tdd import test_3945_alarm_schneehoehe as schnee
 from tests.tdd.test_3944_alarm_hoehengrenzen import (
@@ -26,6 +32,7 @@ from tests.tdd.test_3944_alarm_hoehengrenzen import (
 )
 from tests.tdd.test_3945_alarm_nacht import (
     MITTAG, STUMM, NachtOpenMeteo, _alarm, _aufbau, _briefing, _einstellungen, _nacht_trip,
+    _neu,
 )
 
 
@@ -42,6 +49,17 @@ class ZielOpenMeteo(NachtOpenMeteo):
         return reihe
 
 
+def _anbieterfehler(art) -> ProviderRequestError:
+    """Wie ``providers/openmeteo.py`` bei einer 503-Antwort."""
+    return ProviderRequestError(
+        "openmeteo", f"API error: 503 - gestoert: {art}", status_code=503)
+
+
+#: Fuer Tests, die beide Ausfallwege durchlaufen (Parameter der Fixture ``netz``).
+beide_ausfallwege = pytest.mark.parametrize(
+    "netz", ["ausnahme", "anbieterfehler"], indirect=True)
+
+
 def _registrieren(monkeypatch, anbieter):
     import providers.base as register
 
@@ -53,8 +71,10 @@ def _registrieren(monkeypatch, anbieter):
 
 
 @pytest.fixture
-def netz(monkeypatch):
+def netz(monkeypatch, request):
     anbieter = ZielOpenMeteo()
+    if getattr(request, "param", "ausnahme") == "anbieterfehler":
+        anbieter.fehler = _anbieterfehler
     _registrieren(monkeypatch, anbieter)
     yield anbieter
     reset_shared_weather_cache_for_tests()
@@ -92,6 +112,7 @@ def _vergleichszeit(uid: str) -> str:
 
 # ═══════════ AC-1 / AC-2 / AC-3 — das Ziel wird weiter geprueft ══════════════
 
+@beide_ausfallwege
 def test_ac1_nacht_am_ziel_alarmiert_nach_dem_ausfall_auf_allen_kanaelen(rig, netz):  # noqa: F811
     uid, _ = _aufbau(rig, "a1", netz, -1.0)
     _ausfall(rig, uid, netz)
@@ -104,6 +125,7 @@ def test_ac1_nacht_am_ziel_alarmiert_nach_dem_ausfall_auf_allen_kanaelen(rig, ne
         assert "N-1->-9:Y>R" in neu[kanal][0], neu[kanal]
 
 
+@beide_ausfallwege
 def test_ac2_boeen_am_ziel_melden_nach_dem_ausfall_auch_das_ziel(rig, netz):  # noqa: F811
     uid, trip = _aufbau(rig, "a2", netz, -1.0)
     _ausfall(rig, uid, netz)
@@ -113,6 +135,7 @@ def test_ac2_boeen_am_ziel_melden_nach_dem_ausfall_auch_das_ziel(rig, netz):  # 
     assert _anker(uid, trip)["Ziel"].aggregated.gust_max_kmh == 75.0
 
 
+@beide_ausfallwege
 def test_ac3_vergleichsstand_mischt_frisch_und_mitgefuehrt_in_zeitfolge(rig, netz):  # noqa: F811
     uid, trip = _aufbau(rig, "a3", netz, -1.0)
     _ausfall(rig, uid, netz)
@@ -123,6 +146,7 @@ def test_ac3_vergleichsstand_mischt_frisch_und_mitgefuehrt_in_zeitfolge(rig, net
         assert anker["Ziel"].aggregated.temp_night_min_c == -1.0
 
 
+@beide_ausfallwege
 def test_ac3_ausgefallener_mittlerer_abschnitt_steht_vor_dem_ziel(rig, netz):  # noqa: F811
     """Faellt Abschnitt 2 aus und das Ziel alarmiert, bleibt die Zeitfolge."""
     uid, trip = _aufbau(rig, "a3m", netz, -1.0)
@@ -135,6 +159,7 @@ def test_ac3_ausgefallener_mittlerer_abschnitt_steht_vor_dem_ziel(rig, netz):  #
 
 # ═══════════ AC-4 / AC-5 — Vergleichszeit ════════════════════════════════════
 
+@beide_ausfallwege
 def test_ac4_vergleichszeit_ist_der_stand_des_gemeldeten_ziels(rig, netz):  # noqa: F811
     uid, _ = _aufbau(rig, "a4", netz, -1.0)
     _ausfall(rig, uid, netz)
@@ -145,6 +170,7 @@ def test_ac4_vergleichszeit_ist_der_stand_des_gemeldeten_ziels(rig, netz):  # no
     assert _vergleichszeit(uid) == "10:00"
 
 
+@beide_ausfallwege
 def test_ac4_vergleichszeit_ist_der_stand_von_abschnitt_2(rig, netz):  # noqa: F811
     """Das Ziel traegt weiter 12:00 Uhr; gemeldet wird nur Abschnitt 2 (12:15 Uhr)."""
     uid, trip = _aufbau(rig, "a4b", netz, -1.0)
@@ -156,6 +182,7 @@ def test_ac4_vergleichszeit_ist_der_stand_von_abschnitt_2(rig, netz):  # noqa: F
     assert _vergleichszeit(uid) == "10:15"
 
 
+@beide_ausfallwege
 def test_ac4_mehrere_gemeldete_abschnitte_nennen_den_aeltesten_stand(rig, netz):  # noqa: F811
     uid, _ = _aufbau(rig, "a4m", netz, -1.0)
     _ausfall(rig, uid, netz)
@@ -165,6 +192,7 @@ def test_ac4_mehrere_gemeldete_abschnitte_nennen_den_aeltesten_stand(rig, netz):
     assert _vergleichszeit(uid) == "10:00"
 
 
+@beide_ausfallwege
 def test_ac5_zwei_ausfaelle_nacheinander_behalten_den_urspruenglichen_stand(rig, netz):  # noqa: F811
     uid, trip = _aufbau(rig, "a5", netz, -1.0)
     _ausfall(rig, uid, netz)
@@ -175,6 +203,98 @@ def test_ac5_zwei_ausfaelle_nacheinander_behalten_den_urspruenglichen_stand(rig,
     assert len(text) == 1 and "-1,0 °C → -9,0 °C" in text[0].replace("−", "-"), text
     assert "12:00" in text[0] and "12:30" not in text[0], text
     assert _vergleichszeit(uid) == "10:00"
+
+
+# ═══════════ Anbieterfehler und Budget-Drossel — leerer Eintrag ══════════════
+
+def _drossel_lauf(rig, uid: str, trip, netz, *, uhr: str) -> dict:  # noqa: F811
+    """Ein Alarm-Lauf bei aufgebrauchtem Tageskontingent: Abschnitt 2 kommt aus dem
+    geteilten Cache (vorher von einem ungedrosselten Briefing-Abruf gefuellt), das
+    Ziel weist die echte Budget-Pruefung ab."""
+    from services.forecast_budget import ForecastBudgetGate
+    from services.segment_weather import SegmentWeatherService
+    from services.trip_alert import TripAlertService
+
+    vorher = {k: len(rig.angenommen[k]) for k in KANAELE}
+    with freeze_time(uhr, tick=True):
+        dienst = TripAlertService(settings=_einstellungen(rig, uid, "de"), user_id=uid,
+                                  throttle_hours=0)
+        basis = {str(w.segment.segment_id): w.segment for w in
+                 dienst._get_cached_weather(trip, tagesgleicher_anker_noetig=True)}
+        SegmentWeatherService(netz).fetch_segment_weather(
+            basis["2"], enrich_ensemble=False, enrich_snow=False, user_id=None)
+        assert ForecastBudgetGate(None).reserve(
+            "user_briefing", units=ForecastBudgetGate.DAILY_BUDGET)
+        netz.abrufe.clear()
+        dienst.check_all_trips()
+    assert netz.abrufe == [], "gedrosselter Lauf darf den Anbieter nicht erreichen"
+    (get_data_root() / "diagnostics" / "forecast_budget.json").unlink()
+    return _neu(rig, vorher)
+
+
+def test_budget_drossel_laesst_das_ziel_im_vergleichsstand(rig, netz):  # noqa: F811
+    uid, trip = _aufbau(rig, "bd", netz, -1.0)
+    netz.boe = 70.0
+    neu = _drossel_lauf(rig, uid, trip, netz, uhr=_uhr(15))
+    assert len(neu["email"]) == 1 and "Böen" in neu["email"][0], neu
+    ziel = _anker(uid, trip)["Ziel"]
+    assert (ziel.aggregated.temp_night_min_c, ziel.aggregated.gust_max_kmh) == (-1.0, 20.0)
+    assert ziel.fetched_at.strftime("%H:%M") == "10:00"
+    neu = _alarm(rig, uid, netz, uhr=_uhr(30), nacht=-9.0)
+    assert {k: len(v) for k, v in neu.items()} == {k: 1 for k in KANAELE}, neu
+    assert "-1,0 °C → -9,0 °C" in neu["email"][0].replace("−", "-"), neu["email"]
+
+
+def test_gemeldete_nacht_am_gestoerten_ziel_kommt_nicht_doppelt(rig, netz):  # noqa: F811
+    """Der Zielabruf scheitert beim Anbieter, der Nachtabruf danach klappt und
+    alarmiert. Der Folgelauf mit gleicher Nacht bleibt still, spaeter Entwarnung."""
+    uid, trip = _aufbau(rig, "nd", netz, -1.0)
+    netz.fehler, netz.kaputt = _anbieterfehler, {"ziel"}
+    neu = _alarm(rig, uid, netz, nacht=-9.0)
+    assert len(neu["email"]) == 1 and "Nacht von gelb auf rot" in neu["email"][0], neu
+    assert _anker(uid, trip)["Ziel"].aggregated.gust_max_kmh == 20.0
+    netz.kaputt = set()
+    assert _alarm(rig, uid, netz, nacht=-9.0) == STUMM
+    assert "Entwarnung Nacht" in _alarm(rig, uid, netz, nacht=1.0)["email"][0]
+
+
+# ═══════════ Hilfsfunktionen: Rueckfall und Reihenfolge ══════════════════════
+
+def _abschnitt(kennung, stunde: int, **werte):
+    """Abschnitt mit Beginn ``stunde`` Uhr UTC; der Stand traegt dieselbe Stunde."""
+    w = weather(kennung, **werte)
+    w.segment.start_time = datetime(2026, 7, 20, stunde, tzinfo=timezone.utc)
+    w.segment.end_time = w.segment.start_time + timedelta(hours=1)
+    w.fetched_at = w.segment.start_time
+    return w
+
+
+@pytest.mark.parametrize("gemeldet,stunde", [
+    (["7"], 9), ([""], 9), ([], 9), (["2"], 8), (["7", "2"], 8), (["1", "2"], 8),
+], ids=["unbekannt", "ohne_kennung", "nichts", "bekannt", "gemischt", "aeltester"])
+def test_vergleichszeit_faellt_auf_den_ersten_abschnitt_zurueck(gemeldet, stunde):
+    from services.trip_alert import _vergleichszeit
+
+    basis = [_abschnitt(1, 9), _abschnitt(2, 8), _abschnitt("Ziel", 7)]
+    zeit = _vergleichszeit([SimpleNamespace(segment_id=k) for k in gemeldet], basis)
+    assert zeit == datetime(2026, 7, 20, stunde, tzinfo=timezone.utc)
+    assert _vergleichszeit([], []) is None
+
+
+def test_reihenfolge_folgt_der_startzeit_nicht_der_kennung():
+    """Als Text stuende „10" vor „2"; mitgefuehrt sind 2 (gestoert) und Ziel (fehlt)."""
+    from services.trip_alert import _anker_mit_mitgefuehrten
+
+    basis = [_abschnitt(k, h, gust_max_kmh=20.0)
+             for k, h in ((1, 6), (2, 7), (10, 15), ("Ziel", 16))]
+    gestoert = _abschnitt(2, 7)
+    gestoert.has_error = True
+    frisch = [_abschnitt(1, 6, gust_max_kmh=30.0), gestoert,
+              _abschnitt(10, 15, gust_max_kmh=30.0)]
+    anker, mitgefuehrt = _anker_mit_mitgefuehrten(frisch, basis)
+    assert [(str(w.segment.segment_id), w.aggregated.gust_max_kmh) for w in anker] == [
+        ("1", 30.0), ("2", 20.0), ("10", 30.0), ("Ziel", 20.0)]
+    assert mitgefuehrt == {"2", "Ziel"}
 
 
 # ═══════════ AC-6 — Alter des Vergleichsstands ═══════════════════════════════
@@ -197,15 +317,17 @@ def test_ac6_das_alter_misst_sich_am_juengsten_abschnitt(rig, netz, minuten, boe
 
 # ═══════════ AC-7 — Orts-Vergleich ═══════════════════════════════════════════
 
+@pytest.mark.parametrize("fehler", [RuntimeError, _anbieterfehler],
+                         ids=["ausnahme", "anbieterfehler"])
 def test_ac7_ausgefallener_ort_wird_im_naechsten_lauf_wieder_geprueft(
-        rig, monkeypatch):  # noqa: F811
+        rig, monkeypatch, fehler):  # noqa: F811
     """Bestandsverhalten: je Ort eine eigene Datei, nur ausgeloeste Orte schreiben."""
     class OrtOpenMeteo(schnee.SchneeOpenMeteo):
         kaputt: set = set()
 
         def fetch_forecast(self, location, **kw):
             if round(location.latitude, 1) in self.kaputt:
-                raise RuntimeError("Anbieter gestoert")
+                raise fehler("Anbieter gestoert")
             return super().fetch_forecast(location, **kw)
 
     anbieter, uid = OrtOpenMeteo({}), _uid("a7")
@@ -274,6 +396,7 @@ def test_ac8_stand_ohne_zeitzone_gilt_als_utc(rig, netz):  # noqa: F811
 
 # ═══════════ AC-9 — zwei Nutzer ══════════════════════════════════════════════
 
+@beide_ausfallwege
 @pytest.mark.parametrize("reihenfolge", [("a", "b"), ("b", "a")])
 def test_ac9_jeder_nutzer_behaelt_nur_seinen_vergleichsstand(
         rig, netz, reihenfolge):  # noqa: F811
