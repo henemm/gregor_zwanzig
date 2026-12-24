@@ -29,6 +29,7 @@ const TEMP = { enabled: true, alarm_ab: 'orange', lower: { red: -10, orange: -3,
 
 const zeileProps = (id: string, eintrag: Record<string, unknown>) => ({
 	id,
+	context: 'route',
 	name: id,
 	eig: EIG[id],
 	eintrag,

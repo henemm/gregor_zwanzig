@@ -38,6 +38,7 @@ const ladeSvelte = async (datei: string): Promise<any> => (await import(pathToFi
 
 const zeileProps = (id: string) => ({
 	id,
+	context: 'route',
 	name: id,
 	eig: EIG[id],
 	eintrag: { enabled: true },

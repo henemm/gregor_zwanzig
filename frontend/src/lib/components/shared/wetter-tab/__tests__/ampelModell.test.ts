@@ -465,8 +465,8 @@ describe('#2946: Sichtweite-Zeile nennt die Einheit der Grenzwerte (m), nicht di
 
 	test('ac1_ac3_untertitel_visibility_m_minimum_in_de_und_en', async () => {
 		const { m, eig } = await umgebung();
-		const de = m.untertitel('visibility', eig.visibility, () => 'Minimum');
-		const en = m.untertitel('visibility', eig.visibility, () => 'minimum');
+		const de = m.untertitel('visibility', eig.visibility, () => 'Minimum', 'route');
+		const en = m.untertitel('visibility', eig.visibility, () => 'minimum', 'route');
 		assert.equal(de, 'm · Minimum', `AC-1: Untertitel DE „${de}“`);
 		assert.equal(en, 'm · minimum', `AC-3: Untertitel EN „${en}“ (Einheiten-Token sprachneutral)`);
 		assert.ok(!de.includes('km') && !en.includes('km'));
@@ -488,7 +488,8 @@ describe('#2946: Sichtweite-Zeile nennt die Einheit der Grenzwerte (m), nicht di
 			if (id === 'visibility') continue;
 			assert.equal(k.threshold_unit, k.unit, `AC-5/AC-6: ${id} threshold_unit == unit`);
 			const z = m.gruenZeile({ lower: { yellow: 1 } }, eig[id]);
-			assert.equal(z.werte.einheit, k.unit, `AC-5: ${id} Gruenzeile-Einheit unveraendert`);
+			// #3947: die Grenzen dieser zwei Größen sind relativ zur Höhe und heißen „m rel.“.
+			assert.equal(z.werte.einheit, ['freezing_level', 'snowfall_limit'].includes(id) ? 'm rel.' : k.unit, `AC-5: ${id} Gruenzeile-Einheit`);
 			geprueft++;
 		}
 		assert.ok(geprueft >= 10, 'Messaufbau: zu wenige Metriken im Katalog');
@@ -501,7 +502,7 @@ describe('#2946: Sichtweite-Zeile nennt die Einheit der Grenzwerte (m), nicht di
 		const eig = m.eigenschaftenAusKatalog(alt);
 		const z = m.gruenZeile({ lower: { yellow: 1000 } }, eig.visibility);
 		assert.equal(z.werte.einheit, 'km', 'AC-7: ohne threshold_unit gilt unit (Rueckfall)');
-		assert.equal(m.untertitel('temperature', eig.temperature, () => 'x'), '°C · x', 'AC-7: keine leere Einheit');
+		assert.equal(m.untertitel('temperature', eig.temperature, () => 'x', 'route'), '°C · x', 'AC-7: keine leere Einheit');
 	});
 
 	test('ac7_eigenschaften_ohne_threshold_unit_direkt_einheit_ist_unit', async () => {
@@ -516,7 +517,7 @@ describe('#2946: Sichtweite-Zeile nennt die Einheit der Grenzwerte (m), nicht di
 
 		const z = m.gruenZeile({ lower: { yellow: 0 }, upper: { yellow: 30 } }, ohne);
 		assert.equal(z.werte.einheit, '°C', 'AC-7: Gruenzeile ohne threshold_unit nennt unit');
-		assert.equal(m.untertitel('temperature', ohne, () => 'x'), '°C · x', 'AC-7: Untertitel ohne threshold_unit nennt unit');
+		assert.equal(m.untertitel('temperature', ohne, () => 'x', 'route'), '°C · x', 'AC-7: Untertitel ohne threshold_unit nennt unit');
 		const s = m.erklaersatz('temperature', { enabled: true, alarm_ab: 'red', upper: { yellow: 30, orange: 33, red: 36 } }, ohne);
 		assert.equal(s.art, 'normal');
 		assert.equal(s.werte.einheit, '°C', 'AC-7: Erklaersatz ohne threshold_unit nennt unit');
