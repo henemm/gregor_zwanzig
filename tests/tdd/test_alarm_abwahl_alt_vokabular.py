@@ -14,32 +14,33 @@ dort `standard` -> die Regel entsteht trotz Abwahl.
 PRUEFORT = WIRKORT. Gefahren wird die echte Produktionskette wie in
 `compare_preset_access.py:33`: Preset-Datei unter `briefings/<id>.json` ->
 `load_compare_presets` -> `compare_preset_to_dict` (der Roh-Dict, den der
-Alarm-Pfad liest) -> `CompareAlertService._build_eval_config` ->
-`expand_per_metric_levels` mit denselben drei Argumenten wie
-`alert_test_service._vergleich_regeln` (Test-Alarm). Kein `Mock()`/`patch()`.
+Alarm-Pfad liest) -> `alert_test_service._vergleich_regeln` (Test-Alarm).
+Kein `Mock()`/`patch()`.
+
+SEIT #3960 sind die alten Stufen nur noch gespeichert: der Ladepfad uebersetzt
+Alt-Schluessel weiter (AC-2 bis AC-9), die Regelmenge des Test-Alarms ist aber
+immer die eines Presets ohne `metric_alert_levels`; abgewaehlt wird im Reiter
+Wetter bzw. mit „Alarm ab: Nie“. Die Regel-Haelften von AC-1, AC-2 und AC-10
+sind entsprechend umgestellt.
 
 Die Faelle fuer den Normalisierer (AC-4/5/9) stehen in der gemeinsamen Fixture
 `tests/fixtures/metric_alert_levels_alt_vokabular/faelle.json`, die auch der
 Go-Test liest (Go <-> Python-Paritaet).
 
 RED (schlaegt HEUTE fehl):
-  - test_temp_max_off_alt_schluessel_erzeugt_keine_regel          (AC-1)
-  - test_temp_max_off_alt_schluessel_ohne_active_metrics          (AC-1, Rueckfallpfad)
-  - test_gust_off_alt_schluessel_gilt_unter_alarm_namen           (AC-2)
+  - test_gust_off_alt_schluessel_steht_unter_alarm_namen          (AC-2)
   - test_neu_schluessel_gewinnt_alt_wird_entfernt                 (AC-3)
   - test_normalisierer_faelle_aus_gemeinsamer_fixture             (AC-4/AC-9)
   - test_normalisierer_zweiter_lauf_ist_no_op                     (AC-5)
   - test_nur_wind_chill_ergibt_leere_map_und_standard_satz        (AC-6, Map-Haelfte)
   - test_trip_ladepfad_uebersetzt_summary_und_snow_line           (AC-7)
-  - test_cape_off_alt_schluessel_entfernt_cape_regel              (AC-10)
+  - test_alte_abwahl_aendert_die_regelmenge_nicht                 (#3960)
 
 GUARD (HEUTE gruen, darf nicht kippen):
   - test_trip_ohne_alt_schluessel_bleibt_unveraendert             (AC-7, zweite Haelfte)
   - test_uebersetzungstabelle_deckt_sich_mit_katalog              (AC-8)
   - test_produktionstabelle_gleicht_fixture_tabelle               (AC-8/AC-9)
   - AC-6 Regel-Haelfte (Regelmenge == Standard-Satz) innerhalb des AC-6-Tests
-  - AC-10 zweite Haelfte: bestehende
-    `test_compare_alert_missing_active_metrics_with_levels.py` (CAPE bleibt)
 
 Pfadregel #1409: Prueflinge und Fixture RELATIV ZU DIESER DATEI aufloesen.
 """
@@ -54,14 +55,12 @@ from pathlib import Path
 _REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(_REPO / "src"))
 
-from app.config import Settings  # noqa: E402
 from app.loader import (  # noqa: E402
     _ALT_ALERT_LEVEL_KEYS, compare_preset_to_dict, load_compare_presets,
     load_trip_from_dict,
 )
 from app.metric_catalog import _METRICS_BY_ID, alert_metric_for  # noqa: E402
-from services.alert_preset import expand_per_metric_levels  # noqa: E402
-from services.compare_alert import CompareAlertService  # noqa: E402
+from services.alert_test_service import _vergleich_regeln  # noqa: E402
 
 _FIXTURE = _REPO / "tests" / "fixtures" / "metric_alert_levels_alt_vokabular" / "faelle.json"
 _USER = "tdd-1981"
@@ -112,19 +111,8 @@ def _geladene_levels(data_root: Path) -> dict:
 
 
 def _regel_namen(data_root: Path) -> list[str]:
-    """Regelmenge GENAU wie der Test-Alarm des Vergleichs sie bildet."""
-    service = CompareAlertService(
-        settings=Settings(smtp_host="dummy.invalid", smtp_user="dummy",
-                          smtp_pass="dummy", mail_to="dummy@example.com"),
-        user_id=_USER,
-    )
-    config = service._build_eval_config(_geladen(data_root), 120, {})
-    regeln = expand_per_metric_levels(
-        config.metric_alert_levels or {},
-        display_config=config.display_config,
-        supplement_missing_levels=config.supplement_missing_levels,
-    )
-    return sorted(str(r.metric) for r in regeln)
+    """Regelmenge des Test-Alarms zum geladenen Vergleich."""
+    return sorted(str(r.metric) for r in _vergleich_regeln(_geladen(data_root)))
 
 
 def _lade_levels_ueber_loader(tmp_path: Path, levels: dict, unterordner: str) -> dict:
@@ -133,52 +121,32 @@ def _lade_levels_ueber_loader(tmp_path: Path, levels: dict, unterordner: str) ->
     return _geladene_levels(root)
 
 
-# ══════════════════════════════ AC-1 ═════════════════════════════════════════
+# ══════════════════ #3960 (loest die Regel-Haelften AC-1/2/10 ab) ═════════════
 
-def test_temp_max_off_alt_schluessel_erzeugt_keine_regel(tmp_path):
-    """AC-1 GIVEN ein Vergleich mit `temp_max_c: "off"` (Alt-Vokabular) und
-    aktiver Temperatur im Editor WHEN geladen und die Regelbildung am Wirkort
-    laeuft THEN entsteht keine `temperature_max`-Regel."""
-    _schreibe_preset(tmp_path, {"temp_max_c": "off"}, _ACTIVE_ALLE)
-
-    namen = _regel_namen(tmp_path)
-
-    assert "temperature_max" not in namen, (
-        "Abwahl wirkt nicht: `temp_max_c: off` ist gespeichert, trotzdem "
-        f"entsteht eine `temperature_max`-Regel. Regeln: {namen!r}"
-    )
-
-
-def test_temp_max_off_alt_schluessel_ohne_active_metrics(tmp_path):
-    """AC-1 (Rueckfallpfad #1971) GIVEN Alt-Preset ohne `active_metrics` mit
-    `temp_max_c: "off"` WHEN Regelbildung THEN keine `temperature_max`-Regel
-    (das Nachfuellen `supplement_missing_levels` darf die Abwahl nicht
-    ueberschreiben, nur weil sie unter dem Alt-Schluessel steht)."""
-    _schreibe_preset(tmp_path, {"temp_max_c": "off"}, None)
-
-    namen = _regel_namen(tmp_path)
-
-    assert "temperature_max" not in namen, (
-        "Abwahl wirkt im Rueckfallpfad nicht: `temp_max_c: off` gespeichert, "
-        f"Nachfuellen erzeugt `temperature_max`. Regeln: {namen!r}"
-    )
+@pytest.mark.parametrize("active_metrics", [_ACTIVE_ALLE, None])
+@pytest.mark.parametrize("alt", ["temp_max_c", "gust_max_kmh", "cape_max_jkg"])
+def test_alte_abwahl_aendert_die_regelmenge_nicht(tmp_path, alt, active_metrics):
+    """GIVEN eine alte Abwahl (`<alt>: "off"`) mit und ohne `active_metrics`
+    WHEN geladen und der Test-Alarm seine Regeln bildet THEN dieselbe Regelmenge
+    wie ohne gespeicherte Stufe."""
+    mit, ohne = tmp_path / "mit", tmp_path / "ohne"
+    _schreibe_preset(mit, {alt: "off"}, active_metrics)
+    _schreibe_preset(ohne, None, active_metrics)
+    assert _regel_namen(ohne), "Kontrolle: ohne Stufe muessen Regeln entstehen"
+    assert _regel_namen(mit) == _regel_namen(ohne)
 
 
 # ══════════════════════════════ AC-2 ═════════════════════════════════════════
 
-def test_gust_off_alt_schluessel_gilt_unter_alarm_namen(tmp_path):
+def test_gust_off_alt_schluessel_steht_unter_alarm_namen(tmp_path):
     """AC-2 (Python) GIVEN `gust_max_kmh: "off"` WHEN geladen THEN steht die
-    gespeicherte Stufe unter `wind_gust` -- und genau diese Stufe wirkt."""
+    gespeicherte Stufe unter `wind_gust`."""
     _schreibe_preset(tmp_path, {"gust_max_kmh": "off"}, _ACTIVE_ALLE)
 
     levels = _geladene_levels(tmp_path)
-    namen = _regel_namen(tmp_path)
 
     assert levels == {"wind_gust": "off"}, (
         f"Gespeicherte Stufe nicht unter dem Alarm-Namen: {levels!r}"
-    )
-    assert "wind_gust" not in namen, (
-        f"`wind_gust` ist abgewaehlt, Regel entsteht trotzdem: {namen!r}"
     )
 
 
@@ -240,7 +208,7 @@ def test_normalisierer_zweiter_lauf_ist_no_op(tmp_path):
 def test_nur_wind_chill_ergibt_leere_map_und_standard_satz(tmp_path):
     """AC-6 GIVEN nur `wind_chill_min_c: off` WHEN geladen und Regelbildung
     THEN ist die Map leer und die Regelmenge gleich der eines Presets ohne
-    `metric_alert_levels` (Rueckfall `or _STANDARD_METRIC_LEVELS`)."""
+    `metric_alert_levels`."""
     mit = tmp_path / "mit"
     ohne = tmp_path / "ohne"
     _schreibe_preset(mit, {"wind_chill_min_c": "off"}, None)
@@ -322,28 +290,6 @@ def test_uebersetzungstabelle_deckt_sich_mit_katalog():
                for alt, ids in identitaeten.items()}
     assert katalog == tabelle, f"Tabelle {tabelle!r} != Katalog {katalog!r}"
     assert [alt for alt, neu in tabelle.items() if neu is None] == ["wind_chill_min_c"]
-
-
-# ══════════════════════════════ AC-10 ════════════════════════════════════════
-
-def test_cape_off_alt_schluessel_entfernt_cape_regel(tmp_path):
-    """AC-10 GIVEN `cape_max_jkg: off` in einem Alt-Vergleich WHEN Regelbildung am
-    Wirkort THEN fehlt die `cape`-Regel. (Dass Alt-Vergleiche OHNE
-    `metric_alert_levels` CAPE behalten, bewacht der #1971-Bestandstest.)"""
-    # Alt-Vergleich OHNE `active_metrics`: nur dort entsteht die CAPE-Regel
-    # (#1971 AC-6) -- CAPE ist nicht waehlbar und fehlt im #961-Backfill, mit
-    # `active_metrics` waere der Test schon vor dem Fix vakuum-gruen.
-    kontrolle = tmp_path / "kontrolle"
-    _schreibe_preset(kontrolle, {"wind_gust": "standard"}, None)
-    assert "cape" in _regel_namen(kontrolle), "Kontrolle: CAPE-Regel muss entstehen"
-
-    _schreibe_preset(tmp_path, {"cape_max_jkg": "off"}, None)
-
-    namen = _regel_namen(tmp_path)
-
-    assert "cape" not in namen, (
-        f"`cape_max_jkg: off` gespeichert, `cape`-Regel entsteht trotzdem: {namen!r}"
-    )
 
 
 # ══════════════════════════════ F001 (Nachtrag) ══════════════════════════════

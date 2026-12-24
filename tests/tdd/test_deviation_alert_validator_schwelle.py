@@ -410,7 +410,6 @@ from i18n import catalog as kat
 import app.metric_catalog as mc
 import services.alert_test_service as ats
 import services.alert_preset as ap
-import services.compare_alert as ca
 texte = kat.get_catalog().texte
 for lang in ("de", "en"):
     for k in list(texte[lang]):
@@ -421,7 +420,6 @@ def _verboten(*a, **k):
 mc.get_metric = mc.get_alert_label = _verboten
 ats._RUECKFALL.threshold = 999.0
 ap._PRESET_TABLE.clear()
-ca._STANDARD_METRIC_LEVELS.clear()
 sys.argv = [{skript!r}, *{argv!r}]
 runpy.run_path({skript!r}, run_name="__main__")
 """

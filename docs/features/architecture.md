@@ -588,7 +588,9 @@ Scheibe 3 (#1170). Scheduler: `POST /api/scheduler/compare-alert-checks`, Go-Cro
      die Empfindlichkeitsstufe (`entspannt`/`standard`/`sensibel`) entscheidet, welches Niveau
      erreicht bzw. verlassen werden muss — symmetrisch für Verschärfung UND Entwarnung. Vorher
      trug die Stufen-Tabelle für alle drei Stufen denselben Delta-Wert `1`, wodurch kein
-     Stufensprung um genau eine Stufe meldete (löst ADR-0040 ab).
+     Stufensprung um genau eine Stufe meldete (löst ADR-0040 ab). **Überholt:** seit #2793 S2b
+     folgt der Gewitter-Alarm der Ampel „Alarm ab“ (ADR-0106), seit #3960 auch der Alarm
+     „Beginn früher/später“; die Empfindlichkeitsstufen wirken auf keinen Alarm mehr.
    - `AlertEvent.threshold` ist immer die Δ-Auslöseschwelle, nie ein Absolut-Referenzwert — „über/unter Schwelle" heißt `abs(value_to − value_from) ≥ threshold` (ADR-0013)
 
 4. **Kanonischer Alert-Render-Pfad (Issue #917)**
@@ -745,8 +747,9 @@ Scheibe 3 (#1170). Scheduler: `POST /api/scheduler/compare-alert-checks`, Go-Cro
      Zwischen #1444 S1 (2026-08-01) und #1460 T1 gab es kurzzeitig einen eigenen
      Korridor-Wächter (`services/corridor_threshold.py::evaluate_corridor_thresholds()`,
      ADR-0040), der eine gerissene Grenze unabhängig von der Empfindlichkeitsstufe meldete.
-     Das ist zurückgebaut: Die Empfindlichkeitsstufe (`metric_alert_levels`: entspannt/
-     standard/sensibel) ist wieder der EINZIGE Alarm-Regler (ADR-0009/ADR-0013 bestätigt).
+     Das ist zurückgebaut (ADR-0009/ADR-0013 bestätigt). Alarm-Regler war danach die
+     Empfindlichkeitsstufe (`metric_alert_levels`), heute ist es allein „Alarm ab“ der
+     Profil-Ampel (ADR-0106; die alten Stufen wirken seit #3960 nicht mehr).
      Der Aufruf von `_evaluate_corridors()` in `trip_alert.py` ist entfernt; `corridor_hits`
      ist strukturell immer leer, der Render-Vertrag (`CorridorEvent`) bleibt bestehen, wird
      aber nie mehr gefüttert. `corridor_threshold.py` blieb zunächst ohne Aufrufer im Repo.

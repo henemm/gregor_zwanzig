@@ -780,7 +780,7 @@ def send_deviation_trip_schwelle_mail(settings: Settings, token: str, lang: str 
 
 
 def send_deviation_compare_schwelle_mail(settings: Settings, token: str, lang: str = "de") -> bool:
-    """#3692: Orts-Vergleich mit Schwellen-Ereignissen aus ``metric_alert_levels``."""
+    """#3692: Orts-Vergleich mit Schwellen-Ereignissen der gewaehlten Groessen."""
     preset = _dev_fixture("vergleich-schwelle")
     changes = _schwellen_beispiele(preset)
     entities, anker = [], {}

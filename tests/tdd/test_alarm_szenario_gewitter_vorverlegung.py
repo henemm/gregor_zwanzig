@@ -57,14 +57,12 @@ def _utc(stunde: int) -> datetime:
     return datetime(TAG.year, TAG.month, TAG.day, stunde, 0)
 
 
-def _gewitter_trip(trip_id: str, *, onset_level: str) -> Trip:
-    """Trip, dessen Weather-Tab Gewitter beobachtet und dessen
-    `metric_alert_levels["thunder_onset"]` auf `onset_level` steht.
+def _gewitter_trip(trip_id: str, *, alarm_ab: str) -> Trip:
+    """Trip, dessen Weather-Tab Gewitter beobachtet und dessen „Alarm ab“ fuer
+    Gewitter auf `alarm_ab` steht (#3960, vorher die Stufe `thunder_onset`).
 
-    `metrics=[thunder]` ist Pflicht (#961 "Deaktivieren-Luecke":
-    `expand_per_metric_levels()` ueberspringt einen Level-Eintrag, dessen
-    Katalog-Metrik auf dem Weather-Tab nicht aktiv ist) — und genau EINE
-    aktive Metrik, damit der Backfill keine zweite Alarmquelle einschaltet.
+    `metrics=[thunder]` ist Pflicht (#961: eine nicht aktive Metrik meldet nie)
+    — und genau EINE aktive Metrik, damit keine zweite Groesse alarmiert.
     """
     wp = Waypoint(id="G1", name="Start", lat=ISLAND_LAT, lon=ISLAND_LON,
                   elevation_m=1000.0)
@@ -74,7 +72,7 @@ def _gewitter_trip(trip_id: str, *, onset_level: str) -> Trip:
         display_config=UnifiedWeatherDisplayConfig(
             trip_id=trip_id,
             metrics=[MetricConfig(metric_id="thunder", enabled=True)],
-            metric_alert_levels={"thunder_onset": onset_level},
+            ampel={"template": "allgemein", "metrics": {"thunder": {"alarm_ab": alarm_ab}}},
         ),
     )
     trip.report_config = TripReportConfig(
@@ -124,7 +122,7 @@ def test_ac5_gewitterbeginn_von_17_auf_15_uhr_loest_genau_einen_alarm_aus():
     uid = _uid("ac5")
     try:
         _clean_user(uid)
-        lauf = _lauf(uid, _gewitter_trip("trip-2050-s2a-ac5", onset_level="standard"))
+        lauf = _lauf(uid, _gewitter_trip("trip-2050-s2a-ac5", alarm_ab="orange"))
         assert lauf.triggered_count == 1, (
             f"AC-5: die Vorverlegung {ANKER_STUNDE}:00 -> {FRISCH_STUNDE}:00 muss "
             f"ueber die echte Ausloeseentscheidung GENAU EINEN Alarm ergeben. "
@@ -145,7 +143,7 @@ def test_ac6_alarmtext_nennt_beide_uhrzeiten_und_die_richtung_nach_vorne():
     uid = _uid("ac6")
     try:
         _clean_user(uid)
-        lauf = _lauf(uid, _gewitter_trip("trip-2050-s2a-ac6", onset_level="standard"))
+        lauf = _lauf(uid, _gewitter_trip("trip-2050-s2a-ac6", alarm_ab="orange"))
         assert lauf.telegram, (
             f"AC-6 Vorbedingung: der Lauf muss ueber Telegram ausliefern "
             f"(triggered_count={lauf.triggered_count})."
@@ -171,7 +169,7 @@ def test_ac6_alarmtext_nennt_beide_uhrzeiten_und_die_richtung_nach_vorne():
 
 
 def test_ac7_abgeschalteter_alarmtyp_verhindert_den_alarm_bei_gleicher_wetterlage():
-    """AC-7: identischer Lauf zu AC-5, nur `metric_alert_levels`-Level "off"
+    """AC-7: identischer Lauf zu AC-5, nur „Alarm ab“ fuer Gewitter auf „Nie“
     -> KEIN Alarm, obwohl die Wetterdaten unveraendert denselben
     Gewitterbeginn-Sprung zeigen. Die Positivkontrolle (aktiver Level, eigene
     `user_id`) laeuft im selben Test: ohne sie waere die Gegenprobe auch dann
@@ -181,7 +179,7 @@ def test_ac7_abgeschalteter_alarmtyp_verhindert_den_alarm_bei_gleicher_wetterlag
         _clean_user(uid)
         _clean_user(kontrolle)
         lauf_kontrolle = _lauf(
-            kontrolle, _gewitter_trip("trip-2050-s2a-ac7", onset_level="standard"),
+            kontrolle, _gewitter_trip("trip-2050-s2a-ac7", alarm_ab="orange"),
         )
         assert lauf_kontrolle.triggered_count == 1, (
             "AC-7 Positivkontrolle: derselbe Aufbau MIT aktivem Level muss "
@@ -189,9 +187,9 @@ def test_ac7_abgeschalteter_alarmtyp_verhindert_den_alarm_bei_gleicher_wetterlag
             "die Gegenprobe unten nichts."
         )
 
-        lauf = _lauf(uid, _gewitter_trip("trip-2050-s2a-ac7", onset_level="off"))
+        lauf = _lauf(uid, _gewitter_trip("trip-2050-s2a-ac7", alarm_ab="never"))
         assert lauf.triggered_count == 0, (
-            f"AC-7: bei abgeschaltetem `thunder_onset`-Level darf die "
+            f"AC-7: bei „Alarm ab: Nie“ fuer Gewitter darf die"
             f"Konfigurations-Weiche (beginn_regeln) den Alarmtyp gar nicht "
             f"erst auswerten. War triggered_count={lauf.triggered_count}."
         )

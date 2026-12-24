@@ -70,14 +70,13 @@ class AlertEvaluationConfig:
     cooldown_minutes: Optional[int] = 0
     quiet_from: Optional[str] = None
     quiet_to: Optional[str] = None
-    metric_alert_levels: Optional[dict] = None
     channels: Set[str] = field(default_factory=set)
     # Issue #1168 F001: Metrik-Auswahl des Abos (Reiter Wetter): welche Größen
     # alarmieren dürfen (Ampel und Beginn-Alarme). None = Auswahl unbekannt.
     display_config: Optional["UnifiedWeatherDisplayConfig"] = None
-    # Issue #1971: der Erbauer erklärt, dass `metric_alert_levels` nur eine
-    # TEIL-Angabe ist — ohne `display_config` gelten fehlende Beginn-Größen als
-    # 'standard' (`beginn_regeln`). Der Trip-Pfad lässt den Default `False`.
+    # Issue #1971: ohne `display_config` (Vergleich, der die Größen nie
+    # eingestellt hat) gelten alle Größen als gewählt, für Farbwechsel wie für
+    # Beginn-Alarme. Der Trip-Pfad lässt den Default `False`.
     supplement_missing_levels: bool = False
     # Issue #1726: Ortszone des Gegenstands fuer die Ruhezeit-Pruefung (Trip:
     # `anchor_tz`, Vergleich: `first_resolvable_tz`). `None` = der Erbauer

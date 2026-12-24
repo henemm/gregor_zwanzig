@@ -1,10 +1,10 @@
-"""Vertrags-Matrix Reiter Wetter × gespeicherte Alarm-Stufe (Issue #961).
+"""Vertrags-Matrix Reiter Wetter × „Alarm ab“ (Issue #961, #3960).
 
-    Ein Alarm feuert genau dann, wenn die Metrik im Reiter Wetter AKTIV ist und
-    ihre Stufe nicht 'off' ist (nie angefasst = 'standard').
+    Ein Beginn-Alarm feuert genau dann, wenn die Metrik im Reiter Wetter AKTIV
+    ist und ihr „Alarm ab“ nicht „Nie“ ist. Alte Stufen zählen nicht mehr.
 
-Seit #3946 gilt das nur noch für die beiden Beginn-Alarme; alle anderen Größen
-folgen der Ampel (Abwahl: `test_bug_alert_ignores_weather_tab_disable.py`).
+Die anderen Größen folgen der Ampel (Abwahl:
+`test_bug_alert_ignores_weather_tab_disable.py`).
 Geprüft am echten Weg `DeviationAlertEngine.evaluate`.
 
 Der Feld-Schutz (F001/F004) wirkt noch in der einen verbliebenen Ergänzung
@@ -31,14 +31,14 @@ def _dc(**aktiv: bool) -> UnifiedWeatherDisplayConfig:
         metrics=[MetricConfig(metric_id=m, enabled=an) for m, an in aktiv.items()])
 
 
-@pytest.mark.parametrize("stufe", [None, "standard", "off"])
+@pytest.mark.parametrize("alarm_ab", ["never", "yellow", "orange", "red"])
 @pytest.mark.parametrize("aktiv", [True, False], ids=["an", "aus"])
-@pytest.mark.parametrize("metrik,katalog_id,feld", [
-    ("thunder_onset", "thunder", "thunder_onset_utc"),
-    ("precipitation_heavy_onset", "precipitation", "precip_heavy_onset_utc"),
+@pytest.mark.parametrize("katalog_id,feld", [
+    ("thunder", "thunder_onset_utc"),
+    ("precipitation", "precip_heavy_onset_utc"),
 ])
-def test_beginn_alarm_genau_bei_aktiver_metrik_und_stufe_nicht_off(
-    metrik, katalog_id, feld, aktiv, stufe,
+def test_beginn_alarm_genau_bei_aktiver_metrik_und_alarm_ab_nicht_nie(
+    katalog_id, feld, aktiv, alarm_ab,
 ):
     def punkt(stunde: int) -> PointWeatherData:
         return PointWeatherData(
@@ -46,11 +46,11 @@ def test_beginn_alarm_genau_bei_aktiver_metrik_und_stufe_nicht_off(
             aggregated=SegmentWeatherSummary(**{feld: datetime(2026, 7, 1, stunde)}),
             fetched_at=datetime.now(timezone.utc), provider="tdd-961")
 
-    config = AlertEvaluationConfig(
-        metric_alert_levels={} if stufe is None else {metrik: stufe},
-        display_config=_dc(**{katalog_id: aktiv}), ampel=resolve_ampel({}))
+    ampel = resolve_ampel({"display_config": {"ampel": {
+        "template": "allgemein", "metrics": {katalog_id: {"alarm_ab": alarm_ab}}}}})
+    config = AlertEvaluationConfig(display_config=_dc(**{katalog_id: aktiv}), ampel=ampel)
     changes = DeviationAlertEngine().evaluate([punkt(15)], [punkt(14)], config, {}).changes
-    assert [c.metric for c in changes] == ([feld] if aktiv and stufe != "off" else [])
+    assert [c.metric for c in changes] == ([feld] if aktiv and alarm_ab != "never" else [])
 
 
 def _schwellen(levels: dict, **aktiv: bool) -> dict[str, float]:

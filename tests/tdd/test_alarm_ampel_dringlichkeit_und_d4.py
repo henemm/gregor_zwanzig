@@ -179,10 +179,11 @@ _BEGINN_UHR = datetime(2026, 8, 11, 6, 0, tzinfo=timezone.utc)
 
 
 def test_ac12_gewitter_beginnt_zwei_stunden_frueher_wie_vor_s2():
-    """AC-12 GIVEN aktiver Gewitterbeginn-Alarm („standard": ab 1 h frueher) /
+    """AC-12 GIVEN aktiver Gewitterbeginn-Alarm (ab 1 h frueher; seit #3960
+    ueber „Alarm ab“ der Groesse Gewitter statt der alten Stufe) /
     WHEN das Gewitter 2 h frueher beginnt / THEN derselbe Alarm wie vor S2.
 
-    Die Gewitter-Ampel ist hier „Nie", damit allein der Beginn zaehlt. Die Uhr
+    Der Lauf traegt keine Gewitterstufe, damit zaehlt allein der Beginn. Die Uhr
     steht fest (``_BEGINN_UHR``), damit der Test rund um die Uhr denselben
     Fall prueft; zusaetzlich zum Vorher-Stand mit ``HH:MM`` werden die
     Ortszeiten selbst geprueft (12:00 neu, 14:00 Anker -- Sommerzeit +2 h)."""
@@ -190,8 +191,7 @@ def test_ac12_gewitter_beginnt_zwei_stunden_frueher_wie_vor_s2():
 
     with freeze_time(_BEGINN_UHR):
         uid = _uid("ac12b")
-        trip = _trip("trip-ac12b", alarm_ab={"thunder": "never"}, metrics=("thunder",),
-                     levels={"thunder_onset": "standard", "thunder_level": "off"})
+        trip = _trip("trip-ac12b", alarm_ab={"thunder": "orange"}, metrics=("thunder",))
         t0 = datetime.now(timezone.utc)
         assert t0 == _BEGINN_UHR, "Voraussetzung: die feste Uhr greift im Pruefling."
         roh: list = []

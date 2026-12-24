@@ -203,7 +203,7 @@ def expand_per_metric_levels(
     display_config: "UnifiedWeatherDisplayConfig | None" = None,
     supplement_missing_levels: bool = False,
 ) -> list[AlertRule]:
-    """Konvertiert metric_alert_levels (metric → SensLevel) in AlertRule-Liste.
+    """Konvertiert Stufen (metric → SensLevel) in eine AlertRule-Liste.
 
     Level 'off' wird übersprungen. Nutzt die _PRESET_TABLE (Spalte je Stufe, _COL).
 

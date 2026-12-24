@@ -258,9 +258,10 @@ describe('AC-15: tripWetterAlarmAktiv folgt der Backend-Regel (kein fest „akti
 		assert.equal(await aktiv(trip(AUS, { display_config: { alert_preset: 'deaktiviert' } })), false);
 	});
 
-	test('metric_alert_levels nicht leer ⇒ true; leer ⇒ false', async () => {
-		assert.equal(await aktiv(trip(AUS, { display_config: { metric_alert_levels: { wind: 'standard' } } })), true);
-		assert.equal(await aktiv(trip(AUS, { display_config: { metric_alert_levels: {} } })), false);
+	test('#3960 AC-5: alte Stufen (metric_alert_levels) sind keine Alarmquelle', async () => {
+		for (const stufen of [{ wind: 'standard' }, { thunder_onset: 'sensibel', freezing_level: 'off' }, {}]) {
+			assert.equal(await aktiv(trip(AUS, { display_config: { metric_alert_levels: stufen } })), false, JSON.stringify(stufen));
+		}
 	});
 
 	test('Regel enabled=true ⇒ true; nur Regeln mit enabled=false ⇒ false', async () => {

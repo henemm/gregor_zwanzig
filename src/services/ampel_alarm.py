@@ -107,23 +107,25 @@ def _aktiv(feld: AmpelFeld, display_config, ergaenzen: bool, abgewaehlt: set) ->
     return is_alert_metric_active(feld.aktivierung, display_config)
 
 
+def alarm_ab_rang(ampel: dict, catalog_id: str) -> Optional[int]:
+    """„Alarm ab" einer Groesse als Rang; ``None`` = kein Alarm („Nie" oder
+    kein Eintrag). Gilt fuer Farbwechsel und Beginn-Alarme (Issue #3960)."""
+    return _ALARM_AB_RANG.get((ampel["metrics"].get(catalog_id) or {}).get("alarm_ab"))
+
+
 def alarmfaehige_felder(
-    ampel: dict, display_config, ergaenzen: bool, stufen: Optional[dict] = None,
+    ampel: dict, display_config, ergaenzen: bool,
 ) -> list[tuple[AmpelFeld, int]]:
     """Die Ampel-Felder, die die Engine prueft, mit ihrem „Alarm ab"-Rang:
     ``alarm_ab`` != never in der aufgeloesten Ampel UND aktiv laut
     ``display_config``. EINE Quelle fuer ``ampel_changes`` und das
-    Alarmquellen-Gate in ``trip_alert`` (Issue #2794 AC-29). ``stufen`` =
-    ``metric_alert_levels``: „off" schaltet die Nullgradgrenze weiter ab
-    (Issue #3944; ``snow_line`` ist ihr Altschluessel, ADR-0019)."""
+    Alarmquellen-Gate in ``trip_alert`` (Issue #2794 AC-29)."""
     from services.alert_preset import explicitly_disabled_fields
 
     abgewaehlt = explicitly_disabled_fields(display_config)
-    if (stufen or {}).get("freezing_level", (stufen or {}).get("snow_line")) == "off":
-        abgewaehlt.add("freezing_level_m")
     felder = []
     for feld in AMPEL_FELDER:
-        ab = _ALARM_AB_RANG.get((ampel["metrics"].get(feld.catalog_id) or {}).get("alarm_ab"))
+        ab = alarm_ab_rang(ampel, feld.catalog_id)
         if ab is not None and _aktiv(feld, display_config, ergaenzen, abgewaehlt):
             felder.append((feld, ab))
     return felder
@@ -298,8 +300,7 @@ def ampel_changes(cached, fresh, config, alert_state: dict, ampel: dict) -> list
     from app.ampel import AMPEL_OHNE_STUNDE, ampel_mit_bezug
     from services.weather_change_detection import _peak_occurred_at
 
-    felder = alarmfaehige_felder(ampel, config.display_config, config.supplement_missing_levels,
-                                 config.metric_alert_levels)
+    felder = alarmfaehige_felder(ampel, config.display_config, config.supplement_missing_levels)
     fresh_by_id = {p.id: p for p in fresh}
     changes: list[WeatherChange] = []
     for alt in cached:

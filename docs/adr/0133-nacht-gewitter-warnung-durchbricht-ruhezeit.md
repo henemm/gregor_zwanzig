@@ -15,6 +15,12 @@ Ob eine Warnung vor nächtlichen Gewittern gebraucht wird, hängt vom Schlafplat
 3. **Ruhezeit-Ausnahme, eng.** Genau diese Nacht-Gewitter-Warnung ignoriert die Ruhezeit. Alle anderen Alarme (Änderung, Radar, amtlich) bleiben in der Ruhezeit zurückgehalten wie bisher; die Ruhezeit-Stufe (`_is_quiet_hours`) bleibt unverändert und wird vom Nacht-Pfad nie aufgerufen.
 4. **Kein eigener Versandweg.** Kanäle, Kanal-Schwellen, Sperrzeit (eigener Topf `nacht`, Verschärfung geht durch), Tages-Obergrenze, Ereignis-Identität (einmal je Gewitter, neu bei Verschärfung oder neuem Beginn) und Alarm-Protokoll sind die bestehenden; alle vier Kanäle tragen dieselbe Aussage („nachts ab HH“, Katalog de/en).
 
+### Nachtrag 2026-12-24 · Schwelle fest ab „hoch“ (Issue #3961)
+
+- Ersetzt in Nr. 2 die „Schwelle der vorhandenen Gewitter-Empfindlichkeit“: Die Nacht-Gewitter-Warnung meldet immer ab Stufe „hoch“ (der bisherige Wert von „standard“). Die alte Empfindlichkeitsstufe hat keine Oberfläche mehr und wirkt auf keinen Alarm (ADR-0106, Nachtrag 2026-12-24); „sensibel“ meldete zuvor schon ab „mittel“.
+- „Alarm ab“ der Gewitter-Ampel ändert die Nacht-Warnung nicht, auch nicht „Nie“: Ein- und ausgeschaltet wird sie allein mit dem Häkchen der Etappe.
+- Folge für Nr. 4: „Neu bei Verschärfung“ kann innerhalb der Nacht-Warnung nicht mehr eintreten, weil „hoch“ die höchste Stufe ist. Neu gemeldet wird bei neuem Beginn; die Verschärfung zählt noch gegenüber einer geringeren Vormeldung einer anderen Alarmart.
+
 ## Verworfene Alternativen
 
 - **Ruhezeit-Ausnahme für alle Alarmarten:** widerspricht #1955 und geht über den Bedarf hinaus.

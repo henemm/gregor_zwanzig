@@ -841,19 +841,17 @@ Gewitter **Nie · Orange · Rot**. Ein Alarm kommt, wenn die Ampelstufe gegenüb
 löst nie einen Alarm aus (ADR-0106, Präzisierung P2). Die früheren Empfindlichkeitsstufen
 (entspannt/standard/sensibel, ADR-0043) sind als Einstellung für den Gewitter-Alarm entfallen
 und wurden per Read-Modify-Write in „Alarm ab“ überführt (ADR-0106 Nr. 7, Präzisierung P3).
-Der gespeicherte Wert `display_config.metric_alert_levels` bleibt im Datenbestand und wird noch
-an drei Stellen gelesen: von der Δ-Logik des Gewitter-Beginns (ADR-0106 D4), als Schwelle der
-Nacht-Gewitter-Warnung (Abschnitt 7.3, ADR-0133 Nr. 2; `_reach_min` in
-`src/services/trip_alert_night.py`) und beim Test-Alarm eines Orte-Abos zur Auswahl der
-Beispiel-Änderungen (`_vergleich_regeln` in `src/services/alert_test_service.py`). Ein gesetzter
-Wert zählt außerdem weiter als vorhandene Alarmquelle (`has_metric_levels` in
-`src/services/trip_alert.py`).
+Der gespeicherte Wert `display_config.metric_alert_levels` bleibt im Datenbestand, wird seit
+#3960/#3961 (2026-12-24) aber von keinem Alarm mehr gelesen: Der Alarm „Gewitter beginnt früher
+oder später“ folgt ebenfalls „Alarm ab“ (Nie = aus; sonst ab 1 h früher und ab 3 h später), die
+Nacht-Gewitter-Warnung meldet fest ab „hoch“ (Abschnitt 7.3), der Test-Alarm eines Orte-Abos nimmt
+immer den Standard-Satz, und ein gesetzter Wert zählt nicht mehr als Alarmquelle.
 
 Trip und Orte nutzen dieselbe Maschinerie (`src/services/ampel_alarm.py` `ampel_changes()`, aufgerufen
 aus `DeviationAlertEngine` in `src/services/deviation_alert_engine.py`) — nur der Ablageort der
-Einstellung unterscheidet sich. Das entspricht der Teilungspflicht. Auf der Δ-Logik bleibt nur der
-Gewitter-Beginn (`thunder_onset`, eine der vier Δ-Metriken neben `freezing_level`, `snow_line` und
-`precipitation_heavy_onset`).
+Einstellung unterscheidet sich. Das entspricht der Teilungspflicht. Mit fester Zeit-Schwelle statt
+Farbwechsel melden nur noch die beiden Beginn-Größen (`thunder_onset` und
+`precipitation_heavy_onset`); ein- und ausgeschaltet werden auch sie über „Alarm ab“.
 
 ### 7.2 🔴 Drei getrennte Alarme für dasselbe Gewitter
 
@@ -879,7 +877,7 @@ Gewitter, die Stufe sagt „kein" — siehe Abschnitt 5).
 
 Eine vierte Alarmart, nur für Etappen mit gesetztem Häkchen „Nacht nach dieser Etappe überwachen“ (Standard aus):
 
-- **Auslöser:** Gewitter in den Nachtstunden am Etappenziel (Ende des Ziel-Segments bis 06:00 Ortszeit des Folgetags). Schwelle ist der gespeicherte Empfindlichkeitswert des Trips für Gewitter (`display_config.metric_alert_levels`, ADR-0133 Nr. 2): „entspannt“ und „standard“ ab Stufe „hoch“, „sensibel“ ab „mittel“, ohne Wert „standard“ (`ORDINAL_LEVEL_BOUNDS` in `src/services/alert_preset.py`). Die Ampel „Alarm ab“ (7.1) wirkt hier nicht.
+- **Auslöser:** Gewitter in den Nachtstunden am Etappenziel (Ende des Ziel-Segments bis 06:00 Ortszeit des Folgetags). Gemeldet wird immer ab Stufe „hoch“ (ADR-0133 Nachtrag, #3961; `_REACH_MIN` in `src/services/trip_alert_night.py`); die frühere Empfindlichkeit des Trips wirkt nicht mehr. Die Ampel „Alarm ab“ (7.1) wirkt hier nicht.
 - **Einmal je Gewitter:** neu gemeldet nur bei höherer Stufe oder nach neuem Beginn. Sperrzeit und Tages-Obergrenze gelten wie bei jedem Alarm.
 - **Ruhezeit:** einzige Ausnahme (ADR-0133, ergänzt ADR-0021). Alle anderen Alarme bleiben in der Ruhezeit zurückgehalten.
 - **Kanäle:** alle vier, gleiche Aussage „nachts ab HH:MM“.

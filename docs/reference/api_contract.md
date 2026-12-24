@@ -1472,7 +1472,7 @@ ampel = { template: "<vorlagen-id>",
           thunder: { mittel: "yellow"|"orange"|"red", hoch: "orange"|"red" } }
 ```
 
-- **Vergleich:** oben `Wert >= Grenze`, unten `Wert < Grenze` (wie `severity_from_thresholds`); `null` = offen. `alarm_ab` und Vorlagen-IDs sind Protokoll-Token (nie uebersetzt); Seit #2793 S2b entscheidet `alarm_ab` über den Abweichungs-Alarm (ADR-0106 P4): Alarm, wenn die Farbe gegenüber dem Anker auf/über `alarm_ab` steigt oder innerhalb dieser Stufe um mindestens die Sprung-Schwelle (Spalte „standard“ der Δ-Tabelle) schlechter wird; Entwarnung nur beim Fallen unter `alarm_ab`; Dringlichkeit aus der Farbe (gelb gering, orange mittel, rot hoch; Entwarnung: verlassene Farbe). Vorboten und reine Anzeigegrößen alarmieren nie. `metric_alert_levels` wirkt nur noch für die Beginn-Verschiebung (D4; Nullgrad- und Schneefallgrenze seit #3944 nach Farbe, Grenzen relativ zur Bezugshöhe je Etappe bzw. Ort; seit #3945 auch Schneehöhe und, nur am Trip, Nacht-Tiefsttemperatur, beide ohne Stundenzeilen; fehlt der frische Wert, behält der rollierende Anker den bisherigen) und bleibt in der Datei erhalten; der Alarme-Reiter zeigt die Stufen bis S3a nur lesbar. `AlertEvent` trägt `stufe_von`/`stufe_bis` (`green|yellow|orange|red`) und `art` (`verschaerfung|sprung|entwarnung`), Protokoll-Token.
+- **Vergleich:** oben `Wert >= Grenze`, unten `Wert < Grenze` (wie `severity_from_thresholds`); `null` = offen. `alarm_ab` und Vorlagen-IDs sind Protokoll-Token (nie uebersetzt); Seit #2793 S2b entscheidet `alarm_ab` über den Abweichungs-Alarm (ADR-0106 P4): Alarm, wenn die Farbe gegenüber dem Anker auf/über `alarm_ab` steigt oder innerhalb dieser Stufe um mindestens die Sprung-Schwelle (Spalte „standard“ der Δ-Tabelle) schlechter wird; Entwarnung nur beim Fallen unter `alarm_ab`; Dringlichkeit aus der Farbe (gelb gering, orange mittel, rot hoch; Entwarnung: verlassene Farbe). Vorboten und reine Anzeigegrößen alarmieren nie. `metric_alert_levels` wirkt seit #3960 auf keinen Alarm mehr; die Beginn-Verschiebung meldet mit fester Schwelle (ab 1 h früher, ab 3 h später), sobald `alarm_ab` der Größe nicht `never` ist (Nullgrad- und Schneefallgrenze seit #3944 nach Farbe, Grenzen relativ zur Bezugshöhe je Etappe bzw. Ort; seit #3945 auch Schneehöhe und, nur am Trip, Nacht-Tiefsttemperatur, beide ohne Stundenzeilen; fehlt der frische Wert, behält der rollierende Anker den bisherigen) und bleibt in der Datei erhalten; der Alarme-Reiter zeigt die Stufen bis S3a nur lesbar. `AlertEvent` trägt `stufe_von`/`stufe_bis` (`green|yellow|orange|red`) und `art` (`verschaerfung|sprung|entwarnung`), Protokoll-Token.
 - **Validierung (Go beim Speichern, Python beim Laden):** gesetzte Werte je Seite streng aufsteigend, hoechste untere Grenze `<=` niedrigste obere, `alarm_ab` aus der Menge, `thunder.hoch` nie gelb und nie schwaecher als `mittel`. Go lehnt ab mit **400 `ampel_ungueltig`** (`fach.fehler.ampel_ungueltig`, Meldung in der Anfragesprache), gespeicherte Daten bleiben unveraendert. Geprueft wird in `PUT /api/trips/{id}`, `PUT /api/trips/{id}/weather-config`, `PUT /api/compare/presets/{id}`, `PUT /api/briefings/{id}?kind=vergleich`, `POST /api/trips`, `POST /api/compare/presets`, `POST`/`PATCH /api/metric-presets`. Python verwirft eine ungueltige Ampel beim Laden mit Log-Warnung (Vorlage greift), die Datei behaelt sie.
 - **Speichern:** die Ampel wird als **ganzer Unterbaum** ersetzt (Client sendet die vollstaendige Ampel); alle anderen `display_config`-Felder bleiben per Read-Modify-Write erhalten. Python schreibt die Ampel beim Speichern mit.
 - **`GET /api/templates`** liefert je Vorlage zusaetzlich `ampel` (vollstaendig, `template` = Vorlagen-ID); `id`/`label`/`metrics` unveraendert. Quelle `src/app/ampel_templates.py` (Zahlen aus `docs/context/einstellungen_neu.md` §4.4).
@@ -3028,7 +3028,7 @@ oder `archived_at` gesetzt); zusätzlich `end_date` gesetzt und `< heute`.
   `active_metrics`. Das `notify`-Häkchen der Korridore im Wertebereiche-Tab
   schreibt `active_metrics` seither NICHT mehr
   (`corridorEditorState.ts::buildCompareCorridorSavePayload`) — es steuert nur
-  noch `metric_alert_levels` (Alarm-Schwelle je Metrik), unverändert. Die
+  noch `metric_alert_levels` (damals Alarm-Schwelle je Metrik, seit #3960 ohne Wirkung). Die
   Legacy-Semantik (absent = alle alarmfähigen feuern) bleibt davon unberührt.
 - `ideal_ranges`: `Record<string, IdealRange>` — Min/Max-Idealwerte pro Metrik (z.B. `{"temp_max_c": {"min": 15, "max": 35}, ...}`). Wird vom Compare-Engine zur Bewertung verwendet.
 - **Entfallen seit #3277:** die früheren Felder `hourly_metrics`, `hourly_metric_formats`, `outlook_metrics` und `outlook_metric_formats` (Stundenverlauf und 3-Tages-Ausblick je Abo). Sie werden nicht mehr geschrieben oder gelesen und beim Laden entfernt (`ALTFELDER` in `src/app/loader.py`). Auswahl, Reihenfolge und Roh/Einfach für Stundenverlauf (`rows[].formats.hourly`) und Ausblick (`rows[].formats.outlook`, `outlook_reports`) stehen in der Tabelle `display_config.placements` (ADR-0124, Abschnitt „Tabelle … `display_config.placements`“). Gültig bleiben `hourly_enabled` (Top-Level) und die Katalog-Regeln für den Stundenverlauf (`src/output/renderers/compare_hourly_metric_ids.py`, z. B. `sunshine` ohne eigene Spalte).
@@ -5176,19 +5176,20 @@ Bereich liegt).
 Alarm-Lauf die Korridore mit `notify: true` gegen die frische Vorhersage und meldete eine
 gerissene Grenze auch bei unveränderter Vorhersage, unabhängig von der Empfindlichkeitsstufe.
 Das widersprach ADR-0009 (Alarme sind Abweichungs-Wächter, keine absolute Grenze) und ist mit
-#1460 T1 zurückgebaut: Die Empfindlichkeitsstufe (`metric_alert_levels`) ist wieder der
-**einzige** Alarm-Regler. Der Aufruf von `_evaluate_corridors()` in `trip_alert.py` ist
+#1460 T1 zurückgebaut. Alarm-Regler war danach zunächst die Empfindlichkeitsstufe
+(`metric_alert_levels`), heute ist es allein „Alarm ab“ der Profil-Ampel (ADR-0106; die alten
+Stufen wirken seit #3960 nirgends mehr). Der Aufruf von `_evaluate_corridors()` in `trip_alert.py` ist
 entfernt; `corridor_hits` ist strukturell immer eine leere Liste. `services/corridor_threshold.py`
 (`evaluate_corridor_thresholds()`, `resolve_corridor_summary_field()`, `CorridorHit`) bleibt
 unverändert im Repo bestehen, hat aber keinen Aufrufer mehr — ebenso der Render-Vertrag
 (`CorridorEvent`, `to_corridor_events()`) und `alert_log.register_pairs_from_corridor_hits()`.
-Eine Tour, deren einzige Alarmquelle Korridore mit `notify` waren, alarmiert seither wieder
-gar nicht mehr, bis eine Empfindlichkeitsstufe gesetzt wird — beabsichtigt, nicht stillschweigend
+Eine Tour, deren einzige Alarmquelle Korridore mit `notify` waren, alarmiert seither
+gar nicht mehr, bis eine Größe „Alarm ab“ ≠ „Nie“ hat — beabsichtigt, nicht stillschweigend
 in Kauf genommen. `corridors[].notify` bleibt Feld in Datenmodell und Persistenz (kein
 Datenverlust), nur wirkungslos. `corridors[].mark` (Anzeige-Markierung) wirkt seit #2792 S1c-4b (2026-11-06) ebenfalls nicht mehr: die Markierung entfällt, die Ampel ist die einzige Bewertung. Die gespeicherten Werte bleiben erhalten (Migration nach `display_config.ampel`, §11 „Profil-Ampel“).
 Spec: `docs/specs/modules/rework_1460_t1_relevanzfilter.md`, ADR: `docs/adr/0043-empfindlichkeitsstufe-als-niveau-statt-zweiter-alarm-typ.md`.
 
-**Alarmquelle Profil-Ampel (#2794 Teil 3, 2026-11-10):** Der Alarm-Lauf (`src/services/trip_alert.py`) wird zusätzlich durch `ampel_alarmquelle_aktiv` freigegeben: hat mindestens eine **aktive** Metrik `display_config.ampel.metrics.<id>.alarm_ab` ≠ `never`, alarmiert der Trip/Vergleich auch ohne Empfindlichkeitsstufen (`metric_alert_levels`). Welche Felder alarmfähig sind, liefert `alarmfaehige_felder()` in `src/services/ampel_alarm.py` (reine Anzeige-Metriken, `display_only`, nie).
+**Alarmquelle Profil-Ampel (#2794 Teil 3, 2026-11-10):** Der Alarm-Lauf (`src/services/trip_alert.py`) wird zusätzlich durch `ampel_alarmquelle_aktiv` freigegeben: hat mindestens eine **aktive** Metrik `display_config.ampel.metrics.<id>.alarm_ab` ≠ `never`, alarmiert der Trip/Vergleich. Gespeicherte Empfindlichkeitsstufen (`metric_alert_levels`) sind seit #3960 keine Alarmquelle mehr, weder im Alarm-Lauf noch in der Trip-Übersicht; weitere Quellen eines Trips sind `alert_preset` ≠ `deaktiviert`, eine aktive `alert_rules`-Regel und `report_config.alert_on_changes`. Welche Felder alarmfähig sind, liefert `alarmfaehige_felder()` in `src/services/ampel_alarm.py` (reine Anzeige-Metriken, `display_only`, nie).
 
 **Gefahrenstufen-Größe Gewitter (`thunder_level_max`): Empfindlichkeit als Alarm-Regler abgelöst
 durch die Profil-Ampel (ADR-0106, #2793 S2b).** Früher (#1460 T1, ADR-0043) wirkte die
@@ -5196,25 +5197,21 @@ Empfindlichkeitsstufe hier über das erreichte Niveau: „sensibel" jeder Stufen
 Erreichen/Verlassen der höchsten Stufe, „entspannt" nur der volle Sprung — dieser Weg ist
 entfallen, `beginn_regeln` (`src/services/deviation_alert_engine.py`) kennt seit #3946 nur noch
 die beiden Beginn-Größen. Der Gewitter-Alarm hängt heute an der Ampel „Alarm ab“
-(Nie · Orange · Rot, `src/services/ampel_alarm.py`). Der gespeicherte Wert in
-`metric_alert_levels` wird für Gewitter nur noch gelesen als Schwelle der Nacht-Gewitter-Warnung
-(`trip_alert_night.py::_reach_min`, `ORDINAL_LEVEL_BOUNDS`, ADR-0133 Nr. 2), beim Test-Alarm eines
-Orte-Abos zur Auswahl der Beispiel-Änderungen (`alert_test_service.py::_vergleich_regeln`) und als
-Kennzeichen „Alarmquelle vorhanden“ (`has_metric_levels` in `trip_alert.py`). Die Niveau-Logik in
+(Nie · Orange · Rot, `src/services/ampel_alarm.py`). Der Wert in `metric_alert_levels` bleibt für
+alle Größen nur gespeichert (Laden, Speichern, Durchreichen, keine Migration); kein Alarm liest
+ihn mehr (#3960, #3961). Die Nacht-Gewitter-Warnung meldet fest ab Stufe „hoch“ (ADR-0133
+Nachtrag), der Test-Alarm eines Orte-Abos nimmt immer den Standard-Satz der gewählten Größen
+(`alert_test_service.py::_vergleich_regeln`). Die Niveau-Logik in
 `weather_change_detection.py` bleibt im Code, wird vom Alarm-Lauf für Gewitter aber nicht mehr
 erreicht. Für die stetigen Δ-Größen vergleicht `detect_changes()` unverändert
 `abs(delta) > threshold`.
 
-**Bei den beiden Beginn-Größen (#1468, `thunder_onset`/`precipitation_heavy_onset`) wirkt die
-Empfindlichkeitsstufe über ein richtungsabhängiges Schwellen-PAAR** — die dritte Weiche neben
-Delta und Niveau, ohne neuen `AlertRuleKind`. Gemeldet wird, sobald sich der Beginn im Vergleich
-zum letzten Wetter-Anker um mindestens die für **seine Richtung** geltende Stundenzahl verschiebt:
-
-| Stufe | Beginn vorgezogen | Beginn verzögert |
-|---|---|---|
-| entspannt | ab 2 h | ab 4 h |
-| standard | ab 1 h | ab 3 h |
-| sensibel | ab 1 h | ab 2 h |
+**Die beiden Beginn-Größen (#1468, `thunder_onset`/`precipitation_heavy_onset`) melden über ein
+richtungsabhängiges Schwellen-PAAR** — die dritte Weiche neben Delta und Niveau, ohne neuen
+`AlertRuleKind`. Gemeldet wird, sobald sich der Beginn im Vergleich zum letzten Wetter-Anker um
+mindestens die für **seine Richtung** geltende Stundenzahl verschiebt: **ab 1 h früher, ab 3 h
+später**. Das gilt seit #3960 immer; die früheren Paare für „entspannt“ (2 h/4 h) und „sensibel“
+(1 h/2 h) erreicht kein Alarm mehr.
 
 Die Asymmetrie ist gewollt (PO-Entscheid): wer statt um 17 Uhr schon um 15 Uhr ins Gewitter läuft,
 ist bereits im Gelände — ein hinausgezögerter Beginn ist die harmlosere Nachricht. Quelle der
@@ -5226,26 +5223,21 @@ Meldung. Ändern sich Beginn und Stufe gleichzeitig, erscheinen beide **in einer
 im Alarm-Protokoll dagegen als zwei getrennte Register-Paare (`("thunder","onset")` neben
 `("thunder","max")`).
 
-**Die Stufe ist für die Beginn-Größen derzeit nicht einzeln einstellbar.** Der Alarme-Reiter
-leitet seine Zeilen aus den Auswertungen des Registers ab (`aggregations[].alert_metric` aus
-`GET /api/metrics` bzw. `alertMetric` aus `GET /api/compare/metrics`), und die Auswertung `onset`
-ist bewusst nicht Teil von `_AGGREGATION_ORDER` — ein Zeitpunkt ist keine wählbare Tages-
-Auswertung. Damit erreicht keine Beginn-Zeile die Oberfläche, und
-`deviation_alert_engine.beginn_regeln()` stellt die beiden Größen still auf **„standard"**
-(1 h früher / 3 h später), sobald Gewitter bzw. Niederschlag im Wetter-Reiter aktiv ist. Ein explizit
-gespeicherter Wert unter `display_config.metric_alert_levels.thunder_onset` /
-`.precipitation_heavy_onset` wirkt weiterhin, wird von der Oberfläche aber weder gezeigt noch
-gesetzt. Die eigene Bedienbarkeit gehört zu #1462.
+**Ob ein Beginn gemeldet wird, entscheidet „Alarm ab“ der Größe (#3960, 2026-12-24).**
+`deviation_alert_engine.beginn_regeln()` bildet für Gewitter bzw. Niederschlag genau dann eine
+Regel, wenn `ampel.metrics.<thunder|precipitation>.alarm_ab` ≠ `never` ist (Gelb, Orange oder Rot
+wirken hier gleich; ohne eigenen Wert gilt die Vorlage) **und** die Größe im Wetter-Reiter
+aktiv ist. Eine leere Metrik-Auswahl ergibt keine Beginn-Alarme. Eigene Zeilen für den Beginn hat
+der Alarme-Reiter nicht: die Auswertung `onset` ist bewusst nicht Teil von `_AGGREGATION_ORDER`,
+ein Zeitpunkt ist keine wählbare Tages-Auswertung.
 
 **Fehlt `display_config.active_metrics` ganz** (Schlüssel absent oder `None`), gibt es keine
 Metrik-Auswahl. Der Vergleichs-Pfad (`CompareAlertService._build_eval_config`) setzt deshalb
-`supplement_missing_levels`: fehlende Beginn-Größen gelten dann ebenfalls als **„standard"**
-(#1971); der Trip-Pfad lässt den Default `False`. Denselben Schalter setzt der Test-Alarm des
-Vergleichs: `expand_per_metric_levels()` ergänzt dort (seit #3946 nur noch dort) alle fehlenden
-`_PRESET_TABLE`-Metriken auf „standard", mit Metrik-Auswahl nur die aktiven.
-Ausdrücklich gesetzte Einträge gewinnen dabei immer, auch `"off"`: sie werden übersprungen UND
-sperren ihre Summary-Felder gegen Ergänzungen (`claimed_fields`), damit eine Abwahl nicht über
-eine zweite Regel mit demselben Feld wieder scharf wird (`wind_change` ⊃ `gust_max_kmh`).
+`supplement_missing_levels`: alle Größen gelten dann als gewählt, auch die Beginn-Größen
+(#1971); der Trip-Pfad lässt den Default `False`. Der Test-Alarm des Vergleichs bildet seine
+Regeln mit `expand_per_metric_levels()` immer aus dem Standard-Satz (`_PRESET_TABLE`), mit
+Metrik-Auswahl nur für die aktiven Größen; gespeicherte Stufen (auch `"off"`) ändern daran
+nichts (#3960).
 `display_config` bleibt in diesem Fall bewusst `None` — sonst entfiele die CAPE-Regel, deren
 Katalog-Größe seit #1585 `selectable=False` trägt.
 
@@ -5308,7 +5300,7 @@ export interface Corridor {
 |------|-----|------------|
 | metric | string | Metrik-ID, kontextabhängig: `route` bot ursprünglich (Issue #1231) nur die 6 `AlertableMetrics` (`wind_gust`, `precipitation_sum`, `temperature_min`, `temperature_max`, `thunder_level`, `snow_line`) — seit #1425 S2 kommen 17 weitere Größen aus dem zentralen Katalog (`GET /api/compare/metrics`) hinzu (23 insgesamt), `thunder_level` bleibt bewusst ausgenommen (weiterhin Prozent-Skala statt Katalog-Ordinalskala; Vereinheitlichung ist ein separater Folge-Workflow). `vergleich` nutzt die 10 Compare-Summary-Keys (`temp_max_c`, `temp_min_c`, `wind_max_kmh`, `gust_max_kmh`, `precip_sum_mm`, `thunder_level_max`, `visibility_min_m`, `snow_new_sum_cm`, `cape_max_jkg`, `freezing_level_m`) für `notify` — diese Liste selbst ist unverändert, ihre Herkunft im Backend seit #1435 E1a-1 aber nicht mehr die eigenständige `alarmCapable`-Prüfung des Compare-Katalogs, sondern dessen register-abgeleitetes `alertMetric` (s. Section 15.1); darüber hinaus stehen beiden Kontexten inzwischen dieselben Katalog-Größen als `mark`-fähige Wertebereiche zur Verfügung. `confidence_pct` (`selectable=false`, #710) darf in keinem der beiden Pools erscheinen. |
 | range | `[min\|null, max\|null]` | Wertebereich; jede Seite unabhängig auf `null` (offen) setzbar, mind. eine Seite muss gesetzt sein (Editor-Validierung, UI-seitig — Slice 3+). `corridorInside(v, min, max)`: `v==null → null`; `v<min → false`; `v>max → false`; sonst `true` (`<`/`>` exklusiv geprüft, Grenzwert exakt gilt als „innen"). |
-| notify | bool | Seit #1460 T1 (ADR-0043) **ohne Alarm-Wirkung** — verbleibt aus Bestandsschutz im Datenmodell (kein Feld-Entfernen), wird aber von keiner Auswertung mehr gelesen. Alarme laufen ausschließlich über `display_config.metric_alert_levels[metric]` (entspannt/standard/sensibel), unabhängig von diesem Schalter; seit #2793 S2b für die Ampel-Metriken über `display_config.ampel.metrics.<id>.alarm_ab` (§11 „Profil-Ampel“). Die Stufen-Feinwahl war im CorridorEditor (seit #2794 S3a Teil-PR 4a entfernt) nicht einzeln wählbar (Known Limitation, gespeicherter Wert bleibt erhalten). |
+| notify | bool | Seit #1460 T1 (ADR-0043) **ohne Alarm-Wirkung** — verbleibt aus Bestandsschutz im Datenmodell (kein Feld-Entfernen), wird aber von keiner Auswertung mehr gelesen. Alarme laufen über `display_config.ampel.metrics.<id>.alarm_ab` (§11 „Profil-Ampel“), unabhängig von diesem Schalter; das gilt seit #3960 auch für den Beginn von Gewitter und Starkregen. Die früheren Stufen `display_config.metric_alert_levels[metric]` bleiben gespeichert, wirken aber nicht mehr. |
 | mark | bool | **Ohne Wirkung seit #2792 S1c-4b:** die Wertebereich-Markierung im Compare-Mail-Renderer entfällt (`corridor_mark.py` gelöscht); die Farbe kommt aus der Profil-Ampel. Feld bleibt gespeichert. Kein Einfluss auf `comparison_scoring.py::calculate_score()`. |
 | prio | enum \| optional | `"hoch"` \| `"mittel"` \| `"niedrig"` — **nur** Anzeige-Reihenfolge im Editor, kein Rang-/Score-Einfluss. |
 
@@ -5426,6 +5418,7 @@ Ablage: `GZ_DATA_DIR/mcp/clients.json` (DCR-Clients) und `GZ_DATA_DIR/mcp/tokens
 
 ## Changelog
 
+- 2026-12-24: Issues #3960/#3961 (Spec `docs/specs/fast/feat-3960-alarme-folgen-alarm-ab.md`, ADR-0106 Nachtrag, ADR-0133 Nachtrag) — `display_config.metric_alert_levels` ist nur noch gespeichert und wirkt auf keinen Alarm mehr. Der Beginn von Gewitter und Starkregen folgt „Alarm ab“ der Größe (`never` = aus) mit fester Schwelle (ab 1 h früher, ab 3 h später), die Nacht-Gewitter-Warnung meldet fest ab Stufe „hoch“, alte Stufen sind keine Alarmquelle mehr, der Test-Alarm eines Orte-Abos nimmt immer den Standard-Satz. Keine DTO-Änderung, keine Migration.
 - 2026-12-18: Issue #3908 (Spec `docs/specs/modules/ausblick_blitzpotenzial_icon_eu.md`, ADR-0142) — Das Blitzpotenzial (`lightning_potential_lpi_jkg`) reicht hinter der Reichweite der Primärquelle bis +120 h, gefüllt aus ICON-EU (`lpi_con_max`). Keine Änderung an Feldern oder Antwortform; neues Python-DTO-Feld `ForecastMeta.extension_lpi_hours` (nicht Teil der API-Antwort) markiert die verlängerten Stunden.
 - 2026-12-18: Issue #3904 (Spec `docs/specs/fast/fix-3904-nachtgewitter-modellende.md`, ADR-0141 Punkt 2) — Die Modellende-Ergänzung des Trip-Ausblicks füllt fehlende Stunden bis zur Ortsmitternacht des Ankunftstags statt nur bis zur Ankunft. Der Nachtzusatz zeigt damit ein Gewitter nach dem Modellende. Felder und Antwortform unverändert; `extension_from`, `extension_model`, `extension_cape_hours` markieren die ergänzten Stunden wie bisher. Etappenwerte unverändert.
 - 2026-12-13: Issue #3854 (Spec `docs/specs/modules/health_status_token.md`) — `GET /api/health` gibt ohne gültigen Header `X-GZ-Status-Token` nur noch `{"status":"ok"|"degraded"}` aus; `version`, `python_core`, `commit` und `webauthn_rpid` nur mit dem Status-Token (`GZ_STATUS_TOKEN`, gleiche Vergleichslogik wie `/api/scheduler/status`, `middleware.StatusTokenValid`). Falsches oder fehlendes Token: dieselbe Kurzform, HTTP 200, kein Fehlerhinweis; leer konfiguriertes Token ist nie gültig. Immer HTTP 200, auch bei `degraded`.

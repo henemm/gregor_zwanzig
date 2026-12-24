@@ -38,7 +38,6 @@ from tests.helpers.kanal_fake_transporte import KanalRig, kanal_auswahl, premium
 WIEN = (47.0, 11.0)        # Europe/Vienna
 ISLAND = (64.13, -21.90)   # Atlantic/Reykjavik (UTC+0)
 TAG = date(2026, 8, 12)    # Sommer: Wien UTC+2
-ORD = {ThunderLevel.NONE: 0, ThunderLevel.LOW: 1, ThunderLevel.MED: 2, ThunderLevel.HIGH: 3}
 
 _zaehler = {"n": 0}
 
@@ -94,8 +93,10 @@ def _uid(tag: str) -> str:
     return uid
 
 
-def _trip(trip_id, *, ort=WIEN, wach=("S2",), level=None, quiet=None, versatz=None,
+def _trip(trip_id, *, ort=WIEN, wach=("S2",), level=None, alarm_ab=None, quiet=None, versatz=None,
           stages=None) -> Trip:
+    """``level``: gespeicherte alte Gewitter-Stufe, ``alarm_ab``: „Alarm ab" fuer
+    Gewitter; beide wirken seit #3961 nicht auf die Nacht-Warnung."""
     v = _eindeutiger_versatz() if versatz is None else versatz
     lat, lon = ort[0] + v, ort[1]
 
@@ -116,6 +117,8 @@ def _trip(trip_id, *, ort=WIEN, wach=("S2",), level=None, quiet=None, versatz=No
         display_config=UnifiedWeatherDisplayConfig(
             trip_id=trip_id, metrics=[MetricConfig(metric_id="thunder", enabled=True)],
             metric_alert_levels={"thunder_level": level} if level else None,
+            ampel={"template": "allgemein", "metrics": {"thunder": {"alarm_ab": alarm_ab}}}
+            if alarm_ab else None,
         ),
     )
     trip.alert_channels = kanal_auswahl("email")
@@ -190,26 +193,40 @@ def test_ac4_eine_warnung_und_zweiter_lauf_meldet_nichts_erneut():
     assert len(senke) == 1
 
 
-def test_ac4_verschaerfung_meldet_neu():
-    uid, senke = _uid("ac4v"), []
-    trip = _trip("t16-ac4v", level="sensibel")
-    jetzt = _ortszeit(trip, "S2", 21)
-    d1 = _dienst(uid, _NachtAnbieter(_gewitter(trip, stunde=2, stufe=ThunderLevel.MED)), senke)
-    assert d1.check_night_thunder(trip, jetzt) is True
-    from services.weather_cache import get_shared_weather_cache
+def _vorgemeldet(uid: str, trip: Trip, jetzt: datetime, urgency: str) -> None:
+    """Dieselbe Nacht wurde schon mit ``urgency`` gemeldet (Gewitter 02:00). Seit
+    #3961 warnt die Nacht erst ab „hoch"; eine mittlere Vormeldung kann nur noch
+    aus der Zeit davor stammen. Geschrieben ueber die echten Register."""
+    from services.alert_gate import HAZARD_CLASS_WET, record_event_identity
+    from services.trip_alert_night import NACHT_SCOPE
 
-    get_shared_weather_cache().clear()   # neuer Modelllauf: frische Vorhersage
-    d2 = _dienst(uid, _NachtAnbieter(_gewitter(trip, stunde=2, stufe=ThunderLevel.HIGH)), senke)
-    assert d2.check_night_thunder(trip, jetzt + timedelta(minutes=15)) is True
-    assert len(senke) == 2
+    beginn = _ortszeit(trip, "S2", 2, tage=1)
+    record_event_identity(
+        user_id=uid, entity_id=trip.id, hazard_class=HAZARD_CLASS_WET, segment_ids=["Nacht:S2"],
+        severity=urgency, now=jetzt, window_start=beginn, window_end=beginn + timedelta(hours=1),
+        source="deviation")
+    _dienst(uid, _NachtAnbieter(), [])._throttle_store.record(
+        NACHT_SCOPE, f"{trip.id}:S2", jetzt, urgency=urgency)
+
+
+@pytest.mark.parametrize("vorher,erwartet", [("MODERATE", True), ("HIGH", False)])
+def test_ac4_verschaerfung_meldet_neu(vorher, erwartet):
+    uid, senke = _uid("ac4v"), []
+    trip = _trip("t16-ac4v")
+    jetzt = _ortszeit(trip, "S2", 21)
+    _vorgemeldet(uid, trip, jetzt, vorher)
+    dienst = _dienst(uid, _NachtAnbieter(_gewitter(trip, stunde=2)), senke)
+    assert dienst.check_night_thunder(trip, jetzt + timedelta(minutes=15)) is erwartet
+    assert len(senke) == (1 if erwartet else 0)
 
 
 # ═══ AC-5: ohne Haekchen kein Abruf, keine Warnung ═══════════════════════════
 
 
-def test_ac5_ohne_haekchen_kein_nachtabruf_und_keine_warnung():
+@pytest.mark.parametrize("level,alarm_ab", [(None, None), ("sensibel", "orange"), ("off", "never")])
+def test_ac5_ohne_haekchen_kein_nachtabruf_und_keine_warnung(level, alarm_ab):
     uid, senke = _uid("ac5"), []
-    trip = _trip("t16-ac5", wach=())
+    trip = _trip("t16-ac5", wach=(), level=level, alarm_ab=alarm_ab)
     anbieter = _NachtAnbieter(_gewitter(trip, stunde=2))
     assert _dienst(uid, anbieter, senke).check_night_thunder(trip, _ortszeit(trip, "S2", 21)) is False
     assert anbieter.abrufe == 0 and senke == []
@@ -254,33 +271,29 @@ def test_ac7_die_ruhezeit_stufe_bleibt_fuer_alle_anderen_alarme_bestehen():
     assert aufrufe == [], "Nacht-Pfad darf die Ruhezeit-Stufe nie rufen"
 
 
-# ═══ AC-8: Empfindlichkeit x Stufe ═══════════════════════════════════════════
+# ═══ AC-8 / #3961: feste Schwelle „hoch" ═════════════════════════════════════
 
 
-@pytest.mark.parametrize("level,reach", [("entspannt", 3), ("standard", 3), ("sensibel", 2), (None, 3)])
+@pytest.mark.parametrize("level", [None, "entspannt", "standard", "sensibel", "off", "gibtsnicht"])
 @pytest.mark.parametrize("stufe", [ThunderLevel.NONE, ThunderLevel.LOW, ThunderLevel.MED, ThunderLevel.HIGH])
-def test_ac8_schwelle_folgt_der_vorhandenen_empfindlichkeit(level, reach, stufe):
-    uid, senke = _uid("ac8"), []
-    trip = _trip("t16-ac8", level=level)
+def test_3961_alte_stufe_aendert_die_schwelle_nicht(level, stufe):
+    """#3960 AC-7 (loest #16 AC-8 ab): gewarnt wird bei „hoch" und nur dort."""
+    uid, senke = _uid("3961"), []
+    trip = _trip("t3961", level=level)
     dienst = _dienst(uid, _NachtAnbieter(_gewitter(trip, stunde=2, stufe=stufe)), senke)
-    erwartet = ORD[stufe] >= reach
+    erwartet = stufe == ThunderLevel.HIGH
     assert dienst.check_night_thunder(trip, _ortszeit(trip, "S2", 21)) is erwartet
     assert len(senke) == (1 if erwartet else 0)
 
 
-@pytest.mark.parametrize("level,gewitter,reach", [
-    ("off", "an", 3),              # „aus" gilt nur dem Tages-Alarm: Standard
-    ("gibtsnicht", "an", 3),       # unbekannte Stufe: Standard
-    ("sensibel", "aus", 3),        # Gewitter abgewaehlt: Stufe zaehlt nicht
-    ("sensibel", "ungelistet", 3),
-    ("sensibel", "nie eingestellt", 2),  # leere Auswahl gilt als aktiv
-])
-@pytest.mark.parametrize("stufe", [ThunderLevel.LOW, ThunderLevel.MED, ThunderLevel.HIGH])
-def test_3946_ac5_schwelle_ohne_wirksame_stufe_ist_standard(level, gewitter, reach, stufe):
-    """#3946 AC-5: die Stufe kommt direkt aus den Einstellungen; wirkt sie nicht
-    (off, unbekannt, Gewitter nicht gewaehlt), gilt Standard."""
-    uid, senke = _uid("3946ac5"), []
-    trip = _trip("t3946-ac5", level=level)
+@pytest.mark.parametrize("alarm_ab", [None, "orange", "red", "never"])
+@pytest.mark.parametrize("gewitter", ["an", "aus", "ungelistet", "nie eingestellt"])
+@pytest.mark.parametrize("stufe", [ThunderLevel.MED, ThunderLevel.HIGH])
+def test_3961_schwelle_unabhaengig_von_alarm_ab_und_auswahl(alarm_ab, gewitter, stufe):
+    """#3960 AC-7: das Haekchen ist die einzige Einstellung, auch bei „Nie", bei
+    abgewaehltem Gewitter und mit alter Stufe „sensibel" (loest #3946 AC-5 ab)."""
+    uid, senke = _uid("3961a"), []
+    trip = _trip("t3961a", level="sensibel", alarm_ab=alarm_ab)
     trip.display_config.metrics = {
         "an": [MetricConfig(metric_id="thunder", enabled=True)],
         "aus": [MetricConfig(metric_id="thunder", enabled=False)],
@@ -288,7 +301,7 @@ def test_3946_ac5_schwelle_ohne_wirksame_stufe_ist_standard(level, gewitter, rea
         "nie eingestellt": [],
     }[gewitter]
     dienst = _dienst(uid, _NachtAnbieter(_gewitter(trip, stunde=2, stufe=stufe)), senke)
-    erwartet = ORD[stufe] >= reach
+    erwartet = stufe == ThunderLevel.HIGH
     assert dienst.check_night_thunder(trip, _ortszeit(trip, "S2", 21)) is erwartet
     assert len(senke) == (1 if erwartet else 0)
 
@@ -685,16 +698,16 @@ def test_r2_f001_sperrzeit_haelt_ein_neues_gewitterfenster_gleicher_stufe_zuruec
         assert len(senke) == erwartet, f"Sperrzeit {sperrzeit}: {len(senke)} Warnungen"
 
 
-def test_r2_f001_verschaerfung_bricht_die_sperrzeit():
+@pytest.mark.parametrize("vorher,erwartet", [("MODERATE", True), ("HIGH", False)])
+def test_r2_f001_verschaerfung_bricht_die_sperrzeit(vorher, erwartet):
+    """Neues Gewitterfenster (05:00): nur die Sperrzeit entscheidet."""
     uid, senke = _uid("r2f001v"), []
-    trip = _mit_sperrzeit(_trip("t16-r2f001v", level="sensibel"))
+    trip = _mit_sperrzeit(_trip("t16-r2f001v"))
     jetzt = _ortszeit(trip, "S2", 21)
-    assert _dienst(uid, _NachtAnbieter(_gewitter(trip, stunde=2, stufe=ThunderLevel.MED)), senke) \
-        .check_night_thunder(trip, jetzt) is True
-    _frische_vorhersage()
-    zweiter = _dienst(uid, _NachtAnbieter(_gewitter(trip, stunde=2, stufe=ThunderLevel.HIGH)), senke)
-    assert zweiter.check_night_thunder(trip, jetzt + timedelta(minutes=15)) is True
-    assert len(senke) == 2
+    _vorgemeldet(uid, trip, jetzt, vorher)
+    dienst = _dienst(uid, _NachtAnbieter(_gewitter(trip, stunde=5)), senke)
+    assert dienst.check_night_thunder(trip, jetzt + timedelta(minutes=15)) is erwartet
+    assert len(senke) == (1 if erwartet else 0)
 
 
 def test_r2_f001_sperrzeit_gilt_je_etappe():
@@ -847,35 +860,34 @@ def _heutiger_tageseintrag(uid: str, jetzt: datetime, zone: ZoneInfo) -> dict:
 
 
 def test_r3_f1_durchbruch_wird_gezaehlt_und_der_deckel_haelt_die_naechste_warnung():
-    """Free-Tarif, Budget heute mit einer LOW-Meldung erschoepft. Nacht-MED
-    (sensibel -> MODERATE) eskaliert und bricht durch: der Tageszaehler bucht
-    genau einen Durchbruch. Eine weitere Verschaerfung (HIGH) in derselben
-    Ortsnacht findet den Durchbruch-Deckel belegt und bleibt aus."""
+    """Free-Tarif, Budget heute mit einer LOW-Meldung erschoepft. Die Nacht-Warnung
+    (HIGH) eskaliert und bricht durch: der Tageszaehler bucht genau einen
+    Durchbruch. Hat schon ein anderer Alarm (MODERATE) den Durchbruch belegt,
+    haelt der Deckel die Nacht-Warnung zurueck, obwohl HIGH hoeher ist."""
     from services import alert_daily_limit
 
-    uid, senke = _uid("r3f1"), []
-    _tarif(uid, "free")
-    trip = _trip("t16-r3f1", level="sensibel")
-    zone = _zone(trip)
-    jetzt = _ortszeit(trip, "S2", 21)
-    alert_daily_limit.increment(uid, jetzt, zone, urgency="LOW")
-    assert alert_daily_limit.is_allowed(uid, jetzt, zone, reason="forecast_change") is False, \
-        "Messaufbau: Tageszaehler nicht erschoepft"
+    for deckel_belegt in (False, True):
+        _frische_vorhersage()
+        uid, senke = _uid("r3f1"), []
+        _tarif(uid, "free")
+        trip = _trip("t16-r3f1")
+        zone = _zone(trip)
+        jetzt = _ortszeit(trip, "S2", 21)
+        alert_daily_limit.increment(uid, jetzt, zone, urgency="LOW")
+        if deckel_belegt:
+            alert_daily_limit.increment(uid, jetzt, zone, urgency="MODERATE", is_escalation_breakthrough=True)
+        assert alert_daily_limit.is_allowed(uid, jetzt, zone, reason="forecast_change") is False, \
+            "Messaufbau: Tageszaehler nicht erschoepft"
 
-    erster = _dienst(uid, _NachtAnbieter(_gewitter(trip, stunde=2, stufe=ThunderLevel.MED)), senke)
-    assert erster.check_night_thunder(trip, jetzt) is True
-    assert len(senke) == 1
-    eintrag = _heutiger_tageseintrag(uid, jetzt, zone)
-    assert eintrag.get("escalation_breakthroughs") == 1, eintrag
-    assert eintrag.get("max_urgency_sent") == "MODERATE", eintrag
-    # Deckel ueber die oeffentliche API: HIGH ueberstiege MODERATE, darf aber nicht mehr durch
-    assert alert_daily_limit.escalation_breaks_through(uid, jetzt, zone, "HIGH") is False
-
-    _frische_vorhersage()
-    zweiter = _dienst(uid, _NachtAnbieter(_gewitter(trip, stunde=2, stufe=ThunderLevel.HIGH)), senke)
-    assert zweiter.check_night_thunder(trip, jetzt + timedelta(minutes=15)) is False
-    assert len(senke) == 1
-    assert "daily_limit" in json.dumps(_alert_log(uid)), _alert_log(uid)
+        dienst = _dienst(uid, _NachtAnbieter(_gewitter(trip, stunde=2)), senke)
+        assert dienst.check_night_thunder(trip, jetzt) is not deckel_belegt
+        assert len(senke) == (0 if deckel_belegt else 1)
+        eintrag = _heutiger_tageseintrag(uid, jetzt, zone)
+        assert eintrag.get("escalation_breakthroughs") == 1, eintrag
+        assert eintrag.get("max_urgency_sent") == ("MODERATE" if deckel_belegt else "HIGH"), eintrag
+        assert ("daily_limit" in json.dumps(_alert_log(uid))) is deckel_belegt, _alert_log(uid)
+        # Der Deckel gilt danach fuer jede weitere Verschaerfung.
+        assert alert_daily_limit.escalation_breaks_through(uid, jetzt, zone, "HIGH") is False
 
 
 def test_r3_f2_abruf_ohne_ergebnis_wird_als_warnung_geloggt_nicht_als_fehler(caplog):
@@ -933,37 +945,32 @@ def test_r3_f3_sperrzeit_wird_mit_der_echten_uhr_gebucht():
 
 
 def test_r4_f1_normale_nachtwarnung_verbraucht_den_tages_durchbruch_nicht():
-    """Free-Tarif, Budget heute noch frei: die Nacht-MED-Warnung (sensibel ->
-    MODERATE) ist ein NORMALER Alarm und bucht keinen Durchbruch. Danach ist das
-    Budget erschoepft; eine echte Eskalation (HIGH) in derselben Ortsnacht findet
-    den Durchbruch frei und geht durch -- und erst sie belegt ihn."""
+    """Free-Tarif, Budget heute noch frei: die Nacht-Warnung ist ein NORMALER
+    Alarm und bucht keinen Durchbruch. Ist das Budget dagegen durch eine normale
+    MODERATE-Meldung erschoepft, geht die Nacht-Warnung (HIGH) als echte
+    Eskalation durch -- und erst sie belegt den Durchbruch."""
     from services import alert_daily_limit
 
-    uid, senke = _uid("r4f1"), []
-    _tarif(uid, "free")
-    trip = _trip("t16-r4f1", level="sensibel")
-    zone = _zone(trip)
-    jetzt = _ortszeit(trip, "S2", 21)
-    assert alert_daily_limit.is_allowed(uid, jetzt, zone, reason="forecast_change") is True, \
-        "Messaufbau: Tagesbudget nicht frei"
+    for vorher, durchbrueche in ((None, 0), ("MODERATE", 1)):
+        _frische_vorhersage()
+        uid, senke = _uid("r4f1"), []
+        _tarif(uid, "free")
+        trip = _trip("t16-r4f1")
+        zone = _zone(trip)
+        jetzt = _ortszeit(trip, "S2", 21)
+        if vorher:
+            alert_daily_limit.increment(uid, jetzt, zone, urgency=vorher)
+        assert alert_daily_limit.is_allowed(uid, jetzt, zone, reason="forecast_change") is (vorher is None), \
+            "Messaufbau: Tagesbudget"
 
-    erster = _dienst(uid, _NachtAnbieter(_gewitter(trip, stunde=2, stufe=ThunderLevel.MED)), senke)
-    assert erster.check_night_thunder(trip, jetzt) is True
-    assert len(senke) == 1
-    eintrag = _heutiger_tageseintrag(uid, jetzt, zone)
-    assert eintrag.get("count") == 1, eintrag
-    assert not eintrag.get("escalation_breakthroughs"), eintrag
-    assert alert_daily_limit.is_allowed(uid, jetzt, zone, reason="forecast_change") is False, \
-        "Messaufbau: Tagesbudget nach der ersten Warnung nicht erschoepft"
-    assert alert_daily_limit.escalation_breaks_through(uid, jetzt, zone, "HIGH") is True
-
-    _frische_vorhersage()
-    zweiter = _dienst(uid, _NachtAnbieter(_gewitter(trip, stunde=2, stufe=ThunderLevel.HIGH)), senke)
-    assert zweiter.check_night_thunder(trip, jetzt + timedelta(minutes=15)) is True
-    assert len(senke) == 2
-    eintrag = _heutiger_tageseintrag(uid, jetzt, zone)
-    assert eintrag.get("escalation_breakthroughs") == 1, eintrag
-    assert eintrag.get("max_urgency_sent") == "HIGH", eintrag
+        dienst = _dienst(uid, _NachtAnbieter(_gewitter(trip, stunde=2)), senke)
+        assert dienst.check_night_thunder(trip, jetzt) is True
+        assert len(senke) == 1
+        eintrag = _heutiger_tageseintrag(uid, jetzt, zone)
+        assert vorher or eintrag.get("count") == 1, eintrag
+        assert (eintrag.get("escalation_breakthroughs") or 0) == durchbrueche, eintrag
+        assert eintrag.get("max_urgency_sent") == "HIGH", eintrag
+        assert alert_daily_limit.is_allowed(uid, jetzt, zone, reason="forecast_change") is False
 
 
 # ═══ Mutations-Luecken des Adversary, Runde 5 (F-R5-1 bis F-R5-3) ════════════
@@ -979,20 +986,21 @@ def _nacht_identitaeten(uid: str, trip: Trip, stage_id: str = "S2") -> list:
     ]
 
 
-def test_r5_f1_mehrere_gewitterstunden_stufe_der_staerksten_beginn_der_ersten():
-    """Nacht mit LOW 00:00 (unter der Schwelle), MED 01:00, nichts 02:00, HIGH
-    03:00 (Empfindlichkeit sensibel, Schwelle MED): die Warnung traegt die Stufe
-    der STAERKSTEN Stunde (HIGH), Beginn = ERSTE Stunde ab Schwelle (01:00, nicht
-    00:00 und nicht 03:00), Fensterende der Identitaet = letzte Treffer-Stunde + 1 h."""
+def test_r5_f1_mehrere_gewitterstunden_beginn_der_ersten_ab_der_schwelle():
+    """Nacht mit LOW 00:00 und MED 01:00 (beide unter der festen Schwelle, #3961),
+    HIGH 02:00, nichts 03:00, HIGH 04:00: Stufe HIGH, Beginn = ERSTE Stunde ab
+    Schwelle (02:00), Fensterende der Identitaet = letzte Treffer-Stunde + 1 h.
+    Die alte Stufe „sensibel" zieht den Beginn nicht auf 01:00 vor."""
     uid, senke = _uid("r5f1"), []
     trip = _trip("t16-r5f1", level="sensibel")
     stufen = {
         **_gewitter(trip, stunde=0, stufe=ThunderLevel.LOW),
         **_gewitter(trip, stunde=1, stufe=ThunderLevel.MED),
-        **_gewitter(trip, stunde=3, stufe=ThunderLevel.HIGH),
+        **_gewitter(trip, stunde=2, stufe=ThunderLevel.HIGH),
+        **_gewitter(trip, stunde=4, stufe=ThunderLevel.HIGH),
     }
-    beginn = _ortszeit(trip, "S2", 1, tage=1)
-    ende = _ortszeit(trip, "S2", 4, tage=1)
+    beginn = _ortszeit(trip, "S2", 2, tage=1)
+    ende = _ortszeit(trip, "S2", 5, tage=1)
     dienst = _dienst(uid, _NachtAnbieter(stufen), senke)
     assert dienst.check_night_thunder(trip, _ortszeit(trip, "S2", 21)) is True
     assert len(senke) == 1
@@ -1000,7 +1008,7 @@ def test_r5_f1_mehrere_gewitterstunden_stufe_der_staerksten_beginn_der_ersten():
     zeile = next((z for z in text.splitlines() if "nachts ab" in z), "")
     # Zeitangabe der Wo-&-wann-Zeile endet auf die Beginn-Stunde (davor ggf.
     # ein relativer Tagesbezug, weil der Pruefzeitpunkt in der Vergangenheit liegt)
-    assert zeile.rstrip().endswith("01:00"), text
+    assert zeile.rstrip().endswith("02:00"), text
 
     from services.trip_alert_night import NACHT_SCOPE
 
@@ -1062,9 +1070,9 @@ def test_r5_f2_sperrzeit_endet_sekundengenau(abstand, erwartet):
 
 
 @pytest.mark.parametrize("stufe,erwartet", [(ThunderLevel.MED, False), (ThunderLevel.HIGH, True)])
-def test_r5_f3_ohne_gewitter_einstellung_gilt_standard(stufe, erwartet):
-    """Trip ohne jede Gewitter-Einstellung (keine Anzeige-Konfiguration): es
-    gilt standard, MED (reichte nur bei sensibel) warnt nicht, HIGH warnt."""
+def test_r5_f3_ohne_gewitter_einstellung_gilt_dieselbe_schwelle(stufe, erwartet):
+    """Trip ohne jede Gewitter-Einstellung (keine Anzeige-Konfiguration): auch
+    hier gilt die feste Schwelle, MED warnt nicht, HIGH warnt."""
     uid, senke = _uid("r5f3"), []
     trip = _trip("t16-r5f3")
     trip.display_config = None

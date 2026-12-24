@@ -136,14 +136,14 @@ def _je_bezeichnung_einmal(changes: list[WeatherChange]) -> list[WeatherChange]:
 
 
 def _vergleich_regeln(preset: dict) -> list[AlertRule]:
-    """Aktive Alarm-Metriken des Vergleichs mit ihrer Standardschwelle --
-    dieselbe Ableitung wie ``CompareAlertService._build_eval_config``."""
-    from services.alert_preset import expand_per_metric_levels
-    from services.compare_alert import _STANDARD_METRIC_LEVELS, CompareAlertService
+    """Gewaehlte Alarm-Metriken des Vergleichs mit ihrer Standardschwelle; die
+    gespeicherten alten Stufen wirken nicht (Issue #3960)."""
+    from services.alert_preset import _PRESET_TABLE, expand_per_metric_levels
+    from services.compare_alert import CompareAlertService
 
-    levels = (preset.get("display_config") or {}).get("metric_alert_levels") or _STANDARD_METRIC_LEVELS
+    standard = {row[0].value: "standard" for row in _PRESET_TABLE}
     dc = CompareAlertService._display_config_from_active_metrics(preset)
-    return expand_per_metric_levels(levels, display_config=dc, supplement_missing_levels=True)
+    return expand_per_metric_levels(standard, display_config=dc, supplement_missing_levels=True)
 
 
 def _gewuenschte_kanaele(subscription) -> set[str]:

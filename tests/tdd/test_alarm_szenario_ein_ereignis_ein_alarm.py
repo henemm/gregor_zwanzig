@@ -260,10 +260,6 @@ def _dringlichkeit(uid: str, trip: Trip, cached: list, fresh: list, at: datetime
     bliebe die Bildungsstelle unbewacht."""
     config = AlertEvaluationConfig(
         cooldown_minutes=trip.alert_cooldown_minutes,
-        metric_alert_levels=(
-            getattr(trip.display_config, "metric_alert_levels", None)
-            if trip.display_config else None
-        ),
         display_config=trip.display_config, zone=anchor_tz(trip, at),
         ampel=resolve_ampel(trip),  # #2793 S2b: wie TripAlertService
     )

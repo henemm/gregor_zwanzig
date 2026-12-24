@@ -220,9 +220,7 @@ def _radar_fenster_ende(now: datetime, enden_min: list) -> Optional[datetime]:
 def trip_alarm_felder(trip: "Trip") -> list:
     """Die Ampel-Groessen, die der Alarm fuer diesen Trip prueft -- dieselbe
     Funktion wie in der Engine (``ampel_alarm.alarmfaehige_felder``)."""
-    dc = trip.display_config
-    return ampel_alarm.alarmfaehige_felder(
-        resolve_ampel(trip), dc, False, getattr(dc, "metric_alert_levels", None))
+    return ampel_alarm.alarmfaehige_felder(resolve_ampel(trip), trip.display_config, False)
 
 
 def trip_abruf_zusatz(trip: "Trip", tag: date) -> dict:
@@ -260,16 +258,14 @@ def trip_alarmquelle_aktiv(trip: "Trip") -> bool:
     ``report_config.alert_on_changes=False`` (Issue #3946: eine Regel fuer
     Einzelaufruf und Prueflauf; Spiegel im Frontend: ``tripWetterAlarmAktiv``).
 
-    Es genuegt eine der vier: ``alert_preset`` ausser „deaktiviert" (#846),
-    ``metric_alert_levels`` (#946), eine eingeschaltete ``alert_rule`` (#222)
-    oder die Ampel (#2794). Wertebereiche zaehlen nicht (#1460).
+    Es genuegt eine der drei: ``alert_preset`` ausser „deaktiviert" (#846), eine
+    eingeschaltete ``alert_rule`` (#222) oder die Ampel (#2794). Wertebereiche
+    (#1460) und die alten Stufen ``metric_alert_levels`` (#3960) zaehlen nicht.
     """
     dc = trip.display_config
     has_preset = bool(dc and dc.alert_preset and dc.alert_preset != "deaktiviert")
-    has_metric_levels = bool(dc and dc.metric_alert_levels)
     return (
         has_preset
-        or has_metric_levels
         or any(r.enabled for r in (trip.alert_rules or []))
         or ampel_alarmquelle_aktiv(trip)
     )
@@ -837,10 +833,6 @@ class TripAlertService:
             cooldown_minutes=trip.alert_cooldown_minutes,
             quiet_from=trip.alert_quiet_from,
             quiet_to=trip.alert_quiet_to,
-            metric_alert_levels=(
-                getattr(trip.display_config, "metric_alert_levels", None)
-                if trip.display_config else None
-            ),
             channels=self._effective_alert_channels(trip),
             display_config=trip.display_config,
             zone=anchor_tz(trip, now_utc),

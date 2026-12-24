@@ -477,25 +477,29 @@ def test_ac11_gewitter_7_1_alarm_ab_stufen_und_delta_rest():
     assert re.search(r"leicht\W{0,3}\s+allein\s+löst\s+nie\s+einen\s+Alarm\s+aus", norm), (
         "§7.1: „leicht“ allein löst nie einen Alarm aus fehlt"
     )
-    assert re.search(r"`thunder_onset`, eine der vier Δ-Metriken", norm), (
-        "§7.1: `thunder_onset` als eine der vier Δ-Metriken fehlt"
-    )
-    for metrik in ("freezing_level", "snow_line", "precipitation_heavy_onset"):
-        assert f"`{metrik}`" in norm, f"§7.1: Δ-Metrik {metrik} fehlt"
+    # Seit #3944 (Nullgradgrenze) und #3960 nur noch die beiden Beginn-Größen,
+    # geschaltet über „Alarm ab“.
+    assert re.search(
+        r"beiden Beginn-Größen \(`thunder_onset` und `precipitation_heavy_onset`\).{0,60}über „Alarm ab“",
+        norm), "§7.1: die beiden Beginn-Größen folgen „Alarm ab“ fehlt"
+    assert "vier Δ-Metriken" not in norm
 
 
-def test_ac11_gewitter_7_3_nacht_schwelle_aus_empfindlichkeit():
-    """GIVEN §7.3 beschreibt die Schwelle der Nacht-Gewitter-Warnung (ADR-0133 Nr. 2)
+def test_ac11_gewitter_7_3_nacht_schwelle_fest_ab_hoch():
+    """GIVEN §7.3 beschreibt die Schwelle der Nacht-Gewitter-Warnung (ADR-0133
+    Nachtrag, #3961; vorher aus der Empfindlichkeit des Trips)
     WHEN §7.3 gelesen wird
-    THEN steht die Schwelle code-wahr (`ORDINAL_LEVEL_BOUNDS`: entspannt/standard
-    ab „hoch“, sensibel ab „mittel“), und dass die Ampel „Alarm ab“ dort nicht wirkt.
+    THEN steht die Schwelle code-wahr (immer ab „hoch“, `_REACH_MIN`), und dass
+    weder die alte Empfindlichkeit noch die Ampel „Alarm ab“ dort wirkt.
     """
+    from app.models import ThunderLevel
+    from app.thunder_scale import thunder_ordinal
+    from services.trip_alert_night import _REACH_MIN
+
+    assert _REACH_MIN == thunder_ordinal(ThunderLevel.HIGH)
     norm = _norm(_abschnitt(_text(GEWITTER), "### 7.3", r"^## 8"))
-    assert "`ORDINAL_LEVEL_BOUNDS`" in norm, "§7.3: ORDINAL_LEVEL_BOUNDS fehlt"
-    assert re.search(r"entspannt\W{1,3}\s*und\s*\W{0,2}standard\W{1,3}\s*ab\s+Stufe\s+\W{0,2}hoch", norm), (
-        "§7.3: entspannt/standard ab hoch fehlt"
-    )
-    assert re.search(r"sensibel\W{1,3}\s*ab\s+\W{0,2}mittel", norm), "§7.3: sensibel ab mittel fehlt"
+    assert re.search(r"immer ab Stufe „hoch“.{0,60}`_REACH_MIN`", norm), "§7.3: immer ab hoch fehlt"
+    assert re.search(r"frühere Empfindlichkeit des Trips wirkt nicht mehr", norm)
     assert re.search(r"Alarm ab\W{1,3}\s*\(7\.1\)\s*wirkt hier nicht", norm), "§7.3: „Alarm ab wirkt hier nicht“ fehlt"
 
 
@@ -690,17 +694,20 @@ def test_f013_api_contract_gewitter_empfindlichkeit_abgeloest_durch_ampel():
     Empfindlichkeitsstufe über das erreichte Niveau wirkt
     WHEN der Absatz „Gefahrenstufen-Größe Gewitter“ gelesen wird
     THEN ist er als abgelöst durch die Profil-Ampel (ADR-0106) markiert, sagt
-    „dieser Weg ist entfallen“ und nennt die drei Rest-Lesestellen
-    (`_reach_min`, `_vergleich_regeln`, `has_metric_levels`); der alte Wortlaut
-    steht nirgends als gültiger Satz.
+    „dieser Weg ist entfallen“ und seit #3960/#3961, dass kein Alarm den
+    gespeicherten Wert mehr liest (die früheren Rest-Lesestellen `_reach_min` und
+    `has_metric_levels` gibt es nicht mehr); der alte Wortlaut steht nirgends
+    als gültiger Satz.
     """
     text = _text(API_CONTRACT)
     absatz = [b for b in _bloecke(text) if b.startswith("**Gefahrenstufen-Größe Gewitter")]
     assert len(absatz) == 1, "Absatz „Gefahrenstufen-Größe Gewitter“ fehlt oder ist doppelt"
     a = _norm(absatz[0])
     for beleg in ("abgelöst", "ADR-0106", "dieser Weg ist entfallen",
-                  "_reach_min", "_vergleich_regeln", "has_metric_levels"):
+                  "nur gespeichert", "kein Alarm liest ihn mehr", "#3960", "#3961"):
         assert beleg in a, f"Absatz Gewitter-Empfindlichkeit nennt {beleg!r} nicht: {a[:300]}"
+    for weg in ("_reach_min", "has_metric_levels"):
+        assert weg not in text, f"api_contract.md nennt die entfallene Lesestelle {weg}"
 
     gueltig = _gueltige_saetze(text, r"Empfindlichkeitsstufe\s+hier\s+über\s+das\s+erreichte\s+Niveau")
     assert not gueltig, "Alter Wortlaut (Niveau-Logik) steht noch als gültig:\n" + "\n".join(gueltig)
@@ -723,20 +730,21 @@ def test_f013_vergleichstabelle_nur_als_frueherer_name():
     assert "Orte-Übersicht" in _text(RENDERER_SPEC)
 
 
-def test_f014_gewitter_7_1_empfindlichkeit_entfallen_drei_lesestellen():
+def test_f014_gewitter_7_1_empfindlichkeit_entfallen_ohne_lesestelle():
     """GIVEN §7.1 ersetzt die Empfindlichkeitsstufen durch „Alarm ab“
     WHEN §7.1 gelesen wird
     THEN sagt er, dass die Empfindlichkeitsstufen als Einstellung für den
-    Gewitter-Alarm entfallen sind, und dass der gespeicherte Wert noch an drei
-    Stellen gelesen wird (`_reach_min`, `_vergleich_regeln`, Δ-Logik).
+    Gewitter-Alarm entfallen sind, und seit #3960/#3961, dass kein Alarm den
+    gespeicherten Wert mehr liest (vorher: drei Lesestellen).
     """
     norm = _norm(_abschnitt(_text(GEWITTER), "### 7.1", r"^### 7\.2"))
     assert re.search(
         r"Empfindlichkeitsstufen.{0,80}sind als Einstellung für den Gewitter-Alarm entfallen", norm
     ), "§7.1: „Empfindlichkeitsstufen … sind als Einstellung für den Gewitter-Alarm entfallen“ fehlt"
-    assert re.search(r"an drei Stellen gelesen", norm), "§7.1: „an drei Stellen gelesen“ fehlt"
-    for stelle in ("_reach_min", "_vergleich_regeln", "has_metric_levels"):
-        assert stelle in norm, f"§7.1: Lesestelle {stelle} fehlt"
+    assert re.search(r"#3960/#3961.{0,40}von keinem Alarm mehr gelesen", norm), (
+        "§7.1: „seit #3960/#3961 … von keinem Alarm mehr gelesen“ fehlt")
+    for stelle in ("_reach_min", "has_metric_levels", "an drei Stellen gelesen"):
+        assert stelle not in norm, f"§7.1 nennt die entfallene Lesestelle {stelle}"
 
 
 # ---------------------------------------------------------------- AC-12

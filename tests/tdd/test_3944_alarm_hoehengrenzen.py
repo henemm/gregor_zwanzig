@@ -768,14 +768,14 @@ def test_gate_erkennt_nur_schneefallgrenze_als_aktive_alarmquelle():
         assert ampel_alarmquelle_aktiv(trip) is False, mid
 
 
-# ═════════════ F001 — Empfindlichkeit „off" schaltet den Alarm ab ════════════
+# ═════════════ F001 — „Alarm ab: Nie“ schaltet den Alarm ab (#3960) ══════════
 
-@pytest.mark.parametrize("levels", [{"freezing_level": "off"}, {"snow_line": "off"}])
-def test_f001_stufe_off_schaltet_nur_den_nullgrad_alarm_ab(levels):
+def test_f001_alarm_ab_nie_schaltet_nur_den_nullgrad_alarm_ab():
     from services.trip_alert import ampel_alarmquelle_aktiv
 
     uid = _uid("f001")
-    trip = _trip("t-f001", levels=levels)
+    trip = _trip("t-f001")
+    trip.display_config.ampel["metrics"] = {"freezing_level": {"alarm_ab": "never"}}
     assert ampel_alarmquelle_aktiv(trip) is False
     assert _mails(uid, trip, {FZ: 2500}, {FZ: 2300}) == []
     # Die Schneefallgrenze ist eine eigene Metrik (ADR-0019) und bleibt an.
@@ -787,21 +787,24 @@ def test_f001_stufe_off_schaltet_nur_den_nullgrad_alarm_ab(levels):
 
 
 @pytest.mark.parametrize("levels", [
-    None, {"freezing_level": "entspannt"}, {"wind_gust": "off"},
-    {"freezing_level": "standard", "snow_line": "off"}])
-def test_f001_andere_stufen_lassen_den_nullgrad_alarm_an(levels):
+    None, {"freezing_level": "off"}, {"snow_line": "off"}, {"freezing_level": "entspannt"},
+    {"wind_gust": "off"}, {"freezing_level": "standard", "snow_line": "off"}])
+def test_f001_alte_stufen_lassen_den_nullgrad_alarm_an(levels):
     mails = _mails(_uid("f001k"), _trip("t-f001k", levels=levels), {FZ: 2500}, {FZ: 2300})
     assert len(mails) == 1, (levels, mails)
 
 
-@pytest.mark.parametrize("stufe,alarme", [("off", 0), ("standard", 1)])
-def test_f001_stufe_off_gilt_auch_im_orts_vergleich(rig, monkeypatch, stufe, alarme):
+@pytest.mark.parametrize("ab,alarme", [("never", 0), ("orange", 1)])
+@pytest.mark.parametrize("stufe", ["off", "standard"])
+def test_f001_alarm_ab_statt_stufe_auch_im_orts_vergleich(rig, monkeypatch, stufe, ab, alarme):
     uid = _uid("f001o")
     echt = _preset
 
     def mit_stufe(*args, **kwargs):
         p = echt(*args, **kwargs)
-        p["display_config"]["metric_alert_levels"] = {"freezing_level": stufe}
+        dc = p["display_config"]
+        dc["metric_alert_levels"] = {"freezing_level": stufe}
+        dc["ampel"] = {**(dc.get("ampel") or {}), "metrics": {"freezing_level": {"alarm_ab": ab}}}
         return p
 
     monkeypatch.setitem(globals(), "_preset", mit_stufe)
@@ -812,14 +815,16 @@ def test_f001_stufe_off_gilt_auch_im_orts_vergleich(rig, monkeypatch, stufe, ala
         clean_compare_user(uid)
 
 
-def test_f001_stufe_off_gilt_auch_ohne_wetter_auswahl():
+def test_f001_alarm_ab_nie_gilt_auch_ohne_wetter_auswahl():
     """Vergleich, der die Groessen nie eingestellt hat (``display_config`` None)."""
     from app.ampel import resolve_ampel
     from services.ampel_alarm import alarmfaehige_felder
 
-    ampel = resolve_ampel({"display_config": {"ampel": {"template": "alpen-trekking"}}})
-    an, aus = ({f.field for f, _ab in alarmfaehige_felder(ampel, None, True, s)}
-               for s in ({"freezing_level": "standard"}, {"freezing_level": "off"}))
+    an, aus = (
+        {f.field for f, _ab in alarmfaehige_felder(resolve_ampel({"display_config": {"ampel": {
+            "template": "alpen-trekking", "metrics": {"freezing_level": {"alarm_ab": ab}}}}}),
+            None, True)}
+        for ab in ("orange", "never"))
     assert an - aus == {FZ} and SL in aus
 
 

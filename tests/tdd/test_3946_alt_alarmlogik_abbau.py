@@ -4,9 +4,9 @@ SPEC: docs/specs/fast/feat-3946-alt-alarmlogik-abbau.md
 
 Geprueft wird am Wirkort: der Alarmlauf eines Trips (``check_and_send_alerts``
 und ``check_all_trips``) und die Auswertung (``DeviationAlertEngine.evaluate``).
-Alle Faelle liefen gegen den Stand vor dem Abbau ebenso gruen; die Sollwerte
-stammen aus dem Vergleich alt gegen neu
-(``docs/artifacts/feat-3946-alt-alarmlogik-abbau/vergleich-alt-neu.txt``).
+Die Sollwerte stammen aus dem Vergleich alt gegen neu
+(``docs/artifacts/feat-3946-alt-alarmlogik-abbau/vergleich-alt-neu.txt``); seit
+#3960 entscheidet „Alarm ab“ statt der alten Stufen (``metric_alert_levels``).
 """
 from __future__ import annotations
 
@@ -67,8 +67,9 @@ def _nur(quelle: str):
 
 
 QUELLEN = [
-    ("ampel", True), ("stufen", True), ("preset", True), ("regel", True),
-    ("keine", False), ("ampel_nie", False), ("preset_aus", False), ("regel_aus", False),
+    ("ampel", True), ("preset", True), ("regel", True),
+    ("stufen", False),  # alte Stufen sind keine Alarmquelle mehr (#3960)
+    ("keine", False),("ampel_nie", False), ("preset_aus", False), ("regel_aus", False),
     ("ohne_anzeige_einstellung", False),
 ]
 
@@ -91,10 +92,14 @@ def test_ac1_ac2_prueflauf(quelle, alarmiert, monkeypatch):
 
 # ═══ AC-3: Beginn-Alarme (frueher/spaeter) ═══════════════════════════════════
 
-NIE = resolve_ampel({"display_config": {"ampel": {
-    "template": "allgemein",
-    "metrics": {m: {"alarm_ab": "never"} for m in resolve_ampel({})["metrics"]},
-}}})
+def _nur_alarm_ab(**je: str) -> dict:
+    """Aufgeloeste Ampel: alle Groessen „Alarm ab: Nie“ ausser den genannten."""
+    metriken = {m: {"alarm_ab": je.get(m, "never")} for m in resolve_ampel({})["metrics"]}
+    return resolve_ampel({"display_config": {"ampel": {
+        "template": "allgemein", "metrics": metriken}}})
+
+
+BEIDE = _nur_alarm_ab(thunder="orange", precipitation="orange")
 
 
 def _dc(**aktiv: bool) -> UnifiedWeatherDisplayConfig:
@@ -113,58 +118,49 @@ def _punkt(stunde: float) -> PointWeatherData:
     )
 
 
-def _gemeldet(dc, levels, verschiebung_h: float, ergaenzen: bool = False) -> list[str]:
+def _gemeldet(dc, ampel: dict, verschiebung_h: float, ergaenzen: bool = False) -> list[str]:
     """Gemeldete Beginn-Groessen ueber den echten Pruefweg der Engine."""
     config = AlertEvaluationConfig(
-        metric_alert_levels=levels, display_config=dc,
-        supplement_missing_levels=ergaenzen, ampel=NIE)
+        display_config=dc, supplement_missing_levels=ergaenzen, ampel=ampel)
     ergebnis = DeviationAlertEngine().evaluate(
         [_punkt(12)], [_punkt(12 + verschiebung_h)], config, {})
     return [c.metric for c in ergebnis.changes]
 
 
-@pytest.mark.parametrize("levels", [None, {}, {"thunder_level": "off"}, {"wind_gust": "sensibel"}])
+@pytest.mark.parametrize("ab", ["yellow", "orange", "red"])
 @pytest.mark.parametrize("verschiebung,meldet", [(-1, True), (-0.5, False), (2.5, False), (3, True)])
-def test_ac3_ohne_gespeicherte_stufe_gilt_standard(levels, verschiebung, meldet):
-    """GIVEN Gewitter und Regen aktiv, keine Beginn-Stufe gespeichert / WHEN der
+def test_ac3_schwelle_ist_immer_standard(ab, verschiebung, meldet):
+    """GIVEN Gewitter und Regen aktiv, „Alarm ab“ nicht „Nie“ (#3960) / WHEN der
     Beginn sich verschiebt / THEN Alarm ab 1 h frueher bzw. 3 h spaeter."""
-    assert _gemeldet(_dc(thunder=True, precipitation=True), levels, verschiebung) == (
+    ampel = _nur_alarm_ab(thunder=ab, precipitation=ab)
+    assert _gemeldet(_dc(thunder=True, precipitation=True), ampel, verschiebung) == (
         [TH, RAIN] if meldet else [])
 
 
-@pytest.mark.parametrize("stufe,frueher,spaeter", [
-    ("entspannt", 2, 4), ("standard", 1, 3), ("sensibel", 1, 2)])
-def test_ac3_gespeicherte_stufe_bestimmt_die_schwelle(stufe, frueher, spaeter):
-    dc = _dc(thunder=True, precipitation=True)
-    levels = {"thunder_onset": stufe, "precipitation_heavy_onset": "off"}
-    for h, soll in ((-frueher, [TH]), (-frueher + 0.5, []), (spaeter, [TH]), (spaeter - 0.5, [])):
-        assert _gemeldet(dc, levels, h) == soll, (stufe, h)
-
-
-@pytest.mark.parametrize("dc,levels,soll", [
-    # „off" gilt je Beginn-Groesse, die andere bleibt auf Standard.
-    (_dc(thunder=True, precipitation=True), {"thunder_onset": "off"}, [RAIN]),
-    # Abgewaehlte oder nicht gelistete Metrik: kein Alarm, auch mit Stufe.
-    (_dc(thunder=False, precipitation=True), {"thunder_onset": "sensibel"}, [RAIN]),
-    (_dc(precipitation=True), {"thunder_onset": "sensibel"}, [RAIN]),
-    (_dc(thunder=False, precipitation=False), {}, []),
-    # Unbekannte Stufe: kein Alarm fuer diese Groesse.
-    (_dc(thunder=True, precipitation=True), {"thunder_onset": "gibtsnicht"}, [RAIN]),
-    # Nie eingestellte Auswahl (leeres metrics[]): ohne jede Stufe nichts, mit
-    # irgendeiner Stufe gelten beide Beginn-Alarme.
-    (UnifiedWeatherDisplayConfig(trip_id="t", metrics=[]), None, []),
-    (UnifiedWeatherDisplayConfig(trip_id="t", metrics=[], alert_preset="standard"), None, []),
-    (UnifiedWeatherDisplayConfig(trip_id="t", metrics=[]), {"wind_gust": "off"}, [TH, RAIN]),
+@pytest.mark.parametrize("dc,ampel,soll", [
+    # „Nie“ gilt je Beginn-Groesse, die andere bleibt an.
+    (_dc(thunder=True, precipitation=True), _nur_alarm_ab(precipitation="orange"), [RAIN]),
+    (_dc(thunder=True, precipitation=True), _nur_alarm_ab(thunder="orange"), [TH]),
+    (_dc(thunder=True, precipitation=True), _nur_alarm_ab(), []),
+    # Abgewaehlte oder nicht gelistete Metrik: kein Alarm, auch mit „Alarm ab“.
+    (_dc(thunder=False, precipitation=True), BEIDE, [RAIN]),
+    (_dc(precipitation=True), BEIDE, [RAIN]),
+    (_dc(thunder=False, precipitation=False), BEIDE, []),
+    # Nie eingestellte Auswahl (leeres metrics[]): keine Beginn-Alarme.
+    (UnifiedWeatherDisplayConfig(trip_id="t", metrics=[]), BEIDE, []),
+    (UnifiedWeatherDisplayConfig(trip_id="t", metrics=[], alert_preset="standard"), BEIDE, []),
+    (UnifiedWeatherDisplayConfig(
+        trip_id="t", metrics=[], metric_alert_levels={"wind_gust": "off"}), BEIDE, []),
 ])
-def test_ac3_kein_beginn_alarm_bei_off_oder_abwahl(dc, levels, soll):
-    assert _gemeldet(dc, levels, -4) == soll
+def test_ac3_kein_beginn_alarm_bei_nie_oder_abwahl(dc, ampel, soll):
+    assert _gemeldet(dc, ampel, -4) == soll
 
 
 @pytest.mark.parametrize("ergaenzen,soll", [(False, []), (True, [TH, RAIN])])
 def test_ac3_vergleich_ohne_metrik_auswahl(ergaenzen, soll):
     """Ohne Auswahl (``display_config=None``) ergaenzt nur der Schalter des
-    Vergleichs fehlende Stufen."""
-    assert _gemeldet(None, {"wind_gust": "standard"}, -4, ergaenzen) == soll
+    Vergleichs alle Groessen."""
+    assert _gemeldet(None, BEIDE, -4, ergaenzen) == soll
 
 
 @pytest.mark.parametrize("zuletzt_gemeldet_h,meldet", [(None, True), (12, True), (9, False)])
@@ -175,7 +171,7 @@ def test_ac3_bereits_gemeldeter_beginn_wird_nicht_wiederholt(zuletzt_gemeldet_h,
     state = {} if zuletzt_gemeldet_h is None else {f"{TH}:1": {
         "last_reported_value": datetime(
             2026, 8, 20, zuletzt_gemeldet_h, tzinfo=timezone.utc).timestamp()}}
-    config = AlertEvaluationConfig(display_config=_dc(thunder=True), ampel=NIE)
+    config = AlertEvaluationConfig(display_config=_dc(thunder=True), ampel=BEIDE)
     ergebnis = DeviationAlertEngine().evaluate([_punkt(12)], [_punkt(9)], config, state)
     assert [c.metric for c in ergebnis.changes] == ([TH] if meldet else [])
     assert ergebnis.suppressed_reason == (None if meldet else "alert_state_dedup")
@@ -189,7 +185,8 @@ def test_ac3_beginn_alarm_geht_ueber_den_alarmlauf_hinaus(aktiv, alarm):
     uid, mails = _uid("onset"), []
     trip = _trip("trip-3946-onset", OHNE_ALARM_AB)
     trip.report_config.alert_on_changes = True
-    trip.display_config.metrics = _dc(thunder=aktiv).metrics
+    trip.display_config.ampel["metrics"]["thunder"] = {"alarm_ab": "orange"}
+    trip.display_config.metrics =_dc(thunder=aktiv).metrics
     _premium(uid)
     TripAlertService(
         settings=settings_email_only(), user_id=uid, throttle_hours=0,
@@ -226,24 +223,22 @@ def test_gelbe_aenderung_wird_nicht_verschluckt():
 STD_BEIDE = [("thunder_onset", "standard"), ("precipitation_heavy_onset", "standard")]
 
 
-@pytest.mark.parametrize("dc,levels,ergaenzen,soll", [
-    (None, None, False, []),
-    (None, None, True, STD_BEIDE),
-    (None, {"thunder_onset": "off"}, True, STD_BEIDE[1:]),
-    (_dc(), {}, True, []),
-    (UnifiedWeatherDisplayConfig(trip_id="t", metrics=[]), {}, True, []),
-    (UnifiedWeatherDisplayConfig(trip_id="t", metrics=[]),
-     {"wind_gust": "standard"}, False, STD_BEIDE),
-    (_dc(thunder=True, precipitation=True), None, False, STD_BEIDE),
-    (_dc(thunder=True, precipitation=False), {}, False, STD_BEIDE[:1]),
-    # Gespeicherte Stufen zuerst, in ihrer Reihenfolge; danach die ergaenzten.
-    (_dc(thunder=True, precipitation=True), {"precipitation_heavy_onset": "sensibel"}, False,
-     [("precipitation_heavy_onset", "sensibel"), ("thunder_onset", "standard")]),
-    (_dc(thunder=True, precipitation=True), {"thunder_onset": "unbekannt"}, False, STD_BEIDE[1:]),
+@pytest.mark.parametrize("dc,ampel,ergaenzen,soll", [
+    (None, BEIDE, False, []),
+    (None, BEIDE, True, STD_BEIDE),
+    (None, _nur_alarm_ab(precipitation="red"), True, STD_BEIDE[1:]),
+    (_dc(), BEIDE, True, []),
+    (UnifiedWeatherDisplayConfig(trip_id="t", metrics=[]), BEIDE, True, []),
+    (UnifiedWeatherDisplayConfig(trip_id="t", metrics=[]), BEIDE, False, []),
+    (_dc(thunder=True, precipitation=True), BEIDE, False, STD_BEIDE),
+    (_dc(thunder=True, precipitation=False), BEIDE, False, STD_BEIDE[:1]),
+    (_dc(thunder=True, precipitation=True), _nur_alarm_ab(precipitation="yellow"), False,
+     STD_BEIDE[1:]),
+    (_dc(thunder=True, precipitation=True), _nur_alarm_ab(), False, []),
 ])
-def test_ac4_beginn_regeln_feste_sollwerte(dc, levels, ergaenzen, soll):
+def test_ac4_beginn_regeln_feste_sollwerte(dc, ampel, ergaenzen, soll):
     regeln = beginn_regeln(AlertEvaluationConfig(
-        metric_alert_levels=levels, display_config=dc, supplement_missing_levels=ergaenzen))
+        display_config=dc, supplement_missing_levels=ergaenzen), ampel)
     assert [(r.metric, r.sensitivity_level) for r in regeln] == soll
     assert all(r.enabled and not r.suppressed_fields for r in regeln)
 
@@ -260,18 +255,18 @@ VIEL = ["gust_max_kmh", "wind_max_kmh", "temp_max_c", "temp_min_c", "precip_sum_
         ("gust_max_kmh", 20.0), ("precip_sum_mm", 10.0), ("thunder_level_max", 1.0),
         ("freezing_level_m", 400.0), ("temp_min_c", 5.0), ("wind_max_kmh", 25.0),
         ("snow_new_sum_cm", 8.0), ("cape_max_jkg", 600.0), ("visibility_min_m", 1000.0)]),
-    # Ohne Auswahl und mit Teil-Angabe: Reihenfolge der Schwellwert-Tabelle.
+    # Alte Stufen aendern nichts (#3960): dieselbe Liste wie ohne.
     (None, {"wind_gust": "off"}, [
-        ("precip_sum_mm", 10.0), ("thunder_level_max", 1.0), ("freezing_level_m", 400.0),
-        ("temp_min_c", 5.0), ("wind_max_kmh", 25.0), ("snow_new_sum_cm", 8.0),
-        ("cape_max_jkg", 600.0), ("visibility_min_m", 1000.0)]),
-    # Mit Auswahl: Reihenfolge der Metrik-Zuordnung, CAPE nicht waehlbar.
+        ("gust_max_kmh", 20.0), ("precip_sum_mm", 10.0), ("thunder_level_max", 1.0),
+        ("freezing_level_m", 400.0), ("temp_min_c", 5.0), ("wind_max_kmh", 25.0),
+        ("snow_new_sum_cm", 8.0), ("cape_max_jkg", 600.0), ("visibility_min_m", 1000.0)]),
+    # Mit Auswahl: CAPE nicht waehlbar.
     (VIEL, {"wind_gust": "off"}, [
-        ("precip_sum_mm", 10.0), ("temp_min_c", 5.0), ("thunder_level_max", 1.0),
-        ("freezing_level_m", 400.0), ("snow_new_sum_cm", 8.0), ("wind_max_kmh", 25.0),
-        ("visibility_min_m", 1000.0)]),
+        ("gust_max_kmh", 20.0), ("precip_sum_mm", 10.0), ("thunder_level_max", 1.0),
+        ("freezing_level_m", 400.0), ("temp_min_c", 5.0), ("wind_max_kmh", 25.0),
+        ("snow_new_sum_cm", 8.0), ("visibility_min_m", 1000.0)]),
     (["temp_max_c"], {}, [("temp_max_c", 6.0)]),
-    # Teil-Angabe: die abgewaehlte Tiefsttemperatur kommt nicht ueber die Ergaenzung.
+    # Die abgewaehlte Tiefsttemperatur kommt nicht ueber die Ergaenzung.
     (["temp_max_c"], {"wind_gust": "standard"}, [("temp_max_c", 6.0)]),
     ([], {}, [("gust_max_kmh", 50.0)]),  # nichts gewaehlt: Rueckfall-Beispiel
 ])
@@ -284,12 +279,12 @@ def test_ac6_test_alarm_feste_sollwerte(auswahl, levels, soll):
     assert [(c.metric, c.threshold) for c in changes] == soll
 
 
-@pytest.mark.parametrize("auswahl", [None, VIEL])
-def test_ac6_abgewaehlte_boeen_bleiben_im_test_alarm_gesperrt(auswahl):
-    """„Boeen aus" darf nicht ueber die ergaenzte Wind-Aenderung zurueckkehren."""
-    dc = {"metric_alert_levels": {"wind_gust": "off"}}
-    if auswahl is not None:
-        dc["active_metrics"] = auswahl
-    regeln = {r.metric: r for r in _vergleich_regeln({"id": "p", "display_config": dc})}
-    assert "wind_gust" not in regeln
-    assert regeln["wind_change"].suppressed_fields == {"gust_max_kmh"}
+def test_ac6_abgewaehlte_boeen_bleiben_aus_dem_test_alarm():
+    """Abgewaehlt wird im Reiter Wetter (#3960): ohne Boeen in der Auswahl keine
+    Boeen-Regel und kein Boeen-Beispiel."""
+    auswahl = [m for m in VIEL if m != "gust_max_kmh"]
+    preset = {"id": "p", "display_config": {
+        "active_metrics": auswahl, "metric_alert_levels": {"wind_gust": "sensibel"}}}
+    assert "wind_gust" not in {r.metric for r in _vergleich_regeln(preset)}
+    changes = AlertTestService("t-3946", settings_email_only()).beispiel_aenderungen(preset, "1")
+    assert changes and "gust_max_kmh" not in {c.metric for c in changes}

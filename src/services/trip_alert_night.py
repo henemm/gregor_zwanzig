@@ -19,7 +19,6 @@ from typing import TYPE_CHECKING, NamedTuple
 
 from app.day_window import display_end_time
 from app.models import (
-    AlertMetric,
     ChangeSeverity,
     SegmentWeatherData,
     SegmentWeatherSummary,
@@ -34,10 +33,8 @@ from services.alert_gate import (
     check_event_identity_gate,
     record_event_identity,
 )
-from services.alert_preset import ORDINAL_LEVEL_BOUNDS
 from services.trip_day import anchor_tz
 from services.trip_segments import convert_trip_to_segments
-from services.weather_change_detection import is_alert_metric_active
 from utils.timezone import local_dt, location_tz, to_utc
 
 if TYPE_CHECKING:
@@ -48,22 +45,8 @@ logger = logging.getLogger("trip_alert")
 
 NACHT_SCOPE = "nacht"  # eigener Sperrzeit-Topf
 _THUNDER_FIELD = "thunder_level_max"
-_SEVERITY_BY_ORDINAL = {
-    thunder_ordinal(ThunderLevel.HIGH): ChangeSeverity.MAJOR,
-    thunder_ordinal(ThunderLevel.MED): ChangeSeverity.MODERATE,
-}
-
-
-def _reach_min(trip: "Trip") -> int:
-    """Schwelle aus der VORHANDENEN Gewitter-Empfindlichkeit des Trips
-    (entspannt/standard ab HIGH, sensibel ab MED); ohne wirksame Stufe (keine,
-    „off" oder Gewitter im Reiter Wetter nicht aktiv): standard."""
-    dc = trip.display_config
-    level = None
-    if is_alert_metric_active(AlertMetric.THUNDER_LEVEL, dc):  # False ohne dc
-        level = (dc.metric_alert_levels or {}).get(AlertMetric.THUNDER_LEVEL.value)
-    bounds = ORDINAL_LEVEL_BOUNDS.get(level) or ORDINAL_LEVEL_BOUNDS["standard"]
-    return thunder_ordinal(bounds[0])
+# Feste Schwelle „hoch" (Issue #3961): weder „Alarm ab" noch alte Stufen zaehlen.
+_REACH_MIN = thunder_ordinal(ThunderLevel.HIGH)
 
 
 def _utc(ts: datetime) -> datetime:
@@ -143,7 +126,7 @@ def _check_stage(
     reihe = _hole_nachtreihe(service, trip, stage, ziel, now_utc)
     if reihe is None:
         return False
-    treffer = _werte_aus(service, trip, reihe, now_utc, start_utc, ende_utc)
+    treffer = _werte_aus(reihe, now_utc, start_utc, ende_utc)
     if treffer is None:
         return False
     if not _sperren_erlauben(service, trip, stage, treffer, now_utc):
@@ -185,13 +168,12 @@ def _hole_nachtreihe(service, trip, stage, ziel, now_utc: datetime):
 
 
 def _werte_aus(
-    service, trip, reihe, now_utc: datetime, start_utc: datetime, ende_utc: datetime,
+    reihe, now_utc: datetime, start_utc: datetime, ende_utc: datetime,
 ) -> "_Treffer | None":
     """Gewitter-Stunden ab max(jetzt, Beginn) bis Fensterende; None ohne Treffer."""
     ab = max(now_utc, start_utc).replace(minute=0, second=0, microsecond=0)
     stunden = [p for p in reihe.data if ab <= _utc(p.ts) < ende_utc]
-    reach_min = _reach_min(trip)
-    treffer = [p for p in stunden if thunder_ordinal(p.thunder_level) >= reach_min]
+    treffer = [p for p in stunden if thunder_ordinal(p.thunder_level) >= _REACH_MIN]
     if not treffer:
         return None
     spitze = max(treffer, key=lambda p: thunder_ordinal(p.thunder_level))
@@ -202,7 +184,7 @@ def _werte_aus(
     change = WeatherChange(
         metric=_THUNDER_FIELD, old_value=0.0, new_value=float(ordinal),
         delta=float(ordinal), threshold=1.0,
-        severity=_SEVERITY_BY_ORDINAL.get(ordinal, ChangeSeverity.MINOR),
+        severity=ChangeSeverity.MAJOR,
         direction="increase", segment_id="Ziel", occurred_at=beginn, nacht=True,
     )
     urgency = alert_urgency.urgency_from_changes([change])
