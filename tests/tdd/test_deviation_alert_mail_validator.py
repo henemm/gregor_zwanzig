@@ -1038,14 +1038,15 @@ KONFIG_ORTE_G = FIX / "deviation_alert_orte_gewitter.konfig.json"
                 d["display_config"].update(metric_alert_levels={"wind_gust": "off"})), 0),
     (lambda d: [r.update(enabled=False) for r in d["alert_rules"]], 0),
     (lambda d: (d.update(alert_rules=[]), d["report_config"].update(alert_on_changes=False)), 0),
-    # ohne Ampel-Abo: offen nur über Stufen, Preset, aktive Regel oder alert_on_changes
+    # ohne Ampel-Abo: offen nur über Preset, aktive Regel oder alert_on_changes; die alten
+    # Stufen metric_alert_levels sind keine Alarmquelle mehr (#3960, AC-5)
     (lambda d: (d["display_config"].pop("ampel"), d["display_config"].update(preset_name="alpen-trekking"),
                 d.update(alert_rules=[])), 0),
     (lambda d: (d["display_config"].pop("ampel"), d["display_config"].update(preset_name="alpen-trekking"),
                 d.update(alert_rules=[]), d["report_config"].update(alert_on_changes=False)), 1),
     (lambda d: (d["display_config"].pop("ampel"), d["display_config"].update(
         preset_name="alpen-trekking", metric_alert_levels={"wind_gust": "standard"}),
-        d.update(alert_rules=[]), d["report_config"].update(alert_on_changes=False)), 0),
+        d.update(alert_rules=[]), d["report_config"].update(alert_on_changes=False)), 1),
     (lambda d: (d["display_config"].pop("ampel"), d["display_config"].update(
         preset_name="alpen-trekking", alert_preset="standard"),
         d.update(alert_rules=[]), d["report_config"].update(alert_on_changes=False)), 0),
@@ -1228,7 +1229,6 @@ def test_f011_aktivierung_und_form_gleich_dem_versandpfad():
         # Vorfilter des Versandpfads wörtlich (src/services/trip_alert.py, check_all_trips):
         # übersprungen, wenn keine aktive Quelle UND (kein report_config ODER Änderungen aus).
         has_active_rules = (bool(dc and dc.alert_preset and dc.alert_preset != "deaktiviert")
-                            or bool(dc and getattr(dc, "metric_alert_levels", None))
                             or any(r.enabled for r in (trip.alert_rules or []))
                             or ampel_alarmquelle_aktiv(trip))
         quelle = not (not has_active_rules

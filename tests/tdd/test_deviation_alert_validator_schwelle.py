@@ -336,16 +336,35 @@ def _level(metrik: str, wert: str):
     return aendern
 
 
+def _abgewaehlt(schluessel: str):
+    def aendern(d):
+        d["display_config"]["active_metrics"].remove(schluessel)
+    return aendern
+
+
 @pytest.mark.parametrize("fixture,aendern,metrik", [
-    (ORTE, _level("wind_gust", "off"), "Böen"),
-    (ORTE, _level("thunder_level", "off"), "Gewitter"),
-    (ORTE_EN, _level("fresh_snow", "off"), "Fresh snow"),
-], ids=["boeen_off", "gewitter_off", "neuschnee_off_en"])
+    (ORTE, _abgewaehlt("gust_max_kmh"), "Böen"),
+    (ORTE, _abgewaehlt("thunder_level_max"), "Gewitter"),
+    (ORTE_EN, _abgewaehlt("snow_new_sum_cm"), "Fresh snow"),
+], ids=["boeen_abgewaehlt", "gewitter_abgewaehlt", "neuschnee_abgewaehlt_en"])
 def test_ac5_vergleich_metrik_abgeschaltet_nicht_alarmfaehig(tmp_path, fixture, aendern, metrik):
     konfig = _konfig_kopie(tmp_path, _konfig(f"{S}orte"), aendern)
     lauf, out, _ = _lauf(tmp_path, lade(fixture), fixture, konfig=konfig)
     _rot(lauf, out)
     assert _zeile_mit(out, metrik), f"Meldung nennt {metrik} nicht: {out}"
+
+
+@pytest.mark.parametrize("auswahl_gesetzt", [True, False], ids=["gewaehlt", "nie_eingestellt"])
+def test_3960_alte_stufe_off_schaltet_im_vergleich_nichts_ab(tmp_path, auswahl_gesetzt):
+    """#3960 AC-6: Böen gewählt (bzw. Auswahl nie eingestellt) und alte Stufe „off“: das
+    Ereignis ist gültig, über Alarm oder nicht entscheidet nur die Auswahl."""
+    def aendern(d):
+        _level("wind_gust", "off")(d)
+        if not auswahl_gesetzt:
+            del d["display_config"]["active_metrics"]
+    konfig = _konfig_kopie(tmp_path, _konfig(f"{S}orte"), aendern)
+    lauf, out, _ = _lauf(tmp_path, lade(ORTE), ORTE, konfig=konfig)
+    assert lauf.returncode == 0, out
 
 
 @pytest.mark.parametrize("fixture,alt,neu,nennt", [

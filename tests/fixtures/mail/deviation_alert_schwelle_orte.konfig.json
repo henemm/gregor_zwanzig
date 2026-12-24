@@ -11,8 +11,16 @@
     "ampel": {
       "template": "allgemein"
     },
-    "metric_alert_levels": {
-      "cape": "off"
-    }
+    "active_metrics": [
+      "gust_max_kmh",
+      "precip_sum_mm",
+      "thunder_level_max",
+      "temp_min_c",
+      "temp_max_c",
+      "wind_max_kmh",
+      "snow_new_sum_cm",
+      "visibility_min_m",
+      "freezing_level_m"
+    ]
   }
 }
