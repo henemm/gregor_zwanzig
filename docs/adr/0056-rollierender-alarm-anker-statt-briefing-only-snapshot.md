@@ -167,3 +167,20 @@ bewusst nicht vorgesehen, weil die Altersgrenze für das Briefing im Trip anders
 
 Details und Akzeptanzkriterien: `docs/specs/modules/fix_3481_trip_kanal_basis_briefing_tag.md`
 (Vorgänger: `docs/specs/modules/fix_1987_kanal_anker.md`).
+
+## Amendment 2026-12-24 (Issue #3953): Trip-Anker wird vollständig fortgeschrieben
+
+Scheiterte in einem alarmierenden Lauf der Abruf eines Abschnitts, fehlte dieser im neu
+geschriebenen Merker und wurde bis zum nächsten Briefing weder abgerufen noch geprüft.
+
+**Regel:** Beim Schreiben des Trip-Merkers behalten Abschnitte der bisherigen Vergleichsbasis,
+die frisch fehlen (Abruf gescheitert, `has_error` oder schon beendet), ihren bisherigen Stand.
+Nur sie tragen im Merker zusätzlich `stand_at`; `load_alarm_anchor` liefert diesen Wert als
+`fetched_at`, sonst wie bisher `snapshot_at`. Die 4-h-Grenze und der Vergleich mit dem Briefing
+messen am **jüngsten** Abschnitt des Merkers. Alarm und Protokoll nennen als Vergleichszeit den
+**ältesten** Stand der gemeldeten Abschnitte.
+
+**Unverändert:** Merker je Kanal, Fortschreibung nur nach Zustellung, Bestandsdateien ohne
+`stand_at`. Der Ortsvergleich schreibt je Ort eine eigene Datei und war nicht betroffen.
+
+Details und Akzeptanzkriterien: `docs/specs/fast/fix-3953-ausgefallener-abschnitt.md`.

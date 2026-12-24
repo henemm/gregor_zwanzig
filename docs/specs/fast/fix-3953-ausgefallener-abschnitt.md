@@ -3,7 +3,7 @@ entity_id: fix_3953_ausgefallener_abschnitt
 type: bugfix
 created: 2026-12-24
 updated: 2026-12-24
-status: draft
+status: implemented
 issue: 3953
 epic: 2791
 parent_issue: 2799
