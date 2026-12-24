@@ -337,6 +337,7 @@
 					{#each g.metriken as id (id)}
 						<MetrikZeile
 							{id}
+							{context}
 							name={name(id)}
 							eig={daten.eig[id]}
 							eintrag={anzeige.ampel.metrics?.[id]}

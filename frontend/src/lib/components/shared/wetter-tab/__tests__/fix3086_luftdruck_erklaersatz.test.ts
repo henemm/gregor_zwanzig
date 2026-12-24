@@ -38,7 +38,7 @@ function zeile(id: string, eig: Json, sprache: 'de' | 'en'): string {
 	locale.set(sprache);
 	return render(MetrikZeile, {
 		props: {
-			id, name: id, eig: eig[id], eintrag: { enabled: true, alarm_ab: 'never', lower: {}, upper: {} }, thunder: undefined,
+			id, context: 'route', name: id, eig: eig[id], eintrag: { enabled: true, alarm_ab: 'never', lower: {}, upper: {} }, thunder: undefined,
 			offen: false, abweichend: false, vorlageLabel: 'Standard', fehler: [],
 			onEntfernen: noop, onAlarmAb: noop, onGrenzen: noop, onWert: noop, onGewitter: noop
 		}

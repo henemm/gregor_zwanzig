@@ -41,3 +41,11 @@ def test_ohne_display_unit_threshold_unit_gleich_unit(eintraege):
         if get_metric(e["id"]).display_unit:
             continue
         assert e["threshold_unit"] == e["unit"], f"AC-5: {e['id']}"
+
+
+def test_threshold_relative_ist_bool_und_nur_bei_den_hoehengrenzen_wahr(eintraege):
+    """Issue #3947: Grenzen relativ zur Hoehe. Erwartung ausgeschrieben, nicht aus AMPEL_RELATIV."""
+    for e in eintraege:
+        assert type(e.get("threshold_relative")) is bool, e["id"]
+    relativ = {e["id"] for e in eintraege if e["threshold_relative"]}
+    assert relativ == {"freezing_level", "snowfall_limit"}

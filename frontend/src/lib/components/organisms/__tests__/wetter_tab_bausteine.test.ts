@@ -233,6 +233,7 @@ const EIG = {
 const EINTRAG = { alarm_ab: 'orange', upper: { yellow: 30, orange: 50, red: 70 } };
 const zeileProps = (offen = false) => ({
 	id: 'wind',
+	context: 'route',
 	name: 'Wind',
 	eig: EIG,
 	eintrag: EINTRAG,

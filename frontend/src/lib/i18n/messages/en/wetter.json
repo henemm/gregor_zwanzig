@@ -65,6 +65,7 @@
 	"wetter.hinweis.uv_index": "maximum",
 	"wetter.hinweis.freezing_level": "m above highest point",
 	"wetter.hinweis.snowfall_limit": "m above highest point",
+	"wetter.hinweis.ueber_ortshoehe": "m above location elevation",
 	"wetter.hinweis.sunshine": "too little is bad",
 	"wetter.gruen.von_bis": "green: {von} to {bis} {einheit}",
 	"wetter.gruen.ab": "green: from {ab} {einheit}",

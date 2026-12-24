@@ -49,7 +49,7 @@ const text = (h: string) =>
 function zeile(id: string, eig: Json, eintrag: Json, thunder?: Json): string {
 	return render(MetrikZeile, {
 		props: {
-			id, name: id, eig, eintrag, thunder, offen: false, abweichend: false, vorlageLabel: 'Standard', fehler: [],
+			id, context: 'route', name: id, eig, eintrag, thunder, offen: false, abweichend: false, vorlageLabel: 'Standard', fehler: [],
 			onEntfernen: noop, onAlarmAb: noop, onGrenzen: noop, onWert: noop, onGewitter: noop
 		}
 	}).body;

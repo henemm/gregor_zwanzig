@@ -144,6 +144,7 @@ describe('#2966 AC-3: Warnung aus zwei Absätzen, DE-Wortlaut unverändert, EN g
 const EIG = { id: 'wind', group: 'wind', alertable: true, is_precursor: false, allowed_sides: 'upper', display_only: false, unit: 'km/h' };
 const zeileProps = (offen: boolean) => ({
 	id: 'wind',
+	context: 'route',
 	name: 'Wind',
 	eig: EIG,
 	eintrag: { alarm_ab: 'orange', upper: { yellow: 30, orange: 50, red: 70 } },

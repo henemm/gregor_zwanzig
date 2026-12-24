@@ -5,12 +5,12 @@
 // Vertrag (hier festgelegt, /50 baut danach):
 //   ampelModell.ts
 //     HINWEIS_IDS: readonly string[]          Metriken mit eigenem Hinweis (Katalog wetter.hinweis.<id>)
-//     hinweisSchluessel(id, eig) -> string|null
+//     hinweisSchluessel(id, eig, context) -> string|null
 //         display_only  -> 'wetter.untertitel.nur_anzeige'   („nur Anzeige, keine Ampel“)
 //         is_precursor  -> 'wetter.untertitel.vorbote'       („Vorbote, kein Alarm“)
-//         id in HINWEIS_IDS -> `wetter.hinweis.${id}`
+//         id in HINWEIS_IDS -> `wetter.hinweis.${id}`  (#3947: Höhenbezug beider relativer Größen je Kontext)
 //         sonst null
-//     untertitel(id, eig, uebersetze: (schluessel) => string) -> string
+//     untertitel(id, eig, uebersetze: (schluessel) => string, context) -> string
 //         [eig.unit, Hinweistext].filter(Boolean).join(' · ')  — nie ein endender/führender Trennpunkt
 //   MetrikZeile.svelte
 //     <small> unter dem Namen zeigt untertitel(); „grün: …“-Span (wetter-gruen-<id>) enthält den Trennpunkt
@@ -149,7 +149,7 @@ describe('AC-5: Untertitel `Einheit · Hinweis` aus dem Katalog DE/EN', () => {
 		['rain_probability', '% · Vorbote, kein Alarm'],
 		// Grenzwert-Einheit aus threshold_unit (m), Mockup Z. 289 (#2946).
 		['visibility', 'm · Minimum'],
-		['freezing_level', 'm · m über höchster Stelle'],
+		['freezing_level', 'm rel. · m über höchster Stelle'],
 		['thunder', 'Stufe'],
 		['uv_index', 'Maximum']
 	];
@@ -157,7 +157,7 @@ describe('AC-5: Untertitel `Einheit · Hinweis` aus dem Katalog DE/EN', () => {
 		test(`DE ${id} -> „${soll}“ (Mockup Z. 280 ff.)`, () => {
 			assert.equal(typeof M.untertitel, 'function', 'TDD RED: untertitel() fehlt in ampelModell.ts');
 			assert.ok(EIG[id], `Metrik ${id} nicht in /api/metrics`);
-			assert.equal(M.untertitel(id, EIG[id], uebersetzer(DE)), soll);
+			assert.equal(M.untertitel(id, EIG[id], uebersetzer(DE), 'route'), soll);
 		});
 	}
 
@@ -165,38 +165,38 @@ describe('AC-5: Untertitel `Einheit · Hinweis` aus dem Katalog DE/EN', () => {
 		assert.equal(typeof M.hinweisSchluessel, 'function', 'TDD RED: hinweisSchluessel() fehlt');
 		const vorboten = Object.values(EIG).filter((e: any) => e.is_precursor && !e.display_only);
 		assert.ok(vorboten.length > 0, 'keine Vorbote-Metrik in /api/metrics');
-		for (const e of vorboten) assert.equal(M.hinweisSchluessel(e.id, e), 'wetter.untertitel.vorbote', e.id);
+		for (const e of vorboten) assert.equal(M.hinweisSchluessel(e.id, e, 'route'), 'wetter.untertitel.vorbote', e.id);
 		// Gegenprobe: dieselbe Metrik ohne Vorbote-Eigenschaft zeigt keinen Vorbote-Hinweis.
 		const e = vorboten[0];
-		assert.notEqual(M.hinweisSchluessel(e.id, { ...e, is_precursor: false }), 'wetter.untertitel.vorbote');
+		assert.notEqual(M.hinweisSchluessel(e.id, { ...e, is_precursor: false }, 'route'), 'wetter.untertitel.vorbote');
 	});
 
 	test('display_only zeigt „nur Anzeige, keine Ampel“ vor dem Metrik-Hinweis', () => {
 		const e = { ...EIG.temperature, display_only: true, is_precursor: false };
-		assert.equal(M.hinweisSchluessel('temperature', e), 'wetter.untertitel.nur_anzeige');
-		assert.equal(M.untertitel('temperature', e, uebersetzer(DE)), '°C · nur Anzeige, keine Ampel');
+		assert.equal(M.hinweisSchluessel('temperature', e, 'route'), 'wetter.untertitel.nur_anzeige');
+		assert.equal(M.untertitel('temperature', e, uebersetzer(DE), 'route'), '°C · nur Anzeige, keine Ampel');
 	});
 
 	// #2955 (Spec wetter_metrik_inhalte.md AC-1): Vorbote hat Vorrang vor reiner Anzeige (Luftdruck ist beides).
 	test('Vorbote mit display_only zeigt „Vorbote, kein Alarm“', () => {
 		const e = { ...EIG.temperature, display_only: true, is_precursor: true };
-		assert.equal(M.hinweisSchluessel('temperature', e), 'wetter.untertitel.vorbote');
-		assert.equal(M.untertitel('temperature', e, uebersetzer(DE)), '°C · Vorbote, kein Alarm');
+		assert.equal(M.hinweisSchluessel('temperature', e, 'route'), 'wetter.untertitel.vorbote');
+		assert.equal(M.untertitel('temperature', e, uebersetzer(DE), 'route'), '°C · Vorbote, kein Alarm');
 	});
 
 	test('Metrik ohne Hinweis: nur die Einheit, kein endender Trennpunkt', () => {
 		const ohne = Object.values(EIG).find((e: any) => !e.is_precursor && !e.display_only && e.unit && !M.HINWEIS_IDS?.includes(e.id));
 		assert.ok(ohne, 'keine Metrik ohne Hinweis gefunden (oder HINWEIS_IDS fehlt)');
-		assert.equal(M.hinweisSchluessel(ohne.id, ohne), null);
-		assert.equal(M.untertitel(ohne.id, ohne, uebersetzer(DE)), ohne.unit);
-		assert.equal(M.untertitel('frei', { ...ohne, id: 'frei', unit: '', threshold_unit: '' }, uebersetzer(DE)), '');
+		assert.equal(M.hinweisSchluessel(ohne.id, ohne, 'route'), null);
+		assert.equal(M.untertitel(ohne.id, ohne, uebersetzer(DE), 'route'), ohne.unit);
+		assert.equal(M.untertitel('frei', { ...ohne, id: 'frei', unit: '', threshold_unit: '' }, uebersetzer(DE), 'route'), '');
 	});
 
 	test('EN: Untertitel aus dem EN-Katalog, gleiche Einheit, anderer Text als DE', () => {
-		const en = M.untertitel('temperature', EIG.temperature, uebersetzer(EN));
+		const en = M.untertitel('temperature', EIG.temperature, uebersetzer(EN), 'route');
 		assert.match(en, /^°C · \S/);
 		assert.notEqual(en, '°C · Tageshöchst · Tagestief');
-		assert.match(M.untertitel('rain_probability', EIG.rain_probability, uebersetzer(EN)), /^% · \S/);
+		assert.match(M.untertitel('rain_probability', EIG.rain_probability, uebersetzer(EN), 'route'), /^% · \S/);
 	});
 
 	test('HINWEIS_IDS deckt die Mockup-Hinweise ab', () => {
@@ -226,6 +226,7 @@ describe('AC-5: Katalogvollständigkeit DE/EN', () => {
 
 const zeileProps = (id: string, eintrag: Record<string, unknown>) => ({
 	id,
+	context: 'route',
 	name: id,
 	eig: EIG[id],
 	eintrag,

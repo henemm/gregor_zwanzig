@@ -465,8 +465,8 @@ describe('#2946: Sichtweite-Zeile nennt die Einheit der Grenzwerte (m), nicht di
 
 	test('ac1_ac3_untertitel_visibility_m_minimum_in_de_und_en', async () => {
 		const { m, eig } = await umgebung();
-		const de = m.untertitel('visibility', eig.visibility, () => 'Minimum');
-		const en = m.untertitel('visibility', eig.visibility, () => 'minimum');
+		const de = m.untertitel('visibility', eig.visibility, () => 'Minimum', 'route');
+		const en = m.untertitel('visibility', eig.visibility, () => 'minimum', 'route');
 		assert.equal(de, 'm · Minimum', `AC-1: Untertitel DE „${de}“`);
 		assert.equal(en, 'm · minimum', `AC-3: Untertitel EN „${en}“ (Einheiten-Token sprachneutral)`);
 		assert.ok(!de.includes('km') && !en.includes('km'));
@@ -488,7 +488,8 @@ describe('#2946: Sichtweite-Zeile nennt die Einheit der Grenzwerte (m), nicht di
 			if (id === 'visibility') continue;
 			assert.equal(k.threshold_unit, k.unit, `AC-5/AC-6: ${id} threshold_unit == unit`);
 			const z = m.gruenZeile({ lower: { yellow: 1 } }, eig[id]);
-			assert.equal(z.werte.einheit, k.unit, `AC-5: ${id} Gruenzeile-Einheit unveraendert`);
+			// #3947: die Grenzen dieser zwei Größen sind relativ zur Höhe und heißen „m rel.“.
+			assert.equal(z.werte.einheit, ['freezing_level', 'snowfall_limit'].includes(id) ? 'm rel.' : k.unit, `AC-5: ${id} Gruenzeile-Einheit`);
 			geprueft++;
 		}
 		assert.ok(geprueft >= 10, 'Messaufbau: zu wenige Metriken im Katalog');
@@ -501,7 +502,7 @@ describe('#2946: Sichtweite-Zeile nennt die Einheit der Grenzwerte (m), nicht di
 		const eig = m.eigenschaftenAusKatalog(alt);
 		const z = m.gruenZeile({ lower: { yellow: 1000 } }, eig.visibility);
 		assert.equal(z.werte.einheit, 'km', 'AC-7: ohne threshold_unit gilt unit (Rueckfall)');
-		assert.equal(m.untertitel('temperature', eig.temperature, () => 'x'), '°C · x', 'AC-7: keine leere Einheit');
+		assert.equal(m.untertitel('temperature', eig.temperature, () => 'x', 'route'), '°C · x', 'AC-7: keine leere Einheit');
 	});
 
 	test('ac7_eigenschaften_ohne_threshold_unit_direkt_einheit_ist_unit', async () => {
@@ -516,9 +517,72 @@ describe('#2946: Sichtweite-Zeile nennt die Einheit der Grenzwerte (m), nicht di
 
 		const z = m.gruenZeile({ lower: { yellow: 0 }, upper: { yellow: 30 } }, ohne);
 		assert.equal(z.werte.einheit, '°C', 'AC-7: Gruenzeile ohne threshold_unit nennt unit');
-		assert.equal(m.untertitel('temperature', ohne, () => 'x'), '°C · x', 'AC-7: Untertitel ohne threshold_unit nennt unit');
+		assert.equal(m.untertitel('temperature', ohne, () => 'x', 'route'), '°C · x', 'AC-7: Untertitel ohne threshold_unit nennt unit');
 		const s = m.erklaersatz('temperature', { enabled: true, alarm_ab: 'red', upper: { yellow: 30, orange: 33, red: 36 } }, ohne);
 		assert.equal(s.art, 'normal');
 		assert.equal(s.werte.einheit, '°C', 'AC-7: Erklaersatz ohne threshold_unit nennt unit');
+	});
+});
+
+// ── #3947: „rel.“ und Orte-Hinweis folgen allein `threshold_relative` aus /api/metrics ──
+// Spec: docs/specs/fast/feat-3947-hoehenbezug-grenzen.md, Klarstellungen (ADR-0127: keine Metrik-Liste im Frontend).
+
+describe('#3947: Höhenbezug kommt aus dem Katalogfeld threshold_relative', () => {
+	const ORTE_HINWEIS = 'wetter.hinweis.ueber_ortshoehe';
+	const ALARM = { enabled: true, alarm_ab: 'orange', lower: { orange: 0, yellow: 300 }, upper: {} };
+	const alle = (): Json[] => (Object.values(live().metrics) as Json[][]).flat();
+	const schluessel = (k: string) => k;
+
+	/** Eigenschaften der Nullgradgrenze aus einer Katalog-Antwort mit geaenderten Feldern (undefined = Feld fehlt). */
+	async function ausKatalog(felder: Json): Promise<{ m: Json; e: Json }> {
+		const m = await ampelModell();
+		const k = { ...alle().find((x) => x.id === 'freezing_level'), ...felder };
+		for (const f of Object.keys(k)) if (k[f] === undefined) delete k[f];
+		return { m, e: m.eigenschaftenAusKatalog({ x: [k] })[k.id] };
+	}
+
+	test('eigenschaftenAusKatalog uebernimmt das Feld der echten Antwort je Groesse', async () => {
+		const { eig } = await umgebung();
+		for (const k of alle()) {
+			assert.equal(typeof k.threshold_relative, 'boolean', `${k.id}: Feld fehlt in /api/metrics`);
+			assert.equal(eig[k.id].threshold_relative, k.threshold_relative, k.id);
+		}
+	});
+
+	test('erfundene Groesse mit threshold_relative=true: „rel.“ ueberall, Orte-Hinweis nur bei Orten', async () => {
+		const { m, e } = await ausKatalog({ id: 'erfunden', threshold_relative: true });
+		assert.equal(m.gruenZeile(ALARM, e).werte.einheit, 'm rel.');
+		assert.equal(m.erklaersatz('erfunden', ALARM, e).werte.einheit, 'm rel.');
+		assert.equal(m.untertitel('erfunden', e, schluessel, 'route'), 'm rel.');
+		assert.equal(m.untertitel('erfunden', e, schluessel, 'vergleich'), `m rel. · ${ORTE_HINWEIS}`);
+	});
+
+	for (const [name, wert] of [['fehlt (aeltere Antwort)', undefined], ['null', null], ['false', false], ['Text "true"', 'true']] as const) {
+		test(`threshold_relative ${name}: kein „rel.“, kein Orte-Hinweis, kein Absturz`, async () => {
+			const { m, e } = await ausKatalog({ threshold_relative: wert });
+			assert.equal(e.threshold_relative, false);
+			assert.equal(m.gruenZeile(ALARM, e).werte.einheit, 'm');
+			assert.equal(m.erklaersatz('freezing_level', ALARM, e).werte.einheit, 'm');
+			for (const context of ['route', 'vergleich']) {
+				assert.equal(m.untertitel('freezing_level', e, schluessel, context), 'm · wetter.hinweis.freezing_level', context);
+			}
+		});
+	}
+
+	test('Groesse ohne Katalog-Eintrag: leerer Untertitel, kein Absturz', async () => {
+		const m = await ampelModell();
+		for (const context of ['route', 'vergleich']) assert.equal(m.untertitel('unbekannt', undefined, schluessel, context), '');
+	});
+
+	test('Vorrang bleibt: Vorbote, dann nur Anzeige, dann Orte-Hinweis', async () => {
+		const faelle: [Json, string][] = [
+			[{ is_precursor: true, display_only: true }, 'wetter.untertitel.vorbote'],
+			[{ is_precursor: false, display_only: true }, 'wetter.untertitel.nur_anzeige'],
+			[{ is_precursor: false, display_only: false }, ORTE_HINWEIS]
+		];
+		for (const [felder, soll] of faelle) {
+			const { m, e } = await ausKatalog({ ...felder, threshold_relative: true });
+			assert.equal(m.hinweisSchluessel('freezing_level', e, 'vergleich'), soll);
+		}
 	});
 });

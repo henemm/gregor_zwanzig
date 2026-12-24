@@ -25,7 +25,12 @@ const katalog = (s: 'de' | 'en'): Record<string, string> => JSON.parse(readFileS
 const BREITEN = [1024, 1100, 1280, 1440] as const;
 const AUFNAHME_BREITEN = [1280, 1024, 390] as const;
 /** Zeilen mit Ampel und mindestens eine reine Anzeige (display_only), damit AC-10 Vergleichszeilen hat. */
-const ZUSATZ = ['temperature', 'wind', 'precipitation', 'thunder', 'rain_probability', 'visibility', 'wind_direction', 'pressure'];
+const ZUSATZ = ['temperature', 'wind', 'precipitation', 'thunder', 'rain_probability', 'visibility', 'wind_direction', 'pressure', 'freezing_level', 'snowfall_limit'];
+/** #3947: Untertitel der beiden relativen Höhengrenzen, je Kontext und Sprache wörtlich. */
+const HOEHENBEZUG: Record<HubKind, Record<'de' | 'en', string>> = {
+	route: { de: 'm rel. · m über höchster Stelle', en: 'm rel. · m above highest point' },
+	vergleich: { de: 'm rel. · m über Ortshöhe', en: 'm rel. · m above location elevation' }
+};
 
 test.describe.configure({ mode: 'serial' });
 
@@ -313,6 +318,8 @@ test('AC-5: Untertitel `Einheit · Hinweis` in DE und EN', async ({ page }) => {
 				await expect(unter('precipitation')).toHaveText(`mm · ${k['wetter.hinweis.precipitation']}`);
 				await expect(unter('rain_probability')).toHaveText(`% · ${k['wetter.untertitel.vorbote']}`);
 				await expect(unter('wind_direction')).toHaveText(`° · ${k['wetter.untertitel.nur_anzeige']}`);
+				// #3947: Bezug der relativen Höhengrenzen, im Trip anders als bei den Orten.
+				for (const id of ['freezing_level', 'snowfall_limit']) await expect(unter(id), `${kind} ${sprache} ${id}`).toHaveText(HOEHENBEZUG[kind][sprache]);
 				// Runde 2, Befund 1: Gewitter-Leiste beschriftet alle drei Zonen (Mockup „keins · mittel · hoch“).
 				await expect(reiter.getByTestId('wetter-ampel-leiste-thunder').locator('.wt-marken--stufen span')).toHaveText([k['wetter.gewitter.keins'], k['wetter.gewitter.mittel'], k['wetter.gewitter.hoch']]);
 			} finally {

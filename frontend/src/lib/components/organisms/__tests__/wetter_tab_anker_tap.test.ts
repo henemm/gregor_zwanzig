@@ -120,6 +120,7 @@ describe('F001/K-5/K-7: WetterTabInhalt Fehler-Phase', () => {
 const EIG = { id: 'wind', group: 'wind', alertable: true, is_precursor: false, allowed_sides: 'upper', display_only: false, unit: 'km/h' };
 const zeileProps = (offen: boolean) => ({
 	id: 'wind',
+	context: 'route',
 	name: 'Wind',
 	eig: EIG,
 	eintrag: { alarm_ab: 'orange', upper: { yellow: 30, orange: 50, red: 70 } },

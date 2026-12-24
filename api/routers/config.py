@@ -109,6 +109,7 @@ def get_alert_metric_channel_keys():
 
 @router.get("/metrics")
 def get_metrics():
+    from app.ampel import AMPEL_RELATIV
     from app.metric_catalog import (
         aggregation_label, aggregation_label_de,
         available_aggregations, get_all_metrics, reiter_wetter_eigenschaften,
@@ -132,6 +133,9 @@ def get_metrics():
             # Issue #2946: Einheit der Ampel-Grenzwerte (Speicher-Einheit),
             # z. B. Sichtweite "m", waehrend `unit` die Anzeige-Einheit "km" ist.
             "threshold_unit": m.unit,
+            # Issue #3947: Grenzen gelten relativ zur Hoehe (Trip: hoechste
+            # Stelle, Orte: Ortshoehe), nicht ueber dem Meer.
+            "threshold_relative": m.id in AMPEL_RELATIV,
             "category": m.category,
             "default_enabled": m.default_enabled,
             # Issue #1552: eigene Trip-Anlege-Vorbelegung, unabhaengig von

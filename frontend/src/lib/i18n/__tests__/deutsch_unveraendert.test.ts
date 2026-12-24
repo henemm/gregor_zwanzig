@@ -632,6 +632,8 @@ const NEU_IN_FOLGEPAKETEN = [
 	'wetter.hinweis.uv_index',
 	'wetter.hinweis.freezing_level',
 	'wetter.hinweis.snowfall_limit',
+	// #3947: Bezug der relativen Höhengrenzen im Orts-Briefing.
+	'wetter.hinweis.ueber_ortshoehe',
 	'wetter.hinweis.sunshine',
 	// #2961 (ADR-0115): Nachweis-Dialog, Passkey-Hinweis beim Abmelden, Reset-Auswahl.
 	'konto.nachweis.titel',
