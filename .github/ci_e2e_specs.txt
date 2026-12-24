@@ -780,3 +780,14 @@ e2e/theme-bridge.spec.ts
 #             CI-Hauptlauf des PR.
 #   Filter C: keine Aufnahmen, schreibt keine Datei (Test-Trip per API, Anlege-Fall speichert nicht).
 e2e/versandzeit-stundenwahl.spec.ts
+
+# Aufnahme 2026-12-24 (#3970, Nebenbefund aus #3962):
+# orte-anlegen-zustellung-3333.spec.ts -- Reiter Zustellung beim Orte-Anlegen gegen echten Go- und
+# Python-Server: OZ-1 bis OZ-4 (E-Mail-Abwahl im POST und im Hub, Raster-Meldung, Mobil/Desktop,
+# zwei Nutzer). Vorher lokal rot, weil das Seed-Konto keine E-Mail-Adresse hat und der Schalter
+# deshalb gesperrt war; die Profil-Lesung traegt jetzt eine Test-Adresse. Fallzahl: 4.
+#   Filter A: kein waitForTimeout/skip/fixme/__dirname/Hauptrepo-Pfad, kein .staging.spec.
+#   Filter B: 3x gruen am 2026-12-24 (lokaler isolierter Stack ci-stack.sh auf 8095/8005); 3x im
+#             Zielverbund misst der CI-Hauptlauf des PR.
+#   Filter C: keine Aufnahmen, schreibt keine Datei (Testdaten per Aufraeumliste entfernt).
+e2e/orte-anlegen-zustellung-3333.spec.ts
