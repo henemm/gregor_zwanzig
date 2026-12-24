@@ -34,8 +34,16 @@ Oberfläche kennt. Kein ADR wird berührt.
 
 ## Was darf sich nicht ändern
 - Wetterwerte in allen Nachrichten bleiben in Metern über Meer (PO 21.12.2026).
-- Grenzwerte, Färbung, Alarme, Speicherung und `/api/metrics`.
+- Grenzwerte, Färbung, Alarme, Speicherung und die bestehenden Felder von `/api/metrics`.
 - Ein Baustein für Trip und Orte, keine zweite Komponente.
+
+## Klarstellungen
+- 2026-12-24 (Tech Lead, nach rotem Komplettlauf): Die Kennungen der beiden relativen Größen dürfen nicht als
+  Liste im Frontend stehen (ADR-0127 Nr. 3, Ratsche „Ein Katalog, eine Verarbeitung“). `/api/metrics` liefert
+  deshalb je Größe zusätzlich `threshold_relative` (bool), abgeleitet aus `AMPEL_RELATIV` in `src/app/ampel.py`.
+  Alle bestehenden Felder, auch `threshold_unit`, bleiben unverändert. Die Oberfläche bildet daraus „rel.“ und den
+  Orte-Hinweis; fehlt das Feld (ältere Antwort), gilt es als falsch. Ausnahmeliste und Höchststand der Ratsche
+  steigen nicht. Sichtbare Texte und AC-1 bis AC-5 bleiben gleich.
 
 ## Manuelle Test-Schritte
 Macht Claude per Playwright auf Staging, Trip und Orte, DE und EN, Desktop und Mobil:
