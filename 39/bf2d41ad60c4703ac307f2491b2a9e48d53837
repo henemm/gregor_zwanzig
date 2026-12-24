@@ -44,10 +44,10 @@
       "workflow": "unknown"
     }
   ],
-  "verified_at": "2026-12-24T01:02:38.592261+00:00",
+  "verified_at": "2026-12-24T01:03:10.191888+00:00",
   "environment": "staging",
   "staging_verdict": "VERIFIED: Echte Alarme f\u00fcr Schneeh\u00f6he (Trip, Orte) und Nacht (Trip) auf Staging ausgel\u00f6st, zugestellte Mails DE/EN gepr\u00fcft",
-  "scope": "docs-only",
+  "scope": "backend",
   "langs": [
     "de",
     "en"
@@ -55,12 +55,12 @@
   "verdicts": {
     "unknown": {
       "verdict": "VERIFIED: Echte Alarme f\u00fcr Schneeh\u00f6he (Trip, Orte) und Nacht (Trip) auf Staging ausgel\u00f6st, zugestellte Mails DE/EN gepr\u00fcft",
-      "scope": "docs-only",
+      "scope": "backend",
       "langs": [
         "de",
         "en"
       ],
-      "at": "2026-12-24T01:02:38.592261+00:00"
+      "at": "2026-12-24T01:03:10.191888+00:00"
     }
   }
 }
