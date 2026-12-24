@@ -1,0 +1,59 @@
+{
+  "verified_commit": "26af4f9feafcb1a047b1896f5039ff5a23d31f10",
+  "findings": [
+    {
+      "ac": "AC-1/AC-2",
+      "status": "PASS",
+      "url": "/api/scheduler/alert-checks",
+      "evidence": "Regelm\u00e4\u00dfiger Pr\u00fcflauf am Staging-Kern je Nutzer (4 Nutzer mit Objekten): HTTP 200, failed 0, 3 Trips gepr\u00fcft. Alarmentscheidung selbst (an/aus) nur per Test tests/tdd/test_3946_alt_alarmlogik_abbau.py auf demselben Commit (70 bestanden), auf Staging sprang kein Wert auf Alarmfarbe.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3/AC-4/AC-5",
+      "status": "PASS",
+      "url": "tests/tdd/test_3946_alt_alarmlogik_abbau.py",
+      "evidence": "Beginn-Alarm und Nacht-Gewitter nur per lokalem Test auf dem ausgelieferten Commit belegt (70 bestanden), kein echter Gewitterfall auf Staging herstellbar.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "/api/briefings/{id}/test-alert",
+      "evidence": "staging_mail_pruefen.py --typ deviation DE und EN: Test-Alarm f\u00fcr Trip und Orts-Vergleich zugestellt, Validator Exit 0 gegen die gespeicherte Einstellung.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "/api/_validator/detector-thresholds",
+      "evidence": "Angemeldet \u00fcber Go: 404; am Kern mit g\u00fcltigem Core-Secret: 404 (Gegenprobe: /api/trips angemeldet 200).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Regression Mail",
+      "status": "PASS",
+      "url": "staging_mail_pruefen.py",
+      "evidence": "Trip-Briefing und Orte-Mail DE und EN zugestellt, Validatoren Exit 0.",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-24T04:22:12.547237+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Test-Alarme, Trip- und Orte-Mail DE/EN auf Staging zugestellt, Alarmlauf fehlerfrei, Endpunkt 404; Beginn-Alarm per Test auf demselben Commit",
+  "scope": "docs-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Test-Alarme, Trip- und Orte-Mail DE/EN auf Staging zugestellt, Alarmlauf fehlerfrei, Endpunkt 404; Beginn-Alarm per Test auf demselben Commit",
+      "scope": "docs-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-24T04:22:12.547237+00:00"
+    }
+  }
+}
