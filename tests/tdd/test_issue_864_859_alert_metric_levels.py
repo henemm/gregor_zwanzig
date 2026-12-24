@@ -22,37 +22,10 @@ SPEC: docs/specs/modules/feat_864_859_alert_presets.md
 """
 from __future__ import annotations
 
-from datetime import date
-
-
 from app.models import (
     AlertMetric,
     AlertRuleKind,
 )
-from app.trip import Stage, Trip, Waypoint
-
-
-# ───────────────────────── Helpers ──────────────────────────────────────────
-
-def _stage() -> Stage:
-    return Stage(
-        id="stage-1",
-        name="Etappe 1",
-        date=date(2026, 6, 23),
-        waypoints=[Waypoint(id="wp-1", name="Start", lat=46.0, lon=11.0, elevation_m=800)],
-    )
-
-
-def _trip_with_legacy_preset(preset: str) -> Trip:
-    """Baut einen Trip mit altem `display_config.alert_preset` (Legacy-Pfad)."""
-    from app.models import UnifiedWeatherDisplayConfig
-    config = UnifiedWeatherDisplayConfig(trip_id="tdd-864-legacy", alert_preset=preset)
-    return Trip(
-        id="tdd-864-legacy",
-        name="TDD 864 Legacy Trip",
-        stages=[_stage()],
-        display_config=config,
-    )
 
 
 # ───────────────────────── AC-11b: expand_per_metric_levels ─────────────────
@@ -158,36 +131,32 @@ class TestTripAlertPriority:
 
     def test_metric_alert_levels_takes_priority_over_alert_preset(self):
         """
-        Trip hat metric_alert_levels={'wind_gust':'off'} UND alert_preset='entspannt'.
-        Erwartung: metric_alert_levels gewinnt → wind_gust hat KEINEN Threshold.
-        Vor Implementierung schlägt dieser Test fehl, weil _select_change_detector
-        nur alert_preset liest (→ wind_gust=35 statt None).
+        metric_alert_levels={'thunder_onset':'off'} UND alert_preset='entspannt':
+        metric_alert_levels gewinnt, der vorgezogene Gewitterbeginn bleibt still.
+        Mit 'standard' reicht 1 h (bei 'entspannt' wären es 2 h). #3946: geprüft
+        am echten Weg der Engine; andere Größen folgen allein der Ampel.
         """
-        from app.models import UnifiedWeatherDisplayConfig
-        from services.trip_alert import TripAlertService
-        config = UnifiedWeatherDisplayConfig(trip_id="tdd-864-priority", alert_preset="entspannt")
-        # metric_alert_levels existiert noch nicht als Modell-Feld → dynamisch setzen
-        object.__setattr__(config, "metric_alert_levels", {"wind_gust": "off"})
-        trip = Trip(
-            id="tdd-864-priority",
-            name="Priority Test",
-            stages=[_stage()],
-            display_config=config,
-        )
-        service = TripAlertService(user_id="default")
-        detector = service._select_change_detector(trip)
-        # Summary-Field-Schlüssel für wind_gust ist "gust_max_kmh" (via _ALERT_METRIC_TO_SUMMARY_FIELD)
-        wind_threshold = detector._thresholds.get("gust_max_kmh")
-        assert wind_threshold is None, (
-            f"metric_alert_levels='off' muss alert_preset='entspannt' überschreiben, "
-            f"aber gust_max_kmh-Threshold ist {wind_threshold!r} "
-            f"(alert_preset hat fälschlicherweise gewonnen)"
-        )
+        from datetime import datetime, timezone
 
-    # Issue #946: test_legacy_alert_preset_used_when_no_metric_levels entfernt —
-    # der Legacy-alert_preset-Fallback in _select_change_detector wurde abgeschafft.
-    # metric_alert_levels ist die einzige Alert-Quelle; ein Trip mit nur alert_preset
-    # (ohne metric_alert_levels) feuert bewusst keine Alerts mehr.
+        from app.ampel import resolve_ampel
+        from app.models import SegmentWeatherSummary, UnifiedWeatherDisplayConfig
+        from services.deviation_alert_engine import DeviationAlertEngine
+        from services.point_weather import AlertEvaluationConfig, PointWeatherData
+
+        def punkt(stunde):
+            return PointWeatherData(
+                id="1", name="P", lat=46.0, lon=11.0, timeseries=None,
+                aggregated=SegmentWeatherSummary(thunder_onset_utc=datetime(2026, 6, 23, stunde)),
+                fetched_at=datetime.now(timezone.utc), provider="tdd-864")
+
+        for stufe, gemeldet in (("off", []), ("standard", ["thunder_onset_utc"])):
+            dc = UnifiedWeatherDisplayConfig(
+                trip_id="tdd-864-priority", alert_preset="entspannt",
+                metric_alert_levels={"thunder_onset": stufe})
+            config = AlertEvaluationConfig(
+                metric_alert_levels=dc.metric_alert_levels, display_config=dc, ampel=resolve_ampel({}))
+            changes = DeviationAlertEngine().evaluate([punkt(15)], [punkt(14)], config, {}).changes
+            assert [c.metric for c in changes] == gemeldet, stufe
 
     def test_metric_alert_levels_off_for_all_produces_no_rules(self):
         """metric_alert_levels mit allen Metriken='off' → leere Regel-Liste."""
