@@ -7,7 +7,7 @@
 //
 //   TZ-1 (AC-1/2/3/5/8/9) Zeiten, Kanäle, Dringlichkeit HIGH, Stille, Cooldown im Reiter setzen; genau ein POST
 //                         /api/trips mit diesen Werten, kein PUT, kein Schreibaufruf vorher; Alt-Panel und Mail-Inhalt-
-//                         Karte nicht da, alte Stufen-Wahl im Reiter Alarme nicht da; Hub-Reiter Zustellung des neuen
+//                         Karte nicht da, alter Alarme-Block nicht da (#3962); Hub-Reiter Zustellung des neuen
 //                         Trips zeigt denselben Stand.
 //   TZ-2 (AC-7)           rasterfremde Uhrzeit 06:50: Meldung, Anlegen gelingt (kein 400), POST trägt die letzte gültige.
 //   TZ-3 (AC-1/AC-6)      Mobil und Desktop: Reiter da, Alt-Panel weg; Stand überlebt Ansichts- und Schrittwechsel und
@@ -131,9 +131,9 @@ test.describe('#3332 Reiter Zustellung beim Trip-Anlegen', () => {
 		const tn = page.locator('.tn-desktop');
 		await expect(tn.getByTestId('versand-abschnitt'), 'AC-1: Alt-Panel noch im Trip-Anlegen').toHaveCount(0);
 		await expect(tn.getByTestId('report-mail-content'), 'AC-1: Mail-Inhalt-Karte noch im Trip-Anlegen').toHaveCount(0);
-		for (const s of ['channels', 'cooldown', 'quiet-hours'])
-			await expect(tn.getByTestId(`alarme-section-${s}`), `AC-9: Abschnitt ${s} im Reiter Alarme hat eine zweite Bedienstelle`).toHaveCount(0);
-		await expect(tn.getByTestId('alarme-section-official-warnings'), 'AC-9: amtliche Warnungen bleiben im Reiter Alarme').toHaveCount(1);
+		// #3962 AC-1: der alte Alarme-Block samt Hinweiskasten ist nicht mehr auf der Seite, auch nicht verborgen.
+		await expect(page.getByTestId('alarme-tab'), '#3962 AC-1: alter Alarme-Block noch im Trip-Anlegen').toHaveCount(0);
+		await expect(page.getByTestId('infobox-alarme-route'), '#3962 AC-1: Hinweiskasten noch im Trip-Anlegen').toHaveCount(0);
 
 		await bedienen(page, reiter);
 		expect(schreibAufrufe(m), 'AC-5: Schreibaufruf vor dem Anlegen').toEqual([]);

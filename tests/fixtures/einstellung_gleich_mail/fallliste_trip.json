@@ -3368,7 +3368,7 @@
       "kontext": "trip",
       "format": "editor",
       "pruefung": "editor_zeigt_an",
-      "test": "frontend/src/lib/components/trip-new/__tests__/fixloop3_c3_amtliche_warnungen_ein_eigentuemer.test.ts::ohne Geste: Neuanlage-Vorgabe „an\" in beiden Reitern und im POST (beide Felder true)",
+      "test": "frontend/src/lib/components/trip-new/__tests__/fixloop3_c3_amtliche_warnungen_ein_eigentuemer.test.ts::ohne Geste: Neuanlage-Vorgabe „an\" im Reiter Wetter, im Editor und im POST (beide Felder true)",
       "ac": "Nachtrag Runde 7 Warnungen Neuanlage",
       "befund": "p11-1",
       "status": "gruen",

@@ -101,8 +101,9 @@ const OHNE_KORRIDOR_EDITOR = (r: string) => r !== 'wertebereiche';
 // Alarme-Infobox im Trip-Anlegen bleibt. #3333 (D2, AC-12): ebenso im Ortsvergleich-Anlegen — dort entfallen
 // Versand- und Wetter-Metriken-Infobox mit dem Alt-Panel; die Alarme-Infobox bleibt (im SSR nicht gemountet,
 // der Reiter Alarme wartet auf den Katalog-Abruf in onMount).
-const TRIP_OHNE_INFOBOX_SEIT_3332 = ['versand', 'wetter-metriken'];
-const MIT_INFOBOX_IM_TRIP_ANLEGEN = (r: string) => !TRIP_OHNE_INFOBOX_SEIT_3332.includes(r);
+// #3962: auch die Alarme-Infobox ist mit dem alten Alarme-Block aus beiden Anlegeseiten verschwunden.
+const TRIP_OHNE_INFOBOX = ['versand', 'wetter-metriken', 'alarme'];
+const MIT_INFOBOX_IM_TRIP_ANLEGEN = (r: string) => !TRIP_OHNE_INFOBOX.includes(r);
 
 describe('AC-1/AC-3/AC-4: /trips/new zeigt die Infobox in jedem überspringbaren Reiter', () => {
 	for (const mobil of [false, true]) {
@@ -129,16 +130,21 @@ describe('AC-1/AC-3/AC-4: /trips/new zeigt die Infobox in jedem überspringbaren
 			});
 		}
 		// #3332 AC-11: ersetzt „Versand-Infobox des Trips nennt BEIDE Zeiten“ — der Reiter Zustellung hat keine Infobox.
-		test(`${ansicht}: #3332 AC-11 — Schritt Zustellung des Trips: Reiter Zustellung ohne Infobox, Alarme-Infobox bleibt`, async () => {
+		test(`${ansicht}: #3332 AC-11 — Schritt Zustellung des Trips: #3962 AC-1 — gar keine Infobox sichtbar im Schritt`, async () => {
 			const html = await renderTrip({ ...TRIP_BASIS, activeTab: 'zustellung', isMobileViewport: mobil });
 			assert.equal(tagsMitTestid(html, 'zustellung-tab').length, 1, 'Messaufbau: Reiter Zustellung nicht im Schritt Zustellung');
 			assert.deepEqual(testids(innen(html, 'zustellung-tab'), 'infobox-'), [], 'Reiter Zustellung trägt eine Infobox');
-			for (const reiter of TRIP_OHNE_INFOBOX_SEIT_3332)
+			for (const reiter of TRIP_OHNE_INFOBOX)
 				assert.equal(tagsMitTestid(html, `infobox-${reiter}-route`).length, 0, `Infobox "${reiter}" noch im Trip-Anlegen`);
-			assert.equal(tagsMitTestid(html, 'infobox-alarme-route').length, 1, 'Alarme-Infobox im Trip-Anlegen verloren');
 		});
 	}
 });
+
+/** Gegenprobe der Messung: der Schritt Wegpunkte des Trip-Anlegens traegt seine Infobox. */
+async function wegpunkteInfoboxGefunden(mobil: boolean): Promise<void> {
+	const html = await renderTrip({ ...TRIP_BASIS, activeTab: (REITER_DES_ABSCHNITTS as Record<string, string>).wegpunkte, isMobileViewport: mobil });
+	assert.equal(tagsMitTestid(html, 'infobox-wegpunkte-route').length, 1, 'Positivkontrolle: Infobox-Messung findet die Wegpunkte-Infobox nicht — Messaufbau kaputt');
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // AC-5 (Trip): Pflichtreiter ohne Infobox
@@ -152,13 +158,8 @@ describe('AC-5: Trip-Pflichtreiter Route und Etappen tragen keine Infobox', () =
 				if (reiter === 'route') {
 					assert.ok(html.includes('trip-new-name-input-'), 'Route-Reiter ist nicht offen');
 				}
-				// Positivkontrolle (macht den Fall ohne Implementierung rot): die Infobox-Bausteine
-				// sind verdrahtet — der (per display:none gehaltene) Alarme-Reiter traegt seine Infobox.
-				assert.equal(
-					tagsMitTestid(html, 'infobox-alarme-route').length,
-					1,
-					'Positivkontrolle: Alarme-Infobox fehlt — ohne Infobox-Verdrahtung beweist „Pflichtreiter ohne“ nichts'
-				);
+				// Positivkontrolle: die Messung findet eine Infobox, wo eine stehen soll (Schritt Wegpunkte).
+				await wegpunkteInfoboxGefunden(mobil);
 				for (const id of infoboxIds(html)) {
 					assert.ok(
 						!/^infobox-(route|etappen)-/.test(id),
@@ -200,7 +201,7 @@ describe('AC-2/AC-3: /compare/new zeigt die Infobox (Versand), Desktop UND Mobil
 			const html = await renderVergleichNeu({ ...VERGLEICH_FLAGS, activeTab: 'zustellung', isMobileViewport: mobil });
 			assert.equal(tagsMitTestid(html, 'zustellung-tab').length, 1, 'Messaufbau: Reiter Zustellung nicht im Schritt Zustellung');
 			assert.deepEqual(testids(innen(html, 'zustellung-tab'), 'infobox-'), [], 'Reiter Zustellung trägt eine Infobox');
-			for (const reiter of ['versand', 'wetter-metriken'])
+			for (const reiter of ['versand', 'wetter-metriken', 'alarme'])
 				assert.equal(tagsMitTestid(html, `infobox-${reiter}-vergleich`).length, 0, `Infobox "${reiter}" noch im Ortsvergleich-Anlegen`);
 		});
 	}
@@ -216,14 +217,9 @@ describe('AC-5: Ortsvergleich-Pflichtreiter Vergleich und Orte tragen keine Info
 				}
 				assert.deepEqual(infoboxIds(html), [], 'Pflichtreiter trägt eine Infobox');
 				assert.equal((html.match(/<aside\b/g) ?? []).length, 0, 'Pflichtreiter enthält ein <aside>');
-				// Positivkontrolle (sonst waere „keine“ vakuum): seit #3333 (AC-12) zeigt das Orte-Anlegen im SSR gar
-				// keine Infobox mehr (Alt-Panel weg, Alarme-Reiter erst nach onMount) — die Messung selbst wird deshalb
-				// am Trip-Anlegen gegengeprueft, dessen Schritt Zustellung die Alarme-Infobox im SSR traegt.
-				const trip = await renderTrip({ ...TRIP_BASIS, activeTab: 'zustellung', isMobileViewport: mobil });
-				assert.ok(
-					tagsMitTestid(trip, 'infobox-alarme-route').length >= 1,
-					'Positivkontrolle: die Infobox-Messung findet die Alarme-Infobox des Trip-Anlegens nicht — Messaufbau kaputt'
-				);
+				// Positivkontrolle (sonst waere „keine“ vakuum): das Orte-Anlegen traegt gar keine Infobox mehr —
+				// die Messung selbst wird am Trip-Anlegen gegengeprueft (Schritt Wegpunkte).
+				await wegpunkteInfoboxGefunden(mobil);
 			});
 		}
 	}
@@ -356,7 +352,7 @@ describe('AC-6: Organismus OHNE showInfobox (Bearbeiten-Hub): keine Infobox, abe
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Verdrahtung — Anlege-Editoren setzen `showInfobox` an JEDEM Organismus-Mount,
+// Verdrahtung — die Anlege-Editoren mounten keinen Organismus mit `showInfobox` mehr (#3962),
 // die Hubs und die Wertprop-Bündel setzen es NIE.
 // ─────────────────────────────────────────────────────────────────────────────
 // #1743: der geteilte Panel-Baustein (Wetter-Metriken + Versand) zaehlt als Organismus-Mount.
@@ -376,19 +372,8 @@ function attributNamen(einbettung: Knoten): string[] {
 	return ((einbettung.attributes ?? []) as Knoten[]).filter((a) => a.type === 'Attribute').map((a) => String(a.name));
 }
 
-/** Wert des Attributs im Quelltext: `true` fuer Kurzform `showInfobox`, sonst der Ausdruck. */
-function showInfoboxWert(einbettung: Knoten, quelle: string): string | null {
-	for (const a of (einbettung.attributes ?? []) as Knoten[]) {
-		if (a.type !== 'Attribute' || a.name !== 'showInfobox') continue;
-		if (a.value === true) return 'true';
-		const v = a.value?.type === 'ExpressionTag' ? a.value : null;
-		return v ? quelle.slice(v.expression.start, v.expression.end) : '?';
-	}
-	return null;
-}
-
 // doc-compliance-test
-describe('Verdrahtung: jeder Anlege-Mount setzt showInfobox explizit auf true', () => {
+describe('Verdrahtung: die Anlege-Editoren mounten keinen der abgeloesten Organismen (mit Infobox) mehr', () => {
 	const EDITOREN: [string, string, Record<string, number>][] = [
 		[
 			'TripNewEditor',
@@ -396,7 +381,7 @@ describe('Verdrahtung: jeder Anlege-Mount setzt showInfobox explizit auf true', 
 			// #1743: Wetter-Metriken und Versand nur noch ueber den geteilten Panel-Baustein (Desktop + Mobil).
 			// #2794 S3a Teil-PR 4a: die zwei versteckten CorridorEditor-Mounts sind entfernt (Soll 0).
 			// #3332 (AC-1/AC-11): der Reiter Zustellung ersetzt das Panel (Soll 0); er trägt keine Infobox (Block unten).
-			{ WeatherMetricsTab: 0, CorridorEditor: 0, CorridorEditorMobile: 0, AlarmeTab: 2, VersandTab: 0, WetterMetrikenVersandPanel: 0 }
+			{ WeatherMetricsTab: 0, CorridorEditor: 0, CorridorEditorMobile: 0, AlarmeTab: 0, VersandTab: 0, WetterMetrikenVersandPanel: 0 }
 		],
 		[
 			'CompareNewEditor',
@@ -404,22 +389,14 @@ describe('Verdrahtung: jeder Anlege-Mount setzt showInfobox explizit auf true', 
 			// #2794 S3a Teil-PR 3 (AC-38): der Schritt Wetter ist der WetterTab; das Panel stand je Gerät
 			// nur noch im Schritt Zustellung. Teil-PR 4a: die unsichtbaren Wertebereiche-Mounts sind entfernt
 			// (Soll 0). #3333 (AC-1/AC-12): der Reiter Zustellung ersetzt das Panel (Soll 0); ohne Infobox (Block unten).
-			{ WeatherMetricsTab: 0, CorridorEditor: 0, CorridorEditorMobile: 0, AlarmeTab: 2, VersandTab: 0, WetterMetrikenVersandPanel: 0 }
+			{ WeatherMetricsTab: 0, CorridorEditor: 0, CorridorEditorMobile: 0, AlarmeTab: 0, VersandTab: 0, WetterMetrikenVersandPanel: 0 }
 		]
 	];
 	for (const [name, datei, erwartetAnzahl] of EDITOREN) {
-		test(`${name}: Mount-Anzahl stimmt (sonst beweist „alle" nichts) und jeder trägt showInfobox`, () => {
-			const quelle = readFileSync(datei, 'utf-8');
+		test(`${name}: Mount-Anzahl je Organismus (#3962: auch AlarmeTab 0)`, () => {
 			const m = mounts(datei);
 			for (const org of ORGANISMEN) {
 				assert.equal(m[org].length, erwartetAnzahl[org], `${name}: ${org} hat ${m[org].length} statt ${erwartetAnzahl[org]} Mounts`);
-				for (const [i, einbettung] of m[org].entries()) {
-					const wert = showInfoboxWert(einbettung, quelle);
-					assert.ok(
-						wert === 'true',
-						`${name}: ${org}-Mount Nr. ${i + 1} setzt \`showInfobox\` nicht (explizit true). Wert: ${wert}`
-					);
-				}
 			}
 		});
 	}
@@ -493,14 +470,6 @@ describe('AC-6 Verdrahtung: die Bearbeiten-Hubs und die Wertprop-Bündel setzen 
 					);
 				}
 			}
-			// Gegenstueck (macht den Fall ohne Implementierung rot): der zugehoerige ANLEGE-Editor
-			// setzt das Prop — „Hub ohne“ ist nur dann eine Aussage, wenn das Prop existiert.
-			const editor = name.startsWith('Trip')
-				? join(COMPONENTS, 'trip-new/TripNewEditor.svelte')
-				: join(COMPONENTS, 'compare-new/CompareNewEditor.svelte');
-			const quelleEditor = readFileSync(editor, 'utf-8');
-			const ersterMount = mounts(editor).AlarmeTab[0];
-			assert.equal(showInfoboxWert(ersterMount, quelleEditor), 'true', 'Anlege-Editor setzt showInfobox nicht');
 		});
 	}
 
@@ -516,12 +485,5 @@ describe('AC-6 Verdrahtung: die Bearbeiten-Hubs und die Wertprop-Bündel setzen 
 				`${fn} enthält showInfobox — das Bündel speist auch den Bearbeiten-Hub`
 			);
 		}
-		// Gegenstueck (rot ohne Implementierung): der Anlege-Editor setzt das Prop AUSSERHALB der Bündel —
-		// seit #3333 am Reiter Alarme (das Panel mit dem Versand-Bündel ist im Anlegen nicht mehr gemountet).
-		const editor = join(COMPONENTS, 'compare-new/CompareNewEditor.svelte');
-		const quelle = readFileSync(editor, 'utf-8');
-		const alarme = mounts(editor).AlarmeTab[0];
-		assert.ok(alarme, 'CompareNewEditor mountet den Reiter Alarme nicht');
-		assert.equal(showInfoboxWert(alarme, quelle), 'true', 'Anlege-Editor setzt showInfobox nicht');
 	});
 });

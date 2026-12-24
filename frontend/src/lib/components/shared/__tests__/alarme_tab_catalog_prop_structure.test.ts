@@ -24,11 +24,10 @@ import { parse } from 'svelte/compiler';
 const here = dirname(fileURLToPath(import.meta.url));
 const ALARME_TAB = join(here, '..', 'AlarmeTab.svelte');
 const OLD_MAPPING = join(here, '..', 'alarme-tab', 'compareMetricMapping.ts');
-// Alle Flaechen, die den Alarme-Reiter im Vergleichs-Kontext einbetten.
-// #2795 S3b Teilschritt 1b: der Vergleichs-Hub bettet keinen AlarmeTab mehr ein (neuer Reiter
-// Zustellung mit eigener Kanal-Tabelle, „Kanaele je Wettergroesse“ entfaellt, Spec §2); es bleibt
-// die Anlege-Seite (bleibt bis Teilschritt 1c auf AlarmeTab).
-const COMPARE_MOUNTS = [join(here, '..', '..', 'compare-new', 'CompareNewEditor.svelte')];
+// #3962: keine Seite bettet den Baustein mehr ein (Hub seit #2795 1b, Anlege-Seiten seit #3962). Die
+// Mount-Zusicherungen (Katalog durchgereicht, erst nach dem Laden gemountet, Trip ohne Katalog) haben kein
+// Objekt mehr; dass kein Mount zurueckkehrt, bewacht compare_alarme_wertprops.test.ts (AC-6 „Praemisse").
+// Die Tests am Baustein selbst bleiben, bis er geloescht wird.
 
 function parseFile(path: string): any {
 	return parse(readFileSync(path, 'utf-8'), { modern: true });
@@ -74,42 +73,6 @@ function propNames(ast: any): string[] {
 		.find((d: any) => d.id?.type === 'ObjectPattern');
 	assert.ok(decl, 'Kein `let { ... } = $props()` gefunden.');
 	return decl.id.properties.map((p: any) => p.key?.name).filter(Boolean);
-}
-
-/** Alle Komponenten-Instanzen eines Namens im Template. */
-function componentInstances(ast: any, name: string): any[] {
-	const found: any[] = [];
-	function visit(node: unknown): void {
-		if (node === null || typeof node !== 'object') return;
-		if (Array.isArray(node)) {
-			node.forEach(visit);
-			return;
-		}
-		const n = node as Record<string, any>;
-		if (n.type === 'Component' && n.name === name) found.push(n);
-		for (const key of Object.keys(n)) {
-			if (key === 'parent') continue;
-			visit(n[key]);
-		}
-	}
-	visit(ast.fragment);
-	return found;
-}
-
-/** Statischer Attributwert (`context="vergleich"`) — sonst null. */
-function staticAttr(instance: any, attr: string): string | null {
-	const a = (instance.attributes ?? []).find(
-		(x: any) => x.type === 'Attribute' && x.name === attr
-	);
-	if (!a) return null;
-	if (Array.isArray(a.value)) {
-		return a.value.map((v: any) => v.data ?? v.raw ?? '').join('');
-	}
-	return typeof a.value === 'string' ? a.value : null;
-}
-
-function hasAttr(instance: any, attr: string): boolean {
-	return (instance.attributes ?? []).some((x: any) => x.type === 'Attribute' && x.name === attr);
 }
 
 describe('#1435 E1a-2 AC-8: die handgepflegte Zuordnungs-Liste ist weg', () => {
@@ -173,74 +136,6 @@ describe('#1435 E1a-2 AC-5: der Katalog kommt als Prop herein, nicht als Modul-G
 			'Der Vergleichs-Zweig nutzt weiterhin die alte Ableitung aus der geloeschten Liste.'
 		);
 	});
-
-	test('Jede Vergleichs-Einbettung reicht den geladenen Katalog durch', () => {
-		for (const mount of COMPARE_MOUNTS) {
-			const ast = parseFile(mount);
-			const instanzen = componentInstances(ast, 'AlarmeTab').filter(
-				(i) => staticAttr(i, 'context') === 'vergleich'
-			);
-			assert.ok(
-				instanzen.length >= 1,
-				`Keine <AlarmeTab context="vergleich"> in ${mount} gefunden.`
-			);
-			for (const inst of instanzen) {
-				assert.ok(
-					hasAttr(inst, 'catalog'),
-					`<AlarmeTab context="vergleich"> in ${mount} bekommt kein \`catalog\`-Attribut — ` +
-						'die Empfindlichkeits-Tabelle bliebe dort leer, obwohl Metriken aktiv sind ' +
-						'(AC-5, Fehlerklasse #1320).'
-				);
-			}
-		}
-	});
-
-	test('Regressionsschutz: der Reiter wird erst nach dem Hydrieren gemountet', () => {
-		// `alarmeHydrated` wird erst NACH dem Aufloesen von
-		// `loadCompareSelectionEntries()` wahr — dadurch ist der Katalog beim
-		// ersten Rendern bereits da (Spec Implementation Details Punkt 3).
-		//
-		// Fix-Loop 1 (Adversary F001): geprueft wird JEDE Einbettung, nicht nur
-		// COMPARE_MOUNTS[0]. Die Anlege-Seite mountete den Reiter ungeschuetzt
-		// hinter `{:else if activeTab === 'alarme'}` — wer ihn erreicht, bevor
-		// der Fetch aufgeloest ist, sieht faelschlich "keine Metriken" (AC-5
-		// sagt "zu keinem Zeitpunkt … auch nicht kurzzeitig", Fehlerklasse #1320).
-		for (const mount of COMPARE_MOUNTS) {
-			const ast = parseFile(mount);
-			// Jede AlarmeTab-Instanz einzeln erfassen: EINE geschuetzte Einbettung
-			// darf eine zweite, ungeschuetzte in derselben Datei nicht decken.
-			const ungated: number[] = [];
-			let seen = 0;
-			function visit(node: unknown, inHydrateGate: boolean): void {
-				if (node === null || typeof node !== 'object') return;
-				if (Array.isArray(node)) {
-					node.forEach((c) => visit(c, inHydrateGate));
-					return;
-				}
-				const n = node as Record<string, any>;
-				let next = inHydrateGate;
-				if (n.type === 'IfBlock') next = inHydrateGate || identifiers(n.test).has('alarmeHydrated');
-				if (n.type === 'Component' && n.name === 'AlarmeTab') {
-					seen += 1;
-					if (!next) ungated.push(seen);
-				}
-				for (const key of Object.keys(n)) {
-					if (key === 'parent') continue;
-					visit(n[key], next);
-				}
-			}
-			visit(ast.fragment, false);
-
-			assert.ok(seen >= 1, `Keine <AlarmeTab> in ${mount} gefunden.`);
-			assert.deepEqual(
-				ungated,
-				[],
-				`In ${mount} liegen ${ungated.length} von ${seen} <AlarmeTab>-Einbettungen NICHT ` +
-					'hinter `{#if alarmeHydrated}` — dort kann der Reiter vor dem Laden des ' +
-					'Katalogs rendern und zeigt faelschlich "keine Metriken" (AC-5, #1320).'
-			);
-		}
-	});
 });
 
 describe('#1435 E1a-2 AC-7: der Trips-Zweig bleibt unberuehrt', () => {
@@ -263,22 +158,6 @@ describe('#1435 E1a-2 AC-7: der Trips-Zweig bleibt unberuehrt', () => {
 				false,
 				`Der Trips-Zweig zieht \`${verboten}\` heran — fuer Trips darf sich inhaltlich ` +
 					'nichts aendern (AC-7, geteilter Baustein, Anti-Pattern #1170).'
-			);
-		}
-	});
-
-	// #3047 Runde 7 (p11): der Trip-Hub-Container AlarmeScheduleTab war toter Code und ist
-	// entfernt; die einzige Trip-Einbettung ist der Anlege-Editor (Desktop + Mobil).
-	test('Die Trip-Einbettungen (Anlege-Editor) reichen keinen Katalog durch', () => {
-		const ast = parseFile(join(here, '..', '..', 'trip-new', 'TripNewEditor.svelte'));
-		const instanzen = componentInstances(ast, 'AlarmeTab');
-		assert.equal(instanzen.length, 2, 'TripNewEditor bettet AlarmeTab nicht genau zweimal ein (Desktop + Mobil).');
-		for (const inst of instanzen) {
-			assert.equal(staticAttr(inst, 'context'), 'route');
-			assert.equal(
-				hasAttr(inst, 'catalog'),
-				false,
-				'Die Trip-Einbettung reicht einen Katalog durch — der Trips-Zweig braucht keinen (AC-7).'
 			);
 		}
 	});

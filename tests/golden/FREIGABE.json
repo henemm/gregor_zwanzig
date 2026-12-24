@@ -663,18 +663,18 @@
    "notiz": "Zusammenführung der PO-freigegebenen Fassungen #3587 (1 Ort) und #3639 (Bereichsname Orte) beim Einmischen von main; sichtbare Texte nur die freigegebenen Umbenennungen"
   },
   "f10_vergleich_flaechen/anlegen_weiter.de.html": {
-   "sha256": "c7bcbed43a004edb9994d2adb5e8b4f3b6963834a85111149cca98180c92da94",
-   "art": "fachlich",
-   "datum": "2026-12-03",
-   "beleg": "#3720",
-   "notiz": "PO-Ja 2026-12-03: Hinweis Mindest-Ruhezeit 15 Minuten (issuecomment-7370633568)"
+   "sha256": "ad541c4f9ad248ed21af6f19d9d0811bf0a3784069db63098e2ed112eda0192e",
+   "art": "technisch",
+   "datum": "2026-12-24",
+   "beleg": "#3962",
+   "notiz": "nur Leerraum"
   },
   "f10_vergleich_flaechen/anlegen_weiter.en.html": {
-   "sha256": "9f1881daca17a6d798b4a96f62cf9cc2c8c5f8ed3434a24d6c1400fae6d091bf",
-   "art": "fachlich",
-   "datum": "2026-12-03",
-   "beleg": "#3720",
-   "notiz": "PO-Ja 2026-12-03: Hinweis Mindest-Ruhezeit 15 Minuten (issuecomment-7370633568)"
+   "sha256": "a22867d4f43909194130afad9e447e9458d44ed7a8b39da440f0bca9e80d0766",
+   "art": "technisch",
+   "datum": "2026-12-24",
+   "beleg": "#3962",
+   "notiz": "nur Leerraum"
   },
   "f10_vergleich_flaechen/bausteine.de.html": {
    "sha256": "01b2971f58b81146314febe421deada0500b8688c389ef69fc3260bacea3ebe1",
@@ -1025,46 +1025,46 @@
    "beleg": "#1996"
   },
   "f9_trip_flaechen/anlegen_etappen.de.html": {
-   "sha256": "f25572c4bc5d5be04526ad8f44650c6886b340dd98839366db9ab4c53a889f96",
+   "sha256": "bda8d1f1201b615d31b52a74fbf7b6366e3990a434ff84c564e8ec8efc13ebc3",
    "art": "fachlich",
-   "datum": "2026-12-03",
-   "beleg": "#3720",
-   "notiz": "PO-Ja 2026-12-03: Hinweis Mindest-Ruhezeit 15 Minuten (issuecomment-7370633568)"
+   "datum": "2026-12-24",
+   "beleg": "#3962",
+   "notiz": "Alter Alarme-Block im Anlegen entfällt, Entwurf A von Henning am 2026-12-24 freigegeben"
   },
   "f9_trip_flaechen/anlegen_etappen.en.html": {
-   "sha256": "43726cbbf3333278d85ccf9ba7c3157548d0d79948024d7e6a3a80888a67b52a",
+   "sha256": "02e32b362efc518734c400b3d3e2e3872cc67491e346efd8dc4ae54b4374a7d1",
    "art": "fachlich",
-   "datum": "2026-12-03",
-   "beleg": "#3720",
-   "notiz": "PO-Ja 2026-12-03: Hinweis Mindest-Ruhezeit 15 Minuten (issuecomment-7370633568)"
+   "datum": "2026-12-24",
+   "beleg": "#3962",
+   "notiz": "Alter Alarme-Block im Anlegen entfällt, Entwurf A von Henning am 2026-12-24 freigegeben"
   },
   "f9_trip_flaechen/anlegen_route.de.html": {
-   "sha256": "45a21d59136ef39d0e1c3f9e8a0c63537db5c255474e0bd62e86b9666692cc6f",
+   "sha256": "fd9e05e062a19b7299db16d3fc21faef8d8a08ba016c8d30d4b4840d0f88e86f",
    "art": "fachlich",
-   "datum": "2026-12-03",
-   "beleg": "#3720",
-   "notiz": "PO-Ja 2026-12-03: Hinweis Mindest-Ruhezeit 15 Minuten (issuecomment-7370633568)"
+   "datum": "2026-12-24",
+   "beleg": "#3962",
+   "notiz": "Alter Alarme-Block im Anlegen entfällt, Entwurf A von Henning am 2026-12-24 freigegeben"
   },
   "f9_trip_flaechen/anlegen_route.en.html": {
-   "sha256": "4ea541546aeb9f119ffd3fb48c38ece747036fea6408db83281d65e3c46bfbe2",
+   "sha256": "bf523aa85f8e997b5a6a3c7ed361a2aff02d03699e586ddfbefe92651d2f0ed6",
    "art": "fachlich",
-   "datum": "2026-12-03",
-   "beleg": "#3720",
-   "notiz": "PO-Ja 2026-12-03: Hinweis Mindest-Ruhezeit 15 Minuten (issuecomment-7370633568)"
+   "datum": "2026-12-24",
+   "beleg": "#3962",
+   "notiz": "Alter Alarme-Block im Anlegen entfällt, Entwurf A von Henning am 2026-12-24 freigegeben"
   },
   "f9_trip_flaechen/anlegen_weiter.de.html": {
-   "sha256": "e26f49fad164c9de6b6c25ef35f803e5d6a5ada057b7ecbff9872657c80a5b7f",
+   "sha256": "fd557f55e1bfee92d9a2180c9db9ae390fdb0f77977d2baca08a99b4d7339652",
    "art": "fachlich",
-   "datum": "2026-12-03",
-   "beleg": "#3720",
-   "notiz": "PO-Ja 2026-12-03: Hinweis Mindest-Ruhezeit 15 Minuten (issuecomment-7370633568)"
+   "datum": "2026-12-24",
+   "beleg": "#3962",
+   "notiz": "Alter Alarme-Block im Anlegen entfällt, Entwurf A von Henning am 2026-12-24 freigegeben"
   },
   "f9_trip_flaechen/anlegen_weiter.en.html": {
-   "sha256": "7517b477fdaf2815f497312edd8090b75a545b051b928eb4de994b2f7499f014",
+   "sha256": "077d8206e5def92cdac6e7576df02b0df72101e01a30ffa28064e96442678f5d",
    "art": "fachlich",
-   "datum": "2026-12-03",
-   "beleg": "#3720",
-   "notiz": "PO-Ja 2026-12-03: Hinweis Mindest-Ruhezeit 15 Minuten (issuecomment-7370633568)"
+   "datum": "2026-12-24",
+   "beleg": "#3962",
+   "notiz": "Alter Alarme-Block im Anlegen entfällt, Entwurf A von Henning am 2026-12-24 freigegeben"
   },
   "f9_trip_flaechen/edit_felder.de.html": {
    "sha256": "290d2dff693d81afe7ded3cc77562ce647646eb95b6c912e4509d0f8fe8bff62",

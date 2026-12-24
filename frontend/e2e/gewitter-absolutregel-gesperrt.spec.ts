@@ -1,6 +1,6 @@
 // E2E — #2277 Scheibe S1: der Alarme-Reiter von `/trips/new` zeigt den geteilten
 // `AlarmeTab` (context="route", createMode) statt der Alt-Komponente
-// `AlertRulesEditor`.
+// `AlertRulesEditor`. Seit #3962 ist auch der `AlarmeTab` dort entfallen (s. unten).
 //
 // Spec: docs/specs/modules/fix_2277_s1_alarme_tab_route.md
 //
@@ -31,6 +31,10 @@
 // und SMS (kein Profil wird veraendert). Premium-SMS bleibt tarifgebunden und wird nach dem echten Tarif
 // gemessen.
 //
+// #3962 (Spec feat-3962-anlegen-ohne-alarme-baustein, AC-1/AC-3) — fuenftes Nachziehen IN PLACE: der Block
+// `AlarmeTab` ist im Anlegen entfallen. Der Schalter „Amtliche Warnungen" wird im Schritt Wetter bedient
+// (`wetter-warnungen-schalter`, role=switch), alles Uebrige wie bisher im Reiter Zustellung.
+//
 // Warum im echten Browser: der mobile Mount steckt in einem Wrapper, der nur per
 // `style:display` ein-/ausgeblendet wird (TripNewEditor.svelte) — der Kanal-/Stufen-Stand
 // lebt im Anlege-Editor (`zustellungStand`, #3332) und wird dem Reiter beim Aufbau
@@ -60,7 +64,7 @@ async function kontakteVerbunden(page: Page): Promise<void> {
 
 // `/trips/new` bis zum Schritt Zustellung durchklicken (mobiler Pfad, Progressive-Tab-Unlock).
 // Kein Trip wird angelegt: der GPX-Upload loest nur den zustandslosen `POST /api/gpx/parse` aus.
-async function openNewTripZustellung(page: Page): Promise<{ alarme: Locator; zustellung: Locator }> {
+async function openNewTripZustellung(page: Page): Promise<{ zustellung: Locator }> {
 	await kontakteVerbunden(page);
 	await page.setViewportSize(MOBILE);
 	await page.goto('/trips/new');
@@ -85,17 +89,15 @@ async function openNewTripZustellung(page: Page): Promise<{ alarme: Locator; zus
 	}
 
 	await tabbar.getByRole('tab', { name: /Wetter/ }).click({ force: true });
-	// Issue #2794 S3a (Teil-PR 2): AlarmeTab und (seit #3332) Reiter Zustellung stehen im Schritt
-	// „Zustellung", der nach Besuch von „Wetter" freigeschaltet ist.
+	// Der Reiter Zustellung (#3332) steht im Schritt „Zustellung", der nach Besuch von „Wetter"
+	// freigeschaltet ist.
 	await tabbar.getByRole('tab', { name: /Zustellung/ }).click({ force: true });
 
 	// Harter Surface-Check: ohne ihn waere jedes spaetere `toHaveCount(0)`
 	// bedeutungslos (leerer DOM zaehlt auch 0). Scope auf den mobilen Baum.
-	const alarme = page.locator('.tn-mobile').getByTestId('alarme-tab');
-	await expect(alarme).toBeVisible({ timeout: 15_000 });
 	const zustellung = page.locator('.tn-mobile [data-testid="zustellung-tab"][data-context="route"]');
 	await expect(zustellung.getByTestId('zustellung-kanal-tabelle')).toBeVisible({ timeout: 15_000 });
-	return { alarme, zustellung };
+	return { zustellung };
 }
 
 // Alarm-Schalter der Kanal-Tabelle: `<span role="switch" aria-checked>` (atoms/Switch.svelte).
@@ -108,20 +110,23 @@ function stufe(scope: Locator, kind: string, level: 'LOW' | 'MODERATE' | 'HIGH')
 	return scope.getByTestId(`zustellung-kanal-${kind}-dringlichkeit-${level}`);
 }
 
-// Amtliche Warnungen: testid auf dem Container (ChannelToggle.svelte), die
-// eigentliche Checkbox liegt darin.
-function amtlicheWarnungen(scope: Locator) {
-	return scope.getByTestId('alerts-tab-official-alert-triggers-toggle').getByRole('checkbox');
+// Amtliche Warnungen: einzige Bedienstelle ist der Schritt Wetter (#3962), role=switch mit aria-checked.
+function amtlicheWarnungen(page: Page): Locator {
+	return page.locator('.tn-mobile [data-testid="wetter-tab"][data-context="route"]').getByTestId('wetter-warnungen-schalter');
 }
 
-test.describe('#2277 S1 / #3332: Alarm-Bedienung im Schritt Zustellung von /trips/new', () => {
-	test('Mount: AlarmeTab ohne Kanal-Abschnitte, Kanal-Defaults der Neuanlage im Reiter Zustellung', async ({ page }) => {
-		const { alarme, zustellung } = await openNewTripZustellung(page);
+async function zumSchritt(page: Page, name: RegExp): Promise<void> {
+	await page.getByTestId('tn-mobile-tabbar').getByRole('tab', { name }).click({ force: true });
+}
+
+test.describe('#2277 S1 / #3332: Alarm-Bedienung beim Anlegen (/trips/new)', () => {
+	test('Mount: kein alter Alarme-Block (#3962), Kanal-Defaults der Neuanlage im Reiter Zustellung', async ({ page }) => {
+		const { zustellung } = await openNewTripZustellung(page);
 
 		await expect(page.getByTestId('alert-rules-editor')).toHaveCount(0);
-		// #3332 AC-9: genau eine Bedienstelle je Feld — Kanaele, Cooldown, Stille Stunden nur im Reiter Zustellung.
-		for (const s of ['channels', 'cooldown', 'quiet-hours']) await expect(alarme.getByTestId(`alarme-section-${s}`)).toHaveCount(0);
-		await expect(alarme.getByTestId('alarme-section-official-warnings')).toHaveCount(1);
+		// #3962 AC-1: weder der alte Block noch sein Hinweiskasten, auch nicht verborgen.
+		await expect(page.getByTestId('alarme-tab')).toHaveCount(0);
+		await expect(page.getByTestId('infobox-alarme-route')).toHaveCount(0);
 
 		// Issue #2518: Neuanlage-Default = E-Mail + Telegram an, SMS aus.
 		await expect.soft(alarmSchalter(zustellung, 'telegram')).toHaveAttribute('aria-checked', 'true');
@@ -183,7 +188,7 @@ test.describe('#2277 S1 / #3332: Alarm-Bedienung im Schritt Zustellung von /trip
 	});
 
 	test('Kanal-Stufe und Amtliche Warnungen lassen sich setzen', async ({ page }) => {
-		const { alarme, zustellung } = await openNewTripZustellung(page);
+		const { zustellung } = await openNewTripZustellung(page);
 
 		await alarmSchalter(zustellung, 'sms').click();
 		await stufe(zustellung, 'sms', 'HIGH').click();
@@ -192,35 +197,38 @@ test.describe('#2277 S1 / #3332: Alarm-Bedienung im Schritt Zustellung von /trip
 
 		// #3047 Runde 7 (Spec feat_3047 Nachtrag, PO 2026-11-16, löst #1258 AC-4 ab): neue Trips starten mit
 		// amtlichen Warnungen im Briefing und als Alarm — der Schalter steht an und lässt sich ausschalten.
-		const cb = amtlicheWarnungen(alarme);
-		await expect(cb).toBeChecked();
-		await cb.click();
-		await expect(cb).not.toBeChecked();
-		await cb.click();
-		await expect(cb).toBeChecked();
+		await zumSchritt(page, /Wetter/);
+		const sw = amtlicheWarnungen(page);
+		await expect(sw).toHaveAttribute('aria-checked', 'true', { timeout: 15_000 });
+		await sw.click();
+		await expect(sw).toHaveAttribute('aria-checked', 'false');
+		await sw.click();
+		await expect(sw).toHaveAttribute('aria-checked', 'true');
 	});
 
-	test('Eingaben ueberleben den Tab-Wechsel Zustellung → Route → Zustellung', async ({ page }) => {
-		const { alarme, zustellung } = await openNewTripZustellung(page);
+	test('Eingaben ueberleben den Tab-Wechsel Zustellung → Wetter → Route → Zustellung → Wetter', async ({ page }) => {
+		const { zustellung } = await openNewTripZustellung(page);
 
 		await alarmSchalter(zustellung, 'sms').click();
 		await expect(alarmSchalter(zustellung, 'sms')).toHaveAttribute('aria-checked', 'true');
 		await stufe(zustellung, 'sms', 'HIGH').click();
 		await expect(stufe(zustellung, 'sms', 'HIGH')).toHaveAttribute('aria-checked', 'true');
 		// #3047 Runde 7 (PO 2026-11-16): Neuanlage startet mit amtlichen Warnungen an — die Eingabe ist das Ausschalten.
-		await expect(amtlicheWarnungen(alarme)).toBeChecked();
-		await amtlicheWarnungen(alarme).click();
-		await expect(amtlicheWarnungen(alarme)).not.toBeChecked();
+		await zumSchritt(page, /Wetter/);
+		await expect(amtlicheWarnungen(page)).toHaveAttribute('aria-checked', 'true', { timeout: 15_000 });
+		await amtlicheWarnungen(page).click();
+		await expect(amtlicheWarnungen(page)).toHaveAttribute('aria-checked', 'false');
 
-		const tabbar = page.getByTestId('tn-mobile-tabbar');
-		await tabbar.getByRole('tab', { name: /Route/ }).click({ force: true });
-		await expect(alarme).toBeHidden();
-		await tabbar.getByRole('tab', { name: /Zustellung/ }).click({ force: true });
-		await expect(alarme).toBeVisible();
+		await zumSchritt(page, /Route/);
+		await expect(zustellung).toBeHidden();
+		await zumSchritt(page, /Zustellung/);
+		await expect(zustellung).toBeVisible();
 
 		await expect.soft(alarmSchalter(zustellung, 'sms')).toHaveAttribute('aria-checked', 'true');
 		await expect.soft(stufe(zustellung, 'sms', 'HIGH')).toHaveAttribute('aria-checked', 'true');
 		await expect.soft(stufe(zustellung, 'sms', 'LOW')).toHaveAttribute('aria-checked', 'false');
-		await expect.soft(amtlicheWarnungen(alarme)).not.toBeChecked();
+		// #3962 AC-3: beim Zurueckgehen in den Schritt Wetter steht der Schalter unveraendert da.
+		await zumSchritt(page, /Wetter/);
+		await expect.soft(amtlicheWarnungen(page)).toHaveAttribute('aria-checked', 'false');
 	});
 });

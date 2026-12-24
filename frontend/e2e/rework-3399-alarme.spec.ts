@@ -1,9 +1,9 @@
-// E2E (Staging) — Issue #3399 S1, AC-1: „Alarm ab" im Reiter Alarme kommt aus der Vorlage, die der
+// E2E (Staging) — Issue #3399 S1, AC-1: „Alarm ab" beim Anlegen kommt aus der Vorlage, die der
 // SERVER aufgelöst hat (POST /api/ampel/aufloesung), nie aus einer im Frontend errechneten.
 // Spec: docs/specs/modules/rework_3399_vorlage_aufloesung.md (Test Plan „Live", AC-1).
 //
-// Der Reiter Alarme sitzt im Anlegen-Fluss (Schritt Zustellung) von Trip UND Ortsvergleich. Gemessen
-// wird je kind: die Zeilen der Alarm-Tabelle tragen `data-alarm-ab` (Stufe oder „offen" = „—"). Der Test
+// #3962: „Alarm ab" steht beim Anlegen nur noch im Schritt Wetter (der alte Alarme-Block im Schritt Zustellung
+// ist entfallen). Gemessen wird je kind: das gewaehlte Segment `wetter-alarm-ab-<metrik>-<stufe>`. Der Test
 // ermittelt die Soll-Stufe selbst: die Anfrage, die die Seite an die Aufloesung stellt, wird mitgeschnitten
 // und mit der angemeldeten Sitzung erneut gestellt; die Vorlage muss in GET /api/templates stehen.
 // Wegwerf-Daten (Praefix E2E-GZ-), kein fester Schlaf, nie gegen Produktion.
@@ -15,14 +15,8 @@ import { ANLEGE_SEL, anlegenPflicht, cleanupTracked, E2E_TEST_PREFIX, HUB_KINDS,
 import { DESKTOP } from './s3b2795-zustellung.helpers';
 
 const AUFLOESUNG = '/api/ampel/aufloesung';
-/** Alarm-Zeile (AlertMetric) -> Katalog-ID der Ampel (Spec Alarm-Ab-Anzeige, generiertes Mapping). */
-const KATALOG: Record<string, string> = {
-	wind_gust: 'gust',
-	precipitation_sum: 'precipitation',
-	temperature_max: 'temperature',
-	temperature_min: 'temperature',
-	thunder_level: 'thunder'
-};
+/** Alarmfaehige Groessen (Katalog-ID der Ampel); geprueft wird, was in der Auswahl steht. */
+const METRIKEN = ['gust', 'precipitation', 'temperature', 'thunder'];
 const STUFEN = ['never', 'yellow', 'orange', 'red'];
 
 test.afterEach(async ({ page }) => {
@@ -47,12 +41,10 @@ for (const kind of HUB_KINDS) {
 		});
 		await anlegenPflicht(page, kind, { name: `${E2E_TEST_PREFIX}R3399-${kind}-${Date.now()}`, viewport: DESKTOP });
 		await schritt(page, kind, 'wetter');
-		await schritt(page, kind, 'zustellung');
 
-		const reiter = ANLEGE_SEL[kind].inhalt.alarme(page);
-		await expect(reiter, 'Reiter Alarme fehlt im Schritt Zustellung').toBeVisible({ timeout: 15_000 });
-		const zeilen = reiter.locator('[data-testid^="alert-metric-row-"]');
-		await expect.poll(() => zeilen.count(), { message: 'Alarm-Tabelle ohne Zeilen', timeout: 15_000 }).toBeGreaterThan(0);
+		const reiter = ANLEGE_SEL[kind].inhalt['wetter-metriken'](page);
+		await expect(reiter, 'Reiter Wetter fehlt im Schritt Wetter').toBeVisible({ timeout: 15_000 });
+		await expect(reiter.locator('[data-testid^="wetter-alarm-ab-"]').first(), 'keine „Alarm ab"-Wahl im Schritt Wetter').toBeVisible({ timeout: 15_000 });
 
 		// Die Seite hat die Aufloesung wirklich befragt; dieselbe Anfrage stellt der Test selbst.
 		await expect.poll(() => anfragen.length, { message: 'kein POST /api/ampel/aufloesung', timeout: 15_000 }).toBeGreaterThan(0);
@@ -67,15 +59,14 @@ for (const kind of HUB_KINDS) {
 		expect(vorlage, `Vorlage ${erg.vorlage_id} nicht in /api/templates`).toBeTruthy();
 
 		let geprueft = 0;
-		for (const zeile of await zeilen.all()) {
-			const metrik = (await zeile.getAttribute('data-metric')) ?? '';
-			const katalogId = KATALOG[metrik];
-			if (!katalogId) continue; // Vorboten und D4-Zeilen haben keine Ampel-Vorgabe
-			const ist = await zeile.getAttribute('data-alarm-ab');
-			expect(ist, `${metrik}: „Alarm ab" bleibt „—"`).not.toBe('offen');
-			const soll = erg.ampel.metrics?.[katalogId]?.alarm_ab ?? vorlage?.ampel?.metrics?.[katalogId]?.alarm_ab ?? 'never';
+		for (const metrik of METRIKEN) {
+			if ((await reiter.getByTestId(`wetter-zeile-${metrik}`).count()) === 0) continue; // nicht in der Auswahl
+			const soll = erg.ampel.metrics?.[metrik]?.alarm_ab ?? vorlage?.ampel?.metrics?.[metrik]?.alarm_ab ?? 'never';
 			expect(STUFEN, `${metrik}: unbekannte Soll-Stufe`).toContain(soll);
-			expect(ist, `${metrik}: Anzeige weicht von der Server-Vorlage ${erg.vorlage_id} ab`).toBe(soll);
+			await expect(
+				reiter.getByTestId(`wetter-alarm-ab-${metrik}-${soll}`),
+				`${metrik}: Anzeige weicht von der Server-Vorlage ${erg.vorlage_id} ab`
+			).toHaveAttribute('aria-checked', 'true');
 			geprueft++;
 		}
 		expect(geprueft, 'keine Ampel-Zeile geprueft').toBeGreaterThan(0);

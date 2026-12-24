@@ -28,6 +28,8 @@ import { umgebungFuer, findeKomponenten, attributAusdruck, ohneTypen, werte, typ
 import { aufloesungPost, live, REPO } from '../../shared/wetter-tab/__tests__/wetterTabDaten.ts';
 import { toCompareSelectionEntries } from '../../shared/weather-metrics-tab/compareMetricSelection.ts';
 import * as Z from '../../shared/wetter-tab/wetterZustand.ts';
+import { standAusPreset } from '../../shared/zustellung-tab/zustellungModell.ts';
+import { COMPARE_EDITOR, editorUmgebung, mountenUndWarten, derivedNeu } from '../../shared/__tests__/standardwerteEditorPruefstand.ts';
 import type { Ampel } from '../../../types.ts';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
@@ -76,7 +78,7 @@ async function editor() {
 		stateOverride: undefined,
 		vorlage: null,
 		locations: [],
-		alarmeCatalog: KATALOG, // Stand nach onMount (hydrateAlarmeTab)
+		alarmeCatalog: KATALOG, // Stand nach onMount (Register-Katalog)
 		api: {
 			post: async (url: string, payload: Knoten) => {
 				gesendet.push({ url, payload });
@@ -225,5 +227,83 @@ describe('F-A1 (Vergleich): Warnungen, Radar, Tagesfenster und Auswahl aus dem R
 		assert.equal(p.day_window_end_hour, 21, 'AC-21: Tagesfenster-Ende im POST');
 		const am = (p.display_config as Knoten).active_metrics as Knoten[];
 		assert.ok(!am.some((m) => m.metric_id === weg), 'entfernte Metrik steht im POST');
+	});
+});
+
+// #3962 AC-4/AC-6: ohne den alten Alarme-Block ist der Schritt Wetter die einzige Bedienstelle fuer Warnungen,
+// Radar und „Alarm ab", der Reiter Zustellung die einzige fuer Kanaele, Dringlichkeit, Stille und Abstand.
+describe('#3962 AC-4 (Orte): Warnungen aus, Radar an und „Alarm ab" ueberleben die Zustellung', () => {
+	test('Wetter aendern, Zustellung bedienen, zurueck zu Wetter, aktivieren ⇒ POST traegt alles', async () => {
+		const ed = await editor();
+		const wt1 = await wetterTabMontieren(ed);
+		assert.equal(wt1.stand.warnungenAn, true, 'Messaufbau: Vorgabe Warnungen „an"');
+		assert.equal(wt1.stand.radarAn, false, 'Messaufbau: Vorgabe Radar „aus"');
+		assert.notEqual(wt1.stand.ampel.metrics?.gust?.alarm_ab, 'red', 'Messaufbau: „Alarm ab" darf nicht schon Rot sein');
+		wt1.aendern({ ...wt1.stand, warnungenAn: false, radarAn: true });
+		wt1.aendern(Z.mitAlarmAb(wt1.stand, 'gust', 'red'));
+		await ed.fertig();
+
+		const start = standAusPreset(ed.u.zustellungAbo);
+		const stand = structuredClone(start);
+		stand.alarme.email = !start.alarme.email;
+		stand.dringlichkeit.sms = 'HIGH';
+		Object.assign(stand, { stilleAn: true, stilleVon: '22:30', stilleBis: '06:15', cooldown: 45 });
+		ed.u.handleZustellungAnlegeStand({ stand, nutzlast: { versand: null, alarme: null } });
+
+		const wt2 = await wetterTabMontieren(ed); // zurueck in den Schritt Wetter
+		assert.equal(wt2.stand.warnungenAn, false, 'Warnungen springen beim Zurueckgehen auf „an"');
+		assert.equal(wt2.stand.radarAn, true, 'Radar springt beim Zurueckgehen auf „aus"');
+		assert.equal(wt2.stand.ampel.metrics?.gust?.alarm_ab, 'red', '„Alarm ab" geht beim Zurueckgehen verloren');
+
+		ed.u.wiz.name = 'Test';
+		await ed.u.speichereNeuenVergleich();
+		assert.equal(ed.gesendet.length, 1);
+		const p = ed.gesendet[0].payload;
+		assert.equal(p.official_alerts_enabled, false);
+		assert.equal((p.official_warnings as Knoten).enabled, false);
+		assert.equal(p.radar_alert_enabled, true, 'POST ohne Radar');
+		assert.equal(ampelVon(p)?.metrics?.gust?.alarm_ab, 'red', 'POST ohne „Alarm ab"');
+		assert.equal((p.alert_channels as Knoten).email, !start.alarme.email, 'AC-6: Alarm-Kanal');
+		assert.equal((p.alert_channel_thresholds as Knoten).sms, 'HIGH', 'AC-6: Dringlichkeit');
+		assert.equal(p.alert_quiet_from, '22:30', 'AC-6: Stille von');
+		assert.equal(p.alert_quiet_to, '06:15', 'AC-6: Stille bis');
+		assert.equal(p.alert_cooldown_minutes, 45, 'AC-6: Mindestabstand');
+	});
+});
+
+// #3962 (F004): den Groessen-Katalog lud frueher die Hydrierung des alten Alarme-Blocks, jetzt ein eigener
+// onMount-Rueckruf des Editors. Er wird hier ECHT ausgefuehrt (kein gesaeter alarmeCatalog): ohne ihn reisen
+// die Vergleichs-Schluessel (z. B. temp_max_c) unuebersetzt in den Reiter Wetter.
+describe('#3962: Auswahl einer Vorlage kommt uebersetzt im Reiter Wetter und im Speicherauftrag an', () => {
+	test('Vorlage mit zwei Groessen: wetterAbo im Speicherformat, Reiter Wetter zeigt genau sie, POST traegt genau sie', async () => {
+		const gespeichert = ['temp_max_c', 'wind_max_kmh'].map((key) => {
+			const e = KATALOG.find((k) => k.metric === key);
+			assert.ok(e?.metric_id && e.aggregation && e.metric_id !== key, `Messaufbau: ${key} nicht (abweichend) im Katalog`);
+			return { metric_id: e.metric_id, aggregation: e.aggregation };
+		});
+		const gesendet: Array<{ url: string; payload: Knoten }> = [];
+		const e = await editorUmgebung(COMPARE_EDITOR, {
+			stateOverride: undefined,
+			locations: [],
+			vorlage: { id: 'quelle', name: 'Quelle', location_ids: [], schedule: 'daily', display_config: { active_metrics: gespeichert } },
+			api: { post: async (url: string, payload: Knoten) => (gesendet.push({ url, payload }), { id: 'neu-1' }) }
+		});
+		assert.deepEqual(e.u.wiz.activeMetricKeys, ['temp_max_c', 'wind_max_kmh'], 'Messaufbau: Feldsatz traegt die Vergleichs-Schluessel');
+		await mountenUndWarten(e);
+		derivedNeu(e);
+		assert.deepEqual(e.u.wetterAbo.display_config.active_metrics, gespeichert, 'wetterAbo: Auswahl nicht ins Speicherformat uebersetzt (Katalog beim Oeffnen nicht geladen)');
+
+		let offen: Promise<void> = Promise.resolve();
+		const wt = await wetterTabMontieren({
+			wetterAbo: () => e.u.wetterAbo,
+			stand: (n: unknown) => { offen = e.u.handleWetterAnlegeStand(n) as Promise<void>; },
+			fertig: () => offen
+		} as unknown as Ed);
+		assert.deepEqual([...wt.stand.auswahl].sort(), gespeichert.map((m) => m.metric_id).sort(), 'Reiter Wetter zeigt nicht die Auswahl der Vorlage');
+
+		e.u.wiz.name = 'Test';
+		await e.u.speichereNeuenVergleich();
+		assert.equal(gesendet.length, 1, 'kein Speicherauftrag');
+		assert.deepEqual((gesendet[0].payload.display_config as Knoten).active_metrics, gespeichert, 'POST traegt nicht die Auswahl der Vorlage');
 	});
 });

@@ -112,7 +112,7 @@ async function editor() {
 		stateOverride: { name: 'Vergleich-3306', pickedIds: ORTE },
 		vorlage: null,
 		locations: ORTE.map((id) => ({ id, name: id, lat: 47, lon: 11 })),
-		alarmeCatalog: KATALOG, // Stand nach onMount (hydrateAlarmeTab)
+		alarmeCatalog: KATALOG, // Stand nach onMount (Register-Katalog)
 		api: { post: mitschnitt('POST'), put: mitschnitt('PUT'), patch: mitschnitt('PATCH') }
 	});
 	assert.equal(typeof u.speichereNeuenVergleich, 'function', 'Messaufbau: speichereNeuenVergleich nicht herleitbar');

@@ -14,8 +14,10 @@
 //
 // #3332 (feat_3332_zustellung_anlegen_trip.md): im Trip-Anlegen ist der Schritt Zustellung der Reiter
 // Zustellung wie im Hub (ohne Infobox, ohne ⓘ); Dringlichkeit und Cooldown stehen dort.
-// #3333 (feat_3333_zustellung_anlegen_orte.md AC-1/AC-10/AC-12): ebenso im Ortsvergleich-Anlegen. Der Reiter
-// Alarme zeigt im Anlegen weder Kanal-Block noch Cooldown — die ⓘ Dringlichkeits-Schwelle und ⓘ Cooldown
+// #3333 (feat_3333_zustellung_anlegen_orte.md AC-1/AC-10/AC-12): ebenso im Ortsvergleich-Anlegen.
+// #3962 (feat-3962-anlegen-ohne-alarme-baustein.md AC-1/AC-2): der alte Alarme-Block samt Infobox ist aus beiden
+// Anlegeseiten entfernt; der Schritt Zustellung trägt keine Infobox mehr, im Trip-Anlegen bleibt die des
+// Reiters Wegpunkte. Die ⓘ Dringlichkeits-Schwelle und ⓘ Cooldown
 // (AlertChannelPicker, AlertCooldownCard) sind damit in keiner Anlegeseite mehr gemountet (Known Limitation
 // der Spec, Hub-Paritaet). Geprueft wird deshalb in beiden Anlegeseiten: Felder im Reiter Zustellung
 // bedienbar, kein verwaistes ⓘ. Die frueheren Sprechblasen-Faelle (Tastatur, Klick daneben, Tippflaeche)
@@ -81,7 +83,7 @@ const TRIP_TAB_NAME: Record<TripReiter, RegExp> = {
 };
 const TRIP_KETTE: TripReiter[] = ['wetter', 'zustellung'];
 
-/** Welche Abschnitts-Infoboxen ein Schwanz-Schritt mindestens trägt (#2794 S3a). */
+/** Welche Abschnitts-Infoboxen ein Schwanz-Schritt trägt (#2794 S3a). */
 // #2794 Teil 3 (Spec feat_2794_s3a_teil3_wetter.md §4 und §6 (d)): der Schritt Wetter ist der
 // WetterTab (Aufbau nach Mockup Fassung 3, ohne Infobox); die Metrik-Oberfläche (Stundenverlauf,
 // 3-Tages-Ausblick) samt Infobox „wetter-metriken" steht im Schritt Zustellung. Der CorridorEditor
@@ -89,11 +91,11 @@ const TRIP_KETTE: TripReiter[] = ['wetter', 'zustellung'];
 // gemountet (§6 (d): „verschwindet im Schritt wetter aus der Sicht") — die Infobox entfällt.
 // #3332 (Spec feat_3332_zustellung_anlegen_trip.md AC-1/AC-11): im Trip-Anlegen ist der Schritt Zustellung
 // der Reiter Zustellung wie im Hub (ohne Infobox); das Alt-Panel mit den Infoboxen „wetter-metriken" und
-// „versand" gibt es dort nicht mehr. Der Reiter Alarme behaelt seine Infobox. #3333 (AC-12): ebenso im
-// Ortsvergleich-Anlegen.
+// „versand" gibt es dort nicht mehr. #3333 (AC-12): ebenso im Ortsvergleich-Anlegen. #3962: mit dem alten
+// Alarme-Block ist auch dessen Infobox weg — beide Schritte tragen keine mehr.
 const INFOBOXEN_JE_REITER: Record<Kontext, Record<'wetter' | 'zustellung', string[]>> = {
-	route: { wetter: [], zustellung: ['alarme'] },
-	vergleich: { wetter: [], zustellung: ['alarme'] }
+	route: { wetter: [], zustellung: [] },
+	vergleich: { wetter: [], zustellung: [] }
 };
 
 function tripTab(page: Page, mobil: boolean, reiter: TripReiter): Locator {
@@ -223,7 +225,7 @@ for (const mobil of [false, true]) {
 	const ansicht = mobil ? 'Mobil' : 'Desktop';
 
 	test.describe(`/trips/new (${ansicht}): Infobox je Reiter`, () => {
-		test('Pflichtreiter Route/Etappen ohne Infobox; Wegpunkte, Wetter (Metriken, Wertebereiche), Zustellung (Versand, Alarme) mit Infobox', async ({ page }) => {
+		test('Pflichtreiter Route/Etappen ohne Infobox; Wegpunkte mit Infobox; Wetter und Zustellung ohne (#3962)', async ({ page }) => {
 			await tripBis(page, mobil, 'route');
 			await expect(infoboxen(page), 'Route-Reiter trägt eine Infobox').toHaveCount(0);
 
@@ -240,12 +242,12 @@ for (const mobil of [false, true]) {
 					await pruefeInfobox(page, abschnitt, 'route');
 				}
 				if (erwartet.length === 0) {
-					await expect(page.locator('[data-testid="wetter-tab"]:visible'), 'Messaufbau: Schritt Wetter nicht offen').toHaveCount(1);
-					await expect(infoboxen(page), `Schritt ${reiter} trägt eine Infobox (#2794 Teil 3 §4)`).toHaveCount(0);
+					await expect(page.locator(`[data-testid="${reiter}-tab"]:visible`), `Messaufbau: Schritt ${reiter} nicht offen`).toHaveCount(1);
+					await expect(infoboxen(page), `Schritt ${reiter} trägt eine Infobox (#2794 Teil 3 §4, #3962)`).toHaveCount(0);
 				}
 			}
-			// #3332 (AC-1/AC-11): Schritt Zustellung = Reiter Zustellung wie im Hub, ohne Infobox; genau die
-			// Infobox des Reiters Alarme bleibt. Die Standardzeiten (Trip: BEIDE, 07:00 und 18:00), die bisher
+			// #3332 (AC-1/AC-11): Schritt Zustellung = Reiter Zustellung wie im Hub, ohne Infobox, seit
+			// #3962 ohne den alten Alarme-Block. Die Standardzeiten (Trip: BEIDE, 07:00 und 18:00), die bisher
 			// die Versand-Infobox nannte, stehen jetzt in den Briefing-Zeiten des Reiters selbst.
 			await wechsleTripReiter(page, mobil, 'zustellung');
 			const zt = page.locator('[data-testid="zustellung-tab"]:visible');
@@ -253,7 +255,7 @@ for (const mobil of [false, true]) {
 			await expect(zt.locator('[data-testid^="infobox-"]'), 'Reiter Zustellung trägt eine Infobox (#3332 AC-11)').toHaveCount(0);
 			await expect(infobox(page, 'versand', 'route'), 'Versand-Infobox des Alt-Panels noch da').toHaveCount(0);
 			await expect(infobox(page, 'wetter-metriken', 'route'), 'Metrik-Infobox des Alt-Panels noch da').toHaveCount(0);
-			await expect(infoboxen(page), 'Schritt Zustellung: genau die Infobox des Reiters Alarme').toHaveCount(1);
+			await expect(page.locator('[data-testid^="infobox-alarme-"]'), '#3962: Infobox des alten Alarme-Blocks noch da').toHaveCount(0);
 			expect(await angezeigteZeit(zt.getByTestId(ZT.zeit('morgen')))).toBe('07:00');
 			expect(await angezeigteZeit(zt.getByTestId(ZT.zeit('abend')))).toBe('18:00');
 		});
@@ -264,7 +266,7 @@ for (const mobil of [false, true]) {
 // AC-2, AC-3, AC-5 — /compare/new
 // ─────────────────────────────────────────────────────────────────────────────
 test.describe('/compare/new (Desktop): Infobox je Reiter', () => {
-	test('Pflichtreiter Vergleich/Orte ohne Infobox; Wetter ohne, Zustellung nur Alarme-Infobox (Reiter Zustellung ohne, #3333 AC-12)', async ({ page }) => {
+	test('Pflichtreiter Vergleich/Orte ohne Infobox; Wetter ohne, Zustellung ohne (#3333 AC-12, #3962)', async ({ page }) => {
 		await vergleichBis(page, false, 'vergleich');
 		await expect(infoboxen(page), 'Vergleich-Reiter trägt eine Infobox').toHaveCount(0);
 		await vergleichBis(page, false, 'orte');
@@ -277,8 +279,8 @@ test.describe('/compare/new (Desktop): Infobox je Reiter', () => {
 				await pruefeInfobox(page, abschnitt, 'vergleich');
 			}
 			if (erwartet.length === 0) {
-				await expect(page.locator('[data-testid="wetter-tab"]:visible'), 'Messaufbau: Schritt Wetter nicht offen').toHaveCount(1);
-				await expect(infoboxen(page), `Schritt ${reiter} trägt eine Infobox (#2794 Teil 3 §4)`).toHaveCount(0);
+				await expect(page.locator(`[data-testid="${reiter}-tab"]:visible`), `Messaufbau: Schritt ${reiter} nicht offen`).toHaveCount(1);
+				await expect(infoboxen(page), `Schritt ${reiter} trägt eine Infobox (#2794 Teil 3 §4, #3962)`).toHaveCount(0);
 			}
 		}
 		// #3333 (AC-1/AC-12): Schritt Zustellung = Reiter Zustellung wie im Hub, ohne Infobox; die Infoboxen des
@@ -290,7 +292,7 @@ test.describe('/compare/new (Desktop): Infobox je Reiter', () => {
 		await expect(zt.locator('[data-testid^="infobox-"]'), 'Reiter Zustellung trägt eine Infobox (#3333 AC-12)').toHaveCount(0);
 		await expect(infobox(page, 'versand', 'vergleich'), 'Versand-Infobox des Alt-Panels noch da').toHaveCount(0);
 		await expect(infobox(page, 'wetter-metriken', 'vergleich'), 'Metrik-Infobox des Alt-Panels noch da').toHaveCount(0);
-		await expect(infoboxen(page), 'Schritt Zustellung: genau die Infobox des Reiters Alarme').toHaveCount(1);
+		await expect(page.locator('[data-testid^="infobox-alarme-"]'), '#3962: Infobox des alten Alarme-Blocks noch da').toHaveCount(0);
 		expect(await angezeigteZeit(zt.getByTestId(ZT.zeit('morgen')))).toBe('07:00');
 	});
 });
@@ -311,15 +313,15 @@ test.describe('AC-7: die Infobox ist zustandslos', () => {
 		const speicherSchluessel = async () =>
 			page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)]);
 
-		// #3332 (AC-11): im Schritt Zustellung des Trip-Anlegens traegt nur noch der Reiter Alarme eine
-		// Infobox (der Reiter Zustellung hat keine, das Alt-Panel mit „wetter-metriken" entfaellt).
-		await tripBis(page, false, 'zustellung');
-		await pruefeInfobox(page, 'alarme', 'route');
+		// #3962: der alte Alarme-Block ist weg; im Trip-Anlegen traegt nur noch der Reiter Wegpunkte eine Infobox.
+		await tripBis(page, false, 'wegpunkte');
+		await pruefeInfobox(page, 'wegpunkte', 'route');
 		const vorher = veraendernde.length;
 
 		await wechsleTripReiter(page, false, 'wetter');
-		await wechsleTripReiter(page, false, 'zustellung');
-		await pruefeInfobox(page, 'alarme', 'route');
+		await expect(infoboxen(page), 'Infobox bleibt nach dem Wechsel in den Schritt Wetter stehen').toHaveCount(0);
+		await wechsleTripReiter(page, false, 'wegpunkte');
+		await pruefeInfobox(page, 'wegpunkte', 'route');
 		expect(veraendernde.slice(vorher), 'Reiterwechsel/Infobox löst eine Schreib-Anfrage aus').toEqual([]);
 		expect(
 			(await speicherSchluessel()).filter((k) => /infobox|begriff|tip\.|hinweis|dismiss|schliess/i.test(k)),
@@ -327,8 +329,8 @@ test.describe('AC-7: die Infobox ist zustandslos', () => {
 		).toEqual([]);
 
 		await page.reload();
-		await tripBis(page, false, 'zustellung');
-		await pruefeInfobox(page, 'alarme', 'route');
+		await tripBis(page, false, 'wegpunkte');
+		await pruefeInfobox(page, 'wegpunkte', 'route');
 	});
 });
 
@@ -375,8 +377,7 @@ for (const mobil of [false, true]) {
 
 	// #3332 (Spec feat_3332_zustellung_anlegen_trip.md AC-1/AC-9) und #3333 (feat_3333_zustellung_anlegen_orte.md
 	// AC-1/AC-10): in beiden Anlegeseiten besitzt der Reiter Zustellung (wie im Hub) Alarm-Kanaele mit
-	// Dringlichkeit und den Cooldown; der Reiter Alarme blendet Kanal-Block, Cooldown und Stille Stunden dort
-	// aus. Damit gibt es im Anlegen weder die alte Schwellen-Auswahl noch die beiden ⓘ (Hub-Paritaet) — auch
+	// Dringlichkeit und den Cooldown; der alte Alarme-Block ist dort entfernt (#3962). Damit gibt es im Anlegen weder die alte Schwellen-Auswahl noch die beiden ⓘ (Hub-Paritaet) — auch
 	// kein verwaistes. Geprueft: beide Felder sind im Reiter Zustellung sichtbar und bedienbar.
 	async function pruefeZustellungStattAlarmKanaelen(page: Page): Promise<void> {
 		const zt = page.locator('[data-testid="zustellung-tab"]:visible');

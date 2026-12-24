@@ -7,6 +7,8 @@ status: implemented
 version: "1.0"
 workflow: feat-2521-s1-erklaerung-infobox
 tags: [frontend, onboarding, popover, infobox, i18n, textkatalog, issue-2521, s1]
+superseded_by:
+  - feat-3962-anlegen-ohne-alarme-baustein (Alarme-Infobox im Anlegen)
 ---
 
 # Begriff-Erklärung (ⓘ-Popover) und Infobox je überspringbarem Anlege-Reiter

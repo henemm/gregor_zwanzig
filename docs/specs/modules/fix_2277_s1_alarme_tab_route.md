@@ -6,6 +6,8 @@ updated: 2026-09-25
 status: implemented
 version: "1.1"
 tags: [trip-new, alarme, alert-channels, premium-sms, shared-component]
+superseded_by:
+  - feat-3962-anlegen-ohne-alarme-baustein (Einbau AlarmeTab in TripNewEditor)
 ---
 
 # `/trips/new` nutzt den geteilten AlarmeTab (Issue #2277 Scheibe S1, schließt #2229)

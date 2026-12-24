@@ -1032,7 +1032,7 @@ export const ANLEGE_SEL: Record<
 		 * Inhalt der geteilten Schwanz-Schritte (Desktop), benannt nach dem INHALT: Metrik-Oberfläche
 		 * und Wertebereiche im Schritt Wetter, Alarme im Schritt Zustellung (#2794 S3a).
 		 */
-		inhalt: Record<'wetter-metriken' | 'wertebereiche' | 'alarme', (page: Page) => Locator>;
+		inhalt: Record<'wetter-metriken' | 'wertebereiche' | 'zustellung', (page: Page) => Locator>;
 		/**
 		 * Desktop-Weiter-Fuß der Schwanz-Schritte, benannt nach dem ZIEL (AN-15, Alt s8d
 		 * AC-17/AC-18). #2794 S3a: nur noch im Schritt Wetter „Zustellung einrichten →" Richtung Zustellung.
@@ -1086,7 +1086,8 @@ export const ANLEGE_SEL: Record<
 			'wetter-metriken': (page) => page.locator('.tn-desktop [data-testid="wetter-tab"][data-context="route"]'),
 			wertebereiche: (page) =>
 				page.locator('.tn-desktop [data-testid="wetter-tab"][data-context="route"] [data-testid^="wetter-grenzen-aendern-"]').first(),
-			alarme: (page) => page.locator('.tn-desktop [data-testid="alarme-tab"]')
+			// #3962: der alte Alarme-Block ist weg; Alarm-Kanaele stehen im Reiter Zustellung.
+			zustellung: (page) => page.locator('.tn-desktop [data-testid="zustellung-tab"][data-context="route"]')
 		},
 		weiterNach: {
 			zustellung: (page) => page.locator('.tn-desktop [data-testid="trip-new-continue-zustellung"]')
@@ -1127,7 +1128,8 @@ export const ANLEGE_SEL: Record<
 			'wetter-metriken': (page) => page.locator('.cm-desktop [data-testid="wetter-tab"][data-context="vergleich"]'),
 			wertebereiche: (page) =>
 				page.locator('.cm-desktop [data-testid="wetter-tab"][data-context="vergleich"] [data-testid^="wetter-grenzen-aendern-"]').first(),
-			alarme: (page) => page.locator('.cm-desktop [data-testid="alarme-tab"]')
+			// #3962: der alte Alarme-Block ist weg; Alarm-Kanaele stehen im Reiter Zustellung.
+			zustellung: (page) => page.locator('.cm-desktop [data-testid="zustellung-tab"][data-context="vergleich"]')
 		},
 		weiterNach: {
 			zustellung: (page) => page.locator('.cm-desktop [data-testid="compare-editor-continue-zustellung"]')

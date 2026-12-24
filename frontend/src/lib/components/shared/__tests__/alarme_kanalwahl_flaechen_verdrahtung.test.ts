@@ -107,53 +107,19 @@ test('AC-53 am Nutzerweg: AlarmeTab reicht das Premium-SMS-Gate des Profils an d
 	}
 });
 
-test('AC-54 Trip-Anlegen: beide Einbettungen (Desktop, Mobil) tragen die Wahl in den Anlege-Payload', async () => {
-	const { quelle, treffer } = einbettungen(TRIPNEW);
-	assert.strictEqual(treffer.length, 2, 'erwartet Desktop- und Mobil-Einbettung');
-	const editor = await umgebungFuer(TRIPNEW, { untrack });
-	for (const einbettung of treffer) {
-		editor.u.alarm = initialCreateTripAlarmState();
-		const ausdruck = attributAusdruck(einbettung, quelle, 'onAlertMetricChannelChange');
-		assert.ok(ausdruck, 'Einbettung ohne onAlertMetricChannelChange');
-		const t = await tab({ context: 'route', trip: { id: 'stub' }, createMode: true, activeMetrics: ['thunder_level'],
-			onAlertMetricChannelChange: werte(ausdruck!, editor.u) });
-		t.onChange('thunder', TG);
-		const trip = buildCreateTripPayload({ name: 'T', startDate: '2026-11-03', stages: [{ id: 1, name: 'E1' }],
-			channels: { email: true, telegram: false, sms: false }, alarm: editor.u.alarm } as never) as unknown as Knoten;
-		assert.deepStrictEqual(trip.alert_metric_channels, { thunder: TG });
-	}
-});
-
-test('AC-54 Trip-Anlegen (F002): zwei Wahlen nacheinander — beide Einbettungen behalten beide im Anlege-Payload', async () => {
-	const { quelle, treffer } = einbettungen(TRIPNEW);
-	assert.strictEqual(treffer.length, 2, 'erwartet Desktop- und Mobil-Einbettung');
-	const editor = await umgebungFuer(TRIPNEW, { untrack });
-	for (const einbettung of treffer) {
-		editor.u.alarm = initialCreateTripAlarmState();
-		const t = await tab({ context: 'route', trip: { id: 'stub' }, createMode: true, activeMetrics: ['thunder_level', 'wind_gust'],
-			onAlertMetricChannelChange: werte(attributAusdruck(einbettung, quelle, 'onAlertMetricChannelChange')!, editor.u) });
-		t.onChange('thunder', TG);
-		t.onChange('gust', MAIL);
-		const trip = buildCreateTripPayload({ name: 'T', startDate: '2026-11-03', stages: [{ id: 1, name: 'E1' }],
-			channels: { email: true, telegram: false, sms: false }, alarm: editor.u.alarm } as never) as unknown as Knoten;
-		assert.deepStrictEqual(trip.alert_metric_channels, { thunder: TG, gust: MAIL }, 'die erste Wahl darf die zweite nicht überschreiben');
-	}
-});
-
-test('AC-55 Ortsvergleich-Anlegen: Block → {...alarmePropsAus(wiz)} → POST trägt die Wahl', async () => {
-	const { quelle, treffer } = einbettungen(ANLEGE);
-	assert.ok(treffer.length >= 1, 'keine AlarmeTab-Einbettung in CompareNewEditor');
-	for (const einbettung of treffer) {
-		const gepostet: Knoten[] = [];
-		const editor = await umgebungFuer(ANLEGE, { untrack, wiz: { ...compareFeldsatzStandard(), name: 'Neu', pickedIds: ['a', 'b'] },
-			api: { post: async (_u: string, b: Knoten) => (gepostet.push(b), { id: 'n' }) }, goto: async () => {} });
-		const spread = (einbettung.attributes as Knoten[]).find((a) => a.type === 'SpreadAttribute');
-		const buendel = werte(quelle.slice(spread!.expression.start, spread!.expression.end), editor.u) as Knoten;
-		const t = await tab({ context: 'vergleich', trip: undefined, catalog: [], ...buendel });
-		t.onChange('thunder', TG);
-		await (editor.u.speichereNeuenVergleich as () => Promise<void>)();
-		assert.deepStrictEqual(gepostet[0]?.alert_metric_channels, { thunder: TG });
-	}
+// #3962: „Kanaele je Wettergroesse" entfaellt im Anlegen mit dem alten Alarme-Block (PO 2026-11-12,
+// feat_2795_s3b_teil1 AC-27). Die frueheren Faelle AC-54/AC-55 „Block -> Editor -> Anlege-POST" haben keine
+// Bedienstelle mehr; zugesichert bleibt, dass die echten Editor-Speicherwege das Feld nicht erfinden.
+test('#3962 AC-5 Anlegen (Trip und Orte): der Speicherauftrag traegt keine Kanalwahl je Wettergroesse', async () => {
+	const gepostet: Knoten[] = [];
+	const api = { post: async (_u: string, b: Knoten) => (gepostet.push(JSON.parse(JSON.stringify(b))), { id: 'n' }) };
+	const trip = await umgebungFuer(TRIPNEW, { untrack, stateOverride: undefined, api });
+	trip.u.ready = true;
+	assert.strictEqual(await trip.u.buildAndSave(), 'n', `Trip nicht gespeichert: ${trip.u.saveError}`);
+	const orte = await umgebungFuer(ANLEGE, { untrack, wiz: { ...compareFeldsatzStandard(), name: 'Neu', pickedIds: ['a', 'b'] }, api, goto: async () => {} });
+	await (orte.u.speichereNeuenVergleich as () => Promise<void>)();
+	assert.strictEqual(gepostet.length, 2, 'Messaufbau: je ein POST fuer Trip und Orte');
+	for (const p of gepostet) assert.ok(!('alert_metric_channels' in p), `alert_metric_channels im Anlege-POST: ${JSON.stringify(p.alert_metric_channels)}`);
 });
 
 /** Saat aus den ECHTEN Attributen einer Einbettung, ausgewertet in der Umgebung des Elternteils. */

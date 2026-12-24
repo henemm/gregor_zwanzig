@@ -6,8 +6,12 @@
 //
 // Tech-Lead-Entscheid (fix-loop-3.md): die Neuanlage-Vorgabe `official_warnings.enabled=false`
 // bleibt; die ODER-Lese-Regel (AC-20) betrifft bestehende Abos, nicht die Vorbelegung. EIN
-// Eigentuemer je Wert (AC-38-Geist): der Alarm-Zustand des Editors. Beide Reiter lesen ihn und
-// schreiben ihn nur per Geste; der POST traegt beide Warn-Felder mit demselben Wert (AC-20).
+// Eigentuemer je Wert (AC-38-Geist): der Alarm-Zustand des Editors. Der Reiter Wetter liest ihn und
+// schreibt ihn nur per Geste; der POST traegt beide Warn-Felder mit demselben Wert (AC-20).
+//
+// Umgestellt mit #3962: der zweite Schalter im Schritt Zustellung (alter Alarme-Block) ist entfallen,
+// die einzige Bedienstelle ist der Schritt Wetter. Die Faelle „Geste in der Zustellung" (samt Neuaufbau
+// des Reiters Wetter per {#key}) haben damit keinen Ausloeser mehr.
 //
 // Gemessen dort, wo es WIRKT: die ECHTEN Instanz-Skripte von TripNewEditor.svelte und
 // WetterTab.svelte, verbunden wie im Markup (Muster f002_trip_anlegen_ampel_im_post.test.ts).
@@ -95,8 +99,8 @@ async function warnFelderImPost(ed: Ed): Promise<{ alerts: unknown; ow: unknown 
 	return { alerts: p.official_alerts_enabled, ow: (p.official_warnings as Knoten | undefined)?.enabled };
 }
 
-/** Der Schalter im Schritt Zustellung zeigt `alarm.officialWarningsEnabled` (Wertprop des AlarmeTab). */
-const schalterZustellung = (ed: Ed): boolean => ed.u.alarm.officialWarningsEnabled;
+/** Der eine Eigentuemer des Werts im Editor. */
+const warnungenImEditor = (ed: Ed): boolean => ed.u.alarm.officialWarningsEnabled;
 
 describe('C3 Kern: ein Bericht des Reiters Wetter uebernimmt den Warn-Schalter nur bei einer Geste dort', () => {
 	test('warnungenNachWetterBericht: erster Bericht, Echo und Geste', () => {
@@ -115,57 +119,30 @@ describe('C3: Trip anlegen — „Amtliche Warnungen" mit einem Eigentuemer', ()
 	// Umgestellt (#3047 Runde 7, Paket p11): Spec feat_3047 „Nachtrag Runde 7", PO 2026-11-16
 	// „Amtliche Warnungen Neuanlage" loest #1258 AC-4 (Vorgabe „aus") ab — neue Trips bekommen
 	// Warnungen im Briefing UND als Alarm; der POST traegt beide Felder ausdruecklich `true`.
-	test('ohne Geste: Neuanlage-Vorgabe „an" in beiden Reitern und im POST (beide Felder true)', async () => {
+	test('ohne Geste: Neuanlage-Vorgabe „an" im Reiter Wetter, im Editor und im POST (beide Felder true)', async () => {
 		const ed = await editor();
 		const wt = await wetterTabMontieren(ed);
 		assert.equal(wt.stand.warnungenAn, true, 'Reiter Wetter startet nicht mit der Neuanlage-Vorgabe „an"');
-		assert.equal(schalterZustellung(ed), true, 'Schalter in der Zustellung zeigt bei Neuanlage nicht „an"');
+		assert.equal(warnungenImEditor(ed), true, 'Editor startet bei Neuanlage nicht mit „an"');
 		assert.deepEqual(await warnFelderImPost(ed), { alerts: true, ow: true });
 	});
 
-	test('Geste in der Zustellung ueberlebt einen spaeteren Bericht des Reiters Wetter und reist im POST', async () => {
-		const ed = await editor();
-		const wt = await wetterTabMontieren(ed);
-		// Gegenteil dessen, was der Reiter Wetter gerade zeigt — sonst ist die Geste unbeobachtbar.
-		const ziel = !wt.stand.warnungenAn;
-		ed.u.handleAlarmOfficialWarningsChange(ziel);
-		assert.equal(schalterZustellung(ed), ziel);
-		wt.aendern(Z.mitAlarmAb(wt.stand, 'gust', 'red')); // irgendeine Aenderung im Reiter Wetter
-		assert.equal(schalterZustellung(ed), ziel, 'der Bericht des Reiters Wetter hat die Geste der Zustellung ueberschrieben');
-		const wt2 = await wetterTabMontieren(ed); // Neuaufbau (Schrittwechsel, Desktop ↔ Mobil)
-		assert.equal(wt2.stand.warnungenAn, ziel, 'die Geste der Zustellung fliesst nicht in den Reiter Wetter');
-		assert.equal(schalterZustellung(ed), ziel);
-		assert.deepEqual(await warnFelderImPost(ed), { alerts: ziel, ow: ziel });
-	});
-
-	test('Geste im Reiter Wetter erreicht die Zustellung und den POST', async () => {
+	test('Geste im Reiter Wetter erreicht den Editor und den POST; ein Neuaufbau (Desktop ↔ Mobil) behaelt sie', async () => {
 		const ed = await editor();
 		const wt = await wetterTabMontieren(ed);
 		const ziel = !wt.stand.warnungenAn;
 		wt.aendern({ ...wt.stand, warnungenAn: ziel });
-		assert.equal(schalterZustellung(ed), ziel, 'Geste im Reiter Wetter kommt in der Zustellung nicht an');
+		assert.equal(warnungenImEditor(ed), ziel, 'Geste im Reiter Wetter kommt im Editor nicht an');
+		wt.aendern(Z.mitAlarmAb(wt.stand, 'gust', 'red')); // spaetere andere Aenderung im Reiter Wetter
+		assert.equal(warnungenImEditor(ed), ziel, 'ein spaeterer Bericht hat die Geste ueberschrieben');
+		const wt2 = await wetterTabMontieren(ed);
+		assert.equal(wt2.stand.warnungenAn, ziel, 'neu aufgebauter Reiter Wetter zeigt die Geste nicht');
 		assert.deepEqual(await warnFelderImPost(ed), { alerts: ziel, ow: ziel });
 	});
 
-	test('Geste in der Zustellung baut den (verborgen gemounteten) Reiter Wetter neu auf', async () => {
+	test('#3962: der Reiter Wetter ist die einzige Bedienstelle — je Ansicht ein WetterTab, kein alter Alarme-Block', async () => {
 		const ed = await editor();
-		const tabs = findeKomponenten(ed.ast, 'WetterTab');
-		assert.equal(tabs.length, 2, 'Messaufbau: Desktop + Mobil');
-		// jeder WetterTab steht in einem {#key …}-Block, dessen Schluessel die Geste aendert
-		const schluessel: string[] = [];
-		(function lauf(n: unknown, key: string | null): void {
-			if (n === null || typeof n !== 'object') return;
-			if (Array.isArray(n)) return n.forEach((x) => lauf(x, key));
-			const k = n as Knoten;
-			const neu = k.type === 'KeyBlock' ? ed.quelle.slice(k.expression.start, k.expression.end) : key;
-			if (k.type === 'Component' && k.name === 'WetterTab') schluessel.push(neu ?? '');
-			for (const f of Object.keys(k)) if (f !== 'parent' && f !== 'loc') lauf(k[f], neu);
-		})(ed.ast.fragment, null);
-		assert.equal(schluessel.length, 2);
-		for (const s of schluessel) assert.ok(s, 'WetterTab steht in keinem {#key}-Block — er zeigt nach der Geste den alten Wert');
-		const vorher = schluessel.map((s) => JSON.stringify(werte(s, ed.u)));
-		ed.u.handleAlarmOfficialWarningsChange(true);
-		const nachher = schluessel.map((s) => JSON.stringify(werte(s, ed.u)));
-		for (let i = 0; i < schluessel.length; i++) assert.notEqual(nachher[i], vorher[i], `Schluessel ${schluessel[i]} aendert sich bei der Geste nicht`);
+		assert.equal(findeKomponenten(ed.ast, 'WetterTab').length, 2, 'Messaufbau: Desktop + Mobil');
+		assert.equal(findeKomponenten(ed.ast, 'AlarmeTab').length, 0, 'zweiter Warn-Schalter (alter Alarme-Block) noch eingebaut');
 	});
 });

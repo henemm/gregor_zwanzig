@@ -1,13 +1,14 @@
-// TDD RED — Issue #2277 Scheibe S1: /trips/new nutzt im Alarme-Reiter den
-// geteilten AlarmeTab.svelte (context="route", createMode) statt der
-// Alt-Komponente AlertRulesEditor (Regel-Array-Modell, kein Premium-SMS —
-// schliesst nebenbei #2229).
+// Issue #2277 Scheibe S1, umgestellt mit Issue #3962 (AC-1): /trips/new zeigt
+// weder die Alt-Komponente AlertRulesEditor noch den alten Alarme-Block
+// (AlarmeTab) samt Infobox. Alarm-Kanaele stehen in der Kanal-Tabelle des
+// Reiters Zustellung (schliesst #2229), Warnungen und „Alarm ab" im Schritt Wetter.
 //
-// Spec: docs/specs/modules/fix_2277_s1_alarme_tab_route.md (AC-1, AC-3, AC-6, AC-7)
+// Specs: docs/specs/fast/feat-3962-anlegen-ohne-alarme-baustein.md (AC-1),
+//        docs/specs/modules/fix_2277_s1_alarme_tab_route.md (AC-3, AC-7)
 //
 // Echtes SSR-Rendering der Produktivkomponente ueber die bestehende Harness
 // tripNewSsr.ts (Issue #1738) — keine neue Test-Infrastruktur, kein Mock, keine
-// Quelltext-Regex fuer die Render-Zusicherungen (AC-1/AC-3/AC-6). AC-7 ist ein
+// Quelltext-Regex fuer die Render-Zusicherungen (AC-1/AC-3). AC-7 ist ein
 // reiner Abwesenheits-/Strukturwaechter (Spec erlaubt Source-Inspection dafuer
 // ausdruecklich).
 //
@@ -38,40 +39,27 @@ function anlegeKanalTabelle(): string {
 	return render(KanalTabelle, { props: { stand, status, onaendern: () => {} } }).body;
 }
 
-describe('AC-1: Mount-Ersetzung — AlarmeTab statt AlertRulesEditor (schließt #2229)', () => {
-	test('Desktop, Tab "alarme": genau 1 alarme-tab, 0 alert-rules-editor, 1 Premium-SMS-Kanalzeile', () => {
-		const html = renderTripNew({ activeTab: 'alarme', isMobileViewport: false });
-		assert.equal(
-			countTestid(html, 'alarme-tab'),
-			1,
-			'AC-1 FAIL: der Alerts-Tab rendert nicht genau eine AlarmeTab-Instanz.'
-		);
-		assert.equal(
-			countTestid(html, 'alert-rules-editor'),
-			0,
-			'AC-1 FAIL: der Alt-Mount AlertRulesEditor ist weiterhin im Dokument.'
-		);
-		// #3332 AC-9: die Premium-SMS-Kanalzeile hat genau eine Bedienstelle — die Kanal-Tabelle des Reiters
-		// Zustellung (gemountet im selben Schritt), nicht der Reiter Alarme.
-		assert.equal(countTestid(html, 'alert-channel-toggle-premium_sms'), 0, '#3332 AC-9 FAIL: zweite Bedienstelle der Premium-SMS-Alarmwahl im Reiter Alarme.');
-		assert.equal(countTestid(html, 'zustellung-tab'), 1, '#3332 AC-1 FAIL: Reiter Zustellung (Träger der Kanal-Tabelle) fehlt.');
-		assert.equal(countTestid(anlegeKanalTabelle(), 'zustellung-kanal-premium_sms'), 1, 'AC-1 FAIL: keine Premium-SMS-Kanalzeile beim Anlegen (Issue #2229).');
-	});
+const BESUCHT = { name: 'SSR-3962', startDate: '2026-12-01', stageNames: ['E1'], wtVisited: true, zuVisited: true };
 
-	test('Mobile, Tab "alarme": genau 1 alarme-tab, 0 alert-rules-editor, 1 Premium-SMS-Kanalzeile', () => {
-		const html = renderTripNew({ activeTab: 'alarme', isMobileViewport: true });
-		assert.equal(
-			countTestid(html, 'alarme-tab'),
-			1,
-			'AC-1 FAIL (Mobile): der Alerts-Tab rendert nicht genau eine AlarmeTab-Instanz.'
-		);
-		assert.equal(
-			countTestid(html, 'alert-rules-editor'),
-			0,
-			'AC-1 FAIL (Mobile): der Alt-Mount AlertRulesEditor ist weiterhin im Dokument.'
-		);
-		assert.equal(countTestid(html, 'alert-channel-toggle-premium_sms'), 0, '#3332 AC-9 FAIL (Mobile): zweite Bedienstelle der Premium-SMS-Alarmwahl im Reiter Alarme.');
-		assert.equal(countTestid(html, 'zustellung-tab'), 1, '#3332 AC-1 FAIL (Mobile): Reiter Zustellung (Träger der Kanal-Tabelle) fehlt.');
+// #3962 AC-1: der Block war dauerhaft gemountet (nur per style:display verborgen) — deshalb wird jeder
+// Schritt gemessen, nicht nur Zustellung: auch verborgen darf er nicht mehr auf der Seite sein.
+describe('#3962 AC-1: Trip-Anlegen ohne alten Alarme-Block und ohne seinen Hinweiskasten', () => {
+	for (const isMobileViewport of [false, true]) {
+		for (const activeTab of ['zustellung', 'wetter', 'route']) {
+			test(`${isMobileViewport ? 'Handy' : 'Computer'}, Schritt ${activeTab}: 0 alarme-tab, 0 Infobox alarme, Reiter Zustellung genau einmal`, () => {
+				const html = renderTripNew({ ...BESUCHT, activeTab, isMobileViewport });
+				assert.equal(countTestid(html, 'zustellung-tab'), 1, 'Reiter Zustellung fehlt oder steht doppelt');
+				assert.equal(countTestid(html, 'alarme-tab'), 0, 'AC-1 FAIL: alter Alarme-Block noch auf der Seite');
+				assert.equal(countTestid(html, 'infobox-alarme-route'), 0, 'AC-1 FAIL: Hinweiskasten des alten Blocks noch auf der Seite');
+				assert.doesNotMatch(html, /data-testid="alarme-section-/, 'AC-1 FAIL: Abschnitt des alten Blocks noch auf der Seite');
+				assert.equal(countTestid(html, 'alert-rules-editor'), 0, 'Alt-Mount AlertRulesEditor im Dokument');
+				assert.equal(countTestid(html, 'alert-channel-toggle-premium_sms'), 0, 'zweite Bedienstelle der Premium-SMS-Alarmwahl');
+			});
+		}
+	}
+
+	test('die Premium-SMS-Kanalzeile hat ihre eine Bedienstelle in der Kanal-Tabelle (#2229)', () => {
+		assert.equal(countTestid(anlegeKanalTabelle(), 'zustellung-kanal-premium_sms'), 1, 'keine Premium-SMS-Kanalzeile beim Anlegen');
 	});
 });
 
@@ -87,27 +75,6 @@ describe('AC-3: E-Mail-Kanal zeigt den Neuanlage-Default (an, Issue #2518)', () 
 		);
 		assert.match(outerHtml(anlegeKanalTabelle(), 'zustellung-kanal-telegram-alarm'), /aria-checked="true"/, 'AC-3 FAIL: Telegram-Alarm nicht an (Neuanlage-Default #2518)');
 	});
-});
-
-describe('AC-6: AlarmeTab bleibt dauerhaft gemountet (Muster WeatherMetricsTab, isMobileViewport-Gate)', () => {
-	const kombinationen: { activeTab: string; isMobileViewport: boolean }[] = [
-		{ activeTab: 'alarme', isMobileViewport: false },
-		{ activeTab: 'alarme', isMobileViewport: true },
-		{ activeTab: 'route', isMobileViewport: false },
-	];
-
-	for (const kombi of kombinationen) {
-		test(`${JSON.stringify(kombi)} → genau 1 alarme-tab (nie 0, nie 2)`, () => {
-			const html = renderTripNew(kombi);
-			assert.equal(
-				countTestid(html, 'alarme-tab'),
-				1,
-				`AC-6 FAIL: ${JSON.stringify(kombi)} liefert nicht genau eine AlarmeTab-Instanz — ` +
-					'entweder fehlt das isMobileViewport-Gate (0 bei anderem Tab) oder es existieren ' +
-					'zwei Instanzen gleichzeitig (Desktop UND Mobile im DOM).'
-			);
-		});
-	}
 });
 
 describe('AC-7 (Strukturwächter): Alt-Modell-Code ist entfernt (kein Verhaltensnachweis)', () => {

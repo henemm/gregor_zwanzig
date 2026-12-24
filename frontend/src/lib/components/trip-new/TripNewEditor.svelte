@@ -27,31 +27,24 @@
 	type WetterAnlegeNutzlast = ReturnType<typeof tripSpeicherPayload>;
 	import { anlegeKette } from '$lib/components/shared/subscriptionTabs';
 	import EditStagesPanelNew from '$lib/components/edit/EditStagesPanelNew.svelte';
-	import AlarmeTab from '$lib/components/shared/AlarmeTab.svelte';
 	// Issue #2794 S3a Teil-PR 4a (AC-43/AC-45): Vorbelegung der Wertebereiche als reine
 	// Funktion (vorher ein unsichtbar gemounteter CorridorEditor), ein Effekt unten.
 	import { erstelleTripVorbelegungsLauf } from '../shared/wetter-tab/anlegeVorbelegung.ts';
 	import { loadRouteExtraMetricDefs } from '$lib/components/shared/wetter-tab/compareMetricCatalogLoader';
 	import type { RouteMetricDef } from '$lib/components/shared/wetter-tab/corridorEditorState';
 	import Infobox from '$lib/components/molecules/Infobox.svelte';
-	import type { ChannelKind, ChannelThreshold } from '$lib/components/shared/alarme-tab/alertChannelState';
-	import { deriveActiveAlertMetricsForTrip } from '$lib/components/shared/alarme-tab/tripAlertMetricsFromCatalog';
-	import type { MetricCatalog } from '$lib/components/trip-detail/metricsEditor';
 	import Sheet from '$lib/components/mobile/Sheet.svelte';
 	import MBtn from '$lib/components/mobile/MBtn.svelte';
 	import MInput from '$lib/components/mobile/MInput.svelte';
 	import MField from '$lib/components/mobile/MField.svelte';
 	import Toast from '$lib/components/mobile/Toast.svelte';
 	import * as Dialog from '$lib/components/ui/dialog/index.js';
-	import type { Trip, ReportConfig, WeatherConfigMetric, Stage, Waypoint, Tempo, AlertMetric, SensLevel, Corridor, AlertMetricChannelEntry, Ampel } from '$lib/types';
+	import type { Trip, ReportConfig, WeatherConfigMetric, Stage, Waypoint, Tempo, Corridor, Ampel } from '$lib/types';
 	import {
 		type TabId,
 		type CreateTripState,
 		type CreateTripAlarmState,
 		initialCreateTripAlarmState,
-		applyAlarmChannelToggle,
-		applyAlarmThresholdChange,
-		applyAlarmMetricLevelChange,
 		warnungenNachWetterBericht,
 		unlockedTabs,
 		doneTabs,
@@ -135,15 +128,14 @@
 	let weatherMetrics = $state<WeatherConfigMetric[]>([]);
 	let channels = $state(seed.channels ?? { email: true, telegram: true, sms: false });
 	let reportConfig = $state<ReportConfig | undefined>(seed.reportConfig);
-	// Issue #2277 S1 — Alarm-Schatten-State fuer den geteilten AlarmeTab (createMode).
+	// Alarm-Schatten-State (Issue #2277 S1): Kanaele/Dringlichkeit/Stille/Abstand schreibt der Reiter
+	// Zustellung, amtliche Warnungen der Reiter Wetter (#3962: ohne den alten Alarme-Block).
 	// Fliesst bewusst NICHT in stubTrip ein (neue trip-Referenz je Klick = Effekt-Schleife).
 	let alarm = $state<CreateTripAlarmState>(initialCreateTripAlarmState());
 	// Issue #2277 S2a — Wertebereiche-Schatten-State (Anlege-Vorbelegung, #2794 S3a
 	// Teil-PR 4a: aus anlegeVorbelegung.ts statt aus dem CorridorEditor). Fliesst bewusst
 	// NICHT in stubTrip ein (dieselbe Effekt-Schleifen-Gefahr wie beim Alarm-Schatten-State oben).
 	let corridors = $state<Corridor[]>([]);
-	// Metrik-Katalog fuer die Alarm-Metrik-Zeilen (fail-soft, Muster WeatherMetricsTab).
-	let metricsCatalog = $state<MetricCatalog>({});
 	// #2521 S3: Voraussetzung fuer „Mit Standardwerten speichern" (defaultsBereit):
 	// Metrik-Katalog geladen UND Standardauswahl vom Wetter-Metriken-Reiter
 	// gemeldet (gesetzt in handleWeatherMetricsChange).
@@ -158,10 +150,8 @@
 	// — wie vorher im CorridorEditor; `null` = noch nicht geladen.
 	let routeExtraDefs = $state<RouteMetricDef[] | null>(null);
 	onMount(() => {
-		api.get<MetricCatalog>('/api/metrics').then((c) => { metricsCatalog = c; }).catch(() => {});
 		loadRouteExtraMetricDefs().then((d) => { routeExtraDefs = d; }).catch(() => { routeExtraDefs = []; });
 	});
-	const activeAlertMetrics = $derived(deriveActiveAlertMetricsForTrip(weatherMetrics, metricsCatalog));
 	// Issue #3196 — Fortbewegung + Grundtempo; neuer Trip startet zu Fuß mit 4 km/h.
 	let selectedTempo = $state<Tempo>({ ...STANDARD_TEMPO });
 	// Issue #3197 (AC-6, wie im Bearbeiten): Wechsel der Fortbewegung verwirft die
@@ -466,9 +456,8 @@
 	// Fix-Loop 3 (C3): „Amtliche Warnungen" hat EINEN Eigentuemer, `alarm.officialWarningsEnabled`
 	// (Neuanlage-Vorgabe an, #3047 Runde 7). Die Abo-Sicht des Reiters Wetter und der POST tragen BEIDE
 	// Felder mit diesem Wert (AC-20); ein Bericht des Reiters Wetter wirkt nur bei einer Geste dort
-	// (warnungenNachWetterBericht), eine Geste in der Zustellung baut ihn neu auf (wetterNeuaufbau).
+	// (warnungenNachWetterBericht); der Schritt Wetter ist die einzige Bedienstelle (#3962).
 	let wetterWarnungenGemeldet: boolean | undefined = undefined;
-	let wetterNeuaufbau = $state(0);
 	// #3305: Stand der Karte „Was steht wo“ — hier, damit er Neuaufbau und Wechsel Desktop/Mobil übersteht;
 	// fließt nie in wetterAnlegeTrip zurück (Schleifenschutz), nur in den Anlege-POST.
 	let karteStand = $state<KarteAnlegeStand | undefined>(undefined);
@@ -518,17 +507,6 @@
 			lauf.versuchen({ extraDefs, metrics, vorhandeneCorridors: corridors });
 		});
 	});
-
-	// ── Alarm-Rueckrufe aus AlarmeTab (Issue #2277 S1) ────────────────────────
-	// Delta-Logik liegt in tripNewLogic.ts (gleicher Code wie im Payload-Test).
-	function handleAlarmChannelToggle(kind: ChannelKind) { alarm = applyAlarmChannelToggle(alarm, kind); }
-	function handleAlarmThresholdChange(kind: ChannelKind, level: ChannelThreshold) { alarm = applyAlarmThresholdChange(alarm, kind, level); }
-	function handleAlarmMetricLevelChange(metric: AlertMetric, level: SensLevel) { alarm = applyAlarmMetricLevelChange(alarm, metric, level); }
-	// Geste im Schritt Zustellung: der verborgen gemountete Reiter Wetter liest den Wert neu (C3).
-	function handleAlarmOfficialWarningsChange(an: boolean) { alarm = { ...alarm, officialWarningsEnabled: an }; wetterNeuaufbau += 1; }
-	function handleAlarmCooldownChange(minuten: number | undefined) { alarm = { ...alarm, cooldownMinutes: minuten }; }
-	function handleAlarmQuietHoursChange(von: string | undefined, bis: string | undefined) { alarm = { ...alarm, quietFrom: von, quietTo: bis }; }
-	function handleAlarmMetricChannelChange(k: string, e: AlertMetricChannelEntry) { alarm = { ...alarm, metricChannels: { ...(alarm.metricChannels ?? {}), [k]: e } }; } // #1895 S3b1
 
 	// ── Reiter Zustellung im Anlegen (#3332, D1 von #3307) ─────────────────────
 	// Der Editor haelt den gemeldeten Stand (ueberlebt Neuaufbau Desktop/Mobil und Schrittwechsel,
@@ -955,9 +933,7 @@
 		     ist entfernt. Im Schritt Wetter steht der WetterTab. -->
 		{#if !isMobileViewport}
 		<div style:display={activeTab === 'wetter' ? '' : 'none'}>
-			{#key wetterNeuaufbau}
-				<WetterTab context="route" trip={wetterAnlegeTrip} createMode={true} onAnlegeStand={handleWetterAnlegeStand} karteStart={karteStand} onAnlegeKarte={handleKarteStand} />
-			{/key}
+			<WetterTab context="route" trip={wetterAnlegeTrip} createMode={true} onAnlegeStand={handleWetterAnlegeStand} karteStart={karteStand} onAnlegeKarte={handleKarteStand} />
 			<!-- #2347 S4 (AC-20): Weiter-Fuß wie compare-editor-continue-zustellung im Vergleich. -->
 			<div style="padding: 0 40px 60px; display: flex; justify-content: flex-end;">
 				<Btn data-testid="trip-new-continue-zustellung" variant="accent" size="md" onclick={makeEtappenContinueHandler('zustellung')}>{$t('trip.anlegen.zustellung_einrichten')}</Btn>
@@ -965,31 +941,6 @@
 		</div>
 		{/if}
 
-		<!-- Issue #2277 S1 — geteilter AlarmeTab (createMode, kein PUT), Muster
-		     WeatherMetricsTab: EINE dauerhafte Instanz (Desktop XOR Mobile),
-		     Sichtbarkeit ueber style:display, damit der interne State beim
-		     Tab-Wechsel erhalten bleibt. Kanal-Wertprops bewusst NICHT gesetzt.
-		     Issue #2794 S3a: im Schritt Zustellung. -->
-		{#if !isMobileViewport}
-		<div style:display={activeTab === 'zustellung' ? '' : 'none'}>
-			<div style="padding: 32px 40px 60px;">
-				<AlarmeTab context="route" trip={stubTrip} createMode={true} showInfobox={true}
-					officialWarningsEnabled={alarm.officialWarningsEnabled}
-					onOfficialWarningsChange={handleAlarmOfficialWarningsChange}
-					cooldownMinutes={alarm.cooldownMinutes}
-					onCooldownChange={handleAlarmCooldownChange}
-					quietFrom={alarm.quietFrom}
-					quietTo={alarm.quietTo}
-					onQuietHoursChange={handleAlarmQuietHoursChange}
-					onChannelToggle={handleAlarmChannelToggle}
-					onThresholdChange={handleAlarmThresholdChange}
-					activeMetrics={activeAlertMetrics}
-					onMetricLevelChange={handleAlarmMetricLevelChange}
-					onAlertMetricChannelChange={handleAlarmMetricChannelChange}
-				/>
-			</div>
-		</div>
-		{/if}
 		</AnlegeRahmen>
 		</div><!-- /.tn-desktop -->
 
@@ -1207,32 +1158,7 @@
 			     die Vorbelegung laeuft unabhaengig von der Breite im Skript (#2794 Teil-PR 4a). -->
 			{#if isMobileViewport}
 			<div style:display={activeTab === 'wetter' ? '' : 'none'}>
-				{#key wetterNeuaufbau}
-					<WetterTab context="route" trip={wetterAnlegeTrip} createMode={true} onAnlegeStand={handleWetterAnlegeStand} karteStart={karteStand} onAnlegeKarte={handleKarteStand} />
-				{/key}
-			</div>
-			{/if}
-
-			<!-- Issue #2277 S1 — Mobile AlarmeTab, XOR zum Desktop-Mount oben.
-			     Issue #2794 S3a: im Schritt Zustellung. -->
-			{#if isMobileViewport}
-			<div style:display={activeTab === 'zustellung' ? '' : 'none'}>
-				<div style="padding: 16px 16px 60px;">
-					<AlarmeTab context="route" trip={stubTrip} createMode={true} showInfobox={true}
-						officialWarningsEnabled={alarm.officialWarningsEnabled}
-						onOfficialWarningsChange={handleAlarmOfficialWarningsChange}
-						cooldownMinutes={alarm.cooldownMinutes}
-						onCooldownChange={handleAlarmCooldownChange}
-						quietFrom={alarm.quietFrom}
-						quietTo={alarm.quietTo}
-						onQuietHoursChange={handleAlarmQuietHoursChange}
-						onChannelToggle={handleAlarmChannelToggle}
-						onThresholdChange={handleAlarmThresholdChange}
-						activeMetrics={activeAlertMetrics}
-						onMetricLevelChange={handleAlarmMetricLevelChange}
-						onAlertMetricChannelChange={handleAlarmMetricChannelChange}
-					/>
-				</div>
+				<WetterTab context="route" trip={wetterAnlegeTrip} createMode={true} onAnlegeStand={handleWetterAnlegeStand} karteStart={karteStand} onAnlegeKarte={handleKarteStand} />
 			</div>
 			{/if}
 

@@ -15,7 +15,7 @@
 //   M10 Die Karte steht im Anlegen nur mit Rückkanal (Orte-Anlegen ohne onAnlegeKarte: keine Karte, #3306)
 //   Fix-Loop 2 (adversary-dialog-runde2.md): F-A1 Metrik im Reiter entfernt -> Zeile weg im Kartenstand UND im POST;
 //   F-A2 Vorschau-Rumpf über die echte Einbettung trägt die aktuelle Metrikauswahl; F-A3 eine Kartenmeldung
-//   baut den Reiter nicht neu auf (wetterNeuaufbau bleibt).
+//   baut den Reiter nicht neu auf (er steht in keinem {#key}-Block).
 //
 //   cd frontend && npm test -- src/lib/components/trip-new/__tests__/trip_anlegen_karte_verdrahtung_3305.test.ts
 
@@ -260,10 +260,18 @@ describe('#3305 Fix-Loop 2 (AC-5, AC-10): Metrikwechsel im Reiter -> Karte -> Vo
 	test('F-A3: eine Kartenmeldung baut den Reiter Wetter nicht neu auf', async () => {
 		const ed = await editor();
 		const k = await karte(await reiter(ed, 0));
-		const vorher = ed.u.wetterNeuaufbau;
 		k.u.haken({ metrik: k.ids[0], stelle: 'telegram', an: false });
 		k.u.feld('show_night_block', false);
 		assert.ok(ed.u.karteStand, 'Messaufbau: Meldung kam nicht an');
-		assert.equal(ed.u.wetterNeuaufbau, vorher, 'Kartenmeldung löst einen Neuaufbau aus (Karte würde je Klick neu montiert)');
+		// #3962: der frühere {#key wetterNeuaufbau} ist weg — ohne {#key} um den Reiter kann keine Meldung ihn neu montieren.
+		const inKey: boolean[] = [];
+		(function lauf(n: unknown, key: boolean): void {
+			if (n === null || typeof n !== 'object') return;
+			if (Array.isArray(n)) return n.forEach((x) => lauf(x, key));
+			const k = n as Knoten;
+			if (k.type === 'Component' && k.name === 'WetterTab') inKey.push(key);
+			for (const f of Object.keys(k)) if (f !== 'parent' && f !== 'loc') lauf(k[f], key || k.type === 'KeyBlock');
+		})(ed.ast.fragment, false);
+		assert.deepEqual(inKey, [false, false], 'WetterTab (Desktop, Mobil) steht in einem {#key}-Block — die Karte würde bei dessen Wechsel neu montiert');
 	});
 });

@@ -7,6 +7,8 @@ status: approved
 version: "1.0"
 workflow: feat-3307-zustellung-anlegen
 tags: [zustellung, anlegen, trip, alarme, epic-3122]
+superseded_by:
+  - feat-3962-anlegen-ohne-alarme-baustein (AC-9 und AC-11, Alarme-Block im Anlegen)
 ---
 
 # Reiter Zustellung beim Trip-Anlegen (#3332, Teil D1 von #3307)
