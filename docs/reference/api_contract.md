@@ -195,7 +195,6 @@ Fehlerantworten der Go-API, die über `handler.WriteError`/`WriteErrorWith` lauf
 |------|----------|
 | `/api/_internal/trip/{id}/loaded` | GET |
 | `/api/_validator/compare-email-preview` | POST |
-| `/api/_validator/detector-thresholds` | GET |
 | `/api/_validator/format-metric` | GET |
 | `/api/_validator/metrics-for-channel` | GET — Tooling: `{"source": "placements"\|"grundauswahl", "metric_ids": [...]}` aus der Tabelle „Was steht wo“ (#3237; frühere Werte `per_report`/`per_channel`/`global` entfallen). `channel` = `email`\|`telegram`\|`sms`\|`outlook`\|`premium_sms`; `premium_sms` liefert die SMS-Liste (ADR-0049, keine eigene Tabellenspalte); jeder andere Kanal → 422 (`unbekannter_kanal`) statt leerer Liste. `report` (`morning`\|`evening`) bleibt Pflichtparameter, ist aber wirkungslos und wird nicht geprüft (nur aus Kompatibilitätsgründen angenommen; die Tabelle gilt für beide Briefings) |
 | `/api/_validator/sms-fidelity-preview` | POST |

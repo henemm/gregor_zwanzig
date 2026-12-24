@@ -353,7 +353,6 @@ func New(deps Deps) chi.Router {
 	r.Get("/api/_internal/trip/{id}/loaded", handler.LoadedTripProxyHandler(deps.Config.PythonCoreURL))
 	// Issue #221: External Validator observability endpoints (cookie-auth via global middleware).
 	r.Get("/api/_validator/format-metric", handler.ValidatorFormatMetricProxyHandler(deps.Config.PythonCoreURL))
-	r.Get("/api/_validator/detector-thresholds", handler.DetectorThresholdsProxyHandler(deps.Config.PythonCoreURL))
 	r.Get("/api/_validator/metrics-for-channel", handler.MetricsForChannelProxyHandler(deps.Config.PythonCoreURL))
 	r.Post("/api/_validator/compare-email-preview", handler.CompareEmailPreviewProxyHandler(deps.Config.PythonCoreURL))
 	r.Post("/api/_validator/sms-fidelity-preview", handler.SmsFidelityPreviewProxyHandler(deps.Config.PythonCoreURL))
