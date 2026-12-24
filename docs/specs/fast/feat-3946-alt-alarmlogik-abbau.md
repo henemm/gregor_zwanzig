@@ -4,6 +4,7 @@ type: refactor
 created: 2026-12-24
 updated: 2026-12-24
 status: draft
+supersedes: []
 version: "1.0"
 workflow: feat-3946-alt-alarmlogik-abbau
 ---
